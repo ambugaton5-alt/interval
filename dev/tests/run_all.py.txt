@@ -20,7 +20,7 @@ FAST = {
     "smoke": [], "glow_lint": None, "depth_lint": [], "press": [], "morph": [], "gesture": [], "haptics": [],
     "desktop": [], "practice_home": [], "practice_chords": [], "budget_bytes": [], "marker_states": [],
     "even_light": [], "budget_taps": [], "nav_grammar": [], "leave_release": [], "tokens_gate": None, "cascade_gate": None, "terms": [], "reading_chips": [],
-    "box_sheet": [], "quality": [], "studio_mix": [], "kits_level": [], "pick_bass": [], "sax": [], "rooms_level": [], "lead_takes": [], "band_polish": [], "band_text": [], "real_phrases": [], "band_watch": [], "jazz_data": ["partner.js", "licks.json"], "lick_trial": [], "first_view": [], "library_tabs": [], "stand": [], "reading_tools": [], "store": [], "arrive_fitted": [],
+    "box_sheet": [], "quality": [], "studio_mix": [], "kits_level": [], "pick_bass": [], "sax": [], "rooms_level": [], "lead_takes": [], "band_polish": [], "band_text": [], "real_phrases": [], "band_watch": [], "jazz_data": ["partner.js", "licks.json"], "lick_trial": [], "first_view": [], "library_tabs": [], "stand": [], "reading_tools": [], "store": [], "arrive_fitted": [], "heavy_guitar": [],
 }
 SLOW = {"atlas_v4": [], "marks": [], "session_leak": [], "governor": [], "tuner_frame": []}
 TIMING = {"marker_states", "budget_taps", "even_light", "lit_fidelity_hash", "gesture", "morph"}

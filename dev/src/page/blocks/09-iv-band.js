@@ -2056,7 +2056,8 @@ function arrange(song, opts = {}) {
         return guitarGrip(pcs, bassPc, near) || guitarGrip(pcs, pcs[0], near) || powerGrip(pcs[0]);
       };
       const pluck = (t, s, fret, v, muteAmt = 0) => {
-        push({ t, inst: who, k: 'pluck', s, n: STANDARD_TUNING[s] + fret, v: f.vel(v), mute: muteAmt });
+        // heavy guitar v1: a power chord or a chug names its fret, so the engine can play that position's recording
+        push({ t, inst: who, k: 'pluck', s, n: STANDARD_TUNING[s] + fret, v: f.vel(v), mute: muteAmt, ...(part === 'power' || part === 'chug' ? { fr: fret } : null) });
         st8.ringing[s] = true;
       };
       const damp = (t, s, fast) => {
@@ -4059,7 +4060,7 @@ const RECORDED_INSTS = {
   strings: { name: 'String section (recorded)', credit: 'VSCO-2 Community Edition by Versilian Studios, CC0' },
   acoustic: { name: 'Steel-string acoustic (recorded)', credit: 'Meta Open Sound steel-string guitar, string by string, CC0' },
   nylon: { name: 'Nylon-string guitar (recorded)', credit: 'Meta Open Sound nylon-string guitar, string by string, CC0' },
-  electric: { name: 'Electric guitar DI (recorded)', credit: 'FreePats FSBS Electric Guitar Direct, CC0; amp and cabinet: RiffSmith neural captures by Matt Hartman (MIT) on Neural Amp Modeler (MIT)' },
+  electric: { name: 'Electric guitar DI (recorded)', credit: 'FreePats FSBS Electric Guitar Direct, CC0; power chords and palm mutes: Guitar-TECHS, player 1, by Pedroza, Abreu, Corey and Roman, CC BY 4.0; amp and cabinet: RiffSmith neural captures by Matt Hartman (MIT) on Neural Amp Modeler (MIT)' },
   bass: { name: 'Finger bass (recorded)', credit: 'Killer Bass, and Black And Blue Basses in Studio sound, by Karoryfer Samples, CC0; Studio\'s upright: D. Smolken\'s double bass, CC0; Studio\'s pick bass: Growlybass by Karoryfer Samples, CC0' },
 };
 /** Which recorded instrument (if any) plays a band part's chosen voice. */
@@ -4926,6 +4927,20 @@ function upgradePick() {
     .then(() => { instHd.pick = 'ready'; emit(); }, (e) => { instHd.pick = 'missing'; try { console.warn('[interval] studio pick bass not loaded; the standard pick bass plays:', e && e.message); } catch {} });
 }
 try { window.addEventListener('iv-quality', (e) => { if (e.detail && e.detail.kind === 'audio' && e.detail.tier !== 'studio' && instHd.pick) { delete instHd.pick; transport.dropInst('pick'); transport.post({ type: 'dropInst', id: 'pick' }); } }); } catch (e) {}
+// heavy guitar v1: the crunch and high-gain voices get the rhythm positions as well (inst/chug: Guitar-TECHS player 1,
+// CC BY 4.0, the four low strings to fret 15, each as a ringing note and as a recorded palm mute; built by
+// dev/tools/make_chug.py.txt). It loads behind the electric, in both tiers, and the engine knows it as `chug`: a power
+// chord or a chug plays its own string and fret from it, and everything else the guitar plays stays on the electric.
+// If it cannot be fetched the electric plays those strokes as before.
+let chugState = '', chugWait = null;
+const wantsChug = (band) => !!(band && band.gtr && band.gtr.on && (band.gtr.voice === 'crunch' || band.gtr.voice === 'heavy'));
+function ensureChug() {
+  if (!chugWait) {
+    chugState = 'loading';
+    chugWait = transport.postInst('chug', () => instMessage('chug')).then(() => { chugState = 'ready'; emit(); }, (e) => { chugState = 'missing'; try { console.warn('[interval] rhythm guitar positions not loaded; the electric plays them:', e && e.message); } catch {} });
+  }
+  return chugWait;
+}
 function ensureInsts(band) {
   const out = [];
   for (const k of ['keys', 'gtr', 'bass']) {
@@ -4939,6 +4954,7 @@ function ensureInsts(band) {
     if (up) { wantUpright = true; upgradeUpright(); }
     if (k === 'bass' && band.bass.voice === 'pick') { wantPick = true; upgradePick(); }
     out.push(instWait[id]);
+    if (k === 'gtr' && wantsChug(band)) out.push(instWait[id].then(ensureChug));
   }
   return out;
 }
@@ -5313,6 +5329,7 @@ async function renderSong(src, spec, onProgress, { amp = true } = {}) {
   for (const inst of ['keys', 'gtr', 'bass']) { const id = REC_FOR[inst][b[inst].voice]; if (id && b[inst].on && instState[id] === 'ready') zones.push(await instMessage(id, instHd[id] === 'ready' ? HD_INSTS[id] : id)); }
   if (b.bass.on && b.bass.voice === 'upright' && instHd.upright === 'ready') zones.push(await instMessage('upright', 'upright-hd')); // quality v5
   if (b.bass.on && b.bass.voice === 'pick' && instHd.pick === 'ready') zones.push(await instMessage('pick', 'pick-hd')); // band glue v1
+  if (wantsChug(b) && chugState === 'ready') zones.push(await instMessage('chug')); // heavy guitar v1
   const syn = needsSynth(b) ? (await fetchSynth()) + '\n' : '';
   // quality v3: in studio sound an electric guitar is saved through the captured amp it is heard through; anything
   // that stops that (no offline worklet, the captures unavailable, an error part-way) falls back to the engine alone
@@ -5500,7 +5517,7 @@ window.IntervalBand = {
   get prefs() { return prefs; },
   setPrefs(patch) { prefs = { ...prefs, ...patch }; savePrefs(); if (patch.players) prefetchPlayers(); },
   setPlayer(k, patch) { prefs.players[k] = { ...prefs.players[k], ...patch }; savePrefs(); },
-  applyStyle, lineup, instState, instHd, kitState, ensureSounds, isLoading: () => loading,
+  applyStyle, lineup, instState, instHd, chug: () => chugState, kitState, ensureSounds, isLoading: () => loading,
   get previewing() { return transport.playing && cur && cur.spec.preview ? cur.spec.preview : null; },
   playLoop, updateLoop, stop, release, releaseLeft: () => Math.max(0, releasing - performance.now()), position, preview,
   get playing() { return transport.playing; },

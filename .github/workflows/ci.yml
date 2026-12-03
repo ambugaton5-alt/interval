@@ -20,6 +20,8 @@ jobs:
         with: { node-version: "22" }
       - name: Install Playwright
         run: pip install playwright pillow numpy
+      - name: ffmpeg (heavy_guitar decodes the recordings it tests)
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Six drum kits present and unchanged
         run: sha256sum -c tools/kits.sha256
       - name: Pinned esbuild (0.25.12 reproduces the published page byte for byte)
@@ -35,7 +37,7 @@ jobs:
         run: bash tools/site.sh
       - name: Quick checks
         if: ${{ github.event_name == 'push' || inputs.tier != 'full' }}
-        run: python3 -I dev/tests/run_all.py.txt store arrive_fitted smoke glow_lint depth_lint nav_grammar tokens_gate cascade_gate first_view budget_bytes
+        run: python3 -I dev/tests/run_all.py.txt store arrive_fitted heavy_guitar smoke glow_lint depth_lint nav_grammar tokens_gate cascade_gate first_view budget_bytes
       - name: Full fast tier
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.tier == 'full' }}
         run: python3 -I dev/tests/run_all.py.txt

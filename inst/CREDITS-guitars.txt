@@ -13,6 +13,15 @@ lead-*.mp3 / lead.json (lead guitar v4, 1 Dec 2026): Guitar-TECHS, player 1, dir
   Changes made: each note cut at its attack, capped (3.5 s; palm mutes 1.4 s) with a short fade, levelled to one
   loudness, measured for pitch (cents in the zone map), packed into six fret bands and encoded to MP3.
   Built by dev/tools/make_lead.py.txt from P1_singlenotes and P1_techniques (palm mutes).
+chug-*.mp3 / chug.json (heavy guitar v1, 3 Dec 2026): the same Guitar-TECHS player 1 direct-input recordings, same
+  authors and licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ ; no warranty is given by the authors).
+  https://zenodo.org/records/14963133
+  The four low strings, frets 0 to 15, each position as a ringing note and as a palm mute: what the band's electric
+  plays a power chord or a chug on.
+  Changes made: each note cut at its attack, capped (3.2 s; palm mutes 1.0 s) with a short fade, notes levelled to one
+  loudness and palm mutes to one loudness under them (each by at most 6 dB), measured for pitch (cents in the zone
+  map), resampled to 32 kHz, packed into two fret bands and encoded to MP3.
+  Built by dev/tools/make_chug.py.txt from P1_singlenotes and P1_techniques (palm mutes).
 
 sax-*.mp3 / sax.json (sax v1, 1 Dec 2026): Weresax by Karoryfer Samples, an alto saxophone (condenser microphone), CC0-1.0.
   https://github.com/sfzinstruments/karoryfer.weresax

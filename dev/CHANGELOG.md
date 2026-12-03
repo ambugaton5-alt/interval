@@ -2,6 +2,31 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 3 Dec 2026 · Heavy guitar v1 and muted strokes v1: recorded palm mutes, and the strokes that were never there
+
+Phase 3, step 1 (`dev/project/ROADMAP.md`). Chris: "prioritize sound quality/production value, and musical intelligence
+and behavior, especially when it comes to the more metal and prog side of things."
+
+- **Muted strokes v1** (`blocks/08`, `InstVoice.render`): a recorded voice released as it started faded from zero, so
+  it made no sound. In the band that was every muted stroke on a recorded guitar: the palm mutes of every metal band,
+  muted strums, the Travis thumb, the whole boogie riff. Measured on the previous build: -300 dB. The 2 ms attack now
+  always completes. **Every style that writes muted strokes will sound different; nobody has heard it.**
+- **Heavy guitar v1**: `inst/chug` (3.5 MB, 16.5 MB decoded, `dev/tools/make_chug.py.txt`): Guitar-TECHS player 1
+  (CC BY 4.0), the four low strings to fret 15, each position as a ringing note and as a recorded palm mute, cut, tuned
+  and levelled as the lead was, equalised toward the band's electric before the amp (third octaves, -4 to +12 dB,
+  minimum phase), 32 kHz. A power chord or a chug plays its own string and fret; a stroke muted 0.7 or more plays the
+  recorded mute, faded to silence over 180 ms for a chug (`CHUG_FADE`, chosen unheard); the two guitars of a double
+  track never share a recording (the second plays the neighbouring frets retuned). It loads behind the electric for the
+  crunch and high-gain voices, in both tiers, and saves with a song. Player 2 was measured and left out (hum, 15 to
+  18 dB noisier). Credits updated (Settings, `inst/CREDITS-guitars.txt`, the map).
+- **Measured, not heard** (`dev/tools/listen_ab.py.txt`, the app's own studio export, first 24 s): whole mix, old to
+  new: Thrash -11.93 to -11.77 LUFS, Djent -11.05 to -10.83, Doom -16.88 to -16.31; peaks unchanged. Guitars alone:
+  Thrash about 4 dB louder (its mutes now sound), Doom 1.4 dB (the notes ring longer); after the amp the new guitar is
+  about 3 dB darker above 1 kHz than the old and fuller from 120 to 250 Hz.
+- **Proven**: `dev/tests/heavy_guitar.py.txt` (new, fast tier: the set, the arranger, 2,016 strokes on their own
+  string within two frets and in tune, two guitars never sharing, fallbacks, muted strokes sounding and dying).
+  Arrangements hash as before. Full fast tier 41 of 41 in the session. First load +1,666 bytes; ceilings +2 KB once.
+
 ## 3 Dec 2026 · A home of its own: git, CI, a backup you can hold, and a start that does not fly
 
 First changes made in the git repository (Phase 1 of `dev/project/ROADMAP.md`). Session "Interval audit".

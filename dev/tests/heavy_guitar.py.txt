@@ -1,0 +1,135 @@
+"""heavy guitar v1 (3 Dec 2026): the band's power chords and chugs play recorded positions and recorded palm mutes.
+The engine and the arranger run in Node on the real inst/chug and inst/electric recordings (decoded with ffmpeg).
+
+    python3 -I heavy_guitar.py <tests dir> <app dir>
+
+  the set      four strings, frets 0 to 15, a ringing note and a palm mute for each; every mute shorter than its note
+  the arranger a power or chug part names the fret of every stroke (fret + open string = the note); a strummed part
+               names none; arrangements hash as before (the fret is derived, not new music)
+  positions    a stroke plays a recording of its own string, at its own fret or a neighbour retuned to the note:
+               ringing strokes play notes, strokes muted 0.7 and up play palm mutes
+  two guitars  for every position the arranger can ask for, the two guitars of a double track never play the same
+               recording, and neither plays one recording twice running
+  fallbacks    a strum stays on the electric; with the set not loaded, or an unamplified voice, everything does
+  muted        a stroke released as it starts still sounds (muted strokes v1: it used to be silence, on every recorded
+               guitar), it is well under a ringing stroke a quarter of a second on, and a firmer mute dies sooner
+  sound        a chug bar through the engine: no silence, no clipping, nothing non-finite; its level against the same bar on the
+               electric alone is printed (the balance is a listening decision, not a gate)
+"""
+import json, os, subprocess, sys, tempfile
+import numpy as np
+
+tests, app = sys.argv[1], sys.argv[2]
+tmp = tempfile.mkdtemp(prefix='ivheavy-')
+s = open(os.path.join(app, 'dev/src/page/blocks/08-iv-band-engine.js'), encoding='utf-8').read()
+a = s.index('window.__makeBandProcessor = function (sampleRate) {'); a = s.index('{', a) + 1
+b = s.index('\nreturn globalThis.__BandProcessor;', a) + 1
+open(os.path.join(tmp, 'engine.js'), 'w', encoding='utf-8').write(s[a:b] + '\nmodule.exports = { BandProcessor: globalThis.__BandProcessor || (typeof BandProcessor !== "undefined" ? BandProcessor : null) };\n')
+
+def inst(name):
+    """Decode a recorded instrument the way the page does: parts end to end, zones moved to where each part's marker is."""
+    m = json.load(open(os.path.join(app, 'inst', name + '.json'))); pcm, zones, at = [], [], 0
+    for pi, pt in enumerate(m['parts']):
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(app, 'inst', pt['file']), '-f', 's16le', '-ac', '1', '-ar', str(m['sr']), '-'], capture_output=True, check=True).stdout
+        y = np.frombuffer(raw, np.int16); mk = int(np.argmax(np.abs(y[m['mark'] - 3000:m['mark'] + 3000].astype(np.int32)))) - 3000
+        zones += [{**z, 'start': z['start'] + at + mk} for z in m['zones'] if z['part'] == pi]; pcm.append(y); at += len(y)
+    np.concatenate(pcm).tofile(os.path.join(tmp, name + '.s16'))
+    json.dump({'id': name, 'sr': m['sr'], 'rel': m['rel'], 'layers': m.get('layers', 1), 'gainDb': m.get('gainDb', 0), 'zones': zones}, open(os.path.join(tmp, name + '.json'), 'w'))
+    return m
+chug = inst('chug'); inst('electric')
+
+NODE = r"""
+const fs = require('fs'), path = require('path'); const [tmp, band09] = process.argv.slice(2);
+globalThis.sampleRate = 48000; globalThis.currentFrame = 0; const SR = 48000;
+class AWP { constructor() { this.port = { postMessage: () => {}, onmessage: null }; } }
+globalThis.AudioWorkletProcessor = AWP; globalThis.registerProcessor = () => {};
+const { BandProcessor } = require(path.join(tmp, 'engine.js'));
+const load = (id) => { const m = JSON.parse(fs.readFileSync(path.join(tmp, id + '.json'))); const b = fs.readFileSync(path.join(tmp, id + '.s16')); return { type: 'inst', ch: 1, ...m, pcm: new Int16Array(b.buffer, b.byteOffset, b.length / 2).slice() }; };
+const mk = (voice, sets) => { const e = new BandProcessor(); e.port.onmessage({ data: { type: 'config', voices: { gtr: voice, bass: 'finger', keys: 'epiano', kit: 'studio' }, mix: {}, room: 0, reverb: 'room' } }); for (const s of sets) e.port.onmessage({ data: load(s) }); return e; };
+const OPEN = [40, 45, 50, 55, 59, 64];
+const out = { positions: { bad: [] }, two: { shared: [], twice: [] }, fallbacks: {} };
+// positions and the two guitars: every position a power grip can ask for
+{ const e = mk('heavy', ['electric', 'chug']);
+  const play = (inst, s, f, mute) => { e.trigger({ inst, k: 'pluck', s, n: OPEN[s] + f, v: 0.8, mute, fr: f }); const v = e.slots[inst][s]; return v && v.z ? { z: v.z, rate: v.rate, inst: v.pcm === e.insts.chug.pcm } : null; };
+  let n = 0;
+  for (let s = 0; s < 4; s++) for (let f = 0; f <= 13; f++) for (const mute of [0, 0.75, 0.88]) {
+    const seen = { gtr: new Set(), gtr2: new Set() };
+    for (const who of ['gtr', 'gtr2']) { let last = null;
+      for (let k = 0; k < 6; k++) { const r = play(who, s, f, mute); n++;
+        const want = mute >= 0.7 ? 1 : 0;
+        const cents = r ? 1200 * Math.log2(r.rate / (32000 / SR)) + (r.z.root - (OPEN[s] + f)) * 100 - (r.z.tune || 0) : 0;
+        if (!r || !r.inst || r.z.str !== s || Math.abs(r.z.fret - f) > 2 || (r.z.pm || 0) !== want || Math.abs(cents) > 0.01) out.positions.bad.push([who, s, f, mute, r && [r.z.str, r.z.fret, r.z.pm || 0, +cents.toFixed(2)]]);
+        if (r) { if (last === r.z && (who === 'gtr2' || f > 0)) out.two.twice.push([who, s, f, mute]); last = r.z; seen[who].add(r.z); } } }
+    for (const z of seen.gtr) if (seen.gtr2.has(z)) out.two.shared.push([s, f, mute]);
+  }
+  out.positions.n = n;
+  // fallbacks: a strum (no fret named) stays on the electric
+  e.trigger({ inst: 'gtr', k: 'pluck', s: 2, n: 52, v: 0.8, mute: 0 }); out.fallbacks.strum = e.slots.gtr[2].pcm === e.insts.electric.pcm;
+}
+{ const e = mk('heavy', ['electric']); e.trigger({ inst: 'gtr', k: 'pluck', s: 0, n: 43, v: 0.8, mute: 0.88, fr: 3 }); const v = e.slots.gtr[0]; out.fallbacks.noSet = !!v && v.pcm === e.insts.electric.pcm && v.rel === true; }
+{ const e = mk('acoustic', ['electric', 'chug']); e.trigger({ inst: 'gtr', k: 'pluck', s: 0, n: 43, v: 0.8, mute: 0, fr: 3 }); const v = e.slots.gtr[0]; out.fallbacks.acoustic = !v || v.pcm !== e.insts.chug.pcm; }
+// muted strokes v1: a stroke released as it starts still sounds (it was silence), on the electric and on the set
+const one = (voice, sets, ev) => { const e = mk(voice, sets); e.port.onmessage({ data: { type: 'events', gen: 0, list: [{ inst: 'gtr', k: 'pluck', s: 0, n: 43, v: 0.8, f: 1024, ...ev }] } });
+  const N = SR / 2, bl = new Float32Array(128), br = new Float32Array(128); let ss = 0, at = [0, 0, 0];
+  for (let i = 0; i < N; i += 128) { globalThis.currentFrame = i; bl.fill(0); br.fill(0); e.process([], [[bl, br]]); let q = 0; for (let k = 0; k < 128; k++) q += bl[k] * bl[k]; ss += q; const w = i < SR * 0.08 ? 0 : i < SR * 0.25 ? 1 : 2; at[w] += q; }
+  return { rms: 10 * Math.log10(ss / N + 1e-30), early: 10 * Math.log10(at[0] / (SR * 0.08) + 1e-30), late: 10 * Math.log10(at[2] / (SR * 0.25) + 1e-30) }; };
+out.muted = { ring: one('heavy', ['electric'], { mute: 0 }), electric: one('heavy', ['electric'], { mute: 0.88 }), boogie: one('crunch', ['electric'], { mute: 0.4 }), acoustic: one('acoustic', ['electric'], { mute: 1 }),
+  chug: one('heavy', ['electric', 'chug'], { mute: 0.88, fr: 3 }), power: one('heavy', ['electric', 'chug'], { mute: 0.75, fr: 3 }), open: one('heavy', ['electric', 'chug'], { mute: 0, fr: 3 }) };
+// sound: one bar of thrash chugs on E5 then G5, two guitars, through the engine's own amp
+const bar = (sets) => { const e = mk('heavy', sets), ev = [], step = Math.round(SR * 60 / 184 / 4);
+  'A.PPA.PPA.PPA.PP'.split('').forEach((c, i) => { if (c === '.') return; const f0 = i < 8 ? 0 : 3; const pm = c === 'P';
+    for (const who of ['gtr', 'gtr2']) { const t = 2048 + i * step + (who === 'gtr2' ? 300 : 0);
+      if (pm) { ev.push({ inst: who, k: 'pluck', s: 0, n: 40 + f0, v: 0.8, mute: 0.88, fr: f0, f: t }, { inst: who, k: 'pluck', s: 1, n: 47 + f0, v: 0.72, mute: 0.88, fr: f0 + 2, f: t + 144 }); }
+      else [[0, f0], [1, f0 + 2], [2, f0 + 2]].forEach(([s, fr], j) => ev.push({ inst: who, k: 'pluck', s, n: OPEN[s] + fr, v: 0.95, mute: 0, fr, f: t + j * 300 })); } });
+  e.port.onmessage({ data: { type: 'events', gen: 0, list: ev.sort((p, q) => p.f - q.f) } });
+  const N = Math.ceil((2048 + 17 * step + SR) / 128) * 128, L = new Float32Array(N), R = new Float32Array(N), bl = new Float32Array(128), br = new Float32Array(128); let pk = 0, bad = 0, ss = 0, d = 0;
+  for (let i = 0; i < N; i += 128) { globalThis.currentFrame = i; bl.fill(0); br.fill(0); e.process([], [[bl, br]]); L.set(bl, i); R.set(br, i); }
+  for (let i = 0; i < N; i++) { if (!Number.isFinite(L[i]) || !Number.isFinite(R[i])) bad++; pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); ss += L[i] * L[i] + R[i] * R[i]; d += (L[i] - R[i]) * (L[i] - R[i]); }
+  return { rms: 10 * Math.log10(ss / (2 * N) + 1e-30), peak: pk, bad, side: 10 * Math.log10(d / (ss + 1e-30) + 1e-30) }; };
+out.sound = { old: bar(['electric']), now: bar(['electric', 'chug']) };
+// the arranger
+{ const src = fs.readFileSync(band09, 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;');
+  const g = globalThis; g.window = g; g.location = { hash: '' }; g.setTimeout = () => 0; g.localStorage = { getItem: () => null, setItem() {} };
+  g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} } };
+  g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} });
+  (0, eval)(src); const mods = g.__MODS;
+  const arr = (style) => { const S = mods.styles.STYLES[style]; const sec = mods.songs.section('Jam', { bars: mods.songs.rn('i bVI bVII i') }, 4, 4);
+    const song = mods.songs.normalizeSong({ title: 'x', tonic: 'E', mode: 'aeolian', style, meter: S.meters[0], sections: [sec], tempo: S.tempo }); return mods.arranger.arrange(song, { only: 0, countIn: 0 }); };
+  out.arr = {};
+  const strummed = Object.keys(mods.styles.STYLES).find((k) => mods.styles.STYLES[k].gtr && mods.styles.STYLES[k].gtr.part === 'strum' && mods.styles.STYLES[k].meters.includes('4/4'));
+  for (const style of ['thrash', 'doom', 'djent', strummed]) { const a = arr(style), pl = a.events.filter((e) => (e.inst === 'gtr' || e.inst === 'gtr2') && e.k === 'pluck');
+    out.arr[style === strummed ? 'strummed' : style] = { style, part: mods.styles.STYLES[style].gtr.part, plucks: pl.length, named: pl.filter((e) => e.fr != null).length, wrong: pl.filter((e) => e.fr != null && (e.n !== OPEN[e.s] + e.fr || e.s > 3 || e.fr > 13)).length, muted: pl.filter((e) => e.mute >= 0.7).length, two: new Set(pl.map((e) => e.inst)).size, hash: a.hash }; } }
+console.log(JSON.stringify(out));
+"""
+open(os.path.join(tmp, 'run.js'), 'w').write(NODE)
+r = subprocess.run(['node', os.path.join(tmp, 'run.js'), tmp, os.path.join(app, 'dev/src/page/blocks/09-iv-band.js')], capture_output=True, text=True)
+if r.returncode: print(r.stderr[-3000:]); sys.exit(1)
+o = json.loads(r.stdout.strip().split('\n')[-1])
+fails = []
+def check(msg, ok, got=None):
+    print(('  ok   ' if ok else '  FAIL ') + msg + ('' if ok else f'  got {got}'))
+    ok or fails.append(msg)
+
+Z = {(z['str'], z['fret'], z.get('pm', 0)): z for z in chug['zones']}
+check('the set: four strings, frets 0 to 15, a note and a palm mute for each (128 recordings)', len(Z) == 128 and all((s, f, k) in Z for s in range(4) for f in range(16) for k in (0, 1)), len(Z))
+check('every palm mute is shorter than its note', all(Z[(s, f, 1)]['len'] < Z[(s, f, 0)]['len'] for s in range(4) for f in range(16)))
+check('it carries its licence and its source', chug.get('license') == 'CC-BY-4.0' and 'Guitar-TECHS' in chug.get('attribution', '') and 'zenodo.org/records/14963133' in chug.get('source', ''))
+A = o['arr']; print('  arranger:', {k: {x: v[x] for x in ('style', 'part', 'plucks', 'named', 'muted', 'two')} for k, v in A.items()})
+for st in ('thrash', 'doom', 'djent'):
+    check(f'{st}: every stroke of a power or chug part names its fret, and the fret is the note', A[st]['plucks'] > 0 and A[st]['named'] == A[st]['plucks'] and A[st]['wrong'] == 0, A[st])
+check(f"thrash and djent mute strokes; a strummed part ({A['strummed']['style']}) plays and names no fret", A['thrash']['muted'] > 0 and A['djent']['muted'] > 0 and A['strummed']['plucks'] > 0 and A['strummed']['named'] == 0, A)
+check(f"positions: {o['positions']['n']} strokes each played a recording of their own string, within two frets, note or palm mute as asked, retuned to the note", not o['positions']['bad'], o['positions']['bad'][:6])
+check('two guitars never share a recording at any position', not o['two']['shared'], o['two']['shared'][:6])
+check('and neither plays one recording twice running', not o['two']['twice'], o['two']['twice'][:6])
+F = o['fallbacks']
+check('a strum stays on the electric', F['strum'] is True, F)
+check('with the set not loaded the electric plays the stroke, released early', F['noSet'] is True, F)
+check('an acoustic voice never touches the set', F['acoustic'] is True, F)
+M = o['muted']; print('  one stroke, level in its first 80 ms and after 250 ms (dB):', {k: (round(v['early'], 1), round(v['late'], 1)) for k, v in M.items()})
+check('a muted stroke sounds: on the electric (palm mute, boogie riff) and on the set (chug, power chord)', all(M[k]['early'] > -45 for k in ('electric', 'boogie', 'chug', 'power')), M)
+check('and it is a mute: by a quarter of a second it is at least 12 dB under the ringing stroke', all(M[k]['late'] < M['open' if k in ('chug', 'power') else 'ring']['late'] - 12 for k in ('electric', 'chug', 'power')), M)
+check('a firmer mute dies sooner: the chug is under the power chord\'s mute after a quarter of a second', M['chug']['late'] < M['power']['late'], M)
+S = o['sound']; print('  one bar of thrash chugs, two guitars, the engine\'s own amp: electric alone %.1f dB peak %.2f side %.1f dB | with the set %.1f dB peak %.2f side %.1f dB' % (S['old']['rms'], S['old']['peak'], S['old']['side'], S['now']['rms'], S['now']['peak'], S['now']['side']))
+check('the bar sounds: not silent, not clipped, nothing non-finite', S['now']['rms'] > -40 and S['now']['peak'] < 1.0 and S['now']['bad'] == 0, S['now'])
+print('HEAVY_GUITAR', 'PASS' if not fails else 'FAIL', f'({len(fails)} failed)' if fails else '')
+sys.exit(1 if fails else 0)

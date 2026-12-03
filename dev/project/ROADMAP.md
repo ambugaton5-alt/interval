@@ -2,7 +2,8 @@
 
 The one living plan. It replaces the milestone list in the 3 December 2026 audit; the audit's findings and IDs are
 kept (register: `audit/audit-register-2026-12-03.json`). Change this file when the plan changes; do not start a
-second one. Last updated: 3 December 2026, end of Phase 1's first session.
+second one. Last updated: 3 December 2026, Phase 3 under way (the owner moved heavy sound and the band's playing to
+the front; Phase 1's phone steps are still open and Phase 2 waits for them).
 
 ## What Interval is for
 
@@ -49,7 +50,7 @@ item), **Deferred** (with the condition that reopens it), **Superseded** (replac
 | F-006 | Ukulele plays nylon-guitar recordings | **Phase 3.** |
 | F-007 | Banjo plays steel-guitar recordings | **Experiment EXP-005**, then Phase 6. |
 | F-008 | Eight-string lows below every recording | **Experiment EXP-004**, then Phase 6. |
-| F-009 | No palm mutes in the rhythm guitar | **Phase 3.** |
+| F-009 | No palm mutes in the rhythm guitar | **Done in code** (heavy guitar v1), awaiting Chris's ear. It was worse than the audit said: see F-027. |
 | F-010 | Cold start blocks the main thread 6 to 7 s (4x slowed) | **Mostly done.** Cause was not Jam's weight (see F-019). Now about 2.0 to 3.2 s on the same profile. The audit's "no task over 200 ms" is not met; what is left is one shadow build and software-WebGL noise. See EXP-009. |
 | F-011 | The neck is invisible to keyboards and screen readers | **Phase 4.** |
 | F-012 | Cascade held together by specificity bumps | **Deferred.** The gates stop growth. Reopen at the next visual redesign, or if the gates block a needed change twice. |
@@ -72,6 +73,10 @@ item), **Deferred** (with the condition that reopens it), **Superseded** (replac
 | F-024 | `desktop` and `press` each fail one check on GitHub's runner and pass in the session's Chrome. | **Phase 2**, investigate; kept out of the push checks meanwhile, listed in the repo README. |
 | F-025 | The slow tier's `marks` entry is given no routes, so it runs and checks nothing. | **Phase 2**, small: give it routes or remove it. |
 | F-026 | Cloudflare builds every branch as well as `main`, and every branch build fails (no preview set up). Production deploys from `main` succeed. | **Phase 1, needs Chris**: in the Worker's Settings › Build, turn off builds for non-production branches. Cosmetic until then. |
+| F-027 | In the band, a note on a recorded guitar that was released as it started made no sound: the voice faded from zero. Every muted stroke was silence: palm mutes in every metal band, muted strums, the Travis thumb, the whole boogie riff. Measured on production at -300 dB. | **Done** (muted strokes v1; `heavy_guitar` test). Not heard by anyone yet: strokes Chris has never heard are now in every style that writes them. |
+| F-028 | The band's guitarist is always a six-string in standard tuning (`STANDARD_TUNING` in the arranger), whatever the style or the player's instrument. Djent and doom cannot go below E. | **Phase 3**, with the low register (EXP-004). |
+| F-029 | Guitar-TECHS player 2's direct recordings: 15 to 18 dB less signal over noise than player 1's, mains hum at 60 and 180 Hz, about 12 dB darker on the low strings. | **Rejected** as a second rhythm guitar (ADR-018). Reopen only with a denoiser and a listener. |
+| F-030 | Player 1's direct recording is very dark on the wound strings (20 dB and more under the band's electric between 1.25 and 4 kHz). The same recordings are Call and answer's lead. | Rhythm set equalised before the amp (ADR-019). For the lead: **Phase 3**, a candidate cause of "artificial and cheap"; measure before touching. |
 
 ### Opportunities
 
@@ -82,8 +87,8 @@ item), **Deferred** (with the condition that reopens it), **Superseded** (replac
 | O-003 | Recorded ukulele | **Phase 3.** |
 | O-004 | Recorded banjo | **Experiment EXP-005**, then Phase 6. GPL samples stay out (ADR-006). |
 | O-005 | Real low register | **Experiment EXP-004**, then Phase 6. |
-| O-006 | Heavy rhythm guitar with palm mutes | **Phase 3.** |
-| O-007 | Cold-start cut by deferring Jam modules | **Superseded.** Profiling showed Jam's block costs about 0.6 s of 6.9 s, most of it sample conversion that already yields. The real cause is F-019, fixed. Deferring Jam is no longer on the plan; reopen only if a device profile says otherwise. |
+| O-006 | Heavy rhythm guitar with palm mutes | **Done in code** (heavy guitar v1), awaiting Chris's ear. |
+| O-007 | Cold-start cut by deferring Jam modules | **Superseded as a speed fix** (profiling: Jam's block is about 0.6 s of 6.9 s; the real cause was F-019). **Kept as a weight fix, Phase 2**: the first-load byte ceilings were raised twice on 3 Dec (15 KB in all) and this is the cut that pays them back. |
 | O-008 | Neck operable by keyboard and screen reader | **Phase 4.** |
 | O-009 | One review record | **Phase 4** (its dependency, the store, is in). |
 | O-010 | Path-traced PC lighting tier | **Experiment EXP-003**, Phase 6. |
@@ -103,7 +108,8 @@ item), **Deferred** (with the condition that reopens it), **Superseded** (replac
 | WP-004 | Store, backup, persistence | **Done in code.** |
 | WP-005 | Defer Jam, idle boot, cold-start gate | **Done, re-scoped** (F-019; gate added; Jam left alone). |
 | WP-006 | Measurements | EXP-002 **done**; EXP-001 moves to Phase 2; EXP-008 rides with EXP-004. |
-| WP-007, WP-008 | Ukulele; heavy rhythm | **Phase 3.** |
+| WP-007 | Ukulele voice | **Phase 3**, after the heavy work. |
+| WP-008 | Heavy rhythm guitar | **Done in code** (heavy guitar v1). |
 | WP-009, WP-010, WP-011 | Teaching slice; neck access; one review record | **Phase 4.** |
 | WP-012 | Note follow and Web MIDI | **Phase 5.** |
 | WP-013, WP-014 | Low register; banjo | **Phase 6**, each only if its experiment passes. |
@@ -140,7 +146,7 @@ Effort is in working sessions like this one. Ranges are honest guesses, not prom
 
 - **Outcome:** the second visit opens instantly and works without a connection for everything already heard; the app
   can be added to a home screen; numbers in this repo about speed are from real devices.
-- **Scope:** F-004, F-023, F-024, F-025, O-015, EXP-001, EXP-009.
+- **Scope:** F-004, F-023, F-024, F-025, O-007 (as a weight cut), O-015, EXP-001, EXP-009.
 - **Approach:** hash every late module's address first (F-023). Then a web app manifest and a service worker that
   caches the page and scripts by hash and recordings as they are first played; never a blanket pre-download of
   250 MiB. A visible "update ready" path, because a stale cached page is worse than no cache. Measure on Chris's
@@ -152,16 +158,34 @@ Effort is in working sessions like this one. Ranges are honest guesses, not prom
 - **Recovery:** the service worker ships with a kill switch (a deploy that unregisters it) tested before it is needed.
 - **Effort:** 2 to 3 sessions.
 
-### Phase 3: each instrument sounds like itself, part one (well supported)
+### Phase 3: heavy sound, and a band that plays it (the owner's priority) — in progress
 
-- **Outcome:** the ukulele is a recorded ukulele, string by string in its real order; heavy rhythm guitar has
-  recorded palm mutes.
-- **Scope:** WP-007 (O-003, F-006), WP-008 (O-006, F-009).
-- **Boundaries:** free-to-use recordings only, licences recorded beside the files; no synthesis; banjo waits.
-- **Entry:** none beyond Phase 1; independent of Phase 2 and can run before it if Chris prefers sound first.
-- **Acceptance:** `singleVoice()` no longer maps ukulele to nylon guitar; a blind A/B by Chris prefers the new voice;
-  byte ceilings hold for first load (voices load on demand); credits updated.
-- **Effort:** 2 to 4 sessions, mostly finding and preparing recordings.
+Chris, 3 Dec: "prioritize sound quality/production value, and musical intelligence and behavior, especially when it
+comes to the more metal and prog side of things." This phase now runs ahead of Phase 2.
+
+- **Outcome:** a metal or prog band in Jam sounds recorded and plays like players who are listening to each other.
+- **Rule for this phase:** nobody in a session can hear. Every sound change ships with a before-and-after clip
+  (`dev/tools/listen_ab.py.txt`) and is not called accepted until Chris has listened. Numbers chosen unheard are
+  marked so in the code.
+- **Steps, in order:**
+  1. *Heavy guitar v1* (WP-008, F-009, F-027; **done in code**): power chords and chugs play each string and fret's
+     own recording, palm-muted strokes play recorded palm mutes, the two guitars of a double track never share a
+     recording, and muted strokes sound at all.
+  2. *Kick lock*: in the bands that say so (djent first), the chugs follow the kick that is actually playing,
+     including a groove or a beat the player chose, instead of a fixed pattern beside it.
+  3. *Riffs, not only roots*: pedal-tone riffs that move through the mode, gallops and tremolo lines as parts of
+     their own, chosen by style; pinch harmonics as accents (player 1's are recorded and unused).
+  4. *The low register* (F-008, F-028, EXP-004): the band's guitarist takes a tuning from the style or the player's
+     instrument (drop D, seven- and eight-string). First find out what sounds below E today and whether the recorded
+     low strings retuned down survive the high-gain amp; a listening test decides.
+  5. *The lead* (F-030): measure Call and answer's lead against the rhythm set's equalised tone before changing it.
+  6. *Ukulele voice* (WP-007, O-003, F-006): unchanged in scope, after the heavy work.
+- **Boundaries:** free-to-use recordings only, licences recorded beside the files; no synthesis; arrangements of
+  existing songs stay identical unless a step says otherwise (the arranger's hash is the check).
+- **Acceptance:** each step's own test; Chris prefers the new clip to the old one; first-load byte ceilings hold or
+  are raised once with the reason.
+- **Release and recovery:** each step is one revertable commit on `main`. Recordings added are plain files in `inst/`.
+- **Effort:** step 1 took one session; steps 2 and 3 about one each; step 4 one to two; the ukulele two to four.
 
 ### Phase 4: teaching and access (well supported)
 
@@ -198,5 +222,5 @@ Effort is in working sessions like this one. Ranges are honest guesses, not prom
 ## Critical path
 
 Phase 1 exit (data across) → Phase 2 (offline needs a settled origin and hashed modules). Phases 3 and 4 hang off
-Phase 1 only and can be taken in either order. Phase 5 needs the microphone confirmed. Phase 6 items are independent
+Phase 1 only; Phase 3 is running first at the owner's request. Phase 5 needs the microphone confirmed. Phase 6 items are independent
 of each other.

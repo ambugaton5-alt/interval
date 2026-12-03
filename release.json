@@ -1,8 +1,8 @@
 {
  "app": "interval",
- "release": "2026-12-03.phase-1",
+ "release": "2026-12-03.heavy-guitar-1",
  "sha256": {
-  "index.html": "4fa0ae6baae8804fbf694639fbd309a2c1fe173fec7b29e56ad05677dd4767d3",
+  "index.html": "73afc61168182303729bf70e28ac2e528fcb9e9b07f2732b7e9a659971335e78",
   "lenses.js": "fc84525785951ab95d9d14408b07d749ff7256201ab60817c0798114ffe3c06d",
   "practice.js": "0705e3793b76c447dfebcea9529c38792a307df9d59b072687777ce2515e12fd",
   "partner.js": "5df5dc5527b420826876748c1be8883867c171a268c6b390c30821f31403de06",

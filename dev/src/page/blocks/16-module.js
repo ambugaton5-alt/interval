@@ -4345,7 +4345,7 @@ function Ro(t, { places: e, content: n, ...o }) {
           l(
             "li",
             null,
-            "Call and answer's lead guitar: ",
+            "Call and answer's lead guitar, and the band's power chords and palm mutes: ",
             l("a", { href: "https://zenodo.org/records/14963133", target: "_blank", rel: "noopener" }, "Guitar-TECHS"),
             ", player 1, by Pedroza, Abreu, Corey and Roman, ",
             l(
@@ -4353,7 +4353,7 @@ function Ro(t, { places: e, content: n, ...o }) {
               { href: "https://creativecommons.org/licenses/by/4.0/", target: "_blank", rel: "noopener" },
               "CC BY 4.0",
             ),
-            "; notes, scale runs, vibrato and bends, each cut, tuned and levelled",
+            "; notes, palm mutes, scale runs, vibrato and bends, each cut, tuned and levelled",
           ),
           l(
             "li",

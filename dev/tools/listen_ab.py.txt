@@ -1,0 +1,85 @@
+"""Render the same bars from two builds, for a listening test and for level figures.
+Each build is served from a local server and renders in headless Chrome through the app's own export (studio sound:
+the captured amps and the recorded room), so what is saved is what the app plays.
+
+    python3 -I listen_ab.py.txt <old app dir> <new app dir> <out dir> [template ...] [--guitar]
+
+Templates are Jam track ids (default: thrash djent doom). Writes <out>/<template>-A-old.mp3 and -B-new.mp3 (the first
+SECONDS of each track, 192 kbps) and prints each clip's loudness (K-weighted, ungated), peak and stereo width.
+A second build is easiest as a git worktree:  git worktree add /tmp/interval-old main
+Nobody is listening when this runs: the figures say how loud and how wide, not how good."""
+import json, os, subprocess, sys, time, socket, base64
+from playwright.sync_api import sync_playwright
+import numpy as np
+
+old, new, out = sys.argv[1], sys.argv[2], sys.argv[3]
+SOLO = '--guitar' in sys.argv                      # the guitars alone: for the level of the guitar itself
+templates = [a for a in sys.argv[4:] if not a.startswith('--')] or ['thrash', 'djent', 'doom']
+SECONDS = 24
+os.makedirs(out, exist_ok=True)
+
+def serve(app):
+    s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+    srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1', '--directory', app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(0.8); return srv, 'http://127.0.0.1:%d/' % port
+
+INIT = "try{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.lit.governor','off');localStorage.setItem('interval.quality.audio','studio');}catch(e){}"
+RENDER = """async ([id, solo]) => {
+  const B = window.IntervalBand; B.unlock();
+  for (let i = 0; i < 60 && !(B.transport.ctx && B.transport.node); i++) await new Promise((r) => setTimeout(r, 100));
+  const sid = B.newSong('template:' + id), song = B.prefs.songs[sid];
+  // a saved song renders with the band and style in force (as Jam plays it), so put the track's own in force first
+  B.applyStyle(song.style); B.usePlayers(song.band);
+  if (solo) for (const k of ['drums', 'bass', 'keys', 'synth']) { B.setPlayer(k, { on: false }); song.band[k].on = false; }
+  await B.ensureSounds(song.band, 60000);
+  if (window.IntervalAmp && song.band.gtr.on) { await window.IntervalAmp.prepare(song.band.gtr.voice); for (let i = 0; i < 60 && window.IntervalAmp.status().state === 'loading'; i++) await new Promise((r) => setTimeout(r, 150)); }
+  for (let i = 0; i < 600; i++) { if (!B.isLoading() && (!B.chug || B.chug() !== 'loading')) break; await new Promise((r) => setTimeout(r, 100)); }
+  await new Promise((r) => setTimeout(r, 1500));
+  const r = await B.renderSong(song, {});
+  const buf = new Uint8Array(await r.blob.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 32768) s += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
+  const info = { amped: r.amped, room: r.room, chug: B.chug ? B.chug() : 'none', style: r.song.style, voice: r.song.band.gtr.voice, part: r.song.band.gtr.part, kit: r.song.band.drums.kit, tempo: r.song.tempo, title: r.song.title, bytes: buf.length };
+  B.deleteSong(sid);
+  return { info, wav: btoa(s) };
+}"""
+K = [[[1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, 0.73248077421585]], [[1, -2, 1], [1, -1.99004745483398, 0.99007225036621]]]
+def measure(path):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '2', '-ar', '48000', '-'], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).reshape(-1, 2).astype(np.float64)
+    from scipy.signal import lfilter
+    y = x.copy()
+    for b, a in K: y = lfilter(b, a, y, axis=0)
+    lk = -0.691 + 10 * np.log10((y ** 2).mean(axis=0).sum() + 1e-20)
+    mid, side = (x[:, 0] + x[:, 1]) / 2, (x[:, 0] - x[:, 1]) / 2
+    return {'lufs': round(float(lk), 2), 'peak': round(float(np.abs(x).max()), 3), 'side_db': round(float(10 * np.log10((side ** 2).mean() / ((mid ** 2).mean() + 1e-20) + 1e-20)), 1), 'secs': round(len(x) / 48000, 1)}
+
+rows = []
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required'])
+    for label, app in (('A-old', old), ('B-new', new)):
+        if app == '-': continue                    # '-' for a build skips it (re-render one side only)
+        srv, base = serve(app)
+        try:
+            for t in templates:
+                ctx = b.new_context(viewport={'width': 1366, 'height': 900}, device_scale_factor=1); ctx.add_init_script(INIT)
+                pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
+                pg.goto(base + 'index.html#/jam', wait_until='load'); pg.wait_for_timeout(2500)
+                pg.set_default_timeout(600000)
+                r = pg.evaluate(RENDER, [t, SOLO])
+                tag = t + ('-guitar' if SOLO else ''); wav = os.path.join(out, f'{tag}-{label}.wav'); open(wav, 'wb').write(base64.b64decode(r['wav']))
+                mp3 = os.path.join(out, f'{tag}-{label}.mp3')
+                subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-t', str(SECONDS), '-af', f'afade=t=out:st={SECONDS - 0.4}:d=0.4', '-c:a', 'libmp3lame', '-b:a', '192k', mp3], check=True)
+                clip = os.path.join(out, f'{tag}-{label}.clip.wav'); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-t', str(SECONDS), clip], check=True)
+                m = measure(clip); os.remove(wav)
+                if SOLO: os.replace(clip, wav)          # the guitars alone are kept as WAV too, for measuring
+                else: os.remove(clip)
+                rows.append((t, label, r['info'], m, errs)); print(t, label, r['info'], m, errs or '')
+                ctx.close()
+        finally:
+            srv.terminate()
+    b.close()
+print()
+for t in templates:
+    if '-' in (old, new): break
+    a = next(r for r in rows if r[0] == t and r[1] == 'A-old'); n = next(r for r in rows if r[0] == t and r[1] == 'B-new')
+    print('%-10s loudness %.2f -> %.2f LUFS (%+.2f) | peak %.3f -> %.3f | side/mid %.1f -> %.1f dB | amp %s -> %s | positions %s -> %s' % (t, a[3]['lufs'], n[3]['lufs'], n[3]['lufs'] - a[3]['lufs'], a[3]['peak'], n[3]['peak'], a[3]['side_db'], n[3]['side_db'], a[2]['amped'], n[2]['amped'], a[2]['chug'], n[2]['chug']))
+json.dump([{'solo': SOLO, 'template': r[0], 'build': r[1], 'info': r[2], 'measure': r[3], 'errors': r[4]} for r in rows], open(os.path.join(out, 'listen_ab-guitar.json' if SOLO else 'listen_ab.json'), 'w'), indent=1)

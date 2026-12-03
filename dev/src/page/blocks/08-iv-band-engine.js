@@ -831,7 +831,7 @@ class InstVoice {
     this.lpL = this.lpR = 0;
     const t = clamp((midi - 36) / 60, 0, 1);
     this.relSec = inst.rel[0] + (inst.rel[1] - inst.rel[0]) * t;
-    this.env = 0; this.atk = 1 / Math.max(1, 0.002 * SR); this.relMul = 1; this.rel = false; this.fade = 1; this.fadeStep = 0;
+    this.env = 0; this.up = false; this.atk = 1 / Math.max(1, 0.002 * SR); this.relMul = 1; this.rel = false; this.fade = 1; this.fadeStep = 0;
     this.pan = (opts && opts.pan) || 0; this.n = midi; this.age = 0; this.active = true;
   }
   release(ms) {
@@ -868,8 +868,10 @@ class InstVoice {
         l = r = ((((0.5 * (a3 - a0) + 1.5 * (a1 - a2)) * fr + (a0 - 2.5 * a1 + 2 * a2 - 0.5 * a3)) * fr + 0.5 * (a2 - a0)) * fr) + a1;
       }
       if (A < 1) { yl += (l - yl) * A; yr += (r - yr) * A; l = yl; r = yr; }
-      if (this.rel) { env *= this.relMul; if (env < 0.0005) { this.active = false; break; } }
-      else if (env < 1) { env += this.atk; if (env > 1) env = 1; }
+      // muted strokes v1: the 2 ms attack always completes. A note released as it started (every muted stroke: a
+      // palm mute, a muted strum, a Travis thumb, a boogie riff) used to fade from nothing, which is silence.
+      if (!this.up) { env += this.atk; if (env >= 1) { env = 1; this.up = true; } }
+      else if (this.rel) { env *= this.relMul; if (env < 0.0005) { this.active = false; break; } }
       if (fstep) { fade -= fstep; if (fade <= 0) { this.active = false; break; } }
       const g = this.gain * env * fade;
       if (L === R) L[i] += (l + r) * 0.5 * g;
@@ -1389,6 +1391,7 @@ const VOICE_TRIM = {sampleGtr: -4, sampleBass: -2, sampleKeys: -6, sampleDrums: 
 // recorded instruments: their trim keys and the keys-bus treatment each gets
 const REC_TRIM = { piano: 'r_piano', ep: 'r_ep', strings: 'r_strings' };
 // audio pass v1: recorded guitars: the recorded instrument behind each guitar voice (electrics are DI takes into the amp)
+const CHUG_FADE = 180; // heavy guitar v1: see the pluck handler. Unheard when chosen: a firm palm mute's ring, from general knowledge of the instrument
 const GTR_REC = { acoustic: 'acoustic', nylon: 'nylon', clean: 'electric', crunch: 'electric', heavy: 'electric' };
 /** A kit's bus trim: recorded kits are calibrated under k_<id> (the studio kit under drs). */
 const kitTrim = (id, rec) => (rec ? VOICE_TRIM['k_' + id] ?? VOICE_TRIM.drs : dmKit(id) ? VOICE_TRIM['dm_' + dmKit(id)] ?? 0 : VOICE_TRIM[id]) || 0;
@@ -1566,6 +1569,8 @@ class BandProcessor extends BaseProcessor {
         for (let k = 0; k < 128; k++) byKey[k] = m.zones.filter((z) => k >= z.lo && k <= z.hi).sort((a, b) => a.v - b.v);
         this.insts[m.id] = { id: m.id, pcm: m.pcm instanceof Int16Array ? m.pcm : new Int16Array(m.pcm), sr: m.sr, ch: m.ch || 1, rel: m.rel || [0.3, 0.15], layers: m.layers || 1, byKey,
           strings: m.zones.some((z) => z.str != null), gain: dbToGain(m.gainDb || 0) };
+        // heavy guitar v1: the rhythm positions are found by string and fret, ringing or palm-muted
+        if (m.id === 'chug') { const pos = this.insts.chug.pos = {}; for (const z of m.zones) pos[(z.pm ? 'm' : 'n') + z.str + ':' + z.fret] = z; }
         break;
       }
       case 'dropInst': delete this.insts[m.id]; break;
@@ -1678,6 +1683,21 @@ class BandProcessor extends BaseProcessor {
     return list[i];
   }
 
+  /** heavy guitar v1: the rhythm set's recording for a stroke. There is one take of each position, so the two guitars
+   *  of a double track never share one: the first plays the position's own recording or the fret below's, the second
+   *  the fret above's or the one above that, each retuned to the note (the voice does that from the zone's root) and
+   *  never the same one twice running. A stroke muted hard (0.7 and up) is the recorded palm mute. */
+  chugZone(e) {
+    const pos = this.insts.chug.pos, k = (e.mute || 0) >= 0.7 ? 'm' : 'n', f = e.fr, s = e.s;
+    const at = (d) => pos[k + s + ':' + (f + d)];
+    if (!at(0)) return null;
+    const pool = (e.inst === 'gtr2' ? [at(1), at(2)] : [at(0), at(-1)]).filter(Boolean);
+    if (!pool.length) return at(0);
+    const rk = 'chug:' + e.inst + ':' + k + s + ':' + f, i = pool.length > 1 ? ((this.rr[rk] ?? (this.rng.next() < 0.5 ? 0 : 1)) ^ 1) : 0;
+    this.rr[rk] = i;
+    return pool[i];
+  }
+
   /** Start a note on a recorded instrument: the layer that answers this velocity, alternating between equals. */
   playInst(inst, midi, vel, opts) {
     let list = inst.byKey[midi < 0 ? 0 : midi > 127 ? 127 : midi | 0];
@@ -1722,7 +1742,19 @@ class BandProcessor extends BaseProcessor {
           const zone = this.voices.gtrSample ? this.pickZone('gtr', e.n, e.v, e.s) : null;
           const ri = !zone ? this.insts[GTR_REC[this.voices.gtr]] : null;
           if (e.inst === 'gtr2') this.gtr2At = this.frame;
-          if (ri) {
+          const cz = ri && e.fr != null && AMPS[this.voices.gtr] && this.insts.chug ? this.chugZone(e) : null;
+          if (cz) {
+            // heavy guitar v1: a power chord or a chug plays the recording of its own string and fret, and a
+            // palm-muted stroke plays the recorded palm mute: no early release, no darkening, the hand did both
+            const v = this.alloc(this.instVoices);
+            if (v.active) v.kill(4);
+            v.start(this.insts.chug, cz, e.n, e.v * (0.97 + rng.next() * 0.06), { pan: 0 });
+            v.target = e.inst; v.mono = true; slots[e.s] = v;
+            // the recorded mutes are loose ones (they ring 0.2 to 0.9 s, to silence in a second or two). A firm palm is
+            // the same stroke dying sooner, so a muted stroke also fades to silence: over CHUG_FADE ms for a chug
+            // (mute 0.88), twice as long for each 0.11 looser (a power chord's P, 0.75, about 0.4 s)
+            if (cz.pm) v.release(CHUG_FADE * Math.pow(2, (0.88 - e.mute) / 0.11));
+          } else if (ri) {
             const amped = !!AMPS[this.voices.gtr]; // a DI recording: the amp and cabinet do the rest
             const dbl = e.inst === 'gtr2' || this.frame - (this.gtr2At ?? -1e9) < 4 * SR;
             const v = this.playInst(ri, e.n, e.v * (1 - (e.mute || 0) * 0.25), { s: e.str != null ? e.str : e.s, pan: amped ? 0 : e.inst === 'gtr2' ? 0.72 : dbl ? -0.72 : -0.28, dark: (e.mute || 0) > 0.3 });
