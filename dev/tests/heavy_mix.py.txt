@@ -1,0 +1,116 @@
+"""heavy guitar v2 and cymbals v1 (3 Dec 2026): the high-gain guitar's body and dynamics after the amp, and the Metal
+kit's cymbals. The engine runs in Node on the real recordings (decoded with ffmpeg), twice: as it ships, and with the
+two tables emptied (GTR_BODY and KIT_LANE_TRIM), so every figure is this change against the engine without it.
+
+    python3 -I heavy_mix.py <tests dir> <app dir>
+
+  body      a high-gain power chord leaves the amp with more of the 640 to 1250 Hz octave (against 160 to 320 Hz) and
+            no less low end
+  dynamics  after the amp a strong stroke is louder than a middling one and a soft one quieter, by what GTR_DYN says;
+            without the change the amp levels them
+  others    acoustic, clean and crunch guitars come out sample for sample as they did
+  cymbals   on the Metal kit every cymbal lane is down by its KIT_LANE_TRIM (less what the drum bus's compressors give
+            back to a lone hit) and the drums are untouched; a kit that is not named plays sample for sample as it did
+Nothing here listens: it checks the change does what its numbers say, not that the numbers are right.
+"""
+import json, os, re, subprocess, sys, tempfile
+import numpy as np
+
+tests, app = sys.argv[1], sys.argv[2]
+tmp = tempfile.mkdtemp(prefix='ivmix-')
+s = open(os.path.join(app, 'dev/src/page/blocks/08-iv-band-engine.js'), encoding='utf-8').read()
+a = s.index('window.__makeBandProcessor = function (sampleRate) {'); a = s.index('{', a) + 1
+b = s.index('\nreturn globalThis.__BandProcessor;', a) + 1
+eng = s[a:b]
+tail = '\nmodule.exports = { BandProcessor: globalThis.__BandProcessor || (typeof BandProcessor !== "undefined" ? BandProcessor : null) };\n'
+open(os.path.join(tmp, 'engine.js'), 'w', encoding='utf-8').write(eng + tail)
+plain, n1 = re.subn(r'const GTR_BODY = \{[^\n]*\};', 'const GTR_BODY = {};', eng)
+plain, n2 = re.subn(r'const KIT_LANE_TRIM = \{[^\n]*\};', 'const KIT_LANE_TRIM = {};', plain)
+if n1 != 1 or n2 != 1: print('HEAVY_MIX FAIL: the tables were not found in the engine'); sys.exit(1)
+open(os.path.join(tmp, 'plain.js'), 'w', encoding='utf-8').write(plain + tail)
+TRIM = json.loads(re.sub(r'(\w+):', r'"\1":', re.search(r'const KIT_LANE_TRIM = (\{[^\n]*\});', eng).group(1)))
+DYN = float(re.search(r'const GTR_DYN = \{ heavy: ([\d.]+) \}', eng).group(1))
+REF, LO, HI = (float(re.search(r'\b%s = (-?[\d.]+)' % k, eng).group(1)) for k in ('GTR_DYN_REF', 'GTR_DYN_LO', 'GTR_DYN_HI'))
+
+def inst(name):
+    m = json.load(open(os.path.join(app, 'inst', name + '.json'))); pcm, zones, at = [], [], 0
+    for pi, pt in enumerate(m['parts']):
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(app, 'inst', pt['file']), '-f', 's16le', '-ac', '1', '-ar', str(m['sr']), '-'], capture_output=True, check=True).stdout
+        y = np.frombuffer(raw, np.int16); mk = int(np.argmax(np.abs(y[m['mark'] - 3000:m['mark'] + 3000].astype(np.int32)))) - 3000
+        zones += [{**z, 'start': z['start'] + at + mk} for z in m['zones'] if z['part'] == pi]; pcm.append(y); at += len(y)
+    np.concatenate(pcm).tofile(os.path.join(tmp, name + '.s16'))
+    json.dump({'id': name, 'sr': m['sr'], 'rel': m['rel'], 'layers': m.get('layers', 1), 'gainDb': m.get('gainDb', 0), 'zones': zones}, open(os.path.join(tmp, name + '.json'), 'w'))
+inst('chug'); inst('electric')
+KITS = [k for k in ('metal', 'drs') if os.path.isfile(os.path.join(app, 'kits', k + '.mp3'))]
+for k in KITS: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(app, 'kits', k + '.mp3'), '-f', 's16le', '-ac', '2', '-ar', '44100', os.path.join(tmp, k + '.s16')], check=True)
+
+NODE = r"""
+const fs = require('fs'), path = require('path'); const [tmp, app, ...KITS] = process.argv.slice(2);
+globalThis.sampleRate = 48000; globalThis.currentFrame = 0; const SR = 48000;
+class AWP { constructor() { this.port = { postMessage: () => {}, onmessage: null }; } }
+globalThis.AudioWorkletProcessor = AWP; globalThis.registerProcessor = () => {};
+const ENG = { now: require(path.join(tmp, 'engine.js')).BandProcessor, plain: require(path.join(tmp, 'plain.js')).BandProcessor };
+const load = (id) => { const m = JSON.parse(fs.readFileSync(path.join(tmp, id + '.json'))); const b = fs.readFileSync(path.join(tmp, id + '.s16')); return { type: 'inst', ch: 1, ...m, pcm: new Int16Array(b.buffer, b.byteOffset, b.length / 2).slice() }; };
+const loadKit = (id) => { const meta = JSON.parse(fs.readFileSync(`${app}/kits/${id}.json`)); const raw = fs.readFileSync(`${tmp}/${id}.s16`); const pcm = new Int16Array(raw.buffer, raw.byteOffset, raw.length / 2).slice();
+  let best = 0, at = meta.mark; for (let j = meta.mark - 3000; j < meta.mark + 3000; j++) { const v = Math.abs(pcm[2 * j]); if (v > best) { best = v; at = j; } }
+  return { type: 'kit', id, sr: meta.sr, zones: meta.zones.map((z) => ({ ...z, start: z.start + at - meta.mark })), pcm, rev: meta.rev, sref: meta.sref }; };
+// master low and the room off, so the bus compressor and the limiter take no part
+const run = (which, voices, msgs, ev, secs) => { const e = new ENG[which](); const send = (m) => e.port.onmessage({ data: m });
+  send({ type: 'config', voices: { gtr: 'acoustic', bass: 'finger', keys: 'piano', kit: 'studio', ...voices }, mix: { master: 0.3, bass: { vol: 0 }, keys: { vol: 0 }, synth: { vol: 0 } }, tempo: 120, room: 0, reverb: 'room' });
+  for (const m of msgs) send(m);
+  send({ type: 'events', gen: 0, list: ev });
+  const N = Math.ceil(secs * SR / 128) * 128, L = new Float32Array(N), bl = new Float32Array(128), br = new Float32Array(128);
+  for (let i = 0; i < N; i += 128) { globalThis.currentFrame = i; bl.fill(0); br.fill(0); e.process([], [[bl, br]]); for (let k = 0; k < 128; k++) L[i + k] = (bl[k] + br[k]) / 2; }
+  return L; };
+const db = (x, a, b) => { let q = 0; for (let i = a; i < b; i++) q += x[i] * x[i]; return 10 * Math.log10(q / (b - a) + 1e-30); };
+// the level of a band of frequencies: a plain DFT over a second, enough for octave figures
+const band = (x, lo, hi) => { const N = 16384, o = 4096; let q = 0; for (let k = Math.ceil(lo * N / SR); k < hi * N / SR; k++) { let re = 0, im = 0; const w = 2 * Math.PI * k / N; for (let i = 0; i < N; i++) { const h = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N); re += x[o + i] * h * Math.cos(w * i); im -= x[o + i] * h * Math.sin(w * i); } q += re * re + im * im; } return 10 * Math.log10(q + 1e-30); };
+const same = (p, q) => { let d = 0; for (let i = 0; i < p.length; i++) d = Math.max(d, Math.abs(p[i] - q[i])); return d; };
+const OPEN = [40, 45, 50, 55, 59, 64];
+const chord = (v, fr) => [[0, 3], [1, 5], [2, 5]].map(([s, f], j) => ({ inst: 'gtr', k: 'pluck', s, n: OPEN[s] + f, v: v * (1 - j * 0.035), mute: 0, f: 2048 + j * 300, ...(fr ? { fr: f } : null) }));
+const sets = [load('electric'), load('chug')];
+const out = { dyn: {}, body: {}, others: {}, kits: {} };
+for (const which of ['now', 'plain']) { const lv = {};
+  for (const v of [1.02, 0.8, 0.63]) lv[v] = db(run(which, { gtr: 'heavy' }, sets, chord(v, true), 1.2), 4096, 4096 + SR / 2);
+  out.dyn[which] = lv;
+  const x = run(which, { gtr: 'heavy' }, sets, chord(0.85, true), 1.2);
+  out.body[which] = { low: band(x, 80, 160), mid: band(x, 160, 320), up: band(x, 640, 1250), top: band(x, 2500, 5000) }; }
+for (const voice of ['acoustic', 'clean', 'crunch']) out.others[voice] = same(run('now', { gtr: voice }, sets, chord(0.9, voice === 'crunch'), 1), run('plain', { gtr: voice }, sets, chord(0.9, voice === 'crunch'), 1));
+for (const id of KITS) { const k = {};
+  for (const p of ['K', 'S', 'T', 'H', 'O', 'R', 'B', 'C']) { const ev = [{ inst: 'drums', k: 'hit', p, v: 0.8, f: 2048, ...(p === 'C' ? { side: 0 } : null) }];
+    // one hit can be either of two recordings: the engine's own random choice is the same in both builds (same seed)
+    const A = run('now', { kit: id }, [loadKit(id)], ev, 1), B = run('plain', { kit: id }, [loadKit(id)], ev, 1);
+    k[p] = { d: db(A, 2048, 2048 + SR / 2) - db(B, 2048, 2048 + SR / 2), same: same(A, B), level: db(A, 2048, 2048 + SR * 0.4) }; }
+  out.kits[id] = k; }
+console.log(JSON.stringify(out));
+"""
+open(os.path.join(tmp, 'run.js'), 'w').write(NODE)
+r = subprocess.run(['node', os.path.join(tmp, 'run.js'), tmp, app, *KITS], capture_output=True, text=True, timeout=900)
+if r.returncode: print(r.stderr[-3000:]); print('HEAVY_MIX FAIL'); sys.exit(1)
+o = json.loads(r.stdout.strip().split('\n')[-1])
+fails = []
+def check(msg, ok, got=None):
+    print(('  ok   ' if ok else '  FAIL ') + msg + ('' if ok else f'  got {got}'))
+    ok or fails.append(msg)
+
+B = o['body']; rel = lambda d, k: d[k] - d['mid']
+print('  a power chord after the amp, against its 160 to 320 Hz octave (dB): 80-160 %+.1f -> %+.1f | 640-1250 %+.1f -> %+.1f | 2500-5000 %+.1f -> %+.1f' % (rel(B['plain'], 'low'), rel(B['now'], 'low'), rel(B['plain'], 'up'), rel(B['now'], 'up'), rel(B['plain'], 'top'), rel(B['now'], 'top')))
+check('body: the 640 to 1250 Hz octave is 2 to 5 dB fuller against the low mids', 2 <= rel(B['now'], 'up') - rel(B['plain'], 'up') <= 5, B)
+check('body: the low end is not thinner', rel(B['now'], 'low') >= rel(B['plain'], 'low') - 0.2, B)
+D = o['dyn']; want = lambda v: min(HI, max(LO, DYN * (v - REF)))
+acc, soft = D['now']['1.02'] - D['now']['0.8'], D['now']['0.8'] - D['now']['0.63']
+acc0, soft0 = D['plain']['1.02'] - D['plain']['0.8'], D['plain']['0.8'] - D['plain']['0.63']
+print('  a strong stroke over a middling one %.1f dB (the amp alone %.1f); a middling one over a soft one %.1f dB (the amp alone %.1f)' % (acc, acc0, soft, soft0))
+check('dynamics: a strong stroke gains what GTR_DYN says over a middling one (%.1f dB), within 1 dB' % (want(1.02) - want(0.8)), abs((acc - acc0) - (want(1.02) - want(0.8))) < 1, [acc, acc0])
+check('dynamics: a soft stroke loses what GTR_DYN says under a middling one (%.1f dB), within 1 dB' % (want(0.8) - want(0.63)), abs((soft - soft0) - (want(0.8) - want(0.63))) < 1, [soft, soft0])
+check('acoustic, clean and crunch guitars are sample for sample as they were', all(v == 0 for v in o['others'].values()), o['others'])
+if 'metal' in o['kits']:
+    M = o['kits']['metal']; print('  Metal kit, one hit at playing strength (dB, 400 ms):', {p: round(v['level'], 1) for p, v in M.items()})
+    # a lone hit comes back up a little through the drum bus's compressors (about a third of a trim), never past its trim
+    check('Metal kit: every cymbal lane is down by its trim, less what the drum bus gives back (%s; heard: %s)' % (TRIM['metal'], {p: round(M[p]['d'], 1) for p in TRIM['metal']}), all(t - 0.1 <= M[p]['d'] <= 0.55 * t for p, t in TRIM['metal'].items()), {p: round(M[p]['d'], 2) for p in TRIM['metal']})
+    check('Metal kit: kick, snare and tom are sample for sample as they were', all(M[p]['same'] == 0 for p in ('K', 'S', 'T')), {p: M[p]['same'] for p in ('K', 'S', 'T')})
+if 'drs' in o['kits']:
+    check('a kit that is not named (the studio kit) plays sample for sample as it did, cymbals included', all(v['same'] == 0 for v in o['kits']['drs'].values()), {p: v['same'] for p, v in o['kits']['drs'].items()})
+check('the kits under test were there to decode (metal and drs)', KITS == ['metal', 'drs'], KITS)
+print('HEAVY_MIX', 'PASS' if not fails else 'FAIL', f'({len(fails)} failed)' if fails else '')
+sys.exit(1 if fails else 0)

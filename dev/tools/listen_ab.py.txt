@@ -2,7 +2,12 @@
 Each build is served from a local server and renders in headless Chrome through the app's own export (studio sound:
 the captured amps and the recorded room), so what is saved is what the app plays.
 
-    python3 -I listen_ab.py.txt <old app dir> <new app dir> <out dir> [template ...] [--guitar]
+    python3 -I listen_ab.py.txt <old app dir> <new app dir> <out dir> [template ...] [--guitar | --solo=drums|bass|gtr|keys|synth]
+                                [--moment=KIND] [--seconds=N]
+
+--moment (band moments v1) renders the new build with a moment of that kind laid over bars 5 to 8 of each track
+(mosh, halftime, blast, gallop, double, riser, alone, stop, break, drums), a fill into it and a crash out of it; the
+old build, or '-' twice over, gives the same bars as written. The clip is named <template>-<kind>.
 
 Templates are Jam track ids (default: thrash djent doom). Writes <out>/<template>-A-old.mp3 and -B-new.mp3 (the first
 SECONDS of each track, 192 kbps) and prints each clip's loudness (K-weighted, ungated), peak and stereo width.
@@ -13,9 +18,11 @@ from playwright.sync_api import sync_playwright
 import numpy as np
 
 old, new, out = sys.argv[1], sys.argv[2], sys.argv[3]
-SOLO = '--guitar' in sys.argv                      # the guitars alone: for the level of the guitar itself
+# one player alone (--guitar is --solo=gtr): for the level and the tone of that player itself; kept as WAV for measuring
+SOLO = next((a.split('=')[1] for a in sys.argv if a.startswith('--solo=')), 'gtr' if '--guitar' in sys.argv else '')
 templates = [a for a in sys.argv[4:] if not a.startswith('--')] or ['thrash', 'djent', 'doom']
-SECONDS = 24
+MOMENT = next((a.split('=')[1] for a in sys.argv if a.startswith('--moment=')), '')
+SECONDS = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--seconds=')), 24))
 os.makedirs(out, exist_ok=True)
 
 def serve(app):
@@ -24,18 +31,32 @@ def serve(app):
     time.sleep(0.8); return srv, 'http://127.0.0.1:%d/' % port
 
 INIT = "try{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.lit.governor','off');localStorage.setItem('interval.quality.audio','studio');}catch(e){}"
-RENDER = """async ([id, solo]) => {
+RENDER = """async ([id, solo, moment]) => {
   const B = window.IntervalBand; B.unlock();
   for (let i = 0; i < 60 && !(B.transport.ctx && B.transport.node); i++) await new Promise((r) => setTimeout(r, 100));
   const sid = B.newSong('template:' + id), song = B.prefs.songs[sid];
   // a saved song renders with the band and style in force (as Jam plays it), so put the track's own in force first
   B.applyStyle(song.style); B.usePlayers(song.band);
-  if (solo) for (const k of ['drums', 'bass', 'keys', 'synth']) { B.setPlayer(k, { on: false }); song.band[k].on = false; }
+  if (solo) for (const k of ['drums', 'bass', 'gtr', 'keys', 'synth']) if (k !== solo) { B.setPlayer(k, { on: false }); song.band[k].on = false; }
   await B.ensureSounds(song.band, 60000);
   if (window.IntervalAmp && song.band.gtr.on) { await window.IntervalAmp.prepare(song.band.gtr.voice); for (let i = 0; i < 60 && window.IntervalAmp.status().state === 'loading'; i++) await new Promise((r) => setTimeout(r, 150)); }
   for (let i = 0; i < 600; i++) { if (!B.isLoading() && (!B.chug || B.chug() !== 'loading')) break; await new Promise((r) => setTimeout(r, 100)); }
   await new Promise((r) => setTimeout(r, 1500));
-  const r = await B.renderSong(song, {});
+  // band moments v1: a moment over bars 5 to 8 (blast, riser: 7 and 8; alone, stop: 5 and 6; break: 8), the way in and the way out
+  let direct = null;
+  if (moment && B.moments) {
+    for (let i = 0; i < 100 && !B.moments(); i++) await new Promise((r) => setTimeout(r, 100));
+    const n = song.sections.reduce((a, s) => a + s.bars, 0), bars = Array.from({ length: n }, () => null), T = B.moments() || { hits: {}, pat: {} };
+    const short = moment === 'blast' || moment === 'riser' || moment === 'drums', a = short ? 6 : 4;
+    if (T.pat[moment]) { for (let b = a; b < 8; b++) { bars[b] = { moment: { kind: moment, v: 0, i: b - a }, ...(moment === 'blast' || moment === 'double' ? { de: 1 } : null) }; if (moment === 'riser') { bars[b].moment.r = [0.45 + 0.55 * (b - a) / 2, 0.45 + 0.55 * (b - a + 1) / 2]; bars[b].mute = { bass: true }; } }
+      bars[a - 1] = { fill: { beats: 1, kind: 'normal', pick: 0 } }; bars[a] = { ...bars[a], crash: true }; if (moment !== 'riser') bars[7] = { ...bars[7], fill: { beats: 2, kind: 'normal', pick: 3 } }; bars[8] = { crash: true }; }
+    else if (moment === 'alone') { bars[3] = { fill: { beats: 1, kind: 'normal', pick: 0 } }; bars[4] = { mute: { drums: true, bass: true, keys: true, synth: true } }; bars[5] = { mute: { bass: true, keys: true, synth: true }, moment: { kind: 'alone' }, fill: { beats: 2, kind: 'build', pick: 1 } }; bars[6] = { crash: true }; }
+    else if (moment === 'stop') { bars[3] = { fill: { beats: 1, kind: 'normal', pick: 0 } }; bars[4] = { stop: { hits: [0, 0.5], crash: true } }; bars[5] = { stop: { hits: [0, 0.5] } }; bars[6] = { crash: true }; }
+    else if (moment === 'break') { bars[7] = { tacet: { hit: true } }; bars[8] = { crash: true }; }
+    else if (moment === 'drums') { bars[6] = { mute: { bass: true, keys: true, gtr: true, synth: true } }; bars[7] = { mute: { bass: true, keys: true, gtr: true, synth: true }, fill: { beats: 2, kind: 'normal', pick: 2 } }; bars[8] = { crash: true }; }
+    direct = { bars };
+  }
+  const r = await B.renderSong(song, direct ? { direct } : {});
   const buf = new Uint8Array(await r.blob.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 32768) s += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
   const info = { amped: r.amped, room: r.room, chug: B.chug ? B.chug() : 'none', style: r.song.style, voice: r.song.band.gtr.voice, part: r.song.band.gtr.part, kit: r.song.band.drums.kit, tempo: r.song.tempo, title: r.song.title, bytes: buf.length };
   B.deleteSong(sid);
@@ -64,8 +85,8 @@ with sync_playwright() as p:
                 pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
                 pg.goto(base + 'index.html#/jam', wait_until='load'); pg.wait_for_timeout(2500)
                 pg.set_default_timeout(600000)
-                r = pg.evaluate(RENDER, [t, SOLO])
-                tag = t + ('-guitar' if SOLO else ''); wav = os.path.join(out, f'{tag}-{label}.wav'); open(wav, 'wb').write(base64.b64decode(r['wav']))
+                r = pg.evaluate(RENDER, [t, SOLO, MOMENT if label == 'B-new' or old == new else ''])
+                tag = t + (('-guitar' if SOLO == 'gtr' else '-' + SOLO) if SOLO else '') + ('-' + MOMENT if MOMENT else ''); wav = os.path.join(out, f'{tag}-{label}.wav'); open(wav, 'wb').write(base64.b64decode(r['wav']))
                 mp3 = os.path.join(out, f'{tag}-{label}.mp3')
                 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-t', str(SECONDS), '-af', f'afade=t=out:st={SECONDS - 0.4}:d=0.4', '-c:a', 'libmp3lame', '-b:a', '192k', mp3], check=True)
                 clip = os.path.join(out, f'{tag}-{label}.clip.wav'); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-t', str(SECONDS), clip], check=True)
@@ -82,4 +103,4 @@ for t in templates:
     if '-' in (old, new): break
     a = next(r for r in rows if r[0] == t and r[1] == 'A-old'); n = next(r for r in rows if r[0] == t and r[1] == 'B-new')
     print('%-10s loudness %.2f -> %.2f LUFS (%+.2f) | peak %.3f -> %.3f | side/mid %.1f -> %.1f dB | amp %s -> %s | positions %s -> %s' % (t, a[3]['lufs'], n[3]['lufs'], n[3]['lufs'] - a[3]['lufs'], a[3]['peak'], n[3]['peak'], a[3]['side_db'], n[3]['side_db'], a[2]['amped'], n[2]['amped'], a[2]['chug'], n[2]['chug']))
-json.dump([{'solo': SOLO, 'template': r[0], 'build': r[1], 'info': r[2], 'measure': r[3], 'errors': r[4]} for r in rows], open(os.path.join(out, 'listen_ab-guitar.json' if SOLO else 'listen_ab.json'), 'w'), indent=1)
+json.dump([{'solo': SOLO, 'template': r[0], 'build': r[1], 'info': r[2], 'measure': r[3], 'errors': r[4]} for r in rows], open(os.path.join(out, ('listen_ab-%s.json' % ('guitar' if SOLO == 'gtr' else SOLO)) if SOLO else 'listen_ab.json'), 'w'), indent=1)

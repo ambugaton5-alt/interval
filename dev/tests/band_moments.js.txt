@@ -1,0 +1,142 @@
+// band moments v1 (3 Dec 2026): the table and Jam's director (moments.js) and what the arranger plays for a moment.
+// usage: node band_moments.js <09-iv-band.js> <moments.js> [old 09-iv-band.js]
+//   the table   every figure is a sixteen-step bar on lanes the kits have; guitar rhythms are strokes the arranger
+//               knows; every band and family it names exists; every kind is one the director can lay out
+//   as written  with the table loaded but no plan, every library progression arranges exactly as the old build did
+//               (when an old build is given); a pass the director leaves alone has no plan at all
+//   the rules   for every band, over many presses of Play: the opening is as written (two choruses of a loop, the
+//               first pass of a song), no two units running have a moment, the same moment never comes twice
+//               running, a moment is one the table allows that band, and the same press of Play gives the same plan
+//   how often   moments come often enough to be met and rarely enough to be a surprise
+//   the music   a moment's bar plays the table's kick; its guitar plays only notes of the bar's chord, on the neck,
+//               each stroke naming its fret; "alone" leaves one player; a break is silence after its hit; nothing
+//               is NaN; a breakdown's chugs fall on its kicks
+const fs = require('fs');
+function load(path) {
+  const src = fs.readFileSync(path, 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;');
+  const g = globalThis; g.window = g; g.location = { hash: '' }; g.setTimeout = () => 0; g.localStorage = { getItem: () => null, setItem() {} };
+  g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} } };
+  g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} });
+  delete g.IntervalBand; delete g.__MODS; (0, eval)(src); return g.__MODS;
+}
+const [newP, tableP, oldP] = process.argv.slice(2);
+const mods = load(newP); require(require('path').resolve(tableP)); const IM = globalThis.IntervalMoments, T = IM.table;
+const { STYLES, FILL_FAMILY, METERS } = mods.styles, A = mods.arranger;
+let fails = 0;
+const check = (msg, ok, got) => { console.log((ok ? '  ok   ' : '  FAIL ') + msg + (ok ? '' : '  got ' + String(JSON.stringify(got)).slice(0, 500))); if (!ok) fails++; };
+const KINDS = ['halftime', 'mosh', 'double', 'blast', 'gallop', 'riser', 'up', 'down', 'alone', 'stop', 'break', 'drums'];
+const FAMS = new Set(Object.values(FILL_FAMILY));
+
+// ---- the table
+{ const bad = [];
+  for (const kind in T.pat) for (const who in T.pat[kind]) T.pat[kind][who].forEach((ph, v) => ph.forEach((bar, i) => {
+    const at = `${kind}/${who}/${v}/${i}`;
+    for (const lane in bar.d) if (!'KSXHOPRBCTMF'.includes(lane) || bar.d[lane].length !== 16 || /[^.xXog]/.test(bar.d[lane])) bad.push([at, lane]);
+    if (bar.g && bar.g !== 'K' && (bar.g.length !== 16 || /[^.AP]/.test(bar.g))) bad.push([at, 'g']);
+    if (bar.gs && (bar.gs.length !== 16 || /[^.DUdumC]/.test(bar.gs))) bad.push([at, 'gs']);
+    if (bar.b && bar.b !== 'K' && (bar.b.length !== 16 || /[^.R58356bgA]/.test(bar.b))) bad.push([at, 'b']);
+    if (who !== '*' && !FAMS.has(who) && !STYLES[who]) bad.push([at, 'who']);
+  }));
+  check('the table: every figure is a sixteen-step bar on lanes a kit has, with strokes the arranger knows', !bad.length, bad);
+  const names = Object.keys(T.who).filter((w) => !FAMS.has(w) && !STYLES[w]);
+  check('every band and family the table names exists', !names.length, names);
+  const kinds = [...new Set(Object.values(T.who).flatMap((w) => Object.keys(w)))].filter((k) => !KINDS.includes(k));
+  check('every kind of moment is one the director lays out', !kinds.length && Object.keys(T.pat).every((k) => KINDS.includes(k)), kinds);
+  check('every family has stop-time hits', [...FAMS].every((f) => Array.isArray(T.hits[f])), Object.keys(T.hits)); }
+
+// ---- as written
+const P = mods.progressions.PROGRESSIONS_LIB;
+const loopOf = (style, roman, tempo, meter, bars) => { const n = roman.split(/\s+/).length; const sec = mods.songs.section('Jam', { bars: mods.songs.rn(roman) }, bars || (n >= 4 ? n : n * Math.ceil(4 / n)), 3);
+  return mods.songs.normalizeSong({ title: 'x', tonic: 'E', mode: 'aeolian', style, meter: meter || STYLES[style].meters[0], sections: [sec], tempo: tempo || STYLES[style].tempo }); };
+mods.styles.moments(T);
+if (oldP) { const old = load(oldP); let diff = 0, n = 0;
+  for (const p of P) { const sec = mods.songs.section('Jam', { bars: mods.songs.rn(p.roman) }, Math.max(4, p.roman.split(/\s+/).length), 3);
+    const song = mods.songs.normalizeSong({ title: 'x', tonic: 'C', mode: p.mode, style: p.style, meter: p.meter || STYLES[p.style].meters[0], sections: [sec], tempo: p.tempo });
+    n++; if (A.arrange(song, { only: 0, countIn: 1 }).hash !== old.arranger.arrange(JSON.parse(JSON.stringify(song)), { only: 0, countIn: 1 }).hash) diff++; }
+  check(`as written: ${n} library progressions arrange exactly as the old build did`, diff === 0, diff); }
+
+// ---- the rules, and the music
+const stats = { units: 0, moments: 0, kinds: {}, byStyle: {} };
+const broken = { opening: [], running: [], twice: [], allowed: [], same: [], plain: [] };
+const music = { kick: [], notes: [], alone: [], brk: [], nan: [], chug: [] };
+const OPEN = [40, 45, 50, 55, 59, 64];
+const styles = Object.keys(STYLES);
+for (const style of styles) {
+  const fam = FILL_FAMILY[style] || 'rock', allow = { ...(T.who[fam] || {}), ...(T.who[style] || {}) };
+  const song = loopOf(style, 'i bVI bVII i');
+  const beats = (METERS[song.meter] || {}).beats, n = song.sections[0].bars, C = n >= 8 ? n : n * Math.ceil(8 / n);
+  for (let nonce = 1; nonce <= 12; nonce++) {
+    const dir = IM.jamDirector(mods, song, nonce), again = IM.jamDirector(mods, song, nonce);
+    let prevU = -9, prevKind = null;
+    for (let pass = 0; pass < 24; pass++) {
+      const plan = dir(pass, { only: 0 });
+      if (JSON.stringify(plan) !== JSON.stringify(again(pass, { only: 0 }))) broken.same.push([style, nonce, pass]);
+      for (let i = 0; i < n; i++) { const abs = pass * n + i, u = Math.floor(abs / C), kind = dir.at(pass, i, { only: 0 });
+        if (abs % C === 0) stats.units++;
+        if (u < 2 && plan && plan.bars[i]) broken.opening.push([style, nonce, pass, i]);
+        if (kind && u !== prevU) {
+          stats.moments++; stats.kinds[kind] = (stats.kinds[kind] || 0) + 1; (stats.byStyle[style] = stats.byStyle[style] || {})[kind] = 1;
+          if (u === prevU + 1) broken.running.push([style, nonce, u]);
+          if (kind === prevKind) broken.twice.push([style, nonce, u, kind]);
+          if (!(allow[kind] > 0)) broken.allowed.push([style, kind]);
+          prevU = u; prevKind = kind; } }
+      if (!plan) { if (nonce === 1 && pass < 6 && A.arrange(song, { only: 0, direct: plan }).hash !== A.arrange(song, { only: 0 }).hash) broken.plain.push([style, pass]); continue; }
+      // the music of a pass with a moment
+      const a = A.arrange(song, { only: 0, direct: plan }), bs = a.barSec, spb = a.secPerBeat, step = spb / 4;
+      if (a.events.some((e) => !Number.isFinite(e.t) || (e.v != null && !Number.isFinite(e.v)) || (e.n != null && !Number.isFinite(e.n)))) music.nan.push([style, nonce, pass]);
+      const inBar = (i, f) => a.events.filter((e) => e.t >= i * bs - 0.045 && e.t < (i + 1) * bs - 0.045 && f(e));
+      plan.bars.forEach((B, i) => { if (!B) return;
+        const bar = mods.arranger.songBars(song, { only: 0 }).bars[i];
+        if (B.moment && B.moment.kind !== 'alone' && !B.fill) {
+          const M = A.momentBar(B.moment, style);
+          if (M && M.d.K && !B.crash && !(B.mute && B.mute.drums)) { const want = [...M.d.K].map((c, k) => (c === '.' ? -1 : k)).filter((k) => k >= 0);
+            const got = inBar(i, (e) => e.inst === 'drums' && e.p === 'K').map((e) => Math.round((e.t - i * bs) / step));
+            if (want.some((k) => !got.some((x) => Math.abs(x - k) <= 1))) music.kick.push([style, B.moment, want, got]); }
+          if (M && M.g === 'K' && song.band.gtr.on && !(B.mute && B.mute.gtr)) { const kicks = inBar(i, (e) => e.inst === 'drums' && e.p === 'K').map((e) => e.t);
+            const strokes = inBar(i, (e) => e.inst === 'gtr' && e.k === 'pluck');
+            if (['power', 'chug'].includes(song.band.gtr.part || STYLES[style].gtr.part) && strokes.some((e) => !kicks.some((t) => Math.abs(t - e.t) < 0.06))) music.chug.push([style, B.moment]); }
+        }
+        if (B.moment && B.moment.kind !== 'alone' && ['power', 'chug', 'strum'].includes(song.band.gtr.part || STYLES[style].gtr.part)) { // the guitar stays in the chord and on the neck
+          const pcs = new Set(mods.theory.chordPcs(bar.segs[0], song.key).map((x) => ((x % 12) + 12) % 12)); for (const sg of bar.segs) for (const x of mods.theory.chordPcs(sg, song.key)) pcs.add(((x % 12) + 12) % 12);
+          const tonic = mods.theory.tonicPc(song.key);
+          for (const e of inBar(i, (e) => (e.inst === 'gtr' || e.inst === 'gtr2') && e.k === 'pluck')) {
+            const pc = ((e.n % 12) + 12) % 12, root = (((tonic + (bar.segs[0].bass ?? bar.segs[0].root)) % 12) + 12) % 12, r2 = bar.segs[1] ? (((tonic + (bar.segs[1].bass ?? bar.segs[1].root)) % 12) + 12) % 12 : root;
+            const ok = pcs.has(pc) || pc === root || pc === (root + 7) % 12 || pc === r2 || pc === (r2 + 7) % 12;
+            if (!ok || e.s < 0 || e.s > 5 || e.n - OPEN[e.s] < 0 || e.n - OPEN[e.s] > 19 || (e.fr != null && e.n !== OPEN[e.s] + e.fr)) music.notes.push([style, B.moment, e.s, e.n, e.fr]); } }
+        if (B.mute && B.mute.drums && B.mute.bass) { const lead = song.band.gtr.on ? 'gtr' : 'keys';
+          const others = inBar(i, (e) => e.k !== 'off' && e.k !== 'damp' && e.inst !== lead && e.inst !== lead + '2' && e.inst !== 'click');
+          if (dir.at(pass, i, { only: 0 }) === 'alone' && others.length) music.alone.push([style, others.slice(0, 3).map((e) => e.inst)]); }
+        if (B.tacet && !B.tacet.hit) { const any = a.events.filter((e) => e.t >= i * bs + 0.02 && e.t < (i + 1) * bs - 0.045 && (e.k === 'hit' || e.k === 'pluck' || e.k === 'on'));
+          if (any.length) music.brk.push([style, any.slice(0, 3).map((e) => e.inst)]); }
+      });
+    }
+  }
+}
+check('the opening is as written: no plan touches the first two choruses of a loop', !broken.opening.length, broken.opening.slice(0, 4));
+check('a pass the director leaves alone arranges exactly as it would with no director', !broken.plain.length, broken.plain.slice(0, 4));
+check('no two units running have a moment', !broken.running.length, broken.running.slice(0, 4));
+check('the same moment never comes twice running', !broken.twice.length, broken.twice.slice(0, 4));
+check('a band only plays moments the table allows it', !broken.allowed.length, broken.allowed.slice(0, 6));
+check('the same press of Play gives the same plan', !broken.same.length, broken.same.slice(0, 4));
+const rate = stats.moments / Math.max(1, stats.units);
+console.log(`  ${styles.length} bands, ${stats.units} choruses, ${stats.moments} moments (${(rate * 100).toFixed(1)}% of choruses):`, JSON.stringify(stats.kinds));
+check('how often: between one chorus in twelve and one in four', rate > 1 / 12 && rate < 1 / 4, rate);
+const none = styles.filter((s) => !stats.byStyle[s]);
+check('every band has at least one moment of its own', !none.length, none);
+for (const [st, kind] of [['thrash', 'mosh'], ['djent', 'mosh'], ['hardcore', 'mosh'], ['death', 'blast'], ['nwobhm', 'gallop'], ['house', 'riser'], ['funk', 'drums'], ['shuffle', 'stop'], ['jazz', 'break'], ['reggae', 'down']])
+  if (STYLES[st]) check(`${st} plays its ${kind}`, !!(stats.byStyle[st] && stats.byStyle[st][kind]), stats.byStyle[st]);
+check('a moment\'s bar plays the table\'s kick', !music.kick.length, music.kick.slice(0, 3));
+check('a breakdown\'s chugs fall on its kicks', !music.chug.length, music.chug.slice(0, 3));
+check('the guitar plays only notes of the bar\'s chord, on the neck, each named fret the note', !music.notes.length, music.notes.slice(0, 6));
+check('"alone" leaves one player', !music.alone.length, music.alone.slice(0, 4));
+check('a break is silence after its hit', !music.brk.length, music.brk.slice(0, 4));
+check('nothing is NaN', !music.nan.length, music.nan.slice(0, 4));
+
+// ---- a song: the first pass is as written; later passes can have moments, section by section
+{ const tpl = (mods.songs.TEMPLATES || []).find((t) => t.id === 'thrash');
+  if (tpl) { const song = mods.songs.normalizeSong(tpl.make()); let first = 0, later = 0;
+    for (let nonce = 1; nonce <= 20; nonce++) { const dir = IM.jamDirector(mods, song, nonce); if (dir(0, {})) first++; for (let pass = 1; pass < 4; pass++) { const p = dir(pass, {}); if (p) { later++; A.arrange(song, { direct: p }); } } }
+    check('a song: its first pass is always as written, later passes have moments', first === 0 && later > 0, [first, later]); }
+  else check('the Thrash track is there to test a song with', false, Object.keys(mods.songs)); }
+console.log('BAND_MOMENTS', fails ? `FAIL (${fails} failed)` : 'PASS');
+process.exit(fails ? 1 : 0);

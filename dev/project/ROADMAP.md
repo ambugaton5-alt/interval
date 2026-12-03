@@ -2,7 +2,7 @@
 
 The one living plan. It replaces the milestone list in the 3 December 2026 audit; the audit's findings and IDs are
 kept (register: `audit/audit-register-2026-12-03.json`). Change this file when the plan changes; do not start a
-second one. Last updated: 3 December 2026, Phase 3 under way (the owner moved heavy sound and the band's playing to
+second one. Last updated: 3 December 2026 (second session), Phase 3 under way (the owner moved heavy sound and the band's playing to
 the front; Phase 1's phone steps are still open and Phase 2 waits for them).
 
 ## What Interval is for
@@ -50,7 +50,7 @@ item), **Deferred** (with the condition that reopens it), **Superseded** (replac
 | F-006 | Ukulele plays nylon-guitar recordings | **Phase 3.** |
 | F-007 | Banjo plays steel-guitar recordings | **Experiment EXP-005**, then Phase 6. |
 | F-008 | Eight-string lows below every recording | **Experiment EXP-004**, then Phase 6. |
-| F-009 | No palm mutes in the rhythm guitar | **Done in code** (heavy guitar v1), awaiting Chris's ear. It was worse than the audit said: see F-027. |
+| F-009 | No palm mutes in the rhythm guitar | **Done in code** (heavy guitar v1; v2 after Chris's first verdict, unreleased), awaiting Chris's ear again. It was worse than the audit said: see F-027. |
 | F-010 | Cold start blocks the main thread 6 to 7 s (4x slowed) | **Mostly done.** Cause was not Jam's weight (see F-019). Now about 2.0 to 3.2 s on the same profile. The audit's "no task over 200 ms" is not met; what is left is one shadow build and software-WebGL noise. See EXP-009. |
 | F-011 | The neck is invisible to keyboards and screen readers | **Phase 4.** |
 | F-012 | Cascade held together by specificity bumps | **Deferred.** The gates stop growth. Reopen at the next visual redesign, or if the gates block a needed change twice. |
@@ -61,7 +61,7 @@ item), **Deferred** (with the condition that reopens it), **Superseded** (replac
 | F-017 | Desktop Jam leaves half the neck window empty | **Phase 4**, small. |
 | F-018 | Visual High is pixel density only | **Experiment EXP-003**, Phase 6. |
 
-### Found this session (same numbering, continued)
+### Found since the audit (same numbering, continued)
 
 | ID | Finding | Disposition |
 |---|---|---|
@@ -77,6 +77,9 @@ item), **Deferred** (with the condition that reopens it), **Superseded** (replac
 | F-028 | The band's guitarist is always a six-string in standard tuning (`STANDARD_TUNING` in the arranger), whatever the style or the player's instrument. Djent and doom cannot go below E. | **Phase 3**, with the low register (EXP-004). |
 | F-029 | Guitar-TECHS player 2's direct recordings: 15 to 18 dB less signal over noise than player 1's, mains hum at 60 and 180 Hz, about 12 dB darker on the low strings. | **Rejected** as a second rhythm guitar (ADR-018). Reopen only with a denoiser and a listener. |
 | F-030 | Player 1's direct recording is very dark on the wound strings (20 dB and more under the band's electric between 1.25 and 4 kHz). The same recordings are Call and answer's lead. | Rhythm set equalised before the amp (ADR-019). For the lead: **Phase 3**, a candidate cause of "artificial and cheap"; measure before touching. |
+| F-031 | The high-gain amp levels every stroke: a strong one leaves it 0.1 dB over a middling one, so a part had no dynamics and a verse was as loud as its chorus. | **Done in code** (heavy guitar v2: the stroke's strength moves its level after the amp), unheard. |
+| F-032 | The Metal kit's cymbals are its overhead microphones nearly alone: its crash measured 15 dB hotter against its own kick and snare than the DRSKit kits'. It was levelled by RMS on a groove, which hid it. | **Done in code** (cymbals v1), unheard. The kit could be remixed at the source instead (`make_kit_muldjord.py.txt`) if the lanes are right. |
+| F-033 | One capture ("RiffSmith Distorted") is both the crunch and the high-gain amp, at two drive levels. Metal's own amps (5150, 6505, Rectifier) are captured by the thousand for NAM, but licences vary by capture (many are non-commercial or the host's own licence) and the host is not reachable from a session. | **Open, needs Chris**: choose one or two captures whose licence allows redistribution and put them in the relay repository; then an A/B. The vendored engine (3.0.7, core 0.5.4) loads architecture 1 captures only. |
 
 ### Opportunities
 
@@ -173,7 +176,14 @@ comes to the more metal and prog side of things." This phase now runs ahead of P
      recording, and muted strokes sound at all.
   2. *Kick lock* (**done in code**): Djent, Metal and Stoner Rock keep their chugs on the kick that is actually
      playing, including a groove or a beat the player chose (`kick_lock` test; ADR-024).
-  3. *Riffs, not only roots*: pedal-tone riffs that move through the mode, gallops and tremolo lines as parts of
+  2a. *Chris's first verdict* (3 Dec: bass "pretty sick"; guitars "flimsy ... more oomph/meatiness and better
+     dynamics"; cymbals "overbearing"; **done in code, unreleased**): heavy guitar v2 (a voicing, dynamics and level
+     after the amp) and cymbals v1 (the Metal kit's cymbal lanes down). `heavy_mix` test; ADR-025, ADR-026.
+  2b. *Band moments* (Chris, 3 Dec: "unexpected genre specific band moments in jam and call and response -
+     breakdowns, etc. Partner should react and play accordingly"; **done in code, unreleased**): breakdowns,
+     half-time, blasts, gallops, a guitar alone, stop-time, breaks, risers, by band; Jam's own director; the partner
+     plays to them. `band_moments` and `partner_moments` tests; ADR-027, ADR-028.
+  3. *Riffs, not only roots* (**next; not started**): pedal-tone riffs that move through the mode, gallops and tremolo lines as parts of
      their own, chosen by style; pinch harmonics as accents (player 1's are recorded and unused).
   4. *The low register* (F-008, F-028, EXP-004): the band's guitarist takes a tuning from the style or the player's
      instrument (drop D, seven- and eight-string). First find out what sounds below E today and whether the recorded

@@ -2,6 +2,91 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 3 Dec 2026 · Band moments v1: the band does things of its own, and the partner plays to them
+
+Chris: "work on making the band more intelligent and musically creative within reasonable bounds: unexpected genre
+specific band moments in jam and call and response - breakdowns, etc. Partner should react and play accordingly."
+
+- **The moments** (`moments.js`, new, not built; loaded with the fourth-bar turns at the first play): a table of
+  figures by kind and by band or family, who may play which and how often, and Jam's director. Figures the arranger
+  plays (drums, guitar rhythm, bass; sixteen steps, 4/4): `mosh` (a metal or hardcore breakdown: half-time, the guitars
+  chugging on the figure's kick, a kick after a gap ringing), `halftime`, `double` (double time), `blast`, `gallop`,
+  `riser` (dance music's snare build with the kick out). Moments that need no figure: `up`, `down`, `alone` (one player
+  for two bars, the drummer sets up the return, everyone crashes in), `stop` (stop-time), `break` (a solo break),
+  `drums`. A thrash band has breakdowns, half-time, blasts, gallops and a guitar alone; doom has none of the first
+  four (it is half-time already); a blues band has stop-time and breaks; funk leaves the drums alone; house builds a
+  riser. Tempo limits keep a blast off a slow song and double time off a fast one.
+- **The arranger** (`blocks/09-iv-band.js`: `momentBar`, the `M` lines in `arrange`): a director's bar plan may carry
+  `moment: { kind, v, i }`; the bar then plays the figure's drums, its guitar rhythm on a power, chug or strummed part
+  and its bass. A kick-locked band follows the figure's kick as it follows any other. A player's own beat is never
+  replaced. With no plan nothing changes: all 169 library arrangements hash as they did.
+- **Jam** (`jamDirector` in `moments.js`; `withMoments`, `momentNow` in `blocks/09`; `momentCue` and the ⋯ › Band
+  moments switch in `blocks/16-module.js`): the music is cut into units (a looped section in choruses of eight bars or
+  more, a song in its sections). The first two choruses of a loop and the whole first pass of a song are always as
+  written. After that a unit has a moment about 0.4 of the time it may, never two units running, never the same
+  moment twice running: about one chorus in five. A pass with no moment gets no plan and is arranged exactly as
+  before. When a moment starts Jam says so in one line (a receipt: "Breakdown. Half the speed, twice the weight.
+  Play less and lean on the kick."). ⋯ › Band moments turns it off (`prefs.moments`, in the band's own saved
+  settings: no new `interval.*` key). An exported song is rendered as written.
+- **Call and answer** (`partner.js`: `SPECIALS`, `SPECIALS_STYLE`, `FIGURES`, `figureOK`, the figures in
+  `Director.chorus`, `forTurn`'s `moment`, `planTurn`, `bandFit`, `bandLine`, `BAND_NOTES`): a special chorus can now
+  be one of the band's own figures. A metal band no longer "breaks down" by thinning out (doom apart): it plays a real
+  one. The director only asks for a figure the band has at this tempo and in this metre. **The partner plays to it**:
+  over a breakdown or half-time it plays about a third fewer notes, lower, and what it plays loses its sixteenths and
+  rings into the space (a lick from the book included); over a blast or a gallop a held note is tremolo-picked on the
+  eighths and written licks are rarer; alone, it leaves room. The status line says what is happening and the note
+  under the lick explains each kind once.
+- **A render can carry a plan** (`spec.direct` in `renderSong`): for `listen_ab.py.txt --moment=KIND`, which lays a
+  moment over bars 5 to 8 of a track.
+- First-load weight: +4,061 bytes of page with heavy guitar v2 and cymbals v1 (the engine, the arranger, Jam's cue and
+  switch). `moments.js` (15 KB) is not on any first load. Ceilings rise 4 KB, once (ADR-029).
+
+**Proven**: `dev/tests/band_moments.js.txt` (new, fast tier): the table is well formed; the opening is as written; no
+two units running; never the same twice; only allowed moments; the same press of Play gives the same plan; about 22%
+of choruses over 53 bands; every band has a moment; a figure's bar plays the table's kick; a breakdown's chugs fall on
+its kicks; the guitar stays in the bar's chord, on the neck, each stroke naming its fret; "alone" leaves one player; a
+break is silence; a song's first pass is as written. `dev/tests/partner_moments.js.txt` (new, fast tier): no table, no
+figure; each band's specials include its own figures; the band's arranger plays every pass of every plan; notes per
+beat 1.12 plain, 0.73 over a breakdown or half-time, 1.48 over a blast or gallop; mean pitch 2 semitones lower over a
+breakdown. `band_direct_arrange`: 169 compared, 0 different. `band_director`: pass. Live in headless Chrome, Jam's own
+Play key with the rate forced to 1: stop-time at 13 s and a solo break at 52 s, each with its line on screen, no
+errors. A rendered Thrash clip with "alone" over bars 5 and 6: the cymbal band falls 15 dB and the kick band 7 dB in
+bar 5 and both are back by bar 7. Full fast tier: 44 of 46 first time; `gesture` (a timing test) and `real_phrases`
+(its live check) failed in the full run and passed run on their own, as they do on the released build.
+**Not heard by anyone.** Every pattern and every weight was chosen from how these styles are played.
+
+## 3 Dec 2026 · Heavy guitar v2 and cymbals v1: Chris's first verdict on the heavy clips
+
+Chris, on the Thrash, Djent and Doom clips: "The bass tone actually sounds pretty sick so far. The guitars are flimsy
+and could use some more oomph/meatiness and better dynamics. The cymbals are quite overbearing and could be toned down
+quite a bit in most places." The bass is untouched.
+
+- **What was measured first** (`listen_ab.py.txt --solo=`, new: any one player alone). Guitars alone, after the
+  captured amp: 6 dB under the drums and 3 dB under the bass (RMS); the 640 to 1250 Hz octave 12 dB under the 160 to
+  320 Hz one; and no dynamics at all: a strong stroke left the amp 0.1 dB over a middling one. The Metal kit's cymbals,
+  one hit at playing strength against its own kick and snare, next to the four DRSKit kits Chris had passed: crash
+  -0.1 dB (theirs -15 to -18), ride bell -4.0 (-13), closed hat -8.6 (-12.3). In the Thrash drums alone the 2.5 to
+  5 kHz and 5 to 10 kHz octaves were 7 to 8 dB hotter than the Alt Rock track's on its kit.
+- **Heavy guitar v2** (`blocks/08-iv-band-engine.js`: `GTR_BODY`, `GTR_DYN`, `guitarOut`, `VOICE_TRIM.heavy` and
+  `nam_heavy`; the high-gain voice only, after the amp, captured and modelled alike): a voicing (120 Hz +2 dB, 800 Hz
+  +4 dB, a 4 kHz shelf +2 dB); the amp's lost dynamics given back (a stroke's written strength moves its level after
+  the amp, 18 dB for each unit of strength around 0.85, between -5 and +3 dB: an accent is about 3 dB over a palm mute
+  and a quiet verse sits under its chorus); and 2.8 dB more level. The guitars alone are now 3.3 to 4.9 dB louder
+  (Thrash -21.4 → -17.6 dB RMS, Djent -22.5 → -19.3, Doom -23.7 → -18.8).
+- **Cymbals v1** (`KIT_LANE_TRIM`, `kitLanes`): per kit, per lane, in dB. Metal kit: closed hat -3.5, open hat -1.5,
+  ride -3, bell -7, crash -9. Its drums are sample for sample as they were; no other kit is touched; `kits_level` still
+  holds the kit within 0.2 dB of the studio kit, so `k_metal` stays. In the Thrash drums alone the two cymbal octaves
+  are 5 dB down (-6.8 → -11.7, -8.0 → -13.4 against the kick's octave), 2 to 3 dB over the Alt Rock track's.
+- Whole mix, first 24 s, studio export with the captured amp, before → after: Thrash -11.67 → -12.24 LUFS, Djent
+  -10.83 → -12.92, Doom -16.11 → -14.27; peak 0.861 both. K-weighted loudness falls where cymbals were most of it
+  and rises where the guitars are. (Two renders of one build differ by about 0.1 LU: a new song has a new seed.)
+
+**Proven**: `dev/tests/heavy_mix.py.txt` (new, fast tier and CI): the engine as it ships against the engine with the
+two tables emptied: the 640 to 1250 Hz octave 2 to 5 dB fuller; a strong stroke 4.0 dB over a middling one (the amp
+alone 0.1) and a soft one 3.2 dB under; acoustic, clean and crunch guitars sample for sample as they were; every Metal
+kit cymbal lane down by its trim less what the drum bus gives back; kick, snare and tom identical; the studio kit
+identical. `heavy_guitar`, `kick_lock`, `kits_level` pass. **Every number was chosen from measurements, unheard.**
+
 ## 3 Dec 2026 · Kick lock v1: the chugs follow the kick that is playing
 
 Phase 3, step 2. Djent, Metal and Stoner Rock are the three bands whose guitar is written on their kick at every

@@ -1508,15 +1508,21 @@ function ensureTurns() {
     turnsState = 1;
     const got = fetch(new URL('turns.json', document.baseURI).href).then((r) => (r.ok ? r.json() : {}))
       .then((T) => { for (const id in T) if (STYLES[id] && !STYLES[id].drumsB) STYLES[id].drumsB = T[id]; }).catch(() => {});
+    // band moments v1: what a band may do of its own accord (moments.js: the table and Jam's director, 9 KB) comes the
+    // same way; without it the band plays as written
+    const mo = new Promise((res) => { if (window.IntervalMoments) return res(); const sc = document.createElement('script'); sc.src = new URL('moments.js', document.baseURI).href; sc.onload = sc.onerror = res; document.head.appendChild(sc); })
+      .then(() => { const M = window.IntervalMoments; if (M && M.table && M.table.pat && M.table.who) MOMENTS = M.table; }).catch(() => {});
     // never hold Play for it: four seconds at most, and a late arrival still lands for the next play
-    turnsP = Promise.race([got, new Promise((r) => setTimeout(r, 4000))]).then(() => { turnsState = 2; });
+    turnsP = Promise.race([Promise.all([got, mo]), new Promise((r) => setTimeout(r, 4000))]).then(() => { turnsState = 2; });
   }
   return turnsP;
 }
 const turnsReady = () => turnsState === 2;
+let MOMENTS = null;
+const moments = (set) => (set !== undefined ? (MOMENTS = set) : MOMENTS);
 
 
-return { ensureTurns, turnsReady, FILL_FAMILY, FILL_TRAITS, GENRE_FILLS, fillFamily, fillPattern, METERS, VEL, STYLES, METER_GROOVES, ARP, TRAVIS, BUILD_FILLS, SOFT_FILLS, DRUM_FILLS, GTR_VOICES, GTR_PARTS, BASS_VOICES, KEYS_VOICES, KEYS_PARTS, SYNTH_VOICES, SYNTH_PARTS, SYNTHS, MACHINES, VOICE_GROUPS, VOICE_ALIAS, synthRole, KITS, KIT_ALIAS, BUSY };
+return { ensureTurns, turnsReady, moments, FILL_FAMILY, FILL_TRAITS, GENRE_FILLS, fillFamily, fillPattern, METERS, VEL, STYLES, METER_GROOVES, ARP, TRAVIS, BUILD_FILLS, SOFT_FILLS, DRUM_FILLS, GTR_VOICES, GTR_PARTS, BASS_VOICES, KEYS_VOICES, KEYS_PARTS, SYNTH_VOICES, SYNTH_PARTS, SYNTHS, MACHINES, VOICE_GROUPS, VOICE_ALIAS, synthRole, KITS, KIT_ALIAS, BUSY };
 })();
 __mods["arranger"] = (() => {
 // The arranger (performance compiler): song + style + seed → a deterministic list of
@@ -1524,7 +1530,7 @@ __mods["arranger"] = (() => {
 // Same input → same events → same hash. "Tight" feel adds no timing or velocity changes.
 
 const { chordPcs, chordName, guitarGrip, powerGrip, gripNotes, keysVoicing, bassNote, mod12, STANDARD_TUNING, QUALITIES, tonicPc } = __mods["theory"];
-const { STYLES, METERS, METER_GROOVES, VEL, ARP, TRAVIS, DRUM_FILLS, BUILD_FILLS, SOFT_FILLS, SYNTHS, VOICE_ALIAS, synthRole, fillFamily, fillPattern } = __mods["styles"];
+const { STYLES, METERS, METER_GROOVES, VEL, ARP, TRAVIS, DRUM_FILLS, BUILD_FILLS, SOFT_FILLS, SYNTHS, VOICE_ALIAS, synthRole, fillFamily, fillPattern, moments, FILL_FAMILY } = __mods["styles"];
 const { MODES } = __mods["theory"];
 
 // ── the synth player's lines (synth engine v1) ──
@@ -1765,6 +1771,22 @@ function hash(events) {
  * opts: { only: sectionIndex, countIn: bars, ending: bool }
  * returns { events, marks, length, secPerBeat, beatsPerBar, hash }
  */
+// ── band moments v1 (3 Dec 2026; Chris: "unexpected genre specific band moments in jam and call and response:
+// breakdowns, etc.") ──
+// A band that only ever plays its chart sounds like a loop. Now and then a real one does something of its own, and
+// what it does depends on the music: a metal band drops into a breakdown or half-time, bursts into a blast or a gallop,
+// or lets one guitar play the riff alone before everyone crashes back in; a blues band plays stop-time; a funk band
+// leaves the drums alone for two bars; a house track pulls the kick and builds a riser. The figures (drums, guitar
+// rhythm, bass), who may play which and how often are data: the table in moments.js.
+// A moment is carried by a director's bar plan (`moment: { kind, v, i }`), so Call and answer's director (partner.js)
+// and Jam's own (moments.js) ask for them the same way and the arranger plays them the same way. The table and Jam's
+// director are moments.js, loaded with the turns at the first play, so the page's first load carries neither.
+const momentBar = (m, id) => {
+  const T = m && moments() && moments().pat[m.kind]; if (!T) return null;
+  const list = T[id] || T[FILL_FAMILY[id] || 'rock'] || T['*']; if (!list) return null;
+  const ph = list[(m.v | 0) % list.length];
+  return ph[(m.i | 0) % ph.length];
+};
 function arrange(song, opts = {}) {
   const g = grooveFor(song);
   const style = g.style;
@@ -1860,6 +1882,8 @@ function arrange(song, opts = {}) {
     const level = levelFor(bar.energy);
     const velScale = 0.72 + 0.07 * bar.energy;
     const D = dir ? dir.bars[idx] || null : null;
+    // band moments v1: a bar the director has given a figure of the style's own (half-time, a breakdown, a blast)
+    const M = D && D.moment && steps === 16 && !(bar.sec.beat && song.patterns && song.patterns[bar.sec.beat]) ? momentBar(D.moment, song.style) : null;
     // band director v1: stop-time and a break silence every player; the hits are written at the end of the bar
     const stopped = !!(D && (D.stop || D.tacet));
     const mute = stopped ? { drums: true, bass: true, gtr: true, keys: true, synth: true } : D && D.mute ? { ...(bar.sec.mute || {}), ...D.mute } : bar.sec.mute || {};
@@ -1884,11 +1908,12 @@ function arrange(song, opts = {}) {
       drumPat = r.pat; stepExt = r.ext;
       if (r.ownFill) isFill = false; // the beat brings its own fill
     } else {
-      const base = g.drums[dLevel];
+      const base = M ? M.d : g.drums[dLevel];
       for (const lane in base) drumPat[lane] = fit(base[lane], steps);
       // the last bar of each four-bar phrase gets the style's variation
-      if (!isFill && g.drumsB && g.drumsB[dLevel] && bar.bi % 4 === 3) for (const lane in g.drumsB[dLevel]) drumPat[lane] = fit(g.drumsB[dLevel][lane], steps);
+      if (!M && !isFill && g.drumsB && g.drumsB[dLevel] && bar.bi % 4 === 3) for (const lane in g.drumsB[dLevel]) drumPat[lane] = fit(g.drumsB[dLevel][lane], steps);
     }
+    if (D && D.moment && D.moment.kind === 'alone') drumPat = {}; // band moments v1: one player alone; the drummer only sets up the return
     const kickPlayed = drumPat.K || ''; // kick lock v1: the bar's kick before a fill or a crash is laid over it
     const nextE = next ? next.energy : bar.energy;
     const fillKind = !isFill ? null : D ? D.fill.kind || 'normal' : next.si !== bar.si && nextE > bar.energy ? 'build' : nextE < bar.energy - 1 ? 'soft' : 'normal';
@@ -1948,6 +1973,7 @@ function arrange(song, opts = {}) {
           // builds swell toward the next section
           if (fillKind === 'build' && st >= fillCut && 'SKTMF'.includes(lane)) v *= 0.7 + 0.45 * ((st - fillCut) / Math.max(1, steps - fillCut));
           if (D && isFill && st >= fillCut && 'SKTMFXLO'.includes(lane)) v *= fillVel;
+          if (D && D.moment && D.moment.r) v *= D.moment.r[0] + ((D.moment.r[1] - D.moment.r[0]) * st) / steps; // a riser swells
           push({ t, inst: 'drums', k: 'hit', p: lane, v: feel.drums.vel(Math.min(1, v)) });
         }
       }
@@ -1956,7 +1982,7 @@ function arrange(song, opts = {}) {
     // ── bass ──
     if (band.bass.on && !mute.bass) {
       const bLevel = levelFor(bar.energy, band.bass.busy);
-      let bp = g.bass[bLevel] || 'R';
+      let bp = (M && M.b) || g.bass[bLevel] || 'R';
       let roles;
       if (bp === 'K') {
         const kp = drumPat.K || fit(g.drums[bLevel].K, steps);
@@ -2051,6 +2077,12 @@ function arrange(song, opts = {}) {
       const f = feel[who];
       const st8 = gtrState[who];
       let pat = fit((g.strum && g.strum[gLevel]) || 'D', steps);
+      // band moments v1: the figure's own guitar rhythm ('K': on its kick, a kick after a gap rings, the rest are muted)
+      if (M && M.g && (part === 'power' || part === 'chug' || part === 'strum')) {
+        let m = M.g === 'K' ? Array.from(kickPlayed, (c, i) => (c === '.' ? '.' : i === 0 || /^\.{3}/.test(kickPlayed.slice(Math.max(0, i - 3), i).padStart(3, 'x')) ? 'A' : 'P')).join('') : M.g;
+        if (part === 'strum') m = M.g !== 'K' && M.gs ? M.gs : m.replace(/A/g, 'D').replace(/P/g, 'm');
+        pat = fit(m, steps);
+      }
       // kick lock v1: a band whose chugs are written on its kick (gtr.lock: 'kick') keeps them on the kick that is
       // playing. When that is not the kick the pattern was written against (a beat or groove the player chose, the
       // drummer set busier or quieter than the guitarist), every kick is a muted stroke, the written accents that
@@ -2466,7 +2498,7 @@ function arrange(song, opts = {}) {
   return { events, marks, length, secPerBeat: spb, beatsPerBar: beats, barSec, countIn: t0, bars: bars.length, hash: hash(events) };
 }
 
-return { mulberry32, grooveFor, levelFor, beatBar, beatFromStyle, songBars, arrange };
+return { mulberry32, grooveFor, levelFor, beatBar, beatFromStyle, songBars, arrange, momentBar };
 })();
 __mods["songs"] = (() => {
 // Song model, progression presets and starting templates.
@@ -3792,12 +3824,15 @@ class Transport {
       const tempo = Math.min(240, song.tempo + (this.tempoBoost || 0));
       // band director v1: a loop can be directed pass by pass (Call and answer); the plan for this pass is asked for here
       let direct = null;
-      if (typeof song.direct === 'function') { try { direct = song.direct(this.cycle); } catch (e) { direct = null; } }
+      if (typeof song.direct === 'function') { try { direct = song.direct(this.cycle, { only: o.from || 0 }); } catch (e) { direct = null; } }
       this.arr = arrange(tempo === song.tempo ? song : { ...song, tempo }, { only: o.from || 0, countIn: this.cycle === 0 ? o.countIn || 0 : 0, gap: pr.gaps ? pr.gapSpec : null, barOffset: this.cycle * (sec ? sec.bars : 0), direct });
       this.offsetSec = 0;
       this.countIn = [];
     } else {
-      this.arr = arrange(song, { countIn: 0, ending: !o.loopSong });
+      // band moments v1: a looping song may be directed pass by pass too (Jam's director; the first pass is as written)
+      let direct = null;
+      if (o.loopSong && typeof song.direct === 'function') { try { direct = song.direct(this.cycle, {}); } catch (e) { direct = null; } }
+      this.arr = arrange(song, { countIn: 0, ending: !o.loopSong, direct });
       const first = this.arr.marks.find((m) => m.si === (o.from || 0));
       this.offsetSec = first ? first.t : 0;
       if (o.countIn) {
@@ -4164,13 +4199,13 @@ async function renderWavAmped(song, engineSource, config, zones, onProgress, wit
   const type = song.reverb || 'room', room = (type === 'room' || type === 'hall') && typeof ConvolverNode !== 'undefined'
     ? { type, amount: song.room ?? 0.35, mod: await import(new URL('studio-room.js', document.baseURI).href) } : null;
   if (!amp && !room) return null;
-  const sr = 48000, arr = arrange(song, { ending: true });
+  const sr = 48000, arr = arrange(song, { ending: true, direct: song.directOnce });
   const m = await import(new URL('studio-export.js', document.baseURI).href);
   return m.render({ engineSource, config, zones, sr, amp, room, onProgress, wavBlob, events: arr.events.map((e) => ({ ...e, f: Math.round(e.t * sr) + 256 })), frames: Math.ceil(((arr.length + 0.5) * sr) / 128) * 128 });
 }
 function renderWav(song, engineSource, config, zones, onProgress) {
   const sr = 48000;
-  const arr = arrange(song, { ending: true });
+  const arr = arrange(song, { ending: true, direct: song.directOnce });
   const events = arr.events.map((e) => ({ ...e, f: Math.round(e.t * sr) + 256 }));
   const seconds = arr.length + 0.5;
   const workerSrc = `
@@ -4240,7 +4275,7 @@ const GM_ROLE = { bass: 38, organ: 16, pad: 89, keys: 90, brass: 62, arp: 81, le
 const GM_SYNTH = { b_acid: 39, b_fm: 37, b_808: 38, o_rock: 18, o_gospel: 16, o_combo: 17, p_strings: 50, p_choir: 91, p_glass: 94, p_air: 88, p_dark: 95,
   k_fmep: 5, k_bell: 14, k_mallet: 11, k_dusty: 4, k_stab: 16, k_pluck: 81, l_square: 80, l_sine: 80, l_chip: 80, l_chip12: 80, c_square: 80 };
 function midiBlob(song) {
-  const arr = arrange(song, { ending: true });
+  const arr = arrange(song, { ending: true, direct: song.directOnce });
   const PPQ = 480;
   const meterBeats = /^\d+\/\d+$/.test(song.meter || '') ? song.meter.split('/').map(Number) : [4, 4];
   // in 6/8 the song tempo counts dotted quarters
@@ -5111,7 +5146,8 @@ function changesOf(bars) {
 }
 
 async function playLoop(spec) {
-  const song = loopSong(spec);
+  jamNonce = (Date.now() & 0xffffff) | 1;
+  const song = withMoments(loopSong(spec), spec);
   wake();
   const token = (playToken = {});
   if (!soundsReady(song.band)) { loading = true; emit(); await Promise.race([ensureSounds(song.band, 20000), new Promise((r) => (cancelWait = r))]); loading = false; emit(); if (token !== playToken) return false; }
@@ -5124,7 +5160,7 @@ function updateLoop(patch = {}) {
   if (!cur || cur.spec.preview) return;
   if (cur.mode === 'song') {
     cur.spec = { ...cur.spec, ...patch };
-    const s = buildSong(cur.spec.song, cur.spec);
+    const s = withMoments(buildSong(cur.spec.song, cur.spec), cur.spec);
     if (transport.playing) ensureSounds(s.band);
     cur.song = s; cur.changes = sectionChanges(s);
     if (transport.playing && transport.song) transport.update(s);
@@ -5132,7 +5168,7 @@ function updateLoop(patch = {}) {
   }
   cur.spec = { ...cur.spec, ...patch };
   if (patch.bars) { cur.changes = changesOf(patch.bars); cur.bars = patch.bars; }
-  const song = loopSong(cur.spec);
+  const song = withMoments(loopSong(cur.spec), cur.spec);
   if (transport.playing) ensureSounds(song.band);
   cur.song = song;
   if (transport.playing && transport.song && transport.opts && transport.opts.loop) transport.update(song);
@@ -5274,8 +5310,21 @@ function buildSong(src, spec) {
   }
   return s;
 }
+// band moments v1: in Jam the band may do something of its own on a later pass (jamDirector in the arranger).
+// prefs.moments 'off' plays every pass as written. One nonce per press of Play, so a live edit keeps the same plan.
+let jamNonce = 1;
+const withMoments = (s, spec) => { const IM = window.IntervalMoments; if (IM && prefs.moments !== 'off' && typeof s.direct !== 'function' && !(spec && spec.preview)) s.direct = IM.jamDirector(__mods, s, jamNonce); return s; };
+/** The moment the band is in now ('mosh', 'halftime', 'stop', ...), or null: for the screen. */
+function momentNow() {
+  try {
+    if (!cur || !transport.playing || !cur.song || !cur.song.direct || !cur.song.direct.at || !transport.arr) return null;
+    const p = transport.position(); if (!p || !p.mark || p.inCountIn) return null;
+    return cur.song.direct.at(p.arr === transport.arr ? transport.cycle : transport.cycle - 1, p.mark.bar, cur.mode === 'song' ? {} : { only: 0 });
+  } catch (e) { return null; }
+}
 async function playSong(spec) {
-  const s = buildSong(spec.song, spec);
+  jamNonce = (Date.now() & 0xffffff) | 1;
+  const s = withMoments(buildSong(spec.song, spec), spec);
   wake();
   const token = (playToken = {});
   if (!soundsReady(s.band)) { loading = true; emit(); await Promise.race([ensureSounds(s.band, 20000), new Promise((r) => (cancelWait = r))]); loading = false; emit(); if (token !== playToken) return false; }
@@ -5332,6 +5381,7 @@ function exportMidi(src, spec) { const s = buildSong(src, spec); return saveFile
 /** The song as a WAV blob (and how it was rendered): `amp: false` keeps the engine's own amp whatever the tier. */
 async function renderSong(src, spec, onProgress, { amp = true } = {}) {
   const s = buildSong(src, spec);
+  if (spec && spec.direct) s.directOnce = spec.direct; // band moments v1: a plan for this one render (dev/tools/listen_ab.py.txt --moment); a saved song is rendered as written
   const b = s.band;
   const zones = [];
   await ensureSounds(b);
@@ -5529,7 +5579,7 @@ window.IntervalBand = {
   setPlayer(k, patch) { prefs.players[k] = { ...prefs.players[k], ...patch }; savePrefs(); },
   applyStyle, lineup, instState, instHd, chug: () => chugState, kitState, ensureSounds, isLoading: () => loading,
   get previewing() { return transport.playing && cur && cur.spec.preview ? cur.spec.preview : null; },
-  playLoop, updateLoop, stop, release, releaseLeft: () => Math.max(0, releasing - performance.now()), position, preview,
+  playLoop, updateLoop, momentNow, moments: __mods["styles"].moments, momentBar: __mods["arranger"].momentBar, stop, release, releaseLeft: () => Math.max(0, releasing - performance.now()), position, preview,
   get playing() { return transport.playing; },
   get looping() { return !!(transport.playing && cur && transport.song === cur.song); },
   unlock, note, drum, hit, stopNotes, setVolume, primeVoice, bend, damp, lastSlot: () => lastSlotUsed,

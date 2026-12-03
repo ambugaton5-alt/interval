@@ -14629,7 +14629,17 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       return null;
     },
     onChordChange() {
-      (this.st.follow && this.followChord(), this.paintChord(), this.paintRail(), this.railFollow());
+      (this.st.follow && this.followChord(), this.paintChord(), this.paintRail(), this.railFollow(), this.momentCue());
+    },
+    // band moments v1 (3 Dec 2026): when the band does something of its own, say so once, in a line (the band's
+    // own director decides what and when: IntervalBand.momentNow; Jam's ⋯ › Band moments turns it off)
+    momentCue() {
+      let B = window.IntervalBand,
+        k = B && B.momentNow ? B.momentNow() : null;
+      if (k === this._moment) return;
+      this._moment = k;
+      let M = k && window.IntervalMoments && window.IntervalMoments.words[k];
+      M && this.api.receipt({ text: M[0], detail: M[1] });
     },
     // jam v2: the rail's now / next marks and the beat counter, painted in place on a change
     paintRail() {
@@ -17107,6 +17117,17 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
               { id: "preview", label: "Show the next chord", pressed: this.st.preview, onClick: () => this.set({ preview: !this.st.preview }) },
               { id: "adjust", label: "Adjust for chords outside the key", pressed: this.st.adjust, onClick: () => this.set({ adjust: !this.st.adjust }) },
               { id: "count", label: "Count-in", pressed: this.st.countIn, onClick: () => this.set({ countIn: !this.st.countIn }) },
+              // band moments v1: the setting is the band's (its prefs); Jam shows it beside Count-in
+              {
+                id: "moments",
+                label: "Band moments",
+                hint: "Now and then the band does something of its own: a breakdown, stop-time, a solo break",
+                pressed: !window.IntervalBand || window.IntervalBand.prefs.moments !== "off",
+                onClick: () => {
+                  let B = window.IntervalBand;
+                  B && (B.setPrefs({ moments: B.prefs.moments === "off" ? "on" : "off" }), B.updateLoop && B.updateLoop({}), this.render && this.render());
+                },
+              },
             ],
           }),
           l(

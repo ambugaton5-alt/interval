@@ -924,6 +924,14 @@
         if (band.tacet.length) { dens *= 1.3; if (!rel.type && !rel.contrast && per.types.line && rng.chance(0.55)) type = 'line'; }
         if (band.stops.length) dens *= 1.15;
         if (band.thin > 0.5) dens *= 0.8;
+        // band moments v1: play to what the band is doing. Over a breakdown or half-time a soloist plays half as
+        // much and means it (long notes, bends, a rhythmic figure with the kick); over a blast, a gallop or
+        // double time the line runs; when one guitar is alone the soloist leaves it room; a riser is climbed.
+        const mo = band.moment;
+        if (mo === 'mosh' || mo === 'halftime') { dens *= mo === 'mosh' ? 0.55 : 0.7; if (!rel.type && !rel.contrast) type = per.types.expressive && rng.chance(0.45) ? 'expressive' : per.types.melody && rng.chance(0.4) ? 'melody' : type === 'line' ? 'lick' : type; }
+        else if (mo === 'blast' || mo === 'gallop' || mo === 'double') { dens = Math.max(dens * 1.35, 1.8); if (!rel.type && !rel.contrast && per.types.line) type = 'line'; }
+        else if (mo === 'alone') dens *= 0.6;
+        else if (mo === 'riser') dens = Math.max(dens * 1.2, 1.4);
       }
       dens = clamp(dens, 0.2, 4.2);
 
@@ -952,6 +960,8 @@
       const rangeW = lerp(per.range[0], per.range[1], ci / 4) * (type === 'line' ? 1.1 : type === 'riff' ? 0.75 : 1);
       const regShift = set.register === 'low' ? -5 : set.register === 'high' ? 6 : 0;
       let center = inst.center + regShift + (intensity - 0.5) * 4;
+      if (band && (band.moment === 'mosh' || band.moment === 'halftime')) center -= 4; // band moments v1: down where the weight is
+      if (band && (band.moment === 'blast' || band.moment === 'riser')) center += 3;
       if (memory.lastEnd && rng.chance(0.7)) center = lerp(center, memory.lastEnd, 0.35);
       if (rel.startPitch) center = lerp(center, rel.startPitch, 0.5);
       let lo = Math.round(center - rangeW / 2), hi = Math.round(center + rangeW / 2);
@@ -963,7 +973,9 @@
       const poolAt = (b) => { const ch = chart.at(startBeat + b); if (!pools.has(ch)) pools.set(ch, poolFor(chart, ch, per, c)); return { ch, ...pools.get(ch) }; };
       // ---- partner v2: say a new idea with vocabulary (a lick fitted here), sometimes carried on by a generated line
       let lexed = null;
-      if (!rel.rhythm && !rel.fragment && !rel.pitches && !rel.contrast && rng.chance(set.fresh && LEX_TRIAL.has(per.id) ? 0.9 : (LEX_P[per.id] || [0.3])[ci] * (beats <= 4 ? 0.8 : 1))) {
+      // (band moments v1: over a blast or a gallop a written lick is rarer; the line is made for the moment)
+      const fastFig = !!band && (band.moment === 'blast' || band.moment === 'gallop' || band.moment === 'double');
+      if (!rel.rhythm && !rel.fragment && !rel.pitches && !rel.contrast && rng.chance((set.fresh && LEX_TRIAL.has(per.id) ? 0.9 : (LEX_P[per.id] || [0.3])[ci] * (beats <= 4 ? 0.8 : 1)) * (fastFig ? 0.4 : 1))) {
         lexed = lexPhrase({ chart, startBeat, beats, from, endAt, role, per, c, inst, center: lerp((lo + hi) / 2, inst.center + regShift + (intensity - 0.5) * 4, 0.45), poolAt, rng, memory, fresh: set.fresh });
       }
       let notes, contourName = 'lick';
@@ -1706,6 +1718,30 @@
      *  turn, the phrase lands on the one where the band comes back. */
     function bandFit(notes, band, turn, spec) {
       const { chart, rng } = spec;
+      // band moments v1: half-time is felt, not counted. Over a breakdown or half-time the phrase loses its quick
+      // in-between notes (the sixteenths; in a breakdown, half of the off-beat eighths too) and the notes that stay
+      // ring into the space: whatever the planner wrote, a lick from the book included, it comes out wide.
+      if ((band.moment === 'mosh' || band.moment === 'halftime') && notes.length > 2 && !chart.compound) {
+        const keep = (n, i) => i === 0 || i === notes.length - 1 || n.final || n.elided || n.withBand || n.strong;
+        for (let i = notes.length - 2; i > 0; i--) {
+          const n = notes[i], f2 = Math.abs(n.b * 2 - Math.round(n.b * 2)) > 0.02, f1 = Math.abs(n.b - Math.round(n.b)) > 0.02;
+          if (keep(n, i)) continue;
+          if (f2 || (band.moment === 'mosh' && f1 && n.d < 0.75 && rng.chance(0.5))) notes.splice(i, 1);
+        }
+        for (let i = 0; i < notes.length - 1; i++) { const n = notes[i], gap = notes[i + 1].b - n.b; if (gap > n.d + 0.1) n.d = Math.min(gap - 0.05, Math.max(n.d, n.d * 2)); }
+      }
+      // ... and over a blast, a gallop or double time a held note is tremolo-picked: struck again on every eighth
+      // while it lasts (up to four strokes), the way a guitarist keeps a long note alive over that much drumming
+      if ((band.moment === 'blast' || band.moment === 'gallop' || band.moment === 'double') && notes.length && !chart.compound) {
+        for (let i = notes.length - 1; i >= 0; i--) {
+          const n = notes[i], end = Math.min(n.b + n.d, i + 1 < notes.length ? notes[i + 1].b : turn.beats);
+          const k = Math.min(3, Math.floor((end - n.b - 0.05) / 0.5));
+          if (k < 1 || n.elided || n.withBand || n.ant != null) continue;
+          const extra = []; for (let j = 1; j <= k; j++) extra.push({ ...n, b: n.b + j * 0.5, d: 0.45, final: false, strong: false, orn: undefined, ant: undefined, trem: true });
+          if (n.final) { extra[extra.length - 1].final = true; n.final = false; }
+          n.d = 0.45; notes.splice(i + 1, 0, ...extra);
+        }
+      }
       if (band.stops.length && notes.length) {
         const hits = band.stops;
         const nudge = chart.compound ? 1 / 3 : 0.5;
@@ -1901,7 +1937,7 @@
           if (band) {
             // entering with the band's crash, or hitting with the band in stop-time: those notes lean in
             for (const nn of notes) if ((spec.enterOnOne && nn.b < 0.01) || nn.withBand) nn.vel = clamp(nn.vel + 0.1, 0, 1);
-            meta.band = band.tacet.length ? 'break' : band.stops.length ? 'stop' : band.drumsOnly ? 'drums' : band.thin > 0.5 ? 'thin' : band.fillEnd ? 'fill' : spec.enterOnOne ? 'in' : null;
+            meta.band = band.tacet.length ? 'break' : band.stops.length ? 'stop' : band.moment ? band.moment : band.drumsOnly ? 'drums' : band.thin > 0.5 ? 'thin' : band.fillEnd ? 'fill' : spec.enterOnOne ? 'in' : null;
           }
           const ph = phraseOf(notes, turn.start);
           if (notes.length) {
@@ -2008,6 +2044,21 @@
       hiphop: { breakdown: 0.8, drums: 1 },
       soft: { breakdown: 1 },
     };
+    // band moments v1 (3 Dec 2026): figures of the style's own, written in the band's moments.js and played by its
+    // arranger (a bar's `moment`): a metal band's breakdown ("mosh": half-time, the guitars chugging on the kick),
+    // half-time, a blast, a gallop, one guitar alone before the band crashes back in; a riser in dance music. A band
+    // keeps its family's specials and adds its own; the thin "breakdown" is not what a metal band means by the word, so
+    // metal bands (doom apart, which is half-time already) play the real one. A figure is only chosen when the band
+    // has it at this tempo and in this metre (figureOK). Keep the kinds in step with moments.js.
+    Object.assign(SPECIALS.metal, { breakdown: 0, mosh: 1.4, halftime: 0.8, alone: 0.9 });
+    Object.assign(SPECIALS.rock, { halftime: 0.8, alone: 0.7 });
+    Object.assign(SPECIALS.electronic, { riser: 1.2 });
+    const SPECIALS_STYLE = {
+      thrash: { blast: 0.6, gallop: 0.6, halftime: 1.1 }, death: { blast: 0.8, halftime: 1.1 }, blackmetal: { blast: 0.8, mosh: 0.5, halftime: 1.1 },
+      doom: { mosh: 0, halftime: 0, breakdown: 0.8 }, djent: { mosh: 1.8, halftime: 0.6 }, powermetal: { gallop: 1 },
+      nwobhm: { gallop: 1.2 }, hardcore: { mosh: 1.4, breakdown: 0 }, punk: { halftime: 1.2 }, stoner: { alone: 1.1 }, motown: { halftime: 0 },
+    };
+    const FIGURES = new Set(['mosh', 'halftime', 'blast', 'gallop', 'double', 'riser']);
     const NO_CRASH = new Set(['reggae', 'hiphop']);
     const ARCS = {
       steady: ['groove'],
@@ -2023,6 +2074,17 @@
       const seed = (cfg.seed >>> 0) || 1;
       const plans = new Map();
       const heard = { heat: 0.6, turns: 0, seen: new Set() };
+      // band moments v1: does the band have this figure, at this tempo, in this metre? (No table, no figure: the
+      // partner must never play to a breakdown the band is not playing.)
+      const figureOK = (k) => {
+        if (!FIGURES.has(k)) return true;
+        const IB = root.IntervalBand, T = IB && IB.moments ? IB.moments() : null;
+        if (!T || !T.pat || !T.pat[k] || bpb !== 4 || chart.compound) return false;
+        if (cfg.bandStyle && cfg.bandStyle.sub && cfg.bandStyle.sub !== 4) return false;
+        const lim = T.lim && T.lim[k], tp = cfg.tempo || 0;
+        if (lim && tp && (tp < lim[0] || tp > lim[1])) return false;
+        return !!(IB.momentBar && IB.momentBar({ kind: k }, cfg.style));
+      };
       const self = {
         cfg, C, fam, mode: cfg.mode || 'lively',
         /** What you played in a turn of yours (taps per beat feed the band's energy). */
@@ -2043,7 +2105,7 @@
           if (mode !== 'steady' && heard.turns >= 2 && heard.heat < 0.12 && role === 'peak') role = 'lift';
           let special = null;
           if (role === 'special') {
-            const opts = Object.entries(SPECIALS[fam] || SPECIALS.rock).filter(([k, w]) => typeof w === 'number' && k !== 'breakBars' && !(k === 'stop' && chart.compound));
+            const opts = Object.entries({ ...(SPECIALS[fam] || SPECIALS.rock), ...(SPECIALS_STYLE[cfg.style] || {}) }).filter(([k, w]) => typeof w === 'number' && w > 0 && k !== 'breakBars' && !(k === 'stop' && chart.compound) && figureOK(k) && !(k === 'alone' && C < 4));
             const prev = c > 0 && plans.get(c - arc.length) ? plans.get(c - arc.length).special : null;
             special = opts.length ? rng.weighted(opts.map(([k, w]) => [k, k === prev ? w * 0.25 : w])) : null;
             if (!special) role = 'groove';
@@ -2073,12 +2135,29 @@
             }
             if (fam === 'electronic') for (let b = C / 2; b < C; b++) bars[b].de = -1;
           }
+          // band moments v1: the figures. A breakdown or half-time takes the chorus (its last eight bars when it is
+          // longer); a blast or a riser its last two bars, a gallop its last four; "alone" its first two.
+          let alone = false;
+          if (FIGURES.has(special)) {
+            const span = special === 'blast' || special === 'riser' ? 2 : special === 'gallop' || special === 'double' ? Math.min(C, 4) : Math.min(C, 8), from = C - span, v = rng.int(0, 7);
+            for (let b = from; b < C; b++) {
+              bars[b].moment = { kind: special, v, i: b - from };
+              if (special === 'blast' || special === 'double') bars[b].de = Math.max(bars[b].de, 1);
+              if (special === 'riser') { bars[b].moment.r = [0.45 + (0.55 * (b - from)) / span, 0.45 + (0.55 * (b - from + 1)) / span]; bars[b].mute = { bass: true }; }
+            }
+            if (from > 0) { bars[from].crash = !NO_CRASH.has(fam); bars[from - 1].fill = { beats: 1, kind: 'normal', pick: v }; }
+          } else if (special === 'alone') {
+            alone = true;
+            bars[0].mute = { drums: true, bass: true, keys: true, synth: true };
+            bars[1].mute = { bass: true, keys: true, synth: true }; bars[1].moment = { kind: 'alone' }; bars[1].fill = { beats: Math.min(bpb, 2), kind: 'build', pick: rng.int(0, 7) };
+            if (C > 2) bars[2].crash = true;
+          }
           // ---- fills: how big a boundary each bar ends on, whether a turn changes hands there
           const P = mode === 'wild' ? 1.4 : 1;
           const nextPlan = () => plans.get(c + 1); // only known if already made (never forced here)
           for (let b = 0; b < C; b++) {
             const B = bars[b];
-            if (B.stop || B.tacet || b + 1 === tacetFrom) continue; // no fill into a break: the break is the event
+            if (B.stop || B.tacet || b + 1 === tacetFrom || B.fill || (alone && b < 2) || (B.moment && B.moment.r)) continue; // no fill into a break: the break is the event
             const end = b + 1;
             const lvl = end === C ? 4 : end % n === 0 && n >= 4 ? 3 : end % 8 === 0 ? 3 : end % 4 === 0 ? 2 : end % 2 === 0 ? 1 : 0;
             if (!lvl) continue;
@@ -2105,7 +2184,7 @@
             if (end < C && !NO_CRASH.has(fam) && lvl >= 2 && beats >= 1) bars[end].crash = true;
           }
           // the top of every chorus but a quiet one, and the band's return after stop-time or a break
-          if (!NO_CRASH.has(fam) && special !== 'breakdown' && special !== 'dub' && (c > 0 || cfg.intro)) bars[0].crash = !bars[0].stop || bars[0].stop.crash;
+          if (!NO_CRASH.has(fam) && special !== 'breakdown' && special !== 'dub' && !alone && (c > 0 || cfg.intro)) bars[0].crash = !bars[0].stop || bars[0].stop.crash;
           if (stopTo && stopTo < C && !NO_CRASH.has(fam)) bars[stopTo].crash = true;
           const plan = { c, role, special, bars };
           plans.set(c, plan);
@@ -2125,8 +2204,8 @@
         /** Everything the band does around a turn, in beats from the turn's start, for the partner to play with it. */
         forTurn(turn) {
           const b0 = Math.floor(turn.start / bpb), b1 = Math.ceil((turn.start + turn.beats) / bpb);
-          const out = { fills: [], stops: [], tacet: [], thin: 0, de: 0, crashAtStart: false, fillBefore: null, fillEnd: null, breakEnds: false, drumsOnly: false };
-          let deSum = 0, nb = 0;
+          const out = { fills: [], stops: [], tacet: [], thin: 0, de: 0, crashAtStart: false, fillBefore: null, fillEnd: null, breakEnds: false, drumsOnly: false, moment: null };
+          let deSum = 0, nb = 0; const mk = {};
           for (let a = b0; a < b1; a++) {
             const B = self.bar(a), rel = a * bpb - turn.start;
             deSum += B.de || 0; nb++;
@@ -2134,8 +2213,11 @@
             if (B.stop) out.stops.push(...B.stop.hits.map((h) => rel + h));
             if (B.tacet) out.tacet.push({ start: rel, end: rel + bpb });
             if (B.mute && (B.mute.keys || B.mute.drums)) out.thin++;
-            if (B.mute && B.mute.bass && !B.mute.drums) out.drumsOnly = true;
+            if (B.mute && B.mute.bass && !B.mute.drums && !B.moment) out.drumsOnly = true;
+            if (B.moment) mk[B.moment.kind] = (mk[B.moment.kind] || 0) + 1; else if (B.mute && B.mute.drums && B.mute.bass && !B.mute.gtr) mk.alone = (mk.alone || 0) + 1;
           }
+          // band moments v1: the figure most of this turn is played over (half of its bars or more)
+          for (const k in mk) if (mk[k] * 2 >= nb && (!out.moment || mk[k] > mk[out.moment])) out.moment = k;
           out.de = nb ? deSum / nb : 0;
           out.thin = nb ? out.thin / nb : 0;
           const prevBar = b0 - 1 >= 0 ? self.bar(b0 - 1) : null;
@@ -2146,7 +2228,8 @@
           if (lastFill) out.fillEnd = lastFill;
           out.breakEnds = out.tacet.some((t) => Math.abs(t.end - turn.beats) < 1e-6);
           // how hard the partner should play over this: the band's level, a break is a showcase, a breakdown is quiet
-          out.intensity = clamp(0.5 + 0.2 * out.de + (out.tacet.length ? 0.25 : 0) + (out.stops.length ? 0.1 : 0) - 0.25 * out.thin, 0.15, 0.95);
+          // (band moments v1) a blast or a gallop is the band flat out; a breakdown is heavy, not busy; alone is space
+          out.intensity = clamp(0.5 + 0.2 * out.de + (out.tacet.length ? 0.25 : 0) + (out.stops.length ? 0.1 : 0) - 0.25 * out.thin + ({ blast: 0.3, gallop: 0.2, double: 0.2, riser: 0.15, mosh: 0.1, alone: -0.15 }[out.moment] || 0), 0.15, 0.95);
           return out;
         },
       };
@@ -4285,6 +4368,17 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       const f = D.forTurn(turn), at = D.at(turn.start + 0.01);
       if (f.tacet.length) return { you: f.breakEnds ? 'Break: the band stops. It’s all yours — land on the one when it comes back.' : 'Break: the band stops. It’s all yours.', it: 'Listen: the band stops and it plays alone.' };
       if (f.stops.length) return { you: 'Stop-time: the band hits and goes quiet. Fill the gaps.', it: 'Listen: stop-time. It plays in the gaps.' };
+      // band moments v1: the band's own figures
+      const MO = {
+        mosh: { you: 'Breakdown: half the speed, twice the weight. Play less and lean on the kick.', it: 'Listen: a breakdown. It plays less and digs in.' },
+        halftime: { you: 'Half-time: the snare moves to three. Stretch out, long notes.', it: 'Listen: half-time. It stretches out.' },
+        blast: { you: 'Blast beat: the band is flat out. Run with it.', it: 'Listen: a blast beat. It runs.' },
+        gallop: { you: 'The band gallops. Ride it.', it: 'Listen: a gallop under it.' },
+        double: { you: 'Double time: the band’s feet move twice as fast. Go with them.', it: 'Listen: double time.' },
+        alone: { you: 'One guitar alone. Leave it room; the band crashes back in two bars.', it: 'Listen: one guitar alone, then the band crashes back in.' },
+        riser: { you: 'The kick drops out and the snare builds. Climb with it.', it: 'Listen: a build. It climbs.' },
+      };
+      if (f.moment && MO[f.moment]) return MO[f.moment];
       if (f.drumsOnly) return { you: 'Just the drums: lock in with the groove.', it: 'Listen: just the drums under it.' };
       if (f.thin > 0.5) return { you: 'The band drops down. Play soft and leave space.', it: 'Listen: the band drops down.' };
       if (at.role === 'peak' && f.de >= 1) return { you: 'The band’s up. Push it.', it: 'Listen: the band’s up.' };
@@ -4298,6 +4392,12 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       thin: 'The band pulled back, so it played less: space is part of the conversation.',
       fill: 'It finished before the drummer’s fill and left the fill room to speak.',
       in: 'It came in on the one with the band’s crash, right after the fill.',
+      mosh: 'A breakdown: the drums drop to half-time and the guitars chug with the kick. A soloist plays fewer, heavier notes over it.',
+      halftime: 'Half-time: same tempo, but the backbeat lands half as often, so everything feels twice as wide. Long notes sit well here.',
+      blast: 'A blast beat: kick and snare trade sixteenths. Over it a line can run flat out, or hold one long note against the storm.',
+      gallop: 'A gallop: one long and two short, over and over. Lines that ride that rhythm sound like they belong to it.',
+      alone: 'The band dropped out and left one guitar with the riff: a classic way to set up the next entrance.',
+      riser: 'A build: the kick drops out and the snare doubles up until the band lands. The line climbed with it.',
     };
     function paintSaid(ui, plan, s) {
       let d;
@@ -4762,7 +4862,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       const per = Brain.PERSONAS[s.persona];
       const set = { complexity: s.complexity, busy: s.busy, register: s.register, dynamics: s.dyn, feel: s.feel, swing: s.swing, fresh: !!mem().fresh, lazy: s.style === 'neosoul' || s.style === 'lofi' };
       const partner = Brain.Partner({ chart: u.chart, per, inst: I, set, roles: s.roles, turnBars: s.turnBars, build: s.build && s.roles === 'trade', tempo: s.tempo, bandStyle: s.st, seed: (Date.now() & 0xfffff) + 7 });
-      const director = Brain.Director({ chart: u.chart, style, turnAt: partner.turnAt, mode: s.band, seed: (Date.now() & 0xffff) + 11, intro: true });
+      const director = Brain.Director({ chart: u.chart, style, turnAt: partner.turnAt, mode: s.band, seed: (Date.now() & 0xffff) + 11, intro: true, tempo: s.tempo, bandStyle: s.st });
       partner.cfg.director = director;
       run.partner = partner; run.director = director; run.tempo = s.tempo;
       try {

@@ -69,7 +69,13 @@ CEILING = 1_850_000   # 30 Nov 2026: lab.js and sliderule.js on demand (Library 
 # 1,365,207). The engine and the arranger are on every first load, so every ceiling rises 2 KB, once: 2.084, 1.853,
 # 1.821 MB. That is two raises in a day (15 KB). The cut that pays them back is Jam's library leaving the first load
 # (ROADMAP, O-007: dropped as a speed fix, still owed as a weight fix); ratchet down when it lands.
-CEILINGS = {"#/fretboard": 2_084_000, "#/library": 1_853_000, "#/jam": 1_821_000}
+# heavy guitar v2, cymbals v1 and band moments v1 (3 Dec 2026): the engine's guitar voicing and dynamics and its
+# per-kit cymbal trims, the arranger playing a director's figure, Jam's cue and its Band moments switch, and the
+# loader add 4,061 bytes to the page (1,365,575 -> 1,369,636). The table of figures and Jam's director are
+# moments.js (15 KB), loaded with the turns at the first play, so no first load carries them; what is left is in the
+# engine and the arranger, which every first load carries. Every ceiling rises 4 KB, once: 2.088, 1.857, 1.825 MB.
+# That is 19 KB owed to O-007's weight cut (Jam's library leaving the first load).
+CEILINGS = {"#/fretboard": 2_088_000, "#/library": 1_857_000, "#/jam": 1_825_000}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)

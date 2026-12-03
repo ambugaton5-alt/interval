@@ -922,6 +922,15 @@ class KitVoice {
 
 // fine balance of a recorded kit's lanes inside the drum bus (the mixdown already sets most of it)
 const KIT_LANE_GAIN = { K: 1.0, S: 1.0, X: 1.0, H: 0.9, O: 0.85, P: 0.9, R: 0.8, B: 0.8, C: 0.8, T: 1.0, M: 1.0, F: 1.0, Q: 1.0, Y: 1.0, Z: 1.0 };
+// cymbals v1 (3 Dec 2026; Chris, on the Thrash, Djent and Doom clips: "the cymbals are quite overbearing and could be
+// toned down quite a bit in most places"). Those tracks play the Metal kit, whose cymbals are its overhead microphones
+// nearly alone. A hit at playing strength, against the same kit's kick and snare (K-weighted, first 400 ms), next to
+// the four kits made from DRSKit, whose balance he had passed: crash -0.1 dB (theirs -15 to -18), ride bell -4.0
+// (-13), closed hat -8.6 (-12.3), ride -11.5 (-14 to -16), open hat -3.2 (-4.5). These bring the kit's cymbals to
+// within 2 to 6 dB of that balance: a metal record's crashes are still the loudest of the five kits'. In dB, per kit,
+// per lane; a kit not named plays as it did. Chosen from those measurements; unheard when chosen.
+const KIT_LANE_TRIM = { metal: { H: -3.5, O: -1.5, R: -3, B: -7, C: -9 } };
+const kitLanes = (id) => { const t = KIT_LANE_TRIM[id]; if (!t) return KIT_LANE_GAIN; const g = { ...KIT_LANE_GAIN }; for (const k in t) g[k] = (g[k] || 1) * Math.pow(10, t[k] / 20); return g; };
 
 const GM_DRUMS = { K: 36, S: 38, X: 37, H: 42, O: 46, P: 44, R: 51, B: 53, C: 49, T: 48, M: 45, F: 43, L: 39, Z: 40 };
 
@@ -1386,18 +1395,36 @@ class Limiter {
 }
 
 // Level-matching per voice so changing a sound never jumps the mix (measured offline: tools/calibrate.mjs).
-const VOICE_TRIM = {sampleGtr: -4, sampleBass: -2, sampleKeys: -6, sampleDrums: 0, acoustic: -21.25, nylon: -13.26, clean: -18.84, crunch: -20.4, heavy: -15.49, finger: -8.04, pick: -8.5, upright: -6.8, studio: -5.33, rock: -5.53, tight: -5.13, vintage: -5.35, piano: -5.6, jazz: -5.6, drs: -0.01};
+const VOICE_TRIM = {sampleGtr: -4, sampleBass: -2, sampleKeys: -6, sampleDrums: 0, acoustic: -21.25, nylon: -13.26, clean: -18.84, crunch: -20.4, heavy: -12.69, finger: -8.04, pick: -8.5, upright: -6.8, studio: -5.33, rock: -5.53, tight: -5.13, vintage: -5.35, piano: -5.6, jazz: -5.6, drs: -0.01};
 
 // recorded instruments: their trim keys and the keys-bus treatment each gets
 const REC_TRIM = { piano: 'r_piano', ep: 'r_ep', strings: 'r_strings' };
 // audio pass v1: recorded guitars: the recorded instrument behind each guitar voice (electrics are DI takes into the amp)
 const CHUG_FADE = 180; // heavy guitar v1: see the pluck handler. Unheard when chosen: a firm palm mute's ring, from general knowledge of the instrument
+// heavy guitar v2 (3 Dec 2026; Chris, on the Thrash, Djent and Doom clips: "the guitars are flimsy and could use some more
+// oomph/meatiness and better dynamics"). Measured on those tracks' guitars alone, after the captured amp: 6 dB under the
+// drums and 3 dB under the bass (RMS), the 640 to 1250 Hz octave 12 dB under the 160 to 320 Hz one, and every stroke
+// the same loudness whatever its strength (the amp levels them: 4.5 dB between a loud moment and the middle one).
+// Three changes, to the high-gain voice only, after the amp, on the captured and the modelled amp alike:
+//   GTR_BODY  the voicing: the body of the cabinet (120 Hz), the middle the capture scoops out (800 Hz), and a little
+//             presence (above 4 kHz the guitars are 25 dB under their own low mids, and with the Metal kit's cymbals
+//             down, cymbals v1, the guitars have to carry more of the top of the mix)
+//   GTR_DYN   the amp's lost dynamics given back: a stroke's written strength moves its level after the amp, by this
+//             many dB for each unit of strength around GTR_DYN_REF, held between GTR_DYN_LO and GTR_DYN_HI dB (an
+//             accent over a palm mute is about 2.7 dB; a quiet verse sits under its chorus)
+//   the level VOICE_TRIM heavy and nam_heavy, below
+// All of these were chosen from measurements and general knowledge of how these records are mixed. Unheard when chosen.
+const GTR_BODY = { heavy: [['peak', 120, 1.0, 2], ['peak', 800, 0.7, 4], ['high', 4000, 0.7, 2]] };
+const GTR_DYN = { heavy: 18 }, GTR_DYN_REF = 0.85, GTR_DYN_LO = -5, GTR_DYN_HI = 3;
 const GTR_REC = { acoustic: 'acoustic', nylon: 'nylon', clean: 'electric', crunch: 'electric', heavy: 'electric' };
 /** A kit's bus trim: recorded kits are calibrated under k_<id> (the studio kit under drs). */
 const kitTrim = (id, rec) => (rec ? VOICE_TRIM['k_' + id] ?? VOICE_TRIM.drs : dmKit(id) ? VOICE_TRIM['dm_' + dmKit(id)] ?? 0 : VOICE_TRIM[id]) || 0;
 const REC_KEYS_FX = { piano: 'rpiano', ep: 'ep', strings: 'rec' };
 Object.assign(VOICE_TRIM, { r_piano: -5.14, r_ep: -10.09, r_strings: -7.42, r_acoustic: -20.83, r_nylon: -11.19, r_bass: -5.87,
-  nam_clean: -10.20, nam_crunch: -8.05, nam_heavy: -8.62 });
+  nam_clean: -10.20, nam_crunch: -8.05, nam_heavy: -5.82 });
+// heavy guitar v2: both high-gain trims (heavy, nam_heavy) are 2.8 dB up on the figures levelled on 30 Nov (-15.49, -8.62).
+// With GTR_BODY and GTR_DYN the Thrash track's guitars alone come out about 4 dB louder (RMS), a little under its
+// drums and over its bass, where they were 6 and 3 dB under. Unheard when chosen.
 // recorded kits, calibrated to the studio kit's loudness on the same groove (tools/calibrate.py)
 Object.assign(VOICE_TRIM, { k_rock: -1.95, k_tight: 0.23, k_vintage: -0.04, k_jazz: -0.7 });
 // quality v4: Virtuosity and its lo-fi mic, levelled by RMS against the built-in studio kit on a hats groove and a ride
@@ -1443,7 +1470,7 @@ const SY_NOTE = { active: true, sy: true };
 
 // precomputed smoothing keys (string concatenation in the audio loop makes garbage)
 const SK = {};
-for (const k of ['drums', 'bass', 'gtr', 'gtr2', 'gtrI', 'keys', 'synth', 'syb', 'click']) SK[k] = { v: k + 'v', p: k + 'p', st: k + 'st', bal: k + 'bal' };
+for (const k of ['drums', 'bass', 'gtr', 'gtr2', 'gtrI', 'keys', 'synth', 'syb', 'click']) SK[k] = { v: k + 'v', p: k + 'p', st: k + 'st', bal: k + 'bal', d: k + 'd' };
 
 const BaseProcessor = typeof AudioWorkletProcessor !== 'undefined' ? AudioWorkletProcessor : class { constructor() { this.port = { postMessage() {}, onmessage: null }; } };
 
@@ -1485,6 +1512,7 @@ class BandProcessor extends BaseProcessor {
     this.syHarm = bq('bp', 160, 0.8);
     this.dmOn = false; this.tempo = 120;
     this.g1 = new GuitarBus(); this.g2 = new GuitarBus();
+    this.gBody = { gtr: null, gtr2: null }; this.gBodyFor = null; this.gDyn = { gtr: { v: GTR_DYN_REF, at: -1e9 }, gtr2: { v: GTR_DYN_REF, at: -1e9 } }; // heavy guitar v2
     this.bassHp = bq('hp', 42, 0.8); this.bassLow = bq('low', 70, 0.7, -3); this.bassGrowl = bq('peak', 850, 0.9, 4); this.bassLp = bq('lp', 4200, 0.7); this.bassBody = bq('peak', 160, 1.2, 0);
     this.bassComp = new Compressor(-20, 4, 8, 140, 6);
     this.bassHarm = bq('bp', 160, 0.8);
@@ -1559,7 +1587,7 @@ class BandProcessor extends BaseProcessor {
         const byLane = {};
         for (const z of m.zones) { const key = z.lane + (z.accent ? '!' : '') + (z.side != null ? z.side : ''); (byLane[key] = byLane[key] || []).push(z); }
         for (const k in byLane) byLane[k].sort((a, b) => a.v - b.v);
-        this.kits[m.id] = { pcm: m.pcm instanceof Int16Array ? m.pcm : new Int16Array(m.pcm), sr: m.sr, byLane, rev: m.rev ?? 1, sref: m.sref ?? -15.1 };
+        this.kits[m.id] = { pcm: m.pcm instanceof Int16Array ? m.pcm : new Int16Array(m.pcm), sr: m.sr, byLane, rev: m.rev ?? 1, sref: m.sref ?? -15.1, lanes: kitLanes(m.id) };
         break;
       }
       case 'kitDrop': delete this.kits[m.id]; break;
@@ -1657,7 +1685,7 @@ class BandProcessor extends BaseProcessor {
     if (alt >= 0 && alt < list.length && (this.rng.next() < 0.5 || this.lastKitZone[key] === list[best])) pick = alt;
     const z = list[pick];
     this.lastKitZone[key] = z;
-    const gain = clamp(Math.pow(v / Math.max(0.02, z.v), 1.35), 0.4, 2.2) * (KIT_LANE_GAIN[p] || 1) * borrow;
+    const gain = clamp(Math.pow(v / Math.max(0.02, z.v), 1.35), 0.4, 2.2) * ((rk.lanes || KIT_LANE_GAIN)[p] || 1) * borrow;
     // hats: closed and pedal choke the open hat; a re-struck drum stops its previous ring
     if (p === 'H' || p === 'P') for (const d of this.kitVoices) if (d.active && d.lane === 'O') d.chokeNow(18);
     let same = 0, oldest = null;
@@ -1742,6 +1770,8 @@ class BandProcessor extends BaseProcessor {
           const zone = this.voices.gtrSample ? this.pickZone('gtr', e.n, e.v, e.s) : null;
           const ri = !zone ? this.insts[GTR_REC[this.voices.gtr]] : null;
           if (e.inst === 'gtr2') this.gtr2At = this.frame;
+          // heavy guitar v2: the stroke's strength, for its level after the amp (the strongest string of one stroke)
+          if (GTR_DYN[this.voices.gtr]) { const d = this.gDyn[e.inst]; d.v = this.frame - d.at < 0.03 * SR ? Math.max(d.v, e.v) : e.v; d.at = this.frame; }
           const cz = ri && e.fr != null && AMPS[this.voices.gtr] && this.insts.chug ? this.chugZone(e) : null;
           if (cz) {
             // heavy guitar v1: a power chord or a chug plays the recording of its own string and fret, and a
@@ -1932,6 +1962,14 @@ class BandProcessor extends BaseProcessor {
     const p = this.smooth(SK[key].p, pan);
     const rs = ch.rev || 0;
     const L = gb.outL, R = gb.outR;
+    // heavy guitar v2: the high-gain voice's body and its dynamics, after the amp (see GTR_BODY)
+    const gv = this.voices.gtr, body = GTR_BODY[gv];
+    if (body) {
+      if (this.gBodyFor !== gv) { this.gBodyFor = gv; this.gBody.gtr = body.map((b) => bq(b[0], b[1], b[2], b[3])); this.gBody.gtr2 = body.map((b) => bq(b[0], b[1], b[2], b[3])); }
+      const fs = this.gBody[key], d = this.gDyn[key];
+      const dg = this.cur[SK[key].d] = (this.cur[SK[key].d] ?? 1) + (dbToGain(clamp(GTR_DYN[gv] * (d.v - GTR_DYN_REF), GTR_DYN_LO, GTR_DYN_HI)) - (this.cur[SK[key].d] ?? 1)) * 0.3;
+      for (let i = 0; i < n; i++) { let x = L[i]; for (let k = 0; k < fs.length; k++) x = fs[k].run(x); L[i] = R[i] = x * dg; }
+    }
     this.tilt[key].stereo(L, R, n);
     // stereo sources are narrowed and steered; mono sources use an equal-power pan
     const w = stereo ? 1 : 0;

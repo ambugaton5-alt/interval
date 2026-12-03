@@ -1,0 +1,106 @@
+// band moments v1 (3 Dec 2026), Call and answer's side: the director asks for the band's own figures, the band can play
+// every plan it makes, and the partner plays to them.
+// usage: node partner_moments.js <partner.js> <09-iv-band.js> <moments.js>
+//   no table    without the band's table the director never asks for a figure (the partner must not play to a
+//               breakdown the band is not playing); steady never does anything special
+//   the plans   with it, each band's special choruses include its own figures (a thrash band's breakdown and blast,
+//               a doom band's none), a figure's bars run on from one another and end with the chorus, and the band's
+//               arranger plays every pass of every plan
+//   the partner over a breakdown or half-time it plays fewer notes, lower, than over the same band's plain choruses;
+//               over a blast or a gallop it plays more; each such turn knows what it was played over
+const fs = require('fs');
+const [partnerP, bandP, tableP] = process.argv.slice(2);
+const g = globalThis; g.window = g; g.location = { hash: '' }; g.localStorage = { getItem: () => null, setItem() {} };
+g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} } };
+g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} });
+const realTimeout = g.setTimeout; g.setTimeout = () => 0;
+(0, eval)(fs.readFileSync(bandP, 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;'));
+g.setTimeout = realTimeout;
+require(require('path').resolve(tableP));
+const mods = g.__MODS, T = g.IntervalMoments.table;
+delete g.IntervalBand;
+require(partnerP);
+const { Brain } = g.IVPartner;
+let fails = 0;
+const check = (msg, ok, got) => { console.log((ok ? '  ok   ' : '  FAIL ') + msg + (ok ? '' : '  got ' + String(JSON.stringify(got)).slice(0, 600))); if (!ok) fails++; };
+const FIG = ['mosh', 'halftime', 'blast', 'gallop', 'double', 'riser'];
+// tokens, mode, tonic, tempo, band, persona
+const TUNES = {
+  thrash: [['i', 'bVI', 'bVII', 'i'], 'aeolian', 4, 184, 'thrash', 'metal'],
+  djent: [['i', 'i', 'bVI', 'bVII'], 'aeolian', 4, 120, 'djent', 'metal'],
+  death: [['i', 'bII', 'i', 'bVII'], 'phrygian', 4, 190, 'death', 'metal'],
+  doom: [['i', 'bVI', 'i', 'bVII'], 'aeolian', 4, 66, 'doom', 'metal'],
+  nwobhm: [['i', 'bVII', 'bVI', 'bVII'], 'aeolian', 4, 160, 'nwobhm', 'rock'],
+  rock: [['I', 'bVII', 'IV', 'I'], 'mixolydian', 4, 120, 'rock', 'rock'],
+  house: [['vi', 'IV', 'I', 'V'], 'major', 0, 122, 'house', 'pop'],
+  blues: [['I7', 'IV7', 'I7', 'I7', 'IV7', 'IV7', 'I7', 'I7', 'V7', 'IV7', 'I7', 'V7'], 'major', 9, 96, 'shuffle', 'blues'],
+};
+const SET = { complexity: 3, busy: 3, register: 'mid', dynamics: 'natural', feel: 'natural', swing: 'match' };
+function survey(withTable) {
+  if (withTable) { mods.styles.moments(T); g.IntervalBand = { moments: () => T, momentBar: mods.arranger.momentBar }; } else { mods.styles.moments(null); delete g.IntervalBand; }
+  const out = {};
+  for (const [tk, [tokens, mode, tonicPc, tempo, style, pid]] of Object.entries(TUNES)) {
+    const chart = Brain.buildChart({ tokens, mode, tonicPc });
+    const per = Brain.PERSONAS[pid] || Brain.PERSONAS.rock, inst = Brain.INSTRUMENTS[per.inst];
+    const sub = (mods.styles.STYLES[style] || {}).sub || 4;
+    const R = out[tk] = { specials: {}, steady: 0, badRun: [], badArr: [], kick: [], plain: { n: 0, notes: 0, beats: 0, pitch: 0 }, over: {}, tagged: 0, figTurns: 0 };
+    const n = tokens.length, sec = mods.songs.section('Jam', { bars: mods.songs.rn(tokens.join(' ')) }, n, 3);
+    const song = mods.songs.normalizeSong({ title: 'x', tonic: 'E', mode: mode === 'major' || mode === 'mixolydian' ? mode : 'aeolian', style, meter: '4/4', sections: [sec], tempo });
+    for (const modeName of ['steady', 'lively', 'wild']) for (let seed = 1; seed <= 16; seed++) {
+      const P = Brain.Partner({ chart, per, inst, set: SET, roles: 'trade', turnBars: 2, tempo, bandStyle: { sub }, seed });
+      const D = Brain.Director({ chart, style, turnAt: P.turnAt, mode: modeName, seed, intro: true, tempo, bandStyle: { sub } });
+      P.cfg.director = D;
+      const nChor = 10;
+      for (let c = 0; c < nChor; c++) { const pl = D.chorus(c);
+        if (pl.special) { if (modeName === 'steady') R.steady++; else R.specials[pl.special] = (R.specials[pl.special] || 0) + 1; }
+        // a figure's bars run on from one another and end with the chorus
+        const mb = pl.bars.map((b, i) => (b.moment && FIG.includes(b.moment.kind) ? i : -1)).filter((i) => i >= 0);
+        if (mb.length && (mb[mb.length - 1] !== D.C - 1 || mb.some((i, k) => pl.bars[i].moment.i !== k || (k && i !== mb[k - 1] + 1)))) R.badRun.push([modeName, seed, c, pl.special, mb]);
+      }
+      // the band plays every pass (with the table: the figure's own kick)
+      if (withTable && modeName !== 'steady' && seed <= 6) for (let k = 0; k < (nChor * D.C) / n; k++) { const plan = D.cycle(k); let a;
+        try { a = mods.arranger.arrange(song, { only: 0, direct: plan }); } catch (e) { R.badArr.push([modeName, seed, k, String(e).slice(0, 80)]); continue; }
+        if (a.events.some((e) => !Number.isFinite(e.t))) R.badArr.push([modeName, seed, k, 'NaN']);
+        plan.bars.forEach((B, i) => { if (!B || !B.moment || !FIG.includes(B.moment.kind) || B.fill || B.crash) return; const M = mods.arranger.momentBar(B.moment, style); if (!M || !M.d.K) return;
+          const step = a.secPerBeat / 4, got = a.events.filter((e) => e.inst === 'drums' && e.p === 'K' && e.t >= i * a.barSec - 0.045 && e.t < (i + 1) * a.barSec - 0.045).map((e) => Math.round((e.t - i * a.barSec) / step));
+          if ([...M.d.K].some((ch, x) => ch !== '.' && !got.some((y) => Math.abs(y - x) <= 1))) R.kick.push([B.moment.kind, i]); }); }
+      // the partner's turns
+      if (modeName === 'steady') continue;
+      const L = 2 * chart.bpb, total = nChor * D.C * chart.bpb;
+      for (let start = 0; start < total; start += L) { const t = P.turnAt(start + 0.01); if (t.owner !== 'partner') continue;
+        const band = D.forTurn(t), r = P.plan(t, null), ns = r.notes.filter((x) => x.b < t.beats);
+        const role = D.at(t.start + 0.01).role;
+        const into = band.moment ? (R.over[band.moment] = R.over[band.moment] || { n: 0, notes: 0, beats: 0, pitch: 0 }) : !band.tacet.length && !band.stops.length && band.thin < 0.5 && !band.drumsOnly && (role === 'groove' || role === 'settle') ? R.plain : null;
+        if (band.moment) { R.figTurns++; if (r.meta.band === band.moment) R.tagged++; }
+        if (!into) continue;
+        into.n++; into.notes += ns.length; into.beats += t.beats; into.pitch += ns.reduce((s, x) => s + x.midi, 0) / Math.max(1, ns.length) * (ns.length ? 1 : 0); if (!ns.length) into.n0 = (into.n0 || 0) + 1;
+      }
+    }
+  }
+  return out;
+}
+const N = survey(false), W = survey(true);
+const figs = (R) => Object.keys(R.specials).filter((k) => FIG.includes(k) || k === 'alone');
+check('no table: the director never asks for a figure', Object.values(N).every((R) => !figs(R).filter((k) => k !== 'alone').length), Object.fromEntries(Object.entries(N).map(([k, R]) => [k, R.specials])));
+check('steady never does anything special', Object.values(W).every((R) => R.steady === 0), Object.fromEntries(Object.entries(W).map(([k, R]) => [k, R.steady])));
+console.log('  specials with the table:', JSON.stringify(Object.fromEntries(Object.entries(W).map(([k, R]) => [k, R.specials]))));
+for (const [tk, want] of Object.entries({ thrash: ['mosh', 'halftime', 'blast', 'alone'], djent: ['mosh', 'alone'], death: ['mosh', 'blast'], nwobhm: ['gallop', 'halftime'], rock: ['halftime', 'alone'], house: ['riser'] }))
+  check(`${tk} plays ${want.join(', ')}`, want.every((k) => W[tk].specials[k] > 0), W[tk].specials);
+check('a doom band has no breakdown and no half-time (it is half-time already); the blues has no figures', !W.doom.specials.mosh && !W.doom.specials.halftime && !figs(W.blues).filter((k) => k !== 'alone').length, [W.doom.specials, W.blues.specials]);
+check('a metal band no longer "breaks down" by thinning out (doom apart)', ['thrash', 'djent', 'death'].every((k) => !W[k].specials.breakdown), [W.thrash.specials, W.djent.specials]);
+check('a figure\'s bars run on from one another and end with the chorus', Object.values(W).every((R) => !R.badRun.length), Object.values(W).flatMap((R) => R.badRun).slice(0, 3));
+check('the band\'s arranger plays every pass of every plan', Object.values(W).every((R) => !R.badArr.length), Object.values(W).flatMap((R) => R.badArr).slice(0, 3));
+check('and a figure\'s bar plays the table\'s kick', Object.values(W).every((R) => !R.kick.length), Object.values(W).flatMap((R) => R.kick).slice(0, 3));
+// the partner
+const rate = (x) => x.notes / Math.max(1, x.beats), pitch = (x) => x.pitch / Math.max(1, x.n - (x.n0 || 0));
+const sum = (keys, kinds) => { const o = { n: 0, notes: 0, beats: 0, pitch: 0, n0: 0 }; for (const k of keys) for (const kind of kinds) { const x = kind === 'plain' ? W[k].plain : W[k].over[kind]; if (x) { o.n += x.n; o.notes += x.notes; o.beats += x.beats; o.pitch += x.pitch; o.n0 += x.n0 || 0; } } return o; };
+const metal = ['thrash', 'djent', 'death', 'nwobhm', 'rock'];
+const plain = sum(metal, ['plain']), heavy = sum(metal, ['mosh', 'halftime']), fast = sum(metal, ['blast', 'gallop']);
+console.log(`  notes per beat: plain ${rate(plain).toFixed(2)} (${plain.n} turns) | breakdown and half-time ${rate(heavy).toFixed(2)} (${heavy.n}) | blast and gallop ${rate(fast).toFixed(2)} (${fast.n}); mean pitch ${pitch(plain).toFixed(1)} | ${pitch(heavy).toFixed(1)} | ${pitch(fast).toFixed(1)}`);
+check('over a breakdown or half-time the partner plays at least 15% fewer notes than over the plain band', heavy.n >= 20 && rate(heavy) < rate(plain) * 0.85, [rate(heavy), rate(plain), heavy.n]);
+check('and lower (a semitone or more)', pitch(heavy) < pitch(plain) - 1, [pitch(heavy), pitch(plain)]);
+check('over a blast or a gallop it plays at least 10% more', fast.n >= 10 && rate(fast) > rate(plain) * 1.1, [rate(fast), rate(plain), fast.n]);
+const tg = Object.values(W).reduce((a, R) => [a[0] + R.tagged, a[1] + R.figTurns], [0, 0]);
+check(`every turn over a figure knows what it was played over (${tg[0]} of ${tg[1]})`, tg[1] > 0 && tg[0] === tg[1], tg);
+console.log('PARTNER_MOMENTS', fails ? `FAIL (${fails} failed)` : 'PASS');
+process.exit(fails ? 1 : 0);
