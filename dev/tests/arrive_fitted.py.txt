@@ -38,11 +38,16 @@ with sync_playwright() as p:
     print("  reported: first paint %d ms; long tasks after it: %d, %d ms in all, longest %d ms, quiet at %d ms (4x slowed CPU)" % (fcp, len(after), sum(after), max(after or [0]), max([s + d for s, d in lt] or [0])))
     # 2. after the first drawing the camera still travels: a box brought to the front is reached by a glide, not a jump
     cdp.send("Emulation.setCPUThrottlingRate", {"rate": 1})
+    # a slow machine may still be starting: wait until the main thread has been quiet for 1.5 s (30 s at most)
+    for _ in range(60):
+        if pg.evaluate("performance.now() - Math.max(0, ...window.__lt.map((x) => x[0] + x[1]))") > 1500: break
+        pg.wait_for_timeout(500)
     pg.evaluate("""() => { window.__x = []; const sc = [...document.querySelectorAll('.udf-board .udf-scroller')].find((e) => e.offsetWidth); const t0 = performance.now();
-      (function loop() { const v = Math.round(sc.scrollLeft); if (window.__x[window.__x.length - 1] !== v) window.__x.push(v); if (performance.now() - t0 < 2200) requestAnimationFrame(loop); })(); }""")
-    pg.click('[data-k="at-tab-3"]'); pg.wait_for_timeout(2400)
+      (function loop() { const v = Math.round(sc.scrollLeft); if (window.__x[window.__x.length - 1] !== v) window.__x.push(v); if (performance.now() - t0 < 6000) requestAnimationFrame(loop); })(); }""")
+    pg.click('[data-k="at-tab-3"]'); pg.wait_for_timeout(6200)
     xs = pg.evaluate("window.__x"); print("  the neck's scroll while a box comes forward:", xs[:6], "...", xs[-1:], f"({len(xs)} positions)")
-    check("a box brought forward is reached by a glide (the neck passes through positions on the way)", len(xs) > 4 and xs[-1] != xs[0], xs[:10])
+    # a jump is two positions (before, after); a glide passes through at least one more, however slow the machine
+    check("a box brought forward is reached by a glide (the neck passes through positions on the way)", len(xs) >= 3 and xs[-1] != xs[0], xs[:10])
     check("no page errors", not errs, errs)
     c.close(); b.close()
 print("ARRIVE_FITTED", "PASS" if not fails else "FAIL", f"({len(fails)} failed)" if fails else "")
