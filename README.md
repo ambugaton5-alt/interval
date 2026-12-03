@@ -8,7 +8,7 @@ Guitar, bass, ukulele and banjo theory and practice. A static web app: one page,
 | --- | --- |
 | The app as served | Everything at the top level except `dev/`, `tools/` and this file |
 | Source of record for the page, content, tools and tests | `dev/` (start with `dev/README.md`) |
-| What Cloudflare Pages serves | `public/`, built by `bash tools/site.sh` |
+| What the site serves | The repository root minus `.assetsignore` (same set as `bash tools/site.sh` builds into `public/`) |
 | Tests | `python3 -I dev/tests/run_all.py.txt` (fast tier), `--slow` for more, or name tests |
 
 ## History
@@ -17,13 +17,9 @@ The first commit is a byte-for-byte copy of the Claude artifact "Interval — Fi
 
 ## Deploying
 
-Cloudflare Pages, connected to this repository:
+Live at **https://interval.ambugaton5.workers.dev**: a Cloudflare Worker (Workers Builds) connected to this repository. Every push to `main` redeploys; the check "Workers Builds: interval" on each commit shows the result.
 
-- Build command: `bash tools/site.sh`
-- Build output directory: `public`
-- Production branch: `main`
-
-Every push to `main` deploys. A push to another branch gets its own preview address.
+Cloudflare serves the repository root as static files. `.assetsignore` keeps `dev/`, `tools/` and these notes off the site. `tools/site.sh` builds the same set into `public/` for CI and for any host that wants a folder.
 
 ## Rules carried over from `dev/README.md`
 
