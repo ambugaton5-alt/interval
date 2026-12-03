@@ -17,7 +17,10 @@ toggle or a link. **The Fretboard's front page, and where a neck sits on every F
 1. **Work on a branch; `main` is production.** Branch, commit, push, and let CI pass before merging: a merge to
    `main` is a release. To undo a release, revert the commit and push. Never publish to the artifact from anything
    but `main`.
-2. **The build is pinned.** esbuild 0.25.12 reproduces the shipped page byte for byte; set `ESBUILD` to its path. CI
+2. **Name the release.** Before merging to `main`, run `python3 tools/release.py write <date>.<what>`. It writes
+   `release.json` (a label and the hashes of the built files), CI refuses a stale one, and production serves it at
+   `/release.json`: fetching that is how a deploy is verified.
+2a. **The build is pinned.** esbuild 0.25.12 reproduces the shipped page byte for byte; set `ESBUILD` to its path. CI
    runs `page.py check`, so a built file that does not match its sources fails the push.
 3. **Edit sources, never built files.** `index.html` is built from `dev/src/page/` (the page template, one file per
    inline block in `blocks/`, embedded fonts in `fonts/`); `tuner.js` from `dev/src/tuner/`; `content.json` from

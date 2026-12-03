@@ -31,7 +31,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | Claim | State | Evidence |
 |---|---|---|
 | The repo builds the shipped page byte for byte | Verified | `page.py check` and `lenses.py check`, locally and in CI. |
-| Production serves `main` | Verified at each release | Fetch the page and look for a marker from the release (see the newest handoff). |
+| Production serves `main` | Verified at each release | Fetch `/release.json` from production and compare it with the repository's copy (`tools/release.py`). |
 | Source and notes are not public | Verified 3 Dec | `/dev/README.md` on production does not load. |
 | Back up, restore, undo | Implemented, tested, deployed | `dev/tests/store.py.txt`; not yet used on real data. |
 | Cold start cut | Implemented, tested, deployed | `dev/tests/arrive_fitted.py.txt`; harness timings only (ADR-017). |

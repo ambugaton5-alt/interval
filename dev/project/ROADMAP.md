@@ -70,6 +70,7 @@ item), **Deferred** (with the condition that reopens it), **Superseded** (replac
 | F-022 | The test harness turns the lighting governor off and runs WebGL in software. Its timings rank changes; they are not device timings. | **Experiment EXP-001** (real devices). Recorded so nobody quotes the numbers as phone numbers. |
 | F-023 | `lenses.js`, `lab.js` and `sliderule.js` load without a content hash in their address. | **Phase 2** (needed before any offline cache). |
 | F-024 | `desktop` and `press` each fail one check on GitHub's runner and pass in the session's Chrome. | **Phase 2**, investigate; kept out of the push checks meanwhile, listed in the repo README. |
+| F-025 | The slow tier's `marks` entry is given no routes, so it runs and checks nothing. | **Phase 2**, small: give it routes or remove it. |
 
 ### Opportunities
 
@@ -138,7 +139,7 @@ Effort is in working sessions like this one. Ranges are honest guesses, not prom
 
 - **Outcome:** the second visit opens instantly and works without a connection for everything already heard; the app
   can be added to a home screen; numbers in this repo about speed are from real devices.
-- **Scope:** F-004, F-023, F-024, O-015, EXP-001, EXP-009.
+- **Scope:** F-004, F-023, F-024, F-025, O-015, EXP-001, EXP-009.
 - **Approach:** hash every late module's address first (F-023). Then a web app manifest and a service worker that
   caches the page and scripts by hash and recordings as they are first played; never a blanket pre-download of
   250 MiB. A visible "update ready" path, because a stale cached page is worse than no cache. Measure on Chris's

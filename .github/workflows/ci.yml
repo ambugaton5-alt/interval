@@ -29,6 +29,8 @@ jobs:
           export ESBUILD="$RUNNER_TEMP/tools/node_modules/.bin/esbuild"
           python3 -I dev/tools/page.py.txt check
           python3 -I dev/tools/lenses.py.txt check
+      - name: release.json matches the built files
+        run: python3 tools/release.py check
       - name: Check the site builds
         run: bash tools/site.sh
       - name: Quick checks

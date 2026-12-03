@@ -1,0 +1,12 @@
+{
+ "app": "interval",
+ "release": "2026-12-03.phase-1",
+ "sha256": {
+  "index.html": "4fa0ae6baae8804fbf694639fbd309a2c1fe173fec7b29e56ad05677dd4767d3",
+  "lenses.js": "fc84525785951ab95d9d14408b07d749ff7256201ab60817c0798114ffe3c06d",
+  "practice.js": "0705e3793b76c447dfebcea9529c38792a307df9d59b072687777ce2515e12fd",
+  "partner.js": "5df5dc5527b420826876748c1be8883867c171a268c6b390c30821f31403de06",
+  "play.js": "461f6a9ec43eb42555bc7350bdc3f87374f34b8d179584f095a2ae6056381546",
+  "content.json": "5c68a9efe99180dae550e24e6a3b530f7533610e5e17edd2fd1eac8f5dfafc81"
+ }
+}
