@@ -1,0 +1,9 @@
+# Cloudflare serves the repository root as static files; keep everything that is not the app private.
+dev/
+tools/
+public/
+.github/
+.git/
+README.md
+.gitignore
+.assetsignore
