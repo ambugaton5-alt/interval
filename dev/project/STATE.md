@@ -1,0 +1,59 @@
+# Interval: state of the project
+
+Start here. This page says what is true now and where everything else is. Update it at the end of every phase and
+whenever production changes. Last verified: 3 December 2026.
+
+## Reading order
+
+1. **This page**: what exists, what is verified, what is not.
+2. **`ROADMAP.md`**: what Interval is for, the principles, every audit item's fate, the phases.
+3. **`handoffs/`**: the newest file is where the last session stopped and what the next one should do.
+4. **`DECISIONS.md`**: what has been decided since the move to git, and why.
+5. **`../README.md`**: how the build is made, the rules for changing it, the standing design decisions.
+6. **`../design/`** and **`../CHANGELOG.md`**: only when the task touches them.
+
+The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5J7CdFYC4LhwTU1H); its register is
+`audit/audit-register-2026-12-03.json`. The roadmap supersedes its milestone plan and keeps its IDs.
+
+## Where things are
+
+| Thing | Where | Notes |
+|---|---|---|
+| Source | `github.com/ambugaton5-alt/interval` (private), branch `main` | The only source (ADR-010). |
+| Production | **https://interval.ambugaton5.workers.dev** | Cloudflare Worker `interval`, static files from the repo root, deployed by Workers Builds on every push to `main`. `.assetsignore` keeps `dev/`, `tools/` and notes off it. |
+| Preview addresses | Not set up, not verified | If Cloudflare shows a versioned or branch address, it is a preview: it has its own empty storage and is never "the app". |
+| Mirror | Claude artifact "Interval — Fieldwork", slug `17766d08-8082-4ce1-b5b7-3788d93b5952` | Private to Chris. Published from `main` by hand. **Still holds Chris's real saved progress** until he carries it across. |
+| Custom domain | None | `chrismitchell.ca` is deferred by the owner (his email runs on it). |
+| CI | GitHub Actions, `.github/workflows/ci.yml` | Every push: kits' hashes, page matches sources (esbuild 0.25.12), quick checks. Full fast tier by hand ("Run workflow", tier = full). |
+
+## Verified, and how
+
+| Claim | State | Evidence |
+|---|---|---|
+| The repo builds the shipped page byte for byte | Verified | `page.py check` and `lenses.py check`, locally and in CI. |
+| Production serves `main` | Verified at each release | Fetch the page and look for a marker from the release (see the newest handoff). |
+| Source and notes are not public | Verified 3 Dec | `/dev/README.md` on production does not load. |
+| Back up, restore, undo | Implemented, tested, deployed | `dev/tests/store.py.txt`; not yet used on real data. |
+| Cold start cut | Implemented, tested, deployed | `dev/tests/coldstart.py.txt`; harness timings only (ADR-017). |
+| Offline use, install to home screen | **Absent** | No service worker, no manifest, in the page or on the host. Phase 2. |
+| Microphone (tuner) at the new address | **Unverified** | Needs a real phone. |
+| Jam's drums at the new address | **Unverified** | Files are present and hash-checked; nobody has listened. |
+| Speed on a real phone | **Unverified** | Every timing in this repo is from headless Chrome with software WebGL. |
+| Saved progress moved to the new address | **Not done** | Needs the mirror publish and Chris. |
+
+## Tests, honestly
+
+- Fast tier (40 tests): passes in the session's Chrome. `gesture` is a timing test and sometimes needs a second try.
+- On GitHub's runner, `desktop` ("Intervals neck fills its frame") and `press` ("after the slide nothing is left
+  pressed", dark) each fail one check; they are left out of the push checks and tracked as F-024. Not caused by any
+  change in git: they failed on the untouched copy.
+- Slow tier (`atlas_v4`, `marks`, `session_leak`, `governor`, `tuner_frame`): run when sound, tuner, atlas or memory
+  is touched.
+- Nothing here listens. A passing test means the code did what the test asked, not that it sounds or feels right.
+
+## Rules that are easy to break
+
+- Never test a restore, a migration or a storage change against real saved data. Tests make their own browser profiles.
+- A new origin (preview, custom domain) is a new, empty app as far as the browser is concerned.
+- Do not weaken a check to get a pass. If a ceiling must move, move it once, with the reason beside it.
+- "Implemented", "committed", "tested", "deployed" and "confirmed by Chris" are five different words.

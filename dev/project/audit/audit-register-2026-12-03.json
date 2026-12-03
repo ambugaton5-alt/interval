@@ -1,0 +1,1259 @@
+{
+ "title": "Interval audit register",
+ "generated": "2026-12-03",
+ "repository_commit": "1796220129-ead2",
+ "note": "Scores are planning judgments. Nothing audible or on real devices was measured.",
+ "findings": [
+  {
+   "id": "F-001",
+   "observed_behavior": "Host at its ceilings: about 250 of 256 MiB and 480 of 512 files; manifest count 487 files, 253.7 MiB",
+   "severity": "high",
+   "confidence": "high",
+   "repository_commit": "1796220129-ead2",
+   "code_paths": [
+    "dev/README.md"
+   ],
+   "desired_outcome": "A 30 MiB instrument set ships without removing another"
+  },
+  {
+   "id": "F-002",
+   "observed_behavior": "No version control or automated test run; one-writer rule is manual",
+   "severity": "high",
+   "confidence": "high",
+   "repository_commit": "1796220129-ead2",
+   "code_paths": [
+    "dev/README.md"
+   ],
+   "desired_outcome": "Every change is a commit; fast tier runs on each push"
+  },
+  {
+   "id": "F-003",
+   "observed_behavior": "Microphone refused inside the Claude frame",
+   "severity": "high",
+   "confidence": "high",
+   "repository_commit": "1796220129-ead2",
+   "code_paths": [
+    "dev/design/TUNER.md",
+    "tuner.js",
+    "practice.js"
+   ],
+   "desired_outcome": "Listen works wherever the app is opened"
+  },
+  {
+   "id": "F-004",
+   "observed_behavior": "No service worker, cache or install manifest",
+   "severity": "medium",
+   "confidence": "high",
+   "repository_commit": "1796220129-ead2",
+   "code_paths": [
+    "index.html"
+   ],
+   "desired_outcome": "Second visit works offline"
+  },
+  {
+   "id": "F-005",
+   "observed_behavior": "28 interval.* localStorage keys; no export, import or persistence request",
+   "severity": "high",
+   "confidence": "high",
+   "repository_commit": "1796220129-ead2",
+   "code_paths": [
+    "index.html",
+    "practice.js",
+    "stand.js",
+    "lenses.js",
+    "partner.js"
+   ],
+   "desired_outcome": "Progress survives a cleared browser and moves by file"
+  },
+  {
+   "id": "F-006",
+   "observed_behavior": "Ukulele plays nylon guitar recordings (singleVoice)",
+   "severity": "medium",
+   "confidence": "high",
+   "repository_commit": "1796220129-ead2",
+   "code_paths": [
+    "dev/src/page/blocks/09-iv-band.js#singleVoice",
+    "inst/nylon.json"
+   ],
+   "desired_outcome": "Ukulele recordings string by string"
+  },
+  {
+   "id": "F-007",
+   "observed_behavior": "Banjo plays steel-string guitar recordings; bright flag has no reader found",
+   "severity": "medium",
+   "confidence": "medium",
+   "repository_commit": "1796220129-ead2",
+   "code_paths": [
+    "dev/src/page/blocks/09-iv-band.js#singleVoice",
+    "dev/src/page/blocks/05-iv-instruments.js"
+   ],
+   "desired_outcome": "Five-string banjo voice with drone string"
+  },
+  {
+   "id": "F-008",
+   "observed_behavior": "Eight-string lows (MIDI 30, 28) below every guitar map (lowest zone bounds 32, 36, 38)",
+   "severity": "medium",
+   "confidence": "high",
+   "repository_commit": "1796220129-ead2",
+   "code_paths": [
+    "inst/electric.json",
+    "inst/lead.json",
+    "inst/acoustic.json",
+    "dev/src/page/blocks/05-iv-instruments.js#TUNINGS"
+   ],
+   "desired_outcome": "Every string of every tuning has a credible source"
+  },
+  {
+   "id": "F-009",
+   "observed_behavior": "Rhythm guitar map has no palm mutes; lead map has one per position",
+   "severity": "medium",
+   "confidence": "medium",
+   "repository_commit": "1796220129-ead2",
+   "code_paths": [
+    "inst/electric.json",
+    "inst/lead.json",
+    "dev/README.md"
+   ],
+   "desired_outcome": "Heavy styles use recorded mutes"
+  },
+  {
+   "id": "F-010",
+   "observed_behavior": "Cold start: 6.3-6.7 s long tasks after 1.1-1.4 s first paint at 4x throttle; longest 1.2-1.7 s",
+   "severity": "medium",
+   "confidence": "high",
+   "repository_commit": "1796220129-ead2",
+   "code_paths": [
+    "index.html",
+    "dev/src/page/blocks/09-iv-band.js"
+   ],
+   "desired_outcome": "No task over 200 ms after first paint on the same profile"
+  },
+  {
+   "id": "F-011",
+   "observed_behavior": "Neck svg role=img without a name; 0 of 276 cells focusable or labelled; arrow-key cursor exists",
+   "severity": "medium",
+   "confidence": "medium",
+   "repository_commit": "1796220129-ead2",
+   "code_paths": [
+    "dev/src/page/blocks/16-module.js"
+   ],
+   "desired_outcome": "Neck has a name, a tab stop and spoken notes"
+  },
+  {
+   "id": "F-012",
+   "observed_behavior": "3,023 :not(#) bumps and 138 !important; gate holds growth",
+   "severity": "low",
+   "confidence": "high",
+   "repository_commit": "1796220129-ead2",
+   "code_paths": [
+    "index.html",
+    "dev/tests/cascade_gate.py.txt"
+   ],
+   "desired_outcome": "Order decides the cascade"
+  },
+  {
+   "id": "F-013",
+   "observed_behavior": "Two review mechanisms (lenses ladder; Practice Today) (inference)",
+   "severity": "low",
+   "confidence": "low",
+   "repository_commit": "1796220129-ead2",
+   "code_paths": [
+    "lenses.js",
+    "practice.js"
+   ],
+   "desired_outcome": "One record of what is due"
+  },
+  {
+   "id": "F-014",
+   "observed_behavior": "gesture.py fails 2 of 2 in this environment; cause unknown",
+   "severity": "unknown",
+   "confidence": "low",
+   "repository_commit": "1796220129-ead2",
+   "code_paths": [
+    "dev/tests/gesture.py.txt"
+   ],
+   "desired_outcome": "Pass in a full environment, or a fix"
+  },
+  {
+   "id": "F-015",
+   "observed_behavior": "Content depth uneven: banjo 6 readings, ukulele ~20, bass 8, heavy 16, 7/8-string 1",
+   "severity": "medium",
+   "confidence": "high",
+   "repository_commit": "1796220129-ead2",
+   "code_paths": [
+    "content.json"
+   ],
+   "desired_outcome": "Each instrument has a first path and technique lessons"
+  },
+  {
+   "id": "F-016",
+   "observed_behavior": "No Web MIDI",
+   "severity": "low",
+   "confidence": "high",
+   "repository_commit": "1796220129-ead2",
+   "code_paths": [
+    "index.html"
+   ],
+   "desired_outcome": "Optional MIDI in on PC"
+  },
+  {
+   "id": "F-017",
+   "observed_behavior": "Desktop Jam leaves half the neck window empty at 1366 px",
+   "severity": "low",
+   "confidence": "medium",
+   "repository_commit": "1796220129-ead2",
+   "code_paths": [
+    "dev/src/page/blocks/58-iv-jam-v2.css"
+   ],
+   "desired_outcome": "Hand position fills the window"
+  },
+  {
+   "id": "F-018",
+   "observed_behavior": "Visual High is pixel density only; shadows and tooth baked offline by a path tracer",
+   "severity": "info",
+   "confidence": "high",
+   "repository_commit": "1796220129-ead2",
+   "code_paths": [
+    "dev/src/page/blocks/07-iv-quality.js",
+    "dev/render/trace.py.txt"
+   ],
+   "desired_outcome": "See O-010"
+  }
+ ],
+ "opportunities": [
+  {
+   "id": "O-001",
+   "name": "Own origin, git source of record and CI",
+   "type": "replace/add",
+   "finding_ids": [
+    "F-001",
+    "F-002",
+    "F-003",
+    "F-004"
+   ],
+   "candidate_ids": [],
+   "source_ids": [
+    "N-001",
+    "N-002"
+   ],
+   "alternatives": [
+    "stay on artifact",
+    "re-encode for room",
+    "GitHub Pages public",
+    "Cloudflare Pages private",
+    "native wrapper"
+   ],
+   "value_dimensions": {
+    "ux": 4,
+    "craft": 1,
+    "rel": 4,
+    "music": 3,
+    "reach": 5
+   },
+   "value": 62,
+   "value_phone_heavy": 69,
+   "value_pc_heavy": 55,
+   "effort_band": "M",
+   "effort_units": 4,
+   "confidence": "medium",
+   "efficiency": 11.6,
+   "dependencies": [],
+   "acceptance_conditions": [
+    "Same build hash on both hosts",
+    "Fast tier green in CI twice running",
+    "Tuner Listen works on a real phone"
+   ],
+   "decision": "Adopt: private repo, CI, Cloudflare Pages, artifact mirror"
+  },
+  {
+   "id": "O-002",
+   "name": "Durable user data: backup file, persistence request, versioned migrations",
+   "type": "add",
+   "finding_ids": [
+    "F-005"
+   ],
+   "candidate_ids": [
+    "UX-12",
+    "CAP-05",
+    "CAP-06"
+   ],
+   "source_ids": [
+    "N-003",
+    "N-004",
+    "N-005"
+   ],
+   "alternatives": [
+    "leave",
+    "custom store + backup file",
+    "Dexie/IndexedDB",
+    "sync"
+   ],
+   "value_dimensions": {
+    "ux": 3,
+    "craft": 1,
+    "rel": 5,
+    "music": 1,
+    "reach": 5
+   },
+   "value": 50,
+   "value_phone_heavy": 60,
+   "value_pc_heavy": 42,
+   "effort_band": "S",
+   "effort_units": 2,
+   "confidence": "high",
+   "efficiency": 25.0,
+   "dependencies": [],
+   "acceptance_conditions": [
+    "Export, clear, import restores every place",
+    "Older schema migrates",
+    "Corrupt file refused"
+   ],
+   "decision": "Adopt custom store + backup file"
+  },
+  {
+   "id": "O-003",
+   "name": "Recorded ukulele voice with physical string order",
+   "type": "replace",
+   "finding_ids": [
+    "F-006"
+   ],
+   "candidate_ids": [
+    "UK-01",
+    "UK-02",
+    "UK-02A"
+   ],
+   "source_ids": [
+    "S467",
+    "S469"
+   ],
+   "alternatives": [
+    "keep nylon guitar",
+    "UK-01",
+    "UK-02A"
+   ],
+   "value_dimensions": {
+    "ux": 2,
+    "craft": 4,
+    "rel": 0,
+    "music": 4,
+    "reach": 2
+   },
+   "value": 52,
+   "value_phone_heavy": 42,
+   "value_pc_heavy": 60,
+   "effort_band": "S",
+   "effort_units": 2,
+   "confidence": "medium",
+   "efficiency": 19.5,
+   "dependencies": [],
+   "acceptance_conditions": [
+    "Every GCEA fret from ukulele recordings",
+    "Down-strum in physical string order",
+    "Within 0.5 dB"
+   ],
+   "decision": "Adopt UK-02A samples, audition UK-01 chuck"
+  },
+  {
+   "id": "O-004",
+   "name": "Recorded five-string banjo voice with short fifth string",
+   "type": "replace",
+   "finding_ids": [
+    "F-007"
+   ],
+   "candidate_ids": [
+    "BN-01",
+    "BN-02",
+    "BN-03A",
+    "BN-04"
+   ],
+   "source_ids": [
+    "S480",
+    "N-006"
+   ],
+   "alternatives": [
+    "keep guitar",
+    "Kay (GPL)",
+    "Ganjo CC0",
+    "commission"
+   ],
+   "value_dimensions": {
+    "ux": 2,
+    "craft": 4,
+    "rel": 0,
+    "music": 4,
+    "reach": 1
+   },
+   "value": 51,
+   "value_phone_heavy": 41,
+   "value_pc_heavy": 59,
+   "effort_band": "M",
+   "effort_units": 4,
+   "confidence": "low",
+   "efficiency": 6.4,
+   "dependencies": [
+    "O-001"
+   ],
+   "acceptance_conditions": [
+    "EXP-005 pass by ear"
+   ],
+   "decision": "Experiment EXP-005; rights gate on GPL"
+  },
+  {
+   "id": "O-005",
+   "name": "Real low register for 7/8-string and drop tunings",
+   "type": "add",
+   "finding_ids": [
+    "F-008"
+   ],
+   "candidate_ids": [
+    "MG-02",
+    "MG-03",
+    "MG-04",
+    "MG-08",
+    "SND-06"
+   ],
+   "source_ids": [],
+   "alternatives": [
+    "pitch down existing takes",
+    "bass DI under guitar",
+    "MG-08 if licence clears",
+    "defer"
+   ],
+   "value_dimensions": {
+    "ux": 2,
+    "craft": 4,
+    "rel": 1,
+    "music": 4,
+    "reach": 2
+   },
+   "value": 55,
+   "value_phone_heavy": 47,
+   "value_pc_heavy": 62,
+   "effort_band": "M",
+   "effort_units": 4,
+   "confidence": "low",
+   "efficiency": 6.9,
+   "dependencies": [
+    "O-001"
+   ],
+   "acceptance_conditions": [
+    "Blind preference on four riffs",
+    "Derived zones labelled"
+   ],
+   "decision": "Experiment EXP-004"
+  },
+  {
+   "id": "O-006",
+   "name": "Heavy rhythm guitar: recorded palm mutes, tight doubles, amp chain",
+   "type": "improve",
+   "finding_ids": [
+    "F-009"
+   ],
+   "candidate_ids": [
+    "MG-02",
+    "AUD-01"
+   ],
+   "source_ids": [],
+   "alternatives": [
+    "keep FSBS map",
+    "reuse TECHS lead map with pm",
+    "new source"
+   ],
+   "value_dimensions": {
+    "ux": 2,
+    "craft": 5,
+    "rel": 0,
+    "music": 4,
+    "reach": 2
+   },
+   "value": 57,
+   "value_phone_heavy": 45,
+   "value_pc_heavy": 67,
+   "effort_band": "M",
+   "effort_units": 4,
+   "confidence": "medium",
+   "efficiency": 10.7,
+   "dependencies": [],
+   "acceptance_conditions": [
+    "studio_mix and band_polish green",
+    "Chris ear on four riffs"
+   ],
+   "decision": "Improve in place: reuse lead map"
+  },
+  {
+   "id": "O-007",
+   "name": "Cold-start main-thread cut (defer Jam modules, chunk boot)",
+   "type": "improve",
+   "finding_ids": [
+    "F-010"
+   ],
+   "candidate_ids": [],
+   "source_ids": [],
+   "alternatives": [
+    "leave",
+    "defer Jam modules",
+    "split boot"
+   ],
+   "value_dimensions": {
+    "ux": 3,
+    "craft": 1,
+    "rel": 3,
+    "music": 0,
+    "reach": 5
+   },
+   "value": 40,
+   "value_phone_heavy": 47,
+   "value_pc_heavy": 33,
+   "effort_band": "S",
+   "effort_units": 2,
+   "confidence": "medium",
+   "efficiency": 15.0,
+   "dependencies": [],
+   "acceptance_conditions": [
+    "Long tasks after FCP < 3 s total, none > 500 ms (provisional)"
+   ],
+   "decision": "Adopt"
+  },
+  {
+   "id": "O-008",
+   "name": "Fretboard operable and named for keyboard and screen readers",
+   "type": "improve",
+   "finding_ids": [
+    "F-011"
+   ],
+   "candidate_ids": [
+    "UX-01",
+    "UX-02"
+   ],
+   "source_ids": [],
+   "alternatives": [
+    "leave",
+    "improve in place",
+    "UI library"
+   ],
+   "value_dimensions": {
+    "ux": 3,
+    "craft": 1,
+    "rel": 1,
+    "music": 1,
+    "reach": 1
+   },
+   "value": 34,
+   "value_phone_heavy": 36,
+   "value_pc_heavy": 30,
+   "effort_band": "S",
+   "effort_units": 2,
+   "confidence": "medium",
+   "efficiency": 12.8,
+   "dependencies": [],
+   "acceptance_conditions": [
+    "Tab reaches neck",
+    "Arrow keys announce note, string, fret, role"
+   ],
+   "decision": "Improve in place"
+  },
+  {
+   "id": "O-009",
+   "name": "One review record across Practice and Lenses (keep the ladder)",
+   "type": "improve",
+   "finding_ids": [
+    "F-013"
+   ],
+   "candidate_ids": [
+    "CAP-01",
+    "CAP-02"
+   ],
+   "source_ids": [
+    "S329"
+   ],
+   "alternatives": [
+    "leave",
+    "unify records",
+    "ts-fsrs"
+   ],
+   "value_dimensions": {
+    "ux": 2,
+    "craft": 1,
+    "rel": 1,
+    "music": 2,
+    "reach": 3
+   },
+   "value": 33,
+   "value_phone_heavy": 33,
+   "value_pc_heavy": 32,
+   "effort_band": "S",
+   "effort_units": 2,
+   "confidence": "medium",
+   "efficiency": 12.4,
+   "dependencies": [
+    "O-002"
+   ],
+   "acceptance_conditions": [
+    "Nothing due twice",
+    "Migration test"
+   ],
+   "decision": "Unify; defer FSRS"
+  },
+  {
+   "id": "O-010",
+   "name": "Path-traced PC lighting tier",
+   "type": "investigate",
+   "finding_ids": [
+    "F-018"
+   ],
+   "candidate_ids": [
+    "REN-01",
+    "REN-02",
+    "REN-04",
+    "REN-09"
+   ],
+   "source_ids": [
+    "S211"
+   ],
+   "alternatives": [
+    "keep lit paper",
+    "custom WGSL tracer",
+    "three-gpu-pathtracer",
+    "native"
+   ],
+   "value_dimensions": {
+    "ux": 1,
+    "craft": 5,
+    "rel": 0,
+    "music": 0,
+    "reach": 1
+   },
+   "value": 33,
+   "value_phone_heavy": 24,
+   "value_pc_heavy": 41,
+   "effort_band": "L",
+   "effort_units": 8,
+   "confidence": "low",
+   "efficiency": 2.1,
+   "dependencies": [],
+   "acceptance_conditions": [
+    "Settle < 2 s",
+    "No added underruns",
+    "No stall > 100 ms"
+   ],
+   "decision": "Bounded experiment EXP-003"
+  },
+  {
+   "id": "O-011",
+   "name": "Play your instrument into Interval (note follow, Web MIDI)",
+   "type": "add",
+   "finding_ids": [
+    "F-003",
+    "F-016"
+   ],
+   "candidate_ids": [
+    "AI-02",
+    "CAP-07"
+   ],
+   "source_ids": [
+    "S060"
+   ],
+   "alternatives": [
+    "none",
+    "extend tuner core",
+    "Basic Pitch",
+    "Web MIDI"
+   ],
+   "value_dimensions": {
+    "ux": 3,
+    "craft": 2,
+    "rel": 0,
+    "music": 4,
+    "reach": 2
+   },
+   "value": 49,
+   "value_phone_heavy": 44,
+   "value_pc_heavy": 51,
+   "effort_band": "L",
+   "effort_units": 8,
+   "confidence": "low",
+   "efficiency": 3.1,
+   "dependencies": [
+    "O-001"
+   ],
+   "acceptance_conditions": [
+    "EXP-006 note F >= 0.9",
+    "Uncertain notes shown as not sure"
+   ],
+   "decision": "After O-001; EXP-006 first"
+  },
+  {
+   "id": "O-012",
+   "name": "CSS cascade into layers",
+   "type": "improve",
+   "finding_ids": [
+    "F-012"
+   ],
+   "candidate_ids": [],
+   "source_ids": [],
+   "alternatives": [
+    "leave with gate",
+    "@layer migration"
+   ],
+   "value_dimensions": {
+    "ux": 0,
+    "craft": 1,
+    "rel": 2,
+    "music": 0,
+    "reach": 5
+   },
+   "value": 16,
+   "value_phone_heavy": 18,
+   "value_pc_heavy": 16,
+   "effort_band": "L",
+   "effort_units": 8,
+   "confidence": "medium",
+   "efficiency": 1.5,
+   "dependencies": [],
+   "acceptance_conditions": [
+    "Computed-style diff of every screen"
+   ],
+   "decision": "Defer; revisit at next redesign pass"
+  },
+  {
+   "id": "O-013",
+   "name": "Teaching slice with a transfer task (chord tones, grouping, instrument)",
+   "type": "add",
+   "finding_ids": [
+    "F-015"
+   ],
+   "candidate_ids": [
+    "CNT-04",
+    "EDU-01",
+    "EDU-02"
+   ],
+   "source_ids": [],
+   "alternatives": [
+    "plain reading",
+    "slice with transfer task"
+   ],
+   "value_dimensions": {
+    "ux": 3,
+    "craft": 2,
+    "rel": 0,
+    "music": 4,
+    "reach": 3
+   },
+   "value": 50,
+   "value_phone_heavy": 45,
+   "value_pc_heavy": 52,
+   "effort_band": "M",
+   "effort_units": 4,
+   "confidence": "medium",
+   "efficiency": 9.4,
+   "dependencies": [],
+   "acceptance_conditions": [
+    "Musical review signed",
+    "Transfer evidence stored separately"
+   ],
+   "decision": "Adopt one slice"
+  },
+  {
+   "id": "O-014",
+   "name": "Banjo and ukulele technique depth (rolls, strum direction, chuck)",
+   "type": "add",
+   "finding_ids": [
+    "F-015",
+    "F-006",
+    "F-007"
+   ],
+   "candidate_ids": [
+    "MUI-14",
+    "MUI-15",
+    "MUI-17"
+   ],
+   "source_ids": [],
+   "alternatives": [
+    "defer",
+    "author after voices"
+   ],
+   "value_dimensions": {
+    "ux": 2,
+    "craft": 2,
+    "rel": 0,
+    "music": 4,
+    "reach": 1
+   },
+   "value": 41,
+   "value_phone_heavy": 35,
+   "value_pc_heavy": 45,
+   "effort_band": "L",
+   "effort_units": 8,
+   "confidence": "low",
+   "efficiency": 2.6,
+   "dependencies": [
+    "O-003",
+    "O-004"
+   ],
+   "acceptance_conditions": [
+    "Reviewed by a player of the instrument"
+   ],
+   "decision": "Defer until O-003/O-004"
+  },
+  {
+   "id": "O-015",
+   "name": "Combined-workload benchmark and real-device matrix",
+   "type": "add",
+   "finding_ids": [
+    "F-014"
+   ],
+   "candidate_ids": [
+    "CAP-18"
+   ],
+   "source_ids": [],
+   "alternatives": [
+    "none",
+    "benchmark + matrix"
+   ],
+   "value_dimensions": {
+    "ux": 1,
+    "craft": 0,
+    "rel": 3,
+    "music": 0,
+    "reach": 5
+   },
+   "value": 21,
+   "value_phone_heavy": 28,
+   "value_pc_heavy": 16,
+   "effort_band": "S",
+   "effort_units": 2,
+   "confidence": "high",
+   "efficiency": 10.5,
+   "dependencies": [],
+   "acceptance_conditions": [
+    "dev/MEASURES.md with one real phone and PC"
+   ],
+   "decision": "Adopt in WP-006"
+  }
+ ],
+ "work_packages": [
+  {
+   "id": "WP-001",
+   "milestone": "M-01",
+   "opportunity_ids": [
+    "O-001"
+   ],
+   "scope": "Private repo; first commit sync: 1796220129-ead2; build and check entry points; index.html SHA-256 269ba00353fe8ebc4674113535d97567c747770dcbd2fe3395328c85f10c67c4",
+   "dependencies": []
+  },
+  {
+   "id": "WP-002",
+   "milestone": "M-01",
+   "opportunity_ids": [
+    "O-001"
+   ],
+   "scope": "Asset packs and manifest; ASSET_BASE",
+   "dependencies": [
+    "WP-001"
+   ]
+  },
+  {
+   "id": "WP-003",
+   "milestone": "M-01",
+   "opportunity_ids": [
+    "O-001"
+   ],
+   "scope": "CI fast tier; deploy to own origin; artifact mirror",
+   "dependencies": [
+    "WP-001",
+    "WP-002"
+   ]
+  },
+  {
+   "id": "WP-004",
+   "milestone": "M-01",
+   "opportunity_ids": [
+    "O-002"
+   ],
+   "scope": "IntervalStore, backup file, persistence request",
+   "dependencies": [
+    "WP-001"
+   ]
+  },
+  {
+   "id": "WP-005",
+   "milestone": "M-01",
+   "opportunity_ids": [
+    "O-007"
+   ],
+   "scope": "Defer Jam modules; idle boot; coldstart gate",
+   "dependencies": [
+    "WP-001"
+   ]
+  },
+  {
+   "id": "WP-006",
+   "milestone": "M-01",
+   "opportunity_ids": [
+    "O-015"
+   ],
+   "scope": "EXP-001, EXP-002, EXP-008; dev/MEASURES.md",
+   "dependencies": [
+    "WP-003"
+   ]
+  },
+  {
+   "id": "WP-007",
+   "milestone": "M-02",
+   "opportunity_ids": [
+    "O-003"
+   ],
+   "scope": "Ukulele map and tool",
+   "dependencies": [
+    "WP-002"
+   ]
+  },
+  {
+   "id": "WP-008",
+   "milestone": "M-02",
+   "opportunity_ids": [
+    "O-006"
+   ],
+   "scope": "Heavy rhythm guitar from lead map with palm mutes",
+   "dependencies": []
+  },
+  {
+   "id": "WP-009",
+   "milestone": "M-03",
+   "opportunity_ids": [
+    "O-013"
+   ],
+   "scope": "Teaching slice with transfer task",
+   "dependencies": []
+  },
+  {
+   "id": "WP-010",
+   "milestone": "M-03",
+   "opportunity_ids": [
+    "O-008"
+   ],
+   "scope": "Neck name, tab stop, spoken notes",
+   "dependencies": []
+  },
+  {
+   "id": "WP-011",
+   "milestone": "M-03",
+   "opportunity_ids": [
+    "O-009"
+   ],
+   "scope": "One review record",
+   "dependencies": [
+    "WP-004"
+   ]
+  },
+  {
+   "id": "WP-012",
+   "milestone": "M-04",
+   "opportunity_ids": [
+    "O-011"
+   ],
+   "scope": "Note follow and Web MIDI",
+   "dependencies": [
+    "WP-003"
+   ]
+  },
+  {
+   "id": "WP-013",
+   "milestone": "M-05",
+   "opportunity_ids": [
+    "O-005"
+   ],
+   "scope": "Low register, if EXP-004 passes",
+   "dependencies": [
+    "WP-002"
+   ]
+  },
+  {
+   "id": "WP-014",
+   "milestone": "M-05",
+   "opportunity_ids": [
+    "O-004"
+   ],
+   "scope": "Banjo voice, if EXP-005 passes and rights clear",
+   "dependencies": [
+    "WP-002"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "EXP-001",
+   "question": "Combined workload on real devices",
+   "budget": "half a day"
+  },
+  {
+   "id": "EXP-002",
+   "question": "gesture.py in a full environment",
+   "budget": "one hour"
+  },
+  {
+   "id": "EXP-003",
+   "question": "Path-traced tier against today's High",
+   "budget": "three days"
+  },
+  {
+   "id": "EXP-004",
+   "question": "Low-register routes, blind",
+   "budget": "two days"
+  },
+  {
+   "id": "EXP-005",
+   "question": "CC0 banjo source audition",
+   "budget": "one day"
+  },
+  {
+   "id": "EXP-006",
+   "question": "Monophonic follow accuracy on Guitar-TECHS DI",
+   "budget": "two days"
+  },
+  {
+   "id": "EXP-007",
+   "question": "Artifact frame fetching from new origin",
+   "budget": "one hour"
+  },
+  {
+   "id": "EXP-008",
+   "question": "What sounds below the maps",
+   "budget": "ten minutes"
+  }
+ ],
+ "adrs": [
+  {
+   "id": "ADR-001",
+   "decision": "Own origin is primary; artifact is a mirror"
+  },
+  {
+   "id": "ADR-002",
+   "decision": "Private git repository; CI runs the fast tier"
+  },
+  {
+   "id": "ADR-003",
+   "decision": "Recordings as versioned packs with a manifest"
+  },
+  {
+   "id": "ADR-004",
+   "decision": "One store owner, backup file, persistence request; no sync"
+  },
+  {
+   "id": "ADR-005",
+   "decision": "Keep the custom stack"
+  },
+  {
+   "id": "ADR-006",
+   "decision": "Recorded maps only; no GPL samples bundled"
+  },
+  {
+   "id": "ADR-007",
+   "decision": "Path tracing is a trial behind IntervalQuality"
+  },
+  {
+   "id": "ADR-008",
+   "decision": "Keep the fixed review ladder; unify records"
+  }
+ ],
+ "measurements": {
+  "conditions": "headless Chrome, 2-core Linux, 390x844@2x, CPU throttle 4x, no recordings",
+  "cold_start_runs": [
+   {
+    "lt": 6335,
+    "longest": 1690,
+    "settled": 6984,
+    "nav": 731,
+    "fcp": 1304,
+    "errs": [],
+    "heap": 22,
+    "dom": 2624,
+    "neck_ms": 1291
+   },
+   {
+    "lt": 6724,
+    "longest": 1429,
+    "settled": 7468,
+    "nav": 837,
+    "fcp": 1428,
+    "errs": [],
+    "heap": 16,
+    "dom": 2624,
+    "neck_ms": 1470
+   },
+   {
+    "lt": 6304,
+    "longest": 1243,
+    "settled": 7053,
+    "nav": 574,
+    "fcp": 1092,
+    "errs": [],
+    "heap": 17,
+    "dom": 2624,
+    "neck_ms": 1112
+   }
+  ],
+  "a11y_probe": {
+   "fretboard": {
+    "controls": 45,
+    "unnamed": 0,
+    "unnamedEx": [],
+    "under40": 9,
+    "under40Ex": [
+     "E string (6) 28x44",
+     "A string (5) 28x44",
+     "D string (4) 28x44",
+     "G string (3) 28x44",
+     "B string (2) 28x44"
+    ],
+    "landmarks": 9,
+    "h1": 1,
+    "live": 7,
+    "neckRole": "img|",
+    "neckFocusable": "0/276",
+    "neckCellsLabelled": 0,
+    "docScroll": false,
+    "title": "Interval — Fieldwork",
+    "hash": "#/fretboard"
+   },
+   "jam": {
+    "controls": 43,
+    "unnamed": 0,
+    "unnamedEx": [],
+    "under40": 12,
+    "under40Ex": [
+     "E string (6) 28x44",
+     "A string (5) 28x44",
+     "D string (4) 28x44",
+     "G string (3) 28x44",
+     "B string (2) 28x44"
+    ],
+    "landmarks": 10,
+    "h1": 1,
+    "live": 10,
+    "neckRole": "img|",
+    "neckFocusable": "0/372",
+    "neckCellsLabelled": 0,
+    "docScroll": false,
+    "title": "Interval — Fieldwork",
+    "hash": "#/jam"
+   },
+   "practice": {
+    "controls": 16,
+    "unnamed": 0,
+    "unnamedEx": [],
+    "under40": 0,
+    "under40Ex": [],
+    "landmarks": 15,
+    "h1": 1,
+    "live": 10,
+    "neckRole": "img|",
+    "neckFocusable": "0/372",
+    "neckCellsLabelled": 0,
+    "docScroll": false,
+    "title": "Interval — Fieldwork",
+    "hash": "#/practice"
+   },
+   "library": {
+    "controls": 70,
+    "unnamed": 0,
+    "unnamedEx": [],
+    "under40": 0,
+    "under40Ex": [],
+    "landmarks": 18,
+    "h1": 2,
+    "live": 11,
+    "neckRole": "img|",
+    "neckFocusable": "0/372",
+    "neckCellsLabelled": 0,
+    "docScroll": false,
+    "title": "Interval — Fieldwork",
+    "hash": "#/library"
+   },
+   "settings": {
+    "controls": 45,
+    "unnamed": 0,
+    "unnamedEx": [],
+    "under40": 9,
+    "under40Ex": [
+     "E string (6) 28x44",
+     "A string (5) 28x44",
+     "D string (4) 28x44",
+     "G string (3) 28x44",
+     "B string (2) 28x44"
+    ],
+    "landmarks": 18,
+    "h1": 2,
+    "live": 11,
+    "neckRole": "img|",
+    "neckFocusable": "0/372",
+    "neckCellsLabelled": 0,
+    "docScroll": false,
+    "title": "Interval — Fieldwork",
+    "hash": "#/settings"
+   }
+  },
+  "tab_order_desktop": [
+   "Skip to content<a>",
+   "Interval — home<a>",
+   "Fretboard<a>",
+   "Library<a>",
+   "Practice<a>",
+   "Jam<a>",
+   "Settings<button>",
+   "Neck<button>",
+   "Key: C major. Guitar. <button>",
+   "Tuner (T)<button>",
+   "Find (/ or Ctrl K)<button>",
+   "Whole neck<button>",
+   "Bring the C shape, ope<button>",
+   "C shape, open position<button>"
+  ],
+  "quality_probe": {
+   "probe": {
+    "cores": 2,
+    "mem": 8,
+    "desk": true,
+    "save": false,
+    "strong": false
+   },
+   "audio": "standard",
+   "visual": "standard",
+   "partner": "quick",
+   "gpu": true,
+   "midi": true,
+   "sw": true
+  }
+ },
+ "tests_run": {
+  "pass": [
+   "smoke",
+   "glow_lint",
+   "depth_lint",
+   "nav_grammar",
+   "tokens_gate",
+   "cascade_gate",
+   "first_view",
+   "desktop",
+   "press",
+   "marker_states"
+  ],
+  "fail_environmental": [
+   "terms",
+   "stand",
+   "library_tabs"
+  ],
+  "fail_unexplained": [
+   "gesture"
+  ]
+ },
+ "new_sources": {
+  "N-001": "https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits",
+  "N-002": "https://developers.cloudflare.com/pages/platform/limits",
+  "N-003": "https://bugs.webkit.org/show_bug.cgi?id=276998",
+  "N-004": "https://web.dev/articles/persistent-storage",
+  "N-005": "https://webkit.org/?p=14403",
+  "N-006": "https://sfzinstruments.github.io/folk"
+ },
+ "accessed": "2026-12-03"
+}

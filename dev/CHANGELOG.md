@@ -2,6 +2,27 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 3 Dec 2026 · A home of its own: git, CI, a backup you can hold, and a start that does not fly
+
+First changes made in the git repository (Phase 1 of `dev/project/ROADMAP.md`). Session "Interval audit".
+
+- **Moved.** The artifact build `1796220129-ead2` was copied into `ambugaton5-alt/interval` byte for byte (the six
+  large kits by hash). Cloudflare deploys `main` to https://interval.ambugaton5.workers.dev. CI runs the quick checks,
+  proves the page matches its sources with the pinned esbuild (0.25.12), and checks the kits' hashes.
+- **Store v1** (`blocks/00-iv-store.js`, Settings › About › Your data): Back up to a file, Copy backup, Restore from a
+  file or pasted text, Undo the restore. Restore replaces; device settings stay; a failed or interrupted restore
+  rolls back or finishes. Proven by `dev/tests/store.py.txt` (new, fast tier): round trip exact, 13 bad backups
+  refused with nothing changed, storage failing mid-restore, an interrupted restore, the Settings flow in two browser
+  profiles, and a guard that every `interval.*` key in shipped code is classified. First load +12,308 bytes; the
+  ceilings rise 13 KB once (`budget_bytes`).
+- **Arrive fitted v1** (`dev/src/lenses/src/atlas.js`, `core.js`): the first neck is put at its fit, not flown there.
+  The flight redrew the neck and rebuilt the lit paper's shadow field eleven times on every cold start. Same harness,
+  4x slowed CPU, before and after: long tasks after first paint 7,070 ms to about 2,000 to 2,200 ms; quiet at 9.5 s to
+  3.8 s. The audit blamed Jam's modules; a profile showed they were under a tenth of it. Proven by
+  `dev/tests/coldstart.py.txt` (new, fast tier; it fails on the previous `lenses.js`). Timings are from software WebGL
+  with the governor off: they rank the change, they are not phone numbers. Nobody has timed it on a phone.
+- `gesture` passes with every recording present (it failed in the audit's partial copy).
+
 ## 2 Dec 2026 · Real phrases v2: whole passages in tune, an electric partner from real playing, and a band that is listened for
 
 Built on band glue v1 (1796189823-57da) and merged onto content sweep v1 (1796216968-b432) before publishing. Session "Studio sound: the not-done list". Chris, on real phrases v1, with a

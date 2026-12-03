@@ -1264,9 +1264,13 @@ function atNeck(onCell, onRibbon, cls = '', { map = false } = {}) {
             const c = fit.center != null ? fit.center : (fit.from + fit.to) / 2;
             const fits = fit.steady && !first && !turned && was && board.fitFw && board.fw && board.fitFw({ from: fit.from, to: fit.to }) >= board.fw - 0.5;
             // by the nut the open strings are shown whole or not at all: a window that would cut them starts at the nut
-            if (nk.cutsNut(c)) board.fitRange({ from: 0, to: fit.to });
+            // arrive fitted v1 (3 Dec 2026): a neck drawn for the first time has nowhere to travel from, so it is put
+            // at its fit, not flown there. The flight redrew the neck and rebuilt its shadows eleven times on a cold
+            // start (5 s of blocked main thread at a 4x slowed CPU); every later fit still glides.
+            const how = first ? { animate: false } : undefined;
+            if (nk.cutsNut(c)) board.fitRange({ from: 0, to: fit.to }, how);
             else if (fits && board.glide) board.glide(c);
-            else board.fitRange(fit);
+            else board.fitRange(fit, how);
           } catch (e) {}
           if (MP) MP.go();
         });

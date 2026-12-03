@@ -1,22 +1,24 @@
 # Interval · how this build is made (read this first)
 
-Interval has **one source tree and one build**. The live artifact's `dev/src` is the source of truth. The old git
-history, the per-change patch files and the before-and-after renders live in a separate artifact, **Interval —
-Workshop** (slug `1693ec2d-36ed-43d4-a1f7-7b9f283977bc`), since 30 Nov 2026 (bench v1): users never loaded them,
-every session had to sync around them, and the history file had grown too big for a session to open.
-The host serves no `.py` files, so Python is stored as `name.py.txt`; `python3 -I name.py.txt` runs it as it is.
+Interval has **one source tree and one build**, and since 3 Dec 2026 they live in git: the private repository
+`ambugaton5-alt/interval` is the only source. Every push to `main` is tested by CI and deployed by Cloudflare to
+**https://interval.ambugaton5.workers.dev**, the production address. The Claude artifact "Interval — Fieldwork" is a
+mirror published from `main`; it is never edited directly and nothing is copied back from it. The plan, the state of
+the project and its decisions are in **`dev/project/`** (start with `STATE.md`). History before the move: the Workshop
+artifact (slug `1693ec2d-36ed-43d4-a1f7-7b9f283977bc`) and the "Last publish" line at the bottom of `CHANGELOG.md`.
+Python is stored as `name.py.txt` (the old host served no `.py` files; kept so every path in these notes still works);
+`python3 -I name.py.txt` runs it as it is.
 **Navigation, layers and controls follow `dev/design/NAVIGATION.md`.** Read it before you add a tab, a setting, a
 toggle or a link. **The Fretboard's front page, and where a neck sits on every Fretboard view, follow
 `dev/design/NECK.md`.**
 
 ## Rules for every session that changes Fieldwork
 
-1. **One writer at a time.** Read the "Last publish" line at the bottom of `CHANGELOG.md`. If another session
-   published in the last hour, coordinate with Chris first. Always publish with the live version as `base_version`:
-   a conflict means someone else published, so pull again and rebase.
-2. **Work in git, locally.** Pull the artifact's text files, `git init`, commit them as "sync: <live version>", then
-   make your change as ordinary commits. If you want history beyond your session, publish your patch
-   (`git format-patch`) to the Workshop artifact's `dev/patches/`.
+1. **Work on a branch; `main` is production.** Branch, commit, push, and let CI pass before merging: a merge to
+   `main` is a release. To undo a release, revert the commit and push. Never publish to the artifact from anything
+   but `main`.
+2. **The build is pinned.** esbuild 0.25.12 reproduces the shipped page byte for byte; set `ESBUILD` to its path. CI
+   runs `page.py check`, so a built file that does not match its sources fails the push.
 3. **Edit sources, never built files.** `index.html` is built from `dev/src/page/` (the page template, one file per
    inline block in `blocks/`, embedded fonts in `fonts/`); `tuner.js` from `dev/src/tuner/`; `content.json` from
    `dev/content/layers/`; `lenses.js` from `dev/src/lenses/`. Build: `python3 -I dev/tools/page.py.txt build` and
@@ -34,11 +36,13 @@ toggle or a link. **The Fretboard's front page, and where a neck sits on every F
    (first load, a ratchet per entry point: lower `CEILINGS` when you cut weight) and `budget_taps.py` (no task over
    200 ms for a tap at 4x CPU, lighting off). `tokens_gate.py` holds raw hex colours and px font sizes at today's
    count: use the tokens.
-5. **Write a line in `CHANGELOG.md`**, and publish only what changed.
-6. **The artifact holds 512 files at most.** A publish that would pass the limit is refused whole ("manifest exceeds
-   512 entries"). On 1 Dec 2026 it held 511; one pack (`dev/content/readings.md` for 163 reading sources) and the removal
-   of 12 stale copies of built or in-place sources brought it to 337. Count before you add files (`list_files`), keep
-   one copy of anything (a file that is not built is its own source), and fold many small files of one kind into one.
+5. **Write a line in `CHANGELOG.md`**, and when a phase ends, its handoff in `dev/project/handoffs/`.
+6. **Saved data has one owner.** `IntervalStore` (`blocks/00-iv-store.js`, the page's first script) backs up, restores
+   and undoes every `interval.*` key. A new key must be added to `dev/tests/store.py.txt` as a player's data or a
+   device setting, or that test fails. Change the backup format only with an upgrade step and a test for it. Never
+   test a restore against real saved data: the tests use their own browser profiles.
+7. **Cloudflare serves the repository root.** `.assetsignore` keeps `dev/`, `tools/` and the notes private; a new
+   top-level folder that is not part of the app must be added there. One file may not exceed 25 MiB.
 
 ## What is where
 

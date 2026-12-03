@@ -171,6 +171,7 @@ function neck(onCell, { cls = '' } = {}) {
     host,
     show(build, fit, { refit = true } = {}) {
       last = build;
+      const first = !board;
       if (!board) {
         board = tt(host, { onCell: (s, f, info) => onCell && onCell(s, f, info) });
         const sc = host.querySelector('.udf-scroller');
@@ -181,7 +182,8 @@ function neck(onCell, { cls = '' } = {}) {
       board.update(build(sounding));
       if (fit && (refit || !lastFit || fit.from !== lastFit.from || fit.to !== lastFit.to || fit.center !== lastFit.center)) {
         lastFit = fit;
-        requestAnimationFrame(() => { try { board.fitRange(fit); } catch (e) {} });
+        // arrive fitted v1: the first drawing is put at its fit, not flown there (see atlas.js)
+        requestAnimationFrame(() => { try { board.fitRange(fit, first ? { animate: false } : undefined); } catch (e) {} });
       }
       edgesSoon(); setTimeout(edgesSoon, 450); setTimeout(edgesSoon, 900);
     },

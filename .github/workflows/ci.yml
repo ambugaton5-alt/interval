@@ -25,12 +25,15 @@ jobs:
       - name: Pinned esbuild (0.25.12 reproduces the published page byte for byte)
         run: npm install --prefix "$RUNNER_TEMP/tools" esbuild@0.25.12
       - name: The shipped page matches its sources
-        run: ESBUILD="$RUNNER_TEMP/tools/node_modules/.bin/esbuild" python3 -I dev/tools/page.py.txt check
+        run: |
+          export ESBUILD="$RUNNER_TEMP/tools/node_modules/.bin/esbuild"
+          python3 -I dev/tools/page.py.txt check
+          python3 -I dev/tools/lenses.py.txt check
       - name: Check the site builds
         run: bash tools/site.sh
       - name: Quick checks
         if: ${{ github.event_name == 'push' || inputs.tier != 'full' }}
-        run: python3 -I dev/tests/run_all.py.txt store smoke glow_lint depth_lint nav_grammar tokens_gate cascade_gate first_view budget_bytes
+        run: python3 -I dev/tests/run_all.py.txt store coldstart smoke glow_lint depth_lint nav_grammar tokens_gate cascade_gate first_view budget_bytes
       - name: Full fast tier
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.tier == 'full' }}
         run: python3 -I dev/tests/run_all.py.txt
