@@ -1,0 +1,111 @@
+"""The Metal kit: MuldjordKit (Lars Muldjord / the DrumGizmo team, CC BY 4.0), from its sfz port
+https://github.com/sfzinstruments/DrumGizmo.MuldjordKit (heavy library v1, 1 Dec 2026).
+
+    python3 -I dev/tools/make_kit_muldjord.py.txt <.../DrumGizmo/MuldjordKit> <app dir> [gain dB]
+
+A Tama Superstar recorded for a death metal album: two kick drums, four toms, two rides, two crashes, a china. Every
+hit is a set of mono files, one per microphone (<n>-<Drum>-<Mic>.flac). This mixes each hit the way a metal record
+is mixed: the drum's own microphone in front (the kick 2.5 dB up, the crashes 3 dB down), the overheads for the
+cymbals and the stereo picture, a little room, every other close microphone's bleed well down. Nothing is replaced, triggered or equalised: the hits are the kit's.
+
+Writes kits/metal.json and kits/metal.mp3 in Interval's kit format (interval-band-kit v2, see make_kit.py.txt):
+one file, a mark at frame 4096, each hit a zone {lane, start, len, v}, v from the hit's loudness over its first 80 ms.
+Lanes: K right kick, S snare, X the snare's rest stroke, H closed hat, O open hat, P pedal hat (derived: the softest
+closed hats, cut short), R right ride, B its bell, C crash (side 0 left crash, side 1 right crash), T rack tom 1,
+M rack tom 2, F floor tom. The china has no lane yet and is left out.
+
+Level: one gain for the whole kit, its loudest hit at -1 dBFS (plus `gain` dB), as the other kits are made. Its place in
+the mix is VOICE_TRIM k_metal in the engine; run tests/kits_level.py with the kits' audio present to set it.
+"""
+import json, os, re, subprocess, sys, glob
+import numpy as np
+
+LIB, APP = sys.argv[1], sys.argv[2]
+GAIN = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
+SR, MARK, GAP = 44100, 4096, 1024
+S = os.path.join(LIB, 'Samples')
+
+# microphone -> (pan -1..1, level dB when it is not the drum's own microphone)
+MICS = {
+    'KdrumL': (0.0, -18), 'KdrumR': (0.0, -18), 'Snare_top': (0.0, -16), 'Snare_bottom': (0.0, -20),
+    'Tom1': (-0.35, -18), 'Tom2': (-0.1, -18), 'Tom3': (0.15, -18), 'Tom4': (0.45, -18), 'Hihat': (-0.45, -14),
+    'RideL': (-0.5, -14), 'RideR': (0.5, -14), 'OHL': (-0.9, -3), 'OHR': (0.9, -3), 'AmbL': (-1.0, -10), 'AmbR': (1.0, -10),
+}
+# lane: (sample folder, {own microphone: dB}, longest seconds, how many hits to keep, cut tail to seconds or None)
+LANES = {
+    'K': ('KdrumR', {'KdrumR': 2.5, 'OHL': -10, 'OHR': -10, 'AmbL': -11, 'AmbR': -11}, 1.0, 16, None),
+    'S': ('Snare', {'Snare_top': 0, 'Snare_bottom': -5, 'OHL': -5, 'OHR': -5, 'AmbL': -10, 'AmbR': -10}, 1.3, 28, None),
+    'X': ('SnareRest', {'Snare_top': 0, 'Snare_bottom': -8, 'OHL': -6, 'OHR': -6}, 0.7, 7, None),
+    'H': ('HihatClosed', {'Hihat': -2, 'OHL': -2, 'OHR': -2}, 0.7, 22, None),
+    'O': ('HihatOpen', {'Hihat': -2, 'OHL': -2, 'OHR': -2}, 2.6, 10, None),
+    'P': ('HihatClosed', {'Hihat': -2, 'OHL': -4, 'OHR': -4}, 0.25, 6, 0.16),
+    'R': ('RideR', {'RideR': -3, 'OHL': -2, 'OHR': -2}, 3.2, 9, None),
+    'B': ('RideRBell', {'RideR': -3, 'OHL': -2, 'OHR': -2}, 3.2, 6, None),
+    'C0': ('CrashL', {'OHL': -3, 'OHR': -3, 'AmbL': -11, 'AmbR': -11}, 3.2, 7, None),
+    'C1': ('CrashR', {'OHL': -3, 'OHR': -3, 'AmbL': -11, 'AmbR': -11}, 3.2, 7, None),
+    'T': ('Tom1', {'Tom1': 0, 'OHL': -7, 'OHR': -7, 'AmbL': -12, 'AmbR': -12}, 1.8, 8, None),
+    'M': ('Tom2', {'Tom2': 0, 'OHL': -7, 'OHR': -7, 'AmbL': -12, 'AmbR': -12}, 1.8, 8, None),
+    'F': ('Tom4', {'Tom4': 0, 'OHL': -7, 'OHR': -7, 'AmbL': -12, 'AmbR': -12}, 2.0, 8, None),
+}
+db = lambda d: 10 ** (d / 20)
+
+
+def dec(f):
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-i', f, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, dtype=np.float32).copy()
+
+
+def mix(folder, n, own, longest, cut):
+    out = np.zeros((int(longest * SR), 2), dtype=np.float32)
+    for mic, (pan, bleed) in MICS.items():
+        f = os.path.join(S, folder, f'{n}-{folder}-{mic}.flac')
+        if not os.path.isfile(f): continue
+        x = dec(f)[:len(out)] * db(own.get(mic, bleed))
+        th = (pan + 1) * np.pi / 4  # equal power
+        out[:len(x), 0] += x * np.cos(th); out[:len(x), 1] += x * np.sin(th)
+    # trim the tail where it has fallen 60 dB under the hit's peak; a short fade so nothing clicks
+    env = np.abs(out).max(axis=1); pk = env.max() or 1.0
+    live = np.nonzero(env > pk * 0.001)[0]
+    end = min(len(out), (live[-1] if len(live) else 0) + int(0.02 * SR))
+    if cut: end = min(end, int(cut * SR))
+    out = out[:max(end, int(0.05 * SR))].copy()
+    fade = min(len(out), int((0.012 if cut else 0.03) * SR))
+    out[-fade:] *= np.linspace(1, 0, fade)[:, None] ** 2
+    return out
+
+
+def loud(x):
+    return float(np.sqrt(np.mean(x[:int(0.08 * SR)] ** 2)) + 1e-12)
+
+
+parts, zones, pos, peak = [np.zeros((MARK * 2, 2), dtype=np.float32)], [], MARK * 2, 0.0
+for lane, (folder, own, longest, keep, cut) in LANES.items():
+    ns = sorted({int(os.path.basename(f).split('-')[0]) for f in glob.glob(os.path.join(S, folder, '*.flac'))})
+    hits = [(n, mix(folder, n, own, longest, cut)) for n in ns]
+    hits.sort(key=lambda h: loud(h[1]))
+    top = loud(hits[-1][1]); hits = [h for h in hits if loud(h[1]) > top * 0.025 and len(h[1]) > 0.12 * SR]  # a stray tap is not a hit
+    if lane == 'P': hits = hits[:keep]  # the softest closed hats, cut short: a foot closing the hats
+    elif len(hits) > keep:  # keep an even spread of dynamics, the softest and the loudest always
+        idx = sorted({round(i * (len(hits) - 1) / (keep - 1)) for i in range(keep)})
+        hits = [hits[i] for i in idx]
+    top = max(loud(x) for _, x in hits)
+    for n, x in hits:
+        z = {'lane': lane[0], 'start': pos, 'len': len(x), 'v': round((loud(x) / top) ** (1 / 1.35), 4)}
+        if lane[0] == 'C': z['side'] = int(lane[1])
+        if lane == 'P': z['derived'] = True
+        zones.append(z); parts.append(x); parts.append(np.zeros((GAP, 2), dtype=np.float32))
+        pos += len(x) + GAP; peak = max(peak, float(np.abs(x).max()))
+    print(lane, folder, len(hits), 'hits', [z['v'] for z in zones if z['lane'] == lane[0]][-len(hits):][:4], '...')
+
+pcm = np.concatenate(parts) * (db(-1.0 + GAIN) / peak)
+pcm[MARK, :] = 0.9  # the mark the decoder aligns to (an mp3 decoder may pad the front)
+raw = (np.clip(pcm, -1, 1) * 32767).astype('<i2').tobytes()
+os.makedirs(os.path.join(APP, 'kits'), exist_ok=True)
+mp3 = os.path.join(APP, 'kits', 'metal.mp3')
+subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', '-', '-codec:a', 'libmp3lame', '-q:a', '2', mp3], input=raw, check=True)
+meta = {'format': 'interval-band-kit', 'version': 2, 'mark': MARK, 'name': 'Metal kit (recorded)', 'sr': SR, 'channels': 2, 'frames': len(pcm),
+        'license': 'CC-BY-4.0', 'attribution': 'MuldjordKit by Lars Muldjord and the DrumGizmo team (sfz port mapped by kinwie); close-microphone mix for Interval Band.',
+        'source': 'https://github.com/sfzinstruments/DrumGizmo.MuldjordKit', 'rev': 0.7, 'sref': -20.3,  # -15.1 minus the engine's k_metal trim (5.2 dB, tests/kits_level.py)
+        'zones': zones}
+json.dump(meta, open(os.path.join(APP, 'kits', 'metal.json'), 'w'), separators=(', ', ': '))
+print('kits/metal: %.1f s, %d zones, %.2f MB' % (len(pcm) / SR, len(zones), os.path.getsize(mp3) / 1e6))

@@ -1,0 +1,107 @@
+
+/* =====================================================================
+   Interval · Set 1: the neck as an instrument, Jam on one screen
+   ===================================================================== */
+
+/* ---------------------------------------------------------------- the visiting marker: a fret you touched that had no marker */
+.fw-visit { pointer-events: none; }
+.fw-visit-in { transform-box: fill-box; transform-origin: center; animation: fw-visit-in .24s cubic-bezier(.3, 1.45, .5, 1) both; }
+.fw-visit-disc { fill: var(--udf-surface, var(--iv-surface)); stroke: var(--udf-ink, var(--iv-ink)); stroke-width: 1.6px; }
+.fw-visit-t { fill: var(--udf-ink, var(--iv-ink)); font-family: var(--fw-glyph, var(--fw-mono, var(--iv-sans))); font-weight: 650; font-feature-settings: "tnum" 1, "lnum" 1; letter-spacing: 0; }
+.fw-visit.is-leaving .fw-visit-in { animation: fw-visit-out .4s ease forwards; }
+.fw-visit.is-still .fw-visit-in { animation-name: fw-visit-fade; }
+.fw-visit.is-still.is-leaving .fw-visit-in { animation: fw-visit-out-still .4s ease forwards; }
+@keyframes fw-visit-in { from { transform: scale(.55); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes fw-visit-out { to { transform: scale(.86); opacity: 0; } }
+@keyframes fw-visit-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fw-visit-out-still { to { opacity: 0; } }
+.iv[data-theme=dark] .fw-visit-disc { stroke-width: 1.9px; }
+
+/* ---------------------------------------------------------------- Jam head: the title opens the Track sheet; Build and Undo sit top right */
+.ivj-titlebtn { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; margin: 2px 0 0; padding: 0 4px 0 0; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ivj-titlebtn .iv-h { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ivj-titlebtn:hover .ivj-caret { border-color: var(--iv-ink); }
+.ivj-titlebtn:focus-visible { outline: 2px solid var(--iv-focus); outline-offset: 3px; }
+
+/* ---------------------------------------------------------------- the chords chip: what the band is playing, and the door to change it */
+.ivj-secnav { gap: 8px; }
+.ivj-progbtn { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 9px; min-width: 0; min-height: 36px; max-width: min(56vw, 340px); padding: 0 13px 0 14px; border: 0; border-radius: 999px; font: inherit; color: var(--iv-ink); background: var(--fw-key, var(--iv-surface)); box-shadow: inset 0 0 0 1px var(--iv-line), 0 2px 0 var(--fw-key-edge, var(--iv-line)); cursor: pointer; transition: transform .07s ease, box-shadow .07s ease; }
+.ivj-progbtn:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px var(--iv-line), 0 0 0 var(--fw-key-edge, var(--iv-line)); }
+.ivj-progbtn:focus-visible { outline: 2px solid var(--iv-focus); outline-offset: 2px; }
+.ivj-progbtn-t { font-family: var(--iv-serif); font-size: var(--iv-t-m); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ivj-progbtn .ivj-caret { width: 7px; height: 7px; margin-top: -3px; border-right-width: 1.75px; border-bottom-width: 1.75px; }
+
+/* ---------------------------------------------------------------- the sheets */
+.iv .ivj-sheet .iv-sheet-body { padding-top: 4px; }
+.iv .ivj-sheet-build .iv-sheet-in, .iv .ivj-sheet-prog .iv-sheet-in { min-height: min(92dvh, 820px); }
+.ivj-sheetbar { display: flex; align-items: center; gap: 10px; margin: 8px 0 14px; }
+.ivj-sheetbar .ivj-sub { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ivj-sheet .ivj-menu { position: static; inset: auto; width: auto; min-width: 0; max-width: none; max-height: none; overflow: visible; padding: 0; background: transparent; box-shadow: none; }
+.ivj-sheet .ivj-songmenu > .ivj-menu-row { order: 9; padding: 12px 0 0; margin-top: 8px; border-bottom: 0; border-top: 1px solid var(--iv-rule); }
+.ivj-sheet .ivj-menu-h { margin: 14px 2px 6px; }
+.ivj-sheet .ivj-menu-h:first-child { margin-top: 6px; }
+.ivj-sheet .ivj-presets { display: grid; gap: 10px; margin: 0 0 6px; padding: 0; }
+.ivj-sheet .ivj-pgenre { justify-self: start; }
+.ivj-sheet .ivj-pgenre select { max-width: none; }
+.ivj-sheet .ivj-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; overflow: visible; padding: 0 0 4px; }
+.ivj-sheet .ivj-preset { max-width: none; min-height: 54px; }
+.ivj-sheet .ivj-preset small { display: block; white-space: normal; font-size: var(--iv-t-xs); } /* app audit v2: one line on a phone at the scale's caption size */
+.ivj-sheet .ivb-lib-bar { position: sticky; top: 56px; z-index: 1; padding: 6px 0 8px; background: var(--iv-surface); }
+.ivj-sheet .ivj-trackbody { display: grid; }
+.ivj-doorbtn { display: flex; flex-direction: row-reverse; justify-content: space-between; width: 100%; min-height: 50px; margin: 6px 0 2px; }
+@media (min-width: 900px) {
+  .iv .ivj-sheet-build { width: min(880px, 92vw); }
+  .iv .ivj-sheet-prog { width: min(620px, 92vw); }
+}
+
+/* ---------------------------------------------------------------- phones: everything above the neck one line each */
+@media (max-width: 700px) {
+  .ivj-titlebtn .iv-h { font-size: var(--iv-t-xl); max-width: calc(100vw - 150px); }
+  .ivj-progbtn { min-height: 36px; }
+  .ivj-sheet .ivj-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------------------------------------------------------------- phone on its side (the music-stand case): the neck on screen at once */
+@media (max-height: 520px) and (orientation: landscape) {
+  .iv-jam .ivj-head { flex-wrap: nowrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .iv-jam .ivj-head .iv-kicker, .iv-jam .ivj-head .ivj-sub { display: none; }
+  .iv-jam .ivj-titlebtn .iv-h { font-size: var(--iv-t-h3); max-width: none; }
+  .iv-jam .ivj-transport { flex: none; flex-wrap: nowrap; gap: 6px; }
+  .iv-jam .ivj-transport .iv-jam-play { min-height: 40px; }
+  .iv-jam .ivj-loop .iv-label { display: none; }
+  .iv-jam .ivj-transport .iv-stepper { min-width: 0; }
+  .iv-jam .ivj-secnav { margin: 0 0 4px; min-height: 0; }
+  .iv-jam .ivj-secs button, .iv-jam .ivj-progbtn { min-height: 32px; }
+  .iv-jam .iv-jam-bar button { min-height: 42px; padding: 3px 9px; }
+  .iv-jam .iv-jam-mode, .iv-jam .iv-jam-bar-n { display: none; }
+  .iv-jam .iv-jam-rail { margin-bottom: 4px; }
+  .iv-jam .iv-jam-stage { gap: 4px; }
+  .iv-jam .iv-jam-pin { display: flex; flex-direction: column; }
+  .iv-jam .iv-jam-pin > .iv-jam-neck { order: 1; }
+  .iv-jam .iv-jam-pin > .iv-jg { order: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .ivj-progbtn { transition: none; } }
+
+
+/* Set 2 · the current place lights its icon's mark in the accent */
+.iv-navitem[aria-current=page], .iv-navitem.is-on, .iv-navitem[aria-selected=true] { --ico-accent: var(--iv-accent); }
+
+/* Set 3 · a window is a vellum card slid under the strings: translucent, hairline-cut, lifted */
+.iv .udf-board .udf-region {
+  opacity: 1 !important; fill: #FFFDF8 !important; fill-opacity: .9 !important;
+  stroke: rgba(84, 62, 34, .3) !important; stroke-width: .8px !important; stroke-dasharray: none !important;
+  filter: url(#fw-vellum-day); transition: opacity .25s;
+}
+.iv .udf-board .udf-region:is(.t-a, .t-win-a) { fill: color-mix(in srgb, var(--udf-a) 26%, #FFFDF7) !important; }
+.iv .udf-board .udf-region:is(.t-b, .t-win-b) { fill: color-mix(in srgb, var(--udf-b) 24%, #FFFDF7) !important; }
+.iv[data-theme=dark] .udf-board .udf-region {
+  fill: #F4E4C6 !important; fill-opacity: .2 !important; stroke: rgba(255, 238, 208, .3) !important; filter: url(#fw-vellum-night);
+}
+.iv[data-theme=dark] .udf-board .udf-region:is(.t-a, .t-win-a) { fill: var(--udf-a) !important; fill-opacity: .16 !important; }
+.iv[data-theme=dark] .udf-board .udf-region:is(.t-b, .t-win-b) { fill: var(--udf-b) !important; fill-opacity: .16 !important; }
+/* with the light layer on, the card's brightness is lit paper drawn beneath it (so a sounding note's
+   light still shows through); the drawn sheet keeps only a faint sheen, its cut edge and its shadow */
+.iv .udf-board.ivl-lit .udf-region { fill-opacity: .14 !important; }
+.iv[data-theme=dark] .udf-board.ivl-lit .udf-region { fill-opacity: .05 !important; }
+.iv .udf-board.ivl-lit .udf-region:is(.t-a, .t-win-a, .t-b, .t-win-b) { fill-opacity: .3 !important; }
+.iv[data-theme=dark] .udf-board.ivl-lit .udf-region:is(.t-a, .t-win-a, .t-b, .t-win-b) { fill-opacity: .12 !important; }

@@ -1,0 +1,63 @@
+"""The lick book across tunes and styles: every lick turn gets a description whose note names are the notes it played."""
+import sys, json, importlib.util, re
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+TUNES = sys.argv[3].split(',') if len(sys.argv) > 3 else ['blues12', 'minorblues', 'iiVI', 'minoriiv', 'axis', 'dorianvamp', 'mixorock', 'phrygianmetal', 'neoclassical', 'bossa', 'twostep', 'celtic', 'pachelbel', 'lydianvamp', 'rhythm', 'gospel736', 'andalusian', 'jazzblues']
+
+errs = []; allout = []
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME)
+    ctx = H.phone(b, app); page = ctx.new_page()
+    page.on("pageerror", lambda e: errs.append(("pageerror", str(e)[:300])))
+    page.goto(H.BASE + "index.html#/practice", wait_until="load"); page.wait_for_timeout(2500)
+    page.evaluate("""()=>{const a=[...document.querySelectorAll('a,button')].find(x=>/call and answer/i.test(x.textContent)); a&&a.click()}"""); page.wait_for_timeout(2500)
+    for _ in range(int(sys.argv[4]) if len(sys.argv) > 4 else 0):
+        page.evaluate("""()=>{const t=document.querySelector('[data-k="pa-tune"]'); if (t && t.getAttribute('aria-expanded')!=='true') t.click()}"""); page.wait_for_timeout(200)
+        page.evaluate("""()=>{const b=document.querySelector('[data-k="pa-key-up"]'); b&&b.click()}"""); page.wait_for_timeout(250)
+    for tune in TUNES:
+        page.evaluate("""()=>{const b=document.querySelector('[data-k="pa-tune"]'); if (b && b.getAttribute('aria-expanded')!=='true') b.click()}"""); page.wait_for_timeout(300)
+        ok = page.evaluate(f"""()=>{{const b=document.querySelector('[data-k="pa-t:{tune}"]'); if(!b) return false; b.click(); return true}}"""); page.wait_for_timeout(500)
+        if not ok: print('no tune', tune); continue
+        r = page.evaluate(r"""async () => {
+          const P = window.IVPartner, Sc = P.Screen, B = P.Brain; await Sc.loadBook();
+          const ui = document.querySelector('.pa-stage');
+          const s = Sc.settings();
+          const NAT = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, ACC = { '♯': 1, '♭': -1, '𝄪': 2, '𝄫': -2 };
+          const pcOf = (n) => (((NAT[n[0]] + (ACC[n.slice(1)] || 0)) % 12) + 12) % 12;
+          const res = { tune: s.tune ? s.tune.name : '?', key: s.tonic, turns: 0, lex: 0, dev: 0, bad: [], samples: [] };
+          // the screen's own chart: the one render() built for this tune
+          for (const pid of Object.keys(B.PERSONAS)) {
+            const per = B.PERSONAS[pid], inst = B.INSTRUMENTS[per.inst];
+            const chart = Sc.chart();
+            if (!chart) { res.bad.push('no chart'); return res; }
+            for (let seed = 1; seed <= 3; seed++) {
+              const partner = B.Partner({ chart, per, inst, set: { complexity: 3, busy: 3, register: 'mid', dynamics: 'natural', feel: 'natural', swing: 'match' }, roles: 'trade', turnBars: 2, tempo: 100, bandStyle: {}, seed: seed * 17 });
+              for (let t = 0; t < 14; t++) {
+                const turn = { start: t * 2 * chart.bpb, beats: 2 * chart.bpb, idx: t, owner: 'partner' };
+                const plan = partner.plan(turn, null); plan.turn = turn;
+                const d = Sc.describeTurn(plan); res.turns++;
+                if (!plan.meta.lex) { if (d.kicker) res.dev++; continue; }
+                res.lex++;
+                const line = d.line || '';
+                if (/[{}]|undefined|NaN|null/.test(line)) res.bad.push(pid + ' ' + plan.meta.lex.id + ': ' + line);
+                // every note name in the line (chord names aside) is a note it played, or the note a bend started from
+                const pcs = new Set();
+                for (const n of plan.notes) if (n.lex) { pcs.add(((n.midi % 12) + 12) % 12); if (n.lexOrn && n.lexOrn.bend) pcs.add((((n.midi - n.lexOrn.bend) % 12) + 12) % 12); }
+                const stripped = line.replace(/[Tt]he [A-G][♯♭]?[^\s:,.]*( chord)?/g, '').replace(/Then it kept going.*$/, '').replace(/(^|[.:;] )A (?=[a-z])/g, '$1');
+                for (const m of stripped.matchAll(/(?<![A-Za-z])([A-G](?:♯|♭|𝄪|𝄫)?)(?![a-z0-9♯♭𝄪𝄫])/g)) {
+                  if (!pcs.has(pcOf(m[1]))) { res.bad.push(`${pid} ${plan.meta.lex.id}: ${m[1]} not played in “${line}” (played ${[...pcs].join(',')})`); break; }
+                }
+                if (res.samples.length < 3 && !res.samples.some((x) => x.startsWith(plan.meta.lex.id))) res.samples.push(plan.meta.lex.id + ' | ' + d.kicker + ' | ' + line);
+              }
+            }
+          }
+          return res;
+        }""")
+        allout.append(r)
+        print(f"{r['tune']:28s} turns {r['turns']:4d}  lick turns {r['lex']:4d}  developments named {r['dev']:3d}  problems {len(r['bad'])}")
+        for x in r['bad'][:6]: print('   !', x)
+        for x in r['samples']: print('   ·', x)
+    b.close()
+for e in errs: print("  !", e)
+print("BOOK", "PASS" if not errs and all(not r['bad'] for r in allout) else "FAIL")

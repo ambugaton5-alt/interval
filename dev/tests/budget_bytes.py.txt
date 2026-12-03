@@ -1,0 +1,92 @@
+"""Budget: bytes fetched before the first tap, per entry point (raw and gzip).
+TARGET is the audit's 1.5 MB. CEILING is a ratchet at today's size: the test fails if first load grows past it, and
+reports how far each entry point is from the target. Lower CEILING whenever a change cuts weight.
+Usage: python3 -I budget_bytes.py.txt <tests dir> <app dir> [--detail]"""
+import sys, os, gzip, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py.txt" if os.path.exists(sys.argv[1] + "/harness.py.txt") else sys.argv[1] + "/harness.py")
+H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; detail = "--detail" in sys.argv
+TARGET = 1_500_000
+CEILING = 1_850_000   # 30 Nov 2026: lab.js and sliderule.js on demand (Library 1.843 MB, Fretboard 1.813 MB raw); was 1.95 MB
+# iv-nav v1 (audit sets 1-2, 30 Nov 2026): the menu, toolbar, handoff and header components add 14 KB to the page
+# (Library 1.857 MB), and the Fretboard now opens on the Neck (Shapes), which needs lenses.js before the first tap
+# (2.163 MB). Per-entry ceilings so neither hides the other; set 8 splits the atlas out of lenses.js to win it back.
+# content pass 137 (30 Nov 2026): 33 more readings put 28 KB on the boot index, content.json (7 KB gzipped), which every
+# entry point loads: Fretboard 2.205, Library 1.889, Jam 1.885 MB. Section titles and keywords are 64 KB of that index
+# and only search and "On this page" read them; loading them with the bodies would win this back and more.
+# content pass 142 (slim index v1): section titles, keywords and tools load with the lesson text, so the boot index is
+# 68 KB for 163 readings (was 137 KB for 156). Fretboard 2.148, Library 1.832, Jam 1.828 MB. Ceilings ratcheted down.
+# neck first v1 (30 Nov 2026): lenses.js ships whitespace-minified (334 -> 263 KB) and the page gains 4.5 KB of Fretboard
+# layout: Fretboard 2.082, Library 1.836, Jam 1.832 MB. The Fretboard's ceiling ratchets down.
+# app audit v2 (1 Dec 2026): the drum machine (rhythm.js, 87 KB) loads when Jam's Drums opens, and recordings are
+# reported apart (above): Fretboard 2.049, Library 1.792, Jam 1.787 MB. Ceilings ratcheted down.
+# shelf v3 (1 Dec 2026): the Library's four tabs (lib2.js, now built from dev/src/library/) put 22 KB raw (6 KB gzipped)
+# on the Library's first load; the old shelf it replaces leaves the page, so every other entry point gets 4-5 KB lighter:
+# Fretboard 2.040, Library 1.819, Jam 1.763 MB. The Library's ceiling rises once for the tabs; the others ratchet down.
+# quality v4-v5 (1 Dec 2026): the live build these were set against had already grown past two of them (1796166351-8517
+# measured Fretboard 2.049, Library 1.819, Jam 1.787 MB, with kits/drs.mp3 absent from the checkout); Studio sound's packs
+# then add 4.7 KB of page (the studio sets, two kits, the recorded rooms' hook, the double bass, their credits):
+# Fretboard 2.054, Library 1.824, Jam 1.792 MB. Ceilings set there, once; the sound work itself loads on demand.
+# band polish v1 (1 Dec 2026): the progression sheet orders itself by the key and the band (1.9 KB of page; the 3 KB
+# table of fourth-bar turns is turns.json, fetched at the first play): Fretboard 2.057, Library 1.826, Jam 1.795 MB.
+# stand v1 and index tabs v1 (1 Dec 2026): the page gains 3.7 KB (the Stand's hook, the index tabs' styles, Practice's
+# two tabs); stand.js (23 KB with its styles) and facts.json (32 KB) arrive after the first tap, or with a strip once a
+# player has something on the stand, so a new player's first load carries neither. Every ceiling rises 4 KB, once:
+# Fretboard 2.061, Library 1.831, Jam 1.799 MB.
+# heavy library v1 (1 Dec 2026): ten bands, 12 grooves, 20 progressions and ten tracks in the band's tables (19.9 KB of
+# page) and eleven readings in the boot index (content.json, 6.8 KB). Every ceiling rises 27 KB, once: Fretboard 2.088,
+# Library 1.858, Jam 1.826 MB. The band's tables are the next weight cut (README: Jam's modules to a file Jam loads on
+# entry), which takes this back and more.
+# practice fixes v1 (1 Dec 2026), merged onto heavy library v1: the Library measured 1,858,399 bytes on 6a6a itself (over
+# by 399; reading tools v1 landed between that ceiling and its publish) and my fourteenth exercise, its icon and the
+# answered-key styles add 838. The Library's ceiling rises 2 KB, once: Fretboard 2.080, Library 1.859, Jam 1.803 MB.
+# real phrases v1 (1 Dec 2026), merged onto practice fixes v1 (944e): that build measured Fretboard 2,090,049 bytes,
+# Library 1,859,237, Jam 1,827,212 (over the Fretboard and Jam ceilings above), and the page gains 608 bytes more,
+# Settings › Credits' line for GuitarSet and Signalsmith Stretch (CC BY 4.0 asks for the attribution); the phrases, their
+# map and stretch.js load only when Real playing plays. Measured merged: Fretboard 2,090,657, Library 1,859,845, Jam
+# 1,827,820. Ceilings, once: Fretboard 2.091, Library 1.860, Jam 1.828 MB.
+# band glue v1 (1 Dec 2026), merged onto real phrases v1: the band's prose (each progression's `why`, each groove's
+# `note`) leaves the page for bandtext.json, fetched on the first tap. The page is 25,720 bytes lighter (1,376,486 ->
+# 1,350,766) with a pick bass, a sax and two preset groups added, the same on every entry point: from real phrases v1's
+# measurements, Fretboard 2,064,937, Library 1,834,125, Jam 1,802,100 (computed: this session's checkout held not every
+# paper texture, so it measured the difference, not the totals). Ceilings ratcheted down: 2.066, 1.835, 1.803 MB.
+# heavy library v2 (2 Dec 2026): five readings join the boot index (content.json 74,926 -> 78,190, +3,264; the page's
+# size is unchanged). Computed the same way: Fretboard 2,068,201, Library 1,837,389, Jam 1,805,364. Every ceiling
+# rises 3 KB, once: 2.069, 1.838, 1.806 MB.
+# room v1, band data v1, jazz data v1 (2 Dec 2026), merged onto heavy library v2: the page gains eight progressions, the
+# counts' code and a credits line for the two data sets, and gives back two tuning tables nothing read, two passages
+# written twice in the fretboard script and fourteen CSS variables set twice: 1,350,766 -> 1,351,207 bytes (+441).
+# Computed the same way: Fretboard 2,068,642, Library 1,837,830, Jam 1,805,805. The ceilings stay.
+CEILINGS = {"#/fretboard": 2_069_000, "#/library": 1_838_000, "#/jam": 1_806_000}
+def sizes(rel):
+    p = os.path.join(app, rel)
+    if not os.path.isfile(p): return (0, 0, False)
+    raw = open(p, "rb").read()
+    gz = len(raw) if rel.endswith((".mp3", ".woff", ".woff2", ".png", ".jpg", ".webp")) else len(gzip.compress(raw, 6))
+    return (len(raw), gz, True)
+ok = True; out = {}
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME)
+    for route in ["#/fretboard", "#/library", "#/practice", "#/jam"]:
+        log = []
+        ctx = H.phone(b, app, log=log); page = ctx.new_page()
+        page.goto(H.BASE + "index.html" + route, wait_until="load"); page.wait_for_timeout(6000)
+        files = sorted({r for k, r in log if k == "local"})
+        rows = [(r,) + sizes(r) for r in files]
+        # app audit v2: recordings are reported, not budgeted. The guitar loads as soon as a neck is on screen (loading v1,
+        # 09-iv-band.js), about 5.9 MB, and a checkout without inst/ and kits/ measured nothing for it, so the same build
+        # passed or failed by what happened to be on disk. The ceilings are for code, styles, fonts and data.
+        snd = [x for x in rows if x[0].endswith(".mp3")]; rows = [x for x in rows if not x[0].endswith(".mp3")]
+        raw = sum(x[1] for x in rows); gz = sum(x[2] for x in rows)
+        missing = [x[0] for x in rows if not x[3]]
+        out[route] = {"rawKB": raw // 1000, "gzipKB": gz // 1000, "files": len(files), "missing": missing,
+                      "recordingsKB": sum(x[1] for x in snd) // 1000, "recordingsMissing": len([x for x in snd if not x[3]])}
+        if detail: out[route]["by"] = {x[0]: x[1] // 1000 for x in sorted(rows, key=lambda x: -x[1]) if x[1] > 5000}
+        if route in CEILINGS and raw > CEILINGS[route]: ok = False
+        out[route]["ceilingKB"] = CEILINGS.get(route, 0) // 1000 or None
+        out[route]["overTargetKB"] = max(0, raw - TARGET) // 1000
+        ctx.close()
+    b.close()
+print(json.dumps(out, indent=1))
+print("BUDGET_BYTES", "PASS" if ok else "FAIL", f"(Fretboard, Library and Jam under their ceilings before the first tap; target {TARGET/1e6:.1f} MB. Practice loads its drills' scripts on entry.)")

@@ -1,0 +1,74 @@
+"""Reading fix v1 (1 Dec 2026): a reading's variant chips, the figure they open, and every menu key.
+
+  - a tapped chip turns solid ink with paper words (it used to fade to paper-on-grey on phones: a tap leaves
+    :hover stuck there, and the hover rule won), and the chip it replaces goes back to tan
+  - the figure it opens comes fully into the space between the header and the tray (the neck used to stop under
+    the tray), and it plays: the figure's key reads Stop
+  - a second tap on the same chip plays it again and keeps one figure
+  - a menu key low on the page opens its menu upward, clear of the tray
+  - every menu key (Variant, View, Labels, Show, Speed...) keeps its padding: the icon-only button rule used to
+    take it to 0 and put the words on the border
+
+    python3 -I reading_chips.py <tests dir> <app dir>
+"""
+import sys, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+ok = True
+def check(name, cond, info=""):
+    global ok
+    print(("  ok   " if cond else "  FAIL ") + name + (f"  ({info})" if info != "" else ""))
+    if not cond: ok = False
+
+STATE = """()=>{const V=[...document.querySelectorAll('.iv-varlink')], F=[...document.querySelectorAll('.iv-fig-inline')];
+ const bar=document.querySelector('.iv-bar').getBoundingClientRect().bottom, tray=document.querySelector('.iv-rail').getBoundingClientRect().top;
+ const f=F[0], st=f&&f.querySelector('.iv-fig-stage').getBoundingClientRect(), fr=f&&f.getBoundingClientRect();
+ return {exp:V.map(v=>v.getAttribute('aria-expanded')), bg:V.map(v=>getComputedStyle(v).backgroundColor), fg:V.map(v=>getComputedStyle(v).color),
+  figs:F.length, figTop:fr&&fr.top, stageBottom:st&&st.bottom, bar, tray, plays:window.__plays,
+  key:f&&(f.querySelector('.iv-fig-actions .is-ink')||{}).textContent}}"""
+errs = []
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    for theme in ("light", "dark"):
+        ctx = H.phone(b, app, w=412, h=780); page = ctx.new_page()
+        page.on("pageerror", lambda e: errs.append(str(e)[:300]))
+        page.goto(H.BASE + "index.html#/library/N01", wait_until="load"); page.wait_for_timeout(3500)
+        if theme == "dark":
+            page.evaluate("window.interval.api.context.setPrefs({theme:'dark'})"); page.wait_for_timeout(400)
+        page.evaluate("()=>{window.__plays=0; const a=window.interval.api.audio, o=a.playScore.bind(a); a.playScore=(...x)=>{window.__plays++; return o(...x)}}")
+        L = page.query_selector_all(".iv-varlink")
+        check(f"{theme}: the barre reading has its four chips", len(L) == 4, len(L))
+        L[1].scroll_into_view_if_needed(); page.wait_for_timeout(200); L[1].tap(); page.wait_for_timeout(1500)
+        s = page.evaluate(STATE)
+        check(f"{theme}: the tapped chip is solid ink with paper words", s["exp"][1] == "true" and s["bg"][1] == s["fg"][0] and s["fg"][1] != s["fg"][0], f"{s['bg'][1]} on {s['fg'][1]}")
+        check(f"{theme}: one figure, its neck inside the header and the tray", s["figs"] == 1 and s["figTop"] >= s["bar"] - 1 and s["stageBottom"] <= s["tray"] + 1, f"top {s['figTop']:.0f} > {s['bar']:.0f}, neck {s['stageBottom']:.0f} < {s['tray']:.0f}")
+        check(f"{theme}: the chip plays its variant", s["plays"] == 1 and (s["key"] or "").strip() == "Stop", f"{s['plays']} plays, key {s['key']!r}")
+        L = page.query_selector_all(".iv-varlink")
+        L[2].scroll_into_view_if_needed(); page.wait_for_timeout(200); L[2].tap(); page.wait_for_timeout(1500)
+        s = page.evaluate(STATE)
+        check(f"{theme}: another chip takes over and the first goes back", s["exp"] == ["false", "false", "true", "false"] and s["figs"] == 1, s["exp"])
+        L[2].scroll_into_view_if_needed(); page.wait_for_timeout(200); L[2].tap(); page.wait_for_timeout(1500)
+        s = page.evaluate(STATE)
+        check(f"{theme}: a second tap plays it again and keeps one figure", s["plays"] == 3 and s["figs"] == 1 and s["exp"][2] == "true", f"{s['plays']} plays, {s['figs']} figures")
+        page.evaluate("""()=>{const s=[...document.querySelectorAll('.iv-fig:not(.iv-fig-inline) summary.iv-mbtn')][0]; let e=s.parentElement;
+            while(e&&!/(auto|scroll)/.test(getComputedStyle(e).overflowY)) e=e.parentElement; (e||document.scrollingElement).scrollBy(0, s.getBoundingClientRect().top-610)}""")
+        page.wait_for_timeout(500)
+        page.query_selector_all(".iv-fig:not(.iv-fig-inline) summary.iv-mbtn")[0].tap(); page.wait_for_timeout(500)
+        m = page.evaluate("""()=>{const d=document.querySelector('details.iv-mpop[open]'); if(!d) return null; const r=d.querySelector('.iv-menu').getBoundingClientRect();
+            return {top:r.top, bottom:r.bottom, tray:document.querySelector('.iv-rail').getBoundingClientRect().top, bar:document.querySelector('.iv-bar').getBoundingClientRect().bottom}}""")
+        check(f"{theme}: a low Variant menu opens clear of the tray and the header", bool(m) and m["bottom"] <= m["tray"] and m["top"] >= m["bar"], m)
+        ctx.close()
+    ctx = H.phone(b, app, w=412, h=780); page = ctx.new_page()
+    page.on("pageerror", lambda e: errs.append(str(e)[:300]))
+    page.goto(H.BASE + "index.html#/fretboard", wait_until="load"); page.wait_for_timeout(3000)
+    flat = []
+    for r in ("#/fretboard/chords", "#/fretboard/compare", "#/fretboard/build", "#/jam", "#/library/E03", "#/practice/call-answer"):
+        page.evaluate(f"location.hash='{r}'"); page.wait_for_timeout(1600)
+        flat += page.evaluate("""(r)=>[...document.querySelectorAll('.iv-mbtn')].filter(e=>e.offsetParent&&e.querySelector('.iv-mbtn-v')&&!e.closest('.is-more'))
+            .filter(e=>parseFloat(getComputedStyle(e).paddingLeft)<6).map(e=>r+' '+e.textContent.trim().slice(0,30))""", r)
+    check("every menu key keeps its padding", not flat, flat[:6])
+    b.close()
+check("no page errors", not errs, errs[:3])
+print("READING_CHIPS", "PASS" if ok else "FAIL")
+sys.exit(0 if ok else 1)

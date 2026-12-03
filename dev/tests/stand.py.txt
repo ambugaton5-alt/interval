@@ -1,0 +1,147 @@
+"""The Stand and the index tabs (stand v1, index tabs v1, 1 Dec 2026; canon dev/design/STAND.md, NAVIGATION.md rule 2a).
+On a phone:
+  1. a new player's first paint fetches neither stand.js nor facts.json, and no place shows a strip;
+  2. after the first tap the Stand is at the top of Find while nothing is typed: Pin this page, the note, one fact card;
+     typing hides it, clearing brings it back; Another deals a different card and that card is the one there next time;
+  3. a pin is a setup: pinned on Call and answer level 2 in C major, opened from A Dorian, it restores the level and the
+     key and says so with the app's receipt; Practice shows it in its strip, the Library does not;
+  4. eight pins at most; Arrange moves one earlier and takes one down;
+  5. the card follows use: rhythm used a lot puts a rhythm card first; on the ukulele no card for another instrument
+     leads; every card is short, has a known kind and tags, and every address it leads to exists;
+  6. facts.json matches its source;
+  7. the Library's four tabs and Practice's two are index tabs (one control, .iv-itabs): every tab has a drawn shape,
+     the one you're on is marked, each is 44 px tall to the finger; the Fretboard keeps its own row; Practice › Paths
+     holds the guided paths and Exercises does not.
+Usage: python3 -I stand.py.txt <tests dir> <app dir>"""
+import sys, os, json, subprocess, types
+H = types.ModuleType("harness"); exec(open(os.path.join(sys.argv[1], "harness.py.txt" if os.path.exists(os.path.join(sys.argv[1], "harness.py.txt")) else "harness.py")).read(), H.__dict__)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+ok = True
+def check(name, cond, info=""):
+    global ok
+    print(("  ok   " if cond else "  FAIL ") + name + (f"  {str(info)[:300]}" if info != "" and not cond else ""))
+    ok = ok and bool(cond)
+
+EX = ["find-note", "build", "shapes", "changes", "from-memory", "strum", "keep-time", "hear-rhythm", "hear-degree", "hear-interval", "hear-chords", "play-back", "land", "call-answer"]
+VIEWS = ["map", "shapes", "boxes", "chords", "intervals", "keys", "modes"]
+KINDS = {"fact", "history", "quip"}
+cards = json.load(open(os.path.join(app, "facts.json"), encoding="utf-8"))["cards"]
+terms = set(json.load(open(os.path.join(app, "terms.json"), encoding="utf-8"))["t"].keys())
+reads = {r["id"] for r in json.load(open(os.path.join(app, "content.json"), encoding="utf-8"))["readings"]}   # heavy library v1: cards open readings
+
+# 5b, 6: the deck itself
+bad = []
+for c in cards:
+    if c["k"] not in KINDS or not c["tags"] or len(c["t"]) > 240: bad.append((c["id"], "shape"))
+    go = c.get("go")
+    if go:
+        a = go[1]
+        fine = a == "run:tuner" or (a.startswith("#/practice/") and a.split("/")[2].split("?")[0] in EX) or (a.startswith("#/library/terms/") and a.split("/")[3] in terms) \
+            or (a.startswith("#/fretboard/") and a.split("/")[2] in VIEWS) \
+            or (a.startswith("#/library/") and a.split("/")[2].split("?")[0] in reads)
+        if not fine: bad.append((c["id"], a))
+check(f"{len(cards)} cards: short, tagged, and every address exists", len(cards) >= 100 and not bad and len({c['id'] for c in cards}) == len(cards), bad)
+src = os.path.join(app, "dev", "content", "facts", "facts.py.txt")
+check("facts.json matches its source", subprocess.run([sys.executable, "-I", src, "check"], capture_output=True).returncode == 0)
+
+TABS = "(sel)=>[...document.querySelectorAll(sel+' [role=radio]')].map(b=>({t:b.textContent.trim(), on:b.getAttribute('aria-checked')==='true', h:Math.round(b.getBoundingClientRect().height), shape:getComputedStyle(b,'::before').borderTopWidth, cls:b.parentElement.className}))"
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME)
+    log = []
+    ctx = H.phone(b, app, log=log); pg = ctx.new_page(); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    got = lambda name: any(k == "local" and rel == name for k, rel in log)
+    # 1. first paint
+    pg.goto(H.BASE + "index.html#/practice", wait_until="load"); pg.wait_for_timeout(3000)
+    check("first paint fetches neither stand.js nor facts.json", not got("stand.js") and not got("facts.json"))
+    check("no strip for a new player", pg.evaluate("!document.querySelector('.iv-st-strip')") and pg.evaluate("!!document.querySelector('.iv-stand-slot')"))
+    # 7. index tabs
+    t = pg.evaluate(TABS, ".iv-pr-nav")
+    check("Practice has two index tabs, Exercises lit", [x["t"] for x in t] == ["Exercises", "Paths"] and t[0]["on"] and not t[1]["on"] and all(x["cls"] == "iv-itabs" for x in t), t)
+    check("each Practice tab has a shape and a 44 px target", all(x["shape"] == "1px" and x["h"] >= 44 for x in t), t)
+    check("Exercises has no guided paths", pg.evaluate("!document.querySelector('.iv-practice .iv-pr-paths')"))
+    pg.click('.iv-pr-nav [data-k="pr-tab:paths"]'); pg.wait_for_timeout(2500)
+    check("Paths holds the guided paths, at its own address", pg.evaluate("location.hash") == "#/practice?tab=paths" and pg.evaluate("document.querySelectorAll('.iv-practice .iv-pr-paths .iv-ln-program').length") >= 5
+          and pg.evaluate("!document.querySelector('.iv-practice .iv-x3-todaycard')"))
+    check("stand.js came with the first tap", got("stand.js") and pg.evaluate("!!window.IVStand"))
+    pg.evaluate("location.hash='#/practice/strum'"); pg.wait_for_timeout(1500)
+    check("a session has no tabs", pg.evaluate("!document.querySelector('.iv-bar .iv-itabs')"))
+    pg.evaluate("location.hash='#/library'"); pg.wait_for_timeout(2500)
+    t = pg.evaluate(TABS, ".iv-lib-nav")
+    check("the Library has four index tabs", [x["t"] for x in t] == ["Lessons", "Reference", "Chords", "Terms"] and sum(x["on"] for x in t) == 1 and all(x["cls"] == "iv-itabs" and x["shape"] == "1px" and x["h"] >= 44 for x in t), t)
+    pg.evaluate("location.hash='#/fretboard/boxes'"); pg.wait_for_timeout(2500)
+    check("the Fretboard keeps its own row", pg.evaluate("!!document.querySelector('.iv-bar .iv-seg.is-tabs') && !document.querySelector('.iv-bar .iv-itabs')"))
+
+    # 2. the Stand in Find
+    pg.evaluate("location.hash='#/practice/call-answer?level=2'"); pg.wait_for_timeout(3600)
+    pg.click('[data-k=find]'); pg.wait_for_timeout(1500)
+    S = """()=>{const s=document.querySelector('.iv-find-list > .iv-stand-li .iv-stand'); if(!s) return null; const c=s.querySelector('.iv-st-card');
+      return {first: document.querySelector('.iv-find-list').firstElementChild.classList.contains('iv-stand-li'), add:(s.querySelector('[data-k=stand-pin] strong')||{}).textContent, sub:(s.querySelector('[data-k=stand-pin] small')||{}).textContent,
+        note:!!s.querySelector('.iv-st-note'), card:c&&c.dataset.card, text:c&&c.querySelector('.iv-st-fact').textContent, no:c&&c.querySelector('.iv-st-card-top b').textContent,
+        keys:[...s.querySelectorAll('.iv-st-keys a.iv-st-key')].map(a=>a.querySelector('strong').textContent), full: !!(s.querySelector('[data-k=stand-pin]')||{}).disabled}}"""
+    r = pg.evaluate(S)
+    check("the Stand leads Find while nothing is typed", r and r["first"] and r["add"] == "Pin this page" and r["sub"] == "Call and answer" and r["note"], r)
+    check("with one fact card from the deck", r and r["card"] in {c["id"] for c in cards} and len(r["text"]) > 30 and r["no"].startswith("No. ") and got("facts.json"), r)
+    first = r["card"]
+    pg.fill('dialog.iv-find input[type=search]', "dorian"); pg.wait_for_timeout(500)
+    check("typing puts the Stand away", pg.evaluate("!document.querySelector('.iv-find-list .iv-stand-li')"))
+    pg.fill('dialog.iv-find input[type=search]', ""); pg.wait_for_timeout(500)
+    check("clearing brings it back, same card", (pg.evaluate(S) or {}).get("card") == first)
+    pg.click('[data-k=stand-next]'); pg.wait_for_timeout(500)
+    second = pg.evaluate(S)["card"]
+    check("Another deals a different card", second != first and second)
+    # 3. a pin is a setup
+    pg.click('[data-k=stand-pin]'); pg.wait_for_timeout(400)
+    r = pg.evaluate(S)
+    check("pinned: the key appears and the button says so", r["keys"] == ["Call and answer"] and r["add"] == "Pinned", r)
+    pin = pg.evaluate("IVStand.pins()[0]")
+    check("the pin keeps the address, the level and the key", pin["href"] == "#/practice/call-answer?level=2" and pin["ctx"]["scale"] == "major" and "Level 2" in pin["sub"] and pin["place"] == "practice", pin)
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(500)
+    pg.evaluate("location.hash='#/library'"); pg.wait_for_timeout(1500)
+    check("the Library shows no strip for a Practice pin", pg.evaluate("!document.querySelector('.iv-lx .iv-st-strip, .iv-s3 .iv-st-strip, .iv-place-library .iv-st-strip')"))
+    pg.evaluate("window.interval.context.set({tonic:{letter:5,acc:0},scale:'dorian'})"); pg.wait_for_timeout(300)
+    pg.evaluate("location.hash='#/practice'"); pg.wait_for_timeout(1500)
+    strip = pg.evaluate("[...document.querySelectorAll('.iv-practice .iv-st-strip .iv-st-key strong')].map(e=>e.textContent)")
+    check("Practice shows the Stand's key and the pin in its strip", strip == ["Stand", "Call and answer"], strip)
+    pg.click('.iv-practice .iv-st-strip a.iv-st-key'); pg.wait_for_timeout(2500)
+    st = pg.evaluate("({hash:location.hash, key:document.querySelector('.iv-ctxchip-key').textContent, lv:(document.querySelector('.iv-x3-lv.is-on')||{}).textContent||'', said:document.body.textContent.includes('from your stand')})")
+    check("opened from A Dorian, it restores level 2 and C major, and says so", st["hash"] == "#/practice/call-answer?level=2" and st["key"] == "C major" and st["lv"].startswith("2") and st["said"], st)
+    # the day's card is the one Another left
+    pg.click('[data-k=find]'); pg.wait_for_timeout(900)
+    check("the card is still the one Another dealt", pg.evaluate(S)["card"] == second, pg.evaluate(S))
+    # 4. eight at most, arrange
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+    pg.evaluate("""()=>{ for (const v of ['map','boxes','chords','intervals','keys','modes','shapes']) IVStand.pin({href:'#/fretboard/'+v, title:v, sub:'', place:'fretboard', tags:[]}) }""")
+    pg.evaluate("location.hash='#/library/chords'"); pg.wait_for_timeout(1500)   # somewhere that isn't pinned
+    pg.click('[data-k=find]'); pg.wait_for_timeout(900)
+    r = pg.evaluate(S)
+    check("eight pins and the stand is full", len(r["keys"]) == 8 and r["full"] and r["add"] == "The stand is full", r)
+    check("a ninth is refused", pg.evaluate("IVStand.pin({href:'#/jam', title:'Jam', sub:'', place:'jam', tags:[]})") is None and pg.evaluate("IVStand.pins().length") == 8)
+    pg.click('[data-k=stand-edit]'); pg.wait_for_timeout(300)
+    second_id = pg.evaluate("IVStand.pins()[1].id")
+    pg.click(f'[data-k="stand-up:{second_id}"]'); pg.wait_for_timeout(300)
+    check("Earlier moves a pin up", pg.evaluate("IVStand.pins()[0].id") == second_id)
+    pg.click(f'[data-k="stand-off:{second_id}"]'); pg.wait_for_timeout(300)
+    check("Take down removes it", pg.evaluate("IVStand.pins().length") == 7 and pg.evaluate("IVStand.pins()[0].title") == "Call and answer")
+    # 5. the card follows use
+    pg.evaluate("IVStand.reset()"); pg.wait_for_timeout(200)
+    top = pg.evaluate("(async()=>{ IVStand.bump('rhythm', 12); const r = await IVStand.rank(); return r.slice(0,3).map(x=>({id:x.c.id, tags:x.c.tags, hit:x.hit})) })()")
+    check("rhythm used a lot puts a rhythm card first", "rhythm" in top[0]["tags"] and top[0]["hit"] == "rhythm", top)
+    pg.evaluate("window.interval.context.set({instrument:'ukulele', tuning:'ukuleleHighG'})"); pg.wait_for_timeout(300)
+    check("the ukulele is in hand", "ukulele" in pg.evaluate("window.interval.context.get().instrument"), pg.evaluate("JSON.stringify(window.interval.context.get())"))
+    top = pg.evaluate("(async()=>{ IVStand.reset(); const r = await IVStand.rank(); return r.slice(0,12).map(x=>x.c.tags) })()")
+    other = [t for t in top if any(i in t for i in ("guitar", "bass", "banjo")) and "ukulele" not in t]
+    check("on the ukulele, no card for another instrument leads", not other and any("ukulele" in t for t in top), top)
+    check("no page errors", not errs, errs)
+    ctx.close()
+    # night and landscape: the tabs keep their shapes and targets
+    ctx = b.new_context(viewport={"width": 844, "height": 390}, device_scale_factor=2, is_mobile=True, has_touch=True, color_scheme="dark")
+    ctx.route("**/*", H.router(app)); ctx.add_init_script(H.NO_TOUR); pg = ctx.new_page(); errs2 = []
+    pg.on("pageerror", lambda e: errs2.append(str(e)[:200]))
+    pg.goto(H.BASE + "index.html#/library", wait_until="load"); pg.wait_for_timeout(2500)
+    t = pg.evaluate(TABS, ".iv-lib-nav")
+    check("on its side, by night: four tabs, shapes, 40 px or more", len(t) == 4 and all(x["shape"] == "1px" and x["h"] >= 40 for x in t) and not errs2, (t, errs2))
+    b.close()
+print("STAND", "PASS" if ok else "FAIL")
+sys.exit(0 if ok else 1)

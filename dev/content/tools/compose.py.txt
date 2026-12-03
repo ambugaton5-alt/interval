@@ -1,0 +1,176 @@
+"""Compose Interval's readings: the layers in dev/content/layers/, in the order the app used to load them at boot:
+inline -> pass135 -> overlay(lib3, sliderule + its toolsAdd, lenses, first-steps) -> checks   = compose(layers)
+compose(layers) -> overlay(content136) -> checks                                              = ship(layers)
+Since 29 Nov 2026 the app no longer composes anything: it fetches one content.json, which ship() writes.
+tests: dev/tests/content_compose.py proves ship() equals what the old in-browser loader produced.
+CLI: compose.py <layers dir> <export dir>   (writes readable text per reading)
+     compose.py --ship <layers dir> <out content.json> [--whole <composed.json>]   (also writes content-text.json beside it)"""
+import json, sys, os, re, html as H
+
+K = {"p", "h2", "h3", "table", "figure", "img", "quote", "ul", "ol", "missing", "note"}
+
+def inline(d):
+    # was the <script id="iv-content"> block inside index.html; now a layer file like the others
+    return json.load(open(os.path.join(d, 'inline.json'), encoding='utf-8'))
+
+def pass135(c, p):
+    old = {r['id']: r for r in c['readings']}
+    for r in p['readings']:
+        o = old.get(r['id'])
+        if not o: continue
+        for k in ("kind", "topic", "instrument", "slug"):
+            if k in o: r[k] = o[k]
+        x = [b for b in o.get('blocks', []) if b.get('t') not in K]
+        if x:
+            i = next((k for k, b in enumerate(r['blocks']) if b.get('t') == 'h2'), -1)
+            i = 0 if i < 0 else i + 1
+            while i < len(r['blocks']) and r['blocks'][i].get('t') != 'p': i += 1
+            r['blocks'][min(i + 1, len(r['blocks'])):min(i + 1, len(r['blocks']))] = x
+    nw = {r['id']: r for r in p['readings']}
+    c['readings'] = [nw.get(r['id'], r) for r in c['readings']] + [r for r in p['readings'] if r['id'] not in old]
+    ex = c['examples']
+    for k, v in (p.get('examples') or {}).items():
+        if k not in ex: ex[k] = v
+    return c
+
+def overlay(c, p):
+    by = {r['id']: r for r in c['readings']}; order = [r['id'] for r in c['readings']]
+    for r in p.get('readings', []):
+        o = by.get(r['id'])
+        if o:
+            for k in ("kind", "topic", "instrument", "slug"):
+                if k not in r and k in o: r[k] = o[k]
+        by[r['id']] = r
+        if r['id'] not in order: order.append(r['id'])
+    for x in p.get('patches', []):
+        r = by.get(x.get('reading'))
+        if not r: continue
+        if x.get('blocks'):
+            i = len(r['blocks'])
+            if x.get('section'):
+                h = next((k for k, b in enumerate(r['blocks']) if b.get('t') == 'h2' and b.get('id') == x['section']), -1)
+                if h >= 0:
+                    if x.get('at') == 'lead':
+                        i = h + 1
+                        while i < len(r['blocks']) and r['blocks'][i].get('t') == 'p': i += 1
+                    else:
+                        j = next((k for k, b in enumerate(r['blocks']) if k > h and b.get('t') == 'h2'), -1)
+                        i = len(r['blocks']) if j < 0 else j
+            r['blocks'][i:i] = x['blocks']
+        if x.get('related'):
+            seq = (x['related'] if x.get('relatedFirst') else []) + (r.get('related') or []) + x['related']
+            r['related'] = list(dict.fromkeys(seq))
+        if x.get('keywords'): r['keywords'] = list(dict.fromkeys((r.get('keywords') or []) + x['keywords']))
+        if x.get('asks'): r['asks'] = (r.get('asks') or []) + x['asks']
+        if x.get('tools'): r['tools'] = x['tools']
+    c['readings'] = [by[i] for i in order]
+    for k, v in (p.get('examples') or {}).items(): c['examples'][k] = v
+    for col in p.get('collections', []):
+        o = next((x for x in c['collections'] if x['id'] == col['id']), None)
+        if not o: c['collections'].append(col); continue
+        if col.get('items'): o['items'] = col['items']
+        for a in col.get('add', []):
+            if a['id'] in o['items']: continue
+            at = o['items'].index(a['after']) + 1 if a.get('after') in o['items'] else 0
+            o['items'].insert(at if at > 0 else len(o['items']), a['id'])
+    return c
+
+def checks(c):
+    for r in c['readings']:
+        nb = []
+        for b in r.get('blocks', []):
+            if b.get('t') == 'p':
+                m = re.match(r'^\s*<em>(?:Check|Answer)[^<]*</em>\s*', b.get('html') or '')
+                if m:
+                    h = b['html'][m.end():]
+                    if re.match(r'^[a-z]', h): h = h[0].upper() + h[1:]
+                    b = {'t': 'check', 'html': h}
+            nb.append(b)
+        r['blocks'] = nb
+    return c
+
+def tools_add(c, q):
+    # sliderule.js content(): after its overlay, merge each toolsAdd entry into the reading's tools
+    for x in q.get('toolsAdd', []):
+        r = next((r for r in c['readings'] if r['id'] == x['reading']), None)
+        if not r: continue
+        new = x['tools']
+        old = [t for t in (r.get('tools') or []) if not any(n['href'].split('?')[0] == t['href'].split('?')[0] and n['label'] == t['label'] for n in new)]
+        r['tools'] = (new + old) if x.get('first') else (old + new)
+    return c
+
+def load(d, f):
+    return json.load(open(os.path.join(d, f), encoding='utf-8'))
+
+def compose(d):
+    c = inline(d)
+    c = pass135(c, load(d, 'pass135.json'))
+    for f in ('lib3.json', 'sliderule.json', 'lenses.json', 'first-steps.json'):
+        q = load(d, f)
+        c = overlay(c, q)
+        if f == 'sliderule.json': c = tools_add(c, q)
+    return checks(c)
+
+def ship(d):
+    return checks(overlay(compose(d), load(d, 'content136.json')))
+
+def txt(s):
+    if not isinstance(s, str): return json.dumps(s, ensure_ascii=False)
+    s = re.sub(r'<a href="([^"]+)">(.*?)</a>', r'[\2](\1)', s)
+    s = re.sub(r'</?(b|strong)>', '**', s); s = re.sub(r'</?(i|em)>', '*', s)
+    s = re.sub(r'<[^>]+>', '', s)
+    return H.unescape(s)
+
+def dump(r):
+    L = [f"# {r['id']} · {r.get('title')}  [{r.get('kind')} · {r.get('topic')} · {r.get('instrument','')}]",
+         f"summary: {r.get('summary')}", f"kicker: {r.get('kicker')} · minutes {r.get('minutes')} · related {r.get('related')}", '']
+    for n, b in enumerate(r.get('blocks', [])):
+        t = b.get('t') or '?'
+        if t in ('h2', 'h3'): L.append(f"\n{'##' if t=='h2' else '###'} {txt(b.get('text'))}  {{#{b.get('id')}}}")
+        elif t == 'p': L.append(txt(b.get('html')))
+        elif t in ('ul', 'ol'): L += [f"{'-' if t=='ul' else str(i+1)+'.'} {txt(x)}" for i, x in enumerate(b['items'])]
+        elif t == 'quote': L.append('> ' + txt(b['html']))
+        elif t == 'check': L.append('?? ' + txt(b['html']))
+        elif t == 'figure': L.append(f"[[fig {b['example']} | {b.get('title','')}]]")
+        elif t == 'table':
+            L.append('| ' + ' | '.join(txt(x) for x in b['head']) + ' |'); L.append('|' + '---|' * len(b['head']))
+            L += ['| ' + ' | '.join(txt(x) for x in row) + ' |' for row in b['rows']]
+            if b.get('caption'): L.append('caption: ' + txt(b['caption']))
+        else:
+            rest = {k: v for k, v in b.items() if k not in ('t', 'src')}
+            L.append(f"[[block {n} · {t}]] " + txt(json.dumps(rest, ensure_ascii=False))[:1500])
+        L.append('')
+    return '\n'.join(L)
+
+if __name__ == '__main__' and sys.argv[1] == '--ship':
+    def js(x):  # numbers as JSON.stringify writes them (2.0 -> 2), so the file matches what the browser composed
+        if isinstance(x, float) and x.is_integer(): return int(x)
+        if isinstance(x, list): return [js(v) for v in x]
+        if isinstance(x, dict): return {k: js(v) for k, v in x.items()}
+        return x
+    c = js(ship(sys.argv[2]))
+    # Two files. content.json is what the app needs to boot (titles, summaries, sections, paths): small, loaded at
+    # once. content-text.json holds the reading bodies and the music examples, fetched the first time a reading
+    # opens or the Library is searched (and quietly after the first tap). See dev/README.md, "Content".
+    # content pass 139: objective, edition, originalEdition and edited ride with the bodies too. Nothing in the app
+    # reads them from a reading (the merge in ivContentText copies blocks and sources only), and they were 14 KB of
+    # every first load.
+    # content pass 142 (slim index v1): sections, keywords and tools go too. The app copies them back onto each
+    # reading when the text arrives (ivContentText), and Find builds its list again once it has.
+    TEXT = ('blocks', 'sources', 'objective', 'edition', 'originalEdition', 'edited', 'sections', 'keywords', 'tools')
+    bodies = {r['id']: {k: r[k] for k in TEXT if k in r} for r in c['readings']}
+    index = dict(c, readings=[{k: v for k, v in r.items() if k not in TEXT} for r in c['readings']], examples={})
+    text = {'udfVersion': c.get('udfVersion'), 'bodies': bodies, 'examples': c['examples']}
+    out_text = os.path.join(os.path.dirname(os.path.abspath(sys.argv[3])), 'content-text.json')
+    json.dump(index, open(sys.argv[3], 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(text, open(out_text, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    if '--whole' in sys.argv:  # the single composed file, for tests that compare against the browser's own compose
+        json.dump(c, open(sys.argv[sys.argv.index('--whole') + 1], 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('content.json:', len(c['readings']), 'readings,', os.path.getsize(sys.argv[3]), 'bytes;',
+          'content-text.json:', len(bodies), 'bodies,', len(c['examples']), 'examples,', os.path.getsize(out_text), 'bytes')
+elif __name__ == '__main__':
+    c = compose(sys.argv[1]); out = sys.argv[2]; os.makedirs(out, exist_ok=True)
+    for f in os.listdir(out): os.remove(os.path.join(out, f))
+    for r in c['readings']: open(os.path.join(out, r['id'] + '.md'), 'w').write(dump(r))
+    json.dump(c, open(os.path.join(out, '..', 'composed.json'), 'w'), ensure_ascii=False)
+    print(len(c['readings']), 'readings;', len(c['examples']), 'examples;', [(x['id'], len(x['items'])) for x in c['collections']])

@@ -1,0 +1,15 @@
+"""Render the scene's albedo (flat paper and ink) at 2x and dump the paper sheets as geometry."""
+import sys, json
+from playwright.sync_api import sync_playwright
+src, out = sys.argv[1], sys.argv[2]
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
+    pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+    pg.goto("file://" + src); pg.wait_for_timeout(500)
+    pg.screenshot(path=out + "_albedo.png", clip={"x": 0, "y": 0, "width": 390, "height": 844})
+    geo = pg.evaluate("""()=>[...document.querySelectorAll('.pp')].map(e=>{const r=e.getBoundingClientRect(); const c=getComputedStyle(e);
+      return {x:r.left,y:r.top,w:r.width,h:r.height,z:parseFloat(e.dataset.h),r:e.dataset.r?parseFloat(e.dataset.r):c.borderTopLeftRadius,
+        hole:e.dataset.hole||null, round:c.borderTopLeftRadius.includes('%')}})""")
+    json.dump(geo, open(out + "_geo.json", "w"))
+    b.close()
+print(len(geo))

@@ -1,0 +1,23 @@
+/* index tabs v1 (1 Dec 2026; NAVIGATION.md rule 2a): the Library's and Practice's tabs are index tabs on the top edge
+   of the page. The page is one sheet; the tab you are on is part of it (same paper, no line under it) and the others
+   are the sheets behind (a shade down, a little shorter, standing on the page's top edge). Every tab has a shape,
+   so the ones you are not on are plainly there. Flat print, no raised sprite: the edge is a ruled line. */
+/* the header's own bottom rule is the page's top edge: the tabs stand on it, and the one you're on covers it */
+.iv .iv-bar:has(.iv-itabs) { padding-bottom: 0; }
+.iv .iv-bar:has(.iv-itabs) .iv-bar-lead { align-self: stretch; }
+.iv .iv-localnav:has(.iv-itabs) { align-self: flex-end; overflow: visible; }
+.iv .iv-fb-nav:has(> .iv-itabs) { width: 100%; overflow: visible; }
+.iv .iv-itabs { display: flex; flex: 1 1 auto; align-items: flex-end; gap: 4px; box-sizing: border-box; min-height: 44px; margin: 0; padding: 0;
+  background: none; box-shadow: none; border-radius: 0; }
+.iv .iv-itabs > button { position: relative; flex: 0 1 auto; min-width: 0; min-height: 44px; margin: 0; padding: 6px 14px 0; border: 0; background: none; box-shadow: none; border-radius: 0;
+  color: var(--c-ink-2); font: inherit; font-size: var(--iv-t-k); font-weight: 500; letter-spacing: 0; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.iv .iv-itabs > button::before { content: ""; position: absolute; inset: 7px 0 0 0; z-index: -1; border: 1px solid var(--c-rule); border-bottom: 0; border-radius: 9px 9px 0 0;
+  background: var(--c-sunken); }
+.iv .iv-itabs > button.is-on { color: var(--c-ink); font-weight: 650; }
+.iv .iv-itabs > button.is-on::before { inset: 0 0 -1px 0; background: var(--iv-paper); border-color: var(--c-line, var(--c-rule)); box-shadow: 1.5px 0 1.5px -1px rgb(31 28 24 / .16); }
+.iv .iv-itabs > button:focus-visible { outline: none; }
+.iv .iv-itabs > button:focus-visible::before { outline: 2px solid var(--c-ink); outline-offset: -3px; }
+@media (hover: hover) and (pointer: fine) { .iv .iv-itabs > button:not(.is-on):hover { color: var(--c-ink); } .iv .iv-itabs > button:not(.is-on):hover::before { inset: 4px 0 0 0; } }
+.iv .iv-itabs { isolation: isolate; }
+@media (max-width: 379px) { .iv .iv-itabs > button { padding: 6px 10px 0; } }
+@media (orientation: landscape) and (max-height: 520px) { .iv .iv-itabs, .iv .iv-itabs > button { min-height: 40px; } }

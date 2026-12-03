@@ -1,0 +1,76 @@
+"""Interval test runner (bench v1, 30 Nov 2026): one command, two tiers, honest about flaky timing tests.
+
+    python3 -I dev/tests/run_all.py.txt            # fast tier: what every publish must pass
+    python3 -I dev/tests/run_all.py.txt --slow     # fast + slow tier
+    python3 -I dev/tests/run_all.py.txt NAME ...   # just these tests (names without .py.txt)
+
+The tests are stored as name.py.txt (the host serves no .py). This copies them to a temporary folder as name.py,
+so `harness.py` imports work, and runs each one on its own (browser tests measure timing and fail under a busy CPU).
+
+TIMING tests measure milliseconds on whatever machine runs them. Each gets up to three attempts; it passes if any
+attempt passes, and the report says FLAKY when it needed more than one. A FLAKY result is not a failure, but three
+FLAKY results in a row on the same test mean the test or the code needs looking at.
+Exit code: 0 when every test passed (FLAKY counts as passed), 1 otherwise."""
+import os, shutil, subprocess, sys, tempfile, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+APP = os.path.dirname(os.path.dirname(HERE))
+# name: extra arguments after (tests dir, app dir); None = the test takes only the app folder
+FAST = {
+    "smoke": [], "glow_lint": None, "depth_lint": [], "press": [], "morph": [], "gesture": [], "haptics": [],
+    "desktop": [], "practice_home": [], "practice_chords": [], "budget_bytes": [], "marker_states": [],
+    "even_light": [], "budget_taps": [], "nav_grammar": [], "leave_release": [], "tokens_gate": None, "cascade_gate": None, "terms": [], "reading_chips": [],
+    "box_sheet": [], "quality": [], "studio_mix": [], "kits_level": [], "pick_bass": [], "sax": [], "rooms_level": [], "lead_takes": [], "band_polish": [], "band_text": [], "real_phrases": [], "band_watch": [], "jazz_data": ["partner.js", "licks.json"], "lick_trial": [], "first_view": [], "library_tabs": [], "stand": [], "reading_tools": [],
+}
+SLOW = {"atlas_v4": [], "marks": [], "session_leak": [], "governor": [], "tuner_frame": []}
+TIMING = {"marker_states", "budget_taps", "even_light", "lit_fidelity_hash", "gesture", "morph"}
+
+
+def run(tmp, name, extra):
+    path = os.path.join(tmp, name + ".py")
+    js = os.path.join(tmp, name + ".js")
+    if not os.path.exists(path) and not os.path.exists(js):
+        return "MISSING", 0.0, ""
+    args = [sys.executable, "-I", path] + ([APP] if extra is None else [tmp, APP] + extra)
+    if not os.path.exists(path):  # jazz data v1: a Node test (name.js.txt); its arguments are files of the app
+        args = ["node", js] + [os.path.join(APP, x) for x in (extra or [])]
+    tries = 3 if name in TIMING else 1
+    out = ""
+    for k in range(tries):
+        t0 = time.time()
+        p = subprocess.run(args, capture_output=True, text=True, timeout=900, cwd=APP)
+        out = (p.stdout + p.stderr)[-1500:]
+        lines = [x for x in out.strip().split("\n") if x.strip()]
+        last = lines[-1] if lines else ""
+        if p.returncode == 0 and "FAIL" not in last:
+            return ("PASS" if k == 0 else "FLAKY"), time.time() - t0, out
+    return "FAIL", time.time() - t0, out
+
+
+def main():
+    names = [a for a in sys.argv[1:] if not a.startswith("--")]
+    plan = dict(FAST)
+    if "--slow" in sys.argv:
+        plan.update(SLOW)
+    if names:
+        plan = {n: {**FAST, **SLOW}.get(n, []) for n in names}
+    tmp = tempfile.mkdtemp(prefix="ivtests-")
+    for f in os.listdir(HERE):
+        if f.endswith(".py.txt"):
+            shutil.copy(os.path.join(HERE, f), os.path.join(tmp, f[:-4]))
+        elif f.endswith((".mjs.txt", ".js.txt", ".html.txt")):
+            shutil.copy(os.path.join(HERE, f), os.path.join(tmp, f[:-4]))
+    bad = 0
+    for name, extra in plan.items():
+        verdict, secs, out = run(tmp, name, extra)
+        print(f"{verdict:7s} {name:18s} {secs:6.1f}s")
+        if verdict in ("FAIL", "MISSING"):
+            bad += 1
+            print("   " + "\n   ".join(out.strip().split("\n")[-12:]))
+    shutil.rmtree(tmp, ignore_errors=True)
+    print("RUN_ALL", "PASS" if not bad else f"FAIL ({bad})")
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()

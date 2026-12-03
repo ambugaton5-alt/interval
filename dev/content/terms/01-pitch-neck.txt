@@ -1,0 +1,489 @@
+# Interval terms · source (terms v1). Built by dev/tools/terms.py.txt into terms.json; canon in dev/design/TERMS.md.
+# One block per term. "@ id | Title", then fields. A field can carry an instrument family in brackets
+# (guitar, bass, ukulele, banjo): s[bass] replaces s on a bass. Straight quotes become curly at build.
+
+# topic pitch | Notes and pitch
+
+@ note-name | Note names
+aka: note name; note names; letter name; letter names; musical alphabet
+rel: octave; sharp; flat; enharmonic
+hear: C4 D4 E4 F4 G4 A4 B4 C5
+read: E05
+read[guitar]: B11R
+read[ukulele]: u09
+see: Neck: every note | #/fretboard/map
+practice: Name the note | #/practice/find-note?level=1
+s: Music uses seven letters, A to G, then starts again at A. Most neighbouring letters are two frets apart; B to C and E to F are only one.
+x: Play string 6 from open to fret 12, naming each natural note. E comes back at fret 12.
+x[bass]: Play string 4 from open to fret 12, naming each natural note. E comes back at fret 12.
+x[ukulele]: Play string 3 from open to fret 12, naming each natural note. E comes back at fret 12.
+x[banjo]: Play string 3 from open to fret 12, naming each natural note. G comes back at fret 12.
+
+@ pitch | Pitch
+aka: pitch {!prev:perfect,absolute,exact,relative,concert}; pitches
+rel: octave; note-name; pitch-class; frequency
+read: E01
+s: How high or low a note sounds, set by how fast the string vibrates. Two notes with the same pitch are the same note, wherever on the neck you play them.
+
+@ frequency | Frequency and concert pitch
+aka: concert pitch; A440 {cs}; frequency; hertz; Hz {cs}
+rel: pitch; octave; standard-tuning
+read: B00
+read[ukulele]: u00
+read[bass]: bs00
+read[banjo]: bj00
+see: Tuner | action:tuner
+s: A note's pitch is its vibrations per second, in hertz. Most music tunes to concert pitch: the A above middle C at 440 Hz, which is what the tuner listens for.
+
+@ octave | Octave
+aka: octave {!next:number,numbers,shape,shapes}; octaves
+needs: semitone
+rel: unison; octave-shape; pitch-class; note-name
+hear: A3 A4 | A3+A4
+read: E05
+read[guitar]: E05.octave.1
+read[bass]: bs03
+see: Neck: same note elsewhere | #/fretboard/map
+s: The distance from a note to the next one with the same name: twelve semitones, twelve frets on one string. The higher note vibrates twice as fast, which is why the two blend so well they share a name.
+x[guitar]: Two strings over and two frets up gives the same note an octave higher; three frets if you cross the B string.
+x[bass]: Two strings over and two frets up gives the same note an octave higher.
+x[ukulele]: Fret 12 on any string sounds that open string an octave higher.
+x[banjo]: Fret 12 on any long string sounds that open string an octave higher.
+
+@ semitone | Semitone (half step)
+aka: semitone; semitones; half step; half steps; half-step; minor second; minor seconds; minor 2nd; m2 {cs}
+rel: whole-tone; chromatic; interval; sharp; flat
+hear: E4 F4 | E4+F4
+read: E01
+read[guitar]: B01
+read[ukulele]: u06
+read[banjo]: bj00
+see: Intervals | #/fretboard/intervals?iv=m2
+practice: Hear an interval | #/practice/hear-interval?only=1,2
+s: The smallest step in most Western music: one fret. Twelve semitones make an octave. As an interval it's called a minor second.
+x: Play any fret, then the fret next to it. That rub is a semitone.
+
+@ whole-tone | Whole tone (whole step)
+aka: whole tone; whole tones; whole step; whole steps; whole-step; major second; major seconds; major 2nd; M2 {cs}
+needs: semitone
+rel: semitone; major-scale; whole-tone-scale
+hear: C4 D4 | C4+D4
+read: E01
+read[ukulele]: u06
+see: Intervals | #/fretboard/intervals?iv=M2
+s: Two semitones: two frets. Most neighbouring letter names are a whole tone apart; B–C and E–F are the exceptions. As an interval it's a major second.
+
+@ sharp | Sharp (♯)
+aka: sharp {!next:edge,edges,pain,corner,corners,turn,turns,eye,contrast}; sharps
+rel: flat; natural; accidental; enharmonic; key-signature
+read: E10
+s: ♯ raises a note by a semitone: F♯ is one fret above F. A note played slightly too high is also called sharp, which is what the tuner means.
+
+@ flat | Flat (♭)
+aka: flat {!next:out,surface,hand,palm,finger,fingers,pick,across,on,against,and,to} {!prev:falls,fall,fell,lying,lies,lay,lie,dead,held}; flats
+rel: sharp; natural; accidental; enharmonic; key-signature
+read: E10
+s: ♭ lowers a note by a semitone: B♭ is one fret below B. A note played slightly too low is also called flat, which is what the tuner means.
+
+@ natural | Natural (♮)
+aka: natural sign; naturals; natural notes
+rel: sharp; flat; accidental
+read: E10
+s: ♮ cancels a sharp or flat for the rest of the bar. The naturals are the seven plain letter names, the white keys of a piano.
+
+@ accidental | Accidental
+aka: accidental; accidentals
+needs: sharp; flat
+rel: natural; key-signature; chromatic
+read: E10
+s: A sharp, flat or natural written beside a note when it differs from the key signature. It lasts to the end of the bar.
+
+@ enharmonic | Enharmonic
+aka: enharmonic; enharmonics; enharmonically; enharmonic equivalent; enharmonic equivalents
+needs: sharp; flat
+rel: note-name; key-signature; pitch-class
+read: E01
+s: Two names for one pitch, like F♯ and G♭. Which name is right depends on the key: a scale uses each letter once, so D major has F♯, never G♭.
+
+@ chromatic | Chromatic
+aka: chromatic {!next:approach}; chromatic scale; chromatically; chromaticism
+needs: semitone
+rel: diatonic; accidental; approach-note
+hear: C4 C#4 D4 D#4 E4 F4 F#4 G4 G#4 A4 A#4 B4 C5
+read: E02
+s: Moving by semitones, or using notes from outside the key. The chromatic scale is all twelve notes in a row, one fret apart.
+
+@ pitch-class | Pitch class
+aka: pitch class; pitch classes
+needs: note-name; octave
+rel: octave; unison; enharmonic
+read: E05
+s: A note name without its octave. Every C on the neck, high or low, belongs to pitch class C.
+
+@ octave-number | Octave numbers
+aka: octave number; octave numbers; scientific pitch notation; middle C {cs}
+needs: octave
+rel: pitch; register; staff
+read: E10
+s: The number after a note name says which octave it sounds in, with middle C as C4. A guitar's open low E is E2 and its open high E is E4.
+s[bass]: The number after a note name says which octave it sounds in, with middle C as C4. A bass's open E is E1, an octave below the guitar's.
+s[ukulele]: The number after a note name says which octave it sounds in, with middle C as C4. A standard ukulele's open strings are G4, C4, E4 and A4.
+s[banjo]: The number after a note name says which octave it sounds in, with middle C as C4. A banjo in open G sounds G4, D3, G3, B3 and D4.
+
+@ unison | Unison
+aka: unison; unisons; same pitch
+needs: pitch
+rel: octave; pitch-class
+hear: E4 E4 | E4+E4
+read: E05
+see: Neck: same note elsewhere | #/fretboard/map
+s: Two notes at exactly the same pitch. The same E4 lives in several places on the neck, and two of them played together ring in unison.
+x[guitar]: Play fret 5 on string 2 with string 1 open. Same E, two strings.
+
+@ register | Register
+aka: register {!prev:cash}; registers
+rel: octave; voicing; texture
+read: E14
+s: How high or low a part sits. The same chord sounds murky low on the neck and clear higher up: the notes didn't change, the register did.
+
+@ overtone | Overtones
+aka: overtone; overtones; harmonic series; partials
+rel: timbre; natural-harmonic; octave; perfect-fifth
+read: E30
+s: A plucked string sounds its note plus fainter higher ones at two, three, four times its frequency. Their balance is an instrument's colour, and the reason octaves and fifths blend so well.
+
+@ timbre | Timbre (tone colour)
+aka: timbre; tone colour; tone color; tone colours
+rel: overtone; register
+read: E30
+s: The colour of a sound: what makes the same A sound different on a nylon string, a steel string and a piano. Hands, pick, strings and amp all shape it.
+
+# topic neck | The neck
+
+@ fret | Fret
+aka: fret {!next:hand,hands,wire,wires}; frets {!next:hand}
+rel: fretboard; semitone; nut; fret-marker
+read: B01
+read[ukulele]: u01
+read[bass]: bs00
+read[banjo]: bj00
+s: The metal strips across the neck, and the spaces between them. Pressing just behind one shortens the string, and each fret up raises the note a semitone.
+x: Press right behind the fret, not on top of it or halfway back. The buzz usually goes.
+
+@ fretboard | Fretboard
+aka: fretboard; fretboards; fingerboard; fingerboards
+rel: fret; nut; string-numbers; fret-marker
+read: E05
+see: Neck | #/fretboard/map
+s: The front of the neck, where the fingers press the strings. Interval draws it the way TAB does: high string on top, nut on the left.
+
+@ nut | Nut
+aka: nut {!prev:jack's,jack,lock,wing,truss}; nuts {!prev:jack,lock,wing}
+rel: open-string; capo; barre; fret
+read: B02R
+read[banjo]: bj00
+s: The slotted strip at the top of the neck where the strings start. An open string vibrates from the nut to the bridge; a capo or a barre does the nut's job further up.
+s[banjo]: The slotted strip at the top of the neck where four of the strings start. The short fifth string has its own little nut at the fifth fret.
+
+@ open-string | Open string
+aka: open string; open strings
+rel: standard-tuning; drone; open-chord; nut
+read: B00
+read[ukulele]: u00
+read[bass]: bs00
+read[banjo]: bj00
+s: A string played without fretting, sounding its tuned note. Open strings ring longest, and they keep sounding while the fretting hand moves somewhere else.
+
+@ string-numbers | String numbers
+aka: string numbers; string number
+rel: tab; chord-diagram; standard-tuning
+read: B00
+read[ukulele]: u00
+read[bass]: bs00
+read[banjo]: bj00
+s: Strings are numbered from the thinnest: string 1 is the high E and string 6 the low E. TAB and chord boxes use the same numbers.
+s[ukulele]: String 1 is the A, nearest the floor; string 4 is the G, nearest your chin. On a standard ukulele string 4 is not the lowest note.
+s[bass]: String 1 is the thin G and string 4 the low E. A five-string adds a low B as string 5.
+s[banjo]: String 1 is the D nearest the floor. String 5 is the short G that starts at the fifth fret.
+
+@ standard-tuning | Standard tuning
+aka: standard tuning; EADGBE {cs}; E standard
+needs: open-string
+rel: tuning; alternate-tuning; b-string-shift; string-numbers
+hear: E2 A2 D3 G3 B3 E4
+hear[ukulele]: G4 C4 E4 A4
+hear[bass]: E1 A1 D2 G2
+hear[banjo]: G4 D3 G3 B3 D4
+read: B00
+read[ukulele]: u00
+read[bass]: bs00
+read[banjo]: bj00
+see: Tuner | action:tuner
+s: E A D G B E, low to high: what almost every book and song assumes. Each string is five frets above the next one down, except G to B, which is four.
+s[ukulele]: G C E A, with the G tuned high, above the C. That re-entrant string is what gives the ukulele its bright, close chords.
+s[bass]: E A D G, an octave below the guitar's lowest four strings, each one five frets above the last.
+s[banjo]: Open G: g D G B D, with the short fifth string a high G. Strummed open, the banjo plays a G chord.
+x[guitar]: Fret 5 on each string matches the next string open, except string 3, where it's fret 4.
+x[bass]: Fret 5 on each string matches the next string open.
+
+@ tuning | Tuning
+aka: tuning {!prev:standard,alternate,altered,open,drop,equal} {!next:fork,forks,switch,peg,pegs,key,keys,machine,machines,meter}; tunings {!prev:alternate,altered,open}
+rel: standard-tuning; alternate-tuning; capo; frequency
+read: B00
+read[ukulele]: u00
+read[bass]: bs00
+read[banjo]: bj00
+see: Instrument and tuning | action:inst
+s: The notes the open strings are set to, and the act of setting them. Change the tuning and every shape lands on new notes.
+
+@ alternate-tuning | Alternate tuning
+aka: alternate tuning; alternate tunings; altered tuning; altered tunings
+needs: standard-tuning
+rel: drop-d; dadgad; open-tuning; drone
+read: E26
+see: Instrument and tuning | action:inst
+s: Any tuning other than standard. Drop D, DADGAD and the open tunings retune a few strings so that new chords and ringing drones come easily.
+
+@ drop-d | Drop D
+aka: drop D tuning {cs}; drop D {cs}; drop-D {cs}
+needs: standard-tuning
+rel: alternate-tuning; power-chord; drone
+hear: D2+A2+D3
+read: E26
+see: Instrument and tuning | action:inst
+s: Standard tuning with the low E lowered a whole tone to D. One finger across the bottom three strings then plays a power chord, and the open D rings underneath songs in D.
+
+@ dadgad | DADGAD
+aka: DADGAD tuning {cs}; DADGAD {cs}
+rel: alternate-tuning; drone; open-tuning
+hear: D2 A2 D3 G3 A3 D4
+read: E26
+see: Instrument and tuning | action:inst
+s: D A D G A D, low to high: a ringing tuning from Celtic and folk guitar. The open strings are neither major nor minor, so they sit under both.
+
+@ open-tuning | Open tuning
+aka: open tuning; open tunings; open G tuning; open D tuning; open E tuning; open C tuning; open G {cs} {prev:to,in,into} {!next:string,strings,chord}
+rel: alternate-tuning; drone; slide
+read: E26
+read[banjo]: bj00
+see: Instrument and tuning | action:inst
+s: Tuning the open strings to a chord: open G is D G D G B D, open D is D A D F♯ A D. Strummed open, the guitar plays the chord, and one finger across the strings moves it.
+s[banjo]: On banjo, open G is the standard tuning: g D G B D. Strummed open it plays a G chord, which is why so much banjo music lives in G.
+
+@ capo | Capo
+aka: capo; capos
+rel: nut; transposition; barre; key
+read: E25
+read[guitar]: E25
+see: Key and instrument | action:inst
+s: A clamp across all the strings that moves the nut up the neck. Shapes keep their names on the page but sound higher: G shapes with a capo at fret 2 sound in A.
+
+@ hand-position | Hand position
+aka: hand position; hand positions; first position; second position; third position; fifth position; seventh position; ninth position; position playing; position shift; position shifts
+rel: open-position; one-finger-per-fret; scale-shape; fretboard
+read: N07
+read[ukulele]: u07
+read[bass]: bs07
+see: Neck | #/fretboard/shapes
+s: Where the hand sits on the neck, named by the fret the first finger covers. In fifth position the first finger is at fret 5 and the hand covers frets 5 to 8 without moving.
+
+@ open-position | Open position
+aka: open position; open-position
+rel: open-string; open-chord; hand-position
+read: B07
+read[ukulele]: u12
+read[bass]: bs07
+s: The first few frets, where open strings mix with fretted notes. Most first chords and scales live here, and the open strings make them ring.
+
+@ fret-marker | Fret markers
+aka: fret marker; fret markers; inlay; inlays; position marker; position markers; dot markers; fret dots
+rel: fret; fretboard; octave
+read: B11R
+s: The dots on the neck at frets 3, 5, 7, 9 and 12, then again higher up. Fret 12 has two, because the open strings come back an octave up there.
+s[ukulele]: The dots on the neck, usually at frets 5, 7, 10 and 12. Fret 12 has two, because the open strings come back an octave up there.
+s[banjo]: The markers at frets 3, 5, 7, 10 and 12, then again higher up. Fret 12 has two, because the open strings come back an octave up there.
+
+@ b-string-shift | The B-string shift
+aka: G–B shift; G-B shift; B-string shift; B string shift; B-string kink
+only: guitar
+needs: standard-tuning; perfect-fourth
+rel: octave-shape; caged; scale-shape; major-third
+read: LX-BSTRING
+see: Intervals | #/fretboard/intervals
+s: Every pair of neighbouring guitar strings is five frets apart except G and B, which are four. Any shape that crosses from string 3 to string 2 moves up one fret to stay the same.
+
+@ octave-shape | Octave shape
+aka: octave shape; octave shapes; octave grip
+only: guitar; bass
+needs: octave
+rel: b-string-shift; root; caged
+hear: A2 A3 | A2+A3
+read: E05.octave.1
+read[bass]: bs03
+see: Neck: same note elsewhere | #/fretboard/map
+s: The two-finger grip that finds the same note an octave up: two strings over and two frets up, or three frets when the shape crosses the B string. It's the quickest way to find a root anywhere.
+s[bass]: The grip that finds the same note an octave up: two strings over and two frets up. Root and octave together drive a lot of disco and rock bass lines.
+
+@ caged | CAGED
+aka: CAGED {cs}; CAGED system; CAGED shapes
+only: guitar
+needs: open-chord; root
+rel: scale-shape; barre-chord; arpeggio; octave-shape
+read: LX-CAGED
+see: Neck | #/fretboard/shapes
+practice: Shape memory | #/practice/shapes?level=1
+s: Five open chord shapes, C, A, G, E and D, that link end to end up the neck as five ways to play one chord. Know where the root sits in each and any chord can be found anywhere.
+
+@ scale-shape | Scale shape (box)
+aka: scale shape; scale shapes; box shape; box shapes; pentatonic box; pentatonic boxes; box 1; box 2; box 3; box 4; box 5; box pattern; box patterns
+needs: scale; hand-position
+rel: caged; three-nps; seams; minor-pentatonic
+read: LX-SHAPES
+read[guitar]: N04
+see: Neck | #/fretboard/shapes
+practice: Shape memory | #/practice/shapes?level=1
+s: A fingering of a scale in one hand position, usually four or five frets wide. Laid end to end, a handful of shapes covers the whole neck and starts again at fret 12.
+
+@ seams | Seams
+aka: seam; seams
+needs: scale-shape
+rel: scale-shape; caged; three-nps
+read: LX-LENSES
+see: Neck: seams | #/fretboard/shapes?box=all&seams=split
+s: Where two neighbouring scale shapes meet. On Interval's neck, Split gives every note to exactly one shape and Overlap shows the notes two shapes share, which is where you cross from one to the next.
+
+@ three-nps | 3 notes per string
+aka: three notes per string; 3 notes per string; 3-per-string; 3 per string; 3nps {cs}; 3NPS {cs}
+only: guitar; bass
+needs: scale-shape
+rel: scale-shape; alternate-picking; caged
+read: LX-SHAPES
+see: Neck: how it's built | #/fretboard/build
+s: A scale fingering with exactly three notes on every string. The shapes are wider than boxes, but every string's pattern repeats, which suits fast, even picking.
+
+@ intonation | Intonation
+aka: intonation
+rel: tuning; action; fret
+read: E30.intonation.1
+s: How well fretted notes stay in tune as you go up the neck. If the octave at fret 12 is sharp or flat against the open string, the string's length at the bridge needs adjusting.
+
+@ action | Action
+aka: low action; high action; string action; string height
+rel: intonation; string-gauge; fret
+read: E30
+s: How high the strings sit above the frets. Low action is easier to press but buzzes sooner; high action is cleaner but harder work.
+
+@ string-gauge | String gauge
+aka: string gauge; string gauges; gauge {!prev:fuel,tyre}; gauges
+rel: action; bend; timbre
+read: E30
+s: How thick the strings are, named by the thinnest in thousandths of an inch: a set of 10s starts at .010. Lighter strings bend easily; heavier ones sound fuller and stay put.
+
+@ tuning-peg | Tuning pegs
+aka: tuning peg; tuning pegs; tuning machine; tuning machines; machine heads; tuning key; tuning keys
+rel: tuning; standard-tuning
+read: B00
+read[ukulele]: u00
+read[bass]: bs00
+read[banjo]: bj00
+see: Tuner | action:tuner
+s: The knobs on the headstock that tighten or slacken each string. Tune up to the note rather than down to it: the string holds its pitch better.
+
+# topic instruments | Bass, ukulele and banjo
+
+@ reentrant | Re-entrant tuning
+aka: re-entrant; reentrant; re-entrant tuning; re-entrant tunings
+rel: standard-tuning; high-low-g; fifth-string
+read: u09
+read[banjo]: bj00
+s: A tuning where a string is higher than the one next to it, out of low-to-high order. A standard ukulele's G string sits above its C, which is why its chords sound so close and bright.
+s[banjo]: A tuning where a string is higher than the one next to it. The banjo's short fifth string is tuned to high G, above all but one of the others.
+
+@ high-low-g | High G and low G
+aka: high G {cs}; low G {cs}; high-G {cs}; low-G {cs}
+only: ukulele
+needs: reentrant
+rel: reentrant; standard-tuning; baritone-ukulele
+hear: G4 C4 E4 A4 | G3 C4 E4 A4
+read: u09
+see: Instrument and tuning | action:inst
+s: The two ways to string a ukulele's fourth string. High G (G4) sits above the C and gives the classic re-entrant sound; low G (G3) is an octave down and adds a fifth low note.
+
+@ baritone-ukulele | Baritone ukulele
+aka: baritone ukulele; baritone ukuleles; baritone uke; baritone ukes
+rel: standard-tuning; high-low-g
+hear: D3 G3 B3 E4
+read: ub00
+see: Instrument and tuning | action:inst
+s: The largest ukulele, tuned D G B E like the top four strings of a guitar. Guitar chord shapes work on it and keep their names.
+
+@ extended-range | Extended-range instruments
+aka: seven-string; seven-string guitar; seven-string guitars; eight-string; eight-string guitar; 7-string; 8-string; five-string bass; 5-string bass; six-string bass; extended-range; extended range
+rel: standard-tuning; string-numbers
+read: E35
+see: Instrument and tuning | action:inst
+s: Instruments with extra strings outside the usual range. A seven-string guitar adds a low B, an eight-string a low F♯ under that, and a five-string bass a low B. The familiar shapes stay where they were.
+
+@ fifth-string | Fifth string (banjo)
+aka: fifth string {!prev:the,a}; short fifth string; drone string; 5th string
+only: banjo
+rel: drone; reentrant; open-tuning; three-finger-picking
+hear: G4
+read: bj00
+s: The banjo's short string, starting at the fifth fret and tuned to high G. Plucked open by the thumb, it rings over almost everything you play in G.
+
+@ roll | Roll (banjo)
+aka: roll; rolls; forward roll; forward rolls; backward roll; backward rolls; alternating thumb roll; forward-reverse roll
+only: banjo
+needs: pinch
+rel: three-finger-picking; pinch; fifth-string
+read: bj02
+s: A repeating picking pattern for thumb, index and middle, eight even notes to a bar. The forward roll goes thumb, index, middle, round and round, and it keeps going while the chords change.
+
+@ pinch | Pinch
+aka: pinch; pinches
+only: banjo
+rel: roll; three-finger-picking
+read: bj01
+s: Thumb and middle finger pluck at the same moment, a low note and a high one together. Alternate pinches with the thumb alone and you have a steady banjo accompaniment.
+
+@ three-finger-picking | Three-finger picking
+aka: three-finger picking; three-finger style; Scruggs style; Scruggs-style; bluegrass picking
+only: banjo
+rel: roll; pinch; clawhammer; fifth-string
+read: bj00
+s: Bluegrass banjo's picking style: thumb, index and middle in rolls, usually with fingerpicks. Earl Scruggs made it the sound of the instrument in the 1940s.
+
+@ clawhammer | Clawhammer
+aka: clawhammer; frailing
+only: banjo
+rel: three-finger-picking; fifth-string
+read: bj00
+s: An old-time banjo style: the back of a fingernail strikes down on a string, then the thumb catches the fifth string. The basic rhythm is often said as "bum-ditty".
+
+@ root-fifth | Root and fifth
+aka: root-fifth; root–fifth; root and fifth; root–five; alternating bass; alternating bass line
+needs: root; perfect-fifth
+rel: walking-bass; travis-picking; power-chord
+hear: C3:1 G2:1 C3:1 G2:1
+hear[bass]: C2:1 G2:1 C2:1 G2:1
+read: bs02
+read[guitar]: B09F
+s: A bass part that alternates a chord's root with its fifth, often root on beat 1 and fifth on beat 3. Country, folk and polka stand on it.
+x[bass]: From any root, the fifth is one string over and two frets up.
+
+@ walking-bass | Walking bass
+aka: walking bass; walking bass line; walking bass lines; walking line
+needs: root; approach-note
+rel: approach-note; root-fifth; boogie
+hear: C3 E3 G3 B3 C3 D3 E3 F#3 G3
+read: bs05
+s: A bass line that moves on every beat, mostly by step, using chord tones and approach notes to walk into the next chord's root. Jazz and blues bass live on it.
+
+@ boogie | Boogie pattern
+aka: boogie; boogie pattern; boogie patterns; boogie-woogie; boogie line
+rel: twelve-bar-blues; walking-bass; dominant-seventh
+hear: A2 C#3 E3 F#3 G3 F#3 E3 C#3
+read: bs06
+jam: Twelve-bar blues | #/jam/lib:blues12?key=A&mode=major
+s: Root, third, fifth, sixth, ♭7 and back down, a note on every beat. The walking pattern under countless twelve-bar blues and early rock and roll.

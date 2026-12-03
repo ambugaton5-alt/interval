@@ -1,0 +1,43 @@
+"""lenses.js from its sources (audit set 8, 30 Nov 2026): dev/src/lenses/_bundle-head.js, then every file in ORDER.txt,
+each after a '// ---- <path>' marker.
+    python3 -I dev/tools/lenses.py.txt build            # write lenses.js (whitespace and comments stripped)
+    python3 -I dev/tools/lenses.py.txt build --readable # write it as the sources read (markers kept; for debugging,
+                                                        # and the only form split_lenses.py.txt can take apart)
+    python3 -I dev/tools/lenses.py.txt check            # prove lenses.js is what its sources make (exit 1 if not)
+Edit the sources, then build; never edit lenses.js itself.
+Neck first v1 (30 Nov 2026): the Fretboard opens on the Neck, which needs lenses.js before it can draw, so the file
+ships through esbuild --minify (neck first v2: local names are shortened too; the bundle is one function, so nothing
+outside can see them, and property names are untouched; 377 KB -> 254 KB. v1 kept names: --minify-whitespace, 283 KB).
+dev/src/lenses/ is the readable copy."""
+import os, subprocess, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SRC = os.path.join(ROOT, "dev", "src", "lenses")
+OUT = os.path.join(ROOT, "lenses.js")
+ESBUILD = os.environ.get("ESBUILD", "/opt/npm-tools/node_modules/.bin/esbuild")
+
+def bundle():
+    parts = [open(os.path.join(SRC, "_bundle-head.js"), encoding="utf-8").read()]
+    for line in open(os.path.join(SRC, "ORDER.txt"), encoding="utf-8"):
+        p = line.strip()
+        if not p: continue
+        parts.append(f"// ---- {p}\n" + open(os.path.join(SRC, p), encoding="utf-8").read())
+    return "".join(parts)
+
+def minify(text):
+    r = subprocess.run([ESBUILD, "--loader=js", "--minify", "--charset=utf8"], input=text.encode(), capture_output=True)
+    if r.returncode:
+        raise SystemExit(f"esbuild failed:\n{r.stderr.decode()[:2000]}")
+    return "/* Interval · Lenses and the Scale Atlas. Built from dev/src/lenses/ by dev/tools/lenses.py.txt: edit the sources. */\n" + r.stdout.decode()
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "check"
+    src = bundle()
+    if cmd == "build":
+        s = src if "--readable" in sys.argv else minify(src)
+        open(OUT, "w", encoding="utf-8").write(s)
+        print(f"lenses: lenses.js {len(s.encode('utf-8')):,} bytes (sources {len(src.encode('utf-8')):,})")
+    else:
+        have = open(OUT, encoding="utf-8").read()
+        ok = have == minify(src) or have == src
+        print("lenses:", "lenses.js matches its sources" if ok else "lenses.js DIFFERS from its sources (run build)")
+        sys.exit(0 if ok else 1)

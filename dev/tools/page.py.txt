@@ -1,0 +1,319 @@
+"""Interval page: index.html is built from readable sources in dev/src/page/.
+
+    python3 -I dev/tools/page.py split   # one time: index.html -> dev/src/page/ (template, blocks, fonts)
+    python3 -I dev/tools/page.py build   # dev/src/page/ -> index.html, dev/src/tuner/ -> tuner.js, dev/src/synth/ -> synth.js,
+                                         # dev/src/terms/ -> terms.js, dev/content/terms/ -> terms.json (terms v1),
+                                         # dev/src/library/ -> lib2.js (shelf v3), dev/src/stand/ -> stand.js (stand v1)
+                                         # blocks/09-iv-band.js -> bandtext.json (band text v1: the band's prose, fetched after the first tap)
+    python3 -I dev/tools/page.py check   # build to memory and compare with index.html (exit 1 if they differ)
+
+Layout of dev/src/page/:
+    index.html        the page with every inline <script>/<style> body replaced by  @@BLOCK name@@
+    blocks/NN-name.*  one file per inline block, in page order (.css, .js, .json)
+    blocks.json       per block: how the build turns the source into the inline body
+    fonts/*.woff      embedded fonts; a block refers to one as  url(@@FONT:file@@)
+
+@@HASH:path@@ anywhere (template or block) becomes the first 10 hex digits of that file's sha256, for cache-safe URLs.
+
+A block's "mode" in blocks.json:
+    "verbatim"        the file is the body, byte for byte
+    "minify-js"       esbuild --minify-whitespace (identifiers and syntax kept: other modules call these names)
+    "minify-css"      esbuild --loader=css --minify-whitespace
+    "engine-string"   the file is JS source; the body is  window.__ENGINE_SRC = <JSON string>;
+Edit the block file, run build, commit both. Never hand-edit index.html again.
+"""
+import base64, hashlib, json, os, re, subprocess, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SRC = os.path.join(ROOT, "dev", "src", "page")
+PAGE = os.path.join(ROOT, "index.html")
+ESBUILD = os.environ.get("ESBUILD", "/opt/npm-tools/node_modules/.bin/esbuild")
+BLOCK_RE = re.compile(r"(<(script|style)([^>]*)>)(.*?)(</\2>)", re.S)
+FONT_RE = re.compile(r"url\(data:font/woff;base64,([A-Za-z0-9+/=]+)\)")
+
+
+def slug(s):
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:40]
+
+
+def split():
+    s = open(PAGE, encoding="utf-8").read()
+    os.makedirs(os.path.join(SRC, "blocks"), exist_ok=True)
+    os.makedirs(os.path.join(SRC, "fonts"), exist_ok=True)
+    out, last, meta, n = [], 0, [], 0
+    fonts = {}
+
+    def font_out(m):
+        data = base64.b64decode(m.group(1))
+        assert base64.b64encode(data).decode() == m.group(1), "base64 does not round-trip"
+        h = hashlib.sha256(data).hexdigest()[:10]
+        ctx = body_ctx[: m.start()]
+        fam = re.findall(r"font-family:\s*\"?([^;\"]+)\"?;", ctx)
+        sty = "italic" if re.search(r"font-style:\s*italic", body_ctx[m.end(): m.end() + 200]) else "normal"
+        name = f"{slug(fam[-1] if fam else 'font')}-{sty}-{h}.woff"
+        fonts[name] = data
+        return f"url(@@FONT:{name}@@)"
+
+    for m in BLOCK_RE.finditer(s):
+        open_tag, tag, attrs, body, close = m.groups()
+        if not body:
+            continue
+        n += 1
+        ident = re.search(r'id="([^"]+)"', attrs)
+        kind = "module" if 'type="module"' in attrs else (ident.group(1) if ident else ("fonts" if n == 1 else tag))
+        ext = "css" if tag == "style" else ("json" if kind == "iv-content" else "js")
+        name = f"{n:02d}-{slug(kind)}.{ext}"
+        body_ctx = body
+        src = FONT_RE.sub(font_out, body) if tag == "style" else body
+        mode = "verbatim"
+        if False and kind == "iv-band-engine":  # holds the engine twice (string + function); split verbatim for now
+            pre = "window.__ENGINE_SRC = "
+            assert body.startswith(pre), body[:40]
+            lit = body[len(pre):].rstrip()
+            tail = body[len(pre) + len(lit):]
+            semi = lit.endswith(";")
+            js = json.loads(lit[:-1] if semi else lit)
+            if pre + json.dumps(js, ensure_ascii=False) + (";" if semi else "") + tail == body:
+                src, mode = js, "engine-string"
+                meta_tail = {"semi": semi, "tail": tail}
+            else:
+                meta_tail = {}
+        else:
+            meta_tail = {}
+        open(os.path.join(SRC, "blocks", name), "w", encoding="utf-8").write(src)
+        meta.append({"name": name, "tag": tag, "mode": mode, **meta_tail})
+        out.append(s[last: m.start(4)])
+        out.append(f"@@BLOCK {name}@@")
+        last = m.end(4)
+    out.append(s[last:])
+    open(os.path.join(SRC, "index.html"), "w", encoding="utf-8").write("".join(out))
+    for name, data in fonts.items():
+        open(os.path.join(SRC, "fonts", name), "wb").write(data)
+    json.dump(meta, open(os.path.join(SRC, "blocks.json"), "w"), indent=1)
+    print(f"split: {n} blocks, {len(fonts)} fonts -> {os.path.relpath(SRC, ROOT)}")
+
+
+def esbuild(text, loader, flags):
+    r = subprocess.run([ESBUILD, f"--loader={loader}", *flags], input=text.encode(), capture_output=True)
+    if r.returncode:
+        raise SystemExit(f"esbuild failed:\n{r.stderr.decode()[:2000]}")
+    return r.stdout.decode().rstrip("\n")
+
+
+BAND_BLOCK, BAND_TEXT = "09-iv-band.js", "bandtext.json"
+_STR = r"'((?:[^'\\]|\\.)*)'"
+
+
+def band_text(src):
+    """band text v1: the band's prose leaves the page. Each progression's `why` (the seventh argument of a P(...) row)
+    and each groove's `note` (in a one-line G(...) row) are blanked in the page's copy of the band block and written to
+    bandtext.json, which the band fetches after the first tap (ensureBandText in the block) and puts back. The source
+    keeps every row whole: write a row as you always did. Returns (the block for the page, the JSON as text).
+    A P row this cannot read stops the build, so a new row never ships without its text."""
+    why, note = {}, {}
+    un = lambda x: re.sub(r"\\(.)", lambda m: m.group(1), x)
+
+    def text(x, where):
+        if re.search(r"\\[^'\\]", x):
+            raise SystemExit(f"band text: {where} uses an escape other than \\' (write the character itself)")
+        return un(x)
+
+    def p_row(m):
+        why[m.group(2)] = text(m.group(4), m.group(2))
+        return m.group(1) + "''"
+
+    def g_row(m):
+        note[m.group(2)] = text(m.group(3), m.group(2))
+        return m.group(1) + "''"
+
+    out, n = re.subn(r"^(\s*P\('([^']+)', '[^']*', '[^']*', '[^']*', \[[^\]]*\], " + _STR + ", )" + _STR, p_row, src, flags=re.M)
+    rows = len(re.findall(r"^\s*P\('", src, flags=re.M))
+    if n != rows or len(why) != n:
+        raise SystemExit(f"band text: read {n} of {rows} progression rows ({len(why)} ids): a P(...) row is not on one line in the usual order")
+    out = re.sub(r"^(\s*G\('([^']+)',.*?note: )" + _STR, g_row, out, flags=re.M)
+    data = {"why": why, "note": note}
+    use = os.path.join(ROOT, "dev", "src", "band", "use.json")  # band data v1: how often each progression is played, by genre
+    if os.path.isfile(use):
+        u = json.load(open(use, encoding="utf-8"))
+        data["use"] = {"genres": u["genres"], "groups": u["groups"], "styles": u["styles"], "use": {k: v for k, v in u["use"].items() if k in why}, "clear": [k for k in u["clear"] if k in why]}
+    return out, json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def build_bandtext(write=True):
+    """bandtext.json from the band block. Returns (bytes, unchanged)."""
+    js = band_text(open(os.path.join(SRC, "blocks", BAND_BLOCK), encoding="utf-8").read())[1]
+    dst = os.path.join(ROOT, BAND_TEXT)
+    same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == js
+    if write and not same:
+        open(dst, "w", encoding="utf-8").write(js)
+    return len(js.encode()), same
+
+
+def render():
+    tpl = open(os.path.join(SRC, "index.html"), encoding="utf-8").read()
+    meta = {b["name"]: b for b in json.load(open(os.path.join(SRC, "blocks.json")))}
+
+    def font_in(m):
+        data = open(os.path.join(SRC, "fonts", m.group(1)), "rb").read()
+        return "url(data:font/woff;base64," + base64.b64encode(data).decode() + ")"
+
+    def block_in(m):
+        b = meta[m.group(1)]
+        src = open(os.path.join(SRC, "blocks", b["name"]), encoding="utf-8").read()
+        mode = b["mode"]
+        if b["name"] == BAND_BLOCK:
+            src = band_text(src)[0]
+        if mode == "minify-js":
+            src = esbuild(src, "js", ["--minify-whitespace", "--charset=utf8"])
+        elif mode == "minify-css":
+            src = esbuild(src, "css", ["--minify-whitespace", "--charset=utf8"])
+        elif mode == "engine-string":
+            src = "window.__ENGINE_SRC = " + json.dumps(src, ensure_ascii=False) + (";" if b.get("semi") else "") + b.get("tail", "")
+        if b["tag"] == "style":
+            src = re.sub(r"url\(@@FONT:([^@]+)@@\)", font_in, src)  # small faces, inline; big ones use @@FONTFILE@@
+        if re.search("</" + b["tag"], src, re.I):
+            raise SystemExit(f"{b['name']}: body contains a closing tag")
+        return src
+
+    def hash_in(m):
+        return hashlib.sha256(open(os.path.join(ROOT, m.group(1)), "rb").read()).hexdigest()[:10]
+
+    def font_file(m):  # @@FONTFILE:name@@ -> fonts/name, a file the browser fetches only if a screen uses that face
+        FONT_FILES.add(m.group(1))
+        return "fonts/" + m.group(1)
+
+    html = re.sub(r"@@BLOCK ([^@]+)@@", block_in, tpl)
+    html = re.sub(r"@@FONTFILE:([^@]+)@@", font_file, html)
+    return re.sub(r"@@HASH:([^@]+)@@", hash_in, html)
+
+
+FONT_FILES = set()
+
+
+def fonts_out(write):
+    """The faces the page names with @@FONTFILE@@ live at fonts/<name> (names carry a content hash)."""
+    ok = True
+    for name in sorted(FONT_FILES):
+        dst = os.path.join(ROOT, "fonts", name)
+        if not os.path.isfile(os.path.join(SRC, "fonts", name)):  # room v1: a face the browser fetches is its own source at fonts/
+            ok = ok and os.path.isfile(dst)
+            continue
+        src = open(os.path.join(SRC, "fonts", name), "rb").read()
+        same = os.path.isfile(dst) and open(dst, "rb").read() == src
+        if not same and write:
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            open(dst, "wb").write(src)
+        ok = ok and (same or write)
+    return ok
+
+
+def build_tuner():
+    """tuner.js = dev/src/tuner/core.js with sheet.js at /* @@SHEET@@ */ and tuner.css inside the sheet's style tag."""
+    d = os.path.join(ROOT, "dev", "src", "tuner")
+    core = open(os.path.join(d, "core.js"), encoding="utf-8").read()
+    sheet = open(os.path.join(d, "sheet.js"), encoding="utf-8").read()
+    css = open(os.path.join(d, "tuner.css"), encoding="utf-8").read()
+    css = esbuild(css, "css", ["--minify-whitespace", "--charset=utf8"])
+    assert "`" not in css and "${" not in css, "tuner.css must not contain a backtick or ${"
+    sheet = sheet.replace("/*@@CSS@@*/", css)
+    js = core.replace("  /* @@SHEET@@ */\n", sheet)
+    assert "@@SHEET@@" not in js and "@@CSS@@" not in js
+    open(os.path.join(ROOT, "tuner.js"), "w", encoding="utf-8").write(js)
+    return len(js.encode())
+
+
+def build_synth(write=True):
+    """synth.js = dev/src/synth/ivsynth.js, minified (it is self-contained, so its own names can shrink). The band loads it
+    on demand into its audio thread; the page refers to it as synth.js?v=@@HASH:synth.js@@. Returns (bytes, unchanged)."""
+    src = open(os.path.join(ROOT, "dev", "src", "synth", "ivsynth.js"), encoding="utf-8").read()
+    js = esbuild(src, "js", ["--minify", "--charset=utf8"]) + "\n"
+    dst = os.path.join(ROOT, "synth.js")
+    same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == js
+    if write and not same:
+        open(dst, "w", encoding="utf-8").write(js)
+    return len(js.encode()), same
+
+
+def build_terms(write=True):
+    """terms v1: terms.json from dev/content/terms (dev/tools/terms.py.txt, which lints first), and terms.js from
+    dev/src/terms/terms.js with terms.css inlined at /*@@CSS@@*/, minified. Both load on demand (blocks/63-iv-terms-hook.js).
+    Returns (bytes of terms.js, bytes of terms.json, unchanged)."""
+    import importlib.machinery, importlib.util
+    loader = importlib.machinery.SourceFileLoader("ivterms", os.path.join(ROOT, "dev", "tools", "terms.py.txt"))
+    spec = importlib.util.spec_from_loader("ivterms", loader); T = importlib.util.module_from_spec(spec); loader.exec_module(T)
+    data, errs, warns = T.build()
+    if errs:
+        raise SystemExit("terms: " + "; ".join(errs[:8]))
+    jtext = T.dumps(data)
+    d = os.path.join(ROOT, "dev", "src", "terms")
+    css = esbuild(open(os.path.join(d, "terms.css"), encoding="utf-8").read(), "css", ["--minify-whitespace", "--charset=utf8"])
+    assert "`" not in css and "${" not in css, "terms.css must not contain a backtick or ${"
+    src = open(os.path.join(d, "terms.js"), encoding="utf-8").read()
+    assert "/*@@CSS@@*/" in src
+    js = esbuild(src.replace("/*@@CSS@@*/", css), "js", ["--minify", "--charset=utf8"]) + "\n"
+    same = True
+    for name, text in (("terms.json", jtext), ("terms.js", js)):
+        dst = os.path.join(ROOT, name)
+        ok = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == text
+        same = same and ok
+        if write and not ok:
+            open(dst, "w", encoding="utf-8").write(text)
+    return len(js.encode()), len(jtext.encode()), same
+
+
+def build_library(write=True):
+    """shelf v3: lib2.js = dev/src/library/lib2.js with library.css inlined at /*@@CSS@@*/, minified. The Library place
+    loads it on first visit (blocks/16-module.js, lxBoot) as lib2.js?v=@@HASH:lib2.js@@. Returns (bytes, unchanged)."""
+    d = os.path.join(ROOT, "dev", "src", "library")
+    css = esbuild(open(os.path.join(d, "library.css"), encoding="utf-8").read(), "css", ["--minify-whitespace", "--charset=utf8"])
+    assert "`" not in css and "${" not in css, "library.css must not contain a backtick or ${"
+    src = open(os.path.join(d, "lib2.js"), encoding="utf-8").read()
+    assert "/*@@CSS@@*/" in src
+    js = esbuild(src.replace("/*@@CSS@@*/", css), "js", ["--minify", "--charset=utf8"]) + "\n"
+    dst = os.path.join(ROOT, "lib2.js")
+    same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == js
+    if write and not same:
+        open(dst, "w", encoding="utf-8").write(js)
+    return len(js.encode()), same
+
+
+def build_stand(write=True):
+    """stand v1: stand.js = dev/src/stand/stand.js with stand.css inlined at /*@@CSS@@*/, whitespace-minified (names
+    kept: tests and other scripts call window.IVStand). blocks/64-iv-stand-hook.js loads it as stand.js?v=@@HASH:stand.js@@.
+    facts.json has its own source and command (dev/content/facts/facts.py.txt). Returns (bytes, unchanged)."""
+    d = os.path.join(ROOT, "dev", "src", "stand")
+    css = esbuild(open(os.path.join(d, "stand.css"), encoding="utf-8").read(), "css", ["--minify-whitespace", "--charset=utf8"])
+    assert "`" not in css and "${" not in css, "stand.css must not contain a backtick or ${"
+    src = open(os.path.join(d, "stand.js"), encoding="utf-8").read()
+    assert "/*@@CSS@@*/" in src
+    js = esbuild(src.replace("/*@@CSS@@*/", css), "js", ["--minify-whitespace", "--charset=utf8"]) + "\n"
+    dst = os.path.join(ROOT, "stand.js")
+    same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == js
+    if write and not same:
+        open(dst, "w", encoding="utf-8").write(js)
+    return len(js.encode()), same
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "build"
+    if cmd == "split":
+        split()
+    elif cmd == "build":
+        print(f"build: tuner.js {build_tuner():,} bytes")
+        print(f"build: synth.js {build_synth()[0]:,} bytes")
+        print(f"build: lib2.js {build_library()[0]:,} bytes")
+        print(f"build: stand.js {build_stand()[0]:,} bytes")
+        tj, tt, _ = build_terms()
+        bt = build_bandtext()[0]
+        print(f"build: terms.js {tj:,} bytes, terms.json {tt:,} bytes")
+        print(f"build: bandtext.json {bt:,} bytes")
+        html = render()
+        open(PAGE, "w", encoding="utf-8").write(html)
+        fonts_out(True)
+        print(f"build: index.html {len(html.encode()):,} bytes; fonts/ {', '.join(sorted(FONT_FILES)) or 'none'}")
+    elif cmd == "check":
+        same = render() == open(PAGE, encoding="utf-8").read() and fonts_out(False) and build_synth(False)[1] and build_terms(False)[2] and build_library(False)[1] and build_stand(False)[1] and build_bandtext(False)[1]
+        print("check:", "index.html, fonts/, synth.js, terms, lib2.js, stand.js and bandtext.json match their sources" if same else "index.html, fonts/, synth.js, terms, lib2.js, stand.js or bandtext.json DIFFER from their sources (run build)")
+        sys.exit(0 if same else 1)
+    else:
+        raise SystemExit(__doc__)

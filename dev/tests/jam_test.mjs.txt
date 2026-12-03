@@ -1,0 +1,76 @@
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
+const ctx = await browser.newContext({ viewport: { width: 400, height: 870 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e).slice(0, 400)));
+let pass = 0, fail = 0;
+const ok = (c, m) => { c ? pass++ : fail++; console.log(c ? '  ✓' : '  ✗', m); };
+const ev = (f, a) => page.evaluate(f, a);
+await page.goto((process.argv[2] || 'http://localhost:8812') + '/index.html#/jam', { waitUntil: 'load' });
+await page.waitForTimeout(2500);
+ok(await ev(() => !document.querySelector('.ivj-head .iv-kicker, .ivj-head .ivj-sub')), 'no kicker or subtitle in the Jam head');
+ok(await ev(() => !document.querySelector('.ivj-head .ivj-secnav')), 'a one-section track shows no section row');
+// jam v2: the track's name in the bar, one row above the chords, the transport docked at the foot
+ok(await ev(() => { const t = document.querySelector('.iv-bar .iv-title'); const h = document.querySelector('.iv-bar .ivj-barchip .iv-h'); return !!h && h.textContent.trim().length > 0 && getComputedStyle(t).display === 'none'; }), 'the track\'s name sits in the bar, in place of "Jam"');
+const headH = await ev(() => Math.round(document.querySelector('.ivj-head').getBoundingClientRect().height));
+ok(headH <= 48, `one row above the chords (${headH} px)`);
+ok(await ev(() => /[IViv]/.test(document.querySelector('[data-k=jam-prog]').textContent)), 'the chords chip prints the progression');
+const dock = await ev(() => { const d = document.querySelector('.ivj-dock').getBoundingClientRect(), m = document.querySelector('.iv-main').getBoundingClientRect(); return { gap: Math.round(m.bottom - d.bottom), play: !!document.querySelector('.ivj-dock [data-k=jam-play]'), build: !!document.querySelector('.ivj-dock [data-k=jam-build]') }; });
+ok(dock.gap <= 10 && dock.play && dock.build, `the transport is docked at the foot (${JSON.stringify(dock)})`);
+const strings = await ev(() => { const d = document.querySelector('.ivj-dock').getBoundingClientRect().top; const s = [...document.querySelectorAll('.iv-jam-neck .udf-string')].map((e) => e.getBoundingClientRect()); return { n: s.length, below: s.filter((r) => r.top > d - 18).length }; });
+ok(strings.n >= 6 && strings.below === 0, `every string of the neck shows on entry (${JSON.stringify(strings)})`);
+ok(await ev(() => [...document.querySelectorAll('.iv-jam-bar')].every((b) => !b.dataset.fn || b.querySelector('.ivj-fn')?.textContent === b.dataset.fn)), 'each card prints its function');
+const railTop = await ev(() => Math.round(document.querySelector('.iv-jam-rail').getBoundingClientRect().top));
+console.log('    chord cards start at', railTop, 'css px');
+// loop cycles section → chord → section
+const l0 = await ev(() => document.querySelector('[data-k=jam-repeat]').className);
+await page.locator('[data-k=jam-repeat]').tap(); await page.waitForTimeout(200);
+const l1 = await ev(() => document.querySelector('[data-k=jam-repeat]').className);
+await page.locator('[data-k=jam-repeat]').tap(); await page.waitForTimeout(200);
+const l2 = await ev(() => document.querySelector('[data-k=jam-repeat]').className);
+ok(/is-section/.test(l0) && /is-chord/.test(l1) && /is-section/.test(l2), `loop cycles (${l0} → ${l1} → ${l2})`);
+// tempo: steppers and drag
+const t0 = await ev(() => +document.querySelector('.ivj-bpm b').textContent);
+await page.locator('[data-k=jam-tempo-top-next]').tap(); await page.waitForTimeout(200);
+const t1 = await ev(() => +document.querySelector('.ivj-bpm b').textContent);
+ok(t1 === t0 + 4, `Faster adds 4 (${t0} → ${t1})`);
+await ev(() => { const v = document.querySelector('.ivj-bpm'); const r = v.getBoundingClientRect(); const o = (x) => ({ bubbles: true, pointerId: 3, pointerType: 'mouse', clientX: x, clientY: r.y + 5, isPrimary: true, button: 0 }); v.dispatchEvent(new PointerEvent('pointerdown', o(r.x))); v.dispatchEvent(new PointerEvent('pointermove', o(r.x + 70))); v.dispatchEvent(new PointerEvent('pointerup', o(r.x + 70))); });
+await page.waitForTimeout(250);
+const t2 = await ev(() => +document.querySelector('.ivj-bpm b').textContent);
+ok(t2 === t1 + 10, `dragging the number sideways 70 px adds 10 bpm (${t1} → ${t2})`);
+// shapes toggle
+await page.locator('[data-k=jam-shapes]').tap(); await page.waitForTimeout(250);
+ok(await ev(() => document.querySelector('[data-k=jam-shapes]').getAttribute('aria-pressed') === 'true'), 'Shapes toggles on');
+await page.locator('[data-k=jam-shapes]').tap(); await page.waitForTimeout(250);
+// chords door
+await page.locator('[data-k=jam-prog]').tap(); await page.waitForTimeout(500);
+ok(await ev(() => !!document.querySelector('dialog[open]')), 'Chords opens the progression sheet');
+await ev(() => document.querySelector('dialog[open]').close()); await page.waitForTimeout(200);
+// a two-section track shows its section tabs (add one in Build)
+await page.locator('[data-k=jam-build]').tap(); await page.waitForTimeout(600);
+// room v1: Build is a sheet of trays now; the section map and its add button are in Form
+await page.locator('[data-k="jam-tray:form"]').tap(); await page.waitForTimeout(600);
+await page.locator('.ivst-add').first().tap(); await page.waitForTimeout(400);
+await page.locator('dialog[open] .ivst-opt').nth(1).tap(); await page.waitForTimeout(500);
+await ev(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); }); await page.waitForTimeout(600);
+ok(await ev(() => document.querySelectorAll('.ivj-head .ivj-secs [role=tab]').length === 2), 'a two-section track shows its section tabs, in the row above the chords');
+ok(await ev(() => !document.querySelector('.ivj-secadd')), 'no add-section button in the play view (it lives in Build)');
+// shapes: the grip prints on its card, in the hand position the neck shows
+await page.locator('[data-k=jam-shapes]').tap(); await page.waitForTimeout(400);
+const grips = await ev(() => [...document.querySelectorAll('.iv-jam-rail > li')].map((li) => !!li.querySelector('.ivj-grip figure.fw-chart')));
+ok(grips.length > 0 && grips.every(Boolean), `with Shapes, every card carries its grip (${grips})`);
+ok(await ev(() => !document.querySelector('.ivj2 .fw-chartstrip')), 'no separate strip of charts under the cards');
+await page.locator('[data-k=jam-shapes]').tap(); await page.waitForTimeout(300);
+// the key follows the song: Synthwave set to C major stays in C minor, and its chords read in that key
+await ev(() => { const j = document.querySelector('.iv-jam').__jam; j.loadPreset('tpl:synthwave'); });
+await page.waitForTimeout(700);
+await ev(() => { const j = document.querySelector('.iv-jam').__jam; j.api.context.set({ tonic: window.IVHost.parseNote('C').sp, scale: 'major' }, { why: 'test' }); });
+await page.waitForTimeout(900);
+const key = await ev(() => { const j = document.querySelector('.iv-jam').__jam; return { scale: j.api.context.get().scale, mode: j.song().key.mode, modes: [...document.querySelectorAll('.iv-jam-mode')].map((e) => e.textContent) }; });
+ok(key.scale === 'minor' && key.mode === 'minor', `a minor song set to C major stays minor (${key.scale}, ${key.mode})`);
+ok(JSON.stringify(key.modes) === JSON.stringify(['C Aeolian', 'A\u266d Lydian', 'E\u266d Ionian', 'B\u266d Mixolydian']), `i \u2013 \u266dVI \u2013 \u266dIII \u2013 \u266dVII reads in the key (${key.modes})`);
+console.log(`\n${pass} passed, ${fail} failed`);
+if (errors.length) console.log('errors:\n' + errors.join('\n'));
+
+await browser.close();

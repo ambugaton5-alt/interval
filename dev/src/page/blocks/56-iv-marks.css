@@ -1,0 +1,32 @@
+/* marker table v1: the legend draws each role from the tokens the neck's markers use (see 56-iv-marks.js) */
+.iv-mk-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:8px 2px 2px;
+  font:500 13px/1.35 var(--iv-sans,system-ui,sans-serif);color:var(--c-ink-2,var(--iv-ink-2))}
+.iv-mk-legend[hidden]{display:none}
+.iv-mk{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.iv-mk .mk-sym{flex:none;overflow:visible}
+.mk-sym .mk-shape{fill:var(--udf-ink,var(--c-ink))}
+.mk-sym:is(.is-home,.is-root) .mk-shape{fill:var(--udf-tonic,var(--c-root))}
+.mk-sym.is-colour .mk-shape{fill:var(--udf-b,var(--c-char))}
+.mk-sym.is-other .mk-shape{fill:var(--udf-surface,var(--c-raised));stroke:var(--udf-b,var(--c-char));stroke-width:1.6}
+.mk-sym.is-scale .mk-shape,.mk-sym .mk-under{fill:color-mix(in srgb,var(--udf-ink3,var(--c-ink-3)) 14%,var(--udf-surface,var(--c-surface)));
+  stroke:var(--udf-ink3,var(--c-ink-3));stroke-width:1.3}
+.mk-sym.is-rest .mk-shape{fill:var(--udf-ink3,var(--c-ink-3));fill-opacity:.55}
+.mk-sym .mk-ring{fill:none;stroke:var(--udf-ink2,var(--c-ink-2));stroke-width:1.7}
+.iv[data-theme=dark] .mk-sym:is(.is-scale) .mk-shape,.iv[data-theme=dark] .mk-sym .mk-under{fill:color-mix(in srgb,var(--udf-ink3,var(--c-ink-3)) 6%,var(--udf-board,var(--c-surface)))}
+.iv-ln-mk{display:inline-flex;flex:none;width:17px;height:17px;align-items:center;justify-content:center}
+/* terms v1: a legend's words open the term for that mark; printed ink with a dotted underline, never link blue */
+.iv-mk.iv-term{color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.iv-mk.iv-term>span:last-child{text-decoration:underline dotted color-mix(in srgb,var(--c-ink-3,currentColor) 85%,transparent);text-decoration-thickness:1.2px;text-underline-offset:.24em}
+.iv-mk.iv-term:hover>span:last-child,.iv-mk.iv-term[aria-expanded=true]>span:last-child{text-decoration-style:solid}
+.iv-mk.iv-term:focus-visible{outline:2px solid var(--iv-focus);outline-offset:2px;border-radius:6px}
+html[data-terms=off] .iv-mk.iv-term{pointer-events:none;cursor:auto}
+html[data-terms=off] .iv-mk.iv-term>span:last-child{text-decoration:none}
+/* neck first v5: the small mark (role "rest") on a neck: the scale around the shape in front, pale ink; the key's
+   root keeps its red so the landmarks stay findable outside the box (as the box sheet's Stack draws them) */
+.iv .udf-board .udf-n.is-small:not(#a):not(#b):not(#c) .udf-n-shape{fill:var(--udf-ink3,var(--c-ink-3));fill-opacity:.55;stroke:none}
+.iv .udf-board .udf-n.is-small.s-sq:not(#a):not(#b):not(#c) .udf-n-shape{fill:var(--udf-tonic,var(--c-root));fill-opacity:.7}
+.iv .udf-board .udf-n.is-small:not(#a):not(#b) :is(.udf-n-label,.udf-n-sub,.udf-n-split){display:none}
+/* neck first v5: the key's root square keeps a paper keyline on the neck, so it holds a lightness edge against any
+   box tint or neighbouring hue under colour blindness (under simulated deuteranopia the red root and the G box's tint
+   were CIEDE2000 6.5 apart) */
+.iv .udf-board .udf-n.k-tonic:not(.is-dim):not(.k-ghost):not(.is-small):not(#a):not(#b) .udf-n-shape{stroke:var(--udf-surface,var(--c-surface));stroke-width:1.6px;paint-order:stroke}

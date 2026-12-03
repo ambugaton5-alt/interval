@@ -1,0 +1,14 @@
+"""Interleaved A/B/C cold starts (Jam, emulated phone, 4x CPU): each round runs every build once, so machine drift hits
+all builds alike. Per build: long-task total, settled time, page-renderer RSS peak. Usage: interleave.py rounds port..."""
+import sys, subprocess, re, statistics, json
+rounds=int(sys.argv[1]); ports=sys.argv[2:]
+res={p:{"lt":[],"settled":[],"rss":[]} for p in ports}
+for r in range(rounds):
+    for p in ports:
+        o=subprocess.run(["python3","-I","coldstart.py",p,"/jam","1"],capture_output=True,text=True).stdout
+        m=re.search(r"lt med (\d+).*settled med (\d+)",o); res[p]["lt"].append(int(m.group(1))); res[p]["settled"].append(int(m.group(2)))
+        o=subprocess.run(["python3","-I","peakrss.py",p,"/jam","1"],capture_output=True,text=True).stdout
+        m=re.search(r"\[\((\d+), (\d+)\)\]",o); res[p]["rss"].append((int(m.group(1)),int(m.group(2))))
+for p in ports:
+    rs=[a for a,b in res[p]["rss"] if b<380]  # drop runs where a spare renderer state differs (end RSS ~405+)
+    print(p, "lt med", statistics.median(res[p]["lt"]), res[p]["lt"], "| settled med", statistics.median(res[p]["settled"]), "| rss peak med", statistics.median(rs) if rs else None, res[p]["rss"])

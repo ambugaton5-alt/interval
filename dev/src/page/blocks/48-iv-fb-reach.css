@@ -1,0 +1,15 @@
+
+/* fretboard reach v1 (dev/patches/99zi_fretboard_reach.py) */
+.iv .udf-stage-foot:not(#fr){flex-wrap:wrap;align-items:center;row-gap:6px}
+.iv .iv-udf .udf-stage-foot > .udf-panel-labels:not(#fr){display:block!important;margin:0;flex:none;order:0}
+.iv .udf-stage-foot > .udf-zoom:not(#fr){order:1;margin-left:auto}
+.iv .udf-stage-foot > .udf-textview:not(#fr){order:2;flex-basis:100%}
+.iv .udf-stage-foot > .udf-panel-labels [data-k="labels2:blank"]:not(#fr){display:none}
+.iv .udf-stage-foot > .udf-panel-labels .udf-seg:not(#fr){min-height:44px}
+.iv .udf-stage-foot > .udf-panel-labels .udf-seg button:not(#fr){min-height:40px;padding:0 12px}
+@media (max-width:389px){ .iv .udf-stage-foot > .udf-panel-labels .udf-seg button:not(#fr){padding:0 8px;font-size:var(--iv-t-k)} .iv .udf-stage-foot:not(#fr){column-gap:8px} .iv .udf-stage-foot > .udf-zoom:not(#fr){gap:4px} }
+/* chord-tone tags: legible, still knocked out of the strings by the paper */
+.iv .udf .udf-n-sub:not(#fr){font-size:var(--iv-t-xs);font-weight:650;stroke-width:3.2px}
+/* scale context: small printed dots, not empty rings */
+.iv .udf-board .udf-n.k-ghost:is([data-label=""], :not([data-label])):not(.is-sounding):not(#fr) > .udf-n-shape{transform:scale(.38);transform-origin:0 0;fill:var(--udf-ink3);fill-opacity:.55;stroke:none}
+.iv .udf-board .udf-n.k-ghost:is([data-label=""], :not([data-label])):not(.is-sounding):not(#fr) > .udf-n-split{display:none}

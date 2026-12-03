@@ -1,0 +1,17 @@
+"""Token gate (audit set 8, 30 Nov 2026): a ratchet on raw values in the page's CSS. New CSS should use the tokens
+(var(--iv-…), var(--c-…), the type scale), not fresh hex colours or pixel font sizes. The test counts distinct hex
+colour literals and font-size declarations given in px across every <style> in index.html and fails if either grows
+past today's count. Lower the ceilings whenever a change replaces raw values with tokens.
+Usage: python3 -I tokens_gate.py.txt <app dir>"""
+import re, sys, os
+app = sys.argv[1] if len(sys.argv) > 1 else "."
+s = open(os.path.join(app, "index.html"), encoding="utf-8").read()
+css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", s, re.S))
+css = re.sub(r"url\(data:[^)]*\)", "url()", css)
+hexes = {h.lower() for h in re.findall(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b", css)}
+pxfont = re.findall(r"font-size\s*:\s*[0-9.]+px", css)
+CEILINGS = {"hex": 326, "pxfont": 20}   # 1 Dec 2026, app audit v2: the type scale (the 20 left are SVG text, display numerals and inputs)
+ok = len(hexes) <= CEILINGS["hex"] and len(pxfont) <= CEILINGS["pxfont"]
+print(f"distinct hex colours: {len(hexes)} (ceiling {CEILINGS['hex']}); px font sizes: {len(pxfont)} (ceiling {CEILINGS['pxfont']})")
+print("TOKENS_GATE", "PASS" if ok else "FAIL (new raw values: use a token)")
+sys.exit(0 if ok else 1)

@@ -1,0 +1,139 @@
+/* Practice (practice-home v2, 30 Nov 2026; practice v3, 1 Dec 2026, canon dev/design/NAVIGATION.md, Practice).
+   The home: Today, five sections of exercises (the shell draws them), then the guided paths (lenses.js fills them).
+   The old menu's sections (With your guitar, Connected practice, Quick checks) went with v3; their rules with them. */
+
+.iv .iv-practice > .iv-pr-sec { margin: 0 0 var(--iv-6); }
+.iv .iv-practice > .iv-pr-sec:last-child { margin-bottom: var(--iv-4); }
+.iv .iv-pr-sec-head { padding-bottom: 10px; border-bottom: 1px solid var(--iv-ink); }
+.iv .iv-pr-sec-head .iv-h { margin: 0; font-size: var(--iv-t-h2); }
+.iv .iv-pr-sec-head .iv-note { margin: 6px 0 0; max-width: 64ch; }
+
+.iv .iv-pr-paths .iv-ln-programs { list-style: none; margin: 0; padding: 0; }
+/* the last row of a list needs no rule under it: the next section's head draws one */
+.iv .iv-pr-paths .iv-ln-programs > li:last-child .iv-pr-drill { border-bottom: 0; }
+
+/* Guided paths: the body lenses.js returns, and the place it holds until then */
+.iv .iv-ln-practice-body { display: grid; gap: 14px; margin-top: 0; }
+/* audit set 5: the paths are rows like every other list here, so the place they hold is row-shaped too */
+.iv .iv-pr-skel { display: grid; margin: 0; padding: 0; list-style: none; }
+.iv .iv-pr-skel li { display: grid; align-content: start; gap: 9px; min-height: 96px; padding: 16px 0 16px 44px; border-bottom: 1px solid var(--iv-rule); }
+.iv .iv-pr-skel i { display: block; height: 9px; border-radius: 2px; background: var(--iv-rule); opacity: .55; }
+.iv .iv-pr-skel i:first-child { width: 46%; height: 12px; opacity: .8; }
+.iv .iv-pr-skel i:nth-child(2) { width: 88%; }
+.iv .iv-pr-skel i:nth-child(3) { width: 64%; }
+.iv .iv-pr-paths .iv-pr-wait { margin: 14px 0 0; }
+/* an exercise or path asked for before its script arrived */
+.iv .iv-practice > .iv-pr-wait { margin: 20px 0 12px; }
+.iv .iv-pr-wait-k { gap: 8px; flex-wrap: wrap; }
+
+/* wide screens: the paths in three columns. Below 1000 px three columns are too narrow for the words. */
+.iv .iv-pr-drill-t > span { max-width: 62ch; }
+@media (min-width: 1000px) {
+  .iv .iv-pr-paths .iv-ln-programs, .iv .iv-pr-skel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--iv-6); }
+  .iv .iv-pr-paths .iv-ln-programs > li .iv-pr-drill { height: 100%; border-bottom: 0; }
+}
+
+/* ---------------------------------------------------------------- practice v3 */
+/* ---------------------------------------------------------------- home: Today */
+.iv .iv-x3-todaycard {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 14px 24px;
+  margin: 0 0 var(--iv-6); padding: 18px clamp(16px, 3vw, 24px);
+  background: var(--c-raised, var(--iv-surface)); color: var(--iv-ink);
+  border: 0 solid transparent; border-radius: 12px;
+  border-image-source: var(--cp-bi-card); border-image-slice: 56; border-image-width: 28px; border-image-outset: 14px; border-image-repeat: stretch;
+}
+.iv .iv-x3-todaycard .iv-h { margin: 4px 0 0; font-size: var(--iv-t-h2); }
+.iv .iv-x3-todaycard .iv-note { margin: 6px 0 0; max-width: 56ch; }
+.iv .iv-x3-todaycard > .iv-btn { min-width: 132px; justify-content: center; }
+.iv .iv-x3-today-ctx { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin: 2px 0 0; color: var(--iv-ink-2); font-size: var(--iv-t-s); }
+/* done for the day: nothing left to press, so it lies flat */
+.iv .iv-x3-todaycard.is-done { border-image-source: none; border-width: 0 0 1px; border-style: solid; border-color: var(--iv-rule); border-radius: 0; background: none; padding-inline: 0; }
+.iv .iv-x3-today-q { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; counter-reset: x3; }
+.iv .iv-x3-today-q li { counter-increment: x3; display: flex; gap: 10px; align-items: baseline; color: var(--iv-ink-2); }
+.iv .iv-x3-today-q li::before { content: counter(x3); min-width: 1.2em; font-family: var(--fw-mono); font-size: var(--iv-t-xs); color: var(--iv-ink-3); }
+.iv .iv-x3-today-q li.is-done { color: var(--iv-ink-3); }
+.iv .iv-x3-today-q li.is-done::before { content: '✓'; color: var(--iv-ink); }
+@media (max-width: 560px) {
+  .iv .iv-x3-todaycard { grid-template-columns: 1fr; }
+  .iv .iv-x3-todaycard > .iv-btn { width: 100%; }
+}
+
+/* ---------------------------------------------------------------- home: the five sections */
+.iv .iv-x3-secs { margin: 0 0 var(--iv-6); }
+.iv .iv-x3-sec { margin: 0 0 var(--iv-5); }
+.iv .iv-x3-sec > ul { list-style: none; margin: 0; padding: 0; }
+.iv .iv-x3-sec > ul > li:last-child .iv-pr-drill { border-bottom: 0; }
+.iv .iv-x3-sec .iv-pr-sec-head .iv-h { font-size: var(--iv-t-h3); }
+/* wide: two columns of sections, balanced; a section never breaks across them */
+@media (min-width: 900px) {
+  .iv .iv-x3-secs { columns: 2; column-gap: var(--iv-7); }
+  .iv .iv-x3-sec { break-inside: avoid; display: inline-block; width: 100%; }
+}
+
+/* ---------------------------------------------------------------- an exercise */
+.iv .iv-practice.iv-x3 > .iv-x3-head { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 6px 16px; }
+.iv .iv-x3-head > .iv-btn { grid-column: 1 / -1; justify-self: start; margin-left: -10px; }
+.iv .iv-x3-title .iv-h { margin: 2px 0 0; font-size: var(--iv-t-h1); }
+
+/* the ladder: every level open, the one you're on in ink, the ones you've passed ticked */
+.iv .iv-x3-levels {
+  list-style: none; display: flex; gap: 8px; margin: 14px -2px 0; padding: 6px 2px 10px;
+  overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.iv .iv-x3-levels::-webkit-scrollbar { display: none; }
+/* the ladder runs off the edge: the last chip fades into the page so the rest reads as more to scroll to */
+@media (max-width: 899px) { .iv .iv-x3-levels { -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent); mask-image: linear-gradient(to right, black calc(100% - 28px), transparent); } }
+.iv .iv-x3-levels > li { flex: 0 0 auto; scroll-snap-align: start; }
+.iv .iv-x3-lv.iv-chip { display: inline-flex; align-items: center; gap: 8px; min-height: var(--iv-target); padding: 0 14px 0 6px; font-weight: 500; white-space: nowrap; }
+.iv .iv-x3-lv b {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  font-family: var(--fw-mono); font-size: var(--iv-t-s); font-weight: 600; box-shadow: inset 0 0 0 1.4px currentColor;
+}
+.iv .iv-x3-lv.is-done:not(.is-on) b { background: var(--iv-ink); color: var(--iv-paper); box-shadow: none; }
+.iv .iv-x3-lv.is-on b { box-shadow: inset 0 0 0 1.4px var(--iv-paper); }
+
+/* this level, in one line, and the controls that shape it */
+.iv .iv-x3-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 4px 0 0; }
+.iv .iv-x3-d { flex: 1 1 320px; margin: 0; max-width: 62ch; color: var(--iv-ink); font-size: var(--iv-t-m); line-height: 1.45; }
+.iv .iv-x3-d small { color: var(--iv-ink-3); font-size: var(--iv-t-s); }
+.iv .iv-x3-answer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.iv .iv-x3-listen { color: var(--iv-ink-3); font-size: var(--iv-t-s); }
+.iv .iv-x3-listen.is-note { flex: 1 1 100%; margin: 0; max-width: 62ch; }
+
+/* Today, while you're in it: where you are in the three */
+.iv .iv-x3-todaybar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0 0; padding: 10px 0; border-top: 1px solid var(--iv-rule); border-bottom: 1px solid var(--iv-rule); }
+.iv .iv-x3-todaybar[hidden] { display: none; }
+.iv .iv-x3-todaybar ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; flex: 1 1 auto; font-size: var(--iv-t-s); color: var(--iv-ink-3); }
+.iv .iv-x3-todaybar li.is-now { color: var(--iv-ink); font-weight: 600; }
+.iv .iv-x3-todaybar li.is-done::before { content: '✓ '; color: var(--iv-ink); }
+.iv .iv-x3-today-done { font-family: var(--iv-serif); font-style: italic; color: var(--iv-ink-2); }
+
+/* the stage: the round itself */
+.iv .iv-x3-stage { margin: 16px 0 0; min-height: 180px; }
+.iv .iv-x3-stage > .iv-pr-wait { margin: 20px 0 12px; }
+.iv .iv-x3-stage .px-head, .iv .iv-x3-stage .px-tabs, .iv .iv-x3-stage .px-levels { display: none; }
+.iv .iv-x3-stage.is-px > .px-card:first-of-type, .iv .iv-x3-stage.is-px > .px-setbar:first-child { margin-top: 0; }
+.iv .iv-x3-stage .iv-pr-q { margin: 0; }
+/* the time trail reads at phone size; on a wide page it stays that size instead of scaling its words up */
+.iv .iv-x3-stage .px-trail { max-width: 460px; }
+.iv .iv-x3-playhint { margin: 4px 0 8px; color: var(--iv-ink-3); font-size: var(--iv-t-s); }
+.iv .iv-x3-goal { margin: 16px 0 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--iv-ink); }
+.iv .iv-x3-goal p { margin: 4px 0 0; font-family: var(--iv-serif); font-size: var(--iv-t-l); line-height: 1.35; max-width: 52ch; }
+
+/* the one-minute clock */
+.iv .iv-x3-clock { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; margin: 0 0 6px; }
+.iv .iv-x3-clock .iv-num { font-family: var(--iv-serif); font-size: var(--iv-t-h1); line-height: 1; font-variant-numeric: tabular-nums; min-width: 2ch; }
+.iv .iv-x3-clock small { color: var(--iv-ink-3); }
+.iv .iv-x3-clock-n { margin-left: auto; font-weight: 600; }
+.iv .iv-x3-clock-b { color: var(--iv-ink-3); }
+
+/* the summary at the end of a round */
+.iv .iv-x3-stage .iv-pr-summary { margin: 0; }
+
+/* what to see, read and jam once you've practised it */
+.iv .iv-x3-foot { margin: var(--iv-6) 0 var(--iv-4); }
+@media (prefers-reduced-motion: reduce) { .iv .iv-x3-levels { scroll-behavior: auto; } }
+
+/* practice fixes v1, answered keys: the right one inked, a wrong pick struck through, the rest back (not :disabled) */
+.iv .iv-x3-stage :is(.iv-pr-notes, .iv-pr-choices).is-answered > :not(.is-right):not(.is-wrong) { opacity: .42; }
+.iv .iv-x3-stage :is(.iv-pr-notes, .iv-pr-choices) > .is-wrong { text-decoration: line-through 2px var(--c-root); }

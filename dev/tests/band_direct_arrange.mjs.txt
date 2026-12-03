@@ -1,0 +1,38 @@
+// arrangements without a director must be identical to the old build's; with one, fills and stops appear
+// usage: node band_direct_arrange.mjs NEW_09-iv-band.js OLD_09-iv-band.js (loads each band script in Node)
+import fs from 'fs';
+function load(path) {
+  const src = fs.readFileSync(path, 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;');
+  const g = globalThis; g.window = g; g.location = { hash: '' }; g.setTimeout = () => 0; g.localStorage = { getItem: () => null, setItem() {} };
+  g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} } };
+  g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} });
+  delete g.IntervalBand; delete g.__MODS; (0, eval)(src); return { mods: g.__MODS, IB: g.IntervalBand };
+}
+const [newP, oldP] = process.argv.slice(2);
+const O = load(oldP); const oldMods = O.mods;
+const N = load(newP); const mods = N.mods;
+const P = mods.progressions.PROGRESSIONS_LIB;
+let diff = 0, n = 0;
+for (const p of P) {
+  for (const L of [oldMods, mods]) {}
+  const mk = (M) => { const IB = M === mods ? N.IB : O.IB; return M.songs; };
+  const sec = mods.songs.section('Jam', { bars: mods.songs.rn(p.roman) }, Math.max(4, p.roman.split(/\s+/).length), 3);
+  const song = mods.songs.normalizeSong({ title: 'x', tonic: 'C', mode: p.mode, style: p.style, meter: p.meter || (mods.styles.STYLES[p.style].meters[0]), sections: [sec], tempo: p.tempo });
+  const a = mods.arranger.arrange(song, { only: 0, countIn: 1 });
+  const b = oldMods.arranger.arrange(JSON.parse(JSON.stringify(song)), { only: 0, countIn: 1 });
+  n++; if (a.hash !== b.hash) { diff++; console.log('DIFF', p.id, a.hash, b.hash); }
+}
+console.log('compared', n, 'diffs', diff);
+// a directed pass
+const st = 'shuffle';
+const p = P.find((x) => x.style === st);
+const sec = mods.songs.section('Jam', { bars: mods.songs.rn(p.roman) }, 12, 3);
+const song = mods.songs.normalizeSong({ title: 'x', tonic: 'C', mode: 'major', style: st, meter: '4/4', sections: [sec], tempo: 96 });
+const bars = Array.from({ length: 12 }, (_, i) => null);
+bars[3] = { fill: { beats: 1, kind: 'normal' } }; bars[4] = { crash: true }; bars[0] = { stop: { hits: [0] } }; bars[1] = { stop: { hits: [0] } };
+bars[10] = { tacet: { hit: true } }; bars[11] = { tacet: {}, walk: true };
+const a = mods.arranger.arrange(song, { only: 0, countIn: 1, direct: { bars, intro: { pick: 0 } } });
+const spb = a.secPerBeat, bs = a.barSec, t0 = a.countIn;
+const byBar = (i, inst) => a.events.filter((e) => e.inst === inst && e.k !== 'off' && e.t >= t0 + i * bs - 1e-6 && e.t < t0 + (i + 1) * bs - 1e-6);
+for (const i of [0, 3, 4, 10, 11]) console.log('bar', i + 1, 'drums', byBar(i, 'drums').map((e) => e.p + ((e.t - t0 - i * bs) / spb).toFixed(2)).join(' '), '| bass', byBar(i, 'bass').length, 'keys', byBar(i, 'keys').length);
+console.log('count-in drums', a.events.filter((e) => e.inst === 'drums' && e.t < t0).map((e) => e.p + (e.t / spb).toFixed(2)).join(' '));

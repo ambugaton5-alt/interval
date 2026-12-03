@@ -1,0 +1,77 @@
+"""Glow lint: the light rule's review gate (light rule v1, 28 Nov 2026).
+
+Light in Interval is physical or it does not exist. Only a sounding mark emits, and its light follows the lit-paper
+layer (fw-script): the mark's glass colour, a cos/r^2 pool on the paper, screen-blended, decaying with the note.
+So no build may contain the cheap stand-ins for light:
+
+  - a blurred box-shadow, text-shadow or drop-shadow with no offset (a halo; crisp 0-blur rings are ink and fine,
+    offset contact shadows follow the key light and are fine)
+  - filter: blur() on anything but a backdrop (frosted glass is a material, not light)
+  - an SVG feGaussianBlur that is not offset into a shadow
+  - a canvas shadowBlur outside the lit layer
+
+python3 -I glow_lint.py <build_dir>      exit 1 and a list of file:line if anything is found
+"""
+import os, re, sys
+
+ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
+FILES = [f for f in sorted(os.listdir(ROOT)) if f.endswith((".html", ".js", ".css"))]
+NUM = r"-?\d*\.?\d+"
+
+
+def layers(v):
+    out, depth, cur = [], 0, ""
+    for ch in v:
+        depth += ch == "("
+        depth -= ch == ")"
+        if ch == "," and depth == 0:
+            out.append(cur.strip()); cur = ""
+        else:
+            cur += ch
+    if cur.strip():
+        out.append(cur.strip())
+    return out
+
+
+def lengths(layer):
+    flat = re.sub(r"(rgba?|hsla?|color-mix|var|oklch|lab|lch)\((?:[^()]|\([^()]*\))*\)", " C ", layer)
+    return [float(n) for n in re.findall(r"(?<![\w#.-])(" + NUM + r")(?:px|em|rem)?(?![\w%.])", flat)]
+
+
+def halo(value):
+    for layer in layers(value):
+        n = lengths(layer)
+        if len(n) >= 3 and n[0] == 0 and n[1] == 0 and n[2] > 0:
+            return layer
+    return None
+
+
+bad = []
+for f in FILES:
+    t = open(os.path.join(ROOT, f), encoding="utf-8", errors="replace").read()
+    line = lambda i: t.count("\n", 0, i) + 1
+    for m in re.finditer(r"(box-shadow|text-shadow)\s*:\s*([^;}\"'`]+)", t):
+        h = halo(m.group(2))
+        if h:
+            bad.append((f, line(m.start()), f"{m.group(1)} halo: {h[:80]}"))
+    for m in re.finditer(r"drop-shadow\(", t):
+        i, depth = m.end(), 1
+        while i < len(t) and depth:
+            depth += {"(": 1, ")": -1}.get(t[i], 0); i += 1
+        n = lengths(t[m.end():i - 1])
+        if len(n) >= 3 and n[0] == 0 and n[1] == 0 and n[2] > 0:
+            bad.append((f, line(m.start()), f"drop-shadow halo: {t[m.start():i][:80]}"))
+    for m in re.finditer(r"(?<![\w-])filter\s*:\s*[^;}\"'`]*\bblur\(", t):
+        bad.append((f, line(m.start()), f"blur filter: {m.group(0)[:80]}"))
+    for m in re.finditer(r"<feGaussianBlur\b", t):
+        tail = t[m.end():m.end() + 260]
+        off = re.search(r"<feOffset\b[^>]*\bd[xy]=\"(" + NUM + r")\"[^>]*\bd[xy]=\"(" + NUM + r")\"", tail)
+        if not off or (float(off.group(1)) == 0 and float(off.group(2)) == 0):
+            bad.append((f, line(m.start()), "feGaussianBlur that is not an offset shadow"))
+    for m in re.finditer(r"\bshadowBlur\s*=", t):
+        bad.append((f, line(m.start()), "canvas shadowBlur"))
+
+for b in bad:
+    print(f"  {b[0]}:{b[1]}  {b[2]}")
+print("GLOW LINT", "PASS" if not bad else f"FAIL ({len(bad)})")
+sys.exit(1 if bad else 0)

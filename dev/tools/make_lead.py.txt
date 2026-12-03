@@ -1,0 +1,144 @@
+"""Build the partner's lead guitar (inst/lead.json + lead-N.mp3) from Guitar-TECHS player 1 (CC BY 4.0): every
+string-and-fret position as a plain note and as a palm mute, direct input, cut by the audio (the labels run ~26 ms
+late), one take per position. Parts are fret bands, so a hand position loads one or two files.
+python3 -I make_lead.py <P1_singlenotes dir> <P1_techniques dir> <inst dir> [--ref <inst dir with electric.json>]"""
+import sys, os, json, struct, subprocess, numpy as np
+from scipy.io import wavfile
+import warnings; warnings.simplefilter('ignore')
+SR = 48000
+OPEN = [40, 45, 50, 55, 59, 64]                      # low E to high e
+BANDS = [(0, 3), (4, 7), (8, 11), (12, 15), (16, 19), (20, 22)]
+GAP, MARK = 2048, 4096
+
+def vlq(b, i):
+    v = 0
+    while True:
+        c = b[i]; i += 1; v = (v << 7) | (c & 127)
+        if c < 128: return v, i
+def midi_onsets(path):
+    b = open(path, 'rb').read(); div = struct.unpack('>H', b[12:14])[0]; i = 14; us = 500000; out = []
+    while i < len(b):
+        ln = struct.unpack('>I', b[i + 4:i + 8])[0]; j, end, tick, run = i + 8, i + 8 + ln, 0, 0
+        while j < end:
+            d, j = vlq(b, j); tick += d; st = b[j]
+            if st == 0xFF:
+                t = b[j + 1]; l, j2 = vlq(b, j + 2)
+                if t == 0x51: us = int.from_bytes(b[j2:j2 + l], 'big')
+                j = j2 + l
+            elif st in (0xF0, 0xF7): l, j2 = vlq(b, j + 1); j = j2 + l
+            else:
+                if st & 128: run = st; j += 1
+                hi = run & 0xF0
+                if hi in (0x80, 0x90, 0xA0, 0xB0, 0xE0):
+                    if hi == 0x90 and b[j + 1] > 0: out.append((tick, b[j]))
+                    j += 2
+                else: j += 1
+        i = end
+    return [(t * us / 1e6 / div, p) for t, p in sorted(out)]
+def load(path):
+    sr, x = wavfile.read(path); x = x.astype(np.float64)
+    if x.ndim > 1: x = x.mean(axis=1)
+    x /= 2.0 ** 31
+    if sr != SR:
+        from scipy.signal import resample_poly
+        from math import gcd
+        g = gcd(SR, sr); x = resample_poly(x, SR // g, sr // g)
+    return x
+def smooth(a, n):
+    c = np.cumsum(np.insert(a, 0, 0.0)); return (c[n:] - c[:-n]) / n
+def f0(seg):
+    """Pitch by autocorrelation: the first lag nearly as good as the best one (the best alone can be a multiple of the period)."""
+    seg = seg - seg.mean(); w = seg * np.hanning(len(seg)); F = np.fft.rfft(w, 1 << 17); ac = np.fft.irfft(np.abs(F) ** 2); ac = ac / ac[0]
+    lo, hi = int(SR / 1500), int(SR / 60); k = lo + int(np.argmax(ac[lo:hi] >= 0.9 * ac[lo:hi].max()))
+    while ac[k + 1] > ac[k]: k += 1
+    a, b, c = ac[k - 1], ac[k], ac[k + 1]
+    return SR / (k + 0.5 * (a - c) / (a - 2 * b + c))
+def positions(on):
+    """Labels follow the neck: each string from the open note to fret 22. A repeated pitch is a retake."""
+    takes, s, f = {}, 0, 0
+    for i, (t, p) in enumerate(on):
+        nxt = on[i + 1][0] if i + 1 < len(on) else t + 4.0
+        if s < 6 and p == OPEN[s] + f: key = (s, f); f += 1
+        elif s < 5 and f > 22 and p == OPEN[s + 1]: s += 1; f = 1; key = (s, 0)
+        elif takes and p == OPEN[last[0]] + last[1]: key = last
+        else:
+            if f > 22 and s < 5: s += 1; f = 0
+            if s < 6 and p == OPEN[s] + f: key = (s, f); f += 1
+            else: print('  unplaced label', i, round(t, 2), p); continue
+        last = key
+        if key not in takes or (nxt - t) > takes[key][1] - takes[key][0]: takes[key] = (t, nxt)
+    return takes
+def cut(x, t, nxt, cap, floor_db):
+    a = max(0, int((t - 0.12) * SR)); b = min(len(x), int((nxt - 0.02) * SR)); seg = x[a:b]
+    env = smooth(np.abs(seg), 24)                                   # 0.5 ms
+    w = env[:int(0.32 * SR)]; pk = w.max(); on = int(np.argmax(w > 0.15 * pk))
+    lo = max(0, on - int(0.006 * SR))
+    while on > lo and env[on - 1] > 0.02 * pk and env[on - 1] <= env[on]: on -= 1
+    st = max(0, on - int(0.002 * SR))
+    note = seg[st:st + int(cap * SR)].copy()
+    h = int(0.02 * SR); r = np.sqrt(smooth(note ** 2, h)[::h]); thr = r.max() * 10 ** (floor_db / 20)
+    live = np.where(r > thr)[0]; end = min(len(note), (int(live[-1]) + 3) * h if len(live) else len(note))
+    note = note[:max(end, int(0.25 * SR))]
+    fo = min(len(note) // 3, int(0.06 * SR)); note[-fo:] *= 0.5 * (1 + np.cos(np.linspace(0, np.pi, fo)))
+    fi = int(0.001 * SR); note[:fi] *= np.linspace(0, 1, fi)
+    return note, (a + st) / SR - t
+def rms(v): return float(np.sqrt(np.mean(v ** 2) + 1e-20))
+
+single, tech, out = sys.argv[1], sys.argv[2], sys.argv[3]
+ref = sys.argv[sys.argv.index('--ref') + 1] if '--ref' in sys.argv else None
+target = 0.05
+HEADROOM_DB = 6.0   # stored this much under the level the amps expect; lead.json's gainDb gives it back at play time
+if ref:
+    # the level the amps were voiced for: the old map's loud layer, played at velocity 0.8
+    m = json.load(open(ref + '/electric.json')); lv = []
+    for pi, pt in enumerate(m['parts']):
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f"{ref}/{pt['file']}", '-f', 'f32le', '-ac', '1', '-ar', str(m['sr']), '-'], capture_output=True, check=True).stdout
+        y = np.frombuffer(raw, np.float32); mk = int(np.argmax(np.abs(y[MARK - 3000:MARK + 3000]))) - 3000
+        for z in m['zones']:
+            if z['part'] == pi and z['v'] > 0.6 and not z.get('derived'): s0 = z['start'] + mk; lv.append(rms(y[s0 + 240:s0 + int(0.4 * m['sr'])]))
+    target = float(np.exp(np.mean(np.log(lv)))) * (0.8 / 0.92) ** 1.35
+    print('reference: %d old loud zones, target RMS %.4f (%.1f dBFS)' % (len(lv), target, 20 * np.log10(target)))
+
+sets = [('n', load(f'{single}/audio/directinput/directinput_allsinglenotes.wav'), midi_onsets(f'{single}/midi/midi_allsinglenotes.mid'), 3.5, -58),
+        ('pm', load(f'{tech}/audio/directinput/directinput_PalmMute.wav'), midi_onsets(f'{tech}/midi/midi_PalmMute.mid'), 1.4, -46)]
+parts = [[np.zeros(8192)] for _ in BANDS]; pos = [8192] * len(BANDS)
+for p in parts: p[0][MARK] = 0.8435
+zones, rep = [], {'n': [], 'pm': []}
+for kind, x, on, cap, floor in sets:
+    takes = positions(on); print(kind, 'labels', len(on), 'positions', len(takes))
+    assert len(takes) == 138, 'expected every position'
+    for (s, f), (t, nxt) in sorted(takes.items()):
+        note, lag = cut(x, t, nxt, cap, floor)
+        g = target / rms(note[240:int(0.4 * SR)]) if kind == 'n' else None
+        if kind == 'n': gains = globals().setdefault('GAINS', {}); gains[(s, f)] = g
+        else: g = GAINS[(s, f)] * 1.0                      # a mute keeps its own (lower) level against the plain note
+        if kind == 'pm' and len(note) < 0.15 * SR: print('  no usable mute at string', s, 'fret', f); continue
+        note = note * g * 10 ** (-HEADROOM_DB / 20)
+        midi = OPEN[s] + f; cents = 0.0
+        if kind == 'n':
+            c = 1200 * np.log2(f0(note[int(0.08 * SR):int(0.4 * SR)]) / (440 * 2 ** ((midi - 69) / 12)))
+            cents = float(c) if abs(c) < 40 else 0.0
+        b = next(i for i, (lo, hi) in enumerate(BANDS) if lo <= f <= hi)
+        z = {'lo': midi, 'hi': midi, 'root': midi, 'v': 0.8, 'vlo': 0.0, 'vhi': 1.01, 'part': b, 'start': pos[b], 'len': len(note), 'tune': round(-cents, 1), 'str': s, 'fret': f}
+        if kind == 'pm': z['pm'] = 1
+        zones.append(z); parts[b].append(note); parts[b].append(np.zeros(GAP)); pos[b] += len(note) + GAP
+        rep[kind].append((len(note) / SR, 20 * np.log10(np.abs(note).max()), lag * 1000, cents, 20 * np.log10(g), 20 * np.log10(rms(note[240:int(0.25 * SR)]))))
+# the top of the neck plays a little above its last fret (a bend, an instrument asked for two notes more)
+for z in zones:
+    if z['str'] == 5 and z['fret'] == 22: z['hi'] = 90
+    if z['str'] == 0 and z['fret'] == 0: z['lo'] = 36
+meta = {'format': 'interval-band-inst', 'version': 3, 'name': 'lead', 'mark': MARK, 'sr': SR, 'channels': 1, 'layers': 1, 'velTone': 0.45, 'gainDb': HEADROOM_DB, 'rel': [0.12, 0.08],
+        'bands': BANDS, 'parts': [], 'license': 'CC-BY-4.0',
+        'attribution': 'Guitar-TECHS, player 1 (Ibanez PF300, bridge pickup, direct input): Pedroza, Abreu, Corey and Roman, ICASSP 2025. Every string-and-fret position as a plain note and a palm mute, one take each; cut, level-matched and encoded for Interval.',
+        'source': 'https://zenodo.org/records/14963133', 'zones': zones}
+for i, p in enumerate(parts):
+    y = np.concatenate(p); peak = np.abs(y[8192:]).max()
+    assert peak < 0.98, 'a part would clip: %.2f' % peak
+    f32 = f'{out}/lead-{i}.f32'; y.astype(np.float32).tofile(f32)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', f32, '-c:a', 'libmp3lame', '-b:a', '128k', f'{out}/lead-{i}.mp3'], check=True)
+    os.remove(f32); meta['parts'].append({'file': f'lead-{i}.mp3', 'frames': len(y), 'frets': list(BANDS[i])})
+    print('part %d frets %d-%d: %.0f s, %d KB, peak %.2f' % (i, *BANDS[i], len(y) / SR, os.path.getsize(f'{out}/lead-{i}.mp3') // 1024, peak))
+json.dump(meta, open(f'{out}/lead.json', 'w'), separators=(',', ':'))
+for k, r in rep.items():
+    a = np.array(r); print(k, 'length s: median %.2f min %.2f max %.2f | peak dBFS max %.1f | cut vs label ms median %.0f | cents: median %.1f, |c|>10: %d | gain dB %.1f..%.1f' % (np.median(a[:, 0]), a[:, 0].min(), a[:, 0].max(), a[:, 1].max(), np.median(a[:, 2]), np.median(a[:, 3]), int((np.abs(a[:, 3]) > 10).sum()), a[:, 4].min(), a[:, 4].max()), '| first 250 ms RMS dB median %.1f' % np.median(a[:, 5]), '| shorter than 1 s:', int((a[:, 0] < 1.0).sum()))
+print('total', sum(os.path.getsize(f'{out}/lead-{i}.mp3') for i in range(len(BANDS))) // 1024, 'KB;', len(zones), 'zones')

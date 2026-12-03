@@ -1,0 +1,71 @@
+
+/* =====================================================================
+   Set 4 · spotlight windows, one marker size, sounding on the marker
+   ===================================================================== */
+/* 1 · spotlight: nothing lies over the notes; the light layer shades the page outside the window */
+.iv .udf-board.ivl-lit rect.udf-region:not(#x) {
+  fill-opacity: 0 !important; filter: none !important;
+  stroke: rgba(66, 48, 26, .58) !important; stroke-width: 1px !important; stroke-dasharray: none !important;
+}
+.iv[data-theme=dark] .udf-board.ivl-lit rect.udf-region:not(#x) { stroke: rgba(255, 236, 205, .46) !important; }
+.iv .udf-board.ivl-lit rect.udf-region:is(.t-a, .t-win-a):not(#x) { stroke: var(--iv-a-edge, var(--udf-a)) !important; stroke-width: 1.6px !important; }
+.iv .udf-board.ivl-lit rect.udf-region:is(.t-b, .t-win-b):not(#x) { stroke: var(--udf-b) !important; stroke-width: 1.6px !important; }
+.iv[data-theme=dark] .udf-board.ivl-lit rect.udf-region:is(.t-a, .t-win-a):not(#x) { stroke: var(--udf-a) !important; }
+
+/* 3 · one size: quiet notes are full-size cards that recede by fill, not by shrinking */
+.iv .iv-jam-neck .udf-n:is(.k-ghost, .is-dim) > :is(.udf-n-shape, .udf-n-split):not(#x) { transform: none; }
+.iv :is(.udf, .iv-jam-neck) .udf-n:is(.k-ghost, .is-dim) .udf-n-label:not(#x) { --fw-ls: 1.1; font-weight: 600; }
+.iv :is(.udf, .iv-jam-neck) .udf-n:is(.k-ghost, .is-dim) .udf-n-label:is([data-fw-n="2"], [data-fw-n="3"]):not(#x) { --fw-ls: 1.04; }
+.iv .iv-jam-neck .udf-n:is(.k-ghost, .is-dim) .udf-n-shape { stroke-width: 1.1; stroke-opacity: .72; }
+/* a ghost with no letter (the rest of the scale, outside a position) is an empty socket: same size, no card */
+.iv .udf-board .udf-n.k-ghost[data-label=""]:not(.is-sounding) > .udf-n-shape:not(#x) {
+  fill: transparent !important; stroke: var(--udf-ink3) !important; stroke-opacity: .5 !important; stroke-width: 1px !important; stroke-dasharray: none !important; filter: none !important;
+}
+.iv .udf-board .udf-n.k-ghost.s-sq[data-label=""]:not(.is-sounding) > .udf-n-shape:not(#x) { stroke: var(--udf-tonic) !important; stroke-opacity: .6 !important; }
+.iv[data-theme=dark] .udf-board .udf-n.k-ghost[data-label=""]:not(.is-sounding) > .udf-n-shape:not(#x) { stroke-opacity: .55 !important; }
+
+/* 2 · sounding: an amber halo closes in, quiet faces fill amber, the marker swells and settles */
+.iv .udf-board .udf-n.is-sounding > .udf-n-pulse:not(#x) {
+  display: inline; opacity: 1; fill: none; stroke: var(--fw-live, #D9922E); stroke-width: 2.6;
+  transform-origin: 0 0; animation: fw-halo .42s cubic-bezier(.2, .7, .2, 1) both;
+}
+.iv .udf-board .udf-n.is-sounding .udf-n-ring circle:not(#x) { stroke: var(--fw-live, #D9922E); }
+/* stencil light v1: with the lit layer on, a sounding quiet card keeps its own paper and the lamp does the rest (light
+   through it, or through its cuts); the amber repaint is the no-WebGL stand-in, and an empty outline ghost keeps it */
+.iv .udf-board:not(.ivl-lit) .udf-n.is-sounding:is(.k-ghost, .is-dim, .k-chromatic, .k-target) > .udf-n-shape:not(#x),
+.iv .udf-board.ivl-lit .udf-n.is-sounding.k-ghost[data-label=""] > .udf-n-shape:not(#x) {
+  fill: color-mix(in srgb, var(--fw-live, #D9922E) 46%, #FFF7E8) !important; stroke: var(--fw-live, #D9922E) !important; stroke-opacity: 1 !important; stroke-dasharray: none !important;
+}
+.iv[data-theme=dark] .udf-board:not(.ivl-lit) .udf-n.is-sounding:is(.k-ghost, .is-dim, .k-chromatic, .k-target) > .udf-n-shape:not(#x),
+.iv[data-theme=dark] .udf-board.ivl-lit .udf-n.is-sounding.k-ghost[data-label=""] > .udf-n-shape:not(#x) { fill: var(--fw-live, #E3A24A) !important; }
+.iv .udf-board:not(.ivl-lit) .udf-n.is-sounding:is(.k-ghost, .is-dim, .k-chromatic, .k-target) > .udf-n-label:not(#x) { fill: #2B1B08 !important; }
+.iv .udf-board.ivl-lit .udf-n.is-sounding > :is(.udf-n-shape, .udf-n-split):not(#x) { transform: none; }
+.iv .udf-board.ivl-lit .udf-n.is-sounding > .udf-n-label:not(#x) { transform: scale(var(--fw-ls, 1.1)); }
+.iv .udf-board .udf-n.is-sounding > :is(.udf-n-shape, .udf-n-split, .udf-n-label, .udf-n-ring) { scale: calc(1.08 * var(--fw-pk, 1)); }
+@media (prefers-reduced-motion: no-preference) {
+  .iv .udf-board .udf-n.is-sounding > :is(.udf-n-shape, .udf-n-split, .udf-n-label, .udf-n-ring) { animation: fw-swell .34s cubic-bezier(.2, .7, .2, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iv .udf-board .udf-n.is-sounding > .udf-n-pulse:not(#x) { animation: none; }
+}
+/* press v1: the card under a finger dips the moment it is touched, before its note sounds (the light still waits for
+   the sound); a card carried by a slide rides a little higher; letting go springs it back. gesture.js sets data-press
+   (down · carry · up), which the lit layer does not watch, so a press costs no re-measure. The lit layer sinks the
+   card's shadow to match. Sounding wins over a dip: the note's swell takes over the moment it is heard. */
+@media (prefers-reduced-motion: no-preference) {
+  .iv .udf-board .udf-n[data-press="down"]:not(.is-sounding) > :is(.udf-n-shape, .udf-n-split, .udf-n-label, .udf-n-ring) { scale: .955; }
+  .iv .udf-board .udf-n[data-press="carry"]:not(.is-sounding) > :is(.udf-n-shape, .udf-n-split, .udf-n-label, .udf-n-ring),
+  .iv .udf-board .fw-visit[data-press="carry"] > .fw-visit-in { scale: 1.05; }
+  .iv .udf-board .udf-n[data-press="carry"] { --fw-pk: 1.05; } /* a carried card that sounds swells from its carried height */
+  .iv .udf-board .udf-n[data-press="up"] > :is(.udf-n-shape, .udf-n-split, .udf-n-label, .udf-n-ring),
+  .iv .udf-board .fw-visit[data-press="up"] > .fw-visit-in { transition: scale .2s cubic-bezier(.3, 1.4, .5, 1); }
+}
+/* morph v1: a card arriving in a morph pops in a beat after the others start moving, a little quicker than a card
+   arriving on its own; the faces a morph leaves behind (old faces dissolving, cards leaving) never take a finger */
+.iv .udf-board .udf-n.udf-enter.m-in > * { animation-delay: 50ms; animation-duration: .26s; }
+.iv .udf-board .udf-n.m-was { pointer-events: none; }
+@keyframes fw-halo { from { opacity: 0; transform: scale(1.55); } to { opacity: 1; transform: scale(1); } }
+@keyframes fw-swell { 0% { scale: var(--fw-pk, 1); } 32% { scale: calc(1.17 * var(--fw-pk, 1)); } 100% { scale: calc(1.08 * var(--fw-pk, 1)); } }
+/* marker glass v1.1: on a lit board the sounding card glows from inside, so the closing amber halo is one
+   signal too many; it stays wherever there is no light layer */
+.iv .udf-board.ivl-lit .udf-n.is-sounding > .udf-n-pulse:not(#x) { display: none; animation: none; }

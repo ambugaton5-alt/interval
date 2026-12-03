@@ -1,0 +1,48 @@
+// how often each lick finds a place across 18 tunes: node partner_fit.js <partner.js> [id-prefix,…]
+require(process.argv[2]);
+const { Brain } = globalThis.IVPartner;
+const CH = {
+  blues: { tokens: ['I7','IV7','I7','I7','IV7','IV7','I7','I7','V7','IV7','I7','V7'], mode: 'major', tonicPc: 9 },
+  minorblues: { tokens: ['i7','i7','i7','i7','iv7','iv7','i7','i7','bVI7','V7','i7','V7'], mode: 'minor', tonicPc: 9 },
+  iiVI: { tokens: ['ii7','V7','Imaj7','Imaj7','ii7','V7','Imaj7','VI7'], mode: 'major', tonicPc: 7 },
+  minorii: { tokens: ['iiø7','V7','i7','i7'], mode: 'minor', tonicPc: 9 },
+  harm: { tokens: ['i','iv','V7','i'], mode: 'harmonicMinor', tonicPc: 4 },
+  phryg: { tokens: ['i','bII','i','bII'], mode: 'phrygian', tonicPc: 4 },
+  epic: { tokens: ['i','bVI','bIII','bVII'], mode: 'minor', tonicPc: 4 },
+  pop: { tokens: ['I','V','vi','IV'], mode: 'major', tonicPc: 2 },
+  mixo: { tokens: ['I','bVII','IV','I'], mode: 'mixolydian', tonicPc: 4 },
+  dorian: { tokens: ['i7','IV7','i7','IV7'], mode: 'dorian', tonicPc: 2 },
+  onechord: { tokens: ['I7','I7','I7','I7'], mode: 'mixolydian', tonicPc: 4 },
+  bossa: { tokens: ['Imaj7','VI7','ii7','V7'], mode: 'major', tonicPc: 5 },
+  twostep: { tokens: ['I','IV','I','V7'], mode: 'major', tonicPc: 7 },
+  cadence: { tokens: ['I','IV','V','I'], mode: 'major', tonicPc: 0 },
+  pach: { tokens: ['I','V','vi','iii','IV','I','IV','V'], mode: 'major', tonicPc: 2 },
+  lydian: { tokens: ['I','II','I','II'], mode: 'lydian', tonicPc: 5 },
+  minor: { tokens: ['i7','i7','iv7','v7'], mode: 'minor', tonicPc: 4 },
+  rhythm: { tokens: ['I','vi7','ii7','V7','iii7','VI7','ii7','V7'], mode: 'major', tonicPc: 10 },
+};
+const only = process.argv[3] || '';
+const res = [];
+for (const L of Brain.LEX) {
+  if (only && !only.split(',').some((p) => L.id.startsWith(p))) continue;
+  let tried = 0, got = 0; const where = {};
+  for (const pid of L.styles) {
+    const per = Brain.PERSONAS[pid], inst = Brain.INSTRUMENTS[per.inst];
+    for (const [cid, c] of Object.entries(CH)) {
+      const chart = Brain.buildChart(c);
+      for (let t = 0; t < chart.bars.length; t++) for (const role of ['ask', 'answer']) {
+        const startBeat = t * 4;
+        const pools = new Map();
+        const poolAt = (b) => { const ch = chart.at(startBeat + b); if (!pools.has(ch)) pools.set(ch, Brain.poolFor(chart, ch, per, 3)); return { ch, ...pools.get(ch) }; };
+        // only this lick: patch LEX filter by temporarily giving it the persona alone
+        const save = Brain.LEX.slice(); Brain.LEX.length = 0; Brain.LEX.push(L);
+        tried++;
+        const r = Brain.lexPhrase({ chart, startBeat, beats: 8, from: 0, endAt: 7, role, per, c: 4, inst, center: inst.center, poolAt, rng: Brain.RNG(t + 1), memory: {} });
+        Brain.LEX.length = 0; Brain.LEX.push(...save);
+        if (r) { got++; where[cid] = (where[cid] || 0) + 1; }
+      }
+    }
+  }
+  res.push([L.id, got, tried, Object.keys(where).join(' ')]);
+}
+for (const r of res) console.log(r[0].padEnd(12), String(r[1]).padStart(4) + '/' + String(r[2]).padEnd(5), r[3]);

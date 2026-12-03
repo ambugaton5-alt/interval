@@ -1,0 +1,20 @@
+/* iv-lens-legible v1: outlines printed in ink with a light wash; lines with a paper knock-out */
+.iv g.udf-hull:not(#x){fill:none;stroke:none}
+.iv g.udf-hull > .udf-hull-a{fill:var(--c-ink);fill-opacity:.05;stroke:var(--c-ink-2);stroke-opacity:.7;stroke-width:1.4;stroke-linejoin:round;transition:d .3s ease}
+.iv g.udf-hull.t-home > .udf-hull-a{fill-opacity:.06;stroke:none}
+.iv g.udf-hull:is(.t-chord,.t-sel) > .udf-hull-a{fill-opacity:.07;stroke:var(--c-ink);stroke-opacity:.85;stroke-width:1.6}
+.iv g.udf-hull:is(.t-form,.t-same) > .udf-hull-a{fill-opacity:.035;stroke-dasharray:5 4;stroke-opacity:.65}
+.iv g.udf-hull.t-bend > .udf-hull-a{fill-opacity:.035;stroke-dasharray:1.5 3.5;stroke-linecap:round;stroke-opacity:.85}
+.iv g.udf-hull > .udf-hull-t{font:650 10.5px var(--iv-sans,system-ui,sans-serif);letter-spacing:.06em;text-transform:uppercase;fill:var(--c-ink-2);paint-order:stroke;stroke:var(--udf-board);stroke-width:3.5px;stroke-linejoin:round}
+.iv g.udf-hull:is(.t-chord,.t-sel) > .udf-hull-t{fill:var(--c-ink)}
+.iv[data-theme=dark] g.udf-hull > .udf-hull-a{fill-opacity:.08}
+.iv .udf-link:is(.k-route,.k-octave,.k-spine,.k-voice,.k-corr,.k-double) > .udf-link-a:not(#x){stroke:var(--udf-board);stroke-opacity:.92;stroke-dasharray:none;stroke-width:7;opacity:1}
+.iv .udf-link:is(.k-route,.k-octave,.k-spine,.k-voice,.k-corr,.k-double) > .udf-link-b:not(#x){display:inline;fill:none}
+.iv .udf-link.k-route > .udf-link-b:not(#x){stroke:var(--c-ink);stroke-width:2.4}
+.iv .udf-link.k-voice > .udf-link-b:not(#x){stroke:var(--c-ink);stroke-width:2.2}
+.iv .udf-link.k-corr > .udf-link-b:not(#x){stroke:var(--udf-b);stroke-width:2.2}
+.iv .udf-link.k-octave > .udf-link-b:not(#x){stroke:var(--c-ink-2);stroke-width:2;stroke-dasharray:5 4}
+.iv .udf-link.k-double > .udf-link-b:not(#x){stroke:var(--c-ink-3);stroke-width:1.6;stroke-dasharray:10 6}
+.iv .udf-link.k-spine > .udf-link-b:not(#x){stroke:var(--c-ink-2);stroke-width:2.2;stroke-dasharray:.1 5;stroke-linecap:round}
+.iv .udf-link.k-route > .udf-link-head:not(#x){fill:var(--c-ink)}
+.iv .udf-link.is-dim:not(#x){opacity:.6}

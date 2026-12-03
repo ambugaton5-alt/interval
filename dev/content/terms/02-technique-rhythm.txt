@@ -1,0 +1,588 @@
+# topic technique | Technique
+
+@ fretting-hand | Fretting hand and picking hand
+aka: fretting hand; fretting hands; fret hand; picking hand; picking hands; strumming hand; plucking hand
+rel: fret; alternate-picking; fingerstyle
+read: E28
+s: The hand that presses the strings and the hand that sounds them. Interval says fretting and picking hand rather than left and right, so the words work for left-handed players too.
+
+@ pick | Pick (plectrum)
+aka: plectrum; plectrums; plectra; pick {prev:a,the,your,thin,thick,heavy,light,medium} {!next:and,up,out}; picks {prev:thin,thick,heavy,light}
+rel: alternate-picking; strumming-pattern; fingerstyle
+read: E28
+s: A small plate held between thumb and index finger to strike the strings. Thin picks flex for strumming; thicker ones give control for single notes.
+
+@ alternate-picking | Alternate picking
+aka: alternate picking; alternate-picked; alternate pick
+needs: downstroke
+rel: economy-picking; hybrid-picking; tremolo-picking; three-nps
+read: E28
+s: Down, up, down, up, whatever the strings are doing. The hand keeps an even pendulum, so timing stays steady and speed comes with less effort.
+
+@ economy-picking | Economy and sweep picking
+aka: economy picking; economy-picked; sweep picking; sweep-picked; sweep picked
+needs: alternate-picking
+rel: alternate-picking; arpeggio
+read: E28
+s: Alternate picking, except that a move to the next string in the same direction is one stroke that carries on. Carried across several strings for an arpeggio, it's sweep picking.
+
+@ hybrid-picking | Hybrid picking
+aka: hybrid picking; hybrid-picked; pick and fingers
+rel: fingerstyle; alternate-picking; double-stop
+s: Pick and fingers at once: the pick takes the lower strings while the middle and ring fingers pluck the higher ones. Country players use it for snapping double stops.
+
+@ downstroke | Downstroke and upstroke
+aka: downstroke; downstrokes; upstroke; upstrokes; down-strum; up-strum; downstrum; upstrum
+rel: strumming-pattern; alternate-picking; eighth-note; downpicking
+read: E06
+read[guitar]: B05
+read[ukulele]: u05
+s: A downstroke moves toward the floor, an upstroke back up. Strumming patterns are written in them, and the hand keeps swinging even when a stroke misses the strings.
+
+@ strumming-pattern | Strumming pattern
+aka: strumming pattern; strumming patterns; strum pattern; strum patterns; island strum; old faithful
+needs: downstroke; eighth-note
+rel: missed-strum; downstroke; chuck; groove
+read: B05F
+read[ukulele]: u11
+read[banjo]: bj01
+practice: Strumming | #/practice/strum
+s: A repeating rhythm of down and up strums, usually a bar long. The hand swings down on the beats and up between them; the pattern is just which swings touch the strings.
+x: Down, down-up, up-down-up: one bar of eighths with two strokes missed. Count "1, 2 and, and, 4 and".
+
+@ missed-strum | Missed strum
+aka: missed strum; missed strums; missed stroke; missed strokes; ghost strum; ghost strums
+needs: strumming-pattern
+rel: strumming-pattern; downstroke; rest
+read: B05F
+read[ukulele]: u11
+practice: Strumming: the missed strum | #/practice/strum?level=2
+s: A stroke where the hand keeps moving but skips the strings, so the pattern stays in time. A missed stroke isn't a rest: the strings keep ringing and the arm never stops.
+
+@ chuck | Chuck
+aka: chuck; chucks; chucked; percussive strum; muted strum; muted strums
+needs: strumming-pattern
+rel: muting; backbeat; ghost-note
+hear: @100 C3+E3+G3:1 s:1 C3+E3+G3:1 s:1
+s: A strum that sounds as a dry click instead of a chord, usually on the backbeat. The fretting hand eases its pressure, or the strumming hand lands flat, so nothing rings.
+
+@ fingerstyle | Fingerstyle
+aka: fingerstyle; fingerpicking; finger-picking; fingerpicked; finger picking; finger style
+rel: travis-picking; free-stroke; hybrid-picking
+read: B09F
+read[banjo]: bj01
+s: Plucking with the thumb and fingers instead of a pick. The thumb usually keeps the bass going on the low strings while the fingers take the top ones.
+
+@ travis-picking | Travis picking
+aka: Travis picking; Travis-picking; Travis-picked; Travis style
+needs: fingerstyle
+rel: root-fifth; fingerstyle; syncopation
+hear: @110 C3:0.5 E4:0.5 G3:0.5 C4:0.5 C3:0.5 E4:0.5 G3:0.5 C4:0.5
+read: B09F
+s: A fingerstyle pattern where the thumb alternates between two bass strings on every beat while the fingers pluck notes in between. Named after Merle Travis; it sounds like two players at once.
+
+@ free-stroke | Free stroke and rest stroke
+aka: free stroke; free strokes; rest stroke; rest strokes
+needs: fingerstyle
+rel: fingerstyle; articulation
+read: E06
+s: Two ways to pluck. A free stroke lifts the finger clear of the next string; a rest stroke follows through and comes to rest on it, for a fuller, louder note.
+
+@ hammer-on | Hammer-on
+aka: hammer-on; hammer-ons; hammer on; hammer ons; hammered note; hammered notes; hammering on
+rel: pull-off; slide; legato
+hear: A3:0.5 B3:1.5
+read: B14L
+read[banjo]: bj05
+s: A note sounded by bringing a fretting finger down hard onto the string, with no new pick stroke. The note before keeps the string moving; the finger just shortens it.
+
+@ pull-off | Pull-off
+aka: pull-off; pull-offs; pull off; pull offs; pulling off
+needs: hammer-on
+rel: hammer-on; slide; legato
+hear: B3:0.5 A3:1.5
+read: B14L
+read[banjo]: bj05
+s: The reverse of a hammer-on: flick a fretting finger off the string so a lower note, already held or open, sounds. A slight sideways pluck keeps it as loud as the first note.
+
+@ slide | Slide
+aka: slide {!next:rule,guitar,it,them,the,your,all,each,that,this,one,from,off,along,is,down,up,a,its} {!prev:to}; slides {!next:under,off,from,into,along,a,the}; sliding {!next:the,your,it,all,each,along,from}
+rel: hammer-on; pull-off; legato
+read: B14L
+s: Sound a note, then move the finger along the string to another fret without lifting, keeping the string ringing. Every fret in between sounds briefly, which is the point.
+
+@ legato | Legato
+aka: legato
+rel: staccato; hammer-on; pull-off; articulation
+read: E06
+s: Notes joined smoothly, each carried into the next. On guitar, hammer-ons, pull-offs and slides let a phrase run legato with few pick strokes.
+
+@ staccato | Staccato
+aka: staccato
+rel: legato; articulation; muting
+read: E06
+read[guitar]: B01
+read[ukulele]: u01
+s: Notes cut short, with silence between them. Stop each one by easing the fretting finger's pressure, or by touching the string with the picking hand.
+
+@ articulation | Articulation
+aka: articulation; articulations; articulated
+rel: legato; staccato; accent; muting
+read: E06
+s: How a note starts, lasts and stops: picked or slurred, long or short, accented or plain. The same notes with different articulation are a different part.
+
+@ bend | Bend
+aka: bend {!next:over,as,and,back,slightly,your,the,between,is} {!prev:that,this,b}; bends {!next:as,the,a,its} {!prev:it,that,which,often}; string bend {!prev:b}; string bends {!prev:b}; bending; half-step bend; whole-step bend; pre-bend; bent note; bent notes
+rel: vibrato; blue-note; string-gauge
+read: B14B
+s: Pushing a string across the fret to raise its pitch, usually by a semitone or a whole tone. A good bend lands on a note you can name, and you can check it against the fret that plays it.
+x: Fret 7 on string 3, bend it up, then play fret 9 on the same string: the bend should match.
+
+@ vibrato | Vibrato
+aka: vibrato; vibratos
+needs: bend
+rel: bend; articulation
+read: B14B
+s: A small, regular wobble in pitch on a held note. On guitar it's a tiny bend rocked up and back; its width and speed change its whole character.
+
+@ muting | Muting
+aka: muting; fret-hand muting; fretting-hand muting; damping; damped
+rel: palm-muting; chuck; ghost-note; staccato
+read: E06
+s: Stopping strings from ringing. The fretting hand mutes by touching strings without pressing; the picking hand by resting on them. Muting what you're not playing is most of what makes a part sound clean.
+
+@ palm-muting | Palm muting
+aka: palm muting; palm mute; palm mutes; palm-muted; palm muted; P.M. {cs}
+needs: muting
+rel: muting; power-chord; downstroke; chug
+hear: @120 E2+B2:0.5 E2+B2:0.5 E2+B2:0.5 E2+B2:0.5
+read: E06
+s: Resting the edge of the picking hand on the strings just in front of the bridge while you pick. Notes keep their pitch but lose their ring: the chug of rock rhythm guitar.
+
+@ ghost-note | Ghost note
+aka: ghost note; ghost notes; dead note; dead notes
+needs: muting
+rel: muting; chuck; groove
+read: E06
+s: A muted, pitchless note played for its rhythm: the string damped by the fretting hand and struck anyway. Funk guitar and bass fill the gaps between real notes with them.
+
+@ tremolo-picking | Tremolo picking
+aka: tremolo picking; tremolo-picked; tremolo picked; tremolo {!next:arm,bar,pedal,effect}
+needs: alternate-picking
+rel: alternate-picking; articulation; blast-beat
+read: E06
+s: Picking one note as fast and evenly as you can, so it sounds like a shimmering sustained note. Surf rock and mandolin players live on it.
+
+@ barre | Barre
+aka: barre; barres; barring; barred; partial barre; half barre
+rel: barre-chord; nut; capo
+read: B13
+read[ukulele]: u11
+s: One finger pressed flat across several strings at the same fret, doing the nut's job higher up. Most of the pressure should come from the arm's weight, not from squeezing with the thumb.
+
+@ one-finger-per-fret | One finger per fret
+aka: one finger per fret; one-finger-per-fret
+rel: hand-position; scale-shape; alternate-picking
+read: E28
+s: A fretting habit for scales: each finger takes its own fret, the index on the lowest. The hand stays in one position and the stretches stay small.
+
+@ anchor-finger | Anchor finger
+aka: anchor finger; anchor fingers; pivot finger; pivot fingers; guide finger; guide fingers
+rel: chord-shape; common-tone; open-chord
+read: B03
+read[ukulele]: u04
+practice: Chord changes | #/practice/changes?level=3
+s: A finger that stays on the same string and fret through a chord change, holding the hand's place while the others move. Changes with an anchor are the quickest to learn.
+
+@ calluses | Calluses
+aka: callus; calluses; callouses; callused
+rel: fret; string-gauge
+read: B00
+read[ukulele]: u01
+s: The hard skin that forms on fretting fingertips after a few weeks of regular playing. Until it does, several short sessions a day hurt less than one long one.
+
+@ natural-harmonic | Natural harmonics
+aka: natural harmonic; natural harmonics; harmonics {!prev:the}
+needs: overtone
+rel: overtone; octave; tuning
+s: Bell-like notes made by touching a string very lightly right over the 12th, 7th or 5th fret and plucking, without pressing it down. The 12th-fret harmonic sounds an octave above the open string.
+
+@ dynamics | Dynamics
+aka: dynamics; dynamic range; crescendo; decrescendo; diminuendo
+rel: accent; articulation; texture
+read: E17
+s: How loud or soft the music is, and how that changes. A part played at one volume all the way through loses half its shape.
+
+@ downpicking | Downpicking
+aka: downpicking; downpicked; down-picked; down-picking
+needs: downstroke
+rel: alternate-picking; palm-muting; chug
+read: HV03
+s: Playing every note with a downstroke, even where alternate picking would be easier. Each stroke meets the low string first and with the same weight, which is why punk and thrash rhythm parts sound so even.
+
+@ chug | Chug
+aka: chug; chugs; chugging; chugged
+needs: palm-muting
+rel: palm-muting; power-chord; breakdown
+hear: @132 E2+B2:0.5 E2+B2:0.5 E2+B2:0.5 E2+B2:0.5
+read: HV02
+s: A palm-muted stroke on a low string or power chord, heard more as a thump with a pitch than as a note. Rows of them are the floor that heavy riffs are built on.
+
+@ gallop | Gallop
+aka: gallop; gallops; galloping; galloped; reverse gallop
+needs: palm-muting
+rel: chug; downpicking; tremolo-picking
+hear: @120 E2:0.5 E2:0.25 E2:0.25 E2:0.5 E2:0.25 E2:0.25 E2:0.5 E2:0.25 E2:0.25 E2:0.5 E2:0.25 E2:0.25
+read: HV04
+s: One eighth note and two sixteenths, over and over: long, short-short, picked down, down-up. Two sixteenths and then an eighth is a reverse gallop. The rhythm of classic heavy metal.
+
+@ djent | Djent
+aka: djent
+needs: palm-muting
+rel: polymetre; chug; breakdown
+read: HX-POLY
+s: A word that imitates the sound it names: a tight, bright, heavily muted chug on a very low string. It also names the style built on it, where riffs of odd lengths cycle against a steady 4/4.
+
+# topic rhythm | Rhythm and time
+
+@ beat | Beat (pulse)
+aka: beat {!prev:to,days,sessions,it,that,which,nothing,always} {!next:one,it,them}; beats {!prev:list,it,this,that,which,what,nothing,always,easily,space}; pulse; pulses
+rel: tempo; bar; subdivision; downbeat
+hear: @90 c:1 c:1 c:1 c:1
+read: E04
+read[guitar]: B02
+read[ukulele]: u02
+read[bass]: bs01
+practice: Keep the time | #/practice/keep-time
+s: The steady pulse you tap your foot to. Everything else hangs on it: chords change on beats, and the gaps between beats hold the faster notes.
+
+@ tempo | Tempo (BPM)
+aka: tempo; tempos; tempi; BPM {cs}; bpm {cs}; beats per minute
+needs: beat
+rel: beat; metronome; half-time
+read: E04
+s: How fast the beat goes, counted in beats per minute. At 60 BPM a beat lasts one second; at 120 each lasts half a second.
+
+@ metronome | Metronome
+aka: metronome; metronomes; click track
+needs: tempo
+rel: tempo; beat
+read: E28
+practice: Keep the time | #/practice/keep-time
+s: A click on every beat at a tempo you set. Practice slowly enough to be clean, then raise the tempo a few BPM at a time.
+
+@ bar | Bar (measure)
+aka: bar {!prev:box,tool,tab,nav,search,status,title,scroll,thick,thin,black,heavy,whammy,tremolo} {!next:chord,chords}; bars {!next:chord,chords} {!prev:whammy,tremolo}; measure {prev:a,the,each,every,one,first,last,this,that,per,next}; measures {!prev:it,that,which,this,numbers,number}; bar line; bar lines; barline; barlines
+needs: beat
+rel: time-signature; beat; downbeat; harmonic-rhythm
+read: E04
+read[guitar]: B02
+s: A group of beats, usually four, marked off by bar lines. Counting 1 2 3 4 tells you where you are in the bar; most chord changes land on its first beat.
+
+@ time-signature | Time signature
+aka: time signature; time signatures
+needs: bar; beat
+rel: metre; compound-metre; four-four; three-four
+read: HLS-READING
+s: The two stacked numbers at the start of a piece. The top says how many beats are in a bar, the bottom what kind of note gets the beat: 4/4 is four quarter-note beats.
+
+@ metre | Metre
+aka: metre; metres; meter {!prev:tuner,level}; meters {!prev:level}; duple; triple metre; triple meter; quadruple metre; simple metre; simple time
+needs: beat; bar
+rel: time-signature; compound-metre; odd-metre
+read: E04
+s: How beats group into bars, in twos, threes or fours, and whether each beat splits in two (simple metre) or in three (compound metre).
+
+@ four-four | 4/4 (common time)
+aka: 4/4; common time; four-four; four four
+needs: time-signature
+rel: time-signature; backbeat; three-four
+hear: @100 C:1 c:1 c:1 c:1 C:1 c:1 c:1 c:1
+read: E04
+s: Four beats in a bar, each a quarter note, counted 1 2 3 4. The default metre of rock, pop and most of what you'll play.
+
+@ three-four | 3/4 (waltz time)
+aka: 3/4; waltz time; waltz; waltzes; three-four
+needs: time-signature
+rel: four-four; compound-metre; metre
+hear: @110 C:1 c:1 c:1 C:1 c:1 c:1
+read: B05W
+jam: Waltz groove | #/jam?groove=IL-RH-WALTZ-01
+s: Three beats in a bar, counted 1 2 3, with the weight on 1. Waltzes, many folk songs and Amazing Grace are in three.
+
+@ compound-metre | Compound metre (6/8, 12/8)
+aka: compound metre; compound meter; compound time; 6/8; 12/8; 9/8; six-eight; twelve-eight
+needs: metre; triplet
+rel: three-four; triplet; shuffle
+hear: @66 C:0.333 c:0.333 c:0.334 C:0.333 c:0.333 c:0.334
+read: E04
+jam: 6/8 groove | #/jam?groove=IL-RH-SIX-EIGHT-01
+s: Metre whose beats each split into three. 6/8 is two beats of three eighth notes, 12/8 is four; it lilts where 4/4 marches.
+
+@ odd-metre | Odd metre
+aka: odd metre; odd metres; odd meter; odd meters; odd time; odd time signature; odd time signatures; 5/4; 7/8; 5/8; 7/4; 11/8
+needs: metre
+rel: metre; compound-metre; polymetre
+read: LX-ODDMETER
+jam: Seven-eight groove | #/jam?groove=IL-RH-SEVEN-LONG-FIRST-01
+s: A metre that doesn't divide into equal twos or threes, like 5/4 or 7/8. Nobody counts to seven: it's felt as short and long beats, like 2+2+3.
+
+@ downbeat | Downbeat
+aka: downbeat; downbeats; down beat; down beats
+needs: beat; bar
+rel: offbeat; backbeat; pickup
+read: E04
+s: The first beat of a bar, where the weight falls and most chord changes land. It also means any beat itself, as against the "ands" between beats.
+
+@ offbeat | Offbeat
+aka: offbeat; offbeats; off-beat; off-beats; upbeat {!next:song,songs,mood,tune}; upbeats; the and {!next:also}
+needs: beat; eighth-note
+rel: downbeat; syncopation; backbeat
+hear: @100 c:0.5 C3+E3+G3:0.5 c:0.5 C3+E3+G3:0.5 c:0.5 C3+E3+G3:0.5 c:0.5 C3+E3+G3:0.5
+read: E04
+read[guitar]: B05
+read[ukulele]: u05
+s: The halfway point between two beats, counted "and". The strumming hand takes it with an upstroke; accenting it is what gives reggae and ska their lift.
+
+@ backbeat | Backbeat
+aka: backbeat; backbeats; back beat; back beats
+needs: beat; four-four
+rel: four-four; groove; chuck; skank-beat
+hear: @100 k+h:0.5 h:0.5 s+h:0.5 h:0.5 k+h:0.5 h:0.5 s+h:0.5 h:0.5
+read: E04
+jam: Rock groove | #/jam?groove=IL-RH-SOLID-ROCK-01
+s: Beats 2 and 4 of a 4/4 bar, where the snare hits in most rock, pop and soul. Clapping on 2 and 4 rather than 1 and 3 is the quickest way to sound in the style.
+
+@ subdivision | Subdivision
+aka: subdivision; subdivisions; subdivide; subdivided; subdividing
+needs: beat
+rel: eighth-note; sixteenth-note; triplet
+hear: @80 C:0.5 c:0.5 C:0.5 c:0.5 C:0.25 c:0.25 c:0.25 c:0.25 C:0.25 c:0.25 c:0.25 c:0.25
+read: E04
+read[guitar]: B05
+read[ukulele]: u05
+practice: Strumming: gears | #/practice/strum?level=6
+s: Splitting each beat into equal smaller parts: two eighth notes, three triplets or four sixteenths. Counting the subdivision out loud keeps the fast notes even.
+
+@ quarter-note | Quarter note
+aka: quarter note; quarter notes; crotchet; crotchets
+needs: beat
+rel: half-note; eighth-note; note-value
+hear: @100 C4:1 C4:1 C4:1 C4:1
+read: HLS-READING
+s: A note one beat long in 4/4, counted 1 2 3 4. Two eighth notes or four sixteenths fill the same time.
+
+@ half-note | Half note and whole note
+aka: half note; half notes; whole note; whole notes; minim; minims; semibreve; semibreves
+needs: quarter-note
+rel: quarter-note; note-value; tie
+hear: @100 C4:2 E4:2 G4:4
+read: HLS-READING
+s: A half note lasts two beats in 4/4, and a whole note lasts four, a whole bar. Count through them: the note is still sounding.
+
+@ eighth-note | Eighth note
+aka: eighth note; eighth notes; eighths {!prev:swung,straight}; quaver; quavers
+needs: quarter-note
+rel: subdivision; straight-eighths; swing; sixteenth-note
+hear: @90 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5
+read: B05
+read[ukulele]: u05
+read[bass]: bs03
+practice: Hear the rhythm | #/practice/hear-rhythm?level=1
+s: Half a beat: two to every quarter note, counted "1 and 2 and". The strumming hand goes down on the numbers and up on the "ands".
+
+@ sixteenth-note | Sixteenth note
+aka: sixteenth note; sixteenth notes; sixteenths; semiquaver; semiquavers
+needs: eighth-note
+rel: subdivision; eighth-note; groove
+hear: @80 C4:0.25 C4:0.25 C4:0.25 C4:0.25 C4:0.25 C4:0.25 C4:0.25 C4:0.25
+read: E04.sixteenths.1
+read[guitar]: N13
+practice: Strumming: sixteenths | #/practice/strum?level=4
+s: A quarter of a beat: four to each beat, counted "1 e and a". Strummed down, up, down, up with a hand that never stops.
+
+@ triplet | Triplet
+aka: triplet; triplets; triplet feel; eighth-note triplets
+needs: subdivision
+rel: swing; shuffle; compound-metre
+hear: @80 C4:0.333 C4:0.333 C4:0.334 C4:0.333 C4:0.333 C4:0.334
+read: E04
+practice: Hear the rhythm: triplets | #/practice/hear-rhythm?level=5
+s: Three equal notes in the time of two: a beat split in three instead of two. Count it "1 trip-let, 2 trip-let".
+
+@ dotted-note | Dotted note
+aka: dotted note; dotted notes; dotted quarter; dotted quarters; dotted quarter note; dotted eighth; dotted rhythm; dotted rhythms
+needs: quarter-note
+rel: tie; note-value; syncopation
+hear: @90 C4:1.5 C4:0.5 C4:1.5 C4:0.5
+read: HLS-READING
+s: A dot after a note adds half its length again. A dotted quarter lasts a beat and a half, and usually pairs with an eighth note to fill two beats.
+
+@ tie | Tie
+aka: tie {!next:in,up,together,it,each,them,into} {!prev:to}; ties {!next:them,it,the,together,into,in}; tied note; tied notes
+needs: note-value
+rel: dotted-note; syncopation; anticipation
+read: E04
+s: A curved line joining two notes of the same pitch into one longer note. Play the first and hold it through the second.
+
+@ rest | Rest
+aka: rest {!next:of,the,your,it,on,against,lightly,stroke,strokes,is,are,shifts,can,stays,follows,will,moves,over,gently,and} {!prev:the,at,to,forearm,hand,hands,thumb,finger,fingers,palm,wrist,it,that,which,they,can,will,notes}; rests {!next:on,against,the,its,in} {!prev:singer,player,band,hand,thumb,finger,it,that,which,who,never,song,chord,always,where}; quarter rest; eighth rest; half rest; whole rest
+needs: beat
+rel: missed-strum; note-value; staccato
+read: E04
+read[guitar]: B02
+read[ukulele]: u02
+s: A written silence of a set length. Count through it: the silence is part of the rhythm, and the next note still has to land on time.
+
+@ syncopation | Syncopation
+aka: syncopation; syncopated; syncopate
+needs: offbeat
+rel: offbeat; anticipation; accent; tresillo
+hear: @100 C4:0.5 C4:1 C4:1 C4:1 C4:0.5
+read: E04
+practice: Hear the rhythm: off the beat | #/practice/hear-rhythm?level=4
+s: Putting the weight where the beat isn't: on an "and", or on a note held across a strong beat. It's what gives a rhythm its push.
+
+@ anticipation | Anticipation (push)
+aka: anticipation; anticipations; anticipated; pushed chord; pushed chords; push {prev:a,the}
+needs: offbeat
+rel: syncopation; tie; chord-progression
+read: E15
+practice: Strumming: pushes | #/practice/strum?level=3
+s: A chord or note that arrives just before the beat it belongs to, usually on the "and" before, and holds through. It makes a change sound eager.
+
+@ accent | Accent
+aka: accent; accents; accented; accenting
+rel: dynamics; syncopation; backbeat
+read: E04
+s: A note played louder than those around it. Move the accents and the feel changes, even though every note is the same.
+
+@ swing | Swing
+aka: swing {!next:the,your,it,back,down,up,through,c/e} {!prev:strings,arm,hand,hands,they,pendulum}; swung; swung eighths; swing feel; swing eighths
+needs: eighth-note; triplet
+rel: shuffle; straight-eighths; triplet; groove
+hear: @120 C4:0.67 C4:0.33 C4:0.67 C4:0.33 C4:0.67 C4:0.33 C4:1
+read: E16
+jam: Swing groove | #/jam?groove=IL-RH-RIDE-SWING-01
+practice: Strumming: shuffle | #/practice/strum?level=5
+s: Eighth notes played long-short, the first of each pair taking about two thirds of the beat. Jazz and blues swing; most rock and pop is straight.
+
+@ shuffle | Shuffle
+aka: shuffle {!next:the,them}; shuffles; shuffle feel; shuffle rhythm
+needs: swing
+rel: swing; triplet; twelve-bar-blues
+hear: @100 A2+E3:0.67 A2+E3:0.33 A2+F#3:0.67 A2+F#3:0.33 A2+E3:0.67 A2+E3:0.33 A2+F#3:0.67 A2+F#3:0.33
+read: E04
+read[guitar]: B13B
+jam: Shuffle blues | #/jam/lib:blues12?key=A&mode=major&groove=IL-RH-EIGHTH-SHUFFLE-01
+practice: Strumming: shuffle | #/practice/strum?level=5
+s: A heavy, rolling swing: each beat a triplet with its middle note left out, long-short, long-short. The default groove of the blues.
+
+@ straight-eighths | Straight eighths
+aka: straight eighths; straight eighth notes; straight feel; straight time
+needs: eighth-note
+rel: swing; eighth-note
+hear: @120 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:1
+read: E04
+jam: Straight groove | #/jam?groove=IL-RH-STRAIGHT-01
+s: Eighth notes split exactly in half, both the same length. Most rock, pop and folk is straight; jazz and blues swing.
+
+@ groove | Groove
+aka: groove {!next:library,builder}; grooves; pocket; in the pocket
+rel: backbeat; swing; subdivision; ghost-note
+read: E16
+jam: Jam | #/jam
+s: The feel a band locks into: the pattern, plus the small choices of timing and weight that make people move. Two players can hit the same notes and not share a groove.
+
+@ count-in | Count-in
+aka: count-in {prev:a,the,your,each,one-bar,two-bar}; count-ins
+needs: tempo
+rel: tempo; bar; pickup
+read: E17
+s: A bar counted aloud before the music starts, "one, two, three, four", so everyone begins together and at the same tempo.
+
+@ pickup | Pickup (anacrusis)
+aka: pickup {prev:a,two-note,one-note,three-note} {!next:selector,switch}; pickup notes; pickup bar; pick-up bar; anacrusis
+needs: downbeat
+rel: downbeat; phrase; bar
+read: E04
+skipin: E30
+s: Notes that come before the first full bar and lead into its downbeat. "Happy Birthday" starts with a two-note pickup.
+
+@ fill | Fill
+aka: fill {!next:in,the,a,it,out,up,gaps,space} {!prev:to}; fills {!next:in,the,everything,about,up,out,gaps,space,it,more,them}; drum fill; drum fills
+rel: phrase; turnaround; groove
+read: E15
+s: A short break from the pattern at the end of a phrase, often from the drums, that tells everyone a change is coming.
+
+@ half-time | Half-time and double-time
+aka: half-time; half time {!prev:at}; double-time; double time; half-time feel; double-time feel
+needs: backbeat
+rel: backbeat; tempo; groove; breakdown
+jam: Half-time groove | #/jam?groove=IL-RH-BROAD-HALF-01
+s: Half-time moves the snare to beat 3, so the music feels half as fast at the same tempo. Double-time is the reverse: the band plays as if the tempo doubled while the chords move as before.
+
+@ polyrhythm | Polyrhythm
+aka: polyrhythm; polyrhythms; polyrhythmic; three against two; 3 against 2; cross-rhythm; cross-rhythms; hemiola
+needs: subdivision
+rel: polymetre; triplet; compound-metre
+hear: @60 C3+G4:0.333 G4:0.167 C3:0.166 G4:0.334 C3+G4:0.333 G4:0.167 C3:0.166 G4:0.334
+read: LX-POLY
+s: Two different even divisions of the same span at once, like three against two. Both start together at the bar line; the pulses inside don't line up.
+
+@ polymetre | Polymetre
+aka: polymetre; polymeter; polymetres; polymetric
+needs: metre
+rel: polyrhythm; odd-metre; ostinato
+read: LX-POLY
+s: Two loops of different lengths running over the same pulse, like a three-beat riff over four-beat bars. They drift apart and line up again every twelve beats.
+
+@ harmonic-rhythm | Harmonic rhythm
+aka: harmonic rhythm; harmonic rhythms
+needs: chord-progression
+rel: chord-progression; bar; song-form
+read: E04
+s: How often the chords change: once a bar, twice a bar, every two bars. Changing it is one of the easiest ways to make a section feel different.
+
+@ tresillo | 3-3-2 (tresillo)
+aka: 3-3-2; 3+3+2; tresillo; 3–3–2
+needs: eighth-note
+rel: syncopation; groove; backbeat
+hear: @100 C3:1.5 C3:1.5 C3:1
+read: B05
+read[ukulele]: u05
+read[bass]: bs04
+s: A bar of eight eighth notes grouped 3 + 3 + 2, with hits on 1, the "and" of 2, and 4. It sits under a great deal of pop, Latin and rock, and under many kick-drum and bass patterns.
+
+@ skank-beat | Skank beat
+aka: skank beat; skank beats; thrash beat
+needs: backbeat
+rel: blast-beat; d-beat; double-kick
+read: HX-DRUMS
+s: A rock beat at double speed: kick on every beat, snare on every off-beat. The engine of thrash and fast punk, and the slower ancestor of the blast beat.
+
+@ d-beat | D-beat
+aka: D-beat; D-beats; d-beat
+needs: backbeat
+rel: skank-beat; blast-beat
+read: HX-DRUMS
+s: The hardcore punk drum beat named after the band Discharge: snare on two and four, kick on one, the “and” of two and the “and” of three, under a wash of cymbal.
+
+@ blast-beat | Blast beat
+aka: blast beat; blast beats; blastbeat; blastbeats
+rel: skank-beat; double-kick; tremolo-picking
+read: HX-DRUMS
+s: Kick and snare alternating as fast as the drummer can play them, usually with a cymbal on every kick. At speed it is less a groove than a texture: extreme metal’s wall of drums.
+
+@ double-kick | Double kick
+aka: double kick; double-kick; double kick drum; double bass drum; double bass drums; double bass pedal
+rel: blast-beat; gallop; skank-beat
+read: HX-DRUMS
+s: Two bass drums, or one with a pedal for each foot, so the kick can play a steady stream of sixteenth notes. Metal guitar parts are often written to match it note for note.
+
+@ breakdown | Breakdown
+aka: breakdown; breakdowns
+needs: half-time
+rel: half-time; chug; djent
+read: HV06
+s: The part of a heavy song where the drums drop to half-time and the guitars play only where the kick does, on one or two low notes. The tempo stays the same and the weight doubles.

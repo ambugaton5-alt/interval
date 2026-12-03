@@ -1,0 +1,28 @@
+"""rAF storm check: callbacks run per frame (callbacks in one frame share a timestamp) during Call and answer.
+Usage: rafstorm.py port persona seconds width height [vanish]"""
+import sys, json
+from playwright.sync_api import sync_playwright
+port, persona, secs, W, H = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5])
+INIT = r"""
+try{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.lit.governor','off')}catch(e){}
+window.__per = new Map(); window.__maxPer = 0; window.__hist = [];
+const raf = window.requestAnimationFrame;
+window.requestAnimationFrame = function (cb) { return raf.call(window, (t) => { const n = (window.__per.get(t) || 0) + 1; window.__per.set(t, n); if (n > window.__maxPer) window.__maxPer = n; if (window.__per.size > 600) { const k = window.__per.keys().next().value; window.__hist.push(window.__per.get(k)); window.__per.delete(k); } return cb(t); }); };
+"""
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
+    ctx=b.new_context(viewport={"width":W,"height":H},device_scale_factor=1)
+    ctx.add_init_script(INIT); pg=ctx.new_page()
+    pg.goto(f"http://127.0.0.1:{port}/index.html#/practice/call-answer"); pg.wait_for_timeout(4000)
+    pg.evaluate(f"""()=>{{const c=document.querySelector('[data-k="pa-per:{persona}"]'); c&&c.click()}}"""); pg.wait_for_timeout(300)
+    pg.evaluate("""()=>{const g=document.querySelector('[data-k="pa-go"]'); g&&g.click()}""")
+    if len(sys.argv)>6 and sys.argv[6]=='vanish':
+        # a sounding marker leaves the board while its light is still up (what a ghost note does when it stops sounding)
+        # a marker that is only drawn while it sounds leaves the board 150 ms after it lights (its light still up)
+        pg.evaluate("""() => { new MutationObserver((ms) => { for (const m of ms) { const g = m.target; if (g.matches && g.matches('g.udf-n.is-sounding') && !g.__gone) { g.__gone = 1; setTimeout(() => g.remove(), 150); } } }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] }); }""")
+    out=[]
+    for i in range(secs//5):
+        pg.wait_for_timeout(5000)
+        out.append(pg.evaluate("(() => { const v=[...window.__hist, ...window.__per.values()]; const r = {max: window.__maxPer, last: v.slice(-40)}; window.__hist=[]; window.__maxPer=0; window.__per=new Map(); return r; })()"))
+    b.close()
+for i,o in enumerate(out): print(f"{(i+1)*5:>3}s: max callbacks in one frame {o['max']:>4}  recent {o['last'][-12:]}")

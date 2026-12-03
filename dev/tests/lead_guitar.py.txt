@@ -1,0 +1,140 @@
+"""The partner's sound, three checks in one file (the artifact is near its 512-file limit).
+  offline: every string-and-fret position plays its own recording, a ghost note plays the palm mute of that position,
+           fret bands are fetched on demand (at most three held), and a band that has not arrived falls back to a
+           retuned neighbour while it is fetched.
+  live:    in the real page, Call and answer plays the new instrument at the frets the screen lights, with no note
+           dropped and only the fret bands in use fetched.
+  room:    one room v1: the partner's room is the band engine's own reverb. The engine's code (from the built page) is
+           run beside the partner's on an impulse: the first 30 ms identical, the decay time within 3%, the level
+           within 0.2 dB once the partner's trim is applied; the lead's send waits 22 ms; the output ceiling is the
+           band's.
+All serve the build from a local server (the amp worklet needs one).
+    python3 -I lead_guitar.py <build dir>                              # offline
+    python3 -I lead_guitar.py <build dir> live [persona] [seconds]     # live (blues, 34 s)
+    python3 -I lead_guitar.py <build dir> room
+A tests folder may come first, as run_all passes it."""
+import sys, os, json, subprocess, time
+from playwright.sync_api import sync_playwright
+args = sys.argv[1:]
+if len(args) >= 2 and os.path.isdir(args[1]): args = args[1:]
+app = args[0]; LIVE = len(args) > 1 and args[1] == 'live'; ROOM = len(args) > 1 and args[1] == 'room'
+persona = args[2] if len(args) > 2 else 'blues'; secs = int(args[3]) if len(args) > 3 else 34
+CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
+JS = """async () => {
+  await new Promise((res, rej) => { if (window.IVPartner) return res(); const s = document.createElement('script'); s.src = 'partner.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  const { Voices } = window.IVPartner, ctx = new OfflineAudioContext(2, 48000, 48000), o = {};
+  Voices.attach(ctx);
+  const V = await Voices.voice('lead', { tone: 'lead' }), rec = V.rec, held = () => rec.bufs.filter(Boolean).length;
+  const plain = rec.meta.zones.filter((z) => !z.pm), pm = rec.meta.zones.filter((z) => z.pm);
+  o.name = rec.meta.name; o.plain = plain.length; o.positions = new Set(plain.map((z) => z.str + ':' + z.fret)).size; o.mutes = pm.length; o.heldAtStart = held();
+  const a4 = Voices.pickZone({ pos: 7 }, rec, {}, 69); o.handFret = a4 && a4.fret;
+  const hi = Voices.pickZone({ pos: 13 }, rec, {}, 69); o.farLoaded = !!(hi && rec.bufs[hi.part]);
+  let wrong = 0, mutesOk = 0; o.maxHeld = 0;
+  for (let b = 0; b < rec.meta.bands.length; b++) {
+    await rec.need(b);
+    for (const z of rec.meta.zones) if (z.part === b) { const got = Voices.pickZone({ pos: 7 }, rec, { fret: z.fret, ghost: !!z.pm }, z.root); if (z.pm) { if (got === z) mutesOk++; } else if (got !== z) wrong++; }
+    o.maxHeld = Math.max(o.maxHeld, held());
+  }
+  o.wrong = wrong; o.mutesOk = mutesOk; o.band0Dropped = !rec.bufs[0];
+  // only the top of the neck is in: a low note still sounds (a retuned note beats a hole in the phrase) and its band is fetched
+  const far = Voices.pickZone({ pos: 2 }, rec, { fret: 1 }, 41); o.farFallback = far ? { loaded: !!rec.bufs[far.part], off: Math.abs(far.root - 41) } : null;
+  await rec.need(0); o.fetched = !!rec.bufs[0];
+  // the usual case: the band next door is in, so the stand-in is the same pitch elsewhere or a close neighbour
+  const fb = Voices.pickZone({ pos: 9 }, rec, { fret: 9 }, 59); o.fallback = fb ? { loaded: !!rec.bufs[fb.part], off: Math.abs(fb.root - 59), own: fb.fret === 9 } : null;
+  await rec.need(2); o.heldAtEnd = held();
+  return o;
+}"""
+LIVE_JS = """()=>{ const G = window.IVPartner && window.IVPartner.Voices.graph, o = [];
+          for (const k of Object.keys((G && G.voices) || {})) { const V = G.voices[k]; if (V.rec) o.push({ key: k, name: V.rec.meta.name, banded: !!V.rec.banded, tally: V.rec.tally || null, held: V.rec.bufs.filter(Boolean).length }); }
+          return o; }"""
+ROOM_JS = """async () => {
+  await new Promise((res, rej) => { if (window.IVPartner) return res(); const s = document.createElement('script'); s.src = 'partner.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  const src = window.__ENGINE_SRC, SRATE = 48000, { Voices } = window.IVPartner;
+  const grab = (head) => { const i = src.search(new RegExp(head.replace(/ /g, '\\\\s*').replace('class\\\\s*', 'class\\\\s+').replace('const\\\\s*', 'const\\\\s+'))); if (i < 0) throw new Error('engine has no ' + head); let d = 0; for (let j = src.indexOf('{', i); j < src.length; j++) { if (src[j] === '{') d++; else if (src[j] === '}') { d--; if (!d) return src.slice(i, j + 1); } } };
+  const E = new Function(`const SR = ${SRATE}, TAU = Math.PI * 2, BLOCK = 128; const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);\\n` + grab('class Biquad') + '\\nconst bq = (type, f, q, db) => new Biquad().set(type, f, q, db);\\n' + grab('class DrumRoom') + '\\n' + grab('const REVERBS =') + ';\\n' + grab('class Fdn') + '\\nreturn { Fdn };')();
+  const ctx = { sampleRate: SRATE, createBuffer: (c, n) => { const ch = [new Float32Array(n), new Float32Array(n)]; return { duration: n / SRATE, length: n, getChannelData: (i) => ch[i] }; } };
+  const en = (x) => 10 * Math.log10(x.reduce((a, v) => a + v * v, 0));
+  const rt = (x) => { const e = new Float64Array(x.length); let a = 0; for (let i = x.length - 1; i >= 0; i--) { a += x[i] * x[i]; e[i] = a; } const t = (db) => { const th = e[0] * Math.pow(10, db / 10); let i = 0; while (i < e.length && e[i] > th) i++; return i / SRATE; }; return (t(-25) - t(-5)) * 3; };
+  const rows = [];
+  for (const [type, amt] of [['room', 0.35], ['plate', 0.35], ['hall', 0.35], ['room', 0.3]]) {
+    const b = Voices.bandRoom(ctx, type, amt), n = b.length, pl = b.getChannelData(0), pr = b.getChannelData(1), F = new E.Fdn(); F.setType(type, amt);
+    const el = new Float32Array(n), er = new Float32Array(n), iL = new Float32Array(128), iR = new Float32Array(128), oL = new Float32Array(128), oR = new Float32Array(128);
+    for (let o = 0; o < n; o += 128) { iL.fill(0); iR.fill(0); if (!o) { iL[0] = 1; iR[0] = 1; } oL.fill(0); oR.fill(0); const m = Math.min(128, n - o); F.process(iL, iR, oL, oR, m, 1); el.set(oL.subarray(0, m), o); er.set(oR.subarray(0, m), o); }
+    let early = 0; for (let i = 0; i < 0.03 * SRATE; i++) early = Math.max(early, Math.abs(el[i] - pl[i]), Math.abs(er[i] - pr[i]));
+    const trim = 20 * Math.log10(Voices.roomWet(amt, type) / (0.45 + amt * 0.8));
+    rows.push({ type, amt, early, rtE: rt(el), rtP: rt(pl), dL: en(pl) + trim - en(el), dR: en(pr) + trim - en(er) });
+  }
+  const oac = new OfflineAudioContext(2, 4800, 48000); Voices.attach(oac); const G = Voices.graph, wet0 = G.verbOut.gain.value, len0 = G.verb.buffer.duration;
+  Voices.setRoom('plate', 0.35);
+  return { rows, pre: G.verbPre.delayTime.value, ceiling: 0.98 * G.limOut.gain.value, normalize: G.verb.normalize, wet0, len0, wet1: G.verbOut.gain.value, len1: G.verb.buffer.duration };
+}"""
+port = 8700 + os.getpid() % 100
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1', '--directory', app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+BASE = f'http://localhost:{port}/'; ok = True; errs = []; got = []
+def check(name, cond, seen=''):
+    global ok; ok = ok and bool(cond); print(('ok   ' if cond else 'FAIL ') + name, '' if cond else seen)
+try:
+    with sync_playwright() as p:
+        if not LIVE:
+            b = p.chromium.launch(executable_path=CHROME); page = b.new_page()
+            page.on('pageerror', lambda e: errs.append(str(e)[:200]))
+            page.goto(BASE + 'index.html', wait_until='load'); r = page.evaluate(ROOM_JS if ROOM else JS); b.close()
+        else:
+            b = p.chromium.launch(executable_path=CHROME, args=['--autoplay-policy=no-user-gesture-required'])
+            ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+            ctx.add_init_script("try{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.lit.governor','off')}catch(e){}")
+            page = ctx.new_page()
+            page.on('pageerror', lambda e: errs.append(str(e)[:300]))
+            page.on('response', lambda x: 'inst/' in x.url and x.status == 200 and got.append(x.url.split('inst/')[1]))
+            page.goto(BASE + 'index.html#/practice', wait_until='load'); page.wait_for_timeout(2500)
+            page.evaluate("()=>{const a=[...document.querySelectorAll('a,button')].find(x=>/call and answer/i.test(x.textContent)); a&&a.click()}"); page.wait_for_timeout(2000)
+            page.evaluate(f"()=>{{const b=document.querySelector('[data-k=\"pa-per:{persona}\"]'); b&&b.click()}}"); page.wait_for_timeout(600)
+            page.evaluate("()=>{const b=document.querySelector('[data-k=\"pa-go\"]'); b&&b.click()}")
+            page.wait_for_timeout(secs * 1000)
+            r = page.evaluate(LIVE_JS)
+            room = page.evaluate("()=>{const G=window.IVPartner.Voices.graph, s=window.IntervalBand.transport.song; return {key: G && G.roomKey, want: s ? (s.reverb || 'room') + ':' + Math.round((s.room == null ? 0.35 : s.room) * 20) : null}}")
+            b.close()
+    if ROOM:
+        for x in r['rows']:
+            tag = f"{x['type']} {x['amt']}"
+            check(f'{tag}: the first 30 ms are the engine\'s own', x['early'] < 1e-6, x)
+            check(f'{tag}: the same decay time (within 3%)', abs(x['rtP'] - x['rtE']) <= 0.03 * x['rtE'], x)
+            check(f'{tag}: the same level (within 0.2 dB)', abs(x['dL']) <= 0.2 and abs(x['dR']) <= 0.2, x)
+        check('the convolver plays the impulse at its own level', r['normalize'] is False, r)
+        check("the lead's send waits 22 ms longer than the band's", abs(r['pre'] - 0.022) < 1e-6, r)
+        check("the output ceiling is the band's (-1.3 dBFS, within 0.2)", abs(20 * __import__('math').log10(r['ceiling']) + 1.3) <= 0.2, r)
+        check('setRoom changes the room and its level', r['len1'] > r['len0'] * 1.5 and r['wet1'] != r['wet0'], r)
+    elif not LIVE:
+        check('the new instrument loads', r['name'] == 'lead', r)
+        check('138 positions, one recording each', r['plain'] == 138 and r['positions'] == 138, r)
+        check('a palm mute for all but one position', r['mutes'] == 137, r)
+        check('only the default fret band is decoded at first', r['heldAtStart'] == 1, r)
+        check('with no fret given, A4 is played where the hand is (fret 5)', r['handFret'] == 5, r)
+        check('a far position sounds at once from a decoded note', r['farLoaded'], r)
+        check('every position plays its own recording', r['wrong'] == 0, r)
+        check('a ghost note plays the palm mute of its position', r['mutesOk'] == 137, r)
+        check('at most three fret bands are held', r['maxHeld'] <= 3 and r['heldAtEnd'] <= 3 and r['band0Dropped'], r)
+        check('with only far bands in, a note still sounds (within an octave)', r['farFallback'] and r['farFallback']['loaded'] and r['farFallback']['off'] <= 12, r)
+        check('with a nearby band in, the stand-in is within a few semitones', r['fallback'] and r['fallback']['loaded'] and not r['fallback']['own'] and r['fallback']['off'] <= 5, r)
+        check('and is fetched', r['fetched'], r)
+    else:
+        lead = [v for v in r if v['name'] == 'lead']
+        t = {'own': 0, 'off': 0, 'near': 0, 'alt': 0, 'none': 0, **((lead[0]['tally'] if lead else None) or {})}
+        n = sum(t.get(k, 0) for k in ('own', 'off', 'near', 'alt', 'none')); bands = sorted({x for x in got if x.startswith('lead-')})   # the band's rhythm guitars still fetch electric-*
+        print(json.dumps({'voices': r, 'fetched': sorted(set(got))}))
+        check('the partner plays the new instrument', len(lead) == 1, r)
+        check('it played notes', n >= 8, t)
+        check('no note was dropped', t['none'] == 0, t)
+        check('every note the screen lights sounds at that fret', t['own'] >= 8 and t['off'] == 0, t)
+        check('a note off the lit box is played where the hand is, and stand-ins are rare (one in ten at most)', n and t['alt'] / n <= 0.1, t)
+        check('at most three fret bands are held', lead and lead[0]['held'] <= 3, r)
+        plain_b = [f for f in bands if not f.startswith('lead-takes')]; take_b = [f for f in bands if f.startswith('lead-takes-')]
+        check('only the fret bands in use are fetched (three at most)', 1 <= len(plain_b) <= 3, bands)
+        # lead guitar v5: the player's own takes for the same frets (and the one part of bends), and they are played
+        check('the takes for those frets are fetched too (as many bands at most, and the bends)', 1 <= len(take_b) <= len(plain_b) + 1, bands)
+        check('notes in a line play the player\'s own takes (a third of the notes at least)', t.get('run', 0) + t.get('vib', 0) + t.get('bend', 0) >= n / 3, t)
+        check('the lead is in the room the band is in', room['key'] and room['key'] == room['want'], room)
+    check('no page errors', not errs, errs)
+finally:
+    srv.terminate()
+print('LEAD_GUITAR' + ('_LIVE' if LIVE else '_ROOM' if ROOM else ''), 'PASS' if ok else 'FAIL'); sys.exit(0 if ok else 1)

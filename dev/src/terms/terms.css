@@ -1,0 +1,73 @@
+/* terms v1: the dotted term link, the card, Library › Terms. Canon: dev/design/TERMS.md and CUT_PAPER.md.
+   A term in text is printed matter, so it stays ink: a dotted underline says "there is a short explanation here",
+   the convention readers know from <abbr>. Nothing glows. The card is a sheet (it floats, so it takes the sheet sprite). */
+.iv-term{color:inherit;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-thickness:1.5px;
+  text-decoration-color:color-mix(in srgb,var(--c-ink-3,currentColor) 85%,transparent);text-underline-offset:.24em;
+  text-decoration-skip-ink:auto;cursor:pointer;border-radius:3px;-webkit-tap-highlight-color:transparent}
+.iv-term:hover{text-decoration-style:solid;text-decoration-color:var(--c-ink-2,currentColor)}
+.iv-term[aria-expanded=true]{text-decoration-style:solid;text-decoration-color:var(--c-ink,currentColor);
+  background:color-mix(in srgb,var(--c-sunken,transparent) 70%,transparent)}
+.iv-term:focus-visible{outline:2px solid var(--iv-focus);outline-offset:2px}
+html[data-terms=off] .iv-term:not(.iv-term-card .iv-term):not(.iv-terms-index .iv-term){text-decoration:none;cursor:auto;pointer-events:none;background:none}
+html[data-terms=off] .iv-mk.iv-term > span{text-decoration:none}
+
+/* the neck's legend: each mark's words open its term */
+.iv-mk.iv-term{text-decoration:none;color:inherit;border-radius:6px}
+.iv-mk.iv-term > span:last-child{text-decoration-line:underline;text-decoration-style:dotted;text-decoration-thickness:1.2px;
+  text-decoration-color:color-mix(in srgb,var(--c-ink-3,currentColor) 85%,transparent);text-underline-offset:.24em}
+.iv-mk.iv-term:hover > span:last-child,.iv-mk.iv-term[aria-expanded=true] > span:last-child{text-decoration-style:solid}
+.iv-mk.iv-term[aria-expanded=true]{background:none}
+
+/* the card */
+.iv-term-card{position:fixed;z-index:70;box-sizing:border-box;width:min(380px,calc(100vw - 20px));max-height:72vh;overflow:auto;
+  overscroll-behavior:contain;padding:10px 16px 6px;border-radius:18px;color:var(--c-ink,var(--iv-ink));
+  background:var(--c-surface,var(--iv-surface));text-align:left;
+  opacity:0;transform:translateY(4px);transition:opacity .14s ease-out,transform .14s ease-out;touch-action:pan-y}
+.iv-term-card.is-in{opacity:1;transform:none}
+.iv[data-motion=reduce] .iv-term-card{transition:none}
+@media (prefers-reduced-motion:reduce){.iv-term-card{transition:none}}
+.iv .iv-term-card:not(#cp):not(#cq):not(#cr){border:0 solid transparent;background-color:var(--c-surface);background-image:var(--cp-tooth);
+  background-blend-mode:soft-light;background-size:240px 240px;box-shadow:var(--cp-edge);--cp-laid:0 0 #0000;--cp-lift:0 0 #0000;
+  --cp-float:0 0 #0000;--cp-well:0 0 #0000;border-image-source:var(--cp-bi-sheet);border-image-slice:128;border-image-width:64px;
+  border-image-outset:44px;border-image-repeat:stretch}
+.iv-term-top{display:flex;align-items:center;gap:6px;min-height:44px;margin:0 -8px 2px -6px}
+.iv-term-topic{flex:1;min-width:0;padding-left:6px;color:var(--c-ink-3,var(--iv-ink-3))}
+.iv-term-back + .iv-term-topic{padding-left:0}
+.iv-term-top .iv-btn{min-height:36px;min-width:36px}
+.iv-term-title{margin:0 0 6px;font-size:var(--iv-t-h3, 20px);line-height:1.2;font-weight:600;letter-spacing:-.012em;text-wrap:balance}
+.iv-term-title:focus{outline:none}
+.iv-term-title:focus-visible{outline:2px solid var(--iv-focus);outline-offset:3px;border-radius:4px}
+.iv-term-s{margin:0 0 10px;font-size:var(--iv-t-m, 15px);line-height:1.55;text-wrap:pretty}
+.iv-term-try{margin:0 0 10px;font-size:var(--iv-t-k, 14px);line-height:1.5;color:var(--c-ink-2,var(--iv-ink-2))}
+.iv-term-try-h{font-weight:600;color:var(--c-ink,var(--iv-ink))}
+.iv-term-top .iv-term-hear{min-width:0;margin-right:2px}
+.iv-term-hear[aria-busy=true]{opacity:.7}
+.iv-term-rel{margin:0 0 6px;font-size:var(--iv-t-k, 14px);line-height:1.7;color:var(--c-ink-3,var(--iv-ink-3))}
+.iv-term-rel-h{margin-right:8px;font-size:var(--iv-t-s, 13px);font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--c-ink-3,var(--iv-ink-3))}
+.iv-term-rel .iv-term{color:var(--c-ink,var(--iv-ink))}
+.iv-term-card .iv-handoff{margin:10px 0 0;padding-top:4px;gap:0 16px}
+.iv-term-card .iv-ho-i{min-height:44px;font-size:var(--iv-t-k, 14px)}
+.iv-term-card[data-dock=bottom]{max-height:min(66vh,520px)}
+
+/* Library › Terms */
+.iv-terms-filter{margin:6px 0 4px}
+.iv-terms-filter input{box-sizing:border-box;width:100%;min-height:44px;padding:0 14px;border-radius:10px;font:inherit;font-size:16px;color:inherit}
+.iv-terms-status{min-height:1.4em;margin:4px 2px 6px;font-size:var(--iv-t-k, 14px);color:var(--c-ink-2,var(--iv-ink-2))}
+.iv-terms-jump{margin:4px 0 18px}
+.iv-terms-jump a.iv-lx-chip{text-decoration:none;white-space:nowrap}
+.iv-terms-topic{margin:0 0 22px;scroll-margin-top:12px}
+.iv-terms-topic[hidden],.iv-terms-row[hidden]{display:none}
+.iv-terms-topic h2{display:flex;align-items:baseline;gap:10px;margin:0 0 6px;font-size:var(--iv-t-l, 18px)}
+.iv-terms-n{font-size:var(--iv-t-s, 13px);font-weight:500;color:var(--c-ink-3,var(--iv-ink-3))}
+.iv-terms-topic dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.iv-terms-row{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;padding:9px 0;border-top:1px solid var(--iv-rule)}
+.iv-terms-row dt{margin:0;font-size:var(--iv-t-m, 15px);font-weight:600}
+.iv-terms-row dd{margin:0;font-size:var(--iv-t-k, 14px);line-height:1.45;color:var(--c-ink-2,var(--iv-ink-2))}
+.iv-terms-name{display:inline-block;padding:2px 0}
+@media (min-width:760px){
+  .iv-terms-row{grid-template-columns:minmax(150px,32%) minmax(0,1fr);gap:16px;align-items:baseline}
+}
+
+/* the Library shelf's way in */
+.iv-terms-foot{margin:22px 2px 8px;padding-top:14px;border-top:1px solid var(--iv-rule);font-size:var(--iv-t-m, 15px);color:var(--c-ink-2,var(--iv-ink-2))}
+.iv-terms-foot a{font-weight:600}

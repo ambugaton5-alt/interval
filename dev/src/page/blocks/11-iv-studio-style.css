@@ -1,0 +1,212 @@
+
+/* Interval · Studio — Band's builder in Fieldwork materials */
+.iv .ivst {
+  --st-verse: #2F4BA8; --st-chorus: #D99A1E; --st-bridge: #B5305A; --st-intro: #6B7F4A; --st-other: #5D6B86;
+  --st-on-chorus: #2A2110;
+  --st-home: #4A64A0; --st-home-t: #E6EAF3;
+  --st-away: #6A8A42; --st-away-t: #E8EEDC;
+  --st-tens: #C4572F; --st-tens-t: #F6E1D6;
+  --st-ink: var(--iv-ink); --st-ink-2: var(--iv-ink-2); --st-ink-3: var(--iv-ink-3);
+  --st-line: var(--iv-line); --st-rule: var(--iv-rule);
+  --st-key: var(--fw-key, var(--iv-raised)); --st-key-edge: var(--fw-key-edge, var(--iv-line));
+  --st-live: var(--fw-live, #D9922E);
+  font-family: var(--iv-sans, system-ui, sans-serif);
+  color: var(--st-ink);
+}
+.iv[data-theme=dark] .ivst {
+  --st-verse: #5F79CF; --st-chorus: #E0AD4A; --st-bridge: #CF5F80; --st-intro: #8DA36A; --st-other: #8490A9;
+  --st-on-chorus: #1D170B;
+  --st-home: #8FA6DD; --st-home-t: rgba(111, 138, 214, .17);
+  --st-away: #A3BD7E; --st-away-t: rgba(141, 163, 106, .17);
+  --st-tens: #E2876A; --st-tens-t: rgba(226, 114, 91, .17);
+}
+.iv .ivst *, .iv .ivst-sheet * { box-sizing: border-box; }
+.iv .ivst button, .iv .ivst input, .iv .ivst select { font: inherit; color: inherit; }
+.iv .ivst button { cursor: pointer; }
+.iv .ivst :focus-visible, .iv .ivst-sheet :focus-visible { outline: 2.5px solid var(--iv-focus); outline-offset: 2px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-ic { width: 18px; height: 18px; flex: 0 0 auto; }
+.iv :is(.ivst, .ivst-sheet) .ivst-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.iv :is(.ivst, .ivst-sheet) .ivst-spread { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.iv :is(.ivst, .ivst-sheet) .ivst-muted { color: var(--st-ink-3); font-size: var(--iv-t-s); }
+.ivst.ivst-head { margin: 2px 0 10px; }
+
+/* settings chips */
+.iv :is(.ivst, .ivst-sheet) .ivst-settings { display: flex; gap: 8px; margin: 2px 0 12px; overflow-x: auto; scrollbar-width: none; padding: 2px 1px 4px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-settings::-webkit-scrollbar { display: none; }
+.iv :is(.ivst, .ivst-sheet) .ivst-chip { flex: 0 0 auto; border: 1px solid var(--st-key-edge); background: var(--st-key); border-radius: 999px; padding: 6px 14px; display: inline-flex; align-items: baseline; gap: 6px; box-shadow: 0 1px 0 rgba(31, 42, 58, .06); }
+.iv :is(.ivst, .ivst-sheet) .ivst-chip b { font-weight: 650; font-size: var(--iv-t-m); }
+.iv :is(.ivst, .ivst-sheet) .ivst-chip span { color: var(--st-ink-3); font-size: var(--iv-t-s); }
+.iv :is(.ivst, .ivst-sheet) .ivst-chip:active { box-shadow: var(--fw-key-press, inset 0 2px 3px rgba(0, 0, 0, .2)); transform: translateY(1px); }
+
+/* song map: one block per section, as wide as it is long, as tall as it is loud */
+.iv :is(.ivst, .ivst-sheet) .ivst-mapwrap { position: relative; }
+.iv :is(.ivst, .ivst-sheet) .ivst-map { position: relative; display: flex; align-items: flex-end; gap: 4px; height: 112px; overflow-x: auto; overflow-y: hidden; padding: 4px 2px 8px; scrollbar-width: thin; }
+.iv :is(.ivst, .ivst-sheet) .ivst-blk { position: relative; flex: 0 0 auto; border: 0; border-radius: 9px 9px 3px 3px; color: #fff; text-align: left; padding: 7px 9px; display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-x;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -2px 0 rgba(0, 0, 0, .16), 0 1px 0 rgba(31, 42, 58, .12); transition: transform .12s cubic-bezier(.2, .7, .2, 1), box-shadow .12s; }
+.iv :is(.ivst, .ivst-sheet) .ivst-blk::after { content: ''; position: absolute; inset: 0; background: var(--fw-grain, none); opacity: .18; mix-blend-mode: multiply; pointer-events: none; }
+.iv :is(.ivst, .ivst-sheet) .ivst-blk:active { transform: translateY(1px); }
+.iv :is(.ivst, .ivst-sheet) .ivst-blk.is-lift { z-index: 3; box-shadow: 0 10px 24px rgba(29, 36, 51, .35); opacity: .94; cursor: grabbing; transition: none; }
+.iv :is(.ivst, .ivst-sheet) .ivst-blk .ivst-nm { font-weight: 650; font-size: var(--iv-t-k); line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; position: relative; }
+.iv :is(.ivst, .ivst-sheet) .ivst-blk .ivst-ct { font-size: var(--iv-t-xs); opacity: .85; white-space: nowrap; position: relative; }
+.iv :is(.ivst, .ivst-sheet) .ivst-blk.is-sel { outline: 3px solid var(--st-ink); outline-offset: 2px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-blk.is-now::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--st-live); }
+.iv :is(.ivst, .ivst-sheet) .ivst-blk.t-verse { background: var(--st-verse); }
+.iv :is(.ivst, .ivst-sheet) .ivst-blk.t-chorus { background: var(--st-chorus); color: var(--st-on-chorus); }
+.iv :is(.ivst, .ivst-sheet) .ivst-blk.t-bridge { background: var(--st-bridge); }
+.iv :is(.ivst, .ivst-sheet) .ivst-blk.t-intro { background: var(--st-intro); }
+.iv :is(.ivst, .ivst-sheet) .ivst-blk.t-other { background: var(--st-other); }
+.iv :is(.ivst, .ivst-sheet) .ivst-blk.is-muted { opacity: .5; }
+.iv :is(.ivst, .ivst-sheet) .ivst-add { flex: 0 0 52px; height: 52px; align-self: flex-end; border: 1.5px dashed var(--st-ink-3); background: transparent; border-radius: 9px; color: var(--st-ink-2); display: grid; place-items: center; }
+.iv :is(.ivst, .ivst-sheet) .ivst-drop { display: none; position: absolute; bottom: 8px; top: 4px; width: 3px; border-radius: 2px; background: var(--st-ink); pointer-events: none; z-index: 4; }
+.iv :is(.ivst, .ivst-sheet) .ivst-legend { font-size: var(--iv-t-s); color: var(--st-ink-3); margin: 2px 2px 0; }
+
+/* panels */
+.iv :is(.ivst, .ivst-sheet) .ivst-panel { background: var(--iv-surface); border: 1px solid var(--st-line); border-radius: 14px; padding: 16px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-panel h2 { font: 400 21px/1.2 var(--iv-serif, Georgia, serif); margin: 0; }
+.iv :is(.ivst, .ivst-sheet) .ivst-sec { border-top: 5px solid var(--st-other); }
+.iv :is(.ivst, .ivst-sheet) .ivst-sec.t-verse { border-top-color: var(--st-verse); }
+.iv :is(.ivst, .ivst-sheet) .ivst-sec.t-chorus { border-top-color: var(--st-chorus); }
+.iv :is(.ivst, .ivst-sheet) .ivst-sec.t-bridge { border-top-color: var(--st-bridge); }
+.iv :is(.ivst, .ivst-sheet) .ivst-sec.t-intro { border-top-color: var(--st-intro); }
+.iv :is(.ivst, .ivst-sheet) .ivst-sechead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: -4px -4px 0; }
+.iv :is(.ivst, .ivst-sheet) .ivst-secname { font: 400 24px/1.1 var(--iv-serif, Georgia, serif); border: 1px solid transparent; background: transparent; border-radius: 8px; padding: 4px 6px; max-width: 240px; min-width: 0; }
+.iv :is(.ivst, .ivst-sheet) .ivst-secname:hover, .iv :is(.ivst, .ivst-sheet) .ivst-secname:focus { border-color: var(--st-line); background: var(--iv-paper); }
+.iv :is(.ivst, .ivst-sheet) .ivst-pill { border: 1px solid var(--st-key-edge); background: var(--st-key); border-radius: 999px; height: 36px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; font-size: var(--iv-t-k); box-shadow: 0 1px 0 rgba(31, 42, 58, .06); }
+.iv :is(.ivst, .ivst-sheet) .ivst-pill:active { box-shadow: var(--fw-key-press, inset 0 2px 3px rgba(0, 0, 0, .2)); }
+.iv :is(.ivst, .ivst-sheet) .ivst-pill.is-on { background: var(--st-live); border-color: var(--st-live); color: #24180A; }
+.iv :is(.ivst, .ivst-sheet) .ivst-round { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--st-key-edge); background: var(--st-key); display: inline-grid; place-items: center; padding: 0; }
+.iv :is(.ivst, .ivst-sheet) .ivst-seccontrols { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-stepper { display: inline-flex; align-items: center; border: 1px solid var(--st-key-edge); border-radius: 999px; overflow: hidden; background: var(--st-key); }
+.iv :is(.ivst, .ivst-sheet) .ivst-stepper button { border: 0; background: transparent; width: 36px; height: 36px; font-size: var(--iv-t-l); }
+.iv :is(.ivst, .ivst-sheet) .ivst-stepper button:active { background: var(--iv-sunken); }
+.iv :is(.ivst, .ivst-sheet) .ivst-stepper output { min-width: 66px; text-align: center; font-size: var(--iv-t-k); font-variant-numeric: tabular-nums; }
+.iv :is(.ivst, .ivst-sheet) .ivst-energywrap { display: flex; align-items: center; gap: 8px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-energy { display: inline-flex; align-items: flex-end; gap: 3px; height: 34px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-energy button { width: 26px; border: 1px solid var(--st-key-edge); background: var(--st-key); border-radius: 4px 4px 2px 2px; padding: 0; }
+.iv :is(.ivst, .ivst-sheet) .ivst-energy button.is-on { background: var(--st-ink); border-color: var(--st-ink); }
+.iv :is(.ivst, .ivst-sheet) .ivst-energylabel { font-size: var(--iv-t-s); color: var(--st-ink-2); min-width: 54px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-beatrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-beatlbl { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; font-size: var(--iv-t-k); color: var(--st-ink-2); }
+.iv :is(.ivst, .ivst-sheet) .ivst-beatrow select { flex: 1 1 200px; }
+.iv .ivst select { appearance: none; -webkit-appearance: none; border: 1px solid var(--st-key-edge); background: var(--st-key) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237c8394' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center / 11px 8px; border-radius: 10px; padding: 8px 30px 8px 11px; max-width: 100%; min-height: 38px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-toggles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-tog { border: 1px solid var(--st-key-edge); background: var(--st-key); border-radius: 999px; padding: 5px 12px; font-size: var(--iv-t-s); display: inline-flex; align-items: center; gap: 5px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-tog .ivst-ic { width: 16px; height: 16px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-tog[aria-pressed='true'] { background: var(--st-ink); color: var(--iv-paper); border-color: var(--st-ink); }
+.iv :is(.ivst, .ivst-sheet) .ivst-tog[aria-pressed='false'] { color: var(--st-ink-3); text-decoration: line-through; text-decoration-thickness: 1px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-tog.is-plain[aria-pressed='false'] { text-decoration: none; }
+.iv :is(.ivst, .ivst-sheet) .ivst-tog:disabled { opacity: .4; cursor: default; }
+.iv :is(.ivst, .ivst-sheet) .ivst-tog.is-small { padding: 3px 10px; font-size: var(--iv-t-s); }
+
+/* the chord chart: four bars a line, ruled like a lead sheet, tinted by what each chord does */
+.iv :is(.ivst, .ivst-sheet) .ivst-chart { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--st-ink); border-bottom: 2px solid var(--st-ink); margin: 14px 0 12px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-bar { position: relative; min-height: 72px; border-left: 1px solid var(--st-ink); border-bottom: 1px solid var(--st-rule); display: flex; }
+.iv :is(.ivst, .ivst-sheet) .ivst-chart .ivst-bar:nth-child(4n) { border-right: 1px solid var(--st-ink); }
+.iv :is(.ivst, .ivst-sheet) .ivst-chart .ivst-bar:last-child { border-right: 1px solid var(--st-ink); }
+.iv :is(.ivst, .ivst-sheet) .ivst-half { flex: 1; border: 0; background: transparent; padding: 8px 8px 6px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; border-radius: 0; min-width: 0; }
+.iv :is(.ivst, .ivst-sheet) .ivst-half + .ivst-half { border-left: 1px dotted var(--st-line); }
+.iv :is(.ivst, .ivst-sheet) .ivst-half .ivst-cn { font-weight: 650; font-size: var(--iv-t-xl); line-height: 1; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iv :is(.ivst, .ivst-sheet) .ivst-half .ivst-rn { font: italic 400 13px var(--iv-serif, Georgia, serif); color: var(--st-ink-3); padding-bottom: 6px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-half.is-split .ivst-cn { font-size: var(--iv-t-l); }
+.iv :is(.ivst, .ivst-sheet) .ivst-half.r-home { background: var(--st-home-t); }
+.iv :is(.ivst, .ivst-sheet) .ivst-half.r-away { background: var(--st-away-t); }
+.iv :is(.ivst, .ivst-sheet) .ivst-half.r-tension { background: var(--st-tens-t); }
+.iv :is(.ivst, .ivst-sheet) .ivst-bar.is-cont .ivst-half { background: transparent; }
+.iv :is(.ivst, .ivst-sheet) .ivst-bar.is-cont .ivst-cn { color: var(--st-ink-3); font-weight: 400; }
+.iv :is(.ivst, .ivst-sheet) .ivst-half.is-borrowed { background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(29, 36, 51, .07) 6px 7px); }
+.iv :is(.ivst, .ivst-sheet) .ivst-half.is-sel { box-shadow: inset 0 0 0 2.5px var(--st-ink); }
+.iv :is(.ivst, .ivst-sheet) .ivst-bar.is-now::before { content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 4px; background: var(--st-live); z-index: 1; }
+.iv :is(.ivst, .ivst-sheet) .ivst-bno { position: absolute; top: 3px; right: 6px; font-size: var(--iv-t-xs); color: var(--st-ink-3); font-variant-numeric: tabular-nums; }
+.iv :is(.ivst, .ivst-sheet) .ivst-beats { position: absolute; left: 8px; bottom: 5px; display: flex; gap: 3px; pointer-events: none; }
+.iv :is(.ivst, .ivst-sheet) .ivst-beats i { width: 5px; height: 5px; border-radius: 50%; }
+.iv :is(.ivst, .ivst-sheet) .ivst-bar.is-now .ivst-beats i { background: rgba(29, 36, 51, .18); }
+.iv :is(.ivst, .ivst-sheet) .ivst-rolelegend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--iv-t-s); color: var(--st-ink-3); margin: -4px 0 12px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-rolelegend span { display: inline-flex; align-items: center; gap: 5px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-rolelegend i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--st-line); }
+.iv :is(.ivst, .ivst-sheet) .ivst-rolelegend .r-home i { background: var(--st-home-t); }
+.iv :is(.ivst, .ivst-sheet) .ivst-rolelegend .r-away i { background: var(--st-away-t); }
+.iv :is(.ivst, .ivst-sheet) .ivst-rolelegend .r-tension i { background: var(--st-tens-t); }
+.iv :is(.ivst, .ivst-sheet) .ivst-rolelegend .is-borrowed i { background: repeating-linear-gradient(135deg, transparent 0 3px, var(--st-line) 3px 4px); }
+
+/* chord keys: the key's seven chords, numbered, edged in their role */
+.iv :is(.ivst, .ivst-sheet) .ivst-keys { margin-top: 4px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-trayhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: var(--iv-t-s); }
+.iv :is(.ivst, .ivst-sheet) .ivst-where b { font-weight: 650; font-size: var(--iv-t-k); }
+.iv :is(.ivst, .ivst-sheet) .ivst-palette { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-palette.is-borrowed { margin-top: 6px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-pc { position: relative; border: 1px solid var(--st-key-edge); background: var(--st-key); border-radius: 10px; padding: 8px 2px 6px; display: flex; flex-direction: column; align-items: center; gap: 1px; border-bottom-width: 4px; min-height: 56px; justify-content: center; touch-action: manipulation;
+  box-shadow: 0 1px 0 rgba(31, 42, 58, .06); transition: transform .06s, box-shadow .06s; }
+.iv :is(.ivst, .ivst-sheet) .ivst-pc:active { transform: translateY(1px); box-shadow: var(--fw-key-press, inset 0 2px 3px rgba(0, 0, 0, .2)); }
+.iv :is(.ivst, .ivst-sheet) .ivst-pc.r-home { border-bottom-color: var(--st-home); }
+.iv :is(.ivst, .ivst-sheet) .ivst-pc.r-away { border-bottom-color: var(--st-away); }
+.iv :is(.ivst, .ivst-sheet) .ivst-pc.r-tension { border-bottom-color: var(--st-tens); }
+.iv :is(.ivst, .ivst-sheet) .ivst-pc.is-cur { border-color: var(--st-ink); box-shadow: inset 0 0 0 1.5px var(--st-ink); }
+.iv :is(.ivst, .ivst-sheet) .ivst-palette.is-borrowed .ivst-pc { background: transparent; border-style: dashed; }
+.iv :is(.ivst, .ivst-sheet) .ivst-pc .ivst-cn { font-weight: 650; font-size: var(--iv-t-l); line-height: 1.1; }
+.iv :is(.ivst, .ivst-sheet) .ivst-pc .ivst-rn { font: italic 400 12px var(--iv-serif, Georgia, serif); color: var(--st-ink-3); }
+.iv :is(.ivst, .ivst-sheet) .ivst-pc kbd { position: absolute; top: 3px; right: 5px; font: 10px var(--iv-sans, system-ui); color: var(--st-ink-3); opacity: .7; border: 0; background: none; padding: 0; }
+@media (hover: none) { .iv :is(.ivst, .ivst-sheet) .ivst-pc kbd { display: none; } }
+.iv :is(.ivst, .ivst-sheet) .ivst-modswrap { margin-top: 6px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-subh { font-size: var(--iv-t-s); color: var(--st-ink-2); margin: 14px 0 6px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-mods { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-mods select { min-height: 32px; padding-top: 5px; padding-bottom: 5px; border-radius: 999px; font-size: var(--iv-t-s); }
+.iv :is(.ivst, .ivst-sheet) .ivst-librow { margin-top: 12px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-btn { border: 1px solid var(--st-key-edge); background: var(--st-key); border-radius: 999px; padding: 8px 16px; display: inline-flex; align-items: center; gap: 6px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-btn.is-primary { background: var(--st-ink); color: var(--iv-paper); border-color: var(--st-ink); }
+.iv :is(.ivst, .ivst-sheet) .ivst-link { border: 0; background: transparent; color: var(--iv-b); font-size: var(--iv-t-s); padding: 4px 2px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+/* the band */
+.iv :is(.ivst, .ivst-sheet) .ivst-inst { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--st-rule); align-items: center; }
+.iv :is(.ivst, .ivst-sheet) .ivst-band .ivst-spread + .ivst-inst { border-top: 0; }
+.iv :is(.ivst, .ivst-sheet) .ivst-inst .ivst-nm { font-weight: 650; font-size: var(--iv-t-m); display: inline-flex; align-items: center; gap: 8px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-inst.is-off .ivst-nm, .iv :is(.ivst, .ivst-sheet) .ivst-inst.is-off .ivst-ctl, .iv :is(.ivst, .ivst-sheet) .ivst-inst.is-off .ivst-vol { opacity: .45; }
+.iv :is(.ivst, .ivst-sheet) .ivst-inst .ivst-ctl { display: flex; flex-wrap: wrap; gap: 6px; grid-column: 1 / -1; }
+.iv :is(.ivst, .ivst-sheet) .ivst-inst .ivst-ctl select { flex: 1 1 140px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-switch { appearance: none; -webkit-appearance: none; width: 42px; height: 25px; border-radius: 999px; background: var(--st-line); position: relative; border: 0; margin: 0; transition: background .15s; box-shadow: var(--fw-tray, inset 0 1px 2px rgba(0, 0, 0, .2)); cursor: pointer; }
+.iv :is(.ivst, .ivst-sheet) .ivst-switch::after { content: ''; position: absolute; left: 3px; top: 3px; width: 19px; height: 19px; border-radius: 50%; background: var(--iv-raised); box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: left .15s; }
+.iv :is(.ivst, .ivst-sheet) .ivst-switch:checked { background: var(--iv-ok); }
+.iv :is(.ivst, .ivst-sheet) .ivst-switch:checked::after { left: 20px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-vol { display: flex; align-items: center; gap: 10px; grid-column: 1 / -1; font-size: var(--iv-t-s); color: var(--st-ink-3); }
+.iv :is(.ivst, .ivst-sheet) .ivst-vol input[type=range] { flex: 1; accent-color: var(--st-ink); }
+.iv :is(.ivst, .ivst-sheet) .ivst-seg { display: inline-flex; border: 1px solid var(--st-key-edge); border-radius: 999px; overflow: hidden; background: var(--st-key); }
+.iv :is(.ivst, .ivst-sheet) .ivst-seg button { border: 0; background: transparent; padding: 6px 13px; font-size: var(--iv-t-s); }
+.iv :is(.ivst, .ivst-sheet) .ivst-seg button[aria-pressed='true'] { background: var(--st-ink); color: var(--iv-paper); }
+.iv :is(.ivst, .ivst-sheet) .ivst-fieldrow { display: grid; grid-template-columns: 130px 1fr; align-items: center; gap: 10px; font-size: var(--iv-t-k); color: var(--st-ink-2); margin: 6px 0; }
+
+/* sheets */
+.iv dialog.ivst-sheet { border: 0; padding: 0; border-radius: 18px; max-width: 560px; width: calc(100% - 24px); background: var(--iv-surface); color: var(--iv-ink); box-shadow: var(--iv-shadow-lg); font-family: var(--iv-sans, system-ui); }
+.iv dialog.ivst-sheet::backdrop { background: var(--iv-scrim); }
+.iv .ivst-sheet-in { padding: 18px; max-height: 80vh; overflow: auto; }
+.iv .ivst-sheet h3 { font: 400 22px var(--iv-serif, Georgia, serif); margin: 0 0 12px; }
+.iv .ivst-sheet-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.iv .ivst-sheet .ivst-btn { border: 1px solid var(--iv-line); background: var(--fw-key, var(--iv-raised)); border-radius: 999px; padding: 8px 18px; font: inherit; color: inherit; }
+.iv .ivst-sheet .ivst-btn.is-primary { background: var(--iv-ink); color: var(--iv-paper); border-color: var(--iv-ink); }
+.iv :is(.ivst, .ivst-sheet) .ivst-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-opt { text-align: left; padding: 10px 12px; border: 1px solid var(--iv-line); background: var(--fw-key, var(--iv-raised)); border-radius: 10px; font: inherit; color: inherit; cursor: pointer; }
+.iv :is(.ivst, .ivst-sheet) .ivst-opt b { display: block; font-weight: 650; font-size: var(--iv-t-m); }
+.iv :is(.ivst, .ivst-sheet) .ivst-opt span { font-size: var(--iv-t-s); opacity: .75; }
+.iv :is(.ivst, .ivst-sheet) .ivst-opt[aria-pressed='true'] { background: var(--iv-ink); color: var(--iv-paper); border-color: var(--iv-ink); }
+.iv :is(.ivst, .ivst-sheet) .ivst-menu { display: flex; flex-direction: column; gap: 2px; }
+.iv :is(.ivst, .ivst-sheet) .ivst-menu > button { text-align: left; border: 0; background: transparent; padding: 11px 10px; border-radius: 10px; font: inherit; color: inherit; cursor: pointer; }
+.iv :is(.ivst, .ivst-sheet) .ivst-menu > button:hover { background: var(--iv-sunken); }
+.iv :is(.ivst, .ivst-sheet) .ivst-menu > button:disabled { opacity: .4; cursor: default; }
+.iv :is(.ivst, .ivst-sheet) .ivst-menu hr { border: 0; border-top: 1px solid var(--iv-rule); margin: 6px 0; }
+.iv :is(.ivst, .ivst-sheet) .ivst-parts { padding: 6px 10px 8px; border-top: 1px solid var(--iv-rule); border-bottom: 1px solid var(--iv-rule); margin: 4px 0; }
+.iv :is(.ivst, .ivst-sheet) .ivst-parts select { width: 100%; }
+.iv .ivst-sheet .ivst-muted { color: var(--iv-ink-3); font-size: var(--iv-t-s); margin-top: 10px; }
+.iv .ivst-sheet .ivst-vol { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--iv-ink-2); }
+
+@media (max-width: 560px) {
+  .iv :is(.ivst, .ivst-sheet) .ivst-panel { padding: 14px 12px; }
+  .iv :is(.ivst, .ivst-sheet) .ivst-palette { gap: 4px; }
+  .iv :is(.ivst, .ivst-sheet) .ivst-pc .ivst-cn { font-size: var(--iv-t-m); }
+  .iv :is(.ivst, .ivst-sheet) .ivst-pc .ivst-rn { font-size: var(--iv-t-xs); }
+  .iv :is(.ivst, .ivst-sheet) .ivst-half .ivst-cn { font-size: var(--iv-t-l); }
+  .iv :is(.ivst, .ivst-sheet) .ivst-half.is-split .ivst-cn { font-size: var(--iv-t-k); }
+  .iv :is(.ivst, .ivst-sheet) .ivst-secname { font-size: var(--iv-t-h3); max-width: 160px; }
+  .iv :is(.ivst, .ivst-sheet) .ivst-energy button { width: 22px; }
+  .iv :is(.ivst, .ivst-sheet) .ivst-seccontrols { gap: 12px; }
+  .iv :is(.ivst, .ivst-sheet) .ivst-hide-xs { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) { .iv .ivst *, .iv .ivst-sheet * { transition: none !important; } }
+

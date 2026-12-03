@@ -1,0 +1,74 @@
+
+/* iv-contract v1 */
+/* state and chrome never borrow the root's red */
+.udf-tab.is-on .udf-tab-ico:not(#x),.udf-octtable tr.is-sel th:not(#x),.iv-dock-owner:not(#x),.iv-continue .iv-ico:not(#x),
+.iv-pr-drill:hover>.iv-ico:last-child:not(#x),.iv-varlink .iv-ico:not(#x),.iv-pathnav-next .iv-kicker:not(#x){color:var(--c-ink)}
+.udf-miss:not(#x),.iv-badge.is-edited:not(#x),.iv-pr-fb.is-miss .iv-ico:not(#x){color:var(--c-ink-2)}
+.udf-hull:not(#x){stroke:var(--c-ink-2)}
+.iv-btn.is-primary:not(#x),.iv-btn.is-ink:not(#x){background:var(--c-ink);border-color:var(--c-ink);color:var(--c-paper)}
+.iv-range:not(#x){accent-color:var(--c-ink)}
+.iv-beat.is-on:not(#x){background:var(--c-ink)}
+.iv-path-item.is-next .iv-path-n:not(#x){border-color:var(--c-ink);color:var(--c-ink)}
+.iv-prose a:not(#x){text-decoration-color:var(--c-ink-3)}
+.iv-prose a:hover:not(#x){text-decoration-color:var(--c-ink)}
+.iv .iv-prose blockquote:not(#x),.iv .iv-article blockquote:not(#x){border-left-color:var(--c-line)}
+.iv-prose blockquote strong:not(#x){color:var(--c-ink)}
+.iv-jam-bar.is-now button:not(#x){border-color:var(--c-ink);box-shadow:0 0 0 1px var(--c-ink)}
+/* a variant chip: hover only where there is a mouse (a tap left it stuck on phones); open is solid ink, and wins */
+@media (hover:hover){.iv-varlink:not([aria-expanded="true"]):hover:not(#x){background:var(--c-sunken)}}
+.iv .iv-varlink[aria-expanded="true"]:not(#x){background:var(--c-ink);color:var(--c-paper)}
+.iv .iv-varlink[aria-expanded="true"] .iv-ico:not(#x){color:var(--c-paper)}
+/* practice: right is solid ink with a tick, wrong is struck through; never red-versus-green */
+.iv-pr-note.is-wrong:not(#x),.iv-pr-choices .is-wrong:not(#x){background:var(--c-sunken);border-color:var(--c-ink-3);color:var(--c-ink-2);text-decoration:line-through;text-decoration-thickness:2px}
+.iv-pr-pip.is-miss:not(#x){background:var(--c-line)}
+.iv-ig-guess.is-miss:not(#x){color:var(--c-ink-2)}
+/* selection is ink */
+.iv .iv-ig-chip.is-on:not(#x){background:var(--c-ink);border-color:var(--c-ink);color:var(--c-paper)}
+/* two sets (Compare's positions, Intervals' two notes, Jam's next chord): hollow first, solid second, half when shared */
+.udf-n:is(.t-a,.t-ab):not(.k-tonic):not(.s-hex):not(#x) .udf-n-shape{fill:var(--c-raised);stroke:var(--c-ink);stroke-width:2.2;paint-order:normal}
+.udf-n.t-a:not(.k-tonic):not(.s-hex):not(#x) .udf-n-label{fill:var(--c-ink)}
+.udf-n.t-b:not(.k-tonic):not(.s-hex):not(#x) .udf-n-shape{fill:var(--c-ink);stroke:var(--c-ink)}
+.udf-n.t-b:not(.k-tonic):not(.s-hex):not(#x) .udf-n-label{fill:var(--c-paper)}
+.udf-n-split:not(#x){fill:var(--c-ink)}
+/* one light v1: two shapes compared (Compare, CAGED vs 3NPS, Modes, the next position, voice leading) speak the marker
+   table, not a private code. A note in both is an ordinary mark; a note in only one is "the note that differs", the
+   blue hexagon: filled for the first (the one you picked), outlined for the one it is compared with. The old half-and-
+   half card cut every numeral in two. Roots stay squares, filled or outlined the same way. */
+.udf-n.s-hex.p-a:not(.k-tonic):not(#x):not(#y) .udf-n-shape{fill:var(--c-char);stroke:var(--c-char);stroke-width:1.4}
+.udf-n.s-hex.p-a:not(.k-tonic):not(#x):not(#y) .udf-n-label{fill:var(--udf-b-ink,#fff);stroke:none}
+.udf-n.s-hex.p-b:not(.k-tonic):not(#x):not(#y) .udf-n-shape{fill:var(--c-raised);stroke:var(--c-char);stroke-width:2.2;paint-order:normal}
+.udf-n.s-hex.p-b:not(.k-tonic):not(#x):not(#y) .udf-n-label{fill:var(--c-char);stroke:none}
+.udf-n.k-tonic.p-a:not(#x):not(#y) .udf-n-shape,.udf-n.k-tonic.p-ab:not(#x):not(#y) .udf-n-shape{fill:var(--c-root);stroke:var(--c-root)}
+.udf-n.k-tonic.p-a:not(#x):not(#y) .udf-n-label,.udf-n.k-tonic.p-ab:not(#x):not(#y) .udf-n-label{fill:#fff;stroke:none}
+.udf-n.k-tonic.p-b:not(#x):not(#y) .udf-n-shape{fill:var(--c-raised);stroke:var(--c-root);stroke-width:2.6;paint-order:normal}
+.udf-n.k-tonic.p-b:not(#x):not(#y) .udf-n-label{fill:var(--c-root);stroke:none}
+.iv[data-theme=dark] .udf-n.s-hex.p-b:not(.k-tonic):not(#x):not(#y) .udf-n-shape,.iv[data-theme=dark] .udf-n.k-tonic.p-b:not(#x):not(#y) .udf-n-shape{fill:var(--udf-board)}
+.udf-n.k-tonic.t-a:not(#x) .udf-n-shape{fill:var(--c-raised);stroke:var(--c-root);stroke-width:3}
+.udf-n.k-tonic.t-a:not(#x) .udf-n-label{fill:var(--c-root)}
+.udf-n.k-tonic:is(.t-b,.t-ab):not(#x) .udf-n-shape{fill:var(--c-root);stroke:var(--c-root)}
+.udf-n.k-tonic:is(.t-b,.t-ab):not(#x) .udf-n-label{fill:#fff}
+.iv-jam-mode:not(#x){color:var(--c-ink-3)}
+.iv-jg-persp:not(#x),.iv-jg-except:not(#x),.iv-ig-except:not(#x){color:var(--c-ink)}
+/* roots in a key: superseded by the marker table (29 Nov 2026), so one light v1 turns these back into diamonds:
+   the square is the key's home, the diamond a chord's root, both vermilion */
+.udf-key-sym.is-diamond:not(#x){border-radius:3px;background:var(--c-root)}
+.iv-jg-sw.is-dia:not(#x){transform:rotate(45deg) scale(.8);border-radius:2px;background:var(--c-root)}
+.udf-n.t-ab:not(#x) .udf-n-label{fill:var(--c-ink);stroke:var(--c-raised)}
+.udf-n.is-dim:is(.t-a,.t-b,.t-ab):not(.k-tonic):not(#x) .udf-n-shape{fill:var(--c-surface);stroke:var(--c-ink-3);stroke-width:1.4}
+.udf-sw.t-a:not(#x){background:var(--c-raised);box-shadow:inset 0 0 0 2px var(--c-ink)}
+.udf-sw.t-b:not(#x){background:var(--c-ink)}
+.udf-sw.t-ab:not(#x){background:linear-gradient(90deg,var(--c-raised) 50%,var(--c-ink) 50%);box-shadow:inset 0 0 0 2px var(--c-ink)}
+.udf-region.t-a:not(#x){fill:none;opacity:1;stroke:var(--c-ink-2);stroke-width:1.6}
+.udf-region.t-b:not(#x){fill:var(--c-ink);opacity:.06;stroke:none}
+.udf-region.t-win-a:not(#x),.udf-region.t-win-cur:not(#x){fill:var(--c-ink);fill-opacity:.035;stroke:var(--c-ink-2);stroke-dasharray:none}
+.udf-region.t-win-b:not(#x){fill:var(--c-ink);fill-opacity:.07;stroke:var(--c-ink-2);stroke-dasharray:3 3}
+.udf-lane.is-active:not(#x){fill:var(--c-ink);opacity:.06}
+.udf-ribbon.t-a:not(#x) .udf-ribbon-bar{fill:var(--c-raised);stroke:var(--c-ink);stroke-width:1.4}
+.udf-ribbon.t-b:not(#x) .udf-ribbon-bar{fill:var(--c-ink)}
+.udf-ribbon.is-chip.is-active.t-a:not(#x) .udf-ribbon-bar{fill:var(--c-raised);stroke:var(--c-ink);stroke-width:2}
+.udf-ribbon.is-chip.is-active.t-a:not(#x) .udf-ribbon-label{fill:var(--c-ink)}
+.udf-ribbon.is-chip.is-active.t-b:not(#x) .udf-ribbon-bar{fill:var(--c-ink);stroke:var(--c-ink)}
+.udf-ribbon.is-chip.is-active.t-b:not(#x) .udf-ribbon-label{fill:var(--c-paper)}
+.fw-nm-win.t-a:not(#x){fill:none;stroke:var(--c-ink);stroke-width:1.4}
+.fw-nm-win.t-b:not(#x){fill:var(--c-ink);fill-opacity:.3}
+.fw-neckmap-label b.t-a:not(#x),.fw-neckmap-label b.t-b:not(#x){color:var(--c-ink)}

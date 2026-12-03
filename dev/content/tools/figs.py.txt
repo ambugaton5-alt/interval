@@ -1,0 +1,12 @@
+import json, sys
+c = json.load(open('composed.json')); ex = c['examples']
+by = {r['id']: r for r in c['readings']}
+for rid in sys.argv[1:]:
+    for b in by[rid]['blocks']:
+        if b.get('t') == 'figure':
+            e = ex.get(b['example'], {})
+            labs = []
+            for v in e.get('variants', []):
+                tag = v['label'] + (f" [{v.get('register')}]" if v.get('register') else '')
+                if tag not in labs: labs.append(tag)
+            print(f"{rid}: {b['example']} '{e.get('title')}' — " + ' | '.join(labs))

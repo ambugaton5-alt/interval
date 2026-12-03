@@ -1,0 +1,502 @@
+# topic intervals | Intervals
+
+@ interval | Interval
+aka: interval {lc} {!prev:time,practice,sampling}; intervals {!prev:regular,short,long}
+needs: semitone
+rel: interval-quality; semitone; octave; consonance
+hear: C4 E4 | C4+E4
+read: E01
+read[ukulele]: u06
+read[guitar]: E01
+see: Intervals | #/fretboard/intervals
+practice: Hear an interval | #/practice/hear-interval
+s: The distance between two notes, named by a number and a quality: C up to E is a major third. Melodies and chords are built from intervals, which is why a tune still sounds like itself in another key.
+
+@ interval-quality | Interval number and quality
+aka: interval quality; interval qualities; interval number; interval numbers; perfect interval; perfect intervals; augmented interval; augmented intervals; diminished interval; diminished intervals
+needs: interval
+rel: interval; major-third; minor-third; perfect-fifth
+read: E01
+s: An interval's number counts letter names, both ends included: C to E is a third (C, D, E). Its quality says which size of that number: major, minor, perfect, augmented or diminished.
+
+@ third | Third
+aka: third {!next:string,strings,finger,fingers,fret,frets,time,times,of,position,box,beat,bar,line,space,inversion,party,attempt,way,go,part,parts,row,column,page,section,option,options,view,makes,route}; thirds {!next:of}; 3rd {!next:string,finger,fret,position,box,beat,bar,inversion}; 3rds
+needs: interval
+rel: major-third; minor-third; chord-quality; triad
+hear: C4 E4 | C4 Eb4
+read: E01
+read[guitar]: B06
+s: Two letter names up: C to E or E♭. In a chord, the third is the note that decides major or minor.
+
+@ minor-third | Minor third
+aka: minor third; minor thirds; minor 3rd; minor 3rds; m3 {cs}; flat three; flat third
+needs: semitone; third
+rel: major-third; minor-chord; third
+hear: C4 Eb4 | C4+Eb4
+read: E01
+read[guitar]: B06
+read[ukulele]: u08
+see: Intervals | #/fretboard/intervals?iv=m3
+practice: Hear an interval | #/practice/hear-interval?only=3,4
+s: Three semitones: C to E♭. The interval that makes a minor chord minor, a shade darker than the major third.
+
+@ major-third | Major third
+aka: major third; major thirds; major 3rd; major 3rds; M3 {cs}
+needs: semitone; third
+rel: minor-third; major-chord; third
+hear: C4 E4 | C4+E4
+read: E01
+read[guitar]: B06
+read[ukulele]: u08
+see: Intervals | #/fretboard/intervals?iv=M3
+practice: Hear an interval | #/practice/hear-interval?only=3,4
+s: Four semitones: C to E, four frets along one string. The bright interval at the bottom of every major chord.
+
+@ perfect-fourth | Perfect fourth
+aka: perfect fourth; perfect fourths; perfect 4th; P4 {cs}; fourth {!next:string,strings,finger,fret,frets,time,times,of,position,box,beat,bar,line,space,degree,note,or}; fourths {!next:of}; 4th {!next:string,finger,fret,position,box,beat,bar}
+needs: interval
+rel: perfect-fifth; standard-tuning; sus-chord
+hear: C4 F4 | C4+F4
+read: E01
+read[guitar]: E05
+see: Intervals | #/fretboard/intervals?iv=P4
+practice: Hear an interval | #/practice/hear-interval?only=5,7
+s: Five semitones: C to F. The distance between most neighbouring guitar strings, which is why fret 5 on one string matches the next string open.
+s[ukulele]: Five semitones: C to F. On a ukulele the E and A strings are a fourth apart, so fret 5 on the E string matches the open A.
+s[bass]: Five semitones: C to F. Every pair of neighbouring bass strings is a fourth apart, so fret 5 on one string matches the next string open.
+s[banjo]: Five semitones: C to F. On a banjo the D and G strings are a fourth apart, so fret 5 on string 4 matches string 3 open.
+
+@ tritone | Tritone
+aka: tritone; tritones; augmented fourth; augmented 4th; diminished fifth; diminished 5th; flat five; flat fifth; ♭5 {cs}
+needs: interval
+rel: dominant-seventh; tritone-substitution; diminished-chord; blues-scale
+hear: C4 F#4 | C4+F#4
+read: E01
+see: Intervals | #/fretboard/intervals?iv=A4
+practice: Hear an interval | #/practice/hear-interval?only=5,6,7
+s: Six semitones, exactly half an octave: C to F♯. The restless interval inside a dominant seventh chord, between its 3rd and its ♭7.
+
+@ fifth | Fifth
+aka: fifth {!next:string,strings,finger,fingers,fret,frets,time,times,of,position,box,beat,bar,line,space,degree,mode,chord}; 5th {!next:string,strings,finger,fret,frets,position,box,beat,bar,chord}
+needs: interval
+rel: perfect-fifth; root; triad; power-chord
+hear: C4 G4 | C4+G4
+read: E03
+s: Four letter names up: C to G. In a chord the fifth adds body, and it's the note you can drop without changing the chord's name.
+
+@ perfect-fifth | Perfect fifth
+aka: perfect fifth; perfect fifths; perfect 5th; P5 {cs}; fifths {!prev:circle,cycle} {!next:of}
+needs: interval; fifth
+rel: power-chord; circle-of-fifths; octave; tritone
+hear: C4 G4 | C4+G4
+read: E01
+see: Intervals | #/fretboard/intervals?iv=P5
+practice: Hear an interval | #/practice/hear-interval?only=5,7
+s: Seven semitones: C to G. The most stable interval after the octave, and the whole of a power chord.
+x[guitar]: One string over and two frets up, on any pair of strings except G and B.
+x[bass]: One string over and two frets up, on any pair of strings.
+
+@ sixth | Sixth
+aka: sixth {!next:string,strings,fret,frets,position,box,chord,chords,degree}; sixths {!next:of}; 6th {!next:string,fret,position,chord}; major sixth; major sixths; major 6th; M6 {cs}; minor sixth; minor sixths; minor 6th; flat six; flat sixth
+needs: interval
+rel: interval-inversion; dorian; sixth-chord; double-stop
+hear: C4 A4 | C4 Ab4
+read: E01
+read[guitar]: E20
+see: Intervals | #/fretboard/intervals?iv=M6
+s: Five letter names up. A major sixth (C to A, nine semitones) is sweet and open; a minor sixth (C to A♭, eight) is softer and a little sad. Sixths are thirds turned upside down.
+
+@ seventh | Seventh
+aka: seventh {!next:fret,frets,string,strings,position,box,chord,chords,degree,time,inversion}; sevenths {!next:chord,chords}; 7th {!next:fret,string,position,chord,chords}; minor seventh {!next:chord,chords}; minor 7th {!next:chord,chords}; flat seven; flat seventh; ♭7 {cs}; major seventh {!next:chord,chords}; major 7th {!next:chord,chords}; M7 {cs}
+needs: interval
+rel: seventh-chord; dominant-seventh; major-seventh-chord; leading-tone
+hear: C4 Bb4 | C4 B4
+read: E01
+read[guitar]: B13S
+see: Intervals | #/fretboard/intervals?iv=m7
+s: Six letter names up. A minor seventh (C to B♭) is a whole tone short of the octave; a major seventh (C to B) only a semitone short. Added to a chord, which one you choose decides C7 or Cmaj7.
+
+@ compound-interval | Compound interval
+aka: compound interval; compound intervals; tenth {!next:fret,frets,string,position}; tenths; major tenth; minor tenth; twelfth {!next:fret,frets,string,position,bar}; ninth interval
+needs: interval; octave
+rel: extension; octave; interval
+read: E01
+s: An interval wider than an octave, named by counting on: a ninth is a second an octave up, a tenth a third. Chords call the top ones extensions: 9, 11 and 13.
+
+@ interval-inversion | Inverting an interval
+aka: inverting an interval; inverting intervals; inverted interval; inverted intervals; interval inversion; interval inversions
+needs: interval; octave
+rel: interval; sixth; perfect-fourth
+read: E01
+s: Turn an interval upside down by moving its lower note up an octave. The numbers always add up to nine and the qualities swap: a major third becomes a minor sixth, a fifth becomes a fourth.
+
+@ consonance | Consonance and dissonance
+aka: consonance; consonances; consonant {!next:sound,sounds}; dissonance; dissonances; dissonant
+needs: interval
+rel: resolution; tritone; colour-note
+read: E01
+s: How settled two notes sound together. Octaves, fifths and thirds settle; seconds, sevenths and the tritone rub. Music moves between the two, and the rub is what makes the settling satisfying.
+
+@ melodic-interval | Melodic and harmonic intervals
+aka: melodic interval; melodic intervals; harmonic interval; harmonic intervals
+needs: interval
+rel: interval; melody; double-stop
+hear: C4 G4 | C4+G4
+read: E01
+practice: Hear an interval | #/practice/hear-interval
+s: Two notes one after the other make a melodic interval; played together, a harmonic one. Ears usually find melodic intervals easier, because each note is heard on its own.
+
+# topic scales | Scales and modes
+
+@ scale | Scale
+aka: scale {!next:length,lengths,shape,shapes,degree,degrees,formula}; scales {!next:shape,shapes}
+rel: major-scale; mode; scale-degree; key; pentatonic
+read: E02
+read[ukulele]: u07
+see: Neck | #/fretboard/shapes
+s: A set of notes in order from a home note to its octave, defined by its pattern of steps. Play the same pattern from another note and you get the same scale in a new key.
+
+@ major-scale | Major scale
+aka: major scale; major scales; Ionian {cs}; Ionian mode; diatonic major scale
+needs: whole-tone; semitone
+rel: scale-degree; natural-minor; mode; relative-key
+hear: C4 D4 E4 F4 G4 A4 B4 C5
+read: B07
+read[ukulele]: u07
+read[bass]: E02
+read[banjo]: E02
+see: Neck | #/fretboard/shapes
+practice: Find a scale degree | #/practice/build?level=5
+s: Seven notes stepping whole, whole, half, whole, whole, whole, half: C D E F G A B C. It's the reference everything else is measured against, from interval names to chord numbers.
+x[guitar]: On one string, from the open note: frets 0, 2, 4, 5, 7, 9, 11, 12.
+x[bass]: On one string, from the open note: frets 0, 2, 4, 5, 7, 9, 11, 12.
+x[ukulele]: On string 3 from open C: frets 0, 2, 4, 5, 7, 9, 11, 12.
+
+@ natural-minor | Natural minor
+aka: natural minor; natural minor scale; natural minor scales; minor scale; minor scales; Aeolian {cs}; Aeolian mode
+needs: major-scale
+rel: relative-key; harmonic-minor; melodic-minor; minor-pentatonic; dorian
+hear: A3 B3 C4 D4 E4 F4 G4 A4
+read: E02
+read[guitar]: E31
+see: A minor on the neck | #/fretboard/shapes | ctx=A:minor
+s: The major scale with its 3rd, 6th and 7th lowered: 1 2 ♭3 4 5 ♭6 ♭7. A minor uses the same notes as C major, heard from a different home.
+
+@ harmonic-minor | Harmonic minor
+aka: harmonic minor; harmonic minor scale; harmonic minor scales
+needs: natural-minor
+rel: natural-minor; melodic-minor; phrygian-dominant; leading-tone
+hear: A3 B3 C4 D4 E4 F4 G#4 A4
+read: E31
+see: Keys: Modes | #/fretboard/modes
+s: Natural minor with its 7th raised a semitone, so the V chord turns major and pulls hard back home. The wide gap from ♭6 up to 7 gives it its unmistakable sound.
+
+@ melodic-minor | Melodic minor
+aka: melodic minor; melodic minor scale; melodic minor scales; jazz minor
+needs: natural-minor
+rel: harmonic-minor; altered-scale; lydian-dominant
+hear: A3 B3 C4 D4 E4 F#4 G#4 A4
+read: E02
+see: Keys: Modes | #/fretboard/modes
+s: Natural minor with its 6th and 7th raised: minor at the bottom, major at the top. Jazz plays it the same both ways; classical melodies lower the two again on the way down.
+
+@ pentatonic | Pentatonic scale
+aka: pentatonic {!next:box,boxes}; pentatonics; pentatonic scale; pentatonic scales
+needs: scale
+rel: minor-pentatonic; major-pentatonic; blues-scale; scale-shape
+read: LX-PENTA
+read[ukulele]: u12
+read[bass]: bs07
+see: Neck | #/fretboard/shapes
+s: A five-note scale; usually the major or minor pentatonic. It leaves out the two notes of the key that rub, so almost every note sounds safe over the key's chords.
+
+@ minor-pentatonic | Minor pentatonic
+aka: minor pentatonic; minor pentatonic scale; minor pentatonic scales; minor pentatonics
+needs: pentatonic; natural-minor
+rel: blues-scale; major-pentatonic; scale-shape; improvisation
+hear: A3 C4 D4 E4 G4 A4
+read: B14
+read[ukulele]: ub05
+read[bass]: bs07
+read[banjo]: LX-PENTA
+see: A minor pentatonic on the neck | #/fretboard/shapes | ctx=A:minorPentatonic
+practice: Call and answer | #/practice/call-answer
+jam: Minor blues | #/jam/lib:minorblues?key=A&mode=minor
+s: Five notes: 1 ♭3 4 5 ♭7, or A C D E G from A. Rock and blues solos live here, and its five shapes tile the whole neck.
+
+@ major-pentatonic | Major pentatonic
+aka: major pentatonic; major pentatonic scale; major pentatonic scales
+needs: pentatonic; major-scale
+rel: minor-pentatonic; relative-key; major-scale
+hear: C4 D4 E4 G4 A4 C5
+read: u12
+read[guitar]: LX-PENTA
+read[ukulele]: u12
+see: C major pentatonic on the neck | #/fretboard/shapes | ctx=C:majorPentatonic
+s: Five notes: 1 2 3 5 6, or C D E G A from C. Brighter than the minor one, full of country and pop melody. It's the same five notes as A minor pentatonic, with a different home.
+
+@ blues-scale | Blues scale
+aka: blues scale; blues scales; minor blues scale
+needs: minor-pentatonic
+rel: minor-pentatonic; blue-note; twelve-bar-blues; tritone
+hear: A3 C4 D4 Eb4 E4 G4 A4
+read: E27
+see: A minor pentatonic on the neck | #/fretboard/shapes | ctx=A:minorPentatonic
+jam: Twelve-bar blues | #/jam/lib:blues12?key=A&mode=major
+s: The minor pentatonic plus one note, the ♭5: A C D E♭ E G. The extra note is a passing rub to slide through, not somewhere to stop.
+
+@ blue-note | Blue note
+aka: blue note; blue notes; blue third; blue thirds
+needs: minor-pentatonic
+rel: blues-scale; bend; twelve-bar-blues
+hear: A3+C#4 C4 C#4
+read: E27
+read[guitar]: E27.blue-third.1
+jam: Twelve-bar blues | #/jam/lib:blues12?key=A&mode=major
+s: A note bent or slid between minor and major, most often the third, but also the fifth and seventh. Its clash with the chord is the sound of the blues.
+
+@ whole-tone-scale | Whole-tone scale
+aka: whole-tone scale; whole tone scale; whole-tone scales
+needs: whole-tone
+rel: augmented-chord; diminished-scale
+hear: C4 D4 E4 F#4 G#4 A#4 C5
+jam: Whole-tone loop | #/jam/lib:wholetone?key=C&mode=major
+s: Six notes, all a whole tone apart: C D E F♯ G♯ A♯. With no semitones there's no pull toward any one note, so it floats, dreamlike and unresolved.
+
+@ diminished-scale | Diminished scale
+aka: diminished scale; diminished scales; half-whole scale; whole-half scale; octatonic; octatonic scale
+needs: semitone; whole-tone
+rel: diminished-seventh; whole-tone-scale; altered-scale
+hear: C4 Db4 Eb4 E4 F#4 G4 A4 Bb4 C5
+jam: Octatonic loop | #/jam/lib:octatonic?key=C&mode=major
+s: Eight notes alternating semitones and whole tones. It repeats every three frets, so one shape moved up three frets gives you the same scale again; it fits diminished chords and some dominant ones.
+
+@ mode | Mode
+aka: mode {!prev:play,practice,dark,light,night,day,view,lit,reduced,quiet}; modes {!prev:play,practice}; modal; modally
+needs: major-scale
+rel: parent-scale; colour-note; dorian; mixolydian; lydian
+read: LX-MODES
+see: Keys: Modes | #/fretboard/modes
+s: A scale heard from one of its own notes as home. The modes of the major scale share their notes but not their sound, because moving home changes what every other note means.
+
+@ parent-scale | Parent scale
+aka: parent scale; parent scales; parent key; parent major
+needs: mode
+rel: mode; relative-key; dorian
+read: LX-MODES
+see: Keys: Modes | #/fretboard/modes
+s: The scale a mode takes its notes from. D Dorian's parent is C major: the same seven notes, with D heard as home.
+
+@ dorian | Dorian
+aka: Dorian {cs}; Dorian mode; Dorian minor
+needs: mode; natural-minor
+rel: natural-minor; mixolydian; colour-note; vamp
+hear: D4 E4 F4 G4 A4 B4 C5 D5
+read: N17
+read[guitar]: E31.dorian.1
+see: D Dorian against D minor | #/fretboard/modes?tonic=D&mode=dorian&vs=minor&view=parallel
+jam: Dorian vamp | #/jam/lib:dorianvamp?key=A&scale=dorian
+s: Natural minor with a raised 6th: D E F G A B C from D. Still minor, but brighter, and the major IV chord it brings is the sound of a lot of funk, soul and rock soloing.
+
+@ phrygian | Phrygian
+aka: Phrygian {cs} {!next:dominant}; Phrygian mode
+needs: mode; natural-minor
+rel: natural-minor; phrygian-dominant; colour-note
+hear: E4 F4 G4 A4 B4 C5 D5 E5
+read: LX-MODES
+see: E Phrygian against E minor | #/fretboard/modes?tonic=E&mode=phrygian&vs=minor&view=parallel
+jam: Phrygian riff | #/jam/lib:phrygianmetal?key=E&scale=phrygian
+s: Natural minor with a lowered 2nd: E F G A B C D from E. That semitone just above home gives flamenco and metal their dark edge.
+
+@ lydian | Lydian
+aka: Lydian {cs} {!next:dominant}; Lydian mode
+needs: mode; major-scale
+rel: major-scale; lydian-dominant; colour-note
+hear: F4 G4 A4 B4 C5 D5 E5 F5
+read: LX-MODES
+see: F Lydian against F major | #/fretboard/modes?tonic=F&mode=lydian&vs=major&view=parallel
+jam: Lydian vamp | #/jam/lib:lydianvamp?key=F&scale=lydian
+s: The major scale with a raised 4th: F G A B C D E from F. Bright and weightless; film scores reach for it when something wondrous happens.
+
+@ mixolydian | Mixolydian
+aka: Mixolydian {cs}; Mixolydian mode
+needs: mode; major-scale
+rel: dorian; dominant-seventh; colour-note; borrowed-chord
+hear: G3 A3 B3 C4 D4 E4 F4 G4
+read: N17
+see: G Mixolydian against G major | #/fretboard/modes?tonic=G&mode=mixolydian&vs=major&view=parallel
+jam: Mixolydian rock | #/jam/lib:mixorock?key=G&mode=major
+s: The major scale with a lowered 7th: G A B C D E F from G. Major and bluesy at once, and the ♭VII chord it brings is all over rock and Celtic tunes.
+
+@ locrian | Locrian
+aka: Locrian {cs}; Locrian mode
+needs: mode
+rel: half-diminished; mode; diminished-chord
+hear: B3 C4 D4 E4 F4 G4 A4 B4
+read: LX-MODES
+see: Keys: Modes | #/fretboard/modes
+jam: Locrian loop | #/jam/lib:locrian?key=B&scale=locrian
+s: The mode built on the 7th degree: B C D E F G A from B. Its home chord is diminished and barely sounds like home, so it turns up more in theory books than in songs.
+
+@ phrygian-dominant | Phrygian dominant
+aka: Phrygian dominant; Spanish Phrygian; Phrygian major
+needs: harmonic-minor
+rel: harmonic-minor; phrygian; dominant-seventh
+hear: E4 F4 G#4 A4 B4 C5 D5 E5
+read: LX-NAMES
+s: The fifth mode of harmonic minor: Phrygian with a major third, E F G♯ A B C D. The flamenco sound over a major chord.
+
+@ lydian-dominant | Lydian dominant
+aka: Lydian dominant; Lydian ♭7; Lydian b7; acoustic scale
+needs: melodic-minor
+rel: melodic-minor; mixolydian; lydian; dominant-seventh
+hear: C4 D4 E4 F#4 G4 A4 Bb4 C5
+read: LX-NAMES
+s: The fourth mode of melodic minor: Mixolydian with a raised 4th. It fits a dominant seventh chord with a ♯11, a sound you hear in jazz and on the Simpsons theme.
+
+@ altered-scale | Altered scale
+aka: altered scale; altered scales; super Locrian; superlocrian; super-Locrian
+needs: melodic-minor
+rel: altered-chord; melodic-minor; diminished-scale
+hear: G3 Ab3 Bb3 B3 Db4 Eb4 F4 G4
+read: LX-NAMES
+jam: Altered ii–V–I | #/jam/lib:altered?key=C&mode=major
+s: The seventh mode of melodic minor, made for a dominant chord with every tension altered: ♭9, ♯9, ♭5 and ♭13. Jazz players use it on V just before it resolves.
+
+@ colour-note | Colour note
+aka: colour note; colour notes; color note; color notes; colour tone; colour tones; characteristic note; characteristic notes; colour notes {cs}
+needs: chord-tone
+rel: mode; chord-tone; extension; dorian
+read: LX-MODES
+read[guitar]: LX-ONENOTE
+see: Keys: Modes | #/fretboard/modes
+s: The note that gives a mode or chord its particular flavour beyond plain major or minor: Dorian's 6, Lydian's ♯4, the 9 on a chord. On Interval's neck it's drawn as a blue hexagon.
+
+@ scale-degree | Scale degree
+aka: scale degree; scale degrees; degree {!prev:third,some,a} {!next:of}; degrees {!prev:third,some,labels} {!next:of,in}
+needs: scale
+rel: tonic; roman-numerals; scale-formula; degree-names
+read: E02
+read[guitar]: B07
+read[ukulele]: u07
+see: Neck | #/fretboard/shapes
+practice: Find a scale degree | #/practice/build?level=5
+s: A note's number in the scale, counted from home: 1 is the tonic, 3 the third, 5 the fifth. Degrees work in every key, so a pattern learned by degree moves anywhere.
+
+@ tonic | Tonic (home)
+aka: tonic {!next:function}; tonics; home note; home notes; home chord; tonal centre; tonal center; key centre; key center; keynote; key note
+needs: scale-degree
+rel: key; dominant; resolution; cadence
+hear: G4 F4 E4 D4 B3 C4
+read: LX-HOME
+see: Neck | #/fretboard/shapes
+s: The first degree of the scale and the home of the key: the note melodies come to rest on, and the chord built on it. On Interval's neck the key's home is a vermilion square.
+
+@ dominant | Dominant
+aka: dominant {!next:seventh,7th,7,chord,chords,function}; dominants {!next:seventh}; the V chord; V chord
+needs: scale-degree
+rel: tonic; perfect-cadence; dominant-seventh; secondary-dominant
+hear: G3+B3+D4 C4+E4+G4
+read: E08
+s: The fifth degree of a key and the chord built on it, V. It pulls hardest back home, which is why V to I closes so many phrases.
+
+@ subdominant | Subdominant
+aka: subdominant; subdominants; predominant; pre-dominant
+needs: scale-degree
+rel: plagal-cadence; dominant; chord-function
+hear: F3+A3+C4 C4+E4+G4
+read: E08
+s: The fourth degree and its chord, IV. It moves away from home without V's tension, which is why IV going to I sounds like an "amen".
+
+@ leading-tone | Leading tone
+aka: leading tone; leading tones; leading note; leading notes; leading-tone
+needs: scale-degree; semitone
+rel: tonic; harmonic-minor; perfect-cadence; seventh
+hear: C4 D4 E4 F4 G4 A4 B4 C5
+read: E02
+s: The 7th degree of the major scale, a semitone below the tonic. It's so close to home that it pulls up into it; minor keys raise their 7th to get one.
+
+@ degree-names | Degree names
+aka: degree names; supertonic; mediant; submediant; subtonic
+needs: scale-degree
+rel: scale-degree; tonic; dominant; subdominant; leading-tone
+read: E02
+s: Each degree has a traditional name: tonic, supertonic, mediant, subdominant, dominant, submediant, and leading tone (or subtonic when it's a whole tone below home). Most players just use the numbers.
+
+@ scale-formula | Formula
+aka: formula; formulas; formulae; scale formula; scale formulas; chord formula; chord formulas
+needs: scale-degree
+rel: scale-degree; major-scale; chord-quality
+read: E32
+s: A scale or chord written as degrees of the major scale: natural minor is 1 2 ♭3 4 5 ♭6 ♭7, a minor seventh chord 1 ♭3 5 ♭7. Formulas compare things at a glance and spell them in any key.
+
+# topic keys | Keys
+
+@ key | Key
+aka: key {prev:the,a,any,this,that,same,new,home,major,minor,each,every,another,different,its,your,which,relative,parallel,original,whole,two,neighbouring,closely} {!next:chip,signature,signatures,idea,ideas,point,points,thing,things,question,questions,part,word,words,moment,moments,difference,detail,details,factor,lesson,role,feature,skill,signal,cue,cues,landmark,landmarks,note,notes,centre,center}; key {next:of,change,changes}; keys {prev:the,all,twelve,major,minor,sharp,flat,related,neighbouring,other,both,two,these,different,many} {!next:tab}
+needs: scale; tonic
+rel: key-signature; tonic; scale; relative-key; modulation
+read: E02
+skipin: E06
+see: Keys: Circle of fifths | #/fretboard/keys
+s: A scale plus the note it treats as home. "In G" means G major's notes with G as the resting place. Change the key chip and every place in Interval follows.
+
+@ key-signature | Key signature
+aka: key signature; key signatures
+needs: key; sharp; flat
+rel: circle-of-fifths; accidental; relative-key
+read: E07
+read[guitar]: E07.sharps.1
+see: Keys: Circle of fifths | #/fretboard/keys
+s: The sharps or flats at the start of every line of music, telling you which notes are altered throughout. One sharp, F♯, is G major or E minor.
+
+@ relative-key | Relative major and minor
+aka: relative minor; relative minors; relative major; relative majors; relative key; relative keys
+needs: key; natural-minor
+rel: parallel-key; natural-minor; major-pentatonic; circle-of-fifths
+hear: C4+E4+G4 A3+C4+E4
+read: E07
+read[guitar]: E31.relative.1
+see: Keys: Circle of fifths | #/fretboard/keys
+s: A major key and a minor key that share every note, like C major and A minor. The relative minor's home is the major scale's 6th degree; which key you're in depends on which note sounds like home.
+
+@ parallel-key | Parallel major and minor
+aka: parallel minor; parallel major; parallel key; parallel keys
+needs: key
+rel: relative-key; borrowed-chord; mode
+hear: C4+E4+G4 C4+Eb4+G4
+read: E07
+see: Keys: Modes | #/fretboard/modes
+s: A major and a minor key on the same home note, like C major and C minor. Same tonic, three different notes: the 3rd, 6th and 7th.
+
+@ circle-of-fifths | Circle of fifths
+aka: circle of fifths; circle of fourths; cycle of fifths; cycle of fourths
+needs: key-signature; perfect-fifth
+rel: key-signature; relative-key; circle-progression; secondary-dominant
+read: E07
+see: Keys: Circle of fifths | #/fretboard/keys
+s: The twelve keys arranged so neighbours are a fifth apart and differ by one sharp or flat. It shows which keys are close, how signatures grow, and where chord progressions tend to go.
+
+@ diatonic | Diatonic
+aka: diatonic; diatonically; diatonic chords; diatonic chord; in the key {!next:of,signature,signatures,note,centre}
+needs: key
+rel: chromatic; roman-numerals; borrowed-chord
+read: E02
+read[guitar]: N08
+see: Keys: Circle of fifths | #/fretboard/keys
+s: Belonging to the key: only the notes of its scale. The seven chords built from those notes are the key's diatonic chords; on Interval's neck, notes "also in the key" are the quiet circles.
+
+@ modulation | Modulation (key change)
+aka: modulation; modulations; modulate; modulates; modulating; modulated; key change; key changes
+needs: key
+rel: tonicisation; key; secondary-dominant
+read: E02
+s: Moving to a new key partway through a piece, so a different note becomes home. A last chorus a semitone or a tone higher is the most familiar one.
+
+@ transposition | Transposition
+aka: transposition; transpositions; transpose; transposes; transposed; transposing
+needs: interval; key
+rel: capo; key; interval
+read: E01
+read[guitar]: E25
+s: Moving music to a new key by shifting every note by the same interval. The intervals stay put, so the tune is still the tune, just higher or lower.

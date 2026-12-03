@@ -1,0 +1,185 @@
+"""Build content136.json from the reading sources (Tess pass) on top of the composed live content.
+Sources live in one file, dev/content/readings.md (content pack v1, 1 Dec 2026): each reading is a line '%%% <id>'
+followed by its source, exactly as the old src/<id>.md held it. Edit it in place, or unpack, edit, pack:
+  build.py unpack [dir]   writes every reading to dir/<id>.md (default dev/content/src, which is never published)
+  build.py pack [dir]     writes them back into readings.md (one file instead of 163: the artifact holds 512 at most)
+  build.py check          proves readings.md unpacks and packs back to the same bytes
+The source format, per reading:
+Source: @field lines (title, summary, kicker, minutes, related, keywords, asks, kind, topic, instrument, slug, objective),
+a '---' line, then the body:
+  ## Heading {#id} / ### Heading {#id}     paragraphs (blank-line separated; **b**, *i*, [text](href))
+  1. ordered / - bullets                   > takeaway box (quote)            ?? check answer
+  [[fig example-id | Title]]               [[block N]] copy block N of the live reading   [[json {...}]] raw block
+  [[tool kind key=value key="two words"]]  a tool in the lesson (reading tools v1, dev/design/READING_TOOLS.md):
+      tuner · chords chords=Em,Am practice=1 · play key=G mode=major bars="I IV V I" tempo=92 name="…" (or lib=blues12)
+      · practice ex=changes level=3 set=Em,Am · changes set=Em,Am mode=prep (What stays) or every=4 tempo=60 (Strum along).
+      title="…" and lead="…" (inline markdown) work on every kind.
+  | table | rows |  (first row = head)  then optional 'caption: ...'
+Usage: build.py <live content dir> <out json> [ids...]"""
+import json, sys, os, re, html as H
+sys.path.insert(0, os.path.dirname(__file__))
+from compose import compose
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PACK = os.path.join(HERE, '..', 'readings.md')
+SRC = os.path.join(HERE, '..', 'src')
+HEAD = re.compile(r'^%%% (\S+)\n', re.M)
+
+def readings(pack=PACK):
+    """id -> source text, in the order the old src/ listing gave (sorted by file name)."""
+    s = open(pack, encoding='utf-8').read()
+    parts = HEAD.split(s)
+    d = {parts[i]: parts[i + 1] for i in range(1, len(parts), 2)}
+    assert len(d) * 2 + 1 == len(parts), 'a reading id appears twice in readings.md'
+    return {k: d[k] for k in sorted(d, key=lambda k: k + '.md')}
+
+def save_readings(d, pack=PACK):
+    """Write every reading back into the pack (each source ends with a newline, as the files did)."""
+    head = HEAD.split(open(pack, encoding='utf-8').read())[0] if os.path.exists(pack) else ''
+    body = []
+    for k in sorted(d, key=lambda k: k + '.md'):
+        t = d[k] if d[k].endswith('\n') else d[k] + '\n'
+        assert not re.search(r'^%%% ', t, re.M), f'{k}: a line may not start with "%%% "'
+        body.append(f'%%% {k}\n{t}')
+    open(pack, 'w', encoding='utf-8').write(head + ''.join(body))
+
+def save_reading(rid, text, pack=PACK):
+    d = readings(pack); d[rid] = text; save_readings(d, pack)
+
+def slug(s): return re.sub(r'[^a-z0-9]+', '-', H.unescape(re.sub('<[^>]+>', '', s)).lower()).strip('-')
+
+def typo(s):
+    # curly apostrophes and quotes outside tags and hrefs
+    out = []; 
+    for part in re.split(r'(<[^>]+>)', s):
+        if part.startswith('<'): out.append(part); continue
+        part = re.sub(r"(\w)'(\w)", r'\1’\2', part)
+        part = re.sub(r"(^|[\s(\[“])'", r'\1‘', part); part = part.replace("'", '’')
+        part = re.sub(r'(^|[\s(\[])"', r'\1“', part); part = part.replace('"', '”')
+        part = part.replace(' -- ', ' – ').replace('...', '…')
+        part = re.sub(r'\b([Pp])ractis(e|es|ed|ing)\b', r'\1ractic\2', part)  # always "practice"
+        out.append(part)
+    return ''.join(out)
+
+def inline(s):
+    s = H.escape(s, quote=False)
+    s = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', lambda m: f'<a href="{m.group(2)}">{m.group(1)}</a>', s)
+    s = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', s)
+    s = re.sub(r'(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])', r'<em>\1</em>', s)
+    return typo(s)
+
+TOOLS = {'tuner', 'chords', 'play', 'practice', 'changes'}
+NUM = {'tempo', 'level', 'practice', 'every'}
+def tool(kind, rest):
+    """[[tool kind k=v k="v w"]] -> {'t': 'tool', 'tool': kind, ...} (reading tools v1)."""
+    assert kind in TOOLS, f'unknown tool {kind!r}'
+    b = {'t': 'tool', 'tool': kind}
+    for m in re.finditer(r'(\w+)=(?:"([^"]*)"|(\S+))', rest):
+        k, v = m.group(1), m.group(2) if m.group(2) is not None else m.group(3)
+        if k == 'lead': v = inline(v)
+        elif k == 'title': v = typo(H.escape(v, quote=False))
+        elif k in NUM and re.fullmatch(r'\d+', v): v = int(v)
+        b[k] = v
+    return b
+
+def parse(text, orig):
+    meta, body = {}, text
+    if '\n---\n' in text:
+        head, body = text.split('\n---\n', 1)
+        for ln in head.split('\n'):
+            m = re.match(r'@(\w+)\s+(.*)', ln)
+            if m: meta[m.group(1)] = m.group(2).strip()
+    blocks = []; para = []; lst = None; table = None
+    def flush():
+        nonlocal para, lst, table
+        if para: blocks.append({'t': 'p', 'html': inline(' '.join(para))}); para = []
+        if lst: blocks.append(lst); lst = None
+        if table:
+            rows = [[inline(c.strip()) for c in r.strip().strip('|').split('|')] for r in table['rows'] if not re.match(r'^\|[\s\-:|]+\|$', r.strip())]
+            blocks.append({'t': 'table', 'head': rows[0], 'rows': rows[1:], 'caption': table.get('caption')}); table = None
+    for ln in body.split('\n'):
+        s = ln.rstrip()
+        if not s.strip(): flush(); continue
+        if table is not None and s.startswith('caption:'): table['caption'] = inline(s[8:].strip()); flush(); continue
+        if s.startswith('|'):
+            if table is None: flush(); table = {'rows': []}
+            table['rows'].append(s); continue
+        m = re.match(r'^(#{2,3})\s+(.*?)\s*(\{#([\w-]+)\})?$', s)
+        if m:
+            flush(); t = 'h2' if len(m.group(1)) == 2 else 'h3'
+            blocks.append({'t': t, 'id': m.group(4) or slug(m.group(2)), 'text': typo(H.escape(m.group(2), quote=False))}); continue
+        m = re.match(r'^\[\[fig\s+([\w.-]+)\s*\|\s*(.*?)\]\]$', s)
+        if m: flush(); blocks.append({'t': 'figure', 'example': m.group(1), 'title': typo(m.group(2))}); continue
+        m = re.match(r'^\[\[block\s+(\d+)\]\]$', s)
+        if m: flush(); blocks.append(json.loads(json.dumps(orig['blocks'][int(m.group(1))]))); continue
+        m = re.match(r'^\[\[tool\s+(\w+)(.*)\]\]$', s)
+        if m: flush(); blocks.append(tool(m.group(1), m.group(2))); continue
+        m = re.match(r'^\[\[json\s+(.*)\]\]$', s)
+        if m: flush(); blocks.append(json.loads(m.group(1))); continue
+        if s.startswith('> '): flush(); blocks.append({'t': 'quote', 'html': inline(s[2:])}); continue
+        if s.startswith('?? '): flush(); blocks.append({'t': 'check', 'html': inline(s[3:])}); continue
+        m = re.match(r'^(\d+)\.\s+(.*)', s)
+        if m:
+            if para or (lst and lst['t'] != 'ol'): flush()
+            lst = lst or {'t': 'ol', 'items': []}; lst['items'].append(inline(m.group(2))); continue
+        if s.startswith('- '):
+            if para or (lst and lst['t'] != 'ul'): flush()
+            lst = lst or {'t': 'ul', 'items': []}; lst['items'].append(inline(s[2:])); continue
+        if lst and s.startswith('  '): lst['items'][-1] += ' ' + inline(s.strip()); continue
+        if lst: flush()
+        para.append(s.strip())
+    flush()
+    return meta, blocks
+
+def _spell(x):
+    # "practice" everywhere in text (values only: block keys such as a lens's 'practise' field are code)
+    if isinstance(x, str): return re.sub(r'\b([Pp])ractis(e|es|ed|ing)\b', r'\1ractic\2', x) if not x.startswith(('#/', 'http', 'data:')) else x
+    if isinstance(x, list): return [_spell(v) for v in x]
+    if isinstance(x, dict): return {k: _spell(v) for k, v in x.items()}
+    return x
+
+def build(live, ids=None):
+    c = compose(live); by = {r['id']: r for r in c['readings']}
+    out = []; examples = {}
+    exf = os.path.join(os.path.dirname(__file__), '..', 'examples_new.json')
+    if os.path.exists(exf): examples = json.load(open(exf))
+    for rid, text in readings().items():
+        if ids and rid not in ids: continue
+        orig = by.get(rid, {'id': rid, 'blocks': []})
+        meta, blocks = parse(text, orig)
+        r = {k: v for k, v in orig.items() if k != 'blocks'}
+        for k, v in meta.items():
+            if k in ('related', 'keywords', 'asks'): r[k] = [x.strip() for x in v.split(',') if x.strip()]
+            elif k == 'minutes': r[k] = int(v)
+            elif k == 'tools': r[k] = json.loads(v)
+            elif k == 'sources': r[k] = json.loads(v)
+            else: r[k] = typo(v) if k in ('title', 'summary', 'kicker', 'objective') else v
+        r['id'] = rid; r['blocks'] = blocks
+        r = _spell(r)
+        r['sections'] = [{'id': b['id'], 'title': b['text']} for b in blocks if b['t'] == 'h2']
+        r['edition'] = rid + '.tess.2'; r['edited'] = True
+        for b in blocks:
+            if b['t'] == 'figure' and b['example'] not in c['examples'] and b['example'] not in examples:
+                raise SystemExit(f'{rid}: unknown figure {b["example"]}')
+        out.append(r)
+    return c, out, examples
+
+if __name__ == '__main__':
+    if sys.argv[1:2] == ['unpack']:
+        d = sys.argv[2] if len(sys.argv) > 2 else SRC; os.makedirs(d, exist_ok=True); R = readings()
+        for k, t in R.items(): open(os.path.join(d, k + '.md'), 'w', encoding='utf-8').write(t)
+        print(len(R), 'readings ->', d); sys.exit(0)
+    if sys.argv[1:2] == ['pack']:
+        d = sys.argv[2] if len(sys.argv) > 2 else SRC
+        R = {f[:-3]: open(os.path.join(d, f), encoding='utf-8').read() for f in os.listdir(d) if f.endswith('.md')}
+        save_readings(R); print(len(R), 'readings ->', PACK); sys.exit(0)
+    if sys.argv[1:2] == ['check']:
+        import tempfile
+        R = readings(); tmp = os.path.join(tempfile.mkdtemp(), 'readings.md'); open(tmp, 'w', encoding='utf-8').write(open(PACK, encoding='utf-8').read())
+        save_readings(R, tmp); same = open(tmp, encoding='utf-8').read() == open(PACK, encoding='utf-8').read()
+        print('check:', len(R), 'readings;', 'readings.md round-trips' if same else 'readings.md does NOT round-trip'); sys.exit(0 if same else 1)
+    live, dest = sys.argv[1], sys.argv[2]
+    c, out, examples = build(live, sys.argv[3:] or None)
+    cols = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'collections.json'))) if os.path.exists(os.path.join(os.path.dirname(__file__), '..', 'collections.json')) else []
+    json.dump({'version': 'content 136 · Tess in person', 'readings': out, 'examples': examples, 'collections': cols}, open(dest, 'w'), ensure_ascii=False, separators=(',', ':'))
+    print(len(out), 'readings built ->', dest)

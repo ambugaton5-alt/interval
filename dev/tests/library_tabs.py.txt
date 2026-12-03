@@ -1,0 +1,130 @@
+"""Library tabs (shelf v3, 1 Dec 2026; canon dev/design/NAVIGATION.md rule 9): the Library is four tabs in the header,
+Lessons · Reference · Chords · Terms, and each keeps its own place. Checked on a phone in the real page:
+- the tab row is in the header on the shelf, on a reading (lit for the tab the reading belongs to) and on a chord's page
+- a tab opens its own first screen; the tab you are on, tapped again, goes back to its first screen
+- each tab, and each Reference topic, comes back where you left it
+- Reference is six topic cards, then a topic; Back from a reading lands on its topic
+- search reaches across the shelf (a chord symbol and a term come first); on Terms it filters the list in place
+- Terms is A to Z with a letter strip; a press on the strip jumps; #/library/terms/<id> opens the card
+- a swipe across the page changes tab; a long reading has a progress line and a Contents sheet that jumps
+- old addresses still land (#/library?topic=, #/library/chords, #/library/terms)
+Usage: python3 -I library_tabs.py.txt <tests dir> <app dir>"""
+import sys, json, os, importlib.util
+hp = sys.argv[1] + ("/harness.py.txt" if os.path.exists(sys.argv[1] + "/harness.py.txt") else "/harness.py")
+spec = importlib.util.spec_from_file_location("harness", hp); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+ok = True
+def check(name, cond, info=""):
+    global ok
+    print(("  ok   " if cond else "  FAIL ") + name + (f"  ({info})" if info not in ("", None) else ""))
+    if not cond: ok = False
+
+TABS = "()=>[...document.querySelectorAll('.iv-lib-nav [role=radio]')].map(b=>(b.getAttribute('aria-checked')==='true'?'*':'')+b.textContent.trim())"
+ON = "()=>{const b=document.querySelector('.iv-lib-nav [aria-checked=true]');return b&&b.textContent.trim()}"
+SEG = "()=>{const r=document.querySelector('.iv-s3');return r&&r.dataset.seg}"
+TOP = "()=>document.getElementById('iv-main').scrollTop"
+errs = []
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME)
+    ctx = H.phone(b, app); page = ctx.new_page()
+    page.on("pageerror", lambda e: errs.append(str(e)[:300]))
+    go = lambda h, ms=1300: (page.evaluate(f"location.hash={json.dumps(h)}"), page.wait_for_timeout(ms))
+    page.goto(H.BASE + "index.html#/library", wait_until="load"); page.wait_for_timeout(3500)
+
+    # ---------------------------------------------------------------- the tabs
+    t = page.evaluate(TABS)
+    check("four tabs in the header, Lessons first on a first visit", [x.lstrip('*') for x in t] == ["Lessons", "Reference", "Chords", "Terms"] and t[0] == "*Lessons", t)
+    check("Lessons: the next lesson and a strip of every lesson", page.evaluate("!!document.querySelector('.iv-s3-next') && document.querySelectorAll('.iv-s3-track li').length>=20"))
+    page.click('.iv-lib-nav [data-k="lib-tab:reference"]'); page.wait_for_timeout(900)
+    check("Reference tab: six topic cards", page.evaluate("document.querySelectorAll('.iv-s3-tiles .iv-s3-tile').length") == 6 and page.evaluate(SEG) == "reference")
+    page.click('[data-k="lib-t-fretboard"]'); page.wait_for_timeout(900)
+    check("a topic card opens its topic", "#/library?topic=fretboard" in page.url and page.evaluate("document.querySelector('#s3-topic-h')?.textContent.startsWith('Fretboard')"))
+    page.evaluate("document.getElementById('iv-main').scrollTop=420"); page.wait_for_timeout(400)
+    page.click('.iv-lib-nav [data-k="lib-tab:lessons"]'); page.wait_for_timeout(900)
+    check("Lessons opens at its own top", page.evaluate(TOP) < 5, page.evaluate(TOP))
+    page.click('.iv-lib-nav [data-k="lib-tab:reference"]'); page.wait_for_timeout(1000)
+    y = page.evaluate(TOP)
+    check("Reference comes back on the same topic, at the same place", "topic=fretboard" in page.url and 380 <= y <= 460, (page.url.split('#')[1], y))
+    page.click('.iv-lib-nav [data-k="lib-tab:reference"]'); page.wait_for_timeout(900)
+    check("the tab you're on, again: back to the topic cards", page.evaluate("document.querySelectorAll('.iv-s3-tile').length") == 6, page.url.split('#')[1])
+
+    # ---------------------------------------------------------------- a reading, and back
+    page.click('[data-k="lib-t-theory"]'); page.wait_for_timeout(900)
+    page.click('.iv-s3-list a[href="#/library/E02"]'); page.wait_for_timeout(2500)
+    check("a reading keeps the tab row, Reference lit", page.evaluate(ON) == "Reference", page.evaluate(TABS))
+    check("a long reading has a progress line and a Contents key", page.evaluate("!!document.querySelector('.iv-s3-prog') && !!document.querySelector('[data-k=lib-toc]')"))
+    page.evaluate("document.getElementById('iv-main').scrollTop=2400"); page.wait_for_timeout(500)
+    sc = page.evaluate("getComputedStyle(document.querySelector('.iv-s3-prog i')).transform")
+    check("the progress line moves", sc not in ("none", "matrix(0, 0, 0, 1, 0, 0)"), sc)
+    page.click('[data-k=lib-toc]'); page.wait_for_timeout(500)
+    n = page.evaluate("document.querySelectorAll('dialog.iv-s3-sheet[open] ol button').length")
+    check("Contents lists the sections, the open one marked", n >= 3 and page.evaluate("!!document.querySelector('dialog.iv-s3-sheet [aria-current=location]')"), n)
+    page.evaluate("document.querySelectorAll('dialog.iv-s3-sheet ol button')[2].click()"); page.wait_for_timeout(1200)
+    d = page.evaluate("(()=>{const r=document.querySelector('.iv-reader');const s=window.interval&&0;const h=[...document.querySelectorAll('.iv-prose h2')][2];return h?Math.round(h.getBoundingClientRect().top-document.getElementById('iv-main').getBoundingClientRect().top):null})()")
+    check("a section in Contents is jumped to, the sheet closes", d is not None and -10 <= d <= 120 and not page.evaluate("!!document.querySelector('dialog.iv-s3-sheet[open]')"), d)
+    page.click('[data-k="lib-back"]'); page.wait_for_timeout(1200)
+    check("Back from a reading lands on its topic", "topic=theory" in page.url and page.evaluate(SEG) == "reference", page.url.split('#')[1])
+
+    # ---------------------------------------------------------------- search
+    page.fill('[data-k="lib-q"]', "Am7"); page.wait_for_timeout(700)
+    first = page.evaluate("document.querySelector('.iv-lx-results .iv-lx-card')?.getAttribute('href')")
+    check("a chord symbol typed into search: that chord first", first == "#/library/chords/Am7", first)
+    page.fill('[data-k="lib-q"]', "cadence"); page.wait_for_timeout(1200)
+    kinds = page.evaluate("[...document.querySelectorAll('.iv-lx-results .iv-lx-kind')].map(k=>k.textContent).slice(0,3)")
+    check("a term typed into search comes first", kinds and kinds[0] == "Term", kinds)
+    page.fill('[data-k="lib-q"]', ""); page.wait_for_timeout(500)
+    check("clearing search brings the tab back", page.evaluate("!document.querySelector('.iv-lx-results') && !!document.querySelector('.iv-s3-panel > *')"))
+
+    # ---------------------------------------------------------------- chords
+    page.click('.iv-lib-nav [data-k="lib-tab:chords"]'); page.wait_for_timeout(1500)
+    check("Chords tab: the common chords in a strip, the key's chords, any chord", page.evaluate("document.querySelectorAll('.is-inshelf .ivc-grid .ivc-tile').length>=8 && !!document.querySelector('.is-inshelf .ivc-keys') && !!document.querySelector('.is-inshelf .ivc-roots')") and "#/library/chords" in page.url)
+    page.wait_for_timeout(600)
+    check("the strip's charts are all drawn", page.evaluate("[...document.querySelectorAll('.is-inshelf .ivc-grid .ivc-card')].every(c=>c.querySelector('svg'))"))
+    page.click('.is-inshelf [data-k="ch-root-7"]'); page.wait_for_timeout(700)
+    check("a root picked on the tab redraws the tab, in place", page.evaluate(SEG) == "chords" and page.evaluate("document.querySelector('[data-k=ch-root-7]')?.getAttribute('aria-pressed')") == "true")
+    page.click('.is-inshelf .ivc-grid [data-k="ch-go-Am"]'); page.wait_for_timeout(1500)
+    check("a chord's page keeps the tab row, Chords lit", page.evaluate(ON) == "Chords" and "#/library/chords/Am" in page.url)
+    page.click('[data-k="ch-back"]'); page.wait_for_timeout(1200)
+    check("← Chord book goes back to the Chords tab", page.evaluate(SEG) == "chords")
+
+    # ---------------------------------------------------------------- terms
+    page.click('.iv-lib-nav [data-k="lib-tab:terms"]'); page.wait_for_timeout(2000)
+    rows = page.evaluate("document.querySelectorAll('.iv-terms-row').length")
+    check("Terms tab: every term, A to Z, and a letter strip", rows > 250 and page.evaluate("document.querySelectorAll('.iv-s3-scrub button').length") >= 20, rows)
+    page.evaluate("""()=>{const s=document.querySelector('.iv-s3-scrub'),b=s.querySelector('[data-l="M"]').getBoundingClientRect();
+      s.dispatchEvent(new PointerEvent('pointerdown',{clientX:b.left+8,clientY:b.top+b.height/2,bubbles:true,pointerId:3}));
+      s.dispatchEvent(new PointerEvent('pointerup',{clientX:b.left+8,clientY:b.top+b.height/2,bubbles:true,pointerId:3}))}"""); page.wait_for_timeout(400)
+    lt = page.evaluate("(()=>{const m=document.getElementById('iv-main').getBoundingClientRect().top+document.querySelector('.iv-s3-dock').offsetHeight;const s=[...document.querySelectorAll('.iv-s3-az')].find(x=>x.getBoundingClientRect().bottom>m+4);return s&&s.dataset.l})()")
+    check("a press on the strip's M jumps to M", lt == "M", lt)
+    page.fill('[data-k="lib-q"]', "swing"); page.wait_for_timeout(500)
+    vis = page.evaluate("[...document.querySelectorAll('.iv-terms-row')].filter(r=>!r.hidden).map(r=>r.dataset.id)")
+    check("on Terms the search field filters the list", "swing" in vis and len(vis) < 15, vis)
+    page.fill('[data-k="lib-q"]', ""); page.wait_for_timeout(300)
+    go("#/library/terms/dorian", 1800)
+    c = page.evaluate("(()=>{const c=document.querySelector('.iv-term-card');return c&&c.isConnected&&c.dataset.cardTerm})()")
+    check("#/library/terms/dorian opens Dorian's card", c == "dorian", c)
+    page.keyboard.press("Escape"); page.wait_for_timeout(300)
+    page.click('[data-k="terms-mode:topic"]'); page.wait_for_timeout(900)
+    check("By topic: fourteen topic cards", page.evaluate("document.querySelectorAll('.iv-s3-tiles.is-small .iv-s3-tile').length") == 14)
+
+    # ---------------------------------------------------------------- swipe
+    go("#/library?tab=reference", 1200)
+    page.evaluate("""()=>{const p=document.querySelector('.iv-s3-panel'),r=p.getBoundingClientRect(),y=r.top+200;
+      const T=(x)=>new Touch({identifier:7,target:p,clientX:x,clientY:y});
+      p.dispatchEvent(new TouchEvent('touchstart',{touches:[T(300)],bubbles:true}));
+      p.dispatchEvent(new TouchEvent('touchmove',{touches:[T(230)],bubbles:true}));
+      p.dispatchEvent(new TouchEvent('touchmove',{touches:[T(160)],bubbles:true}));
+      p.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[T(160)],bubbles:true}))}"""); page.wait_for_timeout(1200)
+    check("a swipe to the left goes to the next tab (Reference → Chords)", page.evaluate(SEG) == "chords", page.evaluate(SEG))
+
+    # ---------------------------------------------------------------- old addresses, a fresh load
+    for h, want in [("#/library?topic=technique", "reference"), ("#/library/chords", "chords"), ("#/library/terms", "terms"), ("#/library?tab=lessons", "lessons")]:
+        page2 = ctx.new_page(); page2.on("pageerror", lambda e: errs.append(str(e)[:300]))
+        page2.goto(H.BASE + "index.html" + h, wait_until="load"); page2.wait_for_timeout(3000)
+        check(f"{h} on a fresh load opens the {want} tab", page2.evaluate(SEG) == want and page2.evaluate(ON) == want.capitalize(), (page2.evaluate(SEG), page2.evaluate(ON)))
+        page2.close()
+    b.close()
+for e in errs: print("  !", e)
+if errs: ok = False
+print("LIBRARY_TABS", "PASS" if ok else "FAIL")

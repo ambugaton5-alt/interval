@@ -1,0 +1,620 @@
+"""Interactive examples for content pass 137 (the curriculum build, 30 Nov 2026). Pitch-checked like pass 136.
+Run: python3 -I examples137.py.txt <examples_new.json>   (adds or replaces this pass's examples in that file)"""
+import json, sys, os, shutil, tempfile
+_here = os.path.dirname(os.path.abspath(__file__))
+_tmp = tempfile.mkdtemp(); shutil.copy(os.path.join(_here, 'ex.py.txt'), os.path.join(_tmp, 'ex.py')); sys.path.insert(0, _tmp)
+from ex import EX, V, seq, chord, EXAMPLES
+
+# ------------------------------------------------------------- open grips, low string first
+EM = ([(6, 0), (5, 2), (4, 2), (3, 0), (2, 0), (1, 0)], ['E2', 'B2', 'E3', 'G3', 'B3', 'E4'])
+AM = ([(5, 0), (4, 2), (3, 2), (2, 1), (1, 0)], ['A2', 'E3', 'A3', 'C4', 'E4'])
+D = ([(4, 0), (3, 2), (2, 3), (1, 2)], ['D3', 'A3', 'D4', 'F#4'])
+C = ([(5, 3), (4, 2), (3, 0), (2, 1), (1, 0)], ['C3', 'E3', 'G3', 'C4', 'E4'])
+G = ([(6, 3), (5, 2), (4, 0), (3, 0), (2, 0), (1, 3)], ['G2', 'B2', 'D3', 'G3', 'B3', 'G4'])
+A = ([(5, 0), (4, 2), (3, 2), (2, 2), (1, 0)], ['A2', 'E3', 'A3', 'C#4', 'E4'])
+E = ([(6, 0), (5, 2), (4, 2), (3, 1), (2, 0), (1, 0)], ['E2', 'B2', 'E3', 'G#3', 'B3', 'E4'])
+DM = ([(4, 0), (3, 2), (2, 3), (1, 1)], ['D3', 'A3', 'D4', 'F4'])
+A7 = ([(5, 0), (4, 2), (3, 0), (2, 2), (1, 0)], ['A2', 'E3', 'G3', 'C#4', 'E4'])
+D7 = ([(4, 0), (3, 2), (2, 1), (1, 2)], ['D3', 'A3', 'C4', 'F#4'])
+E7 = ([(6, 0), (5, 2), (4, 0), (3, 1), (2, 0), (1, 0)], ['E2', 'B2', 'D3', 'G#3', 'B3', 'E4'])
+B7 = ([(5, 2), (4, 1), (3, 2), (2, 0), (1, 2)], ['B2', 'D#3', 'A3', 'B3', 'F#4'])
+
+
+def top(g, n=4): return (g[0][-n:], g[1][-n:])
+def notes(g): return list(zip(g[0], g[1]))
+def together(g, step=0.75):
+    """string by string, low to high, each left ringing; then one strum"""
+    return seq(notes(g), step=step, length=1.6) + [chord(len(g[0]) * step + 0.5, 2.5, *g)]
+def pat(g, bar, cells, ln=0.4, bpb=4):
+    """one bar of strums on an eighth-note grid: d down (whole grip), u up (top four strings), . miss"""
+    return [chord(bar * bpb + i * 0.5, ln, *(top(g) if ch == 'u' else g), up=(ch == 'u')) for i, ch in enumerate(cells) if ch != '.']
+def bars(chords, cells, ln=0.4, last=None):
+    ev = []
+    for i, g in enumerate(chords): ev += pat(g, i, cells, ln)
+    if last: ev.append(chord(len(chords) * 4, 3, *last))
+    return ev
+def hold(chords, beats=2, ln=None):
+    return [chord(i * beats, ln or beats * 0.92, *g) for i, g in enumerate(chords)]
+
+QUIET4 = 'd..ud...'      # down on 1, up on 2-and, down on 3, beat 4 free (B05S)
+T332 = 'd..u..d.'        # 1, 2-and, 4 (B05)
+FAITHFUL = 'd.du.udu'    # down, down-up, up-down-up
+
+# ------------------------------------------------------------- B05C · C and G
+EX('b05c-cg', 'C and G', 'Two new chords, each built from one you already hold.', [
+    V('c', 'C · string by string, then together', 'Strings 5 to 1: C, E, G, C, E. Three note names. String 6 stays out.', together(C), bpm=72, root='C', tone_spec='C:1 E:3 G:5'),
+    V('am-c', 'Am to C · one finger moves', 'Two beats each. Index and middle stay; the ring finger travels from string 3 to string 5.',
+      hold([AM, C, AM, C, AM, C]), bpm=72, root='C', changed='The ring finger: string 3, fret 2 to string 5, fret 3.', stayed='Index on string 2, middle on string 4.'),
+    V('g', 'G · string by string, then together', 'All six strings: G, B, D, G, B, G. The widest chord so far.', together(G), bpm=72, root='G', tone_spec='G:1 B:3 D:5'),
+    V('g-d', 'G to D · the ring finger keeps its fret', 'Two beats each. The ring finger stays at fret 3 and steps from string 1 to string 2.',
+      hold([G, D, G, D, G, D]), bpm=72, root='G', changed='Index and middle find new strings.', stayed='The ring finger’s fret.'),
+    V('gcgd', 'G, C, G, D · one bar each', 'Down on 1, up on 2-and, down on 3, and beat 4 left free for the move.',
+      bars([G, C, G, D, G, C, G, D], QUIET4, last=G), bpm=84, root='G'),
+], source='B05C · Play C and G')
+
+SAINTS = [G, G, G, G, G, G, D, D, G, G, C, C, G, D, G, G]
+LINE = [(1, 0.9, (3, 0), 'G3'), (2, 0.9, (2, 0), 'B3'), (3, 0.9, (2, 1), 'C4'), (4, 3.8, (2, 3), 'D4'),
+        (9, 0.9, (3, 0), 'G3'), (10, 0.9, (2, 0), 'B3'), (11, 0.9, (2, 1), 'C4'), (12, 3.8, (2, 3), 'D4')]
+EX('b05c-saints', 'When the Saints Go Marching In', 'Sixteen bars, three chords: G, D and C.', [
+    V('line', 'The first line · picked', '“Oh when the saints, go marching in”: G, B, C, then a long D, twice.', LINE, bpm=104, root='G', tone_spec='G:1 B:3 C:4 D:5'),
+    V('last8', 'The last eight bars · strummed', 'G, G, C, C, G, D, G, G: “Oh Lord, I want to be in that number…”. All three chords meet here.',
+      bars(SAINTS[8:], QUIET4, last=G), bpm=92, root='G'),
+    V('whole', 'The whole song · strummed', 'Sixteen bars. Six of G, two of D, then the last eight.', bars(SAINTS, QUIET4, last=G), bpm=100, root='G'),
+], source='B05C · Play C and G')
+
+# ------------------------------------------------------------- B05A · A, E and Dm
+EX('b05a-three', 'A, E and Dm', 'Three compact chords, and the shapes they share with ones you know.', [
+    V('a', 'A · string by string, then together', 'Strings 5 to 1: A, E, A, C♯, E. Three fingers in a row at fret 2.', together(A), bpm=72, root='A', tone_spec='A:1 C#:3 E:5'),
+    V('e', 'E · string by string, then together', 'All six strings: E, B, E, G♯, B, E.', together(E), bpm=72, root='E', tone_spec='E:1 G#:3 B:5'),
+    V('e-am', 'E to Am · the same shape, one string over', 'Two beats each. All three fingers move one string toward the floor, in formation.',
+      hold([E, AM, E, AM, E, AM]), bpm=72, root='A', scale='minor', changed='Which strings the shape sits on.', stayed='The shape itself.'),
+    V('dm', 'Dm · string by string, then together', 'Strings 4 to 1: D, A, D, F.', together(DM), bpm=72, root='D', scale='minor', tone_spec='D:1 F:b3 A:5'),
+    V('d-dm', 'D, then Dm · one note moves', 'Two beats each. On string 1, F♯ at fret 2 drops to F at fret 1.',
+      hold([D, DM, D, DM]), bpm=72, root='D', changed='String 1: F♯ becomes F.', stayed='D and A.'),
+    V('ade', 'A, D, E, D · the three-chord loop', 'One bar each with the 3-3-2: down on 1, up on 2-and, down on 4.',
+      bars([A, D, E, D, A, D, E, D], T332, last=A), bpm=96, root='A'),
+    V('minor', 'Am, Dm, E, Am · the same trip in minor', 'The same loop with two of its chords turned minor. E stays major.',
+      bars([AM, DM, E, AM, AM, DM, E, AM], T332, last=AM), bpm=92, root='A', scale='minor'),
+], source='B05A · A, E and Dm')
+
+# ------------------------------------------------------------- B05F · Old faithful
+EX('b05f-faithful', 'Old faithful', 'Eight swings of the hand, six of them touching the strings.', [
+    V('eighths', 'All eight half-beats', 'Down on every number, up on every “and”. The hand you already have.', bars([EM, EM], 'dudududu'), bpm=76, root='E', scale='minor'),
+    V('slow', 'Old faithful · slow, on Em', 'Down, down-up, up-down-up. Count 1, 2-and, and-4-and. Beat 3 goes by with no strum.', bars([EM, EM], FAITHFUL), bpm=66, root='E', scale='minor',
+      changed='Two swings miss the strings: the “and” of 1, and beat 3.', stayed='The hand, swinging down and up.'),
+    V('tempo', 'Old faithful · up to speed', 'The same bar at 92 BPM, four times.', bars([EM, EM, EM, EM], FAITHFUL), bpm=92, root='E', scale='minor'),
+    V('with3', 'With a strum on 3 · for comparison', 'Put the downstroke on beat 3 back in. It is busier, and the lift has gone.', bars([EM, EM], 'd.duduDu'.lower()), bpm=92, root='E', scale='minor',
+      changed='Beat 3 is strummed.', stayed='Everything else.'),
+    V('loop', 'G, D, Em, C · old faithful', 'One bar each, twice round. The change goes in the last upstroke.', bars([G, D, EM, C, G, D, EM, C], FAITHFUL, last=G), bpm=88, root='G'),
+], source='B05F · The strum most songs use')
+
+# ------------------------------------------------------------- B05W · Strum in three
+def bss(g, bar, ln=0.45):
+    """bass, strum, strum: one bar of three"""
+    b = bar * 3
+    return [(b, 0.95, g[0][0], g[1][0]), chord(b + 1, ln, *top(g, 3)), chord(b + 2, ln, *top(g, 3))]
+GRACE = [G, G, C, G, G, G, D, D, G, G, C, G, G, D, G, G]
+TUNE = [(2, 0.95, (4, 0), 'D3'), (3, 1.9, (3, 0), 'G3'), (5, 0.48, (2, 0), 'B3'), (5.5, 0.48, (3, 0), 'G3'), (6, 1.9, (2, 0), 'B3'), (8, 0.95, (3, 2), 'A3'),
+        (9, 1.9, (3, 0), 'G3'), (11, 0.95, (4, 2), 'E3'), (12, 1.9, (4, 0), 'D3'), (14, 0.95, (4, 0), 'D3'),
+        (15, 1.9, (3, 0), 'G3'), (17, 0.48, (2, 0), 'B3'), (17.5, 0.48, (3, 0), 'G3'), (18, 1.9, (2, 0), 'B3'), (20, 0.95, (3, 2), 'A3'), (21, 4.75, (2, 3), 'D4'),
+        (26, 0.95, (2, 0), 'B3'), (27, 1.43, (2, 3), 'D4'), (28.5, 0.48, (2, 0), 'B3'), (29, 0.48, (2, 3), 'D4'), (29.5, 0.48, (2, 0), 'B3'),
+        (30, 1.9, (3, 0), 'G3'), (32, 0.95, (4, 0), 'D3'), (33, 1.43, (4, 2), 'E3'), (34.5, 0.48, (3, 0), 'G3'), (35, 0.48, (3, 0), 'G3'), (35.5, 0.48, (4, 2), 'E3'),
+        (36, 1.9, (4, 0), 'D3'), (38, 0.95, (4, 0), 'D3'), (39, 1.9, (3, 0), 'G3'), (41, 0.48, (2, 0), 'B3'), (41.5, 0.48, (3, 0), 'G3'), (42, 1.9, (2, 0), 'B3'),
+        (44, 0.95, (3, 2), 'A3'), (45, 5.7, (3, 0), 'G3')]
+def grace_chords(shift=0):
+    ev = []
+    for i, g in enumerate(GRACE): ev += [(t + shift,) + tuple(r) for (t, *r) in bss(g, i)]
+    return ev
+def six(g, bar, alt):
+    """6/8: bass on 1, strums on 2 and 3; the other bass note on 4, strums on 5 and 6 (eighths are half-beats here)"""
+    b = bar * 3; lo = g[1].index(alt[1])
+    return [(b, 0.7, g[0][0], g[1][0]), chord(b + 0.5, 0.3, *top(g, 3)), chord(b + 1, 0.3, *top(g, 3)),
+            (b + 1.5, 0.7, g[0][lo], g[1][lo]), chord(b + 2, 0.3, *top(g, 3)), chord(b + 2.5, 0.3, *top(g, 3))]
+EX('b05w-three', 'Three in a bar', 'Bass, strum, strum: the waltz pattern, then a hymn that uses it.', [
+    V('g', 'Bass, strum, strum · G', 'Count 1, 2, 3. The thumb-side bass note on 1, the top three strings on 2 and 3.', sum([bss(G, i) for i in range(4)], []), bpm=96, root='G'),
+    V('gcd', 'Bass, strum, strum · G, C, D', 'Two bars each. The bass is each chord’s lowest string: 6 for G, 5 for C, 4 for D.',
+      sum([bss(g, i) for i, g in enumerate([G, G, C, C, D, D, G, G])], []), bpm=96, root='G'),
+    V('chords', 'Amazing Grace · the chords', 'Sixteen bars of three: G, G, C, G, then G, G, D, D, and the same again ending D, G, G.', grace_chords() + [chord(48, 3, *G)], bpm=92, root='G'),
+    V('tune', 'Amazing Grace · the tune', 'A pickup on low D, then sixteen bars. The whole tune uses five note names: D, E, G, A and B.', TUNE, bpm=92, root='G',
+      tone_spec='G:1 A:2 B:3 D:5 E:6'),
+    V('both', 'Tune and chords together', 'The tune over bass, strum, strum. The pickup comes before the first chord.', TUNE + grace_chords(3), bpm=92, root='G'),
+    V('six', 'Six in a bar · two big beats', 'The same six half-beats grouped in threes: bass on 1 and 4. Count 1-2-3, 4-5-6.',
+      sum([six(g, i, a) for i, (g, a) in enumerate([(G, ((4, 0), 'D3')), (G, ((4, 0), 'D3')), (C, ((4, 2), 'E3')), (G, ((4, 0), 'D3'))])], []), bpm=132, root='G',
+      changed='The grouping: two beats of three.', stayed='Six equal half-beats in the bar.'),
+], source='B05W · Strum in three')
+
+# ------------------------------------------------------------- BC1 · checkpoint: the eight open chords
+EX('bc1-eight', 'Eight open chords', 'Every open chord from the first stage, one bar each.', [
+    V('all', 'Eight chords · one strum each', 'Em, Am, D, C, G, A, E, Dm. One strum, left to ring.', hold([EM, AM, D, C, G, A, E, DM], beats=4, ln=3.6), bpm=80, root='G'),
+    V('pairs', 'Four changes worth timing', 'Em to Am, G to C, C to D, A to E: two bars of each pair, a strum on every 1.',
+      hold([EM, AM, EM, AM, G, C, G, C, C, D, C, D, A, E, A, E], beats=4, ln=3.2), bpm=88, root='G'),
+], source='BC1 · Checkpoint: hands and time')
+
+# ------------------------------------------------------------- B09F · Fingerpick a pattern
+def fp(g, strings, start, step=0.5, ln=1.6):
+    idx = {c[0]: i for i, c in enumerate(g[0])}
+    return [(start + k * step, ln, g[0][idx[s]], g[1][idx[s]]) for k, s in enumerate(strings)]
+EX('b09f-pick', 'Thumb and three fingers', 'Each finger owns a string; the thumb owns the bass.', [
+    V('own', 'Each finger owns a string · Em', 'Thumb on string 6, then index on 3, middle on 2, ring on 1. Slowly, and let them all ring.', fp(EM, [6, 3, 2, 1], 0, step=1, ln=3.5), bpm=66, root='E', scale='minor'),
+    V('roll', 'Thumb, index, middle, ring · Em, then Am', 'Four notes, twice a bar. For Am the thumb moves to string 5; the fingers stay on their strings.',
+      fp(EM, [6, 3, 2, 1] * 4, 0) + fp(AM, [5, 3, 2, 1] * 4, 8) + [chord(16, 3, *EM)], bpm=76, root='E', scale='minor'),
+    V('thumb', 'Just the thumb · C, then G', 'One bass note per beat, swapping between two strings: 5 and 4 for C, 6 and 4 for G.',
+      fp(C, [5, 4, 5, 4, 5, 4, 5, 4], 0, step=1, ln=0.9) + fp(G, [6, 4, 6, 4, 6, 4, 6, 4], 8, step=1, ln=0.9), bpm=80, root='C'),
+    V('alt', 'Thumb, index, thumb, middle · C', 'The thumb keeps its beat on strings 5 and 4. The index and middle drop into the gaps on strings 3 and 2.',
+      fp(C, [5, 3, 4, 2] * 4, 0), bpm=80, root='C'),
+    V('loop', 'The alternating thumb · C, G, Am, Em', 'One bar each, twice round. Only the thumb’s first string changes: 5, 6, 5, 6.',
+      sum([fp(g, [b, 3, 4, 2] * 2, i * 4) for i, (g, b) in enumerate([(C, 5), (G, 6), (AM, 5), (EM, 6)] * 2)], []) + [chord(32, 3, *C)], bpm=84, root='C'),
+], source='B09F · Fingerpick a pattern')
+
+# ------------------------------------------------------------- B11R · roots on strings 6 and 5
+S6 = [((6, 0), 'E2'), ((6, 1), 'F2'), ((6, 3), 'G2'), ((6, 5), 'A2'), ((6, 7), 'B2'), ((6, 8), 'C3'), ((6, 10), 'D3'), ((6, 12), 'E3')]
+S5 = [((5, 0), 'A2'), ((5, 2), 'B2'), ((5, 3), 'C3'), ((5, 5), 'D3'), ((5, 7), 'E3'), ((5, 8), 'F3'), ((5, 10), 'G3'), ((5, 12), 'A3')]
+EX('b11r-roots', 'Two strings, every root', 'The natural notes on strings 6 and 5, and three landmarks for finding them.', [
+    V('s6', 'String 6 · the natural notes', 'E, F, G, A, B, C, D, E at frets 0, 1, 3, 5, 7, 8, 10 and 12.', seq(S6, step=1, length=0.9), bpm=84, root='C', tone_spec='C:1 D:2 E:3 F:4 G:5 A:6 B:7'),
+    V('s5', 'String 5 · the natural notes', 'A, B, C, D, E, F, G, A at frets 0, 2, 3, 5, 7, 8, 10 and 12.', seq(S5, step=1, length=0.9), bpm=84, root='C', tone_spec='C:1 D:2 E:3 F:4 G:5 A:6 B:7'),
+    V('five', 'Fret 5 is the next string, open', 'String 6 at fret 5, then open string 5: the same A. String 5 at fret 5, then open string 4: the same D.',
+      [(0, 1.4, (6, 5), 'A2'), (1.5, 1.4, (5, 0), 'A2'), (4, 1.4, (5, 5), 'D3'), (5.5, 1.4, (4, 0), 'D3')], bpm=72, root='C'),
+    V('twelve', 'Fret 12 is the open string again', 'Open string 6, then fret 12: E, an octave higher. The same on string 5 with A.',
+      [(0, 1.4, (6, 0), 'E2'), (1.5, 1.4, (6, 12), 'E3'), (4, 1.4, (5, 0), 'A2'), (5.5, 1.4, (5, 12), 'A3')], bpm=72, root='C'),
+    V('octave', 'Two strings over, two frets up', 'G on string 6, fret 3, then G on string 4, fret 5. A on string 6, fret 5, then string 4, fret 7. C on string 5, fret 3, then string 3, fret 5.',
+      [(0, 0.9, (6, 3), 'G2'), (1, 1.8, (4, 5), 'G3'), (4, 0.9, (6, 5), 'A2'), (5, 1.8, (4, 7), 'A3'), (8, 0.9, (5, 3), 'C3'), (9, 1.8, (3, 5), 'C4')], bpm=76, root='C'),
+], source='B11R · Find any root on strings 6 and 5')
+
+# ------------------------------------------------------------- B13S · seventh chords
+def pair(a, b, old, new):
+    """chord, its seventh, then the one note that moved, on its own"""
+    return [chord(0, 1.8, *a), chord(2, 1.8, *b), chord(4, 1.8, *a), chord(6, 1.8, *b), (9, 1.4) + old, (10.5, 1.9) + new]
+EX('b13s-sevenths', 'One finger off', 'A, E and D each become a seventh chord when one note drops.', [
+    V('a', 'A, then A7 · one finger lifts', 'Lift the finger on string 3 and the open G comes through. Then the two notes on their own: A, then G.',
+      pair(A, A7, ((3, 2), 'A3'), ((3, 0), 'G3')), bpm=76, root='A', tone_spec='A:1 C#:3 E:5 G:b7', changed='String 3: A becomes the open G.', stayed='Everything else.'),
+    V('e', 'E, then E7 · one finger lifts', 'Lift the finger on string 4 and the open D comes through. Then E, then D, on their own.',
+      pair(E, E7, ((4, 2), 'E3'), ((4, 0), 'D3')), bpm=76, root='E', tone_spec='E:1 G#:3 B:5 D:b7', changed='String 4: E becomes the open D.', stayed='Everything else.'),
+    V('d', 'D, then D7 · the shape flips', 'On string 2, D at fret 3 drops to C at fret 1. Then D, then C, on their own.',
+      pair(D, D7, ((2, 3), 'D4'), ((2, 1), 'C4')), bpm=76, root='D', tone_spec='D:1 F#:3 A:5 C:b7', changed='String 2: D becomes C.', stayed='D, A and F♯.'),
+    V('plain', 'E to A · without the seventh', 'Two bars of E, then A. A change, and nothing more.', [chord(0, 3.6, *E), chord(4, 3.6, *E), chord(8, 5, *A)], bpm=84, root='A'),
+    V('pull', 'E7 to A · the pull home', 'Two bars of E7, then A. The same roots, and now the first chord leans.', [chord(0, 3.6, *E7), chord(4, 3.6, *E7), chord(8, 5, *A)], bpm=84, root='A',
+      changed='One note in the first chord: E on string 4 became D.', stayed='Both roots, and the A chord.'),
+    V('inside', 'Inside E7 · two notes close in', 'G♯ and D from E7, then A and C♯ from A. One rises a fret, one falls a fret.',
+      [chord(0, 2.8, [(3, 1), (2, 3)], ['G#3', 'D4']), chord(3, 4, [(3, 2), (2, 2)], ['A3', 'C#4'])], bpm=66, root='A', strum=0.0),
+    V('b7', 'B7 · string by string, then together', 'Strings 5 to 1: B, D♯, A, B, F♯. String 6 stays out.', together(B7), bpm=72, root='B', tone_spec='B:1 D#:3 F#:5 A:b7'),
+], source='B13S · Seventh chords')
+
+# ------------------------------------------------------------- B13B · twelve-bar blues
+BOOG = {'A': (((5, 0), 'A2'), ((4, 2), 'E3'), ((4, 4), 'F#3')), 'D': (((4, 0), 'D3'), ((3, 2), 'A3'), ((3, 4), 'B3')), 'E': (((6, 0), 'E2'), ((5, 2), 'B2'), ((5, 4), 'C#3'))}
+def boogie(ch, bar, swing=True, ln=0.3):
+    r, five, six_ = BOOG[ch]; ev = []
+    for beat in range(4):
+        up = six_ if beat % 2 else five
+        for off in ((0, 2 / 3) if swing else (0, 0.5)):
+            ev.append(chord(bar * 4 + beat + off, ln if off else ln + 0.15, [r[0], up[0]], [r[1], up[1]]))
+    return ev
+FORM = ['A', 'A', 'A', 'A', 'D', 'D', 'A', 'A', 'E', 'D', 'A', 'E']
+SEV = {'A': A7, 'D': D7, 'E': E7}
+EX('b13b-blues', 'Twelve bars in A', 'A two-string riff, three chords and the form that holds the blues together.', [
+    V('straight', 'The boogie on A · straight', 'Open string 5 with string 4: fret 2 twice, fret 4 twice, and again. Even half-beats.', boogie('A', 0, False) + boogie('A', 1, False), bpm=92, root='A', strum=0.0,
+      tone_spec='A:1 E:5 F#:6'),
+    V('shuffle', 'The boogie on A · shuffled', 'The same notes, long-short, long-short. Each beat is split in three and the middle part is left out.', boogie('A', 0) + boogie('A', 1), bpm=92, root='A', strum=0.0,
+      tone_spec='A:1 E:5 F#:6', changed='When the second note of each pair arrives.', stayed='The notes and the beat.'),
+    V('three', 'The same riff on A, D and E', 'One bar each. The shape moves across the strings: 5 and 4, then 4 and 3, then 6 and 5.',
+      boogie('A', 0) + boogie('D', 1) + boogie('E', 2) + boogie('A', 3), bpm=92, root='A', strum=0.0),
+    V('twelve', 'Twelve-bar blues in A · the shuffle', 'Four bars of A, two of D, two of A, then E, D, A and E to turn it round. It ends on A.',
+      sum([boogie(c, i) for i, c in enumerate(FORM)], []) + [chord(48, 3, [(5, 0), (4, 2)], ['A2', 'E3'])], bpm=100, root='A', strum=0.0),
+    V('sevenths', 'Twelve bars with A7, D7 and E7', 'The same form, strummed: down on every beat.',
+      sum([[chord(i * 4 + b, 0.7, *SEV[c]) for b in range(4)] for i, c in enumerate(FORM)], []) + [chord(48, 3, *A7)], bpm=100, root='A'),
+    V('turn', 'Bars 11 and 12 · the turnaround', 'A bar of A, then a bar of E7 that sends you back to the top.',
+      [chord(b, 0.7, *A7) for b in range(4)] + [chord(4 + b, 0.7, *E7) for b in range(4)] + [chord(8, 3.5, *A7)], bpm=100, root='A'),
+], source='B13B · Play a twelve-bar blues')
+
+# ------------------------------------------------------------- B14L · hammer-on, pull-off, slide
+def n(s, f, name): return ((s, f), name)
+EX('b14l-legato', 'One pick stroke, more than one note', 'The notes of three joining techniques. The figure picks every note; the joining is yours.', [
+    V('hammer', 'Hammer-on · C to D', 'String 3: pick fret 5, then land the ring finger on fret 7 without picking again.',
+      [(0, 0.9) + n(3, 5, 'C4'), (1, 1.8) + n(3, 7, 'D4'), (4, 0.9) + n(3, 5, 'C4'), (5, 1.8) + n(3, 7, 'D4')], bpm=72, root='A', scale='minor', tone_spec='A:1 C:b3 D:4'),
+    V('pull', 'Pull-off · D to C', 'String 3: pick fret 7, then flick the ring finger off toward the floor so fret 5 sounds.',
+      [(0, 0.9) + n(3, 7, 'D4'), (1, 1.8) + n(3, 5, 'C4'), (4, 0.9) + n(3, 7, 'D4'), (5, 1.8) + n(3, 5, 'C4')], bpm=72, root='A', scale='minor', tone_spec='A:1 C:b3 D:4'),
+    V('both', 'Up and back · C, D, C', 'One pick stroke for three notes: hammer on, pull off. Then land on A.',
+      [(0, 0.45) + n(3, 5, 'C4'), (0.5, 0.45) + n(3, 7, 'D4'), (1, 0.9) + n(3, 5, 'C4'), (2, 1.9) + n(4, 7, 'A3')], bpm=80, root='A', scale='minor', tone_spec='A:1 C:b3 D:4'),
+    V('slide', 'Slide · D up to E, and back', 'String 3: pick fret 7 and keep the pressure on as the finger travels to fret 9, then home again.',
+      [(0, 0.9) + n(3, 7, 'D4'), (1, 1.8) + n(3, 9, 'E4'), (4, 0.9) + n(3, 9, 'E4'), (5, 1.8) + n(3, 7, 'D4')], bpm=72, root='A', scale='minor', tone_spec='A:1 D:4 E:5'),
+    V('same', 'The same E at two addresses', 'String 3, fret 9, then string 2, fret 5. The slide left the box and arrived at a note the box already had.',
+      [(0, 1.8) + n(3, 9, 'E4'), (2, 1.8) + n(2, 5, 'E4')], bpm=72, root='A', scale='minor', tone_spec='A:1 E:5'),
+    V('lick', 'A lick with all three', 'Hammer C to D, slide up to E and back, pull off to C, land on A.',
+      [(0, 0.45) + n(3, 5, 'C4'), (0.5, 0.45) + n(3, 7, 'D4'), (1, 0.9) + n(3, 9, 'E4'), (2, 0.45) + n(3, 7, 'D4'), (2.5, 0.45) + n(3, 5, 'C4'), (3, 2.5) + n(4, 7, 'A3')],
+      bpm=84, root='A', scale='minor', tone_spec='A:1 C:b3 D:4 E:5'),
+], source='B14L · Hammer-on, pull-off, slide')
+
+# ------------------------------------------------------------- B14B · bends and vibrato
+EX('b14b-bend', 'Where a bend is going', 'A figure can’t bend a string, so these play the note you start on and the note you are aiming for.', [
+    V('whole', 'A whole-tone bend · D, then its target E', 'String 3, fret 7, then the pitch two frets higher. That second note is what the bend should reach.',
+      [(0, 1.4) + n(3, 7, 'D4'), (1.5, 2.4) + n(3, 9, 'E4')], bpm=66, root='A', scale='minor', tone_spec='A:1 D:4 E:5'),
+    V('check', 'Check it against string 2', 'The target again, on string 2 at fret 5. Bend string 3 until the two sound like one note.',
+      [(0, 3.8) + n(2, 5, 'E4'), (4, 1.4) + n(3, 7, 'D4'), (5.5, 2.4) + n(3, 9, 'E4')], bpm=66, root='A', scale='minor', tone_spec='A:1 D:4 E:5'),
+    V('half', 'A semitone bend · D, then E♭', 'The same string and fret, pushed half as far. E♭ is the note between D and E that the blues leans on.',
+      [(0, 1.4) + n(3, 7, 'D4'), (1.5, 2.4) + n(3, 8, 'Eb4')], bpm=66, root='A', scale='minor', tone_spec='A:1 D:4 Eb:b5'),
+    V('release', 'Up, and back down · D, E, D', 'Bend up to E, then let the string return under control. Both directions are notes.',
+      [(0, 0.9) + n(3, 7, 'D4'), (1, 1.4) + n(3, 9, 'E4'), (2.5, 1.9) + n(3, 7, 'D4')], bpm=66, root='A', scale='minor', tone_spec='A:1 D:4 E:5'),
+    V('lick', 'A bending lick, as its targets', 'Bend D to E and hold it, then C, then land on A.',
+      [(0, 0.45) + n(3, 7, 'D4'), (0.5, 1.4) + n(3, 9, 'E4'), (2, 0.9) + n(3, 5, 'C4'), (3, 2.5) + n(4, 7, 'A3')], bpm=80, root='A', scale='minor', tone_spec='A:1 C:b3 D:4 E:5'),
+], source='B14B · Bend in tune, add vibrato')
+
+# ============================================================= reference pieces (E27 to E31)
+_OPEN = {6: 40, 5: 45, 4: 50, 3: 55, 2: 59, 1: 64}
+_SH = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+_FL = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
+def N(s, f, flat=False):
+    """a fretted note, named from the string and fret (sharps unless flat=True)"""
+    m = _OPEN[s] + f
+    return ((s, f), (_FL if flat else _SH)[m % 12] + str(m // 12 - 1))
+def line(ns, start=0, step=0.5, ln=None):
+    return [(start + i * step, ln or step * 0.92) + x for i, x in enumerate(ns)]
+AM7 = ([(5, 0), (4, 2), (3, 0), (2, 1), (1, 0)], ['A2', 'E3', 'G3', 'C4', 'E4'])
+DM7 = ([(4, 0), (3, 2), (2, 1), (1, 1)], ['D3', 'A3', 'C4', 'F4'])
+F7 = ([(4, 1), (3, 2), (2, 1), (1, 1)], ['Eb3', 'A3', 'C4', 'F4'])
+F = ([(4, 3), (3, 2), (2, 1), (1, 1)], ['F3', 'A3', 'C4', 'F4'])
+
+# ------------------------------------------------------------- E27 · The blues
+QUICK = ['A', 'D', 'A', 'A', 'D', 'D', 'A', 'A', 'E', 'D', 'A', 'E']
+MINORB = [AM7, AM7, AM7, AM7, DM7, DM7, AM7, AM7, F7, E7, AM7, E7]
+BLUES_A = [N(6, 5), N(6, 8), N(5, 5), N(5, 6, True), N(5, 7), N(4, 5), N(4, 7), N(3, 5), N(3, 7), N(3, 8, True), N(2, 5), N(2, 8), N(1, 5)]
+def _quick():
+    ev = []
+    for i, ch in enumerate(QUICK): ev += boogie(ch, i)
+    return ev + [chord(48, 3, *A7)]
+EX('e27-blues', 'What makes it the blues', 'One note with two jobs, the scale that goes with it, and three versions of the form.', [
+    V('third', 'C against A7, then inside D7', 'Over the low half of A7, C rubs and then gives way to C♯. Then D7 arrives, and the same C is one of its own notes.',
+      [chord(0, 3.6, [(5, 0), (4, 2), (3, 0)], ['A2', 'E3', 'G3']), (1, 0.9, (2, 1), 'C4'), (2, 1.6, (2, 2), 'C#4'), chord(4, 1.8, *D7), (6, 1.9, (2, 1), 'C4')],
+      bpm=66, root='A', tone_spec='A:1 C:b3 C#:3 E:5 G:b7', changed='The chord underneath.', stayed='C on string 2, fret 1.'),
+    V('scale', 'The A blues scale · fret 5', 'A minor pentatonic with one note added: E♭, between D and E.', line(BLUES_A + BLUES_A[-2::-1], ln=0.46),
+      bpm=84, root='A', scale='minor', tone_spec='A:1 C:b3 D:4 Eb:b5 E:5 G:b7'),
+    V('quick', 'Quick change · D in bar 2', 'The two-string riff through twelve bars, with one early visit to D. Count the bars.', _quick(), bpm=96, root='A'),
+    V('minor', 'Minor blues · Am7, Dm7, F7, E7', 'The same twelve bars with minor chords at home. Bar 9 is F7, a fret above the E7 it falls onto.', bars(MINORB, QUIET4, last=AM7), bpm=80, root='A', scale='minor'),
+    V('turn', 'A turnaround · bars 11 and 12', 'Under a high A that doesn’t move, G steps down to E one fret at a time. Then E7 sends the form back to bar 1.',
+      [chord(i, 0.92, [(4, 5 - i), (1, 5)], [N(4, 5 - i)[1], 'A4']) for i in range(4)] + [chord(4, 3.6, *E7)], bpm=72, root='A',
+      changed='String 4: G, F♯, F, E.', stayed='A on string 1.'),
+], source='E27 · The blues')
+
+# ------------------------------------------------------------- E29 · Playing over changes
+SH_DM7 = ([(5, 5), (4, 3), (3, 5)], ['D3', 'F3', 'C4'])
+SH_G7 = ([(6, 3), (4, 3), (3, 4)], ['G2', 'F3', 'B3'])
+SH_C = ([(5, 3), (4, 2), (3, 4)], ['C3', 'E3', 'B3'])
+def under(): return [chord(0, 3.7, *SH_DM7), chord(4, 3.7, *SH_G7), chord(8, 3.8, *SH_C)]
+_F4, _G4, _E4, _A4, _B4, _C5 = N(2, 6), N(2, 8), N(2, 5), N(1, 5), N(1, 7), N(1, 8)
+EX('e29-changes', 'Dm7, G7, C · three ways through', 'The same three chords under a line that ignores them, a line that aims at them, and the two notes that carry each chord.', [
+    V('key', 'By key · C major, straight through', 'Every note belongs to C major. Listen to the last one: F, held against a chord whose third is E.',
+      under() + line([_G4, _A4, _B4, _C5, _B4, _A4, _G4, _A4, _C5, _B4, _A4, _G4, _F4, _G4, _A4, _G4]) + [(8, 3.6) + _F4], bpm=84, root='C'),
+    V('thirds', 'By chord · land on each third', 'F for Dm7, B for G7, E for C. Each bar starts on the note that tells you which chord it is.',
+      under() + [(0, 1.9) + _F4, (2, 0.95) + _A4, (3, 0.95) + _C5, (4, 1.9) + _B4, (6, 0.95) + _G4, (7, 0.95) + _F4, (8, 3.6) + _E4], bpm=84, root='C',
+      tone_spec='F:4 B:7 E:3', changed='Where the line lands as each chord arrives.', stayed='The key, and the chords.'),
+    V('shells', 'Thirds and sevenths · the shells', 'Root, third and seventh of each chord, on strings 5 or 6, 4 and 3. From one chord to the next, a single note moves one fret.',
+      under(), bpm=72, root='C', changed='C falls to B, then F falls to E.', stayed='F through the first change, B through the second.'),
+    V('line', 'The same targets, with more movement', 'Eighth notes. C falls to B as G7 arrives, and F falls to E as C arrives.',
+      under() + line([_F4, _G4, _A4, _C5, _A4, _G4, _A4, _C5, _B4, _A4, _G4, _F4, _G4, _A4, _G4, _F4]) + [(8, 3.6) + _E4], bpm=84, root='C'),
+], source='E29 · Playing over changes')
+
+# ------------------------------------------------------------- E31 · Minor keys in practice
+EX('e31-minor', 'A minor, four ways', 'The fifth chord in both its forms, the two sixths, and a loop that never leaves the scale.', [
+    V('v', 'Am, Em, Am · the scale’s own fifth chord', 'Two beats each. Em is E, G and B, all from the A natural minor scale. It comes home gently.',
+      hold([AM, EM, AM, EM, AM]), bpm=72, root='A', scale='minor'),
+    V('V', 'Am, E, Am · with the raised seventh', 'One note is different. G has become G♯, a single fret below A, and the pull home is much stronger.',
+      hold([AM, E, AM, E, AM]), bpm=72, root='A', scale='minor', changed='String 3: open G becomes G♯ at fret 1.', stayed='E and B.'),
+    V('iv', 'Am to Dm · the dark sixth', 'One bar each. Dm holds F, the sixth note of A natural minor.', bars([AM, DM, AM, DM], FAITHFUL, last=AM), bpm=88, root='A', scale='minor'),
+    V('IV', 'Am to D · the bright sixth', 'The same two bars with F raised to F♯. This is the Dorian sound.', bars([AM, D, AM, D], FAITHFUL, last=AM), bpm=88, root='A', scale='minor',
+      changed='String 1: F becomes F♯.', stayed='D and A.'),
+    V('loop', 'Am, F, C, G · all from the scale', 'Four chords, no raised notes. It rests on Am, so it is in A minor, whatever C major says.', bars([AM, F, C, G, AM, F, C, G], FAITHFUL, last=AM), bpm=92, root='A', scale='minor'),
+], source='E31 · Minor keys in practice')
+
+# ------------------------------------------------------------- E28 · Picking and fretting technique
+SPIDER = [N(s, f) for s in (6, 5, 4, 3, 2, 1) for f in (5, 6, 7, 8)]
+PENT5 = [N(6, 5), N(6, 8), N(5, 5), N(5, 7), N(4, 5), N(4, 7), N(3, 5), N(3, 7), N(2, 5), N(2, 8), N(1, 5), N(1, 8)]
+EX('e28-hands', 'Drills for two hands', 'Four short exercises. Each one isolates a single job.', [
+    V('spider', 'One finger per fret · frets 5 to 8', 'Index, middle, ring, little finger on each string, low to high. Slow enough that every note is clean.', line(SPIDER, step=1, ln=0.9), bpm=72, root='A'),
+    V('alt', 'Alternate picking · one string', 'Eighth notes on string 3, frets 5 and 7. Down on the beat, up on the “and”, with no exceptions.', line([N(3, 5), N(3, 7)] * 8), bpm=80, root='A', scale='minor'),
+    V('cross', 'Crossing strings · 3 and 2', 'C on string 3, E on string 2, back and forth. The pick still goes down, up, down, up.', line([N(3, 5), N(2, 5)] * 8), bpm=80, root='A', scale='minor'),
+    V('pent', 'Both jobs · A minor pentatonic, up and back', 'Two notes on each string, then cross. Alternate all the way.', line(PENT5 + PENT5[-2::-1]), bpm=80, root='A', scale='minor',
+      tone_spec='A:1 C:b3 D:4 E:5 G:b7'),
+    V('burst', 'Slow, then a burst', 'Four quarter notes, then the same four notes twice as sixteenths. Relax in the slow bar; stay that loose in the fast one.',
+      line([N(3, 5), N(3, 7), N(2, 5), N(2, 8)], step=1, ln=0.9) + line([N(3, 5), N(3, 7), N(2, 5), N(2, 8)] * 2, start=4, step=0.25) + [(6, 1.8) + N(1, 5)], bpm=72, root='A', scale='minor'),
+], source='E28 · Picking and fretting technique')
+
+# ------------------------------------------------------------- E30 · Tone and looking after the guitar
+EX('e30-twelve', 'The twelfth-fret check', 'Each open string, then the same string at fret 12. On a guitar that is set up well, the second note is exactly one octave above the first.', [
+    V('check', 'Open, then fret 12 · every string', 'Low string first. Play each pair on your own guitar with the tuner open and watch the second note.',
+      [ev for i, s in enumerate((6, 5, 4, 3, 2, 1)) for ev in ((i * 4, 1.8) + N(s, 0), (i * 4 + 2, 1.8) + N(s, 12))], bpm=72, root='E', scale='minor'),
+    V('open', 'The six open strings', 'E, A, D, G, B, E, each left to ring. For tuning by ear when the tuner isn’t to hand.',
+      line([N(s, 0) for s in (6, 5, 4, 3, 2, 1)], step=3, ln=2.8), bpm=72, root='E', scale='minor'),
+], source='E30 · Tone and looking after the guitar')
+
+# ============================================================= two "set apart" references (E34, E35)
+def _b3(g, bar, ln=0.45): return bss(g, bar, ln)
+def _rom():
+    ev = []
+    for i, g in enumerate([C, G, AM, E, C, G]): ev += _b3(g, i)
+    b = 18   # bar 7: Am and E share the bar
+    ev += [(b, 0.95, AM[0][0], AM[1][0]), chord(b + 1, 0.45, *top(AM, 3)), chord(b + 2, 0.9, *top(E, 3))]
+    return ev + [(21, 0.95, AM[0][0], AM[1][0]), chord(22, 2.6, *AM)]
+def _pmod():
+    ev = bars([G, C, G, D, G, C], QUIET4)
+    ev += pat(G, 6, 'd..u....') + pat(D, 6, '....d..u')   # bar 7: G and D share the bar
+    return ev + [chord(28, 3, *G)]
+EX('e34-trees', 'Old bones', 'Five chord patterns that have been in use for centuries, on open chords.', [
+    V('romanesca', 'Romanesca', 'C, G, Am, E, twice, with Am and E sharing the last bar before home. In three, as it was danced.', _rom(), bpm=112, root='A', scale='minor'),
+    V('pachelbel', 'Pachelbel’s Canon, in C', 'C, G, Am, Em, F, C, F, G: two beats each. It starts exactly as the romanesca does.', hold([C, G, AM, EM, F, C, F, G, C]), bpm=72, root='C',
+      changed='After Am the pattern keeps falling: Em, F, C.', stayed='The first three chords.'),
+    V('axis', 'The four-chord loop', 'C, G, Am, F, twice round. The Canon’s first three chords, then straight to F.', bars([C, G, AM, F, C, G, AM, F], FAITHFUL, last=C), bpm=92, root='C',
+      changed='Em is skipped.', stayed='C, G, Am, and the F they were heading for.'),
+    V('four', 'The descending four', 'Am, G, F, E. Each root is one scale step below the last, and the last chord is major.', bars([AM, G, F, E, AM, G, F, E], QUIET4, last=AM), bpm=84, root='A', scale='minor'),
+    V('moderno', 'Passamezzo moderno', 'G, C, G, D, then G, C, with G and D sharing a bar, and home. Three chords in an order folk music never gave up.', _pmod(), bpm=100, root='G'),
+], source='E34 · Family trees of progressions')
+
+UKE_G = ([(4, 5), (3, 7), (2, 8), (1, 7)], ['G3', 'D4', 'G4', 'B4'])
+EX('e35-four', 'One neck, sliced', 'Other fretted instruments, found on a guitar.', [
+    V('d', 'Guitar · a D chord, top four strings', 'Strings 4 to 1: D, A, D, F♯.', together(D), bpm=72, root='D', tone_spec='D:1 F#:3 A:5'),
+    V('uke', 'The same shape at capo 5 · it sounds G', 'A capo at fret 5 turns the guitar’s top four strings into a low-G ukulele. The D shape now gives G, D, G, B.', together(UKE_G), bpm=72, root='G', capo=5,
+      tone_spec='G:1 B:3 D:5', changed='Everything is five frets higher, so D has become G.', stayed='The shape under your fingers.'),
+    V('ukeopen', 'Capo 5, four strings open · G, C, E, A', 'A ukulele’s open strings, with the G an octave lower than most ukuleles tune it.', line([N(4, 5), N(3, 5), N(2, 5), N(1, 5)], step=2, ln=1.8), bpm=72, root='C', capo=5),
+    V('bass', 'Strings 6 to 3, open · E, A, D, G', 'A bass guitar’s four strings, heard an octave above where the bass plays them.', line([N(6, 0), N(5, 0), N(4, 0), N(3, 0)], step=2, ln=1.8), bpm=72, root='E', scale='minor'),
+    V('banjo', 'Strings 4, 3 and 2, open · D, G, B', 'A G chord with no fingers down. A five-string banjo has the same three strings in the same place.',
+      line([N(4, 0), N(3, 0), N(2, 0)], step=1, ln=1.6) + [chord(3.5, 2.5, [(4, 0), (3, 0), (2, 0)], ['D3', 'G3', 'B3'])], bpm=72, root='G', tone_spec='G:1 B:3 D:5'),
+], source='E35 · One neck, several instruments')
+
+# ============================================================= second path, stage 4: map the neck (N01 to N07)
+_PC = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+def _pc(name): return (_PC[name[0]] + name.count('#') - name[1:].count('b')) % 12
+def _only(notes, allowed, what):
+    """stop the build if a figure holds a note outside the scale or chord it claims"""
+    ok = {_pc(a) for a in allowed}
+    bad = [x for x in notes if _pc(x[1][:-1]) not in ok]
+    if bad: raise SystemExit(f'{what}: {bad} not in {allowed}')
+    return notes
+def G_(strings, frets, flat=False):
+    ns = [N(s_, f_, flat) for s_, f_ in zip(strings, frets)]
+    return ([x[0] for x in ns], [x[1] for x in ns])
+def esh(f, minor=False, flat=False): return G_((6, 5, 4, 3, 2, 1), (f, f + 2, f + 2, f + (0 if minor else 1), f, f), flat)
+def ash(f, minor=False, flat=False): return G_((5, 4, 3, 2, 1), (f, f + 2, f + 2, f + (1 if minor else 2), f), flat)
+def _chk(g, allowed, what): _only(list(zip(g[0], g[1])), allowed, what); return g
+F6, FM6 = _chk(esh(1), 'FAC', 'F'), _chk(esh(1, True, True), ['F', 'Ab', 'C'], 'Fm')
+G6, GM6 = _chk(esh(3), 'GBD', 'G'), _chk(esh(3, True, True), ['G', 'Bb', 'D'], 'Gm')
+A6, AM6 = _chk(esh(5), ['A', 'C#', 'E'], 'A'), _chk(esh(5, True), 'ACE', 'Am')
+BM5, CM5 = _chk(ash(2, True), ['B', 'D', 'F#'], 'Bm'), _chk(ash(3, True, True), ['C', 'Eb', 'G'], 'Cm')
+B5_, C5_, D5_ = _chk(ash(2), ['B', 'D#', 'F#'], 'B'), _chk(ash(3), 'CEG', 'C'), _chk(ash(5), ['D', 'F#', 'A'], 'D')
+
+EX('n01-barre6', 'One barre shape, major and minor', 'The F shape from the first path, its minor twin, and both of them sliding.', [
+    V('f-fm', 'F, then Fm · one finger lifts', 'Two beats each. The middle finger comes off string 3 and the barre takes over there.', hold([F6, FM6, F6, FM6]), bpm=66, root='F',
+      changed='String 3: A at fret 2 becomes A♭ at fret 1.', stayed='The barre, and the two fingers at fret 3.'),
+    V('slide', 'The minor shape at frets 1, 3 and 5 · Fm, Gm, Am', 'The same hand shape. The note under the barre on string 6 names the chord.', hold([FM6, GM6, AM6], beats=4), bpm=66, root='A', scale='minor'),
+    V('two-am', 'Am at fret 5, then open Am', 'The same three notes in two places. The barre version is thicker, and it can move.', hold([AM6, AM, AM6, AM], beats=4), bpm=66, root='A', scale='minor'),
+    V('loop', 'Am, G, F, G · frets 5, 3, 1, 3', 'One bar each. Minor at fret 5, then the major shape at frets 3 and 1.', bars([AM6, G6, F6, G6, AM6, G6, F6, G6], QUIET4, last=AM6), bpm=84, root='A', scale='minor'),
+], source='N01 · Turn the barre minor')
+
+EX('n02-barre5', 'Barre chords from string 5', 'The A and Am shapes, moved up the neck with a barre.', [
+    V('am-bm', 'Am, then Bm · the shape moves two frets', 'Open Am, then the same shape two frets higher with the index finger laid across fret 2.', hold([AM, BM5, AM, BM5], beats=4), bpm=66, root='B', scale='minor',
+      changed='Everything is two frets higher, and the index finger has replaced the nut.', stayed='The Am shape.'),
+    V('bm', 'Bm · string by string, then together', 'Strings 5 to 1: B, F♯, B, D, F♯.', together(BM5), bpm=72, root='B', scale='minor', tone_spec='B:1 D:b3 F#:5'),
+    V('c', 'C at fret 3 · the A shape', 'Strings 5 to 1: C, G, C, E, G. If string 1 doesn’t ring, the chord is still complete.', together(C5_), bpm=72, root='C', tone_spec='C:1 E:3 G:5'),
+    V('near', 'G, C, D, G · without leaving frets 3 to 5', 'G from string 6 at fret 3, then C and D from string 5 at frets 3 and 5.', bars([G6, C5_, D5_, G6, G6, C5_, D5_, G6], QUIET4), bpm=88, root='G'),
+    V('loop', 'Bm, G, D, A · four barre chords', 'Bm and D from string 5, G and A from string 6. One bar each.', bars([BM5, G6, D5_, A6, BM5, G6, D5_, A6], QUIET4, last=BM5), bpm=84, root='D'),
+], source='N02 · Barre chords from string 5')
+
+PENT_A = 'ACDEG'
+BOX = {1: {6: (5, 8), 5: (5, 7), 4: (5, 7), 3: (5, 7), 2: (5, 8), 1: (5, 8)}, 2: {6: (8, 10), 5: (7, 10), 4: (7, 10), 3: (7, 9), 2: (8, 10), 1: (8, 10)},
+       3: {6: (10, 12), 5: (10, 12), 4: (10, 12), 3: (9, 12), 2: (10, 13), 1: (10, 12)}, 4: {6: (12, 15), 5: (12, 15), 4: (12, 14), 3: (12, 14), 2: (13, 15), 1: (12, 15)},
+       5: {6: (3, 5), 5: (3, 5), 4: (2, 5), 3: (2, 5), 2: (3, 5), 1: (3, 5)}}
+def box(k): return _only([N(s_, f_) for s_ in (6, 5, 4, 3, 2, 1) for f_ in BOX[k][s_]], PENT_A, f'box {k}')
+def updown(ns): return line(ns + ns[-2::-1], ln=0.46)
+TS_PENT = 'A:1 C:b3 D:4 E:5 G:b7'
+EX('n03-box2', 'The box next door', 'The A minor pentatonic at fret 5, the position above it, and the way between them.', [
+    V('box1', 'Box 1 · frets 5 to 8', 'The shape you know. Two notes on every string.', updown(box(1)), bpm=88, root='A', scale='minor', tone_spec=TS_PENT),
+    V('box2', 'Box 2 · frets 7 to 10', 'The same five notes, continued up the neck.', updown(box(2)), bpm=88, root='A', scale='minor', tone_spec=TS_PENT),
+    V('shared', 'The six notes they share', 'One on each string, at fret 7 or 8: the top of box 1 and the bottom of box 2.', line([N(6, 8), N(5, 7), N(4, 7), N(3, 7), N(2, 8), N(1, 8)], step=1, ln=0.9), bpm=88, root='A', scale='minor', tone_spec=TS_PENT),
+    V('door', 'Through the door on string 3', 'Up box 1 as far as D at fret 7, on to E at fret 9, and you are standing in box 2.',
+      line([N(4, 5), N(4, 7), N(3, 5), N(3, 7), N(3, 9), N(2, 8), N(2, 10), N(1, 8)]) + [(4, 1.9) + N(1, 10)], bpm=84, root='A', scale='minor', tone_spec=TS_PENT),
+], source='N03 · The box next door')
+_only([N(4, 5), N(4, 7), N(3, 5), N(3, 7), N(3, 9), N(2, 8), N(2, 10), N(1, 8), N(1, 10)], PENT_A, 'door')
+
+EX('n04-five', 'Five boxes, one scale', 'A minor pentatonic in all five positions, and the whole scale along one string.', [
+    V('b5', 'Box 5 · frets 2 to 5', 'Below the box you know. It ends where box 1 begins.', updown(box(5)), bpm=88, root='A', scale='minor', tone_spec=TS_PENT),
+    V('b1', 'Box 1 · frets 5 to 8', 'Home base.', updown(box(1)), bpm=88, root='A', scale='minor', tone_spec=TS_PENT),
+    V('b2', 'Box 2 · frets 7 to 10', 'The box next door.', updown(box(2)), bpm=88, root='A', scale='minor', tone_spec=TS_PENT),
+    V('b3', 'Box 3 · frets 9 to 13', 'The widest one. String 2 reaches to fret 13.', updown(box(3)), bpm=88, root='A', scale='minor', tone_spec=TS_PENT),
+    V('b4', 'Box 4 · frets 12 to 15', 'The last new shape. Above it, box 5 comes round again at fret 14.', updown(box(4)), bpm=88, root='A', scale='minor', tone_spec=TS_PENT),
+    V('string', 'The whole scale on string 1', 'Frets 0, 3, 5, 8, 10, 12. Every box takes two neighbouring notes from this line.',
+      line(_only([N(1, f) for f in (0, 3, 5, 8, 10, 12)], PENT_A, 'string 1'), step=1, ln=0.9), bpm=84, root='A', scale='minor', tone_spec=TS_PENT),
+], source='N04 · Five boxes, one scale')
+
+CG = {'C': C, 'A': C5_, 'G': _chk(G_((4, 3, 2, 1), (5, 5, 5, 8)), 'CEG', 'C as G shape'), 'E': _chk(esh(8), 'CEG', 'C as E shape'), 'D': _chk(G_((4, 3, 2, 1), (10, 12, 13, 12)), 'CEG', 'C as D shape')}
+EX('n05-caged', 'C major in five places', 'One chord, five shapes, in the order C, A, G, E, D.', [
+    V('c', 'C shape · open position', 'The C you learned first.', together(CG['C']), bpm=72, root='C', tone_spec='C:1 E:3 G:5'),
+    V('a', 'A shape · fret 3', 'The barre chord from string 5.', together(CG['A']), bpm=72, root='C', tone_spec='C:1 E:3 G:5'),
+    V('g', 'G shape · fret 5', 'The top four strings of a G shape. The whole thing is a stretch nobody enjoys.', together(CG['G']), bpm=72, root='C', tone_spec='C:1 E:3 G:5'),
+    V('e', 'E shape · fret 8', 'The barre chord from string 6.', together(CG['E']), bpm=72, root='C', tone_spec='C:1 E:3 G:5'),
+    V('d', 'D shape · fret 10', 'A D chord, ten frets up.', together(CG['D']), bpm=72, root='C', tone_spec='C:1 E:3 G:5'),
+    V('walk', 'All five, low to high', 'C, A, G, E, D shapes, one bar each. It is C major every time.', hold([CG[k] for k in 'CAGED'], beats=4), bpm=72, root='C'),
+], source='N05 · CAGED on your own neck')
+
+def tri(frets, allowed, what): return _chk(G_((3, 2, 1), frets), allowed, what)
+C_T = [tri((0, 1, 0), 'CEG', 'C'), tri((5, 5, 3), 'CEG', 'C'), tri((9, 8, 8), 'CEG', 'C'), tri((12, 13, 12), 'CEG', 'C')]
+F_T, G_T = tri((5, 6, 5), 'FAC', 'F'), tri((7, 8, 7), 'GBD', 'G')
+def chop(chords, ln=0.22):
+    """off-beat chops: a short strum on every 'and'"""
+    return [chord(i * 4 + k + 0.5, ln, *g) for i, g in enumerate(chords) for k in range(4)]
+EX('n06-triads', 'Three strings, three notes', 'Small chords on strings 3, 2 and 1.', [
+    V('c4', 'C major, four times up the neck', 'Frets 0-1-0, then 5-5-3, 9-8-8 and 12-13-12 on strings 3, 2, 1. C, E and G every time, in a different order.', hold(C_T, beats=4), bpm=72, root='C', tone_spec='C:1 E:3 G:5'),
+    V('cfg', 'C, F, G, C · climbing', 'C at 5-5-3, F at 5-6-5, G at 7-8-7, C at 9-8-8. No shape is more than two frets from the last.', hold([C_T[1], F_T, G_T, C_T[2]], beats=4), bpm=76, root='C'),
+    V('chop', 'The same chords, chopped on the off-beats', 'A short strum on every “and”, released straight away. Four bars: C, F, G, C.', chop([C_T[1], F_T, G_T, C_T[2]]), bpm=88, root='C'),
+], source='N06 · Triads on three strings')
+
+GMAJ = ['G', 'A', 'B', 'C', 'D', 'E', 'F#']
+POS2 = _only([N(s_, f_) for s_, fr in ((6, (3, 5)), (5, (2, 3, 5)), (4, (2, 4, 5)), (3, (2, 4, 5)), (2, (3, 5)), (1, (2, 3))) for f_ in fr], GMAJ, 'G major position')
+_names = [x[1] for x in POS2]
+assert _names == ['G2', 'A2', 'B2', 'C3', 'D3', 'E3', 'F#3', 'G3', 'A3', 'B3', 'C4', 'D4', 'E4', 'F#4', 'G4'], _names
+_at = {x[1]: x for x in POS2}
+ODE = ['B3', 'B3', 'C4', 'D4', 'D4', 'C4', 'B3', 'A3', 'G3', 'G3', 'A3', 'B3']
+EX('n07-major', 'G major in one position', 'Two octaves of the major scale without moving the hand, and what is inside it.', [
+    V('scale', 'G major · frets 2 to 5', 'From G on string 6 to G on string 1, and back. Middle finger starts.', updown(POS2), bpm=84, root='G', tone_spec='G:1 A:2 B:3 C:4 D:5 E:6 F#:7'),
+    V('chord', 'The chord inside it · 1, 3, 5', 'G, B, D, and again an octave up. These are the notes of the barre chord at the same fret.',
+      line([_at[x] for x in ('G2', 'B2', 'D3', 'G3', 'B3', 'D4', 'G4')], step=1, ln=0.9), bpm=84, root='G', tone_spec='G:1 B:3 D:5'),
+    V('penta', 'Leave out 4 and 7 · the major pentatonic', 'The same position with C and F♯ removed. Five notes are left.',
+      updown([x for x in POS2 if x[1][:-1] not in ('C', 'F#')]), bpm=84, root='G', tone_spec='G:1 A:2 B:3 D:5 E:6'),
+    V('ode', 'Ode to Joy, in position', 'The tune from the first path, on strings 3 and 2. No finger leaves its fret.',
+      line([_at[x] for x in ODE], step=1, ln=0.9) + [(12, 1.4) + _at['B3'], (13.5, 0.45) + _at['A3'], (14, 1.9) + _at['A3']], bpm=108, root='G', tone_spec='G:1 A:2 B:3 C:4 D:5'),
+], source='N07 · The major scale in one position')
+
+# ============================================================= second path, stage 5: harmony you can play (N08 to N12)
+EM5 = _chk(ash(7, True), 'EGB', 'Em'); E5_ = _chk(ash(7), ['E', 'G#', 'B'], 'E'); FSM5 = _chk(ash(9, True), ['F#', 'A', 'C#'], 'F#m')
+BM6 = _chk(esh(7, True), ['B', 'D', 'F#'], 'Bm'); DM5 = _chk(ash(5, True), 'DFA', 'Dm')
+EX('n08-numbers', 'One song, three keys', 'The same four numbers played as barre chords in G, in A and in C.', [
+    V('g', 'One, five, six, four · in G', 'G from string 6 at fret 3. D, Em and C from string 5 at frets 5, 7 and 3.', bars([G6, D5_, EM5, C5_, G6, D5_, EM5, C5_], QUIET4, last=G6), bpm=88, root='G'),
+    V('a', 'The same numbers · in A', 'Every chord two frets higher. A, E, F♯m, D.', bars([A6, E5_, FSM5, D5_, A6, E5_, FSM5, D5_], QUIET4, last=A6), bpm=88, root='A',
+      changed='Every fret number went up by two.', stayed='The shapes, the strings and the order.'),
+    V('c', 'The same numbers · in C, arranged low', 'C from string 5 at fret 3. G, Am and F from string 6 at frets 3, 5 and 1.', bars([C5_, G6, AM6, F6, C5_, G6, AM6, F6], QUIET4, last=C5_), bpm=88, root='C'),
+    V('map', 'The six chords of G, in order', 'One, two, three, four, five, six: G, Am, Bm, C, D, Em, and home.', hold([G6, AM6, BM6, C5_, D5_, EM5, G6]), bpm=72, root='G'),
+], source='N08 · Numbers for chords')
+
+def SH(strings, frets, allowed, what, flat=False): return _chk(G_(strings, frets, flat), allowed, what)
+GMA7, G7S, GM7 = SH((6, 4, 3), (3, 4, 4), ['G', 'F#', 'B'], 'Gmaj7'), SH((6, 4, 3), (3, 3, 4), 'GFB', 'G7'), SH((6, 4, 3), (3, 3, 3), ['G', 'F', 'Bb'], 'Gm7', True)
+CMA7, C7S, CM7 = SH((5, 4, 3), (3, 2, 4), 'CEB', 'Cmaj7'), SH((5, 4, 3), (3, 2, 3), ['C', 'E', 'Bb'], 'C7', True), SH((5, 4, 3), (3, 1, 3), ['C', 'Eb', 'Bb'], 'Cm7', True)
+AM7S, D7S, DM7S = SH((6, 4, 3), (5, 5, 5), 'AGC', 'Am7'), SH((5, 4, 3), (5, 4, 5), ['D', 'F#', 'C'], 'D7'), SH((5, 4, 3), (5, 3, 5), 'DFC', 'Dm7')
+CHARL = 'd..u....'   # the Charleston: beat 1 and the "and" of 2
+EX('n09-shells', 'Three notes that say everything', 'Seventh chords cut down to root, third and seventh.', [
+    V('six', 'Root on string 6 · Gmaj7, G7, Gm7', 'Strings 6, 4 and 3. From one chord to the next, a single note drops one fret.', hold([GMA7, G7S, GM7], beats=4), bpm=66, root='G',
+      changed='F♯ drops to F, then B drops to B♭.', stayed='The root, and the string set.'),
+    V('five', 'Root on string 5 · Cmaj7, C7, Cm7', 'Strings 5, 4 and 3. Here the third is in the middle and the seventh on top.', hold([CMA7, C7S, CM7], beats=4), bpm=66, root='C',
+      changed='B drops to B♭, then E drops to E♭.', stayed='The root, and the string set.'),
+    V('vamp', 'Am7 to D7 · one finger moves', 'Two bars each, with a push on the “and” of 2. Between the two chords, G falls one fret to F♯ and C stays.', bars([AM7S, AM7S, D7S, D7S, AM7S, AM7S, D7S, D7S], CHARL), bpm=96, root='A', scale='minor',
+      changed='G falls to F♯, and the root moves from string 6 to string 5.', stayed='C on string 3.'),
+], source='N09 · Seventh chords that move')
+
+EX('n10-251', 'Two, five, one', 'The most-used three chords in jazz, as shells.', [
+    V('c', 'Dm7, G7, Cmaj7 · in C', 'Roots on strings 5, 6, 5. Watch strings 4 and 3: one note moves at each change.', hold([DM7S, G7S, CMA7, CMA7], beats=4), bpm=72, root='C',
+      changed='C falls to B, then F falls to E.', stayed='F through the first change, B through the second.'),
+    V('guide', 'Only strings 4 and 3', 'The thirds and sevenths with the roots left out. It still sounds like the same three chords.',
+      [chord(0, 3.7, *G_((4, 3), (3, 5))), chord(4, 3.7, *G_((4, 3), (3, 4))), chord(8, 7.5, *G_((4, 3), (2, 4)))], bpm=72, root='C'),
+    V('g', 'Am7, D7, Gmaj7 · the same thing in G', 'Roots on strings 6, 5, 6. The same two notes do the moving.', hold([AM7S, D7S, GMA7, GMA7], beats=4), bpm=72, root='G'),
+    V('comp', 'With a rhythm', 'Each chord on beat 1 and again on the “and” of 2. Short, and then out of the way.', bars([DM7S, G7S, CMA7, CMA7, DM7S, G7S, CMA7, CMA7], CHARL), bpm=104, root='C'),
+], source='N10 · Two, five, one')
+_only(list(zip(*G_((4, 3), (3, 5)))), 'FC', 'guide 1'); _only(list(zip(*G_((4, 3), (3, 4)))), 'FB', 'guide 2'); _only(list(zip(*G_((4, 3), (2, 4)))), 'EB', 'guide 3')
+
+FM_ = _chk(G_((4, 3, 2, 1), (3, 1, 1, 1), True), ['F', 'Ab', 'C'], 'Fm'); BB5 = _chk(ash(1, flat=True), ['Bb', 'D', 'F'], 'Bb')
+EX('n11-outside', 'One note from outside', 'Four bars in C, then three ways to bring in a chord the key does not own.', [
+    V('plain', 'C, Am, F, G · all from the key', 'Every note in these four chords is a white key on a piano.', bars([C, AM, F, G, C, AM, F, G], QUIET4, last=C), bpm=88, root='C'),
+    V('e7', 'C, E7, Am, F · a push into Am', 'E7 holds a G♯ that C major does not have. It lasts one bar and lands on Am.', bars([C, E7, AM, F, C, E7, AM, F], QUIET4, last=C), bpm=88, root='C',
+      changed='Bar 2: E7, with G♯.', stayed='Where the progression is going.'),
+    V('fm', 'C, F, Fm, C · the minor four', 'F turns to F minor on its way home. A drops to A♭ and then to G.', bars([C, F, FM_, C, C, F, FM_, C], QUIET4), bpm=84, root='C',
+      changed='Bar 3: A becomes A♭.', stayed='F and C.'),
+    V('b7', 'C, B♭, F, C · the flat seven', 'B♭ major, a whole tone below home. The key has B, and this chord flattens it.', bars([C, BB5, F, C, C, BB5, F, C], QUIET4), bpm=92, root='C',
+      changed='Bar 2: a chord built on B♭.', stayed='C and F.'),
+], source='N11 · A chord from outside the key')
+
+E7_5 = _chk(G_((5, 4, 3, 2, 1), (7, 9, 7, 9, 7)), ['E', 'G#', 'B', 'D'], 'E7')
+AMIN = 'ABCDEFG'
+NATMIN = _only([N(s_, f_) for s_, fr in ((6, (5, 7, 8)), (5, (5, 7, 8)), (4, (5, 7)), (3, (4, 5, 7)), (2, (5, 6, 8)), (1, (5, 7, 8))) for f_ in fr], AMIN, 'A natural minor')
+assert [x[1] for x in NATMIN] == ['A2', 'B2', 'C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'], [x[1] for x in NATMIN]
+EX('n12-minor', 'A minor, up the neck', 'The three chords of a minor key as barre shapes, the scale around them, and the one note that changes.', [
+    V('chords', 'Am, Dm, E7, Am · between frets 5 and 9', 'Am from string 6 at fret 5. Dm and E7 from string 5 at frets 5 and 7.', bars([AM6, DM5, E7_5, AM6, AM6, DM5, E7_5, AM6], QUIET4), bpm=84, root='A', scale='minor'),
+    V('natural', 'A natural minor · fret 5', 'Box 1 with two notes added: B and F. Seven notes now.', updown(NATMIN), bpm=88, root='A', scale='minor', tone_spec='A:1 B:2 C:b3 D:4 E:5 F:b6 G:b7'),
+    V('added', 'The two added notes', 'B, a tone above A, and F, a semitone above E. F is the dark one.',
+      line([N(4, 7), N(3, 4), N(3, 5), N(3, 4), N(4, 7)], step=1, ln=0.9) + line([N(2, 5), N(2, 6), N(2, 5)], start=6, step=1, ln=0.9), bpm=84, root='A', scale='minor', tone_spec='A:1 B:2 C:b3 E:5 F:b6'),
+    V('raised', 'Over E7, G becomes G♯', 'The chord, then a line that uses its G♯ and lands on A, one fret higher.',
+      [chord(0, 1.9, *E7_5)] + line([N(2, 5), N(3, 7), N(3, 4), N(4, 6)], start=2, step=0.5) + [(4, 2.8) + N(4, 7)], bpm=76, root='A', scale='minor',
+      changed='G at fret 5 of string 4 becomes G♯ at fret 6.', stayed='Every other note of the scale.'),
+], source='N12 · Minor keys on the neck')
+
+# ============================================================= second path, stage 6: lead and groove (N13 to N18)
+E9 = _chk(G_((5, 4, 3, 2), (7, 6, 7, 7)), ['E', 'G#', 'D', 'F#'], 'E9')
+E5P = _chk(G_((6, 5, 4), (0, 2, 2)), 'EB', 'E5')
+def s16(g, bar, cells, ln=0.18):
+    """one bar of sixteenths: any letter is a strum (down on numbers and 'and', up on 'e' and 'a'), a dot is a miss"""
+    return [chord(bar * 4 + i * 0.25, ln, *g, up=(i % 2 == 1)) for i, ch in enumerate(cells) if ch != '.']
+FUNK = 'h..h..h..hh.h...'   # 1, the a of 1, the and of 2, the e and the and of 3, 4
+EX('n13-sixteenths', 'Sixteen to the bar', 'Four strums to every beat, and what happens when most of them miss.', [
+    V('all', 'All sixteen · slowly', 'An E9 chord on strings 5 to 2. Count 1 e and a, 2 e and a. Down on the numbers and the “ands”, up on the “e” and the “a”.', s16(E9, 0, 'h' * 16) + s16(E9, 1, 'h' * 16), bpm=56, root='E'),
+    V('funk', 'Six of the sixteen', 'The hand keeps all sixteen going. Only six land: 1, the “a” of 1, the “and” of 2, the “e” and the “and” of 3, and 4.', s16(E9, 0, FUNK) + s16(E9, 1, FUNK) + s16(E9, 2, FUNK) + s16(E9, 3, FUNK), bpm=88, root='E',
+      changed='Ten of the sixteen strums miss the strings.', stayed='The hand, moving down and up four times a beat.'),
+    V('gallop', 'The gallop · an eighth and two sixteenths', 'A power chord on E. Each beat goes long, short-short: down, down-up.', s16(E5P, 0, 'h.hhh.hhh.hhh.hh', 0.2) + s16(E5P, 1, 'h.hhh.hhh.hhh.hh', 0.2), bpm=92, root='E', scale='minor'),
+], source='N13 · Sixteen to the bar')
+
+CMAJ = 'CDEFGAB'
+def pairs(strings, fretpairs, allowed, what):
+    out = []
+    for a, b in fretpairs:
+        g = G_(strings, (a, b)); _only(list(zip(g[0], g[1])), allowed, what); out.append(g)
+    return out
+THIRDS = pairs((2, 1), [(1, 0), (3, 1), (5, 3), (6, 5), (8, 7), (10, 8), (12, 10), (13, 12)], CMAJ, 'thirds')
+SIXTHS = pairs((3, 1), [(0, 0), (2, 1), (4, 3), (5, 5), (7, 7), (9, 8)], CMAJ, 'sixths')
+BOXDS = pairs((3, 2), [(5, 5), (7, 8)], PENT_A, 'box double stops') + pairs((2, 1), [(5, 5), (8, 8)], PENT_A, 'box double stops') + pairs((4, 3), [(5, 5), (7, 7)], PENT_A, 'box double stops')
+def ds(gs, step=1, ln=0.9): return [chord(i * step, ln, *g) for i, g in enumerate(gs)]
+EX('n14-doublestops', 'Two notes at a time', 'Thirds and sixths up the neck in C, and the double stops inside the pentatonic box.', [
+    V('thirds', 'C major in thirds · strings 2 and 1', 'Eight pairs, from fret 0 to fret 13. Only two shapes take turns.', ds(THIRDS + THIRDS[-2::-1], step=1), bpm=92, root='C'),
+    V('shapes', 'The two shapes', 'C with E, then D with F. One fret apart across the strings, then two.', ds([THIRDS[0], THIRDS[1], THIRDS[0], THIRDS[1]], step=2, ln=1.8), bpm=72, root='C',
+      changed='The gap across the strings: one fret, then two.', stayed='Strings 2 and 1.'),
+    V('sixths', 'Sixths · strings 3 and 1', 'String 2 stays silent between them. Same fret, or one fret apart.', ds(SIXTHS + SIXTHS[-2::-1], step=1), bpm=88, root='C'),
+    V('box', 'Double stops in the box', 'Pairs of neighbouring strings from A minor pentatonic at fret 5. Every one of them is safe.', ds([BOXDS[0], BOXDS[1], BOXDS[2], BOXDS[3], BOXDS[2], BOXDS[0], BOXDS[4], BOXDS[5]], step=1), bpm=92, root='A', scale='minor'),
+], source='N14 · Two notes at a time')
+
+ARP_AM = _only([N(6, 5), N(6, 8), N(5, 7), N(4, 7), N(3, 5), N(2, 5), N(1, 5)], 'ACE', 'Am arpeggio')
+ARP_DM = _only([N(5, 5), N(5, 8), N(4, 7), N(3, 7), N(2, 6), N(1, 5)], 'DFA', 'Dm arpeggio')
+ARP_E = _only([N(5, 7), N(4, 6), N(3, 4), N(2, 5), N(1, 4)], ['E', 'G#', 'B'], 'E arpeggio')
+_am4, _dm4, _e4 = [N(4, 7), N(3, 5), N(2, 5), N(1, 5)], [N(4, 7), N(3, 7), N(2, 6), N(1, 5)], [N(4, 6), N(3, 4), N(2, 5), N(1, 4)]
+_only(_am4, 'ACE', 'am4'); _only(_dm4, 'DFA', 'dm4'); _only(_e4, ['E', 'G#', 'B'], 'e4')
+def upback(ns, bar): return line(ns + ns[::-1], start=bar * 4)
+EX('n15-arps', 'A chord, one note at a time', 'The arpeggios of Am, Dm and E around fret 5.', [
+    V('am', 'A minor · two octaves', 'A, C, E, and round again. Every note is already in box 1.', updown(ARP_AM), bpm=84, root='A', scale='minor', tone_spec='A:1 C:b3 E:5'),
+    V('dm', 'D minor', 'D, F, A. The F on strings 5 and 2 is one fret outside the box.', updown(ARP_DM), bpm=84, root='A', scale='minor', tone_spec='D:4 F:b6 A:1'),
+    V('e', 'E major', 'E, G♯, B. G♯ sits one fret below A.', updown(ARP_E), bpm=84, root='A', scale='minor', tone_spec='E:5 G#:7 B:2'),
+    V('through', 'Am, Dm, E, Am · one bar each', 'Four notes up and four back on every chord. Only one or two notes move as the chord changes.',
+      upback(_am4, 0) + upback(_dm4, 1) + upback(_e4, 2) + [(12, 3.6) + N(4, 7)], bpm=84, root='A', scale='minor',
+      changed='C and E become D and F, then B and G♯.', stayed='The hand, in fifth position.'),
+], source='N15 · A chord, one note at a time')
+
+def bass(note, bar): return (bar * 4, 3.7) + note
+_BS = [bass(N(6, 5), 0), bass(N(5, 5), 1), bass(N(5, 7), 2), bass(N(6, 5), 3)]
+EX('n16-follow', 'Three chords, three targets', 'A line over Am, Dm, E and Am that changes with the chords.', [
+    V('box', 'Staying in the box', 'A minor pentatonic over all four bars, with the bass notes underneath. Nothing is wrong, and bar 3 could be any bar.',
+      _BS + line(_only([N(3, 5), N(3, 7), N(2, 5), N(3, 7), N(3, 5), N(4, 7), N(3, 5), N(3, 7), N(2, 5), N(2, 8), N(2, 5), N(3, 7), N(3, 5), N(3, 7), N(2, 5), N(3, 7), N(3, 5), N(4, 7), N(4, 5), N(4, 7), N(3, 5), N(4, 7), N(4, 5), N(4, 7)], PENT_A, 'box line')) + [(12, 3.6) + N(4, 7)], bpm=84, root='A', scale='minor'),
+    V('thirds', 'The three thirds · C, F, G♯', 'One long note a bar: the third of each chord, then home to A.', _BS + [(0, 3.6) + N(3, 5), (4, 3.6) + N(2, 6), (8, 3.6) + N(4, 6), (12, 3.6) + N(4, 7)], bpm=84, root='A', scale='minor',
+      changed='The note you land on as each chord arrives.', stayed='The position.'),
+    V('line', 'A line that follows', 'Each bar starts on its chord’s third. G♯ in bar 3 rises one fret to A in bar 4.',
+      _BS + line([N(3, 5), N(2, 5), N(1, 5), N(2, 5), N(3, 5), N(4, 7), N(3, 5), N(2, 5)]) + line([N(2, 6), N(3, 7), N(4, 7), N(3, 7), N(2, 6), N(1, 5), N(2, 6), N(3, 7)], start=4)
+      + line([N(4, 6), N(3, 4), N(2, 5), N(3, 7), N(3, 4), N(2, 5), N(3, 4), N(4, 6)], start=8) + [(12, 3.6) + N(4, 7)], bpm=84, root='A', scale='minor'),
+], source='N16 · Follow the chords')
+
+DOR = _only([N(s_, f_) for s_, fr in ((6, (5, 7, 8)), (5, (5, 7)), (4, (4, 5, 7)), (3, (4, 5, 7)), (2, (5, 7, 8)), (1, (5, 7, 8))) for f_ in fr], ['A', 'B', 'C', 'D', 'E', 'F#', 'G'], 'A Dorian')
+MIX = _only([N(s_, f_) for s_, fr in ((6, (5, 7)), (5, (4, 5, 7)), (4, (4, 5, 7)), (3, (4, 6, 7)), (2, (5, 7, 8)), (1, (5, 7))) for f_ in fr], ['A', 'B', 'C#', 'D', 'E', 'F#', 'G'], 'A Mixolydian')
+assert [x[1] for x in DOR] == ['A2', 'B2', 'C3', 'D3', 'E3', 'F#3', 'G3', 'A3', 'B3', 'C4', 'D4', 'E4', 'F#4', 'G4', 'A4', 'B4', 'C5'], [x[1] for x in DOR]
+assert [x[1] for x in MIX] == ['A2', 'B2', 'C#3', 'D3', 'E3', 'F#3', 'G3', 'A3', 'B3', 'C#4', 'D4', 'E4', 'F#4', 'G4', 'A4', 'B4'], [x[1] for x in MIX]
+EX('n17-modes', 'One note each', 'Dorian and Mixolydian, each as a scale you know with a single note changed.', [
+    V('f', 'Natural minor, then Dorian · F becomes F♯', 'The same four notes twice. The second time the sixth is a fret higher.',
+      line([N(2, 5), N(2, 6), N(2, 5), N(3, 7)], step=1, ln=0.9) + line([N(2, 5), N(2, 7), N(2, 5), N(3, 7)], start=5, step=1, ln=0.9), bpm=80, root='A', scale='minor',
+      changed='String 2: fret 6 becomes fret 7.', stayed='Everything else.'),
+    V('dorian', 'A Dorian · fret 5', 'A, B, C, D, E, F♯, G. Natural minor with a raised sixth.', updown(DOR), bpm=88, root='A', scale='minor', tone_spec='A:1 B:2 C:b3 D:4 E:5 F#:6 G:b7'),
+    V('g', 'Major, then Mixolydian · G♯ becomes G', 'Up to the key note from just below it, twice. The second time the seventh is a fret lower.',
+      line([N(4, 7), N(4, 6), N(4, 7), N(3, 6)], step=1, ln=0.9) + line([N(4, 7), N(4, 5), N(4, 7), N(3, 6)], start=5, step=1, ln=0.9), bpm=80, root='A',
+      changed='String 4: fret 6 becomes fret 5.', stayed='Everything else.'),
+    V('mixo', 'A Mixolydian · fret 5', 'A, B, C♯, D, E, F♯, G. Major with a lowered seventh.', updown(MIX), bpm=88, root='A', tone_spec='A:1 B:2 C#:3 D:4 E:5 F#:6 G:b7'),
+], source='N17 · Dorian and Mixolydian')
+
+T_C0, T_C5 = _chk(G_((3, 2, 1), (0, 1, 0)), 'CEG', 'C'), _chk(G_((3, 2, 1), (5, 5, 3)), 'CEG', 'C')
+T_G1, T_G2 = _chk(G_((3, 2, 1), (4, 3, 3)), 'GBD', 'G'), _chk(G_((4, 3, 2), (5, 4, 3)), 'GBD', 'G')
+T_C2 = _chk(G_((4, 3, 2), (2, 0, 1)), 'CEG', 'C')
+_E4, _F4, _G4, _D4, _C4 = N(1, 0), N(1, 1), N(1, 3), N(2, 3), N(2, 1)
+ODE_C = [_E4, _E4, _F4, _G4, _G4, _F4, _E4, _D4, _C4, _C4, _D4, _E4]
+def ode_tail(): return [(12, 1.4) + _E4, (13.5, 0.45) + _D4, (14, 1.9) + _D4]
+def cm(beat, g, ln=0.95): return chord(beat, ln, *g)
+EX('n18-chordmelody', 'Tune on top, chord underneath', 'Ode to Joy in C, three ways: alone, with a bass note, and with a chord under the strong beats.', [
+    V('tune', 'The tune alone · strings 1 and 2', 'E, E, F, G, and on. Sing it once before you play it.', line(ODE_C, step=1, ln=0.9) + ode_tail(), bpm=100, root='C', tone_spec='C:1 D:2 E:3 F:4 G:5'),
+    V('bass', 'With a bass note on beat 1', 'C under bars 1, 3 and 4, G under bar 2. The thumb plays the bass while a finger plays the tune.',
+      line(ODE_C, step=1, ln=0.9) + ode_tail() + [(0, 3.6) + N(5, 3), (4, 3.6) + N(6, 3), (8, 3.6) + N(5, 3), (12, 3.6) + N(5, 3)], bpm=92, root='C'),
+    V('arr', 'With a chord under the strong beats', 'A three-string chord under the notes that can carry one, each chosen so the tune is its top note. Single notes in between.',
+      [cm(0, T_C0), (1, 0.9) + _E4, (2, 0.9) + _F4, cm(3, T_C5),
+       cm(4, T_G1), (5, 0.9) + _F4, cm(6, T_C0), (7, 0.9) + _D4,
+       cm(8, T_C2), (9, 0.9) + _C4, cm(10, T_G2), (11, 0.9) + _E4,
+       cm(12, T_C0, 1.4), (13.5, 0.45) + _D4, cm(14, T_G2, 1.9)], bpm=84, root='C',
+      changed='Seven of the notes now carry a chord.', stayed='The tune, on top of every chord.'),
+], source='N18 · Tune on top, chord underneath')
+
+if __name__ == '__main__':
+    dest = sys.argv[1]
+    allx = json.load(open(dest)) if os.path.exists(dest) else {}
+    allx.update(EXAMPLES)
+    json.dump(allx, open(dest, 'w'), ensure_ascii=False)
+    print(len(EXAMPLES), 'examples from this pass,', sum(len(e['variants']) for e in EXAMPLES.values()), 'variants;', len(allx), 'in', dest)

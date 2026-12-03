@@ -1,0 +1,54 @@
+"""Derive upper-register DI notes for the electric guitar from its highest recorded notes (C5), with Rubber Band
+(time kept, pitch moved), then shorten their ring the way a higher fret does. Output: electric-2.mp3 + zone list."""
+import numpy as np, subprocess, json, os, sys
+SR = 32000
+inst = sys.argv[1]
+meta = json.load(open(f'{inst}/electric.json'))
+def dec(f):
+    subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',f,'-f','f32le','-ac','1','-ar',str(SR),'/tmp/d.f32'],check=True)
+    return np.fromfile('/tmp/d.f32',dtype=np.float32)
+p1 = dec(f'{inst}/electric-1.mp3')
+src = [z for z in meta['zones'] if z['root'] == 72]
+def shift(x, n):
+    x.astype(np.float32).tofile('/tmp/s.f32')
+    subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','/tmp/s.f32',
+                    '-af',f'rubberband=pitch={2**(n/12):.6f}:tempo=1:transients=crisp:detector=percussive:phase=laminar:window=short:pitchq=quality:formant=shifted',
+                    '-f','f32le','-ac','1','-ar',str(SR),'/tmp/o.f32'],check=True)
+    return np.fromfile('/tmp/o.f32',dtype=np.float32)
+def onset(x):
+    a = np.abs(x); th = a.max()*0.25
+    return int(np.argmax(a > th))
+def env_slope(x):
+    # dB per second of the ring, from 0.3 s to 2.3 s
+    w = 1600; e = np.array([np.sqrt(np.mean(x[i:i+w]**2)+1e-12) for i in range(0, len(x)-w, w)])
+    t = np.arange(len(e))*w/SR; m = (t>0.3)&(t<2.3)
+    return np.polyfit(t[m], 20*np.log10(e[m]), 1)[0]
+GAP = 2048
+part = np.zeros(8192, np.float32); part[4096] = 0.8435
+zones = []; report = []
+for n, (lo, hi) in [(4, (75, 78)), (8, (79, 82)), (12, (83, 88))]:
+    root = 72 + n
+    for z in src:
+        seg = p1[z['start']:z['start']+z['len']].copy()
+        y = shift(seg, n)
+        # line the attack up with the recorded one
+        d = onset(y) - onset(seg)
+        y = y[d:] if d > 0 else np.concatenate([np.zeros(-d, np.float32), y])
+        y = y[:len(seg)]
+        if len(y) < len(seg): y = np.concatenate([y, np.zeros(len(seg)-len(y), np.float32)])
+        # a higher fret rings shorter: T60 scales about (f0/f)^0.45 (the band's own string model uses the same tilt)
+        s0 = env_slope(seg); s1 = s0 / (2**(-0.45*n/12))
+        t = np.arange(len(y))/SR
+        y *= np.power(10, (s1 - s0) * np.maximum(0, t - 0.05) / 20).astype(np.float32)
+        # keep the recorded level at the attack
+        pk0 = np.abs(seg[:4000]).max(); pk1 = np.abs(y[:4000]).max(); y *= pk0 / max(pk1, 1e-6)
+        fade = int(0.05*SR); y[-fade:] *= np.linspace(1, 0, fade)
+        start = len(part)
+        part = np.concatenate([part, y.astype(np.float32), np.zeros(GAP, np.float32)])
+        zones.append({**{k: z[k] for k in ('v','vlo','vhi','rr','tune')}, 'lo': lo, 'hi': hi, 'root': root, 'part': len(meta['parts']), 'start': start, 'len': len(y), 'derived': f'+{n} from 72'})
+        report.append((root, z['v'], z['rr'], round(s0,1), round(s1,1), round(float(np.abs(y).max()),3)))
+part.tofile('/tmp/p2.f32')
+subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','/tmp/p2.f32','-c:a','libmp3lame','-b:a','112k','electric-2.mp3'],check=True)
+json.dump({'frames': len(part), 'zones': zones}, open('electric-2.json','w'), indent=1)
+for r in report: print(r)
+print('frames', len(part), os.path.getsize('electric-2.mp3'))

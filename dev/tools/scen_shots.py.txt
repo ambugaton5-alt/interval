@@ -1,0 +1,43 @@
+"""Screenshots of every audit scenario: python3 -I scen_shots.py <build> <out> <viewport> [theme] [scroll-pages]"""
+import sys, os, re, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import harness as H
+from playwright.sync_api import sync_playwright
+app, out, vpn = sys.argv[1], sys.argv[2], sys.argv[3]
+theme = sys.argv[4] if len(sys.argv) > 4 else "light"
+pages = int(sys.argv[5]) if len(sys.argv) > 5 else 2
+only = sys.argv[6] if len(sys.argv) > 6 else None
+src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "typo_audit.py")).read()
+SCEN = eval(re.search(r"SCEN = (\{.*?\n\})", src, re.S).group(1))
+VIEW = eval(re.search(r"VIEWPORTS = (\{.*?\n\})", src, re.S).group(1))
+CLICK_TEXT = eval(re.search(r'CLICK_TEXT = (""".*?""")', src, re.S).group(1))
+vp = VIEW[vpn]
+os.makedirs(out, exist_ok=True)
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+    for name, (route, actions) in SCEN.items():
+        if only and only not in name: continue
+        init = "try{localStorage.setItem('interval.prefs.v1', JSON.stringify({theme:'%s'}))}catch(e){}" % theme
+        tour = any(a[0] == "tour" for a in actions)
+        if vp["kind"] == "phone": ctx = H.phone(b, app, init, w=vp["w"], h=vp["h"])
+        else:
+            ctx = b.new_context(viewport={"width": vp["w"], "height": vp["h"]}); ctx.route("**/*", H.router(app)); ctx.add_init_script(H.NO_TOUR + init)
+        if tour: ctx.add_init_script("try{localStorage.removeItem('interval.tour.v1')}catch(e){}")
+        pg = ctx.new_page(); pg.goto(H.BASE + "index.html" + route, wait_until="load"); pg.wait_for_timeout(3000 if not tour else 4500)
+        for k, a in actions:
+            try:
+                if k == "click": pg.click(a, timeout=2500)
+                elif k == "text": pg.evaluate(CLICK_TEXT, a)
+                elif k == "wait": pg.wait_for_timeout(a)
+            except Exception: pass
+            pg.wait_for_timeout(450)
+        for i in range(pages):
+            if i:
+                more = pg.evaluate("""(i) => { const c = [...document.querySelectorAll('.iv-main, .iv-sheet-in, .ivst-sheet-in, .ivj-sheet, .iv-panel-in')].reverse().find(e => e.scrollHeight > e.clientHeight + 20 && e.getBoundingClientRect().height > 100);
+                   if (!c) return false; const before = c.scrollTop; c.scrollTop = i * c.clientHeight * 0.85; return c.scrollTop > before; }""", i)
+                if not more: break
+                pg.wait_for_timeout(600)
+            pg.screenshot(path=f"{out}/{vpn}-{theme}-{name}-{i}.png")
+        ctx.close()
+    b.close()
+print("ok")

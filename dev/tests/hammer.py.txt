@@ -1,0 +1,26 @@
+"""Rapid start/stop: Jam play button and Call and answer Start, 30 presses 40 ms apart, three rounds; DOM and listener
+counts after each round (after GC, back on the Library), and errors."""
+import sys
+from playwright.sync_api import sync_playwright
+port=sys.argv[1]
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
+    ctx=b.new_context(viewport={"width":390,"height":844},device_scale_factor=3,is_mobile=True,has_touch=True)
+    ctx.add_init_script("try{localStorage.setItem('interval.tour.v1','done')}catch(e){}")
+    pg=ctx.new_page(); cdp=ctx.new_cdp_session(pg); errs=[]
+    pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+    pg.goto(f"http://127.0.0.1:{port}/index.html#/library"); pg.wait_for_timeout(3000)
+    for rnd in range(3):
+        pg.evaluate("location.hash='#/jam'"); pg.wait_for_timeout(2500)
+        for i in range(30):
+            pg.evaluate("""()=>{const b=[...document.querySelectorAll('button')].find(x=>/^\\s*(Play|Stop|Pause)\\s*$/i.test(x.textContent)||/^(Play|Stop|Pause)$/.test(x.getAttribute('aria-label')||'')); b&&b.click()}"""); pg.wait_for_timeout(40)
+        pg.wait_for_timeout(1500)
+        pg.evaluate("location.hash='#/practice/call-answer'"); pg.wait_for_timeout(2500)
+        for i in range(30): pg.evaluate("""()=>{const g=document.querySelector('[data-k="pa-go"]'); g&&g.click()}"""); pg.wait_for_timeout(40)
+        pg.wait_for_timeout(1500)
+        st=pg.evaluate("""()=>({go:(document.querySelector('[data-k="pa-go"]')||{}).textContent, band: !!(window.IntervalBand&&window.IntervalBand.transport&&window.IntervalBand.transport.playing)})""")
+        pg.evaluate("location.hash='#/library'"); pg.wait_for_timeout(2500)
+        cdp.send("HeapProfiler.collectGarbage"); d=cdp.send("Memory.getDOMCounters")
+        print(f"round {rnd+1}: nodes {d['nodes']} listeners {d['jsEventListeners']} | C&A button '{st['go']}', band playing {st['band']}", flush=True)
+    print("errors:", errs)
+    b.close()

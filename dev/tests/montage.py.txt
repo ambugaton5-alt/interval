@@ -1,0 +1,19 @@
+"""montage.py outpng width cols img... : contact sheet; each tile scaled to width, cropped to max height"""
+import sys
+from PIL import Image, ImageDraw
+out, W, cols, maxh = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
+files = sys.argv[5:]
+tiles = []
+for f in files:
+    im = Image.open(f).convert("RGB"); s = W / im.width
+    im = im.resize((W, int(im.height * s)), Image.LANCZOS).crop((0, 0, W, min(maxh, int(im.height * s))))
+    d = ImageDraw.Draw(im); lab = f.split("/")[-1].rsplit(".", 1)[0].split("-", 2)[-1]
+    d.rectangle((0, 0, 8 * len(lab) + 6, 14), fill=(0, 0, 0)); d.text((3, 1), lab, fill=(255, 255, 0))
+    tiles.append(im)
+rows = [tiles[i:i + cols] for i in range(0, len(tiles), cols)]
+H = sum(max(t.height for t in r) for r in rows) + 4 * len(rows)
+sheet = Image.new("RGB", (cols * (W + 4), H), (128, 128, 128)); y = 0
+for r in rows:
+    for i, t in enumerate(r): sheet.paste(t, (i * (W + 4), y))
+    y += max(t.height for t in r) + 4
+sheet.save(out); print(out, sheet.size)

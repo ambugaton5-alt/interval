@@ -1,0 +1,162 @@
+"""The jazz vocabulary the Weimar Jazz Database's soloists share (jazz data v1, 2 Dec 2026).
+
+    python3 -I wjazzd.py <wjazzd.db> <lex.json> <out.json> [--top N]
+
+wjazzd.db: the Weimar Jazz Database v2.1 (Jazzomat Research Project, Hochschule fuer Musik Franz Liszt Weimar; Open
+Database License 1.0), 456 transcribed solos by 78 players. Not kept in the app: the relay repository fetches it
+(interval-samples, fetch.txt, tag `wjazzd`).
+lex.json: the partner's licks as JSON (node: Brain.LEX; see dev/README.md, "Jazz data").
+
+What it counts. A figure a player repeats is the same notes over the same harmony, so:
+  1. every phrase (the database marks them) is cut into every run of 5 to 9 notes in a row;
+  2. a run is a figure when its harmony is one the partner can place a lick on: the whole run over one dominant, minor
+     or major chord (contexts D, m, M), or all of it over one chord but the last note, which is the first note over a
+     chord whose root is a fourth higher (context VI). It is written as semitones above the root of that chord (for VI,
+     of the chord it lands on), in the octave that keeps most of it inside one octave above the root;
+  3. a figure counts once per player. The ranking is by players, not by times played: one player's habit is that
+     player's; a figure thirty players share is the language.
+  4. its rhythm is the one most of its players gave it: `eighths` is the share of the times it was played as a line of
+     eighth notes (every gap between a third and three quarters of a beat, which takes in swung eighths), `phase` where
+     its first note mostly falls (0 on the beat, 1 off it).
+Nothing here is a transcription: a figure that survives is at most nine notes that many players have each played, and
+the app stores it the way it stores every lick, as degrees to be fitted to whatever chord is in hand.
+
+Also measured, for each lick already in the book: how many players play its exact figure (`book`), so the lick book can
+say so.
+
+The output is a list for reading (gate 2, dev/src/partner/lickbook.md), never a list to paste: see lick_vet.py.txt for
+the three gates. This tool is gate 1 for a figure from this database (shared by many players, a line that ends, one
+hand's range, not already in the book)."""
+import sys, json, sqlite3, collections, re
+
+DB, LEXF, OUT = sys.argv[1:4]
+TOP = int(sys.argv[sys.argv.index('--top') + 1]) if '--top' in sys.argv else 60
+PC = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+DEG = ['1', 'b2', '2', 'b3', '3', '4', 'b5', '5', 'b6', '6', 'b7', '7']
+
+
+def chord(sym):
+    """root pitch class and kind (D m M, or None for the rest) of a chord as the database writes it (Bb7, C-7, Ebj7, Am7b5)"""
+    m = re.match(r'^([A-G])([#b]?)(.*)$', sym or '')
+    if not m: return None
+    r = (PC[m.group(1)] + (1 if m.group(2) == '#' else -1 if m.group(2) == 'b' else 0)) % 12
+    q = m.group(3).split('/')[0]
+    if q.startswith('m7b5') or q.startswith('o') or q.startswith('+') or 'sus' in q: k = None
+    elif q.startswith('-') or q.startswith('m'): k = 'm'
+    elif q.startswith('j') or q.startswith('6') or q == '': k = 'M'
+    elif q[:1] in '79' or q.startswith('13') or q.startswith('alt'): k = 'D'
+    else: k = None
+    return r, k
+
+
+db = sqlite3.connect(DB)
+solos = {r[0]: {'who': r[1], 'title': r[2], 'style': r[3], 'feel': r[4], 'sig': r[5]} for r in db.execute(
+    'select melid, performer, title, style, rhythmfeel, signature from solo_info')}
+players = sorted({s['who'] for s in solos.values()})
+
+fig = collections.defaultdict(lambda: {'who': set(), 'solos': set(), 'n': 0, 'ends': 0, 'eighths': 0, 'phase': [0, 0], 'styles': collections.Counter(), 'ex': None})
+stats = collections.Counter()
+
+
+def norm(semis):
+    """the octave that puts most notes within the first octave above the root"""
+    best = None; k0 = -round((sum(semis) / len(semis) - 6) / 12)
+    for k in range(k0 - 1, k0 + 2):
+        s = [x + 12 * k for x in semis]
+        inside = sum(0 <= x <= 12 for x in s)
+        key = (inside, -abs(sum(s) / len(s) - 6))
+        if best is None or key > best[0]: best = (key, s)
+    return tuple(best[1])
+
+
+for mel, info in solos.items():
+    beats = db.execute('select bar, beat from beats where melid=? order by onset', (mel,)).fetchall()
+    idx = {bb: i for i, bb in enumerate(beats)}
+    rows = db.execute('select bar, beat, division, tatum, pitch, duration, beatdur from melody where melid=? order by eventid', (mel,)).fetchall()
+    N = len(rows)
+    pos = [(idx[(r[0], r[1])] + (r[3] - 1) / max(1, r[2])) if (r[0], r[1]) in idx else None for r in rows]
+    midi = [int(round(r[4])) for r in rows]
+    held = [r[5] / r[6] if r[6] else 0 for r in rows]
+    ch = [None] * N
+    for a, b, v in db.execute("select start, end, value from sections where melid=? and type='CHORD'", (mel,)):
+        c = chord(v) if v != 'NC' else None
+        for k in range(a, min(b, N - 1) + 1): ch[k] = c
+    for a, b in db.execute("select start, end from sections where melid=? and type='PHRASE'", (mel,)):
+        b = min(b, N - 1); stats['phrases'] += 1
+        for n in range(5, 10):
+            for i in range(a, b - n + 2):
+                w = range(i, i + n)
+                if any(ch[k] is None or pos[k] is None for k in w): continue
+                first, last = ch[i], ch[i + n - 1]
+                key = None
+                if all(ch[k] == first for k in w):
+                    if first[1]: key = (first[1], norm([midi[k] - first[0] for k in w]))
+                elif all(ch[k] == first for k in w[:-1]) and (last[0] - first[0]) % 12 == 5:
+                    key = ('VI', norm([midi[k] - last[0] for k in w]))
+                if key is None: continue
+                f = fig[key]
+                f['who'].add(info['who']); f['solos'].add(mel); f['n'] += 1; f['styles'][info['style']] += 1
+                gaps = [pos[k + 1] - pos[k] for k in w[:-1]]
+                if all(0.3 <= g <= 0.76 for g in gaps):
+                    f['eighths'] += 1
+                    f['phase'][0 if (pos[i] % 1) < 0.2 or (pos[i] % 1) > 0.9 else 1] += 1
+                if i + n - 1 == b or held[i + n - 1] >= 0.75: f['ends'] += 1
+                if f['ex'] is None: f['ex'] = '%s, %s' % (info['who'], info['title'])
+
+
+def tok(x):
+    o = x // 12; d = DEG[x % 12]
+    return ('+' * o if o > 0 else '-' * -o) + d
+
+
+def gates(semis):
+    """why a figure cannot be a lick: the shape rules of lick_vet.py.txt that a line of even eighths can break"""
+    bad = []; iv = [b - a for a, b in zip(semis, semis[1:])]
+    rng = max(semis) - min(semis)
+    if not 3 <= rng <= 16: bad.append('range')
+    if len(semis) > 5 and (all(i > 0 for i in iv) or all(i < 0 for i in iv)) and all(abs(i) <= 2 for i in iv): bad.append('a plain scale run')
+    for a, b in zip(iv, iv[1:]):
+        if abs(a) > 7 and (a > 0) == (b > 0) and b != 0: bad.append('a leap that goes on'); break
+    if any(i == 0 for i in iv): bad.append('a repeated note')
+    if len(set(semis)) < 4: bad.append('fewer than four pitches')
+    return bad
+
+
+lex = json.load(open(LEXF))
+book = {}
+for L in lex:
+    if L['ctx'] not in ('D', 'm', 'M', 'VI') or not 5 <= len(L['notes']) <= 9: continue
+    f = fig.get((L['ctx'], norm([n['semi'] for n in L['notes']])))
+    book[L['id']] = {'players': len(f['who']) if f else 0, 'solos': len(f['solos']) if f else 0, 'times': f['n'] if f else 0,
+                     'who': sorted(f['who']) if f else [], 'styles': dict(f['styles']) if f else {}}
+    # the longest stretch of it that players share, where the whole lick is nobody's
+    if not book[L['id']]['players']:
+        sm = [n['semi'] for n in L['notes']]; best = (0, 0, '')
+        for n in range(len(sm) - 1, 4, -1):
+            for i in (range(len(sm) - n, len(sm) - n + 1) if L['ctx'] == 'VI' else range(len(sm) - n + 1)):  # into a change: only its ending lands
+                g = fig.get((L['ctx'], norm(sm[i:i + n])))
+                if g and len(g['who']) > best[0]: best = (len(g['who']), n, ' '.join(str(x) for x in sm[i:i + n]))
+            if best[0]: break
+        book[L['id']]['part'] = {'players': best[0], 'notes': best[1]}
+have = {(L['ctx'], tuple(n['semi'] - L['notes'][0]['semi'] for n in L['notes'])) for L in lex}
+
+out = []
+for (k, semis), f in fig.items():
+    if len(f['who']) < 8: continue
+    phase = 1 if f['phase'][1] > f['phase'][0] else 0
+    out.append({'ctx': k, 'phase': phase, 'semis': list(semis), 'degrees': ' '.join(tok(x) for x in semis),
+                'rhythm': ('-e ' if phase else '') + ' '.join(['e'] * (len(semis) - 1)) + ' q',
+                'players': len(f['who']), 'solos': len(f['solos']), 'times': f['n'], 'ends': f['ends'], 'eighths': round(f['eighths'] / f['n'], 2),
+                'styles': dict(f['styles'].most_common(4)), 'fails': gates(semis), 'inBook': (k, tuple(x - semis[0] for x in semis)) in have, 'first': f['ex']})
+out.sort(key=lambda x: (-x['players'], -len(x['semis'])))
+json.dump({'source': 'Weimar Jazz Database v2.1 (Jazzomat Research Project; ODbL 1.0)', 'players': len(players), 'solos': len(solos),
+           'stats': dict(stats), 'book': book, 'figures': out}, open(OUT, 'w'), indent=0)
+print('solos', len(solos), '| players', len(players), '| phrases', stats['phrases'], '| figures shared by 8 players or more', len(out))
+print('the book, by players:')
+for k, v in sorted(book.items(), key=lambda kv: -kv[1]['players']):
+    print('  %-11s players %2d solos %3d%s' % (k, v['players'], v['solos'], ('  (its longest shared stretch: %d notes, %d players)' % (v['part']['notes'], v['part']['players'])) if v.get('part') else ''))
+for n in (9, 8, 7, 6, 5):
+    rows = [x for x in out if len(x['semis']) == n and not x['fails']][:TOP // 5]
+    print('--', n, 'notes')
+    for x in rows:
+        print('  %-3s %s %-36s players %2d solos %3d times %4d ends %3d eighths %.2f%s' % (x['ctx'], 'off' if x['phase'] else 'on ', x['degrees'], x['players'], x['solos'], x['times'], x['ends'], x['eighths'], ' (in the book)' if x['inBook'] else ''))

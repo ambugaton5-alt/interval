@@ -1,0 +1,22 @@
+"""Landscape phone shots + visible-fret count. usage: landscape.py tests build outdir tag [w h]"""
+import sys, json, os, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app, out, tag = sys.argv[2], sys.argv[3], sys.argv[4]
+W, Hh = (int(sys.argv[5]), int(sys.argv[6])) if len(sys.argv) > 6 else (705, 349)
+os.makedirs(out, exist_ok=True)
+FRETS = """()=>{const out=[];for(const sc of document.querySelectorAll('.udf-scroller')){const r=sc.getBoundingClientRect(); if(r.width<50||r.height<50||r.bottom<0||r.top>innerHeight) continue;
+ const cells=[...sc.querySelectorAll('[data-f]')].map(c=>({f:+c.dataset.f,r:c.getBoundingClientRect()})).filter(c=>c.r.width>0);
+ const vis=new Set(cells.filter(c=>c.r.left>=r.left-2&&c.r.right<=r.right+2&&c.r.top<innerHeight&&c.r.bottom>0).map(c=>c.f));
+ out.push({w:Math.round(r.width),h:Math.round(r.height),top:Math.round(r.top),frets:vis.size,max:Math.max(...vis),min:Math.min(...vis)})} return out}"""
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    ctx = b.new_context(viewport={"width": W, "height": Hh}, device_scale_factor=2.6, is_mobile=True, has_touch=True)
+    ctx.add_init_script(H.NO_TOUR); ctx.route("**/*", H.router(app))
+    page = ctx.new_page()
+    page.goto(H.BASE + "index.html#/fretboard/map", wait_until="load"); page.wait_for_timeout(3500)
+    for name, route in [("map", "#/fretboard/map"), ("chords", "#/fretboard/chords"), ("lenses", "#/fretboard/lenses"), ("jam", "#/jam"), ("intervals", "#/fretboard/intervals")]:
+        page.evaluate(f"location.hash={json.dumps(route)}"); page.wait_for_timeout(2200)
+        print(f"{name:10s}", page.evaluate(FRETS))
+        page.screenshot(path=f"{out}/land-{tag}-{name}.png")
+    b.close()

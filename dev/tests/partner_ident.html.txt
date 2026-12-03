@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><script src="partner.js"></script>
+<script>
+// The same performance through a partner build, with a long gap in the middle (the room unhooks and comes back, and a
+// stop/resume parks and unparks the graph). Returns the rendered samples' hash and a peak for a diff.
+window.ident = async ({ inst = 'lead', tone = 'lead', amp = 'nam' }) => {
+  const { Voices } = window.IVPartner;
+  if (amp === 'modelled') localStorage.setItem('interval.amp', 'modelled'); else localStorage.removeItem('interval.amp');
+  const sr = 48000, dur = 16, oac = new OfflineAudioContext(2, sr * dur, sr);
+  Voices.attach(oac); Voices.setFx({ reverb: 0.25, delay: 0.2, tempo: 110 });
+  const V = await Voices.voice(inst, { tone });
+  const phrase = (t0) => { const ms = [64, 67, 69, 71, 74, 76, 79, 81]; ms.forEach((m, i) => Voices.play(V, { midi: m, vel: 0.6 + 0.04 * i, len: i === 7 ? 1.2 : 0.3, vib: i === 7 ? { rate: 5.5, depth: 30, delay: 0.2 } : null, curve: i === 3 ? [[t0 + i * 0.35, -2], [t0 + i * 0.35 + 0.12, 0]] : null }, t0 + i * 0.35)); };
+  phrase(0.2);
+  // during the gap: wait in real time so the partner's timers run, stop (park) and resume (unpark)
+  oac.suspend(7).then(async () => {
+    await new Promise((r) => setTimeout(r, 1200));
+    Voices.stop(); await new Promise((r) => setTimeout(r, 3300)); Voices.resume();
+    phrase(8.5);
+    oac.resume();
+  });
+  const buf = await oac.startRendering();
+  const L = buf.getChannelData(0), R = buf.getChannelData(1);
+  const pcm = new Float32Array(L.length * 2); for (let i = 0; i < L.length; i++) { pcm[2 * i] = L[i]; pcm[2 * i + 1] = R[i]; }
+  let s = ''; const by = new Uint8Array(pcm.buffer); for (let i = 0; i < by.length; i += 0x8000) s += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+</script>

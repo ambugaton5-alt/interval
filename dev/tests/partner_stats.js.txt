@@ -1,0 +1,58 @@
+// musical statistics over many solos: node stats.js <partner.js> [persona,...]
+const path = process.argv[2];
+require(path);
+const { Brain } = globalThis.IVPartner;
+const mod = (a, n) => ((a % n) + n) % n;
+const CH = {
+  blues: { tokens: ['I7','IV7','I7','I7','IV7','IV7','I7','I7','V7','IV7','I7','V7'], mode: 'major', tonicPc: 9 },
+  iiVI: { tokens: ['ii7','V7','Imaj7','Imaj7','ii7','V7','Imaj7','VI7'], mode: 'major', tonicPc: 7 },
+  pop: { tokens: ['I','V','vi','IV'], mode: 'major', tonicPc: 2 },
+  minor: { tokens: ['i7','i7','iv7','v7'], mode: 'minor', tonicPc: 4 },
+  dorian: { tokens: ['i7','IV7','i7','IV7'], mode: 'dorian', tonicPc: 2 },
+  axis: { tokens: ['I','V','vi','IV','I','V','IV','IV'], mode: 'major', tonicPc: 0 },
+  minorii: { tokens: ['iiø7','V7','i7','i7'], mode: 'minor', tonicPc: 9 },
+  rhythm: { tokens: ['I','vi7','ii7','V7','iii7','VI7','ii7','V7'], mode: 'major', tonicPc: 10 },
+};
+const pers = (process.argv[3] || Object.keys(Brain.PERSONAS).join(',')).split(',');
+const rows = [];
+for (const pid of pers) {
+  const per = Brain.PERSONAS[pid], inst = Brain.INSTRUMENTS[per.inst];
+  const A = { notes: 0, strong: 0, strongCT: 0, clash: 0, rep: 0, ints: 0, steps: 0, leaps: 0, absInt: 0, turns: 0, stale: 0, lex: 0, ioiH: 0, pcs: 0, blue: 0, blueDen: 0, empty: 0 };
+  for (const [cid, c] of Object.entries(CH)) for (let seed = 1; seed <= 12; seed++) for (const cx of [2, 4]) {
+    const chart = Brain.buildChart(c);
+    const P = Brain.Partner({ chart, per, inst, set: { complexity: cx, busy: 3, register: 'mid', dynamics: 'natural', feel: 'natural', swing: 'match' }, roles: 'trade', turnBars: 2, tempo: 110, bandStyle: {}, seed: seed * 31 + cx });
+    let prev = null;
+    for (let t = 0; t < 10; t++) {
+      const turn = { start: t * 8, beats: 8, idx: t, owner: 'partner' };
+      const r = P.plan(turn, null);
+      const ns = r.notes; A.turns++;
+      if (!ns.length) { A.empty++; continue; }
+      if (ns.some((n) => n.lex)) A.lex++;
+      const sig = ns.map((n) => n.midi - ns[0].midi).join(',') + '|' + ns.map((n) => n.b.toFixed(2)).join(',');
+      if (prev && sig === prev) A.stale++;
+      prev = sig;
+      const pcset = new Set();
+      const iois = {};
+      ns.forEach((n, i) => {
+        A.notes++;
+        const ch = chart.at(turn.start + (n.ant != null ? n.ant : n.b)), pc = mod(n.midi - chart.tonicPc, 12);
+        pcset.add(pc);
+        const pool = Brain.poolFor(chart, ch, per, cx);
+        const strong = Math.abs(n.b - Math.round(n.b)) < 1e-6 || n.d >= 0.74;
+        const nx = ns[i + 1];
+        const resolves = nx && Math.abs(nx.midi - n.midi) === 1;
+        if (strong) { A.strong++; if (ch.toneSet.has(pc)) A.strongCT++; else if (!(pool.S[pc] > 0) && !resolves) A.clash++; }
+        else if (!(pool.W[pc] > 0) && !resolves && !(pool.res && pool.res.has(pc)) && !n.outside) A.clash++;
+        if (pid === 'blues' && ch.root === 0) { A.blueDen++; if ([3, 6, 10].includes(pc)) A.blue++; }
+        if (nx) { const d = Math.abs(nx.midi - n.midi); A.ints++; A.absInt += d; if (d === 0) A.rep++; else if (d <= 2) A.steps++; else if (d > 7) A.leaps++; const io = Math.round((nx.b - n.b) * 12); iois[io] = (iois[io] || 0) + 1; }
+      });
+      A.pcs += pcset.size;
+      const tot = Object.values(iois).reduce((a, b) => a + b, 0);
+      if (tot) A.ioiH += -Object.values(iois).reduce((a, k) => a + (k / tot) * Math.log2(k / tot), 0);
+    }
+  }
+  const pct = (a, b) => (100 * a / Math.max(1, b)).toFixed(0) + '%';
+  rows.push([pid, A.notes, pct(A.strongCT, A.strong), pct(A.clash, A.notes), pct(A.rep, A.ints), pct(A.steps, A.ints), pct(A.leaps, A.ints), (A.absInt / A.ints).toFixed(1), (A.pcs / A.turns).toFixed(1), (A.ioiH / A.turns).toFixed(2), pct(A.stale, A.turns), pct(A.lex, A.turns), pid === 'blues' ? pct(A.blue, A.blueDen) : '']);
+}
+console.log(['style', 'notes', 'CT@strong', 'clash', 'repeat', 'steps', 'leaps>7', '|int|', 'pcs/turn', 'rhythmH', 'stale', 'licks', 'blue@I'].map((x) => String(x).padEnd(9)).join(' '));
+for (const r of rows) console.log(r.map((x) => String(x).padEnd(9)).join(' '));

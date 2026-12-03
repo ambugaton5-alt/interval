@@ -1,0 +1,825 @@
+/* Interval · the Library's shelf (lib2.js). Source: dev/src/library/lib2.js and library.css; built by
+   python3 -I dev/tools/page.py.txt build (minified, the CSS inlined at the marker). Loaded by the Library place
+   (blocks/16-module.js, lxBoot), which mixes these methods into itself: `this` is the place.
+   Shelf v2 (reference-first search, cards, hand-offs) plus shelf v3 (1 Dec 2026): four tabs, each keeping its place. */
+window.IVLX = function (h) {
+  "use strict";
+  var l = h.el || h.l, be = h.setChildren || h.be, W = h.button || h.W, Ne = h.segmented || h.Ne, Be = h.icon || h.Be, wl = h.libraryTopics || h.wl, ls = h.drills || h.ls, HO = h.handoff, PF = h.practiceFor; /* IVHost v1 */
+  var IVLXDIA = new RegExp("[" + String.fromCharCode(768) + "-" + String.fromCharCode(879) + "]", "g"),
+    IVLXS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+    IVLXX = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    STYLE = `/*@@CSS@@*/`;
+  // shelf v3
+  var SEGS = [
+      { id: "lessons", label: "Lessons", title: "Your guided path, one lesson at a time" },
+      { id: "reference", label: "Reference", title: "Six topics to come back to" },
+      { id: "chords", label: "Chords", title: "Every grip for every chord" },
+      { id: "terms", label: "Terms", title: "Every word Interval uses" },
+    ],
+    SEG_IDS = SEGS.map((s) => s.id),
+    TOPIC_ICON = { Theory: "interval", Fretboard: "fretboard", "Chords & Harmony": "chords", Technique: "hold", Improvisation: "phrase", Songwriting: "answer" },
+    WIDE = "(min-width: 900px)",
+    wide = () => matchMedia(WIDE).matches,
+    reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches || (document.querySelector(".iv") || {}).dataset?.motion === "reduce",
+    main = () => document.getElementById("iv-main"),
+    feel = (k, v) => { try { window.IntervalFeel && window.IntervalFeel.haptic && window.IntervalFeel.haptic(k, v); } catch (e) {} },
+    family = () => { try { return window.IntervalInstruments.current().family || "guitar"; } catch (e) { return "guitar"; } },
+    firstLine = (s) => { const m = /^(.+?[.!?])(\s|$)/.exec(s); return m ? m[1] : s; };
+  return { lxInit() {
+    if (!document.getElementById("iv-lx-css")) {
+      let s = document.createElement("style");
+      s.id = "iv-lx-css";
+      s.textContent = STYLE;
+      document.head.appendChild(s);
+    }
+    this.lx = { q: "", topic: this.mem.topic || "all" };
+    this._ix = /* @__PURE__ */ new WeakMap();
+    document.addEventListener("keydown", (k) => {
+      if (this.host.hidden || this.current) return;
+      let a = document.activeElement, typing = a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT" || a.isContentEditable);
+      if (k.key === "/" && !typing && !k.metaKey && !k.ctrlKey) {
+        let i = this.view.querySelector(".iv-lx-search input");
+        if (i) {
+          k.preventDefault();
+          i.focus();
+          i.select();
+        }
+      }
+    });
+  }, lxSlug(t) {
+    return String(t || "more").toLowerCase().split(/[^a-z]/)[0] || "more";
+  }, parentId(r) {
+    return r.parent || (String(r.id).includes(".") ? String(r.id).split(".")[0] : null);
+  }, lxIsQ(r) {
+    return r.kind === "question" || String(r.id).includes(".") && this.byId.has(String(r.id).split(".")[0]);
+  }, lxShelf() {
+    if (this._shelf) return this._shelf;
+    let { content: t } = this.api, col = (i) => t.collections.find((c) => c.id === i), paths = t.collections.filter((c) => c.kind === "path" && c.items?.length), inPath = /* @__PURE__ */ new Map();
+    for (let p of paths) p.items.forEach((id, i) => inPath.has(id) || inPath.set(id, { p, i }));
+    let songs = (col("songs")?.items || []).map((i) => this.byId.get(i)).filter(Boolean), studies = (col("studies")?.items || []).map((i) => this.byId.get(i)).filter(Boolean), side = new Set([...songs, ...studies].map((r) => r.id)), order = col("reference")?.items || [], rank = (r) => {
+      let i = order.indexOf(r.id);
+      if (i >= 0) return i;
+      let m = /^E([0-9]+)$/.exec(r.id);
+      return m ? 500 + +m[1] : /^HLS/.test(r.id) ? 800 : 900;
+    }, qs = /* @__PURE__ */ new Map(), refs = [];
+    for (let r of t.readings) {
+      if (this.lxIsQ(r)) {
+        let p = this.parentId(r);
+        qs.has(p) || qs.set(p, []);
+        qs.get(p).push(r);
+      } else if (!inPath.has(r.id) && r.kind !== "lesson") refs.push(r);
+    }
+    refs.sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title));
+    let tp = (r) => r.topic || "More", found = [...new Set(refs.map(tp))], topics = [...wl.filter((x) => found.includes(x)), ...found.filter((x) => !wl.includes(x))];
+    return this._shelf = { refs, qs, topics, tp, paths, inPath, songs, studies };
+  }, lxN(s) {
+    return String(s || "").toLowerCase().normalize("NFD").replace(IVLXDIA, "").replace(/♭/g, "b").replace(/♯/g, "#");
+  }, lxIdx(r) {
+    let x = this._ix.get(r);
+    if (x) return x;
+    let N = (s) => this.lxN(s), st = (h2) => String(h2 || "").replace(/<[^>]*>/g, " "), body = (r.blocks || []).map((b) => [b.text, st(b.html), st(b.caption), ...(b.items || []).map(st), ...(b.rows || []).flat().map(st)].join(" ")).join(" ");
+    x = { t: N(r.title), s: N(r.summary), k: N([].concat(r.keywords || []).join(" ") + " " + (r.topic || "") + " " + [].concat(r.asks || []).join(" ")), b: N(body), sec: (r.sections || []).map((c) => ({ id: c.id, title: c.title, n: N(c.title) })) };
+    this._ix.set(r, x);
+    return x;
+  }, lxSearch(q) {
+    let STOP = new Set("a an the is are am do does did why what whats how when where which who i im my me you your it its this that these those of to in on at for with and or but so can could should would will be been get got there than then just really about over into from like vs versus".split(" ")), raw = this.lxN(q).split(/[^a-z0-9#]+/).filter((w) => w.length > 1 || /[0-9#]/.test(w)), toks = raw.filter((w) => !STOP.has(w));
+    toks.length || (toks = raw);
+    if (!toks.length) return null;
+    let out = [];
+    for (let r of this.api.content.readings) {
+      if (!r.title) continue;
+      let x = this.lxIdx(r), sc = 0, ok = true;
+      for (let w of toks) {
+        let s = 0;
+        x.t.includes(w) && (s += 8, (" " + x.t).includes(" " + w) && (s += 4));
+        x.k.includes(w) && (s += 5);
+        x.sec.some((c) => c.n.includes(w)) && (s += 4);
+        x.s.includes(w) && (s += 3);
+        s || x.b.includes(w) && (s = 1);
+        if (!s) {
+          ok = false;
+          break;
+        }
+        sc += s;
+      }
+      if (!ok) continue;
+      this.lxIsQ(r) && (sc -= 1);
+      ["lesson"].includes(r.kind) && (sc -= 2);
+      let sec = null, best = 0;
+      for (let c of x.sec) {
+        let h2 = toks.filter((w) => c.n.includes(w)).length;
+        h2 > best && (best = h2, sec = c);
+      }
+      out.push({ r, sc, sec });
+    }
+    if (!out.length && toks.length > 1) {
+      let need = Math.max(1, Math.ceil(toks.length / 2));
+      for (let r of this.api.content.readings) {
+        if (!r.title) continue;
+        let x = this.lxIdx(r), sc = 0, hit = 0;
+        for (let w of toks) {
+          let s2 = 0;
+          x.t.includes(w) && (s2 += 8);
+          x.k.includes(w) && (s2 += 5);
+          x.sec.some((c) => c.n.includes(w)) && (s2 += 4);
+          x.s.includes(w) && (s2 += 3);
+          s2 || x.b.includes(w) && (s2 = 1);
+          s2 && hit++;
+          sc += s2;
+        }
+        if (hit < need || sc < 5) continue;
+        this.lxIsQ(r) && (sc -= 1);
+        r.kind === "lesson" && (sc -= 2);
+        out.push({ r, sc, sec: null });
+      }
+      out.sort((a, b) => b.sc - a.sc || a.r.title.localeCompare(b.r.title));
+      out = out.slice(0, 8);
+      return { toks, out, loose: true };
+    }
+    out.sort((a, b) => b.sc - a.sc || a.r.title.localeCompare(b.r.title));
+    return { toks, out };
+  }, lxMark(text, toks) {
+    text = String(text || "");
+    if (!toks?.length) return text;
+    let low = this.lxN(text);
+    if (low.length !== text.length) return text;
+    let hits = [];
+    for (let w of toks) {
+      let i = 0;
+      for (; (i = low.indexOf(w, i)) >= 0; i += w.length) hits.push([i, i + w.length]);
+    }
+    if (!hits.length) return text;
+    hits.sort((a, b) => a[0] - b[0]);
+    let m = [];
+    for (let h2 of hits) {
+      let z = m[m.length - 1];
+      z && h2[0] <= z[1] ? z[1] = Math.max(z[1], h2[1]) : m.push([...h2]);
+    }
+    let o = [], p = 0;
+    for (let [a, b] of m) {
+      a > p && o.push(text.slice(p, a));
+      o.push(l("mark", null, text.slice(a, b)));
+      p = b;
+    }
+    p < text.length && o.push(text.slice(p));
+    return o;
+  }, lxKind(r) {
+    let S = this.lxShelf(), ip = S.inPath.get(r.id);
+    if (this.lxIsQ(r)) return "Question";
+    if (ip) return `${ip.p.title} · ${ip.i + 1}`;
+    if (r.kind === "song" || S.songs.includes(r)) return "Song";
+    if (r.kind === "study" || S.studies.includes(r)) return "Study";
+    if (/^HLS/.test(r.id)) return "How-to · " + S.tp(r);
+    return S.tp(r);
+  }, lxCard(r, { toks, sec, kind } = {}) {
+    let S = this.lxShelf(), seen = !!this.mem.visited[r.id], q = toks ? [] : S.qs.get(r.id) || [];
+    return l("li", { class: "iv-lx-item" }, l("a", { class: "iv-lx-card", href: `#/library/${r.id}`, "data-k": `lib-${r.id}` }, kind ? l("span", { class: "iv-lx-kind" }, this.lxKind(r)) : null, l("strong", { class: "iv-lx-title" }, this.lxMark(r.title, toks)), l("span", { class: "iv-lx-meta" }, r.minutes ? `${r.minutes} min` : null, seen ? l("span", { class: "iv-lx-read", title: "You’ve opened this" }, "· Read") : null), r.summary ? l("span", { class: "iv-lx-sum" }, this.lxMark(r.summary, toks)) : null), sec ? l("a", { class: "iv-lx-sec", href: `#/library/${r.id}?s=${sec.id}` }, "Jump to: ", this.lxMark(sec.title, toks)) : null, q.length ? l("div", { class: "iv-lx-qs" }, q.map((x) => l("a", { class: "iv-lx-q", href: `#/library/${x.id}`, "data-k": `lib-${x.id}` }, `“${x.title}”`))) : null);
+  }, lxTopicNote(t) {
+    return { Theory: "Intervals, scales, keys, rhythm and notation: the grammar under everything else.", Fretboard: "Where the notes live on the neck, and why shapes move the way they do.", "Chords & Harmony": "What a chord contains, how it’s voiced, and where it wants to go next.", Technique: "What the hands do, how to practice, and how to read charts, TAB and staff.", Improvisation: "Making lines up on the spot: phrasing, arpeggios, double stops.", Songwriting: "Riffs, drones, form and arrangement: building something of your own." }[t] || "";
+  }, lxMine() {
+    return window.ivMyPaths ? window.ivMyPaths(this.lxShelf().paths) : this.lxShelf().paths;
+  }, lxNoun() {
+    return window.ivPathFor ? window.ivPathFor().noun : "guitar";
+  }, lxBackHref(t) {
+    let S = this.lxShelf(), r = this.lxIsQ(t) ? this.byId.get(this.parentId(t)) || t : t;
+    return S.inPath.has(r.id) || r.kind === "lesson" ? "#/library" : `#/library?topic=${this.lxSlug(S.tp(r))}`;
+  }, lxHandoff(t) {
+    if (!HO) return null;
+    let own = (this.lxIsQ(t) ? this.byId.get(this.parentId(t)) : t)?.tools || [], see = null, practice = null, jam = null, extra = [], T = { E01: [["Intervals", "#/fretboard/intervals"]], E02: [["Modes", "#/fretboard/modes"]], E03: [["Chords", "#/fretboard/chords"]], E05: [["the whole neck", "#/fretboard/map"]], E07: [["Keys", "#/fretboard/keys"], null], E08: [["Keys", "#/fretboard/keys"], null], E19: [["Chords", "#/fretboard/chords"], null] }[this.lxIsQ(t) ? this.parentId(t) : t.id];
+    for (let x of own) {
+      let h2 = String(x.href || "");
+      /^#\/jam/.test(h2) ? jam = jam || { href: h2, label: x.label.replace(/^Jam\s*:?\s*/i, "") || "this" } : /^#\/practice/.test(h2) ? practice = practice || { href: h2, label: x.label.replace(/^Practi[cs]e\s*:?\s*/i, "") } : /^#\/(fretboard|library\/chords)/.test(h2) && !see ? see = { href: h2, label: x.label.replace(/^(See|Open)\s+/i, "") } : /^#\/(fretboard|library\/chords)/.test(h2) && extra.push(l("a", { class: "iv-ho-i", href: h2, "data-k": `lib-ho-x${extra.length}` }, Be(x.icon || "fretboard"), l("span", { class: "iv-ho-v" }, "See"), l("span", { class: "iv-ho-t" }, x.label.replace(/^(See|Open)\s+/i, ""))));
+    }
+    if (T) see = see || { href: `${T[0][1]}?from=library`, label: T[0][0] };
+    if (PF) {
+      let pf = PF(this.lxIsQ(t) ? this.parentId(t) : t.id);
+      pf && (practice = pf);
+    }
+    // reading tools v1: an exercise the reading already holds as a card isn't offered again in the strip under it
+    if (practice && (t.blocks || []).some((b) => b.t === "tool" && b.tool === "practice" && String(practice.href).startsWith(`#/practice/${b.ex}`))) practice = null;
+    return HO({ k: "lib-ho", see, practice, jam, extra });
+  }, lxShelfNav(t) {
+    let S = this.lxShelf(), g = null, lab = "";
+    if (this.lxIsQ(t)) {
+      let p = this.byId.get(this.parentId(t));
+      return p ? l("nav", { class: "iv-pathnav", "aria-label": "Back to the article" }, l("a", { class: "iv-pathnav-prev", href: `#/library/${p.id}` }, l("span", { class: "iv-kicker" }, "Back to the article"), l("strong", null, p.title)), l("span")) : null;
+    }
+    {
+      let tp = S.tp(t);
+      g = S.refs.filter((r) => S.tp(r) === tp);
+      lab = tp;
+    }
+    let i = g.indexOf(t);
+    if (i < 0 || g.length < 2) return null;
+    let pv = g[i - 1], nx = g[i + 1];
+    return l("nav", { class: "iv-pathnav", "aria-label": `More in ${lab}` }, pv ? l("a", { class: "iv-pathnav-prev", href: `#/library/${pv.id}` }, l("span", { class: "iv-kicker" }, `Previous in ${lab}`), l("strong", null, pv.title)) : l("span"), nx ? l("a", { class: "iv-pathnav-next", href: `#/library/${nx.id}`, "data-k": "lib-next" }, l("span", { class: "iv-kicker" }, `Next in ${lab} · ${i + 2} of ${g.length}`), l("strong", null, nx.title)) : l("a", { class: "iv-pathnav-next", href: `#/library?topic=${this.lxSlug(lab)}` }, l("span", { class: "iv-kicker" }, `End of ${lab}`), l("strong", null, "Back to the shelf")));
+  },
+
+    /* ================================================================================================ shelf v3
+       The Library is four tabs in the header, Lessons · Reference · Chords · Terms, and every tab keeps its own place.
+       Canon: dev/design/NAVIGATION.md (rule 9) and dev/design/LIBRARY.md. Chris, 1 Dec 2026: "The library page needs a lot
+       of organization and ui work. It currently involves far too much scrolling between sections", then "I want it as
+       enjoyable to repeatedly use and navigate as possible".
+       - The header holds the tabs (the Fretboard's grammar). The search field stays at the top of the page while it scrolls.
+       - No screen is deeper than about one screenful: Reference is six topic cards, then a topic; Terms is A to Z with a
+         letter strip on the edge, or fourteen topics; Lessons is your path's next lesson and a strip of every lesson.
+       - Each tab, and each topic inside one, remembers how far down you were. A swipe across the page changes tab.
+       - A reading carries a line showing how far through it you are and, when it is long, a Contents key. */
+    s3Init() {
+      if (this.s3on) return;
+      this.s3on = true;
+      const m = this.mem;
+      m.scroll3 = m.scroll3 || {};
+      m.list3 = m.list3 || {};
+      if (!SEG_IDS.includes(m.seg)) m.seg = null;
+      const box = main();
+      let t = null;
+      box && box.addEventListener("scroll", () => {
+        if (this.current !== null) return this.s3ReadScroll();
+        this.s3Stuck();
+        if (this.host.hidden || !this.s3live() || this.lx.q.trim()) return;
+        clearTimeout(t);
+        t = setTimeout(() => this.s3SaveScroll(), 160);
+      }, { passive: true });
+      // what changes with the instrument: the path, the chords, the terms' wording
+      this.api.context.subscribe(() => {
+        if (this.current === null && this.s3live() && !this.host.hidden && m.seg !== "reference") this.s3Draw({ keep: true });
+      });
+      const mq = matchMedia(WIDE);
+      const redraw = () => this.current === null && this.s3live() && m.seg === "reference" && this.s3Draw({ keep: true });
+      mq.addEventListener ? mq.addEventListener("change", redraw) : mq.addListener(redraw);
+    },
+    // the search field turns into a sheet of its own once the tab slides under it
+    s3Stuck() {
+      const b = main();
+      this.s3root && this.s3root.classList.toggle("is-stuck", !!b && b.scrollTop > 2 && this.current === null);
+    },
+    s3live() {
+      return !!(this.s3root && this.s3root.isConnected);
+    },
+    // ------------------------------------------------------------------ where a page belongs
+    s3SegOf(r) {
+      const S = this.lxShelf();
+      return S.inPath.has(r.id) || r.kind === "lesson" ? "lessons" : "reference";
+    },
+    s3Want(t, e) {
+      t = t || [];
+      e = e || {};
+      const S = this.lxShelf(), m = this.mem, w = { seg: null };
+      if (t[0] === "chords") w.seg = "chords";
+      else if (t[0] === "terms") {
+        w.seg = "terms";
+        w.term = t[1] ? decodeURIComponent(t[1]) : null;
+        if (e.topic != null) (w.termsMode = "topic"), (w.termsTopic = String(e.topic) === "all" ? null : String(e.topic));
+        else if (!w.term && e.tab !== "terms") w.termsTopic = null;
+      } else if (e.topic != null) {
+        const s = String(e.topic).toLowerCase();
+        w.seg = "reference";
+        w.refTopic = s === "all" ? null : S.topics.find((x) => this.lxSlug(x) === s) || null;
+      } else if (SEG_IDS.includes(e.tab)) {
+        w.seg = e.tab;
+        if (e.tab === "reference") w.refTopic = null;
+      }
+      if (!w.seg) w.seg = m.seg || (this.lxMine().length ? "lessons" : "reference");
+      if (e.q != null) w.q = String(e.q);
+      return w;
+    },
+    s3Href(seg) {
+      const m = this.mem;
+      if (seg === "reference") return m.refTopic ? `#/library?topic=${this.lxSlug(m.refTopic)}` : "#/library?tab=reference";
+      if (seg === "chords") return "#/library/chords";
+      if (seg === "terms") return m.termsMode === "topic" && m.termsTopic ? `#/library/terms?topic=${m.termsTopic}` : "#/library/terms";
+      return "#/library?tab=lessons";
+    },
+    s3Key() {
+      const m = this.mem;
+      return m.seg === "reference" ? `reference:${wide() ? "" : m.refTopic || ""}` : m.seg === "terms" ? `terms:${m.termsMode === "topic" ? m.termsTopic || "topics" : "az"}` : m.seg;
+    },
+    s3SaveScroll() {
+      const b = main();
+      if (b && this.mem.seg) (this.mem.scroll3[this.s3Key()] = Math.round(b.scrollTop)), this.save();
+    },
+    s3Leave() {
+      this.current === null && this.s3live() && !this.lx.q.trim() && this.s3SaveScroll();
+    },
+    // ------------------------------------------------------------------ the tabs, in the header
+    s3Nav(t, e) {
+      this.s3Init();
+      // leaving the shelf for a page: remember how far down it was
+      if (this.current === null && this.s3live() && !this.lx.q.trim()) this.s3SaveScroll();
+      const r = t && t[0] && this.byId.get(t[0]);
+      this.s3NavDraw(r ? this.s3SegOf(r) : this.s3Want(t, e).seg);
+    },
+    s3NavDraw(seg) {
+      if (this.s3navSeg === seg && this.s3navEl && this.s3navEl.isConnected) return;
+      this.s3navSeg = seg;
+      this.s3navEl = l("div", { class: "iv-fb-nav iv-lib-nav" },
+        (window.IVHost.indexTabs || Ne)({ k: "lib-tab", label: "Library", size: "is-tabs", value: seg, options: SEGS.map((s) => ({ value: s.id, label: s.label, title: s.title })), onChange: (v) => this.s3Go(v) }));
+      this.api.setLocalNav("library", this.s3navEl);
+    },
+    s3Go(seg, o) {
+      o = o || {};
+      const m = this.mem, home = this.current === null && this.s3live();
+      const hadQ = !!this.lx.q.trim();
+      if (hadQ) (this.lx.q = ""), this.s3inp && (this.s3inp.value = ""), this.s3clr && (this.s3clr.hidden = true);
+      if (home && seg === m.seg) {
+        // the tab you are on, again: back to its first screen
+        if (seg === "reference" && m.refTopic && !wide()) return (location.hash = "#/library?tab=reference");
+        if (seg === "terms" && m.termsMode === "topic" && m.termsTopic) return (location.hash = "#/library/terms");
+        if (hadQ) return this.s3Draw({ keep: true });
+        const b = main();
+        b && b.scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" });
+        return;
+      }
+      o.swipe && feel("snap");
+      const to = this.s3Href(seg);
+      if (location.hash === to) return this.route(...(this._lr || [[], {}]));
+      location.hash = to;
+    },
+    // ------------------------------------------------------------------ the route
+    s3Route(t, e) {
+      this.s3Init();
+      const w = this.s3Want(t, e), m = this.mem, was = this.s3live() && this.current === null ? m.seg : this.s3drawn;
+      m.seg = w.seg;
+      if ("refTopic" in w) m.refTopic = w.refTopic;
+      if (w.termsMode) m.termsMode = w.termsMode;
+      if ("termsTopic" in w) m.termsTopic = w.termsTopic;
+      if (w.term) (m.termsMode = "az"), (m.termsTopic = null);
+      this.save();
+      this.current = null;
+      if (w.q != null) this.lx.q = w.q;
+      const fresh = !this.s3live();
+      if (fresh) this.s3Build();
+      const dir = !fresh && was && was !== w.seg ? Math.sign(SEG_IDS.indexOf(w.seg) - SEG_IDS.indexOf(was)) : 0;
+      this.s3Draw({ dir, term: w.term });
+      this.s3NavDraw(w.seg);
+      if (!w.term) {
+        const y = this.lx.q.trim() ? 0 : m.scroll3[this.s3Key()] || 0;
+        requestAnimationFrame(() => { const b = main(); b && (b.scrollTop = y); this.s3Stuck(); });
+      }
+      this.api.setTitle("library", "Library");
+    },
+    // compatibility: the place and the hooks call these names
+    renderHome() {
+      this.s3Init();
+      this.s3live() || this.s3Build();
+      this.s3Draw({ keep: true });
+    },
+    lxFill() {
+      this.s3live() && this.s3Draw({ keep: true });
+    },
+    lxRoute() {
+      return false;
+    },
+    // ------------------------------------------------------------------ the page: search on top, the tab under it
+    s3Build() {
+      const inp = l("input", { type: "search", value: this.lx.q, placeholder: "", "aria-label": "Search the Library", autocomplete: "off", spellcheck: "false", enterkeyhint: "search", "data-k": "lib-q" });
+      const clr = l("button", { type: "button", class: "iv-lx-clear", "aria-label": "Clear search", hidden: this.lx.q ? null : true, html: IVLXX });
+      let tmr = null;
+      const run = () => {
+        const had = !!this.lx.q.trim(), v = inp.value;
+        if (!had && v.trim() && this.mem.seg !== "terms") this.s3SaveScroll();
+        this.lx.q = v;
+        if (this.mem.seg === "terms" && this.s3panel.querySelector(".iv-s3-azlist")) return this.s3TermsFilter();
+        this.s3Draw({ keep: true });
+        const b = main();
+        if (b && had && !v.trim()) b.scrollTop = this.mem.scroll3[this.s3Key()] || 0;
+        else if (b && !had && v.trim() && this.mem.seg !== "terms") b.scrollTop = 0;
+      };
+      inp.addEventListener("input", () => { clearTimeout(tmr); clr.hidden = !inp.value; tmr = setTimeout(run, 90); });
+      inp.addEventListener("keydown", (k) => {
+        if (k.key === "Escape" && inp.value) (k.preventDefault(), (inp.value = ""), (clr.hidden = true), run());
+        else if (k.key === "Enter") (k.preventDefault(), this.s3panel.querySelector("a[href]")?.focus());
+      });
+      clr.addEventListener("click", () => { inp.value = ""; clr.hidden = true; run(); inp.focus(); });
+      this.s3inp = inp;
+      this.s3clr = clr;
+      this.s3status = l("p", { class: "iv-lx-status iv-s3-status", role: "status", "aria-live": "polite" });
+      this.s3panel = l("div", { class: "iv-s3-panel" });
+      this.s3dock = l("div", { class: "iv-s3-dock" }, l("div", { class: "iv-lx-search", role: "search" }, l("span", { class: "iv-lx-sico", "aria-hidden": "true", html: IVLXS }), inp, clr, l("kbd", { class: "iv-lx-kbd", "aria-hidden": "true" }, "/")));
+      this.s3root = l("div", { class: "iv-lx iv-s3" },
+        l("h1", { class: "iv-s3-sr" }, "Library"),
+        this.s3dock, this.s3status, this.s3panel);
+      be(this.view, this.s3root);
+      this.s3Swipe(this.s3panel);
+      // the A to Z strip needs to know how much of the screen is below the search field
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => this.s3Measure());
+        ro.observe(this.s3dock);
+        main() && ro.observe(main());
+      }
+      requestAnimationFrame(() => this.s3Measure());
+    },
+    s3Measure() {
+      const b = main();
+      if (!b || !this.s3root || !this.s3root.isConnected) return;
+      const d = this.s3dock.offsetHeight, r = b.getBoundingClientRect(), o = this.s3root.getBoundingClientRect(), st = this.s3root.style;
+      st.setProperty("--s3-dock", `${d}px`);
+      // the letter strip stands on the right edge, from under the search field to above the tab bar
+      st.setProperty("--s3-top", `${Math.round(r.top + d + 6)}px`);
+      st.setProperty("--s3-bot", `${Math.round(innerHeight - r.bottom + 10)}px`);
+      st.setProperty("--s3-right", `${Math.round(Math.max(2, innerWidth - o.right + 3))}px`);
+      const sp = this.s3strip;
+      sp && requestAnimationFrame(() => sp.classList.toggle("is-tight", sp.clientHeight / Math.max(1, sp.querySelectorAll("button").length) < 15));
+    },
+    // the common chords' charts are drawn at once, so flicking along the strip never waits for one
+    s3Charts() {
+      const go = () => {
+        for (const c of this.s3panel.querySelectorAll(".ivc-grid .ivc-card")) {
+          const m = c.__mount;
+          if (m) (c.__mount = null), m();
+        }
+      };
+      (window.requestIdleCallback || ((f) => setTimeout(f, 60)))(go);
+    },
+    s3Draw(o) {
+      o = o || {};
+      if (!this.s3live()) return;
+      const m = this.mem, seg = m.seg, q = this.lx.q.trim();
+      this.s3root.dataset.seg = seg;
+      this.s3inp.placeholder = { lessons: "Search the Library: minor, capo, Am7…", reference: "Search the Library: minor, capo, Am7…", chords: "Find a chord: Am7, F♯m, B♭/D…", terms: "Filter the terms: cadence, swing…" }[seg];
+      this.s3inp.setAttribute("aria-label", seg === "terms" ? "Filter the terms" : "Search the Library");
+      this.s3drawn = seg;
+      this.s3root.querySelector(":scope > .iv-s3-scrub")?.remove();
+      this.s3strip = null;
+      if (q && seg !== "terms") return this.s3Results(q, o);
+      this.s3status.textContent = "";
+      const body = seg === "lessons" ? this.s3Lessons() : seg === "chords" ? this.s3Chords() : seg === "terms" ? this.s3Terms(o) : this.s3Reference();
+      this.s3Show(body, o.dir);
+      // stand v1 (dev/design/STAND.md): the Library's own pins, as a strip of keys above Lessons and Reference
+      if ((seg === "lessons" || seg === "reference") && window.ivStandSlot) {
+        const st = l("div", { class: "iv-stand-slot", "data-stand": "library" });
+        this.s3panel.prepend(st);
+        window.ivStandSlot(st);
+      }
+      this.s3strip && (this.s3root.appendChild(this.s3strip), this.s3Measure());
+      seg === "lessons" && this.s3Center();
+      seg === "chords" && this.s3Charts();
+      seg === "terms" && q && this.s3TermsFilter();
+    },
+    s3Show(body, dir) {
+      const p = this.s3panel;
+      p.classList.remove("is-in-l", "is-in-r");
+      be(p, body);
+      if (dir && !reduced()) {
+        void p.offsetWidth;
+        p.classList.add(dir > 0 ? "is-in-r" : "is-in-l");
+      }
+    },
+    // ------------------------------------------------------------------ search across the shelf
+    s3Results(q) {
+      const res = this.lxSearch(q), hits = res ? res.out : [];
+      this.s3status.textContent = hits.length ? (res.loose ? `No exact match for “${q}”. Closest on the shelf:` : `${hits.length} result${hits.length === 1 ? "" : "s"} for “${q}”`) : "";
+      this.s3Show(l("div", { class: "iv-lx-results" }, hits.length
+        ? l("ul", { class: "iv-lx-list is-results" }, hits.map((h) => this.lxCard(h.r, { toks: res.toks, sec: h.sec, kind: true })))
+        : l("div", { class: "iv-lx-empty" },
+            l("p", null, l("strong", null, `Nothing on the shelf matches “${q}”.`), " Try a shorter word, a note name, or a chord symbol."),
+            l("div", { class: "iv-row" }, W({ k: "lib-clr", label: "Clear search", kind: "is-small is-quiet", onClick: () => { this.s3inp.value = ""; this.s3clr.hidden = true; this.lx.q = ""; this.s3Draw({ keep: true }); this.s3inp.focus(); } })))));
+    },
+    // ------------------------------------------------------------------ Lessons: your path, the next lesson, every lesson in a strip
+    s3Lessons() {
+      const ps = this.lxMine();
+      if (!ps.length)
+        return l("div", { class: "iv-s3-lessons" }, l("p", { class: "iv-s3-empty" }, `There’s no guided path for the ${this.lxNoun()} yet. The Reference tab has everything on the shelf.`));
+      const st0 = (() => { try { return localStorage.getItem("interval.start.v1"); } catch (e) { return null; } })();
+      const si = st0 === "explore" && ps.length > 1 ? 1 : 0, any = ps.some((c) => c.items.some((i) => this.mem.visited[i]));
+      const info = ps.map((c, ci) => {
+        const d = c.items.map((i) => this.byId.get(i)).filter(Boolean), v = d.filter((p) => this.mem.visited[p.id]);
+        const last = Math.max(0, ...v.map((p) => this.mem.visited[p.id] || 0));
+        return { c, ci, d, v: v.length, last, nx: d.find((p) => !this.mem.visited[p.id]) || null };
+      });
+      // the path you're on comes first; a finished one goes to the end
+      const order = info.slice().sort((a, b) => (!a.nx) - (!b.nx) || (b.last > 0) - (a.last > 0) || b.last - a.last || (a.ci === si ? -1 : b.ci === si ? 1 : a.ci - b.ci));
+      return l("div", { class: "iv-s3-lessons" }, order.map((x, k) => this.s3Path(x, { si, any, lead: k === 0 })));
+    },
+    s3Path({ c, ci, d, v, nx }, { si, any, lead }) {
+      const n = d.length, ni = nx ? d.indexOf(nx) : 0, go = nx || d[0], pc = n ? Math.round((v / n) * 100) : 0;
+      const state = v === 0 ? (ci === si && !any ? "Start here" : ci < si ? "From the very beginning" : "After the first steps") : nx ? `Lesson ${ni + 1} of ${n}` : "Done · go again from lesson 1";
+      const asList = !!this.mem.list3[c.id];
+      const steps = d.map((p, i) => {
+        const seen = !!this.mem.visited[p.id], now = p === nx;
+        return l("li", { class: `iv-s3-step${seen ? " is-seen" : ""}${now ? " is-next" : ""}` },
+          l("a", { class: asList ? null : "iv-s3-key", href: `#/library/${p.id}`, "data-k": `lib-${p.id}`, "aria-current": now ? "step" : null, "aria-label": `${i + 1}. ${p.title}${seen ? ", opened" : ""}` },
+            l("b", { "aria-hidden": "true" }, seen ? Be("check") : String(i + 1)), l("span", null, p.title)));
+      });
+      const flip = l("button", { type: "button", class: "iv-s3-flip", "data-k": `lib-flip-${c.id}`, "aria-pressed": String(asList), onclick: () => { this.mem.list3[c.id] = !asList; this.save(); this.s3Draw({ keep: true }); } }, asList ? "Show as a strip" : `All ${n} as a list`);
+      return l("section", { class: `iv-s3-path${lead ? " is-lead" : ""}`, "aria-labelledby": `s3p-${c.id}` },
+        l("header", { class: "iv-s3-path-h" },
+          l("h2", { class: "iv-h", id: `s3p-${c.id}` }, c.title),
+          l("span", { class: "iv-s3-count" }, `${v} of ${n}`),
+          l("span", { class: "iv-s3-meter", role: "progressbar", "aria-label": `${c.title}: ${v} of ${n} opened`, "aria-valuemin": 0, "aria-valuemax": n, "aria-valuenow": v }, l("i", { style: `width:${pc}%` }))),
+        l("a", { class: "iv-s3-key iv-s3-next", href: `#/library/${go.id}`, "data-k": `lib-go-${c.id}` },
+          l("span", { class: "iv-kicker" }, `${state}${go.minutes ? ` · ${go.minutes} min` : ""}`),
+          l("strong", null, go.title),
+          go.summary ? l("span", { class: "iv-s3-next-s" }, go.summary) : null,
+          l("span", { class: "iv-s3-go", "aria-hidden": "true" }, Be("arrow"))),
+        l("ol", { class: asList ? "iv-s3-steplist" : "iv-s3-track", "aria-label": `Every lesson in ${c.title}` }, steps),
+        flip);
+    },
+    // the strip opens on the next lesson
+    s3Center() {
+      requestAnimationFrame(() => {
+        for (const tr of this.s3panel.querySelectorAll(".iv-s3-track")) {
+          const s = tr.querySelector(".is-next") || tr.querySelector(".is-seen:last-child");
+          if (s) tr.scrollLeft = Math.max(0, s.offsetLeft - (tr.clientWidth - s.offsetWidth) / 2);
+        }
+      });
+    },
+    // ------------------------------------------------------------------ Reference: six topics, then a topic
+    s3Groups() {
+      const S = this.lxShelf();
+      return S.topics.map((t) => [t, S.refs.filter((r) => S.tp(r) === t)]).filter(([, a]) => a.length);
+    },
+    s3Reference() {
+      const g = this.s3Groups(), m = this.mem;
+      let t = m.refTopic && g.some(([x]) => x === m.refTopic) ? m.refTopic : null;
+      if (wide()) {
+        t = t || g[0][0];
+        return l("div", { class: "iv-s3-ref is-wide" }, this.s3Rail(g, t), this.s3Topic(t, g));
+      }
+      if (t) return l("div", { class: "iv-s3-ref" }, this.s3Topic(t, g));
+      const o = m.last && this.byId.get(m.last), S = this.lxShelf();
+      const cont = o && !S.inPath.has(o.id) && o.kind !== "lesson"
+        ? l("a", { class: "iv-s3-key iv-s3-cont", href: `#/library/${o.id}`, "data-k": "lib-continue" },
+            l("span", null, l("span", { class: "iv-kicker" }, `Pick up where you left off · ${this.lxKind(o)}`), l("strong", null, o.title)), Be("arrow"))
+        : null;
+      return l("div", { class: "iv-s3-ref" }, cont,
+        l("ul", { class: "iv-s3-tiles", "aria-label": "Topics" }, g.map(([t, a]) => {
+          const read = a.filter((r) => this.mem.visited[r.id]).length;
+          return l("li", null, l("a", { class: "iv-s3-key iv-s3-tile", href: `#/library?topic=${this.lxSlug(t)}`, "data-k": `lib-t-${this.lxSlug(t)}` },
+            l("span", { class: "iv-s3-tile-i", "aria-hidden": "true" }, Be(TOPIC_ICON[t] || "read")),
+            l("strong", null, t),
+            l("span", { class: "iv-s3-tile-d" }, this.lxTopicNote(t)),
+            l("span", { class: "iv-s3-tile-f" }, l("span", null, `${a.length} pages`), read ? l("span", { class: "iv-s3-tile-r" }, `${read} read`) : null),
+            l("span", { class: "iv-s3-meter", "aria-hidden": "true" }, l("i", { style: `width:${Math.round((read / a.length) * 100)}%` }))));
+        })));
+    },
+    s3Rail(g, cur) {
+      return l("nav", { class: "iv-s3-rail", "aria-label": "Topics" }, g.map(([t, a]) =>
+        l("a", { href: `#/library?topic=${this.lxSlug(t)}`, "data-k": `lib-t-${this.lxSlug(t)}`, "aria-current": t === cur ? "page" : null },
+          Be(TOPIC_ICON[t] || "read"), l("span", null, t), l("small", null, String(a.length)))));
+    },
+    s3Topic(t, g) {
+      const i = g.findIndex(([x]) => x === t), a = g[i][1], nx = g[(i + 1) % g.length][0];
+      const read = a.filter((r) => this.mem.visited[r.id]).length;
+      return l("section", { class: "iv-s3-topic", "aria-labelledby": "s3-topic-h" },
+        l("header", { class: "iv-s3-topic-h" },
+          wide() ? null : W({ k: "lib-topics", label: "Topics", icon: "back", kind: "is-quiet is-small", href: "#/library?tab=reference" }),
+          l("h2", { class: "iv-h", id: "s3-topic-h", tabindex: "-1" }, t, l("span", null, read ? `${read} of ${a.length} read` : `${a.length} pages`)),
+          this.lxTopicNote(t) ? l("p", { class: "iv-lx-topic-d" }, this.lxTopicNote(t)) : null),
+        l("ul", { class: "iv-lx-list iv-s3-list" }, a.map((r) => this.lxCard(r))),
+        g.length > 1 ? l("a", { class: "iv-s3-key iv-s3-nexttopic", href: `#/library?topic=${this.lxSlug(nx)}`, "data-k": "lib-topic-next" },
+          l("span", null, l("span", { class: "iv-kicker" }, "Next topic"), l("strong", null, nx)), Be("arrow")) : null);
+    },
+    // ------------------------------------------------------------------ Chords: the Chord book's shelf, laid flat
+    s3Chords() {
+      if (!window.IVCH || !window.IntervalChords) return l("p", { class: "iv-s3-empty" }, "The chords are still loading. Try again in a moment.");
+      if (!this.chOn) {
+        Object.assign(this, window.IVCH(Object.assign({}, window.IVHost, { api: this.api })));
+        this.chOn = true;
+      }
+      if (!this.s3chWrap) {
+        // a root picked on the tab redraws the tab, not the Chord book's own page
+        const base = this.chRender;
+        this.chRender = function () {
+          if (this.current === null && this.mem.seg === "chords" && this.s3live()) return this.s3Draw({ keep: true });
+          return base.call(this);
+        };
+        this.s3chWrap = true;
+      }
+      this.chCss && this.chCss();
+      const el = this.chHome(window.IntervalChords.inst(), {});
+      el.classList.add("is-inshelf");
+      el.querySelector(".ivc-crumb")?.remove();
+      const top = el.querySelector(".ivc-top"), who = top && top.querySelector(".ivc-lede strong");
+      top && top.replaceWith(l("p", { class: "iv-s3-lede" }, "Every grip worked out for ", who || "your instrument", ". Press a chart to hear it; tap a name for every way to hold it."));
+      return el;
+    },
+    // ------------------------------------------------------------------ Terms: A to Z with a letter strip, or by topic
+    s3Terms(o) {
+      const T = window.IVTerms;
+      if (!(window.ivTermsReady && window.ivTermsReady())) {
+        window.ivTermsLoad && window.ivTermsLoad().then(() => this.current === null && this.mem.seg === "terms" && this.s3Draw({ keep: true, term: o && o.term }), () => {});
+        return l("p", { class: "iv-s3-empty", role: "status" }, "Opening the terms…");
+      }
+      const D = T.data, BY = D.t, m = this.mem, fam = family(), q = this.lx.q.trim();
+      const mode = q || o.term ? "az" : m.termsMode === "topic" ? "topic" : "az";
+      const total = Object.keys(BY).length;
+      const head = l("header", { class: "iv-s3-terms-h" },
+        l("p", { class: "iv-s3-lede" }, `${total} terms. A dotted word anywhere in Interval opens the same card, with a sound to hear and a way to go deeper.`),
+        Ne({ k: "terms-mode", label: "Order the terms", value: mode, options: [{ value: "az", label: "A to Z" }, { value: "topic", label: "By topic" }], onChange: (v) => {
+          if (v === m.termsMode && !q) return;
+          if (q) (this.lx.q = ""), (this.s3inp.value = ""), (this.s3clr.hidden = true);
+          m.termsMode = v; m.termsTopic = null; this.save();
+          location.hash === "#/library/terms" ? this.s3Draw({ keep: true }) : (location.hash = "#/library/terms");
+        } }));
+      const row = (k) => {
+        const t = BY[k], a = l("a", { class: "iv-term iv-terms-name", href: `#/library/terms/${k}`, "data-term": k, "data-fam": fam, "aria-haspopup": "dialog", "aria-expanded": "false" }, t.n);
+        const r = l("div", { class: "iv-terms-row", "data-id": k }, l("dt", null, a), l("dd", null, firstLine((t.S && t.S[fam]) || t.s || "")));
+        r.__hay = (t.n + " " + k.replace(/-/g, " ") + " " + D.a.filter((x) => x[1] === k).map((x) => x[0]).join(" ") + " " + ((t.S && t.S[fam]) || t.s || "")).toLowerCase();
+        return r;
+      };
+      const byName = (a, b) => BY[a].n.localeCompare(BY[b].n, undefined, { sensitivity: "base" });
+      let body;
+      if (mode === "az") {
+        const ids = Object.keys(BY).sort(byName), groups = new Map();
+        for (const k of ids) {
+          const c = (BY[k].n.normalize("NFD").replace(IVLXDIA, "").match(/[A-Za-z]/) || ["#"])[0].toUpperCase();
+          const L = /^[0-9♭♯#]/.test(BY[k].n) ? "#" : c;
+          groups.has(L) || groups.set(L, []);
+          groups.get(L).push(k);
+        }
+        const keys = [...groups.keys()].sort((a, b) => (a === "#" ? 1 : b === "#" ? -1 : a.localeCompare(b)));
+        const list = l("div", { class: "iv-s3-azlist iv-terms-index" }, keys.map((L) =>
+          l("section", { class: "iv-s3-az", id: `az-${L === "#" ? "num" : L}`, "data-l": L, "aria-label": L === "#" ? "Numbers and signs" : L },
+            l("h3", { class: "iv-s3-letter", "aria-hidden": "true" }, L), l("dl", null, groups.get(L).map(row)))));
+        const strip = l("nav", { class: "iv-s3-scrub", "aria-label": "Jump to a letter" }, keys.map((L) =>
+          l("button", { type: "button", "data-l": L, "data-k": `terms-az-${L === "#" ? "num" : L}`, "aria-label": L === "#" ? "Numbers and signs" : `Terms starting with ${L}` }, L)));
+        const bubble = l("div", { class: "iv-s3-bubble", "aria-hidden": "true" });
+        strip.appendChild(bubble);
+        this.s3Scrub(strip, list, bubble);
+        this.s3strip = strip;
+        body = l("div", { class: "iv-s3-azwrap" }, list);
+      } else if (!m.termsTopic || !D.topics.some(([id]) => id === m.termsTopic)) {
+        body = l("ul", { class: "iv-s3-tiles is-small", "aria-label": "Topics" }, D.topics.map(([id, name]) => {
+          const n = Object.keys(BY).filter((k) => BY[k].c === id).length;
+          return l("li", null, l("a", { class: "iv-s3-key iv-s3-tile", href: `#/library/terms?topic=${id}`, "data-k": `terms-t-${id}` }, l("strong", null, name), l("span", { class: "iv-s3-tile-f" }, `${n} terms`)));
+        }));
+      } else {
+        const name = D.topics.find(([id]) => id === m.termsTopic)[1], ids = Object.keys(BY).filter((k) => BY[k].c === m.termsTopic).sort(byName);
+        body = l("section", { class: "iv-s3-topic iv-terms-index", "aria-labelledby": "s3-terms-h" },
+          l("header", { class: "iv-s3-topic-h" },
+            W({ k: "terms-topics", label: "Topics", icon: "back", kind: "is-quiet is-small", href: "#/library/terms" }),
+            l("h2", { class: "iv-h", id: "s3-terms-h", tabindex: "-1" }, name, l("span", null, `${ids.length} terms`))),
+          l("dl", { class: "iv-s3-termlist" }, ids.map(row)));
+      }
+      const out = l("div", { class: "iv-s3-terms" }, head, body);
+      if (o.term && BY[o.term]) {
+        // #/library/terms/<id>: its row, in view, with its card open
+        requestAnimationFrame(() => {
+          const a = out.querySelector(`.iv-terms-row[data-id="${CSS.escape(o.term)}"] a`);
+          if (!a) return;
+          a.scrollIntoView({ block: "center" });
+          setTimeout(() => T.open(o.term, a, {}), 60);
+        });
+      }
+      return out;
+    },
+    s3TermsFilter() {
+      const v = this.lx.q.trim().toLowerCase(), list = this.s3panel.querySelector(".iv-s3-azlist");
+      if (!list) return this.s3Draw({ keep: true });
+      let shown = 0;
+      for (const sec of list.querySelectorAll(".iv-s3-az")) {
+        let n = 0;
+        for (const r of sec.querySelectorAll(".iv-terms-row")) {
+          const on = !v || r.__hay.includes(v);
+          r.hidden = !on;
+          n += on;
+        }
+        sec.hidden = !n;
+        shown += n;
+      }
+      for (const b of this.s3panel.querySelectorAll(".iv-s3-scrub button")) b.disabled = !!list.querySelector(`.iv-s3-az[data-l="${CSS.escape(b.dataset.l)}"][hidden]`);
+      this.s3panel.querySelector(".iv-s3-terms")?.classList.toggle("is-filtered", !!v);
+      be(this.s3status, v
+        ? [shown ? `${shown} term${shown === 1 ? "" : "s"} for “${this.lx.q.trim()}”. ` : `No term matches “${this.lx.q.trim()}”. `,
+           l("a", { class: "iv-textlink", href: `#/library?tab=reference&q=${encodeURIComponent(this.lx.q.trim())}`, "data-k": "terms-everywhere" }, "Search the whole Library")]
+        : []);
+      if (v) { const b = main(); b && (b.scrollTop = 0); }
+    },
+    // the letter strip: press and slide down it; each letter passed is a detent under the finger
+    s3Scrub(strip, list, bubble) {
+      let on = false, last = null;
+      const jump = (L) => {
+        const sec = list.querySelector(`.iv-s3-az[data-l="${CSS.escape(L)}"]:not([hidden])`), b = main();
+        if (!sec || !b) return false;
+        b.scrollTop += sec.getBoundingClientRect().top - b.getBoundingClientRect().top - (this.s3dock ? this.s3dock.offsetHeight : 0) + 1;
+        return true;
+      };
+      const at = (y) => {
+        const bs = [...strip.querySelectorAll("button:not(:disabled)")];
+        if (!bs.length) return;
+        const r = strip.getBoundingClientRect(), i = Math.max(0, Math.min(bs.length - 1, Math.floor(((y - r.top) / r.height) * bs.length)));
+        const btn = bs[i], L = btn.dataset.l;
+        if (L === last) return;
+        last = L;
+        jump(L) && feel("detent");
+        bubble.textContent = L;
+        bubble.style.transform = `translateY(${btn.offsetTop + btn.offsetHeight / 2}px)`;
+      };
+      strip.addEventListener("pointerdown", (e) => {
+        if (e.button > 0) return;
+        e.preventDefault();
+        on = true; last = null;
+        try { strip.setPointerCapture(e.pointerId); } catch (x) {}
+        strip.classList.add("is-on"); bubble.classList.add("is-on");
+        at(e.clientY);
+      });
+      strip.addEventListener("pointermove", (e) => on && at(e.clientY));
+      const up = () => { if (!on) return; on = false; strip.classList.remove("is-on"); bubble.classList.remove("is-on"); };
+      strip.addEventListener("pointerup", up);
+      strip.addEventListener("pointercancel", up);
+      strip.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && e.detail === 0) jump(b.dataset.l) && list.querySelector(`.iv-s3-az[data-l="${CSS.escape(b.dataset.l)}"] a`)?.focus({ preventScroll: true }); });
+    },
+    // ------------------------------------------------------------------ a swipe across the page changes tab
+    s3Swipe(panel) {
+      let x0 = null, y0 = 0, t0 = 0, dx = 0, lock = null;
+      const sideways = (el) => {
+        for (; el && el !== panel; el = el.parentElement) {
+          if (el.matches && el.matches("input, .udf, .fw-chart, [data-noswipe]")) return true;
+          if (el.scrollWidth > el.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(el).overflowX)) return true;
+        }
+        return false;
+      };
+      const reset = (anim) => {
+        panel.style.transition = anim && !reduced() ? "transform .2s cubic-bezier(.2,.7,.2,1), opacity .2s" : "";
+        panel.style.transform = ""; panel.style.opacity = "";
+        anim && setTimeout(() => (panel.style.transition = ""), 220);
+      };
+      panel.addEventListener("touchstart", (e) => {
+        x0 = null;
+        if (e.touches.length !== 1 || this.lx.q.trim() || document.querySelector(".iv-term-card.is-in, dialog[open]")) return;
+        const t = e.touches[0];
+        if (t.clientX < 24 || t.clientX > innerWidth - 24 || sideways(e.target)) return;
+        x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); dx = 0; lock = null;
+      }, { passive: true });
+      panel.addEventListener("touchmove", (e) => {
+        if (x0 === null) return;
+        const t = e.touches[0];
+        dx = t.clientX - x0;
+        const dy = t.clientY - y0;
+        if (lock === null && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) lock = Math.abs(dx) > Math.abs(dy) * 1.7 ? "x" : "y";
+        if (lock === "x" && !reduced()) {
+          const i = SEG_IDS.indexOf(this.mem.seg), edge = (dx > 0 && i === 0) || (dx < 0 && i === SEG_IDS.length - 1);
+          panel.style.transform = `translateX(${dx * (edge ? 0.12 : 0.3)}px)`;
+          panel.style.opacity = String(1 - Math.min(0.3, Math.abs(dx) / 700));
+        }
+      }, { passive: true });
+      panel.addEventListener("touchend", () => {
+        if (x0 === null) return;
+        x0 = null;
+        if (lock !== "x") return reset(false);
+        const fast = Date.now() - t0 < 320, i = SEG_IDS.indexOf(this.mem.seg), j = i + (dx < 0 ? 1 : -1);
+        if ((Math.abs(dx) > 72 || (fast && Math.abs(dx) > 36)) && j >= 0 && j < SEG_IDS.length && this.current === null) {
+          reset(false);
+          this.s3Go(SEG_IDS[j], { swipe: true });
+        } else {
+          (j < 0 || j >= SEG_IDS.length) && Math.abs(dx) > 36 && feel("boundary");
+          reset(true);
+        }
+      }, { passive: true });
+      panel.addEventListener("touchcancel", () => { x0 = null; reset(true); }, { passive: true });
+    },
+    // ------------------------------------------------------------------ a reading: how far through, and its contents
+    s3Reading(t) {
+      this.s3Init();
+      this.s3NavDraw(this.s3SegOf(t));
+      const rd = this.view.querySelector(".iv-reader");
+      if (!rd || rd.querySelector(".iv-s3-prog")) return;
+      rd.prepend(l("div", { class: "iv-s3-prog", "aria-hidden": "true" }, l("i")));
+      const secs = (t.sections || []).map((s) => ({ s, el: document.getElementById(`s-${s.id}`) })).filter((x) => x.el);
+      this.s3secs = secs;
+      if (secs.length >= 3) {
+        const btn = l("button", { type: "button", class: "iv-s3-key iv-s3-tocbtn", "data-k": "lib-toc", "aria-haspopup": "dialog" }, l("span", { class: "iv-s3-toclist", "aria-hidden": "true" }, l("i"), l("i"), l("i")), "Contents");
+        btn.addEventListener("click", () => this.s3Toc(t, btn));
+        rd.appendChild(l("div", { class: "iv-s3-tocdock" }, btn));
+      }
+      requestAnimationFrame(() => this.s3ReadScroll());
+    },
+    s3ReadScroll() {
+      if (this.s3rq) return;
+      this.s3rq = requestAnimationFrame(() => {
+        this.s3rq = 0;
+        const b = main(), rd = this.view.querySelector(".iv-reader");
+        if (!b || !rd || this.host.hidden) return;
+        const max = b.scrollHeight - b.clientHeight, f = max > 0 ? Math.min(1, b.scrollTop / max) : 0;
+        const bar = rd.querySelector(".iv-s3-prog i");
+        bar && (bar.style.transform = `scaleX(${f.toFixed(4)})`);
+        const dock = rd.querySelector(".iv-s3-tocdock"), head = rd.querySelector(".iv-article-head");
+        dock && dock.classList.toggle("is-on", !!head && head.getBoundingClientRect().bottom < b.getBoundingClientRect().top);
+      });
+    },
+    s3Toc(t, btn) {
+      const b = main(), top = b ? b.getBoundingClientRect().top + 72 : 120;
+      let cur = 0;
+      (this.s3secs || []).forEach((x, i) => { if (x.el.getBoundingClientRect().top <= top) cur = i; });
+      const dlg = l("dialog", { class: "iv-s3-sheet", "aria-labelledby": "s3-toc-h" });
+      const close = () => { dlg.close(); };
+      dlg.addEventListener("close", () => { dlg.remove(); btn.focus({ preventScroll: true }); });
+      dlg.addEventListener("click", (e) => e.target === dlg && close());
+      be(dlg, l("div", { class: "iv-s3-sheet-in" },
+        l("header", null, l("span", { class: "iv-kicker" }, "On this page"), l("h2", { class: "iv-h", id: "s3-toc-h" }, t.title),
+          W({ k: "lib-toc-x", title: "Close", icon: "close", kind: "is-quiet is-small", onClick: close })),
+        l("ol", null, (this.s3secs || []).map((x, i) => l("li", null, l("button", { type: "button", "data-k": `lib-toc-${x.s.id}`, "aria-current": i === cur ? "location" : null, onclick: () => {
+          close();
+          x.el.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
+          history.replaceState(null, "", `#/library/${t.id}?s=${x.s.id}`);
+        } }, l("b", null, String(i + 1)), l("span", null, x.s.title)))))));
+      (this.view.closest(".iv") || document.body).appendChild(dlg);
+      dlg.showModal();
+      // the open section is where the list starts; the keyboard starts there too, without a ring for a finger
+      const on = dlg.querySelector('[aria-current="location"]');
+      on && (on.scrollIntoView({ block: "nearest" }), btn.matches(":focus-visible") && on.focus());
+    }
+  };
+};

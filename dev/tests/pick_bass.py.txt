@@ -1,0 +1,76 @@
+"""band glue v1: the studio pick bass (inst/pick-hd, Growlybass) through the band engine, against the standard pick voice (Node).
+
+    python3 -I pick_bass.py <tests dir> <app dir>
+
+Eighth-note riffs on the low E, in the middle and up the neck, at three strengths, bass alone, the master low enough that
+the limiter takes no part. Checks: at playing strength (0.7 and 0.9) the studio pick bass is within 0.6 dB of the
+standard pick voice; its peaks stay within 4 dB of it; a soft riff is not louder than the standard one; and the finger
+voice does not change by a bit when the pick set is loaded (the set is the pick voice's alone).
+"""
+import json, os, subprocess, sys, tempfile
+app = sys.argv[2]
+if not all(os.path.isfile(f'{app}/inst/{f}') for f in ('bass-0.mp3', 'pick-hd-0.mp3')):
+    print('pick_bass: SKIP (this checkout holds no bass recordings)'); sys.exit(0)
+s = open(os.path.join(app, 'dev/src/page/blocks/08-iv-band-engine.js'), encoding='utf-8').read()
+a = s.index('window.__makeBandProcessor = function (sampleRate) {'); a = s.index('{', a) + 1
+b = s.index('\nreturn globalThis.__BandProcessor;', a) + 1
+tmp = tempfile.mkdtemp(prefix='ivpick-'); open(os.path.join(tmp, 'engine.js'), 'w', encoding='utf-8').write(s[a:b])
+for i in ('bass', 'pick-hd'):
+    m = json.load(open(f'{app}/inst/{i}.json'))
+    for p in m['parts']:
+        subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', f"{app}/inst/{p['file']}", '-f', 's16le', '-ac', str(m['channels']), '-ar', str(m['sr']), os.path.join(tmp, p['file'] + '.s16')], check=True)
+NODE = r"""
+globalThis.sampleRate = 48000; globalThis.currentFrame = 0; const SR = 48000;
+class AWP { constructor() { this.port = { postMessage: () => {}, onmessage: null }; } }
+globalThis.AudioWorkletProcessor = AWP; globalThis.registerProcessor = () => {};
+const fs = require('fs'), [ , , ENG, APP, TMP] = process.argv;
+const { BandProcessor } = require(ENG);
+function inst(id, file) {
+  const meta = JSON.parse(fs.readFileSync(`${APP}/inst/${file}.json`)); const ch = meta.channels; const bufs = meta.parts.map((p) => { const raw = fs.readFileSync(`${TMP}/${p.file}.s16`); return new Int16Array(raw.buffer, raw.byteOffset, raw.length / 2); });
+  const total = bufs.reduce((a, b) => a + b.length, 0); const pcm = new Int16Array(total); const offs = [], shifts = []; let at = 0;
+  for (const b of bufs) { pcm.set(b, at); let best = 0, k = meta.mark; for (let j = meta.mark - 3000; j < meta.mark + 3000; j++) { const v = Math.abs(b[j * ch]); if (v > best) { best = v; k = j; } } offs.push(at / ch); shifts.push(k - meta.mark); at += b.length; }
+  return { type: 'inst', id, sr: meta.sr, ch, rel: meta.rel, layers: meta.layers, gainDb: meta.gainDb || 0, zones: meta.zones.map((z) => ({ ...z, start: z.start + offs[z.part] + shifts[z.part] })), pcm };
+}
+function render(voice, withPick, line, vel) {
+  const e = new BandProcessor(); const send = (m) => e.port.onmessage({ data: m });
+  send({ type: 'config', voices: { gtr: 'acoustic', bass: voice, keys: 'piano', kit: 'studio' }, mix: { master: 0.3, drums: { vol: 0 }, gtr: { vol: 0 }, gtr2: { vol: 0 }, keys: { vol: 0 }, synth: { vol: 0 } }, tempo: 120, room: 0, reverb: 'room' });
+  send(inst('bass', 'bass')); if (withPick) send(inst('pick', 'pick-hd'));
+  const ev = [], step = 0.25, n = 64;
+  for (let i = 0; i < n; i++) { const f = Math.round((0.2 + i * step) * SR), note = line[i % line.length]; ev.push({ inst: 'bass', k: 'on', n: note, v: vel, f }); ev.push({ inst: 'bass', k: 'off', n: note, f: f + Math.round(step * 0.85 * SR) }); }
+  send({ type: 'events', gen: 0, list: ev.sort((a, b) => a.f - b.f) });
+  const N = Math.round((0.2 + n * step + 1) * SR / 128) * 128, L = new Float32Array(N), R = new Float32Array(N), bl = new Float32Array(128), br = new Float32Array(128);
+  for (let i = 0; i < N; i += 128) { globalThis.currentFrame = i; bl.fill(0); br.fill(0); e.process([], [[bl, br]]); L.set(bl, i); R.set(br, i); }
+  let s2 = 0, pk = 0; for (let i = 0; i < N; i++) { s2 += L[i] * L[i] + R[i] * R[i]; pk = Math.max(pk, Math.abs(L[i])); }
+  return { db: 10 * Math.log10(s2 / (2 * N) + 1e-20), peak: 20 * Math.log10(pk + 1e-12) };
+}
+const LINES = { lowE: [28, 28, 28, 28, 31, 31, 33, 28], mid: [33, 33, 36, 38, 40, 38, 36, 33], high: [45, 47, 48, 50, 52, 50, 48, 45] };
+const out = {};
+for (const [name, line] of Object.entries(LINES)) for (const vel of [0.5, 0.7, 0.9]) {
+  const a = render('pick', false, line, vel), b = render('pick', true, line, vel), f = render('finger', false, line, vel), f2 = render('finger', true, line, vel);
+  out[name + '@' + vel] = { std: +a.db.toFixed(2), studio: +b.db.toFixed(2), diff: +(b.db - a.db).toFixed(2), peakDiff: +(b.peak - a.peak).toFixed(2), fingerSame: Math.abs(f.db - f2.db) < 1e-9 };
+}
+console.log(JSON.stringify(out));
+"""
+p = subprocess.run(['node', '-e', NODE, 'x', os.path.join(tmp, 'engine.js'), app, tmp], capture_output=True, text=True, timeout=900)
+if p.returncode: print(p.stderr[-1500:]); sys.exit(1)
+r = json.loads(p.stdout.strip().split('\n')[-1])
+fails = []
+
+
+def check(name, ok, got=None):
+    print(('  ok   ' if ok else '  FAIL ') + name + ('' if ok else '  -> ' + json.dumps(got)[:300]))
+    if not ok:
+        fails.append(name)
+
+
+strong = {k: v for k, v in r.items() if not k.endswith('@0.5')}
+soft = {k: v for k, v in r.items() if k.endswith('@0.5')}
+d = sorted(v['diff'] for v in strong.values())
+check('at playing strength the studio pick bass is within 0.6 dB of the standard pick voice (%+.2f to %+.2f dB)' % (d[0], d[-1]), d[0] >= -0.6 and d[-1] <= 0.6, strong)
+check('its peaks stay within 4 dB of the standard pick voice (largest %+.2f dB)' % max(v['peakDiff'] for v in r.values()), max(v['peakDiff'] for v in r.values()) < 4, r)
+check('a soft riff is not louder than the standard one (%+.2f to %+.2f dB)' % (min(v['diff'] for v in soft.values()), max(v['diff'] for v in soft.values())), max(v['diff'] for v in soft.values()) <= 0.3, soft)
+check('the finger voice is unchanged with the pick set loaded', all(v['fingerSame'] for v in r.values()), r)
+m = json.load(open(f'{app}/inst/pick-hd.json'))
+check('the map: %d recordings, every key from 25 to 63 has four dynamics' % len(m['zones']), all(len({(z['vlo'], z['vhi']) for z in m['zones'] if z['lo'] <= k <= z['hi']}) == 4 for k in range(25, 64)), None)
+print('pick_bass: ' + ('PASS' if not fails else 'FAIL ' + ', '.join(fails)))
+sys.exit(1 if fails else 0)

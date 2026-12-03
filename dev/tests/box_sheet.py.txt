@@ -1,0 +1,60 @@
+"""Box sheet (neck first v2): every key and scale draws its boxes on the sheet without an error, the boxes are the
+textbook five, and open position is fingered as open position.
+Checks:
+  - 12 tonics x 10 scales: the Stack shows 5 strips and Joins 5 pairs (CAGED); 3 per string shows 7 (5 when the scale
+    has no 3-per-string patterns and falls back); a box on the neck shows its one or two joins; no drawing holds NaN
+    or "undefined"; no page errors;
+  - the five boxes are one each of C, A, G, E, D;
+  - E minor's box at the nut is the E shape and reads 0-2-3 / 0-2-3 / 0-2-4 / 0-2 / 0-1-3 / 0-2-3, fingers = frets;
+  - the toolbar is View, Show, Labels, Boxes on the Neck, and Show, Labels, Boxes on the Boxes tab (the sheet has
+    no other view to switch to; fretboard audit, 1 Dec 2026);
+  - Map (neck first v4), whole neck: every scale note in a box wears its box's colour; a two-colour note names two
+    different boxes; CAGED keys with a seven-note scale have shared notes; no page errors.
+Usage: python3 -I box_sheet.py.txt <tests dir> <app dir>"""
+import sys, os, json, importlib.util
+hp = os.path.join(sys.argv[1], "harness.py.txt" if os.path.exists(os.path.join(sys.argv[1], "harness.py.txt")) else "harness.py")
+spec = importlib.util.spec_from_file_location("harness", hp)
+H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+TONICS = [(0, 0), (1, -1), (1, 0), (2, -1), (2, 0), (3, 0), (3, 1), (4, 0), (5, -1), (5, 0), (6, -1), (6, 0)]
+SCALES = ["major", "minor", "dorian", "mixolydian", "lydian", "phrygian", "harmonicMinor", "melodicMinor", "majorPentatonic", "minorPentatonic"]
+JS = """(()=>{const c=[...document.querySelectorAll(".iv-at-sheet .iv-at-mini")], bad=[...document.querySelectorAll(".iv-at-sheet svg")].filter(s=>/NaN|undefined|Infinity/.test(s.innerHTML)).length;
+  return {n:c.length, bad, fams:c.map(b=>(b.dataset.k||"").replace(/^at-(strip|mini|join)-/,"")).sort().join(""), tb:[...document.querySelectorAll(".iv-at-layers .iv-mbtn")].map(b=>b.dataset.k.replace("at-nb-","")).join(" ")}})()"""
+MAP = """(()=>{const ns=[...document.querySelectorAll('.iv-at-neck .udf-n')], bx=ns.filter(n=>n.classList.contains('is-bx')), ab=ns.filter(n=>n.classList.contains('t-ab'));
+  const two=ab.map(n=>[...n.classList].filter(c=>/^bx[12]-/.test(c)).map(c=>c.slice(4))), bad=two.filter(p=>p.length!==2||p[0]===p[1]).length;
+  return {bx:bx.length, ab:ab.length, bad, plainInk:ns.filter(n=>n.classList.contains('k-note')&&!n.classList.contains('is-bx')&&!n.classList.contains('is-dim')).length}})()"""
+OPEN = """(()=>{const bd=document.querySelector(".iv-at-neck .udf-board"),sc=bd&&bd.__udf&&bd.__udf.scene;if(!sc)return null;const by={};for(const n of sc.notes){if(n.dim)continue;(by[n.s]=by[n.s]||[]).push([n.f,n.label])}
+  return {rows:Object.keys(by).sort().map(s=>by[s].sort((a,b)=>a[0]-b[0]).map(x=>x[0]).join("-")).join(" / "), fingersAreFrets:sc.notes.filter(n=>!n.dim).every(n=>String(n.f)===String(n.label)), on:(document.querySelector(".iv-at-tab.is-on")||{}).textContent}})()"""
+bad = []; runs = 0
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME)
+    ctx = H.phone(b, app, w=390, h=844); page = ctx.new_page(); errs = []
+    page.on("pageerror", lambda e: errs.append(str(e)[:300]))
+    page.goto(H.BASE + "index.html#/fretboard/shapes?box=all", wait_until="load"); page.wait_for_timeout(2800)
+    def key(letter, acc, sc):
+        page.evaluate(f"window.interval.context.set({{tonic:{{letter:{letter},acc:{acc}}}, scale:{json.dumps(sc)}}}, {{silent:true}})"); page.wait_for_timeout(40)
+    def go(h, wait=70):
+        page.evaluate(f"location.hash = {json.dumps(h)}"); page.wait_for_timeout(wait)
+    for (letter, acc) in TONICS:
+        for sc in SCALES:
+            key(letter, acc, sc)
+            go("#/fretboard/shapes?box=all&seams=map&sys=caged&show=scale", 90); runs += 1
+            r = page.evaluate(MAP)
+            if r["bx"] < 20 or r["bad"] or (sc not in ("majorPentatonic", "minorPentatonic") and r["ab"] < 6): bad.append((letter, acc, sc, "map", r))
+            for h, want in (("#/fretboard/boxes?mode=stack&sys=caged&show=scale", "five"), ("#/fretboard/boxes?mode=join&show=degs", "five"), ("#/fretboard/boxes?mode=close&sys=nps&show=roles", "nps"), ("#/fretboard/shapes?sys=caged&box=E&show=degs", "box")):
+                go(h); runs += 1
+                r = page.evaluate(JS)
+                ok = not r["bad"] and ((want == "five" and r["n"] == 5 and r["fams"] == "ACDEG") or (want == "nps" and r["n"] in (5, 7)) or (want == "box" and r["n"] in (1, 2)))
+                ok = ok and r["tb"] == ("view show labels boxes" if want == "box" else "show labels boxes")
+                if not ok: bad.append((letter, acc, sc, h, r))
+    key(2, 0, "minor"); go("#/fretboard/shapes?sys=caged&box=E&at=1&show=scale", 500)
+    page.evaluate("""(()=>{const k=document.querySelector('[data-k="at-nb-labels"]'); if(k){k.click(); const o=document.querySelector('[data-k="at-nb-labels:fingers"]'); o&&o.click()}})()"""); page.wait_for_timeout(300)
+    o = page.evaluate(OPEN)
+    want_rows = "0-2-3 / 0-2-3 / 0-2-4 / 0-2 / 0-1-3 / 0-2-3"
+    if not o or o["rows"] != want_rows or not o["fingersAreFrets"] or not (o["on"] or "").startswith("E"): bad.append(("E minor open position", o))
+    b.close()
+for x in bad[:12]: print("  FAIL", x)
+for e in errs[:6]: print("  ERR", e)
+print(f"BOX_SHEET {'PASS' if not bad and not errs else 'FAIL'}: {runs} views, {len(bad)} with problems, {len(errs)} page errors")
+sys.exit(0 if not bad and not errs else 1)

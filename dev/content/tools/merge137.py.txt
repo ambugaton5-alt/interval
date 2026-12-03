@@ -1,0 +1,14 @@
+"""Merge readings built by build.py into layers/content136.json (README: "rebuild only the readings you edit and merge
+them"). Readings are replaced by id or appended; examples and collections are taken whole from the built file, which
+build.py fills from examples_new.json and collections.json.   Usage: merge137.py.txt <built.json> <content136.json>"""
+import json, sys
+built = json.load(open(sys.argv[1], encoding='utf-8')); dest = sys.argv[2]
+layer = json.load(open(dest, encoding='utf-8'))
+by = {r['id']: i for i, r in enumerate(layer['readings'])}
+new = rep = 0
+for r in built['readings']:
+    if r['id'] in by: layer['readings'][by[r['id']]] = r; rep += 1
+    else: layer['readings'].append(r); new += 1
+layer['examples'] = built['examples']; layer['collections'] = built['collections']
+json.dump(layer, open(dest, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print('merged:', rep, 'replaced,', new, 'new;', len(layer['readings']), 'readings,', len(layer['examples']), 'examples,', len(layer['collections']), 'collections')

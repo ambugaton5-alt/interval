@@ -1,0 +1,172 @@
+"""Studio electric (quality v3): every recorded note and every take of the FreePats FSBS direct electric guitar.
+
+    python3 -I dev/tools/make_hd_electric.py.txt <clone of freepats/electric-guitar-FSBS-direct> <app dir> [trim dB]
+
+The standard set (inst/electric) keeps takes 1 and 2 of ten of the source's notes at 32 kHz, cut to 3 s, and derives
+E5 to E6 from the C5 takes with a pitch shifter. The source has 19 notes (C2 to C#6, the top five recorded, not
+derived) with four takes of nearly every note and dynamic. This writes inst/electric-hd.json and
+inst/electric-hd-N.mp3 in the standard map's own format, so the engine needs nothing new:
+
+  cut       from 3 ms before the pick (the first sample over 5% of the peak) to where the ring has fallen 60 dB,
+            between 1.5 and 6 s (the standard set stops every note at 3 s), with a 50 ms fade
+  level     one gain for every recording, as the standard set has (-3.57 dB on the source, measured), so what reaches
+            the amp is what reached it before; `trim` (default 0) is added to it after a first run prints how far the
+            encoded result sits from the standard set on the takes both share
+  tune      cents of the first two partials over 0.25-1.25 s of the ring against equal temperament, stored as its
+            correction
+  rate      48 kHz mono, the source's own rate and the studio engine's, MP3 128k
+  zones     each key plays the note recorded nearest it (a tie goes to the lower note, as in the standard set), so
+            nothing is moved more than two semitones (the 24th fret's E6 alone is three above its C#6); four takes
+            alternate. C5 has two soft takes, D5 one, and
+            F5 to C#6 none: where a dynamic has no take of its own the other dynamic's takes cover it.
+
+Source: https://github.com/freepats/electric-guitar-FSBS-direct (CC0).
+"""
+import json, os, re, subprocess, sys
+import numpy as np
+
+SRC, APP = sys.argv[1], sys.argv[2]
+TRIM = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
+SR, GAP, MARK = 48000, 2048, 4096
+GAIN = 10 ** ((-3.57 + TRIM) / 20)
+PART_FRAMES = int(210 * SR)
+LO, HI = 32, 88  # the standard map's reach
+std = json.load(open(f'{APP}/inst/electric.json'))
+VSOFT, VLOUD = sorted(set(z['v'] for z in std['zones']))
+BAND = {round(z['v'], 4): (z['vlo'], z['vhi']) for z in std['zones']}
+NOTE = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+
+
+def dec(f, sr=SR):
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-i', f, '-f', 'f32le', '-ac', '1', '-ar', str(sr), '-'], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, dtype=np.float32).copy()
+
+
+def cents_off(x, midi):
+    """Cents above equal temperament: where the first two partials sit in a long transform of the settled ring
+    (0.25-1.25 s), weighted by their strength. A wound string's upper partials run sharp and its pitch sags as it
+    settles, which pulls an autocorrelation reading (make_hd_guitar's) up to 13 cents off on the low E string here;
+    the partials agree with the standard set's figures."""
+    f0 = 440 * 2 ** ((midi - 69) / 12)
+    seg = x[int(0.25 * SR):int(1.25 * SR)].astype(np.float64)
+    if len(seg) < int(0.5 * SR):
+        return None
+    seg = seg * np.hanning(len(seg))
+    n = 1 << 21
+    S = np.abs(np.fft.rfft(seg, n)); fr = np.fft.rfftfreq(n, 1 / SR)
+    num = den = 0.0
+    for k in (1, 2):
+        lo, hi = np.searchsorted(fr, k * f0 * 0.96), np.searchsorted(fr, k * f0 * 1.045)
+        i = lo + int(np.argmax(S[lo:hi]))
+        if i <= lo or i >= hi - 1:
+            continue
+        y0, y1, y2 = np.log(S[i - 1] + 1e-20), np.log(S[i] + 1e-20), np.log(S[i + 1] + 1e-20)
+        d = 0.5 * (y0 - y2) / (y0 - 2 * y1 + y2) if (y0 - 2 * y1 + y2) != 0 else 0.0
+        f = (i + max(-0.5, min(0.5, d))) * SR / n
+        num += S[i] * 1200 * np.log2(f / (k * f0)); den += S[i]
+    return float(num / den) if den > 0 else None
+
+
+def cut(x):
+    pk = float(np.abs(x).max())
+    on = int(np.argmax(np.abs(x) > 0.05 * pk))
+    start = max(0, on - int(0.003 * SR))
+    y = x[start:start + 6 * SR].copy()
+    w = int(0.02 * SR)
+    env = np.sqrt(np.convolve(y.astype(np.float64) ** 2, np.ones(w) / w, 'same'))
+    below = np.nonzero(env[int(0.2 * SR):] < env.max() * 1e-3)[0]
+    end = len(y) if not len(below) else int(0.2 * SR) + int(below[0])
+    end = max(int(1.5 * SR), min(len(y), end + int(0.05 * SR)))
+    y = y[:end]
+    f = min(int(0.05 * SR), len(y) // 4)
+    y[-f:] *= np.linspace(1, 0, f, dtype=np.float32)
+    return start, np.clip(y * GAIN, -0.98, 0.98).astype(np.float32)
+
+
+recs = {}  # (midi, soft?) -> [files in take order]
+for f in sorted(os.listdir(f'{SRC}/samples/bridge')):
+    m = re.match(r'([A-G])(#?)(\d)_s\d(_soft)?_(\d+)\.wav$', f)
+    if not m:
+        continue
+    midi = 12 * (int(m.group(3)) + 1) + NOTE[m.group(1)] + (1 if m.group(2) else 0)
+    recs.setdefault((midi, bool(m.group(4))), []).append(f)
+roots = sorted(set(k[0] for k in recs))
+# each key to the nearest recorded note; a tie to the lower one
+reach = {}
+for r in roots:
+    keys = [k for k in range(LO, HI + 1) if min(roots, key=lambda q: (abs(q - k), q)) == r]
+    reach[r] = (keys[0], keys[-1])
+
+parts, zones = [], []
+
+
+def new_part():
+    p = np.zeros(8192, np.float32); p[MARK] = 0.8435
+    return [p]
+
+
+cur, cur_len = new_part(), 8192
+for r in roots:
+    for soft in (True, False):
+        files = recs.get((r, soft))
+        if not files:
+            continue
+        v = VSOFT if soft else VLOUD
+        vlo, vhi = BAND[round(v, 4)]
+        other = recs.get((r, not soft))
+        if not other:  # one dynamic recorded: it covers the whole range
+            vlo, vhi = 0.0, 1.01
+        for i, f in enumerate(files):
+            start, y = cut(dec(f'{SRC}/samples/bridge/{f}'))
+            c = cents_off(y, r)
+            if cur_len + len(y) + GAP > PART_FRAMES:
+                parts.append(np.concatenate(cur)); cur, cur_len = new_part(), 8192
+            zones.append({'lo': reach[r][0], 'hi': reach[r][1], 'root': r, 'v': v, 'vlo': vlo, 'vhi': vhi, 'part': len(parts), 'start': cur_len, 'len': len(y),
+                          'tune': None if c is None else round(-c, 2), 'rr': i, 'take': f[:-4]})
+            cur += [y, np.zeros(GAP, np.float32)]; cur_len += len(y) + GAP
+parts.append(np.concatenate(cur))
+unsure = 0
+for z in zones:
+    if z['tune'] is None:
+        near = [q['tune'] for q in zones if q['root'] == z['root'] and q['tune'] is not None]
+        z['tune'] = round(float(np.median(near)), 2) if near else 0.0; unsure += 1
+
+files = []
+for i, p in enumerate(parts):
+    name = f'electric-hd-{i}.mp3'
+    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '128k', f'{APP}/inst/{name}'], input=p.tobytes(), check=True)
+    files.append({'file': name, 'frames': len(p)})
+meta = {k: std[k] for k in ('format', 'version', 'mark', 'channels', 'layers', 'rel', 'license', 'gainDb')}
+meta.update({'name': 'electric', 'hd': True, 'sr': SR, 'parts': files,
+             'attribution': 'FreePats FSBS Electric Guitar Direct (bridge pickup, DI), CC0. Studio set: all 19 recorded notes (C2 to C#6, none derived), every take of each (four of most), up to 6 s of ring.',
+             'source': std['source'], 'zones': zones})
+json.dump(meta, open(f'{APP}/inst/electric-hd.json', 'w'), separators=(',', ':'))
+
+# against the standard set, on the takes both hold: level over the first second (both decoded as shipped), and tune
+def shipped(name, m):
+    out = []
+    for p in m['parts']:
+        x = dec(f"{APP}/inst/{p['file']}", m['sr'])
+        a = np.abs(x[m['mark'] - 3000:m['mark'] + 3000]); out.append((x, int(np.argmax(a)) - 3000))
+    return out
+sp, hp = shipped('electric', std), shipped('electric-hd', meta)
+dl, dt = [], []
+for z0 in std['zones']:
+    if z0.get('derived'):
+        continue
+    want = [z for z in zones if z['root'] == z0['root'] and z['v'] == z0['v'] and z['rr'] == z0['rr']]
+    if not want:
+        continue
+    z = want[0]
+    a, sa = sp[z0['part']]; b, sb = hp[z['part']]
+    n0, n1 = int(0.9 * std['sr']), int(0.9 * SR)
+    ra = np.sqrt(np.mean(a[z0['start'] + sa + int(0.05 * std['sr']): z0['start'] + sa + n0] ** 2))
+    rb = np.sqrt(np.mean(b[z['start'] + sb + int(0.05 * SR): z['start'] + sb + n1] ** 2))
+    dl.append(20 * np.log10(rb / ra)); dt.append(z['tune'] - z0['tune'])
+dl, dt = np.array(dl), np.array(dt)
+secs = sum(z['len'] for z in zones) / SR
+size = sum(os.path.getsize(f"{APP}/inst/{f['file']}") for f in files)
+print(f'electric-hd: {len(zones)} takes of {len(roots)} notes in {len(files)} parts, {secs:.0f} s, {size / 1e6:.1f} MB ({secs * SR * 2 / 1e6:.0f} MB decoded); standard: {len(std["zones"])} zones of {len(set(z["root"] for z in std["zones"]))} notes')
+print(f'pitch not measurable on {unsure} takes (they take their note\'s median)')
+print(f'shared with the standard set: {len(dl)} takes; level differs by median {np.median(dl):+.2f} dB (from {dl.min():+.2f} to {dl.max():+.2f}); tune by median {np.median(np.abs(dt)):.1f} cents, worst {np.abs(dt).max():.1f}')
+print('reach:', ' '.join(f'{r}:{reach[r][0]}-{reach[r][1]}' for r in roots))

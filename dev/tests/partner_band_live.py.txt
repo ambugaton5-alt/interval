@@ -1,0 +1,51 @@
+"""Call and answer with the directed band, live, from a local server (so the amp worklet loads): start, then record the
+status line, the strip's band words, the band plan and errors. python3 -I partner_band_live.py <tests_dir> <build> <tune> <persona> <band> <secs> [shot]"""
+import sys, json, importlib.util, time, os, subprocess
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app, tune, persona, band, secs = sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], int(sys.argv[6])
+shot = sys.argv[7] if len(sys.argv) > 7 else None
+port = 8900 + (os.getpid() % 90)
+srv = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "--directory", app], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+time.sleep(0.8)
+BASE = f"http://localhost:{port}/"
+errs = []; missing = set()
+init = "try{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.lit.governor','off')}catch(e){}"
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    VW, VH = int(os.environ.get('VW', 390)), int(os.environ.get('VH', 844))
+    ctx = b.new_context(viewport={"width": VW, "height": VH}, device_scale_factor=2, is_mobile=VW < 900, has_touch=VW < 900, color_scheme=os.environ.get('SCHEME', 'light')); ctx.add_init_script(init)
+    page = ctx.new_page()
+    page.on("pageerror", lambda e: errs.append(("pageerror", str(e)[:300])))
+    page.on("console", lambda m: m.type in ("error",) and not any(x in m.text for x in ("Failed to load resource", "GL Driver", "GPU stall")) and errs.append((m.type, m.text[:300])))
+    page.on("response", lambda r: r.status == 404 and missing.add(r.url.replace(BASE, '')))
+    page.goto(BASE + "index.html#/practice", wait_until="load"); page.wait_for_timeout(2500)
+    page.evaluate("""()=>{const a=[...document.querySelectorAll('a,button')].find(x=>/call and answer/i.test(x.textContent)); a&&a.click()}"""); page.wait_for_timeout(2000)
+    # choose the tune and band through the partner's memory, then re-enter
+    page.evaluate(f"""()=>{{ try {{ const k=Object.keys(localStorage).find(k=>/practice|interval\\.play|mem/i.test(k)); }} catch(e){{}} }}""")
+    page.evaluate(f"""()=>{{const b=document.querySelector('[data-k="pa-per:{persona}"]'); b&&b.click()}}"""); page.wait_for_timeout(600)
+    page.evaluate("""()=>{const d=document.querySelector('.pa-fine'); if(d) d.open=true}"""); page.wait_for_timeout(300)
+    page.evaluate(f"""()=>{{const r=document.querySelector('[data-k="pa-band"]'); if(!r) return 'no band ctl'; const o=[...r.querySelectorAll('button,[role=radio],input')].find(x=>(x.textContent||x.value||'').toLowerCase().includes('{band}')); o&&o.click(); return !!o}}""")
+    print('band control:', page.evaluate("()=>{const r=document.querySelector('[data-k=\"pa-band\"]'); return r ? r.outerHTML.slice(0,300) : 'none'}"))
+    page.wait_for_timeout(400)
+    if os.environ.get('ARC'): page.evaluate(f"""()=>{{ const A = window.IVPartner && window.IVPartner.Brain.BAND_ARCS; if (A) for (const k of ['steady','lively','wild']) A[k] = {json.dumps(os.environ['ARC'].split(','))}; }}""")
+    page.evaluate("""()=>{const b=document.querySelector('[data-k="pa-go"]'); b&&b.click()}""")
+    seen = []; last = None; t0 = time.time(); words = set()
+    while time.time() - t0 < secs:
+        r = page.evaluate("""()=>{const st=document.querySelector('.px-status'), s=document.querySelector('.pa-said'), n=document.querySelector('.pa-lick-n');
+          const w=[...document.querySelectorAll('.pa-band-t')].map(x=>x.textContent); const br=document.querySelectorAll('.pa-break').length, hits=document.querySelectorAll('.pa-hit').length, fm=document.querySelectorAll('.pa-fillmark').length;
+          return {st:st?st.textContent:'', s:s?s.textContent:'', n:n&&!n.hidden?n.textContent:'', w, br, hits, fm}}""")
+        for x in r['w']: words.add(x)
+        key = (r['st'], r['n'])
+        if key != last:
+            seen.append(r); last = key
+            print(f"[{time.time()-t0:5.1f}s] {r['st']!r}  marks: words={r['w']} break={r['br']} hits={r['hits']} fills={r['fm']}" + (f"\n        note: {r['n']}" if r['n'] else ''))
+        page.wait_for_timeout(300)
+    if shot:
+        page.evaluate("document.querySelector('.pa-strip') && document.querySelector('.pa-strip').scrollIntoView({block:'center'})"); page.wait_for_timeout(300)
+        page.screenshot(path=shot)
+    b.close()
+srv.terminate()
+print('strip words seen:', sorted(words))
+print('missing files:', sorted(missing)[:30])
+for e in errs[:20]: print("  !", e)

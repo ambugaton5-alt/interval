@@ -1,0 +1,9 @@
+
+/* ---- audit fixes: chart notes, touch targets, lists in lessons ---- */
+.fw-chart figcaption .fw-c-note { display: block; font-size: .72rem; line-height: 1.2; color: var(--iv-ink-3); font-weight: 400; letter-spacing: .01em; }
+[data-k="jam-prog"] { min-height: 44px; }
+[data-k="ivs-song"] { min-height: 44px; display: inline-flex; align-items: center; }
+[data-k="jam-tempo-top-prev"], [data-k="jam-tempo-top-next"] { min-width: 44px; min-height: 44px; }
+.iv-prose ol { padding-left: 1.4em; }
+.iv-prose ol > li { margin: .35em 0; padding-left: .2em; }
+.iv-prose ol > li::marker { font-variant-numeric: tabular-nums; color: var(--iv-ink-3); font-weight: 700; }

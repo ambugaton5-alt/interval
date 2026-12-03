@@ -1,0 +1,65 @@
+"""Marker states v1: on the whole neck a tap always lands in the same state, and every lit card gets its own lit face.
+
+Since the fretboard audit (1 Dec 2026) this runs on the Neck's whole neck (the Map until the fretboard audit, 1 Dec 2026; `#/fretboard/map` redirects there): a tap there
+marks the note and every place the same pitch sounds with the double ring (r-unison), its octaves with a single ring,
+and Esc clears it (the Map had a Clear button).
+
+Day and night: tap B on the A string twice (stays selected, lit both times), tap its octave (the selection moves),
+Esc (nothing selected); tap D, then B at once, and check D's lit face is gone once its light has died (no rimless
+ghost). The glass canvas is read at each card's centre.
+
+python3 -I marker_states.py <tests_dir> <app_dir>
+"""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; fails = []
+
+POS = """(id)=>{const n=document.querySelector('.iv-at-neck .udf-board .udf-n[data-id="'+id+'"]'); if(!n) return null; const r=n.querySelector('.udf-n-shape').getBoundingClientRect(); return [r.x+r.width/2, r.y+r.height/2]}"""
+SEL = """(id)=>{const u=[...document.querySelectorAll('.iv-at-neck .udf-board .udf-n.r-unison')].map(n=>n.dataset.id); return id ? u.includes(id) : u.length===0}"""
+OCT = """(id)=>!!document.querySelector('.iv-at-neck .udf-board .udf-n.r-octave[data-id="'+id+'"]')"""
+FACE = """(id)=>{const n=document.querySelector('.iv-at-neck .udf-board .udf-n[data-id="'+id+'"]'); const board=n.closest('.udf-board'); const c=board.querySelector('canvas.ivl-glass'); if(!c) return -1;
+  const r=n.querySelector('.udf-n-shape').getBoundingClientRect(), a=c.getBoundingClientRect(), k=c.width/a.width;
+  const x=Math.round((r.x+r.width/2-a.left)*k), y=Math.round((r.y+r.height*0.22-a.top)*k);
+  return c.getContext('2d').getImageData(x,y,1,1).data[3]}"""
+
+for theme in ("light", "dark"):
+    init = "try{localStorage.setItem('interval.prefs.v1', JSON.stringify({theme:%s}))}catch(e){}" % json.dumps(theme)
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+        ctx = H.phone(b, app, init=init, w=412, h=915); page = ctx.new_page()
+        page.goto(H.BASE + "index.html#/fretboard/shapes?box=all", wait_until="load"); page.wait_for_timeout(4000)
+        def tap(id):
+            x, y = page.evaluate(POS, id); page.touchscreen.tap(x, y)
+        def lit(id, ms=2500):
+            # quality v2 (1 Dec 2026): the face is asked for until it shows, not once at 220 ms. A machine that takes 250 ms to
+            # draw a lit frame (headless Chrome's software GL does) had not drawn the second strike by then, and the test
+            # failed on a build that was doing the right thing; how fast a tap lights is budget_taps' and Feel diagnostics' job.
+            t = 0
+            while t <= ms:
+                if page.evaluate(FACE, id) > 200: return True
+                page.wait_for_timeout(120); t += 120
+            return False
+        def check(cond, what):
+            print(f"  [{theme}] {'ok  ' if cond else 'FAIL'} {what}")
+            if not cond: fails.append(f"{theme}: {what}")
+        tap("1:2"); page.wait_for_timeout(220)
+        check(page.evaluate(SEL, "1:2"), "first tap selects B2")
+        check(lit("1:2"), "B2 has its lit face")
+        page.wait_for_timeout(2600)
+        tap("1:2"); page.wait_for_timeout(220)
+        check(page.evaluate(SEL, "1:2"), "second tap keeps B2 selected (no toggle)")
+        check(lit("1:2"), "B2 lit again, same face")
+        page.wait_for_timeout(2600)
+        tap("3:4"); page.wait_for_timeout(220)
+        check(page.evaluate(SEL, "3:4") and not page.evaluate(SEL, "1:2") and page.evaluate(OCT, "1:2"), "tapping the octave moves the selection to B3 (B2 is now its octave)")
+        check(lit("3:4"), "B3 has its lit face")
+        page.keyboard.press("Escape"); page.wait_for_timeout(600)
+        check(page.evaluate(SEL, None), "Esc clears")
+        page.wait_for_timeout(2600)
+        tap("1:5"); page.wait_for_timeout(120); tap("1:2"); page.wait_for_timeout(250)
+        check(page.evaluate(FACE, "1:5") > 0, "D, still ringing as it dims, keeps a lit face")
+        page.wait_for_timeout(4200)
+        check(page.evaluate(FACE, "1:5") < 6, "D's face is gone once its light has died (no ghost; under 6/255 of its tail)")
+        b.close()
+print("MARKER STATES", "PASS" if not fails else "FAIL")

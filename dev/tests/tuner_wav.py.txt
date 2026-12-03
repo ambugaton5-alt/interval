@@ -1,0 +1,24 @@
+"""Plucked-string WAVs for Chrome's fake microphone. mkwav.py out.wav note cents [stereo_right]"""
+import sys, math, random, wave, struct
+out, note, cents = sys.argv[1], sys.argv[2], float(sys.argv[3]); stereo = len(sys.argv) > 4
+L = {'C':0,'D':2,'E':4,'F':5,'G':7,'A':9,'B':11}
+midi = 12*(int(note[-1])+1) + L[note[0]]
+f0 = 440*2**((midi-69)/12 + cents/1200); SR = 48000; dur = 6.0; n = int(SR*dur)
+random.seed(3); x = [0.0]*n
+for start in [0.0, 1.5, 3.0, 4.5]:
+    s0 = int(start*SR)
+    for k in range(1, 16):
+        fk = k*f0*math.sqrt(1+5e-5*k*k)
+        if fk > SR/2.5: break
+        amp = abs(math.sin(k*math.pi*0.18))/(k*k)*3; tau = 2.0/(1+0.35*k); ph = random.random()*6.283
+        for i in range(s0, min(n, s0+int(1.5*SR))):
+            t = (i-s0)/SR; ph += 2*math.pi*fk*(1+0.003*math.exp(-t/0.08))/SR
+            x[i] += amp*math.exp(-t/tau)*math.sin(ph)*min(1, t/0.002)
+pk = max(abs(v) for v in x)
+w = wave.open(out, 'wb'); w.setnchannels(2 if stereo else 1); w.setsampwidth(2); w.setframerate(SR)
+fr = bytearray()
+for v in x:
+    s = int(max(-1, min(1, v/pk*0.5 + random.gauss(0, 0.002)))*32767)
+    if stereo: fr += struct.pack('<hh', int(random.gauss(0, 0.002)*32767), s)   # input 1 quiet, the guitar on input 2
+    else: fr += struct.pack('<h', s)
+w.writeframes(bytes(fr)); w.close(); print(out, round(f0, 3), 'Hz')

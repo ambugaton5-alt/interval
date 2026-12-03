@@ -1,0 +1,68 @@
+"""jazz data v1: licks on trial in the lick book (Call and answer, Sound and settings, Lick book).
+
+    python3 -I lick_trial.py <tests dir> <app dir>
+
+A style with licks on trial lists them first, marks each "new", offers "Play the new ones more often" (which is stored
+and reaches the running partner's settings), and says where a count of players comes from when the style has licks
+counted in the Weimar Jazz Database. A style with none on trial shows the book as it was."""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+ok = True
+def check(name, cond, detail=None):
+    global ok
+    if not cond: ok = False
+    print(("  ok   " if cond else "  FAIL ") + name + ("" if cond else "  " + json.dumps(detail)[:500]))
+
+BOOK = r"""async (tune) => {
+  const P = window.IVPartner, Sc = P.Screen, B = P.Brain;
+  const tap = (sel) => { const b = document.querySelector(sel); if (b) b.click(); return !!b; };
+  const t = document.querySelector('[data-k="pa-tune"]'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click();
+  await new Promise((r) => setTimeout(r, 300));
+  if (!tap(`[data-k="pa-t:${tune}"]`)) return { err: 'no tune ' + tune };
+  await new Promise((r) => setTimeout(r, 600));
+  await Sc.loadBook();
+  const d = document.querySelector('details.pa-book'); if (!d) return { err: 'no lick book' };
+  d.open = true; d.dispatchEvent(new Event('toggle'));
+  await new Promise((r) => setTimeout(r, 500));
+  const s = Sc.settings(), items = [...d.querySelectorAll('.pa-lk')];
+  const trial = new Set(B.LEX.filter((L) => L.trial && L.styles.includes(s.persona)).map((L) => L.id));
+  const box = d.querySelector('[data-k="pa-fresh"]');
+  return {
+    persona: s.persona, n: items.length, trial: trial.size,
+    firstAreNew: items.slice(0, trial.size).every((li) => trial.has(li.dataset.lick) && !!li.querySelector('.pa-lk-new')),
+    restAreOld: items.slice(trial.size).every((li) => !trial.has(li.dataset.lick) && !li.querySelector('.pa-lk-new')),
+    box: !!box, label: box ? box.parentElement.textContent.trim() : '', checked: box ? box.checked : null,
+    src: (d.querySelector('.pa-book-src') || {}).textContent || '',
+    wide: d.scrollWidth > d.clientWidth + 1,
+  };
+}"""
+errs = []
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME)
+    ctx = H.phone(b, app); page = ctx.new_page()
+    page.on("pageerror", lambda e: errs.append(str(e)[:300]))
+    page.goto(H.BASE + "index.html#/practice", wait_until="load"); page.wait_for_timeout(2500)
+    page.evaluate("""()=>{const a=[...document.querySelectorAll('a,button')].find(x=>/call and answer/i.test(x.textContent)); a&&a.click()}"""); page.wait_for_timeout(2500)
+    jz = page.evaluate(BOOK, 'iiVI')
+    check('a jazz tune: the licks on trial come first, each marked new, the rest unmarked', not jz.get('err') and jz['persona'] == 'jazz' and jz['trial'] == 9 and jz['firstAreNew'] and jz['restAreOld'] and jz['n'] > 20, jz)
+    check('the switch is there, off, and counts them: "Play the 9 new ones more often"', jz.get('box') and jz.get('checked') is False and jz.get('label') == 'Play the 9 new ones more often', jz)
+    check('the book says where the counts of players come from, and under which licence', 'Weimar Jazz Database' in jz.get('src', '') and 'Open Database License' in jz.get('src', ''), jz.get('src'))
+    check('nothing in the book is wider than the phone', jz.get('wide') is False, jz)
+    stored = page.evaluate(r"""async () => {
+      const box = document.querySelector('[data-k="pa-fresh"]'); box.click();
+      await new Promise((r) => setTimeout(r, 300));
+      const raw = Object.keys(localStorage).map((k) => localStorage.getItem(k)).join('|');
+      return { checked: box.checked, saved: /"fresh":true/.test(raw) };
+    }""")
+    check('ticking it is kept', stored['checked'] and stored['saved'], stored)
+    page.evaluate("""()=>{const box=document.querySelector('[data-k="pa-fresh"]'); if (box && box.checked) box.click()}"""); page.wait_for_timeout(200)
+    bl = page.evaluate(BOOK, 'blues12')
+    check('a blues tune: no lick on trial, so no switch, no mark and no note', not bl.get('err') and bl['persona'] == 'blues' and bl['trial'] == 0 and not bl['box'] and bl['restAreOld'] and bl['src'] == '', bl)
+    mt = page.evaluate(BOOK, 'phrygianmetal')
+    check('a metal tune: heavy library v2\'s seven are on trial, with the switch and without the database note', not mt.get('err') and mt['persona'] == 'metal' and mt['trial'] == 7 and mt['firstAreNew'] and mt['box'] and mt['src'] == '', mt)
+    check('no page errors', not errs, errs)
+    b.close()
+print("LICK_TRIAL", "PASS" if ok else "FAIL")
+sys.exit(0 if ok else 1)

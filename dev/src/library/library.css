@@ -1,0 +1,222 @@
+/* shelf v2: search, cards, chips (kept from lib2.js) */
+.iv-lx{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,32px) clamp(14px,3vw,32px) 72px;color:var(--iv-ink)}
+.iv-lx-search{position:relative;display:flex;align-items:center;max-width:720px}
+.iv-lx-search input{width:100%;min-height:50px;padding:0 84px 0 44px;border:1px solid var(--iv-line);border-radius:12px;background:var(--iv-surface);color:var(--iv-ink);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none;box-shadow:0 1px 0 var(--iv-rule)}
+.iv-lx-search input::-webkit-search-cancel-button{display:none}
+.iv-lx-search input::placeholder{color:var(--iv-ink-3)}
+.iv-lx-search input:focus-visible{outline:2px solid var(--iv-b);outline-offset:1px;border-color:var(--iv-b)}
+.iv-lx-sico{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;color:var(--iv-ink-3);pointer-events:none}
+.iv-lx-clear{position:absolute;right:40px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:none;color:var(--iv-ink-3);cursor:pointer}
+.iv-lx-clear[hidden]{display:none}
+.iv-lx-clear:hover{color:var(--iv-ink);background:var(--iv-sunken)}
+.iv-lx-kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;border:1px solid var(--iv-line);border-radius:5px;font:12px/1 ui-monospace,monospace;color:var(--iv-ink-3);background:var(--iv-paper)}
+@media (hover:none){.iv-lx-kbd{display:none}.iv-lx-clear{right:4px}.iv-lx-search input{padding-right:48px}}
+.iv-lx-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0;flex:1 1 420px}
+.iv-lx-chips::-webkit-scrollbar{display:none}
+.iv-lx-chip{flex:none;min-height:44px;padding:0 15px;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--iv-line);border-radius:999px;background:var(--iv-surface);color:var(--iv-ink-2);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.iv-lx-chip small{font-size:12px;color:var(--iv-ink-3);font-variant-numeric:tabular-nums}
+.iv-lx-chip:hover{border-color:var(--iv-ink-3);color:var(--iv-ink)}
+.iv-lx-chip[aria-pressed="true"]{background:var(--iv-ink);border-color:var(--iv-ink);color:var(--iv-paper)}
+.iv-lx-chip[aria-pressed="true"] small{color:inherit;opacity:.75}
+.iv-lx-chip:focus-visible,.iv-lx-card:focus-visible,.iv-lx-q:focus-visible,.iv-lx-sec:focus-visible{outline:2px solid var(--iv-b);outline-offset:2px}
+.iv-lx-status{margin:0;min-height:1.2em;font-size:13px;color:var(--iv-ink-3)}
+.iv-lx-status:empty{display:none}
+
+.iv-lx-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:28px}
+.iv-lx-list.is-results{grid-template-columns:1fr;max-width:760px}
+.iv-lx-item{border-bottom:1px solid var(--iv-rule);min-width:0}
+.iv-lx-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:3px 12px;padding:13px 4px 12px;min-height:56px;border-radius:6px;color:inherit;text-decoration:none}
+.iv-lx-card:hover .iv-lx-title{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.iv-lx-kind{grid-column:1/-1;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--iv-ink-3)}
+.iv-lx-title{font-size:16px;line-height:1.3;font-weight:600;color:var(--iv-ink)}
+.iv-lx-meta{display:flex;gap:5px;align-items:baseline;font-size:12px;color:var(--iv-ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.iv-lx-read{color:var(--iv-ok)}
+.iv-lx-sum{grid-column:1/-1;font-size:14px;line-height:1.42;color:var(--iv-ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.is-results .iv-lx-sum{-webkit-line-clamp:3}
+.iv-lx-card mark,.iv-lx-sec mark{background:color-mix(in srgb,var(--fw-live) 32%,transparent);color:inherit;border-radius:2px;padding:0 1px}
+.iv-lx-sec{display:inline-block;padding:8px 0;margin:-6px 4px 6px;font-size:13px;color:var(--iv-b);text-decoration:none}
+.iv-lx-sec:hover{text-decoration:underline}
+.iv-lx-qs{display:grid;gap:0;margin:-4px 0 10px 4px}
+.iv-lx-q{display:flex;align-items:center;min-height:36px;padding:2px 0 2px 12px;border-left:2px solid var(--iv-rule);font-size:14px;color:var(--iv-b);text-decoration:none}
+.iv-lx-q:hover{border-left-color:var(--iv-b);text-decoration:underline}
+.iv-lx-empty{padding:20px;border:1px dashed var(--iv-line);border-radius:12px;max-width:620px}
+.iv-lx-empty p{margin:0 0 12px;color:var(--iv-ink-2)}
+.iv-reader-back{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+@media (prefers-reduced-motion:no-preference){.iv-lx-chip,.iv-lx-q{transition:border-color .15s,background-color .15s,color .15s}}
+.iv-lx-chips a.iv-lx-chip{text-decoration:none}
+
+/* the Chord book's panels (chords.js) share the shelf's box */
+.iv-lx-box{padding:16px;border:1px solid var(--iv-rule);border-radius:12px;background:var(--iv-surface)}
+
+/* ================================================================================================ shelf v3
+   Four tabs in the header (blocks/16-module.js draws the bar; lib2.js fills the tab row). Cards you can press are raised
+   cut paper, .iv-s3-key (the depth grammar in dev/design/CUT_PAPER.md: height means you can press it); words lie flat. */
+.iv .iv-s3{padding-top:0;--s3-gut:clamp(14px,3vw,32px)}
+.iv .iv-s3-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+/* the search field stays put while the tab scrolls; once something slides under it, it becomes a sheet of its own */
+.iv .iv-s3-dock{position:sticky;top:0;z-index:6;margin:0 calc(-1*var(--s3-gut));padding:12px var(--s3-gut) 10px;transition:background-color .18s,box-shadow .18s}
+.iv .iv-s3.is-stuck .iv-s3-dock{background:var(--iv-paper) var(--cp-tooth) 0 0/240px 240px;background-blend-mode:soft-light;box-shadow:0 .6px 0 rgb(var(--cp-sh,31 28 24)/.12),0 4px 10px -6px rgb(var(--cp-sh,31 28 24)/.28)}
+.iv .iv-s3 .iv-lx-search{max-width:760px}
+.iv .iv-s3 .iv-lx-search input{min-height:46px}
+.iv .iv-s3-status{margin:2px 0 10px;font-size:var(--iv-t-k);color:var(--c-ink-2)}
+.iv .iv-s3-panel{padding-top:8px;min-height:50vh}
+.iv .iv-s3-panel.is-in-r{animation:iv-s3-r .26s cubic-bezier(.2,.75,.25,1)}
+.iv .iv-s3-panel.is-in-l{animation:iv-s3-l .26s cubic-bezier(.2,.75,.25,1)}
+@keyframes iv-s3-r{from{opacity:0;transform:translateX(26px)}}
+@keyframes iv-s3-l{from{opacity:0;transform:translateX(-26px)}}
+.iv .iv-s3-empty{margin:18px 0;color:var(--c-ink-2)}
+.iv .iv-s3-lede{margin:0 0 14px;max-width:64ch;font-size:var(--iv-t-k);line-height:1.45;color:var(--c-ink-2)}
+.iv .iv-s3 .iv-kicker{display:block}
+.iv .iv-s3-key.iv-s3-key{position:relative;display:grid;color:var(--c-ink);text-decoration:none;background-color:var(--c-raised);border:0 solid transparent;border-radius:12px;
+  border-image:var(--cp-bi-card) 56/28px/14px stretch;-webkit-tap-highlight-color:transparent;transition:transform .09s ease-out}
+@media (hover:hover) and (pointer:fine){.iv .iv-s3-key.iv-s3-key.iv-s3-key:hover{border-image:var(--cp-bi-key-lift) 76/38px/26px stretch}}
+.iv .iv-s3-key.iv-s3-key.iv-s3-key:active{border-image-source:none;box-shadow:var(--cp-edge),var(--cp-press);transform:translate(.5px,.7px)}
+.iv :is(.iv-s3-key,.iv-s3-rail a,.iv-s3-flip):focus-visible{outline:2px solid var(--c-ink);outline-offset:3px}
+.iv .iv-s3 .iv-s3-meter{display:block;height:3px;border-radius:2px;background:var(--c-sunken);overflow:hidden}
+.iv .iv-s3-meter i{display:block;height:100%;border-radius:2px;background:var(--c-ink)}
+.iv .iv-s3-go{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;box-shadow:inset 0 0 0 1.2px var(--c-line)}
+
+/* ------------------------------------------------ Lessons */
+.iv .iv-s3-lessons{display:grid;grid-template-columns:minmax(0,1fr);gap:30px;max-width:900px}
+.iv .iv-s3-lessons>*,.iv .iv-s3-panel>*{min-width:0}
+.iv .iv-s3-path-h{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 12px;margin:0 0 12px}
+.iv .iv-s3-path-h h2{margin:0;font-size:var(--iv-t-h3)}
+.iv .iv-s3-count{font-size:var(--iv-t-s);color:var(--c-ink-3);font-variant-numeric:tabular-nums}
+.iv .iv-s3-path-h .iv-s3-meter{grid-column:1/-1}
+.iv .iv-s3-next.iv-s3-next{grid-template-columns:minmax(0,1fr) 40px;align-items:center;gap:4px 12px;padding:16px 16px 16px 18px;min-height:96px}
+.iv .iv-s3-next>*{grid-column:1}
+.iv .iv-s3-next strong{font:500 var(--iv-t-h2)/1.15 var(--iv-serif)}
+.iv .iv-s3-next-s{font-size:var(--iv-t-k);line-height:1.4;color:var(--c-ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.iv .iv-s3-next .iv-s3-go{grid-column:2;grid-row:1/span 3}
+.iv .iv-s3-path.is-lead .iv-s3-go{box-shadow:none;background:var(--c-ink);color:var(--c-paper)}
+.iv .iv-s3-path:not(.is-lead) .iv-s3-next strong{font-size:var(--iv-t-h3)}
+/* every lesson, in a strip you can flick through; it opens on the next one */
+.iv .iv-s3-track{list-style:none;display:flex;gap:10px;margin:2px calc(-1*var(--s3-gut)) 0;padding:16px var(--s3-gut) 18px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--s3-gut);
+  scrollbar-width:none;overscroll-behavior-x:contain;--m:linear-gradient(90deg,transparent,#000 var(--s3-gut),#000 calc(100% - var(--s3-gut)),transparent);-webkit-mask-image:var(--m);mask-image:var(--m)}
+.iv .iv-s3-track::-webkit-scrollbar{display:none}
+.iv .iv-s3-track li{flex:none;width:148px;scroll-snap-align:start}
+.iv .iv-s3-track .iv-s3-key.iv-s3-key{grid-template-rows:auto 1fr;align-items:start;gap:6px;height:100%;min-height:92px;padding:10px 12px 12px;border-radius:10px;border-image:var(--cp-bi-key) 52/26px/14px stretch}
+.iv .iv-s3-lessons b{display:grid;place-items:center;width:24px;height:24px;border-radius:999px;font:600 12px/1 var(--fw-mono,ui-monospace,monospace);color:var(--c-ink-2);box-shadow:inset 0 0 0 1.2px var(--c-line)}
+.iv .iv-s3-lessons b .iv-ico{width:14px;height:14px}
+.iv .iv-s3-track span{font-size:var(--iv-t-s);line-height:1.3;font-weight:550;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.iv .iv-s3-step.is-seen b{box-shadow:none;background:var(--c-sunken);color:var(--c-ink)}
+.iv .iv-s3-step.is-seen span{color:var(--c-ink-2);font-weight:500}
+.iv .iv-s3-step.is-next b{box-shadow:none;background:var(--c-ink);color:var(--c-paper)}
+.iv .iv-s3-track .is-next .iv-s3-key.iv-s3-key{box-shadow:inset 0 2.5px 0 var(--c-ink)}
+.iv .iv-s3-steplist{list-style:none;margin:10px 0 0;padding:0}
+.iv .iv-s3-steplist a[href]{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 2px;border-top:1px solid var(--iv-rule);color:var(--c-ink);text-decoration:none;font-size:var(--iv-t-m)}
+.iv .iv-s3-steplist .is-seen a[href]{color:var(--c-ink-2)}
+.iv .iv-s3-steplist .is-next a{font-weight:650}
+.iv .iv-s3-flip{min-height:40px;padding:0;border:0;background:none;font:600 var(--iv-t-s) var(--iv-sans);color:var(--c-ink-2);cursor:pointer;text-decoration:underline 1px var(--c-line);text-underline-offset:3px}
+.iv .iv-s3-flip:hover{color:var(--c-ink)}
+
+/* ------------------------------------------------ Reference */
+.iv .iv-s3-cont.iv-s3-cont,.iv .iv-s3-nexttopic.iv-s3-nexttopic{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 16px;min-height:64px}
+.iv .iv-s3-cont.iv-s3-cont{margin:0 0 20px;max-width:760px}
+.iv .iv-s3-cont strong{display:block;font-size:var(--iv-t-m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iv .iv-s3-tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (min-width:600px){.iv .iv-s3-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}
+.iv .iv-s3-tiles li{display:flex;min-width:0}
+.iv .iv-s3-tile.iv-s3-tile{flex:1;grid-template-rows:auto auto 1fr auto auto;gap:4px;padding:14px 14px 12px;min-height:150px}
+.iv .iv-s3-tile-i{display:flex;margin:0 0 4px;color:var(--c-ink-2)}
+.iv .iv-s3-tile-i .iv-ico{width:22px;height:22px}
+.iv .iv-s3-tile strong,.iv .iv-s3-nexttopic strong{font:500 var(--iv-t-l)/1.15 var(--iv-serif)}
+.iv .iv-s3-tile-d{align-self:start;font-size:12.5px;line-height:1.38;color:var(--c-ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.iv .iv-s3-tile-f{display:flex;gap:8px;margin-top:6px;font-size:12px;color:var(--c-ink-3);font-variant-numeric:tabular-nums}
+.iv .iv-s3-tile-r{color:var(--c-ink);font-weight:600}
+.iv .iv-s3-tile .iv-s3-meter{height:2px;margin-top:4px}
+.iv .is-small .iv-s3-tile.iv-s3-tile{min-height:76px;grid-template-rows:1fr auto;padding:12px 14px}
+.iv .is-small .iv-s3-tile strong{font-size:var(--iv-t-m)}
+.iv .iv-s3-topic-h .iv-btn{margin:-4px 0 2px -8px}
+.iv .iv-s3-topic-h h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0;font-size:var(--iv-t-h2)}
+.iv .iv-s3-topic-h h2:focus{outline:none}
+.iv .iv-s3-topic-h h2 span{font:500 var(--iv-t-s) var(--iv-sans);color:var(--c-ink-3);font-variant-numeric:tabular-nums}
+.iv .iv-s3-topic-h p{margin:6px 0 8px;max-width:64ch;font-size:var(--iv-t-k);color:var(--c-ink-2)}
+.iv .iv-s3-list{margin-bottom:22px}
+.iv .iv-s3-nexttopic.iv-s3-nexttopic{max-width:420px;margin:8px 0 0}
+/* wide screens: the topics stay in a rail beside the open one */
+.iv .iv-s3-ref.is-wide{display:grid;grid-template-columns:220px minmax(0,1fr);gap:36px;align-items:start}
+.iv .iv-s3-rail{position:sticky;top:calc(var(--s3-dock,70px) + 8px);display:grid;gap:2px}
+.iv .iv-s3-rail a[href]{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:44px;padding:4px 10px;border-radius:10px;color:var(--c-ink-2);text-decoration:none;font-size:var(--iv-t-m)}
+.iv .iv-s3-rail .iv-ico{width:18px;height:18px}
+.iv .iv-s3-rail small{font-size:12px;color:var(--c-ink-3)}
+.iv .iv-s3-rail a:hover{color:var(--c-ink);background:var(--c-sunken)}
+.iv .iv-s3-rail a[href][aria-current]{color:var(--c-ink);font-weight:650;background:var(--c-raised);box-shadow:var(--cp-edge),var(--cp-laid)}
+
+/* ------------------------------------------------ Chords: the Chord book's shelf, inside the tab */
+.iv .ivc.is-inshelf{max-width:none;margin:0;padding:0}
+.iv .is-inshelf .ivc-sec{margin:0 0 26px}
+.iv .is-inshelf .ivc-sec-h{margin:0 0 4px}
+.iv .is-inshelf :is(.ivc-grid,.ivc-roots){display:flex;flex-wrap:nowrap;gap:10px;margin:0 calc(-1*var(--s3-gut)) 8px;padding:12px var(--s3-gut) 8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--s3-gut);scrollbar-width:none;overscroll-behavior-x:contain}
+.iv .is-inshelf :is(.ivc-grid,.ivc-roots)::-webkit-scrollbar{display:none}
+.iv .is-inshelf .ivc-roots{gap:6px;padding-top:6px}
+.iv .is-inshelf .ivc-tile{flex:none;width:104px;gap:2px;scroll-snap-align:start}
+.iv .is-inshelf .ivc-card{width:100%;min-width:0;min-height:118px}
+.iv .is-inshelf .ivc-types{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px 26px}
+.iv .is-inshelf .ivc-tlist{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+.iv .is-inshelf .ivc-type{display:grid;gap:0;padding:4px 8px;min-height:48px;align-content:center}
+.iv .is-inshelf .ivc-type b{min-width:0;font-size:17px;line-height:1.15}
+.iv .is-inshelf .ivc-type small{font-size:12px;line-height:1.25}
+
+/* ------------------------------------------------ Terms: A to Z, and a letter strip on the edge */
+.iv .iv-s3-terms-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin:0 0 8px}
+.iv .iv-s3-terms-h .iv-s3-lede{margin:0;flex:1 1 280px}
+.iv .is-filtered .iv-s3-terms-h .iv-s3-lede{display:none}
+.iv .iv-s3-azwrap{padding-right:max(0px,calc(34px - var(--s3-gut)))}
+.iv .iv-s3-az{scroll-margin-top:calc(var(--s3-dock,70px) + 4px)}
+.iv .iv-s3-az[hidden]{display:none}
+.iv .iv-s3-letter{margin:16px 0 2px;font:500 var(--iv-t-h3)/1.2 var(--iv-serif);color:var(--c-ink)}
+.iv .iv-s3-az:first-child .iv-s3-letter{margin-top:4px}
+.iv .iv-s3-terms dl{margin:0}
+.iv .iv-s3-terms .iv-terms-row{padding:10px 0}
+.iv .iv-s3-scrub{position:fixed;z-index:5;top:var(--s3-top,170px);right:var(--s3-right,4px);width:26px;display:flex;flex-direction:column;justify-content:space-between;height:min(calc(100dvh - var(--s3-top,170px) - var(--s3-bot,90px)),640px);padding:4px 0;border-radius:999px;touch-action:none;user-select:none;-webkit-user-select:none;transition:background-color .15s}
+.iv .iv-s3-scrub.is-on{background:var(--c-sunken)}
+.iv .iv-s3-scrub button{flex:1 1 0;min-height:0;padding:0;border:0;border-radius:6px;background:none;font:700 11px/1 var(--iv-sans);color:var(--c-ink-2);cursor:pointer}
+.iv .iv-s3-scrub button:disabled{opacity:.28;cursor:default}
+.iv .iv-s3-scrub button:focus-visible{outline:2px solid var(--c-ink)}
+.iv .iv-s3-bubble{position:absolute;right:40px;top:-30px;width:60px;height:60px;display:grid;place-items:center;pointer-events:none;opacity:0;font:500 32px var(--iv-serif);color:var(--c-ink);
+  background:var(--c-raised);border:0 solid transparent;border-radius:14px;border-image:var(--cp-bi-card) 56/28px/14px stretch;transition:opacity .12s}
+.iv .iv-s3-bubble.is-on{opacity:1}
+
+/* ------------------------------------------------ a reading: how far through it, and its contents */
+.iv .iv-s3-prog{position:sticky;top:0;z-index:5;height:2.5px;margin:0 calc(-1*clamp(14px,3vw,32px)) -2.5px;pointer-events:none}
+.iv .iv-s3-prog i{display:block;height:100%;background:var(--c-ink);opacity:.72;transform:scaleX(0);transform-origin:0 50%}
+.iv .iv-s3-tocdock{position:sticky;bottom:14px;z-index:5;height:0;display:flex;justify-content:flex-end;pointer-events:none}
+.iv .iv-s3-tocbtn.iv-s3-tocbtn{grid-auto-flow:column;align-items:center;gap:9px;min-height:46px;padding:0 18px 0 15px;border-radius:999px;font:650 var(--iv-t-k) var(--iv-sans);cursor:pointer;
+  border-image:var(--cp-bi-key-lift) 76/38px/26px stretch;transform:translateY(calc(-100% + 8px));opacity:0;visibility:hidden;transition:opacity .18s,transform .18s,visibility 0s .18s}
+.iv .iv-s3-tocdock.is-on .iv-s3-tocbtn.iv-s3-tocbtn{transform:translateY(-100%);opacity:1;visibility:visible;pointer-events:auto;transition:opacity .18s,transform .18s}
+.iv .iv-s3-toclist{display:grid;gap:3px;width:14px}
+.iv .iv-s3-toclist i{height:1.6px;border-radius:1px;background:currentColor}
+.iv .iv-s3-toclist i+i{width:75%}
+.iv dialog.iv-s3-sheet{width:min(560px,calc(100vw - 20px));max-height:min(72vh,640px);margin:auto auto max(12px,env(safe-area-inset-bottom));padding:0;border:0;background:none;color:var(--c-ink);overflow:visible}
+@media (min-width:700px){.iv dialog.iv-s3-sheet{margin:auto}}
+.iv dialog.iv-s3-sheet::backdrop{background:rgb(24 22 19/.32)}
+.iv .iv-s3-sheet-in{display:grid;grid-template-rows:auto minmax(0,1fr);max-height:min(72vh,640px);border-radius:16px;background:var(--c-surface) var(--cp-tooth) 0 0/240px 240px;background-blend-mode:soft-light;box-shadow:var(--cp-edge),var(--cp-float);overflow:hidden;animation:iv-s3-up .22s cubic-bezier(.2,.75,.25,1)}
+@keyframes iv-s3-up{from{opacity:0;transform:translateY(18px)}}
+.iv .iv-s3-sheet-in header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:16px 12px 10px 18px;border-bottom:1px solid var(--iv-rule)}
+.iv .iv-s3-sheet-in h2{margin:0;font-size:var(--iv-t-h3);line-height:1.2}
+.iv .iv-s3-sheet-in header .iv-btn{grid-column:2;grid-row:1/span 2;align-self:start}
+.iv .iv-s3-sheet-in ol{list-style:none;margin:0;padding:6px 8px 12px;overflow:auto;overscroll-behavior:contain}
+.iv .iv-s3-sheet-in ol button{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:baseline;gap:8px;width:100%;min-height:48px;padding:10px;border:0;border-radius:10px;background:none;font:inherit;font-size:var(--iv-t-m);text-align:left;color:var(--c-ink-2);cursor:pointer}
+.iv .iv-s3-sheet-in ol b{font:600 12px/1 var(--fw-mono,ui-monospace,monospace);color:var(--c-ink-3)}
+.iv .iv-s3-sheet-in ol button:hover{background:var(--c-sunken);color:var(--c-ink)}
+.iv .iv-s3-sheet-in ol button[aria-current]{color:var(--c-ink);font-weight:650;box-shadow:inset 3px 0 0 var(--c-ink)}
+.iv .iv-s3-sheet-in ol button:focus-visible{outline:2px solid var(--c-ink);outline-offset:-2px}
+/* phones on their side: the search field gives the page its height back */
+@media (orientation:landscape) and (max-height:520px){
+  .iv .iv-s3-dock{padding-top:6px;padding-bottom:6px}
+  .iv .iv-s3 .iv-lx-search input{min-height:40px}
+  .iv .iv-s3-tile.iv-s3-tile{min-height:118px}
+  .iv .iv-s3-tile-d{-webkit-line-clamp:2}
+}
+/* a short strip keeps every letter under the finger but prints every other one */
+.iv .iv-s3-scrub.is-tight button:nth-child(even):not(:last-of-type){font-size:0}
+.iv .iv-s3-scrub.is-tight button:nth-child(even):not(:last-of-type)::after{content:"";display:block;width:3px;height:3px;margin:auto;border-radius:50%;background:currentColor;opacity:.6}
+/* reduced motion: nothing slides, lifts or fades in */
+.iv[data-motion=reduce] .iv-s3-panel.iv-s3-panel,.iv[data-motion=reduce] .iv-s3-sheet-in.iv-s3-sheet-in{animation:none}
+.iv[data-motion=reduce] .iv-s3-key.iv-s3-key.iv-s3-key,.iv[data-motion=reduce] .iv-s3-dock.iv-s3-dock{transition:none}
+@media (prefers-reduced-motion:reduce){
+  .iv .iv-s3-panel.iv-s3-panel,.iv .iv-s3-sheet-in.iv-s3-sheet-in{animation:none}
+  .iv .iv-s3-key.iv-s3-key.iv-s3-key,.iv .iv-s3-dock.iv-s3-dock{transition:none}
+}
+.iv .iv-s3-tocdock.is-on .iv-s3-tocbtn.iv-s3-tocbtn:active{transform:translate(.5px,calc(-100% + .7px))}

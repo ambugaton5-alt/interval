@@ -1,0 +1,216 @@
+"""quality v5: Studio sound's recorded room and hall (studio-room.js, rooms/), against the engine's own room.
+
+    python3 -I rooms_level.py <tests dir> <app dir>
+
+Node:
+  level      for every room amount (0, 0.1 .. 1) the shaped recording, at rooms.json's gain, is as loud as the engine's
+             room at that amount: K-weighted energy of each one's answer to an impulse, within 0.15 dB
+  decay      the decay the amount asks for rises with the amount and stays inside the type's span
+  engine     with no recorded room the engine's output is exactly what it was (bit for bit, three outputs or one); with
+             one, the send leaves on the third output and the second input comes back into the mix
+Chrome (an OfflineAudioContext, the page's own engine and studio-room.js):
+  stereo     the four-channel impulse is a true-stereo convolution in the order the room files are written (LL LR RL RR)
+  in a mix   a drum groove with a strong send, the engine's room against the recorded one: the room's own sound (the
+             mix less the same mix with no send) within 1 dB, room and hall, a small and a large amount
+  live       Studio sound: the recorded room is wired once the band has played; Standard never loads studio-room.js
+  saved      Studio sound saves a song in the recorded room (renderSong reports room), its level within 1 dB of
+             the same song saved by the engine alone
+"""
+import json, os, re, subprocess, sys, tempfile, time, socket, wave
+import numpy as np
+
+tests, app = sys.argv[1], sys.argv[2]
+fails = []
+
+
+def check(name, ok, got=None):
+    print(('  ok   ' if ok else '  FAIL ') + name + ('' if ok else '  -> ' + json.dumps(got)[:400]))
+    if not ok:
+        fails.append(name)
+
+
+specs = json.load(open(os.path.join(app, 'rooms', 'rooms.json')))
+eng = open(os.path.join(app, 'dev/src/page/blocks/08-iv-band-engine.js'), encoding='utf-8').read()
+a = eng.index('window.__makeBandProcessor = function (sampleRate) {'); a = eng.index('{', a) + 1
+b = eng.index('\nreturn globalThis.__BandProcessor;', a) + 1
+tmp = tempfile.mkdtemp(prefix='ivrooms-')
+open(os.path.join(tmp, 'engine.js'), 'w', encoding='utf-8').write(eng[a:b])
+open(os.path.join(tmp, 'room.mjs'), 'w', encoding='utf-8').write(open(os.path.join(app, 'studio-room.js'), encoding='utf-8').read())
+for typ, sp in specs.items():
+    open(os.path.join(tmp, typ + '.json'), 'w').write(json.dumps(sp))
+    with wave.open(os.path.join(app, 'rooms', sp['file'])) as w:
+        assert w.getnchannels() == 4 and w.getframerate() == 48000
+        x = np.frombuffer(w.readframes(w.getnframes()), '<i2').reshape(-1, 4).astype(np.float32) / 32767
+    for i in range(4):
+        x[:, i].astype('<f4').tofile(os.path.join(tmp, '%s.%d.f32' % (typ, i)))
+match = os.path.join(tests, 'rooms_match.mjs')
+if not os.path.exists(match):
+    match = os.path.join(app, 'dev/tests/rooms_match.mjs.txt')
+open(os.path.join(tmp, 'match.mjs'), 'w').write(open(match, encoding='utf-8').read())
+p = subprocess.run(['node', os.path.join(tmp, 'match.mjs'), tmp, *specs], capture_output=True, text=True, timeout=900)
+if p.returncode:
+    print(p.stderr[-2000:]); sys.exit(1)
+res = json.loads(p.stdout.strip().split('\n')[-1])
+for typ, r in res.items():
+    left = r['left']
+    check('%s: at rooms.json\'s gains, as loud as the engine\'s %s at every amount (within 0.15 dB; worst %+.2f)' % (typ, typ, max(left, key=abs)), all(abs(v) <= 0.15 for v in left), left)
+    t = r['t60']; sp = specs[typ]['t60']
+    check('%s: the decay rises with the amount, %.2f to %.2f s, inside the type\'s span' % (typ, t[0], t[-1]), all(t[i] < t[i + 1] for i in range(len(t) - 1)) and abs(t[0] - sp[0]) < 1e-6 and abs(t[-1] - sp[1]) < 1e-6, t)
+    print('  %s tone (low share, high share dB) at 0.5: engine %s, recorded %s' % (typ, [round(v, 1) for v in r['fdnTone'][5]], [round(v, 1) for v in r['roomTone'][5]]))
+
+# ── the engine: unchanged without a recorded room; the send and return with one ──
+NODE = r"""
+globalThis.sampleRate = 48000; globalThis.currentFrame = 0; const SR = 48000;
+class AWP { constructor() { this.port = { postMessage: () => {}, onmessage: null }; } }
+globalThis.AudioWorkletProcessor = AWP; globalThis.registerProcessor = () => {};
+const { BandProcessor } = require(process.argv[2]);
+function run(mode) {
+  const e = new BandProcessor(); const send = (m) => e.port.onmessage({ data: m });
+  send({ type: 'config', studio: true, voices: { gtr: 'acoustic', bass: 'finger', keys: 'piano', kit: 'studio' }, reverb: 'room', room: 0.5,
+    extRev: mode.ext ? ['room'] : [], mix: { master: 0.3, room: 0.5, drums: { vol: 0.8, rev: 0.5 }, bass: { vol: 0 }, gtr: { vol: 0 }, gtr2: { vol: 0 }, keys: { vol: 0 }, synth: { vol: 0 } } });
+  const ev = []; for (let i = 0; i < 16; i++) ev.push({ inst: 'drums', k: 'hit', p: i % 4 === 2 ? 'S' : (i % 4 ? 'H' : 'K'), v: 0.8, f: Math.round((0.1 + i * 0.25) * SR) });
+  send({ type: 'events', gen: 0, list: ev });
+  const N = Math.round(5.5 * SR / 128) * 128, L = new Float32Array(N); let sendE = 0, ret = 0, tailAfter = 0;
+  const o = [new Float32Array(128), new Float32Array(128)], o2 = [new Float32Array(128), new Float32Array(128)], o3 = [new Float32Array(128), new Float32Array(128)];
+  const rin = [new Float32Array(128), new Float32Array(128)];
+  for (let i = 0; i < N; i += 128) {
+    globalThis.currentFrame = i; for (const b of [...o, ...o2, ...o3]) b.fill(0);
+    if (mode.ret) { for (let j = 0; j < 128; j++) { rin[0][j] = 0.001 * Math.sin((i + j) * 0.05); rin[1][j] = rin[0][j]; } }
+    const outs = mode.outs === 1 ? [o] : [o, o2, o3];
+    e.process(mode.ret ? [[], rin] : [], outs);
+    L.set(o[0], i);
+    if (outs.length > 2) for (let j = 0; j < 128; j++) sendE += o3[0][j] * o3[0][j] + o3[1][j] * o3[1][j];
+  }
+  let s = 0; for (let i = 0; i < N; i++) s += L[i] * L[i];
+  return { L: Array.from(L.subarray(0, N)), e: s, sendE };
+}
+const plain1 = run({ outs: 1 }), plain3 = run({ outs: 3 }), ext = run({ outs: 3, ext: true }), ext1 = run({ outs: 1, ext: true }), extRet = run({ outs: 3, ext: true, ret: true });
+let same13 = 0, sameExt1 = 0, diffRet = 0, diffExt = 0;
+for (let i = 0; i < plain1.L.length; i++) { same13 = Math.max(same13, Math.abs(plain1.L[i] - plain3.L[i])); sameExt1 = Math.max(sameExt1, Math.abs(plain1.L[i] - ext1.L[i])); diffRet = Math.max(diffRet, Math.abs(extRet.L[i] - ext.L[i])); diffExt = Math.max(diffExt, Math.abs(ext.L[i] - plain3.L[i])); }
+console.log(JSON.stringify({ same13, sameExt1, diffRet, diffExt, sendPlain: plain3.sendE, sendExt: ext.sendE, ePlain: plain3.e, eExt: ext.e }));
+"""
+p = subprocess.run(['node', '-e', NODE, 'x', os.path.join(tmp, 'engine.js')], capture_output=True, text=True, timeout=300)
+if p.returncode:
+    print(p.stderr[-2000:]); sys.exit(1)
+g = json.loads(p.stdout.strip().split('\n')[-1])
+check('engine: no recorded room: the output is bit for bit the same with one output or three, and nothing is sent', g['same13'] == 0 and g['sendPlain'] == 0, g)
+check('engine: the worker render (one output) is unchanged even when told of a recorded room', g['sameExt1'] == 0, g)
+check('engine: with a recorded room the send leaves on the third output and the engine\'s room falls silent from the mix', g['sendExt'] > 0 and g['diffExt'] > 0 and g['eExt'] < g['ePlain'], g)
+check('engine: the second input (the room coming back) is mixed in', g['diffRet'] > 1e-4, g)
+
+# ── Chrome ──
+from playwright.sync_api import sync_playwright
+s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1', '--directory', app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+time.sleep(0.8)
+BASE = 'http://127.0.0.1:%d/' % port
+INIT = "try { %s } catch (e) {}"
+
+STEREO = """async () => {
+  const m = await import(new URL('studio-room.js', document.baseURI).href);
+  const S = await fetch('rooms/rooms.json').then((r) => r.json()), out = {};
+  for (const type of ['room', 'hall']) {
+    const o = new OfflineAudioContext(2, 48000 * 3, 48000);
+    const b = await o.decodeAudioData(await fetch('rooms/' + S[type].file).then((r) => r.arrayBuffer()));
+    const ch = [0, 1, 2, 3].map((i) => b.getChannelData(i));
+    const cv = o.createConvolver(); cv.normalize = false; cv.buffer = b;
+    const src = o.createBufferSource(), imp = o.createBuffer(2, 128, 48000); imp.getChannelData(0)[0] = 1; src.buffer = imp;
+    src.connect(cv); cv.connect(o.destination); src.start();
+    const r = await o.startRendering(), L = r.getChannelData(0), R = r.getChannelData(1);
+    const err = (x, y) => { let d = 0, e = 0; for (let i = 0; i < y.length; i++) { d += (x[i] - y[i]) ** 2; e += y[i] ** 2; } return 10 * Math.log10(d / e + 1e-30); };
+    out[type] = { LtoL: +err(L, ch[0]).toFixed(1), LtoR: +err(R, ch[1]).toFixed(1), n: b.length, chans: b.numberOfChannels };
+  }
+  return out;
+}"""
+
+MIX = """async ([type, amt]) => {
+  const m = await import(new URL('studio-room.js', document.baseURI).href);
+  const url = URL.createObjectURL(new Blob([window.__ENGINE_SRC], { type: 'text/javascript' }));
+  const frames = Math.ceil(9 * 48000 / 128) * 128;
+  const render = async (rev, rec) => {
+    const o = new OfflineAudioContext(2, frames, 48000);
+    await o.audioWorklet.addModule(url);
+    const n = new AudioWorkletNode(o, 'band-engine', { numberOfInputs: 2, numberOfOutputs: 3, outputChannelCount: [2, 2, 2] });
+    n.connect(o.destination, 0);
+    const extRev = rec ? await m.offline(o, n, type, amt) : [];
+    n.port.postMessage({ type: 'config', studio: true, voices: { gtr: 'acoustic', bass: 'finger', keys: 'piano', kit: 'studio' }, reverb: type, room: amt, extRev,
+      mix: { master: 0.3, glue: 0, room: amt, drums: { vol: 0.8, rev }, bass: { vol: 0 }, gtr: { vol: 0 }, gtr2: { vol: 0 }, keys: { vol: 0 }, synth: { vol: 0 }, click: { vol: 0 } } });
+    const ev = []; for (let b = 0; b < 4; b++) for (let i = 0; i < 8; i++) { const f = Math.round((0.2 + b * 1.6 + i * 0.2) * 48000);
+      ev.push({ inst: 'drums', k: 'hit', p: 'H', v: i % 2 ? 0.6 : 0.8, f }); if (i === 0 || i === 4) ev.push({ inst: 'drums', k: 'hit', p: 'K', v: 0.9, f }); if (i === 2 || i === 6) ev.push({ inst: 'drums', k: 'hit', p: 'S', v: 0.85, f }); }
+    n.port.postMessage({ type: 'events', gen: 0, list: ev.sort((a, b) => a.f - b.f) });
+    await new Promise((res) => { n.port.onmessage = (e) => { if (e.data && e.data.type === 'pong') res(); }; n.port.postMessage({ type: 'ping', id: 1 }); });
+    const r = await o.startRendering();
+    return [r.getChannelData(0).slice(), r.getChannelData(1).slice(), extRev];
+  };
+  const K = [[[1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, 0.73248077421585]], [[1, -2, 1], [1, -1.99004745483398, 0.99007225036621]]];
+  const filt = (x, [b, a]) => { const y = new Float64Array(x.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < x.length; i++) { const v = b[0] * x[i] + b[1] * x1 + b[2] * x2 - a[1] * y1 - a[2] * y2; x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v; } return y; };
+  const kE = (x) => { const y = filt(filt(x, K[0]), K[1]); let s = 0; for (const v of y) s += v * v; return s; };
+  const dry = await render(0, false), fdn = await render(0.7, false), rec = await render(0.7, true);
+  const wet = (w) => kE(w[0].map((v, i) => v - dry[0][i])) + kE(w[1].map((v, i) => v - dry[1][i]));
+  let pk = 0; for (const c of [rec[0], rec[1]]) for (const v of c) pk = Math.max(pk, Math.abs(v));
+  URL.revokeObjectURL(url);
+  return { diffDb: +(10 * Math.log10(wet(rec) / wet(fdn))).toFixed(2), wetVsDryDb: +(10 * Math.log10(wet(fdn) / (kE(dry[0]) + kE(dry[1])))).toFixed(1), extRev: rec[2], peak: +pk.toFixed(3) };
+}"""
+
+LIVE = """async () => {
+  const B = window.IntervalBand; B.unlock();
+  const was = JSON.parse(JSON.stringify(B.prefs.players));
+  B.setPlayer('gtr', { on: false }); B.setPlayer('keys', { on: false }); B.setPlayer('bass', { on: false }); B.setPlayer('drums', { on: true, kit: 'studio' }); // the built-in kit: the recorded kits' big files are not in every checkout
+  const sid = B.newSong('loop', { bars: ['I', 'V', 'vi', 'IV'], tempo: 120, one: true }), song = B.prefs.songs[sid];
+  const rooms = () => performance.getEntriesByType('resource').filter((e) => /studio-room\\.js|rooms\\//.test(e.name)).map((e) => e.name.split('/').pop());
+  let live = null;
+  try { B.playSong({ song, tempo: 120 }); } catch (e) {}
+  for (let i = 0; i < 60; i++) { live = window.IntervalRoom ? window.IntervalRoom.status() : null; if (live && live.live) break; await new Promise((r) => setTimeout(r, 100)); }
+  try { B.stop(); } catch (e) {}
+  const studio = window.IntervalQuality.is('audio', 'studio');
+  let saved = null;
+  if (studio) {
+    const meas = async (r) => { const ab = await r.blob.arrayBuffer(), d = new DataView(ab), n = (ab.byteLength - 44) / 2; let e = 0, pk = 0; for (let i = 0; i < n; i++) { const v = d.getInt16(44 + i * 2, true) / 32768; e += v * v; pk = Math.max(pk, Math.abs(v)); } return { room: r.room, amped: r.amped, rms: +(10 * Math.log10(e / n + 1e-20)).toFixed(2), peak: +pk.toFixed(3) }; };
+    const a = await meas(await B.renderSong(song, { tempo: 120 }));
+    window.IntervalQuality.set('audio', 'standard');
+    const b = await meas(await B.renderSong(song, { tempo: 120 }));
+    window.IntervalQuality.set('audio', 'studio');
+    saved = { a, b };
+  }
+  B.deleteSong(sid); for (const k in was) B.setPlayer(k, was[k]);
+  return { studio, live, loaded: rooms(), saved };
+}"""
+
+with sync_playwright() as pw:
+    br = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required'])
+    errs = []
+
+    def page(tier):
+        ctx = br.new_context(viewport={'width': 1366, 'height': 900})
+        ctx.add_init_script(INIT % ("localStorage.setItem('interval.quality.audio','%s');" % tier))
+        pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
+        pg.goto(BASE + 'index.html#/fretboard', wait_until='load'); pg.wait_for_timeout(2000)
+        return ctx, pg
+
+    ctx, pg = page('studio')
+    st = pg.evaluate(STEREO)
+    check('stereo: left in comes out through LL on the left and LR on the right (true stereo, the files\' order)',
+          all(v['chans'] == 4 and v['LtoL'] < -60 and v['LtoR'] < -60 for v in st.values()), st)
+    for typ in ('room', 'hall'):
+        for amt in (0.2, 0.8):
+            r = pg.evaluate(MIX, [typ, amt])
+            check('in a mix: the recorded %s at %.1f is within 1 dB of the engine\'s (%+.2f dB; the room is %.1f dB under the dry kit), nothing clipped' % (typ, amt, r['diffDb'], r['wetVsDryDb']),
+                  r['extRev'] == [typ] and abs(r['diffDb']) <= 1.0 and r['peak'] < 0.99, r)
+    lv = pg.evaluate(LIVE)
+    check('live, Studio: the recorded room is wired once the band has played', bool(lv['live'] and lv['live']['live']) and 'studio-room.js' in lv['loaded'] and 'room.wav' in lv['loaded'], lv)
+    sv = lv['saved'] or {}
+    check('saved, Studio: the song is saved in the recorded room, within 1 dB of the engine alone, nothing clipped',
+          bool(sv) and sv['a']['room'] is True and sv['b']['room'] is False and abs(sv['a']['rms'] - sv['b']['rms']) <= 1.0 and sv['a']['peak'] < 0.99, sv)
+    ctx.close()
+    ctx, pg = page('standard')
+    lv0 = pg.evaluate(LIVE)
+    check('live, Standard: studio-room.js and the rooms are never loaded', not lv0['loaded'] and not lv0['live'], lv0)
+    ctx.close()
+    # a checkout without kits/drs.mp3 (over the size this workspace can fetch back) 404s on the default kit's prefetch
+    if not os.path.exists(os.path.join(app, 'kits', 'drs.mp3')):
+        errs[:] = [e for e in errs if e != 'kit audio 404']
+    check('no page errors', not errs, errs)
+    br.close()
+srv.terminate()
+print('FAIL' if fails else 'PASS', '(%d failed)' % len(fails) if fails else '')
+sys.exit(1 if fails else 0)

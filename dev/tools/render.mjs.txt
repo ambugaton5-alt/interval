@@ -1,0 +1,139 @@
+// Offline render of Interval presets through the real band engine, the way the app's own WAV export does it.
+// usage: node render.mjs BAND_JS ENGINE_JS SRC_DIR OUT_DIR [seconds] [ids...]
+// Recorded instruments are decoded from the artifact's MP3s with ffmpeg at their own rate (as decodeAudioData does
+// in an OfflineAudioContext at that rate). Recorded drum kits larger than 4 MiB could not be fetched into this
+// workspace, so drums use the engine's synthesized kit of the same name; percussion (tambourine, shaker) is recorded.
+import fs from 'fs';
+import { execFileSync } from 'child_process';
+
+const [bandPath, enginePath, srcDir, outDir, secArg, ...only] = process.argv.slice(2);
+const SECONDS = Number(secArg || 40);
+const SR = 48000;
+fs.mkdirSync(outDir, { recursive: true });
+
+// ── band modules ──
+const g = globalThis;
+g.window = g; g.localStorage = { getItem: () => null, setItem() {} };
+g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} } };
+g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} }); g.location = { hash: '', href: 'https://interval.local/index.html', pathname: '/index.html', search: '' };
+(0, eval)(fs.readFileSync(bandPath, 'utf8').replace('const __mods = {};', 'const __mods = {}; globalThis.__MODS = __mods;'));
+const M = g.__MODS;
+const { arrange } = M.arranger;
+const { TEMPLATES, normalizeSong } = M.songs;
+const { configMessage } = M.transport;
+
+// ── engine ──
+g.self = g; g.sampleRate = SR;
+{
+  const vmSrc = fs.readFileSync(enginePath, 'utf8');
+  const ctx = { window: {} };
+  const f = new Function('window', vmSrc + '; return window;');
+  const w = f(ctx.window);
+  g.__ENGINE_SRC = w.__ENGINE_SRC;
+}
+// the synth engine loads on demand in the app; here it goes in front of the engine, as the WAV export does
+const SYNTH = process.env.SYNTH_JS || new URL('../../synth/ivsynth.js', 'file://' + fs.realpathSync(enginePath)).pathname;
+let ENG = (fs.existsSync(SYNTH) ? fs.readFileSync(SYNTH, 'utf8') + '\n' : '') + g.__ENGINE_SRC;
+if (process.env.PRESAT) {
+  // analysis only: histogram of the master signal just before the soft clipper
+  const a = 'this.mL[i] = sat(dl); this.mR[i] = sat(dr);';
+  if (!ENG.includes(a)) throw new Error('presat hook not found');
+  ENG = ENG.replace(a, 'globalThis.__ps(dl, dr); ' + a);
+}
+if (process.env.ENGINE_PATCH) ENG = (await import(process.env.ENGINE_PATCH)).default(ENG);
+g.__cap = []; g.__ps = (l, r) => { if (process.env.PRESAT === 'wav') { g.__cap.push(l, r); } };
+g.__psHist = new Float64Array(64); const __hist = (l, r) => { const v = Math.max(Math.abs(l), Math.abs(r)); if (v > 1e-4) { const db = 20 * Math.log10(v); const k = Math.max(0, Math.min(63, Math.floor((db + 24) * 2))); g.__psHist[k]++; } };
+{ const h = __hist, c = g.__ps; g.__ps = (l, r) => { h(l, r); c(l, r); }; }
+(0, eval)(`(function(){ const sampleRate = ${SR}; ${ENG}\n})()`);
+const P = g.__BandProcessor;
+
+// ── recorded instruments ──
+function decode(file, sr, ch) {
+  const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-f', 'f32le', '-ac', String(ch), '-ar', String(sr), '-'], { maxBuffer: 1 << 30 });
+  return new Float32Array(raw.buffer, raw.byteOffset, raw.byteLength / 4);
+}
+function markShift(L, mark) {
+  if (!mark) return 0;
+  let best = 0, at = mark;
+  for (let i = Math.max(0, mark - 3000); i < Math.min(L.length, mark + 3000); i++) { const a = Math.abs(L[i]); if (a > best) { best = a; at = i; } }
+  return at - mark;
+}
+const instCache = {};
+function instMessage(id) {
+  if (instCache[id]) return { ...instCache[id], pcm: instCache[id].pcm.slice() };
+  const meta = JSON.parse(fs.readFileSync(`${srcDir}/inst/${id}.json`, 'utf8'));
+  const ch = meta.channels;
+  let total = 0; for (const p of meta.parts) total += p.frames;
+  const pcm = new Int16Array((total + 8192 * meta.parts.length) * ch);
+  const offs = [], shifts = []; let at = 0;
+  for (const part of meta.parts) {
+    const inter = decode(`${srcDir}/inst/${part.file}`, meta.sr, ch);
+    const frames = inter.length / ch;
+    const L = new Float32Array(frames); for (let k = 0; k < frames; k++) L[k] = inter[k * ch];
+    const n = Math.min(frames, pcm.length / ch - at);
+    for (let k = 0; k < n * ch; k++) { const x = inter[k] * 32767; pcm[at * ch + k] = x > 32767 ? 32767 : x < -32768 ? -32768 : x; }
+    offs.push(at); shifts.push(markShift(L, meta.mark)); at += n;
+  }
+  const zones = meta.zones.map((z) => ({ ...z, start: z.start + offs[z.part] + shifts[z.part] }));
+  instCache[id] = { type: 'inst', id, sr: meta.sr, ch, rel: meta.rel, layers: meta.layers, gainDb: meta.gainDb || 0, zones, pcm };
+  return { ...instCache[id], pcm: pcm.slice() };
+}
+let percMsg = null;
+function kitMessage(id) {
+  if (id !== 'perc') return null;
+  if (percMsg) return { ...percMsg, pcm: percMsg.pcm.slice() };
+  const meta = JSON.parse(fs.readFileSync(`${srcDir}/kits/perc.json`, 'utf8'));
+  const inter = decode(`${srcDir}/kits/perc.mp3`, meta.sr, 2);
+  const frames = inter.length / 2;
+  const L = new Float32Array(frames); for (let k = 0; k < frames; k++) L[k] = inter[2 * k];
+  const shift = markShift(L, meta.mark || 0);
+  const pcm = new Int16Array(frames * 2);
+  for (let k = 0; k < frames * 2; k++) pcm[k] = Math.max(-32768, Math.min(32767, Math.round(inter[k] * 32767)));
+  percMsg = { type: 'kit', id: 'perc', sr: meta.sr, zones: meta.zones.map((z) => ({ ...z, start: z.start + shift })), pcm, rev: meta.rev, sref: meta.sref };
+  return { ...percMsg, pcm: pcm.slice() };
+}
+const REC_FOR = { keys: { piano: 'piano', ep: 'ep', strings: 'strings' }, gtr: { acoustic: 'acoustic', nylon: 'nylon', clean: 'electric', crunch: 'electric', heavy: 'electric' }, bass: { finger: 'bass' } };
+
+function wav32(path, L, R) {
+  const n = L.length, buf = Buffer.alloc(44 + n * 8);
+  buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * 8, 4); buf.write('WAVE', 8); buf.write('fmt ', 12);
+  buf.writeUInt32LE(16, 16); buf.writeUInt16LE(3, 20); buf.writeUInt16LE(2, 22); buf.writeUInt32LE(SR, 24);
+  buf.writeUInt32LE(SR * 8, 28); buf.writeUInt16LE(8, 32); buf.writeUInt16LE(32, 34); buf.write('data', 36); buf.writeUInt32LE(n * 8, 40);
+  for (let i = 0; i < n; i++) { buf.writeFloatLE(L[i], 44 + i * 8); buf.writeFloatLE(R[i], 48 + i * 8); }
+  fs.writeFileSync(path, buf);
+}
+
+const report = [];
+const { section, song: makeSong } = M.songs;
+const { STYLES } = M.styles;
+const jobs = only[0] === '--styles'
+  ? Object.keys(STYLES).map((id) => ({ id: 'style-' + id, make: () => makeSong('t', 'C', 'major', id, STYLES[id].meters[0], [section('A', 'I vi IV V I vi IV V', 8, 3)], {}) }))
+  : TEMPLATES.filter((t) => !only.length || only.includes(t.id));
+for (const t of jobs) {
+  const s = normalizeSong(t.make());
+  s.master = 1.6; s.room = 0.35; s.seed = 11;
+  const e = new P();
+  const gr = [];
+  e.port.postMessage = () => {};
+  { const lim = e.limiter, proc = lim.process.bind(lim); lim.process = (L, R, n) => { lim.minG = 1; proc(L, R, n); gr.push(lim.minG); }; }
+  e.port.onmessage({ data: configMessage({ ...s, clickVol: 0 }) });
+  for (const k of ['keys', 'gtr', 'bass']) { const id = REC_FOR[k][s.band[k].voice]; if (id && s.band[k].on) e.port.onmessage({ data: instMessage(id) }); }
+  e.port.onmessage({ data: kitMessage('perc') });
+  const arr = arrange(s, { ending: true });
+  const events = arr.events.filter((x) => x.t < SECONDS).map((x) => ({ ...x, f: Math.round(x.t * SR) + 256 }));
+  e.port.onmessage({ data: { type: 'events', gen: 0, list: events } });
+  const n = Math.ceil(Math.min(SECONDS + 1.5, arr.length + 0.5) * SR / 128) * 128;
+  const L = new Float32Array(n), R = new Float32Array(n), bl = new Float32Array(128), br = new Float32Array(128);
+  const t0 = Date.now();
+  for (let i = 0; i < n; i += 128) { e.process([], [[bl, br]]); L.set(bl, i); R.set(br, i); }
+  wav32(`${outDir}/${t.id}.wav`, L, R);
+  if (process.env.PRESAT === 'wav') { const c = g.__cap; const pl = new Float32Array(c.length / 2), pr = new Float32Array(c.length / 2); for (let k = 0; k < pl.length; k++) { pl[k] = c[2 * k]; pr[k] = c[2 * k + 1]; } wav32(`${outDir}/${t.id}.presat.wav`, pl, pr); g.__cap = []; }
+  const grDb = gr.map((x) => -20 * Math.log10(Math.max(1e-6, x)));
+  const ps = Array.from(g.__psHist); g.__psHist.fill(0);
+  const tot = ps.reduce((a, b) => a + b, 0) || 1; const above = (db) => ps.slice(Math.max(0, Math.floor((db + 24) * 2))).reduce((a, b) => a + b, 0) / tot;
+  let top = -24; for (let k = 63; k >= 0; k--) if (ps[k]) { top = k / 2 - 24; break; }
+  report.push({ id: t.id, style: s.style, presat: { over_m6: above(-6), over_m1: above(-1), over_0: above(0), over_p3: above(3), peakDb: top }, seconds: n / SR, renderMs: Date.now() - t0, grMax: Math.max(0, ...grDb), grOver1: grDb.filter((x) => x > 1).length / Math.max(1, grDb.length), grOver3: grDb.filter((x) => x > 3).length / Math.max(1, grDb.length), voices: { gtr: s.band.gtr.on && s.band.gtr.voice, keys: s.band.keys.on && s.band.keys.voice, bass: s.band.bass.voice, kit: s.band.drums.kit }, reverb: s.reverb });
+  process.stdout.write(`${t.id} `);
+}
+fs.writeFileSync(`${outDir}/engine-report.json`, JSON.stringify(report, null, 1));
+console.log('\ndone', report.length);

@@ -1,0 +1,50 @@
+"""Shared Playwright harness: serves a build folder from disk through route interception."""
+import os, mimetypes
+mimetypes.add_type("application/wasm", ".wasm")
+BASE = "https://interval.local/"
+CHROME = "/usr/bin/google-chrome"
+
+
+def router(app_dir, log=None):
+    def handler(route):
+        url = route.request.url
+        if not url.startswith(BASE):
+            if log is not None:
+                log.append(("external", url))
+            return route.abort()
+        rel = url[len(BASE):].split("?")[0].split("#")[0] or "index.html"
+        p = os.path.join(app_dir, rel)
+        if log is not None:
+            log.append(("local", rel))
+        if os.path.isfile(p):
+            return route.fulfill(path=p, headers={"content-type": mimetypes.guess_type(p)[0] or "application/octet-stream"})
+        return route.fulfill(status=404, body="")
+    return handler
+
+
+NO_TOUR = "try{localStorage.setItem('interval.tour.v1','done'); if(!window.__govOn) localStorage.setItem('interval.lit.governor','off')}catch(e){}"
+
+FRAMES = """
+window.__lt=[]; try{new PerformanceObserver(l=>{for(const e of l.getEntries()) window.__lt.push(Math.round(e.duration))}).observe({type:'longtask',buffered:true})}catch(e){}
+window.__fr=[]; (function f(t){window.__fr.push(t); requestAnimationFrame(f)})(0);
+window.__n=0; addEventListener('ivl-notes',()=>window.__n++);
+"""
+
+STAT = """()=>{const f=window.__fr.filter(x=>x>0); const d=[]; for(let i=1;i<f.length;i++) d.push(f[i]-f[i-1]); d.sort((a,b)=>a-b);
+ return {notes:window.__n, frames:f.length, p50:Math.round(d[Math.floor(d.length*.5)]||0), p95:Math.round(d[Math.floor(d.length*.95)]||0), max:Math.round(d[d.length-1]||0), longtasks:window.__lt.length, ltTotal:window.__lt.reduce((a,b)=>a+b,0)}}"""
+
+RESET = "window.__lt=[];window.__fr=[];window.__n=0"
+
+
+def phone(browser, app_dir, init="", log=None, w=390, h=844):
+    ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    ctx.route("**/*", router(app_dir, log))
+    ctx.add_init_script(NO_TOUR + init)
+    return ctx
+
+
+def desktop(browser, app_dir, init="", log=None):
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+    ctx.route("**/*", router(app_dir, log))
+    ctx.add_init_script(NO_TOUR + init)
+    return ctx

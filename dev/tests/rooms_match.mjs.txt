@@ -1,0 +1,68 @@
+// quality v5: the recorded rooms against the engine's room, per amount (used by dev/tools/make_rooms.py.txt to set
+// rooms.json's gains, and by tests/rooms_level.py to check them).
+//   node rooms_match.mjs <dir> <type>...
+// <dir> holds engine.js (the band engine's processor source), room.mjs (studio-room.js), <type>.json (its spec) and
+// <type>.<0-3>.f32 (the room's four channels at 48 kHz). Prints one JSON line: per type, per amount 0, 0.1 .. 1, the gain
+// in dB that brings the shaped recording to the engine room's loudness (pink- and K-weighted energy) (`gain`, with the spec's own gains taken as 0)
+// and the level difference left with the spec's gains applied (`left`); also each one's tone (low, mid, high bands).
+import { createRequire } from 'module';
+import fs from 'fs';
+const [, , DIR, ...TYPES] = process.argv;
+const SR = 48000;
+globalThis.sampleRate = SR; globalThis.currentFrame = 0;
+class AWP { constructor() { this.port = { postMessage: () => {}, onmessage: null }; } }
+globalThis.AudioWorkletProcessor = AWP; globalThis.registerProcessor = () => {};
+const require = createRequire(import.meta.url);
+const mod = require(DIR + '/engine.js');
+const BandProcessor = (mod && mod.BandProcessor) || globalThis.__BandProcessor;
+const { shape, gainDb } = await import(DIR + '/room.mjs');
+
+// ITU-R BS.1770 K-weighting at 48 kHz
+const K = [[[1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, 0.73248077421585]], [[1, -2, 1], [1, -1.99004745483398, 0.99007225036621]]];
+function filt(x, [b, a]) { const y = new Float64Array(x.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < x.length; i++) { const v = b[0] * x[i] + b[1] * x1 + b[2] * x2 - a[1] * y1 - a[2] * y2; x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v; } return y; }
+const energy = (x) => { let s = 0; for (let i = 0; i < x.length; i++) s += x[i] * x[i]; return s; };
+// music is not white: weight by a pink spectrum (-3 dB an octave, Paul Kellet's filter) before the K-weighting, so the
+// level is matched where a band's energy is, and a room with more low end is not under-counted
+function pink(x) { let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0; const y = new Float64Array(x.length);
+  for (let i = 0; i < x.length; i++) { const w = x[i]; b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.969 * b2 + w * 0.153852;
+    b3 = 0.8665 * b3 + w * 0.3104856; b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898; y[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362; b6 = w * 0.115926; }
+  return y; }
+const kE = (x) => energy(filt(filt(pink(x), K[0]), K[1]));
+// tone: the share of energy below 250 Hz and above 2.5 kHz (one-pole splits are plenty for a comparison)
+function bands(x) { let lo = 0, l = 0, hp = 0, h = 0, prev = 0; const al = Math.exp(-2 * Math.PI * 250 / SR), ah = Math.exp(-2 * Math.PI * 2500 / SR);
+  for (let i = 0; i < x.length; i++) { l = x[i] + al * (l - x[i]); lo += l * l; h = ah * (h + x[i] - prev); prev = x[i]; hp += h * h; }
+  const t = energy(x); return [10 * Math.log10(lo / t), 10 * Math.log10(hp / t)]; }
+
+function fdn(type, a, side) {
+  const e = new BandProcessor(), F = e.fdn;
+  F.setDense(true); F.setType(type, a);
+  const wet = 0.45 + a * 0.8, n = Math.ceil(4.5 * SR / 128) * 128;
+  const L = new Float64Array(n), R = new Float64Array(n), iL = new Float32Array(128), iR = new Float32Array(128), oL = new Float32Array(128), oR = new Float32Array(128);
+  for (let i = 0; i < n; i += 128) {
+    iL.fill(0); iR.fill(0); oL.fill(0); oR.fill(0);
+    if (i === 0) (side ? iR : iL)[0] = 1;
+    F.process(iL, iR, oL, oR, 128, wet);
+    L.set(oL, i); R.set(oR, i);
+  }
+  return [L, R];
+}
+const out = {};
+for (const type of TYPES) {
+  const spec = JSON.parse(fs.readFileSync(`${DIR}/${type}.json`));
+  const ch = [0, 1, 2, 3].map((i) => { const b = fs.readFileSync(`${DIR}/${type}.${i}.f32`); return new Float32Array(b.buffer, b.byteOffset, b.length / 4); });
+  const zero = { ...spec, gains: [0] };
+  const r = { gain: [], left: [], fdnTone: [], roomTone: [], t60: [] };
+  for (let k = 0; k <= 10; k++) {
+    const a = k / 10;
+    const [fl0, fr0] = fdn(type, a, 0), [fl1, fr1] = fdn(type, a, 1);
+    const eF = (kE(fl0) + kE(fr0) + kE(fl1) + kE(fr1)) / 2;
+    const s = shape(ch, SR, zero, a);
+    const eC = (kE(s.ch[0]) + kE(s.ch[1]) + kE(s.ch[2]) + kE(s.ch[3])) / 2;
+    const g = 10 * Math.log10(eF / eC);
+    r.gain.push(g); r.left.push(g - gainDb(spec, a)); r.t60.push(s.t60);
+    const sumF = fl0.map((v, i) => v + fr0[i]), sumC = s.ch[0].map((v, i) => v + s.ch[1][i]);
+    r.fdnTone.push(bands(sumF)); r.roomTone.push(bands(sumC));
+  }
+  out[type] = r;
+}
+console.log(JSON.stringify(out));

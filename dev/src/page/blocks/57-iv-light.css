@@ -1,0 +1,19 @@
+/* one light v1 (29 Nov 2026): one grammar for light and colour in every tool. Canon: dev/design/CUT_PAPER.md, "One light".
+   Light means a sound is happening, nowhere else. Where the lit-paper layer (fw-script) is not drawing, a sounding thing
+   uses these stand-ins, taken from the lit layer's own model (dev/tools/lamp_model.py.txt):
+     --lamp          the lamp's colour (pool_stops), the light a pool lays on the paper, screen-blended, added only
+     --iv-pool       that pool as a background: the cos/r^2 profile of a lamp at h = 0.32 at the lit layer's day gain
+                     (x2.5, clipped), ending at 0 on its edge. Size it 3.3x the sounding mark's radius: measured from
+                     the neck, a sounding card's pool is full at its edge and gone by 3.3 radii
+     --lamp-face0/1  a white paper face lit from behind: hot spot to its glass colour, never darker than the glass
+   Counters, playheads, "now", "next" and "chosen" are ink and depth (a laid key, an ink strip, an ink ring). */
+.iv:not(#cp):not(#cq), html:has(.iv) .ivt-root:not(#cp):not(#cq){
+  --lamp:#FEB749;--lamp-face0:#FFF9EC;--lamp-face1:#FFDCA6;
+  --iv-pool:radial-gradient(closest-side,var(--lamp),var(--lamp) 16.7%,color-mix(in srgb,var(--lamp) 82%,transparent) 33.3%,color-mix(in srgb,var(--lamp) 37%,transparent) 50%,color-mix(in srgb,var(--lamp) 16%,transparent) 66.7%,color-mix(in srgb,var(--lamp) 6%,transparent) 83.3%,transparent)}
+.iv[data-theme=dark]:not(#cp):not(#cq), html:has(.iv[data-theme=dark]) .ivt-root:not(#cp):not(#cq){
+  --lamp:#F59E3E;--lamp-face0:#FFEBB8;--lamp-face1:#E9B258;
+  --iv-pool:radial-gradient(closest-side,var(--lamp),var(--lamp) 16.7%,color-mix(in srgb,var(--lamp) 82%,transparent) 33.3%,color-mix(in srgb,var(--lamp) 37%,transparent) 50%,color-mix(in srgb,var(--lamp) 16%,transparent) 66.7%,color-mix(in srgb,var(--lamp) 6%,transparent) 83.3%,transparent)}
+/* a lamp struck once: full at the strike, then gone with the note (the lit layer's decay curve) */
+@keyframes iv-lamp{0%{opacity:1}100%{opacity:0}}
+/* the drum machine's pool reads the same lamp */
+.iv .ivdr:not(#cp){--dr-live:var(--lamp)}

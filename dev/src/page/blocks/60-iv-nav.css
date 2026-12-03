@@ -1,0 +1,155 @@
+/* iv-nav v1 (30 Nov 2026): one grammar for navigation, layers and controls. Canon: dev/design/NAVIGATION.md.
+   Checks (moved here from lab.js, which now loads on demand). */
+.iv-check{margin:10px 0 18px;padding:0 14px;border:1px solid var(--iv-rule);border-radius:10px;background:var(--iv-surface)}
+.iv-check summary{display:flex;align-items:center;gap:8px;min-height:46px;font-family:var(--iv-sans);font-size:var(--iv-t-k);font-weight:600;color:var(--iv-b);cursor:pointer}
+.iv-check[open] summary{color:var(--iv-ink-3)}
+.iv-check>div{padding:0 0 12px}
+.iv-check>div p{margin:0}
+.iv-lab-slot{min-height:120px;display:grid;place-items:center}
+.iv-lazy-tool{min-height:240px}
+
+/* ---- menu keys (ivMenu): a key that prints its value; its menu is a sheet of keys */
+.iv-mpop{position:relative;display:inline-block}
+.iv-mpop>summary{list-style:none;cursor:pointer}
+.iv-mpop>summary::-webkit-details-marker{display:none}
+/* reading fix v1 and neck first v2 both met this (two sessions, one bug); v2's form is kept. :not(#x) outranks the icon-only button rule (.iv-btn:has(.iv-ico):not(:has(.iv-btn-t)){padding:0}), which was
+   zeroing these keys' padding because the chevron is an icon: with a phone's text set large the words touched the edge */
+.iv .iv-mbtn:not(#x){display:inline-grid;grid-template-columns:auto auto;grid-template-areas:"l c" "v c";align-items:center;align-content:center;column-gap:6px;row-gap:1px;min-height:44px;padding:5px 10px 6px 12px;white-space:nowrap;text-align:left}
+.iv .iv-mbtn:not(:has(.iv-mbtn-l)){grid-template-areas:"v c"}
+@media (max-width:400px){.iv .iv-neckbar .iv-mbtn:not(#x){padding:5px 9px 6px 10px}.iv .iv-neckbar .iv-mbtn-c{display:none}.iv-neckbar{gap:5px}}
+.iv-mbtn-l{grid-area:l;font-size:var(--iv-t-xs);line-height:1.1;color:var(--c-ink-3,var(--iv-ink-3));font-weight:500}
+.iv-mbtn-v{grid-area:v;font-size:var(--iv-t-k);line-height:1.2;font-weight:600}
+.iv-mbtn-c{grid-area:c;width:14px;height:14px;opacity:.7;transition:transform .18s var(--fw-settle,ease)}
+.iv-mpop[open] .iv-mbtn-c{transform:rotate(180deg)}
+.iv .iv-mpop.is-more .iv-mbtn:not(#x){min-width:44px;justify-content:center;padding:0 8px}
+.iv-mpop.is-more .iv-mbtn-v{font-size:var(--iv-t-h3);line-height:1;letter-spacing:1px}
+.iv-mpop.is-more .iv-mbtn-c{display:none}
+.iv-menu{position:absolute;z-index:60;top:calc(100% + 8px);left:0;display:grid;gap:2px;min-width:200px;width:max-content;max-width:min(320px,calc(100vw - 16px));max-height:min(60vh,440px);overflow:auto;padding:8px;background:var(--c-surface,var(--iv-surface));border:1px solid var(--iv-rule);border-radius:14px}
+.iv-menu-h{margin:8px 8px 4px;font-size:var(--iv-t-s);font-weight:600;color:var(--c-ink-3,var(--iv-ink-3))}
+.iv-menu-h:first-child{margin-top:2px}
+.iv-menu-i{display:grid;gap:1px;text-align:left;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--c-ink,var(--iv-ink));font:inherit;font-size:var(--iv-t-m);cursor:pointer}
+.iv-menu-i:hover{background:var(--c-paper,rgba(0,0,0,.04))}
+.iv-menu-i:focus-visible{outline:2px solid var(--iv-focus);outline-offset:-2px}
+.iv-menu-i.is-on{background:var(--c-ink,var(--iv-ink));color:var(--c-surface,var(--iv-surface))}
+.iv-menu-i.is-on .iv-menu-hint{color:inherit;opacity:.75}
+.iv-menu-i[disabled]{opacity:.45;cursor:default}
+.iv-menu-hint{font-size:var(--iv-t-s);color:var(--c-ink-3,var(--iv-ink-3))}
+
+/* ---- the neck toolbar: one row, same order on every neck */
+.iv-neckbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 4px}
+.iv-at.iv-ln > .iv-th:not(#x):not(#y):not(#z),.iv-at.iv-ln > .iv-neckbar:not(#x):not(#y):not(#z){order:0}
+.iv-at.iv-ln > .iv-handoff:not(#x):not(#y):not(#z){order:7}
+
+/* ---- the handoff strip: See · Read · Practice · Jam */
+.iv-handoff{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0 6px;padding-top:12px;border-top:1px solid var(--iv-rule)}
+.iv-ho-i{display:inline-flex;align-items:baseline;gap:6px;min-height:40px;padding:8px 0;color:var(--c-ink,var(--iv-ink));text-decoration:none;font-size:var(--iv-t-k)}
+.iv-ho-i .iv-ico{align-self:center;width:18px;height:18px;color:var(--c-ink-3,var(--iv-ink-3))}
+.iv-ho-v{font-weight:600}
+.iv-ho-t{color:var(--c-ink-2,var(--iv-ink-2));text-decoration:underline;text-decoration-color:var(--iv-rule);text-underline-offset:3px}
+.iv-ho-i:hover .iv-ho-t{text-decoration-color:currentColor}
+
+/* ---- one-line tool header with its "?" */
+.iv-th{margin:4px 0 6px}
+.iv-th-row{display:flex;align-items:center;gap:10px}
+.iv .iv-th-title{margin:0;font-size:var(--iv-t-xl);line-height:1.2;text-wrap:balance}
+.iv-th-q{flex:none;width:32px;height:32px;border-radius:16px;border:1px solid var(--iv-rule);background:transparent;color:var(--c-ink-2,var(--iv-ink-2));font:600 15px/1 var(--iv-sans);cursor:pointer}
+.iv-th-q[aria-expanded=true]{background:var(--c-ink,var(--iv-ink));color:var(--c-surface,var(--iv-surface));border-color:transparent}
+.iv-th-help{margin:8px 0 2px;max-width:64ch;color:var(--c-ink-2,var(--iv-ink-2));font-size:var(--iv-t-m)}
+.iv-th-help p{margin:0 0 8px}
+.iv-th-read{display:flex;flex-wrap:wrap;gap:6px 16px}
+
+/* ---- Fretboard: the shell's own neck views (Same note elsewhere, Chords, Compare, How it's built) speak the toolbar */
+.iv-udf .udf-q-sub{display:none}
+.iv .iv-udf .udf-stage-foot > .udf-panel-labels:not(#fr):not(#nv),.iv .iv-udf .udf-stage-foot > .udf-zoom:not(#fr):not(#nv),.iv .iv-udf .udf-labels:not(#nv){display:none!important}
+.iv-place-fretboard > .iv-fb-bar:not(#x):not(#nv){order:0;border-top:0;padding:4px var(--iv-pad,14px) 0}
+.iv-place-fretboard > .iv-fb-foot:not(#x):not(#nv){order:3;padding:0 var(--iv-pad,14px) 12px}
+.iv-udf .udf-row:has([data-k^="ch-view"]){display:none}
+.iv-udf .udf-textview:not(.is-shown){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.iv-fb-bar .iv-neckbar{margin:6px 0 2px}
+.iv-fb-foot{padding:0 0 8px}
+.iv-ln-headwrap{display:grid;gap:2px}
+
+/* ---- rule 7: a native select is shown as a menu key; the select stays as the source of truth */
+select.iv-native-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;border:0!important;opacity:0!important;pointer-events:none!important}
+.iv-select:has(> select.iv-native-hidden){display:inline-flex;border:0;padding:0;background:none;min-height:0}
+.iv-select:has(> select.iv-native-hidden)::after{display:none}
+.iv-mpop.is-select .iv-mbtn{min-height:40px}
+
+/* ── audit set 3: one owner per setting (Jam's song head, the section's ⋯) ── */
+.iv .ivst-sheet .ivst-menu-h { margin: 10px 10px 4px; font-size: var(--iv-t-s); font-weight: 650; letter-spacing: .02em; color: var(--iv-ink-3); }
+.iv .ivst-sheet .ivst-menu-h:first-child { margin-top: 0; }
+.iv .ivst-sheet .ivst-who { padding: 0 10px 6px; }
+.iv .ivst-sheet .ivst-who .ivst-toggles { margin-top: 2px; }
+.iv .ivst-sheet .ivst-parts:not(#x) { border: 0; padding: 0 10px 4px; margin: 0; }
+.iv .ivst-sheet .ivst-parts .ivst-fieldrow { grid-template-columns: 72px 1fr; }
+.iv .ivst .ivst-beatname { flex: 1 1 auto; font-size: var(--iv-t-k); font-weight: 600; color: var(--st-ink, var(--iv-ink)); }
+.iv .ivst .ivst-beatname small { font-weight: 400; color: var(--st-ink-3, var(--iv-ink-3)); font-size: var(--iv-t-s); }
+.iv .ivst .ivst-overrides { margin: 8px 0 0; }
+.iv .ivst .ivst-overrides .ivst-link { padding-left: 0; font-size: var(--iv-t-s); color: var(--st-ink-2, var(--iv-ink-2)); }
+.iv .ivst .ivst-kitkey { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 2px 12px 2px 6px; border-radius: 10px; border: 1px solid var(--st-key-edge); background: var(--st-key); font: inherit; color: inherit; }
+.iv .ivst .ivst-kitkey b { font-weight: 650; font-size: var(--iv-t-k); }
+.iv :is(.ivst, .ivst-sheet) .ivst-kit-i { display: grid; place-items: center; width: 42px; height: 30px; color: var(--st-ink-2, var(--iv-ink-2)); }
+.iv :is(.ivst, .ivst-sheet) .ivst-kit-i svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.iv :is(.ivst, .ivst-sheet) .ivst-kit-i svg .f { fill: currentColor; stroke: none; }
+.iv :is(.ivst, .ivst-sheet) .ivst-kit-i svg .t { stroke-width: 1.2; opacity: .6; }
+.iv .ivst-sheet .ivst-kits { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; }
+.iv .ivst-sheet .ivst-kit { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 6px 12px 6px 8px; border-radius: 12px; text-align: left; border: 1px solid var(--st-key-edge, var(--iv-rule)); background: var(--st-key, var(--iv-paper)); font: inherit; color: inherit; }
+.iv .ivst-sheet .ivst-kit .ivst-kit-i { width: 56px; height: 42px; }
+.iv .ivst-sheet .ivst-kit.is-on { box-shadow: inset 0 0 0 2px var(--iv-ink); }
+.iv .ivst-sheet .ivst-kit.is-on .ivst-kit-i { color: var(--iv-ink); }
+.iv .ivst-sheet .ivst-kit-t { display: grid; gap: 1px; min-width: 0; }
+.iv .ivst-sheet .ivst-kit-t b { font-size: var(--iv-t-k); font-weight: 650; }
+.iv .ivst-sheet .ivst-kit-t small { font-size: var(--iv-t-s); line-height: 1.25; color: var(--iv-ink-3); }
+/* the dock's tempo: one menu key ("92 bpm"); the beats beside it no longer print the tempo a second time */
+.iv .iv-dock .ivd-bpm { display: none; }
+.iv details.iv-dock-tempo:not(#x) { display: inline-block; padding: 0; min-height: 0; background: none; }
+.iv details.iv-dock-tempo > summary { min-height: 36px; padding: 2px 8px; }
+.iv details.iv-dock-tempo .iv-mbtn-v { font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 400px) { .iv details.iv-dock-tempo .iv-mbtn-c { display: none; } }
+.iv .iv-dock .iv-dock-tempo-fixed:not(#x) { display: inline-block; padding: 0 8px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--iv-ink-2); font-size: var(--iv-t-k); }
+
+/* ── audit set 4: Jam's Build sheet as Song · Chords · Band · Drums ── */
+.iv .ivst .ivst-secbar { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+.iv .ivst .ivst-secstrip { flex: 1 1 auto; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 1px 5px; }
+.iv .ivst .ivst-secstrip::-webkit-scrollbar { display: none; }
+.iv .ivst .ivst-secchip { flex: 0 0 auto; min-height: 36px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--st-key-edge); background: var(--st-key); font: inherit; font-size: var(--iv-t-k); color: inherit; white-space: nowrap; }
+.iv .ivst .ivst-secchip.is-on { background: var(--st-ink, var(--iv-ink)); color: var(--iv-paper); border-color: transparent; }
+.iv .ivst .ivst-secbar > .ivst-pill { flex: 0 0 auto; }
+.iv .ivst .ivst-tochords { margin: 10px 0 0; }
+.iv .ivst .ivst-tochords .ivst-link { padding-left: 0; font-size: var(--iv-t-k); }
+.iv .ivst .ivst-secchords .ivst-chart { margin-top: 0; }
+.iv .iv-jam-tray > .iv-jam-forms { min-width: 0; }
+.iv .iv-jam-forms > .ivst, .iv .iv-jam-forms .ivst > * { min-width: 0; max-width: 100%; }
+.iv .ivst .ivst-secbar { min-width: 0; max-width: 100%; }
+.iv .ivj-songtab { grid-template-columns: minmax(0, 1fr); }
+.iv .ivj-songtab > * { min-width: 0; }
+/* a phone on its side: the chords chip sits in the bar beside the track's name */
+.iv[data-place=jam] .iv-bar .ivj-barchip:not(#j1):not(#j2):not(#j3):not(#j4):not(#j5):not(#j6) { gap: 12px; }
+.iv[data-place=jam] .iv-bar .ivj-barchip .ivj-progbtn:not(#j1):not(#j2):not(#j3):not(#j4):not(#j5):not(#j6) { flex: 0 1 auto; min-width: 0; max-width: 46%; min-height: 40px; }
+.iv[data-place=jam] .iv-bar .ivj-barchip .ivj-titlebtn:not(#j1):not(#j2):not(#j3):not(#j4):not(#j5):not(#j6):has(+ .ivj-progbtn) { flex: 0 1 auto; max-width: 52%; }
+
+/* ── audit set 5: Practice ── */
+/* a practice page's lede runs under its title, the full width (it sat in a narrow column beside it) */
+.iv .iv-pr-head > .px-lede { grid-column: 1 / -1; max-width: 62ch; }
+/* a path row carries its progress as a line of dashes under the words */
+.iv .iv-pr-drill .iv-ln-meter { display: flex; gap: 4px; margin-top: 6px; }
+.iv .iv-pr-drill .iv-ln-meter i { width: 16px; height: 4px; border-radius: 2px; background: var(--iv-rule); }
+.iv .iv-pr-drill .iv-ln-meter i.is-done { background: var(--udf-tonic); }
+
+/* ── audit set 7: controls by job (NAVIGATION.md rule 7) ── */
+/* an on/off key in a tool says "on" by being pressed in (the cut-paper depth), not by a checkbox drawn inside it */
+.iv .iv-btn[aria-pressed]:not(#x)::before { content: none; display: none; }
+
+/* ── audit set 9: first visits and Settings ── */
+/* a tool's first-visit tip: one line, dismissed for good */
+.iv .iv-hint { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; padding: 6px 4px 6px 12px; border-left: 3px solid var(--fw-live, var(--iv-accent)); border-radius: 4px; background: color-mix(in srgb, var(--iv-surface) 70%, transparent); font-size: var(--iv-t-s); line-height: 1.4; color: var(--iv-ink-2); max-width: 62ch; }
+.iv .iv-hint > span { flex: 1 1 auto; }
+.iv .iv-hint-x { flex: none; width: 36px; height: 36px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: var(--iv-t-h3); line-height: 1; color: var(--iv-ink-3); cursor: pointer; }
+.iv .iv-hint-x:hover { color: var(--iv-ink); background: var(--iv-sunken); }
+/* Settings: About folds under one row */
+.iv .iv-about { margin-top: 4px; border-top: 1px solid var(--iv-rule); }
+.iv .iv-about > summary { display: flex; align-items: baseline; gap: 10px; min-height: 52px; padding: 14px 0 8px; cursor: pointer; list-style: none; font-weight: 600; }
+.iv .iv-about > summary::-webkit-details-marker { display: none; }
+.iv .iv-about > summary small { font-weight: 400; font-size: var(--iv-t-s); color: var(--iv-ink-3); }
+.iv .iv-about > summary::after { content: ""; width: 7px; height: 7px; margin: 0 6px 0 auto; border: solid var(--iv-ink-3); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translateY(-2px); }
+.iv .iv-about[open] > summary::after { transform: rotate(-135deg); }

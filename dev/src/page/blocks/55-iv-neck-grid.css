@@ -1,0 +1,11 @@
+
+/* iv-neck-grid v1: the grid stands behind the notes.
+   Hierarchy, darkest to lightest: notes, the nut, strings (thicker by gauge), frets, inlays.
+   Frets are mixed to about 3:1 against the board (WCAG 1.4.11's bar for graphics you must see), not ink-black;
+   board inlays are faint so they are never mistaken for notes; the edge dots and bold numbers do the landmarking. */
+.iv .udf-board:not(#x):not(#y){--udf-fret:color-mix(in srgb,var(--udf-ink) 53%,var(--udf-board,var(--udf-paper)));}
+.iv[data-theme=dark] .udf-board:not(#x):not(#y){--udf-fret:color-mix(in srgb,var(--udf-ink) 40%,var(--udf-board,var(--udf-paper)));}
+.iv .udf-board .udf-inlay:not(.is-side):not(#x):not(#y){fill-opacity:.3}
+.iv[data-theme=dark] .udf-board .udf-inlay:not(.is-side):not(#x):not(#y){fill-opacity:.32}
+.iv .udf-board .udf-fretnum.is-minor:not(#x):not(#y){font-size:var(--iv-t-xs)}
+@media (max-height:480px) and (orientation:landscape){.iv .udf-board .udf-n-label:not(#x){font-size:var(--iv-t-xs)}}

@@ -1,0 +1,414 @@
+"""real phrases v1: the improv partner plays recorded GuitarSet phrases (inst/gs-*, dev/tools/make_gs.py.txt), cut into
+cells, fitted to the tune's chords and time-stretched with Signalsmith Stretch (stretch.js, five marked patches).
+
+    python3 -I real_phrases.py <tests dir> <app dir>
+
+Files
+  map       five styles, four players each; every solo's audio inside its part, its notes inside its audio, its chords
+            and key sane
+  level     decoded as shipped, each sampled solo with its gain back plays at -20 dBFS (p90 of a 50 ms envelope), +-1.5 dB
+  stretch   the vendored file keeps its MIT notice and carries the five marked patches
+Node (the realizer, Brain.realize, fixed seeds, seven tunes in five styles)
+  coverage  each tune: at least 90% of the sketch played as real phrases, no turn left wholly to the fallback
+  sour      (v2) held notes that clash with their chord: 0.04 a turn at most over the tunes and 0.08 in any one (v1: 0.28; the sketch 0.3)
+  whole     (v2) 1.6 passages a turn at most, the player changing inside a turn 0.15 times at most (v1: 2.3 and 0.79)
+  answers   (v2) four turns in five start within four semitones of where the sketch starts
+  harmony   strong-beat chord tones within 15 points of the sketch's own rate (the phrases follow the changes)
+  keys      cells play untransposed where they can (a regression: a zero shift once cost the most of any)
+  speed     under 40 ms a turn
+Chrome (the page; offline renders stepped like the live scheduler: a turn planned 0.38 s ahead, notes sent 0.3 s ahead)
+  cells     every cell of four turns of two tunes sounds, no stretch errors, each ready within 300 ms of its turn being planned
+  pitch     at least 90% of the held notes play their recording's own pitch moved by the cell's shift, within 15 cents
+            (measured in the recording and in the render alike: its bends, drones and intonation are in both)
+  in tune   (v2) the takes are tuned as they play: held notes within 4 cents of concert pitch at the median (the
+            recordings sit about 6 cents sharp, some 20)
+  level     the phrases' voice (its compressor and trim) within 2 LU of the sampled steel guitar on the same sketches
+            (two tunes, mean; each within 3: real solos keep their own dynamics)
+  joins     where one cell hands to the next: no click in the 28 ms before the new attack (high frequencies no more than
+            6 dB over their surroundings, or no more than before the recordings' own attacks), and no silence between them
+  fallback  with the phrases unavailable the sampled guitar plays the sketch, with the reason kept on the voice
+  live      Call and answer in the page with Real playing: the library, its parts and stretch.js arrive, cells play, no errors
+The electric partner (v2: inst/gsd-rock, GuitarSet's pickup recordings of the rock solos, played into the captured amp
+by the driven tones where the persona is blues, rock or metal)
+  e-map     24 solos by four players at 24 kHz; every solo inside its part
+  e-fit     Node, a thrash tune (184 bpm), a gallop (160), doom (66) and a rock tune: at least 90% real, held clashing
+            notes 0.08 a turn at most, takes at half the tune's tempo used in double time
+  e-sound   Chrome, the thrash tune on the high-gain tone: every passage sounds through the amp (its gate opens), within
+            1.5 LU of the same sketches played note by note, and at the amp's input within 4 LU of the DI notes (one passage
+            and the next differ by that much; the amp evens them)
+  e-live    Call and answer with the Metal persona: gsd-rock arrives and passages play
+"""
+import base64, json, os, socket, subprocess, sys, tempfile, time
+import numpy as np
+import scipy.signal as S
+
+tests, app = sys.argv[1], sys.argv[2]
+SR = 48000
+fails = []
+
+
+def check(name, ok, got=None):
+    print(('  ok   ' if ok else '  FAIL ') + name + ('' if ok else '  -> ' + json.dumps(got, default=str)[:400]))
+    if not ok:
+        fails.append(name)
+
+
+# ── files ──
+STYLES = ['bossa', 'funk', 'jazz', 'rock', 'songwriter']
+metas = {st: json.load(open(os.path.join(app, 'inst', 'gs-%s.json' % st))) for st in STYLES}
+bad = []
+for st, m in metas.items():
+    frames = [p['frames'] for p in m['parts']]
+    for e in m['ex']:
+        if e['start'] + e['len'] > frames[e['part']]: bad.append((st, e['id'], 'outside its part'))
+        if any(n[0] < 0 or n[0] + 0.0 > e['len'] / m['sr'] for n in e['notes']): bad.append((st, e['id'], 'a note outside its audio'))
+        if not (0 <= e['key'][0] < 12 and e['key'][1] in ('major', 'minor')): bad.append((st, e['id'], 'key'))
+        if not e['chords'] or any(not (0 <= c[1] < 12) for c in e['chords']): bad.append((st, e['id'], 'chords'))
+check('map: %d solos in %d parts over five styles, four players each; every solo inside its part, its notes inside its audio' % (sum(len(m['ex']) for m in metas.values()), sum(len(m['parts']) for m in metas.values())),
+      not bad and all(len(m['ex']) >= 24 and len({e['player'] for e in m['ex']}) >= 4 for m in metas.values()), bad[:6])
+
+
+def decode(path):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '1', '-ar', '32000', '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).astype(np.float64)
+
+
+def gs_env(x, sr, ms=50):  # make_gs.py's envelope
+    w = max(1, int(sr * ms / 1000)); return np.sqrt(np.convolve(x ** 2, np.ones(w) / w, 'same'))
+
+
+lv = []
+for st in STYLES:
+    m = metas[st]; y = decode(os.path.join(app, 'inst', m['parts'][0]['file'])); mk = m['mark']
+    sh = int(np.argmax(np.abs(y[mk - 3000:mk + 3000]))) - 3000
+    for e in [e for e in m['ex'] if e['part'] == 0][:3]:
+        a = e['start'] + sh; x = y[a:a + e['len']] * 10 ** (e['g'] / 20)
+        env = gs_env(x, 32000)  # as make_gs measures: the 50 ms envelope while playing (above 3% of its peak)
+        lv.append(20 * np.log10(np.percentile(env[env > env.max() * 0.03], 90)))
+lv = np.array(lv)
+check('level: sampled solos play at -20 dBFS with their gain back (p90 of the 50 ms envelope; %.2f to %.2f)' % (lv.min(), lv.max()), np.abs(lv + 20).max() <= 0.5, lv.round(2).tolist())
+src = open(os.path.join(app, 'stretch.js')).read()
+check('stretch: the vendored Signalsmith Stretch keeps its MIT notice and carries its five marked patches (%d)' % src.count('// Interval patch'),
+      'MIT License' in src[:2000] and 'Geraint Luff' in src[:2000] and src.count('// Interval patch') == 5)
+
+# ── Node: the realizer ──
+NODE = r"""
+require(process.argv[2] + '/partner.js');
+const { Brain } = globalThis.IVPartner; const fs = require('fs'); const mod = (a, n) => ((a % n) + n) % n;
+const TUNES = {
+  blues: [['I7','IV7','I7','I7','IV7','IV7','I7','I7','V7','IV7','I7','V7'], 'major', 9, 96, 'rock', 'blues'],
+  iiVI: [['ii7','V7','Imaj7','Imaj7','ii7','V7','Imaj7','VI7'], 'major', 7, 120, 'jazz', 'jazz'],
+  pop: [['I','V','vi','IV'], 'major', 2, 100, 'songwriter', 'folk'],
+  minor: [['i7','i7','iv7','v7'], 'minor', 4, 110, 'funk', 'funk'],
+  dorian: [['i7','IV7','i7','IV7'], 'dorian', 2, 100, 'funk', 'funk'],
+  bossa: [['Imaj7','VI7','ii7','V7'], 'major', 5, 132, 'bossa', 'latin'],
+  rock: [['I','bVII','IV','I'], 'mixolydian', 4, 120, 'rock', 'rock'],
+};
+const out = {}, libs = {};
+for (const tk of Object.keys(TUNES)) {
+  const [tokens, mode, tonicPc, tempo, style, pid] = TUNES[tk];
+  if (Brain.GS_STYLE[pid] !== style) throw new Error(pid + ' maps to ' + Brain.GS_STYLE[pid]);
+  const idx = libs[style] || (libs[style] = Brain.gsIndex(JSON.parse(fs.readFileSync(process.argv[2] + `/inst/gs-${style}.json`))));
+  const chart = Brain.buildChart({ tokens, mode, tonicPc }), per = Brain.PERSONAS[pid], inst = Brain.INSTRUMENTS.real;
+  const St = { turns: 0, cov: 0, whole: 0, zero: 0, segs: 0, ms: 0, rs: 0, rct: 0, ss: 0, sct: 0, sour: 0, skSour: 0, pl: 0, near: 0, prs: 0 }; const used = new Map();
+  // a held note that sours its chord: outside the chord's scale and the key, or a half step over a chord tone (the chord's avoid notes)
+  const sour = (turn, n) => { const d = Math.min(2, n.d), on = Math.abs(n.b - Math.round(n.b)) < 0.08; if (!(d >= 0.4 || (on && d >= 0.25))) return false; const ch = chart.at(turn.start + Math.max(0, n.b + 0.1)), pc = mod(Math.round(n.midi) - chart.tonicPc, 12); return !ch.tones.includes(pc) && (ch.avoid.has(pc) || !(ch.scale.includes(pc) || chart.keySet.has(pc))); };
+  for (let seed = 1; seed <= 6; seed++) {
+    const P = Brain.Partner({ chart, per, inst, set: { complexity: 3, busy: 3, register: 'mid', dynamics: 'natural', feel: 'natural', swing: 'match' }, roles: 'trade', turnBars: 2, tempo, bandStyle: {}, seed: seed * 97 });
+    const rng = Brain.RNG(seed * 13);
+    for (let t = 0; t < 8; t++) {
+      const beats = 2 * chart.bpb, turn = { start: t * beats * 2, beats, idx: t, owner: 'partner' }, plan = P.plan(turn, null);
+      const t0 = process.hrtime.bigint();
+      const r = Brain.realize(idx, plan.notes, { chart, start: turn.start, beats, tempo, rng, used, turnNo: St.turns, lo: inst.lo - 10, hi: inst.hi + 4 });
+      St.ms += Number(process.hrtime.bigint() - t0) / 1e6; St.turns++; St.cov += r.covered; St.segs += r.segs.length; if (!r.segs.length) St.whole++;
+      for (const s of r.segs) if (s.s === 0) St.zero++;
+      St.pl += Math.max(0, new Set(r.segs.map((g) => g.player)).size - 1);
+      for (const n of r.notes) if (n.gs && sour(turn, n)) St.sour++;
+      for (const n of plan.notes) if (sour(turn, n)) St.skSour++;
+      { const g = r.notes.filter((n) => n.gs).sort((a, b) => a.b - b.b), k = plan.notes.slice().sort((a, b) => a.b - b.b); if (g.length && k.length) { St.prs++; if (Math.abs(g[0].midi - k[0].midi) <= 4) St.near++; } }
+      const ct = (n) => chart.at(turn.start + n.b).tones.includes(mod(n.midi - chart.tonicPc, 12));
+      for (const n of plan.notes) if (Math.abs(n.b - Math.round(n.b)) < 0.05 && n.d > 0.2) { St.ss++; if (ct(n)) St.sct++; }
+      for (const n of r.notes) if (n.gs && n.strong && n.d > 0.2) { St.rs++; if (ct(n)) St.rct++; }
+    }
+  }
+  out[tk] = { style, cov: St.cov / St.turns, whole: St.whole, turns: St.turns, zero: St.zero, segs: St.segs / St.turns, ms: St.ms / St.turns, ct: St.rct / Math.max(1, St.rs), sk: St.sct / Math.max(1, St.ss), sour: St.sour / St.turns, skSour: St.skSour / St.turns, pl: St.pl / St.turns, near: St.near / Math.max(1, St.prs) };
+}
+// the electric partner: the pickup set, as Voices.realizeTurn calls it
+const E = { thrash: [['i','bVI','bVII','i'], 'minor', 4, 184, 'metal'], gallop: [['i','i','bVI','bVII'], 'minor', 9, 160, 'metal'], doom: [['i','bII','i','bVII'], 'phrygian', 2, 66, 'metal'], rockE: [['I','bVII','IV','I'], 'mixolydian', 4, 120, 'rock'] };
+const eidx = Brain.gsIndex(JSON.parse(fs.readFileSync(process.argv[2] + '/inst/gsd-rock.json')));
+out.__e = {};
+for (const tk of Object.keys(E)) {
+  const [tokens, mode, tonicPc, tempo, pid] = E[tk];
+  if (Brain.GSD_STYLE[pid] !== 'rock') throw new Error(pid + ' has no electric phrases');
+  const chart = Brain.buildChart({ tokens, mode, tonicPc }), per = Brain.PERSONAS[pid], inst = Brain.INSTRUMENTS[per.inst];
+  const St = { turns: 0, cov: 0, sour: 0, dbl: 0, segs: 0 }, used = new Map();
+  const sour = (turn, n) => { const d = Math.min(2, n.d), on = Math.abs(n.b - Math.round(n.b)) < 0.08; if (!(d >= 0.4 || (on && d >= 0.25))) return false; const ch = chart.at(turn.start + Math.max(0, n.b + 0.1)), pc = mod(Math.round(n.midi) - chart.tonicPc, 12); return !ch.tones.includes(pc) && (ch.avoid.has(pc) || !(ch.scale.includes(pc) || chart.keySet.has(pc))); };
+  for (let seed = 1; seed <= 6; seed++) {
+    const P = Brain.Partner({ chart, per, inst, set: { complexity: 3, busy: 3, register: 'mid', dynamics: 'natural', feel: 'natural', swing: 'match' }, roles: 'trade', turnBars: 2, tempo, bandStyle: {}, seed: seed * 97 });
+    const rng = Brain.RNG(seed * 13);
+    for (let t = 0; t < 8; t++) {
+      const beats = 2 * chart.bpb, turn = { start: t * beats * 2, beats, idx: t, owner: 'partner' }, plan = P.plan(turn, null);
+      const r = Brain.realize(eidx, plan.notes, { chart, start: turn.start, beats, tempo, rng, used, turnNo: St.turns, lo: inst.lo - 2, hi: inst.hi + 4, bends: 0.3, maxCost: 4.2, reg: 0.15 });
+      St.turns++; St.cov += r.covered; St.segs += r.segs.length;
+      for (const g of r.segs) if (Math.abs(g.rate * eidx.ex[g.xi].tempo * 2 - tempo) < 1) St.dbl++;
+      for (const n of r.notes) if (n.gs && sour(turn, n)) St.sour++;
+    }
+  }
+  out.__e[tk] = { cov: St.cov / St.turns, sour: St.sour / St.turns, dbl: St.dbl / Math.max(1, St.segs), segs: St.segs / St.turns };
+}
+console.log(JSON.stringify(out));
+"""
+with tempfile.TemporaryDirectory() as td:
+    js = os.path.join(td, 'realize.js'); open(js, 'w').write(NODE)
+    R = json.loads(subprocess.run(['node', js, os.path.abspath(app)], capture_output=True, text=True, check=True).stdout)
+RE = R.pop('__e')
+em = json.load(open(os.path.join(app, 'inst', 'gsd-rock.json')))
+check('e-map: %d solos by %d players at %d Hz in %d parts, every solo inside its part' % (len(em['ex']), len({e['player'] for e in em['ex']}), em['sr'], len(em['parts'])),
+      len(em['ex']) == 24 and len({e['player'] for e in em['ex']}) == 4 and em['sr'] == 24000 and all(e['start'] + e['len'] <= em['parts'][e['part']]['frames'] for e in em['ex']))
+check('e-fit: ' + ', '.join('%s %.0f%% real, %.2f clashes a turn, %.0f%% in double time' % (k, 100 * v['cov'], v['sour'], 100 * v['dbl']) for k, v in RE.items()),
+      all(v['cov'] >= 0.9 and v['sour'] <= 0.08 for v in RE.values()) and RE['thrash']['dbl'] > 0.2, RE)
+for tk, r in R.items():
+    check('coverage: %-6s (%s) %3.0f%% of the sketch real, %.1f cells a turn, %d of %d turns wholly sampled' % (tk, r['style'], 100 * r['cov'], r['segs'], r['whole'], r['turns']), r['cov'] >= 0.9 and r['whole'] == 0, r)
+    check('harmony: %-6s strong-beat chord tones %3.0f%% (the sketch %3.0f%%)' % (tk, 100 * r['ct'], 100 * r['sk']), r['ct'] >= r['sk'] - 0.15, r)
+avg = lambda k: sum(r[k] for r in R.values()) / len(R)
+check('sour: a held note that clashes with its chord %.2f times a turn over the seven tunes (the sketch itself %.2f; v1 measured 0.28), no tune over 0.08' % (avg('sour'), avg('skSour')), avg('sour') <= 0.04 and max(r['sour'] for r in R.values()) <= 0.08, {k: round(r['sour'], 2) for k, r in R.items()})
+check('whole phrases: %.1f passages a turn (v1: 2.3 fragments), the player changing inside a turn %.2f times (v1: 0.79)' % (avg('segs'), avg('pl')), avg('segs') <= 1.6 and avg('pl') <= 0.15, {k: [round(r['segs'], 1), round(r['pl'], 2)] for k, r in R.items()})
+check('answers you: %.0f%% of turns start within four semitones of where the sketch starts' % (100 * avg('near')), avg('near') >= 0.8, {k: round(r['near'], 2) for k, r in R.items()})
+check('keys: cells play untransposed where they can (%d untransposed cells over the seven tunes)' % sum(r['zero'] for r in R.values()), sum(r['zero'] for r in R.values()) >= 20, {k: r['zero'] for k, r in R.items()})
+check('speed: under 40 ms a turn in Node (slowest %.0f ms)' % max(r['ms'] for r in R.values()), max(r['ms'] for r in R.values()) < 40, {k: round(r['ms']) for k, r in R.items()})
+
+# ── Chrome ──
+ERENDER = r"""async ([tune, inst, tone, seed, dry, dstyle, mix]) => {
+  if (!window.IVPartner || !window.IVPartner.Voices) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'partner.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  const { Voices, Brain } = window.IVPartner;
+  if (mix) Object.assign(Voices.GS_MIX, mix);
+  const TUNES = { thrash: [['i','bVI','bVII','i'], 'minor', 4, 184, 'metal'], metal120: [['i','iv','bVI','V'], 'minor', 4, 120, 'metal'], rock: [['I','bVII','IV','I'], 'mixolydian', 4, 120, 'rock'], blues: [['I7','IV7','I7','I7','IV7','IV7','I7','I7','V7','IV7','I7','V7'], 'major', 9, 96, 'blues'] };
+  const [tokens, mode, tonicPc, tempo, pid] = TUNES[tune];
+  const chart = Brain.buildChart({ tokens, mode, tonicPc }), per = Brain.PERSONAS[pid], I = Brain.INSTRUMENTS[inst];
+  const spb = 60 / tempo, turns = 6, beats = 8, dur = 0.6 + turns * beats * 2 * spb + 2, sr = 48000;
+  const oac = new OfflineAudioContext(2, Math.ceil(sr * dur), sr);
+  Voices.attach(oac); Voices.resume();
+  const V = await Voices.voice(inst, { tone: tone, dstyle, seed });
+  if (V.gsReady) await V.gsReady.catch(() => false);
+  if (dry) { V.out.disconnect(); V.out.connect(oac.destination); }
+  const P = Brain.Partner({ chart, per, inst: I, set: { complexity: 3, busy: 3, register: 'mid', dynamics: 'natural', feel: 'natural', swing: 'match' }, roles: 'trade', turnBars: 2, tempo, bandStyle: {}, seed });
+  const timeOf = (ab) => 0.6 + ab * spb, info = [], events = [];
+  for (let t = 0; t < turns; t++) {
+    const turn = { start: t * beats * 2, beats, idx: t * 2, owner: 'partner' };
+    events.push({ at: timeOf(turn.start) - 0.38, fn: () => {
+      const plan = P.plan(turn, null);
+      if (V.gsL) Voices.realizeTurn(V, plan, { chart, turn, tempo, timeOf });
+      const segs = plan.notes.filter((n) => n.seg).map((n) => n.seg);
+      info.push({ segs, real: plan.notes.filter((n) => n.gs).length, plain: plan.notes.filter((n) => !n.gs).length });
+      for (const n of plan.notes) { const T = timeOf(turn.start + n.warpB) + (n.dt || 0); events.push({ at: T - 0.3, fn: () => Voices.play(V, Voices.fromPlan(n, T, spb), T) }); }
+    } });
+  }
+  for (let k = 1; k * 0.04 < dur - 0.05; k++) oac.suspend(k * 0.04).then(async () => {
+    const now = oac.currentTime;
+    for (;;) { const due = events.filter((e) => !e.done && e.at <= now + 1e-6); if (!due.length) break; for (const e of due) { e.done = true; e.fn(); } }
+    for (const i of info) for (const g of i.segs) { if (g.prepP) await g.prepP; if (g.ack) await g.ack; }
+    await new Promise((r) => setTimeout(r, 4));
+    oac.resume();
+  });
+  const buf = await oac.startRendering();
+  const L = buf.getChannelData(0), R = buf.getChannelData(1), n = L.length, f = new Float32Array(n);
+  for (let i = 0; i < n; i++) f[i] = (L[i] + R[i]) / 2;
+  let bin = ''; const u8 = new Uint8Array(f.buffer); for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return { b64: btoa(bin), err: V.gsErr || null, amp: V.amp ? V.amp.state : null, real: info.reduce((a, i) => a + i.real, 0), plain: info.reduce((a, i) => a + i.plain, 0), segs: info.reduce((a, i) => a + i.segs.length, 0), segErr: info.flatMap((i) => i.segs.map((g) => g.err).filter(Boolean)).slice(0, 3) };
+}"""
+RENDER = r"""async ([tune, inst, seed, dry, style]) => {
+  if (!window.IVPartner || !window.IVPartner.Voices) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'partner.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  const { Voices, Brain } = window.IVPartner;
+  const TUNES = { iiVI: [['ii7','V7','Imaj7','Imaj7','ii7','V7','Imaj7','VI7'], 'major', 7, 120, 'jazz'], pop: [['I','V','vi','IV'], 'major', 2, 100, 'folk'] };
+  const [tokens, mode, tonicPc, tempo, pid] = TUNES[tune];
+  const chart = Brain.buildChart({ tokens, mode, tonicPc }), per = Brain.PERSONAS[pid], I = Brain.INSTRUMENTS[inst];
+  const spb = 60 / tempo, turns = 4, beats = 8, dur = 0.6 + turns * beats * 2 * spb + 2, sr = 48000;
+  const oac = new OfflineAudioContext(2, Math.ceil(sr * dur), sr);
+  Voices.attach(oac); Voices.resume();
+  const V = await Voices.voice(inst, { tone: inst + ':' + seed, style: style || Brain.GS_STYLE[pid], seed });
+  if (V.gsReady) await V.gsReady.catch(() => false);
+  if (dry) { V.out.disconnect(); V.out.connect(oac.destination); } // the voice alone, before the partner's shared chain
+  const P = Brain.Partner({ chart, per, inst: I, set: { complexity: 3, busy: 3, register: 'mid', dynamics: 'natural', feel: 'natural', swing: 'match' }, roles: 'trade', turnBars: 2, tempo, bandStyle: {}, seed });
+  const timeOf = (ab) => 0.6 + ab * spb, info = [], events = [], prepMs = [];
+  for (let t = 0; t < turns; t++) {
+    const turn = { start: t * beats * 2, beats, idx: t * 2, owner: 'partner' };
+    events.push({ at: timeOf(turn.start) - 0.38, fn: () => {
+      const plan = P.plan(turn, null), w0 = performance.now();
+      Voices.realizeTurn(V, plan, { chart, turn, tempo, timeOf });
+      const segs = plan.notes.filter((n) => n.seg).map((n) => n.seg);
+      for (const g of segs) if (g.prepP) g.prepP.then(() => prepMs.push(performance.now() - w0));
+      info.push({ segs, notes: plan.notes.filter((n) => n.gs).map((n) => [timeOf(turn.start + n.b), n.d * spb, n.midi, n.at]), plain: plan.notes.filter((n) => !n.gs).length });
+      for (const n of plan.notes) { const T = timeOf(turn.start + n.warpB) + (n.dt || 0); events.push({ at: T - 0.3, fn: () => Voices.play(V, Voices.fromPlan(n, T, spb), T) }); }
+    } });
+  }
+  for (let k = 1; k * 0.04 < dur - 0.05; k++) oac.suspend(k * 0.04).then(async () => {
+    const now = oac.currentTime;
+    for (;;) { const due = events.filter((e) => !e.done && e.at <= now + 1e-6); if (!due.length) break; for (const e of due) { e.done = true; e.fn(); } }
+    for (const i of info) for (const g of i.segs) { if (g.prepP) await g.prepP; if (g.ack) await g.ack; }
+    await new Promise((r) => setTimeout(r, 4));
+    oac.resume();
+  });
+  const buf = await oac.startRendering();
+  const L = buf.getChannelData(0), R = buf.getChannelData(1), n = L.length, f = new Float32Array(n);
+  for (let i = 0; i < n; i++) f[i] = (L[i] + R[i]) / 2;
+  let bin = ''; const u8 = new Uint8Array(f.buffer); for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return { segs: info.flatMap((i) => i.segs.map((g) => ({ T: g.T, end: g.T + (g.t1 - g.tA) / g.rate, tail: !!g.tail }))), b64: btoa(bin), style: (V.gsStyle || '').split(':').pop(), err: V.gsErr || null, prepMs, cells: info.map((i) => i.segs.map((g) => ({ T: g.T, end: g.T + (g.t1 - g.tA) / g.rate, err: g.err || null }))), notes: info.flatMap((i) => i.notes), plain: info.reduce((a, i) => a + i.plain, 0) };
+}"""
+LIVE = r"""async () => { const G = window.IVPartner && window.IVPartner.Voices.graph, o = { voices: [] };
+  for (const k of Object.keys((G && G.voices) || {})) { const V = G.voices[k]; if (V.gsStyle === undefined) continue;
+    const ns = V.gsN ? await V.gsN : []; o.voices.push({ key: k, style: V.gsStyle, lib: !!V.gsL, err: V.gsErr || null, started: ns.reduce((a, N) => a + N.ends, 0), nodeErr: ns.map((N) => N.err || null).filter(Boolean), held: V.gsL ? V.gsL.pcm.filter(Boolean).length : 0 }); }
+  return o; }"""
+
+
+def k_weight(x):  # ITU-R BS.1770 at 48 kHz
+    x = S.lfilter([1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, 0.73248077421585], x)
+    return S.lfilter([1, -2, 1], [1, -1.99004745483398, 0.99007225036621], x)
+
+
+def lufs(x):
+    y = k_weight(x); w, h = int(0.4 * SR), int(0.1 * SR)
+    z = np.array([np.mean(y[i:i + w] ** 2) for i in range(0, len(y) - w, h)]); z = z[z > 0]
+    l = -0.691 + 10 * np.log10(z); z = z[l > -70]
+    rel = -0.691 + 10 * np.log10(z.mean()) - 10; z = z[-0.691 + 10 * np.log10(z) > rel]
+    return -0.691 + 10 * np.log10(z.mean())
+
+
+def hf(x):
+    b, a = S.butter(4, 3000 / (SR / 2), 'high'); y = S.lfilter(b, a, x); w = int(0.002 * SR)
+    return np.sqrt(np.convolve(y * y, np.ones(w) / w, 'same'))
+
+
+def spiky(H, a, onsets=()):
+    w = int(0.01 * SR); vals = []
+    for i in range(a - int(0.03 * SR), a - int(0.002 * SR), int(0.001 * SR)):
+        if any(-int(0.01 * SR) <= i - o <= int(0.012 * SR) for o in onsets): continue  # an attack the plan has there is a note (GuitarSet's onsets can trail the microphone's attack by a few ms), not a click
+        ctx_ = np.median(H[i - w:i + w])
+        if ctx_ > 1e-7: vals.append(20 * np.log10(H[i] / ctx_))
+    return max(vals) if vals else None
+
+
+def f0(seg):
+    seg = seg - seg.mean(); F = np.fft.rfft(seg * np.hanning(len(seg)), 1 << 16); ac = np.fft.irfft(np.abs(F) ** 2); ac = ac / ac[0]
+    lo, hi = int(SR / 1400), int(SR / 70); k = lo + int(np.argmax(ac[lo:hi] >= 0.9 * ac[lo:hi].max()))
+    while k + 1 < len(ac) and ac[k + 1] > ac[k]: k += 1
+    a, b, c = ac[k - 1], ac[k], ac[k + 1]
+    return SR / (k + 0.5 * (a - c) / (a - 2 * b + c))
+
+
+s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1', '--directory', app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+time.sleep(0.8)
+got, errs, fetched = {}, [], []
+from playwright.sync_api import sync_playwright
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'))
+        ctx = b.new_context(viewport={'width': 1366, 'height': 900}); ctx.add_init_script("try { localStorage.setItem('interval.tour', 'done'); localStorage.setItem('interval.tour.v1', 'done') } catch (e) {}")
+        page = ctx.new_page(); page.on('pageerror', lambda e: errs.append(str(e)[:200]))
+        page.goto('http://127.0.0.1:%d/index.html#/practice' % port, wait_until='load'); page.wait_for_timeout(2500)
+        for name, args in (('real', ['iiVI', 'real', 11, True, None]), ('sampled', ['iiVI', 'acoustic', 11, True, None]), ('real2', ['pop', 'real', 5, True, None]),
+                           ('sampled2', ['pop', 'acoustic', 5, True, None]), ('none', ['pop', 'real', 5, True, 'nonesuch'])):
+            r = page.evaluate(RENDER, args); r['x'] = np.frombuffer(base64.b64decode(r.pop('b64')), '<f4').astype(np.float64); got[name] = r
+        for name, args in (('e-real', ['thrash', 'lead', 'high', 7, False, 'rock', None]), ('e-notes', ['thrash', 'lead', 'high', 7, False, None, None]), ('e-real-di', ['thrash', 'lead', 'high', 7, True, 'rock', None]), ('e-notes-di', ['thrash', 'lead', 'high', 7, True, None, None])):
+            r = page.evaluate(ERENDER, args); r['x'] = np.frombuffer(base64.b64decode(r.pop('b64')), '<f4').astype(np.float64); got[name] = r
+        b.close()
+        # live: Call and answer with Real playing, on a phone-sized page
+        b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--autoplay-policy=no-user-gesture-required'])
+        ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        ctx.add_init_script("try{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.tour','done');localStorage.setItem('interval.lit.governor','off')}catch(e){}")
+        page = ctx.new_page(); page.on('pageerror', lambda e: errs.append('live: ' + str(e)[:200]))
+        page.on('console', lambda m: m.type == 'warning' and 'partner' in m.text and errs.append('live: ' + m.text[:200]))
+        page.on('response', lambda x: ('inst/gs-' in x.url or 'inst/gsd-' in x.url or x.url.endswith('stretch.js')) and x.status == 200 and fetched.append(x.url.rsplit('/', 1)[1]))
+        page.goto('http://127.0.0.1:%d/index.html#/practice' % port, wait_until='load'); page.wait_for_timeout(2500)
+        page.evaluate("()=>{const a=[...document.querySelectorAll('a,button')].find(x=>/call and answer/i.test(x.textContent)); a&&a.click()}"); page.wait_for_timeout(2000)
+        page.evaluate("()=>{const b=document.querySelector('[data-k=\"pa-per:folk\"]'); b&&b.click()}"); page.wait_for_timeout(600)
+        page.evaluate("()=>{const s=document.querySelector('[data-k=\"pa-inst\"]'); if (s) { s.value='real'; s.dispatchEvent(new Event('change', {bubbles: true})); }}"); page.wait_for_timeout(600)
+        page.evaluate("()=>{const b=document.querySelector('[data-k=\"pa-go\"]'); b&&b.click()}")
+        page.wait_for_timeout(24000)
+        live = page.evaluate(LIVE)
+        page.evaluate("()=>{const b=document.querySelector('[data-k=\"pa-go\"]'); b&&b.click()}"); page.wait_for_timeout(600)
+        page.evaluate("()=>{const b=document.querySelector('[data-k=\"pa-per:metal\"]'); b&&b.click()}"); page.wait_for_timeout(600)
+        page.evaluate("()=>{const s=document.querySelector('[data-k=\"pa-inst\"]'); if (s) { s.value='lead'; s.dispatchEvent(new Event('change', {bubbles: true})); }}"); page.wait_for_timeout(600)
+        page.evaluate("()=>{const b=document.querySelector('[data-k=\"pa-go\"]'); if (b && !/stop/i.test(b.textContent)) b.click()}")
+        page.wait_for_timeout(26000)
+        elive = page.evaluate(LIVE)
+        page.evaluate("()=>{const b=document.querySelector('[data-k=\"pa-go\"]'); b&&b.click()}"); page.wait_for_timeout(500)
+        b.close()
+finally:
+    srv.terminate()
+
+NONE = got['none']; db = lambda v: 20 * np.log10(v + 1e-12)
+_parts = {}
+
+
+def parts(style, i):  # a part decoded at 48 kHz, and where its mark landed
+    if (style, i) not in _parts:
+        m = metas[style]; raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(app, 'inst', m['parts'][i]['file']), '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+        y = np.frombuffer(raw, np.float32).astype(np.float64); mk = int(m['mark'] * 1.5)
+        _parts[(style, i)] = (y, int(np.argmax(np.abs(y[mk - 4500:mk + 4500]))) - 4500)
+    return _parts[(style, i)]
+
+
+cells, lv, prep, errs_st, pe, spikes_join, spikes_on, holes, tuned, raw_tune = [], [], [], [], [], [], [], [], [], []
+for nm in ('real', 'real2'):
+    R_ = got[nm]; x = R_['x']; H = hf(x)
+    cs = [c for t in R_['cells'] for c in t]; cells += cs; prep += R_['prepMs']; errs_st += [R_['err']] + [c['err'] for c in cs]
+    lv += [db(np.sqrt(np.mean(x[int(c['T'] * SR):int(c['end'] * SR)] ** 2))) for c in cs]
+    starts = [c['T'] for c in cs]; ends = [c['end'] for c in cs]; ons = [int(n[0] * SR) for n in R_['notes']]
+    meta = metas[R_['style']]
+    for t, d, m, at in R_['notes']:
+        a = int(t * SR)
+        if d >= 0.2:
+            # the note as rendered against the same note in the recording: they differ by the cell's shift and nothing else
+            # (the recordings' own bends, drones and intonation are in both)
+            # each window ends at the next onset, in the render and in the recording (after a join they go on differently)
+            xi, st, sh = at; e = meta['ex'][xi]; Y, mk = parts(R_['style'], e['part'])
+            nx = min([tt for tt, *_ in R_['notes'] if tt > t + 0.01] + [t + 9]) - t
+            nxs = min([n[0] for n in e['notes'] if n[0] > st + 0.01] + [st + 9]) - st
+            span_r, span_s = min(d, 0.4, nx - 0.01), min(d, 0.4, nxs - 0.01)
+            o = e['start'] * 1.5 + mk
+            src_seg = Y[int(o + (st + 0.04) * SR):int(o + (st + span_s) * SR)]
+            seg = x[int((t + 0.04) * SR):int((t + span_r) * SR)]
+            if span_r < 0.1 or span_s < 0.1: continue
+            if len(seg) >= int(0.06 * SR) and np.sqrt(np.mean(seg ** 2)) >= 1e-3 and np.sqrt(np.mean(src_seg ** 2)) >= 1e-4:
+                for f_, L_ in ((f0(seg), tuned), (f0(src_seg), raw_tune)):
+                    mm_ = 69 + 12 * np.log2(f_ / 440); L_.append(100 * (mm_ - round(mm_)))
+                e_ = 12 * np.log2(f0(seg) / f0(src_seg)) - sh
+                pe.append(e_ - 12 * round(e_ / 12) if abs(e_) > 9 else e_)
+        # a click is a spike out of its surroundings: high frequencies at each instant of the 28 ms before an attack
+        # against their median over the 20 ms around it (a ringing note or a decay is level with its surroundings)
+        if any(abs(t - s0) < 0.002 for s0 in starts): continue
+        v = spiky(H, a, ons)
+        if v is not None: spikes_on.append(v)
+    segs = sorted(R_['segs'], key=lambda g: g['T'])
+    for A, B in zip(segs, segs[1:]):
+        if A['tail'] or B['T'] - A['end'] > 0.1 or B['T'] - A['T'] < 0.05: continue  # not a join
+        a = int(B['T'] * SR); v = spiky(H, a, ons)
+        if v is not None: spikes_join.append(v)
+        env = np.sqrt(np.convolve(x[int(A['T'] * SR):a] ** 2, np.ones(240) / 240, 'valid'))
+        holes.append(db(env[int(0.05 * SR):].min()) if len(env) > int(0.06 * SR) else 0)
+check('cells: %d cells over eight turns of two tunes all sound (quietest %.1f dB), no stretch errors, each ready %.0f ms after its turn was planned at most' % (len(cells), min(lv) if lv else 0, max(prep or [0])),
+      len(cells) >= 6 and min(lv) > -45 and not any(errs_st) and max(prep or [999]) < 300, [errs_st, [round(v, 1) for v in lv]])
+pe = np.array(pe)
+check('pitch: %.0f%% of %d held notes play the recording\'s own pitch moved by the cell\'s shift, within 15 cents (median %+.0f cents)' % (100 * np.mean(np.abs(pe) < 0.15), len(pe), 100 * np.median(pe)), len(pe) >= 10 and np.mean(np.abs(pe) < 0.15) >= 0.9, pe.round(2).tolist())
+tn, rw = np.array(tuned), np.array(raw_tune); tn, rw = tn[np.abs(tn) < 40], rw[np.abs(rw) < 40]
+check('in tune: held notes sit %+.0f cents from concert pitch at the median (the same notes in the recordings: %+.0f)' % (np.median(tn), np.median(rw)), abs(np.median(tn)) <= 4 and abs(np.median(tn)) <= abs(np.median(rw)), [float(np.median(tn)), float(np.median(rw))])
+dls = [lufs(got['real']['x']) - lufs(got['sampled']['x']), lufs(got['real2']['x']) - lufs(got['sampled2']['x'])]
+check('level: the phrases against the sampled guitar on the same sketches: %+.1f and %+.1f LU (mean %+.1f, within 2; each within 3)' % (dls[0], dls[1], np.mean(dls)), abs(np.mean(dls)) <= 2 and max(abs(d) for d in dls) <= 3, dls)
+sj, so = np.array(spikes_join), np.array(spikes_on)
+check('joins: no click before a joined passage\'s attack (high frequencies at most %.1f dB over their surroundings, worst of %d joins; before the recordings\' own attacks %.1f, 90th percentile of %d)' % (sj.max() if len(sj) else -99, len(sj), np.percentile(so, 90), len(so)),
+      not len(sj) or sj.max() <= max(6, np.percentile(so, 90)), [sj.round(1).tolist(), float(np.percentile(so, 90))])
+check('joins: no digital silence between a passage and the next (%s)' % (('quietest 5 ms: %.0f dB' % min(holes)) if holes else 'no joins in these turns: v2 plays whole passages'), not holes or min(holes) > -80, [round(h) for h in holes])
+check('fallback: phrases unavailable (%s): the sampled guitar plays the sketch (%d notes, %.1f dB)' % (NONE['err'], NONE['plain'], db(np.sqrt(np.mean(NONE['x'] ** 2)))),
+      NONE['err'] and NONE['plain'] >= 8 and not NONE['notes'] and db(np.sqrt(np.mean(NONE['x'] ** 2))) > -45, [NONE['err'], NONE['plain']])
+LV = [v for v in live['voices'] if v['style'] == 'gs:songwriter']
+check('live: Call and answer, Real playing: %s; fetched %s' % (json.dumps(LV)[:200], sorted(set(f.split('?')[0] for f in fetched))[:6]),
+      LV and LV[0]['lib'] and LV[0]['started'] >= 2 and not LV[0]['err'] and not LV[0]['nodeErr'] and 'stretch.js' in fetched and 'gs-songwriter.json' in fetched and any(f.startswith('gs-songwriter-') for f in fetched), live)
+ER, EN = got['e-real'], got['e-notes']
+check('e-sound: the thrash tune on the high-gain tone: %d real notes in %d passages (%d fallback), amp %s; %.1f LUFS against %.1f note by note; at the amp\'s input %.1f against %.1f' % (ER['real'], ER['segs'], ER['plain'], ER['amp'], lufs(ER['x']), lufs(EN['x']), lufs(got['e-real-di']['x']), lufs(got['e-notes-di']['x'])),
+      ER['segs'] >= 4 and ER['real'] >= 20 and not ER['err'] and not ER['segErr'] and abs(lufs(ER['x']) - lufs(EN['x'])) <= 1.5 and abs(lufs(got['e-real-di']['x']) - lufs(got['e-notes-di']['x'])) <= 4, [ER['err'], ER['segErr'], ER['amp']])
+EV = [v for v in elive['voices'] if v['style'] == 'gsd:rock']
+check('e-live: Call and answer, Metal: %s; fetched %s' % (json.dumps(EV)[:160], sorted(set(f for f in fetched if 'gsd' in f))), EV and EV[0]['lib'] and EV[0]['started'] >= 2 and not EV[0]['err'] and not EV[0]['nodeErr'] and 'gsd-rock.json' in fetched, elive)
+check('no page errors', not errs, errs[:4])
+print('FAIL' if fails else 'PASS', '(%d failed)' % len(fails) if fails else '')
+sys.exit(1 if fails else 0)

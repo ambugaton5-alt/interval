@@ -1,0 +1,110 @@
+"""Shapes v4 (iv-atlas v4): every key, scale, box system, seams setting and zoom renders without an error, and the
+split is a true partition.
+Checks per view:
+  - no page errors;
+  - every scale note from fret 0 to the last fret is on the neck (Show: Scale);
+  - Split: tiles never overlap on a string; within the span the tiles cover on a string, every scale note sits in exactly
+    one tile; a box in front owns every one of its notes;
+  - Overlap: one band per box and string that has notes;
+  - Links (neck first v1): on the whole neck one span bar per box and nothing tinted; with a box in front every tinted
+    stretch holds a note of that box, no fret is tinted twice, and every note the box shares with a neighbour is tinted;
+  - a box in front: its notes are full, everything else dim; Fingers labels are 0-4 on its notes.
+Usage: python3 -I atlas_v4.py.txt <tests dir> <app dir> [quick]
+  The full run is about 3 minutes per key on a phone: shard it with ATLAS_TONICS=0-3 (a slice of the 12 keys) and
+  ATLAS_VW=phone|desk, and run shards side by side (nothing here measures time)."""
+import sys, os, json, importlib.util
+hp = os.path.join(sys.argv[1], "harness.py.txt" if os.path.exists(os.path.join(sys.argv[1], "harness.py.txt")) else "harness.py")
+spec = importlib.util.spec_from_file_location("harness", hp)
+H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; quick = len(sys.argv) > 3
+TONICS = [(0, 0), (1, -1), (1, 0), (2, -1), (2, 0), (3, 0), (3, 1), (4, 0), (5, -1), (5, 0), (6, -1), (6, 0)]
+SCALES = ["major", "minor", "dorian", "mixolydian", "harmonicMinor", "melodicMinor", "majorPentatonic", "minorPentatonic"]
+if quick: TONICS, SCALES = TONICS[::3], ["major", "minor", "minorPentatonic"]
+if os.environ.get("ATLAS_TONICS"): a_, b_ = map(int, os.environ["ATLAS_TONICS"].split("-")); TONICS = TONICS[a_:b_]
+VWS = {"phone": [(390, 844)], "desk": [(1366, 900)]}.get(os.environ.get("ATLAS_VW", ""), None)
+CHECK = r"""(want) => {
+  const bd = document.querySelector('.iv-at-neck .udf-board'); const u = bd && bd.__udf; const sc = u && u.scene;
+  if (!sc) return { err: 'no scene' };
+  const inst = sc.inst, F = inst.frets, out = { notes: sc.notes.length, problems: [] };
+  const tab = (document.querySelector('.iv-at-bar .is-on') || {}).textContent || '';
+  out.tab = tab;
+  const tiles = (sc.regions || []).filter((r) => /^tile/.test(r.tone));
+  const lanes = (sc.links || []).filter((k) => k.kind === 'lane');
+  out.tiles = tiles.length; out.lanes = lanes.length;
+  const notes = sc.notes;
+  if (want.seams === 'split') {
+    for (let s = 0; s < inst.strings; s++) {
+      const on = tiles.filter((r) => r.s <= s && s <= r.s2).sort((a, b) => a.from - b.from);
+      for (let i = 1; i < on.length; i++) if (on[i].from <= on[i - 1].to) out.problems.push(`overlap s${s} ${on[i - 1].from}-${on[i - 1].to}/${on[i].from}-${on[i].to}`);
+      if (!on.length) continue;
+      const lo = on[0].from, hi = on[on.length - 1].to;
+      for (const n of notes.filter((n) => n.s === s && n.f >= lo && n.f <= hi)) {
+        const k = on.filter((r) => n.f >= r.from && n.f <= r.to).length;
+        if (k !== 1) out.problems.push(`note s${s}f${n.f} in ${k} tiles`);
+      }
+      const f = tiles.filter((r) => /^tilef-/.test(r.tone));
+      if (want.box !== 'all') for (const n of notes.filter((n) => n.s === s && !n.dim)) if (!f.some((r) => r.s <= s && s <= r.s2 && n.f >= r.from && n.f <= r.to)) out.problems.push(`box note s${s}f${n.f} outside its tile`);
+    }
+  }
+  if (want.seams === 'links') {
+    const doors = (sc.regions || []).filter((r) => /^door-/.test(r.tone)), bars = (sc.ribbons || []).filter((r) => /^sp-/.test(r.tone));
+    out.doors = doors.length; out.bars = bars.length;
+    if (want.nshapes && bars.length !== want.nshapes) out.problems.push(`links: ${bars.length} span bars for ${want.nshapes} boxes`);
+    if (want.box === 'all') { if (doors.length) out.problems.push('links: frets tinted on the whole neck'); }
+    else {
+      const lit = notes.filter((n) => !n.dim);
+      for (const r of doors) for (let s = r.s; s <= r.s2; s++) if (!lit.some((n) => n.s === s && n.f >= r.from && n.f <= r.to)) out.problems.push(`door with no note of the box s${s} ${r.from}-${r.to}`);
+      for (let i = 0; i < doors.length; i++) for (let j = i + 1; j < doors.length; j++) { const a = doors[i], b = doors[j]; if (a.s <= b.s2 && b.s <= a.s2 && a.from <= b.to && b.from <= a.to) out.problems.push(`doors overlap ${a.tone}/${b.tone}`); }
+    }
+  }
+  if (want.box !== 'all') {
+    const lit = notes.filter((n) => !n.dim);
+    if (!lit.length) out.problems.push('box in front has no notes');
+    if (want.labels === 'fingers') for (const n of lit) if (!/^[0-4]$/.test(n.label)) out.problems.push(`finger label "${n.label}" at s${n.s}f${n.f}`);
+  }
+  return out;
+}"""
+fails = 0; runs = 0; errs = []
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME)
+    for vw in (VWS or ([(390, 844)] if quick else [(390, 844), (1366, 900)])):
+        ctx = H.phone(b, app, w=vw[0], h=vw[1]) if vw[0] < 1000 else H.desktop(b, app)
+        page = ctx.new_page()
+        page.on("pageerror", lambda e: errs.append(str(e)[:300]))
+        page.goto(H.BASE + "index.html#/fretboard/shapes?box=all", wait_until="load"); page.wait_for_timeout(3500)
+        for (letter, acc) in TONICS:
+            print(f"  .. {vw[0]}px tonic {letter},{acc}: {runs} views so far, {fails} failing", flush=True)
+            for scale in SCALES:
+                page.evaluate(f"window.interval.context.set({{tonic:{{letter:{letter},acc:{acc}}}, scale:{json.dumps(scale)}}}, {{silent:true}})")
+                page.wait_for_timeout(60)
+                for sys_ in ["caged", "nps"]:
+                    for seams in ["split", "overlap", "none", "links"]:
+                        page.evaluate(f"location.hash = {json.dumps('#/fretboard/shapes?box=all&sys=' + sys_ + '&seams=' + seams + '&from=n' + str(runs))}"); page.wait_for_timeout(90)
+                        nbox = page.evaluate("document.querySelectorAll('.iv-at-bar .iv-at-scroll .iv-at-tab').length") or 0
+                        boxes = ["all"] + (["*"] if nbox else [])
+                        for box in boxes:
+                            labels = "fingers" if box != "all" else "notes"
+                            q = f"box={box}&seams={seams}&sys={sys_}&layer=scale&from=fz{runs}"
+                            page.evaluate(f"location.hash = {json.dumps('#/fretboard/shapes?' + q)}")
+                            page.wait_for_timeout(90)
+                            nsh = page.evaluate("(()=>{const bd=document.querySelector('.iv-at-neck .udf-board'),u=bd&&bd.__udf,sc=u&&u.scene;return sc?(sc.ribbons||[]).filter(r=>r.chip).length:0})()")
+                            r = page.evaluate(CHECK, {"seams": seams, "box": box, "labels": labels, "nshapes": nsh})
+                            runs += 1
+                            if r.get("err") or r.get("problems"):
+                                fails += 1
+                                if fails < 25: print("  FAIL", vw, letter, acc, scale, sys_, seams, box, r.get("err"), (r.get("problems") or [])[:4])
+                        # step through every box once per system and key in the quick pass of the phone
+                        if seams == "split" and vw[0] < 1000 and nbox:
+                            for k in range(nbox):
+                                okc = page.evaluate(f"(()=>{{const x=document.querySelector('[data-k=\"at-tab-{k}\"]'); if(!x) return false; x.click(); return true}})()"); page.wait_for_timeout(70)
+                                if not okc: print('  no tab', k, 'of', nbox, letter, acc, scale, sys_); fails += 1; continue
+                                r = page.evaluate(CHECK, {"seams": "split", "box": "x", "labels": "fingers"}); runs += 1
+                                if r.get("err") or r.get("problems"):
+                                    fails += 1
+                                    if fails < 25: print("  FAIL box", letter, acc, scale, sys_, k, r.get("err"), (r.get("problems") or [])[:4])
+                            page.evaluate("(()=>{const x=document.querySelector('[data-k=\"at-box-all\"]'); x&&x.click()})()"); page.wait_for_timeout(60)
+        ctx.close()
+    b.close()
+for e in sorted(set(errs))[:10]: print("  ! pageerror", e)
+print(f"ATLAS_V4 {'PASS' if not fails and not errs else 'FAIL'}: {runs} views, {fails} with problems, {len(set(errs))} page errors")

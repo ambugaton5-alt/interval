@@ -1,0 +1,72 @@
+"""quality v4: the recorded kits made by dev/tools/make_kit.py.txt, levelled against the built-in studio kit (Node).
+
+    python3 -I kits_level.py <tests dir> <app dir>
+
+The same grooves (eight bars of hats, then of ride, kick and snare) through the band engine, its master low enough that
+the limiter takes no part: each kit's drum level against the studio kit's, its peaks, and that every lane plays a
+recording (none falls back to the synthesized kit). Also: each kit's sref is -15.1 minus its trim.
+"""
+import json, os, re, subprocess, sys, tempfile
+
+tests, app = sys.argv[1], sys.argv[2]
+KITS = {'virtuosity': (-0.6, 0.6), 'lofi': (-2.6, -0.8), 'metal': (-0.6, 0.6)}  # allowed dB against the studio kit
+NO_ACCENT_HAT = {'metal'}  # MuldjordKit has no half-open accent hat: the engine plays its closed hat for an accent (never the synthesized one)
+KITS = {k: v for k, v in KITS.items() if os.path.isfile(os.path.join(sys.argv[2], 'kits', k + '.mp3'))}  # a session holds the kits it could fetch
+s = open(os.path.join(app, 'dev/src/page/blocks/08-iv-band-engine.js'), encoding='utf-8').read()
+a = s.index('window.__makeBandProcessor = function (sampleRate) {'); a = s.index('{', a) + 1
+b = s.index('\nreturn globalThis.__BandProcessor;', a) + 1
+tmp = tempfile.mkdtemp(prefix='ivkits-')
+open(os.path.join(tmp, 'engine.js'), 'w', encoding='utf-8').write(s[a:b])
+trim = {k: float(v) for k, v in re.findall(r'\bk_(\w+): (-?[\d.]+)', s)}
+for k in KITS:
+    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', os.path.join(app, 'kits', k + '.mp3'), '-f', 's16le', '-ac', '2', '-ar', '44100', os.path.join(tmp, k + '.s16')], check=True)
+NODE = r"""
+globalThis.sampleRate = 48000; globalThis.currentFrame = 0; const SR = 48000;
+class AWP { constructor() { this.port = { postMessage: () => {}, onmessage: null }; } }
+globalThis.AudioWorkletProcessor = AWP; globalThis.registerProcessor = () => {};
+const fs = require('fs'), [ , , ENG, APP, TMP, ...IDS] = process.argv;
+const { BandProcessor } = require(ENG);
+const loadKit = (id) => { const meta = JSON.parse(fs.readFileSync(`${APP}/kits/${id}.json`)); const raw = fs.readFileSync(`${TMP}/${id}.s16`); const pcm = new Int16Array(raw.buffer, raw.byteOffset, raw.length / 2);
+  let best = 0, at = meta.mark; for (let j = meta.mark - 3000; j < meta.mark + 3000; j++) { const v = Math.abs(pcm[2 * j]); if (v > best) { best = v; at = j; } }
+  return { msg: { type: 'kit', id, sr: meta.sr, zones: meta.zones.map((z) => ({ ...z, start: z.start + at - meta.mark })), pcm, rev: meta.rev, sref: meta.sref }, meta }; };
+function render(kit, rec, style) {
+  const e = new BandProcessor(); const send = (m) => e.port.onmessage({ data: m });
+  send({ type: 'config', voices: { gtr: 'acoustic', bass: 'finger', keys: 'piano', kit }, mix: { master: 0.3, bass: { vol: 0 }, gtr: { vol: 0 }, gtr2: { vol: 0 }, keys: { vol: 0 }, synth: { vol: 0 } }, tempo: 100, room: 0.35, reverb: 'room' });
+  if (rec) send(loadKit(kit).msg);
+  const ev = [], bar = 2.4, n = 8;
+  for (let b = 0; b < n; b++) for (let i = 0; i < 8; i++) { const t = 0.2 + b * bar + i * bar / 8, f = Math.round(t * SR);
+    ev.push({ inst: 'drums', k: 'hit', p: style === 'ride' ? 'R' : 'H', v: i % 2 ? 0.6 : 0.78, f });
+    if (i === 0 || i === 4 || (i === 5 && b % 2)) ev.push({ inst: 'drums', k: 'hit', p: 'K', v: 0.9, f });
+    if (i === 2 || i === 6) ev.push({ inst: 'drums', k: 'hit', p: 'S', v: 0.85, f }); }
+  send({ type: 'events', gen: 0, list: ev.sort((a, b) => a.f - b.f) });
+  const N = Math.round((0.2 + n * bar + 1) * SR / 128) * 128, L = new Float32Array(N), R = new Float32Array(N), bl = new Float32Array(128), br = new Float32Array(128);
+  for (let i = 0; i < N; i += 128) { globalThis.currentFrame = i; bl.fill(0); br.fill(0); e.process([], [[bl, br]]); L.set(bl, i); R.set(br, i); }
+  let s = 0, pk = 0; for (let i = 0; i < N; i++) { s += L[i] * L[i] + R[i] * R[i]; pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); }
+  return { db: 10 * Math.log10(s / (2 * N)), peak: 20 * Math.log10(pk) };
+}
+const out = { studio: { hats: render('studio', false, 'hats'), ride: render('studio', false, 'ride') } };
+for (const k of IDS) { const { meta } = loadKit(k); const lanes = [...new Set(meta.zones.map((z) => z.lane + (z.accent ? '!' : '') + (z.side != null ? z.side : '')))];
+  out[k] = { hats: render(k, true, 'hats'), ride: render(k, true, 'ride'), lanes, sref: meta.sref, hits: meta.zones.length }; }
+console.log(JSON.stringify(out));
+"""
+p = subprocess.run(['node', '-e', NODE, 'x', os.path.join(tmp, 'engine.js'), app, tmp, *KITS], capture_output=True, text=True, timeout=600)
+r = json.loads(p.stdout.strip().split('\n')[-1])
+fails = []
+
+
+def check(name, ok, got=None):
+    print(('  ok   ' if ok else '  FAIL ') + name + ('' if ok else '  -> ' + json.dumps(got)[:400]))
+    if not ok:
+        fails.append(name)
+
+
+st = r['studio']
+for k, (lo, hi) in KITS.items():
+    v = r[k]
+    dh, dr = v['hats']['db'] - st['hats']['db'], v['ride']['db'] - st['ride']['db']
+    check('%s: drum level against the studio kit %+.2f dB (hats) and %+.2f dB (ride), within %+.1f to %+.1f' % (k, dh, dr, lo, hi), lo <= dh <= hi and lo <= dr <= hi, v)
+    check('%s: peaks %.1f dB against the studio kit\'s %.1f' % (k, v['hats']['peak'], st['hats']['peak']), v['hats']['peak'] - st['hats']['peak'] < 4.5, v)
+    check('%s: every lane recorded (%d hits: %s)' % (k, v['hits'], ' '.join(sorted(v['lanes']))), set(v['lanes']) >= {'K', 'S', 'X', 'H', 'H!', 'O', 'P', 'R', 'B', 'C0', 'C1', 'T', 'M', 'F'} - ({'H!'} if k in NO_ACCENT_HAT else set()), v['lanes'])
+    check('%s: sref is -15.1 minus its trim (%.2f)' % (k, trim.get(k, 0)), abs(v['sref'] - (-15.1 - trim.get(k, 0))) < 0.01, [v['sref'], trim])
+print('kits_level: ' + ('PASS' if not fails else 'FAIL ' + ', '.join(fails)))
+sys.exit(1 if fails else 0)

@@ -1,0 +1,39 @@
+"""Budget: how long a tap blocks the page on a slow phone. The audit's rule: with the CPU slowed 4x and lighting off,
+no single task for a tap goes over 200 ms (Google's line for a good response). Also reports place changes, which
+are measured but not yet held to the budget (the audit found them at 180-250 ms).
+
+Usage: python3 -I budget_taps.py.txt <tests dir> <app dir>
+The real-phone check is the gate: run Settings > Feel diagnostics on a mid-range Android with lighting off and on."""
+import sys, os, json, importlib.util
+hp = sys.argv[1] + ("/harness.py.txt" if os.path.exists(sys.argv[1] + "/harness.py.txt") else "/harness.py")
+spec = importlib.util.spec_from_file_location("harness", hp); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+TAP_MS = 200
+LT = """window.__lt=[]; try{new PerformanceObserver(l=>{for(const e of l.getEntries()) window.__lt.push(Math.round(e.duration))}).observe({type:'longtask'})}catch(e){}"""
+ok = True; out = {}
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    ctx = H.phone(b, app, "try{localStorage.setItem('interval.lit','off')}catch(e){}")
+    page = ctx.new_page()
+    cdp = ctx.new_cdp_session(page)
+    page.goto(H.BASE + "index.html#/fretboard/map", wait_until="load"); page.wait_for_timeout(4000)
+    cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
+    page.evaluate(LT); page.wait_for_timeout(1500); page.evaluate("window.__lt=[]")
+    # eight taps on the Map's neck, 400 ms apart
+    box = page.evaluate("""()=>{const s=document.querySelector('.udf-board .udf-scroller'); if(!s) return null; const r=s.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}}""")
+    for i in range(8):
+        page.touchscreen.tap(box["x"] + box["w"] * (0.22 + 0.08 * i), box["y"] + box["h"] * (0.18 + 0.12 * (i % 6)))
+        page.wait_for_timeout(400)
+    page.wait_for_timeout(800)
+    taps = page.evaluate("window.__lt")
+    out["taps"] = {"longest_ms": max(taps or [0]), "total_ms": sum(taps or []), "tasks": len(taps or [])}
+    if max(taps or [0]) > TAP_MS: ok = False
+    # place changes: reported, not yet budgeted
+    for r in ["#/fretboard/shapes", "#/jam", "#/library", "#/practice"]:
+        page.evaluate("window.__lt=[]"); page.evaluate(f"location.hash={json.dumps(r)}"); page.wait_for_timeout(3000)
+        lt = page.evaluate("window.__lt")
+        out[r] = {"longest_ms": max(lt or [0]), "total_ms": sum(lt or [])}
+    b.close()
+print(json.dumps(out, indent=1))
+print("BUDGET_TAPS", "PASS" if ok else "FAIL", f"(4x CPU, lighting off: no task over {TAP_MS} ms for a tap on the Map)")

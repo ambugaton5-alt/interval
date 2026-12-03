@@ -1,0 +1,13 @@
+// band data v1: the band's progression library as JSON, for dev/tools/chordonomicon.py.txt.
+// cp dev/tools/band_lib.mjs.txt /tmp/band_lib.mjs && node /tmp/band_lib.mjs dev/src/page/blocks/09-iv-band.js lib.json
+import fs from 'fs';
+const src = fs.readFileSync(process.argv[2], 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;');
+const g = globalThis; g.window = g; g.localStorage = { getItem: () => null, setItem() {} };
+g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} } };
+g.addEventListener = () => {}; g.location = { hash: '', search: '', href: '' }; g.matchMedia = () => ({ matches: false, addEventListener() {} });
+(0, eval)(src);
+const B = g.IntervalBand;
+const out = B.library.map((p) => ({ id: p.id, roman: p.roman, mode: p.mode, rarity: p.rarity, genres: p.genres, style: p.style, name: p.name }));
+fs.writeFileSync(process.argv[3], JSON.stringify({ lib: out, GENRES: B.GENRES, styles: Object.fromEntries(Object.entries(B.STYLES).map(([k, s]) => [k, s.genre || B.STYLE_GENRE[k] || ''])) }));
+console.log(out.length, 'progressions written to', process.argv[3]);
+process.exit(0);

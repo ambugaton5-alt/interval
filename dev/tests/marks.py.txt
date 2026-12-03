@@ -1,0 +1,25 @@
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; routes = sys.argv[3:]
+SUM = """()=>{
+  const out={}; const sc=document.querySelector('.udf-board .udf-scroller'); const vr=sc.getBoundingClientRect();
+  for (const g of document.querySelectorAll('.udf-board g.udf-n')) {
+    const sh=g.querySelector('.udf-n-shape'); if(!sh) continue; const r=sh.getBoundingClientRect(); if(!r.width) continue;
+    const cs=getComputedStyle(g); if (cs.display==='none'||+cs.opacity<0.05) continue;
+    const vis = r.right>vr.left && r.left<vr.right;
+    const cls=[...g.classList].filter(c=>c!=='udf-n').sort().join(' ');
+    const s=getComputedStyle(sh); const rings=[...g.querySelectorAll('.udf-n-ring circle')].filter(c=>getComputedStyle(c).display!=='none'&&getComputedStyle(c).stroke!=='none'&&+getComputedStyle(c).strokeOpacity>0.05).length;
+    const lab=(g.querySelector('.udf-n-label')||{}).textContent||'';
+    const key=cls+' | fill '+s.fill+' | stroke '+s.stroke+' dash '+s.strokeDasharray+' | rings '+rings;
+    out[key]=out[key]||{n:0,vis:0,ex:[]}; out[key].n++; if(vis) out[key].vis++; if(out[key].ex.length<4) out[key].ex.push(lab+'@'+g.dataset.id);
+  }
+  return out }"""
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--disable-webgl"])
+    ctx = H.phone(b, app); page = ctx.new_page()
+    for r in routes:
+        page.goto(H.BASE + "index.html" + r, wait_until="load"); page.wait_for_timeout(3500)
+        print("=====", r)
+        for k, v in sorted(page.evaluate(SUM).items(), key=lambda kv: -kv[1]['vis']): print(f"  vis {v['vis']:3d}/{v['n']:3d}  {k}   e.g. {v['ex']}")
+    b.close()

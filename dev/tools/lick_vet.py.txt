@@ -1,0 +1,221 @@
+"""Lick vetting gate (vocabulary v2 groundwork, 1 Dec 2026). A phrase becomes a lick only after three gates:
+  1. this funnel (necessary, not sufficient: it removes what cannot be a good lick, it does not find what is one),
+  2. a written reading of each survivor (what the idea is and what it teaches: the lickbook.md entry),
+  3. Chris's ear, on a rendering through the partner's own guitar.
+Nothing reaches LEX_SRC on gate 1 alone.
+
+    python3 -I lick_vet.py <GuitarSet annotation dir> [--lex lex.json] [--out survivors.json] [--top N]
+
+--lex: the existing lick book as JSON (node: Brain.LEX), run through the same shape gates as a calibration: a gate that
+rejects many hand-written licks is wrong, and a hand-written lick that fails says which rule it breaks.
+
+Hard gates for a mined phrase (GuitarSet solo takes, split at rests of 3/4 beat):
+  size      4 to 12 notes, 2 to 8 beats
+  clean     a single line (at most one overlap), no note under 50 ms, at most one pitch more than 35 cents off a semitone
+  grid      onsets fit 16ths or triplets: mean error <= 0.045 beat, 90th percentile <= 0.09 beat, after the phrase's own lag
+  speed     nothing faster than a 16th
+  hand      fretted notes within 5 frets
+  shape     range 3 to 16 semitones; not one straight run (over 5 notes); a leap over a 5th turns back; no note 5 times running
+  harmony   on-beat notes at least 60% chord tones; at most 2 notes outside key and chord, each leaving by a semitone
+  ending    the last note lasts at least half a beat and is not outside key and chord
+  distinct  not within one edit of a better phrase (intervals and rhythm), nor of a lick already in the book
+Score (0 to 10, for ranking survivors): a repeated cell, an arch, a landing on root, 3rd or 5th, chord tones on the beat,
+a nameable device (enclosure, approach, arpeggio, blue curl), moderate syncopation, tight timing."""
+import sys, os, json, collections, statistics as S
+
+OPEN = [40, 45, 50, 55, 59, 64]
+PCS = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+STY = {'BN': 'bossa', 'Funk': 'funk', 'Jazz': 'jazz', 'Rock': 'rock', 'SS': 'folk'}
+DEG = ['1', 'b2', '2', 'b3', '3', '4', 'b5', '5', 'b6', '6', 'b7', '7']
+
+
+def pc_of(name):
+    p = PCS[name[0]]
+    for c in name[1:]:
+        p += 1 if c == '#' else -1 if c == 'b' else 0
+    return p % 12
+
+
+def chord_tones(val):
+    root, _, q = val.partition(':'); q = q.split('/')[0]; r = pc_of(root)
+    if 'hdim' in q: iv = [0, 3, 6, 10]
+    elif 'dim' in q: iv = [0, 3, 6, 9]
+    elif q.startswith('min'): iv = [0, 3, 7] + ([10] if '7' in q else [])
+    elif 'maj7' in q: iv = [0, 4, 7, 11]
+    elif q.startswith('7'): iv = [0, 4, 7, 10]
+    else: iv = [0, 4, 7]
+    return r, iv
+
+
+def shape(notes):
+    """Gates that need only onsets (beats), lengths (beats) and pitches (semitones). Returns reasons it fails."""
+    bad = []; n = len(notes); p = [x['semi'] for x in notes]; b = [x['b'] for x in notes]
+    span = notes[-1]['b'] + notes[-1]['d'] - b[0]
+    if not 4 <= n <= 12 or not 2 <= span <= 8.01: bad.append('size')
+    ioi = [y - x for x, y in zip(b, b[1:])]
+    if any(i < 0.24 for i in ioi if i > 1e-6): bad.append('speed')
+    rng = max(p) - min(p)
+    iv = [y - x for x, y in zip(p, p[1:])]
+    mono = all(i >= 0 for i in iv) or all(i <= 0 for i in iv)
+    leaps = [k for k, i in enumerate(iv) if abs(i) > 7]
+    unrec = [k for k in leaps if k + 1 < len(iv) and (iv[k + 1] == 0 or (iv[k + 1] > 0) == (iv[k] > 0))]
+    run = 1; worst = 1
+    for i in iv:
+        run = run + 1 if i == 0 else 1; worst = max(worst, run)
+    if not 3 <= rng <= 16 or (mono and n > 5) or unrec or len(leaps) > 2 or worst >= 5: bad.append('shape')
+    if notes[-1]['d'] < 0.49: bad.append('ending')
+    return bad
+
+
+def score_shape(notes):
+    p = [x['semi'] for x in notes]; b = [x['b'] for x in notes]; iv = [y - x for x, y in zip(p, p[1:])]
+    ioi = [round((y - x) * 12) for x, y in zip(b, b[1:])]
+    s = 0.0; why = []
+    def recurs(seq, k):
+        seen = collections.Counter(tuple(seq[i:i + k]) for i in range(len(seq) - k + 1))
+        return any(c >= 2 and any(v != 0 for v in cell) for cell, c in seen.items())
+    if recurs(iv, 2) or recurs(ioi, 3): s += 2; why.append('repeated cell')
+    hi = max(p); at = [i for i, x in enumerate(p) if x == hi]
+    if len(at) == 1 and 0 < at[0] < len(p) - 1: s += 1; why.append('arch')
+    off = sum(1 for x in b if abs(x - round(x)) > 0.1) / len(b)
+    if 0.25 <= off <= 0.7: s += 1; why.append('syncopated')
+    return s, why
+
+
+def load_take(path):
+    j = json.load(open(path)); A = j['annotations']
+    beats = [d['time'] for a in A if a['namespace'] == 'beat_position' for d in a['data']]
+    pos = [d['value']['position'] for a in A if a['namespace'] == 'beat_position' for d in a['data']]
+    chords = next(a['data'] for a in A if a['namespace'] == 'chord')
+    key = next(a['data'][0]['value'] for a in A if a['namespace'] == 'key_mode')
+    notes = []; k = 0
+    for a in A:
+        if a['namespace'] != 'note_midi': continue
+        for d in a['data']: notes.append((d['time'], d['duration'], d['value'], k))
+        k += 1
+    notes.sort()
+    return beats, pos, chords, key, notes
+
+
+def vet_take(path, style, player, name):
+    beats, pos, chords, key, notes = load_take(path)
+    if len(beats) < 2 or not notes: return []
+    bl = (beats[-1] - beats[0]) / (len(beats) - 1)
+    tonic, _, mode = key.partition(':'); kp = pc_of(tonic)
+    scale = {(kp + x) % 12 for x in ([0, 2, 3, 5, 7, 8, 10] if mode.startswith('min') else [0, 2, 4, 5, 7, 9, 11])}
+    def chord_at(t):
+        for c in chords:
+            if c['time'] - 1e-6 <= t < c['time'] + c['duration']: return chord_tones(c['value'])
+        return chord_tones(chords[-1]['value'])
+    phrases = []; cur = [notes[0]]
+    for a, b in zip(notes, notes[1:]):
+        if b[0] - (a[0] + a[1]) >= max(0.75 * bl, 0.35):
+            phrases.append(cur); cur = [b]
+        else: cur.append(b)
+    phrases.append(cur)
+    out = []
+    for ph in phrases:
+        if len(ph) < 3: continue
+        bad = []
+        raw = [(t - beats[0]) / bl for t, _, _, _ in ph]
+        best = None
+        for g in (4, 3):
+            lag = S.median(x * g - round(x * g) for x in raw) / g
+            q = [round((x - lag) * g) / g for x in raw]; err = sorted(abs(x - lag - y) for x, y in zip(raw, q))
+            m = sum(err) / len(err); p90 = err[int(0.9 * (len(err) - 1))]
+            if best is None or m < best[0]: best = (m, p90, g, q, lag)
+        m, p90, g, q, lag = best
+        if m > 0.045 or p90 > 0.09: bad.append('grid')
+        if len(set(q)) < len(q): bad.append('grid') if 'grid' not in bad else None
+        over = sum(1 for a, b in zip(ph, ph[1:]) if a[0] + a[1] - b[0] > 0.5 * min(a[1], b[1]))
+        bent = sum(1 for x in ph if abs(x[2] - round(x[2])) > 0.35)
+        if over > 1 or bent > 1 or any(x[1] < 0.05 for x in ph): bad.append('clean')
+        fr = [round(x[2]) - OPEN[x[3]] for x in ph]; fretted = [f for f in fr if f > 0]
+        if any(f < 0 or f > 22 for f in fr) or (fretted and max(fretted) - min(fretted) > 5): bad.append('hand')
+        base = int(q[0] // 1); bar0 = q[0] - (pos[min(len(pos) - 1, max(0, base))] - 1) - (q[0] - base)
+        nn = []
+        for (t, d, v, s), qb in zip(ph, q):
+            r, ivs = chord_at(t); pc = round(v) % 12
+            nn.append({'b': round(qb - bar0, 4), 'd': max(0.25, round(d / bl * g) / g), 'semi': round(v), 'deg': (pc - r) % 12,
+                       'ct': (pc - r) % 12 in ivs, 'in': pc in scale or (pc - r) % 12 in ivs, 'str': s, 'fret': round(v) - OPEN[s], 'root': r})
+        for a, b in zip(nn, nn[1:]): a['d'] = min(a['d'], max(0.25, round((b['b'] - a['b']) * 12) / 12)) if b['b'] > a['b'] else a['d']
+        bad += [x for x in shape(nn) if x not in bad]
+        onb = [x for x in nn if abs(x['b'] - round(x['b'])) < 0.01]
+        outside = [i for i, x in enumerate(nn) if not x['in']]
+        loose = [i for i in outside if i + 1 >= len(nn) or abs(nn[i + 1]['semi'] - nn[i]['semi']) != 1]
+        if (len(onb) >= 2 and sum(x['ct'] for x in onb) / len(onb) < 0.6) or len(outside) > 2 or loose: bad.append('harmony')
+        if not nn[-1]['in'] and 'ending' not in bad: bad.append('ending')
+        sc, why = score_shape(nn)
+        last = nn[-1]
+        if last['deg'] in (0, 3, 4, 7) and last['ct']: sc += 2 if (last['d'] >= 1 or abs(last['b'] - round(last['b'])) < 0.01) else 1; why.append('lands on ' + DEG[last['deg']])
+        elif last['ct']: sc += 1; why.append('lands on ' + DEG[last['deg']])
+        if len(onb) >= 2 and sum(x['ct'] for x in onb) / len(onb) >= 0.8: sc += 1; why.append('chord tones on the beat')
+        dev = []
+        for i in range(len(nn) - 2):
+            a, b, c = nn[i], nn[i + 1], nn[i + 2]
+            if c['ct'] and (a['semi'] - c['semi']) * (b['semi'] - c['semi']) < 0 and abs(a['semi'] - c['semi']) <= 2 and abs(b['semi'] - c['semi']) <= 2: dev.append('enclosure')
+            if a['ct'] and b['ct'] and c['ct'] and len({a['semi'], b['semi'], c['semi']}) == 3 and abs(c['semi'] - a['semi']) >= 7 and (b['semi'] - a['semi']) * (c['semi'] - b['semi']) > 0: dev.append('arpeggio')
+        for a, b in zip(nn, nn[1:]):
+            if not a['in'] and b['ct'] and abs(b['semi'] - a['semi']) == 1 and abs(b['b'] - round(b['b'] * 2) / 2) < 0.01: dev.append('approach')
+            if a['deg'] == 3 and b['deg'] == 4 and b['semi'] - a['semi'] == 1 and 4 in chord_tones('C:maj')[1] and b['ct']: dev.append('blue curl')
+        dev = sorted(set(dev)); sc += min(2, len(dev)); why += dev
+        if m <= 0.025: sc += 1; why.append('tight')
+        out.append({'take': name, 'player': player, 'style': style, 't': round(ph[0][0], 2), 'grid': g, 'err': round(m, 3), 'bad': bad, 'score': sc, 'why': why, 'notes': nn})
+    return out
+
+
+def key_of(notes):
+    return (tuple(y['semi'] - x['semi'] for x, y in zip(notes, notes[1:])), tuple(round((y['b'] - x['b']) * 12) for x, y in zip(notes, notes[1:])))
+
+
+def close(a, b):
+    """Within one edit: same length and at most one interval or one gap differs."""
+    if len(a[0]) != len(b[0]): return False
+    return sum(x != y for x, y in zip(a[0], b[0])) + sum(x != y for x, y in zip(a[1], b[1])) <= 1
+
+
+def notation(notes):
+    lo = min(x['semi'] for x in notes)
+    root = notes[-1]['root']; out = []
+    for x in notes:
+        o = (x['semi'] - root) // 12 - (lo - root) // 12
+        out.append(('+' * o) + DEG[x['deg']])
+    return ' '.join(out), ' '.join(f"{x['b'] % 4 + 1:g}" for x in notes)
+
+
+if __name__ == '__main__':
+    root = sys.argv[1]; args = sys.argv[2:]
+    opt = lambda k, d=None: args[args.index(k) + 1] if k in args else d
+    lex = json.load(open(opt('--lex'))) if opt('--lex') else []
+    if lex:
+        fails = collections.Counter(); rows = []
+        for l in lex:
+            bad = shape(l['notes'])
+            for x in bad: fails[x] += 1
+            if bad: rows.append((l['id'], bad, len(l['notes']), l['len']))
+        print(f"calibration on the lick book: {len(lex) - len(rows)} of {len(lex)} pass the shape gates; fails by gate {dict(fails)}")
+        for r in rows: print('   ', r)
+    allp = []
+    for f in sorted(os.listdir(root)):
+        if not f.endswith('_solo.jams'): continue
+        player, rest = f[:-5].split('_', 1); sty = ''.join(c for c in rest.split('-')[0] if not c.isdigit())
+        allp += vet_take(os.path.join(root, f), STY.get(sty, sty), player, f[:-5])
+    order = ['size', 'clean', 'grid', 'speed', 'hand', 'shape', 'harmony', 'ending']
+    left = allp; print(f"\nfunnel: {len(allp)} phrases of 3 notes or more")
+    for gate in order:
+        nxt = [p for p in left if gate not in p['bad']]; print(f"  {gate:8} removes {len(left) - nxt.__len__():4}  leaves {len(nxt)}"); left = nxt
+    left.sort(key=lambda p: (-p['score'], p['err']))
+    lexk = [key_of(l['notes']) for l in lex]; kept = []
+    for p in left:
+        k = key_of(p['notes'])
+        if any(close(k, key_of(q['notes'])) for q in kept) or any(close(k, x) for x in lexk): continue
+        kept.append(p)
+    print(f"  distinct removes {len(left) - len(kept):4}  leaves {len(kept)}")
+    by = collections.Counter(p['style'] for p in kept); hi = [p for p in kept if p['score'] >= 6]
+    print('  survivors by style', dict(by), '| by player', dict(collections.Counter(p['player'] for p in kept)))
+    print(f"  scoring 6 or more: {len(hi)}", dict(collections.Counter(p['style'] for p in hi)), '| score spread', dict(sorted(collections.Counter(int(p['score']) for p in kept).items())))
+    top = int(opt('--top', 0))
+    for p in hi[:top]:
+        deg, beats = notation(p['notes'])
+        print(f"   {p['score']:.0f}  {p['style']:6} {p['take']:22} @{p['t']:6.1f}s  {deg}   beats {beats}   [{', '.join(p['why'])}]")
+    if opt('--out'): json.dump({'survivors': kept}, open(opt('--out'), 'w'))

@@ -1,0 +1,74 @@
+"""First view (defaults v1, 1 Dec 2026): a visit starts on the most basic view of the scale.
+- A brand-new profile opens on the Fretboard's Neck: the whole neck from the nut, Show Scale, Labels Notes, Boxes Off,
+  C major, and the tip says what a tap does there (not the box-in-front tip).
+- A returning player who left a box in front, Boxes on Map, Degree colours and the chord row on, and Labels on Degrees,
+  opens a NEW visit on the whole neck, Scale, Boxes Off, no chord row, still on Degrees (a preference), still in the key
+  they chose.
+- Inside the visit nothing resets: a reload (Sound quality reloads the app) keeps the box in front.
+- A link that names a view still opens it on a new visit (#/fretboard/shapes?box=E).
+- Keys › Modes opens on Same root.
+Usage: python3 -I first_view.py.txt <tests dir> <app dir>"""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; fails = []
+def check(msg, ok, got=None):
+    print(("  ok   " if ok else "  FAIL ") + msg + ("" if ok else f"  got {got}"))
+    ok or fails.append(msg)
+# what the Neck shows: its toolbar keys print their values; the position bar's All is pressed for the whole neck
+STATE = """() => { const v = (k) => { const b = document.querySelector('[data-k="' + k + '"]'); return b ? b.textContent.replace(/\\s+/g, '').trim() : null; }; // the key's label and value, run together: "ShowScale"
+  const all = document.querySelector('[data-k="at-box-all"]');
+  const sc = [...document.querySelectorAll('.udf-board .udf-scroller')].find((e) => e.offsetWidth);
+  return { hash: location.hash, all: all ? all.getAttribute('aria-pressed') : null, view: v('at-nb-view'), show: v('at-nb-show'), labels: v('at-nb-labels'), boxes: v('at-nb-boxes'),
+    key: document.body.innerText.slice(0, 200).match(/[A-G][♯♭#b]? (major|minor)/)?.[0] || null,
+    hint: [...document.querySelectorAll('.iv-hint')].filter((h) => h.offsetWidth).map((h) => h.dataset.k), scroll: sc ? Math.round(sc.scrollLeft) : null } }"""
+def ctxof(b, init=""):
+    c = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    c.route("**/*", H.router(app, None)); c.add_init_script(H.NO_TOUR + init); return c
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME)
+    errs = []
+    # 1. a new profile
+    c = ctxof(b); pg = c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    pg.goto(H.BASE + "index.html", wait_until="load"); pg.wait_for_timeout(3500)
+    s = pg.evaluate(STATE); print("  new profile:", s)
+    check("a new profile opens on the whole neck", s["all"] == "true", s)
+    check("Show Scale, Labels Notes, Boxes Off, C major", s["show"] == "ShowScale" and s["labels"] == "LabelsNotes" and s["boxes"] == "BoxesOff" and s["key"] == "C major", s)
+    check("from the nut", (s["scroll"] or 0) < 40, s["scroll"])
+    check("the tip is the whole neck's (tap a note), not the slide tip", "hint-neck-all" in s["hint"] and "hint-neck5" not in s["hint"], s["hint"])
+    # 2. leave it busy, through the toolbar: Labels Degrees, Degree colours, Boxes Map on the whole neck; then a box in
+    #    front in E minor (a Library-style link)
+    for k in ("at-nb-labels:degrees", "at-nb-show:degs", "at-nb-boxes:map"):
+        pg.evaluate("(k) => document.querySelector('[data-k=\"' + k + '\"]').click()", k); pg.wait_for_timeout(500)
+    s = pg.evaluate(STATE); check("the toolbar took the busy settings", s["labels"] == "LabelsDegrees" and s["boxes"] == "BoxesMap", s)
+    pg.evaluate("location.hash='#/fretboard/shapes?box=E&key=E&scale=minor'"); pg.wait_for_timeout(2500)
+    pg.reload(wait_until="load"); pg.wait_for_timeout(3500)
+    s = pg.evaluate(STATE); print("  reload inside the visit:", s)
+    check("a reload inside the visit keeps the box in front", s["all"] == "false", s)
+    pg.close()
+    # 3. a new visit (a new tab: a new session) on the same profile
+    pg = c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    pg.goto(H.BASE + "index.html", wait_until="load"); pg.wait_for_timeout(3500)
+    s = pg.evaluate(STATE); print("  new visit:", s)
+    check("a new visit opens on the whole neck", s["all"] == "true", s)
+    check("Show back to Scale, Boxes Off", s["show"] == "ShowScale" and s["boxes"] == "BoxesOff", s)
+    check("Labels kept as a preference (Degrees)", s["labels"] == "LabelsDegrees", s)
+    check("the key the player chose is kept (E minor)", s["key"] == "E minor", s)
+    check("the slide tip is not shown on the whole neck", "hint-neck5" not in s["hint"], s["hint"])
+    check("from the nut", (s["scroll"] or 0) < 40, s["scroll"])
+    pg.close()
+    # 4. a link that names a view wins on a new visit
+    pg = c.new_page(); pg.goto(H.BASE + "index.html#/fretboard/shapes?box=G", wait_until="load"); pg.wait_for_timeout(3500)
+    s = pg.evaluate(STATE)
+    check("a link to a box opens that box on a new visit", s["all"] == "false", s)
+    pg.close(); c.close()
+    # 5. Modes opens on Same root (a new profile, and a store from before v2)
+    for init, name in (("", "new profile"), ("try{localStorage.setItem('iv-modal-slide-rule', JSON.stringify({view:'relative', tonic:0}))}catch(e){}", "store from before")):
+        c = ctxof(b, init); pg = c.new_page(); pg.goto(H.BASE + "index.html#/fretboard/modes", wait_until="load"); pg.wait_for_timeout(3500)
+        on = pg.evaluate("[...document.querySelectorAll('[data-r=view] [aria-checked=true], .ivsr-bar [aria-pressed=true], .ivsr-bar [aria-checked=true]')].map((b) => b.textContent.trim())")
+        check(f"Modes opens on Same root ({name})", "Same root" in on, on)
+        c.close()
+    check("no page errors", not errs, errs)
+    b.close()
+print("FIRST_VIEW " + ("FAIL " + "; ".join(fails) if fails else "PASS"))
+sys.exit(1 if fails else 0)

@@ -1,0 +1,30 @@
+name: tests
+# The app's own fast checks on every push. The full fast tier needs every recording present;
+# run it by hand with "Run workflow" and tier = full.
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      tier:
+        description: "quick (default) or full"
+        default: quick
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Install Playwright
+        run: pip install playwright pillow numpy
+      - name: Check the site builds
+        run: bash tools/site.sh
+      - name: Quick checks
+        if: ${{ github.event_name == 'push' || inputs.tier != 'full' }}
+        run: python3 -I dev/tests/run_all.py.txt smoke glow_lint depth_lint nav_grammar tokens_gate cascade_gate first_view desktop press
+      - name: Full fast tier
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.tier == 'full' }}
+        run: python3 -I dev/tests/run_all.py.txt

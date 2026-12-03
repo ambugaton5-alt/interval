@@ -1,0 +1,6 @@
+
+/* the nut: printed, a thick-thin rule with a screen tone between (Set D) */
+.iv .udf-nutp { fill: var(--udf-ink); stroke: none; }
+.iv .udf-nutp.is-tone { fill-opacity: .2; }
+.iv .udf-l-frets:has(> .udf-nutblock) > .udf-nut { stroke-opacity: 0; }
+@media (prefers-contrast: more) { .iv .udf-nutp.is-tone { fill-opacity: .3; } }

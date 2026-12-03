@@ -1,0 +1,13 @@
+import sys, base64, numpy as np, json
+from playwright.sync_api import sync_playwright
+def run(port, job):
+    with sync_playwright() as p:
+        b=p.chromium.launch(executable_path="/usr/bin/google-chrome"); pg=b.new_page(); errs=[]
+        pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+        pg.goto(f"http://127.0.0.1:{port}/ident.html"); r=pg.evaluate("(j)=>window.ident(j)", job); b.close()
+        if errs: print(errs)
+        return np.frombuffer(base64.b64decode(r), dtype=np.float32)
+for job in [{"inst":"lead","tone":"lead"},{"inst":"clean","tone":"clean"},{"inst":"lead","tone":"lead","amp":"modelled"},{"inst":"piano","tone":""},{"inst":"nylon","tone":"nylon"}]:
+    a=run(8817, dict(job)); bb=run(8811, dict(job))
+    d=np.abs(a-bb); pk=np.abs(a).max()
+    print(json.dumps(job), f"peak={20*np.log10(pk):.1f} dBFS  max diff={20*np.log10(d.max()+1e-30):.1f} dBFS  identical={bool(d.max()==0)}  diff samples={int((d>0).sum())}")

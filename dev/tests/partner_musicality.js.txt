@@ -1,0 +1,118 @@
+// Musicality scorecard over many partner turns, per style: node musicality.js <partner.js> [persona,...] [--json]
+// Phrase shape (rest share, longest unbroken run in seconds, units per turn), melodic grammar (steps, big leaps,
+// post-skip reversal, range), harmony (chord tones on the beat), development (longest run of developments, turns that
+// open like one of the last two), ornament load (bends per turn, vibrato share), timing randomness (ms) and idiom counts.
+const path = process.argv[2]; require(path);
+const { Brain } = globalThis.IVPartner;
+const mod = (a, n) => ((a % n) + n) % n;
+const args = process.argv.slice(3), asJson = args.includes('--json');
+// quality v1: --deep[=N] scores the deep partner (N answers weighed per turn, 24 by default); --you has a player trade with it
+const deepArg = args.find((a) => a.startsWith('--deep')), DEEP = deepArg ? +(deepArg.split('=')[1] || 24) : 0, YOU = args.includes('--you');
+const TUNES = {
+  blues: [['I7','IV7','I7','I7','IV7','IV7','I7','I7','V7','IV7','I7','V7'], 'major', 9, 96, 'shuffle'],
+  jazzblues: [['I7','IV7','I7','vm7,I7','IV7','#ivo7','I7','VI7','ii7','V7','I7','V7'], 'major', 0, 132, 'swing'],
+  iiVI: [['ii7','V7','Imaj7','Imaj7','ii7','V7','Imaj7','VI7'], 'major', 7, 120, 'swing'],
+  pop: [['I','V','vi','IV'], 'major', 2, 100, 'straight'],
+  minor: [['i7','i7','iv7','v7'], 'minor', 4, 110, 'straight'],
+  dorian: [['i7','IV7','i7','IV7'], 'dorian', 2, 100, 'straight16'],
+  bossa: [['Imaj7','VI7','ii7','V7'], 'major', 5, 120, 'straight'],
+  rock: [['I','bVII','IV','I'], 'mixolydian', 4, 120, 'straight'],
+};
+const STYLE_TUNES = { blues: ['blues', 'minor'], jazz: ['jazzblues', 'iiVI'], rock: ['rock', 'blues'], metal: ['minor', 'rock'], funk: ['dorian', 'blues'], soul: ['pop', 'blues'], latin: ['bossa', 'iiVI'], folk: ['pop', 'rock'], country: ['pop', 'blues'], pop: ['pop', 'minor'], classical: ['pop', 'minor'], ambient: ['pop', 'dorian'] };
+const pers = (args.find((a) => !a.startsWith('--')) || Object.keys(Brain.PERSONAS).join(',')).split(',');
+const out = {};
+for (const pid of pers) {
+  const per = Brain.PERSONAS[pid], inst = Brain.INSTRUMENTS[per.inst];
+  const A = { turns: 0, notes: 0, dur: 0, sounding: 0, maxRun: [], units: 0, strong: 0, strongCT: 0, ints: 0, steps: 0, leaps: 0, skips: 0, psr: 0, range: [], rep: 0, bends: 0, vibs: 0, slides: 0, dtDev: [], devRun: 0, devMax: 0, sameOpen: 0, offStart: 0, sync16: 0, on16: 0, stacc: 0, longNotes: 0, lex: 0 };
+  for (const tk of STYLE_TUNES[pid]) {
+    const [tokens, mode, tonicPc, tempo, feel] = TUNES[tk];
+    const chart = Brain.buildChart({ tokens, mode, tonicPc });
+    const bandStyle = feel === 'shuffle' ? { sub: 3 } : feel === 'swing' ? { swing: 2, swingUnit: 8 } : feel === 'straight16' ? {} : {};
+    for (let seed = 1; seed <= 10; seed++) for (const cx of [2, 3, 4]) {
+      const P = Brain.Partner({ chart, per, inst, set: { complexity: cx, busy: 3, register: 'mid', dynamics: 'natural', feel: 'natural', swing: 'match' }, roles: 'trade', turnBars: 2, tempo, bandStyle, seed: seed * 97 + cx, ...(DEEP ? { candidates: DEEP } : {}) });
+      const spb = 60 / tempo;
+      // --you: a second player (another partner, its own seed) trades with it, so the scorecard can say how well it answers
+      const Y = YOU ? Brain.Partner({ chart, per, inst, set: { complexity: 3, busy: 3, register: 'mid', dynamics: 'natural', feel: 'natural', swing: 'match' }, roles: 'trade', turnBars: 2, tempo, bandStyle, seed: seed * 131 + cx + 7 }) : null;
+      const opens = [];
+      let chain = 0;
+      for (let t = 0; t < 12; t++) {
+        const beats = 2 * chart.bpb;
+        const turn = { start: t * beats * 2, beats, idx: t, owner: 'partner' };
+        let heard = null;
+        if (Y) { const yt = { start: turn.start - beats, beats, idx: t, owner: 'you' }; if (yt.start >= 0) { const y = Y.plan(yt, null); heard = P.hear(y.notes.filter((n) => n.b < beats).map((n) => ({ beat: n.b, midi: n.midi })), yt); } }
+        const r = P.plan(turn, heard);
+        if (heard && heard.n >= 2 && r.notes.length >= 2) {
+          const g = (b) => Math.round(b * 12), U = new Set(heard.rhythm.map((x) => g(x.b))), Pn = new Set(r.notes.filter((n) => n.b < beats).map((n) => g(n.b)));
+          let both = 0; for (const x of Pn) if (U.has(x)) both++;
+          A.echo = (A.echo || 0) + both / Math.max(1, U.size + Pn.size - both);
+          const k = Math.min(heard.pitches.length, r.notes.length) - 1; let same = 0, cnt = 0;
+          for (let i = 0; i < k; i++) { const a = heard.pitches[i + 1] - heard.pitches[i], b = r.notes[i + 1].midi - r.notes[i].midi; if (!a && !b) continue; cnt++; if (Math.sign(a) === Math.sign(b)) same++; }
+          const ag = cnt ? same / cnt : 0.5; A.contour = (A.contour || 0) + Math.max(ag, 1 - ag);
+          A.pick = (A.pick || 0) + (Math.abs(r.notes[0].midi - heard.pitches[heard.pitches.length - 1]) <= 5 ? 1 : 0);
+          A.answered = (A.answered || 0) + 1;
+        }
+        const ns = r.notes.filter((n) => n.b < beats + 0.01);
+        A.turns++;
+        if (r.meta.lex) A.lex++;
+        if (/Own$|^sideslip$|^recall$|^aab$/.test(r.meta.rel)) { chain++; A.devMax = Math.max(A.devMax, chain); } else chain = 0;
+        if (!ns.length) continue;
+        A.dur += beats * spb;
+        // sounding time and unbroken runs (a gap of half a beat or more breaks a run)
+        let runStart = ns[0].b, runEnd = ns[0].b + ns[0].d, units = 1, maxRun = 0;
+        for (let i = 0; i < ns.length; i++) {
+          const n = ns[i];
+          A.sounding += Math.min(n.len || n.d, n.d) * spb;
+          if (i) { if (n.b - (ns[i - 1].b + (ns[i - 1].len || ns[i - 1].d)) >= 0.5) { maxRun = Math.max(maxRun, runEnd - runStart); runStart = n.b; units++; } }
+          runEnd = n.b + n.d;
+        }
+        maxRun = Math.max(maxRun, runEnd - runStart);
+        A.maxRun.push(maxRun * spb); A.units += units;
+        if (Math.abs(ns[0].b - Math.round(ns[0].b)) > 1e-6) A.offStart++;
+        let lo = 99, hi = 0;
+        const iv = [];
+        ns.forEach((n, i) => {
+          A.notes++;
+          lo = Math.min(lo, n.midi); hi = Math.max(hi, n.midi);
+          const onBeat = Math.abs(n.b - Math.round(n.b)) < 1e-6;
+          if (onBeat) { A.strong++; const ch = chart.at(turn.start + n.b); if (ch.toneSet.has(mod(n.midi - chart.tonicPc, 12))) A.strongCT++; }
+          const q = mod(Math.round(n.b * 4), 4); if (!n.trip) { A.on16++; if (q === 1 || q === 3) A.sync16++; }
+          if (n.orn && n.orn.bendFrom) A.bends++;
+          if (n.orn && n.orn.vib) A.vibs++;
+          if (n.orn && n.orn.slideFrom) A.slides++;
+          if ((n.len || n.d) < n.d * 0.6) A.stacc++;
+          if (n.d * spb >= 0.6) A.longNotes++;
+          A.dtDev.push(n.dt * 1000);
+          if (i) { const d = n.midi - ns[i - 1].midi; iv.push(d); }
+        });
+        A.range.push(hi - lo);
+        iv.forEach((d, i) => {
+          if (d === 0) { A.rep++; return; }
+          A.ints++;
+          if (Math.abs(d) <= 2) A.steps++;
+          if (Math.abs(d) <= 3) A.near3 = (A.near3 || 0) + 1;
+          if (Math.abs(d) > 7) A.leaps++;
+          if (Math.abs(d) >= 5 && i + 1 < iv.length && iv[i + 1] !== 0) { A.skips++; if (Math.sign(iv[i + 1]) !== Math.sign(d)) A.psr++; }
+        });
+        const open = iv.slice(0, 4).join(',');
+        if (iv.length >= 4 && opens.slice(-2).includes(open) && (r.meta.rel === 'new' || r.meta.rel === 'continue')) A.sameOpen++;
+        opens.push(open);
+      }
+    }
+  }
+  const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
+  const sd = (a) => { const m = a.reduce((x, y) => x + y, 0) / Math.max(1, a.length); return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / Math.max(1, a.length)); };
+  const pc = (x, y) => Math.round((100 * x) / Math.max(1, y));
+  out[pid] = {
+    'notes/s': +(A.notes / Math.max(1, A.dur)).toFixed(1), 'sound%': pc(A.sounding, A.dur), 'run(s)': +med(A.maxRun).toFixed(1), 'run90(s)': +[...A.maxRun].sort((a, b) => a - b)[Math.floor(A.maxRun.length * 0.9)].toFixed(1),
+    'units': +(A.units / A.turns).toFixed(1), 'CT@beat%': pc(A.strongCT, A.strong), 'steps%': pc(A.steps, A.ints), '≤3st%': pc(A.near3 || 0, A.ints), 'leap>7%': pc(A.leaps, A.ints), 'PSR%': pc(A.psr, A.skips),
+    'range': med(A.range), 'rep%': pc(A.rep, A.notes), 'bend/turn': +(A.bends / A.turns).toFixed(2), 'vib%': pc(A.vibs, A.notes), 'slide/t': +(A.slides / A.turns).toFixed(2),
+    'jitterSD': +sd(A.dtDev).toFixed(1), 'devMax': A.devMax, 'sameOpen%': pc(A.sameOpen, A.turns), 'offStart%': pc(A.offStart, A.turns), 'sync16%': pc(A.sync16, A.on16), 'stacc%': pc(A.stacc, A.notes), 'lick%': pc(A.lex, A.turns),
+    ...(YOU ? { 'echoR%': pc(A.echo || 0, A.answered || 1), 'contour%': pc(A.contour || 0, A.answered || 1), 'pickup%': pc(A.pick || 0, A.answered || 1) } : {}),
+  };
+}
+if (asJson) console.log(JSON.stringify(out));
+else {
+  const cols = Object.keys(out[pers[0]]);
+  console.log('style'.padEnd(10) + cols.map((c) => c.padStart(9)).join(''));
+  for (const p of pers) console.log(p.padEnd(10) + cols.map((c) => String(out[p][c]).padStart(9)).join(''));
+}

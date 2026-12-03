@@ -1,0 +1,35 @@
+"""Inventory: screenshot every route and meaningful state. usage: inventory.py tests build outdir [phone|desktop] [light|dark] [only,comma]"""
+import sys, json, os, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app, out, dev, theme = sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
+only = set(sys.argv[6].split(",")) if len(sys.argv) > 6 and sys.argv[6] else None
+os.makedirs(out, exist_ok=True)
+CLICK = "(re)=>{const a=[...document.querySelectorAll('button,a,[role=tab],summary')].filter(e=>e.getBoundingClientRect().height>0).find(x=>new RegExp(re,'i').test((x.getAttribute('aria-label')||'')+' '+x.textContent)); if(a){a.click(); return true} return false}"
+STATES = [
+ ("01-map", "#/fretboard/map", None), ("02-intervals", "#/fretboard/intervals", None), ("03-modes", "#/fretboard/modes", None),
+ ("04-keys", "#/fretboard/keys", None), ("05-chords", "#/fretboard/chords", None), ("06-lenses", "#/fretboard/lenses", None),
+ ("07-compare", "#/fretboard/compare", None), ("08-build", "#/fretboard/build", None),
+ ("09-library", "#/library", None), ("10-lesson", "#/library/B03", None), ("11-article", "#/library/E07", None),
+ ("12-practice", "#/practice", None), ("13-drill", "#/practice/find-note?level=1", None), ("14-callanswer", "#/practice", "call and answer"),
+ ("15-jam", "#/jam", None), ("16-jamsong", "#/jam/song", None),
+ ("17-settings", "#/fretboard/map", "^settings"), ("18-find", "#/fretboard/map", "find"), ("19-keypicker", "#/fretboard/map", "^key:"),
+]
+prefs = {"spacing": "compressed", "haptics": "on", "doctrine": 1, "theme": theme}
+init = H.NO_TOUR + f";try{{localStorage.setItem('interval.prefs.v1',{json.dumps(json.dumps(prefs))})}}catch(e){{}}"
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    ctx = H.phone(b, app, init=init) if dev == "phone" else H.desktop(b, app, init=init)
+    page = ctx.new_page()
+    page.goto(H.BASE + "index.html#/fretboard", wait_until="load"); page.wait_for_timeout(3500)
+    for name, route, act in STATES:
+        if only and name not in only: continue
+        page.keyboard.press("Escape"); page.wait_for_timeout(150)
+        page.evaluate(f"location.hash={json.dumps(route)}"); page.wait_for_timeout(1700)
+        page.evaluate("window.scrollTo(0,0)")
+        if act:
+            ok = page.evaluate(CLICK, act); page.wait_for_timeout(1500)
+            if not ok: print("  no control for", name)
+        page.screenshot(path=f"{out}/{dev}-{theme}-{name}.png", full_page=(act is None))
+        print("shot", name)
+    b.close()

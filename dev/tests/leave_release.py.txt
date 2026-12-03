@@ -1,0 +1,70 @@
+"""Leave release v1: leaving a place lets the music go over about a beat instead of cutting it.
+
+    python3 -I leave_release.py <tests dir> <app dir>
+
+An example plays (a held chord, through the band engine, as lesson figures do); then the app moves to another place.
+  - the engine is told to retire with a fade of a beat (250-600 ms), and nothing cuts that fade short (no shorter
+    retire follows while it runs);
+  - measured at the engine's output: a tenth of a second after leaving, it is still sounding (it used to be gone
+    within 60 ms); six tenths after, it is silent;
+  - a note merely left ringing from the neck (nothing playing) keeps its own decay when you leave, as before.
+"""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; fails = []
+
+def check(what, cond, detail=""):
+    print(f"  {'ok  ' if cond else 'FAIL'} {what}" + (f"  {detail}" if detail else ""))
+    if not cond: fails.append(what)
+
+TAP = r"""()=>{const sc=document.querySelector('.udf-board .udf-scroller'); const c=sc&&sc.querySelector('.udf-cell[data-s="1"][data-f="3"]'); if(!c) return false;
+  const r=c.getBoundingClientRect(); const o={bubbles:true,clientX:r.x+r.width/2,clientY:r.y+r.height/2,pointerId:9,isPrimary:true,pointerType:'touch'};
+  c.dispatchEvent(new PointerEvent('pointerdown',o)); c.dispatchEvent(new PointerEvent('pointerup',o)); return true}"""
+WATCH = r"""()=>{const B=window.IntervalBand, tr=B&&B.transport; if(!tr||!tr.node||!tr.ctx) return false;
+  window.__posts=[]; if(!tr.__wrapped){ const post=tr.post.bind(tr); tr.post=(m,...a)=>{ window.__posts.push({t:performance.now(), type:m&&m.type, fade:m&&m.fade}); return post(m,...a)}; tr.__wrapped=true }
+  const an=tr.ctx.createAnalyser(); an.fftSize=1024; try{ tr.node.connect(an,0) }catch(e){ tr.node.connect(an) } window.__an=an; window.__buf=new Float32Array(an.fftSize); return true}"""
+RMS = "()=>{window.__an.getFloatTimeDomainData(window.__buf); let s=0; for(const v of window.__buf) s+=v*v; return Math.sqrt(s/window.__buf.length)}"
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    ctx = H.phone(b, app); page = ctx.new_page()
+    errs = []; page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    page.goto(H.BASE + "index.html#/fretboard/map", wait_until="load"); page.wait_for_timeout(3000)
+    page.evaluate(TAP); page.wait_for_timeout(2500)  # the first touch wakes the engine
+    ok = page.evaluate(WATCH)
+    check("the band engine is running", ok)
+    if ok:
+        # a note left ringing from the neck: nothing is playing, so leaving keeps its own decay
+        page.evaluate(TAP); page.wait_for_timeout(150); page.evaluate("()=>{window.__posts=[]}")
+        page.evaluate("location.hash='#/library'"); page.wait_for_timeout(300)
+        moved = page.evaluate("()=>window.__posts.filter(x=>x.type==='retire')")
+        check("a note left ringing keeps its own decay when you leave", not moved, json.dumps(moved))
+        page.evaluate("location.hash='#/fretboard/map'"); page.wait_for_timeout(2500)
+        # an example playing: a long chord at 100 bpm (a beat is 600 ms)
+        page.evaluate("()=>window.interval.audio.playScore([{at:0, midis:[48,55,60,64], len:12}], {tempo:100, owner:'Example', label:'test'})")
+        page.wait_for_timeout(700)
+        before = page.evaluate(RMS)
+        # sample the engine's level from the moment of leaving (the sampler runs on its own timer, off the page's work)
+        page.evaluate("()=>{window.__lv=[]; window.__lvT=setInterval(()=>{ window.__an.getFloatTimeDomainData(window.__buf); let s=0; for(const v of window.__buf) s+=v*v; window.__lv.push([performance.now(), Math.sqrt(s/window.__buf.length)]) }, 10)}")
+        page.evaluate("()=>{window.__posts=[]; window.__t0=performance.now(); location.hash='#/library'}")
+        page.wait_for_timeout(1300); page.evaluate("()=>clearInterval(window.__lvT)")
+        posts = page.evaluate("()=>window.__posts.map(x=>({type:x.type, fade:x.fade, at:Math.round(x.t-window.__t0)}))")
+        retires = [x for x in posts if x["type"] == "retire"]
+        lv = page.evaluate("()=>window.__lv.map(([t,v])=>[Math.round(t-window.__t0), v])")
+        t_r = retires[0]["at"] if retires else 0
+        def level(at):  # the sample nearest that moment (the sampler shares the page's thread, so it has gaps)
+            return min(lv, key=lambda x: abs(x[0] - at))[1] if lv else 0.0
+        at100, at700 = level(t_r + 100), level(t_r + 700)
+        print("  posts:", json.dumps(retires), f"rms before {before:.4f}, retire+100ms {at100:.4f}, retire+700ms {at700:.4f}")
+        check("the fade starts the moment you leave (before the new place draws)", bool(retires) and retires[0]["at"] < 80, json.dumps(retires[:1]))
+        check("the engine retires the music with a fade of about a beat", bool(retires) and 250 <= (retires[0]["fade"] or 0) <= 600, json.dumps(retires[:1]))
+        check("nothing cuts the fade short", all((x["fade"] or 0) >= 250 for x in retires), json.dumps(retires))
+        if before > 1e-4:
+            check("a tenth of a second into the release, it is still sounding", at100 > before * 0.08, f"{at100:.4f} of {before:.4f}")
+            check("seven tenths of a second into it, it is silent", at700 < before * 0.05, f"{at700:.4f} of {before:.4f}")
+        else:
+            print("  (no audible output from the engine here; level checks skipped)")
+    check("no page errors", not errs, json.dumps(errs))
+    b.close()
+print("LEAVE RELEASE", "PASS" if not fails else "FAIL")

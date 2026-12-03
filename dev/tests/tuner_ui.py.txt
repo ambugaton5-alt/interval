@@ -1,0 +1,66 @@
+"""The tuner in the real app, with Chrome's fake microphone (dev/design/TUNER.md).
+Usage: tuner_ui.py <tests dir> <app dir> <wav> <scenario> <shots dir> [dark] [w h]
+Make the WAVs first: tuner_wav.py e2_flat.wav E2 -14 ; tuner_wav.py a2_on.wav A2 1 ; tuner_wav.py d3_di.wav D3 -5 stereo
+Scenarios and pass bars:
+  flat  E2 -14 c (mono)      string 0, cents -14 +-2, says "Tune up"
+  on    A2 +1 c (mono)       in tune, string 5 gets its tick, names the next string
+  di    D3 -5 c on input 2   the fake device renamed "MiniFuse 2" is chosen, Auto routes input 2, cents -5 +-2
+  ear   By ear               a string tap auditions its note; choosing Drop D in the picker retunes the app
+Always: closing the sheet ends every microphone track."""
+import sys, json, time, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app, wav, scen, out = sys.argv[2:6]
+dark = len(sys.argv) > 6 and sys.argv[6] == 'dark'
+w, h = (int(sys.argv[7]), int(sys.argv[8])) if len(sys.argv) > 8 else (390, 844)
+RENAME = """(() => { const md = navigator.mediaDevices; if (!md) return; const en = md.enumerateDevices.bind(md);
+  md.enumerateDevices = async () => (await en()).map(d => d.kind === 'audioinput' && /Fake Audio Input 1/.test(d.label)
+    ? ({ deviceId: d.deviceId, groupId: d.groupId + 'x', kind: d.kind, label: 'MiniFuse 2 (1c75:0288)', toJSON(){return this} }) : d);
+  const gum = md.getUserMedia.bind(md); window.__streams = [];
+  md.getUserMedia = async (c) => { const s = await gum(c); window.__streams.push(s); return s; }; })();"""
+errs = []; res = {}
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream",
+        f"--use-file-for-fake-audio-capture={wav}", "--autoplay-policy=no-user-gesture-required", "--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
+    ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, is_mobile=w < 900, has_touch=w < 900, color_scheme="dark" if dark else "light")
+    ctx.grant_permissions(["microphone"], origin=H.BASE.rstrip('/'))
+    ctx.route("**/*", H.router(app)); ctx.add_init_script(H.NO_TOUR + RENAME)
+    page = ctx.new_page(); page.on("pageerror", lambda e: errs.append(str(e)[:300]))
+    page.on("console", lambda m: m.type in ("error", "warning") and not any(x in m.text for x in ("Failed to load resource", "GL Driver", "GPU stall", "WebGL")) and errs.append(m.text[:300]))
+    page.goto(H.BASE + "index.html#/practice", wait_until="load"); page.wait_for_timeout(2500)
+    st = lambda: page.evaluate("window.IntervalTuner && JSON.parse(JSON.stringify(window.IntervalTuner.state()))")
+    def shot(name): page.screenshot(path=f"{out}/{name}{'_n' if dark else ''}{'' if w == 390 else f'_{w}'}.png")
+    page.click('[data-k="tuner"]'); page.wait_for_selector('dialog.ivtn[open]', timeout=8000)
+    page.wait_for_function("window.IntervalTuner && window.IntervalTuner.state().mic === 'live'", timeout=8000)
+    if scen in ('flat', 'on', 'di'):
+        page.wait_for_function("(() => { const r = window.IntervalTuner.state().reading; return r && r.live && r.steady })()", timeout=12000)
+        page.wait_for_timeout(900 if scen != 'on' else 2500)
+        res['state'] = st(); res['say'] = page.inner_text('.ivtn-say'); res['det'] = page.inner_text('.ivtn-det'); res['cap'] = page.inner_text('.ivtn-cap')
+        res['tickKeys'] = page.evaluate("[...document.querySelectorAll('.ivtn-key.is-tuned')].map(k => k.getAttribute('aria-label'))")
+        res['input'] = page.inner_text('.ivtn-input') if page.is_visible('.ivtn-input') else None
+        shot('tuner_' + scen)
+    if scen == 'ear':
+        page.evaluate("() => { window.__aud = []; const a = window.interval.audio, f = a.audition.bind(a); a.audition = (m, o) => { window.__aud.push(m); return f(m, o); }; }")
+        page.click('.ivtn-top [role=radio][data-v=ear]'); page.wait_for_timeout(500)
+        res['afterModeMic'] = st()['mic']; res['tracksLive'] = page.evaluate("window.__streams.flatMap(s => s.getTracks()).filter(t => t.readyState === 'live').length")
+        page.click('.ivtn-key >> nth=1'); page.wait_for_timeout(400)
+        res['auditioned'] = page.evaluate("window.__aud"); res['say'] = page.inner_text('.ivtn-say'); res['cap'] = page.inner_text('.ivtn-cap')
+        shot('tuner_ear')
+        page.click('.ivtn-tuning'); page.wait_for_timeout(400); shot('tuner_tunings')
+        page.click('.ivtn-tun >> nth=1'); page.wait_for_timeout(600)
+        res['tuningAfter'] = page.evaluate("window.interval.context.get().tuning"); res['keys'] = page.evaluate("[...document.querySelectorAll('.ivtn-key')].map(k=>k.getAttribute('aria-label'))")
+        page.evaluate("window.interval.context.set({tuning:'standard'})")
+    page.keyboard.press('Escape'); page.wait_for_timeout(500)
+    res['closed'] = not page.is_visible('dialog.ivtn[open]'); res['micAfterClose'] = st()['mic']
+    res['tracksLiveAfterClose'] = page.evaluate("window.__streams.flatMap(s => s.getTracks()).filter(t => t.readyState === 'live').length")
+    b.close()
+print(json.dumps(res, indent=1, ensure_ascii=False))
+errs = [e for e in errs if 'audio 404' not in e and 'inst audio' not in e]  # samples are not in a source checkout
+r = (res.get('state') or {}).get('reading') or {}
+checks = {'closing ends the microphone': res.get('tracksLiveAfterClose') == 0 and res.get('micAfterClose') == 'off', 'no page errors': not errs}
+if scen == 'flat': checks.update({'string 6': r.get('string') == 0, 'cents -14 +-2': abs((r.get('cents') or 99) + 14) <= 2, 'says Tune up': res.get('say') == 'Tune up'})
+if scen == 'on': checks.update({'in tune': r.get('inTune') is True, 'tick on string 5': res.get('tickKeys') == ['String 5, A2, in tune'], 'names the next string': (res.get('det') or '').startswith('Next: string')})
+if scen == 'di': checks.update({'MiniFuse chosen': (res['state'].get('input') or {}).get('label') == 'MiniFuse 2', 'Auto routes input 2': (res['state'].get('input') or {}).get('ch') == 1, 'cents -5 +-2': abs((r.get('cents') or 99) + 5) <= 2})
+if scen == 'ear': checks.update({'tap auditions A2': [45] in (res.get('auditioned') or []), 'Drop D retunes the app': res.get('tuningAfter') == 'dropD' and (res.get('keys') or [''])[0].startswith('String 6, D2')})
+for k, v in checks.items(): print(('ok   ' if v else 'FAIL ') + k)
+print('errors:', errs[:8]); print('TUNER UI', 'PASS' if all(checks.values()) else 'FAIL')

@@ -1,0 +1,36 @@
+@font-face{font-family:"Interval Sans";src:url("@@FONTFILE:interval-sans-normal-4d357f0851.woff@@") format("woff");font-style:normal;font-weight:100 1000;font-display:swap}
+@font-face{font-family:"Interval Sans";src:url("@@FONTFILE:interval-sans-italic-e0b2c1c0fb.woff@@") format("woff");font-style:italic;font-weight:100 1000;font-display:swap}
+
+
+@font-face{font-family:"Interval Figures";src:url(@@FONT:interval-figures-normal-c7d498b6d9.woff@@) format("woff");font-weight:400;unicode-range:U+0030-0039;font-display:swap}
+@font-face{font-family:"Interval Figures";src:url(@@FONT:interval-figures-normal-cc3e9094ee.woff@@) format("woff");font-weight:500;unicode-range:U+0030-0039;font-display:swap}
+@font-face{font-family:"Interval Figures";src:url(@@FONT:interval-figures-normal-52e0861b3d.woff@@) format("woff");font-weight:600;unicode-range:U+0030-0039;font-display:swap}
+@font-face{font-family:"Interval Figures";src:url(@@FONT:interval-figures-normal-e875b498a7.woff@@) format("woff");font-weight:700;unicode-range:U+0030-0039;font-display:swap}
+/* iv-day-paper v1 */
+/* iv-foundation v1: canonical tokens (OKLCH source: design/palette.py) */
+.iv:not(#x), .iv .udf:not(#x), .iv .ivst:not(#x), .iv .ivst-sheet:not(#x){--c-paper:#F8F5F0;--c-surface:#FDFBF7;--c-sunken:#EFEBE5;--c-raised:#FFFEFB;--c-rule:#E3DFD9;--c-line:#C9C5BE;--c-ink:#1D283B;--c-ink-2:#484D57;--c-ink-3:#65686D;--c-root:#C54128;--c-tone:#EBBB48;--c-tone-edge:#845D00;--c-char:#215196;--c-lamp:#EB9F37;
+  --iv-paper:var(--c-paper);--iv-surface:var(--c-surface);--iv-sunken:var(--c-sunken);--iv-raised:var(--c-raised);
+  --iv-rule:var(--c-rule);--iv-line:var(--c-line);--iv-ink:var(--c-ink);--iv-ink-2:var(--c-ink-2);--iv-ink-3:var(--c-ink-3);
+  --iv-accent:var(--c-root);--iv-accent-ink:#fff;--iv-accent-soft:color-mix(in oklab, var(--c-root) 12%, transparent);
+  --iv-a:var(--c-tone);--iv-a-edge:var(--c-tone-edge);--iv-b:var(--c-char);
+  --iv-ok:var(--c-ink);--iv-warn:var(--c-ink-2);--iv-focus:var(--c-ink);
+  --udf-paper:var(--c-paper);--udf-surface:var(--c-surface);--udf-ink:var(--c-ink);--udf-ink2:var(--c-ink-2);--udf-ink3:var(--c-ink-3);
+  --udf-rule:var(--c-rule);--udf-line:var(--c-line);--udf-tonic:var(--c-root);--udf-a:var(--c-tone);--udf-a-edge:var(--c-tone-edge);
+  --udf-b:var(--c-char);--udf-focus:var(--c-ink);--udf-route:var(--c-ink-2);
+  --fw-live:var(--c-lamp);--fw-margin:var(--c-line);--fw-dia-ochre:var(--c-tone-edge);
+  --st-verse:var(--c-ink-2);--st-chorus:var(--c-ink-2);--st-bridge:var(--c-ink-2);--st-intro:var(--c-ink-2);--st-other:var(--c-ink-2);
+  --st-on-chorus:var(--c-paper);
+  --st-home:var(--c-root);--st-home-t:color-mix(in oklab, var(--c-root) 13%, var(--c-surface));
+  --st-away:var(--c-ink-3);--st-away-t:var(--c-surface);
+  --st-tens:var(--c-ink-2);--st-tens-t:color-mix(in oklab, var(--c-ink) 9%, var(--c-surface));
+  --iv-serif:"UDF Accidentals","Interval Serif",Georgia,serif;
+  --iv-sans:"UDF Accidentals","Interval Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --fw-num:"UDF Accidentals","Interval Figures","Interval Sans",system-ui,sans-serif;
+  --fw-mono:var(--fw-num);--fw-glyph:var(--iv-sans);--udf-font:var(--iv-sans);--udf-serif:var(--iv-serif);}
+.iv[data-theme=dark]:not(#x), .iv[data-theme=dark] .udf:not(#x), .iv[data-theme=dark] .ivst:not(#x), .iv[data-theme=dark] .ivst-sheet:not(#x){--c-paper:#151411;--c-surface:#1C1B18;--c-sunken:#0E0D0B;--c-raised:#22221F;--c-rule:#2D2C29;--c-line:#41403D;--c-ink:#EBE7DF;--c-ink-2:#C3BFB7;--c-ink-3:#9B9891;--c-root:#EC785B;--c-tone:#EEC765;--c-tone-edge:#EECD7E;--c-char:#9CC0F5;--c-lamp:#ECA84A}
+
+/* numbers that change never jitter; type renders with optical sizes */
+.iv:not(#x){font-optical-sizing:auto;font-synthesis-weight:none}
+.iv :is(.iv-ctxchip-key, .udf-fretnum, .udf-snum, [class*=bpm], [class*=-count], [class*=-num], .iv-kp-tempo input, .ivj-bpm, output){font-variant-numeric:tabular-nums}
+/* one focus language: an ink ring on paper, never a hue */
+.iv :focus-visible:not(#x){outline:2px solid var(--c-ink);outline-offset:2px}

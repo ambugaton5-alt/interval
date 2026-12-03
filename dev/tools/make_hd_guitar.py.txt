@@ -1,0 +1,148 @@
+"""Studio guitars (quality v2): every string-and-fret recording of the Meta Open Sound steel-string and nylon guitars.
+
+    python3 -I dev/tools/make_hd_guitar.py.txt acoustic|nylon <folder of the source .ogg files> <app dir>
+
+The standard sets (inst/acoustic, inst/nylon) keep one recording about every four frets on each string and stretch it
+over its neighbours (up to two semitones either way). The source has every fret, in three dynamics. This writes
+inst/<kind>-hd.json and inst/<kind>-hd-N.mp3 in the standard map's own format, so the engine needs nothing new:
+
+  cut       from 3 ms before the pluck (the first sample over 5% of the peak) to where the ring has fallen 60 dB,
+            between 1.5 and 5 s, with a 50 ms fade
+  level     as the standard set of the same guitar was levelled (LEVEL below): steel-string, each recording's peak at
+            one height; nylon, one gain for all, so its soft layer stays soft. Checked on the notes both sets share.
+  tune      cents measured on 0.25-1.25 s of the ring against equal temperament, stored as its correction
+  rate      48 kHz mono, the source's own rate (the studio engine runs at 48 kHz, so nothing is resampled), MP3 128k
+  zones     one note each (lo = hi = root); the lowest and highest note of a string reach as far as the standard set's
+
+It prints, for the recordings both sets share, how far this cut differs from the standard one (start, tune, peak).
+Source: https://github.com/facebookincubator/Meta-open-sound (systems/instruments/meta-steel-guitar, meta-nylon-guitar), CC0.
+"""
+import json, os, re, subprocess, sys
+import numpy as np
+
+kind, SRC, APP = sys.argv[1], sys.argv[2], sys.argv[3]
+SR, GAP, MARK = 48000, 2048, 4096
+# how the standard set was levelled, measured against its sources (so a studio note is as loud as the standard one):
+# the steel-string set has each recording's peak at one height; the nylon set has one gain for every recording (+7.47 dB there)
+LEVEL = {'acoustic': ('peak', 0.8715), 'nylon': ('gain', 10 ** (7.92 / 20))}[kind]  # +0.45 dB: what the 128k encode at 48 kHz takes off
+PART_FRAMES = int(210 * SR)  # about 3.4 MB of MP3 a part: each decodes on its own
+std = json.load(open(f'{APP}/inst/{kind}.json'))
+VS = sorted(set(z['v'] for z in std['zones']))
+BAND = {round(z['v'], 4): (z['vlo'], z['vhi']) for z in std['zones']}
+NOTE = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+STR = {'LowE': 0, 'A': 1, 'D': 2, 'G': 3, 'B': 4, 'HighE': 5}
+
+
+def dec(f, sr=SR):
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-i', f, '-f', 'f32le', '-ac', '1', '-ar', str(sr), '-'], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, dtype=np.float32).copy()
+
+
+def cents_off(x, midi):
+    """How many cents the ring is above equal temperament: the autocorrelation peak nearest the note's period. A plucked
+    string starts sharp and settles, so this reads the settled ring (0.25-1.25 s, as the standard set was measured) and
+    falls back to 0.1-0.6 s for a note that has died by then. None when neither window shows a clear period."""
+    f0 = 440 * 2 ** ((midi - 69) / 12)
+    lag0 = SR / f0
+    lo, hi = int(lag0 * 0.955), int(lag0 * 1.045) + 2  # within about 80 cents either way
+    for a, b in ((0.25, 1.25), (0.1, 0.6)):
+        seg = x[int(a * SR):int(b * SR)].astype(np.float64)
+        if len(seg) < int(0.3 * SR):
+            continue
+        seg = seg - seg.mean()
+        n = 1 << int(np.ceil(np.log2(len(seg) * 2)))
+        ac = np.fft.irfft(np.abs(np.fft.rfft(seg, n)) ** 2)[: len(seg) // 2]
+        if hi + 1 >= len(ac) or ac[0] <= 0:
+            continue
+        k = lo + int(np.argmax(ac[lo:hi]))
+        if k <= lo or k >= hi - 1 or ac[k] < 0.9 * ac[0]:
+            continue  # no clear period inside the window: noise, or a ring that is gone
+        y0, y1, y2 = ac[k - 1], ac[k], ac[k + 1]
+        d = 0.5 * (y0 - y2) / (y0 - 2 * y1 + y2) if (y0 - 2 * y1 + y2) != 0 else 0.0
+        return float(1200 * np.log2((SR / (k + max(-0.5, min(0.5, d)))) / f0))
+    return None
+
+
+def cut(x):
+    pk = float(np.abs(x).max())
+    on = int(np.argmax(np.abs(x) > 0.05 * pk))
+    start = max(0, on - int(0.003 * SR))
+    y = x[start:start + 5 * SR].copy()
+    w = int(0.02 * SR)
+    env = np.sqrt(np.convolve(y.astype(np.float64) ** 2, np.ones(w) / w, 'same'))
+    top = env.max()
+    below = np.nonzero(env[int(0.2 * SR):] < top * 1e-3)[0]
+    end = len(y) if not len(below) else int(0.2 * SR) + int(below[0])
+    end = max(int(1.5 * SR), min(len(y), end + int(0.05 * SR)))
+    y = y[:end]
+    f = min(int(0.05 * SR), len(y) // 4)
+    y[-f:] *= np.linspace(1, 0, f, dtype=np.float32)
+    g = LEVEL[1] / pk if LEVEL[0] == 'peak' else LEVEL[1]
+    return start, np.clip(y * g, -0.98, 0.98).astype(np.float32)
+
+
+recs = {}
+for f in sorted(os.listdir(SRC)):
+    m = re.match(r'INSGuitar\w+?_String(\w+?)_Vel0(\d)\w*?_([A-G])(s?)(\d)_(\d+)\.ogg$', f)
+    if not m:
+        continue
+    midi = 12 * (int(m.group(5)) + 1) + NOTE[m.group(3)] + (1 if m.group(4) else 0)
+    recs[(STR[m.group(1)], midi, int(m.group(2)))] = f
+by_str = {}
+for (s, midi, v) in recs:
+    by_str.setdefault(s, set()).add(midi)
+reach = {s: (min(z['lo'] for z in std['zones'] if z['str'] == s), max(z['hi'] for z in std['zones'] if z['str'] == s)) for s in by_str}
+
+parts, zones, cur = [], [], None
+shared = {(z['str'], z['root'], VS.index(z['v']) + 1): z for z in std['zones']}
+rep = []
+
+
+def new_part():
+    p = np.zeros(8192, np.float32); p[MARK] = 0.8435
+    return [p]
+
+
+cur, cur_len = new_part(), 8192
+for (s, midi, v) in sorted(recs):
+    x = dec(os.path.join(SRC, recs[(s, midi, v)]))
+    start, y = cut(x)
+    c = cents_off(y, midi)
+    tune = None if c is None else -c
+    if cur_len + len(y) + GAP > PART_FRAMES:
+        parts.append(np.concatenate(cur)); cur, cur_len = new_part(), 8192
+    notes = sorted(by_str[s])
+    lo = reach[s][0] if midi == notes[0] else midi
+    hi = reach[s][1] if midi == notes[-1] else midi
+    vv = VS[v - 1]
+    zones.append({'lo': lo, 'hi': max(hi, midi), 'root': midi, 'v': vv, 'vlo': BAND[round(vv, 4)][0], 'vhi': BAND[round(vv, 4)][1], 'part': len(parts), 'start': cur_len, 'len': len(y), 'tune': tune, 'str': s})
+    cur += [y, np.zeros(GAP, np.float32)]; cur_len += len(y) + GAP
+    z0 = shared.get((s, midi, v))
+    if z0:
+        rep.append((zones[-1], z0['tune']))
+parts.append(np.concatenate(cur))
+# a note whose pitch could not be measured takes the median correction of its string and dynamic's measured notes
+unsure = 0
+for z in zones:
+    if z['tune'] is None:
+        near = [q['tune'] for q in zones if q['str'] == z['str'] and q['tune'] is not None and abs(q['root'] - z['root']) <= 3]
+        z['tune'] = float(np.median(near)) if near else 0.0; unsure += 1
+    z['tune'] = round(z['tune'], 2)
+rep = [(z['tune'] - t0, z['len'] / SR) for z, t0 in rep]
+
+files = []
+for i, p in enumerate(parts):
+    name = f'{kind}-hd-{i}.mp3'
+    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '128k', f'{APP}/inst/{name}'], input=p.tobytes(), check=True)
+    files.append({'file': name, 'frames': len(p)})
+meta = {k: std[k] for k in ('format', 'version', 'mark', 'channels', 'layers', 'rel', 'license')}
+meta.update({'name': kind, 'hd': True, 'sr': SR, 'parts': files,
+             'attribution': std['attribution'].rstrip('.') + '. Studio set: every fret of every string has its own recording.',
+             'source': 'https://github.com/facebookincubator/Meta-open-sound', 'zones': zones})
+json.dump(meta, open(f'{APP}/inst/{kind}-hd.json', 'w'), separators=(',', ':'))
+secs = sum(z['len'] for z in zones) / SR
+size = sum(os.path.getsize(f"{APP}/inst/{f['file']}") for f in files)
+dt = np.array([r[0] for r in rep])
+print(f'{kind}-hd: {len(zones)} zones ({len(set((z["str"], z["root"]) for z in zones))} notes) in {len(files)} parts, {secs:.0f} s, {size / 1e6:.1f} MB; standard: {len(std["zones"])} zones')
+print(f'pitch not measurable on {unsure} recordings (they take their neighbours\' correction)')
+print(f'shared with the standard set: {len(rep)} recordings; tune differs by median {np.median(np.abs(dt)):.1f} cents, worst {np.abs(dt).max():.1f}')

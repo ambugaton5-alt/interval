@@ -1,0 +1,35 @@
+"""Audio behaviour checks on a build (localhost): band electric guitar through the captured amp (first play, and again
+after the amps unfeed), partner stop/park and restart, one audio context."""
+import sys, json
+from playwright.sync_api import sync_playwright
+port=sys.argv[1]; BASE=f"http://127.0.0.1:{port}/"
+PEAK = """async (ms) => { const tr = window.IntervalBand.transport; let mx = 0; const t0 = performance.now(); while (performance.now() - t0 < ms) { await new Promise(r => setTimeout(r, 100)); mx = Math.max(mx, tr.peak || 0); } return +mx.toFixed(4); }"""
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
+    ctx=b.new_context(viewport={"width":390,"height":844},device_scale_factor=2,is_mobile=True,has_touch=True)
+    ctx.add_init_script("try{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.lit','off')}catch(e){}")
+    pg=ctx.new_page(); errs=[]
+    pg.on("pageerror", lambda e: errs.append(str(e)[:200])); pg.on("console", lambda m: m.type=="error" and "Failed to load resource" not in m.text and errs.append(m.text[:200]))
+    pg.goto(BASE+"index.html#/practice/call-answer"); pg.wait_for_timeout(3500)
+    pg.evaluate("""()=>{const B=window.IntervalBand; const o=B.playLoop; B.playLoop=function(spec){ window.__spec=JSON.parse(JSON.stringify(spec)); return o.apply(this,arguments)}; const g=document.querySelector('[data-k="pa-go"]'); g&&g.click()}"""); pg.wait_for_timeout(4000)
+    pg.evaluate("""()=>{const g=document.querySelector('[data-k="pa-go"]'); g&&g.click()}"""); pg.wait_for_timeout(1500)
+    PLAY = """async () => { const B = window.IntervalBand; B.unlock(); const pl = JSON.parse(JSON.stringify(window.__spec.players));
+      for (const k of ['drums','bass','keys']) pl[k].on = false; pl.gtr.on = true; pl.gtr.voice = 'crunch'; pl.gtr.part = 'strum';
+      const sp = JSON.parse(JSON.stringify(window.__spec)); sp.players = pl; sp.countIn = false; await B.playLoop(sp); return true; }"""
+    pg.evaluate(PLAY); pk1=pg.evaluate(PEAK, 6000); amp1=pg.evaluate("window.IntervalAmp.status()")
+    pg.evaluate("window.IntervalBand.stop()"); pg.wait_for_timeout(15000)
+    pg.evaluate(PLAY); pk2=pg.evaluate(PEAK, 5000)
+    pg.evaluate("window.IntervalBand.stop()")
+    print("band electric guitar peak: first play", pk1, "| after 15 s idle", pk2, "| amp", amp1)
+    # partner: start, stop (parks after 3 s), start again
+    pg.goto(BASE+"index.html#/practice/call-answer"); pg.wait_for_timeout(3500)
+    pg.evaluate("""()=>{const c=document.querySelector('[data-k="pa-per:rock"]'); c&&c.click()}"""); pg.wait_for_timeout(300)
+    GO="""()=>{const g=document.querySelector('[data-k="pa-go"]'); g&&g.click()}"""
+    MEAS="""async (ms)=>{const G=window.IVPartner.Voices.graph; const an=G.ctx.createAnalyser(); an.fftSize=2048; G.bus.connect(an); const d=new Float32Array(2048); let mx=0; const t0=performance.now(); while(performance.now()-t0<ms){ await new Promise(r=>setTimeout(r,50)); an.getFloatTimeDomainData(d); for(const x of d) mx=Math.max(mx,Math.abs(x)); } G.bus.disconnect(an); return {peak:+mx.toFixed(4), parked: !!G.parked, verbOff: !!G.verbOff}; }"""
+    pg.evaluate(GO); r1=pg.evaluate(MEAS, 14000)
+    pg.evaluate(GO); pg.wait_for_timeout(5000); st=pg.evaluate("({parked: !!window.IVPartner.Voices.graph.parked})")
+    pg.evaluate(GO); r2=pg.evaluate(MEAS, 14000); pg.evaluate(GO)
+    nctx=pg.evaluate("(window.__acs||[]).length")
+    print("partner first run", r1, "| after stop", st, "| second run", r2)
+    b.close()
+print("errors:", errs[:5])

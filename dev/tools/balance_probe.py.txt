@@ -1,0 +1,49 @@
+"""Solo against band (solo level v1, 1 Dec 2026). Call and answer, live: record the partner (after its level, at the
+default 0.95) and the band (as routed) on separate taps, then compare gated loudness over the partner's own turns.
+    python3 -I balance_probe.py.txt <build dir> <persona> [seconds]      prints one JSON line
+Two runs of one style differ by up to about 2 dB (the phrases, register and arrangement change), so average two or
+more before you change a level. On 1 Dec 2026 every style sat between about -2 and +1.5 dB (solo over band).
+Needs numpy and scipy. The band is only as loud as the kits present: without kits/*.mp3 the modelled drums stand in."""
+import sys, os, json, subprocess, time, base64
+from playwright.sync_api import sync_playwright
+import numpy as np
+from scipy import signal
+
+def lufs(x, sr):
+    """Gated loudness (ITU-R BS.1770 K-weighting, 400 ms blocks, absolute and relative gates) of a (2, n) array."""
+    b1 = [1.53512485958697, -2.69169618940638, 1.19839281085285]; a1 = [1.0, -1.69065929318241, 0.73248077421585]
+    b2 = [1.0, -2.0, 1.0]; a2 = [1.0, -1.99004745483398, 0.99007225036621]
+    k = np.stack([signal.lfilter(b2, a2, signal.lfilter(b1, a1, c)) for c in x]); n = int(0.4 * sr); h = int(0.1 * sr)
+    z = np.array([np.mean(k[:, i:i + n] ** 2, axis=1).sum() for i in range(0, k.shape[1] - n, h)]); l = -0.691 + 10 * np.log10(z + 1e-12)
+    g = z[l > -70]; rel = -0.691 + 10 * np.log10(g.mean()) - 10; g2 = z[l > rel]
+    return -0.691 + 10 * np.log10(g2.mean())
+app, persona = sys.argv[1], sys.argv[2]; secs = int(sys.argv[3]) if len(sys.argv) > 3 else 40
+port = 8770 + os.getpid() % 20
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1', '--directory', app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+TAP = """()=>{ const G = window.IVPartner.Voices.graph, B = window.IntervalBand.transport, ctx = G.ctx; window.__r = { p: [], b: [] };
+  const mk = (src, key, k) => { const sp = ctx.createScriptProcessor(4096, 2, 2), z = ctx.createGain(); z.gain.value = 0; sp.onaudioprocess = (e) => { window.__r[key].push(new Float32Array(e.inputBuffer.getChannelData(0)).map(v=>v*k), new Float32Array(e.inputBuffer.getChannelData(1)).map(v=>v*k)); }; src.connect(sp); sp.connect(z).connect(ctx.destination); };
+  const post = Math.pow(10, -2.85 / 20); mk(G.master, 'p', post); mk(B.node, 'b', 0.9); return ctx.sampleRate; }"""
+GET = """(key)=>{ const r = window.__r[key], n = Math.floor(r.length / 2), L = new Float32Array(n * 8192); for (let i = 0; i < n; i++) { L.set(r[2*i], i * 8192); L.set(r[2*i+1], i * 8192 + 4096); }
+  let bin = ''; const u8 = new Uint8Array(L.buffer); for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(bin); }"""
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--autoplay-policy=no-user-gesture-required'])
+        ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        ctx.add_init_script("try{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.lit.governor','off')}catch(e){}")
+        page = ctx.new_page()
+        page.goto(f'http://localhost:{port}/index.html#/practice', wait_until='load'); page.wait_for_timeout(2500)
+        page.evaluate("()=>{const a=[...document.querySelectorAll('a,button')].find(x=>/call and answer/i.test(x.textContent)); a&&a.click()}"); page.wait_for_timeout(2000)
+        page.evaluate(f"()=>{{const b=document.querySelector('[data-k=\"pa-per:{persona}\"]'); b&&b.click()}}"); page.wait_for_timeout(600)
+        page.evaluate("()=>{const b=document.querySelector('[data-k=\"pa-go\"]'); b&&b.click()}"); page.wait_for_timeout(7000)
+        sr = page.evaluate(TAP); page.wait_for_timeout(secs * 1000)
+        lvl = page.evaluate("()=>window.IVPartner.Voices.graph.master.gain.value")
+        X = {k: np.frombuffer(base64.b64decode(page.evaluate(GET, k)), dtype=np.float32).reshape(-1, 2, 4096).transpose(1, 0, 2).reshape(2, -1).astype(np.float64) for k in ('p', 'b')}
+        b.close()
+    n = min(X['p'].shape[1], X['b'].shape[1]); P, Bd = X['p'][:, :n], X['b'][:, :n]
+    # where the partner plays: 400 ms windows whose partner level is within 20 dB of its loudest
+    w = int(0.4 * sr); e = np.array([(P[:, i:i + w] ** 2).mean() for i in range(0, n - w, w)]); on = e > e.max() * 0.01
+    idx = np.concatenate([np.arange(i * w, i * w + w) for i in np.where(on)[0]])
+    lp, lb = lufs(P[:, idx], 48000), lufs(Bd[:, idx], 48000)
+    print(json.dumps({'persona': persona, 'partner level': round(lvl, 3), 'partner turns s': round(len(idx) / sr, 1), 'partner LUFS': round(lp, 1), 'band LUFS (same moments)': round(lb, 1), 'partner over band dB': round(lp - lb, 1)}))
+finally:
+    srv.terminate()

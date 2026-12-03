@@ -1,0 +1,270 @@
+
+/* =====================================================================
+   Interval · the band in Jam (Fieldwork)
+   The band is bench equipment: physical keys for players and styles,
+   the library is a notebook index. Amber is sounding now; red stays the root.
+   ===================================================================== */
+
+/* the rail: a half-bar change is a narrower key */
+.iv-jam-rail:has(.iv-jam-bar.is-half) { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+.iv-jam-bar.is-half button { background-image: linear-gradient(90deg, transparent calc(50% - .5px), color-mix(in srgb, var(--iv-ink-3) 30%, transparent) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px)); background-size: 100% 6px; background-repeat: no-repeat; background-position: bottom; }
+.iv-jam-idea em { font-style: italic; font-family: var(--iv-serif); color: var(--iv-ink); }
+
+/* accompaniment switch sits under the section label */
+.iv-jam-grooves > .iv-seg { margin: 2px 0 12px; }
+
+/* styles: a bank of keys */
+.ivb-styles { gap: 6px; }
+.ivb-styles .iv-choice { min-height: 46px; min-width: 112px; }
+.ivb-styles .iv-choice small { font-family: var(--fw-mono); font-size: var(--iv-t-xs); letter-spacing: .02em; }
+.ivb-styletempo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 8px; }
+.ivb-styletempo .iv-btn.is-link { min-height: 0; padding: 0; font-size: inherit; }
+.ivb-tempo { gap: 10px 14px; flex-wrap: wrap; overflow: visible; mask-image: none; }
+.ivb-tempo .iv-stepper { min-width: 168px; }
+
+/* players: one bench row each — on/off key, sound, level */
+.ivb-players { display: grid; gap: 6px; }
+.ivb-player { display: grid; grid-template-columns: 112px minmax(0, 1fr) minmax(80px, 140px); align-items: center; gap: 10px; padding: 6px 8px 6px 6px; border-radius: var(--iv-radius); background: var(--iv-sunken); box-shadow: var(--fw-tray); }
+.ivb-player-on { width: 100%; justify-content: flex-start; }
+.ivb-player.is-off .ivb-sound, .ivb-player.is-off .ivb-level { opacity: .45; }
+.ivb-player .iv-select { max-width: none; }
+.ivb-player .iv-select select { width: 100%; min-height: 38px; }
+.ivb-level { width: 100%; accent-color: var(--iv-ink); }
+.iv[data-theme=dark] .ivb-level { accent-color: var(--iv-ink-2); }
+
+/* the library: a notebook index */
+.ivb-lib { margin-bottom: 14px; }
+.ivb-lib-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 2px 0 10px; }
+.ivb-lib-q { flex: 1 1 220px; min-height: 40px; border: 0; border-radius: var(--iv-radius); padding: 0 14px; background: var(--iv-surface); color: var(--iv-ink); font: inherit; font-size: var(--iv-t-m); box-shadow: inset 0 0 0 1px var(--iv-line), var(--fw-tray); }
+.ivb-lib-q::placeholder { color: var(--iv-ink-3); font-style: italic; font-family: var(--iv-serif); }
+/* band polish v1: the progression list leads with what fits the key; small headings part the groups */
+.ivb-lib-h { margin: 10px 2px 2px; font-family: var(--iv-sans); font-size: var(--iv-t-xs, 11px); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--iv-ink-3); }
+.ivb-lib-h:first-child { margin-top: 2px; }
+.ivb-genres { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; margin-bottom: 4px; scrollbar-width: thin; }
+.ivb-genre { flex: 0 0 auto; border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: var(--iv-t-s); color: var(--iv-ink-2); background: var(--fw-key); box-shadow: inset 0 0 0 1px var(--iv-line), 0 1.5px 0 var(--fw-key-edge); cursor: pointer; transition: transform .08s ease; }
+.ivb-genre:hover { color: var(--iv-ink); background: var(--iv-raised); }
+.ivb-genre:active { transform: translateY(1.5px); box-shadow: inset 0 0 0 1px var(--iv-line); }
+.ivb-genre.is-on { color: var(--iv-paper); background: var(--iv-ink); box-shadow: 0 1.5px 0 var(--fw-ink-edge); }
+.ivb-proglist { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2px 14px; }
+.ivb-prog { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; border-radius: var(--iv-radius-s); }
+.ivb-prog .iv-jam-form { width: 100%; min-height: 58px; }
+.ivb-prog .iv-jam-form > span { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-family: var(--iv-serif); font-weight: 500; font-size: var(--iv-t-m); }
+.ivb-prog .iv-jam-form small { font-family: var(--iv-sans); font-style: normal; font-size: var(--iv-t-s); color: var(--iv-ink-2); }
+.ivb-prog .iv-jam-form small.ivb-prog-meta { font-family: var(--iv-serif); font-style: italic; color: var(--iv-ink-3); font-size: var(--iv-t-s); }
+.ivb-prog .iv-jam-form.is-on small, .ivb-prog .iv-jam-form.is-on small.ivb-prog-meta { color: color-mix(in srgb, var(--iv-paper) 75%, transparent); }
+.ivb-rar { font-family: var(--fw-mono); font-style: normal; font-size: var(--iv-t-xs); letter-spacing: .1em; text-transform: uppercase; color: var(--iv-ink-3); }
+.ivb-rar.r-interesting { color: var(--iv-b); }
+.ivb-rar.r-exotic { color: var(--udf-route); }
+.iv-jam-form.is-on .ivb-rar { color: color-mix(in srgb, var(--iv-paper) 70%, transparent); }
+.ivb-hear { width: 40px; height: 40px; min-height: 40px; padding: 0; justify-content: center; border-radius: 50%; }
+.ivb-hear.is-live { color: var(--fw-live); box-shadow: inset 0 0 0 1.5px var(--fw-live); }
+.ivb-studies { margin-top: 10px; }
+.ivb-studies > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; }
+.ivb-studies > summary::-webkit-details-marker { display: none; }
+.ivb-studies > summary::before { content: "+"; font-family: var(--fw-mono); width: 1ch; }
+.ivb-studies[open] > summary::before { content: "\2013"; }
+
+@media (max-width: 640px) {
+  .ivb-player { grid-template-columns: 96px minmax(0, 1fr); }
+  .ivb-level { grid-column: 1 / -1; }
+  .ivb-proglist { grid-template-columns: minmax(0, 1fr); }
+  .ivb-styles .iv-choice { min-width: 0; flex: 1 1 calc(50% - 6px); }
+}
+@media (prefers-reduced-motion: reduce) { .ivb-genre { transition: none; } }
+
+.iv-jam-stagebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin: 0 0 10px; }
+.iv-jam-stagebar .iv-seg { margin: 0; }
+.iv-jam-stagebar .iv-note { margin: 0; }
+.ivb-player-link { justify-self: start; }
+
+/* =====================================================================
+   JAM
+   On top, what you play: the backing track's presets and transport, its
+   sections and chords (each naming the mode over it) and the neck that shows
+   that mode. Underneath, in Interval's own section style, building the track:
+   Song, Band, Drums. Ink means selected; amber means sounding; nothing else is coloured.
+   ===================================================================== */
+.iv-jam { container-type: inline-size; container-name: jam; }
+
+/* title: the track's name is its menu */
+.ivj-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 12px; }
+.ivj-head > .ivj-transport { margin: 0; }
+.ivj-head .iv-kicker { display: block; }
+.ivj-sub { margin: 2px 0 0; font-size: var(--iv-t-k); color: var(--iv-ink-2); }
+.ivj-head [data-k=jam-undo] { flex: none; margin-top: 2px; }
+
+/* presets: pick a family, then one tap on a preset */
+.ivj-presets { display: flex; align-items: stretch; gap: 8px; margin: 0 calc(-1 * var(--iv-pad, 16px)) 12px; padding-left: var(--iv-pad, 16px); }
+.ivj-pgenre { flex: none; max-width: none; align-self: center; background: none; box-shadow: none; padding: 0; }
+.ivj-pgenre select { min-height: 44px; max-width: 168px; }
+.ivj-shelf { flex: 1 1 auto; min-width: 0; display: flex; align-items: stretch; gap: 8px; overflow-x: auto; padding: 2px var(--iv-pad, 16px) 6px 2px; scrollbar-width: thin; overscroll-behavior-x: contain; }
+.ivj-preset { flex: none; display: grid; align-content: center; gap: 1px; max-width: 200px; min-height: 52px; padding: 6px 12px; border: 0; border-radius: var(--iv-radius); text-align: left; font: inherit; color: var(--iv-ink); background: var(--fw-key, var(--iv-surface)); box-shadow: inset 0 0 0 1px var(--iv-line), 0 2px 0 var(--fw-key-edge, var(--iv-line)); cursor: pointer; transition: transform .08s ease; }
+.ivj-preset-n { font-family: var(--iv-serif); font-weight: 500; font-size: var(--iv-t-m); line-height: 1.15; white-space: nowrap; }
+.ivj-preset small { font-size: var(--iv-t-s); line-height: 1.25; color: var(--iv-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ivj-preset:hover { background: var(--iv-raised); }
+.ivj-preset:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px var(--iv-line), 0 0 0 var(--fw-key-edge, var(--iv-line)); }
+.ivj-preset:focus-visible { outline: 2px solid var(--iv-focus); outline-offset: 2px; }
+.ivj-preset.is-on { color: var(--iv-paper); background: var(--iv-ink); box-shadow: 0 2px 0 var(--fw-ink-edge, #000); }
+.ivj-preset.is-on small { color: color-mix(in srgb, var(--iv-paper) 72%, transparent); }
+
+/* chip rows (time signatures, groove filters) */
+.ivj-chiprow { display: flex; flex-wrap: wrap; gap: 6px; }
+.ivj-time { margin-bottom: 4px; }
+
+/* the groove library */
+.ivj-rlib { display: grid; gap: 10px; margin-bottom: 6px; }
+.ivj-rlib .ivj-chiprow { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 4px; }
+.ivj-rlib .ivj-chiprow .ivb-genre { flex: none; }
+.ivj-grooves { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 6px; max-height: 340px; overflow-y: auto; padding: 2px 4px 4px 2px; overscroll-behavior: contain; }
+.ivj-groove { display: grid; gap: 1px; min-height: 52px; padding: 7px 10px; border: 0; border-radius: var(--iv-radius); text-align: left; font: inherit; color: var(--iv-ink); background: var(--fw-key, var(--iv-surface)); box-shadow: inset 0 0 0 1px var(--iv-line), 0 2px 0 var(--fw-key-edge, var(--iv-line)); cursor: pointer; }
+.ivj-groove-n { font-family: var(--iv-serif); font-weight: 500; font-size: var(--iv-t-m); line-height: 1.15; }
+.ivj-groove small { font-size: var(--iv-t-s); color: var(--iv-ink-3); }
+.ivj-groove:hover { background: var(--iv-raised); }
+.ivj-groove:active { transform: translateY(2px); }
+.ivj-groove:focus-visible { outline: 2px solid var(--iv-focus); outline-offset: 2px; }
+.ivj-groove.is-on { color: var(--iv-paper); background: var(--iv-ink); box-shadow: 0 2px 0 var(--fw-ink-edge, #000); }
+.ivj-groove.is-on small { color: color-mix(in srgb, var(--iv-paper) 72%, transparent); }
+
+/* band: a style, then its players */
+.ivj-stylepick { display: grid; gap: 6px; margin-bottom: 14px; }
+.ivj-stylesel { display: grid; gap: 6px; max-width: 360px; }
+.ivj-stylesel select { min-height: 44px; width: 100%; }
+.ivj-styledesc { margin: 0; }
+
+/* transport */
+.ivj-transport { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 12px; margin: 0; }
+.ivj-loop { display: inline-flex; align-items: center; gap: 8px; }
+.ivj-loop .iv-label { margin: 0; }
+.ivj-loop .iv-seg { margin: 0; }
+.ivj-transport .iv-stepper { min-width: 156px; }
+
+/* sections: Interval's tabs */
+.ivj-secnav { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; }
+.ivj-secnav > .iv-label { margin: 0; }
+.ivj-secs { flex: 0 1 auto; min-width: 0; margin: 0; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
+.ivj-secs button { white-space: nowrap; }
+.ivj-secs button.is-now::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--fw-live, var(--iv-a)); vertical-align: 1px; }
+.ivj-secadd { flex: none; width: 40px; height: 40px; border: 0; border-radius: 999px; font: inherit; font-size: var(--iv-t-h3); line-height: 1; color: var(--iv-ink-2); background: transparent; box-shadow: inset 0 0 0 1px var(--iv-line); cursor: pointer; }
+.ivj-secadd:hover { color: var(--iv-ink); background: var(--fw-key, var(--iv-surface)); }
+.ivj-secadd:focus-visible { outline: 2px solid var(--iv-focus); outline-offset: 2px; }
+
+/* the progression */
+.ivj-railhead { display: flex; align-items: center; gap: 6px 12px; margin: 6px 0 8px; min-height: 36px; }
+.ivj-railhead .iv-label { margin: 0; }
+.ivj-hint { font-family: var(--iv-serif); font-style: italic; font-size: var(--iv-t-s); color: var(--iv-ink-3); }
+.ivj-gap { flex: 1 1 auto; }
+.iv-jam-rail:has(.iv-jam-bar.is-half) { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+.iv-jam-bar.is-edit button { box-shadow: inset 0 0 0 2.5px var(--iv-ink), 0 2px 0 var(--fw-key-edge); }
+.iv-jam-mode { display: block; margin-top: 2px; font-family: var(--iv-serif); font-style: italic; font-size: var(--iv-t-s); line-height: 1.15; color: var(--iv-b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iv-jam-bar.is-now .iv-jam-mode { font-weight: 600; }
+
+/* the chord drawer under the rail */
+.ivj-chords { margin: 2px 0 14px; }
+.ivs-palette { display: grid; gap: 10px; padding: 12px 12px 10px; border-radius: var(--iv-radius); background: var(--iv-surface); box-shadow: inset 0 0 0 1.5px var(--iv-ink); }
+.ivs-palette-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.ivs-palette-h .ivj-h3 { margin-right: auto; }
+.ivs-palette > .iv-note { margin: 0; }
+.ivs-chords { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; }
+.ivs-pal { display: grid; gap: 2px; justify-items: center; min-height: 52px; padding: 6px 6px; border-radius: 10px; text-align: center; }
+.ivs-pal small { font-family: var(--iv-serif); font-style: italic; font-size: var(--iv-t-s); color: var(--iv-ink-3); }
+.ivs-pal strong { font-weight: 600; font-size: var(--iv-t-m); line-height: 1.05; }
+.ivs-pal.is-on { color: var(--iv-paper); background: var(--iv-ink); box-shadow: 0 2px 0 var(--fw-ink-edge, #000); }
+.ivs-pal.is-on small { color: color-mix(in srgb, var(--iv-paper) 72%, transparent); }
+
+/* building the track: an Interval section, heading over an ink rule */
+.ivj-build { margin-top: 28px; scroll-margin-top: 8px; }
+.ivj-build-h { margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--iv-ink); font-family: var(--iv-serif); font-weight: 500; font-size: var(--iv-t-xl); line-height: 1.2; color: var(--iv-ink); }
+.iv-jam-traytabs { margin: 0 0 14px; }
+.iv-jam-traytabs .iv-seg { margin: 0; overflow-x: auto; scrollbar-width: none; }
+.iv-jam-tray > .iv-jam-forms, .iv-jam-tray > .iv-jam-grooves { max-width: none; }
+.iv-jam-tray > .iv-jam-grooves > .iv-seg { margin: 0 0 12px; }
+.ivj-h3 { margin: 0; font-family: var(--iv-serif); font-weight: 500; font-size: var(--iv-t-l); color: var(--iv-ink); }
+.ivj-h3 small { font-style: italic; font-weight: 400; font-size: var(--iv-t-k); color: var(--iv-ink-3); }
+.ivj-h3-note { margin: 4px 0 12px; }
+.ivj-songtab { display: grid; gap: 0; margin-bottom: 4px; }
+.ivj-sec { display: grid; gap: 12px; padding: 0 0 18px; margin-bottom: 18px; border-bottom: 1px solid var(--iv-rule); }
+.ivj-sec-top { display: flex; align-items: baseline; gap: 10px; }
+.ivj-secname { position: relative; display: inline-flex; align-items: center; margin: 0; }
+.ivj-secname select { field-sizing: content; max-width: 100%; appearance: none; -webkit-appearance: none; min-height: 40px; padding: 0 26px 0 2px; border: 0; border-radius: 6px; background: transparent; color: var(--iv-ink); font-family: var(--iv-serif); font-weight: 500; font-size: 24px; letter-spacing: -.01em; cursor: pointer; }
+.ivj-secname::after { content: ""; position: absolute; right: 8px; top: 50%; width: 7px; height: 7px; margin-top: -6px; border-right: 1.75px solid var(--iv-ink-3); border-bottom: 1.75px solid var(--iv-ink-3); transform: rotate(45deg); pointer-events: none; }
+.ivj-secname select:hover { background: color-mix(in srgb, var(--iv-ink) 5%, transparent); }
+.ivj-secname select:focus-visible { outline: 2px solid var(--iv-focus); outline-offset: 2px; }
+.ivj-sec-of { font-family: var(--iv-serif); font-style: italic; font-size: var(--iv-t-k); color: var(--iv-ink-3); }
+.ivj-fields { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.ivj-field { display: grid; gap: 6px; }
+.ivj-field .iv-label { margin: 0; }
+.ivj-field .iv-seg { margin: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.ivj-field .iv-stepper { min-width: 168px; }
+.ivj-sec-acts { flex-wrap: wrap; gap: 6px; margin: 0; }
+
+/* popovers: the track menu */
+.ivj-pop { position: relative; }
+.ivj-pop > summary { list-style: none; cursor: pointer; }
+.ivj-pop > summary::-webkit-details-marker { display: none; }
+.ivj-pop > summary:focus-visible { outline: 2px solid var(--iv-focus); outline-offset: 3px; border-radius: 8px; }
+.ivj-menu { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; display: grid; gap: 4px; min-width: 260px; width: max-content; max-width: min(380px, calc(100vw - 32px)); max-height: min(70vh, 560px); overflow-y: auto; padding: 8px; border-radius: 12px; background: var(--iv-surface); box-shadow: inset 0 0 0 1px var(--iv-line), var(--iv-shadow-lg); }
+.ivj-menu-row { display: flex; flex-wrap: wrap; gap: 4px; padding-bottom: 6px; border-bottom: 1px solid var(--iv-rule); }
+.ivj-menu-h { margin: 8px 6px 2px; font-family: var(--iv-serif); font-style: italic; font-size: var(--iv-t-s); color: var(--iv-ink-3); }
+.ivj-menu-list { display: grid; gap: 2px; }
+.ivj-menu-item { display: grid; gap: 1px; width: 100%; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 8px; text-align: left; font: inherit; color: var(--iv-ink); background: transparent; cursor: pointer; }
+.ivj-menu-item span { font-family: var(--iv-serif); font-size: var(--iv-t-m); }
+.ivj-menu-item small { font-size: var(--iv-t-s); color: var(--iv-ink-3); }
+.ivj-menu-item:hover { background: color-mix(in srgb, var(--iv-ink) 6%, transparent); }
+.ivj-menu-item:focus-visible { outline: 2px solid var(--iv-focus); outline-offset: -2px; }
+.ivj-menu-item.is-on { box-shadow: inset 3px 0 0 var(--iv-ink); background: color-mix(in srgb, var(--iv-ink) 5%, transparent); }
+.ivj-song > summary { display: inline-flex; align-items: center; gap: 10px; margin-top: 2px; border-radius: 8px; max-width: 100%; }
+.ivj-song > summary .iv-h { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ivj-caret { flex: none; width: 9px; height: 9px; margin-top: 2px; border-right: 2px solid var(--iv-ink-3); border-bottom: 2px solid var(--iv-ink-3); transform: rotate(45deg) translateY(-3px); transition: transform .15s ease; }
+.ivj-song > summary:hover .ivj-caret { border-color: var(--iv-ink); }
+.ivj-song[open] .ivj-caret { transform: rotate(-135deg) translateY(-1px); }
+.ivj-rename { display: block; margin-top: 4px; }
+.ivj-rename input { min-height: 46px; width: min(100%, 420px); border: 0; border-radius: var(--iv-radius); padding: 0 12px; background: var(--iv-surface); color: var(--iv-ink); font: inherit; font-family: var(--iv-serif); font-size: 22px; box-shadow: inset 0 0 0 1.5px var(--iv-ink), var(--fw-tray); }
+
+/* wide screens: the build area uses its width */
+@container jam (min-width: 900px) {
+  .ivj-build .ivb-proglist { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+}
+/* phones: everything above the neck is one line each, so the neck is on screen when you arrive */
+@media (max-width: 700px) {
+  .ivj-head { position: relative; gap: 8px; margin-bottom: 8px; }
+  .ivj-head .iv-kicker { font-size: var(--iv-t-xs); }
+  .ivj-song > summary .iv-h { font-size: var(--iv-t-xl); max-width: calc(100vw - 140px); }
+  .ivj-sub { font-size: var(--iv-t-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ivj-head [data-k=jam-undo] { position: absolute; top: 0; right: 0; }
+  .ivj-transport { gap: 6px; flex-wrap: nowrap; flex: 1 1 100%; }
+  .ivj-transport .iv-jam-play { flex: 0 0 52px; width: 52px; min-width: 52px; padding: 0; justify-content: center; }
+  .ivj-transport .iv-jam-play .iv-btn-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .ivj-transport .iv-jam-play::before { display: none; }
+  .ivj-loop .iv-label { display: none; }
+  .ivj-loop .iv-seg button { padding: 0 8px; font-size: var(--iv-t-s); }
+  .ivj-transport .iv-stepper { min-width: 0; flex: 1 1 auto; gap: 2px; }
+  .ivj-transport .iv-stepper .iv-btn { min-width: 34px; width: 34px; padding: 0; }
+  .ivj-transport .iv-stepper-v { font-size: var(--iv-t-k); min-width: 3.5ch; flex: 1 0 auto; }
+  .ivj-presets { margin-bottom: 8px; gap: 6px; }
+  .ivj-pgenre select { max-width: 128px; min-height: 40px; font-size: var(--iv-t-k); }
+  .ivj-preset { min-height: 40px; padding: 4px 11px; }
+  .ivj-preset small { display: none; }
+  .ivj-preset-n { font-size: var(--iv-t-m); }
+  .ivj-secnav { margin-bottom: 6px; }
+  .ivj-secs button { min-height: 36px; padding: 0 12px; font-size: var(--iv-t-k); }
+  .ivj-secadd { width: 36px; height: 36px; }
+  .iv-jam .iv-jam-rail { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-snap-type: x proximity; margin: 0 calc(-1 * var(--iv-pad, 16px)) 6px; padding: 2px var(--iv-pad, 16px) 4px; scroll-padding-inline: var(--iv-pad, 16px); }
+  .iv-jam .iv-jam-rail > li { flex: 0 0 auto; width: calc((100vw - 2 * var(--iv-pad, 16px) - 18px) / 4); min-width: 72px; scroll-snap-align: start; }
+  .iv-jam .iv-jam-rail > li.is-half { width: calc((100vw - 2 * var(--iv-pad, 16px) - 30px) / 6); min-width: 56px; }
+  .iv-jam .iv-jam-bar button { min-height: 64px; padding: 5px 8px; }
+  .iv-jam .iv-jam-bar-n { display: none; }
+  .iv-jam .iv-jam-sym { font-size: var(--iv-t-l); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .iv-jam-mode { font-size: var(--iv-t-xs); }
+  .ivj-chords { margin: 0 0 8px; }
+  .ivs-palette { padding: 8px 10px 8px; gap: 6px; }
+  .ivs-palette > .iv-note { display: none; }
+  .ivs-chords { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding-bottom: 2px; }
+  .ivs-pal { flex: 0 0 64px; min-height: 48px; }
+  .iv-jam .iv-jam-pin { display: flex; flex-direction: column; position: static; box-shadow: none; padding-top: 0; }
+  .iv-jam .iv-jam-pin > .iv-jam-neck { order: 1; }
+  .iv-jam .iv-jam-pin > .iv-jg { order: 2; margin-top: 8px; }
+  .ivj-menu { position: fixed; left: 12px; right: 12px; top: 120px; width: auto; max-width: none; max-height: 62vh; }
+  .ivj-field { flex: 1 1 100%; }
+  .ivj-grooves { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); max-height: 300px; }
+}
+@media (prefers-reduced-motion: reduce) { .ivj-caret, .ivj-preset { transition: none; } }

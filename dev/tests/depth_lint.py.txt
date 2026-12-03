@@ -1,0 +1,69 @@
+"""Depth lint (depth grammar v1): height means you can press it.
+
+Cut paper's rule is "pressable things are raised; information is printed flat". On a phone there is no hover, so
+height is the only signifier a card can carry before it is touched. This walks every place, by day and by night, and
+checks each element that wears a raised paper sprite (key, key-lift, card, tab):
+  - a key or a tab (the pressable heights) must be something you can press;
+  - a card must be pressable, or be a tray: a card that holds at least one control. A card that holds only words is
+    information at a pressable height, and fails.
+Sheets (dialogs, menus, popovers) float over the page and are not checked. Wells and the neck's window are sunk, not
+raised. A failure prints the element, its sprite and its words.
+
+    python3 -I depth_lint.py <tests dir> <app dir>
+"""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+ROUTES = ["#/fretboard", "#/fretboard/intervals", "#/fretboard/modes", "#/fretboard/keys", "#/fretboard/chords",
+          "#/fretboard/shapes", "#/fretboard/compare", "#/fretboard/build", "#/fretboard/fingerings", "#/fretboard/patterns",
+          "#/fretboard/guide", "#/library", "#/library/B00", "#/library/B03", "#/library/E07", "#/library/LX-PENTA",
+          "#/library/chords", "#/practice", "#/practice/find-note?level=3", "#/practice/keep-time", "#/jam", "#/jam/song"]
+# a tap on the Map's neck brings up its readout; a tap on Shapes' neck its card
+TAP = """()=>{const c=document.querySelector('.udf-scroller .udf-cell[data-s="2"][data-f="3"]'); if(!c) return false;
+  const r=c.getBoundingClientRect(); const o={bubbles:true,clientX:r.x+r.width/2,clientY:r.y+r.height/2,pointerId:7,isPrimary:true,pointerType:'mouse'};
+  c.dispatchEvent(new PointerEvent('pointerdown',o)); c.dispatchEvent(new PointerEvent('pointerup',o)); c.dispatchEvent(new MouseEvent('click',o)); return true}"""
+SCAN = r"""() => {
+  const RAISED = /paper\/(?:bp-)?(key-lift|key|card|tab)-(?:day|night)/;
+  const PRESS = 'button, a[href], summary, label, input, select, textarea, [role=button], [role=tab], [role=link], [role=menuitem], [role=option], [role=switch], [role=checkbox], [role=radio], [tabindex]:not([tabindex="-1"])';
+  const out = [];
+  for (const el of document.querySelectorAll('.iv *, .ivt-root *')) {
+    const cs = getComputedStyle(el); const m = RAISED.exec(cs.borderImageSource || '');
+    if (!m) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || cs.visibility === 'hidden' || el.closest('dialog:not([open]), [hidden]')) continue;
+    const kind = m[1] === 'key-lift' ? 'key' : m[1];
+    const pressable = el.matches(PRESS) || !!el.closest(PRESS);
+    const holds = !!el.querySelector(PRESS);
+    let bad = null;
+    if ((kind === 'key' || kind === 'tab') && !pressable) bad = 'a ' + kind + ' you cannot press';
+    if (kind === 'card' && !pressable && !holds) bad = 'a card of words at a pressable height';
+    if (!bad) continue;
+    const cls = (el.getAttribute('class') || '').trim().split(/\s+/).slice(0, 3).join('.');
+    out.push({ el: el.tagName.toLowerCase() + (cls ? '.' + cls : ''), kind, bad, text: (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60) });
+  }
+  return out;
+}"""
+fails = {}
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    for theme in ("light", "dark"):
+        init = "try{const k='interval.prefs.v1';const v=JSON.parse(localStorage.getItem(k)||'{}');v.theme=%s;localStorage.setItem(k,JSON.stringify(v))}catch(e){}" % json.dumps(theme)
+        ctx = H.phone(b, app, init=init); page = ctx.new_page()
+        page.goto(H.BASE + "index.html#/fretboard", wait_until="load"); page.wait_for_timeout(2500)
+        if theme == "dark":
+            page.evaluate("()=>{const iv=document.querySelector('.iv'); if(iv && iv.dataset.theme!=='dark'){iv.dataset.theme='dark'}}")
+        for r in ROUTES:
+            page.evaluate(f"location.hash={json.dumps(r)}"); page.wait_for_timeout(1500)
+            for tapped in (False, True):
+                if tapped and not page.evaluate(TAP): continue
+                if tapped: page.wait_for_timeout(600)
+                for f in page.evaluate(SCAN):
+                    key = (f["el"], f["kind"], f["bad"])
+                    fails.setdefault(key, {"routes": set(), "text": f["text"]})["routes"].add(f"{theme} {r}" + (" (tapped)" if tapped else ""))
+        ctx.close()
+    b.close()
+for (el, kind, bad), v in sorted(fails.items()):
+    rs = sorted(v["routes"])
+    print(f"  FAIL {el} ({kind}): {bad} - \"{v['text']}\" on {rs[0]}" + (f" and {len(rs) - 1} more" if len(rs) > 1 else ""))
+print("DEPTH LINT", "PASS" if not fails else f"FAIL ({len(fails)})")

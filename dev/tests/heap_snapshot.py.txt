@@ -1,0 +1,52 @@
+"""Heap snapshot after visiting routes: retained by constructor (self size) and biggest single objects."""
+import sys, json, collections
+from playwright.sync_api import sync_playwright
+port=sys.argv[1]; routes=sys.argv[2].split(',')
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
+    ctx=b.new_context(viewport={"width":390,"height":844},device_scale_factor=3,is_mobile=True,has_touch=True)
+    ctx.add_init_script("try{localStorage.setItem('interval.tour.v1','done')}catch(e){}")
+    pg=ctx.new_page(); cdp=ctx.new_cdp_session(pg)
+    for r in routes:
+        pg.goto(f"http://127.0.0.1:{port}/index.html#{r}") if r==routes[0] else pg.evaluate(f"location.hash='#{r}'")
+        pg.wait_for_timeout(5000)
+        if r=='/jam':
+            pg.evaluate("""()=>{const b=[...document.querySelectorAll('button')].find(x=>/^\\s*Play\\s*$/i.test(x.textContent)||x.getAttribute('aria-label')==='Play'); b&&b.click()}"""); pg.wait_for_timeout(4000)
+            pg.evaluate("""()=>{const b=[...document.querySelectorAll('button')].find(x=>/^\\s*(Stop|Pause)\\s*$/i.test(x.textContent)||/^(Stop|Pause)$/.test(x.getAttribute('aria-label')||'')); b&&b.click()}"""); pg.wait_for_timeout(1000)
+    chunks=[]
+    cdp.on("HeapProfiler.addHeapSnapshotChunk", lambda e: chunks.append(e["chunk"]))
+    cdp.send("HeapProfiler.collectGarbage")
+    print("heap MB", pg.evaluate("performance.memory.usedJSHeapSize/1e6"))
+    cdp.send("HeapProfiler.takeHeapSnapshot", {"reportProgress": False})
+    b.close()
+snap=json.loads("".join(chunks))
+m=snap["snapshot"]["meta"]; nf=m["node_fields"]; F=len(nf); types=m["node_types"][0]; strs=snap["strings"]; N=snap["nodes"]
+it=nf.index("type"); iname=nf.index("name"); isz=nf.index("self_size")
+by=collections.Counter(); cnt=collections.Counter(); big=[]
+for i in range(0,len(N),F):
+    t=types[N[i+it]]; nm=strs[N[i+iname]]; sz=N[i+isz]
+    key=(t, nm if t in ("object","native","closure","hidden") else t)
+    by[key]+=sz; cnt[key]+=1
+    if sz>500000: big.append((sz,t,nm[:80]))
+tot=sum(by.values())
+print(f"total self {tot/1e6:.1f} MB")
+for (t,nm),v in by.most_common(18): print(f"  {v/1e6:7.2f} MB  {cnt[(t,nm)]:>7}  {t:8} {nm[:70]}")
+# retainer chains for the biggest objects
+ef=snap["snapshot"]["meta"]["edge_fields"]; EF=len(ef); etypes=snap["snapshot"]["meta"]["edge_types"][0]; E=snap["edges"]
+iec=nf.index("edge_count"); ite=ef.index("type"); ien=ef.index("name_or_index"); ito=ef.index("to_node")
+rev=collections.defaultdict(list); e=0
+for i in range(0,len(N),F):
+    for k in range(N[i+iec]):
+        et=etypes[E[e+ite]]; nmi=E[e+ien]; to=E[e+ito]
+        if et!="weak": rev[to].append((i,et, strs[nmi] if et in ("property","internal","shortcut","context") else str(nmi)))
+        e+=EF
+def label(i): return f"{types[N[i+it]]}:{strs[N[i+iname]][:50]}"
+tops=sorted(((N[i+isz],i) for i in range(0,len(N),F) if N[i+isz]>1200000), reverse=True)[:6]
+for sz,i in tops:
+    print(f"== {sz/1e6:.2f} MB {label(i)}")
+    cur=i; seen={i}
+    for depth in range(9):
+        rs=[r for r in rev[cur] if r[0] not in seen]
+        if not rs: break
+        r=rs[0]; print("   <-", r[2], "of", label(r[0]), f"(+{len(rs)-1} more)" if len(rs)>1 else ""); cur=r[0]; seen.add(cur)
+print("biggest:"); [print(f"  {s/1e6:6.2f} MB {t} {n}") for s,t,n in sorted(big,reverse=True)[:15]]

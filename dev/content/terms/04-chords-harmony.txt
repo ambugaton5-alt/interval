@@ -1,0 +1,647 @@
+# topic chords | Chords
+
+@ chord | Chord
+aka: chord {!next:book,box,boxes,diagram,diagrams,chart,charts,symbol,symbols,shape,shapes,tone,tones,quality,progression,progressions,melody,function,changes,root}; chords {!next:book,tab,box,boxes,diagram,diagrams,chart,charts,symbol,symbols,shape,shapes,tone,tones}
+rel: triad; root; chord-quality; voicing; chord-symbol
+hear: C3+E3+G3+C4+E4
+read: E03
+read[guitar]: B03
+read[ukulele]: u03
+read[banjo]: bj03
+see: Chord book | #/library/chords
+s: Three or more notes sounded together. Most chords stack thirds on a root and are named for that root and their quality: C, Cm, C7.
+
+@ triad | Triad
+aka: triad; triads
+needs: chord; third; fifth
+rel: major-chord; minor-chord; inversion; seventh-chord
+hear: C4+E4+G4
+read: E03
+read[guitar]: N06
+see: Fretboard: Chords | #/fretboard/chords
+practice: Build a triad | #/practice/build?level=1&target=triad
+s: A three-note chord: a root, the third above it and the fifth. Major, minor, diminished and augmented triads differ only in the size of those two intervals.
+
+@ root | Root
+aka: root {!next:position,note,notes}; roots {!next:position}; root note; root notes; chord root; chord roots
+needs: chord
+rel: chord-tone; inversion; slash-chord; octave-shape
+hear: C3 C3+E3+G3
+read: E03
+read[bass]: bs01
+see: Fretboard: Chords | #/fretboard/chords
+s: The note a chord is built on and named after: C in C, Cm and Cmaj7. It's often the lowest note but doesn't have to be. On Interval's neck a chord's root is a vermilion diamond.
+
+@ chord-tone | Chord tone
+aka: chord tone; chord tones; chord note; chord notes
+needs: chord
+rel: target-note; arpeggio; colour-note; guide-tones
+read: E12
+read[guitar]: N16
+see: Fretboard: Chords | #/fretboard/chords
+jam: Follow the chords | #/jam?follow=1&fit=1
+s: One of the notes in the chord that's playing: its root, third, fifth and any seventh. Land on a chord tone as the chord arrives and you'll sound in tune with it. On Jam's neck they're the blue circles.
+
+@ chord-quality | Chord quality
+aka: chord quality; chord qualities
+needs: chord; third
+rel: major-chord; minor-chord; diminished-chord; augmented-chord; seventh-chord
+read: E03.quality.1
+practice: Hear the chords | #/practice/hear-chords?level=1
+s: The kind of chord, set by its intervals above the root: major, minor, diminished, augmented, and the sevenths built on them. The letter names the root; the quality is everything after it.
+
+@ major-chord | Major chord
+aka: major chord; major chords; major triad; major triads
+needs: triad; major-third
+rel: minor-chord; chord-quality; power-chord
+hear: C4+E4+G4
+read: E03
+read[guitar]: B08
+read[ukulele]: u08
+see: Chord book: C | #/library/chords/C
+practice: Hear the chords | #/practice/hear-chords?only=maj,min
+s: A root, a major third and a perfect fifth: C E G. Bright and settled; a plain letter name, C, means a major chord.
+
+@ minor-chord | Minor chord
+aka: minor chord; minor chords; minor triad; minor triads
+needs: triad; minor-third
+rel: major-chord; chord-quality; relative-key
+hear: C4+Eb4+G4
+read: E03.quality.1
+read[guitar]: B08
+read[ukulele]: u08
+see: Chord book: Cm | #/library/chords/Cm
+practice: Hear the chords | #/practice/hear-chords?only=maj,min
+s: A root, a minor third and a perfect fifth: C E♭ G, written Cm. Its third sits one fret lower than a major chord's, and the whole chord turns darker.
+
+@ diminished-chord | Diminished chord
+aka: diminished chord; diminished chords; diminished triad; diminished triads; dim chord; dim chords
+needs: triad; minor-third; tritone
+rel: diminished-seventh; half-diminished; leading-tone; passing-chord
+hear: B3+D4+F4 C4+E4+G4
+see: Chord book: Cdim | #/library/chords/Cdim
+practice: Hear the chords | #/practice/hear-chords?only=maj,min,dim
+s: A root, a minor third and a diminished fifth: B D F, written B° or Bdim. Tense and unstable, it leans toward the chord a semitone above its root.
+
+@ augmented-chord | Augmented chord
+aka: augmented chord; augmented chords; augmented triad; augmented triads; aug chord; aug chords
+needs: triad; major-third
+rel: whole-tone-scale; diminished-chord; chord-quality
+hear: C4+E4+G#4
+see: Chord book: Caug | #/library/chords/Caug
+practice: Hear the chords | #/practice/hear-chords?only=maj,aug
+jam: Augmented passing chord | #/jam/lib:augmented?key=C&mode=major
+s: A root, a major third and a raised fifth: C E G♯, written C+ or Caug. Every note is four semitones from the next, so it has no clear home and wants to move.
+
+@ power-chord | Power chord
+aka: power chord; power chords; 5 chord; 5 chords
+needs: root; perfect-fifth
+rel: perfect-fifth; palm-muting; drop-d; dyad
+hear: E2+B2+E3
+read: B12
+read[bass]: E35
+see: Chord book: E5 | #/library/chords/E5
+jam: Heavy riff | #/jam/lib:heavy?key=E&mode=minor
+s: Just a root and its fifth, often with the root doubled an octave up, written E5. With no third it's neither major nor minor, and it stays clear under heavy distortion.
+
+@ barre-chord | Barre chord
+aka: barre chord; barre chords; bar chord; bar chords
+needs: barre; open-chord
+rel: barre; caged; capo; open-chord
+hear: F2+C3+F3+A3+C4+F4
+read: B13
+read[guitar]: B13
+read[ukulele]: u11
+see: Chord book: F | #/library/chords/F
+practice: Chord changes: F and G | #/practice/changes?level=3&set=F,G
+s: A chord with one finger barred across the neck in place of the nut, so an open shape can move anywhere. F is usually the first one, and the hardest.
+x[guitar]: If one string buzzes, roll the barring finger slightly toward its bony edge.
+
+@ open-chord | Open chord
+aka: open chord; open chords; cowboy chords; open-position chord; open-position chords
+needs: chord; open-string
+rel: barre-chord; caged; open-position
+hear: G2+B2+D3+G3+B3+G4
+read: B03
+read[ukulele]: u03
+see: Chord book | #/library/chords
+s: A chord that uses open strings, held near the nut: C, G, D, Em, Am. The open strings ring freely, which is why these shapes sound so full.
+
+@ seventh-chord | Seventh chord
+aka: seventh chord; seventh chords; 7th chord; 7th chords; sevenths {next:chord,chords}
+needs: triad; seventh
+rel: dominant-seventh; major-seventh-chord; minor-seventh-chord; half-diminished; shell-voicing
+hear: C4+E4+G4+Bb4 | C4+E4+G4+B4 | C4+Eb4+G4+Bb4
+read: E03
+read[guitar]: B13S
+practice: Hear the chords: sevenths | #/practice/hear-chords?only=maj7,dom7,m7
+s: A triad with a fourth note stacked on top, a seventh above the root. Which seventh, on which triad, gives the common four: maj7, 7, m7 and m7♭5.
+
+@ dominant-seventh | Dominant seventh
+aka: dominant seventh; dominant sevenths; dominant 7th; dominant 7ths; dominant seventh chord; dominant seventh chords; dominant 7; dominant chord; dominant chords
+needs: seventh-chord; major-chord; seventh
+rel: tritone; perfect-cadence; secondary-dominant; twelve-bar-blues; tritone-substitution
+hear: G3+B3+D4+F4 C4+E4+G4
+read: E03.seventh.1
+read[guitar]: B13S
+see: Chord book: C7 | #/library/chords/C7
+practice: Hear the chords: sevenths | #/practice/hear-chords?only=maj7,dom7,m7
+s: A major triad plus a minor seventh: C E G B♭, written C7. The tritone between its 3rd and 7th makes it lean, usually toward the chord a fifth below.
+
+@ major-seventh-chord | Major seventh chord
+aka: major seventh chord; major seventh chords; major 7th chord; major 7th chords; maj7 {cs}; maj7 chord; maj7 chords; maj9 {cs}
+needs: seventh-chord; major-chord
+rel: dominant-seventh; minor-seventh-chord; extension
+hear: C4+E4+G4+B4
+read: E03
+see: Chord book: Cmaj7 | #/library/chords/Cmaj7
+practice: Hear the chords: sevenths | #/practice/hear-chords?only=maj7,dom7,m7
+s: A major triad plus a major seventh: C E G B, written Cmaj7. Soft and unhurried; the 7 sits a semitone under the root's octave.
+
+@ minor-seventh-chord | Minor seventh chord
+aka: minor seventh chord; minor seventh chords; minor 7th chord; minor 7th chords; m7 chord; m7 chords
+needs: seventh-chord; minor-chord
+rel: ii-v-i; dominant-seventh; half-diminished; dorian
+hear: C4+Eb4+G4+Bb4
+read: E03
+read[guitar]: N09
+see: Chord book: Cm7 | #/library/chords/Cm7
+practice: Hear the chords: sevenths | #/practice/hear-chords?only=maj7,dom7,m7
+s: A minor triad plus a minor seventh: C E♭ G B♭, written Cm7. Mellow and open; it's the ii in a ii–V–I.
+
+@ half-diminished | Half-diminished chord
+aka: half-diminished; half diminished; half-diminished chord; half-diminished chords; m7♭5 {cs}; m7b5 {cs}; minor seven flat five
+needs: diminished-chord; seventh
+rel: diminished-seventh; locrian; ii-v-i
+hear: B3+D4+F4+A4
+see: Chord book: Cm7♭5 | #/library/chords/Cm7b5
+s: A diminished triad plus a minor seventh: B D F A, written Bm7♭5 or Bø. It's the ii chord on the way to a minor key's home.
+
+@ diminished-seventh | Diminished seventh chord
+aka: diminished seventh; diminished sevenths; diminished 7th; diminished seventh chord; diminished seventh chords; dim7 {cs}
+needs: diminished-chord
+rel: diminished-chord; diminished-scale; passing-chord
+hear: B3+D4+F4+Ab4
+see: Chord book: Cdim7 | #/library/chords/Cdim7
+s: A diminished triad plus a diminished seventh: B D F A♭, written B°7. Every note is three frets from the next, so one shape slid three frets is the same chord, and it names four.
+
+@ sus-chord | Suspended chord (sus)
+aka: sus chord; sus chords; suspended chord; suspended chords; sus2 {cs}; sus4 {cs}; sus {cs}; suspension; suspensions
+needs: triad; third
+rel: add9; perfect-fourth; resolution
+hear: C4+F4+G4 C4+E4+G4 | C4+D4+G4
+read: E03
+see: Chord book: Csus4 | #/library/chords/Csus4
+practice: Hear the chords | #/practice/hear-chords?only=maj,sus4
+s: A chord with its third swapped for the 2nd (sus2) or the 4th (sus4). With no third it's neither major nor minor, and a sus4 usually settles back down onto the third.
+
+@ add9 | Added ninth (add9)
+aka: add9 {cs}; add 9; add9 chord; add9 chords; added ninth; added ninths; add2 {cs}
+needs: triad; extension
+rel: sus-chord; extension; major-seventh-chord
+hear: C4+E4+G4+D5
+read: E03
+see: Chord book: Cadd9 | #/library/chords/Cadd9
+s: A triad with the 9th (the 2nd, an octave up) added and no 7th: C E G D. It keeps the third, so unlike sus2 it's still plainly major, just brighter.
+
+@ sixth-chord | Sixth chord
+aka: sixth chord; sixth chords; 6 chord; 6 chords; major sixth chord; minor sixth chord; m6 chord
+needs: triad; sixth
+rel: line-cliche; sixth; boogie
+hear: C4+E4+G4+A4
+see: Chord book: C6 | #/library/chords/C6
+s: A triad plus the 6th: C E G A, written C6. Sweet and settled, a major chord with a little swing-era colour; Cm6 adds the same note to a minor chord.
+
+@ extension | Extensions
+aka: extension {!prev:file}; extensions; extended chord; extended chords; ninth chord; ninth chords; 9th chord; 9th chords; eleventh chord; thirteenth chord; ninth {!next:fret,frets,string,position,bar}; ninths; eleventh; elevenths; thirteenth; thirteenths
+needs: seventh-chord; compound-interval
+rel: colour-note; add9; altered-chord
+hear: C3+E3+Bb3+D4+G4
+read: E03
+see: Chord book: C9 | #/library/chords/C9
+s: Notes stacked above the seventh: the 9th, 11th and 13th. They add colour without changing a chord's job: C9 is still a dominant chord.
+
+@ altered-chord | Altered chord
+aka: altered chord; altered chords; altered dominant; altered dominants; 7♯9 {cs}; 7#9 {cs}; Hendrix chord; 7♭9 {cs}; 7b9 {cs}
+needs: dominant-seventh
+rel: altered-scale; extension; tritone-substitution
+hear: E2+B2+E3+G#3+D4+G4
+jam: Altered ii–V–I | #/jam/lib:altered?key=C&mode=major
+s: A dominant chord with its 5th or 9th raised or lowered: ♭9, ♯9, ♭5, ♯5. The extra rub makes the pull to the next chord stronger. E7♯9 is nicknamed the Hendrix chord.
+
+@ slash-chord | Slash chord
+aka: slash chord; slash chords
+needs: chord; root
+rel: inversion; pedal-point; bass-note
+hear: B2+D3+G3+B3+D4+G4
+read: E03.first-inversion.1
+read[guitar]: B11
+s: A chord with a bass note named after a slash: G/B is a G chord with B as its lowest note. The chord is still G; only the bass changes.
+
+@ bass-note | Bass note
+aka: bass note; bass notes; lowest note; bass line; bass lines; bassline; basslines
+rel: root; inversion; slash-chord; walking-bass
+read: B11
+read[bass]: bs01
+s: The lowest note sounding. It isn't always the root, and changing it changes how a chord feels far more than changing a note on top.
+
+@ inversion | Chord inversion
+aka: inversion {!prev:interval}; inversions {!prev:interval}; first inversion; first inversions; second inversion; second inversions; third inversion; inverted chord; inverted chords
+needs: triad; bass-note
+rel: root-position; slash-chord; voicing; voice-leading
+hear: C3+E3+G3 | E3+G3+C4 | G3+C4+E4
+read: E03
+read[guitar]: E19
+see: Fretboard: Chords | #/fretboard/chords
+s: A chord with a note other than its root in the bass. First inversion puts the third lowest, second inversion the fifth; the chord keeps its name either way.
+
+@ root-position | Root position
+aka: root position; root-position
+needs: root; inversion
+rel: inversion; bass-note; cadence
+read: E03
+s: A chord with its root as the lowest note. It's the most settled way to voice a chord, which is why so many songs end on one.
+
+@ voicing | Voicing
+aka: voicing; voicings; voiced {!prev:un}
+needs: chord
+rel: chord-shape; inversion; close-voicing; register
+read: E03
+read[guitar]: E19
+see: Chord book | #/library/chords
+s: Which notes of a chord you play, in which octaves and in what order from low to high. Two voicings of C share their notes and still sound noticeably different.
+
+@ chord-shape | Chord shape (grip)
+aka: chord shape; chord shapes; grip {prev:every,each,another,this,that,one,which}; grips {!prev:pick}; chord grip; chord grips
+needs: chord
+rel: voicing; caged; barre-chord; anchor-finger
+read: E03
+read[ukulele]: u03
+see: Chord book | #/library/chords
+s: The finger pattern you hold for a chord. Move a shape along the neck and it plays a new chord of the same quality; any chord can be held with several shapes.
+
+@ close-voicing | Close and open voicings
+aka: close position; close voicing; close voicings; close-position; open voicing; open voicings; spread voicing; spread voicings
+needs: voicing
+rel: voicing; triad; drop-2
+read: E19
+s: In a close voicing the notes sit as near together as they can, inside an octave; in an open voicing they're spread wider. Triads on three neighbouring strings are close voicings.
+
+@ drop-2 | Drop 2 and drop 3
+aka: drop 2; drop-2; drop 2 voicing; drop 2 voicings; drop 3; drop-3; drop 3 voicing; drop 3 voicings
+needs: close-voicing; seventh-chord
+rel: close-voicing; voicing; shell-voicing
+see: Chord book | #/library/chords
+s: Four-note voicings made from a close chord by dropping its second- or third-highest note an octave. Drop 2 fits a seventh chord onto four neighbouring strings with no stretch; drop 3 skips a string.
+
+@ dyad | Dyad
+aka: dyad; dyads
+needs: interval
+rel: power-chord; double-stop; triad
+read: E03
+s: Two notes sounded together. A power chord is a dyad; so is a double stop.
+
+@ double-stop | Double stop
+aka: double stop; double stops; double-stop; double-stops; double-stopped
+needs: interval
+rel: dyad; sixth; third; hybrid-picking
+hear: E4+G4 F4+A4 G4+B4 A4+C5
+read: E20
+read[guitar]: N14
+s: Two notes played at once on neighbouring strings, often from the scale in thirds or sixths. Somewhere between a melody and a chord, and a quick way to make a line sound fuller.
+
+@ shell-voicing | Shell voicing
+aka: shell voicing; shell voicings; shell chord; shell chords; shells {prev:the,these,as}; shell {prev:a,the} {!next:of}
+needs: seventh-chord
+rel: guide-tones; ii-v-i; drop-2
+hear: G2+F3+B3
+read: E03.shell.1
+read[guitar]: N09
+see: Chord book: G7 shell | #/library/chords/G7?v=shell
+s: A seventh chord cut down to three notes: root, third and seventh. The fifth adds little, and leaving it out makes the chord small enough to move anywhere.
+
+@ arpeggio | Arpeggio
+aka: arpeggio; arpeggios; arpeggiate; arpeggiated; arpeggiating; broken chord; broken chords
+needs: chord
+rel: chord-tone; caged; economy-picking; target-note
+hear: C4 E4 G4 C5 G4 E4 C4
+read: E21
+read[guitar]: N15
+see: Fretboard: Chords | #/fretboard/chords
+s: A chord's notes played one at a time instead of together. Learn where a chord's arpeggio sits inside the scale and you can find its tones in any solo.
+
+# topic harmony | Harmony and progressions
+
+@ chord-progression | Chord progression
+aka: chord progression; chord progressions; progression {!prev:skill,lesson}; progressions; changes {prev:the} {!next:to}
+needs: chord
+rel: roman-numerals; chord-function; cadence; harmonic-rhythm
+read: E08
+read[guitar]: N08
+see: Keys: Circle of fifths | #/fretboard/keys
+practice: Name the changes | #/practice/hear-chords?level=5
+jam: Jam | #/jam
+s: A series of chords in order: the harmony a song moves through. Written in Roman numerals, a progression works in any key.
+
+@ roman-numerals | Roman numerals
+aka: Roman numeral; Roman numerals; roman numeral; roman numerals; numerals {prev:the,these}; chord numbers
+needs: scale-degree; chord
+rel: nashville; diatonic; chord-function
+read: E08
+read[guitar]: N08
+practice: Name the changes | #/practice/hear-chords?level=5
+s: Chords named by the degree they're built on: I, IV and V in a major key. Upper case is major, lower case minor, ° diminished, so I–vi–IV–V describes the same song in every key.
+
+@ nashville | Nashville number system
+aka: Nashville number system; Nashville numbers; number system; Nashville system
+needs: roman-numerals
+rel: roman-numerals; transposition
+read: E08.number-system.1
+s: Chords written as plain numbers (1, 4, 5, 6m) instead of Roman numerals. Session players use it to change key on the spot: the chart doesn't change, only the 1.
+
+@ chord-function | Chord function
+aka: chord function; chord functions; harmonic function; harmonic functions; tonic function; dominant function; function {prev:its,their,the,same,chord's}
+needs: chord; key
+rel: tonic; subdominant; dominant; cadence
+read: E08
+jam: Jam's chord cards | #/jam
+s: The job a chord does in its key: home (tonic), away (subdominant) or tension (dominant). Jam prints each chord card on sand, sage or mist paper for those three jobs.
+
+@ cadence | Cadence
+aka: cadence {!next:bass}; cadences; cadential
+needs: chord-progression
+rel: perfect-cadence; plagal-cadence; half-cadence; deceptive-cadence; phrase
+read: E08
+s: The chords that end a phrase, like punctuation. V–I is a full stop, IV–I an "amen", and stopping on V leaves a question hanging.
+
+@ perfect-cadence | Perfect cadence (V–I)
+aka: perfect cadence; perfect cadences; authentic cadence; authentic cadences; perfect authentic cadence; V–I {cs}; V7–I {cs}
+needs: cadence; dominant
+rel: cadence; dominant-seventh; leading-tone
+hear: G2+B2+D3+F3+G3 C3+C4+E4+G4
+read: E08
+s: V going to I, the strongest full stop in music. The V chord's leading tone rises a semitone into home, and it sounds final.
+
+@ plagal-cadence | Plagal cadence (IV–I)
+aka: plagal cadence; plagal cadences; plagal; amen cadence; IV–I {cs}
+needs: cadence; subdominant
+rel: cadence; subdominant; gospel
+hear: F3+A3+C4 C3+G3+C4+E4
+jam: I–IV loop | #/jam/lib:plagal?key=C&mode=major
+s: IV going to I: the "amen" at the end of a hymn. Softer than V–I because nothing in it leans as hard.
+
+@ half-cadence | Half cadence
+aka: half cadence; half cadences; half close; imperfect cadence
+needs: cadence; dominant
+rel: cadence; phrase; call-and-response
+hear: C3+E3+G3 F3+A3+C4 G2+B2+D3+G3
+s: A phrase that stops on V. It sounds unfinished, like a question, and sets up the next phrase to answer it.
+
+@ deceptive-cadence | Deceptive cadence
+aka: deceptive cadence; deceptive cadences; interrupted cadence
+needs: cadence; dominant
+rel: cadence; relative-key
+hear: G2+B2+D3+G3 A2+C3+E3+A3
+jam: Deceptive loop | #/jam/lib:deceptive?key=C&mode=major
+s: V moving to vi instead of I. The ear expects home and gets the relative minor, which keeps the music going a little longer.
+
+@ resolution | Resolution
+aka: resolution {!prev:screen,high,low}; resolutions; resolve; resolves; resolved; resolving
+needs: consonance
+rel: consonance; cadence; leading-tone; sus-chord
+hear: G3+B3+D4+F4 C4+E4+G4
+read: LX-HOME
+s: Tension moving to rest: a rubbing note stepping to a settled one, or V landing on I. It only works because the tension came first.
+
+@ ii-v-i | ii–V–I (two-five-one)
+aka: ii–V–I {cs}; ii-V-I {cs}; ii V I {cs}; ii–V–i {cs}; ii–V {cs}; two-five-one; two five one; 2-5-1; two-five; ii–V–Is {cs}
+needs: roman-numerals; seventh-chord
+rel: guide-tones; shell-voicing; circle-progression; tritone-substitution
+hear: D3+F3+A3+C4 G2+F3+B3+D4 C3+E3+G3+B3
+read: N10
+read[guitar]: E08.two-five-one.1
+see: Fretboard: Guide tones | #/fretboard/guide
+jam: ii–V–I | #/jam/lib:iiVI?key=C&mode=major
+s: Three chords built on the 2nd, 5th and 1st degrees: Dm7, G7 and Cmaj7 in C. The roots fall in fifths and only a note or two moves each time; it's the backbone of jazz harmony.
+
+@ three-chord-trick | I–IV–V (the three-chord trick)
+aka: I–IV–V {cs}; I-IV-V {cs}; I IV V {cs}; one-four-five; one four five; three-chord trick; three chord trick; three-chord song; three-chord songs
+needs: roman-numerals
+rel: twelve-bar-blues; chord-progression; plagal-cadence
+hear: G2+B2+D3+G3 C3+E3+G3+C4 D3+A3+D4+F#4 G2+B2+D3+G3
+read: E08.number-system.1
+jam: Three chords in G | #/jam/lib:threechord?key=G&mode=major
+s: The I, IV and V chords of a key, enough for countless folk, rock and blues songs. In G they're G, C and D.
+
+@ four-chord-loop | The four-chord loop (I–V–vi–IV)
+aka: four-chord loop; four-chord loops; four-chord song; four chord song; I–V–vi–IV {cs}; I-V-vi-IV {cs}; axis progression; vi–IV–I–V {cs}
+needs: roman-numerals
+rel: doo-wop; chord-progression; relative-key
+hear: C3+E3+G3 G2+B2+D3 A2+C3+E3 F2+A2+C3
+read: E34
+read[ukulele]: u11
+read[guitar]: E34
+jam: I–V–vi–IV | #/jam/lib:axis?key=C&mode=major
+s: I–V–vi–IV, or C G Am F: the loop under a great many pop songs. Start it on vi and the same four chords sound minor.
+
+@ doo-wop | Doo-wop progression (I–vi–IV–V)
+aka: doo-wop progression; doo-wop; doowop; 50s progression; fifties progression; I–vi–IV–V {cs}; I-vi-IV-V {cs}
+needs: roman-numerals
+rel: four-chord-loop; turnaround; chord-progression
+hear: C3+E3+G3 A2+C3+E3 F2+A2+C3 G2+B2+D3
+jam: I–vi–IV–V | #/jam/lib:doowop?key=C&mode=major
+s: I–vi–IV–V, or C Am F G: the 1950s ballad loop. Swap IV for ii and it becomes the turnaround jazz players call I–vi–ii–V.
+
+@ twelve-bar-blues | Twelve-bar blues
+aka: twelve-bar blues; 12-bar blues; twelve bar blues; 12 bar blues; twelve-bar; twelve-bars; 12-bar; blues form; blues progression; blues changes
+needs: three-chord-trick; dominant-seventh
+rel: blues-scale; shuffle; turnaround; boogie; aab
+hear: @140 A2+E3+G3:4 D3+A3+C4:2 A2+E3+G3:2 E3+B3+D4:1 D3+A3+C4:1 A2+E3+G3:1 E3+B3+D4:1
+read: E27
+read[guitar]: B13B
+read[bass]: bs06
+jam: Twelve-bar blues | #/jam/lib:blues12?key=A&mode=major
+practice: Call and answer | #/practice/call-answer
+s: Twelve bars, three chords: four bars of I, two of IV, two of I, then V, IV, I and V to send it round again. Usually every chord is a dominant seventh.
+
+@ turnaround | Turnaround
+aka: turnaround; turnarounds; turn-around; turn around {prev:a,the}
+needs: chord-progression
+rel: twelve-bar-blues; doo-wop; cadence; fill
+hear: C3+E3+G3+B3 A2+E3+G3+C4 D3+F3+A3+C4 G2+F3+B3+D4
+read: E27
+read[bass]: bs06
+jam: Turnaround | #/jam/lib:turnaround?key=C&mode=major
+s: The last bar or two of a progression that leads back to the top, often I–vi–ii–V, or the V in bar 12 of a blues. It tells the band and the listener: again.
+
+@ vamp | Vamp
+aka: vamp; vamps; vamping; vamped
+needs: chord-progression
+rel: dorian; mode; improvisation; groove
+read: E29
+jam: Dorian vamp | #/jam/lib:dorianvamp?key=A&scale=dorian
+s: One or two chords repeated over and over, leaving room to improvise. Modal jazz, funk and many intros run on a vamp.
+
+@ secondary-dominant | Secondary dominant
+aka: secondary dominant; secondary dominants; V7/V {cs}; V/V {cs}; five of five; V of V
+needs: dominant-seventh; key
+rel: tonicisation; dominant-seventh; circle-progression
+hear: C3+E3+G3 D3+F#3+A3+C4 G2+B2+D3+F3 C3+E3+G3
+read: N11
+read[guitar]: N11
+jam: Secondary dominant | #/jam/lib:secdom?key=C&mode=major
+s: The V chord of some chord other than I, used for a moment to point at it: D7 going to G in the key of C is "V7 of V". It's the one note outside the key that makes the move feel inevitable.
+
+@ tonicisation | Tonicisation
+aka: tonicisation; tonicization; tonicise; tonicize; tonicised; tonicized
+needs: secondary-dominant
+rel: secondary-dominant; modulation
+read: E07
+s: Treating a chord other than I as home for a moment, usually by putting its own V in front of it. Shorter than a modulation: the key never really changes.
+
+@ borrowed-chord | Borrowed chord (modal mixture)
+aka: borrowed chord; borrowed chords; modal mixture; modal interchange; mode mixture; borrowed from the parallel minor
+needs: parallel-key
+rel: parallel-key; mixolydian; backdoor
+hear: C3+E3+G3 F3+A3+C4 F3+Ab3+C4 C3+E3+G3
+read: N11
+read[guitar]: E08
+jam: IV–iv–I | #/jam/lib:minoriv?key=C&mode=major
+s: A chord taken from the parallel key, like iv or ♭VII in a major key. Fm in C major adds a moment of shade without leaving home.
+
+@ tritone-substitution | Tritone substitution
+aka: tritone substitution; tritone substitutions; tritone sub; tritone subs; tritone substitute
+needs: dominant-seventh; tritone
+rel: dominant-seventh; ii-v-i; altered-chord
+hear: D3+F3+A3+C4 Db3+F3+B3 C3+E3+G3+B3
+jam: Tritone substitution | #/jam/lib:tritonesub?key=C&mode=major
+s: Swapping a dominant seventh for the one a tritone away: D♭7 for G7. The two share their 3rd and 7th, so the pull to I survives, and the bass slides down by a semitone.
+
+@ backdoor | Backdoor progression
+aka: backdoor; backdoor progression; backdoor ii–V; back door
+needs: borrowed-chord
+rel: borrowed-chord; ii-v-i; tritone-substitution
+hear: F3+Ab3+C4+Eb4 Bb2+D3+F3+Ab3 C3+E3+G3+B3
+jam: Backdoor | #/jam/lib:backdoor?key=C&mode=major
+s: iv7–♭VII7–I: arriving home from the parallel minor's side instead of through V. Fm7, B♭7, C in the key of C.
+
+@ voice-leading | Voice leading
+aka: voice leading; voice-leading; voice leads; voice-led
+needs: chord; voicing
+rel: common-tone; guide-tones; inversion; shell-voicing
+read: E09
+see: Fretboard: Common tones | #/fretboard/common
+s: Moving each note of a chord to the nearest note of the next one. Smooth voice leading is why some changes sound effortless, and it's why shared notes stay where they are.
+
+@ common-tone | Common tone
+aka: common tone; common tones; shared note; shared notes; shared tone; shared tones
+needs: chord
+rel: voice-leading; anchor-finger; guide-tones
+read: E09
+see: Fretboard: Common tones | #/fretboard/common
+s: A note two chords share. Hold it through the change and the move sounds smooth: C and Am share C and E, so only one note has to move.
+
+@ guide-tones | Guide tones
+aka: guide tone; guide tones; guide-tone; guide-tone line; guide-tone lines; guide tone line
+needs: seventh-chord; third
+rel: voice-leading; shell-voicing; ii-v-i; target-note
+read: E29
+read[guitar]: E09
+see: Fretboard: Guide tones | #/fretboard/guide
+s: The 3rd and 7th of each chord. They say what the chord is, and they often move by a semitone into the next one, so a line made only of guide tones still traces the changes.
+
+@ pedal-point | Pedal point
+aka: pedal point; pedal points; pedal tone; pedal tones; pedal note; pedal notes; inverted pedal; pedal bass
+needs: bass-note
+rel: drone; ostinato; slash-chord
+hear: C2+E3+G3 C2+F3+A3 C2+D3+G3+B3 C2+E3+G3
+read: E22
+jam: Pedal loop | #/jam/lib:pedal?key=C&mode=major
+s: One note held or repeated, usually in the bass, while the chords above it change. The note never moves; its relationship to each chord does.
+
+@ drone | Drone
+aka: drone; drones; droning; drone note; drone notes
+rel: pedal-point; open-string; dadgad; fifth-string
+read: E22
+read[banjo]: bj00
+s: A note or open string left ringing under everything, like a bagpipe's. Open-string drones are why D and E keys sound so big on guitar.
+s[banjo]: A note left ringing under everything. The banjo's short fifth string is a built-in drone: high G, ringing over almost everything in G.
+
+@ ostinato | Ostinato
+aka: ostinato; ostinatos; ostinati
+rel: riff; pedal-point; polymetre
+read: E23
+s: A short pattern repeated over and over, in any part. A riff is a rock ostinato; so is a bass line that never changes.
+
+@ passing-chord | Passing chord
+aka: passing chord; passing chords; passing diminished
+needs: chord-progression
+rel: diminished-seventh; passing-tone; voice-leading
+hear: C3+E3+G3 C#3+E3+G3+Bb3 D3+F3+A3
+jam: Diminished passing chords | #/jam/lib:dimpassing?key=C&mode=major
+s: A chord passed through on the way to another, usually on a weak beat, joining two chords by step. A diminished chord between I and ii is a common one.
+
+@ line-cliche | Line cliché
+aka: line cliché; line cliches; line clichés; line cliche
+needs: chord
+rel: voice-leading; sixth-chord; pedal-point
+hear: A2+E3+A3+C4 A2+E3+G#3+C4 A2+E3+G3+C4 A2+E3+F#3+C4
+jam: Line cliché | #/jam/lib:linecliche?key=A&mode=minor
+s: One voice moving by semitone inside a held chord: Am, Am(maj7), Am7, Am6. The chord stays put while a single line creeps down through it.
+
+@ andalusian | Andalusian cadence
+aka: Andalusian cadence; Andalusian cadences; Andalusian progression
+needs: roman-numerals
+rel: lament-bass; phrygian-dominant; harmonic-minor
+hear: A2+E3+A3+C4 G2+D3+G3+B3 F2+C3+F3+A3 E2+B2+E3+G#3
+read: E34
+jam: Andalusian cadence | #/jam/lib:andalusian?key=A&mode=minor
+s: Four chords stepping down from minor home to a major V: Am, G, F, E. The sound of flamenco, and of plenty of rock and pop since.
+
+@ lament-bass | Lament bass
+aka: lament bass; lament basses; descending four; descending tetrachord
+needs: bass-note
+rel: andalusian; ground; line-cliche
+hear: A2 G2 F2 E2
+read: E34
+jam: Lament | #/jam/lib:lament?key=A&mode=minor
+s: A bass line falling by step from the tonic down to the dominant, four notes, in a minor key. Baroque composers used it for grief, and pop still does.
+
+@ ground | Ground bass
+aka: ground {!prev:the,common,middle,new,cover,covered}; ground bass; grounds; passamezzo; romanesca; la folia; folia
+needs: bass-note
+rel: ostinato; lament-bass; pachelbel
+read: E34
+jam: Passamezzo moderno | #/jam/lib:passmoderno?key=G&mode=major
+s: A bass line and its chords repeated all the way through a piece while new melodies are made over the top. Old dances like the passamezzo and the folia, and the twelve-bar blues, work the same way.
+
+@ pachelbel | Pachelbel's Canon progression
+aka: Pachelbel; Pachelbel's Canon; Pachelbel’s Canon; canon progression
+needs: roman-numerals
+rel: ground; four-chord-loop
+hear: D3+F#3+A3 A2+C#3+E3 B2+D3+F#3 F#2+A2+C#3 G2+B2+D3 D3+F#3+A3 G2+B2+D3 A2+C#3+E3
+read: E34
+jam: Canon | #/jam/lib:pachelbel?key=D&mode=major
+s: I–V–vi–iii–IV–I–IV–V: the chords of Pachelbel's Canon, a ground that keeps turning up under ballads and wedding marches.
+
+@ circle-progression | Circle progression
+aka: circle progression; circle progressions; descending fifths; diatonic descending-fifths sequence; circle-of-fifths progression; fifths sequence
+needs: circle-of-fifths
+rel: circle-of-fifths; ii-v-i; secondary-dominant
+hear: C3+E3+G3 F3+A3+C4 B2+D3+F3 E3+G3+B3 A2+C3+E3 D3+F3+A3 G2+B2+D3 C3+E3+G3
+read: E07
+jam: Circle progression | #/jam/lib:circle?key=C&mode=major
+s: Chords whose roots fall by fifths, each one step round the circle: I IV vii° iii vi ii V I. Each chord sets up the next, so the whole chain sounds inevitable.
+
+@ rhythm-changes | Rhythm changes
+aka: rhythm changes
+needs: ii-v-i
+rel: doo-wop; turnaround; aaba
+jam: Rhythm changes | #/jam/lib:rhythm?key=C&mode=major
+s: The chords of Gershwin's "I Got Rhythm": a fast I–vi–ii–V loop with a bridge of dominant chords round the circle. After the blues, it's the form jazz players improvise on most.
+
+@ gospel | Gospel harmony
+aka: gospel progression; gospel changes; gospel chords
+rel: plagal-cadence; passing-chord; borrowed-chord
+jam: Gospel walk | #/jam/lib:gospelwalk?key=C&mode=major
+s: A churchy family of moves: IV going to I, a bass walking up through passing chords, and sevenths on almost everything. Much of soul and R&B harmony comes from it.

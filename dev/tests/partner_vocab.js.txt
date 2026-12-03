@@ -1,0 +1,25 @@
+require(process.argv[2]);
+const { Brain } = globalThis.IVPartner;
+const orig = Brain.lexPhrase;
+const CH = { blues: { tokens: ['I7','IV7','I7','I7','IV7','IV7','I7','I7','V7','IV7','I7','V7'], mode: 'major', tonicPc: 9 }, iiVI: { tokens: ['ii7','V7','Imaj7','Imaj7','ii7','V7','Imaj7','VI7'], mode: 'major', tonicPc: 7 }, pop: { tokens: ['I','V','vi','IV'], mode: 'major', tonicPc: 2 }, minor: { tokens: ['i7','i7','iv7','v7'], mode: 'minor', tonicPc: 4 }, dorian: { tokens: ['i7','IV7','i7','IV7'], mode: 'dorian', tonicPc: 2 } };
+// count by lick: how many placements were tried and how many fit, per persona
+for (const pid of (process.argv[3]||'blues,rock,jazz,soul,pop,country,funk,metal,latin,classical,folk,ambient').split(',')) {
+  const per = Brain.PERSONAS[pid], inst = Brain.INSTRUMENTS[per.inst];
+  const mine = Brain.LEX.filter((L) => L.styles.includes(pid));
+  const used = {};
+  let tried = 0, got = 0;
+  for (const [cid, c] of Object.entries(CH)) for (let seed = 1; seed <= 8; seed++) {
+    const chart = Brain.buildChart(c);
+    for (let t = 0; t < 8; t++) {
+      const rng = Brain.RNG(seed * 100 + t);
+      const memory = {};
+      const pools = new Map();
+      const startBeat = t * 8;
+      const poolAt = (b) => { const ch = chart.at(startBeat + b); if (!pools.has(ch)) pools.set(ch, Brain.poolFor(chart, ch, per, 3)); return { ch, ...pools.get(ch) }; };
+      tried++;
+      const r = Brain.lexPhrase({ chart, startBeat, beats: 8, from: 0.5, endAt: 6, role: t % 2 ? 'answer' : 'ask', per, c: 3, inst, center: inst.center, poolAt, rng, memory });
+      if (r) { got++; used[r.id] = (used[r.id] || 0) + 1; }
+    }
+  }
+  console.log(pid.padEnd(9), 'fits', got + '/' + tried, ' never used:', mine.filter((L) => !used[L.id]).map((L) => L.id).join(' ') || '-');
+}

@@ -1,0 +1,69 @@
+"""Nav grammar (iv-nav v1, 30 Nov 2026; canon dev/design/NAVIGATION.md): the audit's rules, checked on a phone.
+- Fretboard has one row of five tabs: Neck, Boxes, Chords, Intervals, Keys (fretboard audit, 1 Dec 2026: the box sheet is
+  a tab). Only Keys shows a second (two-view) control.
+- Every neck wears the same toolbar: its menu keys, in order, are a subsequence of View, Show, Labels, Boxes, Chord, then ⋯
+  (Boxes since neck first v1: how the boxes meet, on the Neck only; the Neck keeps its other views under ⋯).
+- A tool's handoff strip lists its verbs in the order See, Read, Practice, Jam.
+- No native <select> and no checkbox dressed as a pill on any of these screens.
+- Retired addresses land where their job went (gbshift → Intervals, follow → Jam with Follow chords on, lenses → a view;
+  audit: map → the whole neck, patterns → Intervals, fingerings and compare → the box joins, shapes?sheet=1 → Boxes).
+Usage: python3 -I nav_grammar.py <tests dir> <app dir>"""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+NECKS = ["#/fretboard/shapes", "#/fretboard/string",
+         "#/fretboard/chords", "#/fretboard/common", "#/fretboard/guide", "#/fretboard/build",
+         "#/fretboard/intervals", "#/jam"]
+ORDER = ["View", "Show", "Labels", "Boxes", "Chord"]
+PROBE = """()=>{
+ const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
+ const bars=[...document.querySelectorAll('.iv-neckbar')].filter(vis);
+ const keys=bars.map(b=>[...b.querySelectorAll(':scope > details > summary')].map(s=>(s.querySelector('.iv-mbtn-l')||{}).textContent||(s.textContent.trim()==='⋯'?'⋯':'?')));
+ const tabs=[...document.querySelectorAll('.iv-fb-nav [role=radio]')].filter(vis).map(b=>b.textContent.trim());
+ const sub=[...document.querySelectorAll('.iv-fb-sub [role=radio]')].filter(vis).map(b=>b.textContent.trim());
+ const ho=[...document.querySelectorAll('.iv-handoff')].filter(vis).map(h=>[...h.querySelectorAll('.iv-ho-v')].map(v=>v.textContent));
+ const selects=[...document.querySelectorAll('select:not(.iv-native-hidden)')].filter(vis).length;
+ return {keys, tabs, sub, ho, selects, hash: location.hash};
+}"""
+bad = []
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME)
+    ctx = H.phone(b, app); page = ctx.new_page()
+    page.goto(H.BASE + "index.html#/fretboard", wait_until="load"); page.wait_for_timeout(3000)
+    for r in NECKS + ["#/fretboard/keys", "#/fretboard/modes"]:
+        page.evaluate(f"location.hash={json.dumps(r)}"); page.wait_for_timeout(1800)
+        x = page.evaluate(PROBE)
+        line = f"{r:26s} bar={x['keys']} ho={x['ho']} sub={x['sub']} selects={x['selects']}"
+        print(line)
+        if r.startswith("#/fretboard") and x["tabs"] != ["Neck", "Boxes", "Chords", "Intervals", "Keys"]:
+            bad.append(f"{r}: tabs {x['tabs']}")
+        if r in NECKS:
+            if not x["keys"]:
+                bad.append(f"{r}: no neck toolbar")
+            for ks in x["keys"]:
+                named = [k for k in ks if k != "⋯"]
+                if any(k not in ORDER for k in named) or named != sorted(named, key=ORDER.index):
+                    bad.append(f"{r}: toolbar order {ks}")
+                if "⋯" in ks and ks[-1] != "⋯":
+                    bad.append(f"{r}: ⋯ not last {ks}")
+        if x["sub"] and r not in ("#/fretboard/keys", "#/fretboard/modes"):
+            bad.append(f"{r}: a second row of tabs {x['sub']}")
+        for h in x["ho"]:
+            if h != sorted(h, key=["See", "Read", "Practice", "Jam"].index):
+                bad.append(f"{r}: handoff order {h}")
+        if x["selects"]:
+            bad.append(f"{r}: {x['selects']} native select(s)")
+    for old, want in [("#/fretboard/gbshift", "#/fretboard/intervals"), ("#/fretboard/follow", "#/jam"),
+                      ("#/fretboard/map", "#/fretboard/shapes?box=all"), ("#/fretboard/patterns", "#/fretboard/intervals"),
+                      ("#/fretboard/fingerings", "#/fretboard/boxes?mode=join"), ("#/fretboard/compare", "#/fretboard/boxes?mode=join"),
+                      ("#/fretboard/shapes?sheet=1", "#/fretboard/boxes")]:
+        page.evaluate(f"location.hash={json.dumps(old)}"); page.wait_for_timeout(1500)
+        h = page.evaluate("location.hash")
+        print(f"{old} -> {h}")
+        if not h.startswith(want):
+            bad.append(f"{old} landed on {h}")
+    follow = page.evaluate("(()=>{const b=document.querySelector('[data-k=jg-nb-more]'); return !!b})()")
+    b.close()
+for x in bad: print("  !", x)
+print("NAV_GRAMMAR", "PASS" if not bad else "FAIL")

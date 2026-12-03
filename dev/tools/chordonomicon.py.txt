@@ -1,0 +1,128 @@
+"""band data v1: how often each of the band's progressions is played, by genre, counted in Chordonomicon.
+
+    cp dev/tools/band_lib.mjs.txt /tmp/band_lib.mjs && node /tmp/band_lib.mjs dev/src/page/blocks/09-iv-band.js lib.json
+    python3 -I dev/tools/chordonomicon.py.txt <chordonomicon_v2.csv> lib.json dev/src/band/use.json [loops.json]
+
+Chordonomicon (Kantarelis, Thomas, Lyberatos, Dervakos, Stamou, 2024; MIT; huggingface.co/datasets/ailsntua/Chordonomicon,
+fetched through the relay repo) is the chord sheets of about 680,000 songs with a genre for half of them. Nothing of any
+song is kept: this counts, and writes numbers.
+
+  a song    its chords in order, section tags dropped, a repeated chord counted once, at least eight chords
+  a chord   its root and one of four kinds: major, minor, diminished, power (no third). Sevenths and the rest are dropped
+  a match   is by shape, in any key: the roots' steps and the kinds. A loop of up to four chords counts when the song
+            plays it twice running, starting anywhere in the loop; a longer progression when the song plays it through
+            once from its start. A power chord in a sheet matches a major or a minor one in the library, and the
+            library's own power chords read as major or minor by the case of their numeral
+  use       per progression and genre, the songs that match per thousand songs of that genre
+
+What it cannot tell: which chord is home. I vi and i bIII are one loop here, as are the axis progression and every
+rotation of it, and a two-chord loop such as I II is also IV V in another key. So the numbers order the progression
+sheet, and the sheet prints one only for a loop of three chords or more (`clear`).
+With a fourth argument it also writes every loop of two to four chords found in 150 songs or more, for finding what
+the library lacks.
+"""
+
+import csv, json, re, sys, collections
+csv.field_size_limit(10**9)
+CSV, LIB, OUT = sys.argv[1:4]
+LOOPS = sys.argv[4] if len(sys.argv) > 4 else None
+GENRES = ['all', 'pop', 'rock', 'country', 'alternative', 'pop rock', 'punk', 'metal', 'rap', 'soul', 'jazz', 'reggae', 'electronic']
+# Which of the data set's genres stands for a band: by the style's preset group in Jam, and for the styles whose group is
+# broader than a genre the data set counts on its own, by the style. A band neither names is ranked on every song.
+GROUPS = {'Rock, Punk & Prog': 'rock', 'Metal': 'metal', 'Pop & Indie': 'pop', 'Soul, Funk & Gospel': 'soul', 'Jazz & Blues': 'jazz',
+          'Folk & Country': 'country', 'Reggae & Caribbean': 'reggae', 'Electronic & Dance': 'electronic'}
+STYLES = {'punk': 'punk', 'hardcore': 'punk', 'poppunk': 'punk', 'indie': 'alternative', 'hiphop': 'rap', 'trap': 'rap', 'lofi': 'rap'}
+PC = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+HEX = '0123456789ab'
+ROOT = re.compile(r'^([A-G])(s(?!us)|b)?(.*)$')
+
+
+def chord(tok):
+    m = ROOT.match(tok.split('/')[0])
+    if not m: return None
+    pc = (PC[m.group(1)] + (1 if m.group(2) == 's' else -1 if m.group(2) == 'b' else 0)) % 12
+    q = m.group(3)
+    cl = 'P' if q.startswith('no3') or q == '5' else 'd' if q.startswith('dim') else 'm' if q.startswith('min') else 'M'
+    return pc, cl
+
+
+DEG = {'I': 0, 'II': 2, 'III': 4, 'IV': 5, 'V': 7, 'VI': 9, 'VII': 11}
+RN = re.compile(r'^([b#]?)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(.*)$')
+
+
+def roman(tok):
+    m = RN.match(tok.split('/')[0])
+    if not m: return None
+    pc = (DEG[m.group(2).upper()] + (-1 if m.group(1) == 'b' else 1 if m.group(1) == '#' else 0)) % 12
+    q = m.group(3)
+    cl = 'd' if (q[:1] and q[:1] in '°ø') or q.startswith('dim') else 'm' if m.group(2).islower() else 'M'  # a power chord reads by its numeral's case
+    return pc, cl
+
+
+def dedupe(seq):
+    out = []
+    for c in seq:
+        if not out or out[-1] != c: out.append(c)
+    return out
+
+
+def enc(seq, roots_only=False):
+    """chords 1..n-1 as (interval from the one before, class): a string a transposed copy shares"""
+    return ''.join(HEX[(seq[i][0] - seq[i - 1][0]) % 12] + ('.' if roots_only else seq[i][1]) for i in range(1, len(seq)))
+
+
+def canon(cyc, roots_only=False):
+    L = len(cyc)
+    els = [HEX[(cyc[(i + 1) % L][0] - cyc[i][0]) % 12] + ('.' if roots_only else cyc[i][1]) for i in range(L)]
+    return min(''.join(els[k:] + els[:k]) for k in range(L))
+
+
+lib = json.load(open(LIB))['lib']
+pat = collections.defaultdict(set)   # (roots-only string, regex source) -> ids
+info = {}
+
+
+def rx(seq):
+    return ''.join(HEX[(seq[i][0] - seq[i - 1][0]) % 12] + '[' + seq[i][1] + 'P]' for i in range(1, len(seq)))
+
+
+for p in lib:
+    seq = [roman(t) for t in p['roman'].replace(',', ' ').split()]
+    if any(c is None for c in seq): info[p['id']] = None; continue
+    cyc = dedupe(seq)
+    if len(cyc) > 1 and cyc[0] == cyc[-1]: cyc = cyc[:-1]
+    for per in range(1, len(cyc)):  # 'i bII i bII' is the two-chord loop i bII
+        if len(cyc) % per == 0 and cyc == cyc[:per] * (len(cyc) // per): cyc = cyc[:per]; break
+    L = len(cyc); info[p['id']] = {'L': L, 'canon': canon(cyc) if L >= 2 else None}
+    if L < 2: continue
+    for rot in ([cyc[k:] + cyc[:k] + cyc[k:] + cyc[:k] for k in range(L)] if L <= 4 else [cyc]):
+        pat[(enc(rot, True), rx(rot))].add(p['id'])
+pats = [(s2, re.compile(r), ids) for (s2, r), ids in pat.items()]
+print('patterns', len(pats), 'unreadable', [k for k, v in info.items() if v is None])
+
+N = collections.Counter(); hits = collections.defaultdict(collections.Counter); loops = collections.defaultdict(collections.Counter)
+with open(CSV, newline='', encoding='utf-8') as f:
+    for row in csv.DictReader(f):
+        seq = dedupe([c for c in (chord(t) for t in row['chords'].split() if t[0] != '<') if c])
+        if len(seq) < 8: continue
+        g = row['main_genre'] or '-'
+        N[g] += 1; N['all'] += 1
+        S, S2 = enc(seq), enc(seq, True)
+        got = set()
+        for s2, r, ids in pats:
+            if s2 in S2 and r.search(S): got |= ids
+        for i in got: hits[i][g] += 1; hits[i]['all'] += 1
+        seen = set(); n = len(seq)
+        for L in (2, 3, 4):
+            for i in range(n - 2 * L + 1):
+                a = seq[i:i + L]
+                if a == seq[i + L:i + 2 * L] and len(set(a)) == L:
+                    seen.add(canon(a))
+        for c in seen: loops[c][g] += 1; loops[c]['all'] += 1
+use = {p['id']: [round(1000 * hits[p['id']].get(g, 0) / N[g]) for g in GENRES] for p in lib}
+json.dump({'source': 'Chordonomicon v2 (Kantarelis et al. 2024, MIT): songs per thousand of each genre that play the progression. Built by dev/tools/chordonomicon.py.txt.',
+           'genres': GENRES, 'groups': GROUPS, 'styles': STYLES, 'songs': {g: N[g] for g in GENRES}, 'use': use,
+           'clear': sorted(k for k, v in info.items() if v and v['L'] >= 3)}, open(OUT, 'w'), separators=(',', ':'))
+if LOOPS:
+    json.dump({'N': N, 'loops': {k: v for k, v in loops.items() if v['all'] >= 150}, 'info': info}, open(LOOPS, 'w'))
+print('songs counted', N['all'], '| progressions with a match', sum(1 for v in use.values() if v[0]), 'of', len(use))

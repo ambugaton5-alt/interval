@@ -1,0 +1,206 @@
+"""The Stand's fact cards (stand v1, 1 Dec 2026; canon dev/design/STAND.md).
+
+One line per card: F(id, kind, text, tags, go). Run to write facts.json at the app root:
+    python3 -I dev/content/facts/facts.py.txt
+kind: fact | history | quip.   tags: instruments (guitar bass ukulele banjo), genres (the partner's twelve styles) and
+topics (TOPICS below); the Stand weighs a card by how much the player has lately used what its tags name.
+go: (label, address) to somewhere in the app that the card leads to, or None. tests/stand.py checks every address.
+Rules: one idea a card, 240 characters at most, Tess's voice (dev/design/TESS_VOICE.md), nothing that can't be checked
+in a standard reference. Dates and names are the commonly published ones; where the record is disputed the card says so.
+"""
+import json, os, sys
+
+INST = {"guitar", "bass", "ukulele", "banjo"}
+GENRE = {"blues", "jazz", "rock", "metal", "funk", "soul", "latin", "folk", "country", "pop", "classical", "ambient"}
+TOPICS = {"neck", "tuning", "intervals", "scales", "modes", "pentatonic", "chords", "harmony", "rhythm", "ear", "improv",
+          "technique", "gear", "history", "notation", "caged", "harmonics", "keys"}
+CARDS = []
+
+
+def F(id, kind, text, tags, go=None):
+    tags = tags.split()
+    assert kind in ("fact", "history", "quip"), id
+    assert all(t in INST | GENRE | TOPICS for t in tags), (id, tags)
+    assert len(text) <= 240, (id, len(text))
+    assert id not in {c["id"] for c in CARDS}, id
+    c = {"id": id, "k": kind, "t": text, "tags": tags}
+    if go:
+        c["go"] = list(go)
+    CARDS.append(c)
+
+
+T = lambda term, label=None: (label or "Look it up", f"#/library/terms/{term}")
+P = lambda ex, label: (label, f"#/practice/{ex}")
+FB = lambda view, label: (label, f"#/fretboard/{view}")
+
+# ---------------------------------------------------------------- the neck and tuning
+F("b-string", "fact", "Five of a guitar’s strings sit a fourth apart. G to B is a major third, one fret short. That single gap is why every shape shifts a fret when it crosses the B string.", "guitar neck tuning caged", T("b-string-shift", "The B-string shift"))
+F("twelfth-half", "fact", "The twelfth fret sits at exactly half the string’s length. Halve a string and it sounds an octave higher, on any instrument, at any tuning.", "guitar bass ukulele banjo neck harmonics", T("octave"))
+F("fret-ratio", "fact", "Each fret shortens the string by the same proportion, about 5.6%. That is why frets crowd together as you climb: equal steps in pitch are unequal steps in distance.", "guitar bass ukulele banjo neck", FB("map", "See the neck"))
+F("five-e", "fact", "On a 22-fret guitar the open top E can be played in five places: open, B string fret 5, G fret 9, D fret 14, A fret 19. Same pitch, five different tones.", "guitar neck", P("find-note", "Find the note"))
+F("octave-lower", "fact", "Guitar music is written an octave higher than it sounds, to keep it on one staff. Middle C on paper is the third fret of the A string; the middle C you hear is the first fret of the B string.", "guitar notation neck", T("treble-clef"))
+F("low-e-hz", "fact", "A guitar’s open low E vibrates about 82 times a second. A bass’s low E does it about 41 times. Halve the frequency and you drop exactly one octave.", "guitar bass tuning ear", T("frequency"))
+F("a440", "history", "A = 440 Hz was agreed at an international conference in London in 1939. Before that, pitch drifted by town and by orchestra; some nineteenth-century A’s sat well above 450.", "history tuning", T("pitch"))
+F("tuning-fork", "history", "The tuning fork was invented in 1711 by John Shore, a trumpeter. It rings an almost pure tone, which is why it stayed the reference for two and a half centuries.", "history tuning gear")
+F("beats", "fact", "Two strings nearly in tune make a slow wobble in volume. The wobbles per second equal the difference in their frequencies, so the wobble slowing to nothing means you’re there.", "guitar bass ukulele banjo tuning ear", ("Open the tuner", "run:tuner"))
+F("dadgad", "history", "DADGAD was popularised by the English guitarist Davey Graham in the early 1960s, after a trip to Morocco. He wanted a tuning that would sit comfortably beside the oud.", "guitar folk tuning history", T("dadgad"))
+F("drop-d", "fact", "Drop D lowers one string by a whole tone and turns the bottom three strings into a power chord you can play with one finger.", "guitar rock metal tuning chords", T("drop-d"))
+F("keith-five", "history", "Keith Richards plays many of the Rolling Stones’ riffs in open G with the lowest string taken off altogether. Five strings, three notes, two fingers.", "guitar rock tuning history", T("open-tuning"))
+F("capo-word", "fact", "“Capo” is short for capotasto, Italian for the head of the fingerboard. It is a movable nut: every open-chord shape you know, in a new key.", "guitar ukulele banjo gear chords", T("capo"))
+F("harmonic-nodes", "fact", "Touch a string lightly at fret 12, 7 or 5 and it divides into two, three or four equal parts. Those bell tones are the string’s own overtones, heard one at a time.", "guitar bass harmonics neck", T("natural-harmonic"))
+F("seventh-harmonic", "fact", "The harmonic just behind the third fret of a string is a minor seventh that sounds flat. It isn’t wrong. It is the pure seventh of the overtone series, about a third of a semitone under the fretted one.", "guitar bass harmonics intervals ear")
+
+# ---------------------------------------------------------------- intervals, scales, modes
+F("perfect-names", "fact", "Unisons, fourths, fifths and octaves are called perfect because their frequency ratios are the simplest there are: 1:1, 4:3, 3:2 and 2:1.", "intervals ear", P("hear-interval", "Hear an interval"))
+F("tritone-devil", "history", "The tritone’s nickname, diabolus in musica, is real and old. The story that the church banned the interval is a later invention. Theorists warned singers off it as awkward, and composers went on using it.", "intervals history harmony", T("tritone"))
+F("third-sharp", "fact", "The major third on any fretted instrument is about 14 cents sharper than a pure one. Equal temperament spreads the error evenly so that every key is usable.", "intervals tuning ear guitar", T("major-third"))
+F("comma", "fact", "Stack twelve pure fifths and you overshoot seven octaves by about a quarter of a semitone. Every tuning system in history is a way of hiding that gap.", "intervals tuning history keys", T("circle-of-fifths"))
+F("cents", "history", "The cent, a hundredth of a semitone, was devised by Alexander Ellis in the 1880s so that tunings from anywhere in the world could be compared on one ruler.", "intervals tuning history")
+F("octave-eight", "fact", "“Octave” means eighth: the eighth note of a seven-note scale is the first one again. The twelve frets inside it are a later way of counting the same distance.", "intervals scales notation", T("octave"))
+F("major-one-string", "fact", "A major scale on one string is frets 0, 2, 4, 5, 7, 9, 11, 12. Whole, whole, half, whole, whole, whole, half. The pattern is the scale; the starting note only names it.", "scales neck guitar bass ukulele banjo", P("build", "Build it"))
+F("relative-three", "fact", "Every major key shares its notes with a minor key three frets below. C major and A minor are the same seven notes with a different note treated as home.", "scales keys modes", T("relative-key"))
+F("penta-world", "fact", "Five-note scales turn up in folk music on every inhabited continent. Take the two half steps out of a major scale and nothing in it can clash very badly.", "pentatonic scales folk history", T("pentatonic"))
+F("penta-black-keys", "fact", "The five black keys of a piano form a pentatonic scale: E♭ minor pentatonic. It is the first box most guitarists learn, moved up to the eleventh fret.", "pentatonic scales neck", FB("boxes", "See the boxes"))
+F("blue-note", "fact", "The blue note of the blues scale sits between the fourth and the fifth. Singers and slide players bend through it; frets make you choose a side, which is why bends matter in blues.", "blues pentatonic scales technique improv", T("blue-note"))
+F("mode-names", "history", "The mode names are Greek, but the medieval scales they label are not the ancient Greek ones. The names were reattached in the early Middle Ages and the mix-up stuck.", "modes history scales", T("mode"))
+F("glarean", "history", "Until 1547 music theory recognised eight modes. That year Heinrich Glarean’s Dodecachordon added four more, among them Ionian and Aeolian, the two we now call major and minor.", "modes history scales keys", T("parent-scale"))
+F("dorian-so-what", "fact", "“So What”, which opens Miles Davis’s Kind of Blue, stays on D Dorian for sixteen bars, moves up a half step for eight, then comes back. Two scales for the whole tune.", "modes jazz improv", T("dorian"))
+F("lydian-fourth", "fact", "Lydian is a major scale with one note raised: the fourth. That single ♯4 is the sound film composers reach for when something needs to feel weightless.", "modes scales", T("lydian"))
+F("andalusian", "fact", "Am, G, F, E: the Andalusian cadence. It walks down four chords to a major chord on the fifth of the key, and it is the backbone of flamenco.", "latin classical harmony chords modes", T("andalusian"))
+F("mixo-rock", "fact", "Flatten the seventh of a major scale and you have Mixolydian. It gives you a major chord a whole step below home, a move at the heart of a great deal of rock and folk.", "modes rock folk harmony", T("mixolydian"))
+F("locrian-rare", "quip", "Locrian is the mode everyone can name and almost nobody uses. Its home chord is diminished, which is a hard place to feel at home.", "modes scales harmony", T("locrian"))
+F("scales-2048", "fact", "With twelve notes there are 2,048 possible scales that include their root. Most of the world’s music uses a few dozen of them.", "scales intervals")
+
+# ---------------------------------------------------------------- chords and harmony
+F("power-chord", "fact", "A power chord has a root and a fifth and no third, so it is neither major nor minor. With heavy distortion that is a strength: fewer notes means fewer clashing overtones.", "chords rock metal guitar", T("power-chord"))
+F("caged-word", "fact", "CAGED is the five open chord shapes C, A, G, E and D. Move up the neck in any key and the shapes arrive in that order, each one starting where the last one ended.", "caged chords neck guitar", P("shapes", "Shape memory"))
+F("nashville", "history", "The Nashville number system was worked out in the late 1950s by Neal Matthews of the Jordanaires. A chart of numbers can be played in any key, which is what a session needs when a singer changes their mind.", "country harmony notation history chords", T("nashville"))
+F("circle-first", "history", "The first printed circle of fifths appeared in a composition manual by Nikolay Diletsky around 1679. Musicians have been turning it clockwise for three and a half centuries.", "keys harmony history", T("circle-of-fifths"))
+F("four-chords", "fact", "I, V, vi, IV. Four chords, usually in that order, sit under a remarkable share of pop choruses. The same four starting from vi sound sadder without changing a note.", "pop harmony chords", T("four-chord-loop"))
+F("doo-wop", "fact", "I, vi, IV, V is sometimes called the ’50s progression. Start any slow dance of that decade and there is a good chance you’re already playing it.", "pop soul harmony chords", T("doo-wop"))
+F("twelve-bar", "history", "The twelve-bar blues was first written down in sheet music in the early 1910s, W. C. Handy’s “Memphis Blues” among the earliest. Players had been passing the form around by ear before that.", "blues harmony history", T("twelve-bar-blues"))
+F("tritone-sub", "fact", "A dominant seventh chord and the one a tritone away share the same two most important notes, the third and the seventh, swapped. That is why jazz players can trade one for the other.", "jazz harmony chords", T("tritone-substitution"))
+F("giant-steps", "history", "John Coltrane’s “Giant Steps” moves between three keys a major third apart, at speed. It was recorded in 1959 and players have treated it as a rite of passage ever since.", "jazz harmony improv history", T("playing-over-changes"))
+F("ii-v-i", "fact", "ii, V, I is the most common three-chord move in jazz. Learn to hear it and long tunes turn into a handful of familiar landings.", "jazz harmony ear chords", T("ii-v-i"))
+F("hendrix-chord", "fact", "E7♯9 has a major third and, an octave up, what sounds like a minor third on top. The clash is the point. Guitarists call it the Hendrix chord after “Purple Haze”.", "rock blues chords guitar", T("altered-chord"))
+F("picardy", "fact", "Ending a minor-key piece on a major chord has a name: the Picardy third. Composers have done it since the Renaissance, and it still sounds like a window opening.", "classical harmony chords", T("parallel-key"))
+F("pachelbel", "fact", "Pachelbel’s Canon repeats one eight-note bass line from start to finish. The chords it implies have served pop songs ever since.", "classical pop harmony", T("pachelbel"))
+F("dominant-pull", "fact", "The pull of a V chord comes from two notes a half step from where they want to go: the leading tone below the tonic and the fourth above the third.", "harmony chords ear keys", P("hear-chords", "Hear the chords"))
+F("guide-tones", "fact", "The third and the seventh say what a chord is. Play only those two through a progression and listeners still hear every change.", "jazz harmony improv chords", P("land", "Land on the chord"))
+F("mayfield", "history", "Curtis Mayfield taught himself guitar tuned to the black keys of a piano, F♯ A♯ C♯ F♯ A♯ F♯, and kept the tuning for his whole career.", "soul funk tuning history guitar")
+
+# ---------------------------------------------------------------- rhythm
+F("metronome", "history", "Johann Maelzel patented the metronome in 1815, building on a mechanism by Dietrich Winkel. Beethoven was among the first composers to print metronome marks in his scores.", "rhythm history gear classical", P("keep-time", "Keep the time"))
+F("backbeat", "fact", "The backbeat is the accent on beats two and four. Clap there and most popular music since the 1950s sits up straight.", "rhythm rock pop soul", T("backbeat"))
+F("swing-ratio", "fact", "Swung eighths are not a fixed ratio. At slow tempos players lean toward long-short triplets; as the tempo climbs, the two notes drift back toward even.", "jazz blues rhythm", T("swing"))
+F("clave", "fact", "The son clave is five strokes across two bars, three in one and two in the other. In Afro-Cuban music every other part is placed against it.", "latin rhythm", T("tresillo"))
+F("bo-diddley", "fact", "The Bo Diddley beat is close kin to the 3-2 son clave. It has carried rock songs from the 1950s onward with nothing more than one chord and conviction.", "rock blues latin rhythm", P("hear-rhythm?level=4", "Hear the rhythm"))
+F("the-one", "history", "James Brown asked his band to land hard on the first beat of the bar, “the one”, and to leave air around it. Funk grew out of that instruction.", "funk soul rhythm history", T("downbeat"))
+F("one-drop", "fact", "In reggae’s one-drop, the kick drum skips beat one and lands on three. The guitar’s short offbeat chop does the rest.", "rhythm technique guitar", T("offbeat"))
+F("silence-counts", "quip", "A rest is a note you play by stopping the strings. It has a start, a length and an end, and it is the first thing to go when players rush.", "rhythm technique", T("rest"))
+F("keep-time-gap", "fact", "Drum teachers drop the click out for a bar and bring it back to see where you landed. Timing you can hold through silence is the kind that survives a stage.", "rhythm ear", P("keep-time", "Keep the time"))
+
+# ---------------------------------------------------------------- guitars and their people
+F("frying-pan", "history", "The first commercially made electric guitar was a lap steel: the Rickenbacker “Frying Pan”, designed by George Beauchamp and built from 1932.", "guitar gear history")
+F("broadcaster", "history", "Fender’s solid-body arrived in 1950 as the Broadcaster. Gretsch already sold Broadkaster drums, so Fender renamed it the Telecaster. Guitars made in between carry no model name at all.", "guitar country rock gear history")
+F("leo-fender", "history", "Leo Fender never learned to play the guitar. He was a radio repairman who listened closely to the working musicians who came into his shop.", "guitar bass gear history")
+F("humbucker", "history", "Seth Lover designed the humbucker at Gibson in 1955: two coils wound in opposite directions, so the hum each picks up cancels out. The first ones were stamped “Patent Applied For”.", "guitar gear history rock blues")
+F("rumble", "history", "Link Wray got the snarl on “Rumble” (1958) by punching holes in his amplifier’s speaker cone. Some radio stations refused to play it, although it has no words.", "guitar rock gear history")
+F("you-really-got-me", "history", "Dave Davies of the Kinks slashed the speaker of a small amp with a razor blade. That torn cone is the guitar sound on “You Really Got Me”.", "guitar rock gear history")
+F("fuzz-tone", "history", "A faulty channel in a Nashville mixing desk put a fuzzy bass solo on Marty Robbins’s “Don’t Worry” in 1961. Engineers copied the fault into a box, and that box became the first fuzz pedal sold.", "guitar bass country rock gear history")
+F("wah", "history", "The wah pedal was an accident. In 1966 Brad Plunkett, an engineer at Thomas Organ, was simplifying an amplifier’s tone circuit and found that sweeping it made the guitar speak in vowels.", "guitar funk rock gear history")
+F("django", "history", "After a fire in 1928 badly burned his fretting hand, Django Reinhardt played his solos mostly with two fingers. He rebuilt his technique around what the hand could still do.", "guitar jazz technique history")
+F("iommi", "history", "Tony Iommi lost the tips of two fretting fingers in a factory accident. He made himself thimbles, fitted lighter strings and tuned down to ease the tension. The heavier sound that followed helped define metal.", "guitar metal tuning history")
+F("lucille", "history", "B. B. King named his guitars Lucille after running back into a burning dance hall to save one. The fire had started when two men fought over a woman by that name.", "guitar blues history")
+F("robert-johnson", "history", "Robert Johnson recorded 29 songs in two sessions, in 1936 and 1937. Almost everything written about him since rests on those few hours of recording.", "guitar blues history")
+F("charlie-christian", "history", "Charlie Christian joined Benny Goodman’s band in 1939 and played the electric guitar like a horn, in single-note lines. He died at 25, having changed what the instrument was for.", "guitar jazz history improv")
+F("rosetta", "history", "Sister Rosetta Tharpe was playing overdriven electric guitar in gospel music in the 1940s. Many of the first rock and roll guitarists named her as where they got it.", "guitar rock soul blues history")
+F("wes-thumb", "history", "Wes Montgomery picked with the side of his thumb. He said he started that way to keep the volume down while practicing at night, and the soft attack became his sound.", "guitar jazz technique history")
+F("voyager", "history", "Chuck Berry’s “Johnny B. Goode” and Blind Willie Johnson’s slide piece “Dark Was the Night” both left Earth in 1977 on the Voyager Golden Record. Voyager 1 is now in interstellar space.", "guitar rock blues history")
+F("travis", "history", "Travis picking is named after Merle Travis, who kept a steady alternating bass going with his thumb while his index finger picked the tune on top.", "guitar country folk technique history", T("travis-picking"))
+F("cotten", "history", "Elizabeth Cotten was left-handed and played a right-handed guitar upside down, bass strings with her fingers and melody with her thumb. She wrote “Freight Train” as a child.", "guitar folk technique history", T("fingerstyle"))
+F("nylon", "history", "Classical guitars were strung with gut until the 1940s. When wartime shortages cut the supply, the New York maker Albert Augustine worked out nylon strings, with Andrés Segovia testing them.", "guitar classical gear history")
+F("dreadnought", "history", "The big-bodied dreadnought acoustic was named after HMS Dreadnought, a British battleship, when Martin first built the shape in 1916.", "guitar folk country gear history")
+F("torres", "history", "The classical guitar’s size and shape were largely settled by one Spanish maker, Antonio de Torres, in the 1850s and 1860s. Most nylon-string guitars since are variations on his.", "guitar classical gear history")
+F("chicken-scratch", "fact", "Funk rhythm guitar is mostly the fretting hand. Squeeze for the notes you want, relax for the rest, and keep the strumming arm moving in sixteenths whatever happens.", "guitar funk rhythm technique", P("strum?level=4", "Strumming: sixteenths"))
+F("b-bender", "history", "The B-bender, a lever inside the guitar that pulls the B string up a whole step, was built in the late 1960s by Gene Parsons for Clarence White, to copy pedal steel bends on a Telecaster.", "guitar country gear history technique")
+F("ebow", "fact", "An EBow drives a string with a magnetic field in place of a pick, so the note never dies away. Held over one string it turns a guitar into something closer to a bowed instrument.", "guitar ambient gear technique")
+F("eno-ambient", "history", "Brian Eno put the word “ambient” on a record sleeve in 1978. He described the music as something that should be as ignorable as it is interesting.", "ambient history")
+F("palm-mute", "fact", "Palm muting is done with the edge of the picking hand resting where the strings meet the bridge. Move it a centimetre toward the neck and the note chokes; that centimetre is the whole technique.", "guitar bass metal rock technique", T("palm-muting"))
+F("bends-in-tune", "fact", "A bend is only finished when it reaches a real note. Play the target fret first, remember the sound, then bend up to it. Your ear does the measuring.", "guitar blues rock technique ear", T("bend"))
+
+# ---------------------------------------------------------------- bass
+F("p-bass", "history", "Fender called its 1951 bass the Precision because it had frets. For the first time a bass player could land exactly in tune without years on an upright.", "bass gear history")
+F("bass-octave", "fact", "A four-string bass is tuned E A D G, the same notes as a guitar’s lowest four strings, one octave down. Everything you know about those strings transfers.", "bass guitar tuning neck", P("find-note", "Find the note"))
+F("jamerson", "history", "James Jamerson played most of his Motown bass lines with one finger of his plucking hand. He called it the Hook.", "bass soul funk technique history")
+F("larry-graham", "history", "Larry Graham began thumping and plucking the bass to stand in for a drummer his mother’s band no longer had. Slap bass started as a way to be two instruments.", "bass funk technique history")
+F("jaco", "history", "Jaco Pastorius pulled the frets out of his Fender Jazz Bass, filled the slots and coated the fingerboard in boat epoxy so that roundwound strings wouldn’t chew it up.", "bass jazz gear history")
+F("carol-kaye", "history", "Carol Kaye began as a jazz guitarist and picked up the bass when another player missed a session. She went on to play on thousands of recordings in 1960s Los Angeles.", "bass pop soul history")
+F("root-fifth", "fact", "Root on beat one, fifth on beat three. That two-note bass pattern holds up country, folk, polka and a good half of early rock and roll.", "bass country folk rhythm harmony", T("root-fifth"))
+F("walking", "fact", "A walking bass line plays one note on every beat and aims to arrive on a chord tone at each change. The notes between are how it gets there.", "bass jazz blues improv harmony", T("walking-bass"))
+F("upright-fourths", "fact", "The double bass is the one member of the violin family tuned in fourths. In fifths, the stretches on a string that long would be more than a hand can cover.", "bass classical jazz tuning")
+F("low-b", "fact", "The low B of a five-string bass vibrates about 31 times a second, close to the bottom edge of what people hear as a pitch at all.", "bass tuning ear")
+
+# ---------------------------------------------------------------- ukulele
+F("uke-arrival", "history", "The ukulele’s ancestors came to Hawaii in 1879 with Portuguese workers from Madeira, on a ship called the Ravenscrag. Within a decade local makers had turned them into something new.", "ukulele history")
+F("jumping-flea", "history", "“Ukulele” is usually translated as “jumping flea”. One story has it describing a player’s fingers. Hawaii’s last king, Kalākaua, loved the instrument and had it played at court.", "ukulele history")
+F("my-dog", "fact", "The standard ukulele’s fourth string is tuned higher than its third. Strum the open strings from the top and you get the tune players sing as “My dog has fleas”.", "ukulele tuning", T("reentrant"))
+F("uke-fifth-fret", "fact", "A ukulele’s G C E A is a guitar’s top four strings as they sound at the fifth fret. Every guitar chord shape works; it just has a new name, a fourth higher.", "ukulele guitar tuning chords", T("standard-tuning"))
+F("baritone", "fact", "A baritone ukulele is tuned D G B E, exactly like a guitar’s top four strings. Guitarists can pick one up and play it straight away.", "ukulele guitar tuning", T("baritone-ukulele"))
+F("low-g", "fact", "Swap a ukulele’s high fourth string for a low G and you gain five notes at the bottom. You also lose the close, chiming sound of a strum where no string is far from the others.", "ukulele tuning", T("high-low-g"))
+F("iz", "history", "Israel Kamakawiwoʻole recorded his ukulele medley of “Over the Rainbow” and “What a Wonderful World” in a single take, in a Honolulu studio in the small hours of a night in 1988.", "ukulele pop folk history")
+
+# ---------------------------------------------------------------- banjo
+F("banjo-africa", "history", "The banjo descends from gourd instruments that enslaved West Africans built in the Caribbean and North America. Its short drone string and its down-picking stroke both trace back to them.", "banjo history folk")
+F("banjo-drum", "fact", "A banjo’s body is a drum. The bridge stands on a stretched head, which is why the notes are loud, bright and gone almost at once.", "banjo gear")
+F("fifth-string", "fact", "The banjo’s fifth string is its shortest and its highest, and it sits beside the lowest one. The thumb plays it as a drone that rarely changes with the chords.", "banjo tuning technique", T("fifth-string"))
+F("scruggs", "history", "Earl Scruggs joined Bill Monroe’s Blue Grass Boys in December 1945. His three-finger rolls gave the band its drive, and the style took the band’s name: bluegrass.", "banjo country folk technique history", T("roll"))
+F("clawhammer", "fact", "In clawhammer the hand moves downward only. A fingernail strikes a string, the thumb catches the fifth string on the way back up, and the rhythm comes out as “bum-ditty”.", "banjo folk technique rhythm", T("clawhammer"))
+F("open-g", "fact", "A five-string banjo in standard tuning sounds a G major chord with no fingers down. A barre across any fret is the next major chord.", "banjo tuning chords", T("open-tuning"))
+
+# ---------------------------------------------------------------- ear, reading, practice
+F("guido", "history", "Do, re, mi goes back to an eleventh-century monk, Guido of Arezzo. He took the syllables from a hymn in which each line began one note higher than the last.", "ear notation history", T("solfege"))
+F("relative-pitch", "fact", "Perfect pitch is rare and mostly settled in childhood. Relative pitch, hearing how far one note is from another, is the one musicians rely on, and it can be trained at any age.", "ear intervals", P("hear-degree", "Hear the degree"))
+F("tab-old", "history", "Tablature is older than the guitar. Lute players in the 1500s read from lines that stood for strings, with letters or numbers for frets.", "notation history guitar bass ukulele banjo", T("tab"))
+F("retrieval", "fact", "Trying to recall something strengthens the memory more than looking at it again. That is why Shape memory hides the shape and asks you to rebuild it.", "neck caged scales", P("shapes", "Shape memory"))
+F("spacing", "fact", "Ten minutes a day beats seventy minutes on Sunday. Memory holds on to what it has had to fetch back after a gap.", "technique", T("spaced-practice"))
+F("slow", "quip", "Slow practice is fast practice with the mistakes left out. Speed is what’s left when nothing in the movement is in doubt.", "technique rhythm")
+F("call-response", "fact", "Call and response is older than any instrument in this app. One voice makes a statement, another answers it, and the answer usually keeps the rhythm and changes the notes.", "improv blues soul folk", P("call-answer", "Call and answer"))
+F("target-notes", "fact", "A solo sounds like it knows the chords when its long notes are chord tones. The fast notes between can be almost anything.", "improv harmony blues jazz rock", P("land", "Land on the chord"))
+F("fewer-notes", "quip", "Two notes and a good rhythm will beat seven notes and none. The first level of Call and answer after Free gives you two notes for that reason.", "improv rhythm blues", P("call-answer", "Call and answer"))
+
+# ---------------------------------------------------------------- heavy and progressive (heavy library v1, 1 Dec 2026)
+R = lambda rid, label: (label, f"#/library/{rid}")
+F("sabbath-tritone", "history", "The riff that opens Black Sabbath’s first album, released on Friday 13 February 1970, is three notes: a G, the G an octave above it, and the D♭ a tritone away.", "guitar metal intervals history", T("tritone"))
+F("master-csharp", "history", "Black Sabbath made their first two albums in standard tuning. On the third, Master of Reality (1971), Tony Iommi tuned some songs down three semitones to C♯, and heavy music has tuned down ever since.", "guitar metal tuning history")
+F("blast-name", "history", "The blast beat got its name in Birmingham in the mid-1980s; Napalm Death’s drummer Mick Harris is usually credited with it. Others had played that fast before. He made it the basis of the songs.", "metal rhythm history", T("blast-beat"))
+F("d-beat-name", "history", "The D-beat is named after a band. Discharge’s drummer Terry “Tez” Roberts settled on it around 1979, and so many groups copied it that the beat, and then a style, took the band’s initial.", "rock metal rhythm history", T("d-beat"))
+F("skank-polka", "fact", "Thrash metal’s skank beat is a polka at heart: kick on the beat, snare on the off-beat. Double the speed again, move the cymbal onto the kick, and it is a blast beat.", "metal rock rhythm", T("skank-beat"))
+F("gallop-three", "fact", "A gallop is an eighth note and two sixteenths. Turn it round, two sixteenths and then an eighth, and it is a reverse gallop: the same three strokes, and a completely different lurch.", "guitar bass metal rhythm technique", T("gallop"))
+F("downpick-even", "fact", "Downpicking a fast riff is harder than alternate picking it, and players do it anyway. Every stroke meets the low string first with the same weight, so the part sounds like one hammer and not two.", "guitar metal rock technique", T("downpicking"))
+F("phrygian-fret-one", "fact", "On the low E string, natural minor’s second note is at fret 2 and Phrygian’s is at fret 1. That one fret is most of the distance between sad and menacing.", "guitar metal modes scales", R("HX-SCALES", "Read: which scale makes it heavy?"))
+F("locrian-power", "fact", "Locrian is the one mode with a flat fifth, so a power chord on its home note already contains a note from outside the scale. Riffs borrow Locrian’s ♭2 and ♭5 and keep the perfect fifth in the chord anyway.", "guitar metal modes scales chords", T("locrian"))
+F("fifth-difference", "fact", "A perfect fifth is very nearly a 3:2 ratio. Distortion adds a tone at the difference between two frequencies, and for a fifth that is the root an octave lower. A power chord grows a bass note it never played.", "guitar metal rock chords intervals gear", T("power-chord"))
+F("meshuggah-four", "fact", "Meshuggah’s riffs sound like odd time, but the drummer’s hands stay in 4/4. The guitars and kick loop a pattern of some odd length across it, and the pattern is cut short every 8 or 16 bars so it all restarts together.", "metal rhythm", R("HX-POLY", "Read: riffs that drift"))
+F("halftime-same-tempo", "fact", "A breakdown does not slow down. The tempo stays where it was and the snare moves from beats two and four to beat three, so every bar feels twice as long.", "metal rock rhythm", T("breakdown"))
+F("twin-thirds", "fact", "Twin-guitar harmonies in classic metal are usually one melody played again a third higher, staying inside the scale. That is why the gap between the two guitars keeps changing between three frets and four.", "guitar metal harmony intervals", R("E20", "Read: harmonised melodies"))
+F("rumble-1958", "history", "Link Wray’s 1958 instrumental “Rumble” is often named as the first hit built on distorted power chords. It has no words, and some American radio stations still refused to play it.", "guitar rock chords history", T("power-chord"))
+F("ramones-down", "history", "Johnny Ramone built the Ramones’ guitar sound on barre chords played with constant downstrokes. A great deal of punk and thrash rhythm playing traces its right hand to him.", "guitar rock technique history", T("downpicking"))
+F("mellotron-tape", "history", "The Mellotron, the strings-and-choir sound of 1970s progressive rock, is a keyboard that plays tape. Each key pulls its own strip of recorded tape past a head, and a note lasts about eight seconds before the strip runs out.", "rock gear history", R("HX-PROG", "Read: what 1970s prog did"))
+F("money-seven", "fact", "Pink Floyd’s “Money” is mostly in 7/4, and it was a hit single anyway. The guitar solo switches to 4/4, which is part of why it feels like a release.", "rock rhythm history", T("odd-metre"))
+F("seven-short-long", "quip", "Nobody counts to seven. A bar of 7/8 is two short beats and a long one. Drummers say “short, short, long”, theorists write 2+2+3, and they mean the same thing.", "rock metal rhythm", T("odd-metre"))
+
+if __name__ == "__main__":
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    out = os.path.join(root, "facts.json")
+    body = json.dumps({"v": 1, "cards": CARDS}, ensure_ascii=False, separators=(",", ":"))
+    if "check" in sys.argv:
+        ok = os.path.exists(out) and open(out, encoding="utf-8").read() == body
+        print("facts.json", "matches" if ok else "is STALE", len(CARDS), "cards"); sys.exit(0 if ok else 1)
+    open(out, "w", encoding="utf-8").write(body)
+    by = {}
+    for c in CARDS:
+        for t in c["tags"]:
+            by[t] = by.get(t, 0) + 1
+    print(len(CARDS), "cards ->", out, len(body), "bytes")
+    print("thin tags:", {t: n for t, n in sorted(by.items(), key=lambda kv: kv[1]) if n < 4})

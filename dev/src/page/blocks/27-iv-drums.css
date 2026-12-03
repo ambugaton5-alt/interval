@@ -1,0 +1,360 @@
+
+/* drum machine v2 */
+/* ---------------------------------------------------------------- the drum machine (v2)
+   A printed drum staff on the bench: every sound is a line (cymbals up top, kick at the bottom, as in drum
+   notation and tab), every hit a printed mark in the neck's shape language (discs for drums, crosses for
+   cymbals, triangles for hand percussion), its size how hard. Amber is what is sounding: a mark lights
+   when its hit is heard, and a thin amber column stands on the step being played. Crisp edges, solid
+   offsets, no glow. Keys and chips are Fieldwork keys: paper, a hairline edge, a hard 2px drop. */
+.ivdr {
+  /* the canonical tokens (design/palette.py), the bench keys' own material where Fieldwork has one */
+  --dr-ink: var(--c-ink, var(--iv-ink));
+  --dr-ink-2: var(--c-ink-2, var(--iv-ink-2));
+  --dr-ink-3: var(--c-ink-3, var(--iv-ink-3));
+  --dr-paper: var(--c-paper, var(--dr-paper));
+  --dr-key: var(--fw-key, var(--c-raised));
+  --dr-edge: var(--fw-key-edge, var(--c-line));
+  --dr-ink-edge: var(--fw-ink-edge, color-mix(in oklab, var(--dr-ink) 70%, black));
+  --dr-live: var(--c-lamp, var(--fw-live));
+  --dr-tray: var(--c-sunken, var(--fw-rail));
+  --dr-num: var(--fw-num, var(--iv-sans));
+  --dr-line: color-mix(in srgb, var(--dr-ink) 20%, transparent);
+  position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.ivdr :focus-visible { outline: 2px solid var(--dr-ink); outline-offset: 2px; }
+:where(.ivdr) button { font: inherit; color: inherit; }
+
+/* a Fieldwork key: paper, hairline edge, a hard drop that disappears when pressed */
+.ivdr :is(.ivdr-cchip, .ivdr-thumb, .ivdr-opt, .ivdr-chip, .ivdr-li, .ivdr-kit, .ivdr-title) { -webkit-tap-highlight-color: transparent; }
+.ivdr :is(.ivdr-cchip, .ivdr-thumb, .ivdr-opt, .ivdr-chip, .ivdr-li, .ivdr-kit) {
+  border: 0; cursor: pointer; color: var(--dr-ink); background: var(--dr-key);
+  box-shadow: inset 0 0 0 1px var(--dr-edge), 0 2px 0 var(--dr-edge);
+  transition: transform 60ms ease-out, box-shadow 60ms ease-out;
+}
+.ivdr :is(.ivdr-cchip, .ivdr-thumb, .ivdr-opt, .ivdr-chip, .ivdr-li, .ivdr-kit):active { transform: translateY(2px); box-shadow: inset 0 0 0 1px var(--dr-edge), 0 0 0 var(--dr-edge); transition: none; }
+
+/* ── the card ── */
+.ivdr-card {
+  display: grid; gap: 10px; padding: 12px 12px 12px 14px; border-radius: 14px;
+  /* flat: the card is content, its chips are the keys */
+  background: none; box-shadow: none; padding: 4px 2px 2px;
+}
+.ivdr-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-width: 0; }
+.ivdr-title { display: grid; gap: 2px; min-width: 0; padding: 2px 4px 2px 0; margin: -2px 0; border: 0; background: none; text-align: left; cursor: pointer; border-radius: 8px; }
+div.ivdr-title { cursor: default; }
+.ivdr-name { display: flex; align-items: center; gap: 8px; min-width: 0; font-family: var(--iv-serif); font-size: var(--iv-t-h3); font-weight: 500; line-height: 1.2; color: var(--dr-ink); }
+.ivdr-name { overflow: hidden; text-overflow: ellipsis; }
+.ivdr-title small { font-size: var(--iv-t-s); line-height: 1.3; color: var(--dr-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ivdr-caret { flex: 0 0 auto; width: 8px; height: 8px; margin-top: -3px; border-right: 1.7px solid currentColor; border-bottom: 1.7px solid currentColor; transform: rotate(45deg); opacity: .6; transition: transform .15s; }
+.ivdr-title[aria-expanded=true] .ivdr-caret { transform: rotate(-135deg); margin-top: 5px; }
+.ivdr-libbtn { flex: 0 0 auto; min-height: 40px; }
+.ivdr .ivdr-libbtn.is-on { background: var(--dr-ink); color: var(--dr-paper); border-color: var(--dr-ink); }
+.ivdr-card-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 1px 1px 3px; margin: -1px -1px -3px; }
+.ivdr-card-chips::-webkit-scrollbar { display: none; }
+.ivdr-cchip { flex: 0 0 auto; display: inline-flex; align-items: baseline; gap: 7px; min-height: 40px; padding: 0 13px; border-radius: 10px; white-space: nowrap; }
+.ivdr-cchip small { font-size: var(--iv-t-xs); font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--dr-ink-3); }
+.ivdr-cchip b { font-family: var(--dr-num); font-size: var(--iv-t-m); font-weight: 650; font-variant-numeric: tabular-nums; }
+.ivdr-cchip span { font-size: var(--iv-t-s); color: var(--dr-ink-3); font-variant-numeric: tabular-nums; }
+.ivdr-cchip[aria-expanded=true] { box-shadow: inset 0 0 0 2px var(--dr-ink), 0 1px 0 var(--dr-edge); transform: translateY(1px); }
+.ivdr-cchip:disabled { opacity: .5; cursor: default; }
+
+/* ── bars ── */
+.ivdr-barsrow { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.ivdr-barslab { font-size: var(--iv-t-s); font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--dr-ink-3); white-space: nowrap; }
+.ivdr-thumbs { display: flex; gap: 6px; }
+.ivdr-thumb { position: relative; display: grid; place-items: center; width: 54px; height: 38px; padding: 0; border-radius: 9px; overflow: hidden; }
+.ivdr-thumb-n { position: absolute; left: 5px; top: 2px; font-family: var(--dr-num); font-size: var(--iv-t-xs); font-weight: 700; color: var(--dr-ink-3); font-variant-numeric: tabular-nums; }
+.ivdr-thumb-s { width: 40px; height: 16px; margin-top: 8px; overflow: visible; }
+.ivdr-thumb-s path { stroke: var(--dr-ink); stroke-width: 2.4; stroke-linecap: round; fill: none; opacity: .75; }
+.ivdr-thumb.is-on { box-shadow: inset 0 0 0 2px var(--dr-ink), 0 2px 0 var(--dr-edge); }
+.ivdr-thumb.is-on .ivdr-thumb-n { color: var(--dr-ink); }
+.ivdr-thumb.is-play::before { content: ""; position: absolute; left: 50%; top: 0; margin-left: -4px; border: 4px solid transparent; border-bottom: 0; border-top: 4.5px solid var(--dr-ink); }
+.ivdr-addbar { min-height: 38px; }
+
+/* ── the staff ── */
+.ivdr-staff {
+  --rl: 22px;
+  display: grid; gap: 12px; padding: 8px 6px 8px 4px; border-radius: 14px;
+  background: var(--dr-tray); box-shadow: var(--fw-tray, none);
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.ivdr-sys {
+  position: relative; display: grid; justify-content: start;
+  grid-template-columns: var(--lw) repeat(var(--n), var(--cw));
+  grid-template-rows: var(--rl) repeat(var(--lanes), var(--rh));
+}
+.ivdr-lane, .ivdr-ruler { display: contents; }
+.ivdr-bands { position: absolute; inset: var(--rl) 0 0 0; pointer-events: none; z-index: 0; }
+.ivdr-band { position: absolute; top: 0; bottom: 0; border-left: 1px solid color-mix(in srgb, var(--dr-ink) 13%, transparent); }
+.ivdr-band.is-alt { background: color-mix(in srgb, var(--dr-ink) 4.5%, transparent); }
+.ivdr-band.is-grp { border-left: 1.5px solid color-mix(in srgb, var(--dr-ink) 30%, transparent); }
+.ivdr-sys:first-child .ivdr-band:first-child { border-left: 2.5px solid color-mix(in srgb, var(--dr-ink) 62%, transparent); }
+.ivdr-band:last-child::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; border-right: 1px solid color-mix(in srgb, var(--dr-ink) 13%, transparent); }
+.ivdr-sys:last-child .ivdr-band:last-child::after { border-right: 2.5px solid color-mix(in srgb, var(--dr-ink) 62%, transparent); }
+
+/* the count */
+.ivdr-ct { z-index: 1; display: grid; place-items: end center; padding-bottom: 3px; font-family: var(--dr-num); font-size: var(--iv-t-xs); line-height: 1; color: var(--dr-ink-3); font-variant-numeric: tabular-nums; }
+.ivdr-ct.is-b { font-size: var(--iv-t-s); font-weight: 700; color: var(--dr-ink-2); }
+.ivdr-ct.is-b.is-grp { color: var(--dr-ink); }
+.ivdr-ct.is-d { opacity: .55; }
+
+/* a sound's name, with the lamp that lights when it plays */
+.ivdr-lab {
+  grid-column: 1; z-index: 1; display: flex; align-items: center; gap: 7px; min-width: 0; padding: 0 4px 0 4px; margin-right: 2px;
+  border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer;
+  font-size: var(--iv-t-s); font-weight: 650; line-height: 1.05; letter-spacing: -.01em; color: var(--dr-ink-2);
+}
+.ivdr .ivdr-lab { font-size: var(--iv-t-k); font-weight: 550; letter-spacing: 0; }
+.ivdr-lab:active, .ivdr-lab[aria-expanded=true] { background: color-mix(in srgb, var(--dr-ink) 8%, transparent); color: var(--dr-ink); }
+.ivdr-labt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ivdr-led { position: relative; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--dr-ink) 22%, transparent); }
+.ivdr-led b { position: absolute; inset: -1px; border-radius: 50%; background: var(--dr-live); opacity: 0; }
+.ivdr-lab.is-muted { color: var(--dr-ink-3); }
+.ivdr-lab.is-muted .ivdr-labt { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.ivdr-lab.is-muted .ivdr-led { background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--dr-ink) 35%, transparent); }
+.ivdr-lab.is-new { animation: ivdr-new .9s ease-out; }
+@keyframes ivdr-new { 0%, 40% { background: color-mix(in srgb, var(--dr-ink) 12%, transparent); } }
+
+/* a step: the printed line through it, a dot where a hit can go */
+.ivdr-cell {
+  position: relative; z-index: auto; display: flex; align-items: center; justify-content: center; gap: 1px;
+  min-width: 0; padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: pointer; touch-action: pan-y;
+}
+.ivdr-cell::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; margin-top: -.5px; background: var(--dr-line); pointer-events: none; }
+.ivdr-cell::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: color-mix(in srgb, var(--dr-ink) 26%, transparent); pointer-events: none; }
+.ivdr-cell.is-beat::after { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; background: color-mix(in srgb, var(--dr-ink) 46%, transparent); }
+.ivdr-cell:not([data-v="0"])::after { display: none; }
+.ivdr-cell.is-down { background: color-mix(in srgb, var(--dr-ink) 10%, transparent); }
+.ivdr-cell.is-sel { box-shadow: inset 0 0 0 2px var(--dr-ink); }
+.ivdr-cell.is-end { box-shadow: inset -2px 0 0 color-mix(in srgb, var(--dr-ink) 55%, transparent); }
+.ivdr-cell.is-end.is-sel { box-shadow: inset 0 0 0 2px var(--dr-ink); }
+.ivdr-cell.is-echo .ivdr-g { opacity: .3; }
+.ivdr-cell[data-m="1"] .ivdr-g { color: var(--dr-ink-3); opacity: .55; }
+.ivdr-cell:focus-visible { outline-offset: -2px; }
+
+/* the marks: printed noteheads, all one size. How hard is written the way a drummer reads it: an accent wedge,
+   plain, lighter ink for soft, bracketed and lighter for a ghost. Rolls are tremolo slashes. */
+.ivdr-cell { --gs: calc(min(var(--cw, 40px), var(--rh, 40px)) * .94); }
+.ivdr-cell.is-off8 { --sw: calc(var(--swing, 0) * .667 * var(--cw, 40px)); }
+.ivdr-g { position: relative; z-index: 1; flex: 0 0 auto; display: block; width: var(--gs); height: var(--gs); overflow: visible; color: var(--dr-ink); fill: currentColor; stroke: none; transform: translateX(var(--sw, 0px)); pointer-events: none; }
+.ivdr-g .s { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ivdr-g .t { stroke-width: 1.35; }
+.ivdr-g .p { stroke-width: 1.35; }
+.ivdr-g .w { stroke-width: 2.7; }
+.ivdr-g.is-light { color: var(--dr-ink-2); }
+.ivdr-g.is-ghost { color: var(--dr-ink-3); }
+/* light: a pool cast under the printed head while the drum sounds (Bloom). The head keeps its ink. */
+/* the fallback where there is no lit paper (no WebGL): the lit layer's pool in CSS, the same cos/r^2 profile, added
+   light only (screen), decaying with the drum; it does not grow. On lit paper the lit layer's own lamp is used. */
+.ivdr-lt {
+  position: absolute; z-index: 0; left: 50%; top: 50%; width: calc(var(--gs) * 2.4); height: calc(var(--gs) * 2.4); margin: calc(var(--gs) * -1.2) 0 0 calc(var(--gs) * -1.2);
+  border-radius: 50%; mix-blend-mode: screen; opacity: 0; transform: translateX(var(--sw, 0px)); pointer-events: none;
+  background: radial-gradient(closest-side, var(--dr-live), color-mix(in srgb, var(--dr-live) 87.9%, transparent) 12.5%, color-mix(in srgb, var(--dr-live) 62.5%, transparent) 25%, color-mix(in srgb, var(--dr-live) 39.3%, transparent) 37.5%, color-mix(in srgb, var(--dr-live) 23.3%, transparent) 50%, color-mix(in srgb, var(--dr-live) 13.1%, transparent) 62.5%, color-mix(in srgb, var(--dr-live) 6.7%, transparent) 75%, color-mix(in srgb, var(--dr-live) 2.7%, transparent) 87.5%, transparent);
+}
+.ivdr-tag { position: absolute; left: 0; right: 0; bottom: 1px; font-family: var(--dr-num); font-style: normal; font-size: 9.5px; font-weight: 650; line-height: 1; letter-spacing: .01em; text-align: center; color: var(--dr-ink-3); font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap; }
+/* a small glyph on a key (strength, add-a-sound) follows the key's ink */
+.ivdr-gi { display: block; width: var(--gi, 26px); height: var(--gi, 26px); }
+.ivdr-gi .ivdr-g { --gs: 100%; color: inherit; }
+.ivdr-gi .ivdr-g.is-light { opacity: .74; }
+.ivdr-gi .ivdr-g.is-ghost { opacity: .6; }
+
+/* now: the step being played, marked in ink (current state is ink, never light) */
+.ivdr-now { position: absolute; top: 0; bottom: 0; left: var(--lw); width: var(--cw); z-index: 1; display: none; pointer-events: none; background: linear-gradient(transparent var(--rl), color-mix(in srgb, var(--dr-ink) 7%, transparent) var(--rl)); border-radius: 0 0 6px 6px; will-change: transform; }
+.ivdr-now.is-on { display: block; }
+.ivdr-now::before { content: ""; position: absolute; left: 50%; width: 0; height: 0; top: calc(var(--rl) - 6px); margin-left: -4.5px; border: 4.5px solid transparent; border-bottom: 0; border-top: 5px solid var(--dr-ink); }
+
+.ivdr-add { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 42px; border: 1.5px dashed color-mix(in srgb, var(--dr-ink) 28%, transparent); border-radius: 12px; background: none; color: var(--dr-ink-2); font-size: var(--iv-t-k); font-weight: 600; cursor: pointer; }
+.ivdr-add:active { background: color-mix(in srgb, var(--dr-ink) 6%, transparent); }
+.ivdr-add[aria-expanded=true] { border-style: solid; border-color: var(--dr-ink); color: var(--dr-ink); }
+.ivdr-add .iv-ico { width: 18px; height: 18px; }
+.ivdr-add:disabled { display: none; }
+
+/* ── the control strip ── */
+.ivdr-ctl { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ivdr-ctl > * { flex: 0 0 auto; }
+.ivdr .ivdr-playbtn { min-width: 86px; min-height: 48px; border-radius: 12px; background: var(--dr-ink); color: var(--dr-paper); border-color: var(--dr-ink); box-shadow: 0 2px 0 var(--dr-ink-edge); font-weight: 650; }
+.ivdr .ivdr-playbtn:active { transform: translateY(2px); box-shadow: none; }
+.ivdr-strength { display: inline-flex; gap: 3px; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--dr-ink) 7%, transparent); }
+.ivdr-sbtn { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 44px; min-height: 42px; padding: 3px 4px 2px; border: 0; border-radius: 9px; background: none; color: var(--dr-ink-3); cursor: pointer; }
+.ivdr-sbtn .ivdr-gi { --gi: 26px; margin-top: -2px; }
+.ivdr-sbtn span { font-size: 9.5px; font-weight: 650; letter-spacing: .03em; line-height: 1; }
+.ivdr-sbtn[aria-checked=true] { color: var(--dr-ink); background: var(--dr-key); box-shadow: inset 0 0 0 1px var(--dr-edge), 0 2px 0 var(--dr-edge); }
+.ivdr-sbtn:active { transform: translateY(1px); }
+.ivdr-sbtn-off { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; position: relative; }
+.ivdr-sbtn-off::after { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: 1.5px; margin-top: -.75px; background: currentColor; transform: rotate(-45deg); }
+.ivdr-write { flex: 0 1 auto; }
+.ivdr-insp { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 13px; border: 0; border-radius: 11px; cursor: pointer; font-size: var(--iv-t-k); font-weight: 600; color: var(--dr-ink-2); background: var(--dr-key); box-shadow: inset 0 0 0 1px var(--dr-edge), 0 2px 0 var(--dr-edge); transition: transform 60ms ease-out; }
+.ivdr-insp .iv-ico { width: 19px; height: 19px; display: inline-grid; }
+.ivdr-insp .iv-ico svg { width: 19px; height: 19px; }
+.ivdr-insp:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px var(--dr-edge); }
+.ivdr .ivdr-insp[aria-pressed=true] { background: var(--dr-ink); color: var(--dr-paper); box-shadow: 0 2px 0 var(--dr-ink-edge); }
+.ivdr-sq { min-width: 42px; padding: 0 8px; justify-content: center; }
+.ivdr-undo { margin-left: auto; }
+.ivdr.is-inspect .ivdr-staff { box-shadow: var(--fw-tray, none), inset 0 0 0 2px color-mix(in srgb, var(--dr-ink) 40%, transparent); }
+.ivdr.is-inspect .ivdr-cell { cursor: help; }
+.ivdr-hint { margin: -2px 2px 0; font-family: var(--iv-serif); font-style: italic; font-size: var(--iv-t-s); line-height: 1.4; color: var(--dr-ink-3); }
+
+/* ── popovers ── */
+.ivdr-pop {
+  position: absolute; left: 6px; z-index: 30; box-sizing: border-box; padding: 12px 14px 14px; border-radius: 14px;
+  background: var(--c-raised, var(--dr-key)); color: var(--dr-ink);
+  box-shadow: 0 0 0 1px var(--dr-edge), 0 3px 0 var(--dr-edge), 0 22px 44px -22px rgba(24, 24, 20, .5);
+  animation: ivdr-pop .16s var(--fw-reveal, ease-out);
+}
+.ivdr-pop[hidden] { display: none; }
+.ivdr-pop::before { content: ""; position: absolute; top: -6px; left: calc(var(--px, 50%) - 6px); width: 12px; height: 12px; background: inherit; transform: rotate(45deg); box-shadow: -1px -1px 0 0 var(--dr-edge); border-radius: 2px 0 0 0; }
+@keyframes ivdr-pop { from { opacity: 0; transform: translateY(-5px); } }
+.ivdr-popin { position: relative; display: grid; gap: 12px; }
+.ivdr-pop-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.ivdr-pop-h h4 { margin: 0; font-family: var(--iv-serif); font-weight: 500; font-size: var(--iv-t-l); line-height: 1.2; color: var(--dr-ink); }
+.ivdr-pop-h small { display: block; margin-top: 2px; font-size: var(--iv-t-s); color: var(--dr-ink-3); }
+.ivdr-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 20px; }
+.ivdr-field { display: grid; gap: 6px; min-width: 0; align-content: start; }
+.ivdr-field .iv-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.ivdr-pop .iv-seg button { padding: 0 11px; }
+.ivdr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.ivdr-acts { gap: 8px; }
+.ivdr-menu { display: flex; flex-wrap: wrap; gap: 8px; }
+.ivdr-val { min-width: 74px; text-align: center; font-family: var(--dr-num); font-size: var(--iv-t-m); font-weight: 650; font-variant-numeric: tabular-nums; color: var(--dr-ink); }
+.ivdr-note { margin: 0; font-family: var(--iv-serif); font-style: italic; font-size: var(--iv-t-s); line-height: 1.4; color: var(--dr-ink-3); }
+.ivdr-chips, .ivdr-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.ivdr-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 12px; border-radius: 999px; font-size: var(--iv-t-s); font-weight: 550; white-space: nowrap; }
+.ivdr-chip.is-on, .ivdr-chip[aria-pressed=true] { background: var(--dr-ink); color: var(--dr-paper); box-shadow: 0 2px 0 var(--dr-ink-edge); }
+.ivdr-chip-mk .ivdr-gi { --gi: 22px; }
+.ivdr-opt { display: inline-flex; align-items: center; gap: 8px; min-width: 50px; min-height: 38px; justify-content: center; padding: 0 10px; border-radius: 9px; font-family: var(--dr-num); font-size: var(--iv-t-k); font-weight: 650; font-variant-numeric: tabular-nums; color: var(--dr-ink-2); }
+.ivdr-opt[aria-checked=true] { color: var(--dr-paper); background: var(--dr-ink); box-shadow: 0 2px 0 var(--dr-ink-edge); }
+.ivdr-shape { display: inline-flex; gap: 5px; align-items: center; }
+.ivdr-shape-g { display: inline-flex; gap: 2px; }
+.ivdr-shape i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .4; }
+.ivdr-shape i.is-1 { opacity: 1; width: 6px; height: 6px; }
+.ivdr-rename .iv-input { width: 100%; }
+.ivdr-steppop .ivdr-strength { width: 100%; justify-content: space-between; }
+.ivdr-steppop .ivdr-sbtn { flex: 1 1 0; }
+
+/* kits */
+
+/* ── the library ── */
+.ivdr.is-lib :is(.ivdr-barsrow, .ivdr-staff, .ivdr-addrow) { display: none; }
+.ivdr-lib { display: grid; gap: 10px; min-width: 0; }
+.ivdr-lib[hidden] { display: none; }
+.ivdr-findwrap { position: relative; display: block; }
+.ivdr-findic { position: absolute; left: 12px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--dr-ink-3); pointer-events: none; }
+.ivdr-findic svg { width: 18px; height: 18px; }
+.ivdr-find { width: 100%; min-height: 44px; padding-left: 38px; }
+.ivdr-libchips { display: grid; gap: 6px; }
+.ivdr-chiprow { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 1px 1px 3px; margin: -1px -1px -3px; }
+.ivdr-chiprow::-webkit-scrollbar { display: none; }
+.ivdr-chiprow .ivdr-chip { flex: 0 0 auto; }
+.ivdr-libl { display: grid; gap: 7px; max-height: min(62vh, 560px); overflow-y: auto; overscroll-behavior: contain; padding: 2px 2px 6px; margin: -2px -2px 0; }
+.ivdr-li { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 10px; min-height: 56px; padding: 6px 12px 6px 8px; border-radius: 12px; text-align: left; }
+.ivdr-li-pv { display: grid; place-items: center; width: 70px; height: 34px; border-radius: 8px; background: color-mix(in srgb, var(--dr-ink) 5%, transparent); }
+.ivdr-li-s { width: 62px; height: 22px; overflow: visible; }
+.ivdr-li-s path { fill: none; stroke: var(--dr-ink); stroke-width: 2.6; stroke-linecap: round; }
+.ivdr-li-pv.is-style path { stroke-width: 1.5; stroke-dasharray: 2 4; opacity: .6; }
+.ivdr-li-t { display: grid; gap: 2px; min-width: 0; }
+.ivdr-li-t b { font-size: var(--iv-t-m); font-weight: 650; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ivdr-li-t small { font-size: var(--iv-t-s); color: var(--dr-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ivdr-li.is-on { box-shadow: inset 0 0 0 2px var(--dr-ink), 0 2px 0 var(--dr-edge); }
+.ivdr-li.is-on .ivdr-li-pv { background: var(--dr-ink); }
+.ivdr-li.is-on .ivdr-li-s path { stroke: var(--dr-paper); }
+.ivdr-li-none { padding: 8px 4px; }
+
+/* phones: the staff takes the sheet's margins, the strip's keys keep their pictures and lose their words */
+@media (max-width: 520px) {
+  .ivdr-staff { margin-inline: -10px; border-radius: 12px; }
+  .ivdr > :is(.ivl-under, .ivl-over) { border-radius: 12px; }
+  .ivdr-ctl { gap: 6px; }
+  .ivdr .ivdr-playbtn { min-width: 54px; padding: 0 12px; }
+  .ivdr .ivdr-playbtn .iv-btn-t, .ivdr-insp-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ivdr-insp { min-width: 46px; padding: 0 10px; }
+  .ivdr-sbtn { min-width: 41px; }
+  .ivdr-name { font-size: var(--iv-t-l); }
+}
+@media (max-width: 350px) {
+  .ivdr-sbtn { min-width: 37px; }
+  .ivdr-write .ivdr-sbtn span { font-size: 8.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ivdr-pop { animation: none; }
+  .ivdr :is(.ivdr-cchip, .ivdr-thumb, .ivdr-opt, .ivdr-chip, .ivdr-li, .ivdr-kit) { transition: none; }
+}
+.iv[data-motion=reduce] .ivdr-pop { animation: none; }
+
+/* Lamplight (dark): the same marks in light ink on the dark bench */
+.iv[data-theme=dark] .ivdr { --dr-line: color-mix(in srgb, var(--dr-ink) 22%, transparent); }
+.iv[data-theme=dark] .ivdr :is(.ivdr-cchip, .ivdr-thumb, .ivdr-opt, .ivdr-chip, .ivdr-li, .ivdr-kit) { box-shadow: inset 0 0 0 1px var(--dr-edge), 0 2px 0 rgba(0, 0, 0, .55); }
+.iv[data-theme=dark] .ivdr :is(.ivdr-cchip, .ivdr-thumb, .ivdr-opt, .ivdr-chip, .ivdr-li, .ivdr-kit):active { box-shadow: inset 0 0 0 1px var(--dr-edge); }
+.iv[data-theme=dark] .ivdr :is(.ivdr-thumb.is-on, .ivdr-li.is-on, .ivdr-kit.is-on) { box-shadow: inset 0 0 0 2px var(--dr-ink), 0 2px 0 rgba(0, 0, 0, .55); }
+.iv[data-theme=dark] .ivdr-playbtn { box-shadow: 0 2px 0 rgba(0, 0, 0, .55); }
+.iv[data-theme=dark] .ivdr-pop { box-shadow: 0 0 0 1px var(--dr-edge), 0 3px 0 rgba(0, 0, 0, .6), 0 22px 44px -18px rgba(0, 0, 0, .8); }
+
+/* the paper edge under each printed mark (the fallback's lamp only): by night the pale ink would sink into the pool, so
+   the head keeps a hairline of paper round it (an edge, not a halo: no blur). Without lit paper the cutouts keep a
+   small contact shadow along the room's light (offset, so not a glow) */
+.ivdr-staff:not(.ivl-lit) .ivdr-cell .ivdr-g { filter: drop-shadow(0.5px 0.9px 0.5px rgba(20, 24, 32, .28)); }
+.iv[data-theme=dark] .ivdr-staff:not(.ivl-lit) .ivdr-cell .ivdr-g { filter: drop-shadow(0.5px 0.9px 0.5px rgba(0, 0, 0, .6)); }
+.ivdr-g .ko { display: none; }
+.iv[data-theme=dark] .ivdr-cell .ivdr-g .ko { display: inline; }
+.ivdr-g .ko > * { fill: var(--dr-paper); stroke: var(--dr-paper); stroke-width: 1.7; stroke-linejoin: round; }
+.ivdr-g .ko > .s { fill: none; stroke-width: 3.6; }
+.ivdr-g .ko > .s.w { stroke-width: 4.4; }
+.ivdr-g .ko > .s.t, .ivdr-g .ko > .s.p { stroke-width: 3.1; }
+
+/* ── on lit paper (drum machine v2.2) ──
+   The staff is a sheet of the neck's own paper, drawn by the lit layer under the HTML. Its names, lines, counts and
+   notes are printed into that paper as ink (fw-printed), and the HTML copies rest: they stay for touch, focus and
+   reading aloud. Selection, the press, the playing step and the loop end stay as HTML ink over the sheet. */
+.ivdr-staff.ivl-lit { background: transparent; box-shadow: none; }
+.ivdr > :is(.ivl-under, .ivl-over) { border-radius: 14px; }
+.ivdr-staff.ivl-lit .ivdr-lt { display: none; }
+.ivdr-staff.ivl-lit.fw-printed :is(.ivdr-bands, .ivdr-ct, .ivdr-labt, .ivdr-led, .ivdr-tag) { visibility: hidden; }
+/* drum machine v2.3: the symbols are paper cutouts lying on the sheet. The face is this SVG; the lit paper draws the
+   contact shadow under it and the light behind it (a lamp under the cutout), so no paper edge is needed on top. */
+.iv .ivdr-staff.ivl-lit .ivdr-cell .ivdr-g .ko { display: none; }
+.ivdr-staff.ivl-lit.fw-printed .ivdr-cell::before, .ivdr-staff.ivl-lit.fw-printed .ivdr-cell::after { visibility: hidden; }
+
+/* ---------------------------------------------------------------- Jam, decluttered
+   Two lines above the chords: the track (its menu), Shapes and Build; then the transport: play, tempo,
+   loop and the chords door. The key lives in the top bar only; style and metre live in Build. Section
+   tabs appear only when the track has more than one section. */
+.ivj-bar { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-width: 0; margin: 0; }
+.ivj-bar .iv-jam-play { flex: none; }
+.ivj-bar .ivj-gap { flex: 1 1 0; min-width: 0; }
+.ivj-head .ivj-progbtn { flex: none; min-height: 44px; max-width: none; }
+.ivj-tempo.iv-stepper { flex: none; min-width: 0; }
+.ivj-bpm { display: inline-flex; align-items: baseline; justify-content: center; gap: 3px; min-width: 54px; padding: 0 2px; cursor: ew-resize; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.ivj-bpm b { font-family: var(--fw-mono); font-size: var(--iv-t-m); font-weight: 600; letter-spacing: -.02em; color: var(--iv-ink); }
+.ivj-bpm small { font-size: var(--iv-t-xs); color: var(--iv-ink-3); }
+.ivj-bpm.is-dragging b { color: var(--fw-live); }
+.ivj-loopbtn, .ivj-shapesbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-width: 44px; min-height: 44px; padding: 0 11px; border: 0; border-radius: 10px; font: inherit; font-size: var(--iv-t-s); color: var(--iv-ink-2); background: linear-gradient(180deg, var(--fw-key-hi), var(--fw-key)); box-shadow: inset 0 0 0 1px var(--fw-key-edge), 0 2px 0 var(--fw-key-edge); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ivj-loopbtn:active, .ivj-shapesbtn:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px var(--fw-key-edge), 0 0 0 var(--fw-key-edge); }
+.ivj-loopbtn:focus-visible, .ivj-shapesbtn:focus-visible { outline: 2px solid var(--iv-focus); outline-offset: 2px; }
+.ivj-loopbtn.is-section, .ivj-loopbtn.is-chord, .ivj-shapesbtn[aria-pressed=true] { color: var(--iv-ink); box-shadow: inset 0 0 0 1.5px var(--iv-ink), 0 2px 0 var(--fw-key-edge); }
+.ivj-loopbtn.is-off { color: var(--iv-ink-3); }
+.ivj-loopico, .ivj-shapesico { display: block; width: 20px; height: 20px; }
+.ivj-loopico svg, .ivj-shapesico svg { display: block; width: 20px; height: 20px; }
+.ivj-shapes-t, .ivj-looplbl { white-space: nowrap; }
+.ivj-progbtn .ivj-progbtn-t { font-family: var(--iv-sans); font-size: var(--iv-t-k); font-weight: 600; }
+.ivj-centre > .ivj-secnav { margin: 0 0 10px; }
+
+/* the groove library, folded under the drum machine */
+.ivj-libdet { margin-top: 18px; border-top: 1px solid var(--iv-rule); padding-top: 4px; }
+.ivj-libsum { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; min-height: 48px; padding: 10px 2px; cursor: pointer; list-style: none; }
+.ivj-libsum::-webkit-details-marker { display: none; }
+.ivj-libsum::after { content: ""; width: 8px; height: 8px; margin-left: auto; align-self: center; border-right: 1.75px solid var(--iv-ink-3); border-bottom: 1.75px solid var(--iv-ink-3); transform: rotate(45deg) translateY(-2px); }
+.ivj-libdet[open] > .ivj-libsum::after { transform: rotate(-135deg) translateY(-2px); }
+.ivj-libsum small { font-family: var(--iv-serif); font-style: italic; font-size: var(--iv-t-k); color: var(--iv-ink-3); }
+.ivj-libsum:focus-visible { outline: 2px solid var(--iv-focus); outline-offset: 2px; border-radius: 6px; }
+.ivj-libdet .ivj-rlib-in { display: grid; gap: 10px; }
+
+@media (max-width: 520px) {
+  .ivj-shapes-t { display: none; }
+  .ivj-loopbtn, .ivj-shapesbtn { padding: 0 10px; }
+}
+@media (max-width: 370px) {
+  .ivj-bar { gap: 6px; }
+  .ivj-looplbl, .ivj-bpm small { display: none; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+}

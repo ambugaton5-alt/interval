@@ -1,0 +1,240 @@
+"""Reading tools v1 (1 Dec 2026; canon dev/design/READING_TOOLS.md): the tool in the lesson.
+
+  - B00 holds the tuner itself: its body sits in the lesson, the microphone stays off until asked, the sheet takes the
+    body and gives it back, and leaving the lesson stops it
+  - inside a frame that refuses the microphone (as Claude's does) the tuner opens on By ear and plays the string tapped
+  - B05S's play-along starts the band with the lesson's key, bars, metre and groove, counts in, marks the bar playing,
+    changes tempo in place, shows in the dock, and stops
+  - B03's chord card draws the Chord book's Em and Am and hands over to Grip check with that set
+  - B04's practice card opens Chord changes at One minute with Em and Am, and shows the last result from the record
+  - B04 shows Chord changes' own stages on Em and Am (What stays, then Strum along with a count-in), from the Chord book,
+    without the drill's chooser or options; the dock says it's the lesson's, leaving the lesson stops it, and the set
+    you practise with in Practice is untouched
+  - content sweep v1: E08's cadences are one band card with a choice, and the band follows a switch mid-loop; E07's ii–V–I
+    changes key with its numerals fixed and Jam taking the key; E14's compact grips are drawn and played exactly; N05
+    shows five Cs from the Chord book with one book link; N17's parallel lens names the moved note right
+  - B02R's chord boxes are the Chord book's, drawn as boxes with string names; the one to read first hides its name,
+    and pressing it plays it so the reader can check their own by ear
+  - N01's grips are the barres at frets 5, 3 and 1, not the open chords
+  - u00 read with a guitar in the key chip says so on its tuner and switches with one key
+  - no page errors
+
+    python3 -I reading_tools.py <tests dir> <app dir>
+"""
+import sys, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+ok = True
+def check(name, cond, info=""):
+    global ok
+    print(("  ok   " if cond else "  FAIL ") + name + (f"  ({info})" if info != "" else ""))
+    if not cond: ok = False
+
+errs = []
+def watch(page):
+    page.on("pageerror", lambda e: errs.append(str(e)[:300]))
+
+def to_tool(page, sel=".iv-prose .iv-tool", i=0):
+    page.evaluate(f"()=>{{const t=document.querySelectorAll({sel!r})[{i}]; t && t.scrollIntoView({{block:'start'}})}}")
+    page.wait_for_timeout(1800)
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+
+    # ---- B00: the tuner in the lesson
+    ctx = H.phone(b, app); page = ctx.new_page(); watch(page)
+    page.goto(H.BASE + "index.html#/library/B00", wait_until="load"); page.wait_for_timeout(2500)
+    to_tool(page)
+    st = page.evaluate("()=>window.IntervalTuner && window.IntervalTuner.state()")
+    check("B00: the tuner's own body sits in the lesson", page.evaluate("()=>!!document.querySelector('.iv-tool .ivtn-inline .ivtn-body')"))
+    check("B00: it is live there and the microphone is off until asked", bool(st) and st["home"] == "lesson" and st["inline"] and st["mic"] in ("off", "blocked"), st and {k: st[k] for k in ("home", "inline", "mic")})
+    check("B00: Start listening is offered", page.evaluate("()=>{const s=document.querySelector('.iv-tool .ivtn-start'); return !!s && !s.hidden}"))
+    page.evaluate("()=>window.IntervalTunerOpen()"); page.wait_for_timeout(600)
+    s1 = page.evaluate("()=>({home:window.IntervalTuner.state().home, sheet:!!document.querySelector('dialog.ivtn[open] .ivtn-body'), lesson:!!document.querySelector('.ivtn-inline .ivtn-body')})")
+    check("B00: the bar's fork moves the body into the sheet", s1["home"] == "sheet" and s1["sheet"] and not s1["lesson"], s1)
+    page.evaluate("()=>window.IntervalTuner.close()"); page.wait_for_timeout(600)
+    s2 = page.evaluate("()=>({home:window.IntervalTuner.state().home, inline:window.IntervalTuner.state().inline, lesson:!!document.querySelector('.ivtn-inline .ivtn-body')})")
+    check("B00: closing the sheet gives it back to the lesson", s2["home"] == "lesson" and s2["inline"] and s2["lesson"], s2)
+    page.evaluate("()=>{location.hash='#/library/B01'}"); page.wait_for_timeout(1500)
+    s3 = page.evaluate("()=>window.IntervalTuner.state()")
+    check("B00: leaving the lesson stops it", not s3["inline"] and s3["mic"] not in ("live", "starting", "paused"), {k: s3[k] for k in ("inline", "mic", "home")})
+    ctx.close()
+
+    # ---- inside a frame that refuses the microphone
+    ctx = H.phone(b, app); page = ctx.new_page(); watch(page)
+    page.goto(H.BASE + "index.html#/practice", wait_until="load"); page.wait_for_timeout(500)
+    page.set_content(f"<iframe src='{H.BASE}index.html#/library/B00' allow=\"microphone 'none'\" style='border:0;width:390px;height:844px'></iframe>")
+    page.wait_for_timeout(4000)
+    f = page.frames[1]
+    f.evaluate("()=>document.querySelector('.iv-prose .iv-tool').scrollIntoView({block:'start'})"); page.wait_for_timeout(2000)
+    st = f.evaluate("()=>window.IntervalTuner.state()")
+    notice = f.evaluate("()=>{const n=document.querySelector('.iv-tool .ivtn-notice'); return n && !n.hidden ? n.textContent : ''}")
+    check("frame: the microphone is refused without asking, and the tuner says why", st["mic"] == "blocked" and "Claude" in notice, st["mic"])
+    f.evaluate("()=>{window.__aud=[]; const a=window.interval.api.audio, o=a.audition.bind(a); a.audition=(m,x)=>{window.__aud.push([].concat(m)); return o(m,x)}}")
+    f.evaluate("()=>document.querySelectorAll('.iv-tool .ivtn-key')[0].click()"); page.wait_for_timeout(400)
+    aud = f.evaluate("()=>window.__aud")
+    check("frame: By ear plays the string tapped", aud and aud[-1] == [st["strings"][0]], aud)
+    ctx.close()
+
+    # ---- B05S: play along with the band
+    ctx = H.phone(b, app); page = ctx.new_page(); watch(page)
+    page.goto(H.BASE + "index.html#/library/B05S", wait_until="load"); page.wait_for_timeout(2500)
+    to_tool(page)
+    page.evaluate("()=>{window.__spec=null; const B=window.IntervalBand, o=B.playLoop; B.playLoop=(s)=>{window.__spec=JSON.parse(JSON.stringify(s)); return o(s)}}")
+    chips = page.evaluate("()=>[...document.querySelectorAll('.iv-tool .iv-tool-sym')].map(x=>x.textContent)")
+    check("B05S: eight bars, named Em and D", chips == ["Em", "Em", "D", "D", "Em", "Em", "D", "Em"], chips)
+    fns = page.evaluate("()=>[...document.querySelectorAll('.iv-tool .iv-tool-bar')].map(x=>x.dataset.fn)")
+    check("B05S: each bar on its function's paper", fns[0] == "home" and fns[2] == "tension", fns)
+    page.click(".iv-tool .iv-fig-actions button"); page.wait_for_timeout(300)
+    sp = page.evaluate("()=>window.__spec")
+    check("B05S: the band gets the lesson's key, mode, bars, metre, style and a count-in",
+          sp and sp["tonic"]["letter"] == 2 and sp["scale"] == "dorian" and sp["bars"] == ["i", "i", "bVII", "bVII", "i", "i", "bVII", "i"]
+          and sp["meter"] == {"n": 4, "d": 4} and sp["style"] == "country" and sp["countIn"] is True and sp["tempo"] == 84, sp and {k: sp.get(k) for k in ("scale", "bars", "style", "tempo")})
+    now = -1
+    for t in range(14):
+        page.wait_for_timeout(500)
+        now = page.evaluate("()=>[...document.querySelectorAll('.iv-tool .iv-tool-bar')].findIndex(c=>c.classList.contains('is-now'))")
+        if now >= 0: break
+    check("B05S: after the count-in the bar playing wears the ink strip", now >= 0, now)
+    dock = page.evaluate("()=>{const c=window.interval.api.audio.current(); return c && c.owner}")
+    check("B05S: the app's dock shows the lesson", bool(dock) and dock.startswith("Lesson"), dock)
+    page.evaluate("()=>{window.__up=null; const B=window.IntervalBand, o=B.updateLoop; B.updateLoop=(x)=>{window.__up=x; return o(x)}}")
+    page.click(".iv-tool .iv-tool-tempo button:last-of-type"); page.wait_for_timeout(200)
+    check("B05S: the tempo key changes the loop in place", page.evaluate("()=>window.__up && window.__up.tempo") == 88)
+    page.click(".iv-tool .iv-fig-actions button"); page.wait_for_timeout(500)
+    st = page.evaluate("()=>({looping:window.IntervalBand.looping, key:document.querySelector('.iv-tool .iv-fig-actions button').textContent})")
+    check("B05S: Stop stops the band", not st["looping"] and "Play" in st["key"], st)
+    href = page.evaluate("()=>document.querySelector('.iv-tool .iv-tool-carry a[href^=\"#/jam\"]').getAttribute('href')")
+    check("B05S: Open in Jam carries the progression", "key=E" in href and "scale=dorian" in href and "bars=i%20i%20bVII" in href and "groove=IL-RH-COUNTRY-TRAIN-01" in href, href)
+    ctx.close()
+
+    # ---- B03 and B04: the Chord book and an exercise, with a record
+    ctx = H.phone(b, app, init="try{localStorage.setItem('interval.practice.v3', JSON.stringify({x:{changes:{lv:3,at:1,L:{3:{n:2,last:[7,8],best:0.9,at:1}}}}}))}catch(e){}"); page = ctx.new_page(); watch(page)
+    page.goto(H.BASE + "index.html#/library/B03", wait_until="load"); page.wait_for_timeout(2500)
+    to_tool(page); page.wait_for_timeout(800)
+    syms = page.evaluate("()=>[...document.querySelectorAll('.iv-tool figure.fw-chart')].map(f=>f.dataset.sym+':'+f.dataset.midis)")
+    check("B03: the Chord book's Em and Am", syms == ["Em:40,47,52,55,59,64", "Am:,45,52,57,60,64"], syms)
+    href = page.evaluate("()=>(document.querySelector('.iv-tool .iv-tool-carry a')||{}).getAttribute && document.querySelector('.iv-tool .iv-tool-carry a').getAttribute('href')")
+    check("B03: Grip check with this set", bool(href) and href.startswith("#/practice/changes?level=1&set=Em,Am"), href)
+    page.evaluate("()=>{location.hash='#/library/B04'}"); page.wait_for_timeout(2000)
+    page.evaluate("()=>{const t=[...document.querySelectorAll('.iv-prose .iv-tool')].pop(); t.scrollIntoView({block:'start'})}"); page.wait_for_timeout(1500)
+    row = page.evaluate("()=>{const a=document.querySelector('.iv-tool a.iv-tool-ex'); return a && {href:a.getAttribute('href'), text:a.textContent}}")
+    check("B04: Chord changes · One minute with Em and Am", bool(row) and row["href"].startswith("#/practice/changes?level=3&set=Em,Am&from=library"), row)
+    check("B04: the player's last result", bool(row) and "Last time 7 of 8" in row["text"], row and row["text"])
+    ctx.close()
+
+    # ---- B04: Chord changes' own stages in the lesson, on Em and Am; your own set in Practice untouched
+    ctx = H.phone(b, app, init="try{localStorage.setItem('interval.play.v1', JSON.stringify({sets:{guitar:['C','G']}}))}catch(e){}"); page = ctx.new_page(); watch(page)
+    page.goto(H.BASE + "index.html#/library/B04", wait_until="load"); page.wait_for_timeout(2500)
+    check("B04: no fretboard figure with both chords piled on it", not page.evaluate("()=>!!document.querySelector('.iv-prose [data-example=\"b04-arrival\"], .iv-prose [data-ex=\"b04-arrival\"]')"))
+    to_tool(page, sel=".iv-prose .iv-tool.is-changes", i=0); page.wait_for_timeout(1200)
+    prep = page.evaluate("()=>{const f=document.querySelectorAll('.iv-tool.is-changes')[0]; return f && {steps:[...f.querySelectorAll('.px-steps li')].map(x=>x.textContent), grips:!!f.querySelector('.px-grips, .px-setbar, .px-picker'), go:!!f.querySelector('[data-k=\"px-flip\"]'), href:f.querySelector('.iv-tool-carry a').getAttribute('href')}}")
+    check("B04: What stays, from the Chord book: finger 2 stays, finger 1 crosses to the B string", bool(prep) and prep["go"] and any("Finger 2 stays down" in x for x in prep["steps"]) and any("Finger 1 moves from the A string to the B, fret 1" in x for x in prep["steps"]), prep)
+    check("B04: without the drill's chooser or grips, and carrying to its level with the same chords", bool(prep) and not prep["grips"] and prep["href"].startswith("#/practice/changes?level=2&set=Em,Am&from=library"), prep)
+    to_tool(page, sel=".iv-prose .iv-tool.is-changes", i=1); page.wait_for_timeout(1200)
+    PULSE = "document.querySelectorAll('.iv-tool.is-changes')[1]"
+    pulse = page.evaluate(f"()=>{{const f={PULSE}; return f && {{charts:[...f.querySelectorAll('.px-slot figure.fw-chart')].map(c=>c.dataset.sym+':'+c.dataset.midis), tempo:f.querySelector('.px-tempo b').textContent, extra:!!f.querySelector('.px-opts, .px-verdict, .px-setbar, .px-picker'), href:f.querySelector('.iv-tool-carry a').getAttribute('href')}}}}")
+    check("B04: Strum along on the Chord book's Em and Am, at 60", bool(pulse) and pulse["charts"] == ["Em:40,47,52,55,59,64", "Am:,45,52,57,60,64"] and pulse["tempo"] == "60", pulse)
+    check("B04: without the drill's options, and carrying to Strum along with the same chords", bool(pulse) and not pulse["extra"] and pulse["href"].startswith("#/practice/changes?level=4&set=Em,Am&from=library"), pulse)
+    page.evaluate("()=>{window.__notes=[]; const B=window.IntervalBand, o=B.note; B.note=(m,t,x)=>{window.__notes.push(m); return o(m,t,x)}}")
+    page.evaluate(f"()=>{PULSE}.querySelector('[data-k=\"px-pulse-go\"]').click()"); page.wait_for_timeout(5800)
+    run = page.evaluate(f"()=>{{const f={PULSE}, a=window.interval.api.audio.current(); return {{stat:f.querySelector('.px-statline').textContent, notes:window.__notes.slice(0,6), dock:a&&{{owner:a.owner, place:a.place, href:a.href}}}}}}")
+    check("B04: four clicks, then Em strummed on 1", "changes · 60 bpm" in run["stat"] or "change · 60 bpm" in run["stat"], run["stat"])
+    check("B04: the strum is the Chord book's Em", sorted(run["notes"]) == [40, 47, 52, 55, 59, 64], run["notes"])
+    check("B04: the dock says it's the lesson's and leads back to it", bool(run["dock"]) and run["dock"]["owner"].startswith("Lesson ·") and run["dock"]["place"] == "library" and run["dock"]["href"] == "#/library/B04", run["dock"])
+    page.evaluate("()=>{location.hash='#/library/B05'}"); page.wait_for_timeout(1500)
+    left = page.evaluate("()=>{const a=window.interval.api.audio.current(); return a && a.owner ? {owner:a.owner, label:a.label} : null}")
+    check("B04: leaving the lesson stops it", left is None, left)
+    page.evaluate("()=>{location.hash='#/practice/changes?level=4'}"); page.wait_for_timeout(2500)
+    own = page.evaluate("()=>({set:(document.querySelector('.px-setnames')||{}).textContent, opts:!!document.querySelector('.px-opts'), tempo:(document.querySelector('.px-tempo b')||{}).textContent})")
+    check("B04: Practice still has your own set and its options", own["set"] == "C⇄G" and own["opts"], own)
+    ctx.close()
+
+    # ---- content sweep v1: a progression's variants on the band, the lesson's own grips, the Fretboard in the lesson
+    ctx = H.phone(b, app); page = ctx.new_page(); watch(page)
+    page.goto(H.BASE + "index.html#/library/E08", wait_until="load"); page.wait_for_timeout(2500)
+    CAD = "[...document.querySelectorAll('.iv-prose .iv-tool.is-play')].find(f=>/Four ways/.test(f.textContent))"
+    page.evaluate(f"()=>{CAD}.scrollIntoView({{block:'start'}})"); page.wait_for_timeout(1800)
+    chips = lambda: page.evaluate(f"()=>[...{CAD}.querySelectorAll('.iv-tool-bar')].map(c=>c.querySelector('.iv-tool-sym').textContent+'/'+c.querySelector('.iv-tool-num').textContent)")
+    opts = page.evaluate(f"()=>[...{CAD}.querySelectorAll('.iv-tool-vars button')].map(x=>x.textContent.trim())")
+    check("E08: the four cadences are a choice on one band card, not a pile of dots", opts == ["Authentic", "Half", "Deceptive", "Plagal"] and chips() == ["C/I", "F/IV", "G7/V7", "C/I"], [opts, chips()])
+    check("E08: the cadence figure is gone", not page.evaluate("()=>!!document.querySelector('.iv-prose [data-example=\"e08-cadences\"]')"))
+    page.evaluate(f"()=>{{window.__upd=[]; const B=window.IntervalBand, o=B.updateLoop; B.updateLoop=(x)=>{{window.__upd.push(x&&x.bars&&x.bars.join(' ')); return o.call(B,x)}}}}")
+    page.evaluate(f"()=>{CAD}.querySelector('.iv-fig-actions button').click()")
+    # real phrases v2: the band's start is waited for, not timed (it took over 2.5 s on a slow machine and the switch then
+    # found no loop to follow: the check failed on the published version too, for want of four seconds)
+    try: page.wait_for_function("()=>window.IntervalBand && window.IntervalBand.playing", timeout=15000)
+    except Exception: pass
+    page.wait_for_timeout(1500)
+    page.evaluate(f"()=>[...{CAD}.querySelectorAll('.iv-tool-vars button')][2].click()"); page.wait_for_timeout(900)
+    check("E08: Deceptive ends on Am, and the band follows mid-loop", chips() == ["C/I", "F/IV", "G7/V7", "Am/vi"] and "I IV V7 vi" in page.evaluate("()=>window.__upd||[]"), [chips(), page.evaluate("()=>window.__upd")])
+    page.evaluate(f"()=>{CAD}.querySelector('.iv-fig-actions button').click()"); page.wait_for_timeout(500)
+    ctx.close()
+
+    ctx = H.phone(b, app); page = ctx.new_page(); watch(page)
+    page.goto(H.BASE + "index.html#/library/E07", wait_until="load"); page.wait_for_timeout(2500)
+    KEYS = "[...document.querySelectorAll('.iv-prose .iv-tool.is-play')].find(f=>/ii, V7, I/.test(f.textContent))"
+    page.evaluate(f"()=>{KEYS}.scrollIntoView({{block:'start'}})"); page.wait_for_timeout(1800)
+    page.evaluate(f"()=>[...{KEYS}.querySelectorAll('.iv-tool-vars button')][1].click()"); page.wait_for_timeout(900)
+    g = page.evaluate(f"()=>({{chips:[...{KEYS}.querySelectorAll('.iv-tool-bar')].map(c=>c.querySelector('.iv-tool-sym').textContent+'/'+c.querySelector('.iv-tool-num').textContent), charts:[...{KEYS}.querySelectorAll('figure.fw-chart')].map(f=>f.dataset.sym), jam:{KEYS}.querySelector('.iv-tool-carry a[href^=\"#/jam\"]')}})")
+    page.evaluate(f"()=>{{const a={KEYS}.querySelector('.iv-tool-carry a[href^=\"#/jam\"]'); a.dispatchEvent(new PointerEvent('pointerdown',{{bubbles:true}}))}}")
+    jam = page.evaluate(f"()=>{KEYS}.querySelector('.iv-tool-carry a[href^=\"#/jam\"]').getAttribute('href')")
+    check("E07: in G the names change, the numerals don't, and the grips follow", g["chips"] == ["Am/ii", "D7/V7", "G/I", "G/I"] and g["charts"] == ["Am", "D7", "G"], g)
+    check("E07: Open in Jam takes the key chosen", "key=G" in jam, jam)
+    ctx.close()
+
+    ctx = H.phone(b, app); page = ctx.new_page(); watch(page)
+    page.goto(H.BASE + "index.html#/library/E14", wait_until="load"); page.wait_for_timeout(2500)
+    to_tool(page, sel=".iv-prose .iv-tool.is-play", i=0)
+    cmp_ = page.evaluate("()=>[...document.querySelectorAll('.iv-prose .iv-tool.is-play')[0].querySelectorAll('figure.fw-chart')].map(f=>f.dataset.sym+':'+f.dataset.midis)")
+    check("E14: the compact grips the table names, drawn and played as the chart's own", cmp_ == ["Em:,,52,55,59,", "C:,,52,55,60,", "G:,,50,55,59,", "D:,,50,57,62,"], cmp_)
+    page.goto(H.BASE + "index.html#/library/N05", wait_until="load"); page.wait_for_timeout(2500)
+    to_tool(page, sel=".iv-prose .iv-tool.is-chords", i=0)
+    five = page.evaluate("()=>{const f=document.querySelector('.iv-prose .iv-tool.is-chords'); return {n:f.querySelectorAll('figure.fw-chart').length, low:[...f.querySelectorAll('figure.fw-chart')].map(c=>Math.min(...c.dataset.midis.split(',').filter(Boolean).map(Number))), links:f.querySelectorAll('.iv-tool-book').length}}")
+    check("N05: five Cs from the Chord book, low to high, one book link", five["n"] == 5 and five["links"] == 1 and five["low"] == sorted(five["low"]), five)
+    page.goto(H.BASE + "index.html#/library/N17", wait_until="load"); page.wait_for_timeout(2500)
+    page.evaluate("()=>document.querySelector('.iv-prose .iv-ln-fig').scrollIntoView()"); page.wait_for_timeout(2000)
+    cap = page.evaluate("()=>document.querySelector('.iv-prose .iv-ln-fig .iv-ln-caption').textContent")
+    check("N17: the Fretboard's parallel lens in the lesson names the moved note right", "F instead of F♯" in cap, cap)
+    ctx.close()
+
+    # ---- B02R: chord boxes taught as boxes, from the Chord book; the one to read first hides its name and plays on a press
+    ctx = H.phone(b, app); page = ctx.new_page(); watch(page)
+    page.goto(H.BASE + "index.html#/library/B02R", wait_until="load"); page.wait_for_timeout(2500)
+    to_tool(page, i=1); page.wait_for_timeout(800)
+    boxes = page.evaluate("()=>[...document.querySelectorAll('.iv-prose .iv-tool figure.fw-chart')].map(f=>({name:f.querySelector('figcaption')?f.querySelector('figcaption').textContent:null, under:[...f.querySelectorAll('.fw-c-tone')].map(t=>t.textContent).join(' '), midis:f.dataset.midis}))")
+    check("B02R: Em and the exercise's box are the Chord book's, with string names under them", len(boxes) == 2 and boxes[0]["name"] == "Em" and all(x["under"] == "E A D G B E" for x in boxes), boxes)
+    check("B02R: the box to read keeps its name to itself", boxes[1]["name"] is None and not page.evaluate("()=>!!document.querySelectorAll('.iv-prose .iv-tool')[1].querySelector('.iv-tool-book')"))
+    page.evaluate("()=>{window.__notes=[]; const B=window.IntervalBand, o=B.note; B.note=(m,t,x)=>{window.__notes.push(m); return o(m,t,x)}}")
+    bb = page.query_selector_all(".iv-prose .iv-tool figure.fw-chart")[1].bounding_box()
+    page.mouse.click(bb["x"] + bb["width"] / 2, bb["y"] + 6); page.wait_for_timeout(1200)
+    notes = sorted(set(page.evaluate("()=>window.__notes")))
+    check("B02R: pressing it plays the chord it describes", notes == [45, 52, 57, 60, 64], notes)
+    ctx.close()
+
+    # ---- N01: the barres the lesson teaches
+    ctx = H.phone(b, app); page = ctx.new_page(); watch(page)
+    page.goto(H.BASE + "index.html#/library/N01", wait_until="load"); page.wait_for_timeout(2500)
+    to_tool(page); page.wait_for_timeout(1200)
+    lab = page.evaluate("()=>[...document.querySelectorAll('.iv-tool figure.fw-chart')].map(f=>f.dataset.sym+' '+f.getAttribute('aria-label').split(': ')[1])")
+    check("N01: Am, G and F as barres at 5, 3 and 1", lab[:3] == ["Am 5 7 7 5 5 5, from fret 5", "G 3 5 5 4 3 3, from fret 3", "F 1 3 3 2 1 1"], lab)
+    ctx.close()
+
+    # ---- u00 read with a guitar in hand
+    ctx = H.phone(b, app); page = ctx.new_page(); watch(page)
+    page.goto(H.BASE + "index.html#/library/u00", wait_until="load"); page.wait_for_timeout(2500)
+    page.evaluate("()=>window.interval.api.context.set({instrument:'guitar'},{silent:true})"); page.wait_for_timeout(300)
+    to_tool(page)
+    line = page.evaluate("()=>{const l=document.querySelector('.iv-tool .iv-tool-inst'); return l && !l.hidden ? l.textContent : ''}")
+    check("u00 on guitar: the tuner says the lesson is for a ukulele", "ukulele" in line, line[:80])
+    page.evaluate("()=>document.querySelector('.iv-tool .iv-tool-inst button').click()"); page.wait_for_timeout(800)
+    st = page.evaluate("()=>({hidden:document.querySelector('.iv-tool .iv-tool-inst').hidden, n:window.IntervalTuner.state().strings.length, fam:window.IntervalInstruments.current().family})")
+    check("u00: one key switches, and the tuner has four strings", st["hidden"] and st["n"] == 4 and st["fam"] == "ukulele", st)
+    ctx.close()
+    b.close()
+
+bad = [e for e in errs if "404" not in e]
+check("no page errors", not bad, bad[:3])
+print("READING_TOOLS", "PASS" if ok else "FAIL")
+sys.exit(0 if ok else 1)

@@ -1,0 +1,48 @@
+// The band's synth catalogue (names, roles, which player offers each preset) is written from the engine's own
+// presets (dev/src/synth/ivsynth.js), so the menus can never name a sound the engine lacks.
+// usage, from the repository root: node --input-type=module - [--check] < dev/tools/synth_catalogue.mjs.txt
+// (rewrites the catalogue in dev/src/page/blocks/09-iv-band.js; --check only says whether it is current)
+import fs from 'fs';
+const ROOT = process.cwd() + '/';
+const ENGINE = ROOT + 'dev/src/synth/ivsynth.js';
+const BAND = ROOT + 'dev/src/page/blocks/09-iv-band.js';
+const src = fs.readFileSync(ENGINE, 'utf8');
+const a = src.indexOf('/* IVSYNTH:BEGIN */'), b = src.indexOf('/* IVSYNTH:END */');
+globalThis.sampleRate = 48000;
+const S = new Function(src.slice(a, b) + '\nreturn IVSynth;')();
+// keyboard presets played with two hands (a left-hand root under the chord, like a piano)
+const HANDS = new Set(['k_fmep', 'k_mallet', 'k_bell', 'k_dusty', 'k_clav']);
+const ids = Object.keys(S.PRESETS);
+const role = (id) => S.PRESETS[id].role;
+const of = (...roles) => ids.filter((id) => roles.includes(role(id)));
+const groups = {
+  drums: [['Recorded kits', ['drs', 'rock', 'tight', 'vintage', 'jazz']], ['Drum machines', Object.keys(S.DKITS)]],
+  bass: [['Recorded', ['finger', 'pick', 'upright']], ['Synth bass', of('bass')]],
+  keys: [['Recorded', ['piano', 'ep', 'strings']], ['Organs', of('organ')], ['Synth keys', [...of('keys').filter((id) => HANDS.has(id)), ...of('keys').filter((id) => !HANDS.has(id)), ...of('brass')]], ['Pads', of('pad')], ['8-bit', of('chip').filter((id) => (S.PRESETS[id].poly || 0) > 1)]],
+  synth: [['Leads', of('lead')], ['Arps and plucks', of('arp')], ['Chords and brass', [...of('keys'), ...of('brass')]], ['Pads', of('pad')], ['8-bit', of('chip')], ['Organs', of('organ')]],
+};
+const q = (x) => `'${String(x).replace(/'/g, "\\'")}'`;
+const cat = ids.map((id) => `  ${id}: [${q(S.PRESETS[id].name)}, ${q(role(id))}${HANDS.has(id) ? ', 1' : ''}],`).join('\n');
+const kits = Object.entries(S.DKITS).map(([id, k]) => `  ${id}: ${q(k.label || k.name)},`).join('\n');
+const grp = Object.entries(groups).map(([k, gs]) => `  ${k}: [${gs.filter(([, l]) => l.length).map(([n, l]) => `[${q(n)}, [${l.map(q).join(', ')}]]`).join(', ')}],`).join('\n');
+const block = `// ── synth catalogue (written by dev/tools/synth_catalogue.mjs.txt from the engine's presets: do not edit by hand) ──
+/** Every synth preset: [name, role, 1 when it is played with two hands like a piano]. */
+const SYNTHS = {
+${cat}
+};
+/** The drum machines. */
+const MACHINES = {
+${kits}
+};
+/** How each player's sounds are grouped in a menu. */
+const VOICE_GROUPS = {
+${grp}
+};
+// ── end of synth catalogue ──
+`;
+let band = fs.readFileSync(BAND, 'utf8');
+const s0 = band.indexOf('// ── synth catalogue'), s1 = band.indexOf('// ── end of synth catalogue ──\n');
+if (s0 < 0 || s1 < 0) throw new Error('catalogue markers not found');
+const next = band.slice(0, s0) + block + band.slice(s1 + '// ── end of synth catalogue ──\n'.length);
+if (process.argv.includes('--check')) { if (next !== band) { console.log('synth catalogue is out of date: run dev/tools/synth_catalogue.mjs.txt (see its first lines)'); process.exit(1); } console.log('synth catalogue matches the engine'); }
+else { fs.writeFileSync(BAND, next); console.log(`synth catalogue: ${ids.length} presets, ${Object.keys(S.DKITS).length} machines`); }

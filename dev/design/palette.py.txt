@@ -1,0 +1,68 @@
+"""Interval palette: defined in OKLCH, emitted as sRGB hex. Run to print tokens + checks; import for TOKENS."""
+import math
+def oklch_to_hex(L, C, h):
+    a, b = C*math.cos(math.radians(h)), C*math.sin(math.radians(h))
+    l_ = L+0.3963377774*a+0.2158037573*b; m_ = L-0.1055613458*a-0.0638541728*b; s_ = L-0.0894841775*a-1.2914855480*b
+    l, m, s = l_**3, m_**3, s_**3
+    r = 4.0767416621*l-3.3077115913*m+0.2309699292*s; g = -1.2684380046*l+2.6097574011*m-0.3413193965*s; bb = -0.0041960863*l-0.7034186147*m+1.7076147010*s
+    def enc(x):
+        x = min(1, max(0, x)); return 12.92*x if x <= 0.0031308 else 1.055*x**(1/2.4)-0.055
+    return "#%02X%02X%02X" % tuple(round(enc(v)*255) for v in (r, g, bb))
+def hex_rgb(h): h = h.lstrip('#'); return [int(h[i:i+2], 16)/255 for i in (0, 2, 4)]
+def lin(c): return c/12.92 if c <= 0.04045 else ((c+0.055)/1.055)**2.4
+def lum(h): r, g, b = [lin(c) for c in hex_rgb(h)]; return 0.2126*r+0.7152*g+0.0722*b
+def contrast(a, b): la, lb = sorted((lum(a), lum(b)), reverse=True); return (la+0.05)/(lb+0.05)
+# Machado et al. 2009, severity 1.0
+CVD = {"deutan": [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]],
+       "protan": [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+       "tritan": [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.303900]]}
+def sim(h, kind):
+    rl = [lin(c) for c in hex_rgb(h)]
+    o = [max(0, min(1, sum(CVD[kind][i][j]*rl[j] for j in range(3)))) for i in range(3)]
+    enc = lambda x: 12.92*x if x <= 0.0031308 else 1.055*x**(1/2.4)-0.055
+    return "#%02X%02X%02X" % tuple(round(enc(v)*255) for v in o)
+def oklab(h):
+    r, g, b = [lin(c) for c in hex_rgb(h)]
+    l = (0.4122214708*r+0.5363325363*g+0.0514459929*b)**(1/3); m = (0.2119034982*r+0.6806995451*g+0.1073969566*b)**(1/3); s = (0.0883024619*r+0.2817188376*g+0.6299787005*b)**(1/3)
+    return (0.2104542553*l+0.7936177850*m-0.0040720468*s, 1.9779984951*l-2.4285922050*m+0.4505937099*s, 0.0259040371*l+0.7827717662*m-0.8086757660*s)
+def dE(a, b): A, B = oklab(a), oklab(b); return math.dist(A, B)
+
+N = 92  # neutral hue: barely warm, per "neutral middle" (night ambient)
+N2 = 84  # day ambient: a touch brighter and warmer (Chris, 28 Nov 2026: "slightly brighter and slightly less cold")
+DAY_BOARD = (0.966, 0.012, N2)  # the neck's paper by day (--udf-board); was #EFEDE6
+SPEC = {  # name: (light L,C,h), (dark L,C,h)
+ # ambient
+ "paper":   ((0.972, 0.0080, N2), (0.190, 0.005, N)),
+ "surface": ((0.988, 0.0060, N2), (0.222, 0.005, N)),
+ "sunken":  ((0.942, 0.0096, N2), (0.160, 0.004, N)),
+ "raised":  ((0.997, 0.0036, N2), (0.250, 0.005, N)),
+ "rule":    ((0.905, 0.0096, N2), (0.292, 0.005, N)),
+ "line":    ((0.825, 0.0112, N2), (0.372, 0.006, N)),
+ # ink (navy in Paper is Fieldwork's signature; warm bone in Lamplight)
+ "ink":     ((0.275, 0.040, 262), (0.930, 0.012, 85)),
+ "ink-2":   ((0.420, 0.017, 262), (0.805, 0.012, 85)),
+ "ink-3":   ((0.515, 0.009, 262), (0.680, 0.010, 85)),
+ # function hues (content tier)
+ "root":    ((0.560, 0.172, 33), (0.700, 0.150, 35)),
+ "tone":    ((0.815, 0.140, 86), (0.845, 0.125, 88)),     # colour-tone fill (hexagon)
+ "tone-edge": ((0.505, 0.105, 80), (0.860, 0.105, 88)),  # colour-tone edge/ink (3:1 on paper)
+ "char":    ((0.440, 0.125, 258), (0.800, 0.085, 258)),  # characteristic degree (modes)
+ # light (focus tier: sounding)
+ "lamp":    ((0.760, 0.145, 70), (0.780, 0.135, 72)),
+}
+TOKENS = {k: (oklch_to_hex(*v[0]), oklch_to_hex(*v[1])) for k, v in SPEC.items()}
+if __name__ == "__main__":
+    for k, (lt, dk) in TOKENS.items(): print(f"{k:10s} {lt} {dk}   oklch L/C/h light={SPEC[k][0]} dark={SPEC[k][1]}")
+    print("\nContrast (WCAG):")
+    for th, i in (("Paper", 0), ("Lamplight", 1)):
+        P = TOKENS["paper"][i]; S = TOKENS["surface"][i]
+        for k in ("ink", "ink-2", "ink-3", "root", "tone-edge", "char", "line"):
+            print(f"  {th:9s} {k:9s} on paper {contrast(TOKENS[k][i], P):5.2f}  on surface {contrast(TOKENS[k][i], S):5.2f}")
+    print("\nFunction hues separability (OKLab ΔE ×100) normal / deutan / protan / tritan / greyscale ΔL:")
+    for th, i in (("Paper", 0), ("Lamplight", 1)):
+        F = {k: TOKENS[k][i] for k in ("root", "tone", "char", "ink")}
+        ks = list(F)
+        for x in range(len(ks)):
+            for y in range(x+1, len(ks)):
+                a, b = F[ks[x]], F[ks[y]]
+                print(f"  {th:9s} {ks[x]:5s}/{ks[y]:5s} {dE(a,b)*100:5.1f} {dE(sim(a,'deutan'),sim(b,'deutan'))*100:5.1f} {dE(sim(a,'protan'),sim(b,'protan'))*100:5.1f} {dE(sim(a,'tritan'),sim(b,'tritan'))*100:5.1f}  ΔL {abs(oklab(a)[0]-oklab(b)[0])*100:4.1f}")

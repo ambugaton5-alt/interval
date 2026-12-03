@@ -1,0 +1,226 @@
+"""quality v1: Settings › Quality (sound, lighting detail, improv partner).
+
+    python3 -I quality.py <tests dir> <app dir>
+
+Serves the build from a local server (the amp captures need an AudioWorklet), on a desktop viewport at 1x. Checks:
+  the dials  each stores its choice, Auto removes it, the note says what is in force
+  sound      Standard: the captures' lighter size (slim 0), the sound card's own rate, the standard guitar sets
+             Studio:   the whole capture (slim -1), a 48 kHz engine, and the studio acoustic set loaded behind the
+                       standard one (every fret of every string its own recording)
+  lighting   Standard draws the lit paper at the screen's pixels (1x here); High at 2x
+  keys, bass the bass, piano and electric piano studio sets load behind their standard sets in Studio, and not in
+             Standard (quality v4); the upright voice's double bass, in Studio only, at the standard upright's level (v5)
+  export     Studio saves a song with an electric guitar through the captured amp (an offline render of the live
+             graph); Standard saves it as it always has
+  partner    Quick plans one answer; Deep weighs 64 and never plays a worse one than its first idea; a turn that repeats on purpose (a blues AAB line, a recall) stays as it is (node)
+"""
+import json, os, subprocess, sys, time, socket
+from playwright.sync_api import sync_playwright
+
+tests, app = sys.argv[1], sys.argv[2]
+s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1', '--directory', app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+time.sleep(0.8)
+BASE = 'http://127.0.0.1:%d/' % port
+fails = []
+
+
+def check(name, ok, got=None):
+    print(('  ok   ' if ok else '  FAIL ') + name + ('' if ok else '  -> ' + json.dumps(got)[:300]))
+    if not ok:
+        fails.append(name)
+
+
+INIT = "try{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.lit.governor','off');%s}catch(e){}"
+SOUND = """async () => {
+  const B = window.IntervalBand; B.unlock();
+  for (let i = 0; i < 60 && !(B.transport.ctx && B.transport.node); i++) await new Promise((r) => setTimeout(r, 100));
+  const ctx = B.transport.ctx;
+  await window.IntervalAmp.prepare('heavy');
+  for (let i = 0; i < 40 && window.IntervalAmp.status().state === 'loading'; i++) await new Promise((r) => setTimeout(r, 150));
+  return { rate: ctx.sampleRate, amp: window.IntervalAmp.status(), tier: window.IntervalQuality.tier('audio'), opts: window.IntervalQuality.contextOptions() };
+}"""
+HD = """async () => {
+  const B = window.IntervalBand, t0 = performance.now();
+  for (let i = 0; i < 100 && B.instState.acoustic !== 'ready'; i++) await new Promise((r) => setTimeout(r, 100));
+  const std = Math.round(performance.now() - t0);
+  for (let i = 0; i < 600 && B.instHd.acoustic === 'loading'; i++) await new Promise((r) => setTimeout(r, 100));
+  let heard = 0; addEventListener('ivl-notes', () => heard++);
+  try { B.note(52, 0.8, 0.5, { s: 1 }); } catch (e) {}
+  await new Promise((r) => setTimeout(r, 300));
+  return { state: B.instState.acoustic, hd: B.instHd.acoustic || null, stdMs: std, hdMs: Math.round(performance.now() - t0), heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null };
+}"""
+ELEC = """async () => {
+  const B = window.IntervalBand, t0 = performance.now();
+  B.ensureSounds({ gtr: { on: true, voice: 'crunch' }, keys: { on: false }, bass: { on: false }, drums: { on: false } });
+  for (let i = 0; i < 150 && B.instState.electric !== 'ready'; i++) await new Promise((r) => setTimeout(r, 100));
+  const std = Math.round(performance.now() - t0);
+  await new Promise((r) => setTimeout(r, 400));
+  for (let i = 0; i < 600 && B.instHd.electric === 'loading'; i++) await new Promise((r) => setTimeout(r, 100));
+  const map = await fetch('inst/electric-hd.json').then((r) => r.json());
+  const per = {}; for (const z of map.zones) { const k = z.root + ':' + z.v; per[k] = (per[k] || 0) + 1; }
+  let far = 0; for (let k = 40; k <= 87; k++) { const d = Math.min(...map.zones.filter((z) => k >= z.lo && k <= z.hi).map((z) => Math.abs(z.root - k))); far = Math.max(far, d); }
+  return { state: B.instState.electric, hd: B.instHd.electric || null, stdMs: std, hdMs: Math.round(performance.now() - t0), notes: new Set(map.zones.map((z) => z.root)).size,
+    derived: map.zones.filter((z) => z.derived).length, fourTakes: Object.values(per).filter((n) => n >= 4).length, groups: Object.keys(per).length, far, gainDb: map.gainDb };
+}"""
+PARTNER = """async () => {
+  await new Promise((res, rej) => { if (window.IVPartner) return res(); const s = document.createElement('script'); s.src = 'partner.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  const { Voices } = window.IVPartner, ctx = window.IntervalBand.transport.ctx, t0 = performance.now();
+  const rec = await Voices.loadRec(ctx, 'nylon');
+  const std = { zones: rec.meta.zones.length, sr: rec.meta.sr, ms: Math.round(performance.now() - t0) };
+  for (let i = 0; i < 900 && !rec.hd && i < (window.IntervalQuality.is('audio', 'studio') ? 900 : 20); i++) await new Promise((r) => setTimeout(r, 100));
+  let stretched = 0, holes = 0, secs = 0;
+  for (let k = 50; k <= 83; k++) { const l = rec.byKey[k] || []; if (!l.length) holes++; else if (l.some((z) => z.root !== k)) stretched++; }
+  for (const b of rec.bufs) if (b) secs += b.duration;
+  return { hd: !!rec.hd, std, zones: rec.meta.zones.length, bufs: rec.bufs.filter(Boolean).length, stretched, holes, secs: Math.round(secs), floatMB: Math.round(secs * ctx.sampleRate * 4 / 1e6), ms: Math.round(performance.now() - t0) };
+}"""
+KEYS = """async () => {
+  // quality v4: the bass, piano and electric piano studio sets, behind their standard sets
+  const B = window.IntervalBand; B.unlock(); const t0 = performance.now(), out = {};
+  B.ensureSounds({ gtr: { on: false }, keys: { on: true, voice: 'piano' }, bass: { on: true, voice: 'finger' }, drums: { on: false } });
+  B.ensureSounds({ gtr: { on: false }, keys: { on: true, voice: 'ep' }, bass: { on: false }, drums: { on: false } });
+  const studio = window.IntervalQuality.is('audio', 'studio'), ids = ['piano', 'ep', 'bass'];
+  for (let i = 0; i < 900; i++) { if (ids.every((k) => B.instState[k] === 'ready' && (!studio || (B.instHd[k] && B.instHd[k] !== 'loading')))) break; await new Promise((r) => setTimeout(r, 100)); }
+  if (!studio) await new Promise((r) => setTimeout(r, 1500));
+  for (const k of ids) { const m = await fetch('inst/' + k + '-hd.json').then((r) => r.json()); out[k] = { std: B.instState[k], hd: B.instHd[k] || null, zones: m.zones.length, notes: new Set(m.zones.map((z) => z.root)).size, layers: m.layers, rr: Math.max(0, ...m.zones.map((z) => z.rr || 0)) + 1 }; }
+  out.ms = Math.round(performance.now() - t0);
+  return out;
+}"""
+EXPORT = """async () => {
+  const B = window.IntervalBand; B.unlock();
+  const was = JSON.parse(JSON.stringify(B.prefs.players));
+  B.setPlayer('gtr', { on: true, voice: 'heavy' }); B.setPlayer('drums', { on: false }); B.setPlayer('keys', { on: false }); B.setPlayer('bass', { on: false });
+  const sid = B.newSong('loop', { bars: ['I', 'V', 'vi', 'IV'], tempo: 120, one: true }), song = B.prefs.songs[sid];
+  const meas = async (r) => { const ab = await r.blob.arrayBuffer(), d = new DataView(ab), n = (ab.byteLength - 44) / 4; let e = 0, pk = 0; const x = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const v = d.getInt16(44 + i * 4, true) / 32768; x[i] = v; e += v * v; pk = Math.max(pk, Math.abs(v)); }
+    return { amped: r.amped, secs: +(n / 48000).toFixed(2), rms: +(10 * Math.log10(e / n + 1e-20)).toFixed(2), peak: +pk.toFixed(3), x }; };
+  let prog = 0;
+  const a = await meas(await B.renderSong(song, { tempo: 120 }, (p) => { prog = Math.max(prog, p); })), b = await meas(await B.renderSong(song, { tempo: 120 }, null, { amp: false }));
+  let d = 0; const n = Math.min(a.x.length, b.x.length); for (let i = 0; i < n; i++) d += (a.x[i] - b.x[i]) ** 2;
+  delete a.x; delete b.x; B.deleteSong(sid); for (const k in was) B.setPlayer(k, was[k]);
+  return { a, b, diffDb: +(10 * Math.log10(d / n + 1e-20)).toFixed(1), prog };
+}"""
+UPRIGHT = """async () => {
+  const B = window.IntervalBand; B.unlock();
+  B.setPlayer('gtr', { on: false }); B.setPlayer('keys', { on: false }); B.setPlayer('drums', { on: false }); B.setPlayer('bass', { on: true, voice: 'upright' });
+  const sid = B.newSong('loop', { bars: ['I', 'vi', 'ii', 'V', 'I', 'IV', 'ii', 'V'], tempo: 110, one: true }), song = B.prefs.songs[sid];
+  song.reverb = 'plate'; // the engine's own room in both tiers: this measures the bass alone
+  B.ensureSounds({ gtr: { on: false }, keys: { on: false }, drums: { on: false }, bass: { on: true, voice: 'upright' } });
+  const studio = window.IntervalQuality.is('audio', 'studio');
+  for (let i = 0; i < 600; i++) { if (B.instState.bass === 'ready' && (!studio || (B.instHd.upright && B.instHd.upright !== 'loading'))) break; await new Promise((r) => setTimeout(r, 100)); }
+  const r = await B.renderSong(song, { tempo: 110 });
+  const ab = await r.blob.arrayBuffer(), d = new DataView(ab), n = (ab.byteLength - 44) / 2; let e = 0, pk = 0;
+  const x = new Float64Array(n); for (let i = 0; i < n; i++) { const v = d.getInt16(44 + i * 2, true) / 32768; x[i] = v; e += v * v; pk = Math.max(pk, Math.abs(v)); }
+  const K = [[[1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, 0.73248077421585]], [[1, -2, 1], [1, -1.99004745483398, 0.99007225036621]]];
+  const filt = (x, [b, a]) => { const y = new Float64Array(x.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < x.length; i++) { const v = b[0] * x[i] + b[1] * x1 + b[2] * x2 - a[1] * y1 - a[2] * y2; x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v; } return y; };
+  const y = filt(filt(x, K[0]), K[1]); let ke = 0; for (const v of y) ke += v * v;
+  B.deleteSong(sid);
+  return { k: +(10 * Math.log10(ke / n)).toFixed(2), studio, up: B.instHd.upright || null, rms: +(10 * Math.log10(e / n)).toFixed(2), peak: +pk.toFixed(3), room: r.room };
+}"""
+LIT = """() => [...document.querySelectorAll('canvas')].map((c) => ({ w: c.width, css: Math.round(c.getBoundingClientRect().width) })).filter((c) => c.css > 200 && c.w > 0).map((c) => +(c.w / c.css).toFixed(2))"""
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required'])
+
+    errs = []
+
+    def page(prefs):
+        ctx = b.new_context(viewport={'width': 1366, 'height': 900}, device_scale_factor=1)
+        ctx.add_init_script(INIT % ''.join("localStorage.setItem('interval.quality.%s','%s');" % kv for kv in prefs.items()))
+        pg = ctx.new_page(); errs.clear(); pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
+        pg.goto(BASE + 'index.html#/fretboard', wait_until='load'); pg.wait_for_timeout(2500)
+        return ctx, pg
+
+    # ── sound and lighting, each tier fixed ──
+    got = {}
+    for name, prefs in (('standard', {'audio': 'standard', 'visual': 'standard'}), ('studio', {'audio': 'studio', 'visual': 'high'})):
+        ctx, pg = page(prefs)
+        got[name] = {'sound': pg.evaluate(SOUND), 'lit': pg.evaluate(LIT), 'hd': pg.evaluate(HD), 'elec': pg.evaluate(ELEC), 'partner': pg.evaluate(PARTNER), 'export': pg.evaluate(EXPORT), 'keys': pg.evaluate(KEYS), 'upright': pg.evaluate(UPRIGHT), 'errs': list(errs)}
+        ctx.close()
+    st, hi = got['standard'], got['studio']
+    check('standard: the captured amp is on at its lighter size', st['sound']['amp']['state'] == 'on' and st['sound']['amp']['slim'] == 0, st['sound'])
+    check('standard: no sample rate is asked for', 'sampleRate' not in st['sound']['opts'], st['sound'])
+    check('studio: the captured amp is on, whole (slim -1)', hi['sound']['amp']['state'] == 'on' and hi['sound']['amp']['slim'] == -1 and hi['sound']['amp']['full'], hi['sound'])
+    check('studio: the engine runs at 48 kHz', hi['sound']['rate'] == 48000, hi['sound'])
+    check('standard: the acoustic guitar is the standard set and stays so', st['hd']['state'] == 'ready' and st['hd']['hd'] is None, st['hd'])
+    check('studio: the standard acoustic plays first, then the studio set (every fret its own recording) takes over', hi['hd']['state'] == 'ready' and hi['hd']['hd'] == 'ready', hi['hd'])
+    # quality v3: the DI electric's studio set, and the partner's guitars on the studio sets
+    e0, e1 = st['elec'], hi['elec']
+    check('standard: the electric is the standard set and stays so', e0['state'] == 'ready' and e0['hd'] is None, e0)
+    check('studio: the standard electric plays first, then the studio set takes over', e1['state'] == 'ready' and e1['hd'] == 'ready', e1)
+    check('the studio electric is every recorded note (19, none derived), four takes of most, never more than two semitones from a key below the 24th fret, at the standard set\'s level into the amp',
+          e1['notes'] == 19 and e1['derived'] == 0 and e1['fourTakes'] >= 29 and e1['far'] <= 2 and abs(e1['gainDb'] - 8.3) < 1e-6, e1)
+    p0, p1 = st['partner'], hi['partner']
+    check('standard: the partner\'s nylon guitar stays on the standard set', p0['hd'] is False and p0['zones'] == p0['std']['zones'], p0)
+    check('studio: the partner\'s nylon guitar takes the studio set: every key its own recording, one buffer each, no holes',
+          p1['hd'] is True and p1['stretched'] == 0 and p1['holes'] == 0 and p1['bufs'] == p1['zones'] and p1['zones'] >= 90, p1)
+    check('the partner holds one recording of each pitch and dynamic (under 150 MB of samples)', 0 < p1['floatMB'] < 150, p1)
+    k0, k1 = st['keys'], hi['keys']
+    check('standard: bass, piano and electric piano stay on their standard sets', all(k0[i]['std'] == 'ready' and k0[i]['hd'] is None for i in ('bass', 'piano', 'ep')), k0)
+    check('studio: bass, piano and electric piano play first, then their studio sets take over', all(k1[i]['std'] == 'ready' and k1[i]['hd'] == 'ready' for i in ('bass', 'piano', 'ep')), k1)
+    check('the studio sets: bass every note (42) with four dynamics and up to four takes; piano 30 notes in six dynamics; electric piano 15 notes in five',
+          k1['bass']['notes'] == 42 and k1['bass']['layers'] == 4 and k1['bass']['rr'] == 4 and k1['piano']['notes'] == 30 and k1['piano']['layers'] == 6 and k1['ep']['notes'] == 15 and k1['ep']['layers'] == 5, k1)
+    print('  studio bass, piano and electric piano in %d ms' % k1['ms'])
+    u0, u1 = st['upright'], hi['upright']
+    check('standard: the upright voice plays the bass recordings through its modelled body, as before (no double bass loaded)', u0['up'] is None, u0)
+    check('studio: the upright voice plays a real double bass, as loud as the standard upright through the engine (RMS and K-weighted, within 1 dB)',
+          u1['up'] == 'ready' and abs(u1['rms'] - u0['rms']) <= 1.0 and abs(u1['k'] - u0['k']) <= 1.0 and u1['peak'] < 0.99, [u0, u1])
+    x0, x1 = st['export'], hi['export']
+    check('standard: a song is saved as before (the engine alone, the same audio with or without the amp path)', x0['a']['amped'] is False and x0['diffDb'] < -80, x0)
+    check('studio: a song with an electric guitar is saved through the captured amp, at the level of the engine\'s own amp (within 1.5 dB), nothing clipped, progress reported',
+          x1['a']['amped'] is True and x1['b']['amped'] is False and abs(x1['a']['rms'] - x1['b']['rms']) < 1.5 and x1['a']['peak'] < 0.99 and x1['a']['secs'] == x1['b']['secs'] and x1['diffDb'] > -40 and x1['prog'] == 1, x1)
+    print('  studio electric: standard ready in %d ms, studio set in %d ms; partner nylon: %d recordings, %d s, %d MB, in %d ms' % (e1['stdMs'], e1['hdMs'], p1['zones'], p1['secs'], p1['floatMB'], p1['ms']))
+    check('no page errors in either tier', not st['errs'] and not hi['errs'], [st['errs'], hi['errs']])
+    print('  studio acoustic: standard ready in %d ms, studio set in %d ms' % (hi['hd']['stdMs'], hi['hd']['hdMs']))
+    check('standard: lit paper at the screen\'s pixels (1x)', len(st['lit']) > 0 and all(abs(r - 1) < 0.02 for r in st['lit']), st['lit'])
+    check('high: lit paper at 2x on a 1x screen', len(hi['lit']) > 0 and all(abs(r - 2) < 0.02 for r in hi['lit']), hi['lit'])
+
+    # ── the dials ──
+    ctx, pg = page({})
+    tap = lambda k: pg.evaluate("(k) => { const b = document.querySelector('[data-k=\"' + k + '\"]'); if (b) b.click(); return !!b }", k)
+    tap('settings'); pg.wait_for_timeout(900)
+    # app audit v2: one Lighting control (Auto, Off, Standard, High) and one Sound quality control (Auto, Light, Standard,
+    # Studio), with the partner's dial beside it; no separate Lighting On/Off or Guitar amp field
+    sec = pg.evaluate("""() => { const on = [...document.querySelectorAll('[data-k^="set-q-"][aria-checked=true]')].map((x) => x.dataset.k);
+      const opts = (k) => [...document.querySelectorAll('[data-k^="' + k + ':"]')].map((x) => x.dataset.k.split(':')[1]);
+      return { on, visual: opts('set-q-visual'), audio: opts('set-q-audio'), partner: opts('set-q-partner'),
+        notes: document.querySelectorAll('[data-k^="set-q-note-"]').length, old: document.querySelectorAll('[data-k^="set-lit"], [data-k^="set-amp"], .fw-amp-field').length } }""")
+    check('Settings has one Lighting, one Sound quality and the partner dial, all on Auto, and no old switches',
+          sec['on'] == ['set-q-visual:auto', 'set-q-audio:auto', 'set-q-partner:auto'] and sec['visual'] == ['auto', 'off', 'standard', 'high']
+          and sec['audio'] == ['auto', 'light', 'standard', 'studio'] and sec['partner'] == ['auto', 'quick', 'deep'] and sec['notes'] == 3 and sec['old'] == 0, sec)
+    tap('set-q-partner:deep'); pg.wait_for_timeout(300)
+    r = pg.evaluate("""() => ({ ls: localStorage.getItem('interval.quality.partner'), n: window.IntervalQuality.partnerCandidates(), on: document.querySelector('[data-k="set-q-partner:deep"]').getAttribute('aria-checked'), open: !!document.querySelector('[data-k="set-quality"]') })""")
+    check('Deep is stored, in force (64 answers) and shown, and the sheet stays open', r == {'ls': 'deep', 'n': 64, 'on': 'true', 'open': True}, r)
+    tap('set-q-partner:auto'); pg.wait_for_timeout(300)
+    r = pg.evaluate("""() => ({ ls: localStorage.getItem('interval.quality.partner'), note: document.querySelector('[data-k="set-q-note-partner"]').textContent })""")
+    check('Auto removes the choice and the note says what Auto picked', r['ls'] is None and 'Auto: ' in r['note'], r)
+    tap('set-q-visual:high'); pg.wait_for_timeout(900)
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(600)
+    lit = pg.evaluate(LIT)
+    check('High lighting applies without a reload', len(lit) > 0 and all(abs(x - 2) < 0.02 for x in lit), lit)
+    probe = pg.evaluate("() => window.IntervalQuality.probe()")
+    check('the probe reports cores and a desktop', probe['cores'] > 0 and probe['desk'] is True, probe)
+    ctx.close()
+    b.close()
+srv.terminate()
+
+# ── the partner: Deep never plays a worse answer than the first idea, and keeps the planner's kind of turn ──
+NODE = r"""
+require(process.argv[1]); const { Brain } = globalThis.IVPartner;
+const chart = Brain.buildChart({ tokens: ['I7','IV7','I7','I7','IV7','IV7','I7','I7','V7','IV7','I7','V7'], mode: 'major', tonicPc: 9 });
+const per = Brain.PERSONAS.blues, inst = Brain.INSTRUMENTS[per.inst];
+const mk = (c) => Brain.Partner({ chart, per, inst, set: { complexity: 3, busy: 3, register: 'mid', dynamics: 'natural', feel: 'natural', swing: 'match' }, roles: 'trade', turnBars: 2, tempo: 96, bandStyle: { sub: 3 }, seed: 4242, ...(c ? { candidates: c } : {}) });
+const Q = mk(0), D = mk(64); let weighed = 0, worse = 0, quickWeighed = 0, better = 0, n = 0;
+for (let t = 0; t < 24; t++) { const turn = { start: t * 16, beats: 8, idx: t, owner: 'partner' };
+  const q = Q.plan(turn, null), d = D.plan(turn, null);
+  if (q.meta.weighed) quickWeighed++;
+  if (d.meta.weighed) { weighed++; if (d.meta.judged < d.meta.judgedFirst - 1e-9) worse++; if (d.meta.judged > d.meta.judgedFirst + 1e-9) better++; }
+  n++; }
+console.log(JSON.stringify({ n, weighed, worse, better, quickWeighed }));
+"""
+r = json.loads(subprocess.run(['node', '-e', NODE, os.path.join(app, 'partner.js')], capture_output=True, text=True).stdout or '{}')
+check('quick plans one answer per turn', r.get('quickWeighed') == 0, r)
+check('deep weighs its turns (quoted licks aside) and never keeps a worse one', r.get('weighed', 0) >= 8 and r.get('worse') == 0 and r.get('better', 0) >= 1, r)
+
+print('quality: ' + ('PASS' if not fails else 'FAIL ' + ', '.join(fails)))
+sys.exit(1 if fails else 0)

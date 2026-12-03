@@ -1,0 +1,33 @@
+# Interval
+
+Guitar, bass, ukulele and banjo theory and practice. A static web app: one page, late-loaded modules, no server, no framework.
+
+## Where things are
+
+| What | Where |
+| --- | --- |
+| The app as served | Everything at the top level except `dev/`, `tools/` and this file |
+| Source of record for the page, content, tools and tests | `dev/` (start with `dev/README.md`) |
+| What Cloudflare Pages serves | `public/`, built by `bash tools/site.sh` |
+| Tests | `python3 -I dev/tests/run_all.py.txt` (fast tier), `--slow` for more, or name tests |
+
+## History
+
+The first commit is a byte-for-byte copy of the Claude artifact "Interval — Fieldwork", version `1796220129-ead2` (2 Dec 2026). Every file's SHA-256 was checked against the artifact's manifest. Six drum kits (`kits/drs`, `jazz`, `rock`, `tight`, `vintage`, `virtuosity` `.mp3`) were over the size a session can read back and were added afterwards.
+
+## Deploying
+
+Cloudflare Pages, connected to this repository:
+
+- Build command: `bash tools/site.sh`
+- Build output directory: `public`
+- Production branch: `main`
+
+Every push to `main` deploys. A push to another branch gets its own preview address.
+
+## Rules carried over from `dev/README.md`
+
+- Run the fast tier before merging to `main`; CI runs the quick checks on every push.
+- Lighting changes stay pixel-identical unless asked (`lit_fidelity_hash.py`).
+- Every CC BY recording keeps its attribution in its map and in Settings › Credits, in the same commit.
+- Git now replaces the "one writer at a time" rule and the patch-script workflow: one change, one commit, with a message that says what changed and why.

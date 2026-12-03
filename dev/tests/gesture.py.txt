@@ -1,0 +1,79 @@
+"""The neck's gestures on a phone (neck-pan v1): one finger moves a playable neck, with momentum, and settles with a
+fret line on the edge; the note a pan started on is choked and its light put out; hold-then-slide still slides and
+never scrolls; strums still strum; the fret numbers are a silent handle; two fingers still pan; Jam's camera sees the
+hand; figures still scroll the page.
+On the Neck's whole neck (the Map until the fretboard audit, 1 Dec 2026; `#/fretboard/map` redirects there)."""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; fails = []
+def touch(cdp, typ, pts): cdp.send("Input.dispatchTouchEvent", {"type": typ, "touchPoints": [{"x": x, "y": y, "id": i} for i, (x, y) in enumerate(pts)]})
+REST = """async () => { const sc = document.querySelector('.iv-at-neck .udf-board .udf-scroller'); let last = -1, same = 0;
+  for (let i = 0; i < 200 && same < 6; i++) { await new Promise(r => setTimeout(r, 60)); const v = sc.scrollLeft; same = v === last ? same + 1 : 0; last = v; } }"""
+def drag(page, cdp, starts, dx, dy, steps=12, dt=16, hold=0, settle=900):
+    page.evaluate(REST)  # this headless renderer runs the app ~10x slower than a phone: let any coast finish first
+    touch(cdp, "touchStart", starts)
+    if hold: page.wait_for_timeout(hold)
+    for i in range(1, steps + 1):
+        page.wait_for_timeout(dt); touch(cdp, "touchMove", [(x + dx * i / steps, y + dy * i / steps) for x, y in starts])
+    touch(cdp, "touchEnd", []); page.wait_for_timeout(settle); page.evaluate(REST)
+INIT = "window.__nn=0; window.__ch=0; addEventListener('ivl-notes', e => { window.__nn++; }); addEventListener('ivl-choke', e => { window.__ch++; });"
+SC = "document.querySelector('.iv-at-neck .udf-board .udf-scroller')"
+EDGE = """()=>{const sc=%s; const r=sc.getBoundingClientRect(); let best=1e9; for (const l of sc.querySelectorAll('svg.udf-neck .udf-l-frets > line')) { const b=l.getBoundingClientRect(); const d=Math.abs(b.left+b.width/2-r.left); if (d<best) best=d; } const max=sc.scrollWidth-sc.clientWidth; return {d:best, at:sc.scrollLeft, max}}""" % SC
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    ctx = H.phone(b, app, INIT)
+    page = ctx.new_page(); cdp = ctx.new_cdp_session(page)
+    page.goto(H.BASE + "index.html#/fretboard/shapes?box=all", wait_until="load"); page.wait_for_timeout(3500)
+    sc = page.evaluate("()=>{const s=%s; const r=s.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height,sw:s.scrollWidth,cw:s.clientWidth}}" % SC)
+    cx, cy = sc["x"] + sc["w"] * 0.7, sc["y"] + sc["h"] * 0.45
+    sl = lambda: page.evaluate(SC + ".scrollLeft")
+    reset = lambda: page.evaluate("window.__nn=0; window.__ch=0")
+    # 1. one finger, straight along the neck: the neck moves (with momentum), the touch's note is choked
+    s0 = sl(); reset(); drag(page, cdp, [(cx, cy)], -200, 0, steps=6, dt=12); s1 = sl()
+    nn, ch = page.evaluate("[window.__nn, window.__ch]")
+    print("one-finger pan: scrollLeft", s0, "->", s1, "notes", nn, "chokes", ch)
+    if not s1 > s0 + 150: fails.append("one finger did not move the neck")
+    if nn > 1: fails.append("a pan sounded more than the touch's own note")
+    if nn == 1 and ch < 1: fails.append("the touch's note was not choked")
+    # 2. at rest, a fret line sits on the leading edge (unless the neck is at an end)
+    e = page.evaluate(EDGE); print("settle:", e)
+    if 1 < e["at"] < e["max"] - 1 and e["d"] > 1.5: fails.append("the neck did not settle on a fret line")
+    # 3. hold, then along: a slide (notes), no scroll
+    reset(); drag(page, cdp, [(cx - 60, cy)], -110, 0, steps=12, dt=30, hold=260); s2 = sl()
+    print("hold-then-slide: scrollLeft", s1, "->", s2, "notes", page.evaluate("window.__nn"))
+    if abs(s2 - s1) > 1: fails.append("a slide scrolled the neck")
+    if page.evaluate("window.__nn") < 2: fails.append("hold-then-slide did not slide")
+    # 4. across the strings: a strum, no scroll
+    reset(); drag(page, cdp, [(cx - 40, sc["y"] + sc["h"] * 0.12)], 0, sc["h"] * 0.7, steps=10, dt=16); s3 = sl()
+    print("strum: scrollLeft", s2, "->", s3, "notes", page.evaluate("window.__nn"))
+    if abs(s3 - s2) > 1: fails.append("a strum scrolled the neck")
+    if page.evaluate("window.__nn") < 3: fails.append("the strum did not sound its strings")
+    # 5. the fret numbers are a silent handle
+    num = page.evaluate("""()=>{const t=[...%s.querySelectorAll('.udf-fretnum')].map(e=>e.getBoundingClientRect()).find(r=>r.width>0&&r.left>innerWidth*0.4&&r.right<innerWidth-20); return t?{x:t.x+t.width/2,y:t.y+t.height/2}:null}""" % SC)
+    if num:
+        reset(); s4a = sl(); drag(page, cdp, [(num["x"], num["y"])], 160, 0, steps=8, dt=16); s4 = sl()
+        print("fret-number handle: scrollLeft", s4a, "->", s4, "notes", page.evaluate("window.__nn"))
+        if not s4 < s4a - 100: fails.append("the fret numbers did not move the neck")
+        if page.evaluate("window.__nn") != 0: fails.append("the handle made a sound")
+    else:
+        print("fret-number handle: no number on screen"); fails.append("no fret number found to grab")
+    # 6. two fingers: still pan
+    s5a = sl(); drag(page, cdp, [(cx, cy - 40), (cx, cy + 40)], -180, 0, steps=8, dt=16); s5 = sl()
+    print("two-finger pan: scrollLeft", s5a, "->", s5)
+    if not s5 > s5a + 100: fails.append("two fingers did not move the neck enough")
+    # 7. the camera can see the hand: held just after, released after HAND_MS
+    held = page.evaluate("window.IntervalTouch.handHeld(document.querySelector('.iv-at-neck .udf-board'))")
+    page.wait_for_timeout(page.evaluate("window.IntervalTouch.HAND_MS") + 200)
+    later = page.evaluate("window.IntervalTouch.handHeld(document.querySelector('.iv-at-neck .udf-board'))")
+    print("hand on the neck:", held, "then", later)
+    if not held or later: fails.append("handHeld did not track the hand")
+    # 8. hint shown once
+    print("hint shown:", page.evaluate("localStorage.getItem('interval.hint.neckpan2')"))
+    # 9. a reading figure in a lesson still scrolls the page vertically under one finger
+    page.evaluate("location.hash='#/library/B02R'"); page.wait_for_timeout(2500)
+    fig = page.evaluate("""()=>{const f=[...document.querySelectorAll('figure .udf-scroller, .udf-inset .udf-scroller')].find(s=>{const r=s.getBoundingClientRect();return r.top>100&&r.bottom<innerHeight-50}); if(!f) return null; const r=f.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2, ta:getComputedStyle(f).touchAction}}""")
+    print("lesson figure:", fig)
+    if fig and "pan" not in fig["ta"]: fails.append("lesson figure lost page scrolling")
+    b.close()
+print("GESTURE", "PASS" if not fails else "FAIL " + "; ".join(fails))

@@ -1,0 +1,70 @@
+// jazz data v1: the nine figures counted in the Weimar Jazz Database, as licks.   node jazz_data.js <partner.js> <licks.json>
+// Each is on trial, has its lick book entry with the number of players in it, finds a place over the harmony it is
+// written for (and the altered approach over a V7 going to I, where its ♯9 falls on a beat), and the lick book's
+// "play the new ones more often" makes a lick on trial the first choice without changing a turn when it is off.
+const path = require('path'), fs = require('fs');
+require(path.resolve(process.argv[2]));
+const { Brain } = globalThis.IVPartner;
+const book = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
+let ok = true;
+const check = (name, pass, detail) => { if (!pass) ok = false; console.log(pass ? '  ok  ' : '  FAIL', name, pass ? '' : JSON.stringify(detail)); };
+const NEW = { 'jz-alt': 16, 'jz-hmaj': 13, 'jz-hmin': 10, 'jz-altdown': 11, 'jz-pass': 31, 'jz-round': 13, 'jz-third7': 11, 'jz-over': 14, 'jz-circle': 14 };
+const WORD = { 10: 'Ten', 11: 'Eleven', 13: 'Thirteen', 14: 'Fourteen', 16: 'Sixteen', 31: '31' };
+const trial = Brain.LEX.filter((L) => L.src === 'wj');
+check('nine licks from the database, all on trial, and no lick skipped', trial.length === 9 && trial.every((L) => NEW[L.id] && L.trial) && !Brain.LEX_ERRORS.length, [trial.map((L) => L.id), Brain.LEX_ERRORS]);
+check('each has its entry, and the entry says how many players (the count of dev/tools/wjazzd.py.txt)',
+  trial.every((L) => book.licks[L.id] && book.licks[L.id].about.includes('Weimar Jazz Database') && book.licks[L.id].about.includes(WORD[NEW[L.id]])),
+  trial.filter((L) => !(book.licks[L.id] && book.licks[L.id].about.includes(WORD[NEW[L.id]]))).map((L) => L.id));
+
+const CH = {
+  iiVI: { tokens: ['ii7', 'V7', 'Imaj7', 'Imaj7', 'ii7', 'V7', 'Imaj7', 'VI7'], mode: 'major', tonicPc: 7 },
+  minorii: { tokens: ['iiø7', 'V7', 'i7', 'i7'], mode: 'minor', tonicPc: 9 },
+  blues: { tokens: ['I7', 'IV7', 'I7', 'I7', 'IV7', 'IV7', 'I7', 'I7', 'V7', 'IV7', 'I7', 'V7'], mode: 'major', tonicPc: 9 },
+};
+const per = Brain.PERSONAS.jazz;
+function place(L, chartId, inst, only = true) {
+  const chart = Brain.buildChart(CH[chartId]), out = [];
+  for (let t = 0; t < chart.bars.length; t++) for (let seed = 1; seed <= 6; seed++) {
+    const startBeat = t * 4, pools = new Map();
+    const poolAt = (b) => { const ch = chart.at(startBeat + b); if (!pools.has(ch)) pools.set(ch, Brain.poolFor(chart, ch, per, 3)); return { ch, ...pools.get(ch) }; };
+    const save = Brain.LEX.slice(); if (only) { Brain.LEX.length = 0; Brain.LEX.push(L); }
+    const r = Brain.lexPhrase({ chart, startBeat, beats: 8, from: 0, endAt: 7, role: 'answer', per, c: 4, inst, center: inst.center, poolAt, rng: Brain.RNG(seed * 31 + t), memory: {}, fresh: !only && L === true });
+    Brain.LEX.length = 0; Brain.LEX.push(...save);
+    if (r) out.push({ r, chart, startBeat });
+  }
+  return out;
+}
+const HOME = { 'jz-alt': 'iiVI', 'jz-hmaj': 'iiVI', 'jz-hmin': 'minorii', 'jz-altdown': 'blues', 'jz-pass': 'blues', 'jz-round': 'minorii', 'jz-third7': 'minorii', 'jz-over': 'iiVI', 'jz-circle': 'iiVI' };
+for (const iid of ['sax', per.inst]) {
+  const inst = Brain.INSTRUMENTS[iid];
+  const none = trial.filter((L) => !place(L, HOME[L.id], inst).length).map((L) => L.id);
+  check(`every one finds a place on the ${inst.name.toLowerCase()} over the harmony it is written for`, !none.length, none);
+}
+{ // the altered approach over V7 -> I: ♯9, ♭9, root, ♭7 of the V, then the 3rd of the I on its first beat
+  const L = Brain.LEX.find((x) => x.id === 'jz-alt');
+  const all = place(L, 'iiVI', Brain.INSTRUMENTS.sax).concat(place(L, 'blues', Brain.INSTRUMENTS.sax), place(L, 'minorii', Brain.INSTRUMENTS.sax));
+  check('the altered approach only ever leaves from a dominant chord', all.length > 0 && all.every(({ r, chart, startBeat }) => chart.at(startBeat + r.notes[0].b).kind === 'dom'), all.length);
+  const hit = place(L, 'iiVI', Brain.INSTRUMENTS.sax).find(({ r, chart, startBeat }) => chart.at(startBeat + r.notes[0].b).kind === 'dom');
+  const rel = hit ? hit.r.notes.map((n) => { const ch = hit.chart.at(hit.startBeat + n.b); return (((n.midi - hit.chart.tonicPc - ch.root) % 12) + 12) % 12; }) : [];
+  check('the altered approach lands over a V7 going to I: ♯9, ♭9, root and ♭7, then the 3rd of the I', !!hit && rel.join(',') === '3,1,0,10,4', rel);
+}
+{ // the switch: with it on, a turn that can take a new lick takes one; with it off, the turn is what it was
+  const inst = Brain.INSTRUMENTS.sax, chart = Brain.buildChart(CH.iiVI);
+  const turn = (fresh, seed, t) => {
+    const startBeat = t * 4, pools = new Map();
+    const poolAt = (b) => { const ch = chart.at(startBeat + b); if (!pools.has(ch)) pools.set(ch, Brain.poolFor(chart, ch, per, 3)); return { ch, ...pools.get(ch) }; };
+    const o = { chart, startBeat, beats: 8, from: 0, endAt: 7, role: 'answer', per, c: 4, inst, center: inst.center, poolAt, rng: Brain.RNG(seed), memory: {} };
+    if (fresh != null) o.fresh = fresh;
+    return Brain.lexPhrase(o);
+  };
+  let on = 0, off = 0, n = 0, same = true;
+  for (let t = 0; t < 8; t++) for (let seed = 1; seed <= 25; seed++) {
+    const a = turn(true, seed, t), b = turn(false, seed, t), c = turn(null, seed, t);
+    n++; if (a && NEW[a.id]) on++; if (b && NEW[b.id]) off++;
+    if ((b && b.id) !== (c && c.id)) same = false;
+  }
+  check(`"play the new ones more often": ${on} of ${n} lick turns take a new one with it on, ${off} with it off`, on > n * 0.8 && off < n * 0.6 && on > off * 1.4, { on, off, n });
+  check('with it off, every turn is the one a build without the switch plays', same);
+}
+console.log('JAZZ_DATA', ok ? 'PASS' : 'FAIL');
+process.exit(ok ? 0 : 1);

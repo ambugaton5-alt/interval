@@ -1,0 +1,8 @@
+
+/* iv-atlas v2: the token doctrine says "diamond = the chord's root, red". The renderer drew diamonds as squares,
+   so they read as a black home note. Now a diamond is a diamond, and it is red like every root. */
+.iv .udf-board .udf-n.s-dia:where(:not(.k-ghost):not(.is-dim)) .udf-n-shape { fill: var(--udf-tonic); }
+.iv .udf-board .udf-n.s-dia:where(:not(.k-ghost):not(.is-dim)) .udf-n-label { fill: var(--iv-accent-ink, #fff); }
+.iv .udf .udf-n.s-dia:is(.is-dim, .k-ghost) .udf-n-label { fill: var(--fw-dim-root-ink); }
+.iv .udf-board .udf-n.s-dia:is(.is-dim, .k-ghost) .udf-n-shape { stroke: var(--udf-tonic); stroke-width: 1.3; }
+.iv-ln-sw.is-dia, .iv .iv-jg-sw.is-dia { background: var(--udf-tonic); }

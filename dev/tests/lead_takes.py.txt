@@ -1,0 +1,123 @@
+"""lead guitar v5: the player's own takes behind the lead's plain notes (inst/lead-takes, dev/tools/make_lead_takes.py.txt).
+
+    python3 -I lead_takes.py <tests dir> <app dir>
+
+Files (decoded as shipped):
+  map      run, vib and bend takes are all there, each inside its part, nothing clipped
+  level    every run and vib take against the plain note of its string and fret, over the first quarter second:
+           within 2.6 dB each (takes keep up to 2 dB of their own), 0.3 dB at the median
+  tuning   a run take plays within 12 cents of its note once its `tune` is applied
+Chrome (the built page, an offline render through the clean amp):
+  played   a phrase of long bends, a held note with vibrato and a line: the takes are used for each kind
+  bends    a real whole-tone bend arrives within 25 cents of the note asked for
+  vibrato  the held note's pitch moves (the player's vibrato), with no pitch curve of the engine's on top
+  level    the phrase with the takes (trimmed after the amp) is within 0.5 dB of the same phrase on the plain notes
+  plain    with the takes switched off nothing but plain notes plays (the path every note falls back to)
+"""
+import base64, json, os, socket, subprocess, sys, time
+import numpy as np
+
+tests, app = sys.argv[1], sys.argv[2]
+SR = 48000
+fails = []
+
+
+def check(name, ok, got=None):
+    print(('  ok   ' if ok else '  FAIL ') + name + ('' if ok else '  -> ' + json.dumps(got)[:400]))
+    if not ok:
+        fails.append(name)
+
+
+def decode(meta):
+    out = []
+    for pt in meta['parts']:
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(app, 'inst', pt['file']), '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+        y = np.frombuffer(raw, np.float32).astype(np.float64); mk = int(np.argmax(np.abs(y[meta['mark'] - 3000:meta['mark'] + 3000]))) - 3000
+        out.append((y, mk))
+    return out
+
+
+def f0(seg):
+    seg = seg - seg.mean(); F = np.fft.rfft(seg * np.hanning(len(seg)), 1 << 17); ac = np.fft.irfft(np.abs(F) ** 2); ac = ac / ac[0]
+    lo, hi = int(SR / 1500), int(SR / 60); k = lo + int(np.argmax(ac[lo:hi] >= 0.9 * ac[lo:hi].max()))
+    while ac[k + 1] > ac[k]: k += 1
+    a, b, c = ac[k - 1], ac[k], ac[k + 1]
+    return SR / (k + 0.5 * (a - c) / (a - 2 * b + c))
+
+
+rms = lambda v: float(np.sqrt(np.mean(v ** 2) + 1e-20))
+base = json.load(open(os.path.join(app, 'inst', 'lead.json'))); takes = json.load(open(os.path.join(app, 'inst', 'lead-takes.json')))
+B, T = decode(base), decode(takes)
+cut = lambda D, z: D[z['part']][0][z['start'] + D[z['part']][1]:z['start'] + D[z['part']][1] + z['len']]
+kinds = {k: [z for z in takes['zones'] if z['kind'] == k] for k in ('run', 'vib', 'bend')}
+inside = all(z['start'] + z['len'] <= len(T[z['part']][0]) for z in takes['zones'])
+peak = max(float(np.abs(y[8192:]).max()) for y, _ in T)
+check('map: %d run takes of %d positions, %d vibrato notes, %d bends; every take inside its part; peak %.2f' % (len(kinds['run']), len({(z['str'], z['fret']) for z in kinds['run']}), len(kinds['vib']), len(kinds['bend']), peak),
+      len(kinds['run']) >= 380 and len(kinds['vib']) >= 125 and len(kinds['bend']) >= 20 and inside and peak < 0.99, [len(v) for v in kinds.values()])
+plain = {(z['str'], z['fret']): rms(cut(B, z)[240:int(0.25 * SR)]) for z in base['zones'] if not z.get('pm')}
+d = np.array([20 * np.log10(rms(cut(T, z)[240:int(0.25 * SR)]) / plain[(z['str'], z['fret'])]) for z in kinds['run'] + kinds['vib']])
+check('level: each run and vib take within 2.6 dB of its position\'s plain note (worst %+.2f), %+.2f dB at the median' % (d[np.argmax(np.abs(d))], np.median(d)), np.abs(d).max() <= 2.6 and abs(np.median(d)) <= 0.3, [float(d.min()), float(d.max())])
+cents = []
+for z in kinds['run'][::5]:
+    s = cut(T, z); cents.append(1200 * np.log2(f0(s[int(0.08 * SR):int(0.4 * SR)]) / (440 * 2 ** ((z['root'] - 69) / 12))) + z['tune'])
+cents = np.array(cents)
+check('tuning: run takes play within 12 cents of the note with their tune applied (%d sampled, worst %+.1f)' % (len(cents), cents[np.argmax(np.abs(cents))]), np.abs(cents).max() <= 12, cents.tolist()[:20])
+
+# ── Chrome ──
+from playwright.sync_api import sync_playwright
+s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1', '--directory', app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+time.sleep(0.8)
+JS = """async (takes) => {
+  if (!window.IVPartner || !window.IVPartner.Voices) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'partner.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  const { Voices } = window.IVPartner; Voices.useTakes(takes);
+  const sr = 48000, oac = new OfflineAudioContext(2, sr * 12, sr);
+  Voices.attach(oac);
+  const V = await Voices.voice('clean', { tone: 'clean' });
+  await Voices.aim(V, 4, 11); const ready = await Voices.takesReady(V);
+  if (V.rec.tally) for (const k in V.rec.tally) V.rec.tally[k] = 0;
+  const spb = 0.6, t = (b) => 0.3 + b * spb;
+  const P = (b, midi, lenB, orn = {}) => Voices.play(V, Voices.fromPlan({ midi, vel: 0.78, len: lenB, orn }, t(b), spb), t(b));
+  P(0, 74, 3, { bendFrom: -2, bendTime: 0.16 });
+  P(4, 69, 3, { bendFrom: -1, bendTime: 0.16, vib: { rate: 5.4, depth: 30, delay: 0.3 } });
+  P(8, 72, 3, { vib: { rate: 5.5, depth: 38, delay: 0.3 } });
+  P(12, 67, 0.5); P(12.5, 69, 0.5); P(13, 71, 0.5); P(13.5, 72, 0.5); P(14, 71, 0.5); P(14.5, 69, 0.5); P(15, 67, 0.5); P(15.5, 69, 0.5); P(16, 69, 0.5); P(16.5, 69, 0.5);
+  const buf = await oac.startRendering();
+  const L = buf.getChannelData(0), R = buf.getChannelData(1), n = L.length, i16 = new Int16Array(n);
+  for (let i = 0; i < n; i++) i16[i] = Math.max(-1, Math.min(1, (L[i] + R[i]) / 2)) * 32767;
+  let bin = ''; const u8 = new Uint8Array(i16.buffer); for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  Voices.useTakes(true);
+  return { ready, trim: Voices.TAKES_TRIM_DB, amp: Voices.ampState(V), tally: { ...V.rec.tally }, b64: btoa(bin) };
+}"""
+got, errs = {}, []
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome')
+    ctx = b.new_context(viewport={'width': 1366, 'height': 900}); ctx.add_init_script("try { localStorage.setItem('interval.tour', 'done') } catch (e) {}")
+    page = ctx.new_page(); page.on('pageerror', lambda e: errs.append(str(e)[:200]))
+    page.goto('http://127.0.0.1:%d/index.html#/practice' % port, wait_until='load'); page.wait_for_timeout(2500)
+    for name, tk in (('plain', False), ('takes', True)):
+        r = page.evaluate(JS, tk); r['x'] = np.frombuffer(base64.b64decode(r.pop('b64')), '<i2') / 32768.0; got[name] = r
+    b.close()
+srv.terminate()
+tk, pl = got['takes'], got['plain']
+t = tk['tally']
+check('played: the takes arrive and are used for each kind (bends %d, vibrato %d, line %d of 10)' % (t.get('bend', 0), t.get('vib', 0), t.get('run', 0)), tk['ready'] and t.get('bend', 0) >= 1 and t.get('vib', 0) >= 1 and t.get('run', 0) >= 8, t)
+pitch = lambda x, a, w=0.08: 69 + 12 * np.log2(f0(x[int(a * SR):int((a + w) * SR)]) / 440)
+top = np.median([pitch(tk['x'], 0.3 + a) for a in (0.75, 0.85, 0.95, 1.05)])
+check('bends: the real whole-tone bend arrives at the note asked for (%.2f for 74, within 25 cents) from the fret below it' % top, abs(top - 74) <= 0.25 and pitch(tk['x'], 0.3 + 0.01, 0.05) < 73.2, float(top))
+vt = np.array([pitch(tk['x'], 0.3 + 4.8 + a, 0.04) for a in np.arange(0.5, 1.5, 0.02)])
+check('vibrato: the held note moves as the player moved it (%.0f cents of swing), centred within 30 cents of the note' % ((np.percentile(vt, 95) - np.percentile(vt, 5)) * 100), 8 <= (np.percentile(vt, 95) - np.percentile(vt, 5)) * 100 <= 70 and abs(np.median(vt) - 72) <= 0.3, vt.tolist()[:10])
+
+
+def loud(x):
+    w = int(0.05 * SR); pw = np.array([np.mean(x[i:i + w] ** 2) for i in range(0, len(x) - w, w)]); g = pw[pw > pw.max() * 0.01]
+    return 10 * np.log10(g.mean())
+
+
+# both renders carry the voice's trim for the takes (partner.js TAKES_TRIM_DB); the lead before v5 had neither
+dl = loud(tk['x']) - (loud(pl['x']) - tk['trim'])
+check('level: the phrase with the takes (and their %.1f dB trim) is within 0.5 dB of the plain notes as they were (%+.2f dB)' % (tk['trim'], dl), abs(dl) <= 0.5 and -1 <= tk['trim'] <= 0, dl)
+check('plain: with the takes off only plain notes play', not any(pl['tally'].get(k) for k in ('run', 'vib', 'bend')) and pl['tally'].get('none', 0) == 0, pl['tally'])
+check('the captured amp was on and no page errors', tk['amp'] and tk['amp']['state'] == 'on' and not errs, [tk['amp'], errs])
+print('FAIL' if fails else 'PASS', '(%d failed)' % len(fails) if fails else '')
+sys.exit(1 if fails else 0)

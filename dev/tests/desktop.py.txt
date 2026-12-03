@@ -1,0 +1,59 @@
+"""Desktop pass (dev/patches/99zj_desktop.py): the neck stays whole, the panel holds together, search keeps focus.
+
+Usage: python3 -I desktop.py <tests_dir> <app_dir>
+Fails on the build before 99zj (the neck zooms past most of itself on a position step at 1920 px; Jam's progression
+search loses focus after the first letter); passes after.
+"""
+import sys, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; fails = []
+
+def check(ok, msg):
+    print(("ok   " if ok else "FAIL ") + msg)
+    if not ok: fails.append(msg)
+
+ARGS = ["--autoplay-policy=no-user-gesture-required", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=ARGS)
+    for W, Hh in ((1920, 1080), (1440, 900)):
+        ctx = b.new_context(viewport={"width": W, "height": Hh})
+        ctx.route("**/*", H.router(app)); ctx.add_init_script(H.NO_TOUR)
+        page = ctx.new_page(); errs = []
+        page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+        page.goto(H.BASE + "index.html#/fretboard/shapes?box=all", wait_until="load"); page.wait_for_timeout(3000)
+        span = "()=>{const s=document.querySelector('.iv-place-fretboard .iv-at-neck .udf-scroller');return s.scrollWidth<=s.clientWidth+2}"
+        check(page.evaluate(span), f"{W}: whole neck in view on the Neck")
+        for i in range(11):
+            page.evaluate("()=>{const b=document.querySelector('[data-k=at-box-next]'); b&&!b.disabled&&b.click()}"); page.wait_for_timeout(250)
+        page.wait_for_timeout(900)
+        check(page.evaluate(span), f"{W}: whole neck still in view after stepping to the top box")
+        # stepper keeps together: prev and next within 600 px
+        gap = page.evaluate("()=>{const a=document.querySelector('[data-k=at-box-prev]').getBoundingClientRect(),b=document.querySelector('[data-k=at-box-next]').getBoundingClientRect();return b.right-a.left}")
+        check(gap <= 600, f"{W}: position stepper spans {round(gap)} px (<= 600)")
+        # the title bar holds no reading links; the tab's own links do
+        page.click('[data-k="fb-lens:intervals"]'); page.wait_for_timeout(1200)
+        vis = page.evaluate("()=>[...document.querySelectorAll('.iv-bar a')].filter(a=>a.offsetParent&&/Read/.test(a.textContent)).length")
+        check(vis == 0, f"{W}: no reading links squeezed into the title bar")
+        # iv-nav v1: a tool's reading is the Read stop of its handoff strip (NAVIGATION.md rule 6)
+        has = page.evaluate("()=>[...document.querySelectorAll('.iv-handoff a')].filter(a=>a.offsetParent).map(a=>a.getAttribute('href'))")
+        check("#/library/LX-BSTRING" in has, f"{W}: Intervals keeps its B-string reading in its handoff")
+        fill = page.evaluate("()=>{const s=document.querySelector('.iv-tool-neck .udf-scroller'),v=s&&s.querySelector('svg');return v?v.getBoundingClientRect().width/s.clientWidth:0}")
+        check(fill > 0.97, f"{W}: Intervals neck fills its frame ({fill:.2f})")
+        # Jam: progression search keeps focus and caret through a word
+        page.evaluate("location.hash='#/jam'"); page.wait_for_timeout(1800)
+        page.click('[data-k="jam-prog"]'); page.wait_for_timeout(600)
+        page.click('[data-k="jam-lib-q"]')
+        for ch in "dorian":
+            page.keyboard.type(ch); page.wait_for_timeout(120)
+        v = page.evaluate("document.querySelector('[data-k=jam-lib-q]').value")
+        f = page.evaluate("document.activeElement && document.activeElement.dataset.k")
+        check(v == "dorian" and f == "jam-lib-q", f"{W}: Jam progression search kept focus (value {v!r}, focus {f})")
+        page.keyboard.press("ArrowLeft"); page.keyboard.press("ArrowLeft"); page.keyboard.type("X"); page.wait_for_timeout(150)
+        v = page.evaluate("document.querySelector('[data-k=jam-lib-q]').value")
+        check(v == "doriXan", f"{W}: caret survives the redraw (value {v!r})")
+        check(not errs, f"{W}: no page errors {errs}")
+        ctx.close()
+    b.close()
+print("PASS" if not fails else f"{len(fails)} FAIL")
+sys.exit(1 if fails else 0)

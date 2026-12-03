@@ -1,0 +1,158 @@
+"""Recorded drum kits from multi-mic libraries (quality v4).
+
+    python3 -I dev/tools/make_kit.py.txt <kind> <library folder> <app dir> [gain dB]
+
+kinds:
+  virtuosity   Virtuosity Drums (Versilian Studios and Karoryfer Samples, CC0), mixed as the library's own "full kit"
+               program mixes it: kick mic, snare mic and the stereo overheads at full level, each with its bleed.
+  lofi         the same kit through the library's vintage ("lofi") microphone alone: one old mic over the kit.
+
+Writes kits/<kind>.json and kits/<kind>.mp3 in Interval's kit format (interval-band-kit v2): one file, a mark at
+frame 4096, each hit a zone {lane, start, len, v} where v is the hit's loudness in velocity units
+((RMS over its first 80 ms / the loudest hit of its lane) ^ (1 / 1.35), the inverse of the engine's velocity curve),
+so the engine's "nearest hit, then a neighbour" picks a hit as loud as the note asks for.
+
+Lanes: K kick, S snare, X cross-stick, H closed hat (H! its accent, half-open), O open hat, P pedal hat, R ride,
+B ride bell, C crash (side 0 and side 1: two cymbals), T high tom, M mid tom, F floor tom. The library has two toms;
+the mid tom is the high tom played 4 semitones slower (as tape would: lower and longer), marked "derived".
+
+Level: one gain for the whole kit (its loudest hit at -1 dBFS, plus `gain` dB), so the balance between drums is the
+library's. The kit's place in the mix is VOICE_TRIM k_<kind> in the engine, set by tests/kits_level.py against the
+studio kit's groove, and its sref (what a borrowed tambourine is matched to) follows the trim.
+"""
+import json, os, re, subprocess, sys, glob
+import numpy as np
+
+kind, LIB, APP = sys.argv[1], sys.argv[2], sys.argv[3]
+GAIN = float(sys.argv[4]) if len(sys.argv) > 4 else 0.0
+SR, MARK, GAP = 44100, 4096, 1024
+
+
+def dec(f, ch):
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-i', f, '-f', 'f32le', '-ac', str(ch), '-ar', str(SR), '-'], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, dtype=np.float32).reshape(-1, ch).copy()
+
+
+MICS = {'virtuosity': ['kickmic', 'snaremic', 'oh'], 'lofi': ['lofi']}[kind]
+CH = 1 if kind == 'lofi' else 2
+
+# lane: (drum folder, articulation, longest s, keep every n-th dynamic or None)
+LANES = {
+    'K': ('kick', 'snon', 1.1, None),
+    'S': ('snare', 'center', 1.3, (36, 24)),
+    'X': ('snare', 'crossstick', 0.7, None),
+    'H': ('hh', 'closed', 0.7, None),
+    'H!': ('hh', 'half', 1.1, None),
+    'O': ('hh', 'open', 2.6, None),
+    'P': ('hh', 'pedal', 0.7, None),
+    'R': ('ride', 'ride', 3.2, None),
+    'B': ('ride', 'bell', 3.2, None),
+    'C0': ('crash', 'crash', 3.2, None),
+    'C1': ('flatride', 'crash', 3.2, None),
+    'T': ('htom', 'center', 1.8, None),
+    'M': ('htom', 'center', 1.8, None),
+    'F': ('ltom', 'center', 2.0, None),
+}
+DERIVED = {'M': -4}  # semitones
+
+
+def hits(drum, art):
+    """{(vl, rr): {mic: path}} for one articulation."""
+    out = {}
+    for mic in MICS:
+        for f in glob.glob(f'{LIB}/Samples/{mic}/{drum}/{mic}_{drum}_{art}_*'):
+            m = re.search(r'_vl(\d+)(?:_rr(\d+))?\.(flac|wav)$', f)
+            if m:
+                out.setdefault((int(m.group(1)), int(m.group(2) or 1)), {})[mic] = f
+    return out
+
+
+def mix(paths):
+    xs = []
+    for mic in MICS:
+        if mic in paths:
+            x = dec(paths[mic], 2 if mic == 'oh' else 1)
+            if CH == 2 and x.shape[1] == 1:
+                x = np.repeat(x, 2, axis=1)  # a close mic sits in the middle
+            xs.append(x)
+    n = max(len(x) for x in xs)
+    y = np.zeros((n, CH), np.float32)
+    for x in xs:
+        y[:len(x)] += x if CH == x.shape[1] else x.mean(axis=1, keepdims=True)
+    return y
+
+
+def slow(y, semis):
+    """Resample to play `semis` lower (and longer), as tape slowed down would."""
+    r = 2 ** (-semis / 12)
+    n = int(len(y) * r)
+    t = np.arange(n) / r
+    return np.stack([np.interp(t, np.arange(len(y)), y[:, c]) for c in range(y.shape[1])], axis=1).astype(np.float32)
+
+
+def cut(y, longest):
+    a = np.abs(y).max(axis=1)
+    on = int(np.argmax(a > 0.05 * a.max()))
+    y = y[max(0, on - int(0.002 * SR)):][:int(longest * SR)].copy()
+    w = int(0.01 * SR)
+    env = np.sqrt(np.convolve((y.astype(np.float64) ** 2).mean(axis=1), np.ones(w) / w, 'same'))
+    below = np.nonzero(env[int(0.05 * SR):] < env.max() * 1e-3)[0]  # -60 dB
+    end = len(y) if not len(below) else int(0.05 * SR) + int(below[0])
+    y = y[:max(int(0.15 * SR), min(len(y), end + int(0.02 * SR)))]
+    f = min(int(0.04 * SR), len(y) // 3)
+    y[-f:] *= np.linspace(1, 0, f, dtype=np.float32)[:, None]
+    return y
+
+
+lanes = {}
+for lane, (drum, art, longest, keep) in LANES.items():
+    hs = hits(drum, art)
+    keys = sorted(hs)
+    if keep:
+        total, want = keep
+        pick = sorted(set(int(round(i * (total - 1) / (want - 1))) + 1 for i in range(want)))
+        keys = [k for k in keys if k[0] in pick]
+    ys = []
+    for k in keys:
+        y = mix(hs[k])
+        if lane in DERIVED:
+            y = slow(y, DERIVED[lane])
+        ys.append(cut(y, longest * (2 ** (-DERIVED.get(lane, 0) / 12))))
+    lanes[lane] = ys
+    print(f'{lane}: {len(ys)} hits of {drum} {art}')
+
+peak = max(float(np.abs(y).max()) for ys in lanes.values() for y in ys)
+G = 0.89 / peak * 10 ** (GAIN / 20)
+frames = [np.zeros((8192, CH), np.float32)]
+frames[0][MARK, :] = 0.8435
+at, zones = 8192, []
+for lane, ys in lanes.items():
+    r = [float(np.sqrt(np.mean(y[:int(0.08 * SR)] ** 2))) for y in ys]
+    top = max(r)
+    for y, ri in zip(ys, r):
+        y = np.clip(y * G, -0.98, 0.98).astype(np.float32)
+        z = {'lane': lane[0], 'start': at, 'len': len(y), 'v': round((ri / top) ** (1 / 1.35), 4)}
+        if lane == 'H!':
+            z['accent'] = True
+        if lane[0] == 'C':
+            z['side'] = int(lane[1])
+        if lane in DERIVED:
+            z['derived'] = f'{DERIVED[lane]} semitones from T'
+        zones.append(z)
+        frames += [y, np.zeros((GAP, CH), np.float32)]
+        at += len(y) + GAP
+pcm = np.concatenate(frames)
+name = {'virtuosity': 'Virtuosity kit (recorded)', 'lofi': 'Lo-fi kit (recorded)'}[kind]
+# room v1 (2 Dec 2026): 192 kbps for the stereo mix and 96 for the one old microphone (they were 256 and 128): the
+# artifact holds 256 MiB in all, and this gives back 3.8 of them with the recordings themselves untouched
+kbps = '192k' if CH == 2 else '96k'
+subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', str(CH), '-i', '-', '-c:a', 'libmp3lame', '-b:a', kbps, f'{APP}/kits/{kind}.mp3'], input=pcm.tobytes(), check=True)
+meta = {'format': 'interval-band-kit', 'version': 2, 'mark': MARK, 'name': name, 'sr': SR, 'channels': CH, 'frames': len(pcm),
+        'license': 'CC0-1.0',
+        'attribution': 'Virtuosity Drums by Versilian Studios and Karoryfer Samples (KVR Developer Challenge 2021), CC0; '
+                       + ('kick, snare and overhead mics as the library\'s full-kit program mixes them' if kind == 'virtuosity' else 'its vintage microphone alone')
+                       + '. The mid tom is the high tom slowed 4 semitones.',
+        'source': 'https://github.com/sfzinstruments/virtuosity_drums', 'sref': {'virtuosity': -18.6, 'lofi': -21.1}[kind]  # -15.1 minus the engine's k_ trim (3.5 and 6.0 dB, tests/kits_level.py)
+       , 'rev': 0.9 if kind == 'virtuosity' else 0.7, 'zones': zones}
+json.dump(meta, open(f'{APP}/kits/{kind}.json', 'w'), separators=(',', ':'))
+print(f'{kind}: {len(zones)} hits, {len(pcm) / SR:.0f} s, {os.path.getsize(f"{APP}/kits/{kind}.mp3") / 1e6:.1f} MB ({len(pcm) * CH * 2 / 1e6:.0f} MB decoded); gain {20 * np.log10(G):+.1f} dB')

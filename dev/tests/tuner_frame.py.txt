@@ -1,0 +1,22 @@
+"""The tuner inside a cross-origin iframe with no allow="microphone", as Claude's artifact frame serves it.
+Usage: tuner_frame.py <tests dir> <app dir>. Pass: mic blocked, the sheet shows By ear with the notice, the saved mode stays Listen."""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+HOST = '<!doctype html><body style="margin:0"><iframe src="https://interval.local/index.html#/library/B00" style="border:0;width:390px;height:844px" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-modals"></iframe>'
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--use-fake-device-for-media-stream", "--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
+    ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    inner = H.router(app)
+    ctx.route("**/*", lambda r: r.fulfill(status=200, body=HOST, headers={"content-type": "text/html"}) if r.request.url.startswith("https://claude.local/") else inner(r))
+    ctx.add_init_script(H.NO_TOUR)
+    page = ctx.new_page(); errs = []; page.on("pageerror", lambda e: errs.append(str(e)))
+    page.goto("https://claude.local/", wait_until="load"); page.wait_for_timeout(4000)
+    f = page.frames[1]
+    f.click('[data-k="tuner"]'); f.wait_for_selector('dialog.ivtn[open]'); f.wait_for_timeout(1500)
+    st = f.evaluate("JSON.parse(JSON.stringify(window.IntervalTuner.state()))")
+    print(json.dumps({"mic": st["mic"], "shownMode": f.evaluate("document.querySelector('.ivtn-body').dataset.mode"), "savedMode": st["mode"],
+                      "notice": f.inner_text('.ivtn-notice'), "say": f.inner_text('.ivtn-say')}, indent=1, ensure_ascii=False))
+    ok = st["mic"] == "blocked" and st["mode"] == "listen" and f.evaluate("document.querySelector('.ivtn-body').dataset.mode") == "ear" and "isn’t available here" in f.inner_text('.ivtn-notice')
+    print("TUNER FRAME", "PASS" if ok else "FAIL"); b.close()

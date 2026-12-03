@@ -1,0 +1,146 @@
+"""Real phrases for the improv partner (real phrases v1): inst/gs-<style>.json + gs-<style>-N.mp3, from GuitarSet.
+
+    python3 -I dev/tools/make_gs.py.txt <GuitarSet folder> <app dir>
+
+<GuitarSet folder> holds annotation.zip unpacked into ann/ and audio_mono-mic.zip into mic/ (GuitarSet: Xi, Bittner,
+Pauwels, Ye and Bello, ISMIR 2018; CC BY 4.0; https://zenodo.org/records/3371780; fetched through the relay repo).
+
+GuitarSet is six guitarists, each soloing on a steel-string acoustic over three progressions (a twelve-bar blues in
+major triads, a minor ii-V cycle, the Pachelbel canon changes), each at two tempi and in two keys, in five styles:
+bossa nova, funk, jazz, rock and singer-songwriter. 180 solos, 91 minutes, 16,861 notes, each annotated with its
+string, onset, length and pitch, over a click with its beats and chords. One file set per style, keeping four of the six
+players in each (KEEP): the artifact holds 256 MiB in all, and all six at 80 kbps (52 MiB) would not fit beside the rest
+of the app. The four are the ones the realizer chose most when it had all six (seconds of each player's audio it played
+over six seeds x eight turns of the test tunes); with four, coverage and strong-beat chord tones stayed within a few
+points of six, where with three they fell (rock's chord tones 61% to 47%). 56 kbps keeps four times the material a
+lower rate for all six would (a 40 kbps encode measured 7 dB more band error than 80, 56 about 4):
+
+  audio   the microphone recording (not the pickup), each solo from 0.15 s before its first note to 0.6 s after its
+          last, levelled to a common loudness (p90 of a 50 ms envelope at -20 dBFS; a solo whose peaks would pass
+          -1 dBFS is stored lower and given its gain back at play time, `g` in dB), 32 kHz mono at 56 kbps, in parts
+          of about three minutes (each a cross-section: the solos are dealt round the parts by player and progression)
+  notes   [onset s, length s, MIDI pitch (cents kept), string (0 = low E), velocity 0..1 (the attack's peak against
+          the solo's loudness)]
+  grid    the solo's tempo (a click: one tempo), its key, its chords in beats [beat, root pitch class, kind], kind one
+          of maj, min, 7, hdim7
+
+The partner (partner.js, Brain.realize) cuts these into cells and puts them back together as new phrases.
+"""
+import glob, json, os, subprocess, sys
+import numpy as np
+from scipy.io import wavfile
+from scipy.signal import resample_poly
+
+SRC, APP = sys.argv[1], sys.argv[2]
+SR, MARK, GAP, PART_S, KBPS = 32000, 4096, 8000, 200, 56
+# real phrases v2, the electric partner: `... <guitarset folder> <app dir> di` builds inst/gsd-rock from the pickup
+# recordings (GuitarSet's audio_mono-pickup_mix: the hexaphonic pickup's six strings mixed, a direct signal much like the
+# app's own DI guitar: the same 250-500 Hz centre, 6 to 11 dB down at 1-2 kHz) of the rock solos, to play into the
+# captured amps. 24 kHz and 40 kbps: an amp and its cabinet pass nothing above 6 kHz, and the artifact has 256 MiB.
+DI = len(sys.argv) > 3 and sys.argv[3] == 'di'
+if DI: SR, KBPS = 24000, 40
+PRE, FOLDER, SUFFIX = ('gsd', 'pickup', 'mix') if DI else ('gs', 'mic', 'mic')
+KEEP = {'rock': {0, 3, 4, 5}, 'jazz': {0, 1, 3, 4}, 'songwriter': {0, 3, 4, 5}, 'funk': {1, 2, 3, 4}, 'bossa': {0, 1, 4, 5}}
+STYLE = {'BN': 'bossa', 'Funk': 'funk', 'Jazz': 'jazz', 'Rock': 'rock', 'SS': 'songwriter'}
+PC = {'C': 0, 'C#': 1, 'Db': 1, 'D': 2, 'D#': 3, 'Eb': 3, 'E': 4, 'F': 5, 'F#': 6, 'Gb': 6, 'G': 7, 'G#': 8, 'Ab': 8, 'A': 9, 'A#': 10, 'Bb': 10, 'B': 11}
+KIND = {'maj': 'maj', 'min': 'min', '7': '7', 'hdim7': 'hdim7'}
+
+
+def env(x, sr, ms=50):
+    w = max(1, int(sr * ms / 1000)); return np.sqrt(np.convolve(x ** 2, np.ones(w) / w, 'same'))
+
+
+def refine(notes, x, sr):
+    """Each onset moved to the attack heard in the microphone recording, where there clearly is one. GuitarSet's onsets come
+    from pitch tracking on the hexaphonic pickup and can mark a note tens of ms after its pluck; a cell cut just before
+    the next annotated note then kept the start of that note (a cut-off pick heard before the next cell). The attack is
+    the steepest 4 ms rise of the high frequencies (above 2 kHz) between 60 ms before the onset (never before the last
+    note's onset plus 20 ms) and 15 ms after it; it moves the onset only if it rises 8 dB or more. The note's end stays."""
+    from scipy.signal import butter, lfilter
+    b, a = butter(4, 2000 / (sr / 2), 'high'); y = lfilter(b, a, x); w = int(0.002 * sr)
+    E = 10 * np.log10(np.convolve(y * y, np.ones(w) / w, 'same') + 1e-12); h = int(0.004 * sr)
+    out, prev = [], -9.0
+    for t, dur, m, s in notes:
+        lo, hi = int(max(t - 0.06, prev + 0.02, 0) * sr), int(min(t + 0.015, len(x) / sr - 0.01) * sr)
+        t2 = t
+        if hi - lo > h:
+            rise = E[lo + h:hi + h] - E[lo:hi]; k = int(np.argmax(rise))
+            if rise[k] >= 8: t2 = (lo + k) / sr
+        out.append([t2, dur + (t - t2), m, s]); prev = max(prev, t)
+    moves = np.array([o[0] - n[0] for o, n in zip(out, notes)]) * 1000
+    MOVES.extend(moves.tolist())
+    return sorted(out)
+
+
+MOVES = []
+by_style = {}
+for f in sorted(glob.glob(f'{SRC}/ann/*_solo.jams')):
+    name = os.path.basename(f)[:-5]                       # 03_Jazz2-110-Bb_solo
+    player = int(name[:2]); tag = name.split('_')[1]       # Jazz2-110-Bb
+    st = tag.split('-')[0]; style = STYLE[st[:-1]]; prog = int(st[-1])
+    d = json.load(open(f))
+    A = {a['namespace'] + (str(a['annotation_metadata'].get('data_source')) if a['namespace'] in ('note_midi', 'pitch_contour') else ''): a for a in d['annotations'] if not (a['namespace'] == 'chord' and a['annotation_metadata'].get('data_source'))}
+    tempo = A['tempo']['data'][0]['value']; spb = 60 / tempo
+    beats = A['beat_position']['data']; beat0 = beats[0]['time']
+    assert beats[0]['value']['position'] == 1 and beats[0]['value']['num_beats'] == 4
+    tonic, mode = A['key_mode']['data'][0]['value'].split(':')
+    chords = []
+    for c in A['chord']['data']:
+        r, k = c['value'].split(':')
+        chords.append([round((c['time'] - beat0) / spb, 3), PC[r], KIND[k]])
+    sr, x = wavfile.read(f'{SRC}/{FOLDER}/{name}_{SUFFIX}.wav'); x = x.astype(np.float64) / 32768.0
+    notes = []
+    for s in range(6):
+        for n in A[f'note_midi{s}']['data']:
+            notes.append([n['time'], n['duration'], n['value'], s])
+    notes.sort()
+    if not notes: print('  no notes:', name); continue
+    notes = refine(notes, x, sr)
+    e0 = max(0.0, notes[0][0] - 0.15); e1 = min(len(x) / sr, max(n[0] + n[1] for n in notes) + 0.6)
+    seg = x[int(e0 * sr):int(e1 * sr)]
+    e = env(seg, sr); loud = np.percentile(e[e > e.max() * 0.03], 90)
+    g = 10 ** (-20 / 20) / loud                          # to -20 dBFS (p90 of the 50 ms envelope while playing)
+    pk = np.abs(seg).max() * g; store = min(g, 10 ** (-1 / 20) / np.abs(seg).max())
+    vel = []
+    for t, dur, m, s in notes:
+        a = int((t - 0.005) * sr); b = int((t + 0.06) * sr)
+        p = np.abs(x[max(0, a):b]).max() * g if b > a else 0
+        vel.append(float(np.clip(0.72 + 20 * np.log10(p / 10 ** (-14 / 20) + 1e-9) / 30, 0.15, 1.0)))
+    y = resample_poly(seg * store, SR // 100, 441)
+    by_style.setdefault(style, []).append({
+        'id': tag + '-p%d' % player, 'player': player, 'prog': prog, 'tempo': round(tempo, 3), 'key': [PC[tonic], mode],
+        'beat0': round(beat0 - e0, 4), 'spb': round(spb, 6), 'chords': chords, 'g': round(20 * np.log10(g / store), 2),
+        'notes': [[round(t - e0, 4), round(dur, 4), round(m, 2), s, round(v, 2)] for (t, dur, m, s), v in zip(notes, vel)],
+        'audio': y, 'peakDb': round(20 * np.log10(pk), 1)})
+
+os.makedirs(f'{APP}/inst', exist_ok=True)
+for old in glob.glob(f'{APP}/inst/{PRE}-*'): os.remove(old)
+summary = []
+for style, exs in sorted(by_style.items()):
+    if DI and style != 'rock': continue
+    exs = [e for e in exs if e['player'] in KEEP[style]]
+    total = sum(len(e['audio']) for e in exs) / SR
+    nparts = max(1, int(round(total / PART_S)))
+    order = sorted(exs, key=lambda e: (e['prog'], e['tempo'], e['player']))
+    parts = [[] for _ in range(nparts)]
+    for i, e in enumerate(order): parts[i % nparts].append(e)
+    meta = {'format': 'interval-gs', 'version': 1, 'style': style, 'sr': SR, 'mark': MARK, 'parts': [], 'ex': [],
+            'license': 'CC-BY-4.0', 'source': 'https://zenodo.org/records/3371780',
+            'attribution': 'GuitarSet: Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello, "GuitarSet: A Dataset for Guitar Transcription", ISMIR 2018. Six guitarists soloing on a steel-string acoustic (four of them here); the microphone recordings, levelled and encoded for Interval.'}
+    for pi, P in enumerate(parts):
+        buf = [np.zeros(8192)]; buf[0][MARK] = 0.8435; pos = 8192
+        for e in P:
+            meta['ex'].append({k: v for k, v in e.items() if k not in ('audio', 'peakDb')} | {'part': pi, 'start': pos, 'len': len(e['audio'])})
+            buf.append(e['audio']); buf.append(np.zeros(GAP)); pos += len(e['audio']) + GAP
+        y = np.concatenate(buf); assert np.abs(y[8192:]).max() < 0.95
+        name = f'{PRE}-{style}-{pi}.mp3'
+        subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-f', 'f64le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', f'{KBPS}k', f'{APP}/inst/{name}'], input=y.tobytes(), check=True)
+        meta['parts'].append({'file': name, 'frames': len(y)})
+    meta['ex'].sort(key=lambda e: e['id'])
+    if DI: meta['attribution'] = meta['attribution'].replace('the microphone recordings', 'the hexaphonic pickup recordings (the six strings mixed)')
+    json.dump(meta, open(f'{APP}/inst/{PRE}-{style}.json', 'w'), separators=(',', ':'))
+    mb = sum(os.path.getsize(f'{APP}/inst/' + p['file']) for p in meta['parts']) / 1e6
+    gs = [e['g'] for e in meta['ex']]
+    summary.append((style, len(exs), sum(len(e['notes']) for e in exs), total / 60, nparts, mb, os.path.getsize(f'{APP}/inst/{PRE}-{style}.json') / 1e3, max(gs)))
+mv = np.array(MOVES); print('onsets moved to the heard attack: %.0f%% of %d; median %+.1f ms, 10th percentile %+.1f, 90th %+.1f' % (100 * np.mean(np.abs(mv) > 0.5), len(mv), np.median(mv[np.abs(mv) > 0.5]), np.percentile(mv, 10), np.percentile(mv, 90)))
+for s in summary: print('%-10s %3d solos, %5d notes, %5.1f min, %d parts, %5.1f MB audio, map %4.0f KB, largest play-time gain %.1f dB' % s)

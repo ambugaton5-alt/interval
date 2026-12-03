@@ -1,0 +1,14 @@
+/* iv-audit-polish v1 */
+.udf.is-present .udf-q{display:none}
+@media (max-width:700px){.iv-fb-nav .iv-fb-read{display:none}}
+.iv a[data-k^="lib-"]:has(> b + span){min-height:44px;box-sizing:border-box;display:flex;align-items:center}
+.iv li > a[href*="?s="]{align-items:center;min-height:44px}
+.iv .iv-lab-predict,.iv .iv-ln-fig-predict{border-left-color:var(--c-ink)}
+.iv .iv-pr-drill .iv-ico{color:var(--c-ink-2);--ico-accent:var(--c-ink)}
+.iv .iv-jam-mode{white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.15}
+.iv .iv-lab-tabs.iv-more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.ivt-pills li{position:relative}
+.ivt-pills li > button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
+.ivt-pills li > button::after{content:"";position:absolute;inset:-6px -4px}
+.ivt-pills li:has(> button:active){transform:translateY(1px)}
+.ivt-pills li:has(> button:focus-visible){outline:2px solid var(--c-ink,#1D283B);outline-offset:2px}

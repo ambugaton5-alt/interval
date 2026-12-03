@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Measure rendered WAVs: BS.1770-4 integrated loudness, true peak (4x), short-term loudness range,
+octave-band balance and stereo width. usage: analyze.py DIR [DIR2]  (DIR2 = a second render to compare)"""
+import json, os, sys, wave
+import numpy as np
+from scipy import signal
+
+
+def read(path):
+    with open(path, 'rb') as f:
+        data = f.read()
+    n = (len(data) - 44) // 8
+    x = np.frombuffer(data, dtype='<f4', count=n * 2, offset=44).reshape(-1, 2).astype(np.float64)
+    return x, 48000
+
+
+def kweight(x, sr):
+    # BS.1770-4 pre-filter (high shelf) and RLB high-pass, coefficients for 48 kHz
+    b1, a1 = [1.53512485958697, -2.69169618940638, 1.19839281085285], [1.0, -1.69065929318241, 0.73248077421585]
+    b2, a2 = [1.0, -2.0, 1.0], [1.0, -1.99004745483398, 0.99007225036621]
+    return signal.lfilter(b2, a2, signal.lfilter(b1, a1, x, axis=0), axis=0)
+
+
+def loudness(x, sr):
+    y = kweight(x, sr)
+    blk, hop = int(0.4 * sr), int(0.1 * sr)
+    ms = []
+    for i in range(0, len(y) - blk, hop):
+        seg = y[i:i + blk]
+        ms.append(np.mean(seg ** 2, axis=0).sum())
+    ms = np.array(ms)
+    if not len(ms):
+        return -70, []
+    lk = -0.691 + 10 * np.log10(ms + 1e-12)
+    g1 = ms[lk > -70]
+    if not len(g1):
+        return -70, []
+    rel = -0.691 + 10 * np.log10(g1.mean()) - 10
+    g2 = ms[(lk > -70) & (lk > rel)]
+    I = -0.691 + 10 * np.log10(g2.mean())
+    # short-term (3 s) for loudness range
+    st, sblk = [], int(3 * sr)
+    for i in range(0, len(y) - sblk, int(sr)):
+        st.append(-0.691 + 10 * np.log10(np.mean(y[i:i + sblk] ** 2, axis=0).sum() + 1e-12))
+    return I, st
+
+
+def lra(st):
+    st = np.array([s for s in st if s > -70])
+    if len(st) < 3:
+        return 0.0
+    rel = 10 * np.log10(np.mean(10 ** (st / 10))) - 20
+    st = st[st > rel]
+    return float(np.percentile(st, 95) - np.percentile(st, 10))
+
+
+def true_peak(x):
+    up = signal.resample_poly(x, 4, 1, axis=0)
+    return 20 * np.log10(np.max(np.abs(up)) + 1e-12)
+
+
+def bands(x, sr):
+    m = x.mean(axis=1)
+    f, p = signal.welch(m, sr, nperseg=8192)
+    edges = [(45, 90), (90, 180), (180, 355), (355, 710), (710, 1400), (1400, 2800), (2800, 5600), (5600, 11200), (11200, 20000)]
+    e = np.array([p[(f >= lo) & (f < hi)].sum() for lo, hi in edges])
+    db = 10 * np.log10(e / e.sum() + 1e-12)
+    return [round(float(v), 1) for v in db]
+
+
+def width(x):
+    mid, side = (x[:, 0] + x[:, 1]) / 2, (x[:, 0] - x[:, 1]) / 2
+    return float(10 * np.log10((side ** 2).mean() / ((mid ** 2).mean() + 1e-12) + 1e-12))
+
+
+def measure(d):
+    rep = {r['id']: r for r in json.load(open(os.path.join(d, 'engine-report.json')))}
+    out = {}
+    for fn in sorted(os.listdir(d)):
+        if not fn.endswith('.wav'):
+            continue
+        x, sr = read(os.path.join(d, fn))
+        I, st = loudness(x, sr)
+        tp = true_peak(x)
+        rms = 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-12)
+        pk = 20 * np.log10(np.abs(x).max() + 1e-12)
+        id_ = fn[:-4]
+        out[id_] = dict(style=rep.get(id_, {}).get('style'), lufs=round(I, 1), tp=round(tp, 1), plr=round(tp - I, 1), crest=round(pk - rms, 1),
+                        lra=round(lra(st), 1), width=round(width(x), 1), bands=bands(x, sr), grMax=round(rep.get(id_, {}).get('grMax', 0), 1),
+                        clip=int((np.abs(x) >= 0.999).sum()))
+    return out
+
+
+a = measure(sys.argv[1])
+b = measure(sys.argv[2]) if len(sys.argv) > 2 else None
+print(f"{'preset':14s} {'style':10s} {'LUFS':>6s} {'TP':>6s} {'PLR':>5s} {'LRA':>5s} {'width':>6s} {'grMax':>5s}" + ("   | new LUFS  ΔLU   TP   width" if b else ''))
+for k, v in a.items():
+    line = f"{k:14s} {str(v['style']):10s} {v['lufs']:6.1f} {v['tp']:6.1f} {v['plr']:5.1f} {v['lra']:5.1f} {v['width']:6.1f} {v['grMax']:5.1f}"
+    if b and k in b:
+        w = b[k]
+        line += f"   | {w['lufs']:6.1f} {w['lufs'] - v['lufs']:+5.1f} {w['tp']:5.1f} {w['width']:6.1f}"
+    print(line)
+for name, m in [('A', a)] + ([('B', b)] if b else []):
+    L = np.array([v['lufs'] for v in m.values()])
+    T = np.array([v['tp'] for v in m.values()])
+    print(f"{name}: n={len(L)} LUFS mean {L.mean():.1f} sd {L.std():.1f} range {L.min():.1f}..{L.max():.1f}; TP max {T.max():.1f}; over -1 dBTP: {(T > -1).sum()}; clipped samples {sum(v['clip'] for v in m.values())}")
+json.dump({'a': a, 'b': b}, open(os.path.join(sys.argv[-1], 'measure.json'), 'w'), indent=1)

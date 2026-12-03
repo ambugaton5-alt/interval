@@ -1,0 +1,62 @@
+// band director v1: plan statistics and the partner's behaviour around fills, stop-time and breaks.
+// node director_test.js <partner.js>
+require(process.argv[2]);
+const { Brain } = globalThis.IVPartner;
+const TUNES = {
+  blues: [['I7','IV7','I7','I7','IV7','IV7','I7','I7','V7','IV7','I7','V7'], 'major', 9, 96, 'shuffle', 'blues'],
+  jazz: [['ii7','V7','Imaj7','Imaj7','ii7','V7','Imaj7','VI7'], 'major', 7, 132, 'jazz', 'jazz'],
+  pop: [['I','V','vi','IV'], 'major', 2, 100, 'pop', 'pop'],
+  rock: [['I','bVII','IV','I'], 'mixolydian', 4, 120, 'rock', 'rock'],
+  funk: [['i7','IV7','i7','IV7'], 'dorian', 2, 100, 'funk', 'funk'],
+  bossa: [['Imaj7','VI7','ii7','V7'], 'major', 5, 120, 'bossa', 'latin'],
+  reggae: [['I','IV','I','V'], 'major', 7, 76, 'reggae', 'soul'],
+  house: [['vi','IV','I','V'], 'major', 0, 122, 'house', 'pop'],
+  ballad: [['I','vi','IV','V'], 'major', 0, 70, 'ballad', 'ambient'],
+};
+let fails = 0; const fail = (m) => { fails++; console.log('FAIL', m); };
+const report = {};
+for (const [tk, [tokens, mode, tonicPc, tempo, style, pid]] of Object.entries(TUNES)) {
+  const chart = Brain.buildChart({ tokens, mode, tonicPc });
+  const per = Brain.PERSONAS[pid], inst = Brain.INSTRUMENTS[per.inst];
+  for (const modeName of ['steady', 'lively', 'wild']) {
+    const R = { choruses: 0, fills: 0, bigFills: 0, specials: {}, roles: {}, notesInFill: 0, partnerFillTurns: 0, stopHits: 0, stopOnHit: 0, stopWith: 0, breakTurns: 0, breakLanded: 0, enter: 0, enterOn1: 0, deMin: 9, deMax: -9 };
+    for (let seed = 1; seed <= 12; seed++) {
+      for (const turnBars of [2, 4]) {
+        const P = Brain.Partner({ chart, per, inst, set: { complexity: 3, busy: 3, register: 'mid', dynamics: 'natural', feel: 'natural', swing: 'match' }, roles: 'ask', turnBars, tempo, bandStyle: { sub: style === 'shuffle' || style === 'jazz' ? 3 : 4 }, seed });
+        const D = Brain.Director({ chart, style, turnAt: P.turnAt, mode: modeName, seed, intro: true });
+        P.cfg.director = D;
+        const nChor = 8;
+        for (let c = 0; c < nChor; c++) {
+          const pl = D.chorus(c); R.choruses++;
+          R.roles[pl.role] = (R.roles[pl.role] || 0) + 1;
+          if (pl.special) R.specials[pl.special] = (R.specials[pl.special] || 0) + 1;
+          for (const b of pl.bars) { if (b.fill) { R.fills++; if (b.fill.beats >= 2) R.bigFills++; } R.deMin = Math.min(R.deMin, b.de); R.deMax = Math.max(R.deMax, b.de); }
+        }
+        // the partner's turns over those choruses
+        const L = turnBars * chart.bpb, total = nChor * D.C * chart.bpb;
+        for (let start = 0; start < total; start += L) {
+          const t = P.turnAt(start + 0.01);
+          if (t.owner !== 'partner') continue;
+          const band = D.forTurn(t);
+          const r = P.plan(t, null);
+          const ns = r.notes;
+          if (band.fillEnd) {
+            R.partnerFillTurns++;
+            for (const n of ns) if (n.b > band.fillEnd.start + 0.05 && n.b < t.beats - 0.05) R.notesInFill++;
+          }
+          if (band.stops.length) for (const h of band.stops) { R.stopHits++; const on = ns.filter((n) => Math.abs(n.b - h) < 0.1); if (on.length) { R.stopOnHit++; if (on.every((n) => n.withBand)) R.stopWith++; } }
+          if (band.breakEnds) { R.breakTurns++; if (ns.some((n) => Math.abs(n.b - t.beats) < 0.01)) R.breakLanded++; }
+          if (band.fillBefore || band.crashAtStart) { R.enter++; if (ns.length && ns[0].b < 0.01) R.enterOn1++; }
+        }
+      }
+    }
+    report[tk + '/' + modeName] = R;
+    const perChorus = R.fills / R.choruses;
+    if (modeName === 'steady' && Object.keys(R.specials).length) fail(`${tk} steady has specials`);
+    if (modeName !== 'steady' && R.notesInFill > R.partnerFillTurns * 0.05) fail(`${tk}/${modeName}: partner notes inside the band's fills: ${R.notesInFill} over ${R.partnerFillTurns} turns`);
+    if (R.stopHits && (R.stopOnHit - R.stopWith) > 0) fail(`${tk}/${modeName}: notes on stop-time hits not marked as with the band: ${R.stopOnHit - R.stopWith}`);
+    if (R.breakTurns && R.breakLanded / R.breakTurns < 0.9) fail(`${tk}/${modeName}: break landings ${R.breakLanded}/${R.breakTurns}`);
+  }
+}
+for (const [k, R] of Object.entries(report)) console.log(k.padEnd(16), 'fills/chorus', (R.fills / R.choruses).toFixed(2), 'big', R.bigFills, 'de', R.deMin, R.deMax, 'roles', JSON.stringify(R.roles), 'specials', JSON.stringify(R.specials), '| fill turns', R.partnerFillTurns, 'in fill', R.notesInFill, '| stop hits', R.stopHits, 'on', R.stopOnHit, 'with', R.stopWith, '| break', R.breakLanded + '/' + R.breakTurns, '| enter on 1', R.enterOn1 + '/' + R.enter);
+console.log(fails ? `${fails} FAIL` : 'PASS');

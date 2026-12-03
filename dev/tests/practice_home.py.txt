@@ -1,0 +1,282 @@
+"""Practice home (v2, kept for v3 on 1 Dec 2026): the menu is whole however the late scripts arrive.
+v3: Today, then Neck, Hands, Time, Ears, Language; Guided paths on their own index tab (index tabs v1, 1 Dec 2026:
+#/practice?tab=paths); an exercise opens in practice.js, which hosts
+play.js and lenses.js, so all three are late here.
+Checks, on a phone: every section and item is on the page at once, before play.js and lenses.js arrive (slow network),
+the paths hold their place with blank cards and then fill in; a session tapped early says "Opening…" and opens when its
+script lands; when the scripts never arrive the menu is still whole, the paths say so with Try again, a session says so
+with Try again and Reload, and Try again works once the network is back. Also: the status lines fill in place.
+Part two (practice v3, canon dev/design/NAVIGATION.md, Practice): Today, fourteen exercises with level ladders, and the old
+addresses. On a phone:
+  1. every level of every exercise opens on its page: head, ladder with that level pressed, a line, a stage with
+     something in it, and no page errors;
+  2. the ladder moves the address (?level=N) without adding history, and the hosted drill's own head, tabs and
+     level picker are hidden;
+  3. the old drill addresses (readings, bookmarks) land on the exercise and level they meant;
+  4. Today: three rounds built for today, Start goes to the first, a finished round ticks off and points to the next;
+  5. a round of Hear the chords answered right is recorded, and the next level is suggested once it is passed;
+  6. Keep the time: with a microphone a round is graded from its onsets (a steady player holds, a drifting one is told
+     where they were); without one (Claude's frame) the click comes back and asks the player, and four returns make
+     a round that is recorded. Strumming plays its pattern, then hands the bars over; Locked in raises the tempo and
+     keeps a best. Hear the rhythm: three lanes, one right, recorded after eight (practice fixes v1, 1 Dec 2026);
+  7. a reading hands off to its exercise (the Library's Practice link) and its practice link opens the right level.
+Usage: python3 -I practice_home.py.txt <tests dir> <app dir>"""
+import sys, os, json, types
+H = types.ModuleType("harness"); exec(open(os.path.join(sys.argv[1], "harness.py.txt" if os.path.exists(os.path.join(sys.argv[1], "harness.py.txt")) else "harness.py")).read(), H.__dict__)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+LATE = {"play.js", "lenses.js", "practice.js"}
+net = {"mode": "ok"}   # ok | hold (the scripts wait until release()) | down
+held = []
+base = H.router(app)
+def handler(route):
+    rel = route.request.url[len(H.BASE):].split("?")[0].split("#")[0]
+    if rel in LATE:
+        if net["mode"] == "down": return route.fulfill(status=503, body="")
+        if net["mode"] == "hold": return held.append(route)
+    return base(route)
+def release():
+    while held: base(held.pop(0))
+WANT = ["Neck", "Hands", "Time", "Ears", "Language"]   # index tabs v1: the paths have their own tab, #/practice?tab=paths
+PATHS = "location.hash = '#/practice?tab=paths'"
+HOME = "location.hash = '#/practice'"
+ITEMS = ["Find the note", "Build it", "Shape memory", "Chord changes", "From memory", "Strumming", "Keep the time", "Hear the rhythm",
+         "Hear the degree", "Hear an interval", "Hear the chords", "Play it back", "Land on the chord", "Call and answer"]
+READ = """()=>({heads:[...document.querySelectorAll('.iv-practice .iv-pr-sec-head h2')].map(e=>e.textContent),
+ items:[...document.querySelectorAll('.iv-practice .iv-pr-drill strong')].filter(e=>!e.closest('.iv-ln-program')).map(e=>e.textContent),  // audit set 5: paths are rows too; ITEMS lists the rest
+ skel: document.querySelectorAll('.iv-practice .iv-pr-skel li').length,
+ paths: document.querySelectorAll('.iv-practice .iv-ln-program').length,
+ wait: (document.querySelector('.iv-practice .iv-pr-wait')||{}).textContent||'',
+ lines: [...document.querySelectorAll('.iv-practice .iv-x3-sec .iv-pr-drill small')].map(e=>e.textContent),
+ today: (document.querySelector('.iv-practice .iv-x3-todaycard [data-k="pr-today"]')||{getAttribute:()=>''}).getAttribute('href'),
+ title: (document.querySelector('.iv-practice .iv-pr-head h2, .iv-practice .iv-x3-head h2')||{}).textContent||''})"""
+ok = True
+def check(name, cond, info=""):
+    global ok
+    print(("  ok   " if cond else "  FAIL ") + name + (f"  {info}" if info and not cond else ""))
+    ok = ok and bool(cond)
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME)
+    def page():
+        ctx = b.new_context(viewport={"width": 365, "height": 800}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        ctx.route("**/*", handler); ctx.add_init_script(H.NO_TOUR)
+        pg = ctx.new_page(); errs = []
+        pg.on("pageerror", lambda e: " 404" not in str(e) and errs.append(str(e)[:200]))  # a test folder may leave out the recordings
+        return ctx, pg, errs
+    # 1. slow network: whole menu at once, blank cards hold the paths, lines fill in place
+    net.update(mode="hold")
+    ctx, pg, errs = page()
+    pg.goto(H.BASE + "index.html#/practice", wait_until="domcontentloaded"); pg.wait_for_timeout(1500)
+    r = pg.evaluate(READ)
+    print("slow, before the scripts:", json.dumps({k: r[k] for k in ("heads", "skel", "paths")}))
+    check("Today and five sections before the scripts", r["heads"] == WANT and r["today"] == "#/practice/today", r)
+    check("every item before the scripts", r["items"] == ITEMS, r["items"])
+    check("two index tabs, Exercises lit", pg.evaluate("[...document.querySelectorAll('.iv-pr-nav [role=radio]')].map(b=>(b.getAttribute('aria-checked')==='true'?'*':'')+b.textContent.trim()).join('|')") == "*Exercises|Paths")
+    pg.evaluate(PATHS); pg.wait_for_timeout(600)
+    r = pg.evaluate(READ)
+    check("the Paths tab holds the paths' place", r["heads"] == ["Guided paths"] and r["skel"] >= 3 and r["paths"] == 0, r)
+    release(); pg.wait_for_timeout(2500)
+    r = pg.evaluate(READ)
+    check("the paths arrive", r["paths"] >= 5 and r["skel"] == 0, r)
+    pg.evaluate(HOME); pg.wait_for_timeout(600)
+    r = pg.evaluate(READ)
+    check("the menu is unchanged after", r["heads"] == WANT and r["items"] == ITEMS, r)
+    check("every exercise says its levels", len(r["lines"]) == len(ITEMS) and all("level" in x.lower() for x in r["lines"]), r["lines"])
+    check("no page errors", not errs, errs)
+    ctx.close()
+    # 2. a session tapped before its script lands
+    ctx, pg, errs = page()
+    pg.goto(H.BASE + "index.html#/practice", wait_until="domcontentloaded"); pg.wait_for_timeout(1200)
+    pg.click('[data-k="pr-strum"]'); pg.wait_for_timeout(300)
+    r = pg.evaluate(READ)
+    check("an early tap says Opening", "Opening" in r["wait"] and r["title"] == "Strumming", r)
+    release(); pg.wait_for_timeout(2500)
+    check("and then opens", pg.evaluate("!!document.querySelector('.iv-practice .px-sm [data-k=px-sm-go]')"), pg.evaluate(READ))
+    net.update(mode="ok")
+    pg.goto(H.BASE + "index.html#/practice/lens.P01", wait_until="domcontentloaded")
+    pg.wait_for_timeout(3000)
+    check("a path opens by its address", pg.evaluate("!!document.querySelector('.iv-practice.px-on .iv-pr-head h2')") and "Opening" not in pg.evaluate(READ)["wait"], pg.evaluate(READ))
+    ctx.close()
+    # 3. the scripts never arrive
+    net.update(mode="down")
+    ctx, pg, errs = page()
+    pg.goto(H.BASE + "index.html#/practice", wait_until="domcontentloaded"); pg.wait_for_timeout(4500)
+    r = pg.evaluate(READ)
+    check("menu whole with the scripts down", r["heads"] == WANT and r["items"] == ITEMS, r)
+    pg.evaluate(PATHS); pg.wait_for_timeout(4500)
+    r = pg.evaluate(READ)
+    check("the paths say they didn't load", "didn’t load" in r["wait"] and pg.evaluate("!!document.querySelector('[data-k=\"ln-retry\"]')"), r)
+    pg.evaluate(HOME); pg.wait_for_timeout(600)
+    pg.click('[data-k="pr-changes"]'); pg.wait_for_timeout(150)
+    check("a tap after a failure tries again first", "Opening" in pg.evaluate(READ)["wait"], pg.evaluate(READ))
+    pg.wait_for_timeout(3500)
+    r = pg.evaluate(READ)
+    check("a session says it didn't load", "didn’t load" in r["wait"] and pg.evaluate("!!document.querySelector('[data-k=\"pr-retry\"]') && !!document.querySelector('[data-k=\"pr-reload\"]')"), r)
+    net.update(mode="ok")
+    pg.click('[data-k="pr-retry"]'); pg.wait_for_timeout(2500)
+    check("Try again opens it once the network is back", pg.evaluate("!!document.querySelector('.iv-practice .iv-x3-stage .px-setbar')") and pg.evaluate(READ)["title"] == "Chord changes", pg.evaluate(READ))
+    pg.click('[data-k="pr-back"]'); pg.wait_for_timeout(600)
+    pg.evaluate(PATHS); pg.wait_for_timeout(900)
+    r = pg.evaluate(READ)
+    check("back home, the paths still offer Try again", "didn’t load" in r["wait"] or r["paths"] >= 5, r)
+    if pg.evaluate("!!document.querySelector('[data-k=\"ln-retry\"]')"):
+        pg.click('[data-k="ln-retry"]'); pg.wait_for_timeout(2500)
+    check("the paths arrive on Try again", pg.evaluate(READ)["paths"] >= 5, pg.evaluate(READ))
+    check("no page errors", not errs, errs)
+    ctx.close()
+    b.close()
+
+# ==================================================================================================== part two
+# practice v3 (1 Dec 2026): every exercise and level, the ladder, old addresses, Today, a recorded round, the Time
+# section's three exercises, the Library's handoff, and no old practice address in any shipped file.
+fails3 = []
+def check3(ok3, msg):
+    print(("  ok   " if ok3 else "  FAIL ") + msg)
+    if not ok3: fails3.append(msg)
+import re as _re
+OLDRE = _re.compile(r'#/practice/(name|all|echo|ps\.[a-z\-]+|play\.(?:changes|echo|answer)|lens\.atlas(?:\.go)?)(?=[?"\\\'\s<)&`]|$)')
+left = {}
+for f in ("content-text.json", "content.json", "terms.json", "chords.js", "lenses.js", "lib2.js", "play.js", "practice.js", "index.html", "readtools.js", "facts.json"):
+    txt = open(os.path.join(app, f), encoding="utf-8").read()
+    hits = OLDRE.findall(txt) + _re.findall(r'"ex":\s*"echo"', txt)   # a lesson's practice card names its exercise by id
+    if hits: left[f] = sorted(set(hits))[:6]
+check3(not left, f"no old practice address in any shipped file {left}")
+LV = {"find-note": 6, "build": 6, "shapes": 6, "changes": 6, "from-memory": 5, "strum": 6, "keep-time": 6, "hear-rhythm": 6, "hear-degree": 5,
+      "hear-interval": 5, "hear-chords": 5, "play-back": 5, "land": 4, "call-answer": 4}
+OLD = {"name": "find-note?level=1", "all": "find-note?level=3", "ps.degree-find": "build?level=5", "ps.chord-anatomy": "build?level=1&target=triad",
+       "ps.ear-changes": "hear-chords?level=5", "play.changes?set=C,G": "changes?level=3&set=C,G", "play.answer": "call-answer",
+       "lens.atlas": "shapes?level=1", "ps.ear-chord?only=maj,min": "hear-chords?only=maj,min", "lens.atlas.go": "shapes?level=1&sub=go",
+       "echo": "strum?level=1", "echo?level=3": "strum?level=4", "play.echo": "strum?level=1"}
+PAGE = """()=>{const v=document.querySelector('.iv-practice'), s=v&&v.querySelector('.iv-x3-stage');
+ return {title:(v.querySelector('.iv-x3-head h2')||{}).textContent||'', on:[...v.querySelectorAll('.iv-x3-lv.is-on b')].map(b=>b.textContent),
+  n:v.querySelectorAll('.iv-x3-lv').length, d:(v.querySelector('.iv-x3-d')||{}).textContent||'', h:s?Math.round(s.getBoundingClientRect().height):0,
+  text:s?s.innerText.trim().length:0, hidden:[...v.querySelectorAll('.iv-x3-stage .px-head, .iv-x3-stage .px-tabs, .iv-x3-stage .px-levels')].every(e=>getComputedStyle(e).display==='none')}}"""
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    ctx = H.phone(b, app); page = ctx.new_page()
+    errs = []; page.on("pageerror", lambda e: " 404" not in str(e) and errs.append(str(e)[:240]))  # a test folder may leave out the recordings
+    go = lambda h, w=1500: (page.evaluate(f"location.hash={json.dumps(h)}"), page.wait_for_timeout(w))
+    page.goto(H.BASE + "index.html#/practice", wait_until="load"); page.wait_for_timeout(2500)
+    # 1. every level opens
+    bad = []
+    for ex, n in LV.items():
+        for lv in range(1, n + 1):
+            go(f"#/practice/{ex}?level={lv}", 1300)
+            r = page.evaluate(PAGE)
+            if r["on"] != [str(lv)] or r["n"] != n or not r["d"] or r["text"] < 20 or not r["hidden"] or errs:
+                bad.append((ex, lv, r, errs[:2])); errs.clear()
+    check3(not bad, f"all {sum(LV.values())} levels open with their ladder, line and stage {bad[:3]}")
+    # 2. the ladder: address without history
+    go("#/practice/hear-interval?level=1", 1500)
+    hl = page.evaluate("history.length")
+    page.click('[data-k="x3-lv-3"]'); page.wait_for_timeout(900)
+    check3(page.evaluate("location.hash") == "#/practice/hear-interval?level=3" and page.evaluate("history.length") == hl, f"the ladder rewrites the address in place ({page.evaluate('location.hash')})")
+    check3(page.evaluate(PAGE)["on"] == ["3"], "and presses the level")
+    # 3. old addresses
+    wrong = {}
+    for old, new in OLD.items():
+        go(f"#/practice/{old}", 1200)
+        h = page.evaluate("location.hash")
+        if h != f"#/practice/{new}": wrong[old] = h
+    check3(not wrong, f"old drill addresses land on their exercise and level {wrong}")
+    # 4. Today
+    page.evaluate("localStorage.removeItem('interval.practice.v3')")
+    go("#/practice", 1000)
+    check3(page.evaluate("document.querySelector('[data-k=pr-today]').getAttribute('href')") == "#/practice/today", "Today offers Start")
+    go("#/practice/today", 2000)
+    h = page.evaluate("location.hash")
+    plan = page.evaluate("(JSON.parse(localStorage.getItem('interval.practice.v3')||'{}').today||{}).q || []")
+    check3(len(plan) == 3 and h.startswith(f"#/practice/{plan[0]['ex']}?level={plan[0]['lv']}") and "today=1" in h, f"Start builds three rounds and opens the first ({h}, {plan})")
+    check3(page.evaluate("!document.querySelector('.iv-x3-todaybar').hidden"), "the page shows where you are in Today")
+    # a round on this page reports (hosted rounds by event, the page's own by record): it ticks off and points on
+    sp = page.evaluate("IVPR3T.spec()")
+    if sp.get("px"): page.evaluate(f"dispatchEvent(new CustomEvent('iv-practice-result',{{detail:{{engine:'px',id:{json.dumps(sp['px'])},got:6,of:6}}}}))")
+    elif sp.get("lens"): page.evaluate("dispatchEvent(new CustomEvent('iv-practice-result',{detail:{engine:'lens',id:'x',got:6,of:6}}))")
+    else: page.evaluate("IVPR3T.record(6, 6)")
+    page.wait_for_timeout(300)
+    done = page.evaluate("JSON.parse(localStorage.getItem('interval.practice.v3')).today.q.filter(x=>x.done).length")
+    nxt = page.evaluate("(document.querySelector('[data-k=x3-today-next]')||{getAttribute:()=>''}).getAttribute('href')")
+    check3(done == 1 and nxt and f"#/practice/{plan[1]['ex']}" in nxt and "today=1" in nxt, f"a finished round ticks off and points to the next ({done}, {nxt})")
+    go("#/practice", 1000)
+    check3("1 of 3" in page.evaluate("document.querySelector('.iv-x3-todaycard .iv-kicker').textContent"), "home says how far through Today you are")
+    # 5. a round of Hear the chords, level 1, answered right
+    page.evaluate("localStorage.removeItem('interval.practice.v3')")
+    go("#/practice/hear-chords?level=1", 1800)
+    for i in range(8):
+        hit = page.evaluate("""()=>{const t=window.IVPR3T; if(!t) return null; const w=t.want(); const b=[...document.querySelectorAll('.iv-x3-stage .iv-pr-choices .iv-btn')].find(x=>x.dataset.k===w); if(!b) return false; b.click(); return true}""")
+        if hit is None: break
+        page.wait_for_timeout(250)
+        page.evaluate("(()=>{const n=document.querySelector('[data-k=pr-next]'); n && n.click()})()"); page.wait_for_timeout(250)
+    rec = page.evaluate("(JSON.parse(localStorage.getItem('interval.practice.v3')||'{}').x||{})['hear-chords']")
+    check3(rec and rec["L"]["1"]["last"] == [8, 8], f"a perfect round of eight is recorded ({rec and rec['L']})")
+    check3(page.evaluate("!!document.querySelector('[data-k=x3-next-lv]')"), "and the summary offers the next level")
+    go("#/practice", 1000)
+    line = page.evaluate("[...document.querySelectorAll('.iv-pr-drill')].find(a=>a.getAttribute('href')==='#/practice/hear-chords').querySelector('small').textContent")
+    check3("last time 8 of 8" in line, f"the menu row says how it went ({line})")
+    # 6. Keep the time grades from taps
+    go("#/practice/keep-time?level=3", 2500)
+    res = page.evaluate("""()=>{const t=window.IVPR3T&&IVPR3T.px(); if(!t) return null; lv=t.TM_LEVELS[2], plan=t.timePlan(lv), spb=.75, t0=10;
+      const steady=[], drift=[]; plan.forEach((k,b)=>{for(let i=0;i<4;i++){const T=t0+(b*4+i)*spb; steady.push(T+.008); drift.push(T+(k==='off'? -0.03-0.02*i : .005))}});
+      const a=t.timeGrade(plan,t0,spb,steady), z=t.timeGrade(plan,t0,spb,drift); return {plan, a:[a.held,a.of], z:[z.held,z.of], words:t.timeWords(z,lv)}}""")
+    check3(res and res["a"][0] == res["a"][1] and res["plan"].count("off") == 4, f"a steady player holds every beat ({res and res['a']})")
+    check3(res and res["z"][0] < res["z"][1] and "early" in res["words"] and "came back" in res["words"], f"a rushing one is told ({res and res['words']})")
+    # without a microphone (as in Claude's frame): the click comes back and asks; four returns make a round
+    page.evaluate("IVPR3T.px().mem().timeTempo = 160")   # play.js holds its record in memory; its fastest click
+    go("#/practice/keep-time?level=2", 1200); go("#/practice/keep-time?level=3", 1500)
+    check3(not page.evaluate("!!document.querySelector('.iv-x3-stage .px-pad')"), "no tap pad: the guitar is the instrument")
+    page.click('[data-k=px-time-go]')
+    asked = 0
+    for i in range(4):
+        try:
+            page.wait_for_selector('.px-tm-ask:not([hidden]) [data-k=px-tm-with]', timeout=12000)
+            page.click('[data-k=%s]' % ('px-tm-with' if i else 'px-tm-early')); asked += 1; page.wait_for_timeout(200)
+        except Exception: break
+    kt = page.evaluate("(JSON.parse(localStorage.getItem('interval.practice.v3')||'{}').x||{})['keep-time']")
+    check3(asked == 4 and kt and kt["L"]["3"]["last"] == [3, 4], f"the click comes back and asks; four returns are a round ({asked}, {kt and kt['L']})")
+    # Strumming: the pattern, then your bars; Locked in raises the tempo and keeps a best
+    page.evaluate("(m => { m.strum2 = { q: { tempo: 200, best: null } }; m.strumPat = {}; })(IVPR3T.px().mem())")
+    go("#/practice/strum?level=2", 1200); go("#/practice/strum?level=1", 1500)
+    page.click('[data-k=px-sm-go]'); page.wait_for_timeout(2600)
+    st = page.evaluate("({s:document.querySelector('.px-sm .px-status').textContent, now:document.querySelectorAll('.px-sm .px-lane-cell.is-now').length})")
+    check3("Play along" in st["s"] or "Your turn" in st["s"], f"Strumming counts in, then plays along ({st})")
+    try: page.wait_for_selector('[data-k=px-sm-clean]', timeout=12000); page.click('[data-k=px-sm-clean]'); page.wait_for_timeout(300)
+    except Exception: pass
+    sm = page.evaluate("IVPR3T.px().mem().strum2")
+    check3(st["now"] >= 1 and sm and sm.get("q", {}).get("best") == 200 and sm["q"]["tempo"] == 200, f"Strumming plays, hands over, and Locked in keeps a best ({st}, {sm})")
+    page.click('[data-k=px-sm-go]'); page.wait_for_timeout(300)
+    # Hear the rhythm: eight questions of three lanes, one right
+    go("#/practice/hear-rhythm?level=2", 2500)
+    page.click('[data-k=px-hr-go]'); page.wait_for_timeout(900)
+    lanes = page.evaluate("[...document.querySelectorAll('.px-hr-choice')].map(b=>b.querySelectorAll('.px-hr-cell.is-on').length)")
+    for i in range(8):
+        w = page.evaluate("(()=>{const t=IVPR3T.px(), R=t.HR.R, q=R.qs[R.i]; return q.choices.findIndex(c=>t.hrKey(c)===q.want)})()")
+        page.click(f'[data-k=px-hr-{w}]'); page.wait_for_timeout(150)
+        page.click('[data-k=px-hr-next]'); page.wait_for_timeout(150)
+    hr = page.evaluate("(JSON.parse(localStorage.getItem('interval.practice.v3')||'{}').x||{})['hear-rhythm']")
+    check3(len(lanes) == 3 and all(lanes) and hr and hr["L"]["2"]["last"] == [8, 8], f"Hear the rhythm offers three lanes and records a perfect eight ({lanes}, {hr and hr['L']})")
+    # 7. the Library hands off to the exercise
+    go("#/library/E28", 1000)
+    ho = []
+    for _ in range(20):
+        ho = page.evaluate("[...document.querySelectorAll('a.iv-ho-i')].map(a=>a.getAttribute('href')).filter(h=>h&&h.startsWith('#/practice'))")
+        if ho: break
+        page.wait_for_timeout(500)
+    check3(any(h.startswith("#/practice/keep-time") for h in ho), f"a reading on timing hands off to Keep the time {ho} ")
+    links = page.evaluate("[...document.querySelectorAll('.iv-prose a[href^=\"#/practice/\"]')].map(a=>a.getAttribute('href'))")
+    check3(links and all(not any(o in h for o in ("ps.", "play.", "lens.atlas", "/name", "/all")) for h in links), f"its practice links are the new addresses {links}")
+    # reading tools v1: N13 holds Strumming · Sixteenths as a card in the lesson (Echo until practice fixes v1), so the strip under it doesn't repeat it
+    go("#/library/N13", 2500)
+    card = None
+    for _ in range(20):
+        card = page.evaluate("(()=>{const a=document.querySelector('.iv-prose a.iv-tool-ex'); return a && [a.getAttribute('href'), a.textContent]})()")
+        if card: break
+        page.wait_for_timeout(500)
+    check3(card and card[0].startswith("#/practice/strum?level=4") and "Sixteenths" in card[1], f"the lesson's practice card names the exercise and its level {card}")
+    ho = page.evaluate("[...document.querySelectorAll('.iv-ho-i')].map(a=>a.getAttribute('href')).filter(x=>x.startsWith('#/practice/strum'))")
+    check3(not ho, f"the strip doesn't offer it again {ho}")
+    page.evaluate("document.querySelector('.iv-prose a.iv-tool-ex').scrollIntoView({block:'center'})"); page.wait_for_timeout(300)
+    page.click('.iv-prose a.iv-tool-ex'); page.wait_for_timeout(2500)
+    check3(page.evaluate(PAGE)["on"] == ["4"] and page.evaluate(PAGE)["title"] == "Strumming", "a practice card in a reading opens its level")
+    check3(not errs, f"no page errors {errs[:3]}")
+    b.close()
+print("PRACTICE_HOME", "PASS" if ok and not fails3 else "FAIL " + "; ".join(fails3))

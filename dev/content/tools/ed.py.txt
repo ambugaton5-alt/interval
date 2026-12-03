@@ -1,0 +1,17 @@
+"""from ed import E; E('E01', [(old, new), ...]) applies exact edits to reading E01 in readings.md and fails loudly on
+a miss (content pack v1: the readings live in one file; see build.py)."""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build import readings, save_reading
+def E(rid, pairs):
+    s = readings()[rid]; miss = []
+    for a, b in pairs:
+        n = s.count(a)
+        if n != 1: miss.append((n, a[:80])); continue
+        s = s.replace(a, b)
+    save_reading(rid, s)
+    print(rid, 'ok' if not miss else f'MISSES {miss}')
+def NEXT(rid):
+    """Drop the '*Next in the library:*' label; keep the sentence."""
+    s = readings()[rid]
+    s = s.replace('*Next in the library:* ', '').replace('*Next:* ', ''); save_reading(rid, s)

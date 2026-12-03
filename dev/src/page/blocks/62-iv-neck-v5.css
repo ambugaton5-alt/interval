@@ -1,0 +1,75 @@
+/* neck first v1 (30 Nov 2026; canon dev/design/NECK.md). On the Fretboard the neck is the page: it starts straight
+   under the tabs, and nothing but its own position bar stands between a player and six strings.
+   - a phone's header is the key and three tools; the place's name is already lit in the tray below, so the
+     title is kept for screen readers only (it also took a third row whenever the phone's text was set large)
+   - a tool's page starts 6 px under the tabs */
+@media (max-width: 599px) {
+  .iv[data-place=fretboard] .iv-bar .iv-title:not(#nf):not(#ng):not(#nh) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .iv .iv-place-fretboard .iv-page.iv-tools:not(#nf) { padding-top: 6px; }
+  .iv .iv-place-fretboard > .iv-fb-bar:not(#nf):not(#ng):not(#nh) { padding-top: 2px; }
+}
+
+/* ---- the neck views the shell draws itself (Same note elsewhere, Chords, Compare, How it's built).
+   Their toolbar and the chord strip are items of the view's own grid (16-module.js moves them in), so one rule per
+   screen shape says where they go. Wide: toolbar, strip, question, neck. A phone held upright: strip, neck, toolbar,
+   question: the neck is the first thing under the tabs, as on the Neck itself. */
+.iv-udf .udf-main:not(#x):not(#nf) { grid-template-areas: "bar" "strip" "q" "stage" "body"; }
+.iv-udf .udf-main > .iv-fb-bar:not(#x):not(#nf):not(#ng) { grid-area: bar; order: 0; border: 0; padding: 4px var(--iv-pad, 14px) 0; min-width: 0; }
+.iv-udf .udf-main > .iv-fb-strip:not(#x):not(#nf) { grid-area: strip; padding: 6px var(--iv-pad, 14px) 4px; min-width: 0; }
+.iv-udf .udf-main > [hidden]:not(#x):not(#nf) { display: none !important; }
+.iv-fb-chords { display: grid; grid-template-columns: repeat(auto-fit, minmax(38px, 1fr)); gap: 4px; }
+.iv .iv-fb-chords > .udf-chip:not(#nf) { min-width: 0; min-height: 46px; padding: 3px 2px; display: grid; justify-items: center; align-content: center; gap: 1px; }
+/* the panel's own chord chips are the same choice a second time: the strip over the neck is the one you see */
+.iv .iv-place-fretboard .udf-field:has(> .udf-chordchips) > .udf-field-label:not(#nf), .iv .iv-place-fretboard .udf-chordchips:not(#nf) { display: none; }
+@media (min-width: 768px) {
+  .iv-udf .udf-main > .iv-fb-bar:not(#x):not(#nf):not(#ng), .iv-udf .udf-main > .iv-fb-strip:not(#x):not(#nf) { padding-left: 28px; padding-right: 28px; }
+  .iv-fb-chords { max-width: 620px; }
+}
+@media (max-width: 599px) and (orientation: portrait) {
+  .iv-udf .udf-main:not(#x):not(#nf) { grid-template-areas: "strip" "stage" "bar" "q" "body"; }
+  .iv-udf .udf-main > .iv-fb-bar:not(#x):not(#nf):not(#ng) { padding-top: 6px; }
+  .iv-udf .udf-q:not(#x):not(#nf) { padding: 12px 14px 2px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .iv-udf .udf-main:not(#x):not(#nf) { grid-template-areas: "bar bar" "strip strip" "q foot" "stage stage" "body body"; }
+}
+
+/* ---- the lens views under the Neck and Chords tabs: their page order (neck, toolbar, question, card, position) moved to
+   lenses.js with neck first v2 (dev/src/lenses/engine/content.js, CSS_ORDER): only the Fretboard needs it, and the page
+   every place loads was at its byte ceiling */
+
+/* ---- Intervals on a phone: the thirteen distances in two rows, the neck, Hear, then direction and scope */
+@media (max-width: 599px) and (orientation: portrait) {
+  .iv-place-fretboard .iv-tool[data-tool=intervals]:not(#nf) { gap: 8px; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-ig-pick:not(#nf):not(#ng) { order: 1; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .iv .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-ig-pick > .iv-ig-chip:not(#nf):not(#ng) { min-width: 0; min-height: 44px; padding: 3px 1px; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-tool-neck:not(#nf):not(#ng) { order: 2; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-tool-actions:not(#nf):not(#ng) { order: 3; }
+  /* app audit v2: what the fret tags count, read right after Hear it (it follows the actions in the document) */
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-ig-tagnote { order: 3; margin: 0 2px; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-tool-controls:not(#nf):not(#ng) { order: 4; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-th:not(#nf):not(#ng) { order: 5; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-tool-cols:not(#nf):not(#ng) { order: 6; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-handoff:not(#nf):not(#ng) { order: 7; }
+}
+
+/* ---- neck first v2 (30 Nov 2026) */
+/* a view with a stepper (How it's built): on an upright phone the stepper leads its panel, so it sits right under
+   the neck's toolbar and question and you step with the neck in view; the words, then the credit, follow */
+@media (max-width: 599px) and (orientation: portrait) {
+  .iv-udf .udf-panel-inner:has(.udf-transport):not(#nf):not(#ng) { display: flex; flex-direction: column; gap: 10px; }
+  .iv-udf .udf-panel-inner:has(.udf-transport) > .udf-credit:not(#nf) { order: 3; margin: 0; }
+  .iv-udf .udf-col:has(> .udf-transport):not(#nf):not(#ng) { display: flex; flex-direction: column; gap: 10px; }
+  .iv-udf .udf-col > .udf-transport:not(#nf) { order: -1; margin: 0; }
+}
+/* the ruler's label goes under the ruler when the two do not fit on one row (two positions named, or the phone's
+   text set large); it was pushed off the edge */
+.iv .fw-neckmap:not(#nf) { flex-wrap: wrap; height: auto; min-height: 26px; row-gap: 2px; }
+.iv .fw-neckmap > .fw-neckmap-ruler:not(#nf) { flex: 1 1 150px; }
+.iv .fw-neckmap > .fw-neckmap-label:not(#nf) { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* neck first v5: Voice leading's two pickers, each a labelled row (From, To) */
+.iv-fb-chords.is-labelled { grid-template-columns: 34px repeat(7, minmax(34px, 1fr)); align-items: center; }
+.iv-fb-chords.is-labelled + .iv-fb-chords.is-labelled { margin-top: 4px; }
+.iv-fb-chords-l { font: 650 11.5px/1 var(--iv-sans, system-ui, sans-serif); letter-spacing: .02em; color: var(--c-ink-2, var(--iv-ink-2)); }
+.iv .iv-fb-chords.is-labelled > .udf-chip:not(#nf) { min-height: 42px; }

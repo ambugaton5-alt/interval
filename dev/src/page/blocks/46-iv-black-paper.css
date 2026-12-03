@@ -1,0 +1,28 @@
+
+/* iv-black-paper v1: night as black stock and bone ink (dev/patches/99x_black_paper.py, dev/design/CUT_PAPER.md) */
+.iv[data-theme=dark]:not(#cp):not(#cq):not(#cr):not(#bp), .iv[data-theme=dark] .udf:not(#cp):not(#cq):not(#cr):not(#bp), .iv[data-theme=dark] .ivst:not(#cp):not(#cq):not(#cr):not(#bp), .iv[data-theme=dark] .ivst-sheet:not(#cp):not(#cq):not(#cr):not(#bp), html:has(.iv[data-theme=dark]) .ivt-root:not(#cp):not(#cq):not(#cr):not(#bp){
+  --c-paper:#121211;--c-surface:#1A1A18;--c-sunken:#0B0B0A;--c-raised:#21211F;--c-rule:#2A2927;--c-line:#46443F;
+  --c-ink:#EEEAE1;--c-ink-2:#BDB8AE;--c-ink-3:#98938A;
+  --udf-board:#181817;--udf-string:#A39D90;--udf-fret:#C3BDB1;--udf-inlay:#8C877D;--udf-marker:#23221F;
+  --udf-a-ink:#121211;--udf-b-ink:#121211;
+  --c-fn-home:#37312A;--c-fn-away:#2B342D;--c-fn-tension:#29313C;
+  --cp-tooth:url("paper/bp-tooth-night.png");
+  --cp-bi-key:url("paper/bp-key-night.png");--cp-bi-key-lift:url("paper/bp-key-lift-night.png");--cp-bi-card:url("paper/bp-card-night.png");
+  --cp-bi-tab:url("paper/bp-tab-night.png");--cp-bi-sheet:url("paper/bp-sheet-night.png");--cp-bi-well:url("paper/bp-well-night.png");
+  --cp-bi-window:url("paper/bp-window-night.png");
+  --cp-window:radial-gradient(150% 115% at 0% 0%, #fff 0%, #F2F1EE 30%, #D6D4CF 70%, #C4C2BD 100%);
+  --cp-edge:inset .5px .6px 0 rgb(255 250 240 / .12), inset -.4px -.5px 0 rgb(0 0 0 / .55);
+  --cp-edge-ink:inset .5px .6px 0 rgb(255 255 255 / .6), inset -.4px -.5px 0 rgb(0 0 0 / .25);
+  --cp-press:.3px .4px 0 rgb(0 0 0 / .7), .8px 1px 1.5px rgb(0 0 0 / .45);
+  --cp-well:inset 1.1px 1.4px 2.4px rgb(0 0 0 / .6), inset .4px .5px 0 rgb(0 0 0 / .5), inset -.5px -.6px 0 rgb(255 250 240 / .07);
+}
+/* quiet notes are blind-printed: black card on the black neck, found by their printed rim (labels keep 7:1) */
+.iv[data-theme=dark] .udf .udf-n:is(.is-dim, .k-ghost):not(#cp):not(#bp) .udf-n-shape{fill:color-mix(in srgb, var(--udf-ink3) 6%, var(--udf-board))}
+.iv[data-theme=dark] .udf .udf-n:is(.is-dim, .k-ghost).s-sq:not(#cp):not(#bp) .udf-n-shape{fill:color-mix(in srgb, var(--udf-tonic) 9%, var(--udf-board))}
+.iv[data-theme=dark] .udf .udf-n:is(.is-dim, .k-ghost):is(.t-b, .t-ab):not(#cp):not(#bp) .udf-n-shape{fill:color-mix(in srgb, var(--udf-b) 12%, var(--udf-board))}
+.iv[data-theme=dark] .udf .udf-n:is(.is-dim, .k-ghost).t-a:not(#cp):not(#bp) .udf-n-shape{fill:color-mix(in srgb, var(--udf-a) 12%, var(--udf-board))}
+/* a dimmed root still reads red: its label was printed in the paper's own black (dark on dark) */
+.iv[data-theme=dark] :is(.udf, .iv-jam-neck) .udf-n.k-tonic:is(.is-dim, .k-ghost):not(#cp):not(#cq):not(#bp) .udf-n-label{fill:var(--fw-dim-root-ink)}
+/* the tray and the dock: black stock with a lit top edge, like every other cut */
+.iv[data-theme=dark] .iv-rail:not(#cp):not(#cq):not(#cr):not(#bp){box-shadow:inset 0 .6px 0 rgb(255 250 240 / .1), 0 -.5px 0 rgb(0 0 0 / .6)}
+.iv[data-theme=dark] .iv-dock:not(#cp):not(#cq):not(#cr):not(#bp){box-shadow:inset 0 .6px 0 rgb(255 250 240 / .09), 0 -.5px 0 rgb(0 0 0 / .6)}

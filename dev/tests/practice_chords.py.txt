@@ -1,0 +1,141 @@
+"""Practice › Chord changes with the chord book (practice-chords v1), on a phone viewport.
+
+The set's names open the chord book; the chooser adds any chord the book can spell (typed or tapped) and builds a set;
+Prepare › Grips changes a chord's grip, which the drill then plays and which lasts a reload; Strum along offers the
+presets and Your own (edited in place, eighths to sixteenths and back), strums the pattern (down-strokes low to high,
+up-strokes on the top strings), shows the hand in the lane and lights the chord; One minute counts down on the wall
+clock even with the audio clock stopped, and offers a key to wake the sound; a pressed toggle keeps readable words; the
+chord book offers changes with this chord and lists what you have practised with it. Practice v3: the drill is hosted on
+the Chord changes exercise page; its ways to practise are the page's levels (2 What stays, 3 One minute, 4 Strum along),
+and level 1 checks the grip string by string."""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; fails = []
+def check(ok, msg):
+    print(("  ok   " if ok else "  FAIL ") + msg)
+    if not ok: fails.append(msg)
+INIT = """window.__notes = []; window.__lit = 0; addEventListener('ivl-notes', () => window.__lit++);
+const hook = () => { const B = window.IntervalBand; if (!B || B.__rec) return; const n = B.note; B.note = function (m, d, o) { window.__notes.push({ m, d, t: performance.now(), v: o && o.vel }); return n.apply(this, arguments); }; B.__rec = true; };
+setInterval(hook, 200);"""
+q = lambda page, js, *a: page.evaluate(js, *a)
+def click(page, sel, wait=600):
+    ok = page.evaluate("(s)=>{const e=document.querySelector(s); if(!e) return false; e.click(); return true}", sel); page.wait_for_timeout(wait); return ok
+PX = "window.IVPX && 0"
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    ctx = H.phone(b, app, INIT); page = ctx.new_page()
+    errs = []; page.on("pageerror", lambda e: " 404" not in str(e) and errs.append(str(e)[:300]))  # a test folder may leave out the recordings
+    page.goto(H.BASE + "index.html#/practice/changes?level=2", wait_until="load"); page.wait_for_timeout(4500)
+    # 1. the set's names open the chord book
+    hrefs = q(page, "[...document.querySelectorAll('.px-setchord')].map(a=>a.getAttribute('href'))")
+    check(hrefs and all(h and h.startswith('#/library/chords/') for h in hrefs), f"the set's chords link to the chord book {hrefs}")
+    # 2. the chooser: a typed chord, a tapped chord, then practise them
+    click(page, '[data-k="px-pick"]')
+    page.fill('[data-k="px-q"]', 'Cadd9'); page.wait_for_timeout(300)
+    check(q(page, "!!document.querySelector('[data-k=px-qadd]')"), "typing Cadd9 offers to add it")
+    page.press('[data-k="px-q"]', 'Enter'); page.wait_for_timeout(500)
+    page.fill('[data-k="px-q"]', 'Xyz'); page.wait_for_timeout(300)
+    check("Not a chord" in q(page, "document.querySelector('.px-qhint').textContent"), "a non-chord says so")
+    page.fill('[data-k="px-q"]', ''); page.wait_for_timeout(200)
+    check(click(page, '[data-k="px-own-Am7"]'), "Am7 can be tapped from the common chords")
+    check(click(page, '[data-k="px-own-use"]'), "the set can be practised")
+    names = q(page, "[...document.querySelectorAll('.px-setchord')].map(a=>a.textContent)")
+    check(names == ['Cadd9', 'Am7'], f"the set is Cadd9 ⇄ Am7 ({names})")
+    # 3. Prepare › Grips: a new grip for Am7 is the grip the drill uses, and it lasts
+    before = q(page, "window.__px && 0") or None
+    grips = q(page, "document.querySelectorAll('.px-grip').length")
+    check(grips == 2, f"a grip card per chord ({grips})")
+    f0 = q(page, "[...document.querySelectorAll('.px-grip')][1].querySelector('figure')?.getAttribute('aria-label')")
+    click(page, '[data-k="px-grip-1-next"]')
+    f1 = q(page, "[...document.querySelectorAll('.px-grip')][1].querySelector('figure')?.getAttribute('aria-label')")
+    lab = q(page, "[...document.querySelectorAll('.px-grip')][1].querySelector('.px-grip-l').textContent")
+    check(f0 != f1 and 'shape' in lab, f"Next grip shows another Am7 ({lab})")
+    stored = q(page, "JSON.parse(localStorage.getItem('interval.play.v1')).grip")
+    check(bool(stored) and any('Am7' in v for v in stored.values()), f"the grip is kept ({stored})")
+    page.reload(wait_until="load"); page.wait_for_timeout(4000)
+    lab2 = q(page, "[...document.querySelectorAll('.px-grip')][1]?.querySelector('.px-grip-l')?.textContent")
+    check(lab2 == lab, f"the grip lasts a reload ({lab2})")
+    chart = q(page, "document.querySelector('.px-cc')?.getAttribute('aria-label') || [...document.querySelectorAll('.px-prep-fig svg .px-cc-fingers *')].length")
+    # 4. Strum along: presets, Your own edited in place
+    click(page, '[data-k="x3-lv-4"]', 1500)
+    check(q(page, "document.querySelector('.iv-x3-lv.is-on span').textContent") == 'Strum along', "level 4 is called Strum along")
+    check(q(page, "getComputedStyle(document.querySelector('.iv-x3-stage .px-tabs')).display") == 'none', "the drill's own tabs give way to the page's levels")
+    keys = q(page, "[...document.querySelectorAll('.px-strum-key')].map(k=>k.dataset.k.replace('px-strum-',''))")
+    check(len(keys) == 9 and 'faithful' in keys and 'custom' in keys, f"nine strum choices {keys}")
+    click(page, '[data-k="px-strum-faithful"]')
+    lane = q(page, "[...document.querySelectorAll('.px-lane .px-lane-cell')].map(c=>c.classList.contains('is-hit')?(c.classList.contains('is-up')?'u':'d'):'.').join('')")
+    check(lane == 'd.du.udu', f"Old faithful's lane reads d.du.udu ({lane})")
+    click(page, '[data-k="px-strum-custom"]')
+    check(q(page, "document.querySelectorAll('.px-lane.is-edit button').length") == 8, "Your own starts from the pattern in hand, editable")
+    click(page, '[data-k="px-sc-4"]'); click(page, '[data-k="px-sc-4"]')
+    cells = q(page, "JSON.parse(localStorage.getItem('interval.play.v1')).strumCustom")
+    check(cells and cells['cells'] == 'd.duDudu', f"tap, tap: a rest becomes a strum, then an accent ({cells})")
+    click(page, '[data-k="px-sc-4"]')
+    click(page, '[data-k="px-sgrid:16"]')
+    c16 = q(page, "JSON.parse(localStorage.getItem('interval.play.v1')).strumCustom")
+    check(c16['grid'] == 16 and len(c16['cells']) == 16 and c16['cells'][0] == 'd' and c16['cells'][6] == 'd', f"to sixteenths, every strum keeps its place ({c16['cells']})")
+    click(page, '[data-k="px-sgrid:8"]')
+    c8 = q(page, "JSON.parse(localStorage.getItem('interval.play.v1')).strumCustom")
+    check(c8['cells'] == 'd.du.udu', f"and back ({c8['cells']})")
+    # 5. it plays: down-strokes low to high, up-strokes on the top strings, the lane follows, the chord lights
+    click(page, '[data-k="px-strum-eighths"]')
+    q(page, "window.__notes = []; window.__lit = 0")
+    click(page, '[data-k="px-pulse-go"]', 9000)
+    notes = q(page, "window.__notes")
+    lit = q(page, "window.__lit"); now = q(page, "document.querySelectorAll('.px-lane .is-now').length")
+    click(page, '[data-k="px-pulse-go"]')
+    groups = []
+    for n in notes:
+        if groups and n['d'] - groups[-1][-1]['d'] < 0.03 and n['t'] - groups[-1][-1]['t'] < 40: groups[-1].append(n)
+        else: groups.append([n])
+    strums = [[x['m'] for x in g] for g in groups if len(g) >= 3]
+    downs = [s for s in strums if s == sorted(s)]; ups = [s for s in strums if s == sorted(s, reverse=True) and len(s) < 6]
+    print("  strums heard:", len(strums), "e.g.", strums[:3])
+    check(len(strums) >= 8, f"Interval strummed the pattern ({len(strums)} strums in ~8 s at 60 bpm)")
+    check(len(downs) >= 3 and len(ups) >= 3, f"down-strokes rise, up-strokes fall on fewer strings ({len(downs)} down, {len(ups)} up)")
+    check(lit >= 6 and now == 1, f"the chord lights on strums ({lit}) and the lane shows the hand ({now})")
+    # 6. One minute: the count runs with the audio clock stopped, and offers to wake the sound
+    click(page, '[data-k="x3-lv-3"]', 1500)
+    click(page, '[data-k="px-omc-go"]', 3500)
+    q(page, "IntervalBand.transport.ctx.suspend()")
+    page.wait_for_timeout(2500)
+    n1 = q(page, "+document.querySelector('.px-timer-n').textContent")
+    page.wait_for_timeout(2200)
+    n2 = q(page, "+document.querySelector('.px-timer-n').textContent")
+    check(n2 < n1 < 60, f"the minute counts down with the sound stopped ({n1} then {n2})")
+    check(q(page, "!!document.querySelector('[data-k=px-wake]')"), "a key offers to wake the sound")
+    click(page, '[data-k="px-wake"]', 1200)
+    check(q(page, "IntervalBand.transport.ctx.state") == 'running' and not q(page, "!!document.querySelector('[data-k=px-wake]')"), "the key wakes it and goes")
+    click(page, '[data-k="px-omc-go"]')
+    # 7. a pressed toggle keeps readable words
+    click(page, '[data-k="x3-lv-2"]', 1500)
+    click(page, '[data-k="px-air"]')
+    col = q(page, """()=>{const b=document.querySelector('[data-k=px-air]'), t=getComputedStyle(b.querySelector('.iv-btn-t')).color, g=getComputedStyle(b).backgroundColor;
+      const L=(c)=>{const m=c.match(/[\\d.]+/g).map(Number).slice(0,3).map(v=>v/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)); return .2126*m[0]+.7152*m[1]+.0722*m[2]};
+      const a=L(t), z=L(g); return (Math.max(a,z)+.05)/(Math.min(a,z)+.05)}""")
+    click(page, '[data-k="px-air"]')
+    check(col > 4.5, f"pressed Air changes: words at {col:.1f}:1 against the key")
+    # 8. the chord book: changes with C, and what you've practised with it
+    q(page, "(()=>{const m=JSON.parse(localStorage.getItem('interval.play.v1')||'{}'); m.ch=m.ch||{}; m.ch['guitar:C-G']={omc:[{n:34,at:Date.now()}],tempo:72,best:null}; localStorage.setItem('interval.play.v1',JSON.stringify(m))})()")
+    q(page, "location.hash='#/library/chords/C'"); page.wait_for_timeout(2500)
+    pairs = q(page, "[...document.querySelectorAll('.ivc-chg-pairs a')].map(a=>a.getAttribute('href'))")
+    check(len(pairs) == 3 and all('changes?level=3&set=C%2C' in h for h in pairs), f"the C page offers three changes {pairs}")
+    done = q(page, "[...document.querySelectorAll('.ivc-done a')].map(a=>a.textContent)")
+    check(done and 'last minute 34' in done[0], f"and lists C ⇄ G, last minute 34 {done}")
+    q(page, "document.querySelector('.ivc-chg-pairs a').click()"); page.wait_for_timeout(2500)
+    check(q(page, "[...document.querySelectorAll('.px-setchord')].map(a=>a.textContent).join(' ')").startswith('C '), "a pair opens the drill on it")
+    # 9. level 1: the grip, string by string: each string says its note, and marking them all reports the round
+    q(page, "location.hash='#/practice/changes?level=1'"); page.wait_for_timeout(2500)
+    rows = q(page, "[...document.querySelectorAll('.px-gc-row')].map(r=>r.querySelector('.px-gc-n').textContent)")
+    check(len(rows) >= 4, f"Grip check lists the strings the chord sounds ({rows})")
+    q(page, "window.__res = []; addEventListener('iv-practice-result', e => window.__res.push(e.detail))")
+    for i in range(len(rows)):
+        q(page, "(()=>{const b=document.querySelector('.px-gc-row.is-now [data-k^=px-gc-ok-]'); b && b.click()})()"); page.wait_for_timeout(120)
+    res = q(page, "window.__res")
+    check(res and res[-1]['id'] == 'play.changes' and res[-1]['got'] == len(rows), f"every string rang: the round is reported ({res})")
+    last = q(page, "(JSON.parse(localStorage.getItem('interval.practice.v3')||'{}').x||{}).changes")
+    check(bool(last) and last['L']['1']['last'] == [len(rows), len(rows)], f"and recorded on level 1 ({last and last['L']})")
+    check(not errs, f"no page errors {errs[:3]}")
+    b.close()
+print("PRACTICE CHORDS", "PASS" if not fails else "FAIL " + "; ".join(fails))

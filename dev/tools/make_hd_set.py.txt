@@ -1,0 +1,301 @@
+"""Studio sets from multisampled libraries (quality v4): one tool, an adapter per library.
+
+    python3 -I dev/tools/make_hd_set.py.txt <kind> <library folder> <app dir> [trim dB]
+
+kinds:
+  bass    Black And Blue Basses, "darkblack" fingered (Karoryfer Samples, CC0): every note B0 to E4, four dynamics,
+          four takes. github.com/sfzinstruments/karoryfer.black-and-blue-basses
+  piano   Salamander Grand Piano V3 (Alexander Holm, CC BY 3.0): every third semitone, 16 dynamics, 48 kHz.
+          github.com/sfzinstruments/SalamanderGrandPiano
+  upright D. Smolken's double bass (a 1958 Otto Rubner, pizzicato; CC0): eleven notes C1 to A3, three dynamics, up to
+          four takes. github.com/sfzinstruments/dsmolken.double-bass. Levelled against the standard bass (the set the
+          upright voice plays in Standard), written as inst/upright-hd; the engine plays it for the upright voice only.
+  pick    Growlybass (Karoryfer Samples, CC0): a Squier Jazz Bass recorded direct, every third semitone from C sharp 1
+          (its low string tuned down) to E flat 4, four dynamics, four takes. github.com/sfzinstruments/karoryfer.growlybass.
+          Levelled against the standard bass and written as inst/pick-hd: the engine plays it for the pick voice only.
+  ep      jRhodes3d (Jeff Learman; samples CC BY 4.0, the rest CC0): 1977 Rhodes Mark I Stage 73, full-length, five
+          dynamics.
+          github.com/sfzinstruments/jlearman.jRhodes3d
+
+Writes inst/<id>-hd.json and inst/<id>-hd-N.mp3 in the standard map's own format (the engine needs nothing new), where
+<id> is the standard set it stands in for (bass, piano, ep):
+
+  cut     from 3 ms before the onset (the first sample over 5% of the peak) to where the ring has fallen to the
+          kind's floor, at most the kind's longest note, with a 50 ms fade; a stereo library stays stereo
+  level   one gain for every recording (the loudest at -1 dB), so the dynamics stay as they were played; then the
+          map's gainDb, set so the studio set is as loud as the standard one where they meet (same key, same velocity,
+          through the engine's own velocity curve), measured on what is shipped (both sets decoded from their MP3s) and
+          printed; `trim` (default 0) is that gainDb, given after a first run says how far off it is
+  tune    cents of the strongest of the first partials over 0.25-1.25 s of the ring, weighted by strength
+  zones   each key plays the recording nearest it (ties to the lower one); the lowest and highest recordings reach as
+          far as the standard set does; takes alternate; each dynamic is a velocity window, its top at its loudness
+"""
+import json, os, re, subprocess, sys, glob
+import numpy as np
+
+kind, LIB, APP = sys.argv[1], sys.argv[2], sys.argv[3]
+TRIM = float(sys.argv[4]) if len(sys.argv) > 4 else 0.0
+GAP, MARK = 2048, 4096
+NOTE = {'c': 0, 'd': 2, 'e': 4, 'f': 5, 'g': 7, 'a': 9, 'b': 11}
+
+
+def midi_of(name, sharp='#'):
+    m = re.match(r'([a-gA-G])(#|s|b)?(-?\d)$', name)
+    n = NOTE[m.group(1).lower()] + (1 if m.group(2) in ('#', 's') else -1 if m.group(2) == 'b' else 0)
+    return 12 * (int(m.group(3)) + 1) + n
+
+
+# ---------------------------------------------------------------- adapters: (file, root, layer, rr) and the kind's settings
+def bass():
+    takes = []
+    for f in sorted(glob.glob(f'{LIB}/Samples/darkblack/reg/*.wav')):
+        m = re.search(r'darkblack_([a-g]b?\d)_(p|mp|mf|f)_rr(\d)\.wav$', f)
+        # the library is named at written pitch (an octave above where a bass sounds): B1 here is a sounding B0
+        takes.append((f, midi_of(m.group(1)) - 12, ['p', 'mp', 'mf', 'f'].index(m.group(2)), int(m.group(3)) - 1))
+    # 4 takes where a groove repeats a note hardest (mf, f), 2 where it is quiet; 32 kHz like the standard set
+    keep = lambda layer, rr: rr < (4 if layer >= 2 else 2)
+    # each dynamic's velocity is set by its measured loudness (layers=None), so the engine's velocity curve meets
+    # the recordings where they are: a fixed quarter-split played soft notes 3 dB loud and hard ones 1.7 dB quiet
+    return dict(id='bass', takes=[t for t in takes if keep(t[2], t[3])], sr=32000, ch=1, floor_db=-50, longest=3.2,
+                layers=None, kbps=112,
+                attribution='Black And Blue Basses by Karoryfer Samples ("darkblack", fingered), CC0: every note from B0 to E4, four dynamics, up to four takes.',
+                source='https://github.com/sfzinstruments/karoryfer.black-and-blue-basses', license='CC0-1.0')
+
+
+def upright():
+    takes = []
+    for f in sorted(glob.glob(f'{LIB}/pizz/pizz_*.wav')):
+        m = re.search(r'pizz_([a-g]b?\d)_(p|m|f)([a-d])\.wav$', f)
+        if m:  # named at sounding pitch (C1 is 32.7 Hz, measured)
+            takes.append((f, midi_of(m.group(1)), ['p', 'm', 'f'].index(m.group(2)), 'abcd'.index(m.group(3))))
+    # every take (up to four per note and dynamic): a walking line repeats notes, and a real bass never plays one twice
+    return dict(id='upright', std='bass', takes=takes, sr=32000, ch=1, floor_db=-50, longest=3.5, layers=None, kbps=112,
+                attribution='Double bass by D. Smolken (a 1958 Otto Rubner, pizzicato), CC0: eleven notes from C1 to A3, three dynamics, up to four takes.',
+                source='https://github.com/sfzinstruments/dsmolken.double-bass', license='CC0-1.0')
+
+
+def pick():
+    takes = []
+    for f in sorted(glob.glob(f'{LIB}/sustain/*.wav')):
+        m = re.search(r'/([a-g]b?\d)_(pp|p|f|ff)_rr(\d)\.wav$', f)
+        if m:  # named at written pitch, an octave above where a bass sounds, as Black And Blue is (e2 is 41 Hz, measured)
+            takes.append((f, midi_of(m.group(1)) - 12, ['pp', 'p', 'f', 'ff'].index(m.group(2)), int(m.group(3)) - 1))
+    # four takes where a riff repeats a note hardest (f, ff), two at p (a riff at middling strength plays that one), one
+    # at pp; 2.4 s and 64 kbps mono (a riff's notes are short, and the artifact holds 256 MiB in all: it had 8.9 free
+    # when this was built)
+    keep = lambda layer, rr: rr < (4, 4, 2, 1)[3 - layer]
+    return dict(id='pick', std='bass', takes=[t for t in takes if keep(t[2], t[3])], sr=32000, ch=1, floor_db=-50, longest=2.4, layers=None, kbps=64,
+                attribution='Growlybass by Karoryfer Samples (a Squier Jazz Bass, roundwound strings, recorded direct), CC0: every third semitone from C sharp 1 to E flat 4, four dynamics, up to four takes.',
+                source='https://github.com/sfzinstruments/karoryfer.growlybass', license='CC0-1.0')
+
+
+def piano():
+    takes = []
+    for f in sorted(glob.glob(f'{LIB}/Samples/*.flac')):
+        m = re.search(r'/([A-G]#?\d)v(\d+)\.flac$', f)
+        if m:
+            takes.append((f, midi_of(m.group(1)), int(m.group(2)) - 1, 0))
+    # 16 dynamics: six of them (4, 8, 10, 12, 14, 16 of 16) keep the shading where a band's keys play, at a weight a
+    # desktop holds alongside the other studio sets (about 140 MB decoded); the engine's velocity filter shades between
+    kept = [t for t in takes if t[2] + 1 in (4, 8, 10, 12, 14, 16)]
+    lay = sorted(set(t[2] for t in kept))
+    kept = [(f, r, lay.index(l), rr) for f, r, l, rr in kept]
+    # tune off: a piano is stretch-tuned on purpose (its top octaves sharp, its bottom flat); as the standard set
+    return dict(id='piano', takes=kept, sr=44100, ch=2, floor_db=-50, longest=5.5,
+                layers=None, kbps=160, tune=False,
+                attribution='Salamander Grand Piano V3 by Alexander Holm (Yamaha C5), CC BY 3.0: every third semitone, six of its 16 dynamics, stereo, from the 48 kHz 24-bit masters.',
+                source='https://github.com/sfzinstruments/SalamanderGrandPiano', license='CC-BY-3.0')
+
+
+def ep():
+    takes = []
+    for f in sorted(glob.glob(f'{LIB}/jRhodes3d-mono/*.flac')):
+        m = re.search(r'/A_(\d+)__([A-G]#?\d)_(\d)\.flac$', f)
+        if m:
+            takes.append((f, int(m.group(1)), 5 - int(m.group(3)), 0))  # _5 is the softest, _1 the hardest
+    # each file is normalised, so the dynamics differ in tone and not in level: one loudness curve (v = 1, as the
+    # standard set), and each dynamic takes the velocities between the library's own crossfade midpoints
+    return dict(id='ep', takes=takes, sr=44100, ch=1, floor_db=-54, longest=8.0,
+                layers=[1.0] * 5, edges=[0.0, 0.335, 0.571, 0.74, 0.878, 1.01], even_layers=True, kbps=128,
+                attribution='jRhodes3d by Jeff Learman (1977 Rhodes Mark I Stage 73), CC BY 4.0 (the samples): full-length recordings, five dynamics. https://github.com/sfzinstruments/jlearman.jRhodes3d',
+                source='https://github.com/sfzinstruments/jlearman.jRhodes3d', license='CC-BY-4.0')
+
+
+K = {'bass': bass, 'piano': piano, 'ep': ep, 'upright': upright, 'pick': pick}[kind]()
+SR, CH = K['sr'], K['ch']
+std = json.load(open(f'{APP}/inst/{K.get("std", K["id"])}.json'))  # the set it is levelled against
+LO, HI = min(z['lo'] for z in std['zones']), max(z['hi'] for z in std['zones'])
+
+
+def dec(f, sr=SR, ch=CH):
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-i', f, '-f', 'f32le', '-ac', str(ch), '-ar', str(sr), '-'], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, dtype=np.float32).reshape(-1, ch).copy()
+
+
+def cents_off(x, midi):
+    mono = x.mean(axis=1) if x.ndim > 1 else x
+    f0 = 440 * 2 ** ((midi - 69) / 12)
+    seg = mono[int(0.25 * SR):int(1.25 * SR)].astype(np.float64)
+    if len(seg) < int(0.5 * SR):
+        seg = mono[int(0.05 * SR):int(0.55 * SR)].astype(np.float64)
+    if len(seg) < int(0.3 * SR):
+        return None
+    seg = seg * np.hanning(len(seg))
+    n = 1 << 21
+    S = np.abs(np.fft.rfft(seg, n)); fr = np.fft.rfftfreq(n, 1 / SR)
+    num = den = 0.0
+    for k in (1, 2, 3, 4):
+        if k * f0 > SR / 2 - 200:
+            break
+        lo, hi = np.searchsorted(fr, k * f0 * 0.975), np.searchsorted(fr, k * f0 * 1.025)
+        i = lo + int(np.argmax(S[lo:hi]))
+        if i <= lo or i >= hi - 1:
+            continue
+        y0, y1, y2 = np.log(S[i - 1] + 1e-20), np.log(S[i] + 1e-20), np.log(S[i + 1] + 1e-20)
+        d = 0.5 * (y0 - y2) / (y0 - 2 * y1 + y2) if (y0 - 2 * y1 + y2) != 0 else 0.0
+        f = (i + max(-0.5, min(0.5, d))) * SR / n
+        w = S[i] / (k ** 0.5)  # the low partials, where inharmonicity is least, count for more
+        num += w * 1200 * np.log2(f / (k * f0)); den += w
+    return float(num / den) if den > 0 else None
+
+
+def cut(x):
+    a = np.abs(x).max(axis=1)
+    pk = float(a.max())
+    on = int(np.argmax(a > 0.05 * pk))
+    start = max(0, on - int(0.003 * SR))
+    y = x[start:start + int(K['longest'] * SR)].copy()
+    w = int(0.02 * SR)
+    env = np.sqrt(np.convolve((y.astype(np.float64) ** 2).mean(axis=1), np.ones(w) / w, 'same'))
+    floor = env.max() * 10 ** (K['floor_db'] / 20)
+    below = np.nonzero(env[int(0.2 * SR):] < floor)[0]
+    end = len(y) if not len(below) else int(0.2 * SR) + int(below[0])
+    end = max(int(0.6 * SR), min(len(y), end + int(0.05 * SR)))
+    y = y[:end]
+    f = min(int(0.05 * SR), len(y) // 4)
+    y[-f:] *= np.linspace(1, 0, f, dtype=np.float32)[:, None]
+    return y
+
+
+# ---------------------------------------------------------------- the recordings
+takes = K['takes']
+nl = 1 + max(t[2] for t in takes)
+decoded = {}
+for f, root, layer, rr in takes:
+    decoded[f] = cut(dec(f))
+# a library whose every file is normalised (even_layers): each dynamic brought to one loudness (median RMS of its
+# first half-second), so velocity alone sets the level, as the standard set's single layer does; its timbre still moves
+if K.get('even_layers'):
+    lr = {}
+    for f, r, l, rr in takes:
+        lr.setdefault(l, []).append(float(np.sqrt(np.mean(decoded[f][:int(0.5 * SR)] ** 2))))
+    ref = float(np.median([np.median(v) for v in lr.values()]))
+    for f, r, l, rr in takes:
+        decoded[f] = decoded[f] * (ref / float(np.median(lr[l])))
+    print('dynamics brought level by', ', '.join(f'{20 * np.log10(ref / np.median(lr[l])):+.1f}' for l in sorted(lr)), 'dB')
+# one gain: the loudest recording of the set at 0.89 (about -1 dB), before the match to the standard set
+pk = max(float(np.abs(y).max()) for y in decoded.values())
+G = 0.89 / pk
+# velocity windows: each dynamic's top at its loudness (median RMS of its first half-second, relative to the loudest)
+if K['layers'] is None:
+    lr = []
+    for l in range(nl):
+        v = [np.sqrt(np.mean(decoded[f][:int(0.5 * SR)] ** 2)) for f, r, ll, rr in takes if ll == l]
+        lr.append(float(np.median(v)))
+    top = [min(1.0, (x / lr[-1]) ** (1 / 1.35)) for x in lr]  # the engine's gain goes as (vel / v) ^ 1.35
+    K['layers'] = [round(t, 4) for t in top]
+tops = K['layers']
+edges = K.get('edges') or [0.0] + [round((tops[i] + tops[i + 1]) / 2, 4) for i in range(nl - 1)] + [1.01]
+roots = sorted(set(t[1] for t in takes))
+reach = {}
+for r in roots:
+    keys = [k for k in range(min(LO, roots[0]), max(HI, roots[-1]) + 1) if min(roots, key=lambda q: (abs(q - k), q)) == r]
+    reach[r] = (keys[0], keys[-1])
+
+PART = int(200 * SR)
+parts, zones = [], []
+
+
+def new_part():
+    p = np.zeros((8192, CH), np.float32); p[MARK, :] = 0.8435
+    return [p]
+
+
+cur, cur_len = new_part(), 8192
+unsure = 0
+for f, root, layer, rr in sorted(takes, key=lambda t: (t[1], t[2], t[3])):
+    y = decoded[f] * G
+    y = np.clip(y, -0.98, 0.98).astype(np.float32)
+    c = cents_off(y, root) if K.get('tune', True) else 0.0
+    if c is None:
+        unsure += 1
+    if cur_len + len(y) + GAP > PART:
+        parts.append(np.concatenate(cur)); cur, cur_len = new_part(), 8192
+    z = {'lo': reach[root][0], 'hi': reach[root][1], 'root': root, 'v': tops[layer], 'vlo': edges[layer], 'vhi': edges[layer + 1],
+         'part': len(parts), 'start': cur_len, 'len': len(y), 'tune': None if c is None else round(-c, 2)}
+    if any(t[3] for t in takes):
+        z['rr'] = rr
+    zones.append(z)
+    cur += [y, np.zeros((GAP, CH), np.float32)]; cur_len += len(y) + GAP
+parts.append(np.concatenate(cur))
+for z in zones:
+    if z['tune'] is None:
+        near = [q['tune'] for q in zones if q['tune'] is not None and abs(q['root'] - z['root']) <= 2]
+        z['tune'] = round(float(np.median(near)), 2) if near else 0.0
+
+files = []
+for i, p in enumerate(parts):
+    name = f'{K["id"]}-hd-{i}.mp3'
+    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', str(CH), '-i', '-', '-c:a', 'libmp3lame', '-b:a', f'{K["kbps"]}k', f'{APP}/inst/{name}'], input=p.tobytes(), check=True)
+    files.append({'file': name, 'frames': len(p)})
+for old in glob.glob(f'{APP}/inst/{K["id"]}-hd-*.mp3'):
+    if os.path.basename(old) not in [f['file'] for f in files]:
+        os.remove(old)
+meta = {'format': std['format'], 'version': std['version'], 'mark': MARK, 'channels': CH, 'layers': nl, 'rel': std['rel'],
+        'license': K['license'], 'name': K['id'], 'hd': True, 'sr': SR, 'parts': files, 'attribution': K['attribution'], 'source': K['source']}
+if std.get('gainDb') is not None or TRIM:
+    meta['gainDb'] = round((std.get('gainDb') or 0) + TRIM, 2)  # the trim rides on the map, so no recording clips
+meta['zones'] = zones
+json.dump(meta, open(f'{APP}/inst/{K["id"]}-hd.json', 'w'), separators=(',', ':'))
+
+
+# ---------------------------------------------------------------- against the standard set, as shipped
+def shipped(m):
+    out = []
+    for p in m['parts']:
+        x = dec(f"{APP}/inst/{p['file']}", m['sr'], m['channels']).mean(axis=1)
+        a = np.abs(x[m['mark'] - 3000:m['mark'] + 3000]); out.append((x, int(np.argmax(a)) - 3000))
+    return out
+
+
+def level(m, P, z, vel):
+    x, s = P[z['part']]
+    a = z['start'] + s + int(0.03 * m['sr']); b = a + int(0.5 * m['sr'])
+    g = min(6, (max(0.02, vel) / z['v']) ** 1.35) * 10 ** ((m.get('gainDb') or 0) / 20)
+    return 20 * np.log10(np.sqrt(np.mean(x[a:b] ** 2)) * g + 1e-9)
+
+
+def pick(m, key, vel):
+    c = [z for z in m['zones'] if z['lo'] <= key <= z['hi']]
+    w = [z for z in c if z.get('vlo') is not None and z['vlo'] <= vel < z['vhi']] or c
+    near = min(abs(z['root'] - key) for z in w)
+    w = [z for z in w if abs(z['root'] - key) == near]
+    return w[0] if w else None
+
+
+Ps, Ph = shipped(std), shipped(meta)
+d, dv = [], {}
+for key in range(max(LO, roots[0]), min(HI, roots[-1]) + 1, 3):
+    for vel in (0.35, 0.6, 0.85):
+        zs, zh = pick(std, key, vel), pick(meta, key, vel)
+        if zs and zh:
+            x = level(meta, Ph, zh, vel) - level(std, Ps, zs, vel)
+            d.append(x); dv.setdefault(vel, []).append(x)
+d = np.array(d)
+secs = sum(z['len'] for z in zones) / SR
+size = sum(os.path.getsize(f"{APP}/inst/{f['file']}") for f in files)
+print(f'{K["id"]}-hd: {len(zones)} recordings of {len(roots)} notes ({roots[0]}-{roots[-1]}), {nl} dynamics (tops {tops}), {len(files)} parts, '
+      f'{secs:.0f} s, {size / 1e6:.1f} MB ({secs * SR * 2 * CH / 1e6:.0f} MB decoded); standard: {len(std["zones"])} zones')
+print(f'pitch unmeasured on {unsure}; tune median {np.median([abs(z["tune"]) for z in zones]):.1f} cents, worst {max(abs(z["tune"]) for z in zones):.1f}')
+print(f'level against the standard set, same key and velocity ({len(d)} points): median {np.median(d):+.2f} dB, quartiles {np.percentile(d, 25):+.2f} to {np.percentile(d, 75):+.2f}')
+print('  by velocity: ' + ', '.join(f'{v}: {np.median(x):+.2f} dB' for v, x in sorted(dv.items())))

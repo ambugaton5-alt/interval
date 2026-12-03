@@ -1,0 +1,72 @@
+"""band watch v1: Call and answer listens for its band (partner.js: Voices.bandLevels, the run's bandWatch).
+
+    python3 -I band_watch.py <tests dir> <app dir>
+
+Chris reported a run with no backing track (Minor ii-V-i, jazz swing, 1 Dec 2026) that would not reproduce. The run now
+meters the band at the engine's output and where it joins the mix; two bars and a second of nothing while it is meant to
+play is noted (localStorage interval.diag), named (engine, route, nan) and repaired where it can be.
+
+  plays     the reported setting (Minor ii-V-i in E, jazz swing, Real playing) for 30 s: the band sounds at both
+            meters, nothing is noted (no false alarm), no page errors
+  route     the band's way to the mix cut mid-run: noted as "route" within 22 s and the band put straight to the output
+  engine    the band's engine silenced mid-run: noted as "engine", and after two repairs the run says so on its status line
+"""
+import json, os, socket, subprocess, sys, time
+tests, app = sys.argv[1], sys.argv[2]
+fails = []
+
+
+def check(name, ok, got=None):
+    print(('  ok   ' if ok else '  FAIL ') + name + ('' if ok else '  -> ' + json.dumps(got, default=str)[:400]))
+    if not ok: fails.append(name)
+
+
+s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1', '--directory', app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+time.sleep(0.8)
+from playwright.sync_api import sync_playwright
+errs = []
+DIAG = "()=>JSON.parse(localStorage.getItem('interval.diag')||'[]')"
+try:
+    with sync_playwright() as p:
+        def session(cut, secs):
+            b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--autoplay-policy=no-user-gesture-required'])
+            ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+            mem = {'partner': {'tune': 'minoriiv', 'roles': 'ask', 'vol': 0.95, 'inst': 'real', 'tonic': {'letter': 2, 'acc': 0}}}
+            ctx.add_init_script("try{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.tour','done');localStorage.setItem('interval.lit.governor','off');localStorage.setItem('interval.play.v1', %s)}catch(e){}" % json.dumps(json.dumps(mem)))
+            page = ctx.new_page(); page.on('pageerror', lambda e: errs.append(str(e)[:200]))
+            page.goto('http://127.0.0.1:%d/index.html#/practice' % port, wait_until='load'); page.wait_for_timeout(2500)
+            page.evaluate("()=>{const a=[...document.querySelectorAll('a,button')].find(x=>/call and answer/i.test(x.textContent)); a&&a.click()}"); page.wait_for_timeout(2000)
+            head = page.evaluate("()=>{const e=document.querySelector('.pa-tunebtn'); return e?e.textContent:''}")
+            page.evaluate("()=>{const b=document.querySelector('[data-k=\"pa-go\"]'); b&&b.click()}")
+            for i in range(160):
+                page.wait_for_timeout(250)
+                if page.evaluate("()=>{const B=window.IntervalBand; return !!(B&&B.transport&&B.transport.ctx&&B.transport.playing)}"): break
+            page.wait_for_timeout(9000)
+            lv = []
+            if cut == 'route': page.evaluate("()=>{const V=window.IVPartner.Voices; V.bandLevels(); V.__cut && V.__cut()}")
+            if cut == 'engine': page.evaluate("()=>{window.IVPartner.Voices.bandLevels(); window.IntervalBand.transport.node.disconnect()}")  # nothing leaves the engine
+            t0 = time.time()
+            while time.time() - t0 < secs:
+                page.wait_for_timeout(500); v = page.evaluate("()=>window.IVPartner.Voices.bandLevels()")
+                if v: lv.append(v)
+            out = {'head': head, 'lv': lv, 'diag': page.evaluate(DIAG), 'routed': page.evaluate("()=>!!window.IVPartner.Voices.bandLevels()"),
+                   'status': page.evaluate("()=>{const e=document.querySelector('.pa-stage .px-status, .px-status'); return e?e.textContent:''}"), 'playing': page.evaluate("()=>window.IntervalBand.transport.playing")}
+            b.close(); return out
+        A = session(None, 30)
+        R = session('route', 22)
+        E = session('engine', 55)
+finally:
+    srv.terminate()
+
+mx = [max(v[i] for v in A['lv'] if v[i] is not None) for i in (0, 1)] if A['lv'] else [-999, -999]
+loud = sum(1 for v in A['lv'] if v[1] is not None and v[1] > -70)
+check('plays: %s; the band sounds at the engine (%.0f dB at most) and at the mix (%.0f dB; %d of %d looks above -70); nothing noted' % (A['head'][:60], mx[0], mx[1], loud, len(A['lv'])),
+      'Minor ii' in A['head'] and 'E ' in A['head'] and mx[0] > -40 and mx[1] > -40 and loud >= len(A['lv']) * 0.8 and not A['diag'] and A['playing'], [mx, A['diag']])
+check('route: the way to the mix cut: noted as %s, the band put straight to the output (%s), still playing' % ([d['why'] for d in R['diag']], 'unrouted' if not R['routed'] else 'still routed'),
+      R['diag'] and R['diag'][0]['why'] == 'route' and not R['routed'] and R['playing'], R['diag'])
+check('engine: the engine silenced: noted as %s; the run says: %s' % ([d['why'] for d in E['diag']], E['status'][:90]),
+      len(E['diag']) >= 3 and all(d['why'] == 'engine' for d in E['diag']) and 'gone quiet' in E['status'], [E['diag'], E['status']])
+check('no page errors', not errs, errs[:4])
+print('FAIL' if fails else 'PASS', '(%d failed)' % len(fails) if fails else '')
+sys.exit(1 if fails else 0)

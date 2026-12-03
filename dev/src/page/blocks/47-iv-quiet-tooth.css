@@ -1,0 +1,4 @@
+
+/* quiet tooth v1: the tooth at half strength (dev/patches/99zg_quiet_tooth.py) */
+.iv:not([data-theme=dark]):not(#cp):not(#cq):not(#cr):not(#qt), .iv:not([data-theme=dark]) .udf:not(#cp):not(#cq):not(#cr):not(#qt), .iv:not([data-theme=dark]) .ivst:not(#cp):not(#cq):not(#cr):not(#qt), .iv:not([data-theme=dark]) .ivst-sheet:not(#cp):not(#cq):not(#cr):not(#qt), html:has(.iv:not([data-theme=dark])) .ivt-root:not(#cp):not(#cq):not(#cr):not(#qt){--cp-tooth:url("paper/tooth-day-q.png")}
+.iv[data-theme=dark]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt), .iv[data-theme=dark] .udf:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt), .iv[data-theme=dark] .ivst:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt), .iv[data-theme=dark] .ivst-sheet:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt), html:has(.iv[data-theme=dark]) .ivt-root:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt){--cp-tooth:url("paper/bp-tooth-night-q.png")}

@@ -1,0 +1,159 @@
+"""Morph v1: when a scene changes the notes on a neck that has not moved, cards travel, dissolve, leave and arrive;
+when it is over the neck is exactly what a snap would have drawn, and nothing is left behind.
+
+    python3 -I morph.py <tests dir> <app dir>
+
+For each case (phone, light theme) the same clicks run twice: once as shipped and once with morph off
+(html[data-morph=off], the switch the neck keeps for this test). Checks:
+  - settled: every card's id, classes, label, sub-label and position match the snap; no old faces (m-was), no label
+    copies (m-lab), no card left in the air (is-air), no inline transform-origin, no morph animation still running,
+    no shadow veil; the lit paper under the neck (the stretch on screen), rebuilt from scratch, is the snap's; and as
+    the cards landed it was no staler than the snap's (every shadow back once they land: one missing shows as ~5/255);
+  - while it runs (key down a semitone on the Modes neck, a transposition): cards are in the air and travelling
+    (translate keyframes), none of them lit, and all of them land within 600 ms;
+  - interrupted (three changes 60 ms apart): the same settled state as three snaps;
+  - a change that moves the neck itself (a new range) never morphs: no card goes into the air;
+  - reduced motion: nothing travels or scales (no translate or scale keyframes), and it still settles exactly.
+"""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; fails = []
+
+CLICK = r"""(lab)=>{ const els=[...document.querySelectorAll('button,[role=tab],[role=radio],a,[aria-label]')].filter(e=>e.getBoundingClientRect().width>0);
+  const txt=(e)=>[(e.getAttribute('aria-label')||'').trim(), (e.textContent||'').trim().replace(/\s+/g,' ')];
+  const menu=[...document.querySelectorAll('.iv-menu [role=menuitemradio], .iv-menu button')];
+  const mt=(e)=>(e.querySelector('.iv-menu-t')||e).textContent.trim().replace(/\s+/g,' ');
+  const el=els.find(e=>txt(e).includes(lab)) || menu.find(e=>mt(e)===lab) || els.find(e=>txt(e).some(x=>x.startsWith(lab))) || menu.find(e=>mt(e).startsWith(lab));
+  if(!el) return false; el.click(); return true; }"""  # iv-nav v1: a choice that moved into a toolbar menu is still one click
+SNAP = r"""()=>{ const out=[]; for (const L of document.querySelectorAll('.udf-board .udf-l-notes')) {
+  if (!L.closest('.udf-board').getBoundingClientRect().width) continue;
+  const rows=[...L.children].map(g=>{ const c=[...g.classList].filter(x=>!['udf-enter'].includes(x)).sort().join('.');
+    const kids=g.children; return [g.dataset.id||'-', c, g.dataset.label??'', kids[4]?kids[4].textContent:'', kids[5]?kids[5].textContent:'',
+      g.getAttribute('transform')||'', g.style.transformOrigin||''].join('|'); });
+  out.push(rows.sort().join('\n')); } return out; }"""
+LEFT = r"""()=>{ const n=(s)=>document.querySelectorAll(s).length;
+  const run=[...document.querySelectorAll('.udf-board .udf-l-notes')].flatMap(L=>L.getAnimations({subtree:true}))
+    .filter(a=>a.playState==='running' && (!a.animationName || a.animationName==='udf-pop'));
+  return {was:n('.udf-n.m-was'), lab:n('.udf-n > .m-lab'), air:n('.udf-n.is-air'), origin:[...document.querySelectorAll('.udf-n')].filter(g=>g.style.transformOrigin).length, running:run.length, veil:n('.ivl-veil')}; }"""
+PAPER = r"""()=>{ const c=[...document.querySelectorAll('canvas.ivl-under')].find(c=>c.getBoundingClientRect().width>0 && c.nextElementSibling && c.parentElement.querySelector('svg.udf-neck'));
+  if(!c) return null; const sc=c.closest('.udf-board').querySelector('.udf-scroller').getBoundingClientRect(), a=c.getBoundingClientRect(), k=c.width/a.width;
+  // only the stretch the scroller shows (the lit layer draws what is visible; the rest of its canvas is old paper)
+  const X0=Math.max(0,Math.floor((Math.max(sc.left,0)-a.left)*k)), X1=Math.min(c.width,Math.floor((Math.min(sc.right,innerWidth)-a.left)*k));
+  const x=c.getContext('2d'), W=X1-X0, Hh=c.height, d=x.getImageData(X0,0,W,Hh).data, G=24, out=[];
+  for(let gy=0;gy<12;gy++) for(let gx=0;gx<G;gx++){ let s=0,n=0; for(let y=Math.floor(gy*Hh/12);y<Math.floor((gy+1)*Hh/12);y+=2) for(let xx=Math.floor(gx*W/G);xx<Math.floor((gx+1)*W/G);xx+=2){const i=(y*W+xx)*4; s+=d[i]+d[i+1]+d[i+2]; n++;} out.push(n?s/n/3:0);} return out; }"""
+DURING = r"""()=>{ const air=[...document.querySelectorAll('.udf-n.is-air:not(.m-was)')];
+  const kf=air.flatMap(g=>g.getAnimations()).flatMap(a=>a.effect.getKeyframes());
+  return {air:air.length, travel:kf.some(k=>'translate' in k), lit:air.filter(g=>g.classList.contains('is-sounding')).length}; }"""
+SEEN = r"""()=>new Promise(r=>{let n=0,hit=0; const f=()=>{ if(document.querySelector('.udf-n.is-air, .udf-n.m-was, .udf-n > .m-lab')) hit=1; if(++n<12 && !hit) requestAnimationFrame(f); else r(hit);}; requestAnimationFrame(f);})"""
+KEYS = r"""()=>{ const kf=[...document.querySelectorAll('.udf-board .udf-l-notes')].flatMap(L=>L.getAnimations({subtree:true}))
+  .filter(a=>!a.animationName).flatMap(a=>a.effect.getKeyframes());
+  return {n:kf.length, travel:kf.filter(k=>'translate' in k).length, scale:kf.filter(k=>'scale' in k && k.scale!=='1').length}; }"""
+
+CASES = [
+    ("key change (transposition)", "#/fretboard/modes", ["On the neck", "Key up a semitone"], [["Key down a semitone"]]),
+    ("chord change (dissolves)", "#/fretboard/chords", [], [["iiDm"], ["VG"]]),
+    ("voice leading (pairs, arrivals, departures)", "#/fretboard/chords", ["Voice leading"], [["iiDm"], ["VG"], ["IVF"]]),
+    ("interval change (slides)", "#/fretboard/intervals", [], [["P4"], ["m2"], ["Everywhere"]]),
+    ("labels (Degrees, Notes)", "#/fretboard/map", [], [["Degrees"], ["Notes"]]),
+    ("shape filter (leaving, arriving)", "#/fretboard/shapes", [], [["Pentatonic"], ["Scale"], ["Degrees"]]),
+    ("interrupted key changes", "#/fretboard/modes", ["On the neck"], [["Key up a semitone", "Key up a semitone", "Key down a semitone"]]),
+    ("interrupted chord changes", "#/fretboard/chords", ["Voice leading"], [["iiDm", "VG", "viAm"]]),
+]
+
+
+def same(A, B):
+    """Equal boards, card for card; positions to half a pixel (a neck that zooms to fit lands where its frame
+    timing lets it, a hair either way, morph or not)."""
+    import re
+    if len(A) != len(B): return False, ["board count"]
+    why = []
+    for a, b in zip(A, B):
+        ra, rb = a.split("\n"), b.split("\n")
+        if len(ra) != len(rb): why.append(f"{len(ra)} vs {len(rb)} cards"); continue
+        for x, y in zip(ra, rb):
+            px, py = x.split("|"), y.split("|")
+            nx = [float(v) for v in re.findall(r"-?[\d.]+", px[5])]; ny = [float(v) for v in re.findall(r"-?[\d.]+", py[5])]
+            if px[:5] + px[6:] != py[:5] + py[6:] or len(nx) != len(ny) or any(abs(u - v) > 0.5 for u, v in zip(nx, ny)): why.append((x, y))
+    return not why, why
+
+
+def check(cond, what):
+    print(f"  {'ok  ' if cond else 'FAIL'} {what}")
+    if not cond: fails.append(what)
+
+
+def play(b, route, pre, steps, off=False, reduce=False, probe=None):
+    ctx = H.phone(b, app)
+    page = ctx.new_page()
+    if reduce: page.emulate_media(reduced_motion="reduce")
+    page.goto(H.BASE + "index.html" + route, wait_until="load"); page.wait_for_timeout(2600)
+    if off: page.evaluate("()=>{document.documentElement.dataset.morph='off'}")
+    for l in pre:
+        assert page.evaluate(CLICK, l), l
+        page.wait_for_timeout(1500)
+    page.evaluate("()=>{const b=[...document.querySelectorAll('.udf-board')].find(b=>b.getBoundingClientRect().width>0 && b.querySelector('.udf-l-notes g.udf-n')); b && b.scrollIntoView({block:'center'})}")
+    page.wait_for_timeout(700)
+    out = {"seen": 0}
+    for group in steps:
+        for j, l in enumerate(group):
+            assert page.evaluate(CLICK, l), l
+            if j < len(group) - 1: page.wait_for_timeout(60)
+        if probe: out.update(probe(page))
+        else: out["seen"] += page.evaluate(SEEN)
+        page.wait_for_timeout(1300)
+    out["snap"] = page.evaluate(SNAP); out["left"] = page.evaluate(LEFT); out["paper"] = page.evaluate(PAPER)
+    # measure the paper again from scratch: every card re-read and the shadow field rebuilt from nothing (the lit
+    # layer's incremental rebuild can drift from a full one after quick changes, morph or not: CHANGELOG, 30 Nov 2026)
+    page.evaluate("()=>window.IntervalLit && window.IntervalLit.rebuild && window.IntervalLit.rebuild()")
+    page.wait_for_timeout(800); out["paper1"] = page.evaluate(PAPER)
+    ctx.close()
+    return out
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    for name, route, pre, steps in CASES:
+        print(name)
+        m = play(b, route, pre, steps); s = play(b, route, pre, steps, off=True)
+        check(m["seen"] >= 1 and s["seen"] == 0, f"{name}: it morphed ({m['seen']} of {len(steps)} changes), and not when off")
+        ok, why = same(m["snap"], s["snap"])
+        check(ok and any(m["snap"]), f"{name}: settled cards match the snap ({sum(x.count(chr(10)) + 1 for x in m['snap'])} cards)")
+        if not ok: print("     differ:", why[:6])
+        L = m["left"]
+        check(L == {"was": 0, "lab": 0, "air": 0, "origin": 0, "running": 0, "veil": 0}, f"{name}: nothing left behind {L}")
+        if m["paper"] and s["paper"]:
+            dx = lambda a, c: max(abs(u - v) for u, v in zip(a, c))
+            check(dx(m["paper1"], s["paper1"]) < 0.5, f"{name}: re-read from scratch, the lit paper is the snap's ({dx(m['paper1'], s['paper1']):.2f}/255)")
+            sm, ss = dx(m["paper"], m["paper1"]), dx(s["paper"], s["paper1"])
+            check(sm <= ss + 1.5, f"{name}: as it landed, every shadow was back (no staler than a snap: {sm:.2f} vs {ss:.2f}/255)")
+        else: check(False, f"{name}: the lit paper is there to read")
+
+    print("while it runs")
+    def during(page):
+        page.wait_for_timeout(90); d = page.evaluate(DURING)
+        page.wait_for_timeout(600 - 90); d["after"] = page.evaluate(LEFT)["air"]
+        return {"during": d}
+    m = play(b, "#/fretboard/modes", ["On the neck", "Key up a semitone"], [["Key down a semitone"]], probe=during)
+    d = m["during"]
+    check(d["air"] >= 20 and d["travel"], f"cards are in the air and travelling mid-change ({d['air']} in the air)")
+    check(d["lit"] == 0, "nothing travelling is lit (light is sound only)")
+    check(d["after"] == 0, "everything has landed 600 ms after the change")
+
+    print("the neck itself moves")
+    def geo(page):
+        seen = page.evaluate("""()=>new Promise(r=>{let n=0,mx=0; const f=()=>{mx=Math.max(mx,document.querySelectorAll('.udf-n.is-air').length); if(++n<30) requestAnimationFrame(f); else r(mx);}; requestAnimationFrame(f);})""")
+        return {"geo": seen}
+    m = play(b, "#/fretboard/shapes", [], [["A shape, frets 2"]], probe=geo)
+    check(m["geo"] == 0, f"a new range snaps: no card goes into the air ({m['geo']})")
+
+    print("reduced motion")
+    def keys(page):
+        page.wait_for_timeout(40); return {"keys": page.evaluate(KEYS)}
+    m = play(b, "#/fretboard/modes", ["On the neck", "Key up a semitone"], [["Key down a semitone"]], reduce=True, probe=keys)
+    s = play(b, "#/fretboard/modes", ["On the neck", "Key up a semitone"], [["Key down a semitone"]], reduce=True, off=True)
+    k = m["keys"]
+    check(k["n"] > 0 and k["travel"] == 0 and k["scale"] == 0, f"dissolves only: nothing travels or scales {k}")
+    check(same(m["snap"], s["snap"])[0], "and it settles exactly as a snap")
+    b.close()
+print("MORPH", "PASS" if not fails else "FAIL")

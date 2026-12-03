@@ -1,0 +1,31 @@
+"""Frame timing during playback, phone viewport. python3 -I perf.py <tests_dir> <build> [label]"""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+CASES = [("#/fretboard", "^play scale"), ("#/jam", "^play$")]
+out = {}
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    for route, btn in CASES:
+        ctx = H.phone(b, app, H.FRAMES)
+        page = ctx.new_page()
+        page.goto(H.BASE + "index.html" + route, wait_until="load"); page.wait_for_timeout(4000)
+        page.evaluate(H.RESET); page.wait_for_timeout(3000); idle = page.evaluate(H.STAT)
+        page.evaluate(H.RESET)
+        hit = page.evaluate(f"""()=>{{const re=new RegExp({json.dumps(btn)},'i');const b=[...document.querySelectorAll('button')].find(b=>b.getBoundingClientRect().width>0&&re.test((b.getAttribute('aria-label')||b.textContent).trim())); if(!b) return null; b.click(); return (b.getAttribute('aria-label')||b.textContent).trim()}}""")
+        page.wait_for_timeout(6000)
+        play = page.evaluate(H.STAT)
+        # tap notes on the neck: 8 taps, 250 ms apart
+        page.evaluate(H.RESET)
+        box = page.evaluate("""()=>{const s=document.querySelector('.udf-board .udf-scroller'); if(!s) return null; const r=s.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}}""")
+        if box:
+            for i in range(8):
+                page.touchscreen.tap(box["x"] + box["w"] * (0.25 + 0.07 * i), box["y"] + box["h"] * (0.2 + 0.08 * (i % 6)))
+                page.wait_for_timeout(250)
+            page.wait_for_timeout(1500)
+        taps = page.evaluate(H.STAT)
+        out[route] = {"clicked": hit, "idle": idle, "playback": play, "taps": taps}
+        ctx.close()
+    b.close()
+print(json.dumps(out, indent=1))

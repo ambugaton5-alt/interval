@@ -1,0 +1,179 @@
+"""Bake Interval's paper light: the same path tracer as trace.py, run on one sheet at a time.
+
+For each depth level and shape it renders the desk around a sheet (or inside a cut), with and without the sheet, and
+keeps the ratio: how much of the window and the sky the sheet takes away from the paper around it. That ratio becomes
+a 9-slice sprite (black with alpha), drawn with border-image around any element of that shape, at any size.
+It also bakes the paper's tooth: a seamless tile of fibre, formation and micro-relief lit by the same window.
+
+python3 bake.py <out_dir>
+"""
+import sys, os, json
+import numpy as np
+from PIL import Image
+
+OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
+S = 2                                   # sprites are baked at 2x
+rng = np.random.default_rng(11)
+
+LIGHTS = {
+    # window: direction toward the light (x right, y down, z up), cone half-angle, window and sky weights
+    "day": dict(L=np.array([-0.45, -0.55, 0.58]), cone=np.radians(17), sun=1.0, sky=0.58, trans=0.15, bounce=0.17),
+    "night": dict(L=np.array([-0.55, -0.68, 0.30]), cone=np.radians(11), sun=1.5, sky=0.16, trans=0.12, bounce=0.17),
+}
+STEPS = np.array([0.5, 1.0, 1.6, 2.3, 3.1, 4.0, 5.1, 6.4, 8.0, 10, 12.5, 15.5, 19, 24, 30, 38, 48, 60])
+
+def sd_rrect(X, Y, cx, cy, hw, hh, r):
+    qx, qy = np.abs(X - cx) - (hw - r), np.abs(Y - cy) - (hh - r)
+    return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
+
+def cone_dirs(axis, half, n):
+    a = axis / np.linalg.norm(axis)
+    t = np.cross(a, [0, 0, 1.0]); t /= np.linalg.norm(t); b = np.cross(a, t)
+    k = int(np.sqrt(n)); out = []
+    for i in range(k):
+        for j in range(k):
+            u = (i + rng.random()) / k; v = (j + rng.random()) / k
+            cosr = 1 - u * (1 - np.cos(half)); sinr = np.sqrt(1 - cosr ** 2); ph = 2 * np.pi * v
+            out.append(a * cosr + t * sinr * np.cos(ph) + b * sinr * np.sin(ph))
+    return np.array(out)
+
+def sky_dirs(n):
+    k = int(np.sqrt(n)); out = []
+    for i in range(k):
+        for j in range(k):
+            u = (i + rng.random()) / k; v = (j + rng.random()) / k
+            r = np.sqrt(u); ph = 2 * np.pi * v
+            out.append([r * np.cos(ph), r * np.sin(ph), np.sqrt(max(0.0, 1 - u))])
+    return np.array(out)
+
+def bil(A, x, y):
+    Hh, W = A.shape
+    x = np.clip(x, 0, W - 1.001); y = np.clip(y, 0, Hh - 1.001)
+    x0 = x.astype(np.int32); y0 = y.astype(np.int32); fx = x - x0; fy = y - y0
+    return A[y0, x0] * (1 - fx) * (1 - fy) + A[y0, x0 + 1] * fx * (1 - fy) + A[y0 + 1, x0] * (1 - fx) * fy + A[y0 + 1, x0 + 1] * fx * fy
+
+def irradiance(Hf, light, nsun=36, nsky=64):
+    """Window + sky irradiance on every pixel of a height field (heights in css px, grid at S px per css px)."""
+    Hh, W = Hf.shape
+    Yi, Xi = np.mgrid[0:Hh, 0:W].astype(np.float32)
+    L = light["L"] / np.linalg.norm(light["L"])
+    def vis(d, tr):
+        dxy = np.hypot(d[0], d[1]); ux, uy = d[0] / dxy, d[1] / dxy; tan = d[2] / dxy
+        out = np.ones((Hh, W), np.float32); hit = np.zeros((Hh, W), bool)
+        for s in STEPS:
+            rz = Hf + s * tan + 0.1
+            if rz.min() > Hf.max(): break
+            hq = bil(Hf, Xi + ux * s * S, Yi + uy * s * S)
+            new = (hq > rz) & ~hit
+            out[new] = tr; hit |= new
+        return out
+    sun = np.zeros((Hh, W), np.float32)
+    for d in cone_dirs(L, light["cone"], nsun): sun += vis(d, light["trans"])
+    sun /= nsun
+    sky = np.zeros((Hh, W), np.float32)
+    for d in sky_dirs(nsky): sky += vis(d, light["bounce"] + 0.5 * light["trans"])
+    sky /= nsky
+    return light["sun"] * L[2] * sun + light["sky"] * sky
+
+def bake_outset(name, r, z, margin, light_name, core=24):
+    """A sheet at height z (radius r) on the desk: the shadow ring around it, outset by margin."""
+    light = LIGHTS[light_name]
+    w = h = 2 * r + core
+    W = H = w + 2 * margin
+    X, Y = np.meshgrid((np.arange(W * S) + 0.5) / S, (np.arange(H * S) + 0.5) / S)
+    d = sd_rrect(X, Y, W / 2, H / 2, w / 2, h / 2, r)
+    cov = np.clip(0.5 - d * S, 0, 1)
+    Hf = (z * cov).astype(np.float32)
+    E = irradiance(Hf, light)
+    E0 = irradiance(np.zeros_like(Hf), light, 4, 16).mean()
+    m = np.clip(E / E0, 0, 1)
+    alpha = (1 - m) * (1 - cov)                         # only where the sheet is not
+    img = np.zeros((H * S, W * S, 4), np.uint8)
+    img[..., 0:3] = np.array([16, 13, 10], np.uint8)    # a warm black: paper shadows are never blue-black by day
+    if light_name == "night": img[..., 0:3] = np.array([4, 3, 2], np.uint8)
+    img[..., 3] = np.clip(alpha * 255 + 0.5, 0, 255).astype(np.uint8)
+    Image.fromarray(img, "RGBA").save(os.path.join(OUT, f"{name}-{light_name}.png"), optimize=True)
+    return dict(file=f"{name}-{light_name}.png", slice=margin + r + 2, outset=margin, size=W)
+
+def bake_inset(name, r, depth, ring, light_name, core=40):
+    """A cut of depth `depth` (radius r) in the page: the shadow its walls throw on the floor, inside a ring."""
+    light = LIGHTS[light_name]
+    w = h = 2 * max(r, ring) + core
+    pad = 6
+    W = H = w + 2 * pad
+    X, Y = np.meshgrid((np.arange(W * S) + 0.5) / S, (np.arange(H * S) + 0.5) / S)
+    d = sd_rrect(X, Y, W / 2, H / 2, w / 2, h / 2, r)
+    cov = np.clip(0.5 - d * S, 0, 1)
+    Hf = (-depth * cov).astype(np.float32)
+    E = irradiance(Hf, light)
+    E0 = irradiance(np.full_like(Hf, -depth), light, 4, 16).mean()
+    m = np.clip(E / E0, 0, 1)
+    alpha = (1 - m) * cov
+    # the far walls catch the window: a lit cut face, one css px wide, along the lower and right edges
+    gy, gx = np.gradient(Hf)
+    L = light["L"]; Lxy = L[:2] / np.linalg.norm(L[:2])
+    face = np.clip((gx * Lxy[0] + gy * Lxy[1]) / (np.hypot(gx, gy) + 1e-6), 0, 1) * np.clip(np.hypot(gx, gy) / (depth / S * 0.8), 0, 1)
+    img = np.zeros((H * S, W * S, 4), np.uint8)
+    rgb = np.where(face[..., None] > 0.05, np.array([255, 253, 248]), np.array([16, 13, 10] if light_name == "day" else [4, 3, 2]))
+    a = np.maximum(alpha, face * (0.55 if light_name == "day" else 0.12))
+    img[..., 0:3] = rgb.astype(np.uint8)
+    img[..., 3] = np.clip(a * 255 + 0.5, 0, 255).astype(np.uint8)
+    img = img[pad * S:(pad + w) * S, pad * S:(pad + w) * S]   # the element's own box
+    Image.fromarray(img, "RGBA").save(os.path.join(OUT, f"{name}-{light_name}.png"), optimize=True)
+    return dict(file=f"{name}-{light_name}.png", slice=max(r, ring) + 1, size=w)
+
+def tooth(light_name, size=480):
+    """Seamless paper: formation, fibres and micro-tooth, lit by the window; a soft-light tile around mid-grey."""
+    L = LIGHTS[light_name]["L"]; L = L / np.linalg.norm(L)
+    N = size * 2
+    def wrapblur(a, k):
+        for _ in range(3):
+            c = np.cumsum(np.pad(a, ((0, 0), (k, k)), mode="wrap"), 1); a = (c[:, 2 * k:] - c[:, :-2 * k]) / (2 * k)
+            c = np.cumsum(np.pad(a, ((k, k), (0, 0)), mode="wrap"), 0); a = (c[2 * k:] - c[:-2 * k]) / (2 * k)
+        return a
+    def noise(k):
+        n = wrapblur(rng.standard_normal((N, N)).astype(np.float32), k)
+        return n / (n.std() + 1e-6)
+    formation = noise(40) * 0.6 + noise(14) * 0.4
+    grain = noise(1)
+    fib = np.zeros((N, N), np.float32)
+    nf = N * N // 70
+    x0 = rng.random(nf) * N; y0 = rng.random(nf) * N; ang = rng.random(nf) * np.pi; ln = 8 + rng.random(nf) * 30
+    amp = rng.choice([-1.0, 1.0], nf) * (0.4 + rng.random(nf))
+    for t in np.linspace(0, 1, 16):
+        bend = 0.22 * np.sin(t * np.pi)
+        xs = (x0 + np.cos(ang + bend) * ln * t).astype(int) % N
+        ys = (y0 + np.sin(ang + bend) * ln * t).astype(int) % N
+        np.add.at(fib, (ys, xs), amp)
+    fib = wrapblur(fib, 1); fib /= fib.std() + 1e-6
+    relief = 0.55 * grain + 0.35 * fib + 0.25 * formation
+    gy, gx = np.gradient(relief)
+    k = 0.020 if light_name == "day" else 0.05
+    shade = k * (-(gx * L[0] + gy * L[1]) / max(L[2], 0.25))
+    var = 0.006 * formation + 0.0035 * grain + 0.007 * fib + shade
+    # soft-light around mid-grey: a value v brightens or darkens the stock by roughly 2*(v-0.5)*(stock term)
+    v = 0.5 + var * 2.2
+    img = (np.clip(v, 0, 1) * 255 + 0.5).astype(np.uint8)
+    img = Image.fromarray(img, "L").resize((size, size), Image.LANCZOS)
+    if light_name != "day":
+        # the night lamp is low, so its relief term runs hot; the tooth keeps the day's amplitude (std ~7 of 255),
+        # or black stock reads as leather (Chris: "the paper texture is way too rough")
+        a = np.asarray(img, float); a = 128 + (a - a.mean()) * (7.1 / max(a.std(), 1e-6))
+        img = Image.fromarray(np.clip(a + .5, 0, 255).astype(np.uint8), "L")
+    img.save(os.path.join(OUT, f"tooth-{light_name}.png"), optimize=True)
+
+if __name__ == "__main__":
+    manifest = {}
+    for ln in ("day", "night"):
+        manifest[f"key-{ln}"] = bake_outset("key", 10, 2.2, 14, ln)             # keys and buttons, radius 10
+        manifest[f"key-lift-{ln}"] = bake_outset("key-lift", 10, 6.5, 26, ln)   # a key lifted (hover, now playing)
+        manifest[f"card-{ln}"] = bake_outset("card", 12, 2.2, 14, ln)           # cards, radius 12
+        manifest[f"pill-{ln}"] = bake_outset("pill", 19, 2.2, 14, ln)           # pills and chips
+        manifest[f"tab-{ln}"] = bake_outset("tab", 12, 5.0, 22, ln)             # the place you are in
+        manifest[f"sheet-{ln}"] = bake_outset("sheet", 18, 16.0, 44, ln)        # sheets and panels, floating
+        manifest[f"well-{ln}"] = bake_inset("well", 10, 1.0, 10, ln)            # trays and fields cut in the page
+        manifest[f"well-pill-{ln}"] = bake_inset("well-pill", 19, 1.0, 19, ln)
+        manifest[f"window-{ln}"] = bake_inset("window", 12, 2.6, 16, ln)        # the neck's window
+        tooth(ln)
+        print("baked", ln)
+    json.dump(manifest, open(os.path.join(OUT, "manifest.json"), "w"), indent=1)
