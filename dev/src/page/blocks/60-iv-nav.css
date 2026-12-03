@@ -153,3 +153,11 @@ select.iv-native-hidden{position:absolute!important;width:1px!important;height:1
 .iv .iv-about > summary small { font-weight: 400; font-size: var(--iv-t-s); color: var(--iv-ink-3); }
 .iv .iv-about > summary::after { content: ""; width: 7px; height: 7px; margin: 0 6px 0 auto; border: solid var(--iv-ink-3); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translateY(-2px); }
 .iv .iv-about[open] > summary::after { transform: rotate(-135deg); }
+/* store v1: Settings > About > Your data (backup and restore) */
+.iv .iv-data .iv-data-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.iv .iv-data .iv-data-text { display: block; width: 100%; min-height: 76px; margin: 8px 0; padding: 10px 12px; font: inherit; font-size: var(--iv-t-s); color: var(--iv-ink); resize: vertical; }
+.iv .iv-data .iv-data-text[hidden] { display: none; }
+.iv .iv-data .iv-data-restore { margin: 10px 0 4px; border-top: 1px solid var(--iv-rule); }
+.iv .iv-data .iv-data-restore > summary { min-height: 44px; padding: 12px 0 4px; cursor: pointer; font-weight: 600; }
+.iv .iv-data .iv-data-undo { margin: 10px 0; padding: 4px 0 0 12px; border-left: 3px solid var(--fw-live, var(--iv-accent)); }
+.iv .iv-data .iv-data-said:empty { display: none; }

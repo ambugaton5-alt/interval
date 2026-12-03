@@ -58,7 +58,13 @@ CEILING = 1_850_000   # 30 Nov 2026: lab.js and sliderule.js on demand (Library 
 # counts' code and a credits line for the two data sets, and gives back two tuning tables nothing read, two passages
 # written twice in the fretboard script and fourteen CSS variables set twice: 1,350,766 -> 1,351,207 bytes (+441).
 # Computed the same way: Fretboard 2,068,642, Library 1,837,830, Jam 1,805,805. The ceilings stay.
-CEILINGS = {"#/fretboard": 2_069_000, "#/library": 1_838_000, "#/jam": 1_806_000}
+# store v1 (3 Dec 2026, first change made in the git repository): the backup, restore and undo (IntervalStore, the
+# page's first script) and Settings › About › Your data add 12,308 bytes to the page (1,351,233 -> 1,363,541), the same
+# on every entry point. The part that applies a staged restore has to run before anything reads storage, so it cannot
+# load late; the rest could, and is small enough that a second request would cost more than it saves. Every ceiling
+# rises 13 KB, once: 2.082, 1.851, 1.819 MB. The cold-start work (WP-005) is expected to take this back on the
+# Fretboard and the Library; ratchet down when it lands.
+CEILINGS = {"#/fretboard": 2_082_000, "#/library": 1_851_000, "#/jam": 1_819_000}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)

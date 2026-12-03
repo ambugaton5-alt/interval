@@ -4408,15 +4408,8 @@ function Ro(t, { places: e, content: n, ...o }) {
           ),
         ),
       ),
-      l(
-        "section",
-        { class: "iv-sheet-sec" },
-        l("h3", null, "Your data"),
-        l(
-          "p",
-          { class: "iv-note" },
-          "Everything stays on this device: your context, preferences, reading places and practice history. Nothing is sent anywhere.",
-        ),
+      /* store v1: Your data is where a backup leaves and returns (IntervalStore, blocks/00-iv-store.js) */
+      ivDataSection(
         W({
           k: "set-reset",
           label: "Restore defaults",
@@ -4440,6 +4433,180 @@ function Ro(t, { places: e, content: n, ...o }) {
   // a keyboard to use shortcuts with: a fine pointer that hovers (a phone has neither)
   function ivKeyboard() {
     return matchMedia("(hover: hover) and (pointer: fine)").matches;
+  }
+  /* store v1 (3 Dec 2026): Settings > About > Your data. A backup is one file (or one copied text) holding every
+     interval.* key; restoring one replaces the player's keys at the top of the next page load. The section keeps its
+     own nodes and never repaints the sheet while a restore is being chosen, so a pasted backup is not lost. */
+  function ivDataSection(...tail) {
+    const S = window.IntervalStore;
+    const day = (t) => {
+      const d = new Date(t);
+      return isNaN(d) ? "an unknown date" : d.toLocaleDateString(void 0, { day: "numeric", month: "short", year: "numeric" });
+    };
+    const head = [
+      l("h3", null, "Your data"),
+      l(
+        "p",
+        { class: "iv-note" },
+        "Everything stays on this device: your context, preferences, reading places and practice history. Nothing is sent anywhere, so a backup is the only second copy.",
+      ),
+    ];
+    if (!S) return l("section", { class: "iv-sheet-sec" }, head, tail);
+    const last = S.lastBackup();
+    const status = l("p", { class: "iv-note iv-data-status", "data-k": "data-status", role: "status" }, last ? `Last backup: ${day(last.at)}.` : "No backup yet.");
+    const keepNote = l("span", { class: "iv-data-keep" });
+    status.append(" ", keepNote);
+    const tell = (ok) => {
+      keepNote.textContent =
+        ok === !0
+          ? "This browser has agreed to keep your data."
+          : ok === !1
+            ? "This browser may clear data from a site it thinks you have stopped using, so keep a backup."
+            : "";
+    };
+    S.persisted().then(tell);
+    const said = l("p", { class: "iv-note iv-data-said", "data-k": "data-said", role: "status" });
+    const out = l("textarea", { class: "iv-data-text", "data-k": "data-out", rows: "3", readonly: !0, hidden: !0, "aria-label": "Your backup, to copy" });
+    const say = (t) => {
+      said.textContent = t;
+    };
+    const show = (t) => {
+      ((out.value = t), (out.hidden = !1), out.focus(), out.select());
+    };
+    const backup = async () => {
+      const t = S.exportText();
+      S.requestPersist().then((ok) => ok != null && tell(ok));
+      const r = await S.save(t, S.fileName());
+      if (r === "saved") {
+        (S.markBackedUp("file"), (status.firstChild.textContent = `Last backup: ${day(Date.now())}.`));
+        say("Backup saved. Keep the file somewhere other than this device.");
+      } else if (r === "unavailable") {
+        (await S.copy(t))
+          ? say("This view cannot save files, so the backup was copied instead. Paste it somewhere safe, or into Interval at its own address under Restore from a backup.")
+          : (show(t), say("This view cannot save files. Copy the text below and paste it somewhere safe."));
+      } else say("The backup was not saved.");
+    };
+    const copy = async () => {
+      const t = S.exportText();
+      (await S.copy(t))
+        ? say("Copied. It is only a backup once you have pasted it somewhere: a note, an email to yourself, or Interval at another address.")
+        : (show(t), say("Copying was blocked. Select the text below and copy it."));
+    };
+    let found = null;
+    const foundNote = l("p", { class: "iv-note", "data-k": "data-found", role: "status" });
+    const go = W({
+      k: "data-restore-go",
+      label: "Restore this backup",
+      disabled: !0,
+      onClick: () => {
+        if (!found) return;
+        S.stage(found.backup) ? location.reload() : (foundNote.textContent = "The restore could not start: this browser's storage is full or blocked. Nothing was changed.");
+      },
+    });
+    const look = (text) => {
+      const r = S.read(text);
+      found = r.ok ? r : null;
+      go.disabled = !r.ok;
+      if (!text.trim()) foundNote.textContent = "";
+      else if (!r.ok) foundNote.textContent = S.why(r.error);
+      else {
+        const m = r.summary;
+        foundNote.textContent =
+          `A backup from ${day(m.exportedAt)}` +
+          (m.holds.length ? `, holding ${m.holds.join(", ")}` : "") +
+          `. Restoring replaces what is saved on this device now; you can undo it afterwards.`;
+      }
+    };
+    const paste = l("textarea", {
+      class: "iv-data-text",
+      "data-k": "data-paste",
+      rows: "3",
+      placeholder: "Or paste a copied backup here",
+      "aria-label": "Paste a copied backup",
+      spellcheck: "false",
+      oninput: () => look(paste.value),
+    });
+    const file = l("input", {
+      type: "file",
+      accept: ".json,application/json,text/plain",
+      hidden: !0,
+      "data-k": "data-file-in",
+      onchange: async () => {
+        const f = file.files && file.files[0];
+        if (!f) return;
+        let t = "";
+        try {
+          t = f.size > 8388608 ? "x".repeat(8388609) : await f.text();
+        } catch (g) {}
+        ((paste.value = ""), look(t), (file.value = ""));
+      },
+    });
+    const undoInfo = S.undoInfo();
+    return l(
+      "section",
+      { class: "iv-sheet-sec iv-data" },
+      head,
+      status,
+      l(
+        "div",
+        { class: "iv-data-row" },
+        W({ k: "data-backup", label: "Back up to a file", kind: "is-small", onClick: backup }),
+        W({ k: "data-copy", label: "Copy backup", kind: "is-small is-quiet", onClick: copy }),
+      ),
+      said,
+      out,
+      l(
+        "details",
+        { class: "iv-data-restore", "data-k": "data-restore" },
+        l("summary", null, "Restore from a backup"),
+        l("div", { class: "iv-data-row" }, W({ k: "data-file", label: "Choose a backup file", kind: "is-small", onClick: () => file.click() }), file),
+        paste,
+        foundNote,
+        l("div", { class: "iv-data-row" }, go),
+      ),
+      undoInfo
+        ? l(
+            "div",
+            { class: "iv-data-undo", "data-k": "data-undo" },
+            l("p", { class: "iv-note" }, `A backup was restored on ${day(undoInfo.at)}. What was here before is being kept in case you want it back.`),
+            l(
+              "div",
+              { class: "iv-data-row" },
+              W({
+                k: "data-undo-go",
+                label: "Undo the restore",
+                kind: "is-small",
+                onClick: () => {
+                  S.undo() && location.reload();
+                },
+              }),
+              W({
+                k: "data-undo-keep",
+                label: "Keep the restore",
+                kind: "is-small is-quiet",
+                onClick: () => {
+                  (S.keep(), ct());
+                },
+              }),
+            ),
+          )
+        : null,
+      tail,
+    );
+  }
+  // store v1: a restore is applied before the page boots; this is its receipt
+  {
+    const g = window.IntervalStore && window.IntervalStore.result();
+    g &&
+      setTimeout(() => {
+        g.ok
+          ? Ie({
+              text: g.undone ? "Restore undone" : "Backup restored",
+              detail: g.undone ? "Your earlier progress is back." : "Your progress on this device is now the backup's. Undo is in Settings, under About Interval.",
+              ms: 12e3,
+            })
+          : Ie({ text: "The restore did not finish", detail: "Nothing was changed: this browser's storage is full or blocked.", ms: 12e3 });
+      }, 900);
   }
   i.onTransport((g) => {
     (jt(g), !!g?.playing != !!a.navLive && ((a.navLive = !!g?.playing), re()));

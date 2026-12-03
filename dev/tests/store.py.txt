@@ -1,0 +1,167 @@
+"""Store v1 (3 Dec 2026): a player's saved progress can leave as a backup and come back, exactly, and a bad backup
+changes nothing. Two halves:
+
+  1. The store alone (blocks/00-iv-store.js on an otherwise empty page of the same origin), so nothing else rewrites a
+     key: export holds every key; a restore replaces the player's keys and never touches device settings; undo puts
+     everything back; damaged, foreign, newer and hostile backups are refused; a storage failure half-way rolls back.
+  2. The app: Settings > About > Your data backs up to a file, and a backup pasted into a fresh browser (another
+     device, or the same app at another address) restores, shows its receipt, and can be undone from Settings.
+  3. Every interval.* key the app uses is known here. A new key fails this test until someone decides whether it is the
+     player's (it travels) or the device's (it stays): add it to KNOWN and, if it is the device's, to DEVICE in the block.
+
+    python3 -I dev/tests/run_all.py.txt store"""
+import sys, json, re, glob, os, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; fails = []
+def ok(name, cond, extra=""):
+    print(("  ok   " if cond else "  FAIL ") + name + (f"  {extra}" if extra and not cond else ""))
+    if not cond: fails.append(name)
+
+page_html = open(os.path.join(app, "index.html"), encoding="utf-8").read()
+m = re.search(r'<script id="iv-store">(.*?)</script>', page_html, re.S)
+ok("the store is the page's first script", bool(m) and page_html.index("<script") == page_html.index('<script id="iv-store">'))
+STORE = m.group(1) if m else ""
+T = H.BASE + "__store_test.html"
+
+USER = {"interval.practice.v3": '{"v":3,"log":[1,2,3],"note":"caf\\u00e9 \\ud83c\\udfb8"}', "interval.practice.v1": '{"old":true}', "interval.band.v1": '{"songs":[{"name":"A \\"quoted\\" song"}]}',
+        "interval.jam.v1": '{"preset":"metal"}', "interval.stand.v1": '{"pins":["a","b"]}', "interval.library.v1": '{"read":{"B01":1}}', "interval.context.v1": '{"key":"G"}',
+        "interval.prefs.v1": '{"theme":"night"}', "interval.fbnav.v1": '{"view":"boxes"}', "interval.lenses.v1": '{"review":[]}', "interval.play.v1": '{"x":1}', "interval.chords.v1": '{"y":2}',
+        "interval.tuner.v1": '{"a4":442}', "interval.tour.v1": "done", "interval.start.v1": "1", "interval.hints.v1": '{"seen":["a"]}', "interval.hint.neckpan2": "1", "interval.drums.tips": "1", "interval.amp": "on"}
+DEVICE = {"interval.quality.audio": "studio", "interval.quality.visual": "high", "interval.quality.partner": "deep", "interval.lit": "off", "interval.lit.governor": "off",
+          "interval.haptics.strength": "0.4", "interval.haptics.backend": "vibrate", "interval.diag": "1", "interval.feel.v1": '{"diag":true}'}
+KNOWN = set(USER) | set(DEVICE) | {"interval.neck.warm", "interval.routes", "interval.backup.v1", "interval.restore.pending", "interval.restore.undo", "interval.restore.result"}
+
+# 3. every key literal in the shipped code is classified
+seen = set()
+for f in glob.glob(os.path.join(app, "*.js")) + [os.path.join(app, "index.html")]:
+    for k in re.findall(r'''["'`](interval\.[A-Za-z0-9_.\-]+)''', open(f, encoding="utf-8", errors="replace").read()):
+        seen.add(k)
+seen = {("interval.quality.audio" if k == "interval.quality." else k) for k in seen}
+ok("every interval.* key in the code is classified in this test", seen <= KNOWN, sorted(seen - KNOWN))
+
+SNAP = "()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}return o}"
+SEED = "(o)=>{localStorage.clear();for(const k in o)localStorage.setItem(k,o[k])}"
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME)
+    # ---- 1. the store alone
+    ctx = b.new_context()
+    state = {"pre": ""}
+    ctx.route("**/*", lambda r: r.fulfill(status=200, headers={"content-type": "text/html"}, body="<!doctype html><meta charset=utf-8><script>" + state["pre"] + "</script><script>" + STORE + "</script>") if r.request.url.split("?")[0] == T else r.abort())
+    pg = ctx.new_page(); pg.goto(T)
+    pg.evaluate(SEED, {**USER, **DEVICE, "interval.backup.v1": '{"at":1}'})
+    ex = pg.evaluate("()=>IntervalStore.exportAll()")
+    ok("a backup holds every key, device settings too, and none of the store's own", ex["keys"] == {**USER, **DEVICE}, sorted(set(ex["keys"]) ^ set({**USER, **DEVICE})))
+    ok("a backup says which keys are the device's", sorted(ex["device"]) == sorted(DEVICE))
+    ok("a backup names its format", ex["app"] == "interval" and ex["format"] == 1 and bool(ex["exportedAt"]))
+    text = pg.evaluate("()=>IntervalStore.exportText()")
+    r = pg.evaluate("(t)=>{const r=IntervalStore.read(t);return {ok:r.ok,n:r.summary&&r.summary.count,holds:r.summary&&r.summary.holds}}", text)
+    ok("a backup reads back, with what it holds in words", r["ok"] and r["n"] == len(USER) and "practice history" in r["holds"] and "Jam songs" in r["holds"], r)
+
+    # another device: its own device settings, one stray player key, no backup
+    OTHER = {"interval.quality.audio": "standard", "interval.lit": "on", "interval.context.v1": '{"key":"C"}', "interval.stand.v1": '{"pins":["z"]}', "interval.zzz.stray": "1"}
+    pg.evaluate(SEED, OTHER)
+    ok("staging a restore changes no key by itself", pg.evaluate("(t)=>IntervalStore.stage(IntervalStore.read(t).backup)", text) and {k: v for k, v in pg.evaluate(SNAP).items() if k != "interval.restore.pending"} == OTHER)
+    pg.reload()
+    now = pg.evaluate(SNAP)
+    user_now = {k: v for k, v in now.items() if k in USER or k == "interval.zzz.stray"}
+    ok("after the reload the player's keys are the backup's, exactly", user_now == USER, sorted(set(user_now.items()) ^ set(USER.items()))[:3])
+    ok("a key that was not in the backup is gone (a restore replaces)", "interval.zzz.stray" not in now)
+    ok("this device's settings are untouched", now.get("interval.quality.audio") == "standard" and now.get("interval.lit") == "on" and "interval.quality.visual" not in now and "interval.haptics.strength" not in now)
+    res = pg.evaluate("()=>[IntervalStore.result(), IntervalStore.result(), IntervalStore.undoInfo()]")
+    ok("the restore reports once, and what was here before is kept", res[0] and res[0]["ok"] and res[1] is None and res[2] and res[2]["count"] == 3, res)
+    ok("undo queues the earlier state", pg.evaluate("()=>IntervalStore.undo()"))
+    pg.reload()
+    back = {k: v for k, v in pg.evaluate(SNAP).items() if not k.startswith("interval.restore.")}
+    ok("after undo everything is as it was before the restore", back == OTHER, sorted(set(back.items()) ^ set(OTHER.items()))[:3])
+
+    # bad backups: refused, and nothing changes
+    pg.evaluate(SEED, OTHER)
+    BAD = {"empty": "", "cut short": text[: len(text) // 2], "not JSON": "hello", "another app's": '{"app":"other","format":1,"keys":{"interval.a":"1"}}', "a newer format": json.dumps({**ex, "format": 2}),
+           "format 0": json.dumps({**ex, "format": 0}), "no keys": '{"app":"interval","format":1}', "a value that is not text": '{"app":"interval","format":1,"keys":{"interval.practice.v3":{"x":1}}}',
+           "a key outside interval.*": '{"app":"interval","format":1,"keys":{"other.key":"1","interval.practice.v3":"1"}}', "a key that is the store's own": '{"app":"interval","format":1,"keys":{"interval.restore.pending":"{}","interval.practice.v3":"1"}}',
+           "only device settings": '{"app":"interval","format":1,"keys":{"interval.quality.audio":"studio"}}', "an array": "[1,2]", "too large": "x" * (8 * 1024 * 1024 + 1)}
+    for name, t in BAD.items():
+        r = pg.evaluate("(t)=>{const r=IntervalStore.read(t);return {ok:r.ok,why:IntervalStore.why(r.error)}}", t)
+        ok(f"refused: {name}", r["ok"] is False and len(r["why"]) > 10 and pg.evaluate(SNAP) == OTHER, r)
+    # a damaged queue entry at load
+    pg.evaluate("()=>localStorage.setItem('interval.restore.pending','{not json')"); pg.reload()
+    r = pg.evaluate("()=>IntervalStore.result()")
+    ok("a damaged restore entry is dropped and nothing changes", r and r["ok"] is False and pg.evaluate(SNAP) == OTHER, r)
+    # storage fails half-way through a restore: everything goes back
+    pg.evaluate("(t)=>IntervalStore.stage(IntervalStore.read(t).backup)", text)
+    state["pre"] = "let n=0;const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(!k.startsWith('interval.restore.')&&++n===6){n=-1e9;throw new DOMException('full','QuotaExceededError')}return set.call(this,k,v)}"
+    pg.reload(); state["pre"] = ""
+    r = pg.evaluate("()=>IntervalStore.result()")
+    ok("a restore that runs out of room puts everything back", r and r["ok"] is False and pg.evaluate(SNAP) == OTHER, [r, sorted(set(pg.evaluate(SNAP).items()) ^ set(OTHER.items()))[:3]])
+    # a load that died half-way: the queue entry is still there, the earlier snapshot already taken
+    pg.evaluate(SEED, OTHER); pg.evaluate("(t)=>IntervalStore.stage(IntervalStore.read(t).backup)", text)
+    pid = json.loads(pg.evaluate("()=>localStorage.getItem('interval.restore.pending')"))["id"]
+    pg.evaluate("(a)=>{localStorage.setItem('interval.restore.undo',JSON.stringify({for:a[0],at:1,keys:a[1]}));localStorage.removeItem('interval.stand.v1');localStorage.setItem('interval.jam.v1','half')}", [pid, {k: v for k, v in OTHER.items() if not k.startswith("interval.quality") and k != "interval.lit"}])
+    pg.reload()
+    now = pg.evaluate(SNAP)
+    ok("a restore interrupted half-way finishes on the next load", {k: v for k, v in now.items() if k in USER} == USER)
+    pg.evaluate("()=>IntervalStore.undo()"); pg.reload()
+    ok("and its undo is still the state from before it began", {k: v for k, v in pg.evaluate(SNAP).items() if not k.startswith("interval.restore.")} == OTHER)
+    ctx.close()
+
+    # ---- 2. the app
+    def data_section(page):
+        page.click('[data-k="settings"]'); page.wait_for_timeout(500)
+        page.evaluate("()=>{const d=document.querySelector('[data-k=\"set-about\"]'); d.open=true; d.scrollIntoView()}"); page.wait_for_timeout(300)
+    errs = []
+    ctx = H.phone(b, app); pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+    pg.goto(H.BASE + "index.html#/fretboard", wait_until="load"); pg.wait_for_timeout(3000)
+    c = json.loads(pg.evaluate("()=>localStorage.getItem('interval.context.v1')||'{}'")); print("   context as the app stores it:", json.dumps(c)[:160])
+    chip0 = pg.evaluate("()=>document.querySelector('[data-k=\"ctx-chip\"]').textContent.trim()")
+    # the player changes key through the app's own sheet, so the stored shape is the app's
+    pg.click('[data-k="ctx-chip"]'); pg.wait_for_timeout(500)
+    pg.evaluate("()=>{const t=[...document.querySelectorAll('.iv-tonic')].find(e=>e.textContent.trim()==='G'); t&&t.click()}"); pg.wait_for_timeout(500)
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
+    chipG = pg.evaluate("()=>document.querySelector('[data-k=\"ctx-chip\"]').textContent.trim()")
+    ok("the test player moved to G through the app", chipG != chip0 and "G" in chipG, [chip0, chipG])
+    data_section(pg)
+    ok("Your data offers Back up, Copy and Restore", all(pg.locator(f'[data-k="{k}"]').count() == 1 for k in ("data-backup", "data-copy", "data-restore", "data-status")))
+    ok("it says there is no backup yet", "No backup yet" in pg.inner_text('[data-k="data-status"]'))
+    box = pg.evaluate("()=>[...document.querySelectorAll('[data-k=\"data-backup\"],[data-k=\"data-copy\"]')].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]})")
+    ok("its buttons are at least 40 px tall", all(h >= 40 for w, h in box), box)
+    with pg.expect_download(timeout=8000) as dl:
+        pg.click('[data-k="data-backup"]')
+    path = dl.value.path(); name = dl.value.suggested_filename
+    saved = open(path, encoding="utf-8").read()
+    import tempfile
+    path = os.path.join(tempfile.mkdtemp(prefix="iv-store-"), name); open(path, "w", encoding="utf-8").write(saved)  # the download dies with its context
+    ok("Back up saves a dated .json file", re.fullmatch(r"interval-backup-\d{4}-\d\d-\d\d\.json", name) is not None, name)
+    ok("the file is a backup the store reads", pg.evaluate("(t)=>IntervalStore.read(t).ok", saved))
+    pg.wait_for_timeout(300)
+    ok("the status now names the day of the last backup", "Last backup:" in pg.inner_text('[data-k="data-status"]') and "saved" in pg.inner_text('[data-k="data-said"]').lower())
+    ctx.close()
+    # a fresh browser: another device, or the same app at another address
+    ctx = H.phone(b, app); pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+    pg.goto(H.BASE + "index.html#/fretboard", wait_until="load"); pg.wait_for_timeout(3000)
+    ok("a fresh browser starts where a new player starts", pg.evaluate("()=>document.querySelector('[data-k=\"ctx-chip\"]').textContent.trim()") == chip0)
+    data_section(pg)
+    pg.evaluate("()=>{document.querySelector('[data-k=\"data-restore\"]').open=true}")
+    ok("Restore is off until there is a backup to restore", pg.is_disabled('[data-k="data-restore-go"]'))
+    pg.fill('[data-k="data-paste"]', saved[:200]); pg.wait_for_timeout(150)
+    ok("a backup cut short is named as such, and Restore stays off", pg.is_disabled('[data-k="data-restore-go"]') and "cut short" in pg.inner_text('[data-k="data-found"]'))
+    pg.fill('[data-k="data-paste"]', saved); pg.wait_for_timeout(150)
+    note = pg.inner_text('[data-k="data-found"]')
+    ok("a pasted backup is described before anything changes", "A backup from" in note and "undo" in note and not pg.is_disabled('[data-k="data-restore-go"]'), note)
+    pg.click('[data-k="data-restore-go"]'); pg.wait_for_load_state("load"); pg.wait_for_timeout(3200)
+    ok("after restoring, the app is in the backup's key", pg.evaluate("()=>document.querySelector('[data-k=\"ctx-chip\"]').textContent.trim()") == chipG)
+    ok("a receipt says the backup was restored", "Backup restored" in pg.evaluate("()=>document.body.innerText"))
+    data_section(pg)
+    ok("Settings offers to undo the restore", pg.locator('[data-k="data-undo-go"]').count() == 1)
+    pg.click('[data-k="data-undo-go"]'); pg.wait_for_load_state("load"); pg.wait_for_timeout(3200)
+    ok("undo returns the app to where it was", pg.evaluate("()=>document.querySelector('[data-k=\"ctx-chip\"]').textContent.trim()") == chip0)
+    ok("and says so", "Restore undone" in pg.evaluate("()=>document.body.innerText"))
+    # a backup file chosen from disk
+    data_section(pg); pg.evaluate("()=>{document.querySelector('[data-k=\"data-restore\"]').open=true}")
+    pg.set_input_files('[data-k="data-file-in"]', path); pg.wait_for_timeout(400)
+    ok("a chosen file is read and described", "A backup from" in pg.inner_text('[data-k="data-found"]') and not pg.is_disabled('[data-k="data-restore-go"]'))
+    ok("no page errors", not errs, errs[:3])
+    ctx.close(); b.close()
+print("STORE", "FAIL" if fails else "PASS", f"({len(fails)} failed)" if fails else "")
+sys.exit(1 if fails else 0)

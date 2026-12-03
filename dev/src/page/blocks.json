@@ -20,6 +20,11 @@
   "mode": "minify-css"
  },
  {
+  "name": "00-iv-store.js",
+  "tag": "script",
+  "mode": "minify-js"
+ },
+ {
   "name": "05-iv-instruments.js",
   "tag": "script",
   "mode": "minify-js"
