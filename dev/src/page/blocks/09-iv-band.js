@@ -798,7 +798,7 @@ const STYLES_MORE = {
       high: { K: 'x..x..x...x.x..x', S: '....X.......X...', R: 'x.x.x.x.x.x.x.x.' },
     },
     bass: { low: 'K', mid: 'K', high: 'K' },
-    gtr: { part: 'power', voice: 'heavy' }, keys: { part: 'pad', voice: 'o_rock', on: false },
+    gtr: { part: 'power', voice: 'heavy', lock: 'kick' }, keys: { part: 'pad', voice: 'o_rock', on: false },
     strum: { low: 'A.........A.....', mid: 'A..A..A...A.A...', high: 'A..A..A...A.A..A' },
   },
   death: {
@@ -831,7 +831,7 @@ const STYLES_MORE = {
       high: { K: 'xx.x.xx.x.xx.x.x', S: '........X.......', C: 'x.x.x.x.x.x.x.x.' },
     },
     bass: { low: 'K', mid: 'K', high: 'K' },
-    gtr: { part: 'chug', voice: 'heavy' }, keys: { part: 'pad', voice: 'strings', on: false },
+    gtr: { part: 'chug', voice: 'heavy', lock: 'kick' }, keys: { part: 'pad', voice: 'strings', on: false },
     strum: { low: 'A..P..P.........', mid: 'P.PP..A..P.P..A.', high: 'PP.P.PA.P.PP.A.P' },
   },
   hardcore: {
@@ -1089,7 +1089,7 @@ const STYLES = {
       high: { K: 'xxxxxxxxxxxxxxxx', S: '....X.......X...', C: 'X...x...X...x...' },
     },
     bass: { low: 'K', mid: 'K', high: 'K' },
-    gtr: { part: 'chug', voice: 'heavy' }, keys: { part: 'pad', voice: 'strings', on: false },
+    gtr: { part: 'chug', voice: 'heavy', lock: 'kick' }, keys: { part: 'pad', voice: 'strings', on: false },
     strum: { low: 'A.....P.P.......', mid: 'PPPPAPPPPPPPAPPP', high: 'PPPPPPPPPPPPPPPP' },
   },
   indie: {
@@ -1889,6 +1889,7 @@ function arrange(song, opts = {}) {
       // the last bar of each four-bar phrase gets the style's variation
       if (!isFill && g.drumsB && g.drumsB[dLevel] && bar.bi % 4 === 3) for (const lane in g.drumsB[dLevel]) drumPat[lane] = fit(g.drumsB[dLevel][lane], steps);
     }
+    const kickPlayed = drumPat.K || ''; // kick lock v1: the bar's kick before a fill or a crash is laid over it
     const nextE = next ? next.energy : bar.energy;
     const fillKind = !isFill ? null : D ? D.fill.kind || 'normal' : next.si !== bar.si && nextE > bar.energy ? 'build' : nextE < bar.energy - 1 ? 'soft' : 'normal';
     let fillCut = steps === 16 ? 8 : Math.round(steps / 2), fillVel = 1;
@@ -2049,7 +2050,16 @@ function arrange(song, opts = {}) {
     function guitarBar(who, part) {
       const f = feel[who];
       const st8 = gtrState[who];
-      const pat = fit((g.strum && g.strum[gLevel]) || 'D', steps);
+      let pat = fit((g.strum && g.strum[gLevel]) || 'D', steps);
+      // kick lock v1: a band whose chugs are written on its kick (gtr.lock: 'kick') keeps them on the kick that is
+      // playing. When that is not the kick the pattern was written against (a beat or groove the player chose, the
+      // drummer set busier or quieter than the guitarist), every kick is a muted stroke, the written accents that
+      // still land on a kick ring, and nothing is played where the kick is silent. With the written kick the written
+      // pattern plays, unchanged.
+      if (style.gtr.lock === 'kick' && (part === 'chug' || part === 'power') && band.drums.on && !mute.drums && kickPlayed.length === steps) {
+        const written = fit(((g.drums && g.drums[gLevel]) || {}).K || '', steps);
+        if (kickPlayed !== written && /[^.]/.test(kickPlayed)) pat = Array.from(kickPlayed, (c, i) => (c === '.' ? '.' : pat[i] === 'A' ? 'A' : 'P')).join('');
+      }
       const gripFor = (ch, near) => {
         const pcs = chordPcs(ch, keyCtx);
         const bassPc = mod12(tonicPc(keyCtx) + (ch.bass != null ? ch.bass : ch.root));

@@ -2,6 +2,19 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 3 Dec 2026 · Kick lock v1: the chugs follow the kick that is playing
+
+Phase 3, step 2. Djent, Metal and Stoner Rock are the three bands whose guitar is written on their kick at every
+level (and whose bass already follows it): they now say so (`gtr.lock: 'kick'`, `blocks/09-iv-band.js`). When the kick
+that is playing is not the one the guitar was written against (a beat or groove the player chose, or a drummer set
+busier or quieter than the guitarist), every kick gets a muted stroke, the written accents that still land on a kick
+ring, and the guitar rests where the kick rests. With the written kick, nothing changes: all 169 library arrangements
+hash as they did. A fill does not pull the guitar off its riff (the lock reads the kick before the fill is laid over).
+
+**Proven**: `dev/tests/kick_lock.py.txt` (new, fast tier and CI): the locked bands are exactly the ones written that
+way; unchanged with the written kick; on the kick in every bar over a chosen beat, bass included; thrash keeps its
+written pattern; drums off, written pattern. `band_direct_arrange`: 169 compared, 0 different. Not heard.
+
 ## 3 Dec 2026 · Heavy guitar v1 and muted strokes v1: recorded palm mutes, and the strokes that were never there
 
 Phase 3, step 1 (`dev/project/ROADMAP.md`). Chris: "prioritize sound quality/production value, and musical intelligence

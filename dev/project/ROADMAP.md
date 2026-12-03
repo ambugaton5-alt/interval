@@ -171,8 +171,8 @@ comes to the more metal and prog side of things." This phase now runs ahead of P
   1. *Heavy guitar v1* (WP-008, F-009, F-027; **done in code**): power chords and chugs play each string and fret's
      own recording, palm-muted strokes play recorded palm mutes, the two guitars of a double track never share a
      recording, and muted strokes sound at all.
-  2. *Kick lock*: in the bands that say so (djent first), the chugs follow the kick that is actually playing,
-     including a groove or a beat the player chose, instead of a fixed pattern beside it.
+  2. *Kick lock* (**done in code**): Djent, Metal and Stoner Rock keep their chugs on the kick that is actually
+     playing, including a groove or a beat the player chose (`kick_lock` test; ADR-024).
   3. *Riffs, not only roots*: pedal-tone riffs that move through the mode, gallops and tremolo lines as parts of
      their own, chosen by style; pinch harmonics as accents (player 1's are recorded and unused).
   4. *The low register* (F-008, F-028, EXP-004): the band's guitarist takes a tuning from the style or the player's

@@ -1,8 +1,8 @@
 {
  "app": "interval",
- "release": "2026-12-03.heavy-guitar-1",
+ "release": "2026-12-03.kick-lock-1",
  "sha256": {
-  "index.html": "73afc61168182303729bf70e28ac2e528fcb9e9b07f2732b7e9a659971335e78",
+  "index.html": "b20b998392b826a36f6a9fbc768b82c1527f67995fb446a6d6e310a3d80c9e7d",
   "lenses.js": "fc84525785951ab95d9d14408b07d749ff7256201ab60817c0798114ffe3c06d",
   "practice.js": "0705e3793b76c447dfebcea9529c38792a307df9d59b072687777ce2515e12fd",
   "partner.js": "5df5dc5527b420826876748c1be8883867c171a268c6b390c30821f31403de06",
