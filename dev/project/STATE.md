@@ -19,10 +19,11 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 
 | Thing | Where | Notes |
 |---|---|---|
+| Release | `2026-12-03.phase-1`, commit `55cbce2` | `release.json` names it. Later commits that leave `release.json` alone change records only. |
 | Source | `github.com/ambugaton5-alt/interval` (private), branch `main` | The only source (ADR-010). |
 | Production | **https://interval.ambugaton5.workers.dev** | Cloudflare Worker `interval`, static files from the repo root, deployed by Workers Builds on every push to `main`. `.assetsignore` keeps `dev/`, `tools/` and notes off it. |
-| Preview addresses | Not set up, not verified | If Cloudflare shows a versioned or branch address, it is a preview: it has its own empty storage and is never "the app". |
-| Mirror | Claude artifact "Interval — Fieldwork", slug `17766d08-8082-4ce1-b5b7-3788d93b5952` | Private to Chris. Published from `main` by hand. **Still holds Chris's real saved progress** until he carries it across. |
+| Preview addresses | None work | Cloudflare tries to build every branch and fails (F-026), so there are no previews. If one ever appears, it has its own empty storage and is never "the app". |
+| Mirror | Claude artifact "Interval — Fieldwork", slug `17766d08-8082-4ce1-b5b7-3788d93b5952`, version `1796313282-1ec1` | Private to Chris. Published from `main` (`55cbce2`) by hand: `index.html`, `lenses.js`, `release.json`, `dev/README.md`. Its other `dev/` files are the pre-git copy and are stale. **Still holds Chris's real saved progress** until he carries it across. |
 | Custom domain | None | `chrismitchell.ca` is deferred by the owner (his email runs on it). |
 | CI | GitHub Actions, `.github/workflows/ci.yml` | Every push: kits' hashes, page matches sources (esbuild 0.25.12), quick checks. Full fast tier by hand ("Run workflow", tier = full). |
 

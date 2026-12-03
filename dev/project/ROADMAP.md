@@ -71,6 +71,7 @@ item), **Deferred** (with the condition that reopens it), **Superseded** (replac
 | F-023 | `lenses.js`, `lab.js` and `sliderule.js` load without a content hash in their address. | **Phase 2** (needed before any offline cache). |
 | F-024 | `desktop` and `press` each fail one check on GitHub's runner and pass in the session's Chrome. | **Phase 2**, investigate; kept out of the push checks meanwhile, listed in the repo README. |
 | F-025 | The slow tier's `marks` entry is given no routes, so it runs and checks nothing. | **Phase 2**, small: give it routes or remove it. |
+| F-026 | Cloudflare builds every branch as well as `main`, and every branch build fails (no preview set up). Production deploys from `main` succeed. | **Phase 1, needs Chris**: in the Worker's Settings › Build, turn off builds for non-production branches. Cosmetic until then. |
 
 ### Opportunities
 
@@ -130,7 +131,7 @@ Effort is in working sessions like this one. Ranges are honest guesses, not prom
 - **Left to exit:** (1) Chris confirms the tuner hears a string and Jam's drums play at the new address on his phone
   (F-003); (2) the backup build is mirrored to the artifact and Chris carries his real progress across with Copy
   backup, then paste; (3) once he says the new address is home, the artifact shows a "moved" note and stops being
-  updated.
+  updated. Optional: F-026.
 - **Release and recovery:** every push to `main` deploys. To undo a release, revert the commit and push; the Worker
   redeploys the previous page. Saved data is never touched by a deploy; a restore keeps a one-step undo.
 - **Effort:** 2 sessions; one spent.

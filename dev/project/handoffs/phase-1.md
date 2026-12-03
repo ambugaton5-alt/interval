@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Repository | `github.com/ambugaton5-alt/interval` (private), branch `main` |
-| Release commit | @@MAIN@@ |
+| Release | `2026-12-03.phase-1`, commit `55cbce2` on `main` (commits after it that leave `release.json` alone are records only) |
 | Production | https://interval.ambugaton5.workers.dev (Cloudflare Worker `interval`, deploys `main`) |
-| Mirror | Claude artifact "Interval — Fieldwork", slug `17766d08-8082-4ce1-b5b7-3788d93b5952`, version @@MIRROR@@ |
+| Mirror | Claude artifact "Interval — Fieldwork", slug `17766d08-8082-4ce1-b5b7-3788d93b5952`, version `1796313282-1ec1`, published from `55cbce2` (`index.html`, `lenses.js`, `release.json`, `dev/README.md`); **not opened or tested inside the Claude frame by anyone** |
 | Started from | Artifact build `1796220129-ead2`, copied byte for byte (commit `4d55302` and the recordings after it) |
 | Build | esbuild 0.25.12 (`ESBUILD=<path>`); `page.py check` and `lenses.py check` pass |
 | App version string | Interval 0.4.2 (unchanged) |
@@ -76,7 +76,8 @@ State words used below: **implemented** (code written), **committed**, **tested*
 | `atlas_v4` (slow) | Quick mode: pass, 328 views, 0 problems. Full mode ran past the runner's 15-minute limit in this session; not known whether it fits on the previous build either | Session |
 | `press`, `desktop` | Pass in the session; each fails one check on GitHub's runner (pre-existing, F-024) | — |
 | Cold start, same harness, 4x slowed CPU | Long tasks after first paint 7,070 ms → 1,957 to 2,187 ms; quiet at 9.5 s → 3.8 s | Session only |
-| Production serves the release | @@DEPLOY@@ | WebFetch |
+| Production serves the release | Yes: `/release.json` on production is the repository's (label and all six hashes); Cloudflare's check on `55cbce2` for `main` succeeded. Deploys are whole versions, so the page beside it is the one hashed | WebFetch, GitHub checks |
+| Cloudflare branch builds | Fail on every branch commit since the first branch (F-026); not caused by the code, `main` deploys | GitHub checks |
 | Source not public | `/dev/README.md` does not load on production | WebFetch, 3 Dec |
 
 Not verified by anyone: the backup on a real phone, the microphone, the drums, any timing on a real device, the
@@ -103,6 +104,9 @@ Needs Chris, in this order:
    new address, Settings › About › Your data › Restore from a backup › paste › **Restore this backup**. Check a thing
    you would recognise (a Jam song, the key you left it in). Undo is there if it looks wrong.
 3. Say when the new address is home. Then the artifact gets a "moved" note and stops being updated.
+4. Optional, one switch: Cloudflare dashboard › Workers & Pages › interval › Settings › Build › turn off builds for
+   non-production branches. It stops the red mark on branch commits (F-026). The exact label may differ; nobody
+   here has seen that screen.
 
 Does not need Chris:
 

@@ -2,6 +2,8 @@
 
 Guitar, bass, ukulele and banjo theory and practice. A static web app: one page, late-loaded modules, no server, no framework.
 
+**Start with `dev/project/STATE.md`**: what is true now, the roadmap, the decisions and the latest handoff.
+
 ## Where things are
 
 | What | Where |
@@ -18,6 +20,8 @@ The first commit is a byte-for-byte copy of the Claude artifact "Interval — Fi
 ## Deploying
 
 Live at **https://interval.ambugaton5.workers.dev**: a Cloudflare Worker (Workers Builds) connected to this repository. Every push to `main` redeploys; the check "Workers Builds: interval" on each commit shows the result.
+
+To verify a deploy, fetch `/release.json` from the live address and compare it with the one in the commit (`tools/release.py`). Cloudflare also tries to build every other branch and fails (red mark on branch commits, 3 Dec 2026): previews are not set up, only the `main` check matters, and the fix is one switch in the Worker's build settings (see F-026 in the roadmap).
 
 Cloudflare serves the repository root as static files. `.assetsignore` keeps `dev/`, `tools/` and these notes off the site. `tools/site.sh` builds the same set into `public/` for CI and for any host that wants a folder.
 
