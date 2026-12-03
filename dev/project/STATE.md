@@ -1,13 +1,14 @@
 # Interval: state of the project
 
 Start here. This page says what is true now and where everything else is. Update it at the end of every phase and
-whenever production changes. Last verified: 3 December 2026.
+whenever production changes. Last verified: 3 December 2026, release `2026-12-03.kick-lock-1`.
 
 ## Reading order
 
 1. **This page**: what exists, what is verified, what is not.
 2. **`ROADMAP.md`**: what Interval is for, the principles, every audit item's fate, the phases.
-3. **`handoffs/`**: the newest file is where the last session stopped and what the next one should do.
+3. **`handoffs/`**: where the last session stopped and what the next one should do. Two are open and interim:
+   `phase-3.md` (the work in hand) and `phase-1.md` (three steps waiting on Chris's phone).
 4. **`DECISIONS.md`**: what has been decided since the move to git, and why.
 5. **`../README.md`**: how the build is made, the rules for changing it, the standing design decisions.
 6. **`../design/`** and **`../CHANGELOG.md`**: only when the task touches them.
@@ -23,7 +24,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | Source | `github.com/ambugaton5-alt/interval` (private), branch `main` | The only source (ADR-010). |
 | Production | **https://interval.ambugaton5.workers.dev** | Cloudflare Worker `interval`, static files from the repo root, deployed by Workers Builds on every push to `main`. `.assetsignore` keeps `dev/`, `tools/` and notes off it. |
 | Preview addresses | None work | Cloudflare tries to build every branch and fails (F-026), so there are no previews. If one ever appears, it has its own empty storage and is never "the app". |
-| Mirror | Claude artifact "Interval — Fieldwork", slug `17766d08-8082-4ce1-b5b7-3788d93b5952`, version `1796313282-1ec1` | Private to Chris. Published from `main` (`55cbce2`) by hand: `index.html`, `lenses.js`, `release.json`, `dev/README.md`. Its other `dev/` files are the pre-git copy and are stale. **Still holds Chris's real saved progress** until he carries it across. |
+| Mirror | Claude artifact "Interval — Fieldwork", slug `17766d08-8082-4ce1-b5b7-3788d93b5952`, version `1796313282-1ec1` | Private to Chris. **Deliberately still the Phase 1 build** (it needs only the backup feature, then it retires). Published from `main` (`55cbce2`) by hand: `index.html`, `lenses.js`, `release.json`, `dev/README.md`. Its other `dev/` files are the pre-git copy and are stale. **Still holds Chris's real saved progress** until he carries it across. |
 | Custom domain | None | `chrismitchell.ca` is deferred by the owner (his email runs on it). |
 | CI | GitHub Actions, `.github/workflows/ci.yml` | Every push: kits' hashes, page matches sources (esbuild 0.25.12), quick checks. Full fast tier by hand ("Run workflow", tier = full). |
 
