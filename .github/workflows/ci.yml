@@ -20,6 +20,8 @@ jobs:
         with: { node-version: "22" }
       - name: Install Playwright
         run: pip install playwright pillow numpy
+      - name: Six drum kits present and unchanged
+        run: sha256sum -c tools/kits.sha256
       - name: Check the site builds
         run: bash tools/site.sh
       - name: Quick checks
