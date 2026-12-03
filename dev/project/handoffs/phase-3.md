@@ -71,7 +71,7 @@ All four: implemented, committed, tested, deployed. None: heard.
 | `heavy_guitar` (new) | Pass | Session and CI |
 | `kick_lock` (new) | Pass | Session and CI |
 | Full fast tier (41 at the time, before `kick_lock` existed) | 41 of 41 | Session, on the heavy guitar build |
-| After the kick lock | `kick_lock`, `heavy_guitar`, `budget_bytes`, `smoke` pass; `band_direct_arrange` 169 / 0 | Session; CI ran its quick set green. **The full fast tier was not rerun on the kick-lock build** |
+| Full fast tier on the released build (42 tests) | 40 pass; `gesture` and `budget_taps` passed on a second attempt (both are timing tests); `band_direct_arrange` 169 / 0 | Session; CI ran its quick set green |
 | `budget_bytes` | Failed after heavy guitar (ratchet, +1,666 bytes: introduced), passes with the documented 2 KB raise | Session and CI |
 | Muted strokes were silent before | -300 dB for every mute amount on clean, crunch and high gain, measured on the previous build's engine in Node | Session |
 | Before and after, whole mix, first 24 s, studio export with the captured amp | Thrash -11.93 → -11.77 LUFS; Djent -11.05 → -10.83; Doom -16.88 → -16.31; peak 0.861 both | Session |
