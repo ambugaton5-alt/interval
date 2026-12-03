@@ -33,7 +33,7 @@ jobs:
         run: bash tools/site.sh
       - name: Quick checks
         if: ${{ github.event_name == 'push' || inputs.tier != 'full' }}
-        run: python3 -I dev/tests/run_all.py.txt store coldstart smoke glow_lint depth_lint nav_grammar tokens_gate cascade_gate first_view budget_bytes
+        run: python3 -I dev/tests/run_all.py.txt store arrive_fitted smoke glow_lint depth_lint nav_grammar tokens_gate cascade_gate first_view budget_bytes
       - name: Full fast tier
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.tier == 'full' }}
         run: python3 -I dev/tests/run_all.py.txt

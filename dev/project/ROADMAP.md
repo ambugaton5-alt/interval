@@ -64,7 +64,7 @@ item), **Deferred** (with the condition that reopens it), **Superseded** (replac
 
 | ID | Finding | Disposition |
 |---|---|---|
-| F-019 | On a cold start the lenses' neck was drawn at default zoom and then flown to its fit by the camera spring: 11 redraws, each a full shadow-field rebuild. This, not Jam's modules, was most of F-010. | **Done** (arrive fitted v1; gate: `coldstart`). |
+| F-019 | On a cold start the lenses' neck was drawn at default zoom and then flown to its fit by the camera spring: 11 redraws, each a full shadow-field rebuild. This, not Jam's modules, was most of F-010. | **Done** (arrive fitted v1; gate: `arrive_fitted`). |
 | F-020 | Any zoom glide rebuilds the whole shadow field on every step (300 to 460 ms a step at 4x slowed in software WebGL). Scroll glides do not. | **Experiment EXP-009.** |
 | F-021 | The first shadow build measures markers while they are still popping in, so a second full build follows. | **Experiment EXP-009.** |
 | F-022 | The test harness turns the lighting governor off and runs WebGL in software. Its timings rank changes; they are not device timings. | **Experiment EXP-001** (real devices). Recorded so nobody quotes the numbers as phone numbers. |
@@ -145,7 +145,7 @@ Effort is in working sessions like this one. Ranges are honest guesses, not prom
   phone before and after (EXP-001), and settle EXP-009 with those measurements.
 - **Entry:** Phase 1 exited (data transferred), so an origin-wide cache cannot strand anything.
 - **Acceptance:** airplane-mode reload opens the last view and plays a key already played; a new deploy is picked up
-  within one reload and says so; `store`, `coldstart` and the fast tier stay green; device timings recorded in
+  within one reload and says so; `store`, `arrive_fitted` and the fast tier stay green; device timings recorded in
   `dev/project/MEASURES.md`.
 - **Recovery:** the service worker ships with a kill switch (a deploy that unregisters it) tested before it is needed.
 - **Effort:** 2 to 3 sessions.

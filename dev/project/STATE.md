@@ -34,7 +34,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | Production serves `main` | Verified at each release | Fetch the page and look for a marker from the release (see the newest handoff). |
 | Source and notes are not public | Verified 3 Dec | `/dev/README.md` on production does not load. |
 | Back up, restore, undo | Implemented, tested, deployed | `dev/tests/store.py.txt`; not yet used on real data. |
-| Cold start cut | Implemented, tested, deployed | `dev/tests/coldstart.py.txt`; harness timings only (ADR-017). |
+| Cold start cut | Implemented, tested, deployed | `dev/tests/arrive_fitted.py.txt`; harness timings only (ADR-017). |
 | Offline use, install to home screen | **Absent** | No service worker, no manifest, in the page or on the host. Phase 2. |
 | Microphone (tuner) at the new address | **Unverified** | Needs a real phone. |
 | Jam's drums at the new address | **Unverified** | Files are present and hash-checked; nobody has listened. |

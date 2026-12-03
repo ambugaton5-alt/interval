@@ -1,48 +1,22 @@
-"""Cold start (arrive fitted v1, 3 Dec 2026): the first neck is put at its fit, not flown there.
-Before this the Neck was drawn at its default zoom, then a camera spring zoomed it to its fit: eleven redraws of the
-neck, each one a new shadow field for the lit paper, which blocked the main thread for about five seconds on a 4x
-slowed CPU. A neck drawn for the first time has nowhere to travel from.
-- Gate (same on any machine): while the app starts, the visible neck is drawn at no more than two widths (its default,
-  then its fit), and its width is set no more than four times (the page's own first neck, then the lenses' neck).
-- After the first drawing the camera still travels: a box brought to the front is reached by a glide, not a jump.
-- Reported, not gated (it depends on the machine and on software WebGL): main-thread long tasks at a 4x slowed CPU.
-Usage: python3 -I coldstart.py.txt <tests dir> <app dir>"""
-import sys, json, importlib.util
-spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+"""Cold start on an emulated phone (390x844 @3x, CPU 4x slower): long tasks until settled, longest task, time in
+Element.getAnimations. N runs per route; prints median and range."""
+import sys, json, statistics
 from playwright.sync_api import sync_playwright
-app = sys.argv[2]; fails = []
-def check(msg, ok, got=None):
-    print(("  ok   " if ok else "  FAIL ") + msg + ("" if ok else f"  got {got}"))
-    ok or fails.append(msg)
-WATCH = """window.__w = []; window.__lt = [];
-const sa = Element.prototype.setAttribute;
-Element.prototype.setAttribute = function (n, v) { if (n === 'width' && this.tagName === 'svg' && String(this.getAttribute('class') || '').includes('udf-neck')) window.__w.push([Math.round(performance.now()), String(v)]); return sa.apply(this, arguments); };
-try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lt.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: 'longtask', buffered: true }); } catch (e) {}"""
+port=sys.argv[1]; routes=sys.argv[2].split(','); N=int(sys.argv[3]) if len(sys.argv)>3 else 5
+INIT=r"""try{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.lit.governor','off')}catch(e){}
+window.__lt=[]; try{new PerformanceObserver(l=>{for(const e of l.getEntries()) window.__lt.push([e.startTime,e.duration])}).observe({type:'longtask',buffered:true})}catch(e){}
+window.__ga=0; const ga=Element.prototype.getAnimations; Element.prototype.getAnimations=function(o){const t=performance.now(); try{return ga.call(this,o)}finally{window.__ga+=performance.now()-t}};
+const dga=Document.prototype.getAnimations; Document.prototype.getAnimations=function(){const t=performance.now(); try{return dga.call(this)}finally{window.__ga+=performance.now()-t}};"""
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path=H.CHROME)
-    errs = []
-    # 1. a cold start on a phone, CPU slowed 4x
-    c = H.phone(b, app); c.add_init_script(WATCH); pg = c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
-    cdp = c.new_cdp_session(pg); cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
-    pg.goto(H.BASE + "index.html", wait_until="load"); pg.wait_for_timeout(9000)
-    w = pg.evaluate("window.__w"); lt = pg.evaluate("window.__lt")
-    widths = sorted({x[1] for x in w}); print("  neck widths set while starting:", [x[1] for x in w])
-    check("the neck is drawn while the app starts", len(w) >= 1, w)
-    check("at no more than two widths (its default, then its fit)", len(widths) <= 2, widths)
-    check("and its width is set no more than four times", len(w) <= 4, len(w))
-    vis = pg.evaluate("""() => { const s = [...document.querySelectorAll('svg.udf-neck')].find((x) => x.getBoundingClientRect().width > 0); const sc = s && s.closest('.udf-scroller'); return s ? { w: s.getBoundingClientRect().width, attr: s.getAttribute('width'), lit: document.documentElement.dataset.lit, frets: document.querySelectorAll('.udf-l-frets line.udf-fret').length } : null }""")
-    check("the neck that is showing has its last width", bool(vis) and bool(w) and vis["attr"] == w[-1][1], vis)
-    fcp = pg.evaluate("performance.getEntriesByName('first-contentful-paint')[0]?.startTime || 0")
-    after = [d for s, d in lt if s >= fcp]
-    print("  reported: first paint %d ms; long tasks after it: %d, %d ms in all, longest %d ms, quiet at %d ms (4x slowed CPU)" % (fcp, len(after), sum(after), max(after or [0]), max([s + d for s, d in lt] or [0])))
-    # 2. after the first drawing the camera still travels: a box brought to the front is reached by a glide, not a jump
-    cdp.send("Emulation.setCPUThrottlingRate", {"rate": 1})
-    pg.evaluate("""() => { window.__x = []; const sc = [...document.querySelectorAll('.udf-board .udf-scroller')].find((e) => e.offsetWidth); const t0 = performance.now();
-      (function loop() { const v = Math.round(sc.scrollLeft); if (window.__x[window.__x.length - 1] !== v) window.__x.push(v); if (performance.now() - t0 < 2200) requestAnimationFrame(loop); })(); }""")
-    pg.click('[data-k="at-tab-3"]'); pg.wait_for_timeout(2400)
-    xs = pg.evaluate("window.__x"); print("  the neck's scroll while a box comes forward:", xs[:6], "...", xs[-1:], f"({len(xs)} positions)")
-    check("a box brought forward is reached by a glide (the neck passes through positions on the way)", len(xs) > 4 and xs[-1] != xs[0], xs[:10])
-    check("no page errors", not errs, errs)
-    c.close(); b.close()
-print("COLDSTART", "PASS" if not fails else "FAIL", f"({len(fails)} failed)" if fails else "")
-sys.exit(1 if fails else 0)
+    b=p.chromium.launch(executable_path="/usr/bin/google-chrome")
+    for r in routes:
+        rows=[]
+        for i in range(N):
+            ctx=b.new_context(viewport={"width":390,"height":844},device_scale_factor=3,is_mobile=True,has_touch=True)
+            ctx.add_init_script(INIT); pg=ctx.new_page(); cdp=ctx.new_cdp_session(pg); cdp.send("Emulation.setCPUThrottlingRate",{"rate":4})
+            pg.goto(f"http://127.0.0.1:{port}/index.html#{r}", wait_until="load"); pg.wait_for_timeout(8000)
+            x=pg.evaluate("()=>({lt: window.__lt.reduce((a,x)=>a+x[1],0), longest: Math.max(0,...window.__lt.map(x=>x[1])), settled: window.__lt.length? Math.max(...window.__lt.map(x=>x[0]+x[1])):0, ga: window.__ga, n: window.__lt.length})")
+            rows.append(x); ctx.close()
+        def s(k): v=sorted(round(x[k]) for x in rows); return f"{k} med {statistics.median(v):.0f} [{v[0]}-{v[-1]}]"
+        print(f"{port} {r}: " + " | ".join(s(k) for k in ("lt","longest","settled","ga","n")), flush=True)
+    b.close()

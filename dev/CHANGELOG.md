@@ -19,7 +19,7 @@ First changes made in the git repository (Phase 1 of `dev/project/ROADMAP.md`). 
   The flight redrew the neck and rebuilt the lit paper's shadow field eleven times on every cold start. Same harness,
   4x slowed CPU, before and after: long tasks after first paint 7,070 ms to about 2,000 to 2,200 ms; quiet at 9.5 s to
   3.8 s. The audit blamed Jam's modules; a profile showed they were under a tenth of it. Proven by
-  `dev/tests/coldstart.py.txt` (new, fast tier; it fails on the previous `lenses.js`). Timings are from software WebGL
+  `dev/tests/arrive_fitted.py.txt` (new, fast tier; it fails on the previous `lenses.js`). Timings are from software WebGL
   with the governor off: they rank the change, they are not phone numbers. Nobody has timed it on a phone.
 - `gesture` passes with every recording present (it failed in the audit's partial copy).
 
