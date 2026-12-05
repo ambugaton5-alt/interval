@@ -16,7 +16,8 @@ def check(ok, msg):
     print(("  ok   " if ok else "  FAIL ") + msg)
     if not ok: fails.append(msg)
 INIT = """window.__notes = []; window.__lit = 0; addEventListener('ivl-notes', () => window.__lit++);
-const hook = () => { const B = window.IntervalBand; if (!B || B.__rec) return; const n = B.note; B.note = function (m, d, o) { window.__notes.push({ m, d, t: performance.now(), v: o && o.vel }); return n.apply(this, arguments); }; B.__rec = true; };
+// rhythm engine v1: a note on the shared clock carries its time in `at` (ADR-045), not a delay from now
+const hook = () => { const B = window.IntervalBand; if (!B || B.__rec) return; const n = B.note; B.note = function (m, d, o) { window.__notes.push({ m, d: o && o.at != null ? o.at : d, t: performance.now(), v: o && o.vel }); return n.apply(this, arguments); }; B.__rec = true; };
 setInterval(hook, 200);"""
 q = lambda page, js, *a: page.evaluate(js, *a)
 def click(page, sel, wait=600):

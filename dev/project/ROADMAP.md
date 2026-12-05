@@ -95,7 +95,7 @@ and lost work. Chris asked for them first (4 Dec). Handoff: `handoffs/trust.md`.
 | F-038 | The keyboard cursor could stand on the banjo's short string below its fifth fret. | **Done in code** (`trust`). |
 | F-039 | Practice: with a capo the whole-neck exercises still stopped at fret 12. | **Done in code**: the range and its words move with the capo (`trust`). |
 | F-040 | Lesson B01T (fifth-fret tuning) gave a retuning instruction that is wrong in Drop D. | **Done in content**: the lesson names standard tuning before any peg is turned. A lesson that reads the tuning in hand is Phase 4. |
-| F-041 | A beat shown on a coarser grid lost hits (16 to 8: three hits became one), and an edit there saved the thinned copy over the beat as written. | **Done in code** (keep the work v1, ADR-034; `trust`). Grooves stored as events in musical time: **Deferred** until a second grid-loss report, or the sheet work needs it. |
+| F-041 | A beat shown on a coarser grid lost hits (16 to 8: three hits became one), and an edit there saved the thinned copy over the beat as written. | **Done in code** (keep the work v1, ADR-034; `trust`). Grooves stored as events in musical time: **Done in code** as the rhythm document (`groove.js`, ADR-044); storage moves with the sequencer depth slice. |
 | F-042 | MIDI export wrote the tambourine and the shaker as the kick. | **Done in code** (`trust`). |
 | F-043 | Stand: a pin was the same pin at every level of an exercise; two tabs overwrote each other's pins; the Modes setup was outside every backup. | **Done in code** (ADR-035, ADR-036; `trust`, `store`). |
 | F-044 | Capo elsewhere: chord charts in Jam and in readings, and the chord drills, are not transposed by a capo. Whether Jam should show capo shapes for a concert-pitch song is a design question. | **Open**, with the sheet (a capo is part of a saved example). |
@@ -295,6 +295,27 @@ ADR-043; handoff `handoffs/folio.md`.
   frame time; (4) the Extreme tier (EXP-003), only after (1).
 - **When it becomes the default:** move `folio.css` into cascade layers with the page (F-012 reopens here, as it said
   it would), retire Fieldwork's tokens, and re-run `typo_audit` at five sizes and in Large text.
+
+### Rhythm engine: one clock, one score, many lenses (5 Dec 2026) — phases 1 to 3 in preview, 4 to 7 begun
+
+Chris, 5 Dec: the plan "Interval Rhythm Engine — Research and Development Plan", "seamlessly, cohesively, and
+comprehensively implement this". Canon `dev/design/RHYTHM.md`; ADR-044 to ADR-047; handoff `handoffs/rhythm.md`.
+His answers on the plan's last page: pulse chip in the shell; presets keep their own tempo, the chip changes it while
+it plays and his own comes back when it stops; microphone feedback on by default; a printed box grid with
+fretboard-like markers proposed for the drum view (open). Default click: a recorded woodblock (not answered; chosen).
+
+| Phase | State | Gate |
+|---|---|---|
+| 1 One clock | **Done in code, for everyone** (ADR-045): exact frames, Feel spine on the same frame, recorded click voices in the engine. Drills keep their lookahead pump one release. | `rhythm` (clock_one, lamp_sync) pass; Chris's phone not yet |
+| 2 One score | **Done in code**: `groove.js`, lossless converters, text form, seeded conditions. The drum machine does not yet read or write documents. | `groove_test` (rhythm_roundtrip) pass |
+| 3 Metronome and pulse chip | **Released behind the switch**: chip, sheet, dial, tap, accents and subdivisions per beat, groupings, thinning, trainer, bead, circle lens | A week of Chris's use |
+| 4 Strum pattern creator | **Begun**: Strum along in triplets (shuffle, triplets, your own), spread by strength. Not yet: misses as written strokes, chucks, lock to the drums, odd metres in Strum along | Chris's ear |
+| 5 Feel and sequencer depth | **Begun**: swing curve and no random jitter in the band (ADR-047); template tool (`make_feel.py.txt`) without its data. Not yet: templates applied, tuplets, flams, 16 bars, generators and transforms in the drum machine | Chris's ear, A/B clips |
+| 6 Practice feedback | **Begun**: steadiness beside leaning in Keep the time; microphone on by default in exercises that hear. Not yet: early/late ink on noteheads, strum drills that listen | Recorded takes within 10 ms |
+| 7 Lenses, lessons, extras | **Begun**: the circle lens in the metronome. Not yet: live rhythms in lessons and term cards, Web MIDI, GrooVAE | Open-ended |
+
+Blocked outside the session: the Groove MIDI Dataset (storage.googleapis.com is not reachable; one line in the relay's
+`fetch.txt`, see `make_feel.py.txt`).
 
 ### Not scheduled
 

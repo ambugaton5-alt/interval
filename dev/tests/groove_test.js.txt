@@ -1,0 +1,242 @@
+// rhythm engine v1 (5 Dec 2026): the score (groove.js). Node, no browser.
+// usage: node groove_test.js <groove.js> <09-iv-band.js> <play.js>
+//   rhythm_roundtrip  every style's grooves (every energy, A and B), every library groove, every strum string the band
+//                     and Practice write, Practice's rhythm cells and sample saved beats (polymeter, extras, two bars,
+//                     odd metres) convert into the document and back out unchanged
+//   no triplet eaten  a sixteenth beat with a triplet in it holds every hit in the document; on 16 steps it reports the
+//                     loss instead of hiding it, and on the finest grid it comes back whole (F-041 by design)
+//   feel_scale        0% feel plays the written rhythm exactly (to the sample at 48 kHz); 100% moves the off-beats
+//                     the way the swing curve says; the curve falls with tempo and a lead swings less than the ride
+//   the text form     parses and prints back; tuplets, Euclidean steps and strum strokes
+//   generators        E(3,8) is the tresillo, E(5,8) the cinquillo, rotation, rules under written hits
+//   chance            the same seed and pass give the same hits; conditions follow their pass; ratchets
+//   metronome         accents, subdivisions, groupings, thinning (silent bars, 2 and 4, one a bar, off-beats, ramp)
+//   plan              a pass is a loop the transport plays: sorted, inside its length, clicks and drums mapped
+//   transforms        exact (half-time, displace, mirror twice is identity)
+//   scoring           leaning and steadiness from onsets against targets
+const fs = require('fs'), path = require('path');
+const [gP, bandP, playP] = process.argv.slice(2);
+const G = require(path.resolve(gP));
+let fails = 0;
+const check = (msg, ok, got) => { console.log((ok ? '  ok   ' : '  FAIL ') + msg + (ok ? '' : '  got ' + String(JSON.stringify(got)).slice(0, 600))); if (!ok) fails++; };
+const canon = (x) => (Array.isArray(x) ? x.map(canon) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, canon(x[k])])) : x);
+const same = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+
+function loadBand(p) {
+  const src = fs.readFileSync(p, 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;');
+  const g = globalThis; g.window = g; g.location = { hash: '' }; g.setTimeout = () => 0; g.localStorage = { getItem: () => null, setItem() {} };
+  g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} } };
+  g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} });
+  (0, eval)(src); return g.__MODS;
+}
+const mods = loadBand(bandP);
+const { STYLES, METERS } = mods.styles, { RHYTHMS } = mods.rhythms;
+
+// ---- rhythm_roundtrip
+{
+  const bad = []; let n = 0;
+  const rt = (beat, meter, tag) => {
+    n++;
+    const doc = G.fromBeat(beat, meter);
+    const back = G.toBeat(JSON.parse(JSON.stringify(G.serialize(doc))), beat.steps).beat; // through storage too
+    const want = { ...beat, ext: beat.ext || {} };
+    if (!same(norm(back), norm(want))) bad.push([tag, norm(want), norm(back)]);
+  };
+  const norm = (b) => ({ ...b, lanes: Object.fromEntries(Object.entries(b.lanes).sort()), ext: Object.fromEntries(Object.entries(b.ext || {}).sort()) });
+  for (const [id, st] of Object.entries(STYLES)) for (const meter of st.meters) {
+    const g = mods.styles.METER_GROOVES && st.meters[0] !== meter ? null : st;
+    if (!g || !g.drums) continue;
+    const beats = (METERS[meter] || METERS['4/4']).beats;
+    for (const set of ['drums', 'drumsB']) for (const lvl of ['low', 'mid', 'high']) {
+      const pat = g[set] && g[set][lvl]; if (!pat) continue;
+      const len = Math.max(...Object.values(pat).map((s) => s.length));
+      const lanes = {}; for (const k in pat) lanes[k] = { s: pat[k] };
+      rt({ bars: 1, steps: len, lanes }, METERS[meter] ? { ...METERS[meter], name: meter } : meter, `${id}/${set}/${lvl}/${meter}`);
+    }
+  }
+  for (const r of RHYTHMS) {
+    const bars = r.bars || 1, lanes = {}; let steps = 0;
+    for (const [k, v] of Object.entries(r.lanes)) { lanes[k] = typeof v === 'string' ? { s: v } : { ...v }; steps = Math.max(steps, (lanes[k].s || '').length); }
+    rt({ name: r.name, from: r.id, bars, steps: steps / bars, lanes, ext: r.ext || {} }, METERS[r.meter] ? { ...METERS[r.meter], name: r.meter } : r.meter, 'lib/' + r.id);
+  }
+  // saved beats as the drum machine writes them: polymeter, extras, two bars, odd metres, mute, a kept conversion
+  const saved = [
+    { name: 'Mine', bars: 2, steps: 16, lanes: { K: { s: 'x.......x.x.....x.......x.....x.' }, H: { s: 'x.x.x.x.x.x.x.x.', len: 6 }, S: { s: '....X.......X.......X.......X..g', mute: true } }, ext: { 'S:31': { c: 60 }, 'K:10': { r: 3, n: -8 }, 'H:2': { e: 2 } }, meter: '4/4', swing: 0.2 },
+    { name: 'Seven', bars: 1, steps: 14, lanes: { K: { s: 'x...x...x.....' }, S: { s: '..x...x...x.x.' } }, ext: {}, meter: '7/8' },
+    { name: 'Triplets', bars: 1, steps: 12, lanes: { R: { s: 'x.xx.xx.xx.x' }, K: { s: 'x.....x.....' } }, ext: { 'R:2': { f: 1 } }, keep: { src: { steps: 16, lanes: {}, ext: {} }, sig: 'abc' } },
+  ];
+  for (const b of saved) rt(b, b.meter ? { ...(METERS[b.meter] || {}), name: b.meter } : '4/4', 'saved/' + b.name);
+  check(`rhythm_roundtrip: ${n} beats (every style and energy, ${RHYTHMS.length} library grooves, saved beats) convert in and back out unchanged`, !bad.length && n > 150, bad.slice(0, 2));
+
+  // strum strings: the band's styles, Practice's presets
+  const strums = new Set();
+  for (const st of Object.values(STYLES)) for (const lvl of ['low', 'mid', 'high']) if (st.strum && st.strum[lvl]) strums.add(st.strum[lvl] + '|' + (st.meters[0] || '4/4'));
+  const play = fs.readFileSync(playP, 'utf8');
+  for (const m of play.matchAll(/cells: '([^']+)'/g)) strums.add(m[1] + '|4/4');
+  const sbad = [];
+  for (const k of strums) { const [s, meter] = k.split('|'); const d = G.fromStrum(s, meter); const back = G.toStrum(JSON.parse(JSON.stringify(G.serialize(d))), s.length); if (back.s !== s || back.lost) sbad.push([s, back]); }
+  check(`rhythm_roundtrip: ${strums.size} strum strings (every style's, Practice's presets) convert in and back out unchanged`, !sbad.length && strums.size > 20, sbad.slice(0, 3));
+
+  // Practice's rhythm cells
+  const cellsSrc = /const HR_CELLS = (\{[\s\S]*?\});/.exec(play);
+  const HR = cellsSrc ? (0, eval)('(' + cellsSrc[1] + ')') : null;
+  const cbad = [];
+  if (HR) for (const a of Object.keys(HR)) for (const b of Object.keys(HR)) {
+    const doc = G.fromCells([a, b, 'q', b], HR);
+    const per = 12, s = G.toBeat({ ...doc, lanes: [{ ...doc.lanes[0], voice: 'drums.K' }] }, per).beat.lanes.K.s;
+    const want = [a, b, 'q', b].map((c) => { const v = HR[c], out = new Array(3).fill('.'); v.forEach((on, k) => { if (on) out[Math.round((k * 3) / v.length)] = 'x'; }); return out.join(''); }).join('');
+    const ok4 = [a, b, 'q', b].every((c) => 12 % (HR[c].length * 4) === 0 || 3 % HR[c].length === 0);
+    if (ok4 && s.replace(/[^.]/g, 'x') !== want) cbad.push([a, b, s, want]);
+  }
+  check(`rhythm_roundtrip: Practice's ${HR ? Object.keys(HR).length : 0} rhythm cells become hits at their exact place`, HR && !cbad.length, cbad.slice(0, 3));
+}
+
+// ---- no triplet eaten (F-041)
+{
+  const doc = G.parseText('H: x x x x | x x x x\nS: . [x x x] x . | . x . x', '4/4');
+  const hits = doc.lanes[1].hits.map((h) => h.at);
+  check('a triplet in a sixteenth beat is held exactly in the document', same(hits, ['1.2', '1.2+1/3', '1.2+2/3', '1.3', '2.2', '2.4']), hits);
+  const on16 = G.toBeat(doc, 16);
+  check('read on 16 steps it reports the hits that cannot sit on the grid (none hidden)', on16.lost >= 2, on16.lost);
+  const fine = G.finestSteps(doc), onFine = G.toBeat(doc, fine);
+  check(`on the finest grid (${fine} steps a bar) it comes back whole`, onFine.lost === 0 && G.fromBeat(onFine.beat, '4/4').lanes[1].hits.length === 6, onFine.lost);
+}
+
+// ---- feel_scale
+{
+  const doc = G.parseText('H: x x x x x x x x\nS: . . x . . . x .\nK: x . . x x . . .', '4/4');
+  doc.feel = { swing: { unit: 8, curve: 'ride', amount: 1 }, amount: 1, laid: { S: 12 } };
+  const hits = G.expand(doc);
+  const at0 = G.timeHits(doc, hits, { bpm: 120, amount: 0 });
+  const exact = at0.every((h) => Math.round(h.t * 48000) === Math.round(h.beat * 0.5 * 48000));
+  check('feel_scale: 0% feel is the written rhythm exactly (every hit on its sample at 48 kHz)', exact, at0.slice(0, 4));
+  const at1 = G.timeHits(doc, hits, { bpm: 120, amount: 1 });
+  const off = at1.find((h) => Math.abs(h.beat - 0.5) < 1e-9 && h.voice === 'drums.H');
+  const r = G.swingRatio(120, 'ride');
+  check('feel_scale: 100% puts an off-beat eighth where the ride curve says at 120 bpm', Math.abs(off.t - (r / (1 + r)) * 0.5) < 1e-9, [off.t, r]);
+  const half = G.timeHits(doc, hits, { bpm: 120, amount: 0.5 }).find((h) => Math.abs(h.beat - 0.5) < 1e-9 && h.voice === 'drums.H');
+  check('feel_scale: 50% sits between straight and full', half.t > 0.25 && half.t < off.t, [half.t, off.t]);
+  const sn = at1.find((h) => h.voice === 'drums.S' && Math.abs(h.beat - 1) < 1e-9);
+  check('feel_scale: a laid-back lane sits its milliseconds late', Math.abs(sn.t - (0.5 + 0.012)) < 1e-9, sn.t);
+  check('swing curve: falls with tempo (3.5 at 100 bpm, 1 by 320), lead under comp under ride', G.swingRatio(100) === 3.5 && G.swingRatio(320) === 1 && G.swingRatio(200) > G.swingRatio(200, 'comp') && G.swingRatio(200, 'comp') > G.swingRatio(200, 'lead') && G.swingRatio(200, 'lead') > 1, [G.swingRatio(200), G.swingRatio(200, 'comp'), G.swingRatio(200, 'lead')]);
+  check("swing amount: the band's 1 is a triplet swing (2:1)", Math.abs(G.ratioOfAmount(1) - 2) < 1e-9, G.ratioOfAmount(1));
+  const p0 = G.plan(doc, { bpm: 120, amount: 0 }), base = G.plan({ ...doc, feel: null }, { bpm: 120 });
+  check('feel_scale: a 0% plan equals the plan with no feel at all', same(p0.events, base.events), [p0.events.length, base.events.length]);
+}
+
+// ---- the band's feel, with the engine on (phase 5); off is proved identical by band_direct_arrange
+{
+  const S2 = mods.songs, A = mods.arranger;
+  const jazzAt = (bpm) => { const sec = S2.section('Jam', { bars: S2.rn('I IV V I') }, 4, 3); return S2.normalizeSong({ title: 'x', tonic: 'C', mode: 'major', style: 'jazz', meter: '4/4', sections: [sec], tempo: bpm, seed: 7 }); };
+  const rideLets = (song) => { const a = A.arrange(song, { only: 0 }); const spb = 60 / song.tempo; return a.events.filter((e) => e.inst === 'drums' && e.p === 'R').map((e) => ((e.t / spb) % 1 + 1) % 1).filter((f) => f > 0.4 && f < 0.95); };
+  globalThis.IntervalRhythm = { on: false };
+  const off = rideLets(jazzAt(150));
+  globalThis.IntervalRhythm = { on: true };
+  const on150 = rideLets(jazzAt(150)), on240 = rideLets(jazzAt(240));
+  const share = (bpm) => { const r = G.swingRatio(bpm); return r / (1 + r); };
+  const near = (xs, v, tol) => xs.length > 0 && xs.every((x) => Math.abs(x - v) < tol);
+  check("band feel off: the jazz ride's swung eighth sits on the triplet (2:1), give or take the players' drift", near(off, 2 / 3, 0.03), off.slice(0, 6));
+  check('band feel on: at 150 bpm the ride swings at the curve (about 2.9:1), exactly, with no random drift', near(on150, share(150), 1e-6), on150.slice(0, 6));
+  check('band feel on: at 240 bpm (the fastest the band plays) it swings less (about 1.9:1)', near(on240, share(240), 1e-6) && share(240) < share(150), [on240.slice(0, 3), share(240)]);
+  const a = A.arrange(jazzAt(150), { only: 0 }), spb = 0.4;
+  const comp = a.events.filter((e) => (e.inst === 'keys' || e.inst === 'gtr') && e.k !== 'damp').map((e) => ((e.t / spb) % 1 + 1) % 1).filter((f) => f > 0.55 && f < 0.95);
+  check('band feel on: comping swings less than the ride', comp.length === 0 || comp.some((f) => f < share(150) - 0.01), comp.slice(0, 6));
+  globalThis.IntervalRhythm = undefined;
+}
+
+// ---- the text form
+{
+  const t = 'K: x . . . x . . .\nS: . . X . . . X g\nH: x(5,8)';
+  const d = G.parseText(t), back = G.printText(d);
+  check('text form: prints each lane on the coarsest grid that holds it, Euclidean steps written out', back === 'K: x . x .\nS: . . X . . . X g\nH: x . x x . x x .', back);
+  check('text form: what it prints reads back as the same hits', same(G.parseText(back).lanes.map((L) => L.hits.map((h) => h.at)), d.lanes.map((L) => L.hits.map((h) => h.at))), back);
+  const s = G.parseText('strum: D - D U - U D U', '4/4');
+  check('text form: strum strokes (a miss keeps the hand moving and sounds nothing)', s.lanes[0].hits.filter((h) => h.miss).length === 2 && G.plan(s, { strum: (h, t) => [{ t, inst: 'gtr' }] }).events.length === 6, s.lanes[0].hits);
+  const two = G.parseText('S: . x | . x . x', '4/4');
+  check('text form: each bar takes its own grid', same(two.lanes[0].hits.map((h) => h.at), ['1.3', '2.2', '2.4']), two.lanes[0].hits.map((h) => h.at));
+  let threw = false; try { G.parseText('nonsense'); } catch (e) { threw = true; }
+  check('text form: a line it cannot read is an error, not a silent guess', threw, threw);
+}
+
+// ---- generators
+{
+  const s = (p) => p.map((x) => (x ? 'x' : '.')).join('');
+  check('E(3,8) is the tresillo', s(G.euclid(3, 8)) === 'x..x..x.', s(G.euclid(3, 8)));
+  check('E(5,8) is the cinquillo', s(G.euclid(5, 8)) === 'x.xx.xx.', s(G.euclid(5, 8)));
+  check('E(4,12) is four even pulses', s(G.euclid(4, 12)) === 'x..x..x..x..', s(G.euclid(4, 12)));
+  check('rotation moves the start', s(G.euclid(3, 8, 1)) === '..x..x.x', s(G.euclid(3, 8, 1)));
+  const d = G.parseText('K: x . . . . . . .');
+  d.rules = [{ lane: 0, euclid: [3, 8] }];
+  const h = G.expand(d);
+  check('a rule stays a rule: its hits play under the written ones, and turning it changes the beat', h.length === 3 && same(G.expand({ ...d, rules: [{ lane: 0, euclid: [5, 8] }] }).length, 5) && d.lanes[0].hits.length === 1, h.map((x) => x.beat));
+}
+
+// ---- chance and conditions
+{
+  const beat = { bars: 1, steps: 16, lanes: { S: { s: 'x.x.x.x.x.x.x.x.' }, K: { s: 'x...............' } }, ext: { 'S:0': { c: 50 }, 'S:2': { c: 50 }, 'S:4': { c: 50 }, 'S:6': { c: 50 }, 'S:8': { e: 2 }, 'S:10': { f: 1 }, 'S:12': { r: 3 }, 'S:14': { a: 2, b: 3 } } };
+  const d = G.fromBeat(beat, '4/4');
+  const a = G.expand(d, { pass: 3, seed: 9 }), b = G.expand(d, { pass: 3, seed: 9 });
+  check('chance: the same seed and pass give the same hits (sound, lamps and print agree; a take replays)', same(a, b), [a.length, b.length]);
+  let differs = false; for (let p = 0; p < 12 && !differs; p++) differs = !same(G.expand(d, { pass: p, seed: 9 }).map((x) => x.beat), a.map((x) => x.beat));
+  check('chance: other passes choose differently', differs, differs);
+  const has = (p, beat2) => G.expand(d, { pass: p, seed: 1 }).some((x) => x.voice === 'drums.S' && Math.abs(x.beat - beat2) < 1e-9);
+  check('every 2nd time: plays on passes 1, 3, 5', !has(0, 2) && has(1, 2) && !has(2, 2) && has(3, 2), [has(0, 2), has(1, 2)]);
+  check('fill only: silent unless asked', !has(0, 2.5) && G.expand(d, { fill: true }).some((x) => Math.abs(x.beat - 2.5) < 1e-9), 0);
+  check('2 of every 3: plays on the second pass of each three', !has(0, 3.5) && has(1, 3.5) && !has(2, 3.5) && has(4, 3.5), 0);
+  check('a ratchet is three hits inside its step', G.expand(d).filter((x) => x.beat >= 3 && x.beat < 3.25 && x.voice === 'drums.S').length === 3, 0);
+}
+
+// ---- metronome
+{
+  const m = G.metronome({ meter: '7/8' });
+  check('metronome: 7/8 accents the one and leans on each group (2+2+3)', same(m.lanes[0].hits.map((h) => (h.marks || [''])[0] || ''), ['accent', '', 'medium', '', 'medium', '', '']), m.lanes[0].hits.map((h) => h.marks));
+  const sub = G.metronome({ meter: '4/4', sub: [1, 3, 1, 4] });
+  check('metronome: a subdivision per beat (triplets on 2, sixteenths on 4)', sub.lanes[0].hits.length === 1 + 3 + 1 + 4, sub.lanes[0].hits.length);
+  const d = G.metronome({ meter: '4/4' });
+  const bars = (thin, n = 8) => Array.from({ length: n }, (_, p) => G.metronomePlan(d, { bpm: 120, pass: p, thin, countIn: 1 }).events.length);
+  check('thin: 2 on, 2 off after a full count-in bar', same(bars({ kind: 'bars', on: 2, off: 2 }), [4, 4, 4, 0, 0, 4, 4, 0]), bars({ kind: 'bars', on: 2, off: 2 }));
+  check('thin: clicks on 2 and 4', same(G.metronomePlan(d, { bpm: 120, pass: 1, thin: { kind: 'two-four' }, countIn: 1 }).events.map((e) => e.t), [0.5, 1.5]), 0);
+  check('thin: one click a bar', same(bars({ kind: 'one' }, 3), [4, 1, 1]), bars({ kind: 'one' }, 3));
+  check('thin: off-beats only', same(G.metronomePlan(d, { bpm: 120, pass: 1, thin: { kind: 'off' }, countIn: 1 }).events.map((e) => e.t), [0.25, 0.75, 1.25, 1.75]), 0);
+  const ramp = bars({ kind: 'ramp', over: 8 }, 12);
+  check('thin: a ramp from full to sparse', ramp[1] === 4 && ramp[4] === 2 && ramp[6] === 1 && ramp.slice(9).some((x) => x === 0), ramp);
+  const tr = G.trainer({ from: 80, to: 90, step: 5, every: 2 });
+  tr.bar(); tr.bar(); const up = tr.bpm; tr.bar(false); const down = tr.bpm; tr.bar(); tr.bar(); tr.bar(); tr.bar(); tr.bar(); tr.bar();
+  check('tempo trainer: up after clean bars, back after a stumble, never past its ceiling', up === 85 && down === 80 && tr.bpm === 90, [up, down, tr.bpm]);
+}
+
+// ---- plan
+{
+  const d = G.fromBeat({ bars: 1, steps: 16, lanes: { K: { s: 'x.......x.......' }, S: { s: '....x.......x...' } }, ext: {} }, '4/4');
+  const p = G.plan(d, { bpm: 100 });
+  check('plan: a pass the transport can play (sorted, inside its length, drums mapped)', p.length === 2.4 && p.events.length === 4 && p.events.every((e, i, a) => e.inst === 'drums' && e.t >= 0 && e.t < p.length && (!i || a[i - 1].t <= e.t)), p.events);
+  const c = G.plan(G.metronome({ meter: '3/4' }), { bpm: 60 });
+  check('plan: a click lane is clicks, the one accented', c.events.length === 3 && c.events[0].inst === 'click' && c.events[0].accent && !c.events[1].accent, c.events);
+  const f = G.parseText('S: x . x .'); f.lanes[0].hits[1].marks = ['flam'];
+  check('plan: a flam is a grace note just before its hit', G.plan(f, { bpm: 120 }).events.length === 3, G.plan(f, { bpm: 120 }).events);
+}
+
+// ---- transforms
+{
+  const d = G.parseText('K: x . . x . . x .\nS: . . x . . . x .');
+  check('mirror twice is the beat', same(G.transforms.mirror(G.transforms.mirror(d)).lanes.map((L) => L.hits.map((h) => h.at).sort()), d.lanes.map((L) => L.hits.map((h) => h.at).sort())), 0);
+  const ht = G.transforms.halfTime(d);
+  check('half-time doubles the length and every position', ht.bars === 2 && ht.lanes[1].hits.map((h) => h.at).join() === '1.3,2.3', ht.lanes[1].hits.map((h) => h.at));
+  const dp = G.transforms.displace(d, [1, 2]);
+  check('displace by an eighth wraps round the bar', dp.lanes[0].hits.map((h) => h.at).join() === '1.1+1/2,1.3,1.4+1/2', dp.lanes[0].hits.map((h) => h.at));
+  const a = G.analyse(G.parseText('K: x . . . x . . . x . . . x . . .\nH: x x x x x x x x x x x x x x x x'));
+  const b = G.analyse(G.parseText('K: x . . x . . x . . . x . . x . .\nS: . . . . x . . . . . . . x . . .\nH: x . x . x . x . x . x . x . x .'));
+  check('syncopation: four on the floor is unsyncopated, a funk kick is syncopated', a.syncopation === 0 && b.syncopation > 0, [a, b]);
+}
+
+// ---- scoring
+{
+  const T = [0, 0.5, 1, 1.5, 2, 2.5];
+  const s = G.score([0.01, 0.52, 1.03, 1.49, 2.02, 2.5, 3.3], T);
+  check('leaning and steadiness: mean and spread of the offsets in ms, the stray onset counted apart', s.leaning === 12 && s.steadiness > 0 && s.n === 6 && s.extra === 1, s);
+  check('words for them', /behind/.test(G.scoreWords(s)), G.scoreWords(s));
+  check('counting: 1 e & a, 1 trip let, grouped eighths', G.counts('4/4', 4).slice(0, 4).join(' ') === '1 e & a' && G.counts('4/4', 3).slice(0, 3).join(' ') === '1 trip let' && G.counts('7/8', 1).length === 7, G.counts('7/8', 1));
+}
+
+console.log(fails ? `GROOVE FAIL (${fails})` : 'GROOVE PASS');
+process.exit(fails ? 1 : 0);

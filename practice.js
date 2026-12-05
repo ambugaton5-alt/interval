@@ -36,6 +36,9 @@ window.IVPR3 = function (h) {
   // The shell's home reads the same key for its status lines (PX3 in 16-module.js), so keep the shape.
   const KEY = 'interval.practice.v3';
   let mem = (() => { try { const m = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; m.x = m.x || {}; m.listen = m.listen || {}; return m; } catch (e) { return { x: {}, listen: {} }; } })();
+  // rhythm engine v1 (Chris, 5 Dec: microphone feedback "On" by default in play-along drills): with the engine on, an
+  // exercise that can hear you starts listening unless this device has chosen Tap. The browser still asks first.
+  try { if (window.IntervalRhythm && window.IntervalRhythm.on && mem.listen.on == null) mem.listen.on = true; } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
   const exRec = (id) => (mem.x[id] = mem.x[id] || { lv: 0, at: 0, L: {} });
   const ratio = (L) => (L && L.last && L.last[1] ? L.last[0] / L.last[1] : null);

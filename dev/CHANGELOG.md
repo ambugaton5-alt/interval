@@ -2,6 +2,26 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · Rhythm engine v1: one clock for everyone; the score, the metronome and the band's swing behind a switch
+
+Chris, 5 Dec: the "Interval Rhythm Engine" plan, "seamlessly, cohesively, and comprehensively implement this". Canon
+`dev/design/RHYTHM.md`, ADR-044 to ADR-047, handoff `handoffs/rhythm.md`.
+
+- **Practice's clicks were 24 ms early, for everyone** (ADR-045). Each went in as a delay from now through the live
+  margin, landing 24 ms ahead of the time the drill graded. Now every Practice click and note goes on its exact frame
+  of the band's clock (`drumAt`, `noteAt`) and the Feel spine is told the same frame; delays measured before are moved
+  once. Not behind the switch.
+- **The score** (`groove.js`): hits at exact fractions of a beat; step beats, strum strings, Practice's cells and a
+  compact text form convert in and back out without loss; feel applied at play, 0% exact.
+- **Behind Settings › Rhythm (off by default):** a pulse chip beside the key (a playing song's tempo while it plays,
+  yours otherwise); a metronome sheet (dial with detents, tap, accents and subdivisions per beat, odd groupings,
+  thinning: silent bars, 2 and 4, one a bar, off-beats, fade; tempo trainer; a bead on a printed rail or a circle);
+  recorded woodblock and claves (`kits/click`, VCSL CC0); Strum along in triplets and with strength-scaled spread;
+  steadiness beside leaning in Keep the time; the microphone on by default in exercises that hear; the band swinging
+  along the tempo curve with no random drift or jitter.
+- Proven: `groove_test`, `rhythm` (new, fast tier), `store`, `band_direct_arrange` (169 progressions, no change with
+  the switch off). Unheard and unseen on a device.
+
 ## 5 Dec 2026 · Folio v1.1: four things Folio got wrong on a neck and on the chrome, put back
 
 Chris, on his phone with the switch on, an hour after folio-1: "It's extremely hard to see which markers are lit in day
