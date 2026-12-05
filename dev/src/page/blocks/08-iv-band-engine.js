@@ -1395,7 +1395,7 @@ class Limiter {
 }
 
 // Level-matching per voice so changing a sound never jumps the mix (measured offline: tools/calibrate.mjs).
-const VOICE_TRIM = {sampleGtr: -4, sampleBass: -2, sampleKeys: -6, sampleDrums: 0, acoustic: -21.25, nylon: -13.26, clean: -18.84, crunch: -20.4, heavy: -12.69, finger: -8.04, pick: -8.5, upright: -6.8, studio: -5.33, rock: -5.53, tight: -5.13, vintage: -5.35, piano: -5.6, jazz: -5.6, drs: -0.01};
+const VOICE_TRIM = {sampleGtr: -4, sampleBass: -2, sampleKeys: -6, sampleDrums: 0, acoustic: -21.25, nylon: -13.26, clean: -18.84, crunch: -20.4, heavy: -12.09, finger: -8.04, pick: -8.5, upright: -6.8, studio: -5.33, rock: -5.53, tight: -5.13, vintage: -5.35, piano: -5.6, jazz: -5.6, drs: -0.01};
 
 // recorded instruments: their trim keys and the keys-bus treatment each gets
 const REC_TRIM = { piano: 'r_piano', ep: 'r_ep', strings: 'r_strings' };
@@ -1406,23 +1406,36 @@ const CHUG_FADE = 180; // heavy guitar v1: see the pluck handler. Unheard when c
 // drums and 3 dB under the bass (RMS), the 640 to 1250 Hz octave 12 dB under the 160 to 320 Hz one, and every stroke
 // the same loudness whatever its strength (the amp levels them: 4.5 dB between a loud moment and the middle one).
 // Three changes, to the high-gain voice only, after the amp, on the captured and the modelled amp alike:
-//   GTR_BODY  the voicing: the body of the cabinet (120 Hz), the middle the capture scoops out (800 Hz), and a little
-//             presence (above 4 kHz the guitars are 25 dB under their own low mids, and with the Metal kit's cymbals
-//             down, cymbals v1, the guitars have to carry more of the top of the mix)
+//   GTR_BODY  the voicing (v2 was 120 Hz +2, 800 Hz +4, a 4 kHz shelf +2; v3, below, replaced it)
 //   GTR_DYN   the amp's lost dynamics given back: a stroke's written strength moves its level after the amp, by this
 //             many dB for each unit of strength around GTR_DYN_REF, held between GTR_DYN_LO and GTR_DYN_HI dB (an
 //             accent over a palm mute is about 2.7 dB; a quiet verse sits under its chorus)
 //   the level VOICE_TRIM heavy and nam_heavy, below
 // All of these were chosen from measurements and general knowledge of how these records are mixed. Unheard when chosen.
-const GTR_BODY = { heavy: [['peak', 120, 1.0, 2], ['peak', 800, 0.7, 4], ['high', 4000, 0.7, 2]] };
+const GTR_BODY = { heavy: [['peak', 100, 1.0, 2], ['peak', 380, 0.8, -2.5], ['peak', 850, 0.9, 3], ['peak', 1700, 1.2, -2], ['high', 3600, 0.8, 8], ['peak', 6500, 1.0, 2]] };
+// heavy guitar v3 (4 Dec 2026; Chris, on v2: "sounding better, but the guitar still sounds very arcade-y"). Measured
+// on a bench that runs the amp captures in Node (dev/tools/amp_bench): the same Thrash riff through the capture
+// Interval ships and through two captures of real metal rigs (a Bugera 6262 and a 333, lead channel, with their
+// cabinet; GPL, so used to measure against and not shipped). The real rigs agree with each other and their loudest
+// octave is 2.5 to 5 kHz; the shipped capture is 10 dB down there and 14 dB down from 5 to 10 kHz, scooped at 1 kHz,
+// and flatter in level and timbre: a muffled fuzz, which is what "arcade" is. Three changes, high-gain voice only:
+//   GTR_BODY  (above) now takes the shipped capture about two thirds of the way to the real rigs' balance
+//   GTR_PRE   a boost pedal's job, before the captured amp: lows cut ahead of the distortion ([corner Hz, gain]), so
+//             the amp distorts the string's harmonics and its pick, not its fundamental
+//   GTR_HARD  a double track is panned hard, as on a metal record (the pair was at +-0.8, which with this pan law
+//             leaves each guitar only 9.5 dB down in the other speaker: left and right correlated 0.63)
+// The real fix is a real metal amp's capture (F-033). All chosen from those measurements; unheard when chosen.
+const GTR_PRE = { heavy: [720, 1] }, GTR_HARD = { heavy: 0.2 };
 const GTR_DYN = { heavy: 18 }, GTR_DYN_REF = 0.85, GTR_DYN_LO = -5, GTR_DYN_HI = 3;
 const GTR_REC = { acoustic: 'acoustic', nylon: 'nylon', clean: 'electric', crunch: 'electric', heavy: 'electric' };
 /** A kit's bus trim: recorded kits are calibrated under k_<id> (the studio kit under drs). */
 const kitTrim = (id, rec) => (rec ? VOICE_TRIM['k_' + id] ?? VOICE_TRIM.drs : dmKit(id) ? VOICE_TRIM['dm_' + dmKit(id)] ?? 0 : VOICE_TRIM[id]) || 0;
 const REC_KEYS_FX = { piano: 'rpiano', ep: 'ep', strings: 'rec' };
 Object.assign(VOICE_TRIM, { r_piano: -5.14, r_ep: -10.09, r_strings: -7.42, r_acoustic: -20.83, r_nylon: -11.19, r_bass: -5.87,
-  nam_clean: -10.20, nam_crunch: -8.05, nam_heavy: -5.82 });
-// heavy guitar v2: both high-gain trims (heavy, nam_heavy) are 2.8 dB up on the figures levelled on 30 Nov (-15.49, -8.62).
+  nam_clean: -10.20, nam_crunch: -8.05, nam_heavy: -5.22 });
+// heavy guitar v2: both high-gain trims (heavy, nam_heavy) were 2.8 dB up on the figures levelled on 30 Nov (-15.49, -8.62).
+// heavy guitar v3: 0.6 dB more on both, which holds the guitars' K-weighted loudness where v2 had it under the new
+// voicing (Thrash guitars alone, bench: -21.5 LK both; captured and modelled amp within 0.2).
 // With GTR_BODY and GTR_DYN the Thrash track's guitars alone come out about 4 dB louder (RMS), a little under its
 // drums and over its bass, where they were 6 and 3 dB under. Unheard when chosen.
 // recorded kits, calibrated to the studio kit's loudness on the same groove (tools/calibrate.py)
@@ -2055,7 +2068,7 @@ class BandProcessor extends BaseProcessor {
 
     // guitars: a lone guitar sits a little off-centre; a double-tracked pair spreads wide
     const g2On = !this.idle('g2', bus.gtr2);
-    const wide = this.smooth('gtrWide', g2On ? 1 : 0);
+    const wide = this.smooth('gtrWide', g2On ? 1 : 0), hard = (GTR_HARD[V.gtr] || 0) * wide; // heavy guitar v3: a high-gain double track is panned hard
     const gTrim = (VOICE_TRIM[V.gtr] || 0) + (V.gtrSample ? 14 : 0);
     const userPan = mix.gtr.pan || 0;
     const amp = this.extAmp && AMPS[V.gtr] && outputs.length > 1 && outputs[1] && outputs[1].length ? outputs[1] : null;
@@ -2063,21 +2076,29 @@ class BandProcessor extends BaseProcessor {
       // the captured amp lives outside the engine: each guitar's DI leaves on the second output and comes
       // back amped (with its cabinet) one block later on the input
       const k = this.namIn, s0 = amp[0], s1 = amp[1] || null, gtr = bus.gtr, gtr2 = bus.gtr2;
+      const pre = GTR_PRE[V.gtr];
+      if (pre) { // heavy guitar v3: the boost before the amp (a one-pole high-pass and its gain), each guitar its own
+        const c = Math.exp(-TAU * pre[0] / SR), kg = k * pre[1]; let a1 = this.preLp1 || 0, a2 = this.preLp2 || 0;
+        for (let i = 0; i < n; i++) { const x = gtr[i]; a1 = x + (a1 - x) * c; s0[i] = (x - a1) * kg; }
+        if (s1) for (let i = 0; i < n; i++) { const x = gtr2[i]; a2 = x + (a2 - x) * c; s1[i] = (x - a2) * kg; }
+        this.preLp1 = Math.abs(a1) < 1e-20 ? 0 : a1; this.preLp2 = Math.abs(a2) < 1e-20 ? 0 : a2;
+      } else {
       for (let i = 0; i < n; i++) s0[i] = gtr[i] * k;
       if (s1) for (let i = 0; i < n; i++) s1[i] = gtr2[i] * k;
+      }
       const ret = inputs && inputs[0] && inputs[0].length ? inputs[0] : null;
       const nTrim = VOICE_TRIM['nam_' + V.gtr] ?? gTrim;
       const r0 = ret ? ret[0] : null, r1 = ret ? ret[1] || null : null;
-      if (r0 && !this.idle('n1', r0, gtr)) { this.g1.outL.set(r0); this.g1.outR.set(r0); this.guitarOut(this.g1, 'gtr', nTrim, clamp(userPan - 0.32 - 0.48 * wide, -1, 1), false); }
-      if (r1 && !this.idle('n2', r1, gtr2)) { this.g2.outL.set(r1); this.g2.outR.set(r1); this.guitarOut(this.g2, 'gtr2', nTrim, clamp(-userPan + 0.8, -1, 1), false); }
+      if (r0 && !this.idle('n1', r0, gtr)) { this.g1.outL.set(r0); this.g1.outR.set(r0); this.guitarOut(this.g1, 'gtr', nTrim, clamp(userPan - 0.32 - 0.48 * wide - hard, -1, 1), false); }
+      if (r1 && !this.idle('n2', r1, gtr2)) { this.g2.outL.set(r1); this.g2.outR.set(r1); this.guitarOut(this.g2, 'gtr2', nTrim, clamp(-userPan + 0.8 + hard, -1, 1), false); }
     } else {
       if (!this.idle('g1', bus.gtr)) {
         const st = this.g1.process(bus.gtr, n);
-        this.guitarOut(this.g1, 'gtr', gTrim, clamp(userPan - 0.32 - 0.48 * wide, -1, 1), st);
+        this.guitarOut(this.g1, 'gtr', gTrim, clamp(userPan - 0.32 - 0.48 * wide - hard, -1, 1), st);
       }
       if (g2On) {
         const st = this.g2.process(bus.gtr2, n);
-        this.guitarOut(this.g2, 'gtr2', gTrim, clamp(-userPan + 0.8, -1, 1), st);
+        this.guitarOut(this.g2, 'gtr2', gTrim, clamp(-userPan + 0.8 + hard, -1, 1), st);
       }
     }
     addSt(bus.sgL, bus.sgR, 'gtr', VOICE_TRIM.sampleGtr);

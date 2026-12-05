@@ -4,8 +4,10 @@ two tables emptied (GTR_BODY and KIT_LANE_TRIM), so every figure is this change 
 
     python3 -I heavy_mix.py <tests dir> <app dir>
 
-  body      a high-gain power chord leaves the amp with more of the 640 to 1250 Hz octave (against 160 to 320 Hz) and
-            no less low end
+  body      a high-gain power chord leaves the amp with more of the 640 to 1250 Hz octave (against 160 to 320 Hz), more
+            of the 2.5 to 5 kHz one (v3), and no less low end
+  pan       (v3) the second guitar of a high-gain double track is all but gone from the other speaker
+  boost     (v3) what a captured amp is sent has its low end cut ahead of the distortion
   dynamics  after the amp a strong stroke is louder than a middling one and a soft one quieter, by what GTR_DYN says;
             without the change the amp levels them
   others    acoustic, clean and crunch guitars come out sample for sample as they did
@@ -25,8 +27,9 @@ eng = s[a:b]
 tail = '\nmodule.exports = { BandProcessor: globalThis.__BandProcessor || (typeof BandProcessor !== "undefined" ? BandProcessor : null) };\n'
 open(os.path.join(tmp, 'engine.js'), 'w', encoding='utf-8').write(eng + tail)
 plain, n1 = re.subn(r'const GTR_BODY = \{[^\n]*\};', 'const GTR_BODY = {};', eng)
+plain, n3 = re.subn(r'const GTR_PRE = \{[^\n]*\};', 'const GTR_PRE = {}, GTR_HARD = {};', plain)
 plain, n2 = re.subn(r'const KIT_LANE_TRIM = \{[^\n]*\};', 'const KIT_LANE_TRIM = {};', plain)
-if n1 != 1 or n2 != 1: print('HEAVY_MIX FAIL: the tables were not found in the engine'); sys.exit(1)
+if n1 != 1 or n2 != 1 or n3 != 1: print('HEAVY_MIX FAIL: the tables were not found in the engine'); sys.exit(1)
 open(os.path.join(tmp, 'plain.js'), 'w', encoding='utf-8').write(plain + tail)
 TRIM = json.loads(re.sub(r'(\w+):', r'"\1":', re.search(r'const KIT_LANE_TRIM = (\{[^\n]*\});', eng).group(1)))
 DYN = float(re.search(r'const GTR_DYN = \{ heavy: ([\d.]+) \}', eng).group(1))
@@ -64,6 +67,15 @@ const run = (which, voices, msgs, ev, secs) => { const e = new ENG[which](); con
   return L; };
 const db = (x, a, b) => { let q = 0; for (let i = a; i < b; i++) q += x[i] * x[i]; return 10 * Math.log10(q / (b - a) + 1e-30); };
 // the level of a band of frequencies: a plain DFT over a second, enough for octave figures
+// heavy guitar v3: both speakers, and what is sent to a captured amp (the engine's second output), for one guitar
+const run2 = (which, inst, ext) => { const e = new ENG[which](); const send = (m) => e.port.onmessage({ data: m });
+  send({ type: 'config', voices: { gtr: 'heavy', bass: 'finger', keys: 'piano', kit: 'studio' }, mix: { master: 0.3, bass: { vol: 0 }, keys: { vol: 0 }, synth: { vol: 0 } }, tempo: 120, room: 0, reverb: 'room', extAmp: ext, namIn: 1 });
+  for (const m of sets) send(m);
+  const ev = []; for (let k = 0; k < 4; k++) for (const c of chord(0.9, true)) ev.push({ ...c, inst, f: c.f + k * SR / 2 });
+  send({ type: 'events', gen: 0, list: ev });
+  const N = Math.ceil(2.2 * SR / 128) * 128, L = new Float32Array(N), R = new Float32Array(N), S = new Float32Array(N), bl = new Float32Array(128), br = new Float32Array(128), s0 = new Float32Array(128), s1 = new Float32Array(128), z = new Float32Array(128);
+  for (let i = 0; i < N; i += 128) { globalThis.currentFrame = i; bl.fill(0); br.fill(0); s0.fill(0); s1.fill(0); e.process([[z, z]], [[bl, br], [s0, s1]]); L.set(bl, i); R.set(br, i); S.set(inst === 'gtr2' ? s1 : s0, i); }
+  return { L, R, S }; };
 const band = (x, lo, hi) => { const N = 16384, o = 4096; let q = 0; for (let k = Math.ceil(lo * N / SR); k < hi * N / SR; k++) { let re = 0, im = 0; const w = 2 * Math.PI * k / N; for (let i = 0; i < N; i++) { const h = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N); re += x[o + i] * h * Math.cos(w * i); im -= x[o + i] * h * Math.sin(w * i); } q += re * re + im * im; } return 10 * Math.log10(q + 1e-30); };
 const same = (p, q) => { let d = 0; for (let i = 0; i < p.length; i++) d = Math.max(d, Math.abs(p[i] - q[i])); return d; };
 const OPEN = [40, 45, 50, 55, 59, 64];
@@ -75,6 +87,9 @@ for (const which of ['now', 'plain']) { const lv = {};
   out.dyn[which] = lv;
   const x = run(which, { gtr: 'heavy' }, sets, chord(0.85, true), 1.2);
   out.body[which] = { low: band(x, 80, 160), mid: band(x, 160, 320), up: band(x, 640, 1250), top: band(x, 2500, 5000) }; }
+for (const which of ['now', 'plain']) { const a = run2(which, 'gtr2', false), b = run2(which, 'gtr', true);
+  out.body[which].pres = out.body[which].top; out.pan = out.pan || {}; out.pan[which] = db(a.R, SR, 2 * SR) - db(a.L, SR, 2 * SR);
+  out.pre = out.pre || {}; out.pre[which] = { low: band(b.S, 60, 200), mid: band(b.S, 1000, 3000) }; }
 for (const voice of ['acoustic', 'clean', 'crunch']) out.others[voice] = same(run('now', { gtr: voice }, sets, chord(0.9, voice === 'crunch'), 1), run('plain', { gtr: voice }, sets, chord(0.9, voice === 'crunch'), 1));
 for (const id of KITS) { const k = {};
   for (const p of ['K', 'S', 'T', 'H', 'O', 'R', 'B', 'C']) { const ev = [{ inst: 'drums', k: 'hit', p, v: 0.8, f: 2048, ...(p === 'C' ? { side: 0 } : null) }];
@@ -95,7 +110,13 @@ def check(msg, ok, got=None):
 
 B = o['body']; rel = lambda d, k: d[k] - d['mid']
 print('  a power chord after the amp, against its 160 to 320 Hz octave (dB): 80-160 %+.1f -> %+.1f | 640-1250 %+.1f -> %+.1f | 2500-5000 %+.1f -> %+.1f' % (rel(B['plain'], 'low'), rel(B['now'], 'low'), rel(B['plain'], 'up'), rel(B['now'], 'up'), rel(B['plain'], 'top'), rel(B['now'], 'top')))
-check('body: the 640 to 1250 Hz octave is 2 to 5 dB fuller against the low mids', 2 <= rel(B['now'], 'up') - rel(B['plain'], 'up') <= 5, B)
+check('body: the 640 to 1250 Hz octave is 2 to 6.5 dB fuller against the low mids', 2 <= rel(B['now'], 'up') - rel(B['plain'], 'up') <= 6.5, B)
+check('body (v3): the 2.5 to 5 kHz octave is 4 to 11 dB fuller against the low mids', 4 <= rel(B['now'], 'top') - rel(B['plain'], 'top') <= 11, B)
+print('  a double track\'s second guitar, right speaker over left: %.1f dB (without the change %.1f)' % (o['pan']['now'], o['pan']['plain']))
+check('double track (v3): the second guitar is 25 dB or more down in the other speaker', o['pan']['now'] >= 25 and o['pan']['plain'] < 14, o['pan'])
+P = o['pre']; cut = (P['now']['low'] - P['now']['mid']) - (P['plain']['low'] - P['plain']['mid'])
+print('  what a captured amp is sent, 60 to 200 Hz against 1 to 3 kHz: %.1f dB less low end than without the boost' % -cut)
+check('boost (v3): a captured amp is sent 6 dB or more less low end, against its upper mids', cut <= -6, P)
 check('body: the low end is not thinner', rel(B['now'], 'low') >= rel(B['plain'], 'low') - 0.2, B)
 D = o['dyn']; want = lambda v: min(HI, max(LO, DYN * (v - REF)))
 acc, soft = D['now']['1.02'] - D['now']['0.8'], D['now']['0.8'] - D['now']['0.63']
