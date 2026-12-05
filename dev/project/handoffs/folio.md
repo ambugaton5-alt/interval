@@ -79,7 +79,9 @@ Chris: "Still needs some tweaking and polish, especially the token material real
 night tokens read more as white under lower light rather than grey)". The order, each part shown side by side before
 it merges:
 
-- **P0. Make room.** The Fretboard is a few hundred bytes under its ceiling, and every Folio byte in the lit layer is
+- **P0. Make room.** Done as `2026-12-05.folio-6` (CHANGELOG "folio-lit v1", ADR-046): Folio-only lighting lives in
+  `folio-lit.js`; new Folio-only lighting goes there too.
+- *(was)* **P0. Make room.** The Fretboard is a few hundred bytes under its ceiling, and every Folio byte in the lit layer is
   paid by every player. Move Folio-only shader text and code into a file fetched with `folio.css`, so the ceilings
   come back down (O-007). Invisible; do it first or every later part fights the budget.
 - **P1. Night tokens read as white under low light, not grey.** Why they read grey now: a silent card's ring and
@@ -89,6 +91,9 @@ it merges:
   it brighter than its face); the dim face takes the lamp's warmth; it keeps the sheet's tooth and a lit and a
   shaded edge, so it reads as card in shadow, not paint. Tests: no part of a silent card brighter than its face;
   hue inside the lamp's range; then his eye.
+  **Done as `2026-12-05.folio-7`, awaiting his eye** (CHANGELOG "Folio night tokens v1"). Not yet tried: a visible
+  lamp pool on the night sheet itself (the page's night light falls from about 24 to 12 across the page, so the whole
+  scene reads as lamp-lit); it changes every night page, so it is his call.
 - **P2. Token material, day and night.** The rest of step 3: a die-cut wall (lit on the side toward the light,
   shaded opposite), the face's own tooth, a contact line and penumbra measured against Fieldwork, the pool's reach
   measured properly (the tool's pool and shadow figures are rough).

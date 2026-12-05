@@ -152,3 +152,12 @@ against a silent card by day (`folio`). The home note keeps its red transmission
 under the low lamp (dimmed stock in `folio.css`) and a sounding one is worked from the undimmed stock, so the
 lantern is 3:1 or better against its neighbours. No yellow: a rim's light is amber, a lantern's warm white.
 Tried and rejected by Chris on 5 Dec: lit faces at a set luminance coloured by heat; gold lamps for plain stock.
+
+
+## Night tokens (folio-7)
+
+By night a silent cream card is a white card under a low lamp, not a grey one. Everything on it shares the lamp:
+no part of it (an octave ring, an outline) is whiter than its face. The face is warm and falls off gently from the
+lamp's side (a flat card, 1.05 to 1.35:1 across); the cut wall toward the lamp catches a thin warm line, the far wall
+is in shadow. The legend's swatches are the same card. The paint is two SVG gradients added by `folio-lit.js`
+(`fo-n-face`, `fo-n-edge`), with flat fallbacks in `folio.css`; #8E887E there names #EEEAE1 to the lit layer.

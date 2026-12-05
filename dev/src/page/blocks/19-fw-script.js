@@ -1649,9 +1649,10 @@ void main(){
       gl.enable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0);
       const W3 = [0.2126, 0.7152, 0.0722];
       for (const a of faces) {
-        // lit objects v2 (Folio): by night a silent card of plain stock is drawn dimmed, under the low lamp (folio.css, #898781
-        // for #EEEAE1). Its own lamp lights the stock it is made of, so the lit face is worked from the undimmed colour.
-        const k = a.k, sw = a.swell || 1, mxF = Math.max(k.fill[0], k.fill[1], k.fill[2]), gc = glassOf(FOLIO && s.night && mxF > 120 && mxF < 150 && mxF - Math.min(k.fill[0], k.fill[1], k.fill[2]) < 12 ? k.fill.map((v) => Math.round(v * 1.737)) : k.fill, s.night);
+        // lit objects v2 (Folio): by night a silent card of plain stock is drawn dimmed, under the low lamp (folio.css, #8E887E
+        // for #EEEAE1: change both or neither). Its own lamp lights the stock it is made of, so the lit face is worked from
+        // the undimmed colour.
+        const k = a.k, sw = a.swell || 1, mxF = Math.max(k.fill[0], k.fill[1], k.fill[2]), gc = glassOf(FOLIO && s.night && k.fill.join() === '142,136,126' ? [238, 234, 225] : k.fill, s.night);
         const r = k.M * 1.3 * sw + (k.sw || 0) + 3;
         const bx = Math.max(0, Math.floor((k.x - r) * d)), by = Math.max(0, Math.floor((k.y - r) * d));
         const bw = Math.min(s.cw, Math.ceil((k.x + r) * d)) - bx, bh = Math.min(s.ch, Math.ceil((k.y + r) * d)) - by;

@@ -17,6 +17,20 @@
    same shadow the union's distance gave. Off (the default) nothing here runs and the lighting is pixel for pixel
    what it was (tests/lit_fidelity_hash.py). */
 (() => {
+  // night tokens v1: a white card under a low lamp, not a grey one. The lamp is up and to the left (the lit paper's), so
+  // the face falls off a little across the card (gently: a flat card, not a dome), and the die-cut wall facing the lamp catches it while the far one is
+  // in shadow. Used by folio.css (fill and stroke of a plain silent card by night); before this arrives the cards show
+  // the flat fallback colour.
+  const defs = () => {
+    if (document.getElementById('fo-defs')) return;
+    if (!document.body) { requestAnimationFrame(defs); return; }
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.id = 'fo-defs'; s.setAttribute('aria-hidden', 'true'); s.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none');
+    const g = (id, stops) => '<linearGradient id="' + id + '" x1=".18" y1="0" x2=".82" y2="1">' + stops.map(([o, c]) => '<stop offset="' + o + '" stop-color="' + c + '"/>').join('') + '</linearGradient>';
+    s.innerHTML = '<defs>' + g('fo-n-face', [[0, '#9A948A'], [0.5, '#8E887E'], [1, '#857F76']]) + g('fo-n-edge', [[0, '#BFB6A5'], [0.3, '#7C766C'], [0.55, '#1E1D1B'], [1, '#0C0C0B']]) + '</defs>';
+    document.body.appendChild(s);
+  };
+  defs();
   const LIVE_LIFT = 140; // board units of height per unit of scale above rest: a carried card (1.05) rides CARRY_LIFT
   const VS = 'attribute vec2 a_pos; attribute vec4 a_c; attribute vec4 a_h; uniform vec2 u_wh; varying vec2 v_p; varying vec4 v_c; varying vec4 v_h;' +
     ' void main(){ v_p = a_pos; v_c = a_c; v_h = a_h; gl_Position = vec4(a_pos / u_wh * 2.0 - 1.0, 0.0, 1.0); }';

@@ -2,6 +2,26 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · Folio night tokens v1: a white card under a low lamp (next phase, P1)
+
+Chris, on folio-5: "making the dimmer night tokens read more as white under lower light rather than grey". Why they
+read grey: the octave ring round a silent card was whiter than the card (the eye takes the brightest thing as white,
+so the face became grey); the dimmed face was flat and near neutral; and the legend showed the tone as pure white
+while the board showed it dim. Folio only, by night.
+
+- **One lamp for every part of a silent cream card** (`folio.css`): the octave ring is dimmed with the face, so it is
+  never whiter than it.
+- **The face is warm and falls off gently from the lamp's side** (upper left, the lit paper's), and **the die-cut wall
+  facing the lamp catches a thin warm line while the far wall is in shadow** (`fo-n-face`, `fo-n-edge`: two SVG
+  gradients `folio-lit.js` adds to the page; the colour after each `url()` is the fallback, and the lit layer reads
+  it). A flat card, not a dome: 1.11:1 across the face.
+- **The legend says what the board shows**: its tone swatch and rings take the same card under the same lamp.
+- The sounding lantern is unchanged (the lit layer maps the dimmed fallback back to the undimmed stock, #8E887E to
+  #EEEAE1). Labels on a silent card 4.96:1; sounding against silent 3.42:1.
+- Proof: `folio` gains four checks (ring not whiter than the face; face warm, 12 levels or more red over blue; falls
+  off 1.05 to 1.35:1 from the lamp's side). Three of them fail on folio-6 (ring 0.48 against a face of 0.24; flat
+  1.0:1; warmth 8). Runs listed in the release commit.
+
 ## 5 Dec 2026 · folio-lit v1: Folio's lighting leaves the page (next phase, P0)
 
 Every Folio byte in the lit layer was paid by every player, and the Fretboard sat a few hundred bytes under its

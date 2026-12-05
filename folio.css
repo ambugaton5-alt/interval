@@ -81,8 +81,17 @@ html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-practice]:not(#cp):
 html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-jam]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#D4CEC2}
 
 /* ------------------------------------------------------------------ lit objects v2: by night a silent card of plain stock is a card under a low
-   lamp, not a light of its own, so a sounding one (blocks/19-fw-script.js, lit objects v2, which undoes this dimming by 1.737 for the
-   lit face: change both or neither) is three times brighter than its neighbours. Set on the shape itself:
+   lamp, not a light of its own, so a sounding one (blocks/19-fw-script.js, lit objects v2, which lights the stock undimmed: #8E887E there
+   names #EEEAE1, change both or neither) is three times brighter than its neighbours. Set on the shape itself:
    the card's stock dims, and the ink of labels, strings and frets (the same token elsewhere) does not. Labels stay 4.5:1 on these.
    The home note keeps its red by night and by day (v1.1): its light is the transmission it always had. */
-html[data-folio] .iv[data-theme=dark] .udf-board.ivl-lit .udf-n-shape:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--udf-ink:#898781}
+html[data-folio] .iv[data-theme=dark] .udf-board.ivl-lit .udf-n-shape:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--udf-ink:#8E887E}
+/* night tokens v1: a white card under a low lamp reads as white when everything on it shares the lamp. Its face falls off
+   from the lamp's side, the cut wall facing the lamp catches a thin warm line and the far wall is in shadow (folio-lit.js
+   draws both gradients; the colour after each url is the fallback, and the lit layer reads it); and the octave ring round
+   it is under the same lamp, so it is never brighter than the face (a ring whiter than the card made the card read grey). */
+html[data-folio] .iv[data-theme=dark] .udf-board.ivl-lit .udf-n.k-note:not(.k-tonic):not(.is-dim):not(.k-ghost) > .udf-n-shape:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){fill:url(#fo-n-face) #8E887E;stroke:url(#fo-n-edge) #181817}
+html[data-folio] .iv[data-theme=dark] .udf-board.ivl-lit .udf-n.k-note:not(.k-tonic) > .udf-n-ring circle:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){stroke:#857F75}
+/* and the legend says what the board shows: its plain swatch and rings are the same card under the same lamp */
+html[data-folio] .iv[data-theme=dark] .mk-sym:not(.is-home):not(.is-root):not(.is-colour):not(.is-other):not(.is-scale):not(.is-rest) .mk-shape:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){fill:url(#fo-n-face) #8E887E;stroke:url(#fo-n-edge) #181817;stroke-width:1.2}
+html[data-folio] .iv[data-theme=dark] .mk-sym .mk-ring:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){stroke:#857F75}
