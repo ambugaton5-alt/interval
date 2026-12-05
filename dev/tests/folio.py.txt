@@ -47,10 +47,12 @@ SHADE = """()=>{ const b=[...document.querySelectorAll('.udf-board')].find(b=>b.
     if(nh>=3&&lo<1e9) out.push(hi/nh-lo); }
   out.sort((p,q)=>p-q); return {n:out.length, median: out.length?out[out.length>>1]:0}; }"""
 
-def run(p, folio, theme, route="#/fretboard/modes"):
+FREEZE = "(() => { const real = performance.now.bind(performance); let fz = null; performance.now = () => (fz === null ? real() : fz); window.__freeze = (t) => { fz = t; }; window.__real = real; })();"
+
+def run(p, folio, theme, route="#/fretboard/modes", pre=""):
     b = p.chromium.launch(executable_path=H.CHROME)
     log = []
-    init = "try{localStorage.setItem('interval.prefs.v1', JSON.stringify({theme:%s}));%s}catch(e){}" % (json.dumps(theme), "localStorage.setItem('interval.folio','on')" if folio else "localStorage.removeItem('interval.folio')")
+    init = pre + "try{localStorage.setItem('interval.prefs.v1', JSON.stringify({theme:%s}));%s}catch(e){}" % (json.dumps(theme), "localStorage.setItem('interval.folio','on')" if folio else "localStorage.removeItem('interval.folio')")
     ctx = H.phone(b, app, init=init, log=log); page = ctx.new_page(); errs = []
     page.on("pageerror", lambda e: errs.append(str(e)[:200]))
     page.goto(H.BASE + "index.html" + route, wait_until="load"); page.wait_for_timeout(4200)
@@ -110,9 +112,11 @@ with sync_playwright() as p:
         b.close()
 with sync_playwright() as p:
     # ---- folio-2: a sounding card's lit face is as large as the card, measured again mid-swell
-    b, page, log, errs = run(p, True, "light", "#/jam")
+    # on a frozen clock (the light of a card nobody plays dies away, and in Jam at once), on the Fretboard's own neck
+    b, page, log, errs = run(p, True, "light", "#/fretboard", FREEZE)
+    T0 = page.evaluate("window.__real()"); page.evaluate(f"window.__freeze({T0})"); page.wait_for_timeout(300)
     page.evaluate("()=>{const b=[...document.querySelectorAll('.udf-board')].find(b=>b.getBoundingClientRect().width>200); const g=[...b.querySelectorAll('.udf-n[data-id]:not(.is-dim):not(.k-ghost)')].find(g=>{const r=g.getBoundingClientRect(); return r.left>120&&r.right<innerWidth-30}); g.classList.add('is-sounding'); window.__g=g;}")
-    page.wait_for_timeout(900); page.evaluate("window.IntervalLit.rebuild()"); page.wait_for_timeout(900)
+    page.wait_for_timeout(900); page.evaluate(f"window.__freeze({T0}+180)"); page.evaluate("window.IntervalLit.rebuild()"); page.wait_for_timeout(1000)
     cov = page.evaluate("""()=>{ const g=window.__g, b=g.closest('.udf-board'), c=b.querySelector('canvas.ivl-glass'); if(!c) return null; const a=c.getBoundingClientRect(), k=c.width/a.width, r=g.querySelector('.udf-n-shape').getBoundingClientRect();
       const x=c.getContext('2d'), cx=(r.left+r.width/2-a.left)*k, cy=(r.top+r.height/2-a.top)*k; let reach=0;
       for(let d=0; d<r.width*k; d++){ const px=x.getImageData(Math.round(cx+d),Math.round(cy),1,1).data; if(px[3]>128) reach=d; else if(d>4) break; } return {face: reach*2/k, card: r.width}; }""")
