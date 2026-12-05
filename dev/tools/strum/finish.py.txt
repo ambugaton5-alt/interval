@@ -1,0 +1,28 @@
+"""Bring clips to one loudness and one length for a listening pair. One gain per clip, nothing else.
+    python3 -I finish.py <target LUFS> <seconds of music> <out dir> name=in.wav:first_attack_s ...   -> <out dir>/<name>.mp3 and .wav"""
+import subprocess, sys, os
+import numpy as np
+from scipy.signal import lfilter
+from scipy.io import wavfile
+K = [[[1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, 0.73248077421585]], [[1, -2, 1], [1, -1.99004745483398, 0.99007225036621]]]
+def lufs(x):
+    y = x.copy()
+    for b, a in K: y = lfilter(b, a, y, axis=0)
+    return -0.691 + 10 * np.log10((y ** 2).mean(axis=0).sum() + 1e-20)
+target, secs, out = float(sys.argv[1]), float(sys.argv[2]), sys.argv[3]; SR, LEAD, FADE = 48000, 0.30, 0.25
+clips = []
+for a in sys.argv[4:]:
+    name, rest = a.split('='); path, first = rest.rsplit(':', 1); first = float(first)
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).reshape(-1, 2).astype(np.float64)
+    i0 = int((first - LEAD) * SR); x = np.concatenate([np.zeros((max(0, -i0), 2)), x[max(0, i0):]])[:int((LEAD + secs) * SR)]
+    f = int(FADE * SR); x[-f:] *= (np.linspace(1, 0, f) ** 2)[:, None]
+    clips.append((name, x))
+g = [target - lufs(x[int(LEAD * SR):]) for _, x in clips]
+peak = max(np.abs(x).max() * 10 ** (gi / 20) for (_, x), gi in zip(clips, g))
+if peak > 0.94: d = 20 * np.log10(0.94 / peak); g = [gi + d for gi in g]; print('both lowered %.1f dB to keep the loudest peak under -0.5 dBFS' % -d)
+for (name, x), gi in zip(clips, g):
+    y = x * 10 ** (gi / 20); wav = os.path.join(out, name + '.wav'); wavfile.write(wav, SR, (np.clip(y, -1, 1) * 32767).astype(np.int16))
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-c:a', 'libmp3lame', '-b:a', '256k', os.path.join(out, name + '.mp3')], check=True)
+    mid, side = (y[:, 0] + y[:, 1]) / 2, (y[:, 0] - y[:, 1]) / 2
+    print('%-28s gain %+5.1f dB -> %.2f LUFS, peak %.3f, %.1f s, side/mid %.0f dB' % (name, gi, lufs(y[int(LEAD * SR):]), np.abs(y).max(), len(y) / SR, 10 * np.log10((side ** 2).mean() / ((mid ** 2).mean() + 1e-20) + 1e-20)))

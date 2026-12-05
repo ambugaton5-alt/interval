@@ -778,6 +778,8 @@ function To(t) {
       q.stop(C + L + 0.6));
   }
   function m(k, T, C, { strum: L = 0.014, dur: _ = 1.6, vel: q = 0.7, down: ee = !0 } = {}) {
+    // the hand v1: a chord is strummed by the band's guitarist's hand when the recorded guitar is ready
+    if (T.length > 1 && window.IntervalBand?.strum?.(T, C - e.currentTime, { vel: q, down: ee, dur: _, roll: L })) return;
     (ee ? [...T].sort((D, V) => D - V) : [...T].sort((D, V) => V - D)).forEach((D, V) =>
       u(k, D, C + V * L, { dur: _, vel: q * (1 - V * 0.04) }),
     );

@@ -1757,7 +1757,10 @@ class BandProcessor extends BaseProcessor {
       list = own;
     }
     let z = null;
-    const win = list.filter((c) => c.vlo != null && vel >= c.vlo && vel < c.vhi);
+    // the hand v1: a stroke names its touch (opts.lv) so every string of it, and every stroke of the bar, is taken
+    // from one recorded dynamic; how loud each string is stays with vel
+    const lvv = opts && opts.lv != null ? opts.lv : vel;
+    const win = list.filter((c) => c.vlo != null && lvv >= c.vlo && lvv < c.vhi);
     if (win.length > 1) {
       // alternate takes of one note and dynamic: never the same take twice running
       const rk = (inst.id || '') + ':' + win[0].lo + ':' + win[0].vlo + ':' + (win[0].str ?? '');
@@ -1765,7 +1768,7 @@ class BandProcessor extends BaseProcessor {
       let i = Math.floor(this.rng.next() * win.length); if (i === prev) i = (i + 1) % win.length;
       this.rr[rk] = i; z = win[i];
     } else if (win.length) z = win[0];
-    if (!z) { let d = 9; for (const c of list) { const x = Math.abs(c.v - vel); if (x < d) { d = x; z = c; } } }
+    if (!z) { let d = 9; for (const c of list) { const x = Math.abs(c.v - lvv); if (x < d) { d = x; z = c; } } }
     const v = this.alloc(this.instVoices);
     if (v.active) v.kill(4);
     v.start(inst, z, midi, vel, opts);
@@ -1800,7 +1803,7 @@ class BandProcessor extends BaseProcessor {
           } else if (ri) {
             const amped = !!AMPS[this.voices.gtr]; // a DI recording: the amp and cabinet do the rest
             const dbl = e.inst === 'gtr2' || this.frame - (this.gtr2At ?? -1e9) < 4 * SR;
-            const v = this.playInst(ri, e.n, e.v * (1 - (e.mute || 0) * 0.25), { s: e.str != null ? e.str : e.s, pan: amped ? 0 : e.inst === 'gtr2' ? 0.72 : dbl ? -0.72 : -0.28, dark: (e.mute || 0) > 0.3 });
+            const v = this.playInst(ri, e.n, e.v * (1 - (e.mute || 0) * 0.25), { s: e.str != null ? e.str : e.s, pan: amped ? 0 : e.inst === 'gtr2' ? 0.72 : dbl ? -0.72 : -0.28, dark: (e.mute || 0) > 0.3, lv: e.lv });
             if (v) { v.target = e.inst; v.mono = amped; if (e.mute) v.release((amped ? 35 : 50) + (1 - e.mute) * 220); slots[e.s] = v; }
           } else if (zone) {
             const v = this.alloc(this.sampleVoices);

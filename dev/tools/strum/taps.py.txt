@@ -1,0 +1,32 @@
+"""Chords tapped outside the band, the old way and through the hand, as engine events for e1_hand.py.
+    python3 -I taps.py <old.json> <new.json>"""
+import json, math, sys, itertools
+OPEN = [40, 45, 50, 55, 59, 64]; T0 = 0.05
+CH = {'G': [43, 47, 50, 55, 59, 67], 'C': [48, 52, 55, 60, 64], 'D': [50, 57, 62, 66], 'Em': [40, 47, 52, 55, 59, 64]}
+SEQ = ['G', 'C', 'D', 'Em', 'G', 'C', 'D', 'G']; EVERY = 1.1; VEL = 0.7
+SHAPE = {'D': [-1.0, 0.2, -1.8], 'U': [-1.2, 0.1, -1.5]}; TILT = {'D': -0.45, 'U': 0.14}; RUN = {'D': [1, 1], 'U': [1.25, 0.7]}; GAP = {'D': 0.0066, 'U': 0.0068}
+old, new, slot = [], [], 0
+for k, name in enumerate(SEQ):
+    t = T0 + k * EVERY; notes = sorted(CH[name])
+    # the release: the shell's chord strum, one note at a time into six rotating slots
+    for i, m in enumerate(notes):
+        old.append(dict(t=t + i * 0.014, inst='gtr', k='pluck', s=slot % 6, n=m, v=min(1, VEL * (1 - i * 0.04) * 1.1), mute=0)); slot += 1
+    # the hand: IntervalBand.strum
+    best, strs = 1e9, None
+    for set_ in itertools.combinations(range(6), len(notes)):
+        fr = [m - OPEN[s] for m, s in zip(notes, set_)]
+        if min(fr) < 0 or max(fr) > 22: continue
+        if sum(fr) < best: best, strs = sum(fr), set_
+    d = 'D'; n = len(notes); v0 = min(1, VEL * 1.1); over = 27 * math.log10(v0 / 0.7); gap = GAP[d] * 10 ** (-over / 60)
+    tilt = max(-2.5, min(2.5, TILT[d] * over)); offs = [0.0]; dbs = []
+    for j in range(n):
+        x = j / (n - 1) * 2; i = min(1, int(x)); dbs.append(SHAPE[d][i] + (SHAPE[d][i + 1] - SHAPE[d][i]) * (x - i) + tilt * (0.5 - j / (n - 1)))
+        if j: offs.append(offs[-1] + gap * (RUN[d][0] + (RUN[d][1] - RUN[d][0]) * ((j - 1) / (n - 2) if n > 2 else 0.5)))
+    t0 = max(0, t - offs[-1] / 2)
+    for s in range(6):
+        if s not in strs: new.append(dict(t=t0, inst='gtr', k='damp', s=s, fast=True))
+    for j in range(n): new.append(dict(t=t0 + offs[j], inst='gtr', k='pluck', s=strs[j], n=notes[j], v=max(0.05, min(1, v0 * 10 ** (dbs[j] / 27))), lv=v0, mute=0))
+L = T0 + len(SEQ) * EVERY + 2.0
+for path, ev in ((sys.argv[1], old), (sys.argv[2], new)):
+    ev.sort(key=lambda e: (e['t'], 0 if e['k'] == 'damp' else 1)); json.dump(dict(events=ev, length=L), open(path, 'w'))
+print('old: %d plucks; new: %d plucks, %d stops' % (len(old), sum(e['k'] == 'pluck' for e in new), sum(e['k'] == 'damp' for e in new)))

@@ -513,6 +513,8 @@ window.IVPX = function (h) {
       this.synth(T, 440 * Math.pow(2, (midi - 69) / 12), dur, vel * 0.35, 'triangle'); // only when the band engine cannot run at all
     },
     strum(midis, T, { vel = 0.6, gap = 0.018, down = true } = {}) {
+      // the hand v1: the band's guitarist's hand strums it when the recorded guitar is ready
+      if (this.mode === 'band' && midis.length > 1) { try { const B = this.band(); if (B && B.strum && B.strum(midis, Math.max(0, this.delay(T)), { vel, down, roll: gap })) return; } catch {} }
       const m = [...midis].sort((x, y) => (down ? x - y : y - x));
       m.forEach((n, i) => this.pluck(n, T + i * gap, vel * (1 - i * 0.04)));
     },

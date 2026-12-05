@@ -2,6 +2,60 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · The hand v1: how the band's guitarist plays a strummed stroke (branch `hand-v1`, not yet released)
+
+Chris, 5 Dec: real strum recordings were "a huge improvement in every respect", but he chose "system cohesiveness
+and flexibility over real strum recordings", asked for research into "what makes a strum a strum", and passed the
+third prototype as "just good enough at this point. Let's start working on the next phase, and tweak the dynamics and
+quality along the way". Research, measurements and the prototypes' verdicts: `dev/project/research/strum-anatomy.md`.
+Decisions ADR-044 and ADR-045.
+
+- **The hand.** `blocks/09-iv-band.js`: `HAND_MISS`, `HAND_GAP`, `HAND_LIFT`, `HAND_CONTRAST`, `newHand`, and `stroke`
+  in `guitarBar`. The arranger still says what (chord, pattern letter, strength); the hand says how. Each place in a
+  section's pattern gets a habit once, from the song's seed: strings missed at each end (measured rates by
+  direction), a loudness offset, a timing offset, a sweep speed, when the fretting hand lets go. Bar to bar only slow
+  or occasional things change. The middle of the sweep sits on the beat. A shape with no open string is let go
+  before the next stroke when there is a third of a second or more; a shape with open strings rings. Written loud
+  and soft is kept at 55% (an upstroke was 5 to 6 dB under a downstroke; players put it about 2 under).
+- **One touch.** `blocks/08-iv-band-engine.js`, `playInst`: a pluck may name its recorded dynamic (`lv`) apart from
+  its loudness (`v`). A strummed bar uses one. In the release, 38% of strokes in the test songs took their strings
+  from two different recordings of the guitar's dynamics.
+- **Where it applies.** The Strum and Funk scratch parts on the acoustic, nylon, clean and crunch voices. Muted
+  strokes keep their old shape and take the bar's touch. The high-gain voice, power chords, chugs and riffs are
+  unchanged.
+- **Inside a stroke, measured** (same day, after Chris asked whether upstrokes take picking direction, string order
+  and string dynamics into account). GuitarSet's per-string recordings came through the relay (`interval-samples`,
+  3.6 GB in two parts) and `dev/tools/strum/strings.py.txt` measured 2,633 clean sweeps, each string against its own
+  usual level. The assumed 1.5 dB fall across the strings was wrong: the first string hit is a little under, the
+  middle of the sweep is strongest, the last string is weakest, in both directions (`HAND_SHAPE`); a quiet
+  downstroke leans on the strings it meets first and a loud one follows through (`HAND_TILT`); an upstroke starts
+  slower and ends faster, a downstroke crosses evenly, and both take about 23 ms over four strings or more
+  (`HAND_GAP`, `HAND_RUN`). A string's level scatters 3 dB stroke to stroke; the hand keeps 1.2 dB of that as each
+  place's own balance between the strings, drawn once (`HAND_BALANCE`). `handSweep` serves the band and the live strum.
+- **The hand outside the band** (the plan's step 4, begun). `IntervalBand.strum(midis, delay, { vel, down, dur, roll })`
+  (`strumChord` in `blocks/09-iv-band.js`): each note on its own string in the lowest position that holds the chord
+  (it was six rotating slots, so a string's recording was chosen by turn), the measured sweep, one recorded dynamic,
+  unused strings stopped, a slow roll kept when asked. Callers moved to it: the shell's chord strum
+  (`blocks/16-module.js`, `m`), a chord chart's tap (`Pluck.play` in `blocks/19-fw-script.js`) and Practice
+  (`Clock.strum` in `play.js`). Each falls back to what it did when the recorded guitar is not ready. A bass and a
+  banjo keep their single-note voices. New `dev/tests/hand_live.py.txt`; `practice_chords` and `reading_tools`
+  listened for single notes and now hear a strum too.
+- **Measured** (same eight test bars): the chord has fallen 25 dB by 400 ms after a downstroke (release 7, the
+  real recording 17, GuitarSet's median before the next stroke 21); no stroke mixes dynamics; 4.2 strings a stroke
+  where the release played 4.7. Level: a strummed guitar is 0.4 dB louder in a band mix.
+- **Tests.** New `dev/tests/hand.py.txt` (fast tier). Passed here: `hand`, `heavy_guitar`, `kick_lock`,
+  `heavy_mix`, `band_moments`, `partner_moments`, `band_riffs`, `band_text`, `band_polish`, `band_watch`,
+  `real_phrases`, `studio_mix`, `pick_bass`, `sax`, `lead_takes`, `kits_level`, `rooms_level`, `practice_chords`,
+  `leave_release`, `trust`, `trust_engine`, `store`, `first_view`, `lick_trial`, `jazz_data`, `smoke`,
+  `budget_bytes`, `hand_live`, `reading_tools`, `terms`, `press`, `haptics`. `quality` fails one check in the session's sandbox on this branch and on `main` alike (the
+  captured-amp export). The rest of the fast tier (interface tests) was not run here: run CI's full tier on the
+  branch before merging.
+- **Bytes.** First-load ceilings up 6 KB (ADR-045).
+- **Not done.** Lesson demos still play their own notes (they do not yet ask for a style and an energy); the
+  chord-shape roll in `Rr` (`blocks/16-module.js`) is as it was. The interface tests of the fast tier were not
+  finished in the session's sandbox (they time out there). Engine items from the research record: a slower release for a string let go, neighbouring-fret
+  takes, a real unpitched stroke. **Unheard** in the app; Chris has clips from this build.
+
 ## 5 Dec 2026 · Folio v1: the interface overhaul, in preview behind a switch; a card in the air keeps its shadow
 
 Chris, 4 Dec: "implement the interface overhaul cohesively and seamlessly app-wide ... photorealistic lighting,

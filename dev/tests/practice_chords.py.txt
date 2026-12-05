@@ -16,7 +16,10 @@ def check(ok, msg):
     print(("  ok   " if ok else "  FAIL ") + msg)
     if not ok: fails.append(msg)
 INIT = """window.__notes = []; window.__lit = 0; addEventListener('ivl-notes', () => window.__lit++);
-const hook = () => { const B = window.IntervalBand; if (!B || B.__rec) return; const n = B.note; B.note = function (m, d, o) { window.__notes.push({ m, d, t: performance.now(), v: o && o.vel }); return n.apply(this, arguments); }; B.__rec = true; };
+const hook = () => { const B = window.IntervalBand; if (!B || B.__rec) return; const n = B.note; B.note = function (m, d, o) { window.__notes.push({ m, d, t: performance.now(), v: o && o.vel }); return n.apply(this, arguments); };
+  // the hand v1: a strum goes to IntervalBand.strum; record its notes in the order the hand plays them
+  const st = B.strum; if (st) B.strum = function (ms, d, o) { const r = st.apply(this, arguments); if (r) [...ms].sort((x, y) => (o && o.down === false ? y - x : x - y)).forEach((m, i) => window.__notes.push({ m, d: (d || 0) + i * 0.007, t: performance.now(), v: o && o.vel })); return r; };
+  B.__rec = true; };
 setInterval(hook, 200);"""
 q = lambda page, js, *a: page.evaluate(js, *a)
 def click(page, sel, wait=600):

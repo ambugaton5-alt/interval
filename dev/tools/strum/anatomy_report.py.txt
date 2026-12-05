@@ -1,0 +1,102 @@
+import json, sys, collections
+import numpy as np
+D = json.load(open(sys.argv[1])); R = D['rows']; G = D['ghosts']; T = D['takes']
+q = lambda a, p: float(np.percentile(a, p)) if len(a) else float('nan')
+def line(name, a, unit='', f='%.1f'):
+    a = np.array(a, float); print(('%-46s n=%4d  median ' + f + '  (25th ' + f + ', 75th ' + f + ', 5th ' + f + ', 95th ' + f + ') %s') % (name, len(a), q(a, 50), q(a, 25), q(a, 75), q(a, 5), q(a, 95), unit))
+dirof = lambda r: 'D' if r['dir'] > 0.5 else 'U' if r['dir'] < -0.5 else '?'
+full = [r for r in R if r['n'] >= 3]
+print('== 1. SPREAD: first string to last, strokes of 4+ strings (annotated onsets; noisy per stroke, sound in bulk)')
+for d in 'DU':
+    a = [r['span'] * 1000 for r in R if r['n'] >= 4 and dirof(r) == d]; line('  %s strokes, all' % ('down' if d == 'D' else 'up'), a, 'ms')
+for nn in (4, 5, 6):
+    a = [r['span'] * 1000 for r in R if r['n'] == nn and dirof(r) != '?']; line('  %d strings' % nn, a, 'ms')
+a = [(r['span'] * 1000 / (r['n'] - 1)) for r in R if r['n'] >= 4 and dirof(r) != '?']; line('  per string gap', a, 'ms')
+for lo, hi in ((60, 100), (100, 130), (130, 160), (160, 210)):
+    a = [r['span'] * 1000 for r in R if r['n'] >= 4 and dirof(r) != '?' and lo <= r['bpm'] < hi]; line('  tempo %d-%d' % (lo, hi), a, 'ms')
+x = np.array([(r['lv'], r['span'] * 1000) for r in R if r['n'] >= 4 and dirof(r) != '?']); print('  loudness against spread: r = %.2f; spread of the loudest quarter %.0f ms, quietest quarter %.0f ms' % (np.corrcoef(x[:, 0], x[:, 1])[0, 1], np.median(x[x[:, 0] >= np.percentile(x[:, 0], 75), 1]), np.median(x[x[:, 0] <= np.percentile(x[:, 0], 25), 1])))
+x = np.array([(r['ioi'] * 1000, r['span'] * 1000) for r in R if r['n'] >= 4 and dirof(r) != '?' and r['ioi']]); print('  time to the next stroke against spread: r = %.2f' % np.corrcoef(np.log(x[:, 0]), x[:, 1])[0, 1])
+# shape of the sweep: where each string lands between first (0) and last (1)
+for d in 'DU':
+    prof = collections.defaultdict(list)
+    for r in R:
+        if r['n'] == 5 and dirof(r) == d and r['span'] > 0.008:
+            ts = sorted(x[1] for x in r['rel'])
+            for k, v in enumerate(ts): prof[k].append(v / r['span'])
+    print('  %s, 5 strings: each string\'s place in the sweep (0 first, 1 last; even would be 0 .25 .5 .75 1): %s' % ('down' if d == 'D' else 'up', ' '.join('%.2f' % np.mean(prof[k]) for k in sorted(prof))))
+print('\n== 2. WHICH STRINGS')
+for d in 'DU?':
+    a = [r for r in full if dirof(r) == d]; print('  %s: %d strokes; strings hit: %s' % ({'D': 'down', 'U': 'up', '?': 'unclear'}[d], len(a), ' '.join('%d:%d%%' % (k, 100 * sum(1 for r in a if r['n'] == k) / max(1, len(a))) for k in range(3, 7))))
+for d in 'DU':
+    a = [r for r in R if dirof(r) == d and len(r['grip']) >= 4]
+    frac = [r['n'] / len(r['grip']) for r in a]; lo = np.mean([min(r['strings']) == min(r['grip']) for r in a]); hi = np.mean([max(r['strings']) == max(r['grip']) for r in a])
+    print('  %s: share of the chord\'s strings hit: median %.0f%%; includes the chord\'s lowest string %.0f%%, its highest %.0f%%' % ('down' if d == 'D' else 'up', 100 * np.median(frac), 100 * lo, 100 * hi))
+    miss_lo = [min(r['strings']) - min(r['grip']) for r in a]; miss_hi = [max(r['grip']) - max(r['strings']) for r in a]
+    print('      strings skipped at the bass end: %s; at the treble end: %s' % (dict(sorted(collections.Counter(miss_lo).items())[:4]), dict(sorted(collections.Counter(miss_hi).items())[:4])))
+    x = np.array([(r['lv'], r['n'] / len(r['grip'])) for r in a]); print('      loudness against share of strings: r = %.2f' % np.corrcoef(x[:, 0], x[:, 1])[0, 1])
+# same place, next bar: is it the same set of strings?
+by = collections.defaultdict(list)
+for r in R: by[r['take']].append(r)
+same = tot = 0; dl = []
+for tk, rs in by.items():
+    idx = {}
+    for r in rs:
+        if r['n'] < 3: continue
+        key = round(r['pos'] * 4) % 16; bar = int(round(r['pos'] * 4)) // 16
+        idx[(bar, key)] = r
+    for (bar, key), r in idx.items():
+        p = idx.get((bar - 1, key))
+        if p and p['chord'] == r['chord']: tot += 1; same += (p['strings'] == r['strings']); dl.append(r['lv'] - p['lv'])
+print('  same place in the bar, same chord, one bar apart: identical set of strings %.0f%% of %d; loudness differs by %.1f dB (sd), %.1f dB typical' % (100 * same / tot, tot, np.std(dl), np.median(np.abs(dl))))
+print('\n== 3. LOUDNESS (dB against the take\'s median full stroke)')
+for d in 'DU': line('  %s' % ('down' if d == 'D' else 'up'), [r['lv'] for r in full if dirof(r) == d], 'dB')
+line('  1-2 string strokes', [r['lv'] for r in R if r['n'] <= 2], 'dB')
+print('  by place in the bar, straight-feel takes (Rock, SS, Funk), sixteenth steps: step: median dB (strokes, share down)')
+st = [r for r in full if r['style'] in ('Rock', 'SS', 'Funk')]
+row = []
+for k in range(16):
+    a = [r for r in st if round(r['pos'] * 4) % 16 == k and abs(r['pos'] * 4 - round(r['pos'] * 4)) < 0.35]
+    if len(a) >= 15: row.append('%d: %+.1f (%d, %d%%D)' % (k, np.median([r['lv'] for r in a]), len(a), 100 * np.mean([dirof(r) == 'D' for r in a if dirof(r) != '?'] or [0])))
+print('    ' + ' | '.join(row))
+line('  spread of loudness within one take (all full strokes)', [np.std([r['lv'] for r in rs if r['n'] >= 3]) for rs in by.values()], 'dB sd')
+print('\n== 4. BRIGHTNESS (spectral centre of the first 80 ms, microphone)')
+for d in 'DU': line('  %s' % ('down' if d == 'D' else 'up'), [r['cen'] for r in full if dirof(r) == d], 'Hz', '%.0f')
+x = np.array([(r['lv'], np.log2(r['cen'])) for r in full]); print('  louder is brighter: r = %.2f; %.2f octaves per 6 dB' % (np.corrcoef(x[:, 0], x[:, 1])[0, 1], 6 * np.polyfit(x[:, 0], x[:, 1], 1)[0]))
+pd_ = []
+for tk, rs in by.items():
+    d = [np.log2(r['cen']) for r in rs if r['n'] >= 4 and dirof(r) == 'D']; u = [np.log2(r['cen']) for r in rs if r['n'] >= 4 and dirof(r) == 'U']
+    if len(d) >= 8 and len(u) >= 8: pd_.append(np.median(u) - np.median(d))
+print('  up against down within a take: up is %.2f octaves brighter (median of %d takes; range %.2f to %.2f)' % (np.median(pd_), len(pd_), min(pd_), max(pd_)))
+print('\n== 5. TIMING against the click (straight-feel takes, strokes with a clear attack)')
+dev = collections.defaultdict(list); alld = []
+for tk, rs in by.items():
+    if rs[0]['style'] not in ('Rock', 'SS', 'Funk'): continue
+    beat = 60.0 / rs[0]['bpm']; d = [(r, (r['pos'] * 4 - round(r['pos'] * 4)) * beat / 4 * 1000) for r in rs if r['n'] >= 3 and r['strength'] >= 3]
+    d = [(r, v) for r, v in d if abs(v) < beat / 8 * 1000]
+    if len(d) < 15: continue
+    m = np.median([v for _, v in d]); alld.append((tk, m, np.std([v for _, v in d])))
+    for r, v in d: dev[round(r['pos'] * 4) % 4].append(v - m)
+print('  each take\'s usual place: median %+.0f ms (range %+.0f to %+.0f); scatter around it: median sd %.0f ms (range %.0f to %.0f)' % (np.median([a[1] for a in alld]), min(a[1] for a in alld), max(a[1] for a in alld), np.median([a[2] for a in alld]), min(a[2] for a in alld), max(a[2] for a in alld)))
+print('  by sixteenth within the beat (0 the beat, 2 the and): ' + ' | '.join('%d: %+.0f ms, sd %.0f (%d)' % (k, np.median(dev[k]), np.std(dev[k]), len(dev[k])) for k in sorted(dev)))
+print('\n== 6. WHAT HAPPENS BETWEEN STROKES')
+gap = []
+for r in R:
+    if r['n'] >= 3 and r['ioi']:
+        for L in r['note_len']: gap.append((r['ioi'] - L) / r['ioi'])
+gap = np.array(gap); print('  each string\'s note against the time to the next stroke: stops before it in %.0f%% of notes (by more than 15%% of the gap); median note lasts %.0f%% of the gap' % (100 * np.mean(gap > 0.15), 100 * (1 - np.median(gap))))
+for lo, hi, nm in ((0, 0.2, 'under 200 ms'), (0.2, 0.4, '200-400 ms'), (0.4, 0.8, '400-800 ms'), (0.8, 9, 'over 800 ms')):
+    a = [r['drop'] for r in R if r['n'] >= 3 and r['ioi'] and lo <= r['ioi'] < hi and r['drop'] is not None]
+    if a: line('  level fallen by the next stroke, gap %s' % nm, a, 'dB')
+print('\n== 7. ATTACKS WITH NO NOTE (muted strokes, the hand landing on the strings)')
+bars = sum(t['bars'] for t in T); print('  %d in %.0f bars: %.1f per bar; pitched strokes %.1f per bar' % (len(G), bars, len(G) / bars, len(R) / bars))
+for stl in ('Rock', 'SS', 'Funk', 'BN', 'Jazz'):
+    b = sum(t['bars'] for t in T if t['style'] == stl); g = [x for x in G if x['style'] == stl]
+    if b: print('    %-5s %.1f per bar, level %+.1f dB against a full stroke (median)' % (stl, len(g) / b, np.median([x['lv'] for x in g]) if g else 0))
+gg = [x for x in G if x['style'] in ('Rock', 'SS', 'Funk')]; c = collections.Counter(round(x['pos'] * 4) % 4 for x in gg); print('  where in the beat (sixteenths 0-3), straight feel: %s' % dict(sorted(c.items())))
+print('\n== 8. THE PENDULUM (straight-feel takes): direction by place in the beat')
+for stl in ('Rock', 'SS', 'Funk'):
+    c = collections.defaultdict(lambda: [0, 0])
+    for r in R:
+        if r['style'] == stl and r['n'] >= 4 and dirof(r) != '?' and abs(r['pos'] * 4 - round(r['pos'] * 4)) < 0.35: c[round(r['pos'] * 4) % 4][0 if dirof(r) == 'D' else 1] += 1
+    print('  %-5s ' % stl + ' | '.join('16th %d: %d down, %d up' % (k, c[k][0], c[k][1]) for k in sorted(c)))
+print('  by tempo, share of takes whose strokes fall on sixteenths (not just eighths): ' + ', '.join('%d bpm %s' % (t['bpm'], t['style']) for t in sorted(T, key=lambda t: t['bpm'])[:0]))

@@ -1,0 +1,61 @@
+"""the hand v1, outside the band (5 Dec 2026): a chord tapped, a lesson's demo and Practice strum through
+IntervalBand.strum (dev/project/research/strum-anatomy.md).
+
+    python3 -I hand_live.py <tests dir> <app dir>
+
+  ready          strum answers true once the recorded guitar is ready, and posts its strokes in one message
+  own strings    each note is on its own string, in the lowest position that holds the chord (C is x32010, not up the neck)
+  direction      a downstroke runs low string to high, an upstroke high to low
+  one touch      every string of a stroke names the same recorded dynamic
+  the sweep      five or six strings take 20 to 45 ms; a slow roll (30 ms a string or more) is kept as asked
+  the rest stop  strings the chord does not use are stopped as it starts
+  single notes   one note still goes the old way
+  the callers    the shell's chord strum, a chord chart's tap and Practice's strum all reach it
+"""
+import json, os, sys
+sys.path.insert(0, sys.argv[1])
+from harness import router, BASE, CHROME, NO_TOUR
+from playwright.sync_api import sync_playwright
+
+app = sys.argv[2]
+JS = """async () => {
+  const B = window.IntervalBand; B.unlock();
+  let ok = false; for (let i = 0; i < 150 && !ok; i++) { ok = B.note(52, 0, { vel: 0.3 }); await new Promise((r) => setTimeout(r, 100)); }
+  if (!ok) return { ready: false };
+  await new Promise((r) => setTimeout(r, 600));
+  const got = [], post = B.transport.post.bind(B.transport); B.transport.post = (m) => { if (m && m.type === 'events') got.push(m.list.map((e) => ({ ...e }))); return post(m); };
+  const sr = B.transport.sr, out = {};
+  const run = (name, midis, o) => { got.length = 0; const r = B.strum(midis, 0.2, o); const l = got.flat(), pl = l.filter((e) => e.k === 'pluck'); const f0 = Math.min(...pl.map((e) => e.f));
+    out[name] = { ret: r, posts: got.length, plucks: pl.map((e) => ({ s: e.s, n: e.n, v: e.v, lv: e.lv == null ? null : e.lv, ms: ((e.f - f0) / sr) * 1000 })), damps: l.filter((e) => e.k === 'damp').map((e) => e.s) }; };
+  run('E', [40, 47, 52, 56, 59, 64], { vel: 0.7 });
+  run('Cup', [48, 52, 55, 60, 64], { vel: 0.7, down: false });
+  run('roll', [48, 52, 55, 60, 64], { vel: 0.7, roll: 0.045 });
+  run('one', [52], { vel: 0.7 });
+  return { ready: true, out };
+}"""
+fails = []
+def check(name, ok, detail):
+    print(('PASS  ' if ok else 'FAIL  ') + name + ': ' + detail)
+    if not ok: fails.append(name)
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=CHROME, args=['--autoplay-policy=no-user-gesture-required'])
+    ctx = b.new_context(viewport={'width': 1280, 'height': 860}); ctx.add_init_script(NO_TOUR); ctx.route('**/*', router(app))
+    pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
+    pg.goto(BASE + 'index.html#/fretboard', wait_until='load'); pg.wait_for_timeout(2500)
+    r = pg.evaluate(JS); b.close()
+if not r.get('ready'):
+    print('FAIL  ready: the recorded guitar never answered'); sys.exit(1)
+o = r['out']; E, C, R, one = o['E'], o['Cup'], o['roll'], o['one']
+check('ready', E['ret'] is True and E['posts'] == 1 and len(E['plucks']) == 6, 'six strings in one message')
+check('own strings', [q['s'] for q in E['plucks']] == [0, 1, 2, 3, 4, 5] and sorted(q['s'] for q in C['plucks']) == [1, 2, 3, 4, 5], 'E on strings %s, C on strings %s' % ([q['s'] for q in E['plucks']], sorted(q['s'] for q in C['plucks'])))
+check('direction', [q['n'] for q in E['plucks']] == [40, 47, 52, 56, 59, 64] and [q['n'] for q in C['plucks']] == [64, 60, 55, 52, 48], 'down %s, up %s' % ([q['n'] for q in E['plucks']], [q['n'] for q in C['plucks']]))
+check('one touch', all(len(set(q['lv'] for q in x['plucks'])) == 1 and x['plucks'][0]['lv'] is not None for x in (E, C, R)), 'touch %s' % E['plucks'][0]['lv'])
+check('the sweep', 20 <= E['plucks'][-1]['ms'] <= 45 and 20 <= C['plucks'][-1]['ms'] <= 45 and abs(R['plucks'][-1]['ms'] - 180) < 2, 'E %.0f ms, C %.0f ms, the roll %.0f ms' % (E['plucks'][-1]['ms'], C['plucks'][-1]['ms'], R['plucks'][-1]['ms']))
+check('the rest stop', E['damps'] == [] and C['damps'] == [0], 'E stops %s, C stops %s' % (E['damps'], C['damps']))
+check('single notes', one['ret'] is True and len(one['plucks']) == 1 and one['plucks'][0]['lv'] is None, 'one note, no touch named')
+src = {f: open(os.path.join(app, f), encoding='utf-8').read() for f in ('dev/src/page/blocks/16-module.js', 'dev/src/page/blocks/19-fw-script.js', 'play.js')}
+check('the callers', all('.strum' in s and 'the hand v1' in s for s in src.values()), 'the shell, the chord chart and Practice each name the hand')
+check('no page errors', not errs, str(errs[:2]))
+print('\n%d failed' % len(fails) if fails else '\nall passed')
+sys.exit(1 if fails else 0)

@@ -1,0 +1,56 @@
+"""The app's engine and samples as they are today, the guitarist's events supplied from a file (hands.py).
+The page is served unchanged except for one hook at the end of the arranger, added in transit, that swaps the guitar's events.
+    python3 -I e1_hand.py <app dir> <out.wav> <events.json>
+Built from e1_today.py: Served locally, rendered in headless Chrome through the
+app's own export at Studio sound (as dev/tools/listen_ab.py.txt does), the guitarist alone.
+
+    python3 -I e1_today.py <app dir> <out.wav> <tonic> "<roman numerals, one per bar>" <tempo> <strum pattern, 16 steps> [voice]
+"""
+import base64, json, os, socket, subprocess, sys, time
+from playwright.sync_api import sync_playwright
+app, out = sys.argv[1], sys.argv[2]; hand = json.load(open(sys.argv[3]))
+tonic, prog, tempo, pat, voice = 'D♭', 'I I IV I I IV I I', 100.0, 'D..UdU..D..UdU..', 'acoustic'
+s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1', '--directory', app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+INIT = "try{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.lit.governor','off');localStorage.setItem('interval.quality.audio','studio');}catch(e){}"
+RENDER = """async ([tonic, prog, tempo, pat, voice, hand]) => {
+  window.__GTR = hand.events; window.__GTR_LEN = hand.length;
+  const B = window.IntervalBand; B.unlock();
+  for (let i = 0; i < 60 && !(B.transport.ctx && B.transport.node); i++) await new Promise((r) => setTimeout(r, 100));
+  const M = B.mods, st = M.styles.STYLES.folk;
+  // for this render only: the folk band's strummed part plays the given pattern at every energy, with no swing
+  const keep = { strum: st.strum, swing: st.swing };
+  st.strum = { low: pat, mid: pat, high: pat }; st.swing = 0;
+  const bars = prog.split(' ').length;
+  const song = M.songs.song('E1', tonic, 'major', 'folk', '4/4', [M.songs.section('A', prog, bars, 3, { parts: { gtr: 'strum' } })], { tempo });
+  song.band.gtr.voice = voice; song.band.gtr.part = 'strum'; song.band.gtr.on = true;
+  for (const k of ['drums', 'bass', 'keys', 'synth']) song.band[k].on = false;
+  B.applyStyle('folk'); B.usePlayers(song.band);
+  await B.ensureSounds(song.band, 60000);
+  for (let i = 0; i < 600; i++) { if (!B.isLoading()) break; await new Promise((r) => setTimeout(r, 100)); }
+  await new Promise((r) => setTimeout(r, 1500));
+  const r = await B.renderSong(song, {});
+  st.strum = keep.strum; st.swing = keep.swing;
+  const buf = new Uint8Array(await r.blob.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 32768) s += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
+  const Q = window.IntervalQuality;
+  return { info: { amped: r.amped, room: r.room, style: r.song.style, voice: r.song.band.gtr.voice, part: r.song.band.gtr.part, tempo: r.song.tempo, key: r.song.key, audio: Q && Q.tier ? Q.tier('audio') : '?', bytes: buf.length,
+                   chords: r.song.sections[0].chords.map((c) => c.map((x) => x && B.chordOf ? JSON.stringify(x) : x)) }, wav: btoa(s) };
+}"""
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required'])
+        ctx = b.new_context(viewport={'width': 1366, 'height': 900}, device_scale_factor=1); ctx.add_init_script(INIT)
+        pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: errs.append('console: ' + m.text[:200]) if m.type == 'error' else None)
+        hooked = [0]
+        def patch(route):
+            body = open(os.path.join(app, 'index.html'), encoding='utf-8').read()
+            hooked[0] = body.count('for(const e of events)if(e.t<0)e.t=0;return{events,marks,length,secPerBeat:spb'); body = body.replace('for(const e of events)if(e.t<0)e.t=0;return{events,marks,length,secPerBeat:spb', 'if(window.__GTR){const k=events.filter(e=>e.inst!=="gtr"&&e.inst!=="gtr2");events.length=0;for(const e of k)events.push(e);for(const e of window.__GTR)events.push({...e,t:e.t+t0});events.sort((a,b)=>a.t-b.t||rank(a)-rank(b));length=Math.max(t0+(window.__GTR_LEN||0),0)}for(const e of events)if(e.t<0)e.t=0;return{events,marks,length,secPerBeat:spb')
+            route.fulfill(status=200, content_type='text/html; charset=utf-8', body=body)
+        pg.route('**/index.html*', patch)
+        pg.goto('http://127.0.0.1:%d/index.html#/jam' % port, wait_until='load'); pg.wait_for_timeout(2500); pg.set_default_timeout(600000)
+        r = pg.evaluate(RENDER, [tonic, prog, tempo, pat, voice, hand]); r['info']['hooked'] = hooked[0]
+        open(out, 'wb').write(base64.b64decode(r['wav'])); json.dump(r['info'], open(out[:-4] + '.json', 'w'), indent=1)
+        print(json.dumps(r['info'])[:900]); print('page errors:', errs or 'none')
+        b.close()
+finally:
+    srv.terminate()
