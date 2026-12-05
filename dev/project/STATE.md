@@ -36,7 +36,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | Claim | State | Evidence |
 |---|---|---|
 | The repo builds the shipped page byte for byte | Verified | `page.py check` and `lenses.py check`, locally and in CI. |
-| Production serves `main` | Verified at each release, **except `2026-12-05.folio-1`: half verified** | Fetch `/release.json` from production and compare it with the repository's copy (`tools/release.py`). For `folio-1` the build check succeeded and production serves the new `folio.css`, but the session's fetch of `/release.json` returned the previous label (handoff `folio.md`, section F). Needs one look from a browser. |
+| Production serves `main` | Verified at each release (`2026-12-05.folio-1`: 5 Dec, hashes equal) | Fetch `/release.json` from production and compare it with the repository's copy (`tools/release.py`). From a session, add a query string not used before (`/release.json?check=<label>`): the fetch tool handed back a stale copy of the bare address for hours after `folio-1` deployed (handoff `folio.md`, section F). |
 | Source and notes are not public | Verified 3 Dec | `/dev/README.md` on production does not load. |
 | Back up, restore, undo | Implemented, tested, deployed | `dev/tests/store.py.txt`; not yet used on real data. |
 | Cold start cut | Implemented, tested, deployed | `dev/tests/arrive_fitted.py.txt`; harness timings only (ADR-017). |
