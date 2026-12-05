@@ -1,0 +1,33 @@
+"""Print the guitar's events for the first bars of a test song from the built app. python3 -I dump_arr.py <app dir> <tonic> "<prog>" <tempo> <pattern or -> [style] [bars]"""
+import json, socket, subprocess, sys, time
+from playwright.sync_api import sync_playwright
+app, tonic, prog, tempo, pat = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4]), sys.argv[5]
+style = sys.argv[6] if len(sys.argv) > 6 else 'folk'; nb = int(sys.argv[7]) if len(sys.argv) > 7 else 1
+s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1', '--directory', app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+JS = """([tonic, prog, tempo, pat, style]) => {
+  const B = window.IntervalBand, M = B.mods, st = M.styles.STYLES[style];
+  const keep = { strum: st.strum, swing: st.swing };
+  if (pat !== '-') { st.strum = { low: pat, mid: pat, high: pat }; st.swing = 0; }
+  const bars = prog.split(' ').length;
+  const song = M.songs.song('T', tonic, 'major', style, '4/4', [M.songs.section('A', prog, bars, 3, { parts: { gtr: 'strum' } })], { tempo });
+  song.band.gtr.voice = 'acoustic'; song.band.gtr.part = 'strum';
+  const arr = M.arranger.arrange(song, { ending: true });
+  st.strum = keep.strum; st.swing = keep.swing;
+  return { barSec: arr.barSec, ev: arr.events.filter((e) => e.inst === 'gtr' || e.inst === 'gtr2') };
+}"""
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path='/usr/bin/google-chrome'); pg = b.new_page()
+        pg.goto('http://127.0.0.1:%d/index.html#/jam' % port, wait_until='load'); pg.wait_for_timeout(2500)
+        r = pg.evaluate(JS, [tonic, prog, tempo, pat, style]); b.close()
+finally: srv.terminate()
+json.dump(r, open('/home/claude/out/arr_dump.json', 'w'))
+bs = r['barSec']; last = -9
+for e in r['ev']:
+    if e['t'] >= nb * bs: break
+    if e['k'] == 'pluck':
+        if e['t'] - last > 0.06: print()
+        last = e['t']
+        print('  %7.1f ms  step %5.2f  pluck s%d n%d v%.2f lv%s mute%s' % (e['t'] * 1000, e['t'] / (bs / 16), e['s'], e['n'], e['v'], e.get('lv'), e.get('mute')))
+    else: print('  %7.1f ms  step %5.2f  %s s%s %s' % (e['t'] * 1000, e['t'] / (bs / 16), e['k'], e.get('s'), 'fast' if e.get('fast') else ''))

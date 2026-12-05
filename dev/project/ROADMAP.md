@@ -114,6 +114,7 @@ and lost work. Chris asked for them first (4 Dec). Handoff: `handoffs/trust.md`.
 | F-052 | `quality` fails one check on `main` as released (`2026-12-04.trust-1`) in a session's Chrome: a Studio song saved through the captured amp is no longer within 1.5 dB of the engine's own amp. Not caused by Folio (it fails on an untouched checkout). | **Phase 3**: most likely heavy guitar v2 or v3 moved one side's level; measure, then fix the level or the test's reference. |
 | F-053 | With Folio on, the CPU never builds a neck's shadow field, which was the cost behind F-020 (a zoom glide rebuilding it every step) and F-021 (the double build at pop-in). | **Experiment EXP-009** now has a second arm: time the same glide with the switch on. If Folio becomes the default both findings close. |
 | F-054 | `band_moments` fails about one run in sixty to eighty, on main too: "death plays its blast" samples plans at random and a blast is rare (11 of 1,636 moments), so some runs never draw one. Seen on CI for folio-3 (5 Dec), passed on rerun. Fix: seed the sample or draw until every allowed kind has had its chance. Not Folio's. |  |
+| F-055 | `folio`, "Folio by night: every travelling card casts a shadow", failed twice on main's CI (5 Dec, median -0.2, on 64410e8 and 2e35d56) while the same commit passed on its branch and four parallel local runs read 12.7. The test now asks again up to three times and prints every try; if it fails again, the tries say whether the shadow is late or gone. |  |
 
 ### Opportunities
 

@@ -93,15 +93,18 @@ with sync_playwright() as p:
         page.evaluate(CLICK, "On the neck"); page.wait_for_timeout(2200)
         page.evaluate("()=>{const bs=[...document.querySelectorAll('.udf-board')].filter(b=>b.getBoundingClientRect().width>50); bs[0]&&bs[0].scrollIntoView({block:'center'})}"); page.wait_for_timeout(1200)
         # a key change that lands while the view is still settling dissolves instead of travelling: ask again
+        tries = []
         for move in ("Key up a semitone", "Key down a semitone", "Key up a semitone"):
             held = page.evaluate(HOLD, [CLICK, move, 90]); page.wait_for_timeout(900)
-            s = page.evaluate(SHADE); res[(folio, theme)] = s
-            if s and s["n"] >= 4: break
+            s = page.evaluate(SHADE); res[(folio, theme)] = s; tries.append(s and round(s["median"], 1))
+            # a frame sampled before the lit layer has drawn it reads as no shadow (seen twice on CI by night, 5 Dec, on
+            # main only, the same commit passing on its branch): ask again, and report every try. A real loss fails all three.
+            if s and s["n"] >= 4 and (not folio or s["median"] > (6 if theme == "light" else 2.5)): break
             page.evaluate("()=>{ for (const a of document.getAnimations()) { try{ a.finish() }catch(e){} } }"); page.wait_for_timeout(1500)
         tag = ("Folio" if folio else "Fieldwork") + (" by night" if theme == "dark" else " by day")
         ok(f"{tag}: cards are travelling when held ({held} animations)", held > 0 and s and s["n"] >= 4, s)
         if folio:
-            ok(f"{tag}: every travelling card casts a shadow where it is now (median {s and round(s['median'], 1)} of 255)", bool(s) and s["median"] > (6 if theme == "light" else 2.5), s)
+            ok(f"{tag}: every travelling card casts a shadow where it is now (median {s and round(s['median'], 1)} of 255; tries {tries})", bool(s) and s["median"] > (6 if theme == "light" else 2.5), s)
             page.evaluate("()=>{ for (const a of document.getAnimations()) { try{ a.finish() }catch(e){} } }"); page.wait_for_timeout(1500)
             idle = page.evaluate("""async ()=>{ const left=document.querySelectorAll('.udf-n.is-air, .udf-n.m-was').length; let frames=0; const raf=window.requestAnimationFrame;
               window.requestAnimationFrame=(f)=>{ frames++; return raf(f) }; await new Promise(r=>setTimeout(r,600)); window.requestAnimationFrame=raf; return {left, frames}; }""")

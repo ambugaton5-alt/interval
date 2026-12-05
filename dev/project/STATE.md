@@ -1,7 +1,7 @@
 # Interval: state of the project
 
 Start here. This page says what is true now and where everything else is. Update it at the end of every phase and
-whenever production changes. Last verified: 5 December 2026, release `2026-12-05.folio-5`.
+whenever production changes. Last verified: 5 December 2026, release `2026-12-05.folio-7`.
 
 ## Reading order
 
@@ -23,7 +23,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 
 | Thing | Where | Notes |
 |---|---|---|
-| Release | `2026-12-05.folio-5` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
+| Release | `2026-12-05.folio-7` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
 | Source | `github.com/ambugaton5-alt/interval` (private), branch `main` | The only source (ADR-010). |
 | Production | **https://interval.ambugaton5.workers.dev** | Cloudflare Worker `interval`, static files from the repo root, deployed by Workers Builds on every push to `main`. `.assetsignore` keeps `dev/`, `tools/` and notes off it. |
 | Preview addresses | None work | Cloudflare tries to build every branch and fails (F-026), so there are no previews. If one ever appears, it has its own empty storage and is never "the app". |
@@ -44,6 +44,8 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | Chugs follow the playing kick in Djent, Metal and Stoner Rock | Implemented, tested, deployed, **unheard** | `dev/tests/kick_lock.py.txt`. |
 | Heavy guitar's weight and dynamics; the Metal kit's cymbals down (Chris's first verdict, 3 Dec) | Implemented, tested, deployed. v2 heard by Chris 4 Dec from clips: "sounding better, but the guitar still sounds very arcade-y". v3 (measured against real metal rigs) **unheard** | `dev/tests/heavy_mix.py.txt`; `dev/tools/amp_bench/`; clips sent 3 and 4 Dec. |
 | Heavy guitar riffs for nine bands (Phase 3 step 3, first part) | Implemented, tested, deployed, **unheard** | `dev/tests/band_riffs.js.txt`; clips sent to Chris 4 Dec. |
+| The hand v1: strummed strokes played from measured habits (strings, sweep, loudness inside the stroke, timing, letting go), one recorded dynamic a bar; chords outside the band strummed by the same hand | Implemented and tested on branch `hand-v1`, **not released**. The prototype it follows was heard by Chris 5 Dec: "just good enough at this point"; the app build is **unheard** (clips sent 5 Dec) | `dev/tests/hand.py.txt`, `hand_live.py.txt`; `research/strum-anatomy.md`; ADR-046, ADR-047. |
+| Layers v1: acoustic and nylon guitars' recorded dynamics measured, so a harder stroke is never quieter | Implemented and tested on branch `hand-v1`, **not released**, **unheard**. **Electric not yet fixed** (13 dB at 0.67) | `dev/tools/strum/layers.py.txt`, `calibrate_layers.py.txt`; ADR-048. |
 | Band moments in Jam and Call and answer; the partner plays to them | Implemented, tested, deployed, **unheard** | `dev/tests/band_moments.js.txt`, `partner_moments.js.txt`; moment clips sent to Chris 3 Dec. |
 | The Folio look: off by default, and off it changes no pixel of the lighting and fetches nothing | Verified in the session's Chrome | `dev/tests/folio.py.txt`; `dev/tests/lit_same.py.txt` against `2026-12-04.trust-1` (30 states, every hash equal). |
 | The Folio look, switched on (Settings › Look, or `?folio=on`): papers, type, cloth tabs, night; every card on a neck keeps a live shadow while it moves | Implemented, tested, deployed, **unseen by Chris on a device** | `folio` test; the fast tier's lighting and layout tests also pass with it on (`IV_FOLIO=1`: smoke, glow_lint, depth_lint, press, morph, marker_states, even_light, nav_grammar, first_view, stand, library_tabs). `typo_audit` not run with it on. No frame time from a real GPU. |

@@ -79,7 +79,7 @@ Chris: "Still needs some tweaking and polish, especially the token material real
 night tokens read more as white under lower light rather than grey)". The order, each part shown side by side before
 it merges:
 
-- **P0. Make room.** Done as `2026-12-05.folio-6` (CHANGELOG "folio-lit v1", ADR-046): Folio-only lighting lives in
+- **P0. Make room.** Done as `2026-12-05.folio-6` (CHANGELOG "folio-lit v1", ADR-049): Folio-only lighting lives in
   `folio-lit.js`; new Folio-only lighting goes there too.
 - *(was)* **P0. Make room.** The Fretboard is a few hundred bytes under its ceiling, and every Folio byte in the lit layer is
   paid by every player. Move Folio-only shader text and code into a file fetched with `folio.css`, so the ceilings

@@ -1669,6 +1669,43 @@ function levelFor(energy, busy = 0) {
 }
 
 /** Metric accent: players lean on downbeats and ease off the in-between notes. */
+// ── the hand v1 (5 Dec 2026; dev/project/research/strum-anatomy.md) ──
+// How a strummed stroke is played, from 2,447 measured strokes by six players. The arranger says what (chord, pattern,
+// strength); the hand says how: which strings, how fast the sweep, how loud, how early or late, when the fretting
+// hand lets go. A player has a habit for each place in a pattern, drawn once and kept; what changes from bar to bar is
+// slow (the bar a little louder or softer, the time drifting) or occasional (a string more or less at one end).
+// Strings missed at the bass end and at the treble end, by direction (shares of strokes missing 0, 1, 2, 3):
+const HAND_MISS = { D: [[0.6, 0.28, 0.09, 0.03], [0.79, 0.15, 0.06]], U: [[0.42, 0.36, 0.17, 0.05], [0.86, 0.09, 0.04, 0.01]] };
+const HAND_GAP = { D: 0.0066, U: 0.0068 }; // seconds from one string to the next (each string's own channel): 23 ms down, 24 ms up across four strings or more
+const HAND_BALANCE = 1.2;                 // dB: each place's own balance between the strings (measured scatter is 3 dB a string; kept as a habit, not redrawn)
+const HAND_CONTRAST = 0.55;                // how much of a pattern's written loud-and-soft the hand keeps
+const HAND_LIFT = 0.33;                    // a gap this long or longer and a fretted shape is let go before the next stroke
+// Inside one stroke, from GuitarSet's per-string recordings (2,633 clean sweeps; each string against its own usual level):
+// the first string hit is a little under, the middle of the sweep is strongest and the last string is weakest, in both
+// directions (HAND_SHAPE: dB at the first, middle and last place). A quiet downstroke leans on the strings it meets
+// first and a loud one follows through to the last; upstrokes lean slightly the other way (HAND_TILT: dB of first over
+// last for each dB the stroke is over the player's plain downstroke). A downstroke crosses the strings evenly; an
+// upstroke starts slower and ends faster (HAND_RUN: the gap's size at the start and end of the sweep).
+// (The measured shapes are -0.3, +0.9, -1.1 down and -0.5, +0.8, -0.8 up around the stroke's mean; they sit 0.7 dB lower
+// here so a stroke is as loud in the mix as it was when its strings fell away from the written strength.)
+const HAND_SHAPE = { D: [-1.0, 0.2, -1.8], U: [-1.2, 0.1, -1.5] };
+const HAND_TILT = { D: -0.45, U: 0.14 };
+const HAND_RUN = { D: [1, 1], U: [1.25, 0.7] };
+function handShape(dir, j, n) { const c = HAND_SHAPE[dir], x = n > 1 ? (j / (n - 1)) * (c.length - 1) : 1, i = Math.min(c.length - 2, Math.floor(x)); return c[i] + (c[i + 1] - c[i]) * (x - i); }
+/** One sweep of n strings: when each is hit (seconds from the first) and how loud (dB against the stroke). `over`: the
+ *  stroke's loudness against a plain downstroke, dB; `jit()`: a unit of scatter for the gaps, or nothing. */
+function handSweep(dir, n, gap, over, jit) {
+  const offs = [0], dbs = [], tilt = Math.max(-2.5, Math.min(2.5, HAND_TILT[dir] * over)), R = HAND_RUN[dir];
+  for (let j = 0; j < n; j++) {
+    dbs.push(handShape(dir, j, n) + (n > 1 ? tilt * (0.5 - j / (n - 1)) : 0));
+    if (j) offs.push(offs[j - 1] + gap * (R[0] + (R[1] - R[0]) * (n > 2 ? (j - 1) / (n - 2) : 0.5)) * (1 + (jit ? 0.04 * jit() : 0)));
+  }
+  return { offs, dbs };
+}
+function handDraw(r, w) { let x = r(), i = 0; for (; i < w.length - 1; i++) { x -= w[i]; if (x < 0) break; } return i; }
+function handGauss(r) { return Math.sqrt(-2 * Math.log(Math.max(1e-9, r()))) * Math.cos(2 * Math.PI * r()); }
+function newHand(seed) { return { rng: mulberry32(seed), habits: {}, drift: 0, barDb: 0, bar: -1 }; }
+
 function accent(st, sub) {
   if (st % sub === 0) return (st / sub) % 2 === 0 ? 1.05 : 1.0;
   if (sub === 4 && st % 2 === 0) return 0.92;
@@ -1874,7 +1911,7 @@ function arrange(song, opts = {}) {
   };
   let prevBass = 36;
   let gripPos = song.style === 'funk' ? 7 : 0;
-  const gtrState = { gtr: { ringing: new Array(6).fill(false) }, gtr2: { ringing: new Array(6).fill(false) } };
+  const gtrState = { gtr: { ringing: new Array(6).fill(false), hand: newHand(seed * 17 + 7) }, gtr2: { ringing: new Array(6).fill(false), hand: newHand(seed * 17 + 11) } };
   const sqRng = mulberry32(seed * 13 + 5);
 
   const gap = opts.gap && opts.gap.play > 0 && opts.gap.rest > 0 ? opts.gap : null;
@@ -2104,9 +2141,9 @@ function arrange(song, opts = {}) {
         const bassPc = mod12(tonicPc(keyCtx) + (ch.bass != null ? ch.bass : ch.root));
         return guitarGrip(pcs, bassPc, near) || guitarGrip(pcs, pcs[0], near) || powerGrip(pcs[0]);
       };
-      const pluck = (t, s, fret, v, muteAmt = 0) => {
+      const pluck = (t, s, fret, v, muteAmt = 0, lv = null) => {
         // heavy guitar v1: a power chord or a chug names its fret, so the engine can play that position's recording
-        push({ t, inst: who, k: 'pluck', s, n: STANDARD_TUNING[s] + fret, v: f.vel(v), mute: muteAmt, ...(part === 'power' || part === 'chug' ? { fr: fret } : null) });
+        push({ t, inst: who, k: 'pluck', s, n: STANDARD_TUNING[s] + fret, v: lv != null ? Math.max(0.05, Math.min(1, v)) : f.vel(v), mute: muteAmt, ...(lv != null ? { lv } : null), ...(part === 'power' || part === 'chug' ? { fr: fret } : null) });
         st8.ringing[s] = true;
       };
       const damp = (t, s, fast) => {
@@ -2114,13 +2151,44 @@ function arrange(song, opts = {}) {
         push({ t, inst: who, k: 'damp', s, fast: !!fast });
         st8.ringing[s] = false;
       };
-      const strum = (t, frets, dir, v, muteAmt, nStrings) => {
+      const strum = (t, frets, dir, v, muteAmt, nStrings, lv = null) => {
         const strings = frets.map((fr, s) => (fr >= 0 ? s : -1)).filter((s) => s >= 0);
         let use = dir === 'U' ? strings.slice().reverse().slice(0, nStrings || 4) : strings;
         const sweep = Math.max(0.006, 0.03 - v * 0.016) * (dir === 'U' ? 0.8 : 1);
         // strings not in this grip stop when the hand moves
         for (let s = 0; s < 6; s++) if (frets[s] < 0) damp(t - 0.012, s, true);
-        use.forEach((s, i) => pluck(t + (sweep * i) / Math.max(1, use.length - 1), s, frets[s], v * (1 - i * 0.035), muteAmt));
+        use.forEach((s, i) => pluck(t + (sweep * i) / Math.max(1, use.length - 1), s, frets[s], v * (1 - i * 0.035), muteAmt, lv));
+      };
+
+      // the hand v1: one touch for the bar (every string of every stroke from one recorded dynamic), and the stroke
+      const touch = 0.52 + 0.06 * bar.energy;
+      // (not the high-gain voice: its strokes are hit hard and whole, and its level after the amp follows the written strength)
+      const hd = st8.hand, hum = Math.min(1, human), handOn = band.gtr.voice !== 'heavy';
+      if (hd.bar !== idx) { hd.bar = idx; hd.barDb = 0.7 * hd.barDb + handGauss(hd.rng) * 0.6; }
+      const stroke = (t, frets, st, c, v, nextT, first) => {
+        const down = c !== 'U' && c !== 'u', soft = c === 'd' || c === 'u', d = down ? 'D' : 'U', r = hd.rng;
+        const key = bar.si + '|' + pat + '|' + st;
+        const h = hd.habits[key] || (hd.habits[key] = { lo: handDraw(r, HAND_MISS[d][0]) + (soft && down ? 1 : 0), hi: handDraw(r, HAND_MISS[d][1]) + (soft && !down ? 1 : 0), db: handGauss(r) * 0.8, dt: handGauss(r) * 0.004, gap: HAND_GAP[d] * Math.exp(handGauss(r) * 0.1), lift: 0.8 + r() * 0.1, bal: [0, 0, 0, 0, 0, 0].map(() => handGauss(r) * HAND_BALANCE) });
+        const strings = frets.map((fr, s) => (fr >= 0 ? s : -1)).filter((s) => s >= 0);
+        let lo = h.lo, hi = h.hi;
+        if (r() < 0.22) { if (r() < 0.5) lo = Math.max(0, lo + (r() < 0.5 ? -1 : 1)); else hi = Math.max(0, hi + (r() < 0.5 ? -1 : 1)); }
+        if (first || c === 'A') lo = 0; // a new chord, the bar's first stroke and an accent state the bass
+        const least = Math.min(strings.length, soft ? 2 : 3);
+        while (strings.length - lo - hi < least) { if (lo > 0 && (down || hi === 0)) lo--; else hi--; }
+        const use = strings.slice(lo, strings.length - hi), order = down ? use : use.slice().reverse();
+        hd.drift = 0.85 * hd.drift + handGauss(r) * 0.0015;
+        // written strengths put an upstroke 5 to 6 dB under a downstroke; players put it about 2 under. Keep the plain
+        // downstroke where it is written and bring the rest 45% of the way to it.
+        const ref = 0.88 * velScale, vw = ref * Math.pow(Math.max(0.05, v) / ref, HAND_CONTRAST);
+        const db = (h.db + hd.barDb + handGauss(r) * 0.5) * hum, vs = vw * Math.pow(10, db / 27);
+        const gap = h.gap * Math.exp(handGauss(r) * 0.06) * Math.pow(10, -(db + 27 * Math.log10(Math.max(0.2, v) / 0.7)) / 60);
+        const { offs, dbs } = handSweep(d, order.length, gap, db + 27 * Math.log10(vw / ref), () => handGauss(r));
+        // the middle of the sweep sits on the beat
+        const start = Math.max(0, t + (h.dt + hd.drift) * hum - offs[offs.length - 1] / 2);
+        for (let s = 0; s < 6; s++) if (frets[s] < 0) damp(start - 0.012, s, true);
+        order.forEach((s, j) => pluck(start + offs[j], s, frets[s], vs * Math.pow(10, (dbs[j] + h.bal[s] * hum) / 27), 0, touch));
+        // between strokes: a shape with no open string is let go when there is time to (the chord falls about 20 dB)
+        if (nextT - t >= HAND_LIFT && !strings.some((s) => frets[s] === 0)) { const tl = t + (nextT - t) * h.lift; strings.forEach((s, j) => damp(tl + j * 0.0015, s, false)); }
       };
 
       if (part === 'strum' || part === 'funk') {
@@ -2133,9 +2201,13 @@ function arrange(song, opts = {}) {
             const t = stepTime(barStart, st) + f.offset(st === 0 ? 0.4 : 1);
             const down = c === 'D' || c === 'd' || c === 'C' || c === 'A' || (c === 'm' && st % 2 === 0);
             const v = (c === 'D' || c === 'A' || c === 'C' ? 0.88 : c === 'U' ? 0.68 : c === 'm' ? 0.5 : 0.5) * velScale * accent(st, sub) * (who === 'gtr2' ? 0.94 : 1);
-            if (c === 'm') strum(t, top, down ? 'D' : 'U', v, 1, 4);
-            else {
-              strum(t, top, down ? 'D' : 'U', v, 0, part === 'funk' ? 4 : 4);
+            if (c === 'm') strum(t, top, down ? 'D' : 'U', v, 1, 4, handOn ? touch : null);
+            else if (!handOn) {
+              strum(t, top, down ? 'D' : 'U', v, 0, 4);
+              if (c === 'C') for (let s = 0; s < 6; s++) if (top[s] >= 0) damp(t + stepSec * 0.9, s, true);
+            } else {
+              let nx = st + 1; while (nx < steps && pat[nx] === '.') nx++;
+              stroke(t, top, st, c, v, c === 'C' ? t : stepTime(barStart, nx), st === seg.from);
               if (c === 'C') for (let s = 0; s < 6; s++) if (top[s] >= 0) damp(t + stepSec * 0.9, s, true);
             }
           }
@@ -2506,7 +2578,7 @@ function arrange(song, opts = {}) {
   return { events, marks, length, secPerBeat: spb, beatsPerBar: beats, barSec, countIn: t0, bars: bars.length, hash: hash(events) };
 }
 
-return { mulberry32, grooveFor, levelFor, beatBar, beatFromStyle, songBars, arrange, momentBar };
+return { mulberry32, grooveFor, levelFor, beatBar, beatFromStyle, songBars, arrange, momentBar, hand: { gap: HAND_GAP, sweep: handSweep } };
 })();
 __mods["songs"] = (() => {
 // Song model, progression presets and starting templates.
@@ -5473,7 +5545,7 @@ function frameIn(delay) {
 }
 const feelScheduled = (f, midi, vel, inst) => { try { const F = window.IntervalFeel; if (F && F.noteScheduled) F.noteScheduled({ ctx: transport.ctx, frame: f, sr: transport.sr, midi, vel, inst }); } catch {} };
 /** A plucked note `delay` seconds from now. Returns false when the engine isn't ready (Interval then uses its own synth). */
-function note(midi, delay = 0, { vel = 0.7, dur = 1.6 } = {}) {
+function note(midi, delay = 0, { vel = 0.7, dur = 1.6, str = null } = {}) {
   if (!primeVoice() || !transport.ctx || transport.ctx.state !== 'running') return false;
   // the instrument in the player's hands chooses the voice: a bass sounds the recorded bass
   let I = null; try { I = window.IntervalInstruments && window.IntervalInstruments.current(); } catch {}
@@ -5484,12 +5556,52 @@ function note(midi, delay = 0, { vel = 0.7, dur = 1.6 } = {}) {
     return true;
   }
   { const want = singleVoice(); if (voiceWas === null) voiceWas = want; if (want !== voiceWas && !transport.playing) { voiceWas = want; try { const vs = voiceSong(); transport.configure(vs); ensureSounds(vs.band).then(() => { if (!transport.playing) transport.configure(voiceSong()); }, () => {}); } catch {} } }
-  const s = slot++ % 6; lastSlotUsed = s;
-  const f = frameIn(delay), n = Math.max(28, Math.min(96, midi));
+  // the hand v1: a caller that knows which string plays the note names it (a lesson's example does): the note is that
+  // string's recording and stops what the string was sounding. Otherwise six slots in turn, as before.
+  const s = Number.isInteger(str) && str >= 0 && str < 6 ? str : slot++ % 6; lastSlotUsed = s;
+  const f = frameIn(delay), n = Math.max(28, Math.min(96, midi)); strumRing[s] = ((n % 12) + 12) % 12;
   // a banjo's head damps fast: the recorded acoustic, choked a little, until a free banjo set is in the pack
   if (I && I.family === 'banjo') { transport.post({ type: 'events', gen: transport.gen, list: [{ inst: 'gtr', k: 'pluck', s, n, v: Math.min(1, vel * 1.15), mute: 0.32, f }] }); feelScheduled(f, n, vel, 'gtr'); return true; }
   transport.post({ type: 'events', gen: transport.gen, list: [{ inst: 'gtr', k: 'pluck', s, n, v: Math.min(1, vel * 1.1), mute: 0, f }] });
   feelScheduled(f, n, vel, 'gtr');
+  return true;
+}
+/** A chord strummed `delay` seconds from now by the hand (the hand v1), for everything outside the band: a chord tapped,
+ *  a lesson's demo, Practice. Each note sounds on its own string (the string's own recording, and a second strum
+ *  re-strikes the same strings), the sweep runs at a player's speed in the direction asked, every string comes from one
+ *  recorded dynamic, and strings the chord does not use are stopped. `roll` of 30 ms or more a string is a deliberate
+ *  slow roll and is kept. Returns false when the engine isn't ready (callers then do as they did). */
+const strumRing = [null, null, null, null, null, null]; // the pitch class each string was last given (by a strum or a named-string note)
+function strumChord(midis, delay = 0, { vel = 0.7, down = true, dur = 1.6, roll = 0, strings = null } = {}) {
+  // `strings`: each note's string (0 the lowest), when the caller knows the fingering; the notes are then taken low string to high
+  const named = Array.isArray(strings) && strings.length === [].concat(midis).length && new Set(strings).size === strings.length && strings.every((x) => Number.isInteger(x) && x >= 0 && x < 6)
+    ? [].concat(midis).map((m, i) => [m, strings[i]]).filter((p) => Number.isFinite(p[0])).sort((a, b) => a[1] - b[1]) : null;
+  const notes = named ? named.map((p) => p[0]) : [].concat(midis).filter((m) => Number.isFinite(m)).sort((a, b) => a - b);
+  if (notes.length < 2) return notes.length ? note(notes[0], delay, { vel, dur }) : false;
+  if (!primeVoice() || !transport.ctx || transport.ctx.state !== 'running') return false;
+  let I = null; try { I = window.IntervalInstruments && window.IntervalInstruments.current(); } catch {}
+  // a bass or a banjo keeps its own single-note voice
+  if (I && (I.voice === 'bass' || I.family === 'banjo')) { const g = roll || 0.014, o = down ? notes : notes.slice().reverse(); let ok = true; o.forEach((m, i) => { ok = note(m, delay + i * g, { vel: vel * (1 - i * 0.04), dur }) && ok; }); return ok; }
+  { const want = singleVoice(); if (voiceWas === null) voiceWas = want; if (want !== voiceWas && !transport.playing) { voiceWas = want; try { const vs = voiceSong(); transport.configure(vs); ensureSounds(vs.band).then(() => { if (!transport.playing) transport.configure(voiceSong()); }, () => {}); } catch {} } }
+  // each note's string: low to high across the strings, in the lowest position that can hold the chord
+  const open = I && I.strings === 6 && Array.isArray(I.midi) ? I.midi.map((m) => m + (I.capo || 0)) : null;
+  let str = named ? named.map((p) => p[1]) : null;
+  if (!str && open && notes.length <= 6) { let best = 1e9; for (let mask = 0; mask < 64; mask++) { const set = []; for (let k = 0; k < 6; k++) if (mask & (1 << k)) set.push(k); if (set.length !== notes.length) continue;
+    let cost = 0; for (let i = 0; i < set.length && cost < 1e8; i++) { const fr = notes[i] - open[set[i]]; cost = fr < 0 || fr > 22 ? 1e9 : cost + fr; } if (cost < best) { best = cost; str = set; } } }
+  if (!str) str = notes.map((m, i) => Math.min(5, Math.max(0, 6 - notes.length) + i));
+  const d = down ? 'D' : 'U', n = notes.length, v0 = Math.max(0.05, Math.min(1, vel * 1.1)), H = __mods.arranger.hand;
+  const gap = roll >= 0.03 ? roll : H.gap[d] * (0.92 + Math.random() * 0.16) * Math.pow(10, -(27 * Math.log10(Math.max(0.2, v0) / 0.7)) / 60);
+  const sw = H.sweep(d, n, gap, 27 * Math.log10(Math.max(0.2, v0) / 0.7), null), offs = roll >= 0.03 ? notes.map((_, j) => j * gap) : sw.offs;
+  const span = offs[n - 1], t0 = roll >= 0.03 ? delay : Math.max(0, delay - span / 2); // the middle of the sweep on the moment asked, when there is time
+  const list = [], used = new Set(str), f0 = frameIn(t0);
+  // a string this stroke leaves alone is stopped only when what it is sounding does not belong: a stroke of four
+  // strings or more states a chord, and a note outside it stops; a smaller stroke is part of whatever is ringing and
+  // stops only a note a semitone from one of its own
+  const pcs = new Set(notes.map((m) => ((m % 12) + 12) % 12)), rub = (p) => pcs.has((p + 1) % 12) || pcs.has((p + 11) % 12);
+  for (let s = 0; s < 6; s++) if (!used.has(s) && strumRing[s] != null && !pcs.has(strumRing[s]) && (notes.length >= 4 || rub(strumRing[s]))) { list.push({ inst: 'gtr', k: 'damp', s, fast: true, f: f0 }); strumRing[s] = null; }
+  for (let j = 0; j < n; j++) { const i = down ? j : n - 1 - j, m = Math.max(28, Math.min(96, notes[i])), f = frameIn(t0 + offs[j]), v = Math.max(0.05, Math.min(1, v0 * Math.pow(10, sw.dbs[j] / 27)));
+    list.push({ inst: 'gtr', k: 'pluck', s: str[i], n: m, v, lv: v0, mute: 0, f }); feelScheduled(f, m, vel, 'gtr'); lastSlotUsed = str[i]; strumRing[str[i]] = ((m % 12) + 12) % 12; }
+  transport.post({ type: 'events', gen: transport.gen, list });
   return true;
 }
 /** Bend (or slide) the note sounding in slot `s` to `semi` semitones from where it started, gliding over `glide` ms.
@@ -5622,7 +5734,7 @@ window.IntervalBand = {
   playLoop, updateLoop, momentNow, moments: __mods["styles"].moments, momentBar: __mods["arranger"].momentBar, stop, release, releaseLeft: () => Math.max(0, releasing - performance.now()), position, preview,
   get playing() { return transport.playing; },
   get looping() { return !!(transport.playing && cur && transport.song === cur.song); },
-  unlock, note, drum, hit, stopNotes, setVolume, primeVoice, bend, damp, lastSlot: () => lastSlotUsed,
+  unlock, note, strum: strumChord, drum, hit, stopNotes, setVolume, primeVoice, bend, damp, lastSlot: () => lastSlotUsed,
   drumsHeard, styleBeat, gridFor, fitBeat, regrid, beatOrigin, beatKept, VEL, mountRhythm: null, loadRhythm, kitIcon, KIT_ABOUT, KIT_NAME,
   TEMPLATES: TEMPLATES.map((t) => ({ id: t.id, name: t.name, desc: t.desc, genre: t.genre })),
   get songs() { return prefs.songs; }, get songId() { return prefs.songId; },
