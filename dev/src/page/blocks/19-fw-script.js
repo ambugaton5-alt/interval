@@ -693,10 +693,50 @@
   const MAX_ACTIVE = 6;
   const RMQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   const NL = 6; // lamps per board
+  const TH_CARD = 1.6; // a card's thickness in board units (the shaders' TH)
   const CARRY_LIFT = 7; // press v1: how far above the paper a card carried by a slide rides (a sounding tap peaks near 9)
   const LAMP = [0.846, 0.352, 0.078]; // #EDA04F, linear (stencil light v1: a touch less warm than #E8953A)
   const INK_SEL = '.udf-l-regions rect.udf-region, .udf-l-frets line.udf-fret, .udf-l-frets line.udf-nut, .udf-l-frets rect.udf-nutp, .udf-l-strings line.udf-string, .udf-l-pills rect.udf-tab, .udf-l-inlays circle.udf-inlay, .udf-l-numbers text.udf-fretnum'; // ink on lit paper v1: strings, frets and nut are printed too
   const TINT = { tonic: '#E2725B', a: '#E8C25A', b: '#8FB0CF', note: '#ECE4D6' };
+  // folio live light v1 (5 Dec 2026). Chris: "photorealistic shadow and light movement plus resulting material
+  // interaction, when note markers move/fade/grow". With the Folio look on, a neck's shadow field is no longer a still
+  // measured on the CPU and redrawn when cards land: every card is drawn into two small textures each frame it moves,
+  // from where it is painted now (place, size, opacity), at the height its size implies. `sun` holds what each card
+  // leaves of the window's light, in the card's own colour (thin stock passes about 15 %); `field` is the distance to
+  // the nearest card, which the lamps' shadows and the contact shade read. Both are minima, so cards at rest give the
+  // same shadow the union's distance gave. Off (the default) nothing here runs and the lighting is pixel for pixel
+  // what it was (tests/lit_fidelity_hash.py).
+  const FOLIO = document.documentElement.dataset.folio === 'on';
+  const LIVE_LIFT = 140; // board units of height per unit of scale above rest: a carried card (1.05) rides CARRY_LIFT
+  const LIVE_VS = 'attribute vec2 a_pos; attribute vec4 a_c; attribute vec4 a_h; uniform vec2 u_wh; varying vec2 v_p; varying vec4 v_c; varying vec4 v_h;' +
+    ' void main(){ v_p = a_pos; v_c = a_c; v_h = a_h; gl_Position = vec4(a_pos / u_wh * 2.0 - 1.0, 0.0, 1.0); }';
+  // v_h.x packs the card's height (sixteenths of a unit) with half its opacity. Pass 0, the window: an area light, so
+  // the penumbra widens with the height and the shadow travels with it. Pass 1, the field: a card fading out lets go
+  // of the paper, its edge receding until nothing is shaded.
+  const LIVE_FS = `precision highp float;
+varying vec2 v_p; varying vec4 v_c; varying vec4 v_h;
+uniform float u_mode; uniform vec2 u_ko; uniform float u_trans;
+float sdBox(vec2 q, vec2 b, float r){ vec2 d = abs(q) - b + vec2(r); return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
+float sdShape(vec2 q, float t, float s){
+  q /= s; float d;
+  if (t < 0.5) d = sdBox(q, vec2(11.7), 3.9);
+  else if (t > 1.5) { vec2 r = vec2(q.x - q.y, q.x + q.y) * 0.70710678; d = sdBox(r, vec2(11.7), 3.9); }
+  else d = length(q) - 13.0;
+  return d * s;
+}
+void main(){
+  vec2 q = v_p - v_c.xy;
+  float al = fract(v_h.x) * 2.0;
+  float h = floor(v_h.x) / 16.0;
+  if (u_mode < 0.5) {
+    float w = 0.5 + h * 0.55;
+    float occ = (1.0 - smoothstep(-w, w, sdShape(q + u_ko * h, v_c.z, v_c.w))) * al;
+    gl_FragColor = vec4(mix(vec3(1.0), v_h.yzw * u_trans, occ), 1.0);
+  } else {
+    float d = sdShape(q, v_c.z, v_c.w) + (1.0 - al) * 16.0;
+    gl_FragColor = vec4(vec3(clamp((d + 8.0) / 32.0, 0.0, 1.0)), 1.0);
+  }
+}`;
 
   // ------------------------------------------------------------------ shaders
   const VS = 'attribute vec2 a_pos; void main(){ gl_Position = vec4(a_pos, 0.0, 1.0); }';
@@ -803,6 +843,10 @@ uniform vec4 u_R[8];
 uniform vec4 u_RC[8];
 uniform float u_rn;
 uniform vec4 u_D;    // press v1: the card a finger is pressing (x, y, shape, size)
+#ifdef LIVE
+uniform sampler2D u_sun;
+uniform float u_live;
+#endif
 uniform float u_Dd;  // and how far it is pressed into the paper (0 to 1)
 float matSD(vec2 q){
   float d = 100000.0;
@@ -846,8 +890,14 @@ void main(){
   float Ik = 0.42 / Lk.z;
   float ndk = clamp(dot(n, Lk), 0.0, 1.0);
   float wK = 0.5 + TH * 0.55;
+#ifdef LIVE
+  float mS = mix(m, 1.0 - smoothstep(-0.6, 0.4, sdfAt(pu)), u_live);
+  vec3 Vk = vec3(1.0) - (1.0 - mS) * (vec3(1.0) - mix(vec3(smoothstep(-wK, wK, sdfAt(pu + ko * TH))), texture2D(u_sun, uv).rgb, u_live));
+  float ao = 1.0 - (1.0 - mS) * (1.0 - smoothstep(-1.0, 8.0, sdfAt(pu))) * 0.30;
+#else
   float Vk = 1.0 - (1.0 - m) * (1.0 - smoothstep(-wK, wK, sdfAt(pu + ko * TH)));
   float ao = 1.0 - (1.0 - m) * (1.0 - smoothstep(-1.0, 8.0, sdfAt(pu))) * 0.30;
+#endif
   for (int j = 0; j < NL; j++) {
 if (float(j) < u_n) {
     vec4 L = u_L[j];
@@ -870,7 +920,11 @@ if (float(j) < u_n) {
     float w1 = 0.5 + h1 * 0.55;
     float full = smoothstep(-wK, wK, sdShape(qd + ko * TH, u_D.z, u_D.w));
     float dip = smoothstep(-w1, w1, sdShape(qd + ko * h1, u_D.z, u_D.w));
+#ifdef LIVE
+    Vk = min(vec3(1.0), Vk + outd * max(0.0, dip - full));
+#else
     Vk = min(1.0, Vk + outd * max(0.0, dip - full));
+#endif
     float aoF = (1.0 - smoothstep(-1.0, 8.0, sdd)) * 0.30;
     float aoD = (1.0 - smoothstep(-1.0, 8.0 - 4.5 * u_Dd, sdd)) * 0.30;
     ao = min(1.0, ao + outd * max(0.0, aoF - aoD));
@@ -1481,7 +1535,7 @@ void main(){
         canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); failed = true; gl = null; lost = true; status('off', 'the graphics context was lost; it comes back when you return'); for (const s of surfaces.values()) if (s) s.drop(); });
         const sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x) || 'compile'); return x; };
         lod = !!gl.getExtension('EXT_shader_texture_lod');
-        const head = (l) => (lod ? '#extension GL_EXT_shader_texture_lod : enable\n#define HAS_LOD 1\n#define SDFTEX(uv) texture2DLodEXT(u_sdf, uv, 0.0)\n' : '#define SDFTEX(uv) texture2D(u_sdf, uv)\n') + '#define NL ' + NL + '\n' + (l ? '#define LITE 1\n' : '');
+        const head = (l) => (lod ? '#extension GL_EXT_shader_texture_lod : enable\n#define HAS_LOD 1\n#define SDFTEX(uv) texture2DLodEXT(u_sdf, uv, 0.0)\n' : '#define SDFTEX(uv) texture2D(u_sdf, uv)\n') + '#define NL ' + NL + '\n' + (l ? '#define LITE 1\n' : '') + (FOLIO ? '#define LIVE 1\n' : '');
         const prog1 = (fs, names) => {
           const p = gl.createProgram();
           gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
@@ -1491,16 +1545,28 @@ void main(){
         };
         const prog = (fs, names) => { try { return prog1(head(lite) + fs, names); } catch (e) { if (lite) throw e; console.warn('[interval lit] full shader failed, using lite:', e && e.message); lite = true; return prog1(head(true) + fs, names); } };
         const shared = ['u_res', 'u_dpr', 'u_size', 'u_unit', 'u_mask', 'u_sdf', 'u_L', 'u_T', 'u_C', 'u_G', 'u_F', 'u_glow', 'u_amb', 'u_n', 'u_occl', 'u_nlift'];
-        P = { glass: (() => { try { return prog1(head(false) + GLASS, ['u_res', 'u_dpr', 'u_unit', 'u_mask', 'u_paper', 'u_P', 'u_S', 'u_Gc', 'u_Fc', 'u_Ic', 'u_K', 'u_night']); } catch (e) { console.warn('[interval lit] glass off:', e && e.message); return null; } })(), pre: prog1(PRE, ['u_dpr']), under: prog(UNDER, shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_R', 'u_RC', 'u_rn', 'u_ink', 'u_D', 'u_Dd'])), over: prog(OVER, shared.concat(['u_mode', 'u_onight', 'u_route', 'u_paper'])) };
+        P = { glass: (() => { try { return prog1(head(false) + GLASS, ['u_res', 'u_dpr', 'u_unit', 'u_mask', 'u_paper', 'u_P', 'u_S', 'u_Gc', 'u_Fc', 'u_Ic', 'u_K', 'u_night']); } catch (e) { console.warn('[interval lit] glass off:', e && e.message); return null; } })(), pre: prog1(PRE, ['u_dpr']), under: prog(UNDER, shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_R', 'u_RC', 'u_rn', 'u_ink', 'u_D', 'u_Dd', 'u_sun', 'u_live'])), over: prog(OVER, shared.concat(['u_mode', 'u_onight', 'u_route', 'u_paper'])) };
         const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
         gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-        P.fb = gl.createFramebuffer();
+        P.fb = gl.createFramebuffer(); P.quad = b;
+        // folio live light v1: the cards' own pass (minimum blending: the darkest shadow, the nearest edge)
+        if (FOLIO) try {
+          const mm = gl.getExtension('EXT_blend_minmax'); if (!mm) throw new Error('no min blend');
+          const p = gl.createProgram();
+          gl.attachShader(p, sh(gl.VERTEX_SHADER, LIVE_VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, LIVE_FS));
+          gl.bindAttribLocation(p, 0, 'a_pos'); gl.bindAttribLocation(p, 1, 'a_c'); gl.bindAttribLocation(p, 2, 'a_h'); gl.linkProgram(p);
+          if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link');
+          const u = {}; ['u_wh', 'u_mode', 'u_ko', 'u_trans'].forEach((n) => { u[n] = gl.getUniformLocation(p, n); });
+          P.live = { p, u, min: mm.MIN_EXT, buf: gl.createBuffer(), white: tex() };
+          gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, P.live.white);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255])); setp();
+        } catch (e) { console.warn('[interval lit] live shadows off:', e && e.message); P.live = null; }
         // lit-governor v1: last resort for a device that cannot keep up; same programs, simplified shadows
         relite = () => {
           if (lite) return false;
           lite = true;
-          P.under = prog(UNDER, shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_R', 'u_RC', 'u_rn', 'u_ink', 'u_D', 'u_Dd']));
+          P.under = prog(UNDER, shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_R', 'u_RC', 'u_rn', 'u_ink', 'u_D', 'u_Dd', 'u_sun', 'u_live']));
           P.over = prog(OVER, shared.concat(['u_mode', 'u_onight', 'u_route', 'u_paper']));
           return true;
         };
@@ -1546,7 +1612,53 @@ void main(){
       else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
       setp(); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     }
-    function release(s) { if (!gl) return; for (const k of ['tPaper', 'tMask', 'tSdf', 'tInk']) if (s[k]) { gl.deleteTexture(s[k]); s[k] = null; } }
+    function release(s) { if (!gl) return; for (const k of ['tPaper', 'tMask', 'tSdf', 'tInk', 'tSun', 'tField']) if (s[k]) { gl.deleteTexture(s[k]); s[k] = null; } s.liveSig = ''; }
+    // folio live light v1: draw this frame's cards into the surface's sun and field textures. `cards` is ten floats a
+    // card: x, y (css px), shape, scale, height (board units), opacity, and its colour (linear)
+    function live(s, cards, n) {
+      const L = P.live, un = s.unit, ss = Math.min(2, s.dpr), night = s.night;
+      const lk = night ? [-0.55, 0.68, 0.22] : [-0.45, 0.55, 0.70], lz = Math.hypot(lk[0], lk[1], lk[2]) || 1;
+      const ko = [lk[0] / lk[2], lk[1] / lk[2]];
+      const sz = [[Math.max(1, Math.round(s.W * ss)), Math.max(1, Math.round(s.H * ss))], [s.W, s.H]];
+      ['tSun', 'tField'].forEach((k, i) => {
+        if (s[k] && s[k + 'Z'] === sz[i].join('x')) return;
+        if (!s[k]) s[k] = tex();
+        gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, s[k]);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, sz[i][0], sz[i][1], 0, gl.RGBA, gl.UNSIGNED_BYTE, null); setp();
+        s[k + 'Z'] = sz[i].join('x');
+      });
+      // two triangles a card, wide enough for its shadow at its height and for the field's reach
+      const V = new Float32Array(n * 6 * 10), Q = [-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1];
+      for (let i = 0, o = 0; i < n; i++) {
+        const c = i * 10, x = cards[c] * un, y = (s.H - cards[c + 1]) * un, sc = cards[c + 3], h = cards[c + 4];
+        const R = 15.6 * sc + 26 + Math.hypot(ko[0], ko[1]) * h;
+        const hp = Math.round(Math.min(60, h) * 16) + Math.min(0.4995, Math.max(0, cards[c + 5]) * 0.5);
+        for (let v = 0; v < 6; v++) {
+          V[o++] = x + Q[v * 2] * R; V[o++] = y + Q[v * 2 + 1] * R;
+          V[o++] = x; V[o++] = y; V[o++] = cards[c + 2]; V[o++] = sc;
+          V[o++] = hp; V[o++] = cards[c + 6]; V[o++] = cards[c + 7]; V[o++] = cards[c + 8];
+        }
+      }
+      gl.useProgram(L.p);
+      gl.bindBuffer(gl.ARRAY_BUFFER, L.buf); gl.bufferData(gl.ARRAY_BUFFER, V, gl.DYNAMIC_DRAW);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 40, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 40, 8);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 40, 24);
+      gl.uniform2f(L.u.u_wh, s.W * un, s.H * un); gl.uniform2f(L.u.u_ko, ko[0], ko[1]);
+      gl.uniform1f(L.u.u_trans, night ? 0.12 : 0.15);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, P.fb); gl.disable(gl.SCISSOR_TEST);
+      gl.enable(gl.BLEND); gl.blendEquation(L.min); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(1, 1, 1, 1);
+      ['tSun', 'tField'].forEach((k, i) => {
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, s[k], 0);
+        gl.viewport(0, 0, sz[i][0], sz[i][1]); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform1f(L.u.u_mode, i);
+        if (n) gl.drawArrays(gl.TRIANGLES, 0, n * 6);
+      });
+      gl.disable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.clearColor(0, 0, 0, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2);
+      gl.bindBuffer(gl.ARRAY_BUFFER, P.quad); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    }
     function uniforms(p, s, act) {
       const u = p.u, unit = s.unit;
       gl.uniform2f(u.u_res, s.cw, s.ch); gl.uniform1f(u.u_dpr, s.dpr); gl.uniform2f(u.u_size, s.W, s.H); gl.uniform1f(u.u_unit, unit);
@@ -1631,7 +1743,8 @@ void main(){
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, s.cw, s.ch);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.tMask);
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, s.tSdf);
+      const lv = !!(FOLIO && P.live && s.liveOn && s.tSun && s.tField); // folio live light v1
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lv ? s.tField : s.tSdf);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, s.tPaper);
       if (act.length && s.overPass !== false) {
         gl.useProgram(P.over.p); uniforms(P.over, s, act);
@@ -1650,6 +1763,13 @@ void main(){
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, s.tInk); gl.uniform1i(P.under.u.u_ink, 3);
       gl.uniform3f(P.under.u.u_base, s.base[0], s.base[1], s.base[2]);
       gl.uniform1f(P.under.u.u_tooth, s.tooth * (s.night ? 0.45 : 0.55)); // quiet tooth v1 gl.uniform1f(P.under.u.u_night, s.night ? 1 : 0);
+      if (FOLIO) {
+        // folio live light v1: the cards' light of this frame; and Folio's night is lit by the low lamp it was drawn
+        // for (the line above lost u_night to its comment on 29 Nov; the default look keeps that, see CHANGELOG)
+        gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, lv ? s.tSun : (P.live ? P.live.white : null));
+        gl.uniform1i(P.under.u.u_sun, 4); gl.uniform1f(P.under.u.u_live, lv ? 1 : 0);
+        gl.uniform1f(P.under.u.u_night, lv && s.night ? 1 : 0);
+      }
       { const D = s.dipU; gl.uniform4f(P.under.u.u_D, D ? D[0] : 0, D ? D[1] : 0, D ? D[2] : 1, D ? D[3] : 1); gl.uniform1f(P.under.u.u_Dd, D ? D[4] : 0); } // press v1
       {
         const R = new Float32Array(32), RC = new Float32Array(32), rg = (s.regions || []).slice(0, 8), un = s.unit;
@@ -1668,7 +1788,7 @@ void main(){
       clip(); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.SCISSOR_TEST);
       s.uctx.drawImage(canvas, rx, sy + ry, rw, rh, rx, ry, rw, rh);
     }
-    return { init, render, bakePaper, upload, release, ink: (s, c) => { if (gl) inkTex(s, c); }, goLite: () => { try { return !!(gl && relite && relite()); } catch (e) { return false; } }, get ok() { return !!gl; } };
+    return { init, render, bakePaper, upload, release, live, get canLive() { return !!(gl && P && P.live); }, ink: (s, c) => { if (gl) inkTex(s, c); }, goLite: () => { try { return !!(gl && relite && relite()); } catch (e) { return false; } }, get ok() { return !!gl; } };
   })();
 
   // ------------------------------------------------------------------ lit-meter v1: what a lit frame costs on this device
@@ -1720,7 +1840,7 @@ void main(){
       this.onMoved = () => this.schedule(true); this.svg.addEventListener('fw-moved', this.onMoved); // a bent note: light and shadow follow it
       // morph v1: cards that travel are in the air (no shadow); when they lift and when they land the paper's last
       // frame stays on top a moment and dissolves into the new one, so shadows leave and arrive instead of blinking
-      this.onAir = (ev) => { const ms = ev.detail && ev.detail.ms; if (ms > 0) this.veilMs = ms; this.schedule(true); }; this.svg.addEventListener('fw-air', this.onAir);
+      this.onAir = (ev) => { const ms = ev.detail && ev.detail.ms; if (ms > 0 && !this.liveOn) this.veilMs = ms; this.schedule(true); }; this.svg.addEventListener('fw-air', this.onAir);
       // lit fade colours v1: when a marker's colour or opacity fade ends, measure again (nothing stays at a mid-fade value)
       this.onFaded = (ev) => { const p = ev.propertyName; if (p === 'fill' || p === 'opacity' || p === 'fill-opacity') this.schedule(true); };
       this.svg.addEventListener('transitionend', this.onFaded);
@@ -1737,6 +1857,7 @@ void main(){
       this.area.classList.toggle('ivl-area', true);
       this.uctx = this.under.getContext('2d'); this.octx = this.over.getContext('2d');
       this.ready = true; this.sizeSig = '';
+      this.liveOn = !!(this.liveWant && Engine.canLive); this.liveSig = '';
       this.schedule(true, true);
     }
     idleOff() { clearTimeout(this.offT); this.offT = setTimeout(() => this.drop(), 4000); }
@@ -1767,6 +1888,7 @@ void main(){
         const now = performance.now();
         this.tick(now);
         const act = this.lights(now);
+        const moving = this.liveOn ? this.liveStep() : false; // folio live light v1
         // lit-perf v1: the same lamps (as the GPU sees them) over the same paper need no new pixels; new lamps need only the visible stretch
         const sig = (this.night ? 'n' : 'd') + act.map((a) => a.k.id + ':' + Math.fround(a.I) + ':' + Math.fround(a.lift) + ':' + (a.swell || 1)).join('|'); // the GPU sees 32-bit floats
         const sigD = this.dipU ? '|d' + this.dipU.map(Math.fround).join(',') : ''; // press v1
@@ -1783,8 +1905,45 @@ void main(){
         if (!this.host.classList.contains('ivl-lit')) this.host.classList.add('ivl-lit');
         // steady light needs one frame; only changing light keeps the loop running
         // one-frame-loop v1: lights() may already have asked for the next frame (schedule); never start a second loop
-        if ((this.t0.size || this.tOff.size || this.bare.size || this.handLive) && !this.raf) this.raf = requestAnimationFrame(() => this.frame());
+        if ((this.t0.size || this.tOff.size || this.bare.size || this.handLive || moving) && !this.raf) this.raf = requestAnimationFrame(() => this.frame());
       } catch (e) { console.warn('[interval lit] surface off:', e && e.message ? e.message : e); this.drop(); this.failed = true; }
+    }
+    // folio live light v1: where every card is painted this frame. A card with an animation on it or on its parts
+    // (a morph's travel, an arrival's pop, a leaving card's shrink, a dissolve) is read from the page; the rest are
+    // where they were measured. A sounding card is left to its lamp, which lifts it as before. Returns whether
+    // anything is still moving (another frame is wanted).
+    liveStep() {
+      const marks = this.marks || [], hot = new Map();
+      let busy = false;
+      try {
+        for (const a of document.getAnimations()) {
+          const t = a.effect && a.effect.target; if (!t || !this.svg.contains(t)) continue;
+          const run = a.playState === 'running' || a.pending;
+          for (const e of [t, t.parentNode]) hot.set(e, hot.get(e) || run);
+        }
+      } catch (e) {}
+      const out = new Float32Array(marks.length * 10); let n = 0, ar = null;
+      for (const k of marks) {
+        if (k.type > 2) continue;
+        let x = k.x, y = k.y, sc = 1, al = k.a0 === undefined ? 1 : k.a0;
+        const h0 = hot.get(k.el), h1 = k.shapeEl && hot.get(k.shapeEl);
+        if ((h0 !== undefined || h1 !== undefined) && k.shapeEl && !k.sounding && k.w0 > 0) {
+          if (h0 || h1) busy = true;
+          const r = k.shapeEl.getBoundingClientRect(); ar = ar || this.area.getBoundingClientRect();
+          x = r.left + r.width / 2 - ar.left; y = r.top + r.height / 2 - ar.top; sc = Math.max(0.05, r.width / k.w0);
+          al = (parseFloat(getComputedStyle(k.el).opacity) || 0) * (parseFloat(getComputedStyle(k.shapeEl).opacity) || 0);
+        }
+        const o = n * 10, f = k.fill || [236, 228, 214];
+        out[o] = x; out[o + 1] = y; out[o + 2] = k.type; out[o + 3] = sc * k.M / (this.mMed || k.M || 1);
+        out[o + 4] = TH_CARD + Math.max(0, sc - 1) * LIVE_LIFT; out[o + 5] = Math.min(1, al);
+        for (let q = 0; q < 3; q++) out[o + 6 + q] = Math.pow(f[q] / 255, 2.2);
+        n++;
+      }
+      const sig = n + '|' + this.W + 'x' + this.H + '|' + (this.night ? 'n' : 'd'), was = this.livePrev;
+      let same = sig === this.liveSig && !!was;
+      for (let i = 0; same && i < n * 10; i++) if (out[i] !== was[i]) same = false;
+      if (!same) { this.liveSig = sig; this.livePrev = out; Engine.live(this, out, n); this.valid = null; }
+      return busy;
     }
     // morph v1: a still copy of the paper as it was, on top of the paper, fading out while the new frame shows through
     veil(ms) {
@@ -1909,7 +2068,7 @@ void main(){
       // pixels inside their old and new boxes can change, so only those are recomputed (bit-identical result)
       const box = (k) => [Math.max(0, Math.floor(k.x - k.M * 1.3 - reach)), Math.min(W - 1, Math.ceil(k.x + k.M * 1.3 + reach)),
         Math.max(0, Math.floor(k.y - k.M * 1.3 - reach)), Math.min(H - 1, Math.ceil(k.y + k.M * 1.3 + reach))];
-      const cardMarks = g.marks.filter((k) => k.type <= 2);
+      const cardMarks = this.liveOn ? [] : g.marks.filter((k) => k.type <= 2); // folio live light v1: the GPU draws the field
       const now = new Map(); for (const k of cardMarks) now.set(k.id, { x: k.x, y: k.y, M: k.M, type: k.type });
       const sdKey = W + 'x' + H + '|' + unit + '|' + this.mMed;
       const prev = this.sdPrev;
@@ -2064,6 +2223,7 @@ void main(){
       this.jam = board.closest('.iv-jam');
       if (this.jam) { this.jo = new MutationObserver(() => this.schedule(true)); this.jo.observe(this.jam, { attributes: true, attributeFilter: ['class'] }); }
       this.onPress = (ev) => this.pressed(ev); svg.addEventListener('fw-press', this.onPress); // press v1
+      this.liveWant = FOLIO; // folio live light v1: on once the engine says it can (activate)
     }
     destroy() { super.destroy(); if (this.jo) this.jo.disconnect(); this.svg.removeEventListener('fw-press', this.onPress); }
     // press v1: gesture.js says which card a finger presses (down), carries along a string (carry) and lets go of (up).
@@ -2107,12 +2267,17 @@ void main(){
       const svg = this.svg, marks = [], lines = [];
       let anims = null; const fade = (el, p) => fadeTo(el, p, anims === null ? (anims = animIndex()) : anims); // main-lean v1
       for (const g of svg.querySelectorAll('g.udf-n')) {
-        if (g.classList.contains('is-air')) continue; // morph v1: a travelling card casts no shadow until it lands
+        const live = this.liveOn; // folio live light v1: a travelling card keeps its shadow, and every card is measured where it rests
+        if (!live && g.classList.contains('is-air')) continue; // morph v1: a travelling card casts no shadow until it lands
         const sh = g.querySelector('.udf-n-shape'); if (!sh) continue;
         let bb; try { bb = sh.getBBox(); } catch (e) { continue; }
-        const m = this.xf(sh); if (!bb || !(bb.width > 0) || !m) continue;
+        let m = this.xf(sh); if (!bb || !(bb.width > 0) || !m) continue;
         const cs = getComputedStyle(g);
-        if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') < 0.05) continue;
+        if (cs.display === 'none' || cs.visibility === 'hidden' || (!live && parseFloat(cs.opacity || '1') < 0.05)) continue;
+        if (live) {
+          const pm = this.xf(g.parentNode), xy = g.__xy || (() => { const t = /translate\(\s*([-\d.e]+)[\s,]+([-\d.e]+)/.exec(g.getAttribute('transform') || ''); return t ? { x: +t[1], y: +t[2] } : null; })();
+          if (pm && xy) m = pm.translate(xy.x, xy.y);
+        }
         const lx = bb.x + bb.width / 2, ly = bb.y + bb.height / 2;
         const x = m.a * lx + m.c * ly + m.e, y = m.b * lx + m.d * ly + m.f;
         const r = Math.max(bb.width, bb.height) / 2 * Math.hypot(m.a, m.b);
@@ -2141,6 +2306,7 @@ void main(){
         const ink = (() => { if (!lab || !lab.textContent) return null; const f = fade(lab, 'fill'); return f && f !== 'none' ? parseColor(f) : null; })();
         const swPx = scs.stroke && scs.stroke !== 'none' && parseFloat(scs.strokeOpacity || '1') > 0.05 ? (parseFloat(scs.strokeWidth) || 0) * Math.hypot(m.a, m.b) : 0;
         marks.push({ id: g.dataset.id || (Math.round(x) + ',' + Math.round(y)), el: g, x, y, M, type, tone: toneOf(cls), fill, sounding: cls.contains('is-sounding'), chord, path, m, pad,
+          a0: parseFloat(cs.opacity || '1') * parseFloat(scs.opacity || '1'), w0: bb.width * Math.hypot(m.a, m.b),
           glass: solidFill && !split, lab, sub: g.querySelector('.udf-n-sub'), ink, shapeEl: sh, sc0: parseFloat(scs.scale) || 1, sw: swPx, skc: (() => { const f = fade(sh, 'stroke'); return f && f !== 'none' ? parseColor(f) : null; })(), po: /^stroke/.test(scs.paintOrder || '') });
       }
       for (const g of svg.querySelectorAll('g.fw-visit')) {

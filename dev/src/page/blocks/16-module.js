@@ -4075,6 +4075,26 @@ function Ro(t, { places: e, content: n, ...o }) {
           { class: "iv-note" },
           "Dotted words in readings, tool notes and legends open a short explanation. Off leaves them as plain text; Find and Library \u203A Terms still have every one.",
         ),
+        // folio v1 (5 Dec 2026): the new interface, in preview. One switch, per device, off by default; it reloads
+        // (blocks/66-iv-folio-hook.js owns interval.folio; canon dev/design/FOLIO.md)
+        at(
+          "Look",
+          Ne({
+            k: "set-folio",
+            label: "Look",
+            value: window.IntervalFolio?.on ? "folio" : "fieldwork",
+            onChange: (A) => window.IntervalFolio?.set(A === "folio"),
+            options: [
+              { value: "fieldwork", label: "Fieldwork" },
+              { value: "folio", label: "Folio (preview)" },
+            ],
+          }),
+        ),
+        l(
+          "p",
+          { class: "iv-note", "data-k": "set-folio-note" },
+          "Folio is the new interface, in preview: heavier paper, letterpress type, and shadows that travel with every note as it moves, arrives and fades. Fieldwork is the look you know. Switching reloads the app.",
+        ),
         // colour check v2 (29 Nov 2026): a design-checking tool, not a setting; it lives in Find ("colour check")
         /* app audit v2: one Lighting control. It was Lighting On/Off here and Lighting detail under Quality; now Off (the
            old switch, which reloads), Standard and High (the quality dial, blocks/07), and Auto, which picks between those
