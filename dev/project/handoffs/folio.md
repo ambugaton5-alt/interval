@@ -73,6 +73,30 @@ The plan he agreed to, in order, each step shown to him side by side before it m
 4. **Raised controls**: new shadow renders only if they beat the canon's side by side.
 5. **Type and cloth tabs**: kept or cut by his eye, one comparison each.
 
+### Next phase, agreed 5 Dec after folio-5 merged
+
+Chris: "Still needs some tweaking and polish, especially the token material realism (including making the dimmer
+night tokens read more as white under lower light rather than grey)". The order, each part shown side by side before
+it merges:
+
+- **P0. Make room.** The Fretboard is a few hundred bytes under its ceiling, and every Folio byte in the lit layer is
+  paid by every player. Move Folio-only shader text and code into a file fetched with `folio.css`, so the ceilings
+  come back down (O-007). Invisible; do it first or every later part fights the budget.
+- **P1. Night tokens read as white under low light, not grey.** Why they read grey now: a silent card's ring and
+  outline are brighter than its face (the eye takes the brightest thing as white, so the face becomes grey); the
+  dimmed face is flat and near neutral; and its label contrast falls from about 15:1 to 5:1, which a screen's black
+  floor will not let us restore by darkening the ink. So: one illuminant for every part of a silent card (nothing on
+  it brighter than its face); the dim face takes the lamp's warmth; it keeps the sheet's tooth and a lit and a
+  shaded edge, so it reads as card in shadow, not paint. Tests: no part of a silent card brighter than its face;
+  hue inside the lamp's range; then his eye.
+- **P2. Token material, day and night.** The rest of step 3: a die-cut wall (lit on the side toward the light,
+  shaded opposite), the face's own tooth, a contact line and penumbra measured against Fieldwork, the pool's reach
+  measured properly (the tool's pool and shadow figures are rough).
+- **P3. Motion.** As section 0 step 3 says: film and measure each gesture first; then one spring for every card move,
+  started with the finger's speed; a key change that turns round instead of restarting; light and shadow from the
+  same value that moves the card. Bend first.
+- **P4, P5.** Raised controls; type and cloth tabs. By his eye.
+
 Sections B to E below describe v1 as built; where they disagree with CHANGELOG "Folio v1.1", the changelog is right.
 
 ## A. Identity and exact state
