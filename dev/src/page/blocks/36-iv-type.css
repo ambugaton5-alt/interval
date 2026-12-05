@@ -106,7 +106,7 @@
 .iv :is(.iv-chip, .udf-chip, .iv-lx-chip, .iv-ln-chip, .ivb-genre, .px-chip):is(.is-on, [aria-pressed=true], [aria-checked=true]):not(#cp):not(#cq):not(#cr):not(#cs){font-weight:600}
 
 /* reading */
-.iv :is(.iv-prose, .iv-article) :is(p, li):not(#cp):not(#cq):not(#cr){line-height:1.6;text-wrap:pretty}
+.iv :is(.iv-prose, .iv-article) :is(p, li):not(#cp):not(#cq):not(#cr){line-height:1.6;text-wrap:pretty;font-family:var(--iv-read,inherit)}
 .iv :is(p, li, dd, figcaption, .iv-note):not(#cp):not(#cq):not(#cr){text-wrap:pretty}
 
 /* the floor */

@@ -36,8 +36,8 @@
 .iv[data-motion=reduce]:not(#cp):not(#cq){--cp-dur-in:0ms;--cp-dur-out:0ms}
 
 /* ---------------------------------------------------------------- the desk sheet: tooth, lit, under the window */
-.iv:not(#cp):not(#cq){background-color:var(--iv-paper);background-image:var(--cp-tooth), var(--cp-window);
-  background-blend-mode:soft-light, multiply;background-size:240px 240px, 100% 100%}
+.iv:not(#cp):not(#cq){background-color:var(--iv-paper);background-image:var(--cp-tooth-desk,var(--cp-tooth)), var(--cp-window);
+  background-blend-mode:soft-light, multiply;background-size:var(--cp-desk-size,240px 240px), 100% 100%}
 .iv .iv-bar:not(#cp):not(#cq), .iv .iv-main:not(#cp):not(#cq), .iv .iv-place:not(#cp):not(#cq), .iv .iv-udf .udf:not(#cp):not(#cq), .iv .udf:not(#cp):not(#cq), .iv .iv-page:not(#cp):not(#cq){background:transparent}
 
 /* ---------------------------------------------------------------- type */

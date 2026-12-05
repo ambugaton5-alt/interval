@@ -2,7 +2,7 @@
 
 The one living plan. It replaces the milestone list in the 3 December 2026 audit; the audit's findings and IDs are
 kept (register: `audit/audit-register-2026-12-03.json`). Change this file when the plan changes; do not start a
-second one. Last updated: 4 December 2026, Phase 3 under way (the owner moved heavy sound and the band's playing to
+second one. Last updated: 5 December 2026 (Folio v1 released behind a switch; see "Folio" below), Phase 3 under way (the owner moved heavy sound and the band's playing to
 the front; Phase 1's phone steps are still open and Phase 2 waits for them).
 
 ## What Interval is for
@@ -105,6 +105,14 @@ and lost work. Chris asked for them first (4 Dec). Handoff: `handoffs/trust.md`.
 | F-048 | Boxes is empty in half-step-down and D standard; the eight-string first lesson shows six strings. | **Phase 4**. |
 | F-049 | Practice's pentatonic was the plain major or minor pentatonic whatever the scale: over Locrian, harmonic minor and melodic minor one of its notes was outside the scale on screen. | **Done in code** (Chris, 4 Dec: "go with convention"): fitted to the scale by taking the scale's note on the same letter, and named for the scale when a note moved ("C Locrian pentatonic"); otherwise the plain pentatonic as before (ADR-038; `trust`). |
 | F-050 | Settings credits Chordonomicon as MIT; the audit read its publisher's card as CC BY-NC 4.0. | **Open, needs checking against the dataset card** before the next release that touches credits. Interval is not sold; the attribution must still be right. |
+
+### Found while building Folio (5 December 2026)
+
+| ID | Finding | Disposition |
+|---|---|---|
+| F-051 | `lit_fidelity_hash.py`, the check the README asks for after any lighting change, no longer runs on `main`: it errors on a build compared with itself (its taps look for a card the Neck stopped drawing). | **Replaced** by `dev/tests/lit_same.py.txt` (frozen clock, rebuild before every grab; a build matches itself). Retire or repair the old one at the next lighting change. |
+| F-052 | `quality` fails one check on `main` as released (`2026-12-04.trust-1`) in a session's Chrome: a Studio song saved through the captured amp is no longer within 1.5 dB of the engine's own amp. Not caused by Folio (it fails on an untouched checkout). | **Phase 3**: most likely heavy guitar v2 or v3 moved one side's level; measure, then fix the level or the test's reference. |
+| F-053 | With Folio on, the CPU never builds a neck's shadow field, which was the cost behind F-020 (a zoom glide rebuilding it every step) and F-021 (the double build at pop-in). | **Experiment EXP-009** now has a second arm: time the same glide with the switch on. If Folio becomes the default both findings close. |
 
 ### Opportunities
 
@@ -268,6 +276,25 @@ decides the four things only he can:
 Its order, for when it is adopted: trust and the ledger (the trust slice above is its first half), sound and the band
 (this roadmap's Phase 3, extended by an intent layer for the partner), the Stand and the saved example, then offline
 (Phase 2), the relit paper surface and teaching on saved examples (Phase 4). Nothing in it is scheduled here yet.
+
+### Folio: the interface overhaul, in preview (5 Dec 2026) — released behind a switch
+
+Chris, 4 Dec: "implement the interface overhaul cohesively and seamlessly app-wide". Of the proposal above, this is the
+"relit paper surface", taken first at his word and scoped by two answers he gave when asked: look and feel only
+(decision 2, the Stand as home, is still open), and live behind a switch. Canon `dev/design/FOLIO.md`; ADR-039 to
+ADR-043; handoff `handoffs/folio.md`.
+
+- **Released (folio v1):** the switch (Settings › Look, off by default); live shadows for every card on every neck;
+  rag, bristol and book-cloth papers; the window's light on the desk; two-voice type on local faces; Folio's night.
+- **Waiting on Chris:** frame times on his phone and PC with it on (the stack doc's first gate, which no session can
+  pass for him); whether the exposure and the type read right in his hands; then when it becomes the default.
+- **Next slices, in the order they pay:** (1) the pieces that only a single lit canvas can do, on the screens that do
+  not scroll: a card shading the card it passes over, letterpress bite on display lines, bounced colour; (2) motion:
+  the slip and per-string light timing from the audio clock, with the session's state chart, when the session screen
+  exists (the Stand track); (3) Lighting's tiers renamed for what they now are, with Auto stepping down on a measured
+  frame time; (4) the Extreme tier (EXP-003), only after (1).
+- **When it becomes the default:** move `folio.css` into cascade layers with the page (F-012 reopens here, as it said
+  it would), retire Fieldwork's tokens, and re-run `typo_audit` at five sizes and in Large text.
 
 ### Not scheduled
 

@@ -23,6 +23,9 @@ def router(app_dir, log=None):
 
 
 NO_TOUR = "try{localStorage.setItem('interval.tour.v1','done'); if(!window.__govOn) localStorage.setItem('interval.lit.governor','off')}catch(e){}"
+# folio v1: IV_FOLIO=1 runs any test with the Folio look on (Settings › Look), e.g. IV_FOLIO=1 python3 -I run_all.py.txt smoke press morph
+if os.environ.get("IV_FOLIO") == "1":
+    NO_TOUR += "try{localStorage.setItem('interval.folio','on')}catch(e){}"
 
 FRAMES = """
 window.__lt=[]; try{new PerformanceObserver(l=>{for(const e of l.getEntries()) window.__lt.push(Math.round(e.duration))}).observe({type:'longtask',buffered:true})}catch(e){}

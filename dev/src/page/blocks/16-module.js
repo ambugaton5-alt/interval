@@ -4093,7 +4093,7 @@ function Ro(t, { places: e, content: n, ...o }) {
         l(
           "p",
           { class: "iv-note", "data-k": "set-folio-note" },
-          "Folio is the new interface, in preview: heavier paper, letterpress type, and shadows that travel with every note as it moves, arrives and fades. Fieldwork is the look you know. Switching reloads the app.",
+          "Folio is the new interface, in preview: heavier paper, a serif for titles and reading, and shadows that travel with every note as it moves, arrives and fades. Fieldwork is the look you know. Switching reloads the app.",
         ),
         // colour check v2 (29 Nov 2026): a design-checking tool, not a setting; it lives in Find ("colour check")
         /* app audit v2: one Lighting control. It was Lighting On/Off here and Lighting detail under Quality; now Off (the

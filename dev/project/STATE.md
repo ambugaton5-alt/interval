@@ -1,15 +1,16 @@
 # Interval: state of the project
 
 Start here. This page says what is true now and where everything else is. Update it at the end of every phase and
-whenever production changes. Last verified: 4 December 2026, release `2026-12-04.trust-1`.
+whenever production changes. Last verified: 5 December 2026, release `2026-12-05.folio-1`.
 
 ## Reading order
 
 1. **This page**: what exists, what is verified, what is not.
 2. **`ROADMAP.md`**: what Interval is for, the principles, every audit item's fate, the phases.
-3. **`handoffs/`**: where the last session stopped and what the next one should do. Three are open and interim:
-   `phase-3.md` (the work in hand), `phase-1.md` (three steps waiting on Chris's phone) and `trust.md` (wrong notes
-   and lost work from the 4 December product audit: released as `2026-12-04.trust-1`).
+3. **`handoffs/`**: where the last session stopped and what the next one should do. Four are open and interim:
+   `phase-3.md` (the work in hand), `phase-1.md` (three steps waiting on Chris's phone), `trust.md` (wrong notes
+   and lost work from the 4 December product audit: released as `2026-12-04.trust-1`) and `folio.md` (the interface
+   overhaul, in preview behind a switch: released as `2026-12-05.folio-1`, waiting on Chris's eyes and devices).
 
 4. **`DECISIONS.md`**: what has been decided since the move to git, and why.
 5. **`../README.md`**: how the build is made, the rules for changing it, the standing design decisions.
@@ -22,7 +23,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 
 | Thing | Where | Notes |
 |---|---|---|
-| Release | `2026-12-04.trust-1` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
+| Release | `2026-12-05.folio-1` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
 | Source | `github.com/ambugaton5-alt/interval` (private), branch `main` | The only source (ADR-010). |
 | Production | **https://interval.ambugaton5.workers.dev** | Cloudflare Worker `interval`, static files from the repo root, deployed by Workers Builds on every push to `main`. `.assetsignore` keeps `dev/`, `tools/` and notes off it. |
 | Preview addresses | None work | Cloudflare tries to build every branch and fails (F-026), so there are no previews. If one ever appears, it has its own empty storage and is never "the app". |
@@ -44,6 +45,8 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | Heavy guitar's weight and dynamics; the Metal kit's cymbals down (Chris's first verdict, 3 Dec) | Implemented, tested, deployed. v2 heard by Chris 4 Dec from clips: "sounding better, but the guitar still sounds very arcade-y". v3 (measured against real metal rigs) **unheard** | `dev/tests/heavy_mix.py.txt`; `dev/tools/amp_bench/`; clips sent 3 and 4 Dec. |
 | Heavy guitar riffs for nine bands (Phase 3 step 3, first part) | Implemented, tested, deployed, **unheard** | `dev/tests/band_riffs.js.txt`; clips sent to Chris 4 Dec. |
 | Band moments in Jam and Call and answer; the partner plays to them | Implemented, tested, deployed, **unheard** | `dev/tests/band_moments.js.txt`, `partner_moments.js.txt`; moment clips sent to Chris 3 Dec. |
+| The Folio look: off by default, and off it changes no pixel of the lighting and fetches nothing | Verified in the session's Chrome | `dev/tests/folio.py.txt`; `dev/tests/lit_same.py.txt` against `2026-12-04.trust-1` (30 states, every hash equal). |
+| The Folio look, switched on (Settings › Look, or `?folio=on`): papers, type, cloth tabs, night; every card on a neck keeps a live shadow while it moves | Implemented, tested, deployed, **unseen by Chris on a device** | `folio` test; the fast tier's lighting and layout tests also pass with it on (`IV_FOLIO=1`: smoke, glow_lint, depth_lint, press, morph, marker_states, even_light, nav_grammar, first_view, stand, library_tabs). `typo_audit` not run with it on. No frame time from a real GPU. |
 | Offline use, install to home screen | **Absent** | No service worker, no manifest, in the page or on the host. Phase 2. |
 | Microphone (tuner) at the new address | **Unverified** | Needs a real phone. |
 | Jam's drums at the new address | **Unverified** | Files are present and hash-checked; nobody has listened. |
@@ -52,7 +55,9 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 
 ## Tests, honestly
 
-- Fast tier (47 tests): passes in the session's Chrome. `gesture` is a timing test and sometimes needs a second try.
+- Fast tier (48 tests with `folio`): passes in the session's Chrome except `quality`, which fails one Studio export
+  check on `main` as it was before this release too (F-052). `gesture` is a timing test and sometimes needs a second try.
+- `lit_fidelity_hash` no longer runs on `main` (F-051); `lit_same` is the pixel comparison to use after a lighting change.
 - On GitHub's runner, `desktop` ("Intervals neck fills its frame") and `press` ("after the slide nothing is left
   pressed", dark) each fail one check; they are left out of the push checks and tracked as F-024. Not caused by any
   change in git: they failed on the untouched copy.

@@ -81,7 +81,13 @@ CEILING = 1_850_000   # 30 Nov 2026: lab.js and sliderule.js on demand (Library 
 # Fretboard. These are corrections to wrong notes and lost work, and the conversion runs wherever a beat is played,
 # so it cannot load late. Every ceiling rises 2 KB, once: 2.090, 1.859, 1.827 MB (ADR-037). With the raises before
 # it that is 21 KB owed to O-007's weight cut; ratchet down when it lands.
-CEILINGS = {"#/fretboard": 2_090_000, "#/library": 1_859_000, "#/jam": 1_827_000}
+# folio v1 (5 Dec 2026): the page gains 8,350 bytes (1,371,276 -> 1,379,626) on every entry point: the Folio switch's
+# hook and Settings control (about 1.5 KB) and the live pass inside the lit layer (its two shaders, the engine's pass,
+# the per-frame reader: about 6.8 KB). The lit layer is one closure that every first load carries; the look itself
+# (folio.css, its faces, its papers) is fetched only with the switch on and is no part of these numbers.
+# Every ceiling rises 9 KB, once: 2.099, 1.868, 1.836 MB (ADR-043). With the raises before it that is 30 KB owed to
+# O-007's weight cut.
+CEILINGS = {"#/fretboard": 2_099_000, "#/library": 1_868_000, "#/jam": 1_836_000}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)

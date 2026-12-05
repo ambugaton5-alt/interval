@@ -1,0 +1,117 @@
+# Folio handoff: the interface overhaul, in preview behind a switch
+
+**Status: interim. Implemented, tested, pushed and merged to `main` as release `2026-12-05.folio-1`; deployment is
+verified by `/release.json` (section F). Off by default. Not yet seen by Chris on a device, and no frame time exists
+from a real GPU.** Written 5 December 2026, one session.
+
+## A. Identity and exact state
+
+| | |
+|---|---|
+| Repository | `github.com/ambugaton5-alt/interval` (private) |
+| Branch | `folio-1`, cut from `main` at `2cf6e40` (release `2026-12-04.trust-1`) |
+| Release label | `2026-12-05.folio-1` |
+| Build | esbuild 0.25.12; `page.py check`, `lenses.py check`, `tools/release.py check` pass |
+| Asked for | Chris, 4 Dec 23:31: "Let's implement the interface overhaul cohesively and seamlessly app-wide. The goal is the highest production value, most satisfying, aesthetically pleasing, most highly legible, visually informative, and useful design possible, with photorealistic lighting, materials, and ink", with the doc "Interval: open-source stack for top production values" attached; 23:38: "An important aspect of the visuals is photorealistic shadow and light movement plus resulting material interaction, when note markers move/fade/grow etc" |
+| Decided by him when asked | Scope: "Look and feel only" (navigation and routes stay). Release: "Live, behind a switch" |
+| In parallel | The session "Marker appearance and behavior polish" had an unpushed branch `phase-n1-desk-and-marks` touching `blocks/19-fw-script.js` (marker glass, dim markers) when this was written. It will meet this branch's edits in that file; see section D |
+
+## B. What was built
+
+1. **The switch** (`blocks/66-iv-folio-hook.js`, Settings › Look in `blocks/16-module.js`, `DEVICE` in
+   `blocks/00-iv-store.js`). `interval.folio = on`; `?folio=on|off`; `html[data-folio]` before paint; `folio.css`
+   fetched by hash. Switching reloads.
+2. **Folio live light v1** (`blocks/19-fw-script.js`: `FOLIO`, `LIVE_LIFT`, `LIVE_VS`, `LIVE_FS`, `TH_CARD`, the `LIVE`
+   branches of the under shader, `Engine.live`, `Engine.canLive`, `Surface.liveStep`, `Board.measure`'s rest geometry,
+   `liveOn`). Every card on a neck is drawn into a sun texture and a field texture each frame it moves. Section C says
+   how it works and what it leans on.
+3. **Papers and cloth** (`dev/render/folio_bake.py.txt` → `paper/folio/`): rag for the desk, bristol for laid pieces,
+   a plain-weave cloth for the place tab, day and night, as WebP soft-light tiles (about 360 KB in all, fetched only
+   with the switch on).
+4. **The stylesheet** (`folio.css`, its own source): day and night tokens for stocks, function papers, tiles, the
+   window's light on the desk and cut edges; type tokens and the Title and Reading roles; the rail printed on the desk
+   and the place tab on cloth, one cloth per place.
+5. **Faces** (`fonts/folio-*.woff2`, `fonts/FOLIO-LICENSES.txt`): Newsreader (opsz, wght; roman and italic),
+   Instrument Sans (wght; roman and italic), five accidentals cut from Bravura Text and renamed.
+6. **Three page tokens with today's values as fallbacks**: `--cp-tooth-desk`, `--cp-desk-size` (`34-iv-cut-paper.css`),
+   `--iv-read` (`36-iv-type.css`).
+7. **Tests**: `folio` (fast tier and CI's push checks), `lit_same` (two builds), `IV_FOLIO=1` in the harness; the
+   store's test knows the new device key.
+
+## C. How the live light works, and what it leans on
+
+- `Board.measure` (live) keeps cards that are in the air and measures every card where it rests: its parent's screen
+  matrix times its own `translate` (`g.__xy`), not its animated matrix. `w0` is its resting painted width.
+- `Surface.liveStep` runs in every lit frame of a live neck. It asks `document.getAnimations()` once; a card with any
+  animation on itself or its shape is read from the page (`getBoundingClientRect` of `.udf-n-shape`, the two
+  opacities); the rest are where they were measured. A sounding card is always taken at rest: its lamp lifts it, as
+  before. It returns whether anything is still running, which keeps the frame loop alive, and redraws the textures only
+  when a number changed.
+- `Engine.live` draws two triangles a card with `EXT_blend_minmax` minimum blending into `tSun` (at most 2x css) and
+  `tField` (css resolution, the CPU field's encoding). Without that extension, or without WebGL, `liveOn` is false and
+  the neck is lit the old way.
+- The under shader (compiled with `LIVE` when the switch is on) reads `u_sun` and the field where `u_live` is 1, and the
+  still field otherwise (charts, the staff, the circle). `Vk` is a vec3 there: shadows carry the card's colour.
+- Height is `TH_CARD + max(0, scale - 1) * LIVE_LIFT`. The morph's hop is scale 1.04 (5.6 units), a carried card 1.05.
+- It leans on: the morph running its travel as `translate`, `scale` and `opacity` animations on `g.udf-n` and its
+  children (`blocks/16-module.js`, `morph`); `g.__xy`; the three card shapes of `sdShape`. A new way of moving a card
+  that is not an animation (a rAF-driven style, say) will not be followed until it also schedules the surface.
+- `u_night` reaches the under pass with the switch on (it never did before: the 29 Nov slip). Folio's night on a neck is
+  therefore new: the low lamp, long shadows. Fieldwork is untouched.
+
+## D. Integration and compatibility
+
+- **Off is the contract.** With the switch off the page fetches nothing of Folio and the lit layer's pixels equal
+  `2026-12-04.trust-1`'s in 30 states (`lit_same`). The live code is in the page but behind `FOLIO`.
+- **Saved data:** one new key, `interval.folio`, a device setting. Backup format stays 1.
+- **First load:** the page grew 8,350 bytes; ceilings rose 9 KB once (ADR-043).
+- **The marker-polish branch.** Both branches edit `19-fw-script.js`. This one's edits are: a block of constants after
+  `TINT`; three `#ifdef LIVE` blocks in `UNDER`; the engine's `head`, program list, `P.quad`, `live`, `release`, two
+  bindings in `render`; `Surface`'s `onAir`, `frame`, `build` (`cardMarks`), `liveStep`, `activate`; `Board`'s
+  constructor and the first lines of its `measure` loop, plus `a0` and `w0` on a mark. Whoever merges second should
+  re-run `folio`, `lit_same` against the commit before the merge, and the `IV_FOLIO=1` list in STATE.
+- **Cascade:** `folio.css` wins by one six-deep chain on every rule. It is outside `cascade_gate`'s count on purpose
+  (a separate file) and says so at its head.
+
+## E. Proof, and what was not proven
+
+Ran in the session's headless Chrome (software WebGL):
+
+- `folio`: PASS. Held 90 ms into a key change on the Modes neck, the paper beside each travelling card is darker
+  on the far side from the light by a median 21.7 of 255 by day and 7.8 by night; with the switch off, 0.
+- `lit_same` against `main` at `2cf6e40`, switch off: every hash equal (Fretboard, Jam, Chords; day and night; rest,
+  lit at +40 and +260 ms, released at +320 and +900 ms).
+- Fast tier, switch off: all pass except `quality`, which fails the same check on an untouched `main` (F-052);
+  `gesture` needed a second try (FLAKY, as usual).
+- `IV_FOLIO=1`: smoke, glow_lint, depth_lint, press, morph, marker_states, even_light, nav_grammar, first_view, stand,
+  library_tabs: all PASS.
+- Looked at, by day and by night: the Fretboard (phone and 1366 px), Jam, Practice, the Library, a reading, Settings;
+  a key change and a chord change held at four moments.
+
+Not run or not possible here:
+
+- **Any real device.** Frame time, scrolling, the look of the papers on an OLED at low brightness: unknown.
+- `typo_audit` with the switch on (new faces have new widths; nothing overflowed in the screens looked at).
+- The slow tier. The tuner, the tour, the drum machine, the builder, Call and answer and the lenses' other views were
+  not looked at with the switch on. They read the same tokens, which is the reason to expect them to follow, not proof.
+- Safari and Firefox. `EXT_blend_minmax`, `font-size-adjust`-free `size-adjust` on `@font-face` and WebP are widely
+  supported; none was checked there.
+
+## F. Release and how to verify it
+
+Pushed as `folio-1`, CI's push checks green, fast-forwarded to `main`. Production serves it when
+`https://interval.ambugaton5.workers.dev/release.json` reads `2026-12-05.folio-1` with this commit's hashes
+(`python3 tools/release.py check` in the repository; the fetch is the other half). To undo: revert the merge commit
+range and push; no saved data is involved beyond one device key that an old build ignores.
+
+To try it: Settings › Look › Folio (preview), or open `https://interval.ambugaton5.workers.dev/?folio=on`.
+`?folio=off` puts it back.
+
+## G. What the next session should do
+
+1. **Get Chris's numbers and eyes first.** Find › Feel diagnostics, lighting cost per frame, during a key change on
+   the whole neck, phone and PC, switch on and off. That is the stack doc's first gate and the roadmap's EXP-009.
+2. If he likes it: `typo_audit` with it on; look at every place not looked at here (section E); decide the exposure.
+3. Then the slices in ROADMAP "Folio", in order. The single lit canvas for screens that do not scroll comes before
+   any tier above High.
+4. If he does not: the switch stays off for everyone but him, and nothing has to be removed in a hurry.

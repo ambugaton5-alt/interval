@@ -2,6 +2,33 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · Folio v1: the interface overhaul, in preview behind a switch; a card in the air keeps its shadow
+
+Chris, 4 Dec: "implement the interface overhaul cohesively and seamlessly app-wide ... photorealistic lighting,
+materials, and ink", then "photorealistic shadow and light movement plus resulting material interaction, when note
+markers move/fade/grow". Asked, he chose look and feel only (navigation stays) and live behind a switch. Canon:
+`dev/design/FOLIO.md`; decisions ADR-039 to ADR-043; handoff `dev/project/handoffs/folio.md`.
+
+- **The switch.** Settings › Look: Fieldwork (default) or Folio (preview). `blocks/66-iv-folio-hook.js` owns
+  `interval.folio` (a device setting to the store), sets `html[data-folio]` before paint and fetches `folio.css`;
+  `?folio=on|off` does the same. Off, nothing of Folio is fetched or run.
+- **Live light on every neck** (`blocks/19-fw-script.js`, "folio live light v1"). With the switch on, each card is
+  drawn into a sun texture (what it leaves of the window's light, in its own colour, penumbra and reach by its height)
+  and a field texture (distance to the nearest card) every frame it moves, read from where it is painted. Shadows
+  travel with a key change, lift and soften at the top of the hop, grow with an arrival and thin with a departure;
+  the CPU builds no shadow field for a live neck. Folio's night also gets the low lamp the under pass was written for
+  (`u_night`, the slip noted on 29 Nov; Fieldwork keeps what it had).
+- **Paper.** `dev/render/folio_bake.py.txt` generates the desk's felt-marked rag, the laid pieces' bristol and the
+  place tab's book cloth (`paper/folio/`, soft-light tiles, day and night). The window's fall-off and a glazing bar's
+  soft band are the desk's `--cp-window`. Stocks are exposed a little under paper-white; the three function papers
+  gain a step of chroma. Shadows round keys, cards and sheets are the canon's traced sprites, unchanged.
+- **Type.** Newsreader for titles and reading, Instrument Sans for everything operated or scanned, five engraved
+  accidentals cut from Bravura Text for sharps and flats in text. All on this origin, SIL OFL 1.1
+  (`fonts/FOLIO-LICENSES.txt`).
+- **The page** gained three tokens whose fallbacks are today's values (`--cp-tooth-desk`, `--cp-desk-size`,
+  `--iv-read`), the hook, and the Settings control. `tests/harness.py`: `IV_FOLIO=1` runs any test with the look on.
+- Proof: see the handoff, section E (what ran, with the switch off and on, and what did not).
+
 ## 4 Dec 2026 · Trust v1 and keep the work v1: what is printed, what sounds and what is graded agree
 
 The first slice after the product audit of 4 Dec 2026 (ROADMAP F-034 to F-043; handoff `dev/project/handoffs/trust.md`).

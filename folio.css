@@ -1,1 +1,83 @@
-/* Interval · folio v1: the look behind Settings › Look (not built: edit it in place; blocks/66-iv-folio-hook.js loads it). */
+/* Interval · folio v1 (5 Dec 2026): the look behind Settings › Look. Not built: edit it in place.
+   blocks/66-iv-folio-hook.js sets html[data-folio] and loads this file; nothing here reaches a page with the switch off.
+   Canon: dev/design/FOLIO.md. Papers and cloth: dev/render/folio_bake.py.txt -> paper/folio/. Faces: fonts/folio-*.woff2
+   (SIL OFL 1.1, fonts/FOLIO-LICENSES.txt).
+
+   How it wins. The page's styles are held together by id-shaped bumps (README, "Win the cascade by order"; F-012), six
+   deep at most. Every rule here carries html[data-folio] and one fixed chain of six, so a Folio rule beats the page
+   whatever the order, and nothing else needs to know. When Folio becomes the only look, this file is the first tenant
+   of the cascade layers that audit asked for, and the chain goes.
+
+   What it changes is almost all tokens: the stocks, the papers' tiles, the cut edges, the window's light on the desk,
+   the faces. The page's rules read the same tokens they always did, so every place and every late module (lenses,
+   practice, the Stand, the tuner, terms) changes with them. */
+
+/* ------------------------------------------------------------------ faces */
+@font-face{font-family:"Newsreader";font-style:normal;font-weight:200 800;font-display:swap;src:url("fonts/folio-newsreader-normal-6e4f2958c3.woff2") format("woff2")}
+@font-face{font-family:"Newsreader";font-style:italic;font-weight:200 800;font-display:swap;src:url("fonts/folio-newsreader-italic-5dfcd10d24.woff2") format("woff2")}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url("fonts/folio-instrument-normal-2ee17598a9.woff2") format("woff2")}
+@font-face{font-family:"Instrument Sans";font-style:italic;font-weight:400 700;font-display:swap;src:url("fonts/folio-instrument-italic-77210cdde0.woff2") format("woff2")}
+/* engraved accidentals (five glyphs of Bravura Text), for these code points only; sized to sit beside a capital */
+@font-face{font-family:"Folio Accidentals";font-display:swap;src:url("fonts/folio-accidentals-normal-edc803650d.woff2") format("woff2");unicode-range:U+266D-266F,U+1D12A-1D12B;size-adjust:86%;ascent-override:92%;descent-override:22%}
+
+/* ------------------------------------------------------------------ tokens: by day */
+html[data-folio] .iv:not([data-theme=dark]):not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv:not([data-theme=dark]) .udf:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv:not([data-theme=dark]) .ivst:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv:not([data-theme=dark]) .ivst-sheet:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio]:has(.iv:not([data-theme=dark])) .ivt-root:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){
+  /* stocks: exposed a little under paper-white, as the lit neck is, so only a sounding note's light reaches white */
+  --c-paper:#EDECE8;--c-surface:#F4F3EF;--c-sunken:#E2E0DA;--c-raised:#FAF9F6;--c-rule:#D6D3CC;--c-line:#ADA79C;
+  --c-ink:#201F1C;--c-ink-2:#524E47;--c-ink-3:#625D55;
+  /* a chord's function: the same three papers, a step more chroma at the same lightness */
+  --c-fn-home:#EADCB8;--c-fn-away:#CBDDC6;--c-fn-tension:#C5D6E6;
+  /* papers: bristol for every laid piece, felt-marked rag for the desk */
+  --cp-tooth:url("paper/folio/bristol-day.webp");--cp-tooth-desk:url("paper/folio/rag-day.webp");--cp-desk-size:400px 400px;
+  /* the window: its fall-off across the desk, and the soft band a glazing bar throws */
+  --cp-window:linear-gradient(141deg, #fff 0%, #fff 12%, #F8F6F2 30%, #F3F1EC 36%, #ECE9E3 40%, #F1EEE9 45%, #EFECE6 62%, #E6E2DB 100%);
+  /* cut edges: a sheet's lit shoulder toward the window, its shaded shoulder away from it */
+  --cp-edge:inset .6px .8px .7px rgb(255 255 255 / .9), inset -.6px -.8px 1.1px rgb(31 28 24 / .09);
+  --cp-edge-ink:inset .6px .8px .7px rgb(255 255 255 / .2), inset -.5px -.6px 1px rgb(0 0 0 / .32);
+  --fo-cloth-tile:url("paper/folio/cloth-day.webp");--fo-cloth-ink:#F1ECE2;
+}
+/* ------------------------------------------------------------------ tokens: by night (black stock under the low lamp) */
+html[data-folio] .iv[data-theme=dark]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv[data-theme=dark] .udf:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv[data-theme=dark] .ivst:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv[data-theme=dark] .ivst-sheet:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio]:has(.iv[data-theme=dark]) .ivt-root:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){
+  --c-paper:#17150F;--c-surface:#1F1D17;--c-sunken:#0D0C09;--c-raised:#27241D;--c-rule:#2E2B24;--c-line:#4A463E;
+  --c-ink:#EEE8DC;--c-ink-2:#C2BBAD;--c-ink-3:#9F988A;
+  --c-fn-home:#40361F;--c-fn-away:#283A2B;--c-fn-tension:#263546;
+  --cp-tooth:url("paper/folio/bristol-night.webp");--cp-tooth-desk:url("paper/folio/rag-night.webp");--cp-desk-size:400px 400px;
+  --cp-window:radial-gradient(140% 112% at 0% 0%, #fff 0%, #EFECE6 26%, #C6C1B8 62%, #A39D93 100%);
+  --cp-edge:inset .6px .8px .6px rgb(255 240 214 / .13), inset -.5px -.7px 1px rgb(0 0 0 / .55);
+  --cp-edge-ink:inset .6px .8px .6px rgb(255 255 255 / .55), inset -.4px -.5px 0 rgb(0 0 0 / .25);
+  --fo-cloth-tile:url("paper/folio/cloth-night.webp");--fo-cloth-ink:#1B1A16;
+}
+/* ------------------------------------------------------------------ tokens: type (two voices, by role)
+   Newsreader for what is read as a line or a passage: titles, questions and prompts, reading text.
+   Instrument Sans for what is operated or scanned: keys, labels, chords, numerals, captions. */
+html[data-folio] .iv:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv .udf:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv .ivst:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv .ivst-sheet:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio]:has(.iv) .ivt-root:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){
+  --iv-sans:"Folio Accidentals","UDF Accidentals","Instrument Sans","Interval Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --iv-title:"Folio Accidentals","Newsreader","Interval Sans",Georgia,serif;--iv-title-w:560;--iv-title-ls:-.012em;
+  --iv-read:"Folio Accidentals","Newsreader","Interval Sans",Georgia,serif;
+  /* a neck's own labels keep the accidentals drawn for them: a marker is no place for a tall engraved sharp */
+  --udf-font:"UDF Accidentals","Instrument Sans","Interval Sans",system-ui,sans-serif;
+}
+/* titles: place, sheet and section titles, questions and prompts (the canon's Title role, blocks/36-iv-type.css) */
+html[data-folio] .iv :is(h1, h2, .iv-title, .iv-h, .udf-q-t, .iv-article-title, .iv-lx-h1, .iv-tool-title, .ivsr-h, .px-prompt-t, .iv-pr-prompt, .iv-ln-card-title, .ivdr-name):not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo),
+html[data-folio] .iv .iv-s3-next strong:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv :is(.iv-sheet-head, .iv-panel-title) h2:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv :is(.px-setname, .pa-tunebtn, .iv-ig-big) strong:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo),
+html[data-folio] .ivt-root .ivt-title:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){font-family:var(--iv-title);font-weight:var(--iv-title-w);letter-spacing:var(--iv-title-ls);font-optical-sizing:auto}
+/* reading text: the serif reads a size larger than the sans it replaces at the same x-height */
+html[data-folio] .iv :is(.iv-prose, .iv-article) :is(p, li):not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){font-size:1.06em;line-height:1.55;font-weight:400}
+html[data-folio] .iv :is(.iv-prose, .iv-article) :is(p, li) :is(strong, b):not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){font-weight:650}
+
+/* ------------------------------------------------------------------ the places: printed on the desk, the one you are in on cloth */
+html[data-folio] .iv .iv-rail:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){background-color:var(--c-paper);background-image:var(--cp-tooth-desk);background-size:var(--cp-desk-size);
+  box-shadow:inset 0 .75px 0 rgb(var(--cp-sh, 31 28 24) / .16)}
+html[data-folio] .iv .iv-navitem.is-on:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv .iv-navitem[aria-current=page]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){
+  background-color:var(--fo-cloth, #3A3A37);background-image:var(--fo-cloth-tile);background-size:96px 96px;background-blend-mode:soft-light;
+  color:var(--fo-cloth-ink)}
+/* each place has its own book cloth, all of one darkness; none of them is a music colour */
+html[data-folio] .iv .iv-navitem[data-k=nav-fretboard]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#333D47}
+html[data-folio] .iv .iv-navitem[data-k=nav-library]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#4A3331}
+html[data-folio] .iv .iv-navitem[data-k=nav-practice]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#30423A}
+html[data-folio] .iv .iv-navitem[data-k=nav-jam]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#3A3A37}
+/* by night the cloth is pale linen and its mark is printed dark */
+html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-fretboard]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#C9CFD3}
+html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-library]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#D6C8C0}
+html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-practice]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#C8D2C6}
+html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-jam]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#D4CEC2}
