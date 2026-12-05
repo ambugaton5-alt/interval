@@ -1,8 +1,9 @@
 # Folio handoff: the interface overhaul, in preview behind a switch
 
-**Status: interim. Implemented, tested, pushed and merged to `main` as release `2026-12-05.folio-1`; deployment is
-verified by `/release.json` (section F). Off by default. Not yet seen by Chris on a device, and no frame time exists
-from a real GPU.** Written 5 December 2026, one session.
+**Status: interim. Implemented, tested, pushed and merged to `main` (`9a76b5e`) as release `2026-12-05.folio-1`.
+Deployed: production serves the new `folio.css`; `/release.json` could not be confirmed from the session (section F).
+Off by default. Not yet seen by Chris on a device, and no frame time exists from a real GPU.** Written 5 December
+2026, one session.
 
 ## A. Identity and exact state
 
@@ -99,9 +100,17 @@ Not run or not possible here:
 
 ## F. Release and how to verify it
 
-Pushed as `folio-1`, CI's push checks green, fast-forwarded to `main`. Production serves it when
-`https://interval.ambugaton5.workers.dev/release.json` reads `2026-12-05.folio-1` with this commit's hashes
-(`python3 tools/release.py check` in the repository; the fetch is the other half). To undo: revert the merge commit
+Pushed as `folio-1` (08:07 UTC, 5 Dec); CI's push checks green on it (`folio` among them); `main` fast-forwarded to
+the same commit, `9a76b5e` (08:17). "Workers Builds: interval" on that commit: success at 08:18:33 UTC, version
+`97af0727`. What the session could see of production afterwards, through its fetch tool only (the shell cannot reach
+the site):
+
+- `https://interval.ambugaton5.workers.dev/folio.css` returned this release's stylesheet. The file exists in no earlier
+  release, so the new version is being served.
+- `https://interval.ambugaton5.workers.dev/release.json` returned the previous label, `2026-12-04.trust-1`, twice.
+  Not explained. The tool caches a response, which is the likeliest cause, but that was not shown. **Open it in a
+  browser once**: it should read `2026-12-05.folio-1` with `index.html` starting `f4438d86`. If it does not, the page
+  itself may be stale at the edge, and Settings will show no Look control until it is not. To undo: revert the merge commit
 range and push; no saved data is involved beyond one device key that an old build ignores.
 
 To try it: Settings › Look › Folio (preview), or open `https://interval.ambugaton5.workers.dev/?folio=on`.
