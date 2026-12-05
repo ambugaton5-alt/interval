@@ -1,0 +1,31 @@
+"""Bring mixes to one loudness behind one peak limiter (2 ms look-ahead, 80 ms release), so an A/B is fair.
+    python3 -I master.py <LUFS> <seconds> <out dir> name=in.wav ..."""
+import sys, subprocess, numpy as np
+from scipy.signal import lfilter
+SR = 48000
+K = [[[1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, 0.73248077421585]], [[1, -2, 1], [1, -1.99004745483398, 0.99007225036621]]]
+def lufs(x):
+    y = x.copy()
+    for b, a in K: y = lfilter(b, a, y, axis=0)
+    return -0.691 + 10 * np.log10((y ** 2).mean(axis=0).sum() + 1e-20)
+def rd(p):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).astype(float)
+def limit(x, ceil=0.89, la=int(0.002 * SR), rel=0.08):
+    pk = np.abs(x).max(axis=1); need = np.minimum(1.0, ceil / (pk + 1e-12))
+    # look-ahead: the gain reaches its floor before the peak
+    from scipy.ndimage import minimum_filter1d
+    g = minimum_filter1d(need, size=2 * la + 1, origin=0); r = np.exp(-1 / (rel * SR)); out = np.empty_like(g); v = 1.0
+    for i in range(len(g)):
+        v = g[i] if g[i] < v else v + (1 - r) * (g[i] - v)
+        out[i] = v
+    return x * out[:, None], 20 * np.log10(out.min())
+target, secs, od = float(sys.argv[1]), float(sys.argv[2]), sys.argv[3]
+for a in sys.argv[4:]:
+    name, p = a.split('='); x = rd(p)[:int(secs * SR)]
+    for it in range(3):
+        x = x * 10 ** ((target - lufs(x)) / 20); x, gr = limit(x)
+    f = int(0.4 * SR); x[-f:] *= (np.linspace(1, 0, f) ** 2)[:, None]
+    w = '%s/%s.wav' % (od, name); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_s16le', w], input=x.astype(np.float32).tobytes(), check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', w, '-c:a', 'libmp3lame', '-b:a', '256k', w[:-4] + '.mp3'], check=True)
+    print('%-34s %.2f LUFS, peak %.2f, most limiting %.1f dB' % (name, lufs(x), np.abs(x).max(), gr))

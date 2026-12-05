@@ -1,0 +1,15 @@
+import fs from 'fs'; import path from 'path'; import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+const app = process.argv[2]; const g = globalThis; g.window = g; g.location = { hash: '' }; g.localStorage = { getItem: () => null, setItem() {} };
+g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} }, baseURI: 'http://x/' };
+g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} }); g.setTimeout = () => 0;
+(0, eval)(fs.readFileSync(path.join(app, 'dev/src/page/blocks/09-iv-band.js'), 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;'));
+require(path.join(app, 'moments.js')); const mods = g.__MODS; mods.styles.moments(g.IntervalMoments.table);
+for (const id of ['metal', 'djent', 'thrash', 'motown']) {
+  const T = mods.songs.TEMPLATES.find((t) => t.id === id); const mk = (on) => { const s = mods.songs.normalizeSong({ ...T.make(), seed: 7 }); s.seed = 7; s.band.gtr.on = on; return s; };
+  const a = mods.arranger.arrange(mk(true), { ending: true }).events.filter((e) => e.inst !== 'gtr' && e.inst !== 'gtr2');
+  const b = mods.arranger.arrange(mk(false), { ending: true }).events.filter((e) => e.inst !== 'gtr' && e.inst !== 'gtr2');
+  const key = (e) => JSON.stringify([e.inst, e.k, +e.t.toFixed(5), e.n ?? e.p ?? null, e.v != null ? +e.v.toFixed(3) : null]);
+  const A = new Set(a.map(key)), B = new Set(b.map(key)); let onlyA = 0, onlyB = 0; for (const k of A) if (!B.has(k)) onlyA++; for (const k of B) if (!A.has(k)) onlyB++;
+  const by = {}; for (const e of a) if (!B.has(key(e))) by[e.inst] = (by[e.inst] || 0) + 1;
+  console.log(id, 'band events with guitars on:', a.length, 'off:', b.length, '| only with guitars:', onlyA, 'only without:', onlyB, JSON.stringify(by));
+}

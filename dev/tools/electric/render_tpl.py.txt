@@ -1,0 +1,33 @@
+"""Render one of Jam's song templates through the app's own export, with or without the guitars.
+    python3 -I render_tpl.py <app dir> <out.wav> <template id> <seed> <guitars: on|off> [seconds]"""
+import base64, json, socket, subprocess, sys, time
+from playwright.sync_api import sync_playwright
+app, out, tpl, seed, gtr = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5]
+s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1', '--directory', app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+INIT = "try{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.lit.governor','off');localStorage.setItem('interval.quality.audio','studio');}catch(e){}"
+JS = """async ([tpl, seed, gtr]) => {
+  const B = window.IntervalBand; B.unlock();
+  for (let i = 0; i < 60 && !(B.transport.ctx && B.transport.node); i++) await new Promise((r) => setTimeout(r, 100));
+  const M = B.mods, T = M.songs.TEMPLATES.find((t) => t.id === tpl);
+  const song = M.songs.normalizeSong({ ...T.make(), seed }); song.seed = seed;
+  if (gtr === 'off') song.band.gtr.on = false; if (gtr === 'solo') for (const k of ['drums', 'bass', 'keys', 'synth']) if (song.band[k]) song.band[k].on = false; window.__EVONLY = gtr === 'events';
+  B.applyStyle(song.style); B.usePlayers(song.band);
+  await B.ensureSounds(song.band, 90000);
+  for (let i = 0; i < 900; i++) { if (!B.isLoading()) break; await new Promise((r) => setTimeout(r, 100)); }
+  await new Promise((r) => setTimeout(r, 1500));
+  const arrE = M.arranger.arrange(JSON.parse(JSON.stringify(song)), { ending: true }).events.filter((e) => e.inst === 'gtr' || e.inst === 'gtr2').slice(0, 400).map((e) => [e.inst, e.k, +e.t.toFixed(5), e.s ?? null, e.n ?? null]);
+  if (window.__EVONLY) return { info: { ev: arrE }, wav: '' };
+  const r = await B.renderSong(song, {});
+  const buf = new Uint8Array(await r.blob.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 32768) s += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
+  return { info: { tpl, style: song.style, tempo: song.tempo, amped: r.amped, room: r.room, gtr: song.band.gtr.on, voice: song.band.gtr.voice, kit: song.band.drums.kit, bass: song.band.bass.voice }, wav: btoa(s) };
+}"""
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required'])
+        ctx = b.new_context(viewport={'width': 1366, 'height': 900}); ctx.add_init_script(INIT); pg = ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
+        pg.goto('http://127.0.0.1:%d/index.html#/jam' % port, wait_until='load'); pg.wait_for_timeout(2500); pg.set_default_timeout(600000)
+        r = pg.evaluate(JS, [tpl, seed, gtr]); open(out, 'wb').write(base64.b64decode(r['wav'])) if r['wav'] else None; json.dump(r['info'], open(out[:-4] + '.json', 'w'))
+        print(json.dumps(r['info']), '| errors:', errs or 'none'); b.close()
+finally: srv.terminate()

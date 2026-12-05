@@ -1,0 +1,18 @@
+// node nam_chain.mjs <bench dir> <app dir> <in.f32> <out.f32> <inGain> <model1> [<gain between> <model2> ...]
+// Float32 mono 48 kHz in and out; captures in series; no normalising anywhere, so gain staging is real.
+import fs from 'fs'; import path from 'path';
+const [setsDir, app, inP, outP, inGain, ...rest] = process.argv.slice(2);
+const { createNamEngine } = await import(path.resolve(setsDir, 'nam.mjs'));
+const M = await createNamEngine({ wasmBinary: fs.readFileSync(path.join(app, 'rig/nam-engine.wasm')), locateFile: (p) => p });
+const raw = fs.readFileSync(inP); let x = new Float32Array(raw.buffer, raw.byteOffset, raw.length / 4).map((v) => v * +inGain);
+const SR = 48000, B = 128, N = Math.floor(x.length / B) * B; const stages = [];
+for (let i = 0; i < rest.length; i++) { if (i === 0) stages.push({ model: rest[0], g: 1 }); else if (i % 2 === 1) stages.push({ g: +rest[i], model: rest[i + 1] }); }
+for (const st of stages) {
+  if (st.g !== 1) x = x.map((v) => v * st.g);
+  const json = fs.readFileSync(st.model, 'utf8'); const id = M._nam_createInstance(SR, B); const len = M.lengthBytesUTF8(json) + 1, sp = M._malloc(len); M.stringToUTF8(json, sp, len);
+  if (!M._nam_loadModel(id, sp, -1)) throw new Error(st.model + ': ' + M.UTF8ToString(M._nam_getLastError()));
+  const buf = M._nam_getBuffer(id), y = new Float32Array(N);
+  for (let i = 0; i < N; i += B) { M.HEAPF32.subarray(buf >> 2, (buf >> 2) + B).set(x.subarray(i, i + B)); M._nam_process(id, B); y.set(M.HEAPF32.subarray(buf >> 2, (buf >> 2) + B), i); }
+  M._nam_destroyInstance(id); x = y;
+}
+fs.writeFileSync(outP, Buffer.from(x.buffer, x.byteOffset, N * 4)); let pk = 0; for (const v of x) pk = Math.max(pk, Math.abs(v)); console.log(path.basename(outP), 'peak', pk.toFixed(3));

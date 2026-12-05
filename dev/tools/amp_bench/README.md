@@ -20,3 +20,7 @@ What it found (the figures are in dev/CHANGELOG.md, heavy guitar v3):
 Reference captures: github.com/pelennor2170/NAM_models (the Neural Amp Modeler community's collection, GPL v3). They
 load in the vendored engine as they are. They are measured against here and are not in this repository (ADR-006,
 ADR-030). A capture needs its input inside +-1: about `namIn` 0.35 for a real rig.
+
+**Known gap (found 5 Dec 2026):** `render.mjs` does not load `moments.js`, so a heavy band plays without its riffs
+(the Metal song's notes differ from the app's after the first bar). `dev/tools/electric/di.mjs.txt` loads it:
+`require(path.join(app, 'moments.js')); mods.styles.moments(g.IntervalMoments.table)` after the arranger.
