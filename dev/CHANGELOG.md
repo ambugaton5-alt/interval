@@ -48,7 +48,24 @@ Decisions ADR-044 and ADR-045.
   to `IntervalBand.strum` with the lesson's own fingering (`strings`); its lights and steps stay where the score
   put them. A single note names its string (`note(..., { str })`) and plays that string's recording. A stroke
   across part of a chord no longer stops the rest: a string is stopped only when its note does not belong to the
-  new chord (`strumRing`). Lesson strums are set to the loudness they had (0.55). New `dev/tests/hand_lesson.py.txt`.
+  new chord (`strumRing`). New `dev/tests/hand_lesson.py.txt`.
+- **Layers v1: the acoustic and nylon guitars are as loud as they are played** (third commit). Found while checking
+  the hand's touch: the guitar maps gave their three recorded dynamics the nominal strengths 0.28, 0.63 and 0.94
+  over recordings that had been normalised file by file, so the engine, which plays a note at
+  (strength / the layer's v)^1.35, made a stroke 6 to 9 dB **quieter** each time its strength crossed into the next
+  layer. One note played at rising strength through the export: 0.45 gave −20.7 dB, 0.50 gave −28.6; 0.75 gave
+  −23.8, 0.80 gave −29.7; a full-strength stroke was quieter than one at 0.35. `dev/tools/strum/layers.py.txt`
+  measures every map (bass, upright, pick bass and piano are right to within a decibel);
+  `calibrate_layers.py.txt` rewrote `v` in `inst/acoustic.json`, `acoustic-hd.json`, `nylon.json` and
+  `nylon-hd.json` from the recordings, leaving the middle layer where it was. After: loudness rises with strength
+  everywhere (largest fall 0 dB). What moves: a firmly played note (0.79 and up) is 6 dB louder than it was and a
+  soft one (under 0.46) 8 dB quieter; the middle is unchanged, which is where the band's strums already were.
+  Lesson examples come out about 4 dB louder. **The electric guitar has the same fault and is not yet fixed**
+  (`inst/electric.json`: crossing 0.67 a harder stroke is 13 dB quieter, into the amp): it changes how hard the
+  amp is driven, so it waits for the electric step and Chris's ear. ADR-046.
+- **A tune over chords in a lesson** (third commit): a string the tune has just taken is left to the tune, and the
+  stroke plays the chord's other strings. A stroke of four strings or more stops a ringing note outside its chord; a
+  smaller one stops only a note a semitone from one of its own.
 - **Measured** (same eight test bars): the chord has fallen 25 dB by 400 ms after a downstroke (release 7, the
   real recording 17, GuitarSet's median before the next stroke 21); no stroke mixes dynamics; 4.2 strings a stroke
   where the release played 4.7. Level: a strummed guitar is 0.4 dB louder in a band mix.

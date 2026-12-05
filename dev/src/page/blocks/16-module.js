@@ -953,10 +953,15 @@ function To(t) {
         }
         shut();
       }
-      let Hin = new Set();
+      let Hin = new Set(), Hall = new Set();
+      for (let H of Hs.values()) for (let J of H.all) Hall.add(J);
+      // a tune written over the chords: a string the tune has just taken (up to 0.6 of a beat before the stroke, or
+      // with it) is left to the tune, as one guitar would; the stroke plays the chord's other strings
+      const lone = k.filter((J) => J.midi !== void 0 && Number.isInteger(J.str) && !Hall.has(J));
       for (let [J0, H] of Hs) {
         const P0 = U + J0.at * ce, dur = Math.max(...H.all.map((J) => Math.max(0.25, (J.len ?? 1) * ce * 1.1)));
-        if (window.IntervalBand?.strum?.(H.all.map((J) => J.midi), P0 - e.currentTime, { vel: 0.55, down: H.down, dur, strings: H.all.map((J) => J.str) }))  // 0.55: as loud as the same strum was note by note (measured on the Drunken Sailor verse)
+        const play = H.all.filter((J) => !lone.some((N) => N.str === J.str && J0.at - N.at <= 0.6 && J0.at - N.at >= -0.06));
+        if (play.length >= 2 && window.IntervalBand?.strum?.(play.map((J) => J.midi), P0 - e.currentTime, { vel: 0.7, down: H.down, dur, strings: play.map((J) => J.str) }))
           for (let J of H.all) Hin.add(J);
       }
       for (let J of k) {

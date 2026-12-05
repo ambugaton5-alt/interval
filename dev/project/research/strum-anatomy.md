@@ -158,7 +158,16 @@ by the same hand: own strings, measured sweep, one recorded dynamic. Lesson exam
 out note by note is found and played as one stroke with the lesson's fingering, and single notes play on their own
 string. Still to do for step 4: examples that ask the band for a style and an energy instead of carrying a score;
 the heavy half of its gate (it needs the high-gain hand, which is the plan's step 5). The acoustic half of the gate
-is the Drunken Sailor verse (clip sent 5 Dec).
+is the Drunken Sailor verse (clip sent 5 Dec). Where a lesson writes a tune over its chords, a string the tune
+has just taken is left to the tune.
+
+## Found on the way: the guitars' recorded dynamics were not level (layers v1)
+
+The acoustic and nylon maps called their three recorded dynamics 0.28, 0.63 and 0.94, but the recordings are all
+within about a decibel of each other. Crossing into a harder layer therefore made a stroke 6 to 9 dB quieter, and a
+strum whose strings straddled a layer edge had strings 6 dB apart. This explains much of "weak, clipped and
+inconsistent". Fixed for acoustic and nylon by measuring (`layers.py`, `calibrate_layers.py`; changelog; ADR-046).
+The electric guitar has it worse (13 dB at 0.67) and is not yet fixed.
 
 ## What to build next
 

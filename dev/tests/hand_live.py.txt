@@ -8,7 +8,7 @@ IntervalBand.strum (dev/project/research/strum-anatomy.md).
   direction      a downstroke runs low string to high, an upstroke high to low
   one touch      every string of a stroke names the same recorded dynamic
   the sweep      five or six strings take 20 to 45 ms; a slow roll (30 ms a string or more) is kept as asked
-  the rest stop  a string the stroke leaves alone is stopped only when its note does not belong to the new chord
+  the rest stop  a stroke of four strings or more stops a ringing note outside its chord; a smaller stroke leaves the chord ringing
   single notes   one note still goes the old way
   the callers    the shell's chord strum, a chord chart's tap and Practice's strum all reach it
 """
@@ -34,6 +34,8 @@ JS = """async () => {
   run('E2', [40, 47, 52, 56, 59, 64], { vel: 0.7 });
   run('D', [50, 57, 62, 66], { vel: 0.7 });
   run('Dtop', [57, 62, 66], { vel: 0.7, down: false });
+  run('E3', [40, 47, 52, 56, 59, 64], { vel: 0.7 });
+  run('Etop2', [56, 64], { vel: 0.7, down: false, strings: [3, 5] });
   return { ready: true, out };
 }"""
 fails = []
@@ -56,7 +58,7 @@ check('direction', [q['n'] for q in E['plucks']] == [40, 47, 52, 56, 59, 64] and
 check('one touch', all(len(set(q['lv'] for q in x['plucks'])) == 1 and x['plucks'][0]['lv'] is not None for x in (E, C, R)), 'touch %s' % E['plucks'][0]['lv'])
 check('the sweep', 20 <= E['plucks'][-1]['ms'] <= 45 and 20 <= C['plucks'][-1]['ms'] <= 45 and abs(R['plucks'][-1]['ms'] - 180) < 2, 'E %.0f ms, C %.0f ms, the roll %.0f ms' % (E['plucks'][-1]['ms'], C['plucks'][-1]['ms'], R['plucks'][-1]['ms']))
 D, Dtop = o['D'], o['Dtop']
-check('the rest stop', E['damps'] == [] and D['damps'] == [0, 1] and Dtop['damps'] == [], 'D after E stops strings %s (the E and B there are not in D); the top of D alone stops %s (the open D rings on)' % (D['damps'], Dtop['damps']))
+check('the rest stop', E['damps'] == [] and D['damps'] == [0, 1] and Dtop['damps'] == [] and o['Etop2']['damps'] == [], 'D after E stops strings %s (the E and B there are not in D); the top of D alone stops %s (the open D rings on)' % (D['damps'], Dtop['damps']))
 check('single notes', one['ret'] is True and len(one['plucks']) == 1 and one['plucks'][0]['lv'] is None, 'one note, no touch named')
 src = {f: open(os.path.join(app, f), encoding='utf-8').read() for f in ('dev/src/page/blocks/16-module.js', 'dev/src/page/blocks/19-fw-script.js', 'play.js')}
 check('the callers', all('.strum' in s and 'the hand v1' in s for s in src.values()), 'the shell, the chord chart and Practice each name the hand')

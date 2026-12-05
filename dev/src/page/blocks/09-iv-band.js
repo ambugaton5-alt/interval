@@ -5594,10 +5594,11 @@ function strumChord(midis, delay = 0, { vel = 0.7, down = true, dur = 1.6, roll 
   const sw = H.sweep(d, n, gap, 27 * Math.log10(Math.max(0.2, v0) / 0.7), null), offs = roll >= 0.03 ? notes.map((_, j) => j * gap) : sw.offs;
   const span = offs[n - 1], t0 = roll >= 0.03 ? delay : Math.max(0, delay - span / 2); // the middle of the sweep on the moment asked, when there is time
   const list = [], used = new Set(str), f0 = frameIn(t0);
-  // a string this stroke leaves alone is stopped only when what it is sounding does not belong to the new chord: a
-  // stroke across part of a chord leaves the rest of it ringing
-  const pcs = new Set(notes.map((m) => ((m % 12) + 12) % 12));
-  for (let s = 0; s < 6; s++) if (!used.has(s) && strumRing[s] != null && !pcs.has(strumRing[s])) { list.push({ inst: 'gtr', k: 'damp', s, fast: true, f: f0 }); strumRing[s] = null; }
+  // a string this stroke leaves alone is stopped only when what it is sounding does not belong: a stroke of four
+  // strings or more states a chord, and a note outside it stops; a smaller stroke is part of whatever is ringing and
+  // stops only a note a semitone from one of its own
+  const pcs = new Set(notes.map((m) => ((m % 12) + 12) % 12)), rub = (p) => pcs.has((p + 1) % 12) || pcs.has((p + 11) % 12);
+  for (let s = 0; s < 6; s++) if (!used.has(s) && strumRing[s] != null && !pcs.has(strumRing[s]) && (notes.length >= 4 || rub(strumRing[s]))) { list.push({ inst: 'gtr', k: 'damp', s, fast: true, f: f0 }); strumRing[s] = null; }
   for (let j = 0; j < n; j++) { const i = down ? j : n - 1 - j, m = Math.max(28, Math.min(96, notes[i])), f = frameIn(t0 + offs[j]), v = Math.max(0.05, Math.min(1, v0 * Math.pow(10, sw.dbs[j] / 27)));
     list.push({ inst: 'gtr', k: 'pluck', s: str[i], n: m, v, lv: v0, mute: 0, f }); feelScheduled(f, m, vel, 'gtr'); lastSlotUsed = str[i]; strumRing[str[i]] = ((m % 12) + 12) % 12; }
   transport.post({ type: 'events', gen: transport.gen, list });
