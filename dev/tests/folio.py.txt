@@ -99,7 +99,9 @@ with sync_playwright() as p:
             s = page.evaluate(SHADE); res[(folio, theme)] = s; tries.append(s and round(s["median"], 1))
             # a frame sampled before the lit layer has drawn it reads as no shadow (seen twice on CI by night, 5 Dec, on
             # main only, the same commit passing on its branch): ask again, and report every try. A real loss fails all three.
-            if s and s["n"] >= 4 and (not folio or s["median"] > (6 if theme == "light" else 2.5)): break
+            # (and for Fieldwork: a frame sampled after the morph's own timer has landed the cards shows their shadows at rest;
+            # seen on CI by day, F-055 and F-056)
+            if s and s["n"] >= 4 and ((folio and s["median"] > (6 if theme == "light" else 2.5)) or (not folio and abs(s["median"]) < 3)): break
             page.evaluate("()=>{ for (const a of document.getAnimations()) { try{ a.finish() }catch(e){} } }"); page.wait_for_timeout(1500)
         tag = ("Folio" if folio else "Fieldwork") + (" by night" if theme == "dark" else " by day")
         ok(f"{tag}: cards are travelling when held ({held} animations)", held > 0 and s and s["n"] >= 4, s)
@@ -110,7 +112,7 @@ with sync_playwright() as p:
               window.requestAnimationFrame=(f)=>{ frames++; return raf(f) }; await new Promise(r=>setTimeout(r,600)); window.requestAnimationFrame=raf; return {left, frames}; }""")
             ok(f"{tag}: landed, nothing left in the air and the lit layer is at rest", idle["left"] == 0 and idle["frames"] <= 2, idle)
         else:
-            ok(f"{tag}: a card in the air has no shadow (median {s and round(s['median'], 1)})", bool(s) and abs(s["median"]) < 3, s)
+            ok(f"{tag}: a card in the air has no shadow (median {s and round(s['median'], 1)}; tries {tries})", bool(s) and abs(s["median"]) < 3, s)
         ok(f"{tag}: no script error", not errs, errs)
         b.close()
 # ---- folio-4, one surface: the strip under the Fretboard's window and the desk beside it are one stock under one light
