@@ -1510,7 +1510,9 @@ function ensureTurns() {
       .then((T) => { for (const id in T) if (STYLES[id] && !STYLES[id].drumsB) STYLES[id].drumsB = T[id]; }).catch(() => {});
     // band moments v1: what a band may do of its own accord (moments.js: the table and Jam's director, 9 KB) comes the
     // same way; without it the band plays as written
-    const mo = new Promise((res) => { if (window.IntervalMoments) return res(); const sc = document.createElement('script'); sc.src = new URL('moments.js', document.baseURI).href; sc.onload = sc.onerror = res; document.head.appendChild(sc); })
+    // (?v=2: bump it when the page asks the file for something new. Its name carries no hash, F-023, so a browser may
+    // hold an older copy.)
+    const mo = new Promise((res) => { if (window.IntervalMoments) return res(); const sc = document.createElement('script'); sc.src = new URL('moments.js?v=2', document.baseURI).href; sc.onload = sc.onerror = res; document.head.appendChild(sc); })
       .then(() => { const M = window.IntervalMoments; if (M && M.table && M.table.pat && M.table.who) MOMENTS = M.table; }).catch(() => {});
     // never hold Play for it: four seconds at most, and a late arrival still lands for the next play
     turnsP = Promise.race([Promise.all([got, mo]), new Promise((r) => setTimeout(r, 4000))]).then(() => { turnsState = 2; });
@@ -2079,7 +2081,7 @@ function arrange(song, opts = {}) {
       let pat = fit((g.strum && g.strum[gLevel]) || 'D', steps);
       // band moments v1: the figure's own guitar rhythm ('K': on its kick, a kick after a gap rings, the rest are muted)
       if (M && M.g && (part === 'power' || part === 'chug' || part === 'strum')) {
-        pat = fit(moments().strokes(M, kickPlayed, part), steps);
+        const sk = moments().strokes; if (sk) pat = fit(sk(M, kickPlayed, part), steps);
       }
       // kick lock v1: a band whose chugs are written on its kick (gtr.lock: 'kick') keeps them on the kick that is
       // playing. When that is not the kick the pattern was written against (a beat or groove the player chose, the

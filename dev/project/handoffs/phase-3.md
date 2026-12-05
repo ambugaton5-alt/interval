@@ -10,7 +10,7 @@ Written 4 December 2026 at the end of the phase's third session. Phase 1 is also
 | | |
 |---|---|
 | Repository | `github.com/ambugaton5-alt/interval` (private), branch `main` |
-| Released | `2026-12-04.riffs-1` (riffs v1), on top of `2026-12-04.guitar-and-moments-1` (heavy guitar v2 and v3, cymbals v1, band moments v1). `git log -1 -- release.json` finds its commit. Production https://interval.ambugaton5.workers.dev serves it (section E) |
+| Released | `2026-12-04.riffs-2` (riffs v1, and the late file fetched by version), on top of `2026-12-04.guitar-and-moments-1` (heavy guitar v2 and v3, cymbals v1, band moments v1). `git log -1 -- release.json` finds its commit. Production https://interval.ambugaton5.workers.dev serves it (section E) |
 | Mirror | The Claude artifact is still the Phase 1 build (`1796313282-1ec1`), on purpose |
 | Build | esbuild 0.25.12; `page.py check`, `lenses.py check`, `tools/release.py check` pass on the branch |
 | CI | Green on the release commit (section E) |
@@ -63,6 +63,10 @@ sounds very arcade-y"). v3, the cymbals as deployed, every band moment and every
   track at 0.8 is two guitars in both speakers.
 - **Real metal amp captures exist and load as they are**, under GPL v3 (github.com/pelennor2170/NAM_models). ADR-006
   keeps them out until Chris says otherwise (F-033, ADR-030). TONE3000's own licence forbids republishing a file.
+- **The late file has no hash in its name** (F-023), so when the page starts asking `moments.js` for something new
+  (as riffs v1 did: `strokes`, `riffAt`), bump the `?v=` in `ensureTurns` and guard the call. Done once, the commit
+  after `riffs-1`.
+- **A force push is refused** in a session (and is never needed: commit on top of what was pushed).
 - **Push access is given per session and can be refused at first**: the second session was refused; the third was
   allowed once Chris had said "push" in the conversation.
 
@@ -99,8 +103,8 @@ sounds very arcade-y"). v3, the cymbals as deployed, every band moment and every
 | Thrash drums alone, cymbal octaves against the kick's octave | 2.5 to 5 kHz -6.8 → -11.7 dB; 5 to 10 kHz -8.0 → -13.4 (the Alt Rock track on its kit: -14.2, -15.4) | Session |
 | Whole mix, first 24 s, studio export, captured amp | Thrash -11.67 → -12.24 LUFS; Djent -10.83 → -12.92; Doom -16.11 → -14.27; peak 0.861 both | Session |
 | A moment in a rendered clip | Thrash with "alone" over bars 5 and 6: cymbal band -33 → -48 dB and kick band -17 → -24 dB in bar 5, back by bar 7 | Session |
-| CI | Green on the branch and on `main` for `guitar-and-moments-1` (`b5d0b14`); RIFFS_CI | GitHub |
-| Production | Served `guitar-and-moments-1` after its merge (`/release.json` label and page hash; `/moments.js` served); RIFFS_PROD | WebFetch |
+| CI | Green on the branch and on `main` for `guitar-and-moments-1` (`b5d0b14`); green on the branch for `riffs-1` (`206aac0`) before its merge, and for the commit after it (the late file's address, below) | GitHub |
+| Production | Served `guitar-and-moments-1` after its merge (`/release.json` label and page hash; `/moments.js` served); served `riffs-1` after its merge (label and page hash; `/moments.js` has `riffAt` and the Thrash riffs) | WebFetch |
 | `band_riffs` (new) | Pass: 10,800 bars, five modes, 47% with a riff, none at low energy | Session and CI |
 | Full fast tier | **Not rerun after heavy guitar v3 or riffs v1.** Last full run was on the v2 build (below). Since then: CI's quick set and the band tests, each time | Session |
 | Heavy guitar v3 on the bench, Thrash guitars alone, before → after (a real 6262 rig) | 2.5 to 5 kHz -9.6 → -3.8 dB (0.0) against the low mids; 5 to 10 kHz -22.1 → -11.1 (-9.1); left against right 0.64 → 0.09 (0.0); crest 9.0 → 9.6 dB (10.7) | Session |

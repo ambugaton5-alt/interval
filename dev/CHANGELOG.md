@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 4 Dec 2026 · The late band file is fetched by version (release riffs-2)
+
+`riffs-1`'s page asks `moments.js` for two things the file did not have an hour earlier (`strokes`, `riffAt`), and
+the file's name carries no hash (F-023): a browser holding the earlier copy would have thrown in the first band
+moment. The page now fetches `moments.js?v=2` and checks `strokes` is there before calling it (`riffAt` already was
+checked). Bump the number whenever the page asks the file for something new. Page +22 bytes; no ceiling moved.
+Found by reading the change again after release, not by a test: no test loads an old late file under a new page.
+
 ## 4 Dec 2026 · Riffs v1: heavy guitar parts that move (Phase 3, step 3, first part)
 
 Until now a heavy guitar part was a rhythm on the chord's root power chord. Now a section can be played as a riff.
