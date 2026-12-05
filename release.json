@@ -1,12 +1,12 @@
 {
  "app": "interval",
- "release": "2026-12-05.folio-5",
+ "release": "2026-12-05.rhythm-1",
  "sha256": {
-  "index.html": "ccbb988bb66d6ac5bc1abc86e92ecc582c79c82f2d89f704f72e808bda30cd19",
+  "index.html": "b8864e2bd50d835000bdcf0b208d4f85f372de1e87bb6f9b7ba27b9dec11d170",
   "lenses.js": "0895b4e173b83c4b288487e880c5ca523f772610b9e95e245888b921872e8123",
-  "practice.js": "039f375c572e6ca836e7cbf030eeb19aa0a203b556917ec5fc8e178e7c8fbba1",
+  "practice.js": "5d130b2e19137971f56b595faf99f9738ebb52cc827e712a66908977e1d12d61",
   "partner.js": "607c634a44c44ccf2a65c8a8353b3d124b03b2703bbfa47fb0a428afbafa94ae",
-  "play.js": "461f6a9ec43eb42555bc7350bdc3f87374f34b8d179584f095a2ae6056381546",
+  "play.js": "02ed83006bf6be842e22771c748e4cd03881895b6865ddd46cf939d955182cdb",
   "content.json": "5c68a9efe99180dae550e24e6a3b530f7533610e5e17edd2fd1eac8f5dfafc81"
  }
 }
