@@ -16,7 +16,7 @@ Checks (phone, day unless said):
     off has none, because Fieldwork drops a card's shadow while it is in the air;
   - on: when the cards have landed nothing is left moving and the lit layer asks for no more frames.
 """
-import sys, json, importlib.util
+import re, sys, json, importlib.util
 spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
 from playwright.sync_api import sync_playwright
 app = sys.argv[2]; fails = []
@@ -74,11 +74,11 @@ with sync_playwright() as p:
     ok("and it is remembered", page.evaluate("document.documentElement.dataset.folio") == "on" and page.evaluate("localStorage.getItem('interval.folio')") == "on")
     st = page.evaluate("""async ()=>{ await document.fonts.ready; const cs=(s)=>{const e=document.querySelector(s); return e?getComputedStyle(e):null};
       const t=cs('.iv h1.iv-title'), k=cs('.iv .iv-navitem'), on=cs('.iv .iv-navitem[aria-current=page]'), iv=cs('.iv');
-      return {css: !!document.getElementById('iv-folio-css') && [...document.styleSheets].some(s=>(s.href||'').includes('folio.css')), paper: iv.getPropertyValue('--cp-tooth-desk').trim(),
+      return {css: !!document.getElementById('iv-folio-css') && [...document.styleSheets].some(s=>(s.href||'').includes('folio.css')), paper: iv.getPropertyValue('--fo-sheet').trim(),
         title: t&&t.fontFamily, key: k&&k.fontFamily, serif: document.fonts.check('500 23px Newsreader'), sans: document.fonts.check('500 14px "Instrument Sans"'),
         cloth: on&&on.backgroundImage, web: performance.getEntriesByType('resource').map(r=>r.name).filter(n=>/fonts\\.g(oogleapis|static)/.test(n))}; }""")
     ok("on: folio.css is on the page", st["css"])
-    ok("on: the desk is Folio's rag", "rag-day" in st["paper"], st["paper"])
+    ok("on: the desk is Folio's sheet", "sheet-day" in st["paper"], st["paper"])
     ok("on: a place title is set in Newsreader, loaded from this origin", "Newsreader" in (st["title"] or "") and st["serif"], st)
     ok("on: a key is set in Instrument Sans, loaded from this origin", "Instrument Sans" in (st["key"] or "") and st["sans"], st)
     ok("on: no web font is asked for", not st["web"], st["web"])
@@ -110,6 +110,49 @@ with sync_playwright() as p:
             ok(f"{tag}: a card in the air has no shadow (median {s and round(s['median'], 1)})", bool(s) and abs(s["median"]) < 3, s)
         ok(f"{tag}: no script error", not errs, errs)
         b.close()
+# ---- folio-4, one surface: the strip under the Fretboard's window and the desk beside it are one stock under one light
+STOCK = """async ()=>{ const b=[...document.querySelectorAll('.udf-board')].find(b=>b.getBoundingClientRect().width>200), sc=b.querySelector('.udf-scroller').getBoundingClientRect(), c=b.querySelector('canvas.ivl-under');
+  const a=c.getBoundingClientRect(), k=c.width/a.width, x=c.getContext('2d'), iv=document.querySelector('.iv'), cs=getComputedStyle(iv);
+  // the strip: bare paper above the first string, clear of the window's own shadow, at the window's left and right
+  const strip=(x0)=>{ const d=x.getImageData(Math.round((x0-a.left)*k), Math.round((sc.top+16-a.top)*k), Math.round(44*k), Math.round(16*k)).data; let s=[0,0,0], n=0, q=0, q2=0; for(let i=0;i<d.length;i+=4){ s[0]+=d[i]; s[1]+=d[i+1]; s[2]+=d[i+2]; const l=(d[i]+d[i+1]+d[i+2])/3; q+=l; q2+=l*l; n++; } return {rgb:s.map(v=>v/n), grain:Math.sqrt(Math.max(0,q2/n-(q/n)*(q/n)))}; };
+  // the desk: what the page paints there (its sheet under its window light), drawn the same way
+  const url=(cs.getPropertyValue('--fo-sheet').match(/url\\(["']?([^"')]+)/)||[])[1]; let tile=null;
+  if (url) { const im=new Image(); im.src=url; try{ await im.decode(); const t=document.createElement('canvas'); t.width=im.naturalWidth; t.height=im.naturalHeight; const tx=t.getContext('2d'); tx.drawImage(im,0,0); const d=tx.getImageData(0,0,t.width,t.height).data; let s=[0,0,0], n=0; for(let i=0;i<d.length;i+=4*97){ s[0]+=d[i]; s[1]+=d[i+1]; s[2]+=d[i+2]; n++; } tile=s.map(v=>v/n); }catch(e){} }
+  return {L:strip(sc.left+14), R:strip(sc.right-60), tile, win:cs.getPropertyValue('--cp-window').trim(), sheet:!!url, y:sc.top+24, xl:sc.left+36, xr:sc.right-38, W:iv.clientWidth, H:iv.clientHeight, paper:cs.backgroundColor}; }"""
+def page_light(night, x, y, W, H):   # folio.css --cp-window, as blocks/19-fw-script.js pageLight() draws it
+    import math
+    if night:
+        t = math.hypot(x / (1.5 * W), y / (1.15 * H)); st = [(0, (255, 255, 255)), (0.3, (242, 241, 238)), (0.7, (214, 212, 207)), (1, (196, 194, 189))]
+        for (t0, c0), (t1, c1) in zip(st, st[1:]):
+            if t <= t1: f = max(0, (t - t0) / (t1 - t0)); return [(c0[i] + (c1[i] - c0[i]) * f) / 255 for i in range(3)]
+        return [v / 255 for v in st[-1][1]]
+    dx, dy = 0.629320, 0.777146; t = ((x - W / 2) * dx + (y - H / 2) * dy) / (W * dx + H * dy) + 0.5; f = min(1, max(0, (t - 0.18) / 0.82))
+    return [(255 + (c - 255) * f) / 255 for c in (239, 236, 231)]
+with sync_playwright() as p:
+    for theme in ("light", "dark"):
+        b, page, log, errs = run(p, True, theme, "#/fretboard"); page.wait_for_timeout(800)
+        st = page.evaluate(STOCK); night = theme == "dark"; tag = "one surface by " + ("night" if night else "day")
+        ok(f"{tag}: the desk is a sheet under the window's light", st["sheet"] and st["tile"] is not None and ("radial" if night else "141deg") in st["win"], st)
+        if st["tile"]:
+            worst = 0
+            for side, xk in (("L", "xl"), ("R", "xr")):
+                g = page_light(night, st[xk], st["y"], st["W"], st["H"]); desk = [st["tile"][i] * g[i] for i in range(3)]
+                worst = max(worst, max(abs(desk[i] - st[side]["rgb"][i]) for i in range(3)))
+            ok(f"{tag}: the strip under the window is the desk's stock, left and right (worst channel {round(worst, 1)} of 255 apart)", worst <= (4.0 if not night else 2.5), st)
+            ok(f"{tag}: the strip has grain (std {round(st['L']['grain'], 2)})", st["L"]["grain"] > (0.8 if not night else 0.3), st["L"])
+        # the neck slides under the window; the light stays with the page
+        page.evaluate("()=>{ const b=[...document.querySelectorAll('.udf-board')].find(b=>b.getBoundingClientRect().width>200); b.querySelector('.udf-scroller').scrollLeft=430; }"); page.wait_for_timeout(900)
+        st = page.evaluate(STOCK)
+        if st["tile"]:
+            worst = max(abs(st["tile"][i] * page_light(night, st[xk], st["y"], st["W"], st["H"])[i] - st[side]["rgb"][i]) for side, xk in (("L", "xl"), ("R", "xr")) for i in range(3))
+            ok(f"{tag}: and still is with the neck slid 430 px along ({round(worst, 1)} apart)", worst <= (4.0 if not night else 2.5), st)
+        ok(f"{tag}: no script error", not errs, errs)
+        b.close()
+    # Fieldwork's strip is another paper than its desk: this check can fail
+    b, page, log, errs = run(p, False, "light", "#/fretboard"); page.wait_for_timeout(800); st = page.evaluate(STOCK)
+    m = [int(v) for v in re.findall(r"\d+", st["paper"])[:3]]; far = max(abs(m[i] - st["L"]["rgb"][i]) for i in range(3))
+    ok(f"Fieldwork: the strip is not the desk's colour ({round(far, 1)} apart), so the check above can fail", far > 4.0, st)
+    b.close()
 with sync_playwright() as p:
     # ---- folio-2: a sounding card's lit face is as large as the card, measured again mid-swell
     # on a frozen clock (the light of a card nobody plays dies away, and in Jam at once), on the Fretboard's own neck

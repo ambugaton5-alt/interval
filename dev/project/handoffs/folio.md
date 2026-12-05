@@ -22,7 +22,13 @@ The plan he agreed to, in order, each step shown to him side by side before it m
    work as well".
 2. **One surface**: the neck printed on the desk's own stock, same paper, colour and light; the page's paper made from
    the neck's recipe.
-   **Stills shown to Chris 5 Dec, his pick awaited** (`dev/render/one_surface_layers.py.txt` splits the live
+   **Done as `2026-12-05.folio-4`** (CHANGELOG "Folio v2 step 2"): he picked B, and for night "go darker and have
+   the paper texture revealed in the light interaction". Read that entry before touching `pageLight`, `sheetStep`,
+   `--cp-window` or the sheet bake: the shader and the stylesheet draw the same gradient and must change together.
+   Not yet done under step 2: ink as density with a wandering edge (the stills had it; the app's print is unchanged),
+   necks on other places than Fretboard and Jam, and night's cards, which still read brighter than their sheet
+   (step 3). What follows is how the stills were made.
+   **Stills shown to Chris 5 Dec** (`dev/render/one_surface_layers.py.txt` splits the live
    Fretboard into chrome, ink and marker layers at 3x; `one_surface_mock.py.txt` renders them as one lit sheet; both
    expect the test harness at `/home/claude/work/harness.py`, so fix that path first). Two variants, day and night:
    **A** the neck printed straight on the sheet, bleeding off the right edge; **B** the neck on a strip of the same
@@ -32,7 +38,10 @@ The plan he agreed to, in order, each step shown to him side by side before it m
    sparse fibres; anything 3 to 10 CSS px across reads as leather, which is what folio-1's night tiles were. Ink is
    modelled as density (a solid stays solid, only its edge wanders), never as coverage with holes. Night is black
    cover stock under one warm lamp, lifted to about sRGB 40 at the pool so the grain can be seen; that is lighter
-   than today's 18 to 26 and is his call. Do not write step 2 code before he picks.
+   than today's 18 to 26 and is his call. 
+   **Baseline, 5 Dec** (`dev/render/marks_measure.py.txt`; face and label figures are sound, its pool and shadow
+   figures still need work): sounding against silent face, chord tone 1.0:1 by day and 1.17:1 by night, root 1.5:1
+   and 1.37:1; label on a lit root 3.2:1 by day. Both looks. By day a lit ink card is the same card with an orange rim.
 3. **Markers as lit objects**, measured on pixels: lit against unlit face 3:1 for every role by day and by night
    (an ink card shows only a lit rim by day today, in both looks); a tight pool (today's is wide and milky, in both
    looks); contact line plus penumbra; labels 4.5:1 lit; a cut edge and grain on the card.

@@ -693,6 +693,7 @@
   const MAX_ACTIVE = 6;
   const RMQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   const NL = 6; // lamps per board
+  const SHEET_NIGHT = 0.2811; // one surface v1: the bare sheet's exposure by night (dev/render/folio_sheet.py.txt solves it; paper/folio/sheet.json)
   const TH_CARD = 1.6; // a card's thickness in board units (the shaders' TH)
   const CARRY_LIFT = 7; // press v1: how far above the paper a card carried by a slide rides (a sounding tap peaks near 9)
   const LAMP = [0.846, 0.352, 0.078]; // #EDA04F, linear (stencil light v1: a touch less warm than #E8953A)
@@ -833,6 +834,11 @@ float ggx(vec3 n, vec3 l, float rough, float f0){
 }
 `;
   // Under the neck: the paper itself, lit
+  // one surface v1 (Folio), in UNDER under LIVE: a neck whose window is cut in the desk itself is a strip of the desk's own
+  // stock. It takes the page's window light where it lies on the page (u_vp: its left and top on the page and the page's
+  // size, CSS px; a width of 0: not such a strip) instead of a light of its own: pageLight() is folio.css --cp-window, stop
+  // for stop (CSS mixes sRGB values and multiplies them onto the sheet; 141deg by day, the lamp's ellipse by night). By
+  // night the low lamp's exposure (u_expo) darkens the sheet and not the print: pale ink on black stock reads as it did.
   const UNDER = COMMON + LIGHTING + `
 uniform sampler2D u_paper;
 uniform sampler2D u_ink;
@@ -846,6 +852,15 @@ uniform vec4 u_D;    // press v1: the card a finger is pressing (x, y, shape, si
 #ifdef LIVE
 uniform sampler2D u_sun;
 uniform float u_live;
+uniform vec4 u_vp;
+uniform float u_expo;
+uniform float u_vnight;
+vec3 pageLight(vec2 q){
+  if (u_vnight > 0.5) { float t = length(q / u_vp.zw / vec2(1.5, 1.15)); vec3 b = vec3(0.94902, 0.9451, 0.93333); vec3 c = vec3(0.83922, 0.83137, 0.81176);
+    return t < 0.3 ? mix(vec3(1.0), b, t / 0.3) : (t < 0.7 ? mix(b, c, (t - 0.3) / 0.4) : mix(c, vec3(0.76863, 0.76078, 0.74118), min((t - 0.7) / 0.3, 1.0))); }
+  vec2 d = vec2(0.62932, 0.777146);
+  return mix(vec3(1.0), vec3(0.93725, 0.92549, 0.90588), clamp((dot(q - u_vp.zw * 0.5, d) / dot(u_vp.zw, d) + 0.5 - 0.18) / 0.82, 0.0, 1.0));
+}
 #endif
 uniform float u_Dd;  // and how far it is pressed into the paper (0 to 1)
 float matSD(vec2 q){
@@ -931,6 +946,9 @@ if (float(j) < u_n) {
   }
   vec2 sh = p / max(u_size, vec2(1.0));
   float win = 1.045 - 0.09 * clamp(dot(sh - vec2(0.0, 1.0), vec2(0.62, -0.38)), 0.0, 1.2);
+#ifdef LIVE
+  if (u_vp.z > 0.5) win = 1.0;
+#endif
   vec3 rad = alb * (Ik * ndk * Vk * win + 0.58 * ao * mix(1.0, win, 0.5)) + vec3(ggx(n, Lk, rgh, f0) * Ik * Vk * ndk * 0.6);
 
   // the mat: a window cut in a lifted sheet over the page
@@ -952,7 +970,11 @@ if (float(j) < u_n) {
   }
   // day: the room is exposed a little below paper-white, as a camera would with a lamp in shot,
   // so a lamp has headroom to brighten the sheet instead of only tinting it
+#ifdef LIVE
+  rad *= mix(u_expo, 0.84, icov);
+#else
   rad *= mix(0.84, 1.0, u_night);
+#endif
   float Kphi = KPHI / u_amb * u_glow;
   vec3 glowD = vec3(0.0); vec3 glowS = vec3(0.0);
   for (int j = 0; j < NL; j++) {
@@ -1021,6 +1043,9 @@ if (float(k) < u_n) {
   // and the eye render it; a hue-locked shoulder keeps it saturated orange, which reads as a coloured overlay
   vec3 col = mix(rad, kn + (1.0 - kn) * (1.0 - exp(-(rad - kn) / (1.0 - kn))), step(kn, rad));
   col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+#ifdef LIVE
+  if (u_vp.z > 0.5) col *= pageLight(u_vp.xy + vec2(p.x, u_size.y - p.y));
+#endif
   col += (hash(gl_FragCoord.xy + 0.5) - 0.5) / 255.0;
   gl_FragColor = vec4(col, 1.0);
 }
@@ -1545,7 +1570,7 @@ void main(){
         };
         const prog = (fs, names) => { try { return prog1(head(lite) + fs, names); } catch (e) { if (lite) throw e; console.warn('[interval lit] full shader failed, using lite:', e && e.message); lite = true; return prog1(head(true) + fs, names); } };
         const shared = ['u_res', 'u_dpr', 'u_size', 'u_unit', 'u_mask', 'u_sdf', 'u_L', 'u_T', 'u_C', 'u_G', 'u_F', 'u_glow', 'u_amb', 'u_n', 'u_occl', 'u_nlift'];
-        P = { glass: (() => { try { return prog1(head(false) + GLASS, ['u_res', 'u_dpr', 'u_unit', 'u_mask', 'u_paper', 'u_P', 'u_S', 'u_Gc', 'u_Fc', 'u_Ic', 'u_K', 'u_night']); } catch (e) { console.warn('[interval lit] glass off:', e && e.message); return null; } })(), pre: prog1(PRE, ['u_dpr']), under: prog(UNDER, shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_R', 'u_RC', 'u_rn', 'u_ink', 'u_D', 'u_Dd', 'u_sun', 'u_live'])), over: prog(OVER, shared.concat(['u_mode', 'u_onight', 'u_route', 'u_paper'])) };
+        P = { glass: (() => { try { return prog1(head(false) + GLASS, ['u_res', 'u_dpr', 'u_unit', 'u_mask', 'u_paper', 'u_P', 'u_S', 'u_Gc', 'u_Fc', 'u_Ic', 'u_K', 'u_night']); } catch (e) { console.warn('[interval lit] glass off:', e && e.message); return null; } })(), pre: prog1(PRE, ['u_dpr']), under: prog(UNDER, shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_R', 'u_RC', 'u_rn', 'u_ink', 'u_D', 'u_Dd', 'u_sun', 'u_live', 'u_vp', 'u_expo', 'u_vnight'])), over: prog(OVER, shared.concat(['u_mode', 'u_onight', 'u_route', 'u_paper'])) };
         const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
         gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -1566,7 +1591,7 @@ void main(){
         relite = () => {
           if (lite) return false;
           lite = true;
-          P.under = prog(UNDER, shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_R', 'u_RC', 'u_rn', 'u_ink', 'u_D', 'u_Dd', 'u_sun', 'u_live']));
+          P.under = prog(UNDER, shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_R', 'u_RC', 'u_rn', 'u_ink', 'u_D', 'u_Dd', 'u_sun', 'u_live', 'u_vp', 'u_expo', 'u_vnight']));
           P.over = prog(OVER, shared.concat(['u_mode', 'u_onight', 'u_route', 'u_paper']));
           return true;
         };
@@ -1768,6 +1793,9 @@ void main(){
         // for (the line above lost u_night to its comment on 29 Nov; the default look keeps that, see CHANGELOG)
         gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, lv ? s.tSun : (P.live ? P.live.white : null));
         gl.uniform1i(P.under.u.u_sun, 4); gl.uniform1f(P.under.u.u_live, lv ? 1 : 0);
+        // one surface v1: a strip of the desk's own stock, under the page's light
+        const vp = s.sheet && s.vp; gl.uniform4f(P.under.u.u_vp, vp ? vp[0] : 0, vp ? vp[1] : 0, vp ? vp[2] : 0, vp ? vp[3] : 0);
+        gl.uniform1f(P.under.u.u_expo, vp && s.night ? SHEET_NIGHT : 0.84); gl.uniform1f(P.under.u.u_vnight, s.night ? 1 : 0);
       }
       { const D = s.dipU; gl.uniform4f(P.under.u.u_D, D ? D[0] : 0, D ? D[1] : 0, D ? D[2] : 1, D ? D[3] : 1); gl.uniform1f(P.under.u.u_Dd, D ? D[4] : 0); } // press v1
       {
@@ -1888,6 +1916,7 @@ void main(){
         this.tick(now);
         const act = this.lights(now);
         const moving = this.liveOn ? this.liveStep() : false; // folio live light v1
+        if (this.sheetWant) this.sheetStep(); // one surface v1
         // lit-perf v1: the same lamps (as the GPU sees them) over the same paper need no new pixels; new lamps need only the visible stretch
         const sig = (this.night ? 'n' : 'd') + act.map((a) => a.k.id + ':' + Math.fround(a.I) + ':' + Math.fround(a.lift) + ':' + (a.swell || 1)).join('|'); // the GPU sees 32-bit floats
         const sigD = this.dipU ? '|d' + this.dipU.map(Math.fround).join(',') : ''; // press v1
@@ -2022,6 +2051,20 @@ void main(){
       else if (split && ink + '|' + this.cw + 'x' + this.ch !== this.inkKey) this.reink(ink);
       this.readTheme();
       this.inval = true; // lit-perf v1: marks, regions or theme may have changed: redraw what is visible
+    }
+    // one surface v1 (Folio): a neck with nothing painted between it and the desk is a strip of the desk's own stock.
+    // Where it lies on the page (in steps of 48 px: the page's light changes by a level or less over that) decides its light.
+    sheetStep() {
+      const now = performance.now();
+      if (!(now - (this.sheetAt || -1e9) < 1500)) {
+        this.sheetAt = now; let ok = true, e = this.host.parentElement, iv = null;
+        for (; e; e = e.parentElement) { if (e.classList.contains('iv')) { iv = e; break; } const c = getComputedStyle(e); if ((c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent') || c.backgroundImage !== 'none') { ok = false; break; } }
+        this.sheetIv = ok ? iv : null; if (!!this.sheetIv !== !!this.sheet) { this.sheet = !!this.sheetIv; this.valid = null; }
+      }
+      if (!this.sheet) return;
+      const a = this.area.getBoundingClientRect(), b = this.sheetIv.getBoundingClientRect(), q = (v) => Math.round(v / 48) * 48;
+      const vp = [q(a.left - b.left), q(a.top - b.top), Math.round(b.width), Math.round(b.height)], sig = vp.join(',');
+      if (sig !== this.vpSig) { this.vpSig = sig; this.vp = vp; this.valid = null; }
     }
     readTheme() {
       const c = resolveColor(this.host, this.baseVar) || [236, 229, 214];
@@ -2222,7 +2265,7 @@ void main(){
       this.jam = board.closest('.iv-jam');
       if (this.jam) { this.jo = new MutationObserver(() => this.schedule(true)); this.jo.observe(this.jam, { attributes: true, attributeFilter: ['class'] }); }
       this.onPress = (ev) => this.pressed(ev); svg.addEventListener('fw-press', this.onPress); // press v1
-      this.liveWant = FOLIO; // folio live light v1: on once the engine says it can (activate)
+      this.liveWant = FOLIO; this.sheetWant = FOLIO; // folio live light v1; one surface v1: on once the engine says it can (activate)
     }
     destroy() { super.destroy(); if (this.jo) this.jo.disconnect(); this.svg.removeEventListener('fw-press', this.onPress); }
     // press v1: gesture.js says which card a finger presses (down), carries along a string (carry) and lets go of (up).

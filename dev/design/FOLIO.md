@@ -131,3 +131,13 @@ stock, Mitsuba references.
 The night rag and bristol tiles are not used: on a phone they read as leather, not paper. `folio.css` leaves night's
 `--cp-tooth`, desk tile and `--cp-window` to the canon. The tiles stay in `paper/folio/` until the one-surface work
 decides what night's stock is; nothing fetches them.
+
+
+## One surface (folio-4)
+
+The desk and the strip under a neck's window are one stock: `paper/folio/sheet-*.webp` is baked from the lit neck's
+own paper recipe (`dev/render/folio_sheet.py.txt`; re-bake when `paper()` or the bare-paper lighting in `UNDER`
+changes, and copy the night exposure it prints into `SHEET_NIGHT`). The page's window light is `--cp-window` in
+`folio.css` and `pageLight()` in `blocks/19-fw-script.js`: one gradient, written twice, changed together. The Desk
+sheet row of the table above is superseded: no rag tile, no glazing-bar band. A neck is a strip of the desk when no
+ancestor up to `.iv` paints a background; a neck on a card keeps the card's stock and its own light.

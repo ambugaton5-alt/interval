@@ -1,0 +1,60 @@
+"""python3 -I marks_measure.py <app> <out.json>  -- step 3 baseline: how a sounding card reads against a silent one, on pixels (Jam's neck, frozen 180 ms in)"""
+import sys, json, importlib.util, io, math
+import numpy as np
+spec = importlib.util.spec_from_file_location("harness", "/home/claude/work/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+from PIL import Image
+FREEZE = """(() => { const real = performance.now.bind(performance); let fz = null; performance.now = () => (fz === null ? real() : fz); window.__freeze = (t) => { fz = t; }; window.__real = real; })();"""
+PICK = """()=>{ const b=[...document.querySelectorAll('.udf-board')].find(b=>b.getBoundingClientRect().width>200); const br=b.getBoundingClientRect(); const vis=(g)=>{const r=g.getBoundingClientRect(), s=b.querySelector('.udf-scroller').getBoundingClientRect(); return r.left>s.left+30&&r.right<Math.min(s.right,innerWidth)-30&&r.top>s.top+26&&r.bottom<s.bottom-40};
+  const gs=[...b.querySelectorAll('.udf-n[data-id]')].filter(vis); const root=gs.filter(g=>g.classList.contains('s-dia')||g.classList.contains('k-tonic')).slice(0,1);
+  const dim=gs.filter(g=>g.classList.contains('is-dim')).slice(0,1); const tone=gs.filter(g=>!g.classList.contains('is-dim')&&!g.classList.contains('s-dia')&&!g.classList.contains('k-tonic')&&!g.classList.contains('k-ghost')).slice(0,1);
+  const out=[]; for (const [role,l] of [['root',root],['chord tone',tone],['also fits',dim]]) for (const g of l) { const r=g.querySelector('.udf-n-shape').getBoundingClientRect(); out.push({role, x:r.left+r.width/2-br.left, y:r.top+r.height/2-br.top, w:r.width}); window.__pk=(window.__pk||[]).concat([g]); }
+  return {marks:out, box:[br.x,br.y,br.width,Math.min(br.height,innerHeight-br.y)]}; }"""
+lum = lambda a: (lambda c: 0.2126 * c[..., 0] + 0.7152 * c[..., 1] + 0.0722 * c[..., 2])(np.where(a / 255 <= 0.04045, a / 255 / 12.92, ((a / 255 + 0.055) / 1.055) ** 2.4))
+cr = lambda a, b: (max(a, b) + 0.05) / (min(a, b) + 0.05)
+def measure(m, L0, L1, S):
+    cx, cy, r = m["x"] * S, m["y"] * S, m["w"] * S / 2; out = {"role": m["role"]}
+    def ring(L, r0, r1):
+        v = [L[int(round(cy + math.sin(t) * rr)), int(round(cx + math.cos(t) * rr))] for t in np.linspace(0, 2 * math.pi, 48, endpoint=False) for rr in np.linspace(r0, r1, 4)]; return float(np.median(v))
+    f0, f1 = ring(L0, 0.50 * r, 0.62 * r), ring(L1, 0.50 * r, 0.62 * r); out["face lit:silent"] = round(cr(f0, f1), 2)
+    c = L1[int(cy - 0.42 * r):int(cy + 0.42 * r), int(cx - 0.42 * r):int(cx + 0.42 * r)].ravel(); lo, hi = np.percentile(c, 4), np.percentile(c, 96); lab = lo if abs(lo - f1) > abs(hi - f1) else hi
+    out["label on lit face"] = round(cr(lab, f1), 2)
+    c0 = L0[int(cy - 0.42 * r):int(cy + 0.42 * r), int(cx - 0.42 * r):int(cx + 0.42 * r)].ravel(); lo, hi = np.percentile(c0, 4), np.percentile(c0, 96); lab0 = lo if abs(lo - f0) > abs(hi - f0) else hi
+    out["label on silent face"] = round(cr(lab0, f0), 2)
+    # the pool on the paper: how far the card's light reaches, along four diagonals, over bare paper only
+    paper = float(np.median(L0)); prof = []
+    for d in np.arange(2, 3.2 * 2 * r, 1.0):
+        v = []
+        for t in (0.6, 2.2, 3.9, 5.4):
+            x, y = int(round(cx + math.cos(t) * (r + d))), int(round(cy + math.sin(t) * (r + d)))
+            if 0 <= y < L0.shape[0] and 0 <= x < L0.shape[1] and abs(L0[y, x] - paper) < 0.12 * paper + 0.004: v.append(L1[y, x] - L0[y, x])
+        prof.append(float(np.mean(v)) if v else None)
+    pk = next((p for p in prof if p is not None), 0) or 0; out["pool peak (x paper)"] = round(1 + pk / paper, 2)
+    def reach(fr):
+        for i, p in enumerate(prof):
+            if p is not None and p < fr * pk: return round((i + 2) / (2 * r), 2)
+        return None
+    out["pool half reach (card widths)"] = reach(0.5) if pk > 0.002 else 0; out["pool tenth reach (card widths)"] = reach(0.1) if pk > 0.002 else 0
+    # the silent card's shadow: darkest paper down and right of it, against open paper
+    v = [(d, L0[int(round(cy + 0.777 * (r + d))), int(round(cx + 0.629 * (r + d)))]) for d in np.arange(1, 9 * S, 1.0)]; dmin, lmin = min(v, key=lambda q: q[1])
+    out["shadow depth (% under paper)"] = round(100 * (1 - lmin / paper), 1); out["shadow darkest at (css px)"] = round(dmin / S, 1)
+    return out
+res = {}
+with sync_playwright() as p:
+    for theme in ("light", "dark"):
+        for folio in (False, True):
+            b = p.chromium.launch(executable_path=H.CHROME)
+            init = FREEZE + "try{localStorage.setItem('interval.prefs.v1', JSON.stringify({theme:%s}));%s}catch(e){}" % (json.dumps(theme), "localStorage.setItem('interval.folio','on')" if folio else "")
+            ctx = H.phone(b, sys.argv[1], init=init, w=412, h=915); page = ctx.new_page()
+            page.goto(H.BASE + "index.html#/jam", wait_until="load"); page.wait_for_timeout(5000)
+            T0 = page.evaluate("window.__real()"); page.evaluate(f"window.__freeze({T0})"); page.wait_for_timeout(300)
+            pk = page.evaluate(PICK); r = pk["box"]; clip = {"x": r[0], "y": r[1], "width": r[2], "height": r[3]}
+            grab = lambda: lum(np.asarray(Image.open(io.BytesIO(page.screenshot(clip=clip))).convert("RGB"), np.float64))
+            L0 = grab(); page.evaluate("()=>{ for (const g of window.__pk) g.classList.add('is-sounding'); }"); page.wait_for_timeout(900)
+            page.evaluate(f"window.__freeze({T0}+180)"); page.evaluate("window.IntervalLit&&window.IntervalLit.rebuild&&window.IntervalLit.rebuild()"); page.wait_for_timeout(1000); L1 = grab()
+            res[("Folio" if folio else "Fieldwork") + (" night" if theme == "dark" else " day")] = [measure(m, L0, L1, 2) for m in pk["marks"]]
+            b.close()
+json.dump(res, open(sys.argv[2], "w"), indent=1)
+for k, v in res.items():
+    print(k)
+    for m in v: print("  ", m["role"].ljust(11), " ".join(f"{a.split(' (')[0]}={m[a]}" for a in m if a != "role"))

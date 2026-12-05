@@ -1,10 +1,4 @@
 {
- "rag-day.webp": {
-  "file": "rag-day.webp",
-  "css": 400,
-  "std": 9.5,
-  "bytes": 144224
- },
  "bristol-day.webp": {
   "file": "bristol-day.webp",
   "css": 240,
@@ -16,18 +10,6 @@
   "css": 96,
   "std": 20.0,
   "bytes": 16354
- },
- "rag-night.webp": {
-  "file": "rag-night.webp",
-  "css": 400,
-  "std": 8.0,
-  "bytes": 118846
- },
- "bristol-night.webp": {
-  "file": "bristol-night.webp",
-  "css": 240,
-  "std": 5.5,
-  "bytes": 34184
  },
  "cloth-night.webp": {
   "file": "cloth-night.webp",

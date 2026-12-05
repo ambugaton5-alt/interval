@@ -2,6 +2,38 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · Folio v2 step 2: one surface. The neck is a strip of the desk's own stock
+
+Chris picked B from the stills ("You're right about b"): the neck on a strip of the same card, seen through a window
+cut in the desk, like a paper slide chart. And for night: "We could go darker and have the paper texture revealed in
+the light interaction."
+
+- **The desk is the neck's paper.** `dev/render/folio_sheet.py.txt` ports the lit neck's paper recipe (`PRE paper()`,
+  and `UNDER` on bare paper) and bakes `paper/folio/sheet-day.webp` and `sheet-night.webp` (512 CSS px at 2x,
+  seamless). `folio.css` paints the desk with that sheet, opaque, and multiplies the window's light onto it.
+- **The strip takes the page's light.** With Folio on, a neck with nothing painted between it and the desk
+  (`Surface.sheetStep`) drops its own window term and is multiplied by the page's `--cp-window`, drawn stop for stop
+  in the shader (`pageLight`) at the strip's place on the page, in 48 px steps as the page or the neck scrolls.
+- **No card under the Fretboard's neck.** `.iv-ln-neck` is transparent in Folio: the window is cut in the desk. Jam's
+  already was. The canon's cut-out edge (contact shadow up and left, lit cut face down and right) is unchanged.
+- **Night goes dark.** The bare sheet's exposure by night is 0.28 (solved by the bake for a level of 18 of 255; it was
+  29 on the strip and 17 on the desk). Print keeps its old exposure, so strings, frets and numbers read as before. The
+  grain is near invisible at rest and shows where a note's light lands.
+- **By day the desk comes down to the strip**, about 234 of 255 from 244: the lit neck was always exposed below paper
+  white so a lamp has headroom, and one surface means the desk shares that exposure. Raised controls now sit lighter
+  than the desk.
+- Retired: `rag-day`, `rag-night`, `bristol-night` tiles. The rail has no paper of its own.
+- Proof: `folio` gains five checks a theme: the desk is a sheet under the window's light; strip against desk at the
+  window's left and right (worst channel 0.8 of 255 apart by day, 0.1 by night; limit 4 and 2.5); the same with the
+  neck slid 430 px (1.0, 0.1); the strip has grain; and a control (Fieldwork's strip is 6.7 from its desk, so the check
+  can fail). Switch off: `lit_same` against main. Runs listed in the release commit.
+- Bytes: the page gains 1.8 KB for every player (the lit layer is one closure); each first-load ceiling rises 2 KB (ADR-045).
+  With Folio on, the desk sheet is one more fetch: 96 KB by day, 270 KB by night (lossless: dark tones do not survive lossy WebP).
+- Baseline for step 3, measured on pixels (`dev/render/marks_measure.py.txt`, Jam's neck, 180 ms into a note): a sounding
+  chord tone's face against a silent one is 1.0:1 by day and 1.17:1 by night; a root's is 1.5:1 and 1.37:1; a lit root's
+  label is 3.2:1 by day. The targets are 3:1 and 4.5:1. Same in both looks.
+- Known limit: a note's light stops at the window's edge. The desk is CSS and takes no light from a note (ADR-041).
+
 ## 5 Dec 2026 · Folio v1.2: a bent note takes its light with it, and night's leather is gone
 
 Chris, on his phone with folio-2: "Here's one being bent-it duplicates and then the old note slowly fades away", and

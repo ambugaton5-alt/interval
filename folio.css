@@ -24,16 +24,20 @@
 html[data-folio] .iv:not([data-theme=dark]):not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv:not([data-theme=dark]) .udf:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv:not([data-theme=dark]) .ivst:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv:not([data-theme=dark]) .ivst-sheet:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio]:has(.iv:not([data-theme=dark])) .ivt-root:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){
   /* a chord's function: the same three papers, a step more chroma at the same lightness */
   --c-fn-home:#EADCB8;--c-fn-away:#CBDDC6;--c-fn-tension:#C5D6E6;
-  /* papers: bristol for every laid piece, felt-marked rag for the desk */
-  --cp-tooth:url("paper/folio/bristol-day.webp");--cp-tooth-desk:url("paper/folio/rag-day.webp");--cp-desk-size:400px 400px;
-  /* the window: its fall-off across the desk, and the soft band a glazing bar throws */
-  --cp-window:linear-gradient(141deg, #fff 0%, #fff 12%, #F8F6F2 30%, #F3F1EC 36%, #ECE9E3 40%, #F1EEE9 45%, #EFECE6 62%, #E6E2DB 100%);
+  /* one surface v1: the desk is the neck's own stock (paper/folio/sheet-*.webp, baked from the lit neck's paper recipe by
+     dev/render/folio_sheet.py.txt), and the strip under a neck's window is the same sheet, a card's depth down. --c-paper is
+     that sheet's mean, for any flat fill beside it; --udf-board is the colour the recipe starts from. Bristol stays for laid pieces. */
+  --cp-tooth:url("paper/folio/bristol-day.webp");--fo-sheet:url("paper/folio/sheet-day.webp");--c-paper:#EAE9E5;--udf-board:#FDFBF6;
+  /* the window's light across the page. blocks/19-fw-script.js pageLight() draws the same on the strip: change both or neither */
+  --cp-window:linear-gradient(141deg, #fff 0%, #fff 18%, #EFECE7 100%);
   --fo-cloth-tile:url("paper/folio/cloth-day.webp");--fo-cloth-ink:#F1ECE2;
 }
-/* ------------------------------------------------------------------ tokens: by night. The night papers of v1 (rag and bristol under a raking
-   lamp) read as leather on a phone and are withdrawn: night's paper and light are the canon's until the one-surface work. */
+/* ------------------------------------------------------------------ tokens: by night: the same sheet in black stock under a low lamp, dark at
+   rest; its grain shows where a note's light lands. */
 html[data-folio] .iv[data-theme=dark]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv[data-theme=dark] .udf:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv[data-theme=dark] .ivst:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv[data-theme=dark] .ivst-sheet:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio]:has(.iv[data-theme=dark]) .ivt-root:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){
   --c-fn-home:#40361F;--c-fn-away:#283A2B;--c-fn-tension:#263546;
+  --fo-sheet:url("paper/folio/sheet-night.webp");--c-paper:#121212;--udf-board:#181817;
+  --cp-window:radial-gradient(150% 115% at 0% 0%, #fff 0%, #F2F1EE 30%, #D6D4CF 70%, #C4C2BD 100%);
   --fo-cloth-tile:url("paper/folio/cloth-night.webp");--fo-cloth-ink:#1B1A16;
 }
 /* ------------------------------------------------------------------ tokens: type (two voices, by role)
@@ -55,8 +59,13 @@ html[data-folio] .iv :is(.iv-prose, .iv-article) :is(p, li):not(#cp):not(#cq):no
 html[data-folio] .iv :is(.iv-prose, .iv-article) :is(p, li) :is(strong, b):not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){font-weight:650}
 
 /* ------------------------------------------------------------------ the places: printed on the desk, the one you are in on cloth */
-html[data-folio] .iv .iv-rail:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){background-color:var(--c-paper);background-image:var(--cp-tooth-desk, var(--cp-tooth));background-size:var(--cp-desk-size, 240px 240px);
-  box-shadow:inset 0 .75px 0 rgb(var(--cp-sh, 31 28 24) / .16)}
+/* the desk: one opaque sheet, the window's light multiplied onto it (the page's own rule soft-lights a tooth over a flat colour) */
+html[data-folio] .iv:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){background-color:var(--c-paper);background-image:var(--cp-window), var(--fo-sheet);background-blend-mode:multiply, normal;background-size:100% 100%, 512px 512px}
+/* the rail lies on the desk: nothing of its own but a hairline */
+html[data-folio] .iv .iv-rail:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){background:transparent;box-shadow:inset 0 .75px 0 rgb(var(--cp-sh, 31 28 24) / .12)}
+/* the Fretboard's neck: no card under it. The window is cut in the desk, and the strip is the desk's stock */
+html[data-folio] .iv .iv-ln-neck:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){background:transparent;box-shadow:none;border-image:none;border-color:transparent}
+html[data-folio] .iv .iv-ln-neck:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo)::before, html[data-folio] .iv .iv-ln-neck:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo)::after{display:none}
 html[data-folio] .iv .iv-navitem.is-on:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv .iv-navitem[aria-current=page]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){
   background-color:var(--fo-cloth, #3A3A37);background-image:var(--fo-cloth-tile);background-size:96px 96px;background-blend-mode:soft-light;
   color:var(--fo-cloth-ink)}
