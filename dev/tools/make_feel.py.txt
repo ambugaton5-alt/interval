@@ -1,0 +1,127 @@
+"""Feel templates from the Groove MIDI Dataset (rhythm engine v1, phase 5): feel.json for groove.js.
+
+    python3 -I dev/tools/make_feel.py.txt <groove folder (the unzipped groove-v1.0.0-midionly)> <app dir>
+
+The Groove MIDI Dataset (Gillick, Roberts, Engel, Eck, Bamman 2019; Google, CC BY 4.0): 1,150 MIDI files, about 22,000
+bars by ten drummers on a Roland TD-11, recorded to a click, each with its style and tempo (info.csv). The MIDI-only
+download is 3.11 MB: https://storage.googleapis.com/magentadata/datasets/groove/groove-v1.0.0-midionly.zip
+A Claude session cannot reach that host; add this line to the relay's fetch.txt (ambugaton5-alt/interval-samples)
+and take the release asset from GitHub:
+    gmd https://storage.googleapis.com/magentadata/datasets/groove/groove-v1.0.0-midionly.zip
+
+What it measures (the plan: "a measured human template scaled 0 to 100%, never random jitter"): for each primary style
+with enough 4/4 beats (not fills), for each family of drums (kick, snare, cymbal, tom), for each sixteenth of the beat
+(1, e, &, a): the median early (-) or late (+) offset in ms from the click's grid, and the loudness of that sixteenth
+against the family's own average (a ratio). Offsets are taken from notes within a quarter of a sixteenth of the grid
+(a note further off is a different rhythm, not a feel) and medians resist the odd flam. The ms are scaled to 120 bpm
+(offsets in a groove scale with the beat, roughly: Senn et al. measured them in fractions of the beat) and groove.js
+applies them as written at any tempo for now.
+
+Writes feel.json: { "source": ..., "license": "CC-BY-4.0", "templates": { "gmd:funk": { "kick": { "ms": [4], "vel": [4], "n": N }, ... } } }
+Every CC BY source keeps its attribution in Settings > Credits in the same commit (dev/README.md).
+"""
+import csv, json, os, struct, sys
+from collections import defaultdict
+
+ROOT, APP = sys.argv[1], sys.argv[2]
+FAM = {36: 'kick', 35: 'kick', 38: 'snare', 40: 'snare', 37: 'snare', 39: 'snare', 42: 'cymbal', 44: 'cymbal', 46: 'cymbal', 22: 'cymbal', 26: 'cymbal',
+       49: 'cymbal', 51: 'cymbal', 52: 'cymbal', 53: 'cymbal', 55: 'cymbal', 57: 'cymbal', 59: 'cymbal', 48: 'tom', 50: 'tom', 45: 'tom', 47: 'tom', 43: 'tom', 58: 'tom'}
+
+
+def read_midi(path):
+    """(ppq, [(tick, note, velocity)]) for every note-on, all tracks merged. Standard MIDI, no dependencies."""
+    b = open(path, 'rb').read()
+    if b[:4] != b'MThd':
+        raise ValueError('not a MIDI file')
+    _, ntrk, ppq = struct.unpack('>HHH', b[8:14])
+    i, out = 14, []
+    for _ in range(ntrk):
+        if b[i:i + 4] != b'MTrk':
+            break
+        ln = struct.unpack('>I', b[i + 4:i + 8])[0]
+        j, end, tick, run = i + 8, i + 8 + ln, 0, 0
+        while j < end:
+            d = 0
+            while True:
+                c = b[j]; j += 1; d = (d << 7) | (c & 0x7f)
+                if not c & 0x80:
+                    break
+            tick += d
+            st = b[j]
+            if st & 0x80:
+                j += 1; run = st
+            else:
+                st = run
+            if st == 0xff:
+                j += 1; L = 0
+                while True:
+                    c = b[j]; j += 1; L = (L << 7) | (c & 0x7f)
+                    if not c & 0x80:
+                        break
+                j += L
+            elif st in (0xf0, 0xf7):
+                L = 0
+                while True:
+                    c = b[j]; j += 1; L = (L << 7) | (c & 0x7f)
+                    if not c & 0x80:
+                        break
+                j += L
+            else:
+                hi = st & 0xf0
+                n = 1 if hi in (0xc0, 0xd0) else 2
+                data = b[j:j + n]; j += n
+                if hi == 0x90 and data[1] > 0:
+                    out.append((tick, data[0], data[1]))
+        i = end
+    return ppq, sorted(out)
+
+
+def median(xs):
+    s = sorted(xs); n = len(s)
+    return 0.0 if not n else (s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2)
+
+
+rows = list(csv.DictReader(open(os.path.join(ROOT, 'info.csv'))))
+acc = defaultdict(lambda: defaultdict(lambda: {'ms': [[] for _ in range(4)], 'vel': [[] for _ in range(4)]}))
+files = defaultdict(int)
+for r in rows:
+    if r.get('beat_type') != 'beat' or r.get('time_signature') != '4-4':
+        continue
+    style = r['style'].split('/')[0]
+    bpm = float(r['bpm'])
+    try:
+        ppq, notes = read_midi(os.path.join(ROOT, r['midi_filename']))
+    except Exception as e:
+        print('skip', r['midi_filename'], e)
+        continue
+    files[style] += 1
+    six = ppq / 4
+    for tick, note, vel in notes:
+        fam = FAM.get(note)
+        if not fam:
+            continue
+        q = tick / six; k = round(q); off = (q - k)
+        if abs(off) > 0.25:
+            continue
+        ms = off * six / ppq * 60000.0 / bpm * (bpm / 120.0)  # in ms at 120 bpm: a fraction of the beat
+        acc[style][fam]['ms'][k % 4].append(ms)
+        acc[style][fam]['vel'][k % 4].append(vel)
+
+templates = {}
+for style, fams in sorted(acc.items()):
+    if files[style] < 5:
+        continue
+    t = {}
+    for fam, d in fams.items():
+        n = sum(len(x) for x in d['ms'])
+        if n < 200:
+            continue
+        allv = [v for x in d['vel'] for v in x]
+        mean = sum(allv) / len(allv)
+        t[fam] = {'ms': [round(median(x), 1) for x in d['ms']], 'vel': [round((sum(x) / len(x)) / mean, 3) if x else 1.0 for x in d['vel']], 'n': n}
+    if t:
+        templates['gmd:' + style] = t
+out = {'source': 'Groove MIDI Dataset v1.0.0 (Gillick et al. 2019, Google), beats in 4/4', 'license': 'CC-BY-4.0',
+       'attribution': 'Feel templates measured from the Groove MIDI Dataset by Google (Magenta), CC BY 4.0.', 'templates': templates}
+json.dump(out, open(os.path.join(APP, 'feel.json'), 'w'), separators=(',', ':'))
+print(f'feel.json: {len(templates)} styles ({", ".join(sorted(templates))}) from {sum(files.values())} files')

@@ -477,7 +477,7 @@ window.IVPX = function (h) {
     async ready() {
       for (let i = 0; i < 45; i++) {
         const B = this.band();
-        if (B) { let ok = false; try { ok = B.drum('click', 0.05, 0.0001); } catch {} if (ok) { this.mode = 'band'; return 'band'; } }
+        if (B) { let ok = false; try { ok = B.drum('click', 0.05, 0.0001); } catch {} if (ok) { this.mode = 'band'; calibMove(); return 'band'; } }
         await sleep(60);
       }
       this.mode = this.own ? 'own' : null;
@@ -495,19 +495,24 @@ window.IVPX = function (h) {
       return c.currentTime - (c.outputLatency || c.baseLatency || 0) - (performance.now() - perf) / 1000;
     },
     delay(T) { return Math.max(0, T - this.now() - 0.03); },
+    // rhythm engine v1 (one clock): on the band's context a sound goes on the frame of its time T exactly (drumAt,
+    // noteAt). Before, each went in `delay(T)` from now through the live margin: 24 ms ahead of the time the drill
+    // graded against (the margin is 6 ms, delay() kept 30), give or take a render block.
+    exact() { const B = this.band(); return B && B.drumAt ? B : null; },
     tick(T, accent = false, vel = 0.8) {
-      if (this.mode === 'band') { try { if (this.band().drum(accent ? 'accent' : 'click', this.delay(T), vel)) return; } catch {} }
+      if (this.mode === 'band') { try { const B = this.exact(); if (B ? B.drum(accent ? 'accent' : 'click', 0, vel, T) : this.band().drum(accent ? 'accent' : 'click', this.delay(T), vel)) return; } catch {} }
       this.synth(T, accent ? 1760 : 1180, 0.05, vel * 0.5, 'sine');
     },
     hit(name, T, vel = 0.8) {
-      if (this.mode === 'band') { try { if (this.band().drum(name, this.delay(T), vel)) return; } catch {} }
+      if (this.mode === 'band') { try { const B = this.exact(); if (B ? B.drum(name, 0, vel, T) : this.band().drum(name, this.delay(T), vel)) return; } catch {} }
       this.noise(T, name, vel);
     },
     pluck(midi, T, vel = 0.7, dur = 1.2) {
       if (this.mode === 'band') {
-        try { if (this.band().note(midi, this.delay(T), { vel })) return; } catch {}
+        const put = () => { const B = this.exact(); return B ? B.note(midi, 0, { vel, at: T }) : this.band().note(midi, Math.max(0, this.delay(T)), { vel }); };
+        try { if (put()) return; } catch {}
         // audio-rule v1: the recorded guitar is getting ready: try again shortly rather than play a synthesized note
-        let tries = 0; const again = () => { let ok = false; try { ok = this.band().note(midi, Math.max(0, this.delay(T)), { vel }); } catch {} if (!ok && ++tries < 20) setTimeout(again, 50); };
+        let tries = 0; const again = () => { let ok = false; try { ok = put(); } catch {} if (!ok && ++tries < 20) setTimeout(again, 50); };
         setTimeout(again, 50); return;
       }
       this.synth(T, 440 * Math.pow(2, (midi - 69) / 12), dur, vel * 0.35, 'triangle'); // only when the band engine cannot run at all
@@ -542,6 +547,15 @@ window.IVPX = function (h) {
     },
   };
 
+  /** rhythm engine v1: a delay measured before the one clock heard every click 24 ms (the old margin, 30 ms less the
+   *  live margin) ahead of its time, so it came out that much smaller than the device's. Moved once, marked `clk`. */
+  function calibMove() {
+    if (!Clock.exact()) return;
+    let m = 0.024; try { const F = window.IntervalFeel; if (F && F.liveMargin) m = Math.max(0, 0.03 - F.liveMargin()); } catch {}
+    let moved = false;
+    for (const k of ['calib', 'calibMic']) { const c = mem[k]; if (c && !c.clk) { c.offset = +(c.offset + m).toFixed(4); c.clk = 1; moved = true; } }
+    if (moved) save();
+  }
   /** A lookahead scheduler on the audio clock. step(i) returns the time of beat i+1 and schedules beat i's sounds.
    *  practice-chords v1: if the audio clock stops (the phone paused the page's sound), onStall() says so once. */
   function Beats({ start, onBeat, onStall }) {
@@ -905,14 +919,27 @@ window.IVPX = function (h) {
     { id: 'custom', name: 'Your own', blurb: 'Tap a slot under the beats: strum, then accent, then rest. Down on the beat, up between, always.' },
   ];
   const STRUM_BY = Object.fromEntries(STRUM_PRESETS.map((p) => [p.id, p]));
-  const COUNT = { 8: ['1', '&', '2', '&', '3', '&', '4', '&'], 16: ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a'] };
-  const SAY = { '&': 'and', e: 'e', a: 'a' };
+  const COUNT = { 8: ['1', '&', '2', '&', '3', '&', '4', '&'], 12: ['1', 'trip', 'let', '2', 'trip', 'let', '3', 'trip', 'let', '4', 'trip', 'let'], 16: ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a'] };
+  const SAY = { '&': 'and', e: 'e', a: 'a', trip: 'trip', let: 'let' };
+  // rhythm engine v1 (phase 4): with the engine on, Strum along also strums in triplets (a shuffle, a 12/8 feel), and a
+  // strum's spread follows its strength (10 to 30 ms across the strings, quicker when harder: the Feel tokens' range)
+  const RHY = () => { try { return !!(window.IntervalRhythm && window.IntervalRhythm.on); } catch { return false; } };
+  const GRIDS = () => (RHY() ? [8, 12, 16] : [8, 16]);
+  if (RHY()) {
+    const at = STRUM_PRESETS.findIndex((p) => p.id === 'custom');
+    STRUM_PRESETS.splice(at, 0,
+      { id: 'shuffle', name: 'Shuffle', grid: 12, cells: 'd.ud.ud.ud.u', blurb: 'Down on the beat, up on the “let”: eighths swung into triplets, the blues and rock-and-roll shuffle. The hand still swings through the “trip”.' },
+      { id: 'triplets', name: 'Triplets', grid: 12, cells: 'dudududududu', blurb: 'Three even strokes a beat, down-up-down then up-down-up: the hand never stops. A 12/8 ballad lives here.' });
+    STRUM_BY.shuffle = STRUM_PRESETS[at]; STRUM_BY.triplets = STRUM_PRESETS[at + 1];
+  }
+  /** Across the strings: 10 ms for the hardest stroke, 30 for the softest, never more than an eighth of its slot. */
+  const strumGap = (vel, n, slot) => Math.min(Math.max(0.01, Math.min(0.03, 0.03 - ((vel - 0.3) / 0.35) * 0.02)) / Math.max(1, n - 1), slot * 0.12);
   const arrows = (cells) => [...cells].map((c) => (c === '.' ? '·' : /d/i.test(c) ? '↓' : '↑')).join('');
   /** The pattern in use: { id, grid, cells } (grid 0 for Click only and On the change). Earlier choices carry over. */
   function strumNow() {
     let id = CH.lesson ? CH.lesson.strum : mem.strum === 'beat' ? 'quarters' : mem.strum || 'change';
     if (!STRUM_BY[id]) id = 'change';
-    if (id === 'custom') { const c = mem.strumCustom; return c && (c.grid === 8 || c.grid === 16) && c.cells.length === c.grid ? { id, grid: c.grid, cells: c.cells } : { id, grid: 8, cells: 'd.du.udu' }; }
+    if (id === 'custom') { const c = mem.strumCustom; return c && GRIDS().includes(c.grid) && c.cells.length === c.grid ? { id, grid: c.grid, cells: c.cells } : { id, grid: 8, cells: 'd.du.udu' }; }
     return { id, grid: STRUM_BY[id].grid || 0, cells: STRUM_BY[id].cells || '' };
   }
   /** An up-stroke catches the top strings: the top four of a six-string chord, every string of a smaller one. */
@@ -932,8 +959,16 @@ window.IVPX = function (h) {
       Array.from({ length: 4 }, (_, b) => l('div', { class: 'px-lane-beat' }, Array.from({ length: sub }, (_, k) => cell(b * sub + k)))),
       l('div', { class: 'px-lane-end' }));
   }
-  /** Eighths to sixteenths and back, keeping every strum where it falls in the bar. */
+  /** Eighths to sixteenths and back, keeping every strum where it falls in the bar. With triplets (rhythm engine v1): an
+   *  off-beat eighth becomes the “let” (a straight pattern read as a shuffle), a triplet's “trip” and “let” fold onto the
+   *  nearest slot; every stroke takes the direction its slot's hand motion gives it. */
   function regrid(cells, to) {
+    const from = cells.length;
+    if (from === 12 || to === 12) {
+      const out = new Array(to).fill('.');
+      [...cells].forEach((c, i) => { if (c === '.') return; const j = Math.min(to - 1, Math.round((i * to) / from)); if (out[j] !== '.') return; const acc = c !== c.toLowerCase(), up = j % 2 === 1; out[j] = up ? (acc ? 'U' : 'u') : (acc ? 'D' : 'd'); });
+      return out.join('');
+    }
     if (to === 16) return [...cells].map((c) => (c === '.' ? '..' : (c === c.toLowerCase() ? 'd' : 'D') + '.')).join('');
     return Array.from({ length: 8 }, (_, i) => { const c = cells[i * 2]; return c === '.' ? '.' : (i % 2 ? (c === c.toLowerCase() ? 'u' : 'U') : (c === c.toLowerCase() ? 'd' : 'D')); }).join('');
   }
@@ -1025,9 +1060,9 @@ window.IVPX = function (h) {
       };
       laneHost.replaceChildren(...(P.grid ? [strumLane(P, { edit, onEdit })] : []));
       const tools = edit ? l('div', { class: 'px-strum-tools' },
-        Ne({ k: 'px-sgrid', label: 'Grid', value: P.grid, size: 'is-small', options: [{ value: 8, label: 'Eighths' }, { value: 16, label: 'Sixteenths' }], onChange: (v) => { mem.strumCustom = { grid: v, cells: regrid(P.cells, v) }; save(); paintStrum(); } }),
+        Ne({ k: 'px-sgrid', label: 'Grid', value: P.grid, size: 'is-small', options: GRIDS().map((g) => ({ value: g, label: g === 8 ? 'Eighths' : g === 12 ? 'Triplets' : 'Sixteenths' })), onChange: (v) => { mem.strumCustom = { grid: v, cells: regrid(P.cells, v) }; save(); paintStrum(); } }),
         W({ k: 'px-sclear', label: 'Clear', kind: 'is-quiet is-small', onClick: () => { mem.strumCustom = { grid: P.grid, cells: '.'.repeat(P.grid) }; save(); paintStrum(); } }),
-        W({ k: 'px-sfill', label: 'All eighths', kind: 'is-quiet is-small', onClick: () => { mem.strumCustom = { grid: P.grid, cells: P.grid === 8 ? 'dudududu' : 'd.d.d.d.d.d.d.d.' }; save(); paintStrum(); } })) : null;
+        W({ k: 'px-sfill', label: P.grid === 12 ? 'Shuffle' : 'All eighths', kind: 'is-quiet is-small', onClick: () => { mem.strumCustom = { grid: P.grid, cells: P.grid === 8 ? 'dudududu' : P.grid === 12 ? 'd.ud.ud.ud.u' : 'd.d.d.d.d.d.d.d.' }; save(); paintStrum(); } })) : null;
       strumBox.replaceChildren(...[chips, l('p', { class: 'px-strum-blurb' }, pre.blurb), tools].filter(Boolean));
       if (CH.ui) CH.ui.grid = P.grid;
     };
@@ -1107,7 +1142,8 @@ window.IVPX = function (h) {
             if (c === '.') { hits.push({ T: Tk, si, grid: P.grid, hit: false }); continue; }
             const up = /u/i.test(c), acc = c !== c.toLowerCase();
             const vel = up ? (acc ? 0.46 : 0.32) : (acc ? 0.62 : 0.45);
-            Clock.strum(up ? upNotes(midis) : midis, Tk, { vel, gap: Math.min(0.016, (spb / sub) * 0.12), down: !up });
+            const ns = up ? upNotes(midis) : midis;
+            Clock.strum(ns, Tk, { vel, gap: RHY() ? strumGap(vel, ns.length, spb / sub) : Math.min(0.016, (spb / sub) * 0.12), down: !up });
             hits.push({ T: Tk, si, grid: P.grid, hit: true, up, acc, idx, vel });
           }
         }
@@ -1462,12 +1498,12 @@ window.IVPX = function (h) {
         let micMs = null;
         if (merr.length >= 6) {
           const mm = merr[Math.floor(merr.length / 2)], sp = merr[merr.length - 2] - merr[1];
-          if (mm > -0.05 && mm < 0.6 && sp < 0.09) { mem.calibMic = { offset: mm, spread: sp, at: Date.now() }; micMs = Math.round(mm * 1000); }
+          if (mm > -0.05 && mm < 0.6 && sp < 0.09) { mem.calibMic = { offset: mm, spread: sp, at: Date.now(), clk: 1 }; micMs = Math.round(mm * 1000); }
         }
         const med = errs.length >= 4 ? errs[Math.floor(errs.length / 2)] : null;
         const spread = errs.length >= 4 ? errs[errs.length - 2] - errs[1] : 1;
         const tapOk = med !== null && med >= -0.2 && med <= 0.45 && spread <= 0.12;
-        if (tapOk) mem.calib = { offset: med, spread, at: Date.now() };
+        if (tapOk) mem.calib = { offset: med, spread, at: Date.now(), clk: 1 };
         save();
         draw();
         if (!tapOk && micMs === null) { st.ui.status.textContent = med === null ? 'Not enough taps landed near the clicks. Try once more.' : 'Those taps were too uneven to measure. Once more, nice and steady.'; return; }
@@ -1622,6 +1658,8 @@ window.IVPX = function (h) {
       beats, of: beats.length,
       held: hit.filter((x) => Math.abs(x.err) <= 0.05).length,
       lean: hit.length >= 4 ? mean(hit.map((x) => x.err)) : null,
+      // rhythm engine v1 (phase 6): steadiness, the spread of the offsets (Repp & Su 2013: timing is two numbers)
+      steady: hit.length >= 4 ? (() => { const m = mean(hit.map((x) => x.err)); return Math.sqrt(hit.reduce((s, x) => s + (x.err - m) ** 2, 0) / (hit.length - 1)); })() : null,
       silent: mean(hit.filter((x) => x.kind === 'off').map((x) => x.err)),
       back: mean(beats.filter((x) => x.err != null && x.kind === 'on' && x.i === 0 && x.b > 0 && plan[x.b - 1] === 'off').map((x) => x.err)),
       extra: taps.filter((t) => t > t0 - spb * 0.5 && t < t0 + plan.length * 4 * spb).length - used.size,
@@ -1632,6 +1670,7 @@ window.IVPX = function (h) {
     const out = [`${g.held} of ${g.of} beats within 50 ms.`];
     if (lv.off && g.silent != null) out.push(`In the silence you averaged ${msw(g.silent)};`, g.back != null ? `when the click came back you were ${msw(g.back)}.` : 'you weren’t playing when it came back.');
     else if (g.lean != null) out.push(`On average you were ${msw(g.lean)}.`);
+    if (RHY() && g.steady != null) out.push(`Steadiness ±${Math.round(g.steady * 1000)} ms${g.steady < 0.012 ? ': very steady' : g.steady < 0.025 ? ': steady' : g.steady < 0.045 ? ': a little loose' : ': loose'}.`);
     if (g.extra > 2) out.push(`${g.extra} taps fell between beats.`);
     return out.join(' ');
   }
@@ -2544,6 +2583,7 @@ a.px-grip-name { text-decoration: underline; text-decoration-color: var(--iv-rul
 .px-lane { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr .72fr; gap: 3px; }
 .px-lane-beat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
 .px-lane.g-16 .px-lane-beat { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; }
+.px-lane.g-12 .px-lane-beat { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; }
 .px-lane-end { margin-left: 6px; }
 .px-lane-cell { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; height: 46px; border-radius: 8px; color: var(--iv-ink); background: transparent; border: 0; padding: 0; font: inherit; }
 /* one light v1: the lane is a one-line drum staff (the drum machine's grammar). Strokes are printed arrows on a
@@ -2557,6 +2597,8 @@ a.px-grip-name { text-decoration: underline; text-decoration-color: var(--iv-rul
 .px-lane-c { font-family: var(--fw-mono); font-size: 10.5px; line-height: 1; color: var(--iv-ink-3); }
 .px-lane.g-16 .px-lane-a { font-size: 15px; }
 .px-lane.g-16 .px-lane-c { font-size: 9px; }
+.px-lane.g-12 .px-lane-a { font-size: 17px; }
+.px-lane.g-12 .px-lane-c { font-size: 9px; }
 .px-lane-cell.is-beat .px-lane-c { color: var(--iv-ink-2); font-weight: 600; }
 .px-lane-cell.is-miss .px-lane-a { color: transparent; }
 .px-lane-cell.is-miss::before { content: ''; position: absolute; left: 50%; top: 17px; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: color-mix(in srgb, var(--iv-ink) 34%, transparent); z-index: 1; }

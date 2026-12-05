@@ -4095,6 +4095,26 @@ function Ro(t, { places: e, content: n, ...o }) {
           { class: "iv-note", "data-k": "set-folio-note" },
           "Folio is the new look, in preview: the neck and the desk are one sheet of card, and shadows travel with every note. Fieldwork is the look you know. Switching reloads the app.",
         ),
+        // rhythm engine v1 (5 Dec 2026): one clock, one score, in preview. One switch, per device, off by default; it
+        // reloads (blocks/67-iv-rhythm-hook.js owns interval.rhythm; canon dev/design/RHYTHM.md)
+        at(
+          "Rhythm",
+          Ne({
+            k: "set-rhythm",
+            label: "Rhythm",
+            value: window.IntervalRhythm?.on ? "on" : "off",
+            onChange: (A) => window.IntervalRhythm?.set(A === "on"),
+            options: [
+              { value: "off", label: "As it is" },
+              { value: "on", label: "Rhythm engine (preview)" },
+            ],
+          }),
+        ),
+        l(
+          "p",
+          { class: "iv-note", "data-k": "set-rhythm-note" },
+          "The rhythm engine, in preview: a tempo chip beside the key that opens a metronome (a recorded woodblock, accents and subdivisions per beat, odd groupings, a click that thins out so you keep the time, a tempo trainer), and the band's own swing following the tempo the way drummers' does. Switching reloads the app.",
+        ),
         // colour check v2 (29 Nov 2026): a design-checking tool, not a setting; it lives in Find ("colour check")
         /* app audit v2: one Lighting control. It was Lighting On/Off here and Lighting detail under Quality; now Off (the
            old switch, which reloads), Standard and High (the quality dial, blocks/07), and Auto, which picks between those
@@ -4408,7 +4428,7 @@ function Ro(t, { places: e, content: n, ...o }) {
               "CC BY 4.0",
             ),
           ),
-          l("li", null, "Strings and percussion: VSCO-2 Community Edition and VCSL by Versilian Studios, CC0"),
+          l("li", null, "Strings and percussion, and the metronome\u2019s woodblock and claves: VSCO-2 Community Edition and VCSL by Versilian Studios, CC0"),
           l(
             "li",
             null,

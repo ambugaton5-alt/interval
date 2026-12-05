@@ -91,7 +91,12 @@ CEILING = 1_850_000   # 30 Nov 2026: lab.js and sliderule.js on demand (Library 
 # to be a strip of the desk under the page's light (pageLight in the shader, the surface's place on the page). Trimmed
 # first (shader comments moved where the build strips them, a shorter Settings note); what is left overran each ceiling
 # by 0.6 to 1.2 KB. Every ceiling rises 2 KB, once: 2.101, 1.870, 1.838 MB (ADR-045). 32 KB now owed to O-007.
-CEILINGS = {"#/fretboard": 2_101_000, "#/library": 1_870_000, "#/jam": 1_838_000}
+# rhythm engine v1 (5 Dec 2026): the page gains about 5.3 KB on every entry point: the one
+# clock (exact-frame scheduling and plan playback in the band, the recorded click in the engine: about 2.4 KB, for
+# everyone), the switch's hook with the pulse chip (about 2.2 KB) and its Settings control. The score, the metronome
+# and the clicks (groove.js, pulse.js, kits/click) are fetched only with the switch on. Every ceiling rises 6 KB, once:
+# 2.107, 1.876, 1.844 MB (ADR-050). With the raises before it that is 38 KB owed to O-007's weight cut.
+CEILINGS = {"#/fretboard": 2_107_000, "#/library": 1_876_000, "#/jam": 1_844_000}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)
