@@ -2,6 +2,27 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · Folio: a night lamp, card stock and printed ink (next phase, P1 polish and P2 begun)
+
+Chris, after folio-7: "further polish on night lamp and markers in general ... ink texture and material realism and
+light interaction". Folio only.
+
+- **Night lamp v1.** One low warm lamp up and to the left of the neck; its pool falls from about 30 to 11 of 255
+  across the page (`--cp-window` by night in `folio.css`, and the same pool drawn on a neck's strip by `pageLight()`
+  in `folio-lit.js`), so the whole desk reads as lamp-lit and the cards under it as white in dim light. The night
+  sheet is re-baked brighter to carry it (mean 30; exposure 0.865, so the strip's night exposure is now near the
+  day's). Strip against desk under the pool: 0.4 of 255 apart.
+- **Card grain v1.** Every card on a lit neck has the tooth of card stock, day and night: a luminance mask
+  (`paper/folio/card-grain.webp`, `dev/render/folio_card_grain.py.txt`; `fo-grain` in `folio-lit.js`) that lets a
+  hair of the sheet show where the tooth turns from the lamp. Fixed to the card, so it moves and scales with it.
+- **Cut walls by day.** A dark card's cut in the print is lit on the lamp's side and a step into shadow on the far
+  side (`fo-d-edge`); by night the cream card's was already (`fo-n-edge`).
+- **Ink texture v1.** Printed ink (strings, frets, numbers, inlays) is density, not a cut-out: a solid stays solid,
+  its edge wanders a hair along the sheet, its body is mottled by a few percent, and it thins on the fibres (the
+  `//@F7` part of the paper shader, in `folio-lit.js`). The page carries 25 bytes for the marker.
+- Proof: `folio` (strip against desk under the new pool, day and night; every lit-object and night-token check);
+  `lit_same` against main with the switch off; runs listed in the release commit. Seen at 3x close up.
+
 ## 5 Dec 2026 · Folio night tokens v1: a white card under a low lamp (next phase, P1)
 
 Chris, on folio-5: "making the dimmer night tokens read more as white under lower light rather than grey". Why they

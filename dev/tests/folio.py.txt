@@ -125,7 +125,7 @@ STOCK = """async ()=>{ const b=[...document.querySelectorAll('.udf-board')].find
 def page_light(night, x, y, W, H):   # folio.css --cp-window, as blocks/19-fw-script.js pageLight() draws it
     import math
     if night:
-        t = math.hypot(x / (1.5 * W), y / (1.15 * H)); st = [(0, (255, 255, 255)), (0.3, (242, 241, 238)), (0.7, (214, 212, 207)), (1, (196, 194, 189))]
+        t = math.hypot((x - 0.24 * W) / (1.15 * W), (y - 0.16 * H) / (0.75 * H)); st = [(0, (255, 248, 236)), (0.22, (241, 232, 218)), (0.5, (185, 177, 164)), (0.78, (124, 118, 109)), (1, (95, 91, 85))]
         for (t0, c0), (t1, c1) in zip(st, st[1:]):
             if t <= t1: f = max(0, (t - t0) / (t1 - t0)); return [(c0[i] + (c1[i] - c0[i]) * f) / 255 for i in range(3)]
         return [v / 255 for v in st[-1][1]]

@@ -94,7 +94,11 @@ it merges:
   **Done as `2026-12-05.folio-7`, awaiting his eye** (CHANGELOG "Folio night tokens v1"). Not yet tried: a visible
   lamp pool on the night sheet itself (the page's night light falls from about 24 to 12 across the page, so the whole
   scene reads as lamp-lit); it changes every night page, so it is his call.
-- **P2. Token material, day and night.** The rest of step 3: a die-cut wall (lit on the side toward the light,
+  Then (CHANGELOG "Folio: a night lamp, card stock and printed ink"): the night lamp pool he asked for, card grain,
+  cut walls by day, ink texture. All Folio-only art lives in `folio-lit.js` (gradients, the grain mask, shader parts)
+  and `folio.css`.
+- **P2. Token material, day and night.** Begun (grain, cut walls). Left: contact line and penumbra measured against
+  Fieldwork; the pool's reach measured; light from a sounding card on its neighbours' faces. The rest of step 3: a die-cut wall (lit on the side toward the light,
   shaded opposite), the face's own tooth, a contact line and penumbra measured against Fieldwork, the pool's reach
   measured properly (the tool's pool and shadow figures are rough).
 - **P3. Motion.** As section 0 step 3 says: film and measure each gesture first; then one spring for every card move,

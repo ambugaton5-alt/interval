@@ -161,3 +161,12 @@ no part of it (an octave ring, an outline) is whiter than its face. The face is 
 lamp's side (a flat card, 1.05 to 1.35:1 across); the cut wall toward the lamp catches a thin warm line, the far wall
 is in shadow. The legend's swatches are the same card. The paint is two SVG gradients added by `folio-lit.js`
 (`fo-n-face`, `fo-n-edge`), with flat fallbacks in `folio.css`; #8E887E there names #EEEAE1 to the lit layer.
+
+
+## Night lamp, card stock, ink (folio-8)
+
+By night the desk is lit by one low warm lamp up and to the left; its pool falls from about 30 to 11 of 255 across
+the page. `--cp-window` (night) and `pageLight()` in `folio-lit.js` are one gradient written twice. Every card on a
+lit neck carries the tooth of card stock (`fo-grain`, a luminance mask fixed to the card). A card's cut is lit on
+the lamp's side and shaded on the far one, day (`fo-d-edge`) and night (`fo-n-edge`). Printed ink is density: solid
+in its body, with an edge that wanders a hair and a few percent of mottle (`//@F7`).

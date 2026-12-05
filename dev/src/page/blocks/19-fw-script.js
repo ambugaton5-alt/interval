@@ -693,7 +693,7 @@
   const MAX_ACTIVE = 6;
   const RMQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   const NL = 6; // lamps per board
-  const SHEET_NIGHT = 0.2811; // one surface v1: the bare sheet's exposure by night (dev/render/folio_sheet.py.txt solves it; paper/folio/sheet.json)
+  const SHEET_NIGHT = 0.8649; // one surface v1: the bare sheet's exposure by night (dev/render/folio_sheet.py.txt solves it; paper/folio/sheet.json)
   const TH_CARD = 1.6; // a card's thickness in board units (the shaders' TH)
   const CARRY_LIFT = 7; // press v1: how far above the paper a card carried by a slide rides (a sounding tap peaks near 9)
   const LAMP = [0.846, 0.352, 0.078]; // #EDA04F, linear (stencil light v1: a touch less warm than #E8953A)
@@ -843,6 +843,9 @@ void main(){
   // the tooth (a little thinner on the high fibres) and is lit by exactly the light that lights the paper
   vec4 ik = texture2D(u_ink, uv);
   float icov = ik.a * clamp(1.0 - 0.34 * (form - 0.5) * u_tooth - 0.05 * fib * u_tooth, 0.0, 1.0);
+#ifdef LIVE
+//@F7
+#endif
   alb = mix(alb, toLin(ik.rgb), icov);
   // ink on lit paper v1: printed ink is a film, not a colour on the paper. It fills the tooth (flatter than the sheet),
   // its edge stands a hair proud (the coverage gradient tilts the normal) and it is smoother, with a satin sheen

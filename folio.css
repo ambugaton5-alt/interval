@@ -36,8 +36,11 @@ html[data-folio] .iv:not([data-theme=dark]):not(#cp):not(#cq):not(#cr):not(#bp):
    rest; its grain shows where a note's light lands. */
 html[data-folio] .iv[data-theme=dark]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv[data-theme=dark] .udf:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv[data-theme=dark] .ivst:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv[data-theme=dark] .ivst-sheet:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio]:has(.iv[data-theme=dark]) .ivt-root:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){
   --c-fn-home:#40361F;--c-fn-away:#283A2B;--c-fn-tension:#263546;
-  --fo-sheet:url("paper/folio/sheet-night.webp");--c-paper:#121212;--udf-board:#181817;
-  --cp-window:radial-gradient(150% 115% at 0% 0%, #fff 0%, #F2F1EE 30%, #D6D4CF 70%, #C4C2BD 100%);
+  --fo-sheet:url("paper/folio/sheet-night.webp");--c-paper:#1E1E1E;--udf-board:#181817;
+  /* night lamp v1: one low warm lamp up and to the left of the neck, its pool falling from about 30 to 11 of 255 across
+     the page, so the whole desk reads as lamp-lit and the cards under it as white in dim light. blocks/19-fw-script.js
+     pageLight() (folio-lit.js) draws the same pool on a neck's strip: change both or neither. */
+  --cp-window:radial-gradient(115% 75% at 24% 16%, #FFF8EC 0%, #F1E8DA 22%, #B9B1A4 50%, #7C766D 78%, #5F5B55 100%);
   --fo-cloth-tile:url("paper/folio/cloth-night.webp");--fo-cloth-ink:#1B1A16;
 }
 /* ------------------------------------------------------------------ tokens: type (two voices, by role)
@@ -95,3 +98,9 @@ html[data-folio] .iv[data-theme=dark] .udf-board.ivl-lit .udf-n.k-note:not(.k-to
 /* and the legend says what the board shows: its plain swatch and rings are the same card under the same lamp */
 html[data-folio] .iv[data-theme=dark] .mk-sym:not(.is-home):not(.is-root):not(.is-colour):not(.is-other):not(.is-scale):not(.is-rest) .mk-shape:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){fill:url(#fo-n-face) #8E887E;stroke:url(#fo-n-edge) #181817;stroke-width:1.2}
 html[data-folio] .iv[data-theme=dark] .mk-sym .mk-ring:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){stroke:#7D776E}
+
+/* card grain v1: every card on a lit neck has the tooth of card stock, day and night: a mask (folio-lit.js, fo-grain) that lets
+   a hair of the sheet show where the tooth turns from the lamp. Fixed to the card, so it moves and scales with it. */
+html[data-folio] .iv .udf-board.ivl-lit .udf-n > .udf-n-shape:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){mask:url(#fo-grain)}
+/* by day a dark card's cut is a gap in the print: its wall toward the lamp is lit, the far one a step into shadow (fo-d-edge) */
+html[data-folio] .iv:not([data-theme=dark]) .udf-board.ivl-lit .udf-n:not(.is-dim):not(.k-ghost):not(.t-a):not(.t-ab) > .udf-n-shape:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){stroke:url(#fo-d-edge) #FDFBF6}

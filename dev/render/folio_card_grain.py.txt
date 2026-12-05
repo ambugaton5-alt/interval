@@ -1,0 +1,22 @@
+"""python3 -I dev/render/folio_card_grain.py.txt <out dir>  -- card grain v1: the tooth of a card's face, as a luminance mask (white = the card,
+a little darker = where the tooth lets the paper under it show). folio.css masks a card's face with it (folio-lit.js puts it in the page as an SVG
+<mask> sized to each card), so the grain is the card's own: fixed to it, moving with it, the same scale on every card. Seamless, 128 px square:
+about one device pixel to a texel on a 28 px card at 3x."""
+import sys, numpy as np
+from PIL import Image
+from scipy.ndimage import gaussian_filter as G
+N = 128; r = np.random.default_rng(7)
+def band(lo, hi, seed):
+    x = np.random.default_rng(seed).standard_normal((N, N)); F = np.fft.fft2(x); fy = np.fft.fftfreq(N)[:, None]; fx = np.fft.fftfreq(N)[None, :]; f = np.hypot(fx, fy)
+    m = np.exp(-(np.maximum(0, f - 1 / lo) * lo * 2.2) ** 2) * (1 - np.exp(-(f * hi) ** 2 * 1.4)); o = np.real(np.fft.ifft2(F * m)); return o / o.std()
+h = band(1.4, 3.2, 1) + 0.5 * band(3.2, 7, 2) + 0.25 * band(7, 20, 3)
+fib = np.zeros((N, N))
+for _ in range(26):   # a few long fibres, wrapped so the tile is seamless
+    x, y, a, L = r.uniform(0, N), r.uniform(0, N), r.uniform(0, np.pi), r.uniform(10, 34)
+    for t in np.linspace(-0.5, 0.5, int(L * 3)): fib[int(y + np.sin(a) * t * L) % N, int(x + np.cos(a) * t * L) % N] = 1
+h += 1.6 * G(fib, 0.5, mode="wrap")
+gy, gx = np.gradient(h); s = -(gx * -0.63 + gy * -0.78)   # lit from up and to the left
+shade = np.clip(-s / s.std(), 0, 3)                        # only the faces turned from the light darken
+m = 1 - 0.035 * shade - 0.02 * np.clip(-h / h.std(), 0, 3)
+Image.fromarray((np.clip(m, 0, 1) * 255 + 0.5).astype(np.uint8), "L").save(sys.argv[1] + "/card-grain.webp", lossless=True)
+print(round(float(m.mean()), 4), round(float(m.min()), 3))

@@ -27,7 +27,10 @@
     const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     s.id = 'fo-defs'; s.setAttribute('aria-hidden', 'true'); s.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none');
     const g = (id, stops) => '<linearGradient id="' + id + '" x1=".18" y1="0" x2=".82" y2="1">' + stops.map(([o, c]) => '<stop offset="' + o + '" stop-color="' + c + '"/>').join('') + '</linearGradient>';
-    s.innerHTML = '<defs>' + g('fo-n-face', [[0, '#9A948A'], [0.5, '#8E887E'], [1, '#857F76']]) + g('fo-n-edge', [[0, '#BFB6A5'], [0.3, '#7C766C'], [0.55, '#1E1D1B'], [1, '#0C0C0B']]) + '</defs>';
+    s.innerHTML = '<defs>' + g('fo-n-face', [[0, '#9A948A'], [0.5, '#8E887E'], [1, '#857F76']]) + g('fo-n-edge', [[0, '#BFB6A5'], [0.3, '#7C766C'], [0.55, '#1E1D1B'], [1, '#0C0C0B']]) +
+      // card grain v1: every card's face has the tooth of card stock (dev/render/folio_card_grain.py.txt), as a mask sized to the card
+      g('fo-d-edge', [[0, '#FFFEFA'], [0.45, '#F4F0E8'], [1, '#B9B2A6']]) +
+      '<mask id="fo-grain" maskContentUnits="objectBoundingBox"><image href="paper/folio/card-grain.webp" x="-.1" y="-.1" width="1.2" height="1.2" preserveAspectRatio="none"/></mask></defs>';
     document.body.appendChild(s);
   };
   defs();
@@ -70,8 +73,9 @@ uniform vec4 u_vp;
 uniform float u_expo;
 uniform float u_vnight;
 vec3 pageLight(vec2 q){
-  if (u_vnight > 0.5) { float t = length(q / u_vp.zw / vec2(1.5, 1.15)); vec3 b = vec3(0.94902, 0.9451, 0.93333); vec3 c = vec3(0.83922, 0.83137, 0.81176);
-    return t < 0.3 ? mix(vec3(1.0), b, t / 0.3) : (t < 0.7 ? mix(b, c, (t - 0.3) / 0.4) : mix(c, vec3(0.76863, 0.76078, 0.74118), min((t - 0.7) / 0.3, 1.0))); }
+  if (u_vnight > 0.5) { float t = length((q - u_vp.zw * vec2(0.24, 0.16)) / u_vp.zw / vec2(1.15, 0.75));
+    vec3 a = vec3(255., 248., 236.) / 255., b = vec3(241., 232., 218.) / 255., c = vec3(185., 177., 164.) / 255., d = vec3(124., 118., 109.) / 255., e = vec3(95., 91., 85.) / 255.;
+    return t < .22 ? mix(a, b, t / .22) : t < .5 ? mix(b, c, (t - .22) / .28) : t < .78 ? mix(c, d, (t - .5) / .28) : mix(d, e, min((t - .78) / .22, 1.)); }
   vec2 d = vec2(0.62932, 0.777146);
   return mix(vec3(1.0), vec3(0.93725, 0.92549, 0.90588), clamp((dot(q - u_vp.zw * 0.5, d) / dot(u_vp.zw, d) + 0.5 - 0.18) / 0.82, 0.0, 1.0));
 }`,
@@ -87,7 +91,11 @@ for (int i = 0; i < 8; i++) n2 += texture2D(u_mask, (pS + 2.2 * vec2(cos(float(i
 float br = clamp(u_K.y * exp(-rd / 2.9) - cut, 0., 1.) * step(sdA, 0.), bq = clamp(n2 / 5. - cut, 0., 1.) * step(sdA, 0.);
 vec3 em = vec3(1., .25, .03), go = vec3(1., .6, .15);
 seen *= mix(vec3(1.), vec3(1., .72, .4), ring * (1. - lab));
-body += (mix(em, go, br) * br * (.45 + .7 * br) + mix(em, go, bq) * bq * (.22 + .55 * bq) + em * .07 * lobe * lobe * exp(-1.5 * (thick - 1.))) * E;`
+body += (mix(em, go, br) * br * (.45 + .7 * br) + mix(em, go, bq) * bq * (.22 + .55 * bq) + em * .07 * lobe * lobe * exp(-1.5 * (thick - 1.))) * E;`,
+    // ink texture v1 (//@F7): printed ink is density, not a cut-out. A solid stays solid; its edge wanders a hair along the
+    // sheet (half-pixel cells), its body is mottled by a few percent where the film is thinner, and it thins on the fibres.
+    `float ie = ik.a * (1. - ik.a) * 4.;
+icov = clamp(icov + ie * .32 * (vnoise(p * 1.9 + 3.7) - .5) - ik.a * (.07 * (vnoise(rot(1.1) * p * .45) - .5) + .06 * fib), 0., 1.);`
   ],
   // folio live light v1: draw this frame's cards into the surface's sun and field textures. `cards` is ten floats a
   // card: x, y (css px), shape, scale, height (board units), opacity
