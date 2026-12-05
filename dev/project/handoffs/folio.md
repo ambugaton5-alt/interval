@@ -78,8 +78,11 @@ Off by default. Not yet seen by Chris on a device, and no frame time exists from
 
 Ran in the session's headless Chrome (software WebGL):
 
-- `folio`: PASS. Held 90 ms into a key change on the Modes neck, the paper beside each travelling card is darker
-  on the far side from the light by a median 21.7 of 255 by day and 7.8 by night; with the switch off, 0.
+- `folio`: PASS, four runs alike. Held 90 ms into a key change on the Modes neck, the paper away from the light of
+  each travelling card is darker than the paper toward it by a median 21.8 of 255 by day and 9.3 by night; with the
+  switch off, 0. Its first version looked only beside the card and failed once on GitHub's runner by night (a lifted
+  card's shadow lands well clear of it under the low lamp); it now looks out to 34 px, and asks again if the key
+  change arrived while the view was still settling.
 - `lit_same` against `main` at `2cf6e40`, switch off: every hash equal (Fretboard, Jam, Chords; day and night; rest,
   lit at +40 and +260 ms, released at +320 and +900 ms).
 - Fast tier, switch off: all pass except `quality`, which fails the same check on an untouched `main` (F-052);

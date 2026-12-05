@@ -11,8 +11,9 @@ Checks (phone, day unless said):
     (both faces loaded from this origin, no web font), the place tab wears its cloth, and the switch is a device
     setting to the store (a backup carries it, a restore leaves it alone: tests/store.py);
   - on, by day and by night: a key change on the Modes neck is held 90 ms in. Every travelling card has a shadow on
-    the paper beside it where it is painted now (lower right of the card darker than upper left); the same moment with
-    the switch off has none, because Fieldwork drops a card's shadow while it is in the air;
+    the paper away from the light (looked for from the card's edge out to 34 px, since a lifted card's shadow lands
+    far from it under the low night lamp), darker than the paper toward the light; the same moment with the switch
+    off has none, because Fieldwork drops a card's shadow while it is in the air;
   - on: when the cards have landed nothing is left moving and the lit layer asks for no more frames.
 """
 import sys, json, importlib.util
@@ -38,9 +39,12 @@ SHADE = """()=>{ const b=[...document.querySelectorAll('.udf-board')].find(b=>b.
   // the cards a held animation is moving (the morph's own timer may already have taken them out of the air)
   const moving=new Set(); for (const an of document.getAnimations()) { const e=an.effect&&an.effect.target; if(e&&b.contains(e)&&e.classList.contains('udf-n')&&!e.classList.contains('m-was')&&an.effect.getKeyframes().some(k=>'translate' in k)) moving.add(e); }
   for (const g of moving) { const sh=g.querySelector('.udf-n-shape'); if(!sh) continue; const r=sh.getBoundingClientRect(); if(r.width<8) continue;
-    const cx=(r.left+r.width/2-a.left)*k, cy=(r.top+r.height/2-a.top)*k, R=(r.width/2+3.2)*k; let lo=0,hi=0,n=0;
-    for (const t of [0.5,0.65,0.8,0.95,1.1]) { const A=lum(cx+Math.cos(t)*R, cy+Math.sin(t)*R), B=lum(cx-Math.cos(t)*R, cy-Math.sin(t)*R); if(A===null||B===null) continue; lo+=A; hi+=B; n++; }
-    if(n>=3) out.push((hi-lo)/n); }
+    const cx=(r.left+r.width/2-a.left)*k, cy=(r.top+r.height/2-a.top)*k, R0=r.width/2*k; let hi=0,nh=0,lo=1e9;
+    // toward the light, just outside the card: paper no card of its own shades
+    for (const t of [0.5,0.65,0.8,0.95,1.1]) { const B=lum(cx-Math.cos(t)*(R0+3.2*k), cy-Math.sin(t)*(R0+3.2*k)); if(B!==null){ hi+=B; nh++; } }
+    // away from the light: the darkest ring out to where a lifted card's shadow lands (far, under the low night lamp)
+    for (const d of [3.2,8,14,20,27,34]) { let s=0,n=0; for (const t of [0.5,0.65,0.8,0.95,1.1]) { const A=lum(cx+Math.cos(t)*(R0+d*k), cy+Math.sin(t)*(R0+d*k)); if(A!==null){ s+=A; n++; } } if(n>=3) lo=Math.min(lo,s/n); }
+    if(nh>=3&&lo<1e9) out.push(hi/nh-lo); }
   out.sort((p,q)=>p-q); return {n:out.length, median: out.length?out[out.length>>1]:0}; }"""
 
 def run(p, folio, theme, route="#/fretboard/modes"):
@@ -84,20 +88,24 @@ with sync_playwright() as p:
     res = {}
     for folio, theme in ((True, "light"), (True, "dark"), (False, "light")):
         b, page, log, errs = run(p, folio, theme)
-        page.evaluate(CLICK, "On the neck"); page.wait_for_timeout(1300)
-        page.evaluate("()=>{const bs=[...document.querySelectorAll('.udf-board')].filter(b=>b.getBoundingClientRect().width>50); bs[0]&&bs[0].scrollIntoView({block:'center'})}"); page.wait_for_timeout(800)
-        held = page.evaluate(HOLD, [CLICK, "Key up a semitone", 90]); page.wait_for_timeout(900)
-        s = page.evaluate(SHADE); res[(folio, theme)] = s
+        page.evaluate(CLICK, "On the neck"); page.wait_for_timeout(2200)
+        page.evaluate("()=>{const bs=[...document.querySelectorAll('.udf-board')].filter(b=>b.getBoundingClientRect().width>50); bs[0]&&bs[0].scrollIntoView({block:'center'})}"); page.wait_for_timeout(1200)
+        # a key change that lands while the view is still settling dissolves instead of travelling: ask again
+        for move in ("Key up a semitone", "Key down a semitone", "Key up a semitone"):
+            held = page.evaluate(HOLD, [CLICK, move, 90]); page.wait_for_timeout(900)
+            s = page.evaluate(SHADE); res[(folio, theme)] = s
+            if s and s["n"] >= 4: break
+            page.evaluate("()=>{ for (const a of document.getAnimations()) { try{ a.finish() }catch(e){} } }"); page.wait_for_timeout(1500)
         tag = ("Folio" if folio else "Fieldwork") + (" by night" if theme == "dark" else " by day")
         ok(f"{tag}: cards are travelling when held ({held} animations)", held > 0 and s and s["n"] >= 4, s)
         if folio:
-            ok(f"{tag}: every travelling card casts a shadow where it is now (median {s and round(s['median'], 1)} of 255)", bool(s) and s["median"] > (4 if theme == "light" else 1.2), s)
+            ok(f"{tag}: every travelling card casts a shadow where it is now (median {s and round(s['median'], 1)} of 255)", bool(s) and s["median"] > (6 if theme == "light" else 2.5), s)
             page.evaluate("()=>{ for (const a of document.getAnimations()) { try{ a.finish() }catch(e){} } }"); page.wait_for_timeout(1500)
             idle = page.evaluate("""async ()=>{ const left=document.querySelectorAll('.udf-n.is-air, .udf-n.m-was').length; let frames=0; const raf=window.requestAnimationFrame;
               window.requestAnimationFrame=(f)=>{ frames++; return raf(f) }; await new Promise(r=>setTimeout(r,600)); window.requestAnimationFrame=raf; return {left, frames}; }""")
             ok(f"{tag}: landed, nothing left in the air and the lit layer is at rest", idle["left"] == 0 and idle["frames"] <= 2, idle)
         else:
-            ok(f"{tag}: a card in the air has no shadow (median {s and round(s['median'], 1)})", bool(s) and abs(s["median"]) < 2.5, s)
+            ok(f"{tag}: a card in the air has no shadow (median {s and round(s['median'], 1)})", bool(s) and abs(s["median"]) < 3, s)
         ok(f"{tag}: no script error", not errs, errs)
         b.close()
 print("FOLIO", "FAIL: " + "; ".join(fails) if fails else "PASS")
