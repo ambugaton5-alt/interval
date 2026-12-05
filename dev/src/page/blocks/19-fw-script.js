@@ -1449,7 +1449,8 @@ void main(){
         // audio-rule v1: the recorded guitar, through the band engine; while it gets ready, wait for it (up to 1.5 s)
         const B = window.IntervalBand, list = [].concat(midis);
         if (B && B.note) {
-          const go = () => { if (!B.note(list[0], 0, { vel })) return false; for (let i = 1; i < list.length; i++) B.note(list[i], i * strum, { vel: vel * (1 - i * 0.04) }); return true; };
+          // strum v1: more than one note is a stroke across its strings (and waits for the recorded guitar)
+          const go = () => { if (list.length > 1 && B.strum) { const r = B.strum(list, 0, { vel, gap: strum || 0.012 }); return r === true; } if (!B.note(list[0], 0, { vel })) return false; for (let i = 1; i < list.length; i++) B.note(list[i], i * strum, { vel: vel * (1 - i * 0.04) }); return true; };
           try { B.unlock && B.unlock(); } catch (e) {}
           if (go()) return;
           let tries = 0; const t = setInterval(() => { let ok = false; try { ok = go(); } catch (e) {} if (ok || ++tries > 30) clearInterval(t); }, 50);

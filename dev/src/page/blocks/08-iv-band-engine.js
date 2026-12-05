@@ -1800,7 +1800,7 @@ class BandProcessor extends BaseProcessor {
           } else if (ri) {
             const amped = !!AMPS[this.voices.gtr]; // a DI recording: the amp and cabinet do the rest
             const dbl = e.inst === 'gtr2' || this.frame - (this.gtr2At ?? -1e9) < 4 * SR;
-            const v = this.playInst(ri, e.n, e.v * (1 - (e.mute || 0) * 0.25), { s: e.str != null ? e.str : e.s, pan: amped ? 0 : e.inst === 'gtr2' ? 0.72 : dbl ? -0.72 : -0.28, dark: (e.mute || 0) > 0.3 });
+            const v = this.playInst(ri, e.n, e.v * (1 - (e.mute || 0) * 0.25), { s: e.str != null ? e.str : e.s, pan: amped ? 0 : e.inst === 'gtr2' ? 0.72 : dbl ? -0.72 : -0.28, dark: (e.mute || 0) > 0.3, gain: amped ? 1 : e.g || 1 /* strum v1: a stroke's level; into an amp it would be drive */ });
             if (v) { v.target = e.inst; v.mono = amped; if (e.mute) v.release((amped ? 35 : 50) + (1 - e.mute) * 220); slots[e.s] = v; }
           } else if (zone) {
             const v = this.alloc(this.sampleVoices);

@@ -93,6 +93,27 @@ def split():
     print(f"split: {n} blocks, {len(fonts)} fonts -> {os.path.relpath(SRC, ROOT)}")
 
 
+_GLSL = re.compile(r"`([^`$]*)`", re.S)
+
+
+def strip_glsl(src):
+    """Shader text is a template string, which esbuild leaves alone: its comments and indentation were shipped to every
+    visitor (7.7 KB of comments in the lit layer, 4 Dec 2026). GLSL has no string literals, so inside a shader `//`
+    always starts a comment. Only strings that are plainly shaders (a main(), gl_FragColor or a precision line) and hold no `$` are
+    touched; line breaks stay (the preprocessor needs them)."""
+    def one(m):
+        t = m.group(1)
+        if not ("void main" in t or "gl_FragColor" in t or re.search(r"precision (high|medium|low)p ", t)):
+            return m.group(0)
+        out = []
+        for line in t.split("\n"):
+            line = re.sub(r"//.*$", "", line).strip()
+            if line:
+                out.append(line)
+        return "`\n" + "\n".join(out) + "\n`"
+    return _GLSL.sub(one, src)
+
+
 def esbuild(text, loader, flags):
     r = subprocess.run([ESBUILD, f"--loader={loader}", *flags], input=text.encode(), capture_output=True)
     if r.returncode:
@@ -164,7 +185,7 @@ def render():
         if b["name"] == BAND_BLOCK:
             src = band_text(src)[0]
         if mode == "minify-js":
-            src = esbuild(src, "js", ["--minify-whitespace", "--charset=utf8"])
+            src = esbuild(strip_glsl(src), "js", ["--minify-whitespace", "--charset=utf8"])
         elif mode == "minify-css":
             src = esbuild(src, "css", ["--minify-whitespace", "--charset=utf8"])
         elif mode == "engine-string":

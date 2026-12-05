@@ -477,7 +477,7 @@ window.IVPX = function (h) {
     async ready() {
       for (let i = 0; i < 45; i++) {
         const B = this.band();
-        if (B) { let ok = false; try { ok = B.drum('click', 0.05, 0.0001); } catch {} if (ok) { this.mode = 'band'; return 'band'; } }
+        if (B) { let ok = false; try { ok = B.drum('click', 0.05, 0.0001); } catch {} if (ok) { this.mode = 'band'; try { if (B.strumReady) await Promise.race([B.strumReady(), sleep(4000)]); } catch {} return 'band'; } }
         await sleep(60);
       }
       this.mode = this.own ? 'own' : null;
@@ -512,8 +512,12 @@ window.IVPX = function (h) {
       }
       this.synth(T, 440 * Math.pow(2, (midi - 69) / 12), dur, vel * 0.35, 'triangle'); // only when the band engine cannot run at all
     },
-    strum(midis, T, { vel = 0.6, gap = 0.018, down = true } = {}) {
-      const m = [...midis].sort((x, y) => (down ? x - y : y - x));
+    // strum v1 (4 Dec 2026): a stroke is the band's strum (named strings, struck again, damped on a new chord), not a
+    // loop of single notes; `top` is how many of the highest strings an up-stroke catches. A stroke that arrives while
+    // the recorded guitar is still loading is let go: ready() waits for it, so that is the first second at most.
+    strum(midis, T, { vel = 0.6, gap = 0.018, down = true, top = 0, mute = 0 } = {}) {
+      if (this.mode === 'band') { try { const B = this.band(); if (B.strum) { const r = B.strum(midis, this.delay(T), { vel, gap, down, top, mute }); if (r) return; } } catch {} }
+      let m = [...midis].sort((x, y) => (down ? x - y : y - x)); if (!down && top > 0 && m.length > top) m = m.slice(0, top);
       m.forEach((n, i) => this.pluck(n, T + i * gap, vel * (1 - i * 0.04)));
     },
     ownT(T) { const c = this.own; return this.mode === 'band' && this.band() ? c.currentTime + Math.max(0, T - this.now()) : T; },
@@ -815,7 +819,7 @@ window.IVPX = function (h) {
     const sound = (c, fig) => {
       Clock.unlock();
       if (!Clock.mode) Clock.mode = Clock.band() ? 'band' : 'own';
-      Clock.strum(c.midis.map((m) => m + capo), Clock.now() + 0.02, { vel: 0.55 });
+      Clock.strum(c.midis.map((m) => m + capo), Clock.now() + 0.02, { vel: 0.7 });
       const lat = (window.IntervalFeel && window.IntervalFeel.lastLatency) || 0;
       setTimeout(() => { try { window.IntervalLight && window.IntervalLight.strumChart(fig, false); } catch {} }, 20 + lat * 1000);
     };
@@ -917,6 +921,10 @@ window.IVPX = function (h) {
   }
   /** An up-stroke catches the top strings: the top four of a six-string chord, every string of a smaller one. */
   const upNotes = (midis) => { const s = [...midis].sort((x, y) => x - y); return s.length >= 5 ? s.slice(-4) : s; };
+  const upTop = (midis) => (midis.length >= 5 ? 4 : 0);
+  /** How hard a stroke is played: an accent is a real step up (about 3 dB and a brighter layer), an up-stroke a little
+   *  under a down. The old figures (0.32 to 0.62) all sat in the guitar's softest recorded layer. Chosen unheard. */
+  const strokeVel = (up, acc) => (up ? (acc ? 0.74 : 0.54) : (acc ? 0.9 : 0.66));
   /** One bar of the pattern under the beat rail: an arrow per slot, the count under it. Editable for Your own. */
   function strumLane(P, { edit = false, onEdit = null } = {}) {
     const sub = P.grid / 4;
@@ -1099,15 +1107,15 @@ window.IVPX = function (h) {
         // the click steps back when Interval strums, so the strum is what you lock to
         Clock.tick(T, change, P.id === 'off' ? (change ? 0.9 : 0.5) : (change ? 0.7 : 0.36));
         if (P.id === 'change') {
-          if (change) { Clock.strum(midis, T, { vel: 0.5 }); hits.push({ T, si: -1, hit: true, idx, vel: 0.75 }); }
+          if (change) { Clock.strum(midis, T, { vel: 0.72 }); hits.push({ T, si: -1, hit: true, idx, vel: 0.75 }); }
         } else if (P.grid) {
           const sub = P.grid / 4;
           for (let k = 0; k < sub; k++) {
             const si = beat * sub + k, c = P.cells[si] || '.', Tk = T + (k * spb) / sub;
             if (c === '.') { hits.push({ T: Tk, si, grid: P.grid, hit: false }); continue; }
             const up = /u/i.test(c), acc = c !== c.toLowerCase();
-            const vel = up ? (acc ? 0.46 : 0.32) : (acc ? 0.62 : 0.45);
-            Clock.strum(up ? upNotes(midis) : midis, Tk, { vel, gap: Math.min(0.016, (spb / sub) * 0.12), down: !up });
+            const vel = strokeVel(up, acc);
+            Clock.strum(midis, Tk, { vel, gap: Math.min(0.016, (spb / sub) * 0.12), down: !up, top: up ? upTop(midis) : 0 });
             hits.push({ T: Tk, si, grid: P.grid, hit: true, up, acc, idx, vel });
           }
         }
@@ -1868,8 +1876,8 @@ window.IVPX = function (h) {
         if (!withYou || c === '.') continue;
         const up = /u/i.test(c), acc = c !== c.toLowerCase(), push = P.push && si === B.grid - 1;
         const m = (push ? nx : ch).midis.map((x) => x + capo);
-        const vel = up ? (acc ? 0.5 : 0.32) : (acc ? 0.64 : 0.46);
-        Clock.strum(up ? upNotes(m) : m, Tk, { vel, gap: Math.min(0.016, (spb / sub) * 0.12), down: !up });
+        const vel = strokeVel(up, acc);
+        Clock.strum(m, Tk, { vel, gap: Math.min(0.016, (spb / sub) * 0.12), down: !up, top: up ? upTop(m) : 0 });
       }
       if (marks.length > 160) marks.splice(0, marks.length - 160);
       return T + spb;
@@ -1971,7 +1979,7 @@ window.IVPX = function (h) {
     bar.forEach((cell, b) => {
       const v = HR_CELLS[cell], T = start + b * spb;
       Clock.tick(T, b % 4 === 0, 0.32);
-      v.forEach((on, k) => { if (on) Clock.strum(m, T + (k / v.length) * spb, { vel: k ? 0.42 : 0.5, gap: 0.006, down: true }); });
+      v.forEach((on, k) => { if (on) Clock.strum(m, T + (k / v.length) * spb, { vel: k ? 0.6 : 0.72, gap: 0.006, down: true }); });
     });
     const run = st.run;
     if (run && run.kind === 'hear') { run.until = start + bar.length * spb; }

@@ -777,7 +777,21 @@ function To(t) {
       q.start(C),
       q.stop(C + L + 0.6));
   }
-  function m(k, T, C, { strum: L = 0.014, dur: _ = 1.6, vel: q = 0.7, down: ee = !0 } = {}) {
+  function m(k, T, C, { strum: L = 0.014, dur: _ = 1.6, vel: q = 0.7, down: ee = !0, top: tp = 0, mute: mu = 0 } = {}) {
+    // strum v1: a chord is one stroke across named strings (IntervalBand.strum), not six separate notes. While the
+    // recorded guitar is still arriving ('wait') the stroke is tried again for a second and a half, as a tapped note is
+    let B = window.IntervalBand;
+    if (B && B.strum) {
+      let go = () => B.strum(T, Math.max(0, C - e.currentTime), { vel: q, gap: L, down: ee, top: tp, mute: mu }),
+        r = go();
+      if (r === "wait") {
+        let n = 0,
+          t = setInterval(() => {
+            (go() !== "wait" || ++n > 25) && clearInterval(t);
+          }, 60);
+      }
+      if (r) return;
+    }
     (ee ? [...T].sort((D, V) => D - V) : [...T].sort((D, V) => V - D)).forEach((D, V) =>
       u(k, D, C + V * L, { dur: _, vel: q * (1 - V * 0.04) }),
     );
@@ -977,7 +991,7 @@ function To(t) {
             Ee = ee + ce;
           for (let J of k.steps(_, q) || [])
             (J.drum && y(T, J.drum, Ee, J.vel ?? 0.8),
-              J.midis && m(T, J.midis, Ee, { dur: J.dur ?? V * C * 1.8, vel: J.vel ?? 0.6, down: J.down ?? !0 }),
+              J.midis && m(T, J.midis, Ee, { dur: J.dur ?? V * C * 1.8, vel: J.vel ?? 0.6, down: J.down ?? !0, top: J.top || 0, mute: J.mute || 0 }),
               J.midi !== void 0 && u(T, J.midi, Ee, { dur: J.dur ?? V * C, vel: J.vel ?? 0.7 }),
               (J.midis || J.midi !== void 0) &&
                 x(Ee, () =>
