@@ -79,3 +79,8 @@ html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-fretboard]:not(#cp)
 html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-library]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#D6C8C0}
 html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-practice]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#C8D2C6}
 html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-jam]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#D4CEC2}
+
+/* ------------------------------------------------------------------ lit objects v1: by night a silent card is a card under a low lamp, not a
+   light of its own, so a sounding one (blocks/19-fw-script.js, lit objects v1) can be three times brighter. Set on the shape itself:
+   the card's stock dims, and the ink of labels, strings and frets (the same token elsewhere) does not. Labels stay 4.5:1 on these. */
+html[data-folio] .iv[data-theme=dark] .udf-board.ivl-lit .udf-n-shape:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--udf-ink:#898781;--udf-tonic:#D2583C}

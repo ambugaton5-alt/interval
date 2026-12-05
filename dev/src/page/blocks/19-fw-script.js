@@ -716,7 +716,7 @@
   // of the paper, its edge receding until nothing is shaded.
   const LIVE_FS = `precision highp float;
 varying vec2 v_p; varying vec4 v_c; varying vec4 v_h;
-uniform float u_mode; uniform vec2 u_ko; uniform float u_trans;
+uniform float u_mode; uniform vec2 u_ko;
 float sdBox(vec2 q, vec2 b, float r){ vec2 d = abs(q) - b + vec2(r); return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
 float sdShape(vec2 q, float t, float s){
   q /= s; float d;
@@ -732,7 +732,7 @@ void main(){
   if (u_mode < 0.5) {
     float w = 0.5 + h * 0.55;
     float occ = (1.0 - smoothstep(-w, w, sdShape(q + u_ko * h, v_c.z, v_c.w))) * al;
-    gl_FragColor = vec4(mix(vec3(1.0), v_h.yzw * u_trans, occ), 1.0);
+    gl_FragColor = vec4(vec3(1.0 - occ), 1.0);
   } else {
     float d = sdShape(q, v_c.z, v_c.w) + (1.0 - al) * 16.0;
     gl_FragColor = vec4(vec3(clamp((d + 8.0) / 32.0, 0.0, 1.0)), 1.0);
@@ -1138,6 +1138,11 @@ if (float(j) < u_n) {
 
 
   // marker glass v2: one sounding card at a time, opaque over the whole card, its label printed from the mask
+  // lit objects v1 (Folio, under LIVE): u_tg carries the label's own ink (xyz, linear) and the lit face's luminance (w; 0: off).
+  // heat(t, hue) is the colour of a lamp of luminance t in a stock's hue: the hue scaled while it fits, then burned (the
+  // strongest channel full, the others rising in turn, blue following green's fourth power, so plain stock goes ember,
+  // orange, gold, warm white and never yellow). The face is that, hotter over the lamp and denser at the die-cut edge and
+  // in the sheet's flocs; it rises with the note (full from a held note's level) and cools back into the card's own colour.
   const GLASS = COMMON + `
 uniform vec2 u_res;
 uniform float u_dpr;
@@ -1151,6 +1156,15 @@ uniform vec4 u_Fc;  // the card's own fill (linear)
 uniform vec4 u_Ic;  // the label's ink (linear); w: the face's luminance limit (light label) or floor (dark label)
 uniform vec4 u_K;   // stencil light v1: x half the outline stroke (css px), y 1 = a light outline, z 1 = dark card lit through its cuts, w 1 = outline painted under the fill
 uniform float u_night;
+#ifdef LIVE
+uniform vec4 u_tg;
+vec3 heat(float t, vec3 h){
+vec3 W = vec3(.2126, .7152, .0722), y = h; float l = dot(h, W), a = 1., b = 64.;
+if (t <= l) return h * (t / l);
+for (int i = 0; i < 9; i++) { float k = .5 * (a + b); y = min(h * k, 1.); y.b = max(y.b, y.g * y.g * y.g * y.g); if (dot(y, W) > t) b = k; else a = k; }
+return y;
+}
+#endif
 // light transmission v1: the sheet's formation contrast, how much denser a die-cut edge is, the dye depth of a
 // neutral dark stock, and the hot spot's exposure by day and by night
 const float TR_FLOC = 0.32;
@@ -1310,6 +1324,13 @@ void main(){
     lit = mix(body, seen, cut);
     rest = mix(u_Fc.rgb, u_Ic.rgb, cut);
   }
+#ifdef LIVE
+if (u_tg.w > 0.) {
+float w = min(1., (1. - exp(-3.5 * E)) / .93);
+lit = mix(mix(u_Fc.rgb, heat(u_tg.w * mix(1., lobe / .573, .45) * exp(-.45 * (thick - 1.)), mix(Tc / max(pk, 1e-4), vec3(1., .25, .02), neutral)), w), mix(u_tg.rgb, vec3(.004), w), lab);
+rest = mix(u_Fc.rgb, u_tg.rgb, lab);
+}
+#endif
   // marker states v1: the face fades with its light, so the drawn card (its rim, its current state) shows through as it dies
   float hand = smoothstep(0.0, 0.12, E);
   vec3 col = mix(rest, lit, hand);
@@ -1570,7 +1591,7 @@ void main(){
         };
         const prog = (fs, names) => { try { return prog1(head(lite) + fs, names); } catch (e) { if (lite) throw e; console.warn('[interval lit] full shader failed, using lite:', e && e.message); lite = true; return prog1(head(true) + fs, names); } };
         const shared = ['u_res', 'u_dpr', 'u_size', 'u_unit', 'u_mask', 'u_sdf', 'u_L', 'u_T', 'u_C', 'u_G', 'u_F', 'u_glow', 'u_amb', 'u_n', 'u_occl', 'u_nlift'];
-        P = { glass: (() => { try { return prog1(head(false) + GLASS, ['u_res', 'u_dpr', 'u_unit', 'u_mask', 'u_paper', 'u_P', 'u_S', 'u_Gc', 'u_Fc', 'u_Ic', 'u_K', 'u_night']); } catch (e) { console.warn('[interval lit] glass off:', e && e.message); return null; } })(), pre: prog1(PRE, ['u_dpr']), under: prog(UNDER, shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_R', 'u_RC', 'u_rn', 'u_ink', 'u_D', 'u_Dd', 'u_sun', 'u_live', 'u_vp', 'u_expo', 'u_vnight'])), over: prog(OVER, shared.concat(['u_mode', 'u_onight', 'u_route', 'u_paper'])) };
+        P = { glass: (() => { try { return prog1(head(false) + GLASS, ['u_res', 'u_dpr', 'u_unit', 'u_mask', 'u_paper', 'u_P', 'u_S', 'u_Gc', 'u_Fc', 'u_Ic', 'u_K', 'u_night', 'u_tg']); } catch (e) { console.warn('[interval lit] glass off:', e && e.message); return null; } })(), pre: prog1(PRE, ['u_dpr']), under: prog(UNDER, shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_R', 'u_RC', 'u_rn', 'u_ink', 'u_D', 'u_Dd', 'u_sun', 'u_live', 'u_vp', 'u_expo', 'u_vnight'])), over: prog(OVER, shared.concat(['u_mode', 'u_onight', 'u_route', 'u_paper'])) };
         const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
         gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -1582,7 +1603,7 @@ void main(){
           gl.attachShader(p, sh(gl.VERTEX_SHADER, LIVE_VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, LIVE_FS));
           gl.bindAttribLocation(p, 0, 'a_pos'); gl.bindAttribLocation(p, 1, 'a_c'); gl.bindAttribLocation(p, 2, 'a_h'); gl.linkProgram(p);
           if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link');
-          const u = {}; ['u_wh', 'u_mode', 'u_ko', 'u_trans'].forEach((n) => { u[n] = gl.getUniformLocation(p, n); });
+          const u = {}; ['u_wh', 'u_mode', 'u_ko'].forEach((n) => { u[n] = gl.getUniformLocation(p, n); });
           P.live = { p, u, min: mm.MIN_EXT, buf: gl.createBuffer(), white: tex() };
           gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, P.live.white);
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255])); setp();
@@ -1670,7 +1691,6 @@ void main(){
       gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 40, 8);
       gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 40, 24);
       gl.uniform2f(L.u.u_wh, s.W * un, s.H * un); gl.uniform2f(L.u.u_ko, ko[0], ko[1]);
-      gl.uniform1f(L.u.u_trans, 0);
       gl.bindFramebuffer(gl.FRAMEBUFFER, P.fb); gl.disable(gl.SCISSOR_TEST);
       gl.enable(gl.BLEND); gl.blendEquation(L.min); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(1, 1, 1, 1);
       ['tSun', 'tField'].forEach((k, i) => {
@@ -1688,7 +1708,8 @@ void main(){
       const u = p.u, unit = s.unit;
       gl.uniform2f(u.u_res, s.cw, s.ch); gl.uniform1f(u.u_dpr, s.dpr); gl.uniform2f(u.u_size, s.W, s.H); gl.uniform1f(u.u_unit, unit);
       gl.uniform1i(u.u_mask, 0); gl.uniform1i(u.u_sdf, 1);
-      gl.uniform1f(u.u_glow, (s.night ? 0.95 : 0.8) * (s.night ? s.gainNight : s.gainDay)); gl.uniform1f(u.u_amb, s.night ? 0.16 : 0.38);
+      gl.uniform1f(u.u_glow, (s.night ? 0.95 : 0.8) * (s.night ? s.gainNight : s.gainDay) * (s.sheetWant && !s.night ? 0.4 : 1)); // lit objects v1 (Folio): by day the lit face carries the note, so its pool is a close halo, not a wash across the strings
+      gl.uniform1f(u.u_amb, s.night ? 0.16 : 0.38);
       gl.uniform1f(u.u_occl, s.occl); gl.uniform1f(u.u_n, act.length);
       gl.uniform1f(u.u_nlift, act.reduce((n, a) => n + (Math.fround(a.lift) >= 1.5 && a.k.type < 4.5 ? 1 : 0), 0)); // paper cutouts v1: only cards lift
       const L = new Float32Array(NL * 4), T = new Float32Array(NL * 4), C = new Float32Array(NL * 3), G = new Float32Array(NL * 4), F = new Float32Array(NL * 4);
@@ -1733,7 +1754,7 @@ void main(){
         const bx = Math.max(0, Math.floor((k.x - r) * d)), by = Math.max(0, Math.floor((k.y - r) * d));
         const bw = Math.min(s.cw, Math.ceil((k.x + r) * d)) - bx, bh = Math.min(s.ch, Math.ceil((k.y + r) * d)) - by;
         if (bw <= 0 || bh <= 0) continue;
-        const ink = (k.ink || (s.night ? [236, 229, 214] : [29, 36, 51])).map((v) => Math.pow(v / 255, 2.2));
+        const ink = (k.ink || (s.night ? [236, 229, 214] : [29, 36, 51])).map((v) => Math.pow(v / 255, 2.2)), ink0 = ink.slice();
         let inkL = ink[0] * W3[0] + ink[1] * W3[1] + ink[2] * W3[2], light = inkL > 0.35;
         // a light label on a card that is itself light (a sounding quiet card turns amber) would be outshone:
         // opaque print over a lamp reads as a silhouette, so it prints dark instead of dimming the light
@@ -1741,14 +1762,26 @@ void main(){
         if (light && fillL > 0.2) { ink[0] = 0.026; ink[1] = 0.019; ink[2] = 0.012; inkL = 0.02; light = false; }
         // 3:1 for bold labels: a light label caps the face's luminance, a dark one floors it
         let lim = light ? Math.max(0.12, (inkL + 0.05) / 3.0 - 0.05) : Math.min(0.6, (inkL + 0.05) * 3.4 - 0.05);
+        // lit objects v1 (Folio): a sounding card is a lamp, read against a silent one at 3:1 or better whatever its
+        // stock, with its label printed dark at 4.5:1. The face's luminance is set, not left to what the stock passes:
+        // three and a quarter times the silent card's (never dimmer than an ember: 0.45 by day, 0.30 by night); a pale
+        // card cannot be that much brighter, so its lamp is the same step darker, a deep ember. heat() gives the
+        // colour: ember, orange, gold, then warm white as it burns; a coloured card keeps its dye's hue on the way.
+        let tgt = 0;
+        if (FOLIO) {
+          const sl = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)), Ls = k.fill.reduce((t, v, q) => t + sl(v / 255) * W3[q], 0), up = 3.25 * (Ls + 0.05) - 0.05;
+          tgt = up <= 0.95 ? Math.max(up, s.night ? 0.30 : 0.45) : Math.max(0.2, (Ls + 0.05) / 3.25 - 0.05);
+          light = false; lim = 0;
+        }
         gl.uniform4f(u.u_P, k.x * s.unit, (s.H - k.y) * s.unit, a.I, sw);
         gl.uniform4f(u.u_S, k.type, k.M / s.mMed, (k.sw || 0) / 2 + 0.6, light ? 1 : 0);
+        if (u.u_tg) gl.uniform4f(u.u_tg, ink0[0], ink0[1], ink0[2], tgt);
         gl.uniform4f(u.u_Gc, gc.c[0], gc.c[1], gc.c[2], gc.pass);
         gl.uniform4f(u.u_Fc, gc.lin[0], gc.lin[1], gc.lin[2], 0);
-        gl.uniform4f(u.u_Ic, ink[0], ink[1], ink[2], light ? lim : Math.min(0.6, (inkL + 0.05) * 3.4 - 0.05));
+        gl.uniform4f(u.u_Ic, ink[0], ink[1], ink[2], light ? lim : (tgt ? 0 : Math.min(0.6, (inkL + 0.05) * 3.4 - 0.05)));
         // stencil light v1: a dark plain card with a light label is opaque and lit through its cuts (label, light outline)
         const fl = gc.lin, fMx = Math.max(fl[0], fl[1], fl[2]), fMn = Math.min(fl[0], fl[1], fl[2]);
-        const stencil = light && fMx < 0.08 && (fMx - fMn) / (fMx + 0.02) < 0.3;
+        const stencil = !tgt && light && fMx < 0.08 && (fMx - fMn) / (fMx + 0.02) < 0.3;
         const skL = k.skc ? k.skc.map((v) => Math.pow(v / 255, 2.2)).reduce((t, v, q) => t + v * W3[q], 0) : 0;
         gl.uniform4f(u.u_K, (k.sw || 0) / 2, skL > 0.35 && (k.sw || 0) > 0.3 ? 1 : 0, stencil ? 1 : 0, k.po ? 1 : 0);
         gl.scissor(bx, s.ch - by - bh, bw, bh); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -1961,10 +1994,9 @@ void main(){
           x = r.left + r.width / 2 - ar.left; y = r.top + r.height / 2 - ar.top; sc = Math.max(0.05, r.width / k.w0);
           al = (parseFloat(getComputedStyle(k.el).opacity) || 0) * (parseFloat(getComputedStyle(k.shapeEl).opacity) || 0) / (k.a0 > 0.05 ? k.a0 : 1);
         }
-        const o = n * 10, f = k.fill || [236, 228, 214];
+        const o = n * 10;
         out[o] = x; out[o + 1] = y; out[o + 2] = k.type; out[o + 3] = sc * k.M / (this.mMed || k.M || 1);
         out[o + 4] = TH_CARD + Math.max(0, sc - 1) * LIVE_LIFT; out[o + 5] = Math.min(1, al);
-        for (let q = 0; q < 3; q++) out[o + 6 + q] = Math.pow(f[q] / 255, 2.2);
         n++;
       }
       const sig = n + '|' + this.W + 'x' + this.H + '|' + (this.night ? 'n' : 'd'), was = this.livePrev;
@@ -2058,7 +2090,7 @@ void main(){
       const now = performance.now();
       if (!(now - (this.sheetAt || -1e9) < 1500)) {
         this.sheetAt = now; let ok = true, e = this.host.parentElement, iv = null;
-        for (; e; e = e.parentElement) { if (e.classList.contains('iv')) { iv = e; break; } const c = getComputedStyle(e); if ((c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent') || c.backgroundImage !== 'none') { ok = false; break; } }
+        for (; e; e = e.parentElement) { if (e.classList.contains('iv')) { iv = e; break; } const c = getComputedStyle(e); if (c.backgroundColor !== 'rgba(0, 0, 0, 0)' || c.backgroundImage !== 'none') { ok = false; break; } }
         this.sheetIv = ok ? iv : null; if (!!this.sheetIv !== !!this.sheet) { this.sheet = !!this.sheetIv; this.valid = null; }
       }
       if (!this.sheet) return;

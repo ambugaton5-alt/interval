@@ -2,6 +2,32 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · Folio v2 step 3, first part: a sounding card is a lamp you can read
+
+Chris's first complaint, now with a number on it: by day a sounding chord tone was 1.0:1 against a silent one (the
+same black card with an orange rim), 1.17:1 by night. Folio only; Fieldwork is untouched.
+
+- **The lit face's luminance is set, not left to what the stock passes** (`glassPass`, `heat()` in `GLASS`). Three and
+  a quarter times the silent card's, never dimmer than an ember (0.45 by day, 0.30 by night). A pale card cannot be
+  three times brighter, so its lamp is the same step darker: a deep ember. The colour is one scale of heat: ember,
+  orange, gold, warm white; a dyed card keeps its hue on the way. Hotter over the lamp, denser at the die-cut edge
+  and in the sheet's flocs. It rises with the note and cools back into the card's own colour.
+- **The label on a lit face prints dark**, always: opaque print over a lamp is a silhouette. The dark card "lit
+  through its cuts" (stencil light) is not used in Folio.
+- **By night a silent card is a card under a low lamp** (`folio.css`, set on the shape so ink elsewhere keeps its
+  token): the cream stock comes down to #898781 and the home note's to #D2583C, labels still 4.5:1 or better. That
+  is what lets a sounding card be three times brighter than its neighbours, and it ends the cards glowing on a dark
+  sheet at rest. Interval-coloured cards (`--udf-a`, `--udf-b`) are not yet dimmed.
+- **By day the pool is a close halo** (the lamp's glow on the paper at 0.4 of Fieldwork's on a Folio neck): the face
+  carries the note now, so the paper no longer needs a wash across the strings to say so.
+- Measured (`dev/render/marks_measure.py.txt`, Jam; and `folio`, Fretboard): sounding against silent by day 7.75:1
+  scale note, 3.1 to 3.4:1 home note, 3.21:1 "also fits"; by night 3.25, 3.15 to 3.37, 4.16. Label on a lit face
+  4.67:1 at worst ("also fits" by day), on a silent face 4.64:1 at worst. Fieldwork's 1.0:1 is the test's control.
+- Bytes: +0.8 KB after trimming (the dead transmission uniform and per-card colour of live light v1 went; the
+  Settings note is shorter). Under the ceilings by 11 bytes on the Fretboard.
+- Not done in this part: the gesture work (springs, a morph that turns round), contact shadow and card edge, the
+  pool's measure (the tool's pool and shadow figures are still rough), interval-coloured cards by night.
+
 ## 5 Dec 2026 · Folio v2 step 2: one surface. The neck is a strip of the desk's own stock
 
 Chris picked B from the stills ("You're right about b"): the neck on a strip of the same card, seen through a window

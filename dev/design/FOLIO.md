@@ -141,3 +141,13 @@ changes, and copy the night exposure it prints into `SHEET_NIGHT`). The page's w
 `folio.css` and `pageLight()` in `blocks/19-fw-script.js`: one gradient, written twice, changed together. The Desk
 sheet row of the table above is superseded: no rag tile, no glazing-bar band. A neck is a strip of the desk when no
 ancestor up to `.iv` paints a background; a neck on a card keeps the card's stock and its own light.
+
+
+## Lit objects (folio-5)
+
+A sounding card is a lamp, and it must read: 3:1 or better against a silent card of the same kind, label 4.5:1, by
+day and by night (`folio` checks it). The rule that gets there: the lit face's luminance is 3.25 times the silent
+face's, with a floor (0.45 day, 0.30 night); where that would pass 0.95 the lamp is the same ratio darker instead.
+Colour follows heat: ember, orange, gold, warm white, in the stock's own hue if it is dyed. Labels on a lit face
+are dark. By night silent cards sit under the low lamp (dimmed stock), so the ratio is reachable at all. In
+daylight a lamp reads by colour, at night by brightness; a pale card by day therefore lights darker than it rests.
