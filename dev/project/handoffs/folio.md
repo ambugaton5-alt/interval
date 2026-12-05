@@ -49,6 +49,20 @@ The plan he agreed to, in order, each step shown to him side by side before it m
    change, enter, leave) frame by frame in both looks and measure it before changing it: delay to first frame, how far
    the card trails the finger, whether a gesture can be interrupted and turned round, whether speed carries over on
    release, and how far light and shadow trail the card on each frame. Research first, then one gesture at a time.
+   **Research read for it, 5 Dec** (sources: Apple, "Designing Fluid Interfaces", WWDC 2018 session 803; Material 3
+   Expressive motion physics; MDN and the W3C Pointer Events Level 3 notes on `getCoalescedEvents` and
+   `getPredictedEvents`). What it says, and where Interval stands:
+   - Respond at once, and let every motion be interrupted and turned round mid-flight. Interval's key-change morph is
+     a fixed-length script animation ended by a timer: a second key change during it dissolves instead of travelling.
+   - Springs (damping and response), not durations, and a release carries the finger's speed into the spring. The
+     bend's spring back is a 340 ms CSS transition: it can be caught, but it starts from rest whatever the finger did.
+   - Two families of spring: one for place and size, which may overshoot a little; one for opacity and colour, which
+     never does. Interval uses one set of curves for both.
+   - Pointer moves arrive once a frame; the browser's coalesced and predicted points can cut the felt lag of a drag.
+     The bend reads one point a frame, and the light and shadow read the card a frame after that.
+   So the order for the work: (a) film and measure each gesture as section 0 step 3 says; (b) one small closed-form
+   spring used for every card movement, started with the gesture's speed; (c) the morph retargets instead of
+   restarting; (d) light and shadow computed from the same value that moves the card, not read back from the page.
 4. **Raised controls**: new shadow renders only if they beat the canon's side by side.
 5. **Type and cloth tabs**: kept or cut by his eye, one comparison each.
 
