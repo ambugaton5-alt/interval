@@ -121,6 +121,13 @@ with sync_playwright() as p:
       const x=c.getContext('2d'), cx=(r.left+r.width/2-a.left)*k, cy=(r.top+r.height/2-a.top)*k; let reach=0;
       for(let d=0; d<r.width*k; d++){ const px=x.getImageData(Math.round(cx+d),Math.round(cy),1,1).data; if(px[3]>128) reach=d; else if(d>4) break; } return {face: reach*2/k, card: r.width}; }""")
     ok("on: a sounding card's lit face covers the card, measured again mid-swell", bool(cov) and cov["face"] >= cov["card"] - 0.5, cov)
+    # folio-3: a bent note takes its light with it (gesture.js bends by an inline translate, then asks for a measure)
+    page.evaluate("()=>{ window.__g.style.translate='0px 12px'; window.IntervalLit.rebuild(); }"); page.wait_for_timeout(1000)
+    off = page.evaluate("""()=>{ const g=window.__g, b=g.closest('.udf-board'), c=b.querySelector('canvas.ivl-glass'); const a=c.getBoundingClientRect(), k=c.width/a.width, r=g.querySelector('.udf-n-shape').getBoundingClientRect();
+      const x=c.getContext('2d'), cx=Math.round((r.left+r.width/2-a.left)*k), cy=(r.top+r.height/2-a.top)*k; let up=0, dn=0;
+      for(let d=0; d<80*k; d++){ if(x.getImageData(cx,Math.round(cy-d),1,1).data[3]>128) up=d; else break; }
+      for(let d=0; d<80*k; d++){ if(x.getImageData(cx,Math.round(cy+d),1,1).data[3]>128) dn=d; else break; } return {up: up/k, down: dn/k}; }""")
+    ok("on: a bent note's lit face is centred on the card where it is now", bool(off) and off["up"] > 6 and abs(off["up"] - off["down"]) <= 2.5, off)
     b.close()
 print("FOLIO", "FAIL: " + "; ".join(fails) if fails else "PASS")
 sys.exit(1 if fails else 0)

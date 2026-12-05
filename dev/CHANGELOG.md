@@ -2,6 +2,24 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · Folio v1.2: a bent note takes its light with it, and night's leather is gone
+
+Chris, on his phone with folio-2: "Here's one being bent-it duplicates and then the old note slowly fades away", and
+"Night mode especially looks terrible again, like it's made of a bad pleather render". Both were Folio's own.
+
+- **A bent note left its lit face behind** (`Board.measure`). Live necks measured every card where it rests, so a card a
+  finger had pushed sideways kept its light at the fret and showed twice. Now only a card in a morph (`is-air`, `m-in`,
+  `udf-enter`, `m-was`, or carrying a script animation) is measured at rest; any other card is measured as painted,
+  exactly as Fieldwork does, so bends, presses and swells are Fieldwork's. `sc0` follows the same rule.
+- **Night's papers withdrawn** (`folio.css`). The rag and bristol night tiles under a raking lamp read as leather on a
+  phone. Folio's night now uses the canon's paper and window light; type and cloth tabs are untouched (step 5).
+- Proof: `folio` gains "a bent note's lit face is centred on the card where it is now" (fails on folio-2: 29 px above,
+  4.5 below; passes here); travelling shadows unchanged (day median 21.8, night 12.7 of 255); night Fretboard side by
+  side with Fieldwork differs only in type and the place tab. `IV_FOLIO=1` press, morph, marker_states, even_light,
+  smoke and the switch-off gesture, press, budget and gates runs: see the release commit.
+- Added to the plan at Chris's word: note interaction and animation get their own researched pass (handoff section 0),
+  and material realism is the first priority of step 2.
+
 ## 5 Dec 2026 · Folio v1.1: four things Folio got wrong on a neck and on the chrome, put back
 
 Chris, on his phone with the switch on, an hour after folio-1: "It's extremely hard to see which markers are lit in day

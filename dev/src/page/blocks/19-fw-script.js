@@ -2266,14 +2266,22 @@ void main(){
       const svg = this.svg, marks = [], lines = [];
       let anims = null; const fade = (el, p) => fadeTo(el, p, anims === null ? (anims = animIndex()) : anims); // main-lean v1
       for (const g of svg.querySelectorAll('g.udf-n')) {
-        const live = this.liveOn; // folio live light v1: a travelling card keeps its shadow, and every card is measured where it rests
+        // folio live light v1: a travelling card keeps its shadow. A card in a morph (travelling, arriving, leaving) is
+        // measured where it will rest; any other card is measured as painted, as Fieldwork does, so a card a finger has
+        // bent or is pressing, or one swollen with sound, has its lit face where and as large as it is (v1 measured
+        // every card at rest: a bent note's light stayed behind, and a swollen one's face came out a size small)
+        const live = this.liveOn, cl = g.classList;
+        // (a morph is a script animation on the card; its class can come off a beat before the animation ends, and a
+        // card measured then would lose its lift. A bend's spring back is a CSS transition and is not counted.)
+        const rest = live && (cl.contains('is-air') || cl.contains('m-in') || cl.contains('udf-enter') || cl.contains('m-was')
+          || (g.getAnimations ? g.getAnimations().some((a) => !(window.CSSTransition && a instanceof CSSTransition) && !(window.CSSAnimation && a instanceof CSSAnimation)) : false));
         if (!live && g.classList.contains('is-air')) continue; // morph v1: a travelling card casts no shadow until it lands
         const sh = g.querySelector('.udf-n-shape'); if (!sh) continue;
         let bb; try { bb = sh.getBBox(); } catch (e) { continue; }
         let m = this.xf(sh); if (!bb || !(bb.width > 0) || !m) continue;
         const cs = getComputedStyle(g);
-        if (cs.display === 'none' || cs.visibility === 'hidden' || (!live && parseFloat(cs.opacity || '1') < 0.05)) continue;
-        if (live) {
+        if (cs.display === 'none' || cs.visibility === 'hidden' || (!rest && parseFloat(cs.opacity || '1') < 0.05)) continue;
+        if (rest) {
           const pm = this.xf(g.parentNode), xy = g.__xy || (() => { const t = /translate\(\s*([-\d.e]+)[\s,]+([-\d.e]+)/.exec(g.getAttribute('transform') || ''); return t ? { x: +t[1], y: +t[2] } : null; })();
           if (pm && xy) m = pm.translate(xy.x, xy.y);
         }
@@ -2306,7 +2314,7 @@ void main(){
         const swPx = scs.stroke && scs.stroke !== 'none' && parseFloat(scs.strokeOpacity || '1') > 0.05 ? (parseFloat(scs.strokeWidth) || 0) * Math.hypot(m.a, m.b) : 0;
         marks.push({ id: g.dataset.id || (Math.round(x) + ',' + Math.round(y)), el: g, x, y, M, type, tone: toneOf(cls), fill, sounding: cls.contains('is-sounding'), chord, path, m, pad,
           a0: parseFloat(cs.opacity || '1') * parseFloat(scs.opacity || '1'), w0: bb.width * Math.hypot(m.a, m.b),
-          glass: solidFill && !split, lab, sub: g.querySelector('.udf-n-sub'), ink, shapeEl: sh, sc0: live ? 1 : parseFloat(scs.scale) || 1, sw: swPx, skc: (() => { const f = fade(sh, 'stroke'); return f && f !== 'none' ? parseColor(f) : null; })(), po: /^stroke/.test(scs.paintOrder || '') });
+          glass: solidFill && !split, lab, sub: g.querySelector('.udf-n-sub'), ink, shapeEl: sh, sc0: rest ? 1 : parseFloat(scs.scale) || 1, sw: swPx, skc: (() => { const f = fade(sh, 'stroke'); return f && f !== 'none' ? parseColor(f) : null; })(), po: /^stroke/.test(scs.paintOrder || '') });
       }
       for (const g of svg.querySelectorAll('g.fw-visit')) {
         const c = g.querySelector('.fw-visit-disc'); if (!c) continue;

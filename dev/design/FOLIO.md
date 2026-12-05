@@ -124,3 +124,10 @@ stock, Mitsuba references.
    brighter"). The four stock tokens at the top of `folio.css` are the dial.
 3. Whether engraved accidentals should reach the neck's markers.
 4. When it becomes the default.
+
+
+## Night papers withdrawn (folio-3)
+
+The night rag and bristol tiles are not used: on a phone they read as leather, not paper. `folio.css` leaves night's
+`--cp-tooth`, desk tile and `--cp-window` to the canon. The tiles stay in `paper/folio/` until the one-surface work
+decides what night's stock is; nothing fetches them.
