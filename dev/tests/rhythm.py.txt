@@ -1,0 +1,128 @@
+"""Rhythm engine v1 (5 Dec 2026): one clock, the switch, the pulse chip and the metronome, in the real page.
+
+    python3 -I rhythm.py <tests dir> <app dir>
+
+  off       with the switch off (the default) there is no chip, nothing of the engine is fetched (groove.js, pulse.js,
+            kits/click), and a click is still the synthesized tick (no voice on it)
+  clock_one Practice's clock schedules every click on the band's worklet, on the exact frame of its time on the shared
+            audio clock (it went in 24 ms early before); the metronome plays on the same transport, its first downbeat
+            a whole number of beats from every later one, sample for sample
+  lamp_sync the Feel spine is told about each click with that same frame, so a lamp lights when the sound leaves
+  on        with the switch on: the chip sits beside the key chip and shows the tempo; it opens the metronome; Start
+            plays one bar a pass on the transport (a plan) with recorded clicks (voice W, kits/click loaded) and the
+            accent on the one; a tempo change lands at the next bar; Stop stops; thinning makes silent bars
+  song      a band loop that is playing owns the tempo the chip shows; the player's own comes back when it stops
+"""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; fails = []
+
+
+def check(what, cond, detail=""):
+    print(f"  {'ok  ' if cond else 'FAIL'} {what}" + (f"  {detail}" if detail else ""))
+    if not cond: fails.append(what)
+
+
+WATCH = r"""()=>{const B=window.IntervalBand, tr=B&&B.transport; if(!tr||!tr.node) return false;
+  window.__ev=[]; window.__fs=[]; if(!tr.__wrapped){ const post=tr.post.bind(tr); tr.post=(m,...a)=>{ if(m&&m.type==='events') for(const e of m.list) window.__ev.push({...e, gen:m.gen, at:performance.now()}); return post(m,...a)}; tr.__wrapped=true }
+  const F=window.IntervalFeel; if(F&&!F.__w){ const n=F.noteScheduled; F.noteScheduled=(o)=>{ window.__fs.push({frame:o.frame, inst:o.inst}); return n&&n(o)}; F.__w=true }
+  return true}"""
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+
+    # ---- off
+    log = []
+    ctx = H.phone(b, app, log=log); page = ctx.new_page()
+    errs = []; page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    page.goto(H.BASE + "index.html#/fretboard/map", wait_until="load"); page.wait_for_timeout(2500)
+    check("off: no pulse chip and no rhythm attribute", page.evaluate("()=>!document.querySelector('.iv-pulsechip') && !document.documentElement.dataset.rhythm"))
+    page.evaluate("()=>window.IntervalBand.unlock()"); page.wait_for_timeout(1500)
+    page.evaluate("()=>window.IntervalBand.drum('click',0,0.5)"); page.wait_for_timeout(1500)
+    page.evaluate(WATCH)
+    page.evaluate("()=>window.IntervalBand.drum('accent',0.05,0.9)"); page.wait_for_timeout(300)
+    ev = page.evaluate("()=>window.__ev.filter(e=>e.inst==='click')")
+    check("off: a click is the synthesized tick (no recorded voice)", ev and all(not e.get("voice") for e in ev), json.dumps(ev)[:200])
+    fetched = [r for k, r in log if k == "local" and (r.startswith("groove.js") or r.startswith("pulse.js") or r.startswith("kits/click"))]
+    check("off: nothing of the engine is fetched", not fetched, json.dumps(fetched))
+    check("off: no errors", not errs, json.dumps(errs))
+
+    # ---- clock_one and lamp_sync: Practice's clock on the band's worklet
+    exact = page.evaluate(r"""async ()=>{const B=window.IntervalBand, c=B.transport.ctx, sr=B.transport.sr;
+      window.__ev=[]; window.__fs=[]; const T=c.currentTime+0.25;
+      for(let i=0;i<8;i++) B.drumAt(i%4?'click':'accent', T+i*0.4, 0.8);
+      await new Promise(r=>setTimeout(r,200));
+      const ev=window.__ev.filter(e=>e.inst==='click');
+      return {sr, want: Array.from({length:8},(_,i)=>Math.round((T+i*0.4)*sr)), got: ev.map(e=>e.f), lamps: window.__fs.filter(x=>x.inst==='click').map(x=>x.frame)}}""")
+    check("clock_one: a click at time T goes on frame round(T x rate), exactly", exact["got"] == exact["want"], json.dumps(exact)[:300])
+    check("lamp_sync: the Feel spine hears each click on that same frame", exact["lamps"] == exact["want"], json.dumps(exact["lamps"])[:200])
+    early = page.evaluate(r"""async ()=>{const B=window.IntervalBand, c=B.transport.ctx, sr=B.transport.sr; window.__ev=[];
+      const T=c.currentTime+0.2; B.drum('click', T-c.currentTime-0.03, 0.8); await new Promise(r=>setTimeout(r,50));
+      const e=window.__ev.find(x=>x.inst==='click'); return e ? Math.round((T*sr-e.f)/sr*1000) : null}""")
+    print(f"  (the old way, drum(name, delay) through the live margin, lands {early} ms ahead of T)")
+    ctx.close()
+
+    # ---- on
+    log = []
+    ctx = H.phone(b, app, init="try{localStorage.setItem('interval.rhythm','on')}catch(e){}", log=log); page = ctx.new_page()
+    errs = []; page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    page.goto(H.BASE + "index.html#/fretboard/map", wait_until="load"); page.wait_for_timeout(3000)
+    chip = page.evaluate("()=>{const c=document.querySelector('.iv-bar-tools .iv-pulsechip'), k=document.querySelector('.iv-bar-tools [data-k=ctx-chip]'); return c ? {next: k && k.nextElementSibling===c, bpm: c.querySelector('.iv-pulsechip-bpm').textContent, m: c.querySelector('.iv-pulsechip-m').textContent} : null}")
+    check("on: the pulse chip sits beside the key chip and shows the tempo and metre", chip and chip["next"] and chip["bpm"] == "90" and chip["m"] == "4/4", json.dumps(chip))
+    # the metronome's file is served before the score's, as a slow network may: it must still wait for the score
+    slow = {"n": 0}
+    def late_score(route):
+        slow["n"] += 1; page.wait_for_timeout(600); route.fallback()
+    page.route("**/groove.js*", late_score)
+    page.click(".iv-pulsechip"); page.wait_for_selector("[data-k=pulse-go]", timeout=20000); page.wait_for_timeout(500)
+    page.unroute("**/groove.js*")
+    check("on: the metronome opens even when the score's file arrives last", slow["n"] == 1 and not errs, json.dumps([slow, errs]))
+    sheet = page.evaluate("()=>{const d=document.querySelector('dialog[data-sheet=pulse]'); return d ? {open:d.open, dial: !!d.querySelector('.ivp-dial'), rail: !!d.querySelector('.ivp-rail .ivp-bead'), beats: d.querySelectorAll('.ivp-beat').length} : null}")
+    check("on: the chip opens the metronome (dial, printed rail with its bead, a button per beat)", sheet and sheet["open"] and sheet["dial"] and sheet["rail"] and sheet["beats"] == 4, json.dumps(sheet))
+    page.evaluate("()=>window.IntervalBand.unlock()"); page.wait_for_timeout(800)
+    page.evaluate("()=>window.IntervalBand.drum('click',0,0.01)"); page.wait_for_timeout(1500)
+    page.evaluate(WATCH)
+    page.click("[data-k=pulse-go]"); page.wait_for_timeout(3600)
+    run = page.evaluate(r"""()=>{const B=window.IntervalBand, tr=B.transport; const ev=window.__ev.filter(e=>e.inst==='click');
+      return {plan: !!(tr.opts&&tr.opts.plan), playing: B.playing, n: ev.length, voices:[...new Set(ev.map(e=>e.voice))], f: ev.map(e=>e.f), acc: ev.map(e=>!!e.accent), sr: tr.sr, kit: B.kitState.click}}""")
+    check("on: Start plays a plan on the band's transport", run["plan"] and run["playing"], json.dumps({k: run[k] for k in ("plan", "playing")}))
+    check("on: the clicks are recorded (voice W) and kits/click loads", run["voices"] == ["W"] and run["kit"] in ("ready", "loading"), json.dumps({"v": run["voices"], "kit": run["kit"]}))
+    spb = 60 / 90 * run["sr"]
+    d = [run["f"][i] - run["f"][0] for i in range(len(run["f"]))]
+    whole = all(abs(x / spb - round(x / spb)) * spb <= 1 for x in d)
+    check("clock_one: every click a whole number of beats from the first, to the sample (90 bpm)", run["n"] >= 5 and whole, json.dumps(d[:8]))
+    check("on: the one is accented, the other beats are not", run["acc"][:4] == [True, False, False, False], json.dumps(run["acc"][:8]))
+    # a tempo change lands at the next bar
+    page.evaluate("()=>{window.__ev=[]; window.IntervalRhythm.setPulse({bpm:120})}")
+    page.wait_for_timeout(3600)
+    f2 = page.evaluate("()=>window.__ev.filter(e=>e.inst==='click').map(e=>e.f)")
+    gaps = sorted(set(round((f2[i + 1] - f2[i]) / run["sr"], 3) for i in range(len(f2) - 1)))
+    check("on: a tempo change lands at the next bar (beats 0.667 s, then 0.5 s)", 0.5 in gaps and len(f2) >= 4, json.dumps(gaps))
+    chip2 = page.evaluate("()=>document.querySelector('.iv-pulsechip-bpm').textContent")
+    check("on: the chip follows the tempo", chip2 == "120", chip2)
+    # thinning: two bars on, two off
+    page.evaluate("()=>{window.IntervalRhythm.setPulse({bpm:240, thin:{kind:'bars',on:1,off:1}}); }"); page.wait_for_timeout(1300)
+    page.evaluate("()=>{window.__ev=[]}"); page.wait_for_timeout(4000)
+    f3 = page.evaluate("()=>window.__ev.filter(e=>e.inst==='click').map(e=>e.f)")
+    big = max((f3[i + 1] - f3[i]) / run["sr"] for i in range(len(f3) - 1)) if len(f3) > 1 else 0
+    check("on: silent bars leave a bar with no click in it", big > 1.0, f"largest gap {big:.2f} s")
+    page.evaluate("()=>window.IntervalRhythm.setPulse({thin:{kind:'none'}, bpm:90})")
+    page.click("[data-k=pulse-go]"); page.wait_for_timeout(600)
+    check("on: Stop stops", not page.evaluate("()=>window.IntervalBand.playing"))
+    page.keyboard.press("Escape"); page.wait_for_timeout(300)
+
+    # ---- song: a band loop playing owns the chip's tempo; the player's comes back
+    page.evaluate("()=>{const B=window.IntervalBand; B.preview(B.library.find(p=>p.tempo&&Math.round(p.tempo)!==90)||B.library[0], {letter:0, acc:0})}")
+    page.wait_for_timeout(8000)
+    s1 = page.evaluate("()=>({bpm: document.querySelector('.iv-pulsechip-bpm').textContent, want: String(Math.round(window.IntervalBand.transport.song.tempo)), song: document.querySelector('.iv-pulsechip').classList.contains('is-song'), playing: window.IntervalBand.playing})")
+    page.evaluate("()=>window.IntervalBand.stop()"); page.wait_for_timeout(800)
+    s2 = page.evaluate("()=>({bpm: document.querySelector('.iv-pulsechip-bpm').textContent, song: document.querySelector('.iv-pulsechip').classList.contains('is-song')})")
+    check("song: while a loop plays the chip shows its tempo", s1["playing"] and s1["bpm"] == s1["want"] and s1["bpm"] != "90" and s1["song"], json.dumps(s1))
+    check("song: when it stops the player's own tempo is back", s2["bpm"] == "90" and not s2["song"], json.dumps(s2))
+    check("on: no errors", not errs, json.dumps(errs))
+    ctx.close()
+    b.close()
+
+print("RHYTHM", "PASS" if not fails else f"FAIL ({len(fails)})")
+sys.exit(1 if fails else 0)

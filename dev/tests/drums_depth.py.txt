@@ -1,0 +1,151 @@
+"""Rhythm engine v1, sequencer depth (5 Dec 2026): the drum machine with the engine on, in the real page.
+
+    python3 -I drums_depth.py <tests dir> <app dir>
+
+  off        with the switch off the drum machine is as it was: no ornament or tuplet in a step's details, no readout,
+             four bars at most
+  readout    with it on, the card reads the groove: hits a beat and syncopation, with the middle marked
+  transforms half-time doubles the bars and every position; double-time after it gives the beat back, twice; a step
+             later then a step earlier is the beat; mirror twice is the beat; one that cannot fit the grid changes nothing
+  tuplet     a triplet across a beat is saved on the beat's first step, printed with its bracket, and the beat's other
+             steps on that line print faint; the band plays three even hits there and not the steps it covers
+  flam       a flam prints a grace note and the band plays a soft hit just ahead of the hit; a drag plays two
+  rule       a spread is remembered on the line; turning it keeps a hit written by hand since
+  bars       a beat can grow past four bars (to sixteen)
+"""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; fails = []
+
+
+def check(what, cond, detail=""):
+    print(f"  {'ok  ' if cond else 'FAIL'} {what}" + (f"  {detail}" if detail and not cond else ""))
+    if not cond: fails.append(what)
+
+
+BEAT = "()=>{const B=window.IntervalBand, b=B.prefs.beatId&&B.prefs.beats[B.prefs.beatId]; return b?JSON.parse(JSON.stringify(b)):null}"
+SEED = ""
+
+
+def open_drums(b, init):
+    ctx = H.phone(b, app, init=init); page = ctx.new_page()
+    errs = []; page.on("pageerror", lambda e: errs.append(str(e)[:300]))
+    page.goto(H.BASE + "index.html#/jam/drums", wait_until="load")
+    page.wait_for_selector(".ivdr .ivdr-staff .ivdr-cell", timeout=30000); page.wait_for_timeout(1200)
+    return ctx, page, errs
+
+
+def click(page, k, wait=140):
+    page.evaluate("(k)=>{const e=document.querySelector(`[data-k=\"${k}\"]`); if(!e) throw new Error('no '+k); e.click()}", k); page.wait_for_timeout(wait)
+
+
+def shut(page):
+    """Close the open popover (its Done key), leaving the sheet open."""
+    page.evaluate("()=>{const p=document.querySelector('.ivdr-pop'); if(p&&!p.hidden){const d=p.querySelector('[data-k=ivdr-done]'); d&&d.click()}}"); page.wait_for_timeout(150)
+
+
+def details(page, lane, c):
+    """Open a step's details (Inspect is on: a tap opens them and writes nothing)."""
+    page.locator(f'.ivdr-cell[data-l="{lane}"][data-c="{c}"]').first.tap(); page.wait_for_timeout(350)
+    return page.evaluate("()=>!!document.querySelector('.ivdr-pop:not([hidden]) .ivdr-steppop')")
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+
+    # ---- off
+    ctx, page, errs = open_drums(b, SEED)
+    click(page, "ivdr-inspect")
+    opened = details(page, "S", 4)
+    off = page.evaluate("()=>({orn: !!document.querySelector('[data-k^=\"ivdr-orn\"]'), tup: !!document.querySelector('[data-k^=\"ivdr-tup\"]'), read: !!document.querySelector('[data-k=ivdr-read]')})")
+    check("off: a step's details open, with no ornament, tuplet or readout", opened and not off["orn"] and not off["tup"] and not off["read"], json.dumps(off))
+    shut(page)
+    for _ in range(6):
+        if page.evaluate("()=>!!document.querySelector('[data-k=ivdr-addbar]')"): click(page, "ivdr-addbar", 250)
+    check("off: four bars at most", page.evaluate(BEAT)["bars"] == 4, str(page.evaluate(BEAT)["bars"]))
+    check("off: no errors", not errs, json.dumps(errs))
+    ctx.close()
+
+    # ---- on
+    ctx, page, errs = open_drums(b, SEED + "try{localStorage.setItem('interval.rhythm','on')}catch(e){}")
+    page.wait_for_selector("[data-k=ivdr-read]", timeout=15000)
+    rd = page.evaluate("()=>document.querySelector('[data-k=ivdr-read]').getAttribute('aria-label')")
+    check("readout: density and syncopation, in words", "Density " in rd and "Syncopation" in rd, rd)
+
+    # transforms (the first one makes the style's groove the player's own beat; later then earlier leaves it as written)
+    def xf(i):
+        if not page.evaluate("(k)=>!!document.querySelector(`[data-k=\"${k}\"]`)", "ivdr-xf-" + i): click(page, "ivdr-beat", 250)
+        click(page, "ivdr-xf-" + i, 350)
+        return page.evaluate(BEAT)
+    xf("later"); b0 = xf("earlier")
+    check("the beat under test has a kick on the one and snares on 2 and 4", b0 and b0["bars"] == 1 and b0["lanes"]["K"]["s"][0] != "." and b0["lanes"]["S"]["s"][4] != "." and b0["lanes"]["S"]["s"][12] != ".", json.dumps(b0))
+    h = xf("half")
+    check("half-time: twice the bars, every hit twice as far along", h["bars"] == 2 and all(h["lanes"][k]["s"] == "".join(c + "." for c in b0["lanes"][k]["s"]) for k in b0["lanes"]), json.dumps(h["lanes"]))
+    d = xf("double")
+    check("double-time after it: the beat again, twice", d["bars"] == 2 and all(d["lanes"][k]["s"] == b0["lanes"][k]["s"] * 2 for k in b0["lanes"]), json.dumps(d["lanes"]))
+    l1 = xf("later"); l2 = xf("earlier")
+    check("a step later moves every hit one step on", l1["lanes"]["S"]["s"] == d["lanes"]["S"]["s"][-1] + d["lanes"]["S"]["s"][:-1], l1["lanes"]["S"]["s"])
+    check("a step later then a step earlier is the beat", l2["lanes"] == d["lanes"], json.dumps(l2["lanes"]))
+    m1 = xf("mirror"); m2 = xf("mirror")
+    check("mirror twice is the beat", m1["lanes"] != d["lanes"] and m2["lanes"] == d["lanes"], json.dumps(m2["lanes"]))
+    page.evaluate("()=>{window.__said=[]; const r=document.querySelector('.iv-sr'); if(r) new MutationObserver(()=>window.__said.push(r.textContent)).observe(r,{childList:true,characterData:true,subtree:true})}")
+    l3 = xf("later"); d2 = xf("double")
+    check("double-time that would fall between the steps changes nothing", d2["lanes"] == l3["lanes"] and d2["bars"] == l3["bars"], json.dumps(d2["lanes"]))
+    xf("earlier"); shut(page)
+
+    # tuplet
+    click(page, "ivdr-bar-1", 250); click(page, "ivdr-inspect")
+    check("a step's details open", details(page, "K", 0))
+    click(page, "ivdr-tup:3", 300)
+    t = page.evaluate("()=>{const c=(i)=>document.querySelector('.ivdr-cell[data-l=K][data-c=\"'+i+'\"]'); return {fig: c(0).querySelectorAll('svg.ivdr-g > g > path.p').length, cov:[1,2,3].map(i=>c(i).classList.contains('is-cov')), not4: c(4).classList.contains('is-cov')}}")
+    bt = page.evaluate(BEAT)
+    check("tuplet: saved on the beat's first step", (bt["ext"].get("K:0") or {}).get("t") == 3, json.dumps(bt["ext"]))
+    check("tuplet: printed with its bracket and figure; the beat's other steps print faint", t["fig"] >= 2 and t["cov"] == [True, True, True] and not t["not4"], json.dumps(t))
+    shut(page)
+    # flam, then drag
+    check("a snare's details open", details(page, "S", 4))
+    click(page, "ivdr-orn:1", 300)
+    fl = page.evaluate("()=>document.querySelectorAll('.ivdr-cell[data-l=S][data-c=\"4\"] svg.ivdr-g > g > g:not(.ko) ellipse').length")
+    check("flam: saved, and printed as a grace note", (page.evaluate(BEAT)["ext"].get("S:4") or {}).get("fl") == 1 and fl == 1, str(fl))
+    shut(page)
+    check("another snare's details open", details(page, "S", 12))
+    click(page, "ivdr-orn:2", 300)
+    shut(page)
+    # what the band plays for bar 1
+    ev = page.evaluate("""()=>{const B=window.IntervalBand, b=B.prefs.beats[B.prefs.beatId], A=B.mods.arranger, S2=B.mods.songs;
+      const sec=S2.section('Jam',{bars:S2.rn('I I')},2,3); sec.beat='t';
+      const song=S2.normalizeSong({title:'x',tonic:'C',mode:'major',style:'pop',meter:'4/4',sections:[sec],tempo:120,seed:3,feel:'tight',patterns:{t:b}});
+      const a=A.arrange(song,{only:0}); const hits=a.events.filter(e=>e.inst==='drums'&&e.t<2-1e-6).map(e=>({p:e.p,t:+e.t.toFixed(4),v:+e.v.toFixed(2)}));
+      return {K:hits.filter(h=>h.p==='K'), S:hits.filter(h=>h.p==='S')}}""")
+    kt = [h["t"] for h in ev["K"]]
+    check("tuplet: the band plays three even kicks across beat 1 (0, 1/3, 2/3 of 0.5 s)", kt[:3] == [0, 0.1667, 0.3333] and all(not (0.34 < x < 0.5) for x in kt), json.dumps(kt))
+    st = [(h["t"], h["v"]) for h in ev["S"]]
+    g1 = [x for x in st if 0.5 - 0.035 <= x[0] < 0.5]; g2 = [x for x in st if 1.5 - 0.07 <= x[0] < 1.5]
+    main = [x for x in st if x[0] in (0.5, 1.5)]
+    check("flam: one soft hit 18 to 32 ms ahead of the snare; drag: two", len(g1) == 1 and len(g2) == 2 and len(main) == 2 and all(g[1] < main[0][1] * 0.6 for g in g1 + g2), json.dumps(st))
+
+    # rule: a spread is remembered; turning it keeps a hand-written hit
+    click(page, "ivdr-inspect")
+    click(page, "ivdr-lab-H", 300)
+    n0 = sum(c != "." for c in page.evaluate(BEAT)["lanes"]["H"]["s"])
+    for _ in range(n0 - 5): click(page, "ivdr-sp-dn", 120)
+    r1 = page.evaluate(BEAT)["lanes"]["H"]
+    check("rule: a spread is remembered on its line", r1.get("eu", [None])[0] == 5 and r1["eu"][2] == len(r1["s"]) and sum(c != "." for c in r1["s"]) == 5, json.dumps(r1))
+    shut(page)
+    free = next(i for i, c in enumerate(r1["s"][:16]) if c == "." and i % 2 == 1)
+    page.locator(f'.ivdr-cell[data-l="H"][data-c="{free}"]').first.tap(); page.wait_for_timeout(350)
+    click(page, "ivdr-lab-H", 300); click(page, "ivdr-sp-up", 200)
+    r2 = page.evaluate(BEAT)["lanes"]["H"]
+    check("rule: turned to six, and the hit written by hand is still there", r2["eu"][0] == 6 and r2["s"][free] != "." and sum(c != "." for c in r2["s"]) == 7, json.dumps(r2))
+    shut(page)
+
+    # bars
+    for _ in range(4): click(page, "ivdr-addbar", 250)
+    nb = page.evaluate(BEAT)["bars"]
+    check("bars: a beat grows past four bars", nb == 6, str(nb))
+    check("on: no errors", not errs, json.dumps(errs))
+    ctx.close(); b.close()
+
+print("DRUMS_DEPTH", "PASS" if not fails else f"FAIL ({len(fails)})")
+sys.exit(1 if fails else 0)
