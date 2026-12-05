@@ -190,6 +190,15 @@ function mountRhythm(host, o) {
       if (gesture) gesture.saved = true;
     }
     if (!S.id) fork();
+    // keep the work v1 (4 Dec 2026): a beat written on one grid and shown on another (a style that counts eighths or
+    // triplets) is a fitted copy, and a coarser grid cannot hold every hit. Editing the copy used to save it over
+    // the beat as written. Now the first edit makes the copy a beat of its own, named for its grid; the written
+    // beat stays in Yours, untouched.
+    else if (IB.beatOrigin && IB.beatOrigin(S.beat) !== S.beat) {
+      const was = S.beat.name || 'Untitled beat';
+      delete S.beat.keep;
+      fork(`${was} (${S.sub === 2 ? 'eighths' : S.sub === 3 ? 'triplets' : S.sub === 4 ? 'sixteenths' : `${S.steps} steps`})`);
+    }
     fn(S.beat);
     persist();
     o.onEdit && o.onEdit();
@@ -220,7 +229,7 @@ function mountRhythm(host, o) {
     if (!u) return;
     const was = S.id;
     const x = JSON.parse(u);
-    if (!x.id && was && was === S.forked) IB.deleteBeat(was);
+    if (was && was === S.forked && x.id !== was) IB.deleteBeat(was);   // undoing the edit that made a copy takes the copy away
     S.id = x.id; S.beat = x.beat; S.forked = x.forked;
     if (S.id) IB.saveBeat(S.id, S.beat);
     IB.useBeat(S.id);

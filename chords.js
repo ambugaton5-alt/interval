@@ -724,6 +724,7 @@
       if (!io) io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); const m = e.target.__mount; e.target.__mount = null; m && m(); } }, { rootMargin: '240px 320px' });
       card.__mount = mount; io.observe(card);
     }
+    const capoNow = () => { try { return Math.max(0, +API_.context.get().capo || 0); } catch (e) { return 0; } };
     function chart(g, { caption = '', sub = '', sym = '' } = {}) {
       const FW = root.FWChart;
       const fig = document.createElement('figure');
@@ -731,8 +732,11 @@
       if (!FW || !FW.svg) { fig.textContent = g.frets.map((f) => (f === null ? 'x' : f)).join(' '); return fig; }
       const v = { frets: g.frets, fingers: g.fingers, barre: g.barre, base: g.base, rows: g.rows, midis: g.midis, tones: g.tones };
       fig.dataset.sym = sym;
-      fig.dataset.midis = g.midis.map((m) => (m === null ? '' : m)).join(',');
-      fig.dataset.pcs = g.midis.filter((m) => m !== null).map((m) => mod(m, 12)).join(',');
+      // trust v1: a chart sounds what the hand would sound. With a capo the shape keeps its name and every string
+      // rings that many frets higher (the page says so), so the pitches sent to the sound carry the capo too.
+      const cp = capoNow();
+      fig.dataset.midis = g.midis.map((m) => (m === null ? '' : m + cp)).join(',');
+      fig.dataset.pcs = g.midis.filter((m) => m !== null).map((m) => mod(m + cp, 12)).join(',');
       fig.setAttribute('role', 'img');
       fig.setAttribute('aria-label', `${sym}${caption ? ' · ' + caption : ''}${sub ? ', ' + sub : ''}: low to high strings ${g.frets.map((f) => (f === null ? 'x' : f)).join(' ')}. Press to hear it.`);
       fig.innerHTML = (caption || sub ? `<figcaption><b>${sup(caption)}</b>${sub ? `<i>${esc(sub)}</i>` : ''}</figcaption>` : '') + FW.svg(v, {});
@@ -826,7 +830,7 @@
         let cur = fams.find((f) => f.id === (w.v || mem.fam)) || fams[0] || null;
         const tones = c.tones.map((t) => l('span', { class: 'ivc-tone' + (t.deg === '1' ? ' is-root' : ''), html: `<b>${sup(nm(t.n))}</b><small>${esc(t.deg)}</small>` }));
         const aliases = c.q.alias.filter((a) => a.length > 0 && !/^\(|^[a-z]{5,}$/i.test(a)).slice(0, 3).map((a) => nm(c.root) + a);
-        const hearBtn = W({ k: 'ch-hear', label: 'Hear it', icon: 'play', kind: 'is-primary is-small', onClick: () => { const f = this.view.querySelector('.ivc-fam .ivc-chart'); if (f) hear(f); else if (V && V.primary) try { API_.audio.audition(V.primary.midis.filter((m) => m !== null), { src: 'chord' }); } catch (e) {} } });
+        const hearBtn = W({ k: 'ch-hear', label: 'Hear it', icon: 'play', kind: 'is-primary is-small', onClick: () => { const f = this.view.querySelector('.ivc-fam .ivc-chart'); if (f) hear(f); else if (V && V.primary) try { API_.audio.audition(V.primary.midis.filter((m) => m !== null).map((m) => m + capoNow()), { src: 'chord' }); } catch (e) {} } });
         // the same root, other types · the same type, other roots
         const sameRoot = l('div', { class: 'ivc-chips', role: 'list', 'aria-label': `Other chords on ${nm(c.root)}` }, PICK.map((id) => {
           const q = QBY.get(id), x = make(c.root, q);

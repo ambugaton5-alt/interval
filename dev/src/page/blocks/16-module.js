@@ -3317,14 +3317,17 @@ function tt(t, e = {}) {
   function ct() {
     if (!v && h) {
       let g = (h.notes || []).find((M) => M.kind !== "ghost");
-      v = g ? { s: g.s, f: g.f } : { s: 0, f: Math.max(h.neck.from, h.inst.capo || 0) };
+      v = g ? { s: g.s, f: g.f } : { s: 0, f: Math.max(h.neck.from, h.inst.capo || 0, (window.IntervalInstruments?.current()?.starts || [])[0] || 0) };
     }
   }
   function ye(g, M) {
     ct();
+    // trust v1: the keyboard cursor obeys the pointer's rule. A short string (the banjo's fifth) has no frets below
+    // its start, so the cursor cannot stand there; moving onto that string lands on its first real fret.
     let A = h.inst.strings,
-      P = Math.max(h.neck.from, h.inst.capo || 0);
-    ((v = { s: Math.max(0, Math.min(A - 1, v.s + g)), f: Math.max(P, Math.min(h.neck.to, v.f + M)) }),
+      S2 = Math.max(0, Math.min(A - 1, v.s + g)),
+      P = Math.max(h.neck.from, h.inst.capo || 0, (window.IntervalInstruments?.current()?.starts || [])[S2] || 0);
+    ((v = { s: S2, f: Math.max(P, Math.min(h.neck.to, v.f + M)) }),
       ce(),
       jt(),
       $t(h.describe ? h.describe(v.s, v.f) : `String ${A - v.s}, fret ${v.f}`));

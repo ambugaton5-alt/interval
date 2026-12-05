@@ -566,7 +566,11 @@ function make(kind, api, h, cfg) {
   // theirs. A store from before (v < 2) saved whatever view was showing, chosen or not, so it moves to Same root once.
   const st = { tonic: 7, L: null, fam: 'diatonic', mode: 0, view: TOOL ? 'parallel' : 'relative', stack: 4, chord: 0, run: null, snd: 1, tab: 'scale', v: 2 };
   const RON = () => st.run != null;
-  const STORE = 'iv-modal-slide-rule';
+  // keep the work v1 (4 Dec 2026): the tool's setup lives under interval.modes.v1, so a backup carries it (the store
+  // backs up every interval.* key). It used to live under 'iv-modal-slide-rule', outside that namespace, and a backup
+  // left it behind. A setup saved under the old name is read once, moved, and the old name removed.
+  const STORE = 'interval.modes.v1', STORE_WAS = 'iv-modal-slide-rule';
+  if (TOOL) { try { if (localStorage.getItem(STORE) == null && localStorage.getItem(STORE_WAS) != null) { localStorage.setItem(STORE, localStorage.getItem(STORE_WAS)); localStorage.removeItem(STORE_WAS); } } catch (e) { } }
   if (TOOL) { try { const s = JSON.parse(localStorage.getItem(STORE) || '{}'); if (s.lens && !s.view) s.view = s.lens; delete s.lens; delete s.run; if (!(s.v >= 2)) { s.view = 'parallel'; s.v = 2; } Object.assign(st, s); } catch (e) { } }
   let pendingRun = null, runTouched = false;
   if (EMB) applyCfg(cfg);

@@ -99,21 +99,30 @@
     return {
       id: t.id, name: t.name, family: t.family, reentrant: !!t.reentrant,
       open: open.map((o) => o.midi), openSp: open.map((o) => o.sp), notes: t.notes.slice(),
-      n: open.length, frets, capo,
+      n: open.length, frets, capo, starts: open.map(() => 0), sounding: open.map((o) => o.midi),
     };
   }
   const midiAt = (tun, s, f) => tun.open[s] + f;
   const posId = (p) => `s${p.s}f${p.f}`;
   const parsePos = (id) => { const m = /^s(\d+)f(\d+)$/.exec(id); return m ? { s: +m[1], f: +m[2] } : null; };
   const validFret = (tun, f) => f >= Math.max(0, tun.capo || 0) && f <= tun.frets;
+  // trust v1: the one rule for "can a hand play this place". A capo removes the frets behind it and a short string
+  // (the banjo's fifth) has no frets below its start. Sound, drawing, hints and grading all ask this, so none of them
+  // can name a place the instrument does not have.
+  const lowFret = (tun, s) => Math.max(0, tun.capo || 0, (tun.starts && tun.starts[s]) || 0);
+  const playable = (tun, s, f) => s >= 0 && s < tun.n && f >= lowFret(tun, s) && f <= tun.frets;
 
   function stringName(tun, s, style = 'short') {
     const sp = tun.openSp[s];
     const base = spName(sp);
     const dup = tun.openSp.filter((x) => sameSp(x, sp)).length > 1;
     if (!dup) return base;
-    const lowest = tun.openSp.findIndex((x) => sameSp(x, sp));
     if (tun.family === 'ukulele') return base;
+    // trust v1: "low" is the string that sounds lower, not the one drawn first. A banjo's short fifth string is drawn
+    // beside the lowest string and sounds the highest G on the instrument.
+    const snd = tun.sounding || tun.open;
+    const same = tun.openSp.map((x, i) => (sameSp(x, sp) ? i : -1)).filter((i) => i >= 0);
+    const lowest = same.reduce((a, i) => (snd[i] < snd[a] ? i : a), same[0]);
     const isLow = s === lowest;
     if (style === 'glyph') return isLow ? base : base.toLowerCase();
     return (isLow ? 'low ' : 'high ') + base;
@@ -122,7 +131,7 @@
     return stringName(tun, s) + ' string';
   }
   function placeText(tun, p) {
-    return p.f === 0 ? `open ${stringLabel(tun, p.s)}` : `${stringLabel(tun, p.s)}, fret ${p.f}`;
+    return p.f === ((tun.starts && tun.starts[p.s]) || 0) ? `open ${stringLabel(tun, p.s)}` : `${stringLabel(tun, p.s)}, fret ${p.f}`;
   }
 
   // all positions with a given registered pitch (exact unisons)
@@ -246,14 +255,14 @@
   }
   function tuningFromApp(inst) {
     const notes = inst.tuning.map((m, s) => spName(inst.openSpellings[s]).replace('♯', '#').replace('♭', 'b') + octaveOf(m, inst.openSpellings[s]));
-    return { id: inst.id, name: inst.name, family: inst.family, reentrant: !!inst.reentrant, open: inst.tuning.slice(), openSp: inst.openSpellings.map((sp) => ({ letter: sp.letter, acc: sp.acc })), notes, n: inst.strings, frets: inst.frets, capo: inst.capo || 0 };
+    return { id: inst.id, name: inst.name, family: inst.family, reentrant: !!inst.reentrant, open: inst.tuning.slice(), openSp: inst.openSpellings.map((sp) => ({ letter: sp.letter, acc: sp.acc })), notes, n: inst.strings, frets: inst.frets, capo: inst.capo || 0, starts: (inst.starts || inst.tuning.map(() => 0)).slice(), sounding: (inst.open || inst.tuning).slice() };
   }
 
   IL.T = {
     keyFromApp, tuningFromApp,
     LETTERS, LETTER_PC, MAJOR, SCALES, SCALE, TUNINGS, TUNING, INTERVALS, ROMAN, mod,
     parseNote, spName, pcOf, octaveOf, midiName, sameSp, makeKey, keyName, spellPc, degreeLabel,
-    makeTuning, midiAt, posId, parsePos, validFret, stringName, stringLabel, placeText,
+    makeTuning, midiAt, posId, parsePos, validFret, lowFret, playable, stringName, stringLabel, placeText,
     positionsOfMidi, positionsOfPc, relations, intervalName, transposeSp, diatonicChord, chordFromSymbol,
   };
 })(IL);

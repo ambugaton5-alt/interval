@@ -39,7 +39,7 @@
     [/^interval\.(band|jam)\.v1$/, "Jam songs"],
     [/^interval\.stand\.v1$/, "pins"],
     [/^interval\.library\.v1$/, "reading places"],
-    [/^interval\.(context|prefs|fbnav|tuner)\.v1$/, "settings"],
+    [/^interval\.(context|prefs|fbnav|tuner|modes)\.v1$/, "settings"],
     [/^interval\.amp$/, "settings"],
   ];
 

@@ -1,0 +1,74 @@
+// trust v1 (4 Dec 2026): what the lenses' engine asks for can be played, and what it grades can be failed.
+//   node trust_engine.js <theory.js> <fingering.js> <lenses.js> <exercises.js> <content-text.json>
+// The cases are the ones the product audit of 4 Dec 2026 reproduced on release 2026-12-03.kick-lock-1:
+//   1. "Name or find" (E01), find mode, C major on a standard guitar: 272 of 1,000 seeded rounds asked for a note with
+//      nowhere to find it (seed 3 asked for D sharp), and an empty answer passed ("0 of 0 found").
+//   2. One string: with a capo, 545 of 2,148 tuning, string and key combinations scheduled a note behind the capo; on a
+//      five-string banjo the short fifth string played frets it does not have and was called the "low G".
+//   3. The tuning lesson (B01T) told a player in Drop D to turn a peg that was already in tune.
+const fs = require('fs'), path = require('path');
+const IL = {};
+for (const f of process.argv.slice(2, 6)) new Function('IL', fs.readFileSync(path.resolve(f), 'utf8'))(IL);
+const { T, F, Ex } = IL;
+let ok = true;
+const check = (name, pass, detail) => { if (!pass) ok = false; console.log(pass ? '  ok  ' : '  FAIL', name, pass ? '' : JSON.stringify(detail).slice(0, 400)); };
+// the test's own rule for a playable place, so it does not lean on the code it is checking
+const playable = (tun, s, f) => f >= Math.max(tun.capo || 0, (tun.starts && tun.starts[s]) || 0) && f <= tun.frets;
+const model = (tun, tonic, scale) => ({ key: T.makeKey(T.parseNote(tonic).sp, scale), tun, labels: 'notes', fg: null, atlas: { supported: false, positions: [], nps: [] } });
+
+// 1. Name or find
+const E01 = Ex.list.find((x) => x.id === 'E01');
+{
+  const m = model(T.makeTuning('standard', 22, 0), 'C', 'major');
+  const bad = [], passEmpty = [];
+  for (let seed = 1; seed <= 1000; seed++) {
+    const t = E01.make(m, { support: 3, seed, vary: 0 });
+    if (!t.answers.length || !m.key.has(t.conditions.pc)) bad.push(seed);
+    if (t.check({ picked: [], checked: true }).ok) passEmpty.push(seed);
+  }
+  check('Name or find: 1,000 seeded Find rounds each ask for a note of the key that is in the window', !bad.length, { rounds: bad.length, first: bad.slice(0, 5) });
+  check('Name or find: an empty answer never passes', !passEmpty.length, passEmpty.slice(0, 5));
+  const m3 = model(T.makeTuning('standard', 22, 3), 'C', 'major');
+  const behind = [];
+  for (let seed = 1; seed <= 300; seed++) { const t = E01.make(m3, { support: 3, seed, vary: 0 }); if (t.answers.some((p) => p.f < 3)) behind.push(seed); }
+  check('Name or find with a capo at 3: no answer sits behind the capo', !behind.length, behind.slice(0, 5));
+}
+
+// 2. One string: every note is one the hand can play
+{
+  const KEYS = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F'];
+  let combos = 0; const bad = [];
+  for (const tu of T.TUNINGS) for (const capo of [0, 2, 3]) {
+    const tun = T.makeTuning(tu.id, 22, capo);
+    for (let s = 0; s < tun.n; s++) for (const k of KEYS) {
+      const m = model(tun, k, 'major'); combos++;
+      const startF = T.mod(m.key.tpc - tun.open[s], 12);
+      const notes = F.oneString(m, s, startF);
+      if (!notes.length || notes.some((n) => !playable(tun, n.s, n.f) || !m.key.has(n.midi)) || notes.some((n, i) => i && n.f <= notes[i - 1].f)) bad.push([tu.id, capo, s, k]);
+    }
+  }
+  check(`One string: ${combos} tuning, capo, string and key combinations, every note playable, in key and rising`, !bad.length, { n: bad.length, first: bad.slice(0, 4) });
+  // a five-string banjo in open G, as the app hands it over: the short string's frets count from the nut, its open note is fret 5
+  const banjo = { id: 'banjoOpenG', name: 'Open G', family: 'banjo', reentrant: true, n: 5, frets: 22, capo: 0,
+    open: [62, 50, 55, 59, 62], sounding: [67, 50, 55, 59, 62], starts: [5, 0, 0, 0, 0],
+    openSp: ['G', 'D', 'G', 'B', 'D'].map((x) => T.parseNote(x + '4').sp), notes: ['G4', 'D3', 'G3', 'B3', 'D4'] };
+  const m = model(banjo, 'D', 'major');
+  const run = F.oneString(m, 0, T.mod(m.key.tpc - banjo.open[0], 12));
+  check('Banjo, D major, the short string: the run starts at its fifth fret or above', run.length >= 6 && run.every((n) => n.f >= 5), run.map((n) => n.f));
+  check('the short fifth string is the high G, the third string the low G', T.stringName(banjo, 0) === 'high G' && T.stringName(banjo, 2) === 'low G', [T.stringName(banjo, 0), T.stringName(banjo, 2)]);
+  check('its open note is called open', T.placeText(banjo, { s: 0, f: 5 }).startsWith('open ') && !T.placeText(banjo, { s: 0, f: 7 }).startsWith('open '), T.placeText(banjo, { s: 0, f: 5 }));
+  const g = model(T.makeTuning('standard', 22, 0), 'E', 'major');
+  check('a guitar keeps its names: low E and high E', T.stringName(g.tun, 0) === 'low E' && T.stringName(g.tun, 5) === 'high E');
+  const bj = [];
+  for (let seed = 1; seed <= 300; seed++) { const t = E01.make(m, { support: 3, seed, vary: 0 }); if (!t.answers.length || t.answers.some((p) => !playable(banjo, p.s, p.f))) bj.push(seed); }
+  check('Name or find on the banjo: no answer below where the short string starts', !bj.length, bj.slice(0, 5));
+}
+
+// 3. the tuning lesson names its tuning before it asks for a peg to be turned
+{
+  const body = JSON.stringify(JSON.parse(fs.readFileSync(path.resolve(process.argv[6]), 'utf8')).bodies.B01T);
+  const std = body.indexOf('standard tuning'), peg = body.indexOf('peg');
+  check('B01T says it is for standard tuning before it mentions a peg', std >= 0 && peg >= 0 && std < peg, { std, peg });
+}
+console.log(ok ? 'PASS trust_engine' : 'FAIL trust_engine');
+process.exit(ok ? 0 : 1);

@@ -49,6 +49,10 @@
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: the Stand lasts the visit */ } }
   read();
+  // keep the work v1 (4 Dec 2026): two tabs each held their own copy of the stand and each wrote the whole of it, so
+  // the second pin erased the first. Now every change starts from what is stored (read() again, then change, then
+  // save), and a tab that sees another tab write takes the new stand and redraws.
+  addEventListener('storage', function (ev) { if (ev.key === KEY || ev.key === null) { read(); try { refresh(); } catch (e) { /* not drawn yet */ } } });
   var now = function () { return Date.now(); };
   function weight(tag, t) { var u = S.use[tag]; return u ? u.w * Math.pow(0.5, ((t || now()) - u.t) / HALF) : 0; }
   function bump(tag, by) { var t = now(); S.use[tag] = { w: Math.min(40, weight(tag, t) + (by || 1)), t: t }; }
@@ -127,13 +131,14 @@
     var hash = location.hash;
     dwell = setTimeout(function () {
       if (location.hash !== hash || document.hidden) return;
+      read();
       tagsFor(hash).forEach(function (t) { bump(t, 1); });
       bump(family(ctxNow().instrument), 0.5);
       var r = parse(hash);
       if (deep(r)) {
         var h = here();
-        S.lately = [{ href: h.href, title: h.title, sub: h.sub, place: h.place, at: now() }].concat(S.lately.filter(function (x) { return x.href.split('?')[0] !== h.href.split('?')[0]; })).slice(0, 6);
-        var p = S.pins.find(function (x) { return x.href.split('?')[0] === h.href.split('?')[0]; });
+        S.lately = [{ href: h.href, title: h.title, sub: h.sub, place: h.place, at: now() }].concat(S.lately.filter(function (x) { return !same(x.href, h.href); })).slice(0, 6);
+        var p = S.pins.find(function (x) { return same(x.href, h.href); });
         p && (p.last = now());
       }
       save(); strips();
@@ -145,15 +150,25 @@
     var b = ev.target && ev.target.closest && ev.target.closest('button, [role=radio], [role=menuitemradio]');
     if (!b || b.closest('.iv-stand, .iv-st-strip')) return;
     var w = b.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
-    if (GENRES.indexOf(w) >= 0) { bump(w, 2); save(); }
+    if (GENRES.indexOf(w) >= 0) { read(); bump(w, 2); save(); }
   }, true);
 
   // ---------------------------------------------------------------- pins
-  var same = function (a, b) { return a.split('?')[0] === b.split('?')[0]; };
+  // keep the work v1: what makes two pins the same setup. A reading or a view of the neck is its address. An exercise
+  // is its address and everything in the address that changes the task (the level, the target, the chord set), so
+  // level 2 and level 3 of one exercise are two pins and each says which it is.
+  var ident = function (href) {
+    var r = parse(href), path = [r.place, r.id].concat(r.rest).filter(Boolean).join('/');
+    if (r.place !== 'practice') return path;
+    var q = Object.keys(r.q).filter(function (k) { return k !== 'today' && k !== 'from' && k !== 's'; }).sort().map(function (k) { return k + '=' + r.q[k]; });
+    return path + (q.length ? '?' + q.join('&') : '');
+  };
+  var same = function (a, b) { return ident(a) === ident(b); };
   function find(href) { return S.pins.find(function (p) { return same(p.href, href); }) || null; }
   function tick(kind) { try { window.IntervalHaptics && window.IntervalHaptics.play(kind || 'tick'); } catch (e) { /* no motor, no matter */ } }
   function pin(p) {
     p = p || here();
+    read();
     var old = find(p.href);
     if (old) { Object.assign(old, p, { id: old.id, at: old.at }); save(); refresh(); return old; }
     if (S.pins.length >= CAP) return null;
@@ -161,8 +176,8 @@
     S.pins.push(p); (p.tags || []).forEach(function (t) { bump(t, 2); });
     save(); tick('tick'); refresh(); return p;
   }
-  function unpin(id) { S.pins = S.pins.filter(function (p) { return p.id !== id; }); save(); refresh(); }
-  function earlier(id) { var i = S.pins.findIndex(function (p) { return p.id === id; }); if (i > 0) { var p = S.pins.splice(i, 1)[0]; S.pins.splice(i - 1, 0, p); save(); refresh(); } }
+  function unpin(id) { read(); S.pins = S.pins.filter(function (p) { return p.id !== id; }); save(); refresh(); }
+  function earlier(id) { read(); var i = S.pins.findIndex(function (p) { return p.id === id; }); if (i > 0) { var p = S.pins.splice(i, 1)[0]; S.pins.splice(i - 1, 0, p); save(); refresh(); } }
   function ago(t) {
     var d = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / DAY);
     return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d < 14 ? d + ' days ago' : d < 60 ? Math.round(d / 7) + ' weeks ago' : Math.round(d / 30) + ' months ago';
@@ -183,7 +198,9 @@
     ev && ev.preventDefault();
     var c = ctxNow(), patch = null;
     p.ctx && ['tonic', 'scale', 'instrument', 'tuning', 'capo'].forEach(function (k) { if (JSON.stringify(p.ctx[k]) !== JSON.stringify(c[k])) (patch = patch || {})[k] = p.ctx[k]; });
-    p.last = now(); p.used = (p.used || 0) + 1; save();
+    read();
+    var kept = p.id ? S.pins.find(function (x) { return x.id === p.id; }) : null;
+    if (kept) { kept.last = now(); kept.used = (kept.used || 0) + 1; save(); }
     var d = document.querySelector('dialog.iv-find'); d && d.open && d.close();
     // a pin that changes the key says so, with an undo: the app's own receipt (one owner per setting, NAVIGATION.md rule 4)
     if (patch) {
@@ -231,7 +248,7 @@
     if (keep && S.card && S.card.d === dayKey()) { r = all.filter(function (x) { return x.c.id === S.card.id; }); if (r.length) { current = r[0]; shown.indexOf(current.c.id) < 0 && shown.push(current.c.id); return current; } }
     r = all.filter(function (x) { return shown.indexOf(x.c.id) < 0; });
     if (!r.length) { shown = []; r = all; }
-    current = r[0]; shown.push(current.c.id); S.seen[current.c.id] = now(); S.card = { id: current.c.id, d: dayKey() }; save();
+    current = r[0]; shown.push(current.c.id); read(); S.seen[current.c.id] = now(); S.card = { id: current.c.id, d: dayKey() }; save();
     return current;
   }
   function label(tag) { return NAME[tag] || tag; }
@@ -325,7 +342,7 @@
   function refresh() { strips(); draw(); }
 
   window.IVStand = { version: 1, fill: fill, pin: pin, unpin: unpin, pins: function () { return S.pins.slice(); }, here: here, open: function () { I.find.open(); },
-    tagsFor: tagsFor, weight: weight, bump: function (t, by) { bump(t, by); save(); }, rank: function () { return cards().then(rank); }, cards: cards,
+    tagsFor: tagsFor, weight: weight, bump: function (t, by) { read(); bump(t, by); save(); }, rank: function () { return cards().then(rank); }, cards: cards,
     reset: function () { localStorage.removeItem(KEY); read(); current = null; shown = []; refresh(); } };
   strips();
 })();

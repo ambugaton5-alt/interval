@@ -4256,7 +4256,9 @@ function renderWav(song, engineSource, config, zones, onProgress) {
 
 // ───────────────── MIDI ─────────────────
 
-const GM_NOTE = { K: 36, S: 38, X: 37, H: 42, O: 46, P: 44, R: 51, B: 53, C: 49, T: 50, M: 47, F: 43, L: 39, Z: 40 };
+// keep the work v1: every lane has its own General MIDI note. The tambourine (Q) and the shaker (Y) had none and fell
+// through to the kick's 36, so an exported groove played them as bass drum. 54 is GM's tambourine, 70 its maracas.
+const GM_NOTE = { K: 36, S: 38, X: 37, H: 42, O: 46, P: 44, R: 51, B: 53, C: 49, T: 50, M: 47, F: 43, L: 39, Z: 40, Q: 54, Y: 70 };
 
 function vlq(n) {
   const bytes = [n & 0x7f];
@@ -4916,9 +4918,10 @@ function gridFor(style, meter = '4/4') {
   const beats = (METERS[meter] || METERS['4/4']).beats;
   return { steps: b.steps, beats, sub: b.steps / beats };
 }
-/** Re-grid a beat (hits keep their place in time; per-step extras move with them). */
-function fitBeat(beat, steps) {
-  if (!beat.steps || beat.steps === steps) return { ...beat, steps: beat.steps || steps };
+/** Re-grid a beat (hits keep their place in time; per-step extras move with them). A coarser grid cannot hold every
+ *  hit of a finer one: two hits that land in one cell keep the first, and a pickup that rounds past the end of the
+ *  loop takes the last cell if it is free. What that loses is not lost for good: see fitBeat. */
+function regrid(beat, steps) {
   const bars = beat.bars || 1, from = beat.steps, n = steps * bars;
   const lanes = {}, ext = {};
   for (const [lane, row] of Object.entries(beat.lanes || {})) {
@@ -4926,12 +4929,41 @@ function fitBeat(beat, steps) {
     const str = row.s || '';
     for (let i = 0; i < str.length; i++) {
       if (str[i] === '.') continue;
-      const j = Math.round((i / from) * steps);
-      if (j < n && out[j] === '.') { out[j] = str[i]; const x = (beat.ext || {})[lane + ':' + i]; if (x) ext[lane + ':' + j] = x; }
+      const j = Math.min(n - 1, Math.round((i / from) * steps));
+      if (out[j] === '.') { out[j] = str[i]; const x = (beat.ext || {})[lane + ':' + i]; if (x) ext[lane + ':' + j] = x; }
     }
     lanes[lane] = { ...row, s: out.join(''), len: row.len ? Math.max(1, Math.round((row.len / from) * steps)) : undefined };
   }
   return { ...beat, steps, lanes, ext };
+}
+// keep the work v1 (trust phase, 4 Dec 2026): a beat that is shown on another grid remembers how it was written.
+// `keep` holds the written steps, lanes and extras, and the signature of the converted beat. While the converted beat
+// is untouched, going back to the written grid gives back exactly what was written (16 to 8 to 16 loses nothing), and
+// a third grid is fitted from the written beat, not from the copy. Once the player edits the converted beat it is
+// their newest work: the signature no longer matches and the memory is dropped at the next conversion.
+const beatSig = (b) => JSON.stringify([b.steps, b.bars || 1,
+  Object.keys(b.lanes || {}).sort().map((k) => [k, b.lanes[k].s || '', b.lanes[k].len || 0, !!b.lanes[k].mute]),
+  Object.keys(b.ext || {}).sort().map((k) => [k, b.ext[k]])]);
+const beatBare = (b) => { const { keep, ...rest } = b; return rest; };
+/** The beat as it was written, if this one is an untouched conversion of it; otherwise the beat itself. */
+function beatOrigin(beat) {
+  const k = beat && beat.keep;
+  if (!k || !k.src || k.sig !== beatSig(beat)) return beat;
+  return { ...beatBare(beat), steps: k.src.steps, lanes: k.src.lanes, ext: k.src.ext || {}, meter: k.src.meter || beat.meter };
+}
+/** `out`, a conversion of `src`, remembering `src` (nothing is kept when the conversion changed nothing). */
+function beatKept(src, out) {
+  const o = beatBare(out);
+  if (beatSig(src) === beatSig(o)) return o;
+  return { ...o, keep: { src: { steps: src.steps, lanes: src.lanes, ext: src.ext || {}, meter: src.meter || null }, sig: beatSig(o) } };
+}
+function fitBeat(beat, steps) {
+  if (!beat.steps || beat.steps === steps) return { ...beat, steps: beat.steps || steps };
+  const src = beatOrigin(beat);
+  if (src !== beat && src.steps === steps) return src;      // back on the grid it was written on: exactly as written
+  const bare = beatBare(src), out = regrid(bare, steps);
+  // a conversion that comes back the same lost nothing, and needs no memory (quarter notes read in eighths)
+  return beatSig(regrid(out, bare.steps)) === beatSig(bare) ? out : beatKept(bare, out);
 }
 
 // recorded instruments and kits load when first needed; playback waits for them (no stand-in synth)
@@ -5591,7 +5623,7 @@ window.IntervalBand = {
   get playing() { return transport.playing; },
   get looping() { return !!(transport.playing && cur && transport.song === cur.song); },
   unlock, note, drum, hit, stopNotes, setVolume, primeVoice, bend, damp, lastSlot: () => lastSlotUsed,
-  drumsHeard, styleBeat, gridFor, fitBeat, VEL, mountRhythm: null, loadRhythm, kitIcon, KIT_ABOUT, KIT_NAME,
+  drumsHeard, styleBeat, gridFor, fitBeat, regrid, beatOrigin, beatKept, VEL, mountRhythm: null, loadRhythm, kitIcon, KIT_ABOUT, KIT_NAME,
   TEMPLATES: TEMPLATES.map((t) => ({ id: t.id, name: t.name, desc: t.desc, genre: t.genre })),
   get songs() { return prefs.songs; }, get songId() { return prefs.songId; },
   TEMPLATE_GENRE, newSong, saveSong, deleteSong, useSong, usePlayers, barSeconds, defaultBand, METERS, STYLE_GENRE, RHYTHMS, RHYTHM_GENRES, playSong, romanOf, ensureBandText, useOf, useText, chordOf, sectionTokens, ivTonic, exportMidi, exportWav, renderSong,

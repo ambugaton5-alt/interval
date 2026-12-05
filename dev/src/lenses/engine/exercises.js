@@ -61,9 +61,12 @@
       const a = m.fg ? Math.max(0, m.fg.frame.from - 1) : Math.floor(r() * 6);
       const range = [a, Math.min(m.tun.frets, a + 5)];
       const cands = [];
-      for (const s of strings) for (let f = range[0]; f <= range[1]; f++) if (m.key.has(T.midiAt(m.tun, s, f))) cands.push({ s, f });
+      for (const s of strings) for (let f = range[0]; f <= range[1]; f++) if (T.playable(m.tun, s, f) && m.key.has(T.midiAt(m.tun, s, f))) cands.push({ s, f });
       if (mode === 'find') {
-        const pc = mod(T.midiAt(m.tun, pick(r, cands).s, pick(r, cands).f), 12);
+        // trust v1: one candidate names the note. Two separate picks took the string from one place and the fret from
+        // another, which could ask for a note outside the key with nowhere to find it (audit, 4 Dec 2026).
+        const asked = pick(r, cands);
+        const pc = mod(T.midiAt(m.tun, asked.s, asked.f), 12);
         const answers = cands.filter((p) => mod(T.midiAt(m.tun, p.s, p.f), 12) === pc);
         const anchor = cands.find((p) => mod(T.midiAt(m.tun, p.s, p.f), 12) === m.key.tpc) || cands[0];
         return {
@@ -80,7 +83,7 @@
             if (st.revealed) revealAll(m, sc, answers, st);
             return sc;
           },
-          check(st) { const sc = scoreSet(st, answers); return { ...sc, ok: sc.got === sc.of && !sc.wrong, text: `${sc.got} of ${sc.of} found${sc.wrong ? `, ${sc.wrong} not ${pcName(m, pc)}` : ''}.` }; },
+          check(st) { const sc = scoreSet(st, answers); return { ...sc, ok: sc.of > 0 && sc.got === sc.of && !sc.wrong, text: `${sc.got} of ${sc.of} found${sc.wrong ? `, ${sc.wrong} not ${pcName(m, pc)}` : ''}.` }; },
           answers,
         };
       }
@@ -490,7 +493,7 @@
         check(st) {
           const want = (st.stage || 0) === 0 ? stage1 : stage2;
           const sc = scoreSet(st, want);
-          const ok = sc.got === sc.of && !sc.wrong;
+          const ok = sc.of > 0 && sc.got === sc.of && !sc.wrong;
           return { ...sc, ok, text: ok ? ((st.stage || 0) === 0 ? 'Pentatonic made: chord plus two neighbours. Now the last two notes.' : `Full ${T.keyName(m.key)}, and the chord tones never moved. Make a phrase that leaves a chord tone and comes back.`) : `${sc.got} of ${sc.of}${sc.wrong ? `, ${sc.wrong} extra` : ''}.`, advance: ok && (st.stage || 0) === 0 };
         },
         then: 'play',
@@ -523,7 +526,7 @@
           if (st.revealed || st.checked) revealAll(m, sc, answers, st);
           return sc;
         },
-        check(st) { const sc = scoreSet(st, answers); const ok = sc.got === sc.of && !sc.wrong; return { ...sc, ok, text: ok ? `${answers.length} of the three hold. Same pitch, same place, no finger moves.` : `${answers.map((p) => pcName(m, T.midiAt(m.tun, p.s, p.f))).join(' and ')} ${answers.length === 1 ? 'is' : 'are'} shared with ${to.symbol}.` }; },
+        check(st) { const sc = scoreSet(st, answers); const ok = sc.of > 0 && sc.got === sc.of && !sc.wrong; return { ...sc, ok, text: ok ? `${answers.length} of the three hold. Same pitch, same place, no finger moves.` : `${answers.map((p) => pcName(m, T.midiAt(m.tun, p.s, p.f))).join(' and ')} ${answers.length === 1 ? 'is' : 'are'} shared with ${to.symbol}.` }; },
         answers,
       };
     },

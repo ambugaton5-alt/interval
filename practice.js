@@ -351,12 +351,14 @@ window.IVPR3 = function (h) {
     if (S.board) { S.board = null; }
   }
   const spec = () => LV[S.id][S.lv - 1];
+  // trust v1: a level's description says "nut to fret 12"; with a capo on, the exercise runs from the capo, an octave up
+  const spanWords = (d) => { try { const c = +api.context.get().capo || 0; return c ? d.replace('nut to fret 12', `capo to fret ${Math.min(12 + c, Ut(api.context.get()).frets)}`) : d; } catch (e) { return d; } };
   function render() {
     const ex = REG.byId[S.id], sp = spec(), sec = REG.secs.find((s) => s.id === ex.sec);
     const r = exRec(S.id), L = r.L[S.lv];
     const levels = l('ol', { class: 'iv-x3-levels', 'aria-label': 'Levels' }, ex.lv.map((name, i) => {
       const n = i + 1, on = n === S.lv && !S.custom, Li = r.L[n], done = Li && ratio(Li) >= 0.85;
-      return l('li', null, l('button', { type: 'button', class: `iv-chip iv-x3-lv${on ? ' is-on' : ''}${done ? ' is-done' : ''}`, 'aria-pressed': String(on), 'data-k': `x3-lv-${n}`, title: LV[S.id][i].d, onclick: () => setLevel(n) },
+      return l('li', null, l('button', { type: 'button', class: `iv-chip iv-x3-lv${on ? ' is-on' : ''}${done ? ' is-done' : ''}`, 'aria-pressed': String(on), 'data-k': `x3-lv-${n}`, title: spanWords(LV[S.id][i].d), onclick: () => setLevel(n) },
         l('b', null, String(n)), l('span', null, name)));
     }));
     const head = l('header', { class: 'iv-x3-head' },
@@ -365,7 +367,7 @@ window.IVPR3 = function (h) {
         l('span', { class: 'iv-kicker' }, `${sec ? sec.title : 'Practice'} · ${S.custom ? 'your set' : `level ${S.lv} of ${ex.lv.length}`}`),
         l('h2', { class: 'iv-h' }, ex.title)));
     const line = l('div', { class: 'iv-x3-line' },
-      l('p', { class: 'iv-x3-d' }, S.custom ? `${sp.d.split('.')[0]}: the set from your link.` : sp.d,
+      l('p', { class: 'iv-x3-d' }, S.custom ? `${sp.d.split('.')[0]}: the set from your link.` : spanWords(sp.d),
         L && L.last ? l('small', null, ` Last time ${L.last[0]} of ${L.last[1]}${L.best != null && S.lv === 6 && S.id === 'find-note' ? `, best ${L.best}` : ''}.`) : null),
       buildTarget(),
       sp.ear ? answerSwitch() : null);
@@ -524,13 +526,15 @@ window.IVPR3 = function (h) {
   }
   // ---------------------------------------------------------------- the neck's arithmetic
   function model(ctx) {
-    const I = Ut(ctx), K = fe(ctx.tonic, ctx.scale), top = Math.min(12, I.frets);
+    const I = Ut(ctx), K = fe(ctx.tonic, ctx.scale), top = Math.min(12 + (I.minFret || 0), I.frets);   // trust v1: a capo moves the octave with it (capo 2: frets 2 to 14)
     const lo = (s) => Math.max(I.minFret, (I.starts && I.starts[s]) || 0);
     const at = (s, f) => I.midiAt(s, f);
     const places = (test, from = I.minFret, to = top) => { const o = []; for (let s = 0; s < I.strings; s++) for (let f = Math.max(from, lo(s)); f <= to; f++) if (test(at(s, f), s, f)) o.push({ s, f, midi: at(s, f) }); return o; };
     const nm = (m) => F(K.spell(m).sp);
     const third = K.notes.some((n) => mod(n.pc - K.tonicPc, 12) === 3) ? 'min' : 'maj';
-    return { ctx, I, K, top, lo, at, places, nm, third, sn: (s) => I.strings - s };
+    // trust v1: the words for the range come from the range (capo 2: "from the capo to fret 14")
+    const span = `${I.minFret ? 'the capo' : 'the nut'} to fret ${top}`;
+    return { ctx, I, K, top, span, lo, at, places, nm, third, sn: (s) => I.strings - s };
   }
   /** One position of the target: the notes in a five-fret window from a root on string `s` (pentatonic: four). */
   function position(M, pcs, rootPc, s, opts = {}) {
@@ -546,17 +550,28 @@ window.IVPR3 = function (h) {
     const root = ns.findIndex((x) => x.s === s && x.f === f0);
     return { from, to, notes: ns.slice(Math.max(0, root)), root: ns[root] };
   }
+  // trust v1: the tonic triad is degrees 1, 3 and 5 of the scale on screen, so every note of it is in that scale.
+  // (It was major or minor by the third alone: C Locrian got C E♭ G, and G is not in C Locrian. Audit, 4 Dec 2026.)
+  function triadOf(M) {
+    const K = M.K, tp = K.tonicPc;
+    const by = (off) => K.notes.find((n) => n.letterOffset === off);
+    const d1 = by(0), d3 = by(2), d5 = by(4);
+    if (!d1 || !d3 || !d5) { const semis = M.third === 'min' ? [0, 3, 7] : [0, 4, 7]; return { pcs: semis.map((x) => mod(tp + x, 12)), quality: M.third === 'min' ? 'minor' : 'major' }; }
+    const t3 = mod(d3.pc - tp, 12), t5 = mod(d5.pc - tp, 12);
+    const quality = { '4:7': 'major', '3:7': 'minor', '3:6': 'diminished', '4:8': 'augmented' }[`${t3}:${t5}`] || 'tonic';
+    return { pcs: [d1.pc, d3.pc, d5.pc], quality };
+  }
   function targetPcs(M, t) {
     const K = M.K, tp = K.tonicPc;
     if (t === 'pent') return (M.third === 'min' ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9]).map((x) => mod(tp + x, 12));
-    if (t === 'triad') return (M.third === 'min' ? [0, 3, 7] : [0, 4, 7]).map((x) => mod(tp + x, 12));
+    if (t === 'triad') return triadOf(M).pcs;
     if (t === 'seventh') { const n = K.notes; return [0, 2, 4, 6].map((i) => n[i % n.length].pc); }
     return K.notes.map((n) => n.pc);
   }
   const TNAME = { scale: '', pent: ' pentatonic', triad: ' triad', seventh: ' seventh chord' };
   function targetName(M, t) {
     if (t === 'pent') return `${F(M.K.tonic)} ${M.third === 'min' ? 'minor' : 'major'} pentatonic`;
-    if (t === 'triad') return `${F(M.K.tonic)} ${M.third === 'min' ? 'minor' : 'major'} triad`;
+    if (t === 'triad') return `${F(M.K.tonic)} ${triadOf(M).quality} triad`;
     if (t === 'seventh') return `the seventh chord on ${F(M.K.tonic)}`;
     return M.K.name();
   }
@@ -592,7 +607,7 @@ window.IVPR3 = function (h) {
         const pc = pick(r, pcs.length ? pcs : [0]), s = o.one ? pick(r, strs) : null;
         if (prev.some((p) => p.pc === pc && p.one === s)) continue;
         const targets = M.places((m, ss) => mod(m, 12) === pc && (s == null || ss === s));
-        return { t: 'set', pc, one: s, targets, prompt: `${s == null ? 'Every' : 'Every'} ${nm(pc + 60)}${s == null ? ' from the nut to fret 12' : ` on string ${M.sn(s)}`}.`, midis: [...new Set(targets.map((x) => x.midi))] };
+        return { t: 'set', pc, one: s, targets, prompt: `${s == null ? 'Every' : 'Every'} ${nm(pc + 60)}${s == null ? ` from ${M.span}` : ` on string ${M.sn(s)}`}.`, midis: [...new Set(targets.map((x) => x.midi))] };
       }
     }
     if (kind === 'unison' || kind === 'octave') {
@@ -659,7 +674,7 @@ window.IVPR3 = function (h) {
         const d = 1 + Math.floor(r() * (ns.length - 1)), pc = ns[d].pc;
         if (prev.some((p) => p.pc === pc)) continue;
         const targets = M.places((m) => mod(m, 12) === pc);
-        return { t: 'set', pc, targets, deg: ns[d].degree, prompt: `Every ${ns[d].degree} of ${M.K.name()} (${F(ns[d].sp)}), nut to fret 12.`, midis: [...new Set(targets.map((x) => x.midi))] };
+        return { t: 'set', pc, targets, deg: ns[d].degree, prompt: `Every ${ns[d].degree} of ${M.K.name()} (${F(ns[d].sp)}), ${M.span}.`, midis: [...new Set(targets.map((x) => x.midi))] };
       }
     }
     if (kind === 'memory') {
@@ -973,7 +988,7 @@ window.IVPR3 = function (h) {
     const R = S.R, C = S.clock;
     if (!R || !C || !S.boardHost || !S.boardHost.isConnected) return;
     const M = R.M, I = M.I;
-    const scene = { label: 'Practice board', inst: { strings: I.strings, tuning: I.tuning, frets: Math.min(12, I.frets), capo: I.capo }, neck: { from: 0, to: M.top }, orientation: 'h', leftHanded: R.ctx.hand === 'left', fretNumbers: 'physical', stringNames: I.openSpellings.map((p) => F(p)),
+    const scene = { label: 'Practice board', inst: { strings: I.strings, tuning: I.tuning, frets: M.top, capo: I.capo }, neck: { from: 0, to: M.top }, orientation: 'h', leftHanded: R.ctx.hand === 'left', fretNumbers: 'physical', stringNames: I.openSpellings.map((p) => F(p)),
       notes: [], regions: C.cur ? [{ id: 'lane', s: C.cur.s, from: 0, to: M.top, tone: 'cur' }] : [], links: [], steps: [], ribbons: [], badges: [], marks: (R.st.marks || []).map((p) => ({ id: `m${p.s}:${p.f}`, s: p.s, f: p.f, kind: 'miss' })), annotations: [], rail: null, isolate: null, activeString: C.cur ? C.cur.s : null,
       describe: (s, f) => `String ${I.strings - s}, ${f ? `fret ${f}` : 'open'}` };
     if (!S.board || S.board.host !== S.boardHost) { S.board = tt(S.boardHost, { onCell: (s, f) => (S.clockTap ? S.clockTap(s, f) : null) }); S.board.host = S.boardHost; S.board.fitRange({ from: 0, to: M.top }); }

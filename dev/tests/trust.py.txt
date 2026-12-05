@@ -1,0 +1,159 @@
+"""Trust the note, keep the work (trust v1 and keep the work v1, 4 Dec 2026).
+The cases are the ones the product audit of 4 Dec 2026 reproduced on release 2026-12-03.kick-lock-1. On a phone:
+  1. the Chord Book sounds what the hand would sound: an open C shape sends C E G C E with no capo and D F# A D F#
+     with a capo at 2 (it sent C either way);
+  2. Practice builds the tonic triad from the scale on screen: in C Locrian it asks for a diminished triad whose
+     fifth is G flat (it asked for C E flat G);
+  3. with a capo at 2 a whole-neck exercise runs from the capo to fret 14, and says so (it stopped at 12);
+  4. a beat shown on another grid is not lost: 16 steps to 8 and back gives the beat as written, extras and all; a
+     third grid is fitted from the written beat; and an edit made on the other grid becomes a beat of its own,
+     named for its grid, while the written beat stays as it was;
+  5. an exported MIDI file gives the tambourine and the shaker their own notes (both were written as the kick's 36);
+  6. two levels of one exercise are two pins, each named for its level; two tabs that each pin something both keep
+     their pin, and each tab shows the other's;
+  7. the Modes tool's setup is in a backup: a setup saved under the old name moves to interval.modes.v1, and the
+     backup holds it;
+  8. on a five-string banjo the keyboard cursor cannot stand on the short string below its fifth fret.
+Usage: python3 -I trust.py.txt <tests dir> <app dir>"""
+import sys, os, json, types
+H = types.ModuleType("harness"); exec(open(os.path.join(sys.argv[1], "harness.py.txt" if os.path.exists(os.path.join(sys.argv[1], "harness.py.txt")) else "harness.py")).read(), H.__dict__)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+ok = True
+def check(name, cond, info=""):
+    global ok
+    print(("  ok   " if cond else "  FAIL ") + name + (f"  {str(info)[:400]}" if info != "" and not cond else ""))
+    ok = ok and bool(cond)
+
+CHART = "()=>{const f=[...document.querySelectorAll('.ivc-chart')].find(f=>(f.getAttribute('aria-label')||'').includes('strings x 3 2 0 1 0')); return f?f.dataset.midis:null}"
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME)
+    ctx = H.phone(b, app); pg = ctx.new_page(); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+
+    # 1. the Chord Book with a capo
+    pg.goto(H.BASE + "index.html#/library/chords/C", wait_until="load"); pg.wait_for_timeout(4000)
+    check("no capo: the open C shape sends C E G C E", pg.evaluate(CHART) == ",48,52,55,60,64", pg.evaluate(CHART))
+    pg.evaluate("window.interval.context.set({capo:2})"); pg.wait_for_timeout(1500)
+    check("capo 2: the same shape sends D F# A D F#", pg.evaluate(CHART) == ",50,54,57,62,66", pg.evaluate(CHART))
+    check("and the page says the shapes sound two frets higher", "sound 2 frets higher" in (pg.evaluate("(document.querySelector('.ivc-note')||{}).textContent") or ""))
+    pg.evaluate("window.interval.context.set({capo:3})"); pg.wait_for_timeout(1500)
+    check("capo 3: E flat G B flat E flat G", pg.evaluate(CHART) == ",51,55,58,63,67", pg.evaluate(CHART))
+
+    # 2. the tonic triad of the scale on screen
+    pg.evaluate("window.interval.context.set({capo:0, tonic:{letter:0,acc:0}, scale:'locrian'})"); pg.wait_for_timeout(300)
+    pg.evaluate("location.hash='#/practice/build?level=3&target=triad'"); pg.wait_for_timeout(3500)
+    t = pg.evaluate("(document.querySelector('.iv-practice')||document.body).innerText")
+    check("C Locrian, one position: the triad is diminished", "C diminished triad" in t and "minor triad" not in t, t[t.find("Seventh"):][:200])
+    pg.evaluate("window.interval.context.set({scale:'dorian'})"); pg.wait_for_timeout(300)
+    pg.evaluate("location.hash='#/practice/build?level=3&target=triad&x=1'"); pg.wait_for_timeout(3000)
+    t = pg.evaluate("(document.querySelector('.iv-practice')||document.body).innerText")
+    check("C Dorian keeps its minor triad", "C minor triad" in t, t[t.find("Seventh"):][:200])
+    pg.evaluate("window.interval.context.set({scale:'major'})"); pg.wait_for_timeout(300)
+    pg.evaluate("location.hash='#/practice/build?level=3&target=triad&x=2'"); pg.wait_for_timeout(3000)
+    t = pg.evaluate("(document.querySelector('.iv-practice')||document.body).innerText")
+    check("C major keeps its major triad", "C major triad" in t, t[t.find("Seventh"):][:200])
+
+    # 3. a capo moves the octave
+    pg.evaluate("window.interval.context.set({capo:2})"); pg.wait_for_timeout(300)
+    pg.evaluate("location.hash='#/practice/find-note?level=3'"); pg.wait_for_timeout(3500)
+    r = pg.evaluate("({t:(document.querySelector('.iv-practice')||document.body).innerText, frets:[...document.querySelectorAll('.iv-practice .udf-fretnum')].map(e=>+e.textContent)})")
+    check("capo 2: the board runs to fret 14", r["frets"] and max(r["frets"]) == 14, r["frets"])
+    check("and the words say from the capo to fret 14", "capo to fret 14" in r["t"] and "nut to fret 12" not in r["t"], r["t"][150:420])
+    pg.evaluate("window.interval.context.set({capo:0})"); pg.wait_for_timeout(300)
+    pg.evaluate("location.hash='#/practice/find-note?level=3&x=1'"); pg.wait_for_timeout(3000)
+    r = pg.evaluate("({t:(document.querySelector('.iv-practice')||document.body).innerText, frets:[...document.querySelectorAll('.iv-practice .udf-fretnum')].map(e=>+e.textContent)})")
+    check("no capo: nut to fret 12, as before", "nut to fret 12" in r["t"] and max(r["frets"]) == 12, r["frets"])
+
+    # 4. a beat on another grid
+    pg.evaluate("location.hash='#/jam'"); pg.wait_for_timeout(5000)
+    f = pg.evaluate("""()=>{const IB=window.IntervalBand; const b={steps:16,bars:1,name:'t',lanes:{K:{s:'...xx..........X'},H:{s:'x.x.x.x.x.x.x.x.'}},ext:{'K:3':{c:50},'K:15':{n:8}}};
+      const e=IB.fitBeat(b,8), back=IB.fitBeat(e,16); const e2=JSON.parse(JSON.stringify(e)); e2.lanes.K.s='x'+e2.lanes.K.s.slice(1);
+      return {eight:e.lanes.K.s, kept:!!e.keep, back:{s:back.lanes.K.s, h:back.lanes.H.s, ext:back.ext, steps:back.steps, keep:'keep' in back}, same:IB.fitBeat(b,16).lanes.K.s,
+        twelve:IB.fitBeat(e,12).lanes.K.s, direct:IB.regrid(b,12).lanes.K.s, edited:IB.fitBeat(e2,16).lanes.K.s, plain:!('keep' in IB.fitBeat({steps:16,lanes:{K:{s:'x...x...x...x...'}},ext:{}},8))}}""")
+    check("16 steps to 8: hits that fit are kept and the pickup takes the last cell", f["eight"] == "..x....X" and f["kept"], f)
+    check("8 back to 16: the beat as written, with its extras", f["back"] == {"s": "...xx..........X", "h": "x.x.x.x.x.x.x.x.", "ext": {"K:3": {"c": 50}, "K:15": {"n": 8}}, "steps": 16, "keep": False}, f["back"])
+    check("a third grid is fitted from the written beat, not from the copy", f["twelve"] == f["direct"], f)
+    check("an edited copy is the player's newest work: it is fitted as it stands", f["edited"] == "x...x.........X.", f["edited"])
+    check("a beat that loses nothing remembers nothing", f["plain"], f)
+    # the drum machine: an edit on the other grid makes a beat of its own
+    pg.evaluate("""()=>{const IB=window.IntervalBand; IB.applyStyle('jazz'); IB.saveBeat('bwritten', {name:'Written', steps:16, bars:1, meter:'4/4', lanes:{K:{s:'...xx..........X'},S:{s:'....x.......x...'},H:{s:'x.x.x.x.x.x.x.x.'}}, ext:{'K:3':{c:50}}}); IB.useBeat('bwritten')}""")
+    pg.evaluate("location.hash='#/jam/drums'"); pg.wait_for_timeout(4000)
+    grid = pg.evaluate("({cells:document.querySelectorAll('.ivdr-cell[data-l=\"K\"]').length, style:window.IntervalBand.prefs.style})")
+    check("Jazz Swing shows the beat in triplets (12 cells a bar)", grid["cells"] == 12 and grid["style"] == "jazz", grid)
+    cell = pg.locator('.ivdr-cell[data-l="S"][data-c="0"]').first
+    cell.scroll_into_view_if_needed(); bb = cell.bounding_box(); pg.touchscreen.tap(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2); pg.wait_for_timeout(900)
+    d = pg.evaluate("""()=>{const IB=window.IntervalBand, B=IB.prefs.beats, id=IB.prefs.beatId; return {id, written:B.bwritten, mine:B[id], n:Object.keys(B).length}}""")
+    check("the written beat is untouched", d["written"] and d["written"]["steps"] == 16 and d["written"]["lanes"]["K"]["s"] == "...xx..........X" and d["written"]["ext"] == {"K:3": {"c": 50}} and "keep" not in d["written"], d["written"])
+    check("the edit is a beat of its own, named for its grid", d["id"] != "bwritten" and d["mine"] and d["mine"]["name"] == "Written (triplets)" and d["mine"]["steps"] == 12 and d["mine"]["lanes"]["S"]["s"][0] != "." and "keep" not in d["mine"], d["mine"])
+
+    # 5. MIDI lanes
+    m = pg.evaluate("""async ()=>{const IB=window.IntervalBand; IB.applyStyle('rock'); const blobs=[]; const o=URL.createObjectURL; URL.createObjectURL=(x)=>{blobs.push(x); return o.call(URL,x)};
+      IB.saveBeat('bmidi', {name:'m', steps:16, bars:1, meter:'4/4', lanes:{Q:{s:'x...............'}, Y:{s:'....x...........'}, K:{s:'........x.......'}}, ext:{}}); IB.useBeat('bmidi');
+      const ids=Object.keys(IB.songs||{}); const src=IB.songs[IB.songId]||IB.songs[ids[0]]; if(!src) return {err:'no song'};
+      await IB.exportMidi(src,{tempo:100}); URL.createObjectURL=o;
+      const u=new Uint8Array(await blobs[0].arrayBuffer()); const notes={}; for(let i=0;i<u.length-2;i++) if(u[i]===0x99) notes[u[i+1]]=(notes[u[i+1]]||0)+1;
+      return {head:String.fromCharCode(...u.slice(0,4)), notes}}""")
+    n = m.get("notes", {})
+    check("the exported file is a MIDI file with tambourine (54), shaker (70) and kick (36), in equal number", m.get("head") == "MThd" and n.get("54", 0) > 0 and n.get("54") == n.get("70") and n.get("36", 0) >= n.get("54", 0), m)
+    pg.evaluate("window.IntervalBand.useBeat(null)")
+
+    # 6. pins
+    pg.evaluate("localStorage.removeItem('interval.stand.v1'); window.IVStand && IVStand.reset()")
+    pg.evaluate("location.hash='#/practice/call-answer?level=2'"); pg.wait_for_timeout(3500)
+    pg.click('[data-k=find]'); pg.wait_for_timeout(1500); pg.click('[data-k=stand-pin]'); pg.wait_for_timeout(400); pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+    pg.evaluate("location.hash='#/practice/call-answer?level=3'"); pg.wait_for_timeout(3500)
+    pg.click('[data-k=find]'); pg.wait_for_timeout(1500)
+    say = pg.evaluate("document.querySelector('[data-k=stand-pin] strong').textContent")
+    check("on level 3, a pin of level 2 does not read as pinned", say == "Pin this page", say)
+    pg.click('[data-k=stand-pin]'); pg.wait_for_timeout(400)
+    pins = pg.evaluate("IVStand.pins().map(p=>[p.href,p.sub])")
+    check("two levels are two pins, each named for its level", [x[0] for x in pins] == ["#/practice/call-answer?level=2", "#/practice/call-answer?level=3"] and "Level 2" in pins[0][1] and "Level 3" in pins[1][1], pins)
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+    pg.evaluate("location.hash='#/library/B01T'"); pg.wait_for_timeout(2500)
+    pg.click('[data-k=find]'); pg.wait_for_timeout(1500); pg.click('[data-k=stand-pin]'); pg.wait_for_timeout(400)
+    again = pg.evaluate("document.querySelector('[data-k=stand-pin] strong').textContent")
+    check("a reading is still one pin wherever it is opened from", again == "Pinned" and pg.evaluate("IVStand.pins().length") == 3, again)
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+    # two tabs: both open with the same three pins, then each pins its own page
+    pg2 = ctx.new_page(); pg2.on("pageerror", lambda e: errs.append("tab 2: " + str(e)[:200]))
+    pg2.goto(H.BASE + "index.html#/practice/strum", wait_until="load"); pg2.wait_for_timeout(4500)
+    pg.evaluate("location.hash='#/practice/changes'"); pg.wait_for_timeout(3000)
+    pg2.click('[data-k=find]'); pg2.wait_for_timeout(1500)
+    pg.click('[data-k=find]'); pg.wait_for_timeout(1500)
+    pg2.click('[data-k=stand-pin]'); pg2.wait_for_timeout(500)
+    pg.click('[data-k=stand-pin]'); pg.wait_for_timeout(700)
+    stored = pg.evaluate("JSON.parse(localStorage.getItem('interval.stand.v1')).pins.map(p=>p.href)")
+    want = ["#/practice/call-answer?level=2", "#/practice/call-answer?level=3", "#/library/B01T", "#/practice/strum", "#/practice/changes"]
+    check("two tabs each pin a page: all five pins are stored", stored == want, stored)
+    check("and each tab shows the other's pin", pg2.evaluate("IVStand.pins().map(p=>p.href)") == want and pg.evaluate("IVStand.pins().map(p=>p.href)") == want, pg2.evaluate("IVStand.pins().map(p=>p.href)"))
+    pg2.close(); pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+
+    # 7. the Modes setup travels in a backup
+    pg.evaluate("localStorage.removeItem('interval.modes.v1'); localStorage.setItem('iv-modal-slide-rule', JSON.stringify({tonic:2, fam:'diatonic', mode:1, view:'relative', stack:4, chord:0, snd:1, tab:'scale', v:2}))")
+    pg.evaluate("location.hash='#/fretboard/modes'"); pg.wait_for_timeout(4500)
+    s = pg.evaluate("({now:localStorage.getItem('interval.modes.v1'), was:localStorage.getItem('iv-modal-slide-rule'), backup:Object.keys(JSON.parse(IntervalStore.exportText()).keys)})")
+    check("a setup saved under the old name moves to interval.modes.v1", s["now"] and json.loads(s["now"]).get("view") == "relative" and s["was"] is None, s)
+    check("and a backup holds it", "interval.modes.v1" in s["backup"], s["backup"])
+
+    # 8. the banjo's short string under the keyboard
+    pg.evaluate("window.interval.context.set({instrument:'banjo', tuning:'banjoOpenG', capo:0, tonic:{letter:4,acc:0}, scale:'major'})"); pg.wait_for_timeout(500)
+    pg.evaluate("location.hash='#/fretboard/map'"); pg.wait_for_timeout(5000)
+    inst = pg.evaluate("(()=>{const I=window.IntervalInstruments.current(); return {id:I.id, starts:I.starts}})()")
+    said = []
+    if inst["starts"] and max(inst["starts"]) >= 5:
+        short = inst["starts"].index(max(inst["starts"]))
+        pg.evaluate("[...document.querySelectorAll('.udf-scroller')].find(e=>e.offsetParent!==null).focus()")
+        live = "new Promise(r=>setTimeout(()=>r([...document.querySelectorAll('.udf-sr[aria-live]')].map(e=>e.textContent).filter(Boolean).join(' | ')),250))"
+        pg.keyboard.press("ArrowRight")
+        for _ in range(6): pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(60)
+        pg.keyboard.press("Home"); a = pg.evaluate(live)
+        for _ in range(6): pg.keyboard.press("ArrowUp"); pg.wait_for_timeout(60)
+        pg.keyboard.press("Home"); c = pg.evaluate(live)
+        said = [a, c]
+    check("banjo: Home on the short string stops at its fifth fret; on a full string it reaches the nut", inst["id"] == "banjo" and len(said) == 2 and "fret 5" in said[0] and "open" in said[1], {"inst": inst, "said": said})
+
+    check("no page errors", not errs, errs)
+    b.close()
+print("PASS trust" if ok else "FAIL trust")
+sys.exit(0 if ok else 1)

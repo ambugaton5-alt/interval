@@ -338,6 +338,11 @@
     const { tun } = ctx;
     const tpc = ctx.key.tpc;
     let f0 = startFret != null ? startFret : mod(tpc - tun.open[s], 12);
+    // trust v1: begin where the string begins. Behind a capo, or below a short string's start, there is nothing to
+    // play: the run starts on the lowest scale note the hand can reach (the tonic whenever the tonic is reachable).
+    const lo = T.lowFret(tun, s);
+    if (f0 < lo) { f0 = lo; while (f0 <= tun.frets && !ctx.key.has(tun.open[s] + f0)) f0++; }
+    if (f0 > tun.frets) return [];
     const out = [noteAt(ctx, s, f0)];
     let m = tun.open[s] + f0;
     for (let k = 0; k < ctx.key.degrees.length; k++) { m = nextScaleMidi(ctx, m, 1); const f = m - tun.open[s]; if (f > tun.frets) break; out.push(noteAt(ctx, s, f)); }

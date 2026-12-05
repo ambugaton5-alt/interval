@@ -123,6 +123,8 @@ You know that one fret is one semitone. Count five of them up a string and you l
 
 ## Match the pairs {#match-the-pairs}
 
+One thing first: these pairs are for **standard tuning**, E A D G B E. In Drop D or any other tuning the frets below won't line up, so put the guitar back in standard before you turn a peg.
+
 1. Press string 6 at fret 5 and pluck it, then pluck open string 5. Hear **String 6 at fret 5 · open 5**: two As at exactly the same height.
 2. Let both ring together. If you hear the wobble from tuning, turn string 5's peg until it stops. String 6 is the reference; you only ever adjust the open string.
 3. Move across: **String 5 at fret 5 · open 4**, then **String 4 at fret 5 · open 3**.
