@@ -102,7 +102,7 @@ CEILING = 1_850_000   # 30 Nov 2026: lab.js and sliderule.js on demand (Library 
 # folio-lit v1 (5 Dec 2026): Folio's own lighting moves to folio-lit.js, fetched only with the switch on; the page every
 # player loads drops 6,335 bytes (Fretboard 2,094,388, Library 1,862,838, Jam 1,830,813 raw). Every ceiling falls 6 KB from
 # the rhythm engine's: 2.113, 1.882, 1.850 MB (ADR-054). Of the 11 KB Folio raised them by, 5 KB is left (the switch, the measure, the
-# glass pass's night stock): 26 KB now owed to O-007.
+# glass pass's night stock): about 44 KB of raises now owed to O-007 across the project.
 CEILINGS = {"#/fretboard": 2_113_000, "#/library": 1_882_000, "#/jam": 1_850_000}
 def sizes(rel):
     p = os.path.join(app, rel)

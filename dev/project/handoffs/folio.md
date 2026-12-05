@@ -73,6 +73,10 @@ The plan he agreed to, in order, each step shown to him side by side before it m
 4. **Raised controls**: new shadow renders only if they beat the canon's side by side.
 5. **Type and cloth tabs**: kept or cut by his eye, one comparison each.
 
+**Status report, 5 Dec after folio-8:** https://claude.ai/artifact/XHBVfL7wPBtCqeA4fJ3yMM (what shipped, the numbers,
+what was thrown out and why, open issues, the roadmap sized, and the recommended order: phone check, motion P3,
+the markers' light P2, then P5, P4, and Folio as the default).
+
 ### Next phase, agreed 5 Dec after folio-5 merged
 
 Chris: "Still needs some tweaking and polish, especially the token material realism (including making the dimmer
