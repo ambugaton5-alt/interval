@@ -22,29 +22,19 @@
 
 /* ------------------------------------------------------------------ tokens: by day */
 html[data-folio] .iv:not([data-theme=dark]):not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv:not([data-theme=dark]) .udf:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv:not([data-theme=dark]) .ivst:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv:not([data-theme=dark]) .ivst-sheet:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio]:has(.iv:not([data-theme=dark])) .ivt-root:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){
-  /* stocks: exposed a little under paper-white, as the lit neck is, so only a sounding note's light reaches white */
-  --c-paper:#EDECE8;--c-surface:#F4F3EF;--c-sunken:#E2E0DA;--c-raised:#FAF9F6;--c-rule:#D6D3CC;--c-line:#ADA79C;
-  --c-ink:#201F1C;--c-ink-2:#524E47;--c-ink-3:#625D55;
   /* a chord's function: the same three papers, a step more chroma at the same lightness */
   --c-fn-home:#EADCB8;--c-fn-away:#CBDDC6;--c-fn-tension:#C5D6E6;
   /* papers: bristol for every laid piece, felt-marked rag for the desk */
   --cp-tooth:url("paper/folio/bristol-day.webp");--cp-tooth-desk:url("paper/folio/rag-day.webp");--cp-desk-size:400px 400px;
   /* the window: its fall-off across the desk, and the soft band a glazing bar throws */
   --cp-window:linear-gradient(141deg, #fff 0%, #fff 12%, #F8F6F2 30%, #F3F1EC 36%, #ECE9E3 40%, #F1EEE9 45%, #EFECE6 62%, #E6E2DB 100%);
-  /* cut edges: a sheet's lit shoulder toward the window, its shaded shoulder away from it */
-  --cp-edge:inset .6px .8px .7px rgb(255 255 255 / .9), inset -.6px -.8px 1.1px rgb(31 28 24 / .09);
-  --cp-edge-ink:inset .6px .8px .7px rgb(255 255 255 / .2), inset -.5px -.6px 1px rgb(0 0 0 / .32);
   --fo-cloth-tile:url("paper/folio/cloth-day.webp");--fo-cloth-ink:#F1ECE2;
 }
 /* ------------------------------------------------------------------ tokens: by night (black stock under the low lamp) */
 html[data-folio] .iv[data-theme=dark]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv[data-theme=dark] .udf:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv[data-theme=dark] .ivst:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv[data-theme=dark] .ivst-sheet:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio]:has(.iv[data-theme=dark]) .ivt-root:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){
-  --c-paper:#17150F;--c-surface:#1F1D17;--c-sunken:#0D0C09;--c-raised:#27241D;--c-rule:#2E2B24;--c-line:#4A463E;
-  --c-ink:#EEE8DC;--c-ink-2:#C2BBAD;--c-ink-3:#9F988A;
   --c-fn-home:#40361F;--c-fn-away:#283A2B;--c-fn-tension:#263546;
   --cp-tooth:url("paper/folio/bristol-night.webp");--cp-tooth-desk:url("paper/folio/rag-night.webp");--cp-desk-size:400px 400px;
   --cp-window:radial-gradient(140% 112% at 0% 0%, #fff 0%, #EFECE6 26%, #C6C1B8 62%, #A39D93 100%);
-  --cp-edge:inset .6px .8px .6px rgb(255 240 214 / .13), inset -.5px -.7px 1px rgb(0 0 0 / .55);
-  --cp-edge-ink:inset .6px .8px .6px rgb(255 255 255 / .55), inset -.4px -.5px 0 rgb(0 0 0 / .25);
   --fo-cloth-tile:url("paper/folio/cloth-night.webp");--fo-cloth-ink:#1B1A16;
 }
 /* ------------------------------------------------------------------ tokens: type (two voices, by role)

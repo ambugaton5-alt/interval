@@ -7,7 +7,7 @@ Checks (phone, day unless said):
   - off (the default): <html> carries no data-folio, nothing of Folio is fetched (folio.css, its faces, its papers),
     Settings shows Look at Fieldwork;
   - ?folio=on turns it on and is remembered; ?folio=off turns it off again;
-  - on: folio.css arrives, the stocks are Folio's, a place title is set in Newsreader and a key in Instrument Sans
+  - on: folio.css arrives, the desk is Folio's rag, a place title is set in Newsreader and a key in Instrument Sans
     (both faces loaded from this origin, no web font), the place tab wears its cloth, and the switch is a device
     setting to the store (a backup carries it, a restore leaves it alone: tests/store.py);
   - on, by day and by night: a key change on the Modes neck is held 90 ms in. Every travelling card has a shadow on
@@ -72,11 +72,11 @@ with sync_playwright() as p:
     ok("and it is remembered", page.evaluate("document.documentElement.dataset.folio") == "on" and page.evaluate("localStorage.getItem('interval.folio')") == "on")
     st = page.evaluate("""async ()=>{ await document.fonts.ready; const cs=(s)=>{const e=document.querySelector(s); return e?getComputedStyle(e):null};
       const t=cs('.iv h1.iv-title'), k=cs('.iv .iv-navitem'), on=cs('.iv .iv-navitem[aria-current=page]'), iv=cs('.iv');
-      return {css: !!document.getElementById('iv-folio-css') && [...document.styleSheets].some(s=>(s.href||'').includes('folio.css')), paper: iv.getPropertyValue('--c-paper').trim(),
+      return {css: !!document.getElementById('iv-folio-css') && [...document.styleSheets].some(s=>(s.href||'').includes('folio.css')), paper: iv.getPropertyValue('--cp-tooth-desk').trim(),
         title: t&&t.fontFamily, key: k&&k.fontFamily, serif: document.fonts.check('500 23px Newsreader'), sans: document.fonts.check('500 14px "Instrument Sans"'),
         cloth: on&&on.backgroundImage, web: performance.getEntriesByType('resource').map(r=>r.name).filter(n=>/fonts\\.g(oogleapis|static)/.test(n))}; }""")
     ok("on: folio.css is on the page", st["css"])
-    ok("on: the stocks are Folio's", st["paper"].upper() == "#EDECE8", st["paper"])
+    ok("on: the desk is Folio's rag", "rag-day" in st["paper"], st["paper"])
     ok("on: a place title is set in Newsreader, loaded from this origin", "Newsreader" in (st["title"] or "") and st["serif"], st)
     ok("on: a key is set in Instrument Sans, loaded from this origin", "Instrument Sans" in (st["key"] or "") and st["sans"], st)
     ok("on: no web font is asked for", not st["web"], st["web"])
@@ -108,5 +108,15 @@ with sync_playwright() as p:
             ok(f"{tag}: a card in the air has no shadow (median {s and round(s['median'], 1)})", bool(s) and abs(s["median"]) < 3, s)
         ok(f"{tag}: no script error", not errs, errs)
         b.close()
+with sync_playwright() as p:
+    # ---- folio-2: a sounding card's lit face is as large as the card, measured again mid-swell
+    b, page, log, errs = run(p, True, "light", "#/jam")
+    page.evaluate("()=>{const b=[...document.querySelectorAll('.udf-board')].find(b=>b.getBoundingClientRect().width>200); const g=[...b.querySelectorAll('.udf-n[data-id]:not(.is-dim):not(.k-ghost)')].find(g=>{const r=g.getBoundingClientRect(); return r.left>120&&r.right<innerWidth-30}); g.classList.add('is-sounding'); window.__g=g;}")
+    page.wait_for_timeout(900); page.evaluate("window.IntervalLit.rebuild()"); page.wait_for_timeout(900)
+    cov = page.evaluate("""()=>{ const g=window.__g, b=g.closest('.udf-board'), c=b.querySelector('canvas.ivl-glass'); if(!c) return null; const a=c.getBoundingClientRect(), k=c.width/a.width, r=g.querySelector('.udf-n-shape').getBoundingClientRect();
+      const x=c.getContext('2d'), cx=(r.left+r.width/2-a.left)*k, cy=(r.top+r.height/2-a.top)*k; let reach=0;
+      for(let d=0; d<r.width*k; d++){ const px=x.getImageData(Math.round(cx+d),Math.round(cy),1,1).data; if(px[3]>128) reach=d; else if(d>4) break; } return {face: reach*2/k, card: r.width}; }""")
+    ok("on: a sounding card's lit face covers the card, measured again mid-swell", bool(cov) and cov["face"] >= cov["card"] - 0.5, cov)
+    b.close()
 print("FOLIO", "FAIL: " + "; ".join(fails) if fails else "PASS")
 sys.exit(1 if fails else 0)

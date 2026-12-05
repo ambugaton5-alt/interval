@@ -1617,7 +1617,7 @@ void main(){
     // card: x, y (css px), shape, scale, height (board units), opacity, and its colour (linear)
     function live(s, cards, n) {
       const L = P.live, un = s.unit, ss = Math.min(2, s.dpr), night = s.night;
-      const lk = night ? [-0.55, 0.68, 0.22] : [-0.45, 0.55, 0.70], lz = Math.hypot(lk[0], lk[1], lk[2]) || 1;
+      const lk = [-0.45, 0.55, 0.70];
       const ko = [lk[0] / lk[2], lk[1] / lk[2]];
       const sz = [[Math.max(1, Math.round(s.W * ss)), Math.max(1, Math.round(s.H * ss))], [s.W, s.H]];
       ['tSun', 'tField'].forEach((k, i) => {
@@ -1645,7 +1645,7 @@ void main(){
       gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 40, 8);
       gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 40, 24);
       gl.uniform2f(L.u.u_wh, s.W * un, s.H * un); gl.uniform2f(L.u.u_ko, ko[0], ko[1]);
-      gl.uniform1f(L.u.u_trans, night ? 0.12 : 0.15);
+      gl.uniform1f(L.u.u_trans, 0);
       gl.bindFramebuffer(gl.FRAMEBUFFER, P.fb); gl.disable(gl.SCISSOR_TEST);
       gl.enable(gl.BLEND); gl.blendEquation(L.min); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(1, 1, 1, 1);
       ['tSun', 'tField'].forEach((k, i) => {
@@ -1768,7 +1768,6 @@ void main(){
         // for (the line above lost u_night to its comment on 29 Nov; the default look keeps that, see CHANGELOG)
         gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, lv ? s.tSun : (P.live ? P.live.white : null));
         gl.uniform1i(P.under.u.u_sun, 4); gl.uniform1f(P.under.u.u_live, lv ? 1 : 0);
-        gl.uniform1f(P.under.u.u_night, lv && s.night ? 1 : 0);
       }
       { const D = s.dipU; gl.uniform4f(P.under.u.u_D, D ? D[0] : 0, D ? D[1] : 0, D ? D[2] : 1, D ? D[3] : 1); gl.uniform1f(P.under.u.u_Dd, D ? D[4] : 0); } // press v1
       {
@@ -1925,13 +1924,13 @@ void main(){
       const out = new Float32Array(marks.length * 10); let n = 0, ar = null;
       for (const k of marks) {
         if (k.type > 2) continue;
-        let x = k.x, y = k.y, sc = 1, al = k.a0 === undefined ? 1 : k.a0;
+        let x = k.x, y = k.y, sc = 1, al = 1;
         const h0 = hot.get(k.el), h1 = k.shapeEl && hot.get(k.shapeEl);
         if ((h0 !== undefined || h1 !== undefined) && k.shapeEl && !k.sounding && k.w0 > 0) {
           if (h0 || h1) busy = true;
           const r = k.shapeEl.getBoundingClientRect(); ar = ar || this.area.getBoundingClientRect();
           x = r.left + r.width / 2 - ar.left; y = r.top + r.height / 2 - ar.top; sc = Math.max(0.05, r.width / k.w0);
-          al = (parseFloat(getComputedStyle(k.el).opacity) || 0) * (parseFloat(getComputedStyle(k.shapeEl).opacity) || 0);
+          al = (parseFloat(getComputedStyle(k.el).opacity) || 0) * (parseFloat(getComputedStyle(k.shapeEl).opacity) || 0) / (k.a0 > 0.05 ? k.a0 : 1);
         }
         const o = n * 10, f = k.fill || [236, 228, 214];
         out[o] = x; out[o + 1] = y; out[o + 2] = k.type; out[o + 3] = sc * k.M / (this.mMed || k.M || 1);
@@ -2307,7 +2306,7 @@ void main(){
         const swPx = scs.stroke && scs.stroke !== 'none' && parseFloat(scs.strokeOpacity || '1') > 0.05 ? (parseFloat(scs.strokeWidth) || 0) * Math.hypot(m.a, m.b) : 0;
         marks.push({ id: g.dataset.id || (Math.round(x) + ',' + Math.round(y)), el: g, x, y, M, type, tone: toneOf(cls), fill, sounding: cls.contains('is-sounding'), chord, path, m, pad,
           a0: parseFloat(cs.opacity || '1') * parseFloat(scs.opacity || '1'), w0: bb.width * Math.hypot(m.a, m.b),
-          glass: solidFill && !split, lab, sub: g.querySelector('.udf-n-sub'), ink, shapeEl: sh, sc0: parseFloat(scs.scale) || 1, sw: swPx, skc: (() => { const f = fade(sh, 'stroke'); return f && f !== 'none' ? parseColor(f) : null; })(), po: /^stroke/.test(scs.paintOrder || '') });
+          glass: solidFill && !split, lab, sub: g.querySelector('.udf-n-sub'), ink, shapeEl: sh, sc0: live ? 1 : parseFloat(scs.scale) || 1, sw: swPx, skc: (() => { const f = fade(sh, 'stroke'); return f && f !== 'none' ? parseColor(f) : null; })(), po: /^stroke/.test(scs.paintOrder || '') });
       }
       for (const g of svg.querySelectorAll('g.fw-visit')) {
         const c = g.querySelector('.fw-visit-disc'); if (!c) continue;

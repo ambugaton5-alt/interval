@@ -27,15 +27,14 @@ Off, nothing of Folio is fetched or run, and the lighting is pixel for pixel wha
 | Layer | Fieldwork | Folio | Where |
 | --- | --- | --- | --- |
 | Desk sheet | quiet tooth, white falling to warm grey | mould-made rag: felt marks, fibres, cloudy formation; the window's fall-off and the soft band of a glazing bar | `--cp-tooth-desk`, `--cp-window` in `folio.css`; `paper/folio/rag-*.webp` |
-| Laid pieces (keys, cards, sheets) | white stock, crisp rim | plate-finish bristol a step lighter than the desk, a soft lit shoulder toward the window | `--c-surface`, `--cp-tooth`, `--cp-edge` |
-| Exposure | paper near white | a little under paper-white, as the lit neck already is, so a sounding note's light is the brightest thing on screen | the stock tokens |
+| Laid pieces (keys, cards, sheets) | white stock, crisp rim | the same stock and the same crisp rim (v1's softer shoulder and darker stock read worse and were withdrawn, 5 Dec); a bristol tooth | `--cp-tooth` |
 | Chord function papers | sand, sage, mist | the same three, a step more chroma at the same lightness | `--c-fn-*` |
 | Type | DM Sans throughout | two voices by role (below) | `--iv-sans`, `--iv-title`, `--iv-read` |
 | Sharps and flats in text | UDF Accidentals | engraved (five glyphs cut from Bravura Text); neck markers keep UDF Accidentals | `"Folio Accidentals"` |
 | The place you are in | a lifted tab of ink stock | a lifted tab of book cloth, one cloth per place | `--fo-cloth`, `paper/folio/cloth-*.webp` |
 | Night | black stock, neutral | black stock under the low lamp: warmer, with the lamp's fall-off across the desk, and pale linen for the place tab | night tokens |
 | A card's shadow on a neck | a still field, measured on the CPU; a card in the air has none | drawn every frame from where the card is painted | `blocks/19-fw-script.js`, "folio live light v1" |
-| Night light on a neck | the day lamp (an old slip, see CHANGELOG 29 Nov) | the low lamp it was written for: long raking shadows | `u_night` in the under pass |
+| Night light on a neck | the day lamp (an old slip, see CHANGELOG 29 Nov) | the same (v1 passed `u_night`; every night gain had been tuned without it and the lamps ran 1.6 times hot, so v1.1 took it back) | |
 
 ## Live light (folio live light v1)
 
@@ -43,8 +42,7 @@ On a neck, every card (type 0 to 2 in the lit layer) is an instance drawn into t
 
 - **sun** (twice the css resolution at most): for each card, what it leaves of the window's light at each pixel, in the
   card's own colour. The window is an area light, so the penumbra widens with the card's height
-  (`w = 0.5 + 0.55 h`) and the shadow travels with it (`h` along the light). Thin stock passes about 15 % (12 % by
-  night), dyed by the card: a vermilion card's shadow is faintly red at its core. Minimum blending, so cards at rest
+  (`w = 0.5 + 0.55 h`) and the shadow travels with it (`h` along the light). Card stock is opaque (v1 passed 15 %, thin paper's figure, and the shadows read weak). Minimum blending, so cards at rest
   give exactly the shadow the union's distance field gave.
 - **field** (css resolution): distance to the nearest card, the same encoding the CPU field had. The lamps' shadow
   marches and the contact shade read it, so a neighbour's shadow in lamplight moves too.

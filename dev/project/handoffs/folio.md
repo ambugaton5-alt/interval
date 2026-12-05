@@ -5,6 +5,26 @@ Deployed and verified: production's `/release.json` reads `2026-12-05.folio-1` w
 Off by default. Not yet seen by Chris on a device, and no frame time exists from a real GPU.** Written 5 December
 2026, one session.
 
+## 0. Read this first: folio-2, and what Chris said (5 Dec, on his phone)
+
+He turned it on and it read as a downgrade: lit markers hard to see by day, glow hazy, shadows weaker, controls and
+raised surfaces worse, "MAYBE" better interface shadows. And the point v1 missed: **"the fretboard diagram is supposed
+to be a realistic ink print on a photorealistic card stock, the same surface that serves as the app's main work
+surface."** v1 re-skinned the page and left the neck a separate white strip, which is the opposite.
+
+The plan he agreed to, in order, each step shown to him side by side before it merges:
+1. **Put back what v1 broke** (done: `2026-12-05.folio-2`, CHANGELOG "Folio v1.1"). Folio's neck now matches
+   Fieldwork's with notes sounding, day and night.
+2. **One surface**: the neck printed on the desk's own stock, same paper, colour and light; the page's paper made from
+   the neck's recipe.
+3. **Markers as lit objects**, measured on pixels: lit against unlit face 3:1 for every role by day and by night
+   (an ink card shows only a lit rim by day today, in both looks); a tight pool (today's is wide and milky, in both
+   looks); contact line plus penumbra; labels 4.5:1 lit; a cut edge and grain on the card.
+4. **Raised controls**: new shadow renders only if they beat the canon's side by side.
+5. **Type and cloth tabs**: kept or cut by his eye, one comparison each.
+
+Sections B to E below describe v1 as built; where they disagree with CHANGELOG "Folio v1.1", the changelog is right.
+
 ## A. Identity and exact state
 
 | | |

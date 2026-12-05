@@ -2,6 +2,28 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · Folio v1.1: four things Folio got wrong on a neck and on the chrome, put back
+
+Chris, on his phone with the switch on, an hour after folio-1: "It's extremely hard to see which markers are lit in day
+mode now ... the light spill and glow is extremely hazey and cheap/unrealistic looking now, and the shadows are less
+apparent and detailed than previously", and "the navigation controls and raised surfaces look worse". Side by side on a
+frozen clock (Jam's neck, three cards sounding, day and night), Folio now matches Fieldwork; before, it did not.
+
+- **A sounding card's lit face was a size too small** (`Board.measure`, `sc0`). Live necks measure a card at rest, but
+  still recorded the swell it had when measured, so a card measured again while sounding got a face sized for rest
+  under a card 8 % larger: its own unlit rim showed round the light. `sc0` is 1 on a live neck. New check in `folio`.
+- **Night's lamps were about 1.6 times hotter** than anyone had tuned: folio-1 passed `u_night` to the under pass
+  (the 29 Nov slip), and every night gain had been set without it. Taken back out; the slip stays a slip until the
+  night is retuned on purpose.
+- **Shadows were thinner.** The sun pass let 15 % of the window through a card (thin paper's figure, not card
+  stock's) and scaled a card's shadow by its resting opacity. Cards are opaque again, and only a fade in progress
+  thins a shadow.
+- **Keys and cards lost their edge.** Folio's softened cut edges and its darker stocks are gone; the canon's stocks
+  and `--cp-edge` apply under the switch too. What Folio still changes on the page: the desk's rag and window band,
+  the function papers' chroma, type, the place tab's cloth.
+- Not Folio's doing, seen in the same side-by-side and left for the marker work: by day a sounding ink card shows
+  little more than a lit rim, and the pool round a sounding note is wide and milky. Both are Fieldwork's too.
+
 ## 5 Dec 2026 · Folio v1: the interface overhaul, in preview behind a switch; a card in the air keeps its shadow
 
 Chris, 4 Dec: "implement the interface overhaul cohesively and seamlessly app-wide ... photorealistic lighting,
