@@ -1,7 +1,7 @@
 # Interval: state of the project
 
 Start here. This page says what is true now and where everything else is. Update it at the end of every phase and
-whenever production changes. Last verified: 3 December 2026, release `2026-12-03.kick-lock-1`.
+whenever production changes. Last verified: 4 December 2026, release `2026-12-04.guitar-and-moments-1`.
 
 ## Reading order
 
@@ -10,10 +10,6 @@ whenever production changes. Last verified: 3 December 2026, release `2026-12-03
 3. **`handoffs/`**: where the last session stopped and what the next one should do. Two are open and interim:
    `phase-3.md` (the work in hand) and `phase-1.md` (three steps waiting on Chris's phone).
 
-**Unreleased work, 3 Dec 2026 (second session):** branch `phase-3-mix-and-moments` holds heavy guitar v2, cymbals v1 and
-band moments v1, committed and tested in the session. The session was not given permission to push, so it is **not on
-GitHub and not deployed** until a session with push access pushes the branch, sees CI green and merges it
-(`handoffs/phase-3.md`, section F). Production is still `2026-12-03.kick-lock-1`.
 4. **`DECISIONS.md`**: what has been decided since the move to git, and why.
 5. **`../README.md`**: how the build is made, the rules for changing it, the standing design decisions.
 6. **`../design/`** and **`../CHANGELOG.md`**: only when the task touches them.
@@ -25,7 +21,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 
 | Thing | Where | Notes |
 |---|---|---|
-| Release | `2026-12-03.kick-lock-1` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
+| Release | `2026-12-04.guitar-and-moments-1` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
 | Source | `github.com/ambugaton5-alt/interval` (private), branch `main` | The only source (ADR-010). |
 | Production | **https://interval.ambugaton5.workers.dev** | Cloudflare Worker `interval`, static files from the repo root, deployed by Workers Builds on every push to `main`. `.assetsignore` keeps `dev/`, `tools/` and notes off it. |
 | Preview addresses | None work | Cloudflare tries to build every branch and fails (F-026), so there are no previews. If one ever appears, it has its own empty storage and is never "the app". |
@@ -44,8 +40,8 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | Cold start cut | Implemented, tested, deployed | `dev/tests/arrive_fitted.py.txt`; harness timings only (ADR-017). |
 | Recorded palm mutes and positions for the band's heavy guitar; muted strokes sound | Implemented, tested, deployed, **unheard** | `dev/tests/heavy_guitar.py.txt`; before-and-after clips sent to Chris 3 Dec. |
 | Chugs follow the playing kick in Djent, Metal and Stoner Rock | Implemented, tested, deployed, **unheard** | `dev/tests/kick_lock.py.txt`. |
-| Heavy guitar's weight and dynamics; the Metal kit's cymbals down (Chris's first verdict, 3 Dec) | Implemented, tested, **not yet deployed**, **unheard** | `dev/tests/heavy_mix.py.txt`; before-and-after clips sent to Chris 3 Dec. |
-| Band moments in Jam and Call and answer; the partner plays to them | Implemented, tested, **not yet deployed**, **unheard** | `dev/tests/band_moments.js.txt`, `partner_moments.js.txt`; moment clips sent to Chris 3 Dec. |
+| Heavy guitar's weight and dynamics; the Metal kit's cymbals down (Chris's first verdict, 3 Dec) | Implemented, tested, deployed. v2 heard by Chris 4 Dec from clips: "sounding better, but the guitar still sounds very arcade-y". v3 (measured against real metal rigs) **unheard** | `dev/tests/heavy_mix.py.txt`; `dev/tools/amp_bench/`; clips sent 3 and 4 Dec. |
+| Band moments in Jam and Call and answer; the partner plays to them | Implemented, tested, deployed, **unheard** | `dev/tests/band_moments.js.txt`, `partner_moments.js.txt`; moment clips sent to Chris 3 Dec. |
 | Offline use, install to home screen | **Absent** | No service worker, no manifest, in the page or on the host. Phase 2. |
 | Microphone (tuner) at the new address | **Unverified** | Needs a real phone. |
 | Jam's drums at the new address | **Unverified** | Files are present and hash-checked; nobody has listened. |
@@ -54,7 +50,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 
 ## Tests, honestly
 
-- Fast tier (46 tests on the unreleased branch; 42 on `main`): passes in the session's Chrome. `gesture` is a timing test and sometimes needs a second try.
+- Fast tier (46 tests): passes in the session's Chrome. `gesture` is a timing test and sometimes needs a second try.
 - On GitHub's runner, `desktop` ("Intervals neck fills its frame") and `press` ("after the slide nothing is left
   pressed", dark) each fail one check; they are left out of the push checks and tracked as F-024. Not caused by any
   change in git: they failed on the untouched copy.

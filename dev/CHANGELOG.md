@@ -2,6 +2,43 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 4 Dec 2026 · Heavy guitar v3: measured against real metal rigs
+
+Chris, on the v2 clips: "Band is sounding better, but the guitar still sounds very arcade-y. Can we replace with the
+best possible open source option? Ideally it would surpass the quality, dynamics, and realism of the bass."
+
+- **What was looked for, and where.** Recordings first: Karoryfer's free guitars (Emilyguitar, Black And Green
+  Guitars; CC0, on GitHub, the family the bass he likes comes from) have velocity layers and round robins but no palm
+  mutes, and on the low strings they are no brighter than the Guitar-TECHS recordings in use (attack, 2.5 to 5 kHz
+  against the whole note: -40 dB now; Emilyguitar -42, the Gretsch -50, the Hofner -29). The recordings are not the
+  fault. Then the amp, on a new bench that runs captures in Node (`dev/tools/amp_bench/`): the same Thrash riff
+  through the capture Interval ships and through captures of real metal rigs from the Neural Amp Modeler community's
+  collection (github.com/pelennor2170/NAM_models: a Bugera 6262 and a 333, lead channel, with cabinet).
+- **What the bench found.** The shipped capture ("RiffSmith Distorted", gear not stated) is saturated at any input
+  from -26 dBFS up, so `namIn` never was a gain control. Against the two real rigs, which agree with each other, it is
+  10 dB down from 2.5 to 5 kHz (their loudest octave) and 14 dB down from 5 to 10 kHz, scooped at 1 kHz, with less
+  movement in level and timbre (crest 8.9 dB against 10.6; frame-to-frame timbre change 0.34 against 0.42). A muffled
+  fuzz. And the two guitars of a double track, independent before and after their amps (correlation 0.0), came out of
+  the speakers correlated 0.63: the pair was panned 0.8 left and right, and with this pan law that leaves each guitar
+  9.5 dB down in the other speaker.
+- **The real rigs' captures are GPL v3**, and ADR-006 keeps GPL assets out. No capture of a metal amp under a licence
+  that allows redistribution without it was found (TONE3000's own licence forbids republishing the file). So they
+  were measured against and not shipped; whether to lift ADR-006 for amp captures is Chris's decision (F-033,
+  ADR-030), with two clips sent to decide by.
+- **What changed** (`blocks/08-iv-band-engine.js`; the high-gain voice only): `GTR_BODY` now takes the shipped capture
+  about two thirds of the way to the real rigs' balance (100 Hz +2, 380 Hz -2.5, 850 Hz +3, 1.7 kHz -2, a 3.6 kHz
+  shelf +8, 6.5 kHz +2); `GTR_PRE` cuts the lows ahead of a captured amp, a boost pedal's job (one pole at 720 Hz);
+  `GTR_HARD` pans a high-gain double track hard; both trims +0.6 dB to hold the guitars' loudness where v2 had it.
+  Guitars alone on the bench, Thrash, before → after (the real rig): 2.5 to 5 kHz -9.6 → -3.8 dB (0.0) against the
+  low mids; 5 to 10 kHz -22.1 → -11.1 (-9.1); timbre change 0.35 → 0.40 (0.42); crest 9.0 → 9.6 dB (10.7); left
+  against right 0.64 → 0.09 (0.0). Captured and modelled amp within 0.2 dB of each other in loudness.
+- Whole mix, first 24 s, studio export: Thrash -12.49 LUFS, Djent -13.28; with the real rig in its place -12.62, -13.42.
+
+**Proven**: `heavy_mix` (extended): the 2.5 to 5 kHz octave 4.9 dB fuller on a single chord through the modelled amp;
+the second guitar 26.3 dB down in the other speaker (9.3 before); a captured amp is sent 12.2 dB less low end against
+its upper mids; dynamics and the other voices as before. `heavy_guitar`, `kick_lock`, `band_moments`,
+`partner_moments` pass. **Unheard.** The voicing is two thirds of a measured difference, not a judgement of tone.
+
 ## 3 Dec 2026 · Band moments v1: the band does things of its own, and the partner plays to them
 
 Chris: "work on making the band more intelligent and musically creative within reasonable bounds: unexpected genre

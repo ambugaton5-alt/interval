@@ -1,0 +1,44 @@
+// amp bench, step 2: a track's guitars alone, arranged by the real arranger, played by the real engine, through any
+// Neural Amp Modeler capture (or 'modelled' for the engine's own amp), in Node. Seconds per render, not a minute.
+// usage: node render.mjs <bench dir> <app dir> <model.nam|.json|modelled> <out.wav> [template=thrash] [seconds=16]
+//                        [namIn=1.4] [sets=electric,chug] [seed=7] [preHz=0] [preGain=1]
+// Writes <out>.wav (the engine's output, both speakers), <out>-amps.wav (the two amps' raw returns) and <out>-di.wav
+// (what the first amp was sent). Prints how alike the two guitars are before the amp, after it, and in the speakers.
+import fs from 'fs'; import path from 'path'; import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const [setsDir, app, model, outP, tpl = 'thrash', secs = '16', namIn = '1.4', setNames = 'electric,chug', seed = '7', preHz = '0', preGain = '1'] = process.argv.slice(2);
+const { createNamEngine } = await import(path.resolve(setsDir, 'nam.mjs'));
+const SR = 48000; globalThis.sampleRate = SR; globalThis.currentFrame = 0;
+globalThis.AudioWorkletProcessor = class { constructor() { this.port = { postMessage: () => {}, onmessage: null }; } }; globalThis.registerProcessor = () => {};
+const { BandProcessor } = require(path.resolve(setsDir, 'engine.cjs'));
+// the arranger
+const g = globalThis; g.window = g; g.location = { hash: '' }; g.localStorage = { getItem: () => null, setItem() {} };
+g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} }, baseURI: 'http://x/' };
+g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} }); const rt = g.setTimeout; g.setTimeout = () => 0;
+(0, eval)(fs.readFileSync(path.join(app, 'dev/src/page/blocks/09-iv-band.js'), 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;'));
+g.setTimeout = rt; const mods = g.__MODS;
+const T = mods.songs.TEMPLATES.find((t) => t.id === tpl); const song = mods.songs.normalizeSong({ ...T.make(), seed: +seed }); song.seed = +seed;
+const arr = mods.arranger.arrange(song, { ending: false, countIn: 0 });
+const ev = arr.events.filter((e) => (e.inst === 'gtr' || e.inst === 'gtr2') && e.t < +secs).map((e) => ({ ...e, f: Math.round(e.t * SR) + 256 }));
+const voice = (mods.styles.STYLES[song.style].gtr || {}).voice || 'heavy';
+const e = new BandProcessor(); const send = (m) => e.port.onmessage({ data: m });
+send({ type: 'config', voices: { gtr: song.band.gtr.voice || voice, bass: 'finger', keys: 'piano', kit: 'studio' }, mix: { master: 0.5, drums: { vol: 0 }, bass: { vol: 0 }, keys: { vol: 0 }, synth: { vol: 0 }, gtr: { vol: 1, wide: 1 } }, tempo: song.tempo, room: 0, reverb: 'room', extAmp: model !== 'modelled', namIn: +namIn });
+for (const id of setNames.split(',')) { const m = JSON.parse(fs.readFileSync(path.join(setsDir, id + '.json'))); const b = fs.readFileSync(path.join(setsDir, id + '.s16')); send({ type: 'inst', ch: 1, ...m, pcm: new Int16Array(b.buffer, b.byteOffset, b.length / 2).slice() }); }
+send({ type: 'events', gen: 0, list: ev });
+// two amps
+const M = await createNamEngine({ wasmBinary: fs.readFileSync(path.join(app, 'rig/nam-engine.wasm')), locateFile: (p) => p });
+const json = fs.readFileSync(model === 'modelled' ? path.join(app, 'rig/riffsmith-clean.json') : model, 'utf8'); const amps = [0, 1].map(() => { const id = M._nam_createInstance(SR, 128); const n = M.lengthBytesUTF8(json) + 1, p = M._malloc(n); M.stringToUTF8(json, p, n); if (!M._nam_loadModel(id, p, -1)) throw new Error(M.UTF8ToString(M._nam_getLastError())); M._free(p); return { id, buf: M._nam_getBuffer(id) }; });
+const N = Math.ceil(+secs * SR / 128) * 128, L = new Float32Array(N), R = new Float32Array(N), D = new Float32Array(N), D2 = new Float32Array(N), A1 = new Float32Array(N), A2 = new Float32Array(N);
+const bl = new Float32Array(128), br = new Float32Array(128), s0 = new Float32Array(128), s1 = new Float32Array(128), r0 = new Float32Array(128), r1 = new Float32Array(128);
+for (let i = 0; i < N; i += 128) { globalThis.currentFrame = i; bl.fill(0); br.fill(0); s0.fill(0); s1.fill(0);
+  e.process([[r0, r1]], [[bl, br], [s0, s1]]);
+  D.set(s0, i); D2.set(s1, i);
+  for (const [a, s, r] of [[amps[0], s0, r0], [amps[1], s1, r1]]) { if (+preHz) { const k = Math.exp(-2 * Math.PI * +preHz / SR); a.lp = a.lp || 0; for (let j = 0; j < 128; j++) { a.lp = s[j] + (a.lp - s[j]) * k; s[j] = (s[j] - a.lp) * +preGain; } } const v = M.HEAPF32.subarray(a.buf >> 2, (a.buf >> 2) + 128); v.set(s); M._nam_process(a.id, 128); r.set(M.HEAPF32.subarray(a.buf >> 2, (a.buf >> 2) + 128)); }
+  A1.set(r0, i); A2.set(r1, i); L.set(bl, i); R.set(br, i); }
+const corr = (a, b) => { let sa = 0, sb = 0, ab = 0; for (let i = 0; i < a.length; i++) { sa += a[i] * a[i]; sb += b[i] * b[i]; ab += a[i] * b[i]; } return +(ab / Math.sqrt(sa * sb + 1e-30)).toFixed(3); };
+const wav = (chs, p) => { const n = chs[0].length, b = Buffer.alloc(44 + n * chs.length * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * chs.length * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(chs.length, 22); b.writeUInt32LE(SR, 24); b.writeUInt32LE(SR * chs.length * 2, 28); b.writeUInt16LE(chs.length * 2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * chs.length * 2, 40);
+  for (let i = 0; i < n; i++) for (let c = 0; c < chs.length; c++) b.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(chs[c][i] * 32767))), 44 + (i * chs.length + c) * 2); fs.writeFileSync(p, b); };
+let pk = 0, dpk = 0; for (let i = 0; i < N; i++) { pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); dpk = Math.max(dpk, Math.abs(D[i])); }
+wav([L, R], outP); wav([D], outP.replace(/\.wav$/, '-di.wav'));
+wav([A1, A2], outP.replace(/\.wav$/, '-amps.wav'));
+console.log(JSON.stringify({ corrDI: corr(D, D2), corrAmp: corr(A1, A2), corrOut: corr(L, R), tpl, voice: song.band.gtr.voice || voice, events: ev.length, peak: +pk.toFixed(3), diPeakIntoAmp: +dpk.toFixed(3) }));

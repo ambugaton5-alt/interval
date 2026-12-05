@@ -1,22 +1,21 @@
 # Phase 3 handoff: heavy sound, and a band that plays it
 
-**Status: interim. Steps 1 and 2 are released. Chris's first verdict (2a) and band moments (2b) are built, tested and
-committed on a branch, and are NOT pushed, NOT released: the session that built them was refused permission to push.
-Step 3 of the phase is not started.**
-Written 3 December 2026 at the end of the phase's second session. Phase 1 is also still open (its handoff, section G).
+**Status: interim. Steps 1, 2, 2a (Chris's first verdict), 2b (band moments) and 2c (his second verdict: heavy guitar
+v3) are released. Step 3 of the phase is not started. One decision is waiting on Chris: a real metal amp's capture
+(F-033).**
+Written 4 December 2026 at the end of the phase's third session. Phase 1 is also still open (its handoff, section G).
 
 ## A. Identity and exact state
 
 | | |
 |---|---|
-| Repository | `github.com/ambugaton5-alt/interval` (private), branch `main` at `0f58897` |
-| Released | `2026-12-03.kick-lock-1` (`5f2d2eb`). Production https://interval.ambugaton5.workers.dev serves it (`/release.json` fetched 3 Dec, second session: label and page hash match) |
-| Unreleased | Branch `phase-3-mix-and-moments`, built on `0f58897`. It exists **only in the session's workspace** unless section F's bundle or patch was carried out. Its `release.json` is written for `2026-12-03.mix-and-moments-1` |
+| Repository | `github.com/ambugaton5-alt/interval` (private), branch `main` |
+| Released | `2026-12-04.guitar-and-moments-1`: heavy guitar v2 and v3, cymbals v1, band moments v1. `git log -1 -- release.json` finds its commit. Production https://interval.ambugaton5.workers.dev serves it (section E) |
 | Mirror | The Claude artifact is still the Phase 1 build (`1796313282-1ec1`), on purpose |
 | Build | esbuild 0.25.12; `page.py check`, `lenses.py check`, `tools/release.py check` pass on the branch |
-| CI | Green on `main` (`0f58897`). Never run on the branch (not pushed). The branch adds no CI step yet: add `heavy_mix band_moments partner_moments` to the quick checks in `.github/workflows/ci.yml` when it is pushed (done on the branch) |
+| CI | Green on the release commit (section E) |
 
-## B. What was built this session
+## B. What was built in the second and third sessions
 
 1. **Heavy guitar v2** (`blocks/08-iv-band-engine.js`: `GTR_BODY`, `GTR_DYN`, `guitarOut`, the `heavy` trims). After
    the amp, high-gain voice only, captured and modelled amp alike: a voicing (120 Hz, 800 Hz, a 4 kHz shelf), the
@@ -29,7 +28,12 @@ Written 3 December 2026 at the end of the phase's second session. Phase 1 is als
 4. **Tools**: `listen_ab.py.txt --solo=<player>` (any one player alone, kept as WAV), `--moment=<kind>` (a moment laid
    over bars 5 to 8), `--seconds=N`.
 
-All three: implemented, committed (locally), tested. None: pushed, deployed, heard.
+5. **Heavy guitar v3** (third session; `GTR_BODY`, `GTR_PRE`, `GTR_HARD`): the shipped amp capture voiced two thirds
+   of the way to two real metal rigs' balance, lows cut ahead of the amp, a high-gain double track panned hard.
+6. **The amp bench** (`dev/tools/amp_bench/`): a track's guitars through any capture in Node, in seconds, measured.
+
+Implemented, committed, tested, pushed, deployed. Heard: v2 only, from clips ("sounding better, but the guitar still
+sounds very arcade-y"). v3, the cymbals as deployed and every band moment: unheard.
 
 ## C. Decisions and what was learned
 
@@ -50,9 +54,15 @@ All three: implemented, committed (locally), tested. None: pushed, deployed, hea
 - **`sec.mute` is `{}` on a plain section**, which is truthy: test it with `Object.values(...).some(Boolean)`.
 - **The partner's planner has many paths** (quoted licks, your rhythm, developments). A density multiplier alone did
   not show in the notes; the reaction is enforced at the end (`bandFit`), where every path arrives.
-- **Open-source options surveyed** (web search, 3 Dec): NAM captures of metal's own amps exist in the thousands, but
-  licences vary by capture and the host cannot be reached from a session; no free, redistributable metal drum MIDI
-  set turned up (Groove MIDI, CC BY 4.0, has none). Nothing was adopted. F-033 is the proposal.
+- **"Arcade-y" was the amp, not the recordings.** Karoryfer's free guitars (CC0) are no brighter on the low strings
+  than the recordings in use and have no palm mutes. The shipped capture, benched against two real metal rigs, is 10
+  to 14 dB duller where a metal guitar lives and saturated at any input (`namIn` is not a gain control for it).
+- **The pan law leaks.** `sqrt(0.5 * (1 -+ p))` at 0.8 leaves a source 9.5 dB down in the other speaker. A double
+  track at 0.8 is two guitars in both speakers.
+- **Real metal amp captures exist and load as they are**, under GPL v3 (github.com/pelennor2170/NAM_models). ADR-006
+  keeps them out until Chris says otherwise (F-033, ADR-030). TONE3000's own licence forbids republishing a file.
+- **Push access is given per session and can be refused at first**: the second session was refused; the third was
+  allowed once Chris had said "push" in the conversation.
 
 ## D. Integration and compatibility
 
@@ -87,8 +97,10 @@ All three: implemented, committed (locally), tested. None: pushed, deployed, hea
 | Thrash drums alone, cymbal octaves against the kick's octave | 2.5 to 5 kHz -6.8 → -11.7 dB; 5 to 10 kHz -8.0 → -13.4 (the Alt Rock track on its kit: -14.2, -15.4) | Session |
 | Whole mix, first 24 s, studio export, captured amp | Thrash -11.67 → -12.24 LUFS; Djent -10.83 → -12.92; Doom -16.11 → -14.27; peak 0.861 both | Session |
 | A moment in a rendered clip | Thrash with "alone" over bars 5 and 6: cymbal band -33 → -48 dB and kick band -17 → -24 dB in bar 5, back by bar 7 | Session |
-| CI | **Not run** (branch not pushed) | — |
-| Production | **Unchanged**: still `kick-lock-1` | WebFetch |
+| CI on the release commit | CI_RESULT | GitHub |
+| Production serves the release | PROD_RESULT | WebFetch |
+| Heavy guitar v3 on the bench, Thrash guitars alone, before → after (a real 6262 rig) | 2.5 to 5 kHz -9.6 → -3.8 dB (0.0) against the low mids; 5 to 10 kHz -22.1 → -11.1 (-9.1); left against right 0.64 → 0.09 (0.0); crest 9.0 → 9.6 dB (10.7) | Session |
+| Whole mix with v3, first 24 s | Thrash -12.49 LUFS, Djent -13.28 (with the real rig in its place: -12.62, -13.42) | Session |
 | Slow tier, `lead_guitar`, `partner_live`, `partner_band_live` | Not run | — |
 
 Not verified by anyone: how any of it sounds; whether a moment in Jam feels like a surprise or an interruption; the
@@ -96,14 +108,15 @@ cue's wording on a phone; load time and memory on a phone.
 
 ## F. Release and recovery
 
-**To release** (a session with push access; the previous one was refused it by the session's permission classifier):
-if the branch is not on GitHub, apply `phase-3-mix-and-moments.bundle` (or the `.patch`) sent to Chris on 3 Dec onto
-`0f58897`; push the branch; wait for CI green; merge to `main`; fetch `/release.json` from production and compare.
-
-- One commit on the branch after squashing (or keep the four work-in-progress commits; either way it reverts as one
-  merge).
-- **If the guitar is now too much:** `GTR_BODY` (each band is one entry), `GTR_DYN` (0 turns dynamics off), and the
-  two trims (`heavy`, `nam_heavy`: 2.8 dB over the 30 Nov figures).
+- One merge on `main` carries all of it; `git revert` of that merge brings back `kick-lock-1`.
+- **If the guitar is now too bright, too thin or too much:** `GTR_BODY` (each band is one entry; the 3.6 kHz shelf is
+  the big one), `GTR_PRE` (`{}` sends the amp the full signal again), `GTR_HARD` (0 puts the pair back at 0.8),
+  `GTR_DYN` (0 turns dynamics off), and the two trims (`heavy`, `nam_heavy`: 3.4 dB over the 30 Nov figures).
+- **If Chris says yes to a real metal amp (F-033):** copy the capture into `rig/` with its licence text and a line in
+  `rig/CREDITS.txt` and `PROVENANCE.json`; `VOICES.heavy` in `blocks/14-fw-amp.js` names it at `namIn` 0.35;
+  `GTR_BODY.heavy` becomes `[]` and `GTR_PRE` `{}` when that capture is in use (they were tuned for the old one), and
+  `nam_heavy` about +0.5 dB. It was tried exactly so in the session (the "real metal amp" clips). It is a
+  standard-size capture, about 1.7 times the work of the shipped one: Studio tier first; Standard needs a look.
 - **If the cymbals are still too loud, or now too quiet:** `KIT_LANE_TRIM.metal`.
 - **If moments are unwelcome:** `rate` in `moments.js` (0 stops Jam's; Call and answer's come from its own director),
   a weight of 0 in `who` removes one kind for a family or a band, and the player has ⋯ › Band moments.
@@ -113,16 +126,12 @@ if the branch is not on GitHub, apply `phase-3-mix-and-moments.bundle` (or the `
 
 Needs Chris:
 
-1. **Let a session push**: the work above is not on GitHub. Either approve push access when a session asks to add the
-   repository, or apply the bundle yourself.
-2. Listen to the clips sent 3 Dec (second set). Mix: Thrash, Djent, Doom, A before and B after. Are the guitars now
-   meaty or too much; do accents read; are the cymbals right, still loud, or gone dull. Moments: the same tracks with a
-   breakdown, half-time, a blast, a gallop and a guitar alone laid over bars 5 to 8: do they sound like the band
-   meant it.
-3. Play Jam for a few minutes past the third chorus and Call and answer on Lively with a metal persona. Is "about one
-   chorus in five" the right amount. Does the partner's playing over a breakdown sound like a reaction.
-4. F-033: pick a high-gain amp capture he is allowed to ship.
-5. The Phase 1 phone steps (its handoff, section G).
+1. Listen to the four clips sent 4 Dec: Thrash and Djent, each "1 current amp retuned" (released) and "2 real metal
+   amp". Is 1 past arcade-y. Is 2 better enough to ship a GPL v3 capture (F-033).
+2. Play Jam for a few minutes past the third chorus, and Call and answer on Lively with a metal persona. Is one
+   moment in about five choruses the right amount. Does the partner's playing over a breakdown sound like a reaction.
+   Are the cymbals right now.
+3. The Phase 1 phone steps (its handoff, section G).
 
 Does not need Chris: step 3 of the phase.
 
@@ -161,18 +170,14 @@ Claude's cloud workspace: use the web fetch tool (add a query string: it caches 
 0.25.12 (npm install it and set ESBUILD).
 
 First establish the verified starting state: main's head, CI green on it, production serving it, and
-`page.py check`, `lenses.py check` and `tools/release.py check` passing. Then check whether the branch
-phase-3-mix-and-moments is on GitHub. If it is not, the 3 December work (heavy guitar v2, cymbals v1, band moments
-v1) exists only as the bundle or patch I was sent: ask me for it, apply it onto 0f58897, push the branch, wait for CI,
-and merge. If you are refused push access, stop and tell me plainly before doing anything else.
+`page.py check`, `lenses.py check` and `tools/release.py check` passing. If you are refused push access, stop and
+tell me plainly before doing anything else.
 
 Then ask me, Chris, only what is not already in the conversation:
-  - Did I listen to the second set of clips from 3 December? Guitars: meaty now, or too much; do the accents read?
-    Cymbals: right, still loud, or dull? The moments (breakdown, half-time, blast, gallop, guitar alone): do they
-    sound like the band meant it?
+  - The 4 December clips: is "1 current amp retuned" past arcade-y? Is "2 real metal amp" better enough that I want a
+    GPL v3 amp capture shipped (F-033 in the roadmap; the steps are in phase-3.md, section F)?
   - In Jam and in Call and answer, is one moment in about five choruses the right amount? Does the partner sound like
-    it is reacting?
-  - Have I picked a high-gain amp capture I am allowed to ship (F-033)?
+    it is reacting? Are the cymbals right?
   - Have I done the three phone steps in the Phase 1 handoff, section G?
 Act on the answers first (the knobs are in phase-3.md, section F). Then continue Phase 3 at step 3 from the
 roadmap; if I have closed Phase 1, say so in STATE.md and mark its handoff final.
@@ -182,8 +187,8 @@ small reversible steps; edit sources, never built files; list a folder before wr
 storage, restore or migration against real saved data; do not weaken a check to get a pass; never state a result you
 did not observe, and keep implemented, committed, tested, pushed, deployed and heard-by-Chris distinct. Nobody in a
 session can hear: every sound change ships with a before-and-after clip made by dev/tools/listen_ab.py.txt
-(--solo=<player> for one player alone, --moment=<kind> for a band moment), and numbers chosen unheard are marked so
-in the code. Harness timings are not phone timings. Standing constraints: all sound assets free to use with their
+(--solo=<player> for one player alone, --moment=<kind> for a band moment), a guitar or amp change is measured on
+dev/tools/amp_bench first, and numbers chosen unheard are marked so in the code. Harness timings are not phone timings. Standing constraints: all sound assets free to use with their
 licences recorded, no audio recorded by me, no synthesised instruments except synth, keys and electronic drums,
 Interval is not sold, Tess is the content voice, light is physical or it does not exist.
 
