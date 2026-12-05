@@ -15,8 +15,11 @@ app = sys.argv[2]; fails = []
 def check(ok, msg):
     print(("  ok   " if ok else "  FAIL ") + msg)
     if not ok: fails.append(msg)
-INIT = """window.__notes = []; window.__lit = 0; addEventListener('ivl-notes', () => window.__lit++);
-const hook = () => { const B = window.IntervalBand; if (!B || B.__rec) return; const n = B.note; B.note = function (m, d, o) { window.__notes.push({ m, d, t: performance.now(), v: o && o.vel }); return n.apply(this, arguments); }; B.__rec = true; };
+INIT = """window.__notes = []; window.__strums = []; window.__lit = 0; addEventListener('ivl-notes', () => window.__lit++);
+const hook = () => { const B = window.IntervalBand; if (!B || B.__rec) return; const n = B.note; B.note = function (m, d, o) { window.__notes.push({ m, d, t: performance.now(), v: o && o.vel }); return n.apply(this, arguments); };
+  // strum v1: a stroke is one call (IntervalBand.strum); record the strings it strikes, in the order it strikes them
+  const sm = B.strum; if (sm) B.strum = function (m, d, o) { o = o || {}; let x = [...new Set(m)].sort((a, b) => a - b); if (o.down === false) { x.reverse(); if (o.top > 0 && x.length > o.top) x = x.slice(0, o.top); } window.__strums.push(x); return sm.apply(this, arguments); };
+  B.__rec = true; };
 setInterval(hook, 200);"""
 q = lambda page, js, *a: page.evaluate(js, *a)
 def click(page, sel, wait=600):
@@ -62,7 +65,7 @@ with sync_playwright() as p:
     check(q(page, "document.querySelector('.iv-x3-lv.is-on span').textContent") == 'Strum along', "level 4 is called Strum along")
     check(q(page, "getComputedStyle(document.querySelector('.iv-x3-stage .px-tabs')).display") == 'none', "the drill's own tabs give way to the page's levels")
     keys = q(page, "[...document.querySelectorAll('.px-strum-key')].map(k=>k.dataset.k.replace('px-strum-',''))")
-    check(len(keys) == 9 and 'faithful' in keys and 'custom' in keys, f"nine strum choices {keys}")
+    check(len(keys) == 10 and 'faithful' in keys and 'downs' in keys and 'custom' in keys, f"ten strum choices (All down joined them with strum v1) {keys}")
     click(page, '[data-k="px-strum-faithful"]')
     lane = q(page, "[...document.querySelectorAll('.px-lane .px-lane-cell')].map(c=>c.classList.contains('is-hit')?(c.classList.contains('is-up')?'u':'d'):'.').join('')")
     check(lane == 'd.du.udu', f"Old faithful's lane reads d.du.udu ({lane})")
@@ -80,9 +83,9 @@ with sync_playwright() as p:
     check(c8['cells'] == 'd.du.udu', f"and back ({c8['cells']})")
     # 5. it plays: down-strokes low to high, up-strokes on the top strings, the lane follows, the chord lights
     click(page, '[data-k="px-strum-eighths"]')
-    q(page, "window.__notes = []; window.__lit = 0")
+    q(page, "window.__notes = []; window.__strums = []; window.__lit = 0")
     click(page, '[data-k="px-pulse-go"]', 9000)
-    notes = q(page, "window.__notes")
+    notes = q(page, "window.__notes"); struck = q(page, "window.__strums")
     lit = q(page, "window.__lit"); now = q(page, "document.querySelectorAll('.px-lane .is-now').length")
     click(page, '[data-k="px-pulse-go"]')
     groups = []
@@ -90,6 +93,7 @@ with sync_playwright() as p:
         if groups and n['d'] - groups[-1][-1]['d'] < 0.03 and n['t'] - groups[-1][-1]['t'] < 40: groups[-1].append(n)
         else: groups.append([n])
     strums = [[x['m'] for x in g] for g in groups if len(g) >= 3]
+    strums = strums + [x for x in struck if len(x) >= 3]  # strum v1: strokes arrive whole
     downs = [s for s in strums if s == sorted(s)]; ups = [s for s in strums if s == sorted(s, reverse=True) and len(s) < 6]
     print("  strums heard:", len(strums), "e.g.", strums[:3])
     check(len(strums) >= 8, f"Interval strummed the pattern ({len(strums)} strums in ~8 s at 60 bpm)")

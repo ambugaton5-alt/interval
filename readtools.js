@@ -536,7 +536,7 @@
     const mode = b.mode === 'prep' ? 'prep' : 'pulse', X = exOf('changes'), lv = CHG[mode];
     const k = `tool-cg-${mode}-${set.join('-')}`.replace(/[^\w-]/g, '');
     const host = el('div', { class: 'iv-tool-px', 'data-k': k }, el('p', { class: 'iv-note iv-tool-wait' }, 'Opening Chord changes…'));
-    const q = { set: set.join(','), mode, every: b.every, tempo: b.tempo, strum: b.strum, title: reading && reading.title, href: reading && reading.id ? `#/library/${reading.id}` : location.hash };
+    const q = { set: set.join(','), mode, every: b.every, tempo: b.tempo, strum: b.strum, voice: b.voice, title: reading && reading.title, href: reading && reading.id ? `#/library/${reading.id}` : location.hash };
     let P = null, wait = 0;
     const draw = () => {
       clearTimeout(wait);

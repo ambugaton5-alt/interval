@@ -581,8 +581,12 @@ window.IVPX = function (h) {
 
   // ============================================================ shared page bits
   const st = { view: null, api: h.api, id: null, run: null, raf: 0, cleanup: [] };
+  /** demo voices v1: a lesson's stage may ask for the guitar its subject is played on; stopping gives it back. */
+  function demoGuitar(v) { try { const B = window.IntervalBand; if (B && B.demoVoice) B.demoVoice(v || null); } catch {} }
   function stopAll(fromDock) {
     letSleep(); // practice-chords v1
+    if (st.run && (st.run.kind === 'pulse' || st.run.kind === 'strum')) { try { const B = window.IntervalBand; B && B.strumStop && B.strumStop(0.05); } catch {} }
+    demoGuitar(null);
     if (st.run) { const r = st.run; st.run = null; try { r.stop(); } catch {} }
     cancelAnimationFrame(st.raf); st.raf = 0;
     if (!fromDock && st.adopted) { st.quiet = true; try { if (st.api.audio.isExternal()) st.api.audio.stopAll(); } catch {} st.quiet = false; }
@@ -901,6 +905,7 @@ window.IVPX = function (h) {
     { id: 'off', name: 'Click only', blurb: 'No strums from Interval: the click keeps time and you play.' },
     { id: 'change', name: 'On the change', blurb: 'One strum as each chord lands, so you hear whether you got there in time.' },
     { id: 'quarters', name: 'Quarters', grid: 8, cells: 'd.d.d.d.', blurb: 'Down on every beat. Start here: the hand still swings up between strums, it just misses the strings.' },
+    { id: 'downs', name: 'All down', grid: 8, cells: 'DdddDddd', blurb: 'Eighth notes, every one a downstroke: the engine of punk and metal rhythm. Lean on 1 and 3 and keep the rest even.' },
     { id: 'eighths', name: 'Eighths', grid: 8, cells: 'dudududu', blurb: 'Down on the beat, up on the and. Keep the up-strokes lighter and higher on the strings.' },
     { id: 'backbeat', name: 'Backbeat', grid: 8, cells: 'duDuduDu', blurb: 'Eighths that lean on 2 and 4, where a drummer’s snare would land.' },
     { id: 'faithful', name: 'Old faithful', grid: 8, cells: 'd.du.udu', blurb: 'Down, down-up, up-down-up. Miss the strings on beat 3 but keep the hand moving. Half of pop and folk sits on this.' },
@@ -1076,6 +1081,7 @@ window.IVPX = function (h) {
     const run = { kind: 'pulse', stop() { this.beats && this.beats.stop(); } };
     st.run = run;
     renderChanges();
+    demoGuitar(CH.lesson && CH.lesson.voice);
     const mode = await Clock.ready();
     if (st.run !== run) return;
     if (!mode) { stopAll(); renderChanges(); st.api.receipt && st.api.receipt({ text: 'No sound available', detail: 'This browser has no Web Audio.' }); return; }
@@ -2696,10 +2702,11 @@ a.px-grip-name { text-decoration: underline; text-decoration-color: var(--iv-rul
       if (set.length < 2 || set.length > 4 || !set.every((n) => gripOf(n, f))) return false;
       if (st.run) return st.view === view ? true : 'busy';
       const mode = q.mode === 'prep' ? 'prep' : 'pulse', every = [1, 2, 4].includes(+q.every) ? +q.every : 4;
-      const key = JSON.stringify([set, mode, every, q.tempo, q.strum]);
+      const key = JSON.stringify([set, mode, every, q.tempo, q.strum, q.voice]);
       const L = view.__pxLesson && view.__pxLesson.key === key ? view.__pxLesson : {
         key, set,
         strum: STRUM_BY[q.strum] && q.strum !== 'custom' ? q.strum : 'change',
+        voice: ['clean', 'crunch', 'heavy'].includes(q.voice) ? q.voice : null, // demo voices v1: the guitar the lesson is about
         ch: { mode, bpc: every, tempo: clamp(+q.tempo || 60, 30, 200), hide: false, loopSet: null, picking: false, pi: 0 },
         dock: { owner: q.title ? `Lesson · ${q.title}` : 'Lesson', place: 'library', href: q.href || location.hash },
       };

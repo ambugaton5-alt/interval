@@ -1,0 +1,44 @@
+"""Play a lesson's demo in the real page and record what leaves the band node and the amp.
+python3 -I demo_probe.py <app> <route> <click selector(s), ';' separated> <out.wav> [seconds]"""
+import sys, os, subprocess, time, base64, wave, json
+from playwright.sync_api import sync_playwright
+import numpy as np
+app, route, clicks, out = sys.argv[1], sys.argv[2], sys.argv[3].split(';'), sys.argv[4]; secs = float(sys.argv[5]) if len(sys.argv) > 5 else 8
+port = 8810 + os.getpid() % 20
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1', '--directory', app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+# everything that reaches the speakers: wrap AudioNode.connect to the destination through one recorder
+INIT = """(() => { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; window.__rec = [];
+  const orig = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (dest, ...a) { try { if (dest && dest === this.context.destination && !this.__isTap) { const ctx = this.context; if (!ctx.__tap) { const sp = ctx.createScriptProcessor(4096, 2, 2); sp.__isTap = true; sp.onaudioprocess = (e) => { if (window.__recOn) window.__rec.push(new Float32Array(e.inputBuffer.getChannelData(0)), new Float32Array(e.inputBuffer.getChannelData(1))); const o = e.outputBuffer; o.getChannelData(0).set(e.inputBuffer.getChannelData(0)); o.getChannelData(1).set(e.inputBuffer.getChannelData(1)); }; orig.call(sp, ctx.destination); ctx.__tap = sp; window.__sr = ctx.sampleRate; } return orig.call(this, ctx.__tap, ...a); } } catch (e) {} return orig.call(this, dest, ...a); };
+})();
+try{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.lit','off')}catch(e){}"""
+GET = """()=>{ const r = window.__rec, n = Math.floor(r.length / 2), L = new Float32Array(n * 8192); for (let i = 0; i < n; i++) { L.set(r[2*i], i * 8192); L.set(r[2*i+1], i * 8192 + 4096); }
+  let bin = ''; const u8 = new Uint8Array(L.buffer); for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(bin); }"""
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required'])
+    ctx = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    ctx.add_init_script(INIT)
+    page = ctx.new_page(); errs = []; page.on('pageerror', lambda e: errs.append(str(e)[:300])); page.on('console', lambda m: m.type == 'error' and 'Failed to load' not in m.text and errs.append(m.text[:200]))
+    page.goto(f'http://localhost:{port}/index.html{route}', wait_until='load'); page.wait_for_timeout(4000)
+    for i, sel in enumerate(clicks):
+        if sel.startswith('wait:'): page.wait_for_timeout(int(sel[5:])); continue
+        if sel.startswith('text:'):
+            ok = page.evaluate("(t)=>{ const e=[...document.querySelectorAll('button,[role=radio],label')].find(x=>x.textContent.trim()===t); if(!e) return false; e.scrollIntoView({block:'center'}); e.click(); return true }", sel[5:]); print('text click', sel[5:], ok); page.wait_for_timeout(800); continue
+        ok = page.evaluate("(sel)=>{ const e = document.querySelector(sel); if (!e) return false; e.scrollIntoView({block:'center'}); return true }", sel); page.wait_for_timeout(1200)
+        if not ok: print('MISSING', sel, page.evaluate("()=>[...document.querySelectorAll('[data-k]')].map(e=>e.dataset.k).filter(k=>/lab-|px-|tool-/.test(k)).slice(0,40)")); continue
+        if i == len(clicks) - 1: page.evaluate("()=>{ window.__recOn = true }")
+        page.click(sel); page.wait_for_timeout(300)
+    page.evaluate("()=>{ window.__recOn = true }")
+    page.wait_for_timeout(int(secs * 1000))
+    st = page.evaluate("()=>{ const B = window.IntervalBand; let amp = null; try { amp = window.IntervalAmp.status() } catch (e) {} return { inst: B.instState, chug: B.chug(), amp, sr: window.__sr, n: window.__rec.length } }")
+    X = np.frombuffer(base64.b64decode(page.evaluate(GET)), dtype=np.float32).reshape(-1, 2, 4096).transpose(1, 0, 2).reshape(2, -1).astype(np.float64) if st['n'] else np.zeros((2, 1))
+    b.close()
+srv.terminate()
+sr = int(st['sr'] or 44100)
+w = wave.open(out, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(sr); w.writeframes((np.clip(X.T, -1, 1) * 32767).astype('<i2').tobytes()); w.close()
+m = X.mean(axis=0); pk = np.abs(X).max()
+print(json.dumps({k: st[k] for k in ('inst', 'chug', 'amp')})[:400])
+print('errs', errs[:3])
+print('peak %.3f (%.1f dB)  rms %.1f dB  clipped samples %d  seconds %.1f' % (pk, 20*np.log10(pk+1e-9), 20*np.log10(np.sqrt((m**2).mean())+1e-9), int((np.abs(X) > 0.985).sum()), X.shape[1]/sr))
+# loudness per half second, to see strokes and accents
+print(' '.join('%.0f' % (20*np.log10(np.sqrt((m[int(a*sr):int((a+0.25)*sr)]**2).mean())+1e-9)) for a in np.arange(0, min(secs, X.shape[1]/sr - 0.3), 0.25)))

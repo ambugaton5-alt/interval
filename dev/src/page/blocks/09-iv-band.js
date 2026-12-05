@@ -5454,8 +5454,11 @@ const DRUM = { kick: 'K', snare: 'S', rim: 'X', hat: 'H', open: 'O', ride: 'R' }
 let voiceReady = false;
 function voiceSong() {
   // when the band isn't playing, notes use the recorded acoustic and the recorded kit
-  return { key: { tonic: 'C', mode: 'major' }, room: 0.3, master: 1.5 * (masterVol / 0.8), band: { drums: { on: true, kit: kitId(prefs.players.drums.kit), vol: 0.8 }, bass: { on: true, voice: 'finger', vol: 0.8 }, gtr: { on: true, voice: singleVoice(), vol: 0.8, part: 'strum', pan: 0 }, keys: { on: true, voice: 'piano', vol: 0.7, part: 'pad' } } };
+  return { key: { tonic: 'C', mode: 'major' }, room: 0.3, master: 1.5 * (masterVol / 0.8), band: { drums: { on: true, kit: kitId(prefs.players.drums.kit), vol: 0.8 }, bass: { on: true, voice: 'finger', vol: 0.8 }, gtr: { on: true, voice: singleVoice(), vol: demoVoice ? DEMO_VOL : 0.8, part: 'strum', pan: 0 }, keys: { on: true, voice: 'piano', vol: 0.7, part: 'pad' } } };
 }
+// demo voices v1: an amplified guitar alone (one guitar, no double track, no band) measured about 5 dB under a stroke on
+// the acoustic; its fader, after the amp, makes that up. Chosen unheard.
+const DEMO_VOL = 1.45;
 // demo voices v1 (4 Dec 2026): a lesson's demo may ask for the guitar its subject is played on (a palm-muted gallop on a
 // clean acoustic teaches the wrong sound). 'heavy', 'crunch', 'clean' or null for the instrument in hand.
 let demoVoice = null;
@@ -5487,6 +5490,7 @@ function syncVoice() { const want = singleVoice(); if (voiceWas === null) voiceW
 // catches the top strings and leaves the low ones ringing, and the whole stroke is one message with exact frames.
 const STRUM_GAIN = 2.2; // level of a stroke on an unamplified guitar against a single note. Chosen unheard: Chris's ear moves it
 let strumWas = '';
+const SIX_STRINGS = [40, 45, 50, 55, 59, 64]; // E2 A2 D3 G3 B3 E4, string 0 the low E (the arranger's STANDARD_TUNING, which this part of the file cannot see)
 const strumFit = new Map();
 /** Which string frets each note of a chord (notes low to high): the lowest frets that give every note its own string. */
 function stringsFor(chord, T) {
@@ -5510,14 +5514,16 @@ function strum(midis, delay = 0, { vel = 0.7, gap = 0.014, down = true, top = 0,
   let I = null; try { I = window.IntervalInstruments && window.IntervalInstruments.current(); } catch {}
   const chord = [...new Set(midis)].filter((m) => m === +m).sort((x, y) => x - y);
   if (!chord.length) return false;
-  if (I && I.voice === 'bass') return note(chord[0], delay, { vel });
+  if (I && I.voice === 'bass' && !demoVoice) return note(chord[0], delay, { vel });
   syncVoice();
   // the recorded guitar or nothing (audio-rule v1): until it has arrived a stroke is not played by the modelled string,
   // which measured 6 dB under the recording and is why the first strums after opening a lesson sounded like another
   // instrument. 'wait' tells the caller to try again shortly or let the stroke go
   { const rec = REC_FOR.gtr[singleVoice()]; if (rec && instState[rec] !== 'ready' && instState[rec] !== 'missing') { strumReady(); return 'wait'; } }
-  const T = I && Array.isArray(I.midi) && I.midi.length ? I.midi : STANDARD_TUNING, six = T.length === 6 && T[0] >= 38 && T[0] <= 40 && T[5] >= 62;
-  const strs = stringsFor(chord, T) || chord.map((_, i) => i), sr = transport.sr, f0 = frameIn(delay), list = [], banjo = !!(I && I.family === 'banjo');
+  // a demo's guitar is a six-string whatever is in hand (a ukulele player reading about palm mutes still hears a guitar)
+  const T0 = I && Array.isArray(I.midi) && I.midi.length ? I.midi : SIX_STRINGS, gtr6 = T0.length === 6 && T0[0] >= 38 && T0[0] <= 40 && T0[5] >= 62;
+  const T = demoVoice && !gtr6 ? SIX_STRINGS : T0, six = T === SIX_STRINGS || gtr6;
+  const strs = stringsFor(chord, T) || chord.map((_, i) => i), sr = transport.sr, f0 = frameIn(delay), list = [], banjo = !!(I && I.family === 'banjo' && !demoVoice);
   const key = chord.join(',');
   if (key !== strumWas) { // a new chord: the hand lets go of the strings it no longer holds
     const held = new Set(strs.map((x) => x % 6));
@@ -5556,7 +5562,7 @@ function note(midi, delay = 0, { vel = 0.7, dur = 1.6 } = {}) {
   if (!primeVoice() || !transport.ctx || transport.ctx.state !== 'running') return false;
   // the instrument in the player's hands chooses the voice: a bass sounds the recorded bass
   let I = null; try { I = window.IntervalInstruments && window.IntervalInstruments.current(); } catch {}
-  if (I && I.voice === 'bass') {
+  if (I && I.voice === 'bass' && !demoVoice) {
     const f = frameIn(delay), n = Math.max(23, Math.min(67, midi)), off = f + Math.round(Math.max(0.25, Math.min(4, dur)) * transport.sr);
     transport.post({ type: 'events', gen: transport.gen, list: [{ inst: 'bass', k: 'on', n, v: Math.min(1, vel * 1.05), art: 'pluck', f }, { inst: 'bass', k: 'off', n, f: off }] });
     feelScheduled(f, n, vel, 'bass');
@@ -5566,7 +5572,7 @@ function note(midi, delay = 0, { vel = 0.7, dur = 1.6 } = {}) {
   const s = slot++ % 6; lastSlotUsed = s;
   const f = frameIn(delay), n = Math.max(28, Math.min(96, midi));
   // a banjo's head damps fast: the recorded acoustic, choked a little, until a free banjo set is in the pack
-  if (I && I.family === 'banjo') { transport.post({ type: 'events', gen: transport.gen, list: [{ inst: 'gtr', k: 'pluck', s, n, v: Math.min(1, vel * 1.15), mute: 0.32, f }] }); feelScheduled(f, n, vel, 'gtr'); return true; }
+  if (I && I.family === 'banjo' && !demoVoice) { transport.post({ type: 'events', gen: transport.gen, list: [{ inst: 'gtr', k: 'pluck', s, n, v: Math.min(1, vel * 1.15), mute: 0.32, f }] }); feelScheduled(f, n, vel, 'gtr'); return true; }
   transport.post({ type: 'events', gen: transport.gen, list: [{ inst: 'gtr', k: 'pluck', s, n, v: Math.min(1, vel * 1.1), mute: 0, f }] });
   feelScheduled(f, n, vel, 'gtr');
   return true;

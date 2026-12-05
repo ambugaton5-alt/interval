@@ -1,0 +1,82 @@
+"""Record strums as the page plays them (the band node's output) and measure each stroke.
+python3 -I strum_probe.py <app> <out.wav> [js file that schedules strokes; default: play.js's own Clock.strum maths]"""
+import sys, os, json, subprocess, time, base64, wave
+from playwright.sync_api import sync_playwright
+import numpy as np
+app, out = sys.argv[1], sys.argv[2]
+port = 8770 + os.getpid() % 20
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1', '--directory', app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+TAP = """()=>{ const B = window.IntervalBand.transport, ctx = B.ctx; window.__r = [];
+  const sp = ctx.createScriptProcessor(4096, 2, 2), z = ctx.createGain(); z.gain.value = 0; sp.onaudioprocess = (e) => { window.__r.push(new Float32Array(e.inputBuffer.getChannelData(0)), new Float32Array(e.inputBuffer.getChannelData(1))); }; B.node.connect(sp); sp.connect(z); z.connect(ctx.destination); window.__t0 = ctx.currentTime; return ctx.sampleRate; }"""
+GET = """()=>{ const r = window.__r, n = Math.floor(r.length / 2), L = new Float32Array(n * 8192); for (let i = 0; i < n; i++) { L.set(r[2*i], i * 8192); L.set(r[2*i+1], i * 8192 + 4096); }
+  let bin = ''; const u8 = new Uint8Array(L.buffer); for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(bin); }"""
+OLD = """async (spec)=>{ const B = window.IntervalBand; const t0 = B.transport.ctx.currentTime + 0.3; const marks = [];
+  const pluck = (m, T, vel) => B.note(m, Math.max(0, T - B.transport.ctx.currentTime - 0.03), { vel });
+  const strum = (midis, T, { vel = 0.6, gap = 0.018, down = true } = {}) => { const m = [...midis].sort((x, y) => (down ? x - y : y - x)); m.forEach((n, i) => pluck(n, T + i * gap, vel * (1 - i * 0.04))); };
+  const upNotes = (midis) => { const s = [...midis].sort((x, y) => x - y); return s.length >= 5 ? s.slice(-4) : s; };
+  // a lookahead scheduler like play.js's: strokes are posted about 120 ms before they sound
+  for (const st of spec) { const T = t0 + st.t; marks.push(st.t + 0.3); setTimeout(() => strum(st.up ? upNotes(st.m) : st.m, T, { vel: st.vel, gap: st.gap, down: !st.up }), Math.max(0, (st.t + 0.3 - 0.12) * 1000)); }
+  return marks; }"""
+def pattern():
+    spec = []; t = 0.0
+    def bar(midis, cells, bpm, grid=8):
+        nonlocal t
+        spb = 60 / bpm; sub = grid // 4
+        for si, c in enumerate(cells):
+            Tk = t + (si / sub) * spb
+            if c == '.': continue
+            up = c.lower() == 'u'; acc = c != c.lower()
+            vel = (0.46 if acc else 0.32) if up else (0.62 if acc else 0.45)
+            spec.append({'t': Tk, 'm': midis, 'up': up, 'vel': vel, 'gap': min(0.016, (spb / sub) * 0.12), 'what': ('up' if up else 'down') + ('!' if acc else '')})
+        t += 4 * spb
+    A5, D5, Em, G = [45, 52, 57], [50, 57, 62], [40, 47, 52, 55, 59, 64], [43, 47, 50, 55, 59, 67]
+    bar(A5, 'dddddddd', 100); bar(D5, 'dddddddd', 100); bar(A5, 'dddddddd', 100)   # the lesson in the screenshot
+    bar(Em, 'd.du.udu', 96); bar(G, 'd.du.udu', 96); bar(Em, 'D.dU.udu', 96)
+    return spec, t
+spec, total = pattern()
+js = open(sys.argv[3]).read() if len(sys.argv) > 3 else OLD
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required'])
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    ctx.add_init_script("try{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.lit','off')}catch(e){}")
+    page = ctx.new_page(); errs = []; page.on('pageerror', lambda e: errs.append(str(e)[:200]))
+    page.goto(f'http://localhost:{port}/index.html#/library', wait_until='load'); page.wait_for_timeout(2500)
+    page.evaluate("()=>{ window.IntervalBand.unlock(); }"); 
+    ok = False
+    for i in range(60):
+        page.wait_for_timeout(250)
+        try:
+            if page.evaluate("()=>{ try { return !!window.IntervalBand.drum('click', 0.05, 0.0001) && !!window.IntervalBand.note(60, 0, {vel:0.0001}); } catch(e) { return false } }"): ok = True; break
+        except Exception: pass
+    page.mouse.click(5, 300)   # the first touch is what loads the recorded guitar
+    for i in range(80):
+        page.wait_for_timeout(250)
+        if page.evaluate("()=>window.IntervalBand.instState[(window.__voice||'acoustic')==='acoustic'?'acoustic':'electric']") == 'ready': break
+    page.wait_for_timeout(1500)
+    sr = page.evaluate(TAP); page.wait_for_timeout(300)
+    marks = page.evaluate(js, spec)
+    page.wait_for_timeout(int((float(os.environ.get('SECS', total)) + 2.5) * 1000))
+    X = np.frombuffer(base64.b64decode(page.evaluate(GET)), dtype=np.float32).reshape(-1, 2, 4096).transpose(1, 0, 2).reshape(2, -1).astype(np.float64)
+    print('state', page.evaluate('()=>window.__state||null'))
+    info = page.evaluate("()=>{ const B = window.IntervalBand; return { playing: B.transport.playing, base: B.transport.ctx.baseLatency } }")
+    b.close()
+srv.terminate()
+w = wave.open(out, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(int(sr)); w.writeframes((np.clip(X.T, -1, 1) * 32767).astype('<i2').tobytes()); w.close()
+mono = X.mean(axis=0); env = np.abs(mono)
+if os.environ.get('RAW'):
+    for a in np.arange(0, len(mono)/sr - 1, 0.5):
+        seg = mono[int(a*sr):int((a+0.5)*sr)]; print('%.1f s  peak %6.1f  rms %6.1f' % (a, 20*np.log10(np.abs(seg).max()+1e-9), 20*np.log10(np.sqrt((seg**2).mean())+1e-9)))
+    sys.exit(0)
+# find the first stroke in the recording to align (the tap started ~0.3 s before the first stroke was asked for)
+thr = env.max() * 0.08; first = int(np.argmax(env > thr)); off = first / sr - spec[0]['t']
+rows = []
+for st in spec:
+    a = int((st['t'] + off - 0.01) * sr); bnd = int((st['t'] + off + 0.20) * sr); seg = mono[max(0, a):bnd]
+    pk = np.abs(seg).max() if len(seg) else 0; rms = np.sqrt((seg ** 2).mean()) if len(seg) else 0
+    rows.append((st['what'], len(st['m']), 20 * np.log10(pk + 1e-9), 20 * np.log10(rms + 1e-9)))
+print('ok', ok, 'sr', sr, 'peak %.3f' % np.abs(X).max(), 'errs', errs[:2])
+import itertools
+for i, r in enumerate(rows): print('%2d %-6s %d strings  peak %6.1f dB  rms %6.1f dB' % (i, r[0], r[1], r[2], r[3]))
+d = np.array([r[3] for r in rows]); print('rms: mean %.1f dB, spread (max-min) %.1f dB, sd %.1f' % (d.mean(), d.max() - d.min(), d.std()))
+for name, sl in (('A5/D5 downstrokes', slice(0, 24)), ('Em/G pattern', slice(24, None))):
+    dd = d[sl]; print('  %s: mean %.1f, spread %.1f, sd %.1f' % (name, dd.mean(), dd.max() - dd.min(), dd.std()))

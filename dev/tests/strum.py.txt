@@ -1,0 +1,84 @@
+"""Strum v1 and demo voices v1 (4 Dec 2026): a chord is one stroke across named strings, and a lesson's demo plays the
+guitar its subject is played on.
+
+In the real page, with the engine's messages watched (transport.post):
+  - before the recorded guitar has arrived a stroke answers 'wait' and nothing is posted (never the modelled string);
+  - A5 in standard tuning is strings 1, 2, 3 (the open A, fret 2, fret 2) on every stroke, in one message;
+  - a new chord lets go of the strings it does not hold (damp events), the same chord does not;
+  - an up-stroke with top=4 strikes the top four strings, high to low, and leaves the low ones;
+  - a demo voice changes the engine's guitar, names frets (the recorded palm mutes need them) and gives it back;
+  - HV04's gallop is guitar strokes with the palm down, accents harder, and no drum stands in for the pick;
+  - HV03's "Change on beat 1" strums eighth-note downstrokes on a driven guitar, as its text says.
+Nothing here listens: dev/tools/strum_probe.py.txt and demo_probe.py.txt record the page and measure it.
+
+python3 -I strum.py <tests_dir> <app_dir>
+"""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; fails = []
+def check(cond, what, got=''):
+    print(f"  {'ok  ' if cond else 'FAIL'} {what} {got if not cond else ''}")
+    if not cond: fails.append(what)
+WATCH = """()=>{ const t = window.IntervalBand.transport, o = t.post.bind(t); window.__ev = []; window.__cfg = [];
+  t.post = (m, x) => { if (m.type === 'events') window.__ev.push(m.list.map((e) => ({ k: e.k, s: e.s, str: e.str, n: e.n, v: e.v, mute: e.mute, fr: e.fr, f: e.f }))); if (m.type === 'config' && m.voices) window.__cfg.push(m.voices.gtr); return o(m, x); }; }"""
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    ctx = H.phone(b, app, init="try{localStorage.setItem('interval.lit','off')}catch(e){}", w=412, h=915); page = ctx.new_page()
+    errs = []; page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    page.goto(H.BASE + "index.html#/library/HV04", wait_until="load"); page.wait_for_timeout(3000)
+    page.evaluate("()=>window.IntervalBand.unlock()")
+    for _ in range(60):
+        page.wait_for_timeout(200)
+        if page.evaluate("()=>{ try { return !!window.IntervalBand.drum('click', 0.05, 0.0001) } catch (e) { return false } }"): break
+    page.evaluate(WATCH)
+    A5, D5, Em = [45, 52, 57], [50, 57, 62], [40, 47, 52, 55, 59, 64]
+    first = page.evaluate("(m)=>{ const r = window.IntervalBand.strum(m, 0, { vel: 0.7 }); return { r, n: window.__ev.length, state: window.IntervalBand.instState.acoustic || null } }", A5)
+    check(first["r"] == "wait" and first["n"] == 0 if first["state"] != "ready" else True, "before the recorded guitar arrives a stroke waits and posts nothing", first)
+    page.evaluate("()=>window.IntervalBand.strumReady()"); 
+    for _ in range(60):
+        page.wait_for_timeout(200)
+        if page.evaluate("()=>window.IntervalBand.instState.acoustic") == "ready": break
+    page.evaluate("()=>{ window.__ev = [] }")
+    r = page.evaluate("""([A5, D5, Em])=>{ const B = window.IntervalBand; const out = [];
+      out.push(B.strum(A5, 0, { vel: 0.7 })); out.push(B.strum(A5, 0.2, { vel: 0.7 })); out.push(B.strum(D5, 0.4, { vel: 0.7 }));
+      out.push(B.strum(Em, 0.6, { vel: 0.7 })); out.push(B.strum(Em, 0.8, { vel: 0.6, down: false, top: 4 })); return { out, ev: window.__ev } }""", [A5, D5, Em])
+    ev = r["ev"]; pl = [[e for e in m if e["k"] == "pluck"] for m in ev]; dm = [[e["s"] for e in m if e["k"] == "damp"] for m in ev]
+    check(r["out"] == [True] * 5 and len(ev) == 5, "five strokes, five messages", (r["out"], len(ev)))
+    if len(ev) == 5:
+        check([(e["s"], e["fr"]) for e in pl[0]] == [(1, 0), (2, 2), (3, 2)] and [e["str"] for e in pl[0]] == [1, 2, 3], "A5 is the open A string and fret 2 on the next two", [(e["s"], e["fr"]) for e in pl[0]])
+        check([e["s"] for e in pl[1]] == [e["s"] for e in pl[0]], "the same chord strikes the same strings again", [e["s"] for e in pl[1]])
+        check(sorted(dm[0]) == [0, 4, 5] and dm[1] == [], "a new chord lets go of the strings it does not hold; the same chord lets go of none", (dm[0], dm[1]))
+        check([(e["s"], e["fr"]) for e in pl[2]] == [(2, 0), (3, 2), (4, 3)] and sorted(dm[2]) == [0, 1, 5], "D5 is the open D string, fret 2, fret 3, and the A string is let go", ([(e["s"], e["fr"]) for e in pl[2]], dm[2]))
+        check([e["s"] for e in pl[3]] == [0, 1, 2, 3, 4, 5] and all(pl[3][i]["f"] < pl[3][i + 1]["f"] for i in range(5)), "a down-stroke runs low to high, each string a little later", [e["s"] for e in pl[3]])
+        check([e["s"] for e in pl[4]] == [5, 4, 3, 2] and dm[4] == [], "an up-stroke catches the top four, high to low, and leaves the low strings ringing", ([e["s"] for e in pl[4]], dm[4]))
+        check(all(e["v"] <= 1 and e["v"] > 0.5 for m in pl for e in m), "strokes are played, not brushed (out of the softest layer)")
+    # a demo voice
+    v = page.evaluate("""async ()=>{ const B = window.IntervalBand; window.__ev = []; window.__cfg = []; B.demoVoice('heavy'); await B.strumReady(); const r = B.strum([40, 47], 0, { vel: 0.9, mute: 0.88 });
+      const ev = window.__ev.slice(), cfg = window.__cfg.slice(); B.demoVoice(null); B.strum([40, 47, 52], 0.3, { vel: 0.6 }); return { r, ev, cfg, after: window.__cfg.slice(), el: B.instState.electric, chug: B.chug() } }""")
+    hp = [e for m in v["ev"] for e in m if e["k"] == "pluck"]
+    check(v["r"] is True and "heavy" in v["cfg"] and v["el"] == "ready", "a demo voice makes the engine's guitar the high-gain electric, loaded", (v["r"], v["cfg"], v["el"]))
+    check(len(hp) == 2 and [(e["s"], e["fr"]) for e in hp] == [(0, 0), (1, 2)] and all(e["mute"] == 0.88 for e in hp), "a muted stroke names its strings and frets (the recorded palm mutes)", hp)
+    check(v["after"][-1:] in (["acoustic"], ["nylon"]), "the instrument in hand comes back when the demo lets go", v["after"])
+    # HV04: the gallop is a guitar
+    page.evaluate("""()=>{ const B = window.IntervalBand, s = B.strum, d = B.drum; window.__st = []; window.__dr = []; B.strum = (m, t, o) => { window.__st.push({ m, vel: o && o.vel, mute: o && o.mute }); return s(m, t, o) }; B.drum = (n, t, v) => { window.__dr.push(n); return d(n, t, v) };
+      document.querySelector('[data-k="lab-play-hv-gallop"]').scrollIntoView({ block: 'center' }) }""")
+    page.wait_for_timeout(600); page.click('[data-k="lab-play-hv-gallop"]'); page.wait_for_timeout(5000)
+    g = page.evaluate("()=>({ st: window.__st, dr: window.__dr, cfg: window.__cfg })"); page.click('[data-k="lab-play-hv-gallop"]'); page.wait_for_timeout(500)
+    vels = sorted(set(round(x["vel"], 2) for x in g["st"]))
+    check(len(g["st"]) >= 12 and all(x["m"] == [40] and x["mute"] == 0.88 for x in g["st"]), "HV04's gallop is palm-muted strokes on the low E", (len(g["st"]), g["st"][:2]))
+    check(len(vels) == 2 and vels[1] - vels[0] > 0.25, "the stroke on the beat is harder than the two that follow", vels)
+    check(not [d for d in g["dr"] if d in ("rim", "kick")] and "heavy" in g["cfg"], "no rim or kick stands in for the pick; the guitar is the high-gain electric", (g["dr"][:4], g["cfg"][-3:]))
+    # HV03: downstrokes on a driven guitar
+    page.goto(H.BASE + "index.html#/library/HV03", wait_until="load"); page.wait_for_timeout(3500)
+    page.evaluate("()=>{ const h = document.querySelector('[data-k=\"tool-cg-pulse-A5-D5-E5\"]'); h && h.scrollIntoView({ block: 'center' }) }"); page.wait_for_timeout(2500)
+    page.evaluate(WATCH)
+    page.evaluate("""()=>{ const B = window.IntervalBand, s = B.strum; window.__st = []; B.strum = (m, t, o) => { window.__st.push({ m, vel: (o && o.vel) || 0, down: !(o && o.down === false) }); return s(m, t, o) } }""")
+    page.click('[data-k="px-pulse-go"]'); page.wait_for_timeout(9000)
+    h = page.evaluate("()=>({ st: window.__st, cfg: window.__cfg })"); page.click('[data-k="px-pulse-go"]'); page.wait_for_timeout(600)
+    check(len(h["st"]) >= 12 and all(x.get("down", True) for x in h["st"]) and "crunch" in h["cfg"], "HV03's Change on beat 1 strums eighth-note downstrokes on a driven guitar", (len(h["st"]), h["cfg"][-3:]))
+    check(page.evaluate("()=>window.__cfg.slice(-1)[0]") in ("acoustic", "nylon", "crunch"), "stopping gives the guitar back at the next note")
+    check(not errs, "no page errors", errs[:3])
+    b.close()
+print("STRUM", "PASS" if not fails else "FAIL")
+sys.exit(1 if fails else 0)

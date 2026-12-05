@@ -296,6 +296,25 @@ window.IVLAB = function (h) {
     return { ev, beats: 2 };
   }
 
+  /* ---------- the demo's guitar (demo voices v1, 4 Dec 2026) ----------
+     A demo names the guitar its subject is played on: `voice` ("clean", "crunch", "heavy") on the lab, or `tones` for a
+     switch the lesson is about (HV01: the same chords clean and with gain). Without either it is the instrument in
+     hand, as before. The voice is asked for when the demo starts and given back when it stops, so a tap on a neck
+     afterwards is the player's own instrument again. */
+  const TONE_NAME = { clean: "Clean", crunch: "Crunch", heavy: "High gain" };
+  function demoVoice(v) { try { const B = window.IntervalBand; if (B && B.demoVoice) B.demoVoice(v || null); } catch {} }
+  /** Run `play` once the demo's guitar has loaded (at once when there is none to load). `still()` says the demo was not
+   *  stopped or replaced while it waited. */
+  function withVoice(v, api, still, play) {
+    const B = window.IntervalBand;
+    if (!v || !B || !B.demoVoice || !B.strumReady) { demoVoice(null); return play(); }
+    try { api.audio.unlock(); } catch {}
+    demoVoice(v);
+    let done = false; const go = () => { if (done) return; done = true; if (still()) play(); };
+    try { B.strumReady().then(go, go); } catch { go(); }
+    setTimeout(go, 4000);
+  }
+
   /* ---------- the neck lab ---------- */
   function neckLab(cfg, api) {
     const saved = memo.get(cfg.id) || {};
@@ -304,6 +323,8 @@ window.IVLAB = function (h) {
     let i = Math.min(saved.i || 0, versions[v].states.length - 1);
     let labels = saved.labels || cfg.labels || (api.context.prefs().labels === "degrees" ? "degrees" : "notes");
     let playing = null; // "phrase" | "through" | "diff" | "bed"
+    let tone = cfg.tones ? (cfg.tones.includes(saved.tone) ? saved.tone : cfg.tones[0]) : null; // demo voices v1
+    const voice = () => tone || cfg.voice || null;
     const sounding = new Set();
     let board = null;
     const root = l("figure", { class: "iv-fig iv-lab", "data-lab": cfg.id, role: "group", "aria-label": cfg.title });
@@ -316,7 +337,7 @@ window.IVLAB = function (h) {
     root.append(head, ...(predict ? [predict] : []), bar, stage, text, sr, l("p", { class: "iv-sr" }, cfg.alt || ""));
     const ver = () => versions[v];
     const st = () => ver().states[i];
-    const save = () => memo.set(cfg.id, { i, v, labels });
+    const save = () => memo.set(cfg.id, { i, v, labels, tone });
     const built = () => buildModel(cfg, ver(), i, { labels, sounding, left: api.context.get().hand === "left" });
 
     function stop() { if (active === inst) api.audio.stopAll(); }
@@ -341,15 +362,15 @@ window.IVLAB = function (h) {
     }
     function playScore(ev, label, beats, kind = "phrase") {
       claim(kind);
-      api.audio.playScore(ev, {
+      withVoice(voice(), api, () => active === inst && playing === kind, () => api.audio.playScore(ev, {
         tempo: cfg.bpm || 84, owner: "Library", label: `${cfg.title} · ${label}`, place: "library", href: location.hash,
         onStep: (J) => {
           if (J.si !== undefined && J.si !== i) go(J.si, true);
           const ids = J.ids || (J.id ? [J.id] : []);
           if (ids.length) flash(ids);
         },
-        onDone: () => { if (active === inst) { active = null; setPlaying(null); } },
-      });
+        onDone: () => { if (active === inst) { active = null; setPlaying(null); demoVoice(null); } },
+      }));
     }
     function playPhrase() {
       const b = built();
@@ -402,6 +423,9 @@ window.IVLAB = function (h) {
       be(head,
         l("div", { class: "iv-fig-title" }, l("span", { class: "iv-kicker" }, cfg.kicker || "Try it"), l("strong", null, cfg.title)),
         l("div", { class: "iv-fig-actions" },
+          cfg.tones ? Ne({ k: `lab-tone-${cfg.id}`, label: cfg.toneLabel || "Sound", size: "is-small", value: tone,
+            options: cfg.tones.map((x) => ({ value: x, label: TONE_NAME[x] || x })),
+            onChange: (x) => { const was = playing; stop(); tone = x; save(); renderHead(); if (was === "phrase") playPhrase(); } }) : null,
           Ne({ k: `lab-lab-${cfg.id}`, label: "Labels", size: "is-small", value: labels === "degrees" ? "degrees" : "notes",
             options: [{ value: "notes", label: "Names" }, { value: "degrees", label: cfg.degreeWord || "Degrees" }],
             onChange: (x) => { labels = x; save(); draw(); } })));
@@ -478,7 +502,7 @@ window.IVLAB = function (h) {
       board.update(m);
       requestAnimationFrame(() => board.fitRange({ from: m.neck.from, to: m.neck.to }));
     }
-    const inst = { reset: () => { setPlaying(null); } };
+    const inst = { reset: () => { setPlaying(null); demoVoice(null); } };
     const offT = api.audio.onTransport((t) => {
       if (!root.isConnected && root.__seen) { offT && offT(); return; }
       if (!t.playing && active === inst) { active = null; setPlaying(null); }
@@ -522,7 +546,7 @@ window.IVLAB = function (h) {
     root.append(head, ...(predict ? [predict] : []), bar, grid, text, l("p", { class: "iv-sr" }, cfg.alt || ""));
     const st = () => cfg.states[i];
     const save = () => memo.set(cfg.id, { i, bpm });
-    const inst = { reset: () => { playing = false; now = -1; renderBar(); renderGrid(); } };
+    const inst = { reset: () => { playing = false; now = -1; renderBar(); renderGrid(); demoVoice(null); } };
     const N = () => st().pulses || cfg.pulses;
     function layers() {
       const s = st();
@@ -539,7 +563,12 @@ window.IVLAB = function (h) {
       active = inst;
       playing = true;
       renderBar();
-      api.audio.startTransport({
+      // demo voices v1: a layer whose sound is "chug" (the palm on the bridge) or "open" (the hand lifted) is a guitar
+      // playing `guitar` (note names, a power chord by default), and a grouping demo with `guitar` set is strokes too:
+      // muted between the accents, open on them. An accent is a harder stroke, which a driven guitar turns into level.
+      const gm = (cfg.guitar || ["E2", "B2"]).map(midiOf);
+      const stroke = (snd, acc) => ({ midis: gm, vel: acc ? 0.96 : snd === "open" ? 0.8 : 0.62, mute: snd === "chug" ? 0.88 : 0, dur: (60 / bpm) * (snd === "chug" ? 0.9 : 1.6), down: true });
+      withVoice(cfg.voice || null, api, () => active === inst && playing, () => api.audio.startTransport({
         owner: "Library", label: () => `${cfg.title} · ${st().label}`, place: "library", href: location.hash,
         stepsPerBeat: 1, beatsPerBar: N(), tempo: () => bpm,
         steps: (barN, step) => {
@@ -548,6 +577,9 @@ window.IVLAB = function (h) {
           layers().forEach((L, li) => {
             const acc = (L.accents || []).includes(step), hit = (L.hits || []).includes(step);
             if (!hit && !acc) return;
+            const snd = acc ? L.accentSound || L.sound : L.sound;
+            if (snd === "chug" || snd === "open") { out.push(stroke(snd, acc)); return; }
+            if (!layered && cfg.guitar) { out.push(stroke(acc ? "open" : "chug", acc)); return; }
             if (!layered) {
               // grouping: kick on the downbeat, rim on other group starts, soft hat between; a click marks every group start
               out.push({ drum: step === 0 ? "kick" : acc ? "rim" : "hat", vel: acc ? 0.95 : 0.4 });
@@ -560,7 +592,7 @@ window.IVLAB = function (h) {
         },
         onStep: (b, step) => { now = step % N(); paintNow(); },
         onDone: () => { if (active === inst) { active = null; inst.reset(); } },
-      });
+      }));
     }
     function renderHead() {
       be(head, l("div", { class: "iv-fig-title" }, l("span", { class: "iv-kicker" }, cfg.kicker || "Try it"), l("strong", null, cfg.title)));
