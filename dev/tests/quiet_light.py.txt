@@ -26,8 +26,15 @@ SETUP = """()=>{ const H = window.IVHost, old = document.querySelector('.udf-boa
 PIX = """(id)=>{ const n = document.querySelector('#ql .udf-n[data-id="' + id + '"]'), c = document.querySelector('#ql canvas.ivl-glass'); if (!n || !c) return null;
   const r = n.querySelector('.udf-n-shape').getBoundingClientRect(), a = c.getBoundingClientRect(), k = c.width / a.width, R = r.width / 2, sq = n.classList.contains('s-sq');
   const cx = r.x + R - a.left, cy = r.y + r.height / 2 - a.top, g = c.getContext('2d');
-  const at = (d, pick) => { let best = null; for (let t = -1.2; t <= 1.2; t += 0.4) { const dd = d + t, x = sq ? cx - dd : cx - dd * 0.7071, y = sq ? cy - R * 0.55 : cy - dd * 0.7071; const p = g.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data; const l = 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]; if (best === null || pick(l, best.l)) best = { l, a: p[3], rgb: [p[0], p[1], p[2]] }; } return best; };
-  return { body: at(R * 0.6, (x, y) => x > y), rimHi: at(R, (x, y) => x > y), rimLo: at(R, (x, y) => x < y), ink: getComputedStyle(n.querySelector('.udf-n-label')).fill, cls: n.getAttribute('class') }; }"""
+  // rays from the centre, clear of the label on most machines: up-left, left, down-left (a square: its left edge's
+  // normal, at three heights). GitHub's runner sets the label a little larger, and one ray then crosses a lit letter,
+  // so the body is read on all three: its darkest by night (a pink or blotchy face is bright everywhere), its
+  // brightest by day
+  const rays = sq ? [[-1, -0.55], [-1, 0.55], [-1, 0]] : [[-0.7071, -0.7071], [-0.9397, 0.342], [-0.5, 0.866]];
+  const px = (x, y) => { const p = g.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data; return { l: 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2], a: p[3], rgb: [p[0], p[1], p[2]] }; };
+  const at = (d, pick, which) => { let best = null; for (const [ux, uy] of which) for (let t = -1.2; t <= 1.2; t += 0.4) { const dd = d + t, q = sq ? px(cx + ux * dd, cy + uy * R) : px(cx + ux * dd, cy + uy * dd); if (best === null || pick(q.l, best.l)) best = q; } return best; };
+  const hi = (x, y) => x > y, lo = (x, y) => x < y;
+  return { body: at(R * 0.6, hi, rays.slice(0, 1)), bodyLo: at(R * 0.62, lo, rays), bodyHi: at(R * 0.62, hi, rays), rimHi: at(R, hi, rays.slice(0, 1)), rimLo: at(R, lo, rays.slice(0, 1)), ink: getComputedStyle(n.querySelector('.udf-n-label')).fill, cls: n.getAttribute('class') }; }"""
 def check(theme, cond, what, got=''):
     print(f"  [{theme}] {'ok  ' if cond else 'FAIL'} {what} {got}")
     if not cond: fails.append(f"{theme}: {what}")
@@ -55,10 +62,10 @@ for theme in ("dark", "light"):
             check(theme, bool(v) and "is-dim" in v["cls"] and "is-sounding" in v["cls"] and v["body"]["a"] > 200, f"{name}, sounding, keeps its role and has a lit face", v and v["cls"])
             if not v: continue
             if theme == "dark":
-                check(theme, v["body"]["l"] < 70, f"{name}: the body stays black stock under the lamp (was pink or blotchy red)", v["body"]["rgb"])
-                check(theme, v["rimHi"]["l"] > v["body"]["l"] + 80, f"{name}: the rim is a cut the lamp shows in", (v["rimHi"]["rgb"], v["body"]["rgb"]))
+                check(theme, v["bodyLo"]["l"] < 70, f"{name}: the body stays black stock under the lamp (was pink or blotchy red)", v["bodyLo"]["rgb"])
+                check(theme, v["rimHi"]["l"] > v["bodyLo"]["l"] + 80, f"{name}: the rim is a cut the lamp shows in", (v["rimHi"]["rgb"], v["bodyLo"]["rgb"]))
             else:
-                check(theme, v["rimLo"]["l"] < v["body"]["l"] - 40, f"{name}: the printed rim stays in front of the lamp", (v["rimLo"]["rgb"], v["body"]["rgb"]))
+                check(theme, v["rimLo"]["l"] < v["bodyHi"]["l"] - 40, f"{name}: the printed rim stays in front of the lamp", (v["rimLo"]["rgb"], v["bodyHi"]["rgb"]))
         b.close()
 src = open(app + "/partner.js", encoding="utf-8").read()
 check("source", "!isChord && !lit" not in src, "Call and answer keeps a sounding quiet note quiet")
