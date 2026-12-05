@@ -1,5 +1,17 @@
 # Handoff: the music brain, real instruments, production (Phase 3 from 5 Dec 2026)
 
+**NOT RELEASED (5 Dec 2026, 05:39). Chris heard the three clips and rejected the audio: "even more unrealistic and
+extremely robotic ... worse across the board ... Nintendo 64 quality". This branch (`phase-n1-desk-and-marks`) was
+never merged; production is still `2026-12-04.trust-1`. Everything below that says "released" or "deployed" about
+strum v1 and demo voices v1 is wrong and is left as the record of what was attempted. What went wrong, as far as a
+session can tell without ears: the new stroke is level and timing with no player in it. The standard acoustic has
+one take for each string, note and dynamic, so naming the strings (correct) made every stroke replay the same six
+recordings at the same strengths and spacing; the old rotating slots were wrong but varied. `STRUM_GAIN` pushed that
+into the bus compressor. The demos put one mono guitar, one take a position, through the amp capture Chris had
+already called arcade-y. The mistake in approach: a second, cruder performer was built beside the band's own
+guitarist (the arranger's strum, power and chug parts, which he has passed) instead of having the band play the
+demos, which is what "the composer's dynamics" asked for. Marks v6 is separate and unjudged.**
+
 **Status: interim. The plan and its revision are adopted (ADR-044). Milestone 1 is open: three of Chris's reports
 from 4 Dec are fixed and released, and nothing in this phase has been heard yet.**
 Written 5 December 2026 at the end of the phase's first session. `phase-3.md` stays the record of the heavy-sound

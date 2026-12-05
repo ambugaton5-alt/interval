@@ -19,10 +19,6 @@ not a result: a coin gets there five times in sixteen.
 | 4 Dec | Thrash and Djent: "1 current amp retuned" (released, v3) against "2 real metal amp" | Is 1 past arcade-y? Is 2 better enough to want that kind of capture (ADR-042)? |
 | 4 Dec | Thrash, Djent, Classic Metal: A roots only, B with riffs | Do the riffs sound like riffs? Too busy, too plain, wrong for a style? |
 | 4 Dec | The Metal kit's cymbals as released | Right now, still too loud, or too quiet? |
-| 5 Dec | Strumming: Em, G and A5, D5 patterns, before and after strum v1 | Is "weak, clipped, inconsistent" gone? Too loud against the click? |
-| 5 Dec | HV04 gallop demo, before (rim and kick) and after (palm-muted guitar) | Does the gallop sound like a gallop? Is the mute tight enough? Are the accents audible but not jumpy? |
-| 5 Dec | HV03 "Change on beat 1", before and after | Right guitar for the lesson? Crunch or high gain? |
-| 5 Dec | HV01 "Take the third out", Clean against High gain, in the app | Does the lesson's point (full chords win clean, lose with gain) come across? |
 
 ## Heard
 
@@ -31,3 +27,4 @@ not a result: a coin gets there five times in sixteen.
 | 3 Dec | Heavy clips, first round | Bass "sounds pretty sick"; guitars "flimsy ... more oomph/meatiness and better dynamics"; cymbals "overbearing" |
 | 4 Dec | Heavy guitar v2 | "sounding better, but the guitar still sounds very arcade-y" |
 | 4 Dec | Strumming in lessons and Practice | "incredibly weak, clipped and inconsistent sounding" |
+| 5 Dec | Strum v1 and demo voices v1, three before-then-after clips (strumming; HV04 gallop; HV03) | "Those samples sound awful ... The strumming dynamics are even more unrealistic and extremely robotic, and the sound quality and instrument realism are worse across the board. We were aiming for neural dsp quality and ended up with Nintendo 64 quality." **Rejected. Not released.** |

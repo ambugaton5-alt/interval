@@ -1,7 +1,9 @@
 # Interval: state of the project
 
 Start here. This page says what is true now and where everything else is. Update it at the end of every phase and
-whenever production changes. Last verified: 5 December 2026, release `2026-12-05.strum-and-marks-1`.
+whenever production changes. Last verified: 4 December 2026, release `2026-12-04.trust-1`. **On the branch
+`phase-n1-desk-and-marks` only:** `2026-12-05.strum-and-marks-1` was built and not released (Chris rejected its audio
+by ear, 5 Dec; `handoffs/phase-m.md`). Rows below about marks v6, strum v1 and demo voices v1 describe that branch.
 
 ## Reading order
 
@@ -24,7 +26,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 
 | Thing | Where | Notes |
 |---|---|---|
-| Release | `2026-12-05.strum-and-marks-1` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
+| Release | `2026-12-04.trust-1` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
 | Source | `github.com/ambugaton5-alt/interval` (private), branch `main` | The only source (ADR-010). |
 | Production | **https://interval.ambugaton5.workers.dev** | Cloudflare Worker `interval`, static files from the repo root, deployed by Workers Builds on every push to `main`. `.assetsignore` keeps `dev/`, `tools/` and notes off it. |
 | Preview addresses | None work | Cloudflare tries to build every branch and fails (F-026), so there are no previews. If one ever appears, it has its own empty storage and is never "the app". |
@@ -46,9 +48,9 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | Heavy guitar's weight and dynamics; the Metal kit's cymbals down (Chris's first verdict, 3 Dec) | Implemented, tested, deployed. v2 heard by Chris 4 Dec from clips: "sounding better, but the guitar still sounds very arcade-y". v3 (measured against real metal rigs) **unheard** | `dev/tests/heavy_mix.py.txt`; `dev/tools/amp_bench/`; clips sent 3 and 4 Dec. |
 | Heavy guitar riffs for nine bands (Phase 3 step 3, first part) | Implemented, tested, deployed, **unheard** | `dev/tests/band_riffs.js.txt`; clips sent to Chris 4 Dec. |
 | Band moments in Jam and Call and answer; the partner plays to them | Implemented, tested, deployed, **unheard** | `dev/tests/band_moments.js.txt`, `partner_moments.js.txt`; moment clips sent to Chris 3 Dec. |
-| A sounding quiet card is lit as what it is on every neck (marks v6) | Implemented, tested, deployed, **not yet seen on a phone** | `dev/tests/quiet_light.py.txt`; `dev/tools/marker_lab.py.txt`. |
-| A chord is one stroke on named strings, at the band's level (strum v1) | Implemented, tested, measured, deployed, **unheard** | `dev/tests/strum.py.txt`; `dev/tools/strum_probe.py.txt`; clips sent 5 Dec. |
-| Heavy lessons' demos play a driven guitar, strokes and accents (demo voices v1) | Implemented, tested, measured, deployed, **unheard** | `dev/tests/strum.py.txt`; `dev/tools/demo_probe.py.txt`; clips sent 5 Dec. |
+| A sounding quiet card is lit as what it is on every neck (marks v6) | Implemented, tested, **not deployed**, not yet seen on a phone | `dev/tests/quiet_light.py.txt`; `dev/tools/marker_lab.py.txt`. |
+| A chord is one stroke on named strings, at the band's level (strum v1) | Implemented, tested, measured, **heard and rejected by Chris 5 Dec; not deployed** | `dev/tests/strum.py.txt`; `dev/tools/strum_probe.py.txt`; clips sent 5 Dec. |
+| Heavy lessons' demos play a driven guitar, strokes and accents (demo voices v1) | Implemented, tested, measured, **heard and rejected by Chris 5 Dec; not deployed** | `dev/tests/strum.py.txt`; `dev/tools/demo_probe.py.txt`; clips sent 5 Dec. |
 | Outside links in the readings (182) | **Unverified** | `dev/tools/links.py.txt`; run it in CI (tier = links). F-056. |
 | Offline use, install to home screen | **Absent** | No service worker, no manifest, in the page or on the host. Phase 2. |
 | Microphone (tuner) at the new address | **Unverified** | Needs a real phone. |
