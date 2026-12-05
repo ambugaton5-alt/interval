@@ -1,0 +1,14 @@
+"""Option 4: nothing but MIT and our own DSP. Our Tube Screamer > RiffSmith Distorted (the capture Interval ships),
+on the true DI, for each archetype; saved where post.py looks, under a '-mit' name."""
+import sys, numpy as np
+sys.path.insert(0, '/tmp/b'); sys.path.insert(0, '/home/claude/work/tone')
+import rig, ts_own
+CAP = '/home/claude/interval/rig/riffsmith-distorted.json'
+SONG = {'modern-metal': 'metal', 'djent': 'djent', 'thrash': 'thrash'}
+DRIVE = float(sys.argv[1]) if len(sys.argv) > 1 else 1.0
+for name, song in SONG.items():
+    for side in 'ab':
+        di = np.fromfile('/tmp/b/%s_raw-%s.f32' % (song, side), np.float32).astype(float) * 0.30
+        y = rig.nam(ts_own.ts(di, level=DRIVE), [CAP], 'mit' + name + side)
+        np.save('/home/claude/work/tone/amp_%s-mit_%s.npy' % (name, side), np.stack([di[:len(y)], y]).astype(np.float32))
+    print(name, 'peak %.2f' % np.abs(y).max(), flush=True)

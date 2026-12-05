@@ -111,6 +111,16 @@ Metal guitars alone, round 1 against round 2: spectral centroid 1.6 kHz to 750 H
 brightness 2.8 kHz to 1.7 kHz (the twang). Clips sent 5 Dec (band: today then fitted; guitars alone: round 1 then
 fitted), all at -14 LUFS with no limiting needed. **Unheard.**
 
+## Round 3: the shipped capture with the new chain (5 Dec, ADR-049)
+
+Chris chose: ship the chain on the MIT captures now; ask the GPL capture makers; GPL stays the fallback. Our own Tube
+Screamer (`ts_own.py.txt`: the TS808 clipping stage passes the clean signal at unity and adds about 21 dB above
+720 Hz, diode-clipped; tone low-pass about 3 kHz) > RiffSmith Distorted on the true DI. Before EQ it is dark against
+the records (2-4 kHz 6 dB short, 4-6 kHz 10 dB: "arcade-y"); so presence may be restored for this capture (up to
++7 dB at 3 kHz, +8 at 5 kHz). Fitted EQ, dB: modern metal 180 -6.0, 700 -5.5, 5k +4.8, 8k shelf +2; djent 700 -4.7,
+5k +3.0; thrash 700 -5.8, 1.5k -4.1, 3k +4.5. All three within 0.2 dB of the records in every band but 6-10 kHz.
+Clips sent 5 Dec: today, the shipped capture with the chain, the GPL rig. **Unheard.**
+
 ## What stands between this and shipping
 
 - **The captures are GPL v3.** ADR-006 keeps GPL material out of the app; F-033 has waited on Chris since 4 Dec.

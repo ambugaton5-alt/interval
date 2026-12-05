@@ -5,10 +5,11 @@ import rig, master_lib as M
 SR = 48000
 SONG = {'modern-metal': 'metal', 'djent': 'djent', 'thrash': 'thrash'}
 GTR_LUFS = {'metal': -15.8, 'djent': -17.8, 'thrash': -15.2}   # today's guitars alone, measured from the app's export
+SUF = sys.argv[1] if len(sys.argv) > 1 else ''
 for name, song in SONG.items():
-    a, b = np.load('/home/claude/work/tone/post_%s.npy' % name).astype(float)
+    a, b = np.load('/home/claude/work/tone/post_%s%s.npy' % (name, SUF)).astype(float)
     n = min(len(a), len(b)); g2 = np.stack([a[:n], b[:n]], axis=1)          # hard left, hard right
     g2 *= 10 ** ((GTR_LUFS[song] - M.lufs(g2)) / 20)
     band = M.rd('/tmp/b/%s_band.wav' % song); n = min(len(band), len(g2))
-    M.wr('/tmp/b/%s_v2-gtr.wav' % song, g2); M.wr('/tmp/b/%s_v2mix.wav' % song, band[:n] + g2[:n])
+    M.wr('/tmp/b/%s_v2%s-gtr.wav' % (song, SUF), g2); M.wr('/tmp/b/%s_v2%smix.wav' % (song, SUF), band[:n] + g2[:n])
     print(song, 'guitars %.1f LUFS, mix %.1f' % (M.lufs(g2), M.lufs(band[:n] + g2[:n])))

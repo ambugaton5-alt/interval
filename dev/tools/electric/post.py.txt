@@ -32,7 +32,7 @@ PRESETS = {
 }
 def pre(name, side):
     di, y = np.load('/home/claude/work/tone/amp_%s_%s.npy' % (name, side)).astype(float)
-    P = PRESETS[name]; z = P['zuul']
+    P = PRESETS[name.replace('-mit', '')]; z = P['zuul']
     y = rig.keyed_gate(y, di, np.abs(di).max(), z['open'], z['close'], z['hold'], z['release'])
     y = sosfilt(butter(2, P['hp'], 'highpass', fs=SR, output='sos'), y)
     return sosfilt(butter(2, P['lp'], 'lowpass', fs=SR, output='sos'), y)
@@ -41,7 +41,7 @@ def eq(y, gains):
         if abs(g) > 1e-3: b, a = biquad(k, f0, g, q); y = lfilter(b, a, y)
     return y
 def target(name):
-    P = PRESETS[name]; T = np.array(P['target']); T = T - T[1]
+    P = PRESETS[name.replace('-mit', '')]; T = np.array(P['target']); T = T - T[1]
     if P['midbass'] is not None: T[0] = P['midbass']
     return T[:7]
 def fit(name, ys, adjust=np.zeros(7)):
@@ -54,10 +54,11 @@ def fit(name, ys, adjust=np.zeros(7)):
         v = np.array([np.mean(lp[m] + h[m]) for m in masks]); return v - v[1]
     W = np.array([0.8, 1, 1, 1, 1, 1, 0.35])   # 6-10 kHz matters least, and tuning limits 60-120 Hz
     lo = np.array([-6, -6, -6, -6, -8, -10, -10]); hi = np.array([6, 4, 4, 4, 3, 1, 0.01])   # no boosting the fizz
+    if name.endswith('-mit'): hi = np.array([6, 4, 4, 5, 7, 8, 2])   # a dark capture: presence may be restored
     res = least_squares(lambda g: np.concatenate([(prof(g) - T) * W, 0.2 * g]), np.full(len(BANDS), -0.05), bounds=(lo, hi))
     return res.x
 def chain(name, ys, gains):
-    P = PRESETS[name]; return [rig.lowband(eq(y, gains), **P['lowband']) for y in ys]
+    P = PRESETS[name.replace('-mit', '')]; return [rig.lowband(eq(y, gains), **P['lowband']) for y in ys]
 def third(y):
     F = [63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000]
     f, p = welch(y, SR, nperseg=16384); o = np.array([10 * np.log10(p[(f >= c / 2 ** (1 / 6)) & (f < c * 2 ** (1 / 6))].sum()) for c in F]); return F, o - o[F.index(1000)]

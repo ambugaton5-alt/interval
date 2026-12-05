@@ -1,0 +1,10 @@
+"""Our own Tube Screamer at drive 0 (from the TS808 circuit, no capture): the clipping stage passes the clean signal at
+unity and adds about 21 dB of everything above 720 Hz (its 4.7k + 47 nF leg), clipped by the diodes; then the tone
+stage's low-pass (tone high: about 3 kHz) and the level."""
+import numpy as np
+from scipy.signal import butter, sosfilt
+SR = 48000
+def ts(x, level=1.0, tone_hz=3000, clip=0.5):
+    hp = sosfilt(butter(1, 720, 'highpass', fs=SR, output='sos'), x) * 10.9
+    y = x + clip * np.tanh(hp / clip)
+    return level * sosfilt(butter(1, tone_hz, 'lowpass', fs=SR, output='sos'), y)
