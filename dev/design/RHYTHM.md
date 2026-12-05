@@ -46,6 +46,21 @@ Plan" (Chris, 5 Dec 2026). Decisions: ADR-046 to ADR-049. Handoff: `dev/project/
 | Keep the time | `play.js` `timeGrade` | Leaning and steadiness (engine on). |
 | Band | `blocks/09-iv-band.js` `arrange` | Engine on: swing curve; no random drift or jitter. Off: identical to before (`band_direct_arrange`). |
 
+## The drum machine's depth (engine on)
+
+`rhythm.js`, step extras in a beat's `ext` (saved with the beat, played by `arrange` whether the switch is on or not):
+
+| Extra | Meaning | Printed as |
+|---|---|---|
+| `t: 3, 5, 6` | A tuplet: that many even hits across the beat, on the beat's first step, in place of the line's other steps in that beat | A bracket and figure over the head; the covered steps faint |
+| `fl: 1, 2` | A flam (one grace note) or a drag (two), 18 to 32 ms a note ahead of the hit, at 40% of its strength | Small slashed heads before the head |
+
+A lane's `eu: [hits, rotation, length]` is its spread, kept as a rule: turning it moves only the hits the rule made.
+The whole beat is transformed through the score (`fromBeat` → `transforms` → `toBeat`); a transform that would put a
+hit between the steps of the grid is refused and says so. The card's readout is `analyse()`: a quiet line, never a
+score. A beat runs to 16 bars. Anything that changes the card's height after the first paint moves the staff under
+the lit paper's canvas without telling it: keep the card's height fixed (the readout holds its line from the start).
+
 ## The switch
 
 Settings › Rhythm (`interval.rhythm`, `?rhythm=on`), per device, off by default. Off it must stay invisible: no

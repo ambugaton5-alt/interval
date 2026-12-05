@@ -92,12 +92,14 @@ CEILING = 1_850_000   # 30 Nov 2026: lab.js and sliderule.js on demand (Library 
 # first (shader comments moved where the build strips them, a shorter Settings note); what is left overran each ceiling
 # by 0.6 to 1.2 KB. Every ceiling rises 2 KB, once: 2.101, 1.870, 1.838 MB (ADR-045). 32 KB now owed to O-007.
 # lit objects v2 (5 Dec 2026): +0.5 KB, paid for inside that raise (the Fretboard sits about 0.3 KB under).
-# rhythm engine v1 (5 Dec 2026): the page gains about 5.3 KB on every entry point: the one
-# clock (exact-frame scheduling and plan playback in the band, the recorded click in the engine: about 2.4 KB, for
-# everyone), the switch's hook with the pulse chip (about 2.2 KB) and its Settings control. The score, the metronome
-# and the clicks (groove.js, pulse.js, kits/click) are fetched only with the switch on. Every ceiling rises 6 KB, once:
-# 2.107, 1.876, 1.844 MB (ADR-050). With the raises before it that is 38 KB owed to O-007's weight cut.
-CEILINGS = {"#/fretboard": 2_107_000, "#/library": 1_876_000, "#/jam": 1_844_000}
+# rhythm engine v1 (5 Dec 2026): the page gains 9,041 bytes (1,381,627 -> 1,390,668) on every entry point: the one clock
+# (exact-frame scheduling and plan playback in the band, the recorded click in the engine), the band's swing curve and
+# its tuplets, flams and drags (about 5 KB together, played for everyone), the switch's hook with the pulse chip
+# (about 3 KB) and its Settings control. The score, the metronome and the clicks (groove.js, pulse.js, kits/click) are
+# fetched only with the switch on. Every ceiling rises 10 KB, once: 2.111, 1.880, 1.848 MB (ADR-050). With the raises
+# before it that is 42 KB owed to O-007's weight cut. (An earlier note here said 5.3 KB: it was measured against a
+# build that already held part of the change.)
+CEILINGS = {"#/fretboard": 2_111_000, "#/library": 1_880_000, "#/jam": 1_848_000}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)

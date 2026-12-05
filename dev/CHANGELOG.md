@@ -19,6 +19,11 @@ Chris, 5 Dec: the "Interval Rhythm Engine" plan, "seamlessly, cohesively, and co
   recorded woodblock and claves (`kits/click`, VCSL CC0); Strum along in triplets and with strength-scaled spread;
   steadiness beside leaning in Keep the time; the microphone on by default in exercises that hear; the band swinging
   along the tempo curve with no random drift or jitter.
+- **The drum machine's depth, same switch:** a triplet, five or six across a beat (printed with its bracket); flams
+  and drags (printed as grace notes); beats up to 16 bars; the whole beat half-time, double-time, a step later or
+  earlier, mirrored, thinner or busier, done through the score and refused when the grid cannot hold the result; a
+  spread that stays a rule you can turn without losing hits written by hand; a quiet line reading the groove's
+  density and syncopation. New test `drums_depth`.
 - Proven: `groove_test`, `rhythm` (new, fast tier), `store`, `band_direct_arrange` (169 progressions, no change with
   the switch off). Unheard and unseen on a device.
 ## 5 Dec 2026 · Folio v2 step 3, first part: the canon's light, honed so a sounding card reads

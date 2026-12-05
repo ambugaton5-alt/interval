@@ -186,6 +186,21 @@ const { STYLES, METERS } = mods.styles, { RHYTHMS } = mods.rhythms;
   check('a ratchet is three hits inside its step', G.expand(d).filter((x) => x.beat >= 3 && x.beat < 3.25 && x.voice === 'drums.S').length === 3, 0);
 }
 
+// ---- sequencer depth: tuplets across a beat, flams and drags (the drum machine's step extras t and fl)
+{
+  const beat = { bars: 1, steps: 16, lanes: { K: { s: 'xx.xx...x.......' }, S: { s: '....x.......x...' } }, ext: { 'K:0': { t: 3 }, 'S:4': { fl: 1 }, 'S:12': { fl: 2 } } };
+  const d = G.fromBeat(beat, '4/4');
+  check('depth: a beat with a tuplet, a flam and a drag converts in and back out unchanged', same(G.toBeat(d, 16).beat, { ...beat }), G.toBeat(d, 16).beat);
+  const k = G.expand(d).filter((h) => h.voice === 'drums.K').map((h) => +h.beat.toFixed(4));
+  check('depth: a triplet is three even hits across its beat, in place of the lane\'s other steps there', same(k, [0, 0.3333, 0.6667, 1, 2]), k);
+  const ev = G.plan(d, { bpm: 120 }).events.filter((e) => e.p === 'S').map((e) => +e.t.toFixed(3));
+  check('depth: a flam is one grace note ahead of its hit, a drag two', ev.length === 5 && ev[0] < 0.5 && ev[0] > 0.46 && ev[1] === 0.5 && ev[4] === 1.5 && ev[2] > 1.43, ev);
+  const ht = G.toBeat(G.transforms.halfTime(d), 16), dt = G.toBeat(G.transforms.doubleTime(G.transforms.halfTime(d)), 16);
+  check('depth: half-time on the grid loses nothing and takes the extras with it', ht.lost === 0 && ht.beat.bars === 2 && ht.beat.ext['S:8'] && ht.beat.ext['S:8'].fl === 1 && ht.beat.lanes.K.s.length === 32, ht.beat);
+  check('depth: double-time of half-time is the beat, twice', dt.lost === 0 && dt.beat.lanes.S.s === beat.lanes.S.s.repeat(2), dt.beat.lanes);
+  check('depth: double-time that cannot sit on the grid says how many hits it would lose', G.toBeat(G.transforms.doubleTime(d), 16).lost > 0, 0);
+}
+
 // ---- metronome
 {
   const m = G.metronome({ meter: '7/8' });

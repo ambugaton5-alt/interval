@@ -295,19 +295,23 @@ function expand(doc, { pass = 0, seed = 1, fill = false } = {}) {
       const [k, n] = rule.euclid, span = len || loop, pat = euclid(k, n, rule.rotate || 0), have = new Set(hits.map((h) => fnum(hitP(doc, h)).toFixed(6)));
       pat.forEach((on, i) => { if (!on) return; const p = fmul(span, F(i, n)); if (!have.has(fnum(p).toFixed(6))) hits.push({ at: formatAt(p, B), v: vOfChar(rule.ch || 'x'), ch: rule.ch || 'x', rule: true }); });
     }
+    // a tuplet (x.t even hits across its beat) stands in place of the lane's other hits in that beat
+    const tup = new Set(); for (const h of hits) { const q = hitP(doc, h); if (h.x && h.x.t > 1 && q[1] === 1) tup.add(q[0]); }
     // a lane shorter or longer than the loop repeats on its own cycle (polymeter)
     const reps = len ? Math.ceil(fnum(loop) / fnum(len)) : 1;
     for (let r = 0; r < reps; r++) for (const h of hits) {
       let p = hitP(doc, h);
+      const x = h.x || {}, isTup = x.t > 1 && p[1] === 1;
+      if (!isTup && tup.has(Math.floor(p[0] / p[1]))) continue;
       if (len) { if (fcmp(p, len) >= 0) continue; p = fadd(p, fmul(len, F(r, 1))); if (fcmp(p, loop) >= 0) continue; }
-      const x = h.x || {};
       const lanePass = len ? Math.floor((pass * fnum(loop) + fnum(p)) / fnum(len)) : pass;
       if (x.f && !fill) continue;
       if (x.e > 1 && (lanePass % x.e) !== x.e - 1) continue;
       if (x.b > 1 && (lanePass % x.b) !== ((x.a || 1) - 1)) continue;
       if (x.c != null && x.c < 100 && R() * 100 >= x.c) continue;
-      const at = fnum(p) + (x.n ? (x.n / 100) * stepB : 0), rr = x.r > 1 ? x.r : 1;
-      for (let k = 0; k < rr; k++) out.push({ beat: at + (k * stepB) / rr, exact: k === 0 && !x.n ? p : null, lane: li, voice: L.voice, v: Math.max(0.02, (h.v ?? 0.75) * (1 - k * 0.12)), ch: h.ch, dir: h.dir, miss: !!h.miss, marks: h.marks || null, flam: (h.marks || []).includes('flam') });
+      const at = fnum(p) + (x.n ? (x.n / 100) * stepB : 0), rr = isTup ? x.t : x.r > 1 ? x.r : 1, span = isTup ? 1 : stepB;
+      const grace = isTup ? 0 : x.fl > 1 || (h.marks || []).includes('drag') ? 2 : x.fl || (h.marks || []).includes('flam') ? 1 : 0;
+      for (let k = 0; k < rr; k++) out.push({ beat: at + (k * span) / rr, exact: k === 0 && !x.n ? p : null, lane: li, voice: L.voice, v: Math.max(0.02, (h.v ?? 0.75) * (isTup ? (k ? 0.84 : 1) : 1 - k * 0.12)), ch: h.ch, dir: h.dir, miss: !!h.miss, marks: h.marks || null, flam: grace > 0, grace });
     }
   });
   out.sort((a, b) => a.beat - b.beat || a.lane - b.lane);
@@ -376,7 +380,7 @@ function plan(doc, o = {}) {
     const base = LANE_INST(h.voice); if (!base) continue;
     const e = { t, ...base, v: Math.min(1, h.v) };
     if (base.inst === 'click') Object.assign(e, o.click ? o.click(h) : { accent: (h.marks || []).includes('accent') });
-    if (h.flam && base.inst === 'drums') events.push({ ...e, t: Math.max(0, t - 0.022), v: e.v * 0.45 });
+    if (h.flam && base.inst === 'drums') { const g = Math.max(0.018, Math.min(0.032, (spb / 4) * 0.3)); for (let k = h.grace || 1; k >= 1; k--) if (t - g * k >= 0) events.push({ ...e, t: t - g * k, v: e.v * 0.4 }); }
     events.push(e);
   }
   events.sort((a, b) => a.t - b.t);
@@ -492,8 +496,8 @@ function mapHits(doc, f, lanes = null) {
   return { ...doc, lanes: doc.lanes.map((L, i) => (lanes && !lanes.includes(i) ? L : { ...L, hits: L.hits.map((h) => { const p = f(hitP(doc, h), h); if (!p) return null; const q = fmod(p, loop); return { ...clean(h), at: formatAt(q, B) }; }).filter(Boolean) })) };
 }
 const transforms = {
-  halfTime: (doc) => { const d2 = { ...doc, bars: (doc.bars || 1) * 2 }; return mapHits(d2, (p) => fmul(p, F(2, 1))); },
-  doubleTime: (doc) => { const loop = loopBeats(doc); const half = fmul(loop, F(1, 2)); const d = mapHits(doc, (p) => fmul(p, F(1, 2))); d.lanes = d.lanes.map((L) => ({ ...L, hits: [...L.hits, ...L.hits.map((h) => ({ ...h, at: formatAt(fadd(parseAt(h.at, beatsOf(doc)), half), beatsOf(doc)) }))] })); return d; },
+  halfTime: (doc) => { const d2 = { ...doc, bars: (doc.bars || 1) * 2, lanes: doc.lanes.map((L) => { const ln = parseLen(L.len); return { ...L, n: undefined, len: ln ? formatLen(fmul(ln, F(2, 1))) : L.len }; }) }; return mapHits(d2, (p) => fmul(p, F(2, 1))); },
+  doubleTime: (doc) => { const loop = loopBeats(doc); const half = fmul(loop, F(1, 2)); const d = mapHits({ ...doc, lanes: doc.lanes.map((L) => { const ln = parseLen(L.len); return { ...L, len: ln ? formatLen(fmul(ln, F(1, 2))) : L.len }; }) }, (p) => fmul(p, F(1, 2))); d.lanes = d.lanes.map((L) => ({ ...L, hits: [...L.hits, ...L.hits.map((h) => ({ ...h, at: formatAt(fadd(parseAt(h.at, beatsOf(doc)), half), beatsOf(doc)) }))] })); return d; },
   displace: (doc, by = [1, 4]) => mapHits(doc, (p) => fadd(p, F(by[0], by[1]))),
   rotate: (doc, by = [1, 1]) => mapHits(doc, (p) => fadd(p, F(by[0], by[1]))),
   mirror: (doc) => { const loop = loopBeats(doc); return mapHits(doc, (p) => (p[0] === 0 ? p : fsub(loop, p))); },
