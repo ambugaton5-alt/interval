@@ -1727,7 +1727,7 @@ function beatBar(beat, barIndex, steps, fillBar, seed) {
         else if (x.f === 'nofill' && fillBar) c = '.';
         else if (x.e > 1 && Math.floor(gs / len) % x.e !== x.e - 1) c = '.';
         else if (x.c != null && x.c < 100 && rnd() * 100 >= x.c) c = '.';
-        if (c !== '.' && (x.r > 1 || x.n)) outExt[lane + ':' + st] = { r: x.r, n: x.n };
+        if (c !== '.' && (x.r > 1 || x.n || x.t > 1 || x.fl)) outExt[lane + ':' + st] = { r: x.r, n: x.n, t: x.t, fl: x.fl };
       }
       out += c;
     }
@@ -1982,12 +1982,27 @@ function arrange(song, opts = {}) {
       for (const lane in drumPat) {
         const p = drumPat[lane];
         const timeKeeper = 'HORYQP'.includes(lane);
+        let tupTo = 0;
         for (let st = 0; st < steps; st++) {
           const c = p[st];
-          if (c === '.' || !VEL[c]) continue;
+          if (c === '.' || !VEL[c] || st < tupTo) continue;
           const x = stepExt && stepExt[lane + ':' + st];
           const pin = st === 0 ? 0.3 : 1;
           let t = stepTime(barStart, st, 'ride') + feel.drums.offset(pin) + (x && x.n ? (x.n / 100) * stepSec : 0);
+          if (x && x.t > 1 && st % sub === 0) {
+            // rhythm engine v1 (sequencer depth): a tuplet, x.t even hits across this beat, in place of the lane's
+            // other steps in it (a triplet in a sixteenth beat; a quintuplet; a sextuplet)
+            const v0 = (VEL[c] / 127) * velScale;
+            for (let k = 0; k < x.t; k++) push({ t: t + (k * spb) / x.t, inst: 'drums', k: 'hit', p: lane, v: feel.drums.vel(Math.min(1, v0 * (k ? 0.84 : 1))) });
+            tupTo = st + sub;
+            continue;
+          }
+          if (x && x.fl) {
+            // a flam (one grace note) or a drag (two), just ahead of the hit and much softer; one on the very first
+            // downbeat of a pass falls before the pass and is not played
+            const g = Math.max(0.018, Math.min(0.032, stepSec * 0.3)), v0 = (VEL[c] / 127) * velScale * 0.4;
+            for (let k = x.fl > 1 ? 2 : 1; k >= 1; k--) if (t - g * k >= 0) push({ t: t - g * k, inst: 'drums', k: 'hit', p: lane, v: feel.drums.vel(Math.min(1, v0)) });
+          }
           if (x && x.r > 1) {
             // ratchet: the step is split into repeats that ease off
             let v0 = (VEL[c] / 127) * velScale;

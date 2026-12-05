@@ -27,6 +27,20 @@ default); phases 4 to 7 begun. Written 5 December 2026, one session. Unheard and
 | Band feel | `blocks/09-iv-band.js` `arrange`: `rhythmOn`, `swingCurve`, `tripSwing`, `swingAt`, Feel timing off |
 | Templates (no data yet) | `dev/tools/make_feel.py.txt` → `feel.json`; tested on synthetic MIDI only |
 
+## A2. Second slice (same day): rebased onto `folio-4`, and the drum machine's depth
+
+- Rebased onto `main` at `cbb77db`; decisions renumbered ADR-046 to ADR-050 (Folio took 044 and 045).
+- **Sequencer depth, engine on** (`rhythm.js`, `arrange`, `groove.js`; test `drums_depth`): tuplets across a beat,
+  flams and drags, 16 bars, seven whole-beat transforms through the score, a spread kept as a rule that can still be
+  turned, the density and syncopation readout. The arranger plays `t` and `fl` for everyone (a beat must sound the
+  same either way); only the controls are behind the switch.
+- A trap found on the way: the lit paper's canvas does not follow a staff that moves without resizing. A line added
+  to the card after the first paint printed every notehead a row low. The readout now holds its place from the start.
+- The byte record was wrong in the first slice (5.3 KB against a build that already held part of it); the page's true
+  gain is 9.0 KB and the ceilings say so (ADR-050).
+- **Still open, Chris's question**: a printed box grid with fretboard-like markers as the default drum view. Not
+  built. It should be mocked side by side with the staff first (the Folio lesson), then built as a second lens.
+
 ## B. Not done, in the order they pay
 
 1. **Chris's phone**: start the metronome, leave it ten minutes (phase 3 gate: no drift), and listen to the woodblock.
@@ -34,10 +48,9 @@ default); phases 4 to 7 begun. Written 5 December 2026, one session. Unheard and
 3. **Groove MIDI Dataset**: add `gmd https://storage.googleapis.com/magentadata/datasets/groove/groove-v1.0.0-midionly.zip`
    to the relay's `fetch.txt`, run `make_feel.py.txt`, then apply templates in `arrange` (per sixteenth, per family,
    replacing `feel.drums.offset`), and add the attribution to Settings › Credits in the same commit.
-4. **The drum machine on the document** (phase 5): per-lane division (a lane in 3 against 4), tuplets in a beat,
-   flams/drags/ratchets as marks, 16 bars as A/B/fill, generators as rules, transforms, the syncopation readout. Then
-   saved beats store documents (ADR-046) and `arrange` plays off-grid hits. Chris's proposal to weigh here: a printed
-   box grid with fretboard-like markers as the default view.
+4. **The rest of the drum machine's depth** (phase 5): per-lane division (a whole lane in 3 against the bar's 4),
+   A/B/fill variations mapped to the band's energy levels, a fill maker aimed at the middle of the syncopation range,
+   the grid and circle lenses. Then saved beats store documents (ADR-046) and `arrange` plays off-grid hits.
 5. **Strum lane as a document lane** (phase 4 rest): misses and chucks as written strokes, lock accents to the snare,
    odd metres in Strum along, real GuitarSet strums chosen by direction and strength (after the real-strum work).
 6. **Drills on plans**: Echo, Keep the time, Pulse as `playPlan` passes; retire `Beats` (one release after phone tests).
