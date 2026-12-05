@@ -7,8 +7,9 @@ whenever production changes. Last verified: 4 December 2026, release `2026-12-04
 
 1. **This page**: what exists, what is verified, what is not.
 2. **`ROADMAP.md`**: what Interval is for, the principles, every audit item's fate, the phases.
-3. **`handoffs/`**: where the last session stopped and what the next one should do. Two are open and interim:
-   `phase-3.md` (the work in hand) and `phase-1.md` (three steps waiting on Chris's phone).
+3. **`handoffs/`**: where the last session stopped and what the next one should do. Three are open and interim:
+   `phase-3.md` (the work in hand), `phase-1.md` (three steps waiting on Chris's phone) and `trust.md` (wrong notes
+   and lost work from the 4 December product audit: on a branch, not yet merged).
 
 4. **`DECISIONS.md`**: what has been decided since the move to git, and why.
 5. **`../README.md`**: how the build is made, the rules for changing it, the standing design decisions.

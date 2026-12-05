@@ -81,6 +81,31 @@ item), **Deferred** (with the condition that reopens it), **Superseded** (replac
 | F-032 | The Metal kit's cymbals are its overhead microphones nearly alone: its crash measured 15 dB hotter against its own kick and snare than the DRSKit kits'. It was levelled by RMS on a groove, which hid it. | **Done in code** (cymbals v1), unheard. The kit could be remixed at the source instead (`make_kit_muldjord.py.txt`) if the lanes are right. |
 | F-033 | One capture ("RiffSmith Distorted", gear not stated) is both the crunch and the high-gain amp. Benched 4 Dec against captures of real metal rigs: 10 to 14 dB duller, saturated at any input. v3 voices it toward them. The real rigs' captures (5150, 6505+, 6262, 333, Mark IV and more, some with cabinet) are on GitHub under GPL v3 and load in the vendored engine as they are; a standard-size one costs about 1.7 times the shipped one, so Studio tier first. | **Needs Chris**: lift ADR-006 for amp captures, or not. Clips sent 4 Dec ("current amp retuned" against "real metal amp"). If yes: `rig/` gains the capture with its licence and credit, `VOICES.heavy` names it at `namIn` 0.35, `GTR_BODY` and `GTR_PRE` for it are near empty, the trim is about +5.7 dB (all tried in the session; ADR-030). |
 
+### Found by the product audit of 4 December 2026 (trust slice)
+
+A second audit ("Interval · Product audit", 4 Dec 2026, on release `2026-12-03.kick-lock-1`) reproduced wrong answers
+and lost work. Chris asked for them first (4 Dec). Handoff: `handoffs/trust.md`. IDs continue the list above.
+
+| ID | Finding | Disposition |
+|---|---|---|
+| F-034 | Chord Book: with a capo the page says the shapes sound higher and the sound did not move (capo 2, C shape, sent C E G C E). | **Done in code** (trust v1; `trust` test). Chord Book only: see F-044. |
+| F-035 | Practice › Build it: the tonic triad was major or minor by the third alone. C Locrian got C E♭ G; G is not in the scale. | **Done in code** (degrees 1, 3, 5 of the scale on screen; `trust`). |
+| F-036 | Lenses "Name or find": the note asked for took its string from one place and its fret from another, so a round could ask for a note outside the key with nowhere to find it (200 of 1,000 seeded rounds in this repo's sweep; the audit's sweep had 272), and an empty answer passed. | **Done in code** (`trust_engine`). |
+| F-037 | One string: notes behind a capo and below the banjo's short string were scheduled to sound (190 of 1,368 combinations in this repo's sweep); the short string was called the low G. | **Done in code**: one rule for a playable place, `T.playable` and `T.lowFret` (ADR-032; `trust_engine`). |
+| F-038 | The keyboard cursor could stand on the banjo's short string below its fifth fret. | **Done in code** (`trust`). |
+| F-039 | Practice: with a capo the whole-neck exercises still stopped at fret 12. | **Done in code**: the range and its words move with the capo (`trust`). |
+| F-040 | Lesson B01T (fifth-fret tuning) gave a retuning instruction that is wrong in Drop D. | **Done in content**: the lesson names standard tuning before any peg is turned. A lesson that reads the tuning in hand is Phase 4. |
+| F-041 | A beat shown on a coarser grid lost hits (16 to 8: three hits became one), and an edit there saved the thinned copy over the beat as written. | **Done in code** (keep the work v1, ADR-034; `trust`). Grooves stored as events in musical time: **Deferred** until a second grid-loss report, or the sheet work needs it. |
+| F-042 | MIDI export wrote the tambourine and the shaker as the kick. | **Done in code** (`trust`). |
+| F-043 | Stand: a pin was the same pin at every level of an exercise; two tabs overwrote each other's pins; the Modes setup was outside every backup. | **Done in code** (ADR-035, ADR-036; `trust`, `store`). |
+| F-044 | Capo elsewhere: chord charts in Jam and in readings, and the chord drills, are not transposed by a capo. Whether Jam should show capo shapes for a concert-pitch song is a design question. | **Open**, with the sheet (a capo is part of a saved example). |
+| F-045 | The microphone credits every place that shares the heard pitch, and can accept the same string for "the same note on another string". | **Phase 5** (listening), first item. |
+| F-046 | "What Jam is playing" can hand Practice a different progression; the partner counts four over a 7/8 band. | **Phase 3 or the ledger**, whichever reaches the partner first. Not started here: `partner.js` is being changed on another branch. |
+| F-047 | The Library counts opening a lesson as progress. | **Phase 4**, with the one review record. |
+| F-048 | Boxes is empty in half-step-down and D standard; the eight-string first lesson shows six strings. | **Phase 4**. |
+| F-049 | Practice's pentatonic is the plain major or minor pentatonic whatever the scale: over Locrian, harmonic minor and melodic minor one of its notes is outside the scale on screen. | **Open, a teaching decision** (name the pentatonic differently, or fit it to the scale). |
+| F-050 | Settings credits Chordonomicon as MIT; the audit read its publisher's card as CC BY-NC 4.0. | **Open, needs checking against the dataset card** before the next release that touches credits. Interval is not sold; the attribution must still be right. |
+
 ### Opportunities
 
 | ID | Opportunity | Disposition |
@@ -226,6 +251,23 @@ comes to the more metal and prog side of things." This phase now runs ahead of P
   tier); then O-014 (technique depth) for whichever instruments now have their own voice.
 - **Rule:** each experiment has a budget and a written pass mark before it starts; a fail is recorded and closes the
   item until something outside changes.
+
+### Proposed, waiting for the owner: the Stand, the brain, the desk (4 Dec 2026)
+
+Two reviews of the 4 December research package were merged into one plan: "Interval — Merged Plan: The Stand, the
+Brain, the Paper" (https://claude.ai/artifact/7aU95t1h7aRAiy6Z1tLZpd). It is a proposal, not this roadmap, until Chris
+decides the four things only he can:
+
+1. whether the revised guitar and upright reels sound like musicians (this sets how much of the partner's phrasing
+   code survives a rebuild of its planning);
+2. whether the Stand becomes the app's home and Jam its playing state, which replaces NAVIGATION.md rule 1 and needs
+   its own decision record;
+3. whether saturation may mean "sounding now" on a chord card, which amends the one-light rule;
+4. what the saved playable example is called (the canon already uses "sheet" for floating panels).
+
+Its order, for when it is adopted: trust and the ledger (the trust slice above is its first half), sound and the band
+(this roadmap's Phase 3, extended by an intent layer for the partner), the Stand and the saved example, then offline
+(Phase 2), the relit paper surface and teaching on saved examples (Phase 4). Nothing in it is scheduled here yet.
 
 ### Not scheduled
 

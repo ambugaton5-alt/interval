@@ -2,6 +2,24 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 4 Dec 2026 · Trust v1 and keep the work v1: what is printed, what sounds and what is graded agree
+
+The first slice after the product audit of 4 Dec 2026 (ROADMAP F-034 to F-043; handoff `dev/project/handoffs/trust.md`).
+Wrong notes: the Chord Book sounds the capo (`chords.js`); Practice's tonic triad is degrees 1, 3 and 5 of the scale
+on screen, so C Locrian gets its diminished triad (`practice.js`, `triadOf`); the lenses have one rule for a playable
+place, so One string and Name or find never ask for a fret behind a capo or below the banjo's short string
+(`theory.js`: `playable`, `lowFret`; `fingering.js`; `exercises.js`); Name or find asks for a note that is in its
+window and an empty answer cannot pass; the keyboard cursor obeys the short string (`blocks/16-module.js`); Practice's
+whole-neck range and its words move with the capo; lesson B01T names standard tuning before a peg is turned.
+Lost work: a beat shown on another grid remembers the beat as written and an edit there makes a beat of its own
+(`blocks/09-iv-band.js`: `regrid`, `beatOrigin`, `beatKept`, `fitBeat`; `rhythm.js`: `edit`, `undo`); MIDI export
+gives the tambourine and the shaker their own notes; two levels of an exercise are two pins and two tabs no longer
+erase each other's pins (`dev/src/stand/stand.js`); the Modes setup is saved under `interval.modes.v1`, so a backup
+holds it (`sliderule.js`, `blocks/00-iv-store.js`).
+
+**Proven**: `dev/tests/trust.py.txt` and `dev/tests/trust_engine.js.txt` (new, fast tier and CI). Both fail on the
+released build with the audit's own observations and pass here. Not pushed or deployed when this was written.
+
 ## 4 Dec 2026 · The late band file is fetched by version (release riffs-2)
 
 `riffs-1`'s page asks `moments.js` for two things the file did not have an hour earlier (`strokes`, `riffAt`), and

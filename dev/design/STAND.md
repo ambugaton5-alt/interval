@@ -24,6 +24,8 @@ and **one fact card**.
    and an exercise, the key, scale, instrument, tuning and capo it was pinned in. Opening it restores them. When that
    changes the key, the app's own receipt says so and offers Undo (rule 4, one owner per setting: the pin goes through
    `api.carry`, it does not own the key).
+   (keep the work v1, 4 Dec 2026, ADR-035: two pins are the same setup when their addresses match, and an exercise's
+   address counts its level and settings, so level 2 and level 3 are two pins.)
 3. **Pin this page** is one key in the Stand. It names the page you were on when you opened Find; on a pinned page it
    reads Pinned and takes the pin down. There is no pin button anywhere else yet.
 4. **One live fact a pin.** An exercise shows how its level went last time ("last time 7 of 8", or the best where the
@@ -33,6 +35,8 @@ and **one fact card**.
 6. **Lately.** Until something is pinned, the Stand lists the last three things opened, and a place's strip shows its
    own, marked "Lately". They are remembered after 2.5 seconds on a page, never for a glance.
 7. **It stays on the device.** Pins, the counts below and the cards seen live in `localStorage` (`interval.stand.v1`).
+   Every change starts from what is stored, and a tab takes another tab's change when it sees one (keep the work v1):
+   two tabs no longer erase each other's pins.
 8. **It costs a new player nothing.** `stand.js` (23 KB with its styles) loads on the first tap or key, or with a
    strip once there is something on the stand. `facts.json` (32 KB) loads when the Stand first opens.
 
