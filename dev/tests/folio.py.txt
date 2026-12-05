@@ -220,7 +220,7 @@ with sync_playwright() as p:
         R = m["rr"] + 6; clip = {"x": m["x"] - R, "y": m["y"] - R, "width": 2 * R, "height": 2 * R}
         A = np.asarray(Image.open(io.BytesIO(page.screenshot(clip=clip))).convert("RGB"), np.float64); L = _lum(A); k = A.shape[0] / (2 * R); cy, cx = A.shape[0] / 2, A.shape[1] / 2
         ring = lambda r0, r1: [L[int(round(cy + math.sin(t) * rr)), int(round(cx + math.cos(t) * rr))] for t in np.linspace(0, 2 * math.pi, 96, endpoint=False) for rr in np.linspace(r0 * k, r1 * k, 3)]
-        face = float(np.median(ring(0.50 * m["w"] / 2, 0.62 * m["w"] / 2))); hoop = float(np.percentile(ring(m["rr"] - 0.6, m["rr"] + 0.6), 90))
+        face = float(np.median(ring(0.50 * m["w"] / 2, 0.62 * m["w"] / 2))); hoop = float(np.median(ring(m["rr"] - 0.5, m["rr"] + 0.5)))   # the median: the strings cross the ring twice
         ok(f"night tokens: the octave ring is not whiter than the card's face ({round(hoop, 3)} against {round(face, 3)})", hoop <= face * 1.05, [hoop, face])
         rgb = np.median(np.array([A[int(round(cy + math.sin(t) * rr)), int(round(cx + math.cos(t) * rr))] for t in np.linspace(0, 2 * math.pi, 48, endpoint=False) for rr in np.linspace(0.5 * m["w"] / 2 * k, 0.62 * m["w"] / 2 * k, 3)]), 0)
         ok(f"night tokens: the face is warm, as under the lamp (red over blue {round(rgb[0] - rgb[2], 1)} levels; 12 or more)", rgb[0] - rgb[2] >= 12, rgb.tolist())

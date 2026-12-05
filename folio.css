@@ -91,7 +91,7 @@ html[data-folio] .iv[data-theme=dark] .udf-board.ivl-lit .udf-n-shape:not(#cp):n
    draws both gradients; the colour after each url is the fallback, and the lit layer reads it); and the octave ring round
    it is under the same lamp, so it is never brighter than the face (a ring whiter than the card made the card read grey). */
 html[data-folio] .iv[data-theme=dark] .udf-board.ivl-lit .udf-n.k-note:not(.k-tonic):not(.is-dim):not(.k-ghost) > .udf-n-shape:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){fill:url(#fo-n-face) #8E887E;stroke:url(#fo-n-edge) #181817}
-html[data-folio] .iv[data-theme=dark] .udf-board.ivl-lit .udf-n.k-note:not(.k-tonic) > .udf-n-ring circle:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){stroke:#857F75}
+html[data-folio] .iv[data-theme=dark] .udf-board.ivl-lit .udf-n.k-note:not(.k-tonic) > .udf-n-ring circle:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){stroke:#7D776E}
 /* and the legend says what the board shows: its plain swatch and rings are the same card under the same lamp */
 html[data-folio] .iv[data-theme=dark] .mk-sym:not(.is-home):not(.is-root):not(.is-colour):not(.is-other):not(.is-scale):not(.is-rest) .mk-shape:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){fill:url(#fo-n-face) #8E887E;stroke:url(#fo-n-edge) #181817;stroke-width:1.2}
-html[data-folio] .iv[data-theme=dark] .mk-sym .mk-ring:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){stroke:#857F75}
+html[data-folio] .iv[data-theme=dark] .mk-sym .mk-ring:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){stroke:#7D776E}
