@@ -1,0 +1,36 @@
+"""python3 -I layers.py <app> <outdir>  -- the Fretboard at 3x, split into layers (now / chrome / ink / marks) for the one-surface mock"""
+import sys, json, importlib.util, os
+spec = importlib.util.spec_from_file_location("harness", "/home/claude/work/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
+CLEAR = """()=>{ const body=getComputedStyle(document.body).backgroundColor; let n=0;
+  for (const e of document.querySelectorAll('*')) { const c=getComputedStyle(e), r=e.getBoundingClientRect();
+    if (r.width>=350 && (c.backgroundColor===body || /tooth/.test(c.backgroundImage))) { e.style.setProperty('background','transparent','important'); n++; } }
+  for (const e of [document.documentElement, document.body]) e.style.setProperty('background','transparent','important');
+  const s=document.createElement('style'); s.id='mk'; document.head.append(s); return n; }"""
+CSS = {
+ "chrome": ".iv-ln-neck{background:transparent!important;box-shadow:none!important;border-image:none!important;border-color:transparent!important}.iv-ln-neck::before,.iv-ln-neck::after{display:none!important}.udf-board{visibility:hidden!important}",
+ "ink": "*{visibility:hidden!important}svg.udf-neck,svg.udf-neck *,svg.udf-gutter,svg.udf-gutter *{visibility:visible!important}svg.udf-neck .udf-n,svg.udf-neck .udf-n *{visibility:hidden!important}canvas{display:none!important}",
+ "inkA": "*{visibility:hidden!important}svg.udf-neck,svg.udf-neck *,svg.udf-gutter,svg.udf-gutter *{visibility:visible!important}svg.udf-neck .udf-n,svg.udf-neck .udf-n *{visibility:hidden!important}canvas{display:none!important}.iv-ln-neck,.udf-board,.udf-scroller{overflow:visible!important;border-radius:0!important;clip-path:none!important;contain:none!important}",
+ "marksA": "*{visibility:hidden!important}.udf-n,.udf-n *{visibility:visible!important}canvas{display:none!important}.iv-ln-neck,.udf-board,.udf-scroller{overflow:visible!important;border-radius:0!important;clip-path:none!important;contain:none!important}",
+ "marks": "*{visibility:hidden!important}.udf-n,.udf-n *{visibility:visible!important}canvas{display:none!important}",
+}
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME)
+    for theme in ("light", "dark"):
+        init = "try{localStorage.setItem('interval.prefs.v1', JSON.stringify({theme:%s}))}catch(e){}" % json.dumps(theme)
+        ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=3, is_mobile=True, has_touch=True)
+        ctx.route("**/*", H.router(app, None)); ctx.add_init_script(H.NO_TOUR + init)
+        page = ctx.new_page(); page.goto(H.BASE + "index.html#/fretboard", wait_until="load"); page.wait_for_timeout(5000)
+        page.screenshot(path=f"{out}/{theme}-now.png")
+        g = page.evaluate("""()=>{ const R=s=>{const e=document.querySelector(s); if(!e) return null; const r=e.getBoundingClientRect(); return [r.left,r.top,r.width,r.height]};
+          const cs=getComputedStyle(document.querySelector('.iv')); return {card:R('.iv-ln-neck'), win:R('.iv-ln-neck .udf-scroller'), board:R('.iv-ln-neck .udf-board'), paper:getComputedStyle(document.body).backgroundColor,
+            surface:getComputedStyle(document.querySelector('.iv-ln-neck')).backgroundColor, ink:cs.getPropertyValue('--c-ink'), rad:'12px'}; }""")
+        json.dump(g, open(f"{out}/{theme}-geom.json", "w")); print(theme, g, page.evaluate(CLEAR))
+        page.evaluate("()=>{ for (const b of document.querySelectorAll('.udf-board')) b.classList.remove('fw-printed','ivl-lit'); }"); page.wait_for_timeout(600)
+        print(page.evaluate("()=>{ let n=0; for (const s of document.querySelectorAll('svg.udf-neck')) { const W=s.getBoundingClientRect().width; for (const r of s.querySelectorAll('rect,path')) { if (r.closest('.udf-n')) continue; const b=r.getBoundingClientRect(); if (b.width>W*0.5 && b.height>60) { r.style.setProperty('fill','none','important'); r.style.setProperty('stroke','none','important'); n++; } } } return n; }"))
+        for k, css in CSS.items():
+            page.evaluate("(c)=>{document.getElementById('mk').textContent=c}", css); page.wait_for_timeout(350)
+            page.screenshot(path=f"{out}/{theme}-{k}.png", omit_background=True)
+        ctx.close()
+    b.close()

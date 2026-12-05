@@ -5,6 +5,76 @@ Deployed and verified: production's `/release.json` reads `2026-12-05.folio-1` w
 Off by default. Not yet seen by Chris on a device, and no frame time exists from a real GPU.** Written 5 December
 2026, one session.
 
+## 0. Read this first: folio-2, and what Chris said (5 Dec, on his phone)
+
+He turned it on and it read as a downgrade: lit markers hard to see by day, glow hazy, shadows weaker, controls and
+raised surfaces worse, "MAYBE" better interface shadows. And the point v1 missed: **"the fretboard diagram is supposed
+to be a realistic ink print on a photorealistic card stock, the same surface that serves as the app's main work
+surface."** v1 re-skinned the page and left the neck a separate white strip, which is the opposite.
+
+The plan he agreed to, in order, each step shown to him side by side before it merges:
+1. **Put back what v1 broke** (done: `2026-12-05.folio-2`, CHANGELOG "Folio v1.1"). Folio's neck now matches
+   Fieldwork's with notes sounding, day and night.
+   Then `2026-12-05.folio-3` (CHANGELOG "Folio v1.2"): he bent a note and it showed twice (live necks measured every
+   card at rest; now only cards in a morph are), and night "looks terrible again, like it's made of a bad pleather
+   render" (the night rag and bristol tiles; withdrawn, night is the canon's until step 2). His words on priorities:
+   "The material realism is a huge priority", and "The note interaction and animation need some highly researched
+   work as well".
+2. **One surface**: the neck printed on the desk's own stock, same paper, colour and light; the page's paper made from
+   the neck's recipe.
+   **Done as `2026-12-05.folio-4`** (CHANGELOG "Folio v2 step 2"): he picked B, and for night "go darker and have
+   the paper texture revealed in the light interaction". Read that entry before touching `pageLight`, `sheetStep`,
+   `--cp-window` or the sheet bake: the shader and the stylesheet draw the same gradient and must change together.
+   Not yet done under step 2: ink as density with a wandering edge (the stills had it; the app's print is unchanged),
+   necks on other places than Fretboard and Jam, and night's cards, which still read brighter than their sheet
+   (step 3). What follows is how the stills were made.
+   **Stills shown to Chris 5 Dec** (`dev/render/one_surface_layers.py.txt` splits the live
+   Fretboard into chrome, ink and marker layers at 3x; `one_surface_mock.py.txt` renders them as one lit sheet; both
+   expect the test harness at `/home/claude/work/harness.py`, so fix that path first). Two variants, day and night:
+   **A** the neck printed straight on the sheet, bleeding off the right edge; **B** the neck on a strip of the same
+   stock seen through a die-cut window, like a paper slide chart. A cannot scroll honestly (ink does not slide across
+   paper), so A means a neck that fits the width or a page that scrolls sideways; B scrolls as a real object would.
+   Recommended B. What the stills taught: paper grain must be authored at device pixels (1.5 to 4 px), matte, with
+   sparse fibres; anything 3 to 10 CSS px across reads as leather, which is what folio-1's night tiles were. Ink is
+   modelled as density (a solid stays solid, only its edge wanders), never as coverage with holes. Night is black
+   cover stock under one warm lamp, lifted to about sRGB 40 at the pool so the grain can be seen; that is lighter
+   than today's 18 to 26 and is his call. 
+   **Baseline, 5 Dec** (`dev/render/marks_measure.py.txt`; face and label figures are sound, its pool and shadow
+   figures still need work): sounding against silent face, chord tone 1.0:1 by day and 1.17:1 by night, root 1.5:1
+   and 1.37:1; label on a lit root 3.2:1 by day. Both looks. By day a lit ink card is the same card with an orange rim.
+   **First part done on the branch as `2026-12-05.folio-5`, awaiting Chris's eye** (CHANGELOG "Folio v2 step 3,
+   first part"). Read its second paragraph before proposing any new way to light a card: two were tried and thrown
+   out the same morning (set luminances coloured by heat; gold lamps). His taste, in his words: the home note's
+   "original ... red light transmission", "the lit rim and letter for the black tokens, maybe with very subtle
+   transmission", yellow is "particularly gross", and the aim is "a balance of visually legible and informative, and
+   aesthetically pleasing and satisfying". So: hone the canon's physical model, do not replace it; measure the part
+   that carries the signal (for a black card, the band inside its rim), not a whole-face ratio.
+3. **Markers as lit objects**, measured on pixels: lit against unlit face 3:1 for every role by day and by night
+   (an ink card shows only a lit rim by day today, in both looks); a tight pool (today's is wide and milky, in both
+   looks); contact line plus penumbra; labels 4.5:1 lit; a cut edge and grain on the card.
+   With it, at his word, **note interaction and animation**: film every gesture (press, bend, slide, hammer, key
+   change, enter, leave) frame by frame in both looks and measure it before changing it: delay to first frame, how far
+   the card trails the finger, whether a gesture can be interrupted and turned round, whether speed carries over on
+   release, and how far light and shadow trail the card on each frame. Research first, then one gesture at a time.
+   **Research read for it, 5 Dec** (sources: Apple, "Designing Fluid Interfaces", WWDC 2018 session 803; Material 3
+   Expressive motion physics; MDN and the W3C Pointer Events Level 3 notes on `getCoalescedEvents` and
+   `getPredictedEvents`). What it says, and where Interval stands:
+   - Respond at once, and let every motion be interrupted and turned round mid-flight. Interval's key-change morph is
+     a fixed-length script animation ended by a timer: a second key change during it dissolves instead of travelling.
+   - Springs (damping and response), not durations, and a release carries the finger's speed into the spring. The
+     bend's spring back is a 340 ms CSS transition: it can be caught, but it starts from rest whatever the finger did.
+   - Two families of spring: one for place and size, which may overshoot a little; one for opacity and colour, which
+     never does. Interval uses one set of curves for both.
+   - Pointer moves arrive once a frame; the browser's coalesced and predicted points can cut the felt lag of a drag.
+     The bend reads one point a frame, and the light and shadow read the card a frame after that.
+   So the order for the work: (a) film and measure each gesture as section 0 step 3 says; (b) one small closed-form
+   spring used for every card movement, started with the gesture's speed; (c) the morph retargets instead of
+   restarting; (d) light and shadow computed from the same value that moves the card, not read back from the page.
+4. **Raised controls**: new shadow renders only if they beat the canon's side by side.
+5. **Type and cloth tabs**: kept or cut by his eye, one comparison each.
+
+Sections B to E below describe v1 as built; where they disagree with CHANGELOG "Folio v1.1", the changelog is right.
+
 ## A. Identity and exact state
 
 | | |

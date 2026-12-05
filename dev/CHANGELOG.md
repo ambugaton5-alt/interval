@@ -8,7 +8,7 @@ Chris, 5 Dec: real strum recordings were "a huge improvement in every respect", 
 and flexibility over real strum recordings", asked for research into "what makes a strum a strum", and passed the
 third prototype as "just good enough at this point. Let's start working on the next phase, and tweak the dynamics and
 quality along the way". Research, measurements and the prototypes' verdicts: `dev/project/research/strum-anatomy.md`.
-Decisions ADR-044 and ADR-045.
+Decisions ADR-046 and ADR-047.
 
 - **The hand.** `blocks/09-iv-band.js`: `HAND_MISS`, `HAND_GAP`, `HAND_LIFT`, `HAND_CONTRAST`, `newHand`, and `stroke`
   in `guitarBar`. The arranger still says what (chord, pattern letter, strength); the hand says how. Each place in a
@@ -62,7 +62,7 @@ Decisions ADR-044 and ADR-045.
   soft one (under 0.46) 8 dB quieter; the middle is unchanged, which is where the band's strums already were.
   Lesson examples come out about 4 dB louder. **The electric guitar has the same fault and is not yet fixed**
   (`inst/electric.json`: crossing 0.67 a harder stroke is 13 dB quieter, into the amp): it changes how hard the
-  amp is driven, so it waits for the electric step and Chris's ear. ADR-046.
+  amp is driven, so it waits for the electric step and Chris's ear. ADR-048.
 - **A tune over chords in a lesson** (third commit): a string the tune has just taken is left to the tune, and the
   stroke plays the chord's other strings. A stroke of four strings or more stops a ringing note outside its chord; a
   smaller one stops only a note a semitone from one of its own.
@@ -76,11 +76,111 @@ Decisions ADR-044 and ADR-045.
   `budget_bytes`, `hand_live`, `hand_lesson`, `reading_tools`, `terms`, `press`, `haptics`. `quality` fails one check in the session's sandbox on this branch and on `main` alike (the
   captured-amp export). The rest of the fast tier (interface tests) was not run here: run CI's full tier on the
   branch before merging.
-- **Bytes.** First-load ceilings up 8 KB (ADR-045).
+- **Bytes.** First-load ceilings up 8 KB (ADR-047).
 - **Not done.** Lesson examples are still scores (they do not yet ask the band for a style and an energy), and a
   heavy lesson waits for the high-gain hand; the chord-shape roll in `Rr` (`blocks/16-module.js`) is as it was. The interface tests of the fast tier were not
   finished in the session's sandbox (they time out there). Engine items from the research record: a slower release for a string let go, neighbouring-fret
   takes, a real unpitched stroke. **Unheard** in the app; Chris has clips from this build.
+## 5 Dec 2026 · Folio v2 step 3, first part: the canon's light, honed so a sounding card reads
+
+Chris's first complaint, with a number on it: by day a sounding chord tone was the same black card with a thin lit
+rim; the band inside its rim measured 1.0:1 against a silent card's. Folio only; Fieldwork is untouched.
+
+Two cuts were tried and withdrawn before this one, neither merged. The first set every lit face's luminance and
+coloured it by heat (black cards went orange, the home note gold): "I prefer the original root note red light
+transmission ... They look too similar to red now". The second made plain cards gold lamps: "Turning them to yellow
+looks particularly gross", and "I much prefer the lit rim and letter for the black tokens, maybe with very subtle
+transmission through the material. Can you hone and polish that design?" So the canon's design stays, and is honed:
+
+- **A black card stays black, lit through its rim and letter** (`GLASS`, the stencil branch, under `LIVE`). The light
+  now blooms from each cut into the stock: gold at a stroke or at the rim, cooling to ember within two or three
+  pixels; a faint ember comes through the face over the lamp, in the sheet's flocs. The rim's own light is amber,
+  not the lamp's pale gold (which read yellow on a thin ring); the letter's heart stays white.
+- **Every other card keeps the light it had**: the home note's red transmission, the pale card's lantern.
+- **By night a silent card of plain stock sits under the low lamp** (`folio.css`, set on the shape so ink elsewhere
+  keeps its token): cream comes down to #898781, labels still 4.5:1 or better. A sounding one is worked from the
+  undimmed stock (`glassPass`), so it is the warm white lantern it was, now against dimmer neighbours.
+- **By day the pool is a close halo** (the glow on the paper at 0.4 of Fieldwork's on a Folio neck).
+- Measured (`folio`, Fretboard, 180 ms into a note). By day, a black scale note: the band inside its rim 3.55:1
+  against the silent card (Fieldwork 1.0:1, the control); its face still black (0.053); its letter 10.2:1 on the
+  face. By night, a cream scale note: 3.49:1 against a silent one (Fieldwork 1.17:1), label 14.3:1, saturation 0.15
+  (not yellow). The home note: hue 12 and 20 degrees, as in Fieldwork.
+- Bytes: +0.5 KB, inside the ceilings (the dead transmission uniform and per-card colour of live light v1 went; the
+  Settings note is shorter).
+- Not done in this part: the gesture work (springs, a morph that turns round), contact shadow and card edge, the
+  pool's measure, interval-coloured cards by night.
+
+## 5 Dec 2026 · Folio v2 step 2: one surface. The neck is a strip of the desk's own stock
+
+Chris picked B from the stills ("You're right about b"): the neck on a strip of the same card, seen through a window
+cut in the desk, like a paper slide chart. And for night: "We could go darker and have the paper texture revealed in
+the light interaction."
+
+- **The desk is the neck's paper.** `dev/render/folio_sheet.py.txt` ports the lit neck's paper recipe (`PRE paper()`,
+  and `UNDER` on bare paper) and bakes `paper/folio/sheet-day.webp` and `sheet-night.webp` (512 CSS px at 2x,
+  seamless). `folio.css` paints the desk with that sheet, opaque, and multiplies the window's light onto it.
+- **The strip takes the page's light.** With Folio on, a neck with nothing painted between it and the desk
+  (`Surface.sheetStep`) drops its own window term and is multiplied by the page's `--cp-window`, drawn stop for stop
+  in the shader (`pageLight`) at the strip's place on the page, in 48 px steps as the page or the neck scrolls.
+- **No card under the Fretboard's neck.** `.iv-ln-neck` is transparent in Folio: the window is cut in the desk. Jam's
+  already was. The canon's cut-out edge (contact shadow up and left, lit cut face down and right) is unchanged.
+- **Night goes dark.** The bare sheet's exposure by night is 0.28 (solved by the bake for a level of 18 of 255; it was
+  29 on the strip and 17 on the desk). Print keeps its old exposure, so strings, frets and numbers read as before. The
+  grain is near invisible at rest and shows where a note's light lands.
+- **By day the desk comes down to the strip**, about 234 of 255 from 244: the lit neck was always exposed below paper
+  white so a lamp has headroom, and one surface means the desk shares that exposure. Raised controls now sit lighter
+  than the desk.
+- Retired: `rag-day`, `rag-night`, `bristol-night` tiles. The rail has no paper of its own.
+- Proof: `folio` gains five checks a theme: the desk is a sheet under the window's light; strip against desk at the
+  window's left and right (worst channel 0.8 of 255 apart by day, 0.1 by night; limit 4 and 2.5); the same with the
+  neck slid 430 px (1.0, 0.1); the strip has grain; and a control (Fieldwork's strip is 6.7 from its desk, so the check
+  can fail). Switch off: `lit_same` against main. Runs listed in the release commit.
+- Bytes: the page gains 1.8 KB for every player (the lit layer is one closure); each first-load ceiling rises 2 KB (ADR-045).
+  With Folio on, the desk sheet is one more fetch: 96 KB by day, 270 KB by night (lossless: dark tones do not survive lossy WebP).
+- Baseline for step 3, measured on pixels (`dev/render/marks_measure.py.txt`, Jam's neck, 180 ms into a note): a sounding
+  chord tone's face against a silent one is 1.0:1 by day and 1.17:1 by night; a root's is 1.5:1 and 1.37:1; a lit root's
+  label is 3.2:1 by day. The targets are 3:1 and 4.5:1. Same in both looks.
+- Known limit: a note's light stops at the window's edge. The desk is CSS and takes no light from a note (ADR-041).
+
+## 5 Dec 2026 · Folio v1.2: a bent note takes its light with it, and night's leather is gone
+
+Chris, on his phone with folio-2: "Here's one being bent-it duplicates and then the old note slowly fades away", and
+"Night mode especially looks terrible again, like it's made of a bad pleather render". Both were Folio's own.
+
+- **A bent note left its lit face behind** (`Board.measure`). Live necks measured every card where it rests, so a card a
+  finger had pushed sideways kept its light at the fret and showed twice. Now only a card in a morph (`is-air`, `m-in`,
+  `udf-enter`, `m-was`, or carrying a script animation) is measured at rest; any other card is measured as painted,
+  exactly as Fieldwork does, so bends, presses and swells are Fieldwork's. `sc0` follows the same rule.
+- **Night's papers withdrawn** (`folio.css`). The rag and bristol night tiles under a raking lamp read as leather on a
+  phone. Folio's night now uses the canon's paper and window light; type and cloth tabs are untouched (step 5).
+- Proof: `folio` gains "a bent note's lit face is centred on the card where it is now" (fails on folio-2: 29 px above,
+  4.5 below; passes here); travelling shadows unchanged (day median 21.8, night 12.7 of 255); night Fretboard side by
+  side with Fieldwork differs only in type and the place tab. `IV_FOLIO=1` press, morph, marker_states, even_light,
+  smoke and the switch-off gesture, press, budget and gates runs: see the release commit.
+- Added to the plan at Chris's word: note interaction and animation get their own researched pass (handoff section 0),
+  and material realism is the first priority of step 2.
+
+## 5 Dec 2026 · Folio v1.1: four things Folio got wrong on a neck and on the chrome, put back
+
+Chris, on his phone with the switch on, an hour after folio-1: "It's extremely hard to see which markers are lit in day
+mode now ... the light spill and glow is extremely hazey and cheap/unrealistic looking now, and the shadows are less
+apparent and detailed than previously", and "the navigation controls and raised surfaces look worse". Side by side on a
+frozen clock (Jam's neck, three cards sounding, day and night), Folio now matches Fieldwork; before, it did not.
+
+- **A sounding card's lit face was a size too small** (`Board.measure`, `sc0`). Live necks measure a card at rest, but
+  still recorded the swell it had when measured, so a card measured again while sounding got a face sized for rest
+  under a card 8 % larger: its own unlit rim showed round the light. `sc0` is 1 on a live neck. New check in `folio`.
+- **Night's lamps were about 1.6 times hotter** than anyone had tuned: folio-1 passed `u_night` to the under pass
+  (the 29 Nov slip), and every night gain had been set without it. Taken back out; the slip stays a slip until the
+  night is retuned on purpose.
+- **Shadows were thinner.** The sun pass let 15 % of the window through a card (thin paper's figure, not card
+  stock's) and scaled a card's shadow by its resting opacity. Cards are opaque again, and only a fade in progress
+  thins a shadow.
+- **Keys and cards lost their edge.** Folio's softened cut edges and its darker stocks are gone; the canon's stocks
+  and `--cp-edge` apply under the switch too. What Folio still changes on the page: the desk's rag and window band,
+  the function papers' chroma, type, the place tab's cloth.
+- Not Folio's doing, seen in the same side-by-side and left for the marker work: by day a sounding ink card shows
+  little more than a lit rim, and the pool round a sounding note is wide and milky. Both are Fieldwork's too.
 
 ## 5 Dec 2026 · Folio v1: the interface overhaul, in preview behind a switch; a card in the air keeps its shadow
 

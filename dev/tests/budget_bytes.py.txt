@@ -87,7 +87,13 @@ CEILING = 1_850_000   # 30 Nov 2026: lab.js and sliderule.js on demand (Library 
 # (folio.css, its faces, its papers) is fetched only with the switch on and is no part of these numbers.
 # Every ceiling rises 9 KB, once: 2.099, 1.868, 1.836 MB (ADR-043). With the raises before it that is 30 KB owed to
 # O-007's weight cut.
-CEILINGS = {"#/fretboard": 2_107_000, "#/library": 1_876_000, "#/jam": 1_844_000}  # the hand v1 (ADR-045): +8 KB, the arranger's strum model, the live strum and a score's strums
+# folio v2 step 2, one surface (5 Dec 2026): the page gains 1,832 bytes (1,379,795 -> 1,381,627): the lit layer learns
+# to be a strip of the desk under the page's light (pageLight in the shader, the surface's place on the page). Trimmed
+# first (shader comments moved where the build strips them, a shorter Settings note); what is left overran each ceiling
+# by 0.6 to 1.2 KB. Every ceiling rises 2 KB, once: 2.101, 1.870, 1.838 MB (ADR-045). 32 KB now owed to O-007.
+# lit objects v2 (5 Dec 2026): +0.5 KB, paid for inside that raise (the Fretboard sits about 0.3 KB under).
+# the hand v1 (5 Dec 2026, ADR-047): +8 KB on top: the arranger's strum model, the live strum and a score's strums.
+CEILINGS = {"#/fretboard": 2_109_000, "#/library": 1_878_000, "#/jam": 1_846_000}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)

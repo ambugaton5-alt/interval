@@ -134,7 +134,7 @@ Tried and dropped before listening: a "light touch" (the gentlest recording turn
 Chris, 5 December: "It's just good enough at this point. Let's start working on the next phase, and tweak the
 dynamics and quality along the way."
 
-Built on branch `hand-v1` (changelog, 5 Dec; ADR-045). What differs from H3:
+Built on branch `hand-v1` (changelog, 5 Dec; ADR-047). What differs from H3:
 
 - It works for any chord, pattern, tempo and energy, and for a second guitarist (his own habits).
 - The bar's first stroke, the first stroke of a new chord and an accent always take the bass string (assumed).
@@ -166,7 +166,7 @@ has just taken is left to the tune.
 The acoustic and nylon maps called their three recorded dynamics 0.28, 0.63 and 0.94, but the recordings are all
 within about a decibel of each other. Crossing into a harder layer therefore made a stroke 6 to 9 dB quieter, and a
 strum whose strings straddled a layer edge had strings 6 dB apart. This explains much of "weak, clipped and
-inconsistent". Fixed for acoustic and nylon by measuring (`layers.py`, `calibrate_layers.py`; changelog; ADR-046).
+inconsistent". Fixed for acoustic and nylon by measuring (`layers.py`, `calibrate_layers.py`; changelog; ADR-048).
 The electric guitar has it worse (13 dB at 0.67) and is not yet fixed.
 
 ## What to build next

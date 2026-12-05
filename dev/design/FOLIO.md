@@ -27,15 +27,14 @@ Off, nothing of Folio is fetched or run, and the lighting is pixel for pixel wha
 | Layer | Fieldwork | Folio | Where |
 | --- | --- | --- | --- |
 | Desk sheet | quiet tooth, white falling to warm grey | mould-made rag: felt marks, fibres, cloudy formation; the window's fall-off and the soft band of a glazing bar | `--cp-tooth-desk`, `--cp-window` in `folio.css`; `paper/folio/rag-*.webp` |
-| Laid pieces (keys, cards, sheets) | white stock, crisp rim | plate-finish bristol a step lighter than the desk, a soft lit shoulder toward the window | `--c-surface`, `--cp-tooth`, `--cp-edge` |
-| Exposure | paper near white | a little under paper-white, as the lit neck already is, so a sounding note's light is the brightest thing on screen | the stock tokens |
+| Laid pieces (keys, cards, sheets) | white stock, crisp rim | the same stock and the same crisp rim (v1's softer shoulder and darker stock read worse and were withdrawn, 5 Dec); a bristol tooth | `--cp-tooth` |
 | Chord function papers | sand, sage, mist | the same three, a step more chroma at the same lightness | `--c-fn-*` |
 | Type | DM Sans throughout | two voices by role (below) | `--iv-sans`, `--iv-title`, `--iv-read` |
 | Sharps and flats in text | UDF Accidentals | engraved (five glyphs cut from Bravura Text); neck markers keep UDF Accidentals | `"Folio Accidentals"` |
 | The place you are in | a lifted tab of ink stock | a lifted tab of book cloth, one cloth per place | `--fo-cloth`, `paper/folio/cloth-*.webp` |
 | Night | black stock, neutral | black stock under the low lamp: warmer, with the lamp's fall-off across the desk, and pale linen for the place tab | night tokens |
 | A card's shadow on a neck | a still field, measured on the CPU; a card in the air has none | drawn every frame from where the card is painted | `blocks/19-fw-script.js`, "folio live light v1" |
-| Night light on a neck | the day lamp (an old slip, see CHANGELOG 29 Nov) | the low lamp it was written for: long raking shadows | `u_night` in the under pass |
+| Night light on a neck | the day lamp (an old slip, see CHANGELOG 29 Nov) | the same (v1 passed `u_night`; every night gain had been tuned without it and the lamps ran 1.6 times hot, so v1.1 took it back) | |
 
 ## Live light (folio live light v1)
 
@@ -43,8 +42,7 @@ On a neck, every card (type 0 to 2 in the lit layer) is an instance drawn into t
 
 - **sun** (twice the css resolution at most): for each card, what it leaves of the window's light at each pixel, in the
   card's own colour. The window is an area light, so the penumbra widens with the card's height
-  (`w = 0.5 + 0.55 h`) and the shadow travels with it (`h` along the light). Thin stock passes about 15 % (12 % by
-  night), dyed by the card: a vermilion card's shadow is faintly red at its core. Minimum blending, so cards at rest
+  (`w = 0.5 + 0.55 h`) and the shadow travels with it (`h` along the light). Card stock is opaque (v1 passed 15 %, thin paper's figure, and the shadows read weak). Minimum blending, so cards at rest
   give exactly the shadow the union's distance field gave.
 - **field** (css resolution): distance to the nearest card, the same encoding the CPU field had. The lamps' shadow
   marches and the contact shade read it, so a neighbour's shadow in lamplight moves too.
@@ -126,3 +124,31 @@ stock, Mitsuba references.
    brighter"). The four stock tokens at the top of `folio.css` are the dial.
 3. Whether engraved accidentals should reach the neck's markers.
 4. When it becomes the default.
+
+
+## Night papers withdrawn (folio-3)
+
+The night rag and bristol tiles are not used: on a phone they read as leather, not paper. `folio.css` leaves night's
+`--cp-tooth`, desk tile and `--cp-window` to the canon. The tiles stay in `paper/folio/` until the one-surface work
+decides what night's stock is; nothing fetches them.
+
+
+## One surface (folio-4)
+
+The desk and the strip under a neck's window are one stock: `paper/folio/sheet-*.webp` is baked from the lit neck's
+own paper recipe (`dev/render/folio_sheet.py.txt`; re-bake when `paper()` or the bare-paper lighting in `UNDER`
+changes, and copy the night exposure it prints into `SHEET_NIGHT`). The page's window light is `--cp-window` in
+`folio.css` and `pageLight()` in `blocks/19-fw-script.js`: one gradient, written twice, changed together. The Desk
+sheet row of the table above is superseded: no rag tile, no glazing-bar band. A neck is a strip of the desk when no
+ancestor up to `.iv` paints a background; a neck on a card keeps the card's stock and its own light.
+
+
+## Lit objects (folio-5)
+
+Folio keeps the canon's light for every card and hones it where it did not read. A black card stays black and is
+lit through its cuts: rim and letter, with a bloom from each cut into the stock (gold cooling to ember) and a faint
+ember through the face. The check is on the part that carries the signal: the band inside the rim, 3:1 or better
+against a silent card by day (`folio`). The home note keeps its red transmission. By night plain silent cards sit
+under the low lamp (dimmed stock in `folio.css`) and a sounding one is worked from the undimmed stock, so the
+lantern is 3:1 or better against its neighbours. No yellow: a rim's light is amber, a lantern's warm white.
+Tried and rejected by Chris on 5 Dec: lit faces at a set luminance coloured by heat; gold lamps for plain stock.

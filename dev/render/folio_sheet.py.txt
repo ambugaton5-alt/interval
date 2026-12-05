@@ -1,0 +1,63 @@
+"""python3 -I folio_sheet.py <out dir>  -- Folio's desk sheet, baked from the lit neck's own paper recipe (blocks/19-fw-script.js: PRE paper(), UNDER on
+bare paper with the window term at 1), so the desk and the strip under a neck's window are one stock. Re-bake when that recipe changes.
+Writes sheet-day.webp, sheet-night.webp (512 CSS px square at 2x, seamless) and sheet.json (bases in, mean colours out)."""
+import sys, json, numpy as np
+from PIL import Image
+OUT = sys.argv[1]; DPR = 2; CSS = 512; N = CSS * DPR; PAD = 96
+fr = lambda x: x - np.floor(x)
+def hash2(x, y):
+    a, b, c = fr(x * 0.1031), fr(y * 0.1031), fr(x * 0.1031); d = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33); a, b, c = a + d, b + d, c + d
+    return fr((a + b) * c)
+def vnoise(x, y):
+    ix, iy = np.floor(x), np.floor(y); fx, fy = x - ix, y - iy; ux, uy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    a, b, c, d = hash2(ix, iy), hash2(ix + 1, iy), hash2(ix, iy + 1), hash2(ix + 1, iy + 1)
+    return (a + (b - a) * ux) * (1 - uy) + (c + (d - c) * ux) * uy
+def rot(a, x, y): c, s = np.cos(a), np.sin(a); return c * x - s * y, s * x + c * y   # mat2(c,-s,s,c) * p, GLSL column-major
+def rotg(a, x, y): c, s = np.cos(a), np.sin(a); return c * x + s * y, -s * x + c * y
+def paper(x, y):
+    R = rotg
+    g = 0
+    for a, k, o, w in ((0.61, 0.95, 0.0, 0.48), (2.13, 1.97, 13.1, 0.30), (4.02, 3.9, 5.7, 0.22)):
+        qx, qy = R(a, x, y); g = g + vnoise(qx * k + o, qy * k + o) * w
+    fib = 0
+    for k in range(4):
+        a = k * 1.5708 + 0.45 + 0.3 * k * k; qx, qy = R(a, x, y)
+        v = vnoise(qx * 0.17 + k * 17.3, qy * 1.5 + k * 17.3); t = np.clip((v - 0.80) / 0.17, 0, 1); fib = fib + t * t * (3 - 2 * t)
+    form = 0
+    for a, k, o, w in ((0.4, 0.045, 0.0, 0.55), (1.3, 0.12, 9.0, 0.30), (2.2, 0.31, 3.0, 0.15)):
+        qx, qy = R(a, x, y); form = form + vnoise(qx * k + o, qy * k + o) * w
+    return g + fib * 0.10, form, fib
+def ggx(n, l, rough, f0):
+    h = l + np.array([0, 0, 1.0]); h = h / np.linalg.norm(h); nh = np.clip(n @ h, 0, 1); nl = np.clip(n @ l, 1e-4, 1); nv = np.clip(n[..., 2], 1e-4, 1)
+    a2 = rough ** 4; dd = nh * nh * (a2 - 1) + 1; D = a2 / (np.pi * dd * dd)
+    V = 0.5 / (nl * np.sqrt(nv * nv * (1 - a2) + a2) + nv * np.sqrt(nl * nl * (1 - a2) + a2)); F = f0 + (1 - f0) * (1 - np.clip(h[2], 0, 1)) ** 5
+    return np.pi * D * V * F
+def sheet(base, tooth, seed_off, expo=0.84, target=None):
+    M = N + PAD; yy, xx = np.mgrid[0:M, 0:M].astype(np.float64); px = (xx + 0.5) / DPR + seed_off[0]; py = (M - yy - 0.5) / DPR + seed_off[1]; e = 0.75
+    t0, form, fib = paper(px, py); gx = (paper(px + e, py)[0] - t0) / e; gy = (paper(px, py + e)[0] - t0) / e
+    q = lambda v: np.round(np.clip(v, 0, 1) * 255) / 255   # the paper texture is eight bits a channel
+    gx = (q(np.clip(gx, -2, 2) / 4 + 0.5) - 0.5) * 4 * 0.34 * tooth; gy = (q(np.clip(gy, -2, 2) / 4 + 0.5) - 0.5) * 4 * 0.34 * tooth; form = q(form); fib = q(fib / 4) * 4
+    n = np.stack([-gx, -gy, np.ones_like(gx)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True)
+    alb = (np.asarray(base, np.float64) / 255) ** 2.2 * ((1 - 0.045 * (form - 0.5) * tooth) * (1 + 0.02 * fib * tooth))[..., None]
+    speck = hash2(np.floor(px * 0.9) + 7.3, np.floor(py * 0.9) + 7.3) >= 0.99988; alb *= (1 - 0.05 * speck * min(tooth, 1))[..., None]
+    Lk = np.array([-0.45, 0.55, 0.70]); Lk /= np.linalg.norm(Lk); Ik = 0.42 / Lk[2]; ndk = np.clip(n @ Lk, 0, 1)
+    rad0 = alb * (Ik * ndk + 0.58)[..., None] + (ggx(n, Lk, 0.62, 0.03) * Ik * ndk * 0.6)[..., None]
+    def tone(E): rad = rad0 * E; kn = 0.86; col = np.where(rad > kn, kn + (1 - kn) * (1 - np.exp(-(rad - kn) / (1 - kn))), rad); return np.clip(col, 0, 1) ** (1 / 2.2)
+    if target is not None:   # the exposure that brings the bare sheet to a chosen level (night: the lamp is low)
+        lo, hi = 0.05, 1.0
+        for _ in range(30):
+            expo = (lo + hi) / 2
+            if tone(expo).mean() * 255 > target: hi = expo
+            else: lo = expo
+    col = tone(expo)
+    # seamless: cross-fade the PAD-wide overlap, keeping the grain's contrast (a plain fade would soften a band of it)
+    def fold(a, ax):
+        a = np.moveaxis(a, ax, 0); w = np.linspace(0, 1, PAD)[:, None, None]; head, tail = a[:PAD], a[N:N + PAD]; mu = (head.mean((0, 1), keepdims=True) + tail.mean((0, 1), keepdims=True)) / 2
+        mix = mu + ((head - mu) * w + (tail - mu) * (1 - w)) / np.sqrt(w * w + (1 - w) * (1 - w)); return np.moveaxis(np.concatenate([mix, a[PAD:N]], 0), 0, ax)
+    col = fold(fold(col, 0), 1); return np.clip(col, 0, 1), expo
+meta = {}
+for name, base, tooth, off, target in (("day", [253, 251, 246], 0.55, (37.0, 911.0), None), ("night", [24, 24, 23], 0.45, (37.0, 911.0), 18.0)):
+    c, expo = sheet(base, tooth, off, 0.84, target); raw = c * 255; im = (raw + (np.random.default_rng(1).uniform(-0.5, 0.5, c.shape[:2])[..., None] if name == 'day' else 0) + 0.5).clip(0, 255).astype(np.uint8)   # (night: the grain is its own dither, and the file is a third the size without more)
+    Image.fromarray(im, "RGB").save(f"{OUT}/sheet-{name}.webp", method=6, **({"lossless": True} if name == "night" else {"quality": 97})); back = np.asarray(Image.open(f"{OUT}/sheet-{name}.webp").convert("RGB"), float)   # (night is saved lossless: dark tones do not survive lossy WebP, the grain goes and the level drifts)
+    meta[name] = {"base": base, "tooth": tooth, "expo": round(float(expo), 4), "mean": [round(float(v), 1) for v in back.reshape(-1, 3).mean(0)], "grain": round(float(raw.mean(2).std()), 2), "grain_as_saved": round(float(back.mean(2).std()), 2), "css": CSS, "dpr": DPR}
+json.dump(meta, open(f"{OUT}/sheet.json", "w"), indent=1); print(json.dumps(meta))
