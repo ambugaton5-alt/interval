@@ -45,7 +45,7 @@ function survey(withTable) {
     const sub = (mods.styles.STYLES[style] || {}).sub || 4;
     const R = out[tk] = { specials: {}, steady: 0, badRun: [], badArr: [], kick: [], plain: { n: 0, notes: 0, beats: 0, pitch: 0 }, over: {}, tagged: 0, figTurns: 0 };
     const n = tokens.length, sec = mods.songs.section('Jam', { bars: mods.songs.rn(tokens.join(' ')) }, n, 3);
-    const song = mods.songs.normalizeSong({ title: 'x', tonic: 'E', mode: mode === 'major' || mode === 'mixolydian' ? mode : 'aeolian', style, meter: '4/4', sections: [sec], tempo });
+    const song = mods.songs.normalizeSong({ title: 'x', key: { tonic: 'E', mode: mode === 'aeolian' ? 'minor' : mode }, style, meter: '4/4', sections: [sec], tempo });
     for (const modeName of ['steady', 'lively', 'wild']) for (let seed = 1; seed <= 16; seed++) {
       const P = Brain.Partner({ chart, per, inst, set: SET, roles: 'trade', turnBars: 2, tempo, bandStyle: { sub }, seed });
       const D = Brain.Director({ chart, style, turnAt: P.turnAt, mode: modeName, seed, intro: true, tempo, bandStyle: { sub } });

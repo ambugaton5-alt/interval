@@ -1,0 +1,75 @@
+// riffs v1 (Phase 3 step 3, 4 Dec 2026): heavy guitar parts that move (the `riffs` table and riffAt in moments.js,
+// called from guitarBar in blocks/09-iv-band.js).
+// usage: node band_riffs.js <09-iv-band.js> <moments.js>
+//   the table   every figure is sixteen steps of strokes the arranger knows, or rows of mode steps; every band named
+//               exists and plays a power or chug part
+//   opt-in      with the table loaded, a band without riffs arranges exactly as it does without the table
+//   in the mode every guitar note that is not the chord's own root or fifth is a note of the song's mode, in five
+//               modes, over chords inside and outside the mode
+//   on the neck every stroke is on the four low strings, frets 0 to 15, and names the fret that makes its note
+//   a riff      every band with riffs plays some; none at low energy; a bar starts on its chord's root; the two
+//               guitars of a double track play the same notes; the same bar of the same chord two bars later is the
+//               same riff (a riff repeats)
+const fs = require('fs');
+const [bandP, tableP] = process.argv.slice(2);
+const g = globalThis; g.window = g; g.location = { hash: '' }; g.localStorage = { getItem: () => null, setItem() {} };
+g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} } };
+g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} }); const rt = g.setTimeout; g.setTimeout = () => 0;
+(0, eval)(fs.readFileSync(bandP, 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;'));
+g.setTimeout = rt; require(require('path').resolve(tableP));
+const mods = g.__MODS, T = g.IntervalMoments.table, { STYLES } = mods.styles, A = mods.arranger, TH = mods.theory;
+let fails = 0;
+const check = (msg, ok, got) => { console.log((ok ? '  ok   ' : '  FAIL ') + msg + (ok ? '' : '  got ' + String(JSON.stringify(got)).slice(0, 500))); if (!ok) fails++; };
+const OPEN = [40, 45, 50, 55, 59, 64];
+const songOf = (style, roman, mode, energy, seed) => { const n = roman.split(/\s+/).length; const sec = mods.songs.section('Jam', { bars: mods.songs.rn(roman) }, n, energy);
+  const s = mods.songs.normalizeSong({ title: 'x', key: { tonic: 'E', mode }, style, meter: '4/4', sections: [sec], tempo: STYLES[style].tempo }); s.seed = seed; if (s.key.mode !== mode) throw new Error('the song did not take the mode ' + mode); return s; };
+
+// ---- the table
+{ const bad = [];
+  for (const [style, list] of Object.entries(T.riffs)) { if (!STYLES[style] || !['power', 'chug'].includes(STYLES[style].gtr.part)) bad.push([style, 'band']);
+    list.forEach((f, i) => { if (f.g && f.g.some((b) => b.length !== 16 || /[^.PA2-7]/.test(b))) bad.push([style, i, 'g']); if (f.c && f.c.some((r) => !r.length || r.some((d) => !(d >= 1 && d <= 7)))) bad.push([style, i, 'c']); if (!f.g && !f.c) bad.push([style, i, 'empty']);
+      if (STYLES[style] && STYLES[style].gtr.lock === 'kick' && !f.c) bad.push([style, i, 'a band that follows the kick needs c']); }); }
+  check('the table: every figure is strokes or steps the arranger knows, for a band that plays a power or chug part', !bad.length, bad); }
+
+// ---- opt-in
+{ const moved = [];
+  for (const style of Object.keys(STYLES)) { if (T.riffs[style]) continue; const meter = STYLES[style].meters[0];
+    const mk = () => { const sec = mods.songs.section('Jam', { bars: mods.songs.rn('i bVI bVII i') }, 4, 4); const s = mods.songs.normalizeSong({ title: 'x', key: { tonic: 'E', mode: 'minor' }, style, meter, sections: [sec], tempo: STYLES[style].tempo }); s.seed = 5; return s; };
+    mods.styles.moments(null); const h0 = A.arrange(mk(), { only: 0 }).hash; mods.styles.moments(T); if (A.arrange(mk(), { only: 0 }).hash !== h0) moved.push(style); }
+  check(`opt-in: the ${Object.keys(STYLES).length - Object.keys(T.riffs).length} bands without riffs arrange exactly as they do without the table`, !moved.length, moved); }
+
+// ---- the music
+mods.styles.moments(T);
+const bad = { mode: [], neck: [], root: [], two: [], rep: [], low: [], nan: [] }; const riffs = {}; let bars = 0, riffBars = 0;
+const PROGS = { minor: ['i bVI bVII i', 'i i i i', 'i bII i bVII'], phrygian: ['i bII bIII i', 'i i i i'], dorian: ['i IV i bVII', 'i i i i'], harmonicMinor: ['i iv V i'], major: ['I IV V I', 'I I I I'] };
+for (const style of Object.keys(T.riffs)) for (const mode of Object.keys(PROGS)) for (const roman of PROGS[mode]) for (const energy of [1, 3, 5]) for (let seed = 1; seed <= 10; seed++) {
+  const song = songOf(style, roman, mode, energy, seed), a = A.arrange(song, { only: 0 }), bs = a.barSec;
+  if (a.events.some((e) => !Number.isFinite(e.t) || (e.n != null && !Number.isFinite(e.n)))) bad.nan.push([style, mode, seed]);
+  const tonic = TH.tonicPc(song.key), modePcs = new Set(TH.MODES[mode].steps.map((x) => (tonic + x) % 12));
+  const sb = A.songBars(song, { only: 0 }).bars, per = [];
+  sb.forEach((bar, i) => { bars++;
+    const ch = bar.segs[0], root = (((tonic + (ch.bass != null ? ch.bass : ch.root)) % 12) + 12) % 12;
+    const of = (who) => a.events.filter((e) => e.inst === who && e.k === 'pluck' && e.t >= i * bs - 0.045 && e.t < (i + 1) * bs - 0.045);
+    const g1 = of('gtr'), g2 = of('gtr2');
+    let moved = false;
+    for (const e of [...g1, ...g2]) { const pc = ((e.n % 12) + 12) % 12, fr = e.n - OPEN[e.s];
+      if (pc !== root && pc !== (root + 7) % 12) { moved = true; if (!modePcs.has(pc)) bad.mode.push([style, mode, roman, seed, i, e.n]); }
+      if (e.s < 0 || e.s > 3 || fr < 0 || fr > 15 || e.fr !== fr) bad.neck.push([style, mode, seed, e.s, e.n, e.fr]); }
+    if (moved) { riffBars++; riffs[style] = (riffs[style] || 0) + 1; if (energy === 1) bad.low.push([style, mode, seed]); }
+    if (g1.length && (((g1[0].n % 12) + 12) % 12) !== root) bad.root.push([style, mode, roman, seed, i, g1[0].n]);
+    const key = (l) => l.map((e) => e.s + ':' + e.n).join(' ');
+    if (g2.length && key(g1) !== key(g2)) bad.two.push([style, mode, roman, seed, i]);
+    per.push({ moved, key: key(g1) }); });
+  if (roman === 'i i i i' || roman === 'I I I I') { if (per[0].key !== per[2].key || per[1].key !== per[3].key) bad.rep.push([style, mode, seed, energy]); }
+}
+console.log(`  ${bars} bars, ${riffBars} with a riff (${(100 * riffBars / bars).toFixed(0)}%):`, JSON.stringify(riffs));
+check('in the mode: every note that is not the chord\'s own root or fifth is a note of the song\'s mode', !bad.mode.length, bad.mode.slice(0, 5));
+check('on the neck: the four low strings, frets 0 to 15, each stroke naming its fret', !bad.neck.length, bad.neck.slice(0, 5));
+check('every band with riffs plays some', Object.keys(T.riffs).every((s) => riffs[s] > 0), riffs);
+check('none at low energy', !bad.low.length, bad.low.slice(0, 4));
+check('a bar starts on its chord\'s root', !bad.root.length, bad.root.slice(0, 5));
+check('the two guitars of a double track play the same notes', !bad.two.length, bad.two.slice(0, 5));
+check('a riff repeats: the same bar of the same chord two bars later is the same notes', !bad.rep.length, bad.rep.slice(0, 5));
+check('nothing is NaN', !bad.nan.length, bad.nan.slice(0, 4));
+console.log('BAND_RIFFS', fails ? `FAIL (${fails} failed)` : 'PASS');
+process.exit(fails ? 1 : 0);

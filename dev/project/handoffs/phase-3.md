@@ -1,8 +1,8 @@
 # Phase 3 handoff: heavy sound, and a band that plays it
 
-**Status: interim. Steps 1, 2, 2a (Chris's first verdict), 2b (band moments) and 2c (his second verdict: heavy guitar
-v3) are released. Step 3 of the phase is not started. One decision is waiting on Chris: a real metal amp's capture
-(F-033).**
+**Status: interim. Steps 1, 2, 2a (Chris's first verdict), 2b (band moments), 2c (his second verdict: heavy guitar
+v3) and the first part of step 3 (riffs v1) are released. One decision is waiting on Chris: a real metal amp's
+capture (F-033).**
 Written 4 December 2026 at the end of the phase's third session. Phase 1 is also still open (its handoff, section G).
 
 ## A. Identity and exact state
@@ -10,7 +10,7 @@ Written 4 December 2026 at the end of the phase's third session. Phase 1 is also
 | | |
 |---|---|
 | Repository | `github.com/ambugaton5-alt/interval` (private), branch `main` |
-| Released | `2026-12-04.guitar-and-moments-1`: heavy guitar v2 and v3, cymbals v1, band moments v1. `git log -1 -- release.json` finds its commit. Production https://interval.ambugaton5.workers.dev serves it (section E) |
+| Released | `2026-12-04.riffs-1` (riffs v1), on top of `2026-12-04.guitar-and-moments-1` (heavy guitar v2 and v3, cymbals v1, band moments v1). `git log -1 -- release.json` finds its commit. Production https://interval.ambugaton5.workers.dev serves it (section E) |
 | Mirror | The Claude artifact is still the Phase 1 build (`1796313282-1ec1`), on purpose |
 | Build | esbuild 0.25.12; `page.py check`, `lenses.py check`, `tools/release.py check` pass on the branch |
 | CI | Green on the release commit (section E) |
@@ -31,9 +31,11 @@ Written 4 December 2026 at the end of the phase's third session. Phase 1 is also
 5. **Heavy guitar v3** (third session; `GTR_BODY`, `GTR_PRE`, `GTR_HARD`): the shipped amp capture voiced two thirds
    of the way to two real metal rigs' balance, lows cut ahead of the amp, a high-gain double track panned hard.
 6. **The amp bench** (`dev/tools/amp_bench/`): a track's guitars through any capture in Node, in seconds, measured.
+7. **Riffs v1** (third session; `moments.js` `riffs` and `riffAt`, three lines in `guitarBar`): nine heavy bands can
+   play a section as a riff: accents walk the song's mode above each chord's root, every bar starts on its root.
 
 Implemented, committed, tested, pushed, deployed. Heard: v2 only, from clips ("sounding better, but the guitar still
-sounds very arcade-y"). v3, the cymbals as deployed and every band moment: unheard.
+sounds very arcade-y"). v3, the cymbals as deployed, every band moment and every riff: unheard.
 
 ## C. Decisions and what was learned
 
@@ -97,8 +99,10 @@ sounds very arcade-y"). v3, the cymbals as deployed and every band moment: unhea
 | Thrash drums alone, cymbal octaves against the kick's octave | 2.5 to 5 kHz -6.8 → -11.7 dB; 5 to 10 kHz -8.0 → -13.4 (the Alt Rock track on its kit: -14.2, -15.4) | Session |
 | Whole mix, first 24 s, studio export, captured amp | Thrash -11.67 → -12.24 LUFS; Djent -10.83 → -12.92; Doom -16.11 → -14.27; peak 0.861 both | Session |
 | A moment in a rendered clip | Thrash with "alone" over bars 5 and 6: cymbal band -33 → -48 dB and kick band -17 → -24 dB in bar 5, back by bar 7 | Session |
-| CI on the release commit | CI_RESULT | GitHub |
-| Production serves the release | PROD_RESULT | WebFetch |
+| CI | Green on the branch and on `main` for `guitar-and-moments-1` (`b5d0b14`); RIFFS_CI | GitHub |
+| Production | Served `guitar-and-moments-1` after its merge (`/release.json` label and page hash; `/moments.js` served); RIFFS_PROD | WebFetch |
+| `band_riffs` (new) | Pass: 10,800 bars, five modes, 47% with a riff, none at low energy | Session and CI |
+| Full fast tier | **Not rerun after heavy guitar v3 or riffs v1.** Last full run was on the v2 build (below). Since then: CI's quick set and the band tests, each time | Session |
 | Heavy guitar v3 on the bench, Thrash guitars alone, before → after (a real 6262 rig) | 2.5 to 5 kHz -9.6 → -3.8 dB (0.0) against the low mids; 5 to 10 kHz -22.1 → -11.1 (-9.1); left against right 0.64 → 0.09 (0.0); crest 9.0 → 9.6 dB (10.7) | Session |
 | Whole mix with v3, first 24 s | Thrash -12.49 LUFS, Djent -13.28 (with the real rig in its place: -12.62, -13.42) | Session |
 | Slow tier, `lead_guitar`, `partner_live`, `partner_band_live` | Not run | — |
@@ -131,24 +135,28 @@ Needs Chris:
 2. Play Jam for a few minutes past the third chorus, and Call and answer on Lively with a metal persona. Is one
    moment in about five choruses the right amount. Does the partner's playing over a breakdown sound like a reaction.
    Are the cymbals right now.
-3. The Phase 1 phone steps (its handoff, section G).
+3. Listen to the six riff clips sent 4 Dec (Thrash, Djent, Classic Metal; A roots only, B with riffs). Do the riffs
+   sound like riffs. Too busy, too plain, wrong notes for the style.
+4. The Phase 1 phone steps (its handoff, section G).
 
-Does not need Chris: step 3 of the phase.
+Does not need Chris: the rest of step 3 (section H), though the tremolo line and pinch harmonics are better
+started after his ear on riffs v1.
 
 ## H. Brief for the next step
 
-Step 3, "riffs, not only roots": today a heavy guitar part is a rhythm on a root power chord. The step adds parts
-that move: a pedal-tone riff (muted open low string, accents walking the mode), a gallop and a tremolo line as parts
-of their own, chosen by style, and pinch harmonics as accents (player 1's are recorded in
-`P1_techniques/audio/directinput/directinput_PinchHarmonics.wav`, unused). Constraints: the arranger's hash for
-existing songs must not move unless a style opts in; every new part needs a test that checks the notes are in the
-song's mode and on the neck; nothing is accepted unheard. Read `guitarBar` in `blocks/09-iv-band.js` first: parts
-are chosen by `style.gtr.part`, patterns by level in `style.strum`.
-What this session adds to that brief: a moment's figure already overrides a bar's guitar rhythm (`M.g`); a riff that
-moves could be carried the same way (a figure with pitches), so a breakdown could have its own riff and a style its
-own pedal-tone part from one mechanism. `GTR_DYN` already makes an accent louder than a mute after the amp, so a riff's
-accents will read. The gallop figure exists (`moments.js`, `gallop`); as a part of its own it only needs a style to
-name it.
+Step 3, second part. Riffs v1 gave nine bands riffs built from the mode. Still to do, in the order that seems right:
+
+1. **Act on Chris's ear first**: the riff clips sent 4 Dec (Thrash, Djent, Classic Metal; A roots only, B with riffs)
+   and the amp decision (F-033). A riff he dislikes is a row to edit in `moments.js`; `riffRate` 0 turns them all off.
+2. **A tremolo line as a part of its own** (Death Metal, Black Metal): sixteenth notes on one string moving through
+   the mode, a bar or half a bar to a note. Black Metal's guitar is a strummed part, so this needs `riffAt` to answer
+   for `strum` too, or a new part name. The partner already tremolo-picks over a blast (`bandFit`).
+3. **Pinch harmonics as accents**: player 1's are in `P1_techniques/audio/directinput/directinput_PinchHarmonics.wav`
+   (Guitar-TECHS, CC BY 4.0, in the relay repository's release). They need cutting into a small set
+   (`make_chug.py.txt` is the model), a zone kind in `chugZone`, and a stroke character in the riff grammar.
+4. **The bass following a riff's accents** (today it keeps its own line on the root).
+Constraints as before: a band without a row does not move; every new part has a test that its notes are in the mode
+and on the neck; nothing is accepted unheard; no first-load ceiling moves (put late logic in `moments.js`).
 
 ## I. Prompt to start the next session
 
@@ -176,11 +184,12 @@ tell me plainly before doing anything else.
 Then ask me, Chris, only what is not already in the conversation:
   - The 4 December clips: is "1 current amp retuned" past arcade-y? Is "2 real metal amp" better enough that I want a
     GPL v3 amp capture shipped (F-033 in the roadmap; the steps are in phase-3.md, section F)?
+  - The riff clips (A roots only, B with riffs): do they sound like riffs? Too busy, too plain, wrong for a style?
   - In Jam and in Call and answer, is one moment in about five choruses the right amount? Does the partner sound like
     it is reacting? Are the cymbals right?
   - Have I done the three phone steps in the Phase 1 handoff, section G?
-Act on the answers first (the knobs are in phase-3.md, section F). Then continue Phase 3 at step 3 from the
-roadmap; if I have closed Phase 1, say so in STATE.md and mark its handoff final.
+Act on the answers first (the knobs are in phase-3.md, section F). Then continue Phase 3 at the second part of
+step 3 (phase-3.md, section H); if I have closed Phase 1, say so in STATE.md and mark its handoff final.
 
 Rules that hold throughout: work on a branch and merge to main only when CI is green, because a merge is a release;
 small reversible steps; edit sources, never built files; list a folder before writing a new file into it; never test

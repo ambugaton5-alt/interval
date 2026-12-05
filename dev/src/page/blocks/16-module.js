@@ -17121,7 +17121,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
               {
                 id: "moments",
                 label: "Band moments",
-                hint: "Now and then the band does something of its own: a breakdown, stop-time, a solo break",
+                hint: "Now and then the band does something of its own",
                 pressed: !window.IntervalBand || window.IntervalBand.prefs.moments !== "off",
                 onClick: () => {
                   let B = window.IntervalBand;

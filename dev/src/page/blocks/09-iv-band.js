@@ -2079,9 +2079,7 @@ function arrange(song, opts = {}) {
       let pat = fit((g.strum && g.strum[gLevel]) || 'D', steps);
       // band moments v1: the figure's own guitar rhythm ('K': on its kick, a kick after a gap rings, the rest are muted)
       if (M && M.g && (part === 'power' || part === 'chug' || part === 'strum')) {
-        let m = M.g === 'K' ? Array.from(kickPlayed, (c, i) => (c === '.' ? '.' : i === 0 || /^\.{3}/.test(kickPlayed.slice(Math.max(0, i - 3), i).padStart(3, 'x')) ? 'A' : 'P')).join('') : M.g;
-        if (part === 'strum') m = M.g !== 'K' && M.gs ? M.gs : m.replace(/A/g, 'D').replace(/P/g, 'm');
-        pat = fit(m, steps);
+        pat = fit(moments().strokes(M, kickPlayed, part), steps);
       }
       // kick lock v1: a band whose chugs are written on its kick (gtr.lock: 'kick') keeps them on the kick that is
       // playing. When that is not the kick the pattern was written against (a beat or groove the player chose, the
@@ -2092,6 +2090,13 @@ function arrange(song, opts = {}) {
         const written = fit(((g.drums && g.drums[gLevel]) || {}).K || '', steps);
         if (kickPlayed !== written && /[^.]/.test(kickPlayed)) pat = Array.from(kickPlayed, (c, i) => (c === '.' ? '.' : pat[i] === 'A' ? 'A' : 'P')).join('');
       }
+      // riffs v1 (Phase 3 step 3): a heavy guitar part that moves. Where the band has riffs (moments.js: the `riffs`
+      // table and riffAt, which chooses and places the notes), a section may be played as one: the accents of a power
+      // or chug part leave the root for other notes of the song's mode. Not at low energy, in a bar with two chords,
+      // or under a director's figure. No table, no riffs: the part plays as it always did.
+      const RT = !M && (part === 'power' || part === 'chug') && gLevel !== 'low' && segs.length === 1 ? moments() : null;
+      const riff = RT && RT.riffAt ? RT.riffAt(__mods, song, bar, steps) : null;
+      if (riff && riff.pat) pat = fit(riff.pat, steps);
       const gripFor = (ch, near) => {
         const pcs = chordPcs(ch, keyCtx);
         const bassPc = mod12(tonicPc(keyCtx) + (ch.bass != null ? ch.bass : ch.root));
@@ -2166,6 +2171,7 @@ function arrange(song, opts = {}) {
             const t = stepTime(barStart, st) + f.offset(st === 0 ? 0.3 : 0.7);
             const pm = c === 'P';
             const v = (pm ? 0.8 : 0.95) * velScale;
+            if (riff && !pm) { const grip = riff.grip(c, seg.chord, frets); if (grip) { strum(t, grip, 'D', v, 0, 3); continue; } }
             if (part === 'chug' && pm) {
               // chug: just the root string (plus fifth at higher energy), tightly muted
               const s0 = frets.findIndex((fr) => fr >= 0);

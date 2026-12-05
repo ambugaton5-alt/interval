@@ -186,7 +186,9 @@ comes to the more metal and prog side of things." This phase now runs ahead of P
   2c. *Chris's second verdict* (4 Dec: "sounding better, but the guitar still sounds very arcade-y ... replace with
      the best possible open source option"; **released**): heavy guitar v3, tuned on a bench against real metal rigs'
      captures; the captures themselves wait on a licence decision (F-033).
-  3. *Riffs, not only roots* (**next; not started**): pedal-tone riffs that move through the mode, gallops and tremolo lines as parts of
+  3. *Riffs, not only roots* (**first part released 4 Dec: riffs v1**, pedal-tone, gallop and walking riffs for nine
+     bands, `band_riffs` test, ADR-031; **still to do**: a tremolo line as a part, pinch harmonics, riffs for strummed
+     parts, the bass following a riff). As first written: pedal-tone riffs that move through the mode, gallops and tremolo lines as parts of
      their own, chosen by style; pinch harmonics as accents (player 1's are recorded and unused).
   4. *The low register* (F-008, F-028, EXP-004): the band's guitarist takes a tuning from the style or the player's
      instrument (drop D, seven- and eight-string). First find out what sounds below E today and whether the recorded

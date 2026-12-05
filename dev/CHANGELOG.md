@@ -2,6 +2,39 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 4 Dec 2026 · Riffs v1: heavy guitar parts that move (Phase 3, step 3, first part)
+
+Until now a heavy guitar part was a rhythm on the chord's root power chord. Now a section can be played as a riff.
+
+- **The riffs** (`moments.js`: the `riffs` table, `riffAt`; not built, loaded with the turns at the first play). By
+  band. A figure is a phrase of bars with its own rhythm (P a palm-muted root, A the root ringing, 2 to 7 that step
+  of the song's mode above the chord's root) or, for a band whose chugs follow the kick (Djent, Metal, Stoner Rock),
+  only the steps its accents take in turn, so the kick still decides the rhythm. Thrash has three pedal-tone and
+  gallop riffs, Death Metal two, Classic Metal (NWOBHM) two, Power Metal, Doom and Hardcore their own. The note is
+  on the root's string, or one string up past the twelfth fret; it is a power chord when its fifth is in the mode
+  too, the single note when it is not. The same riff follows the chords, counted from each chord's root.
+- **When** (`guitarBar` in `blocks/09-iv-band.js`, three lines): one figure for a whole section, by the song's seed,
+  about two sections in three (`riffRate` 0.65); middle and high energy only; never in a bar with two chords, under
+  a director's figure, or over a chord whose root is outside the mode. Every bar starts on its chord's root, so the
+  harmony stays plain to whoever is playing over it. Both guitars of a double track play it.
+- **Compatibility**: a band without riffs arranges exactly as before, table or no table (44 bands checked). Without
+  the table every band does (`band_direct_arrange`: 169 / 0). The nine bands with riffs will sound different from
+  their second play on: that is the opt-in. A saved song is unchanged as data; an export includes its riffs.
+- **First-load weight**: the page is 60 bytes larger than the last release (1,370,192): the riff logic and a
+  figure's guitar-rhythm helper (`strokes`) live in `moments.js` (21 KB, late). No ceiling moved.
+- `listen_ab.py.txt --riffs=RATE` sets how often for one render (1: every section that can be), so a clip is sure
+  to show one; the tool now waits for the late table, as a play does.
+- **Not in this part of the step**: a tremolo line as a part of its own, pinch harmonics (the recordings are in
+  Guitar-TECHS, unused), riffs for strummed parts (Black Metal), the bass following a riff.
+
+**Proven**: `dev/tests/band_riffs.js.txt` (new, fast tier and CI): the table is well formed; 44 bands without riffs
+are untouched; over 10,800 bars in five modes (minor, Phrygian, Dorian, harmonic minor, major) every note that is not
+the chord's own root or fifth is in the song's mode; every stroke is on the four low strings, frets 0 to 15, and
+names its fret; every band with riffs plays some (47% of all bars, none at low energy); a bar starts on its root; the
+two guitars play the same notes; the same bar of the same chord two bars later is the same riff. `band_moments` and
+`partner_moments` now run in real keys (they had been given the key in a field the song ignores, and ran in C major).
+**Unheard.** Every figure was written from how these styles are played.
+
 ## 4 Dec 2026 · Heavy guitar v3: measured against real metal rigs
 
 Chris, on the v2 clips: "Band is sounding better, but the guitar still sounds very arcade-y. Can we replace with the

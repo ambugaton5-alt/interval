@@ -18,6 +18,7 @@
      hits   where a family's stop-time hits fall, in beats from the bar's start
      lim    the tempos a figure makes sense at: [slowest, fastest] in beats a minute
      rate   how often a unit has a moment, when it may
+     riffs, riffRate   heavy guitar parts that move (riffs v1; described where they are defined, below)
    Kinds: mosh (a metal or hardcore breakdown), halftime, double (double time), blast, gallop, riser (dance music's
    snare build), and those needing no figure: up (one unit a level higher), down (the band thins out), alone (one
    player, then everyone crashes in), stop (stop-time), break (a solo break), drums (the drums alone).
@@ -102,7 +103,59 @@
     citypop: {double: 0, halftime: 0.5, down: 0.8},
     ska: {double: 0, halftime: 1.2},
   };
-  const table = { v: 1, rate: 0.4, pat, who, hits: {rock: [0], shuffle: [0], jazz: [0, 1.5], funk: [0, 0.75], latin: [0, 1.5, 3], reggae: [0], country: [0], metal: [0, 0.5], electronic: [0], hiphop: [0], soft: [0]}, lim: {halftime: [96, 400], mosh: [100, 400], double: [60, 138], blast: [140, 400], gallop: [110, 200]} };
+  // riffs v1 (Phase 3 step 3): heavy guitar parts that move, by band (the arranger's guitarBar in blocks/09). `g`: a
+  // phrase of bars with its own rhythm, sixteen steps: P a palm-muted root, A the root ringing, 2 to 7 that step of
+  // the song's mode above the chord's root (a power chord when its fifth is in the mode, else the note). `c`: for a
+  // band whose chugs follow the kick, only the steps its accents take in turn, bar by bar (1 the root). A section
+  // is played as a riff about `riffRate` of the time, at middle and high energy. Every bar starts on its chord's root:
+  // the harmony stays plain to whoever is playing over it. Chosen from how these styles are played; unheard.
+  const riffs = {
+    thrash: [{ g: ['A.P.P.3.P.P.4.P.', 'A.P.P.3.P.P.5.4.'] }, { g: ['A.PPA.PP3.PP4.PP', 'A.PPA.PP3.4.5.4.'] }, { g: ['A.P.2.P.A.P.3.P.', 'A.P.2.P.4.3.2.P.'] }],
+    death: [{ g: ['APPP2PPPAPPP3PPP', 'APPP2PPP4P3P2PPP'] }, { g: ['A.P.2.P.A.P.3.2.', 'A.P.2.P.5.P.3.2.'] }],
+    nwobhm: [{ g: ['A.PPA.PP3.PP4.PP', 'A.PP5.PP4.PP3.PP'] }, { g: ['A.P.A.P.3.P.4.P.', 'A.P.5.P.4.P.3.P.'] }],
+    powermetal: [{ g: ['A.PPA.PP3.PP4.PP', 'A.PP5.PP4.PP3.PP'] }],
+    doom: [{ g: ['A.......3.......', 'A.......4...3...'] }, { g: ['A...........3...', 'A.......2.......'] }],
+    hardcore: [{ g: ['A.A.3.A.A.4.A.3.', 'A.A.3.A.5.4.3.A.'] }],
+    metal: [{ c: [[1, 3], [1, 4, 3]] }, { c: [[1, 1, 3], [1, 4, 2]] }],
+    djent: [{ c: [[1, 1, 2], [1, 3, 2]] }, { c: [[1, 2], [1, 7, 1, 3]] }],
+    stoner: [{ c: [[1, 3], [1, 4, 3]] }, { c: [[1, 7], [1, 3, 4]] }],
+  };
+  /** A figure's guitar rhythm for a power, chug or strummed part. 'K': on the figure's kick, where the first kick and
+   *  any kick after a gap of three steps ring (A) and the rest are palm mutes (P). A strummed part plays the figure's
+   *  own strum (gs) or the same rhythm as down strokes and muted ones. */
+  const strokes = (M, kick, part) => {
+    let m = M.g === 'K' ? Array.from(kick, (c, i) => (c === '.' ? '.' : i === 0 || /^\.{3}/.test(kick.slice(Math.max(0, i - 3), i).padStart(3, 'x')) ? 'A' : 'P')).join('') : M.g;
+    if (part === 'strum') m = M.g !== 'K' && M.gs ? M.gs : m.replace(/A/g, 'D').replace(/P/g, 'm');
+    return m;
+  };
+  /** riffs v1: the riff for one bar of one guitar, or null. `pat` is the bar's own rhythm when the figure has one;
+   *  grip(c, chord, frets) is asked for every stroke that is not a palm mute (c its pattern character, frets the root
+   *  power chord's grip) and answers the grip to play instead, or null for the root as written. One figure for a whole
+   *  section (a riff is something a band repeats), by the song's seed. The note is that step of the mode above the
+   *  chord's root, on the root's string, or one string up when that is past the twelfth fret; a power chord when its
+   *  fifth is in the mode too, the single note when it is not. A chord whose root is outside the mode keeps its root. */
+  function riffAt(mods, song, bar, steps) {
+    const list = riffs[song.style]; if (!list || !list.length) return null;
+    const { mulberry32 } = mods.arranger, { MODES, mod12 } = mods.theory, lock = (mods.styles.STYLES[song.style].gtr || {}).lock === 'kick';
+    const r = mulberry32((((song.seed >>> 0) || 1) ^ Math.imul(bar.si + 1, 0x2545f491)) >>> 0);
+    if (r() >= table.riffRate) return null;
+    const fig = list[Math.floor(r() * list.length)];
+    if (!fig.c && !(fig.g && steps === 16 && !lock)) return null;
+    const mSteps = (MODES[song.key.mode] || MODES.major).steps, row = fig.c ? fig.c[bar.bi % fig.c.length] : null; let n = 0;
+    return { pat: fig.c ? null : fig.g[bar.bi % fig.g.length],
+      grip(c, chord, frets) {
+        const deg = c >= '2' && c <= '7' ? +c : row ? row[n % row.length] : 1; n++;
+        const rRel = mod12(chord.bass != null ? chord.bass : chord.root), i = mSteps.indexOf(rRel);
+        const off = deg > 1 && i >= 0 ? mod12(mSteps[(i + deg - 1) % 7] - rRel) : 0;
+        if (!off) return null;
+        const s0 = frets.findIndex((f) => f >= 0); let s = s0, fr = frets[s0] + off;
+        if (fr > 12) { s = s0 + 1; fr -= 5; }
+        const g = [-1, -1, -1, -1, -1, -1]; g[s] = fr;
+        if (mSteps.includes(mod12(rRel + off + 7))) g[s + 1] = fr + 2;
+        return g;
+      } };
+  }
+  const table = { v: 1, riffs, riffAt, strokes, riffRate: 0.65, rate: 0.4, pat, who, hits: {rock: [0], shuffle: [0], jazz: [0, 1.5], funk: [0, 0.75], latin: [0, 1.5, 3], reggae: [0], country: [0], metal: [0, 0.5], electronic: [0], hiphop: [0], soft: [0]}, lim: {halftime: [96, 400], mosh: [100, 400], double: [60, 138], blast: [140, 400], gallop: [110, 200]} };
 
   /** Jam's director: (pass, { only }) → a plan for that pass of the loop or the song, or null (play it as written).
    *  The music is cut into units: a looped section in choruses of eight bars or more, a song in its sections. The first

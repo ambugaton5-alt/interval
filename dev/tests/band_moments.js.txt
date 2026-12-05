@@ -47,11 +47,11 @@ const FAMS = new Set(Object.values(FILL_FAMILY));
 // ---- as written
 const P = mods.progressions.PROGRESSIONS_LIB;
 const loopOf = (style, roman, tempo, meter, bars) => { const n = roman.split(/\s+/).length; const sec = mods.songs.section('Jam', { bars: mods.songs.rn(roman) }, bars || (n >= 4 ? n : n * Math.ceil(4 / n)), 3);
-  return mods.songs.normalizeSong({ title: 'x', tonic: 'E', mode: 'aeolian', style, meter: meter || STYLES[style].meters[0], sections: [sec], tempo: tempo || STYLES[style].tempo }); };
+  return mods.songs.normalizeSong({ title: 'x', key: { tonic: 'E', mode: 'minor' }, style, meter: meter || STYLES[style].meters[0], sections: [sec], tempo: tempo || STYLES[style].tempo }); };
 mods.styles.moments(T);
 if (oldP) { const old = load(oldP); let diff = 0, n = 0;
   for (const p of P) { const sec = mods.songs.section('Jam', { bars: mods.songs.rn(p.roman) }, Math.max(4, p.roman.split(/\s+/).length), 3);
-    const song = mods.songs.normalizeSong({ title: 'x', tonic: 'C', mode: p.mode, style: p.style, meter: p.meter || STYLES[p.style].meters[0], sections: [sec], tempo: p.tempo });
+    const song = mods.songs.normalizeSong({ title: 'x', key: { tonic: 'C', mode: p.mode }, style: p.style, meter: p.meter || STYLES[p.style].meters[0], sections: [sec], tempo: p.tempo });
     n++; if (A.arrange(song, { only: 0, countIn: 1 }).hash !== old.arranger.arrange(JSON.parse(JSON.stringify(song)), { only: 0, countIn: 1 }).hash) diff++; }
   check(`as written: ${n} library progressions arrange exactly as the old build did`, diff === 0, diff); }
 
