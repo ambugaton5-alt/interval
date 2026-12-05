@@ -81,7 +81,8 @@ CEILING = 1_850_000   # 30 Nov 2026: lab.js and sliderule.js on demand (Library 
 # Fretboard. These are corrections to wrong notes and lost work, and the conversion runs wherever a beat is played,
 # so it cannot load late. Every ceiling rises 2 KB, once: 2.090, 1.859, 1.827 MB (ADR-037). With the raises before
 # it that is 21 KB owed to O-007's weight cut; ratchet down when it lands.
-CEILINGS = {"#/fretboard": 2_090_000, "#/library": 1_859_000, "#/jam": 1_827_000}
+# 5 Dec 2026: lowered 5 to 5.5 KB (page.py now strips comments from shader text; ADR-045). About 1 KB of room each.
+CEILINGS = {"#/fretboard": 2_085_000, "#/library": 1_853_500, "#/jam": 1_821_500}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)

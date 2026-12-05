@@ -1,0 +1,32 @@
+"""Every link the readings carry to another site, and whether it still answers (F-056).
+
+    python3 -I dev/tools/links.py.txt list             the addresses, most used first
+    python3 -I dev/tools/links.py.txt check [seconds]  ask each one (HEAD, then GET); exit 1 if any is gone
+
+Needs a network that can reach the sites: a Claude session's workspace cannot, GitHub's runner can ("Run workflow",
+tier = links). A site that refuses robots (403, 429) is listed as "refused", not as gone: open those by hand.
+Links inside the app (#/...) are checked by the tests (`practice_home`, `reading_tools`, `nav_grammar`)."""
+import json, os, re, sys, collections, urllib.request, urllib.error
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+txt = open(os.path.join(ROOT, "content-text.json"), encoding="utf-8").read() + open(os.path.join(ROOT, "content.json"), encoding="utf-8").read()
+urls = collections.Counter(u.rstrip(".,;") for u in re.findall(r'https?://[^\s"\\<>)]+', txt))
+if len(sys.argv) < 2 or sys.argv[1] == "list":
+    for u, n in urls.most_common(): print(n, u)
+    print(len(urls), "addresses"); sys.exit(0)
+wait = float(sys.argv[2]) if len(sys.argv) > 2 else 15
+gone, refused = [], []
+for u in sorted(urls):
+    code = None
+    for method in ("HEAD", "GET"):
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(u, method=method, headers={"User-Agent": "Mozilla/5.0 (Interval link check)"}), timeout=wait)
+            code = r.status; break
+        except urllib.error.HTTPError as e: code = e.code
+        except Exception as e: code = type(e).__name__
+        if code not in (403, 405, 429, 501): break
+    ok = isinstance(code, int) and code < 400
+    if not ok: (refused if code in (401, 403, 429) else gone).append((u, code))
+    print("ok  " if ok else "FAIL", code, u)
+print(f"{len(urls)} addresses: {len(gone)} gone, {len(refused)} refused a robot")
+for u, c in gone: print("  gone:", c, u)
+sys.exit(1 if gone else 0)

@@ -2,6 +2,37 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · Marks v6, strum v1, demo voices v1 (release `2026-12-05.strum-and-marks-1`)
+
+Three things Chris reported from his phone on 4 Dec, each reproduced before it was changed.
+
+**Marks v6.** Call and answer by night showed a chord tone lit as a white lantern, a passing note as a flat pink disc
+and a root as a blotchy red square. A sounding quiet note now stays a quiet card (`partner.js`); the quiet card's ink
+and weight name `.udf-board` instead of Jam and the old wrapper (`17-fw-style.css`, `22-fw-spot.css`,
+`46-iv-black-paper.css`, `52-iv-atlas-tokens.css`); the lit layer reads a label as light for its card, lights any card
+this dark through its cuts, and keeps a pale card's printed rim in front of the lamp (`19-fw-script.js`: `fill0`,
+`stencil`, `u_Sk`). Canon: `design/MARKERS.md`. Proof: `tests/quiet_light.py` (new, fast tier; nine checks fail on the
+previous build), `marker_states`, `even_light`, `press`, `morph` pass. Tool: `tools/marker_lab.py.txt`.
+`lit_fidelity_hash` could not be run: its scenario taps a marker index the Neck no longer has (F-055).
+
+**Strum v1.** A chord was six calls to `note()`, each given the next of six slots, and a slot is also the string a
+recording is taken from. `IntervalBand.strum` (`blocks/09-iv-band.js`) is one stroke: named strings, struck again, a
+new chord damped, an up-stroke's top strings, the recorded guitar or nothing. The module's chord helper
+(`blocks/16-module.js` `m`), a tapped chord (`19-fw-script.js`) and Practice's strokes (`play.js` `Clock.strum`) use it.
+Measured in the page with `tools/strum_probe.py.txt`, recorded guitar loaded: a stroke -23.7 dB before, -18.7 dB after
+(the band: -17.3 dB); the same chord's downstrokes within 4.8 dB of each other before, 1.7 dB after. Before the
+recording had loaded, strokes were the modelled string at about -30 dB; now they wait. Proof: `tests/strum.py` (new,
+fast tier). Unheard.
+
+**Demo voices v1.** `IntervalBand.demoVoice`; `lab.js` (`voice`, `tones`, guitar strokes in a pulse lab);
+`play.js` and `readtools.js` (`[[tool changes ... voice= strum=]]`, the All down pattern); readings HV01 to HV08,
+HX-RIFF, HX-SCALES, HX-TUNINGS, HX-TWIN. Measured with `tools/demo_probe.py.txt`: HV04's gallop was a rim and a kick at
+-13.5 dB hitting the limiter and is palm-muted strokes at -18.9 dB; HV03's "Change on beat 1" was one acoustic strum a
+bar and is eighth-note downstrokes on the crunch amp at -20.6 dB. Unheard.
+
+**Build.** `page.py` strips shader comments (ADR-045): the page is 5.8 KB smaller than `trust-1` with all of the above
+in it, and the first-load ceilings came down with it.
+
 ## 4 Dec 2026 · Trust v1 and keep the work v1: what is printed, what sounds and what is graded agree
 
 The first slice after the product audit of 4 Dec 2026 (ROADMAP F-034 to F-043; handoff `dev/project/handoffs/trust.md`).

@@ -2,8 +2,9 @@
 
 The one living plan. It replaces the milestone list in the 3 December 2026 audit; the audit's findings and IDs are
 kept (register: `audit/audit-register-2026-12-03.json`). Change this file when the plan changes; do not start a
-second one. Last updated: 4 December 2026, Phase 3 under way (the owner moved heavy sound and the band's playing to
-the front; Phase 1's phone steps are still open and Phase 2 waits for them).
+second one. Last updated: 5 December 2026: Phase 3 widened into "the music brain, real instruments, production"
+(Chris adopted the next-phase plan and its revision on 4 Dec; ADR-044). Phase 1's phone steps are still open and
+Phase 2 waits for them.
 
 ## What Interval is for
 
@@ -105,6 +106,19 @@ and lost work. Chris asked for them first (4 Dec). Handoff: `handoffs/trust.md`.
 | F-048 | Boxes is empty in half-step-down and D standard; the eight-string first lesson shows six strings. | **Phase 4**. |
 | F-049 | Practice's pentatonic was the plain major or minor pentatonic whatever the scale: over Locrian, harmonic minor and melodic minor one of its notes was outside the scale on screen. | **Done in code** (Chris, 4 Dec: "go with convention"): fitted to the scale by taking the scale's note on the same letter, and named for the scale when a note moved ("C Locrian pentatonic"); otherwise the plain pentatonic as before (ADR-038; `trust`). |
 | F-050 | Settings credits Chordonomicon as MIT; the audit read its publisher's card as CC BY-NC 4.0. | **Open, needs checking against the dataset card** before the next release that touches credits. Interval is not sold; the attribution must still be right. |
+
+### Found on 4 and 5 December 2026 (from Chris's phone, and while fixing those)
+
+| ID | Finding | Disposition |
+|---|---|---|
+| F-051 | A sounding quiet note changed material: Call and answer redrew it as a chord tone and back; outside Jam the quiet card used the pale third ink (a quiet root's letter was dark red on dark red); the lit layer sent such cards down the dyed-sheet path (flat pink, or every floc showing). | **Done in code** (marks v6, ADR-039; `quiet_light`). Seen by nobody on a phone yet. |
+| F-052 | Every strum was six single notes on rotating slots, and a slot is the string a recording comes from: wrong strings, stacked and cut strokes, 6.5 dB under the band; and while the recorded guitar loaded, strums were the modelled string, 13 dB under. | **Done in code** (strum v1, ADR-040; `strum`). Unheard. |
+| F-053 | Lesson demos played the instrument in hand whatever the lesson was about; the gallop's pick was a rim and a kick; HV03 strummed once a bar under text that says eighth-note downstrokes. | **Done in code** for the heavy readings (demo voices v1, ADR-041). Unheard. Other readings: audit below (M1). |
+| F-054 | 7.7 KB of shader comments shipped in the page; the first-load ceilings had no room left. | **Done** (ADR-045). |
+| F-055 | `lit_fidelity_hash` cannot run: a scenario taps a marker index the Neck no longer draws, on the released build too. Lighting changes this session were checked by `quiet_light`, `marker_states`, `even_light`, `press`, `morph` and by eye in the marker lab instead. | **Open**, small: give the scenario a marker that exists. Do it before the next lighting change. |
+| F-056 | The readings carry 182 links to 40 outside sites. Links inside the app are checked by tests; the outside ones were not checked this session (the workspace cannot reach them; two were opened by hand and load). | **Open**: `dev/tools/links.py.txt` lists and checks them where there is a network (CI: "Run workflow", tier = links). Run it and fix what it finds. |
+| F-057 | The touch guitar loads on the first touch of the page, so a demo started in the first second or two after a cold load starts late (it now waits for the recording instead of playing the model). | **Accepted** for now; revisit with Phase 2's caching. |
+| F-058 | Jam's quiet card by night is lighter than every other neck's (its own rule, older than the black-paper one). | **Open, needs Chris's eye**: one line either way. |
 
 ### Opportunities
 
@@ -251,6 +265,72 @@ comes to the more metal and prog side of things." This phase now runs ahead of P
   tier); then O-014 (technique depth) for whichever instruments now have their own voice.
 - **Rule:** each experiment has a budget and a written pass mark before it starts; a fail is recorded and closes the
   item until something outside changes.
+
+### The music brain, real instruments, production (adopted 5 Dec 2026; this is Phase 3 from here on)
+
+Sources: "Interval — Next Phase: The Music Brain, Real Instruments, Real Production" (4 Dec) and its critique,
+"Interval · The music brain, real instruments and production" (4 Dec), which Chris told a session to incorporate.
+Where they disagree the revision wins (ADR-044). Chris's own additions on 4 Dec: strumming audio "a huge priority";
+demos on the right instrument and tone; the composer's dynamics used to teach; links kept up to date; the music brain
+used by all content.
+
+- **Outcome:** a player chooses a heavy track, finds the hook, joins the band, hears a reply tied to what they played,
+  and can repeat the useful passage on the device in their hand.
+- **Order (each earns the next):**
+  1. *M1, baseline and listening.* Hear what is waiting (`listening/README.md`) before building on it. Preserve the
+     director, the tests and the previous mixes as controls. **Done this session:** marks v6, strum v1, demo voices v1
+     (Chris's reports of 4 Dec). **Open:** his verdicts; the demo-voice audit of the other 160-odd readings (which
+     demos teach a sound the instrument in hand does not make); F-055, F-056.
+  2. *M2, one authored song.* The 16-bar piece below, through the ordinary first Jam pass, with a loopable practice
+     section, a real ending, a role the player can mute and take over, and a count-in. It is Jam's first composed
+     preset and the generator's opponent. Accept: Chris can anticipate the return, enter the gap, and wants another
+     pass. If it fails on today's renderer, find the first failing stem or rewrite the part.
+  3. *M3, songwriter and partner experiments.* One decision varied at a time against the authored piece (pickup,
+     final gate, bass response), then an unfamiliar tempo, tuning and seed, then a contrasting second piece. For the
+     partner: keep the band fixed, change one thing in the player's call, and see whether a listener can pair replies
+     with calls. Refine, rebuild or replace is chosen from that comparison, not before. F-046 (a 7/8 section from Jam
+     into Practice) is probed here, early.
+  4. *M4, voice and production repair.* One winning isolated change at a time, heard alone and in the band: a
+     qualified low register (D, B, A, F♯ each on its own), a calibrated head capture and one cabinet IR (ADR-042), the
+     upright diagnosed from raw recording to mix before anything is replaced. The electric bass Chris liked is the
+     control and is left alone.
+  5. *M5, device and release.* The chosen piece on his Android phone, a tablet and Windows, with live controls and a
+     documented basic voice. Direct rendering if it passes; buffered stems only for a measured deficit (ADR-043).
+- **The score the band shares** (smallest thing that can hold M2, survive an edit and give the player and the partner
+  the same answer about the next bar): song and pass (tempo and metre map, real harmonic spans, sections, loop and
+  ending policy, the player's edits); riff and arrangement (motif, pickup, accents, durations, rests, permitted
+  variations; each part doubles, sustains, answers, marks pulse or leaves space); performance (pitch, string and fret,
+  articulation, strength, gate, take); result (intended, scheduled, rendered, dropped). Start from what `moments.js`
+  and the arranger already read; version it; keep the old arranger as the fallback and "export as written" for old
+  songs.
+- **Rules for a generated part:** tuning, physical contacts, timing and the player's locks are walls; repetition,
+  tension, resolution, density and scale membership are scores. An exact repeat and a rest are valid choices. A kick
+  the player wrote stays as written. The critic is judged against a random valid candidate and the authored piece,
+  through the same renderer.
+- **Boundaries:** free-to-use sound only, each file with its pack record (creator, source, version, licence text,
+  what may be done with it); no GPL files shipped while ADR-006 stands; no synthesis; DadaGP and ProgGP stay research
+  only; nothing accepted unheard; no first-load ceiling moves.
+- **Left alone on purpose:** the electric band bass (liked), the DRSKit kits (passed 1 Dec), Call and answer's clock
+  and transport, the arranger for every song without a plan (its hash test stays the proof). What would change that:
+  Chris preferring a comparison clip in which one of them is the only thing changed.
+
+#### The first authored piece (M2's brief)
+
+E Phrygian, 4/4, 120 BPM, six-string in standard tuning. Eight eighths grouped 3+3+2: accents on beat 1, the "and" of
+2, and beat 4. In the riff grammar of `moments.js` (sixteen steps a bar; `A` an open accent on the root, `P` a
+palm-muted root, a digit a step of the mode, `.` a rest; `~`, a hold, is new and M2 adds it):
+
+| Bars | Guitar | Bass and drums | For the player |
+|---|---|---|---|
+| 1–4, statement | `P.....P.....2~~~` then `A~~~~~~~P.P.P.P.`, twice: two muted E attacks, a ringing F on the last accent, home on the next downbeat | Bass and kick mark the first arrival only; hat keeps eighths | Tap the accents; sing F to E |
+| 5–8, development | The same accents; the last attack opens into E5 with the fifth and octave and rings; a guitar rest in bar 6 | Bass holds under the rest; cymbal keeps time; kick on the three accents only | The idea gains weight at the same tempo (a gain rise alone must not pass) |
+| 9–12, the player's space | A two-bar call from the band (bars 9–10), then nothing above the low E for bars 11–12 | A countable pulse; a fill that cues bar 13 | Answer with one note and finish unbothered; or mute the guitar and play its part |
+| 13–16, return | The opening hook; bar 16 has two endings: back to bar 1 for practice, or a cutoff on beat 1 of a seventeenth bar for the song | Crash on 13; the cutoff together | Recognise the return with the screen down |
+
+Smallest crossed comparison that would change the next step: the same sixteen bars rendered four ways, today's
+written part or the authored one, through today's chain or a candidate chain. If the authored part on today's sounds
+wins and the candidate chain on today's part does little, the next session writes; if only both together work, they
+are validated together.
 
 ### Proposed, waiting for the owner: the Stand, the brain, the desk (4 Dec 2026)
 

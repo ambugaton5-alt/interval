@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tier:
-        description: "quick (default) or full"
+        description: "quick (default), full, or links (ask every outside address the readings link to)"
         default: quick
 jobs:
   test:
@@ -36,8 +36,11 @@ jobs:
       - name: Check the site builds
         run: bash tools/site.sh
       - name: Quick checks
-        if: ${{ github.event_name == 'push' || inputs.tier != 'full' }}
-        run: python3 -I dev/tests/run_all.py.txt store arrive_fitted heavy_guitar kick_lock heavy_mix band_moments partner_moments band_riffs trust trust_engine smoke glow_lint depth_lint nav_grammar tokens_gate cascade_gate first_view budget_bytes
+        if: ${{ github.event_name == 'push' || (inputs.tier != 'full' && inputs.tier != 'links') }}
+        run: python3 -I dev/tests/run_all.py.txt store arrive_fitted heavy_guitar kick_lock heavy_mix band_moments partner_moments band_riffs trust trust_engine smoke glow_lint depth_lint nav_grammar tokens_gate cascade_gate first_view budget_bytes quiet_light strum
       - name: Full fast tier
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.tier == 'full' }}
         run: python3 -I dev/tests/run_all.py.txt
+      - name: Outside links in the readings (F-056)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.tier == 'links' }}
+        run: python3 -I dev/tools/links.py.txt check
