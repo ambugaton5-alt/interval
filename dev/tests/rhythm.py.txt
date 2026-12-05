@@ -70,7 +70,14 @@ with sync_playwright() as p:
     page.goto(H.BASE + "index.html#/fretboard/map", wait_until="load"); page.wait_for_timeout(3000)
     chip = page.evaluate("()=>{const c=document.querySelector('.iv-bar-tools .iv-pulsechip'), k=document.querySelector('.iv-bar-tools [data-k=ctx-chip]'); return c ? {next: k && k.nextElementSibling===c, bpm: c.querySelector('.iv-pulsechip-bpm').textContent, m: c.querySelector('.iv-pulsechip-m').textContent} : null}")
     check("on: the pulse chip sits beside the key chip and shows the tempo and metre", chip and chip["next"] and chip["bpm"] == "90" and chip["m"] == "4/4", json.dumps(chip))
+    # the metronome's file is served before the score's, as a slow network may: it must still wait for the score
+    slow = {"n": 0}
+    def late_score(route):
+        slow["n"] += 1; page.wait_for_timeout(600); route.fallback()
+    page.route("**/groove.js*", late_score)
     page.click(".iv-pulsechip"); page.wait_for_selector("[data-k=pulse-go]", timeout=20000); page.wait_for_timeout(500)
+    page.unroute("**/groove.js*")
+    check("on: the metronome opens even when the score's file arrives last", slow["n"] == 1 and not errs, json.dumps([slow, errs]))
     sheet = page.evaluate("()=>{const d=document.querySelector('dialog[data-sheet=pulse]'); return d ? {open:d.open, dial: !!d.querySelector('.ivp-dial'), rail: !!d.querySelector('.ivp-rail .ivp-bead'), beats: d.querySelectorAll('.ivp-beat').length} : null}")
     check("on: the chip opens the metronome (dial, printed rail with its bead, a button per beat)", sheet and sheet["open"] and sheet["dial"] and sheet["rail"] and sheet["beats"] == 4, json.dumps(sheet))
     page.evaluate("()=>window.IntervalBand.unlock()"); page.wait_for_timeout(800)

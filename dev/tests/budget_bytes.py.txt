@@ -92,7 +92,7 @@ CEILING = 1_850_000   # 30 Nov 2026: lab.js and sliderule.js on demand (Library 
 # first (shader comments moved where the build strips them, a shorter Settings note); what is left overran each ceiling
 # by 0.6 to 1.2 KB. Every ceiling rises 2 KB, once: 2.101, 1.870, 1.838 MB (ADR-045). 32 KB now owed to O-007.
 # lit objects v2 (5 Dec 2026): +0.5 KB, paid for inside that raise (the Fretboard sits about 0.3 KB under).
-# rhythm engine v1 (5 Dec 2026): the page gains 9,041 bytes (1,381,627 -> 1,390,668) on every entry point: the one clock
+# rhythm engine v1 (5 Dec 2026): the page gains 9,020 bytes (1,381,627 -> 1,390,647) on every entry point: the one clock
 # (exact-frame scheduling and plan playback in the band, the recorded click in the engine), the band's swing curve and
 # its tuplets, flams and drags (about 5 KB together, played for everyone), the switch's hook with the pulse chip
 # (about 3 KB) and its Settings control. The score, the metronome and the clicks (groove.js, pulse.js, kits/click) are

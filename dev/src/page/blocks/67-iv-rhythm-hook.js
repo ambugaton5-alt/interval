@@ -42,7 +42,8 @@
     /** The tempo in force: a playing song's own, otherwise the player's. */
     tempo: () => { const s = songPlaying(); return s ? { bpm: Math.round(s.tempo), meter: s.meter || '4/4', song: true } : { bpm: pulse.bpm, meter: pulse.meter, song: false }; },
     score: () => script('groove.js?v=@@HASH:groove.js@@', 'IntervalGroove'),
-    load: () => Promise.all([script('groove.js?v=@@HASH:groove.js@@', 'IntervalGroove'), script('pulse.js?v=@@HASH:pulse.js@@', 'IntervalPulse')]).then(([, P]) => P),
+    // the score first, then the metronome that reads it: fetched together, the smaller file could run before the score existed
+    load: () => script('groove.js?v=@@HASH:groove.js@@', 'IntervalGroove').then(() => script('pulse.js?v=@@HASH:pulse.js@@', 'IntervalPulse')),
     open: (o) => window.IntervalRhythm.load().then((P) => P.open(o)).catch((e) => console.warn('Interval: the metronome did not load', e)),
   };
   if (!on) return;
