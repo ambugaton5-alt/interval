@@ -2,6 +2,21 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · folio-lit v1: Folio's lighting leaves the page (next phase, P0)
+
+Every Folio byte in the lit layer was paid by every player, and the Fretboard sat a few hundred bytes under its
+ceiling. Folio's own lighting now lives in `folio-lit.js` (built from `dev/src/folio/folio-lit.js`), fetched by the
+Folio hook with `folio.css`, only with the switch on.
+
+- The page's shaders keep a `//@Fn` marker where each `#ifdef LIVE` part was; the engine puts the parts in when it
+  compiles (`fl()`), and defines `LIVE` only if the file arrived. The live pass's shaders and three functions
+  (`live`, `liveStep`, `sheetStep`) moved; the page calls them through `window.IntervalFolioLit`.
+- With the switch on, the lit layer starts once the file has arrived or failed (`IntervalFolio.lit`, a promise). If
+  it fails, Folio's necks light as Fieldwork's do.
+- The page drops 6,335 bytes; every first-load ceiling falls 6 KB (ADR-046). `folio-lit.js` is 7.0 KB.
+- Proof: `lit_same` against main on Fretboard and Jam, switch off and switch on (`IV_FOLIO=1`): pixel for pixel,
+  both. `folio`, `budget_bytes`, `smoke`; `IV_FOLIO=1` press, morph, marker_states, even_light, smoke, gesture.
+
 ## 5 Dec 2026 · Folio v2 step 3, first part: the canon's light, honed so a sounding card reads
 
 Chris's first complaint, with a number on it: by day a sounding chord tone was the same black card with a thin lit

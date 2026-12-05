@@ -3,7 +3,8 @@
     python3 -I dev/tools/page.py split   # one time: index.html -> dev/src/page/ (template, blocks, fonts)
     python3 -I dev/tools/page.py build   # dev/src/page/ -> index.html, dev/src/tuner/ -> tuner.js, dev/src/synth/ -> synth.js,
                                          # dev/src/terms/ -> terms.js, dev/content/terms/ -> terms.json (terms v1),
-                                         # dev/src/library/ -> lib2.js (shelf v3), dev/src/stand/ -> stand.js (stand v1)
+                                         # dev/src/library/ -> lib2.js (shelf v3), dev/src/stand/ -> stand.js (stand v1),
+                                         # dev/src/folio/folio-lit.js -> folio-lit.js (folio-lit v1)
                                          # blocks/09-iv-band.js -> bandtext.json (band text v1: the band's prose, fetched after the first tap)
     python3 -I dev/tools/page.py check   # build to memory and compare with index.html (exit 1 if they differ)
 
@@ -294,6 +295,18 @@ def build_stand(write=True):
     return len(js.encode()), same
 
 
+def build_folio_lit(write=True):
+    """folio-lit v1: folio-lit.js = dev/src/folio/folio-lit.js, whitespace-minified (names kept: the lit paper layer calls
+    window.IntervalFolioLit). blocks/66-iv-folio-hook.js fetches it with folio.css, only with the Folio switch on.
+    Returns (bytes, unchanged)."""
+    js = esbuild(open(os.path.join(ROOT, "dev", "src", "folio", "folio-lit.js"), encoding="utf-8").read(), "js", ["--minify-whitespace", "--charset=utf8"]) + "\n"
+    dst = os.path.join(ROOT, "folio-lit.js")
+    same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == js
+    if write and not same:
+        open(dst, "w", encoding="utf-8").write(js)
+    return len(js.encode()), same
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "build"
     if cmd == "split":
@@ -303,6 +316,7 @@ if __name__ == "__main__":
         print(f"build: synth.js {build_synth()[0]:,} bytes")
         print(f"build: lib2.js {build_library()[0]:,} bytes")
         print(f"build: stand.js {build_stand()[0]:,} bytes")
+        print(f"build: folio-lit.js {build_folio_lit()[0]:,} bytes")
         tj, tt, _ = build_terms()
         bt = build_bandtext()[0]
         print(f"build: terms.js {tj:,} bytes, terms.json {tt:,} bytes")
@@ -312,7 +326,7 @@ if __name__ == "__main__":
         fonts_out(True)
         print(f"build: index.html {len(html.encode()):,} bytes; fonts/ {', '.join(sorted(FONT_FILES)) or 'none'}")
     elif cmd == "check":
-        same = render() == open(PAGE, encoding="utf-8").read() and fonts_out(False) and build_synth(False)[1] and build_terms(False)[2] and build_library(False)[1] and build_stand(False)[1] and build_bandtext(False)[1]
+        same = render() == open(PAGE, encoding="utf-8").read() and fonts_out(False) and build_synth(False)[1] and build_terms(False)[2] and build_folio_lit(False)[1] and build_library(False)[1] and build_stand(False)[1] and build_bandtext(False)[1]
         print("check:", "index.html, fonts/, synth.js, terms, lib2.js, stand.js and bandtext.json match their sources" if same else "index.html, fonts/, synth.js, terms, lib2.js, stand.js or bandtext.json DIFFER from their sources (run build)")
         sys.exit(0 if same else 1)
     else:
