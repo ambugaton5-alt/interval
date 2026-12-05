@@ -224,7 +224,9 @@ with sync_playwright() as p:
         ok(f"night tokens: the octave ring is not whiter than the card's face ({round(hoop, 3)} against {round(face, 3)})", hoop <= face * 1.05, [hoop, face])
         rgb = np.median(np.array([A[int(round(cy + math.sin(t) * rr)), int(round(cx + math.cos(t) * rr))] for t in np.linspace(0, 2 * math.pi, 48, endpoint=False) for rr in np.linspace(0.5 * m["w"] / 2 * k, 0.62 * m["w"] / 2 * k, 3)]), 0)
         ok(f"night tokens: the face is warm, as under the lamp (red over blue {round(rgb[0] - rgb[2], 1)} levels; 12 or more)", rgb[0] - rgb[2] >= 12, rgb.tolist())
-        up = L[int(cy - 0.35 * m["w"] / 2 * k), int(cx - 0.35 * m["w"] / 2 * k)]; dn = L[int(cy + 0.35 * m["w"] / 2 * k), int(cx + 0.35 * m["w"] / 2 * k)]
+        # the face between label and rim (no glyph there), the quarter toward the lamp against the quarter away from it
+        arc = lambda t0: float(np.median([L[int(round(cy + math.sin(t) * rr)), int(round(cx + math.cos(t) * rr))] for t in np.linspace(t0 - 0.6, t0 + 0.6, 24) for rr in np.linspace(0.50 * m["w"] / 2 * k, 0.62 * m["w"] / 2 * k, 3)]))
+        up = arc(math.atan2(-0.78, -0.63)); dn = arc(math.atan2(0.78, 0.63))
         ok(f"night tokens: the face falls off from the lamp's side, gently ({round(_cr(up, dn), 2)}:1; 1.05 to 1.35)", 1.05 <= _cr(up, dn) <= 1.35 and up > dn, [up, dn])
     b.close()
     # Fieldwork's sounding scale note by day is the same card with a lit rim: this check can fail
