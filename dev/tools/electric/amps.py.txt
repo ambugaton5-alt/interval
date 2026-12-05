@@ -1,0 +1,15 @@
+"""Run each archetype's pedal and amp captures once on the true DI (both players), saving the amps' outputs."""
+import sys, numpy as np
+sys.path.insert(0, '/tmp/b'); import rig
+C = rig.C
+AMPS = {'modern-metal': ('metal', C + 'Phillipe P Bug333-Lead-NoDrive-Cab-ESR0,007.nam'),
+        'djent': ('djent', C + 'Phillipe P Bugera6262-Lead-NoDrive-Cab-ESR0,009.nam'),
+        'thrash': ('thrash', C + 'Phillipe P Bug6262-Crunch-NoDrive-Cab-ESR0,004.nam')}
+DI = 0.30
+for name in sys.argv[1:] or AMPS:
+    song, cap = AMPS[name]
+    for side in 'ab':
+        x = np.fromfile('/tmp/b/%s_raw-%s.f32' % (song, side), np.float32).astype(float) * DI
+        y = rig.nam(x, [rig.TS, 1.0, cap], 'amp_' + name + side)
+        np.save('/home/claude/work/tone/amp_%s_%s.npy' % (name, side), np.stack([x[:len(y)], y]).astype(np.float32))
+        print(name, side, 'peak %.2f' % np.abs(y).max(), flush=True)

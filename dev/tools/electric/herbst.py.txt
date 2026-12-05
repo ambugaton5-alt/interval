@@ -1,0 +1,27 @@
+"""Herbst (2017), Metal Music Studies 3(1), Table 2: mean spectral level of isolated guitar tracks from original metal
+records, by band and decade. Our renders measured the same way (mean level across each band's linear-frequency
+bins), shown re the upper bass band, as his ratios are."""
+import sys, subprocess, numpy as np
+from scipy.signal import welch
+SR = 48000
+BANDS = [(60, 120), (120, 250), (250, 1000), (1000, 2000), (2000, 4000), (4000, 6000), (6000, 10000), (10000, 20000)]
+NAMES = ['midbass', 'upbass', 'lowmid', 'mid', 'himid', 'lowhi', 'high', 'air']
+HERBST = {'1990s thrash': [-33.83, -31.38, -43.03, -46.34, -42.69, -55.56, -73.62, -96.70],
+          '2000s death': [-32.95, -30.01, -41.59, -45.66, -42.02, -51.16, -71.88, -100.95],
+          '2010s modern': [-32.05, -31.62, -42.65, -44.59, -45.09, -53.04, -73.85, -105.81]}
+def wav(p):
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, np.float32).reshape(-1, 2).astype(float)
+def herbst(y, mode='db'):
+    if y.ndim > 1: y = y.mean(axis=1)
+    f, p = welch(y, SR, nperseg=8192); out = []
+    for lo, hi in BANDS:
+        m = (f >= lo) & (f < hi)
+        out.append(np.mean(10 * np.log10(p[m] + 1e-30)) if mode == 'db' else 10 * np.log10(np.mean(p[m]) + 1e-30))
+    out = np.array(out); return out - out[1]
+def show(name, v): print('%-16s' % name + ''.join('%8.1f' % d for d in v[:7]))
+if __name__ == '__main__':
+    print('%-16s' % 're upper bass' + ''.join('%8s' % n for n in NAMES[:7]))
+    for k, v in HERBST.items(): show(k, np.array(v) - v[1])
+    for p in sys.argv[1:]:
+        y = wav(p); show(p.split('/')[-1][:16], herbst(y)); show('  (power mean)', herbst(y, 'pow'))

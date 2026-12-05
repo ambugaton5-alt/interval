@@ -1,0 +1,27 @@
+"""Third-octave balance of each stage of the metal rig against today's guitars (pink = flat)."""
+import sys, subprocess, numpy as np
+sys.path.insert(0, '/tmp/b'); import rig
+from scipy.signal import welch
+SR = 48000
+F = [63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500]
+def bands(y):
+    if y.ndim > 1: y = y.mean(axis=1)
+    f, p = welch(y, SR, nperseg=16384); out = []
+    for c in F:
+        m = (f >= c / 2 ** (1 / 6)) & (f < c * 2 ** (1 / 6)); out.append(10 * np.log10(p[m].sum() + 1e-30))
+    out = np.array(out); return out - out[F.index(1000)]   # re 1 kHz third; pink is flat
+def wav(p):
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, np.float32).reshape(-1, 2).astype(float)
+P = rig.PRESETS['modern-metal']
+x = np.fromfile(sys.argv[1] if len(sys.argv) > 1 else '/tmp/b/metal_di-a.f32', np.float32).astype(float) * P['di']
+rows = {}
+rows['DI'] = bands(x)
+ts = rig.nam(x, [rig.TS], 'st_ts'); rows['after TS'] = bands(ts)
+amp = rig.nam(x, [P['chain'][2]], 'st_amp'); rows['6262 alone'] = bands(amp)
+both = rig.nam(x, P['chain'], 'st_both'); rows['TS>6262'] = bands(both)
+rows['new rig'] = bands(wav('/tmp/b/metal_new-gtr.wav')) if len(sys.argv) < 2 else bands(rig.run('modern-metal', sys.argv[1][:-6], '/tmp/b/_st.wav'))
+rows['today'] = bands(wav('/tmp/b/metal_solo.wav'))
+print('%-11s' % 'Hz' + ''.join('%6d' % c if c < 1000 else '%5.1fk' % (c / 1000) for c in F))
+for k, v in rows.items(): print('%-11s' % k + ''.join('%6.1f' % d for d in v))
+

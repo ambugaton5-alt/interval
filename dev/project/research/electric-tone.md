@@ -75,7 +75,41 @@ from the app's after the first bar).
 | Thrash | Tube Screamer > Bugera 6262 crunch with its cabinet; high-pass 100 Hz, gate -30/-36. A boosted JCM900 was tried first and had nothing below 160 Hz |
 
 Clips sent 5 Dec, each today then the new rig, at equal loudness behind one limiter (it acted on 0.01% of samples
-at most): the Metal song with the band, its guitars alone, Djent, Thrash. **Unheard.**
+at most): the Metal song with the band, its guitars alone, Djent, Thrash. Superseded by round 2 (below).
+
+## Round 2: fitted to real records (5 Dec)
+
+Chris on round 1: "needs some serious eq work across the board. It lacks any warmth or depth, low end or mid, and is
+super high, grating and twangy". Measured, he was right on every count, and the biggest cause was a bench fault:
+
+- **Two low cuts in series.** `di.mjs` took its DI from the engine's send to the amp, which is *after* `GTR_PRE`
+  (the app's stand-in for a boost pedal: a one-pole high-pass at 720 Hz). The rig then put a real Tube Screamer
+  capture on top. At the amp's input 100 Hz was 17 dB down. The bench now renders the DI from an engine copy with
+  `GTR_PRE = {}` (`/tmp/b/sets-raw`; README). Any rig that brings its own pedal must take the DI before `GTR_PRE`.
+- **A target from real records instead of taste.** Herbst (2017, *Metal Music Studies* 3(1), Table 2) measured
+  isolated guitar tracks from original metal records, ten per decade, in eight bands. `herbst.py.txt` measures a
+  render the same way (mean level over each band's linear-frequency bins, re 120-250 Hz). Round 1 against the
+  2010s records: 60-120 Hz 7 dB short, 2-4 kHz 3 dB hot, **4-6 kHz 7 dB hot** (the grating). Today's amp: the
+  opposite (2-4 kHz 6 dB dark).
+- **The amp chosen by measurement.** `scan.py.txt` ran every metal-capable amp capture with a cabinet (with and
+  without the Tube Screamer) on the true DI and ranked them by distance from the records before any EQ
+  (`scan-amp-captures.json`). Closest: Bugera 333 lead (a Peavey Triple XXX clone, 6L6) behind the Tube Screamer,
+  2.3 dB RMS; the round 1 choice (6262 lead) was 4.4.
+- **EQ fitted, within what an engineer would do** (`post.py.txt`): seven bands at fixed places, gains fitted to the
+  records by least squares, no boost above 3 kHz, at most +6 dB of low shelf, the 6-10 kHz band weighted down.
+  The records are tuned B to A flat; Interval plays E standard, so 60-120 Hz is aimed 2 to 3 dB under them.
+  Also changed: high-pass 85 Hz 4th order (it cut the low E's fundamental) to 55-65 Hz 2nd order; the chug
+  compressor's attack 4 ms to 10-12 ms so the thump gets through, ratio 3 to 2.
+
+| Archetype | Chain | Fitted EQ (dB) | Against the records |
+|---|---|---|---|
+| Modern metal | TS > Bugera 333 lead with cab | 100 Hz shelf +1.1, 180 -2.7, 1.5k +3.0, 3k -1.7, 5k -5.3 | 2010s: every band within 1.2 dB |
+| Djent | TS > Bugera 6262 lead with cab | 100 Hz shelf +6, 700 -2.4, 3k -4.7, 5k -10, 8k shelf -4.2 | 2010s: within 0.9 dB |
+| Thrash | TS > Bugera 6262 crunch with cab | 100 Hz shelf +6, 1.5k -1.3, 3k +1.9, 5k -10 | 1990s: within 1.9 dB |
+
+Metal guitars alone, round 1 against round 2: spectral centroid 1.6 kHz to 750 Hz; the first 20 ms of each pick's
+brightness 2.8 kHz to 1.7 kHz (the twang). Clips sent 5 Dec (band: today then fitted; guitars alone: round 1 then
+fitted), all at -14 LUFS with no limiting needed. **Unheard.**
 
 ## What stands between this and shipping
 
@@ -95,11 +129,12 @@ at most): the Metal song with the band, its guitars alone, Djent, Thrash. **Unhe
 ## Next, in order
 
 1. Chris's ear on the clips, and his decision on F-033.
-2. If yes: the rig in the app. `blocks/14-fw-amp.js` holds one capture per voice; it becomes a chain per archetype
+2. If yes: the rig in the app (round 2's chains and fitted EQ). `blocks/14-fw-amp.js` holds one capture per voice; it becomes a chain per archetype
    (pedal capture, amp capture, keyed gate, post EQ, low-band control), chosen by the band's style. Guitar-only
    tests and the amp bench gain the new chain. Standard tier: one capture per player, or the pedal baked away.
 3. Recover the cabinet response from the paired captures; then the amp-alone heads (5150 block letter, Mark IV)
    become usable, for prog and classic metal.
 4. Clean and crunch: better DI recordings first (Guitar-TECHS player 2's single notes are already in the relay),
    then the Twin, AC15 and JCM900 rigs.
-5. Lead tones for Call and answer: the same rigs with delay and reverb, measured against F-030.
+5. Drop tunings: the records' low end comes partly from B to A flat; the chug set stops at E2.
+6. Lead tones for Call and answer: the same rigs with delay and reverb, measured against F-030.
