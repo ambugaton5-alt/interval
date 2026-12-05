@@ -2,31 +2,34 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
-## 5 Dec 2026 · Folio v2 step 3, first part: a sounding card is a lamp you can read
+## 5 Dec 2026 · Folio v2 step 3, first part: the canon's light, honed so a sounding card reads
 
-Chris's first complaint, now with a number on it: by day a sounding chord tone was 1.0:1 against a silent one (the
-same black card with an orange rim), 1.17:1 by night. Folio only; Fieldwork is untouched.
+Chris's first complaint, with a number on it: by day a sounding chord tone was the same black card with a thin lit
+rim; the band inside its rim measured 1.0:1 against a silent card's. Folio only; Fieldwork is untouched.
 
-- **The lit face's luminance is set, not left to what the stock passes** (`glassPass`, `heat()` in `GLASS`). Three and
-  a quarter times the silent card's, never dimmer than an ember (0.45 by day, 0.30 by night). A pale card cannot be
-  three times brighter, so its lamp is the same step darker: a deep ember. The colour is one scale of heat: ember,
-  orange, gold, warm white; a dyed card keeps its hue on the way. Hotter over the lamp, denser at the die-cut edge
-  and in the sheet's flocs. It rises with the note and cools back into the card's own colour.
-- **The label on a lit face prints dark**, always: opaque print over a lamp is a silhouette. The dark card "lit
-  through its cuts" (stencil light) is not used in Folio.
-- **By night a silent card is a card under a low lamp** (`folio.css`, set on the shape so ink elsewhere keeps its
-  token): the cream stock comes down to #898781 and the home note's to #D2583C, labels still 4.5:1 or better. That
-  is what lets a sounding card be three times brighter than its neighbours, and it ends the cards glowing on a dark
-  sheet at rest. Interval-coloured cards (`--udf-a`, `--udf-b`) are not yet dimmed.
-- **By day the pool is a close halo** (the lamp's glow on the paper at 0.4 of Fieldwork's on a Folio neck): the face
-  carries the note now, so the paper no longer needs a wash across the strings to say so.
-- Measured (`dev/render/marks_measure.py.txt`, Jam; and `folio`, Fretboard): sounding against silent by day 7.75:1
-  scale note, 3.1 to 3.4:1 home note, 3.21:1 "also fits"; by night 3.25, 3.15 to 3.37, 4.16. Label on a lit face
-  4.67:1 at worst ("also fits" by day), on a silent face 4.64:1 at worst. Fieldwork's 1.0:1 is the test's control.
-- Bytes: +0.8 KB after trimming (the dead transmission uniform and per-card colour of live light v1 went; the
-  Settings note is shorter). Under the ceilings by 11 bytes on the Fretboard.
+Two cuts were tried and withdrawn before this one, neither merged. The first set every lit face's luminance and
+coloured it by heat (black cards went orange, the home note gold): "I prefer the original root note red light
+transmission ... They look too similar to red now". The second made plain cards gold lamps: "Turning them to yellow
+looks particularly gross", and "I much prefer the lit rim and letter for the black tokens, maybe with very subtle
+transmission through the material. Can you hone and polish that design?" So the canon's design stays, and is honed:
+
+- **A black card stays black, lit through its rim and letter** (`GLASS`, the stencil branch, under `LIVE`). The light
+  now blooms from each cut into the stock: gold at a stroke or at the rim, cooling to ember within two or three
+  pixels; a faint ember comes through the face over the lamp, in the sheet's flocs. The rim's own light is amber,
+  not the lamp's pale gold (which read yellow on a thin ring); the letter's heart stays white.
+- **Every other card keeps the light it had**: the home note's red transmission, the pale card's lantern.
+- **By night a silent card of plain stock sits under the low lamp** (`folio.css`, set on the shape so ink elsewhere
+  keeps its token): cream comes down to #898781, labels still 4.5:1 or better. A sounding one is worked from the
+  undimmed stock (`glassPass`), so it is the warm white lantern it was, now against dimmer neighbours.
+- **By day the pool is a close halo** (the glow on the paper at 0.4 of Fieldwork's on a Folio neck).
+- Measured (`folio`, Fretboard, 180 ms into a note). By day, a black scale note: the band inside its rim 3.55:1
+  against the silent card (Fieldwork 1.0:1, the control); its face still black (0.053); its letter 10.2:1 on the
+  face. By night, a cream scale note: 3.49:1 against a silent one (Fieldwork 1.17:1), label 14.3:1, saturation 0.15
+  (not yellow). The home note: hue 12 and 20 degrees, as in Fieldwork.
+- Bytes: +0.5 KB, inside the ceilings (the dead transmission uniform and per-card colour of live light v1 went; the
+  Settings note is shorter).
 - Not done in this part: the gesture work (springs, a morph that turns round), contact shadow and card edge, the
-  pool's measure (the tool's pool and shadow figures are still rough), interval-coloured cards by night.
+  pool's measure, interval-coloured cards by night.
 
 ## 5 Dec 2026 · Folio v2 step 2: one surface. The neck is a strip of the desk's own stock
 

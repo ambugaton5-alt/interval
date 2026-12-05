@@ -43,9 +43,12 @@ The plan he agreed to, in order, each step shown to him side by side before it m
    figures still need work): sounding against silent face, chord tone 1.0:1 by day and 1.17:1 by night, root 1.5:1
    and 1.37:1; label on a lit root 3.2:1 by day. Both looks. By day a lit ink card is the same card with an orange rim.
    **First part done on the branch as `2026-12-05.folio-5`, awaiting Chris's eye** (CHANGELOG "Folio v2 step 3,
-   first part"): the lit face's luminance is set to 3.25 times the silent card's, labels print dark on a lit face,
-   night's silent cards are dimmed, the day pool is a close halo. Left: gestures, contact shadow and card edge, the
-   pool's measure, interval-coloured cards by night.
+   first part"). Read its second paragraph before proposing any new way to light a card: two were tried and thrown
+   out the same morning (set luminances coloured by heat; gold lamps). His taste, in his words: the home note's
+   "original ... red light transmission", "the lit rim and letter for the black tokens, maybe with very subtle
+   transmission", yellow is "particularly gross", and the aim is "a balance of visually legible and informative, and
+   aesthetically pleasing and satisfying". So: hone the canon's physical model, do not replace it; measure the part
+   that carries the signal (for a black card, the band inside its rim), not a whole-face ratio.
 3. **Markers as lit objects**, measured on pixels: lit against unlit face 3:1 for every role by day and by night
    (an ink card shows only a lit rim by day today, in both looks); a tight pool (today's is wide and milky, in both
    looks); contact line plus penumbra; labels 4.5:1 lit; a cut edge and grain on the card.

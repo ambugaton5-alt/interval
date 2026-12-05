@@ -145,9 +145,10 @@ ancestor up to `.iv` paints a background; a neck on a card keeps the card's stoc
 
 ## Lit objects (folio-5)
 
-A sounding card is a lamp, and it must read: 3:1 or better against a silent card of the same kind, label 4.5:1, by
-day and by night (`folio` checks it). The rule that gets there: the lit face's luminance is 3.25 times the silent
-face's, with a floor (0.45 day, 0.30 night); where that would pass 0.95 the lamp is the same ratio darker instead.
-Colour follows heat: ember, orange, gold, warm white, in the stock's own hue if it is dyed. Labels on a lit face
-are dark. By night silent cards sit under the low lamp (dimmed stock), so the ratio is reachable at all. In
-daylight a lamp reads by colour, at night by brightness; a pale card by day therefore lights darker than it rests.
+Folio keeps the canon's light for every card and hones it where it did not read. A black card stays black and is
+lit through its cuts: rim and letter, with a bloom from each cut into the stock (gold cooling to ember) and a faint
+ember through the face. The check is on the part that carries the signal: the band inside the rim, 3:1 or better
+against a silent card by day (`folio`). The home note keeps its red transmission. By night plain silent cards sit
+under the low lamp (dimmed stock in `folio.css`) and a sounding one is worked from the undimmed stock, so the
+lantern is 3:1 or better against its neighbours. No yellow: a rim's light is amber, a lantern's warm white.
+Tried and rejected by Chris on 5 Dec: lit faces at a set luminance coloured by heat; gold lamps for plain stock.

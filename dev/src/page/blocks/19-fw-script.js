@@ -1138,11 +1138,13 @@ if (float(j) < u_n) {
 
 
   // marker glass v2: one sounding card at a time, opaque over the whole card, its label printed from the mask
-  // lit objects v1 (Folio, under LIVE): u_tg carries the label's own ink (xyz, linear) and the lit face's luminance (w; 0: off).
-  // heat(t, hue) is the colour of a lamp of luminance t in a stock's hue: the hue scaled while it fits, then burned (the
-  // strongest channel full, the others rising in turn, blue following green's fourth power, so plain stock goes ember,
-  // orange, gold, warm white and never yellow). The face is that, hotter over the lamp and denser at the die-cut edge and
-  // in the sheet's flocs; it rises with the note (full from a held note's level) and cools back into the card's own colour.
+  // lit objects v2 (Folio, under LIVE, in the stencil branch): a black card stays black and is lit through its cuts, as the
+  // canon has it, honed so it reads by day. The light now blooms from each cut into the stock: gold right at a stroke or at
+  // the rim, cooling to ember within about two pixels (n2: the label's cover on a ring 2.2 px out; the rim's by distance),
+  // and a faint ember comes through the face itself over the lamp, in the sheet's flocs. The rim's own light is amber
+  // (the lamp's pale gold read yellow on a thin ring); the letter's heart stays white. Chris, 5 Dec, after a first cut
+  // turned whole faces orange and then gold: "I much prefer the lit rim and letter for the black tokens, maybe with very
+  // subtle transmission through the material", and "Turning them to yellow looks particularly gross".
   const GLASS = COMMON + `
 uniform vec2 u_res;
 uniform float u_dpr;
@@ -1156,15 +1158,6 @@ uniform vec4 u_Fc;  // the card's own fill (linear)
 uniform vec4 u_Ic;  // the label's ink (linear); w: the face's luminance limit (light label) or floor (dark label)
 uniform vec4 u_K;   // stencil light v1: x half the outline stroke (css px), y 1 = a light outline, z 1 = dark card lit through its cuts, w 1 = outline painted under the fill
 uniform float u_night;
-#ifdef LIVE
-uniform vec4 u_tg;
-vec3 heat(float t, vec3 h){
-vec3 W = vec3(.2126, .7152, .0722), y = h; float l = dot(h, W), a = 1., b = 64.;
-if (t <= l) return h * (t / l);
-for (int i = 0; i < 9; i++) { float k = .5 * (a + b); y = min(h * k, 1.); y.b = max(y.b, y.g * y.g * y.g * y.g); if (dot(y, W) > t) b = k; else a = k; }
-return y;
-}
-#endif
 // light transmission v1: the sheet's formation contrast, how much denser a die-cut edge is, the dye depth of a
 // neutral dark stock, and the hot spot's exposure by day and by night
 const float TR_FLOC = 0.32;
@@ -1321,16 +1314,17 @@ void main(){
     vec3 seen = u_Ic.rgb * mix(1.0, 0.3, dom) + lampC * E * mix(0.7, 1.0, lobe) * 1.7 * mix(0.75, 1.0, heart); // stencil light v1.1
     seen = mix(seen, kn + (1.0 - kn) * (1.0 - exp(-(seen - kn) / (1.0 - kn))), step(kn, seen));
     vec3 body = u_Fc.rgb + vec3(1.0, 0.36, 0.08) * lampC.r * E * mix(0.7, 1.0, lobe) * 1.4 * fr;
+#ifdef LIVE
+float n2 = 0.;
+for (int i = 0; i < 8; i++) n2 += texture2D(u_mask, (pS + 2.2 * vec2(cos(float(i) * .785398), sin(float(i) * .785398))) * u_dpr / u_res).b;
+float br = clamp(u_K.y * exp(-rd / 2.9) - cut, 0., 1.) * step(sdA, 0.), bq = clamp(n2 / 5. - cut, 0., 1.) * step(sdA, 0.);
+vec3 em = vec3(1., .25, .03), go = vec3(1., .6, .15);
+seen *= mix(vec3(1.), vec3(1., .72, .4), ring * (1. - lab));
+body += (mix(em, go, br) * br * (.45 + .7 * br) + mix(em, go, bq) * bq * (.22 + .55 * bq) + em * .07 * lobe * lobe * exp(-1.5 * (thick - 1.))) * E;
+#endif
     lit = mix(body, seen, cut);
     rest = mix(u_Fc.rgb, u_Ic.rgb, cut);
   }
-#ifdef LIVE
-if (u_tg.w > 0.) {
-float w = min(1., (1. - exp(-3.5 * E)) / .93);
-lit = mix(mix(u_Fc.rgb, heat(u_tg.w * mix(1., lobe / .573, .45) * exp(-.45 * (thick - 1.)), mix(Tc / max(pk, 1e-4), vec3(1., .25, .02), neutral)), w), mix(u_tg.rgb, vec3(.004), w), lab);
-rest = mix(u_Fc.rgb, u_tg.rgb, lab);
-}
-#endif
   // marker states v1: the face fades with its light, so the drawn card (its rim, its current state) shows through as it dies
   float hand = smoothstep(0.0, 0.12, E);
   vec3 col = mix(rest, lit, hand);
@@ -1591,7 +1585,7 @@ rest = mix(u_Fc.rgb, u_tg.rgb, lab);
         };
         const prog = (fs, names) => { try { return prog1(head(lite) + fs, names); } catch (e) { if (lite) throw e; console.warn('[interval lit] full shader failed, using lite:', e && e.message); lite = true; return prog1(head(true) + fs, names); } };
         const shared = ['u_res', 'u_dpr', 'u_size', 'u_unit', 'u_mask', 'u_sdf', 'u_L', 'u_T', 'u_C', 'u_G', 'u_F', 'u_glow', 'u_amb', 'u_n', 'u_occl', 'u_nlift'];
-        P = { glass: (() => { try { return prog1(head(false) + GLASS, ['u_res', 'u_dpr', 'u_unit', 'u_mask', 'u_paper', 'u_P', 'u_S', 'u_Gc', 'u_Fc', 'u_Ic', 'u_K', 'u_night', 'u_tg']); } catch (e) { console.warn('[interval lit] glass off:', e && e.message); return null; } })(), pre: prog1(PRE, ['u_dpr']), under: prog(UNDER, shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_R', 'u_RC', 'u_rn', 'u_ink', 'u_D', 'u_Dd', 'u_sun', 'u_live', 'u_vp', 'u_expo', 'u_vnight'])), over: prog(OVER, shared.concat(['u_mode', 'u_onight', 'u_route', 'u_paper'])) };
+        P = { glass: (() => { try { return prog1(head(false) + GLASS, ['u_res', 'u_dpr', 'u_unit', 'u_mask', 'u_paper', 'u_P', 'u_S', 'u_Gc', 'u_Fc', 'u_Ic', 'u_K', 'u_night']); } catch (e) { console.warn('[interval lit] glass off:', e && e.message); return null; } })(), pre: prog1(PRE, ['u_dpr']), under: prog(UNDER, shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_R', 'u_RC', 'u_rn', 'u_ink', 'u_D', 'u_Dd', 'u_sun', 'u_live', 'u_vp', 'u_expo', 'u_vnight'])), over: prog(OVER, shared.concat(['u_mode', 'u_onight', 'u_route', 'u_paper'])) };
         const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
         gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -1749,12 +1743,14 @@ rest = mix(u_Fc.rgb, u_tg.rgb, lab);
       gl.enable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0);
       const W3 = [0.2126, 0.7152, 0.0722];
       for (const a of faces) {
-        const k = a.k, sw = a.swell || 1, gc = glassOf(k.fill, s.night);
+        // lit objects v2 (Folio): by night a silent card of plain stock is drawn dimmed, under the low lamp (folio.css, #898781
+        // for #EEEAE1). Its own lamp lights the stock it is made of, so the lit face is worked from the undimmed colour.
+        const k = a.k, sw = a.swell || 1, mxF = Math.max(k.fill[0], k.fill[1], k.fill[2]), gc = glassOf(FOLIO && s.night && mxF > 120 && mxF < 150 && mxF - Math.min(k.fill[0], k.fill[1], k.fill[2]) < 12 ? k.fill.map((v) => Math.round(v * 1.737)) : k.fill, s.night);
         const r = k.M * 1.3 * sw + (k.sw || 0) + 3;
         const bx = Math.max(0, Math.floor((k.x - r) * d)), by = Math.max(0, Math.floor((k.y - r) * d));
         const bw = Math.min(s.cw, Math.ceil((k.x + r) * d)) - bx, bh = Math.min(s.ch, Math.ceil((k.y + r) * d)) - by;
         if (bw <= 0 || bh <= 0) continue;
-        const ink = (k.ink || (s.night ? [236, 229, 214] : [29, 36, 51])).map((v) => Math.pow(v / 255, 2.2)), ink0 = ink.slice();
+        const ink = (k.ink || (s.night ? [236, 229, 214] : [29, 36, 51])).map((v) => Math.pow(v / 255, 2.2));
         let inkL = ink[0] * W3[0] + ink[1] * W3[1] + ink[2] * W3[2], light = inkL > 0.35;
         // a light label on a card that is itself light (a sounding quiet card turns amber) would be outshone:
         // opaque print over a lamp reads as a silhouette, so it prints dark instead of dimming the light
@@ -1762,26 +1758,14 @@ rest = mix(u_Fc.rgb, u_tg.rgb, lab);
         if (light && fillL > 0.2) { ink[0] = 0.026; ink[1] = 0.019; ink[2] = 0.012; inkL = 0.02; light = false; }
         // 3:1 for bold labels: a light label caps the face's luminance, a dark one floors it
         let lim = light ? Math.max(0.12, (inkL + 0.05) / 3.0 - 0.05) : Math.min(0.6, (inkL + 0.05) * 3.4 - 0.05);
-        // lit objects v1 (Folio): a sounding card is a lamp, read against a silent one at 3:1 or better whatever its
-        // stock, with its label printed dark at 4.5:1. The face's luminance is set, not left to what the stock passes:
-        // three and a quarter times the silent card's (never dimmer than an ember: 0.45 by day, 0.30 by night); a pale
-        // card cannot be that much brighter, so its lamp is the same step darker, a deep ember. heat() gives the
-        // colour: ember, orange, gold, then warm white as it burns; a coloured card keeps its dye's hue on the way.
-        let tgt = 0;
-        if (FOLIO) {
-          const sl = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)), Ls = k.fill.reduce((t, v, q) => t + sl(v / 255) * W3[q], 0), up = 3.25 * (Ls + 0.05) - 0.05;
-          tgt = up <= 0.95 ? Math.max(up, s.night ? 0.30 : 0.45) : Math.max(0.2, (Ls + 0.05) / 3.25 - 0.05);
-          light = false; lim = 0;
-        }
         gl.uniform4f(u.u_P, k.x * s.unit, (s.H - k.y) * s.unit, a.I, sw);
         gl.uniform4f(u.u_S, k.type, k.M / s.mMed, (k.sw || 0) / 2 + 0.6, light ? 1 : 0);
-        if (u.u_tg) gl.uniform4f(u.u_tg, ink0[0], ink0[1], ink0[2], tgt);
         gl.uniform4f(u.u_Gc, gc.c[0], gc.c[1], gc.c[2], gc.pass);
         gl.uniform4f(u.u_Fc, gc.lin[0], gc.lin[1], gc.lin[2], 0);
-        gl.uniform4f(u.u_Ic, ink[0], ink[1], ink[2], light ? lim : (tgt ? 0 : Math.min(0.6, (inkL + 0.05) * 3.4 - 0.05)));
+        gl.uniform4f(u.u_Ic, ink[0], ink[1], ink[2], light ? lim : Math.min(0.6, (inkL + 0.05) * 3.4 - 0.05));
         // stencil light v1: a dark plain card with a light label is opaque and lit through its cuts (label, light outline)
         const fl = gc.lin, fMx = Math.max(fl[0], fl[1], fl[2]), fMn = Math.min(fl[0], fl[1], fl[2]);
-        const stencil = !tgt && light && fMx < 0.08 && (fMx - fMn) / (fMx + 0.02) < 0.3;
+        const stencil = light && fMx < 0.08 && (fMx - fMn) / (fMx + 0.02) < 0.3;
         const skL = k.skc ? k.skc.map((v) => Math.pow(v / 255, 2.2)).reduce((t, v, q) => t + v * W3[q], 0) : 0;
         gl.uniform4f(u.u_K, (k.sw || 0) / 2, skL > 0.35 && (k.sw || 0) > 0.3 ? 1 : 0, stencil ? 1 : 0, k.po ? 1 : 0);
         gl.scissor(bx, s.ch - by - bh, bw, bh); gl.clear(gl.COLOR_BUFFER_BIT);
