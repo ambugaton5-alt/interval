@@ -154,8 +154,11 @@ export and arranger from any built copy). They need GuitarSet's `annotation`, `a
 ## The plan's step 4, begun: the hand outside the band
 
 `IntervalBand.strum` (changelog, 5 Dec). Chords tapped in the shell, on a chord chart and in Practice are strummed
-by the same hand: own strings, measured sweep, one recorded dynamic. Still to do for step 4: lesson demos that ask
-for a style and an energy instead of playing their own notes, and its gate (one heavy and one acoustic lesson, heard).
+by the same hand: own strings, measured sweep, one recorded dynamic. Lesson examples too: a strum the score writes
+out note by note is found and played as one stroke with the lesson's fingering, and single notes play on their own
+string. Still to do for step 4: examples that ask the band for a style and an energy instead of carrying a score;
+the heavy half of its gate (it needs the high-gain hand, which is the plan's step 5). The acoustic half of the gate
+is the Drunken Sailor verse (clip sent 5 Dec).
 
 ## What to build next
 

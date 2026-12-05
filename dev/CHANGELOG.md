@@ -40,6 +40,15 @@ Decisions ADR-044 and ADR-045.
   (`Clock.strum` in `play.js`). Each falls back to what it did when the recorded guitar is not ready. A bass and a
   banjo keep their single-note voices. New `dev/tests/hand_live.py.txt`; `practice_chords` and `reading_tools`
   listened for single notes and now hear a strum too.
+- **Lesson examples** (second commit). The 208 examples hold 15,585 notes, every strum written out note by note:
+  1,938 rolled 0.012 of a beat apart (10 ms a string at 72 bpm) and 283 chords with every note at one instant. They
+  went to six rotating slots, so in the Drunken Sailor verse the low E of an E minor chord played from the A string's
+  recording and the high E from the low E string's. Now `playScore` (`blocks/16-module.js`) finds each written-out
+  strum (three or more notes on neighbouring strings within 0.05 of a beat, or notes at one instant) and gives it
+  to `IntervalBand.strum` with the lesson's own fingering (`strings`); its lights and steps stay where the score
+  put them. A single note names its string (`note(..., { str })`) and plays that string's recording. A stroke
+  across part of a chord no longer stops the rest: a string is stopped only when its note does not belong to the
+  new chord (`strumRing`). Lesson strums are set to the loudness they had (0.55). New `dev/tests/hand_lesson.py.txt`.
 - **Measured** (same eight test bars): the chord has fallen 25 dB by 400 ms after a downstroke (release 7, the
   real recording 17, GuitarSet's median before the next stroke 21); no stroke mixes dynamics; 4.2 strings a stroke
   where the release played 4.7. Level: a strummed guitar is 0.4 dB louder in a band mix.
@@ -47,12 +56,12 @@ Decisions ADR-044 and ADR-045.
   `heavy_mix`, `band_moments`, `partner_moments`, `band_riffs`, `band_text`, `band_polish`, `band_watch`,
   `real_phrases`, `studio_mix`, `pick_bass`, `sax`, `lead_takes`, `kits_level`, `rooms_level`, `practice_chords`,
   `leave_release`, `trust`, `trust_engine`, `store`, `first_view`, `lick_trial`, `jazz_data`, `smoke`,
-  `budget_bytes`, `hand_live`, `reading_tools`, `terms`, `press`, `haptics`. `quality` fails one check in the session's sandbox on this branch and on `main` alike (the
+  `budget_bytes`, `hand_live`, `hand_lesson`, `reading_tools`, `terms`, `press`, `haptics`. `quality` fails one check in the session's sandbox on this branch and on `main` alike (the
   captured-amp export). The rest of the fast tier (interface tests) was not run here: run CI's full tier on the
   branch before merging.
-- **Bytes.** First-load ceilings up 6 KB (ADR-045).
-- **Not done.** Lesson demos still play their own notes (they do not yet ask for a style and an energy); the
-  chord-shape roll in `Rr` (`blocks/16-module.js`) is as it was. The interface tests of the fast tier were not
+- **Bytes.** First-load ceilings up 8 KB (ADR-045).
+- **Not done.** Lesson examples are still scores (they do not yet ask the band for a style and an energy), and a
+  heavy lesson waits for the high-gain hand; the chord-shape roll in `Rr` (`blocks/16-module.js`) is as it was. The interface tests of the fast tier were not
   finished in the session's sandbox (they time out there). Engine items from the research record: a slower release for a string let go, neighbouring-fret
   takes, a real unpitched stroke. **Unheard** in the app; Chris has clips from this build.
 

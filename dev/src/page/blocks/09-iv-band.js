@@ -5545,7 +5545,7 @@ function frameIn(delay) {
 }
 const feelScheduled = (f, midi, vel, inst) => { try { const F = window.IntervalFeel; if (F && F.noteScheduled) F.noteScheduled({ ctx: transport.ctx, frame: f, sr: transport.sr, midi, vel, inst }); } catch {} };
 /** A plucked note `delay` seconds from now. Returns false when the engine isn't ready (Interval then uses its own synth). */
-function note(midi, delay = 0, { vel = 0.7, dur = 1.6 } = {}) {
+function note(midi, delay = 0, { vel = 0.7, dur = 1.6, str = null } = {}) {
   if (!primeVoice() || !transport.ctx || transport.ctx.state !== 'running') return false;
   // the instrument in the player's hands chooses the voice: a bass sounds the recorded bass
   let I = null; try { I = window.IntervalInstruments && window.IntervalInstruments.current(); } catch {}
@@ -5556,8 +5556,10 @@ function note(midi, delay = 0, { vel = 0.7, dur = 1.6 } = {}) {
     return true;
   }
   { const want = singleVoice(); if (voiceWas === null) voiceWas = want; if (want !== voiceWas && !transport.playing) { voiceWas = want; try { const vs = voiceSong(); transport.configure(vs); ensureSounds(vs.band).then(() => { if (!transport.playing) transport.configure(voiceSong()); }, () => {}); } catch {} } }
-  const s = slot++ % 6; lastSlotUsed = s;
-  const f = frameIn(delay), n = Math.max(28, Math.min(96, midi));
+  // the hand v1: a caller that knows which string plays the note names it (a lesson's example does): the note is that
+  // string's recording and stops what the string was sounding. Otherwise six slots in turn, as before.
+  const s = Number.isInteger(str) && str >= 0 && str < 6 ? str : slot++ % 6; lastSlotUsed = s;
+  const f = frameIn(delay), n = Math.max(28, Math.min(96, midi)); strumRing[s] = ((n % 12) + 12) % 12;
   // a banjo's head damps fast: the recorded acoustic, choked a little, until a free banjo set is in the pack
   if (I && I.family === 'banjo') { transport.post({ type: 'events', gen: transport.gen, list: [{ inst: 'gtr', k: 'pluck', s, n, v: Math.min(1, vel * 1.15), mute: 0.32, f }] }); feelScheduled(f, n, vel, 'gtr'); return true; }
   transport.post({ type: 'events', gen: transport.gen, list: [{ inst: 'gtr', k: 'pluck', s, n, v: Math.min(1, vel * 1.1), mute: 0, f }] });
@@ -5569,8 +5571,12 @@ function note(midi, delay = 0, { vel = 0.7, dur = 1.6 } = {}) {
  *  re-strikes the same strings), the sweep runs at a player's speed in the direction asked, every string comes from one
  *  recorded dynamic, and strings the chord does not use are stopped. `roll` of 30 ms or more a string is a deliberate
  *  slow roll and is kept. Returns false when the engine isn't ready (callers then do as they did). */
-function strumChord(midis, delay = 0, { vel = 0.7, down = true, dur = 1.6, roll = 0 } = {}) {
-  const notes = [].concat(midis).filter((m) => Number.isFinite(m)).sort((a, b) => a - b);
+const strumRing = [null, null, null, null, null, null]; // the pitch class each string was last given (by a strum or a named-string note)
+function strumChord(midis, delay = 0, { vel = 0.7, down = true, dur = 1.6, roll = 0, strings = null } = {}) {
+  // `strings`: each note's string (0 the lowest), when the caller knows the fingering; the notes are then taken low string to high
+  const named = Array.isArray(strings) && strings.length === [].concat(midis).length && new Set(strings).size === strings.length && strings.every((x) => Number.isInteger(x) && x >= 0 && x < 6)
+    ? [].concat(midis).map((m, i) => [m, strings[i]]).filter((p) => Number.isFinite(p[0])).sort((a, b) => a[1] - b[1]) : null;
+  const notes = named ? named.map((p) => p[0]) : [].concat(midis).filter((m) => Number.isFinite(m)).sort((a, b) => a - b);
   if (notes.length < 2) return notes.length ? note(notes[0], delay, { vel, dur }) : false;
   if (!primeVoice() || !transport.ctx || transport.ctx.state !== 'running') return false;
   let I = null; try { I = window.IntervalInstruments && window.IntervalInstruments.current(); } catch {}
@@ -5579,8 +5585,8 @@ function strumChord(midis, delay = 0, { vel = 0.7, down = true, dur = 1.6, roll 
   { const want = singleVoice(); if (voiceWas === null) voiceWas = want; if (want !== voiceWas && !transport.playing) { voiceWas = want; try { const vs = voiceSong(); transport.configure(vs); ensureSounds(vs.band).then(() => { if (!transport.playing) transport.configure(voiceSong()); }, () => {}); } catch {} } }
   // each note's string: low to high across the strings, in the lowest position that can hold the chord
   const open = I && I.strings === 6 && Array.isArray(I.midi) ? I.midi.map((m) => m + (I.capo || 0)) : null;
-  let str = null;
-  if (open && notes.length <= 6) { let best = 1e9; for (let mask = 0; mask < 64; mask++) { const set = []; for (let k = 0; k < 6; k++) if (mask & (1 << k)) set.push(k); if (set.length !== notes.length) continue;
+  let str = named ? named.map((p) => p[1]) : null;
+  if (!str && open && notes.length <= 6) { let best = 1e9; for (let mask = 0; mask < 64; mask++) { const set = []; for (let k = 0; k < 6; k++) if (mask & (1 << k)) set.push(k); if (set.length !== notes.length) continue;
     let cost = 0; for (let i = 0; i < set.length && cost < 1e8; i++) { const fr = notes[i] - open[set[i]]; cost = fr < 0 || fr > 22 ? 1e9 : cost + fr; } if (cost < best) { best = cost; str = set; } } }
   if (!str) str = notes.map((m, i) => Math.min(5, Math.max(0, 6 - notes.length) + i));
   const d = down ? 'D' : 'U', n = notes.length, v0 = Math.max(0.05, Math.min(1, vel * 1.1)), H = __mods.arranger.hand;
@@ -5588,9 +5594,12 @@ function strumChord(midis, delay = 0, { vel = 0.7, down = true, dur = 1.6, roll 
   const sw = H.sweep(d, n, gap, 27 * Math.log10(Math.max(0.2, v0) / 0.7), null), offs = roll >= 0.03 ? notes.map((_, j) => j * gap) : sw.offs;
   const span = offs[n - 1], t0 = roll >= 0.03 ? delay : Math.max(0, delay - span / 2); // the middle of the sweep on the moment asked, when there is time
   const list = [], used = new Set(str), f0 = frameIn(t0);
-  for (let s = 0; s < 6; s++) if (!used.has(s)) list.push({ inst: 'gtr', k: 'damp', s, fast: true, f: f0 });
+  // a string this stroke leaves alone is stopped only when what it is sounding does not belong to the new chord: a
+  // stroke across part of a chord leaves the rest of it ringing
+  const pcs = new Set(notes.map((m) => ((m % 12) + 12) % 12));
+  for (let s = 0; s < 6; s++) if (!used.has(s) && strumRing[s] != null && !pcs.has(strumRing[s])) { list.push({ inst: 'gtr', k: 'damp', s, fast: true, f: f0 }); strumRing[s] = null; }
   for (let j = 0; j < n; j++) { const i = down ? j : n - 1 - j, m = Math.max(28, Math.min(96, notes[i])), f = frameIn(t0 + offs[j]), v = Math.max(0.05, Math.min(1, v0 * Math.pow(10, sw.dbs[j] / 27)));
-    list.push({ inst: 'gtr', k: 'pluck', s: str[i], n: m, v, lv: v0, mute: 0, f }); feelScheduled(f, m, vel, 'gtr'); lastSlotUsed = str[i]; }
+    list.push({ inst: 'gtr', k: 'pluck', s: str[i], n: m, v, lv: v0, mute: 0, f }); feelScheduled(f, m, vel, 'gtr'); lastSlotUsed = str[i]; strumRing[str[i]] = ((m % 12) + 12) % 12; }
   transport.post({ type: 'events', gen: transport.gen, list });
   return true;
 }

@@ -766,8 +766,8 @@ function To(t) {
     let k = e.createGain();
     return (k.connect(n), k);
   }
-  function u(k, T, C, { dur: L = 1.6, vel: _ = 0.8 } = {}) {
-    if (window.IntervalBand?.note(T, C - e.currentTime, { vel: _, dur: L })) return;
+  function u(k, T, C, { dur: L = 1.6, vel: _ = 0.8, str: Sx = null } = {}) {
+    if (window.IntervalBand?.note(T, C - e.currentTime, { vel: _, dur: L, str: Sx })) return;
     let q = e.createBufferSource();
     q.buffer = f(T);
     let ee = e.createGain();
@@ -929,12 +929,44 @@ function To(t) {
       for (let J = 0; J < _; J++) y(V, J === 0 ? "accent" : "click", Ee + J * ce, 0.7);
       let U = Ee + _ * ce,
         re = U;
+      // the hand v1: a strum a score writes out note by note (three or more notes on neighbouring strings, a few
+      // hundredths of a beat apart, or notes at one instant) is one stroke of the band's guitarist's hand. Its lights
+      // and steps stay where the score put them; only the sound is the hand's. A note that names its string plays there.
+      let Hs = new Map();
+      {
+        let run = [], dir = 0;
+        const shut = () => {
+          const inst = run.length > 1 && run.every((J) => J.at === run[0].at);
+          if ((run.length >= 3 || inst) && new Set(run.map((J) => J.str)).size === run.length)
+            Hs.set(run[0], { all: run, down: inst ? !0 : dir >= 0 });
+          ((run = []), (dir = 0));
+        };
+        for (let J of k) {
+          const ok = J.midi !== void 0 && !J.midis && !J.drum && Number.isInteger(J.str);
+          if (!ok) { shut(); continue; }
+          if (run.length) {
+            const P = run[run.length - 1], gap = J.at - P.at, d = Math.sign(J.str - P.str);
+            if (gap < 0 || gap > 0.05 || d === 0 || (gap > 0 && dir !== 0 && d !== dir) || (gap === 0 && run.some((X) => X.at !== J.at)) || (gap > 0 && run.length > 1 && run.every((X) => X.at === run[0].at))) shut();
+            else if (gap > 0 && dir === 0) dir = d;
+          }
+          run.push(J);
+        }
+        shut();
+      }
+      let Hin = new Set();
+      for (let [J0, H] of Hs) {
+        const P0 = U + J0.at * ce, dur = Math.max(...H.all.map((J) => Math.max(0.25, (J.len ?? 1) * ce * 1.1)));
+        if (window.IntervalBand?.strum?.(H.all.map((J) => J.midi), P0 - e.currentTime, { vel: 0.55, down: H.down, dur, strings: H.all.map((J) => J.str) }))  // 0.55: as loud as the same strum was note by note (measured on the Drunken Sailor verse)
+          for (let J of H.all) Hin.add(J);
+      }
       for (let J of k) {
         let Pe = U + J.at * ce,
           Ie = Math.max(0.25, (J.len ?? 1) * ce * 1.1);
-        (J.midis
+        (Hin.has(J)
+          ? 0
+          : J.midis
           ? m(V, J.midis, Pe, { dur: Ie })
-          : J.midi !== void 0 && u(V, J.midi, Pe, { dur: Ie, vel: J.vel ?? 0.8 }),
+          : J.midi !== void 0 && u(V, J.midi, Pe, { dur: Ie, vel: J.vel ?? 0.8, str: J.str }),
           (J.midis || J.midi !== void 0) &&
             x(Pe, () =>
               globalThis.dispatchEvent?.(
@@ -12380,6 +12412,7 @@ function co(t, e, { title: n } = {}) {
         at: C.at,
         len: C.length ?? 0.8,
         id: C.contact ? `${x - C.contact.string}:${C.contact.fret}` : null,
+        str: C.contact ? Math.max(0, Math.min(5, 6 - C.contact.string)) : null,
       }));
     ((pl = !0),
       e.audio.playScore(T, {
