@@ -1501,6 +1501,8 @@ class BandProcessor extends BaseProcessor {
     this.pianoVoices = Array.from({ length: 28 }, () => new PianoVoice());
     this.sampleVoices = Array.from({ length: 64 }, () => new SampleVoice());
     this.clicks = Array.from({ length: 4 }, () => new ClickVoice());
+    // rhythm engine v1 (phase 1): the click's recorded voices (kits/click: woodblock, claves) or a lane of the kit, dry
+    this.clickKit = Array.from({ length: 6 }, () => new KitVoice());
     this.squeaks = Array.from({ length: 3 }, () => new SqueakVoice());
     this.kitVoices = Array.from({ length: 40 }, () => new KitVoice());
     this.kits = {}; // recorded kits by id
@@ -1514,7 +1516,7 @@ class BandProcessor extends BaseProcessor {
     this.zones = {}; // inst → zones (imported sample packs)
     this.rr = {};
     const B = () => new Float32Array(BLOCK);
-    this.bus = { gtr: B(), gtr2: B(), bass: B(), drL: B(), drR: B(), kL: B(), kR: B(), click: B(), sL: B(), sR: B(), sbL: B(), sbR: B(), sgL: B(), sgR: B(), igL: B(), igR: B() };
+    this.bus = { gtr: B(), gtr2: B(), bass: B(), drL: B(), drR: B(), kL: B(), kR: B(), click: B(), cL: B(), cR: B(), sL: B(), sR: B(), sbL: B(), sbR: B(), sgL: B(), sgR: B(), igL: B(), igR: B() };
     this.mL = B(); this.mR = B(); this.revL = B(); this.revR = B(); this.wL = B(); this.wR = B(); this.zL = B(); this.extRev = []; this.fdnTail = 0;
     // the synth engine: a part each for the keys, the bass and the synth player (each with its own effects), and the
     // drum machine, which plays into the drum bus; made when synth.js has loaded and a sound first needs them
@@ -1706,6 +1708,31 @@ class BandProcessor extends BaseProcessor {
     if (same >= ('RBCO'.includes(p) ? 3 : 2) && oldest) oldest.chokeNow(25);
     const kv = this.alloc(this.kitVoices);
     kv.start(rk, z, gain, p);
+    return true;
+  }
+
+  /** rhythm engine v1: a click in a recorded voice. `voice` W (woodblock) or V (claves) plays kits/click, its accent
+   *  the higher block or pair; any other letter is that lane of the band's own kit (X: its side stick), an accent
+   *  struck harder. Dry, on the click's own fader, whether the drums are on or not. False when it has no recording
+   *  (the synthesized tick plays instead, so a click is never silent). */
+  playClick(e) {
+    const own = e.voice === 'W' || e.voice === 'V';
+    const rk = own ? this.kits.click : this.kits[this.voices.kit];
+    if (!rk) return false;
+    const key = e.accent && rk.byLane[e.voice + '!'] ? e.voice + '!' : e.voice;
+    const list = rk.byLane[key];
+    if (!list || !list.length) return false;
+    const v = clamp((e.v ?? 0.8) * (e.accent && key === e.voice && !own ? 1.25 : 1), 0.02, 1);
+    let best = 0;
+    for (let i = 1; i < list.length; i++) if (Math.abs(list[i].v - v) < Math.abs(list[best].v - v)) best = i;
+    let pick = best;
+    if (list.length > 1 && this.lastKitZone['click:' + key] === list[best]) pick = best + 1 < list.length ? best + 1 : best - 1;
+    const z = list[pick];
+    this.lastKitZone['click:' + key] = z;
+    // a kit's lane is levelled for the drum bus; the click's own takes for the click (make_click.py)
+    const gain = clamp(Math.pow(v / Math.max(0.02, z.v), 1.35), 0.3, 2.2) * (own ? 1 : 0.55);
+    const kv = this.alloc(this.clickKit);
+    kv.start(rk, z, gain, 'click');
     return true;
   }
 
@@ -1939,6 +1966,7 @@ class BandProcessor extends BaseProcessor {
         break;
       }
       case 'click': {
+        if (e.voice && this.playClick(e)) break;
         const v = this.alloc(this.clicks);
         v.start(!!e.accent, e.v ?? 0.8);
         break;
@@ -1961,6 +1989,7 @@ class BandProcessor extends BaseProcessor {
       else s.render(bus.sgL, bus.sgR, a, b);
     }
     for (const c of this.clicks) if (c.active) c.render(bus.click, a, b);
+    for (const c of this.clickKit) if (c.active) c.render(bus.cL, bus.cR, a, b);
     for (const q of this.squeaks) if (q.active) q.render(q.target === 'gtr2' ? bus.gtr2 : bus.gtr, a, b, rng);
     for (const k of this.kitVoices) if (k.active) k.render(bus.sL, bus.sR, a, b);
     for (const v of this.instVoices) if (v.active) {
@@ -2208,7 +2237,7 @@ class BandProcessor extends BaseProcessor {
 
     // click stays dry and is added after the room
     const cv = this.smooth('click', mix.click.vol);
-    for (let i = 0; i < n; i++) { this.mL[i] += bus.click[i] * cv; this.mR[i] += bus.click[i] * cv; }
+    for (let i = 0; i < n; i++) { this.mL[i] += (bus.click[i] + bus.cL[i]) * cv; this.mR[i] += (bus.click[i] + bus.cR[i]) * cv; }
 
     // master: glue, tone tilt, tape saturation, then the limiter
     this.busComp.process(this.mL, this.mR, n, mix.glue ?? 1);

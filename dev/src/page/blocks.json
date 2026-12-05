@@ -30,6 +30,11 @@
   "mode": "minify-js"
  },
  {
+  "name": "67-iv-rhythm-hook.js",
+  "tag": "script",
+  "mode": "minify-js"
+ },
+ {
   "name": "05-iv-instruments.js",
   "tag": "script",
   "mode": "minify-js"

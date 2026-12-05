@@ -1721,6 +1721,11 @@ function fit(p, n) {
 }
 
 /** Swing warp of a position within the beat (0..1). */
+/** rhythm engine v1: the rhythm engine's switch (blocks/67-iv-rhythm-hook.js), read where the band arranges. */
+function rhythmOn() { try { return !!(typeof window !== 'undefined' && window.IntervalRhythm && window.IntervalRhythm.on); } catch (e) { return false; } }
+/** The swing ratio (long to short) jazz drummers' ride plays at a tempo, falling from 3.5:1 at 100 bpm to 1:1 at 320
+ *  (Friberg & Sundström 2002), held between; comping keeps 75% of it in the log. groove.js `swingRatio` is the same. */
+function swingCurve(bpm, role = 'ride') { const ride = Math.max(1, Math.min(3.5, 3.5 - (2.5 * (bpm - 100)) / 220)); return Math.exp(Math.log(ride) * (role === 'comp' ? 0.75 : role === 'lead' ? 0.55 : 1)); }
 function swingWarp(x, amount, unit) {
   if (!amount) return x;
   const warp = (y, m) => (y <= 0.5 ? (y / 0.5) * m : m + ((y - 0.5) / 0.5) * (1 - m));
@@ -1759,7 +1764,7 @@ function beatBar(beat, barIndex, steps, fillBar, seed) {
         else if (x.f === 'nofill' && fillBar) c = '.';
         else if (x.e > 1 && Math.floor(gs / len) % x.e !== x.e - 1) c = '.';
         else if (x.c != null && x.c < 100 && rnd() * 100 >= x.c) c = '.';
-        if (c !== '.' && (x.r > 1 || x.n)) outExt[lane + ':' + st] = { r: x.r, n: x.n };
+        if (c !== '.' && (x.r > 1 || x.n || x.t > 1 || x.fl)) outExt[lane + ':' + st] = { r: x.r, n: x.n, t: x.t, fl: x.fl };
       }
       out += c;
     }
@@ -1855,23 +1860,43 @@ function arrange(song, opts = {}) {
   const human = song.feel === 'tight' ? 0 : song.feel === 'loose' ? 1.8 : 1;
   const band = song.band;
   const seed = song.seed >>> 0 || 1;
+  // rhythm engine v1 (phase 5): feel is a layer, measured or none. With the engine on, the players' random drift and
+  // jitter go (fixed random displacement lowered groove ratings: Senn et al. 2016, 2017); their written laid-back
+  // backbeat stays, and loudness keeps its small variation. A measured template (groove.js, feel.json) replaces this.
+  const RHY = rhythmOn(), tm = RHY ? 0 : 1;
   const feel = {
-    drums: new Feel(seed * 7 + 1, human, 3, 2.2),
-    bass: new Feel(seed * 7 + 2, human, 2, 2.5),
-    gtr: new Feel(seed * 7 + 3, human, 4, 3.5),
-    gtr2: new Feel(seed * 7 + 4, human, 4, 3.5),
-    keys: new Feel(seed * 7 + 5, human, 4, 3),
-    synth: new Feel(seed * 7 + 6, human * 0.35, 2, 1.5), // sequenced: tighter than the players
+    drums: new Feel(seed * 7 + 1, human, 3 * tm, 2.2 * tm),
+    bass: new Feel(seed * 7 + 2, human, 2 * tm, 2.5 * tm),
+    gtr: new Feel(seed * 7 + 3, human, 4 * tm, 3.5 * tm),
+    gtr2: new Feel(seed * 7 + 4, human, 4 * tm, 3.5 * tm),
+    keys: new Feel(seed * 7 + 5, human, 4 * tm, 3 * tm),
+    synth: new Feel(seed * 7 + 6, human * 0.35, 2 * tm, 1.5 * tm), // sequenced: tighter than the players
   };
+  // rhythm engine v1 (phase 5): swing follows the tempo, as drummers' does (Friberg & Sundström 2002): a style written
+  // in triplets in 4/4 or 3/4 (jazz's ride on the "let") swings at the ride's measured ratio for this tempo, and the
+  // comping players at less of it; a style whose eighths swing by an amount keeps that amount at its own tempo and
+  // follows the curve away from it. Sixteenth swing (MPC) is a machine's and stays as written.
+  const curveOn = RHY && !!song.tempo;
+  const tripSwing = curveOn && sub === 3 && ['4/4', '3/4'].includes(song.meter || '4/4');
+  const tripShare = { ride: 0, comp: 0 };
+  if (tripSwing) for (const r of ['ride', 'comp']) { const x = swingCurve(song.tempo, r); tripShare[r] = x / (1 + x); }
+  const swingAt = (role) => {
+    if (!(RHY && swing > 0 && swingUnit === 8 && song.tempo && style.tempo)) return swing;
+    const home = Math.log(swingCurve(style.tempo, 'ride')), here = Math.log(swingCurve(song.tempo, role));
+    const r0 = (0.5 + swing / 6) / (0.5 - swing / 6), r = home > 1e-6 ? Math.exp(Math.log(r0) * (here / home)) : r0;
+    return Math.max(0, Math.min(1.5, (r / (1 + r) - 0.5) * 6));
+  };
+  const swingRole = { ride: swingAt('ride'), comp: swingAt('comp') };
   const events = [];
   const marks = [];
   const push = (e) => events.push(e);
   const countIn = opts.countIn || 0;
   const t0 = countIn * barSec;
-  const stepTime = (barStart, step) => {
+  const stepTime = (barStart, step, role = 'comp') => {
     const beat = Math.floor(step / sub);
     const frac = (step % sub) / sub;
-    const w = sub === 4 ? swingWarp(frac, swing, swingUnit) : frac;
+    let w = sub === 4 ? swingWarp(frac, RHY ? swingRole[role] : swing, swingUnit) : frac;
+    if (tripSwing) { const k = step % 3, m = tripShare[role]; w = k === 2 ? m : k === 1 ? m / 2 : 0; }
     return barStart + (beat + w) * spb;
   };
 
@@ -1994,12 +2019,27 @@ function arrange(song, opts = {}) {
       for (const lane in drumPat) {
         const p = drumPat[lane];
         const timeKeeper = 'HORYQP'.includes(lane);
+        let tupTo = 0;
         for (let st = 0; st < steps; st++) {
           const c = p[st];
-          if (c === '.' || !VEL[c]) continue;
+          if (c === '.' || !VEL[c] || st < tupTo) continue;
           const x = stepExt && stepExt[lane + ':' + st];
           const pin = st === 0 ? 0.3 : 1;
-          let t = stepTime(barStart, st) + feel.drums.offset(pin) + (x && x.n ? (x.n / 100) * stepSec : 0);
+          let t = stepTime(barStart, st, 'ride') + feel.drums.offset(pin) + (x && x.n ? (x.n / 100) * stepSec : 0);
+          if (x && x.t > 1 && st % sub === 0) {
+            // rhythm engine v1 (sequencer depth): a tuplet, x.t even hits across this beat, in place of the lane's
+            // other steps in it (a triplet in a sixteenth beat; a quintuplet; a sextuplet)
+            const v0 = (VEL[c] / 127) * velScale;
+            for (let k = 0; k < x.t; k++) push({ t: t + (k * spb) / x.t, inst: 'drums', k: 'hit', p: lane, v: feel.drums.vel(Math.min(1, v0 * (k ? 0.84 : 1))) });
+            tupTo = st + sub;
+            continue;
+          }
+          if (x && x.fl) {
+            // a flam (one grace note) or a drag (two), just ahead of the hit and much softer; one on the very first
+            // downbeat of a pass falls before the pass and is not played
+            const g = Math.max(0.018, Math.min(0.032, stepSec * 0.3)), v0 = (VEL[c] / 127) * velScale * 0.4;
+            for (let k = x.fl > 1 ? 2 : 1; k >= 1; k--) if (t - g * k >= 0) push({ t: t - g * k, inst: 'drums', k: 'hit', p: lane, v: feel.drums.vel(Math.min(1, v0)) });
+          }
           if (x && x.r > 1) {
             // ratchet: the step is split into repeats that ease off
             let v0 = (VEL[c] / 127) * velScale;
@@ -3573,6 +3613,10 @@ function configMessage(song) {
   };
 }
 
+/** rhythm engine v1: the click's recorded voice (W woodblock, V claves, or a kit lane such as X), when the rhythm engine
+ *  is switched on (blocks/67-iv-rhythm-hook.js); null keeps the synthesized tick, exactly as before. */
+function clickVoice() { try { const R = window.IntervalRhythm; return R && R.on && R.clickVoice ? R.clickVoice() : null; } catch (e) { return null; } }
+
 class Transport {
   constructor(workletUrl, source) {
     this.workletUrl = workletUrl;
@@ -3820,6 +3864,7 @@ class Transport {
     if (msg.type === 'config' && msg.voices && msg.voices.gtr && window.IntervalAmp) { try { window.IntervalAmp.voice(msg.voices.gtr); } catch (e) {} }
     if (msg.type === 'config' && this.room && (msg.reverb || msg.room != null)) { try { this.room.config(msg); } catch (e) {} } // quality v5
     if (msg.type === 'events' && window.IntervalAmp && window.IntervalAmp.activity) window.IntervalAmp.activity(msg.list, this); // audio-lean v1
+    if (msg.type === 'events') { const cv = clickVoice(); if (cv) for (const e of msg.list) if (e.inst === 'click' && !e.voice) e.voice = cv; } // rhythm engine v1
     // config and zones are state: keep the latest so a replacement engine can be rebuilt
     if (msg.type === 'config') this.pendingConfig = { ...(this.pendingConfig || {}), ...msg, mix: { ...((this.pendingConfig || {}).mix || {}), ...(msg.mix || {}) } };
     if (msg.type === 'zones') { this.zoneLog = (this.zoneLog || []).filter((z) => z.msg.inst !== msg.inst); this.zoneLog.push({ msg }); transfer = []; }
@@ -3897,6 +3942,14 @@ class Transport {
 
   build(song) {
     const o = this.opts;
+    // rhythm engine v1 (one clock): a plan is a loop the rhythm engine wrote (groove.js `plan`): the metronome, a
+    // practice drill's bars, any rhythm document. Asked for again at every pass, so a change lands at the next loop.
+    if (o.plan) {
+      let a = null; try { a = o.plan(this.cycle, this); } catch (e) { a = null; }
+      if (!a || !(a.length > 0)) a = { events: [], marks: [{ t: 0, si: 0, bi: 0 }], length: 2, barSec: 2, beatsPerBar: 4, secPerBeat: 0.5, countIn: 0 };
+      this.arr = a; this.offsetSec = 0; this.countIn = []; this.events = a.events; this.ei = 0;
+      return;
+    }
     if (o.loop) {
       // practice: gaps where the band drops out, and a tempo that climbs every few loops
       const pr = song.practice || {};
@@ -4083,7 +4136,7 @@ class Transport {
   emit() { for (const fn of this.listeners) fn(this); }
 }
 
-return { configMessage, studioConfig, Transport };
+return { configMessage, studioConfig, Transport, clickVoice };
 })();
 __mods["kits"] = (() => {
 // Recorded drum kits: a mixed-down stereo FLAC of every hit plus a JSON map, served beside the page.
@@ -4117,6 +4170,8 @@ const RECORDED_KITS = {
   lofi: { file: 'kits/lofi', name: 'Lo-fi kit', note: 'Virtuosity Drums through its vintage microphone, by Versilian Studios and Karoryfer Samples, CC0' },
   // tambourine, shaker and brush taps for any recorded kit that has none of its own
   perc: { file: 'kits/perc', name: 'Percussion', shared: true, note: 'VSCO-2 CE / VCSL by Versilian Studios, CC0; brush taps from DRSKit, CC-BY-4.0' },
+  // rhythm engine v1: the metronome's recorded woodblock and claves (dev/tools/make_click.py.txt), loaded when a click wants them
+  click: { file: 'kits/click', name: 'Metronome clicks', shared: true, note: 'Woodblock and claves: VCSL by Versilian Studios, CC0' },
 };
 /** Forget a kit's cached bytes (the engine is told separately). */
 function dropKit(id) { cache.delete(id); }
@@ -4853,7 +4908,7 @@ __mods["interval-bridge"] = (() => {
 // The band inside Interval. Exposes window.IntervalBand: the recorded-instrument engine, the arranger,
 // the progression library, and a few small calls Interval's own audio layer uses so every note in the
 // app (auditions, examples, metronomes, the jam) sounds through the same recorded instruments.
-const { Transport, configMessage, studioConfig } = __mods["transport"];
+const { Transport, configMessage, studioConfig, clickVoice } = __mods["transport"];
 const { beatFromStyle } = __mods["arranger"];
 const { kitIcon, KIT_ABOUT, KIT_NAME, loadRhythm } = __mods["rhythm"];
 const { STYLES, GTR_VOICES, BASS_VOICES, KEYS_VOICES, KITS, KIT_ALIAS, GTR_PARTS, KEYS_PARTS, SYNTH_VOICES, SYNTH_PARTS, SYNTHS, MACHINES, VOICE_GROUPS, VOICE_ALIAS, synthRole, VEL, METERS } = __mods["styles"];
@@ -5543,14 +5598,19 @@ function frameIn(delay) {
   const F = window.IntervalFeel, m = F && F.liveMargin ? F.liveMargin() : 0.03;
   return Math.ceil((transport.ctx.currentTime + m) * transport.sr) + Math.round(Math.max(0, delay) * transport.sr);
 }
+/** rhythm engine v1 (one clock): the engine frame for audio-clock time T (seconds on the band's context), exactly:
+ *  a drill that keeps time on this context hears each sound on the frame it counted, not a margin early. A time that
+ *  has already gone plays as soon as the engine can take it. */
+function frameAt(T) { const f0 = frameIn(0), f = Math.round(T * transport.sr); return f < f0 ? f0 : f; }
 const feelScheduled = (f, midi, vel, inst) => { try { const F = window.IntervalFeel; if (F && F.noteScheduled) F.noteScheduled({ ctx: transport.ctx, frame: f, sr: transport.sr, midi, vel, inst }); } catch {} };
 /** A plucked note `delay` seconds from now. Returns false when the engine isn't ready (Interval then uses its own synth). */
-function note(midi, delay = 0, { vel = 0.7, dur = 1.6, str = null } = {}) {
+function note(midi, delay = 0, { vel = 0.7, dur = 1.6, str = null, at = null } = {}) {
   if (!primeVoice() || !transport.ctx || transport.ctx.state !== 'running') return false;
+  const fr = () => (at != null ? frameAt(at) : frameIn(delay));
   // the instrument in the player's hands chooses the voice: a bass sounds the recorded bass
   let I = null; try { I = window.IntervalInstruments && window.IntervalInstruments.current(); } catch {}
   if (I && I.voice === 'bass') {
-    const f = frameIn(delay), n = Math.max(23, Math.min(67, midi)), off = f + Math.round(Math.max(0.25, Math.min(4, dur)) * transport.sr);
+    const f = fr(), n = Math.max(23, Math.min(67, midi)), off = f + Math.round(Math.max(0.25, Math.min(4, dur)) * transport.sr);
     transport.post({ type: 'events', gen: transport.gen, list: [{ inst: 'bass', k: 'on', n, v: Math.min(1, vel * 1.05), art: 'pluck', f }, { inst: 'bass', k: 'off', n, f: off }] });
     feelScheduled(f, n, vel, 'bass');
     return true;
@@ -5559,7 +5619,7 @@ function note(midi, delay = 0, { vel = 0.7, dur = 1.6, str = null } = {}) {
   // the hand v1: a caller that knows which string plays the note names it (a lesson's example does): the note is that
   // string's recording and stops what the string was sounding. Otherwise six slots in turn, as before.
   const s = Number.isInteger(str) && str >= 0 && str < 6 ? str : slot++ % 6; lastSlotUsed = s;
-  const f = frameIn(delay), n = Math.max(28, Math.min(96, midi)); strumRing[s] = ((n % 12) + 12) % 12;
+  const f = fr(), n = Math.max(28, Math.min(96, midi)); strumRing[s] = ((n % 12) + 12) % 12;
   // a banjo's head damps fast: the recorded acoustic, choked a little, until a free banjo set is in the pack
   if (I && I.family === 'banjo') { transport.post({ type: 'events', gen: transport.gen, list: [{ inst: 'gtr', k: 'pluck', s, n, v: Math.min(1, vel * 1.15), mute: 0.32, f }] }); feelScheduled(f, n, vel, 'gtr'); return true; }
   transport.post({ type: 'events', gen: transport.gen, list: [{ inst: 'gtr', k: 'pluck', s, n, v: Math.min(1, vel * 1.1), mute: 0, f }] });
@@ -5572,16 +5632,19 @@ function note(midi, delay = 0, { vel = 0.7, dur = 1.6, str = null } = {}) {
  *  recorded dynamic, and strings the chord does not use are stopped. `roll` of 30 ms or more a string is a deliberate
  *  slow roll and is kept. Returns false when the engine isn't ready (callers then do as they did). */
 const strumRing = [null, null, null, null, null, null]; // the pitch class each string was last given (by a strum or a named-string note)
-function strumChord(midis, delay = 0, { vel = 0.7, down = true, dur = 1.6, roll = 0, strings = null } = {}) {
+function strumChord(midis, delay = 0, { vel = 0.7, down = true, dur = 1.6, roll = 0, strings = null, at = null } = {}) {
+  // rhythm engine v1 (one clock, ADR-050): `at` = the stroke's moment on the band's audio clock; every string then goes
+  // on its exact frame (frameAt), as a counted click does. Without it, a delay from now, as before.
+  const fAt = (sec) => (at != null ? frameAt(at + sec) : frameIn(sec));
   // `strings`: each note's string (0 the lowest), when the caller knows the fingering; the notes are then taken low string to high
   const named = Array.isArray(strings) && strings.length === [].concat(midis).length && new Set(strings).size === strings.length && strings.every((x) => Number.isInteger(x) && x >= 0 && x < 6)
     ? [].concat(midis).map((m, i) => [m, strings[i]]).filter((p) => Number.isFinite(p[0])).sort((a, b) => a[1] - b[1]) : null;
   const notes = named ? named.map((p) => p[0]) : [].concat(midis).filter((m) => Number.isFinite(m)).sort((a, b) => a - b);
-  if (notes.length < 2) return notes.length ? note(notes[0], delay, { vel, dur }) : false;
+  if (notes.length < 2) return notes.length ? note(notes[0], delay, { vel, dur, at }) : false;
   if (!primeVoice() || !transport.ctx || transport.ctx.state !== 'running') return false;
   let I = null; try { I = window.IntervalInstruments && window.IntervalInstruments.current(); } catch {}
   // a bass or a banjo keeps its own single-note voice
-  if (I && (I.voice === 'bass' || I.family === 'banjo')) { const g = roll || 0.014, o = down ? notes : notes.slice().reverse(); let ok = true; o.forEach((m, i) => { ok = note(m, delay + i * g, { vel: vel * (1 - i * 0.04), dur }) && ok; }); return ok; }
+  if (I && (I.voice === 'bass' || I.family === 'banjo')) { const g = roll || 0.014, o = down ? notes : notes.slice().reverse(); let ok = true; o.forEach((m, i) => { ok = note(m, delay + i * g, { vel: vel * (1 - i * 0.04), dur, at: at != null ? at + i * g : null }) && ok; }); return ok; }
   { const want = singleVoice(); if (voiceWas === null) voiceWas = want; if (want !== voiceWas && !transport.playing) { voiceWas = want; try { const vs = voiceSong(); transport.configure(vs); ensureSounds(vs.band).then(() => { if (!transport.playing) transport.configure(voiceSong()); }, () => {}); } catch {} } }
   // each note's string: low to high across the strings, in the lowest position that can hold the chord
   const open = I && I.strings === 6 && Array.isArray(I.midi) ? I.midi.map((m) => m + (I.capo || 0)) : null;
@@ -5592,14 +5655,15 @@ function strumChord(midis, delay = 0, { vel = 0.7, down = true, dur = 1.6, roll 
   const d = down ? 'D' : 'U', n = notes.length, v0 = Math.max(0.05, Math.min(1, vel * 1.1)), H = __mods.arranger.hand;
   const gap = roll >= 0.03 ? roll : H.gap[d] * (0.92 + Math.random() * 0.16) * Math.pow(10, -(27 * Math.log10(Math.max(0.2, v0) / 0.7)) / 60);
   const sw = H.sweep(d, n, gap, 27 * Math.log10(Math.max(0.2, v0) / 0.7), null), offs = roll >= 0.03 ? notes.map((_, j) => j * gap) : sw.offs;
-  const span = offs[n - 1], t0 = roll >= 0.03 ? delay : Math.max(0, delay - span / 2); // the middle of the sweep on the moment asked, when there is time
-  const list = [], used = new Set(str), f0 = frameIn(t0);
+  // the middle of the sweep on the moment asked, when there is time (on the clock there always is: it is ahead)
+  const span = offs[n - 1], t0 = at != null ? (roll >= 0.03 ? 0 : -span / 2) : roll >= 0.03 ? delay : Math.max(0, delay - span / 2);
+  const list = [], used = new Set(str), f0 = fAt(t0);
   // a string this stroke leaves alone is stopped only when what it is sounding does not belong: a stroke of four
   // strings or more states a chord, and a note outside it stops; a smaller stroke is part of whatever is ringing and
   // stops only a note a semitone from one of its own
   const pcs = new Set(notes.map((m) => ((m % 12) + 12) % 12)), rub = (p) => pcs.has((p + 1) % 12) || pcs.has((p + 11) % 12);
   for (let s = 0; s < 6; s++) if (!used.has(s) && strumRing[s] != null && !pcs.has(strumRing[s]) && (notes.length >= 4 || rub(strumRing[s]))) { list.push({ inst: 'gtr', k: 'damp', s, fast: true, f: f0 }); strumRing[s] = null; }
-  for (let j = 0; j < n; j++) { const i = down ? j : n - 1 - j, m = Math.max(28, Math.min(96, notes[i])), f = frameIn(t0 + offs[j]), v = Math.max(0.05, Math.min(1, v0 * Math.pow(10, sw.dbs[j] / 27)));
+  for (let j = 0; j < n; j++) { const i = down ? j : n - 1 - j, m = Math.max(28, Math.min(96, notes[i])), f = fAt(t0 + offs[j]), v = Math.max(0.05, Math.min(1, v0 * Math.pow(10, sw.dbs[j] / 27)));
     list.push({ inst: 'gtr', k: 'pluck', s: str[i], n: m, v, lv: v0, mute: 0, f }); feelScheduled(f, m, vel, 'gtr'); lastSlotUsed = str[i]; strumRing[str[i]] = ((m % 12) + 12) % 12; }
   transport.post({ type: 'events', gen: transport.gen, list });
   return true;
@@ -5619,13 +5683,39 @@ function damp(s, fast = true) {
   transport.post({ type: 'events', gen: transport.gen, list: [e] });
   return true;
 }
-function drum(name, delay = 0, vel = 0.8) {
+function drum(name, delay = 0, vel = 0.8, at = null) {
   if (!primeVoice() || !transport.ctx || transport.ctx.state !== 'running') return false;
   const e = name === 'click' || name === 'accent' ? { inst: 'click', k: 'tick', accent: name === 'accent', v: vel } : DRUM[name] ? { inst: 'drums', k: 'hit', p: DRUM[name], v: vel } : null;
   if (!e) return false;
-  transport.post({ type: 'events', gen: transport.gen, list: [{ ...e, f: frameIn(delay) }] });
+  if (e.inst === 'click') wantClick();
+  const f = at != null ? frameAt(at) : frameIn(delay);
+  transport.post({ type: 'events', gen: transport.gen, list: [{ ...e, f }] });
+  if (e.inst === 'click') feelScheduled(f, -1, vel, 'click');
   return true;
 }
+/** rhythm engine v1: a click or drum on audio-clock time T exactly (see frameAt). */
+const drumAt = (name, T, vel = 0.8) => drum(name, 0, vel, T);
+const noteAt = (midi, T, o = {}) => note(midi, 0, { ...o, at: T });
+/** The recorded clicks load the first time a click wants them (about 100 KB); until then the tick is synthesized. */
+function wantClick() { const v = clickVoice(); if (v === 'W' || v === 'V') ensureKit('click'); }
+/** rhythm engine v1 (one clock): play a plan (a function of the pass number returning one loop, as groove.js `plan`
+ *  writes it) on the band's transport. One transport plays one thing: a band that is playing stops. */
+async function playPlan(planFn, o = {}) {
+  stop();
+  wantClick();
+  const vs = voiceSong();
+  const song = { ...vs, tempo: o.tempo || 120, clickVol: o.clickVol ?? 0.7, band: o.drums === false ? vs.band : vs.band };
+  if (o.drums !== false) ensureKits(song.band);
+  cur = null;
+  await transport.play(song, { from: 0, loop: true, plan: planFn });
+  return true;
+}
+/** rhythm engine v1: the shared clock as the rest of Interval reads it (frames leave the speaker at nowFrame). */
+const clock = {
+  get ctx() { return transport.ctx; }, get sr() { return transport.sr; },
+  nowFrame: () => transport.nowFrame(), frameAt, heardSec: () => (transport.ctx ? transport.nowFrame() / transport.sr : 0),
+  position: () => (transport.playing ? transport.position() : null), get planning() { return !!(transport.playing && transport.opts && transport.opts.plan); },
+};
 /** One drum hit now (row pads, step edits). */
 function hit(lane, v = 0.85) {
   if (!primeVoice() || !transport.ctx || transport.ctx.state !== 'running') { transport.ensure().catch(() => {}); return false; }
@@ -5734,7 +5824,7 @@ window.IntervalBand = {
   playLoop, updateLoop, momentNow, moments: __mods["styles"].moments, momentBar: __mods["arranger"].momentBar, stop, release, releaseLeft: () => Math.max(0, releasing - performance.now()), position, preview,
   get playing() { return transport.playing; },
   get looping() { return !!(transport.playing && cur && transport.song === cur.song); },
-  unlock, note, strum: strumChord, drum, hit, stopNotes, setVolume, primeVoice, bend, damp, lastSlot: () => lastSlotUsed,
+  unlock, note, strum: strumChord, drum, hit, drumAt, noteAt, playPlan, clock, clickVoice, stopNotes, setVolume, primeVoice, bend, damp, lastSlot: () => lastSlotUsed,
   drumsHeard, styleBeat, gridFor, fitBeat, regrid, beatOrigin, beatKept, VEL, mountRhythm: null, loadRhythm, kitIcon, KIT_ABOUT, KIT_NAME,
   TEMPLATES: TEMPLATES.map((t) => ({ id: t.id, name: t.name, desc: t.desc, genre: t.genre })),
   get songs() { return prefs.songs; }, get songId() { return prefs.songId; },
