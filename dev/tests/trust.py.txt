@@ -3,7 +3,8 @@ The cases are the ones the product audit of 4 Dec 2026 reproduced on release 202
   1. the Chord Book sounds what the hand would sound: an open C shape sends C E G C E with no capo and D F# A D F#
      with a capo at 2 (it sent C either way);
   2. Practice builds the tonic triad from the scale on screen: in C Locrian it asks for a diminished triad whose
-     fifth is G flat (it asked for C E flat G);
+     fifth is G flat (it asked for C E flat G); its pentatonic is fitted to the scale too, and named for it when a
+     note had to move (C Locrian pentatonic), the plain minor or major pentatonic otherwise;
   3. with a capo at 2 a whole-neck exercise runs from the capo to fret 14, and says so (it stopped at 12);
   4. a beat shown on another grid is not lost: 16 steps to 8 and back gives the beat as written, extras and all; a
      third grid is fitted from the written beat; and an edit made on the other grid becomes a beat of its own,
@@ -53,6 +54,16 @@ with sync_playwright() as p:
     pg.evaluate("location.hash='#/practice/build?level=3&target=triad&x=2'"); pg.wait_for_timeout(3000)
     t = pg.evaluate("(document.querySelector('.iv-practice')||document.body).innerText")
     check("C major keeps its major triad", "C major triad" in t, t[t.find("Seventh"):][:200])
+
+    # 2b. the pentatonic fits the scale on screen
+    pg.evaluate("window.interval.context.set({capo:0, tonic:{letter:0,acc:0}, scale:'locrian'})"); pg.wait_for_timeout(300)
+    pg.evaluate("location.hash='#/practice/build?level=3&target=pent'"); pg.wait_for_timeout(3000)
+    t = pg.evaluate("(document.querySelector('.iv-practice')||document.body).innerText")
+    check("C Locrian: the pentatonic is named for the scale (its fifth is G flat)", "C Locrian pentatonic" in t and "minor pentatonic" not in t, t[t.find("Seventh"):][:200])
+    pg.evaluate("window.interval.context.set({scale:'dorian'})"); pg.wait_for_timeout(300)
+    pg.evaluate("location.hash='#/practice/build?level=3&target=pent&x=1'"); pg.wait_for_timeout(3000)
+    t = pg.evaluate("(document.querySelector('.iv-practice')||document.body).innerText")
+    check("C Dorian keeps the plain minor pentatonic", "C minor pentatonic" in t, t[t.find("Seventh"):][:200])
 
     # 3. a capo moves the octave
     pg.evaluate("window.interval.context.set({capo:2})"); pg.wait_for_timeout(300)

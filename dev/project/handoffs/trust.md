@@ -1,7 +1,7 @@
 # Trust slice handoff: trust the note, keep the work
 
-**Status: interim. Implemented, committed on a branch and tested in the session. Not pushed, not merged, not
-deployed, not used by Chris.** Written 4 December 2026. This is the first half of the merged plan's first phase
+**Status: interim. Implemented, tested, pushed and merged to `main` as release `2026-12-04.trust-1` (Chris, 4 Dec:
+"Push"). Deployment is verified by `/release.json` (section E). Not yet used by Chris.** Written 4 December 2026. This is the first half of the merged plan's first phase
 ("trust and the ledger"); the ledger is not started (section G says why).
 
 ## A. Identity and exact state
@@ -10,10 +10,10 @@ deployed, not used by Chris.** Written 4 December 2026. This is the first half o
 |---|---|
 | Repository | `github.com/ambugaton5-alt/interval` (private) |
 | Branch | `phase-t1-trust`: written on `main` at `0f58897` (release `2026-12-03.kick-lock-1`), then rebased the same day onto `main` at `e4da704` (release `riffs-2`, the Phase 3 session's five commits). The page was rebuilt from the merged sources. |
-| Release label | none written. `release.json` is still `main`'s, so **CI's `release.py check` will fail on this branch until a release is named** (`python3 tools/release.py write <date>.trust-1`). Left for the merge, because another branch is also changing `main` and the label belongs to whoever merges. |
+| Release label | `2026-12-04.trust-1` |
 | Production | unchanged by this slice |
 | Build | esbuild 0.25.12; `page.py check` and `lenses.py check` pass on the branch |
-| Session limits | this session had read access to the repository, not push. The branch exists only in the session's clone and as the patch handed to Chris. |
+| Session limits | push access was refused at first and granted when Chris asked for the push; a patch of the same two commits was also handed to him. |
 | In parallel | a Phase 3 session (band mix, the band's playing) was working in the same repository on 4 Dec. This slice stays out of `partner.js` and `blocks/08`. It touches `blocks/09-iv-band.js` in two places only: `GM_NOTE` and `fitBeat` (now `regrid`, `beatOrigin`, `beatKept`, `fitBeat`); both merged with that session's changes without a conflict in the sources. Record numbers were renumbered after its: findings F-034 to F-050, decisions ADR-032 to ADR-037. |
 
 ## B. What was built
@@ -22,8 +22,9 @@ Every item is a case the product audit of 4 Dec 2026 reproduced on the released 
 
 1. **The Chord Book sounds the capo** (`chords.js`: `capoNow`, `chart`, the Hear it key). A C shape with a capo at 2
    sends D F♯ A D F♯.
-2. **The tonic triad comes from the scale on screen** (`practice.js`: `triadOf`). C Locrian: C E♭ G♭, named
-   diminished. Every other scale in the key menu keeps the triad it had.
+2. **The tonic triad and the pentatonic come from the scale on screen** (`practice.js`: `triadOf`, `pentOf`). C
+   Locrian: C E♭ G♭, named diminished; its pentatonic C E♭ F G♭ B♭, named C Locrian pentatonic. Every other scale
+   keeps the triad it had, and modes whose plain pentatonic already fits keep it.
 3. **One rule for a playable place** (`dev/src/lenses/engine/theory.js`: `lowFret`, `playable`; a tuning now carries
    `starts` and `sounding`). One string (`fingering.js: oneString`) and Name or find (`exercises.js`, E01) use it.
    "Low" and "high" for two strings of one letter go by pitch, so the banjo's short string is the high G; its open
@@ -45,7 +46,7 @@ Every item is a case the product audit of 4 Dec 2026 reproduced on the released 
 
 ## C. Decisions and what was learned
 
-- ADR-032 to ADR-037 in `DECISIONS.md`.
+- ADR-032 to ADR-038 in `DECISIONS.md`.
 - **`refit` in `rhythm.js` is not reachable.** `applyMeter` is only ever called with the metre already in force, so
   its conversion branch never runs; a metre change goes through Jam's `setMeter`, which drops a beat written for
   another metre back to the style's groove. The conversion that loses hits is `fitBeat`, when a style counts a bar
@@ -54,8 +55,8 @@ Every item is a case the product audit of 4 Dec 2026 reproduced on the released 
   272) and 190 unplayable One string combinations in 1,368 (the audit: 545 of 2,148, over more tunings). Same
   defects, different samples. The tests fail on the released sources and pass on the branch.
 - **"Trust" is wider than this slice.** F-044 to F-050 in the roadmap are the parts not done, each with where it
-  belongs. Two need a person, not code: F-049 (what Practice's pentatonic should be over Locrian and the minor
-  scales with a raised seventh) and F-050 (the Chordonomicon credit).
+  belongs. F-049 (Practice's pentatonic over Locrian and the minor scales
+  with a raised seventh) was Chris's call and is done; F-050 (the Chordonomicon credit) needs the dataset card checked.
 
 ## D. Integration and compatibility
 
@@ -93,9 +94,9 @@ Every item is a case the product audit of 4 Dec 2026 reproduced on the released 
 
 Needs Chris:
 
-1. **Push access for a session, or apply the patch.** This session could read the repository and could not push.
+1. Use it on the phone: a capo in the Chord Book, C Locrian in Practice › Build it, a pin at two levels.
 2. The four decisions listed in `ROADMAP.md` under "Proposed, waiting for the owner".
-3. F-049 and F-050.
+3. F-050 (the Chordonomicon credit). F-049 was decided by Chris on 4 Dec and is done (ADR-038).
 
 Does not need Chris:
 

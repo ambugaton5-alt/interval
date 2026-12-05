@@ -1,7 +1,7 @@
 # Interval: state of the project
 
 Start here. This page says what is true now and where everything else is. Update it at the end of every phase and
-whenever production changes. Last verified: 4 December 2026, release `2026-12-04.riffs-2`.
+whenever production changes. Last verified: 4 December 2026, release `2026-12-04.trust-1`.
 
 ## Reading order
 
@@ -9,7 +9,7 @@ whenever production changes. Last verified: 4 December 2026, release `2026-12-04
 2. **`ROADMAP.md`**: what Interval is for, the principles, every audit item's fate, the phases.
 3. **`handoffs/`**: where the last session stopped and what the next one should do. Three are open and interim:
    `phase-3.md` (the work in hand), `phase-1.md` (three steps waiting on Chris's phone) and `trust.md` (wrong notes
-   and lost work from the 4 December product audit: on a branch, not yet merged).
+   and lost work from the 4 December product audit: released as `2026-12-04.trust-1`).
 
 4. **`DECISIONS.md`**: what has been decided since the move to git, and why.
 5. **`../README.md`**: how the build is made, the rules for changing it, the standing design decisions.
@@ -22,7 +22,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 
 | Thing | Where | Notes |
 |---|---|---|
-| Release | `2026-12-04.riffs-2` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
+| Release | `2026-12-04.trust-1` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
 | Source | `github.com/ambugaton5-alt/interval` (private), branch `main` | The only source (ADR-010). |
 | Production | **https://interval.ambugaton5.workers.dev** | Cloudflare Worker `interval`, static files from the repo root, deployed by Workers Builds on every push to `main`. `.assetsignore` keeps `dev/`, `tools/` and notes off it. |
 | Preview addresses | None work | Cloudflare tries to build every branch and fails (F-026), so there are no previews. If one ever appears, it has its own empty storage and is never "the app". |

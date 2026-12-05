@@ -103,7 +103,7 @@ and lost work. Chris asked for them first (4 Dec). Handoff: `handoffs/trust.md`.
 | F-046 | "What Jam is playing" can hand Practice a different progression; the partner counts four over a 7/8 band. | **Phase 3 or the ledger**, whichever reaches the partner first. Not started here: `partner.js` is being changed on another branch. |
 | F-047 | The Library counts opening a lesson as progress. | **Phase 4**, with the one review record. |
 | F-048 | Boxes is empty in half-step-down and D standard; the eight-string first lesson shows six strings. | **Phase 4**. |
-| F-049 | Practice's pentatonic is the plain major or minor pentatonic whatever the scale: over Locrian, harmonic minor and melodic minor one of its notes is outside the scale on screen. | **Open, a teaching decision** (name the pentatonic differently, or fit it to the scale). |
+| F-049 | Practice's pentatonic was the plain major or minor pentatonic whatever the scale: over Locrian, harmonic minor and melodic minor one of its notes was outside the scale on screen. | **Done in code** (Chris, 4 Dec: "go with convention"): fitted to the scale by taking the scale's note on the same letter, and named for the scale when a note moved ("C Locrian pentatonic"); otherwise the plain pentatonic as before (ADR-038; `trust`). |
 | F-050 | Settings credits Chordonomicon as MIT; the audit read its publisher's card as CC BY-NC 4.0. | **Open, needs checking against the dataset card** before the next release that touches credits. Interval is not sold; the attribution must still be right. |
 
 ### Opportunities

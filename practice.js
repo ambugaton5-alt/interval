@@ -561,16 +561,35 @@ window.IVPR3 = function (h) {
     const quality = { '4:7': 'major', '3:7': 'minor', '3:6': 'diminished', '4:8': 'augmented' }[`${t3}:${t5}`] || 'tonic';
     return { pcs: [d1.pc, d3.pc, d5.pc], quality };
   }
+  // trust v1: the pentatonic is fitted to the scale on screen, the way players use one over a mode. Start from the
+  // major or minor pentatonic (by the scale's third) and, where one of its notes is not in the scale, take the scale's
+  // note on the same letter: C Locrian gets C E♭ F G♭ B♭, C harmonic minor C E♭ F G B. Where nothing had to move it is
+  // the plain major or minor pentatonic, named as before; where something did, it is named for the scale.
+  function pentOf(M) {
+    const K = M.K, tp = K.tonicPc, minor = M.third === 'min';
+    const plain = `${F(K.tonic)} ${minor ? 'minor' : 'major'} pentatonic`;
+    if (K.notes.length <= 5) return { pcs: K.notes.map((n) => n.pc), name: K.name() };
+    const semis = minor ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9], letters = minor ? [0, 2, 3, 4, 6] : [0, 1, 2, 4, 5];
+    let moved = false;
+    const pcs = semis.map((x, i) => {
+      const pc = mod(tp + x, 12);
+      if (K.notes.some((n) => n.pc === pc)) return pc;
+      const same = K.notes.find((n) => n.letterOffset === letters[i]);
+      if (!same) return pc;
+      moved = true; return same.pc;
+    });
+    return { pcs, name: moved ? `${K.name()} pentatonic` : plain };
+  }
   function targetPcs(M, t) {
     const K = M.K, tp = K.tonicPc;
-    if (t === 'pent') return (M.third === 'min' ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9]).map((x) => mod(tp + x, 12));
+    if (t === 'pent') return pentOf(M).pcs;
     if (t === 'triad') return triadOf(M).pcs;
     if (t === 'seventh') { const n = K.notes; return [0, 2, 4, 6].map((i) => n[i % n.length].pc); }
     return K.notes.map((n) => n.pc);
   }
   const TNAME = { scale: '', pent: ' pentatonic', triad: ' triad', seventh: ' seventh chord' };
   function targetName(M, t) {
-    if (t === 'pent') return `${F(M.K.tonic)} ${M.third === 'min' ? 'minor' : 'major'} pentatonic`;
+    if (t === 'pent') return pentOf(M).name;
     if (t === 'triad') return `${F(M.K.tonic)} ${triadOf(M).quality} triad`;
     if (t === 'seventh') return `the seventh chord on ${F(M.K.tonic)}`;
     return M.K.name();

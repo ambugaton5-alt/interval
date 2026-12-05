@@ -18,7 +18,7 @@ erase each other's pins (`dev/src/stand/stand.js`); the Modes setup is saved und
 holds it (`sliderule.js`, `blocks/00-iv-store.js`).
 
 **Proven**: `dev/tests/trust.py.txt` and `dev/tests/trust_engine.js.txt` (new, fast tier and CI). Both fail on the
-released build with the audit's own observations and pass here. Not pushed or deployed when this was written.
+released build with the audit's own observations and pass here. Released as `2026-12-04.trust-1`. Practice's pentatonic is fitted to the scale on screen as well (ADR-038).
 
 ## 4 Dec 2026 · The late band file is fetched by version (release riffs-2)
 
