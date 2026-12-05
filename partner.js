@@ -4556,7 +4556,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
         const midi = inst.midiAt(st, f), pc = mod(midi - chart.tonicPc, 12);
         const lit = ui.lit.has(id) || ui.taps.has(id);
         const isChord = ch.toneSet.has(pc);
-        notes.push({ id, s: st, f, midi, kind: pc === 0 ? 'tonic' : extra.kind || 'note', shape: pc === 0 ? 'square' : undefined, dim: !isChord && !lit && !extra.kind ? true : undefined, label: prefs.labels === 'blank' ? '' : H.F(key.spell(midi).sp), sounding: lit || undefined, title: isChord ? `${H.F(key.spell(midi).sp)}, a chord tone now` : undefined });
+        notes.push({ id, s: st, f, midi, kind: pc === 0 ? 'tonic' : extra.kind || 'note', shape: pc === 0 ? 'square' : undefined, dim: !isChord && !extra.kind ? true : undefined /* marks v6: light is sound, never a role: a sounding quiet note stays a quiet card and is lit as one */, label: prefs.labels === 'blank' ? '' : H.F(key.spell(midi).sp), sounding: lit || undefined, title: isChord ? `${H.F(key.spell(midi).sp)}, a chord tone now` : undefined });
       };
       for (let st = 0; st < inst.strings; st++) for (let f = box.lo; f <= box.hi; f++) { const pc = mod(inst.midiAt(st, f) - chart.tonicPc, 12); if (pal.has(pc) || ch.toneSet.has(pc)) add(st, f); }
       for (const id of [...ui.lit.keys(), ...ui.taps.keys()]) { const [st, f] = id.split(':').map(Number); add(st, f, { kind: 'note' }); }

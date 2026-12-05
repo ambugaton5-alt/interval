@@ -18,7 +18,7 @@ APP = os.path.dirname(os.path.dirname(HERE))
 # name: extra arguments after (tests dir, app dir); None = the test takes only the app folder
 FAST = {
     "smoke": [], "glow_lint": None, "depth_lint": [], "press": [], "morph": [], "gesture": [], "haptics": [],
-    "desktop": [], "practice_home": [], "practice_chords": [], "budget_bytes": [], "marker_states": [],
+    "desktop": [], "practice_home": [], "practice_chords": [], "budget_bytes": [], "marker_states": [], "quiet_light": [],
     "even_light": [], "budget_taps": [], "nav_grammar": [], "leave_release": [], "tokens_gate": None, "cascade_gate": None, "terms": [], "reading_chips": [],
     "box_sheet": [], "quality": [], "studio_mix": [], "kits_level": [], "pick_bass": [], "sax": [], "rooms_level": [], "lead_takes": [], "band_polish": [], "band_text": [], "real_phrases": [], "band_watch": [], "jazz_data": ["partner.js", "licks.json"], "lick_trial": [], "first_view": [], "library_tabs": [], "stand": [], "reading_tools": [], "store": [], "arrive_fitted": [], "heavy_guitar": [], "kick_lock": [], "heavy_mix": [], "band_moments": ["dev/src/page/blocks/09-iv-band.js", "moments.js"], "partner_moments": ["partner.js", "dev/src/page/blocks/09-iv-band.js", "moments.js"], "band_riffs": ["dev/src/page/blocks/09-iv-band.js", "moments.js"],
     "trust": [], "trust_engine": ["dev/src/lenses/engine/theory.js", "dev/src/lenses/engine/fingering.js", "dev/src/lenses/engine/lenses.js", "dev/src/lenses/engine/exercises.js", "content-text.json"],

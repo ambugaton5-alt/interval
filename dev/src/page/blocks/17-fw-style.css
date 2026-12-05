@@ -862,21 +862,11 @@
    7:1 or better and keep their family colour (a dimmed root still reads red).
    ===================================================================== */
 .iv .udf .udf-n.k-tonic:where(:not(.is-dim):not(.k-ghost):not(.t-a):not(.t-b):not(.t-ab)) .udf-n-label { fill: var(--iv-accent-ink); }
-.iv .udf .udf-n.k-tonic:is(.is-dim, .k-ghost) .udf-n-label,
-
-.iv .iv-jam-neck .udf-n.k-tonic:is(.is-dim, .k-ghost) .udf-n-label { fill: var(--fw-dim-root-ink); }
-.iv .udf .udf-n:is(.is-dim, .k-ghost):not(.k-tonic) .udf-n-label,
-
-.iv .iv-jam-neck .udf-n:is(.is-dim, .k-ghost):not(.k-tonic) .udf-n-label { fill: var(--fw-dim-ink); }
-.iv .udf .udf-n:is(.is-dim, .k-ghost):is(.t-b, .t-ab):not(.k-tonic) .udf-n-label,
-
-.iv .iv-jam-neck .udf-n:is(.is-dim, .k-ghost):is(.t-b, .t-ab):not(.k-tonic) .udf-n-label { fill: var(--fw-dim-b-ink); }
-.iv .udf .udf-n:is(.is-dim, .k-ghost).t-a:not(.k-tonic) .udf-n-label,
-
-.iv .iv-jam-neck .udf-n:is(.is-dim, .k-ghost).t-a:not(.k-tonic) .udf-n-label { fill: var(--fw-dim-a-ink); }
-.iv .udf .udf-n.is-dim .udf-n-shape,
-
-.iv .iv-jam-neck .udf-n.is-dim .udf-n-shape { stroke-opacity: 1; }
+.iv :is(.udf, .udf-board, .iv-jam-neck) .udf-n.k-tonic:is(.is-dim, .k-ghost) .udf-n-label { fill: var(--fw-dim-root-ink); }
+.iv :is(.udf, .udf-board, .iv-jam-neck) .udf-n:is(.is-dim, .k-ghost):not(.k-tonic) .udf-n-label { fill: var(--fw-dim-ink); }
+.iv :is(.udf, .udf-board, .iv-jam-neck) .udf-n:is(.is-dim, .k-ghost):is(.t-b, .t-ab):not(.k-tonic) .udf-n-label { fill: var(--fw-dim-b-ink); }
+.iv :is(.udf, .udf-board, .iv-jam-neck) .udf-n:is(.is-dim, .k-ghost).t-a:not(.k-tonic) .udf-n-label { fill: var(--fw-dim-a-ink); }
+.iv :is(.udf, .udf-board, .iv-jam-neck) .udf-n.is-dim .udf-n-shape { stroke-opacity: 1; }
 /* hollow tokens (a target, a note not yet played) sit on a patch of board so strings and light stay out of the label */
 .iv .udf .udf-n.k-target .udf-n-shape { fill: var(--udf-board); }
 .iv .udf .udf-n.k-target .udf-n-label,

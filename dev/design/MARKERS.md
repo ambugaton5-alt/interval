@@ -74,6 +74,28 @@ becomes whom decides what the eye is told, so it follows the music:
   travels or scales.
 - **Light.** A travelling card is in the air (`is-air`): no shadow and no lamp until it lands.
 
+## A quiet card is lit as what it is (marks v6, 4 Dec 2026)
+
+Chris's screenshot from Call and answer by night showed three sounding notes in three materials: a chord tone as a
+white lantern, a passing note as a flat pink disc, a root as a blotchy red square. Causes, and the rules that replace
+them:
+
+- **Light is sound, never a role.** Call and answer used to redraw a sounding passing note as a chord-tone card and
+  turn it back on release, while its light was still dying. A sounding quiet note now stays a quiet card.
+- **One quiet card on every neck.** The quiet ink (`--fw-dim-ink`, the root's `--fw-dim-root-ink`) and its weight were
+  written for Jam and the old `.udf` wrapper only; Practice, Call and answer and lesson necks fell back to the pale
+  third ink, and a quiet root's letter was dark red on dark red. The rules now name `.udf-board`, which every neck is.
+  Jam's own lighter quiet fill by night is unchanged.
+- **Black stock is lit through its cuts, whatever its tint.** The lit layer decided "light label" at a fixed grey
+  and "plain stock" by chroma alone; the pale third ink and a card with 9% vermilion in it both fell through to the
+  dyed-sheet path (flat pink, and every floc showing). A label is light when it is light for its card, any card
+  this dark is a stencil, and its outline is a cut when it is lighter than the card.
+- **A pale card keeps its printed rim.** By day a sounding quiet card was a rimless glow on glowing paper. The
+  outline's ink now stays in front of the lamp (`u_Sk`), so a quiet root keeps the red line that names it.
+
+Test: `tests/quiet_light.py` (fast tier; a frozen clock, both themes). The marker lab used to find this is
+`dev/tools/marker_lab.py.txt`: any roles, any moment of a light's life, on a frozen clock.
+
 ## Not in v1
 
 - Degree hues: since neck first v2 the Neck's Show › Degree colours draws them (`t-dg2` to `t-dg7`, root stays the

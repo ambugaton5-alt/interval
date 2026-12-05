@@ -1,0 +1,67 @@
+"""Marker lab (marks v6, 4 Dec 2026): a neck you control, on a frozen clock, as a contact sheet.
+
+    python3 -I dev/tools/marker_lab.py.txt <app dir> <light|dark> <out.png> [scenario.json]
+
+Mounts its own neck on the Call and answer page (a Practice neck: outside Jam and the old .udf wrapper) with a chord
+(D flat) over C Phrygian, then runs the scenario: ["js", code] (window.__lab: lit, chord, extra, keep, board, model()),
+["at", ms] moves the frozen clock, ["shot", label] adds a frame. KEEP=1 keeps a sounding quiet note quiet (as the app
+does since marks v6); without it the lab redraws it as a chord tone, which is how the old fault is reproduced.
+COLS sets the sheet's columns, LIT_WAIT the wait before each frame (software WebGL is slow)."""
+import sys, json, importlib.util, importlib.machinery, time, os, io
+spec = importlib.util.spec_from_file_location("harness", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests", "harness.py.txt"), loader=importlib.machinery.SourceFileLoader("harness", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests", "harness.py.txt"))); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+from PIL import Image, ImageDraw
+app, theme, out = sys.argv[1], sys.argv[2], sys.argv[3]
+scen = sys.argv[4] if len(sys.argv) > 4 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'marker_lab.scenario.json')
+FREEZE = """
+(() => { const real = performance.now.bind(performance); let fz = null;
+  performance.now = () => (fz === null ? real() : fz);
+  window.__freeze = (t) => { fz = t; }; window.__real = real; })();
+"""
+init = FREEZE + "try{localStorage.setItem('interval.prefs.v1', JSON.stringify({theme:%s}))}catch(e){}" % json.dumps(theme)
+SETUP = """()=>{
+  const H = window.IVHost;
+  const old = document.querySelector('.pa-stage .udf-board') || document.querySelector('.udf-board');
+  const host = document.createElement('div'); host.id='lab'; host.className = old && old.parentElement ? old.parentElement.className : '';
+  (old ? old.parentElement : document.body).before(host);
+  if (old) old.parentElement.style.display='none';
+  const tun = [40,45,50,55,59,64];
+  const names = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+  const pal = new Set([0,1,3,5,7,8,10]);
+  window.__lab = { H, host, keep: __KEEP__, lit: new Set(), chord: new Set([1,5,8]), extra: {},
+    model(){ const notes=[]; for(let s=0;s<6;s++) for(let f=4;f<=8;f++){ const midi=tun[s]+f, pc=(midi%12+12)%12; if(!pal.has(pc)) continue; const id=s+':'+f; const lit=this.lit.has(id), isChord=this.chord.has(pc);
+        notes.push(Object.assign({ id, s, f, midi, kind: pc===0?'tonic':'note', shape: pc===0?'square':undefined, dim: !isChord && !(lit && !this.keep) ? true : undefined, label: names[pc], sounding: lit||undefined }, this.extra[id]||{})); }
+      return { label:'lab', inst:{strings:6,tuning:tun,frets:12,capo:0}, neck:{from:0,to:12}, orientation:'h', fretNumbers:'physical', stringNames:['E','A','D','G','B','E'], notes, regions:[], links:[], steps:[], ribbons:[], badges:[], marks:[], annotations:[], rail:null, isolate:null, activeString:null, describe:()=>'' }; } };
+  __lab.board = H.neck(host, {});
+  __lab.board.update(__lab.model());
+  try{ __lab.board.fitRange({from:3,to:9}); }catch(e){}
+  host.scrollIntoView({block:'center'});
+  return Object.keys(H).join(' ');
+}"""
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    ctx = H.phone(b, app, init=init, w=412, h=915); page = ctx.new_page()
+    errs=[]; page.on("pageerror", lambda e: errs.append(str(e)[:300]))
+    page.goto(H.BASE + "index.html#/practice/call-answer", wait_until="load"); page.wait_for_timeout(3500)
+    print(page.evaluate(SETUP.replace('__KEEP__','true' if os.environ.get('KEEP') else 'false'))[:60]); page.wait_for_timeout(2500)
+    T0 = page.evaluate("window.__real()"); page.evaluate(f"window.__freeze({T0})")
+    frames=[]
+    def shot(label):
+        page.wait_for_timeout(int(os.environ.get('LIT_WAIT','900')))
+        r = page.evaluate("()=>{const r=document.querySelector('#lab .udf-board').getBoundingClientRect(); return [r.x,r.y,r.width,r.height]}")
+        frames.append((label, page.screenshot(clip={"x":r[0],"y":r[1],"width":r[2],"height":r[3]})))
+    def at(ms): page.evaluate(f"window.__freeze({T0}+{ms})")
+    def js(s): page.evaluate(s)
+    steps = json.loads(open(scen).read())
+    for st in steps:
+        k, a = st
+        if k=='at': at(a)
+        elif k=='js': js(a)
+        elif k=='shot': shot(a)
+    b.close()
+ims=[(l,Image.open(io.BytesIO(f)).convert('RGB')) for l,f in frames]
+w,h=ims[0][1].size; cols=int(os.environ.get('COLS','3')); rows=(len(ims)+cols-1)//cols
+sheet=Image.new('RGB',(cols*w,rows*(h+28)),(40,40,40)); d=ImageDraw.Draw(sheet)
+for i,(l,im) in enumerate(ims):
+    x,y=(i%cols)*w,(i//cols)*(h+28); sheet.paste(im,(x,y+28)); d.text((x+8,y+6),l,fill=(255,255,255))
+sheet.save(out); print(sheet.size, errs)

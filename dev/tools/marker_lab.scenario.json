@@ -1,0 +1,6 @@
+[["js","__lab.lit.add('3:8'); __lab.lit.add('3:5'); __lab.lit.add('4:6'); __lab.board.update(__lab.model())"],["at",40],["shot","Eb, C (quiet) and F (chord tone) strike +40ms"],
+ ["at",250],["shot","+250ms"],
+ ["at",500],["js","__lab.lit.clear(); __lab.board.update(__lab.model())"],["at",560],["shot","released +60ms"],
+ ["at",900],["shot","released +400ms"],
+ ["at",1500],["shot","released +1s"],
+ ["at",3600],["shot","released +3.1s"]]

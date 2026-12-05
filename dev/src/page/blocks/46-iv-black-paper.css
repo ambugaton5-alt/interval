@@ -22,7 +22,7 @@
 .iv[data-theme=dark] .udf .udf-n:is(.is-dim, .k-ghost):is(.t-b, .t-ab):not(#cp):not(#bp) .udf-n-shape{fill:color-mix(in srgb, var(--udf-b) 12%, var(--udf-board))}
 .iv[data-theme=dark] .udf .udf-n:is(.is-dim, .k-ghost).t-a:not(#cp):not(#bp) .udf-n-shape{fill:color-mix(in srgb, var(--udf-a) 12%, var(--udf-board))}
 /* a dimmed root still reads red: its label was printed in the paper's own black (dark on dark) */
-.iv[data-theme=dark] :is(.udf, .iv-jam-neck) .udf-n.k-tonic:is(.is-dim, .k-ghost):not(#cp):not(#cq):not(#bp) .udf-n-label{fill:var(--fw-dim-root-ink)}
+.iv[data-theme=dark] :is(.udf, .iv-jam-neck, .udf-board) .udf-n.k-tonic:is(.is-dim, .k-ghost):not(#cp):not(#cq):not(#bp) .udf-n-label{fill:var(--fw-dim-root-ink)}
 /* the tray and the dock: black stock with a lit top edge, like every other cut */
 .iv[data-theme=dark] .iv-rail:not(#cp):not(#cq):not(#cr):not(#bp){box-shadow:inset 0 .6px 0 rgb(255 250 240 / .1), 0 -.5px 0 rgb(0 0 0 / .6)}
 .iv[data-theme=dark] .iv-dock:not(#cp):not(#cq):not(#cr):not(#bp){box-shadow:inset 0 .6px 0 rgb(255 250 240 / .09), 0 -.5px 0 rgb(0 0 0 / .6)}

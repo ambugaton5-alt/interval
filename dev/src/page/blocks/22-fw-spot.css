@@ -14,8 +14,8 @@
 
 /* 3 · one size: quiet notes are full-size cards that recede by fill, not by shrinking */
 .iv .iv-jam-neck .udf-n:is(.k-ghost, .is-dim) > :is(.udf-n-shape, .udf-n-split):not(#x) { transform: none; }
-.iv :is(.udf, .iv-jam-neck) .udf-n:is(.k-ghost, .is-dim) .udf-n-label:not(#x) { --fw-ls: 1.1; font-weight: 600; }
-.iv :is(.udf, .iv-jam-neck) .udf-n:is(.k-ghost, .is-dim) .udf-n-label:is([data-fw-n="2"], [data-fw-n="3"]):not(#x) { --fw-ls: 1.04; }
+.iv :is(.udf, .iv-jam-neck, .udf-board) .udf-n:is(.k-ghost, .is-dim) .udf-n-label:not(#x) { --fw-ls: 1.1; font-weight: 600; }
+.iv :is(.udf, .iv-jam-neck, .udf-board) .udf-n:is(.k-ghost, .is-dim) .udf-n-label:is([data-fw-n="2"], [data-fw-n="3"]):not(#x) { --fw-ls: 1.04; }
 .iv .iv-jam-neck .udf-n:is(.k-ghost, .is-dim) .udf-n-shape { stroke-width: 1.1; stroke-opacity: .72; }
 /* a ghost with no letter (the rest of the scale, outside a position) is an empty socket: same size, no card */
 .iv .udf-board .udf-n.k-ghost[data-label=""]:not(.is-sounding) > .udf-n-shape:not(#x) {

@@ -1,0 +1,66 @@
+"""Marks v6: a quiet card (role "scale": is-dim) is one card on every neck, and it is lit as what it is.
+
+On a Practice neck (outside Jam and the old .udf wrapper), on a frozen clock:
+  night: the quiet card's label is the quiet ink (--fw-dim-ink), not the pale third ink; sounding, the card stays black
+         stock lit through its cuts (a dark body, a bright rim), for a plain quiet card and for a quiet root. Before, the
+         body went flat pink (plain) or blotchy red (root).
+  day:   sounding, the pale card keeps its printed rim in front of the lamp (the rim is darker than the body).
+Also: Call and answer does not turn a sounding quiet note into a chord-tone card (light is sound, never a role).
+
+python3 -I quiet_light.py <tests_dir> <app_dir>
+"""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; fails = []
+FREEZE = """(() => { const real = performance.now.bind(performance); let fz = null; performance.now = () => (fz === null ? real() : fz);
+  window.__freeze = (t) => { fz = t; }; window.__real = real; })();"""
+SETUP = """()=>{ const H = window.IVHost, old = document.querySelector('.udf-board'); const host = document.createElement('div'); host.id = 'ql';
+  host.className = old.parentElement.className; old.parentElement.before(host); old.parentElement.style.display = 'none';
+  const tun = [40,45,50,55,59,64], names = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'], pal = new Set([0,1,3,5,7,8,10]), chord = new Set([1,5,8]);
+  window.__ql = { lit: new Set(), model(){ const notes = []; for (let s = 0; s < 6; s++) for (let f = 4; f <= 8; f++) { const midi = tun[s] + f, pc = midi % 12; if (!pal.has(pc)) continue; const id = s + ':' + f;
+      notes.push({ id, s, f, midi, kind: pc === 0 ? 'tonic' : 'note', shape: pc === 0 ? 'square' : undefined, dim: !chord.has(pc) ? true : undefined, label: names[pc], sounding: this.lit.has(id) || undefined }); }
+    return { label: 'quiet light', inst: { strings: 6, tuning: tun, frets: 12, capo: 0 }, neck: { from: 0, to: 12 }, orientation: 'h', fretNumbers: 'physical', stringNames: ['E','A','D','G','B','E'], notes, regions: [], links: [], steps: [], ribbons: [], badges: [], marks: [], annotations: [], rail: null, isolate: null, activeString: null, describe: () => '' }; } };
+  __ql.board = H.neck(host, {}); __ql.board.update(__ql.model()); try { __ql.board.fitRange({ from: 3, to: 9 }); } catch (e) {} host.scrollIntoView({ block: 'center' }); }"""
+# the glass canvas along a ray up and to the left of the card's centre (clear of the label): the body at 0.6 r, the rim at r
+PIX = """(id)=>{ const n = document.querySelector('#ql .udf-n[data-id="' + id + '"]'), c = document.querySelector('#ql canvas.ivl-glass'); if (!n || !c) return null;
+  const r = n.querySelector('.udf-n-shape').getBoundingClientRect(), a = c.getBoundingClientRect(), k = c.width / a.width, R = r.width / 2, sq = n.classList.contains('s-sq');
+  const cx = r.x + R - a.left, cy = r.y + r.height / 2 - a.top, g = c.getContext('2d');
+  const at = (d, pick) => { let best = null; for (let t = -1.2; t <= 1.2; t += 0.4) { const dd = d + t, x = sq ? cx - dd : cx - dd * 0.7071, y = sq ? cy - R * 0.55 : cy - dd * 0.7071; const p = g.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data; const l = 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]; if (best === null || pick(l, best.l)) best = { l, a: p[3], rgb: [p[0], p[1], p[2]] }; } return best; };
+  return { body: at(R * 0.6, (x, y) => x > y), rimHi: at(R, (x, y) => x > y), rimLo: at(R, (x, y) => x < y), ink: getComputedStyle(n.querySelector('.udf-n-label')).fill, cls: n.getAttribute('class') }; }"""
+def check(theme, cond, what, got=''):
+    print(f"  [{theme}] {'ok  ' if cond else 'FAIL'} {what} {got}")
+    if not cond: fails.append(f"{theme}: {what}")
+for theme in ("dark", "light"):
+    init = FREEZE + "try{localStorage.setItem('interval.prefs.v1', JSON.stringify({theme:%s}))}catch(e){}" % json.dumps(theme)
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+        ctx = H.phone(b, app, init=init, w=412, h=915); page = ctx.new_page()
+        page.goto(H.BASE + "index.html#/practice/call-answer", wait_until="load"); page.wait_for_timeout(3500)
+        page.evaluate(SETUP); page.wait_for_timeout(2500)
+        T0 = page.evaluate("window.__real()"); page.evaluate(f"window.__freeze({T0})")
+        rest = page.evaluate(PIX, "3:8")
+        if theme == "dark":
+            want = page.evaluate("getComputedStyle(document.querySelector('#ql .udf-n')).getPropertyValue('--fw-dim-ink').trim()")
+            check(theme, rest and rest["ink"].replace(" ", "") == "rgb(214,209,198)" and want.upper() == "#D6D1C6", "a quiet card's label is the quiet ink on a Practice neck", rest and rest["ink"])
+        page.evaluate("__ql.lit.add('3:8'); __ql.lit.add('3:5'); __ql.board.update(__ql.model())")
+        page.evaluate(f"window.__freeze({T0}+250)")
+        got = {}
+        for _ in range(12):
+            page.wait_for_timeout(400)
+            got = {i: page.evaluate(PIX, i) for i in ("3:8", "3:5")}
+            if all(v and v["body"]["a"] > 200 for v in got.values()): break
+        for i, name in (("3:8", "a quiet card"), ("3:5", "a quiet root")):
+            v = got.get(i)
+            check(theme, bool(v) and "is-dim" in v["cls"] and "is-sounding" in v["cls"] and v["body"]["a"] > 200, f"{name}, sounding, keeps its role and has a lit face", v and v["cls"])
+            if not v: continue
+            if theme == "dark":
+                check(theme, v["body"]["l"] < 70, f"{name}: the body stays black stock under the lamp (was pink or blotchy red)", v["body"]["rgb"])
+                check(theme, v["rimHi"]["l"] > v["body"]["l"] + 80, f"{name}: the rim is a cut the lamp shows in", (v["rimHi"]["rgb"], v["body"]["rgb"]))
+            else:
+                check(theme, v["rimLo"]["l"] < v["body"]["l"] - 40, f"{name}: the printed rim stays in front of the lamp", (v["rimLo"]["rgb"], v["body"]["rgb"]))
+        b.close()
+src = open(app + "/partner.js", encoding="utf-8").read()
+check("source", "!isChord && !lit" not in src, "Call and answer keeps a sounding quiet note quiet")
+print("QUIET LIGHT", "PASS" if not fails else "FAIL")
+sys.exit(1 if fails else 0)
