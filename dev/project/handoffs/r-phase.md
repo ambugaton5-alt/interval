@@ -58,7 +58,7 @@ and the gate is the one-surface match re-solved and the colour tests passing.
 - `page.py check`: the page matches its sources.
 - `lit_same` against `2026-12-05.film-1` (worktree at `0a86837`), switch off: 30 states, every hash equal.
 - Fast tier, by name: `folio`, `edge_aa`, `budget_bytes`, `smoke`, `glow_lint`, `store` PASS.
-- `IV_FOLIO=1`: smoke, depth_lint, press, morph, marker_states, even_light, first_view (results in section 7).
+- `IV_FOLIO=1`: smoke, depth_lint, press, morph, marker_states, even_light, first_view PASS (section 7).
 - `density` (slow tier): PASS, 204 pictures, none unknown past their pixels.
 - Not run: the whole fast tier in one go, the slow tier, any real device.
 
@@ -77,4 +77,5 @@ and the gate is the one-surface match re-solved and the colour tests passing.
 
 ## 7. Folio-on test run (IV_FOLIO=1)
 
-(filled in below by the session that ran it)
+5 Dec, session's headless Chrome, on this branch: smoke 35.8 s, depth_lint 104.7 s, press 41.3 s, morph 181.6 s,
+marker_states 54.2 s, even_light 41.3 s, first_view 27.5 s: all PASS, none needed a second try.
