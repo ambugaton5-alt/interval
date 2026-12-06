@@ -1,0 +1,269 @@
+"""Horns v1 (6 Dec 2026): a soul and funk horn section, trumpet over trombone, from VSCO-2 Community Edition
+(Versilian Studios, CC0), sustained and staccato, in the standard map's format with `art` on each zone (as strings v2).
+
+    python3 -I dev/tools/make_horns.py.txt <VSCO-2-CE folder> <app dir> [trim dB]
+
+The library is fetched without its other instruments (a sparse clone, as make_strings.py.txt says), with
+/Brass/Trumpet/ and /Brass/Tenor Trombone/ in the sparse-checkout list.
+
+What it writes: inst/horns.json and inst/horns-N.mp3.
+
+  sections  trombone up to A3 (57), trumpet above: a voicing written by register puts the trumpet on top. The
+            library names notes an octave low (its trumpet A2 is 219 Hz, measured): MIDI is the name + 12.
+  arts      sus (straight, no vibrato: a soul section holds a note plain; two dynamics, looped) and stac (staccato,
+            two dynamics, two takes each). A fall is played by the engine (`fall`), a short note bent down.
+  loops     as strings v2 (the speak point, the level held steady after it, a crossfaded loop)
+  level     each section brought level with the other per articulation and dynamic, one gain for the set, velocity
+            windows from measured loudness; gainDb so the set meets the band's strings where they meet (a section
+            in the same place in the mix), plus `trim`
+"""
+import json, os, re, subprocess, sys, glob, shutil
+import numpy as np
+
+LIB, APP = sys.argv[1], sys.argv[2]
+TRIM = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
+SR, CH, GAP, MARK, KBPS = 32000, 2, 2048, 4096, 112
+NOTE = {'c': 0, 'd': 2, 'e': 4, 'f': 5, 'g': 7, 'a': 9, 'b': 11}
+S = f'{LIB}/Brass'
+DIRS = {  # section -> art -> folder
+    'tb': {'sus': 'Tenor Trombone/sus', 'stac': 'Tenor Trombone/stac'},
+    'tp': {'sus': 'Trumpet/sus', 'stac': 'Trumpet/stac'},
+}
+BAND = {'tb': (0, 57), 'tp': (58, 127)}
+REACH = {'tb': (0, 57), 'tp': (58, 127)}
+# the dynamics kept (the library's v numbers): the softest and the loudest a section plays in a band
+KEEP = {('tb', 'sus'): (1, 3), ('tp', 'sus'): (1, 3), ('tb', 'stac'): (2, 4), ('tp', 'stac'): (1, 3)}
+LONG = {'sus': 3.3, 'stac': 0.9}
+LOOP = (1.0, 3.1, 0.4)
+
+
+def midi_of(name):
+    m = re.match(r'([A-Ga-g])(#|b)?(-?\d)$', name)
+    n = NOTE[m.group(1).lower()] + (1 if m.group(2) == '#' else -1 if m.group(2) == 'b' else 0)
+    return 12 * (int(m.group(3)) + 1) + n + 12  # the library's octave numbering is one low
+
+
+def takes():
+    out = []
+    for sec, arts in DIRS.items():
+        for art, d in arts.items():
+            lo, hi = KEEP[(sec, art)]
+            for f in sorted(glob.glob(f'{S}/{d}/*.wav')):
+                m = re.search(r'_([A-G]#?\d)_v(\d)(?:_(?:rr|RR|r)?(\d))?\.wav$', os.path.basename(f))
+                if not m:
+                    print('skipped', f); continue
+                root, v = midi_of(m.group(1)), int(m.group(2))
+                if not (REACH[sec][0] <= root <= REACH[sec][1]) or v not in (lo, hi):
+                    continue
+                rr = int(m.group(3)) - 1 if m.group(3) and art == 'stac' else 0
+                if rr > 1:
+                    continue
+                out.append(dict(f=f, sec=sec, art=art, root=root, layer=0 if v == lo else 1, rr=rr))
+    keep = []
+    for t in out:
+        owner = next(s for s, (lo, hi) in BAND.items() if lo <= t['root'] <= hi)
+        others = [u for u in out if u['art'] == t['art'] and u['root'] == t['root'] and u['sec'] == owner]
+        if t['sec'] == owner or not others:
+            keep.append(t)
+    return keep
+
+
+def dec(f):
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-i', f, '-f', 'f32le', '-ac', str(CH), '-ar', str(SR), '-'], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, dtype=np.float32).reshape(-1, CH).copy()
+
+
+def cents_off(x, midi):
+    mono = x.mean(axis=1)
+    f0 = 440 * 2 ** ((midi - 69) / 12)
+    a, b = int(0.25 * SR), int(1.25 * SR)
+    seg = mono[a:b] if len(mono) >= b else mono[int(0.04 * SR):int(0.04 * SR) + min(len(mono) - int(0.04 * SR), int(0.6 * SR))]
+    if len(seg) < int(0.15 * SR):
+        return None
+    seg = seg.astype(np.float64) * np.hanning(len(seg))
+    n = 1 << 21
+    Sp = np.abs(np.fft.rfft(seg, n)); fr = np.fft.rfftfreq(n, 1 / SR)
+    num = den = 0.0
+    for k in (1, 2, 3, 4):
+        if k * f0 > SR / 2 - 200:
+            break
+        lo, hi = np.searchsorted(fr, k * f0 * 0.975), np.searchsorted(fr, k * f0 * 1.025)
+        i = lo + int(np.argmax(Sp[lo:hi]))
+        if i <= lo or i >= hi - 1:
+            continue
+        y0, y1, y2 = np.log(Sp[i - 1] + 1e-20), np.log(Sp[i] + 1e-20), np.log(Sp[i + 1] + 1e-20)
+        d = 0.5 * (y0 - y2) / (y0 - 2 * y1 + y2) if (y0 - 2 * y1 + y2) != 0 else 0.0
+        f = (i + max(-0.5, min(0.5, d))) * SR / n
+        w = Sp[i] / (k ** 0.5)
+        num += w * 1200 * np.log2(f / (k * f0)); den += w
+    return float(num / den) if den > 0 else None
+
+
+def cut(x, art):
+    a = np.abs(x).max(axis=1)
+    pk = float(a.max())
+    on = int(np.argmax(a > 0.05 * pk))
+    start = max(0, on - int(0.004 * SR))
+    y = x[start:start + int(LONG[art] * SR)].copy()
+    if art == 'sus':
+        if len(y) < int(LONG[art] * SR):
+            raise SystemExit(f'too short to loop: {len(y) / SR:.2f} s')
+        # where the bow has spoken: the first point the level reaches 80% of its settled level (0.6 to 1.0 s), less
+        # 10 ms, at most 0.3 s. A note played on the beat of a quick song starts here (the engine's `sk`), so the
+        # section lands with the band (Chris, 6 Dec: Disco "delayed", then "sluggish and late" with half the level)
+        m = (y.astype(np.float64) ** 2).mean(axis=1)
+        w = int(0.01 * SR)
+        e10 = np.sqrt(np.convolve(m, np.ones(w) / w, 'same'))
+        ref = float(np.median(e10[int(0.6 * SR):int(1.0 * SR)]))
+        sk = int(max(0, min(int(0.3 * SR), int(np.argmax(e10 > 0.8 * ref)) - w)))
+        # from there on the level is held steady: a quiet section's recordings swell and sag by up to 7 dB within
+        # their three seconds, and a loop replays that every 2.1 s as a pulse ("goes quiet at strange times", "jarring
+        # stops and starts"). A 0.25 s envelope is levelled to the settled level (the vibrato, faster, is kept); the
+        # attack before the speak point keeps its own shape at the speak point's gain
+        W = int(0.25 * SR)
+        el = np.sqrt(np.convolve(m, np.ones(W) / W, 'same')) + 1e-9
+        g = np.clip(ref / el, 0.5, 2.5)
+        g[:sk] = g[sk]
+        g = np.convolve(g, np.ones(w * 4) / (w * 4), 'same')
+        g[:sk] = g[sk]
+        y = (y * g[:, None]).astype(np.float32)
+        ls, le, xf = int(LOOP[0] * SR), int(LOOP[1] * SR), int(LOOP[2] * SR)
+        span = le - ls
+        t = np.linspace(0, np.pi / 2, xf, dtype=np.float32)[:, None]
+        j = np.arange(le - xf, le)
+        y[j] = y[j] * np.cos(t) + y[j - span] * np.sin(t)
+        y = y[:le + 64]
+        y[le:] = y[le - span:le - span + 64]  # what follows the loop end is the loop's start (the cubic reads ahead)
+        return y, ls, le, sk
+    # short notes: to where the ring has fallen 50 dB, with a 30 ms fade
+    w = int(0.02 * SR)
+    env = np.sqrt(np.convolve((y.astype(np.float64) ** 2).mean(axis=1), np.ones(w) / w, 'same'))
+    below = np.nonzero(env[int(0.08 * SR):] < env.max() * 10 ** (-50 / 20))[0]
+    end = len(y) if not len(below) else int(0.08 * SR) + int(below[0])
+    end = max(int(0.2 * SR), min(len(y), end + int(0.03 * SR)))
+    y = y[:end]
+    f = min(int(0.03 * SR), len(y) // 4)
+    y[-f:] *= np.linspace(1, 0, f, dtype=np.float32)[:, None]
+    return y, None, None, None
+
+
+T = takes()
+for t in T:
+    t['y'], t['ls'], t['le'], t['sk'] = cut(dec(t['f']), t['art'])
+# the three sections brought level with each other, per way of bowing and dynamic (the library's violins sit 5 to 8 dB
+# under its cellos; a section voiced by register must not get quieter as a line climbs into the violins)
+rms = lambda y: float(np.sqrt(np.mean(y[int(0.05 * SR):int(0.55 * SR)] ** 2)))
+for art in ('sus', 'stac'):
+    for l in (0, 1):
+        grp = {sec: [t for t in T if t['art'] == art and t['layer'] == l and t['sec'] == sec] for sec in DIRS}
+        med = {sec: float(np.median([rms(t['y']) for t in g])) for sec, g in grp.items() if g}
+        ref = float(np.median(list(med.values())))
+        for sec, g in grp.items():
+            for t in g:
+                t['y'] = t['y'] * (ref / med[sec])
+        print(f'{art} v{l + 1}: sections moved', ', '.join(f'{sec} {20 * np.log10(ref / med[sec]):+.1f}' for sec in med), 'dB')
+pk = max(float(np.abs(t['y']).max()) for t in T)
+G = 0.89 / pk
+# velocity windows per articulation: each dynamic's top at its loudness (the first half-second, relative to the loudest)
+edges = {}
+for art in ('sus', 'stac'):
+    lr = []
+    for l in (0, 1):
+        v = [np.sqrt(np.mean(t['y'][int(0.05 * SR):int(0.55 * SR)] ** 2)) for t in T if t['art'] == art and t['layer'] == l]
+        lr.append(float(np.median(v)))
+    tops = [round(min(1.0, (x / lr[-1]) ** (1 / 1.35)), 4) for x in lr]
+    edges[art] = (tops, [0.0, round((tops[0] + tops[1]) / 2, 4), 1.01])
+    print(f'{art}: dynamics {tops}, {20 * np.log10(lr[0] / lr[1]):+.1f} dB apart')
+
+zones, parts = [], []
+PART = int(200 * SR)
+
+
+def new_part():
+    p = np.zeros((8192, CH), np.float32); p[MARK, :] = 0.8435
+    return [p]
+
+
+cur, cur_len, unsure = new_part(), 8192, 0
+for art in ('sus', 'stac'):
+    A = [t for t in T if t['art'] == art]
+    for t in sorted(A, key=lambda t: (t['root'], t['layer'], t['rr'])):
+        r = t['root']
+        roots = sorted(set(u['root'] for u in A if u['layer'] == t['layer']))  # each dynamic reaches every key on its own
+        keys = [k for k in range(0, 128) if min(roots, key=lambda q: (abs(q - k), q)) == r]
+        y = np.clip(t['y'] * G, -0.98, 0.98).astype(np.float32)
+        c = cents_off(y, r)
+        unsure += c is None
+        if cur_len + len(y) + GAP > PART:
+            parts.append(np.concatenate(cur)); cur, cur_len = new_part(), 8192
+        tops, ed = edges[art]
+        z = {'lo': keys[0], 'hi': keys[-1], 'root': r, 'v': tops[t['layer']], 'vlo': ed[t['layer']], 'vhi': ed[t['layer'] + 1],
+             'part': len(parts), 'start': cur_len, 'len': len(y), 'tune': None if c is None else round(-c, 2), 'art': art, 'sec': t['sec']}
+        if t['ls'] is not None:
+            z['ls'], z['le'] = t['ls'], t['le']
+            z['sk'] = t['sk']
+        if art == 'stac':
+            z['rr'] = t['rr']
+        zones.append(z)
+        cur += [y, np.zeros((GAP, CH), np.float32)]; cur_len += len(y) + GAP
+parts.append(np.concatenate(cur))
+for z in zones:
+    if z['tune'] is None:
+        near = [q['tune'] for q in zones if q['tune'] is not None and q['art'] == z['art'] and abs(q['root'] - z['root']) <= 3]
+        z['tune'] = round(float(np.median(near)), 2) if near else 0.0
+    if abs(z['tune']) > 35:  # a measurement on a noisy short note, not the section's tuning
+        near = [q['tune'] for q in zones if q is not z and q['art'] == z['art'] and abs(q['root'] - z['root']) <= 4 and abs(q['tune']) <= 35]
+        z['tune'] = round(float(np.median(near)), 2) if near else 0.0
+
+std = json.load(open(f'{APP}/inst/strings.json'))
+OLD = f'{APP}/inst'
+
+files = []
+for i, p in enumerate(parts):
+    name = f'horns-{i}.mp3'
+    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', str(CH), '-i', '-', '-c:a', 'libmp3lame', '-b:a', f'{KBPS}k', f'{APP}/inst/{name}'], input=p.tobytes(), check=True)
+    files.append({'file': name, 'frames': len(p)})
+for o in glob.glob(f'{APP}/inst/horns-*.mp3'):
+    if os.path.basename(o) not in [f['file'] for f in files]:
+        os.remove(o)
+# a section lets go over a little under half a second (0.7 s rang sour into the next chord in round three; the old
+# set's 0.45 to 0.3 s was cut short)
+meta = {'format': std['format'], 'version': std['version'], 'name': 'horns', 'mark': MARK, 'sr': SR, 'channels': CH, 'rel': [0.25, 0.18],
+        'layers': 2, 'arts': ['sus', 'stac'], 'parts': files, 'license': 'CC0-1.0',
+        'attribution': 'Versilian Studios Chamber Orchestra 2 Community Edition (VSCO-2-CE) trumpet and tenor trombone, CC0: sustained and staccato, two dynamics, two takes of each short note.',
+        'source': 'https://github.com/sgossner/VSCO-2-CE', 'zones': zones}
+meta['gainDb'] = 0.0
+
+
+def shipped(m, folder):
+    out = []
+    for p in m['parts']:
+        x = dec(f"{folder}/{p['file']}").mean(axis=1)
+        a = np.abs(x[m['mark'] - 3000:m['mark'] + 3000]); out.append((x, int(np.argmax(a)) - 3000))
+    return out
+
+
+def level(m, P, z, vel):
+    x, s = P[z['part']]
+    a = z['start'] + s + int(0.3 * SR); b = a + int(0.8 * SR)
+    g = min(6, (max(0.02, vel) / z['v']) ** 1.35) * 10 ** ((m.get('gainDb') or 0) / 20)
+    return 20 * np.log10(np.sqrt(np.mean(x[a:b] ** 2)) * g + 1e-9)
+
+
+def pick(m, key, vel):
+    c = [z for z in m['zones'] if z['lo'] <= key <= z['hi'] and z.get('art', 'sus') == 'sus']
+    w = [z for z in c if z.get('vlo') is not None and z['vlo'] <= vel < z['vhi']] or c
+    near = min(abs(z['root'] - key) for z in w)
+    return [z for z in w if abs(z['root'] - key) == near][0]
+
+
+Ps, Pn = shipped(std, f'{APP}/inst'), shipped(meta, f'{APP}/inst')
+d = [level(meta, Pn, pick(meta, k, v), v) - level(std, Ps, pick(std, k, v), v) for k in range(46, 80, 3) for v in (0.35, 0.6, 0.85)]
+meta['gainDb'] = round(-float(np.median(d)) + TRIM, 2)
+json.dump(meta, open(f'{APP}/inst/horns.json', 'w'), separators=(',', ':'))
+secs = sum(z['len'] for z in zones) / SR
+size = sum(os.path.getsize(f"{APP}/inst/{f['file']}") for f in files)
+by = {a: sum(1 for z in zones if z['art'] == a) for a in meta['arts']}
+print(f'horns: {len(zones)} recordings ({by}), {len(files)} parts, {secs:.0f} s, {size / 1e6:.1f} MB ({secs * SR * 2 * CH / 1e6:.0f} MB decoded); the strings have {len(std["zones"])} zones')
+print(f'pitch unmeasured on {unsure}; tune median {np.median([abs(z["tune"]) for z in zones]):.1f} cents, worst {max(abs(z["tune"]) for z in zones):.1f}')
+print(f'sus against the strings (same key and velocity, {len(d)} points): median {np.median(d):+.2f} dB before gainDb {meta["gainDb"]:+.2f}, quartiles {np.percentile(d, 25):+.2f} to {np.percentile(d, 75):+.2f}')

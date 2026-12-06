@@ -19,7 +19,7 @@ const groups = {
   drums: [['Recorded kits', ['drs', 'rock', 'tight', 'metal', 'virtuosity', 'vintage', 'lofi', 'jazz']], ['Drum machines', Object.keys(S.DKITS)]],
   bass: [['Recorded', ['finger', 'pick', 'upright']], ['Synth bass', of('bass')]],
   keys: [['Recorded', ['piano', 'ep', 'strings']], ['Organs', of('organ')], ['Synth keys', [...of('keys').filter((id) => HANDS.has(id)), ...of('keys').filter((id) => !HANDS.has(id)), ...of('brass')]], ['Pads', of('pad')], ['8-bit', of('chip').filter((id) => (S.PRESETS[id].poly || 0) > 1)]],
-  synth: [['Recorded', ['strings']], ['Leads', of('lead')], ['Arps and plucks', of('arp')], ['Chords and brass', [...of('keys'), ...of('brass')]], ['Pads', of('pad')], ['8-bit', of('chip')], ['Organs', of('organ')]],
+  synth: [['Recorded', ['strings', 'horns']], ['Leads', of('lead')], ['Arps and plucks', of('arp')], ['Chords and brass', [...of('keys'), ...of('brass')]], ['Pads', of('pad')], ['8-bit', of('chip')], ['Organs', of('organ')]],
 };
 const q = (x) => `'${String(x).replace(/'/g, "\\'")}'`;
 const cat = ids.map((id) => `  ${id}: [${q(S.PRESETS[id].name)}, ${q(role(id))}${HANDS.has(id) ? ', 1' : ''}],`).join('\n');

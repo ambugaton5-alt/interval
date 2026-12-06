@@ -833,7 +833,7 @@ class InstVoice {
     this.relSec = inst.rel[0] + (inst.rel[1] - inst.rel[0]) * t;
     // a bowed note can swell in (opts.atk, seconds); everything else starts in 2 ms
     this.env = 0; this.up = false; this.atk = 1 / Math.max(1, ((opts && opts.atk) || 0.002) * SR); this.relMul = 1; this.rel = false; this.fade = 1; this.fadeStep = 0;
-    this.pan = (opts && opts.pan) || 0; this.n = midi; this.age = 0; this.active = true;
+    this.pan = (opts && opts.pan) || 0; this.n = midi; this.age = 0; this.active = true; this.fallIn = 0;
   }
   release(ms) {
     if (this.rel) return;
@@ -846,6 +846,7 @@ class InstVoice {
   kill(ms = 6) { this.fadeStep = 1 / Math.max(8, (ms / 1000) * SR); } bend(semi, ms = 20) { if (this.rate0 == null) return; this.rateT = this.rate0 * Math.pow(2, semi / 12); this.rateTau = Math.max(1, (ms / 3000) * SR); }
   render(L, R, a, b) {
     if (!this.active) return;
+    if (this.fallIn > 0 && (this.fallIn -= b - a) <= 0) { this.bend(-7, 300); this.release(420); }
     if (this.rateTau) this.rate += (this.rateT - this.rate) * (1 - Math.exp(-(b - a) / this.rateTau)); const pcm = this.pcm, s0 = this.s0, len = this.len, rate = this.rate, st = this.ch === 2;
     const loop = this.ls >= 0, wrap = this.le - 3, span = this.le - this.ls;
     const gl = Math.sqrt(0.5 * (1 - this.pan)) * 1.4142, gr = Math.sqrt(0.5 * (1 + this.pan)) * 1.4142;
@@ -1965,7 +1966,7 @@ class BandProcessor extends BaseProcessor {
         if (e.k === 'reg') { if (this.sy) this.sy.keys.setReg(e.bars, e.perc); break; }
         if (e.k === 'expr') { if (this.sy) this.sy.keys.setExpr(e.v, e.sec); break; }
         // a short bow (spiccato, pizzicato) is its own note: the same pitch held in the chord underneath keeps sounding
-        const nk = e.art === 'spic' || e.art === 'pizz' ? e.art + e.n : e.n;
+        const nk = e.art && e.art !== 'sus' && e.art !== 'trem' && e.art !== 'fall' ? e.art + e.n : e.n;
         if (e.k === 'on') {
           const old = this.keysNotes.get(nk);
           if (old && old.active && old !== SY_NOTE) old.release(e.art ? 250 : 30); // a bow change overlaps; a key re-strike does not
@@ -2020,11 +2021,12 @@ class BandProcessor extends BaseProcessor {
         // the string section as the fifth player (beside a piano or an organ): recorded, bowed as the note names
         const sr = this.insts[this.voices.synth];
         if (sr) {
-          const nk = e.art === 'spic' || e.art === 'pizz' ? e.art + e.n : e.n, sn = this.synNotes;
+          const nk = e.art && e.art !== 'sus' && e.art !== 'trem' && e.art !== 'fall' ? e.art + e.n : e.n, sn = this.synNotes;
           if (e.k === 'on') {
             const old = sn.get(nk); if (old && old.active) old.release(250);
-            const v = this.playInst(sr, e.n, e.v, { art: e.art, atk: e.atk, sk: e.sk, lv: e.lv, gain: e.g });
-            if (v) { v.target = 'sy'; v.onAt = this.frame; }
+            // horns v1: a fall is a held note that drops away (sustained, then bent down as it fades)
+            const v = this.playInst(sr, e.n, e.v, { art: e.art === 'fall' ? 'sus' : e.art, atk: e.atk, sk: e.sk, lv: e.lv, gain: e.g });
+            if (v) { v.target = 'sy'; v.onAt = this.frame; v.fallIn = e.art === 'fall' ? Math.round((e.hold || 0.12) * SR) : 0; }
             sn.set(nk, v);
           } else if (e.k === 'off') {
             if (e.n === -1) { for (const v of sn.values()) if (v && v.active) v.release(); sn.clear(); break; }

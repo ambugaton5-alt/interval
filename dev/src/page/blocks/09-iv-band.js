@@ -619,7 +619,7 @@ const STYLES_MORE = {
       high: { K: 'x.x...x...x...x.', S: '....X..g.g..X..g', H: 'x.xx.xx.x.xx.xx.', O: '.......x.......x', Y: 'xxxxxxxxxxxxxxxx' },
     },
     bass: { low: 'R.....5...R.....', mid: 'R..5..R...R.5.A.', high: 'R.g5..Rg.8R.5.A.' },
-    gtr: { part: 'funk', voice: 'clean' }, keys: { part: 'comp', voice: 'o_combo' },
+    gtr: { part: 'funk', voice: 'clean' }, keys: { part: 'comp', voice: 'o_combo' }, synth: { voice: 'horns', part: 'stabs' },
     strum: { low: '..m.C...m...C...', mid: 'm.mmC.m.m.mmC.m.', high: 'mmmmCmmmmmmmCmmm' },
   },
   samba: {
@@ -707,7 +707,7 @@ const STYLES_MORE = {
       high: { K: 'x...x...x...x...', S: '....X.......X...', H: 'x.x.x.x.x.x.x.x.', O: '..x...x...x...x.' },
     },
     bass: { low: 'R.......5.......', mid: 'R...3...5...6...', high: 'R.3.5.6.8.6.5.3.' },
-    gtr: { part: 'strum', voice: 'clean' }, keys: { part: 'comp', voice: 'o_combo' },
+    gtr: { part: 'strum', voice: 'clean' }, keys: { part: 'comp', voice: 'o_combo' }, synth: { voice: 'horns', part: 'stabs' },
     strum: { low: '..D.......D.....', mid: '..D...D...D...D.', high: '..D...D...D...D.' },
   },
   dembow: {
@@ -1045,7 +1045,7 @@ const STYLES = {
       high: { K: 'x.x...x...x..x..', S: '....X..g.g.gX..g', H: 'xoxoxoxXxoxoxoxo' },
     },
     bass: { low: 'R.....R...R.....', mid: 'R..g8.R...R.g.5A', high: 'R.g8..Rg8.R.g5RA' },
-    gtr: { part: 'funk', voice: 'clean' }, keys: { part: 'comp', voice: 'ep' },
+    gtr: { part: 'funk', voice: 'clean' }, keys: { part: 'comp', voice: 'ep' }, synth: { voice: 'horns', part: 'stabs' },
     strum: { low: '....C.......C...', mid: 'm.m.C.m.m.mmC.m.', high: 'mmmmCmmmmmmmCmmm' },
   },
   shuffle: {
@@ -1145,7 +1145,7 @@ const STYLES = {
       high: { K: 'x.x...x.x.x.....', S: 'X...X...X...X...', H: 'x.x.x.x.x.x.x.x.', Q: 'x.x.X.x.x.x.X.x.' },
     },
     bass: { low: 'R.......5.......', mid: 'R..5R.8.R..6.5A.', high: 'R.58R.8.R..63.A.' },
-    gtr: { part: 'strum', voice: 'clean' }, keys: { part: 'pulse', voice: 'piano' }, drumBal: { H: 0.8, O: 0.85, Q: 0.7 }, cleanDrive: 0.55,
+    gtr: { part: 'strum', voice: 'clean' }, keys: { part: 'pulse', voice: 'piano' }, synth: { voice: 'horns', part: 'stabs' }, drumBal: { H: 0.8, O: 0.85, Q: 0.7 }, cleanDrive: 0.55,
     strum: { low: '....C.......C...', mid: '....C.......C...', high: '..C.C...C.C.C...' },
   },
   reggae: {
@@ -1471,7 +1471,7 @@ const VOICE_GROUPS = {
   drums: [['Recorded kits', ['drs', 'rock', 'tight', 'metal', 'virtuosity', 'vintage', 'lofi', 'jazz']], ['Drum machines', ['e808', 'e909', 'e80s', 'rbox', 'chip']]],
   bass: [['Recorded', ['finger', 'pick', 'upright']], ['Synth bass', ['b_round', 'b_acid', 'b_808', 'b_fm', 'b_pulse', 'b_outrun', 'b_reese', 'b_house', 'b_organ', 'b_sub', 'b_chip']]],
   keys: [['Recorded', ['piano', 'ep', 'strings']], ['Organs', ['o_jazz', 'o_gospel', 'o_rock', 'o_soft', 'o_bubble', 'o_combo']], ['Synth keys', ['k_fmep', 'k_bell', 'k_mallet', 'k_dusty', 'k_clav', 'k_poly', 'k_stab', 'k_super', 'k_future', 'k_rave', 'k_brass', 'k_hits']], ['Pads', ['p_warm', 'p_strings', 'p_phase', 'p_air', 'p_dark', 'p_glass', 'p_choir', 'p_sweep', 'p_tape']], ['8-bit', ['c_wave', 'c_square']]],
-  synth: [['Recorded', ['strings']], ['Leads', ['l_saw', 'l_square', 'l_sine', 'l_hoover', 'l_super', 'l_fat', 'l_soft']], ['Arps and plucks', ['k_pluck', 'a_pulse', 'a_trance', 'a_bell', 'a_glass', 'a_seq']], ['Chords and brass', ['k_fmep', 'k_bell', 'k_mallet', 'k_poly', 'k_stab', 'k_super', 'k_future', 'k_dusty', 'k_clav', 'k_rave', 'k_brass', 'k_hits']], ['Pads', ['p_warm', 'p_strings', 'p_phase', 'p_air', 'p_dark', 'p_glass', 'p_choir', 'p_sweep', 'p_tape']], ['8-bit', ['l_chip', 'l_chip12', 'c_wave', 'c_square', 'c_tri']], ['Organs', ['o_jazz', 'o_gospel', 'o_rock', 'o_soft', 'o_bubble', 'o_combo']]],
+  synth: [['Recorded', ['strings', 'horns']], ['Leads', ['l_saw', 'l_square', 'l_sine', 'l_hoover', 'l_super', 'l_fat', 'l_soft']], ['Arps and plucks', ['k_pluck', 'a_pulse', 'a_trance', 'a_bell', 'a_glass', 'a_seq']], ['Chords and brass', ['k_fmep', 'k_bell', 'k_mallet', 'k_poly', 'k_stab', 'k_super', 'k_future', 'k_dusty', 'k_clav', 'k_rave', 'k_brass', 'k_hits']], ['Pads', ['p_warm', 'p_strings', 'p_phase', 'p_air', 'p_dark', 'p_glass', 'p_choir', 'p_sweep', 'p_tape']], ['8-bit', ['l_chip', 'l_chip12', 'c_wave', 'c_square', 'c_tri']], ['Organs', ['o_jazz', 'o_gospel', 'o_rock', 'o_soft', 'o_bubble', 'o_combo']]],
 };
 // ── end of synth catalogue ──
 // band v2 (6 Dec 2026): synths standing in for acoustic instruments are off the menus until a recorded one passes
@@ -1482,7 +1482,7 @@ const synthsFor = (player) => Object.fromEntries(VOICE_GROUPS[player].flatMap(([
 const BASS_VOICES = { finger: 'Finger bass', pick: 'Pick bass', upright: 'Upright', ...synthsFor('bass') };
 const KEYS_VOICES = { piano: 'Grand piano', ep: 'Electric piano', strings: 'String section', ...synthsFor('keys') };
 /** The synth player: a fifth band member for leads, answers, riffs, arpeggios, stabs and pads. */
-const SYNTH_VOICES = { strings: 'String section', ...synthsFor('synth') }; // the recorded section can be the fifth player (strings v2)
+const SYNTH_VOICES = { strings: 'String section', horns: 'Horn section', ...synthsFor('synth') }; // the recorded section can be the fifth player (strings v2)
 const SYNTH_PARTS = { lead: 'Lead line (calls and answers)', answer: 'Answers the band', riff: 'Riff', arp: 'Arpeggio', chip: 'Fast arpeggio (8-bit)', stabs: 'Offbeat stabs', pad: 'Sustained', none: 'Off' };
 /** Sounds older saves name by the old synth voices, and the presets that play them now. */
 const VOICE_ALIAS = { organ: 'o_jazz', pad: 'p_warm', synth: 'b_round' };
@@ -2530,7 +2530,7 @@ function arrange(song, opts = {}) {
 
     // ── synth ── (synth engine v1: the fifth player, for lines that call and answer, riffs, arpeggios, stabs and pads)
     // (a resting string section comes in on a tremolo in the bar before the louder section, the classic entrance)
-    if (syn.on && synVoice && !mute.synth && !(synVoice === 'strings' && bar.energy <= 2 && band.keys.on && !mute.keys && !(next && next.si !== bar.si && next.energy > bar.energy && next.energy >= 4))) {
+    if (syn.on && synVoice && !mute.synth && !((synVoice === 'strings' || synVoice === 'horns') && bar.energy <= 2 && band.keys.on && !mute.keys && !(synVoice === 'strings' && next && next.si !== bar.si && next.energy > bar.energy && next.energy >= 4))) {
       const part = (bar.sec.parts && bar.sec.parts.synth) || syn.part || 'pad';
       const sLevel = levelFor(bar.energy, syn.busy);
       const f = feel.synth;
@@ -2540,13 +2540,18 @@ function arrange(song, opts = {}) {
       // bar before a louder section; stabs, riffs and loud arpeggios spiccato, quiet ones pizzicato; a line legato), the
       // recorded dynamic the section's; beside another chordal player it rests in the quiet sections and enters as the
       // song lifts, as an arranger brings the strings in at the first chorus
+      // horns v1: the horn section (trumpet over trombone) as the fifth player: stabs and riffs staccato, the last stab of
+      // a section falling off, a pad held plain, a line in octaves (the trombone an octave under the trumpet), short
+      // notes staccato and long ones held; like the strings it rests in quiet sections beside another chordal player
+      const sHorn = synVoice === 'horns';
       const sBow = synVoice === 'strings';
-      const sArt = !sBow ? null : part === 'pad' ? (next && next.si !== bar.si && next.energy > bar.energy && next.energy >= 4 ? 'trem' : 'sus') : part === 'stabs' || part === 'riff' ? 'spic' : part === 'arp' || part === 'chip' ? (sLevel === 'low' ? 'pizz' : 'spic') : 'sus';
+      const sArt = sHorn ? (part === 'pad' ? 'sus' : 'stac') : !sBow ? null : part === 'pad' ? (next && next.si !== bar.si && next.energy > bar.energy && next.energy >= 4 ? 'trem' : 'sus') : part === 'stabs' || part === 'riff' ? 'spic' : part === 'arp' || part === 'chip' ? (sLevel === 'low' ? 'pizz' : 'spic') : 'sus';
       const snote = (t, n, v, len, x) => {
         const on = { t, inst: 'synth', k: 'on', n, v: Math.max(0.05, Math.min(1, v)) }; if (x) Object.assign(on, x);
-        if (sArt) { on.art = sArt; on.lv = bar.energy <= 2 ? 0.4 : 0.9; if (sArt === 'sus' || sArt === 'trem') { if (song.tempo < 80 && bar.energy <= 2 && part === 'pad') on.atk = 0.12; else { on.atk = 0.03; on.sk = 1; } } }
+        if (sHorn && sArt === 'stac' && len > 0.3 && !(x && x.art)) on.art = 'sus';
+        if (sArt) { on.art = on.art || sArt; on.lv = bar.energy <= 2 ? 0.4 : 0.9; if (on.art === 'sus' || on.art === 'trem') { if (song.tempo < 80 && bar.energy <= 2 && part === 'pad') on.atk = 0.12; else { on.atk = 0.03; on.sk = 1; } } }
         push(on); const off = { t: t + len, inst: 'synth', k: 'off', n };
-        const nk = sArt === 'spic' || sArt === 'pizz' ? (off.art = sArt) + n : n, was = synOff.get(nk);
+        const nk = on.art && on.art !== 'sus' && on.art !== 'trem' && on.art !== 'fall' ? (off.art = on.art) + n : n, was = synOff.get(nk);
         if (was && was.t > t) was.t = Math.max(t - 0.002, was.t0 ?? 0); off.t0 = t; synOff.set(nk, off);
         push(off); return off; };
       const tAt = (st) => stepTime(barStart, Math.floor(st)) + (st - Math.floor(st)) * stepSec;
@@ -2562,7 +2567,7 @@ function arrange(song, opts = {}) {
         const root = mod12(tonicPc(keyCtx) + seg.chord.root);
         const qiv = (QUALITIES[seg.chord.q] || QUALITIES.maj).iv;
         if (part === 'pad' || part === 'stabs') {
-          let voicing = keysVoicing(pcs, prevSyn, part === 'pad' ? 55 : 60, part === 'pad' ? 81 : 84, part === 'pad' && bar.energy >= 4 ? 4 : 3);
+          let voicing = sHorn ? keysVoicing(pcs, prevSyn, 52, 79, 3) : keysVoicing(pcs, prevSyn, part === 'pad' ? 55 : 60, part === 'pad' ? 81 : 84, part === 'pad' && bar.energy >= 4 ? 4 : 3);
           prevSyn = voicing;
           if (mono) voicing = [voicing[voicing.length - 1]];
           if (part === 'pad') {
@@ -2580,10 +2585,15 @@ function arrange(song, opts = {}) {
             for (let b = 0; b < beats; b++) {
               const st0 = b * sub + off8;
               if (st0 < seg.from || st0 >= seg.to || (sLevel === 'low' && b % 2 === 0)) continue;
+              // horns punctuate rather than pulse: the and of two and of four, in every other bar until the song is at full
+              // tilt (then every bar)
+              if (sHorn && (b % 2 === 0 || (sLevel !== 'high' && bar.bi % 2 === 0 && !bar.last))) continue;
               const t = stepTime(barStart, st0) + f.offset(0.6);
               const v = 0.62 * velScale * (b % 2 ? 1 : 0.9);
-              voicing.forEach((n) => snote(t, n, f.vel(v), Math.max(0.04, Math.min(stepSec * (sub === 4 ? 1.3 : 1.1), segEnd - t))));
-              if (sLevel === 'high' && sub === 4 && b % 2 === 1 && st0 + 1 < seg.to) { const t2 = stepTime(barStart, st0 + 1); voicing.forEach((n) => snote(t2, n, f.vel(v * 0.8), stepSec * 0.9)); }
+              // the section's last stab falls off its top note (horns)
+              const fallTop = sHorn && bar.last && b === beats - 1 && (!next || next.si !== bar.si) ? Math.max(...voicing) : -1;
+              voicing.forEach((n) => snote(t, n, f.vel(v), Math.max(0.04, Math.min(stepSec * (sub === 4 ? 1.3 : 1.1), segEnd - t)), n === fallTop ? { art: 'fall', hold: 0.1 } : undefined));
+              if (sLevel === 'high' && sub === 4 && b % 2 === 1 && st0 + 1 < seg.to && !sHorn) { const t2 = stepTime(barStart, st0 + 1); voicing.forEach((n) => snote(t2, n, f.vel(v * 0.8), stepSec * 0.9)); }
             }
           }
         } else if (part === 'arp' || part === 'chip') {
@@ -2657,6 +2667,7 @@ function arrange(song, opts = {}) {
             const glide = mono && j === m.glide % Math.max(1, notes.length - 1) && j + 1 < notes.length && notes[j + 1].n !== x.n;
             const v = (j === 0 ? 0.78 : Number.isInteger(x.st / sub) ? 0.72 : 0.64) * velScale / 0.93;
             snote(t, x.n, f.vel(v), x.len * stepSec * (glide ? 1.08 : mono ? 0.9 : 0.85));
+            if (sHorn) snote(t, x.n - 12, f.vel(v * 0.9), x.len * stepSec * 0.85); // the trombone an octave under
           });
         }
       }
@@ -4405,13 +4416,14 @@ const RECORDED_INSTS = {
   piano: { name: 'Grand piano (recorded)', credit: 'Salamander Grand Piano by Alexander Holm, CC-BY-3.0' },
   ep: { name: 'Electric piano (recorded)', credit: 'jRhodes3c, and jRhodes3d in Studio sound, by Jeff Learman (samples CC BY 4.0)' },
   strings: { name: 'String section (recorded)', credit: 'VSCO-2 Community Edition by Versilian Studios, CC0' },
+  horns: { name: 'Horn section (recorded)', credit: 'VSCO-2 Community Edition by Versilian Studios (trumpet, tenor trombone), CC0' },
   acoustic: { name: 'Steel-string acoustic (recorded)', credit: 'Meta Open Sound steel-string guitar, string by string, CC0' },
   nylon: { name: 'Nylon-string guitar (recorded)', credit: 'Meta Open Sound nylon-string guitar, string by string, CC0' },
   electric: { name: 'Electric guitar DI (recorded)', credit: 'FreePats FSBS Electric Guitar Direct, CC0; power chords and palm mutes: Guitar-TECHS, player 1, by Pedroza, Abreu, Corey and Roman, CC BY 4.0; amp and cabinet: RiffSmith neural captures by Matt Hartman (MIT) on Neural Amp Modeler (MIT)' },
   bass: { name: 'Finger bass (recorded)', credit: 'Killer Bass, and Black And Blue Basses in Studio sound, by Karoryfer Samples, CC0; Studio\'s upright: D. Smolken\'s double bass, CC0; Studio\'s pick bass: Growlybass by Karoryfer Samples, CC0' },
 };
 /** Which recorded instrument (if any) plays a band part's chosen voice. */
-const REC_FOR = { synth: { strings: 'strings' }, keys: { piano: 'piano', ep: 'ep', strings: 'strings' }, gtr: { acoustic: 'acoustic', nylon: 'nylon', clean: 'electric', crunch: 'electric', heavy: 'electric' }, bass: { finger: 'bass', pick: 'bass', upright: 'bass' } }; // audio-rule v1: every bass but the synth is recorded
+const REC_FOR = { synth: { strings: 'strings', horns: 'horns' }, keys: { piano: 'piano', ep: 'ep', strings: 'strings' }, gtr: { acoustic: 'acoustic', nylon: 'nylon', clean: 'electric', crunch: 'electric', heavy: 'electric' }, bass: { finger: 'bass', pick: 'bass', upright: 'bass' } }; // audio-rule v1: every bass but the synth is recorded
 
 const instBytes = new Map();
 function fetchInst(id) {

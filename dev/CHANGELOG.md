@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · Horns v1: a horn section on the fifth player (branch `horns-v1`, not released)
+
+Chris: "move on to the next phase". VSCO-2-CE's trumpet and tenor trombone (CC0) as a section, held and staccato with
+falls, built by `dev/tools/make_horns.py.txt`; the arranger plays it as soul and funk horns play (hits on the and of
+two and four, falls at section ends, lines in octaves, resting in quiet sections). Motown, funk, ska and afrobeat name
+it for the listen. Hits sit 5 to 8 dB under the band's median; band loudness +0.1 LUFS. Test: `horns` (Node). Page
++1,033 bytes; ceilings +1 KB (ADR-081). Page: https://claude.ai/artifact/2ZYbUFozjYTnFNz9eaBsZU. Handoff:
+`dev/project/handoffs/horns.md`.
+
 ## 6 Dec 2026 · Soul's hats, tambourine and clean guitar; the string section on the fifth player's menu (release `2026-12-06.songs-1`)
 
 Chris on the clips: A (no strings) on the ballad, Motown and 6/8 soul, and "High hats and tambourine (?) a little too

@@ -1,0 +1,43 @@
+// horns v1 (6 Dec 2026): the horn section's set (inst/horns.json, built by dev/tools/make_horns.py.txt) and how the
+// arranger plays it as the fifth player (blocks/09-iv-band.js).
+// usage: node horns.js <inst/horns.json> <09-iv-band.js>
+//   the set        held and staccato, each covering E2 to C6 with two dynamics; held notes loop and know where they
+//                  speak; staccato has two takes; trombone below trumpet; tuned within 30 cents; CC0
+//   the arranger   stabs land on the and of two and four only; every other bar at middling energy; a section's last
+//                  hit falls off its top note; quiet sections rest beside another chordal player; a line is doubled
+//                  an octave under
+const fs = require('fs');
+const [mapP, bandP] = process.argv.slice(2);
+let fails = 0;
+const check = (msg, ok, got) => { console.log((ok ? '  ok   ' : '  FAIL ') + msg + (ok ? '' : '  got ' + String(JSON.stringify(got)).slice(0, 400))); if (!ok) fails++; };
+const m = JSON.parse(fs.readFileSync(mapP, 'utf8')), Z = m.zones;
+{ const gaps = []; for (const art of ['sus', 'stac']) for (let k = 40; k <= 84; k++) { const v = new Set(Z.filter((z) => z.art === art && z.lo <= k && k <= z.hi).map((z) => z.vlo)); if (v.size < 2) gaps.push([art, k]); }
+  check('the set: held and staccato cover E2 to C6 with two dynamics', !gaps.length, gaps.slice(0, 8)); }
+check('the set: held notes loop and speak within 0.3 s', Z.filter((z) => z.art === 'sus').every((z) => z.ls > 0 && z.le < z.len && z.sk <= 0.3 * m.sr), 0);
+check('the set: staccato has two takes per note and dynamic', Z.filter((z) => z.art === 'stac').every((z) => Z.filter((q) => q.art === 'stac' && q.root === z.root && q.vlo === z.vlo).length === 2), 0);
+check('the set: trombone below trumpet', !Z.some((a) => a.sec === 'tp' && Z.some((b) => b.sec === 'tb' && b.art === a.art && b.root > a.root)), 0);
+check('the set: tuned within 30 cents, CC0', Z.every((z) => Math.abs(z.tune) <= 30) && m.license === 'CC0-1.0', 0);
+
+const g = globalThis; g.window = g; g.location = { hash: '' }; g.localStorage = { getItem: () => null, setItem() {} };
+g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} } };
+g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} }); const rt = g.setTimeout; g.setTimeout = () => 0;
+(0, eval)(fs.readFileSync(bandP, 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;'));
+g.setTimeout = rt;
+const M = g.__MODS, A = M.arranger, SG = M.songs;
+const song = (part, e1 = 2, e2 = 4) => { const s = SG.normalizeSong({ title: 'x', key: { tonic: 'C', mode: 'major' }, style: 'funk', meter: '4/4', tempo: 100,
+  sections: [SG.section('Verse', { bars: SG.rn('I vi IV V') }, 4, e1), SG.section('Chorus', { bars: SG.rn('IV V vi I') }, 4, e2)] });
+  s.band.synth = { ...s.band.synth, on: true, voice: 'horns', part }; s.band.keys.on = true; s.seed = 5; return s; };
+{ const a = A.arrange(song('stabs', 2, 3), {}), ev = a.events.filter((e) => e.inst === 'synth' && e.k === 'on'), spb = a.secPerBeat;
+  const q = ev.filter((e) => e.t < 4 * a.barSec - 0.1), ch = ev.filter((e) => e.t >= 4 * a.barSec - 0.1);
+  check('the arranger: a quiet section rests, the bar before the chorus too (horns come in on the downbeat)', q.length === 0, q.slice(0, 2));
+  const pos = new Set(ch.map((e) => Math.round(((e.t % a.barSec) + a.barSec) % a.barSec / spb * 2) % 8));
+  check('the arranger: stabs on the and of two and the and of four only', [...pos].every((p) => p === 3 || p === 7) && ch.length, [...pos]);
+  const bars = new Set(ch.map((e) => Math.floor(e.t / a.barSec + 0.02)));
+  check('the arranger: at middling energy, every other bar (and the last)', bars.size <= 3, [...bars]);
+  const falls = ch.filter((e) => e.art === 'fall');
+  check('the arranger: the section\'s last hit falls off its top note', falls.length === 1 && falls[0].n === Math.max(...ch.filter((e) => Math.abs(e.t - falls[0].t) < 0.02).map((e) => e.n)), falls); }
+{ const a = A.arrange(song('answer', 4, 4), {}), ev = a.events.filter((e) => e.inst === 'synth' && e.k === 'on');
+  const oct = ev.filter((e) => ev.some((f) => Math.abs(f.t - e.t) < 0.001 && f.n === e.n - 12));
+  check('the arranger: a horn line is doubled an octave under', ev.length && oct.length * 2 >= ev.length * 0.9, [ev.length, oct.length]); }
+console.log(fails ? `horns: ${fails} failed` : 'horns: all passed');
+process.exit(fails ? 1 : 0);
