@@ -317,8 +317,40 @@ fretboard-like markers proposed for the drum view (open). Default click: a recor
 | 6 Practice feedback | **Begun**: steadiness beside leaning in Keep the time; microphone on by default in exercises that hear. Not yet: early/late ink on noteheads, strum drills that listen | Recorded takes within 10 ms |
 | 7 Lenses, lessons, extras | **Begun**: the circle lens in the metronome. Not yet: live rhythms in lessons and term cards, Web MIDI, GrooVAE | Open-ended |
 
-Blocked outside the session: the Groove MIDI Dataset (storage.googleapis.com is not reachable; one line in the relay's
-`fetch.txt`, see `make_feel.py.txt`).
+The Groove MIDI Dataset is in the relay (release `gmd`, checksum equal to Google's) since 5 Dec. Measured that day:
+the files run 4 to 13 ms early (the rig's latency, not feel); against each style's own downbeat the off sixteenths
+sit late (New Orleans about 15 ms, soul 7, funk 1); swung eighths fall outside a sixteenth grid.
+
+**Rhythm engine, phase 2 (planned 5 Dec 2026; the plan's Claude Doc is a reading copy, this list is the record).**
+Each slice ships on its own branch behind Settings › Rhythm and stops at its gate:
+
+| Slice | Builds | Gate |
+|---|---|---|
+| 0 Phone gate | Nothing: rhythm-1's metronome ten minutes on Chris's phone, then a locked screen | The clock holds: **passed so far** (Chris, 5 Dec: "so far so good with checks") |
+| 1 Measured feel | Templates from GMD measured from each style's downbeat; triplet bins for swung styles; a written map from the band's 53 styles and 209 grooves (metal, Celtic, ambient and machine styles stay quantised); a feel dial in the arranger, 0% by default; Credits line (CC BY 4.0) | Chris's ear: A/B at 0, 50, 100% per style |
+| 2 Drum view mock (alongside 1) | A printed box grid with fretboard-like markers, mocked beside the staff | Chris's eyes: which view is the default |
+| 3 One ear | The microphone listener out of Practice into `listen.js`; play-along in the metronome; early and late ink on noteheads; `listen_score` | Planted takes found within 10 ms; then his phone |
+| 4 Strum lane feeds the hand | Strum lane strokes (miss, chuck, accent, palm, treble) as the hand's requests; any metre; accents locked to the drums; Your own saved as a document | Chris's ear in 4/4, 6/8, 7/8 |
+| 5 Drills on the clock | Echo, Keep the time, Pulse as plans; Practice's tempos read the pulse; `Beats` retires | His phone again |
+| 6 Lenses and stored scores | Box grid and circle lenses; a lane in 3 against 4; saved beats stored as documents | Every saved beat round-trips |
+| 7 Rhythm in lessons | `[[tool pulse ...]]` in readings (B05, the swing and clave term cards); Web MIDI clock on PC as an experiment | Open-ended |
+
+**Slice 1, planned in detail (5 Dec 2026, evening).** What the measuring changed, before any code:
+- **The swing curve over-swings.** 25 swung GMD recordings (ride notes only) fit log ratio = 1.319 - 0.00323 x bpm:
+  about 2.7:1 at 100 bpm, 2.3 at 150, 2.0 at 200, 1.5 at 290, against rhythm-1's 3.5, 2.9, 2.4 and 1.3. `swingCurve`
+  and `swingRatio` take the fit first, held between 1:1 and 3:1 (a decision to record when it lands).
+- **Drummers differ more than styles.** Rock's nine drummers put the off sixteenths anywhere from 8 ms early to 29 ms
+  late. A template is one drummer per style (the one with the most beats there, nearest the style's middle), not an
+  average nobody plays. Offsets in ms, capped at a tenth of a step; no clean tempo scaling in the data.
+- **Map:** 29 of 53 styles get a drummer (Blues Shuffle, Reggae, Ska only on Chris's ear); metal, machine styles and
+  everything outside 4/4 stay quantised. Practice, Odd time and Polyrhythm library grooves stay quantised on purpose.
+- **The dial is the Studio's Timing control** with the switch on: Tight 0%, Natural the style's drummer, Loose the
+  style's most laid-back drummer. Off: as today.
+- **Gate:** 30 blind A/B clips (`listen_ab.py`): swing at 110, 160, 220 bpm; Tight against Natural and Natural against
+  Loose on six styles; the three thin styles. Tests: `feel_map`, `feel_template` (new), `groove_test`, `kick_lock`,
+  `band_direct_arrange`. Credits line in the same commit as `feel.json`.
+- **Open for Chris:** one drummer or an average; what Loose means; metal quantised or borrowing punk; Natural as the
+  default for approved styles. Slice 2 (the drum-view mock) is rendered alongside.
 
 ### Not scheduled
 
