@@ -53,6 +53,7 @@ a "Written for" line on readings for another instrument, "opened" in the Library
 | `trust2` (new, browser, phone) | Fails on `folio-8` (seven checks, including the audit's "Yes. All 0."); passes on the branch | Session |
 | CI's quick set (23 tests, now with `trust2`) plus `terms`, `library_tabs`, `stand`, `reading_chips`, `practice_home`, `reading_tools`, `desktop`, after the rebase onto `desk-2` and the polish | 30 of 30 pass (`budget_bytes` after the line moved to `lib2.js`) | Session |
 | `page.py check`, `facts.py check`, `release.py check` | Pass | Session |
+| Deploy | `main` at `d133200`; production's `/release.json?check=trust-2b` names `2026-12-05.trust-2` and its six hashes equal the repository's (5 Dec) | Session |
 | A real banjo, a real uke, a screen reader, Chris's phone | **Not done** | — |
 
 ## F. Release and recovery
