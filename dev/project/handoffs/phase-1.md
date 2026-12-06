@@ -1,7 +1,7 @@
 # Phase 1 handoff: a home and a safety net
 
-**Status: interim. The engineering is released; the phase is not closed.** Three exit steps need Chris and a phone
-(section G). Written 3 December 2026 at the end of the phase's first session.
+**Status: interim. The engineering is released; the phase is not closed.** The exit plan of 6 December (section J)
+replaces section G's steps 1 to 3: bring the mirror's data in (not restore over), right after A3. Written 3 December 2026 at the end of the phase's first session.
 
 ## A. Identity and exact state
 
@@ -169,3 +169,37 @@ mark it interim.
 
 I am usually on my phone: lead with the answer, keep replies short, and tell me plainly when something is unverified.
 ```
+
+## J. The exit plan (6 December 2026; ADR-074)
+
+**Why now.** Phase 1 was parked behind its phone steps and then behind A3. Two things changed. Chris has been using
+the new address on his phone for days (the R phase's frame times came from it), so it already holds his work; and
+the mirror, a Claude artifact on the 3 December build, still holds everything from before. Restore **replaces**
+(ADR-011): carrying the mirror's backup across as the plan said would wipe whatever he has done at the new address
+since, and leaving it means his older progress lives on a page nobody maintains. So the exit moves up to run straight
+after A3 (`keep-1`), and it carries the data across by **bringing it in**, not by replacing.
+
+**What the two sides hold (read 6 Dec, by diffing the keys `store` classifies at `55cbce2` and on `main`).** Five keys
+are new since the mirror's build (`interval.folio`, `.modes.v1`, `.pulse.v1`, `.rhythm`, `.standhome`); none was
+removed or renamed, and the shapes of Practice's, the Stand's and Jam's records have not changed meaning. Four of the
+five are device settings, never restored. The one real gap: the Modes tool's setup on the mirror still lives under
+the old `iv-modal-slide-rule`, outside the backup's namespace, so the mirror's backup leaves it behind (A3's move
+fixes this only for backups made by the new build). Cost: the Modes tool opens at its default once. Accepted, unless
+Chris says he set it up carefully there.
+
+| Step | Who | What | Done when |
+|---|---|---|---|
+| E1 Bring in (1 session, right after `keep-1`) | Claude | Settings › About › Your data gains **Bring in another copy** beside Restore. It reads a backup, checks it with A3's validators, and shows per kind what is here, what is in the copy and what the result will be, **before** anything changes. Rules: Practice adds the two histories (the two addresses never shared data, so nothing is counted twice; `best` the higher, `last` the later, the day's plan from the newer side); Jam's songs are a union by id, a clash kept as two songs ("… (from the old copy)"); Stand pins a union, newest first, capped at eight, the rest listed so nothing vanishes unseen; history and cues a union by time; settings stay as they are here. Written through `IntervalStore.update`, with the same one-step undo snapshot and Keep as a restore. | `bring1` passes on synthetic two-address profiles: both sides' rounds, songs and pins present; a clash kept twice; ninth pin listed not lost; Undo returns this side byte for byte; a malformed copy refused with its reason; a second bring-in of the same copy changes nothing |
+| E2 Safety copy | Chris | At the new address: Settings › About › Your data › **Back up to a file**. | A file in Downloads |
+| E3 Carry across | Chris | In the Claude app, open the "Interval — Fieldwork" artifact › Settings › About › Your data › **Copy backup** (if the copy is refused inside the frame, the backup appears as text: long-press, Select all, Copy). At the new address: Your data › **Bring in another copy** › paste › read the summary › **Bring it in**. Check three things you'd recognise (a Jam song from November, a Practice level, a pin). **Keep** if right, **Undo** if not, and tell me which. | He says "kept" |
+| E4 The phone checks | Chris | Tuner › Listen hears a string; Jam's drums play (F-003). Very likely already true from daily use; it only needs saying. | He says so |
+| E5 Retire the mirror | Claude | Republish the mirror with one banner, "Interval has moved", a link to the new address and the Copy backup button still working (so nothing is stranded if E3 missed something); no other change. Thirty days later, if nothing was missed, replace it with a plain moved page. | The banner live; the date in STATE |
+| E6 Close | Claude | STATE (the mirror retired, Phase 1 closed), this handoff marked final, ROADMAP's Phase 1 done; Phase 2 unlocked (F-023 first) on its own turn in the order of work. | Records merged |
+
+**Optional, any time:** F-026, one switch in Cloudflare (build only `main`). F-024 and F-025 stay with C10.
+
+**Not in the exit:** offline (Phase 2), a custom domain, any change to how anything looks or sounds.
+
+**Risks.** The clipboard in the artifact frame (the text fallback covers it); a very large backup in a phone's paste
+box (the summary says how many keys arrived, so a cut-off paste is refused by the parser, not half-applied); the
+mirror's storage being cleared by Claude's app before E3 (the reason not to wait any longer).

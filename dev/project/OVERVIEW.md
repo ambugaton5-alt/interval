@@ -33,6 +33,7 @@ work that needs it.** (ADR-070.)
 | # | Work | In one line | Sessions | Chris |
 |---|---|---|---|---|
 | 1 | **A3 Keep the work**, with **M** (the metronome chip, Practice's new icon) and A4's small fixes | Nothing can lose a round, a restore or a setting again | 2 | one two-tab check |
+| 1b | **Phase 1's exit** | Bring the old artifact's data in (merged, not replaced), check the phone, retire the mirror | 1 | 15 minutes |
 | 2 | **Audit 3 with L0** | Every route, every saved thing, every sound path measured; the library's inventory and "before" pack | 2–3 | none |
 | 3 | **Chris's ear, one sitting** | Rhythm slice 3's confirmation round (with a Can't tell), R1's pick, A5's four questions, heavy guitar A/B, electric-v1 | — | about an hour |
 | 3b | **N the menu map, the words, the marks** (and B0, the Stand honed) | Every item in its right place, one name each, one icon family; the Stand redrawn with them before it is built | 2–3 | picks from mocks |
@@ -42,7 +43,7 @@ work that needs it.** (ADR-070.)
 | 7 | **B2–B6 the Stand, B5b the bar** | Play from the Stand; the five-place bar | 4–5 | B6: is the Stand home? |
 | 8 | **L3–L9 the library in batches** | Priority families first, each batch released and heard | 10–16 | per family |
 | 9 | **C2–C4** | One store, one clock finished, fewer blocks; between batches, never inside one | 6–8 | — |
-| 10 | **Phase 1 exit, Phase 2** | His real progress across; then offline | 3 | the transfer |
+| 10 | **Phase 2** | Offline | 2–3 | — |
 | 11 | **Folio default, R2–R6** | Realism on his picks; default when his phone and eye pass it | open | eye |
 | 12 | **C5–C11, Phases 4–6** | Tools that talk, content that agrees, access, listening, verdicts | open | as listed |
 
@@ -101,8 +102,9 @@ a pilot of six (four chords in G, a drumless bluegrass break, math rock in 5/8, 
 verdict, a post-rock build, synthwave), each written around the player and found through a first browser with Hear
 it, Apply and Undo. Batches only after Chris has heard the six.
 
-**Phase 1, a home and a safety net.** Waits on Chris's phone (tuner and drums at the new address) and on carrying
-his real progress across from the old artifact, which waits on A3.
+**Phase 1, a home and a safety net.** Exits straight after A3 (ADR-074): a new **Bring in another copy** merges the
+old artifact's backup into the new address (a restore would wipe what he has done there since), then the phone
+checks said aloud, the mirror bannered "moved", and the phase closed. Plan: `handoffs/phase-1.md`, J.
 
 **Phase 2, offline.** After Phase 1's exit and the consolidation, so the cache holds a settled, slimmer app.
 
@@ -126,7 +128,7 @@ finished by the library batches that need them.
 3. A5: heavy guitar v3 or v2 (controlled audition); the microphone default; fresh Jam's start (C–G–Am–F in C at 92,
    or Em–C–G–D in G with fingering); fresh Fretboard's range (0–22 or 0–12).
 4. A banjo and a uke in hand for A1; Seven-Eight Prog with the partner for A2.
-5. Phase 1: the tuner and drums on his phone at the new address; then, after A3, the transfer.
+5. Phase 1, after A3 and the bring-in: a safety backup, Copy backup on the old artifact, Bring in at the new address, Keep; say the tuner and drums work.
 6. electric-v1's clips; whether to merge it.
 7. N: the menu map mock (and the Keys move), the name shortlists, the icon set, the Stand mock v3.
 8. Later: the library's breadth list, the pilot six, B6.
@@ -154,6 +156,6 @@ verdict; free assets only; original writing only; first-load ceilings only move 
 
 ## Where everything is
 
-`STATE.md` (what is true now) · `ROADMAP.md` (the plan; "The order of work" first) · `DECISIONS.md` (ADRs to 073) ·
-`handoffs/trust-2.md` (A3's plan) · `handoffs/library.md` (the library's start) · `briefs/preset-library-2026-12-06.md`
+`STATE.md` (what is true now) · `ROADMAP.md` (the plan; "The order of work" first) · `DECISIONS.md` (ADRs to 074) ·
+`handoffs/trust-2.md` (A3's plan) · `handoffs/phase-1.md` (Phase 1's exit, J) · `handoffs/library.md` (the library's start) · `briefs/preset-library-2026-12-06.md`
 (Chris's brief) · `../design/STAND.md` (the Stand and the bar) · `../design/mocks/icons-practice.html` (the icon).

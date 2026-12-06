@@ -227,6 +227,7 @@ metronome icon (M below) and A4's small fixes ride alongside.
 | # | Work | Why here | Needs | Sessions |
 |---|---|---|---|---|
 | 1 | **A3 Keep the work** (+ A4, + M the metronome icon) | Lost work is the one irreversible failure; four threads wait on it | — | 2 |
+| 1b | **Phase 1's exit: bring the mirror's data in** (`handoffs/phase-1.md`, J; ADR-074) | His older progress still lives on an unmaintained artifact, and a restore would wipe what the new address holds; the bring-in needs only A3 | 1 | 1 + Chris 15 min |
 | 2 | **Audit 3, the whole app, with L0** (below; ADR-072) | One honest baseline before the largest rewrite yet: what plays, what is wrong, what each later step must beat; the library's inventory and "before" pack are the same work | A3 | 2–3 |
 | 3 | **Chris's ear, batched** (one sitting): rhythm slice 3's confirmation round with a Can't tell answer; R1's display-transform pick; the A5 questions; the heavy guitar A/B; electric-v1's clips | Several threads stop on his ear; one sitting, not five | clips ready | Chris |
 | 3b | **N the menu map, the words and the marks** (below; design and mocks, then Chris picks) | The Stand's lead sheet, the bar, the library's browser and every menu are about to be built; they should be built once, with settled places, names and icons | 2 | 2–3 |
@@ -236,7 +237,7 @@ metronome icon (M below) and A4's small fixes ride alongside.
 | 7 | **B2–B6 the Stand, and B5b the bar** (built from N's map, words and icon set; B0 first) | The Stand plays from the library and the records; the bar lands with it | 3b, 4, 6 | 4–5 |
 | 8 | **L3–L9 the library in batches**, priority families first (math rock, post-rock, post-metal, bluegrass, '90s alternative, shoegaze, synthwave, whalecore, '70s British prog), then the coverage map | Each batch reviewed and released on its own, with its listening pack | 6, 3 | 10–16 |
 | 9 | **C2–C4** one store, one clock finished, fewer blocks | Interleaved between library batches, never inside one | 1 | 6–8 |
-| 10 | **Phase 1 exit, then Phase 2 offline** | Chris's data across, then the cache over a settled, slimmer app | 1, 9 | 3 |
+| 10 | **Phase 2 offline** | The cache over a settled, slimmer app | 1b, 9 | 2–3 |
 | 11 | **Folio default, R2–R6** | Realism on his picks; the default when his phone and eye pass it | 3 | open |
 | 12 | **C5–C11, Phases 4 to 6** | Teaching, access, listening, verdicts | as listed | open |
 
@@ -337,6 +338,11 @@ Effort is in working sessions like this one. Ranges are honest guesses, not prom
 - **Release and recovery:** every push to `main` deploys. To undo a release, revert the commit and push; the Worker
   redeploys the previous page. Saved data is never touched by a deploy; a restore keeps a one-step undo.
 - **Effort:** 2 sessions; one spent.
+- **The exit, replanned 6 Dec (ADR-074; `handoffs/phase-1.md`, J):** straight after A3. Chris has used the new address
+  daily, so a restore (which replaces) would wipe that work; instead **Bring in another copy** merges the mirror's
+  backup by meaning (Practice histories added, songs and pins united, settings kept), shown before it changes
+  anything and undoable. Then the phone checks said aloud, the mirror bannered "moved" with its backup button kept,
+  and the phase closed.
 
 ### Phase 2: a shell you can trust (foundational)
 
@@ -575,7 +581,7 @@ recommendation system, an engine replacement, and more Folio or marker polish be
 
 ## Critical path
 
-A3 (keep the work, with M) → Audit 3 with L0 → N (the map, the words, the marks) → B1 (the three records) with C1 (the theory core) → the library's pilot (L0–L2) → the
-Stand (B2–B6) and the library's batches (L3–L9), with C2–C4 between batches → Phase 1's exit and Phase 2 (offline).
+A3 (keep the work, with M) → Phase 1's exit (bring the data in) → Audit 3 with L0 → N (the map, the words, the marks) → B1 (the three records) with C1 (the theory core) → the library's pilot (L0–L2) → the
+Stand (B2–B6) and the library's batches (L3–L9), with C2–C4 between batches → Phase 2 (offline).
 Chris's ear, batched in one sitting, gates the rhythm slice, the R phase's next pick, the pilot and each family. The
 full order and reasons: "The order of work" above (ADR-070).
