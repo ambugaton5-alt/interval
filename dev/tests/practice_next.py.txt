@@ -13,6 +13,8 @@ dev/design/NAVIGATION.md, Practice). On a phone, with a fake microphone so Liste
   4. every level runs: Hear it records itself; With the route asks how it went without a microphone and grades pitch in
      order with one (a stray note spoils one pass); Landmarks grades the named note; From memory takes taps in order;
      By ear takes a key without the microphone and the deciding note you play with it; Carry it moves position and key;
+  4d. CAGED connections: the five places in neck order, the grip drawn as a chord chart (atChart, the Neck's own),
+     Roots answered, a join's door ringed on both grips, A minor on Am's forms; the Neck's Grips draw the same charts;
   5. Hear an interval: a miss plays yours beside the answer from the same note, Play it asks for the right fret and
      takes it; a round with the same two mixed up twice offers "Practise this pair", which runs only those two and
      leaves the ladder's record alone.
@@ -50,7 +52,7 @@ with sync_playwright() as p:
     pg.fill('[data-k=pr-find]', 'zzzz'); pg.wait_for_timeout(150)
     none = pg.evaluate("!document.querySelector('.iv-x3-find-none').hidden && !document.querySelector('.iv-x3-sec:not([hidden])')")
     pg.fill('[data-k=pr-find]', ''); pg.wait_for_timeout(150)
-    check(shown == ["Keep the time"] and shown2 == ["Hear the chords"] and none and pg.evaluate("document.querySelectorAll('.iv-x3-secs li:not([hidden])').length") == 15,
+    check(shown == ["Keep the time"] and shown2 == ["Hear the chords"] and none and pg.evaluate("document.querySelectorAll('.iv-x3-secs li:not([hidden])').length") == 16,
           f"the find field folds rows by the problem named ({shown}, {shown2}, nothing-matches {none})")
     go("#/practice/from-memory?level=3", 1500)
     check(pg.evaluate("location.hash") == "#/practice/shapes?level=3", f"From memory's address lands on Scale shapes, Play it from memory ({pg.evaluate('location.hash')})")
@@ -215,6 +217,34 @@ with sync_playwright() as p:
     pg.wait_for_selector('[data-k=al-faster-again]', timeout=40000)
     rec = pg.evaluate("JSON.parse(localStorage.getItem('interval.practice.v3')).x.shapes.L['1']")
     check(ring and rec and rec["last"] == [1, 1], f"Play along plays a round with the due note ringed, and records it ({rec})")
+    # 4d. CAGED connections (practice-3): the five places in neck order, the grip as a chord chart (the Neck's own),
+    # roots answered, the door ringed on both grips, the minor key's own forms; the Neck's Grips draw the same charts
+    pg.evaluate("IVListen.stop(); localStorage.setItem('interval.practice.v3', JSON.stringify({x:{}, listen:{on:false}}))")
+    pg.reload(); pg.wait_for_timeout(1800)
+    go("#/practice/caged?level=1", 3000)
+    forms = pg.evaluate("IVPR3T.cag().state().qs.map(q=>q.f.form+q.f.frame.from)")
+    chart = pg.evaluate("(()=>{const s=document.querySelector('.iv-x3-cagcard svg.iv-at-chart'); return s && {tones:[...s.querySelectorAll('.c-tone')].map(t=>t.textContent).join(' '), name:s.querySelector('.c-name').textContent, x:s.querySelectorAll('.c-x').length, o:s.querySelectorAll('.c-o').length}})()")
+    key = pg.evaluate("[...document.querySelectorAll('.iv-x3-cagfoot .iv-at-key li')].map(li=>li.textContent)")
+    check(forms == ["C0", "A3", "G5", "E8", "D10", "C12"], f"Five places: C, A, G, E, D up the neck in C major, and C again an octave up {forms}")
+    check(chart == {"tones": "R 3 5 R 3", "name": "C shape", "x": 1, "o": 2}, f"the grip is a chord chart: x on the low string, o on two, R 3 5 R 3 under the strings {chart}")
+    check(key[0] == "C, the root" and "Root to root: an octave" in key and pg.evaluate("document.querySelectorAll('.iv-x3-cag .iv-at-neck .udf-link').length") >= 1, f"the key uses the Neck's marks, and the octave shape is drawn {key}")
+    go("#/practice/caged?level=2", 2500)
+    want = pg.evaluate("IVPR3T.cag().state().qs[0].f.form")
+    pg.click(f'[data-k=cag-{want}]'); pg.wait_for_timeout(600)
+    check(pg.evaluate("IVPR3T.cag().state().res[0].ok") and pg.evaluate("!!document.querySelector('.iv-x3-cagcard svg')"), f"Roots: naming the shape ({want}) is right, and its grip appears")
+    go("#/practice/caged?level=4", 2500)
+    pg.click('[data-k=cag-show]'); pg.wait_for_timeout(600)
+    door = pg.evaluate("[...document.querySelectorAll('.iv-x3-cagcard svg')].map(s=>s.querySelector('.c-name').textContent+':'+s.querySelectorAll('.c-ring').length)")
+    check(len(door) == 2 and all(d.endswith(":1") for d in door), f"The join, shown: both grips, the shared note ringed on each {door}")
+    pg.evaluate("window.interval.context.set({tonic:{letter:5,acc:0}, scale:'minor'})"); pg.wait_for_timeout(600)
+    go("#/practice/caged?level=1", 2500)
+    mf = pg.evaluate("IVPR3T.cag().state().qs[0].f.form"); mt = pg.evaluate("[...document.querySelectorAll('.iv-x3-cagcard .c-tone')].map(t=>t.textContent).join(' ')")
+    check(mf == "A" and mt == "R 5 R ♭3 5", f"A minor: Am's own forms, the A shape at the nut ({mf}: {mt})")
+    pg.evaluate("window.interval.context.set({tonic:{letter:0,acc:0}, scale:'major'})"); pg.wait_for_timeout(600)
+    go("#/fretboard/shapes?grips=1", 3500)
+    nk = pg.evaluate("[...document.querySelectorAll('.iv-at-charts svg .c-name')].map(t=>t.textContent[0])")
+    oct_ = pg.evaluate("[...document.querySelectorAll('.iv-at-key li')].some(li=>li.textContent==='Root to root: an octave')")
+    check(nk == ["C", "A", "G", "E", "D"] and oct_, f"the Neck's Grips: the same charts, one for each shape in neck order, and the octave shape in its key {nk}")
     # 5. Hear both, Play it, your pair
     pg.evaluate("IVListen.stop(); localStorage.setItem('interval.practice.v3', JSON.stringify({x:{}, listen:{on:false}}))")
     pg.reload(); pg.wait_for_timeout(1800)

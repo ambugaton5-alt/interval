@@ -2,6 +2,36 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · Practice next v1, part 4: CAGED connections, and one chord chart for the Neck and Practice (release `2026-12-06.practice-3`)
+
+Chris: "It should be its own Exercise. Go with best practice or your own best judgement on the minor. Let's go
+minimalist with the click. Can you be sure to integrate refined, satisfying, aesthetically pleasing, visually legible,
+informative, pedagogical and seamlessly integrated diagrammatic functionality, inspired by the most popular caged
+diagrams and teaching methods?", then "If any improvements to the caged diagram system arise, carry them over to the
+neck diagram so everything is consistent." Plan: https://claude.ai/artifact/KSoddyzCoDMKPKmtdWy5CZ, phase 2.
+
+- **CAGED connections** is its own exercise under Scales & arpeggios (NAVIGATION.md, CAGED connections), six levels:
+  Five places, Roots, Grow the scale, The join, Name it anywhere, One area. `practice.js` (`Cag`, `LV.caged`); the
+  key's forms and boxes from the lenses (`caged` on the lens instance, `atCagedData`). Minor keys play the minor chord's
+  own five forms on the minor tonic, as the Neck's boxes do; One area's minor loop is i–VI–III–VII. The click is
+  minimal: One area's loop plays the grips once, then only the click.
+- **The diagrams** take the CAGED books' and teachers' conventions: the five shapes as tiles in their colours with
+  their letters above the neck (the Neck's own `--bx-*`), the root a red square and the shape's notes in its colour,
+  root to root joined by a dashed line (the octave shape), the neighbours' roots ringed, and the grip as an upright
+  chord chart beside a key in the Neck's own marks.
+- **One chord chart** (`atChart` in `atlas.js`, `chart` on the lens instance): nut or `Nfr`, x and o over the strings
+  (an open root's o in red, others in the shape's colour), string weights from low to high, the shape's colour on its
+  notes, what each string sounds (R 3 5, or notes) under it, mirrored for a left hand; a ring marks a door. Practice
+  draws its grips with it, and a join shows both grips with the shared note ringed on each.
+- **Carried to the Neck** (Grips): the same charts in a row under the neck, one for each shape in view, lowest first,
+  each one tap to hear; each grip's roots joined root to root; the key says so ("Root to root: an octave"). Practice's
+  key now uses the Neck's marks (`atLegend`), so a mark reads the same on both pages.
+- **Weight**: the lenses' two stylesheets ship without their comments and spare spaces (`lean_css` in
+  `dev/tools/lenses.py.txt`; `--readable` keeps them), about 6 KB, which pays for the chart and the hook with room to
+  spare: Fretboard 2,109,643 bytes against 2,111,000; no ceiling moved.
+- Tests: `practice_next` 4d (the five places in order, the chart's marks, Roots, the door on both grips, A minor, the
+  Neck's Grips row); `practice_home` (the row, six levels); `stand`.
+
 ## 6 Dec 2026 · Practice next v1, part 3: Play along, and a CAGED trainer planned (release `2026-12-06.practice-2`)
 
 Chris: "Make changes, tweaks, and refinements, and start the next phase, focusing on scale shape play along (could you
