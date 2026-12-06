@@ -18,7 +18,8 @@ trainer mode)". The plan is the Claude Doc "Interval: Scale shapes play-along an
   composed; LX-SHAPES's tools in the `lenses.json` and `content136.json` layers), the terms.
 - **Refinements**: Hear both says how much wider or narrower your interval is ("Yours is one fret wider: listen for the
   gap"); the transport bars put their Play key at the row's end wherever they wrap.
-- This release also carries part 2, Triads.
+- This release also carries part 2, Triads. Merged onto organ-1: `budget_bytes`' ceilings go up 2 KB on organ v2's
+  (2.111, 1.879 + 2, 1.847 MB), the 2 KB practice-1 had taken off them; measured Jam 1,845,859.
 - Tests: `practice_next` (Play along, the moved record, the boxes in order), `practice_home` (seven levels, the moved
   redirects).
 
