@@ -35,3 +35,5 @@ Cloudflare serves the repository root as static files. `.assetsignore` keeps `de
 ## Known test differences on GitHub's runner
 
 `desktop` ("Intervals neck fills its frame", 0.93 at 1440 px) and `press` ("after the slide nothing is left pressed", dark) pass in a Claude session's headless Chrome but failed once on GitHub's Ubuntu runner (3 Dec 2026). They are left out of the push checks until someone looks at why; `gesture` fails in both places.
+Since film-1 (5 Dec 2026), `folio`'s "a lamp's white, not a candle's amber" reads 0.71 to 0.73 on the runner against
+0.79 in a session's Chrome (floor 0.74), on `main` and on branches alike; it is still in the push checks and fails there.

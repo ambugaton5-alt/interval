@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - name: Install Playwright
-        run: pip install playwright pillow numpy
+        run: pip install playwright pillow numpy scipy
       - name: ffmpeg (heavy_guitar decodes the recordings it tests)
         run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Six drum kits present and unchanged
@@ -37,7 +37,7 @@ jobs:
         run: bash tools/site.sh
       - name: Quick checks
         if: ${{ github.event_name == 'push' || inputs.tier != 'full' }}
-        run: python3 -I dev/tests/run_all.py.txt store arrive_fitted heavy_guitar kick_lock heavy_mix band_moments partner_moments band_riffs trust trust2 trust_engine smoke glow_lint depth_lint nav_grammar tokens_gate cascade_gate first_view budget_bytes folio stand_home groove_test rhythm drums_depth feel_template feel_map bass_rigs
+        run: python3 -I dev/tests/run_all.py.txt store arrive_fitted heavy_guitar kick_lock heavy_mix bass_rigs band_moments partner_moments band_riffs trust trust2 trust_engine smoke glow_lint depth_lint nav_grammar tokens_gate cascade_gate first_view budget_bytes folio edge_aa stand_home groove_test rhythm drums_depth feel_template feel_map
       - name: Full fast tier
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.tier == 'full' }}
         run: python3 -I dev/tests/run_all.py.txt

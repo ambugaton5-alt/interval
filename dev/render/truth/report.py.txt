@@ -1,0 +1,189 @@
+"""R0 ground truth, step 3 of 3: how far the app's frame is from the path-traced one, region by region.
+
+    python3 -I report.py.txt <out dir> [--curve=today|agx|neutral]
+
+Reads every case <out>/<scene>-<look>/ that has its captures (capture.py.txt) and references (scene.py.txt). Writes
+<out>/report.json, <out>/report.md and, per case, <case>/compare.png (app | reference | colour error, silent above,
+sounding below).
+
+The reference goes through the same display curve as the app (today's: the shaders' per-channel shoulder at 0.86,
+then a 2.2 gamma; --curve picks another for R1), so the error is light and material, not tone mapping. Two numbers per
+case are matched, not predicted, and both are printed:
+  exposure  the reference's open paper (silent, 10 css px or more from any card) is set to the app's;
+  lamp      the sounding card's lamp power is set so its lit face (a plain card: the face between label and rim, the
+            ring tests/folio.py reads; a stencil card: its letter) is as bright as the app's.
+Everything else is the path tracer's prediction: the pool and its reach, its colour on the paper, the shadow, the rim,
+the label, the neighbours, the ink.
+
+Error is CIEDE2000 between the two images after a Gaussian blur of one device px (grain and path-tracing noise are not
+what is being measured), per region: the ΔE of the region's mean colour, and the median per-pixel ΔE. A region with
+fewer than 40 device px is left out. The worst regions are ranked by mean-colour ΔE, averaged over every case they
+appear in.
+"""
+import sys, os, json, glob, math, importlib.machinery
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+from skimage.color import rgb2lab, deltaE_ciede2000
+
+OUT = sys.argv[1]
+CURVE = next((a.split("=", 1)[1] for a in sys.argv[2:] if a.startswith("--curve=")), "today")
+MIN_PX = 40
+SHADOW_DIR = {"day": (0.629, 0.777)}            # away from the window (image coordinates); night: away from the lamp
+
+
+TC = importlib.machinery.SourceFileLoader("tonecurves", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tonecurves.py.txt")).load_module()
+if CURVE not in TC.CURVES: raise SystemExit("unknown curve " + CURVE)
+
+
+def curve(x):
+    """Linear light to display values. today: the app's curve (UNDER, GLASS: a per-channel shoulder at 0.86, then
+    1/2.2); agx and neutral: R1's candidates (tonecurves.py.txt)."""
+    return TC.CURVES[CURVE](x)
+
+
+lum_disp = lambda a: (0.2126 * a[..., 0] ** 2.2 + 0.7152 * a[..., 1] ** 2.2 + 0.0722 * a[..., 2] ** 2.2)
+C = importlib.machinery.SourceFileLoader("common", os.path.join(os.path.dirname(os.path.abspath(__file__)), "common.py.txt")).load_module()
+lin, outline = C.lin, C.outline
+polymask = lambda polys, N, D: C.polymask(polys, N, D) > 0.5
+
+
+def solve(f, target, lo=-12.0, hi=8.0):
+    """f(log k) increasing; bisect for f = target."""
+    for _ in range(60):
+        m = (lo + hi) / 2
+        if f(m) < target: lo = m
+        else: hi = m
+    return math.exp((lo + hi) / 2)
+
+
+def regions(geo, state, N, D, ink_a, mk):
+    """Named boolean masks (device px) for one state of one case."""
+    cards = geo["cards"]
+    tgt = next((k for k in cards if k["target"]), None)
+    if state == 1 and tgt: mk = C.swell_marks(mk, tgt, D)
+    mk_a, mk_rgb = mk[..., 3], mk[..., :3]
+    polys = [outline(k, k.get("swell", 1.0) if (state == 1 and k["target"]) else 1.0) for k in cards]
+    anyc = polymask([P for P, _ in polys], N, D)
+    near = ndimage.binary_dilation(anyc, iterations=D)                 # a css px round every card
+    bare = ~near & (ink_a < 0.08) & ~((mk_a > 0.08) & ~anyc)
+    R = {}
+    if tgt is None:
+        d_far = np.full((N, N), 99.0)
+    else:
+        P, c = polys[cards.index(tgt)]
+        m = polymask([P], N, D)
+        sd = (ndimage.distance_transform_edt(~m) - ndimage.distance_transform_edt(m)) / D   # css px, + outside
+        fill = np.array(tgt["fill"]) / 255
+        lab = m & (np.abs(lin(mk_rgb) - lin(fill)).max(2) > 0.12) & (mk_a > 0.5) & (sd < -1.5)
+        lab = ndimage.binary_erosion(lab, iterations=1)
+        R["face"] = m & (sd < -2.0) & ~ndimage.binary_dilation(lab, iterations=2)
+        R["label"] = lab
+        R["rim"] = m & (sd >= -2.0)
+        for a, b in ((0, 4), (4, 10), (10, 24)): R[f"pool {a}-{b}"] = bare & (sd > a) & (sd <= b)
+        yy, xx = np.mgrid[0:N, 0:N] / D
+        if geo["look"] == "day": dx, dy = SHADOW_DIR["day"]
+        else:
+            W, H = geo["iv"]; x0, y0, S = geo["crop"]; lx, ly = 0.24 * W - x0, 0.16 * H - y0
+            dx, dy = c[0] - lx, c[1] - ly; n = math.hypot(dx, dy); dx, dy = dx / n, dy / n
+        v = np.stack([xx - c[0], yy - c[1]], -1); vn = np.linalg.norm(v, axis=-1) + 1e-9
+        R["shadow side"] = bare & (sd > 0) & (sd <= 12) & ((v[..., 0] * dx + v[..., 1] * dy) / vn > 0.7)
+        # the other cards' faces (2 css px in from the edge), their labels left out
+        o = np.zeros((N, N), bool)
+        for (P2, _), k in zip(polys, cards):
+            if k["target"] or not k.get("fill"): continue
+            q = ndimage.binary_erosion(polymask([P2], N, D), iterations=2 * D)
+            o |= q & ~((mk_a > 0.5) & (np.abs(lin(mk_rgb) - lin(np.array(k["fill"]) / 255)).max(2) > 0.12))
+        R["neighbour faces"] = o
+        d_far = sd
+    R["paper"] = bare & (d_far > (24 if tgt is not None else -1))
+    R["ink"] = (ink_a > 0.6) & ~near & (d_far > 3)
+    if tgt is None: R["ink edge"] = (ink_a > 0.15) & (ink_a <= 0.6) & ~near
+    return R, (bare & (d_far > 10))
+
+
+def heat(de, vmax=10):
+    t = np.clip(de / vmax, 0, 1)
+    return np.stack([np.clip(1.5 * t, 0, 1), np.clip(1.5 * t - 0.5, 0, 1) * 0.9, np.clip(0.3 - t, 0, 1)], -1)
+
+
+def case(d):
+    geo = json.load(open(os.path.join(d, "geo.json")))
+    x0, y0, S = geo["crop"]; D = geo["dpr"]; N = S * D
+    rd = lambda n: np.asarray(Image.open(os.path.join(d, n)).convert("RGBA"), np.float64) / 255
+    ink = rd("ink.png"); mk = rd("marks.png")
+    app0 = rd("lit0.png")[..., :3]
+    ref0 = np.load(os.path.join(d, "ref0.npy")).astype(np.float64)
+    R0, anchor = regions(geo, 0, N, D, ink[..., 3], mk)
+    blur = lambda a: ndimage.gaussian_filter(a, (1.0, 1.0, 0))
+    a0 = blur(app0)
+    tgt_paper = np.median(lum_disp(a0)[anchor])
+    k = solve(lambda lk: np.median(lum_disp(blur(curve(math.exp(lk) * ref0)))[anchor]), tgt_paper)
+    r0 = blur(curve(k * ref0))
+    out = {"case": os.path.basename(d), "scene": geo["scene"], "look": geo["look"], "curve": CURVE, "exposure": round(k, 4), "states": {}}
+    rows = []
+
+    def score(app, ref, R, state):
+        L1, L2 = rgb2lab(np.clip(app, 0, 1)), rgb2lab(np.clip(ref, 0, 1))
+        de = deltaE_ciede2000(L1, L2)
+        res = {}
+        for name, m in R.items():
+            if m.sum() < MIN_PX: continue
+            ma = lin(app[m]).mean(0) ** (1 / 2.2); mr = lin(ref[m]).mean(0) ** (1 / 2.2)
+            dm = float(deltaE_ciede2000(rgb2lab(ma[None, None]), rgb2lab(mr[None, None]))[0, 0])
+            la, lr = lum_disp(ma[None])[0], lum_disp(mr[None])[0]
+            res[name] = {"px": int(m.sum()), "dE_mean": round(dm, 2), "dE_median": round(float(np.median(de[m])), 2),
+                         "app_over_ref_lum": round(float((la + 1e-4) / (lr + 1e-4)), 2), "app": [round(v * 255) for v in ma], "ref": [round(v * 255) for v in mr]}
+        out["states"][state] = res
+        return de
+
+    de0 = score(a0, r0, R0, "silent")
+    rows.append((a0, r0, de0))
+    if geo["kind"] == "card":
+        app1 = blur(rd("lit1.png")[..., :3])
+        b1 = np.load(os.path.join(d, "ref1_base.npy")).astype(np.float64); l1 = np.load(os.path.join(d, "ref1_lamp.npy")).astype(np.float64)
+        R1, _ = regions(geo, 1, N, D, ink[..., 3], mk)
+        tgt = next(c for c in geo["cards"] if c["target"])
+        key = "label" if tgt and R1["label"].sum() > MIN_PX and lum_disp(app1)[R1["label"]].mean() > lum_disp(app1)[R1["face"]].mean() * 2 else "face"
+        want = np.median(lum_disp(app1)[R1[key]])
+        P = solve(lambda lp: np.median(lum_disp(blur(curve(k * (b1 + math.exp(lp) * l1))))[R1[key]]), want, -20, 20)
+        r1 = blur(curve(k * (b1 + P * l1)))
+        out["lamp"] = {"power": float(f"{P:.4g}"), "anchored_on": key}
+        de1 = score(app1, r1, R1, "sounding")
+        rows.append((app1, r1, de1))
+        np.save(os.path.join(d, "ref1_shown.npy"), r1.astype(np.float32))
+    # compare.png: app | reference | error, one row per state
+    up = lambda a: np.clip(a * 255, 0, 255).astype(np.uint8)
+    strip = np.concatenate([np.concatenate([up(a), np.full((N, 6, 3), 128, np.uint8), up(r), np.full((N, 6, 3), 128, np.uint8), up(heat(e))], 1) for a, r, e in rows], 0)
+    Image.fromarray(strip).save(os.path.join(d, "compare.png"))
+    return out
+
+
+if __name__ == "__main__":
+    cases = sorted(d for d in glob.glob(os.path.join(OUT, "*-*")) if os.path.exists(os.path.join(d, "ref0.npy")))
+    res = [case(d) for d in cases]
+    agg = {}
+    for r in res:
+        for st, regs in r["states"].items():
+            for name, v in regs.items():
+                agg.setdefault((name, st), []).append((v["dE_mean"], r["case"]))
+    ranked = sorted(((float(np.mean([x for x, _ in v])), n, st, v) for (n, st), v in agg.items()), reverse=True)
+    worst = [{"region": n, "state": st, "mean_dE": round(m, 2), "cases": {c: x for x, c in v}} for m, n, st, v in ranked[:3]]
+    singles = sorted(((v["dE_mean"], r["case"], st, n) for r in res for st, regs in r["states"].items() for n, v in regs.items()), reverse=True)[:5]
+    json.dump({"curve": CURVE, "cases": res, "worst_regions": worst, "worst_single": singles}, open(os.path.join(OUT, "report.json"), "w"), indent=1)
+    L = [f"# R0 ground truth: the app against the path tracer ({CURVE} curve)", "",
+         "Colour error is CIEDE2000 of each region's mean colour (median per-pixel in brackets). "
+         "`app/ref` is the region's luminance in the app over the reference's: above 1 the app is brighter.", "",
+         "## Worst regions (mean ΔE over the cases they appear in)", ""]
+    for w in worst: L.append(f"1. **{w['region']}**, {w['state']}: ΔE {w['mean_dE']} ({', '.join(f'{c} {x}' for c, x in w['cases'].items())})")
+    L += ["", "## Every case", ""]
+    for r in res:
+        L.append(f"### {r['case']}  (exposure {r['exposure']}" + (f", lamp {r['lamp']['power']} on its {r['lamp']['anchored_on']}" if "lamp" in r else "") + ")")
+        L.append("")
+        L.append("| state | region | px | ΔE mean | (median) | app/ref | app | ref |"); L.append("|---|---|---|---|---|---|---|---|")
+        for st, regs in r["states"].items():
+            for n, v in regs.items():
+                L.append(f"| {st} | {n} | {v['px']} | {v['dE_mean']} | ({v['dE_median']}) | {v['app_over_ref_lum']} | {tuple(v['app'])} | {tuple(v['ref'])} |")
+        L.append("")
+    open(os.path.join(OUT, "report.md"), "w").write("\n".join(L))
+    print("\n".join(L[:12]))

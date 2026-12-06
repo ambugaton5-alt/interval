@@ -1,0 +1,115 @@
+"""R5 (5 Dec 2026): how stepped the edges of the lit layer's cards are on a 3x screen, against the browser's own
+anti-aliased SVG edge of the same card. Folio only; Fieldwork is not touched by R5.
+
+    python3 -I edge_aa.py <tests dir> <app dir> [--report]
+
+Edge step energy: the card's edge is found along 720 rays from its centre, to a hundredth of a device pixel (where the
+value crosses halfway between inside and outside, read bilinearly along the ray): for a silent card the screenshot's
+luminance (the browser's SVG edge), for a sounding one the alpha of the lit face itself (the glass canvas). A smooth shape gives a smooth
+radius against angle; a stepped edge adds a staircase. The energy is the RMS, in device px, of what is left of the
+radius after a running mean over 2 device px of arc (the shape itself, corners included, is slower than that), with
+the ray's own uncertainty (the same measure on the browser's SVG edge, which is anti-aliased with coverage) shown
+beside it.
+
+Checks, phone at 3x, day and night, Folio on, a card of each shape the neck draws (circle: a scale note; square: the
+home note on the Fretboard; diamond: the home note in Jam), silent and sounding (180 ms, frozen clock):
+  - a sounding card's lit edge is no more stepped than 1.5 times its silent SVG edge, or 0.08 device px over it,
+    whichever is larger (ceiling STEP_MAX).
+With --report it prints every number and passes.
+"""
+import sys, io, math, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+app = sys.argv[2]; REPORT = "--report" in sys.argv; fails = []
+STEP_MAX = (1.5, 0.08)
+
+
+def ok(name, cond, info=""):
+    print(("PASS " if cond else "FAIL ") + name + (("  " + str(info)[:300]) if info != "" and not cond else ""))
+    if not cond: fails.append(name)
+
+
+FREEZE = "(() => { const real = performance.now.bind(performance); let fz = null; performance.now = () => (fz === null ? real() : fz); window.__freeze = (t) => { fz = t; }; window.__real = real; })();"
+PICK = """(sel)=>{ const b=[...document.querySelectorAll('.udf-board')].find(b=>b.getBoundingClientRect().width>200), s=b.querySelector('.udf-scroller').getBoundingClientRect();
+  const g=[...b.querySelectorAll(sel)].find(g=>{const r=g.getBoundingClientRect(); return r.left>s.left+30&&r.right<Math.min(s.right,innerWidth)-30&&r.top>s.top+20&&r.bottom<s.bottom-30}); if(!g) return null; window.__g=g;
+  const r=g.querySelector('.udf-n-shape').getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2, w:r.width, h:r.height}; }"""
+
+
+def lum(a):
+    c = np.where(a / 255 <= 0.04045, a / 255 / 12.92, ((a / 255 + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * c[..., 0] + 0.7152 * c[..., 1] + 0.0722 * c[..., 2]
+
+
+def step_energy(L, r_in, r_out):
+    """RMS (device px) of the edge radius's fast part: the staircase. L is luminance, the card centred in it."""
+    cy, cx = (L.shape[0] - 1) / 2, (L.shape[1] - 1) / 2
+    th = np.linspace(0, 2 * math.pi, 720, endpoint=False)
+    rs = np.arange(r_in, r_out, 0.05)
+    R = []
+    for t in th:
+        xs, ys = cx + np.cos(t) * rs, cy + np.sin(t) * rs
+        v = ndimage.map_coordinates(L, [ys, xs], order=1)
+        a, b = np.median(v[:8]), np.median(v[-8:])
+        if abs(a - b) < 0.02: R.append(np.nan); continue
+        mid = (a + b) / 2; s = np.sign(b - a)
+        i = np.nonzero(s * (v - mid) > 0)[0]
+        if not len(i) or i[0] == 0: R.append(np.nan); continue
+        j = i[0]; f = (mid - v[j - 1]) / (v[j] - v[j - 1] + 1e-12)
+        R.append(rs[j - 1] + f * 0.05)
+    R = np.array(R)
+    good = ~np.isnan(R)
+    if good.sum() < 600: return None
+    R = np.interp(np.arange(720), np.nonzero(good)[0], R[good], period=720)
+    w = max(3, int(round(2.0 / (np.nanmean(R) * 2 * math.pi / 720))))  # 2 device px of arc
+    sm = ndimage.uniform_filter1d(R, w, mode="wrap")
+    return float(np.sqrt(np.mean((R - sm) ** 2)))
+
+
+CASES = [("circle", "#/fretboard", ".udf-n.k-note[data-id]:not(.r-octave):not(.k-tonic)"),
+         ("square", "#/fretboard", ".udf-n.k-tonic.s-sq[data-id]:not(.s-dia):not(.r-octave)"),
+         ("diamond", "#/jam", ".udf-n.s-dia[data-id]:not(.r-octave)")]
+rows = []
+with sync_playwright() as p:
+    for theme in ("light", "dark"):
+        for shape, route, sel in CASES:
+            b = p.chromium.launch(executable_path=H.CHROME)
+            ctx = b.new_context(viewport={"width": 412, "height": 915}, device_scale_factor=3, is_mobile=True, has_touch=True)
+            ctx.route("**/*", H.router(app, None))
+            ctx.add_init_script(H.NO_TOUR + FREEZE + "try{localStorage.setItem('interval.folio','on');localStorage.setItem('interval.prefs.v1', JSON.stringify({theme:%s}))}catch(e){}" % json.dumps(theme))
+            page = ctx.new_page(); errs = []; page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+            page.goto(H.BASE + "index.html" + route, wait_until="load"); page.wait_for_timeout(4500)
+            T0 = page.evaluate("window.__real()"); page.evaluate(f"window.__freeze({T0})"); page.wait_for_timeout(300)
+            m = page.evaluate(PICK, sel)
+            tag = f"{shape} by {'night' if theme == 'dark' else 'day'}"
+            if not m: ok(f"{tag}: a card to look at", False); b.close(); continue
+            R = max(m["w"], m["h"]) / 2 + 8
+            clip = {"x": m["x"] - R, "y": m["y"] - R, "width": 2 * R, "height": 2 * R}
+            grab = lambda: lum(np.asarray(Image.open(io.BytesIO(page.screenshot(clip=clip))).convert("RGB"), np.float64))
+            L0 = grab()
+            page.evaluate("()=>window.__g.classList.add('is-sounding')"); page.wait_for_timeout(900)
+            page.evaluate(f"window.__freeze({T0}+180)"); page.evaluate("window.IntervalLit.rebuild()"); page.wait_for_timeout(1000)
+            sw = page.evaluate("()=>{const r=window.__g.querySelector('.udf-n-shape').getBoundingClientRect(); return r.width}") / m["w"]
+            # the lit face's own coverage: the glass canvas's alpha over the same box (what R5 controls; the pool, rim light and
+            # label inside the face would otherwise move a luminance crossing about)
+            A1 = page.evaluate("""([x, y, w, h])=>{ const b=window.__g.closest('.udf-board'), c=b.querySelector('canvas.ivl-glass'); if(!c) return null; const a=c.getBoundingClientRect(), k=c.width/a.width;
+              const X=Math.round((x-a.left)*k), Y=Math.round((y-a.top)*k), W=Math.round(w*k), H=Math.round(h*k); const d=c.getContext('2d').getImageData(X,Y,W,H).data; const o=[]; for(let i=3;i<d.length;i+=4) o.push(d[i]); return {W, H, o}; }""", [clip["x"], clip["y"], clip["width"], clip["height"]])
+            L1 = np.array(A1["o"], np.float64).reshape(A1["H"], A1["W"]) / 255 if A1 else None
+            k = L0.shape[0] / (2 * R); r0 = min(m["w"], m["h"]) / 2 * k
+            # silent: the SVG edge (inside the outline's ring the face, outside it the paper)
+            e0 = step_energy(L0, 0.55 * r0, (max(m["w"], m["h"]) / 2 + 5) * k)
+            e1 = step_energy(L1, 0.55 * r0 * sw, (max(m["w"], m["h"]) / 2 * sw + 5) * k) if L1 is not None else None
+            rows.append({"case": tag, "silent_svg": e0 and round(e0, 3), "sounding_lit": e1 and round(e1, 3), "swell": round(sw, 3)})
+            if not REPORT:
+                ok(f"{tag}: both edges are found all round (silent {e0 is not None}, sounding {e1 is not None})", e0 is not None and e1 is not None, rows[-1])
+            if not REPORT and e0 is not None and e1 is not None:
+                lim = max(STEP_MAX[0] * e0, e0 + STEP_MAX[1])
+                ok(f"{tag}: the lit edge's step energy {round(e1, 3)} device px against the SVG's {round(e0, 3)} (at most {round(lim, 3)})", e1 <= lim, rows[-1])
+            ok(f"{tag}: no script error", not errs, errs)
+            b.close()
+print(json.dumps(rows, indent=1))
+print("EDGE_AA", "FAIL: " + "; ".join(fails) if fails else "PASS")
+sys.exit(1 if fails else 0)

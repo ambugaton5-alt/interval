@@ -1,0 +1,172 @@
+"""R0 ground truth, step 1 of 3: capture the live app's lit frame and the same frame's geometry and flat colours.
+
+    python3 -I capture.py.txt <app dir> <out dir> [scene[-look] ...]
+
+For each scene and look (day, night) it opens the app as a 3x phone (412 x 915 css px) with the Folio look on and the
+clock frozen, picks the card the scene names (or a stretch of bare paper or ink), and writes into <out>/<scene>-<look>/:
+
+  lit0.png       the crop as the app draws it, silent                  (device px, 3 per css px)
+  lit1.png       the same crop, the card sounding, 180 ms into its light  (cards only)
+  ink.png        the printed ink alone (strings, frets, numbers), flat, RGBA, no light
+  marks.png      the cards alone, flat: each card's own fill, outline and label, no painted light, no grain, RGBA
+  geo.json       the crop, the paper's colour, and every card in or near the crop: its outline as the SVG draws it
+                 (css px, crop coordinates), stroke width, flat colours, the lit layer's shape type and size, and which
+                 one sounds; plus the lift and lamp height the lit layer gives a sounding card at 180 ms
+
+Nothing here changes the app. The flat layers come from the page's own SVG with Folio's painted light (the night
+card's gradient, the cut-wall gradients, the grain mask) replaced by each paint's own flat colour, and a night silent
+card of plain stock given the stock the lit layer itself lights (#EEEAE1 for #8E887E, blocks/19-fw-script.js).
+"""
+import sys, os, json, importlib.machinery
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+H = importlib.machinery.SourceFileLoader("harness", os.path.join(HERE, "..", "..", "tests", "harness.py.txt")).load_module()
+from playwright.sync_api import sync_playwright
+
+APP, OUT = sys.argv[1], sys.argv[2]
+ONLY = sys.argv[3:]
+W, HGT, DPR = 412, 915, 3
+T_SOUND = 180  # ms into a sounding card's light, as tests/folio.py measures it
+
+# scene: look -> (route, what to crop). A card scene names a selector; paper and ink are found on the neck.
+SCENES = {
+    "cream":   {"day": ("#/jam", "card", ".udf-n.k-ghost[data-id][data-label]:not(.r-octave)"),
+                "night": ("#/fretboard", "card", ".udf-n.k-note[data-id]:not(.r-octave):not(.k-tonic)")},
+    "root":    {"day": ("#/fretboard", "card", ".udf-n.k-tonic[data-id]:not(.r-octave)"),
+                "night": ("#/fretboard", "card", ".udf-n.k-tonic[data-id]:not(.r-octave)")},
+    "stencil": {"day": ("#/fretboard", "card", ".udf-n.k-note[data-id]:not(.r-octave):not(.k-tonic)"),
+                "night": ("#/jam", "card", ".udf-n.k-ghost[data-id][data-label]:not(.r-octave)")},
+    "paper":   {"day": ("#/fretboard", "paper", None), "night": ("#/fretboard", "paper", None)},
+    "ink":     {"day": ("#/fretboard", "ink", None), "night": ("#/fretboard", "ink", None)},
+}
+HALF = {"card": 48, "paper": 24, "ink": 10}  # half the crop, css px
+
+FREEZE = "(() => { const real = performance.now.bind(performance); let fz = null; performance.now = () => (fz === null ? real() : fz); window.__freeze = (t) => { fz = t; }; window.__real = real; })();"
+
+# Choose the crop. A card must sit wholly inside the neck's window with the crop round it; paper and ink crops hold no
+# card at all (every card's edge 2 css px or more outside the crop).
+PICK = r"""([kind, sel, half]) => {
+  const b = [...document.querySelectorAll('.udf-board')].find(b => b.getBoundingClientRect().width > 200); if (!b) return {err: 'no board'};
+  const s = b.querySelector('.udf-scroller').getBoundingClientRect();
+  const box = {l: Math.max(s.left, 0) + 2, t: s.top + 2, r: Math.min(s.right, innerWidth) - 2, b: Math.min(s.bottom, innerHeight) - 2};
+  const cards = [...b.querySelectorAll('.udf-n[data-id]')].map(g => { const r = g.querySelector('.udf-n-shape').getBoundingClientRect(); return {g, cx: r.left + r.width / 2, cy: r.top + r.height / 2, R: Math.max(r.width, r.height) / 2}; });
+  const inside = (cx, cy) => cx - half >= box.l && cx + half <= box.r && cy - half >= box.t && cy + half <= box.b;
+  const clear = (cx, cy) => cards.every(c => Math.hypot(Math.max(Math.abs(c.cx - cx) - half, 0), Math.max(Math.abs(c.cy - cy) - half, 0)) > c.R + 2);
+  if (kind === 'card') {
+    const c = cards.find(c => c.g.matches(sel) && inside(c.cx, c.cy)); if (!c) return {err: 'no card for ' + sel};
+    window.__g = c.g; return {cx: c.cx, cy: c.cy};
+  }
+  const ys = [...b.querySelectorAll('line.udf-string')].map(l => { const r = l.getBoundingClientRect(); return r.top + r.height / 2; }).sort((a, q) => a - q);
+  const xs = [...b.querySelectorAll('line.udf-fret')].map(l => { const r = l.getBoundingClientRect(); return r.left + r.width / 2; }).sort((a, q) => a - q);
+  const cand = [];
+  if (kind === 'ink') { for (const x of xs) for (const y of ys) cand.push([x, y]); }
+  else { for (let i = 1; i < xs.length; i++) for (let j = 1; j < ys.length; j++) cand.push([(xs[i - 1] + xs[i]) / 2, (ys[j - 1] + ys[j]) / 2]); }
+  const ok = cand.filter(([x, y]) => inside(x, y) && clear(x, y));
+  if (!ok.length) return {err: 'no clear ' + kind + ' crop'};
+  ok.sort((p, q) => Math.hypot(p[0] - innerWidth / 2, p[1] - (box.t + box.b) / 2) - Math.hypot(q[0] - innerWidth / 2, q[1] - (box.t + box.b) / 2));
+  return {cx: ok[0][0], cy: ok[0][1]};
+}"""
+
+# Every card near the crop: its outline as the SVG draws it (sampled along the path, in css px), and its flat colours.
+GEO = r"""([x0, y0, S]) => {
+  const b = [...document.querySelectorAll('.udf-board')].find(b => b.getBoundingClientRect().width > 200);
+  const flat = (v) => { if (!v || v === 'none') return null; const m = v.match(/(rgba?|color)\([^)]*\)\s*$/) || v.match(/(rgba?|color)\([^)]*\)/); if (!m) return null;
+    const s = m[0]; if (s.startsWith('color(')) { const n = s.match(/[\d.]+/g).map(Number); return [n[0] * 255, n[1] * 255, n[2] * 255].map(Math.round); }
+    return s.match(/[\d.]+/g).slice(0, 3).map(Number); };
+  const out = [];
+  for (const g of b.querySelectorAll('.udf-n[data-id]')) {
+    const sh = g.querySelector('.udf-n-shape'); const r = sh.getBoundingClientRect();
+    if (r.right < x0 - 30 || r.left > x0 + S + 30 || r.bottom < y0 - 30 || r.top > y0 + S + 30) continue;
+    const m = sh.getScreenCTM(), L = sh.getTotalLength(), pts = [];
+    for (let i = 0; i < 160; i++) { const p = sh.getPointAtLength(L * i / 160); pts.push([m.a * p.x + m.c * p.y + m.e - x0, m.b * p.x + m.d * p.y + m.f - y0]); }
+    const cs = getComputedStyle(sh), lab = g.querySelector('text.udf-n-label'), cls = g.classList;
+    const type = cls.contains('s-dia') ? 2 : (cls.contains('s-sq') || cls.contains('k-tonic')) ? 0 : 1;
+    let fill = flat(cs.fill); const painted = /url\(/.test(cs.fill);
+    if (painted && fill && fill.join() === '142,136,126') fill = [238, 234, 225]; // the stock the lit layer lights (folio.css #8E887E names #EEEAE1)
+    out.push({ id: g.dataset.id, cls: [...cls].join(' '), type, hex: cls.contains('s-hex'), cx: r.left + r.width / 2 - x0, cy: r.top + r.height / 2 - y0, w: r.width, h: r.height,
+      outline: pts, sw: parseFloat(cs.strokeWidth) * Math.hypot(m.a, m.b), fill, fillPainted: painted, stroke: flat(cs.stroke), label: lab ? flat(getComputedStyle(lab).fill) : null,
+      text: lab ? lab.textContent : '', target: g === window.__g });
+  }
+  const cs = getComputedStyle(b);
+  return { cards: out, board: cs.getPropertyValue('--udf-board').trim(), iv: [document.querySelector('.iv').clientWidth, document.querySelector('.iv').clientHeight] };
+}"""
+
+# Flat layers: the cards' own paints, no light, no grain; canvases hidden so the SVG ink shows unprinted.
+FLATTEN = r"""() => {
+  const flat = (v) => { const m = v && v.match(/(rgba?|color)\([^)]*\)\s*$/); return m ? m[0] : null; };
+  for (const b of document.querySelectorAll('.udf-board')) b.classList.remove('fw-printed', 'ivl-lit');
+  for (const sh of document.querySelectorAll('.udf-n .udf-n-shape, .udf-n .udf-n-split')) {
+    const cs = getComputedStyle(sh); let f = flat(cs.fill); if (/url\(/.test(cs.fill) && f && f.replace(/\s/g, '') === 'rgb(142,136,126)') f = 'rgb(238,234,225)';
+    // a Folio cut-wall gradient (fo-d-edge, fo-n-edge) is painted light, not print: its flat colour stands only when it is
+    // lighter than the card (the light outline of a black card, which the lit layer treats as a cut); else the wall is the card's own stock
+    let k = flat(cs.stroke);
+    const L = (c) => { const n = (c || '').match(/[\d.]+/g); return n ? n.slice(0, 3).reduce((t, v, i) => t + [0.2126, 0.7152, 0.0722][i] * Math.pow(v / 255, 2.2), 0) : 0; };
+    if (/url\(/.test(cs.stroke) && f && L(k) < L(f)) k = f;
+    if (f) sh.style.setProperty('fill', f, 'important'); if (k) sh.style.setProperty('stroke', k, 'important');
+    sh.style.setProperty('mask', 'none', 'important'); sh.style.setProperty('filter', 'none', 'important');
+  }
+  for (const e of document.querySelectorAll('.udf-n-pulse')) e.style.setProperty('display', 'none', 'important');
+  // the board's own paper (a large rect) is not ink
+  for (const s of document.querySelectorAll('svg.udf-neck')) { const Wd = s.getBoundingClientRect().width;
+    for (const r of s.querySelectorAll('rect,path')) { if (r.closest('.udf-n')) continue; const q = r.getBoundingClientRect(); if (q.width > Wd * 0.5 && q.height > 60) r.style.setProperty('visibility', 'hidden', 'important'); } }
+  const st = document.createElement('style'); st.id = 'r0-layer'; document.head.append(st);
+}"""
+LAYER = {
+    "ink": "html,body{background:transparent!important}*{visibility:hidden!important}svg.udf-neck,svg.udf-neck *{visibility:visible!important}svg.udf-neck .udf-n,svg.udf-neck .udf-n *{visibility:hidden!important}canvas{display:none!important}",
+    "marks": "html,body{background:transparent!important}*{visibility:hidden!important}.udf-n,.udf-n *{visibility:visible!important}.udf-n-pulse{display:none!important}canvas{display:none!important}",
+}
+
+
+def lift_at(t):
+    """A card made to sound by class (is-sounding) is lit by `held` and lifted by `liftAt` (blocks/19-fw-script.js, lights)."""
+    import math
+    return 16 * (1 - math.exp(-t / 0.06)) * (0.55 + 0.45 * math.exp(-t / 1.0))
+
+
+def capture(p, scene, look):
+    route, kind, sel = SCENES[scene][look]
+    theme = "dark" if look == "night" else "light"
+    d = os.path.join(OUT, f"{scene}-{look}"); os.makedirs(d, exist_ok=True)
+    b = p.chromium.launch(executable_path=H.CHROME)
+    ctx = b.new_context(viewport={"width": W, "height": HGT}, device_scale_factor=DPR, is_mobile=True, has_touch=True)
+    ctx.route("**/*", H.router(APP, None))
+    ctx.add_init_script(H.NO_TOUR + FREEZE + "try{localStorage.setItem('interval.folio','on');localStorage.setItem('interval.prefs.v1', JSON.stringify({theme:%s}))}catch(e){}" % json.dumps(theme))
+    page = ctx.new_page(); errs = []
+    page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    page.goto(H.BASE + "index.html" + route, wait_until="load"); page.wait_for_timeout(4500)
+    T0 = page.evaluate("window.__real()"); page.evaluate(f"window.__freeze({T0})"); page.wait_for_timeout(300)
+    page.evaluate("window.IntervalLit.rebuild()"); page.wait_for_timeout(700)
+    half = HALF[kind]
+    c = page.evaluate(PICK, [kind, sel, half])
+    if "err" in c:
+        b.close(); return {"scene": scene, "look": look, "err": c["err"]}
+    x0, y0, S = round(c["cx"] - half), round(c["cy"] - half), 2 * half
+    clip = {"x": x0, "y": y0, "width": S, "height": S}
+    geo = page.evaluate(GEO, [x0, y0, S])
+    page.screenshot(path=os.path.join(d, "lit0.png"), clip=clip)
+    if kind == "card":
+        page.evaluate("()=>window.__g.classList.add('is-sounding')"); page.wait_for_timeout(900)
+        page.evaluate(f"window.__freeze({T0}+{T_SOUND})"); page.evaluate("window.IntervalLit.rebuild()"); page.wait_for_timeout(1000)
+        sw = page.evaluate("()=>{ const r = window.__g.querySelector('.udf-n-shape').getBoundingClientRect(); return [r.width, r.height]; }")
+        page.screenshot(path=os.path.join(d, "lit1.png"), clip=clip)
+        for k in geo["cards"]:
+            if k["target"]: k["swell"] = sw[0] / k["w"] if k["w"] else 1
+        page.evaluate("()=>window.__g.classList.remove('is-sounding')"); page.wait_for_timeout(300)
+    page.evaluate(FLATTEN); page.wait_for_timeout(300)
+    for name, css in LAYER.items():
+        page.evaluate("(c)=>{document.getElementById('r0-layer').textContent=c}", css); page.wait_for_timeout(350)
+        page.screenshot(path=os.path.join(d, f"{name}.png"), clip=clip, omit_background=True)
+    meta = {"scene": scene, "look": look, "route": route, "kind": kind, "crop": [x0, y0, S], "dpr": DPR, "viewport": [W, HGT],
+            "t_sound_ms": T_SOUND, "lift_units": lift_at(T_SOUND / 1000), "errors": errs, **geo}
+    json.dump(meta, open(os.path.join(d, "geo.json"), "w"), indent=1)
+    b.close()
+    return {"scene": scene, "look": look, "crop": [x0, y0, S], "cards": len(geo["cards"]), "errors": errs}
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    with sync_playwright() as p:
+        for scene in SCENES:
+            for look in ("day", "night"):
+                if ONLY and scene not in ONLY and f"{scene}-{look}" not in ONLY: continue
+                print(json.dumps(capture(p, scene, look)), flush=True)

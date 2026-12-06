@@ -1,8 +1,8 @@
 {
  "app": "interval",
- "release": "2026-12-05.bass-1",
+ "release": "2026-12-06.bass-1",
  "sha256": {
-  "index.html": "67a015d907efdd9945c499780c9810d25721751160c3caf2487b47285a5d3af5",
+  "index.html": "96221ad1b8bbe85709c17903ba1751b39dea321f2124db567bf53c91b191eb1d",
   "lenses.js": "0895b4e173b83c4b288487e880c5ca523f772610b9e95e245888b921872e8123",
   "practice.js": "0a18ebafb88eabe1667691eab2c76f45cc41c60ce06e36933b883e1541fd264b",
   "partner.js": "607c634a44c44ccf2a65c8a8353b3d124b03b2703bbfa47fb0a428afbafa94ae",

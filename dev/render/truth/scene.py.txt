@@ -1,0 +1,260 @@
+"""R0 ground truth, step 2 of 3: the same frame, path traced (Mitsuba 3, offline only; nothing here ships).
+
+    python3 -I scene.py.txt <case dir> [spp]        (a case dir is <out>/<scene>-<look> from capture.py.txt)
+
+Writes ref0.npy (silent) and, for a card scene, ref1_base.npy (the card sounding, the room's light only) and
+ref1_lamp.npy (the card sounding, its own lamp only, at unit intensity): linear RGB, device px, image orientation. The
+report adds the lamp at whatever power matches the app's lit face, so the lamp's power is one number and everything
+else the lamp does (the pool, its reach, its colour on the paper, the light on the neighbours, the light through the
+cuts) is the path tracer's prediction.
+
+The scene is the lit layer's own geometry, in css px (x right, y down, z up out of the page):
+
+- the paper: a plane, the board's stock (`--udf-board`) with the printed ink composited on it (ink.png) and anything
+  printed outside a card (rings) from marks.png. Paper is rough plastic (GGX alpha 0.38, F0 0.03), ink a smoother film
+  (alpha 0.21, F0 0.045): the shader's `rgh` and `f0` for each.
+- a card: the outline its SVG path draws, grown by half its stroke (the outline is part of the card), as a sheet of
+  thickness TH (1.6 board units) with walls. Its face carries marks.png (fill, outline, label), flat.
+  Plain and dyed stock is thin-walled (OpenPBR's thin-walled mode): it reflects its own colour (from either side) and passes T_STOCK of
+  the light that reaches its back, dyed by Beer-Lambert (transmittance = albedo ** BEER, against white stock), so a
+  dark label is a silhouette. A black card with a light label and outline (the lit layer's stencil rule) is a thin black
+  sheet (LAMINATE of its thickness) laminated on a pale backing of the label's colour; its light strokes are cut through
+  the black, so the backing shows in them, lit from the room when silent and from its lamp when sounding.
+- a sounding card is a lantern: grown by the swell the page shows, lifted by the lit layer's `liftAt(0.18 s)`
+  (blocks/19-fw-script.js `lights`), closed underneath by the same stock, with a light inside it: a thin panel of the
+  card's shape shining up and down in the neck's lamp colour (FOLIO.md "Film light": linear 1, .52, .2). Light leaves through the stock, so what reaches the paper has
+  crossed the card's dye, as the shaders colour it (`lampThrough`), and bounces inside it, so the face is lit by the
+  whole cavity, not one point. (The shaders themselves place the lamp in three ways: UNDER and OVER light the paper
+  from `hl = 0.8 + 0.8 * lift` units up, two units under the card; GLASS lights the face from 0.6 card radii under
+  it; F8 lights the paper from the card's wall. One lamp has to do all three here.)
+- day: one window, an area light up and to the left (the shader's key direction -0.45, 0.55, 0.70 with y up), about
+  38 degrees across (the shader widens a shadow's penumbra by 0.55 units per unit of height), and the room as a
+  uniform dome giving 0.58 of open paper's light against the window's 0.42 (the shader's ambient and key on flat paper).
+- night: one low warm lamp where the page's night light puts it (0.24 W, 0.16 H of the page, 300 css px up: a point
+  lamp's falloff fitted to folio.css's night stops), the colour of those stops, and a dark room (a dome giving 15 % of
+  the lamp's light on the crop). This is the night FOLIO.md describes, not the shader's: the shader still lights the
+  neck's paper from the day window's direction by night (the u_night slip), and the report is meant to show that.
+
+Constants a later session may tune (each is said in README.md): T_STOCK, BEER, the window's size, the night lamp.
+"""
+import sys, os, json, struct, math, importlib.machinery
+import numpy as np
+from PIL import Image, ImageDraw
+import mitsuba as mi
+
+mi.set_variant("llvm_ad_rgb")
+import drjit as dr
+from mitsuba import ScalarTransform4f as T
+
+
+class DiffTrans(mi.BSDF):
+    """Ideal diffuse transmission (Mitsuba 3 has none built in): what crosses a thin sheet leaves it in a cosine lobe on
+    the other side, coloured by `transmittance`. Blended with a diffuse reflection it is OpenPBR's thin-walled
+    translucent lobe."""
+    def __init__(self, props):
+        mi.BSDF.__init__(self, props)
+        self.t = props["transmittance"]
+        self.m_flags = mi.BSDFFlags.DiffuseTransmission | mi.BSDFFlags.FrontSide | mi.BSDFFlags.BackSide
+        self.m_components = [self.m_flags]
+    def _ok(self, ctx, si, wo, active):
+        return active & (mi.Frame3f.cos_theta(si.wi) * mi.Frame3f.cos_theta(wo) < 0) & mi.has_flag(ctx.type_mask, mi.BSDFFlags.DiffuseTransmission)
+    def sample(self, ctx, si, sample1, sample2, active=True):
+        ci = mi.Frame3f.cos_theta(si.wi)
+        w = mi.warp.square_to_cosine_hemisphere(sample2)
+        bs = dr.zeros(mi.BSDFSample3f)
+        bs.wo = mi.Vector3f(w.x, w.y, dr.select(ci > 0, -w.z, w.z)); bs.pdf = mi.warp.square_to_cosine_hemisphere_pdf(w)
+        bs.eta = 1.0; bs.sampled_type = mi.UInt32(+mi.BSDFFlags.DiffuseTransmission); bs.sampled_component = 0
+        ok = active & (bs.pdf > 0) & mi.has_flag(ctx.type_mask, mi.BSDFFlags.DiffuseTransmission)
+        return bs, dr.select(ok, self.t.eval(si, active), 0.0)
+    def eval(self, ctx, si, wo, active=True):
+        return dr.select(self._ok(ctx, si, wo, active), self.t.eval(si, active) * dr.inv_pi * dr.abs(mi.Frame3f.cos_theta(wo)), 0.0)
+    def pdf(self, ctx, si, wo, active=True):
+        return dr.select(self._ok(ctx, si, wo, active), dr.inv_pi * dr.abs(mi.Frame3f.cos_theta(wo)), 0.0)
+    def eval_pdf(self, ctx, si, wo, active=True):
+        return self.eval(ctx, si, wo, active), self.pdf(ctx, si, wo, active)
+    def traverse(self, cb): pass
+    def to_string(self): return "DiffTrans"
+
+
+mi.register_bsdf("difftrans", lambda p: DiffTrans(p))
+
+CASE = sys.argv[1]
+SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 1024
+T_STOCK = 0.15          # share of the light reaching a card's back that comes through it (card stock, ~300 gsm)
+BEER = 1.5              # transmittance = albedo ** BEER (light crosses the dyed sheet once, a little more than reflection does)
+WHITE = 0.9             # the stock that passes T_STOCK undyed
+TH_UNITS = 1.6          # TH_CARD
+LAMINATE = 0.2          # a stencil card's black sheet is this share of its thickness, over a pale backing
+LK = np.array([-0.45, -0.55, 0.70]); LK /= np.linalg.norm(LK)   # the window, image coordinates (y down)
+WIN_D, WIN_HALF = 2000.0, 687.0                                  # 0.33 rad half-width
+LAMP_NECK = [1.0, 0.52, 0.2]                                     # a sounding card's lamp (linear)
+NIGHT_LAMP = [1.0, 0.940, 0.843]                                 # folio.css night stop 255,248,236, linear
+NIGHT_POS, NIGHT_Z, NIGHT_R, NIGHT_AMB = (0.24, 0.16), 300.0, 25.0, 0.15
+MARGIN = 32             # css px of paper round the crop (shadows and pools from outside it)
+
+geo = json.load(open(os.path.join(CASE, "geo.json")))
+x0, y0, S = geo["crop"]; D = geo["dpr"]; N = S * D
+night = geo["look"] == "night"
+M = MARGIN; SP = S + 2 * M; NP = SP * D
+tmp = os.path.join(CASE, "mesh"); os.makedirs(tmp, exist_ok=True)
+
+C = importlib.machinery.SourceFileLoader("common", os.path.join(os.path.dirname(os.path.abspath(__file__)), "common.py.txt")).load_module()
+lin, lum, outline, polymask, stencil = C.lin, C.lum, C.outline, C.polymask, C.stencil
+hexrgb = lambda h: [int(h.strip().lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+base = np.array(hexrgb(geo["board"]))
+
+ink = np.asarray(Image.open(os.path.join(CASE, "ink.png")).convert("RGBA"), np.float64) / 255
+MK = np.asarray(Image.open(os.path.join(CASE, "marks.png")).convert("RGBA"), np.float64) / 255
+pad = lambda a, v: np.pad(a, ((M * D, M * D), (M * D, M * D), (0, 0)), constant_values=0) if v is None else np.concatenate([np.pad(a[..., i:i + 1], ((M * D, M * D), (M * D, M * D), (0, 0)), constant_values=v[i]) for i in range(a.shape[2])], 2)
+
+
+def ply(name, V, UV, F):
+    p = os.path.join(tmp, name + ".ply")
+    with open(p, "wb") as f:
+        f.write(("ply\nformat binary_little_endian 1.0\nelement vertex %d\nproperty float x\nproperty float y\nproperty float z\n"
+                 "property float u\nproperty float v\nelement face %d\nproperty list uchar int vertex_indices\nend_header\n" % (len(V), len(F))).encode())
+        for v, u in zip(V, UV): f.write(struct.pack("<5f", *v, *u))
+        for t in F: f.write(struct.pack("<B3i", 3, *t))
+    return p
+
+
+def fan(name, P, c, z):
+    """A flat face at height z (a fan, normal up); uv over the padded crop."""
+    n = len(P); uv = lambda x, y: ((x + M) / SP, (y + M) / SP)
+    V = [[c[0], c[1], z]] + [[x, y, z] for x, y in P]; UV = [uv(*c)] + [uv(x, y) for x, y in P]
+    # positive shoelace area is counter-clockwise seen from +z (x right, y down, z up is right-handed): (c, Pj, Pj+1) faces up
+    return ply(name, V, UV, [[0, j + 1, (j + 1) % n + 1] for j in range(n)])
+
+
+def card_mesh(i, P, c, z0, z1):
+    """Top face and walls (normals out); uv over the padded crop."""
+    n = len(P); uv = lambda x, y: ((x + M) / SP, (y + M) / SP)
+    top = fan(f"card{i}_top", P, c, z1)
+    V = [[x, y, z0] for x, y in P] + [[x, y, z1] for x, y in P]; UV = [uv(x, y) for x, y in P] * 2
+    F = []
+    for j in range(n):
+        a, b = j, (j + 1) % n
+        F += [[a, b, n + b], [a, n + b, n + a]]
+    return top, ply(f"card{i}_wall", V, UV, F)
+
+
+def thin(alb):
+    """Thin-walled translucent stock of albedo alb (linear; one colour or an image): it reflects alb from either side and
+    passes T_STOCK of what reaches it, dyed (beer)."""
+    tex = lambda a: rgb(a) if np.ndim(a) == 1 else bitmap(np.clip(a, 0, 0.98))
+    return {"type": "blendbsdf", "weight": T_STOCK, "bsdf_0": {"type": "twosided", "bsdf": {"type": "diffuse", "reflectance": tex(np.asarray(alb) / (1 - T_STOCK))}},
+            "bsdf_1": {"type": "difftrans", "transmittance": tex(beer(np.asarray(alb)))}}
+
+
+def beer(a):
+    """Transmittance of a stock of albedo a (linear), against white stock: Beer-Lambert through the dye."""
+    return np.clip(np.power(a, BEER) / WHITE ** (2.2 * BEER), 0, 1)
+
+
+def rgb(v): return {"type": "rgb", "value": np.clip(np.asarray(v, float), 0, 0.98).tolist()}
+
+
+def bitmap(a): return {"type": "bitmap", "data": np.ascontiguousarray(a.astype(np.float32)), "raw": True, "filter_type": "bilinear", "wrap_mode": "clamp"}
+
+
+def build(state):
+    """state 0: every card at rest. state 1: the target card sounding (swollen, lifted). Returns scene dict pieces."""
+    cards = geo["cards"]
+    tg = next((k for k in cards if k["target"]), None)
+    mk = C.swell_marks(MK, tg, D) if (state == 1 and tg) else MK
+    polys = []
+    for k in cards:
+        sw = k.get("swell", 1.0) if (state == 1 and k["target"]) else 1.0
+        polys.append(outline(k, sw))
+    # paper albedo: stock, ink, and whatever a card prints outside its own outline (octave rings)
+    inside = polymask([P for P, _ in polys], NP, D, M)
+    paper = pad(np.ones((N, N, 3)) * base, base)
+    ia = pad(ink[..., 3:4], [0]); paper = paper * (1 - ia) + pad(ink[..., :3], [0, 0, 0]) * ia
+    ma = pad(mk[..., 3:4], [0]) * (1 - inside[..., None])
+    paper = paper * (1 - ma) + pad(mk[..., :3], [0, 0, 0]) * ma
+    alb = lin(paper)
+    # card faces: each card's fill under its own marks
+    face = np.zeros((NP, NP, 3)); cut = np.zeros((NP, NP))
+    for k, (P, c) in zip(cards, polys):
+        m = polymask([P], NP, D, M)[..., None]
+        f = np.array(k["fill"] or [128, 128, 128]) / 255
+        face = face * (1 - m) + f * m
+    face = face * (1 - pad(mk[..., 3:4], [0])) + pad(mk[..., :3], [0, 0, 0]) * pad(mk[..., 3:4], [0])
+    face_l = lin(face)
+    # cuts in a stencil card: its light strokes (smooth over a device px, as the print's own anti-aliasing)
+    for k, (P, c) in zip(cards, polys):
+        if stencil(k):
+            m = polymask([P], NP, D, M)
+            cut = np.maximum(cut, m * np.clip((lum(face_l) - 0.12) / 0.3, 0, 1))
+    sc = {"type": "scene", "integrator": {"type": "path", "max_depth": 14, "hide_emitters": True},
+          "sensor": {"type": "orthographic", "to_world": T().look_at(origin=[S / 2, S / 2, 400], target=[S / 2, S / 2, 0], up=[0, -1, 0]) @ T().scale([S / 2, S / 2, 1]),
+                     "film": {"type": "hdrfilm", "width": N, "height": N, "rfilter": {"type": "box"}, "pixel_format": "rgb"},
+                     "sampler": {"type": "independent", "sample_count": SPP}}}
+    pV = [[-M, -M, 0], [S + M, -M, 0], [S + M, S + M, 0], [-M, S + M, 0]]; pUV = [[0, 0], [1, 0], [1, 1], [0, 1]]
+    paper_bsdf = lambda a, ior: {"type": "roughplastic", "distribution": "ggx", "alpha": a, "int_ior": ior, "diffuse_reflectance": bitmap(alb)}
+    sc["paper"] = {"type": "ply", "filename": ply("paper", pV, pUV, [[0, 1, 2], [0, 2, 3]]), "face_normals": True,
+                   "bsdf": {"type": "blendbsdf", "weight": bitmap(np.clip(ia, 0, 1)), "bsdf_0": paper_bsdf(0.38, 1.419), "bsdf_1": paper_bsdf(0.21, 1.538)}}
+    unit = 13.0 / float(np.median([k["w"] / 2 for k in cards if k["type"] == 1] or [15.0]))   # board units per css px
+    TH = TH_UNITS / unit
+    lamp = None
+    for i, (k, (P, c)) in enumerate(zip(cards, polys)):
+        z0 = 0.0
+        if state == 1 and k["target"]:
+            z0 = geo["lift_units"] / unit
+            # the light inside the lantern: a panel of the card's shape, a css px in from its walls, shining up and down
+            Pi = c + (P - c) * max(0.5, 1 - 1.0 / max(k["w"] / 2 * k.get("swell", 1.0), 1))
+            lamp = {"up": fan("lamp_up", Pi, c, z0 + 0.5 * TH), "down": fan("lamp_down", Pi[::-1], c, z0 + 0.5 * TH - 0.05)}   # not coplanar: a shadow ray must not meet its twin
+        top, wall = card_mesh(i, P, c, z0, z0 + TH)
+        f = lin(np.array(k["fill"] or [128, 128, 128]) / 255)
+        hover = z0 > 0.05
+        if stencil(k):
+            sc[f"card{i}_top"] = {"type": "ply", "filename": top, "face_normals": True,
+                                  "bsdf": {"type": "mask", "opacity": bitmap((1 - cut)[..., None]), "bsdf": {"type": "twosided", "bsdf": {"type": "diffuse", "reflectance": bitmap(face_l)}}}}
+            sc[f"card{i}_wall"] = {"type": "ply", "filename": wall, "face_normals": True, "bsdf": {"type": "twosided", "bsdf": {"type": "diffuse", "reflectance": {"type": "rgb", "value": f.tolist()}}}}
+            # the black sheet is laminated on a pale backing (the label's own colour) that the cuts show: printed-looking
+            # when silent, the lantern's diffuser when the lamp is under it
+            b = lin(np.array(k["label"]) / 255)
+            sc[f"card{i}_back"] = {"type": "ply", "filename": fan(f"card{i}_back", P, c, z0 + (1 - LAMINATE) * TH), "face_normals": True, "bsdf": thin(b)}
+            if hover: sc[f"card{i}_bottom"] = {"type": "ply", "filename": fan(f"card{i}_bottom", P, c, z0), "face_normals": True, "bsdf": thin(b)}
+        else:
+            sc[f"card{i}_top"] = {"type": "ply", "filename": top, "face_normals": True, "bsdf": thin(face_l)}
+            sc[f"card{i}_wall"] = {"type": "ply", "filename": wall, "face_normals": True, "bsdf": thin(f)}
+            if hover: sc[f"card{i}_bottom"] = {"type": "ply", "filename": fan(f"card{i}_bottom", P, c, z0), "face_normals": True, "bsdf": thin(f)}
+    return sc, lamp
+
+
+def room(sc):
+    c = np.array([S / 2, S / 2, 0.0])
+    if not night:
+        sc["window"] = {"type": "rectangle", "to_world": T().look_at(origin=(c + LK * WIN_D).tolist(), target=c.tolist(), up=[0, 0, 1]) @ T().scale([WIN_HALF, WIN_HALF, 1]),
+                        "emitter": {"type": "area", "radiance": {"type": "rgb", "value": [1, 1, 1]}}}
+        # the window's irradiance on open paper (area / d^2 * cos), against the dome's (pi L): 0.42 to 0.58
+        e_win = (2 * WIN_HALF) ** 2 / WIN_D ** 2 * LK[2]
+        sc["room"] = {"type": "constant", "radiance": {"type": "rgb", "value": [e_win * 0.58 / 0.42 / math.pi] * 3}}
+    else:
+        W, Hh = geo["iv"]
+        lp = np.array([NIGHT_POS[0] * W - x0, NIGHT_POS[1] * Hh - y0, NIGHT_Z])
+        sc["lamp_room"] = {"type": "sphere", "center": lp.tolist(), "radius": NIGHT_R, "emitter": {"type": "area", "radiance": {"type": "rgb", "value": NIGHT_LAMP}}}
+        d = lp - c; d2 = float(d @ d); cos = d[2] / math.sqrt(d2)
+        e = math.pi * NIGHT_R ** 2 * cos / d2                     # a sphere's irradiance on the crop, per unit radiance
+        sc["room"] = {"type": "constant", "radiance": {"type": "rgb", "value": [v * e * NIGHT_AMB / math.pi for v in NIGHT_LAMP]}}
+    return sc
+
+
+def render(sc, name):
+    img = np.array(mi.render(mi.load_dict(sc)))[:, ::-1]      # Mitsuba's orthographic view is mirrored in x
+    np.save(os.path.join(CASE, name + ".npy"), img.astype(np.float32))
+    return img
+
+
+if __name__ == "__main__":
+    import time
+    t = time.time()
+    sc, _ = build(0); render(room(sc), "ref0")
+    if geo["kind"] == "card":
+        sc, lamp = build(1); render(room(dict(sc)), "ref1_base")
+        for k2, f in lamp.items():
+            sc["lamp_" + k2] = {"type": "ply", "filename": f, "face_normals": True, "emitter": {"type": "area", "radiance": {"type": "rgb", "value": LAMP_NECK}}}
+        sc["sensor"]["sampler"]["sample_count"] = 2 * SPP   # light that has crossed the stock twice is the noisiest
+        render(sc, "ref1_lamp")
+    print(json.dumps({"case": os.path.basename(CASE.rstrip("/")), "spp": SPP, "seconds": round(time.time() - t, 1)}))

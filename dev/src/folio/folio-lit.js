@@ -48,6 +48,7 @@ float sdShape(vec2 q, float t, float s){
   q /= s; float d;
   if (t < 0.5) d = sdBox(q, vec2(11.7), 3.9);
   else if (t > 1.5) { vec2 r = vec2(q.x - q.y, q.x + q.y) * 0.70710678; d = sdBox(r, vec2(11.7), 3.9); }
+  else if (t > 1.1) { vec2 h = abs(q); h -= 2.0 * min(dot(vec2(-0.8660254, 0.5), h), 0.0) * vec2(-0.8660254, 0.5); h -= vec2(clamp(h.x, -4.72, 4.72), 8.18); d = length(h) * sign(h.y) - 4.86; }
   else d = length(q) - 13.0;
   return d * s;
 }
@@ -90,7 +91,7 @@ vec3 pageLight(vec2 q){
     `  if (u_vp.z > 0.5) col *= pageLight(u_vp.xy + vec2(p.x, u_size.y - p.y));`,
     `float n2 = 0.;
 for (int i = 0; i < 8; i++) n2 += texture2D(u_mask, (pS + 1.5 * vec2(cos(float(i) * .785398), sin(float(i) * .785398))) * u_dpr / u_res).b;
-float br = clamp(u_K.y * exp(-rd / 2.9) - cut, 0., 1.) * step(sdA, 0.), bq = clamp(n2 / 5. - cut, 0., 1.) * step(sdA, 0.);
+float br = clamp(u_K.y * exp(-rd / 2.9) - cut, 0., 1.) * aaIn, bq = clamp(n2 / 5. - cut, 0., 1.) * aaIn;
 vec3 em = vec3(1., .25, .03), go = vec3(1., .6, .15);
 seen *= mix(vec3(1.), vec3(1., .72, .4), ring * (1. - lab));
 body += (mix(em, go, br) * br * (.45 + .7 * br) + mix(em, go, bq) * bq * (.22 + .55 * bq) + em * .07 * lobe * lobe * exp(-1.5 * (thick - 1.))) * E;`,

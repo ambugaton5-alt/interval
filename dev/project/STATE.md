@@ -1,7 +1,7 @@
 # Interval: state of the project
 
 Start here. This page says what is true now and where everything else is. Update it at the end of every phase and
-whenever production changes. Last verified: 5 December 2026, release `2026-12-05.rhythm-s1`.
+whenever production changes. Last verified: 6 December 2026, release `2026-12-06.bass-1`.
 
 ## Reading order
 
@@ -12,6 +12,8 @@ whenever production changes. Last verified: 5 December 2026, release `2026-12-05
    and lost work from the 4 December product audit: released as `2026-12-04.trust-1`) and `folio.md` (the interface
    overhaul, in preview behind a switch: released as `2026-12-05.folio-1`, waiting on Chris's eyes and devices), and `rhythm.md` (the rhythm engine: one clock for everyone, the rest behind Settings › Rhythm,
    released as `2026-12-05.rhythm-1`, unheard; slice 1, measured feel, released behind the switch as `2026-12-05.rhythm-s1`; slice 3 on branch `rhythm-slice-3`). `trust-2.md`: Trust 2's A1 (Practice tells the truth) released as `2026-12-05.trust-2`; A2 next.
+   `r-phase.md` (Folio realism, Chris's plan of 5 Dec): R0's ground-truth rig and R5's lit edges, released behind the
+   Folio switch as `2026-12-05.r-1`; R1's side by side waits for his pick.
 
 4. **`DECISIONS.md`**: what has been decided since the move to git, and why.
 5. **`../README.md`**: how the build is made, the rules for changing it, the standing design decisions.
@@ -24,7 +26,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 
 | Thing | Where | Notes |
 |---|---|---|
-| Release | `2026-12-05.rhythm-s1` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
+| Release | `2026-12-06.bass-1` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
 | Source | `github.com/ambugaton5-alt/interval` (private), branch `main` | The only source (ADR-010). |
 | Production | **https://interval.ambugaton5.workers.dev** | Cloudflare Worker `interval`, static files from the repo root, deployed by Workers Builds on every push to `main`. `.assetsignore` keeps `dev/`, `tools/` and notes off it. |
 | Preview addresses | None work | Cloudflare tries to build every branch and fails (F-026), so there are no previews. If one ever appears, it has its own empty storage and is never "the app". |
@@ -55,7 +57,11 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | Rhythm slice 1: the swing curve at the measured fit; the band's drummer playing one real drummer's measured template (27 styles, 95 grooves), each style's default timing from Chris's blind A/B, behind Settings › Rhythm | Implemented, tested, released behind the switch (`2026-12-05.rhythm-s1`); his A/B chose the curve and the defaults; **not heard in the app or on his phone** | `feel_template`, `feel_map`, `groove_test`, `rhythm`, `budget_bytes`; off proved unchanged by `band_direct_arrange`. ADR-058 to ADR-063. |
 | Slice 2's drum-view mock: a printed box grid beside the staff on the real lit paper | Rendered (stills by day and night, a recording), **unseen by Chris** | `dev/design/mocks/drum_view.py.txt`. Nothing in the app changed. |
 | Practice asks only answerable questions on every tuning; hints count from where a string starts; chords by letter (Trust 2 A1) | Implemented, tested, deployed (`2026-12-05.trust-2`, hashes equal 5 Dec); **not tried on a real banjo or uke** | `dev/tests/trust2.py.txt` (sweep of 1,152 contexts) |
-| Bass rigs v1: a rig per style for the bass guitar (split heavy rigs, clean one-band rigs, a fitted graphic EQ each), every bass guitar 2 dB lower in the mix | Implemented and tested on branch `bass-v1`, **not released**, **unheard** (bass-alone and band clips sent 5 Dec) | `dev/tests/bass_rigs.py.txt`; `research/bass-tone.md`; ADR-066, ADR-067; handoff `bass.md`. |
+| Bass rigs v1: a rig per style for the bass guitar (split heavy rigs, clean one-band rigs, a fitted graphic EQ each), every bass guitar 2 dB lower in the mix | Released (`2026-12-06.bass-1`); Chris on the clips, 6 Dec: "the new -2db was the best across the board" | `dev/tests/bass_rigs.py.txt`; `research/bass-tone.md`; ADR-066, ADR-067; handoff `bass.md`. |
+| Rhythm slice 3: comping in the drummer's pocket (GuitarSet), the hats' loudness on its own dial, candidates for Funk, Boom Bap and Bossa, the partner's jazz swing on the curve | Implemented and tested on branch `rhythm-slice-3`, behind the switch, **not released**, **unheard**: 22 blind pairs sent 5 Dec (https://claude.ai/artifact/PVcQSK9UuEPq2GW1kpKHqy) | `comp_template`, `feel_map`; ADR-064, ADR-065; handoff `rhythm.md` A4. |
+| Bass rigs v1: a rig per style for the bass guitar, every bass guitar 2 dB lower in the mix | Released (`2026-12-06.bass-1`); approved by Chris from the clips, 6 Dec | `bass_rigs`; ADR-066, ADR-067; `research/bass-tone.md`; handoff `bass.md` (on the branch). |
+| A path-traced ground truth for Folio's look (R0) | Implemented, run once (offline tool, in the repo) | `dev/render/truth/` (README); `baseline-2026-12-05/report.md` names the three worst regions. Offline only. |
+| Folio's lit card edges anti-aliased at the screen's pixels; colour notes lit as hexagons (R5) | Implemented, tested, released behind the switch (`2026-12-05.r-1`), **unseen by Chris** | `dev/tests/edge_aa.py.txt` (fast tier); `lit_same` against film-1, switch off, every hash equal. |
 | Offline use, install to home screen | **Absent** | No service worker, no manifest, in the page or on the host. Phase 2. |
 | Microphone (tuner) at the new address | **Unverified** | Needs a real phone. |
 | Jam's drums at the new address | **Unverified** | Files are present and hash-checked; nobody has listened. |

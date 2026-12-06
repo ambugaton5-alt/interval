@@ -766,6 +766,7 @@ float sdShape(vec2 q, float t, float s){
   float d;
   if (t < 0.5) d = sdBox(q, vec2(11.7), 3.9);
   else if (t > 1.5) { vec2 r = vec2(q.x - q.y, q.x + q.y) * 0.70710678; d = sdBox(r, vec2(11.7), 3.9); }
+  else if (t > 1.1) { vec2 h = abs(q); h -= 2.0 * min(dot(vec2(-0.8660254, 0.5), h), 0.0) * vec2(-0.8660254, 0.5); h -= vec2(clamp(h.x, -4.72, 4.72), 8.18); d = length(h) * sign(h.y) - 4.86; } // edge aa v1 (Folio): the colour note's hexagon, flat top: the measure reads its width as 2.2 M, so apothem 13.04, corners 4.86
   else d = length(q) - 13.0;
   return d * s;
 }
@@ -917,7 +918,11 @@ if (float(j) < u_n) {
     float phi = L.z * Kphi * sizeGain(sc, u_T[j].z, 0.8 + 0.8 * L.w, ty);
     vec2 q = pu - L.xy;
     float sd = sdOwn(pu, q, ty, sc);
+#ifdef LIVE
+    float on = step(0.002, L.z) * clamp(0.5 + sd * u_dpr / u_unit, 0.0, 1.0); // edge aa v1: over one device px
+#else
     float on = step(0.002, L.z) * step(0.0, sd);
+#endif
     float hl = 0.8 + 0.8 * L.w;
     vec3 v = vec3(-q, hl);
     float r2 = dot(v, v) + RE * RE * 0.35;
@@ -1018,7 +1023,11 @@ if (float(j) < u_n) {
     float phi = L.z * Kphi * step(0.002, L.z) * sizeGain(u_T[j].y, u_T[j].z, hl, u_T[j].x);
     vec2 q = pu - L.xy;
     float sd = sdOwn(pu, q, u_T[j].x, u_T[j].y);
+#ifdef LIVE
+    float inside = clamp(0.5 - (sd + 0.8 * step(5.5, u_T[j].x)) * u_dpr / u_unit, 0.0, 1.0); // edge aa v1
+#else
     float inside = 1.0 - step(0.0, sd + 0.8 * step(5.5, u_T[j].x)); // a cutout's cut edge catches the light from under it
+#endif
     // backlit: the sounding marker's own face gains value in the colour of its light, as tinted glass
     // over a lamp does; the cap below keeps its label legible
     float flatT = (1.0 - step(0.001, u_G[j].w) * (1.0 - step(2.5, u_T[j].x))) * (1.0 - step(5.5, u_T[j].x)); // a cutout's face is opaque paper
@@ -1114,6 +1123,7 @@ float sdShape(vec2 q, float t, float s){
   float d;
   if (t < 0.5) d = sdBox(q, vec2(11.7), 3.9);
   else if (t > 1.5) { vec2 r = vec2(q.x - q.y, q.x + q.y) * 0.70710678; d = sdBox(r, vec2(11.7), 3.9); }
+  else if (t > 1.1) { vec2 h = abs(q); h -= 2.0 * min(dot(vec2(-0.8660254, 0.5), h), 0.0) * vec2(-0.8660254, 0.5); h -= vec2(clamp(h.x, -4.72, 4.72), 8.18); d = length(h) * sign(h.y) - 4.86; } // edge aa v1 (Folio): the colour note's hexagon, flat top: the measure reads its width as 2.2 M, so apothem 13.04, corners 4.86
   else d = length(q) - 13.0;
   return d * s;
 }
@@ -1132,6 +1142,10 @@ void main(){
   float d = u_S.z / sw, e = d * 0.7071;
   float a = max(mk.r, max(max(covAt(pS + vec2(d, 0.0)), covAt(pS - vec2(d, 0.0))), max(covAt(pS + vec2(0.0, d)), covAt(pS - vec2(0.0, d)))));
   a = max(a, max(max(covAt(pS + vec2(e, e)), covAt(pS - vec2(e, e))), max(covAt(pS + vec2(e, -e)), covAt(pS + vec2(-e, e)))));
+#ifdef LIVE
+  a = clamp(1.0 - (sdA / u_unit * sw - u_S.z + 0.6) * u_dpr, 0.0, 1.0); // edge aa v1: analytic, device px
+  float aaIn = clamp(0.5 - sdA / u_unit * sw * u_dpr, 0.0, 1.0);
+#endif
   if (a < 0.003) { gl_FragColor = vec4(0.0); return; }
   // light transmission v1: the card is a sheet of dyed paper with a lamp under it, and its face is what comes through.
   // 1. the lamp lights the underside unevenly: a cos^3 lobe from a lamp close under the card (a hot spot, dim rim)
@@ -1224,7 +1238,11 @@ void main(){
   }
   // printed ink sits on the front: a light ink is lit by the room and takes a little of the glow that diffuses
   // through it; a dark ink blocks the lamp and reads as a silhouette
+#ifdef LIVE
+  float lab = mk.b * clamp(0.5 - (sdA - 0.5) / u_unit * sw * u_dpr, 0.0, 1.0);
+#else
   float lab = mk.b * step(sdA, 0.5);
+#endif
   vec3 ink = (u_S.w > 0.5) ? u_Ic.rgb + trans * 0.10 : u_Ic.rgb * 0.8 + trans * 0.015;
   vec3 lit = mix(x, ink, lab);
   // as the light dies the face returns to the card's own colours, then hands back to the drawing
@@ -1251,7 +1269,11 @@ void main(){
     float heart = max(lab * in1, ring * 0.7);
     float rd = max(abs(sdA) - hw, 0.0) / u_unit;
     float near = max(n1, u_K.y * exp(-rd / 0.3));   // a hair: about half a pixel
+#ifdef LIVE
+    float fr = clamp(near - cut, 0.0, 1.0) * aaIn;
+#else
     float fr = clamp(near - cut, 0.0, 1.0) * step(sdA, 0.0);
+#endif
     // what the cut shows: the page under the card, lit by the lamp right there (and by the room)
     vec3 seen = u_Ic.rgb * mix(1.0, 0.3, dom) + lampC * E * mix(0.7, 1.0, lobe) * 1.7 * mix(0.75, 1.0, heart); // stencil light v1.1
     seen = mix(seen, kn + (1.0 - kn) * (1.0 - exp(-(seen - kn) / (1.0 - kn))), step(kn, seen));
@@ -2204,7 +2226,7 @@ void main(){
         const r = Math.max(bb.width, bb.height) / 2 * Math.hypot(m.a, m.b);
         const cls = g.classList;
         if (cls.contains('k-ghost') && !g.dataset.label && !cls.contains('is-sounding')) continue;
-        const type = cls.contains('s-dia') ? 2 : (cls.contains('s-sq') || cls.contains('k-tonic')) ? 0 : 1;
+        const type = cls.contains('s-dia') ? 2 : (cls.contains('s-sq') || cls.contains('k-tonic')) ? 0 : FOLIO && cls.contains('s-hex') ? 1.25 : 1; // edge aa v1
         const M = type === 0 ? r / 0.9 : type === 2 ? r / 1.1485 : cls.contains('s-hex') ? r / 1.1 : r;
         const chord = !cls.contains('k-ghost') && !cls.contains('k-target') && !cls.contains('is-dim') && !cls.contains('k-chromatic');
         let path = null; try { path = new Path2D(sh.getAttribute('d') || ''); } catch (e) {}

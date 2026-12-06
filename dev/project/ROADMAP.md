@@ -328,6 +328,17 @@ ADR-043; handoff `handoffs/folio.md`.
 - **When it becomes the default:** move `folio.css` into cascade layers with the page (F-012 reopens here, as it said
   it would), retire Fieldwork's tokens, and re-run `typo_audit` at five sizes and in Large text.
 
+### R phase: Folio realism (5 Dec 2026) — R0 and R5 released behind the switch (`r-1`), R1 waiting on the owner
+
+Chris's "Interval — Folio realism phase plan": the neck and its cards as a photograph of real paper, card and ink under
+real light, judged against a path-traced reference, by numbers in CI, and by his eye on his phone. Order: his phone
+numbers, R0 (the rig), R5 (anti-aliasing), R1 (display transform, his pick), R2 (marker materials, one card type a
+session), R3 (light transport, with the u_night fix), R4 and R6. Handoff `handoffs/r-phase.md`; ADR-064 to ADR-066.
+
+- **Done (released `2026-12-05.r-1`):** R0's rig and first report; R5's lit edges and the density crawl; R1's side by side; lean shaders.
+- **Waiting on Chris:** frame time at 3x; the edges on his phone; the R1 pick; whether the reference's lantern is his light.
+- **Owned by R6:** Folio's paper tiles and sheet at 3x (`tests/density.py` KNOWN).
+
 ### Rhythm engine: one clock, one score, many lenses (5 Dec 2026) — phases 1 to 3 in preview, 4 to 7 begun
 
 Chris, 5 Dec: the plan "Interval Rhythm Engine — Research and Development Plan", "seamlessly, cohesively, and
