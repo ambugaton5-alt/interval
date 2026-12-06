@@ -2,6 +2,20 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · Fret markers v2 and card stock v2 (Folio, branch `jam-legible`)
+
+Chris, by night at the top of the neck: "The marker material looks lower quality as it receeds into the light falloff.
+The new fret markers don't look anything like realistic ink, and read too much like a note marker now."
+- **Fret markers v2** (`folio.css`). pc-uke-2 made the neck's inlays broad discs (his pick C); Folio's fret markers v1
+  printed every inlay at full density in the strings' ink, so a broad disc became a grey card. A broad inlay is now a
+  light tint of the strings' ink (16 % by day, 11 % by night, a step over Fieldwork's 7.5 and 3.5 % so the print reads as
+  ink), printed by the lit layer; the ink film's wandering edge (F7) starts above a third of full cover, so a tint is an
+  even film with only the body's mottle instead of a speckled stain. Start pegs and side dots keep their rules.
+- **Card stock v2** (`folio-lit.js` card pass). The night lamp is low (night shadows v3), so a card's tooth raked into
+  grain on the far cards; card stock is coated and smoother than the sheet: by night its tooth is 0.18 deep (was 0.5).
+- Proof: `folio`, `edge_aa`, `smoke`, `budget_bytes`, `cascade_gate`, `tokens_gate`; `marker_states`, `even_light` with
+  Folio on. The page is unchanged (Folio's own files only).
+
 ## 6 Dec 2026 · Bulb v2: the frosted bulb warms its neighbours (Folio, release `2026-12-06.r-11`)
 
 Photoreal plan step 2, "Light reaching neighbours". The lamp under a sounding card hangs as high as the card is lifted
