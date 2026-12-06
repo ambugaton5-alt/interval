@@ -113,7 +113,7 @@ vec3 pageLight(vec2 q){
   return mix(vec3(1.0), vec3(0.93725, 0.92549, 0.90588), clamp((dot(q - u_vp.zw * 0.5, d) / dot(u_vp.zw, d) + 0.5 - 0.18) / 0.82, 0.0, 1.0));
 }
 vec3 shade(vec3 alb, vec3 n, vec3 L, float Ik, float ndl, float rough, float f0){
-  vec3 rad = (alb * (Ik * ndl + mix(0.58, 0.18, u_night)) + vec3(ggx(n, L, rough, f0) * Ik * ndl * 0.6)) * u_expo, kn = vec3(0.86);
+  vec3 rad = (alb * (Ik * ndl + mix(0.58, 0.25, u_night)) + vec3(ggx(n, L, rough, f0) * Ik * ndl * 0.6)) * u_expo, kn = vec3(0.86);
   return pow(clamp(mix(rad, kn + (1.0 - kn) * (1.0 - exp(-(rad - kn) / (1.0 - kn))), step(kn, rad)), 0.0, 1.0), vec3(1.0 / 2.2));
 }
 float lum(vec3 c){ return dot(pow(c, vec3(2.2)), vec3(0.2126, 0.7152, 0.0722)); }
@@ -155,13 +155,16 @@ void main(){
   vec2 pg = u_vp.xy + vec2(p.x, u_size.y - p.y);
   vec3 L = normalize(vec3(-0.45, 0.55, 0.70));
   if (u_night > 0.5) { if (u_vp.z > 0.5) { vec3 d = vec3(u_vp.z * 0.24 - pg.x, pg.y - u_vp.w * 0.16, 150.0); L = normalize(d); } else L = normalize(vec3(-0.55, 0.68, 0.22)); }
-  float Ik = mix(0.42, 0.54, u_night) / L.z, ndl = max(dot(n, L), 0.0);
+  float Ik = mix(0.42, 0.52, u_night) / L.z, ndl = max(dot(n, L), 0.0);
+  // night ambient v2: Chris (6 Dec): "very slightly soften and brighten the night ambient light". The room by night is
+  // 0.25 (was 0.18) and the lamp 0.52 (was 0.54) on cards, 0.75 (was 0.82) on the paper, whose open sheet still sums to
+  // the desk's light; the falloff floor is 0.64 (was 0.6). Shadows fill a little, faces lift about 7 %.
   // night falloff v1: Chris (6 Dec, by night): "the light falloff in night mode is a little too intense, impacting the
   // legibility". The desk keeps the page's pool; a card far from the lamp falls off no further than 0.6 of the lamp's
   // light (its warmth kept). Not a lift everywhere: a silent cream card must stay at 0.30 or under, so a sounding one
   // (near white) stands 3:1 above it (the plan's rule; a lift of a quarter everywhere measured 2.92:1)
   vec3 pl = u_vp.z > 0.5 ? pageLight(pg) : vec3(1.0);
-  pl *= max(1.0, 0.6 * u_night / max(dot(pl, vec3(0.2126, 0.7152, 0.0722)), 1e-3));
+  pl *= max(1.0, 0.64 * u_night / max(dot(pl, vec3(0.2126, 0.7152, 0.0722)), 1e-3));
   vec3 cF = shade(face, n, L, Ik, ndl, 0.55, 0.03) * pl, cI = shade(v_i.rgb, n, L, Ik, ndl, 0.42, 0.05) * pl;
   // legibility wins: a label lit too dark against its face (a dark letter on a dyed card under the low lamp) is printed in
   // pale ink instead, whichever reads better, 4.5:1 or as near as it gets
@@ -298,7 +301,7 @@ vec3 pageLight(vec2 q){
     // it does not rake there and the tooth shows no more than before (std 0.87 -> 0.89 of 255 on the Fretboard by night);
     // what changes is the shadows, which now fall from the lamp, crisp as a small lamp casts them, on a darker room.
     `  if (u_vp.z > 0.5) { win = 1.0; if (u_vnight > 0.5) { vec2 g = u_vp.xy + vec2(p.x, u_size.y - p.y);
-    Lk = normalize(vec3(u_vp.z * 0.24 - g.x, g.y - u_vp.w * 0.16, 150.0)); Ik = 0.82 / Lk.z; ndk = clamp(dot(n, Lk), 0.0, 1.0); ao *= 0.31; } }`,
+    Lk = normalize(vec3(u_vp.z * 0.24 - g.x, g.y - u_vp.w * 0.16, 150.0)); Ik = 0.75 / Lk.z; ndk = clamp(dot(n, Lk), 0.0, 1.0); ao *= 0.43; } }`,
     `  rad *= mix(u_expo, 0.84, icov);`,
     // F5. night falloff v1: printed ink (strings, frets, numbers) falls off half as far as the sheet it is printed on
     `  if (u_vp.z > 0.5) col *= mix(pageLight(u_vp.xy + vec2(p.x, u_size.y - p.y)), vec3(1.0), 0.45 * u_vnight * icov);`,
