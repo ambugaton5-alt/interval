@@ -403,9 +403,11 @@ function setFeel(j) { FEEL = j && j.d && j.pick ? j : null; return FEEL; }
 // slice 3 (ADR-079): comping takes the drummer's pocket. GuitarSet's comp players (feel.json `comp`, make_comp.py.txt):
 // which one each band style's guitar and keys follow. Neo-Soul, Motown and Afrobeat take the funk players (GuitarSet has
 // no soul or afrobeat; their comping is sixteenth-based like funk's); styles not here keep their comping where it is.
+// Chris's blind A/B (6 Dec, ADR-081): Neo-Soul and Afrobeat sounded better with the comping left where it was, so they
+// are out; Funk, Bossa and Hard Rock (rock) wanted it in the pocket.
 const COMP_STYLES = {
   rock: 'rock', indie: 'rock', ballad: 'rock', stoner: 'rock', prog70s: 'rock', pop: 'rock',
-  folk: 'ss', country: 'ss', twostep: 'ss', funk: 'funk', citypop: 'funk', neosoul: 'funk', motown: 'funk', afrobeat: 'funk',
+  folk: 'ss', country: 'ss', twostep: 'ss', funk: 'funk', citypop: 'funk', motown: 'funk',
   bossa: 'bossa', samba: 'bossa', jazz: 'jazz',
 };
 /** The timing a song plays when it has never set its own (slice 3, ADR-063): Chris's ear for its style's drummer
@@ -477,6 +479,9 @@ const timingWords = (song) => {
     ['natural', 'Natural', m ? 'A real drummer\u2019s timing, measured' : 'Steady: no measured drummer for this style'],
     ['loose', 'Loose', m ? 'The style\u2019s most laid-back drummer' : 'Steady, a little looser']];
   w.on = feelOf(song); // slice 3: the Studio shows the default a song resolves to (its style's ear), not always Natural
+  // a style whose most laid-back drummer is its Natural one has no Loose of its own (Funk and Latin after Chris's ear)
+  const p = m && FEEL && FEEL.pick[m];
+  if (p && p.loose === p.natural) { w.splice(2, 1); if (w.on === 'loose') w.on = 'natural'; }
   return w;
 };
 

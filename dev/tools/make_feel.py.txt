@@ -66,6 +66,12 @@ LOUD = {}
 # (of the same candidates as Natural, Natural himself left out, the one nearest the style's median lateness) and a tighter cap for snare and kick
 TRIAL = ('funk', 'hiphop', 'latin')
 CAP_TIGHT = [0.05, 0.1]   # a twentieth of a step for kick, snare and toms; cymbals at a tenth, as now
+# slice 3's blind A/B (research/feel-ab3-answers.md), applied at Chris's word on 6 Dec ("integrate all the confirmed
+# branches", rhythm-slice-3 chosen by name) although its controls were answered with a side: Funk keeps its drummer
+# with kick and snare held tighter, and its Loose goes (Natural won); Bossa's next drummer becomes Latin's Natural
+# (he also picked Loose, the same drummer, over Natural). Boom Bap stays as it is. Loudness stays 100 (Ska's 0 has no
+# drummer to apply to). ADR-081.
+AB3 = {'funk': {'cap': CAP_TIGHT, 'loose': 'natural'}, 'latin': {'natural': 'next'}}
 
 
 def curve(bpm):
@@ -246,6 +252,8 @@ for style, es in sorted(by_style.items()):
         if rest:
             alt = min(rest, key=lambda e: (abs(e['late'] - mid), -e['beats']))
             trial[style] = {'next': alt['drummer'], 'cap': CAP_TIGHT}
+    for k, v in AB3.get(style, {}).items():
+        pick[style][k] = v if k == 'cap' else trial[style]['next'] if v == 'next' else pick[style][v]
 
 # the swing curve's own evidence: a least-squares line in log ratio against tempo, each recording weighted by its pairs
 fit = None

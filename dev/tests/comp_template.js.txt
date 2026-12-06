@@ -62,8 +62,7 @@ const stepOf = (s, t) => { const stepSec = 60 / s.tempo / ST[s.style].sub; retur
   const moved = (FP || []).filter((p) => Math.abs(p.d) > 1e-6), wrongWay = moved.filter((p) => { const pos = ((stepOf(f, p.e.t) % 4) + 4) % 4, x = tpl.ms[pos]; return x == null || Math.sign(x) !== Math.sign(p.d); });
   check(`pocket: Funk’s guitar moves with its comping player (${FEEL.comp.pick.funk.player}: e ${tpl.ms[1]}, & ${tpl.ms[2]}, a ${tpl.ms[3]} ms), each stroke the way his template says`, FP && moved.length > 20 && wrongWay.length === 0 && moved.some((p) => p.e.inst === 'gtr'), { n: FP && FP.length, moved: moved.length, wrongWay: wrongWay.slice(0, 3).map((p) => [p.e.inst, stepOf(f, p.e.t), p.d]) });
   const ns = song('neosoul', { feel: 'natural', energy: 5 }), NP = pairs(ns, FEEL, noComp), nk = (NP || []).filter((p) => p.e.inst === 'keys');
-  const nkBad = nk.filter((p) => { const on = (((stepOf(ns, p.e.t) % 4) + 4) % 4) === 0; return on ? Math.abs(p.d) > 1e-9 : false; });
-  check('pocket: Neo-Soul’s keys comp with the funk players (chords off the beat move, those on it stay)', nk.some((p) => Math.abs(p.d) > 1e-6) && nkBad.length === 0, { n: nk.length, moved: nk.filter((p) => Math.abs(p.d) > 1e-6).length, bad: nkBad.length });
+  check('pocket: Neo-Soul’s keys stay where they were written (Chris’s blind A/B, ADR-081: drums alone won)', nk.length > 0 && nk.every((p) => Math.abs(p.d) < 1e-9), { n: nk.length, moved: nk.filter((p) => Math.abs(p.d) > 1e-9).length });
 }
 
 // ---- the cap
