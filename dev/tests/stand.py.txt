@@ -23,7 +23,7 @@ def check(name, cond, info=""):
     print(("  ok   " if cond else "  FAIL ") + name + (f"  {str(info)[:300]}" if info != "" and not cond else ""))
     ok = ok and bool(cond)
 
-EX = ["find-note", "build", "shapes", "changes", "from-memory", "strum", "keep-time", "hear-rhythm", "hear-degree", "hear-interval", "hear-chords", "play-back", "land", "call-answer"]
+EX = ["find-note", "build", "shapes", "arpeggios", "changes", "from-memory", "strum", "keep-time", "hear-rhythm", "hear-degree", "hear-interval", "hear-chords", "play-back", "land", "call-answer"]
 VIEWS = ["map", "shapes", "boxes", "chords", "intervals", "keys", "modes"]
 KINDS = {"fact", "history", "quip"}
 cards = json.load(open(os.path.join(app, "facts.json"), encoding="utf-8"))["cards"]
