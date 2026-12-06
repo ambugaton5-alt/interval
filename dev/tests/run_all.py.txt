@@ -23,6 +23,7 @@ FAST = {
     "box_sheet": [], "quality": [], "studio_mix": [], "kits_level": [], "pick_bass": [], "sax": [], "rooms_level": [], "lead_takes": [], "band_polish": [], "band_text": [], "real_phrases": [], "band_watch": [], "jazz_data": ["partner.js", "licks.json"], "lick_trial": [], "first_view": [], "library_tabs": [], "stand": [], "reading_tools": [], "store": [], "arrive_fitted": [], "hand": [], "hand_live": [], "hand_lesson": [], "heavy_guitar": [], "kick_lock": [], "heavy_mix": [], "band_moments": ["dev/src/page/blocks/09-iv-band.js", "moments.js"], "partner_moments": ["partner.js", "dev/src/page/blocks/09-iv-band.js", "moments.js"], "band_riffs": ["dev/src/page/blocks/09-iv-band.js", "moments.js"],
     "folio": [], "stand_home": [], "edge_aa": [],
     "groove_test": ["groove.js", "dev/src/page/blocks/09-iv-band.js", "play.js"], "rhythm": [], "drums_depth": [],
+    "feel_template": ["feel.json", "groove.js", "dev/src/page/blocks/09-iv-band.js"], "feel_map": ["feel.json", "groove.js", "dev/src/page/blocks/09-iv-band.js", "index.html"],
     "trust": [], "trust2": [], "trust_engine": ["dev/src/lenses/engine/theory.js", "dev/src/lenses/engine/fingering.js", "dev/src/lenses/engine/lenses.js", "dev/src/lenses/engine/exercises.js", "content-text.json"],
 }
 SLOW = {"atlas_v4": [], "marks": [], "session_leak": [], "governor": [], "tuner_frame": [], "density": []}

@@ -1,7 +1,8 @@
 # Rhythm engine handoff: one clock, one score, many lenses
 
 **Status: interim. Phases 1 and 2 done in code; phase 3 released behind the switch (Settings › Rhythm, off by
-default); phases 4 to 7 begun. Written 5 December 2026, one session. Unheard and unseen by Chris on a device.**
+default); phases 4 to 7 begun; slice 1 (measured feel) on branch `rhythm-slice-1`, waiting on his A/B. Written 5 December
+2026. Unheard and unseen by Chris on a device.**
 
 ## 0. Read this first
 
@@ -41,13 +42,68 @@ default); phases 4 to 7 begun. Written 5 December 2026, one session. Unheard and
 - **Still open, Chris's question**: a printed box grid with fretboard-like markers as the default drum view. Not
   built. It should be mocked side by side with the staff first (the Folio lesson), then built as a second lens.
 
+## A3. Slice 1: measured feel, and slice 2's mock (same day, branch `rhythm-slice-1`)
+
+Asked for: the PDF "Interval Rhythm Engine — Slice 1 Plan: measured feel, and the drum-view mock", "Initialize". His
+answers on its last page: one drummer per style; Loose the style's most laid-back real drummer; metal stays quantised
+unless an open-source library or other good option turns up (none found); Natural the default for every style he
+approves; go, with the mock alongside. Decisions ADR-058 to ADR-062; canon `dev/design/RHYTHM.md` ("Measured feel").
+
+| Step | What | Where |
+|---|---|---|
+| 1 Swing curve | The measured fit, band and score alike | `groove.js` `swingRatio`, `SWING_FIT`; `blocks/09` `swingCurve`; `groove_test` |
+| 2 Measure | make_feel v2: per drummer, family, position; own kick as zero; triplet bins from the curve; takes in another rhythm left out | `dev/tools/make_feel.py.txt` |
+| 3, 7 Data and credit | `feel.json` (48 entries, pick lines), Settings › Credits | `feel.json`, `blocks/16-module.js` |
+| 4 Arranger | The feel layer in the score, glue in the arranger | `groove.js` `bandFeel`; `blocks/09` (`FX`, `fB`, `fK`) |
+| 5 Dial | Studio's Timing words from the score | `blocks/12-iv-studio.js` `timingOpts`, `groove.js` `timingWords` |
+| 6 Loading | Score and `feel.json` fetched as the page starts, switch on only | `blocks/67-iv-rhythm-hook.js` (`feelReady`) |
+
+What is worth knowing before touching it:
+
+- **The plan's rock figure was mostly other rhythms.** "Off-sixteenths from 8 ms early to 29 ms late" came from shuffled
+  takes filed under rock (and straight ones under jazz). make_feel now leaves those out (87 takes) and prints which.
+- **Two measurements of the curve.** The plan's fit (2.7:1 at 100, 1.5:1 at 290) is what ships; this session's
+  measurement of the ride's pairs in 20 swung takes gave 2.5, 2.1, 1.9, 1.4 at 100, 160, 200, 290 bpm. The swing A/B
+  compares the plan's curve with rhythm-1's; if he finds the measured one still too swung, the second fit is the next
+  candidate (one line in `SWING_FIT` and `swingCurve`; `groove_test` holds them equal).
+- **Loose = Natural** where nobody sits further back: afrobeat, jazz, pop, punk, reggae, soul (Neo-Soul and Motown
+  Soul) and blues. In the A/B, Neo-Soul and Afrobeat's laid-back pairs are therefore the same performance twice:
+  control pairs.
+- **Thin:** Blues Shuffle, Reggae, Ska and now Salsa (afrocuban kept one take of seven once bembé and rumba takes, which
+  are in another rhythm, were left out).
+- **Rendering trap:** studio sound's sample sets load on their own after `ensureSounds`. Two renders of the same bars
+  correlated at 0.56 when one had the sets and one did not. `listen_feel.py.txt` waits for every set (`instHd`,
+  `kitState`); `listen_ab.py.txt` does not yet, so its old before-and-after clips may carry the same confound.
+- **Page budget:** Jam's first load is 16 bytes under its ceiling. Anything more in the page needs a trim or a raise.
+
+The A/B: 19 blind pairs (38 clips of 16 s), as a page for his phone: Claude artifact "Drummer feel: blind test"
+(https://claude.ai/artifact/NpSQAhTuht1rNkS4fWjPak, built by `dev/tools/listen_page.py.txt`; it reveals each set's key
+once its pairs are answered, and copies his answers as text). The key is also in `dev/project/research/feel-ab-key.json`.
+The laid-back control pairs arrange identically (same hash) and render about -30 dB apart, not bit for bit. What his answers decide:
+swing (which curve ships); feel and thin (a style whose Natural he picks over Tight ships Natural as its default; one he
+does not stays Tight by default; a thin style he does not pick keeps no drummer; Natural called sloppy goes back to
+measurement, not to a smaller dial); laid back (whether Loose is a real feel). The default per style is not built yet:
+add an `ear` field to each `pick` line (`natural` or `tight`) and read it where an unset `song.feel` falls to Natural
+(the arranger's `human`, `groove.js` `bandFeel` and the Studio's Timing label).
+
+**Answered 5 Dec, 21:09** (`research/feel-ab-answers.md`): the measured curve won all three tempos; Natural for Hard Rock,
+Neo-Soul, Afrobeat, Blues Shuffle, Reggae; Tight (Natural sloppy) for Funk, Boom Bap, Bossa Nova, Ska; Tight for Salsa;
+the laid-back set was at chance (a side picked on both controls). Next: the Slice 3 plan (Claude Doc linked there).
+
+Slice 2's mock: `dev/design/mocks/drum_view.py.txt` (stills by day and night, and a recording of both playing).
+Built as a sheet of the staff's own lit paper; the markers' faces are page ink over lit cutouts and light in the
+lamp's colour. The built box grid is slice 6.
+
+Not done in this slice (the plan's "out"): feel for bass and comping, fill templates, metres other than 4/4, a model
+that invents feel. Also open: the partner's own swing (`partner.js` `swingFor`) still syncs a jazz band to 2/3, not to
+the curve, when the engine is on.
+
 ## B. Not done, in the order they pay
 
 1. **Chris's phone**: start the metronome, leave it ten minutes (phase 3 gate: no drift), and listen to the woodblock.
 2. **A/B the band's feel** (ADR-052): `listen_ab.py` jazz at 120, 150, 200, and a shuffle, switch off against on.
-3. **Groove MIDI Dataset**: add `gmd https://storage.googleapis.com/magentadata/datasets/groove/groove-v1.0.0-midionly.zip`
-   to the relay's `fetch.txt`, run `make_feel.py.txt`, then apply templates in `arrange` (per sixteenth, per family,
-   replacing `feel.drums.offset`), and add the attribution to Settings › Credits in the same commit.
+3. **Slice 1's A/B** (section A3): his answers set the swing curve, each style's default and which thin styles ship;
+   then merge `rhythm-slice-1` (release label written as `2026-12-05.rhythm-s1`).
 4. **The rest of the drum machine's depth** (phase 5): per-lane division (a whole lane in 3 against the bar's 4),
    A/B/fill variations mapped to the band's energy levels, a fill maker aimed at the middle of the syncopation range,
    the grid and circle lenses. Then saved beats store documents (ADR-049) and `arrange` plays off-grid hits.

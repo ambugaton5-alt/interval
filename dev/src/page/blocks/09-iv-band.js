@@ -1723,9 +1723,10 @@ function fit(p, n) {
 /** Swing warp of a position within the beat (0..1). */
 /** rhythm engine v1: the rhythm engine's switch (blocks/67-iv-rhythm-hook.js), read where the band arranges. */
 function rhythmOn() { try { return !!(typeof window !== 'undefined' && window.IntervalRhythm && window.IntervalRhythm.on); } catch (e) { return false; } }
-/** The swing ratio (long to short) jazz drummers' ride plays at a tempo, falling from 3.5:1 at 100 bpm to 1:1 at 320
- *  (Friberg & Sundström 2002), held between; comping keeps 75% of it in the log. groove.js `swingRatio` is the same. */
-function swingCurve(bpm, role = 'ride') { const ride = Math.max(1, Math.min(3.5, 3.5 - (2.5 * (bpm - 100)) / 220)); return Math.exp(Math.log(ride) * (role === 'comp' ? 0.75 : role === 'lead' ? 0.55 : 1)); }
+/** The swing ratio (long to short) the ride plays at a tempo, measured on the Groove MIDI Dataset's swung recordings
+ *  (rhythm slice 1, ADR-058): the log of the ratio falls linearly from 2.7:1 at 100 bpm to 1.5:1 at 290, held between
+ *  1:1 and 3:1; comping keeps 75% of it in the log, a lead 55%. groove.js `swingRatio` is the same (groove_test). */
+function swingCurve(bpm, role = 'ride') { const l0 = Math.log(2.7), l1 = Math.log(1.5), ride = Math.max(1, Math.min(3, Math.exp(l0 + ((l1 - l0) * (bpm - 100)) / 190))); return Math.exp(Math.log(ride) * (role === 'comp' ? 0.75 : role === 'lead' ? 0.55 : 1)); }
 function swingWarp(x, amount, unit) {
   if (!amount) return x;
   const warp = (y, m) => (y <= 0.5 ? (y / 0.5) * m : m + ((y - 0.5) / 0.5) * (1 - m));
@@ -1857,13 +1858,17 @@ function arrange(song, opts = {}) {
     return 0;
   })();
   const swingUnit = grooveUnit || style.swingUnit || (song.style === 'funk' ? 16 : 8);
-  const human = song.feel === 'tight' ? 0 : song.feel === 'loose' ? 1.8 : 1;
+  // rhythm slice 1: with the engine on, a measured style's Loose is another drummer, not more randomness (ADR-060)
+  // slice 3 (ADR-063): an unset timing is the style's ear default (the score's feelOf), Tight where his ear has not picked
+  // Natural; the score is the page's own version (its address carries its hash), so feelOf and feelFor are there with it
+  const RHY = rhythmOn(), GR = RHY && window.IntervalGroove, sFeel = GR ? GR.feelOf(song) : song.feel;
+  const human = sFeel === 'tight' ? 0 : sFeel === 'loose' && !(GR && GR.feelFor(song.style)) ? 1.8 : 1;
   const band = song.band;
   const seed = song.seed >>> 0 || 1;
   // rhythm engine v1 (phase 5): feel is a layer, measured or none. With the engine on, the players' random drift and
   // jitter go (fixed random displacement lowered groove ratings: Senn et al. 2016, 2017); their written laid-back
   // backbeat stays, and loudness keeps its small variation. A measured template (groove.js, feel.json) replaces this.
-  const RHY = rhythmOn(), tm = RHY ? 0 : 1;
+  const tm = RHY ? 0 : 1;
   const feel = {
     drums: new Feel(seed * 7 + 1, human, 3 * tm, 2.2 * tm),
     bass: new Feel(seed * 7 + 2, human, 2 * tm, 2.5 * tm),
@@ -1899,6 +1904,9 @@ function arrange(song, opts = {}) {
     if (tripSwing) { const k = step % 3, m = tripShare[role]; w = k === 2 ? m : k === 1 ? m / 2 : 0; }
     return barStart + (beat + w) * spb;
   };
+  // rhythm slice 1 (ADR-060): with the engine on, the score (groove.js `bandFeel`, with feel.json) says where a measured
+  // drummer puts each hit (until feel.json arrives, Natural as Tight); null before the score arrives and outside 4/4.
+  const FX = GR ? GR.bandFeel({ song, sub, spb, stepTime, R: __mods.rhythms }) : null;
 
   // count-in clicks
   // count-in clicks; in odd metres the first beat of each group is accented, so the 2+2+3 is audible before the band
@@ -1962,6 +1970,7 @@ function arrange(song, opts = {}) {
 
     // ── drums ──
     const dLevel = levelFor(bar.energy, band.drums.busy);
+    const fB = FX ? FX.bar(bar) : null; // rhythm slice 1: a bar whose drummer was measured (no written laid-back backbeat)
     let drumPat = {};
     const beat = bar.sec.beat && song.patterns ? song.patterns[bar.sec.beat] : null;
     let isFill = D ? !!(D.fill && band.drums.on && !mute.drums) : bar.last && next && bar.energy >= 2 && bar.sec.fill !== false && band.drums.on && !mute.drums;
@@ -2025,7 +2034,8 @@ function arrange(song, opts = {}) {
           if (c === '.' || !VEL[c] || st < tupTo) continue;
           const x = stepExt && stepExt[lane + ':' + st];
           const pin = st === 0 ? 0.3 : 1;
-          let t = stepTime(barStart, st, 'ride') + feel.drums.offset(pin) + (x && x.n ? (x.n / 100) * stepSec : 0);
+          const fT = fB && !(isFill && st >= fillCut); // a fill plays as written (fill templates come later)
+          let t = stepTime(barStart, st, 'ride') + feel.drums.offset(pin) + (fT ? fB.off(lane, st) : 0) + (x && x.n ? (x.n / 100) * stepSec : 0);
           if (x && x.t > 1 && st % sub === 0) {
             // rhythm engine v1 (sequencer depth): a tuplet, x.t even hits across this beat, in place of the lane's
             // other steps in it (a triplet in a sixteenth beat; a quintuplet; a sextuplet)
@@ -2046,9 +2056,9 @@ function arrange(song, opts = {}) {
             for (let k = 0; k < x.r; k++) push({ t: t + (k * stepSec) / x.r, inst: 'drums', k: 'hit', p: lane, v: feel.drums.vel(Math.min(1, v0 * (1 - k * 0.12))) });
             continue;
           }
-          if ((lane === 'S' || lane === 'X') && human) t += (laidBack * human) / 1000;
+          if ((lane === 'S' || lane === 'X') && human && !fB) t += (laidBack * human) / 1000;
           let v = (VEL[c] / 127) * velScale;
-          if (timeKeeper) v *= accent(st, sub);
+          if (timeKeeper) v *= fT ? fB.acc(lane, st, accent(st, sub)) : accent(st, sub);
           // builds swell toward the next section
           if (fillKind === 'build' && st >= fillCut && 'SKTMF'.includes(lane)) v *= 0.7 + 0.45 * ((st - fillCut) / Math.max(1, steps - fillCut));
           if (D && isFill && st >= fillCut && 'SKTMFXLO'.includes(lane)) v *= fillVel;
@@ -2058,6 +2068,8 @@ function arrange(song, opts = {}) {
       }
     }
 
+    // rhythm slice 1: the bass, and chugs written on the kick, sit with the drummer's kick wherever his template puts it
+    const fK = fB && band.drums.on && !mute.drums ? (st) => (isFill && st >= fillCut ? 0 : fB.kick(st)) : null;
     // ── bass ──
     if (band.bass.on && !mute.bass) {
       const bLevel = levelFor(bar.energy, band.bass.busy);
@@ -2119,7 +2131,7 @@ function arrange(song, opts = {}) {
         const stac = ghost || song.style === 'funk' || song.style === 'metal';
         let dur = durSteps * stepSec * (stac ? 0.55 : 0.94);
         if (ghost) dur = Math.min(dur, stepSec * 0.6);
-        const t = stepTime(barStart, st) + feel.drums.offset(st === 0 ? 0.3 : 1) * 0.8 + feel.bass.offset() * 0.4;
+        const t = stepTime(barStart, st) + feel.drums.offset(st === 0 ? 0.3 : 1) * 0.8 + feel.bass.offset() * 0.4 + (fK ? fK(st) : 0);
         const v = feel.bass.vel((ghost ? 0.4 : r === 'R' && st % sub === 0 ? 0.86 : 0.76) * velScale * (ghost ? 1 : accent(st, sub)));
         // an 808 or a sub rings to the next note
         if (syBass && (bassVoice === 'b_808' || bassVoice === 'b_sub') && !ghost) dur = durSteps * stepSec * 0.98;
@@ -2282,7 +2294,7 @@ function arrange(song, opts = {}) {
           for (let st = seg.from; st < seg.to; st++) {
             const c = pat[st];
             if (c === '.') continue;
-            const t = stepTime(barStart, st) + f.offset(st === 0 ? 0.3 : 0.7);
+            const t = stepTime(barStart, st) + f.offset(st === 0 ? 0.3 : 0.7) + (fK && style.gtr.lock === 'kick' && (kickPlayed[st] || '.') !== '.' ? fK(st) : 0);
             const pm = c === 'P';
             const v = (pm ? 0.8 : 0.95) * velScale;
             if (riff && !pm) { const grip = riff.grip(c, seg.chord, frets); if (grip) { strum(t, grip, 'D', v, 0, 3); continue; } }
@@ -2618,7 +2630,7 @@ function arrange(song, opts = {}) {
   return { events, marks, length, secPerBeat: spb, beatsPerBar: beats, barSec, countIn: t0, bars: bars.length, hash: hash(events) };
 }
 
-return { mulberry32, grooveFor, levelFor, beatBar, beatFromStyle, songBars, arrange, momentBar, hand: { gap: HAND_GAP, sweep: handSweep } };
+return { mulberry32, grooveFor, levelFor, beatBar, beatFromStyle, songBars, arrange, momentBar, swingCurve, hand: { gap: HAND_GAP, sweep: handSweep } };
 })();
 __mods["songs"] = (() => {
 // Song model, progression presets and starting templates.
@@ -2917,7 +2929,7 @@ function song(title, tonic, mode, style, meter, sections, opts = {}) {
     meter,
     style,
     swing: null,
-    feel: 'natural',
+    feel: null, // slice 3 (ADR-063): unset until the player picks a timing; it plays its style's ear default (groove.js feelOf)
     click: false,
     seed: 1 + Math.floor(Math.random() * 1e6),
     room: 0.35,

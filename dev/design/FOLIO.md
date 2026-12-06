@@ -198,7 +198,7 @@ and ink under real light, judged against a path-traced reference, by numbers in 
 - **The reference** is `dev/render/truth/` (its README): Mitsuba 3 renders of the app's own frame, and a ΔE report by
   region. Read its first run before changing a lit face, a pool, a rim or the night's exposure: it says which way and
   how far each part is from physical light (`baseline-2026-12-05/report.md`). A sounding card there is a paper lantern
-  with one light inside; the shaders today place that light three ways (ADR-059).
+  with one light inside; the shaders today place that light three ways (ADR-065).
 - **Lit edges (R5).** With the look on, a lit face's coverage is the card's own shape at its swell, computed in device
   px; nothing in the lit layer cuts at a card's edge with a hard step. A colour note is a hexagon to the lit layer
   (type 1.25 in `Board.measure`, Folio only; `sdShape` in LIGHTING, GLASS and folio-lit's card pass). Gate:

@@ -4,8 +4,9 @@ Newest first. Each entry: date, what changed, the patch that does it, how it was
 
 ## 5 Dec 2026 · R phase begun: a ground truth (R0), lit edges (R5), the display transforms side by side (R1)
 
-Chris shared "Interval — Folio realism phase plan" (R0 to R6) and said "Let's implement". Branch `r-phase`, not
-released: R0 is a tool, R5 changes Folio's pixels and waits for his eye, R1 is his pick. Step 1 of the plan (frame time
+Chris shared "Interval — Folio realism phase plan" (R0 to R6) and said "Let's implement". Released as
+`2026-12-05.r-1` behind the Folio switch at his word, so he can try it (R5 changes only Folio's pixels); R0 is a
+tool; R1 is his pick. Step 1 of the plan (frame time
 at 3x on his phone, Find › Feel diagnostics) is his to run.
 
 - **R0, the ground-truth rig** (`dev/render/truth/`, its README): five scenes (cream card, red root, black stencil card,
@@ -14,7 +15,7 @@ at 3x on his phone, Find › Feel diagnostics) is his to run.
   the rest predicted. First run (`baseline-2026-12-05/`): day at rest within ΔE 1; the three worst regions are a
   sounding card's rim (ΔE 19), printed ink near it (ΔE 15; by night 3.5 to 5 times the reference) and a sounding black
   card's face (ΔE 14: the ember is not light black stock passes). It also found the shaders placing a sounding card's
-  lamp three ways (UNDER/OVER, GLASS, F8); the reference uses one lamp, inside the card (ADR-059).
+  lamp three ways (UNDER/OVER, GLASS, F8); the reference uses one lamp, inside the card (ADR-065).
 - **R5, lit edges** (`blocks/19-fw-script.js`, `dev/src/folio/folio-lit.js`, Folio only, all under `LIVE`): a lit
   face's coverage is the card's own shape at its swell, analytic, in device px (it was a nine-tap dilation of the mask:
   stepped corners on squares and diamonds, facets on circles); the hard `step()`s at the edge (the label cut, the
@@ -29,7 +30,7 @@ at 3x on his phone, Find › Feel diagnostics) is his to run.
   A ratchet: a new one fails, a known one that gets worse fails.
 - **Lean shaders** (`dev/tools/page.py.txt`, `glsl_lean`): the lit layer's GLSL shipped its comments and indentation
   inside the shader strings, 10.7 KB on every first load. The build strips them (//@Fn markers stay). The ceilings
-  fall 8 KB (2.105, 1.875, 1.842 MB), about 1 KB left for R1's transform (ADR-058).
+  fall 8 KB (2.106, 1.876, 1.842 MB), about 1 KB left for R1's transform (ADR-064).
 - **R1, one side by side** (`dev/render/truth/tone_sheet.py.txt`, `baseline-2026-12-05/r1-tone.webp`): today's curve,
   Khronos PBR Neutral and AgX on the reference, paper held where the page's paper is. Nothing in the app changes until
   Chris picks.
@@ -37,6 +38,57 @@ at 3x on his phone, Find › Feel diagnostics) is his to run.
   fast-tier `folio`, `edge_aa`, `budget_bytes`, `smoke`, `glow_lint`, `store` pass; with `IV_FOLIO=1`: smoke,
   depth_lint, press, morph, marker_states, even_light, first_view (see the handoff for the run).
 
+## 5 Dec 2026 · Rhythm slice 1 closed: each style's default follows Chris's ear (release `2026-12-05.rhythm-s1`)
+
+Chris: the plan "Interval Rhythm Engine — Slice 3 Plan", "Let's implement this" (its recommended answers taken: shared
+drummers take the verdict, unheard styles Tight, merge slice 1 behind the switch first, the Studio's label from the
+score, no ceiling raise).
+
+- **Ear defaults** (ADR-063): `feel.json`'s pick lines gain `ear` (make_feel's `EAR` table: Natural for rock, soul,
+  afrobeat, blues, reggae; Tight elsewhere). A song's timing is `null` until picked (`feelOf` in the score); the
+  arranger's laid-back backbeat and loudness variation and each bar's drummer follow it. Hard Rock, Indie Drive, Ballad,
+  Stoner Rock, Symphonic Prog, Neo-Soul, Motown Soul, Afrobeat, Blues Shuffle and Reggae play Natural by default; Funk,
+  City Pop, the hip-hop and Latin styles, and the unheard ones Tight. Natural and Loose stay one tap away.
+- **Ska and Salsa lose their drummer**, with the Afro-Cuban claves (son, rumba, salsa, songo, mambo, cha-cha, 2-3, soca)
+  and the two ska grooves: 27 styles and 95 grooves take one now.
+- **The Studio shows the default a song resolves to** (`timingWords(song).on`), not always Natural.
+- **Page bytes**: the Credits' six identical CC BY links come from one maker (`ccBy4`), and the arranger's glue reads
+  the score once: the page is 389 bytes lighter than slice 1's even with Trust 2 merged (1,394,867 -> 1,394,478), so
+  Jam (16 bytes under its ceiling before) stays under it without a raise.
+- Proven: `feel_map` (ear defaults, no drummer for Ska, Salsa and the ten grooves), `feel_template`, `groove_test`,
+  `band_direct_arrange` against `main` (169 progressions, 0 differences with the switch off), the fast tier.
+  **Unheard**: the defaults are his answers; nothing new was rendered for this step.
+
+## 5 Dec 2026 · Rhythm slice 1: measured feel, and the drum-view mock (branch `rhythm-slice-1`)
+
+Chris: the plan "Interval Rhythm Engine — Slice 1 Plan: measured feel, and the drum-view mock", "Initialize". His
+answers: one drummer per style; Loose the style's most laid-back real drummer; metal stays quantised unless something
+honest turns up (nothing did); Natural the default for every style he approves; go, with the mock alongside.
+
+- **The swing curve takes the measured fit** (ADR-058): 2.7:1 at 100 bpm to 1.5:1 at 290 in the log, held between 1:1
+  and 3:1, in the band and the score alike. rhythm-1 played 3.5:1 at 100. A second measurement here came out a little
+  flatter at the slow end (2.5:1 at 100); the plan's rounded fit stands, and the A/B puts both curves to his ear.
+- **make_feel v2 and feel.json** (ADR-059): the Groove MIDI Dataset came through the relay (`gmd`, SHA-256 checked).
+  48 drummer-and-style entries, one pick line per style. 87 takes in another rhythm were left out (straight takes filed
+  under jazz, shuffles filed under rock: in the plan's figures they made rock's drummers look up to 29 ms late).
+  Credit in Settings › Credits in the same commit.
+- **The band's drummer plays it** (ADR-060, ADR-061): with Settings › Rhythm on, 29 styles and 105 library grooves
+  take a real drummer's timing and his hat loudness; the bass and kick-locked chugs follow his kick; a style's own
+  swing is never doubled; fills, metal, machines and everything outside 4/4 stay as written. The feel layer is in
+  `groove.js`, loaded with `feel.json` as the page starts (switch on only). The Studio's Timing control carries it, with
+  honest words when the switch is on. A measured style's Loose is another drummer, never more random loudness.
+- **The page grows 1,207 bytes**; Fretboard and Library ceilings +1 KB once (ADR-062).
+- **Tests:** `feel_template` and `feel_map` (new, Node, fast tier and CI), `groove_test` (fit within 0.05, band and
+  score agree at every tempo), `rhythm` (off fetches no feel.json; on, the score and feel.json load once at the start
+  and the band's drummer plays his template in the page), `budget_bytes`, `kick_lock`, `band_direct_arrange` (169, 0
+  differences with the switch off), `drums_depth`, `smoke`, `store`, `folio`.
+- **The listening test:** `dev/tools/listen_feel.py.txt`, 19 blind pairs (38 clips of 16 s) through the app's own
+  export. A trap found on the way: studio sound's sample sets arrive on their own, and two renders of the same bars
+  correlated at 0.56 when one had them and one did not; the renderer now waits for every set (the same bars twice then
+  differ by -78.5 dB, the dither). `listen_ab.py` has the same exposure.
+- **Slice 2's mock:** `dev/design/mocks/drum_view.py.txt`: the box grid beside the staff on the real lit paper, day and
+  night, stills and a recording. Nothing in the app changes.
+- Nothing here has been heard.
 ## 5 Dec 2026 · Folio: film light, and the lit layer at the screen's own pixels (film-1)
 
 Chris, on Jam by night with notes sounding: "They're not light up properly, they're too hazy looking, and slightly too

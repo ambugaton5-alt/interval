@@ -122,7 +122,7 @@
   // ------------------------------------------------------------------ head: the song's settings and its map
   function settings(jam, song) {
     const st = B().STYLES[song.style] || B().STYLES.pop;
-    const timing = { tight: 'Tight', natural: 'Natural', loose: 'Loose' }[song.feel] || 'Natural';
+    const timing = { tight: 'Tight', natural: 'Natural', loose: 'Loose' }[timingOpts(song).on || song.feel] || 'Natural'; // slice 3: the default it resolves to
     // iv-nav v1 (audit set 3): the song's own settings only. The key is the key chip's and the tempo the transport's.
     return h('div', { class: 'ivst-settings', role: 'group', 'aria-label': 'Song settings' },
       h('button', { type: 'button', class: 'ivst-chip', 'data-k': 'ivst-style', onclick: () => openStyle(jam) }, h('b', null, st.name), h('span', null, 'style')),
@@ -467,14 +467,16 @@
       h('p', { class: 'ivst-muted' }, 'A style sets the grooves, bass lines and guitar parts. Your chords and sections stay as they are.')));
   }
   const SWING_NAMES = [[0, 'Straight'], [0.24, 'Light'], [0.48, 'Medium'], [0.72, 'Heavy'], [1, 'Triplet']];
+  /** rhythm slice 1: with Settings › Rhythm on, the score words Natural and Loose (a measured drummer, or none). */
+  const timingOpts = (song) => { const G = window.IntervalRhythm && window.IntervalRhythm.on && window.IntervalGroove; return G && G.timingWords ? G.timingWords(song) : [['tight', 'Tight', 'On the grid, for practice'], ['natural', 'Natural', 'Small human drift'], ['loose', 'Loose', 'Laid back, more push and pull']]; };
   function openTiming(jam) {
     const body = () => {
       const song = songOf(jam), st = B().STYLES[song.style] || B().STYLES.pop;
       const sw = song.swing ?? st.swing ?? 0;
       const swName = SWING_NAMES.reduce((a, x) => (Math.abs(x[0] - sw) < Math.abs(a[0] - sw) ? x : a))[1];
       return h('div', null,
-        h('div', { class: 'ivst-opts' }, [['tight', 'Tight', 'On the grid, for practice'], ['natural', 'Natural', 'Small human drift'], ['loose', 'Loose', 'Laid back, more push and pull']].map(([k, n, dsc]) =>
-          h('button', { type: 'button', class: 'ivst-opt', 'aria-pressed': (song.feel || 'natural') === k ? 'true' : 'false', onclick: () => { commit(jam, (s) => (s.feel = k), `${n} timing`); refresh(); } }, h('b', null, n), h('span', null, dsc)))),
+        h('div', { class: 'ivst-opts' }, timingOpts(song).map(([k, n, dsc], i, o) =>
+          h('button', { type: 'button', class: 'ivst-opt', 'aria-pressed': (o.on || song.feel || 'natural') === k ? 'true' : 'false', onclick: () => { commit(jam, (s) => (s.feel = k), `${n} timing`); refresh(); } }, h('b', null, n), h('span', null, dsc)))),
         h('p', { class: 'ivst-muted' }, st.sub === 4 ? `Swing: ${swName.toLowerCase()}. ` : 'This style swings in triplets. ',
           st.sub === 4 ? h('button', { type: 'button', class: 'ivst-link', onclick: () => { d.close(); jam.openTray && jam.openTray('drums'); } }, 'Change it in Drums') : null));
     };

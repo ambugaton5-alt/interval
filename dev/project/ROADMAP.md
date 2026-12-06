@@ -328,14 +328,14 @@ ADR-043; handoff `handoffs/folio.md`.
 - **When it becomes the default:** move `folio.css` into cascade layers with the page (F-012 reopens here, as it said
   it would), retire Fieldwork's tokens, and re-run `typo_audit` at five sizes and in Large text.
 
-### R phase: Folio realism (5 Dec 2026) — R0 and R5 on a branch, R1 waiting on the owner
+### R phase: Folio realism (5 Dec 2026) — R0 and R5 released behind the switch (`r-1`), R1 waiting on the owner
 
 Chris's "Interval — Folio realism phase plan": the neck and its cards as a photograph of real paper, card and ink under
 real light, judged against a path-traced reference, by numbers in CI, and by his eye on his phone. Order: his phone
 numbers, R0 (the rig), R5 (anti-aliasing), R1 (display transform, his pick), R2 (marker materials, one card type a
-session), R3 (light transport, with the u_night fix), R4 and R6. Handoff `handoffs/r-phase.md`; ADR-058 to ADR-060.
+session), R3 (light transport, with the u_night fix), R4 and R6. Handoff `handoffs/r-phase.md`; ADR-064 to ADR-066.
 
-- **Done on `r-phase`:** R0's rig and first report; R5's lit edges and the density crawl; R1's side by side; lean shaders.
+- **Done (released `2026-12-05.r-1`):** R0's rig and first report; R5's lit edges and the density crawl; R1's side by side; lean shaders.
 - **Waiting on Chris:** frame time at 3x; the edges on his phone; the R1 pick; whether the reference's lantern is his light.
 - **Owned by R6:** Folio's paper tiles and sheet at 3x (`tests/density.py` KNOWN).
 
@@ -353,12 +353,12 @@ fretboard-like markers proposed for the drum view (open). Default click: a recor
 | 2 One score | **Done in code**: `groove.js`, lossless converters, text form, seeded conditions. The drum machine does not yet read or write documents. | `groove_test` (rhythm_roundtrip) pass |
 | 3 Metronome and pulse chip | **Released behind the switch**: chip, sheet, dial, tap, accents and subdivisions per beat, groupings, thinning, trainer, bead, circle lens | A week of Chris's use |
 | 4 Strum pattern creator | **Begun**: Strum along in triplets (shuffle, triplets, your own), spread by strength. Not yet: misses as written strokes, chucks, lock to the drums, odd metres in Strum along | Chris's ear |
-| 5 Feel and sequencer depth | **Mostly done in code**: swing curve and no random jitter in the band (ADR-052); in the drum machine tuplets across a beat, flams and drags, 16 bars, whole-beat transforms, a spread kept as a rule, the density and syncopation readout (`drums_depth`). Not yet: measured templates (no data), a whole lane in another division, A/B/fill variations, grid and circle lenses | Chris's ear, A/B clips |
+| 5 Feel and sequencer depth | **Mostly done in code**: swing curve, recalibrated to the measured fit (ADR-058), and no random jitter in the band (ADR-052); measured templates, one real drummer per style, 29 styles and 105 grooves (slice 1, ADR-059 to ADR-062, branch `rhythm-slice-1`); in the drum machine tuplets across a beat, flams and drags, 16 bars, whole-beat transforms, a spread kept as a rule, the density and syncopation readout (`drums_depth`). Not yet: which styles ship Natural as default (his A/B), fill templates, feel for bass and comping, a whole lane in another division, A/B/fill variations, the box grid (slice 6; its mock is done) and circle lenses | Chris's ear on the slice-1 A/B (19 pairs) |
 | 6 Practice feedback | **Begun**: steadiness beside leaning in Keep the time; microphone on by default in exercises that hear. Not yet: early/late ink on noteheads, strum drills that listen | Recorded takes within 10 ms |
 | 7 Lenses, lessons, extras | **Begun**: the circle lens in the metronome. Not yet: live rhythms in lessons and term cards, Web MIDI, GrooVAE | Open-ended |
 
-Blocked outside the session: the Groove MIDI Dataset (storage.googleapis.com is not reachable; one line in the relay's
-`fetch.txt`, see `make_feel.py.txt`).
+The Groove MIDI Dataset arrives through the relay (`gmd` release of `interval-samples`); `make_feel.py.txt` reads it.
+Slice 1's own plan, decisions and A/B: `handoffs/rhythm.md`, section A3.
 
 ### Trust 2 and one of everything (5 Dec 2026) — adopted; A1 released (`2026-12-05.trust-2`), A2 next
 

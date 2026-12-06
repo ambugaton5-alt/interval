@@ -1,7 +1,8 @@
 # Rhythm: one clock, one score, many lenses
 
-Canon for the rhythm engine (rhythm engine v1, 5 Dec 2026). Plan: "Interval Rhythm Engine — Research and Development
-Plan" (Chris, 5 Dec 2026). Decisions: ADR-049 to ADR-052. Handoff: `dev/project/handoffs/rhythm.md`.
+Canon for the rhythm engine (rhythm engine v1, 5 Dec 2026; slice 1, measured feel, the same day). Plans: "Interval
+Rhythm Engine — Research and Development Plan" and "Slice 1 Plan: measured feel, and the drum-view mock" (Chris, 5 Dec
+2026). Decisions: ADR-049 to ADR-053, ADR-058 to ADR-062. Handoff: `dev/project/handoffs/rhythm.md`.
 
 ## The three layers
 
@@ -22,11 +23,12 @@ Plan" (Chris, 5 Dec 2026). Decisions: ADR-049 to ADR-052. Handoff: `dev/project/
 
 ## The rules that come from the research
 
-- Swing is a curve against tempo (Friberg & Sundström): the ride's long-to-short ratio falls from 3.5:1 at 100 bpm to
-  1:1 at 320; comping keeps 75% of it (in the log), a lead 55%. `swingRatio` in groove.js, `swingCurve` in the band:
-  keep them equal.
-- Humanise means a measured template (Groove MIDI Dataset, `dev/tools/make_feel.py.txt` → `feel.json`), capped at
-  100%. Quantised stays a first-class choice. No Gaussian jitter (Senn et al.).
+- Swing is a curve against tempo (Friberg & Sundström), measured (rhythm slice 1, ADR-058): on the Groove MIDI
+  Dataset's swung recordings the ride's long-to-short ratio falls, in the log, linearly from 2.7:1 at 100 bpm to 1.5:1
+  at 290, held between 1:1 and 3:1 (rhythm-1's 3.5:1 at 100 played a third too swung); comping keeps 75% of it (in
+  the log), a lead 55%. `swingRatio` in groove.js, `swingCurve` in the band: keep them equal (`groove_test`).
+- Humanise means a measured template: one real drummer per style (ADR-059), never an average and never Gaussian
+  jitter (Senn et al.). Quantised stays a first-class choice. See "Measured feel" below.
 - Generators aim for the middle of the inverted U (Witek et al.): `analyse()` gives syncopation and density; its sweet
   band is provisional.
 - Practising only with a click trains following: every click can thin itself (silent bars, 2 and 4, one a bar,
@@ -44,7 +46,40 @@ Plan" (Chris, 5 Dec 2026). Decisions: ADR-049 to ADR-052. Handoff: `dev/project/
 | Practice clock | `play.js` `Clock` | Exact frames through `drumAt`/`noteAt`; calibrations measured before are moved once (`calibMove`, `clk`). |
 | Strum along | `play.js` | Eighths, triplets (engine on) and sixteenths; each stroke played by the hand (ADR-047) on its exact frame. |
 | Keep the time | `play.js` `timeGrade` | Leaning and steadiness (engine on). |
-| Band | `blocks/09-iv-band.js` `arrange` | Engine on: swing curve; no random drift or jitter. Off: identical to before (`band_direct_arrange`). |
+| Band | `blocks/09-iv-band.js` `arrange` | Engine on: swing curve; no random drift or jitter; a measured style's drummer plays his template (`groove.js` `bandFeel`). Off: identical to before (`band_direct_arrange`). |
+| Studio's Timing | `blocks/12-iv-studio.js`, words from `groove.js` `timingWords` | Engine on: Tight the written rhythm; Natural and Loose a measured drummer, or "Steady" where the style has none. Off: today's words. |
+
+## Measured feel (rhythm slice 1)
+
+`feel.json` (Groove MIDI Dataset v1.0.0, Google Magenta, CC BY 4.0; built by `dev/tools/make_feel.py.txt` from the
+relay's `gmd` release) holds one entry per drummer and style: per family (kick, snare, cymbal, tom) and position (1 e &
+a; 1 trip let for jazz, blues and New Orleans) his median offset in ms from his own kick on the beat, his loudness
+against his own average, the hits behind each cell (under 40: null) and his source takes. `pick` says, one line per
+dataset style, which drummer is Natural and which Loose. It loads with the score as the page starts, switch on only.
+
+| Rule | Why |
+|---|---|
+| One drummer per style, chosen by material and by sitting in the style's middle (within 6 ms of its median cymbal lateness) | An average is a feel nobody plays (ADR-059) |
+| Loose is the style's most laid-back drummer, with Natural's loudness variation | Another drummer, never more randomness; where no one sits further back, Loose is Natural |
+| Offsets in ms as measured, capped at a tenth of a step | No clean scaling with tempo in the data; a fast song keeps its grid |
+| Where the style's swing already moves a sixteenth the drummer's way, it counts as his habit; a triplet template is measured from the curve | Never swing twice |
+| Hat and ride take his loudness shape across the beat; kick, snare and toms keep their written letters | The written accents are writing; the hand's shape on the hat is feel |
+| Fills, the pedal hat, clap, tambourine and shaker stay as written | Not measured (fill templates are later) |
+| The bass, and chugs written on the kick, sit with the moved kick | The bass locks to the kick (`kick_lock`) |
+| Which styles: `FEEL_STYLES` in `groove.js` (29); a library groove follows its genre (`FEEL_GENRES`, `FEEL_GROOVES`: 105 of 209); 4/4 only | ADR-061; Practice, Odd time and Polyrhythm teach an exact rhythm |
+
+To change a drummer: edit the style's `pick` line in `feel.json`. To re-measure: run `make_feel.py.txt` (it prints the
+picks and its own swing fit as a check on the curve). To listen: `dev/tools/listen_feel.py.txt` renders the blind A/B
+set through the app's export (it waits for studio sound's sample sets, or two clips of a pair can hear different sets).
+Tests: `feel_template`, `feel_map`, `rhythm` (in the page), `budget_bytes`.
+
+## The drum view: box grid (slice 2, a mock)
+
+`dev/design/mocks/drum_view.py.txt` lays a printed box grid under today's staff in the real page, on the same lit
+paper (found by the lit layer as the staff is: `.ivdr-staff` with its own `_ivPrint`), drawn from the staff's own cells:
+one row per sound, a box per sixteenth, beat lines heavier, markers sized and weighted by strength (ghost a thin ring,
+soft a heavy ring, normal a disc, accent a bigger disc), lit by the staff's own lamp call. Nothing in the app changes
+until Chris chooses; the built version (slice 6) is a second lens on the same beat.
 
 ## The drum machine's depth (engine on)
 

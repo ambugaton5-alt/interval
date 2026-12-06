@@ -1,7 +1,8 @@
 # R phase handoff: Folio realism (R0 rig, R5 edges, R1 side by side)
 
-**Status: interim. Implemented and tested on branch `r-phase`; not merged, not released. Production stays
-`2026-12-05.film-1`.** Written 5 December 2026, one session.
+**Status: interim. Released behind the Folio switch as `2026-12-05.r-1` (Chris asked for a link to try it and
+approved the release, 5 Dec 23:46), merged with `main` at `26b99f3` first. Switch off, nothing changed: `lit_same`
+against that `main`, every hash equal.** Written 5 December 2026, one session.
 
 ## 0. What was asked
 
@@ -15,9 +16,9 @@ plan's own order: (1) phone numbers first, (2) R0, (3) R5, (4) R1 side by side, 
 |---|---|---|
 | 1. Phone numbers (frame time at 3x during a key change, night levels on his screen) | **Owed by Chris**: no session has his phone. Find › Feel diagnostics with film-1. If 3x costs more than the governor absorbs, R5's density rule gets a frame-time guard before anything else. | |
 | 2. R0 rig | **Done; gate met** (the report runs in `dev/render/` and names the three worst regions) | `dev/render/truth/` and its README; first run in `baseline-2026-12-05/` |
-| 3. R5 anti-aliasing | **Lit edges done, awaiting his eye.** Density: the crawl and its ratchet are done; Folio's paper tiles and sheet are still 2x bakes on a 3x screen (owned by R6, listed in `tests/density.py` KNOWN) | `blocks/19-fw-script.js` ("edge aa v1"), `dev/src/folio/folio-lit.js`, `tests/edge_aa.py`, `tests/density.py`; ADR-060 |
+| 3. R5 anti-aliasing | **Lit edges done, awaiting his eye.** Density: the crawl and its ratchet are done; Folio's paper tiles and sheet are still 2x bakes on a 3x screen (owned by R6, listed in `tests/density.py` KNOWN) | `blocks/19-fw-script.js` ("edge aa v1"), `dev/src/folio/folio-lit.js`, `tests/edge_aa.py`, `tests/density.py`; ADR-066 |
 | 4. R1 display transform | **Side by side made; his pick.** Nothing in the app changed | `dev/render/truth/tone_sheet.py.txt`, `baseline-2026-12-05/r1-tone.webp` |
-| Lean shaders (pays for R5 and R1) | Done | `dev/tools/page.py.txt` `glsl_lean`; ADR-058 |
+| Lean shaders (pays for R5 and R1) | Done | `dev/tools/page.py.txt` `glsl_lean`; ADR-064 |
 
 ## 2. What R0 found (first run)
 
@@ -27,7 +28,7 @@ sounding card (by night 3.5 to 5 times the reference), and a sounding black card
 black stock passes). By night the near pool (0 to 10 px) is 4 to 7 times the reference, and silent cards and all
 printed ink are exposed 2 to 5 times brighter than one lamp on black stock allows.
 
-The rig's model is a choice (ADR-059), and the biggest one is the lamp: the shaders place a sounding card's light three
+The rig's model is a choice (ADR-065), and the biggest one is the lamp: the shaders place a sounding card's light three
 ways, and the reference uses one light inside a closed lantern of the card's stock. If Chris prefers the open model (a
 lamp under a lifted card, white light on the paper), `scene.py.txt` is where to change it, and every number moves.
 
@@ -66,14 +67,14 @@ and the gate is the one-surface match re-solved and the colour tests passing.
   session's Chrome gives 0.79 for film-1 and for this branch alike, so R5 did not move it). It came with film-1 and
   the runner's software GL; left failing rather than weakened, for the session that owns film-1 to look at. Every
   other push check passed here, `edge_aa` among them.
-- **`main` has moved on since this branch was cut** (`0a86837`; other sessions pushed rhythm and bass work). Before
+- **(Done at release: merged `main` `26b99f3`, decisions renumbered ADR-064 to ADR-066, ceilings set from main's numbers: 2.106, 1.876, 1.842 MB.)** Was: `main` had moved on since this branch was cut (`0a86837`; other sessions pushed rhythm and bass work). Before
   merging: rebase onto `main`, rebuild (`page.py build`), re-run `lit_same` against `main`'s build, re-measure
   `budget_bytes` and set the ceilings from the new numbers, rewrite `release.json`.
 
 ## 6. What the next session should do
 
 1. Get Chris's verdicts: the R5 edges on his phone (merge on his word), the R1 pick, and whether the lantern model
-   (ADR-059) is the light he imagines. And his phone numbers (step 1).
+   (ADR-065) is the light he imagines. And his phone numbers (step 1).
 2. R1 in the app, if he picks.
 3. R2, one card type per session, each fitted to R0: start with the black stencil card (its face is the worst region
    that is a material), then the rim, then the dyed and cream stocks. Use `run.py.txt <app> <out> stencil` to iterate

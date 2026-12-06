@@ -48,6 +48,10 @@
   };
   if (!on) return;
   document.documentElement.dataset.rhythm = 'on';
+  // rhythm slice 1: the band drummer's measured feel (feel.json, Groove MIDI Dataset) loads with the score as the page
+  // starts, so both are here before the band's first arrangement; until feel.json is there Natural plays as Tight.
+  window.IntervalRhythm.feelReady = Promise.all([window.IntervalRhythm.score(), fetch('feel.json?v=@@HASH:feel.json@@').then((r) => (r.ok ? r.json() : null))])
+    .then(([G, j]) => G.setFeel(j)).catch(() => null);
   // the chip: tempo and metre, in the bar beside the key, reachable from every place
   const chip = () => {
     const b = document.createElement('button');
