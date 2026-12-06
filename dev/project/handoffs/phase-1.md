@@ -182,7 +182,7 @@ feature is built and the exit no longer waits on A3.
 | Step | Who | What | Done when |
 |---|---|---|---|
 | E1 The phone checks | Chris | At the new address: Tuner › Listen hears a string; Jam's drums play (F-003). He has not tried yet (6 Dec). | He says so |
-| E2 Retire the mirror | Claude | Republish the mirror with one banner: "Interval has moved", a link to the new address, its Copy backup still working (so the door stays open if he changes his mind); nothing else changed. | The banner live; its version in STATE |
+| E2 Retire the mirror | Claude | Republish the mirror with one banner: "Interval has moved", a link to the new address, its Copy backup still working (so the door stays open if he changes his mind); nothing else changed. | Done 6 Dec: version `1796556450-775b` (one banner inserted after `<body>`, nothing else changed) |
 | E3 Close | Claude | STATE (mirror retired), this handoff final, ROADMAP's Phase 1 done once E1 is said; Phase 2 keeps its turn in the order of work. | Records merged |
 
 **Optional, any time:** F-026, one switch in Cloudflare (build only `main`). F-024 and F-025 stay with C10.
