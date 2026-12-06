@@ -31,6 +31,20 @@
 .ivj-progbtn-t { font-family: var(--iv-serif); font-size: var(--iv-t-m); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ivj-progbtn .ivj-caret { width: 7px; height: 7px; margin-top: -3px; border-right-width: 1.75px; border-bottom-width: 1.75px; }
 
+/* ---------------------------------------------------------------- jam head 1 (6 Dec 2026): the track bar, the one way to change the track */
+.ivj-trackbar { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 8px; padding: 8px 14px 9px 16px; border: 0; border-radius: 14px; font: inherit; color: var(--iv-ink); text-align: left; background: var(--fw-key, var(--iv-surface)); box-shadow: inset 0 0 0 1px var(--iv-line), 0 2px 0 var(--fw-key-edge, var(--iv-line)); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .07s ease, box-shadow .07s ease; }
+.ivj-trackbar:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px var(--iv-line), 0 0 0 var(--fw-key-edge, var(--iv-line)); }
+.ivj-trackbar:focus-visible { outline: 2px solid var(--iv-focus); outline-offset: 2px; }
+.ivj-trackbar-t { display: grid; flex: 1 1 auto; min-width: 0; gap: 1px; }
+.ivj-trackbar-n { font-family: var(--iv-serif); font-size: var(--iv-t-l, 1.3rem); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ivj-trackbar-m { font-size: var(--iv-t-s); color: var(--iv-ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ivj-trackbar-go { display: inline-flex; align-items: center; gap: 8px; flex: none; font-size: var(--iv-t-s); font-weight: 600; color: var(--iv-ink-2); }
+.ivj-trackbar-go .ivj-caret { width: 7px; height: 7px; margin-top: -3px; border-right-width: 1.75px; border-bottom-width: 1.75px; }
+/* the chords chip names whose chords it changes */
+.ivj-progbtn-w { display: grid; min-width: 0; gap: 2px; text-align: left; }
+.ivj-progbtn-k { font-size: var(--iv-t-xs); line-height: 1; color: var(--iv-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (prefers-reduced-motion: reduce) { .ivj-trackbar { transition: none; } }
+
 /* ---------------------------------------------------------------- the sheets */
 .iv .ivj-sheet .iv-sheet-body { padding-top: 4px; }
 .iv .ivj-sheet-build .iv-sheet-in, .iv .ivj-sheet-prog .iv-sheet-in { min-height: min(92dvh, 820px); }

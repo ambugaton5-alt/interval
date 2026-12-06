@@ -2,6 +2,32 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · Jam: the track is a bar you can see; the chords chip says whose chords; the chip keeps Jam's tempo (release `2026-12-06.jam-head-1`)
+
+Chris, on his phone: "I keep trying to change the track with the chord progression drop down, and it took me a while
+to even see where the actual selector is." His screenshot (release r-3): the track's name sat in the app's bar
+squeezed to "Ci…", the section's chords chip looked like the picker, and the bar's metronome chip said 300 5/4 while
+Jam's own tempo said 104 bpm. He chose each fix (a track bar at the top of Jam; the chords chip says what it does;
+now, as its own release).
+
+- **The track bar** (`16-module.js` `trackBar`, styles in `21-fw-set1.css`): upright, a full-width bar at the top of
+  Jam names the track and says what it is ("Song · D major · 96 bpm · 4/4"), with **Change**; it opens the backing
+  tracks. The app's bar names the place ("Jam"), as on the other places (`58-iv-jam-v2.css`). A phone on its side
+  keeps the old title chip in the bar, because the neck needs the height.
+- **The chords chip** prints whose chords it changes: "Intro chords" over the numerals (just "Chords" for a one-section
+  loop); its sheet was already "Chords for Intro".
+- **One tempo on Jam** (`67-iv-rhythm-hook.js` `owner`, `pulse.js` `setTempo`): while Jam is on screen it owns the
+  tempo, so the metronome chip shows and changes Jam's tempo, idle or playing, and the metronome says "This is the
+  backing track's tempo. Your own comes back outside Jam." Elsewhere the chip is the player's own again.
+- Paid for: dead Jam rules deleted (`ivj-railhead`, `ivj-secadd`, `ivj-build-h`, `ivj-hint`: no script draws them),
+  about 1 KB; the cascade gate's ceiling down ten (2,719 to 2,709).
+- Proven: `jamhead` (new; fails on r-3 at its first three checks, passes now: the bar, the place name, the sheet and a
+  pick landing, the chords label and its sheet, the chip on Jam idle and changed through the metronome with the
+  player's 300 left alone, the chip back at 300 5/4 elsewhere, a phone on its side), `rhythm`, `pulse_clock`,
+  `band_polish`, `band_text`, `desktop`, `smoke`, `budget_bytes`, `store`, `nav_grammar`, `chart1`, `folio`,
+  `stand_home`, `tokens_gate`, `cascade_gate`. Looked at: phone upright, Folio on, desktop.
+- Not yet: Chris's phone. The rest of Jam's menus (one way to find music) is the library's L3 and N1's map.
+
 ## 6 Dec 2026 · Photoreal plan step 0: night back to film-1 (r-3)
 
 Chris, 03:38, by night on his phone: "The light glow and cast look less realistic again, the paper texture barely gets

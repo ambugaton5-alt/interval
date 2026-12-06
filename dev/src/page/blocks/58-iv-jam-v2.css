@@ -1,6 +1,7 @@
 /* Interval · Jam v2 (30 Nov 2026). Chris: "implement these changes as seamlessly as possible", after a critique of
    Jam on a phone: the neck (the centrepiece) got a third of the screen and lost two strings under the tabs.
-   - the bar carries the track: its name sits where the place's title was; the key chip beside it
+   - the bar carries the track: its name sits where the place's title was; the key chip beside it (since jam head 1,
+     6 Dec 2026, only on a phone on its side: upright, the track is a full-width bar at the top of Jam)
    - one row above the chords: sections, the chords chip (it prints the progression), Undo when there is something to
      undo, Shapes
    - a chord card carries its function in words, its mode, its grip (Shapes) and, while it plays, the beat counter
@@ -14,6 +15,9 @@
   & .iv-title { display: none; }
   & .iv-localnav { order: 1; flex: 1 1 0; flex-basis: 0; min-width: 0; display: flex; align-items: center; overflow: hidden; }
   & .iv-bar-tools { order: 2; }
+  /* jam head 1: upright, the track is a bar in the page, so the slot is empty and the bar names the place, as elsewhere */
+  & .iv-localnav:empty { display: none; }
+  &:has(.iv-localnav:empty) .iv-title { display: block; flex: none; margin: 0; font-size: var(--iv-t-h3); line-height: 1.2; }
   & .ivj-barchip { display: flex; align-items: center; min-width: 0; max-width: 100%; }
   & .ivj-barchip .ivj-titlebtn { display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; max-width: 100%; min-height: 44px; padding: 0 4px 0 0; gap: 6px; justify-content: flex-start; overflow: hidden; }
   & .ivj-barchip .iv-h { flex: 0 1 auto; margin: 0; font-size: var(--iv-t-h3); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 100%; }

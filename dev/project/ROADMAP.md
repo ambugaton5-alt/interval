@@ -289,6 +289,11 @@ Stand, the bar and the library's browser are built on top of it. ADR-073.
 | N3 The icon set v2 (1) | Every icon in `15-fw-icons.js` redrawn as one family: one grid, one weight, one corner, one accent rule, a selected and a resting form each, tested at 18, 24 and 48 px by day and night and in Folio; the bar's five first (the Stand, ADR-071's repeat sign), then the toolbar, the handoff strip and the chips. | `mocks/icons-v2.html`, one sheet of the whole set | No two meanings share a glyph; each named correctly at 18 px without its label in a five-second test, written down; Chris's pick |
 | B0 The Stand, honed (1, before B2) | STAND.md v2 drawn again in the real Folio look with N's map, names and icons: the lead sheet, the set, the cue, the bar; empty and full, phone and desktop, day and night; critiqued against its own acceptance list before a line is built. | `mocks/stand-v3.html` | Chris's eye on the mock; B2 to B5 build to it |
 
+**Done ahead, at Chris's word (6 Dec, release `jam-head-1`):** Jam's track is a full-width bar at the top of Jam, the
+chords chip says whose chords it changes, and the metronome chip shows Jam's tempo while Jam is on screen (CHANGELOG).
+Chris: polish and reorganise interfaces "along the way, Jam especially", so each step that touches a screen leaves it
+clearer, with its own test.
+
 **The Keys question (recommendation; Chris decides).** Not the Library. The Library is for reading and looking up,
 and it already borrows the modes tool as figures inside its readings, which is the right relation; the tool itself
 works on the neck (the modes slide rule is one column per fret) and changes the key, so moving it away from the neck
