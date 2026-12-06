@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
-## 6 Dec 2026 · PC and ukulele pass, step 4: size on screen (release `2026-12-06.pc-uke-3`)
+## 6 Dec 2026 · PC and ukulele pass, step 4: size on screen (release `2026-12-06.pc-uke-3`) · released at Chris's word ("Release")
 
 Chris: "Can't you make it so it scales adaptively depending on resolution and screen size?" A page can't read a
 screen's inches or the player's distance; on a desktop the system's scaling keeps a CSS px near the same physical size,
@@ -29,6 +29,24 @@ so the window's CSS size stands for the screen's. `blocks/68-iv-scale.js` (new, 
 - Merged onto integrate-1 (Folio the only look): Folio prints inlays in the strings' full ink (fret markers v1), and
   pc-uke-2's broad discs became blots in it, so the inlays are back to the small dot (`16-module.js`; MARKERS.md says
   why). Option C's named chips keep the Chords view clear of them.
+## 6 Dec 2026 · Fret markers v3 and card stock v2 (Folio, release `2026-12-06.r-12`)
+
+Chris, by night at the top of the neck: "The marker material looks lower quality as it receeds into the light falloff.
+The new fret markers don't look anything like realistic ink, and read too much like a note marker now."
+- **Fret markers v3** (`folio.css`). pc-uke-2 made the neck's inlays broad discs (his pick C); Folio's fret markers v1
+  printed every inlay at full density in the strings' ink, so a broad disc became a grey card, and a light tint (v2, never
+  released) read as a stain. Chris: "I'd like them smaller and the same ink as the lines". On a Folio neck an inlay is the
+  strings' ink at full density, printed by the lit layer as the grid is, at its size before pc-uke-2 (5 units; CSS `r`).
+  The lit layer's ink print reads a circle's styled radius (page: `cs.r`; three full-circle arcs end at 7 rather than
+  2 pi, the same circle, to pay for it: the page is 9 bytes under main). The ink film's wandering edge (F7) starts above a
+  third of full cover. Start pegs and side dots keep their rules.
+- **Card stock v2** (`folio-lit.js` card pass). The night lamp is low (night shadows v3), so a card's tooth raked into
+  grain on the far cards; card stock is coated and smoother than the sheet: by night its tooth is 0.18 deep (was 0.5).
+- Since integrate-1 Folio is the only look, so its files count on every first load: the comments added here were cut
+  to keep Jam under its ceiling (2,093,194 bytes, main 2,093,337), and `lit_same` now compares two Folio builds (it
+  differs where this entry changed the neck, as it should). Proof on the build merged with integrate-1: `folio`,
+  `edge_aa`, `smoke`, `budget_bytes`, `cascade_gate`, `seated`; `marker_states`, `even_light` with Folio on.
+
 ## 6 Dec 2026 · integrate-1: one app, no previews (release `2026-12-06.integrate-1`)
 
 Chris: "Can we integrate all the confirmed branches into one now, without having the settings option to select them?"

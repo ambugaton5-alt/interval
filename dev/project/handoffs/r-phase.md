@@ -67,6 +67,18 @@ behaviour, step 5 film. Each gated by R0 (median ΔE 5 or less per region), the 
 - **Next:** with the frosted bulb (`R0_LAMP=frost`, `FROST_R` 0.55 of the card, flattened to fit the gap), light sounding cards in the card pass with that bulb (and retire the glass face), the paper's
   pool from the same bulb, neighbours' faces warmed by it, the lifted card's shadow from the night lamp.
 
+## 0e. r-7 to r-11 (6 Dec, all at Chris's word)
+
+r-7 night falloff v1 and shadows v2; r-8 bulb v1 (night pool keeps a third of the dye); r-9 printed rim v1 and night
+shadows v3 (lamp 150 px up, 70 px broad; R0 scene's `NIGHT_Z`/`NIGHT_R` moved with it); r-10 night ambient v2 (room 0.25);
+r-11 bulb v2 (neighbours' faces warmed through OVER, no extra pass). Chris: "aim for realism re: the ring, while keeping it
+as visually legible as possible"; "Aim for aesthetic appeal realism, followed by maximal legibility".
+**Left in step 2:** the pool round a dyed card is about half the reference's brightness by night and the strings near a
+bulb do not catch its amber; a lifted card's own shadow still takes the window's direction by night (UNDER lamp loop).
+**Step 3 (materials, one a session, his eye each):** the black stencil card first (face still 12x the reference by night),
+then the cream stock (rim 1.96x), then dyed cards. The fast loop: `/tmp/r0quick.sh`-style (recapture the app, reuse the
+frosted references in a kept folder, report) takes 3 minutes; rendering the references takes 15.
+
 ## 1. Where each step stands
 
 | Step | State | Where |

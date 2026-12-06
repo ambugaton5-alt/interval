@@ -150,7 +150,8 @@ void main(){
   g /= max(length(g), 1e-4);
   n.xy += g * (1.0 - smoothstep(0.0, 0.9, -(sdp - hs * step(0.5, v_k.w)))) * 0.9;
   vec4 pp = texture2D(u_paper, uv);
-  n.xy -= (pp.rg - 0.5) * 0.5 * (1.0 - 0.6 * lab);
+  // card stock v2 (CHANGELOG): coated stock, smoother than the sheet, so the low night lamp does not rake it into grain
+  n.xy -= (pp.rg - 0.5) * mix(0.5, 0.18, u_night) * (1.0 - 0.6 * lab);
   n = normalize(n);
   vec2 pg = u_vp.xy + vec2(p.x, u_size.y - p.y);
   vec3 L = normalize(vec3(-0.45, 0.55, 0.70));
@@ -313,7 +314,8 @@ seen *= mix(vec3(1.), vec3(1., .72, .4), ring * (1. - lab)) * mix(1., .5, ring *
 body += (mix(em, go, br) * br * (.45 + .7 * br) + mix(em, go, bq) * bq * (.22 + .55 * bq) + em * .07 * lobe * lobe * exp(-1.5 * (thick - 1.))) * E * mix(1., .35, u_night);`,
     // ink texture v1 (//@F7): printed ink is density, not a cut-out. A solid stays solid; its edge wanders a hair along the
     // sheet (half-pixel cells), its body is mottled by a few percent where the film is thinner, and it thins on the fibres.
-    `float ie = ik.a * (1. - ik.a) * 4.;
+    // (fret markers v2: the edge's wander starts above a third of cover; a light tint stays an even film)
+    `float ie = ik.a * (1. - ik.a) * 4. * smoothstep(.16, .36, ik.a);
 icov = clamp(icov + ie * .32 * (vnoise(p * 1.9 + 3.7) - .5) - ik.a * (.07 * (vnoise(rot(1.1) * p * .45) - .5) + .06 * fib), 0., 1.);`,
     // film light v1 (//@F8, //@F9, //@F10). Chris, 5 Dec: "too hazy looking, and slightly too warm ... make it look like
     // real light cast, exposed on high quality film". F8: beside a card the paper is lit by the card's own wall, a low

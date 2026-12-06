@@ -2123,7 +2123,7 @@ void main(){
             }
           } else {
             const p = new Path2D();
-            if (el.tagName === 'circle') p.arc(+el.getAttribute('cx') || 0, +el.getAttribute('cy') || 0, +el.getAttribute('r') || 0, 0, Math.PI * 2);
+            if (el.tagName === 'circle') p.arc(+el.getAttribute('cx') || 0, +el.getAttribute('cy') || 0, parseFloat(cs.r) || +el.getAttribute('r'), 0, Math.PI * 2); // fret markers v3: a stylesheet may size it
             else if (el.tagName === 'line') { p.moveTo(+el.getAttribute('x1') || 0, +el.getAttribute('y1') || 0); p.lineTo(+el.getAttribute('x2') || 0, +el.getAttribute('y2') || 0); }
             else {
               const X = +el.getAttribute('x') || 0, Y = +el.getAttribute('y') || 0, w = +el.getAttribute('width') || 0, h = +el.getAttribute('height') || 0;
