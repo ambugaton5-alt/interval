@@ -1,10 +1,10 @@
 {
  "app": "interval",
- "release": "2026-12-05.rhythm-s1",
+ "release": "2026-12-05.trust-2",
  "sha256": {
-  "index.html": "55018cd0fc0e8de9ef03041598084b91c7aad3df26a1ca0e630d627f7c9f85fa",
+  "index.html": "249e17bf4514155d325f1779e6ddba75096041360b91577a5e579801abdc6cd6",
   "lenses.js": "0895b4e173b83c4b288487e880c5ca523f772610b9e95e245888b921872e8123",
-  "practice.js": "5d130b2e19137971f56b595faf99f9738ebb52cc827e712a66908977e1d12d61",
+  "practice.js": "0a18ebafb88eabe1667691eab2c76f45cc41c60ce06e36933b883e1541fd264b",
   "partner.js": "607c634a44c44ccf2a65c8a8353b3d124b03b2703bbfa47fb0a428afbafa94ae",
   "play.js": "a2c30cef12223a468cc60a73a27f91f0913edda83652f7711593242df4eada6b",
   "content.json": "5c68a9efe99180dae550e24e6a3b530f7533610e5e17edd2fd1eac8f5dfafc81"

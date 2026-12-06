@@ -1,17 +1,17 @@
 # Interval: state of the project
 
 Start here. This page says what is true now and where everything else is. Update it at the end of every phase and
-whenever production changes. Last verified: 5 December 2026, release `2026-12-05.desk-2`.
+whenever production changes. Last verified: 5 December 2026, release `2026-12-05.trust-2`.
 
 ## Reading order
 
 1. **This page**: what exists, what is verified, what is not.
-2. **`ROADMAP.md`**: what Interval is for, the principles, every audit item's fate, the phases.
+2. **`ROADMAP.md`**: what Interval is for, the principles, every audit item's fate, the phases. The work in hand is its section "Trust 2 and one of everything" (the adversarial audit of 5 Dec, F-057 to F-076; the PDF is `audit/adversarial-audit-2026-12-05.pdf`).
 3. **`handoffs/`**: where the last session stopped and what the next one should do. Four are open and interim:
    `phase-3.md` (the work in hand), `phase-1.md` (three steps waiting on Chris's phone), `trust.md` (wrong notes
    and lost work from the 4 December product audit: released as `2026-12-04.trust-1`) and `folio.md` (the interface
    overhaul, in preview behind a switch: released as `2026-12-05.folio-1`, waiting on Chris's eyes and devices), and `rhythm.md` (the rhythm engine: one clock for everyone, the rest behind Settings › Rhythm,
-   released as `2026-12-05.rhythm-1`, unheard; slice 1, measured feel, on branch `rhythm-slice-1`, waiting on his A/B).
+   released as `2026-12-05.rhythm-1`, unheard; slice 1, measured feel, released behind the switch as `2026-12-05.rhythm-s1`; slice 3 on branch `rhythm-slice-3`). `trust-2.md`: Trust 2's A1 (Practice tells the truth) released as `2026-12-05.trust-2`; A2 next.
 
 4. **`DECISIONS.md`**: what has been decided since the move to git, and why.
 5. **`../README.md`**: how the build is made, the rules for changing it, the standing design decisions.
@@ -24,7 +24,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 
 | Thing | Where | Notes |
 |---|---|---|
-| Release | `2026-12-05.desk-2` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
+| Release | `2026-12-05.trust-2` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
 | Source | `github.com/ambugaton5-alt/interval` (private), branch `main` | The only source (ADR-010). |
 | Production | **https://interval.ambugaton5.workers.dev** | Cloudflare Worker `interval`, static files from the repo root, deployed by Workers Builds on every push to `main`. `.assetsignore` keeps `dev/`, `tools/` and notes off it. |
 | Preview addresses | None work | Cloudflare tries to build every branch and fails (F-026), so there are no previews. If one ever appears, it has its own empty storage and is never "the app". |
@@ -54,6 +54,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | The rhythm engine behind Settings › Rhythm: pulse chip, metronome, recorded clicks, triplet strums, steadiness, the band's swing curve | Implemented, tested, deployed, **unheard and unseen** | `rhythm`, `groove_test`; off proved unchanged by `band_direct_arrange`. |
 | Rhythm slice 1: the swing curve at the measured fit; the band's drummer playing one real drummer's measured template (29 styles, 105 grooves), behind Settings › Rhythm | Implemented and tested on branch `rhythm-slice-1`, **not released**, **unheard**: 19 blind A/B pairs rendered for Chris | `feel_template`, `feel_map`, `groove_test`, `rhythm`, `budget_bytes`; off proved unchanged by `band_direct_arrange`. ADR-058 to ADR-062. |
 | Slice 2's drum-view mock: a printed box grid beside the staff on the real lit paper | Rendered (stills by day and night, a recording), **unseen by Chris** | `dev/design/mocks/drum_view.py.txt`. Nothing in the app changed. |
+| Practice asks only answerable questions on every tuning; hints count from where a string starts; chords by letter (Trust 2 A1) | Implemented, tested, deployed (`2026-12-05.trust-2`, hashes equal 5 Dec); **not tried on a real banjo or uke** | `dev/tests/trust2.py.txt` (sweep of 1,152 contexts) |
 | Offline use, install to home screen | **Absent** | No service worker, no manifest, in the page or on the host. Phase 2. |
 | Microphone (tuner) at the new address | **Unverified** | Needs a real phone. |
 | Jam's drums at the new address | **Unverified** | Files are present and hash-checked; nobody has listened. |

@@ -9835,7 +9835,7 @@ The root says which chord it is. The **fifth** is the note that agrees with it m
 
 From any root, the fifth is **one string up and two frets up**. From C at string 3, fret 3, the fifth is G at string 2, fret 5. Hear **C, then its fifth**.
 
-Because bass strings are all a fourth apart, that shape works from every root on strings 4, 3 and 2. Learn it once and you have the fifth of every chord.
+In standard tuning, E A D G from the lowest string, the strings are all a fourth apart, so that shape works from every root on strings 4, 3 and 2. Learn it once and you have the fifth of every chord. The table is in standard tuning too. In Drop D the lowest string is a tone down: a root on it sits two frets higher than the table says, and its fifth is on the same fret, one string up.
 
 | Chord | Root | Fifth |
 |---|---|---|
