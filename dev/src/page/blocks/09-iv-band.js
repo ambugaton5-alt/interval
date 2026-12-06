@@ -1723,9 +1723,10 @@ function fit(p, n) {
 /** Swing warp of a position within the beat (0..1). */
 /** rhythm engine v1: the rhythm engine's switch (blocks/67-iv-rhythm-hook.js), read where the band arranges. */
 function rhythmOn() { try { return !!(typeof window !== 'undefined' && window.IntervalRhythm && window.IntervalRhythm.on); } catch (e) { return false; } }
-/** The swing ratio (long to short) jazz drummers' ride plays at a tempo, falling from 3.5:1 at 100 bpm to 1:1 at 320
- *  (Friberg & Sundström 2002), held between; comping keeps 75% of it in the log. groove.js `swingRatio` is the same. */
-function swingCurve(bpm, role = 'ride') { const ride = Math.max(1, Math.min(3.5, 3.5 - (2.5 * (bpm - 100)) / 220)); return Math.exp(Math.log(ride) * (role === 'comp' ? 0.75 : role === 'lead' ? 0.55 : 1)); }
+/** The swing ratio (long to short) the ride plays at a tempo, measured on the Groove MIDI Dataset's swung recordings
+ *  (rhythm slice 1, ADR-056): the log of the ratio falls linearly from 2.7:1 at 100 bpm to 1.5:1 at 290, held between
+ *  1:1 and 3:1; comping keeps 75% of it in the log, a lead 55%. groove.js `swingRatio` is the same (groove_test). */
+function swingCurve(bpm, role = 'ride') { const l0 = Math.log(2.7), l1 = Math.log(1.5), ride = Math.max(1, Math.min(3, Math.exp(l0 + ((l1 - l0) * (bpm - 100)) / 190))); return Math.exp(Math.log(ride) * (role === 'comp' ? 0.75 : role === 'lead' ? 0.55 : 1)); }
 function swingWarp(x, amount, unit) {
   if (!amount) return x;
   const warp = (y, m) => (y <= 0.5 ? (y / 0.5) * m : m + ((y - 0.5) / 0.5) * (1 - m));
@@ -2618,7 +2619,7 @@ function arrange(song, opts = {}) {
   return { events, marks, length, secPerBeat: spb, beatsPerBar: beats, barSec, countIn: t0, bars: bars.length, hash: hash(events) };
 }
 
-return { mulberry32, grooveFor, levelFor, beatBar, beatFromStyle, songBars, arrange, momentBar, hand: { gap: HAND_GAP, sweep: handSweep } };
+return { mulberry32, grooveFor, levelFor, beatBar, beatFromStyle, songBars, arrange, momentBar, swingCurve, hand: { gap: HAND_GAP, sweep: handSweep } };
 })();
 __mods["songs"] = (() => {
 // Song model, progression presets and starting templates.

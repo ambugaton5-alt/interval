@@ -319,12 +319,16 @@ function expand(doc, { pass = 0, seed = 1, fill = false } = {}) {
 }
 
 // ── feel: applied when played, never stored in the hits ──
-// Swing is a curve against tempo, not one ratio (Friberg & Sundström 2002; Honing & de Haas 2008): jazz drummers'
-// long-to-short ratio runs from about 3.5:1 at slow tempos toward 1:1 at fast ones, near 2:1 only around 200 bpm, and
-// soloists swing less than the ride. Here the ride's ratio falls linearly in tempo from 3.5 at 100 bpm to 1 at 320, held
-// between; comping keeps 75% and a lead 55% of the ride's swing (in the log of the ratio). `amount` scales it.
+// Swing is a curve against tempo, not one ratio (Friberg & Sundström 2002; Honing & de Haas 2008): the ride's
+// long-to-short ratio falls as the tempo rises, and soloists swing less than the ride. Rhythm slice 1 (5 Dec 2026)
+// measured it on the Groove MIDI Dataset's swung recordings (dev/tools/make_feel.py.txt, ADR-056): the log of the
+// ratio falls linearly from 2.7:1 at 100 bpm to 1.5:1 at 290, held between 1:1 and 3:1. (rhythm-1 took 3.5:1 at 100 from
+// one 2002 study, about a third too swung.) Comping keeps 75% and a lead 55% of the ride's swing (in the log of the
+// ratio). `amount` scales it. The band's `swingCurve` (blocks/09-iv-band.js) is the same function: groove_test checks.
+const SWING_FIT = { at: [100, 290], ratio: [2.7, 1.5], lo: 1, hi: 3 };
 function swingRatio(bpm, role = 'ride', amount = 1) {
-  const ride = Math.max(1, Math.min(3.5, 3.5 - (2.5 * (bpm - 100)) / 220));
+  const F = SWING_FIT, l0 = Math.log(F.ratio[0]), l1 = Math.log(F.ratio[1]);
+  const ride = Math.max(F.lo, Math.min(F.hi, Math.exp(l0 + ((l1 - l0) * (bpm - F.at[0])) / (F.at[1] - F.at[0]))));
   const k = role === 'lead' ? 0.55 : role === 'comp' ? 0.75 : 1;
   return Math.exp(Math.log(ride) * k * Math.max(0, Math.min(1, amount)));
 }
@@ -546,7 +550,7 @@ function counts(M, per) {
 const api = {
   version: 1, F, fadd, fsub, fmul, fcmp, fnum, METERS, meterOf, secPerBeat, groupsOf, parseAt, formatAt, VEL, STROKE,
   make, serialize, fromBeat, toBeat, finestSteps, fromStrum, toStrum, fromCells, parseText, printText, euclid, rng,
-  expand, swingRatio, ratioOfAmount, swingBeat, addTemplates, TEMPLATES, timeHits, plan, metronome, metronomePlan,
+  expand, swingRatio, SWING_FIT, ratioOfAmount, swingBeat, addTemplates, TEMPLATES, timeHits, plan, metronome, metronomePlan,
   thinBar, trainer, analyse, transforms, score, scoreWords, counts,
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;

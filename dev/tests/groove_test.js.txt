@@ -6,7 +6,8 @@
 //   no triplet eaten  a sixteenth beat with a triplet in it holds every hit in the document; on 16 steps it reports the
 //                     loss instead of hiding it, and on the finest grid it comes back whole (F-041 by design)
 //   feel_scale        0% feel plays the written rhythm exactly (to the sample at 48 kHz); 100% moves the off-beats
-//                     the way the swing curve says; the curve falls with tempo and a lead swings less than the ride
+//                     the way the swing curve says; the curve falls with tempo and a lead swings less than the ride;
+//                     it matches the measured fit (rhythm slice 1) within 0.05, and the band's curve is the same
 //   the text form     parses and prints back; tuplets, Euclidean steps and strum strokes
 //   generators        E(3,8) is the tresillo, E(5,8) the cinquillo, rotation, rules under written hits
 //   chance            the same seed and pass give the same hits; conditions follow their pass; ratchets
@@ -118,7 +119,12 @@ const { STYLES, METERS } = mods.styles, { RHYTHMS } = mods.rhythms;
   check('feel_scale: 50% sits between straight and full', half.t > 0.25 && half.t < off.t, [half.t, off.t]);
   const sn = at1.find((h) => h.voice === 'drums.S' && Math.abs(h.beat - 1) < 1e-9);
   check('feel_scale: a laid-back lane sits its milliseconds late', Math.abs(sn.t - (0.5 + 0.012)) < 1e-9, sn.t);
-  check('swing curve: falls with tempo (3.5 at 100 bpm, 1 by 320), lead under comp under ride', G.swingRatio(100) === 3.5 && G.swingRatio(320) === 1 && G.swingRatio(200) > G.swingRatio(200, 'comp') && G.swingRatio(200, 'comp') > G.swingRatio(200, 'lead') && G.swingRatio(200, 'lead') > 1, [G.swingRatio(200), G.swingRatio(200, 'comp'), G.swingRatio(200, 'lead')]);
+  // rhythm slice 1 (ADR-056): the measured fit, 2.7:1 at 100 bpm, 2:1 at 200, 1.5:1 at 290, held between 1:1 and 3:1
+  const fit = { 100: 2.7, 200: 2.0, 290: 1.5 };
+  check('swing curve: matches the measured fit within 0.05 (2.7:1 at 100 bpm, 2:1 at 200, 1.5:1 at 290)', Object.entries(fit).every(([b, r]) => Math.abs(G.swingRatio(+b) - r) < 0.05), Object.keys(fit).map((b) => G.swingRatio(+b)));
+  check('swing curve: held at 3:1 when slow and never under 1:1 when fast', Math.abs(G.swingRatio(40) - 3) < 1e-12 && Math.abs(G.swingRatio(60) - 3) < 1e-12 && Math.abs(G.swingRatio(500) - 1) < 1e-12 && G.swingRatio(400) >= 1, [G.swingRatio(60), G.swingRatio(400), G.swingRatio(500)]);
+  let falls = true; for (let b = 61; b <= 420; b++) if (G.swingRatio(b) > G.swingRatio(b - 1) + 1e-12) falls = false;
+  check('swing curve: falls with tempo, lead under comp under ride', falls && G.swingRatio(200) > G.swingRatio(200, 'comp') && G.swingRatio(200, 'comp') > G.swingRatio(200, 'lead') && G.swingRatio(200, 'lead') > 1, [G.swingRatio(200), G.swingRatio(200, 'comp'), G.swingRatio(200, 'lead')]);
   check("swing amount: the band's 1 is a triplet swing (2:1)", Math.abs(G.ratioOfAmount(1) - 2) < 1e-9, G.ratioOfAmount(1));
   const p0 = G.plan(doc, { bpm: 120, amount: 0 }), base = G.plan({ ...doc, feel: null }, { bpm: 120 });
   check('feel_scale: a 0% plan equals the plan with no feel at all', same(p0.events, base.events), [p0.events.length, base.events.length]);
@@ -136,8 +142,13 @@ const { STYLES, METERS } = mods.styles, { RHYTHMS } = mods.rhythms;
   const share = (bpm) => { const r = G.swingRatio(bpm); return r / (1 + r); };
   const near = (xs, v, tol) => xs.length > 0 && xs.every((x) => Math.abs(x - v) < tol);
   check("band feel off: the jazz ride's swung eighth sits on the triplet (2:1), give or take the players' drift", near(off, 2 / 3, 0.03), off.slice(0, 6));
-  check('band feel on: at 150 bpm the ride swings at the curve (about 2.9:1), exactly, with no random drift', near(on150, share(150), 1e-6), on150.slice(0, 6));
-  check('band feel on: at 240 bpm (the fastest the band plays) it swings less (about 1.9:1)', near(on240, share(240), 1e-6) && share(240) < share(150), [on240.slice(0, 3), share(240)]);
+  check('band feel on: at 150 bpm the ride swings at the curve (about 2.3:1), exactly, with no random drift', near(on150, share(150), 1e-6), on150.slice(0, 6));
+  check('band feel on: at 240 bpm (the fastest the band plays) it swings less (about 1.75:1)', near(on240, share(240), 1e-6) && share(240) < share(150), [on240.slice(0, 3), share(240)]);
+  // the band's curve and the score's are one function: every tempo the band plays and beyond, every role
+  const bandCurve = (bpm, role) => { const x = A.swingCurve ? A.swingCurve(bpm, role) : null; return x; };
+  let agree = !!A.swingCurve, worst = 0;
+  if (agree) for (let b = 40; b <= 400; b++) for (const role of ['ride', 'comp', 'lead']) { const d = Math.abs(bandCurve(b, role) - G.swingRatio(b, role)); worst = Math.max(worst, d); if (d > 1e-12) agree = false; }
+  check("swing curve: the band's swingCurve and the score's swingRatio agree at every tempo from 40 to 400 bpm, every role", agree, { exported: !!A.swingCurve, worst });
   const a = A.arrange(jazzAt(150), { only: 0 }), spb = 0.4;
   const comp = a.events.filter((e) => (e.inst === 'keys' || e.inst === 'gtr') && e.k !== 'damp').map((e) => ((e.t / spb) % 1 + 1) % 1).filter((f) => f > 0.55 && f < 0.95);
   check('band feel on: comping swings less than the ride', comp.length === 0 || comp.some((f) => f < share(150) - 0.01), comp.slice(0, 6));

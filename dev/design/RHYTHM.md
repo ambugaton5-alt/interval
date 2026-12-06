@@ -22,9 +22,10 @@ Plan" (Chris, 5 Dec 2026). Decisions: ADR-049 to ADR-052. Handoff: `dev/project/
 
 ## The rules that come from the research
 
-- Swing is a curve against tempo (Friberg & Sundström): the ride's long-to-short ratio falls from 3.5:1 at 100 bpm to
-  1:1 at 320; comping keeps 75% of it (in the log), a lead 55%. `swingRatio` in groove.js, `swingCurve` in the band:
-  keep them equal.
+- Swing is a curve against tempo (Friberg & Sundström), measured (rhythm slice 1, ADR-056): on the Groove MIDI
+  Dataset's swung recordings the ride's long-to-short ratio falls, in the log, linearly from 2.7:1 at 100 bpm to 1.5:1
+  at 290, held between 1:1 and 3:1 (rhythm-1's 3.5:1 at 100 played a third too swung); comping keeps 75% of it (in
+  the log), a lead 55%. `swingRatio` in groove.js, `swingCurve` in the band: keep them equal (`groove_test`).
 - Humanise means a measured template (Groove MIDI Dataset, `dev/tools/make_feel.py.txt` → `feel.json`), capped at
   100%. Quantised stays a first-class choice. No Gaussian jitter (Senn et al.).
 - Generators aim for the middle of the inverted U (Witek et al.): `analyse()` gives syncopation and density; its sweet
