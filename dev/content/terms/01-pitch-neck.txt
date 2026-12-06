@@ -14,10 +14,10 @@ read[ukulele]: u09
 see: Neck: every note | #/fretboard/map
 practice: Name the note | #/practice/find-note?level=1
 s: Music uses seven letters, A to G, then starts again at A. Most neighbouring letters are two frets apart; B to C and E to F are only one.
-x: Play string 6 from open to fret 12, naming each natural note. E comes back at fret 12.
-x[bass]: Play string 4 from open to fret 12, naming each natural note. E comes back at fret 12.
-x[ukulele]: Play string 3 from open to fret 12, naming each natural note. E comes back at fret 12.
-x[banjo]: Play string 3 from open to fret 12, naming each natural note. G comes back at fret 12.
+x: Play string 6 from open to fret 12, naming each natural note. Whatever it is tuned to, its open note comes back at fret 12.
+x[bass]: Play string 4 from open to fret 12, naming each natural note. Whatever it is tuned to, its open note comes back at fret 12.
+x[ukulele]: Play string 3 from open to fret 12, naming each natural note. Whatever it is tuned to, its open note comes back at fret 12.
+x[banjo]: Play string 3 from open to fret 12, naming each natural note. Whatever it is tuned to, its open note comes back at fret 12.
 
 @ pitch | Pitch
 aka: pitch {!prev:perfect,absolute,exact,relative,concert}; pitches

@@ -2,6 +2,48 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · Trust 2, A1: Practice tells the truth (release `2026-12-05.trust-2`)
+
+The adversarial audit of 5 Dec (roadmap F-057 to F-060, F-067, F-047's words; ADR-056, ADR-057). Chris, 5 Dec: "Yes
+please" to the plan. Nothing here changes how anything sounds or looks; it changes which questions are asked, what
+they say and when they pass.
+
+- **The rule for where a string starts has one owner on the shell.** `gn` (`blocks/16-module.js`) gives every tuning
+  model `lowFret(s)` and `playable(s, f)`; `Pt` and Practice's `model` ask it (Practice kept its own copy).
+- **Find the note.** Level 2 chooses a note and a string together from the pairs that have something to find, and one
+  string means that string's own first octave (the banjo's short string: 5 to 17, so its E is at 14; it asked for an E
+  between 5 and 12 and "I've found them all" with nothing chosen said "Yes. All 0."). A question with nothing to find
+  is never asked (`askable`), and an empty set can never pass. Level 1's "two lowest strings" are the two lowest by
+  pitch (it marked the banjo's short string, its highest). Unison and octave: "a higher string" is higher in pitch.
+- **The hint counts from where the string starts** (`hintText`): banjo string 5, fret 10 is "five up from the open G at
+  fret 5, or down seven from fret 17"; with a capo, from the capo. A guitar with no capo reads as before.
+- **Build.** The line (level 2) can use any string whose first octave holds the root with an octave above it, lower
+  strings first as before (a high-G uke in E major has only its open E string; it said "Nothing to practise").
+  Positions take the strings above the root by pitch (a high-G uke's G and a banjo's short string were left out), start
+  their window at the capo (a banjo's started at 5), and need root to octave rather than five notes on every neck. The
+  roots of "from string 5 or 4" are the lowest two on necks of four or five strings, and the level says which.
+- **Chords by letter.** A triad or seventh target is the notes on the collection's 1st, 3rd, 5th (and 7th) letters,
+  named by quality ("Am7, the minor seventh on A"); a target the collection cannot spell is not offered (no seventh
+  over C major pentatonic, which built C E A D). Hear the degree's "root, third or fifth" are those letters (C major
+  pentatonic offered 1, 3 and 6).
+- **No dead end.** A level with no round in this key says so and offers the nearest key round the circle of fifths
+  that has one ("Try G major"), or says no key has one on this neck.
+- **Words.** A reading written for another instrument says so under its title ("Written for the guitar: the strings and
+  frets it names are a guitar's, not your banjo's"; B11R). The Library counts pages opened, not read. Bass "Root and
+  fifth" (bs02) names standard tuning and what Drop D changes. The note-names card: "Whatever it is tuned to, its open
+  note comes back at fret 12" (it said E for a uke's string 3, which is C). The dominant-pull fact names G7's falling F
+  (a G triad has no F).
+- **Test hooks.** `IVPR3T.gen(id, level, ctx, seed, target)`, `IVPR3T.hint(ctx, s, f)`, `IVPR3T.targets(ctx)`;
+  `makeRound` takes an optional context and seed.
+- **Proof.** `trust2` (new, fast tier and CI's quick set): every audit case at its own address (the banjo round with
+  the clock frozen at 1796440000000 reproduces "Every E on string 5" and "Yes. All 0." on `folio-8`), then a sweep of
+  1,152 contexts (32 tunings, 12 tonics, capo 0, 2, 5) and 44,928 rounds: no empty question, a round in all 1,088
+  contexts with a one-string octave, the hint checks, the chord and degree checks, and a ratchet on empty rounds (3,719
+  before the position fixes, 1,443 after; ceiling 1,450). Content: only bs02's body changed in `content-text.json`, one
+  term and one fact card. Not driven separately: Today and the Library's links (same `open` and `makeRound`). Not done:
+  a real banjo or uke; an open reading is not redrawn when the instrument changes (as before), so its new line updates
+  when it is reopened.
+
 ## 5 Dec 2026 · Desktop pass v2, and Folio's night card without the leather
 
 Chris: "There are some issues with the pc interface, such as text and button crowding in settings. The pc interface

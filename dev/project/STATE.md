@@ -11,7 +11,7 @@ whenever production changes. Last verified: 5 December 2026, release `2026-12-05
    `phase-3.md` (the work in hand), `phase-1.md` (three steps waiting on Chris's phone), `trust.md` (wrong notes
    and lost work from the 4 December product audit: released as `2026-12-04.trust-1`) and `folio.md` (the interface
    overhaul, in preview behind a switch: released as `2026-12-05.folio-1`, waiting on Chris's eyes and devices), and `rhythm.md` (the rhythm engine: one clock for everyone, the rest behind Settings › Rhythm,
-   released as `2026-12-05.rhythm-1`, unheard).
+   released as `2026-12-05.rhythm-1`, unheard). `trust-2.md` is the work in hand: Trust 2's A1 (Practice tells the truth) on branch `trust-2`, not yet merged.
 
 4. **`DECISIONS.md`**: what has been decided since the move to git, and why.
 5. **`../README.md`**: how the build is made, the rules for changing it, the standing design decisions.

@@ -85,7 +85,7 @@ F("ii-v-i", "fact", "ii, V, I is the most common three-chord move in jazz. Learn
 F("hendrix-chord", "fact", "E7♯9 has a major third and, an octave up, what sounds like a minor third on top. The clash is the point. Guitarists call it the Hendrix chord after “Purple Haze”.", "rock blues chords guitar", T("altered-chord"))
 F("picardy", "fact", "Ending a minor-key piece on a major chord has a name: the Picardy third. Composers have done it since the Renaissance, and it still sounds like a window opening.", "classical harmony chords", T("parallel-key"))
 F("pachelbel", "fact", "Pachelbel’s Canon repeats one eight-note bass line from start to finish. The chords it implies have served pop songs ever since.", "classical pop harmony", T("pachelbel"))
-F("dominant-pull", "fact", "The pull of a V chord comes from two notes a half step from where they want to go: the leading tone below the tonic and the fourth above the third.", "harmony chords ear keys", P("hear-chords", "Hear the chords"))
+F("dominant-pull", "fact", "The pull of a V7 chord comes from two notes a half step from home: the leading tone rises to the tonic and the seventh falls to the third. In C, G7 is G B D F: B goes up to C, F down to E. A plain G triad has only the B.", "harmony chords ear keys", P("hear-chords", "Hear the chords"))
 F("guide-tones", "fact", "The third and the seventh say what a chord is. Play only those two through a progression and listeners still hear every change.", "jazz harmony improv chords", P("land", "Land on the chord"))
 F("mayfield", "history", "Curtis Mayfield taught himself guitar tuned to the black keys of a piano, F♯ A♯ C♯ F♯ A♯ F♯, and kept the tuning for his whole career.", "soul funk tuning history guitar")
 

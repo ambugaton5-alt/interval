@@ -1,0 +1,227 @@
+"""Practice tells the truth (Trust 2, A1; 5 Dec 2026). Roadmap F-057 to F-060, F-058's text, ADR-056.
+The cases are the ones the adversarial audit of 5 Dec 2026 reproduced on release 2026-12-05.folio-1, run here at the
+entry a player uses (the exercise's own address) and then swept through Practice's generator:
+  1. Banjo, Open G, C major, Find the note level 2, with the clock frozen at 1796440000000 (the audit's seed): a round
+     asked for every E on string 5, and "I've found them all" with nothing chosen said "Yes. All 0.";
+  2. High-G ukulele, E major, Build level 2: "Nothing to practise here on this instrument yet", though the open E
+     string reaches E5 at fret 12;
+  3. C major pentatonic, Build › Seventh: a "seventh chord" of C D E A (no seventh); the seventh is not offered over
+     a collection with no seventh degree;
+  4. C major pentatonic, Hear the degree level 2 ("the root, the third or the fifth?") offered 1, 3 and 6;
+  5. Banjo, Find the note level 1 ("one of the two lowest strings") marked notes on the short fifth string, the
+     highest; and its explanation counted ten frets from open G for fret 10 (the open G is at fret 5);
+  6. the sweep: every instrument and tuning (32) x 12 tonics x capo 0, 2, 5, every screen level of Find the note,
+     Build (every target), From memory and Play it back: no question with nothing to find, no level withheld where
+     the instrument can play it, and a hint that counts from where each string starts;
+  7. the words: a reading written for another instrument says so (B11R under a banjo), the Library counts pages
+     opened rather than read, the bass Root and fifth names its tuning, the note-names card holds for any tuning, and
+     the dominant's falling note belongs to G7.
+Usage: python3 -I trust2.py.txt <tests dir> <app dir>"""
+import sys, os, json, types
+H = types.ModuleType("harness"); exec(open(os.path.join(sys.argv[1], "harness.py.txt" if os.path.exists(os.path.join(sys.argv[1], "harness.py.txt")) else "harness.py")).read(), H.__dict__)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+ok = True
+def check(name, cond, info=""):
+    global ok
+    print(("  ok   " if cond else "  FAIL ") + name + (f"  {str(info)[:500]}" if info != "" and not cond else ""))
+    ok = ok and bool(cond)
+
+TEXT = "(document.querySelector('.iv-practice')||document.body).innerText"
+FREEZE = "Date.__now = Date.__now || Date.now; Date.now = () => 1796440000000"
+THAW = "Date.__now && (Date.now = Date.__now)"
+BANJO = "{instrument:'banjo', tuning:'banjoOpenG', capo:0, tonic:{letter:0,acc:0}, scale:'major'}"
+
+def go(pg, hash, wait=3000):
+    pg.evaluate(f"location.hash='{hash}'"); pg.wait_for_timeout(wait)
+
+SWEEP = r"""() => {
+  const T = window.IVPR3T;
+  if (!T || !T.gen || !T.hint) return { missing: true };
+  const insts = IntervalInstruments.forModule.instruments();
+  const TONICS = [[0,0],[1,-1],[1,0],[2,-1],[2,0],[3,0],[3,1],[4,0],[5,-1],[5,0],[6,-1],[6,0]];
+  const LV = [['find-note', [1, 2, 3, 4, 5]], ['build', [1, 2, 3, 4, 5, 6]], ['from-memory', [1, 2, 3, 4, 5]], ['play-back', [1, 2, 3, 4, 5]]];
+  const TARGETS = ['scale', 'pent', 'triad', 'seventh'];
+  const out = { contexts: 0, rounds: 0, emptyQ: [], emptyRound: {}, lineOctave: 0, lineWithheld: [], lowWrong: [], hintWrong: [] };
+  const mod = (a, n) => ((a % n) + n) % n;
+  let seed = 1;
+  for (const inst of insts) for (const tun of inst.tunings) for (const capo of [0, 2, 5]) for (const [letter, acc] of TONICS) {
+    const ctx = { instrument: inst.id, tuning: tun, capo, tonic: { letter, acc }, scale: 'major' };
+    out.contexts++;
+    const where = `${tun} capo ${capo} ${'CDEFGAB'[letter]}${acc < 0 ? 'b' : acc > 0 ? '#' : ''}`;
+    for (const [id, lvs] of LV) for (const lv of lvs) for (const target of (id === 'build' ? TARGETS : [null])) {
+      const R = T.gen(id, lv, ctx, seed++, target);
+      if (!R) continue;
+      out.rounds++;
+      const M = R.M, I = M.I, tp = M.K.tonicPc;
+      for (const q of R.qs) {
+        const empty = (q.t === 'set' || q.t === 'one') ? !(q.targets && q.targets.length) : q.t === 'seq' ? !(q.seq && q.seq.length >= 2) : false;
+        if (empty && out.emptyQ.length < 12) out.emptyQ.push(`${where} ${id} ${lv}${target ? ' ' + target : ''}: ${q.prompt}`);
+        if (empty) out.emptyQN = (out.emptyQN || 0) + 1;
+        if (id === 'find-note' && lv === 1 && q.s != null) {
+          const byPitch = Array.from({ length: I.strings }, (_, s) => s).sort((a, b) => M.at(a, M.lo(a)) - M.at(b, M.lo(b)) || a - b);
+          if (!byPitch.slice(0, 2).includes(q.s) && out.lowWrong.length < 6) out.lowWrong.push(`${where}: string ${M.sn(q.s)}`);
+        }
+      }
+      // a one-string octave from the tonic exists if some string has the tonic within its first octave and room above
+      if (id === 'build' && lv === 2 && target === 'scale') {
+        let can = false;
+        for (let s = 0; s < I.strings && !can; s++) for (let f = M.lo(s); f <= M.lo(s) + 11; f++) if (mod(M.at(s, f), 12) === tp && f + 12 <= I.frets) { can = true; break; }
+        if (can) { out.lineOctave++; if (!R.qs.length) out.lineWithheld.push(where); }
+      }
+      if (!R.qs.length) { const k = `${id} ${lv}${target ? ' ' + target : ''}`; out.emptyRound[k] = (out.emptyRound[k] || 0) + 1; }
+    }
+  }
+  // the hint counts from where the string starts, and names the octave where it is
+  const h1 = T.hint({ instrument: 'banjo', tuning: 'banjoOpenG', capo: 0, tonic: { letter: 0, acc: 0 }, scale: 'major' }, 0, 10);
+  const h2 = T.hint({ instrument: 'guitar', tuning: 'standard', capo: 2, tonic: { letter: 0, acc: 0 }, scale: 'major' }, 0, 5);
+  const h3 = T.hint({ instrument: 'guitar', tuning: 'standard', capo: 0, tonic: { letter: 0, acc: 0 }, scale: 'major' }, 0, 7);
+  const h4 = T.hint({ instrument: 'banjo', tuning: 'banjoOpenG', capo: 0, tonic: { letter: 0, acc: 0 }, scale: 'major' }, 0, 17);
+  return Object.assign(out, { h1, h2, h3, h4 });
+}"""
+
+SCALES = r"""() => {
+  const T = window.IVPR3T;
+  if (!T || !T.gen) return { missing: true };
+  const ctx = (scale, letter = 0) => ({ instrument: 'guitar', tuning: 'standard', capo: 0, tonic: { letter, acc: 0 }, scale });
+  const r = {};
+  // the seventh is offered only where the collection has a seventh degree, and is spelt from it
+  r.offerMajPent = T.targets(ctx('majorPentatonic'));
+  r.offerMinPent = T.targets(ctx('minorPentatonic', 5));
+  r.offerMajor = T.targets(ctx('major'));
+  const am7 = T.gen('build', 2, ctx('minorPentatonic', 5), 7, 'seventh');
+  r.am7 = am7 && am7.qs.length ? [am7.qs[0].prompt, [...new Set(am7.qs[0].seq.map((x) => x.midi % 12))].sort((a, b) => a - b)] : null;
+  const c7 = T.gen('build', 2, ctx('major'), 7, 'seventh');
+  r.cmaj7 = c7 && c7.qs.length ? [c7.qs[0].prompt, [...new Set(c7.qs[0].seq.map((x) => x.midi % 12))].sort((a, b) => a - b)] : null;
+  const mx = T.gen('build', 2, ctx('mixolydian', 4), 7, 'seventh');   // G Mixolydian
+  r.g7 = mx && mx.qs.length ? mx.qs[0].prompt : null;
+  // root, third or fifth: the choices are 1, 3 and 5 in every scale, five notes or seven
+  r.deg = {};
+  for (const sc of ['major', 'minor', 'majorPentatonic', 'minorPentatonic', 'locrian']) {
+    const R = T.gen('hear-degree', 2, ctx(sc), 3, null);
+    r.deg[sc] = R && R.qs.length ? R.qs[0].choices.map((c) => c.label) : null;
+  }
+  return r;
+}"""
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME)
+    ctx = H.phone(b, app); pg = ctx.new_page(); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    pg.goto(H.BASE + "index.html#/practice", wait_until="load"); pg.wait_for_timeout(4000)
+
+    # 1. banjo, Find the note level 2, the audit's frozen clock: every set round has something to find, and an empty
+    #    answer is never a pass
+    pg.evaluate(f"window.interval.context.set({BANJO})"); pg.wait_for_timeout(300)
+    pg.evaluate(FREEZE)
+    go(pg, "#/practice/find-note?level=2", 3500)
+    pg.evaluate(THAW)
+    seen, passes, prompts = 0, [], []
+    for i in range(8):
+        btn = pg.query_selector('[data-k="pr-done"]')
+        if not btn:
+            break
+        prompts.append(pg.evaluate("(document.querySelector('.iv-pr-prompt')||{}).textContent||''"))
+        btn.click(); pg.wait_for_timeout(250)
+        fb = pg.evaluate("(document.querySelector('.iv-pr-fb')||{}).textContent||''")
+        seen += 1
+        if fb.startswith("Yes"):
+            passes.append((prompts[-1], fb))
+        nx = pg.query_selector('[data-k="pr-next"]')
+        if not nx:
+            break
+        nx.click(); pg.wait_for_timeout(250)
+    check("banjo, Find the note 2 (frozen clock): eight questions drawn", seen == 8, {"seen": seen, "text": pg.evaluate(TEXT)[:300]})
+    check("an empty answer never passes (it said 'Yes. All 0.')", not passes, passes[:3])
+
+    # 2. high-G ukulele, E major, Build level 2: a round, not "Nothing to practise here"
+    pg.evaluate("window.interval.context.set({instrument:'ukulele', tuning:'ukuleleHighG', capo:0, tonic:{letter:2,acc:0}, scale:'major'})"); pg.wait_for_timeout(300)
+    go(pg, "#/practice/build?level=2&target=scale")
+    t = pg.evaluate(TEXT)
+    check("high-G uke, E major, Build 2: a round on a string that has the octave", "Nothing to practise" not in t and "to the octave" in t, t[:400])
+
+    # 3. C major pentatonic: Build does not offer a seventh it cannot spell
+    pg.evaluate("window.interval.context.set({instrument:'guitar', tuning:'standard', capo:0, tonic:{letter:0,acc:0}, scale:'majorPentatonic'})"); pg.wait_for_timeout(300)
+    go(pg, "#/practice/build?level=2&target=seventh")
+    t = pg.evaluate(TEXT)
+    check("C major pentatonic, Build › Seventh: no seventh chord of C D E A", "seventh chord" not in t, t[:400])
+
+    # 4. C major pentatonic, Hear the degree 2: the choices are 1, 3 and 5
+    go(pg, "#/practice/hear-degree?level=2", 3500)
+    labels = pg.evaluate("[...document.querySelectorAll('.iv-pr-choices button')].map(b=>b.textContent.trim())")
+    check("C major pentatonic, Hear the degree 2: root, third or fifth are 1, 3, 5", sorted(labels) == ["1", "3", "5"], labels)
+
+    # 5. banjo, Find the note level 1: the two lowest strings by pitch (4 and 3), never the short fifth
+    pg.evaluate(f"window.interval.context.set({BANJO})"); pg.wait_for_timeout(300)
+    strs = []
+    for k in range(3):
+        go(pg, f"#/practice/find-note?level=1&x={k}", 2500)
+        for i in range(8):
+            pr = pg.evaluate("(document.querySelector('.iv-pr-prompt')||{}).textContent||''")
+            strs.append(pr)
+            nb = pg.query_selector('[data-k^="pr-note-"]')   # any answer will do: the prompts are what is checked
+            if not nb:
+                break
+            nb.click(); pg.wait_for_timeout(150)
+            nx = pg.query_selector('[data-k="pr-next"]')
+            if not nx:
+                break
+            nx.click(); pg.wait_for_timeout(150)
+    on5 = [x for x in strs if "String 5" in x]
+    check("banjo, Find the note 1: no note marked on the short fifth string", strs and not on5, on5[:3])
+
+    # 6. the sweep through the generator
+    r = pg.evaluate(SWEEP)
+    if r.get("missing"):
+        check("the generator can be driven for a given context (IVPR3T.gen, IVPR3T.hint)", False, "missing")
+    else:
+        print(f"       {r['contexts']} contexts, {r['rounds']} rounds")
+        check("no question with nothing to find, in any context", not r["emptyQ"], {"n": r.get("emptyQN"), "first": r["emptyQ"]})
+        check(f"Build 2: every one of {r['lineOctave']} contexts with a one-string octave gets a round", not r["lineWithheld"], {"n": len(r["lineWithheld"]), "first": r["lineWithheld"][:6]})
+        check("Find the note 1: the marked note is on one of the two lowest strings by pitch", not r["lowWrong"], r["lowWrong"])
+        print("       levels with no round anywhere in the sweep:", json.dumps(r["emptyRound"]))
+        # A ratchet, like budget_bytes: rounds that came up empty across the sweep. 3,719 before trust 2's position
+        # fixes; 1,443 after (256 of them Build 2 where no string has an octave above the capo, e.g. a 15-fret uke at
+        # capo 5). The rest are keys with no four-fret position from a low-string root; the page offers the nearest
+        # key that has one. Lower EMPTY_CEILING when a fix removes more; never raise it to get a pass.
+        EMPTY_CEILING = 1450
+        total = sum(r["emptyRound"].values())
+        check(f"rounds with nothing in them across the sweep: {total}, at most {EMPTY_CEILING}", total <= EMPTY_CEILING, r["emptyRound"])
+        check("banjo, string 5, fret 10: counts five frets up from the open G at fret 5", "5 frets" in r["h1"] and "open G" in r["h1"] and "10 frets" not in r["h1"], r["h1"])
+        check("guitar, capo 2, string 6, fret 5: counts three frets from the capo", "3 frets" in r["h2"] and "capo" in r["h2"], r["h2"])
+        check("guitar, no capo, string 6, fret 7: as before (seven up from open E, or five down from 12)", "7 frets" in r["h3"] and "open E" in r["h3"] and "5 from fret 12" in r["h3"], r["h3"])
+        check("banjo, string 5, fret 17: the short string's octave is fret 17", "17" in r["h4"] and "octave" in r["h4"], r["h4"])
+    s = pg.evaluate(SCALES)
+    if not s.get("missing"):
+        check("C major pentatonic: Build offers no seventh", "seventh" not in s["offerMajPent"], s["offerMajPent"])
+        check("A minor pentatonic: Build offers the seventh (A C E G)", "seventh" in s["offerMinPent"], s["offerMinPent"])
+        check("C major: Build offers all four", s["offerMajor"] == ["scale", "pent", "triad", "seventh"], s["offerMajor"])
+        check("A minor pentatonic › Seventh: Am7, A C E G", s["am7"] and "Am7" in s["am7"][0] and s["am7"][1] == [0, 4, 7, 9], s["am7"])
+        check("C major › Seventh: Cmaj7, C E G B", s["cmaj7"] and "Cmaj7" in s["cmaj7"][0] and s["cmaj7"][1] == [0, 4, 7, 11], s["cmaj7"])
+        check("G Mixolydian › Seventh: G7, the dominant seventh", s["g7"] and s["g7"].startswith("G7, the dominant seventh"), s["g7"])
+        bad = {k: v for k, v in s["deg"].items() if sorted(x.strip("♭♯") for x in (v or [])) != ["1", "3", "5"]}
+        check("Hear the degree 2: the root, the third and the fifth (1, 3, 5, flattened where the scale has them) in major, minor, both pentatonics and Locrian", not bad, bad)
+
+    # 7. the words agree with the instrument in hand (F-067) and a visit is called a visit (F-047)
+    pg.evaluate(f"window.interval.context.set({BANJO})"); pg.wait_for_timeout(300)
+    go(pg, "#/library/B11R", 3500)
+    t = pg.evaluate("(document.querySelector('.iv-article-head')||{}).innerText||''")
+    check("B11R (strings 6 and 5) with a banjo in hand says it is written for the guitar", "Written for the guitar" in t and "banjo" in t, t[:300])
+    pg.evaluate("window.interval.context.set({instrument:'guitar', tuning:'standard'})"); pg.wait_for_timeout(300)
+    go(pg, "#/library", 1500)   # an open reading is not redrawn when the instrument changes (nor is its body): reopen it
+    go(pg, "#/library/B11R", 3000)
+    t = pg.evaluate("(document.querySelector('.iv-article-head')||{}).innerText||''")
+    check("and says nothing of the kind with a guitar", "Written for" not in t, t[:300])
+    go(pg, "#/library?tab=lessons", 3000)
+    counts = pg.evaluate("[...document.querySelectorAll('.iv-s3-count')].map(e=>e.textContent)")
+    check("the Library counts lessons opened, not read", counts and all(c.endswith("opened") for c in counts), counts[:4])
+    c = pg.evaluate("""async () => { const j = await (await fetch('content-text.json?t2')).json(), t = await (await fetch('terms.json?t2')).text(), f = await (await fetch('facts.json?t2')).text();
+      const k = f.indexOf('dominant-pull'); return { bs02: JSON.stringify(j.bodies.bs02), terms: t, dom: f.slice(k, k + 400) }; }""")
+    check("bass Root and fifth names standard tuning and says what Drop D changes", "standard tuning, E A D G" in c["bs02"] and "Drop D" in c["bs02"], "")
+    check("note names: 'E comes back at fret 12' is gone (a uke's string 3 is C, Drop D's string 6 is D)", "E comes back at fret 12" not in c["terms"] and "G comes back at fret 12" not in c["terms"] and "its open note comes back at fret 12" in c["terms"], "")
+    check("the dominant's pull: the falling note belongs to G7, not to G B D", "G7 is G B D F" in c["dom"] and "V triad, G B D, has" not in c["dom"], c["dom"][:200])
+    check("no page errors", not errs, errs[:3])
+    b.close()
+
+print("TRUST2", "PASS" if ok else "FAIL")
+sys.exit(0 if ok else 1)

@@ -506,7 +506,7 @@ window.IVLX = function (h) {
       return l("section", { class: `iv-s3-path${lead ? " is-lead" : ""}`, "aria-labelledby": `s3p-${c.id}` },
         l("header", { class: "iv-s3-path-h" },
           l("h2", { class: "iv-h", id: `s3p-${c.id}` }, c.title),
-          l("span", { class: "iv-s3-count" }, `${v} of ${n}`),
+          l("span", { class: "iv-s3-count" }, `${v} of ${n} opened`),   // trust 2 (F-047): a visit is a visit
           l("span", { class: "iv-s3-meter", role: "progressbar", "aria-label": `${c.title}: ${v} of ${n} opened`, "aria-valuemin": 0, "aria-valuemax": n, "aria-valuenow": v }, l("i", { style: `width:${pc}%` }))),
         l("a", { class: "iv-s3-key iv-s3-next", href: `#/library/${go.id}`, "data-k": `lib-go-${c.id}` },
           l("span", { class: "iv-kicker" }, `${state}${go.minutes ? ` · ${go.minutes} min` : ""}`),
@@ -562,7 +562,7 @@ window.IVLX = function (h) {
             l("span", { class: "iv-s3-tile-i", "aria-hidden": "true" }, Be(TOPIC_ICON[t] || "read")),
             l("strong", null, t),
             l("span", { class: "iv-s3-tile-d" }, this.lxTopicNote(t)),
-            l("span", { class: "iv-s3-tile-f" }, l("span", null, `${a.length} pages`), read ? l("span", { class: "iv-s3-tile-r" }, `${read} read`) : null),
+            l("span", { class: "iv-s3-tile-f" }, l("span", null, `${a.length} pages`), read ? l("span", { class: "iv-s3-tile-r" }, `${read} opened`) : null),
             l("span", { class: "iv-s3-meter", "aria-hidden": "true" }, l("i", { style: `width:${Math.round((read / a.length) * 100)}%` }))));
         })));
     },
@@ -577,7 +577,7 @@ window.IVLX = function (h) {
       return l("section", { class: "iv-s3-topic", "aria-labelledby": "s3-topic-h" },
         l("header", { class: "iv-s3-topic-h" },
           wide() ? null : W({ k: "lib-topics", label: "Topics", icon: "back", kind: "is-quiet is-small", href: "#/library?tab=reference" }),
-          l("h2", { class: "iv-h", id: "s3-topic-h", tabindex: "-1" }, t, l("span", null, read ? `${read} of ${a.length} read` : `${a.length} pages`)),
+          l("h2", { class: "iv-h", id: "s3-topic-h", tabindex: "-1" }, t, l("span", null, read ? `${read} of ${a.length} opened` : `${a.length} pages`)),
           this.lxTopicNote(t) ? l("p", { class: "iv-lx-topic-d" }, this.lxTopicNote(t)) : null),
         l("ul", { class: "iv-lx-list iv-s3-list" }, a.map((r) => this.lxCard(r))),
         g.length > 1 ? l("a", { class: "iv-s3-key iv-s3-nexttopic", href: `#/library?topic=${this.lxSlug(nx)}`, "data-k": "lib-topic-next" },
