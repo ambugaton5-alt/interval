@@ -233,8 +233,9 @@ for i, p in enumerate(parts):
 for o in glob.glob(f'{APP}/inst/strings-*.mp3'):
     if os.path.basename(o) not in [f['file'] for f in files]:
         os.remove(o)
-# a section lets go of a note over about half a second (the old set's 0.45 to 0.3 s cut the folk ground's chords short)
-meta = {'format': std['format'], 'version': std['version'], 'name': 'strings', 'mark': MARK, 'sr': SR, 'channels': CH, 'rel': [0.7, 0.45],
+# a section lets go over a little under half a second (0.7 s rang sour into the next chord in round three; the old
+# set's 0.45 to 0.3 s was cut short)
+meta = {'format': std['format'], 'version': std['version'], 'name': 'strings', 'mark': MARK, 'sr': SR, 'channels': CH, 'rel': [0.5, 0.35],
         'layers': 2, 'arts': ['sus', 'spic', 'pizz', 'trem'], 'parts': files, 'license': 'CC0-1.0',
         'attribution': 'Versilian Studios Chamber Orchestra 2 Community Edition (VSCO-2-CE) violin, viola and cello sections, CC0: sustained (with vibrato), spiccato, pizzicato and tremolo, two dynamics, two takes of each short note.',
         'source': 'https://github.com/sgossner/VSCO-2-CE', 'zones': zones}

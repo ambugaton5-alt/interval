@@ -2370,8 +2370,11 @@ function arrange(song, opts = {}) {
       // in a high-gain band the section digs in to be heard (Power Metal, chosen by Chris at this level); the guitar's
       // sound names the genre, so this holds with the guitar muted too
       // and in an acoustic band it plays under the guitar, not over it (Chris, the folk ground: "a little too loud")
-      const bowLift = !bowed ? 1 : band.gtr.voice === 'heavy' ? 1.25 : band.gtr.voice === 'acoustic' || band.gtr.voice === 'nylon' ? 0.5 : 1;
-      const note = (t, n, v, len) => { const on = { t, inst: 'keys', k: 'on', n, v: Math.min(1, v * bowLift) }; if (kArt) { on.art = kArt; if (kAtk) on.atk = kAtk; if (kAtk <= 0.03 && kArt !== 'spic' && kArt !== 'pizz') on.sk = 1; } push(on); const off = { t: t + len, inst: 'keys', k: 'off', n }; push(off); return off; };
+      // (a level, `g`, not a harder bow: the bow's dynamic is the section's, `lv`, so a chord never flips between the
+      // soft and the loud recording on a whim of velocity; Chris, round three: "the dynamics still feel stilted")
+      const bowG = !bowed ? 1 : band.gtr.voice === 'heavy' ? 1.35 : band.gtr.voice === 'acoustic' || band.gtr.voice === 'nylon' ? 0.4 : 1;
+      const bowLv = bar.energy <= 2 ? 0.4 : 0.9;
+      const note = (t, n, v, len) => { const on = { t, inst: 'keys', k: 'on', n, v: Math.min(1, v) }; if (kArt) { on.art = kArt; on.lv = bowLv; if (bowG !== 1) on.g = bowG; if (kAtk) on.atk = kAtk; if (kAtk <= 0.03 && kArt !== 'spic' && kArt !== 'pizz') on.sk = 1; } push(on); const off = { t: t + len, inst: 'keys', k: 'off', n }; push(off); return off; };
       const sUp = bowed && !!next && next.si !== bar.si && next.energy > bar.energy && next.energy >= 4;
       const piano = keysVoice === 'piano' || keysVoice === 'ep' || !!(SYNTHS[keysVoice] && SYNTHS[keysVoice][2]);
       const O = kRole === 'organ' ? ORGANIST[keysVoice] : null;
@@ -2421,8 +2424,8 @@ function arrange(song, opts = {}) {
           const v = (0.5 + bar.energy * 0.06) * f.vel(1) * (trem ? 1.12 : 1);
           const held = new Map();
           const sm = smearTop(voicing);
-          // a section changes bow under the next chord (0.13 s of overlap) rather than stopping on the barline
-          const tail = bowed ? 0.13 : 0.03;
+          // a held chord lets go as the next arrives (the 0.13 s overlap of round three soured the changes)
+          const tail = 0.03;
           voicing.forEach((n, i) => {
             const prev = sustains && !trem ? padHeld.get(n) : null;
             if (prev && Math.abs(prev.t - (segT + tail)) < 0.08) { prev.t = segEnd + tail; held.set(n, prev); return; }

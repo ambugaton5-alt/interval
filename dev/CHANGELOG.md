@@ -21,6 +21,9 @@ Round two: B on all four votes, with Disco still "delayed behind the rest of the
 loud" with notes cut short. Round three: a bowed note on the beat starts where the bow has spoken (`sk` in the set),
 bow changes overlap the next chord, re-bowed notes overlap instead of cutting, longer releases, and the section at half
 velocity under an acoustic guitar.
+Round three: Disco B ("sour overlap", "dynamics still feel stilted"), Power Metal and the ground back to A (the ground
+"still needs to be lower"). Round four: no overlap and shorter releases again, one recorded dynamic per section (a
+chord no longer flips between the soft and loud recordings), and the mix lift as a level, not a bow.
 ## 6 Dec 2026 · Practice next v1, part 3: Play along, and a CAGED trainer planned (release `2026-12-06.practice-2`)
 
 Chris: "Make changes, tweaks, and refinements, and start the next phase, focusing on scale shape play along (could you

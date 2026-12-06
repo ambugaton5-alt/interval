@@ -31,6 +31,8 @@ The engine (`blocks/08`): `playInst` keeps the zones of the articulation a note 
 
 The arranger (`blocks/09`, the keys part, `bowed` when the keys voice is strings), one line choosing per segment:
 
+- every bowed note: the section's recorded dynamic (`lv`: soft at energy 1-2, full above), a mix level (`g`), and a
+  quick-start sus or trem note begins where the bow has spoken (`sk`).
 - pad: sus, starting in 30 ms, except a slow song's (under 80 bpm) quiet pad, which eases in over 0.12 s (0.06 s at
   energy 3 and up); the bar before a section of energy 4 or more
   that is louder than this one is trem (no ties into or out of it); a loud (4+), straight (swing under 0.1), quick
@@ -52,6 +54,14 @@ The arranger (`blocks/09`, the keys part, `bowed` when the keys voice is strings
    0.13 s, a re-bowed note releases over 250 ms (the engine ignores an off within 0.2 s of a bowed note's start: the
    overlap's), the set releases over 0.7 to 0.45 s; strings in a band whose guitar is acoustic or nylon play at half
    velocity. Strings alone against today's: Disco -2.7, Power Metal +0.9, the ground -4.7 dB; bands -0.1, 0.0, -1.2.
+   Round three (6 Dec): Disco B and B ("some sour overlap on the sustained chords. The dynamics still feel stilted as
+   well, cutting out at strange times"), Power Metal A and A, the ground A and A ("Still needs to be lower in the
+   mix"). Round four: no bow-change overlap (pad notes end 30 ms past the change again) and releases of 0.5 to 0.35 s
+   (round three's 0.13 s overlap and 0.7 s releases rang the old chord into the new); the off guard back to 50 ms; the
+   recorded dynamic is the section's (`lv` 0.4 at energy 1-2, 0.9 above), so a chord no longer flips between the soft
+   and the loud recording (26 dB and a different tone apart) on small velocity changes; the mix lift is a level (`g`:
+   1.35 in a high-gain band, 0.4 under an acoustic or nylon guitar), not velocity. Strings alone against today's:
+   Disco -1.1, Power Metal -0.1, the ground -6.5 dB; bands +0.1, 0.0, -1.4 LUFS.
 2. The styles that play strings (Disco, Power Metal, the folk ground; four more have them off) only ever ask for a
    pad. A string part of their own (a section line, countermelodies, falls and runs) would use the set properly.
 3. The partner's Strings (partner.js) still plays its own patch; it could play this set.
