@@ -29,6 +29,8 @@ the leathery dark textures."
   dyed card (Jam's chord cards above all) that mottle read as leather. Folio's raised surfaces by night now take a
   tooth of fine grain and fibres with nothing coarser than 12 texels (`paper/folio/card-night.webp`,
   `dev/render/folio_card_night.py.txt`): 1.3% of its texture is coarse, against 33%.
+- No new specificity bumps (`cascade_gate`): the frame points the Fretboard's existing width rules at `--iv-frame`
+  instead of overriding them.
 - Proof: `desktop` (new checks), `lit_same` against main, `budget_bytes`, `smoke`, `folio`, `stand`, `terms`,
   `nav_grammar`; `IV_FOLIO=1` smoke, marker_states, press.
 

@@ -2,8 +2,8 @@
 /* desktop pass v1 (dev/patches/99zj_desktop.py) */
 @media (min-width:1100px){
   /* one centred column for every Fretboard tab */
-  .iv .iv-place-fretboard .iv-udf > .udf:not(#dk), .iv .iv-place-fretboard .iv-page.iv-tools:not(#dk){max-width:1800px;margin-inline:auto;width:100%;box-sizing:border-box}
-  .iv .iv-place-fretboard .iv-fb-bar > .iv-row:not(#dk){max-width:1772px;margin-inline:auto}
+  .iv .iv-place-fretboard .iv-udf > .udf:not(#dk), .iv .iv-place-fretboard .iv-page.iv-tools:not(#dk){max-width:var(--iv-frame,1800px);margin-inline:auto;width:100%;box-sizing:border-box}
+  .iv .iv-place-fretboard .iv-fb-bar > .iv-row:not(#dk){max-width:calc(var(--iv-frame,1800px) - 28px);margin-inline:auto}
   .iv .iv-place-fretboard .iv-tool:not(#dk){max-width:none}
   .iv .iv-place-fretboard .iv-tool .iv-tool-lead:not(#dk), .iv .iv-place-fretboard .udf-q:not(#dk){max-width:none}
   /* the neck's panel: two columns at every desktop width (the component's sidebar is off inside the app) */
@@ -31,27 +31,27 @@
   .iv{--iv-frame:1440px}
   :root, .iv:not([data-text="large"]){--iv-t-xs:12px;--iv-t-s:13.5px}
   /* one frame for every place, the title bar aligned to it */
-  .iv .iv-page:not(#dk):not(#d2), .iv .iv-lx:not(#dk):not(#d2), .iv .iv-place-fretboard .iv-udf > .udf:not(#dk):not(#d2){max-width:var(--iv-frame);margin-inline:auto;padding-inline:28px;box-sizing:border-box;width:100%}
-  .iv .iv-place-fretboard .iv-fb-bar > .iv-row:not(#dk):not(#d2), .iv .iv-fb-subwrap:not(#x):not(#d2){max-width:var(--iv-frame);padding-inline:28px}
-  .iv .iv-bar:not(#dk):not(#d2){padding-inline:max(28px, calc((100% - var(--iv-frame)) / 2 + 28px))}
+  .iv .iv-page, .iv .iv-lx, .iv .iv-place-fretboard .iv-udf > .udf{max-width:var(--iv-frame);margin-inline:auto;padding-inline:28px;box-sizing:border-box;width:100%}
+  .iv .iv-place-fretboard .iv-fb-bar > .iv-row, .iv .iv-fb-subwrap{max-width:var(--iv-frame);padding-inline:28px}
+  .iv .iv-bar{padding-inline:max(28px, calc((100% - var(--iv-frame)) / 2 + 28px))}
   /* reading lines stay readable however wide the frame */
-  .iv .iv-main :is(p, .iv-note, .iv-s3-next-s):not(#dk){max-width:72ch}
+  .iv .iv-main :is(p, .iv-note, .iv-s3-next-s){max-width:72ch}
   /* Settings: a sheet wide enough for its widest control, notes at a reading measure */
-  .iv-sheet:not(#dk){width:clamp(480px, 40vw, 600px)}
-  .iv-sheet .iv-note:not(#dk){max-width:60ch}
-  .iv-sheet .iv-sheet-sec h3:not(#dk){margin:22px 0 4px}
-  .iv-sheet .iv-sheet-sec:not(#dk){padding-bottom:22px}
-  .iv-sheet .iv-field:not(#dk){margin:18px 0 0}
-  .iv-sheet .iv-note:not(#dk){margin:10px 0 0}
-  .iv-sheet .iv-field + .iv-note:not(#dk), .iv-sheet .iv-grid2 + .iv-note:not(#dk){margin-top:10px}
+  .iv-sheet{width:clamp(480px, 40vw, 600px)}
+  .iv-sheet .iv-note{max-width:60ch}
+  .iv-sheet .iv-sheet-sec h3{margin:22px 0 4px}
+  .iv-sheet .iv-sheet-sec{padding-bottom:22px}
+  .iv-sheet .iv-field{margin:18px 0 0}
+  .iv-sheet .iv-note{margin:10px 0 0}
+  .iv-sheet .iv-field + .iv-note, .iv-sheet .iv-grid2 + .iv-note{margin-top:10px}
   /* the legend's term keys are targets, not inline words: 24 px tall at least */
-  .iv .iv-mk.iv-term:not(#dk){display:inline-flex;align-items:center;min-height:24px}
+  .iv .iv-mk.iv-term{display:inline-flex;align-items:center;min-height:24px}
   /* the box tabs: apart, their fret captions at the scale's smallest size */
-  .iv .iv-at .iv-at-scroll:not(#dk){gap:8px}
-  .iv .iv-at .iv-at-bar:not(#dk){gap:8px}
-  .iv .iv-at .iv-at-tab small:not(#dk){font-size:var(--iv-t-xs)}
+  .iv .iv-at .iv-at-scroll{gap:8px}
+  .iv .iv-at .iv-at-bar{gap:8px}
+  .iv .iv-at .iv-at-tab small{font-size:var(--iv-t-xs)}
   /* the hand-on links under a lesson (See, Read, Practice) are targets too */
-  .iv .iv-ho-i:not(#dk){min-height:28px;align-items:center}
+  .iv .iv-ho-i{min-height:28px;align-items:center}
   /* the rail's Settings key sits inside the rail */
-  .iv .iv-rail-foot .iv-navitem:not(#x):not(#dk){box-sizing:border-box;width:auto;margin:0 8px}
+  .iv .iv-rail-foot .iv-navitem{box-sizing:border-box;width:auto;margin:0 8px}
 }

@@ -1,6 +1,6 @@
 
 /* iv-fbnav v1: the views of the current tab, in one row at the top of the page */
-.iv-fb-subwrap:not(#x){order:-1;width:100%;max-width:1800px;margin-inline:auto;box-sizing:border-box;padding:12px var(--iv-pad) 2px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
+.iv-fb-subwrap:not(#x){order:-1;width:100%;max-width:var(--iv-frame,1800px);margin-inline:auto;box-sizing:border-box;padding:12px var(--iv-pad) 2px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
 .iv-fb-sublink{font-size:var(--iv-t-k);white-space:nowrap}
 .iv-fb-subwrap:empty:not(#x){display:none}
 .iv-fb-sub{min-width:0}
