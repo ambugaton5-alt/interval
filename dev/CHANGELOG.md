@@ -2,6 +2,17 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · Bulb v2: the frosted bulb warms its neighbours (Folio, branch `jam-legible`)
+
+Photoreal plan step 2, "Light reaching neighbours". The lamp under a sounding card hangs as high as the card is lifted
+(the lit layer's lift, about 14 units at its swell), above its neighbours' faces, so it lights them, as the path-traced
+frosted bulb does. The OVER layer (colour dodge, drawn every frame already: no new pass, no extra copy) now lets a
+neighbour's printed face take 0.3 of the light (was 0.09) up to 0.24 (was 0.06, "light never repaints another marker");
+dodge scales face and label together, so a neighbour's label keeps its contrast. Under `LIVE` only (page: two `#ifdef`s
+in OVER). R0 neighbour faces: root-night ΔE 21.7 to 11.1, stencil-night 18.7 to 11.4, cream-night 9.1 to 5.2; day
+unchanged. Side by side with the reference: `dev/render/truth/bulb-2026-12-06/neighbours.png`. Proof: `folio`, `edge_aa`,
+`smoke`, `budget_bytes`; `marker_states`, `even_light`, `press` with Folio on; `lit_same` against r-10, every hash equal.
+
 ## 6 Dec 2026 · Night ambient v2 (Folio, release `2026-12-06.r-10`)
 
 Chris, on r-9: "Can we very slightly soften and brighten the night ambient light some more". By night the room is 0.25

@@ -394,7 +394,11 @@ vec3 v = vec3(-q, hl - TH * m);
 float r2 = dot(v, v) + RE * RE * 0.35;
 vec3 l = v / sqrt(r2);
 float E = phi * clamp(dot(n, l), 0.0, 1.0) / r2;
+#ifdef LIVE
+float face = mix(0.5, 0.3, m);
+#else
 float face = mix(0.5, 0.09, m);
+#endif
 float edge = m * rim * 1.4;
 acc += u_C[j] * (E * (face + edge) + ggx(n, l, mix(0.34, 0.40, m), mix(0.045, 0.040, m)) * E * (1.0 - 0.7 * m));
 }
@@ -423,7 +427,11 @@ return;
 }
 vec3 E = acc * obj * 0.9 * mix(0.7, 1.0, u_onight);
 vec3 col = 1.0 - pow(1.0 + E, vec3(-1.0 / 2.2));
+#ifdef LIVE
+float cap = mix(0.8, 0.24, m * (1.0 - rim));
+#else
 float cap = mix(0.8, 0.06, m * (1.0 - rim));
+#endif
 col = min(col, vec3(cap));
 float fv = 1.0 - exp(-FOCUS * foc);
 float hiC = max(1e-3, max(focC.r, max(focC.g, focC.b)));
