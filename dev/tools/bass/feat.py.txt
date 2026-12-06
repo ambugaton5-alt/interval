@@ -1,0 +1,53 @@
+"""bass bench, step 3 (bass rigs v1, 5 Dec 2026): what can be measured of a bass render.
+
+    python3 -I feat.py.txt <a.wav> [<b.wav> ...] [--json]
+
+Per file: loudness (BS.1770 K-weighted, ungated, LUFS), the level of each octave band relative to the whole (dB:
+40-80 bottom, 80-160 weight, 160-320 mud, 320-640 box, 640-1.25k attack, 1.25-2.5k clank, 2.5-5k snap, 5-10k string
+noise), the low band's swing (40-160 Hz in 100 ms windows: the 90th percentile minus the median of the sounding ones,
+dB: how even the bottom is) and the crest factor (peak over RMS, dB: how much of the pluck is left)."""
+import sys, json, wave, numpy as np
+from scipy.signal import butter, sosfilt, lfilter
+
+BANDS = [(40, 80), (80, 160), (160, 320), (320, 640), (640, 1250), (1250, 2500), (2500, 5000), (5000, 10000)]
+NAMES = ['bottom', 'weight', 'mud', 'box', 'attack', 'clank', 'snap', 'noise']
+
+
+def read(p):
+    w = wave.open(p); n = w.getnframes(); sr = w.getframerate(); ch = w.getnchannels()
+    x = np.frombuffer(w.readframes(n), np.int16).astype(np.float64).reshape(-1, ch) / 32768.0
+    return x.mean(axis=1), sr
+
+
+def kweight(x, sr):
+    # BS.1770 pre-filter (shelf) and RLB high-pass, at 48 kHz coefficients
+    b1, a1 = [1.53512485958697, -2.69169618940638, 1.19839281085285], [1.0, -1.69065929318241, 0.73248077421585]
+    b2, a2 = [1.0, -2.0, 1.0], [1.0, -1.99004745483398, 0.99007225036621]
+    return lfilter(b2, a2, lfilter(b1, a1, x))
+
+
+def feats(p):
+    x, sr = read(p)
+    k = kweight(x, sr)
+    lufs = -0.691 + 10 * np.log10(np.mean(k * k) + 1e-20)
+    tot = np.mean(x * x) + 1e-20
+    out = {'file': p.split('/')[-1], 'lufs': round(lufs, 2)}
+    for (lo, hi), nm in zip(BANDS, NAMES):
+        y = sosfilt(butter(4, [lo, hi], 'bandpass', fs=sr, output='sos'), x)
+        out[nm] = round(10 * np.log10(np.mean(y * y) / tot + 1e-20), 1)
+    lb = sosfilt(butter(4, [40, 160], 'bandpass', fs=sr, output='sos'), x)
+    w = int(0.1 * sr); lv = np.array([10 * np.log10(np.mean(lb[i:i + w] ** 2) + 1e-20) for i in range(0, len(lb) - w, w)])
+    lv = lv[lv > lv.max() - 30]
+    out['lowSwing'] = round(float(np.percentile(lv, 90) - np.median(lv)), 1)
+    out['crest'] = round(20 * np.log10(np.max(np.abs(x)) / np.sqrt(np.mean(x * x))), 1)
+    return out
+
+
+rows = [feats(p) for p in sys.argv[1:] if not p.startswith('--')]
+if '--json' in sys.argv:
+    print(json.dumps(rows))
+else:
+    keys = ['lufs'] + NAMES + ['lowSwing', 'crest']
+    print('file'.ljust(28) + ''.join(k.rjust(9) for k in keys))
+    for r in rows:
+        print(r['file'][:27].ljust(28) + ''.join(str(r[k]).rjust(9) for k in keys))

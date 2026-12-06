@@ -1514,17 +1514,21 @@ function ensureTurns() {
     // hold an older copy.)
     const mo = new Promise((res) => { if (window.IntervalMoments) return res(); const sc = document.createElement('script'); sc.src = new URL('moments.js?v=2', document.baseURI).href; sc.onload = sc.onerror = res; document.head.appendChild(sc); })
       .then(() => { const M = window.IntervalMoments; if (M && M.table && M.table.pat && M.table.who) MOMENTS = M.table; }).catch(() => {});
+    // bass rigs v1: each style's bass rig (bassrigs.json) comes the same way; without it the bass plays its old chain
+    const br = fetch(new URL('bassrigs.json?v=@@HASH:bassrigs.json@@', document.baseURI).href).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.rigs && j.for) BASSRIGS = j; }).catch(() => {});
     // never hold Play for it: four seconds at most, and a late arrival still lands for the next play
-    turnsP = Promise.race([Promise.all([got, mo]), new Promise((r) => setTimeout(r, 4000))]).then(() => { turnsState = 2; });
+    turnsP = Promise.race([Promise.all([got, mo, br]), new Promise((r) => setTimeout(r, 4000))]).then(() => { turnsState = 2; });
   }
   return turnsP;
 }
 const turnsReady = () => turnsState === 2;
 let MOMENTS = null;
 const moments = (set) => (set !== undefined ? (MOMENTS = set) : MOMENTS);
+let BASSRIGS = null;
+const bassRigs = (set) => (set !== undefined ? (BASSRIGS = set) : BASSRIGS);
 
 
-return { ensureTurns, turnsReady, moments, FILL_FAMILY, FILL_TRAITS, GENRE_FILLS, fillFamily, fillPattern, METERS, VEL, STYLES, METER_GROOVES, ARP, TRAVIS, BUILD_FILLS, SOFT_FILLS, DRUM_FILLS, GTR_VOICES, GTR_PARTS, BASS_VOICES, KEYS_VOICES, KEYS_PARTS, SYNTH_VOICES, SYNTH_PARTS, SYNTHS, MACHINES, VOICE_GROUPS, VOICE_ALIAS, synthRole, KITS, KIT_ALIAS, BUSY };
+return { ensureTurns, turnsReady, moments, bassRigs, FILL_FAMILY, FILL_TRAITS, GENRE_FILLS, fillFamily, fillPattern, METERS, VEL, STYLES, METER_GROOVES, ARP, TRAVIS, BUILD_FILLS, SOFT_FILLS, DRUM_FILLS, GTR_VOICES, GTR_PARTS, BASS_VOICES, KEYS_VOICES, KEYS_PARTS, SYNTH_VOICES, SYNTH_PARTS, SYNTHS, MACHINES, VOICE_GROUPS, VOICE_ALIAS, synthRole, KITS, KIT_ALIAS, BUSY };
 })();
 __mods["arranger"] = (() => {
 // The arranger (performance compiler): song + style + seed → a deterministic list of
@@ -3581,6 +3585,7 @@ __mods["transport"] = (() => {
 // Converts arranged seconds into engine frames, feeds the worklet a rolling horizon,
 // handles loops, live edits, tempo changes, stop, audition and the playhead.
 const { arrange } = __mods["arranger"];
+const { bassRigs } = __mods["styles"];
 const { chordPcs, guitarGrip, powerGrip, STANDARD_TUNING, keysVoicing, mod12, tonicPc, bassNote } = __mods["theory"];
 const HORIZON = 0.6; // seconds of events queued ahead
 const LEAD = 0.08; // first downbeat delay after pressing play
@@ -3607,6 +3612,15 @@ function studioConfig() {
   try { const c = studio && window.IntervalInstruments && window.IntervalInstruments.current(); if (c && c.open && c.open.length) open = c.open.slice(0, 8); } catch {}
   return open ? { studio, open } : { studio };
 }
+// bass rigs v1: which rig the bass guitar plays through: the style's, from bassrigs.json (fetched with the turns;
+// until it arrives, the one chain every style shared). A song or a lesson can name one (band.bass.rig; 'none' keeps
+// that chain). A synth bass has none. The rig goes to the engine whole, its level and the bass's place in the mix in it.
+function bassRigFor(song) {
+  const J = bassRigs(), b = (song.band && song.band.bass) || {};
+  const id = !J ? null : b.rig ? (b.rig === 'none' ? null : b.rig) : !b.pack && !['finger', 'pick', 'upright'].includes(b.voice) ? null : J.for[song.style] || J.for['*'];
+  const R = id && J.rigs[id];
+  return R ? { ...R, id, trim: (R.trim || 0) + (J.mix || 0) } : null;
+}
 function configMessage(song) {
   const b = song.band;
   const pg = (k) => Math.pow(10, (((PART_GAIN_DB[k] || {})[(b[k] || {}).part] || 0)) / 20);
@@ -3616,7 +3630,7 @@ function configMessage(song) {
     type: 'config',
     ...studioConfig(),
     voices: { gtr: b.gtr.voice, bass: b.bass.voice, keys: b.keys.voice, kit: b.drums.kit, synth: sy.on ? sy.voice : null, gtrSample: !!b.gtr.pack, bassSample: !!b.bass.pack, keysSample: !!b.keys.pack, drumsSample: !!b.drums.pack },
-    tempo: song.tempo,
+    tempo: song.tempo, bassRig: bassRigFor(song),
     room: song.room, reverb: song.reverb || 'room',
     mix: {
       drums: ch('drums'), bass: ch('bass'), gtr: ch('gtr'), gtr2: ch('gtr'), keys: ch('keys'), synth: ch('synth'), click: { vol: song.clickVol ?? 0.6 },

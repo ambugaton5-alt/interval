@@ -1,0 +1,61 @@
+"""bass rigs v1 (5 Dec 2026): fit each rig's graphic EQ so its styles' bass lands on a target balance.
+
+    python3 -I fit.py.txt <app dir> <bench dir> <rigs.json> <targets.json> <out rigs.json> [--rounds=4]
+
+A target is today's balance (each style's bass through the one chain it played through, measured by feat.py.txt) moved
+by the rig's intended deltas in eight octave bands (targets.json: rig -> [bottom, weight, mud, box, attack, clank,
+snap, noise] in dB): what the research says each genre's producers do to a bass (dev/project/research/bass-tone.md).
+The rig's own stages (compressors, tube, split, drive, cabinet) stay as written; only its last EQ is fitted: eight
+peaks an octave apart (60 Hz to 7 kHz, Q 1.4, the way Parallax's six-band and Darkglass's nine-band graphic EQs work),
+each held within +-6 dB and no boost above 5 kHz, a few rounds of measure and correct. Prints each band's error.
+A band the target puts under -45 dB of the whole (the top of a dark finger bass) is left alone: it cannot be heard
+under the bass's own body, and boosting it would only raise noise."""
+import json, os, re, subprocess, sys
+app, bench, rp, tp, outp = sys.argv[1:6]
+ROUNDS = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--rounds=')), 4))
+HERE = os.path.dirname(os.path.abspath(__file__))
+NAMES = ['bottom', 'weight', 'mud', 'box', 'attack', 'clank', 'snap', 'noise']
+CENT = [60, 115, 230, 450, 900, 1800, 3500, 7000]
+rigs, targets = json.load(open(rp)), json.load(open(tp))
+RIG_FOR = json.load(open(os.path.join(app, 'bassrigs.json')))['for']
+STY = {r: [s for s, x in RIG_FOR.items() if x == r] for r in rigs}
+if 'pop' in rigs: STY['pop'] = ['pop', 'folk', 'country']
+SAMPLE = {r: v[:2] for r, v in STY.items()}  # two styles a rig is enough to fit on
+render, feat = os.path.join(bench, 'render.mjs'), os.path.join(HERE, 'feat.py.txt')
+subprocess.run(['cp', os.path.join(HERE, 'render.mjs.txt'), render], check=True)
+def measure(path):
+    return json.loads(subprocess.run([sys.executable, '-I', feat, path, '--json'], capture_output=True, text=True, check=True).stdout)[0]
+today = {}
+for r, ss in SAMPLE.items():
+    for s in ss:
+        o = os.path.join(bench, f'o-{s}.wav')
+        if not os.path.exists(o): subprocess.run(['node', render, os.path.join(bench, 'old'), app, s, 'old', o, 'bass', '12'], capture_output=True, check=True)
+        today[s] = measure(o)
+gains = {r: [0.0] * 8 for r in rigs}
+def write():
+    out = {}
+    for r, R in rigs.items():
+        R = dict(R); R['eq'] = [['peak', c, 1.4, round(g, 2)] for c, g in zip(CENT, gains[r]) if abs(g) >= 0.05]; out[r] = R
+    json.dump(out, open(outp, 'w'), indent=0)
+    subprocess.run([sys.executable, '-I', os.path.join(HERE, 'write_rigs.py.txt'), app, outp], check=True, capture_output=True)
+    subprocess.run([sys.executable, '-I', os.path.join(HERE, 'prep.py.txt'), app, os.path.join(bench, 'new')], check=True, capture_output=True)
+    return out
+for k in range(ROUNDS + 1):
+    write(); errs = {}
+    for r, ss in SAMPLE.items():
+        e = [0.0] * 8
+        for s in ss:
+            n = os.path.join(bench, f'n-{s}.wav')
+            subprocess.run(['node', render, os.path.join(bench, 'new'), app, s, r, n, 'bass', '12'], capture_output=True, check=True)
+            m = measure(n)
+            for i, nm in enumerate(NAMES): e[i] += (today[s][nm] + targets[r][i] - m[nm]) / len(ss)
+        # a band the target puts under -45 dB of the whole is inaudible under the bass's own body: not fitted, never boosted
+        on = [sum(today[s][nm] + targets[r][i] for s in ss) / len(ss) > -45 for i, nm in enumerate(NAMES)]
+        mu = sum(x for x, o in zip(e, on) if o) / sum(on); e = [x - mu if o else 0.0 for x, o in zip(e, on)]; errs[r] = e
+        if k < ROUNDS:
+            for i in range(8):
+                g = gains[r][i] + 0.8 * e[i]
+                gains[r][i] = max(-6.0, min(6.0 if CENT[i] < 5000 else 0.0, g))
+    print(f'round {k}: ' + ', '.join(f'{r} {max(abs(x) for x in e):.1f}' for r, e in errs.items()), flush=True)
+for r, e in errs.items():
+    print(f'{r:8s} eq ' + ' '.join(f'{g:+5.1f}' for g in gains[r]) + ' | error ' + ' '.join(f'{x:+5.1f}' for x in e))

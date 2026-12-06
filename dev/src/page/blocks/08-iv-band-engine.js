@@ -1426,6 +1426,60 @@ const GTR_BODY = { heavy: [['peak', 100, 1.0, 2], ['peak', 380, 0.8, -2.5], ['pe
 //             leaves each guitar only 9.5 dB down in the other speaker: left and right correlated 0.63)
 // The real fix is a real metal amp's capture (F-033). All chosen from those measurements; unheard when chosen.
 const GTR_PRE = { heavy: [720, 1] }, GTR_HARD = { heavy: 0.2 };
+// ---------------------------------------------------------------------------------------------------------------
+// bass rigs v1 (5 Dec 2026): a whole bass rig per style, the way the best bass simulations and producers chain one
+// (research: dev/project/research/bass-tone.md). Neural DSP's Parallax and Darkglass's plugins split the bass: the
+// low band stays clean and is compressed on its own, the mids and highs are driven and go through a cabinet, and the
+// two are summed. Clean styles are one band: a compressor, a touch of tube, a cabinet's roll-off and the genre's EQ.
+// The rigs are data (bassrigs.json, fetched with the band's turns; dev/tools/bass fits and levels them); the band
+// sends the style's rig in its config. A rig:
+//   hp     input high-pass (Hz, 2nd order)          comp  input compressor [threshold dBFS, ratio, attack ms, release ms]
+//   tube   full-band tube warmth (0..1)              split crossover (Hz, Linkwitz-Riley 4th order: the sum is flat)
+//   low    { comp, db }: the low band's own compressor and level
+//   high   { pre: EQ before the drive, drive (x), asym (even harmonics), cab (Hz), db }: the driven band, 2x oversampled
+//   cab    a cabinet's roll-off for a one-band rig (Hz, 4th order)
+//   eq     the graphic EQ after it all [type, Hz, Q, dB]    lp  the last low-pass (Hz)    trim  its level (dB)
+// Only the bass guitar voices (finger, pick, upright, their recorded sets and sample packs) play through a rig; a
+// synth bass keeps its own effects. Thresholds are dBFS on the bass bus (its notes peak near 0 dBFS, about -16 RMS).
+class BassRig {
+  constructor(R) {
+    const B = (e) => bq(e[0], e[1], e[2], e[3]), C = (c) => c && new Compressor(c[0], c[1], c[2], c[3], 0), lp4 = (f) => f && [bq('lp', f, 0.54), bq('lp', f, 1.31)];
+    this.k = dbToGain(R.trim || 0); this.hp = R.hp && bq('hp', R.hp, 0.707); this.c = C(R.comp); this.t = (R.tube || 0) * 4;
+    this.cab = lp4(R.cab); this.eq = (R.eq || []).map(B); this.lp = R.lp && bq('lp', R.lp, 0.707);
+    const H = R.high || {}, L = R.low || {}, f = R.split;
+    this.dc = (this.t || H.asym) && bq('hp', 20, 0.707); // the tube's and the drive's even harmonics leave a little DC
+    if (!f) return;
+    this.lo = [bq('lp', f, 0.7071), bq('lp', f, 0.7071)]; this.hi = [bq('hp', f, 0.7071), bq('hp', f, 0.7071)];
+    this.lc = C(L.comp); this.lg = dbToGain(L.db || 0); this.pre = (H.pre || []).map(B); this.dr = H.drive || 0; this.a = H.asym || 0;
+    this.hg = dbToGain(H.db || 0); this.hc = lp4(H.cab); this.b = Math.tanh(this.a); this.n = 0.25 / Math.tanh(this.dr * 0.25 || 1);
+    // 2x oversampling around the drive: two 2nd-order low-passes each way at 0.45 of the base rate, computed at 2x
+    const mk = (q) => { const g = new Biquad(), w = TAU * 0.225, cw = Math.cos(w), al = Math.sin(w) / (2 * q), a0 = 1 + al;
+      g.b0 = (1 - cw) / 2 / a0; g.b1 = (1 - cw) / a0; g.b2 = g.b0; g.a1 = -2 * cw / a0; g.a2 = (1 - al) / a0; return g; };
+    this.up = [mk(0.54), mk(1.31)]; this.dn = [mk(0.54), mk(1.31)];
+  }
+  // the drive: a -12 dBFS peak comes out at -12 dBFS, squarer the more the drive
+  sh(u) { return this.n * (Math.tanh(this.dr * u + this.a) - this.b); }
+  run(x) {
+    const r2 = (f, v) => f[1].run(f[0].run(v));
+    if (this.hp) x = this.hp.run(x);
+    if (this.c) x *= this.c.gain(Math.abs(x));
+    if (this.t) x = (Math.tanh(this.t * x + 0.1 * this.t * x * x) / this.t) * (1 + 0.02 * this.t);
+    if (this.lo) {
+      let l = r2(this.lo, x), h = r2(this.hi, x);
+      if (this.lc) l *= this.lc.gain(Math.abs(l));
+      for (const e of this.pre) h = e.run(h);
+      if (this.dr) { const y = r2(this.dn, this.sh(r2(this.up, h * 2))); r2(this.dn, this.sh(r2(this.up, 0))); h = y; }
+      if (this.hc) h = r2(this.hc, h);
+      x = l * this.lg + h * this.hg;
+    }
+    if (this.cab) x = r2(this.cab, x);
+    for (const e of this.eq) x = e.run(x);
+    if (this.lp) x = this.lp.run(x);
+    if (this.dc) x = this.dc.run(x);
+    return x * this.k;
+  }
+}
+
 const GTR_DYN = { heavy: 18 }, GTR_DYN_REF = 0.85, GTR_DYN_LO = -5, GTR_DYN_HI = 3;
 const GTR_REC = { acoustic: 'acoustic', nylon: 'nylon', clean: 'electric', crunch: 'electric', heavy: 'electric' };
 /** A kit's bus trim: recorded kits are calibrated under k_<id> (the studio kit under drs). */
@@ -1557,6 +1611,7 @@ class BandProcessor extends BaseProcessor {
     this.voices = { gtr: 'acoustic', bass: 'finger', keys: 'pad', kit: 'studio', synth: null };
     this.kit = KITS.studio;
     this.extAmp = false; this.namIn = 0.55; // a captured (neural) amp outside the engine, and the DI level it expects
+    this.bassRigId = null; this.bassRig = null; // bass rigs v1: the style's bass rig
     this.port.onmessage = (e) => this.onMessage(e.data);
   }
 
@@ -1592,6 +1647,7 @@ class BandProcessor extends BaseProcessor {
         if (m.extAmp != null) this.extAmp = !!m.extAmp;
         if (m.extRev != null) this.extRev = Array.isArray(m.extRev) ? m.extRev.slice() : []; // quality v5: the types studio-room.js holds
         if (m.namIn != null) this.namIn = +m.namIn;
+        if (m.bassRig !== undefined) { const id = (m.bassRig && m.bassRig.id) || null; if (id !== this.bassRigId) { this.bassRigId = id; this.bassRig = id ? new BassRig(m.bassRig) : null; } } // bass rigs v1: the style's rig, or none
         // quality v3: studio sound's two changes to the mix itself (a denser room, sympathetic strings); off, nothing differs
         if (m.studio != null) { this.studio = !!m.studio; this.fdn.setDense(this.studio); if (this.studio && !this.symp) this.symp = new Sympathetic(); if (!this.studio) this.symp = null; }
         if (m.open && this.symp) this.symp.set(m.open);
@@ -2150,7 +2206,9 @@ class BandProcessor extends BaseProcessor {
     for (let i = 0; i < n; i++) bb[i] += (bus.sbL[i] + bus.sbR[i]) * 0.5;
     const bassUpright = V.bass === 'upright' && !this.insts.upright; // a real double bass has its own body: no modelled one on top
     const bassIdle = this.idle('bass', bb);
-    for (let i = 0; i < n && !bassIdle; i++) {
+    const BR = this.bassRig; // bass rigs v1: the style's rig replaces the one chain every style shared
+    if (BR && !bassIdle) for (let i = 0; i < n; i++) { let x = BR.run(bb[i]); if (mix.phoneBass) { const h = this.bassHarm.run(x); x += Math.tanh(h * 6) * 0.12; } bb[i] = x; }
+    else for (let i = 0; i < n && !bassIdle; i++) {
       let x = this.bassGrowl.run(this.bassLow.run(this.bassHp.run(bb[i])));
       if (bassUpright) x = this.bassBody.run(x);
       const g = this.bassComp.gain(Math.abs(x));
