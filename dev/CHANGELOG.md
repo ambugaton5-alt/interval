@@ -11,6 +11,29 @@ soul bring it in. The partner's Strings no longer draws short bowings at random 
 and quicker to speak. Band loudness +0.3, +0.1, 0.0 LUFS; the section sits about 5 dB under the ballad's piano. Tests:
 strings (two new checks). Page +1,769 bytes, ceilings +2 KB (ADR-079). Page for Chris:
 https://claude.ai/artifact/KpWGKuqcdZU2eXJUsec7aD.
+## 6 Dec 2026 · The partner's Strings plays only sustained notes again (release `2026-12-06.strings-2`)
+
+Strings-1 gave the string section four ways of bowing in one map; the partner (Call and answer) read every zone, so a
+line drew spiccato, pizzicato and tremolo recordings at random. It now plays the sustained ones, tuned, from where the
+bow has spoken, with a 30 ms attack (was 90). Its level is unchanged (-17.4 against -17.1 LUFS, partner_level).
+## 6 Dec 2026 · Printed rim v1 and night shadows v3 (Folio, release `2026-12-06.r-9`)
+
+Chris, on r-7/r-8: "Let's aim for realism re: the ring, while keeping it as visually legible as possible ... The shadows
+from the night light look a little sharp and unrealistic. Can we polish and refine the look, maybe by softening the light
+and changing the angle? Aim for aesthetic appeal realism, followed by maximal legibility."
+- **Printed rim v1.** A sounding card's outline glowed as brightly as its face (R0's worst region). It is now printed ink
+  on the lit sheet (`folio-lit.js` F11 and `rim`; page: a `u_Rk` uniform and the F11 hook in GLASS, one call in the glass
+  loop): the ink filters the light through it and reflects the room, so the lit face ends in a crisp ring of its own
+  outline's ink. R0 against the frosted bulb: rim ΔE root-day 21.2 to 2.2, root-night 13.5 to 5.7, cream-night 21.0 to
+  16.9. A black card's light outline is a cut: by night it burns half as bright and its black keeps a third of the ember
+  (stencil-night rim 23.3 to 11.0, face 32.9 to 21.3); by day both stay for legibility (the 3:1 test in daylight).
+- **Night shadows v3.** The night lamp is lower (150 px, was 300) and broad (70 px, a shaded lamp's opening, was a 25 px
+  bulb): cards cast at their true thickness (1.6x, their bow; v2's 2.4x is gone) a longer shadow at a lower angle, with a
+  penumbra as wide as the lamp over its height. The same lamp lights the cards and paper (more raking: the stock's tooth
+  shows on the faces); a card's bow is a little flatter by night so its face still falls off gently (1.28:1). The R0
+  scene's night lamp moves with it (`NIGHT_Z` 150, `NIGHT_R` 70); its baseline renders used the old lamp.
+- Side by side: `dev/render/truth/bulb-2026-12-06/rim-and-night.png`. Proof: `folio` (every check), `edge_aa`, `smoke`,
+  `budget_bytes` pass; `marker_states`, `even_light`, `press` with Folio on; `lit_same` against r-8, every hash equal.
 
 ## 6 Dec 2026 · Strings v2: a section recorded four ways, bowed by the arranger (release `2026-12-06.strings-1`)
 
