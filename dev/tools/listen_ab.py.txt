@@ -38,6 +38,7 @@ RENDER = """async ([id, solo, moment, riffs]) => {
   const B = window.IntervalBand; B.unlock();
   for (let i = 0; i < 60 && !(B.transport.ctx && B.transport.node); i++) await new Promise((r) => setTimeout(r, 100));
   const sid = B.newSong('template:' + id), song = B.prefs.songs[sid];
+  song.seed = 7; // bass rigs v1: one performance in both builds, so a pair differs only in what the builds do
   // a saved song renders with the band and style in force (as Jam plays it), so put the track's own in force first
   B.applyStyle(song.style); B.usePlayers(song.band);
   if (solo) for (const k of ['drums', 'bass', 'gtr', 'keys', 'synth']) if (k !== solo) { B.setPlayer(k, { on: false }); song.band[k].on = false; }

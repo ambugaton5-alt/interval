@@ -1,0 +1,67 @@
+"""bass rigs v1: the listening page for the bass clips (labelled, not blind): index.html and clips/ in a folder, to
+publish as an artifact.   python3 -I page.py.txt <alone dir> <band dir or -> <page dir>
+<alone dir>: NN-<style>-A-today.mp3 / -B-rig.mp3 (bass alone, each at -20 LUFS); <band dir>: <template>-A-old.mp3 /
+-B-new.mp3 from listen_ab.py (the whole band at the app's own levels)."""
+import json, os, re, shutil, sys
+alone, band, dst = sys.argv[1], sys.argv[2], sys.argv[3]
+os.makedirs(os.path.join(dst, 'clips'), exist_ok=True)
+NAME = {'metal': ('Metal', 'modern', 'metal'), 'djent': ('Djent', 'djent', 'djent'), 'thrash': ('Thrash', 'thrash', 'thrash'), 'doom': ('Doom', 'doom', 'doom'),
+        'rock': ('Hard Rock', 'classic', 'altrock'), 'punk': ('Punk', 'punk', 'poppunk'), 'prog': ('Odd-time Rock', 'prog', 'prog78'), 'motown': ('Motown Soul', 'motown', 'motown'),
+        'funk': ('Funk', 'funk', 'funk'), 'reggae': ('Reggae', 'reggae', 'reggae'), 'jazz': ('Jazz Swing (upright)', 'jazz', 'jazzstd'), 'pop': ('Pop Rock', 'pop', 'pop'),
+        'shuffle': ('Blues Shuffle', 'blues', 'blues')}
+WHAT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'page-notes.json')))
+rows = []
+for f in sorted(os.listdir(alone)):
+    m = re.match(r'(\d+)-(\w+)-A-today\.mp3$', f)
+    if not m: continue
+    st = m.group(2); nm, rig, tpl = NAME[st]
+    r = {'name': nm, 'rig': rig, 'note': WHAT.get(rig, ''), 'alone': [], 'band': []}
+    for suf, lab in (('A-today', 'Today'), ('B-rig', 'New rig')):
+        fn = f'{m.group(1)}-{st}-{suf}.mp3'; shutil.copy(os.path.join(alone, fn), os.path.join(dst, 'clips', fn)); r['alone'].append([lab, 'clips/' + fn])
+    if band != '-':
+        for suf, lab in (('A-old', 'Today'), ('B-new', 'New rig, 2 dB lower')):
+            fn = f'{tpl}-{suf}.mp3'
+            if os.path.exists(os.path.join(band, fn)):
+                shutil.copy(os.path.join(band, fn), os.path.join(dst, 'clips', 'band-' + fn)); r['band'].append([lab, 'clips/band-' + fn])
+    rows.append(r)
+html = r"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bass rigs: today against the new rigs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,650&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ef,#151513);--card:light-dark(#fbfaf8,#1f1f1c);--ink:light-dark(#1c1b19,#ecebe6);--ink2:light-dark(#5d5b56,#a9a69e);--rule:light-dark(#dcd9d2,#34332f);--lamp:light-dark(#e08a1e,#f0a23a);--lampbg:light-dark(#fbe7c8,#3a2a12)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px) 64px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 12px;font-weight:650;text-wrap:balance}
+h2{font-size:21px;line-height:1.2;margin:0 0 2px;font-weight:650}
+p{margin:0 0 10px}.mute{color:var(--ink2)}
+.g{margin-top:26px;padding:18px 18px 14px;background:var(--card);border:1px solid var(--rule);border-radius:14px}
+.rig{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}
+.lab{width:96px;font-size:14px;color:var(--ink2)}
+button.play{font:inherit;font-weight:500;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer;min-height:44px}
+button.play.on{background:var(--lampbg);border-color:var(--lamp)}
+button.play:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="wrap">
+<h1>Bass rigs: today against the new rigs</h1>
+<p>Thirteen genres. <b>Bass alone</b>: the bass by itself, both clips at the same loudness, so you compare tone. <b>In the band</b>: the whole Jam track at the app's own levels, where the new bass also sits 2 dB lower.</p>
+<p class="mute">Headphones first, then the phone's speaker. One clip plays at a time; tap again to stop.</p>
+<main id="list"></main>
+</div>
+<script>
+const R = __R__;
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('list').innerHTML = R.map((r) => `<section class="g"><h2>${esc(r.name)}</h2><div class="rig">Rig: ${esc(r.rig)}</div><p class="mute">${esc(r.note)}</p>` +
+  [['Bass alone', r.alone], ['In the band', r.band]].filter((x) => x[1].length).map(([lab, cl]) => `<div class="row"><span class="lab">${lab}</span>` + cl.map(([t, src]) => `<button class="play" type="button" data-src="${esc(src)}">${esc(t)}</button>`).join('') + '</div>').join('') + '</section>').join('');
+const audio = new Audio(); let cur = null;
+audio.addEventListener('ended', () => { if (cur) cur.classList.remove('on'); cur = null; });
+document.addEventListener('click', (e) => { const b = e.target.closest('button.play'); if (!b) return;
+  if (cur === b) { audio.pause(); b.classList.remove('on'); cur = null; return; }
+  if (cur) cur.classList.remove('on'); audio.src = b.dataset.src; audio.play(); cur = b; b.classList.add('on'); });
+</script></body></html>
+"""
+open(os.path.join(dst, 'index.html'), 'w').write(html.replace('__R__', json.dumps(rows)))
+print(len(rows), 'genres ->', dst)
