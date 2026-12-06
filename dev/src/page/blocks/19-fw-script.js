@@ -420,7 +420,7 @@
       const y = Y0 + rows * FH + 21 + i * 12, x1 = sx(k.a), x2 = sx(k.b), m = (x1 + x2) / 2, gap = k.k === 'same' ? 11 : 9;
       // a tie: two ticks up to the strings, a line between them broken by its word
       const tie = (yy) => 'M' + x1 + ' ' + (yy - 3.5) + 'V' + yy + 'H' + (m - gap) + 'M' + (m + gap) + ' ' + yy + 'H' + x2 + 'V' + (yy - 3.5);
-      o += '<g class="fw-c-link is-' + (k.k === 'same' ? 'same' : 'oct') + '" data-a="' + k.a + '" data-b="' + k.b + '"><title>' + (k.k === 'same' ? 'These two strings sound the same note' : 'These two strings sound the same note an octave apart') + '</title>' +
+      o += '<g class="fw-c-link is-' + (k.k === 'same' ? 'same' : 'oct') + '" data-a="' + k.a + '" data-b="' + k.b + '"><title>' + (k.k === 'same' ? 'The same note' : 'The same note, an octave apart') + '</title>' +
         // same pitch is the marker table's double line (a double ring on the neck); an octave a single one
         '<path d="' + tie(y) + (k.k === 'same' ? 'M' + x1 + ' ' + (y + 1.8) + 'H' + (m - gap) + 'M' + (m + gap) + ' ' + (y + 1.8) + 'H' + x2 : '') + '"/>' +
         '<text x="' + m + '" y="' + (y + 2.4) + '" font-size="6.6" text-anchor="middle">' + (k.k === 'same' ? 'same' : '8ve') + '</text></g>';

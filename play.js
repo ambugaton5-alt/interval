@@ -793,7 +793,6 @@ window.IVPX = function (h) {
     const sname = (s) => { try { return nameOf(c.open[s]).replace(/-?\d+$/, ''); } catch { return ''; } };
     const mic = micLive();
     const I = (window.IntervalInstruments && window.IntervalInstruments.current()) || {}, uke = I.family === 'ukulele' && /^ukulele(High|Low)G$/.test((I.tuning && I.tuning.id) || '');
-    // on a re-entrant neck string 4 is not the low string: name the order the hand plays
     const order = I.reentrant ? `string ${c.strings} to string 1` : 'low to high';
     const rows = l('ol', { class: 'px-gc-rows' }, strs.map((x) => {
       const m = marks[x.s], now = nextS && nextS.s === x.s;
@@ -815,8 +814,7 @@ window.IVPX = function (h) {
         G.heard = G.heard || {};
         if (ev.midi === t.midi) { marks[t.s] = true; feel('tick', 0.4); }
         else if (Math.abs(ev.midi - t.midi) <= 2) { marks[t.s] = false; G.heard[t.s] = ev.midi; }
-        // pc-uke-1 (6 Dec 2026): on a ukulele the right note an octave away is the other G string (a low-G uke set
-        // to high G, or the reverse). It used to be ignored, so the row waited for ever; now it says so.
+        // a uke's G string an octave out: the other tuning (pc-uke-1)
         else if (uke && Math.abs(ev.midi - t.midi) === 12) { marks[t.s] = false; G.heard[t.s] = ev.midi; G.oct = true; }
         else return;
         renderChanges();

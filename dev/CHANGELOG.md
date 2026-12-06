@@ -126,6 +126,21 @@ The plan's steps 2 to 6; step 7 is Chris's ear (22 blind pairs, rendered by `dev
   cap, the partner), `feel_map`, `feel_template`, `groove_test`, `band_direct_arrange`, `partner_musicality`
   (byte-identical scorecard), `partner_moments`. **Unheard**.
 
+## 6 Dec 2026 · PC and ukulele pass, step 3: the seated screen (release `2026-12-06.pc-uke-2`)
+
+Chris: 34-inch 3440×1440 at 100% Windows scaling, about 3 feet away, seated. Measured in the page at that size
+(arcmin of cap height at his distance): note letters 10, degree numbers 7, passing chips 6, fret numbers 8, body text
+8; legibility guidance asks 16 to 18 at least and 20 to 22 for comfort. Chrome's zoom at 200% brings the note letters
+to 20 and keeps every canvas sharp (it raises the device pixel ratio), and the window becomes 1720×720.
+- **Jam in a short, wide window** (`58-iv-jam-v2.css`, from 1100 px wide and up to 860 px tall: a 1366×768 laptop or
+  a zoomed ultrawide): the reading and controls stand in a column beside the neck, so the whole neck sits above the
+  transport (it was below the fold).
+- **A chord's page draws its grips half as large again on a desktop** (`chords.js` styles): read from the seat.
+- Paid for inside the budget: two Jam rules that did nothing at that size went, raw comments in `chords.js` and
+  `play.js` were shortened, and after merging r-11 the chips' three no-op properties and the chart ties' titles were
+  trimmed (Fretboard first load under its 2,117,000 ceiling).
+- Proof: new `seated` (fast tier): fails on `pc-uke-1` on all three checks, passes here; `jamhead`, `desktop`,
+  `first_view`, `smoke`, `uke_doubles`, `reading_tools`, `library_tabs`, the gates and `budget_bytes` pass.
 ## 6 Dec 2026 · Bulb v2: the frosted bulb warms its neighbours (Folio, release `2026-12-06.r-11`)
 
 Photoreal plan step 2, "Light reaching neighbours". The lamp under a sounding card hangs as high as the card is lifted
