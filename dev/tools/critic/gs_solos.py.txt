@@ -1,0 +1,27 @@
+"""GuitarSet's 180 solo takes (6 players x 5 styles x 3 progressions x 2 tempi; CC BY 4.0) as note lists in beats:
+the critic's reference for real soloists.   python3 -I gs_solos.py.txt <GuitarSet annotation dir> <out.json>"""
+import sys, os, json, re
+import numpy as np
+NOTE = {'C': 0, 'Db': 1, 'C#': 1, 'D': 2, 'Eb': 3, 'D#': 3, 'E': 4, 'F': 5, 'Gb': 6, 'F#': 6, 'G': 7, 'Ab': 8, 'G#': 8, 'A': 9, 'Bb': 10, 'A#': 10, 'B': 11}
+STYLE = {'BN': 'bossa', 'Funk': 'funk', 'Jazz': 'jazz', 'Rock': 'rock', 'SS': 'songwriter'}
+out = []
+d = sys.argv[1]
+for fn in sorted(os.listdir(d)):
+    m = re.match(r'(\d\d)_([A-Za-z]+)(\d)-(\d+)-([A-G][b#]?)_solo\.jams$', fn)
+    if not m: continue
+    player, st, prog, tempo, _ = m.groups(); j = json.load(open(os.path.join(d, fn)))
+    notes, beats, key = [], None, None
+    for a in j['annotations']:
+        if a['namespace'] == 'note_midi':
+            notes += [(n['time'], n['duration'], n['value'], int(a['annotation_metadata']['data_source'])) for n in a['data']]
+        elif a['namespace'] == 'beat_position': beats = np.array([b['time'] for b in a['data']])
+        elif a['namespace'] == 'key_mode': key = a['data'][0]['value']
+    if not notes or beats is None or len(beats) < 4: continue
+    tonic, mode = key.split(':')
+    # seconds -> beats along the annotated beats (extrapolated at the edges)
+    idx = np.arange(len(beats)); per = np.median(np.diff(beats))
+    def tb(t): return float(np.interp(t, beats, idx, left=(t - beats[0]) / per, right=idx[-1] + (t - beats[-1]) / per))
+    ns = sorted([[tb(t), tb(t + du) - tb(t), round(v), s] for t, du, v, s in notes])
+    out.append({'id': fn[:-5], 'player': player, 'style': STYLE[st], 'tempo': int(tempo), 'tonic': NOTE[tonic], 'mode': mode, 'notes': ns})
+json.dump(out, open(sys.argv[2], 'w'))
+print(len(out), 'solos;', {s: sum(1 for o in out if o['style'] == s) for s in STYLE.values()})

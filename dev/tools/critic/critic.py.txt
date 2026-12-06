@@ -1,0 +1,83 @@
+"""The critic: the same measures on real soloists (GuitarSet) and on the partner, phrase by phrase, and whether a plain
+classifier can tell them apart (if it can, the measures it leans on say what gives the partner away).
+    python3 -I critic.py.txt <gs_solos.json> <partner_solos.json> [report.json]"""
+import sys, json
+import numpy as np
+MAJ = {0, 2, 4, 5, 7, 9, 11}; MIN = {0, 2, 3, 5, 7, 8, 10}
+PAIR = {'jazz': 'jazz', 'rock': 'rock', 'funk': 'funk', 'bossa': 'latin', 'songwriter': 'folk'}
+FEATS = ['density', 'length', 'notes', 'on_beat', 'offbeat8', 'other_grid', 'syncop', 'repeat', 'step', 'skip', 'leap',
+         'big', 'mean_int', 'turns', 'range', 'chromatic', 'dur_cv', 'legato', 'swing']
+def mono(notes):
+    """The top line: of notes starting together (within 0.06 beat), the highest."""
+    out, poly = [], 0
+    for n in notes:
+        if out and n[0] - out[-1][0] < 0.06:
+            poly += 1
+            if n[2] > out[-1][2]: out[-1] = n
+        else: out.append(list(n))
+    return out, poly / max(1, len(notes))
+def phrases(ns):
+    ph, cur = [], [ns[0]]
+    for p, n in zip(ns, ns[1:]):
+        if n[0] - (p[0] + p[1]) > 0.6 and n[0] - p[0] > 1.0: ph.append(cur); cur = [n]
+        else: cur.append(n)
+    ph.append(cur); return ph
+def feats(ph, tonic, mode):
+    on = np.array([n[0] for n in ph]); du = np.array([max(0.02, n[1]) for n in ph]); mi = np.array([n[2] for n in ph])
+    L = on[-1] + du[-1] - on[0]; fr = np.mod(on, 1.0)
+    onb = (fr < 0.1) | (fr > 0.9); off8 = (fr >= 0.42) & (fr <= 0.74) & ~onb
+    nxt = np.floor(on + 1e-6) + 1; sync = (~onb) & (on + du > nxt + 0.05)
+    iv = np.diff(mi); a = np.abs(iv); nz = iv[iv != 0]
+    scale = MAJ if mode == 'major' else MIN
+    pcs = np.mod(mi - tonic, 12); chrom = np.mean([p not in scale for p in pcs])
+    ioi = np.diff(on); leg = np.mean(np.minimum(du[:-1] / np.maximum(ioi, 1e-3), 1.5)) if len(ioi) else np.nan
+    sw = []
+    for i in range(len(on) - 1):
+        b = np.floor(on[i] + 1e-6)
+        if fr[i] < 0.1 and np.floor(on[i + 1] + 1e-6) == b and 0.4 < fr[i + 1] < 0.8 and (i + 2 >= len(on) or on[i + 2] >= b + 0.9):
+            sw.append(fr[i + 1] / (1 - fr[i + 1]))
+    return dict(density=len(ph) / max(L, 0.25), length=L, notes=len(ph), on_beat=onb.mean(), offbeat8=off8.mean(),
+                other_grid=1 - onb.mean() - off8.mean(), syncop=sync.mean(), repeat=np.mean(a == 0), step=np.mean((a >= 1) & (a <= 2)),
+                skip=np.mean((a >= 3) & (a <= 4)), leap=np.mean((a >= 5) & (a <= 7)), big=np.mean(a > 7), mean_int=a.mean(),
+                turns=np.mean(np.sign(nz[1:]) != np.sign(nz[:-1])) if len(nz) > 2 else np.nan, range=mi.max() - mi.min(),
+                chromatic=chrom, dur_cv=du.std() / du.mean(), legato=leg, swing=np.median(sw) if sw else np.nan)
+def table(solos):
+    rows = []
+    for s in solos:
+        ns, poly = mono(sorted(s['notes']))
+        if len(ns) < 4: continue
+        for ph in phrases(ns):
+            if len(ph) >= 3: f = feats(ph, s['tonic'], s['mode']); f.update(style=s['style'], id=s['id'], poly=poly); rows.append(f)
+    return rows
+def agg(rows, style):
+    r = [x for x in rows if x['style'] == style]
+    return {k: (np.nanmean([x[k] for x in r]), np.nanstd([x[k] for x in r])) for k in FEATS}, len(r)
+if __name__ == '__main__':
+    G = table(json.load(open(sys.argv[1]))); Pn = table(json.load(open(sys.argv[2])))
+    report = {}
+    print('Phrase measures: real (GuitarSet) against the partner; dev = (partner - real) / real spread\n')
+    for gs, ps in PAIR.items():
+        a, na = agg(G, gs); b, nb = agg(Pn, ps); report[gs] = {}
+        print('%s (%d real phrases) vs partner %s (%d)' % (gs, na, ps, nb))
+        devs = []
+        for k in FEATS:
+            d = (b[k][0] - a[k][0]) / (a[k][1] + 1e-9); devs.append((abs(d), k, a[k][0], b[k][0], d)); report[gs][k] = dict(real=a[k][0], partner=b[k][0], dev=d)
+        for _, k, ra, pa, d in sorted(devs, reverse=True)[:7]: print('   %-11s real %7.2f  partner %7.2f   dev %+5.1f' % (k, ra, pa, d))
+    # the gate: can a plain classifier tell real phrases from the partner's?
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.model_selection import cross_val_score, GroupKFold
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.pipeline import make_pipeline
+    X, y, grp = [], [], []
+    for rows, lab, m in ((G, 0, None), (Pn, 1, set(PAIR.values()))):
+        for x in rows:
+            if m is None or x['style'] in m: X.append([np.nan_to_num(x[k], nan=-1) for k in FEATS]); y.append(lab); grp.append(x['id'].split('-')[0] if lab else x['id'][:2])
+    X, y = np.array(X), np.array(y)
+    clf = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000, class_weight='balanced'))
+    acc = cross_val_score(clf, X, y, cv=5, scoring='balanced_accuracy')
+    clf.fit(X, y); w = clf[-1].coef_[0]
+    print('\nCan it tell them apart? balanced accuracy %.0f%% (5-fold; 50%% = can\'t)' % (100 * acc.mean()))
+    print('What gives the partner away most (standardised weight, + = more like the partner):')
+    for i in np.argsort(-np.abs(w))[:8]: print('   %-11s %+.2f' % (FEATS[i], w[i]))
+    report['_gate'] = dict(balanced_accuracy=float(acc.mean()), weights={FEATS[i]: float(w[i]) for i in range(len(FEATS))})
+    if len(sys.argv) > 3: json.dump(report, open(sys.argv[3], 'w'), indent=1, default=float)

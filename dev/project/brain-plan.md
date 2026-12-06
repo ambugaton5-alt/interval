@@ -92,7 +92,9 @@ fresh dice per note (ADR-047).
 ## Order, each step heard before the next
 
 1. **The critic.** Feature measures for solos and parts, run on real references (the table) and on the partner.
-   Gate: it separates real soloists from today's partner, and says where each persona is off.
+   Gate: it separates real soloists from today's partner, and says where each persona is off. **v0 done 5 Dec**
+   (`research/critic-v0.md`): 79% on GuitarSet; the partner's phrases are half as long, square on the beat,
+   all legato, without sixteenths or triplets.
 2. **Language and idiom apart.** Split each persona into a language and an instrument idiom, behaviour unchanged
    (the arranger's and planner's outputs identical for every existing setting). Idioms first for sax, lead guitar,
    keys, bass.
