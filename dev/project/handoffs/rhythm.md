@@ -112,7 +112,9 @@ Asked for: the PDF "Interval Rhythm Engine — Slice 3 Plan", "Let's implement t
   in a measured bar), `loud` and `cap` on pick lines, the `trial` block, the partner's jazz swing on the curve,
   `listen_ab` waiting for sample sets. Test `comp_template` (new, fast tier and CI).
 - **Step 7**: 22 blind pairs (`dev/tools/listen_feel3.py.txt` renders, `listen_page3.py.txt` builds the page; the key
-  is in the clips folder's `key.json`). Sets: pocket (5 and a control), loudness (4 and a control; Ska rendered with
+  is `dev/project/research/feel-ab3-key.json`). The page: Claude artifact "The band in the pocket: blind test"
+  (https://claude.ai/artifact/PVcQSK9UuEPq2GW1kpKHqy), sent 5 Dec. Every pair checked to differ, every control
+  bit-identical; Boom Bap's tighter cap barely moves anything (its kick and snare already sit within it). Sets: pocket (5 and a control), loudness (4 and a control; Ska rendered with
   its old drummer for this test only), the sloppy three (6 and a control), laid back (3 and a control).
 
 What his answers decide: pocket (comping follows the drummer per style, or stays put); loudness (a style's `loud`:
