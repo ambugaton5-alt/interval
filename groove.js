@@ -400,10 +400,10 @@ const feelOfGroove = (r) => (!r || r.meter !== '4/4' ? null : r.id in FEEL_GROOV
 let FEEL = null;
 /** Hand the score feel.json (the rhythm engine's hook does, as the page starts). */
 function setFeel(j) { FEEL = j && j.d && j.pick ? j : null; return FEEL; }
-// slice 3 (ADR-079): comping takes the drummer's pocket. GuitarSet's comp players (feel.json `comp`, make_comp.py.txt):
+// slice 3 (ADR-081): comping takes the drummer's pocket. GuitarSet's comp players (feel.json `comp`, make_comp.py.txt):
 // which one each band style's guitar and keys follow. Neo-Soul, Motown and Afrobeat take the funk players (GuitarSet has
 // no soul or afrobeat; their comping is sixteenth-based like funk's); styles not here keep their comping where it is.
-// Chris's blind A/B (6 Dec, ADR-081): Neo-Soul and Afrobeat sounded better with the comping left where it was, so they
+// Chris's blind A/B (6 Dec, ADR-083): Neo-Soul and Afrobeat sounded better with the comping left where it was, so they
 // are out; Funk, Bossa and Hard Rock (rock) wanted it in the pocket.
 const COMP_STYLES = {
   rock: 'rock', indie: 'rock', ballad: 'rock', stoner: 'rock', prog70s: 'rock', pop: 'rock',

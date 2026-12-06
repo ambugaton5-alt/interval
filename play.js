@@ -792,6 +792,9 @@ window.IVPX = function (h) {
     if (!done) G.told = false;
     const sname = (s) => { try { return nameOf(c.open[s]).replace(/-?\d+$/, ''); } catch { return ''; } };
     const mic = micLive();
+    const I = (window.IntervalInstruments && window.IntervalInstruments.current()) || {}, uke = I.family === 'ukulele' && /^ukulele(High|Low)G$/.test((I.tuning && I.tuning.id) || '');
+    // on a re-entrant neck string 4 is not the low string: name the order the hand plays
+    const order = I.reentrant ? `string ${c.strings} to string 1` : 'low to high';
     const rows = l('ol', { class: 'px-gc-rows' }, strs.map((x) => {
       const m = marks[x.s], now = nextS && nextS.s === x.s;
       return l('li', { class: `px-gc-row${m === true ? ' is-ok' : m === false ? ' is-miss' : ''}${now ? ' is-now' : ''}` },
@@ -812,16 +815,19 @@ window.IVPX = function (h) {
         G.heard = G.heard || {};
         if (ev.midi === t.midi) { marks[t.s] = true; feel('tick', 0.4); }
         else if (Math.abs(ev.midi - t.midi) <= 2) { marks[t.s] = false; G.heard[t.s] = ev.midi; }
+        // pc-uke-1 (6 Dec 2026): on a ukulele the right note an octave away is the other G string (a low-G uke set
+        // to high G, or the reverse). It used to be ignored, so the row waited for ever; now it says so.
+        else if (uke && Math.abs(ev.midi - t.midi) === 12) { marks[t.s] = false; G.heard[t.s] = ev.midi; G.oct = true; }
         else return;
         renderChanges();
       });
     }
     return l('section', { class: 'px-card px-gc' },
       l('div', { class: 'px-gc-top' }, appChart(c, { caption: true }) || chordBox(c, { w: 150 }), rows),
-      l('p', { class: 'px-verdictline', 'aria-live': 'polite' }, done ? (clean === strs.length ? `Every string of ${pretty(c.name)} rang. Now change to it and back without losing that.` : `${clean} of ${strs.length} rang. Press just behind the fret, on your fingertips, and let the next string breathe.`) : mic ? 'Pick each string, low to high, and let it ring.' : 'Pick each string, low to high. Did it ring clean?'),
+      l('p', { class: 'px-verdictline', 'aria-live': 'polite' }, done && G.oct && uke ? `String 4 rang an octave from this tuning's G. If your ukulele is ${I.tuning && /LowG/.test(I.tuning.id) ? 'high-G' : 'low-G'}, change the tuning in the key chip at the top, then start over.` : done ? (clean === strs.length ? `Every string of ${pretty(c.name)} rang. Now change to it and back without losing that.` : `${clean} of ${strs.length} rang. Press just behind the fret, on your fingertips, and let the next string breathe.`) : mic ? `Pick each string, ${order}, and let it ring.` : `Pick each string, ${order}. Did it ring clean?`),
       l('div', { class: 'iv-row' },
         W({ k: 'px-gc-hear', label: 'Hear it', icon: 'play', kind: 'is-small', onClick: () => { try { st.api.audio.playScore(strs.map((x, i) => ({ midi: x.midi, at: i * 0.5, len: 0.9 })), { tempo: 90, owner: 'Practice', label: pretty(c.name) }); } catch {} } }),
-        W({ k: 'px-gc-again', label: done ? 'Again' : 'Start over', icon: 'loop', kind: 'is-small is-quiet', onClick: () => { G.marks[key] = {}; G.told = false; G.heard = {}; renderChanges(); } }),
+        W({ k: 'px-gc-again', label: done ? 'Again' : 'Start over', icon: 'loop', kind: 'is-small is-quiet', onClick: () => { G.marks[key] = {}; G.told = false; G.heard = {}; G.oct = false; renderChanges(); } }),
         chords.length > 1 ? W({ k: 'px-gc-next', label: `Next: ${pretty(chords[(G.ci + 1) % chords.length].name)}`, icon: 'next', kind: 'is-small is-quiet', onClick: () => { G.ci = (G.ci + 1) % chords.length; G.told = false; renderChanges(); } }) : null));
   }
   function prepView(chords) {

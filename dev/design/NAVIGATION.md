@@ -7,7 +7,7 @@ and the research below. This file supersedes any older note about tabs, sub-tabs
 
 1. **Four places, never more**: Fretboard · Library · Practice · Jam. The header holds the key chip, the tuner, Find
    and Settings. Nothing else earns a permanent slot. *Amended (stand home v1, 5 Dec 2026; the only home since
-   integrate-1, 6 Dec 2026, ADR-082):* the Stand (STAND.md) is a fifth place, first, and the app opens on it; the four
+   integrate-1, 6 Dec 2026, ADR-084):* the Stand (STAND.md) is a fifth place, first, and the app opens on it; the four
    keep their order after it. Find no longer holds the Stand; Practice and the Library show their own pins as a strip,
    whose Stand key opens the Stand.
 2. **One row of tabs per screen.** Fretboard has five tabs: **Neck · Boxes · Chords · Intervals · Keys** (Boxes

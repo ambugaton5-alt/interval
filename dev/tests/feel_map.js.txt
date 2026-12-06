@@ -71,7 +71,7 @@ for (const ds of named) {
   for (const who of ['natural', 'loose']) { const e = FEEL.d[ds + '/' + p[who]]; if (!e) missing.push([ds, who, p[who]]); }
 }
 check(`drummers: every dataset style the band names (${named.size}) has a pick, and its Natural and Loose drummers are in feel.json`, missing.length === 0, missing);
-// ---- ear defaults and loudness (slice 3, ADR-063 and ADR-080)
+// ---- ear defaults and loudness (slice 3, ADR-063 and ADR-082)
 const EAR = { rock: 'natural', soul: 'natural', afrobeat: 'natural', blues: 'natural', reggae: 'natural', funk: 'tight', hiphop: 'tight', latin: 'tight', pop: 'tight', dance: 'tight', punk: 'tight', jazz: 'tight' };
 const earBad = [...named].filter((ds) => { const p = FEEL.pick[ds]; return !p || !['natural', 'tight'].includes(p.ear) || ![0, 50, 100].includes(p.loud) || (EAR[ds] && p.ear !== EAR[ds]); }).map((ds) => [ds, FEEL.pick[ds]]);
 check(`ear: every dataset style the band names has an ear default (his A/B; unheard Tight) and a loudness strength of 0, 50 or 100`, earBad.length === 0, earBad);
@@ -82,7 +82,7 @@ check('ear: a song that never set its timing plays its style\u2019s default (Nat
 const tr = FEEL.trial || {};
 check('trial (slice 3 step 5): Funk, Boom Bap and Bossa each have a next drummer in feel.json and a tighter kick-and-snare cap', ['funk', 'hiphop', 'latin'].every((ds) => tr[ds] && FEEL.d[ds + '/' + tr[ds].next] && tr[ds].cap[0] === 0.05 && tr[ds].cap[1] === 0.1), tr);
 const P_ = FEEL.pick;
-check('Chris\'s blind A/B applied (ADR-081): Funk keeps its drummer, held tighter, with no Loose of its own; Latin plays the next drummer; Boom Bap as it was', P_.funk.natural !== tr.funk.next && P_.funk.cap && P_.funk.cap[0] === 0.05 && P_.funk.loose === P_.funk.natural && P_.latin.natural === tr.latin.next && P_.hiphop.natural !== tr.hiphop.next && !P_.hiphop.cap, { funk: P_.funk, latin: P_.latin, hiphop: P_.hiphop });
+check('Chris\'s blind A/B applied (ADR-083): Funk keeps its drummer, held tighter, with no Loose of its own; Latin plays the next drummer; Boom Bap as it was', P_.funk.natural !== tr.funk.next && P_.funk.cap && P_.funk.cap[0] === 0.05 && P_.funk.loose === P_.funk.natural && P_.latin.natural === tr.latin.next && P_.hiphop.natural !== tr.hiphop.next && !P_.hiphop.cap, { funk: P_.funk, latin: P_.latin, hiphop: P_.hiphop });
 const C = FEEL.comp || {};
 const cBad = Object.entries(GV.COMP_STYLES).filter(([id, cs]) => !ST[id] || !C.pick || !C.pick[cs] || !C.d[cs + '/' + C.pick[cs].player]);
 check('comp (slice 3 step 2): every comping style names a GuitarSet player in feel.json, credited CC BY 4.0', cBad.length === 0 && C.license === 'CC-BY-4.0' && /GuitarSet/.test(C.source), cBad);

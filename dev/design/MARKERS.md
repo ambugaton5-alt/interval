@@ -15,6 +15,7 @@ symbols from the same table and the same tokens, so a key can't disagree with th
 | scale | circle | outlined | `--udf-ink3` on paper | available, not selected: "also fits", "pentatonic" |
 | rest | small dot | pale | `--udf-ink3` at 55% | the rest of the scale |
 | context | small mark (40% of a note, no label) | pale ink at 55%; tonic vermilion at 70% | `is-small` | the scale outside the box in front (v5: was a full-size dim card, as loud as the box at a glance) |
+| passing | small paper chip (64% of a card), named | paper tinted 10% with ink3, a grey ink letter (tonic: vermilion edge and letter) | `is-mini` | the rest of the scale behind a chord (Chords' Scale context), named so the notes around a chord can be read (pc-uke-2, Chris's pick C of three, 6 Dec 2026: rings and dots only said a note lived there) |
 | next | single ring around a mark | stroke | `--udf-ink2` | a relationship: next chord, held, in both shapes, another octave |
 | same | double ring | stroke | `--udf-ink2` | exactly the same pitch |
 
@@ -38,6 +39,13 @@ v5 (fretboard audit, 1 Dec 2026): the key now names the pair roles itself (`role
 lands", "in both: it stays". Before, it fell through to the tone role and every key entry read "chord tone". The
 audit first called the hexagon's reuse a conflict; it is this file's rule, working as written, and only the keys
 were wrong.
+
+## Inlays (pc-uke-2, 6 Dec 2026)
+
+The board's inlays are broad, faint printed discs between the strings (0.3 of the string spacing, ink at 7.5% by
+day, 3.5% by night); the side dots under the fret numbers stay small. A small solid inlay was the same shape as the
+key's "rest of the scale" dot, and on Chris's screen the inlays read as notes while the real passing notes vanished.
+Nothing on the board that is not a note may look like a mark from this table.
 
 ## The key
 

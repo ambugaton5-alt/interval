@@ -107,7 +107,7 @@ Asked for: the PDF "Interval Rhythm Engine — Slice 3 Plan", "Let's implement t
   Studio shows the resolved default; Ska, Salsa, the Afro-Cuban claves and the two ska grooves have no drummer. Songs
   saved before keep the `natural` they were made with (a saved value cannot be told from a choice). Page bytes: the
   Credits' CC BY links share one maker (`ccBy4`), so Jam stays under its ceiling with Trust 2 merged in.
-- **Slice 3, steps 2 to 6** (ADR-079, ADR-080; numbered 064 and 065 before the merge), behind the switch on `rhythm-slice-3`: `make_comp.py.txt` (GuitarSet
+- **Slice 3, steps 2 to 6** (ADR-081, ADR-082; numbered 064 and 065 before the merge), behind the switch on `rhythm-slice-3`: `make_comp.py.txt` (GuitarSet
   comping, `comp` in `feel.json`), `bandFeel`'s `comp(step)` and the arranger's `fC` (guitar strokes and keys chords
   in a measured bar), `loud` and `cap` on pick lines, the `trial` block, the partner's jazz swing on the curve,
   `listen_ab` waiting for sample sets. Test `comp_template` (new, fast tier and CI).
@@ -128,7 +128,7 @@ Things worth knowing:
   finer, one stroke does not.
 - Funk's rule-picked next drummer would have been its Loose one (drummer7); the trial takes the drummer nearest the
   style's median lateness instead (drummer1). Bossa's nearest is its Loose one (drummer8): only three candidates.
-- Neo-Soul, Motown and Afrobeat comp with the funk players (GuitarSet has no soul or afrobeat; ADR-079 says why).
+- Neo-Soul, Motown and Afrobeat comp with the funk players (GuitarSet has no soul or afrobeat; ADR-081 says why).
 - Merge `rhythm-slice-3` only after his answers are in and the defaults written from them (the plan's gate).
 
 ## B. Not done, in the order they pay

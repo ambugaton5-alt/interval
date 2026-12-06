@@ -919,6 +919,10 @@
 .fw-c-fg.is-root { fill: var(--iv-accent-ink); }
 .fw-c-tone { font-family: var(--fw-glyph); font-size: 8.4px; font-weight: 600; fill: var(--iv-ink-3); }
 .fw-c-tone.is-root { fill: var(--iv-accent); font-weight: 800; }
+/* pc-uke-1: a tie under two strings that sound the same note (double line) or an octave apart (single) */
+.fw-c-link path { fill: none; stroke: var(--iv-ink-3); stroke-width: .8; stroke-linecap: round; }
+.fw-c-link text { font-family: var(--fw-glyph); font-weight: 700; fill: var(--iv-ink-2); letter-spacing: .02em; }
+.fw-c-link.is-same path { stroke: var(--iv-ink-2); }
 .iv[data-theme=dark] .fw-c-fg { fill: #1A1917; }
 
 /* states: chosen is pressed, now-playing has the live edge, next is hatched */

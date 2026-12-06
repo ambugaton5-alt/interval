@@ -70,7 +70,7 @@ CAP_TIGHT = [0.05, 0.1]   # a twentieth of a step for kick, snare and toms; cymb
 # branches", rhythm-slice-3 chosen by name) although its controls were answered with a side: Funk keeps its drummer
 # with kick and snare held tighter, and its Loose goes (Natural won); Bossa's next drummer becomes Latin's Natural
 # (he also picked Loose, the same drummer, over Natural). Boom Bap stays as it is. Loudness stays 100 (Ska's 0 has no
-# drummer to apply to). ADR-081.
+# drummer to apply to). ADR-083.
 AB3 = {'funk': {'cap': CAP_TIGHT, 'loose': 'natural'}, 'latin': {'natural': 'next'}}
 
 

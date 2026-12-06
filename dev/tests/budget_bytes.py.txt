@@ -152,7 +152,18 @@ CEILINGS = {"#/fretboard": 2_111_000, "#/library": 1_881_000, "#/jam": 1_847_000
 # organ-1 + strings v2: Fretboard 2,109,057, Library 1,879,309, Jam 1,845,482 (organ-1 alone: 2,108,492, 1,878,744,
 # 1,844,917). Every ceiling rises 1 KB (ADR-077), owed back with L0b like ADR-076's; merged onto practice-2's: 2.112, 1.882, 1.848 MB.
 CEILINGS = {"#/fretboard": 2_112_000, "#/library": 1_882_000, "#/jam": 1_848_000}
-# integrate-1 (6 Dec 2026, ADR-082): Folio is the only look, so its faces, papers, stylesheet and lighting are on every
+# the string section as the fifth player (6 Dec 2026, ADR-079): the engine plays the recorded section on the synth
+# player's bus, the arranger bows it there and brings it in on a tremolo, three styles name it, and the loader and the
+# menus know it: 1,769 bytes. Measured on strings-1 + this: Fretboard 2,113,189, Library 1,882,546, Jam 1,848,719
+# (strings-1: 2,111,420, 1,880,777, 1,846,950). Every ceiling rises 2 KB, owed back with L0b: 2.114, 1.884, 1.850 MB.
+CEILINGS = {"#/fretboard": 2_114_000, "#/library": 1_884_000, "#/jam": 1_850_000}
+# pc-uke 0 to 2 (6 Dec 2026, Chris's PC and ukulele brief): chord tones step between chords over the scale (morph),
+# ukulele doubled notes tied on every chord chart, Grip check's uke order, the rest of the scale as named chips and
+# inlays as printed discs (his pick C): about 3 KB on every entry point (index.html 1,390,723 -> 1,393,5xx; chords.js
+# +0.1 KB). Every ceiling rises 3 KB, once, owed back with the catalogue's move out of the engine (L0b, ADR-072), as
+# organ v2's was; merged onto strings v2's and then the fifth player's: 2.117, 1.887, 1.853 MB.
+CEILINGS = {"#/fretboard": 2_117_000, "#/library": 1_887_000, "#/jam": 1_853_000}
+# integrate-1 (6 Dec 2026, ADR-084): Folio is the only look, so its faces, papers, stylesheet and lighting are on every
 # first load (about 347 KB: Newsreader 132, the desk's sheet 95, bristol 31, Instrument Sans 30, folio-lit.js 20, cloth
 # 16, folio.css 15, grain 8); the rhythm engine's score and feel.json moved to the first tap (72 KB off), and the Stand
 # inside Find went. Measured: Fretboard 2,347,388, Library 2,123,245, Jam 2,084,378. Every ceiling rises to that, once:
@@ -162,6 +173,9 @@ CEILINGS = {"#/fretboard": 2_349_000, "#/library": 2_125_000, "#/jam": 2_086_000
 # merged onto r-9 and strings-1 (main's strings rounds three to five, bulb v1, printed rim v1, night shadows v3: 3,130
 # bytes, within main's own ceilings there): Fretboard 2,350,518, Library 2,126,375, Jam 2,087,508. 2.352, 2.128, 2.089 MB.
 CEILINGS = {"#/fretboard": 2_352_000, "#/library": 2_128_000, "#/jam": 2_089_000}
+# merged onto pc-uke-1 and songs-1 (main's fifth player, pc-uke 0 to 2, bulb v2, night ambient v2: 5,352 bytes, within
+# main's own ceilings there): Fretboard 2,355,870, Library 2,131,727, Jam 2,092,860. 2.357, 2.133, 2.094 MB.
+CEILINGS = {"#/fretboard": 2_357_000, "#/library": 2_133_000, "#/jam": 2_094_000}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)

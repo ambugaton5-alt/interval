@@ -18,11 +18,11 @@
 .iv :is(.udf, .iv-jam-neck) .udf-n:is(.k-ghost, .is-dim) .udf-n-label:is([data-fw-n="2"], [data-fw-n="3"]):not(#x) { --fw-ls: 1.04; }
 .iv .iv-jam-neck .udf-n:is(.k-ghost, .is-dim) .udf-n-shape { stroke-width: 1.1; stroke-opacity: .72; }
 /* a ghost with no letter (the rest of the scale, outside a position) is an empty socket: same size, no card */
-.iv .udf-board .udf-n.k-ghost[data-label=""]:not(.is-sounding) > .udf-n-shape:not(#x) {
+.iv .udf-board .udf-n.k-ghost[data-label=""]:not(.is-sounding):not(.is-mini) > .udf-n-shape:not(#x) {
   fill: transparent !important; stroke: var(--udf-ink3) !important; stroke-opacity: .5 !important; stroke-width: 1px !important; stroke-dasharray: none !important; filter: none !important;
 }
-.iv .udf-board .udf-n.k-ghost.s-sq[data-label=""]:not(.is-sounding) > .udf-n-shape:not(#x) { stroke: var(--udf-tonic) !important; stroke-opacity: .6 !important; }
-.iv[data-theme=dark] .udf-board .udf-n.k-ghost[data-label=""]:not(.is-sounding) > .udf-n-shape:not(#x) { stroke-opacity: .55 !important; }
+.iv .udf-board .udf-n.k-ghost.s-sq[data-label=""]:not(.is-sounding):not(.is-mini) > .udf-n-shape:not(#x) { stroke: var(--udf-tonic) !important; stroke-opacity: .6 !important; }
+.iv[data-theme=dark] .udf-board .udf-n.k-ghost[data-label=""]:not(.is-sounding):not(.is-mini) > .udf-n-shape:not(#x) { stroke-opacity: .55 !important; }
 
 /* 2 · sounding: an amber halo closes in, quiet faces fill amber, the marker swells and settles */
 .iv .udf-board .udf-n.is-sounding > .udf-n-pulse:not(#x) {

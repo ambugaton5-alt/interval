@@ -12,7 +12,7 @@ not change: the depth grammar, the one-light rule, the marker table, corners, sp
 the switch is on, this page wins. Sources of the direction: the design canvas "Interval: one paper surface" (pages
 Folio and Folio v2) and the doc "Interval: open-source stack for top production values" (both Chris's, 4 Dec 2026).
 
-## The only look (integrate-1, 6 Dec 2026; ADR-082)
+## The only look (integrate-1, 6 Dec 2026; ADR-084)
 
 There is no switch: Folio is the look. Chris approved it on 6 Dec and the preview switch (Settings › Look, Fieldwork or
 Folio) went. `blocks/66-iv-folio-hook.js` runs straight after the store, clears the old switch's record

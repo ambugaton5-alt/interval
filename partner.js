@@ -2805,7 +2805,8 @@ registerProcessor('iv-partner-string', IVString);
           };
           rec.aim = (lo, hi) => Promise.all(meta.bands.map((bd, i) => (bd[1] >= lo && bd[0] <= hi ? rec.need(i) : null)).filter(Boolean));
         } else for (let i = 0; i < meta.parts.length; i++) await part(i);
-        const plain = meta.zones.filter((z) => !z.pm), pm = meta.zones.filter((z) => z.pm);
+        // strings v2: a set recorded several ways plays its sustained notes for a line (the short bowings are the band's)
+        const plain = meta.zones.filter((z) => !z.pm && (!z.art || z.art === 'sus')), pm = meta.zones.filter((z) => z.pm);
         for (let k = 0; k < 128; k++) rec.byKey[k] = plain.filter((z) => k >= z.lo && k <= z.hi).sort((x, y) => x.v - y.v);
         if (pm.length) { rec.pmKey = new Array(128); for (let k = 0; k < 128; k++) rec.pmKey[k] = pm.filter((z) => k >= z.lo && k <= z.hi); }
         return rec;
@@ -2917,7 +2918,8 @@ registerProcessor('iv-partner-string', IVString);
       const sr = RC.meta.sr;
       const tap = n.tap ? V.tapSkip || 0.028 : 0; // audio-rule v1: a hammer-on or slide starts past the pick's attack (sax v1: a slur past the tongue's)
       const off = z.start / sr + RC.shift[z.part] + tap + (rec.banded && !tap && !tk ? (vary + 0.5) * 0.0012 : 0);
-      const rate = Math.pow(2, (n.midi + (tk ? tk.shift || 0 : 0) - z.root + (rec.banded ? ((z.tune || 0) + vary * (tk ? 2 : 4)) / 100 : rec.hd ? (z.tune || 0) / 100 : 0)) / 12);
+      const skip = z.sk && !tap ? z.sk / sr : 0; // strings v2: a bowed note starts where the bow has spoken
+      const rate = Math.pow(2, (n.midi + (tk ? tk.shift || 0 : 0) - z.root + (rec.banded ? ((z.tune || 0) + vary * (tk ? 2 : 4)) / 100 : rec.hd || RC.meta.arts ? (z.tune || 0) / 100 : 0)) / 12);
       src.playbackRate.value = rate;
       const loop = z.ls != null && z.ls >= 0;
       if (loop) { src.loop = true; src.loopStart = off + z.ls / sr; src.loopEnd = off + z.le / sr; }
@@ -2926,7 +2928,7 @@ registerProcessor('iv-partner-string', IVString);
       const layers = rec.meta.layers || 1, span = rec.meta.velTone != null ? rec.meta.velTone : layers > 1 ? 0.25 : 1;
       lp.frequency.value = Math.min(18000, 900 * Math.pow(2, (n.vel * span + (1 - span)) * 4.6) + n.midi * 35);
       const env = ctx.createGain();
-      const gain = Math.min(6, Math.pow(Math.max(0.05, n.vel) / (z.v || 0.8), 1.35)) * V.level * (rec.banded ? Math.pow(10, ((RC.meta.gainDb || 0) + vary * (tk ? 0.5 : 1.2)) / 20) : 1);
+      const gain = Math.min(6, Math.pow(Math.max(0.05, n.vel) / (z.v || 0.8), 1.35)) * V.level * (rec.banded ? Math.pow(10, ((RC.meta.gainDb || 0) + vary * (tk ? 0.5 : 1.2)) / 20) : RC.meta.arts ? Math.pow(10, (RC.meta.gainDb || 0) / 20) : 1);
       const atk = n.tap ? 0.006 : V.attack ? clamp(V.attack * (n.len > 0.6 ? 1 : 0.35), 0.004, 0.2) : 0.003;
       env.gain.setValueAtTime(0, T);
       env.gain.linearRampToValueAtTime(gain, T + atk);
@@ -2971,7 +2973,7 @@ registerProcessor('iv-partner-string', IVString);
         }
       }
       src.connect(lp).connect(env).connect(V.out);
-      src.start(T, off, loop ? undefined : Math.max(0.05, z.len / sr - 0.01 - tap));
+      src.start(T, off + skip, loop ? undefined : Math.max(0.05, z.len / sr - 0.01 - tap - skip));
       src.stop(end + Math.max(rel * 1.6, relTau * 6) + 0.05);
       return { env, src, end, gain, lfo, base: n.midi, relTau, lp, take: tk ? tk.kind : null, ends: T + (z.len / sr - tap) / rate };
     }
@@ -3491,7 +3493,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       const I = Brain.INSTRUMENTS[id];
       try {
         if (I.fam === 'guitar' && !I.rec) { await guitarSetup(V, opts.tone || id); if (opts.dstyle && GS_DRIVEN[opts.tone || id]) { if (opts.seed != null) V.gsSeed = opts.seed; gsUse(V, opts.dstyle, 'gsd'); } }
-        else if (I.rec) { if (I.gs && opts.style) { if (opts.seed != null) V.gsSeed = opts.seed; gsUse(V, opts.style); } V.rec = await loadRec(ctx, I.rec); V.level = ({ piano: 0.55, ep: 0.75, acoustic: 0.8, strings: 0.5, sax: 0.7 }[I.rec] || 0.7) * (TRIM[I.rec] || 1); V.attack = I.rec === 'strings' ? 0.09 : I.rec === 'sax' ? 0.012 : 0; if (I.rec === 'sax') V.tapSkip = 0.055; /* sax v1: a slurred note starts past the tongue */ V.ring = I.rec === 'piano' ? 0.15 : I.rec === 'ep' ? 0.12 : 0; if (I.fam === 'guitar') V.gtr = true; }
+        else if (I.rec) { if (I.gs && opts.style) { if (opts.seed != null) V.gsSeed = opts.seed; gsUse(V, opts.style); } V.rec = await loadRec(ctx, I.rec); V.level = ({ piano: 0.55, ep: 0.75, acoustic: 0.8, strings: 0.5, sax: 0.7 }[I.rec] || 0.7) * (TRIM[I.rec] || 1); V.attack = I.rec === 'strings' ? 0.03 : I.rec === 'sax' ? 0.012 : 0; if (I.rec === 'sax') V.tapSkip = 0.055; /* sax v1: a slurred note starts past the tongue */ V.ring = I.rec === 'piano' ? 0.15 : I.rec === 'ep' ? 0.12 : 0; if (I.fam === 'guitar') V.gtr = true; }
         else if (I.sy && (await synthReady(ctx)) && synthWorklet(V, id === 'organ' ? ({ gospel: 'o_gospel', soft: 'o_soft' }[opts.drawbars] || 'o_jazz') : I.sy)) { /* the band engine's synth */ }
         else if (id === 'organ') { V.drawbars = opts.drawbars || 'jazz'; V.level = TRIM.organ; organSetup(V); }
         else if (I.sy) { V.level = TRIM.synth; synthSetup(V); } // the Web Audio lead stands in for every synth

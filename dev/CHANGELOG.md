@@ -5,13 +5,13 @@ Newest first. Each entry: date, what changed, the patch that does it, how it was
 ## 6 Dec 2026 · integrate-1: one app, no previews (release `2026-12-06.integrate-1`)
 
 Chris: "Can we integrate all the confirmed branches into one now, without having the settings option to select them?"
-He chose all three preview switches, all four open branches, and to delete the old code (ADR-082); then "I've looked
+He chose all three preview switches, all four open branches, and to delete the old code (ADR-084); then "I've looked
 at and approved folio, stand, rhythm engine etc. Polish any issues and push".
 
-- **Merged**: `practice-3` (CAGED connections; its chord chart's decision renumbered ADR-083, since strings v2 had 077 and 078),
+- **Merged**: `practice-3` (CAGED connections; its chord chart's decision renumbered ADR-085, since main had reached 080),
   `strings-v2` (round two), `jam-head-2` (its playing chord's band now a crisp ring: the halo failed glow lint), and
-  `rhythm-slice-3` (its decisions renumbered ADR-079 and ADR-080).
-- **Slice 3's blind answers applied** (ADR-081): Funk held tighter with no Loose of its own, Latin on the next drummer,
+  `rhythm-slice-3` (its decisions renumbered ADR-081 and ADR-082).
+- **Slice 3's blind answers applied** (ADR-083): Funk held tighter with no Loose of its own, Latin on the next drummer,
   Boom Bap as it was, comping left alone in Neo-Soul and Afrobeat. Its controls were answered with a side, so these are
   leanings; `feel_map` and `comp_template` say so.
 - **Folio, the Stand as home and the rhythm engine are the only way the app works.** Settings › Look, Home and Rhythm
@@ -20,7 +20,7 @@ at and approved folio, stand, rhythm engine etc. Polish any issues and push".
   Strum along's two-grid set, the studio's and partner's switch checks, the Folio checks in the lit layer. The score
   and feel.json now come with the first tap (72 KB off the first paint).
 - **Weight**: the look's faces, papers, stylesheet and lighting (about 347 KB) are now on every first load. Ceilings
-  rise once to the measured sizes: Fretboard 2.352, Library 2.128, Jam 2.089 MB with r-9 merged (`budget_bytes`, ADR-082); the way
+  rise once to the measured sizes: Fretboard 2.357, Library 2.133, Jam 2.094 MB with main to pc-uke-1 merged (`budget_bytes`, ADR-084); the way
   back is written there.
 - **Polish**: `quality`'s studio export check had failed since heavy guitar v3 (on `main` too): it compared the captured
   and modelled amps by plain RMS, which counts the modelled amp's extra lows as 1.8 dB more; heavy v3 levelled the two
@@ -109,7 +109,7 @@ label keep it); if he wants the word always, the cards go three to a screen.
 
 The plan's steps 2 to 6; step 7 is Chris's ear (22 blind pairs, rendered by `dev/tools/listen_feel3.py.txt`).
 
-- **Comping measured** (`make_comp.py.txt`, ADR-079): GuitarSet's 180 comp takes through the relay (`guitarset`,
+- **Comping measured** (`make_comp.py.txt`, ADR-081): GuitarSet's 180 comp takes through the relay (`guitarset`,
   `annotation.zip`, SHA-256 checked). A stroke is a cluster of onsets (30 ms apart, 80 ms in all, two notes or more),
   timed at its first string; each take's zero is its own strokes on the beat; 17 takes in another rhythm left out.
   Picked: funk p01 (e +6.3, & -3.2, a +6.3 ms: the plan's "5 to 7 ms later on the e and a"), rock p01 (& +1.4),
@@ -117,7 +117,7 @@ The plan's steps 2 to 6; step 7 is Chris's ear (22 blind pairs, rendered by `dev
   curve). 2.3 KB in `feel.json` (now 25.6 KB).
 - **One pocket**: `bandFeel`'s bar gains `comp(step)`; the arranger adds it to guitar strokes and keys chords in a bar
   whose drummer plays his template. With the switch off, nothing moves (`band_direct_arrange`: 169, 0 differences).
-- **The hats' loudness on its own dial** and **candidates for the sloppy three** (ADR-080): `loud` and `cap` on pick
+- **The hats' loudness on its own dial** and **candidates for the sloppy three** (ADR-082): `loud` and `cap` on pick
   lines, the `trial` block (Funk: drummer1; Boom Bap: drummer3; Bossa: drummer8; cap [0.05, 0.1]).
 - **Two loose ends**: Call and answer's jazz soloist swings on the curve with the engine on (0.62 of the beat at 120
   bpm, 0.59 at 200, where it synced to 2:1); `listen_ab.py` waits for studio sound's sample sets.
@@ -125,6 +125,103 @@ The plan's steps 2 to 6; step 7 is Chris's ear (22 blind pairs, rendered by `dev
   cap at 60 ms, Tight moves nothing, the ear defaults, unmeasured styles unchanged, loudness at 0/50/100, the trial
   cap, the partner), `feel_map`, `feel_template`, `groove_test`, `band_direct_arrange`, `partner_musicality`
   (byte-identical scorecard), `partner_moments`. **Unheard**.
+
+## 6 Dec 2026 · Bulb v2: the frosted bulb warms its neighbours (Folio, release `2026-12-06.r-11`)
+
+Photoreal plan step 2, "Light reaching neighbours". The lamp under a sounding card hangs as high as the card is lifted
+(the lit layer's lift, about 14 units at its swell), above its neighbours' faces, so it lights them, as the path-traced
+frosted bulb does. The OVER layer (colour dodge, drawn every frame already: no new pass, no extra copy) now lets a
+neighbour's printed face take 0.3 of the light (was 0.09) up to 0.24 (was 0.06, "light never repaints another marker");
+dodge scales face and label together, so a neighbour's label keeps its contrast. Under `LIVE` only (page: two `#ifdef`s
+in OVER). R0 neighbour faces: root-night ΔE 21.7 to 11.1, stencil-night 18.7 to 11.4, cream-night 9.1 to 5.2; day
+unchanged. Side by side with the reference: `dev/render/truth/bulb-2026-12-06/neighbours.png`. Proof: `folio`, `edge_aa`,
+`smoke`, `budget_bytes`; `marker_states`, `even_light`, `press` with Folio on; `lit_same` against r-10, every hash equal.
+
+## 6 Dec 2026 · PC and ukulele pass, step 2: the rest of the scale named, inlays printed (Chris's pick C) (release `2026-12-06.pc-uke-1`)
+
+Chris on the A/B of the passing notes: "if I had to pick, it would be a, but I'm not really a fan. Can you think of an
+option that would function more optimally?" C was offered and he said "Let's implement the third option".
+- Chords › Scale context draws the rest of the scale as small named chips (`mini` notes, `is-mini`: 0.64 of a card,
+  paper tinted 10%, grey ink letter, the tonic's edge and letter vermilion), following the Labels setting
+  (`blocks/16-module.js`: `J`, the Chords scene; styles in `56-iv-marks.css`). The key gains the role `passing`
+  ("rest of C major", a chip) in `56-iv-marks.js`; MARKERS.md has its row.
+- Inlays everywhere are broad faint printed discs (0.3 of the string spacing; 7.5% ink by day, 3.5% by night), so a
+  small dot on the board is never a fret marker; banjo pegs unchanged.
+- budget_bytes: about 3 KB on every entry point for steps 0 to 2; every ceiling rises 3 KB once, owed back with L0b.
+- Released at Chris's word ("Push routine fixes right away"; "Let's implement the third option") as
+  `2026-12-06.pc-uke-1`. Tests run before release, in the session's Chrome: smoke, glow_lint, depth_lint, press,
+  morph, gesture, haptics, desktop, practice_home, practice_next, practice_chords, marker_states, even_light,
+  budget_taps, nav_grammar, tokens_gate, cascade_gate, terms, reading_chips, box_sheet, first_view, library_tabs,
+  stand, reading_tools, store, folio, edge_aa, trust, trust2, chart1, uke_doubles, groove_test, budget_bytes: pass;
+  quality fails its one Studio export check, as on main (F-052). The sound-only tests (band, partner, kits, rigs,
+  rooms, hand, heavy, feel, organ) were not run: nothing in this release touches sound (a full tier on a two-core
+  session takes over two hours). After merging main (r-10, strings-2, songs-1): gates, budget, smoke, marker_states,
+  uke_doubles, morph and folio again: pass.
+
+## 6 Dec 2026 · PC and ukulele pass, step 1: a uke's doubled notes are drawn, its fingers are its lessons' (release `2026-12-06.pc-uke-1`)
+
+Chris's brief: "the same Am fingering can produce two identical A notes in high G and an octave in low G. Can the player
+see, hear and understand that difference? Does the app grade it correctly?" Before this, the Am chart was the same
+picture on both tunings.
+
+- **Ties under the chart** (`svg` in `blocks/19-fw-script.js`, styles in `17-fw-style.css`): two strings that sound the
+  same pitch are tied with a double line, "same" (high-G Am: strings 4 and 1); on a ukulele an octave is tied with a
+  single line, "8ve" (low-G Am; C's two Cs on both tunings). Guitar octaves stay untied. Font size is an SVG attribute
+  (the tokens gate counts px sizes in CSS).
+- **Fingers**: `grip()` in `chords.js` closed every grip's fingers up to a 1, so the uke's C (ring finger) and Am
+  (middle finger) both drew a 1 while u03 told the player otherwise. Curated ukulele open grips now keep their fingers;
+  guitar keeps the close-up (B04 teaches Em as 1 and 2; `reading_tools` caught a first, wider version).
+- **Grip check on a uke** (`gripView` in `play.js`): on a re-entrant tuning the order is "string 4 to string 1", not
+  "low to high"; on a high-G or low-G uke the right note an octave away (the other G string) is marked and the verdict
+  says to switch the tuning; before, it was ignored and the row waited for ever.
+- **u03** gains a paragraph in Tess's voice on the doubled A (readings.md, rebuilt, merged, composed; only u03's body
+  changed in `content-text.json`).
+- Proof: new `uke_doubles` (fast tier): fails on `main` on six of eight checks, passes here; `reading_tools`,
+  `practice_chords`, `trust2`, `chart1`, `reading_chips`, `smoke` pass. Nothing here was heard or tried on a real uke.
+
+## 6 Dec 2026 · PC and ukulele pass, step 0: chords step instead of flickering (release `2026-12-06.pc-uke-1`)
+
+Chris sent a clip of Fretboard › Chords on his PC (ii to I with Scale context on): the whole neck swapped faces through
+pale outlines. Cause: morph's "a note that stays put stays put" claimed every card, because with the scale behind the
+chord each old chord tone's cell becomes a passing note and each new one was a passing note; every card dissolved in
+place, and the passing-note look is a full-size outline, so each dissolve went through the "same size, new face" dip.
+Now a cell that turns from card to passing note (or back) no longer holds its card first: cards pair like to like and
+step to the new chord (C to D, E to F, G to A); a card with nowhere to go still dissolves in place; the passing notes
+on either side fade where they are (`morph` in `blocks/16-module.js`). Proof: `morph` gains "chord change over the
+scale" (cards travel mid-change and land within 600 ms); it fails on `practice-2` and passes here, with every other
+morph case and `marker_states`, `smoke`, `press`.
+
+## 6 Dec 2026 · Soul's hats, tambourine and clean guitar; the string section on the fifth player's menu (release `2026-12-06.songs-1`)
+
+Chris on the clips: A (no strings) on the ballad, Motown and 6/8 soul, and "High hats and tambourine (?) a little too
+high in mix, and too much guitar distortion in soul", then "go ahead and merge what we have so far". The styles keep no
+string section; the capability stays (the fifth player's menu). Soul styles and the ballad play hats and tambourine
+with a lighter touch (`drumBal`); soul's clean guitar goes into the amp 5.2 dB more gently (`cleanDrive`, ADR-080).
+Measured: soul guitars alone +1.1 and +0.5 LUFS against before, bands -0.1, +0.4, 0.0.
+
+## 6 Dec 2026 · The string section in the songs (first try, superseded above)
+
+Chris: "fully refine the musical brain and all musical content to fully, seamlessly, and appropriately utilize the new
+instruments". The string section can now be the fifth player beside a piano or an organ (engine, loader, menu,
+arranger); it rests in quiet sections and enters on a tremolo before the chorus. The piano ballad, Motown soul and 6/8
+soul bring it in. The partner's Strings no longer draws short bowings at random (a strings-1 regression), and is tuned
+and quicker to speak. Band loudness +0.3, +0.1, 0.0 LUFS; the section sits about 5 dB under the ballad's piano. Tests:
+strings (two new checks). Page +1,769 bytes, ceilings +2 KB (ADR-079). Page for Chris:
+https://claude.ai/artifact/KpWGKuqcdZU2eXJUsec7aD.
+
+## 6 Dec 2026 · Night ambient v2 (Folio, release `2026-12-06.r-10`)
+
+Chris, on r-9: "Can we very slightly soften and brighten the night ambient light some more". By night the room is 0.25
+(was 0.18) and the lamp 0.52 (was 0.54) on cards and 0.75 (was 0.82) on the paper, whose open sheet still sums to the
+desk's light (folio "one surface", 0.4 of 255); the card falloff floor 0.64 (was 0.6). Shadows fill a little, silent
+faces lift about 7 %; a sounding note stands 3.26:1 above silent ones (was 3.44; the rule is 3). Proof: `folio` (every
+check), `edge_aa`, `smoke`, `budget_bytes`; `marker_states`, `even_light` with Folio on; `lit_same` against r-9, equal.
+
+## 6 Dec 2026 · The partner's Strings plays only sustained notes again (release `2026-12-06.strings-2`)
+
+Strings-1 gave the string section four ways of bowing in one map; the partner (Call and answer) read every zone, so a
+line drew spiccato, pizzicato and tremolo recordings at random. It now plays the sustained ones, tuned, from where the
+bow has spoken, with a 30 ms attack (was 90). Its level is unchanged (-17.4 against -17.1 LUFS, partner_level).
 
 ## 6 Dec 2026 · Printed rim v1 and night shadows v3 (Folio, release `2026-12-06.r-9`)
 
