@@ -61,6 +61,14 @@ and the gate is the one-surface match re-solved and the colour tests passing.
 - `IV_FOLIO=1`: smoke, depth_lint, press, morph, marker_states, even_light, first_view PASS (section 7).
 - `density` (slow tier): PASS, 204 pictures, none unknown past their pixels.
 - Not run: the whole fast tier in one go, the slow tier, any real device.
+- **CI on GitHub's runner fails one check, and `main` fails it too:** `folio`'s "a lamp's white, not a candle's
+  amber" (green over red 6 px out: 0.71 on this branch, 0.73 on `main`'s run of 06:31 UTC, against 0.74; the
+  session's Chrome gives 0.79 for film-1 and for this branch alike, so R5 did not move it). It came with film-1 and
+  the runner's software GL; left failing rather than weakened, for the session that owns film-1 to look at. Every
+  other push check passed here, `edge_aa` among them.
+- **`main` has moved on since this branch was cut** (`0a86837`; other sessions pushed rhythm and bass work). Before
+  merging: rebase onto `main`, rebuild (`page.py build`), re-run `lit_same` against `main`'s build, re-measure
+  `budget_bytes` and set the ceilings from the new numbers, rewrite `release.json`.
 
 ## 6. What the next session should do
 
