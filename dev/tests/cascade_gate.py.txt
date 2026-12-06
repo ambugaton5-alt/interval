@@ -19,7 +19,7 @@ count = {
     "scripts :not(#…)": len(re.findall(r":not\(#", js)),
     "scripts !important": len(re.findall(r"!\s*important", js)),
 }
-CEILINGS = {"page :not(#…)": 2695, "page !important": 96, "scripts :not(#…)": 303, "scripts !important": 26}  # 1 Dec 2026, app audit v2; shelf v3 took one out; jam head 1 took ten (dead Jam rules); practice next v1 four (dead Practice v2 and path rules); pc-uke-2 ten (the inlay rules never needed theirs)
+CEILINGS = {"page :not(#…)": 2615, "page !important": 96, "scripts :not(#…)": 303, "scripts !important": 26}  # 1 Dec 2026, app audit v2; shelf v3 took one out; jam head 1 took ten (dead Jam rules); practice next v1 four (dead Practice v2 and path rules); pc-uke-2 ten (the inlay rules never needed theirs); jam head 2 eighty (dead rules for classes nothing draws)
 bad = [k for k in count if count[k] > CEILINGS[k]]
 print("; ".join(f"{k}: {count[k]} (ceiling {CEILINGS[k]})" for k in count))
 lower = [k for k in count if count[k] < CEILINGS[k]]
