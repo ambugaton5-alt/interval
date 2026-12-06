@@ -1858,7 +1858,8 @@ function arrange(song, opts = {}) {
     return 0;
   })();
   const swingUnit = grooveUnit || style.swingUnit || (song.style === 'funk' ? 16 : 8);
-  const human = song.feel === 'tight' ? 0 : song.feel === 'loose' ? 1.8 : 1;
+  // rhythm slice 1: with the engine on, a measured style's Loose is another drummer, not more randomness (ADR-058)
+  const human = song.feel === 'tight' ? 0 : song.feel === 'loose' && !(rhythmOn() && window.IntervalGroove && window.IntervalGroove.feelFor && window.IntervalGroove.feelFor(song.style)) ? 1.8 : 1;
   const band = song.band;
   const seed = song.seed >>> 0 || 1;
   // rhythm engine v1 (phase 5): feel is a layer, measured or none. With the engine on, the players' random drift and

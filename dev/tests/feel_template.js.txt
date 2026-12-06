@@ -70,6 +70,8 @@ const want = (tpl, f, pos, stepSec) => { const F = tpl && f && tpl[f], x = F ? F
   const lo = song('rock', { feel: 'loose' }), lh = placed(lo, arr(lo)), ltpl = tplOf('rock', 'loose');
   const lbad = lh.filter((h) => Math.abs(h.off - want(ltpl, fam(h.e.p), h.pos, h.stepSec)) > 1e-9);
   check(`loose: Hard Rock plays its most laid-back drummer (${FEEL.pick.rock.loose}), not the Natural one`, FEEL.pick.rock.loose !== FEEL.pick.rock.natural && lbad.length === 0 && lh.some((h, i) => Math.abs(h.off - hits[i].off) > 1e-4), lbad.slice(0, 3).map((h) => [h.e.p, h.off]));
+  const af = (feel) => arr(song('afrobeat', { feel })).hash;
+  check(`loose: where the style's most laid-back drummer is its Natural one (Afrobeat: ${FEEL.pick.afrobeat.natural}), Loose plays exactly as Natural (another drummer, never more randomness)`, FEEL.pick.afrobeat.loose === FEEL.pick.afrobeat.natural && af('loose') === af('natural'), [af('loose'), af('natural')]);
   const unmeasured = hits.filter((h) => !fam(h.e.p));
   check('natural: lanes nobody measured (pedal hat, clap, tambourine, shaker) stay on the grid', unmeasured.every((h) => Math.abs(h.off) < 1e-9), unmeasured.slice(0, 3).map((h) => [h.e.p, h.off]));
 }
