@@ -2,6 +2,25 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · Printed rim v1 and night shadows v3 (Folio, branch `jam-legible`)
+
+Chris, on r-7/r-8: "Let's aim for realism re: the ring, while keeping it as visually legible as possible ... The shadows
+from the night light look a little sharp and unrealistic. Can we polish and refine the look, maybe by softening the light
+and changing the angle? Aim for aesthetic appeal realism, followed by maximal legibility."
+- **Printed rim v1.** A sounding card's outline glowed as brightly as its face (R0's worst region). It is now printed ink
+  on the lit sheet (`folio-lit.js` F11 and `rim`; page: a `u_Rk` uniform and the F11 hook in GLASS, one call in the glass
+  loop): the ink filters the light through it and reflects the room, so the lit face ends in a crisp ring of its own
+  outline's ink. R0 against the frosted bulb: rim ΔE root-day 21.2 to 2.2, root-night 13.5 to 5.7, cream-night 21.0 to
+  16.9. A black card's light outline is a cut: by night it burns half as bright and its black keeps a third of the ember
+  (stencil-night rim 23.3 to 11.0, face 32.9 to 21.3); by day both stay for legibility (the 3:1 test in daylight).
+- **Night shadows v3.** The night lamp is lower (150 px, was 300) and broad (70 px, a shaded lamp's opening, was a 25 px
+  bulb): cards cast at their true thickness (1.6x, their bow; v2's 2.4x is gone) a longer shadow at a lower angle, with a
+  penumbra as wide as the lamp over its height. The same lamp lights the cards and paper (more raking: the stock's tooth
+  shows on the faces); a card's bow is a little flatter by night so its face still falls off gently (1.28:1). The R0
+  scene's night lamp moves with it (`NIGHT_Z` 150, `NIGHT_R` 70); its baseline renders used the old lamp.
+- Side by side: `dev/render/truth/bulb-2026-12-06/rim-and-night.png`. Proof: `folio` (every check), `edge_aa`, `smoke`,
+  `budget_bytes` pass; `marker_states`, `even_light`, `press` with Folio on; `lit_same` against r-8, every hash equal.
+
 ## 6 Dec 2026 · Photoreal step 2: bulb v1, the frosted bulb's pool by night (Folio, release `2026-12-06.r-8`)
 
 Chris picked the frosted bulb (C) from `dev/render/truth/bulb-2026-12-06/bulbs.webp`. First part: by night the paper round a
