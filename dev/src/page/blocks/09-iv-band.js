@@ -1971,6 +1971,7 @@ function arrange(song, opts = {}) {
     // ── drums ──
     const dLevel = levelFor(bar.energy, band.drums.busy);
     const fB = FX ? FX.bar(bar) : null; // rhythm slice 1: a bar whose drummer was measured (no written laid-back backbeat)
+    const fC = fB && fB.tpl ? fB.comp : null; // slice 3 (ADR-064): guitar and keys strokes start in the drummer's pocket
     let drumPat = {};
     const beat = bar.sec.beat && song.patterns ? song.patterns[bar.sec.beat] : null;
     let isFill = D ? !!(D.fill && band.drums.on && !mute.drums) : bar.last && next && bar.energy >= 2 && bar.sec.fill !== false && band.drums.on && !mute.drums;
@@ -2250,7 +2251,7 @@ function arrange(song, opts = {}) {
           for (let st = seg.from; st < seg.to; st++) {
             const c = pat[st];
             if (c === '.') continue;
-            const t = stepTime(barStart, st) + f.offset(st === 0 ? 0.4 : 1);
+            const t = stepTime(barStart, st) + f.offset(st === 0 ? 0.4 : 1) + (fC ? fC(st) : 0);
             const down = c === 'D' || c === 'd' || c === 'C' || c === 'A' || (c === 'm' && st % 2 === 0);
             const v = (c === 'D' || c === 'A' || c === 'C' ? 0.88 : c === 'U' ? 0.68 : c === 'm' ? 0.5 : 0.5) * velScale * accent(st, sub) * (who === 'gtr2' ? 0.94 : 1);
             if (c === 'm') strum(t, top, down ? 'D' : 'U', v, 1, 4, handOn ? touch : null);
@@ -2294,7 +2295,7 @@ function arrange(song, opts = {}) {
           for (let st = seg.from; st < seg.to; st++) {
             const c = pat[st];
             if (c === '.') continue;
-            const t = stepTime(barStart, st) + f.offset(st === 0 ? 0.3 : 0.7) + (fK && style.gtr.lock === 'kick' && (kickPlayed[st] || '.') !== '.' ? fK(st) : 0);
+            const t = stepTime(barStart, st) + f.offset(st === 0 ? 0.3 : 0.7) + (fK && style.gtr.lock === 'kick' && (kickPlayed[st] || '.') !== '.' ? fK(st) : fC ? fC(st) : 0);
             const pm = c === 'P';
             const v = (pm ? 0.8 : 0.95) * velScale;
             if (riff && !pm) { const grip = riff.grip(c, seg.chord, frets); if (grip) { strum(t, grip, 'D', v, 0, 3); continue; } }
@@ -2360,7 +2361,7 @@ function arrange(song, opts = {}) {
           const v = (0.48 + bar.energy * 0.06);
           const hits = seg.to - seg.from >= steps && kLevel !== 'low' ? [seg.from, seg.from + Math.round(steps / 2)] : [seg.from];
           hits.forEach((st, k) => {
-            const t = stepTime(barStart, st) + f.offset(0.6);
+            const t = stepTime(barStart, st) + f.offset(0.6) + (fC ? fC(st) : 0);
             const len = segEnd + 0.02 - t;
             voicing.forEach((n, i) => note(t + i * 0.006, n, f.vel(v * (k ? 0.85 : 1)), len));
             note(t, lhRoot, f.vel(v * 0.9), len);
@@ -2383,7 +2384,7 @@ function arrange(song, opts = {}) {
           const v = 0.45 + bar.energy * 0.05;
           const every = sub === 4 ? 2 : sub === 3 ? 3 : 3;
           for (let st = seg.from; st < seg.to; st += every) {
-            const t = stepTime(barStart, st) + f.offset(1);
+            const t = stepTime(barStart, st) + f.offset(1) + (fC ? fC(st) : 0);
             const len = stepSec * every * 0.8;
             voicing.forEach((n) => note(t, n, f.vel(v * accent(st, sub)), len));
             if (st % (sub * 2) === 0) note(t, lhRoot, f.vel(v * 0.9), stepSec * sub * 1.8);
@@ -2393,7 +2394,7 @@ function arrange(song, opts = {}) {
           for (let st = seg.from; st < seg.to; st++) {
             const c = pat[st];
             if (c === '.' || c === 'm' || c === 'u' || c === 'd') continue;
-            const t = stepTime(barStart, st) + f.offset(1);
+            const t = stepTime(barStart, st) + f.offset(1) + (fC ? fC(st) : 0);
             const len = Math.min(stepSec * (c === 'C' ? 1.5 : 2.2), segEnd - t);
             const v = (c === 'U' ? 0.5 : 0.68) * velScale * accent(st, sub);
             voicing.forEach((n, i) => note(t + (piano ? i * 0.003 : 0), n, f.vel(v), len));

@@ -1697,6 +1697,10 @@
       const ease = (r) => { const k = clamp((tempo - 90) / 160, 0, 1); return 1 + (r - 1) * (1 - 0.75 * k); };
       const R = { straight: 1, light: 1.35, medium: 1.7, hard: 2.2 };
       if (!setting || setting === 'match') {
+        // rhythm slice 3: with Settings › Rhythm on, a jazz band swings its triplets on the measured curve (the ride's
+        // ratio falls as the tempo rises), and a jazz soloist follows the lead's share of it (groove.js swingRatio)
+        const G = typeof window !== 'undefined' && window.IntervalRhythm && window.IntervalRhythm.on && window.IntervalGroove;
+        if (G && G.swingRatio && soloSwing < 1 && st.sub === 3 && tempo) { const r = G.swingRatio(tempo, 'lead'); return { off8: r / (1 + r), off16: bandOff16, match: true }; }
         // partner v4: a jazz soloist swings less than the drummer at medium tempi (drummers above 2:1, soloists below;
         // Friberg & Sundström 2002), and syncs the offbeats; a shuffle's triplet feel stays the band's
         if (soloSwing < 1 && st.sub !== 3 && bandOff8 > 0.505) { const rb = bandOff8 / (1 - bandOff8), r = ease(1 + (rb - 1) * soloSwing); return { off8: r / (1 + r), off16: bandOff16, match: true }; }

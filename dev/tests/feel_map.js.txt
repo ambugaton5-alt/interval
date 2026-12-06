@@ -71,14 +71,21 @@ for (const ds of named) {
   for (const who of ['natural', 'loose']) { const e = FEEL.d[ds + '/' + p[who]]; if (!e) missing.push([ds, who, p[who]]); }
 }
 check(`drummers: every dataset style the band names (${named.size}) has a pick, and its Natural and Loose drummers are in feel.json`, missing.length === 0, missing);
-// ---- ear defaults (slice 3 step 1, ADR-063)
+// ---- ear defaults and loudness (slice 3, ADR-063 and ADR-065)
 const EAR = { rock: 'natural', soul: 'natural', afrobeat: 'natural', blues: 'natural', reggae: 'natural', funk: 'tight', hiphop: 'tight', latin: 'tight', pop: 'tight', dance: 'tight', punk: 'tight', jazz: 'tight' };
-const earBad = [...named].filter((ds) => { const p = FEEL.pick[ds]; return !p || !['natural', 'tight'].includes(p.ear) || (EAR[ds] && p.ear !== EAR[ds]); }).map((ds) => [ds, FEEL.pick[ds]]);
-check(`ear: every dataset style the band names has an ear default (his A/B; unheard Tight)`, earBad.length === 0, earBad);
+const earBad = [...named].filter((ds) => { const p = FEEL.pick[ds]; return !p || !['natural', 'tight'].includes(p.ear) || ![0, 50, 100].includes(p.loud) || (EAR[ds] && p.ear !== EAR[ds]); }).map((ds) => [ds, FEEL.pick[ds]]);
+check(`ear: every dataset style the band names has an ear default (his A/B; unheard Tight) and a loudness strength of 0, 50 or 100`, earBad.length === 0, earBad);
 const shouldNat = ['rock', 'indie', 'ballad', 'stoner', 'prog70s', 'neosoul', 'motown', 'afrobeat', 'shuffle', 'reggae'], shouldTight = ['funk', 'citypop', 'hiphop', 'lofi', 'gfunk', 'bossa', 'samba', 'cumbia', 'rumba', 'pop', 'folk', 'country', 'twostep', 'disco', 'punk', 'hardcore', 'jazz'];
 GV.setFeel(FEEL);
 const defBad = [...shouldNat.filter((id) => GV.feelOf({ style: id }) !== 'natural'), ...shouldTight.filter((id) => GV.feelOf({ style: id }) !== 'tight'), ...['ska', 'salsa', 'metal'].filter((id) => GV.feelOf({ style: id }) !== 'natural')];
 check('ear: a song that never set its timing plays its style\u2019s default (Natural for the five he picked and their sharers, Tight for the rest; no drummer, steady)', defBad.length === 0 && GV.feelOf({ style: 'funk', feel: 'natural' }) === 'natural', defBad);
+const tr = FEEL.trial || {};
+check('trial (slice 3 step 5): Funk, Boom Bap and Bossa each have a next drummer in feel.json and a tighter kick-and-snare cap', ['funk', 'hiphop', 'latin'].every((ds) => tr[ds] && FEEL.d[ds + '/' + tr[ds].next] && tr[ds].next !== FEEL.pick[ds].natural && tr[ds].cap[0] === 0.05 && tr[ds].cap[1] === 0.1), tr);
+const C = FEEL.comp || {};
+const cBad = Object.entries(GV.COMP_STYLES).filter(([id, cs]) => !ST[id] || !C.pick || !C.pick[cs] || !C.d[cs + '/' + C.pick[cs].player]);
+check('comp (slice 3 step 2): every comping style names a GuitarSet player in feel.json, credited CC BY 4.0', cBad.length === 0 && C.license === 'CC-BY-4.0' && /GuitarSet/.test(C.source), cBad);
+const cThin = Object.entries(C.d || {}).flatMap(([k, e]) => e.ms.map((x, i) => (x != null && !(e.n[i] >= 40) ? [k, i, e.n[i]] : null)).filter(Boolean));
+check('comp: no cell under 40 strokes holds an offset; every player\u2019s stroke on the beat is his zero', cThin.length === 0 && Object.values(C.d || {}).every((e) => e.ms[0] == null || Math.abs(e.ms[0]) <= 0.5), cThin);
 const grid = [];
 for (const [id, ds] of Object.entries(FM.FEEL_FOR)) {
   const p = FEEL.pick[ds]; if (!p) continue;

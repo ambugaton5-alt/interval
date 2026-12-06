@@ -43,7 +43,10 @@ RENDER = """async ([id, solo, moment, riffs]) => {
   if (solo) for (const k of ['drums', 'bass', 'gtr', 'keys', 'synth']) if (k !== solo) { B.setPlayer(k, { on: false }); song.band[k].on = false; }
   await B.ensureSounds(song.band, 60000);
   if (window.IntervalAmp && song.band.gtr.on) { await window.IntervalAmp.prepare(song.band.gtr.voice); for (let i = 0; i < 60 && window.IntervalAmp.status().state === 'loading'; i++) await new Promise((r) => setTimeout(r, 150)); }
-  for (let i = 0; i < 600; i++) { if (!B.isLoading() && (!B.chug || B.chug() !== 'loading')) break; await new Promise((r) => setTimeout(r, 100)); }
+  // rhythm slice 3: studio sound's sample sets arrive on their own after ensureSounds; wait for every one (as
+  // listen_feel does), so both builds' clips hear the same sets (two renders correlated 0.56 when one had them)
+  const busy = () => B.isLoading() || (B.chug && B.chug() === 'loading') || Object.values(B.instHd || {}).includes('loading') || Object.values(B.kitState || {}).includes('loading');
+  for (let i = 0; i < 1200 && busy(); i++) await new Promise((r) => setTimeout(r, 100));
   await new Promise((r) => setTimeout(r, 1500));
   // band moments v1: a moment over bars 5 to 8 (blast, riser: 7 and 8; alone, stop: 5 and 6; break: 8), the way in and the way out
   let direct = null;
