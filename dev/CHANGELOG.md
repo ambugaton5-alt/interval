@@ -2,6 +2,31 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · Jam light v2: the neck lights what the band plays, when it is heard; photoreal step 2 begins
+
+Chris, in Jam: "I'm finding it hard to tell what's being played in jam. Is that as issue with note icon activation
+legibility, or does the activation itself need to be adjusted?" Measured (Playwright, C–G–Am–F): the activation. The
+neck was lit by one strike per chord at its first beat (`16-module.js`), of a textbook voicing, decaying over the whole
+bar: not the band's rhythm nor its guitar's notes. At some changes the strike reached the neck a frame before it showed
+the new chord and matched the old one (Am lit nothing), and the last chord's light carried onto cards that had just
+become plain scale notes. By day a lit black or red card changes mostly at its rim (a material matter: step 3).
+- **Jam light v2.** The transport hands each list of events it sends the engine to `moments.js` `heard` (loaded at the
+  first play, so no first load carries it); each stroke of the band's guitar (plucks within 50 ms; with no guitar, the
+  keys' or synth's notes) goes out as `ivl-notes` (src `band`) when the engine's clock says it is heard, its `dur` the
+  time to the next stroke (a muted stroke 0.3 s). Eighth-note strums pulse, a ringing chord glows, an upstroke on the top
+  strings lights the top cards. `Board.pluck` waits up to four frames for the neck to show the sounding chord and cuts the
+  light of cards no longer in it; the chord chart strums with the band's strokes. The beat-one strike is gone. Both looks.
+- **Night lamp v1 (Folio).** By night on the desk's own stock the paper is lit by the page's low lamp (0.24 W, 0.16 H, 300
+  px up) with a dark room (0.18, the cards' room), and each card's shadow (the live pass) falls away from that lamp with
+  an edge as soft as the lamp is big from the card. The sheet's sheen keeps the window's light, so the strip still matches
+  the desk. The tooth shows no more than before (std 0.87 to 0.89 of 255): the lamp hangs nearly over a neck near the top
+  of the page. A sounding card's lifted shadow still takes the window's direction (the UNDER lamp loop; step 2's bulb work).
+- **Bulb settings in the reference** (`R0_LAMP=close|shade|frost`, `dev/render/truth/scene.py.txt`) for Chris's pick;
+  `capture.py.txt` shows the SVG card paint lit cards v1 hides (the marks layer had lost every label).
+- Page 19 bytes lighter than r-5. Proof: `smoke`, `budget_bytes`, `marker_states`, `even_light`, `folio`, `rhythm`,
+  `band_watch`, `pulse_clock`, `edge_aa`, `band_polish` pass; `lit_same` against r-5, every hash equal (one run during a
+  render failed two timed frames; re-run equal).
+
 ## 6 Dec 2026 · r-5: r-4 went out 67 bytes over Jam's first-load ceiling; fixed
 
 r-4 merged practice-1's lowered ceilings and was pushed although `budget_bytes` had failed in the run before it (the
