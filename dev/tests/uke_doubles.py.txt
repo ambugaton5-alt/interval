@@ -54,6 +54,17 @@ with sync_playwright() as p:
     txt = pg.evaluate("()=>{const v=document.querySelector('.px-gc .px-verdictline'); return v?v.textContent:''}")
     check("string 4 to string 1" in txt, f"Grip check names the order the hand plays on high G: {txt!r}")
     c.close()
+    # pc-uke-5: a uke's notes play the recorded uke voice (they played a modelled string: the steel acoustic was the only
+    # guitar ever warmed); a baritone keeps the nylon guitar
+    for tun, want, not_want in (("ukuleleHighG", "inst/uke.json", "inst/nylon.json"), ("ukuleleBaritone", "inst/nylon.json", "inst/uke.json")):
+        log = []
+        c = b.new_context(viewport={"width": 1100, "height": 900}); c.route("**/*", H.router(app, log)); c.add_init_script(H.NO_TOUR + CTX % ("ukulele", tun))
+        pg = c.new_page(); pg.goto(H.BASE + "index.html#/library/chords/Am", wait_until="load"); pg.wait_for_timeout(1500)
+        pg.evaluate("async()=>{const B=IntervalBand; B.unlock(); for(let i=0;i<40&&!(B.transport.ctx&&B.transport.node);i++) await new Promise(r=>setTimeout(r,100)); B.note(69,0,{vel:.2});}")
+        pg.wait_for_timeout(2500)
+        got = [u for k, u in log if k == "local" and u.startswith("inst/")]
+        check(want in got and not_want not in got, f"{tun}: a note fetches {want} ({sorted(set(got))})")
+        c.close()
     b.close()
 print("UKE_DOUBLES", "PASS" if not fails else "FAIL")
 sys.exit(1 if fails else 0)

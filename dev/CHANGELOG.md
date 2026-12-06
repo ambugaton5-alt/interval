@@ -2,6 +2,27 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · PC and ukulele pass, step 5: the ukulele's own voice (release `2026-12-06.pc-uke-4`)
+
+Chris: "Start with integrating and polishing the ukulele voice, publish". F-006 ("Ukulele plays nylon-guitar
+recordings") turned out worse than its title: a uke's notes never loaded a recording at all. `warmGuitar` always fetched
+the steel acoustic, and the first voice change (to the nylon voice a uke asks for) only reconfigured the engine, so a
+uke played the modelled string.
+- **The voice.** Five candidates, blind and level-matched (https://claude.ai/artifact/1wfXYzZ13aYLuLJBWevPSp; the key
+  is `research/uke-voice-key.json`). Chris: "best 3, second 4, most like a real uke 3, never ship 2, 5". Shipped: 3, the
+  studio nylon recordings at the uke's pitches, string by string, every fret to the 15th, three dynamics
+  (`inst/uke.json`, `uke-0..2.mp3`, 9.4 MB, fetched only for a uke; `dev/tools/make_uke.py.txt` body, UKE_BODY=0).
+  Never shipped: the phone-recorded soprano (2) and the half-strength body filter (5); 4, the full filter, was second.
+- **The engine's `uke` voice** (`08`: GTR_REC, the trims, the modelled stand-in) and the band's (`09`: REC_FOR,
+  RECORDED_INSTS for Settings › Credits, `singleVoice`): a uke's notes and chords play it; the baritone keeps the nylon.
+  In the app the uke now sounds as loud as a guitar's recorded notes (-28.8 against -29.2 dB on the same passage; the
+  modelled string was 8 dB louder).
+- **The guitar warmed is the instrument's own** (`warmGuitar`, and the first voice in `note` and `strumChord`).
+- **A uke strums its strings in their order on the neck** (`ukeStrings` in `strumChord`): high-G Am is struck A4, C4,
+  E4, A4 from string 4, not from the lowest pitch up.
+- Proof: `uke_doubles` gains two checks (a high-G note fetches the uke set, a baritone's the nylon); `quality`,
+  `smoke`, `store`, `scale`, the gates and `budget_bytes` (ceilings +1.2 KB once, owed back with L0b) pass.
+
 ## 6 Dec 2026 · PC and ukulele pass, step 4: size on screen (release `2026-12-06.pc-uke-3`) · released at Chris's word ("Release")
 
 Chris: "Can't you make it so it scales adaptively depending on resolution and screen size?" A page can't read a

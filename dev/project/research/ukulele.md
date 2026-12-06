@@ -78,4 +78,5 @@ against the nylon on C4 and C5: about +9 dB at 800 Hz and -12 dB above 3 kHz, mi
 Found on the way: a uke's notes never loaded a recorded set at all (the guitar warmed was always the steel acoustic and
 a first voice change never fetched), so the uke has been the modelled string. Blind page, levels matched:
 https://claude.ai/artifact/1wfXYzZ13aYLuLJBWevPSp ; the key is `uke-voice-key.json` (1 today's modelled string,
-2 Mahalo, 3 plain nylon, 4 full body, 5 half body). Verdict: (waiting on Chris).
+2 Mahalo, 3 plain nylon, 4 full body, 5 half body). Verdict (Chris, 6 Dec): "best 3, second 4, most like a real uke 3, never ship 2, 5". 3 shipped as
+`2026-12-06.pc-uke-4`.

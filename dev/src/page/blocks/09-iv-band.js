@@ -4405,7 +4405,7 @@ const RECORDED_INSTS = {
   strings: { name: 'String section (recorded)', credit: 'VSCO-2 Community Edition by Versilian Studios, CC0' },
   acoustic: { name: 'Steel-string acoustic (recorded)', credit: 'Meta Open Sound steel-string guitar, string by string, CC0' },
   nylon: { name: 'Nylon-string guitar (recorded)', credit: 'Meta Open Sound nylon-string guitar, string by string, CC0' },
-  uke: { name: 'Ukulele (recorded)', credit: 'UKE_CREDIT' },
+  uke: { name: 'Ukulele voice (recorded)', credit: 'Meta Open Sound nylon-string guitar at the ukulele\'s pitches, string by string, CC0' },
   electric: { name: 'Electric guitar DI (recorded)', credit: 'FreePats FSBS Electric Guitar Direct, CC0; power chords and palm mutes: Guitar-TECHS, player 1, by Pedroza, Abreu, Corey and Roman, CC BY 4.0; amp and cabinet: RiffSmith neural captures by Matt Hartman (MIT) on Neural Amp Modeler (MIT)' },
   bass: { name: 'Finger bass (recorded)', credit: 'Killer Bass, and Black And Blue Basses in Studio sound, by Karoryfer Samples, CC0; Studio\'s upright: D. Smolken\'s double bass, CC0; Studio\'s pick bass: Growlybass by Karoryfer Samples, CC0' },
 };

@@ -280,3 +280,8 @@ express Statement of Purpose.
  d. Affirmer understands and acknowledges that Creative Commons is not a
     party to this document and has no duty or obligation with respect to
     this CC0 or use of the Work.
+uke-*.mp3 / uke.json (pc-uke-5, 6 Dec 2026): Meta Open Sound nylon-string guitar (Meta Platforms, Inc.), CC0-1.0,
+  the studio set's recordings at the ukulele's pitches, string by string (the uke's C string from the guitar's G
+  string, E from B, A and the high G from the high E, a low G from the guitar's G), every fret to the 15th, three
+  dynamics. Built by dev/tools/make_uke.py.txt (body, UKE_BODY=0), chosen blind by ear over a phone-recorded soprano
+  uke and two filtered versions.
