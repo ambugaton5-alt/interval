@@ -3320,39 +3320,10 @@ body {
   text-transform: uppercase;
   color: var(--iv-ink-3);
 }
-.iv-kp-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--iv-rule);
-}
-.iv-kp-tempo {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.iv-kp-tempo-v {
-  width: 64px;
-  min-height: var(--iv-target);
-  text-align: center;
-  font-size: var(--iv-t-l);
-  font-weight: 650;
-  border: 1px solid transparent;
-  border-radius: var(--iv-radius);
-  background: var(--iv-sunken);
-  color: var(--iv-ink);
-  -moz-appearance: textfield;
-}
 .iv-kp-tempo-v::-webkit-inner-spin-button,
 .iv-kp-tempo-v::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
-}
-.iv-kp-tempo-v:focus {
-  border-color: var(--iv-ink-3);
-  outline: none;
 }
 .iv-kp-disc {
   border-top: 1px solid var(--iv-rule);
@@ -3393,9 +3364,6 @@ body {
   margin: 4px 0;
 }
 @media (max-width: 380px) {
-  .iv-kp-line {
-    flex-wrap: wrap;
-  }
 }
 @media (min-width: 640px) {
   .iv-panel {
@@ -3655,22 +3623,6 @@ body {
 .iv-udf .udf-main {
   padding-bottom: 12px;
 }
-.iv-lib-intro {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 40px;
-  margin-bottom: var(--iv-6);
-}
-.iv-lib-lede {
-  font-family: var(--iv-serif);
-  font-size: clamp(19px, 1vw + 14px, 24px);
-  line-height: 1.4;
-  max-width: 34ch;
-  margin: 0;
-  color: var(--iv-ink);
-}
 .iv-continue {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -3712,81 +3664,6 @@ body {
     grid-template-columns: 1fr 1fr;
   }
 }
-.iv-path-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  border-bottom: 1px solid var(--iv-ink);
-  padding-bottom: 8px;
-  margin-bottom: 4px;
-}
-.iv-path-head h2 {
-  font-size: var(--iv-t-h2);
-}
-.iv-path-count {
-  font-size: var(--iv-t-s);
-  color: var(--iv-ink-3);
-  white-space: nowrap;
-}
-.iv-path-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  counter-reset: p;
-}
-.iv-path-item a {
-  display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: start;
-  padding: 11px 4px 11px 0;
-  border-bottom: 1px solid var(--iv-rule);
-  text-decoration: none;
-  min-height: 52px;
-}
-.iv-path-item a:hover .iv-path-t strong {
-  text-decoration: underline;
-  text-decoration-color: var(--iv-line);
-  text-underline-offset: 3px;
-}
-.iv-path-n {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1.4px solid var(--iv-line);
-  font-size: var(--iv-t-s);
-  font-weight: 650;
-  color: var(--iv-ink-2);
-  font-feature-settings: "tnum" 1;
-  margin-top: 1px;
-}
-.iv-path-item.is-visited .iv-path-n {
-  background: var(--iv-ink);
-  color: var(--iv-paper);
-  border-color: var(--iv-ink);
-}
-.iv-path-item.is-next .iv-path-n {
-  border-color: var(--iv-accent);
-  color: var(--iv-accent);
-  border-width: 2px;
-}
-.iv-path-t {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.iv-path-t strong {
-  font-weight: 600;
-}
-.iv-path-t span {
-  color: var(--iv-ink-2);
-  font-size: var(--iv-t-k);
-}
 .iv-shelf h2 {
   font-size: var(--iv-t-h2);
   border-bottom: 1px solid var(--iv-ink);
@@ -3798,11 +3675,6 @@ body {
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: var(--iv-5) var(--iv-6);
   margin-top: var(--iv-4);
-}
-.iv-shelf-more {
-  margin-top: var(--iv-6);
-  padding-top: var(--iv-4);
-  border-top: 1px solid var(--iv-rule);
 }
 .iv-topic ul {
   list-style: none;
@@ -3833,18 +3705,6 @@ body {
   text-decoration: underline;
   text-decoration-color: var(--iv-line);
   text-underline-offset: 3px;
-}
-.iv-question {
-  display: block;
-  font-family: var(--iv-serif);
-  font-style: italic;
-  font-size: var(--iv-t-k);
-  color: var(--iv-ink-2);
-  padding: 0 0 10px 14px;
-  text-decoration: none;
-}
-.iv-question:hover {
-  color: var(--iv-ink);
 }
 .iv-reader {
   padding: var(--iv-3) var(--iv-pad) var(--iv-8);
@@ -4422,53 +4282,6 @@ body {
 .iv-rhythm .iv-note {
   color: #a9a191;
 }
-.iv-pr-intro {
-  margin-bottom: var(--iv-5);
-}
-.iv-pr-intro .iv-note {
-  margin-top: 10px;
-}
-.iv-pr-recent {
-  margin-bottom: var(--iv-5);
-}
-.iv-pr-recent ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.iv-pr-recent a {
-  display: flex;
-  flex-direction: column;
-  padding: 10px 14px;
-  border-radius: var(--iv-radius);
-  background: var(--iv-surface);
-  border: 1px solid var(--iv-rule);
-  text-decoration: none;
-  min-width: 200px;
-}
-.iv-pr-recent a span {
-  font-size: var(--iv-t-s);
-  color: var(--iv-ink-2);
-}
-.iv-pr-families {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: var(--iv-6);
-}
-.iv-pr-family h2 {
-  font-size: var(--iv-t-h2);
-  border-bottom: 1px solid var(--iv-ink);
-  padding-bottom: 8px;
-  margin-bottom: 4px;
-}
-.iv-pr-family ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
 .iv-pr-drill {
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr) 20px;
@@ -4508,20 +4321,6 @@ body {
   color: var(--iv-ink-3);
   font-size: var(--iv-t-s);
 }
-.iv-pr-more {
-  margin-top: var(--iv-6);
-  color: var(--iv-ink-2);
-}
-.iv-pr-more summary {
-  cursor: pointer;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-}
-.iv-pr-more ul {
-  columns: 2 220px;
-  font-size: var(--iv-t-k);
-}
 .iv-pr-head {
   display: grid;
   grid-template-columns: auto 1fr auto;
@@ -4556,13 +4355,6 @@ body {
 }
 .iv-pr-pip.is-miss {
   background: var(--iv-accent);
-}
-.iv-pr-built {
-  font-size: var(--iv-t-s);
-  color: var(--iv-ink-3);
-  margin: 8px 0 var(--iv-4);
-  border-bottom: 1px solid var(--iv-rule);
-  padding-bottom: 12px;
 }
 .iv-pr-prompt {
   font-family: var(--iv-serif);
@@ -4851,9 +4643,6 @@ body {
   .iv-jam-neck {
     min-height: 0;
     margin-bottom: 6px;
-  }
-  .iv-practice .iv-pr-built {
-    display: none;
   }
   .iv-practice .iv-pr-prompt {
     font-size: var(--iv-t-l);
@@ -5409,13 +5198,6 @@ body {
   font-size: var(--iv-t-s);
   font-weight: 650;
   color: var(--iv-ink-2);
-}
-.iv-coc-prog {
-  display: grid;
-  gap: 8px;
-  padding: 12px;
-  border-radius: var(--iv-radius);
-  background: var(--iv-sunken);
 }
 .iv-jg {
   display: grid;

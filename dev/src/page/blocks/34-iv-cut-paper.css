@@ -304,7 +304,6 @@
 .iv .iv-pr-recent a:not(#cp):not(#cq):hover{box-shadow:var(--cp-edge), var(--cp-lift);
   transform:translate(-.3px,-.4px);transition:box-shadow var(--cp-dur-out) var(--fw-settle, ease-out), transform var(--cp-dur-out) var(--fw-settle, ease-out)}
 }
-.iv .iv-path-item.is-visited .iv-path-n:not(#cp):not(#cq){background:var(--c-sap);border-color:var(--c-sap);color:#fff}
 
 /* ---------------------------------------------------------------- wells: cut into the sheet */
 .iv .iv-seg:not(.is-tabs):not(#cp):not(#cq),

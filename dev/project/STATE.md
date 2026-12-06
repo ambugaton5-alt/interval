@@ -1,7 +1,7 @@
 # Interval: state of the project
 
 Start here. This page says what is true now and where everything else is. Update it at the end of every phase and
-whenever production changes. Last verified: 6 December 2026, release `2026-12-06.jam-head-1`.
+whenever production changes. Last verified: 6 December 2026, release `2026-12-06.practice-1`.
 
 ## Reading order
 
@@ -12,6 +12,8 @@ whenever production changes. Last verified: 6 December 2026, release `2026-12-06
    and lost work from the 4 December product audit: released as `2026-12-04.trust-1`) and `folio.md` (the interface
    overhaul, in preview behind a switch: released as `2026-12-05.folio-1`, waiting on Chris's eyes and devices), and `rhythm.md` (the rhythm engine: one clock for everyone, the rest behind Settings › Rhythm,
    released as `2026-12-05.rhythm-1`, unheard; slice 1, measured feel, released behind the switch as `2026-12-05.rhythm-s1`; slice 3 on branch `rhythm-slice-3`). `trust-2.md` is the work in hand: Trust 2's A1 (Practice tells the truth) and A2 (one chart) released; A3 next.
+   `practice-next.md` (the Practice menu in six sections, Arpeggios, Hear both: released as `2026-12-06.practice-1`,
+   waiting on Chris's guitar for the acceptance session; Triads and Clean picking next).
    `r-phase.md` (Folio realism, Chris's plan of 5 Dec): R0's ground-truth rig and R5's lit edges, released behind the
    Folio switch as `2026-12-05.r-1`; R1's side by side waits for his pick.
 
@@ -26,7 +28,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 
 | Thing | Where | Notes |
 |---|---|---|
-| Release | `2026-12-06.jam-head-1` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
+| Release | `2026-12-06.practice-1` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
 | Source | `github.com/ambugaton5-alt/interval` (private), branch `main` | The only source (ADR-010). |
 | Production | **https://interval.ambugaton5.workers.dev** | Cloudflare Worker `interval`, static files from the repo root, deployed by Workers Builds on every push to `main`. `.assetsignore` keeps `dev/`, `tools/` and notes off it. |
 | Preview addresses | None work | Cloudflare tries to build every branch and fails (F-026), so there are no previews. If one ever appears, it has its own empty storage and is never "the app". |
@@ -63,6 +65,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | A path-traced ground truth for Folio's look (R0) | Implemented, run once (offline tool, in the repo) | `dev/render/truth/` (README); `baseline-2026-12-05/report.md` names the three worst regions. Offline only. |
 | Folio's lit card edges anti-aliased at the screen's pixels; colour notes lit as hexagons (R5) | Implemented, tested, released behind the switch (`2026-12-05.r-1`), **unseen by Chris** | `dev/tests/edge_aa.py.txt` (fast tier); `lit_same` against film-1, switch off, every hash equal. |
 | One chart: previews in their own metre and mode; Call and answer reads Jam's chart and counts the band's bar; Stop wins; failed recordings retried (Trust 2 A2) | Implemented and tested (`2026-12-06.chart-1`); **not heard by Chris** | `dev/tests/chart1.py.txt` |
+| Practice in six sections (Fretboard, Scales & arpeggios, Chords, Rhythm & picking, Ears, Improvise) with a find field; Arpeggios (six levels, routes computed per tuning); Hear both, Play it and your own set in the ear exercises; From memory retired (practice next v1) | Implemented, tested, released (`2026-12-06.practice-1`); **not played by Chris** | `dev/tests/practice_next.py.txt` (fast tier), `practice_home`; ADR-075; handoff `practice-next.md`. Microphone grading proved with a fake microphone and fed notes, not a guitar. |
 | Offline use, install to home screen | **Absent** | No service worker, no manifest, in the page or on the host. Phase 2. |
 | Microphone (tuner) at the new address | **Unverified** | Needs a real phone. |
 | Jam's drums at the new address | **Unverified** | Files are present and hash-checked; nobody has listened. |
