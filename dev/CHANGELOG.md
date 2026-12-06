@@ -2,6 +2,18 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · PC and ukulele pass, step 2: the rest of the scale named, inlays printed (Chris's pick C)
+
+Chris on the A/B of the passing notes: "if I had to pick, it would be a, but I'm not really a fan. Can you think of an
+option that would function more optimally?" C was offered and he said "Let's implement the third option".
+- Chords › Scale context draws the rest of the scale as small named chips (`mini` notes, `is-mini`: 0.64 of a card,
+  paper tinted 10%, grey ink letter, the tonic's edge and letter vermilion), following the Labels setting
+  (`blocks/16-module.js`: `J`, the Chords scene; styles in `56-iv-marks.css`). The key gains the role `passing`
+  ("rest of C major", a chip) in `56-iv-marks.js`; MARKERS.md has its row.
+- Inlays everywhere are broad faint printed discs (0.3 of the string spacing; 7.5% ink by day, 3.5% by night), so a
+  small dot on the board is never a fret marker; banjo pegs unchanged.
+- budget_bytes: about 3 KB on every entry point for steps 0 to 2; every ceiling rises 3 KB once, owed back with L0b.
+
 ## 6 Dec 2026 · PC and ukulele pass, step 1: a uke's doubled notes are drawn, its fingers are its lessons' (branch `pc-uke-0`)
 
 Chris's brief: "the same Am fingering can produce two identical A notes in high G and an octave in low G. Can the player

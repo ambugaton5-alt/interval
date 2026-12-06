@@ -2016,7 +2016,9 @@ function tt(t, e = {}) {
       },
     );
     let me = (A(0) + A(le - 1)) / 2,
-      Me = O(Math.max(4, Math.min(5.5, g.ss * 0.12))),
+      // pc-uke-2: an inlay is a broad, faint printed disc between the strings (was a small dot, read as a note: the
+      // key's "rest of the scale" was the same small dot); 13 px at a 44 px string spacing
+      Me = O(Math.max(6, Math.min(16, g.ss * 0.3))),
       Te = [],
       sd0 = g.vert ? g.boardMin - 6 : g.boardMax + 8;
     for (let E = Math.max(1, g.from); E <= g.to; E++) {
@@ -2506,7 +2508,8 @@ function tt(t, e = {}) {
     let P = M.kind || "note",
       G = A.sp !== "even" && M.f > 0 ? Math.max(9, Math.min(A.r, A.fwAt(M.f) * 0.46)) : A.r,
       /* neck first v5: a small mark is the rest of the scale around the shape in front (marker table: rest) */
-      Y = M.small ? Math.max(4, G * 0.4) : G,
+      /* pc-uke-2: a mini is the rest of the scale behind a chord, named: a small paper chip under the chord's cards */
+      Y = M.small ? Math.max(4, G * 0.4) : M.mini ? Math.max(6, G * 0.64) : G,
       le = A.P(A.center(M.f), A.lane(M.s));
     ue(g, { transform: `translate(${O(le.x)},${O(le.y)})` });
     let oe = ["udf-n", `k-${P}`];
@@ -2515,6 +2518,7 @@ function tt(t, e = {}) {
       M.sounding && oe.push("is-sounding"),
       M.dim && oe.push("is-dim"),
       M.small && oe.push("is-small"),
+      M.mini && oe.push("is-mini"),
       M.shape === "diamond" && oe.push("s-dia"),
       // one light v1: in two shapes compared, a note in only one of them is the note that differs (a hexagon)
       M.pair && oe.push(`p-${M.pair}`),
@@ -8271,7 +8275,9 @@ var bi = {
           f.add(y.id));
       }
     return (
-      n.context && d.notes.unshift(...St(t, { exclude: f })),
+      // pc-uke-2 (Chris's pick C, 6 Dec 2026): the rest of the scale is named, on small chips, so the notes around a
+      // chord can be read, not only found; they follow the Labels setting like the cards
+      n.context && d.notes.unshift(...St(t, { exclude: f, showLabels: !0 }).map((x) => ((x.mini = !0), x))),
       c && (d.regions = c.notes.map((p) => ({ id: `sh${p.s}`, s: p.s, from: p.f, to: p.f, tone: "focus" }))),
       (d.ribbons = r.map((p, u) => ({
         id: `shape:${p.id}`,
@@ -9110,6 +9116,7 @@ function Ws(t, e = {}) {
             tone: "chord tone",
             scale: "same chord, outside this shape",
             rest: nm ? `rest of ${nm}` : "rest of the scale",
+            passing: nm ? `rest of ${nm}` : "rest of the scale",
           },
         }[R.id];
       for (const j of S) j.legend ||= LW;

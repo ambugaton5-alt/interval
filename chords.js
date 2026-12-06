@@ -159,8 +159,7 @@
       fingers = fingers.map((g, s) => (frets[s] === null || frets[s] === 0 ? 0 : g));
       // a shape moved to the nut loses its barre: the fingers that are left close up toward the index
       const used = fingers.filter((g) => typeof g === 'number' && g > 0);
-      // (pc-uke-1: never for a curated ukulele open grip, whose fingers are its lessons' choice: C is the ring finger
-      // and Am the middle finger, as u03 says; this turned both into a 1. Guitar keeps it: B04 teaches Em as 1 and 2.)
+      // (not for curated uke open grips: u03's C is finger 3, Am finger 2; guitar keeps it for B04's Em)
       if (!(o.fam === 'open' && I.family === 'ukulele') && used.length && !used.includes(1)) { const d = Math.min(...used) - 1; fingers = fingers.map((g) => (typeof g === 'number' && g > 0 ? g - d : g)); }
       const ones = frets.map((x, s) => (fingers[s] === 1 && x > 0 ? s : -1)).filter((s) => s >= 0);
       if (ones.length >= 2 && ones.every((s) => frets[s] === frets[ones[0]])) barre = { fret: frets[ones[0]], from: ones[0], to: ones[ones.length - 1] };
