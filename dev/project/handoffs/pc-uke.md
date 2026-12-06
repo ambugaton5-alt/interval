@@ -123,6 +123,8 @@ useful", and the Jam chord cards "refined, aesthetically pleasing, useful and le
   lit (window light by day, lamp by night) with its rule drawn thicker, the others a shade into the desk; even
   columns about 160 px wide on a desk.
 - Uncertain: whether the foot rules are quiet enough with eight or more chords in a row; the hover sheen on a mouse.
+- Tests on the merged build: 36 UI tests pass; `density` (30 paper tiles drawn past their pixels) and `session_leak`
+  (run_all passes it the app path where it wants a port) fail the same way on main at pc-uke-5: not this change.
 
 ## C3. Waiting on Chris
 

@@ -6,7 +6,7 @@ Newest first. Each entry: date, what changed, the patch that does it, how it was
 
 Chris: "Can you continue to fully polish and optimize the desktop menu layout... Also, can you work on perfecting the
 chord cards in jam". Handoff `dev/project/handoffs/pc-uke.md` C2f.
-- **Viewport units v1 (a fix).** With Size on screen at 200%, CSS vh and vw still measure the real window: the rail
+- **Viewport units v1 (a fix, released alone as `pc-uke-5`).** With Size on screen at 200%, CSS vh and vw still measure the real window: the rail
   (100dvh) was 1440 tall in a 720 window and Settings was off screen on Chris's ultrawide. `dev/tools/page.py.txt`
   `vunits` writes every built viewport length as `calc(N*var(--iv-vh,1vh))` (idempotent, skips anything glued to a
   word, a dot, a hash or base64 punctuation); `play.js` and `chords.js`, not built, carry the long form; the scale
