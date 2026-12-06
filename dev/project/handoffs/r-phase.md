@@ -63,7 +63,8 @@ behaviour, step 5 film. Each gated by R0 (median ΔE 5 or less per region), the 
   references say whichever he picks: by day a physical bulb under a card barely shows against daylight (a black card's
   face stays black, its letter warms); the legibility rule (a sounding card 3:1 against silent ones) will need the lit
   letter and face to carry it by day.
-- **Next:** with his pick, light sounding cards in the card pass with that bulb (and retire the glass face), the paper's
+- **Released as `2026-12-06.r-6`** (Jam light v2, night lamp v1), at Chris's word. **His bulb pick: C, frosted** (6 Dec).
+- **Next:** with the frosted bulb (`R0_LAMP=frost`, `FROST_R` 0.55 of the card, flattened to fit the gap), light sounding cards in the card pass with that bulb (and retire the glass face), the paper's
   pool from the same bulb, neighbours' faces warmed by it, the lifted card's shadow from the night lamp.
 
 ## 1. Where each step stands
