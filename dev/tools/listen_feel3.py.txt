@@ -11,8 +11,10 @@ Twenty-two pairs, each differing in one thing only, every clip SECONDS long from
   sloppy three  Funk, Boom Bap, Bossa Nova: today's Natural against the next drummer in the style's middle, and
               against the tighter kick-and-snare cap (feel.json's trial lines)
   laid back   Funk, Hard Rock, Bossa Nova: Natural against Loose, with the pocket on
-  and one control per set: the same render twice (pocket: Neo-Soul; loudness: Hard Rock; sloppy three: Funk;
-  laid back: Bossa Nova). The page says a set may hold one.
+  and one control per set: the same render twice, named like any pair (pocket: Motown Soul; loudness: Afrobeat;
+  sloppy three: Samba, Bossa Nova's drummer; laid back: Neo-Soul, whose Loose drummer is its Natural one). The page
+  says a set may hold one.
+--reuse keeps a clip already rendered under the same name (its letters come from the same seed and order).
 Within each pair the letters are random (a fixed seed). key.json holds which is which. Each render waits for feel.json,
 the score and every studio sample set, and fails loudly if the score or feel.json did not arrive.
 Nobody is listening when this runs: it says what was rendered, not how it sounds."""
@@ -30,17 +32,17 @@ DS = {'funk': 'funk', 'hiphop': 'hiphop', 'bossa': 'latin'}
 N = lambda s, mods=(): ('natural', tuple(mods))
 Q = []
 for s in ('funk', 'bossa', 'rock', 'neosoul', 'afrobeat'): Q.append(('pocket', NAME[s], [('Drums alone in the pocket', s, 'natural', ('nocomp',)), ('Drums and comping', s, 'natural', ())]))
-Q.append(('pocket', NAME['neosoul'] + ' (2)', [('Control', 'neosoul', 'natural', ()), ('Control', 'neosoul', 'natural', ())]))
+Q.append(('pocket', 'Motown Soul', [('Control', 'motown', 'natural', ()), ('Control', 'motown', 'natural', ())]))
 for s in ('hiphop', 'ska', 'rock', 'funk'):
     x = ('skadrum',) if s == 'ska' else ()
     Q.append(('loudness', NAME[s], [('Hats at 0%', s, 'natural', x + ('loud0',)), ('Hats at 100%', s, 'natural', x)]))
-Q.append(('loudness', NAME['rock'] + ' (2)', [('Control', 'rock', 'natural', ()), ('Control', 'rock', 'natural', ())]))
+Q.append(('loudness', 'Afrobeat', [('Control', 'afrobeat', 'natural', ()), ('Control', 'afrobeat', 'natural', ())]))
 for s in ('funk', 'hiphop', 'bossa'):
     Q.append(('sloppy three', NAME[s] + ': drummer', [('Today’s Natural', s, 'natural', ()), ('The next drummer', s, 'natural', ('next',))]))
     Q.append(('sloppy three', NAME[s] + ': tighter', [('Today’s Natural', s, 'natural', ()), ('Kick and snare held tighter', s, 'natural', ('cap',))]))
-Q.append(('sloppy three', NAME['funk'] + ' (3)', [('Control', 'funk', 'natural', ()), ('Control', 'funk', 'natural', ())]))
+Q.append(('sloppy three', 'Samba: drummer', [('Control', 'samba', 'natural', ()), ('Control', 'samba', 'natural', ())]))
 for s in ('funk', 'rock', 'bossa'): Q.append(('laid back', NAME[s], [('Natural', s, 'natural', ()), ('Loose', s, 'loose', ())]))
-Q.append(('laid back', NAME['bossa'] + ' (2)', [('Control', 'bossa', 'natural', ()), ('Control', 'bossa', 'natural', ())]))
+Q.append(('laid back', 'Neo-Soul', [('Control', 'neosoul', 'natural', ()), ('Control', 'neosoul', 'natural', ())]))  # its Loose is its Natural drummer: the same render
 if ONLY: Q = [q for q in Q if q[0] == ONLY]
 
 def serve(app):
@@ -82,7 +84,12 @@ RENDER = """async ([style, tempo, feel, mods, ds]) => {
 }"""
 
 rng = random.Random(20261206)
-DSOF = {'funk': 'funk', 'hiphop': 'hiphop', 'bossa': 'latin', 'rock': 'rock', 'neosoul': 'soul', 'afrobeat': 'afrobeat', 'ska': 'reggae'}
+DSOF = {'funk': 'funk', 'hiphop': 'hiphop', 'bossa': 'latin', 'rock': 'rock', 'neosoul': 'soul', 'afrobeat': 'afrobeat', 'ska': 'reggae', 'motown': 'soul', 'samba': 'latin'}
+REUSE = '--reuse' in sys.argv
+prevKey = {}
+if REUSE and os.path.exists(os.path.join(out, 'key.json')):
+    for it in json.load(open(os.path.join(out, 'key.json')))['questions']:
+        for c in it['clips'].values(): prevKey[c['file']] = c.get('rendered')
 key, jobs = [], {}
 for n, (setname, subject, pair) in enumerate(Q, 1):
     letters = ['A', 'B']; rng.shuffle(letters)
@@ -101,6 +108,8 @@ with sync_playwright() as p:
     try:
         for k in jobs:
             style, feel, mods = k
+            if REUSE and all(os.path.exists(os.path.join(out, f)) and prevKey.get(f) for f in jobs[k]):
+                done[k] = prevKey[jobs[k][0]]; continue
             ctx = b.new_context(viewport={'width': 1366, 'height': 900}, device_scale_factor=1); ctx.add_init_script(INIT)
             pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
             pg.goto(base + 'index.html#/jam', wait_until='load'); pg.wait_for_timeout(2500)

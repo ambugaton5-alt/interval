@@ -78,7 +78,7 @@ const K = JSON.parse(atob('__K__'.split('').reverse().join('')));
 const SETS = [
   {id:'pocket', title:'Pocket', ask:'Which band plays together?', note:'Natural timing in both. One clip has only the drums in the measured pocket; in the other the guitar and keys sit in it too.', main:['A','B','Same'], flags:['A sloppy','B sloppy']},
   {id:'loudness', title:'Loudness', ask:'Which hats sound played?', note:'Natural timing in both; only the hats’ loudness across the beat differs. Ska is given its old drummer back for this test only.', main:['A','B','Same'], flags:['A sloppy','B sloppy']},
-  {id:'sloppy three', title:'The sloppy three', ask:'Which grooves? Is either sloppy?', note:'Funk, Boom Bap and Bossa Nova, whose Natural you called sloppy: today’s Natural against two candidates.', main:['A','B','Same'], flags:['A sloppy','B sloppy']},
+  {id:'sloppy three', title:'The sloppy three', ask:'Which grooves? Is either sloppy?', note:'Funk, Boom Bap and Bossa Nova, whose Natural you called sloppy, and their kin: today’s Natural against two candidates.', main:['A','B','Same'], flags:['A sloppy','B sloppy']},
   {id:'laid back', title:'Laid back', ask:'Is Loose a real feel? Does either just sound late?', note:'Natural against Loose, with the band in the pocket.', main:['A','B','Same'], flags:['A just late','B just late']},
 ];
 let S = {}; try { S = JSON.parse(localStorage.getItem('iv-feel-ab3') || '{}') || {}; } catch (e) {}
