@@ -10,6 +10,14 @@ Chris shared "Interval — Folio realism phase plan" (R-phase: R0 ground truth, 
 R3 light transport, R4 optics and film, R5 UI anti-aliasing, R6 interface materials) and said "Let's implement". The
 plan's own order: (1) phone numbers first, (2) R0, (3) R5, (4) R1 side by side, then R2, R3, R4 and R6.
 
+## 0a. Chris's verdicts (6 Dec, 00:10, on his phone, Folio on, settings maxed, battery saver on)
+
+- **Phone numbers (step 1):** 60 fps, 0 frames dropped of 600, worst frame 17.2 ms; lighting per lit frame 0.5 ms
+  typical, 0.7 ms at the worst 5 % (300 frames, 1.48 Mpx, so the 3x canvas). Battery saver throttles, so if anything
+  this is pessimistic. 3x needs no frame-time guard.
+- **R5 edges:** "Edges look good now." Passed.
+- **R1:** shown the side by side again; pick awaited.
+
 ## 1. Where each step stands
 
 | Step | State | Where |
