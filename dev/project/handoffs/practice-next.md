@@ -24,7 +24,9 @@ of work at Chris's word; no sound code, lighting or saved-key shape touched.
 
 ## B. Next, in the doc's order
 
-1. **Triads** (Chords): the grip chain (choose one grip per chord on a string set to minimise voice motion, ties kept),
+1. **Triads**: built (on branch `practice-next`, after `practice-1`; NAVIGATION.md, Triads). Grips are computed in
+   `practice.js` (`Tri.grips`, `Tri.chain`), not taken from `chords.js`, so the capo is honoured by construction. Not yet:
+   the strummed passes graded by onset, quality pairs (C against Cm), "keep the top note" and "climb" voicing rules. Was: the grip chain (choose one grip per chord on a string set to minimise voice motion, ties kept),
    hosted on Chord changes' engine in `play.js` (`changeChart`, `pulseView`, `CH.hide`); grips from `chords.js`
    `voicings(...).fams` triad rows. Picked passes (one string at a time) are what the microphone can check. Must not
    inherit F-044: sound its grips through `capoNow` or refuse a capo and say so. Doc's loop: Em 4-5-3, C 5-5-3,

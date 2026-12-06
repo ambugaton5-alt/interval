@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · Practice next v1, part 2: Triads
+
+The design doc's second exercise (Chords › Triads, six levels: Hear it, With the grips, Held notes, From memory, A new
+loop, New strings). Grips are computed from the tuning model and chained for least voice motion round the loop; the
+chains match the doc fret for fret (Em 4-5-3, C 5-5-3, G 4-3-3, D 2-3-2 on 3-2-1; Em 5-4-5, C 5-5-5, G 5-4-3, D 4-2-3 on
+4-3-2; C–Am–F–G). Each chord is picked low to high over its root; Listen hears the three notes in order; taps count
+where the grip isn't shown. `practice.js` (`Tri`, `LV.triads`), `PX3` (the row; E19 hands off to level 2), icon
+`triad`, `stand.js`. Tests: `practice_next` (Triads part), `practice_home`, `stand`. Weight: Triads spends the 2 KB that
+practice-1's dead rules freed; `budget_bytes`' ceilings go back to jam-head-1's (never above them).
+
 ## 6 Dec 2026 · CI: the cheap checks only (records-only pushes run nothing)
 
 The free GitHub Actions allowance ran out (about 600 minutes in one day, every push running the 15-minute browser
