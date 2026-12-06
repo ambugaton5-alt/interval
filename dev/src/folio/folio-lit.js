@@ -61,7 +61,9 @@ void main(){
   float h = floor(v_h.x) / 16.0;
   if (u_mode < 0.5) {
     vec2 ko = u_ko; float w = 0.5 + h * 0.55;
-    if (u_lp.w > 0.0) { ko = (u_lp.xy - v_c.xy) / u_lp.z; w = 0.5 + h * u_lp.w / length(vec3(u_lp.xy - v_c.xy, u_lp.z)); }
+    // night shadows v2: Chris (6 Dec): the shadows "could stand to read a little more strongly". By night a card casts
+    // as if it stood 2.4 times its thickness proud of the paper, so the shadow clears its edge and reads
+    if (u_lp.w > 0.0) { h *= 2.4; ko = (u_lp.xy - v_c.xy) / u_lp.z; w = 0.5 + h * u_lp.w / length(vec3(u_lp.xy - v_c.xy, u_lp.z)); }
     float occ = (1.0 - smoothstep(-w, w, sdShape(q + ko * h, v_c.z, v_c.w))) * al;
     gl_FragColor = vec4(vec3(1.0 - occ), 1.0);
   } else {
@@ -152,7 +154,12 @@ void main(){
   vec3 L = normalize(vec3(-0.45, 0.55, 0.70));
   if (u_night > 0.5) { if (u_vp.z > 0.5) { vec3 d = vec3(u_vp.z * 0.24 - pg.x, pg.y - u_vp.w * 0.16, 300.0); L = normalize(d); } else L = normalize(vec3(-0.55, 0.68, 0.22)); }
   float Ik = mix(0.42, 0.54, u_night) / L.z, ndl = max(dot(n, L), 0.0);
+  // night falloff v1: Chris (6 Dec, by night): "the light falloff in night mode is a little too intense, impacting the
+  // legibility". The desk keeps the page's pool; a card far from the lamp falls off no further than 0.6 of the lamp's
+  // light (its warmth kept). Not a lift everywhere: a silent cream card must stay at 0.30 or under, so a sounding one
+  // (near white) stands 3:1 above it (the plan's rule; a lift of a quarter everywhere measured 2.92:1)
   vec3 pl = u_vp.z > 0.5 ? pageLight(pg) : vec3(1.0);
+  pl *= max(1.0, 0.6 * u_night / max(dot(pl, vec3(0.2126, 0.7152, 0.0722)), 1e-3));
   vec3 cF = shade(face, n, L, Ik, ndl, 0.55, 0.03) * pl, cI = shade(v_i.rgb, n, L, Ik, ndl, 0.42, 0.05) * pl;
   // legibility wins: a label lit too dark against its face (a dark letter on a dyed card under the low lamp) is printed in
   // pale ink instead, whichever reads better, 4.5:1 or as near as it gets
@@ -278,7 +285,7 @@ vec3 pageLight(vec2 q){
 }`,
     `  float mS = mix(m, 1.0 - smoothstep(-0.6, 0.4, sdfAt(pu)), u_live);
   vec3 Vk = vec3(1.0) - (1.0 - mS) * (vec3(1.0) - mix(vec3(smoothstep(-wK, wK, sdfAt(pu + ko * TH))), texture2D(u_sun, uv).rgb, u_live));
-  float ao = 1.0 - (1.0 - mS) * (1.0 - smoothstep(-1.0, 8.0, sdfAt(pu))) * 0.30;`,
+  float ao = 1.0 - (1.0 - mS) * (1.0 - smoothstep(-1.0, mix(8.0, 11.0, u_vnight), sdfAt(pu))) * mix(0.30, 0.5, u_vnight);`,
     `    Vk = min(vec3(1.0), Vk + outd * max(0.0, dip - full));`,
     // F3. photoreal plan step 2, night lamp v1: by night the strip of the desk's stock is lit by the page's low lamp (where
     // the night pool is drawn: 0.24 W, 0.16 H, 300 px up), not the day window the shader names (the u_night slip). The
@@ -291,7 +298,8 @@ vec3 pageLight(vec2 q){
     `  if (u_vp.z > 0.5) { win = 1.0; if (u_vnight > 0.5) { vec2 g = u_vp.xy + vec2(p.x, u_size.y - p.y);
     Lk = normalize(vec3(u_vp.z * 0.24 - g.x, g.y - u_vp.w * 0.16, 300.0)); Ik = 0.82 / Lk.z; ndk = clamp(dot(n, Lk), 0.0, 1.0); ao *= 0.31; } }`,
     `  rad *= mix(u_expo, 0.84, icov);`,
-    `  if (u_vp.z > 0.5) col *= pageLight(u_vp.xy + vec2(p.x, u_size.y - p.y));`,
+    // F5. night falloff v1: printed ink (strings, frets, numbers) falls off half as far as the sheet it is printed on
+    `  if (u_vp.z > 0.5) col *= mix(pageLight(u_vp.xy + vec2(p.x, u_size.y - p.y)), vec3(1.0), 0.45 * u_vnight * icov);`,
     `float n2 = 0.;
 for (int i = 0; i < 8; i++) n2 += texture2D(u_mask, (pS + 1.5 * vec2(cos(float(i) * .785398), sin(float(i) * .785398))) * u_dpr / u_res).b;
 float br = clamp(u_K.y * exp(-rd / 2.9) - cut, 0., 1.) * aaIn, bq = clamp(n2 / 5. - cut, 0., 1.) * aaIn;
@@ -338,7 +346,7 @@ glowD *= tf; glowS *= tf;`,
       const V = new Float32Array(n * 6 * 10), Q = [-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1];
       for (let i = 0, o = 0; i < n; i++) {
         const c = i * 10, x = cards[c] * un, y = (s.H - cards[c + 1]) * un, sc = cards[c + 3], h = cards[c + 4];
-        const R = 15.6 * sc + 26 + (vp ? Math.hypot(lp[0] - x, lp[1] - y) / lp[2] : Math.hypot(ko[0], ko[1])) * h;
+        const R = 15.6 * sc + 26 + (vp ? Math.hypot(lp[0] - x, lp[1] - y) / lp[2] * 2.4 : Math.hypot(ko[0], ko[1])) * h;
         const hp = Math.round(Math.min(60, h) * 16) + Math.min(0.4995, Math.max(0, cards[c + 5]) * 0.5);
         for (let v = 0; v < 6; v++) {
           V[o++] = x + Q[v * 2] * R; V[o++] = y + Q[v * 2 + 1] * R;

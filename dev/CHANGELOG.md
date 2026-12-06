@@ -2,6 +2,21 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · Night falloff v1 and night shadows v2 (Folio; release `2026-12-06.r-7`)
+
+Chris, on r-6 by night: "The light falloff in night mode is a little to intense, impacting the legibility, and the marker
+light shadow casts could stand to read a little more strongly. After addressing, release and move on to the next phase".
+- **Falloff** (`folio-lit.js` card pass): a card far from the page's lamp now falls off no further than 0.6 of the lamp's
+  light (its warmth kept); nearer cards are as they were. A lift everywhere was tried and measured against the plan's rule
+  that a sounding card stands 3:1 above silent ones: a quarter's lift gave 2.92:1 (the sounding face is near white, so a
+  silent cream face must stay at 0.30 or under). With the floor the test card reads 3.44:1, as before. Printed ink (strings,
+  frets, numbers) falls off half as far as its sheet (F5); the bare sheet keeps the desk's pool (folio "one surface").
+- **Shadows** by night: a card casts as if it stood 2.4 times its thickness proud of the paper (the lamp hangs nearly
+  over the neck, so a true-height shadow hid under its card), and its contact shade is deeper and wider (0.5 over 11 units,
+  was 0.30 over 8). Day unchanged.
+- Proof: `folio`, `edge_aa`, `smoke`, `budget_bytes` pass; `marker_states`, `press`, `even_light` pass with Folio on;
+  `lit_same` against r-6, every hash equal.
+
 ## 6 Dec 2026 · Jam light v2: the neck lights what the band plays, when it is heard; photoreal step 2 begins
 
 Chris, in Jam: "I'm finding it hard to tell what's being played in jam. Is that as issue with note icon activation
