@@ -12,10 +12,21 @@ to 20 and keeps every canvas sharp (it raises the device pixel ratio), and the w
   a zoomed ultrawide): the reading and controls stand in a column beside the neck, so the whole neck sits above the
   transport (it was below the fold).
 - **A chord's page draws its grips half as large again on a desktop** (`chords.js` styles): read from the seat.
-- Paid for inside the budget: two Jam rules that did nothing at that size went, and raw comments in `chords.js` and
-  `play.js` were shortened (Fretboard first load 2,117,011 → under its ceiling).
+- Paid for inside the budget: two Jam rules that did nothing at that size went, raw comments in `chords.js` and
+  `play.js` were shortened, and after merging r-11 the chips' three no-op properties and the chart ties' titles were
+  trimmed (Fretboard first load under its 2,117,000 ceiling).
 - Proof: new `seated` (fast tier): fails on `pc-uke-1` on all three checks, passes here; `jamhead`, `desktop`,
   `first_view`, `smoke`, `uke_doubles`, `reading_tools`, `library_tabs`, the gates and `budget_bytes` pass.
+## 6 Dec 2026 · Bulb v2: the frosted bulb warms its neighbours (Folio, release `2026-12-06.r-11`)
+
+Photoreal plan step 2, "Light reaching neighbours". The lamp under a sounding card hangs as high as the card is lifted
+(the lit layer's lift, about 14 units at its swell), above its neighbours' faces, so it lights them, as the path-traced
+frosted bulb does. The OVER layer (colour dodge, drawn every frame already: no new pass, no extra copy) now lets a
+neighbour's printed face take 0.3 of the light (was 0.09) up to 0.24 (was 0.06, "light never repaints another marker");
+dodge scales face and label together, so a neighbour's label keeps its contrast. Under `LIVE` only (page: two `#ifdef`s
+in OVER). R0 neighbour faces: root-night ΔE 21.7 to 11.1, stencil-night 18.7 to 11.4, cream-night 9.1 to 5.2; day
+unchanged. Side by side with the reference: `dev/render/truth/bulb-2026-12-06/neighbours.png`. Proof: `folio`, `edge_aa`,
+`smoke`, `budget_bytes`; `marker_states`, `even_light`, `press` with Folio on; `lit_same` against r-10, every hash equal.
 
 ## 6 Dec 2026 · PC and ukulele pass, step 2: the rest of the scale named, inlays printed (Chris's pick C) (release `2026-12-06.pc-uke-1`)
 

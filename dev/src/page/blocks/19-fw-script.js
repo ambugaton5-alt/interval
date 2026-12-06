@@ -420,7 +420,7 @@
       const y = Y0 + rows * FH + 21 + i * 12, x1 = sx(k.a), x2 = sx(k.b), m = (x1 + x2) / 2, gap = k.k === 'same' ? 11 : 9;
       // a tie: two ticks up to the strings, a line between them broken by its word
       const tie = (yy) => 'M' + x1 + ' ' + (yy - 3.5) + 'V' + yy + 'H' + (m - gap) + 'M' + (m + gap) + ' ' + yy + 'H' + x2 + 'V' + (yy - 3.5);
-      o += '<g class="fw-c-link is-' + (k.k === 'same' ? 'same' : 'oct') + '" data-a="' + k.a + '" data-b="' + k.b + '"><title>' + (k.k === 'same' ? 'These two strings sound the same note' : 'These two strings sound the same note an octave apart') + '</title>' +
+      o += '<g class="fw-c-link is-' + (k.k === 'same' ? 'same' : 'oct') + '" data-a="' + k.a + '" data-b="' + k.b + '"><title>' + (k.k === 'same' ? 'The same note' : 'The same note, an octave apart') + '</title>' +
         // same pitch is the marker table's double line (a double ring on the neck); an octave a single one
         '<path d="' + tie(y) + (k.k === 'same' ? 'M' + x1 + ' ' + (y + 1.8) + 'H' + (m - gap) + 'M' + (m + gap) + ' ' + (y + 1.8) + 'H' + x2 : '') + '"/>' +
         '<text x="' + m + '" y="' + (y + 2.4) + '" font-size="6.6" text-anchor="middle">' + (k.k === 'same' ? 'same' : '8ve') + '</text></g>';
@@ -1065,7 +1065,11 @@ if (float(j) < u_n) {
     float r2 = dot(v, v) + RE * RE * 0.35;
     vec3 l = v / sqrt(r2);
     float E = phi * clamp(dot(n, l), 0.0, 1.0) / r2;
+#ifdef LIVE
+    float face = mix(0.5, 0.3, m);           // bulb v2 (Folio): the frosted bulb, hung under a lifted card, lights its neighbours' faces
+#else
     float face = mix(0.5, 0.09, m);          // strings and ink take the light; printed cards stay matte
+#endif
     float edge = m * rim * 1.4;               // the card's cut edge catches it
     acc += u_C[j] * (E * (face + edge) + ggx(n, l, mix(0.34, 0.40, m), mix(0.045, 0.040, m)) * E * (1.0 - 0.7 * m));
 }
@@ -1099,7 +1103,11 @@ if (float(j) < u_n) {
   vec3 col = 1.0 - pow(1.0 + E, vec3(-1.0 / 2.2));
   // a card's face may warm slightly, never enough to grey its label; its cut edge may catch the light fully
   // a neighbour's printed face may warm only faintly: light never repaints another marker
+#ifdef LIVE
+  float cap = mix(0.8, 0.24, m * (1.0 - rim)); // bulb v2: a neighbour warms as the path-traced bulb warms it; dodge keeps its label's contrast
+#else
   float cap = mix(0.8, 0.06, m * (1.0 - rim));
+#endif
   col = min(col, vec3(cap));
   float fv = 1.0 - exp(-FOCUS * foc);
   float hiC = max(1e-3, max(focC.r, max(focC.g, focC.b)));
