@@ -229,10 +229,11 @@ metronome icon (M below) and A4's small fixes ride alongside.
 | 1 | **A3 Keep the work** (+ A4, + M the metronome icon) | Lost work is the one irreversible failure; four threads wait on it | — | 2 |
 | 2 | **Audit 3, the whole app, with L0** (below; ADR-072) | One honest baseline before the largest rewrite yet: what plays, what is wrong, what each later step must beat; the library's inventory and "before" pack are the same work | A3 | 2–3 |
 | 3 | **Chris's ear, batched** (one sitting): rhythm slice 3's confirmation round with a Can't tell answer; R1's display-transform pick; the A5 questions; the heavy guitar A/B; electric-v1's clips | Several threads stop on his ear; one sitting, not five | clips ready | Chris |
+| 3b | **N the menu map, the words and the marks** (below; design and mocks, then Chris picks) | The Stand's lead sheet, the bar, the library's browser and every menu are about to be built; they should be built once, with settled places, names and icons | 2 | 2–3 |
 | 4 | **B1 the Stand's three records** (history, checkpoints, pins) | The shared memory the library's recents and saved versions use too | A3 | 2 |
 | 5 | **C1 one theory core** | Every rewritten track spells chords, modes (F-077's Phrygian dominant) and scale degrees; it must be from one place before hundreds of entries are written | — | 2 |
 | 6 | **L0b–L2 the library: the catalogue out of the engine, the research map, the pilot six end to end** (with the browser's first prototype; plan in `handoffs/library.md`) | The brief's own order: prove the method on six contrasting pieces before multiplying | 2, 4, 5 | 4–6 |
-| 7 | **B2–B6 the Stand, and B5b the bar** | The Stand plays from the library and the records; the bar lands with it | 4, 6 | 4–5 |
+| 7 | **B2–B6 the Stand, and B5b the bar** (built from N's map, words and icon set; B0 first) | The Stand plays from the library and the records; the bar lands with it | 3b, 4, 6 | 4–5 |
 | 8 | **L3–L9 the library in batches**, priority families first (math rock, post-rock, post-metal, bluegrass, '90s alternative, shoegaze, synthwave, whalecore, '70s British prog), then the coverage map | Each batch reviewed and released on its own, with its listening pack | 6, 3 | 10–16 |
 | 9 | **C2–C4** one store, one clock finished, fewer blocks | Interleaved between library batches, never inside one | 1 | 6–8 |
 | 10 | **Phase 1 exit, then Phase 2 offline** | Chris's data across, then the cache over a settled, slimmer app | 1, 9 | 3 |
@@ -272,6 +273,29 @@ Practice reads as its dots lighting. Weighed and rejected: a target (every goals
 levels (reads as phone signal), circling arrows (reads as refresh). The named risk (bars alone suggest pause) is
 settled by the dots and the always-shown label. Lands in A3's M commit; `nav_grammar` gains a check that no two
 destinations, or a destination and the chip, share a glyph.
+
+### N: the menu map, the words and the marks (Chris, 6 Dec 2026; planned, after Audit 3)
+
+Chris, 6 Dec: priorities also include "honing and polishing the stand design, reorganizing the menus to be more
+cohesive and user friendly (should we put modes and keys in library instead of with the neck?), icon quality,
+satisfying tool and feature terminology and 'branding'". Design work with mocks and Chris's picks, done once before the
+Stand, the bar and the library's browser are built on top of it. ADR-073.
+
+| Step | What | Out | Gate |
+|---|---|---|---|
+| N1 The menu map (1) | Every place, tab, sheet, menu and handoff drawn as one map from Audit 3's walk; each item placed by one test: **the neck answers it** (Fretboard), **you read or look it up** (Library), **you do it for a score** (Practice), **it plays with you** (Jam), **you come back to it** (Stand). Duplicates named and settled (Fretboard › Chords and Library › Chords; the several ways into a progression; Practice's Today and the Stand's set). The top tasks counted in taps before and after. | `design/NAVIGATION.md` v2 and a clickable mock of the bar, the five places' heads and the key chip's sheet | Fewer taps on every top task, or no change; no place with two tab rows; Chris walks the mock on his phone |
+| N2 The words (1) | A lexicon: every place, tool, mode, button and state with one name, a one-line meaning and the words it replaces; each name judged on four tests (a player would say it aloud; it names the job, not the mechanism; no two things share a word; it fits Tess's voice, `TESS_VOICE.md`); the house style for feature names (plain musical words, one per thing, a coined name only where it earns its place, as the Stand and Call and answer did). | `design/LEXICON.md`, shortlists for Chris to pick from, and a lint that fails CI on a retired word in the UI | Chris's picks; the lint green |
+| N3 The icon set v2 (1) | Every icon in `15-fw-icons.js` redrawn as one family: one grid, one weight, one corner, one accent rule, a selected and a resting form each, tested at 18, 24 and 48 px by day and night and in Folio; the bar's five first (the Stand, ADR-071's repeat sign), then the toolbar, the handoff strip and the chips. | `mocks/icons-v2.html`, one sheet of the whole set | No two meanings share a glyph; each named correctly at 18 px without its label in a five-second test, written down; Chris's pick |
+| B0 The Stand, honed (1, before B2) | STAND.md v2 drawn again in the real Folio look with N's map, names and icons: the lead sheet, the set, the cue, the bar; empty and full, phone and desktop, day and night; critiqued against its own acceptance list before a line is built. | `mocks/stand-v3.html` | Chris's eye on the mock; B2 to B5 build to it |
+
+**The Keys question (recommendation; Chris decides).** Not the Library. The Library is for reading and looking up,
+and it already borrows the modes tool as figures inside its readings, which is the right relation; the tool itself
+works on the neck (the modes slide rule is one column per fret) and changes the key, so moving it away from the neck
+would cost both. What is wrong today is that Keys is the one Fretboard tab with two views, and its circle of fifths
+duplicates the key chip, which owns the key. So: **the circle of fifths becomes the key chip's picker** (tap the chip
+in any place and choose a key on the circle, a mode beside it), and **the Fretboard's fifth tab becomes Modes**, one
+view (Neck · Boxes · Chords · Intervals · Modes). The Library keeps the readings on keys and modes, each with a "See it
+on the neck" handoff. N1's mock tests this against keeping Keys as it is, by taps and by Chris's walk.
 
 ### L: the Jam library, rebuilt (Chris's brief, 6 Dec 2026; planned)
 
@@ -551,7 +575,7 @@ recommendation system, an engine replacement, and more Folio or marker polish be
 
 ## Critical path
 
-A3 (keep the work, with M) → Audit 3 with L0 → B1 (the three records) with C1 (the theory core) → the library's pilot (L0–L2) → the
+A3 (keep the work, with M) → Audit 3 with L0 → N (the map, the words, the marks) → B1 (the three records) with C1 (the theory core) → the library's pilot (L0–L2) → the
 Stand (B2–B6) and the library's batches (L3–L9), with C2–C4 between batches → Phase 1's exit and Phase 2 (offline).
 Chris's ear, batched in one sitting, gates the rhythm slice, the R phase's next pick, the pilot and each family. The
 full order and reasons: "The order of work" above (ADR-070).

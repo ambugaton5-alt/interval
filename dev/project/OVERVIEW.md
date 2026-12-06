@@ -35,6 +35,7 @@ work that needs it.** (ADR-070.)
 | 1 | **A3 Keep the work**, with **M** (the metronome chip, Practice's new icon) and A4's small fixes | Nothing can lose a round, a restore or a setting again | 2 | one two-tab check |
 | 2 | **Audit 3 with L0** | Every route, every saved thing, every sound path measured; the library's inventory and "before" pack | 2–3 | none |
 | 3 | **Chris's ear, one sitting** | Rhythm slice 3's confirmation round (with a Can't tell), R1's pick, A5's four questions, heavy guitar A/B, electric-v1 | — | about an hour |
+| 3b | **N the menu map, the words, the marks** (and B0, the Stand honed) | Every item in its right place, one name each, one icon family; the Stand redrawn with them before it is built | 2–3 | picks from mocks |
 | 4 | **B1 the Stand's three records** | History, checkpoints and pins kept apart; drafts kept | 2 | — |
 | 5 | **C1 one theory core** | One place spells every chord, mode and degree | 2 | — |
 | 6 | **L0b–L2 the library's start** | The catalogue out of the engine unchanged; the research map; six pieces rebuilt end to end with a first browser | 4–6 | the pilot by ear |
@@ -45,7 +46,7 @@ work that needs it.** (ADR-070.)
 | 11 | **Folio default, R2–R6** | Realism on his picks; default when his phone and eye pass it | open | eye |
 | 12 | **C5–C11, Phases 4–6** | Tools that talk, content that agrees, access, listening, verdicts | open | as listed |
 
-About 35 to 47 sessions from here to an offline app with the rebuilt library, the Stand and Chris's data on it.
+About 38 to 50 sessions from here to an offline app with the rebuilt library, the Stand and Chris's data on it.
 Honest guesses, not promises.
 
 ## The next three sessions, concretely
@@ -66,6 +67,12 @@ screen to the speakers and back, the brief's broken cases reproduced on the real
 Findings from F-085.
 
 **3. Chris's ear.** One sitting, everything that waits on it.
+
+## Menus, names, icons, the Stand's polish (N, ADR-073)
+
+Done once, before the things built on them. **Keys and Modes: not the Library.** The Library is for reading; the modes
+tool works on the neck and changes the key. The fix is that the circle of fifths becomes the key chip's picker
+(reachable from every place) and the Fretboard's Keys tab becomes plain Modes. Chris decides after walking the mock.
 
 ## Practice's new icon (decided, ADR-071)
 
@@ -121,7 +128,8 @@ finished by the library batches that need them.
 4. A banjo and a uke in hand for A1; Seven-Eight Prog with the partner for A2.
 5. Phase 1: the tuner and drums on his phone at the new address; then, after A3, the transfer.
 6. electric-v1's clips; whether to merge it.
-7. Later: the library's breadth list, the pilot six, B6.
+7. N: the menu map mock (and the Keys move), the name shortlists, the icon set, the Stand mock v3.
+8. Later: the library's breadth list, the pilot six, B6.
 
 ## Open branches
 
@@ -146,6 +154,6 @@ verdict; free assets only; original writing only; first-load ceilings only move 
 
 ## Where everything is
 
-`STATE.md` (what is true now) · `ROADMAP.md` (the plan; "The order of work" first) · `DECISIONS.md` (ADRs to 072) ·
+`STATE.md` (what is true now) · `ROADMAP.md` (the plan; "The order of work" first) · `DECISIONS.md` (ADRs to 073) ·
 `handoffs/trust-2.md` (A3's plan) · `handoffs/library.md` (the library's start) · `briefs/preset-library-2026-12-06.md`
 (Chris's brief) · `../design/STAND.md` (the Stand and the bar) · `../design/mocks/icons-practice.html` (the icon).
