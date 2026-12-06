@@ -36,6 +36,10 @@ html[data-folio] .iv:not([data-theme=dark]):not(#cp):not(#cq):not(#cr):not(#bp):
    rest; its grain shows where a note's light lands. */
 html[data-folio] .iv[data-theme=dark]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv[data-theme=dark] .udf:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv[data-theme=dark] .ivst:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv[data-theme=dark] .ivst-sheet:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio]:has(.iv[data-theme=dark]) .ivt-root:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){
   --c-fn-home:#40361F;--c-fn-away:#283A2B;--c-fn-tension:#263546;
+  /* card night v1: raised surfaces by night (keys, cards, sheets, the chord cards) take a tooth of fine grain and fibres
+     with no blotches (dev/render/folio_card_night.py.txt). The canon's night tooth put a third of its texture in blotches
+     32 px and larger, and on a dark dyed card that mottle read as leather. */
+  --cp-tooth:url("paper/folio/card-night.webp");
   --fo-sheet:url("paper/folio/sheet-night.webp");--c-paper:#1E1E1E;--udf-board:#181817;
   /* night lamp v1: one low warm lamp up and to the left of the neck, its pool falling from about 30 to 11 of 255 across
      the page, so the whole desk reads as lamp-lit and the cards under it as white in dim light. blocks/19-fw-script.js

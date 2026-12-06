@@ -103,7 +103,10 @@ CEILING = 1_850_000   # 30 Nov 2026: lab.js and sliderule.js on demand (Library 
 # player loads drops 6,335 bytes (Fretboard 2,094,388, Library 1,862,838, Jam 1,830,813 raw). Every ceiling falls 6 KB from
 # the rhythm engine's: 2.113, 1.882, 1.850 MB (ADR-054). Of the 11 KB Folio raised them by, 5 KB is left (the switch, the measure, the
 # glass pass's night stock): about 44 KB of raises now owed to O-007 across the project.
-CEILINGS = {"#/fretboard": 2_113_000, "#/library": 1_882_000, "#/jam": 1_850_000}
+# desktop pass v2 (5 Dec 2026): the page gains 1.4 KB (one frame for every place, the type step, Settings' width and
+# rhythm, targets) and the Library 1.4 KB more (its lesson rows' arrow keys, side-by-side paths on a wide screen).
+# Trimmed first; the Library ceiling rises 1 KB to 1.883 MB (ADR-055). About 45 KB of raises owed to O-007.
+CEILINGS = {"#/fretboard": 2_113_000, "#/library": 1_883_000, "#/jam": 1_850_000}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)

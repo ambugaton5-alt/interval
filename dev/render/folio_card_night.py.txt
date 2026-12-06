@@ -1,0 +1,24 @@
+"""python3 -I dev/render/folio_card_night.py.txt <out dir>  -- card night v1: the tooth of black card stock for Folio's raised surfaces by night
+(keys, cards, sheets, the chord cards), soft-lit over each surface's colour like the canon's tooth (--cp-tooth, 240 CSS px, so one texel is half a
+CSS pixel: a device pixel at 2x). Why a new tile: the canon's night tooth (paper/bp-tooth-night-q.png) puts a third of its texture in blotches
+32 CSS px and larger; on a dark, dyed card that mottle reads as leather (Chris, 5 Dec: "the leathery dark textures"). This one has none: grain of
+1.5 to 4 texels, a few thin fibres that catch the lamp, and nothing coarser than 12 texels. Seamless (built in the frequency domain)."""
+import sys, numpy as np
+from PIL import Image
+from scipy.ndimage import gaussian_filter as G
+N = 480; rng = np.random.default_rng(11)
+fy = np.fft.fftfreq(N)[:, None]; fx = np.fft.fftfreq(N)[None, :]; f = np.hypot(fx, fy)
+def band(lo, hi, seed):   # periodic noise with its features lo..hi texels across
+    F = np.fft.fft2(np.random.default_rng(seed).standard_normal((N, N)))
+    m = np.exp(-((f * lo) ** 2) * 1.2) * (1 - np.exp(-((f * hi) ** 2) * 1.2)); o = np.real(np.fft.ifft2(F * m)); return o / o.std()
+grain = band(1.5, 4, 1) + 0.45 * band(4, 12, 2)
+fib = np.zeros((N, N))
+for _ in range(90):   # thin fibres, wrapped so the tile repeats without a seam
+    x, y, a, L = rng.uniform(0, N), rng.uniform(0, N), rng.uniform(0, np.pi), rng.uniform(10, 40)
+    for t in np.linspace(-0.5, 0.5, int(L * 3)): fib[int(y + np.sin(a) * t * L) % N, int(x + np.cos(a) * t * L) % N] = 1
+fib = G(fib, 0.55, mode="wrap")
+F = np.fft.fft2(grain); grain = np.real(np.fft.ifft2(F * (1 - np.exp(-((f * 12) ** 2) * 1.2))))   # nothing coarser than 12 texels
+v = 128 + 2.3 * grain / grain.std() + 9 * fib / fib.max()
+Image.fromarray(np.clip(v + rng.uniform(-0.5, 0.5, v.shape), 0, 255).astype(np.uint8), "L").convert("RGB").save(sys.argv[1] + "/card-night.webp", quality=92, method=6)
+a = np.asarray(Image.open(sys.argv[1] + "/card-night.webp").convert("L"), float); P = np.abs(np.fft.fft2(a - a.mean())) ** 2; r = np.hypot(fy, fx)
+print("mean", round(a.mean(), 1), "std", round(a.std(), 2), "power under 1/32 a texel", round(P[r < 1 / 32].sum() / P.sum(), 4))

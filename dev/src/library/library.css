@@ -71,7 +71,7 @@
   border-image:var(--cp-bi-card) 56/28px/14px stretch;-webkit-tap-highlight-color:transparent;transition:transform .09s ease-out}
 @media (hover:hover) and (pointer:fine){.iv .iv-s3-key.iv-s3-key.iv-s3-key:hover{border-image:var(--cp-bi-key-lift) 76/38px/26px stretch}}
 .iv .iv-s3-key.iv-s3-key.iv-s3-key:active{border-image-source:none;box-shadow:var(--cp-edge),var(--cp-press);transform:translate(.5px,.7px)}
-.iv :is(.iv-s3-key,.iv-s3-rail a,.iv-s3-flip):focus-visible{outline:2px solid var(--c-ink);outline-offset:3px}
+.iv :is(.iv-s3-key,.iv-s3-rail a,.iv-s3-flip,.iv-s3-tb):focus-visible{outline:2px solid var(--c-ink);outline-offset:3px}
 .iv .iv-s3 .iv-s3-meter{display:block;height:3px;border-radius:2px;background:var(--c-sunken);overflow:hidden}
 .iv .iv-s3-meter i{display:block;height:100%;border-radius:2px;background:var(--c-ink)}
 .iv .iv-s3-go{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;box-shadow:inset 0 0 0 1.2px var(--c-line)}
@@ -220,3 +220,18 @@
   .iv .iv-s3-key.iv-s3-key.iv-s3-key,.iv .iv-s3-dock.iv-s3-dock{transition:none}
 }
 .iv .iv-s3-tocdock.is-on .iv-s3-tocbtn.iv-s3-tocbtn:active{transform:translate(.5px,calc(-100% + .7px))}
+
+/* desktop pass v2: the lesson row's arrow keys, on pointer screens, under its right end (lib2.js s3Track) */
+.iv .iv-s3-tw{position:relative}
+.iv .iv-s3-tb{display:none}
+@media (hover:hover) and (pointer:fine){
+  .iv .iv-s3-tb{display:grid;place-items:center;position:absolute;top:100%;right:0;width:36px;height:36px;margin-top:2px;border-radius:50%;border:0;background:var(--c-raised);color:var(--c-ink);box-shadow:0 2px 8px -3px rgb(0 0 0/.4);cursor:pointer}
+  .iv .iv-s3-tb+.iv-s3-tb{right:46px}
+  .iv .iv-s3-tb+.iv-s3-tb svg{transform:scaleX(-1)}
+  .iv .iv-s3-tb:disabled{opacity:.35;box-shadow:none}
+}
+/* desktop pass v2: on a wide screen the paths sit side by side, so the Library fills the same frame as every other
+   place and shows twice as much before you scroll */
+@media (min-width:1200px){
+  .iv .iv-s3-lessons{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;max-width:none;align-items:start}
+}

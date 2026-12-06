@@ -170,3 +170,9 @@ the page. `--cp-window` (night) and `pageLight()` in `folio-lit.js` are one grad
 lit neck carries the tooth of card stock (`fo-grain`, a luminance mask fixed to the card). A card's cut is lit on
 the lamp's side and shaded on the far one, day (`fo-d-edge`) and night (`fo-n-edge`). Printed ink is density: solid
 in its body, with an edge that wanders a hair and a few percent of mottle (`//@F7`).
+
+
+## Night card (desk-2)
+
+Raised surfaces by night take `paper/folio/card-night.webp`: grain of 1.5 to 4 texels and thin fibres, nothing coarser
+than 12 texels. Mottle on a dark, dyed card reads as leather; keep any future night texture's coarse power near 1%.

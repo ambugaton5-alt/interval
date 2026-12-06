@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interval · the Stand (design mock)</title>
+<style>
+@font-face{font-family:"News";src:url("../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2") format("woff2");font-weight:200 800}
+@font-face{font-family:"News";font-style:italic;src:url("../../../fonts/folio-newsreader-italic-5dfcd10d24.woff2") format("woff2");font-weight:200 800}
+@font-face{font-family:"Inst";src:url("../../../fonts/folio-instrument-normal-2ee17598a9.woff2") format("woff2");font-weight:400 700}
+:root{--paper:#F4F1EA;--sheet:url("../../../paper/folio/sheet-day.webp");--win:linear-gradient(141deg,#fff 0%,#fff 18%,#EFECE7 100%);
+  --raised:#FFFFFF;--sunken:#E9E5DC;--ink:#1F1E1C;--ink2:#57534C;--ink3:#8A847A;--rule:rgba(31,30,28,.12);--root:#CF4326;--ok:#3E7B4F;
+  --sh:31 28 24;--lift:0 1px 0 rgb(var(--sh)/.06),0 2px 4px -2px rgb(var(--sh)/.18),0 10px 22px -12px rgb(var(--sh)/.38);--laid:0 1px 0 rgb(var(--sh)/.05),0 1px 3px -1px rgb(var(--sh)/.16);
+  --tooth:url("../../../paper/folio/bristol-day.webp")}
+[data-theme=dark]{--paper:#1E1E1E;--sheet:url("../../../paper/folio/sheet-night.webp");--win:radial-gradient(115% 75% at 24% 16%,#FFF8EC 0%,#F1E8DA 22%,#B9B1A4 50%,#7C766D 78%,#5F5B55 100%);
+  --raised:#2A2926;--sunken:#1A1A18;--ink:#F1EDE4;--ink2:#C5BFB4;--ink3:#8E887E;--rule:rgba(241,237,228,.12);--root:#F0694A;--ok:#7FB58E;
+  --sh:0 0 0;--lift:0 1px 0 rgb(255 255 255/.04) inset,0 2px 4px -2px rgb(0 0 0/.5),0 12px 26px -12px rgb(0 0 0/.8);--laid:0 1px 0 rgb(255 255 255/.03) inset,0 1px 3px -1px rgb(0 0 0/.6);
+  --tooth:url("../../../paper/folio/card-night.webp")}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:400 15px/1.45 "Inst",system-ui,sans-serif;color:var(--ink);background-color:var(--paper);background-image:var(--win),var(--sheet);background-blend-mode:multiply,normal;background-size:100% 100%,512px 512px;background-attachment:fixed;-webkit-font-smoothing:antialiased}
+.k{background-color:var(--raised);background-image:var(--tooth);background-blend-mode:soft-light;background-size:240px 240px;border-radius:14px;box-shadow:var(--lift)}
+.laid{background-color:var(--raised);background-image:var(--tooth);background-blend-mode:soft-light;background-size:240px 240px;border-radius:14px;box-shadow:var(--laid)}
+h1,h2,.serif{font-family:"News",Georgia,serif;font-weight:560;letter-spacing:-.005em}
+.over{font:650 12px/1.2 "Inst";letter-spacing:.09em;text-transform:uppercase;color:var(--ink3)}
+.muted{color:var(--ink2)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:12px;border:0;font:600 15px "Inst";color:var(--ink);background:var(--raised);box-shadow:var(--lift)}
+.btn.primary{background:var(--ink);color:var(--paper);box-shadow:0 1px 0 rgb(var(--sh)/.2),0 8px 18px -10px rgb(var(--sh)/.7)}
+.btn.quiet{box-shadow:none;background:transparent;padding:0 4px;text-decoration:underline 1px var(--rule);text-underline-offset:4px}
+.tri{width:0;height:0;border-left:10px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent}
+/* the app's frame */
+.app{display:grid;grid-template-columns:84px 1fr;min-height:100vh}
+.rail{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0;border-right:1px solid var(--rule)}
+.brand{font:600 13px "Inst";margin-bottom:18px;display:grid;justify-items:center;gap:4px}
+.brand i{display:block;width:30px;height:16px;position:relative}
+.brand i:before{content:"";position:absolute;left:0;top:6px;width:12px;height:12px;background:var(--root);transform:rotate(45deg) scale(.8)}
+.brand i:after{content:"";position:absolute;right:2px;top:0;width:14px;height:14px;border-radius:50%;background:#2E5BD1}
+.ni{width:68px;height:62px;border-radius:12px;display:grid;place-items:center;align-content:center;gap:4px;font:600 12.5px "Inst";color:var(--ink2)}
+.ni b{display:block;width:20px;height:16px;border:2px solid currentColor;border-radius:3px;opacity:.85}
+.ni.on{background:var(--ink);color:var(--paper);box-shadow:var(--lift)}
+.ni.on b{border-color:var(--paper)}
+.ni.stand b{border-radius:2px 2px 6px 6px;border-top-width:5px}
+.main{min-width:0}
+.bar{display:flex;align-items:center;gap:14px;padding:14px max(28px,calc((100% - 1440px)/2 + 28px));border-bottom:1px solid var(--rule)}
+.bar h1{font-size:28px;margin:0}
+.bar .date{color:var(--ink3);font-size:14px;margin-top:4px}
+.chip{margin-left:auto;display:flex;align-items:center;height:40px;border-radius:12px;padding:0 12px;gap:10px;font:600 14px "Inst"}
+.chip span+span{color:var(--ink2);font-weight:500;padding-left:10px;border-left:1px solid var(--rule)}
+.ico{width:36px;height:36px;display:grid;place-items:center;color:var(--ink2);font-size:18px}
+.frame{max-width:1440px;margin:0 auto;padding:24px 28px 48px}
+/* the Stand */
+.now{padding:22px 24px 22px;position:relative}
+.now h2{font-size:30px;line-height:1.15;margin:8px 0 6px}
+.now .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--ink2);margin-bottom:16px}
+.now .meta b{color:var(--ink);font-weight:600}
+.now .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ledge{height:10px;margin:0 10px;border-radius:0 0 10px 10px;background:var(--sunken);box-shadow:inset 0 2px 3px -1px rgb(var(--sh)/.25)}
+.sec{margin-top:26px}
+.sec h3{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font:600 17px "Inst"}
+.sec h3 small{font-weight:500;color:var(--ink3);font-size:13.5px}
+.sec h3 .r{margin-left:auto}
+.set{padding:6px 8px}
+.row{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:12px;padding:12px 10px;border-radius:10px}
+.row+.row{border-top:1px solid var(--rule)}
+.row .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px "Inst";background:var(--sunken);color:var(--ink2)}
+.row.done .n{background:var(--ok);color:#fff}
+.row.next .n{background:var(--ink);color:var(--paper)}
+.row strong{display:block;font-weight:600}
+.row span{font-size:13.5px;color:var(--ink2)}
+.row em{font-style:normal;font:600 12.5px "Inst";color:var(--ink3)}
+.pins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pin{padding:12px 14px 12px;min-height:96px;display:grid;align-content:start;gap:3px}
+.pin .w{font:650 11.5px "Inst";letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.pin strong{font-weight:600;line-height:1.25}
+.pin span{font-size:13px;color:var(--ink2)}
+.pin.add{background:transparent;box-shadow:none;border:1.5px dashed var(--rule);place-content:center;justify-items:center;color:var(--ink2);font-weight:600}
+.clips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.clip{padding:12px;display:grid;gap:4px;justify-items:start}
+.clip strong{font:600 15px "Inst"}
+.clip span{font-size:12.5px;color:var(--ink2)}
+.pencil{padding:16px 18px}
+.pencil p{font-family:"News";font-style:italic;font-size:18px;line-height:1.4;margin:6px 0 10px}
+.how{display:flex;gap:8px;flex-wrap:wrap}
+.how button{height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--rule);background:transparent;font:600 13.5px "Inst";color:var(--ink)}
+.how button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:48px;margin-top:8px}
+.week i{display:block;border-radius:3px;background:var(--ink);opacity:.85}
+.week i.z{background:var(--rule);opacity:1;height:3px!important}
+.wkl{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;font:600 11.5px "Inst";color:var(--ink3);text-align:center;margin-top:4px}
+.fact{padding:16px 18px}
+.fact .hd{display:flex;justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:6px;margin-bottom:8px}
+.fact p{font-family:"News";font-size:17px;line-height:1.45;margin:0 0 8px}
+.fact small{color:var(--ink3);font-size:12.5px}
+/* layouts */
+.grid{display:grid;gap:28px}
+@media (min-width:1100px){
+  .grid{grid-template-columns:minmax(260px,300px) minmax(0,1fr) minmax(280px,330px);align-items:start}
+  .pins{grid-template-columns:1fr}
+  .pin{min-height:0}
+  .colA .sec:first-child,.colC .sec:first-child{margin-top:0}
+}
+/* phone */
+.phone .app{grid-template-columns:1fr}
+.phone .rail{display:none}
+.phone .bar{padding:12px 16px}
+.phone .bar h1{font-size:26px}
+.phone .chip span+span{display:none}
+.phone .frame{padding:16px 16px 96px}
+.phone .now{padding:18px}
+.phone .now h2{font-size:26px}
+.tabbar{display:none}
+.phone .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;padding:8px 8px 16px;border-top:1px solid var(--rule);background-color:var(--paper);background-image:var(--win),var(--sheet);background-blend-mode:multiply,normal;background-size:100% 100%,512px 512px}
+.phone .tabbar .ni{width:auto;height:54px}
+.phone .grid{display:flex;flex-direction:column;gap:0}
+.phone .colB{order:1}.phone .colA{order:2}.phone .colC{order:3}
+.phone .colA .sec:first-child{margin-top:26px}
+.phone .pin.add{grid-column:1/-1;min-height:48px}
+.phone .tabbar{position:static}
+.phone .sec h3 small{display:none}
+.note{position:fixed;right:12px;top:12px;font:600 11px "Inst";color:var(--ink3);letter-spacing:.06em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<script>
+const q = new URLSearchParams(location.search); document.documentElement.dataset.theme = q.get('theme') || 'light'; if (q.get('phone')) document.documentElement.classList.add('phone');
+</script>
+<div class="app">
+  <nav class="rail">
+    <div class="brand"><i></i>interval</div>
+    <div class="ni on stand"><b></b>Stand</div>
+    <div class="ni"><b></b>Fretboard</div>
+    <div class="ni"><b></b>Library</div>
+    <div class="ni"><b></b>Practice</div>
+    <div class="ni"><b></b>Jam</div>
+  </nav>
+  <div class="main">
+    <header class="bar">
+      <div><h1>Stand</h1><div class="date">Saturday 5 December</div></div>
+      <div class="chip k"><span>A minor</span><span>Guitar</span></div>
+      <div class="ico">⑂</div><div class="ico">⌕</div>
+    </header>
+    <div class="frame">
+      <div class="grid">
+        <!-- left: the pins -->
+        <div class="colA">
+          <section class="sec">
+            <h3>Pinned <small>4 of 8</small><span class="r btn quiet" style="height:28px;font-size:13.5px">Arrange</span></h3>
+            <div class="pins">
+              <div class="pin k"><span class="w">Jam</span><strong>Four-chord loop</strong><span>I V vi IV in C · 92 bpm · Thursday</span></div>
+              <div class="pin k"><span class="w">Practice</span><strong>Chord changes, level 3</strong><span>Best 41 a minute</span></div>
+              <div class="pin k"><span class="w">Library</span><strong>CAGED on your own neck</strong><span>Read 3 of 5 · Tuesday</span></div>
+              <div class="pin k"><span class="w">Fretboard</span><strong>Where does the scale live?</strong><span>E minor · Boxes</span></div>
+              <div class="pin add">+ Pin a page</div>
+            </div>
+          </section>
+        </div>
+        <!-- centre: what is on the stand -->
+        <div class="colB">
+          <section>
+            <div class="now k">
+              <div class="over">On the stand · where you left off</div>
+              <h2>Turn the barre minor</h2>
+              <div class="meta"><span><b>Guitar, the whole neck</b> · lesson 1 of 21</span><span>A minor · capo off</span><span>last played Thursday</span></div>
+              <div class="acts"><button class="btn primary"><span class="tri"></span>Pick up where you left off</button><button class="btn">Start today’s set</button></div>
+            </div>
+            <div class="ledge"></div>
+          </section>
+          <section class="sec">
+            <h3>Today’s set <small>three short rounds · about ten minutes</small><button class="r btn" style="height:36px;font-size:14px"><span class="tri" style="border-left-width:8px;border-top-width:5px;border-bottom-width:5px"></span>Play the set</button></h3>
+            <div class="set laid">
+              <div class="row done"><span class="n">✓</span><div><strong>Find the note</strong><span>Neck · level 3 · 8 of 8</span></div><em>Done</em></div>
+              <div class="row next"><span class="n">2</span><div><strong>Hear the degree</strong><span>Ears · level 2 · due: you missed the 6th last time</span></div><em>Next</em></div>
+              <div class="row"><span class="n">3</span><div><strong>Land on the chord</strong><span>Music · over Am F C G</span></div><em>Then</em></div>
+            </div>
+          </section>
+          <section class="sec">
+            <h3>Pencil <small>a note for next time</small></h3>
+            <div class="pencil laid">
+              <div class="over">Thursday, after Turn the barre minor</div>
+              <p>Roll the first finger toward the headstock; the B string still buzzes at fret 5.</p>
+              <div class="muted" style="font-size:13.5px;margin-bottom:8px">How did today go?</div>
+              <div class="how"><button>Rough</button><button class="on">Getting there</button><button>Clean</button><button style="margin-left:auto">Edit note</button></div>
+            </div>
+          </section>
+        </div>
+        <!-- right: the clip-ons and the card -->
+        <div class="colC">
+          <section class="sec">
+            <h3>Clipped on</h3>
+            <div class="clips">
+              <div class="clip k"><span class="over" style="font-size:11px">Tuner</span><strong>E A D G B E</strong><span>2 days ago</span></div>
+              <div class="clip k"><span class="over" style="font-size:11px">Tempo</span><strong>92 bpm</strong><span>4/4</span></div>
+              <div class="clip k"><span class="over" style="font-size:11px">Drone</span><strong>A</strong><span>Off</span></div>
+            </div>
+          </section>
+          <section class="sec">
+            <h3>This week <small>time on the stand</small></h3>
+            <div class="laid" style="padding:14px 16px">
+              <div style="display:flex;justify-content:space-between"><strong>1 h 10 min</strong><span class="muted" style="font-size:13.5px">4 lessons · 9 rounds</span></div>
+              <div class="week"><i style="height:30px"></i><i class="z"></i><i style="height:44px"></i><i style="height:22px"></i><i class="z"></i><i style="height:36px"></i><i style="height:14px"></i></div>
+              <div class="wkl"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+            </div>
+          </section>
+          <section class="sec">
+            <div class="fact laid">
+              <div class="hd"><span class="over">History · rhythm</span><span class="over">Keep the time ›</span></div>
+              <p>Johann Maelzel patented the metronome in 1815, building on a mechanism by Dietrich Winkel. Beethoven was among the first composers to print metronome marks in his scores.</p>
+              <small>Picked for rhythm, which you’ve had open lately. <u>Another</u></small>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+<nav class="tabbar" id="tb"><div class="ni on stand"><b></b>Stand</div><div class="ni"><b></b>Fretboard</div><div class="ni"><b></b>Library</div><div class="ni"><b></b>Practice</div><div class="ni"><b></b>Jam</div></nav>
+  </div>
+</div>
+</body>
+</html>

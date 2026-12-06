@@ -4,7 +4,7 @@ Usage: python3 -I desktop.py <tests_dir> <app_dir>
 Fails on the build before 99zj (the neck zooms past most of itself on a position step at 1920 px; Jam's progression
 search loses focus after the first letter); passes after.
 """
-import sys, importlib.util
+import sys, json, importlib.util
 spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
 from playwright.sync_api import sync_playwright
 app = sys.argv[2]; fails = []
@@ -53,6 +53,62 @@ with sync_playwright() as p:
         v = page.evaluate("document.querySelector('[data-k=jam-lib-q]').value")
         check(v == "doriXan", f"{W}: caret survives the redraw (value {v!r})")
         check(not errs, f"{W}: no page errors {errs}")
+        ctx.close()
+    b.close()
+# ---- desktop pass v2 (5 Dec 2026). Chris: "issues with the pc interface, such as text and button crowding in settings.
+# The pc interface should be thoroughly optimized according to best design practices". At four common desktop sizes,
+# on every place, Settings and Find: no two separate controls side by side closer than 4 px or over each other (the
+# segments of one control excepted, and a sticky bar over content that scrolls under it); no control sticking out of
+# its box; pointer targets 24 px or more outside the neck (WCAG 2.5.8); no type under 12 px outside diagrams; no reading
+# line over 90 characters. And one frame: the content's left edge is the same on every place, and the title bar's lead
+# sits over it. Fails on folio-8 (Settings' Theme ran under Text; the rail's Settings key stuck out 8 px; 11 px captions;
+# the content edge moved by 300 px between places at 1920); passes after.
+AUDIT = r"""(scope)=>{
+ const root = scope ? document.querySelector(scope) : document.body; if (!root) return {err:'no '+scope};
+ const clip = (e, r) => { let x0=r.left, y0=r.top, x1=r.right, y1=r.bottom; for (let a=e.parentElement; a && a!==document.body; a=a.parentElement) { const c=getComputedStyle(a); if (c.overflowX!=='visible'||c.overflowY!=='visible') { const q=a.getBoundingClientRect(); if (c.overflowX!=='visible') { x0=Math.max(x0,q.left); x1=Math.min(x1,q.right); } if (c.overflowY!=='visible') { y0=Math.max(y0,q.top); y1=Math.min(y1,q.bottom); } } } return (x1-x0>=2 && y1-y0>=2) ? DOMRect.fromRect({x:x0,y:y0,width:x1-x0,height:y1-y0}) : null; };
+ const vis = e => { const r0=e.getBoundingClientRect(); const r=clip(e, r0); if (!r) return null; if (r0.width<2||r0.height<2) return null; if (e.checkVisibility && !e.checkVisibility({opacityProperty:true, visibilityProperty:true, contentVisibilityAuto:true})) return null; const c=getComputedStyle(e); if (r.bottom<0||r.top>innerHeight*3) return null; return r; };
+ const name = e => (e.getAttribute('aria-label')||e.title||e.textContent||'').trim().replace(/\s+/g,' ').slice(0,28) || e.tagName;
+ const stuck = e => { for (let x=e; x && x!==document.body; x=x.parentElement) { const p=getComputedStyle(x).position; if (p==='fixed'||p==='sticky') return x; } return null; };
+ const ctl = [...root.querySelectorAll('button,a[href],input,select,[role=button],[role=tab],summary')].filter(e=>!e.closest('svg')&&!e.closest('[hidden]')&&!e.matches('.iv-skip')).map(e=>[e,vis(e)]).filter(x=>x[1]);
+ const out = {touch:[], small:[], clip:[], long:[], tiny:[], overflow:[]};
+ for (let i=0;i<ctl.length;i++) for (let j=i+1;j<ctl.length;j++) { const [a,ra]=ctl[i], [b,rb]=ctl[j]; if (a.contains(b)||b.contains(a)) continue; if (stuck(a)!==stuck(b)) continue;
+   const dx=Math.max(rb.left-ra.right, ra.left-rb.right), dy=Math.max(rb.top-ra.bottom, ra.top-rb.bottom);
+   const segs = a.parentElement===b.parentElement && /seg|tabs|grp|row|chips|bar/.test(String(a.parentElement.className));   // joined segments are one control
+   if (!segs && dx<4 && dy<0) { const ov = dx<0&&dy<0; out.touch.push((ov?'OVERLAP ':'touch ')+name(a)+' | '+name(b)+' gap '+Math.round(Math.max(dx,dy))); } }
+ for (const [e] of ctl) { const r=e.getBoundingClientRect(); if ((r.width<24||r.height<24) && !e.closest('.udf-board')) out.small.push(name(e)+' '+e.tagName+'.'+String(e.className.baseVal??e.className).slice(0,30)+' '+Math.round(r.width)+'x'+Math.round(r.height)); }
+ for (const e of root.querySelectorAll('*')) { if (e.closest('svg')) continue; const r=vis(e); if(!r) continue; const c=getComputedStyle(e);
+   if (e.children.length===0 && e.textContent.trim() && (e.scrollWidth>e.clientWidth+1) && e.clientWidth>4 && c.overflow!=='visible' ) out.clip.push(name(e)+' '+e.scrollWidth+'>'+e.clientWidth);
+   if (e.matches('p,li,.iv-note') && e.textContent.trim().length>120) { const fs=parseFloat(c.fontSize); const ch=r.width/(fs*0.5); if (ch>90) out.long.push(name(e)+' ~'+Math.round(ch)+'ch'); }
+   if (e.childNodes.length && [...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()) && parseFloat(c.fontSize)<11.5) out.tiny.push(name(e)+' '+e.tagName+'.'+String(e.className).slice(0,30)+' '+c.fontSize);
+   const p=e.parentElement; if (p && p!==root && !e.closest('.udf-board') && c.position!=='absolute' && c.position!=='fixed') { const pr=p.getBoundingClientRect(), pc=getComputedStyle(p); if (pc.overflow==='visible' && (r.right>pr.right+2 || r.left<pr.left-2) && r.width<pr.width*1.5 && e.matches('.iv-seg,button,.iv-btn,input,select')) out.overflow.push(name(e)+' sticks out of '+String(p.className).slice(0,24)+' by '+Math.round(Math.max(r.right-pr.right, pr.left-r.left))); } }
+ for (const k in out) out[k]=[...new Set(out[k])].slice(0,14);
+ return out; }"""
+OPEN = {"settings": "()=>document.querySelector('.iv-rail-set').click()", "find": "()=>{ const b=[...document.querySelectorAll('button')].find(e=>/^find/i.test(e.getAttribute('aria-label')||e.title||'')&&e.getBoundingClientRect().width>0); b&&b.click(); }"}
+EDGE = """()=>{ const pl=document.querySelector('.iv-place:not([hidden])'); const shown=e=>e.getBoundingClientRect().width>200;
+  const lead=[...document.querySelectorAll('.iv-bar-lead > *')].find(e=>e.getBoundingClientRect().width>0); const pad=e=>parseFloat(getComputedStyle(e).paddingLeft)||0; const pg=[...pl.querySelectorAll('.iv-page,.iv-lx,.iv-udf > .udf')].find(shown);
+  return {content: pg ? Math.round(pg.getBoundingClientRect().left + pad(pg)) : null, lead: lead ? Math.round(lead.getBoundingClientRect().left) : null}; }"""
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=ARGS)
+    for (W, Hh), look in (((1024, 768), "off"), ((1366, 768), "off"), ((1920, 1080), "off"), ((1440, 900), "on")):
+        ctx = b.new_context(viewport={"width": W, "height": Hh}); ctx.route("**/*", H.router(app))
+        ctx.add_init_script(H.NO_TOUR + ("try{localStorage.setItem('interval.folio','on')}catch(e){}" if look == "on" else ""))
+        page = ctx.new_page(); edges = {}
+        for name, route, scope in (("fretboard", "#/fretboard", None), ("library", "#/library", None), ("practice", "#/practice", None), ("jam", "#/jam", None), ("settings", "#/fretboard", "dialog[open]"), ("find", "#/practice", "dialog[open]")):
+            page.goto(H.BASE + "index.html" + route, wait_until="load"); page.wait_for_timeout(2600)
+            if name in OPEN: page.evaluate(OPEN[name]); page.wait_for_timeout(900)
+            else: edges[name] = page.evaluate(EDGE)
+            r = page.evaluate(AUDIT, scope); tag = f"{W}x{Hh}{' Folio' if look == 'on' else ''} {name}"
+            check(not r["touch"], f"{tag}: no controls crowd or overlap {r['touch'][:3]}")
+            check(not r["overflow"], f"{tag}: no control sticks out of its box {r['overflow'][:3]}")
+            check(not r["small"], f"{tag}: pointer targets 24 px or more {r['small'][:3]}")
+            check(not r["tiny"], f"{tag}: no type under 12 px {r['tiny'][:3]}")
+            check(not r["long"], f"{tag}: reading lines 90 characters or fewer {r['long'][:3]}")
+            if name == "library":
+                arrows = page.evaluate("()=>[...document.querySelectorAll('.iv-s3-track')].filter(t=>t.scrollWidth>t.clientWidth+4).every(t=>[...t.parentElement.querySelectorAll('.iv-s3-tb')].filter(x=>x.getBoundingClientRect().width>20).length===2)")
+                check(arrows, f"{tag}: every lesson row that scrolls has its two arrow keys")
+        lefts = {k: v["content"] for k, v in edges.items()}
+        check(max(lefts.values()) - min(lefts.values()) <= 2, f"{W}x{Hh}: one frame, the content's left edge the same on every place {lefts}")
+        check(all(abs(v["lead"] - v["content"]) <= 6 for v in edges.values()), f"{W}x{Hh}: the title bar's lead sits over the content {[(k, v['lead'], v['content']) for k, v in edges.items()]}")
         ctx.close()
     b.close()
 print("PASS" if not fails else f"{len(fails)} FAIL")

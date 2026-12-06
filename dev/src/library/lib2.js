@@ -513,8 +513,20 @@ window.IVLX = function (h) {
           l("strong", null, go.title),
           go.summary ? l("span", { class: "iv-s3-next-s" }, go.summary) : null,
           l("span", { class: "iv-s3-go", "aria-hidden": "true" }, Be("arrow"))),
-        l("ol", { class: asList ? "iv-s3-steplist" : "iv-s3-track", "aria-label": `Every lesson in ${c.title}` }, steps),
+        asList ? l("ol", { class: "iv-s3-steplist", "aria-label": `Every lesson in ${c.title}` }, steps) : this.s3Track(c, steps),
         flip);
+    },
+    // desktop pass v2: a row a mouse can move along. Two arrow keys under its right end, level with "All as a list"
+    // (shown on pointer screens only, by CSS), move it most of its width; each is dimmed at its end. They never lie
+    // over a lesson. Trackpad, touch and keyboard move it as before.
+    s3Track(c, steps) {
+      const ol = l("ol", { class: "iv-s3-track", "aria-label": `Every lesson in ${c.title}` }, steps);
+      const key = (d, t) => l("button", { type: "button", class: "iv-s3-tb", "aria-label": t, onclick: () => ol.scrollBy({ left: d * ol.clientWidth * 0.8, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector('.iv[data-motion="reduce"]') ? "auto" : "smooth" }) }, Be("arrow"));
+      const next = key(1, "Later lessons"), prev = key(-1, "Earlier lessons");
+      const ends = () => { prev.disabled = ol.scrollLeft < 4; next.disabled = ol.scrollLeft + ol.clientWidth > ol.scrollWidth - 4; };
+      ol.addEventListener("scroll", ends, { passive: true });
+      setTimeout(ends, 99);
+      return l("div", { class: "iv-s3-tw" }, ol, next, prev);
     },
     // the strip opens on the next lesson
     s3Center() {

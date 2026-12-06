@@ -82,3 +82,12 @@ Practice's home is now two tabs: **Exercises** (Today, the strip, the five secti
 Playing the Stand in order as a session; pin buttons on the pages themselves; dragging to reorder; strips on the
 Fretboard and Jam; per-exercise settings (the partner's style, a chord pair) inside a pin; the rest of the audit's
 plan (the one-row exercise head, the 56 px home rows, Call and answer's Partner sheet, the type roles, the renames).
+
+
+## Proposed: the Stand as the hub (5 Dec 2026, awaiting Chris)
+
+Chris: "let's move on to the next phase, while implementing an expertly and well researched music stand system design as
+the central hub of the app". Proposal: https://claude.ai/artifact/SRCQGkBNFFVZE9tjVXkYY6 (mock: `dev/design/mocks/stand-hub.html`).
+The app opens on the Stand; it becomes the first of five places (rule 1 of NAVIGATION.md would change); zones: On the
+stand, Today's set (played in order), Pencil, Pinned, Clipped on, This week (needs his yes: rule 4 above forbids counts),
+Fact card. Three decisions are his before any code.

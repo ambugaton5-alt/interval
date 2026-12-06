@@ -2,6 +2,36 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · Desktop pass v2, and Folio's night card without the leather
+
+Chris: "There are some issues with the pc interface, such as text and button crowding in settings. The pc interface
+should be thoroughly optimized according to best design practices ... The materials still need refinement, especially
+the leathery dark textures."
+
+- **Measured first.** An audit at 1024x768, 1366x768, 1440x900 and 1920x1080, on every place, Settings and Find,
+  looked for controls side by side closer than 4 px or over each other, controls sticking out of their box, pointer
+  targets under 24 px, type under 12 px and reading lines over 90 characters. It is now part of `desktop`; the build
+  before fails it 68 times.
+- **Settings.** Theme's three segments ran 9 px under Text's (a grid of equal columns narrower than the control), and
+  Sound quality stuck out 86 px. Fields now flow and wrap at their own widths (`.iv-grid2`, every width), and on a
+  desktop the sheet is 480 to 600 px wide with a calmer vertical rhythm and notes at a reading measure.
+- **One frame.** The content's left edge moved by up to 300 px between places at 1920 (Fretboard 1800 px wide, Practice
+  and Jam 1680, the Library 1180). Every place now sits in one 1440 px frame, and the title bar's lead and tools are
+  aligned to it.
+- **Type a step up on a desktop:** the smallest sizes are 12 and 13.5 px (were 11 and 13), since a screen at arm's
+  length reads smaller than one in the hand. Large text is unchanged.
+- **Targets:** the legend's term keys and the hand-on links (See, Read, Practice) are 24 and 28 px tall; the box tabs
+  sit 8 px apart; the rail's Settings key no longer sticks out of the rail.
+- **The Library.** Its lesson rows could only be moved with a trackpad. They get two arrow keys under their right
+  end on pointer screens (dimmed at each end, reduced motion honoured), and on a wide screen the paths sit side by
+  side. Ceiling +1 KB (ADR-055).
+- **Folio's night card.** The canon's night tooth put a third of its texture in blotches 32 px and larger; on a dark,
+  dyed card (Jam's chord cards above all) that mottle read as leather. Folio's raised surfaces by night now take a
+  tooth of fine grain and fibres with nothing coarser than 12 texels (`paper/folio/card-night.webp`,
+  `dev/render/folio_card_night.py.txt`): 1.3% of its texture is coarse, against 33%.
+- Proof: `desktop` (new checks), `lit_same` against main, `budget_bytes`, `smoke`, `folio`, `stand`, `terms`,
+  `nav_grammar`; `IV_FOLIO=1` smoke, marker_states, press.
+
 ## 5 Dec 2026 · Folio: a night lamp, card stock and printed ink (next phase, P1 polish and P2 begun)
 
 Chris, after folio-7: "further polish on night lamp and markers in general ... ink texture and material realism and

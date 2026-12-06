@@ -2773,9 +2773,16 @@ body {
   margin-bottom: 7px;
 }
 .iv-grid2 {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 0 20px;
+  /* desktop pass v2: fields flow and wrap at their own widths. A grid of equal columns let a control wider than its
+     column (Theme's three segments, Sound quality's four) run under its neighbour in the Settings sheet. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 28px;
+}
+.iv-grid2 > * {
+  flex: 0 1 auto;
+  min-width: 0;
 }
 .iv-note {
   color: var(--iv-ink-2);

@@ -77,6 +77,12 @@ The plan he agreed to, in order, each step shown to him side by side before it m
 what was thrown out and why, open issues, the roadmap sized, and the recommended order: phone check, motion P3,
 the markers' light P2, then P5, P4, and Folio as the default).
 
+**5 Dec, evening (desk-2):** Chris passed folio-8 ("it's a pass") and asked for the PC interface to be "thoroughly
+optimized", the "leathery dark textures" refined, then the next phase "while implementing an expertly and well
+researched music stand system design as the central hub of the app". Done on the branch: desktop pass v2 and Folio's
+night card (CHANGELOG). The Stand hub is a proposal awaiting his three decisions (STAND.md, last section); build
+nothing of it before he answers. The phone check (P0 of the recommendation) is still owed by him.
+
 ### Next phase, agreed 5 Dec after folio-5 merged
 
 Chris: "Still needs some tweaking and polish, especially the token material realism (including making the dimmer
