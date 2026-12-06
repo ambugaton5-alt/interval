@@ -4121,66 +4121,8 @@ function Ro(t, { places: e, content: n, ...o }) {
           { class: "iv-note" },
           "Dotted words in readings, tool notes and legends open a short explanation. Off leaves them as plain text; Find and Library \u203A Terms still have every one.",
         ),
-        // folio v1 (5 Dec 2026): the new interface, in preview. One switch, per device, off by default; it reloads
-        // (blocks/66-iv-folio-hook.js owns interval.folio; canon dev/design/FOLIO.md)
-        at(
-          "Look",
-          Ne({
-            k: "set-folio",
-            label: "Look",
-            value: window.IntervalFolio?.on ? "folio" : "fieldwork",
-            onChange: (A) => window.IntervalFolio?.set(A === "folio"),
-            options: [
-              { value: "fieldwork", label: "Fieldwork" },
-              { value: "folio", label: "Folio (preview)" },
-            ],
-          }),
-        ),
-        l(
-          "p",
-          { class: "iv-note", "data-k": "set-folio-note" },
-          "Folio is the new look, in preview: neck and desk are one sheet of card, and a sounding note lights up like a lamp. Switching reloads the app.",
-        ),
-        // stand home v1 (5 Dec 2026): the Stand as home, in preview. One switch, per device, off by default; it reloads
-        // (blocks/64-iv-stand-hook.js owns interval.standhome; canon dev/design/STAND.md)
-        at(
-          "Home",
-          Ne({
-            k: "set-standhome",
-            label: "Home",
-            value: window.IntervalStandHome?.on ? "stand" : "places",
-            onChange: (A) => window.IntervalStandHome?.set(A === "stand"),
-            options: [
-              { value: "places", label: "Four places" },
-              { value: "stand", label: "Stand (preview)" },
-            ],
-          }),
-        ),
-        l(
-          "p",
-          { class: "iv-note", "data-k": "set-standhome-note" },
-          "In preview: the app opens on the Stand, with what you were playing, today\u2019s set, your pins and your week. Switching reloads.",
-        ),
-        // rhythm engine v1 (5 Dec 2026): one clock, one score, in preview. One switch, per device, off by default; it
-        // reloads (blocks/67-iv-rhythm-hook.js owns interval.rhythm; canon dev/design/RHYTHM.md)
-        at(
-          "Rhythm",
-          Ne({
-            k: "set-rhythm",
-            label: "Rhythm",
-            value: window.IntervalRhythm?.on ? "on" : "off",
-            onChange: (A) => window.IntervalRhythm?.set(A === "on"),
-            options: [
-              { value: "off", label: "As it is" },
-              { value: "on", label: "Rhythm engine (preview)" },
-            ],
-          }),
-        ),
-        l(
-          "p",
-          { class: "iv-note", "data-k": "set-rhythm-note" },
-          "The rhythm engine, in preview: a tempo chip beside the key that opens a metronome (a recorded woodblock, accents and subdivisions per beat, odd groupings, a click that thins out so you keep the time, a tempo trainer), and the band's own swing following the tempo the way drummers' does. Switching reloads the app.",
-        ),
+        // integrate-1 (6 Dec 2026): Look (Folio), Home (the Stand) and Rhythm (the rhythm engine) were preview switches
+        // here; each is now the only way the app works (Chris: "without having the settings option to select them")
         // colour check v2 (29 Nov 2026): a design-checking tool, not a setting; it lives in Find ("colour check")
         /* app audit v2: one Lighting control. It was Lighting On/Off here and Lighting detail under Quality; now Off (the
            old switch, which reloads), Standard and High (the quality dial, blocks/07), and Auto, which picks between those
@@ -18032,4 +17974,4 @@ function ivIndexTabs(o) {
 });
 var Pl = await Fl();
 window.__ivPathsAll = Pl.collections;
-window.interval = Ro(document.getElementById("app"), { places: [...(window.IntervalStandHome?.on ? [ivStandPlace] : []), Vi, qi, Qi, na], content: Pl });
+window.interval = Ro(document.getElementById("app"), { places: [ivStandPlace, Vi, qi, Qi, na], content: Pl });

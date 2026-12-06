@@ -685,7 +685,6 @@
   const LAMP = [0.846, 0.352, 0.078]; // #EDA04F, linear (stencil light v1: a touch less warm than #E8953A)
   const INK_SEL = '.udf-l-regions rect.udf-region, .udf-l-frets line.udf-fret, .udf-l-frets line.udf-nut, .udf-l-frets rect.udf-nutp, .udf-l-strings line.udf-string, .udf-l-pills rect.udf-tab, .udf-l-inlays circle.udf-inlay, .udf-l-numbers text.udf-fretnum'; // ink on lit paper v1: strings, frets and nut are printed too
   const TINT = { tonic: '#E2725B', a: '#E8C25A', b: '#8FB0CF', note: '#ECE4D6' };
-  const FOLIO = document.documentElement.dataset.folio === 'on';
   // folio-lit v1: Folio's own lighting (the live pass, the sheet, the honed stencil light) is in folio-lit.js, fetched
   // with the look, so the page every player loads does not carry it. The shaders keep a //@Fn marker where each part
   // goes; with the switch off (or the file missing) the markers stay comments and LIVE is never defined.
@@ -1665,7 +1664,7 @@ void main(){
         // lit objects v2 (Folio): by night a silent card of plain stock is drawn dimmed, under the low lamp (folio.css, #8E887E
         // for #EEEAE1: change both or neither). Its own lamp lights the stock it is made of, so the lit face is worked from
         // the undimmed colour.
-        const k = a.k, sw = a.swell || 1, mxF = Math.max(k.fill[0], k.fill[1], k.fill[2]), gc = glassOf(FOLIO && s.night && k.fill.join() === '142,136,126' ? [238, 234, 225] : k.fill, s.night);
+        const k = a.k, sw = a.swell || 1, mxF = Math.max(k.fill[0], k.fill[1], k.fill[2]), gc = glassOf(s.night && k.fill.join() === '142,136,126' ? [238, 234, 225] : k.fill, s.night);
         const r = k.M * 1.3 * sw + (k.sw || 0) + 3;
         const bx = Math.max(0, Math.floor((k.x - r) * d)), by = Math.max(0, Math.floor((k.y - r) * d));
         const bw = Math.min(s.cw, Math.ceil((k.x + r) * d)) - bx, bh = Math.min(s.ch, Math.ceil((k.y + r) * d)) - by;
@@ -1705,7 +1704,7 @@ void main(){
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, s.cw, s.ch);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.tMask);
-      const lv = !!(FOLIO && P.live && s.liveOn && s.tSun && s.tField); // folio live light v1
+      const lv = !!(P.live && s.liveOn && s.tSun && s.tField); // folio live light v1
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lv ? s.tField : s.tSdf);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, s.tPaper);
       if (act.length && s.overPass !== false) {
@@ -2229,7 +2228,7 @@ void main(){
         const r = Math.max(bb.width, bb.height) / 2 * Math.hypot(m.a, m.b);
         const cls = g.classList;
         if (cls.contains('k-ghost') && !g.dataset.label && !cls.contains('is-sounding')) continue;
-        const type = cls.contains('s-dia') ? 2 : (cls.contains('s-sq') || cls.contains('k-tonic')) ? 0 : FOLIO && cls.contains('s-hex') ? 1.25 : 1; // edge aa v1
+        const type = cls.contains('s-dia') ? 2 : (cls.contains('s-sq') || cls.contains('k-tonic')) ? 0 : cls.contains('s-hex') ? 1.25 : 1; // edge aa v1
         const M = type === 0 ? r / 0.9 : type === 2 ? r / 1.1485 : cls.contains('s-hex') ? r / 1.1 : r;
         const chord = !cls.contains('k-ghost') && !cls.contains('k-target') && !cls.contains('is-dim') && !cls.contains('k-chromatic');
         let path = null; try { path = new Path2D(sh.getAttribute('d') || ''); } catch (e) {}
@@ -2600,7 +2599,7 @@ void main(){
   // lit-perf v1: scrolling can uncover paper drawn under older light; the frame draws it only if it is stale
   addEventListener('scroll', () => { for (const s of surfaces.values()) if (s && s.ready && s.visible) s.schedule(false); }, { capture: true, passive: true });
   // folio-lit v1: with the look on, start once its lighting has arrived (or failed to)
-  if (FOLIO && window.IntervalFolio && window.IntervalFolio.lit) window.IntervalFolio.lit.then(() => { FL = window.IntervalFolioLit || null; scan(); });
+  if (window.IntervalFolio && window.IntervalFolio.lit) window.IntervalFolio.lit.then(() => { FL = window.IntervalFolioLit || null; scan(); });
   else scan();
 })();
 

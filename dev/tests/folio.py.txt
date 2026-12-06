@@ -1,19 +1,18 @@
-"""Folio v1 (5 Dec 2026): the new look is behind a switch that is off by default, and with it on a card in the air
-keeps its shadow.
+"""Folio v1 (5 Dec 2026): the new look, and with it a card in the air keeps its shadow. Since integrate-1 (6 Dec 2026)
+it is the only look: no switch in Settings, and the old addresses change nothing.
 
     python3 -I folio.py <tests dir> <app dir>
 
 Checks (phone, day unless said):
-  - off (the default): <html> carries no data-folio, nothing of Folio is fetched (folio.css, its faces, its papers),
-    Settings shows Look at Fieldwork;
-  - ?folio=on turns it on and is remembered; ?folio=off turns it off again;
-  - on: folio.css arrives, the desk is Folio's rag, a place title is set in Newsreader and a key in Instrument Sans
+  - always on: <html> carries data-folio, Settings has no Look, and ?folio=off (an old address) leaves it on and the
+    old switch's record is cleared;
+  - folio.css arrives, the desk is Folio's rag, a place title is set in Newsreader and a key in Instrument Sans
     (both faces loaded from this origin, no web font), the place tab wears its cloth, and the switch is a device
     setting to the store (a backup carries it, a restore leaves it alone: tests/store.py);
   - on, by day and by night: a key change on the Modes neck is held 90 ms in. Every travelling card has a shadow on
     the paper away from the light (looked for from the card's edge out to 34 px, since a lifted card's shadow lands
     far from it under the low night lamp), darker than the paper toward the light; the same moment with the switch
-    off has none, because Fieldwork drops a card's shadow while it is in the air;
+    (Fieldwork, which dropped it, is gone);
   - on: when the cards have landed nothing is left moving and the lit layer asks for no more frames;
   - film light (Jam by night): a sounding cream card casts light round it, the pool ends within 24 px, its light is a
     lamp's white rather than a candle's amber, and on a 3x screen the lit layer is drawn at 3x.
@@ -61,19 +60,13 @@ def run(p, folio, theme, route="#/fretboard/modes", pre=""):
     return b, page, log, errs
 
 with sync_playwright() as p:
-    # ---- off: nothing of Folio on the page or on the wire
-    b, page, log, errs = run(p, False, "light", "#/fretboard")
-    ok("off: no data-folio on <html>", page.evaluate("document.documentElement.dataset.folio") is None)
-    got = [u for k, u in log if "folio" in u]
-    ok("off: nothing of Folio is fetched", not got, got)
-    ok("off: no script error", not errs, errs)
-    b.close()
-    # ---- the address switch, remembered
-    b = p.chromium.launch(executable_path=H.CHROME); ctx = H.phone(b, app); page = ctx.new_page()
-    page.goto(H.BASE + "index.html?folio=on#/practice", wait_until="load"); page.wait_for_timeout(3500)
-    ok("?folio=on turns it on", page.evaluate("document.documentElement.dataset.folio") == "on")
+    # ---- always on (integrate-1): no switch, and an old address cannot turn it off
+    b = p.chromium.launch(executable_path=H.CHROME); ctx = H.phone(b, app, init="try{localStorage.setItem('interval.folio','on')}catch(e){}"); page = ctx.new_page()
+    page.goto(H.BASE + "index.html?folio=off#/practice", wait_until="load"); page.wait_for_timeout(3500)
+    ok("always on: ?folio=off leaves data-folio on <html>, and the old switch's record is cleared", page.evaluate("document.documentElement.dataset.folio") == "on" and page.evaluate("localStorage.getItem('interval.folio')") is None)
+    page.evaluate("document.querySelector('[data-k=settings]').click()"); page.wait_for_timeout(900)
+    ok("always on: Settings is open and has no Look, Home or Rhythm switch", page.evaluate("!!document.querySelector('[data-k=set-terms]') && !document.querySelector('[data-k=set-folio],[data-k=set-standhome],[data-k=set-rhythm]')"))
     page.goto(H.BASE + "index.html#/practice", wait_until="load"); page.wait_for_timeout(3000)
-    ok("and it is remembered", page.evaluate("document.documentElement.dataset.folio") == "on" and page.evaluate("localStorage.getItem('interval.folio')") == "on")
     st = page.evaluate("""async ()=>{ await document.fonts.ready; const cs=(s)=>{const e=document.querySelector(s); return e?getComputedStyle(e):null};
       const t=cs('.iv h1.iv-title'), k=cs('.iv .iv-navitem'), on=cs('.iv .iv-navitem[aria-current=page]'), iv=cs('.iv');
       return {css: !!document.getElementById('iv-folio-css') && [...document.styleSheets].some(s=>(s.href||'').includes('folio.css')), paper: iv.getPropertyValue('--fo-sheet').trim(),
@@ -85,12 +78,10 @@ with sync_playwright() as p:
     ok("on: a key is set in Instrument Sans, loaded from this origin", "Instrument Sans" in (st["key"] or "") and st["sans"], st)
     ok("on: no web font is asked for", not st["web"], st["web"])
     ok("on: the place tab wears its cloth", "cloth-day" in (st["cloth"] or ""), st["cloth"])
-    page.goto(H.BASE + "index.html?folio=off#/practice", wait_until="load"); page.wait_for_timeout(2500)
-    ok("?folio=off turns it off again", page.evaluate("document.documentElement.dataset.folio") is None and page.evaluate("localStorage.getItem('interval.folio')") is None)
     b.close()
     # ---- a card in the air keeps its shadow (Folio), and has none (Fieldwork)
     res = {}
-    for folio, theme in ((True, "light"), (True, "dark"), (False, "light")):
+    for folio, theme in ((True, "light"), (True, "dark")):
         b, page, log, errs = run(p, folio, theme)
         page.evaluate(CLICK, "On the neck"); page.wait_for_timeout(2200)
         page.evaluate("()=>{const bs=[...document.querySelectorAll('.udf-board')].filter(b=>b.getBoundingClientRect().width>50); bs[0]&&bs[0].scrollIntoView({block:'center'})}"); page.wait_for_timeout(1200)

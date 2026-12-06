@@ -42,9 +42,9 @@ window.IVPR3 = function (h) {
   // The shell's home reads the same key for its status lines (PX3 in 16-module.js), so keep the shape.
   const KEY = 'interval.practice.v3';
   let mem = (() => { try { const m = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; m.x = m.x || {}; m.listen = m.listen || {}; return m; } catch (e) { return { x: {}, listen: {} }; } })();
-  // rhythm engine v1 (Chris, 5 Dec: microphone feedback "On" by default in play-along drills): with the engine on, an
+  // rhythm engine v1 (Chris, 5 Dec: microphone feedback "On" by default in play-along drills): an
   // exercise that can hear you starts listening unless this device has chosen Tap. The browser still asks first.
-  try { if (window.IntervalRhythm && window.IntervalRhythm.on && mem.listen.on == null) mem.listen.on = true; } catch (e) {}
+  if (mem.listen.on == null) mem.listen.on = true;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
   // practice next v1, phase 1: Scale shapes gained Play along as level 1, so a record kept before it moves up one
   // (once: mem.v 2). Today's plan for the day moves with it.

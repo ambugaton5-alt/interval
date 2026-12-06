@@ -1728,8 +1728,6 @@ function fit(p, n) {
 }
 
 /** Swing warp of a position within the beat (0..1). */
-/** rhythm engine v1: the rhythm engine's switch (blocks/67-iv-rhythm-hook.js), read where the band arranges. */
-function rhythmOn() { try { return !!(typeof window !== 'undefined' && window.IntervalRhythm && window.IntervalRhythm.on); } catch (e) { return false; } }
 /** The swing ratio (long to short) the ride plays at a tempo, measured on the Groove MIDI Dataset's swung recordings
  *  (rhythm slice 1, ADR-058): the log of the ratio falls linearly from 2.7:1 at 100 bpm to 1.5:1 at 290, held between
  *  1:1 and 3:1; comping keeps 75% of it in the log, a lead 55%. groove.js `swingRatio` is the same (groove_test). */
@@ -1887,35 +1885,34 @@ function arrange(song, opts = {}) {
     return 0;
   })();
   const swingUnit = grooveUnit || style.swingUnit || (song.style === 'funk' ? 16 : 8);
-  // rhythm slice 1: with the engine on, a measured style's Loose is another drummer, not more randomness (ADR-060)
+  // rhythm slice 1: a measured style's Loose is another drummer, not more randomness (ADR-060)
   // slice 3 (ADR-063): an unset timing is the style's ear default (the score's feelOf), Tight where his ear has not picked
   // Natural; the score is the page's own version (its address carries its hash), so feelOf and feelFor are there with it
-  const RHY = rhythmOn(), GR = RHY && window.IntervalGroove, sFeel = GR ? GR.feelOf(song) : song.feel;
+  const GR = typeof window !== 'undefined' && window.IntervalGroove, sFeel = GR ? GR.feelOf(song) : song.feel;
   const human = sFeel === 'tight' ? 0 : sFeel === 'loose' && !(GR && GR.feelFor(song.style)) ? 1.8 : 1;
   const band = song.band;
   const seed = song.seed >>> 0 || 1;
-  // rhythm engine v1 (phase 5): feel is a layer, measured or none. With the engine on, the players' random drift and
+  // rhythm engine v1 (phase 5): feel is a layer, measured or none. The players' random drift and
   // jitter go (fixed random displacement lowered groove ratings: Senn et al. 2016, 2017); their written laid-back
   // backbeat stays, and loudness keeps its small variation. A measured template (groove.js, feel.json) replaces this.
-  const tm = RHY ? 0 : 1;
   const feel = {
-    drums: new Feel(seed * 7 + 1, human, 3 * tm, 2.2 * tm),
-    bass: new Feel(seed * 7 + 2, human, 2 * tm, 2.5 * tm),
-    gtr: new Feel(seed * 7 + 3, human, 4 * tm, 3.5 * tm),
-    gtr2: new Feel(seed * 7 + 4, human, 4 * tm, 3.5 * tm),
-    keys: new Feel(seed * 7 + 5, human, 4 * tm, 3 * tm),
-    synth: new Feel(seed * 7 + 6, human * 0.35, 2 * tm, 1.5 * tm), // sequenced: tighter than the players
+    drums: new Feel(seed * 7 + 1, human, 0, 0),
+    bass: new Feel(seed * 7 + 2, human, 0, 0),
+    gtr: new Feel(seed * 7 + 3, human, 0, 0),
+    gtr2: new Feel(seed * 7 + 4, human, 0, 0),
+    keys: new Feel(seed * 7 + 5, human, 0, 0),
+    synth: new Feel(seed * 7 + 6, human * 0.35, 0, 0), // sequenced: tighter than the players
   };
   // rhythm engine v1 (phase 5): swing follows the tempo, as drummers' does (Friberg & Sundström 2002): a style written
   // in triplets in 4/4 or 3/4 (jazz's ride on the "let") swings at the ride's measured ratio for this tempo, and the
   // comping players at less of it; a style whose eighths swing by an amount keeps that amount at its own tempo and
   // follows the curve away from it. Sixteenth swing (MPC) is a machine's and stays as written.
-  const curveOn = RHY && !!song.tempo;
+  const curveOn = !!song.tempo;
   const tripSwing = curveOn && sub === 3 && ['4/4', '3/4'].includes(song.meter || '4/4');
   const tripShare = { ride: 0, comp: 0 };
   if (tripSwing) for (const r of ['ride', 'comp']) { const x = swingCurve(song.tempo, r); tripShare[r] = x / (1 + x); }
   const swingAt = (role) => {
-    if (!(RHY && swing > 0 && swingUnit === 8 && song.tempo && style.tempo)) return swing;
+    if (!(swing > 0 && swingUnit === 8 && song.tempo && style.tempo)) return swing;
     const home = Math.log(swingCurve(style.tempo, 'ride')), here = Math.log(swingCurve(song.tempo, role));
     const r0 = (0.5 + swing / 6) / (0.5 - swing / 6), r = home > 1e-6 ? Math.exp(Math.log(r0) * (here / home)) : r0;
     return Math.max(0, Math.min(1.5, (r / (1 + r) - 0.5) * 6));
@@ -1929,11 +1926,11 @@ function arrange(song, opts = {}) {
   const stepTime = (barStart, step, role = 'comp') => {
     const beat = Math.floor(step / sub);
     const frac = (step % sub) / sub;
-    let w = sub === 4 ? swingWarp(frac, RHY ? swingRole[role] : swing, swingUnit) : frac;
+    let w = sub === 4 ? swingWarp(frac, swingRole[role], swingUnit) : frac;
     if (tripSwing) { const k = step % 3, m = tripShare[role]; w = k === 2 ? m : k === 1 ? m / 2 : 0; }
     return barStart + (beat + w) * spb;
   };
-  // rhythm slice 1 (ADR-060): with the engine on, the score (groove.js `bandFeel`, with feel.json) says where a measured
+  // rhythm slice 1 (ADR-060): the score (groove.js `bandFeel`, with feel.json) says where a measured
   // drummer puts each hit (until feel.json arrives, Natural as Tight); null before the score arrives and outside 4/4.
   const FX = GR ? GR.bandFeel({ song, sub, spb, stepTime, R: __mods.rhythms }) : null;
 
