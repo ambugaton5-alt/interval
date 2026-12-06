@@ -20,7 +20,7 @@ at and approved folio, stand, rhythm engine etc. Polish any issues and push".
   Strum along's two-grid set, the studio's and partner's switch checks, the Folio checks in the lit layer. The score
   and feel.json now come with the first tap (72 KB off the first paint).
 - **Weight**: the look's faces, papers, stylesheet and lighting (about 347 KB) are now on every first load. Ceilings
-  rise once to the measured sizes: Fretboard 2.349, Library 2.125, Jam 2.086 MB (`budget_bytes`, ADR-082); the way
+  rise once to the measured sizes: Fretboard 2.352, Library 2.128, Jam 2.089 MB with r-9 merged (`budget_bytes`, ADR-082); the way
   back is written there.
 - **Polish**: `quality`'s studio export check had failed since heavy guitar v3 (on `main` too): it compared the captured
   and modelled amps by plain RMS, which counts the modelled amp's extra lows as 1.8 dB more; heavy v3 levelled the two

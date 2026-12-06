@@ -159,6 +159,9 @@ CEILINGS = {"#/fretboard": 2_112_000, "#/library": 1_882_000, "#/jam": 1_848_000
 # 2.349, 2.125, 2.086 MB. The way back: fold Fieldwork's base stylesheet under Folio's tokens (cascade layers), a lighter
 # Newsreader (opsz and weight range trimmed to what the page sets), and the desk's sheet at a smaller tile.
 CEILINGS = {"#/fretboard": 2_349_000, "#/library": 2_125_000, "#/jam": 2_086_000}
+# merged onto r-9 and strings-1 (main's strings rounds three to five, bulb v1, printed rim v1, night shadows v3: 3,130
+# bytes, within main's own ceilings there): Fretboard 2,350,518, Library 2,126,375, Jam 2,087,508. 2.352, 2.128, 2.089 MB.
+CEILINGS = {"#/fretboard": 2_352_000, "#/library": 2_128_000, "#/jam": 2_089_000}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)
