@@ -1,0 +1,57 @@
+# Strings v2 handoff: a section recorded four ways, bowed by the arranger
+
+**Status: interim. Built and tested on branch `strings-v2`, not released, waiting on Chris's ear. Written 6 December 2026.**
+
+## 0. Read this first
+
+- Asked for (6 Dec): after organ v2, "Let's move on to the next phase": item 2 of `research/instruments.md`'s plan.
+- Decision: ADR-077. Test: `strings` (Node, no browser: fast tier and CI's no-browser gates).
+- Listening page sent to Chris: https://claude.ai/artifact/TXZsVNpAY6musUNvBgR9pw (a tour of the four bowings straight
+  from the set; Disco and Power Metal 45 s, the folk ground 70 s; strings alone and in the band; A today, B v2).
+
+## A. What is built
+
+The set (`inst/strings.json` and `inst/strings-0.mp3`, `-1.mp3`, replacing the old one-articulation set; built by
+`dev/tools/make_strings.py.txt` from a sparse clone of VSCO-2-CE, its first lines say how):
+
+- Sections by register: cellos up to E3 (52), violas F3 to C4, violins above; a shared root goes to the section whose
+  band it is in. The library names notes an octave low (measured: its A3 is 440 Hz).
+- Four articulations as zones with `art`: sus (with vibrato; the cellos' softest and loudest of their three
+  dynamics), spic and pizz (two dynamics, two takes each, alternated by the engine), trem; each dynamic reaches every
+  key on its own.
+- Long notes cut at 3.3 s, looping 1.0 to 3.1 s with the last 0.4 s crossfaded (equal power) into the loop's start.
+- Levels: each section levelled against the others per articulation and dynamic (the library's violins sit 5 to 12
+  dB under its cellos in places); dynamics windows from measured loudness; gainDb puts sus at the old set's level
+  where they meet plus 3 dB (Chris found the organ "a little too low in the mix"; the first renders here ran 1 to
+  3 dB under today's strings).
+- 190 recordings, 308 s, 4.5 MB of MP3 (the old set was 2 MB), 39 MB decoded (the old was 13).
+
+The engine (`blocks/08`): `playInst` keeps the zones of the articulation a note names (`opts.art`, else sus);
+`InstVoice` takes `opts.atk` (seconds) for a swell; keys notes pass `art` and `atk` through.
+
+The arranger (`blocks/09`, the keys part, `bowed` when the keys voice is strings), one line choosing per segment:
+
+- pad: sus, swelling in 0.32 s at energy 1-2, 0.16 s at 3, 0.05 s above; the bar before a section of energy 4 or more
+  that is louder than this one is trem (no ties into or out of it); a loud (4+), straight (swing under 0.1), quick
+  (100 bpm or more) pad in sixteenths adds spic octaves on its top note, eighths.
+- block: sus (trem in the build bar), 30 ms; ballad: the held chord sus with a 0.2 s swell, the broken left hand
+  pizz; pulse, comp and bubble: spic; arp: pizz at low energy, spic above.
+
+## B. Not done, in the order they pay
+
+1. Chris's ear (the page above).
+2. The styles that play strings (Disco, Power Metal, the folk ground; four more have them off) only ever ask for a
+   pad. A string part of their own (a section line, countermelodies, falls and runs) would use the set properly.
+3. The partner's Strings (partner.js) still plays its own patch; it could play this set.
+4. The set loads whole (4.5 MB) the first time a song plays strings. If phones struggle, split the short
+   articulations into a second map loaded when a part asks for them.
+5. Solo violin, solo contrabass and the harp are in VSCO-2-CE too; not used.
+
+## C. Proof
+
+- `strings`: the set's coverage, loops, takes, register order, tuning and licence; the arranger's choices on a
+  two-section song in pop and disco, and a piano naming none.
+- Passing alongside: organ, budget_bytes (with ADR-077's 1 KB), smoke, band_text, band_polish, studio_mix,
+  band_moments, band_riffs, partner_moments, groove_test, feel_map.
+- Levels (listen_ab): strings alone -0.1 (Disco), +0.7 (Power Metal), +0.5 dB (ground) against today's; the band
+  within 0.1 LUFS.

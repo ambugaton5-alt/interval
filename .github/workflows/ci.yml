@@ -40,7 +40,7 @@ jobs:
       - name: Check the site builds
         run: bash tools/site.sh
       - name: Gates that need no browser
-        run: python3 -I dev/tests/run_all.py.txt tokens_gate cascade_gate glow_lint organ
+        run: python3 -I dev/tests/run_all.py.txt tokens_gate cascade_gate glow_lint organ strings
       # by hand only: the browser tests (they cost minutes from the free allowance)
       - name: Install Playwright and ffmpeg
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.tier != 'checks' }}

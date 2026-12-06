@@ -2,6 +2,18 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · Strings v2: a section recorded four ways, bowed by the arranger (branch `strings-v2`, not released)
+
+Chris, after organ v2: "Let's move on to the next phase." The string section is rebuilt from VSCO-2-CE (CC0): cellos,
+violas and violins each in their register and levelled against each other, recorded sustained, spiccato, pizzicato and
+tremolo (190 recordings, two dynamics, two takes of every short note, seamless loops), by the new
+`dev/tools/make_strings.py.txt`. The engine plays the articulation a note names and lets a note swell in; the arranger
+bows each part its way (swells in quiet pads, a tremolo bar before a louder section, spiccato pulses and comping,
+pizzicato arpeggios and ballad left hands, spiccato octaves over loud quick pads). Strings alone within about 0.7 dB of
+today's in Disco, Power Metal and the folk ground; the band within 0.1. Test: `strings` (Node). Page +565 bytes net;
+ceilings +1 KB (ADR-077). Listening page: https://claude.ai/artifact/TXZsVNpAY6musUNvBgR9pw. Handoff:
+`dev/project/handoffs/strings.md`.
+
 ## 6 Dec 2026 · Organ v2: a tonewheel organ and an organist (release `2026-12-06.organ-1`)
 
 Chris: the other instruments must match the drums and guitar "or it shouldn't be there", the organ first; then

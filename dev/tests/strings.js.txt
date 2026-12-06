@@ -1,0 +1,71 @@
+// strings v2 (6 Dec 2026): the string section's set (inst/strings.json, built by dev/tools/make_strings.py.txt) and
+// how the arranger bows it (blocks/09-iv-band.js).
+// usage: node strings.js <inst/strings.json> <09-iv-band.js>
+//   the set        four ways of bowing (sus, spic, pizz, trem), each covering every key from C2 to C7 with two
+//                  dynamics; long notes loop inside their recording; short notes have two takes; cellos below
+//                  violas below violins; every zone tuned within 25 cents
+//   the arranger   a held pad bows sustained and eases in when quiet; the bar before a louder section is tremolo; a
+//                  loud, quick, straight one adds spiccato octaves on its top line (disco, symphonic metal); a
+//                  pulse is spiccato; a ballad's broken left hand is plucked; an arpeggio is plucked when quiet and
+//                  spiccato when not; a piano names no articulation
+const fs = require('fs');
+const [mapP, bandP] = process.argv.slice(2);
+let fails = 0;
+const check = (msg, ok, got) => { console.log((ok ? '  ok   ' : '  FAIL ') + msg + (ok ? '' : '  got ' + String(JSON.stringify(got)).slice(0, 400))); if (!ok) fails++; };
+
+const m = JSON.parse(fs.readFileSync(mapP, 'utf8'));
+const Z = m.zones;
+{ const gaps = [];
+  for (const art of ['sus', 'spic', 'pizz', 'trem']) for (let k = 36; k <= 96; k++) {
+    const here = Z.filter((z) => z.art === art && z.lo <= k && k <= z.hi);
+    const vs = new Set(here.map((z) => z.vlo));
+    if (vs.size < 2) gaps.push([art, k, vs.size]);
+  }
+  check('the set: every way of bowing covers C2 to C7 with two dynamics', !gaps.length, gaps.slice(0, 10)); }
+{ const bad = Z.filter((z) => (z.art === 'sus' || z.art === 'trem') && !(z.ls > 0.5 * m.sr && z.le > z.ls + 1.5 * m.sr && z.le < z.len));
+  check('the set: sustained and tremolo notes loop inside their recording (at least 1.5 s of loop)', !bad.length, bad.map((z) => [z.art, z.root, z.ls, z.le, z.len])); }
+{ const bad = [];
+  for (const art of ['spic', 'pizz']) for (const z of Z.filter((q) => q.art === art)) { const twins = Z.filter((q) => q.art === art && q.root === z.root && q.vlo === z.vlo); if (twins.length !== 2) bad.push([art, z.root, twins.length]); }
+  check('the set: every short note has two takes per dynamic', !bad.length, bad.slice(0, 6)); }
+{ const order = ['vc', 'va', 'vn'];
+  const bad = Z.filter((a) => Z.some((b) => a.art === b.art && b.root > a.root && order.indexOf(b.sec) < order.indexOf(a.sec)));
+  check('the set: cellos below violas below violins', !bad.length, bad.slice(0, 4).map((z) => [z.art, z.root, z.sec]));
+  const off = Z.filter((z) => Math.abs(z.tune) > 25);
+  check('the set: every zone tuned within 25 cents', !off.length, off.map((z) => [z.art, z.root, z.tune]));
+  check('the set: names its four ways of bowing and its licence', JSON.stringify(m.arts) === '["sus","spic","pizz","trem"]' && m.license === 'CC0-1.0', [m.arts, m.license]); }
+
+// ---- the arranger
+const g = globalThis; g.window = g; g.location = { hash: '' }; g.localStorage = { getItem: () => null, setItem() {} };
+g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} } };
+g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} }); const rt = g.setTimeout; g.setTimeout = () => 0;
+(0, eval)(fs.readFileSync(bandP, 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;'));
+g.setTimeout = rt;
+const M = g.__MODS, A = M.arranger, SG = M.songs;
+const song = (part, voice = 'strings', style = 'pop') => {
+  const s = SG.normalizeSong({ title: 'x', key: { tonic: 'C', mode: 'major' }, style, meter: '4/4', tempo: 100,
+    sections: [SG.section('Verse', { bars: SG.rn('I vi IV V') }, 4, 2), SG.section('Chorus', { bars: SG.rn('IV V vi I') }, 4, 5)] });
+  s.band.keys = { ...s.band.keys, on: true, voice, part }; s.seed = 4; return s;
+};
+const ons = (s) => { const a = A.arrange(s, {}); return { a, k: a.events.filter((e) => e.inst === 'keys' && e.k === 'on') }; };
+{ const { a, k } = ons(song('pad'));
+  const barSec = a.barSec, chorus = 4 * barSec;
+  const verse = k.filter((e) => e.t < 3 * barSec - 0.1), build = k.filter((e) => e.t >= 3 * barSec - 0.1 && e.t < chorus - 0.1), ch = k.filter((e) => e.t >= chorus - 0.1);
+  check('the arranger: a quiet pad bows sustained and eases in (an attack of at least 0.2 s)', verse.length && verse.every((e) => e.art === 'sus' && e.atk >= 0.2), verse.slice(0, 3));
+  check('the arranger: the bar before a louder section is tremolo', build.length && build.every((e) => e.art === 'trem'), build.slice(0, 3));
+  check('the arranger: a loud pad bows sustained with a quick start', ch.some((e) => e.art === 'sus') && ch.filter((e) => e.art !== 'spic').every((e) => e.art === 'sus' && e.atk < 0.1), ch.slice(0, 3)); }
+{ const s = song('pad', 'strings', 'disco'); s.tempo = 120; const { a, k } = ons(s);
+  const ch = k.filter((e) => e.t >= 4 * a.barSec - 0.1), sp = ch.filter((e) => e.art === 'spic');
+  check('the arranger: a loud, quick, straight pad (disco) adds spiccato octaves on its top line, eighths', sp.length >= 4 * 8 * 2 * 0.9 && ch.some((e) => e.art === 'sus'), [sp.length, ch.length]); }
+{ const { k } = ons(song('pulse'));
+  check('the arranger: a pulse is spiccato', k.length && k.every((e) => e.art === 'spic'), k.slice(0, 3)); }
+{ const { k } = ons(song('ballad'));
+  const arts = new Set(k.map((e) => e.art));
+  check('the arranger: a ballad holds its chord and plucks its broken left hand', arts.has('sus') && arts.has('pizz'), [...arts]); }
+{ const { a, k } = ons(song('arp'));
+  const q = k.filter((e) => e.t < 3 * a.barSec), l = k.filter((e) => e.t >= 4 * a.barSec);
+  check('the arranger: an arpeggio is plucked when quiet, spiccato when loud', q.every((e) => e.art === 'pizz') && l.every((e) => e.art === 'spic'), [q[0], l[0]]); }
+{ const { k } = ons(song('pad', 'piano'));
+  check('the arranger: a piano names no articulation', k.every((e) => e.art == null && e.atk == null), k.find((e) => e.art)); }
+
+console.log(fails ? `strings: ${fails} failed` : 'strings: all passed');
+process.exit(fails ? 1 : 0);
