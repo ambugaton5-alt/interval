@@ -99,6 +99,13 @@ with sync_playwright() as p:
     pg.evaluate("location.hash='#/fretboard'"); pg.wait_for_timeout(2500)
     c3 = pg.evaluate("()=>[document.querySelector('.iv-pulsechip-bpm')?.textContent, document.querySelector('.iv-pulsechip-m')?.textContent]")
     check("elsewhere: the chip is the player's own again (300, 5/4)", c3 == ["300", "5/4"], json.dumps(c3))
+    # bar v1 (6 Dec 2026): five places, the Stand in the middle on a raised boss; every place its own glyph
+    nav = pg.evaluate("""()=>{const it=[...document.querySelectorAll('.iv-nav .iv-navitem')]; const st=document.querySelector('.iv-navitem[data-k=nav-stand]');
+      const pill=st&&getComputedStyle(st.querySelector('.iv-navitem-pill'),'::before');
+      return {order: it.map(e=>e.dataset.k), glyphs: new Set(it.map(e=>e.querySelector('svg')?.innerHTML)).size, boss: pill&&pill.content!=='none'&&pill.borderRadius,
+        practiceIsMetronome: window.IntervalIcons ? window.IntervalIcons.app?.practice === window.IntervalIcons.app?.metronome : null}}""")
+    check("bar v1: five places, the Stand in the middle on a round boss, five different glyphs",
+          nav["order"] == ["nav-fretboard", "nav-library", "nav-stand", "nav-practice", "nav-jam"] and nav["glyphs"] == 5 and nav["boss"] == "50%" and not nav["practiceIsMetronome"], json.dumps(nav))
     check("no page errors", not errs, json.dumps(errs))
     ctx.close()
 

@@ -23,10 +23,15 @@
     // ---- the four places + the app's settings (nav)
     fretboard: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.6" y="4.2" width="2.4" height="15.6" rx="1.2" fill="currentColor"/><rect x="4" y="6.4" width="17.4" height="1.5" rx=".75" fill="currentColor"/><rect x="4" y="11.25" width="17.4" height="1.5" rx=".75" fill="currentColor"/><rect x="4" y="16.1" width="17.4" height="1.5" rx=".75" fill="currentColor"/><circle cx="14.2" cy="12" r="3.6" style="fill:var(--ico-accent,currentColor)"/></svg>',
     library: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="5.2" width="4.3" height="14.4" rx="1" fill="currentColor"/><rect x="9.1" y="3.4" width="4.3" height="16.2" rx="1" style="fill:var(--ico-accent,currentColor)"/><rect x="14.6" y="5.9" width="3.9" height="13.9" rx="1" transform="rotate(12 14.6 19.8)" fill="currentColor"/><rect x="2.6" y="20.1" width="18.8" height="1.5" rx=".75" fill="currentColor"/></svg>',
-    practice: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9.86 3h4.28c.46 0 .86.31.97.75l4.34 16.27a.8.8 0 0 1-.77 1H5.32a.8.8 0 0 1-.77-1L8.89 3.75C9 3.31 9.4 3 9.86 3zM11.32 17.33l1.36.34 2.6-10.3-1.36-.34z M6.9 18.2h10.2l.32 1.25H6.58z"/><rect x="12.15" y="9.55" width="3.3" height="2.3" rx=".6" transform="rotate(14.2 13.8 10.7)" style="fill:var(--ico-accent,currentColor)"/></svg>',
+    // Practice (ADR-071, bar v1): the start-repeat sign, "do it again": heavy bar, light bar, two dots (the accent)
+    practice: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.9" y="3.4" width="3.7" height="17.2" rx="1" fill="currentColor"/><rect x="10.4" y="3.4" width="1.8" height="17.2" rx=".9" fill="currentColor"/><circle cx="16.9" cy="9" r="2.35" style="fill:var(--ico-accent,currentColor)"/><circle cx="16.9" cy="15" r="2.35" style="fill:var(--ico-accent,currentColor)"/></svg>',
+    // the metronome Practice wore until bar v1 (6 Dec 2026); it moves to the tempo chip (ROADMAP, M)
+    metronome: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9.86 3h4.28c.46 0 .86.31.97.75l4.34 16.27a.8.8 0 0 1-.77 1H5.32a.8.8 0 0 1-.77-1L8.89 3.75C9 3.31 9.4 3 9.86 3zM11.32 17.33l1.36.34 2.6-10.3-1.36-.34z M6.9 18.2h10.2l.32 1.25H6.58z"/><rect x="12.15" y="9.55" width="3.3" height="2.3" rx=".6" transform="rotate(14.2 13.8 10.7)" style="fill:var(--ico-accent,currentColor)"/></svg>',
     jam: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.6c-1.15 0-7.05-7.9-7.75-12.4C3.66 5.4 7.6 2.6 12 2.6s8.34 2.8 7.75 6.6c-.7 4.5-6.6 12.4-7.75 12.4z" style="fill:var(--ico-accent,currentColor)"/></svg>',
     gear: svg(`<path d="${gear}"/><circle cx="12" cy="12" r="2.6"/>`, 1.6),
-    stand: svg(`<path d="M4.5 5h15l-1.4 8.5H5.9z"/><path d="M12 13.5v6"/><path d="M7.5 21.5l4.5-2.5 4.5 2.5"/>`, 1.7),
+    // the Stand (bar v1, 6 Dec 2026): a music stand cut from the same paper as the other places: the desk with its lip,
+    // the sheet on it, cut out so the bar shows through, its lines the accent; the mast and three feet
+    stand: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4.1 3.2h15.8a.8.8 0 0 1 .79.92l-1.2 7.7a.8.8 0 0 1-.79.68H5.3a.8.8 0 0 1-.79-.68l-1.2-7.7a.8.8 0 0 1 .79-.92zM7.9 5.1h8.2a.5.5 0 0 1 .5.5v4.3a.5.5 0 0 1-.5.5H7.9a.5.5 0 0 1-.5-.5V5.6a.5.5 0 0 1 .5-.5z"/><rect x="8.9" y="6.5" width="6.2" height=".9" rx=".45" style="fill:var(--ico-accent,currentColor)"/><rect x="8.9" y="8.3" width="4.4" height=".9" rx=".45" style="fill:var(--ico-accent,currentColor)"/><rect x="3.6" y="12.1" width="16.8" height="1.6" rx=".8" fill="currentColor"/><rect x="11.15" y="13" width="1.7" height="6.4" rx=".8" fill="currentColor"/><path fill="currentColor" d="M11.5 18.6l-4.9 2.5a.85.85 0 0 0 .78 1.5L12 20.3l4.62 2.3a.85.85 0 0 0 .78-1.5l-4.9-2.5z"/></svg>',
     sliders: svg(`<path d="M4 8h8.5M17.5 8H20M4 16h2.5M11.5 16H20"/><circle cx="15" cy="8" r="2.4"/><circle cx="9" cy="16" r="2.4" stroke="none" ${A}/>`),
     search: svg(`<circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2L20 20"/>`),
     // ---- transport
@@ -35,7 +40,7 @@
     stop: fill(`<rect x="6" y="6" width="12" height="12" rx="2.2" fill="currentColor"/>`),
     loop: svg(`<path d="M16.5 3l3 3-3 3"/><path d="M4.5 11.5V10A4 4 0 0 1 8.5 6h11"/><path d="M7.5 21l-3-3 3-3"/><path d="M19.5 12.5V14a4 4 0 0 1-4 4h-11"/>`),
     hold: svg(`<path d="M4.5 16a7.5 7.5 0 0 1 15 0"/><circle cx="12" cy="15.6" r="1.8" stroke="none" ${A}/>`),
-    metronome: '', tuner: svg(`<path d="M8.6 2.8v7.4a3.4 3.4 0 0 0 6.8 0V2.8"/><path d="M12 13.6v4.4"/><circle cx="12" cy="20.2" r="2" stroke="none" ${A}/>`),
+    tuner: svg(`<path d="M8.6 2.8v7.4a3.4 3.4 0 0 0 6.8 0V2.8"/><path d="M12 13.6v4.4"/><circle cx="12" cy="20.2" r="2" stroke="none" ${A}/>`),
     sound: svg(`<path d="M4 9.5h3.4L12 5.6v12.8l-4.6-3.9H4z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/>`),
     mute: svg(`<path d="M4 9.5h3.4L12 5.6v12.8l-4.6-3.9H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>`),
     // ---- moving about
@@ -92,7 +97,6 @@
     // target: a line that lands on the chord (the chord-root diamond)
     target: svg(`<path d="M3.6 4.6l6.2 6.2"/><path d="M9.8 6.2v4.6H5.2"/><path d="M15 9.6l4.6 4.6-4.6 4.6-4.6-4.6z" stroke="none" ${A}/>`),
   };
-  I.metronome = I.practice;
   I.settings = I.sliders;
   I.chevron = I.down;
   // the module's names (app), the fretboard component's names (udf), the rail's routes

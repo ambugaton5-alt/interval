@@ -270,6 +270,10 @@ home (the switch on); with four places the bar keeps its order. Mock: `mocks/sta
    24 px grid with the set's 1.75 stroke, round joins; the sheet reads at 18 px (the compact size), the feet keep it from
    reading as a lectern or an easel. Selected, the desk fills and the sheet stays paper with ink lines. The same
    drawing is the Stand's mark on its own page and the strips' Stand key.
+6a. **Built 6 Dec 2026 (release `bar-1`), at Chris's word:** the Stand in the middle for everyone, at rest on a raised
+   round boss (a circle, so it never reads as the selected tab), selected like every place; its icon redrawn in the
+   set's filled style with the sheet cut out and two staff lines in the accent. Home (Settings) now decides only
+   which place opens first.
 6b. **Practice's icon** (ADR-071, 6 Dec; `mocks/icons-practice.html`): the start-repeat sign, a heavy bar, a light bar
    and two dots. Resting, the dots are rings; selected, they fill with the accent, so choosing Practice reads as its
    dots lighting. The metronome it wore before moves to the pulse chip (ROADMAP, "M"); no two destinations, or a

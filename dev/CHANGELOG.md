@@ -2,6 +2,29 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · The bar: the Stand in the middle for everyone, on a raised boss; Practice's repeat sign (release `2026-12-06.bar-1`)
+
+Chris: "The stand button should be central in the navigation bar, with a polished design and icon." (STAND.md, "The
+bar"; ADR-069, ADR-071.)
+- **Five places for everyone**, in the order STAND.md settled: Fretboard · Library · **Stand** · Practice · Jam
+  (`16-module.js`, the shell's `places`; `01-fonts.css`, five equal columns). Until now the Stand was in the bar only
+  with Settings › Home at "Stand (preview)", and then first. **Home now decides only which place the app opens on**
+  (Fretboard, as before, or Stand); the shell takes a `home` place instead of treating the first as home, so the mark,
+  an empty address and an unknown one all go to it.
+- **The Stand's key** (`60-iv-nav.css`): at rest its mark sits on a raised round boss of the house paper, the hub
+  found at a glance and by thumb, a circle so it never reads as the selected place's tab; it sinks when pressed;
+  selected, it takes the same paper tab as every place. Drawn on a pseudo-element: no weighted rule added.
+- **The Stand's icon** (`15-fw-icons.js`), redrawn in the set's filled, cut-paper style: the desk with its lip, the
+  sheet cut out of it so the bar shows through, two staff lines in the accent (they light vermilion when the Stand
+  is the place), the mast and three feet. Before, it was the only outlined icon in the bar.
+- **Practice's icon is the start-repeat sign** (ADR-071; `mocks/icons-practice.html`): heavy bar, light bar, two
+  dots in the accent. The metronome it wore keeps its own name (`metronome`) for the tempo chip (ROADMAP, M); the
+  alias that tied them is gone, so no two places share a glyph.
+- Proven: `jamhead` (+1: the order, the boss, five different glyphs, Practice no longer the metronome), `stand_home`
+  (updated to the new rule: five places with the Stand in the middle whether it is home or not; Home at Fretboard by
+  default), `nav_grammar`, `first_view`, `desktop` (the rail: the boss works in a column too), `stand`, `smoke`,
+  `budget_bytes`, `cascade_gate`, `tokens_gate`. Looked at: phone, day and night, Folio on and off; desktop rail.
+
 ## 6 Dec 2026 · Jam: backing tracks you can search, the builder first; chord cards two lines, function in colour, lit by sound (release `2026-12-06.jam-head-2`)
 
 Chris, with two phone screenshots: "Improve the architecture, layout, appearance and navigation of the preset menu,

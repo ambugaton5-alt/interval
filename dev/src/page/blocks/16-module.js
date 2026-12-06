@@ -3547,8 +3547,9 @@ function tt(t, e = {}) {
   return ((n.__udf = Et), Et);
 }
 var ja = "0.4.2";
-function Ro(t, { places: e, content: n, ...o }) {
-  let s = So();
+function Ro(t, { places: e, content: n, home: hm, ...o }) {
+  let H = e.find((g) => g.id === hm) || e[0],
+    s = So();
   (On({ fretSpacing: s.prefs().spacing || "compressed" }),
     s.subscribe((g) => {
       g?.kind === "prefs" && On({ fretSpacing: s.prefs().spacing || "compressed" });
@@ -3558,7 +3559,7 @@ function Ro(t, { places: e, content: n, ...o }) {
     r = l("div", { class: "iv", "data-place": "" }),
     c = l(
       "a",
-      { class: "iv-brand", href: `#/${e[0].id}`, "aria-label": "Interval \u2014 home" },
+      { class: "iv-brand", href: `#/${H.id}`, "aria-label": "Interval \u2014 home" },
       l("span", { class: "iv-brand-mark", "aria-hidden": "true", html: Fa }),
       l("span", { class: "iv-brand-t" }, "Interval"),
     ),
@@ -3668,11 +3669,11 @@ function Ro(t, { places: e, content: n, ...o }) {
     let M = (g || "").replace(/^#\/?/, ""),
       [A, P = ""] = M.split("?"),
       G = A.split("/").filter(Boolean).map(decodeURIComponent);
-    return { place: G[0] || e[0].id, path: G.slice(1), query: Object.fromEntries(new URLSearchParams(P)) };
+    return { place: G[0] || H.id, path: G.slice(1), query: Object.fromEntries(new URLSearchParams(P)) };
   }
   function U() {
     let g = Ee(location.hash),
-      M = e.find((G) => G.id === g.place) || e[0],
+      M = e.find((G) => G.id === g.place) || H,
       A = Q.get(M.id);
     M.__mounted || (M.mount(A, D), (M.__mounted = !0));
     let P = a.place !== M;
@@ -4169,15 +4170,15 @@ function Ro(t, { places: e, content: n, ...o }) {
             value: window.IntervalStandHome?.on ? "stand" : "places",
             onChange: (A) => window.IntervalStandHome?.set(A === "stand"),
             options: [
-              { value: "places", label: "Four places" },
-              { value: "stand", label: "Stand (preview)" },
+              { value: "places", label: "Fretboard" },
+              { value: "stand", label: "Stand" },
             ],
           }),
         ),
         l(
           "p",
           { class: "iv-note", "data-k": "set-standhome-note" },
-          "In preview: the app opens on the Stand, with what you were playing, today\u2019s set, your pins and your week. Switching reloads.",
+          "Which place the app opens on. The Stand shows what you were playing, today\u2019s set, your pins and your week; it is always in the middle of the bar. Switching reloads.",
         ),
         // rhythm engine v1 (5 Dec 2026): one clock, one score, in preview. One switch, per device, off by default; it
         // reloads (blocks/67-iv-rhythm-hook.js owns interval.rhythm; canon dev/design/RHYTHM.md)
@@ -18033,4 +18034,7 @@ function ivIndexTabs(o) {
 });
 var Pl = await Fl();
 window.__ivPathsAll = Pl.collections;
-window.interval = Ro(document.getElementById("app"), { places: [...(window.IntervalStandHome?.on ? [ivStandPlace] : []), Vi, qi, Qi, na], content: Pl });
+// bar v1 (6 Dec 2026, Chris: "The stand button should be central in the navigation bar, with a polished design and
+// icon"; STAND.md, "The bar"): five places for everyone, the Stand in the middle. The Home setting now decides only
+// which place the app opens on (the Stand, or the Fretboard as before).
+window.interval = Ro(document.getElementById("app"), { places: [Vi, qi, ivStandPlace, Qi, na], home: window.IntervalStandHome?.on ? "stand" : "fretboard", content: Pl });

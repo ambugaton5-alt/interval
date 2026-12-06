@@ -161,3 +161,15 @@ select.iv-native-hidden{position:absolute!important;width:1px!important;height:1
 .iv .iv-data .iv-data-restore > summary { min-height: 44px; padding: 12px 0 4px; cursor: pointer; font-weight: 600; }
 .iv .iv-data .iv-data-undo { margin: 10px 0; padding: 4px 0 0 12px; border-left: 3px solid var(--fw-live, var(--iv-accent)); }
 .iv .iv-data .iv-data-said:empty { display: none; }
+
+/* bar v1 (6 Dec 2026, Chris: "The stand button should be central in the navigation bar, with a polished design and
+   icon"; STAND.md, "The bar"). Five equal slots, the Stand in the middle. At rest the Stand's mark sits on a raised
+   round boss of the house paper, the hub you come back to, found at a glance and by thumb; a circle, so it never reads
+   as the selected place's tab. Selected, the boss gives way to the same paper tab every place takes, so the bar keeps
+   one selected state. Drawn on a pseudo-element, so no weighted rule is needed to beat the looks' key rules. */
+.iv-navitem[data-k=nav-stand] .iv-navitem-pill { position: relative; isolation: isolate; margin-bottom: 3px; }
+.iv-navitem[data-k=nav-stand] .iv-ico, .iv-navitem[data-k=nav-stand] .iv-ico svg { width: 24px; height: 24px; }
+.iv-navitem[data-k=nav-stand]:not(.is-on) .iv-navitem-pill::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: var(--fw-key, var(--iv-raised)); box-shadow: inset 0 1px 0 var(--fw-key-hi, rgb(255 255 255 / .5)), 0 0 0 1px var(--iv-line), 0 2.5px 0 var(--fw-key-edge, var(--iv-line)), 0 6px 12px -7px rgb(0 0 0 / .5); transition: transform .08s ease, box-shadow .08s ease; }
+.iv-navitem[data-k=nav-stand]:not(.is-on):active .iv-navitem-pill::before { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--fw-key-hi, rgb(255 255 255 / .5)), 0 0 0 1px var(--iv-line), 0 .5px 0 var(--fw-key-edge, var(--iv-line)); }
+.iv-navitem[data-k=nav-stand]:not(.is-on) { color: var(--iv-ink-2); }
+@media (prefers-reduced-motion: reduce) { .iv-navitem[data-k=nav-stand] .iv-navitem-pill::before { transition: none; } }
