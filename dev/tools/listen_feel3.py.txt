@@ -1,0 +1,122 @@
+"""Rhythm slice 3's listening test: blind A/B clips through the app's own export (Settings › Rhythm on, studio sound).
+
+    python3 -I dev/tools/listen_feel3.py.txt <app dir> <out dir> [--seconds=16] [--only=SET]
+
+Twenty-two pairs, each differing in one thing only, every clip SECONDS long from the first bar of a sixteen-bar loop
+(I vi ii V, one section, energy 3, no fill, seed 7: Natural's small loudness variation is the same on both sides):
+  pocket      Funk, Bossa Nova, Hard Rock, Neo-Soul, Afrobeat, Natural: the drums' template alone (feel.json without
+              its comp section) against drums and comping (the guitar and keys in the comping player's pocket)
+  loudness    Boom Bap, Ska (given back the reggae drummer for this render only), Hard Rock, Funk, Natural: the hats'
+              loudness shape at 0% against 100%
+  sloppy three  Funk, Boom Bap, Bossa Nova: today's Natural against the next drummer in the style's middle, and
+              against the tighter kick-and-snare cap (feel.json's trial lines)
+  laid back   Funk, Hard Rock, Bossa Nova: Natural against Loose, with the pocket on
+  and one control per set: the same render twice (pocket: Neo-Soul; loudness: Hard Rock; sloppy three: Funk;
+  laid back: Bossa Nova). The page says a set may hold one.
+Within each pair the letters are random (a fixed seed). key.json holds which is which. Each render waits for feel.json,
+the score and every studio sample set, and fails loudly if the score or feel.json did not arrive.
+Nobody is listening when this runs: it says what was rendered, not how it sounds."""
+import json, os, random, subprocess, sys, time, socket, base64
+from playwright.sync_api import sync_playwright
+
+new, out = sys.argv[1], sys.argv[2]
+SECONDS = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--seconds=')), 16))
+ONLY = next((a.split('=')[1] for a in sys.argv if a.startswith('--only=')), '')
+REDO = next((a.split('=')[1] for a in sys.argv if a.startswith('--redo=')), '')  # re-render only the clips of this feel, keeping the rest and the key's letters
+os.makedirs(out, exist_ok=True)
+NAME = {'funk': 'Funk', 'rock': 'Hard Rock', 'neosoul': 'Neo-Soul', 'hiphop': 'Boom Bap', 'bossa': 'Bossa Nova', 'afrobeat': 'Afrobeat', 'ska': 'Ska'}
+DS = {'funk': 'funk', 'hiphop': 'hiphop', 'bossa': 'latin'}
+# (set, subject, [(condition, style, feel, mods), (…)]); a control is one condition twice (one render)
+N = lambda s, mods=(): ('natural', tuple(mods))
+Q = []
+for s in ('funk', 'bossa', 'rock', 'neosoul', 'afrobeat'): Q.append(('pocket', NAME[s], [('Drums alone in the pocket', s, 'natural', ('nocomp',)), ('Drums and comping', s, 'natural', ())]))
+Q.append(('pocket', NAME['neosoul'] + ' (2)', [('Control', 'neosoul', 'natural', ()), ('Control', 'neosoul', 'natural', ())]))
+for s in ('hiphop', 'ska', 'rock', 'funk'):
+    x = ('skadrum',) if s == 'ska' else ()
+    Q.append(('loudness', NAME[s], [('Hats at 0%', s, 'natural', x + ('loud0',)), ('Hats at 100%', s, 'natural', x)]))
+Q.append(('loudness', NAME['rock'] + ' (2)', [('Control', 'rock', 'natural', ()), ('Control', 'rock', 'natural', ())]))
+for s in ('funk', 'hiphop', 'bossa'):
+    Q.append(('sloppy three', NAME[s] + ': drummer', [('Today’s Natural', s, 'natural', ()), ('The next drummer', s, 'natural', ('next',))]))
+    Q.append(('sloppy three', NAME[s] + ': tighter', [('Today’s Natural', s, 'natural', ()), ('Kick and snare held tighter', s, 'natural', ('cap',))]))
+Q.append(('sloppy three', NAME['funk'] + ' (3)', [('Control', 'funk', 'natural', ()), ('Control', 'funk', 'natural', ())]))
+for s in ('funk', 'rock', 'bossa'): Q.append(('laid back', NAME[s], [('Natural', s, 'natural', ()), ('Loose', s, 'loose', ())]))
+Q.append(('laid back', NAME['bossa'] + ' (2)', [('Control', 'bossa', 'natural', ()), ('Control', 'bossa', 'natural', ())]))
+if ONLY: Q = [q for q in Q if q[0] == ONLY]
+
+def serve(app):
+    s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+    srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1', '--directory', app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(0.8); return srv, 'http://127.0.0.1:%d/' % port
+
+INIT = "try{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.lit.governor','off');localStorage.setItem('interval.quality.audio','studio');localStorage.setItem('interval.rhythm','on');}catch(e){}"
+RENDER = """async ([style, tempo, feel, mods, ds]) => {
+  const B = window.IntervalBand, R = window.IntervalRhythm; B.unlock();
+  for (let i = 0; i < 60 && !(B.transport.ctx && B.transport.node); i++) await new Promise((r) => setTimeout(r, 100));
+  const fj = R && R.feelReady ? await R.feelReady : null;
+  // the one thing this clip changes, on a copy of feel.json (each render is its own page)
+  const G = window.IntervalGroove;
+  if (fj && G) {
+    const F = JSON.parse(JSON.stringify(fj)), p = F.pick[ds || 'none'], tr = F.trial && F.trial[ds || 'none'];
+    if (mods.includes('nocomp')) delete F.comp;
+    if (mods.includes('skadrum')) { G.FEEL_STYLES.ska = 'reggae'; ds = 'reggae'; }
+    if (mods.includes('loud0')) F.pick[ds].loud = 0;
+    if (mods.includes('next') && tr) p.natural = tr.next;
+    if (mods.includes('cap') && tr) p.cap = tr.cap;
+    G.setFeel(F);
+  }
+  const st = B.STYLES[style], t = tempo || st.tempo;
+  B.applyStyle(style); B.usePlayers(B.defaultBand(style));
+  const bars = []; for (let i = 0; i < 4; i++) bars.push('I', 'vi', 'ii', 'V');
+  const sid = B.newSong('loop', { bars, one: true, tempo: t, name: 'Feel' }), song = B.prefs.songs[sid];
+  song.feel = feel; song.style = style; song.seed = 7;
+  await B.ensureSounds(song.band, 60000);
+  // studio sound's sample sets arrive on their own: wait for every one, so both clips of a pair hear the same sets
+  const busy = () => B.isLoading() || Object.values(B.instHd || {}).includes('loading') || Object.values(B.kitState || {}).includes('loading');
+  for (let i = 0; i < 1200 && busy(); i++) await new Promise((r) => setTimeout(r, 100));
+  await new Promise((r) => setTimeout(r, 1200));
+  const r = await B.renderSong(song, { tempo: t });
+  const buf = new Uint8Array(await r.blob.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 32768) s += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
+  const info = { mods, ds: ds || null, hd: Object.entries(B.instHd || {}).filter(([, v]) => v === 'ready').map(([k]) => k).sort().join(','), style: r.song.style, tempo: r.song.tempo, feel: r.song.feel || 'natural', kit: r.song.band.drums.kit, room: r.room, rhythm: !!(R && R.on), feelJson: !!fj, score: !!(window.IntervalGroove && window.IntervalGroove.bandFeel), bytes: buf.length };
+  B.deleteSong(sid);
+  return { info, wav: btoa(s) };
+}"""
+
+rng = random.Random(20261206)
+DSOF = {'funk': 'funk', 'hiphop': 'hiphop', 'bossa': 'latin', 'rock': 'rock', 'neosoul': 'soul', 'afrobeat': 'afrobeat', 'ska': 'reggae'}
+key, jobs = [], {}
+for n, (setname, subject, pair) in enumerate(Q, 1):
+    letters = ['A', 'B']; rng.shuffle(letters)
+    slug = f"{n:02d}-{setname.replace(' ', '')}-{subject.lower().replace(' ', '').replace('-', '').replace(':', '').replace('(', '').replace(')', '')}"
+    item = {'n': n, 'set': setname, 'subject': subject, 'clips': {}}
+    for (cond, style, feel, mods), L in zip(pair, letters):
+        f = f'{slug}-{L}.mp3'
+        item['clips'][L] = {'file': f, 'condition': cond, 'style': style, 'feel': feel, 'mods': list(mods)}
+        jobs.setdefault((style, feel, mods), []).append(f)
+    key.append(item)
+
+done = {}
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required'])
+    srv, base = serve(new)
+    try:
+        for k in jobs:
+            style, feel, mods = k
+            ctx = b.new_context(viewport={'width': 1366, 'height': 900}, device_scale_factor=1); ctx.add_init_script(INIT)
+            pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
+            pg.goto(base + 'index.html#/jam', wait_until='load'); pg.wait_for_timeout(2500)
+            pg.set_default_timeout(600000)
+            r = pg.evaluate(RENDER, [style, None, feel, list(mods), DSOF.get(style)])
+            if not (r['info']['feelJson'] and r['info']['score']): raise SystemExit(f'feel.json or the score did not arrive for {k}: {r["info"]}')
+            wav = os.path.join(out, 'render.wav'); open(wav, 'wb').write(base64.b64decode(r['wav']))
+            for f in jobs[k]:
+                subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-t', str(SECONDS), '-af', f'afade=t=out:st={SECONDS - 0.4}:d=0.4', '-c:a', 'libmp3lame', '-b:a', '160k', os.path.join(out, f)], check=True)
+            os.remove(wav)
+            done[k] = r['info']; print(style, feel, mods, r['info'], errs or '', flush=True)
+            ctx.close()
+    finally:
+        srv.terminate()
+    b.close()
+for item in key:
+    for c in item['clips'].values(): c['rendered'] = done.get((c['style'], c['feel'], tuple(c['mods'])))
+json.dump({'seconds': SECONDS, 'seed': 20261206, 'questions': key}, open(os.path.join(out, 'key.json'), 'w'), indent=1)
+print(f'{sum(len(i["clips"]) for i in key)} clips, {len(key)} questions, {len(done)} renders -> {out}')
