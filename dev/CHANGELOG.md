@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · The partner's Strings plays only sustained notes again (release `2026-12-06.strings-2`)
+
+Strings-1 gave the string section four ways of bowing in one map; the partner (Call and answer) read every zone, so a
+line drew spiccato, pizzicato and tremolo recordings at random. It now plays the sustained ones, tuned, from where the
+bow has spoken, with a 30 ms attack (was 90). Its level is unchanged (-17.4 against -17.1 LUFS, partner_level).
+
 ## 6 Dec 2026 · Strings v2: a section recorded four ways, bowed by the arranger (release `2026-12-06.strings-1`)
 
 Chris, after organ v2: "Let's move on to the next phase." The string section is rebuilt from VSCO-2-CE (CC0): cellos,
