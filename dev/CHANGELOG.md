@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · Night lamp v2: a lifted card's own shadow falls from the night lamp (Folio, branch `jam-legible`)
+
+Photoreal step 2's last loose end: by night a sounding (lifted) card's own shadow on the paper took the day window's
+direction (the UNDER lamp loop's `ko`); `folio-lit.js` F1 now sets it from the page's low lamp, as the live pass already
+does for every resting card. Folio's files only, 145 bytes (Jam's first load 2,097,685 of 2,098,400). Also checked: every
+accepted release is on main (no other branch holds unreleased work), and the whole fast tier, 71 tests, passes on main at
+pc-uke-3. Tried for step 3 and left out pending Chris: a black card's ember at 0.45 by day (realism) fails the day
+legibility rule (the band inside its rim 2.12:1 against 3). Proof: `folio`, `edge_aa`, `smoke`, `budget_bytes`;
+`marker_states`, `even_light`, `press` with Folio on.
+
 ## 6 Dec 2026 · PC and ukulele pass, step 4: size on screen (release `2026-12-06.pc-uke-3`) · released at Chris's word ("Release")
 
 Chris: "Can't you make it so it scales adaptively depending on resolution and screen size?" A page can't read a

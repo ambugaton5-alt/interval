@@ -133,7 +133,8 @@ vec3 pageLight(vec2 q){
     return t < .22 ? mix(a, b, t / .22) : t < .5 ? mix(b, c, (t - .22) / .28) : t < .78 ? mix(c, d, (t - .5) / .28) : mix(d, e, min((t - .78) / .22, 1.)); }
   vec2 d = vec2(0.62932, 0.777146);
   return mix(vec3(1.0), vec3(0.93725, 0.92549, 0.90588), clamp((dot(q - u_vp.zw * 0.5, d) / dot(u_vp.zw, d) + 0.5 - 0.18) / 0.82, 0.0, 1.0));
-}`,`  float mS = mix(m, 1.0 - smoothstep(-0.6, 0.4, sdfAt(pu)), u_live);
+}`,`  if (u_vnight > 0.5 && u_vp.z > 0.5) { vec2 g = u_vp.xy + vec2(p.x, u_size.y - p.y); ko = vec2(u_vp.z * 0.24 - g.x, g.y - u_vp.w * 0.16) / 150.0; }
+  float mS = mix(m, 1.0 - smoothstep(-0.6, 0.4, sdfAt(pu)), u_live);
   vec3 Vk = vec3(1.0) - (1.0 - mS) * (vec3(1.0) - mix(vec3(smoothstep(-wK, wK, sdfAt(pu + ko * TH))), texture2D(u_sun, uv).rgb, u_live));
   float ao = 1.0 - (1.0 - mS) * (1.0 - smoothstep(-1.0, mix(8.0, 11.0, u_vnight), sdfAt(pu))) * mix(0.30, 0.5, u_vnight);`,`    Vk = min(vec3(1.0), Vk + outd * max(0.0, dip - full));`,`  if (u_vp.z > 0.5) { win = 1.0; if (u_vnight > 0.5) { vec2 g = u_vp.xy + vec2(p.x, u_size.y - p.y);
     Lk = normalize(vec3(u_vp.z * 0.24 - g.x, g.y - u_vp.w * 0.16, 150.0)); Ik = 0.75 / Lk.z; ndk = clamp(dot(n, Lk), 0.0, 1.0); ao *= 0.43; } }`,`  rad *= mix(u_expo, 0.84, icov);`,`  if (u_vp.z > 0.5) col *= mix(pageLight(u_vp.xy + vec2(p.x, u_size.y - p.y)), vec3(1.0), 0.45 * u_vnight * icov);`,`float n2 = 0.;
