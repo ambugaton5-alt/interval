@@ -163,11 +163,24 @@ CEILINGS = {"#/fretboard": 2_114_000, "#/library": 1_884_000, "#/jam": 1_850_000
 # +0.1 KB). Every ceiling rises 3 KB, once, owed back with the catalogue's move out of the engine (L0b, ADR-072), as
 # organ v2's was; merged onto strings v2's and then the fifth player's: 2.117, 1.887, 1.853 MB.
 CEILINGS = {"#/fretboard": 2_117_000, "#/library": 1_887_000, "#/jam": 1_853_000}
+# integrate-1 (6 Dec 2026, ADR-084): Folio is the only look, so its faces, papers, stylesheet and lighting are on every
+# first load (about 347 KB: Newsreader 132, the desk's sheet 95, bristol 31, Instrument Sans 30, folio-lit.js 20, cloth
+# 16, folio.css 15, grain 8); the rhythm engine's score and feel.json moved to the first tap (72 KB off), and the Stand
+# inside Find went. Measured: Fretboard 2,347,388, Library 2,123,245, Jam 2,084,378. Every ceiling rises to that, once:
+# 2.349, 2.125, 2.086 MB. The way back: fold Fieldwork's base stylesheet under Folio's tokens (cascade layers), a lighter
+# Newsreader (opsz and weight range trimmed to what the page sets), and the desk's sheet at a smaller tile.
+CEILINGS = {"#/fretboard": 2_349_000, "#/library": 2_125_000, "#/jam": 2_086_000}
+# merged onto r-9 and strings-1 (main's strings rounds three to five, bulb v1, printed rim v1, night shadows v3: 3,130
+# bytes, within main's own ceilings there): Fretboard 2,350,518, Library 2,126,375, Jam 2,087,508. 2.352, 2.128, 2.089 MB.
+CEILINGS = {"#/fretboard": 2_352_000, "#/library": 2_128_000, "#/jam": 2_089_000}
+# merged onto pc-uke-1 and songs-1 (main's fifth player, pc-uke 0 to 2, bulb v2, night ambient v2: 5,352 bytes, within
+# main's own ceilings there): Fretboard 2,355,870, Library 2,131,727, Jam 2,092,860. 2.357, 2.133, 2.094 MB.
+CEILINGS = {"#/fretboard": 2_357_000, "#/library": 2_133_000, "#/jam": 2_094_000}
 # size on screen (pc-uke-4, 6 Dec 2026, Chris: "Can't you make it so it scales adaptively depending on resolution and
 # screen size?"): blocks/68-iv-scale.js sizes the whole app to the window and the Settings control picks the distance:
 # 4,370 bytes on every entry point. Measured: Fretboard 2,121,331, Library 1,890,688, Jam 1,856,861. Every ceiling
 # rises 4.4 KB, once, owed back with L0b: 2.1215, 1.8911, 1.8573 MB.
-CEILINGS = {"#/fretboard": 2_121_500, "#/library": 1_891_100, "#/jam": 1_857_300}
+CEILINGS = {"#/fretboard": 2_361_400, "#/library": 2_137_400, "#/jam": 2_098_400}  # merged onto integrate-1: its ceilings + 4.4 KB
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)

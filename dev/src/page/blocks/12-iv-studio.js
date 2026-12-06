@@ -467,8 +467,8 @@
       h('p', { class: 'ivst-muted' }, 'A style sets the grooves, bass lines and guitar parts. Your chords and sections stay as they are.')));
   }
   const SWING_NAMES = [[0, 'Straight'], [0.24, 'Light'], [0.48, 'Medium'], [0.72, 'Heavy'], [1, 'Triplet']];
-  /** rhythm slice 1: with Settings › Rhythm on, the score words Natural and Loose (a measured drummer, or none). */
-  const timingOpts = (song) => { const G = window.IntervalRhythm && window.IntervalRhythm.on && window.IntervalGroove; return G && G.timingWords ? G.timingWords(song) : [['tight', 'Tight', 'On the grid, for practice'], ['natural', 'Natural', 'Small human drift'], ['loose', 'Loose', 'Laid back, more push and pull']]; };
+  /** rhythm slice 1: the score words Natural and Loose (a measured drummer, or none); until groove.js arrives, plain words. */
+  const timingOpts = (song) => { const G = window.IntervalGroove; return G && G.timingWords ? G.timingWords(song) : [['tight', 'Tight', 'On the grid, for practice'], ['natural', 'Natural', 'Small human drift'], ['loose', 'Loose', 'Laid back, more push and pull']]; };
   function openTiming(jam) {
     const body = () => {
       const song = songOf(jam), st = B().STYLES[song.style] || B().STYLES.pop;

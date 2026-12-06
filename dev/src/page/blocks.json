@@ -200,11 +200,6 @@
   "mode": "minify-css"
  },
  {
-  "name": "37-iv-paper-fn.js",
-  "tag": "script",
-  "mode": "minify-js"
- },
- {
   "name": "38-fw-lamps.js",
   "tag": "script",
   "mode": "minify-js"

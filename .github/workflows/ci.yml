@@ -49,7 +49,7 @@ jobs:
           command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Quick checks
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.tier == 'quick' }}
-        run: python3 -I dev/tests/run_all.py.txt store arrive_fitted heavy_guitar kick_lock heavy_mix bass_rigs band_moments partner_moments band_riffs trust trust2 chart1 jamhead trust_engine smoke depth_lint nav_grammar first_view budget_bytes folio edge_aa stand_home groove_test rhythm pulse_clock drums_depth feel_template feel_map practice_next
+        run: python3 -I dev/tests/run_all.py.txt store arrive_fitted heavy_guitar kick_lock heavy_mix bass_rigs band_moments partner_moments band_riffs trust trust2 chart1 jamhead trust_engine smoke depth_lint nav_grammar first_view budget_bytes folio edge_aa stand_home groove_test rhythm pulse_clock drums_depth feel_template feel_map comp_template practice_next
       - name: Full fast tier
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.tier == 'full' }}
         run: python3 -I dev/tests/run_all.py.txt

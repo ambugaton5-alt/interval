@@ -1,0 +1,1150 @@
+{
+ "seconds": 16,
+ "seed": 20261206,
+ "questions": [
+  {
+   "n": 1,
+   "set": "pocket",
+   "subject": "Funk",
+   "clips": {
+    "B": {
+     "file": "01-pocket-funk-B.mp3",
+     "condition": "Drums alone in the pocket",
+     "style": "funk",
+     "feel": "natural",
+     "mods": [
+      "nocomp"
+     ],
+     "rendered": {
+      "mods": [
+       "nocomp"
+      ],
+      "ds": "funk",
+      "hd": "acoustic,bass,electric,ep",
+      "style": "funk",
+      "tempo": 100,
+      "feel": "natural",
+      "kit": "tight",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 8390700
+     }
+    },
+    "A": {
+     "file": "01-pocket-funk-A.mp3",
+     "condition": "Drums and comping",
+     "style": "funk",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "funk",
+      "hd": "acoustic,bass,electric,ep",
+      "style": "funk",
+      "tempo": 100,
+      "feel": "natural",
+      "kit": "tight",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 8390700
+     }
+    }
+   }
+  },
+  {
+   "n": 2,
+   "set": "pocket",
+   "subject": "Bossa Nova",
+   "clips": {
+    "A": {
+     "file": "02-pocket-bossanova-A.mp3",
+     "condition": "Drums alone in the pocket",
+     "style": "bossa",
+     "feel": "natural",
+     "mods": [
+      "nocomp"
+     ],
+     "rendered": {
+      "mods": [
+       "nocomp"
+      ],
+      "ds": "latin",
+      "hd": "acoustic,bass,nylon,upright",
+      "style": "bossa",
+      "tempo": 132,
+      "feel": "natural",
+      "kit": "jazz",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 6380076
+     }
+    },
+    "B": {
+     "file": "02-pocket-bossanova-B.mp3",
+     "condition": "Drums and comping",
+     "style": "bossa",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "latin",
+      "hd": "acoustic,bass,nylon,upright",
+      "style": "bossa",
+      "tempo": 132,
+      "feel": "natural",
+      "kit": "jazz",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 6380076
+     }
+    }
+   }
+  },
+  {
+   "n": 3,
+   "set": "pocket",
+   "subject": "Hard Rock",
+   "clips": {
+    "A": {
+     "file": "03-pocket-hardrock-A.mp3",
+     "condition": "Drums alone in the pocket",
+     "style": "rock",
+     "feel": "natural",
+     "mods": [
+      "nocomp"
+     ],
+     "rendered": {
+      "mods": [
+       "nocomp"
+      ],
+      "ds": "rock",
+      "hd": "acoustic,bass,electric,pick",
+      "style": "rock",
+      "tempo": 132,
+      "feel": "natural",
+      "kit": "rock",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 6380076
+     }
+    },
+    "B": {
+     "file": "03-pocket-hardrock-B.mp3",
+     "condition": "Drums and comping",
+     "style": "rock",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "rock",
+      "hd": "acoustic,bass,electric,pick",
+      "style": "rock",
+      "tempo": 132,
+      "feel": "natural",
+      "kit": "rock",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 6380076
+     }
+    }
+   }
+  },
+  {
+   "n": 4,
+   "set": "pocket",
+   "subject": "Neo-Soul",
+   "clips": {
+    "A": {
+     "file": "04-pocket-neosoul-A.mp3",
+     "condition": "Drums alone in the pocket",
+     "style": "neosoul",
+     "feel": "natural",
+     "mods": [
+      "nocomp"
+     ],
+     "rendered": {
+      "mods": [
+       "nocomp"
+      ],
+      "ds": "soul",
+      "hd": "acoustic,bass,ep",
+      "style": "neosoul",
+      "tempo": 84,
+      "feel": "natural",
+      "kit": "vintage",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 9970732
+     }
+    },
+    "B": {
+     "file": "04-pocket-neosoul-B.mp3",
+     "condition": "Drums and comping",
+     "style": "neosoul",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "soul",
+      "hd": "acoustic,bass,ep",
+      "style": "neosoul",
+      "tempo": 84,
+      "feel": "natural",
+      "kit": "vintage",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 9970732
+     }
+    }
+   }
+  },
+  {
+   "n": 5,
+   "set": "pocket",
+   "subject": "Afrobeat",
+   "clips": {
+    "A": {
+     "file": "05-pocket-afrobeat-A.mp3",
+     "condition": "Drums alone in the pocket",
+     "style": "afrobeat",
+     "feel": "natural",
+     "mods": [
+      "nocomp"
+     ],
+     "rendered": {
+      "mods": [
+       "nocomp"
+      ],
+      "ds": "afrobeat",
+      "hd": "acoustic,bass,electric",
+      "style": "afrobeat",
+      "tempo": 108,
+      "feel": "natural",
+      "kit": "tight",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 7776300
+     }
+    },
+    "B": {
+     "file": "05-pocket-afrobeat-B.mp3",
+     "condition": "Drums and comping",
+     "style": "afrobeat",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "afrobeat",
+      "hd": "acoustic,bass,electric",
+      "style": "afrobeat",
+      "tempo": 108,
+      "feel": "natural",
+      "kit": "tight",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 7776300
+     }
+    }
+   }
+  },
+  {
+   "n": 6,
+   "set": "pocket",
+   "subject": "Motown Soul",
+   "clips": {
+    "B": {
+     "file": "06-pocket-motownsoul-B.mp3",
+     "condition": "Control",
+     "style": "motown",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "soul",
+      "hd": "acoustic,bass,electric,piano",
+      "style": "motown",
+      "tempo": 118,
+      "feel": "natural",
+      "kit": "vintage",
+      "room": false,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 7125548
+     }
+    },
+    "A": {
+     "file": "06-pocket-motownsoul-A.mp3",
+     "condition": "Control",
+     "style": "motown",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "soul",
+      "hd": "acoustic,bass,electric,piano",
+      "style": "motown",
+      "tempo": 118,
+      "feel": "natural",
+      "kit": "vintage",
+      "room": false,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 7125548
+     }
+    }
+   }
+  },
+  {
+   "n": 7,
+   "set": "loudness",
+   "subject": "Boom Bap",
+   "clips": {
+    "B": {
+     "file": "07-loudness-boombap-B.mp3",
+     "condition": "Hats at 0%",
+     "style": "hiphop",
+     "feel": "natural",
+     "mods": [
+      "loud0"
+     ],
+     "rendered": {
+      "mods": [
+       "loud0"
+      ],
+      "ds": "hiphop",
+      "hd": "acoustic,bass,ep",
+      "style": "hiphop",
+      "tempo": 88,
+      "feel": "natural",
+      "kit": "vintage",
+      "room": false,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 9521708
+     }
+    },
+    "A": {
+     "file": "07-loudness-boombap-A.mp3",
+     "condition": "Hats at 100%",
+     "style": "hiphop",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "hiphop",
+      "hd": "acoustic,bass,ep",
+      "style": "hiphop",
+      "tempo": 88,
+      "feel": "natural",
+      "kit": "vintage",
+      "room": false,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 9521708
+     }
+    }
+   }
+  },
+  {
+   "n": 8,
+   "set": "loudness",
+   "subject": "Ska",
+   "clips": {
+    "A": {
+     "file": "08-loudness-ska-A.mp3",
+     "condition": "Hats at 0%",
+     "style": "ska",
+     "feel": "natural",
+     "mods": [
+      "skadrum",
+      "loud0"
+     ],
+     "rendered": {
+      "mods": [
+       "skadrum",
+       "loud0"
+      ],
+      "ds": "reggae",
+      "hd": "acoustic,bass,electric",
+      "style": "ska",
+      "tempo": 160,
+      "feel": "natural",
+      "kit": "tight",
+      "room": false,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 5280300
+     }
+    },
+    "B": {
+     "file": "08-loudness-ska-B.mp3",
+     "condition": "Hats at 100%",
+     "style": "ska",
+     "feel": "natural",
+     "mods": [
+      "skadrum"
+     ],
+     "rendered": {
+      "mods": [
+       "skadrum"
+      ],
+      "ds": "reggae",
+      "hd": "acoustic,bass,electric",
+      "style": "ska",
+      "tempo": 160,
+      "feel": "natural",
+      "kit": "tight",
+      "room": false,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 5280300
+     }
+    }
+   }
+  },
+  {
+   "n": 9,
+   "set": "loudness",
+   "subject": "Hard Rock",
+   "clips": {
+    "A": {
+     "file": "09-loudness-hardrock-A.mp3",
+     "condition": "Hats at 0%",
+     "style": "rock",
+     "feel": "natural",
+     "mods": [
+      "loud0"
+     ],
+     "rendered": {
+      "mods": [
+       "loud0"
+      ],
+      "ds": "rock",
+      "hd": "acoustic,bass,electric,pick",
+      "style": "rock",
+      "tempo": 132,
+      "feel": "natural",
+      "kit": "rock",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 6380076
+     }
+    },
+    "B": {
+     "file": "09-loudness-hardrock-B.mp3",
+     "condition": "Hats at 100%",
+     "style": "rock",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "rock",
+      "hd": "acoustic,bass,electric,pick",
+      "style": "rock",
+      "tempo": 132,
+      "feel": "natural",
+      "kit": "rock",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 6380076
+     }
+    }
+   }
+  },
+  {
+   "n": 10,
+   "set": "loudness",
+   "subject": "Funk",
+   "clips": {
+    "B": {
+     "file": "10-loudness-funk-B.mp3",
+     "condition": "Hats at 0%",
+     "style": "funk",
+     "feel": "natural",
+     "mods": [
+      "loud0"
+     ],
+     "rendered": {
+      "mods": [
+       "loud0"
+      ],
+      "ds": "funk",
+      "hd": "acoustic,bass,electric,ep",
+      "style": "funk",
+      "tempo": 100,
+      "feel": "natural",
+      "kit": "tight",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 8390700
+     }
+    },
+    "A": {
+     "file": "10-loudness-funk-A.mp3",
+     "condition": "Hats at 100%",
+     "style": "funk",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "funk",
+      "hd": "acoustic,bass,electric,ep",
+      "style": "funk",
+      "tempo": 100,
+      "feel": "natural",
+      "kit": "tight",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 8390700
+     }
+    }
+   }
+  },
+  {
+   "n": 11,
+   "set": "loudness",
+   "subject": "Afrobeat",
+   "clips": {
+    "A": {
+     "file": "11-loudness-afrobeat-A.mp3",
+     "condition": "Control",
+     "style": "afrobeat",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "afrobeat",
+      "hd": "acoustic,bass,electric",
+      "style": "afrobeat",
+      "tempo": 108,
+      "feel": "natural",
+      "kit": "tight",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 7776300
+     }
+    },
+    "B": {
+     "file": "11-loudness-afrobeat-B.mp3",
+     "condition": "Control",
+     "style": "afrobeat",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "afrobeat",
+      "hd": "acoustic,bass,electric",
+      "style": "afrobeat",
+      "tempo": 108,
+      "feel": "natural",
+      "kit": "tight",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 7776300
+     }
+    }
+   }
+  },
+  {
+   "n": 12,
+   "set": "sloppy three",
+   "subject": "Funk: drummer",
+   "clips": {
+    "A": {
+     "file": "12-sloppythree-funkdrummer-A.mp3",
+     "condition": "Today\u2019s Natural",
+     "style": "funk",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "funk",
+      "hd": "acoustic,bass,electric,ep",
+      "style": "funk",
+      "tempo": 100,
+      "feel": "natural",
+      "kit": "tight",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 8390700
+     }
+    },
+    "B": {
+     "file": "12-sloppythree-funkdrummer-B.mp3",
+     "condition": "The next drummer",
+     "style": "funk",
+     "feel": "natural",
+     "mods": [
+      "next"
+     ],
+     "rendered": {
+      "mods": [
+       "next"
+      ],
+      "ds": "funk",
+      "hd": "acoustic,bass,electric,ep",
+      "style": "funk",
+      "tempo": 100,
+      "feel": "natural",
+      "kit": "tight",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 8390700
+     }
+    }
+   }
+  },
+  {
+   "n": 13,
+   "set": "sloppy three",
+   "subject": "Funk: tighter",
+   "clips": {
+    "A": {
+     "file": "13-sloppythree-funktighter-A.mp3",
+     "condition": "Today\u2019s Natural",
+     "style": "funk",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "funk",
+      "hd": "acoustic,bass,electric,ep",
+      "style": "funk",
+      "tempo": 100,
+      "feel": "natural",
+      "kit": "tight",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 8390700
+     }
+    },
+    "B": {
+     "file": "13-sloppythree-funktighter-B.mp3",
+     "condition": "Kick and snare held tighter",
+     "style": "funk",
+     "feel": "natural",
+     "mods": [
+      "cap"
+     ],
+     "rendered": {
+      "mods": [
+       "cap"
+      ],
+      "ds": "funk",
+      "hd": "acoustic,bass,electric,ep",
+      "style": "funk",
+      "tempo": 100,
+      "feel": "natural",
+      "kit": "tight",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 8390700
+     }
+    }
+   }
+  },
+  {
+   "n": 14,
+   "set": "sloppy three",
+   "subject": "Boom Bap: drummer",
+   "clips": {
+    "B": {
+     "file": "14-sloppythree-boombapdrummer-B.mp3",
+     "condition": "Today\u2019s Natural",
+     "style": "hiphop",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "hiphop",
+      "hd": "acoustic,bass,ep",
+      "style": "hiphop",
+      "tempo": 88,
+      "feel": "natural",
+      "kit": "vintage",
+      "room": false,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 9521708
+     }
+    },
+    "A": {
+     "file": "14-sloppythree-boombapdrummer-A.mp3",
+     "condition": "The next drummer",
+     "style": "hiphop",
+     "feel": "natural",
+     "mods": [
+      "next"
+     ],
+     "rendered": {
+      "mods": [
+       "next"
+      ],
+      "ds": "hiphop",
+      "hd": "acoustic,bass,ep",
+      "style": "hiphop",
+      "tempo": 88,
+      "feel": "natural",
+      "kit": "vintage",
+      "room": false,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 9521708
+     }
+    }
+   }
+  },
+  {
+   "n": 15,
+   "set": "sloppy three",
+   "subject": "Boom Bap: tighter",
+   "clips": {
+    "A": {
+     "file": "15-sloppythree-boombaptighter-A.mp3",
+     "condition": "Today\u2019s Natural",
+     "style": "hiphop",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "hiphop",
+      "hd": "acoustic,bass,ep",
+      "style": "hiphop",
+      "tempo": 88,
+      "feel": "natural",
+      "kit": "vintage",
+      "room": false,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 9521708
+     }
+    },
+    "B": {
+     "file": "15-sloppythree-boombaptighter-B.mp3",
+     "condition": "Kick and snare held tighter",
+     "style": "hiphop",
+     "feel": "natural",
+     "mods": [
+      "cap"
+     ],
+     "rendered": {
+      "mods": [
+       "cap"
+      ],
+      "ds": "hiphop",
+      "hd": "acoustic,bass,ep",
+      "style": "hiphop",
+      "tempo": 88,
+      "feel": "natural",
+      "kit": "vintage",
+      "room": false,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 9521708
+     }
+    }
+   }
+  },
+  {
+   "n": 16,
+   "set": "sloppy three",
+   "subject": "Bossa Nova: drummer",
+   "clips": {
+    "A": {
+     "file": "16-sloppythree-bossanovadrummer-A.mp3",
+     "condition": "Today\u2019s Natural",
+     "style": "bossa",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "latin",
+      "hd": "acoustic,bass,nylon,upright",
+      "style": "bossa",
+      "tempo": 132,
+      "feel": "natural",
+      "kit": "jazz",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 6380076
+     }
+    },
+    "B": {
+     "file": "16-sloppythree-bossanovadrummer-B.mp3",
+     "condition": "The next drummer",
+     "style": "bossa",
+     "feel": "natural",
+     "mods": [
+      "next"
+     ],
+     "rendered": {
+      "mods": [
+       "next"
+      ],
+      "ds": "latin",
+      "hd": "acoustic,bass,nylon,upright",
+      "style": "bossa",
+      "tempo": 132,
+      "feel": "natural",
+      "kit": "jazz",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 6380076
+     }
+    }
+   }
+  },
+  {
+   "n": 17,
+   "set": "sloppy three",
+   "subject": "Bossa Nova: tighter",
+   "clips": {
+    "A": {
+     "file": "17-sloppythree-bossanovatighter-A.mp3",
+     "condition": "Today\u2019s Natural",
+     "style": "bossa",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "latin",
+      "hd": "acoustic,bass,nylon,upright",
+      "style": "bossa",
+      "tempo": 132,
+      "feel": "natural",
+      "kit": "jazz",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 6380076
+     }
+    },
+    "B": {
+     "file": "17-sloppythree-bossanovatighter-B.mp3",
+     "condition": "Kick and snare held tighter",
+     "style": "bossa",
+     "feel": "natural",
+     "mods": [
+      "cap"
+     ],
+     "rendered": {
+      "mods": [
+       "cap"
+      ],
+      "ds": "latin",
+      "hd": "acoustic,bass,nylon,upright",
+      "style": "bossa",
+      "tempo": 132,
+      "feel": "natural",
+      "kit": "jazz",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 6380076
+     }
+    }
+   }
+  },
+  {
+   "n": 18,
+   "set": "sloppy three",
+   "subject": "Samba: drummer",
+   "clips": {
+    "B": {
+     "file": "18-sloppythree-sambadrummer-B.mp3",
+     "condition": "Control",
+     "style": "samba",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "latin",
+      "hd": "acoustic,bass,nylon,upright",
+      "style": "samba",
+      "tempo": 100,
+      "feel": "natural",
+      "kit": "drs",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 8390700
+     }
+    },
+    "A": {
+     "file": "18-sloppythree-sambadrummer-A.mp3",
+     "condition": "Control",
+     "style": "samba",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "latin",
+      "hd": "acoustic,bass,nylon,upright",
+      "style": "samba",
+      "tempo": 100,
+      "feel": "natural",
+      "kit": "drs",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 8390700
+     }
+    }
+   }
+  },
+  {
+   "n": 19,
+   "set": "laid back",
+   "subject": "Funk",
+   "clips": {
+    "B": {
+     "file": "19-laidback-funk-B.mp3",
+     "condition": "Natural",
+     "style": "funk",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "funk",
+      "hd": "acoustic,bass,electric,ep",
+      "style": "funk",
+      "tempo": 100,
+      "feel": "natural",
+      "kit": "tight",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 8390700
+     }
+    },
+    "A": {
+     "file": "19-laidback-funk-A.mp3",
+     "condition": "Loose",
+     "style": "funk",
+     "feel": "loose",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "funk",
+      "hd": "acoustic,bass,electric,ep",
+      "style": "funk",
+      "tempo": 100,
+      "feel": "loose",
+      "kit": "tight",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 8390700
+     }
+    }
+   }
+  },
+  {
+   "n": 20,
+   "set": "laid back",
+   "subject": "Hard Rock",
+   "clips": {
+    "B": {
+     "file": "20-laidback-hardrock-B.mp3",
+     "condition": "Natural",
+     "style": "rock",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "rock",
+      "hd": "acoustic,bass,electric,pick",
+      "style": "rock",
+      "tempo": 132,
+      "feel": "natural",
+      "kit": "rock",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 6380076
+     }
+    },
+    "A": {
+     "file": "20-laidback-hardrock-A.mp3",
+     "condition": "Loose",
+     "style": "rock",
+     "feel": "loose",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "rock",
+      "hd": "acoustic,bass,electric,pick",
+      "style": "rock",
+      "tempo": 132,
+      "feel": "loose",
+      "kit": "rock",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 6380076
+     }
+    }
+   }
+  },
+  {
+   "n": 21,
+   "set": "laid back",
+   "subject": "Bossa Nova",
+   "clips": {
+    "B": {
+     "file": "21-laidback-bossanova-B.mp3",
+     "condition": "Natural",
+     "style": "bossa",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "latin",
+      "hd": "acoustic,bass,nylon,upright",
+      "style": "bossa",
+      "tempo": 132,
+      "feel": "natural",
+      "kit": "jazz",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 6380076
+     }
+    },
+    "A": {
+     "file": "21-laidback-bossanova-A.mp3",
+     "condition": "Loose",
+     "style": "bossa",
+     "feel": "loose",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "latin",
+      "hd": "acoustic,bass,nylon,upright",
+      "style": "bossa",
+      "tempo": 132,
+      "feel": "loose",
+      "kit": "jazz",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 6380076
+     }
+    }
+   }
+  },
+  {
+   "n": 22,
+   "set": "laid back",
+   "subject": "Neo-Soul",
+   "clips": {
+    "A": {
+     "file": "22-laidback-neosoul-A.mp3",
+     "condition": "Control",
+     "style": "neosoul",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "soul",
+      "hd": "acoustic,bass,ep",
+      "style": "neosoul",
+      "tempo": 84,
+      "feel": "natural",
+      "kit": "vintage",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 9970732
+     }
+    },
+    "B": {
+     "file": "22-laidback-neosoul-B.mp3",
+     "condition": "Control",
+     "style": "neosoul",
+     "feel": "natural",
+     "mods": [],
+     "rendered": {
+      "mods": [],
+      "ds": "soul",
+      "hd": "acoustic,bass,ep",
+      "style": "neosoul",
+      "tempo": 84,
+      "feel": "natural",
+      "kit": "vintage",
+      "room": true,
+      "rhythm": true,
+      "feelJson": true,
+      "score": true,
+      "bytes": 9970732
+     }
+    }
+   }
+  }
+ ]
+}

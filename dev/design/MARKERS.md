@@ -40,12 +40,13 @@ lands", "in both: it stays". Before, it fell through to the tone role and every 
 audit first called the hexagon's reuse a conflict; it is this file's rule, working as written, and only the keys
 were wrong.
 
-## Inlays (pc-uke-2, 6 Dec 2026)
+## Inlays (pc-uke-2, then pc-uke-3, 6 Dec 2026)
 
-The board's inlays are broad, faint printed discs between the strings (0.3 of the string spacing, ink at 7.5% by
-day, 3.5% by night); the side dots under the fret numbers stay small. A small solid inlay was the same shape as the
-key's "rest of the scale" dot, and on Chris's screen the inlays read as notes while the real passing notes vanished.
-Nothing on the board that is not a note may look like a mark from this table.
+pc-uke-2 drew the board's inlays as broad faint discs, because a small inlay dot was the same shape as the key's "rest
+of the scale" dot. Folio, now the only look, prints inlays in the strings' full ink (its fret markers v1, at Chris's
+word), and a broad disc in full ink became a blot, so pc-uke-3 returned them to the small dot. On Chords the rest of the
+scale is a named chip, so nothing there looks like an inlay; elsewhere the rest of the scale is a pale dot on a string,
+an inlay a solid ink dot between strings.
 
 ## The key
 

@@ -88,8 +88,9 @@ plan (the one-row exercise head, the 56 px home rows, Call and answer's Partner 
 
 Chris: "implementing an expertly and well researched music stand system design as the central hub of the app"; on the
 proposal (https://claude.ai/artifact/SRCQGkBNFFVZE9tjVXkYY6), "Yes to all of those": the Stand first of five places,
-This week, and the pencil. Behind a switch, off by default: Settings › Home (Four places · Stand (preview)), or
-`?stand=on` / `?stand=off` (remembered per device, `interval.standhome`). Code: the switch in `blocks/64-iv-stand-hook.js`,
+This week, and the pencil. The only home since integrate-1 (6 Dec 2026, ADR-084; Chris approved it): no switch, the
+old record (`interval.standhome`) cleared, `?stand=` changes nothing, and the Stand inside Find is gone. A page is
+pinned from the Stand ("Pin what you last had open"). Code: the hook in `blocks/64-iv-stand-hook.js`,
 the place in `blocks/16-module.js` (`ivStandPlace`), the page in `dev/src/stand/stand.js` (`home`), its styles in
 `stand.css` ("stand home v1"). Test: `tests/stand_home.py`; the desktop audit covers it (`tests/desktop.py`).
 

@@ -1,0 +1,144 @@
+// rhythm slice 3 (5 Dec 2026): comping takes the drummer's pocket, the hats' loudness has its own dial, a song that
+// never set its timing plays its style's ear default, and a trial line can hold kick and snare tighter. Node, no browser.
+// usage: node comp_template.js <feel.json> <groove.js> <09-iv-band.js> [partner.js]
+//   pocket      in a bar whose drummer plays his template, every guitar pluck and keys chord starts the comping
+//               template's offset (capped at a tenth of a step) off where it started without it; the strings of one
+//               stroke all move together, so the hand's spread inside a stroke is unchanged
+//   the cap     a comping template asking for 60 ms moves no stroke more than a tenth of a step
+//   tight       a Tight bar (and Funk's default, Tight) moves no comping stroke
+//   unmeasured  a style with no comping player (Reggae) and one with no drummer (Metal) arrange the same with the
+//               comping section loaded or not
+//   loudness    at strength 0 the hat and ride keep their written accents (as Tight); at 50 they sit halfway; kick and
+//               snare never change with it
+//   the ear     a song with no timing set plays its style's default: Funk as Tight, Hard Rock as Natural
+//   trial cap   a pick line's cap [0.05, 0.1] holds kick and snare within a twentieth of a step, cymbals at a tenth
+//   partner     with the engine on, Call and answer's jazz soloist swings on the lead's share of the measured curve
+//               (it synced to 2:1 before); with it off, and for every style that is not a triplet swing, unchanged
+const fs = require('fs'), path = require('path');
+const [feelP, grooveP, bandP, partnerP] = process.argv.slice(2);
+const GV = require(path.resolve(grooveP));
+const FEEL = JSON.parse(fs.readFileSync(feelP, 'utf8'));
+let fails = 0;
+const check = (msg, ok, got) => { console.log((ok ? '  ok   ' : '  FAIL ') + msg + (ok ? '' : '  got ' + String(JSON.stringify(got)).slice(0, 700))); if (!ok) fails++; };
+const src = fs.readFileSync(bandP, 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;');
+const g = globalThis; g.window = g; g.location = { hash: '' }; g.setTimeout = () => 0; g.localStorage = { getItem: () => null, setItem() {} };
+g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} } };
+g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} });
+(0, eval)(src);
+const mods = g.__MODS, S = mods.songs, A = mods.arranger, ST = mods.styles.STYLES;
+g.IntervalGroove = GV;
+const song = (style, o = {}) => {
+  const sec = S.section('Jam', { bars: S.rn('I IV V I') }, o.bars || 8, o.energy || 3);
+  const s = S.normalizeSong({ title: 'x', tonic: 'C', mode: 'major', style, meter: '4/4', sections: [sec], tempo: o.tempo || ST[style].tempo, seed: 11 });
+  if (o.feel) s.feel = o.feel;
+  return s;
+};
+const arr = (s) => A.arrange(JSON.parse(JSON.stringify(s)), { only: 0, countIn: 0 });
+const on = (feel) => { g.IntervalRhythm = { on: true }; GV.setFeel(feel || null); };
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const noComp = clone(FEEL); delete noComp.comp;
+const sounding = (e) => (e.inst === 'gtr' || e.inst === 'gtr2') ? e.k === 'pluck' : e.inst === 'keys' ? e.k === 'on' : false;
+// pair each sounding guitar or keys event with and without the comping section; the arrangement is otherwise the same
+const pairs = (s, withF, withoutF) => {
+  on(withoutF); const a = arr(s).events.filter(sounding);
+  on(withF); const b = arr(s).events.filter(sounding);
+  return a.length === b.length && a.length ? a.map((e, i) => ({ e, d: b[i].t - e.t, same: b[i].inst === e.inst && b[i].k === e.k })) : null;
+};
+const stepOf = (s, t) => { const stepSec = 60 / s.tempo / ST[s.style].sub; return Math.round(t / stepSec); };
+
+// ---- pocket, against a fake straight template (Hard Rock: no swing), then the real Funk one
+{
+  const fake = clone(FEEL); fake.comp.d['rock/' + fake.comp.pick.rock.player] = { bins: 4, ms: [0, 4, -3, 5], n: [99, 99, 99, 99] };
+  const s = song('rock', { feel: 'natural' }), stepSec = 60 / s.tempo / 4, P = pairs(s, fake, (() => { const x = clone(fake); delete x.comp; return x; })());
+  const bad = [], strokes = new Map();
+  for (const p of P || []) {
+    const k = stepOf(s, p.e.t), w = [0, 0.004, -0.003, 0.005][((k % 4) + 4) % 4];
+    if (!p.same || Math.abs(p.d - w) > 1e-9) bad.push([p.e.inst, k, p.d, w]);
+    const key = p.e.inst + ':' + k; if (!strokes.has(key)) strokes.set(key, new Set()); strokes.get(key).add(Math.round(p.d * 1e9));
+  }
+  check('pocket: every Hard Rock guitar stroke starts its comping template’s offset off where it started (fake template 0, +4, -3, +5 ms)', P && P.length > 100 && bad.length === 0, { n: P && P.length, bad: bad.slice(0, 4) });
+  check('pocket: the strings of one stroke all move together (the hand’s spread inside a stroke is unchanged)', [...strokes.values()].every((x) => x.size === 1), [...strokes.entries()].filter(([, x]) => x.size > 1).slice(0, 3).map(([k, x]) => [k, [...x]]));
+  const f = song('funk', { feel: 'natural' }), FP = pairs(f, FEEL, noComp), tpl = FEEL.comp.d['funk/' + FEEL.comp.pick.funk.player];
+  const moved = (FP || []).filter((p) => Math.abs(p.d) > 1e-6), wrongWay = moved.filter((p) => { const pos = ((stepOf(f, p.e.t) % 4) + 4) % 4, x = tpl.ms[pos]; return x == null || Math.sign(x) !== Math.sign(p.d); });
+  check(`pocket: Funk’s guitar moves with its comping player (${FEEL.comp.pick.funk.player}: e ${tpl.ms[1]}, & ${tpl.ms[2]}, a ${tpl.ms[3]} ms), each stroke the way his template says`, FP && moved.length > 20 && wrongWay.length === 0 && moved.some((p) => p.e.inst === 'gtr'), { n: FP && FP.length, moved: moved.length, wrongWay: wrongWay.slice(0, 3).map((p) => [p.e.inst, stepOf(f, p.e.t), p.d]) });
+  const ns = song('neosoul', { feel: 'natural', energy: 5 }), NP = pairs(ns, FEEL, noComp), nk = (NP || []).filter((p) => p.e.inst === 'keys');
+  check('pocket: Neo-Soul’s keys stay where they were written (Chris’s blind A/B, ADR-083: drums alone won)', nk.length > 0 && nk.every((p) => Math.abs(p.d) < 1e-9), { n: nk.length, moved: nk.filter((p) => Math.abs(p.d) > 1e-9).length });
+}
+
+// ---- the cap
+{
+  const big = clone(FEEL); for (const k of Object.keys(big.comp.d)) big.comp.d[k].ms = big.comp.d[k].ms.map((x, i) => (i ? (i % 2 ? 60 : -60) : 0));
+  const nb = clone(big); delete nb.comp;
+  let worst = 0, n = 0;
+  for (const [st, bpm] of [['rock', 90], ['rock', 176], ['funk', 120], ['bossa', 140]]) {
+    const s = song(st, { feel: 'natural', tempo: bpm }), stepSec = 60 / bpm / 4;
+    for (const p of pairs(s, big, nb) || []) { worst = Math.max(worst, Math.abs(p.d) / stepSec); n++; }
+  }
+  check('the cap: a comping template asking for 60 ms moves no stroke more than a tenth of a step (Rock at 90 and 176, Funk, Bossa)', n > 100 && worst <= 0.1 + 1e-9 && worst > 0.05, worst);
+}
+
+// ---- tight, and the ear default
+{
+  const f = song('funk', { feel: 'tight' }), P = pairs(f, FEEL, noComp);
+  check('tight: a Tight bar moves no comping stroke', P && P.every((p) => Math.abs(p.d) < 1e-12), P && P.filter((p) => Math.abs(p.d) >= 1e-12).length);
+  on(FEEL);
+  const h = (st, feel) => arr(song(st, feel ? { feel } : {})).hash;
+  check('the ear: a Funk song that never set its timing plays as Tight (his A/B called its Natural sloppy)', h('funk') === h('funk', 'tight') && h('funk') !== h('funk', 'natural'), [h('funk'), h('funk', 'tight'), h('funk', 'natural')]);
+  check('the ear: a Hard Rock song that never set its timing plays as Natural (he picked it)', h('rock') === h('rock', 'natural') && h('rock') !== h('rock', 'tight'), [h('rock'), h('rock', 'natural')]);
+  const nd = (st) => { on(null); const a = h(st, 'natural'); on(FEEL); return a === h(st, 'natural'); };
+  check('the ear: Ska and Salsa have no drummer (Natural arranges the same with feel.json loaded or not)', nd('ska') && nd('salsa'), null);
+}
+
+// ---- unmeasured
+{
+  const same = (st) => { const s = song(st, { feel: 'natural' }); on(noComp); const a = arr(s).hash; on(FEEL); return a === arr(s).hash; };
+  check('unmeasured: Reggae (a drummer, no comping player) and Metal (no drummer) arrange the same with the comping section or without', same('reggae') && same('metal') && same('shuffle'), null);
+}
+
+// ---- loudness strength
+{
+  const hatsOf = (F, st = 'rock') => { on(F); return arr(song(st, { feel: 'natural' })).events.filter((e) => e.inst === 'drums'); };
+  const set = (pct) => { const x = clone(FEEL); x.pick.rock.loud = pct; return x; };
+  const full = hatsOf(set(100)), none = hatsOf(set(0)), half = hatsOf(set(50));
+  const flat = clone(FEEL); flat.d['rock/' + flat.pick.rock.natural].cymbal.vel = null; // no shape: the written accents
+  const written = hatsOf(flat);
+  const isCym = (e) => e.p === 'H' || e.p === 'O' || e.p === 'R';
+  const cymBad = none.filter((e, i) => isCym(e) && Math.abs(e.v - written[i].v) > 1e-9);
+  check('loudness: at 0% the hat and ride keep their written accents (with Natural’s own small variation, as before the template)', none.length === written.length && none.filter(isCym).length > 20 && cymBad.length === 0, cymBad.slice(0, 3).map((e) => [e.p, e.v]));
+  const mid = half.filter((e, i) => isCym(e) && Math.abs(e.v - (none[i].v + full[i].v) / 2) > 0.02);
+  check('loudness: at 50% they sit halfway between', half.length === full.length && mid.length === 0 && full.some((e, i) => isCym(e) && Math.abs(e.v - none[i].v) > 0.05), mid.slice(0, 3).map((e) => [e.p, e.v]));
+  const ks = full.filter((e, i) => !isCym(e) && (e.v !== none[i].v || e.t !== none[i].t));
+  check('loudness: kick, snare and toms never change with it, nor does any hit’s timing', ks.length === 0 && full.every((e, i) => e.t === none[i].t), ks.slice(0, 3).map((e) => [e.p, e.v]));
+}
+
+// ---- trial cap
+{
+  const tr = clone(FEEL); tr.pick.funk.cap = tr.trial.funk.cap;
+  for (const f of ['kick', 'snare', 'cymbal']) tr.d['funk/' + tr.pick.funk.natural][f].ms = tr.d['funk/' + tr.pick.funk.natural][f].ms.map((x, i) => (x == null ? null : i % 2 ? 60 : -60));
+  on(tr);
+  const s = song('funk', { feel: 'natural', tempo: 100 }), stepSec = 60 / 100 / 4;
+  s.swing = 0; // measured from the straight grid
+  let sk = 0, cy = 0;
+  for (const e of arr(s).events.filter((x) => x.inst === 'drums')) {
+    const k = Math.round(e.t / stepSec), r = Math.abs(e.t - k * stepSec) / stepSec;
+    if (e.p === 'K' || e.p === 'S' || e.p === 'X') sk = Math.max(sk, r); else if (e.p === 'H' || e.p === 'R' || e.p === 'O') cy = Math.max(cy, r);
+  }
+  check('trial cap: a pick line’s cap holds kick and snare within a twentieth of a step and leaves cymbals at a tenth', sk <= 0.05 + 1e-9 && sk > 0.04 && cy > 0.06 && cy <= 0.1 + 1e-9, { sk, cy });
+}
+
+// ---- the partner's jazz swing (slice 3, step 6)
+if (partnerP) {
+  require(path.resolve(partnerP));
+  const { Brain } = globalThis.IVPartner, jazz = ST.jazz, rock = ST.rock, shuffle = ST.shuffle;
+  g.IntervalRhythm = undefined;
+  const off = [120, 200].map((t) => Brain.swingFor('match', jazz, t, 0.62).off8), offRock = Brain.swingFor('match', rock, 120, 0.62), offSh = Brain.swingFor('match', shuffle, 96, 1);
+  g.IntervalRhythm = { on: true };
+  const on1 = [120, 200].map((t) => Brain.swingFor('match', jazz, t, 0.62).off8), want = [120, 200].map((t) => { const r = GV.swingRatio(t, 'lead'); return r / (1 + r); });
+  check('partner: with the score loaded (always, since integrate-1), the jazz soloist swings on the lead\u2019s share of the curve (about 0.62 of the beat at 120 bpm, 0.59 at 200), not 2:1', on1.every((x, i) => Math.abs(x - want[i]) < 1e-9) && on1[0] > on1[1] && off.every((x, i) => Math.abs(x - want[i]) < 1e-9), { off, on: on1, want });
+  const same = JSON.stringify(Brain.swingFor('match', rock, 120, 0.62)) === JSON.stringify(offRock) && JSON.stringify(Brain.swingFor('match', shuffle, 96, 1)) === JSON.stringify(offSh) && Brain.swingFor('hard', jazz, 120, 0.62).off8 === (g.IntervalRhythm = undefined, Brain.swingFor('hard', jazz, 120, 0.62).off8);
+  check('partner: a straight style, the shuffle (no jazz soloist) and a set swing amount are unchanged with it on', same, null);
+}
+
+g.IntervalRhythm = undefined;
+console.log(fails ? `COMP_TEMPLATE FAIL (${fails})` : 'COMP_TEMPLATE PASS');
+process.exit(fails ? 1 : 0);

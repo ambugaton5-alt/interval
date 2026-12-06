@@ -239,6 +239,7 @@ const AT_CSS = (() => {
 .iv .iv-at.iv-ln > .iv-at-layers:not(#x):not(#y):not(#z):not(#w) { order: 3; }
 .iv .iv-at.iv-ln > .iv-at-chords:not(#x):not(#y):not(#z):not(#w) { order: 4; }
 .iv .iv-at.iv-ln > .iv-at-keyrow:not(#x):not(#y):not(#z):not(#w) { order: 5; }
+.iv .iv-at.iv-ln > .iv-at-charts { order: 5; }
 .iv .iv-at.iv-ln > .iv-th:not(#x):not(#y):not(#z):not(#w) { order: 6; margin: 10px 0 0; padding-top: 12px; border-top: 1px solid var(--iv-rule); }
 .iv .iv-at.iv-ln > .iv-ln-card:not(#x):not(#y):not(#z):not(#w) { order: 7; }
 .iv .iv-at.iv-ln > .iv-handoff:not(#x):not(#y):not(#z):not(#w) { order: 8; }
@@ -339,6 +340,26 @@ const AT_CSS = (() => {
 .iv-at-shape small.is-due { color: var(--iv-accent); font-weight: 650; }
 .iv-at-shape.is-locked { opacity: .5; border-style: dashed; }
 .iv-at-fig .iv-fig-actions .iv-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+/* the grip as a chord chart (atChart): the Neck's Grips row and Practice's CAGED connections draw the same one */
+.iv .iv-at-chart { display: block; overflow: visible; flex: none; }
+.iv .iv-at-chart .c-fret, .iv .iv-at-chart .c-str { stroke: var(--iv-ink-2); stroke-width: 1; }
+.iv .iv-at-chart .c-fret { stroke-opacity: .55; }
+.iv .iv-at-chart .c-nut { stroke: var(--iv-ink); stroke-width: 4; stroke-linecap: round; }
+.iv .iv-at-chart .c-root { fill: var(--udf-tonic, var(--iv-accent)); }
+.iv .iv-at-chart .c-dot { stroke: rgba(0,0,0,.16); stroke-width: 1; }
+.iv .iv-at-chart .c-lab { fill: #fff; font: 650 9px var(--iv-sans); }
+.iv .iv-at-chart .c-lab.is-s { font-size: 7.5px; }
+.iv[data-theme=dark] .iv-at-chart .c-dot + .c-lab { fill: #15130f; }
+.iv .iv-at-chart .c-o { fill: none; stroke-width: 1.6; }
+.iv .iv-at-chart .c-o.is-r { stroke: var(--udf-tonic, var(--iv-accent)); }
+.iv .iv-at-chart .c-x, .iv .iv-at-chart .c-fr, .iv .iv-at-chart .c-tone { fill: var(--iv-ink-2); font: 500 10px var(--iv-sans); }
+.iv .iv-at-chart .c-tone.is-r { fill: var(--udf-tonic, var(--iv-accent)); font-weight: 700; }
+.iv .iv-at-chart .c-name { font: 650 11.5px var(--iv-sans); }
+.iv .iv-at-chart .c-ring { fill: none; stroke: var(--iv-ink); stroke-width: 2; }
+.iv-at .iv-at-charts { display: flex; gap: 4px 10px; overflow-x: auto; scrollbar-width: none; margin: 2px 0 0; padding: 0 0 2px; }
+.iv-at .iv-at-charts > button { flex: none; padding: 6px 4px 2px; border: 1px solid transparent; border-radius: 10px; background: none; cursor: pointer; color: inherit; }
+.iv-at .iv-at-charts > button:hover, .iv-at .iv-at-charts > button:focus-visible { border-color: var(--iv-line); background: var(--iv-surface); }
+.iv-at .iv-ln-sw.is-oct { width: 20px; height: 0; border-radius: 0; background: none; box-shadow: none; border-top: 2.5px dashed var(--udf-ink, var(--iv-ink)); }
 `;
 })();
 function atStyle() {
@@ -774,6 +795,9 @@ function atGrips(A, res) {
   let pick = atForms(m, ch).filter((f) => f.positions.every((p) => shown.has(pid(p))));
   if (cur) pick = pick.filter((f) => inside(cur, f));
   pick.forEach((f, k) => sc.links.push({ id: `grip${k}`, kind: 'grip', tone: 'on', points: f.positions.slice().sort((a, b) => a.s - b.s).map((p) => ({ s: p.s, f: p.f })) }));
+  // practice-3: each grip's roots joined root to root, dashed, as CAGED connections draws them (the octave shape)
+  pick.forEach((f, k) => { const rs = f.positions.filter((p) => p.role === 'R').map((p) => ({ s: p.s, f: p.f, midi: T.midiAt(m.tun, p.s, p.f) })).sort((a, b) => a.midi - b.midi);
+    for (let j = 0; j + 1 < rs.length; j++) if (rs[j + 1].midi - rs[j].midi === 12) sc.links.push({ id: `goct${k}-${j}`, kind: 'octave', points: [rs[j], rs[j + 1]].map((p) => ({ s: p.s, f: p.f })) }); });
   const gripIds = new Set(pick.flatMap((f) => f.positions.map(pid)));
   sc.notes.forEach((t) => {
     if (!pcs.has(mod(T.midiAt(m.tun, t.s, t.f), 12))) t.dim = true;
@@ -810,7 +834,7 @@ function atKey(A, res) {
   if (cur && res.doors) L.push({ k: 'ring', text: 'Door to the next box' });
   if (cur && res.reach) L.push({ k: 'lane', text: 'Reach' });
   if (res.routes) L.push({ k: 'route', text: 'Route' });
-  if (A.grips && res.forms && res.forms.length) L.push({ k: 'grip', text: `${ch.symbol} chord shape` });
+  if (A.grips && res.forms && res.forms.length) L.push({ k: 'grip', text: `${ch.symbol} chord shape` }); if (A.grips && res.forms && res.forms.some((f) => f.positions.filter((p) => p.role === 'R').length > 1)) L.push({ k: 'oct', text: 'Root to root: an octave' });
   if (res.same) { L.push({ k: 'unison', text: `Same pitch, ${res.same.name}` }); if (res.same.oct) L.push({ k: 'octave', text: `${res.same.letter} in another octave` }); }
   res.legend = L;
 }
@@ -1553,6 +1577,12 @@ function atlasTool(api) {
     const keyrow = l('div', { class: 'iv-at-keyrow' }, atLegend(st.sheet
       ? marksOnly.concat([A.sys === 'nps' ? null : { k: 'lane', text: 'Reach, one fret outside the frame' }, st.mode === 'join' ? { k: 'pill', text: `In both ${units}` } : A.sys === 'nps' ? null : { k: 'tiles', text: `Tinted frets: the ${unit} beside it holds them too` }, st.mode === 'stack' && A.sys !== 'nps' ? { k: 'dash', text: `Dashed: the ${units} either side` } : null].filter(Boolean))
       : res.legend), resetBtn);
+    // practice-3: the grips as chord charts under the neck, one for each CAGED shape in view, lowest first; tap one to hear it
+    const lh = api.context.get().hand === 'left', seenF = new Set();
+    const charts = !st.sheet && A.grips && A.ch && res.forms && res.forms.length ? l('div', { class: 'iv-at-charts', role: 'group', 'aria-label': `${A.ch.symbol} grips` },
+      res.forms.filter((f) => !seenF.has(f.form) && seenF.add(f.form)).map((f) => { const b = l('button', { type: 'button', 'data-k': `at-chart-${f.form}`, title: `Hear the ${f.form} shape`,
+        onclick: () => { halt(); hear(api, { id: 'chord', label: `${A.ch.symbol}, ${f.form} shape`, events: f.positions.slice().sort((a, c) => a.s - c.s).map((p, k) => ({ beat: k * 0.07, dur: 2.6, midi: T.midiAt(m.tun, p.s, p.f), pos: { s: p.s, f: p.f } })) }, nk, { bpm: 90, label: `${A.ch.symbol}, ${f.form} shape`, owner: 'Shapes' }); } });
+        b.innerHTML = atChart(Object.assign({ n: m.tun.n }, f), { left: lh, lab: (p) => (A.labels === 'notes' ? T.spName(T.spellPc(m.key, mod(T.midiAt(m.tun, p.s, p.f), 12))) : p.role) }); return b; })) : null;
     // ---- under the fold: the question this page answers, then the box in words and how it joins its neighbours
     const head = TH({ k: 'at-th', kicker: `Neck · ${keyText(m)}`,
       title: st.sheet ? (st.mode === 'join' ? `How do the ${units} join?` : st.mode === 'stack' ? `Where does each ${unit} sit?` : `What does each ${unit} look like?`) : cur ? `How does my hand play the ${atBoxName(cur)}?` : 'Where does the scale live?',
@@ -1608,7 +1638,7 @@ function atlasTool(api) {
     }
     const scr = nk.host.querySelector('.udf-scroller'), keepX = scr ? scr.scrollLeft : null;
     nk.host.querySelectorAll('.iv-at-hearbtn').forEach((x) => x.remove());
-    be(el, bar, nk.host, layers, chordRow, keyrow, head, card, handoff);
+    be(el, bar, nk.host, layers, chordRow, keyrow, charts, head, card, handoff);
     placeHear();
     if (keepX != null && scr.scrollLeft !== keepX) scr.scrollLeft = keepX;
     if (!hold) autoUntil = performance.now() + 900;
@@ -1751,6 +1781,66 @@ function atAlongData(api, q = {}) {
     shapes: A.shapes.map((x) => ({ fam: x.fam, short: x.short, from: x.fg.frame.from, span: atSpan(x.fg), notes: x.fg.notes.map(pt), up: atUp(m, x.fg).filter(Boolean).map(pt) })),
     role: (midi) => atRole(m, midi, null), deg: (midi) => { const x = m.key.byPc.get(mod(midi, 12)); return x ? { label: x.label, family: x.family } : null; },
     name: (midi) => T.spName(T.spellPc(m.key, mod(midi, 12))), setSys: (v) => { d.sys = v; Store.save(); },
+  };
+}
+// ---------------------------------------------------------------- the grip as a chord chart (practice-3, 6 Dec 2026)
+// One drawing for a CAGED grip wherever it is shown (the Neck's Grips, Practice's CAGED connections), the way chord
+// books print it and the house rule allows (only chord charts stand upright): strings upright, low string on the left
+// (mirrored for a left-handed player), the nut or the first fret's number, x over a string not played, o over an open
+// one (red when it is the root). The root is the neck's red square; the other notes take the shape's colour, as its
+// tile and letter do on the neck. Under the strings, what each one sounds (R 3 5, or the notes), then the shape's name.
+// f: { form, positions: [{ s, f, role }], n }; o: { lab(p) -> text on a note, left, w, ring: [{ s, f }] ringed (a door) }.
+function atChart(f, o = {}) {
+  const n = f.n || 6, ps = f.positions, fr = ps.map((p) => p.f).filter((x) => x > 0), lo = fr.length ? Math.min(...fr) : 1, top = lo <= 2 ? 1 : lo;
+  const rows = Math.max(4, (fr.length ? Math.max(...fr) : 1) - top + 1), W = o.w || 116, gx = 24, sw = (W - gx - 10) / (n - 1), gy = 20, fh = 20, by = gy + rows * fh;
+  const X = (s) => gx + (o.left ? n - 1 - s : s) * sw, Y = (fret) => gy + (fret - top + 0.5) * fh, r = Math.min(7.5, sw * 0.43), col = `var(--bx-${f.form})`;
+  const lab = o.lab || ((p) => p.role), t = (x, y, c, v, st = '') => `<text x="${x}" y="${y}" class="${c}" text-anchor="middle"${st}>${v}</text>`;
+  let g = top === 1 ? `<line x1="${X(0)}" y1="${gy}" x2="${X(n - 1)}" y2="${gy}" class="c-nut"/>` : `<text x="${gx - 11}" y="${Y(top) + 4}" class="c-fr" text-anchor="end">${top}fr</text>`;
+  for (let k = 0; k <= rows; k++) g += `<line x1="${X(0)}" y1="${gy + k * fh}" x2="${X(n - 1)}" y2="${gy + k * fh}" class="c-fret"/>`;
+  for (let s = 0; s < n; s++) {
+    const p = ps.find((q) => q.s === s), x = X(s);
+    g += `<line x1="${x}" y1="${gy}" x2="${x}" y2="${by}" class="c-str" style="stroke-width:${(1.6 - s * 0.16).toFixed(2)}"/>`;
+    if (!p) g += t(x, gy - 6, 'c-x', '×');
+    else { if (!p.f) g += `<circle cx="${x}" cy="${gy - 9}" r="4" class="c-o${p.role === 'R' ? ' is-r' : ''}"${p.role === 'R' ? '' : ` style="stroke:${col}"`}/>`; g += t(x, by + 13, `c-tone${p.role === 'R' ? ' is-r' : ''}`, lab(p)); }
+  }
+  for (const p of ps) {
+    if (!p.f) continue;
+    const x = X(p.s), y = Y(p.f), v = lab(p);
+    g += p.role === 'R' ? `<rect x="${x - r + 0.5}" y="${y - r + 0.5}" width="${2 * r - 1}" height="${2 * r - 1}" rx="2.5" class="c-root"/>` : `<circle cx="${x}" cy="${y}" r="${r}" class="c-dot" style="fill:${col}"/>`;
+    g += t(x, y + 3.3, `c-lab${v.length > 1 ? ' is-s' : ''}`, v);
+    if (o.ring && o.ring.some((q) => q.s === p.s && q.f === p.f)) g += `<circle cx="${x}" cy="${y}" r="${r + 3}" class="c-ring"/>`;
+  }
+  const H = by + 36;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${f.form} shape: ${ps.slice().sort((a, b) => a.s - b.s).map((p) => `${lab(p)} at ${p.f ? `fret ${p.f}` : 'open'}`).join(', ')}" class="iv-at-chart">${g}${t(W / 2 + 7, H - 4, 'c-name', `${f.form} shape`, ` style="fill:${col}"`)}</svg>`;
+}
+// ---------------------------------------------------------------- CAGED connections' data (practice next v1, phase 2)
+// The key's chord in its five CAGED shapes up the neck, the scale boxes hung on them, and any chord's forms, for
+// Practice's CAGED connections (practice.js, Cag). Its board borrows the Neck's look: atStyle() puts the box colours
+// (--bx-C ... --bx-D, the tile, hull and ribbon tones) on the page. Minor keys use the minor chord's own five forms on
+// the minor tonic, as the Neck's boxes do (the textbook way, and the one the hand plays over a minor chord).
+function atCagedData(api, q = {}) {
+  atStyle();
+  const m = model(api, {}, q.tonic ? { tonic: q.tonic, scale: q.scale || 'major' } : null);
+  if (!m.atlas || !m.atlas.supported) return null;
+  const qual = m.key.scale.quality === 'min' ? 'min' : 'maj';
+  const at = (p) => T.midiAt(m.tun, p.s, p.f);
+  const forms = (pc, qq) => {
+    let one = [];
+    try { one = FG.cagedForms(m, pc, qq); } catch (e) {}
+    const all = one.concat(one.map((f) => Object.assign({}, f, { positions: f.positions.map((p) => Object.assign({}, p, { f: p.f + 12 })), frame: { from: f.frame.from + 12, to: f.frame.to + 12 }, rootFret: f.rootFret + 12 })));
+    const seen = new Set();
+    return all.filter((f) => f.frame.to <= Math.min(m.tun.frets, 17) && f.positions.every((p) => p.f >= T.lowFret(m.tun, p.s)))
+      .filter((f) => { const k = f.positions.map(pid).sort().join(); if (seen.has(k)) return false; seen.add(k); return true; })
+      .sort((a, b) => a.frame.from - b.frame.from)
+      .map((f) => ({ form: f.form, frame: f.frame, rootString: f.rootString, positions: f.positions.map((p) => ({ s: p.s, f: p.f, midi: at(p), role: p.role })) }));
+  };
+  const boxes = atShapes(m, 'caged').map((x) => ({ fam: x.fam, from: x.fg.frame.from, to: x.fg.frame.to, notes: x.fg.notes.map((n) => ({ s: n.s, f: n.f, midi: n.midi, finger: n.finger })) }));
+  return {
+    key: keyText(m), tonicPc: m.key.tpc, minor: qual === 'min', qual, strings: m.tun.n, frets: m.tun.frets,
+    chord: `${T.spName(T.spellPc(m.key, m.key.tpc))}${qual === 'min' ? 'm' : ''}`,
+    home: forms(m.key.tpc, qual), boxes, forms,
+    role: (midi) => atRole(m, midi, null), deg: (midi) => { const x = m.key.byPc.get(mod(midi, 12)); return x ? { label: x.label, family: x.family } : null; },
+    name: (midi) => T.spName(T.spellPc(m.key, mod(midi, 12))), colours: AT_BOX,
   };
 }
 const AT = { session: null };
@@ -1948,6 +2038,7 @@ function atSummary(api) {
       route,
       stop(api) { stop(api); if (PR.jam) endJam(api, true); },
       along: atAlongData,
+      caged: atCagedData, chart: atChart, legend: atLegend,
       title: (id) => { const m = /^lens\.([A-Z]\d\d)/.exec(id || ''); const x = m && (EX.byId[m[1]] || C.program(m[1])); return x ? x.title : null; },
       IL,
     };

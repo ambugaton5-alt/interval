@@ -1,20 +1,14 @@
 /* Interval · rhythm engine v1 (5 Dec 2026): the switch, the pulse and the chip. Canon: dev/design/RHYTHM.md.
    Plan: "Interval Rhythm Engine — Research and Development Plan" (Chris, 5 Dec 2026): one clock, one score, many lenses.
-   Off by default and invisible off (no fetch, no element, the click still the synthesized tick). Settings › Rhythm
-   turns it on for this device (localStorage interval.rhythm = on; ?rhythm=on or ?rhythm=off does the same and is
-   remembered). On: a pulse chip sits in the bar beside the key chip, the click speaks in a recorded voice, and the
-   chip opens the metronome (pulse.js, loaded on first use with the score, groove.js).
+   Always on since integrate-1 (6 Dec 2026; Chris: "without having the settings option to select them"): a pulse chip
+   sits in the bar beside the key chip, the click speaks in a recorded voice, and the chip opens the metronome (pulse.js,
+   loaded on first use with the score, groove.js).
    The pulse is app-wide context like the key: interval.pulse.v1 holds the player's own tempo, metre and click. A
    song or preset that is playing keeps its own tempo; the chip shows it and changes it while it plays, and the
    player's own tempo is back when it stops. */
 (() => {
-  let on = false;
-  try {
-    const q = new URLSearchParams(location.search).get('rhythm');
-    if (q === 'on') localStorage.setItem('interval.rhythm', 'on');
-    if (q === 'off') localStorage.removeItem('interval.rhythm');
-    on = localStorage.getItem('interval.rhythm') === 'on';
-  } catch (e) {}
+  const on = true;
+  try { localStorage.removeItem('interval.rhythm'); } catch (e) {} // the old switch's record
   const KEY = 'interval.pulse.v1';
   const DEF = { bpm: 90, meter: '4/4', groups: null, accents: null, sub: 1, voice: 'W', vol: 0.7, thin: { kind: 'none' }, trainer: null, haptic: false, view: 'rail' };
   let pulse = { ...DEF };
@@ -33,7 +27,6 @@
   const songPlaying = () => { try { const B = window.IntervalBand, t = B && B.transport; return B && B.playing && t && t.song && !(t.opts && t.opts.plan) ? t.song : null; } catch (e) { return null; } };
   window.IntervalRhythm = {
     on,
-    set(v) { try { v ? localStorage.setItem('interval.rhythm', 'on') : localStorage.removeItem('interval.rhythm'); } catch (e) {} location.reload(); },
     get pulse() { return pulse; },
     setPulse(patch) { pulse = { ...pulse, ...patch }; try { localStorage.setItem(KEY, JSON.stringify(pulse)); } catch (e) {} emit(); },
     subscribe(f) { subs.add(f); return () => subs.delete(f); },
@@ -52,12 +45,15 @@
     load: () => script('groove.js?v=@@HASH:groove.js@@', 'IntervalGroove').then(() => script('pulse.js?v=@@HASH:pulse.js@@', 'IntervalPulse')),
     open: (o) => window.IntervalRhythm.load().then((P) => P.open(o)).catch((e) => console.warn('Interval: the metronome did not load', e)),
   };
-  if (!on) return;
   document.documentElement.dataset.rhythm = 'on';
-  // rhythm slice 1: the band drummer's measured feel (feel.json, Groove MIDI Dataset) loads with the score as the page
-  // starts, so both are here before the band's first arrangement; until feel.json is there Natural plays as Tight.
-  window.IntervalRhythm.feelReady = Promise.all([window.IntervalRhythm.score(), fetch('feel.json?v=@@HASH:feel.json@@').then((r) => (r.ok ? r.json() : null))])
-    .then(([G, j]) => G.setFeel(j)).catch(() => null);
+  // rhythm slice 1: the band drummer's measured feel (feel.json, Groove MIDI Dataset) loads with the score. integrate-1
+  // (6 Dec 2026): on the first tap or key, as stand.js does, so the first paint carries neither (72 KB); a first tap is
+  // almost never Play, and until both are here Natural plays as Tight.
+  let fed = null;
+  const feed = () => fed || (fed = window.IntervalRhythm.feelReady = Promise.all([window.IntervalRhythm.score(), fetch('feel.json?v=@@HASH:feel.json@@').then((r) => (r.ok ? r.json() : null))])
+    .then(([G, j]) => G.setFeel(j)).catch(() => null));
+  const first = () => { removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true); feed(); };
+  addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
   // the chip: tempo and metre, in the bar beside the key, reachable from every place
   const chip = () => {
     const b = document.createElement('button');

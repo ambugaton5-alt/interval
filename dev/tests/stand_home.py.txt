@@ -1,11 +1,11 @@
 """The Stand as home (stand home v1, 5 Dec 2026; canon dev/design/STAND.md, "The Stand as the hub").
 Chris: "implementing an expertly and well researched music stand system design as the central hub of the app", and yes
-to all three decisions (the Stand first of five places; This week; the pencil). Behind a switch, off by default.
+to all three decisions (the Stand first of five places; This week; the pencil). The only home since integrate-1
+(6 Dec 2026): no switch in Settings.
 
-  1. off (the default): four places, the app opens on the Fretboard, the mark goes there, Settings shows Home at
-     Four places, and Find still holds the Stand;
-  2. ?stand=on: five places with the Stand first, the app opens on it, the mark goes to it, and the switch is
-     remembered without the query;
+  1. a fresh device: five places with the Stand first, the app opens on it, the mark goes to it, Settings has no Home,
+     and an old ?stand=off address changes nothing;
+  2. (folded into 1);
   3. the page: the sheet on the stand, Today's set, the pencil, the pins, the clip-ons, the week and the fact card,
      with one primary action;
   4. Pick up where you left off opens the last thing played in the key it was played in, and says so with the
@@ -37,22 +37,17 @@ with sync_playwright() as p:
     def ctx(init="", w=390, h=844):
         c = b.new_context(viewport={"width": w, "height": h}, is_mobile=w < 900, has_touch=w < 900)
         c.route("**/*", H.router(app)); c.add_init_script(H.NO_TOUR + init); return c
-    # 1. off
-    c = ctx(); page = c.new_page(); page.goto(H.BASE + "index.html", wait_until="load"); page.wait_for_timeout(2500)
+    # 1. the only home
+    c = ctx("try{localStorage.setItem('interval.standhome','on')}catch(e){}"); page = c.new_page(); page.goto(H.BASE + "index.html?stand=off", wait_until="load"); page.wait_for_timeout(2500)
     s = page.evaluate(PLACE)
-    check("off: four places, the app opens on the Fretboard, the mark goes there", s["nav"] == ["nav-fretboard", "nav-library", "nav-practice", "nav-jam"] and s["place"] == "fretboard" and s["brand"] == "#/fretboard" and not s["home"], s)
+    check("a fresh device: five places with the Stand first, the app opens on it, the mark goes to it, ?stand=off changes nothing", s["nav"][:1] == ["nav-stand"] and len(s["nav"]) == 5 and s["place"] == "stand" and s["brand"] == "#/stand" and s["home"] == "on" and page.evaluate("localStorage.getItem('interval.standhome')") is None, s)
     page.evaluate("()=>interval.api.openSettings()"); page.wait_for_timeout(700)
-    v = page.evaluate("()=>{ const g=document.querySelector('[role=radiogroup][aria-label=Home]'); const on=g&&g.querySelector('[aria-checked=true]'); return on?on.textContent.trim():null; }")
-    check("off: Settings shows Home at Four places", v == "Four places", v)
+    check("Settings has no Home switch", page.evaluate("!document.querySelector('[role=radiogroup][aria-label=Home]') && !document.querySelector('[data-k^=set-standhome]') && !!document.querySelector('[data-k^=set-terms]')"))
     c.close()
     # 2-6. on
     init = "try{ if(!sessionStorage.getItem('seeded')){ sessionStorage.setItem('seeded','1'); localStorage.setItem('interval.stand.v1', %s); } }catch(e){}" % json.dumps(json.dumps(SEED))
     c = ctx(init); page = c.new_page(); errs = []; page.on("pageerror", lambda e: errs.append(str(e)[:200]))
-    page.goto(H.BASE + "index.html?stand=on", wait_until="load"); page.wait_for_timeout(3000)
-    s = page.evaluate(PLACE)
-    check("on: five places with the Stand first, the app opens on it, the mark goes to it", s["nav"][:1] == ["nav-stand"] and len(s["nav"]) == 5 and s["place"] == "stand" and s["brand"] == "#/stand" and s["home"] == "on", s)
     page.goto(H.BASE + "index.html", wait_until="load"); page.wait_for_timeout(3000)
-    s = page.evaluate(PLACE); check("on: the switch is remembered without the query", s["place"] == "stand" and s["home"] == "on", s)
     z = page.evaluate("""()=>{ const h=document.querySelector('.iv-place-stand .iv-sth'); const q=(s)=>!!h.querySelector(s);
       return {now:q('.iv-sth-now'), set:q('.iv-sth-sec.is-set'), pencil:q('.iv-sth-sec.is-pencil'), pins:q('.iv-sth-sec.is-pins'), clips:q('.iv-sth-sec.is-clips'), week:q('.iv-sth-sec.is-week'), fact:q('.iv-st-card'),
         primary:[...h.querySelectorAll('.is-primary')].map(e=>e.dataset.k), title:h.querySelector('.iv-sth-now .iv-h')?.textContent}; }""")
@@ -91,7 +86,7 @@ with sync_playwright() as p:
     check("no script error", not errs, errs)
     c.close()
     # 7b. desktop columns
-    c = ctx(init, 1440, 900); page = c.new_page(); page.goto(H.BASE + "index.html?stand=on", wait_until="load"); page.wait_for_timeout(3000)
+    c = ctx(init, 1440, 900); page = c.new_page(); page.goto(H.BASE + "index.html", wait_until="load"); page.wait_for_timeout(3000)
     g = page.evaluate("()=>{ const R=s=>{const e=document.querySelector(s); if(!e) return null; const r=e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.top)]}; return {pins:R('.iv-sth-sec.is-pins'), now:R('.iv-sth-now'), clips:R('.iv-sth-sec.is-clips')}; }")
     check("desktop: the pins left of the sheet, the clip-ons right of it, side by side", g["pins"] and g["now"] and g["clips"] and g["pins"][1] <= g["now"][0] and g["now"][1] <= g["clips"][0], g)
     c.close()

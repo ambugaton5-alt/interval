@@ -6,10 +6,10 @@ and the research below. This file supersedes any older note about tabs, sub-tabs
 ## The rules
 
 1. **Four places, never more**: Fretboard · Library · Practice · Jam. The header holds the key chip, the tuner, Find
-   and Settings. Nothing else earns a permanent slot. The Stand (STAND.md, 1 Dec 2026: pins and a fact card) is not a
-   place: it opens at the top of Find, and Practice and the Library show their own pins as a strip.
-   *Amended in preview (stand home v1, 5 Dec 2026, STAND.md):* with Settings › Home at Stand, the Stand is a fifth
-   place, first, and the app opens on it. The four keep their order after it.
+   and Settings. Nothing else earns a permanent slot. *Amended (stand home v1, 5 Dec 2026; the only home since
+   integrate-1, 6 Dec 2026, ADR-084):* the Stand (STAND.md) is a fifth place, first, and the app opens on it; the four
+   keep their order after it. Find no longer holds the Stand; Practice and the Library show their own pins as a strip,
+   whose Stand key opens the Stand.
 2. **One row of tabs per screen.** Fretboard has five tabs: **Neck · Boxes · Chords · Intervals · Keys** (Boxes
    since the Fretboard Explorer audit, 1 Dec 2026: the box sheet, `NECK.md` v5). A view that used to be
    a sub-tab is reached from the neck toolbar (below) or from a link, and keeps its tab highlighted. Keys is the one
@@ -198,6 +198,24 @@ between the third and the fifth). Quarters to sixteenths, 40 to 200 bpm; This bo
 CAGED or 3 per string (shared with Shape memory). The due note is ringed; a card lights only when it sounds. Ungraded:
 a round counts as played. The levels after it moved up one; records (`mem.v` 2, read the same way by the home),
 `PX3_OLD`, `PX3_READ`, the readings' links and cards, the terms and the Neck's links moved with them.
+
+### CAGED connections (practice next v1, phase 2, 6 Dec 2026)
+
+Its own exercise under Scales & arpeggios (Chris, 6 Dec: "It should be its own Exercise"); plan
+https://claude.ai/artifact/KSoddyzCoDMKPKmtdWy5CZ. One chord in five places, then the scale hung on each, then the doors
+between them. Six levels: **Five places** (the key's chord in all five shapes up the neck, strummed then picked low to
+high; Listen can hear it), **Roots** (only the roots lit: name the shape), **Grow the scale** (one shape: the grip, its
+chord tones, the pentatonic, the whole scale, each with the click), **The join** (two neighbours: tap a note they share),
+**Name it anywhere** (any chord, any key: name the grip's shape), **One area** (a four-chord loop inside four frets:
+name each shape, then play the loop, once with the grips and once with only the click). A minor key plays the minor
+chord's own five forms on the minor tonic, as the Neck's boxes do; its loop is i–VI–III–VII.
+
+The drawings are the Neck's: the five shapes as tiles in their colours (`--bx-C` ... `--bx-D`) with their letters
+above the neck, the root a red square, the shape's notes in its colour, root to root dashed (the octave shape), the
+neighbours' roots ringed; under the neck the grip as an upright chord chart (`atChart`, one drawing for every grip in
+the app; the house rule lets only chord charts stand) and a key in the Neck's marks (`atLegend`). A join, answered,
+shows both grips with the door ringed on each. The Neck's Grips show the same charts in a row under the neck (tap to
+hear) and join each grip's roots the same way.
 
 ### Triads (practice next v1, 6 Dec 2026)
 

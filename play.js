@@ -928,11 +928,10 @@ window.IVPX = function (h) {
   const STRUM_BY = Object.fromEntries(STRUM_PRESETS.map((p) => [p.id, p]));
   const COUNT = { 8: ['1', '&', '2', '&', '3', '&', '4', '&'], 12: ['1', 'trip', 'let', '2', 'trip', 'let', '3', 'trip', 'let', '4', 'trip', 'let'], 16: ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a'] };
   const SAY = { '&': 'and', e: 'e', a: 'a', trip: 'trip', let: 'let' };
-  // rhythm engine v1 (phase 4): with the engine on, Strum along also strums in triplets (a shuffle, a 12/8 feel). How a
+  // rhythm engine v1 (phase 4): Strum along also strums in triplets (a shuffle, a 12/8 feel). How a
   // stroke spreads across the strings is the hand's (the hand v1, ADR-047), for every pattern
-  const RHY = () => { try { return !!(window.IntervalRhythm && window.IntervalRhythm.on); } catch { return false; } };
-  const GRIDS = () => (RHY() ? [8, 12, 16] : [8, 16]);
-  if (RHY()) {
+  const GRIDS = () => [8, 12, 16];
+  {
     const at = STRUM_PRESETS.findIndex((p) => p.id === 'custom');
     STRUM_PRESETS.splice(at, 0,
       { id: 'shuffle', name: 'Shuffle', grid: 12, cells: 'd.ud.ud.ud.u', blurb: 'Down on the beat, up on the “let”: eighths swung into triplets, the blues and rock-and-roll shuffle. The hand still swings through the “trip”.' },
@@ -1675,7 +1674,7 @@ window.IVPX = function (h) {
     const out = [`${g.held} of ${g.of} beats within 50 ms.`];
     if (lv.off && g.silent != null) out.push(`In the silence you averaged ${msw(g.silent)};`, g.back != null ? `when the click came back you were ${msw(g.back)}.` : 'you weren’t playing when it came back.');
     else if (g.lean != null) out.push(`On average you were ${msw(g.lean)}.`);
-    if (RHY() && g.steady != null) out.push(`Steadiness ±${Math.round(g.steady * 1000)} ms${g.steady < 0.012 ? ': very steady' : g.steady < 0.025 ? ': steady' : g.steady < 0.045 ? ': a little loose' : ': loose'}.`);
+    if (g.steady != null) out.push(`Steadiness ±${Math.round(g.steady * 1000)} ms${g.steady < 0.012 ? ': very steady' : g.steady < 0.025 ? ': steady' : g.steady < 0.045 ? ': a little loose' : ': loose'}.`);
     if (g.extra > 2) out.push(`${g.extra} taps fell between beats.`);
     return out.join(' ');
   }

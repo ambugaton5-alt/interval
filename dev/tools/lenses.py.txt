@@ -8,8 +8,11 @@ Edit the sources, then build; never edit lenses.js itself.
 Neck first v1 (30 Nov 2026): the Fretboard opens on the Neck, which needs lenses.js before it can draw, so the file
 ships through esbuild --minify (neck first v2: local names are shortened too; the bundle is one function, so nothing
 outside can see them, and property names are untouched; 377 KB -> 254 KB. v1 kept names: --minify-whitespace, 283 KB).
+practice-3 (6 Dec 2026): the lenses' stylesheets (atlas.js AT_CSS, engine/content.js CSS) keep their notes as CSS
+comments, which esbuild leaves alone inside a string; the minified build drops them and the spaces CSS does not need
+(lean_css: about 6 KB before the first tap on the Fretboard). --readable keeps them.
 dev/src/lenses/ is the readable copy."""
-import os, subprocess, sys
+import json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, "dev", "src", "lenses")
 OUT = os.path.join(ROOT, "lenses.js")
@@ -23,7 +26,30 @@ def bundle():
         parts.append(f"// ---- {p}\n" + open(os.path.join(SRC, p), encoding="utf-8").read())
     return "".join(parts)
 
+def _lean(css):
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    # the spaces CSS does not need: around { } > , after ; and :, a ; before } (a space before : is a descendant, kept)
+    for a_, b_ in ((r"[ \t]*\{[ \t]*", "{"), (r";?[ \t]*\}", "}"), (r"([;:,])[ \t]+", r"\1"), (r"[ \t]*([>,])[ \t]*", r"\1"), (r"\n[ \t]+", "\n"), (r"\n+", "\n")):
+        css = re.sub(a_, b_, css)
+    return css
+
+def lean_css(text):
+    """The lenses' two stylesheets, lean: AT_CSS (atlas.js, from 'const AT_CSS = (() => {' to the '})();' that closes
+    it: a template string and the loop that writes the box colours, all safe to squeeze) and the lens views' CSS
+    (engine/content.js, the string after 'const CSS = ')."""
+    a = text.find("const AT_CSS = (() => {")
+    if a >= 0:
+        b = text.index("\n})();", a)
+        text = text[:a] + _lean(text[a:b]) + text[b:]
+    a = text.find("const CSS = \"")
+    if a >= 0:
+        j = a + len("const CSS = ")
+        val, n = json.JSONDecoder().raw_decode(text[j:])
+        text = text[:j] + json.dumps(_lean(val), ensure_ascii=False) + text[j + n:]
+    return text
+
 def minify(text):
+    text = lean_css(text)
     r = subprocess.run([ESBUILD, "--loader=js", "--minify", "--charset=utf8"], input=text.encode(), capture_output=True)
     if r.returncode:
         raise SystemExit(f"esbuild failed:\n{r.stderr.decode()[:2000]}")
