@@ -14,10 +14,10 @@
 /* pc-uke-2 (Chris's pick C, 6 Dec 2026): the rest of the scale behind a chord is a small named paper chip, its letter
    in grey ink: a step below a card in size, fill and ink, so it reads after the chord and never as a fret marker */
 .mk-sym.is-passing .mk-shape{fill:color-mix(in srgb,var(--udf-ink3,var(--c-ink-3)) 10%,var(--udf-surface,var(--c-surface)));stroke:var(--udf-ink3,var(--c-ink-3));stroke-opacity:.6;stroke-width:1}
-.iv .udf-board .udf-n.k-ghost.is-mini:not(.is-sounding):not(#a):not(#b):not(#c) > .udf-n-shape{fill:color-mix(in srgb,var(--udf-ink3) 10%,var(--udf-board));fill-opacity:1;stroke:color-mix(in srgb,var(--udf-ink3) 60%,transparent);stroke-width:1px;stroke-dasharray:none;transform:none;filter:none}
-.iv .udf-board .udf-n.k-ghost.is-mini.s-sq:not(.is-sounding):not(#a):not(#b):not(#c) > .udf-n-shape{stroke:var(--udf-tonic)}
-.iv .udf-board .udf-n.k-ghost.is-mini:not(#a):not(#b):not(#c) .udf-n-label{fill:var(--udf-ink2);fill-opacity:1;font-weight:600}
-.iv .udf-board .udf-n.k-ghost.is-mini.s-sq:not(#a):not(#b):not(#c) .udf-n-label{fill:var(--udf-tonic)}
+.iv .udf-board .udf-n.k-ghost.is-mini:not(.is-sounding) > .udf-n-shape{fill:color-mix(in srgb,var(--udf-ink3) 10%,var(--udf-board));fill-opacity:1;stroke:color-mix(in srgb,var(--udf-ink3) 60%,transparent);stroke-width:1px;stroke-dasharray:none;transform:none;filter:none}
+.iv .udf-board .udf-n.k-ghost.is-mini.s-sq:not(.is-sounding) > .udf-n-shape{stroke:var(--udf-tonic)}
+.iv .udf-board .udf-n.k-ghost.is-mini .udf-n-label{fill:var(--udf-ink2);fill-opacity:1;font-weight:600}
+.iv .udf-board .udf-n.k-ghost.is-mini.s-sq .udf-n-label{fill:var(--udf-tonic)}
 .mk-sym .mk-ring{fill:none;stroke:var(--udf-ink2,var(--c-ink-2));stroke-width:1.7}
 .iv[data-theme=dark] .mk-sym:is(.is-scale) .mk-shape,.iv[data-theme=dark] .mk-sym .mk-under{fill:color-mix(in srgb,var(--udf-ink3,var(--c-ink-3)) 6%,var(--udf-board,var(--c-surface)))}
 .iv-ln-mk{display:inline-flex;flex:none;width:17px;height:17px;align-items:center;justify-content:center}
@@ -30,8 +30,8 @@ html[data-terms=off] .iv-mk.iv-term{pointer-events:none;cursor:auto}
 html[data-terms=off] .iv-mk.iv-term>span:last-child{text-decoration:none}
 /* neck first v5: the small mark (role "rest") on a neck: the scale around the shape in front, pale ink; the key's
    root keeps its red so the landmarks stay findable outside the box (as the box sheet's Stack draws them) */
-.iv .udf-board .udf-n.is-small:not(#a):not(#b):not(#c) .udf-n-shape{fill:var(--udf-ink3,var(--c-ink-3));fill-opacity:.55;stroke:none}
-.iv .udf-board .udf-n.is-small.s-sq:not(#a):not(#b):not(#c) .udf-n-shape{fill:var(--udf-tonic,var(--c-root));fill-opacity:.7}
+.iv .udf-board .udf-n.is-small .udf-n-shape{fill:var(--udf-ink3,var(--c-ink-3));fill-opacity:.55;stroke:none}
+.iv .udf-board .udf-n.is-small.s-sq .udf-n-shape{fill:var(--udf-tonic,var(--c-root));fill-opacity:.7}
 .iv .udf-board .udf-n.is-small:not(#a):not(#b) :is(.udf-n-label,.udf-n-sub,.udf-n-split){display:none}
 /* neck first v5: the key's root square keeps a paper keyline on the neck, so it holds a lightness edge against any
    box tint or neighbouring hue under colour blindness (under simulated deuteranopia the red root and the G box's tint
