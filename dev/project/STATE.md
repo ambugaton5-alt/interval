@@ -6,7 +6,7 @@ whenever production changes. Last verified: 5 December 2026, release `2026-12-05
 ## Reading order
 
 1. **This page**: what exists, what is verified, what is not.
-2. **`ROADMAP.md`**: what Interval is for, the principles, every audit item's fate, the phases.
+2. **`ROADMAP.md`**: what Interval is for, the principles, every audit item's fate, the phases. The work in hand is its section "Trust 2 and one of everything" (the adversarial audit of 5 Dec, F-057 to F-076; the PDF is `audit/adversarial-audit-2026-12-05.pdf`).
 3. **`handoffs/`**: where the last session stopped and what the next one should do. Four are open and interim:
    `phase-3.md` (the work in hand), `phase-1.md` (three steps waiting on Chris's phone), `trust.md` (wrong notes
    and lost work from the 4 December product audit: released as `2026-12-04.trust-1`) and `folio.md` (the interface
