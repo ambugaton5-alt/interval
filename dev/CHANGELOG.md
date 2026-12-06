@@ -2,6 +2,34 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · Folio: film light, and the lit layer at the screen's own pixels (film-1)
+
+Chris, on Jam by night with notes sounding: "They're not light up properly, they're too hazy looking, and slightly too
+warm can you make it look like real light cast, exposed on high quality film?"; then, mid-pass, "Are you able to fix
+the inteface's aliasing while you're at it? High fidelity photorealism is the goal". Folio only: with the switch off
+every lit pixel is as it was (`lit_same`, 4 routes, both themes, rest, sounding, release).
+
+- **What made the haze, measured on bare paper (no card, no ink) by night:** the light a sounding cream card added was
+  still 4.2 times the paper's own 24 px past its cut. Half of it was the paper's gloss (a broad specular lobe on dark
+  stock, not scaled by its albedo), half a lamp hung over the card's middle with a large soft source.
+- **Cast light (`//@F8`).** Beside a card the paper is lit by the card's wall: a low line source, falling as one over
+  the distance squared from the cut, rising over the first device pixel past it (no hard step under an anti-aliased
+  card edge), raking the tooth from the wall's side.
+- **Toe and sheen (`//@F9`).** Bare stock's sheen is a third of what it was, broken by the tooth (ink and strings keep
+  theirs). By night the added light has a film's toe relative to the sheet's own exposure, so the pool ends. Found on
+  the way: the under layer's `u_night` has been 0 since 29 Nov (its set call sits in a comment); Folio's parts key on
+  `u_vnight`, and the default look is untouched.
+- **A lamp's white (`//@F10`, `FL.lamp`, `FL.W`).** The neck's lamp from `1, .416, .092` to `1, .52, .2` (linear), the
+  light through a dye and the lamp under a plain card by night cooler to match. The root keeps its red.
+- **Aliasing.** On the standard tier a 3x phone drew the lit layer at 2x and scaled it up, so lit edges stepped and lit
+  labels blurred beside the 3x print. With the look on it is drawn at the screen's own pixels, up to 3x (the lighting
+  governor still steps in for a device that cannot keep up). A lit black card's letter blooms 1.5 px, not 2.2.
+- **Paid for** by deleting the mat's dead terms in the under shader (four lines multiplied by zero, and the loop that
+  fed them): the page is no bigger.
+- **Proof:** `folio` gains five checks (light cast 6 px out, pool ends 24 px out, lamp colour, 3x density; the old build
+  fails two of them); `folio`, `budget_bytes`, `marker_states`, `even_light`, `press`, gates pass; with `IV_FOLIO=1`
+  `smoke`, `morph`, `gesture`, `marker_states`, `even_light` pass; `lit_same` PASS against stand-2.
+
 ## 5 Dec 2026 · The Stand as home (stand home v1, in preview)
 
 Chris asked for "an expertly and well researched music stand system design as the central hub of the app", saw the

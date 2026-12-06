@@ -899,17 +899,7 @@ if (float(j) < u_n) {
     float dW = matSD(pu);
     float pen = mix(1.6, 2.6, u_night);
     float inW = 1.0 - smoothstep(-pen, pen, dW);
-    float shade = inW * smoothstep(-pen * 1.8, pen * 1.8, matSD(pu + ko * 3.2));
-    vec3 hueW = vec3(1.0); float best = 100000.0;
-    for (int i = 0; i < 8; i++) { if (float(i) < u_rn) { vec4 R = u_R[i]; float d = sdBox(pu - R.xy, R.zw, min(u_RC[i].a, min(R.z, R.w))); if (d < best) { best = d; hueW = u_RC[i].rgb; } } }
-    float poolF = inW * (0.7 + 0.3 * smoothstep(0.0, 22.0, -dW));
-    vec2 gW = vec2(matSD(pu + vec2(0.8, 0.0)) - matSD(pu - vec2(0.8, 0.0)), matSD(pu + vec2(0.0, 0.8)) - matSD(pu - vec2(0.0, 0.8)));
-    float facing = clamp(dot(normalize(gW + vec2(1e-5)), normalize(-ko + vec2(1e-5))), 0.0, 1.0);
-    float bevel = exp(-abs(dW - 0.7) / 0.6) * facing;
     rad *= mix(mix(0.78, 0.50, u_night), 1.0, inW);
-    rad *= 1.0 - 0.0 * shade;
-    rad += alb * hueW * poolF * 0.0;
-    rad += alb * hueW * bevel * 0.0;
   }
   // day: the room is exposed a little below paper-white, as a camera would with a lamp in shot,
   // so a lamp has headroom to brighten the sheet instead of only tinting it
@@ -968,6 +958,9 @@ if (float(k) < u_n) {
     }
 #endif
     float direct = on * phi * ndl / r2 * vis * mix(0.62, 1.0, u_night);
+#ifdef LIVE
+//@F8
+#endif
     float sss = on * phi * 0.015 * exp(-sd / 2.5) / (hl * hl + RE * RE) * (1.0 - m) * mix(0.8, 1.0, u_night);
     // a lamp under a large plate bleeds through that plate's edge, not every edge on the page
     sss *= (ty > 2.5) ? clamp(RE * RE * 6.0 / r2, 0.0, 1.0) : 1.0;
@@ -980,6 +973,9 @@ if (float(k) < u_n) {
     glowS += u_C[j] * (ggx(nl, l, rgh, f0) * direct);
 }
   }
+#ifdef LIVE
+//@F9
+#endif
   rad += alb * glowD + glowS;
   vec3 kn = vec3(0.86);
   // filmic shoulder per channel: bright warm light burns from amber through gold toward white, as a camera
@@ -1083,7 +1079,7 @@ if (float(j) < u_n) {
   // marker glass v2: one sounding card at a time, opaque over the whole card, its label printed from the mask
   // lit objects v2 (Folio, under LIVE, in the stencil branch): a black card stays black and is lit through its cuts, as the
   // canon has it, honed so it reads by day. The light now blooms from each cut into the stock: gold right at a stroke or at
-  // the rim, cooling to ember within about two pixels (n2: the label's cover on a ring 2.2 px out; the rim's by distance),
+  // the rim, cooling to ember within about two pixels (n2: the label's cover on a ring 1.5 px out; the rim's by distance),
   // and a faint ember comes through the face itself over the lamp, in the sheet's flocs. The rim's own light is amber
   // (the lamp's pale gold read yellow on a thin ring); the letter's heart stays white. Chris, 5 Dec, after a first cut
   // turned whole faces orange and then gold: "I much prefer the lit rim and letter for the black tokens, maybe with very
@@ -1175,6 +1171,9 @@ void main(){
   // the lamp under a card is warm white; by night, under plain stock it is the neck's own lamp, the colour of the
   // pool round the card (dim gold would read khaki), and under a coloured card it stays white enough to show the dye
   vec3 lampC = mix(vec3(1.0, 0.77, 0.48), mix(vec3(1.0, 0.80, 0.60), vec3(1.0, 0.416, 0.092), neutral), u_night);
+#ifdef LIVE
+//@F10
+#endif
   // the hue is physical; the brightness is set per card, so every card's lamp shows (as the glass colour did)
   vec3 Tc = lampC * exp(-dk * tau);
   float pk = max(Tc.r, max(Tc.g, Tc.b));
@@ -1362,7 +1361,7 @@ void main(){
     // a coloured plate passes its hue and only the light its dye lets through (a red gel passes about a
     // third of white): that is what keeps a red pool red instead of burning it white like the bare lamp
     const pure = [0, 1, 2].map((q) => t[q] / Math.max(...t));
-    const c3 = [0, 1, 2].map((q) => LAMP[q] * (1 - hue + hue * pure[q] * pure[q]));
+    const c3 = [0, 1, 2].map((q) => (FL ? FL.lamp : LAMP)[q] * (1 - hue + hue * pure[q] * pure[q]));
     const lum = Math.max(1e-3, 0.2126 * c3[0] + 0.7152 * c3[1] + 0.0722 * c3[2]);
     const w = (night ? 0.86 : 0.8) + hue * (night ? 0.12 : 0.18);
     const pass = 1 - hue + hue * Math.pow(tl / Math.max(...t), 0.55);
@@ -1378,7 +1377,7 @@ void main(){
     const key = rgb.join(',') + (night ? 'n' : 'd');
     if (glassCache.has(key)) return glassCache.get(key);
     const s = rgb.map((v) => Math.pow(v / 255, 2.2)), mx = Math.max(s[0], s[1], s[2], 1e-4);
-    const W = night ? [1.0, 0.58, 0.21] : [1.0, 0.77, 0.48]; // stencil light v1: a touch less warm
+    const W = FL ? FL.W[+night] : night ? [1.0, 0.58, 0.21] : [1.0, 0.77, 0.48]; // stencil light v1: a touch less warm
     // a strongly coloured dye keeps a little warmth (hot red glass reads vermilion, not blood red)
     const mn = Math.min(s[0], s[1], s[2]) / mx, k = Math.min(1, Math.max(0, (1 - mn - 0.6) / 0.35)), ex = 2.2 - 1.3 * k * k * (3 - 2 * k);
     const c = s.map((v, q) => Math.pow(v / mx, ex) * W[q]), m2 = Math.max(c[0], c[1], c[2], 1e-4);
@@ -1887,6 +1886,7 @@ void main(){
       // quality v1: High lighting draws the paper at 1.5x the screen's own pixels (2x at least, 3x at most; Settings › Quality)
       const IQ = window.IntervalQuality, cap = IQ ? IQ.litCap() : 6e6;
       let dpr = IQ ? IQ.litDpr(window.devicePixelRatio || 1) : Math.min(2, window.devicePixelRatio || 1);
+      if (FL) dpr = Math.max(dpr, Math.min(3, window.devicePixelRatio || 1)); // film light v1: Folio is drawn at the screen's own pixels
       if (W * H * dpr * dpr > cap) dpr = Math.max(1, Math.sqrt(cap / (W * H)));
       let tx = 0, ty = 0;
       if (this.ownT) { try { const t = new DOMMatrixReadOnly(getComputedStyle(this.area).transform); tx = t.m41; ty = t.m42; } catch (e) {} }

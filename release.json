@@ -1,8 +1,8 @@
 {
  "app": "interval",
- "release": "2026-12-05.stand-2",
+ "release": "2026-12-05.film-1",
  "sha256": {
-  "index.html": "3f71e0d8a26c8b36b62445ff008058870b71e3107e8e2e99e4102160e2a4f524",
+  "index.html": "020bb4212d23ce3ae78d44baec49652e6983382e769f563308f2f2e914bda92a",
   "lenses.js": "0895b4e173b83c4b288487e880c5ca523f772610b9e95e245888b921872e8123",
   "practice.js": "5d130b2e19137971f56b595faf99f9738ebb52cc827e712a66908977e1d12d61",
   "partner.js": "607c634a44c44ccf2a65c8a8353b3d124b03b2703bbfa47fb0a428afbafa94ae",
