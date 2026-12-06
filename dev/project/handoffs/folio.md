@@ -239,7 +239,9 @@ To try it: Settings › Look › Folio (preview), or open `https://interval.ambu
 
 ## G. What the next session should do
 
-0. **film-1 (5 Dec, on folio-1 after stand-2, not merged):** cast light instead of haze, a cooler lamp, and the lit layer
+0. **film-1 merged to production 5 Dec with stand-2 and trust-2 (`2026-12-05.film-1`).** Next phase plan, "Folio realism
+   phase plan" (R0 ground-truth rig to R6 interface materials): https://claude.ai/artifact/US3vNzqaAcF2XCEYedk4ba.
+   Earlier note: cast light instead of haze, a cooler lamp, and the lit layer
    at the screen's own pixels with the look on (CHANGELOG, FOLIO.md "Film light"). Chris saw the side by side; merge on
    his word only. Watch on his phone: frame time at 3x (the governor will say), and whether the night now wants a touch
    more cast light (`FW` in folio-lit.js) or less (`TOE`).
