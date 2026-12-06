@@ -1,6 +1,6 @@
 # Organ v2 handoff: the tonewheel organ and the organist
 
-**Status: interim. Built and tested on branch `organ-v2`, not released, waiting on Chris's ear. Written 6 December 2026.**
+**Status: released as `2026-12-06.organ-1` after Chris's ear (B on all eight pairs). Written 6 December 2026.**
 
 ## 0. Read this first
 
@@ -54,19 +54,20 @@ The organist (`blocks/09-iv-band.js`, in the arranger module, `ORGANIST`):
 - MIDI export: the pedal as CC 11; registrations are not exported.
 
 Bytes: the page grows about 3 KB (the organist and three engine messages); every ceiling rose 3 KB once (ADR-076),
-owed back with L0b. The organ itself is in synth.js. Merged onto main at 8390d9f, whose own budget_bytes already
-failed (Jam 1,842 KB against a 1,842,000 ceiling), Jam's ceiling here is 1.846 MB: one kilobyte of that is main's.
+owed back with L0b. The organ itself is in synth.js.
 
 ## B. Not done, in the order they pay
 
-1. Chris's ear (the page above). A track he prefers A on: say which moment; the organist's numbers are all in
-   `ORGANIST` and `ORG_EXPR`, the organ's in the presets and `Rotary`.
+1. Chris's ear, done 6 Dec: B on all eight, "way better overall", "some clipped notes and the volume was a little too
+   low in the mix for a few of them". Fixed unheard in the release: sixteen organ voices (a chord, its left hand and a
+   glissando stole each other's notes at eight), a 12 ms release, the pedal's quiet levels up, the organs 1.5 dB up.
+   If he still hears a clipped note, ask which track and time: the bubble's notes are short by design (55% of a
+   sixteenth), the smear's grace note is 70 ms.
 2. A bench comparison against setBfree renders (GPL, offline reference only, ADR-006) was planned in the research
    note and is not done: setBfree is not installed here.
 3. The partner's Organ (partner.js) uses the same synth presets but has no organist: its Leslie never moves.
 4. Organ bass (`b_organ`) has the new organ but no registration moves (it is a bass role, not keys).
 5. A pipe organ for hymns from VSCO-2-CE and VCSL (research plan item 1, second half).
-6. Release: after Chris's yes, merge onto main, `python3 tools/release.py write <label>`, the quick checks.
 
 ## C. Proof
 

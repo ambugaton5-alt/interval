@@ -140,10 +140,8 @@ CEILINGS = {"#/fretboard": 2_106_000, "#/library": 1_876_000, "#/jam": 1_842_000
 # glissandi, smears, the reggae bubble; blocks/09) and the engine's three organ messages (blocks/08) add 2,962 bytes to
 # the page (1,388,192 -> 1,391,154) on every entry point; the organ itself is in synth.js, which loads late. Measured on
 # cfedfff + organ v2: Jam 1,846 KB. Every ceiling rises 3 KB, once (ADR-076), owed back with the catalogue's move out of
-# the engine (L0b, ADR-072); merged onto practice-1's ceilings: 2.109, 1.879 MB. Main (8390d9f) already measured Jam
-# at 1,842 KB against its 1,842,000 ceiling (over by under 1 KB before this branch: not this work, see the handoff), so
-# Jam's is 1.846 MB here; the extra kilobyte is main's to pay back.
-CEILINGS = {"#/fretboard": 2_109_000, "#/library": 1_879_000, "#/jam": 1_846_000}
+# the engine (L0b, ADR-072); merged onto r-5's ceilings (r-5 brought Jam back under its own): 2.109, 1.879, 1.845 MB.
+CEILINGS = {"#/fretboard": 2_109_000, "#/library": 1_879_000, "#/jam": 1_845_000}
 
 def sizes(rel):
     p = os.path.join(app, rel)

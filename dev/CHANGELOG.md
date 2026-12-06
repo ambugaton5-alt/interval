@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
-## 6 Dec 2026 · Organ v2: a tonewheel organ and an organist (branch `organ-v2`, not released)
+## 6 Dec 2026 · Organ v2: a tonewheel organ and an organist (release `2026-12-06.organ-1`)
 
 Chris: the other instruments must match the drums and guitar "or it shouldn't be there", the organ first; then
 "continue implementing, while continuing to advance and hone the musical brain's sophistication". The synth's organ is
@@ -14,6 +14,18 @@ downbeat, the pedal's crescendos, glissandi and grace smears in gospel and rock,
 part. Every organ preset keeps its loudness (re-measured). Page +2,962 bytes; ceilings +3 KB once (ADR-076). Proven by
 the new `organ` test and the band tests; listening page for Chris: https://claude.ai/artifact/R2KVgx3hFV5RWZakjEoFfR.
 Handoff: `dev/project/handoffs/organ.md`.
+
+Chris on the page (6 Dec): B on all eight pairs, "way better overall", with "some clipped notes and the volume was a
+little too low in the mix for a few of them". The organ had eight voices: a held chord, its left hand and a glissando
+over it stole each other's notes (nine held at once in 6/8 Soul, Gospel 12/8 and Slow Blues), so the organ now has
+sixteen; its release is 12 ms again; the pedal's quiet levels came up (0.62-0.72 to 0.74-0.80) and the organs 1.5 dB.
+Measured after: the organ alone about 0.7 dB over today's, the band within 0.25 LUFS.
+## 6 Dec 2026 · r-5: r-4 went out 67 bytes over Jam's first-load ceiling; fixed
+
+r-4 merged practice-1's lowered ceilings and was pushed although `budget_bytes` had failed in the run before it (the
+release script went on past a failing test). Jam was 1,842,067 bytes against 1,842,000. The lit cards' three page hooks are
+now one call each, their guards and the exposure choice inside `folio-lit.js` (fetched only with the look): Jam 1,841,924.
+Nothing a player sees changed. Proof: `budget_bytes`, `folio`, `smoke` pass; `lit_same` against practice-1, every hash equal.
 
 ## 6 Dec 2026 · Photoreal plan step 1, first part: every card lit by the shader (lit cards v1, r-4)
 
