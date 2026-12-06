@@ -210,6 +210,81 @@ is Part B below; the design is STAND.md, "The Stand you can play from"; ADR-069.
 | EXP-009 | New: on a real phone, time one zoom glide and the first lit build. If a step exceeds two frames, hold the shadow field during the glide and build once on landing; if the pop-in double build is visible, wait for the pop to end. | **Phase 2**, half a day, measurement first. |
 | ADR-001 to ADR-008 | See `DECISIONS.md` | All stand; ADR-003 is parked with WP-002. |
 
+## The order of work (merged 6 December 2026)
+
+Chris, 6 Dec: "merge all current plans into an optimal roadmap with recommended next step", with a full app audit, an
+expert rewrite of every backing track, groove and rhythm on the new engine (his brief:
+`briefs/preset-library-2026-12-06.md`; the section "L" below), and the metronome icon on the top bar. ADR-070.
+Everything below this list keeps its own section; this list is the order they run in. **One rule decides it: fix what
+can lose or mislead first, measure before multiplying, and build each shared foundation once, before the work that
+needs it.**
+
+**Recommended next step: A3, keep the work** (Trust 2; brief in `handoffs/trust-2.md`, section H). It is small (1 to 2
+sessions), nothing else can lose a player's progress afterwards, and four threads wait on it: Phase 1's exit, the
+Stand's three records (B1), the library's favourites, recents and "yesterday's exact version", and offline. The
+metronome icon (M below) and A4's small fixes ride alongside.
+
+| # | Work | Why here | Needs | Sessions |
+|---|---|---|---|---|
+| 1 | **A3 Keep the work** (+ A4, + M the metronome icon) | Lost work is the one irreversible failure; four threads wait on it | — | 2 |
+| 2 | **Audit 3, the whole app** (below) | One honest baseline before the largest rewrite yet: what plays, what is wrong, what each later step must beat | A3 | 1–2 |
+| 3 | **Chris's ear, batched** (one sitting): rhythm slice 3's confirmation round with a Can't tell answer; R1's display-transform pick; the A5 questions; the heavy guitar A/B; electric-v1's clips | Several threads stop on his ear; one sitting, not five | clips ready | Chris |
+| 4 | **B1 the Stand's three records** (history, checkpoints, pins) | The shared memory the library's recents and saved versions use too | A3 | 2 |
+| 5 | **C1 one theory core** | Every rewritten track spells chords, modes (F-077's Phrygian dominant) and scale degrees; it must be from one place before hundreds of entries are written | — | 2 |
+| 6 | **L0–L2 the library: inventory, research map, pilot batch of six end to end** (with the browser's first prototype) | The brief's own order: prove the method on six contrasting pieces before multiplying | 2, 4, 5 | 4–6 |
+| 7 | **B2–B6 the Stand, and B5b the bar** | The Stand plays from the library and the records; the bar lands with it | 4, 6 | 4–5 |
+| 8 | **L3–L9 the library in batches**, priority families first (math rock, post-rock, post-metal, bluegrass, '90s alternative, shoegaze, synthwave, whalecore, '70s British prog), then the coverage map | Each batch reviewed and released on its own, with its listening pack | 6, 3 | 10–16 |
+| 9 | **C2–C4** one store, one clock finished, fewer blocks | Interleaved between library batches, never inside one | 1 | 6–8 |
+| 10 | **Phase 1 exit, then Phase 2 offline** | Chris's data across, then the cache over a settled, slimmer app | 1, 9 | 3 |
+| 11 | **Folio default, R2–R6** | Realism on his picks; the default when his phone and eye pass it | 3 | open |
+| 12 | **C5–C11, Phases 4 to 6** | Teaching, access, listening, verdicts | as listed | open |
+
+Absorbed rather than repeated: Phase 3's remaining sound steps (riffs for strummed parts, the low register, the lead,
+the ukulele) become shared causes fixed inside the library batches that expose them, each still with its before and
+after clip; the rhythm engine's phases 4 to 7 (strum creator, feel depth, feedback) are used and finished by the batches
+that need them; the 4 December proposal's brain becomes the library's player-space test and electric-v1's step 3.
+Open branches: `electric-v1` (brain step 2, unmerged, unheard), `rhythm-slice-3` (answers recorded, nothing applied; its
+ADR-064 and 065 collide with the R phase's and are renumbered when it merges).
+
+### Audit 3: the whole app, before the library rewrite (planned, after A3)
+
+The method of the 5 Dec adversarial audit, widened to every place: each route at a phone and a desktop width with touch
+and keyboard; every musical fact checked against the sound (the sweep of `trust2`, the metre matrix of `chart1`);
+every saved thing through two tabs, a restore and an update; every sound path through the real engine with its loaded
+kits, voices and fallbacks logged (not the substitute renderer's drums); weight, time to first sound and frame times.
+Out: a register (F-085 on) with one disposition each, a short matched-level listening pack of the current catalogue (the
+library's "before"), and changes to this order only where a finding outranks the next step.
+
+### M: the metronome on the top bar (planned; rides with A3)
+
+Chris, 6 Dec: "putting the metronome icon on the top bar". The pulse chip (`blocks/67-iv-rhythm-hook.js`) shows a dot,
+the tempo and the metre. It becomes a metronome glyph, the tempo and the metre: the arm leans to the beat while the
+pulse runs (still with reduced motion; the dot's beat flash moves to the arm's tip), the same 24 px grid and 1.75
+stroke as the bar's icons, and the chip stays one key that opens the metronome sheet. It shows for everyone once the
+rhythm engine's chip leaves the switch. **The clash to settle:** the Practice place's bar icon is already a metronome
+(Chris, 28 Nov). Two identical glyphs for two destinations break the bar's legibility, so the recommendation is that
+Practice gets its own (a ruled exercise sheet with a tick), decided with B5b's icon pass; until then the chip's
+metronome is drawn with its weight and arm so the two cannot be mistaken at a glance.
+
+### L: the Jam library, rebuilt (Chris's brief, 6 Dec 2026; planned)
+
+The brief is `briefs/preset-library-2026-12-06.md` and is the scope: audit, rewrite, expand, implement and verify the
+whole factory library and the experience of finding something to play, with the test "what happens when I pick up my
+instrument". This section is its order and its gates; the brief's own rules (original writing only, variants counted
+apart, no silent changes to a saved performance, never a substitute render called a verdict) hold throughout.
+
+| Step | What | Gate |
+|---|---|---|
+| L0 Establish what plays (1–2) | Starting revision and baseline; trace six selections from the screen to the speakers and back through save and recall; the brief's concrete cases (`math58` and the indie band in 3+2, the bluegrass drums' ensemble, synthwave, symphonic prog, alt-rock, odd-metre math rock by style and by metre); an inventory of every track, loop, style, groove, rhythm, strum and progression, hidden banks included, each with a disposition and a reason; old mixes and browsing journeys captured | The inventory complete and reviewed; IDs, aliases and every reference (saves, pins, lessons, practice) mapped |
+| L1 Research and coverage (1–2) | A coverage map across families and traditions, popular music given equal care; per family the pulse, bass movement, voicings, interplay, form and production that carry it, with sources, separated into heard, published and inferred; app and DAW browser workflows compared on real tasks | The map and the breadth decision written down; no family buried by a prolific one |
+| L2 The pilot batch (2–3) | Six pieces rebuilt end to end: a simple mainstream jam (with Em–C–G–D in G one action away), an acoustic piece (the drumless bluegrass break), odd metre (math rock in 5/8), heavy guitars, long ambience (post-rock), programmed electronics (synthwave). Each written around the player (entry, room, return, the part they own), produced individually with its chain recorded, and found through the first browser prototype with preview, apply and undo | Against the old build: the brief's five journeys timed on phone, tablet and desktop; matched-level old and new excerpts; Chris's ear on the pilot before any multiplication |
+| L3 The browser (1–2, can overlap L2) | One way to find music, from the job at hand: whole tracks apart from changing only the beat, band, strum or chords; one catalogue and vocabulary; search by names, aliases, spellings, chord symbols and descriptions; filters easy to see and clear; hear it before committing (contrasting section, sensible loudness, Stop wins, no overlapping previews); apply shows what changes, keeps the rest, undoes reliably; heavy assets kept off the first load | The five journeys pass; first-load ceilings hold; keyboard, screen reader and one thumb |
+| L4–L9 Batches (10–16) | The priority families of the brief, each with more than one distinct way in, then the coverage map's gaps, then every remaining entry rewritten, consolidated or retired, a batch at a time, each released on its own | Per batch: every entry validated by ID; transpositions, tempo limits, bar math, deterministic replay, old saves, round trips; every full track rendered through its form on the real playback path; loudness, true peak, clipping, stuck voices, masking; a listening pack with the strongest, the weakest and the few decisions that need Chris |
+| L10 Close (1) | The before and after catalogue with dispositions and gaps; the source and production record; the tests; what was implemented, rendered, heard, played and approved, kept apart | Chris's approval per family, not per batch |
+
+Shared causes found by a batch (a missing voice, an engine limit, a sample's attack) are fixed once in the engine or
+marked unfinished; a recorded instrument is never promised where a patch approximates it.
+
 ## The phases
 
 Effort is in working sessions like this one. Ranges are honest guesses, not promises.
@@ -465,6 +540,7 @@ recommendation system, an engine replacement, and more Folio or marker polish be
 
 ## Critical path
 
-Trust 2's A3 (finished work survives) → Phase 1 exit (data across) → Phase 2 (offline needs a settled origin and hashed modules). Trust 2's Part A runs first; Part B needs A2 and A3; Part C's C1 and C2 come before the rest of C. Phases 3 and 4 hang off
-Phase 1 only; Phase 3 is running first at the owner's request. Phase 5 needs the microphone confirmed. Phase 6 items are independent
-of each other.
+A3 (keep the work) → Audit 3 → B1 (the three records) with C1 (the theory core) → the library's pilot (L0–L2) → the
+Stand (B2–B6) and the library's batches (L3–L9), with C2–C4 between batches → Phase 1's exit and Phase 2 (offline).
+Chris's ear, batched in one sitting, gates the rhythm slice, the R phase's next pick, the pilot and each family. The
+full order and reasons: "The order of work" above (ADR-070).
