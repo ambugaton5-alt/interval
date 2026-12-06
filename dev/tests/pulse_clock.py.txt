@@ -1,0 +1,82 @@
+"""Pulse fix (6 Dec 2026): the metronome's display can never stand still while it plays (Chris: the click played, the
+bead never moved). In the real page, phone-sized, Settings › Rhythm on.
+
+    python3 -I pulse_clock.py <tests dir> <app dir>
+
+  bad stamp   a phone whose output timestamp stands still (contextTime 0, an old performanceTime): the shared clock
+              falls back to the audio context's own time, and the bead moves
+  held clock  the shared clock itself held still while the audio context runs: the bead carries on from the screen's
+              clock within a beat, and no notice shows (sound is still leaving)
+  no sound    the audio context's time stopped too: the sheet says sound isn't reaching the speaker, with a retry;
+              the bead still moves
+  debug       #/fretboard?pulse=debug shows the clocks the display reads
+"""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; fails = []
+
+
+def check(what, cond, detail=""):
+    print(f"  {'ok  ' if cond else 'FAIL'} {what}" + (f"  {detail}" if detail else ""))
+    if not cond: fails.append(what)
+
+
+BEAD = "()=>{const b=document.querySelector('dialog[data-sheet=pulse] .ivp-rail .ivp-bead'); return b ? +b.getAttribute('cx') : null}"
+
+
+def track(page, ms=1500, step=100):
+    xs = []
+    for _ in range(ms // step):
+        xs.append(page.evaluate(BEAD)); page.wait_for_timeout(step)
+    return xs
+
+
+def start(b, url, init=""):
+    ctx = H.phone(b, app, init="try{localStorage.setItem('interval.rhythm','on');localStorage.setItem('interval.pulse.v1',JSON.stringify({bpm:90,meter:'4/4'}))}catch(e){}" + init)
+    page = ctx.new_page(); errs = []; page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    page.goto(H.BASE + url, wait_until="load"); page.wait_for_timeout(3000)
+    page.click(".iv-pulsechip"); page.wait_for_selector("[data-k=pulse-go]", timeout=20000); page.wait_for_timeout(500)
+    page.evaluate("()=>window.IntervalBand.unlock()"); page.wait_for_timeout(800)
+    return ctx, page, errs
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+
+    # ---- a frozen output timestamp (set before the context exists, on the prototype)
+    ctx, page, errs = start(b, "index.html#/fretboard/map", "AudioContext.prototype.getOutputTimestamp=function(){return {contextTime:0, performanceTime:1234}};")
+    page.click("[data-k=pulse-go]"); page.wait_for_timeout(1500)
+    xs = track(page)
+    moves = len(set(x for x in xs if x is not None))
+    check("bad stamp: with the output timestamp frozen, the bead still moves (the clock falls back to the context's time)", moves >= 5 and not errs, json.dumps([xs, errs]))
+    ctx.close()
+
+    # ---- the shared clock held still, the context running; then the context's time stopped too
+    ctx, page, errs = start(b, "index.html#/fretboard/map")
+    page.click("[data-k=pulse-go]"); page.wait_for_timeout(1500)
+    page.evaluate("()=>{const c=window.IntervalBand.clock, p=c.position(); window.__held=p; c.__pos=c.position; c.position=()=>window.__held}")
+    xs = track(page)
+    moves = len(set(x for x in xs if x is not None))
+    note = page.evaluate("()=>{const n=document.querySelector('.ivp-nosound'); return !!(n && !n.hidden)}")
+    check("held clock: the bead carries on from the screen's clock while the shared clock stands still", moves >= 5, json.dumps(xs))
+    check("held clock: no notice while the audio context still runs", not note)
+    page.evaluate("()=>{const x=window.IntervalBand.clock.ctx, t=x.currentTime; Object.defineProperty(x,'currentTime',{get:()=>t, configurable:true})}")
+    page.wait_for_timeout(900)
+    xs = track(page, 800)
+    n = page.evaluate("()=>{const n=document.querySelector('.ivp-nosound'); return n && !n.hidden ? {text:n.textContent, retry:!!n.querySelector('.ivp-retry')} : null}")
+    check("no sound: the sheet says sound isn't reaching the speaker, with a retry", n and "reaching the speaker" in n["text"] and n["retry"], json.dumps(n))
+    check("no sound: the bead still moves", len(set(x for x in xs if x is not None)) >= 3, json.dumps(xs))
+    check("no page errors", not errs, json.dumps(errs))
+    ctx.close()
+
+    # ---- the debug readout
+    ctx, page, errs = start(b, "index.html#/fretboard?pulse=debug")
+    page.click("[data-k=pulse-go]"); page.wait_for_timeout(1200)
+    d = page.evaluate("()=>{const d=document.querySelector('.ivp-debug'); return d ? d.textContent : null}")
+    check("debug: ?pulse=debug shows the context, the output timestamp, the latencies and the position", d and "out.ctx" in d and "latency" in d and "pos" in d, json.dumps(d))
+    ctx.close()
+    b.close()
+
+print("PULSE_CLOCK " + ("FAIL (%d)" % len(fails) if fails else "PASS"))
+sys.exit(1 if fails else 0)

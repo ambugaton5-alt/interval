@@ -63,10 +63,10 @@ async function play() {
     if (S.trainer && bpm !== P().bpm) { R.setPulse({ bpm }); queueMicrotask(() => { paintDial(); paintTempo(); }); }
     return G.metronomePlan(doc(), { bpm, pass, countIn: 1, thin: P().thin, voice: P().voice });
   };
-  S.playing = true; paintGo();
+  S.playing = true; paintGo(); S.clk = null;
+  loop(); // pulse fix: the display runs from the press, not from whenever the audio's start resolves
   try { await B.playPlan(planFn, { clickVol: P().vol, tempo: P().bpm }); } catch (e) { S.playing = false; paintGo(); return; }
   const unsub = B.transport.on(() => { if (!B.transport.playing || !(B.transport.opts && B.transport.opts.plan)) { S.playing = false; paintGo(); unsub(); } });
-  loop();
 }
 function stop() { try { window.IntervalBand.stop(); } catch (e) {} S.playing = false; paintGo(); }
 
@@ -76,6 +76,8 @@ function loop() {
   const tick = () => {
     const ui = S.ui; if (!ui || !S.dlg || !S.dlg.open) { S.raf = 0; return; }
     let pos = null; try { pos = window.IntervalBand.clock.position(); } catch (e) {}
+    if (pos && pos.arr && S.playing) pos = { ...pos, sec: keepTime(pos.sec, pos.arr.length) };
+    debugLine(pos);
     if (pos && pos.arr && S.playing) {
       const beatF = Math.max(0, pos.sec) / pos.arr.secPerBeat, M = meter();
       const b = Math.min(M.beats - 1e-6, beatF);
@@ -93,6 +95,47 @@ function loop() {
     S.raf = requestAnimationFrame(tick);
   };
   S.raf = requestAnimationFrame(tick);
+}
+
+// pulse fix (6 Dec 2026): the display can never stand still while playing. The audio clock leads while it moves; if
+// it stops moving for 250 ms the display carries on from the screen's clock, and rejoins the audio clock at the next
+// beat once it moves again. If the audio context itself has stopped, the sheet says sound isn't reaching the speaker.
+function keepTime(sec, len) {
+  const now = performance.now(), c = S.clk || (S.clk = { sec, at: now, shown: sec, shownAt: now, held: false });
+  const ctx = window.IntervalBand.clock.ctx, ct = ctx ? ctx.currentTime : 0;
+  if (sec !== c.sec) { c.sec = sec; c.at = now; }
+  const stalled = now - c.at > 250;
+  let out = sec;
+  if (stalled) out = c.shown + (now - c.shownAt) / 1000;
+  else if (c.held) { const spb = window.IntervalBand.clock.position()?.arr?.secPerBeat || 0.5; if (Math.floor(c.shown / spb) !== Math.floor(sec / spb)) c.held = false; else out = c.shown + (now - c.shownAt) / 1000; }
+  c.held = stalled || c.held;
+  if (len > 0 && out >= len) out %= len; // carried past the bar's end: the next bar, as the audio would be
+  c.shown = out; c.shownAt = now;
+  // the context's own time: if it is not moving either, no sound is leaving
+  if (c.ct !== ct) { c.ct = ct; c.ctAt = now; }
+  soundNotice(S.playing && now - (c.ctAt || now) > 400);
+  return out;
+}
+function soundNotice(on) {
+  if (!S.dlg) return;
+  let n = S.dlg.querySelector('.ivp-nosound');
+  if (!on) { if (n) n.hidden = true; return; }
+  if (!n) {
+    n = document.createElement('p'); n.className = 'ivp-nosound'; n.setAttribute('role', 'status');
+    n.append('Sound isn\u2019t reaching the speaker. ');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ivp-retry'; b.textContent = 'Try again';
+    b.onclick = () => { try { window.IntervalBand.clock.ctx.resume(); } catch (e) {} };
+    n.append(b); (S.dlg.querySelector('.iv-sheet-body') || S.dlg).prepend(n);
+  }
+  n.hidden = false;
+}
+// a readout for a phone's screenshot (#/fretboard?pulse=debug): the clocks the display reads
+function debugLine(pos) {
+  if (!/pulse=debug/.test(location.href) || !S.dlg) return;
+  let d = S.dlg.querySelector('.ivp-debug');
+  if (!d) { d = document.createElement('pre'); d.className = 'ivp-debug'; (S.dlg.querySelector('.iv-sheet-body') || S.dlg).append(d); }
+  const ctx = window.IntervalBand.clock.ctx, ts = ctx && ctx.getOutputTimestamp ? ctx.getOutputTimestamp() : {};
+  d.textContent = `state ${ctx ? ctx.state : '-'} current ${ctx ? ctx.currentTime.toFixed(3) : '-'} out.ctx ${ts.contextTime != null ? ts.contextTime.toFixed(3) : '-'} out.perf ${ts.performanceTime != null ? (ts.performanceTime / 1000).toFixed(3) : '-'} perf ${(performance.now() / 1000).toFixed(3)}\nlatency ${ctx ? (ctx.outputLatency || 0).toFixed(3) + ' / ' + (ctx.baseLatency || 0).toFixed(3) : '-'} pos ${pos ? pos.sec.toFixed(3) : 'none'} playing ${S.playing} held ${S.clk ? !!S.clk.held : '-'}`;
 }
 
 // ── drawing ──
@@ -317,6 +360,7 @@ const CSS = `
 .iv .ivp-acc{fill:none;stroke:var(--iv-ink);stroke-width:1.4;stroke-linejoin:round}
 .iv .ivp-med{stroke:var(--iv-ink-2);stroke-width:1.4}
 .iv .ivp-rest{fill:none;stroke:var(--iv-ink-3);stroke-width:1}
+.iv .ivp-nosound{margin:0 0 10px;color:var(--iv-ink)}.iv .ivp-retry{font:inherit;text-decoration:underline;background:none;border:0;color:inherit;padding:0 4px;min-height:44px}.iv .ivp-debug{font:12px/1.4 var(--fw-num,monospace);white-space:pre-wrap;color:var(--iv-ink-3)}
 .iv .ivp-bead{fill:var(--fw-live);stroke:var(--iv-ink);stroke-width:.6}
 .iv .ivp-shadow{fill:var(--iv-ink)}
 .iv .ivp-rail.is-silent .ivp-bead,.iv .ivp-circle.is-silent .ivp-bead{fill:var(--iv-surface)}

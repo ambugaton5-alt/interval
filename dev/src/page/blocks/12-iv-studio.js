@@ -499,7 +499,7 @@
     // synth engine v1: sounds in groups (recorded, organs, synth keys, pads, drum machines...)
     const soundSel = (inst, voices, current) => h('select', { 'aria-label': `${INST_NAMES[inst]} sound`, onchange: (e) => setBand((x) => { if (inst === 'drums') x.drums.kit = e.target.value; else x[inst].voice = e.target.value; }, `${INST_NAMES[inst]}: ${voices[e.target.value]}`) },
       b0.VOICE_GROUPS && b0.VOICE_GROUPS[inst]
-        ? b0.VOICE_GROUPS[inst].map(([g, ids]) => [g, ids.filter((k) => voices[k])]).filter(([, ids]) => ids.length).map(([g, ids]) => h('optgroup', { label: g }, ids.map((k) => opt(inst, k, voices[k], current))))
+        ? b0.VOICE_GROUPS[inst].map(([g, ids]) => [g, ids.filter((k) => voices[k] && (k === current || !(b0.VOICE_HIDDEN && b0.VOICE_HIDDEN.has(k))))]).filter(([, ids]) => ids.length).map(([g, ids]) => h('optgroup', { label: g }, ids.map((k) => opt(inst, k, voices[k], current))))
         : Object.entries(voices).map(([k, v]) => opt(inst, k, v, current)));
     const partSel = (inst, parts) => h('select', { 'aria-label': `${INST_NAMES[inst]} part`, onchange: (e) => setBand((x) => (x[inst].part = e.target.value), `${INST_NAMES[inst]}: ${parts[e.target.value]}`) },
       Object.entries(parts).filter(([k]) => k !== 'none').map(([k, v]) => h('option', { value: k, selected: b[inst].part === k }, v)));

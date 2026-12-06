@@ -3941,7 +3941,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
     const BANDS = [{ value: 'steady', label: 'Steady' }, { value: 'lively', label: 'Lively' }, { value: 'wild', label: 'Wild' }];
     const LENS = [{ value: 'tones', label: 'Chord tones' }, { value: 'pent', label: 'Pentatonic' }, { value: 'scale', label: 'Scale' }];
     // real phrases v1: the acoustic that plays real players' phrases leads the list
-    const INST_GROUPS = [['Real playing', ['real']], ['Guitar', ['clean', 'twang', 'crunch', 'lead', 'nylon', 'acoustic']], ['Keys', ['piano', 'ep', 'organ', 'strings']], ['Horns', ['sax']], ['Synth', ['synth', 'square', 'sine', 'fat', 'chip', 'brass', 'mallet']]];
+    const INST_GROUPS = [['Real playing', ['real']], ['Guitar', ['clean', 'twang', 'crunch', 'lead', 'nylon', 'acoustic']], ['Keys', ['piano', 'ep', 'organ', 'strings']], ['Horns', ['sax']], ['Synth', ['synth', 'square', 'sine', 'fat', 'chip']]]; // band v2: Synth brass and FM mallets off the menu until real ones pass
 
     const PROMPTS = {
       ask: [

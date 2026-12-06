@@ -16874,7 +16874,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                 // synth engine v1: sounds in groups (recorded, organs, synth keys, pads, machines...)
                 t.VOICE_GROUPS && t.VOICE_GROUPS[m]
                   ? t.VOICE_GROUPS[m]
-                      .map(([g, ids]) => [g, ids.filter((v) => a[m][v])])
+                      .map(([g, ids]) => [g, ids.filter((v) => a[m][v] && (v === y || !(t.VOICE_HIDDEN && t.VOICE_HIDDEN.has(v))))])
                       .filter(([, ids]) => ids.length)
                       .map(([g, ids]) => l("optgroup", { label: g }, ids.map((v) => l("option", { value: v, selected: v === y || null }, a[m][v] + c(m, v)))))
                   : Object.entries(a[m]).map(([v, $]) => l("option", { value: v, selected: v === y || null }, $ + c(m, v))),

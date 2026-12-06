@@ -2,6 +2,21 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · The metronome can't freeze; synth stand-ins off the menus (release `2026-12-06.pulse-1`)
+
+Chris: "The click was fine. The bead never moved at all." (slice 4 plan, step 1); "Hiding them for now sounds good."
+
+- **The clock** (`blocks/09-iv-band.js` `nowFrame`): the output timestamp is used only while it agrees with the audio
+  context's own time within 0.5 s. Some phones report one that stands still while sound plays; the bead read it.
+- **The metronome** (`pulse.js`): its display starts on the press; if the shared clock stalls for 250 ms it carries
+  on from the screen's clock (wrapping at the bar) and rejoins at the next beat; if the context's time stops too,
+  "Sound isn't reaching the speaker" with Try again; `#/fretboard?pulse=debug` prints the clocks for a screenshot.
+- **Off the menus** until a recorded replacement passes Chris's ear (`VOICE_HIDDEN`; the partner's Synth group): FM
+  clavinet, FM mallets, Poly brass, Brass hits, the partner's Synth brass and FM mallets. A song or style already
+  playing one keeps it (City Pop's DX7-style mallets; the partner's default for City Pop and Trap).
+- Proven: `pulse_clock` (new: a frozen timestamp, a held clock, a stopped context, the readout), `rhythm`, `smoke`,
+  `trust`, `band_polish`, `budget_bytes` (page +248 bytes, inside the ceilings).
+
 ## 6 Dec 2026 · Bass rigs v1 released (`2026-12-06.bass-1`)
 
 Chris on the clips: "the new -2db was the best across the board". Merged onto r-1; ceilings 3 KB over r-1's

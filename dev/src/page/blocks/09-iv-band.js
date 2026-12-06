@@ -1474,6 +1474,9 @@ const VOICE_GROUPS = {
   synth: [['Leads', ['l_saw', 'l_square', 'l_sine', 'l_hoover', 'l_super', 'l_fat', 'l_soft']], ['Arps and plucks', ['k_pluck', 'a_pulse', 'a_trance', 'a_bell', 'a_glass', 'a_seq']], ['Chords and brass', ['k_fmep', 'k_bell', 'k_mallet', 'k_poly', 'k_stab', 'k_super', 'k_future', 'k_dusty', 'k_clav', 'k_rave', 'k_brass', 'k_hits']], ['Pads', ['p_warm', 'p_strings', 'p_phase', 'p_air', 'p_dark', 'p_glass', 'p_choir', 'p_sweep', 'p_tape']], ['8-bit', ['l_chip', 'l_chip12', 'c_wave', 'c_square', 'c_tri']], ['Organs', ['o_jazz', 'o_gospel', 'o_rock', 'o_soft', 'o_bubble', 'o_combo']]],
 };
 // ── end of synth catalogue ──
+// band v2 (6 Dec 2026): synths standing in for acoustic instruments are off the menus until a recorded one passes
+// Chris's ear (research/instruments.md); a song or a style that already plays one keeps it
+const VOICE_HIDDEN = new Set(['k_clav', 'k_mallet', 'k_brass', 'k_hits']);
 const synthsFor = (player) => Object.fromEntries(VOICE_GROUPS[player].flatMap(([, ids]) => ids).filter((id) => SYNTHS[id]).map((id) => [id, SYNTHS[id][0]]));
 // recorded bass, guitar and keyboards (audio-rule v1), and the synth engine's presets (synth engine v1, 29 Nov 2026)
 const BASS_VOICES = { finger: 'Finger bass', pick: 'Pick bass', upright: 'Upright', ...synthsFor('bass') };
@@ -1528,7 +1531,7 @@ let BASSRIGS = null;
 const bassRigs = (set) => (set !== undefined ? (BASSRIGS = set) : BASSRIGS);
 
 
-return { ensureTurns, turnsReady, moments, bassRigs, FILL_FAMILY, FILL_TRAITS, GENRE_FILLS, fillFamily, fillPattern, METERS, VEL, STYLES, METER_GROOVES, ARP, TRAVIS, BUILD_FILLS, SOFT_FILLS, DRUM_FILLS, GTR_VOICES, GTR_PARTS, BASS_VOICES, KEYS_VOICES, KEYS_PARTS, SYNTH_VOICES, SYNTH_PARTS, SYNTHS, MACHINES, VOICE_GROUPS, VOICE_ALIAS, synthRole, KITS, KIT_ALIAS, BUSY };
+return { ensureTurns, turnsReady, moments, bassRigs, FILL_FAMILY, FILL_TRAITS, GENRE_FILLS, fillFamily, fillPattern, METERS, VEL, STYLES, METER_GROOVES, ARP, TRAVIS, BUILD_FILLS, SOFT_FILLS, DRUM_FILLS, GTR_VOICES, GTR_PARTS, BASS_VOICES, KEYS_VOICES, KEYS_PARTS, SYNTH_VOICES, SYNTH_PARTS, SYNTHS, MACHINES, VOICE_GROUPS, VOICE_HIDDEN, VOICE_ALIAS, synthRole, KITS, KIT_ALIAS, BUSY };
 })();
 __mods["arranger"] = (() => {
 // The arranger (performance compiler): song + style + seed → a deterministic list of
@@ -3924,11 +3927,15 @@ class Transport {
   nowFrame() {
     if (!this.ctx) return 0;
     const ts = this.ctx.getOutputTimestamp ? this.ctx.getOutputTimestamp() : null;
-    if (ts && ts.contextTime != null && ts.performanceTime) {
+    const est = this.ctx.currentTime - (this.ctx.outputLatency || this.ctx.baseLatency || 0);
+    // pulse fix (6 Dec 2026): some phones report an output timestamp that stands still or sits far from the audio
+    // context's own time while sound plays (Chris: the click played, the metronome's bead never moved). The timestamp
+    // is used only while it agrees with the context's time within half a second.
+    if (ts && ts.contextTime > 0 && ts.performanceTime) {
       const t = ts.contextTime + (performance.now() - ts.performanceTime) / 1000;
-      return Math.max(0, t * this.sr);
+      if (Math.abs(t - est) < 0.5) return Math.max(0, t * this.sr);
     }
-    return Math.max(0, (this.ctx.currentTime - (this.ctx.outputLatency || this.ctx.baseLatency || 0)) * this.sr);
+    return Math.max(0, est * this.sr);
   }
 
   /** Engine frame at which new events can still be scheduled safely. */
@@ -4937,7 +4944,7 @@ __mods["interval-bridge"] = (() => {
 const { Transport, configMessage, studioConfig, clickVoice } = __mods["transport"];
 const { beatFromStyle } = __mods["arranger"];
 const { kitIcon, KIT_ABOUT, KIT_NAME, loadRhythm } = __mods["rhythm"];
-const { STYLES, GTR_VOICES, BASS_VOICES, KEYS_VOICES, KITS, KIT_ALIAS, GTR_PARTS, KEYS_PARTS, SYNTH_VOICES, SYNTH_PARTS, SYNTHS, MACHINES, VOICE_GROUPS, VOICE_ALIAS, synthRole, VEL, METERS } = __mods["styles"];
+const { STYLES, GTR_VOICES, BASS_VOICES, KEYS_VOICES, KITS, KIT_ALIAS, GTR_PARTS, KEYS_PARTS, SYNTH_VOICES, SYNTH_PARTS, SYNTHS, MACHINES, VOICE_GROUPS, VOICE_HIDDEN, VOICE_ALIAS, synthRole, VEL, METERS } = __mods["styles"];
 const kitId = (k) => (KITS[k] ? k : KIT_ALIAS[k] || 'drs');
 const { STYLE_GENRE } = __mods["genres"];
 const { RHYTHMS, RHYTHM_GENRES } = __mods["rhythms"];
@@ -5841,7 +5848,7 @@ addEventListener('pagehide', () => { if (beatSaveT) { clearTimeout(beatSaveT); b
 window.IntervalBand = {
   version: 'v5',
   transport, STYLES, GTR_VOICES, BASS_VOICES, KEYS_VOICES, KITS, GTR_PARTS, KEYS_PARTS, RECORDED_KITS,
-  SYNTH_VOICES, SYNTH_PARTS, SYNTHS, VOICE_GROUPS, synthRole, ensureSynth, needsSynth,
+  SYNTH_VOICES, SYNTH_PARTS, SYNTHS, VOICE_GROUPS, VOICE_HIDDEN, synthRole, ensureSynth, needsSynth,
   get prefs() { return prefs; },
   setPrefs(patch) { prefs = { ...prefs, ...patch }; savePrefs(); if (patch.players) prefetchPlayers(); },
   setPlayer(k, patch) { prefs.players[k] = { ...prefs.players[k], ...patch }; savePrefs(); },
