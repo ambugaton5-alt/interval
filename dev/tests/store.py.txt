@@ -28,7 +28,7 @@ USER = {"interval.practice.v3": '{"v":3,"log":[1,2,3],"note":"caf\\u00e9 \\ud83c
         "interval.jam.v1": '{"preset":"metal"}', "interval.stand.v1": '{"pins":["a","b"]}', "interval.library.v1": '{"read":{"B01":1}}', "interval.context.v1": '{"key":"G"}',
         "interval.prefs.v1": '{"theme":"night"}', "interval.fbnav.v1": '{"view":"boxes"}', "interval.lenses.v1": '{"review":[]}', "interval.play.v1": '{"x":1}', "interval.chords.v1": '{"y":2}',
         "interval.tuner.v1": '{"a4":442}', "interval.modes.v1": '{"tonic":2,"fam":"diatonic","mode":1,"view":"relative","v":2}', "interval.tour.v1": "done", "interval.start.v1": "1", "interval.hints.v1": '{"seen":["a"]}', "interval.hint.neckpan2": "1", "interval.drums.tips": "1", "interval.amp": "on", "interval.pulse.v1": '{"bpm":96,"meter":"7/8"}'}
-DEVICE = {"interval.quality.audio": "studio", "interval.quality.visual": "high", "interval.quality.partner": "deep", "interval.lit": "off", "interval.lit.governor": "off", "interval.folio": "on", "interval.rhythm": "on",
+DEVICE = {"interval.quality.audio": "studio", "interval.quality.visual": "high", "interval.quality.partner": "deep", "interval.lit": "off", "interval.lit.governor": "off", "interval.folio": "on", "interval.standhome": "on", "interval.rhythm": "on",
           "interval.haptics.strength": "0.4", "interval.haptics.backend": "vibrate", "interval.diag": "1", "interval.feel.v1": '{"diag":true}'}
 KNOWN = set(USER) | set(DEVICE) | {"interval.neck.warm", "interval.routes", "interval.backup.v1", "interval.restore.pending", "interval.restore.undo", "interval.restore.result"}
 

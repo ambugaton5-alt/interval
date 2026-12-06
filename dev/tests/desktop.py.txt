@@ -110,6 +110,14 @@ with sync_playwright() as p:
         check(max(lefts.values()) - min(lefts.values()) <= 2, f"{W}x{Hh}: one frame, the content's left edge the same on every place {lefts}")
         check(all(abs(v["lead"] - v["content"]) <= 6 for v in edges.values()), f"{W}x{Hh}: the title bar's lead sits over the content {[(k, v['lead'], v['content']) for k, v in edges.items()]}")
         ctx.close()
+    # stand home v1: the Stand as home passes the same audit at two desktop sizes
+    for W, Hh in ((1366, 768), (1920, 1080)):
+        ctx = b.new_context(viewport={"width": W, "height": Hh}); ctx.route("**/*", H.router(app)); ctx.add_init_script(H.NO_TOUR + "try{localStorage.setItem('interval.standhome','on')}catch(e){}")
+        page = ctx.new_page(); page.goto(H.BASE + "index.html#/stand", wait_until="load"); page.wait_for_timeout(3200)
+        r = page.evaluate(AUDIT, None); tag = f"{W}x{Hh} Stand"
+        for k, what in (("touch", "no controls crowd or overlap"), ("overflow", "no control sticks out of its box"), ("small", "pointer targets 24 px or more"), ("tiny", "no type under 12 px"), ("long", "reading lines 90 characters or fewer")):
+            check(not r[k], f"{tag}: {what} {r[k][:3]}")
+        ctx.close()
     b.close()
 print("PASS" if not fails else f"{len(fails)} FAIL")
 sys.exit(1 if fails else 0)

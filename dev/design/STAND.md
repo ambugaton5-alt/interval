@@ -84,10 +84,40 @@ Fretboard and Jam; per-exercise settings (the partner's style, a chord pair) ins
 plan (the one-row exercise head, the 56 px home rows, Call and answer's Partner sheet, the type roles, the renames).
 
 
-## Proposed: the Stand as the hub (5 Dec 2026, awaiting Chris)
+## The Stand as the hub (stand home v1, 5 Dec 2026; in preview)
 
-Chris: "let's move on to the next phase, while implementing an expertly and well researched music stand system design as
-the central hub of the app". Proposal: https://claude.ai/artifact/SRCQGkBNFFVZE9tjVXkYY6 (mock: `dev/design/mocks/stand-hub.html`).
-The app opens on the Stand; it becomes the first of five places (rule 1 of NAVIGATION.md would change); zones: On the
-stand, Today's set (played in order), Pencil, Pinned, Clipped on, This week (needs his yes: rule 4 above forbids counts),
-Fact card. Three decisions are his before any code.
+Chris: "implementing an expertly and well researched music stand system design as the central hub of the app"; on the
+proposal (https://claude.ai/artifact/SRCQGkBNFFVZE9tjVXkYY6), "Yes to all of those": the Stand first of five places,
+This week, and the pencil. Behind a switch, off by default: Settings › Home (Four places · Stand (preview)), or
+`?stand=on` / `?stand=off` (remembered per device, `interval.standhome`). Code: the switch in `blocks/64-iv-stand-hook.js`,
+the place in `blocks/16-module.js` (`ivStandPlace`), the page in `dev/src/stand/stand.js` (`home`), its styles in
+`stand.css` ("stand home v1"). Test: `tests/stand_home.py`; the desktop audit covers it (`tests/desktop.py`).
+
+With the switch on:
+
+1. **Five places**: Stand · Fretboard · Library · Practice · Jam. The app opens on the Stand and the mark goes to it.
+   This amends NAVIGATION.md rule 1 while the switch is on. Find goes back to finding (no Stand at its top).
+2. **One sheet leads.** *On the stand*: the last thing played (the Stand's "Lately", which now keeps the key,
+   instrument, tuning and capo it was played in), with the one primary action, **Pick up where you left off**. It opens
+   the page in that setup and says so with the app's receipt ("Picked up … from your stand", with Undo). Beside it,
+   *Start today's set*. With nothing played yet, the sheet offers today's set.
+3. **Today's set** is Practice's Today (`interval.practice.v3`, `today`): its three rounds, ticked, the next marked;
+   before it is made, the three kinds of round it will hold. *Play the set* and *Carry on* go to `#/practice/today`, which
+   plays the rounds in order. One set, owned by Practice.
+4. **Pencil.** One note for next time (280 characters, with what it was written after and when), and *How did today
+   go?*: Rough, Getting there, Clean, for today only, a second press takes it back. Plan, play, reflect: the three
+   phases of self-regulated practice (McPherson and Zimmerman), the reflection being the one practice apps skip.
+5. **Pinned**, as before (eight at most, Arrange), plus *Pin* what you last had open.
+6. **Clipped on**: the tuner (the tuning's name), the key (opens the key chip's sheet), and the tempo when the rhythm
+   engine is on. No drone: the app has none, and the Stand does not pretend.
+7. **This week**: seven bars, today's outlined, and the total. It counts seconds while the app is in front of you and
+   you are playing (sound) or touching it (a tap or a key in the last 90 s), in 15 s steps, and not the Stand page
+   itself. Fourteen days are kept. No streaks, no badges, no reminders (rule 4 above still holds for pins and visits).
+8. **The fact card**, as before.
+9. **Layout.** Phone: one column, sheet, set, pencil, pins, clip-ons, week, card. From 1100 px: three columns, the
+   pins left, the sheet with the set and the pencil in the middle where the eye lands, clip-ons, week and card right.
+10. **Cost.** The page every player loads carries the switch, the place and the Settings field (about 0.6 KB after
+    removing 0.7 KB of gradients nobody used); the Stand itself is in `stand.js`, loaded when it opens.
+
+Not built yet: dragging pins on a desktop; the set's rounds handing straight from one to the next without Practice's
+page between (Practice's own Today does this already); a note per pin.
