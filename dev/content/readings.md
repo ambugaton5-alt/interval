@@ -10347,6 +10347,8 @@ Four strings sound, but there are only three note names, **C, E and G**, with C 
 
 Lift the ring finger. Put your middle finger on **string 4, fret 2** and leave the rest open. That's **A minor**, written **Am**: **2–0–0–0**. Its notes are **A, C and E**.
 
+Four strings, three names, so one name sounds twice, and *how* it doubles depends on your ukulele. On a high-G uke, string 4 at fret 2 is the very same A as the open A string: one note, twice over, which is a big part of why Am sounds so soft and close on a uke. On a low-G uke the same finger plays an A an octave lower, and the chord grows a floor. Pick strings 4 and 1 one after the other and listen for which you have. The chart ties those two strings and says it: **same** or **8ve**.
+
 Now play **C, Am · a slow ballad**: pick 4-3-2-1-2-3 on each chord, two bars each, and listen to what changes. Hardly anything. The two chords share C and E, so only one note really moves, G up to A. That's why this pair sounds so gentle together, and why so many slow songs rock between them.
 
 ## If it isn't working {#if-it-isnt-working}

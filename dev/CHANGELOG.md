@@ -2,6 +2,27 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · PC and ukulele pass, step 1: a uke's doubled notes are drawn, its fingers are its lessons' (branch `pc-uke-0`)
+
+Chris's brief: "the same Am fingering can produce two identical A notes in high G and an octave in low G. Can the player
+see, hear and understand that difference? Does the app grade it correctly?" Before this, the Am chart was the same
+picture on both tunings.
+
+- **Ties under the chart** (`svg` in `blocks/19-fw-script.js`, styles in `17-fw-style.css`): two strings that sound the
+  same pitch are tied with a double line, "same" (high-G Am: strings 4 and 1); on a ukulele an octave is tied with a
+  single line, "8ve" (low-G Am; C's two Cs on both tunings). Guitar octaves stay untied. Font size is an SVG attribute
+  (the tokens gate counts px sizes in CSS).
+- **Fingers**: `grip()` in `chords.js` closed every grip's fingers up to a 1, so the uke's C (ring finger) and Am
+  (middle finger) both drew a 1 while u03 told the player otherwise. Curated ukulele open grips now keep their fingers;
+  guitar keeps the close-up (B04 teaches Em as 1 and 2; `reading_tools` caught a first, wider version).
+- **Grip check on a uke** (`gripView` in `play.js`): on a re-entrant tuning the order is "string 4 to string 1", not
+  "low to high"; on a high-G or low-G uke the right note an octave away (the other G string) is marked and the verdict
+  says to switch the tuning; before, it was ignored and the row waited for ever.
+- **u03** gains a paragraph in Tess's voice on the doubled A (readings.md, rebuilt, merged, composed; only u03's body
+  changed in `content-text.json`).
+- Proof: new `uke_doubles` (fast tier): fails on `main` on six of eight checks, passes here; `reading_tools`,
+  `practice_chords`, `trust2`, `chart1`, `reading_chips`, `smoke` pass. Nothing here was heard or tried on a real uke.
+
 ## 6 Dec 2026 · PC and ukulele pass, step 0: chords step instead of flickering (branch `pc-uke-0`, not released)
 
 Chris sent a clip of Fretboard › Chords on his PC (ii to I with Scale context on): the whole neck swapped faces through
