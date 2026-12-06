@@ -195,6 +195,14 @@ for art in ('sus', 'trem', 'spic', 'pizz'):
              'part': len(parts), 'start': cur_len, 'len': len(y), 'tune': None if c is None else round(-c, 2), 'art': art, 'sec': t['sec']}
         if t['ls'] is not None:
             z['ls'], z['le'] = t['ls'], t['le']
+            # where the bow has spoken: the first point the level reaches half its settled level (0.6 to 1.0 s), less
+            # 10 ms, at most 0.3 s. A note played on the beat of a quick song starts here (the engine's `sk`), so the
+            # section is not heard arriving late behind the band (Chris, 6 Dec, Disco: "like it's delayed")
+            w = int(0.01 * SR)
+            env = np.sqrt(np.convolve((y.astype(np.float64) ** 2).mean(axis=1), np.ones(w) / w, 'same'))
+            ref = float(np.median(env[int(0.6 * SR):int(1.0 * SR)]))
+            k = int(np.argmax(env > 0.5 * ref))
+            z['sk'] = int(max(0, min(int(0.3 * SR), k - w)))
         if art in ('spic', 'pizz'):
             z['rr'] = t['rr']
         zones.append(z)
@@ -225,7 +233,8 @@ for i, p in enumerate(parts):
 for o in glob.glob(f'{APP}/inst/strings-*.mp3'):
     if os.path.basename(o) not in [f['file'] for f in files]:
         os.remove(o)
-meta = {'format': std['format'], 'version': std['version'], 'name': 'strings', 'mark': MARK, 'sr': SR, 'channels': CH, 'rel': std['rel'],
+# a section lets go of a note over about half a second (the old set's 0.45 to 0.3 s cut the folk ground's chords short)
+meta = {'format': std['format'], 'version': std['version'], 'name': 'strings', 'mark': MARK, 'sr': SR, 'channels': CH, 'rel': [0.7, 0.45],
         'layers': 2, 'arts': ['sus', 'spic', 'pizz', 'trem'], 'parts': files, 'license': 'CC0-1.0',
         'attribution': 'Versilian Studios Chamber Orchestra 2 Community Edition (VSCO-2-CE) violin, viola and cello sections, CC0: sustained (with vibrato), spiccato, pizzicato and tremolo, two dynamics, two takes of each short note.',
         'source': 'https://github.com/sgossner/VSCO-2-CE', 'zones': zones}

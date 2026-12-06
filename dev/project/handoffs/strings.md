@@ -44,6 +44,14 @@ The arranger (`blocks/09`, the keys part, `bowed` when the keys voice is strings
    both too loud"), Power Metal B and B, the folk ground A in the band. Round two on the same page: swells only in
    slow songs and short, the set 3 dB lower, Disco's octave chops softer (velocity 0.4 from 0.5), the high-gain lift.
    Measured against today's strings alone: Disco -3.2, Power Metal +0.1, the ground -2.5 dB; bands -0.1, 0.0, -0.8 LUFS.
+   Round two (6 Dec): B on all four votes (Disco alone, Power Metal alone and in the band, the ground alone), with
+   "The slow attack still makes it sound like it's delayed behind the rest of the band" (Disco) and "A little too loud
+   compared to the rest of the band. Some slightly jarring moments where it cuts notes short" (the ground). Round
+   three: zones of long notes carry `sk`, where the bow has spoken (half the settled level, less 10 ms; median 63 ms,
+   at most 0.3 s), and a bowed sus or trem note with a quick start begins there; pad notes overlap the next chord by
+   0.13 s, a re-bowed note releases over 250 ms (the engine ignores an off within 0.2 s of a bowed note's start: the
+   overlap's), the set releases over 0.7 to 0.45 s; strings in a band whose guitar is acoustic or nylon play at half
+   velocity. Strings alone against today's: Disco -2.7, Power Metal +0.9, the ground -4.7 dB; bands -0.1, 0.0, -1.2.
 2. The styles that play strings (Disco, Power Metal, the folk ground; four more have them off) only ever ask for a
    pad. A string part of their own (a section line, countermelodies, falls and runs) would use the set properly.
 3. The partner's Strings (partner.js) still plays its own patch; it could play this set.

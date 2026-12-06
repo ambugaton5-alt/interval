@@ -17,6 +17,10 @@ ceilings +1 KB (ADR-077). Listening page: https://claude.ai/artifact/TXZsVNpAY6m
 Round one of Chris's ear the same morning: Disco A ("The attack glides in too slowly for the song. both too loud"),
 Power Metal B, the folk ground A in the band. Round two: swells only in slow songs (under 80 bpm) and short, the set
 3 dB lower, Disco's octave chops softer, and the section played harder in a high-gain band so Power Metal stays put.
+Round two: B on all four votes, with Disco still "delayed behind the rest of the band" and the ground "a little too
+loud" with notes cut short. Round three: a bowed note on the beat starts where the bow has spoken (`sk` in the set),
+bow changes overlap the next chord, re-bowed notes overlap instead of cutting, longer releases, and the section at half
+velocity under an acoustic guitar.
 ## 6 Dec 2026 · Practice next v1, part 3: Play along, and a CAGED trainer planned (release `2026-12-06.practice-2`)
 
 Chris: "Make changes, tweaks, and refinements, and start the next phase, focusing on scale shape play along (could you

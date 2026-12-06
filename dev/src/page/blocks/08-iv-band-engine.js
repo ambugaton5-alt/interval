@@ -820,7 +820,7 @@ class InstVoice {
   start(inst, zone, midi, vel, opts) {
     this.pcm = inst.pcm; this.ch = inst.ch; this.z = zone;
     this.s0 = zone.start; this.ls = zone.ls ?? -1; this.le = zone.le ?? -1; this.len = this.ls >= 0 ? 1e12 : zone.len - 4;
-    this.pos = 0;
+    this.pos = opts && opts.sk && zone.sk ? zone.sk : 0; // strings v2: a bowed note on the beat starts where the bow has spoken
     this.rate = Math.pow(2, (midi - zone.root + (zone.tune || 0) / 100) / 12) * (inst.sr / SR); this.rate0 = this.rate; this.rateT = this.rate; this.rateTau = 0;
     const g = Math.pow(Math.max(0.02, vel) / zone.v, 1.35);
     this.gain = Math.min(10, g) * (opts && opts.gain || 1) * (inst.gain || 1) / 32768; this.mono = false;
@@ -1965,15 +1965,15 @@ class BandProcessor extends BaseProcessor {
         if (e.k === 'expr') { if (this.sy) this.sy.keys.setExpr(e.v, e.sec); break; }
         if (e.k === 'on') {
           const old = this.keysNotes.get(e.n);
-          if (old && old.active && old !== SY_NOTE) old.release(30);
+          if (old && old.active && old !== SY_NOTE) old.release(e.art ? 250 : 30); // a bow change overlaps; a key re-strike does not
           const zone = this.voices.keysSample ? this.pickZone('keys', e.n, e.v) : null;
           const ri = !zone ? this.insts[this.voices.keys] : null;
           let v = null;
-          if (ri) { v = this.playInst(ri, e.n, e.v, e.art || e.atk ? { art: e.art, atk: e.atk } : null); if (v) v.target = 'keys'; }
+          if (ri) { v = this.playInst(ri, e.n, e.v, e.art || e.atk ? { art: e.art, atk: e.atk, sk: e.sk } : null); if (v) v.target = 'keys'; }
           if (v) { /* recorded instrument */ } else if (zone) { v = this.alloc(this.sampleVoices); v.start(zone, e.n, e.v); v.target = 'keys'; }
           else if (this.voices.keys === 'piano') { v = this.alloc(this.pianoVoices); v.start('piano', e.n, e.v, rng); v.target = 'keys'; }
           else if (this.syOn.keys) { if (old === SY_NOTE) this.sy.keys.noteOff(e.n); this.sy.keys.noteOn(e.n, e.v); this.syKeysAt[e.n] = this.frame; this.keysNotes.set(e.n, SY_NOTE); break; }
-          if (v) v.onAt = this.frame;
+          if (v) { v.onAt = this.frame; v.bowed = !!e.art; }
           this.keysNotes.set(e.n, v);
         } else if (e.k === 'off') {
           const v = this.keysNotes.get(e.n);
@@ -1984,7 +1984,8 @@ class BandProcessor extends BaseProcessor {
             break;
           }
           // an off arriving just after a re-strike of the same note belongs to the old note
-          if (v && v.onAt != null && this.frame - v.onAt < 0.05 * SR) break;
+          // (a bowed note's predecessor lets go up to 0.13 s into it: the section's bow-change overlap)
+          if (v && v.onAt != null && this.frame - v.onAt < (v.bowed ? 0.2 : 0.05) * SR) break;
           if (v && v.active) v.release(v instanceof SampleVoice ? 200 : undefined);
           this.keysNotes.delete(e.n);
         }

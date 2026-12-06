@@ -2369,8 +2369,9 @@ function arrange(song, opts = {}) {
       let kArt = null, kAtk = 0;
       // in a high-gain band the section digs in to be heard (Power Metal, chosen by Chris at this level); the guitar's
       // sound names the genre, so this holds with the guitar muted too
-      const bowLift = bowed && band.gtr.voice === 'heavy' ? 1.25 : 1;
-      const note = (t, n, v, len) => { const on = { t, inst: 'keys', k: 'on', n, v: Math.min(1, v * bowLift) }; if (kArt) { on.art = kArt; if (kAtk) on.atk = kAtk; } push(on); const off = { t: t + len, inst: 'keys', k: 'off', n }; push(off); return off; };
+      // and in an acoustic band it plays under the guitar, not over it (Chris, the folk ground: "a little too loud")
+      const bowLift = !bowed ? 1 : band.gtr.voice === 'heavy' ? 1.25 : band.gtr.voice === 'acoustic' || band.gtr.voice === 'nylon' ? 0.5 : 1;
+      const note = (t, n, v, len) => { const on = { t, inst: 'keys', k: 'on', n, v: Math.min(1, v * bowLift) }; if (kArt) { on.art = kArt; if (kAtk) on.atk = kAtk; if (kAtk <= 0.03 && kArt !== 'spic' && kArt !== 'pizz') on.sk = 1; } push(on); const off = { t: t + len, inst: 'keys', k: 'off', n }; push(off); return off; };
       const sUp = bowed && !!next && next.si !== bar.si && next.energy > bar.energy && next.energy >= 4;
       const piano = keysVoice === 'piano' || keysVoice === 'ep' || !!(SYNTHS[keysVoice] && SYNTHS[keysVoice][2]);
       const O = kRole === 'organ' ? ORGANIST[keysVoice] : null;
@@ -2420,15 +2421,17 @@ function arrange(song, opts = {}) {
           const v = (0.5 + bar.energy * 0.06) * f.vel(1) * (trem ? 1.12 : 1);
           const held = new Map();
           const sm = smearTop(voicing);
+          // a section changes bow under the next chord (0.13 s of overlap) rather than stopping on the barline
+          const tail = bowed ? 0.13 : 0.03;
           voicing.forEach((n, i) => {
             const prev = sustains && !trem ? padHeld.get(n) : null;
-            if (prev && Math.abs(prev.t - (segT + 0.03)) < 0.08) { prev.t = segEnd + 0.03; held.set(n, prev); return; }
+            if (prev && Math.abs(prev.t - (segT + tail)) < 0.08) { prev.t = segEnd + tail; held.set(n, prev); return; }
             const t = segT + f.offset(0.5) + i * 0.004, d = n === sm ? 0.06 : 0;
             if (d) note(t, n - 1, v * 0.9, 0.07);
-            held.set(n, note(t + d, n, v, segEnd + 0.03 - segT - d));
+            held.set(n, note(t + d, n, v, segEnd + tail - segT - d));
           });
           padHeld = trem ? new Map() : held;
-          if (bar.energy >= 4 || (piano && !band.bass.on)) note(segT + f.offset(0.5), piano ? lhRoot : voicing[0] - 12, v * 0.8, segEnd + 0.03 - segT);
+          if (bar.energy >= 4 || (piano && !band.bass.on)) note(segT + f.offset(0.5), piano ? lhRoot : voicing[0] - 12, v * 0.8, segEnd + tail - segT);
           if (bowed && !trem && bar.energy >= 4 && sub === 4 && (swing || 0) < 0.1 && song.tempo >= 100) {
             // a loud, straight, quick song: the top line drives in spiccato octaves over the held chord (disco's string
             // chops, symphonic metal's ostinato), eighths, the downbeats leaned on
