@@ -2,6 +2,18 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · PC and ukulele pass, step 0: chords step instead of flickering (branch `pc-uke-0`, not released)
+
+Chris sent a clip of Fretboard › Chords on his PC (ii to I with Scale context on): the whole neck swapped faces through
+pale outlines. Cause: morph's "a note that stays put stays put" claimed every card, because with the scale behind the
+chord each old chord tone's cell becomes a passing note and each new one was a passing note; every card dissolved in
+place, and the passing-note look is a full-size outline, so each dissolve went through the "same size, new face" dip.
+Now a cell that turns from card to passing note (or back) no longer holds its card first: cards pair like to like and
+step to the new chord (C to D, E to F, G to A); a card with nowhere to go still dissolves in place; the passing notes
+on either side fade where they are (`morph` in `blocks/16-module.js`). Proof: `morph` gains "chord change over the
+scale" (cards travel mid-change and land within 600 ms); it fails on `practice-2` and passes here, with every other
+morph case and `marker_states`, `smoke`, `press`.
+
 ## 6 Dec 2026 · Practice next v1, part 3: Play along, and a CAGED trainer planned (release `2026-12-06.practice-2`)
 
 Chris: "Make changes, tweaks, and refinements, and start the next phase, focusing on scale shape play along (could you
