@@ -21,6 +21,35 @@ and changing the angle? Aim for aesthetic appeal realism, followed by maximal le
 - Side by side: `dev/render/truth/bulb-2026-12-06/rim-and-night.png`. Proof: `folio` (every check), `edge_aa`, `smoke`,
   `budget_bytes` pass; `marker_states`, `even_light`, `press` with Folio on; `lit_same` against r-8, every hash equal.
 
+## 6 Dec 2026 · Strings v2: a section recorded four ways, bowed by the arranger (release `2026-12-06.strings-1`)
+
+Chris, after organ v2: "Let's move on to the next phase." The string section is rebuilt from VSCO-2-CE (CC0): cellos,
+violas and violins each in their register and levelled against each other, recorded sustained, spiccato, pizzicato and
+tremolo (190 recordings, two dynamics, two takes of every short note, seamless loops), by the new
+`dev/tools/make_strings.py.txt`. The engine plays the articulation a note names and lets a note swell in; the arranger
+bows each part its way (swells in quiet pads, a tremolo bar before a louder section, spiccato pulses and comping,
+pizzicato arpeggios and ballad left hands, spiccato octaves over loud quick pads). Strings alone within about 0.7 dB of
+today's in Disco, Power Metal and the folk ground; the band within 0.1. Test: `strings` (Node). Page +565 bytes net;
+ceilings +1 KB (ADR-077). Listening page: https://claude.ai/artifact/TXZsVNpAY6musUNvBgR9pw. Handoff:
+`dev/project/handoffs/strings.md`.
+
+Round one of Chris's ear the same morning: Disco A ("The attack glides in too slowly for the song. both too loud"),
+Power Metal B, the folk ground A in the band. Round two: swells only in slow songs (under 80 bpm) and short, the set
+3 dB lower, Disco's octave chops softer, and the section played harder in a high-gain band so Power Metal stays put.
+Round two: B on all four votes, with Disco still "delayed behind the rest of the band" and the ground "a little too
+loud" with notes cut short. Round three: a bowed note on the beat starts where the bow has spoken (`sk` in the set),
+bow changes overlap the next chord, re-bowed notes overlap instead of cutting, longer releases, and the section at half
+velocity under an acoustic guitar.
+Round three: Disco B ("sour overlap", "dynamics still feel stilted"), Power Metal and the ground back to A (the ground
+"still needs to be lower"). Round four: no overlap and shorter releases again, one recorded dynamic per section (a
+chord no longer flips between the soft and loud recordings), and the mix lift as a level, not a bow.
+Round four: B on all five votes, still "late", "silences at strange times", "jarring stops and starts". Measured: two
+older bugs. Every keys and synth segment ended a sixteenth late, so chords overlapped, ties failed, and the old note's
+late off silenced the re-struck one (piano and organ pads too); and a spiccato chop on a held pitch cut the held note.
+Both fixed (level holes per minute: today 4-6, round four 50-65, round five 0), the long recordings held steady from
+where the bow has spoken, the set 2 dB lower.
+Round five: B on every vote, "Organ sounds good", the held chord too loud and the stabs too quiet in Disco and the ground
+a touch loud; fixed, then released at Chris's word ("go ahead and push").
 ## 6 Dec 2026 · Photoreal step 2: bulb v1, the frosted bulb's pool by night (Folio, release `2026-12-06.r-8`)
 
 Chris picked the frosted bulb (C) from `dev/render/truth/bulb-2026-12-06/bulbs.webp`. First part: by night the paper round a
