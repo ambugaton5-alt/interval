@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
-## 6 Dec 2026 · Photoreal step 2: bulb v1, the frosted bulb's pool by night (Folio, branch `jam-legible`)
+## 6 Dec 2026 · Photoreal step 2: bulb v1, the frosted bulb's pool by night (Folio, release `2026-12-06.r-8`)
 
 Chris picked the frosted bulb (C) from `dev/render/truth/bulb-2026-12-06/bulbs.webp`. First part: by night the paper round a
 sounding card sees the bulb itself and only some light bounced off the card's dyed underside, so the pool keeps 0.35 of
