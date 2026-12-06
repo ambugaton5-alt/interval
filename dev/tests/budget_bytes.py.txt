@@ -106,7 +106,13 @@ CEILING = 1_850_000   # 30 Nov 2026: lab.js and sliderule.js on demand (Library 
 # desktop pass v2 (5 Dec 2026): the page gains 1.4 KB (one frame for every place, the type step, Settings' width and
 # rhythm, targets) and the Library 1.4 KB more (its lesson rows' arrow keys, side-by-side paths on a wide screen).
 # Trimmed first; the Library ceiling rises 1 KB to 1.883 MB (ADR-055). About 45 KB of raises owed to O-007.
-CEILINGS = {"#/fretboard": 2_113_000, "#/library": 1_883_000, "#/jam": 1_850_000}
+# rhythm slice 1 (5 Dec 2026): the band's measured drummer adds 1,095 bytes to the page (1,393,660 -> 1,394,755): the
+# arranger's glue that asks the score, the hook that loads feel.json with the score (switch on only), the Studio's call
+# for its Timing words, the recalibrated swing curve and Settings › Credits' line for the Groove MIDI Dataset (CC BY
+# asks for it). The feel layer, its maps and its words live in groove.js and feel.json, fetched only with the switch on.
+# Trimmed first (the plan's gate: under 2 KB). Measured: Fretboard 2,113,447, Library 1,883,016, Jam 1,849,872. The
+# Fretboard and Library ceilings rise 1 KB, once: 2.114 and 1.884 MB; Jam's stays (ADR-060). About 47 KB owed to O-007.
+CEILINGS = {"#/fretboard": 2_114_000, "#/library": 1_884_000, "#/jam": 1_850_000}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)

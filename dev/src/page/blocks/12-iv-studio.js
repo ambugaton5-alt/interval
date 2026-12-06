@@ -467,12 +467,8 @@
       h('p', { class: 'ivst-muted' }, 'A style sets the grooves, bass lines and guitar parts. Your chords and sections stay as they are.')));
   }
   const SWING_NAMES = [[0, 'Straight'], [0.24, 'Light'], [0.48, 'Medium'], [0.72, 'Heavy'], [1, 'Triplet']];
-  /** rhythm slice 1: with Settings › Rhythm on, Natural and Loose are real drummers where the style has one measured
-   *  (feel.json, through the score); without the switch the three keep their old meaning. */
-  const timingOpts = (song) => {
-    const R = window.IntervalRhythm, G = window.IntervalGroove, m = R && R.on ? (G && G.feelFor && (song.meter || '4/4') === '4/4' && G.feelFor(song.style) ? 1 : 2) : 0;
-    return [['tight', 'Tight', 'On the grid, for practice'], ['natural', 'Natural', ['Small human drift', 'A real drummer\u2019s timing, measured', 'Steady: no measured drummer for this style'][m]], ['loose', 'Loose', ['Laid back, more push and pull', 'The style\u2019s most laid-back drummer', 'Steady, a little looser'][m]]];
-  };
+  /** rhythm slice 1: with Settings › Rhythm on, the score words Natural and Loose (a measured drummer, or none). */
+  const timingOpts = (song) => { const G = window.IntervalRhythm && window.IntervalRhythm.on && window.IntervalGroove; return G && G.timingWords ? G.timingWords(song) : [['tight', 'Tight', 'On the grid, for practice'], ['natural', 'Natural', 'Small human drift'], ['loose', 'Loose', 'Laid back, more push and pull']]; };
   function openTiming(jam) {
     const body = () => {
       const song = songOf(jam), st = B().STYLES[song.style] || B().STYLES.pop;

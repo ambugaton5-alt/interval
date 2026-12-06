@@ -1902,7 +1902,7 @@ function arrange(song, opts = {}) {
   };
   // rhythm slice 1 (ADR-058): with the engine on, the score (groove.js `bandFeel`, with feel.json) says where a measured
   // drummer puts each hit (until feel.json arrives, Natural as Tight); null before the score arrives and outside 4/4.
-  const GR = RHY && typeof window !== 'undefined' && window.IntervalGroove, FX = GR && GR.bandFeel ? GR.bandFeel({ song, sub, spb, stepTime, rhythmById: __mods.rhythms && __mods.rhythms.rhythmById }) : null;
+  const GR = RHY && window.IntervalGroove, FX = GR && GR.bandFeel ? GR.bandFeel({ song, sub, spb, stepTime, R: __mods.rhythms }) : null;
 
   // count-in clicks
   // count-in clicks; in odd metres the first beat of each group is accented, so the 2+2+3 is audible before the band
@@ -2064,6 +2064,8 @@ function arrange(song, opts = {}) {
       }
     }
 
+    // rhythm slice 1: the bass, and chugs written on the kick, sit with the drummer's kick wherever his template puts it
+    const fK = fB && band.drums.on && !mute.drums ? (st) => (isFill && st >= fillCut ? 0 : fB.kick(st)) : null;
     // ── bass ──
     if (band.bass.on && !mute.bass) {
       const bLevel = levelFor(bar.energy, band.bass.busy);
@@ -2125,9 +2127,7 @@ function arrange(song, opts = {}) {
         const stac = ghost || song.style === 'funk' || song.style === 'metal';
         let dur = durSteps * stepSec * (stac ? 0.55 : 0.94);
         if (ghost) dur = Math.min(dur, stepSec * 0.6);
-        // rhythm slice 1: the bass sits with the drummer's kick, wherever his template puts it
-        const kOff = fB && band.drums.on && !mute.drums && !(isFill && st >= fillCut) ? fB.kick(st) : 0;
-        const t = stepTime(barStart, st) + feel.drums.offset(st === 0 ? 0.3 : 1) * 0.8 + feel.bass.offset() * 0.4 + kOff;
+        const t = stepTime(barStart, st) + feel.drums.offset(st === 0 ? 0.3 : 1) * 0.8 + feel.bass.offset() * 0.4 + (fK ? fK(st) : 0);
         const v = feel.bass.vel((ghost ? 0.4 : r === 'R' && st % sub === 0 ? 0.86 : 0.76) * velScale * (ghost ? 1 : accent(st, sub)));
         // an 808 or a sub rings to the next note
         if (syBass && (bassVoice === 'b_808' || bassVoice === 'b_sub') && !ghost) dur = durSteps * stepSec * 0.98;
@@ -2290,9 +2290,7 @@ function arrange(song, opts = {}) {
           for (let st = seg.from; st < seg.to; st++) {
             const c = pat[st];
             if (c === '.') continue;
-            // rhythm slice 1: chugs written on the kick (gtr.lock) stay on it when the drummer's template moves it
-            const kL = fB && style.gtr.lock === 'kick' && band.drums.on && !mute.drums && kickPlayed[st] && kickPlayed[st] !== '.' && !(isFill && st >= fillCut) ? fB.kick(st) : 0;
-            const t = stepTime(barStart, st) + f.offset(st === 0 ? 0.3 : 0.7) + kL;
+            const t = stepTime(barStart, st) + f.offset(st === 0 ? 0.3 : 0.7) + (fK && style.gtr.lock === 'kick' && (kickPlayed[st] || '.') !== '.' ? fK(st) : 0);
             const pm = c === 'P';
             const v = (pm ? 0.8 : 0.95) * velScale;
             if (riff && !pm) { const grip = riff.grip(c, seg.chord, frets); if (grip) { strum(t, grip, 'D', v, 0, 3); continue; } }

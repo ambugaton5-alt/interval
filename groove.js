@@ -401,7 +401,7 @@ let FEEL = null;
 /** Hand the score feel.json (the rhythm engine's hook does, as the page starts). */
 function setFeel(j) { FEEL = j && j.d && j.pick ? j : null; return FEEL; }
 /** For a band arrangement: { song, sub (steps a beat), spb (s a beat), stepTime (the band's, swing included),
- *  rhythmById, feel (optional, else the loaded feel.json) }. Null outside 4/4. Otherwise `bar(b)` is null for a bar
+ *  R (the band's rhythm library), feel (optional, else the loaded feel.json) }. Null outside 4/4. Otherwise `bar(b)` is null for a bar
  *  with no measured drummer, or { off(lane, step), kick(step), acc(lane, step, written) }: seconds off the band's grid
  *  and a loudness factor for that hit. Tight is a measured bar with no offsets (and no written laid-back backbeat);
  *  Natural is the style's Natural drummer at 100%, Loose its most laid-back one; until feel.json arrives Natural plays
@@ -434,7 +434,7 @@ function bandFeel(o) {
   return {
     bar(b) {
       const beat = b.sec && b.sec.beat && song.patterns ? song.patterns[b.sec.beat] : null;
-      const r = beat && beat.from && o.rhythmById ? o.rhythmById(beat.from) : null;
+      const r = beat && beat.from && o.R ? o.R.rhythmById(beat.from) : null;
       const ds = r ? feelOfGroove(r) : FEEL_STYLES[song.style] || null;
       if (!ds) return null;
       const tpl = tplOf(ds);
@@ -449,6 +449,13 @@ function bandFeel(o) {
 }
 /** The dataset style a band style's drummer was measured in, or null (quantised). */
 const feelFor = (styleId) => FEEL_STYLES[styleId] || null;
+/** The Studio's Timing words with the engine on (blocks/12-iv-studio.js): a measured drummer, or none for the style. */
+const timingWords = (song) => {
+  const m = (song.meter || '4/4') === '4/4' && feelFor(song.style);
+  return [['tight', 'Tight', 'On the grid, for practice'],
+    ['natural', 'Natural', m ? 'A real drummer\u2019s timing, measured' : 'Steady: no measured drummer for this style'],
+    ['loose', 'Loose', m ? 'The style\u2019s most laid-back drummer' : 'Steady, a little looser']];
+};
 
 // ── a plan: one pass as the band's transport plays it (Transport.build, opts.plan) ──
 const LANE_INST = (voice) => (voice.startsWith('drums.') ? { inst: 'drums', k: 'hit', p: voice.slice(6) } : voice === 'click' ? { inst: 'click', k: 'tick' } : null);
@@ -633,7 +640,7 @@ const api = {
   version: 1, F, fadd, fsub, fmul, fcmp, fnum, METERS, meterOf, secPerBeat, groupsOf, parseAt, formatAt, VEL, STROKE,
   make, serialize, fromBeat, toBeat, finestSteps, fromStrum, toStrum, fromCells, parseText, printText, euclid, rng,
   expand, swingRatio, SWING_FIT, ratioOfAmount, swingBeat, addTemplates, TEMPLATES, timeHits, plan, metronome, metronomePlan,
-  FEEL_STYLES, FEEL_GENRES, FEEL_GROOVES, FEEL_FAM, feelOfGroove, setFeel, bandFeel, feelFor,
+  FEEL_STYLES, FEEL_GENRES, FEEL_GROOVES, FEEL_FAM, feelOfGroove, setFeel, bandFeel, feelFor, timingWords,
   thinBar, trainer, analyse, transforms, score, scoreWords, counts,
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
