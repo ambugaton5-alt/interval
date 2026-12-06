@@ -79,6 +79,8 @@
     // arpeggio (practice next v1): a chord taken one note at a time, up and back: the root (the app's root square),
     // two notes climbing and one coming down, joined by the hand's arc
     arpeggio: svg(`<path d="M7.4 14.6C9 10.2 11.6 7.4 14.2 7.2c2.4-.2 4.2 1.6 5 4"/><rect x="3.6" y="15.2" width="4.4" height="4.4" rx="1" stroke="none" ${A}/><circle cx="10.4" cy="11" r="1.9" stroke="none" fill="currentColor"/><circle cx="15" cy="7.2" r="1.9" stroke="none" fill="currentColor"/><circle cx="19.6" cy="13.2" r="1.9"/>`),
+    // triad (practice next v1): three notes on three neighbouring strings, the root the app's root square
+    triad: svg(`<path d="M3 7h18M3 12h18M3 17h18" stroke-width="1.2"/><rect x="5.6" y="14.8" width="4.4" height="4.4" rx="1" stroke="none" ${A}/><circle cx="12" cy="12" r="2.1" stroke="none" fill="currentColor"/><circle cx="17.4" cy="7" r="2.1" stroke="none" fill="currentColor"/>`),
     // shape: a hand position, its root square low in the box
     shape: svg(`<rect x="3.4" y="4.2" width="17.2" height="15.6" rx="2.2"/><circle cx="12" cy="9" r="1.5" stroke="none" fill="currentColor"/><circle cx="16.4" cy="9" r="1.5" stroke="none" fill="currentColor"/><circle cx="12" cy="15" r="1.5" stroke="none" fill="currentColor"/><circle cx="16.4" cy="15" r="1.5" stroke="none" fill="currentColor"/><rect x="6.1" y="13.4" width="3.2" height="3.2" rx=".5" stroke="none" ${A}/>`),
     // interval: two notes and the leap between them

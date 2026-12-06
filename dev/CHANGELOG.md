@@ -13,6 +13,36 @@ pizzicato arpeggios and ballad left hands, spiccato octaves over loud quick pads
 today's in Disco, Power Metal and the folk ground; the band within 0.1. Test: `strings` (Node). Page +565 bytes net;
 ceilings +1 KB (ADR-077). Listening page: https://claude.ai/artifact/TXZsVNpAY6musUNvBgR9pw. Handoff:
 `dev/project/handoffs/strings.md`.
+## 6 Dec 2026 · Practice next v1, part 3: Play along, and a CAGED trainer planned (release `2026-12-06.practice-2`)
+
+Chris: "Make changes, tweaks, and refinements, and start the next phase, focusing on scale shape play along (could you
+research and create a plan to integrate a highly useful and pedagogically fruitful CAGED patterns and connections
+trainer mode)". The plan is the Claude Doc "Interval: Scale shapes play-along and the CAGED connections trainer"
+(https://claude.ai/artifact/KSoddyzCoDMKPKmtdWy5CZ): Play along now, then a CAGED connections exercise in two phases.
+
+- **Play along** is Scale shapes' level 1 (NAVIGATION.md, Play along). The Neck's own boxes via a small data hook in the
+  lenses (`atAlongData`, about 0.9 KB of `lenses.js`); the page and sound in `practice.js` (`Along`), because a first
+  build inside the lenses put 10 KB on the Fretboard's first load and `budget_bytes` refused it.
+- **Scale shapes' levels moved up one**, and everything that names them moved too: the record (`mem.v` 2 in
+  `practice.js`, read the same way by the home's `ivPx3Mem`), `PX3_OLD` (lens.atlas to 2, from-memory to 3), the
+  `lens.atlas.go` redirect, `PX3_READ`, the Neck's links (`atlas.js`), seven readings' links and cards (rebuilt, merged,
+  composed; LX-SHAPES's tools in the `lenses.json` and `content136.json` layers), the terms.
+- **Refinements**: Hear both says how much wider or narrower your interval is ("Yours is one fret wider: listen for the
+  gap"); the transport bars put their Play key at the row's end wherever they wrap.
+- This release also carries part 2, Triads. Merged onto organ-1: `budget_bytes`' ceilings go up 2 KB on organ v2's
+  (2.111, 1.879 + 2, 1.847 MB), the 2 KB practice-1 had taken off them; measured Jam 1,845,859.
+- Tests: `practice_next` (Play along, the moved record, the boxes in order), `practice_home` (seven levels, the moved
+  redirects).
+
+## 6 Dec 2026 · Practice next v1, part 2: Triads
+
+The design doc's second exercise (Chords › Triads, six levels: Hear it, With the grips, Held notes, From memory, A new
+loop, New strings). Grips are computed from the tuning model and chained for least voice motion round the loop; the
+chains match the doc fret for fret (Em 4-5-3, C 5-5-3, G 4-3-3, D 2-3-2 on 3-2-1; Em 5-4-5, C 5-5-5, G 5-4-3, D 4-2-3 on
+4-3-2; C–Am–F–G). Each chord is picked low to high over its root; Listen hears the three notes in order; taps count
+where the grip isn't shown. `practice.js` (`Tri`, `LV.triads`), `PX3` (the row; E19 hands off to level 2), icon
+`triad`, `stand.js`. Tests: `practice_next` (Triads part), `practice_home`, `stand`. Weight: Triads spends the 2 KB that
+practice-1's dead rules freed; `budget_bytes`' ceilings go back to jam-head-1's (never above them).
 
 ## 6 Dec 2026 · Organ v2: a tonewheel organ and an organist (release `2026-12-06.organ-1`)
 

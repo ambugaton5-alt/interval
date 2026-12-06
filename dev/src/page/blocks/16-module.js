@@ -13203,9 +13203,9 @@ var PX3_SECS = [
       kw: "scale triad seventh pentatonic formula theory which notes are in",
       lv: ["Spell it", "One string", "One position", "From any note", "Find a degree", "Anywhere"] },
     { id: "shapes", sec: "scales", title: "Scale shapes", icon: "shape", read: "LX-SHAPES", see: ["every box, in Boxes", "#/fretboard/boxes"],
-      purpose: "Rebuild scale shapes from memory, then find the doors between them.",
-      kw: "shape boxes caged positions 3 per string connect neighbour bridge recall i forget stuck in one scales",
-      lv: ["Rebuild the box", "Play it from memory", "The doorway", "Out and back", "Out and back, blank", "Another key"] },
+      purpose: "Play scale shapes at your tempo, rebuild them from memory, then find the doors between them.",
+      kw: "play along tempo sequences threes fours shape boxes caged positions 3 per string connect neighbour bridge recall i forget stuck in one scales",
+      lv: ["Play along", "Rebuild the box", "Play it from memory", "The doorway", "Out and back", "Out and back, blank", "Another key"] },
     { id: "arpeggios", sec: "scales", title: "Arpeggios", icon: "arpeggio", read: "E21", see: ["the chord tones on the Neck", "#/fretboard"], jam: ["a progression", "#/jam"],
       purpose: "One chord, note by note, in one position: hear which note gives it its colour.",
       kw: "arpeggio chord tones broken seventh maj7 dominant 7 minor sweep caged position outline root third fifth which note makes a",
@@ -13214,6 +13214,10 @@ var PX3_SECS = [
       purpose: "Any chords from the chord book: clean grips, then clean changes in time.",
       kw: "switching anchor pivot finger transition my are slow barre buzzes buzzing dead string",
       lv: ["Grip check", "What stays", "One minute", "Strum along", "A loop of four", "Next chord hidden"] },
+    { id: "triads", sec: "chords", title: "Triads", icon: "triad", read: "E19", see: ["the Chord book", "#/library/chords"], jam: ["a progression", "#/jam"],
+      purpose: "Play the changes on three strings, moving as little as you can.",
+      kw: "triad inversions voice leading three strings string set small shapes upper voices first inversion second inversion held notes common tones up the neck",
+      lv: ["Hear it", "With the grips", "Held notes", "From memory", "A new loop", "New strings"] },
     // Echo (taps on glass) became Strumming and Hear the rhythm: CHANGELOG, practice fixes v1
     { id: "strum", sec: "time", title: "Strumming", icon: "strum", read: "B05", jam: ["a groove", "#/jam"],
       purpose: "Strum a pattern with the band, then carry it with only the drums.",
@@ -13257,17 +13261,26 @@ var PX3_SECS = [
   PX3_OLD = {
     name: ["find-note", 1], all: ["find-note", 3], "ps.degree-find": ["build", 5], "ps.chord-anatomy": ["build", 1, "target=triad"],
     "ps.ear-interval": ["hear-interval", 0], "ps.ear-chord": ["hear-chords", 0], "ps.ear-changes": ["hear-chords", 5],
-    "play.changes": ["changes", 3], "play.echo": ["strum", 1], echo: ["strum", 1], "play.answer": ["call-answer", 0], "lens.atlas": ["shapes", 1],
+    "play.changes": ["changes", 3], "play.echo": ["strum", 1], echo: ["strum", 1], "play.answer": ["call-answer", 0], "lens.atlas": ["shapes", 2],
     // practice next v1: From memory retired; its recall lives on as Scale shapes, Play it from memory
-    "from-memory": ["shapes", 2],
+    "from-memory": ["shapes", 3],
   },
   // reading -> the exercise (and level) that practises it; each reading's first practice link, then chosen by hand (practice v3)
-  PX3_READ = Object.fromEntries("B02:keep-time.3|B04:changes.3|B05:strum.2|B05A:changes.3|B05C:changes.3|B05F:changes.4|B05W:strum.1|B06:hear-interval.1|B08:hear-chords.1|B09:find-note.4|B11R:find-note.1|B13:changes.3|B13B:strum.5|B13S:changes.3|B14B:call-answer|B14L:call-answer|B15:call-answer|BC1:changes.3|BC2:hear-interval|BC3:find-note.1|E01:hear-interval.1|E02:build.5|E03:hear-chords.1|E04:hear-rhythm.1|E05:find-note.1|E08:hear-chords.5|E09:build.3|E11:play-back.1|E12:call-answer|E15:changes.4|E18:shapes.2|E21:arpeggios.1|E27:call-answer|E28:keep-time.1|E29:land.1|E31:hear-chords|E32:hear-interval.3|E33:hear-chords.5|E34:hear-chords.5|E35:find-note.1|LX-CAGED:shapes.1|LX-LENSES:shapes.4|LX-ODDMETER:hear-rhythm.1|LX-PENTA:shapes.2|LX-SHAPES:shapes.1|N01:changes.1|N02:changes.3|N03:shapes.1|N04:shapes.1|N05:shapes.1|N06:build.1|N07:build.3|N08:hear-chords.5|N09:hear-chords|N10:hear-chords.5|N11:hear-chords.5|N12:hear-chords.1|N13:strum.4|N15:build.1|N16:land.1|NC1:find-note.3|NC2:hear-chords.5|NC3:strum.4|bj01:keep-time.1|bj05:call-answer|bs02:hear-interval|bs04:hear-rhythm.2|bs07:call-answer|u02:keep-time.3|u04:changes.2|u05:strum.2|u06:hear-interval|u08:hear-chords.1|u11:changes.3|u12:call-answer|ub01:hear-rhythm.1|ub04:changes.3|ub05:call-answer".split("|").map((x) => x.split(":"))),
+  PX3_READ = Object.fromEntries("B02:keep-time.3|B04:changes.3|B05:strum.2|B05A:changes.3|B05C:changes.3|B05F:changes.4|B05W:strum.1|B06:hear-interval.1|B08:hear-chords.1|B09:find-note.4|B11R:find-note.1|B13:changes.3|B13B:strum.5|B13S:changes.3|B14B:call-answer|B14L:call-answer|B15:call-answer|BC1:changes.3|BC2:hear-interval|BC3:find-note.1|E01:hear-interval.1|E02:build.5|E03:hear-chords.1|E04:hear-rhythm.1|E05:find-note.1|E08:hear-chords.5|E09:build.3|E11:play-back.1|E12:call-answer|E15:changes.4|E18:shapes.3|E21:arpeggios.1|E19:triads.2|E27:call-answer|E28:keep-time.1|E29:land.1|E31:hear-chords|E32:hear-interval.3|E33:hear-chords.5|E34:hear-chords.5|E35:find-note.1|LX-CAGED:shapes.2|LX-LENSES:shapes.5|LX-ODDMETER:hear-rhythm.1|LX-PENTA:shapes.3|LX-SHAPES:shapes.2|N01:changes.1|N02:changes.3|N03:shapes.2|N04:shapes.2|N05:shapes.2|N06:build.1|N07:build.3|N08:hear-chords.5|N09:hear-chords|N10:hear-chords.5|N11:hear-chords.5|N12:hear-chords.1|N13:strum.4|N15:build.1|N16:land.1|NC1:find-note.3|NC2:hear-chords.5|NC3:strum.4|bj01:keep-time.1|bj05:call-answer|bs02:hear-interval|bs04:hear-rhythm.2|bs07:call-answer|u02:keep-time.3|u04:changes.2|u05:strum.2|u06:hear-interval|u08:hear-chords.1|u11:changes.3|u12:call-answer|ub01:hear-rhythm.1|ub04:changes.3|ub05:call-answer".split("|").map((x) => x.split(":"))),
   // IVHost.drills: what the Library and older scripts read as "drills"
   ls = PX3.map((x) => ({ id: x.id, family: (PX3_SECS.find((s) => s.id === x.sec) || {}).title, title: x.title, purpose: x.purpose, read: x.read, icon: x.icon, evidence: `${x.lv.length} levels` }));
 function ivPx3Mem() {
   try {
-    return JSON.parse(localStorage.getItem("interval.practice.v3") || "{}") || {};
+    let m = JSON.parse(localStorage.getItem("interval.practice.v3") || "{}") || {},
+      r = m.x && m.x.shapes;
+    // practice next v1, phase 1: read a record from before Play along with Scale shapes' levels moved up one (practice.js
+    // writes the move the first time an exercise opens; the home only reads)
+    if (!(m.v >= 2) && r) {
+      let L = {};
+      Object.keys(r.L || {}).forEach((k) => (L[+k + 1] = r.L[k]));
+      ((r.L = L), r.lv && r.lv++);
+    }
+    return m;
   } catch {
     return {};
   }
@@ -13796,7 +13809,7 @@ var Qi = {
     let old = n && ivPx3Old(n, e);
     old && (history.replaceState(null, "", old.href), (e = Object.fromEntries(new URLSearchParams(old.href.split("?")[1] || ""))), (n = old.id));
     // Shape memory's reps are its first level
-    n === "lens.atlas.go" && ((n = "shapes"), (e = Object.assign({}, e, { level: 1, sub: "go" })), history.replaceState(null, "", "#/practice/shapes?level=1&sub=go"));
+    n === "lens.atlas.go" && ((n = "shapes"), (e = Object.assign({}, e, { level: 2, sub: "go" })), history.replaceState(null, "", "#/practice/shapes?level=2&sub=go"));
     if (n && /^lens\./.test(n)) {
       this.p3Want && ((this.p3Want = null), this.p3 && this.p3.close());
       this.lnWant = n;
