@@ -202,6 +202,7 @@ with sync_playwright() as p:
     # 4c. Scale shapes: Play along is level 1; an old record moves up one; a round of Play along is recorded
     pg.evaluate("IVListen.stop(); localStorage.setItem('interval.practice.v3', JSON.stringify({x:{shapes:{lv:1,at:1,L:{'1':{n:1,last:[6,6],best:1,at:1}}}}, listen:{on:false}}))")
     pg.reload(); pg.wait_for_timeout(1800)
+    go("#/practice", 1500)
     line = pg.evaluate("[...document.querySelectorAll('.iv-pr-drill')].find(a=>a.getAttribute('href')==='#/practice/shapes').querySelector('small').textContent")
     go("#/practice/shapes?level=1", 3500)
     mig = pg.evaluate("JSON.parse(localStorage.getItem('interval.practice.v3')).x.shapes")
