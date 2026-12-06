@@ -1900,6 +1900,9 @@ function arrange(song, opts = {}) {
     if (tripSwing) { const k = step % 3, m = tripShare[role]; w = k === 2 ? m : k === 1 ? m / 2 : 0; }
     return barStart + (beat + w) * spb;
   };
+  // rhythm slice 1 (ADR-058): with the engine on, the score (groove.js `bandFeel`, with feel.json) says where a measured
+  // drummer puts each hit (until feel.json arrives, Natural as Tight); null before the score arrives and outside 4/4.
+  const GR = RHY && typeof window !== 'undefined' && window.IntervalGroove, FX = GR && GR.bandFeel ? GR.bandFeel({ song, sub, spb, stepTime, rhythmById: __mods.rhythms && __mods.rhythms.rhythmById }) : null;
 
   // count-in clicks
   // count-in clicks; in odd metres the first beat of each group is accented, so the 2+2+3 is audible before the band
@@ -1963,6 +1966,7 @@ function arrange(song, opts = {}) {
 
     // ── drums ──
     const dLevel = levelFor(bar.energy, band.drums.busy);
+    const fB = FX ? FX.bar(bar) : null; // rhythm slice 1: a bar whose drummer was measured (no written laid-back backbeat)
     let drumPat = {};
     const beat = bar.sec.beat && song.patterns ? song.patterns[bar.sec.beat] : null;
     let isFill = D ? !!(D.fill && band.drums.on && !mute.drums) : bar.last && next && bar.energy >= 2 && bar.sec.fill !== false && band.drums.on && !mute.drums;
@@ -2026,7 +2030,8 @@ function arrange(song, opts = {}) {
           if (c === '.' || !VEL[c] || st < tupTo) continue;
           const x = stepExt && stepExt[lane + ':' + st];
           const pin = st === 0 ? 0.3 : 1;
-          let t = stepTime(barStart, st, 'ride') + feel.drums.offset(pin) + (x && x.n ? (x.n / 100) * stepSec : 0);
+          const fT = fB && !(isFill && st >= fillCut); // a fill plays as written (fill templates come later)
+          let t = stepTime(barStart, st, 'ride') + feel.drums.offset(pin) + (fT ? fB.off(lane, st) : 0) + (x && x.n ? (x.n / 100) * stepSec : 0);
           if (x && x.t > 1 && st % sub === 0) {
             // rhythm engine v1 (sequencer depth): a tuplet, x.t even hits across this beat, in place of the lane's
             // other steps in it (a triplet in a sixteenth beat; a quintuplet; a sextuplet)
@@ -2047,9 +2052,9 @@ function arrange(song, opts = {}) {
             for (let k = 0; k < x.r; k++) push({ t: t + (k * stepSec) / x.r, inst: 'drums', k: 'hit', p: lane, v: feel.drums.vel(Math.min(1, v0 * (1 - k * 0.12))) });
             continue;
           }
-          if ((lane === 'S' || lane === 'X') && human) t += (laidBack * human) / 1000;
+          if ((lane === 'S' || lane === 'X') && human && !fB) t += (laidBack * human) / 1000;
           let v = (VEL[c] / 127) * velScale;
-          if (timeKeeper) v *= accent(st, sub);
+          if (timeKeeper) v *= fT ? fB.acc(lane, st, accent(st, sub)) : accent(st, sub);
           // builds swell toward the next section
           if (fillKind === 'build' && st >= fillCut && 'SKTMF'.includes(lane)) v *= 0.7 + 0.45 * ((st - fillCut) / Math.max(1, steps - fillCut));
           if (D && isFill && st >= fillCut && 'SKTMFXLO'.includes(lane)) v *= fillVel;
@@ -2120,7 +2125,9 @@ function arrange(song, opts = {}) {
         const stac = ghost || song.style === 'funk' || song.style === 'metal';
         let dur = durSteps * stepSec * (stac ? 0.55 : 0.94);
         if (ghost) dur = Math.min(dur, stepSec * 0.6);
-        const t = stepTime(barStart, st) + feel.drums.offset(st === 0 ? 0.3 : 1) * 0.8 + feel.bass.offset() * 0.4;
+        // rhythm slice 1: the bass sits with the drummer's kick, wherever his template puts it
+        const kOff = fB && band.drums.on && !mute.drums && !(isFill && st >= fillCut) ? fB.kick(st) : 0;
+        const t = stepTime(barStart, st) + feel.drums.offset(st === 0 ? 0.3 : 1) * 0.8 + feel.bass.offset() * 0.4 + kOff;
         const v = feel.bass.vel((ghost ? 0.4 : r === 'R' && st % sub === 0 ? 0.86 : 0.76) * velScale * (ghost ? 1 : accent(st, sub)));
         // an 808 or a sub rings to the next note
         if (syBass && (bassVoice === 'b_808' || bassVoice === 'b_sub') && !ghost) dur = durSteps * stepSec * 0.98;
@@ -2283,7 +2290,9 @@ function arrange(song, opts = {}) {
           for (let st = seg.from; st < seg.to; st++) {
             const c = pat[st];
             if (c === '.') continue;
-            const t = stepTime(barStart, st) + f.offset(st === 0 ? 0.3 : 0.7);
+            // rhythm slice 1: chugs written on the kick (gtr.lock) stay on it when the drummer's template moves it
+            const kL = fB && style.gtr.lock === 'kick' && band.drums.on && !mute.drums && kickPlayed[st] && kickPlayed[st] !== '.' && !(isFill && st >= fillCut) ? fB.kick(st) : 0;
+            const t = stepTime(barStart, st) + f.offset(st === 0 ? 0.3 : 0.7) + kL;
             const pm = c === 'P';
             const v = (pm ? 0.8 : 0.95) * velScale;
             if (riff && !pm) { const grip = riff.grip(c, seg.chord, frets); if (grip) { strum(t, grip, 'D', v, 0, 3); continue; } }

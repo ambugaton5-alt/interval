@@ -368,6 +368,88 @@ function timeHits(doc, hits, { bpm, amount = null, role = null } = {}) {
   });
 }
 
+// ── the band drummer's measured feel (rhythm slice 1, 5 Dec 2026; ADR-057 to ADR-059) ──
+// feel.json (dev/tools/make_feel.py.txt, from the Groove MIDI Dataset) holds one real drummer per dataset style: per
+// family and position, his median offset in ms from his own kick on the beat, and his loudness. The band's arranger
+// asks `bandFeel` once per arrangement (blocks/09-iv-band.js) and plays what it says. The maps below say which
+// dataset style each band style and library groove takes; anything not in them stays quantised.
+const FEEL_STYLES = {
+  rock: 'rock', indie: 'rock', ballad: 'rock', stoner: 'rock', prog70s: 'rock', funk: 'funk', citypop: 'funk',
+  bossa: 'latin', samba: 'latin', cumbia: 'latin', rumba: 'latin', jazz: 'jazz', hiphop: 'hiphop', lofi: 'hiphop', gfunk: 'hiphop',
+  neosoul: 'soul', motown: 'soul', pop: 'pop', folk: 'pop', country: 'pop', twostep: 'pop', afrobeat: 'afrobeat',
+  salsa: 'afrocuban', disco: 'dance', punk: 'punk', hardcore: 'punk',
+  shuffle: 'blues', reggae: 'reggae', ska: 'reggae', // with Salsa, thin in the data: Chris's ear decides if they ship
+};
+// a section playing a library groove follows the groove's genre; Practice, Odd time and Polyrhythm teach an exact
+// rhythm and stay quantised on purpose; a groove that is not its genre's has its own line
+const FEEL_GENRES = {
+  Rock: 'rock', Pop: 'pop', 'Metal & Punk': null, 'Funk & Soul': 'funk', 'Hip-hop & R&B': 'hiphop', Electronic: null, Jazz: 'jazz',
+  Blues: 'blues', 'Country & Folk': 'pop', Latin: 'latin', Brazilian: 'latin', Caribbean: 'reggae', African: 'afrobeat',
+  'Middle Eastern': null, 'Balkan & Anatolian': null, 'Odd time': null, Polyrhythm: null, Practice: null,
+};
+const FEEL_GROOVES = {
+  punk8: 'punk', skatepunk: 'punk', dbeat: 'punk', dbeat2: 'punk', poppunk: 'punk', hctwostep: 'punk', punkfloor: 'punk',
+  motownbeat: 'soul', stax: 'soul', neosoul: 'soul', gospelshout: 'soul', disco: 'dance',
+  trap: null, trap3: null, drill: null, dembow: null, amapiano: null,
+  son32: 'afrocuban', rumbaclave: 'afrocuban', salsa: 'afrocuban', songo: 'afrocuban', mambo: 'afrocuban', chacha: 'afrocuban', clave23: 'afrocuban',
+  soca: 'afrocuban', bachata: 'latin', bachatamajao: 'latin',
+};
+// the lanes the drummer's families play; the pedal hat (a foot), clap, tambourine and shaker were not measured
+const FEEL_FAM = { K: 'kick', S: 'snare', X: 'snare', Z: 'snare', H: 'cymbal', O: 'cymbal', R: 'cymbal', B: 'cymbal', C: 'cymbal', T: 'tom', M: 'tom', F: 'tom' };
+const feelOfGroove = (r) => (!r || r.meter !== '4/4' ? null : r.id in FEEL_GROOVES ? FEEL_GROOVES[r.id] : FEEL_GENRES[r.genre] ?? null);
+let FEEL = null;
+/** Hand the score feel.json (the rhythm engine's hook does, as the page starts). */
+function setFeel(j) { FEEL = j && j.d && j.pick ? j : null; return FEEL; }
+/** For a band arrangement: { song, sub (steps a beat), spb (s a beat), stepTime (the band's, swing included),
+ *  rhythmById, feel (optional, else the loaded feel.json) }. Null outside 4/4. Otherwise `bar(b)` is null for a bar
+ *  with no measured drummer, or { off(lane, step), kick(step), acc(lane, step, written) }: seconds off the band's grid
+ *  and a loudness factor for that hit. Tight is a measured bar with no offsets (and no written laid-back backbeat);
+ *  Natural is the style's Natural drummer at 100%, Loose its most laid-back one; until feel.json arrives Natural plays
+ *  as Tight. Templates are in ms as measured, capped at a tenth of a step so a fast song keeps its grid. */
+function bandFeel(o) {
+  const D = o.feel || FEEL, song = o.song, sub = o.sub, spb = o.spb;
+  if ((song.meter || '4/4') !== '4/4') return null;
+  const who = song.feel === 'tight' ? null : song.feel === 'loose' ? 'loose' : 'natural', dial = 1;
+  const tplOf = (ds) => { const p = who && D && D.pick[ds], e = p && D.d[ds + '/' + p[who]]; return e && ((e.bins === 3 && sub === 3) || (e.bins === 4 && (sub === 4 || sub === 2))) ? e : null; };
+  const pos = (st) => (sub === 2 ? (st % 2) * 2 : st % sub);
+  // a sixteenth template is measured from the straight grid: where the style's own swing already moves a note the
+  // drummer's way, the swing counts as that much of his habit (a triplet template is measured from the swing curve)
+  const swungBy = (st) => { const k = st % sub; return o.stepTime(0, k, 'ride') - (k / sub) * spb; };
+  const off = (tpl, fam, st) => {
+    const F_ = fam && tpl[fam], x = F_ ? F_.ms[pos(st)] : null;
+    if (x == null) return 0;
+    let s = (x / 1000) * dial;
+    if (tpl.bins === 4) { const S = swungBy(st); if (S && Math.sign(S) === Math.sign(s)) s = Math.sign(s) * Math.max(0, Math.abs(s) - Math.abs(S)); }
+    const cap = (0.1 * spb) / tpl.bins;
+    return Math.max(-cap, Math.min(cap, s));
+  };
+  // the hat and ride take his loudness across the beat (his loudest position 1) in place of the written accent's;
+  // kick, snare and toms keep their written letters, which already say how loud each hit is
+  const acc = (tpl, st, base) => {
+    const C = tpl.cymbal, x = C && C.vel ? C.vel[pos(st)] : null;
+    if (x == null) return base;
+    const shape = x / Math.max(...C.vel.filter((y) => y != null));
+    return st % sub === 0 ? base * (1 + (shape - 1) * dial) : base + (shape - base) * dial;
+  };
+  return {
+    bar(b) {
+      const beat = b.sec && b.sec.beat && song.patterns ? song.patterns[b.sec.beat] : null;
+      const r = beat && beat.from && o.rhythmById ? o.rhythmById(beat.from) : null;
+      const ds = r ? feelOfGroove(r) : FEEL_STYLES[song.style] || null;
+      if (!ds) return null;
+      const tpl = tplOf(ds);
+      return {
+        ds, tpl,
+        off: (lane, st) => (tpl ? off(tpl, FEEL_FAM[lane], st) : 0),
+        kick: (st) => (tpl ? off(tpl, 'kick', st) : 0),
+        acc: (lane, st, base) => (tpl && (lane === 'H' || lane === 'O' || lane === 'R') ? acc(tpl, st, base) : base),
+      };
+    },
+  };
+}
+/** The dataset style a band style's drummer was measured in, or null (quantised). */
+const feelFor = (styleId) => FEEL_STYLES[styleId] || null;
+
 // ── a plan: one pass as the band's transport plays it (Transport.build, opts.plan) ──
 const LANE_INST = (voice) => (voice.startsWith('drums.') ? { inst: 'drums', k: 'hit', p: voice.slice(6) } : voice === 'click' ? { inst: 'click', k: 'tick' } : null);
 /** opts: bpm, pass, seed, amount (feel), strum (h, t) → events for a strum lane (it needs a chord), click (h) → extra
@@ -551,6 +633,7 @@ const api = {
   version: 1, F, fadd, fsub, fmul, fcmp, fnum, METERS, meterOf, secPerBeat, groupsOf, parseAt, formatAt, VEL, STROKE,
   make, serialize, fromBeat, toBeat, finestSteps, fromStrum, toStrum, fromCells, parseText, printText, euclid, rng,
   expand, swingRatio, SWING_FIT, ratioOfAmount, swingBeat, addTemplates, TEMPLATES, timeHits, plan, metronome, metronomePlan,
+  FEEL_STYLES, FEEL_GENRES, FEEL_GROOVES, FEEL_FAM, feelOfGroove, setFeel, bandFeel, feelFor,
   thinBar, trainer, analyse, transforms, score, scoreWords, counts,
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;

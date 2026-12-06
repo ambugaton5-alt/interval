@@ -1,0 +1,95 @@
+// rhythm slice 1 (5 Dec 2026): every band style and library groove has a measured drummer or is quantised on purpose,
+// and every drummer named exists in feel.json. Node, no browser.
+// usage: node feel_map.js <feel.json> <groove.js> <09-iv-band.js> <index.html>
+//   styles      the 53 band styles: the plan's 29 take a drummer, the other 24 (metal, the machines, every style
+//               outside 4/4) stay quantised; no style is left out of both
+//   genres      every library genre is mapped or marked quantised; Practice, Odd time and Polyrhythm are quantised
+//   grooves     every library groove resolves to a drummer in feel.json or to none; a groove outside 4/4 to none;
+//               every groove named on its own line exists
+//   drummers    every dataset style the band names has a pick, its Natural and Loose drummers exist, and their bins
+//               fit the grid of the styles that use them (triplets for Jazz Swing and Blues Shuffle)
+//   the data    CC BY 4.0 with its attribution; every entry names its source takes; no cell under 40 hits holds a value
+//   credits     Settings › Credits carries the attribution (the built page)
+const fs = require('fs');
+const [feelP, grooveP, bandP, pageP] = process.argv.slice(2);
+const GV = require(require('path').resolve(grooveP));
+const FEEL = JSON.parse(fs.readFileSync(feelP, 'utf8'));
+let fails = 0;
+const check = (msg, ok, got) => { console.log((ok ? '  ok   ' : '  FAIL ') + msg + (ok ? '' : '  got ' + String(JSON.stringify(got)).slice(0, 700))); if (!ok) fails++; };
+const src = fs.readFileSync(bandP, 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;');
+const g = globalThis; g.window = g; g.location = { hash: '' }; g.setTimeout = () => 0; g.localStorage = { getItem: () => null, setItem() {} };
+g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} } };
+g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} });
+(0, eval)(src);
+const mods = g.__MODS, ST = mods.styles.STYLES, R = mods.rhythms;
+const FM = { FEEL_FOR: GV.FEEL_STYLES, FEEL_GENRE: GV.FEEL_GENRES, FEEL_GROOVE: GV.FEEL_GROOVES, feelOfGroove: GV.feelOfGroove };
+
+// ---- styles (the plan's map, "The style map", 5 Dec 2026)
+const PLAN = {
+  rock: ['rock', 'indie', 'ballad', 'stoner', 'prog70s'], funk: ['funk', 'citypop'], latin: ['bossa', 'samba', 'cumbia', 'rumba'], jazz: ['jazz'],
+  hiphop: ['hiphop', 'lofi', 'gfunk'], soul: ['neosoul', 'motown'], pop: ['pop', 'folk', 'country', 'twostep'], afrobeat: ['afrobeat'],
+  afrocuban: ['salsa'], dance: ['disco'], punk: ['punk', 'hardcore'], blues: ['shuffle'], reggae: ['reggae', 'ska'],
+};
+const QUANTISED = ['thrash', 'nwobhm', 'powermetal', 'doom', 'death', 'blackmetal', 'djent', 'metal', 'house', 'trance', 'acid', 'synthwave', 'trap', 'italo', 'chiptune', 'synthpop', 'electropop', 'dembow', 'sixeight', 'celtic', 'jazzwaltz', 'gospel', 'slowblues', 'prog'];
+const ids = Object.keys(ST);
+const planned = Object.entries(PLAN).flatMap(([ds, list]) => list.map((id) => [id, ds]));
+check(`styles: the band has 53 styles, ${planned.length} with a drummer and ${QUANTISED.length} quantised`, ids.length === 53 && planned.length === 29 && QUANTISED.length === 24, { styles: ids.length });
+const wrong = planned.filter(([id, ds]) => FM.FEEL_FOR[id] !== ds);
+check('styles: each of the 29 takes the drummer the plan names', wrong.length === 0, wrong);
+const leaked = QUANTISED.filter((id) => FM.FEEL_FOR[id]);
+check('styles: the 24 others stay quantised (metal, the machine styles, every style outside 4/4)', leaked.length === 0, leaked);
+const nowhere = ids.filter((id) => !FM.FEEL_FOR[id] && !QUANTISED.includes(id)), unknown = Object.keys(FM.FEEL_FOR).filter((id) => !ST[id]);
+check('styles: every style is mapped or marked quantised, and every mapped name is a style', nowhere.length === 0 && unknown.length === 0, { nowhere, unknown });
+const not44 = Object.keys(FM.FEEL_FOR).filter((id) => !(ST[id].meters || []).includes('4/4'));
+check('styles: every mapped style plays in 4/4', not44.length === 0, not44);
+
+// ---- genres and grooves
+const genres = R.RHYTHM_GENRES;
+const unmarked = genres.filter((gn) => !(gn in FM.FEEL_GENRE));
+check(`genres: all ${genres.length} library genres are mapped or marked quantised`, unmarked.length === 0, unmarked);
+check('genres: Practice, Odd time and Polyrhythm stay quantised on purpose', ['Practice', 'Odd time', 'Polyrhythm'].every((gn) => FM.FEEL_GENRE[gn] === null), ['Practice', 'Odd time', 'Polyrhythm'].map((gn) => FM.FEEL_GENRE[gn]));
+const byId = new Set(R.RHYTHMS.map((r) => r.id));
+const ghost = Object.keys(FM.FEEL_GROOVE).filter((id) => !byId.has(id));
+check('grooves: every groove named on its own line exists in the library', ghost.length === 0, ghost);
+const res = R.RHYTHMS.map((r) => ({ id: r.id, meter: r.meter, genre: r.genre, ds: FM.feelOfGroove(r) }));
+const bad = res.filter((x) => x.ds && !FEEL.pick[x.ds]);
+const oddMapped = res.filter((x) => x.ds && x.meter !== '4/4');
+check(`grooves: all ${R.RHYTHMS.length} grooves resolve to a drummer in feel.json or to none`, R.RHYTHMS.length >= 209 && bad.length === 0, bad.slice(0, 5));
+check('grooves: none outside 4/4 takes a drummer', oddMapped.length === 0, oddMapped.slice(0, 5));
+const mapped = res.filter((x) => x.ds).length;
+console.log(`       ${mapped} of ${res.length} grooves take a drummer; ${res.length - mapped} stay quantised`);
+
+// ---- drummers
+const named = new Set([...Object.values(FM.FEEL_FOR), ...Object.values(FM.FEEL_GENRE), ...Object.values(FM.FEEL_GROOVE)].filter(Boolean));
+const missing = [];
+for (const ds of named) {
+  const p = FEEL.pick[ds];
+  if (!p) { missing.push([ds, 'no pick']); continue; }
+  for (const who of ['natural', 'loose']) { const e = FEEL.d[ds + '/' + p[who]]; if (!e) missing.push([ds, who, p[who]]); }
+}
+check(`drummers: every dataset style the band names (${named.size}) has a pick, and its Natural and Loose drummers are in feel.json`, missing.length === 0, missing);
+const grid = [];
+for (const [id, ds] of Object.entries(FM.FEEL_FOR)) {
+  const p = FEEL.pick[ds]; if (!p) continue;
+  for (const who of ['natural', 'loose']) { const e = FEEL.d[ds + '/' + p[who]]; const sub = ST[id].sub; if (e && !((e.bins === 3 && sub === 3) || (e.bins === 4 && (sub === 4 || sub === 2)))) grid.push([id, sub, ds, e.bins]); }
+}
+check("drummers: every mapped style's drummers are binned on its grid (triplets for Jazz Swing and Blues Shuffle)", grid.length === 0 && FEEL.d['jazz/' + FEEL.pick.jazz.natural].bins === 3 && FEEL.d['blues/' + FEEL.pick.blues.natural].bins === 3, grid);
+
+// ---- the data
+check('the data: CC BY 4.0, with the attribution the credits carry', FEEL.license === 'CC-BY-4.0' && /Groove MIDI Dataset/.test(FEEL.attribution) && /Magenta/.test(FEEL.attribution), [FEEL.license, FEEL.attribution]);
+const entries = Object.entries(FEEL.d);
+const noSrc = entries.filter(([, e]) => !e.src || !Object.keys(e.src).length).map(([k]) => k);
+const thin = [];
+for (const [k, e] of entries) for (const f of ['kick', 'snare', 'cymbal', 'tom']) if (e[f]) e[f].ms.forEach((x, i) => { if (x != null && !(e[f].n[i] >= 40)) thin.push([k, f, i, e[f].n[i]]); });
+check(`the data: all ${entries.length} entries name their source takes; no cell under 40 hits holds an offset`, entries.length > 20 && noSrc.length === 0 && thin.length === 0, { noSrc, thin: thin.slice(0, 5) });
+const k0 = entries.filter(([, e]) => e.kick && e.kick.ms[0] != null && e.kick.ms[0] !== 0).map(([k, e]) => [k, e.kick.ms[0]]);
+check("the data: every drummer's kick on the beat is his zero", k0.length === 0, k0.slice(0, 5));
+check('the data: under 30 KB, loaded only with the switch on', fs.statSync(feelP).size < 30000, fs.statSync(feelP).size);
+
+// ---- credits
+const page = fs.readFileSync(pageP, 'utf8');
+check('credits: Settings › Credits names the Groove MIDI Dataset by Google Magenta, CC BY 4.0', /Drum feel measured from the /.test(page) && /Groove MIDI Dataset/.test(page) && /by Google Magenta, /.test(page), null);
+
+g.IntervalRhythm = undefined;
+console.log(fails ? `FEEL_MAP FAIL (${fails})` : 'FEEL_MAP PASS');
+process.exit(fails ? 1 : 0);
