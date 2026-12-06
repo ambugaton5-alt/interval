@@ -11,7 +11,7 @@ whenever production changes. Last verified: 5 December 2026, release `2026-12-05
    `phase-3.md` (the work in hand), `phase-1.md` (three steps waiting on Chris's phone), `trust.md` (wrong notes
    and lost work from the 4 December product audit: released as `2026-12-04.trust-1`) and `folio.md` (the interface
    overhaul, in preview behind a switch: released as `2026-12-05.folio-1`, waiting on Chris's eyes and devices), and `rhythm.md` (the rhythm engine: one clock for everyone, the rest behind Settings › Rhythm,
-   released as `2026-12-05.rhythm-1`, unheard).
+   released as `2026-12-05.rhythm-1`, unheard; slice 1, measured feel, on branch `rhythm-slice-1`, waiting on his A/B).
 
 4. **`DECISIONS.md`**: what has been decided since the move to git, and why.
 5. **`../README.md`**: how the build is made, the rules for changing it, the standing design decisions.
@@ -52,6 +52,8 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | The Folio look, switched on (Settings › Look, or `?folio=on`): papers, type, cloth tabs, night; every card on a neck keeps a live shadow while it moves | Implemented, tested, deployed, **unseen by Chris on a device** | `folio` test; the fast tier's lighting and layout tests also pass with it on (`IV_FOLIO=1`: smoke, glow_lint, depth_lint, press, morph, marker_states, even_light, nav_grammar, first_view, stand, library_tabs). `typo_audit` not run with it on. No frame time from a real GPU. |
 | Practice's clicks and notes on the exact frame of the shared clock (they were 24 ms early) | Implemented, tested, deployed with `rhythm-1`; **not on Chris's phone** | `dev/tests/rhythm.py.txt` (clock_one, lamp_sync). |
 | The rhythm engine behind Settings › Rhythm: pulse chip, metronome, recorded clicks, triplet strums, steadiness, the band's swing curve | Implemented, tested, deployed, **unheard and unseen** | `rhythm`, `groove_test`; off proved unchanged by `band_direct_arrange`. |
+| Rhythm slice 1: the swing curve at the measured fit; the band's drummer playing one real drummer's measured template (29 styles, 105 grooves), behind Settings › Rhythm | Implemented and tested on branch `rhythm-slice-1`, **not released**, **unheard**: 19 blind A/B pairs rendered for Chris | `feel_template`, `feel_map`, `groove_test`, `rhythm`, `budget_bytes`; off proved unchanged by `band_direct_arrange`. ADR-056 to ADR-060. |
+| Slice 2's drum-view mock: a printed box grid beside the staff on the real lit paper | Rendered (stills by day and night, a recording), **unseen by Chris** | `dev/design/mocks/drum_view.py.txt`. Nothing in the app changed. |
 | Offline use, install to home screen | **Absent** | No service worker, no manifest, in the page or on the host. Phase 2. |
 | Microphone (tuner) at the new address | **Unverified** | Needs a real phone. |
 | Jam's drums at the new address | **Unverified** | Files are present and hash-checked; nobody has listened. |

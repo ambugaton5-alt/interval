@@ -49,11 +49,13 @@ RENDER = """async ([style, tempo, feel]) => {
   const sid = B.newSong('loop', { bars, one: true, tempo: t, name: 'Feel' }), song = B.prefs.songs[sid];
   song.feel = feel; song.style = style; song.seed = 7;
   await B.ensureSounds(song.band, 60000);
-  for (let i = 0; i < 600 && B.isLoading(); i++) await new Promise((r) => setTimeout(r, 100));
+  // studio sound's sample sets arrive on their own: wait for every one, so both clips of a pair hear the same sets
+  const busy = () => B.isLoading() || Object.values(B.instHd || {}).includes('loading') || Object.values(B.kitState || {}).includes('loading');
+  for (let i = 0; i < 1200 && busy(); i++) await new Promise((r) => setTimeout(r, 100));
   await new Promise((r) => setTimeout(r, 1200));
   const r = await B.renderSong(song, { tempo: t });
   const buf = new Uint8Array(await r.blob.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 32768) s += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
-  const info = { style: r.song.style, tempo: r.song.tempo, feel: r.song.feel || 'natural', kit: r.song.band.drums.kit, room: r.room, rhythm: !!(R && R.on), feelJson: !!fj, score: !!(window.IntervalGroove && window.IntervalGroove.bandFeel), bytes: buf.length };
+  const info = { hd: Object.entries(B.instHd || {}).filter(([, v]) => v === 'ready').map(([k]) => k).sort().join(','), style: r.song.style, tempo: r.song.tempo, feel: r.song.feel || 'natural', kit: r.song.band.drums.kit, room: r.room, rhythm: !!(R && R.on), feelJson: !!fj, score: !!(window.IntervalGroove && window.IntervalGroove.bandFeel), bytes: buf.length };
   B.deleteSong(sid);
   return { info, wav: btoa(s) };
 }"""

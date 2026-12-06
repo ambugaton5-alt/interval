@@ -2,6 +2,37 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · Rhythm slice 1: measured feel, and the drum-view mock (branch `rhythm-slice-1`)
+
+Chris: the plan "Interval Rhythm Engine — Slice 1 Plan: measured feel, and the drum-view mock", "Initialize". His
+answers: one drummer per style; Loose the style's most laid-back real drummer; metal stays quantised unless something
+honest turns up (nothing did); Natural the default for every style he approves; go, with the mock alongside.
+
+- **The swing curve takes the measured fit** (ADR-056): 2.7:1 at 100 bpm to 1.5:1 at 290 in the log, held between 1:1
+  and 3:1, in the band and the score alike. rhythm-1 played 3.5:1 at 100. A second measurement here came out a little
+  flatter at the slow end (2.5:1 at 100); the plan's rounded fit stands, and the A/B puts both curves to his ear.
+- **make_feel v2 and feel.json** (ADR-057): the Groove MIDI Dataset came through the relay (`gmd`, SHA-256 checked).
+  48 drummer-and-style entries, one pick line per style. 87 takes in another rhythm were left out (straight takes filed
+  under jazz, shuffles filed under rock: in the plan's figures they made rock's drummers look up to 29 ms late).
+  Credit in Settings › Credits in the same commit.
+- **The band's drummer plays it** (ADR-058, ADR-059): with Settings › Rhythm on, 29 styles and 105 library grooves
+  take a real drummer's timing and his hat loudness; the bass and kick-locked chugs follow his kick; a style's own
+  swing is never doubled; fills, metal, machines and everything outside 4/4 stay as written. The feel layer is in
+  `groove.js`, loaded with `feel.json` as the page starts (switch on only). The Studio's Timing control carries it, with
+  honest words when the switch is on. A measured style's Loose is another drummer, never more random loudness.
+- **The page grows 1,207 bytes**; Fretboard and Library ceilings +1 KB once (ADR-060).
+- **Tests:** `feel_template` and `feel_map` (new, Node, fast tier and CI), `groove_test` (fit within 0.05, band and
+  score agree at every tempo), `rhythm` (off fetches no feel.json; on, the score and feel.json load once at the start
+  and the band's drummer plays his template in the page), `budget_bytes`, `kick_lock`, `band_direct_arrange` (169, 0
+  differences with the switch off), `drums_depth`, `smoke`, `store`, `folio`.
+- **The listening test:** `dev/tools/listen_feel.py.txt`, 19 blind pairs (38 clips of 16 s) through the app's own
+  export. A trap found on the way: studio sound's sample sets arrive on their own, and two renders of the same bars
+  correlated at 0.56 when one had them and one did not; the renderer now waits for every set (the same bars twice then
+  differ by -78.5 dB, the dither). `listen_ab.py` has the same exposure.
+- **Slice 2's mock:** `dev/design/mocks/drum_view.py.txt`: the box grid beside the staff on the real lit paper, day and
+  night, stills and a recording. Nothing in the app changes.
+- Nothing here has been heard.
+
 ## 5 Dec 2026 · Desktop pass v2, and Folio's night card without the leather
 
 Chris: "There are some issues with the pc interface, such as text and button crowding in settings. The pc interface

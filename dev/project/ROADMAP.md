@@ -313,12 +313,12 @@ fretboard-like markers proposed for the drum view (open). Default click: a recor
 | 2 One score | **Done in code**: `groove.js`, lossless converters, text form, seeded conditions. The drum machine does not yet read or write documents. | `groove_test` (rhythm_roundtrip) pass |
 | 3 Metronome and pulse chip | **Released behind the switch**: chip, sheet, dial, tap, accents and subdivisions per beat, groupings, thinning, trainer, bead, circle lens | A week of Chris's use |
 | 4 Strum pattern creator | **Begun**: Strum along in triplets (shuffle, triplets, your own), spread by strength. Not yet: misses as written strokes, chucks, lock to the drums, odd metres in Strum along | Chris's ear |
-| 5 Feel and sequencer depth | **Mostly done in code**: swing curve and no random jitter in the band (ADR-052); in the drum machine tuplets across a beat, flams and drags, 16 bars, whole-beat transforms, a spread kept as a rule, the density and syncopation readout (`drums_depth`). Not yet: measured templates (no data), a whole lane in another division, A/B/fill variations, grid and circle lenses | Chris's ear, A/B clips |
+| 5 Feel and sequencer depth | **Mostly done in code**: swing curve, recalibrated to the measured fit (ADR-056), and no random jitter in the band (ADR-052); measured templates, one real drummer per style, 29 styles and 105 grooves (slice 1, ADR-057 to ADR-060, branch `rhythm-slice-1`); in the drum machine tuplets across a beat, flams and drags, 16 bars, whole-beat transforms, a spread kept as a rule, the density and syncopation readout (`drums_depth`). Not yet: which styles ship Natural as default (his A/B), fill templates, feel for bass and comping, a whole lane in another division, A/B/fill variations, the box grid (slice 6; its mock is done) and circle lenses | Chris's ear on the slice-1 A/B (19 pairs) |
 | 6 Practice feedback | **Begun**: steadiness beside leaning in Keep the time; microphone on by default in exercises that hear. Not yet: early/late ink on noteheads, strum drills that listen | Recorded takes within 10 ms |
 | 7 Lenses, lessons, extras | **Begun**: the circle lens in the metronome. Not yet: live rhythms in lessons and term cards, Web MIDI, GrooVAE | Open-ended |
 
-Blocked outside the session: the Groove MIDI Dataset (storage.googleapis.com is not reachable; one line in the relay's
-`fetch.txt`, see `make_feel.py.txt`).
+The Groove MIDI Dataset arrives through the relay (`gmd` release of `interval-samples`); `make_feel.py.txt` reads it.
+Slice 1's own plan, decisions and A/B: `handoffs/rhythm.md`, section A3.
 
 ### Not scheduled
 
