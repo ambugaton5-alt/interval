@@ -5,6 +5,8 @@ and the bar's metronome chip said 300 5/4 while Jam's own tempo said 104 bpm.
 
   1. upright: a full-width track bar at the top of Jam names the track, says what it is (song or loop, key, tempo,
      metre) and opens the backing tracks; the app's bar names the place, as elsewhere; a pick lands in the bar;
+  2b. jam head 2: the backing tracks are one list with Build your own first, a search and genre chips; chord cards
+     are two lines with the function as a band, word and tint; borrowed dominants are tension; next-chord rings named;
   2. the chords chip says whose chords it changes ("Verse chords") and its sheet says so ("Chords for Verse");
   3. on Jam the metronome chip shows and changes Jam's tempo, idle or playing; elsewhere it is the player's own again;
   4. a phone on its side keeps the track in the app's bar (the neck needs the height).
@@ -39,11 +41,41 @@ with sync_playwright() as p:
         place: pl && pl.getBoundingClientRect().width > 0 ? pl.textContent : null, right: Math.round(t.getBoundingClientRect().right)}}""")
     check("upright: the app's bar names the place, as elsewhere, with no squeezed track name or empty slot", not bar["title"] and bar["slot"] == 0 and bar["place"] == "Jam" and bar["right"] <= 390, json.dumps(bar))
     pg.click(".ivj-trackbar"); pg.wait_for_timeout(1200)
-    sh = pg.evaluate("()=>{const d=document.querySelector('dialog[data-sheet=ivj-track]'); return d ? {open:d.open, h:d.querySelector('.iv-sheet-head h2')?.textContent, presets:d.querySelectorAll('.ivj-preset').length} : null}")
+    sh = pg.evaluate("()=>{const d=document.querySelector('dialog[data-sheet=ivj-track]'); return d ? {open:d.open, h:d.querySelector('.iv-sheet-head h2')?.textContent, presets:d.querySelectorAll('.ivj-tl-row').length} : null}")
     check("upright: the track bar opens the backing tracks", sh and sh["open"] and sh["presets"] > 10, json.dumps(sh))
-    pg.evaluate("()=>{const b=[...document.querySelectorAll('dialog[data-sheet=ivj-track] .ivj-preset')].find(x=>/Alt Rock/.test(x.textContent)); b && b.click()}"); pg.wait_for_timeout(2200)
+    pg.evaluate("()=>{const b=[...document.querySelectorAll('dialog[data-sheet=ivj-track] .ivj-tl-row')].find(x=>/Alt Rock/.test(x.textContent)); b && b.click()}"); pg.wait_for_timeout(2200)
     n2 = pg.evaluate("()=>[document.querySelector('.ivj-trackbar-n')?.textContent, document.querySelector('dialog[data-sheet=ivj-track]')?.open]")
     check("upright: a pick closes the sheet and lands in the track bar", n2[0] == "Alt Rock" and not n2[1], json.dumps(n2))
+
+    # 2b. jam head 2: the list you can search, the builder at the top
+    pg.click(".ivj-trackbar"); pg.wait_for_timeout(1200)
+    D = "dialog[data-sheet=ivj-track]"
+    top = pg.evaluate(f"()=>{{const d=document.querySelector('{D}'); const kids=[...d.querySelectorAll('.ivj-tl-build, .ivj-tl-find, .ivj-tl, .ivj-trackbody')].map(e=>e.className.split(' ')[0]); return {{kids, build:[...d.querySelectorAll('.ivj-tl-b')].map(b=>b.querySelector('.ivj-tl-bn').textContent), q:!!d.querySelector('input[type=search].ivj-tl-q'), chips:d.querySelectorAll('.ivj-tl-chip').length, heads:[...d.querySelectorAll('.ivj-tl-h')].map(h=>h.textContent).slice(0,3)}}}}")
+    check("jam head 2: the sheet opens with Build your own, then a search and genre chips, then the list, then this track's actions",
+          top["kids"][:3] == ["ivj-tl-build", "ivj-tl-find", "ivj-presets"] and top["build"] == ["A loop", "A song", "Edit this one"] and top["q"] and top["chips"] >= 12, json.dumps(top))
+    pg.fill(f"{D} .ivj-tl-q", "metal"); pg.wait_for_timeout(500)
+    r = pg.evaluate(f"()=>[...document.querySelectorAll('{D} .ivj-tl-row .ivj-tl-n')].map(n=>n.textContent)")
+    check("jam head 2: typing 'metal' leaves the metal tracks and the loops metal players use, nothing else", len(r) >= 8 and all(("metal" in x.lower()) or ("\u00b7" in x) or x in ("Doom", "Djent") for x in r), json.dumps(r))
+    pg.fill(f"{D} .ivj-tl-q", "zzzz"); pg.wait_for_timeout(400)
+    none = pg.evaluate(f"()=>document.querySelector('{D} .ivj-tl-none')?.textContent || ''")
+    check("jam head 2: no match says so and offers the builder", "No track matches" in none and "Build your own" in none, none)
+    pg.fill(f"{D} .ivj-tl-q", ""); pg.wait_for_timeout(300)
+    pg.click(f"{D} [data-k=ivj-tl-g-metal]"); pg.wait_for_timeout(500)
+    m = pg.evaluate(f"()=>({{n:document.querySelectorAll('{D} .ivj-tl-row').length, on:document.querySelector('{D} .ivj-tl-chip.is-on')?.textContent}})")
+    check("jam head 2: the Metal chip shows the metal tracks and says it is on", m["n"] == 8 and m["on"].startswith("Metal"), json.dumps(m))
+    pg.click(f"{D} [data-k=ivj-tl-g-metal]"); pg.wait_for_timeout(300)
+    pg.click(f"{D} [data-k=ivs-new-loop]"); pg.wait_for_timeout(1800)
+    b2 = pg.evaluate("()=>({track:document.querySelector('dialog[data-sheet=ivj-track]')?.open, build:document.querySelector('dialog[data-sheet=ivj-build]')?.open})")
+    check("jam head 2: Build your own, A loop, makes a new loop and opens the builder", not b2["track"] and b2["build"], json.dumps(b2))
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(700)
+    pg.evaluate(f"()=>{J}.loadPreset('tpl:citypop')"); pg.wait_for_timeout(1800)
+    pg.query_selector_all(".ivj-secs button")[1].click(); pg.wait_for_timeout(1200)
+    cards = pg.evaluate("""()=>{const L=[...document.querySelectorAll('.iv-jam-bar')]; return {lines: L.some(l=>l.querySelector('.iv-jam-mode')), h: Math.max(...L.map(l=>l.getBoundingClientRect().height)),
+      fn: L.slice(0,4).map(l=>l.querySelector('.iv-jam-num').textContent+':'+l.dataset.fn), band: getComputedStyle(L[0].querySelector('button'),'::before').width,
+      empty: [...document.querySelectorAll('.iv-jam .udf-n')].filter(n=>n.querySelector('.udf-n-ring, [class*=ring]') && !(n.textContent||'').trim()).length}}""")
+    check("jam head 2: chord cards are two lines (no mode line) and no taller than 76 px (was 112)", not cards["lines"] and cards["h"] <= 76, json.dumps(cards))
+    check("jam head 2: a dominant seventh borrowed from another key is tension (City Pop's III7), the band drawn", cards["fn"][1] == "III7:tension" and cards["fn"][0] == "IVmaj7:away" and cards["band"] == "4px", json.dumps(cards))
+    check("jam head 2: every 'coming next' ring on the neck carries its note's name", cards["empty"] == 0, json.dumps(cards))
 
     # 2. the chords chip
     pg.evaluate(f"()=>{J}.loadPreset('tpl:folk')"); pg.wait_for_timeout(1800)

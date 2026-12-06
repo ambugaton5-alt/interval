@@ -31,6 +31,6 @@
 
 /* numbers that change never jitter; type renders with optical sizes */
 .iv:not(#x){font-optical-sizing:auto;font-synthesis-weight:none}
-.iv :is(.iv-ctxchip-key, .udf-fretnum, .udf-snum, [class*=bpm], [class*=-count], [class*=-num], .iv-kp-tempo input, .ivj-bpm, output){font-variant-numeric:tabular-nums}
+.iv :is(.iv-ctxchip-key, .udf-fretnum, .udf-snum, [class*=bpm], [class*=-count], [class*=-num], .ivj-bpm, output) {font-variant-numeric:tabular-nums}
 /* one focus language: an ink ring on paper, never a hue */
 .iv :focus-visible:not(#x){outline:2px solid var(--c-ink);outline-offset:2px}

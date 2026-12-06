@@ -25,10 +25,7 @@
 .iv .iv-ln-card-title:not(#cp):not(#cq):not(#cr),
 .iv .iv-prose h2:not(#cp):not(#cq):not(#cr),
 .iv .iv-ig-big strong:not(#cp):not(#cq):not(#cr), .ivt-root .ivt-title:not(#cp):not(#cq):not(#cr){font-family:var(--iv-sans);font-style:normal;font-weight:600;letter-spacing:-.014em;text-wrap:balance}
-.iv h3:not(#cp):not(#cq):not(#cr),
-.iv .iv-lx-box-h .iv-h:not(#cp):not(#cq):not(#cr),
-.iv .pa-partner-h .iv-h:not(#cp):not(#cq):not(#cr),
-.iv .iv-pr-family h3:not(#cp):not(#cq):not(#cr){font-family:var(--iv-sans);font-style:normal;font-weight:600;letter-spacing:-.006em;text-wrap:balance}
+.iv h3:not(#cp):not(#cq):not(#cr), .iv .iv-lx-box-h .iv-h:not(#cp):not(#cq):not(#cr), .iv .pa-partner-h .iv-h:not(#cp):not(#cq):not(#cr) {font-family:var(--iv-sans);font-style:normal;font-weight:600;letter-spacing:-.006em;text-wrap:balance}
 .iv .iv-brand-t:not(#cp):not(#cq):not(#cr), .iv .fw-wm:not(#cp):not(#cq):not(#cr), .ivt-root .ivt-word:not(#cp):not(#cq):not(#cr){font-family:var(--iv-sans);font-style:normal;font-weight:600;letter-spacing:-.02em;font-variation-settings:normal}
 
 /* chord names: the heaviest ink on a card */
@@ -56,12 +53,9 @@
 .iv .iv-jam-form small:not(#cp):not(#cq):not(#cr),
 .iv .iv-coc-sub:not(#cp):not(#cq):not(#cr),
 .iv .fw-chart figcaption i:not(#cp):not(#cq):not(#cr),
-.iv .iv-jam-idea em:not(#cp):not(#cq):not(#cr),
 .iv .ivb-prog .iv-jam-form small.ivb-prog-meta:not(#cp):not(#cq):not(#cr),
-.iv .iv-jam-mode:not(#cp):not(#cq):not(#cr),
 .iv .ivs-pal small:not(#cp):not(#cq):not(#cr),
 .iv .ivj-sec-of:not(#cp):not(#cq):not(#cr),
-.iv .ivj-menu-h:not(#cp):not(#cq):not(#cr),
 .iv .ivdr-hint:not(#cp):not(#cq):not(#cr),
 .iv .ivdr-note:not(#cp):not(#cq):not(#cr),
 .iv .ivj-libsum small:not(#cp):not(#cq):not(#cr),
@@ -74,25 +68,7 @@
 .iv .ivsr-lk b:not(#cp):not(#cq):not(#cr){font-family:var(--iv-sans);font-style:normal;font-weight:500;letter-spacing:.02em}
 
 /* overlines: small caps-height labels, tracked out */
-.iv .iv-kicker:not(#cp):not(#cq):not(#cr),
-.iv .iv-label:not(#cp):not(#cq):not(#cr),
-.iv .udf-q-sub:not(#cp):not(#cq):not(#cr),
-.iv .udf-field-label:not(#cp):not(#cq):not(#cr),
-.iv .iv-field-label:not(#cp):not(#cq):not(#cr),
-.iv .iv-coc-fnname:not(#cp):not(#cq):not(#cr),
-.iv .iv-badge:not(#cp):not(#cq):not(#cr),
-.iv .iv-dock-owner:not(#cp):not(#cq):not(#cr),
-.iv .iv-lx-kind:not(#cp):not(#cq):not(#cr),
-.iv .iv-kp-label:not(#cp):not(#cq):not(#cr),
-.iv .iv-sheet-sec h3:not(#cp):not(#cq):not(#cr),
-.iv caption:not(#cp):not(#cq):not(#cr),
-.iv .ivsr-gt:not(#cp):not(#cq):not(#cr),
-.iv .ivsr-facts dt:not(#cp):not(#cq):not(#cr),
-.iv .ivdr-barslab:not(#cp):not(#cq):not(#cr),
-.iv .ivb-rar:not(#cp):not(#cq):not(#cr),
-.iv .iv-fig-diff dt:not(#cp):not(#cq):not(#cr),
-.iv .iv-lx-go small:not(#cp):not(#cq):not(#cr),
-.iv .ivdr-cchip small:not(#cp):not(#cq):not(#cr){font-family:var(--iv-sans);font-size:var(--iv-t-xs);font-weight:650;letter-spacing:.07em;line-height:1.3}
+.iv .iv-kicker:not(#cp):not(#cq):not(#cr), .iv .iv-label:not(#cp):not(#cq):not(#cr), .iv .udf-q-sub:not(#cp):not(#cq):not(#cr), .iv .udf-field-label:not(#cp):not(#cq):not(#cr), .iv .iv-field-label:not(#cp):not(#cq):not(#cr), .iv .iv-coc-fnname:not(#cp):not(#cq):not(#cr), .iv .iv-dock-owner:not(#cp):not(#cq):not(#cr), .iv .iv-lx-kind:not(#cp):not(#cq):not(#cr), .iv .iv-kp-label:not(#cp):not(#cq):not(#cr), .iv .iv-sheet-sec h3:not(#cp):not(#cq):not(#cr), .iv caption:not(#cp):not(#cq):not(#cr), .iv .ivsr-gt:not(#cp):not(#cq):not(#cr), .iv .ivsr-facts dt:not(#cp):not(#cq):not(#cr), .iv .ivdr-barslab:not(#cp):not(#cq):not(#cr), .iv .ivb-rar:not(#cp):not(#cq):not(#cr), .iv .iv-fig-diff dt:not(#cp):not(#cq):not(#cr), .iv .iv-lx-go small:not(#cp):not(#cq):not(#cr), .iv .ivdr-cchip small:not(#cp):not(#cq):not(#cr) {font-family:var(--iv-sans);font-size:var(--iv-t-xs);font-weight:650;letter-spacing:.07em;line-height:1.3}
 
 /* keys: one weight for a label (550), one for ink stock and the chosen segment (600), quieter for links (500);
    the app had 400, 550, 650 and 700 side by side, and a segment jumped in width as it was chosen */
@@ -137,8 +113,6 @@
 /* tempo: the number and its unit are one reading, not touching */
 .iv .ivj-bpm:not(#cp):not(#cq):not(#cr){gap:.3em}
 .iv .ivj-bpm small:not(#cp):not(#cq):not(#cr){font-size:var(--iv-t-s);letter-spacing:.01em}
-/* chord cards: the mode stays on one line and gives way with an ellipsis */
-.iv .iv-jam-mode:not(#cp):not(#cq):not(#cr){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* a chord link inside a paragraph has room inside its highlight */
 .iv .iv-varlink:not(#cp):not(#cq):not(#cr){padding:1px 7px 1px 6px}
 /* drum strength keys: labels at the floor need a wider key */
@@ -162,12 +136,11 @@
 @media (max-width:1499px){ .iv .iv-fb-nav .iv-fb-read:not(#cp):not(#cq):not(#cr){display:none} }
 /* the library's topic chips stop where the view switch begins (their phone edge-bleed ran under it) */
 @media (min-width:600px){ .iv .iv-lx-chips:not(#cp):not(#cq):not(#cr){margin-right:0;padding-right:0} }
-/* small phones: Jam's title steps down a size; a chord's mode may take two lines rather than lose its name */
+/* small phones: Jam's title steps down a size */
 @media (max-width:380px){
   .iv .iv-jam .ivj-titlebtn .iv-h:not(#cp):not(#cq):not(#cr):not(#cs):not(#ct){font-size:var(--iv-t-l)}
   .iv .iv-jam .ivj-titlebtn:not(#cp):not(#cq):not(#cr):not(#cs):not(#ct){gap:7px}
   .iv .ivj-buildbtn :is(svg, .iv-ico):not(#cp):not(#cq):not(#cr){display:none}
-  .iv .iv-jam-mode:not(#cp):not(#cq):not(#cr):not(#cs){white-space:normal;overflow:visible;line-height:1.2}
 }
 /* landscape phones: one row carries the title and the transport, so Play and Shapes show their marks only and the
    title keeps its name (it was cut to "Fo…") */

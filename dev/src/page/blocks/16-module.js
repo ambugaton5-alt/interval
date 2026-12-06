@@ -15169,97 +15169,149 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       "heavy",
       "reggae",
     ],
+    // jam head 2 (6 Dec 2026, Chris: "include a search bar, and easy access to the custom track builder"): the backing
+    // tracks as one searchable list: build your own first, a search and a row of genre chips that stay in reach, then
+    // the tracks grouped by genre in plain rows that say key, tempo and metre; your own tracks are a genre of their own
     presets() {
       let t = window.IntervalBand,
         e = this.song(),
         n = this.api.context.get(),
-        o = this.st.pgenre === "Rock & Metal" ? (this.st.pgenre = "Rock, Punk & Prog") : this.st.pgenre || "",
-        G = [
-          "Rock, Punk & Prog",
-          "Metal",
-          "Pop & Indie",
-          "Soul, Funk & Gospel",
-          "Jazz & Blues",
-          "Folk & Country",
-          "Latin & Brazilian",
-          "Reggae & Caribbean",
-          "Electronic & Dance",
-          "World",
-          "Odd time",
+        g = this.st.pgenre === "Rock & Metal" ? (this.st.pgenre = "Rock, Punk & Prog") : this.st.pgenre || "",
+        G = ["Rock, Punk & Prog", "Metal", "Pop & Indie", "Soul, Funk & Gospel", "Jazz & Blues", "Folk & Country",
+          "Latin & Brazilian", "Reggae & Caribbean", "Electronic & Dance", "World", "Odd time"],
+        short = { "Rock, Punk & Prog": "Rock & prog", "Pop & Indie": "Pop", "Soul, Funk & Gospel": "Soul & funk",
+          "Jazz & Blues": "Jazz & blues", "Folk & Country": "Folk & country", "Latin & Brazilian": "Latin",
+          "Reggae & Caribbean": "Caribbean", "Electronic & Dance": "Electronic" },
+        mine = Object.entries(t.songs || {}).sort((x, y) => (x[0] < y[0] ? 1 : -1)),
+        items = [
+          ...mine.map(([id, S]) => ({ id: `song:${id}`, song: id, name: S.title, genre: "Yours",
+            meta: `${S.sections.length} section${S.sections.length > 1 ? "s" : ""}`, hay: S.title })),
+          ...t.TEMPLATES.map((r) => {
+            let f = r.desc.split(".")[0],
+              m = /(\d+)\s*bpm/.exec(f),
+              k = f.split(",")[0].trim(),
+              mt = /\b(\d{1,2}\/\d{1,2})\b/.exec(r.desc)?.[1];
+            return { id: `tpl:${r.id}`, name: r.name, genre: r.genre, title: r.desc,
+              meta: [k.length < 18 ? k : null, m ? `${m[1]} bpm` : null, mt && mt !== "4/4" ? mt : null].filter(Boolean).join(" \u00B7 "),
+              hay: `${r.name} ${r.genre} ${r.desc}` };
+          }),
+          ...this.LOOPS.map((id) => t.progById(id)).filter(Boolean).map((r) => ({
+            id: `lib:${r.id}`, name: t.chordsIn(r, n.tonic), genre: "Loops", title: `${r.name}: ${r.why}`,
+            meta: `${(r.genres?.[0] || "").replace(/ &.*/, "")} loop \u00B7 ${r.name}`,
+            hay: `${t.chordsIn(r, n.tonic)} ${r.name} ${(r.genres || []).join(" ")} loop ${r.why || ""}` })),
         ],
-        s = (r, c, d, u) =>
+        q = (this.trkTerm || "").trim().toLowerCase(),
+        words = q.split(/\s+/).filter(Boolean),
+        hit = (it) => words.every((w) => it.hay.toLowerCase().includes(w)),
+        inG = (it) => !g || it.genre === g,
+        shown = items.filter((it) => inG(it) && (!q || hit(it))),
+        cur = (it) => (it.song ? it.song === t.songId : e?.preset === it.id),
+        row = (it) =>
           l(
             "button",
             {
               type: "button",
               role: "listitem",
-              class: `ivj-preset${e?.preset === r ? " is-on" : ""}`,
-              "data-k": `ivj-pre-${r.replace(":", "-")}`,
-              "aria-current": e?.preset === r ? "true" : null,
-              title: u,
-              onclick: () => this.loadPreset(r),
+              class: `ivj-tl-row${cur(it) ? " is-on" : ""}`,
+              "data-k": `ivj-pre-${it.id.replace(":", "-")}`,
+              "aria-current": cur(it) ? "true" : null,
+              title: it.title || null,
+              onclick: () => (it.song ? (this.closeSheet("track"), it.song !== t.songId && this.openSong(it.song)) : this.loadPreset(it.id)),
             },
-            l("span", { class: "ivj-preset-n" }, c),
-            l("small", null, d),
+            l("span", { class: "ivj-tl-n" }, it.name),
+            l("span", { class: "ivj-tl-m" }, it.meta),
+            cur(it) ? l("span", { class: "ivj-tl-on" }, "Loaded") : null,
           ),
-        i =
-          o === "Loops"
-            ? []
-            : t.TEMPLATES.filter((r) => !o || r.genre === o).map((r) =>
-                s(`tpl:${r.id}`, r.name, r.desc.split(".")[0], r.desc),
-              ),
-        a =
-          !o || o === "Loops"
-            ? this.LOOPS.map((r) => t.progById(r))
-                .filter(Boolean)
-                .map((r) =>
-                  s(
-                    `lib:${r.id}`,
-                    `${(r.genres?.[0] || "Loop").replace(/ &.*/, "")} loop`,
-                    t.chordsIn(r, n.tonic),
-                    `${r.name}: ${r.why}`,
-                  ),
-                )
-            : [];
-      return l(
-        "section",
-        { class: "ivj-presets", "aria-label": "Presets" },
-        l(
-          "label",
-          { class: "iv-select ivj-pgenre" },
-          l("span", { class: "iv-sr" }, "Preset genre"),
+        groups = g || q ? [[g || null, shown]] : ["Yours", ...G, "Loops"].map((x) => [x, shown.filter((it) => it.genre === x)]),
+        count = (x) => items.filter((it) => it.genre === x).length,
+        chip = (x, label) =>
           l(
-            "select",
+            "button",
             {
-              "data-k": "ivj-pgenre",
-              onchange: (r) => (
-                (this.st.pgenre = r.target.value),
-                this.save(),
-                this.render(),
-                this.view.querySelector(".ivj-shelf")?.scrollTo({ left: 0 })
-              ),
+              type: "button",
+              class: `ivj-tl-chip${g === x ? " is-on" : ""}`,
+              "aria-pressed": String(g === x),
+              "data-k": `ivj-tl-g-${x ? x.split(/[ ,&]/)[0].toLowerCase() : "all"}`,
+              onclick: () => ((this.st.pgenre = g === x ? "" : x), this.save(), this.render(),
+                document.querySelector("dialog[data-sheet=ivj-track] .iv-sheet-body")?.scrollTo({ top: 0 })),
             },
-            l("option", { value: "", selected: !o || null }, "All genres"),
-            G.map((r) =>
-              l(
-                "option",
-                { value: r, selected: o === r || null },
-                {
-                  "Rock, Punk & Prog": "Rock, punk & prog",
-                  "Pop & Indie": "Pop",
-                  "Soul, Funk & Gospel": "Soul & funk",
-                  "Jazz & Blues": "Jazz & blues",
-                  "Folk & Country": "Folk & country",
-                  "Latin & Brazilian": "Latin",
-                  "Reggae & Caribbean": "Caribbean",
-                  "Electronic & Dance": "Electronic",
-                }[r] || r,
-              ),
-            ),
-            l("option", { value: "Loops", selected: o === "Loops" || null }, "Loops"),
+            label,
+            l("span", { class: "ivj-tl-c" }, String(x ? count(x) : items.length)),
+          );
+      this.trkQ ||
+        (this.trkQ = l("input", {
+          type: "search",
+          class: "ivj-tl-q",
+          "data-k": "ivj-tl-q",
+          placeholder: "Search tracks: style, feel, key, chords",
+          "aria-label": "Search the backing tracks",
+          enterkeyhint: "search",
+          autocomplete: "off",
+          oninput: (r) => ((this.trkTerm = r.target.value), this.render()),
+        }));
+      this.trkQ.value !== (this.trkTerm || "") && (this.trkQ.value = this.trkTerm || "");
+      return [
+        l(
+          "div",
+          { class: "ivj-tl-find" },
+          l("label", { class: "ivj-tl-qwrap" }, l("span", { class: "iv-sr" }, "Search"), this.trkQ),
+          l(
+            "div",
+            { class: "ivj-tl-chips", role: "group", "aria-label": "Genres" },
+            chip("", "All"),
+            mine.length ? chip("Yours", "Yours") : null,
+            G.map((x) => chip(x, short[x] || x)),
+            chip("Loops", "Loops"),
           ),
         ),
-        l("div", { class: "ivj-shelf", role: "list", "aria-label": o || "All presets" }, i, a),
+        l(
+          "section",
+          { class: "ivj-presets ivj-tl", "aria-label": g || "All backing tracks" },
+          shown.length
+            ? groups.filter(([, xs]) => xs.length).map(([x, xs]) => [
+                x && !g ? l("h3", { class: "ivj-tl-h" }, x === "Yours" ? "Your tracks" : x) : null,
+                l("div", { class: "ivj-tl-list", role: "list", "aria-label": x || "Results" }, xs.map(row)),
+              ])
+            : l(
+                "p",
+                { class: "ivj-tl-none" },
+                `No track matches \u201C${this.trkTerm.trim()}\u201D${g ? ` in ${short[g] || g}` : ""}. `,
+                g
+                  ? l("button", { type: "button", class: "ivj-tl-link", onclick: () => ((this.st.pgenre = ""), this.save(), this.render()) }, "Search every genre")
+                  : l("button", { type: "button", class: "ivj-tl-link", onclick: () => this.buildNew("loop") }, "Build your own"),
+              ),
+        ),
+      ];
+    },
+    // a new track from scratch, straight into the builder (Chris: "easy access to the custom track builder")
+    buildNew(kind) {
+      let e = window.IntervalBand,
+        r = this.api.context.get(),
+        c = kind === "loop" ? At.find((d) => d.id === "four-chord") || At[0] : null,
+        d = e.newSong(kind, {
+          tonic: r.tonic,
+          scale: r.scale,
+          tempo: r.tempo,
+          meter: r.meter,
+          ...(c ? { bars: this.formBars(c), name: c.name, one: !0 } : {}),
+        });
+      (this.closeSheet("track"), (this.trkTerm = ""), this.openSong(d), this.revealTray());
+    },
+    trackTop() {
+      return l(
+        "div",
+        { class: "ivj-tl-build" },
+        l("p", { class: "ivj-tl-bh" }, "Build your own"),
+        l(
+          "div",
+          { class: "ivj-tl-brow" },
+          l("button", { type: "button", class: "ivj-tl-b", "data-k": "ivs-new-loop", onclick: () => this.buildNew("loop") },
+            l("span", { class: "ivj-tl-bn" }, "A loop"), l("span", { class: "ivj-tl-bm" }, "One section to play over")),
+          l("button", { type: "button", class: "ivj-tl-b", "data-k": "ivs-new-blank", onclick: () => this.buildNew("blank") },
+            l("span", { class: "ivj-tl-bn" }, "A song"), l("span", { class: "ivj-tl-bm" }, "Verse and chorus to build on")),
+          l("button", { type: "button", class: "ivj-tl-b", "data-k": "ivs-edit", onclick: () => (this.closeSheet("track"), this.revealTray()) },
+            l("span", { class: "ivj-tl-bn" }, "Edit this one"), l("span", { class: "ivj-tl-bm" }, "Parts, sound and form")),
+        ),
       );
     },
     LOOPS: [
@@ -15460,7 +15512,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                     type: "button",
                     "data-k": `jam-bar-${w}`,
                     "aria-pressed": S ? String(w === X) : null,
-                    "aria-label": `${h[w] < 1 ? "Half bar" : "Bar"} ${w + 1}: ${y}, ${v}${fn ? `, ${fn}` : ""}${this.playing ? " — jump here" : S ? " — change this chord" : ""}`,
+                    "aria-label": `${h[w] < 1 ? "Half bar" : "Bar"} ${w + 1}: ${y}, ${v}${fn ? `, ${fn}` : ""}${this.readings()?.[w]?.chordMode ? `, ${this.readings()[w].chordMode.name}` : ""}${this.playing ? " — jump here" : S ? " — change this chord" : ""}`,
                     onpointerdown: (E) => {
                       E.button > 0 || ((this.pressAt = performance.now()), this.seek(w));
                     },
@@ -15470,13 +15522,14 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                   },
                   l("span", { class: "iv-jam-bar-n" }, String(w + 1)),
                   l("strong", { class: "iv-jam-sym" }, y),
+                  // jam head 2: two lines, chord over numeral and function; the chord's mode is named once, under
+                  // the neck, for the chord in hand (it was a third and fourth line on every card)
                   l(
                     "span",
                     { class: "ivj-numrow" },
                     l("span", { class: "iv-jam-num" }, v),
                     fn ? l("span", { class: "ivj-fn" }, fn) : null,
                   ),
-                  l("span", { class: "iv-jam-mode" }, this.readings()?.[w]?.chordMode?.name || ""),
                   this.shapes() ? this.gripFor(y, v, w) : null,
                   this.beatSlot(w, a, isNext),
                 ),
@@ -15554,6 +15607,9 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         sharp = m[1] === "\u266f" || m[1] === "#";
       if (sharp) return null;
       if (flat) return b === "III" ? "home" : b === "VI" ? "away" : b === "VII" ? "tension" : null;
+      // jam head 2: a dominant seventh on II, III, VI or VII is borrowed from the key it points to (V7 of V, of vi, ...):
+      // it pulls, so it is tension, whatever its degree would be at home (City Pop's III7 read "home")
+      if (/^(II|III|VI|VII)$/.test(m[2]) && /^(7|9|11|13)(?!\d)/.test(String(v).trim().slice(m[0].length))) return "tension";
       return { I: "home", III: "home", VI: "home", II: "away", IV: "away", V: "tension", VII: "tension" }[b] || null;
     },
     // the grip for a card: the chord book's grip that sits in the hand position the neck shows, so grip and scale meet
@@ -16132,21 +16188,8 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     songMenu(t) {
       let e = window.IntervalBand,
         n = this.api.context.get(),
-        o = Object.entries(e.songs).sort((a, b) => (a[0] < b[0] ? 1 : -1)),
         s = (a) => {
           (this.closeSheet("track"), a());
-        },
-        i = (a) => {
-          let r = this.api.context.get(),
-            c = a === "loop" ? At.find((d) => d.id === "four-chord") || At[0] : null,
-            d = e.newSong(a, {
-              tonic: r.tonic,
-              scale: r.scale,
-              tempo: r.tempo,
-              meter: r.meter,
-              ...(c ? { bars: this.formBars(c), name: c.name, one: !0 } : {}),
-            });
-          this.openSong(d);
         };
       if (this.renamingSong)
         return l(
@@ -16191,6 +16234,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       return l(
         "div",
         { class: "ivj-trackbody" },
+        l("h3", { class: "ivj-tl-h" }, `This track: ${t.title}`),
         l(
           "div",
           { class: "ivj-menu ivj-songmenu" },
@@ -16307,46 +16351,6 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                       ));
                 }),
             }),
-          ),
-          o.length > 1
-            ? [
-                l("p", { class: "ivj-menu-h" }, "Your backing tracks"),
-                l(
-                  "div",
-                  { class: "ivj-menu-list" },
-                  o.map(([a, r]) =>
-                    l(
-                      "button",
-                      {
-                        type: "button",
-                        class: `ivj-menu-item${a === e.songId ? " is-on" : ""}`,
-                        "aria-current": a === e.songId ? "true" : null,
-                        "data-k": `ivs-open-${a}`,
-                        onclick: () => s(() => a !== e.songId && this.openSong(a)),
-                      },
-                      l("span", null, r.title),
-                      l("small", null, `${r.sections.length} section${r.sections.length > 1 ? "s" : ""}`),
-                    ),
-                  ),
-                ),
-              ]
-            : null,
-          l("p", { class: "ivj-menu-h" }, "Start blank"),
-          l(
-            "div",
-            { class: "ivj-menu-list" },
-            l(
-              "button",
-              { type: "button", class: "ivj-menu-item", "data-k": "ivs-new-loop", onclick: () => s(() => i("loop")) },
-              l("span", null, "A loop"),
-              l("small", null, "One section to play over"),
-            ),
-            l(
-              "button",
-              { type: "button", class: "ivj-menu-item", "data-k": "ivs-new-blank", onclick: () => s(() => i("blank")) },
-              l("span", null, "Verse and chorus"),
-              l("small", null, "Two sections to build on"),
-            ),
           ),
         ),
       );
@@ -16504,12 +16508,14 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         sh.body.addEventListener("click", (ev) => {
           let b = ev.target.closest?.("button");
           b &&
-            ((id === "prog" && b.matches(".iv-jam-form")) || (id === "track" && b.matches(".ivj-preset"))) &&
+            ((id === "prog" && b.matches(".iv-jam-form")) || (id === "track" && b.matches(".ivj-tl-row:not([data-k^=ivj-pre-song])"))) &&
             setTimeout(() => this.closeSheet(id), 140);
         });
         (this.view.closest(".iv") || document.body).append(sh.el);
       }
       ((sh.el.querySelector(".iv-sheet-head h2").textContent = this.sheetTitle(id)), sh.open(), this.render());
+      // the track list's search sits under the sheet's head while the list scrolls
+      sh.el.style.setProperty("--ivj-headh", `${sh.el.querySelector(".iv-sheet-head").offsetHeight}px`);
       requestAnimationFrame(() =>
         sh.body.querySelector(".is-on, [aria-current=true]")?.scrollIntoView({ block: "center" }),
       );
@@ -16530,7 +16536,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           }
           this.trackPaint = !0;
           let m = this.songMenu(S);
-          ((this.trackPaint = !1), be(sh.body, l("p", { class: "ivj-menu-h" }, "Presets"), this.presets(), m));
+          ((this.trackPaint = !1), be(sh.body, this.trackTop(), this.presets(), m));
         }
         id === "prog" && be(sh.body, this.progBody(f, g));
         id === "build" &&
@@ -17670,7 +17676,9 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
               f: D.f,
               kind: "ghost",
               ring: "octave",
-              label: "",
+              // jam head 2: a note coming in the next chord that the neck doesn't show yet carries its name (Chris's
+              // screenshot: empty rings on C and D before D7)
+              label: o.labels === "blank" ? "" : F(p.chord.byPc?.get(B(D.midi, 12))?.sp || L(B(D.midi, 12))),
               title: `${F(L(B(D.midi, 12)))} \u2014 coming in ${p.chord.symbol}`,
             });
       let ee = Math.min(s.frets, Math.max(15, h.hi + 2)),
