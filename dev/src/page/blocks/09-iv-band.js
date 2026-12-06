@@ -2367,7 +2367,10 @@ function arrange(song, opts = {}) {
       // arpeggio and a ballad's left hand pizzicato; the bar before a louder section tremolo, the classic build
       const bowed = keysVoice === 'strings';
       let kArt = null, kAtk = 0;
-      const note = (t, n, v, len) => { const on = { t, inst: 'keys', k: 'on', n, v: Math.min(1, v) }; if (kArt) { on.art = kArt; if (kAtk) on.atk = kAtk; } push(on); const off = { t: t + len, inst: 'keys', k: 'off', n }; push(off); return off; };
+      // in a high-gain band the section digs in to be heard (Power Metal, chosen by Chris at this level); the guitar's
+      // sound names the genre, so this holds with the guitar muted too
+      const bowLift = bowed && band.gtr.voice === 'heavy' ? 1.25 : 1;
+      const note = (t, n, v, len) => { const on = { t, inst: 'keys', k: 'on', n, v: Math.min(1, v * bowLift) }; if (kArt) { on.art = kArt; if (kAtk) on.atk = kAtk; } push(on); const off = { t: t + len, inst: 'keys', k: 'off', n }; push(off); return off; };
       const sUp = bowed && !!next && next.si !== bar.si && next.energy > bar.energy && next.energy >= 4;
       const piano = keysVoice === 'piano' || keysVoice === 'ep' || !!(SYNTHS[keysVoice] && SYNTHS[keysVoice][2]);
       const O = kRole === 'organ' ? ORGANIST[keysVoice] : null;
@@ -2409,8 +2412,9 @@ function arrange(song, opts = {}) {
         const segEnd = stepTime(barStart, seg.to - 0.001) + stepSec * 0.999;
         const lhRoot = bassNote(mod12(tonicPc(keyCtx) + (seg.chord.bass ?? seg.chord.root)), 45, band.bass.on ? 40 : 33, band.bass.on ? 52 : 45);
         const fifth = lhRoot + 7;
-        // the way this part is bowed, and how long a sustained note takes to swell in
-        if (bowed) { kArt = part === 'arp' ? (kLevel === 'low' ? 'pizz' : 'spic') : /^(pulse|comp|bubble)$/.test(part) ? 'spic' : sUp && part !== 'ballad' ? 'trem' : 'sus'; kAtk = kArt === 'trem' ? 0.08 : kArt !== 'sus' ? 0 : part === 'pad' ? (bar.energy <= 2 ? 0.32 : bar.energy === 3 ? 0.16 : 0.05) : part === 'ballad' ? 0.2 : 0.03; }
+        // the way this part is bowed, and how long a sustained note takes to swell in: only a slow song's quiet pad eases
+        // in, and gently (Chris, 6 Dec: Disco's "attack glides in too slowly for the song" at a third of a second)
+        if (bowed) { kArt = part === 'arp' ? (kLevel === 'low' ? 'pizz' : 'spic') : /^(pulse|comp|bubble)$/.test(part) ? 'spic' : sUp && part !== 'ballad' ? 'trem' : 'sus'; kAtk = kArt === 'trem' ? 0.08 : kArt !== 'sus' ? 0 : part === 'pad' && song.tempo < 80 ? (bar.energy <= 2 ? 0.12 : 0.06) : part === 'ballad' ? 0.1 : 0.03; }
         if (part === 'pad') {
           const trem = sUp;
           const v = (0.5 + bar.energy * 0.06) * f.vel(1) * (trem ? 1.12 : 1);
@@ -2430,7 +2434,7 @@ function arrange(song, opts = {}) {
             // chops, symphonic metal's ostinato), eighths, the downbeats leaned on
             kArt = 'spic'; kAtk = 0;
             const top = Math.max(...voicing);
-            for (let st = seg.from; st < seg.to; st += 2) { const t = stepTime(barStart, st) + f.offset(1); for (const n of [top, top + 12]) note(t, n, f.vel(0.5 * velScale * accent(st, sub)), stepSec * 1.6); }
+            for (let st = seg.from; st < seg.to; st += 2) { const t = stepTime(barStart, st) + f.offset(1); for (const n of [top, top + 12]) note(t, n, f.vel(0.4 * velScale * accent(st, sub)), stepSec * 1.6); }
           }
         } else if (part === 'block') {
           // half-note chords with the root under them; pedal lifts at the chord change

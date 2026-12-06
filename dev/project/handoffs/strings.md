@@ -22,8 +22,8 @@ The set (`inst/strings.json` and `inst/strings-0.mp3`, `-1.mp3`, replacing the o
 - Long notes cut at 3.3 s, looping 1.0 to 3.1 s with the last 0.4 s crossfaded (equal power) into the loop's start.
 - Levels: each section levelled against the others per articulation and dynamic (the library's violins sit 5 to 12
   dB under its cellos in places); dynamics windows from measured loudness; gainDb puts sus at the old set's level
-  where they meet plus 3 dB (Chris found the organ "a little too low in the mix"; the first renders here ran 1 to
-  3 dB under today's strings).
+  where they meet (round one had it 3 dB over: Chris found Disco "too loud"). In a band whose guitar is the high-gain
+  voice the arranger plays the section 1.25 times harder (Power Metal stays where he chose it).
 - 190 recordings, 308 s, 4.5 MB of MP3 (the old set was 2 MB), 39 MB decoded (the old was 13).
 
 The engine (`blocks/08`): `playInst` keeps the zones of the articulation a note names (`opts.art`, else sus);
@@ -31,15 +31,19 @@ The engine (`blocks/08`): `playInst` keeps the zones of the articulation a note 
 
 The arranger (`blocks/09`, the keys part, `bowed` when the keys voice is strings), one line choosing per segment:
 
-- pad: sus, swelling in 0.32 s at energy 1-2, 0.16 s at 3, 0.05 s above; the bar before a section of energy 4 or more
+- pad: sus, starting in 30 ms, except a slow song's (under 80 bpm) quiet pad, which eases in over 0.12 s (0.06 s at
+  energy 3 and up); the bar before a section of energy 4 or more
   that is louder than this one is trem (no ties into or out of it); a loud (4+), straight (swing under 0.1), quick
   (100 bpm or more) pad in sixteenths adds spic octaves on its top note, eighths.
-- block: sus (trem in the build bar), 30 ms; ballad: the held chord sus with a 0.2 s swell, the broken left hand
+- block: sus (trem in the build bar), 30 ms; ballad: the held chord sus with a 0.1 s swell, the broken left hand
   pizz; pulse, comp and bubble: spic; arp: pizz at low energy, spic above.
 
 ## B. Not done, in the order they pay
 
-1. Chris's ear (the page above).
+1. Chris's ear. Round one (6 Dec): Disco A alone and in the band ("The attack glides in too slowly for the song.
+   both too loud"), Power Metal B and B, the folk ground A in the band. Round two on the same page: swells only in
+   slow songs and short, the set 3 dB lower, Disco's octave chops softer (velocity 0.4 from 0.5), the high-gain lift.
+   Measured against today's strings alone: Disco -3.2, Power Metal +0.1, the ground -2.5 dB; bands -0.1, 0.0, -0.8 LUFS.
 2. The styles that play strings (Disco, Power Metal, the folk ground; four more have them off) only ever ask for a
    pad. A string part of their own (a section line, countermelodies, falls and runs) would use the set properly.
 3. The partner's Strings (partner.js) still plays its own patch; it could play this set.
@@ -53,5 +57,5 @@ The arranger (`blocks/09`, the keys part, `bowed` when the keys voice is strings
   two-section song in pop and disco, and a piano naming none.
 - Passing alongside: organ, budget_bytes (with ADR-077's 1 KB), smoke, band_text, band_polish, studio_mix,
   band_moments, band_riffs, partner_moments, groove_test, feel_map.
-- Levels (listen_ab): strings alone -0.1 (Disco), +0.7 (Power Metal), +0.5 dB (ground) against today's; the band
-  within 0.1 LUFS.
+- Levels (listen_ab, round two): strings alone -3.2 (Disco), +0.1 (Power Metal), -2.5 dB (ground) against today's;
+  the bands -0.1, 0.0, -0.8 LUFS.

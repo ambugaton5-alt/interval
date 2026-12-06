@@ -13,6 +13,10 @@ pizzicato arpeggios and ballad left hands, spiccato octaves over loud quick pads
 today's in Disco, Power Metal and the folk ground; the band within 0.1. Test: `strings` (Node). Page +565 bytes net;
 ceilings +1 KB (ADR-077). Listening page: https://claude.ai/artifact/TXZsVNpAY6musUNvBgR9pw. Handoff:
 `dev/project/handoffs/strings.md`.
+
+Round one of Chris's ear the same morning: Disco A ("The attack glides in too slowly for the song. both too loud"),
+Power Metal B, the folk ground A in the band. Round two: swells only in slow songs (under 80 bpm) and short, the set
+3 dB lower, Disco's octave chops softer, and the section played harder in a high-gain band so Power Metal stays put.
 ## 6 Dec 2026 · Practice next v1, part 3: Play along, and a CAGED trainer planned (release `2026-12-06.practice-2`)
 
 Chris: "Make changes, tweaks, and refinements, and start the next phase, focusing on scale shape play along (could you
