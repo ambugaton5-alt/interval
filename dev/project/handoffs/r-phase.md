@@ -45,6 +45,28 @@ behaviour, step 5 film. Each gated by R0 (median ΔE 5 or less per region), the 
   the label mask at rest (fine for transpositions, a fresh label shows after landing); split cards stay SVG.
 - **CI does not run** (the Actions allowance ran out; ci.yml's note): the session runs the tests, as rule 4 says.
 
+## 0d. Jam light v2, step 2 begun (6 Dec, branch `jam-legible`)
+
+- **Chris:** "I'm finding it hard to tell what's being played in jam. Is that as issue with note icon activation
+  legibility, or does the activation itself need to be adjusted? After addressing that, move to the next phase including
+  photorealistic material, light, and shadow interaction". Answer (measured): the activation; CHANGELOG "Jam light v2".
+  The neck now lights the band's own strokes (`moments.js` `heard`), cuts the old chord's light at a change, and waits
+  for the neck to show the sounding chord. Probes: `scratch` scripts are not kept; the method is in the CHANGELOG entry.
+- **His Feel numbers in Jam** (21 of 474 frames dropped, worst 100 ms, lighting 0.4 ms a frame): the lit layer's CPU
+  time is small; headless Chrome cannot measure his GPU (its main thread is 87 % `drawImage` from the shared WebGL canvas,
+  Fieldwork the same). Asked him for Folio on/off counts. The colour-dodge OVER layer's compositing is the first suspect.
+- **Night lamp v1** (Folio): the paper and the live shadows by night take the page's lamp. The tooth did not gain (the
+  lamp is near-overhead for necks high on the page): showing tooth by night needs a lower lamp, which is a change to the
+  reference's night lamp (`NIGHT_Z`), to be logged as such if Chris wants it.
+- **Bulb settings for his pick:** `dev/render/truth/bulb-2026-12-06/bulbs.webp` (today, close, shaded, frosted; 256 spp,
+  each reference's lamp power matched to the app's lit face, so the neighbours' light differs by model). What the
+  references say whichever he picks: by day a physical bulb under a card barely shows against daylight (a black card's
+  face stays black, its letter warms); the legibility rule (a sounding card 3:1 against silent ones) will need the lit
+  letter and face to carry it by day.
+- **Released as `2026-12-06.r-6`** (Jam light v2, night lamp v1), at Chris's word. **His bulb pick: C, frosted** (6 Dec).
+- **Next:** with the frosted bulb (`R0_LAMP=frost`, `FROST_R` 0.55 of the card, flattened to fit the gap), light sounding cards in the card pass with that bulb (and retire the glass face), the paper's
+  pool from the same bulb, neighbours' faces warmed by it, the lifted card's shadow from the night lamp.
+
 ## 1. Where each step stands
 
 | Step | State | Where |

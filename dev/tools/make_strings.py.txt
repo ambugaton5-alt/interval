@@ -121,6 +121,25 @@ def cut(x, art):
     if art in ('sus', 'trem'):
         if len(y) < int(LONG[art] * SR):
             raise SystemExit(f'too short to loop: {len(y) / SR:.2f} s')
+        # where the bow has spoken: the first point the level reaches 80% of its settled level (0.6 to 1.0 s), less
+        # 10 ms, at most 0.3 s. A note played on the beat of a quick song starts here (the engine's `sk`), so the
+        # section lands with the band (Chris, 6 Dec: Disco "delayed", then "sluggish and late" with half the level)
+        m = (y.astype(np.float64) ** 2).mean(axis=1)
+        w = int(0.01 * SR)
+        e10 = np.sqrt(np.convolve(m, np.ones(w) / w, 'same'))
+        ref = float(np.median(e10[int(0.6 * SR):int(1.0 * SR)]))
+        sk = int(max(0, min(int(0.3 * SR), int(np.argmax(e10 > 0.8 * ref)) - w)))
+        # from there on the level is held steady: a quiet section's recordings swell and sag by up to 7 dB within
+        # their three seconds, and a loop replays that every 2.1 s as a pulse ("goes quiet at strange times", "jarring
+        # stops and starts"). A 0.25 s envelope is levelled to the settled level (the vibrato, faster, is kept); the
+        # attack before the speak point keeps its own shape at the speak point's gain
+        W = int(0.25 * SR)
+        el = np.sqrt(np.convolve(m, np.ones(W) / W, 'same')) + 1e-9
+        g = np.clip(ref / el, 0.5, 2.5)
+        g[:sk] = g[sk]
+        g = np.convolve(g, np.ones(w * 4) / (w * 4), 'same')
+        g[:sk] = g[sk]
+        y = (y * g[:, None]).astype(np.float32)
         ls, le, xf = int(LOOP[0] * SR), int(LOOP[1] * SR), int(LOOP[2] * SR)
         span = le - ls
         t = np.linspace(0, np.pi / 2, xf, dtype=np.float32)[:, None]
@@ -128,7 +147,7 @@ def cut(x, art):
         y[j] = y[j] * np.cos(t) + y[j - span] * np.sin(t)
         y = y[:le + 64]
         y[le:] = y[le - span:le - span + 64]  # what follows the loop end is the loop's start (the cubic reads ahead)
-        return y, ls, le
+        return y, ls, le, sk
     # short notes: to where the ring has fallen 50 dB, with a 30 ms fade
     w = int(0.02 * SR)
     env = np.sqrt(np.convolve((y.astype(np.float64) ** 2).mean(axis=1), np.ones(w) / w, 'same'))
@@ -138,12 +157,12 @@ def cut(x, art):
     y = y[:end]
     f = min(int(0.03 * SR), len(y) // 4)
     y[-f:] *= np.linspace(1, 0, f, dtype=np.float32)[:, None]
-    return y, None, None
+    return y, None, None, None
 
 
 T = takes()
 for t in T:
-    t['y'], t['ls'], t['le'] = cut(dec(t['f']), t['art'])
+    t['y'], t['ls'], t['le'], t['sk'] = cut(dec(t['f']), t['art'])
 # the three sections brought level with each other, per way of bowing and dynamic (the library's violins sit 5 to 8 dB
 # under its cellos; a section voiced by register must not get quieter as a line climbs into the violins)
 rms = lambda y: float(np.sqrt(np.mean(y[int(0.05 * SR):int(0.55 * SR)] ** 2)))
@@ -195,6 +214,7 @@ for art in ('sus', 'trem', 'spic', 'pizz'):
              'part': len(parts), 'start': cur_len, 'len': len(y), 'tune': None if c is None else round(-c, 2), 'art': art, 'sec': t['sec']}
         if t['ls'] is not None:
             z['ls'], z['le'] = t['ls'], t['le']
+            z['sk'] = t['sk']
         if art in ('spic', 'pizz'):
             z['rr'] = t['rr']
         zones.append(z)
@@ -225,7 +245,9 @@ for i, p in enumerate(parts):
 for o in glob.glob(f'{APP}/inst/strings-*.mp3'):
     if os.path.basename(o) not in [f['file'] for f in files]:
         os.remove(o)
-meta = {'format': std['format'], 'version': std['version'], 'name': 'strings', 'mark': MARK, 'sr': SR, 'channels': CH, 'rel': std['rel'],
+# a section lets go over a little under half a second (0.7 s rang sour into the next chord in round three; the old
+# set's 0.45 to 0.3 s was cut short)
+meta = {'format': std['format'], 'version': std['version'], 'name': 'strings', 'mark': MARK, 'sr': SR, 'channels': CH, 'rel': [0.5, 0.35],
         'layers': 2, 'arts': ['sus', 'spic', 'pizz', 'trem'], 'parts': files, 'license': 'CC0-1.0',
         'attribution': 'Versilian Studios Chamber Orchestra 2 Community Edition (VSCO-2-CE) violin, viola and cello sections, CC0: sustained (with vibrato), spiccato, pizzicato and tremolo, two dynamics, two takes of each short note.',
         'source': 'https://github.com/sgossner/VSCO-2-CE', 'zones': zones}

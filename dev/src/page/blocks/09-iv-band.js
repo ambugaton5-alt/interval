@@ -1515,7 +1515,7 @@ function ensureTurns() {
     // same way; without it the band plays as written
     // (?v=2: bump it when the page asks the file for something new. Its name carries no hash, F-023, so a browser may
     // hold an older copy.)
-    const mo = new Promise((res) => { if (window.IntervalMoments) return res(); const sc = document.createElement('script'); sc.src = new URL('moments.js?v=2', document.baseURI).href; sc.onload = sc.onerror = res; document.head.appendChild(sc); })
+    const mo = new Promise((res) => { if (window.IntervalMoments) return res(); const sc = document.createElement('script'); sc.src = new URL('moments.js?v=3', document.baseURI).href; sc.onload = sc.onerror = res; document.head.appendChild(sc); })
       .then(() => { const M = window.IntervalMoments; if (M && M.table && M.table.pat && M.table.who) MOMENTS = M.table; }).catch(() => {});
     // bass rigs v1: each style's bass rig (bassrigs.json) comes the same way; without it the bass plays its old chain
     const br = fetch(new URL('bassrigs.json?v=@@HASH:bassrigs.json@@', document.baseURI).href).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.rigs && j.for) BASSRIGS = j; }).catch(() => {});
@@ -1950,6 +1950,7 @@ function arrange(song, opts = {}) {
   const doubleGtr = band.gtr.on && (band.gtr.voice === 'crunch' || band.gtr.voice === 'heavy') && ['power', 'chug', 'boogie'].includes(band.gtr.part || style.gtr.part);
   let prevKeys = null;
   let padHeld = new Map(); // sustained pad notes still sounding: note → its off event (so a repeated note ties over)
+  const keysOff = new Map(); // each keys note's off event, by pitch (and short bowing): a later note never outlives its successor's start
   // the synth engine's voices (old saves name the old synths: organ, pad, synth)
   const keysVoice = VOICE_ALIAS[band.keys.voice] || band.keys.voice;
   const bassVoice = VOICE_ALIAS[band.bass.voice] || band.bass.voice;
@@ -2367,8 +2368,16 @@ function arrange(song, opts = {}) {
       let kArt = null, kAtk = 0;
       // in a high-gain band the section digs in to be heard (Power Metal, chosen by Chris at this level); the guitar's
       // sound names the genre, so this holds with the guitar muted too
-      const bowLift = bowed && band.gtr.voice === 'heavy' ? 1.25 : 1;
-      const note = (t, n, v, len) => { const on = { t, inst: 'keys', k: 'on', n, v: Math.min(1, v * bowLift) }; if (kArt) { on.art = kArt; if (kAtk) on.atk = kAtk; } push(on); const off = { t: t + len, inst: 'keys', k: 'off', n }; push(off); return off; };
+      // and in an acoustic band it plays under the guitar, not over it (Chris, the folk ground: "a little too loud")
+      // (a level, `g`, not a harder bow: the bow's dynamic is the section's, `lv`, so a chord never flips between the
+      // soft and the loud recording on a whim of velocity; Chris, round three: "the dynamics still feel stilted")
+      const bowG = !bowed ? 1 : band.gtr.voice === 'acoustic' || band.gtr.voice === 'nylon' ? 0.42 : 1;
+      const bowLv = bar.energy <= 2 ? 0.4 : 0.9;
+      const note = (t, n, v, len) => { const on = { t, inst: 'keys', k: 'on', n, v: Math.min(1, v) }; if (kArt) { on.art = kArt; on.lv = bowLv; if (bowG !== 1) on.g = bowG; if (kAtk) on.atk = kAtk; if (kAtk <= 0.03 && kArt !== 'spic' && kArt !== 'pizz') on.sk = 1; } push(on); const off = { t: t + len, inst: 'keys', k: 'off', n }; const nk = kArt === 'spic' || kArt === 'pizz' ? (off.art = kArt) + n : n;
+        // the same key struck again: the earlier note ends there (its off would otherwise land after the new note's
+        // start and silence it)
+        const was = keysOff.get(nk); if (was && was.t > t) was.t = Math.max(t - 0.002, was.t0 ?? 0); off.t0 = t; keysOff.set(nk, off);
+        push(off); return off; };
       const sUp = bowed && !!next && next.si !== bar.si && next.energy > bar.energy && next.energy >= 4;
       const piano = keysVoice === 'piano' || keysVoice === 'ep' || !!(SYNTHS[keysVoice] && SYNTHS[keysVoice][2]);
       const O = kRole === 'organ' ? ORGANIST[keysVoice] : null;
@@ -2407,7 +2416,11 @@ function arrange(song, opts = {}) {
         const voicing = keysVoicing(pcs, prevKeys, 52, 79, bar.energy >= 4 ? 4 : 3);
         prevKeys = voicing;
         const segT = stepTime(barStart, seg.from);
-        const segEnd = stepTime(barStart, seg.to - 0.001) + stepSec * 0.999;
+        // the segment ends where its last step ends (stepTime of the fractional step seg.to - 0.001 is already the next
+        // step's time, so adding a step ran every held chord a sixteenth into the next one: the overlap soured the
+        // change, defeated the ties, and the old chord's late note-off then silenced the re-struck note. Chris, strings
+        // v2 rounds three and four: "sour overlap", "goes quiet or silences at strange times")
+        const segEnd = stepTime(barStart, seg.to - 1) + stepSec;
         const lhRoot = bassNote(mod12(tonicPc(keyCtx) + (seg.chord.bass ?? seg.chord.root)), 45, band.bass.on ? 40 : 33, band.bass.on ? 52 : 45);
         const fifth = lhRoot + 7;
         // the way this part is bowed, and how long a sustained note takes to swell in: only a slow song's quiet pad eases
@@ -2415,24 +2428,29 @@ function arrange(song, opts = {}) {
         if (bowed) { kArt = part === 'arp' ? (kLevel === 'low' ? 'pizz' : 'spic') : /^(pulse|comp|bubble)$/.test(part) ? 'spic' : sUp && part !== 'ballad' ? 'trem' : 'sus'; kAtk = kArt === 'trem' ? 0.08 : kArt !== 'sus' ? 0 : part === 'pad' && song.tempo < 80 ? (bar.energy <= 2 ? 0.12 : 0.06) : part === 'ballad' ? 0.1 : 0.03; }
         if (part === 'pad') {
           const trem = sUp;
-          const v = (0.5 + bar.energy * 0.06) * f.vel(1) * (trem ? 1.12 : 1);
+          // a loud, straight, quick song: the top line drives in spiccato octaves (below), and the held chord steps back
+          // under them (Chris, round five: "the sustains are loud in the mix, and the stabs are quiet")
+          const drive = bowed && !trem && bar.energy >= 4 && sub === 4 && (swing || 0) < 0.1 && song.tempo >= 100;
+          const v = (0.5 + bar.energy * 0.06) * f.vel(1) * (trem ? 1.12 : drive ? 0.7 : 1);
           const held = new Map();
           const sm = smearTop(voicing);
+          // a held chord lets go as the next arrives (the 0.13 s overlap of round three soured the changes)
+          const tail = 0.03;
           voicing.forEach((n, i) => {
             const prev = sustains && !trem ? padHeld.get(n) : null;
-            if (prev && Math.abs(prev.t - (segT + 0.03)) < 0.08) { prev.t = segEnd + 0.03; held.set(n, prev); return; }
+            if (prev && Math.abs(prev.t - (segT + tail)) < 0.08) { prev.t = segEnd + tail; held.set(n, prev); return; }
             const t = segT + f.offset(0.5) + i * 0.004, d = n === sm ? 0.06 : 0;
             if (d) note(t, n - 1, v * 0.9, 0.07);
-            held.set(n, note(t + d, n, v, segEnd + 0.03 - segT - d));
+            held.set(n, note(t + d, n, v, segEnd + tail - segT - d));
           });
           padHeld = trem ? new Map() : held;
-          if (bar.energy >= 4 || (piano && !band.bass.on)) note(segT + f.offset(0.5), piano ? lhRoot : voicing[0] - 12, v * 0.8, segEnd + 0.03 - segT);
-          if (bowed && !trem && bar.energy >= 4 && sub === 4 && (swing || 0) < 0.1 && song.tempo >= 100) {
+          if (bar.energy >= 4 || (piano && !band.bass.on)) note(segT + f.offset(0.5), piano ? lhRoot : voicing[0] - 12, v * 0.8, segEnd + tail - segT);
+          if (drive) {
             // a loud, straight, quick song: the top line drives in spiccato octaves over the held chord (disco's string
             // chops, symphonic metal's ostinato), eighths, the downbeats leaned on
             kArt = 'spic'; kAtk = 0;
             const top = Math.max(...voicing);
-            for (let st = seg.from; st < seg.to; st += 2) { const t = stepTime(barStart, st) + f.offset(1); for (const n of [top, top + 12]) note(t, n, f.vel(0.4 * velScale * accent(st, sub)), stepSec * 1.6); }
+            for (let st = seg.from; st < seg.to; st += 2) { const t = stepTime(barStart, st) + f.offset(1); for (const n of [top, top + 12]) note(t, n, f.vel(0.55 * velScale * accent(st, sub)), stepSec * 1.6); }
           }
         } else if (part === 'block') {
           // half-note chords with the root under them; pedal lifts at the chord change
@@ -2517,7 +2535,11 @@ function arrange(song, opts = {}) {
       segs.forEach((seg) => {
         const pcs = chordPcs(seg.chord, keyCtx);
         const segT = stepTime(barStart, seg.from);
-        const segEnd = stepTime(barStart, seg.to - 0.001) + stepSec * 0.999;
+        // the segment ends where its last step ends (stepTime of the fractional step seg.to - 0.001 is already the next
+        // step's time, so adding a step ran every held chord a sixteenth into the next one: the overlap soured the
+        // change, defeated the ties, and the old chord's late note-off then silenced the re-struck note. Chris, strings
+        // v2 rounds three and four: "sour overlap", "goes quiet or silences at strange times")
+        const segEnd = stepTime(barStart, seg.to - 1) + stepSec;
         const root = mod12(tonicPc(keyCtx) + seg.chord.root);
         const qiv = (QUALITIES[seg.chord.q] || QUALITIES.maj).iv;
         if (part === 'pad' || part === 'stabs') {
@@ -3982,7 +4004,7 @@ class Transport {
     if (msg.type === 'config' && msg.voices && msg.voices.gtr && window.IntervalAmp) { try { window.IntervalAmp.voice(msg.voices.gtr); } catch (e) {} }
     if (msg.type === 'config' && this.room && (msg.reverb || msg.room != null)) { try { this.room.config(msg); } catch (e) {} } // quality v5
     if (msg.type === 'events' && window.IntervalAmp && window.IntervalAmp.activity) window.IntervalAmp.activity(msg.list, this); // audio-lean v1
-    if (msg.type === 'events') { const cv = clickVoice(); if (cv) for (const e of msg.list) if (e.inst === 'click' && !e.voice) e.voice = cv; } // rhythm engine v1
+    if (msg.type === 'events') { const cv = clickVoice(); if (cv) for (const e of msg.list) if (e.inst === 'click' && !e.voice) e.voice = cv; window.IntervalMoments?.heard?.(this, msg.list); } // rhythm engine v1; jam light v2 (moments.js)
     // config and zones are state: keep the latest so a replacement engine can be rebuilt
     if (msg.type === 'config') this.pendingConfig = { ...(this.pendingConfig || {}), ...msg, mix: { ...((this.pendingConfig || {}).mix || {}), ...(msg.mix || {}) } };
     if (msg.type === 'zones') { this.zoneLog = (this.zoneLog || []).filter((z) => z.msg.inst !== msg.inst); this.zoneLog.push({ msg }); transfer = []; }

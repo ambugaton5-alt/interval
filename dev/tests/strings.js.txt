@@ -32,6 +32,9 @@ const Z = m.zones;
   check('the set: cellos below violas below violins', !bad.length, bad.slice(0, 4).map((z) => [z.art, z.root, z.sec]));
   const off = Z.filter((z) => Math.abs(z.tune) > 25);
   check('the set: every zone tuned within 25 cents', !off.length, off.map((z) => [z.art, z.root, z.tune]));
+  const sk = Z.filter((z) => (z.art === 'sus' || z.art === 'trem') && !(z.sk >= 0 && z.sk <= 0.3 * m.sr && z.sk < z.ls));
+  check('the set: every long note knows where its bow has spoken (sk, within 0.3 s, before the loop)', !sk.length, sk.map((z) => [z.art, z.root, z.sk]));
+  check('the set: a section lets go over 0.35 to 0.5 s', m.rel[0] === 0.5 && m.rel[1] === 0.35, m.rel);
   check('the set: names its four ways of bowing and its licence', JSON.stringify(m.arts) === '["sus","spic","pizz","trem"]' && m.license === 'CC0-1.0', [m.arts, m.license]); }
 
 // ---- the arranger
@@ -50,7 +53,7 @@ const ons = (s) => { const a = A.arrange(s, {}); return { a, k: a.events.filter(
 { const { a, k } = ons(song('pad'));
   const barSec = a.barSec, chorus = 4 * barSec;
   const verse = k.filter((e) => e.t < 3 * barSec - 0.1), build = k.filter((e) => e.t >= 3 * barSec - 0.1 && e.t < chorus - 0.1), ch = k.filter((e) => e.t >= chorus - 0.1);
-  check('the arranger: a quiet pad at 100 bpm bows sustained with a quick start (no swell in a song this fast)', verse.length && verse.every((e) => e.art === 'sus' && e.atk <= 0.03), verse.slice(0, 3));
+  check('the arranger: a quiet pad at 100 bpm bows sustained with a quick start, from where the bow has spoken (sk)', verse.length && verse.every((e) => e.art === 'sus' && e.atk <= 0.03 && e.sk === 1), verse.slice(0, 3));
   { const sl = song('pad'); sl.tempo = 70; const r = ons(sl); const q = r.k.filter((e) => e.t < 3 * r.a.barSec - 0.1);
     check('the arranger: a quiet pad in a slow song (70 bpm) eases in, gently (0.1 to 0.15 s)', q.length && q.every((e) => e.art === 'sus' && e.atk >= 0.1 && e.atk <= 0.15), q.slice(0, 2)); }
   check('the arranger: the bar before a louder section is tremolo', build.length && build.every((e) => e.art === 'trem'), build.slice(0, 3));
@@ -58,6 +61,17 @@ const ons = (s) => { const a = A.arrange(s, {}); return { a, k: a.events.filter(
 { const s = song('pad', 'strings', 'disco'); s.tempo = 120; const { a, k } = ons(s);
   const ch = k.filter((e) => e.t >= 4 * a.barSec - 0.1), sp = ch.filter((e) => e.art === 'spic');
   check('the arranger: a loud, quick, straight pad (disco) adds spiccato octaves on its top line, eighths', sp.length >= 4 * 8 * 2 * 0.9 && ch.some((e) => e.art === 'sus'), [sp.length, ch.length]); }
+{ const { a, k } = ons(song('pad'));
+  const lv = (from, to) => new Set(k.filter((e) => e.t >= from && e.t < to).map((e) => e.lv));
+  const q = lv(0, 3 * a.barSec - 0.1), l = lv(4 * a.barSec, 8 * a.barSec);
+  check('the arranger: the bow\'s dynamic is the section\'s (one recorded dynamic per section, soft when quiet)', q.size === 1 && l.size === 1 && [...q][0] < 0.576 && [...l][0] > 0.576, [[...q], [...l]]);
+  const s2 = song('pad', 'strings', 'folk'); s2.band.gtr.voice = 'acoustic'; const r2 = ons(s2);
+  check('the arranger: under an acoustic guitar the section is set back by level (g), not a softer bow', r2.k.every((e) => e.g === 0.42), r2.k.slice(0, 2)); }
+{ const s = song('pad', 'strings', 'disco'); s.tempo = 120; const ev = A.arrange(s, {}).events.filter((e) => e.inst === 'keys');
+  const offs = ev.filter((e) => e.k === 'off'), sp = ev.filter((e) => e.k === 'on' && e.art === 'spic');
+  check('the arranger: a spiccato note\'s off names its bowing (the engine keeps it apart from the same pitch held underneath)', sp.length && offs.filter((e) => e.art === 'spic').length === sp.length, [sp.length, offs.filter((e) => e.art === 'spic').length]); }
+{ const m2 = JSON.parse(fs.readFileSync(mapP, 'utf8'));
+  check('the set: every long note speaks within 0.3 s', m2.zones.filter((z) => z.sk != null).every((z) => z.sk <= 0.3 * m2.sr), 0); }
 { const { k } = ons(song('pulse'));
   check('the arranger: a pulse is spiccato', k.length && k.every((e) => e.art === 'spic'), k.slice(0, 3)); }
 { const { k } = ons(song('ballad'));

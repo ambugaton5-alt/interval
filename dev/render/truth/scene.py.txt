@@ -89,9 +89,13 @@ LK = np.array([-0.45, -0.55, 0.70]); LK /= np.linalg.norm(LK)   # the window, im
 WIN_D, WIN_HALF = 2000.0, 687.0                                  # 0.33 rad half-width
 LAMP_NECK = [1.0, 0.52, 0.2]                                     # a sounding card's lamp (linear)
 NIGHT_LAMP = [1.0, 0.940, 0.843]                                 # folio.css night stop 255,248,236, linear
-NIGHT_POS, NIGHT_Z, NIGHT_R, NIGHT_AMB = (0.24, 0.16), 300.0, 25.0, 0.15
+NIGHT_POS, NIGHT_Z, NIGHT_R, NIGHT_AMB = (0.24, 0.16), 150.0, 70.0, 0.15   # night shadows v3 (6 Dec): lower and broad, as the app (was 300, 25)
 LAMP_MODEL = os.environ.get("R0_LAMP", "lantern")   # lantern: the light inside the closed card; open: a bare bulb under the lifted card
 BULB_R = 1.5            # open: the bulb's radius, css px, halfway between the paper and the card
+# photoreal plan step 2, the bulb setting (Chris picks): close (the bulb just under the card: more of its colour bounces
+# down), shade (the open bulb in a skirt of the card's own stock: coloured light near the card, white straight below),
+# frost (a broad frosted bulb, flattened to fit the gap: the same light with softer edges)
+CLOSE_AT, SKIRT_IN, SKIRT_TO, FROST_R = 0.78, 0.72, 0.25, 0.55   # close: centre height / lift; shade: skirt radius / card, its hem / lift; frost: radius / card
 MARGIN = 32             # css px of paper round the crop (shadows and pools from outside it)
 
 geo = json.load(open(os.path.join(CASE, "geo.json")))
@@ -255,10 +259,31 @@ if __name__ == "__main__":
     sc, _ = build(0); render(room(sc), "ref0")
     if geo["kind"] == "card":
         sc, lamp = build(1); render(room(dict(sc)), "ref1_base")
-        if LAMP_MODEL == "open":   # a bare bulb under the lifted card: the paper sees it directly, the card's underside bounces its colour down
+        if LAMP_MODEL in ("open", "close", "shade", "frost"):   # a bulb under the lifted card: the paper sees it directly, the card's underside bounces its colour down
             cz = [k for k in geo["cards"] if k["target"]][0]; ctr = np.array(cz["outline"]).mean(0)
-            sc["lamp_bulb"] = {"type": "sphere", "center": [float(ctr[0]), float(ctr[1]), geo["lift_units"] / (13.0 / float(np.median([k["w"] / 2 for k in geo["cards"] if k["type"] == 1] or [15.0]))) / 2],
-                               "radius": BULB_R, "emitter": {"type": "area", "radiance": {"type": "rgb", "value": LAMP_NECK}}}
+            lift = geo["lift_units"] / (13.0 / float(np.median([k["w"] / 2 for k in geo["cards"] if k["type"] == 1] or [15.0])))
+            rc = cz["w"] / 2 * cz.get("swell", 1.0)
+            em = {"type": "area", "radiance": {"type": "rgb", "value": LAMP_NECK}}
+            if LAMP_MODEL == "frost":
+                rz = max(0.2, lift * 0.3)
+                # a flattened sphere (Mitsuba's own sphere takes no uneven scale): a mesh, normals out
+                V, F, nu, nv = [], [], 24, 12
+                for j in range(nv + 1):
+                    th = math.pi * j / nv
+                    for i in range(nu): ph = 2 * math.pi * i / nu; V.append([float(ctr[0]) + FROST_R * rc * math.sin(th) * math.cos(ph), float(ctr[1]) + FROST_R * rc * math.sin(th) * math.sin(ph), lift / 2 + rz * math.cos(th)])
+                for j in range(nv):
+                    for i in range(nu):
+                        a, b, c2, d2 = j * nu + i, j * nu + (i + 1) % nu, (j + 1) * nu + i, (j + 1) * nu + (i + 1) % nu
+                        F += [[a, c2, b], [b, c2, d2]]
+                sc["lamp_bulb"] = {"type": "ply", "filename": ply("frost", V, [[0, 0]] * len(V), F), "emitter": em}
+            else:
+                r = min(BULB_R, lift * 0.2) if LAMP_MODEL == "close" else BULB_R
+                z = lift * CLOSE_AT if LAMP_MODEL == "close" else lift / 2
+                sc["lamp_bulb"] = {"type": "sphere", "center": [float(ctr[0]), float(ctr[1]), z], "radius": r, "emitter": em}
+            if LAMP_MODEL == "shade":   # an open tube of the card's stock round the bulb, from the card's underside to its hem
+                f = lin(np.array(cz["fill"] or [128, 128, 128]) / 255)
+                sc["lamp_skirt"] = {"type": "cylinder", "p0": [float(ctr[0]), float(ctr[1]), lift * SKIRT_TO], "p1": [float(ctr[0]), float(ctr[1]), lift - 0.02],
+                                    "radius": SKIRT_IN * rc, "bsdf": thin(f)}
         else:
             for k2, f in lamp.items():
                 sc["lamp_" + k2] = {"type": "ply", "filename": f, "face_normals": True, "emitter": {"type": "area", "radiance": {"type": "rgb", "value": LAMP_NECK}}}

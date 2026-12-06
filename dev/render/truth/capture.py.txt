@@ -91,7 +91,8 @@ GEO = r"""([x0, y0, S]) => {
   return { cards: out, board: cs.getPropertyValue('--udf-board').trim(), iv: [document.querySelector('.iv').clientWidth, document.querySelector('.iv').clientHeight] };
 }"""
 
-# Flat layers: the cards' own paints, no light, no grain; canvases hidden so the SVG ink shows unprinted.
+# Flat layers: the cards' own paints, no light, no grain; canvases hidden so the SVG ink shows unprinted. Since lit cards v1
+# (photoreal step 1) a lit neck hides its SVG cards' paint (folio.css `fo-lit`, a filter): the marks layer shows it again.
 FLATTEN = r"""() => {
   const flat = (v) => { const m = v && v.match(/(rgba?|color)\([^)]*\)\s*$/); return m ? m[0] : null; };
   for (const b of document.querySelectorAll('.udf-board')) b.classList.remove('fw-printed', 'ivl-lit');
@@ -113,7 +114,7 @@ FLATTEN = r"""() => {
 }"""
 LAYER = {
     "ink": "html,body{background:transparent!important}*{visibility:hidden!important}svg.udf-neck,svg.udf-neck *{visibility:visible!important}svg.udf-neck .udf-n,svg.udf-neck .udf-n *{visibility:hidden!important}canvas{display:none!important}",
-    "marks": "html,body{background:transparent!important}*{visibility:hidden!important}.udf-n,.udf-n *{visibility:visible!important}.udf-n-pulse{display:none!important}canvas{display:none!important}",
+    "marks": "html,body{background:transparent!important}*{visibility:hidden!important}.udf-n,.udf-n *{visibility:visible!important}.udf-n-pulse{display:none!important}canvas{display:none!important}.udf-n *{filter:none!important}",
 }
 
 
