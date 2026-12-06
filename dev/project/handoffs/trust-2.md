@@ -1,16 +1,16 @@
 # Trust 2 handoff: Practice tells the truth (A1), and what comes next (A2, A3)
 
-**Status: interim. A1 implemented and tested on branch `trust-2` as release `2026-12-05.trust-2`; not merged to
-`main` (a merge is a release and waits for Chris). A2 and A3 not started.** Written 5 December 2026.
+**Status: interim. A1 implemented, tested and merged to `main` as release `2026-12-05.trust-2` (section E has the
+deploy check). A2 and A3 not started.** Written 5 December 2026.
 
 ## A. Identity and exact state
 
 | | |
 |---|---|
 | Repository | `github.com/ambugaton5-alt/interval` (private) |
-| Branch | `trust-2`, from `main` at `bb41a42` (release `2026-12-05.folio-8`). First commit: records only (the audit's findings, the plan, ADR-056). Second: A1. |
+| Branch | `trust-2`, rebased onto `main` at `4ee5e84` (release `2026-12-05.desk-2`). First commit: records only (the audit's findings, the plan, ADR-056). Second: A1. Third: polish (the reading's line follows the instrument, the test hook's note answers, the nearest-key test). Merged to `main` at Chris's word (5 Dec: "Polish any loose ends and merge"). |
 | Release label | `2026-12-05.trust-2` (written on the branch; `release.json` matches the built files) |
-| Production | unchanged by this branch |
+| Production | `2026-12-05.trust-2` once deployed (section E) |
 | Build | esbuild 0.25.12; `page.py check` passes |
 | Session limits | a push straight to `main` was refused by the session's safety check; the work is on the branch |
 | Plan | `ROADMAP.md`, "Trust 2 and one of everything"; the audit's PDF is `audit/adversarial-audit-2026-12-05.pdf` |
@@ -42,21 +42,22 @@ a "Written for" line on readings for another instrument, "opened" in the Library
 - Behaviour a player will notice: different questions for the same moment (the random draw now chooses from answerable
   pairs); on a guitar with no capo the hints read as before; a triad position may now have four notes.
 - Arrangements, sound, lighting: untouched.
-- First-load weight: the page grew about 400 bytes (the tuning model's two functions and the reading's line); within the
-  ceilings (`budget_bytes` passes).
+- First-load weight: the page grew 102 bytes over `desk-2` (the tuning model's two functions and one call); the
+  reading's line lives in `lib2.js`, which loads with the Library. A first version in the page put Jam 1 KB over its
+  ceiling; it was moved rather than the ceiling raised. `budget_bytes` passes.
 
 ## E. Verification
 
 | What | Result | Where |
 |---|---|---|
 | `trust2` (new, browser, phone) | Fails on `folio-8` (seven checks, including the audit's "Yes. All 0."); passes on the branch | Session |
-| CI's quick set (23 tests, now with `trust2`) plus `terms`, `library_tabs`, `stand`, `reading_chips`, `practice_home`, `reading_tools` | 29 of 29 pass at the first run | Session |
+| CI's quick set (23 tests, now with `trust2`) plus `terms`, `library_tabs`, `stand`, `reading_chips`, `practice_home`, `reading_tools`, `desktop`, after the rebase onto `desk-2` and the polish | 30 of 30 pass (`budget_bytes` after the line moved to `lib2.js`) | Session |
 | `page.py check`, `facts.py check`, `release.py check` | Pass | Session |
 | A real banjo, a real uke, a screen reader, Chris's phone | **Not done** | — |
 
 ## F. Release and recovery
 
-- To release: Chris says so; merge `trust-2` into `main` after CI passes on the branch. To undo: revert the merge.
+- Released by merging `trust-2` into `main` after CI passed on the branch. To undo: revert its three commits.
 - If a hint reads wrong on some instrument: `hintText` in `practice.js` is one function.
 - If the nearest-key offer is unwelcome: `nearestKey` returns null and the old message comes back.
 

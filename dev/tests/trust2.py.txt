@@ -15,7 +15,8 @@ entry a player uses (the exercise's own address) and then swept through Practice
      the instrument can play it, and a hint that counts from where each string starts;
   7. the words: a reading written for another instrument says so (B11R under a banjo), the Library counts pages
      opened rather than read, the bass Root and fifth names its tuning, the note-names card holds for any tuning, and
-     the dominant's falling note belongs to G7.
+     the dominant's falling note belongs to G7; the line follows the instrument while the reading is open;
+  8. a level with nothing in this key says so and offers the nearest key that has a round, and that key gives one.
 Usage: python3 -I trust2.py.txt <tests dir> <app dir>"""
 import sys, os, json, types
 H = types.ModuleType("harness"); exec(open(os.path.join(sys.argv[1], "harness.py.txt" if os.path.exists(os.path.join(sys.argv[1], "harness.py.txt")) else "harness.py")).read(), H.__dict__)
@@ -159,16 +160,21 @@ with sync_playwright() as p:
         for i in range(8):
             pr = pg.evaluate("(document.querySelector('.iv-pr-prompt')||{}).textContent||''")
             strs.append(pr)
-            nb = pg.query_selector('[data-k^="pr-note-"]')   # any answer will do: the prompts are what is checked
-            if not nb:
+            w = pg.evaluate("IVPR3T.want()")
+            if not w:
                 break
-            nb.click(); pg.wait_for_timeout(150)
+            pg.click(f'[data-k="{w}"]'); pg.wait_for_timeout(150)
+            fb = pg.evaluate("(document.querySelector('.iv-pr-fb')||{}).textContent||''")
+            if not fb.startswith("Yes"):
+                strs.append("NOT RIGHT: " + fb)
             nx = pg.query_selector('[data-k="pr-next"]')
             if not nx:
                 break
             nx.click(); pg.wait_for_timeout(150)
     on5 = [x for x in strs if "String 5" in x]
     check("banjo, Find the note 1: no note marked on the short fifth string", strs and not on5, on5[:3])
+    wrong = [x for x in strs if x.startswith("NOT RIGHT")]
+    check("and the note the test hook names as the answer is graded right", not wrong, wrong[:2])
 
     # 6. the sweep through the generator
     r = pg.evaluate(SWEEP)
@@ -208,10 +214,27 @@ with sync_playwright() as p:
     t = pg.evaluate("(document.querySelector('.iv-article-head')||{}).innerText||''")
     check("B11R (strings 6 and 5) with a banjo in hand says it is written for the guitar", "Written for the guitar" in t and "banjo" in t, t[:300])
     pg.evaluate("window.interval.context.set({instrument:'guitar', tuning:'standard'})"); pg.wait_for_timeout(300)
-    go(pg, "#/library", 1500)   # an open reading is not redrawn when the instrument changes (nor is its body): reopen it
-    go(pg, "#/library/B11R", 3000)
     t = pg.evaluate("(document.querySelector('.iv-article-head')||{}).innerText||''")
-    check("and says nothing of the kind with a guitar", "Written for" not in t, t[:300])
+    check("switch to a guitar with it open: the line goes", "Written for" not in t, t[:300])
+    pg.evaluate("window.interval.context.set({instrument:'ukulele', tuning:'ukuleleHighG'})"); pg.wait_for_timeout(400)
+    t = pg.evaluate("(document.querySelector('.iv-article-head')||{}).innerText||''")
+    check("and a ukulele brings it back, naming the ukulele", "not your ukulele" in t, t[:300])
+
+    # 8. a level with nothing in this key offers the nearest key that has a round, and that key gives one
+    near = pg.evaluate("""() => { const T = window.IVPR3T, base = { instrument: 'ukulele', tuning: 'ukuleleHighG', capo: 2, scale: 'major' };
+      const TON = [[0,0],[1,-1],[1,0],[2,-1],[2,0],[3,0],[3,1],[4,0],[5,-1],[5,0],[6,-1],[6,0]];
+      for (const [letter, acc] of TON) { const R = T.gen('build', 2, Object.assign({ tonic: { letter, acc } }, base), 1, 'scale'); if (R && !R.qs.length) return { letter, acc }; } return null; }""")
+    check("a high-G uke at capo 2 has a key with no Build 2 round (the sweep says 16 of 48 settings)", near is not None, near)
+    if near:
+        pg.evaluate(f"window.interval.context.set({{instrument:'ukulele', tuning:'ukuleleHighG', capo:2, scale:'major', tonic:{{letter:{near['letter']},acc:{near['acc']}}}}})"); pg.wait_for_timeout(300)
+        go(pg, "#/practice/build?level=2&target=scale", 3000)
+        t = pg.evaluate(TEXT)
+        b2 = pg.query_selector('[data-k="x3-near"]')
+        check("it says this key has nothing and names one that has", b2 is not None and "nothing to practise in this key" in t and "It does in" in t, t[:300])
+        if b2:
+            b2.click(); pg.wait_for_timeout(2500)
+            t = pg.evaluate(TEXT)
+            check("and one tap there gives a round", "to the octave" in t and "nothing to practise" not in t, t[:300])
     go(pg, "#/library?tab=lessons", 3000)
     counts = pg.evaluate("[...document.querySelectorAll('.iv-s3-count')].map(e=>e.textContent)")
     check("the Library counts lessons opened, not read", counts and all(c.endswith("opened") for c in counts), counts[:4])

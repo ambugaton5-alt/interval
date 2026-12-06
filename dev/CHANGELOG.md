@@ -29,20 +29,24 @@ they say and when they pass.
 - **No dead end.** A level with no round in this key says so and offers the nearest key round the circle of fifths
   that has one ("Try G major"), or says no key has one on this neck.
 - **Words.** A reading written for another instrument says so under its title ("Written for the guitar: the strings and
-  frets it names are a guitar's, not your banjo's"; B11R). The Library counts pages opened, not read. Bass "Root and
+  frets it names are a guitar's, not your banjo's"; B11R), and the line follows the instrument while the reading is
+  open (`lxForLine`, `lxForSync` in `lib2.js`, the Library's late script, so Jam and the Fretboard do not carry it: the
+  page itself grows 102 bytes, and Jam's first load stays under its ceiling with no raise). The Library counts pages opened, not read. Bass "Root and
   fifth" (bs02) names standard tuning and what Drop D changes. The note-names card: "Whatever it is tuned to, its open
   note comes back at fret 12" (it said E for a uke's string 3, which is C). The dominant-pull fact names G7's falling F
   (a G triad has no F).
 - **Test hooks.** `IVPR3T.gen(id, level, ctx, seed, target)`, `IVPR3T.hint(ctx, s, f)`, `IVPR3T.targets(ctx)`;
-  `makeRound` takes an optional context and seed.
+  `makeRound` takes an optional context and seed. `IVPR3T.want()` names a name-the-note answer (`pr-note-<pc>`; it
+  returned `pr-c-undefined` for them).
 - **Proof.** `trust2` (new, fast tier and CI's quick set): every audit case at its own address (the banjo round with
   the clock frozen at 1796440000000 reproduces "Every E on string 5" and "Yes. All 0." on `folio-8`), then a sweep of
   1,152 contexts (32 tunings, 12 tonics, capo 0, 2, 5) and 44,928 rounds: no empty question, a round in all 1,088
   contexts with a one-string octave, the hint checks, the chord and degree checks, and a ratchet on empty rounds (3,719
   before the position fixes, 1,443 after; ceiling 1,450). Content: only bs02's body changed in `content-text.json`, one
-  term and one fact card. Not driven separately: Today and the Library's links (same `open` and `makeRound`). Not done:
-  a real banjo or uke; an open reading is not redrawn when the instrument changes (as before), so its new line updates
-  when it is reopened.
+  term and one fact card. `trust2` also drives the nearest-key offer (a high-G uke at capo 2: one tap gives a round) and
+  the reading's line through two instrument changes. Rebased onto `desk-2` (`4ee5e84`) before release; decisions
+  renumbered ADR-056 and ADR-057 after that work took 055. Not driven separately: Today and the Library's links (same
+  `open` and `makeRound`). Not done: a real banjo or uke.
 
 ## 5 Dec 2026 · Desktop pass v2, and Folio's night card without the leather
 

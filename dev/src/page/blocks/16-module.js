@@ -12919,16 +12919,7 @@ var qi = {
             ),
             l("h1", { class: "iv-h iv-article-title", id: "iv-article-title" }, t.title),
             l("p", { class: "iv-article-lede" }, t.summary),
-            // trust 2 (F-067): a reading written for one instrument says so when another is in hand (B11R's six-string
-            // directions sat under a banjo header with nothing to say they were a guitar's)
-            (() => {
-              try {
-                const cur = window.IntervalInstruments.current(this.api.context.get());
-                return t.instrument && cur && cur.family !== t.instrument ? l("p", { class: "iv-note iv-article-for" }, `Written for the ${t.instrument}: the strings and frets it names are a ${t.instrument}’s, not your ${cur.instrument.noun}’s.`) : null;
-              } catch (x) {
-                return null;
-              }
-            })(),
+            this.lxForLine ? this.lxForLine(t) : null, // trust 2: lib2.js (a reading drawn first gets it on arrival)
           ),
           c,
           l("div", { class: "iv-prose" }, r),

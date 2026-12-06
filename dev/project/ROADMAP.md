@@ -349,7 +349,7 @@ fretboard-like markers proposed for the drum view (open). Default click: a recor
 Blocked outside the session: the Groove MIDI Dataset (storage.googleapis.com is not reachable; one line in the relay's
 `fetch.txt`, see `make_feel.py.txt`).
 
-### Trust 2 and one of everything (5 Dec 2026) — adopted; A1 done in code on branch `trust-2`, A2 next
+### Trust 2 and one of everything (5 Dec 2026) — adopted; A1 released (`2026-12-05.trust-2`), A2 next
 
 Answers the adversarial audit of 5 December (F-057 to F-076). Chris, 5 Dec: "Yes please" to the plan; its rule is
 ADR-056. **The finding behind the plan:** the expensive failures sit where one feature hands a musical fact to
@@ -370,7 +370,7 @@ and the human check that is left.
 | A4 Small, alongside, S each | F-050 (credit and copy); F-052 (`quality` green: fix the level or the reference); F-054 (seed the sampler); F-068's focus half; F-070 (fingerprint everything a whole rehearsal loads). | Each its own commit and test. |
 | A5 Chris, once | (1) Heavy guitar v3 against v2 by the audit's controlled audition (same notes, tempo, level; dry stem, then the band; then against a short authored reference; note preset, bars, device and the moment it stops sounding real). No more amp or arrangement work before this verdict. (2) F-073, the microphone default. (3) Fresh Jam's start: C–G–Am–F in C at 92, shapes off, or Em–C–G–D in G with fingering. (4) Fresh Fretboard: 0–22 or 0–12. | Answers recorded in `DECISIONS.md`. |
 
-**A1 as built (5 Dec, branch `trust-2`, release `2026-12-05.trust-2`; ADR-057; handoff `handoffs/trust-2.md`).** The
+**A1 as built (5 Dec, release `2026-12-05.trust-2`; ADR-057; handoff `handoffs/trust-2.md`).** The
 rule for where a string starts now lives on the shell's tuning model (`lowFret`, `playable` in `gn`, `blocks/16-module.js`)
 and Practice and `Pt` ask it; the lenses' `theory.js` is still a second owner of the same rule until C1 merges them.
 Practice chooses a note and a string together from pairs that have something to find, measures one string by its own

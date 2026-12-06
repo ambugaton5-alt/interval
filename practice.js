@@ -1112,7 +1112,8 @@ window.IVPR3 = function (h) {
   // ==================================================================================================== out
   // what the tests read (dev/tests/practice_home, part two): the answer in hand, the level's spec, play.js's helpers
   window.IVPR3T = {
-    want: () => { const q = Q(); return q && q.t === 'choose' && q.kp !== 'ch' ? `pr-${q.kp || 'c'}-${String(q.want).replace(/[^a-z0-9]/gi, '')}` : null; },
+    // trust 2: a name-the-note question's keys are pr-note-<pc> (it returned pr-c-undefined for them)
+    want: () => { const q = Q(); return q && q.t === 'choose' && q.notes ? `pr-note-${q.pc}` : q && q.t === 'choose' && q.kp !== 'ch' ? `pr-${q.kp || 'c'}-${String(q.want).replace(/[^a-z0-9]/gi, '')}` : null; },
     spec: () => (S.id ? spec() : null), record: (got, of) => S.id && record(S.id, S.lv, got, of), px: () => place.pxTest,
     // trust 2: a round for any context and seed, the hint for a place, and the build targets on offer (dev/tests/trust2)
     gen: (id, lv, ctx, seed, target) => { const sp = LV[id] && LV[id][lv - 1]; return sp && sp.qc ? makeRound({ id, spec: sp, ctx: Object.assign({}, api.context.get(), ctx), seed, target, custom: null }) : null; },

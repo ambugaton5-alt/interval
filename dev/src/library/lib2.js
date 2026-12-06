@@ -46,6 +46,24 @@ window.IVLX = function (h) {
         }
       }
     });
+    // trust 2: the open reading's "Written for" line follows the instrument in hand (and arrives with this script)
+    this.api.context.subscribe(() => this.lxForSync());
+    requestAnimationFrame(() => this.lxForSync());
+  },
+  // trust 2 (F-067): a reading written for one instrument says so when another is in hand (B11R's six-string directions
+  // sat under a banjo header with nothing to say they were a guitar's). Here, not in the page, so Jam and the
+  // Fretboard do not carry it before their first tap.
+  lxForLine(t) {
+    try {
+      const cur = window.IntervalInstruments.current(this.api.context.get());
+      return t && t.instrument && cur && cur.family !== t.instrument ? l("p", { class: "iv-note iv-article-for" }, `Written for the ${t.instrument}: the strings and frets it names are a ${t.instrument}’s, not your ${cur.instrument.noun}’s.`) : null;
+    } catch (e) { return null; }
+  },
+  lxForSync() {
+    const t = this.current && this.byId && this.byId.get(this.current), h = t && this.view.querySelector(".iv-article-head");
+    if (!h) return;
+    const was = h.querySelector(".iv-article-for"), now = this.lxForLine(t);
+    was ? (now ? was.replaceWith(now) : was.remove()) : now && h.appendChild(now);
   }, lxSlug(t) {
     return String(t || "more").toLowerCase().split(/[^a-z]/)[0] || "more";
   }, parentId(r) {
