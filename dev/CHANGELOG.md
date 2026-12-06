@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
-## 6 Dec 2026 · Fret markers v2 and card stock v2 (Folio, branch `jam-legible`)
+## 6 Dec 2026 · Fret markers v2 and card stock v2 (Folio, release `2026-12-06.r-12`)
 
 Chris, by night at the top of the neck: "The marker material looks lower quality as it receeds into the light falloff.
 The new fret markers don't look anything like realistic ink, and read too much like a note marker now."
