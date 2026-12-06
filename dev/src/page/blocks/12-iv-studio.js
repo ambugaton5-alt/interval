@@ -467,13 +467,19 @@
       h('p', { class: 'ivst-muted' }, 'A style sets the grooves, bass lines and guitar parts. Your chords and sections stay as they are.')));
   }
   const SWING_NAMES = [[0, 'Straight'], [0.24, 'Light'], [0.48, 'Medium'], [0.72, 'Heavy'], [1, 'Triplet']];
+  /** rhythm slice 1: with Settings › Rhythm on, Natural and Loose are real drummers where the style has one measured
+   *  (feel.json, through the score); without the switch the three keep their old meaning. */
+  const timingOpts = (song) => {
+    const R = window.IntervalRhythm, G = window.IntervalGroove, m = R && R.on ? (G && G.feelFor && (song.meter || '4/4') === '4/4' && G.feelFor(song.style) ? 1 : 2) : 0;
+    return [['tight', 'Tight', 'On the grid, for practice'], ['natural', 'Natural', ['Small human drift', 'A real drummer\u2019s timing, measured', 'Steady: no measured drummer for this style'][m]], ['loose', 'Loose', ['Laid back, more push and pull', 'The style\u2019s most laid-back drummer', 'Steady, a little looser'][m]]];
+  };
   function openTiming(jam) {
     const body = () => {
       const song = songOf(jam), st = B().STYLES[song.style] || B().STYLES.pop;
       const sw = song.swing ?? st.swing ?? 0;
       const swName = SWING_NAMES.reduce((a, x) => (Math.abs(x[0] - sw) < Math.abs(a[0] - sw) ? x : a))[1];
       return h('div', null,
-        h('div', { class: 'ivst-opts' }, [['tight', 'Tight', 'On the grid, for practice'], ['natural', 'Natural', 'Small human drift'], ['loose', 'Loose', 'Laid back, more push and pull']].map(([k, n, dsc]) =>
+        h('div', { class: 'ivst-opts' }, timingOpts(song).map(([k, n, dsc]) =>
           h('button', { type: 'button', class: 'ivst-opt', 'aria-pressed': (song.feel || 'natural') === k ? 'true' : 'false', onclick: () => { commit(jam, (s) => (s.feel = k), `${n} timing`); refresh(); } }, h('b', null, n), h('span', null, dsc)))),
         h('p', { class: 'ivst-muted' }, st.sub === 4 ? `Swing: ${swName.toLowerCase()}. ` : 'This style swings in triplets. ',
           st.sub === 4 ? h('button', { type: 'button', class: 'ivst-link', onclick: () => { d.close(); jam.openTray && jam.openTray('drums'); } }, 'Change it in Drums') : null));
