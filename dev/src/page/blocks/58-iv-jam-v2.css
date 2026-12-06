@@ -82,7 +82,7 @@
   & .iv-jam-bar[data-fn] button::before { content: ""; position: absolute; inset: 5px auto 5px 4px; width: 4px; border-radius: 2px; background: oklch(from var(--fn) .64 calc(c * 2.6 + .05) h); pointer-events: none; }
   & .iv-jam-bar button::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgb(255 255 255 / .14), rgb(255 255 255 / 0) 46%); opacity: 1; transition: opacity .25s ease, background .25s ease; }
   & .iv-jam-bar.is-now button::after { background: radial-gradient(140% 110% at 50% -12%, oklch(from var(--fn, var(--c-raised, var(--iv-raised))) .97 calc(c * 2 + .03) h / .62), rgb(255 255 255 / 0) 68%); }
-  & .iv-jam-bar.is-now[data-fn] button::before { inset: 3px auto 3px 3px; width: 5px; box-shadow: 0 0 10px oklch(from var(--fn) .75 calc(c * 2.6 + .05) h / .7); }
+  & .iv-jam-bar.is-now[data-fn] button::before { inset: 3px auto 3px 3px; width: 5px; box-shadow: 0 0 0 1.5px oklch(from var(--fn) .75 calc(c * 2.6 + .05) h / .7); } /* a crisp ring, not a halo: only the lit layer emits (glow lint) */
   & .iv-jam-sym { font-size: var(--iv-t-l); line-height: 1.05; white-space: nowrap; }
   & .iv-jam-bar.is-half .iv-jam-sym { font-size: var(--iv-t-m); }
   /* a card too narrow for numeral and word on one line keeps the numeral; its band and tint still say the function,
