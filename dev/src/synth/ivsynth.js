@@ -814,7 +814,10 @@ function compile(src) {
     P.lvNow = Float32Array.from(P.lv);
     P.clickLv = src.click ?? 1;
     P.contacts = P.clickLv >= 0.5;
-    P.aenv = src.aenv || [0.0006, 0.1, 1, 0.006];
+    P.aenv = src.aenv || [0.0006, 0.1, 1, 0.012];
+    // every key of a manual can sound at once: a held chord, its left hand and a glissandus over it must not steal
+    // each other's voices (Chris, 6 Dec: "some clipped notes")
+    P.poly = src.poly || 16;
     P.free = true;
     P.char = 0; // the wheels are geared to one motor: no key is ever out of tune with another
   }
@@ -1373,11 +1376,12 @@ const PRESETS = {
     fx: { delay: { div: '1/8.', fb: 0.38, mix: 0.22, dark: 3000 }, phaser: 0.2, phRate: 0.08 } },
   c_tri: { name: 'Chip triangle', role: 'chip', eras: ['chiptune'], eng: 'chip', chip: { w: 'tri' }, aenv: [0.001, 0.2, 1, 0.03], mono: true, velAmp: 0 },
 };
+// The tonewheel organs sit 1.5 dB over their reference (Chris, 6 Dec, organ v2's clips: "a little too low in the mix").
 // Each preset's level (dB), set so its role's reference phrase (a bass line, four chords, a melody, an arpeggio)
 // measures -18 LUFS: switching sounds keeps the part's place in the mix (re-measure with synth_render.mjs + loud.py).
 const LEVELS = {
   b_round: -8.0, b_acid: -7.1, b_808: -9.8, b_fm: -9.2, b_pulse: -5.8, b_outrun: -4.4, b_reese: -10.4, b_house: -4.1, b_organ: 0.9, b_sub: -10.6,
-  b_chip: -6.2, o_jazz: -13.8, o_gospel: -15.0, o_rock: -14.9, o_soft: -15.2, o_bubble: -15.1, o_combo: -26.1, p_warm: -9.4, p_strings: -19.7, p_phase:
+  b_chip: -6.2, o_jazz: -12.3, o_gospel: -13.5, o_rock: -13.4, o_soft: -13.7, o_bubble: -13.6, o_combo: -26.1, p_warm: -9.4, p_strings: -19.7, p_phase:
   -17.6, p_air: -16.9, p_dark: -11.5, p_glass: -15.8, p_choir: -17.4, k_fmep: -9.7, k_bell: -10.5, k_mallet: -4.5, k_poly: -14.2, k_brass: -20.5,
   k_stab: 1.2, k_super: -12.1, k_future: -15.5, k_pluck: -6.0, k_dusty: -7.3, l_saw: -12.8, l_square: -19.1, l_sine: -15.7, l_hoover: -9.3, l_super:
   -6.8, l_chip: -11.5, l_chip12: -9.4, c_wave: -8.4, c_square: -10.3, a_pulse: -6.9, a_trance: -1.2, a_bell: -9.7, a_glass: -11.9, k_clav: -7.6,

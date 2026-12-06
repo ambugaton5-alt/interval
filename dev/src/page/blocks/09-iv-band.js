@@ -1836,7 +1836,9 @@ const ORGANIST = {
   o_soft: { reg: ['0066', '0086', '0088', '608800400'], perc: 0, fast: 9, smear: 0, gliss: 0 },
   o_bubble: { reg: ['6088', '6088', '6088', '6088'], perc: 0, fast: 9, smear: 0, gliss: 0, ex: -0.12 },
 };
-const ORG_EXPR = [0.62, 0.62, 0.72, 0.8, 0.88, 0.95];
+// the pedal per energy; 0.8 is each preset's calibrated level. Quiet sections sit only a little under it (Chris, 6 Dec:
+// the organ "a little too low in the mix" in a few clips at the first setting, 0.62 to 0.72).
+const ORG_EXPR = [0.74, 0.74, 0.8, 0.84, 0.9, 0.96];
 const orgReg = (O, e) => { const i = e <= 2 ? 0 : e - 2; return { bars: Array.from(O.reg[i].padEnd(9, '0'), Number), perc: O.perc >> i & 1 ? { h: 3, fast: true } : null }; };
 /**
  * Arrange a song.
