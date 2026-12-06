@@ -112,7 +112,12 @@ CEILING = 1_850_000   # 30 Nov 2026: lab.js and sliderule.js on demand (Library 
 # asks for it). The feel layer, its maps and its words live in groove.js and feel.json, fetched only with the switch on.
 # Trimmed first (the plan's gate: under 2 KB). Measured: Fretboard 2,113,559, Library 1,883,128, Jam 1,849,984. The
 # Fretboard and Library ceilings rise 1 KB, once: 2.114 and 1.884 MB; Jam's stays (ADR-062). About 47 KB owed to O-007.
-CEILINGS = {"#/fretboard": 2_114_000, "#/library": 1_884_000, "#/jam": 1_850_000}
+# bass rigs v1 (5 Dec 2026): the engine's bass rig (the class, 2.0 KB minified) and the band's choice of rig add 2,540
+# bytes to the page (1,394,478 -> 1,397,018) on every entry point; the rigs themselves are data (bassrigs.json, 5.3 KB)
+# fetched with the turns at the first play. The engine runs in the audio thread from the page's own text, so the class
+# cannot load late. Measured: Fretboard 2,115,710, Library 1,885,962, Jam 1,852,135. Every ceiling rises 3 KB, once:
+# 2.117, 1.887, 1.853 MB (ADR-067). About 50 KB owed to O-007.
+CEILINGS = {"#/fretboard": 2_117_000, "#/library": 1_887_000, "#/jam": 1_853_000}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)

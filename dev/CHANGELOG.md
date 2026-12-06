@@ -2,6 +2,25 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · Bass rigs v1: a rig per style, and the bass 2 dB lower in the mix (branch `bass-v1`)
+
+Chris: "work on the bass guitar's sophistication. Go through the same process of researching how the top amp sim
+effects chains work for each specific genre, and apply them to the bass guitar tones throughout the app. It's also
+a little too loud in the mix right now." Research and figures: `dev/project/research/bass-tone.md`.
+
+- **The engine** (`BassRig`, block 08): input high-pass and compressor, tube warmth, a Linkwitz-Riley split with the
+  low band on its own compressor and the top through a pre-EQ, a 2x-oversampled drive and a cabinet's roll-off, then
+  a graphic EQ, a low-pass and a DC blocker. A synth bass is untouched.
+- **The rigs** (`bassrigs.json`, ADR-066): modern, djent, thrash, death, doom, classic, punk, prog, motown, funk,
+  reggae, jazz, pop, blues, latin; which style plays which is the file's `for`. Fitted on the bench
+  (`dev/tools/bass/`: prep, render, feat, fit, rigs, write_rigs): metal's mud -2.1 dB and clank +2.5 with a steadier
+  bottom, funk's snap +5.8 and box -2.7, reggae's attack -6, Motown's top -3.5, the upright within 1.2 dB of before.
+- **Levels**: each rig as loud as the old chain on its styles, then every bass guitar 2 dB lower (`mix`); against the
+  whole band (bench, no room) that is 1.3 to 1.9 LU further down.
+- **Page**: +2,540 bytes; ceilings +3 KB once (ADR-067).
+- Proven: `bass_rigs` (new: the map for all 53 styles, the data's bounds, each rig's level, the tone moves, no NaN,
+  DC or clipping), the fast tier. Bass-alone clips sent 5 Dec, each pair at -20 LUFS. **Unheard.**
+
 ## 5 Dec 2026 · Rhythm slice 1 closed: each style's default follows Chris's ear (release `2026-12-05.rhythm-s1`)
 
 Chris: the plan "Interval Rhythm Engine — Slice 3 Plan", "Let's implement this" (its recommended answers taken: shared
