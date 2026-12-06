@@ -1962,7 +1962,10 @@ class BandProcessor extends BaseProcessor {
         break;
       }
       case 'keys': {
-        if (e.k === 'rot') { if (this.sy) this.sy.keys.setRotary(!!e.fast); break; }
+        // the organist: the rotary's speed (or its brake), drawbar registration, the expression pedal
+        if (e.k === 'rot') { if (this.sy) this.sy.keys.setRotary(e.fast === 'stop' ? 'stop' : !!e.fast); break; }
+        if (e.k === 'reg') { if (this.sy && this.sy.keys.setReg) this.sy.keys.setReg(e.bars, e.perc); break; }
+        if (e.k === 'expr') { if (this.sy && this.sy.keys.setExpr) this.sy.keys.setExpr(e.v, e.sec); break; }
         if (e.k === 'on') {
           const old = this.keysNotes.get(e.n);
           if (old && old.active && old !== SY_NOTE) old.release(30);

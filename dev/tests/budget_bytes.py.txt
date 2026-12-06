@@ -135,7 +135,12 @@ CEILING = 1_850_000   # 30 Nov 2026: lab.js and sliderule.js on demand (Library 
 # trust 2 A2, merged onto release bass-1 (6 Dec 2026): the one chart cost the page about 1 KB; deleting the browser's
 # dead copies of compose's layering (ivOverlay, ivChecks, ivPass135) paid it back with 1.7 KB over. Measured: Fretboard
 # 2,104,310, Library 1,874,562, Jam 1,840,735. Each ceiling comes down 1 KB (they only move down: the roadmap's C4).
-CEILINGS = {"#/fretboard": 2_108_000, "#/library": 1_878_000, "#/jam": 1_844_000}
+# organ v2 (6 Dec 2026, branch organ-v2): the organist (registrations, the rotary ahead of a section, the pedal,
+# glissandi, smears, the reggae bubble; blocks/09) and the engine's three organ messages (blocks/08) add 2,962 bytes to
+# the page (1,388,192 -> 1,391,154) on every entry point; the organ itself is in synth.js, which loads late. Measured on
+# cfedfff + organ v2: Jam 1,846 KB. Every ceiling rises 3 KB, once (ADR-076), owed back with the catalogue's move out of
+# the engine (L0b, ADR-072): 2.111, 1.881, 1.847 MB.
+CEILINGS = {"#/fretboard": 2_111_000, "#/library": 1_881_000, "#/jam": 1_847_000}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)

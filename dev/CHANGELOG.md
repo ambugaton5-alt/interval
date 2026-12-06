@@ -2,6 +2,19 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · Organ v2: a tonewheel organ and an organist (branch `organ-v2`, not released)
+
+Chris: the other instruments must match the drums and guitar "or it shouldn't be there", the organ first; then
+"continue implementing, while continuing to advance and hone the musical brain's sophistication". The synth's organ is
+rebuilt as a model of a B-3 (shared tempered wheels joined in phase, foldback, leakage, a key click from nine bouncing
+contacts, percussion that cuts the 1', scanner chorus, expression pedal, tube preamp) with a new Leslie (horn and drum
+with their own inertia, doppler, a turning beam, two horn microphones and one drum microphone, a brake). The arranger
+plays the organist: registrations by energy, the rotary up a beat ahead of a loud section and down on a calm one's
+downbeat, the pedal's crescendos, glissandi and grace smears in gospel and rock, and the reggae bubble as a new keys
+part. Every organ preset keeps its loudness (re-measured). Page +2,962 bytes; ceilings +3 KB once (ADR-076). Proven by
+the new `organ` test and the band tests; listening page for Chris: https://claude.ai/artifact/R2KVgx3hFV5RWZakjEoFfR.
+Handoff: `dev/project/handoffs/organ.md`.
+
 ## 6 Dec 2026 · Jam: the track is a bar you can see; the chords chip says whose chords; the chip keeps Jam's tempo (release `2026-12-06.jam-head-1`)
 
 Chris, on his phone: "I keep trying to change the track with the chord progression drop down, and it took me a while
