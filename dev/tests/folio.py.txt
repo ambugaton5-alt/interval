@@ -14,7 +14,9 @@ Checks (phone, day unless said):
     the paper away from the light (looked for from the card's edge out to 34 px, since a lifted card's shadow lands
     far from it under the low night lamp), darker than the paper toward the light; the same moment with the switch
     off has none, because Fieldwork drops a card's shadow while it is in the air;
-  - on: when the cards have landed nothing is left moving and the lit layer asks for no more frames.
+  - on: when the cards have landed nothing is left moving and the lit layer asks for no more frames;
+  - film light (Jam by night): a sounding cream card casts light round it, the pool ends within 24 px, its light is a
+    lamp's white rather than a candle's amber, and on a 3x screen the lit layer is drawn at 3x.
 """
 import re, sys, json, importlib.util
 spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
@@ -244,6 +246,47 @@ with sync_playwright() as p:
     r = m["w"] * (L0.shape[0] / 48) / 2
     band = lambda L: float(np.median([L[int(round(L.shape[0] / 2 + math.sin(t) * rr)), int(round(L.shape[1] / 2 + math.cos(t) * rr))] for t in np.linspace(0, 2 * math.pi, 64, endpoint=False) for rr in np.linspace(0.80 * r, 0.92 * r, 4)]))
     ok(f"Fieldwork by day: the band inside a sounding scale note's rim is {round(_cr(band(L0), band(L1)), 2)}:1, so the check above can fail", _cr(band(L0), band(L1)) < 3.0, [band(L0), band(L1)])
+    b.close()
+# ---- film light v1: a sounding card's light is cast, not a haze. Chris, 5 Dec, on Jam by night: "too hazy looking, and
+# slightly too warm can you make it look like real light cast, exposed on high quality film?"; then "Are you able to fix
+# the interface's aliasing while you're at it? High fidelity photorealism is the goal". Measured on bare paper only (no
+# card, no string or fret): the light a sounding cream card adds 6 px past its cut, and 24 px past it, against the paper.
+SOUND = """(sel)=>{ const b=[...document.querySelectorAll('.udf-board')].find(b=>b.getBoundingClientRect().width>200), s=b.querySelector('.udf-scroller').getBoundingClientRect();
+  const vis=[...b.querySelectorAll('.udf-n[data-id]')].filter(g=>{const r=g.getBoundingClientRect(); return r.left>s.left+40&&r.right<Math.min(s.right,innerWidth)-40&&r.top>s.top+30&&r.bottom<s.bottom-30});
+  const g=vis.find(g=>g.matches(sel)); if(!g) return null; window.__g=g; const all=[...b.querySelectorAll('.udf-n[data-id]')].map(e=>{const r=e.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2, Math.max(r.width,r.height)/2]});
+  const r=g.querySelector('.udf-n-shape').getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2, r:Math.max(r.width,r.height)/2, all}; }"""
+with sync_playwright() as p:
+    import io, math, numpy as np
+    from PIL import Image
+    lin = lambda a: np.where(a / 255 <= 0.04045, a / 255 / 12.92, ((a / 255 + 0.055) / 1.055) ** 2.4)
+    b, page, log, errs = run(p, True, "dark", "#/jam", FREEZE)
+    T0 = page.evaluate("window.__real()"); page.evaluate(f"window.__freeze({T0})"); page.wait_for_timeout(300)
+    m = page.evaluate(SOUND, ".udf-n.k-note[data-id]:not(.k-tonic):not(.is-dim):not(.k-ghost):not(.s-hex)")
+    ok("film light: a cream card to sound", bool(m), m)
+    if m:
+        R = m["r"] + 30; clip = {"x": m["x"] - R, "y": m["y"] - R, "width": 2 * R, "height": 2 * R}
+        grab = lambda: lin(np.asarray(Image.open(io.BytesIO(page.screenshot(clip=clip))).convert("RGB"), np.float64))
+        A0 = grab(); page.evaluate("()=>window.__g.classList.add('is-sounding')"); page.wait_for_timeout(900)
+        page.evaluate(f"window.__freeze({T0}+180)"); page.evaluate("window.IntervalLit.rebuild()"); page.wait_for_timeout(1000); A1 = grab()
+        k = A0.shape[0] / (2 * R); yy, xx = np.mgrid[0:A0.shape[0], 0:A0.shape[1]] / k
+        Y0 = (A0 * [.2126, .7152, .0722]).sum(2); med = float(np.median(Y0)); bare = np.abs(Y0 - med) < 0.5 * med
+        for (cx, cy, cr) in m["all"]: bare &= np.hypot(xx - (cx - m["x"] + R), yy - (cy - m["y"] + R)) > cr + 1.5
+        rr = np.hypot(xx - R, yy - R) - m["r"]; D = A1 - A0
+        at = lambda e: D[bare & (np.abs(rr - e) < 1.2)].mean(0)
+        near, far = at(6), at(24); Yn, Yf = float(near @ [.2126, .7152, .0722]), float(far @ [.2126, .7152, .0722])
+        ok(f"film light: the card casts light round it ({round(Yn / med, 1)} times the paper 6 px past its cut; 3 or more)", Yn >= 3 * med, [Yn, med])
+        ok(f"film light: the pool ends ({round(Yf / med, 2)} times the paper 24 px past the cut; 1.5 or less, was 3.2)", Yf <= 1.5 * med, [Yf, med])
+        ok(f"film light: a lamp's white, not a candle's amber (green over red {round(near[1] / near[0], 2)} in the light 6 px out; 0.74 or more, was 0.69)", near[1] / near[0] >= 0.74, near.tolist())
+    ok("film light: no script error", not errs, errs)
+    b.close()
+    # the lit layer is drawn at the screen's own pixels (up to 3x), so a lit card's edge and label are as fine as the print
+    # beside it; at 2x scaled up to a 3x screen they stepped and blurred
+    b = p.chromium.launch(executable_path=H.CHROME)
+    ctx = b.new_context(viewport={"width": 412, "height": 915}, device_scale_factor=3, is_mobile=True, has_touch=True)
+    ctx.route("**/*", H.router(app, None)); ctx.add_init_script(H.NO_TOUR + "try{localStorage.setItem('interval.folio','on')}catch(e){}")
+    page = ctx.new_page(); page.goto(H.BASE + "index.html#/jam", wait_until="load"); page.wait_for_timeout(4500)
+    dens = page.evaluate("()=>[...document.querySelectorAll('canvas.ivl-under, canvas.ivl-glass')].filter(c=>c.getBoundingClientRect().width>200).map(c=>c.width/c.getBoundingClientRect().width)")
+    ok(f"film light: on a 3x screen the lit layer is drawn at 3x ({dens})", bool(dens) and all(abs(d - 3) < 0.02 for d in dens), dens)
     b.close()
 with sync_playwright() as p:
     # ---- folio-2: a sounding card's lit face is as large as the card, measured again mid-swell

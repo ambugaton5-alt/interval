@@ -72,6 +72,8 @@ uniform float u_live;
 uniform vec4 u_vp;
 uniform float u_expo;
 uniform float u_vnight;
+const float FW = 0.0105;
+const float TOE = 1.5;
 vec3 pageLight(vec2 q){
   if (u_vnight > 0.5) { float t = length((q - u_vp.zw * vec2(0.24, 0.16)) / u_vp.zw / vec2(1.15, 0.75));
     vec3 a = vec3(255., 248., 236.) / 255., b = vec3(241., 232., 218.) / 255., c = vec3(185., 177., 164.) / 255., d = vec3(124., 118., 109.) / 255., e = vec3(95., 91., 85.) / 255.;
@@ -87,7 +89,7 @@ vec3 pageLight(vec2 q){
     `  rad *= mix(u_expo, 0.84, icov);`,
     `  if (u_vp.z > 0.5) col *= pageLight(u_vp.xy + vec2(p.x, u_size.y - p.y));`,
     `float n2 = 0.;
-for (int i = 0; i < 8; i++) n2 += texture2D(u_mask, (pS + 2.2 * vec2(cos(float(i) * .785398), sin(float(i) * .785398))) * u_dpr / u_res).b;
+for (int i = 0; i < 8; i++) n2 += texture2D(u_mask, (pS + 1.5 * vec2(cos(float(i) * .785398), sin(float(i) * .785398))) * u_dpr / u_res).b;
 float br = clamp(u_K.y * exp(-rd / 2.9) - cut, 0., 1.) * step(sdA, 0.), bq = clamp(n2 / 5. - cut, 0., 1.) * step(sdA, 0.);
 vec3 em = vec3(1., .25, .03), go = vec3(1., .6, .15);
 seen *= mix(vec3(1.), vec3(1., .72, .4), ring * (1. - lab));
@@ -95,8 +97,24 @@ body += (mix(em, go, br) * br * (.45 + .7 * br) + mix(em, go, bq) * bq * (.22 + 
     // ink texture v1 (//@F7): printed ink is density, not a cut-out. A solid stays solid; its edge wanders a hair along the
     // sheet (half-pixel cells), its body is mottled by a few percent where the film is thinner, and it thins on the fibres.
     `float ie = ik.a * (1. - ik.a) * 4.;
-icov = clamp(icov + ie * .32 * (vnoise(p * 1.9 + 3.7) - .5) - ik.a * (.07 * (vnoise(rot(1.1) * p * .45) - .5) + .06 * fib), 0., 1.);`
+icov = clamp(icov + ie * .32 * (vnoise(p * 1.9 + 3.7) - .5) - ik.a * (.07 * (vnoise(rot(1.1) * p * .45) - .5) + .06 * fib), 0., 1.);`,
+    // film light v1 (//@F8, //@F9, //@F10). Chris, 5 Dec: "too hazy looking, and slightly too warm ... make it look like
+    // real light cast, exposed on high quality film". F8: beside a card the paper is lit by the card's own wall, a low
+    // source as long as the card is round, so the pool falls off as one over the distance squared from the cut and the
+    // tooth rakes in its light; the lamp hung over the card's middle lit a wide soft wash. The light rises over the
+    // first device pixel past the cut, so the card's anti-aliased edge never shows a hard step under it.
+    `if (ty < 2.5) { float hw = TH + .5 * L.w; l = normalize(vec3(-q / max(length(q), 1e-3) * sd, hw));
+  direct = on * phi * vis * FW * hw / (sd * sd + hw * hw) * max(dot(nl, l), 0.) / max(l.z, .05) * mix(.62, 1., u_night) * clamp(sd * u_dpr / u_unit, 0., 1.); }`,
+    // F9: bare stock's sheen is weak and broken by its tooth (the warm veil was mostly the paper's gloss), and film has a
+    // toe: light much fainter than the night sheet's own exposure barely registers, so a pool ends instead of fogging
+    `glowS *= mix(.3, 1., ifilm);
+float yg = dot(alb * glowD + glowS, vec3(.2126, .7152, .0722)), tf = yg / (yg + TOE * u_vnight * dot(rad, vec3(.2126, .7152, .0722)) + 1e-6);
+glowD *= tf; glowS *= tf;`,
+    // F10: the lamp under a card, a little cooler: a halogen's white on tungsten film, not a candle's amber
+    `lampC = mix(vec3(1., .8, .55), mix(vec3(1., .82, .64), vec3(1., .56, .27), neutral), u_night);`
   ],
+  lamp: [1, 0.52, 0.2], // film light v1: the neck's lamp (was #EDA04F's linear 1, .416, .092)
+  W: [[1, 0.8, 0.55], [1, 0.62, 0.3]], // the lamp's colour through a card's dye, day and night (was 1 .77 .48, 1 .58 .21)
   // folio live light v1: draw this frame's cards into the surface's sun and field textures. `cards` is ten floats a
   // card: x, y (css px), shape, scale, height (board units), opacity
   live(gl, P, tex, setp, s, cards, n) {

@@ -53,6 +53,54 @@ honest turns up (nothing did); Natural the default for every style he approves; 
 - **Slice 2's mock:** `dev/design/mocks/drum_view.py.txt`: the box grid beside the staff on the real lit paper, day and
   night, stills and a recording. Nothing in the app changes.
 - Nothing here has been heard.
+## 5 Dec 2026 · Folio: film light, and the lit layer at the screen's own pixels (film-1)
+
+Chris, on Jam by night with notes sounding: "They're not light up properly, they're too hazy looking, and slightly too
+warm can you make it look like real light cast, exposed on high quality film?"; then, mid-pass, "Are you able to fix
+the inteface's aliasing while you're at it? High fidelity photorealism is the goal". Folio only: with the switch off
+every lit pixel is as it was (`lit_same`, 4 routes, both themes, rest, sounding, release).
+
+- **What made the haze, measured on bare paper (no card, no ink) by night:** the light a sounding cream card added was
+  still 4.2 times the paper's own 24 px past its cut. Half of it was the paper's gloss (a broad specular lobe on dark
+  stock, not scaled by its albedo), half a lamp hung over the card's middle with a large soft source.
+- **Cast light (`//@F8`).** Beside a card the paper is lit by the card's wall: a low line source, falling as one over
+  the distance squared from the cut, rising over the first device pixel past it (no hard step under an anti-aliased
+  card edge), raking the tooth from the wall's side.
+- **Toe and sheen (`//@F9`).** Bare stock's sheen is a third of what it was, broken by the tooth (ink and strings keep
+  theirs). By night the added light has a film's toe relative to the sheet's own exposure, so the pool ends. Found on
+  the way: the under layer's `u_night` has been 0 since 29 Nov (its set call sits in a comment); Folio's parts key on
+  `u_vnight`, and the default look is untouched.
+- **A lamp's white (`//@F10`, `FL.lamp`, `FL.W`).** The neck's lamp from `1, .416, .092` to `1, .52, .2` (linear), the
+  light through a dye and the lamp under a plain card by night cooler to match. The root keeps its red.
+- **Aliasing.** On the standard tier a 3x phone drew the lit layer at 2x and scaled it up, so lit edges stepped and lit
+  labels blurred beside the 3x print. With the look on it is drawn at the screen's own pixels, up to 3x (the lighting
+  governor still steps in for a device that cannot keep up). A lit black card's letter blooms 1.5 px, not 2.2.
+- **Paid for** by deleting the mat's dead terms in the under shader (four lines multiplied by zero, and the loop that
+  fed them): the page is no bigger.
+- **Proof:** `folio` gains five checks (light cast 6 px out, pool ends 24 px out, lamp colour, 3x density; the old build
+  fails two of them); `folio`, `budget_bytes`, `marker_states`, `even_light`, `press`, gates pass; with `IV_FOLIO=1`
+  `smoke`, `morph`, `gesture`, `marker_states`, `even_light` pass; `lit_same` PASS against stand-2.
+
+## 5 Dec 2026 · The Stand as home (stand home v1, in preview)
+
+Chris asked for "an expertly and well researched music stand system design as the central hub of the app", saw the
+proposal and the mocks, and said "Yes to all of those". Built behind a switch, off by default (Settings › Home, or
+`?stand=on`); canon in STAND.md, "The Stand as the hub".
+
+- **The Stand is the first of five places and the app opens on it.** The shell takes a fifth place only with the
+  switch on (`ivStandPlace`); an empty address opens the first place, and the mark goes to it. The tab bar holds five.
+- **The page** (`stand.js`, `home`): On the stand (the last thing played, with *Pick up where you left off* in the
+  setup it was played in, and the receipt), Today's set (Practice's three rounds, ticked), the Pencil (a note for next
+  time and how today went), Pinned (with *Pin* what you last had open), Clipped on (tuner, key, tempo with the rhythm
+  engine), This week (time playing, a day at a time, no streaks) and the fact card. Three columns on a desktop.
+- Lately now keeps the setup it was played in. Find no longer holds the Stand while it is home.
+- Removed: four SVG gradients (`fw-g-ink`, `fw-g-root`, `fw-g-a`, `fw-g-b`) put in every page since the desktop
+  pass and painted by nothing (0.7 KB). The Fretboard sits 17 bytes under its ceiling.
+- Folio gives the Stand's tab its own cloth.
+- Proof: `stand_home` (new: off and on, the page, picking up in the key, the pencil, pinning, the week counting
+  play and not looking, Find, the desktop columns; fails on desk-2); `desktop` audits the Stand at 1366 and 1920;
+  `stand`, `store`, `smoke`, `budget_bytes`, `cascade_gate`, `nav_grammar`, `first_view`, `terms`, `folio`;
+  `lit_same` against main.
 ## 5 Dec 2026 · Trust 2, A1: Practice tells the truth (release `2026-12-05.trust-2`)
 
 The adversarial audit of 5 Dec (roadmap F-057 to F-060, F-067, F-047's words; ADR-056, ADR-057). Chris, 5 Dec: "Yes

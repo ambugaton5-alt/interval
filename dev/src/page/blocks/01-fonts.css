@@ -2370,6 +2370,12 @@ body {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
 }
+/* stand home v1: five places in the tab bar when the Stand is home (the rail, from 768 px, is one column) */
+@media (max-width: 767px) {
+  html[data-standhome] .iv-nav {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
 .iv-rail-foot {
   display: none;
 }

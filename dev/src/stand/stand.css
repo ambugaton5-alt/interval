@@ -84,3 +84,65 @@
 
 @media (min-width: 700px) { .iv .iv-st-keys { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (orientation: landscape) and (max-height: 520px) { .iv .iv-st-strip { margin-bottom: 12px; padding-bottom: 14px; } .iv .iv-st-strip > .iv-st-key { min-height: 48px; } }
+
+/* ================================================================ stand home v1 (5 Dec 2026; STAND.md, "The Stand as the hub")
+   One sheet leads (On the stand: raised, the one primary action on it); the rest are laid sheets and keys under the
+   same light. Phone: one column, the sheet, the set and the pencil first. Desktop: three columns, the pins on the
+   left, the sheet in the middle where the eye lands, the clip-ons and the card on the right. */
+.iv .iv-sth { max-width: var(--iv-frame, 1440px); margin: 0 auto; padding: 8px var(--iv-pad, 16px) 40px; box-sizing: border-box; }
+.iv .iv-sth-date { margin: 4px 0 14px; font-size: var(--iv-t-s); color: var(--c-ink-2); }
+.iv .iv-sth-grid { display: flex; flex-direction: column; gap: 26px; }
+.iv .iv-sth-col { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.iv .iv-sth-sec { min-width: 0; }
+.iv .iv-sth-sh { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; margin: 0 0 10px; }
+.iv .iv-sth-sh .iv-h { margin: 0; font-size: var(--iv-t-l); }
+.iv .iv-sth-sh small { font-size: var(--iv-t-s); color: var(--c-ink-2); }
+/* the sheet on the stand: lifted, like a key you press, at the size of a page */
+.iv .iv-sth-now { position: relative; display: grid; gap: 8px; padding: 20px 22px 22px; color: var(--c-ink); background-color: var(--c-raised);
+  border: 0 solid transparent; border-radius: 14px; border-image: var(--cp-bi-key-lift) 76 / 38px / 26px stretch; }
+.iv .iv-sth-now .iv-h { margin: 0; font-size: var(--iv-t-xl); line-height: 1.15; }
+.iv .iv-sth-meta { margin: 0 0 6px; font-size: var(--iv-t-k); color: var(--c-ink-2); }
+.iv .iv-sth-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+/* laid sheets: the set, the pencil, the week */
+.iv .iv-sth-sheet { padding: 8px 16px; color: var(--c-ink); background-color: var(--c-surface); background-image: var(--cp-tooth); background-blend-mode: soft-light;
+  background-size: 240px 240px; border: 0 solid transparent; border-radius: 12px; border-image: var(--cp-bi-card) 56 / 28px / 14px stretch; }
+.iv .iv-sth-set { list-style: none; margin: 0; padding: 0; }
+.iv .iv-sth-set li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; }
+.iv .iv-sth-set li + li { border-top: 1px solid var(--c-rule); }
+.iv .iv-sth-set strong { display: block; font-weight: 600; }
+.iv .iv-sth-set small { display: block; font-size: var(--iv-t-s); color: var(--c-ink-2); }
+.iv .iv-sth-set em { font-style: normal; font-size: var(--iv-t-s); font-weight: 600; color: var(--c-ink-2); }
+.iv .iv-sth-n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: var(--iv-t-s); font-weight: 700; background: var(--c-sunken); color: var(--c-ink-2); }
+.iv .iv-sth-set .is-next .iv-sth-n { background: var(--c-ink); color: var(--c-paper); }
+.iv .iv-sth-set .is-done .iv-sth-n { background: var(--c-ink-2); color: var(--c-paper); }
+.iv .iv-sth-done { margin: 8px 0 4px; font-weight: 600; }
+.iv .iv-sth-sheet .iv-kicker { display: block; margin-top: 8px; }
+.iv .iv-sth-pen { margin: 6px 0 12px; font-family: var(--iv-read, var(--iv-serif)); font-style: italic; font-size: var(--iv-t-l); line-height: 1.4; }
+.iv .iv-sth-pen.is-empty { color: var(--c-ink-2); font-size: var(--iv-t-m); }
+.iv .iv-sth-edit { display: grid; gap: 10px; padding: 8px 0 10px; }
+.iv .iv-sth-ta { box-sizing: border-box; width: 100%; min-height: 84px; padding: 10px 12px; border: 1px solid var(--c-line, var(--c-rule)); border-radius: 10px; background: var(--c-paper);
+  color: var(--c-ink); font: italic var(--iv-t-m) / 1.4 var(--iv-read, var(--iv-serif)); resize: vertical; }
+.iv .iv-sth-how { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0 8px; border-top: 1px solid var(--c-rule); }
+.iv .iv-sth-how > span { flex: 1 0 100%; font-size: var(--iv-t-s); color: var(--c-ink-2); }
+.iv .iv-sth-chip { min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--c-rule); background: transparent; color: var(--c-ink); font: 600 var(--iv-t-s) var(--iv-sans); cursor: pointer; }
+.iv .iv-sth-chip[aria-pressed=true] { background: var(--c-ink); border-color: var(--c-ink); color: var(--c-paper); }
+.iv .iv-sth-chip:focus-visible, .iv .iv-sth-ta:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+.iv .iv-sth-pins > li:has(> .is-add) { grid-column: 1 / -1; }
+.iv .iv-sth-pins .iv-st-key.is-add :is(strong, small) { white-space: normal; }
+/* the clip-ons: keys */
+.iv .iv-sth-clips { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 12px; }
+.iv .iv-sth-clip.iv-st-key { align-content: start; min-height: 84px; }
+.iv .iv-sth-clip .iv-kicker { margin: 0 0 2px; }
+/* the week: seven bars, today's outlined */
+.iv .iv-sth-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 84px; padding: 10px 0 4px; }
+.iv .iv-sth-bar { display: grid; grid-template-rows: 1fr auto; gap: 4px; justify-items: center; min-width: 0; }
+.iv .iv-sth-bar i { align-self: end; width: 100%; max-width: 26px; min-height: 2px; border-radius: 3px 3px 1px 1px; background: var(--c-ink); opacity: .82; }
+.iv .iv-sth-bar.is-today i { opacity: 1; box-shadow: 0 0 0 1.5px var(--c-paper), 0 0 0 3px var(--c-ink); }
+.iv .iv-sth-bar b { font-size: var(--iv-t-xs); font-weight: 600; color: var(--c-ink-2); }
+.iv .iv-sth .iv-st-card { margin: 0; }
+@media (min-width: 1100px) {
+  .iv .iv-sth { padding: 8px 28px 48px; }
+  .iv .iv-sth-grid { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr) minmax(260px, 340px); align-items: start; column-gap: 32px; }
+  .iv .iv-sth-col.is-a { order: -1; }
+  .iv .iv-sth-pins.iv-st-keys { grid-template-columns: 1fr; }
+}

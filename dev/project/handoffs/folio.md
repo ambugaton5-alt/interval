@@ -170,8 +170,10 @@ Sections B to E below describe v1 as built; where they disagree with CHANGELOG "
 - It leans on: the morph running its travel as `translate`, `scale` and `opacity` animations on `g.udf-n` and its
   children (`blocks/16-module.js`, `morph`); `g.__xy`; the three card shapes of `sdShape`. A new way of moving a card
   that is not an animation (a rAF-driven style, say) will not be followed until it also schedules the surface.
-- `u_night` reaches the under pass with the switch on (it never did before: the 29 Nov slip). Folio's night on a neck is
-  therefore new: the low lamp, long shadows. Fieldwork is untouched.
+- `u_night` does **not** reach the under pass, switch on or off (the 29 Nov slip: its set call sits in a comment; film-1
+  proved it, a night-only term keyed on it did nothing). Folio's night parts key on `u_vnight`. Setting `u_night` for
+  the look would move every `mix(..., u_night)` in the under shader at once (raking lamp, tooth, exposure, pool): a
+  look change to show Chris side by side, not a fix to slip in.
 
 ## D. Integration and compatibility
 
@@ -236,6 +238,11 @@ To try it: Settings › Look › Folio (preview), or open `https://interval.ambu
 `?folio=off` puts it back.
 
 ## G. What the next session should do
+
+0. **film-1 (5 Dec, on folio-1 after stand-2, not merged):** cast light instead of haze, a cooler lamp, and the lit layer
+   at the screen's own pixels with the look on (CHANGELOG, FOLIO.md "Film light"). Chris saw the side by side; merge on
+   his word only. Watch on his phone: frame time at 3x (the governor will say), and whether the night now wants a touch
+   more cast light (`FW` in folio-lit.js) or less (`TOE`).
 
 1. **Get Chris's numbers and eyes first.** Find › Feel diagnostics, lighting cost per frame, during a key change on
    the whole neck, phone and PC, switch on and off. That is the stack doc's first gate and the roadmap's EXP-009.
