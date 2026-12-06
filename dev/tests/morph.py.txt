@@ -140,6 +140,15 @@ with sync_playwright() as p:
     check(d["lit"] == 0, "nothing travelling is lit (light is sound only)")
     check(d["after"] == 0, "everything has landed 600 ms after the change")
 
+    # pc-uke-0 (6 Dec 2026): with the scale shown behind the chord (Chords' default), a chord change slid nothing:
+    # every chord tone's cell became a passing note and every new one had been one, so each card swapped face in
+    # place and the neck flickered through outlines (Chris's clip). The chord tones now step to their new places.
+    print("chord change over the scale")
+    m = play(b, "#/fretboard/chords", ["iiDm"], [["IC"]], probe=during)
+    d = m["during"]
+    check(d["air"] >= 10 and d["travel"], f"chord tones travel to the new chord ({d['air']} in the air, travel {d['travel']})")
+    check(d["after"] == 0, "and land within 600 ms")
+
     print("the neck itself moves")
     def geo(page):
         seen = page.evaluate("""()=>new Promise(r=>{let n=0,mx=0; const f=()=>{mx=Math.max(mx,document.querySelectorAll('.udf-n.is-air').length); if(++n<30) requestAnimationFrame(f); else r(mx);}; requestAnimationFrame(f);})""")

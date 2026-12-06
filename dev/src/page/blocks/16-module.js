@@ -2704,10 +2704,22 @@ function tt(t, e = {}) {
       for (let E of take.values()) delete E.__took;
     }
     if (!tr) {
-      for (let [k, N] of nm) old.has(k) && take.set(k, old.get(k));
-      let used = new Set(take.values()),
-        rem = [...old.values()].filter((E) => !used.has(E)),
-        add = [...nm.values()].filter((N) => !take.has(N.id));
+      // pc-uke-0 (6 Dec 2026): a cell that turns from a card into a passing note (or back) does not hold its card
+      // first. With the scale shown behind a chord, every chord tone's old cell becomes a passing note and every new
+      // one was a passing note, so "stays put" claimed every card and the whole neck swapped faces in place (Chris's
+      // clip of I to ii). Cards now pair like to like first and slide; a cell left over still dissolves in place.
+      let quiet = (M) => !!M && (M.kind === "ghost" || !!M.dim),
+        cross = [];
+      for (let [k, N] of nm)
+        if (old.has(k)) {
+          let E = old.get(k);
+          quiet(E.__n) === quiet(N) ? take.set(k, E) : cross.push([k, E]);
+        }
+      // the passing notes on either side of such a swap fade where they are: they never travel across the cards
+      let xk = new Set(cross.map(([k]) => k)),
+        used = new Set(take.values()),
+        rem = [...old.values()].filter((E) => !used.has(E) && !(quiet(E.__n) && xk.has(E.dataset.id))),
+        add = [...nm.values()].filter((N) => !take.has(N.id) && !(quiet(N) && xk.has(N.id)));
       if (rem.length && add.length) {
         let cnt = new Map(),
           c = [],
@@ -2736,6 +2748,8 @@ function tt(t, e = {}) {
             !(Math.abs(q.d) <= 2 || q.u || (q.d === dm && dk >= 3)) ||
             (take.set(q.N.id, q.E), used.add(q.E));
       }
+      // a card with nowhere to slide to dissolves in place into what its cell becomes (deflates to a dot, or swells)
+      for (let [k, E] of cross) used.has(E) || take.has(k) || (take.set(k, E), used.add(E));
     }
     // what each card has to do, then every read (painted positions, sizes) before any write: no layout thrash, and a
     // redraw that changes nothing reads nothing
