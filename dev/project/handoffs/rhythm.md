@@ -76,8 +76,10 @@ What is worth knowing before touching it:
   `kitState`); `listen_ab.py.txt` does not yet, so its old before-and-after clips may carry the same confound.
 - **Page budget:** Jam's first load is 16 bytes under its ceiling. Anything more in the page needs a trim or a raise.
 
-The A/B: 19 blind pairs (38 clips of 16 s), as a page for his phone (see the chat of 5 Dec and the clips' key in
-`dev/project/research/feel-ab-key.json`, not to be shown to him before he answers). What his answers decide:
+The A/B: 19 blind pairs (38 clips of 16 s), as a page for his phone: Claude artifact "Drummer feel: blind test"
+(https://claude.ai/artifact/NpSQAhTuht1rNkS4fWjPak, built by `dev/tools/listen_page.py.txt`; it reveals each set's key
+once its pairs are answered, and copies his answers as text). The key is also in `dev/project/research/feel-ab-key.json`.
+The laid-back control pairs arrange identically (same hash) and render about -30 dB apart, not bit for bit. What his answers decide:
 swing (which curve ships); feel and thin (a style whose Natural he picks over Tight ships Natural as its default; one he
 does not stays Tight by default; a thin style he does not pick keeps no drummer; Natural called sloppy goes back to
 measurement, not to a smaller dial); laid back (whether Loose is a real feel). The default per style is not built yet:
