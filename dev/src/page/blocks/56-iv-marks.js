@@ -47,6 +47,7 @@
     other: { shape: "hex", words: "only in the other" }, // one light v1: in two shapes compared, outlined = the second shape
     scale: { shape: "circle", words: "also in the key" },
     rest: { shape: "dot", words: "rest of the scale" },
+    passing: { shape: "mini", words: "rest of the scale" }, // pc-uke-2: the rest of the scale behind a chord, named
     next: { shape: "ring", words: "in the next chord" },
     same: { shape: "ring2", words: "same pitch" },
   };
@@ -56,7 +57,7 @@
   function roleOf(n) {
     if (!n || n.kind === "route" || n.hidden) return null;
     const back = n.kind === "ghost" || n.dim; // drawn quietly: available, not in the selection
-    if (back) return n.label === "" ? "rest" : "scale";
+    if (back) return n.mini ? "passing" : n.label === "" ? "rest" : "scale";
     if (n.shape === "diamond") return "root";
     if (n.kind === "tonic" || n.shape === "square") return "home";
     // two shapes compared (one light v1): a note in only the first is the filled hexagon, only the second outlined;
@@ -72,6 +73,7 @@
     const r = ROLES[role] ? role : "tone", s = ROLES[r].shape, M = 6.4;
     let g;
     if (s === "dot") g = `<circle class="mk-shape" r="3"/>`;
+    else if (s === "mini") g = `<circle class="mk-shape" r="5.2"/>`;
     else if (s === "ring") g = `<path class="mk-shape mk-under" d="${path("circle", 5)}"/><circle class="mk-ring" r="7.6"/>`;
     else if (s === "ring2") g = `<path class="mk-shape mk-under" d="${path("circle", 4.4)}"/><circle class="mk-ring" r="6.4"/><circle class="mk-ring" r="8.6"/>`;
     else g = `<path class="mk-shape" d="${path(s, M)}"/>`;
@@ -79,7 +81,7 @@
   }
 
   // terms v1: each role's words open the term that explains it (dev/design/TERMS.md); "only in the other" has none
-  const TERM = { home: "tonic", root: "root", tone: "chord-tone", colour: "colour-note", scale: "diatonic", rest: "scale", next: "target-note", same: "unison" };
+  const TERM = { home: "tonic", root: "root", tone: "chord-tone", colour: "colour-note", scale: "diatonic", rest: "scale", passing: "scale", next: "target-note", same: "unison" };
 
   // items: [{ role, words }] -> <p class="iv-mk-legend">; words are the view's own, never the role's name alone
   function legend(items, el) {

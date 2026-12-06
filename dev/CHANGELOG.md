@@ -13,6 +13,59 @@ in OVER). R0 neighbour faces: root-night ΔE 21.7 to 11.1, stencil-night 18.7 to
 unchanged. Side by side with the reference: `dev/render/truth/bulb-2026-12-06/neighbours.png`. Proof: `folio`, `edge_aa`,
 `smoke`, `budget_bytes`; `marker_states`, `even_light`, `press` with Folio on; `lit_same` against r-10, every hash equal.
 
+## 6 Dec 2026 · PC and ukulele pass, step 2: the rest of the scale named, inlays printed (Chris's pick C) (release `2026-12-06.pc-uke-1`)
+
+Chris on the A/B of the passing notes: "if I had to pick, it would be a, but I'm not really a fan. Can you think of an
+option that would function more optimally?" C was offered and he said "Let's implement the third option".
+- Chords › Scale context draws the rest of the scale as small named chips (`mini` notes, `is-mini`: 0.64 of a card,
+  paper tinted 10%, grey ink letter, the tonic's edge and letter vermilion), following the Labels setting
+  (`blocks/16-module.js`: `J`, the Chords scene; styles in `56-iv-marks.css`). The key gains the role `passing`
+  ("rest of C major", a chip) in `56-iv-marks.js`; MARKERS.md has its row.
+- Inlays everywhere are broad faint printed discs (0.3 of the string spacing; 7.5% ink by day, 3.5% by night), so a
+  small dot on the board is never a fret marker; banjo pegs unchanged.
+- budget_bytes: about 3 KB on every entry point for steps 0 to 2; every ceiling rises 3 KB once, owed back with L0b.
+- Released at Chris's word ("Push routine fixes right away"; "Let's implement the third option") as
+  `2026-12-06.pc-uke-1`. Tests run before release, in the session's Chrome: smoke, glow_lint, depth_lint, press,
+  morph, gesture, haptics, desktop, practice_home, practice_next, practice_chords, marker_states, even_light,
+  budget_taps, nav_grammar, tokens_gate, cascade_gate, terms, reading_chips, box_sheet, first_view, library_tabs,
+  stand, reading_tools, store, folio, edge_aa, trust, trust2, chart1, uke_doubles, groove_test, budget_bytes: pass;
+  quality fails its one Studio export check, as on main (F-052). The sound-only tests (band, partner, kits, rigs,
+  rooms, hand, heavy, feel, organ) were not run: nothing in this release touches sound (a full tier on a two-core
+  session takes over two hours). After merging main (r-10, strings-2, songs-1): gates, budget, smoke, marker_states,
+  uke_doubles, morph and folio again: pass.
+
+## 6 Dec 2026 · PC and ukulele pass, step 1: a uke's doubled notes are drawn, its fingers are its lessons' (release `2026-12-06.pc-uke-1`)
+
+Chris's brief: "the same Am fingering can produce two identical A notes in high G and an octave in low G. Can the player
+see, hear and understand that difference? Does the app grade it correctly?" Before this, the Am chart was the same
+picture on both tunings.
+
+- **Ties under the chart** (`svg` in `blocks/19-fw-script.js`, styles in `17-fw-style.css`): two strings that sound the
+  same pitch are tied with a double line, "same" (high-G Am: strings 4 and 1); on a ukulele an octave is tied with a
+  single line, "8ve" (low-G Am; C's two Cs on both tunings). Guitar octaves stay untied. Font size is an SVG attribute
+  (the tokens gate counts px sizes in CSS).
+- **Fingers**: `grip()` in `chords.js` closed every grip's fingers up to a 1, so the uke's C (ring finger) and Am
+  (middle finger) both drew a 1 while u03 told the player otherwise. Curated ukulele open grips now keep their fingers;
+  guitar keeps the close-up (B04 teaches Em as 1 and 2; `reading_tools` caught a first, wider version).
+- **Grip check on a uke** (`gripView` in `play.js`): on a re-entrant tuning the order is "string 4 to string 1", not
+  "low to high"; on a high-G or low-G uke the right note an octave away (the other G string) is marked and the verdict
+  says to switch the tuning; before, it was ignored and the row waited for ever.
+- **u03** gains a paragraph in Tess's voice on the doubled A (readings.md, rebuilt, merged, composed; only u03's body
+  changed in `content-text.json`).
+- Proof: new `uke_doubles` (fast tier): fails on `main` on six of eight checks, passes here; `reading_tools`,
+  `practice_chords`, `trust2`, `chart1`, `reading_chips`, `smoke` pass. Nothing here was heard or tried on a real uke.
+
+## 6 Dec 2026 · PC and ukulele pass, step 0: chords step instead of flickering (release `2026-12-06.pc-uke-1`)
+
+Chris sent a clip of Fretboard › Chords on his PC (ii to I with Scale context on): the whole neck swapped faces through
+pale outlines. Cause: morph's "a note that stays put stays put" claimed every card, because with the scale behind the
+chord each old chord tone's cell becomes a passing note and each new one was a passing note; every card dissolved in
+place, and the passing-note look is a full-size outline, so each dissolve went through the "same size, new face" dip.
+Now a cell that turns from card to passing note (or back) no longer holds its card first: cards pair like to like and
+step to the new chord (C to D, E to F, G to A); a card with nowhere to go still dissolves in place; the passing notes
+on either side fade where they are (`morph` in `blocks/16-module.js`). Proof: `morph` gains "chord change over the
+scale" (cards travel mid-change and land within 600 ms); it fails on `practice-2` and passes here, with every other
+morph case and `marker_states`, `smoke`, `press`.
 ## 6 Dec 2026 · Soul's hats, tambourine and clean guitar; the string section on the fifth player's menu (release `2026-12-06.songs-1`)
 
 Chris on the clips: A (no strings) on the ballad, Motown and 6/8 soul, and "High hats and tambourine (?) a little too

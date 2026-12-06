@@ -364,7 +364,22 @@
   }
   function svg(v, opt) {
     opt = opt || {};
-    const NS = v.frets.length, rows = v.rows, W = X0 * 2 + SX * (NS - 1), H = Y0 + rows * FH + (opt.tones === false ? 8 : 22);
+    const NS = v.frets.length, rows = v.rows, W = X0 * 2 + SX * (NS - 1);
+    // pc-uke-1 (6 Dec 2026): doubled notes are tied under the tone row. Two strings that sound exactly the same pitch
+    // are tied "same" (a high-G uke's Am: string 4's A is the open A string's note again); on a ukulele an octave is
+    // tied "8ve" too (low G's Am: the same grip, an octave apart), so the two tunings read differently on one grip.
+    // Guitar octaves are everywhere and stay untied.
+    const links = [];
+    if (opt.tones !== false && v.midis) {
+      const fam = (IR() && IR().family) || '';
+      for (let a = 0; a < NS; a++) for (let b = a + 1; b < NS; b++) {
+        const x = v.midis[a], y = v.midis[b];
+        if (x == null || y == null) continue;
+        if (x === y) links.push({ a, b, k: 'same' });
+        else if (fam === 'ukulele' && Math.abs(x - y) === 12) links.push({ a, b, k: '8ve' });
+      }
+    }
+    const H = Y0 + rows * FH + (opt.tones === false ? 8 : 22) + links.length * 12;
     const sx = (s) => X0 + s * SX, fy = (f) => Y0 + (f - v.base + 0.5) * FH;
     let o = '<svg class="fw-chart-svg" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">';
     // frets and strings
@@ -400,6 +415,15 @@
     if (opt.tones !== false) v.tones.forEach((t, s) => {
       if (!t) return;
       o += '<text class="fw-c-tone' + (t === 'R' ? ' is-root' : '') + '" x="' + sx(s) + '" y="' + (Y0 + rows * FH + 14) + '" text-anchor="middle">' + esc(t) + '</text>';
+    });
+    links.forEach((k, i) => {
+      const y = Y0 + rows * FH + 21 + i * 12, x1 = sx(k.a), x2 = sx(k.b), m = (x1 + x2) / 2, gap = k.k === 'same' ? 11 : 9;
+      // a tie: two ticks up to the strings, a line between them broken by its word
+      const tie = (yy) => 'M' + x1 + ' ' + (yy - 3.5) + 'V' + yy + 'H' + (m - gap) + 'M' + (m + gap) + ' ' + yy + 'H' + x2 + 'V' + (yy - 3.5);
+      o += '<g class="fw-c-link is-' + (k.k === 'same' ? 'same' : 'oct') + '" data-a="' + k.a + '" data-b="' + k.b + '"><title>' + (k.k === 'same' ? 'These two strings sound the same note' : 'These two strings sound the same note an octave apart') + '</title>' +
+        // same pitch is the marker table's double line (a double ring on the neck); an octave a single one
+        '<path d="' + tie(y) + (k.k === 'same' ? 'M' + x1 + ' ' + (y + 1.8) + 'H' + (m - gap) + 'M' + (m + gap) + ' ' + (y + 1.8) + 'H' + x2 : '') + '"/>' +
+        '<text x="' + m + '" y="' + (y + 2.4) + '" font-size="6.6" text-anchor="middle">' + (k.k === 'same' ? 'same' : '8ve') + '</text></g>';
     });
     return o + '</svg>';
   }

@@ -2,11 +2,11 @@
  "app": "interval",
  "release": "2026-12-06.r-11",
  "sha256": {
-  "index.html": "d4cb221341e06c3c75940ca8f87b5855e84a8a89158abf4766f95a8ea1cefffc",
+  "index.html": "ca00bd6ee237886af57e9f966aceeced6b0d368135c1972f562c082f023a6baf",
   "lenses.js": "cde68149e28baba4b4740eb823d1e590ff66a19f3dc329b5de6c0efc380e98de",
   "practice.js": "28f8f09b48ba8fb4cf594b4f853bed95d0eb0101fc746e308c852f9c312a650f",
   "partner.js": "a90ad12dbcec96041dad1f6df91120b69354a42a86a0d5d1a43f148e95834175",
-  "play.js": "74a5b9b515447943720c8c75d52e07ef9d5635c49f6373b1b71b16dc4a9b39f2",
+  "play.js": "d1facdc9c12896e8e8d8acc0e1a03eeb52938a67b0664bcf10ba743a65751bbe",
   "content.json": "5c68a9efe99180dae550e24e6a3b530f7533610e5e17edd2fd1eac8f5dfafc81"
  }
 }

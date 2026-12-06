@@ -2016,7 +2016,9 @@ function tt(t, e = {}) {
       },
     );
     let me = (A(0) + A(le - 1)) / 2,
-      Me = O(Math.max(4, Math.min(5.5, g.ss * 0.12))),
+      // pc-uke-2: an inlay is a broad, faint printed disc between the strings (was a small dot, read as a note: the
+      // key's "rest of the scale" was the same small dot); 13 px at a 44 px string spacing
+      Me = O(Math.max(6, Math.min(16, g.ss * 0.3))),
       Te = [],
       sd0 = g.vert ? g.boardMin - 6 : g.boardMax + 8;
     for (let E = Math.max(1, g.from); E <= g.to; E++) {
@@ -2506,7 +2508,8 @@ function tt(t, e = {}) {
     let P = M.kind || "note",
       G = A.sp !== "even" && M.f > 0 ? Math.max(9, Math.min(A.r, A.fwAt(M.f) * 0.46)) : A.r,
       /* neck first v5: a small mark is the rest of the scale around the shape in front (marker table: rest) */
-      Y = M.small ? Math.max(4, G * 0.4) : G,
+      /* pc-uke-2: a mini is the rest of the scale behind a chord, named: a small paper chip under the chord's cards */
+      Y = M.small ? Math.max(4, G * 0.4) : M.mini ? Math.max(6, G * 0.64) : G,
       le = A.P(A.center(M.f), A.lane(M.s));
     ue(g, { transform: `translate(${O(le.x)},${O(le.y)})` });
     let oe = ["udf-n", `k-${P}`];
@@ -2515,6 +2518,7 @@ function tt(t, e = {}) {
       M.sounding && oe.push("is-sounding"),
       M.dim && oe.push("is-dim"),
       M.small && oe.push("is-small"),
+      M.mini && oe.push("is-mini"),
       M.shape === "diamond" && oe.push("s-dia"),
       // one light v1: in two shapes compared, a note in only one of them is the note that differs (a hexagon)
       M.pair && oe.push(`p-${M.pair}`),
@@ -2704,10 +2708,22 @@ function tt(t, e = {}) {
       for (let E of take.values()) delete E.__took;
     }
     if (!tr) {
-      for (let [k, N] of nm) old.has(k) && take.set(k, old.get(k));
-      let used = new Set(take.values()),
-        rem = [...old.values()].filter((E) => !used.has(E)),
-        add = [...nm.values()].filter((N) => !take.has(N.id));
+      // pc-uke-0 (6 Dec 2026): a cell that turns from a card into a passing note (or back) does not hold its card
+      // first. With the scale shown behind a chord, every chord tone's old cell becomes a passing note and every new
+      // one was a passing note, so "stays put" claimed every card and the whole neck swapped faces in place (Chris's
+      // clip of I to ii). Cards now pair like to like first and slide; a cell left over still dissolves in place.
+      let quiet = (M) => !!M && (M.kind === "ghost" || !!M.dim),
+        cross = [];
+      for (let [k, N] of nm)
+        if (old.has(k)) {
+          let E = old.get(k);
+          quiet(E.__n) === quiet(N) ? take.set(k, E) : cross.push([k, E]);
+        }
+      // the passing notes on either side of such a swap fade where they are: they never travel across the cards
+      let xk = new Set(cross.map(([k]) => k)),
+        used = new Set(take.values()),
+        rem = [...old.values()].filter((E) => !used.has(E) && !(quiet(E.__n) && xk.has(E.dataset.id))),
+        add = [...nm.values()].filter((N) => !take.has(N.id) && !(quiet(N) && xk.has(N.id)));
       if (rem.length && add.length) {
         let cnt = new Map(),
           c = [],
@@ -2736,6 +2752,8 @@ function tt(t, e = {}) {
             !(Math.abs(q.d) <= 2 || q.u || (q.d === dm && dk >= 3)) ||
             (take.set(q.N.id, q.E), used.add(q.E));
       }
+      // a card with nowhere to slide to dissolves in place into what its cell becomes (deflates to a dot, or swells)
+      for (let [k, E] of cross) used.has(E) || take.has(k) || (take.set(k, E), used.add(E));
     }
     // what each card has to do, then every read (painted positions, sizes) before any write: no layout thrash, and a
     // redraw that changes nothing reads nothing
@@ -8257,7 +8275,9 @@ var bi = {
           f.add(y.id));
       }
     return (
-      n.context && d.notes.unshift(...St(t, { exclude: f })),
+      // pc-uke-2 (Chris's pick C, 6 Dec 2026): the rest of the scale is named, on small chips, so the notes around a
+      // chord can be read, not only found; they follow the Labels setting like the cards
+      n.context && d.notes.unshift(...St(t, { exclude: f, showLabels: !0 }).map((x) => ((x.mini = !0), x))),
       c && (d.regions = c.notes.map((p) => ({ id: `sh${p.s}`, s: p.s, from: p.f, to: p.f, tone: "focus" }))),
       (d.ribbons = r.map((p, u) => ({
         id: `shape:${p.id}`,
@@ -9096,6 +9116,7 @@ function Ws(t, e = {}) {
             tone: "chord tone",
             scale: "same chord, outside this shape",
             rest: nm ? `rest of ${nm}` : "rest of the scale",
+            passing: nm ? `rest of ${nm}` : "rest of the scale",
           },
         }[R.id];
       for (const j of S) j.legend ||= LW;
