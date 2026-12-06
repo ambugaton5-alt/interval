@@ -9,7 +9,7 @@ changes.
 
 Interval is a free, private, install-nothing app for guitar, bass, ukulele and banjo: see a thing on the neck, hear
 it, try it, come back to it. It lives at https://interval.ambugaton5.workers.dev, deployed from `main` on every push.
-The live release is **`2026-12-06.r-2`**.
+The live release is **`2026-12-06.r-3`** (r-2's night rolled back to film-1 by the photoreal plan's step 0).
 
 What has landed in the last two days, in plain terms:
 
