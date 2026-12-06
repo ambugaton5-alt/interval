@@ -18,10 +18,36 @@ the SVG, whose card paint is hidden by a filter (`fo-lit` in `folio.css`; the SV
   note stands 3.4:1 above the silent cards (was 2.6 with the room as bright as by day);
 - legibility wins: a label its lit face would swallow is printed in whichever ink reads best. On the vermilion root by night
   no ink reaches 4.5:1 in a dark room; Chris accepted about 3:1 (3.23, pale ink); `tests/folio.py` says so;
-- the rings stay SVG for now and take the dark room by hand (brightness .9 by night) until step 2 draws them with the card.
-Proof: `folio`, `edge_aa`, `marker_states` (Folio on), `budget_bytes`, `smoke`, `store` pass; `IV_FOLIO=1` smoke, press,
-morph, even_light, depth_lint, first_view pass; `lit_same` against r-2 with the switch off, every hash equal.
+- a card's rings (up to two, solid or dashed, each its own ink) are drawn and lit with it, as ink on the paper round it;
+  by night the octave ring folio.css paints pre-dimmed (125,119,110) is printed in the card's stock, a shade under its face.
+Proof: `folio`, `edge_aa`, `marker_states` and `press` (Folio on), `budget_bytes`, `smoke`, `store` pass; `IV_FOLIO=1` smoke,
+morph, even_light, depth_lint, first_view passed before the rings moved; `lit_same` against `main` at `cfedfff`, switch off, every hash equal.
 Not measured yet: R0's numbers for the lit cards; frame time on Chris's phone (the gate).
+## 6 Dec 2026 · Jam: the track is a bar you can see; the chords chip says whose chords; the chip keeps Jam's tempo (release `2026-12-06.jam-head-1`)
+
+Chris, on his phone: "I keep trying to change the track with the chord progression drop down, and it took me a while
+to even see where the actual selector is." His screenshot (release r-3): the track's name sat in the app's bar
+squeezed to "Ci…", the section's chords chip looked like the picker, and the bar's metronome chip said 300 5/4 while
+Jam's own tempo said 104 bpm. He chose each fix (a track bar at the top of Jam; the chords chip says what it does;
+now, as its own release).
+
+- **The track bar** (`16-module.js` `trackBar`, styles in `21-fw-set1.css`): upright, a full-width bar at the top of
+  Jam names the track and says what it is ("Song · D major · 96 bpm · 4/4"), with **Change**; it opens the backing
+  tracks. The app's bar names the place ("Jam"), as on the other places (`58-iv-jam-v2.css`). A phone on its side
+  keeps the old title chip in the bar, because the neck needs the height.
+- **The chords chip** prints whose chords it changes: "Intro chords" over the numerals (just "Chords" for a one-section
+  loop); its sheet was already "Chords for Intro".
+- **One tempo on Jam** (`67-iv-rhythm-hook.js` `owner`, `pulse.js` `setTempo`): while Jam is on screen it owns the
+  tempo, so the metronome chip shows and changes Jam's tempo, idle or playing, and the metronome says "This is the
+  backing track's tempo. Your own comes back outside Jam." Elsewhere the chip is the player's own again.
+- Paid for: dead Jam rules deleted (`ivj-railhead`, `ivj-secadd`, `ivj-build-h`, `ivj-hint`: no script draws them),
+  about 1 KB; the cascade gate's ceiling down ten (2,719 to 2,709).
+- Proven: `jamhead` (new; fails on r-3 at its first three checks, passes now: the bar, the place name, the sheet and a
+  pick landing, the chords label and its sheet, the chip on Jam idle and changed through the metronome with the
+  player's 300 left alone, the chip back at 300 5/4 elsewhere, a phone on its side), `rhythm`, `pulse_clock`,
+  `band_polish`, `band_text`, `desktop`, `smoke`, `budget_bytes`, `store`, `nav_grammar`, `chart1`, `folio`,
+  `stand_home`, `tokens_gate`, `cascade_gate`. Looked at: phone upright, Folio on, desktop.
+- Not yet: Chris's phone. The rest of Jam's menus (one way to find music) is the library's L3 and N1's map.
 
 ## 6 Dec 2026 · Photoreal plan step 0: night back to film-1 (r-3)
 

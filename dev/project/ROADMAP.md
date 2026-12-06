@@ -219,23 +219,25 @@ Everything below this list keeps its own section; this list is the order they ru
 can lose or mislead first, measure before multiplying, and build each shared foundation once, before the work that
 needs it.**
 
-**Recommended next step: A3, keep the work** (Trust 2; brief in `handoffs/trust-2.md`, section H). It is small (1 to 2
-sessions), nothing else can lose a player's progress afterwards, and four threads wait on it: Phase 1's exit, the
+**Recommended next step: A3, keep the work** (Trust 2; the plan is `handoffs/trust-2.md`, section H, with its order of commits). It is small (1 to 2
+sessions), nothing else can lose a player's progress afterwards, and three threads wait on it: the
 Stand's three records (B1), the library's favourites, recents and "yesterday's exact version", and offline. The
 metronome icon (M below) and A4's small fixes ride alongside.
 
 | # | Work | Why here | Needs | Sessions |
 |---|---|---|---|---|
 | 1 | **A3 Keep the work** (+ A4, + M the metronome icon) | Lost work is the one irreversible failure; four threads wait on it | — | 2 |
-| 2 | **Audit 3, the whole app** (below) | One honest baseline before the largest rewrite yet: what plays, what is wrong, what each later step must beat | A3 | 1–2 |
+| 1b | **Phase 1's exit: continue with the new address** (`handoffs/phase-1.md`, J; ADR-074) | The old copy is let go; the phone checks said aloud; the mirror bannered "moved" | — | Chris 2 min |
+| 2 | **Audit 3, the whole app, with L0** (below; ADR-072) | One honest baseline before the largest rewrite yet: what plays, what is wrong, what each later step must beat; the library's inventory and "before" pack are the same work | A3 | 2–3 |
 | 3 | **Chris's ear, batched** (one sitting): rhythm slice 3's confirmation round with a Can't tell answer; R1's display-transform pick; the A5 questions; the heavy guitar A/B; electric-v1's clips | Several threads stop on his ear; one sitting, not five | clips ready | Chris |
+| 3b | **N the menu map, the words and the marks** (below; design and mocks, then Chris picks) | The Stand's lead sheet, the bar, the library's browser and every menu are about to be built; they should be built once, with settled places, names and icons | 2 | 2–3 |
 | 4 | **B1 the Stand's three records** (history, checkpoints, pins) | The shared memory the library's recents and saved versions use too | A3 | 2 |
 | 5 | **C1 one theory core** | Every rewritten track spells chords, modes (F-077's Phrygian dominant) and scale degrees; it must be from one place before hundreds of entries are written | — | 2 |
-| 6 | **L0–L2 the library: inventory, research map, pilot batch of six end to end** (with the browser's first prototype) | The brief's own order: prove the method on six contrasting pieces before multiplying | 2, 4, 5 | 4–6 |
-| 7 | **B2–B6 the Stand, and B5b the bar** | The Stand plays from the library and the records; the bar lands with it | 4, 6 | 4–5 |
+| 6 | **L0b–L2 the library: the catalogue out of the engine, the research map, the pilot six end to end** (with the browser's first prototype; plan in `handoffs/library.md`) | The brief's own order: prove the method on six contrasting pieces before multiplying | 2, 4, 5 | 4–6 |
+| 7 | **B2–B6 the Stand, and B5b the bar** (built from N's map, words and icon set; B0 first) | The Stand plays from the library and the records; the bar lands with it | 3b, 4, 6 | 4–5 |
 | 8 | **L3–L9 the library in batches**, priority families first (math rock, post-rock, post-metal, bluegrass, '90s alternative, shoegaze, synthwave, whalecore, '70s British prog), then the coverage map | Each batch reviewed and released on its own, with its listening pack | 6, 3 | 10–16 |
 | 9 | **C2–C4** one store, one clock finished, fewer blocks | Interleaved between library batches, never inside one | 1 | 6–8 |
-| 10 | **Phase 1 exit, then Phase 2 offline** | Chris's data across, then the cache over a settled, slimmer app | 1, 9 | 3 |
+| 10 | **Phase 2 offline** | The cache over a settled, slimmer app | 1, 1b, 9 | 2–3 |
 | 11 | **Folio default, R2–R6** | Realism on his picks; the default when his phone and eye pass it | 3 | open |
 | 12 | **C5–C11, Phases 4 to 6** | Teaching, access, listening, verdicts | as listed | open |
 
@@ -255,16 +257,51 @@ kits, voices and fallbacks logged (not the substitute renderer's drums); weight,
 Out: a register (F-085 on) with one disposition each, a short matched-level listening pack of the current catalogue (the
 library's "before"), and changes to this order only where a finding outranks the next step.
 
-### M: the metronome on the top bar (planned; rides with A3)
+### M: the metronome on the top bar (planned; rides with A3; the Practice icon decided, ADR-071)
 
 Chris, 6 Dec: "putting the metronome icon on the top bar". The pulse chip (`blocks/67-iv-rhythm-hook.js`) shows a dot,
 the tempo and the metre. It becomes a metronome glyph, the tempo and the metre: the arm leans to the beat while the
-pulse runs (still with reduced motion; the dot's beat flash moves to the arm's tip), the same 24 px grid and 1.75
-stroke as the bar's icons, and the chip stays one key that opens the metronome sheet. It shows for everyone once the
-rhythm engine's chip leaves the switch. **The clash to settle:** the Practice place's bar icon is already a metronome
-(Chris, 28 Nov). Two identical glyphs for two destinations break the bar's legibility, so the recommendation is that
-Practice gets its own (a ruled exercise sheet with a tick), decided with B5b's icon pass; until then the chip's
-metronome is drawn with its weight and arm so the two cannot be mistaken at a glance.
+pulse runs (under reduced motion the arm stays still and only its tip flashes), drawn like the bar's icons (filled
+cut-paper shapes on the 24 px grid, one accent piece), and the chip stays one key that opens the metronome sheet. It
+shows for everyone once the rhythm engine's chip leaves the switch. The glyph is the one the Practice place wears today
+(`15-fw-icons.js`, where `I.metronome = I.practice`): it is renamed `metronome` and the alias goes.
+
+**Practice's new icon: the start-repeat sign** (Chris, 6 Dec: "the practice icon should be redesigned into the best
+option"; ADR-071; `design/mocks/icons-practice.html`). A heavy bar, a light bar and two dots, the dots the accent: the
+one mark in music that means "again", unlike the neck, the books, the stand and the pick, and whole at 18 px by day and
+night. Where the bar draws resting icons as outlines (STAND.md, "The bar", 5), the dots become rings, so selecting
+Practice reads as its dots lighting. Weighed and rejected: a target (every goals app's icon; says "score"), rising
+levels (reads as phone signal), circling arrows (reads as refresh). The named risk (bars alone suggest pause) is
+settled by the dots and the always-shown label. Lands in A3's M commit; `nav_grammar` gains a check that no two
+destinations, or a destination and the chip, share a glyph.
+
+### N: the menu map, the words and the marks (Chris, 6 Dec 2026; planned, after Audit 3)
+
+Chris, 6 Dec: priorities also include "honing and polishing the stand design, reorganizing the menus to be more
+cohesive and user friendly (should we put modes and keys in library instead of with the neck?), icon quality,
+satisfying tool and feature terminology and 'branding'". Design work with mocks and Chris's picks, done once before the
+Stand, the bar and the library's browser are built on top of it. ADR-073.
+
+| Step | What | Out | Gate |
+|---|---|---|---|
+| N1 The menu map (1) | Every place, tab, sheet, menu and handoff drawn as one map from Audit 3's walk; each item placed by one test: **the neck answers it** (Fretboard), **you read or look it up** (Library), **you do it for a score** (Practice), **it plays with you** (Jam), **you come back to it** (Stand). Duplicates named and settled (Fretboard › Chords and Library › Chords; the several ways into a progression; Practice's Today and the Stand's set). The top tasks counted in taps before and after. | `design/NAVIGATION.md` v2 and a clickable mock of the bar, the five places' heads and the key chip's sheet | Fewer taps on every top task, or no change; no place with two tab rows; Chris walks the mock on his phone |
+| N2 The words (1) | A lexicon: every place, tool, mode, button and state with one name, a one-line meaning and the words it replaces; each name judged on four tests (a player would say it aloud; it names the job, not the mechanism; no two things share a word; it fits Tess's voice, `TESS_VOICE.md`); the house style for feature names (plain musical words, one per thing, a coined name only where it earns its place, as the Stand and Call and answer did). | `design/LEXICON.md`, shortlists for Chris to pick from, and a lint that fails CI on a retired word in the UI | Chris's picks; the lint green |
+| N3 The icon set v2 (1) | Every icon in `15-fw-icons.js` redrawn as one family: one grid, one weight, one corner, one accent rule, a selected and a resting form each, tested at 18, 24 and 48 px by day and night and in Folio; the bar's five first (the Stand, ADR-071's repeat sign), then the toolbar, the handoff strip and the chips. | `mocks/icons-v2.html`, one sheet of the whole set | No two meanings share a glyph; each named correctly at 18 px without its label in a five-second test, written down; Chris's pick |
+| B0 The Stand, honed (1, before B2) | STAND.md v2 drawn again in the real Folio look with N's map, names and icons: the lead sheet, the set, the cue, the bar; empty and full, phone and desktop, day and night; critiqued against its own acceptance list before a line is built. | `mocks/stand-v3.html` | Chris's eye on the mock; B2 to B5 build to it |
+
+**Done ahead, at Chris's word (6 Dec, release `jam-head-1`):** Jam's track is a full-width bar at the top of Jam, the
+chords chip says whose chords it changes, and the metronome chip shows Jam's tempo while Jam is on screen (CHANGELOG).
+Chris: polish and reorganise interfaces "along the way, Jam especially", so each step that touches a screen leaves it
+clearer, with its own test.
+
+**The Keys question (recommendation; Chris decides).** Not the Library. The Library is for reading and looking up,
+and it already borrows the modes tool as figures inside its readings, which is the right relation; the tool itself
+works on the neck (the modes slide rule is one column per fret) and changes the key, so moving it away from the neck
+would cost both. What is wrong today is that Keys is the one Fretboard tab with two views, and its circle of fifths
+duplicates the key chip, which owns the key. So: **the circle of fifths becomes the key chip's picker** (tap the chip
+in any place and choose a key on the circle, a mode beside it), and **the Fretboard's fifth tab becomes Modes**, one
+view (Neck · Boxes · Chords · Intervals · Modes). The Library keeps the readings on keys and modes, each with a "See it
+on the neck" handoff. N1's mock tests this against keeping Keys as it is, by taps and by Chris's walk.
 
 ### L: the Jam library, rebuilt (Chris's brief, 6 Dec 2026; planned)
 
@@ -275,12 +312,16 @@ apart, no silent changes to a saved performance, never a substitute render calle
 
 | Step | What | Gate |
 |---|---|---|
-| L0 Establish what plays (1–2) | Starting revision and baseline; trace six selections from the screen to the speakers and back through save and recall; the brief's concrete cases (`math58` and the indie band in 3+2, the bluegrass drums' ensemble, synthwave, symphonic prog, alt-rock, odd-metre math rock by style and by metre); an inventory of every track, loop, style, groove, rhythm, strum and progression, hidden banks included, each with a disposition and a reason; old mixes and browsing journeys captured | The inventory complete and reviewed; IDs, aliases and every reference (saves, pins, lessons, practice) mapped |
+| L0 Establish what plays (1–2; inside Audit 3, ADR-072) | Starting revision and baseline; trace six selections from the screen to the speakers and back through save and recall; the brief's concrete cases (`math58` and the indie band in 3+2, the bluegrass drums' ensemble, synthwave, symphonic prog, alt-rock, odd-metre math rock by style and by metre); an inventory of every track, loop, style, groove, rhythm, strum and progression, hidden banks included, each with a disposition and a reason; old mixes and browsing journeys captured | The inventory complete and reviewed; IDs, aliases and every reference (saves, pins, lessons, practice) mapped |
+| L0b The catalogue out of the engine (1) | Every progression, style, template, groove and rhythm moved from `09-iv-band.js` (431 KB, code) into data loaded with the band's text; no entry changes | `lib_replay`: every entry's scheduled events hash the same before and after; old ids and saved songs resolve; the first-load ceilings come down |
 | L1 Research and coverage (1–2) | A coverage map across families and traditions, popular music given equal care; per family the pulse, bass movement, voicings, interplay, form and production that carry it, with sources, separated into heard, published and inferred; app and DAW browser workflows compared on real tasks | The map and the breadth decision written down; no family buried by a prolific one |
 | L2 The pilot batch (2–3) | Six pieces rebuilt end to end: a simple mainstream jam (with Em–C–G–D in G one action away), an acoustic piece (the drumless bluegrass break), odd metre (math rock in 5/8), heavy guitars, long ambience (post-rock), programmed electronics (synthwave). Each written around the player (entry, room, return, the part they own), produced individually with its chain recorded, and found through the first browser prototype with preview, apply and undo | Against the old build: the brief's five journeys timed on phone, tablet and desktop; matched-level old and new excerpts; Chris's ear on the pilot before any multiplication |
 | L3 The browser (1–2, can overlap L2) | One way to find music, from the job at hand: whole tracks apart from changing only the beat, band, strum or chords; one catalogue and vocabulary; search by names, aliases, spellings, chord symbols and descriptions; filters easy to see and clear; hear it before committing (contrasting section, sensible loudness, Stop wins, no overlapping previews); apply shows what changes, keeps the rest, undoes reliably; heavy assets kept off the first load | The five journeys pass; first-load ceilings hold; keyboard, screen reader and one thumb |
 | L4–L9 Batches (10–16) | The priority families of the brief, each with more than one distinct way in, then the coverage map's gaps, then every remaining entry rewritten, consolidated or retired, a batch at a time, each released on its own | Per batch: every entry validated by ID; transpositions, tempo limits, bar math, deterministic replay, old saves, round trips; every full track rendered through its form on the real playback path; loudness, true peak, clipping, stuck voices, masking; a listening pack with the strongest, the weakest and the few decisions that need Chris |
 | L10 Close (1) | The before and after catalogue with dispositions and gaps; the source and production record; the tests; what was implemented, rendered, heard, played and approved, kept apart | Chris's approval per family, not per batch |
+
+The plan for L0 to L2, with the inventory as read on 6 Dec, the pilot six, the entry's version 2 and the risks:
+`handoffs/library.md`.
 
 Shared causes found by a batch (a missing voice, an engine limit, a sample's attack) are fixed once in the engine or
 marked unfinished; a recorded instrument is never promised where a patch approximates it.
@@ -302,6 +343,9 @@ Effort is in working sessions like this one. Ranges are honest guesses, not prom
 - **Release and recovery:** every push to `main` deploys. To undo a release, revert the commit and push; the Worker
   redeploys the previous page. Saved data is never touched by a deploy; a restore keeps a one-step undo.
 - **Effort:** 2 sessions; one spent.
+- **The exit, replanned 6 Dec (ADR-074; `handoffs/phase-1.md`, J):** Chris continues with the new address and lets
+  the old copy go (nothing there he would miss). Left: he says the tuner hears a string and the drums play; the mirror
+  gets a "moved" banner with its backup button kept; the phase closes.
 
 ### Phase 2: a shell you can trust (foundational)
 
@@ -470,7 +514,7 @@ and the human check that is left.
 |---|---|---|
 | A1 Practice tells the truth (`trust-2`), M | Practice draws a round from a playable position computed by `theory.js` (`T.playable`, `T.lowFret`, the tuning's `starts` and `sounding`); prompt, choices, hint, explanation, octave landmark and grading derive from that position and one declared harmonic object; Practice's own string and fret arithmetic is deleted as it is replaced. Chord tasks name their quality or are offered only over seven-note scales; degree tasks choose by function from the collection on screen. An empty target set never starts and never passes; "Nothing to practise here" offers the nearest context that works. Text: banjo counts from the string's start; F-067's four cases; visits are called visits (F-047). | The audit's fixtures (banjo Find the note Level 2 with the clock at `1796440000000`, high-G uke E major Build Level 2, pentatonic Build › Seventh and Hear the degree, the banjo fret-10 explanation) fail on `folio-8` and pass; a seeded sweep (32 tunings × 12 tonics × capo 0, 2, 5 × every level) finds no empty round and no withheld one; Practice, Today and the Library link give one result; the trust slice's fixtures stay green. |
 | A2 One chart (`chart-1`), M | The playing transport exposes its resolved chart (section, bars and durations, chords, exact mode, metre, grouping, tempo, current bar, source), in the rhythm engine's score form (ADR-049). Preview, Jam, the partner (replacing `jamTune`), Practice's handoffs and the exports read it; nobody learns what is playing from storage. The latest Start or Stop wins; a failed sample can be retried. Lands on `partner.js` before the ledger. | 4/4, 3/4, 5/4, 7/8 (2+2+3) and 12/8 through picker, preview, Jam, Call and answer and export: bar length, groups, chord changes, return to the chosen bar; Seven-Eight Prog end to end; Karsilama in Phrygian dominant; Stop before ready never starts. Closes F-046, F-061, F-062. |
-| A3 Keep the work (`keep-1`), M | Practice's record joins `IntervalStore`: each completion an append with its own id, re-read and merged before every write, other tabs followed, a restore's generation obeyed by stale tabs; a refused write is said in one line and retried. The backup moves the legacy Modes setup itself; a restore checks every known record before it replaces anything and refuses with the reason. **Phase 1's data transfer waits for this.** | Two tabs (Find the note 7/8, then Hear interval 6/8: both kept); a restore with a stale tab open (nine rounds kept); a direct backup with only the legacy Modes key; a malformed Stand record; a quota refusal. Synthetic profiles only. |
+| A3 Keep the work (`keep-1`), M | Practice's record joins `IntervalStore`: each completion an append with its own id, re-read and merged before every write, other tabs followed, a restore's generation obeyed by stale tabs; a refused write is said in one line and retried. The backup moves the legacy Modes setup itself; a restore checks every known record before it replaces anything and refuses with the reason. | Two tabs (Find the note 7/8, then Hear interval 6/8: both kept); a restore with a stale tab open (nine rounds kept); a direct backup with only the legacy Modes key; a malformed Stand record; a quota refusal. Synthetic profiles only. |
 | A4 Small, alongside, S each | F-050 (credit and copy); F-052 (`quality` green: fix the level or the reference); F-054 (seed the sampler); F-068's focus half; F-070 (fingerprint everything a whole rehearsal loads). | Each its own commit and test. |
 | A5 Chris, once | (1) Heavy guitar v3 against v2 by the audit's controlled audition (same notes, tempo, level; dry stem, then the band; then against a short authored reference; note preset, bars, device and the moment it stops sounding real). No more amp or arrangement work before this verdict. (2) F-073, the microphone default. (3) Fresh Jam's start: C–G–Am–F in C at 92, shapes off, or Em–C–G–D in G with fingering. (4) Fresh Fretboard: 0–22 or 0–12. | Answers recorded in `DECISIONS.md`. |
 
@@ -540,7 +584,7 @@ recommendation system, an engine replacement, and more Folio or marker polish be
 
 ## Critical path
 
-A3 (keep the work) → Audit 3 → B1 (the three records) with C1 (the theory core) → the library's pilot (L0–L2) → the
-Stand (B2–B6) and the library's batches (L3–L9), with C2–C4 between batches → Phase 1's exit and Phase 2 (offline).
+A3 (keep the work, with M), with Phase 1's exit beside it → Audit 3 with L0 → N (the map, the words, the marks) → B1 (the three records) with C1 (the theory core) → the library's pilot (L0–L2) → the
+Stand (B2–B6) and the library's batches (L3–L9), with C2–C4 between batches → Phase 2 (offline).
 Chris's ear, batched in one sitting, gates the rhythm slice, the R phase's next pick, the pilot and each family. The
 full order and reasons: "The order of work" above (ADR-070).

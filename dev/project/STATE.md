@@ -1,12 +1,12 @@
 # Interval: state of the project
 
 Start here. This page says what is true now and where everything else is. Update it at the end of every phase and
-whenever production changes. Last verified: 6 December 2026, release `2026-12-06.pulse-1`.
+whenever production changes. Last verified: 6 December 2026, release `2026-12-06.jam-head-1`.
 
 ## Reading order
 
 1. **This page**: what exists, what is verified, what is not.
-2. **`ROADMAP.md`**: what Interval is for, the principles, every audit item's fate, the phases. **Its section "The order of work" (6 Dec 2026, ADR-070) says what runs next and why: A3 first.** The work in hand is its section "Trust 2 and one of everything" (the adversarial audit of 5 Dec, F-057 to F-076; the PDF is `audit/adversarial-audit-2026-12-05.pdf`). Its Part B is now the Stand you can play from (the Music Stand design review of 5 Dec, F-078 to F-084; STAND.md; ADR-069).
+2. **`ROADMAP.md`**: what Interval is for, the principles, every audit item's fate, the phases. **Its section "The order of work" (6 Dec 2026, ADR-070) says what runs next and why: A3 first; A3's plan is `handoffs/trust-2.md` section H, the library's start is `handoffs/library.md`.** Phase 1 closes by continuing with the new address; the old copy's data is let go (`handoffs/phase-1.md`, section J; ADR-074). `OVERVIEW.md` is the whole roadmap on a few pages, a reading copy: where it and ROADMAP.md differ, ROADMAP.md is right. The work in hand is its section "Trust 2 and one of everything" (the adversarial audit of 5 Dec, F-057 to F-076; the PDF is `audit/adversarial-audit-2026-12-05.pdf`). Its Part B is now the Stand you can play from (the Music Stand design review of 5 Dec, F-078 to F-084; STAND.md; ADR-069).
 3. **`handoffs/`**: where the last session stopped and what the next one should do. Four are open and interim:
    `phase-3.md` (the work in hand), `phase-1.md` (three steps waiting on Chris's phone), `trust.md` (wrong notes
    and lost work from the 4 December product audit: released as `2026-12-04.trust-1`) and `folio.md` (the interface
@@ -26,11 +26,11 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 
 | Thing | Where | Notes |
 |---|---|---|
-| Release | `2026-12-06.pulse-1` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
+| Release | `2026-12-06.jam-head-1` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
 | Source | `github.com/ambugaton5-alt/interval` (private), branch `main` | The only source (ADR-010). |
 | Production | **https://interval.ambugaton5.workers.dev** | Cloudflare Worker `interval`, static files from the repo root, deployed by Workers Builds on every push to `main`. `.assetsignore` keeps `dev/`, `tools/` and notes off it. |
 | Preview addresses | None work | Cloudflare tries to build every branch and fails (F-026), so there are no previews. If one ever appears, it has its own empty storage and is never "the app". |
-| Mirror | Claude artifact "Interval — Fieldwork", slug `17766d08-8082-4ce1-b5b7-3788d93b5952`, version `1796313282-1ec1` | Private to Chris. **Deliberately still the Phase 1 build** (it needs only the backup feature, then it retires). Published from `main` (`55cbce2`) by hand: `index.html`, `lenses.js`, `release.json`, `dev/README.md`. Its other `dev/` files are the pre-git copy and are stale. **Still holds Chris's real saved progress** until he carries it across. |
+| Mirror (retired) | Claude artifact "Interval — Fieldwork", slug `17766d08-8082-4ce1-b5b7-3788d93b5952`, version `1796556450-775b` | Private to Chris. **Retired 6 Dec (ADR-074):** the Phase 1 build with one added banner, "Interval has moved", linking to production; its Copy backup still works. Its data was let go at Chris's word. Published from `main` (`55cbce2`) by hand: `index.html`, `lenses.js`, `release.json`, `dev/README.md`. Its other `dev/` files are the pre-git copy and are stale. Holds Chris's pre-3 December saves, which he chose not to carry across. |
 | Custom domain | None | `chrismitchell.ca` is deferred by the owner (his email runs on it). |
 | CI | GitHub Actions, `.github/workflows/ci.yml` | Every push: kits' hashes, page matches sources (esbuild 0.25.12), quick checks. Full fast tier by hand ("Run workflow", tier = full). |
 

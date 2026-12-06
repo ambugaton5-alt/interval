@@ -75,11 +75,11 @@ void main(){
   // and the page's light. Its cut edge catches the lamp on one side and falls into shade on the other; it bows a hair,
   // so its face falls off gently from the lamp; it carries the stock's tooth and a satin sheen. A sounding card's lit
   // face is still the glass pass, over this one.
-  const CVS = 'attribute vec2 a_pos; attribute vec4 a_c; attribute vec4 a_r; attribute vec4 a_f; attribute vec4 a_k; attribute vec4 a_i;' +
-    ' uniform vec2 u_res; uniform float u_dpr; varying vec4 v_c; varying vec4 v_r; varying vec4 v_f; varying vec4 v_k; varying vec4 v_i;' +
-    ' void main(){ v_c = a_c; v_r = a_r; v_f = a_f; v_k = a_k; v_i = a_i; gl_Position = vec4(a_pos * u_dpr / u_res * 2.0 - 1.0, 0.0, 1.0); }';
+  const CVS = 'attribute vec2 a_pos; attribute vec4 a_c; attribute vec4 a_r; attribute vec4 a_f; attribute vec4 a_k; attribute vec4 a_i; attribute vec4 a_g; attribute vec4 a_h;' +
+    ' uniform vec2 u_res; uniform float u_dpr; varying vec4 v_c; varying vec4 v_r; varying vec4 v_f; varying vec4 v_k; varying vec4 v_i; varying vec4 v_g; varying vec4 v_h;' +
+    ' void main(){ v_c = a_c; v_r = a_r; v_f = a_f; v_k = a_k; v_i = a_i; v_g = a_g; v_h = a_h; gl_Position = vec4(a_pos * u_dpr / u_res * 2.0 - 1.0, 0.0, 1.0); }';
   const CFS = `precision highp float;
-varying vec4 v_c; varying vec4 v_r; varying vec4 v_f; varying vec4 v_k; varying vec4 v_i;
+varying vec4 v_c; varying vec4 v_r; varying vec4 v_f; varying vec4 v_k; varying vec4 v_i; varying vec4 v_g; varying vec4 v_h;
 uniform vec2 u_res; uniform vec2 u_size; uniform float u_dpr; uniform float u_unit; uniform float u_night; uniform float u_expo; uniform vec4 u_vp;
 uniform sampler2D u_mask; uniform sampler2D u_paper;
 float sdBox(vec2 q, vec2 b, float r){ vec2 d = abs(q) - b + vec2(r); return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
@@ -109,13 +109,26 @@ vec3 shade(vec3 alb, vec3 n, vec3 L, float Ik, float ndl, float rough, float f0)
   return pow(clamp(mix(rad, kn + (1.0 - kn) * (1.0 - exp(-(rad - kn) / (1.0 - kn))), step(kn, rad)), 0.0, 1.0), vec3(1.0 / 2.2));
 }
 float lum(vec3 c){ return dot(pow(c, vec3(2.2)), vec3(0.2126, 0.7152, 0.0722)); }
+// a ring printed round a card (radius, width, dash, gap; css px): its coverage at d px from the centre, angle t
+// g = radius, width, dash and gap packed (sixteenths of a px: dash * 4096 + gap), ink packed (r * 65536 + g * 256 + b)
+float ringAt(vec4 g, float d, float t){
+  if (g.x <= 0.0) return 0.0;
+  float aa = 0.5 / u_dpr, c = 1.0 - smoothstep(g.y * 0.5 - aa, g.y * 0.5 + aa, abs(d - g.x));
+  float dash = floor(g.z / 4096.0) / 16.0, gap = mod(g.z, 4096.0) / 16.0;
+  if (dash > 0.0) { float s = mod(t * g.x, dash + gap); c *= smoothstep(-aa, aa, s) * (1.0 - smoothstep(dash - aa, dash + aa, s)); }
+  return c;
+}
+vec3 inkOf(float w){ return floor(vec3(w / 65536.0, mod(w / 256.0, 256.0), mod(w, 256.0))) / 255.0; }
 float cr(float a, float b){ return (max(a, b) + 0.05) / (min(a, b) + 0.05); }
 void main(){
   vec2 p = gl_FragCoord.xy / u_dpr;
   float sc = max(v_r.z, 0.05), s = v_c.w;
   vec2 q = (p - v_c.xy) * u_unit;
   float sdp = sdShape(q, v_c.z, s) / u_unit, hs = v_f.w, aa = 0.5 / u_dpr;
-  float a = clamp(1.0 - (sdp - hs) * u_dpr, 0.0, 1.0) * v_r.w;
+  float ac = clamp(1.0 - (sdp - hs) * u_dpr, 0.0, 1.0);
+  vec2 dp = (p - v_c.xy) / sc; float dr = length(dp), th = atan(dp.y, dp.x) + 3.14159265;
+  float r1 = ringAt(v_g, dr, th), r2 = ringAt(v_h, dr, th), rg = max(r1, r2) * (1.0 - ac);
+  float a = max(ac, rg) * v_r.w;
   if (a < 0.003) discard;
   vec2 pS = v_r.xy + (p - v_c.xy) / sc;
   vec2 uv = pS * u_dpr / u_res;
@@ -145,20 +158,37 @@ void main(){
     float c0 = cr(yF, yI), cw = cr(yF, lum(cW)), cb = cr(yF, lum(cB));
     if (cw > c0 && cw >= cb) cI = cW; else if (cb > c0) cI = cB;
   }
-  gl_FragColor = vec4(mix(cF, cI, lab), a);
+  // a ring lies on the paper round its card: printed ink, lit as the paper is (flat), by the same lamp
+  vec3 rc = r2 > r1 ? inkOf(v_h.w) : inkOf(v_g.w);
+  vec3 nF = vec3(0.0, 0.0, 1.0), cR = shade(pow(rc, vec3(2.2)), nF, L, Ik, max(L.z, 0.0), 0.46, 0.045) * pl;
+  gl_FragColor = vec4(mix(mix(cF, cI, lab), cR, rg / max(a / max(v_r.w, 1e-3), 1e-3)), a);
 }`;
   const lin = (c) => c.map((v) => Math.pow(v / 255, 2.2));
   // lit cards v1: night token -> the stock it stands for (folio.css #8E887E is #EEEAE1 dimmed; the night role colours of
   // 34-iv-cut-paper.css are the day dyes brightened for paint on black)
   const NIGHT_DYE = { '142,136,126': [238, 234, 225], '240,105,74': [201, 69, 43], '134,169,236': [44, 93, 176], '240,181,68': [231, 166, 48], '125,187,132': [78, 140, 87] };
   const lumOf = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  // a card's rings (radius, width, dash, gap in css px at rest; up to two) and their ink, read once a measure
+  const ringsOf = (s, k) => {
+    const out = [];
+    try {
+      for (const c of k.el.querySelectorAll('.udf-n-ring circle')) {
+        const cs = getComputedStyle(c); if (cs.display === 'none' || cs.visibility === 'hidden' || cs.stroke === 'none' || parseFloat(cs.strokeOpacity || '1') < 0.05) continue;
+        const m = s.xf(c); if (!m) continue; const kk = Math.hypot(m.a, m.b), da = (cs.strokeDasharray || 'none').split(/[ ,]+/).map(parseFloat).filter((v) => v >= 0);
+        const col = (cs.stroke.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/) || [0, 0, 0, 0]).slice(1, 4).map((v) => Math.round(+v));
+        const q = (v) => Math.min(4095, Math.round(v * 16));
+        out.push([(+c.getAttribute('r') || 0) * kk, (parseFloat(cs.strokeWidth) || 1) * kk, da.length >= 2 ? q(da[0] * kk) * 4096 + q(da[1] * kk) : 0, col[0] * 65536 + col[1] * 256 + col[2]]);
+      }
+    } catch (e) {}
+    return out;
+  };
   window.IntervalFolioLit = {
   VS, FS,
   // lit cards v1: compile the card pass (called by the page once WebGL is up)
   cardsInit(gl, sh) {
     const p = gl.createProgram();
     gl.attachShader(p, sh(gl.VERTEX_SHADER, CVS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, CFS));
-    ['a_pos', 'a_c', 'a_r', 'a_f', 'a_k', 'a_i'].forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p);
+    ['a_pos', 'a_c', 'a_r', 'a_f', 'a_k', 'a_i', 'a_g', 'a_h'].forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link');
     const u = {}; ['u_res', 'u_size', 'u_dpr', 'u_unit', 'u_night', 'u_expo', 'u_vp', 'u_mask', 'u_paper'].forEach((n) => { u[n] = gl.getUniformLocation(p, n); });
     return { p, u, buf: gl.createBuffer() };
@@ -189,14 +219,22 @@ void main(){
       const fill = s.night ? (NIGHT_DYE[k.fill.map(Math.round).join()] || k.fill) : k.fill;
       // a cut wall painted as a gradient is light, not print: the edge is lit here; a light outline on a dark card stays (it is cut)
       let st = k.skc || fill; if (k.fo && lumOf(st) < lumOf(fill)) st = fill;
-      const f = lin(fill), kc = lin(st), ic = lin(k.ink || fill), sx = k.M * 1.3 * sc + (k.sw || 0) + 3;
-      const v = [x, s.H - y, k.type, k.M / (s.mMed || k.M) * sc, k.x, s.H - k.y, sc, al, f[0], f[1], f[2], (k.sw || 0) / 2 * sc, kc[0], kc[1], kc[2], k.po ? 1 : 0, ic[0], ic[1], ic[2], 0];
+      if (k.rings === undefined) {
+        k.rings = ringsOf(s, k);
+        // folio.css paints a night card's ring pre-dimmed for the low lamp (125,119,110 round #8E887E); lit here, it is the
+        // card's own stock, a shade under its face (a ring is never whiter than the face it rings)
+        if (s.night && k.fill.join() === '142,136,126') for (const g of k.rings) if (g[3] === 125 * 65536 + 119 * 256 + 110) g[3] = 214 * 65536 + 210 * 256 + 202;
+      }
+      const R2 = [0, 1].map((j) => k.rings[j] || [0, 0, 0, 0]);
+      const f = lin(fill), kc = lin(st), ic = lin(k.ink || fill);
+      const sx = Math.max(k.M * 1.3 * sc + (k.sw || 0) + 3, ...k.rings.slice(0, 2).map((g) => (g[0] + g[1]) * sc + 2));
+      const v = [x, s.H - y, k.type, k.M / (s.mMed || k.M) * sc, k.x, s.H - k.y, sc, al, f[0], f[1], f[2], (k.sw || 0) / 2 * sc, kc[0], kc[1], kc[2], k.po ? 1 : 0, ic[0], ic[1], ic[2], 0, ...R2[0], ...R2[1]];
       for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [-1, 1], [1, -1], [1, 1]]) out.push(x + dx * sx, s.H - y + dy * sx, ...v);
       drawn.add(k.el);
     });
     for (const el of s.svg.querySelectorAll('.udf-n.fo-lit')) if (!drawn.has(el)) el.classList.remove('fo-lit');
     for (const el of drawn) if (!el.classList.contains('fo-lit')) el.classList.add('fo-lit');
-    const n = out.length / 22;
+    const n = out.length / 30;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, s.cw, s.ch);
     gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, s.cw, s.ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST);
     if (n) {
@@ -206,10 +244,10 @@ void main(){
       const vp = s.sheet && s.vp; gl.uniform4f(u.u_vp, vp ? vp[0] : 0, vp ? vp[1] : 0, vp ? vp[2] : 0, vp ? vp[3] : 0);
       gl.uniform1i(u.u_mask, 0); gl.uniform1i(u.u_paper, 2);
       gl.bindBuffer(gl.ARRAY_BUFFER, C.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.DYNAMIC_DRAW);
-      const F = 88; gl.vertexAttribPointer(0, 2, gl.FLOAT, false, F, 0);
-      for (let i = 1; i <= 5; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, F, 8 + (i - 1) * 16); }
+      const F = 120; gl.vertexAttribPointer(0, 2, gl.FLOAT, false, F, 0);
+      for (let i = 1; i <= 7; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, F, 8 + (i - 1) * 16); }
       gl.drawArrays(gl.TRIANGLES, 0, n);
-      for (let i = 1; i <= 5; i++) gl.disableVertexAttribArray(i);
+      for (let i = 1; i <= 7; i++) gl.disableVertexAttribArray(i);
       gl.bindBuffer(gl.ARRAY_BUFFER, P.quad); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     }
     s.cvx.clearRect(0, 0, s.cw, s.ch); s.cvx.drawImage(canvas, 0, sy, s.cw, s.ch, 0, 0, s.cw, s.ch);

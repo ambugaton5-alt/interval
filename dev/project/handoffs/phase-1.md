@@ -1,7 +1,7 @@
 # Phase 1 handoff: a home and a safety net
 
-**Status: interim. The engineering is released; the phase is not closed.** Three exit steps need Chris and a phone
-(section G). Written 3 December 2026 at the end of the phase's first session.
+**Status: interim. The engineering is released; the phase is not closed.** The exit plan of 6 December (section J)
+replaces section G: continue with the new address, let the old copy go, retire the mirror. Written 3 December 2026 at the end of the phase's first session.
 
 ## A. Identity and exact state
 
@@ -169,3 +169,23 @@ mark it interim.
 
 I am usually on my phone: lead with the answer, keep replies short, and tell me plainly when something is unverified.
 ```
+
+## J. The exit plan (6 December 2026; ADR-074)
+
+**Chris, 6 Dec: continue with the new address; let the old copy go.** He has used the new address daily since
+3 December, so it already holds his current work, and the mirror (a Claude artifact on the 3 December build) holds
+only what came before: about two days of Practice v3 history (it launched 1 Dec), the Stand pilot's first pins, any
+Jam songs saved there, and the Modes tool's setup under its legacy key. Asked whether any of it would be missed, he
+said no, and declined the 30-second insurance of saving the backup text. Nothing is carried across, so no merge
+feature is built and the exit no longer waits on A3.
+
+| Step | Who | What | Done when |
+|---|---|---|---|
+| E1 The phone checks | Chris | At the new address: Tuner › Listen hears a string; Jam's drums play (F-003). He has not tried yet (6 Dec). | He says so |
+| E2 Retire the mirror | Claude | Republish the mirror with one banner: "Interval has moved", a link to the new address, its Copy backup still working (so the door stays open if he changes his mind); nothing else changed. | Done 6 Dec: version `1796556450-775b` (one banner inserted after `<body>`, nothing else changed) |
+| E3 Close | Claude | STATE (mirror retired), this handoff final, ROADMAP's Phase 1 done once E1 is said; Phase 2 keeps its turn in the order of work. | Records merged |
+
+**Optional, any time:** F-026, one switch in Cloudflare (build only `main`). F-024 and F-025 stay with C10.
+
+**What would reopen it:** Chris asking for something from the old copy. The mirror keeps working behind its banner
+and its backup can be restored into a fresh profile and merged by hand.

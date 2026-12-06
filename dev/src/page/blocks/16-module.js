@@ -15344,9 +15344,21 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           ),
         g = At.filter((m) => m.group === "study");
       this.view.classList.add("ivj2");
+      // jam head 1: while Jam is on screen its tempo is the one in force, so the bar's metronome chip shows and changes it
+      window.IntervalRhythm &&
+        ((window.IntervalRhythm.owner = {
+          name: "jam",
+          active: () => this.jamShown() && /^#\/jam/.test(location.hash),
+          tempo: () => ({ bpm: this.api.context.get().tempo, meter: this.song()?.meter || "4/4" }),
+          set: (v) => this.api.context.set({ tempo: Math.max(30, Math.min(260, Math.round(v))) }),
+        }),
+        window.IntervalRhythm.repaint?.());
       this.paintBarChip(S, o);
       (be(
         this.view,
+        // jam head 1 (6 Dec 2026, Chris: "it took me a while to even see where the actual selector is"): the track is
+        // a full-width bar at the top of Jam, not a squeezed title in the app's bar
+        this.lying() ? null : this.trackBar(S, o),
         // jam v2: one row above the chords: the sections, the chords chip, Undo when there is something to undo, Shapes
         l(
           "header",
@@ -15583,6 +15595,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     // audit set 4: a phone on its side gives the neck the height, so the chords chip moves up into the bar and the
     // sections get the whole row above the chords
     paintBarChip(S, o) {
+      if (!this.lying()) return this.api.setLocalNav("jam", null);
       let n = S ? this.songMenu(S) : l("h2", { class: "iv-h" }, o.name);
       this.api.setLocalNav("jam", l("div", { class: "ivj-barchip" }, n, this.lying() ? this.progButton(o) : null));
     },
@@ -16536,6 +16549,31 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       }
     },
     // the chip that opens the Chords sheet: the progression's first numerals, as the rail shows them
+    // the track bar: what is loaded, in words a player uses, and the one way to change it
+    trackBar(S, o) {
+      let c = this.api.context.get(),
+        meter = S?.meter || `${c.meter?.n || 4}/${c.meter?.d || 4}`,
+        kind = S ? (S.sections.length > 1 ? "Song" : "Loop") : "Progression",
+        key = `${F(c.tonic)} ${(ve[c.scale]?.name || "").toLowerCase()}`.trim();
+      return l(
+        "button",
+        {
+          type: "button",
+          class: "ivj-trackbar",
+          "data-k": "ivs-song",
+          "aria-haspopup": "dialog",
+          "aria-label": `Backing track: ${S ? S.title : o.name}, ${kind.toLowerCase()} in ${key}, ${c.tempo} bpm, ${meter}. Change the track`,
+          onclick: () => this.openSheet(S ? "track" : "prog"),
+        },
+        l(
+          "span",
+          { class: "ivj-trackbar-t" },
+          l("span", { class: "ivj-trackbar-n" }, S ? S.title : o.name),
+          l("span", { class: "ivj-trackbar-m" }, `${kind} \u00B7 ${key} \u00B7 ${c.tempo} bpm \u00B7 ${meter}`),
+        ),
+        l("span", { class: "ivj-trackbar-go" }, "Change", l("span", { class: "ivj-caret", "aria-hidden": "true" })),
+      );
+    },
     progButton(o) {
       let b = (o.full || o.bars || []).map((x) =>
           String(x)
@@ -16551,11 +16589,16 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           class: "ivj-progbtn",
           "data-k": "jam-prog",
           "aria-haspopup": "dialog",
-          title: "Choose the chords",
-          "aria-label": `Chords: ${t || "choose"}`,
+          title: this.songMode() ? `Change the ${this.form().name}'s chords (the rest of the track stays)` : "Choose the chords",
+          "aria-label": `${this.songMode() ? `${this.form().name} chords` : "Chords"}: ${t || "choose"}`,
           onclick: () => this.openSheet("prog"),
         },
-        l("span", { class: "ivj-progbtn-t" }, tt || "Chords"),
+        l(
+          "span",
+          { class: "ivj-progbtn-w" },
+          l("span", { class: "ivj-progbtn-k" }, this.songMode() && this.song()?.sections.length > 1 ? `${this.form().name} chords` : "Chords"),
+          l("span", { class: "ivj-progbtn-t" }, tt || "Choose"),
+        ),
         l("span", { class: "ivj-caret", "aria-hidden": "true" }),
       );
     },

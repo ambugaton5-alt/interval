@@ -1,0 +1,80 @@
+"""Jam head 1 (6 Dec 2026). Chris, on his phone: "I keep trying to change the track with the chord progression drop
+down, and it took me a while to even see where the actual selector is." Reproduced on release r-3: upright, the
+track's name sat in the app's bar squeezed to two letters ("Ci…"), the section's chords chip looked like the picker,
+and the bar's metronome chip said 300 5/4 while Jam's own tempo said 104 bpm.
+
+  1. upright: a full-width track bar at the top of Jam names the track, says what it is (song or loop, key, tempo,
+     metre) and opens the backing tracks; the app's bar names the place, as elsewhere; a pick lands in the bar;
+  2. the chords chip says whose chords it changes ("Verse chords") and its sheet says so ("Chords for Verse");
+  3. on Jam the metronome chip shows and changes Jam's tempo, idle or playing; elsewhere it is the player's own again;
+  4. a phone on its side keeps the track in the app's bar (the neck needs the height).
+Usage: python3 -I jamhead.py.txt <tests dir> <app dir>"""
+import sys, os, json, types
+H = types.ModuleType("harness"); exec(open(os.path.join(sys.argv[1], "harness.py.txt" if os.path.exists(os.path.join(sys.argv[1], "harness.py.txt")) else "harness.py")).read(), H.__dict__)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+ok = True
+def check(name, cond, info=""):
+    global ok
+    print(("  ok   " if cond else "  FAIL ") + name + (f"  {str(info)[:400]}" if info != "" and not cond else ""))
+    ok = ok and bool(cond)
+
+# a player whose own metronome sits at 300 in 5/4, as Chris's did
+SEED = "try{localStorage.setItem('interval.rhythm','on');localStorage.setItem('interval.pulse.v1',JSON.stringify({bpm:300,meter:'5/4'}))}catch(e){}"
+J = "document.querySelector('.iv-jam').__jam"
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME)
+    ctx = H.phone(b, app, init=SEED)
+    pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    pg.goto(H.BASE + "index.html#/jam", wait_until="load"); pg.wait_for_timeout(4500)
+    pg.evaluate(f"()=>{J}.loadPreset('tpl:folk')"); pg.wait_for_timeout(2000)
+
+    # 1. the track bar
+    tb = pg.evaluate("""()=>{const t=document.querySelector('.iv-jam .ivj-trackbar'); if(!t) return null; const r=t.getBoundingClientRect();
+      return {n:t.querySelector('.ivj-trackbar-n')?.textContent, m:t.querySelector('.ivj-trackbar-m')?.textContent, w:Math.round(r.width), h:Math.round(r.height), top:Math.round(r.top)}}""")
+    check("upright: a track bar names the track at the top of Jam, nearly the screen's width", tb and tb["n"] == "Indie Folk" and tb["w"] >= 330 and tb["h"] >= 44, json.dumps(tb))
+    check("upright: it says what the track is: song, key, tempo, metre", tb and tb["m"] and tb["m"].startswith("Song") and "bpm" in tb["m"] and "4/4" in tb["m"], json.dumps(tb))
+    bar = pg.evaluate("""()=>{const ln=document.querySelector('.iv-bar .iv-localnav'), t=document.querySelector('.iv-bar .iv-bar-tools');
+      const pl=document.querySelector('.iv-bar .iv-title'); return {slot: ln ? Math.round(ln.getBoundingClientRect().width) : 0, title: !!document.querySelector('.iv-bar .ivj-titlebtn'),
+        place: pl && pl.getBoundingClientRect().width > 0 ? pl.textContent : null, right: Math.round(t.getBoundingClientRect().right)}}""")
+    check("upright: the app's bar names the place, as elsewhere, with no squeezed track name or empty slot", not bar["title"] and bar["slot"] == 0 and bar["place"] == "Jam" and bar["right"] <= 390, json.dumps(bar))
+    pg.click(".ivj-trackbar"); pg.wait_for_timeout(1200)
+    sh = pg.evaluate("()=>{const d=document.querySelector('dialog[data-sheet=ivj-track]'); return d ? {open:d.open, h:d.querySelector('.iv-sheet-head h2')?.textContent, presets:d.querySelectorAll('.ivj-preset').length} : null}")
+    check("upright: the track bar opens the backing tracks", sh and sh["open"] and sh["presets"] > 10, json.dumps(sh))
+    pg.evaluate("()=>{const b=[...document.querySelectorAll('dialog[data-sheet=ivj-track] .ivj-preset')].find(x=>/Alt Rock/.test(x.textContent)); b && b.click()}"); pg.wait_for_timeout(2200)
+    n2 = pg.evaluate("()=>[document.querySelector('.ivj-trackbar-n')?.textContent, document.querySelector('dialog[data-sheet=ivj-track]')?.open]")
+    check("upright: a pick closes the sheet and lands in the track bar", n2[0] == "Alt Rock" and not n2[1], json.dumps(n2))
+
+    # 2. the chords chip
+    pg.evaluate(f"()=>{J}.loadPreset('tpl:folk')"); pg.wait_for_timeout(1800)
+    cb = pg.evaluate("()=>{const c=document.querySelector('[data-k=jam-prog]'); return c ? {k:c.querySelector('.ivj-progbtn-k')?.textContent, label:c.getAttribute('aria-label')} : null}")
+    check("the chords chip says whose chords it changes", cb and cb["k"] == "Intro chords" and cb["label"].startswith("Intro chords:"), json.dumps(cb))
+    pg.click("[data-k=jam-prog]"); pg.wait_for_timeout(1200)
+    ph = pg.evaluate("()=>document.querySelector('dialog[data-sheet=ivj-prog] .iv-sheet-head h2')?.textContent")
+    check("its sheet says so", ph == "Chords for Intro", ph)
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(700)
+
+    # 3. the chip follows Jam's tempo
+    c1 = pg.evaluate(f"()=>({{chip:document.querySelector('.iv-pulsechip-bpm')?.textContent, m:document.querySelector('.iv-pulsechip-m')?.textContent, jam:String({J}.api.context.get().tempo), song:document.querySelector('.iv-pulsechip')?.classList.contains('is-song')}})")
+    check("on Jam, idle: the metronome chip shows Jam's tempo and metre, not the player's 300 5/4", c1["chip"] == c1["jam"] and c1["m"] == "4/4" and c1["song"], json.dumps(c1))
+    pg.click("[data-k=pulse-chip]"); pg.wait_for_selector("[data-k=pulse-plus]", timeout=20000); pg.wait_for_timeout(500)
+    whose = pg.evaluate("()=>document.querySelector('dialog[data-sheet=pulse]')?.innerText || ''")
+    pg.click("[data-k=pulse-plus]"); pg.wait_for_timeout(500)
+    c2 = pg.evaluate(f"()=>({{jam:{J}.api.context.get().tempo, chip:document.querySelector('.iv-pulsechip-bpm').textContent, bar:document.querySelector('.ivj-trackbar-m').textContent, own:window.IntervalRhythm.pulse.bpm}})")
+    check("on Jam: the metronome changes Jam's tempo (chip, track bar) and leaves the player's own alone", c2["jam"] == int(c1["jam"]) + 1 and c2["chip"] == str(c2["jam"]) and f"{c2['jam']} bpm" in c2["bar"] and c2["own"] == 300, json.dumps(c2))
+    check("on Jam: the metronome says whose tempo it is", "backing track" in whose, whose[:200])
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
+    pg.evaluate("location.hash='#/fretboard'"); pg.wait_for_timeout(2500)
+    c3 = pg.evaluate("()=>[document.querySelector('.iv-pulsechip-bpm')?.textContent, document.querySelector('.iv-pulsechip-m')?.textContent]")
+    check("elsewhere: the chip is the player's own again (300, 5/4)", c3 == ["300", "5/4"], json.dumps(c3))
+    check("no page errors", not errs, json.dumps(errs))
+    ctx.close()
+
+    # 4. a phone on its side
+    ctx = b.new_context(viewport={"width": 844, "height": 390}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    ctx.route("**/*", H.router(app)); ctx.add_init_script(H.NO_TOUR + SEED)
+    pg = ctx.new_page(); pg.goto(H.BASE + "index.html#/jam", wait_until="load"); pg.wait_for_timeout(4500)
+    side = pg.evaluate("()=>({bar: !!document.querySelector('.iv-bar .ivj-titlebtn'), page: !!document.querySelector('.iv-jam .ivj-trackbar')})")
+    check("on its side: the track stays in the app's bar and the page gives the neck the height", side["bar"] and not side["page"], json.dumps(side))
+    b.close()
+print("PASS" if ok else "FAIL"); sys.exit(0 if ok else 1)

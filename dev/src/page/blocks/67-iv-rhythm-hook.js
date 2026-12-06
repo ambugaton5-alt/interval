@@ -40,7 +40,13 @@
     clickVoice: () => pulse.voice || 'W',
     songPlaying,
     /** The tempo in force: a playing song's own, otherwise the player's. */
-    tempo: () => { const s = songPlaying(); return s ? { bpm: Math.round(s.tempo), meter: s.meter || '4/4', song: true } : { bpm: pulse.bpm, meter: pulse.meter, song: false }; },
+    /** The place on screen that owns the tempo (Jam registers itself), if any: the chip shows and changes its tempo. */
+    owner: null,
+    tempo: () => {
+      const o = window.IntervalRhythm.owner; let a = null; try { a = o && o.active() ? o.tempo() : null; } catch (e) {}
+      if (a) return { bpm: Math.round(a.bpm), meter: a.meter || '4/4', song: true, owner: o.name };
+      const s = songPlaying(); return s ? { bpm: Math.round(s.tempo), meter: s.meter || '4/4', song: true } : { bpm: pulse.bpm, meter: pulse.meter, song: false };
+    },
     score: () => script('groove.js?v=@@HASH:groove.js@@', 'IntervalGroove'),
     // the score first, then the metronome that reads it: fetched together, the smaller file could run before the score existed
     load: () => script('groove.js?v=@@HASH:groove.js@@', 'IntervalGroove').then(() => script('pulse.js?v=@@HASH:pulse.js@@', 'IntervalPulse')),
@@ -67,8 +73,8 @@
     el.querySelector('.iv-pulsechip-bpm').textContent = String(t.bpm);
     el.querySelector('.iv-pulsechip-m').textContent = t.meter;
     el.classList.toggle('is-song', !!t.song);
-    el.setAttribute('aria-label', `Tempo ${t.bpm}, ${t.meter}${t.song ? ', the song playing' : ''}. Open the metronome`);
-    el.title = t.song ? 'The song’s tempo while it plays' : 'Tempo and metre: open the metronome';
+    el.setAttribute('aria-label', `Tempo ${t.bpm}, ${t.meter}${t.owner ? ', the backing track' : t.song ? ', the song playing' : ''}. Open the metronome`);
+    el.title = t.owner ? 'The backing track’s tempo' : t.song ? 'The song’s tempo while it plays' : 'Tempo and metre: open the metronome';
   };
   const mount = () => {
     const tools = document.querySelector('.iv-bar-tools'), key = tools && tools.querySelector('[data-k="ctx-chip"]');
@@ -80,6 +86,7 @@
   const tryMount = () => { if (!mount()) setTimeout(tryMount, 250); };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', tryMount); else tryMount();
   subs.add(paint);
+  window.IntervalRhythm.repaint = paint;
   // a song starting or stopping changes what the chip shows; the band says so when it plays or stops
   const watch = () => { try { if (window.IntervalBand) { window.IntervalBand.subscribe(paint); window.IntervalBand.transport.on(paint); return; } } catch (e) {} setTimeout(watch, 800); };
   watch();

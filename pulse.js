@@ -46,7 +46,8 @@ function tempoNow() { return R.tempo(); }
 function setTempo(bpm, from) {
   bpm = clamp(Math.round(bpm), 30, 300);
   const t = tempoNow();
-  if (t.song) { try { window.IntervalBand.updateLoop({ tempo: bpm }); } catch (e) {} }
+  if (t.owner) { try { R.owner.set(bpm); } catch (e) {} }
+  else if (t.song) { try { window.IntervalBand.updateLoop({ tempo: bpm }); } catch (e) {} }
   else R.setPulse({ bpm });
   if (from !== 'dial') paintDial(); paintTempo();
 }
@@ -249,7 +250,7 @@ function paintDial() {
 function paintTempo() {
   const ui = S.ui; if (!ui) return;
   const t = tempoNow();
-  ui.whose.textContent = t.song ? 'The song playing keeps its own tempo; this changes it while it plays. Yours comes back when it stops.' : '';
+  ui.whose.textContent = t.owner ? 'This is the backing track’s tempo. Your own comes back outside Jam.' : t.song ? 'The song playing keeps its own tempo; this changes it while it plays. Yours comes back when it stops.' : '';
   ui.whose.hidden = !t.song;
 }
 function paintGo() {
