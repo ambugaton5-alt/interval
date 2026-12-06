@@ -7,7 +7,6 @@ Per file: loudness (BS.1770 K-weighted, ungated, LUFS), the level of each octave
 noise), the low band's swing (40-160 Hz in 100 ms windows: the 90th percentile minus the median of the sounding ones,
 dB: how even the bottom is) and the crest factor (peak over RMS, dB: how much of the pluck is left)."""
 import sys, json, wave, numpy as np
-from scipy.signal import butter, sosfilt, lfilter
 
 BANDS = [(40, 80), (80, 160), (160, 320), (320, 640), (640, 1250), (1250, 2500), (2500, 5000), (5000, 10000)]
 NAMES = ['bottom', 'weight', 'mud', 'box', 'attack', 'clank', 'snap', 'noise']
@@ -19,24 +18,36 @@ def read(p):
     return x.mean(axis=1), sr
 
 
-def kweight(x, sr):
-    # BS.1770 pre-filter (shelf) and RLB high-pass, at 48 kHz coefficients
-    b1, a1 = [1.53512485958697, -2.69169618940638, 1.19839281085285], [1.0, -1.69065929318241, 0.73248077421585]
-    b2, a2 = [1.0, -2.0, 1.0], [1.0, -1.99004745483398, 0.99007225036621]
-    return lfilter(b2, a2, lfilter(b1, a1, x))
+# numpy alone (CI has no scipy): every filter is applied in the frequency domain over the whole file. Power through a
+# filter is the spectrum's power weighted by |H|^2 (Parseval), exact for the figures below; the low band's 100 ms windows
+# use the same weighting as a zero-phase filter. The responses are the bilinear Butterworth band-passes (4th order
+# prototype, as scipy's butter(4, [lo, hi], 'bandpass')) and BS.1770's two K-weighting biquads at 48 kHz.
+def biquad_h2(b, a, w):
+    z = np.exp(-1j * w)
+    return np.abs((b[0] + b[1] * z + b[2] * z * z) / (a[0] + a[1] * z + a[2] * z * z)) ** 2
+
+
+def bp_h2(lo, hi, sr, w, n=4):
+    t = np.tan(np.clip(w, 1e-9, np.pi - 1e-6) / 2)
+    o1, o2 = np.tan(np.pi * lo / sr), np.tan(np.pi * hi / sr)
+    return 1.0 / (1.0 + ((t * t - o1 * o2) / (t * (o2 - o1))) ** (2 * n))
+
+
+KW = ([1.53512485958697, -2.69169618940638, 1.19839281085285], [1.0, -1.69065929318241, 0.73248077421585]), ([1.0, -2.0, 1.0], [1.0, -1.99004745483398, 0.99007225036621])
 
 
 def feats(p):
     x, sr = read(p)
-    k = kweight(x, sr)
-    lufs = -0.691 + 10 * np.log10(np.mean(k * k) + 1e-20)
-    tot = np.mean(x * x) + 1e-20
+    X = np.fft.rfft(x); w = np.linspace(0, np.pi, len(X)); P = np.abs(X) ** 2
+    P[1:-1] *= 2  # one-sided
+    tot = P.sum() / len(x) ** 2 + 1e-20
+    k = biquad_h2(*KW[0], w) * biquad_h2(*KW[1], w)
+    lufs = -0.691 + 10 * np.log10((P * k).sum() / len(x) ** 2 + 1e-20)
     out = {'file': p.split('/')[-1], 'lufs': round(lufs, 2)}
     for (lo, hi), nm in zip(BANDS, NAMES):
-        y = sosfilt(butter(4, [lo, hi], 'bandpass', fs=sr, output='sos'), x)
-        out[nm] = round(10 * np.log10(np.mean(y * y) / tot + 1e-20), 1)
-    lb = sosfilt(butter(4, [40, 160], 'bandpass', fs=sr, output='sos'), x)
-    w = int(0.1 * sr); lv = np.array([10 * np.log10(np.mean(lb[i:i + w] ** 2) + 1e-20) for i in range(0, len(lb) - w, w)])
+        out[nm] = round(10 * np.log10((P * bp_h2(lo, hi, sr, w)).sum() / len(x) ** 2 / tot + 1e-20), 1)
+    lb = np.fft.irfft(X * np.sqrt(bp_h2(40, 160, sr, w)), len(x))
+    n = int(0.1 * sr); lv = np.array([10 * np.log10(np.mean(lb[i:i + n] ** 2) + 1e-20) for i in range(0, len(lb) - n, n)])
     lv = lv[lv > lv.max() - 30]
     out['lowSwing'] = round(float(np.percentile(lv, 90) - np.median(lv)), 1)
     out['crest'] = round(20 * np.log10(np.max(np.abs(x)) / np.sqrt(np.mean(x * x))), 1)
