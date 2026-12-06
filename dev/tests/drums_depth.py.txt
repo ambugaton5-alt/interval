@@ -2,8 +2,7 @@
 
     python3 -I drums_depth.py <tests dir> <app dir>
 
-  off        with the switch off the drum machine is as it was: no ornament or tuplet in a step's details, no readout,
-             four bars at most
+  (off      gone with the switch, integrate-1: the drum machine always has its depth)
   readout    with it on, the card reads the groove: hits a beat and syncopation, with the middle marked
   transforms half-time doubles the bars and every position; double-time after it gives the beat back, twice; a step
              later then a step earlier is the beat; mirror twice is the beat; one that cannot fit the grid changes nothing
@@ -53,19 +52,6 @@ def details(page, lane, c):
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
-
-    # ---- off
-    ctx, page, errs = open_drums(b, SEED)
-    click(page, "ivdr-inspect")
-    opened = details(page, "S", 4)
-    off = page.evaluate("()=>({orn: !!document.querySelector('[data-k^=\"ivdr-orn\"]'), tup: !!document.querySelector('[data-k^=\"ivdr-tup\"]'), read: !!document.querySelector('[data-k=ivdr-read]')})")
-    check("off: a step's details open, with no ornament, tuplet or readout", opened and not off["orn"] and not off["tup"] and not off["read"], json.dumps(off))
-    shut(page)
-    for _ in range(6):
-        if page.evaluate("()=>!!document.querySelector('[data-k=ivdr-addbar]')"): click(page, "ivdr-addbar", 250)
-    check("off: four bars at most", page.evaluate(BEAT)["bars"] == 4, str(page.evaluate(BEAT)["bars"]))
-    check("off: no errors", not errs, json.dumps(errs))
-    ctx.close()
 
     # ---- on
     ctx, page, errs = open_drums(b, SEED + "try{localStorage.setItem('interval.rhythm','on')}catch(e){}")

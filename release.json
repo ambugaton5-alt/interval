@@ -1,12 +1,12 @@
 {
  "app": "interval",
- "release": "2026-12-06.practice-3",
+ "release": "2026-12-06.integrate-1",
  "sha256": {
-  "index.html": "a980e1a17e8ec4d4c2f890ccd43e801d8dccc78435e058c882caad8d094e7ef5",
+  "index.html": "9b17e8d7d548d6f57c2c5e7450386d0ffd637d161f22142e1fe16abd0c116dc6",
   "lenses.js": "b3e57017e9bba40aa728d485c29e53a7f3751c1d247c96bff11fd481743799c8",
-  "practice.js": "459048381490066c95374cfba4a79e5888a33a3a01e05d4d0568aa1607d5bd8c",
-  "partner.js": "930aff33f0cbd226566502cdb9a6d23513063e00c4f2f6bcbdcc834862fdf51a",
-  "play.js": "74a5b9b515447943720c8c75d52e07ef9d5635c49f6373b1b71b16dc4a9b39f2",
+  "practice.js": "366d8588d94fc0ecfe56c5788657a9e9865ed8b43342e1dc33d11898ab6ed721",
+  "partner.js": "80f8e92608d6e79a10762e2611814a8e3d501b14e61d3dbf0ecc766b1fa08747",
+  "play.js": "4f47d1b31c226808d891c70f961879af944ab5c1567ae87b9e026686bb2fcc3c",
   "content.json": "5c68a9efe99180dae550e24e6a3b530f7533610e5e17edd2fd1eac8f5dfafc81"
  }
 }

@@ -1,8 +1,8 @@
 """The Stand and the index tabs (stand v1, index tabs v1, 1 Dec 2026; canon dev/design/STAND.md, NAVIGATION.md rule 2a).
 On a phone:
   1. a new player's first paint fetches neither stand.js nor facts.json, and no place shows a strip;
-  2. after the first tap the Stand is at the top of Find while nothing is typed: Pin this page, the note, one fact card;
-     typing hides it, clearing brings it back; Another deals a different card and that card is the one there next time;
+  2. the Stand is a place of its own (integrate-1: Find no longer holds it) with one fact card from the deck; Another
+     deals a different card and that card is the one there next time; a strip's Stand key opens it;
   3. a pin is a setup: pinned on Call and answer level 2 in C major, opened from A Dorian, it restores the level and the
      key and says so with the app's receipt; Practice shows it in its strip, the Library does not;
   4. eight pins at most; Arrange moves one earlier and takes one down;
@@ -73,31 +73,22 @@ with sync_playwright() as p:
     pg.evaluate("location.hash='#/fretboard/boxes'"); pg.wait_for_timeout(2500)
     check("the Fretboard keeps its own row", pg.evaluate("!!document.querySelector('.iv-bar .iv-seg.is-tabs') && !document.querySelector('.iv-bar .iv-itabs')"))
 
-    # 2. the Stand in Find
-    pg.evaluate("location.hash='#/practice/call-answer?level=2'"); pg.wait_for_timeout(3600)
-    pg.click('[data-k=find]'); pg.wait_for_timeout(1500)
-    S = """()=>{const s=document.querySelector('.iv-find-list > .iv-stand-li .iv-stand'); if(!s) return null; const c=s.querySelector('.iv-st-card');
-      return {first: document.querySelector('.iv-find-list').firstElementChild.classList.contains('iv-stand-li'), add:(s.querySelector('[data-k=stand-pin] strong')||{}).textContent, sub:(s.querySelector('[data-k=stand-pin] small')||{}).textContent,
-        note:!!s.querySelector('.iv-st-note'), card:c&&c.dataset.card, text:c&&c.querySelector('.iv-st-fact').textContent, no:c&&c.querySelector('.iv-st-card-top b').textContent,
-        keys:[...s.querySelectorAll('.iv-st-keys a.iv-st-key')].map(a=>a.querySelector('strong').textContent), full: !!(s.querySelector('[data-k=stand-pin]')||{}).disabled}}"""
+    # 2. the Stand, a place of its own (integrate-1)
+    pg.evaluate("location.hash='#/stand'"); pg.wait_for_timeout(2500)
+    S = """()=>{const s=document.querySelector('.iv-sth'); if(!s) return null; const c=s.querySelector('.iv-st-card');
+      return {card:c&&c.dataset.card, text:c&&c.querySelector('.iv-st-fact').textContent, no:c&&c.querySelector('.iv-st-card-top b').textContent,
+        keys:[...s.querySelectorAll('.iv-sth-pins a.iv-st-key')].map(a=>a.querySelector('strong').textContent), find: !!document.querySelector('.iv-find-list .iv-stand-li')}}"""
     r = pg.evaluate(S)
-    check("the Stand leads Find while nothing is typed", r and r["first"] and r["add"] == "Pin this page" and r["sub"] == "Call and answer" and r["note"], r)
-    check("with one fact card from the deck", r and r["card"] in {c["id"] for c in cards} and len(r["text"]) > 30 and r["no"].startswith("No. ") and got("facts.json"), r)
+    check("the Stand has one fact card from the deck, and Find does not hold it", r and r["card"] in {c["id"] for c in cards} and len(r["text"]) > 30 and r["no"].startswith("No. ") and got("facts.json") and not r["find"], r)
     first = r["card"]
-    pg.fill('dialog.iv-find input[type=search]', "dorian"); pg.wait_for_timeout(500)
-    check("typing puts the Stand away", pg.evaluate("!document.querySelector('.iv-find-list .iv-stand-li')"))
-    pg.fill('dialog.iv-find input[type=search]', ""); pg.wait_for_timeout(500)
-    check("clearing brings it back, same card", (pg.evaluate(S) or {}).get("card") == first)
     pg.click('[data-k=stand-next]'); pg.wait_for_timeout(500)
     second = pg.evaluate(S)["card"]
     check("Another deals a different card", second != first and second)
     # 3. a pin is a setup
-    pg.click('[data-k=stand-pin]'); pg.wait_for_timeout(400)
-    r = pg.evaluate(S)
-    check("pinned: the key appears and the button says so", r["keys"] == ["Call and answer"] and r["add"] == "Pinned", r)
+    pg.evaluate("location.hash='#/practice/call-answer?level=2'"); pg.wait_for_timeout(3600)
+    pg.evaluate("IVStand.pin(IVStand.here())"); pg.wait_for_timeout(300)
     pin = pg.evaluate("IVStand.pins()[0]")
     check("the pin keeps the address, the level and the key", pin["href"] == "#/practice/call-answer?level=2" and pin["ctx"]["scale"] == "major" and "Level 2" in pin["sub"] and pin["place"] == "practice", pin)
-    pg.keyboard.press("Escape"); pg.wait_for_timeout(500)
     pg.evaluate("location.hash='#/library'"); pg.wait_for_timeout(1500)
     check("the Library shows no strip for a Practice pin", pg.evaluate("!document.querySelector('.iv-lx .iv-st-strip, .iv-s3 .iv-st-strip, .iv-place-library .iv-st-strip')"))
     pg.evaluate("window.interval.context.set({tonic:{letter:5,acc:0},scale:'dorian'})"); pg.wait_for_timeout(300)
@@ -107,16 +98,14 @@ with sync_playwright() as p:
     pg.click('.iv-practice .iv-st-strip a.iv-st-key'); pg.wait_for_timeout(2500)
     st = pg.evaluate("({hash:location.hash, key:document.querySelector('.iv-ctxchip-key').textContent, lv:(document.querySelector('.iv-x3-lv.is-on')||{}).textContent||'', said:document.body.textContent.includes('from your stand')})")
     check("opened from A Dorian, it restores level 2 and C major, and says so", st["hash"] == "#/practice/call-answer?level=2" and st["key"] == "C major" and st["lv"].startswith("2") and st["said"], st)
-    # the day's card is the one Another left
-    pg.click('[data-k=find]'); pg.wait_for_timeout(900)
-    check("the card is still the one Another dealt", pg.evaluate(S)["card"] == second, pg.evaluate(S))
-    # 4. eight at most, arrange
-    pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+    pg.evaluate("location.hash='#/practice'"); pg.wait_for_timeout(1500)
+    pg.click('.iv-practice .iv-st-strip [data-k=stand-open]'); pg.wait_for_timeout(1500)
+    check("the strip's Stand key opens the Stand, where the card is still the one Another dealt", pg.evaluate("location.hash") == "#/stand" and pg.evaluate(S)["card"] == second, pg.evaluate(S))
+    # 4. eight at most, arrange (on the Stand)
     pg.evaluate("""()=>{ for (const v of ['map','boxes','chords','intervals','keys','modes','shapes']) IVStand.pin({href:'#/fretboard/'+v, title:v, sub:'', place:'fretboard', tags:[]}) }""")
-    pg.evaluate("location.hash='#/library/chords'"); pg.wait_for_timeout(1500)   # somewhere that isn't pinned
-    pg.click('[data-k=find]'); pg.wait_for_timeout(900)
+    pg.wait_for_timeout(500)
     r = pg.evaluate(S)
-    check("eight pins and the stand is full", len(r["keys"]) == 8 and r["full"] and r["add"] == "The stand is full", r)
+    check("eight pins on the Stand", len(r["keys"]) == 8, r)
     check("a ninth is refused", pg.evaluate("IVStand.pin({href:'#/jam', title:'Jam', sub:'', place:'jam', tags:[]})") is None and pg.evaluate("IVStand.pins().length") == 8)
     pg.click('[data-k=stand-edit]'); pg.wait_for_timeout(300)
     second_id = pg.evaluate("IVStand.pins()[1].id")

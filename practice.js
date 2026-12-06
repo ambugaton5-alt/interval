@@ -265,7 +265,7 @@ window.IVPR3 = function (h) {
     ],
     // practice next v1, phase 2 (6 Dec 2026): CAGED connections (Cag)
     caged: [
-      { d: 'The key’s chord in all five shapes, up the neck in order. Strum each, then pick it low to high. The map above shows where you are.', cag: 'map', ear: true, ans: ['You judge', 'Listen'] },
+      { d: 'The key’s chord in all five shapes, up the neck in order. Strum each, then pick it low to high. The map on the neck shows where you are.', cag: 'map', ear: true, ans: ['You judge', 'Listen'] },
       { d: 'Only the roots are lit. Name the shape that hangs on them.', cag: 'roots' },
       { d: 'In one shape: the grip, then its chord tones, then the pentatonic, then the whole scale, each with the click.', cag: 'grow' },
       { d: 'Two neighbouring shapes. Tap a note they share: the door between them.', cag: 'join' },

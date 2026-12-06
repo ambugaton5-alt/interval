@@ -86,8 +86,9 @@ with sync_playwright() as p:
     h2 = pg.evaluate("location.hash"); pg.click('[data-k=x3-lv-4]'); pg.wait_for_timeout(600); h3 = pg.evaluate("location.hash")
     check("chord=Gmaj7&pair=G7&bpm=60" in h and "chord=Am7&pair=A7&bpm=64" in h2 and "level=4" in h3 and "chord=Am7&pair=A7&bpm=64" in h3, f"the address carries chord, pair and tempo, and a level keeps them ({h} {h2} {h3})")
     pg.click('[data-k=arp-root-7]'); pg.click('[data-k=arp-chord-maj7]'); pg.wait_for_timeout(200)
-    # 4. every level. Hear it:
+    # 4. every level. Hear it: (the rhythm engine, always on since integrate-1, starts a device listening; this part is Tap)
     pg.evaluate("localStorage.setItem('interval.practice.v3', JSON.stringify({x:{}, listen:{on:false}}))")
+    pg.reload(); pg.wait_for_timeout(1800)
     go("#/practice/arpeggios?level=1&chord=Gmaj7&pair=G7&bpm=200", 2000)
     pg.click('[data-k=arp-go]'); pg.wait_for_selector('.iv-x3-arp .iv-pr-summary', timeout=30000)
     check((pg.evaluate(REC) or {}).get("L", {}).get("1", {}).get("last") == [1, 1], "Hear it plays, lights and records itself")

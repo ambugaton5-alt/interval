@@ -42,7 +42,7 @@ with sync_playwright() as p:
     s = page.evaluate(PLACE)
     check("a fresh device: five places with the Stand first, the app opens on it, the mark goes to it, ?stand=off changes nothing", s["nav"][:1] == ["nav-stand"] and len(s["nav"]) == 5 and s["place"] == "stand" and s["brand"] == "#/stand" and s["home"] == "on" and page.evaluate("localStorage.getItem('interval.standhome')") is None, s)
     page.evaluate("()=>interval.api.openSettings()"); page.wait_for_timeout(700)
-    check("Settings has no Home switch", page.evaluate("!document.querySelector('[role=radiogroup][aria-label=Home]') && !document.querySelector('[data-k=set-standhome]')"))
+    check("Settings has no Home switch", page.evaluate("!document.querySelector('[role=radiogroup][aria-label=Home]') && !document.querySelector('[data-k^=set-standhome]') && !!document.querySelector('[data-k^=set-terms]')"))
     c.close()
     # 2-6. on
     init = "try{ if(!sessionStorage.getItem('seeded')){ sessionStorage.setItem('seeded','1'); localStorage.setItem('interval.stand.v1', %s); } }catch(e){}" % json.dumps(json.dumps(SEED))

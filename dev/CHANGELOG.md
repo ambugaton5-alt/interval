@@ -2,6 +2,30 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · integrate-1: one app, no previews (branch `integrate-1`)
+
+Chris: "Can we integrate all the confirmed branches into one now, without having the settings option to select them?"
+He chose all three preview switches, all four open branches, and to delete the old code (ADR-082).
+
+- **Merged**: `practice-3` (CAGED connections; its chord chart's decision renumbered ADR-078, since strings v2 had 077),
+  `strings-v2` (round two), `jam-head-2` (its playing chord's band now a crisp ring: the halo failed glow lint), and
+  `rhythm-slice-3` (its decisions renumbered ADR-079 and ADR-080).
+- **Slice 3's blind answers applied** (ADR-081): Funk held tighter with no Loose of its own, Latin on the next drummer,
+  Boom Bap as it was, comping left alone in Neo-Soul and Afrobeat. Its controls were answered with a side, so these are
+  leanings; `feel_map` and `comp_template` say so.
+- **Folio, the Stand as home and the rhythm engine are the only way the app works.** Settings › Look, Home and Rhythm
+  are gone; the hooks clear the old records and ignore the old addresses. Deleted with them: the band's random drift
+  and old swing path, the Stand inside Find (and its CSS), the drum view's four-bar limit and its other off branches,
+  Strum along's two-grid set, the studio's and partner's switch checks, the Folio checks in the lit layer. The score
+  and feel.json now come with the first tap (72 KB off the first paint).
+- **Weight**: the look's faces, papers, stylesheet and lighting (about 347 KB) are now on every first load. Ceilings
+  rise once to the measured sizes: Fretboard 2.349, Library 2.125, Jam 2.086 MB (`budget_bytes`, ADR-082); the way
+  back is written there.
+- **Found, not caused here**: `quality`'s studio export check fails on `main` too (the captured amp renders 1.8 dB
+  under the engine's own amp; the gate is 1.5 dB). Left for its owner.
+- Tests rewritten for one app: `folio` (always on, no Look, Fieldwork's controls gone), `stand_home` (a fresh device
+  opens on the Stand), `rhythm` (a fresh device has the chip; nothing of the engine before the first tap).
+
 ## 6 Dec 2026 · Practice next v1, part 4: CAGED connections, and one chord chart for the Neck and Practice (release `2026-12-06.practice-3`)
 
 Chris: "It should be its own Exercise. Go with best practice or your own best judgement on the minor. Let's go

@@ -130,18 +130,16 @@ const { STYLES, METERS } = mods.styles, { RHYTHMS } = mods.rhythms;
   check('feel_scale: a 0% plan equals the plan with no feel at all', same(p0.events, base.events), [p0.events.length, base.events.length]);
 }
 
-// ---- the band's feel, with the engine on (phase 5); off is proved identical by band_direct_arrange
+// ---- the band's feel (phase 5; always on since integrate-1)
 {
   const S2 = mods.songs, A = mods.arranger;
   const jazzAt = (bpm) => { const sec = S2.section('Jam', { bars: S2.rn('I IV V I') }, 4, 3); return S2.normalizeSong({ title: 'x', tonic: 'C', mode: 'major', style: 'jazz', meter: '4/4', sections: [sec], tempo: bpm, seed: 7 }); };
   const rideLets = (song) => { const a = A.arrange(song, { only: 0 }); const spb = 60 / song.tempo; return a.events.filter((e) => e.inst === 'drums' && e.p === 'R').map((e) => ((e.t / spb) % 1 + 1) % 1).filter((f) => f > 0.4 && f < 0.95); };
-  globalThis.IntervalRhythm = { on: false };
-  const off = rideLets(jazzAt(150));
+  // integrate-1: the engine is always on; there is no 'off' band any more
   globalThis.IntervalRhythm = { on: true };
   const on150 = rideLets(jazzAt(150)), on240 = rideLets(jazzAt(240));
   const share = (bpm) => { const r = G.swingRatio(bpm); return r / (1 + r); };
   const near = (xs, v, tol) => xs.length > 0 && xs.every((x) => Math.abs(x - v) < tol);
-  check("band feel off: the jazz ride's swung eighth sits on the triplet (2:1), give or take the players' drift", near(off, 2 / 3, 0.03), off.slice(0, 6));
   check('band feel on: at 150 bpm the ride swings at the curve (about 2.3:1), exactly, with no random drift', near(on150, share(150), 1e-6), on150.slice(0, 6));
   check('band feel on: at 240 bpm (the fastest the band plays) it swings less (about 1.75:1)', near(on240, share(240), 1e-6) && share(240) < share(150), [on240.slice(0, 3), share(240)]);
   // the band's curve and the score's are one function: every tempo the band plays and beyond, every role

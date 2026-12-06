@@ -286,10 +286,10 @@
     var mine = S.pins.filter(function (p) { return p.place === place; });
     var lately = mine.length ? [] : S.lately.filter(function (x) { return x.place === place; }).slice(0, 3);
     host.setAttribute('data-filled', '');
-    // nothing of this place's on the stand yet, and nothing opened lately: no strip (Find still opens the Stand)
+    // nothing of this place's on the stand yet, and nothing opened lately: no strip (the Stand is a place of its own)
     if (!mine.length && !lately.length) return void host.replaceChildren();
     host.replaceChildren(el('div', { class: 'iv-st-strip', role: 'group', 'aria-label': 'Your stand' },
-      el('button', { type: 'button', class: 'iv-st-key is-stand', 'data-k': 'stand-open', 'aria-label': 'Open your stand', onclick: function () { I.find.open(); } }, icon('stand'), el('strong', null, 'Stand')),
+      el('button', { type: 'button', class: 'iv-st-key is-stand', 'data-k': 'stand-open', 'aria-label': 'Open your stand', onclick: function () { location.hash = '#/stand'; } }, icon('stand'), el('strong', null, 'Stand')),
       mine.map(function (p) { return key(p); }), lately.map(function (p) { return key(p, 'is-lately'); })));
   }
   function strips() { document.querySelectorAll('.iv-stand-slot').forEach(fill); }
@@ -393,7 +393,7 @@
       icon('pin'), el('strong', null, 'Pin ' + L.title), el('small', null, 'What you last had open'))) : null;
     return sec('pins', 'Pinned', S.pins.length ? H.button({ k: 'stand-edit', label: homeArrange ? 'Done' : 'Arrange', kind: 'is-quiet is-small', pressed: homeArrange, onClick: function () { homeArrange = !homeArrange; homeDraw(); } }) : el('small', null, S.pins.length + ' of ' + CAP),
       el('div', null, S.pins.length || add ? el('ul', { class: 'iv-st-keys iv-sth-pins' }, keys, add) : null,
-        S.pins.length ? null : el('p', { class: 'iv-st-note' }, 'Pin any page from Find (press / or Ctrl K): a pin keeps its key, instrument and level.')));
+        S.pins.length ? null : el('p', { class: 'iv-st-note' }, 'Open anything in the app, come back, and pin it here: a pin keeps its key, instrument and level.')));
   }
   function clips() {
     var c = ctxNow(), d = {};
@@ -430,7 +430,7 @@
   function home(host) { homeHost = host; homeArrange = false; noteEdit = false; homeDraw(); }
   function refresh() { strips(); homeDraw(); }
 
-  window.IVStand = { version: 2, home: home, fill: fill, pin: pin, unpin: unpin, pins: function () { return S.pins.slice(); }, here: here, open: function () { I.find.open(); },
+  window.IVStand = { version: 2, home: home, fill: fill, pin: pin, unpin: unpin, pins: function () { return S.pins.slice(); }, here: here, open: function () { location.hash = '#/stand'; },
     tagsFor: tagsFor, weight: weight, bump: function (t, by) { read(); bump(t, by); save(); }, rank: function () { return cards().then(rank); }, cards: cards,
     reset: function () { localStorage.removeItem(KEY); read(); current = null; shown = []; refresh(); } };
   strips();

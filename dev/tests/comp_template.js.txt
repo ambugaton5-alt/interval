@@ -134,7 +134,7 @@ if (partnerP) {
   const off = [120, 200].map((t) => Brain.swingFor('match', jazz, t, 0.62).off8), offRock = Brain.swingFor('match', rock, 120, 0.62), offSh = Brain.swingFor('match', shuffle, 96, 1);
   g.IntervalRhythm = { on: true };
   const on1 = [120, 200].map((t) => Brain.swingFor('match', jazz, t, 0.62).off8), want = [120, 200].map((t) => { const r = GV.swingRatio(t, 'lead'); return r / (1 + r); });
-  check('partner: with the engine on, the jazz soloist swings on the lead\u2019s share of the curve (about 0.62 of the beat at 120 bpm, 0.59 at 200), not 2:1', on1.every((x, i) => Math.abs(x - want[i]) < 1e-9) && on1[0] > on1[1] && off.every((x) => Math.abs(x - 2 / 3) < 1e-9), { off, on: on1, want });
+  check('partner: with the score loaded (always, since integrate-1), the jazz soloist swings on the lead\u2019s share of the curve (about 0.62 of the beat at 120 bpm, 0.59 at 200), not 2:1', on1.every((x, i) => Math.abs(x - want[i]) < 1e-9) && on1[0] > on1[1] && off.every((x, i) => Math.abs(x - want[i]) < 1e-9), { off, on: on1, want });
   const same = JSON.stringify(Brain.swingFor('match', rock, 120, 0.62)) === JSON.stringify(offRock) && JSON.stringify(Brain.swingFor('match', shuffle, 96, 1)) === JSON.stringify(offSh) && Brain.swingFor('hard', jazz, 120, 0.62).off8 === (g.IntervalRhythm = undefined, Brain.swingFor('hard', jazz, 120, 0.62).off8);
   check('partner: a straight style, the shuffle (no jazz soloist) and a set swing amount are unchanged with it on', same, null);
 }
