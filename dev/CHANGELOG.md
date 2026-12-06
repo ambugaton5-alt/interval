@@ -2,6 +2,27 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · Rhythm slice 1 closed: each style's default follows Chris's ear (release `2026-12-05.rhythm-s1`)
+
+Chris: the plan "Interval Rhythm Engine — Slice 3 Plan", "Let's implement this" (its recommended answers taken: shared
+drummers take the verdict, unheard styles Tight, merge slice 1 behind the switch first, the Studio's label from the
+score, no ceiling raise).
+
+- **Ear defaults** (ADR-063): `feel.json`'s pick lines gain `ear` (make_feel's `EAR` table: Natural for rock, soul,
+  afrobeat, blues, reggae; Tight elsewhere). A song's timing is `null` until picked (`feelOf` in the score); the
+  arranger's laid-back backbeat and loudness variation and each bar's drummer follow it. Hard Rock, Indie Drive, Ballad,
+  Stoner Rock, Symphonic Prog, Neo-Soul, Motown Soul, Afrobeat, Blues Shuffle and Reggae play Natural by default; Funk,
+  City Pop, the hip-hop and Latin styles, and the unheard ones Tight. Natural and Loose stay one tap away.
+- **Ska and Salsa lose their drummer**, with the Afro-Cuban claves (son, rumba, salsa, songo, mambo, cha-cha, 2-3, soca)
+  and the two ska grooves: 27 styles and 95 grooves take one now.
+- **The Studio shows the default a song resolves to** (`timingWords(song).on`), not always Natural.
+- **Page bytes**: the Credits' six identical CC BY links come from one maker (`ccBy4`), and the arranger's glue reads
+  the score once: the page is 389 bytes lighter than slice 1's even with Trust 2 merged (1,394,867 -> 1,394,478), so
+  Jam (16 bytes under its ceiling before) stays under it without a raise.
+- Proven: `feel_map` (ear defaults, no drummer for Ska, Salsa and the ten grooves), `feel_template`, `groove_test`,
+  `band_direct_arrange` against `main` (169 progressions, 0 differences with the switch off), the fast tier.
+  **Unheard**: the defaults are his answers; nothing new was rendered for this step.
+
 ## 5 Dec 2026 · Rhythm slice 1: measured feel, and the drum-view mock (branch `rhythm-slice-1`)
 
 Chris: the plan "Interval Rhythm Engine — Slice 1 Plan: measured feel, and the drum-view mock", "Initialize". His

@@ -27,6 +27,8 @@ function l(t, e = {}, ...n) {
     s == null || s === !1 || o.appendChild(s instanceof Node ? s : document.createTextNode(String(s)));
   return o;
 }
+/** Settings › Credits: the CC BY 4.0 licence link, one maker for every line that needs it (rhythm slice 3: page bytes) */
+const ccBy4 = () => l("a", { href: "https://creativecommons.org/licenses/by/4.0/", target: "_blank", rel: "noopener" }, "CC BY 4.0");
 function be(t, ...e) {
   let n = document.activeElement,
     o = n && t.contains(n) ? n.getAttribute("data-k") : null;
@@ -4421,11 +4423,7 @@ function Ro(t, { places: e, content: n, ...o }) {
             "li",
             null,
             "Drum kits: DRSKit by the DrumGizmo team (Lars Muldjord, Bent Bisballe Nyeng) and Jes Eiler of DRSDrums, ",
-            l(
-              "a",
-              { href: "https://creativecommons.org/licenses/by/4.0/", target: "_blank", rel: "noopener" },
-              "CC BY 4.0",
-            ),
+            ccBy4(),
             "; MuldjordKit by Lars Muldjord and the DrumGizmo team (sfz port by kinwie), CC BY 4.0; Gogodze Phu Vol II by Karoryfer Lecolds, CC0; Virtuosity Drums by Versilian Studios and Karoryfer Samples, CC0",
           ),
           l("li", null, "Steel-string and nylon guitars: Meta Open Sound, CC0. Electric guitar DI: FreePats, CC0"),
@@ -4435,11 +4433,7 @@ function Ro(t, { places: e, content: n, ...o }) {
             "Call and answer's lead guitar, and the band's power chords and palm mutes: ",
             l("a", { href: "https://zenodo.org/records/14963133", target: "_blank", rel: "noopener" }, "Guitar-TECHS"),
             ", player 1, by Pedroza, Abreu, Corey and Roman, ",
-            l(
-              "a",
-              { href: "https://creativecommons.org/licenses/by/4.0/", target: "_blank", rel: "noopener" },
-              "CC BY 4.0",
-            ),
+            ccBy4(),
             "; notes, palm mutes, scale runs, vibrato and bends, each cut, tuned and levelled",
           ),
           l(
@@ -4448,11 +4442,7 @@ function Ro(t, { places: e, content: n, ...o }) {
             "Call and answer's real phrases: ",
             l("a", { href: "https://zenodo.org/records/3371780", target: "_blank", rel: "noopener" }, "GuitarSet"),
             " by Qingyang Xi, Rachel Bittner, Johan Pauwels, Xuzhou Ye and Juan Pablo Bello (NYU MARL, Queen Mary C4DM), ",
-            l(
-              "a",
-              { href: "https://creativecommons.org/licenses/by/4.0/", target: "_blank", rel: "noopener" },
-              "CC BY 4.0",
-            ),
+            ccBy4(),
             "; its solos (the microphone for the acoustic partner, the pickup for the electric), fitted to the tune by ",
             l("a", { href: "https://github.com/Signalsmith-Audio/signalsmith-stretch", target: "_blank", rel: "noopener" }, "Signalsmith Stretch"),
             " (Geraint Luff, Signalsmith Audio), MIT",
@@ -4466,11 +4456,7 @@ function Ro(t, { places: e, content: n, ...o }) {
             "Electric piano: ",
             l("a", { href: "https://github.com/sfzinstruments/jlearman.jRhodes3d", target: "_blank", rel: "noopener" }, "jRhodes3c and jRhodes3d"),
             " by Jeff Learman, samples ",
-            l(
-              "a",
-              { href: "https://creativecommons.org/licenses/by/4.0/", target: "_blank", rel: "noopener" },
-              "CC BY 4.0",
-            ),
+            ccBy4(),
           ),
           l("li", null, "Strings and percussion, and the metronome\u2019s woodblock and claves: VSCO-2 Community Edition and VCSL by Versilian Studios, CC0"),
           /* rhythm slice 1: feel.json, the band drummer's measured feel (Settings › Rhythm); same commit as the data */
@@ -4480,11 +4466,7 @@ function Ro(t, { places: e, content: n, ...o }) {
             "Drum feel measured from the ",
             l("a", { href: "https://magenta.tensorflow.org/datasets/groove", target: "_blank", rel: "noopener" }, "Groove MIDI Dataset"),
             " by Google Magenta, ",
-            l(
-              "a",
-              { href: "https://creativecommons.org/licenses/by/4.0/", target: "_blank", rel: "noopener" },
-              "CC BY 4.0",
-            ),
+            ccBy4(),
           ),
           l(
             "li",
@@ -4499,11 +4481,7 @@ function Ro(t, { places: e, content: n, ...o }) {
             " (Ben Lavin, Darren Robinson, Ya-Hsin Chou) and ",
             l("a", { href: "https://www.openair.hosted.york.ac.uk/?p=571", target: "_blank", rel: "noopener" }, "the Jack Lyons Concert Hall"),
             " (Alex Duffell, Aishwarya Sridhar, Zhong Li), University of York; www.openairlib.net, Audiolab, University of York, ",
-            l(
-              "a",
-              { href: "https://creativecommons.org/licenses/by/4.0/", target: "_blank", rel: "noopener" },
-              "CC BY 4.0",
-            ),
+            ccBy4(),
             "; direct sound removed, filtered and decay-shaped",
           ),
         ),

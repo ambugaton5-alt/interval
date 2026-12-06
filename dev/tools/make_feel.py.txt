@@ -55,6 +55,10 @@ NEAR = 6.0             # ms from the style's median that still counts as its mid
                        # note listeners notice in a steady sequence at these rates: Friberg & Sundberg 1995)
 TOL = {4: 0.3, 3: 0.3}  # how far from its grid position a hit may sit (in that grid's steps) and still be that position
 SWING = {'at': [100, 290], 'ratio': [2.7, 1.5], 'lo': 1.0, 'hi': 3.0}  # the plan's rounded fit; groove_test checks it
+# Chris's ear (rhythm slice 3, step 1; the blind A/B of 5 Dec, research/feel-ab-answers.md): the timing a style plays
+# when a song has never set its own. 'natural' where he picked Natural over Tight; every other dataset style 'tight',
+# heard and called sloppy (funk, hiphop, latin) or not yet heard. A band style that shares a drummer takes his verdict.
+EAR = {'rock': 'natural', 'soul': 'natural', 'afrobeat': 'natural', 'blues': 'natural', 'reggae': 'natural'}
 
 
 def curve(bpm):
@@ -229,7 +233,7 @@ for style, es in sorted(by_style.items()):
     near = [e for e in cand if abs(e['late'] - mid) <= NEAR] or [min(cand, key=lambda e: abs(e['late'] - mid))]
     nat = max(near, key=lambda e: (e['beats'], e['min'], -abs(e['late'] - mid)))
     loose = max(cand, key=lambda e: (e['late'], e['beats']))
-    pick[style] = {'natural': nat['drummer'], 'loose': loose['drummer'], 'median': round(mid, 1)}
+    pick[style] = {'natural': nat['drummer'], 'loose': loose['drummer'], 'median': round(mid, 1), 'ear': EAR.get(style, 'tight')}
 
 # the swing curve's own evidence: a least-squares line in log ratio against tempo, each recording weighted by its pairs
 fit = None
@@ -253,6 +257,11 @@ out = {
     'pick': pick,
     'd': entries,
 }
+# the comping section (make_comp.py.txt) is kept as it is
+old = os.path.join(APP, 'feel.json')
+if os.path.exists(old):
+    prev = json.load(open(old))
+    if 'comp' in prev: out['comp'] = prev['comp']
 # one line per style's pick and per drummer, so a choice is one line to change and a diff reads
 lines = ['{']
 for k in ('v', 'source', 'license', 'attribution', 'measured', 'swing'):
@@ -262,14 +271,19 @@ lines.append(',\n'.join(f'{json.dumps(s)}:{json.dumps(p, separators=(",", ":"))}
 lines.append('},')
 lines.append('"d":{')
 lines.append(',\n'.join(f'{json.dumps(k)}:{json.dumps(e, separators=(",", ":"))}' for k, e in entries.items()))
-lines.append('}}')
+if 'comp' not in out:
+    lines.append('}}')
+else:
+    C = out['comp']; c = lambda x: json.dumps(x, separators=(',', ':'))
+    lines += ['},', '"comp":{' + f'"source":{json.dumps(C["source"])},"license":"CC-BY-4.0",', '"pick":{' + ','.join(f'{json.dumps(k)}:{c(v)}' for k, v in C['pick'].items()) + '},']
+    lines += ['"d":{', ',\n'.join(f'{json.dumps(k)}:{c(v)}' for k, v in C['d'].items()), '}}}']
 text = '\n'.join(lines) + '\n'
-json.loads(text)
+assert json.loads(text) == out
 open(os.path.join(APP, 'feel.json'), 'w').write(text)
 print(f'feel.json: {len(text)} bytes, {len(entries)} drummer-style entries, {len(pick)} styles')
 for s, p in pick.items():
     es = sorted(by_style[s], key=lambda e: -e['beats'])
-    print(f'  {s:11s} natural {p["natural"]:9s} loose {p["loose"]:9s} median {p["median"]:6.1f} ms | ' + ', '.join(f'{e["drummer"]}({e["beats"]}) {e["late"]:+.1f}' for e in es))
+    print(f'  {s:11s} {p["ear"]:7s} natural {p["natural"]:9s} loose {p["loose"]:9s}' + f' median {p["median"]:6.1f} ms | ' + ', '.join(f'{e["drummer"]}({e["beats"]}) {e["late"]:+.1f}' for e in es))
 if fit:
     print(f'swing: {fit["recordings"]} swung recordings, fit {fit["at100"]}:1 at 100, {fit["at200"]}:1 at 200, {fit["at290"]}:1 at 290; coded {SWING}')
 print(f'{len(fallback)} files set their zero from every on-beat hit (too few kicks on the beat); {len(other)} takes in another rhythm left out')

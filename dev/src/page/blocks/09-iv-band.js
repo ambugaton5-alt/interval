@@ -1859,13 +1859,16 @@ function arrange(song, opts = {}) {
   })();
   const swingUnit = grooveUnit || style.swingUnit || (song.style === 'funk' ? 16 : 8);
   // rhythm slice 1: with the engine on, a measured style's Loose is another drummer, not more randomness (ADR-060)
-  const human = song.feel === 'tight' ? 0 : song.feel === 'loose' && !(rhythmOn() && window.IntervalGroove && window.IntervalGroove.feelFor && window.IntervalGroove.feelFor(song.style)) ? 1.8 : 1;
+  // slice 3 (ADR-063): an unset timing is the style's ear default (the score's feelOf), Tight where his ear has not picked
+  // Natural; the score is the page's own version (its address carries its hash), so feelOf and feelFor are there with it
+  const RHY = rhythmOn(), GR = RHY && window.IntervalGroove, sFeel = GR ? GR.feelOf(song) : song.feel;
+  const human = sFeel === 'tight' ? 0 : sFeel === 'loose' && !(GR && GR.feelFor(song.style)) ? 1.8 : 1;
   const band = song.band;
   const seed = song.seed >>> 0 || 1;
   // rhythm engine v1 (phase 5): feel is a layer, measured or none. With the engine on, the players' random drift and
   // jitter go (fixed random displacement lowered groove ratings: Senn et al. 2016, 2017); their written laid-back
   // backbeat stays, and loudness keeps its small variation. A measured template (groove.js, feel.json) replaces this.
-  const RHY = rhythmOn(), tm = RHY ? 0 : 1;
+  const tm = RHY ? 0 : 1;
   const feel = {
     drums: new Feel(seed * 7 + 1, human, 3 * tm, 2.2 * tm),
     bass: new Feel(seed * 7 + 2, human, 2 * tm, 2.5 * tm),
@@ -1903,7 +1906,7 @@ function arrange(song, opts = {}) {
   };
   // rhythm slice 1 (ADR-060): with the engine on, the score (groove.js `bandFeel`, with feel.json) says where a measured
   // drummer puts each hit (until feel.json arrives, Natural as Tight); null before the score arrives and outside 4/4.
-  const GR = RHY && window.IntervalGroove, FX = GR && GR.bandFeel ? GR.bandFeel({ song, sub, spb, stepTime, R: __mods.rhythms }) : null;
+  const FX = GR ? GR.bandFeel({ song, sub, spb, stepTime, R: __mods.rhythms }) : null;
 
   // count-in clicks
   // count-in clicks; in odd metres the first beat of each group is accented, so the 2+2+3 is audible before the band
@@ -2926,7 +2929,7 @@ function song(title, tonic, mode, style, meter, sections, opts = {}) {
     meter,
     style,
     swing: null,
-    feel: 'natural',
+    feel: null, // slice 3 (ADR-063): unset until the player picks a timing; it plays its style's ear default (groove.js feelOf)
     click: false,
     seed: 1 + Math.floor(Math.random() * 1e6),
     room: 0.35,

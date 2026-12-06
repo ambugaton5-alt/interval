@@ -83,7 +83,7 @@ const want = (tpl, f, pos, stepSec) => { const F = tpl && f && tpl[f], x = F ? F
   on(big);
   let worst = 0, okAll = true;
   for (const bpm of [100, 176, 240]) {
-    const s = song('punk', { tempo: bpm }), hits = placed(s, arr(s));
+    const s = song('punk', { tempo: bpm, feel: 'natural' }), hits = placed(s, arr(s)); // slice 3: punk's default is Tight (unheard)
     for (const h of hits) { const r = Math.abs(h.off) / h.stepSec; worst = Math.max(worst, r); if (r > 0.1 + 1e-9) okAll = false; }
   }
   check('the cap: no drum hit moves more than a tenth of a step, even from a template asking for 60 ms (punk at 100, 176, 240 bpm)', okAll && worst > 0.099, worst);

@@ -28,16 +28,17 @@ const FM = { FEEL_FOR: GV.FEEL_STYLES, FEEL_GENRE: GV.FEEL_GENRES, FEEL_GROOVE: 
 const PLAN = {
   rock: ['rock', 'indie', 'ballad', 'stoner', 'prog70s'], funk: ['funk', 'citypop'], latin: ['bossa', 'samba', 'cumbia', 'rumba'], jazz: ['jazz'],
   hiphop: ['hiphop', 'lofi', 'gfunk'], soul: ['neosoul', 'motown'], pop: ['pop', 'folk', 'country', 'twostep'], afrobeat: ['afrobeat'],
-  afrocuban: ['salsa'], dance: ['disco'], punk: ['punk', 'hardcore'], blues: ['shuffle'], reggae: ['reggae', 'ska'],
+  dance: ['disco'], punk: ['punk', 'hardcore'], blues: ['shuffle'], reggae: ['reggae'],
 };
-const QUANTISED = ['thrash', 'nwobhm', 'powermetal', 'doom', 'death', 'blackmetal', 'djent', 'metal', 'house', 'trance', 'acid', 'synthwave', 'trap', 'italo', 'chiptune', 'synthpop', 'electropop', 'dembow', 'sixeight', 'celtic', 'jazzwaltz', 'gospel', 'slowblues', 'prog'];
+// rhythm slice 3 (ADR-063): Ska (Natural called sloppy) and Salsa (one take) lost their drummer
+const QUANTISED = ['ska', 'salsa', 'thrash', 'nwobhm', 'powermetal', 'doom', 'death', 'blackmetal', 'djent', 'metal', 'house', 'trance', 'acid', 'synthwave', 'trap', 'italo', 'chiptune', 'synthpop', 'electropop', 'dembow', 'sixeight', 'celtic', 'jazzwaltz', 'gospel', 'slowblues', 'prog'];
 const ids = Object.keys(ST);
 const planned = Object.entries(PLAN).flatMap(([ds, list]) => list.map((id) => [id, ds]));
-check(`styles: the band has 53 styles, ${planned.length} with a drummer and ${QUANTISED.length} quantised`, ids.length === 53 && planned.length === 29 && QUANTISED.length === 24, { styles: ids.length });
+check(`styles: the band has 53 styles, ${planned.length} with a drummer and ${QUANTISED.length} quantised`, ids.length === 53 && planned.length === 27 && QUANTISED.length === 26, { styles: ids.length });
 const wrong = planned.filter(([id, ds]) => FM.FEEL_FOR[id] !== ds);
-check('styles: each of the 29 takes the drummer the plan names', wrong.length === 0, wrong);
+check('styles: each of the 27 takes the drummer the plan names', wrong.length === 0, wrong);
 const leaked = QUANTISED.filter((id) => FM.FEEL_FOR[id]);
-check('styles: the 24 others stay quantised (metal, the machine styles, every style outside 4/4)', leaked.length === 0, leaked);
+check('styles: the 26 others stay quantised (Ska, Salsa, metal, the machine styles, every style outside 4/4)', leaked.length === 0, leaked);
 const nowhere = ids.filter((id) => !FM.FEEL_FOR[id] && !QUANTISED.includes(id)), unknown = Object.keys(FM.FEEL_FOR).filter((id) => !ST[id]);
 check('styles: every style is mapped or marked quantised, and every mapped name is a style', nowhere.length === 0 && unknown.length === 0, { nowhere, unknown });
 const not44 = Object.keys(FM.FEEL_FOR).filter((id) => !(ST[id].meters || []).includes('4/4'));
@@ -56,6 +57,8 @@ const bad = res.filter((x) => x.ds && !FEEL.pick[x.ds]);
 const oddMapped = res.filter((x) => x.ds && x.meter !== '4/4');
 check(`grooves: all ${R.RHYTHMS.length} grooves resolve to a drummer in feel.json or to none`, R.RHYTHMS.length >= 209 && bad.length === 0, bad.slice(0, 5));
 check('grooves: none outside 4/4 takes a drummer', oddMapped.length === 0, oddMapped.slice(0, 5));
+const noDrum = ['son32', 'rumbaclave', 'salsa', 'songo', 'mambo', 'chacha', 'clave23', 'soca', 'ska', 'ska2'].map((id) => [id, FM.feelOfGroove(R.rhythmById(id))]).filter(([, ds]) => ds);
+check('grooves (slice 3): the Afro-Cuban claves and the two ska grooves take no drummer', noDrum.length === 0, noDrum);
 const mapped = res.filter((x) => x.ds).length;
 console.log(`       ${mapped} of ${res.length} grooves take a drummer; ${res.length - mapped} stay quantised`);
 
@@ -68,6 +71,14 @@ for (const ds of named) {
   for (const who of ['natural', 'loose']) { const e = FEEL.d[ds + '/' + p[who]]; if (!e) missing.push([ds, who, p[who]]); }
 }
 check(`drummers: every dataset style the band names (${named.size}) has a pick, and its Natural and Loose drummers are in feel.json`, missing.length === 0, missing);
+// ---- ear defaults (slice 3 step 1, ADR-063)
+const EAR = { rock: 'natural', soul: 'natural', afrobeat: 'natural', blues: 'natural', reggae: 'natural', funk: 'tight', hiphop: 'tight', latin: 'tight', pop: 'tight', dance: 'tight', punk: 'tight', jazz: 'tight' };
+const earBad = [...named].filter((ds) => { const p = FEEL.pick[ds]; return !p || !['natural', 'tight'].includes(p.ear) || (EAR[ds] && p.ear !== EAR[ds]); }).map((ds) => [ds, FEEL.pick[ds]]);
+check(`ear: every dataset style the band names has an ear default (his A/B; unheard Tight)`, earBad.length === 0, earBad);
+const shouldNat = ['rock', 'indie', 'ballad', 'stoner', 'prog70s', 'neosoul', 'motown', 'afrobeat', 'shuffle', 'reggae'], shouldTight = ['funk', 'citypop', 'hiphop', 'lofi', 'gfunk', 'bossa', 'samba', 'cumbia', 'rumba', 'pop', 'folk', 'country', 'twostep', 'disco', 'punk', 'hardcore', 'jazz'];
+GV.setFeel(FEEL);
+const defBad = [...shouldNat.filter((id) => GV.feelOf({ style: id }) !== 'natural'), ...shouldTight.filter((id) => GV.feelOf({ style: id }) !== 'tight'), ...['ska', 'salsa', 'metal'].filter((id) => GV.feelOf({ style: id }) !== 'natural')];
+check('ear: a song that never set its timing plays its style\u2019s default (Natural for the five he picked and their sharers, Tight for the rest; no drummer, steady)', defBad.length === 0 && GV.feelOf({ style: 'funk', feel: 'natural' }) === 'natural', defBad);
 const grid = [];
 for (const [id, ds] of Object.entries(FM.FEEL_FOR)) {
   const p = FEEL.pick[ds]; if (!p) continue;
