@@ -1034,7 +1034,7 @@ const STYLES = {
       high: { K: 'x.........x.....', S: '........X.......', R: 'x...x...x...x...' },
     },
     bass: { low: 'R...............', mid: 'R.......5.......', high: 'R.......R...5...' },
-    gtr: { part: 'arp', voice: 'nylon', on: false }, keys: { part: 'ballad', voice: 'piano' },
+    gtr: { part: 'arp', voice: 'nylon', on: false }, keys: { part: 'ballad', voice: 'piano' }, synth: { voice: 'strings', part: 'pad' },
     strum: { low: 'D...............', mid: 'D.......D.......', high: 'D...D...D.U.D...' },
   },
   funk: {
@@ -1111,7 +1111,7 @@ const STYLES = {
       high: { K: 'x...x.x.....', S: '......X.....', R: 'x.x.x.x.x.x.' },
     },
     bass: { low: 'R...........', mid: 'R.....5.....', high: 'R...5.R...3A' },
-    gtr: { part: 'arp', voice: 'clean' }, keys: { part: 'pad', voice: 'o_soft' },
+    gtr: { part: 'arp', voice: 'clean' }, keys: { part: 'pad', voice: 'o_soft' }, synth: { voice: 'strings', part: 'pad' },
     strum: { low: 'D...........', mid: 'D.....D.....', high: 'D.u.d.D.u.d.' },
   },
   neosoul: {
@@ -1145,7 +1145,7 @@ const STYLES = {
       high: { K: 'x.x...x.x.x.....', S: 'X...X...X...X...', H: 'x.x.x.x.x.x.x.x.', Q: 'x.x.X.x.x.x.X.x.' },
     },
     bass: { low: 'R.......5.......', mid: 'R..5R.8.R..6.5A.', high: 'R.58R.8.R..63.A.' },
-    gtr: { part: 'strum', voice: 'clean' }, keys: { part: 'pulse', voice: 'piano' },
+    gtr: { part: 'strum', voice: 'clean' }, keys: { part: 'pulse', voice: 'piano' }, synth: { voice: 'strings', part: 'pad' },
     strum: { low: '....C.......C...', mid: '....C.......C...', high: '..C.C...C.C.C...' },
   },
   reggae: {
@@ -1471,7 +1471,7 @@ const VOICE_GROUPS = {
   drums: [['Recorded kits', ['drs', 'rock', 'tight', 'metal', 'virtuosity', 'vintage', 'lofi', 'jazz']], ['Drum machines', ['e808', 'e909', 'e80s', 'rbox', 'chip']]],
   bass: [['Recorded', ['finger', 'pick', 'upright']], ['Synth bass', ['b_round', 'b_acid', 'b_808', 'b_fm', 'b_pulse', 'b_outrun', 'b_reese', 'b_house', 'b_organ', 'b_sub', 'b_chip']]],
   keys: [['Recorded', ['piano', 'ep', 'strings']], ['Organs', ['o_jazz', 'o_gospel', 'o_rock', 'o_soft', 'o_bubble', 'o_combo']], ['Synth keys', ['k_fmep', 'k_bell', 'k_mallet', 'k_dusty', 'k_clav', 'k_poly', 'k_stab', 'k_super', 'k_future', 'k_rave', 'k_brass', 'k_hits']], ['Pads', ['p_warm', 'p_strings', 'p_phase', 'p_air', 'p_dark', 'p_glass', 'p_choir', 'p_sweep', 'p_tape']], ['8-bit', ['c_wave', 'c_square']]],
-  synth: [['Leads', ['l_saw', 'l_square', 'l_sine', 'l_hoover', 'l_super', 'l_fat', 'l_soft']], ['Arps and plucks', ['k_pluck', 'a_pulse', 'a_trance', 'a_bell', 'a_glass', 'a_seq']], ['Chords and brass', ['k_fmep', 'k_bell', 'k_mallet', 'k_poly', 'k_stab', 'k_super', 'k_future', 'k_dusty', 'k_clav', 'k_rave', 'k_brass', 'k_hits']], ['Pads', ['p_warm', 'p_strings', 'p_phase', 'p_air', 'p_dark', 'p_glass', 'p_choir', 'p_sweep', 'p_tape']], ['8-bit', ['l_chip', 'l_chip12', 'c_wave', 'c_square', 'c_tri']], ['Organs', ['o_jazz', 'o_gospel', 'o_rock', 'o_soft', 'o_bubble', 'o_combo']]],
+  synth: [['Recorded', ['strings']], ['Leads', ['l_saw', 'l_square', 'l_sine', 'l_hoover', 'l_super', 'l_fat', 'l_soft']], ['Arps and plucks', ['k_pluck', 'a_pulse', 'a_trance', 'a_bell', 'a_glass', 'a_seq']], ['Chords and brass', ['k_fmep', 'k_bell', 'k_mallet', 'k_poly', 'k_stab', 'k_super', 'k_future', 'k_dusty', 'k_clav', 'k_rave', 'k_brass', 'k_hits']], ['Pads', ['p_warm', 'p_strings', 'p_phase', 'p_air', 'p_dark', 'p_glass', 'p_choir', 'p_sweep', 'p_tape']], ['8-bit', ['l_chip', 'l_chip12', 'c_wave', 'c_square', 'c_tri']], ['Organs', ['o_jazz', 'o_gospel', 'o_rock', 'o_soft', 'o_bubble', 'o_combo']]],
 };
 // ── end of synth catalogue ──
 // band v2 (6 Dec 2026): synths standing in for acoustic instruments are off the menus until a recorded one passes
@@ -1482,7 +1482,7 @@ const synthsFor = (player) => Object.fromEntries(VOICE_GROUPS[player].flatMap(([
 const BASS_VOICES = { finger: 'Finger bass', pick: 'Pick bass', upright: 'Upright', ...synthsFor('bass') };
 const KEYS_VOICES = { piano: 'Grand piano', ep: 'Electric piano', strings: 'String section', ...synthsFor('keys') };
 /** The synth player: a fifth band member for leads, answers, riffs, arpeggios, stabs and pads. */
-const SYNTH_VOICES = synthsFor('synth');
+const SYNTH_VOICES = { strings: 'String section', ...synthsFor('synth') }; // the recorded section can be the fifth player (strings v2)
 const SYNTH_PARTS = { lead: 'Lead line (calls and answers)', answer: 'Answers the band', riff: 'Riff', arp: 'Arpeggio', chip: 'Fast arpeggio (8-bit)', stabs: 'Offbeat stabs', pad: 'Sustained', none: 'Off' };
 /** Sounds older saves name by the old synth voices, and the presets that play them now. */
 const VOICE_ALIAS = { organ: 'o_jazz', pad: 'p_warm', synth: 'b_round' };
@@ -1961,6 +1961,7 @@ function arrange(song, opts = {}) {
   const syn = band.synth || { on: false };
   const synVoice = VOICE_ALIAS[syn.voice] || syn.voice;
   let prevSyn = null, synHeld = new Map(), rotFast = null;
+  const synOff = new Map(); // the synth player's offs by key, as keysOff
   const orgState = { reg: '', expr: -1 }, orgRnd = mulberry32((seed * 7919 + 17) >>> 0);
   const motifs = new Map();
   const motifOf = (si) => {
@@ -2525,13 +2526,26 @@ function arrange(song, opts = {}) {
     }
 
     // ── synth ── (synth engine v1: the fifth player, for lines that call and answer, riffs, arpeggios, stabs and pads)
-    if (syn.on && synVoice && !mute.synth) {
+    // (a resting string section comes in on a tremolo in the bar before the louder section, the classic entrance)
+    if (syn.on && synVoice && !mute.synth && !(synVoice === 'strings' && bar.energy <= 2 && band.keys.on && !mute.keys && !(next && next.si !== bar.si && next.energy > bar.energy && next.energy >= 4))) {
       const part = (bar.sec.parts && bar.sec.parts.synth) || syn.part || 'pad';
       const sLevel = levelFor(bar.energy, syn.busy);
       const f = feel.synth;
       const sRole = synthRole(synVoice);
       const mono = sRole === 'lead' || sRole === 'bass';
-      const snote = (t, n, v, len, x) => { const on = { t, inst: 'synth', k: 'on', n, v: Math.max(0.05, Math.min(1, v)) }; if (x) Object.assign(on, x); push(on); const off = { t: t + len, inst: 'synth', k: 'off', n }; push(off); return off; };
+      // strings v2: the string section as the fifth player, bowed the way its part asks (a pad sustained, tremolo in the
+      // bar before a louder section; stabs, riffs and loud arpeggios spiccato, quiet ones pizzicato; a line legato), the
+      // recorded dynamic the section's; beside another chordal player it rests in the quiet sections and enters as the
+      // song lifts, as an arranger brings the strings in at the first chorus
+      const sBow = synVoice === 'strings';
+      const sArt = !sBow ? null : part === 'pad' ? (next && next.si !== bar.si && next.energy > bar.energy && next.energy >= 4 ? 'trem' : 'sus') : part === 'stabs' || part === 'riff' ? 'spic' : part === 'arp' || part === 'chip' ? (sLevel === 'low' ? 'pizz' : 'spic') : 'sus';
+      const snote = (t, n, v, len, x) => {
+        const on = { t, inst: 'synth', k: 'on', n, v: Math.max(0.05, Math.min(1, v)) }; if (x) Object.assign(on, x);
+        if (sArt) { on.art = sArt; on.lv = bar.energy <= 2 ? 0.4 : 0.9; if (sArt === 'sus' || sArt === 'trem') { if (song.tempo < 80 && bar.energy <= 2 && part === 'pad') on.atk = 0.12; else { on.atk = 0.03; on.sk = 1; } } }
+        push(on); const off = { t: t + len, inst: 'synth', k: 'off', n };
+        const nk = sArt === 'spic' || sArt === 'pizz' ? (off.art = sArt) + n : n, was = synOff.get(nk);
+        if (was && was.t > t) was.t = Math.max(t - 0.002, was.t0 ?? 0); off.t0 = t; synOff.set(nk, off);
+        push(off); return off; };
       const tAt = (st) => stepTime(barStart, Math.floor(st)) + (st - Math.floor(st)) * stepSec;
       const scale = (MODES[keyCtx.mode] || MODES.major).steps.map((x) => mod12(tonicPc(keyCtx) + x));
       segs.forEach((seg) => {
@@ -4392,7 +4406,7 @@ const RECORDED_INSTS = {
   bass: { name: 'Finger bass (recorded)', credit: 'Killer Bass, and Black And Blue Basses in Studio sound, by Karoryfer Samples, CC0; Studio\'s upright: D. Smolken\'s double bass, CC0; Studio\'s pick bass: Growlybass by Karoryfer Samples, CC0' },
 };
 /** Which recorded instrument (if any) plays a band part's chosen voice. */
-const REC_FOR = { keys: { piano: 'piano', ep: 'ep', strings: 'strings' }, gtr: { acoustic: 'acoustic', nylon: 'nylon', clean: 'electric', crunch: 'electric', heavy: 'electric' }, bass: { finger: 'bass', pick: 'bass', upright: 'bass' } }; // audio-rule v1: every bass but the synth is recorded
+const REC_FOR = { synth: { strings: 'strings' }, keys: { piano: 'piano', ep: 'ep', strings: 'strings' }, gtr: { acoustic: 'acoustic', nylon: 'nylon', clean: 'electric', crunch: 'electric', heavy: 'electric' }, bass: { finger: 'bass', pick: 'bass', upright: 'bass' } }; // audio-rule v1: every bass but the synth is recorded
 
 const instBytes = new Map();
 function fetchInst(id) {
@@ -5306,8 +5320,8 @@ function ensureChug() {
 }
 function ensureInsts(band) {
   const out = [];
-  for (const k of ['keys', 'gtr', 'bass']) {
-    const id = REC_FOR[k][band[k].voice];
+  for (const k of ['keys', 'gtr', 'bass', 'synth']) {
+    const id = band[k] && REC_FOR[k][band[k].voice];
     if (!id || !band[k].on) continue;
     const up = k === 'bass' && band.bass.voice === 'upright';
     // trust 2 A2 (F-062): a recording that failed is tried again by a later start (it stayed missing for the session)
@@ -5394,7 +5408,7 @@ function ensureSounds(band, ms = 9000) {
 }
 function soundsReady(band) {
   ensureInsts(band); ensureKits(band); __mods["styles"].ensureTurns(); // band polish v1: the fourth-bar turns come with the first play
-  const ids = ['keys', 'gtr', 'bass'].map((k) => band[k].on && REC_FOR[k][band[k].voice]).filter(Boolean).map((id) => instState[id]);
+  const ids = ['keys', 'gtr', 'bass', 'synth'].map((k) => band[k] && band[k].on && REC_FOR[k][band[k].voice]).filter(Boolean).map((id) => instState[id]);
   if (band.drums.on && RECORDED_KITS[band.drums.kit]) ids.push(kitState[band.drums.kit], kitState.perc);
   if (needsSynth(band) && !(transport.node && synthLoaded())) { fetchSynth().catch(() => {}); return false; }
   return __mods["styles"].turnsReady() && ids.every((x) => x === 'ready' || x === 'missing');
@@ -5711,7 +5725,7 @@ async function renderSong(src, spec, onProgress, { amp = true } = {}) {
   const zones = [];
   await ensureSounds(b);
   if (RECORDED_KITS[b.drums.kit] && kitState[b.drums.kit] === 'ready') { zones.push(kitMessage(await loadKit(b.drums.kit))); if (kitState.perc === 'ready') zones.push(kitMessage(await loadKit('perc'))); }
-  for (const inst of ['keys', 'gtr', 'bass']) { const id = REC_FOR[inst][b[inst].voice]; if (id && b[inst].on && instState[id] === 'ready') zones.push(await instMessage(id, instHd[id] === 'ready' ? HD_INSTS[id] : id)); }
+  for (const inst of ['keys', 'gtr', 'bass', 'synth']) { const id = b[inst] && REC_FOR[inst][b[inst].voice]; if (id && b[inst].on && instState[id] === 'ready' && !zones.some((z) => z.id === id)) zones.push(await instMessage(id, instHd[id] === 'ready' ? HD_INSTS[id] : id)); }
   if (b.bass.on && b.bass.voice === 'upright' && instHd.upright === 'ready') zones.push(await instMessage('upright', 'upright-hd')); // quality v5
   if (b.bass.on && b.bass.voice === 'pick' && instHd.pick === 'ready') zones.push(await instMessage('pick', 'pick-hd')); // band glue v1
   if (wantsChug(b) && chugState === 'ready') zones.push(await instMessage('chug')); // heavy guitar v1

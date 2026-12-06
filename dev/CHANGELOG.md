@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · The string section in the songs (branch `instruments-in-songs`, not released)
+
+Chris: "fully refine the musical brain and all musical content to fully, seamlessly, and appropriately utilize the new
+instruments". The string section can now be the fifth player beside a piano or an organ (engine, loader, menu,
+arranger); it rests in quiet sections and enters on a tremolo before the chorus. The piano ballad, Motown soul and 6/8
+soul bring it in. The partner's Strings no longer draws short bowings at random (a strings-1 regression), and is tuned
+and quicker to speak. Band loudness +0.3, +0.1, 0.0 LUFS; the section sits about 5 dB under the ballad's piano. Tests:
+strings (two new checks). Page +1,769 bytes, ceilings +2 KB (ADR-079). Page for Chris:
+https://claude.ai/artifact/KpWGKuqcdZU2eXJUsec7aD.
+
 ## 6 Dec 2026 · Strings v2: a section recorded four ways, bowed by the arranger (release `2026-12-06.strings-1`)
 
 Chris, after organ v2: "Let's move on to the next phase." The string section is rebuilt from VSCO-2-CE (CC0): cellos,

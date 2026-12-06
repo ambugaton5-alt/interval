@@ -1561,7 +1561,7 @@ class BandProcessor extends BaseProcessor {
     this.lastKitZone = {};
     this.slots = { gtr: new Array(6).fill(null), gtr2: new Array(6).fill(null) };
     this.bassVoice = null;
-    this.keysNotes = new Map();
+    this.keysNotes = new Map(); this.synNotes = new Map();
     this.zones = {}; // inst → zones (imported sample packs)
     this.rr = {};
     const B = () => new Float32Array(BLOCK);
@@ -1722,7 +1722,7 @@ class BandProcessor extends BaseProcessor {
     for (const d of this.drumVoices) if (d.active && (d.p === 'C' || d.p === 'R' || d.p === 'B') && d.c) { d.c[0] = DrumVoice.k(0.25); d.life = d.t + 1.5; }
     this.slots.gtr.fill(null); this.slots.gtr2.fill(null);
     this.bassVoice = null;
-    this.keysNotes.clear();
+    this.keysNotes.clear(); this.synNotes.clear();
   }
 
   alloc(pool) {
@@ -2016,6 +2016,24 @@ class BandProcessor extends BaseProcessor {
         break;
       }
       case 'synth': {
+        // the string section as the fifth player (beside a piano or an organ): recorded, bowed as the note names
+        const sr = this.insts[this.voices.synth];
+        if (sr) {
+          const nk = e.art === 'spic' || e.art === 'pizz' ? e.art + e.n : e.n, sn = this.synNotes;
+          if (e.k === 'on') {
+            const old = sn.get(nk); if (old && old.active) old.release(250);
+            const v = this.playInst(sr, e.n, e.v, { art: e.art, atk: e.atk, sk: e.sk, lv: e.lv, gain: e.g });
+            if (v) { v.target = 'sy'; v.onAt = this.frame; }
+            sn.set(nk, v);
+          } else if (e.k === 'off') {
+            if (e.n === -1) { for (const v of sn.values()) if (v && v.active) v.release(); sn.clear(); break; }
+            const v = sn.get(nk);
+            if (v && v.onAt != null && this.frame - v.onAt < 0.05 * SR) break;
+            if (v && v.active) v.release();
+            sn.delete(nk);
+          }
+          break;
+        }
         if (!this.syOn.synth) break;
         const P = this.sy.synth;
         if (e.k === 'on') P.noteOn(e.n, e.v, { slide: !!e.slide, accent: !!e.acc });
@@ -2052,6 +2070,7 @@ class BandProcessor extends BaseProcessor {
     for (const k of this.kitVoices) if (k.active) k.render(bus.sL, bus.sR, a, b);
     for (const v of this.instVoices) if (v.active) {
       if (v.target === 'keys') v.render(bus.kL, bus.kR, a, b);
+      else if (v.target === 'sy') { v.render(sb.sL, sb.sR, a, b); this.syRec = true; }
       else if (v.target === 'bass') v.render(bus.bass, bus.bass, a, b);
       else if (v.mono) { const gb = v.target === 'gtr2' ? bus.gtr2 : bus.gtr; v.render(gb, gb, a, b); }
       else v.render(bus.igL, bus.igR, a, b);
@@ -2276,7 +2295,8 @@ class BandProcessor extends BaseProcessor {
       S.synth.fx(sb.sL, sb.sR, n);
       this.tilt.synth.stereo(sb.sL, sb.sR, n);
       addSt(sb.sL, sb.sR, 'synth', VOICE_TRIM.sy_synth);
-    }
+    } else if (this.syRec) { this.tilt.synth.stereo(sb.sL, sb.sR, n); addSt(sb.sL, sb.sR, 'synth', VOICE_TRIM[REC_TRIM[V.synth]] || 0); }
+    this.syRec = false;
 
     // room
     this.wL.fill(0, 0, n); this.wR.fill(0, 0, n);

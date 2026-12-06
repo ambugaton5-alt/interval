@@ -7,7 +7,8 @@
 //   the arranger   a held pad bows sustained, easing in only when quiet in a slow song; the bar before a louder section is tremolo; a
 //                  loud, quick, straight one adds spiccato octaves on its top line (disco, symphonic metal); a
 //                  pulse is spiccato; a ballad's broken left hand is plucked; an arpeggio is plucked when quiet and
-//                  spiccato when not; a piano names no articulation
+//                  spiccato when not; a piano names no articulation; as the fifth player beside a piano (the ballad)
+//                  the section rests in quiet sections and enters on a tremolo
 const fs = require('fs');
 const [mapP, bandP] = process.argv.slice(2);
 let fails = 0;
@@ -72,6 +73,14 @@ const ons = (s) => { const a = A.arrange(s, {}); return { a, k: a.events.filter(
   check('the arranger: a spiccato note\'s off names its bowing (the engine keeps it apart from the same pitch held underneath)', sp.length && offs.filter((e) => e.art === 'spic').length === sp.length, [sp.length, offs.filter((e) => e.art === 'spic').length]); }
 { const m2 = JSON.parse(fs.readFileSync(mapP, 'utf8'));
   check('the set: every long note speaks within 0.3 s', m2.zones.filter((z) => z.sk != null).every((z) => z.sk <= 0.3 * m2.sr), 0); }
+{ const T = SG.TEMPLATES.find((x) => x.id === 'ballad'); const s = SG.normalizeSong(T.make()); s.seed = 3;
+  const a = A.arrange(s, {}), ev = a.events.filter((e) => e.inst === 'synth' && e.k === 'on');
+  let at = a.countIn || 0; const quiet = [], loud = [];
+  s.sections.forEach((x) => { (x.energy <= 2 ? quiet : loud).push([at, at + x.bars * a.barSec, x]); at += x.bars * a.barSec; });
+  const inQ = ev.filter((e) => quiet.some(([p, q]) => e.t >= p && e.t < q - a.barSec - 0.1));
+  const entr = ev.filter((e) => quiet.some(([p, q, x]) => e.t >= q - a.barSec - 0.1 && e.t < q - 0.1));
+  check('the fifth player: the piano ballad has a string section (sustained, the section\'s dynamic)', s.band.synth.voice === 'strings' && ev.length > 20 && ev.every((e) => e.art && e.lv), ev.slice(0, 2));
+  check('the fifth player: beside the piano it rests in the quiet sections and enters on a tremolo in the bar before the chorus', inQ.length === 0 && entr.length && entr.every((e) => e.art === 'trem'), [inQ.length, entr.slice(0, 2)]); }
 { const { k } = ons(song('pulse'));
   check('the arranger: a pulse is spiccato', k.length && k.every((e) => e.art === 'spic'), k.slice(0, 3)); }
 { const { k } = ons(song('ballad'));
