@@ -111,7 +111,7 @@ CEILING = 1_850_000   # 30 Nov 2026: lab.js and sliderule.js on demand (Library 
 # for its Timing words, the recalibrated swing curve and Settings › Credits' line for the Groove MIDI Dataset (CC BY
 # asks for it). The feel layer, its maps and its words live in groove.js and feel.json, fetched only with the switch on.
 # Trimmed first (the plan's gate: under 2 KB). Measured: Fretboard 2,113,559, Library 1,883,128, Jam 1,849,984. The
-# Fretboard and Library ceilings rise 1 KB, once: 2.114 and 1.884 MB; Jam's stays (ADR-060). About 47 KB owed to O-007.
+# Fretboard and Library ceilings rise 1 KB, once: 2.114 and 1.884 MB; Jam's stays (ADR-062). About 47 KB owed to O-007.
 CEILINGS = {"#/fretboard": 2_114_000, "#/library": 1_884_000, "#/jam": 1_850_000}
 def sizes(rel):
     p = os.path.join(app, rel)

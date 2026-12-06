@@ -2,7 +2,7 @@
 
 Canon for the rhythm engine (rhythm engine v1, 5 Dec 2026; slice 1, measured feel, the same day). Plans: "Interval
 Rhythm Engine — Research and Development Plan" and "Slice 1 Plan: measured feel, and the drum-view mock" (Chris, 5 Dec
-2026). Decisions: ADR-049 to ADR-053, ADR-056 to ADR-060. Handoff: `dev/project/handoffs/rhythm.md`.
+2026). Decisions: ADR-049 to ADR-053, ADR-058 to ADR-062. Handoff: `dev/project/handoffs/rhythm.md`.
 
 ## The three layers
 
@@ -23,11 +23,11 @@ Rhythm Engine — Research and Development Plan" and "Slice 1 Plan: measured fee
 
 ## The rules that come from the research
 
-- Swing is a curve against tempo (Friberg & Sundström), measured (rhythm slice 1, ADR-056): on the Groove MIDI
+- Swing is a curve against tempo (Friberg & Sundström), measured (rhythm slice 1, ADR-058): on the Groove MIDI
   Dataset's swung recordings the ride's long-to-short ratio falls, in the log, linearly from 2.7:1 at 100 bpm to 1.5:1
   at 290, held between 1:1 and 3:1 (rhythm-1's 3.5:1 at 100 played a third too swung); comping keeps 75% of it (in
   the log), a lead 55%. `swingRatio` in groove.js, `swingCurve` in the band: keep them equal (`groove_test`).
-- Humanise means a measured template: one real drummer per style (ADR-057), never an average and never Gaussian
+- Humanise means a measured template: one real drummer per style (ADR-059), never an average and never Gaussian
   jitter (Senn et al.). Quantised stays a first-class choice. See "Measured feel" below.
 - Generators aim for the middle of the inverted U (Witek et al.): `analyse()` gives syncopation and density; its sweet
   band is provisional.
@@ -59,14 +59,14 @@ dataset style, which drummer is Natural and which Loose. It loads with the score
 
 | Rule | Why |
 |---|---|
-| One drummer per style, chosen by material and by sitting in the style's middle (within 6 ms of its median cymbal lateness) | An average is a feel nobody plays (ADR-057) |
+| One drummer per style, chosen by material and by sitting in the style's middle (within 6 ms of its median cymbal lateness) | An average is a feel nobody plays (ADR-059) |
 | Loose is the style's most laid-back drummer, with Natural's loudness variation | Another drummer, never more randomness; where no one sits further back, Loose is Natural |
 | Offsets in ms as measured, capped at a tenth of a step | No clean scaling with tempo in the data; a fast song keeps its grid |
 | Where the style's swing already moves a sixteenth the drummer's way, it counts as his habit; a triplet template is measured from the curve | Never swing twice |
 | Hat and ride take his loudness shape across the beat; kick, snare and toms keep their written letters | The written accents are writing; the hand's shape on the hat is feel |
 | Fills, the pedal hat, clap, tambourine and shaker stay as written | Not measured (fill templates are later) |
 | The bass, and chugs written on the kick, sit with the moved kick | The bass locks to the kick (`kick_lock`) |
-| Which styles: `FEEL_STYLES` in `groove.js` (29); a library groove follows its genre (`FEEL_GENRES`, `FEEL_GROOVES`: 105 of 209); 4/4 only | ADR-059; Practice, Odd time and Polyrhythm teach an exact rhythm |
+| Which styles: `FEEL_STYLES` in `groove.js` (29); a library groove follows its genre (`FEEL_GENRES`, `FEEL_GROOVES`: 105 of 209); 4/4 only | ADR-061; Practice, Odd time and Polyrhythm teach an exact rhythm |
 
 To change a drummer: edit the style's `pick` line in `feel.json`. To re-measure: run `make_feel.py.txt` (it prints the
 picks and its own swing fit as a check on the curve). To listen: `dev/tools/listen_feel.py.txt` renders the blind A/B

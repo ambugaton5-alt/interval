@@ -321,7 +321,7 @@ function expand(doc, { pass = 0, seed = 1, fill = false } = {}) {
 // ── feel: applied when played, never stored in the hits ──
 // Swing is a curve against tempo, not one ratio (Friberg & Sundström 2002; Honing & de Haas 2008): the ride's
 // long-to-short ratio falls as the tempo rises, and soloists swing less than the ride. Rhythm slice 1 (5 Dec 2026)
-// measured it on the Groove MIDI Dataset's swung recordings (dev/tools/make_feel.py.txt, ADR-056): the log of the
+// measured it on the Groove MIDI Dataset's swung recordings (dev/tools/make_feel.py.txt, ADR-058): the log of the
 // ratio falls linearly from 2.7:1 at 100 bpm to 1.5:1 at 290, held between 1:1 and 3:1. (rhythm-1 took 3.5:1 at 100 from
 // one 2002 study, about a third too swung.) Comping keeps 75% and a lead 55% of the ride's swing (in the log of the
 // ratio). `amount` scales it. The band's `swingCurve` (blocks/09-iv-band.js) is the same function: groove_test checks.
@@ -368,7 +368,7 @@ function timeHits(doc, hits, { bpm, amount = null, role = null } = {}) {
   });
 }
 
-// ── the band drummer's measured feel (rhythm slice 1, 5 Dec 2026; ADR-057 to ADR-059) ──
+// ── the band drummer's measured feel (rhythm slice 1, 5 Dec 2026; ADR-059 to ADR-061) ──
 // feel.json (dev/tools/make_feel.py.txt, from the Groove MIDI Dataset) holds one real drummer per dataset style: per
 // family and position, his median offset in ms from his own kick on the beat, and his loudness. The band's arranger
 // asks `bandFeel` once per arrangement (blocks/09-iv-band.js) and plays what it says. The maps below say which

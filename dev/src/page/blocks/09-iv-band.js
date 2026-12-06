@@ -1724,7 +1724,7 @@ function fit(p, n) {
 /** rhythm engine v1: the rhythm engine's switch (blocks/67-iv-rhythm-hook.js), read where the band arranges. */
 function rhythmOn() { try { return !!(typeof window !== 'undefined' && window.IntervalRhythm && window.IntervalRhythm.on); } catch (e) { return false; } }
 /** The swing ratio (long to short) the ride plays at a tempo, measured on the Groove MIDI Dataset's swung recordings
- *  (rhythm slice 1, ADR-056): the log of the ratio falls linearly from 2.7:1 at 100 bpm to 1.5:1 at 290, held between
+ *  (rhythm slice 1, ADR-058): the log of the ratio falls linearly from 2.7:1 at 100 bpm to 1.5:1 at 290, held between
  *  1:1 and 3:1; comping keeps 75% of it in the log, a lead 55%. groove.js `swingRatio` is the same (groove_test). */
 function swingCurve(bpm, role = 'ride') { const l0 = Math.log(2.7), l1 = Math.log(1.5), ride = Math.max(1, Math.min(3, Math.exp(l0 + ((l1 - l0) * (bpm - 100)) / 190))); return Math.exp(Math.log(ride) * (role === 'comp' ? 0.75 : role === 'lead' ? 0.55 : 1)); }
 function swingWarp(x, amount, unit) {
@@ -1858,7 +1858,7 @@ function arrange(song, opts = {}) {
     return 0;
   })();
   const swingUnit = grooveUnit || style.swingUnit || (song.style === 'funk' ? 16 : 8);
-  // rhythm slice 1: with the engine on, a measured style's Loose is another drummer, not more randomness (ADR-058)
+  // rhythm slice 1: with the engine on, a measured style's Loose is another drummer, not more randomness (ADR-060)
   const human = song.feel === 'tight' ? 0 : song.feel === 'loose' && !(rhythmOn() && window.IntervalGroove && window.IntervalGroove.feelFor && window.IntervalGroove.feelFor(song.style)) ? 1.8 : 1;
   const band = song.band;
   const seed = song.seed >>> 0 || 1;
@@ -1901,7 +1901,7 @@ function arrange(song, opts = {}) {
     if (tripSwing) { const k = step % 3, m = tripShare[role]; w = k === 2 ? m : k === 1 ? m / 2 : 0; }
     return barStart + (beat + w) * spb;
   };
-  // rhythm slice 1 (ADR-058): with the engine on, the score (groove.js `bandFeel`, with feel.json) says where a measured
+  // rhythm slice 1 (ADR-060): with the engine on, the score (groove.js `bandFeel`, with feel.json) says where a measured
   // drummer puts each hit (until feel.json arrives, Natural as Tight); null before the score arrives and outside 4/4.
   const GR = RHY && window.IntervalGroove, FX = GR && GR.bandFeel ? GR.bandFeel({ song, sub, spb, stepTime, R: __mods.rhythms }) : null;
 

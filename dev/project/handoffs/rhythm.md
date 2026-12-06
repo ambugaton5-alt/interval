@@ -47,7 +47,7 @@ default); phases 4 to 7 begun; slice 1 (measured feel) on branch `rhythm-slice-1
 Asked for: the PDF "Interval Rhythm Engine — Slice 1 Plan: measured feel, and the drum-view mock", "Initialize". His
 answers on its last page: one drummer per style; Loose the style's most laid-back real drummer; metal stays quantised
 unless an open-source library or other good option turns up (none found); Natural the default for every style he
-approves; go, with the mock alongside. Decisions ADR-056 to ADR-060; canon `dev/design/RHYTHM.md` ("Measured feel").
+approves; go, with the mock alongside. Decisions ADR-058 to ADR-062; canon `dev/design/RHYTHM.md` ("Measured feel").
 
 | Step | What | Where |
 |---|---|---|
