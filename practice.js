@@ -207,7 +207,7 @@ window.IVPR3 = function (h) {
   const LV = {
     'find-note': [
       { d: 'A note is marked on one of the two lowest strings. Name it.', qc: 'name', o: { low: true }, ear: true },
-      { d: 'Find every place one natural note lives on a single string, nut to fret 12.', qc: 'all', o: { one: true, nat: true }, ear: true },
+      { d: 'Find every place one natural note lives on a single string, through its first octave.', qc: 'all', o: { one: true, nat: true }, ear: true },
       { d: 'Find every place one note lives, every string, nut to fret 12.', qc: 'all', ear: true },
       { d: 'A note is marked. Find exactly the same pitch on another string.', qc: 'unison', ear: true },
       { d: 'A note is marked. Find the octave above it, on a higher string.', qc: 'octave', ear: true },
@@ -272,7 +272,7 @@ window.IVPR3 = function (h) {
     ],
     'hear-degree': [
       { d: 'The same notes over two different bass notes. Which one is home?', qc: 'home' },
-      { d: 'A cadence sets the key, then one note: the root, the third or the fifth?', qc: 'deg', o: { set: [0, 2, 4] }, ear: true },
+      { d: 'A cadence sets the key, then one note: the root, the third or the fifth?', qc: 'deg', o: { letters: [0, 2, 4] }, ear: true },
       { d: 'Any note of the scale.', qc: 'deg', ear: true },
       { d: 'Any note at all, in the key or out of it.', qc: 'deg', o: { chroma: true }, ear: true },
       { d: 'Two notes after the cadence. Name both, in order.', qc: 'deg2', ear: true },
@@ -355,7 +355,15 @@ window.IVPR3 = function (h) {
   }
   const spec = () => LV[S.id][S.lv - 1];
   // trust v1: a level's description says "nut to fret 12"; with a capo on, the exercise runs from the capo, an octave up
-  const spanWords = (d) => { try { const c = +api.context.get().capo || 0; return c ? d.replace('nut to fret 12', `capo to fret ${Math.min(12 + c, Ut(api.context.get()).frets)}`) : d; } catch (e) { return d; } };
+  // trust 2: "string 5 or 4" is a guitar's second and third strings up from the bottom; name the ones this instrument uses
+  const spanWords = (d) => {
+    try {
+      const ctx = api.context.get(), c = +ctx.capo || 0;
+      if (c) d = d.replace('nut to fret 12', `capo to fret ${Math.min(12 + c, Ut(ctx).frets)}`);
+      if (d.includes('string 5 or 4')) { const M = model(ctx); d = d.replace('string 5 or 4', `string ${M.sn(M.anyRoots[0])} or ${M.sn(M.anyRoots[1])}`); }
+      return d;
+    } catch (e) { return d; }
+  };
   function render() {
     const ex = REG.byId[S.id], sp = spec(), sec = REG.secs.find((s) => s.id === ex.sec);
     const r = exRec(S.id), L = r.L[S.lv];
@@ -389,8 +397,11 @@ window.IVPR3 = function (h) {
   }
   function buildTarget() {
     if (S.id !== 'build') return null;
-    const t = S.q.target || mem.buildTarget || 'scale';
-    return Ne({ k: 'x3-target', label: 'Build', size: 'is-small', value: t, options: [{ value: 'scale', label: 'Scale' }, { value: 'pent', label: 'Pentatonic' }, { value: 'triad', label: 'Triad' }, { value: 'seventh', label: 'Seventh' }],
+    let M = null; try { M = model(api.context.get()); } catch (e) {}
+    const can = M ? targetsFor(M) : ['scale', 'pent', 'triad', 'seventh'];
+    const t = M ? targetFor(M, S.q.target || mem.buildTarget || 'scale') : S.q.target || mem.buildTarget || 'scale';
+    const LAB = { scale: 'Scale', pent: 'Pentatonic', triad: 'Triad', seventh: 'Seventh' };
+    return Ne({ k: 'x3-target', label: 'Build', size: 'is-small', value: t, options: can.map((v) => ({ value: v, label: LAB[v] })),
       onChange: (v) => { mem.buildTarget = v; save(); S.q.target = v; stopEngine(); render(); } });
   }
   function answerSwitch() {
@@ -530,14 +541,22 @@ window.IVPR3 = function (h) {
   // ---------------------------------------------------------------- the neck's arithmetic
   function model(ctx) {
     const I = Ut(ctx), K = fe(ctx.tonic, ctx.scale), top = Math.min(12 + (I.minFret || 0), I.frets);   // trust v1: a capo moves the octave with it (capo 2: frets 2 to 14)
-    const lo = (s) => Math.max(I.minFret, (I.starts && I.starts[s]) || 0);
+    // trust 2 (ADR-056): where a string starts is the instrument's rule (capo, or the banjo's short string at 5)
+    const lo = (s) => I.lowFret(s);
     const at = (s, f) => I.midiAt(s, f);
+    // a string's own first octave (the short string: 5 to 17), and the strings from the lowest-sounding up
+    const octTop = (s) => Math.min(lo(s) + 12, I.frets);
+    const byPitch = Array.from({ length: I.strings }, (_, s) => s).sort((a, b) => at(a, lo(a)) - at(b, lo(b)) || a - b);
+    const rank = (s) => byPitch.indexOf(s);
+    // "from a root on string 5 or 4": a guitar's second and third strings up. Four or five strings leave too little
+    // above those for a position, so there the roots are on the lowest two.
+    const anyRoots = I.strings >= 6 ? byPitch.slice(1, 3) : byPitch.slice(0, 2);
     const places = (test, from = I.minFret, to = top) => { const o = []; for (let s = 0; s < I.strings; s++) for (let f = Math.max(from, lo(s)); f <= to; f++) if (test(at(s, f), s, f)) o.push({ s, f, midi: at(s, f) }); return o; };
     const nm = (m) => F(K.spell(m).sp);
     const third = K.notes.some((n) => mod(n.pc - K.tonicPc, 12) === 3) ? 'min' : 'maj';
     // trust v1: the words for the range come from the range (capo 2: "from the capo to fret 14")
     const span = `${I.minFret ? 'the capo' : 'the nut'} to fret ${top}`;
-    return { ctx, I, K, top, span, lo, at, places, nm, third, sn: (s) => I.strings - s };
+    return { ctx, I, K, top, span, lo, at, octTop, byPitch, rank, anyRoots, places, nm, third, sn: (s) => I.strings - s };
   }
   /** One position of the target: the notes in a five-fret window from a root on string `s` (pentatonic: four). */
   function position(M, pcs, rootPc, s, opts = {}) {
@@ -546,9 +565,10 @@ window.IVPR3 = function (h) {
     for (let f = Math.max(M.lo(s), opts.minRoot || 1); f <= Math.min(I.frets - 4, opts.maxRoot || 9); f++) if (mod(M.at(s, f), 12) === rootPc) { f0 = f; break; }
     if (f0 == null) for (let f = M.lo(s); f <= Math.min(I.frets - 4, 12); f++) if (mod(M.at(s, f), 12) === rootPc) { f0 = f; break; }
     if (f0 == null) return null;
-    const w = opts.width || (pcs.length <= 5 ? 3 : 4), from = Math.max(M.lo(0), f0 - (pcs.length <= 5 ? 0 : 1)), to = from + w;
+    const w = opts.width || (pcs.length <= 5 ? 3 : 4), from = Math.max(I.minFret, f0 - (pcs.length <= 5 ? 0 : 1)), to = from + w;
     const ns = [];
-    for (let k = s; k < I.strings; k++) for (let f = Math.max(from, M.lo(k)); f <= to; f++) { const m = M.at(k, f); if (pcs.includes(mod(m, 12)) && !ns.some((x) => x.midi === m)) ns.push({ s: k, f, midi: m }); }
+    // trust 2: the strings above the root in pitch (by index, a high-G uke's G and a banjo's short string were left out)
+    for (const k of M.byPitch.slice(M.rank(s))) for (let f = Math.max(from, M.lo(k)); f <= to; f++) { const m = M.at(k, f); if (pcs.includes(mod(m, 12)) && !ns.some((x) => x.midi === m)) ns.push({ s: k, f, midi: m }); }
     ns.sort((a, b) => a.midi - b.midi);
     const root = ns.findIndex((x) => x.s === s && x.f === f0);
     return { from, to, notes: ns.slice(Math.max(0, root)), root: ns[root] };
@@ -583,40 +603,56 @@ window.IVPR3 = function (h) {
     });
     return { pcs, name: moved ? `${K.name()} pentatonic` : plain };
   }
+  // trust 2 (5 Dec 2026, roadmap F-059): a chord is the notes on the collection's 1st, 3rd, 5th (and 7th) letters. Over
+  // C major pentatonic (C D E G A) there is no 7th letter, so there is no seventh chord to build: it was C E A D,
+  // indexed as if the five notes were seven. Such a target is not offered.
+  const chordOf = (M, offs) => { const ns = offs.map((o) => M.K.notes.find((n) => n.letterOffset === o)); return ns.every(Boolean) ? ns : null; };
+  const SEV = { '4:7:11': ['maj7', 'major seventh'], '4:7:10': ['7', 'dominant seventh'], '3:7:10': ['m7', 'minor seventh'], '3:6:10': ['m7♭5', 'half-diminished seventh'], '3:6:9': ['dim7', 'diminished seventh'], '3:7:11': ['m(maj7)', 'minor-major seventh'], '4:8:11': ['maj7♯5', 'augmented major seventh'] };
+  function seventhOf(M) {
+    const ns = chordOf(M, [0, 2, 4, 6]);
+    if (!ns) return null;
+    const q = SEV[ns.slice(1).map((n) => mod(n.pc - M.K.tonicPc, 12)).join(':')] || ['7', 'seventh chord'];
+    return { pcs: ns.map((n) => n.pc), sym: `${F(M.K.tonic)}${q[0]}`, name: q[1] };
+  }
+  const targetsFor = (M) => ['scale', 'pent', 'triad', 'seventh'].filter((t) => (t === 'triad' ? !!chordOf(M, [0, 2, 4]) : t === 'seventh' ? !!seventhOf(M) : true));
+  const targetFor = (M, t) => (targetsFor(M).includes(t) ? t : 'scale');
   function targetPcs(M, t) {
-    const K = M.K, tp = K.tonicPc;
+    const K = M.K;
     if (t === 'pent') return pentOf(M).pcs;
     if (t === 'triad') return triadOf(M).pcs;
-    if (t === 'seventh') { const n = K.notes; return [0, 2, 4, 6].map((i) => n[i % n.length].pc); }
+    if (t === 'seventh') return seventhOf(M).pcs;
     return K.notes.map((n) => n.pc);
   }
-  const TNAME = { scale: '', pent: ' pentatonic', triad: ' triad', seventh: ' seventh chord' };
   function targetName(M, t) {
     if (t === 'pent') return pentOf(M).name;
     if (t === 'triad') return `${F(M.K.tonic)} ${triadOf(M).quality} triad`;
-    if (t === 'seventh') return `the seventh chord on ${F(M.K.tonic)}`;
+    if (t === 'seventh') { const v = seventhOf(M); return `${v.sym}, the ${v.name} on ${F(M.K.tonic)}`; }
     return M.K.name();
   }
 
   // ---------------------------------------------------------------- questions
-  function makeRound() {
-    const sp = spec(), ctx = structuredClone(api.context.get()), seed = Date.now() >>> 0, r = rnd(seed), M = model(ctx), o = Object.assign({}, sp.o || {});
-    if (S.custom) {
-      if (S.id === 'hear-interval') o.set = S.custom.split(',').map(Number).filter((x) => x >= 1 && x <= 12);
-      if (S.id === 'hear-chords') o.set = S.custom.split(',').filter((x) => IV_QUAL[x]);
+  function makeRound(opt = {}) {
+    const id = opt.id || S.id, sp = opt.spec || spec(), ctx = structuredClone(opt.ctx || api.context.get());
+    const seed = opt.seed != null ? opt.seed >>> 0 : Date.now() >>> 0, r = rnd(seed), M = model(ctx), o = Object.assign({}, sp.o || {});
+    const custom = 'custom' in opt ? opt.custom : S.custom;
+    if (custom) {
+      if (id === 'hear-interval') o.set = custom.split(',').map(Number).filter((x) => x >= 1 && x <= 12);
+      if (id === 'hear-chords') o.set = custom.split(',').filter((x) => IV_QUAL[x]);
     }
-    const kind = sp.qc, target = S.id === 'build' ? S.q.target || mem.buildTarget || 'scale' : null;
+    const kind = sp.qc, target = id === 'build' ? targetFor(M, opt.target || S.q.target || mem.buildTarget || 'scale') : null;
     const n = kind === 'clock' ? 1 : ['pos', 'posrand', 'anywhere'].includes(kind) ? 4 : kind === 'memory' || kind === 'line' ? 6 : QL;
     const qs = [];
-    for (let i = 0; i < n; i++) { const q = make(kind, M, r, o, target, qs); q && qs.push(q); }
+    // trust 2 (F-057): a question with nothing to find is never asked, so it can never be passed by finding nothing
+    for (let i = 0; i < n; i++) { const q = make(kind, M, r, o, target, qs); q && askable(q) && qs.push(q); }
     return { kind, M, ctx, seed, o, target, qs, i: 0, answers: [], st: fresh(), at: Date.now() };
   }
+  const askable = (q) => ((q.t === 'set' || q.t === 'one') ? !!(q.targets && q.targets.length) : q.t === 'seq' ? !!(q.seq && q.seq.length >= 2) : true);
   const fresh = () => ({ found: [], k: 0, errs: 0, picks: [], marks: [], shown: false, done: false });
   function make(kind, M, r, o, target, prev) {
     const { I, K, top, nm } = M;
     const strs = Array.from({ length: I.strings }, (_, s) => s);
     if (kind === 'name') {
-      const ss = o.low ? strs.slice(0, Math.min(2, I.strings)) : strs;
+      const ss = o.low ? M.byPitch.slice(0, Math.min(2, I.strings)) : strs;   // trust 2: by pitch (a banjo's short string is its highest)
       for (let t = 0; t < 20; t++) {
         const s = pick(r, ss), f = M.lo(s) + Math.floor(r() * (top - M.lo(s) + 1)), m = M.at(s, f);
         if (prev.some((p) => p.s === s && p.f === f)) continue;
@@ -624,18 +660,25 @@ window.IVPR3 = function (h) {
       }
     }
     if (kind === 'all') {
+      // trust 2 (F-057): a note and a string are chosen together from the pairs that have something to find. One string
+      // means that string's own first octave: the banjo's short string runs 5 to 17, so its E is at 14 (it asked for an
+      // E between 5 and 12, where there is none, and "found them all" with nothing chosen passed).
       const pcs = o.nat ? K.notes.filter((n) => n.sp.acc === 0).map((n) => n.pc) : K.notes.map((n) => n.pc);
-      for (let t = 0; t < 20; t++) {
-        const pc = pick(r, pcs.length ? pcs : [0]), s = o.one ? pick(r, strs) : null;
-        if (prev.some((p) => p.pc === pc && p.one === s)) continue;
-        const targets = M.places((m, ss) => mod(m, 12) === pc && (s == null || ss === s));
-        return { t: 'set', pc, one: s, targets, prompt: `${s == null ? 'Every' : 'Every'} ${nm(pc + 60)}${s == null ? ` from ${M.span}` : ` on string ${M.sn(s)}`}.`, midis: [...new Set(targets.map((x) => x.midi))] };
+      const cands = [];
+      for (const pc of pcs.length ? pcs : [0]) for (const s of o.one ? strs : [null]) {
+        const targets = s == null ? M.places((m) => mod(m, 12) === pc) : M.places((m, ss) => ss === s && mod(m, 12) === pc, M.lo(s), M.octTop(s));
+        if (targets.length) cands.push({ pc, s, targets });
       }
+      const unseen = cands.filter((c) => !prev.some((p) => p.pc === c.pc && p.one === c.s)), pool = unseen.length ? unseen : cands;
+      if (!pool.length) return null;
+      const { pc, s, targets } = pick(r, pool);
+      const view = s != null && M.octTop(s) > top ? { from: 0, to: M.octTop(s) } : undefined;
+      return { t: 'set', pc, one: s, targets, view, prompt: `Every ${nm(pc + 60)}${s == null ? ` from ${M.span}` : ` on string ${M.sn(s)}`}.`, midis: [...new Set(targets.map((x) => x.midi))] };
     }
     if (kind === 'unison' || kind === 'octave') {
       for (let t = 0; t < 40; t++) {
-        const s = pick(r, strs.slice(0, I.strings - 1)), f = M.lo(s) + Math.floor(r() * (Math.min(top, 10) - M.lo(s) + 1)), m = M.at(s, f), want = kind === 'octave' ? m + 12 : m;
-        const ok = M.places((x, ss) => x === want && ss !== s && (kind === 'unison' || ss > s));
+        const s = pick(r, M.byPitch.slice(0, I.strings - 1)), f = M.lo(s) + Math.floor(r() * Math.max(1, Math.min(top, 10) - M.lo(s) + 1)), m = M.at(s, f), want = kind === 'octave' ? m + 12 : m;
+        const ok = M.places((x, ss) => x === want && ss !== s && (kind === 'unison' || M.rank(ss) > M.rank(s)));   // trust 2: higher in pitch
         if (!ok.length || prev.some((p) => p.s === s && p.f === f)) continue;
         return { t: 'one', s, f, midi: m, want, targets: ok, prompt: kind === 'octave' ? `The octave above ${nm(m)} (string ${M.sn(s)}, ${f ? `fret ${f}` : 'open'}), on a higher string.` : `The same ${nm(m)} as string ${M.sn(s)}, ${f ? `fret ${f}` : 'open'}, on another string.`, listen: { midi: want } };
       }
@@ -660,21 +703,29 @@ window.IVPR3 = function (h) {
       }
     }
     if (kind === 'line') {
+      // trust 2 (F-060): every string whose first octave holds the root with an octave's room above it can carry the
+      // line. The lower strings near their start come first, as before; others when those have none (a high-G uke in
+      // E major: only the open E string has E to E). It looked at the lower strings only, up to fret 7 only.
       const pcs = targetPcs(M, target || 'scale'), tp = M.K.tonicPc;
-      for (let k = 0; k < 30; k++) {
-        const s = pick(r, strs.slice(0, Math.max(1, I.strings - 2)));
-        let f0 = null; for (let f = M.lo(s); f <= 7; f++) if (mod(M.at(s, f), 12) === tp) { f0 = f; break; }
-        if (f0 == null || f0 + 12 > I.frets || prev.some((p) => p.s === s)) continue;
+      const cands = [];
+      for (const s of strs) for (let f = M.lo(s); f <= M.lo(s) + 11; f++) if (mod(M.at(s, f), 12) === tp) { if (f + 12 <= I.frets) cands.push({ s, f0: f }); break; }
+      const first = cands.filter((c) => M.rank(c.s) < Math.max(1, I.strings - 2) && c.f0 <= M.lo(c.s) + 7);
+      const unused = (a) => a.filter((c) => !prev.some((p) => p.s === c.s));   // one question a string, as before
+      const pool = [unused(first), unused(cands)].find((a) => a.length);
+      if (pool) {
+        const { s, f0 } = pick(r, pool);
         const seq = []; for (let f = f0; f <= f0 + 12; f++) if (pcs.includes(mod(M.at(s, f), 12))) seq.push({ s, f, midi: M.at(s, f) });
         return { t: 'seq', seq, s, show: 'start', view: { from: Math.max(0, f0 - 1), to: Math.min(I.frets, f0 + 13) }, onString: s, prompt: `${targetName(M, target)}, up string ${M.sn(s)} from the root at ${f0 ? `fret ${f0}` : 'the open string'} to the octave.` };
       }
+      return null;
     }
     if (kind === 'pos' || kind === 'posrand' || kind === 'anywhere') {
       const pcs = targetPcs(M, target || 'scale'), tp = M.K.tonicPc;
-      const roots = kind === 'anywhere' ? strs.slice(1, 3) : strs.slice(0, 2);
+      const roots = kind === 'anywhere' ? M.anyRoots : M.byPitch.slice(0, 2);   // trust 2: by pitch
       for (let k = 0; k < 30; k++) {
         const s = pick(r, roots.length ? roots : [0]), P = position(M, pcs, tp, s, { minRoot: kind === 'anywhere' ? 2 : 1 });
-        if (!P || P.notes.length < 5 || prev.some((p) => p.P && p.P.root && p.P.root.s === s && p.P.root.f === P.root.f && p.kind === kind)) continue;
+        // trust 2: a position needs root to octave (a triad: four notes), not five notes whatever the chord
+        if (!P || P.notes.length < Math.min(5, pcs.length + 1) || prev.some((p) => p.P && p.P.root && p.P.root.s === s && p.P.root.f === P.root.f && p.kind === kind)) continue;
         let seq = P.notes, start = P.root;
         if (kind === 'posrand') {
           const i0 = 1 + Math.floor(r() * Math.max(1, P.notes.length - 3)); start = P.notes[i0];
@@ -702,8 +753,8 @@ window.IVPR3 = function (h) {
     if (kind === 'memory') {
       const pcs = targetPcs(M, 'scale');
       for (let k = 0; k < 30; k++) {
-        const s = pick(r, strs.slice(0, 2)), P = position(M, pcs, M.K.tonicPc, s, { minRoot: 2, maxRoot: 8, width: o.wide ? 7 : undefined });
-        if (!P || P.notes.length < o.n + 1) continue;
+        const s = pick(r, M.byPitch.slice(0, 2)), P = position(M, pcs, M.K.tonicPc, s, { minRoot: 2, maxRoot: 8, width: o.wide ? 7 : undefined });
+        if (!P || P.notes.length < Math.min(o.n + 1, 7)) continue;   // trust 2: an octave of the scale is room enough to walk
         let i = Math.floor(r() * Math.max(1, P.notes.length - 4)); const seq = [P.notes[i]];
         while (seq.length < o.n) { const step = pick(r, [1, 1, 1, 2, -1, -1, 2, -2]); i = clamp(i + step, 0, P.notes.length - 1); if (P.notes[i] !== seq[seq.length - 1]) seq.push(P.notes[i]); }
         return { t: 'seq', kind, seq, show: 'look', look: o.look, view: { from: Math.max(0, P.from - 1), to: Math.min(I.frets, P.to + 1) }, win: P, prompt: `Watch the ${words(o.n)} notes, then play them back in order.` };
@@ -712,8 +763,8 @@ window.IVPR3 = function (h) {
     if (kind === 'back') {
       const pcs = targetPcs(M, 'scale');
       for (let k = 0; k < 30; k++) {
-        const s = pick(r, strs.slice(0, 2)), P = position(M, pcs, M.K.tonicPc, s, { minRoot: 1, maxRoot: 9 });
-        if (!P || P.notes.length < 6) continue;
+        const s = pick(r, M.byPitch.slice(0, 2)), P = position(M, pcs, M.K.tonicPc, s, { minRoot: 1, maxRoot: 9 });
+        if (!P || P.notes.length < Math.max(4, o.n + 1)) continue;   // trust 2: room for the notes asked, not six on every neck
         let i = Math.floor(r() * (P.notes.length - 2)); const seq = [P.notes[i]];
         while (seq.length < o.n) { const step = pick(r, [1, 1, -1, -1, 2, -2, 3]); i = clamp(i + step, 0, P.notes.length - 1); if (P.notes[i] !== seq[seq.length - 1]) seq.push(P.notes[i]); }
         return { t: 'seq', kind, seq, show: o.first ? 'start' : 'none', any: true, view: { from: 0, to: top }, prompt: `Listen, then play the ${words(o.n)} notes back${o.first ? '. The first is marked.' : `, in ${M.K.name()}.`}`, play: seq.map((x, j) => ({ midi: x.midi, at: j * 0.75, len: 0.7 })) };
@@ -732,7 +783,11 @@ window.IVPR3 = function (h) {
     if (kind === 'deg' || kind === 'deg2') {
       const ns = M.K.notes, tp = M.K.tonicPc, set = o.set || ns.map((_, i) => i);
       const lab = (pc) => { const sp = M.K.spell(pc + 60); return sp.degree; };
-      const pool = o.chroma ? Array.from({ length: 12 }, (_, i) => mod(tp + i, 12)) : set.map((i) => ns[i % ns.length].pc);
+      // trust 2 (F-059): "the root, the third or the fifth" are the notes on the 1st, 3rd and 5th letters; over five
+      // notes the third index is the sixth degree (C major pentatonic offered 1, 3 and 6)
+      const pool = o.chroma ? Array.from({ length: 12 }, (_, i) => mod(tp + i, 12))
+        : o.letters ? (chordOf(M, o.letters) || o.letters.map((x) => ns.find((n) => n.letterOffset === x)).filter(Boolean)).map((n) => n.pc)
+          : set.map((i) => ns[i % ns.length].pc);
       const cad = cadence(M);
       if (kind === 'deg2') {
         const a = pick(r, pool); let b; do { b = pick(r, pool); } while (b === a);
@@ -776,11 +831,30 @@ window.IVPR3 = function (h) {
   function startRound() {
     let R;
     try { R = makeRound(); } catch (e) { console.warn('Practice: round failed', e); }
-    if (!R || !R.qs.length) { be(S.stage, l('p', { class: 'iv-note' }, 'Nothing to practise here on this instrument yet. Change the key or the instrument, or try another level.'), W({ k: 'x3-ctx', label: 'Change key or instrument', kind: 'is-quiet', onClick: () => api.openContext() })); return; }
+    if (!R || !R.qs.length) {
+      // trust 2: say what is missing and offer the nearest key where this level has something, rather than a dead end
+      const near = nearestKey();
+      be(S.stage, l('p', { class: 'iv-note' }, near ? `This level has nothing to practise in this key on this neck. It does in ${near.name}.` : 'This level has nothing to practise on this neck in any key. Try another level, or change the instrument or the capo.'),
+        l('div', { class: 'iv-row' },
+          near ? W({ k: 'x3-near', label: `Try ${near.name}`, kind: 'is-primary', onClick: () => api.context.set({ tonic: near.tonic }) }) : null,
+          W({ k: 'x3-ctx', label: 'Change key or instrument', kind: 'is-quiet', onClick: () => api.openContext() })));
+      return;
+    }
     S.R = R; S.fb = null;
     S.run = { stop: () => { clearInterval(S.clockT); S.clockT = 0; clearTimeout(S.lookT); } };
     S.onNote = (ev) => heard(ev.midi);
     drawQ();
+  }
+  /** The closest key round the circle of fifths in which this level makes a round, or null. */
+  function nearestKey() {
+    try {
+      const ctx = api.context.get(), tp = fe(ctx.tonic, ctx.scale).tonicPc;
+      for (const step of [7, 5, 2, 10, 9, 3, 4, 8, 11, 1, 6]) {
+        const pc = mod(tp + step, 12), tonic = Je(pc, ctx.scale), c2 = Object.assign({}, ctx, { tonic });
+        if (makeRound({ ctx: c2, seed: 1 }).qs.length) return { tonic, name: fe(tonic, ctx.scale).name() };
+      }
+    } catch (e) {}
+    return null;
   }
   const Q = () => S.R && S.R.qs[S.R.i];
   const listening = () => mem.listen.on && Listen.state === 'live' && spec().ear;
@@ -796,7 +870,7 @@ window.IVPR3 = function (h) {
     // app audit v1: a question about a marked note shows the neck with the mark ("Name the note" said "a note is
     // marked" and drew no neck; drawBoard already knew how to draw it)
     if (q.t === 'choose' && q.s != null) board = true;
-    if (q.t === 'set') { board = true; prompt = `${q.prompt} ${st.found.length ? `${st.found.length} of ${q.targets.length} found.` : ''}`; body = a ? null : l('div', { class: 'iv-row' }, W({ k: 'pr-done', label: 'I’ve found them all', icon: 'check', onClick: () => { const ok = st.found.length === q.targets.length; answer(ok, ok ? `All ${q.targets.length}. Notice the octave shapes that join them.` : `${st.found.length} of ${q.targets.length}. The ones you missed are ringed.`); } })); }
+    if (q.t === 'set') { board = true; prompt = `${q.prompt} ${st.found.length ? `${st.found.length} of ${q.targets.length} found.` : ''}`; body = a ? null : l('div', { class: 'iv-row' }, W({ k: 'pr-done', label: 'I’ve found them all', icon: 'check', onClick: () => { const ok = q.targets.length > 0 && st.found.length === q.targets.length; answer(ok, ok ? `All ${q.targets.length}. Notice the octave shapes that join them.` : `${st.found.length} of ${q.targets.length}. The ones you missed are ringed.`); } })); }
     if (q.t === 'one') board = true;
     if (q.t === 'seq') {
       board = true;
@@ -856,11 +930,16 @@ window.IVPR3 = function (h) {
       q.play ? l('div', { class: 'iv-row' }, W({ k: 'pr-hear', label: 'Hear it again', icon: 'ear', onClick: () => playQ(q) })) : null,
       l('div', { class: `iv-pr-choices${a ? ' is-answered' : ''}` }, q.choices.map((c, ci) => l('button', { type: 'button', class: `iv-btn${a && c.id === q.want ? ' is-right is-ink' : ''}${a && c.id === S.fb.pick && !S.fb.ok ? ' is-wrong' : ''}`, 'aria-disabled': a ? 'true' : null, 'data-k': `pr-${q.kp || 'c'}-${q.kp === 'ch' ? ci : String(c.id).replace(/[^a-z0-9]/gi, '')}`, onclick: () => answer(c.id === q.want, q.say, { pick: c.id }) }, c.label))));
   }
-  function hintFor(q) {
-    const I = S.R.M.I;
-    if (q.f === 0) return 'Open strings are the landmarks everything else is counted from.';
-    if (q.f === 12) return 'Fret 12 is the open string an octave higher.';
-    return `Count up ${q.f} fret${q.f > 1 ? 's' : ''} from the open ${F(I.openSpellings[q.s])}${q.f >= 5 && q.f < 12 ? `, or down ${12 - q.f} from fret 12` : ''}.`;
+  const hintFor = (q) => hintText(S.R.M, q.s, q.f);
+  // trust 2 (F-058): count from where the string starts, and name its octave there. The banjo's short string starts at
+  // fret 5 (its open G), so fret 10 is five up and its octave is fret 17; with a capo, a string starts at the capo.
+  // It counted from the nut on every string: "ten frets from the open G" for fret 10.
+  function hintText(M, s, f) {
+    const I = M.I, st = M.lo(s), d = f - st, oct = st + 12, n0 = M.nm(M.at(s, st));
+    const from = st === 0 ? `the open ${n0}` : st === I.minFret && !((I.starts && I.starts[s]) > I.minFret) ? `the capo (${n0}, fret ${st})` : `the open ${n0} at fret ${st}, where this string starts`;
+    if (d === 0) return st === 0 ? 'Open strings are the landmarks everything else is counted from.' : `This string starts here, at fret ${st}: the landmark everything on it is counted from.`;
+    if (f === oct) return st === 0 ? 'Fret 12 is the open string an octave higher.' : `Fret ${oct} is this string’s first note an octave higher.`;
+    return `Count up ${d} fret${d > 1 ? 's' : ''} from ${from}${d >= 5 && f < oct ? `, or down ${oct - f} from fret ${oct}` : ''}.`;
   }
   function playQ(q) { try { api.audio.playScore(q.play, { tempo: ['deg', 'deg2', 'home'].includes(S.R.kind) ? 96 : 80, owner: 'Practice', label: 'Listen' }); } catch (e) {} }
   function playSeq(q, look) {
@@ -1033,8 +1112,13 @@ window.IVPR3 = function (h) {
   // ==================================================================================================== out
   // what the tests read (dev/tests/practice_home, part two): the answer in hand, the level's spec, play.js's helpers
   window.IVPR3T = {
-    want: () => { const q = Q(); return q && q.t === 'choose' && q.kp !== 'ch' ? `pr-${q.kp || 'c'}-${String(q.want).replace(/[^a-z0-9]/gi, '')}` : null; },
+    // trust 2: a name-the-note question's keys are pr-note-<pc> (it returned pr-c-undefined for them)
+    want: () => { const q = Q(); return q && q.t === 'choose' && q.notes ? `pr-note-${q.pc}` : q && q.t === 'choose' && q.kp !== 'ch' ? `pr-${q.kp || 'c'}-${String(q.want).replace(/[^a-z0-9]/gi, '')}` : null; },
     spec: () => (S.id ? spec() : null), record: (got, of) => S.id && record(S.id, S.lv, got, of), px: () => place.pxTest,
+    // trust 2: a round for any context and seed, the hint for a place, and the build targets on offer (dev/tests/trust2)
+    gen: (id, lv, ctx, seed, target) => { const sp = LV[id] && LV[id][lv - 1]; return sp && sp.qc ? makeRound({ id, spec: sp, ctx: Object.assign({}, api.context.get(), ctx), seed, target, custom: null }) : null; },
+    hint: (ctx, s, f) => hintText(model(Object.assign({}, api.context.get(), ctx)), s, f),
+    targets: (ctx) => targetsFor(model(Object.assign({}, api.context.get(), ctx))),
   };
   return {
     open, close,

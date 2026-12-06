@@ -6,12 +6,12 @@ whenever production changes. Last verified: 5 December 2026, release `2026-12-05
 ## Reading order
 
 1. **This page**: what exists, what is verified, what is not.
-2. **`ROADMAP.md`**: what Interval is for, the principles, every audit item's fate, the phases.
+2. **`ROADMAP.md`**: what Interval is for, the principles, every audit item's fate, the phases. The work in hand is its section "Trust 2 and one of everything" (the adversarial audit of 5 Dec, F-057 to F-076; the PDF is `audit/adversarial-audit-2026-12-05.pdf`).
 3. **`handoffs/`**: where the last session stopped and what the next one should do. Four are open and interim:
    `phase-3.md` (the work in hand), `phase-1.md` (three steps waiting on Chris's phone), `trust.md` (wrong notes
    and lost work from the 4 December product audit: released as `2026-12-04.trust-1`) and `folio.md` (the interface
    overhaul, in preview behind a switch: released as `2026-12-05.folio-1`, waiting on Chris's eyes and devices), and `rhythm.md` (the rhythm engine: one clock for everyone, the rest behind Settings › Rhythm,
-   released as `2026-12-05.rhythm-1`, unheard).
+   released as `2026-12-05.rhythm-1`, unheard). `trust-2.md` is the work in hand: Trust 2's A1 (Practice tells the truth) released as `2026-12-05.trust-2`; A2 next.
 
 4. **`DECISIONS.md`**: what has been decided since the move to git, and why.
 5. **`../README.md`**: how the build is made, the rules for changing it, the standing design decisions.
@@ -52,6 +52,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | The Folio look, switched on (Settings › Look, or `?folio=on`): papers, type, cloth tabs, night; every card on a neck keeps a live shadow while it moves | Implemented, tested, deployed, **unseen by Chris on a device** | `folio` test; the fast tier's lighting and layout tests also pass with it on (`IV_FOLIO=1`: smoke, glow_lint, depth_lint, press, morph, marker_states, even_light, nav_grammar, first_view, stand, library_tabs). `typo_audit` not run with it on. No frame time from a real GPU. |
 | Practice's clicks and notes on the exact frame of the shared clock (they were 24 ms early) | Implemented, tested, deployed with `rhythm-1`; **not on Chris's phone** | `dev/tests/rhythm.py.txt` (clock_one, lamp_sync). |
 | The rhythm engine behind Settings › Rhythm: pulse chip, metronome, recorded clicks, triplet strums, steadiness, the band's swing curve | Implemented, tested, deployed, **unheard and unseen** | `rhythm`, `groove_test`; off proved unchanged by `band_direct_arrange`. |
+| Practice asks only answerable questions on every tuning; hints count from where a string starts; chords by letter (Trust 2 A1) | Implemented, tested, deployed (`2026-12-05.trust-2`, hashes equal 5 Dec); **not tried on a real banjo or uke** | `dev/tests/trust2.py.txt` (sweep of 1,152 contexts) |
 | Offline use, install to home screen | **Absent** | No service worker, no manifest, in the page or on the host. Phase 2. |
 | Microphone (tuner) at the new address | **Unverified** | Needs a real phone. |
 | Jam's drums at the new address | **Unverified** | Files are present and hash-checked; nobody has listened. |

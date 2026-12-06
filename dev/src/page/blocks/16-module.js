@@ -416,6 +416,11 @@ function gn({ tuningId: t = "standard", notes: e, frets: n = 22, capo: o = 0 } =
     frets: n,
     capo: o,
     minFret: o,
+    // trust 2 (5 Dec 2026, ADR-056): the one rule for where a string can be played. A string starts at the capo or at
+    // its own first fret (the banjo's short string: 5), whichever is higher. Practice and Pt ask this; nothing else
+    // should work it out again.
+    lowFret: (r) => Math.max(o, st[r] || 0),
+    playable: (r, c) => c >= Math.max(o, st[r] || 0) && c <= n,
     midiAt: (r, c) => a[r] + c,
     gap: (r) => a[r + 1] - a[r],
   };
@@ -424,7 +429,7 @@ function Pt(t, e, { from: n = t.minFret, to: o = t.frets } = {}) {
   let s = [];
   for (let i = 0; i < t.strings; i++) {
     let a = e - t.tuning[i];
-    a >= Math.max(n, t.minFret, t.starts?.[i] || 0) && a <= o && s.push({ s: i, f: a });
+    a >= Math.max(n, t.lowFret(i)) && a <= o && s.push({ s: i, f: a });
   }
   return s;
 }
@@ -12934,6 +12939,7 @@ var qi = {
             ),
             l("h1", { class: "iv-h iv-article-title", id: "iv-article-title" }, t.title),
             l("p", { class: "iv-article-lede" }, t.summary),
+            this.lxForLine ? this.lxForLine(t) : null, // trust 2: lib2.js (a reading drawn first gets it on arrival)
           ),
           c,
           l("div", { class: "iv-prose" }, r),

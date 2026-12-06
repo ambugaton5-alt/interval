@@ -2,7 +2,7 @@
 
 The one living plan. It replaces the milestone list in the 3 December 2026 audit; the audit's findings and IDs are
 kept (register: `audit/audit-register-2026-12-03.json`). Change this file when the plan changes; do not start a
-second one. Last updated: 5 December 2026 (Folio v1 released behind a switch; see "Folio" below), Phase 3 under way (the owner moved heavy sound and the band's playing to
+second one. Last updated: 5 December 2026 (the adversarial audit's findings F-057 to F-076 and the plan that answers them, "Trust 2 and one of everything", adopted by Chris; Folio v1 released behind a switch; see "Folio" below), Phase 3 under way (the owner moved heavy sound and the band's playing to
 the front; Phase 1's phone steps are still open and Phase 2 waits for them).
 
 ## What Interval is for
@@ -100,11 +100,11 @@ and lost work. Chris asked for them first (4 Dec). Handoff: `handoffs/trust.md`.
 | F-043 | Stand: a pin was the same pin at every level of an exercise; two tabs overwrote each other's pins; the Modes setup was outside every backup. | **Done in code** (ADR-035, ADR-036; `trust`, `store`). |
 | F-044 | Capo elsewhere: chord charts in Jam and in readings, and the chord drills, are not transposed by a capo. Whether Jam should show capo shapes for a concert-pitch song is a design question. | **Open**, with the sheet (a capo is part of a saved example). |
 | F-045 | The microphone credits every place that shares the heard pitch, and can accept the same string for "the same note on another string". | **Phase 5** (listening), first item. |
-| F-046 | "What Jam is playing" can hand Practice a different progression; the partner counts four over a 7/8 band. | **Phase 3 or the ledger**, whichever reaches the partner first. Not started here: `partner.js` is being changed on another branch. |
-| F-047 | The Library counts opening a lesson as progress. | **Phase 4**, with the one review record. |
+| F-046 | "What Jam is playing" can hand Practice a different progression; the partner counts four over a 7/8 band. Cause (5 Dec source read): `jamTune` in `partner.js` reads Jam's saved `interval.jam.v1`, not the playing transport, folds every mode to major or minor and carries no metre. | **Trust 2, A2** (one chart), before the ledger, which then records the right chart from its first day. |
+| F-047 | The Library counts opening a lesson as progress. | Words: **Done** (A1: "3 of 32 opened"). The record: **Trust 2, C2**, with the one review record. |
 | F-048 | Boxes is empty in half-step-down and D standard; the eight-string first lesson shows six strings. | **Phase 4**. |
 | F-049 | Practice's pentatonic was the plain major or minor pentatonic whatever the scale: over Locrian, harmonic minor and melodic minor one of its notes was outside the scale on screen. | **Done in code** (Chris, 4 Dec: "go with convention"): fitted to the scale by taking the scale's note on the same letter, and named for the scale when a note moved ("C Locrian pentatonic"); otherwise the plain pentatonic as before (ADR-038; `trust`). |
-| F-050 | Settings credits Chordonomicon as MIT; the audit read its publisher's card as CC BY-NC 4.0. | **Open, needs checking against the dataset card** before the next release that touches credits. Interval is not sold; the attribution must still be right. |
+| F-050 | Settings credits Chordonomicon as MIT; the audit read its publisher's card as CC BY-NC 4.0. | **Open, needs checking against the dataset card** before the next release that touches credits. Interval is not sold; the attribution must still be right. Second half (5 Dec audit): the credits' "every instrument is a recording" is untrue beside the modelled voices. **Trust 2, A4.** |
 
 ### Found while building Folio (5 December 2026)
 
@@ -116,6 +116,35 @@ and lost work. Chris asked for them first (4 Dec). Handoff: `handoffs/trust.md`.
 | F-054 | `band_moments` fails about one run in sixty to eighty, on main too: "death plays its blast" samples plans at random and a blast is rare (11 of 1,636 moments), so some runs never draw one. Seen on CI for folio-3 (5 Dec), passed on rerun. Fix: seed the sample or draw until every allowed kind has had its chance. Not Folio's. |  |
 | F-055 | `folio` failed one check once on CI for the rhythm branch ("Fieldwork by day: a card in the air has no shadow", median 21.5 against a limit of 3) while another workflow ran on the same account; it passed on the next push with no change to lighting, and passes locally. | **Watch.** A timing check on a shared runner; if it fails again on an unrelated change, give it the retries the other timing tests have. |
 | F-056 | `folio`, "Folio by night: every travelling card casts a shadow", failed twice on main's CI (5 Dec, median -0.2, on 64410e8 and 2e35d56) while the same commit passed on its branch and four parallel local runs read 12.7. The test now asks again up to three times and prints every try; if it fails again, the tries say whether the shadow is late or gone. |  |
+
+### Found by the adversarial audit of 5 December 2026
+
+"Interval · Adversarial audit and next-phase priorities" (5 Dec 2026, on `2026-12-05.folio-1`; the PDF is
+`audit/adversarial-audit-2026-12-05.pdf`). Causes marked "source" are from a read of `main` at `bb41a42` the same day.
+Chris adopted the plan that answers them (5 Dec: "Yes please"); it is "Trust 2 and one of everything" below.
+
+| ID | Finding | Disposition |
+|---|---|---|
+| F-057 | Practice › Find the note (the routed exercise, Level 2): a round with no note to find is offered and passes ("Yes. All 0."); 554 of 10,000 seeded Open G / C major questions were empty. Source: the trust slice's fix (F-036, F-037) went into the lenses' engine (`T.playable`, `T.lowFret`); Practice kept its own copy of the rule, measured a one-string round from the nut to fret 12 whatever fret the string starts at (the banjo's short string has no E between 5 and 12), and a set round passed on `found === targets.length` (0 of 0). | **Done in code** (Trust 2 A1, `trust2`). |
+| F-058 | Banjo, Find the note: the explanation counts the short string's frets from the nut (fret 10 is "ten frets up from open G"; its open note is at fret 5); a level calls the drone one of "the two lowest strings". | **Done in code** (A1). |
+| F-059 | Build › Seventh over C major pentatonic asks for a seventh chord with no seventh; Hear the degree offers 1, 3 and 6 as root, third and fifth. A five-note collection indexed as a seven-note scale. | **Done in code** (A1). |
+| F-060 | Playable rounds withheld: of 1,088 contexts with a one-string octave (32 tunings, 12 tonics, capo 0, 2, 5), 137 produce "Nothing to practise here" (high-G uke, E major, Build Level 2 among them). | **Done in code** (A1): every one of the 1,088 contexts gets a round. |
+| F-061 | Every non-4/4 progression preview plays in 4/4 (nine of nine tested; 7/8, 5/4, 3/4, 12/8). Source: `preview` passes `meter: null` (`blocks/09-iv-band.js`). Karsilama previews in Phrygian: `SCALE_FROM_MODE.phrygianDominant` is `'phrygian'` though the band defines Phrygian dominant. | **Trust 2, A2.** |
+| F-062 | A failed sample load stays "missing" after the file is reachable; Stop pressed before the context is ready can still start the transport when it is. | **Trust 2, A2.** |
+| F-063 | Completed Practice rounds lost: a second tab's completion erases the first's; a stale tab erases rounds restored while it was open. Source: `practice.js` reads its record once at boot and writes the whole of it; a refused write is swallowed. | **Trust 2, A3.** |
+| F-064 | A Jam pin reopens the latest edit of Jam, not the chords it was pinned with. | **Trust 2, B** (the Stand pilot). |
+| F-065 | Reload or return keeps the exercise's address but draws a new question and zeroes the round. | **Trust 2, B**: decide which drills resume; the others say "Start again". |
+| F-066 | Back up straight from Settings skips the legacy Modes setup (it moves only when Modes opens); a malformed Stand record restores as success with no pins; a refused write loses a pin silently. | **Trust 2, A3.** |
+| F-067 | Content: Drop D bass "Root and fifth" (G at string 4 fret 3 is F); the uke "Note names" (E at fret 12 of string 3); the V-to-I fact card (G-B-D has no F: name G7); B11R keeps six-string directions under a banjo header. | **Done in content** for the four cases (A1); B11R is answered by a line on any reading written for another instrument. C6: prose that reads the tuning in hand. |
+| F-068 | The neck by keyboard: Enter selects and drops focus to the page. The Stand: the pin dialog drops focus; Stand sits inside the search listbox. Visible names missing from accessible names (Fretboard "All", four Jam bar controls, six lesson links); drum lanes are plain buttons; "Beats 1 to ·". | Focus: **Trust 2, A4.** The rest: **C8** (with F-011). |
+| F-069 | Phone Jam at 360×740 says "Hand: frets 2–6" with frets shown only to 4. | **C7.** |
+| F-070 | The release checker fingerprints six files; `folio.css`, `stand.js`, `facts.json`, the reading bodies and other late files are outside it. | **Trust 2, A4.** |
+| F-071 | D/F♯ gives no grip in any of the seven bass tunings. | **C5.** |
+| F-072 | Open G banjo, capo 2: the fifth string is A4 in the Chord Book and G4 in the neck model. Extends F-044. | **C5**, after a written rule for the fifth string's capo or spike. |
+| F-073 | Canon conflict: `NAVIGATION.md` (Practice, rule 6) keeps the microphone off until chosen; the rhythm engine turns it on by default in drills that hear. | **Needs Chris** (Trust 2, A5); amend the losing line. |
+| F-074 | Source: note-name tables in seven files (`chords.js`, `partner.js`, `practice.js`, `tuner.js`, page blocks 05, 09, 19) and scale-step tables in at least three. | **C1.** |
+| F-075 | Source: about 100 `localStorage` calls in 29 files outside `IntervalStore`. | **C2.** |
+| F-076 | Source: 69 page blocks, several of them patch layers on others (`26-iv-fixes`, `39-iv-demo-fixes`, `40`/`41-iv-audit-polish`, `42`/`43-iv-lens-legible`, `28-fw-ui1-bleed`, `58-iv-jam-v2`, `59-iv-practice-v2`, `62-iv-neck-v5`); `16-module.js` is 669 KB. | **C4.** |
 
 ### Opportunities
 
@@ -320,6 +349,64 @@ fretboard-like markers proposed for the drum view (open). Default click: a recor
 Blocked outside the session: the Groove MIDI Dataset (storage.googleapis.com is not reachable; one line in the relay's
 `fetch.txt`, see `make_feel.py.txt`).
 
+### Trust 2 and one of everything (5 Dec 2026) — adopted; A1 released (`2026-12-05.trust-2`), A2 next
+
+Answers the adversarial audit of 5 December (F-057 to F-076). Chris, 5 Dec: "Yes please" to the plan; its rule is
+ADR-056. **The finding behind the plan:** the expensive failures sit where one feature hands a musical fact to
+another, because the fact is computed, stored or read in more than one place and a fix lands in one of them. So every
+fix moves the consumer onto the one owner and deletes the copy it used. A fix that leaves two copies is not finished.
+
+Rules for every step: reproduce the failure **at the entry a player uses**, in a disposable profile; the test fails on
+the release before and passes after; each step is its own revertable release; the roadmap records the case, the change
+and the human check that is left.
+
+**Part A, the trust release (4 to 6 sessions).** Nothing in it changes how anything sounds or looks.
+
+| Step | What | Acceptance |
+|---|---|---|
+| A1 Practice tells the truth (`trust-2`), M | Practice draws a round from a playable position computed by `theory.js` (`T.playable`, `T.lowFret`, the tuning's `starts` and `sounding`); prompt, choices, hint, explanation, octave landmark and grading derive from that position and one declared harmonic object; Practice's own string and fret arithmetic is deleted as it is replaced. Chord tasks name their quality or are offered only over seven-note scales; degree tasks choose by function from the collection on screen. An empty target set never starts and never passes; "Nothing to practise here" offers the nearest context that works. Text: banjo counts from the string's start; F-067's four cases; visits are called visits (F-047). | The audit's fixtures (banjo Find the note Level 2 with the clock at `1796440000000`, high-G uke E major Build Level 2, pentatonic Build › Seventh and Hear the degree, the banjo fret-10 explanation) fail on `folio-8` and pass; a seeded sweep (32 tunings × 12 tonics × capo 0, 2, 5 × every level) finds no empty round and no withheld one; Practice, Today and the Library link give one result; the trust slice's fixtures stay green. |
+| A2 One chart (`chart-1`), M | The playing transport exposes its resolved chart (section, bars and durations, chords, exact mode, metre, grouping, tempo, current bar, source), in the rhythm engine's score form (ADR-049). Preview, Jam, the partner (replacing `jamTune`), Practice's handoffs and the exports read it; nobody learns what is playing from storage. The latest Start or Stop wins; a failed sample can be retried. Lands on `partner.js` before the ledger. | 4/4, 3/4, 5/4, 7/8 (2+2+3) and 12/8 through picker, preview, Jam, Call and answer and export: bar length, groups, chord changes, return to the chosen bar; Seven-Eight Prog end to end; Karsilama in Phrygian dominant; Stop before ready never starts. Closes F-046, F-061, F-062. |
+| A3 Keep the work (`keep-1`), M | Practice's record joins `IntervalStore`: each completion an append with its own id, re-read and merged before every write, other tabs followed, a restore's generation obeyed by stale tabs; a refused write is said in one line and retried. The backup moves the legacy Modes setup itself; a restore checks every known record before it replaces anything and refuses with the reason. **Phase 1's data transfer waits for this.** | Two tabs (Find the note 7/8, then Hear interval 6/8: both kept); a restore with a stale tab open (nine rounds kept); a direct backup with only the legacy Modes key; a malformed Stand record; a quota refusal. Synthetic profiles only. |
+| A4 Small, alongside, S each | F-050 (credit and copy); F-052 (`quality` green: fix the level or the reference); F-054 (seed the sampler); F-068's focus half; F-070 (fingerprint everything a whole rehearsal loads). | Each its own commit and test. |
+| A5 Chris, once | (1) Heavy guitar v3 against v2 by the audit's controlled audition (same notes, tempo, level; dry stem, then the band; then against a short authored reference; note preset, bars, device and the moment it stops sounding real). No more amp or arrangement work before this verdict. (2) F-073, the microphone default. (3) Fresh Jam's start: C–G–Am–F in C at 92, shapes off, or Em–C–G–D in G with fingering. (4) Fresh Fretboard: 0–22 or 0–12. | Answers recorded in `DECISIONS.md`. |
+
+**A1 as built (5 Dec, release `2026-12-05.trust-2`; ADR-057; handoff `handoffs/trust-2.md`).** The
+rule for where a string starts now lives on the shell's tuning model (`lowFret`, `playable` in `gn`, `blocks/16-module.js`)
+and Practice and `Pt` ask it; the lenses' `theory.js` is still a second owner of the same rule until C1 merges them.
+Practice chooses a note and a string together from pairs that have something to find, measures one string by its own
+first octave, ranks strings by pitch, builds chords from the collection's 1st, 3rd, 5th and 7th letters (offering
+only what it can spell), counts hints from where a string starts, and offers the nearest key when a level has nothing.
+`trust2` reproduces every audit case on `folio-8` and passes after; its sweep (1,152 contexts, 44,928 rounds) finds no
+empty question, gives a round in all 1,088 contexts with a one-string octave, and holds empty rounds to a ratchet
+(3,719 before, 1,443 after). Not driven separately: the Today and Library routes (both open exercises through the same
+`open` and `makeRound`). Human check left: a banjo and a uke in Chris's hands.
+
+**Part B, one Stand pilot (1 to 2 sessions, after A2 and A3).** A saved passage is an immutable snapshot (the A2
+chart, instrument, tuning, capo, key, loop, tempo, private cue); the working session is a separate resume point; pins
+and backups move by store format 2. Each drill says whether it resumes (F-065). Acceptance, the audit's: save
+D–A–Bm–G, loop bars 3–4 at 100 with a cue, rehearse at 84, leave, reopen: resume is bars 3–4 at 84, the pin still opens
+at 100, a second arrangement in the same key is kept. Then decide "the Stand as home" with a working pin in hand.
+
+**Part C, the quality path.** Consolidate before polishing; measure before optimising; every track ends in a gate a
+later session cannot quietly undo. C1 to C4 run in order; C5 to C10 interleave once C1 and C2 are in.
+
+| Track | Work | Gate |
+|---|---|---|
+| C1 One theory core (2) | `theory.js` owns names and spelling, scales and modes, chord qualities, intervals, tunings and playable places; the tables of F-074 are replaced and deleted. | A property test: every consumer gives the same pitches and spelling for every instrument, tuning, key and mode; a lint fails CI on a new table outside the core. |
+| C2 One store (2–3) | Every `localStorage` call of F-075 behind `IntervalStore`, each key classed as player, device or cache; one write path with A3's merge and visible failure; one review record (O-009, F-013, F-047: progress from a completion or a passed check). Store format 2. | A lint bans `localStorage` outside the store; `store` covers every player key. |
+| C3 One clock, finished (1–2) | The rhythm handoff's list: drills on `playPlan`, `Beats` retired after phone tests, Practice's tempo on the pulse, beats saved as score documents. | No sound scheduled outside the engine's clock (a lint). |
+| C4 Fewer, cleaner blocks (2–3) | Each patch layer of F-076 folded into the block it corrects; `16-module.js` split by place; dead code removed by coverage over the fast tier's routes; O-007's owed bytes paid back; speed work only from device numbers (EXP-001, EXP-009). Folio as default brings cascade layers (F-012). | Block count and first-load bytes per release in `MEASURES.md`; neither rises without a written reason. |
+| C5 Tools that talk (2–3) | The handoff strip (See · Read · Practice · Jam) as a tested matrix: every tool to every destination carries instrument, tuning, capo, key, mode, chart and level, and comes back to the same state. Capo everywhere (F-044, F-072), F-071, term cards to their exercises, one teacher round trip (low-G uke, capo 2, D major, Level 2, opened in a fresh guitar profile, private cues left out, the student's setup restored on exit) before any QR feature. | The round-trip matrix green. |
+| C6 Content that agrees (3–4) | "Play this on your string" generated from the tuning in hand; fixed examples labelled with tuning and string; a prose lint that checks string, fret and note claims against the figure's tuning and audio; facts tagged with provenance and instruments; fix before adding (no bulk generation); Tess's voice kept. | The prose lint in CI on `content-text.json` and `facts.json`. |
+| C7 Navigation and friction (2) | The canon kept and its conflicts settled in writing; the top tasks counted in taps from a cold open on the phone (start a jam in a key, resume yesterday's drill, open a pin, switch instrument, find a grip) with a budget set from the first count; no dead ends; phone Jam fits the hand on entry (F-069). | The tap budgets as route tests. |
+| C8 Access and legibility (2) | F-011, F-068's rest; lit markers legible in day for every degree; `typo_audit` at five sizes and Large text with Folio on. | Keyboard-only and TalkBack walks of the top tasks recorded per release. |
+| C9 Satisfying, measured (continuous; the phone) | Touch to sound, frame time while playing, no shift on press, undo one step away: budgets from the first device run. What cannot be measured is Chris's verdict, recorded per clip with release and timestamp. Folio stays opt-in until it passes on the phone in daylight and on a dark stage. | Device numbers in `MEASURES.md`. |
+| C10 Anti-bug machinery (under everything) | Route tests for every fix; the A1 sweep, A2 metre matrix and C1 property test in CI's quick set; contract tests at the chart, the store and the theory; F-024, F-054 to F-056 fixed or quarantined with a reason; a local error log exported with the backup. | Quick set green on every push. |
+| C11 Offline | Phase 2, with the audit's acceptance (a whole rehearsal offline after a restart; an interrupted update reopens the last complete version). | Phase 2's. |
+
+**Stop doing until Part A is out:** new instrument families, a fifth place, a new amp, bulk facts or articles, a
+recommendation system, an engine replacement, and more Folio or marker polish before the device verdict.
+
 ### Not scheduled
 
 - **`chrismitchell.ca` or a subdomain.** Deferred by the owner. When it happens it is its own small migration: a new
@@ -329,6 +416,6 @@ Blocked outside the session: the Groove MIDI Dataset (storage.googleapis.com is 
 
 ## Critical path
 
-Phase 1 exit (data across) → Phase 2 (offline needs a settled origin and hashed modules). Phases 3 and 4 hang off
+Trust 2's A3 (finished work survives) → Phase 1 exit (data across) → Phase 2 (offline needs a settled origin and hashed modules). Trust 2's Part A runs first; Part B needs A2 and A3; Part C's C1 and C2 come before the rest of C. Phases 3 and 4 hang off
 Phase 1 only; Phase 3 is running first at the owner's request. Phase 5 needs the microphone confirmed. Phase 6 items are independent
 of each other.
