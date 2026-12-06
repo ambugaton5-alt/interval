@@ -86,6 +86,10 @@ measurement, not to a smaller dial); laid back (whether Loose is a real feel). T
 add an `ear` field to each `pick` line (`natural` or `tight`) and read it where an unset `song.feel` falls to Natural
 (the arranger's `human`, `groove.js` `bandFeel` and the Studio's Timing label).
 
+**Answered 5 Dec, 21:09** (`research/feel-ab-answers.md`): the measured curve won all three tempos; Natural for Hard Rock,
+Neo-Soul, Afrobeat, Blues Shuffle, Reggae; Tight (Natural sloppy) for Funk, Boom Bap, Bossa Nova, Ska; Tight for Salsa;
+the laid-back set was at chance (a side picked on both controls). Next: the Slice 3 plan (Claude Doc linked there).
+
 Slice 2's mock: `dev/design/mocks/drum_view.py.txt` (stills by day and night, and a recording of both playing).
 Built as a sheet of the staff's own lit paper; the markers' faces are page ink over lit cutouts and light in the
 lamp's colour. The built box grid is slice 6.
