@@ -482,28 +482,14 @@
     const re = () => { for (const el of document.querySelectorAll('.iv-brand-t[data-fw="1"]')) placeTittle(el); };
     document.fonts.ready.then(re); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', re);
   }
-  // shared material for note tokens: printed card lit from the same upper-left window as the paper
-  const g = (id, base) => '<linearGradient id="' + id + '" x1=".18" y1="0" x2=".82" y2="1">' +
-    '<stop offset="0" style="stop-color:color-mix(in srgb,' + base + ' 85%,#fff)"/>' +
-    '<stop offset=".52" style="stop-color:' + base + '"/>' +
-    '<stop offset="1" style="stop-color:color-mix(in srgb,' + base + ' 87%,#000)"/></linearGradient>';
-  const DEFS = '<defs>' + g('fw-g-ink', 'var(--udf-ink)') + g('fw-g-root', 'var(--udf-tonic)') + g('fw-g-b', 'var(--udf-b)') + g('fw-g-a', 'var(--udf-a)') + '</defs>';
-  function ensureDefs() {
-    const host = document.querySelector('.iv');
-    if (!host || host.querySelector(':scope > svg#fw-defs')) return;
-    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    s.id = 'fw-defs'; s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
-    s.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none');
-    s.innerHTML = DEFS;
-    host.appendChild(s);
-  }
+  // stand home v1 (5 Dec 2026): the gradients once defined here (fw-g-ink, fw-g-root, fw-g-a, fw-g-b, "shared material
+  // for note tokens") were put in every page and painted nothing: no rule or script referred to them. Removed.
   function setIco(host, html) {
     if (!host || host.dataset.fw === '1') return;
     host.innerHTML = html;
     host.dataset.fw = '1';
   }
   function apply() {
-    ensureDefs();
     labels();
     diagrams();
     charts();

@@ -1,0 +1,100 @@
+"""The Stand as home (stand home v1, 5 Dec 2026; canon dev/design/STAND.md, "The Stand as the hub").
+Chris: "implementing an expertly and well researched music stand system design as the central hub of the app", and yes
+to all three decisions (the Stand first of five places; This week; the pencil). Behind a switch, off by default.
+
+  1. off (the default): four places, the app opens on the Fretboard, the mark goes there, Settings shows Home at
+     Four places, and Find still holds the Stand;
+  2. ?stand=on: five places with the Stand first, the app opens on it, the mark goes to it, and the switch is
+     remembered without the query;
+  3. the page: the sheet on the stand, Today's set, the pencil, the pins, the clip-ons, the week and the fact card,
+     with one primary action;
+  4. Pick up where you left off opens the last thing played in the key it was played in, and says so with the
+     app's receipt;
+  5. the pencil keeps a note and how today went; Pin what you last had open pins it; Today's set leads to Practice's;
+  6. the week counts time you are playing on another page, and not time spent looking at the Stand;
+  7. Find no longer holds the Stand; on a desktop the pins sit left of the sheet and the clip-ons right of it.
+Fails on desk-2 (no Stand place: the app opens on the Fretboard whatever the switch says).
+Usage: python3 -I stand_home.py.txt <tests dir> <app dir>"""
+import sys, os, json, time, types, datetime
+H = types.ModuleType("harness"); exec(open(os.path.join(sys.argv[1], "harness.py.txt" if os.path.exists(os.path.join(sys.argv[1], "harness.py.txt")) else "harness.py"), encoding="utf-8").read(), H.__dict__)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; ok = True
+def check(name, cond, info=""):
+    global ok
+    print(("  ok   " if cond else "  FAIL ") + name + (f"  {str(info)[:300]}" if info != "" and not cond else ""))
+    ok = ok and bool(cond)
+now = int(time.time() * 1000); D = 864e5
+dk = lambda t: (lambda d: f"{d.year}-{d.month}-{d.day}")(datetime.datetime.fromtimestamp(t / 1000))
+SEED = {"v": 1, "pins": [{"id": "p1", "href": "#/fretboard/shapes", "title": "Boxes", "sub": "E minor", "place": "fretboard", "at": now - 4 * D}],
+        "use": {}, "seen": {}, "card": None, "week": {}, "note": None, "how": None,
+        "lately": [{"href": "#/jam", "title": "Jam", "sub": "A minor", "place": "jam", "at": now - 2 * D,
+                    "ctx": {"tonic": {"letter": 5, "acc": 0}, "scale": "minor", "instrument": "guitar", "tuning": "standard", "capo": 0}}]}
+STORE = "()=>JSON.parse(localStorage.getItem('interval.stand.v1')||'{}')"
+PLACE = "()=>({hash: location.hash, place: document.querySelector('.iv-place:not([hidden])')?.dataset.place, nav: [...document.querySelectorAll('.iv-nav .iv-navitem')].map(a=>a.dataset.k), brand: document.querySelector('.iv-brand')?.getAttribute('href'), home: document.documentElement.dataset.standhome||''})"
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME)
+    def ctx(init="", w=390, h=844):
+        c = b.new_context(viewport={"width": w, "height": h}, is_mobile=w < 900, has_touch=w < 900)
+        c.route("**/*", H.router(app)); c.add_init_script(H.NO_TOUR + init); return c
+    # 1. off
+    c = ctx(); page = c.new_page(); page.goto(H.BASE + "index.html", wait_until="load"); page.wait_for_timeout(2500)
+    s = page.evaluate(PLACE)
+    check("off: four places, the app opens on the Fretboard, the mark goes there", s["nav"] == ["nav-fretboard", "nav-library", "nav-practice", "nav-jam"] and s["place"] == "fretboard" and s["brand"] == "#/fretboard" and not s["home"], s)
+    page.evaluate("()=>interval.api.openSettings()"); page.wait_for_timeout(700)
+    v = page.evaluate("()=>{ const g=document.querySelector('[role=radiogroup][aria-label=Home]'); const on=g&&g.querySelector('[aria-checked=true]'); return on?on.textContent.trim():null; }")
+    check("off: Settings shows Home at Four places", v == "Four places", v)
+    c.close()
+    # 2-6. on
+    init = "try{ if(!sessionStorage.getItem('seeded')){ sessionStorage.setItem('seeded','1'); localStorage.setItem('interval.stand.v1', %s); } }catch(e){}" % json.dumps(json.dumps(SEED))
+    c = ctx(init); page = c.new_page(); errs = []; page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    page.goto(H.BASE + "index.html?stand=on", wait_until="load"); page.wait_for_timeout(3000)
+    s = page.evaluate(PLACE)
+    check("on: five places with the Stand first, the app opens on it, the mark goes to it", s["nav"][:1] == ["nav-stand"] and len(s["nav"]) == 5 and s["place"] == "stand" and s["brand"] == "#/stand" and s["home"] == "on", s)
+    page.goto(H.BASE + "index.html", wait_until="load"); page.wait_for_timeout(3000)
+    s = page.evaluate(PLACE); check("on: the switch is remembered without the query", s["place"] == "stand" and s["home"] == "on", s)
+    z = page.evaluate("""()=>{ const h=document.querySelector('.iv-place-stand .iv-sth'); const q=(s)=>!!h.querySelector(s);
+      return {now:q('.iv-sth-now'), set:q('.iv-sth-sec.is-set'), pencil:q('.iv-sth-sec.is-pencil'), pins:q('.iv-sth-sec.is-pins'), clips:q('.iv-sth-sec.is-clips'), week:q('.iv-sth-sec.is-week'), fact:q('.iv-st-card'),
+        primary:[...h.querySelectorAll('.is-primary')].map(e=>e.dataset.k), title:h.querySelector('.iv-sth-now .iv-h')?.textContent}; }""")
+    check("the page: sheet, set, pencil, pins, clip-ons, week and fact card", all(z[k] for k in ("now", "set", "pencil", "pins", "clips", "week", "fact")), z)
+    check("the page: one primary action, Pick up where you left off, on the last thing played", z["primary"] == ["stand-resume"] and z["title"] == "Jam", z)
+    page.click("[data-k=stand-today]"); page.wait_for_timeout(300)
+    check("Start today's set goes to Practice's own", page.evaluate("()=>location.hash").startswith("#/practice/today") or page.evaluate("()=>location.hash").startswith("#/practice/"), page.evaluate("()=>location.hash"))
+    page.evaluate("()=>{location.hash='#/stand'}"); page.wait_for_timeout(1200)
+    k0 = page.evaluate("()=>interval.context.get().tonic")
+    page.click("[data-k=stand-resume]"); page.wait_for_timeout(1200)
+    r = page.evaluate("()=>({hash: location.hash, tonic: interval.context.get().tonic, scale: interval.context.get().scale, receipt: (document.querySelector('.iv-receipt-in')||{}).textContent||''})")
+    check("Pick up where you left off opens it in the key it was played in, with the receipt", r["hash"].startswith("#/jam") and r["tonic"] == {"letter": 5, "acc": 0} and "picked up jam from your stand" in r["receipt"].lower() and "minor" in r["receipt"], [k0, r])
+    page.evaluate("()=>{location.hash='#/stand'}"); page.wait_for_timeout(1200)
+    page.click("[data-k=stand-note]"); page.wait_for_timeout(300)
+    page.fill(".iv-sth-ta", "Slow the change to Am; land the third."); page.click("[data-k=stand-note-save]"); page.wait_for_timeout(400)
+    st = page.evaluate(STORE)
+    check("the pencil keeps a note, and shows it", (st.get("note") or {}).get("t") == "Slow the change to Am; land the third." and "land the third" in page.inner_text(".iv-sth-sec.is-pencil"), st.get("note"))
+    page.click("[data-k=stand-how-clean]"); page.wait_for_timeout(300); a = page.evaluate(STORE).get("how")
+    page.click("[data-k=stand-how-clean]"); page.wait_for_timeout(300); b2 = page.evaluate(STORE).get("how")
+    check("How did today go is kept for today, and a second press takes it back", (a or {}).get("v") == "clean" and b2 is None, [a, b2])
+    n0 = len(page.evaluate(STORE)["pins"]); page.click("[data-k=stand-pin-last]"); page.wait_for_timeout(400)
+    st = page.evaluate(STORE)
+    check("Pin what you last had open pins it, and the key goes", len(st["pins"]) == n0 + 1 and st["pins"][-1]["href"].startswith("#/jam") and page.locator("[data-k=stand-pin-last]").count() == 0, [n0, len(st["pins"])])
+    # 6. the week
+    page.evaluate("()=>{location.hash='#/fretboard'}"); page.wait_for_timeout(800)
+    w0 = page.evaluate(STORE).get("week", {}).get(dk(now), 0)
+    page.mouse.click(10, 300); page.wait_for_timeout(16500)
+    w1 = page.evaluate(STORE).get("week", {}).get(dk(now), 0)
+    page.evaluate("()=>{location.hash='#/stand'}"); page.wait_for_timeout(500); page.mouse.click(10, 300); page.wait_for_timeout(16500)
+    w2 = page.evaluate(STORE).get("week", {}).get(dk(now), 0)
+    check("the week counts time playing on another page", w1 - w0 >= 15, [w0, w1])
+    check("and not time spent looking at the Stand", w2 == w1, [w1, w2])
+    # 7. Find
+    page.evaluate("()=>interval.find.open()"); page.wait_for_timeout(700)
+    check("Find no longer holds the Stand", page.locator("dialog[open] .iv-stand").count() == 0)
+    check("no script error", not errs, errs)
+    c.close()
+    # 7b. desktop columns
+    c = ctx(init, 1440, 900); page = c.new_page(); page.goto(H.BASE + "index.html?stand=on", wait_until="load"); page.wait_for_timeout(3000)
+    g = page.evaluate("()=>{ const R=s=>{const e=document.querySelector(s); if(!e) return null; const r=e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.top)]}; return {pins:R('.iv-sth-sec.is-pins'), now:R('.iv-sth-now'), clips:R('.iv-sth-sec.is-clips')}; }")
+    check("desktop: the pins left of the sheet, the clip-ons right of it, side by side", g["pins"] and g["now"] and g["clips"] and g["pins"][1] <= g["now"][0] and g["now"][1] <= g["clips"][0], g)
+    c.close()
+    b.close()
+print("STAND_HOME " + ("PASS" if ok else "FAIL"))
+sys.exit(0 if ok else 1)

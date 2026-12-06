@@ -28,7 +28,7 @@
     RESULT = "interval.restore.result",
     META = "interval.backup.v1";
   const OWN = new Set([PENDING, UNDO, RESULT, META]);
-  const DEVICE = [/^interval\.quality\./, /^interval\.lit$/, /^interval\.lit\./, /^interval\.folio$/, /^interval\.rhythm$/, /^interval\.haptics\./, /^interval\.diag$/, /^interval\.feel\.v1$/];
+  const DEVICE = [/^interval\.quality\./, /^interval\.lit$/, /^interval\.lit\./, /^interval\.folio$/, /^interval\.standhome$/, /^interval\.rhythm$/, /^interval\.haptics\./, /^interval\.diag$/, /^interval\.feel\.v1$/];
   const MAX_BYTES = 8 * 1024 * 1024;
   // UPGRADE[n] turns a format-n backup into format n+1. Empty while format 1 is the only one.
   const UPGRADE = {};

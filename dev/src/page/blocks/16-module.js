@@ -3533,7 +3533,7 @@ function Ro(t, { places: e, content: n, ...o }) {
     r = l("div", { class: "iv", "data-place": "" }),
     c = l(
       "a",
-      { class: "iv-brand", href: "#/fretboard", "aria-label": "Interval \u2014 home" },
+      { class: "iv-brand", href: `#/${e[0].id}`, "aria-label": "Interval \u2014 home" },
       l("span", { class: "iv-brand-mark", "aria-hidden": "true", html: Fa }),
       l("span", { class: "iv-brand-t" }, "Interval"),
     ),
@@ -3643,7 +3643,7 @@ function Ro(t, { places: e, content: n, ...o }) {
     let M = (g || "").replace(/^#\/?/, ""),
       [A, P = ""] = M.split("?"),
       G = A.split("/").filter(Boolean).map(decodeURIComponent);
-    return { place: G[0] || "fretboard", path: G.slice(1), query: Object.fromEntries(new URLSearchParams(P)) };
+    return { place: G[0] || e[0].id, path: G.slice(1), query: Object.fromEntries(new URLSearchParams(P)) };
   }
   function U() {
     let g = Ee(location.hash),
@@ -4133,6 +4133,26 @@ function Ro(t, { places: e, content: n, ...o }) {
           "p",
           { class: "iv-note", "data-k": "set-folio-note" },
           "Folio is the new look, in preview: neck and desk are one sheet of card, and a sounding note lights up like a lamp. Switching reloads the app.",
+        ),
+        // stand home v1 (5 Dec 2026): the Stand as home, in preview. One switch, per device, off by default; it reloads
+        // (blocks/64-iv-stand-hook.js owns interval.standhome; canon dev/design/STAND.md)
+        at(
+          "Home",
+          Ne({
+            k: "set-standhome",
+            label: "Home",
+            value: window.IntervalStandHome?.on ? "stand" : "places",
+            onChange: (A) => window.IntervalStandHome?.set(A === "stand"),
+            options: [
+              { value: "places", label: "Four places" },
+              { value: "stand", label: "Stand (preview)" },
+            ],
+          }),
+        ),
+        l(
+          "p",
+          { class: "iv-note", "data-k": "set-standhome-note" },
+          "In preview: the app opens on the Stand, with what you were playing, today\u2019s set, your pins and your week. Switching reloads.",
         ),
         // rhythm engine v1 (5 Dec 2026): one clock, one score, in preview. One switch, per device, off by default; it
         // reloads (blocks/67-iv-rhythm-hook.js owns interval.rhythm; canon dev/design/RHYTHM.md)
@@ -13654,6 +13674,25 @@ function ivLazyModes(e) {
     },
   };
 }
+/* stand home v1 (5 Dec 2026; STAND.md, "The Stand as the hub"): with the switch on, the Stand is the first of five
+   places and the app opens on it. The shell holds the place; stand.js draws it (IVStand.home), and redraws it each time
+   it is opened, since what is on the stand changes everywhere else. */
+var ivStandPlace = {
+  id: "stand",
+  title: "Stand",
+  icon: "stand",
+  mount(t) {
+    this.host = l("div", { class: "iv-sth", "data-k": "stand-home" });
+    t.append(this.host);
+  },
+  route() {
+    let h = this.host;
+    (window.ivStandLoad ? window.ivStandLoad() : Promise.reject(new Error("no stand hook"))).then(
+      (S) => S.home(h),
+      () => be(h, l("p", { class: "iv-note" }, "The stand couldn\u2019t load.")),
+    );
+  },
+};
 var Qi = {
   id: "practice",
   title: "Practice",
@@ -17977,4 +18016,4 @@ function ivIndexTabs(o) {
 });
 var Pl = await Fl();
 window.__ivPathsAll = Pl.collections;
-window.interval = Ro(document.getElementById("app"), { places: [Vi, qi, Qi, na], content: Pl });
+window.interval = Ro(document.getElementById("app"), { places: [...(window.IntervalStandHome?.on ? [ivStandPlace] : []), Vi, qi, Qi, na], content: Pl });

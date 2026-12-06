@@ -106,6 +106,8 @@ CEILING = 1_850_000   # 30 Nov 2026: lab.js and sliderule.js on demand (Library 
 # desktop pass v2 (5 Dec 2026): the page gains 1.4 KB (one frame for every place, the type step, Settings' width and
 # rhythm, targets) and the Library 1.4 KB more (its lesson rows' arrow keys, side-by-side paths on a wide screen).
 # Trimmed first; the Library ceiling rises 1 KB to 1.883 MB (ADR-055). About 45 KB of raises owed to O-007.
+# stand home v1 (5 Dec 2026): the switch, the Stand place and its Settings field, paid for by removing four unused SVG
+# gradients from 19-fw-script.js; the Fretboard sits 17 bytes under. The next byte on the Fretboard needs a cut.
 CEILINGS = {"#/fretboard": 2_113_000, "#/library": 1_883_000, "#/jam": 1_850_000}
 def sizes(rel):
     p = os.path.join(app, rel)

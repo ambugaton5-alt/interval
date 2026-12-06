@@ -2,6 +2,27 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · The Stand as home (stand home v1, in preview)
+
+Chris asked for "an expertly and well researched music stand system design as the central hub of the app", saw the
+proposal and the mocks, and said "Yes to all of those". Built behind a switch, off by default (Settings › Home, or
+`?stand=on`); canon in STAND.md, "The Stand as the hub".
+
+- **The Stand is the first of five places and the app opens on it.** The shell takes a fifth place only with the
+  switch on (`ivStandPlace`); an empty address opens the first place, and the mark goes to it. The tab bar holds five.
+- **The page** (`stand.js`, `home`): On the stand (the last thing played, with *Pick up where you left off* in the
+  setup it was played in, and the receipt), Today's set (Practice's three rounds, ticked), the Pencil (a note for next
+  time and how today went), Pinned (with *Pin* what you last had open), Clipped on (tuner, key, tempo with the rhythm
+  engine), This week (time playing, a day at a time, no streaks) and the fact card. Three columns on a desktop.
+- Lately now keeps the setup it was played in. Find no longer holds the Stand while it is home.
+- Removed: four SVG gradients (`fw-g-ink`, `fw-g-root`, `fw-g-a`, `fw-g-b`) put in every page since the desktop
+  pass and painted by nothing (0.7 KB). The Fretboard sits 17 bytes under its ceiling.
+- Folio gives the Stand's tab its own cloth.
+- Proof: `stand_home` (new: off and on, the page, picking up in the key, the pencil, pinning, the week counting
+  play and not looking, Find, the desktop columns; fails on desk-2); `desktop` audits the Stand at 1366 and 1920;
+  `stand`, `store`, `smoke`, `budget_bytes`, `cascade_gate`, `nav_grammar`, `first_view`, `terms`, `folio`;
+  `lit_same` against main.
+
 ## 5 Dec 2026 · Desktop pass v2, and Folio's night card without the leather
 
 Chris: "There are some issues with the pc interface, such as text and button crowding in settings. The pc interface
