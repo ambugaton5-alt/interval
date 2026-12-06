@@ -12,6 +12,8 @@ whenever production changes. Last verified: 5 December 2026, release `2026-12-05
    and lost work from the 4 December product audit: released as `2026-12-04.trust-1`) and `folio.md` (the interface
    overhaul, in preview behind a switch: released as `2026-12-05.folio-1`, waiting on Chris's eyes and devices), and `rhythm.md` (the rhythm engine: one clock for everyone, the rest behind Settings › Rhythm,
    released as `2026-12-05.rhythm-1`, unheard). `trust-2.md` is the work in hand: Trust 2's A1 (Practice tells the truth) released as `2026-12-05.trust-2`; A2 next.
+   `r-phase.md` (Folio realism, Chris's plan of 5 Dec): R0's ground-truth rig and R5's lit edges on branch `r-phase`,
+   not released; R1's side by side waits for his pick.
 
 4. **`DECISIONS.md`**: what has been decided since the move to git, and why.
 5. **`../README.md`**: how the build is made, the rules for changing it, the standing design decisions.
@@ -53,6 +55,8 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | Practice's clicks and notes on the exact frame of the shared clock (they were 24 ms early) | Implemented, tested, deployed with `rhythm-1`; **not on Chris's phone** | `dev/tests/rhythm.py.txt` (clock_one, lamp_sync). |
 | The rhythm engine behind Settings › Rhythm: pulse chip, metronome, recorded clicks, triplet strums, steadiness, the band's swing curve | Implemented, tested, deployed, **unheard and unseen** | `rhythm`, `groove_test`; off proved unchanged by `band_direct_arrange`. |
 | Practice asks only answerable questions on every tuning; hints count from where a string starts; chords by letter (Trust 2 A1) | Implemented, tested, deployed (`2026-12-05.trust-2`, hashes equal 5 Dec); **not tried on a real banjo or uke** | `dev/tests/trust2.py.txt` (sweep of 1,152 contexts) |
+| A path-traced ground truth for Folio's look (R0) | Implemented, run once, on branch `r-phase` | `dev/render/truth/` (README); `baseline-2026-12-05/report.md` names the three worst regions. Offline only. |
+| Folio's lit card edges anti-aliased at the screen's pixels; colour notes lit as hexagons (R5) | Implemented, tested, on branch `r-phase`, **unseen by Chris** | `dev/tests/edge_aa.py.txt` (fast tier); `lit_same` against film-1, switch off, every hash equal. |
 | Offline use, install to home screen | **Absent** | No service worker, no manifest, in the page or on the host. Phase 2. |
 | Microphone (tuner) at the new address | **Unverified** | Needs a real phone. |
 | Jam's drums at the new address | **Unverified** | Files are present and hash-checked; nobody has listened. |

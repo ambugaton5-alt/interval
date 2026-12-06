@@ -2,6 +2,41 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · R phase begun: a ground truth (R0), lit edges (R5), the display transforms side by side (R1)
+
+Chris shared "Interval — Folio realism phase plan" (R0 to R6) and said "Let's implement". Branch `r-phase`, not
+released: R0 is a tool, R5 changes Folio's pixels and waits for his eye, R1 is his pick. Step 1 of the plan (frame time
+at 3x on his phone, Find › Feel diagnostics) is his to run.
+
+- **R0, the ground-truth rig** (`dev/render/truth/`, its README): five scenes (cream card, red root, black stencil card,
+  bare paper, ink), day and night, captured from the live app at 3x and path traced in Mitsuba 3 from the same
+  geometry; a report of CIEDE2000 by region. Two numbers matched (exposure on open paper, lamp power on the lit face),
+  the rest predicted. First run (`baseline-2026-12-05/`): day at rest within ΔE 1; the three worst regions are a
+  sounding card's rim (ΔE 19), printed ink near it (ΔE 15; by night 3.5 to 5 times the reference) and a sounding black
+  card's face (ΔE 14: the ember is not light black stock passes). It also found the shaders placing a sounding card's
+  lamp three ways (UNDER/OVER, GLASS, F8); the reference uses one lamp, inside the card (ADR-059).
+- **R5, lit edges** (`blocks/19-fw-script.js`, `dev/src/folio/folio-lit.js`, Folio only, all under `LIVE`): a lit
+  face's coverage is the card's own shape at its swell, analytic, in device px (it was a nine-tap dilation of the mask:
+  stepped corners on squares and diamonds, facets on circles); the hard `step()`s at the edge (the label cut, the
+  ember fringe, the cut blooms of F6, the lamp's start on the paper in UNDER, the lamp's own card in OVER) ramp over one
+  device px. No derivatives extension is used, so WebGL 1 phones get the same edge. A colour note's hexagon is a true
+  hexagon to the lit layer (type 1.25, Folio only; it was a circle). `tests/edge_aa.py` (fast tier): the lit face's
+  edge, read from the glass canvas's alpha, is no more stepped than the browser's own SVG edge allows (circle 0.028
+  device px, square 0.081, diamond 0.085; the square's edge was not even found whole before).
+- **R5, the density crawl** (`tests/density.py`, slow tier): every picture on six screens, Folio on and off, day and
+  night, at 3x. None drawn past its pixels that is not known; the known ones are Fieldwork's (2x by design: it stays
+  pixel for pixel) and Folio's paper tiles and sheet, baked at 2x (scale 1.5 and 1.21), which R6 re-bakes or replaces.
+  A ratchet: a new one fails, a known one that gets worse fails.
+- **Lean shaders** (`dev/tools/page.py.txt`, `glsl_lean`): the lit layer's GLSL shipped its comments and indentation
+  inside the shader strings, 10.7 KB on every first load. The build strips them (//@Fn markers stay). The ceilings
+  fall 8 KB (2.105, 1.875, 1.842 MB), about 1 KB left for R1's transform (ADR-058).
+- **R1, one side by side** (`dev/render/truth/tone_sheet.py.txt`, `baseline-2026-12-05/r1-tone.webp`): today's curve,
+  Khronos PBR Neutral and AgX on the reference, paper held where the page's paper is. Nothing in the app changes until
+  Chris picks.
+- **Proof:** `page.py check`; `lit_same` against `2026-12-05.film-1` with the switch off, 30 states, every hash equal;
+  fast-tier `folio`, `edge_aa`, `budget_bytes`, `smoke`, `glow_lint`, `store` pass; with `IV_FOLIO=1`: smoke,
+  depth_lint, press, morph, marker_states, even_light, first_view (see the handoff for the run).
+
 ## 5 Dec 2026 · Folio: film light, and the lit layer at the screen's own pixels (film-1)
 
 Chris, on Jam by night with notes sounding: "They're not light up properly, they're too hazy looking, and slightly too

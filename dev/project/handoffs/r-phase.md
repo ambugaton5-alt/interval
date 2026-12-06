@@ -1,0 +1,80 @@
+# R phase handoff: Folio realism (R0 rig, R5 edges, R1 side by side)
+
+**Status: interim. Implemented and tested on branch `r-phase`; not merged, not released. Production stays
+`2026-12-05.film-1`.** Written 5 December 2026, one session.
+
+## 0. What was asked
+
+Chris shared "Interval — Folio realism phase plan" (R-phase: R0 ground truth, R1 display transform, R2 marker materials,
+R3 light transport, R4 optics and film, R5 UI anti-aliasing, R6 interface materials) and said "Let's implement". The
+plan's own order: (1) phone numbers first, (2) R0, (3) R5, (4) R1 side by side, then R2, R3, R4 and R6.
+
+## 1. Where each step stands
+
+| Step | State | Where |
+|---|---|---|
+| 1. Phone numbers (frame time at 3x during a key change, night levels on his screen) | **Owed by Chris**: no session has his phone. Find › Feel diagnostics with film-1. If 3x costs more than the governor absorbs, R5's density rule gets a frame-time guard before anything else. | |
+| 2. R0 rig | **Done; gate met** (the report runs in `dev/render/` and names the three worst regions) | `dev/render/truth/` and its README; first run in `baseline-2026-12-05/` |
+| 3. R5 anti-aliasing | **Lit edges done, awaiting his eye.** Density: the crawl and its ratchet are done; Folio's paper tiles and sheet are still 2x bakes on a 3x screen (owned by R6, listed in `tests/density.py` KNOWN) | `blocks/19-fw-script.js` ("edge aa v1"), `dev/src/folio/folio-lit.js`, `tests/edge_aa.py`, `tests/density.py`; ADR-060 |
+| 4. R1 display transform | **Side by side made; his pick.** Nothing in the app changed | `dev/render/truth/tone_sheet.py.txt`, `baseline-2026-12-05/r1-tone.webp` |
+| Lean shaders (pays for R5 and R1) | Done | `dev/tools/page.py.txt` `glsl_lean`; ADR-058 |
+
+## 2. What R0 found (first run)
+
+Read `dev/render/truth/README.md` and `baseline-2026-12-05/report.md`. In short: day at rest is within ΔE 1 of the
+reference. Worst: a sounding card's rim (lit as bright as the face, or amber on a black card), printed ink near a
+sounding card (by night 3.5 to 5 times the reference), and a sounding black card's face (the ember, 13 to 21 times what
+black stock passes). By night the near pool (0 to 10 px) is 4 to 7 times the reference, and silent cards and all
+printed ink are exposed 2 to 5 times brighter than one lamp on black stock allows.
+
+The rig's model is a choice (ADR-059), and the biggest one is the lamp: the shaders place a sounding card's light three
+ways, and the reference uses one light inside a closed lantern of the card's stock. If Chris prefers the open model (a
+lamp under a lifted card, white light on the paper), `scene.py.txt` is where to change it, and every number moves.
+
+## 3. What R5 changed (Folio only; Fieldwork is pixel for pixel film-1's, `lit_same`)
+
+- GLASS: `a` is analytic (the card's shape at its swell, to the outer edge of its outline, plus a device px over the
+  SVG's own fringe); the label cut, the ember fringe (`fr`) and F6's blooms ramp over a device px (`aaIn`).
+- UNDER: a lamp's light on the paper starts over the card's anti-aliased edge (`on`); OVER: the lamp's own card
+  (`inside`) likewise.
+- A colour note (s-hex) is type 1.25 in `Board.measure` with the look on, and `sdShape` (LIGHTING, GLASS, folio-lit's FS)
+  draws it as a hexagon sized to the measure's reading of its width (apothem 13.04 units, corners 4.86).
+- Numbers (`edge_aa`, device px of staircase on the lit face's alpha): circle 0.028, square 0.081, diamond 0.085,
+  against the browser's own SVG edge 0.03 to 0.18. Before, film-1's square face had no edge the test could follow
+  all round, and its corners visibly stepped (`baseline-2026-12-05/r5-edges.webp`: before on the left).
+- Not measured: a hexagon card's lit edge (the test's three shapes are the ones on the default necks).
+
+## 4. R1, for Chris to pick
+
+`r1-tone.webp`: the same physical scene through today's curve, PBR Neutral and AgX, paper held where the page's paper
+is. Today's per-channel shoulder skews the lit root orange by night; PBR Neutral keeps every colour under paper white
+exactly and burns the brightest faces toward white without skew; AgX, held to that paper, washes darks (black cards
+grey, ink faded). AgX could serve lit faces and night only with its own exposure (the plan's own suggestion). When he
+picks, the transform goes into UNDER and GLASS behind the look (about 600 bytes of shader; the ceilings kept 1 KB),
+and the gate is the one-surface match re-solved and the colour tests passing.
+
+## 5. Proof
+
+- `page.py check`: the page matches its sources.
+- `lit_same` against `2026-12-05.film-1` (worktree at `0a86837`), switch off: 30 states, every hash equal.
+- Fast tier, by name: `folio`, `edge_aa`, `budget_bytes`, `smoke`, `glow_lint`, `store` PASS.
+- `IV_FOLIO=1`: smoke, depth_lint, press, morph, marker_states, even_light, first_view (results in section 7).
+- `density` (slow tier): PASS, 204 pictures, none unknown past their pixels.
+- Not run: the whole fast tier in one go, the slow tier, any real device.
+
+## 6. What the next session should do
+
+1. Get Chris's verdicts: the R5 edges on his phone (merge on his word), the R1 pick, and whether the lantern model
+   (ADR-059) is the light he imagines. And his phone numbers (step 1).
+2. R1 in the app, if he picks.
+3. R2, one card type per session, each fitted to R0: start with the black stencil card (its face is the worst region
+   that is a material), then the rim, then the dyed and cream stocks. Use `run.py.txt <app> <out> stencil` to iterate
+   on one scene (about four minutes).
+4. R3 with the u_night fix shown as its own side by side; the night's exposure of ink and cards is the R0 finding to
+   weigh with it.
+5. R6 starts with re-baking Folio's tiles and sheet at 3x (or `image-set` 2x/3x), grain authored in device px, then
+   lowering `tests/density.py` KNOWN.
+
+## 7. Folio-on test run (IV_FOLIO=1)
+
+(filled in below by the session that ran it)

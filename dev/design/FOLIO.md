@@ -190,3 +190,20 @@ With the look on, the lit layer is drawn at the screen's own pixels (up to 3x), 
 fine as the print beside it. Measured (tests/folio.py): a sounding cream card casts 3 or more times the paper's light
 6 px past its cut, no more than 1.5 times it 24 px past (it was 3.2), green over red 0.74 or more (it was 0.69).
 
+## R phase (5 Dec 2026, branch `r-phase`): a ground truth, lit edges
+
+Chris's "Folio realism phase plan" (R0 to R6): the neck and its cards should read as a photograph of real paper, card
+and ink under real light, judged against a path-traced reference, by numbers in tests, and by his eye on his phone.
+
+- **The reference** is `dev/render/truth/` (its README): Mitsuba 3 renders of the app's own frame, and a ΔE report by
+  region. Read its first run before changing a lit face, a pool, a rim or the night's exposure: it says which way and
+  how far each part is from physical light (`baseline-2026-12-05/report.md`). A sounding card there is a paper lantern
+  with one light inside; the shaders today place that light three ways (ADR-059).
+- **Lit edges (R5).** With the look on, a lit face's coverage is the card's own shape at its swell, computed in device
+  px; nothing in the lit layer cuts at a card's edge with a hard step. A colour note is a hexagon to the lit layer
+  (type 1.25 in `Board.measure`, Folio only; `sdShape` in LIGHTING, GLASS and folio-lit's card pass). Gate:
+  `tests/edge_aa.py`. Pictures below the screen's density: `tests/density.py` (Folio's paper tiles and sheet are 2x
+  bakes, owned by R6).
+- **Display transform (R1)** is undecided: `baseline-2026-12-05/r1-tone.webp` shows today's curve, PBR Neutral and AgX
+  on the reference. Today's per-channel shoulder skews a bright red toward orange; AgX held to the page's paper lifts
+  every dark.
