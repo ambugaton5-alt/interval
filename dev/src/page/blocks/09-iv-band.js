@@ -4405,11 +4405,12 @@ const RECORDED_INSTS = {
   strings: { name: 'String section (recorded)', credit: 'VSCO-2 Community Edition by Versilian Studios, CC0' },
   acoustic: { name: 'Steel-string acoustic (recorded)', credit: 'Meta Open Sound steel-string guitar, string by string, CC0' },
   nylon: { name: 'Nylon-string guitar (recorded)', credit: 'Meta Open Sound nylon-string guitar, string by string, CC0' },
+  uke: { name: 'Ukulele (recorded)', credit: 'UKE_CREDIT' },
   electric: { name: 'Electric guitar DI (recorded)', credit: 'FreePats FSBS Electric Guitar Direct, CC0; power chords and palm mutes: Guitar-TECHS, player 1, by Pedroza, Abreu, Corey and Roman, CC BY 4.0; amp and cabinet: RiffSmith neural captures by Matt Hartman (MIT) on Neural Amp Modeler (MIT)' },
   bass: { name: 'Finger bass (recorded)', credit: 'Killer Bass, and Black And Blue Basses in Studio sound, by Karoryfer Samples, CC0; Studio\'s upright: D. Smolken\'s double bass, CC0; Studio\'s pick bass: Growlybass by Karoryfer Samples, CC0' },
 };
 /** Which recorded instrument (if any) plays a band part's chosen voice. */
-const REC_FOR = { synth: { strings: 'strings' }, keys: { piano: 'piano', ep: 'ep', strings: 'strings' }, gtr: { acoustic: 'acoustic', nylon: 'nylon', clean: 'electric', crunch: 'electric', heavy: 'electric' }, bass: { finger: 'bass', pick: 'bass', upright: 'bass' } }; // audio-rule v1: every bass but the synth is recorded
+const REC_FOR = { synth: { strings: 'strings' }, keys: { piano: 'piano', ep: 'ep', strings: 'strings' }, gtr: { acoustic: 'acoustic', nylon: 'nylon', uke: 'uke', clean: 'electric', crunch: 'electric', heavy: 'electric' }, bass: { finger: 'bass', pick: 'bass', upright: 'bass' } }; // audio-rule v1: every bass but the synth is recorded
 
 const instBytes = new Map();
 function fetchInst(id) {
@@ -5423,7 +5424,9 @@ function wake() { try { transport.unlock(); transport.iosMediaChannel(true); tra
 // - the bass, the band's kit and the percussion pack: when Jam opens (Play still waits for whatever is missing)
 // - synth.js: at the first touch or key on Jam, when the band's sounds need it
 let warmedGtr = false, warmedBand = false;
-function warmGuitar() { if (warmedGtr) return; warmedGtr = true; ensureInsts({ gtr: { on: true, voice: 'acoustic' }, keys: { on: false }, bass: { on: false } }); }
+// pc-uke-5: the guitar warmed is the one the instrument in the player's hands sounds (the nylon guitar, the uke), not
+// always the steel acoustic: a uke's notes played the modelled string until a voice change happened to load its set
+function warmGuitar() { if (warmedGtr) return; warmedGtr = true; let v = 'acoustic'; try { v = singleVoice(); } catch {} ensureInsts({ gtr: { on: true, voice: v }, keys: { on: false }, bass: { on: false } }); }
 function warmBand() {
   if (warmedBand) return; warmedBand = true; warmGuitar();
   const p = prefs.players;
@@ -5758,7 +5761,8 @@ function voiceSong() {
   // when the band isn't playing, notes use the recorded acoustic and the recorded kit
   return { key: { tonic: 'C', mode: 'major' }, room: 0.3, master: 1.5 * (masterVol / 0.8), band: { drums: { on: true, kit: kitId(prefs.players.drums.kit), vol: 0.8 }, bass: { on: true, voice: 'finger', vol: 0.8 }, gtr: { on: true, voice: singleVoice(), vol: 0.8, part: 'strum', pan: 0 }, keys: { on: true, voice: 'piano', vol: 0.7, part: 'pad' } } };
 }
-function singleVoice() { let I = null; try { I = window.IntervalInstruments && window.IntervalInstruments.current(); } catch {} return I && I.instrument && I.instrument.nylon && GTR_VOICES.nylon && typeof REC_FOR !== 'undefined' && REC_FOR.gtr && REC_FOR.gtr.nylon ? 'nylon' : 'acoustic'; }
+// pc-uke-5: a ukulele's notes and chords play the recorded uke (its baritone, the guitar's top four, keeps the nylon guitar)
+function singleVoice() { let I = null; try { I = window.IntervalInstruments && window.IntervalInstruments.current(); } catch {} if (I && I.family === 'ukulele' && I.tuning && I.tuning.id !== 'ukuleleBaritone' && REC_FOR.gtr.uke) return 'uke'; return I && I.instrument && I.instrument.nylon && GTR_VOICES.nylon && typeof REC_FOR !== 'undefined' && REC_FOR.gtr && REC_FOR.gtr.nylon ? 'nylon' : 'acoustic'; }
 let voiceWas = null;
 function primeVoice() {
   if (voiceReady === 'pending') return false;
@@ -5790,7 +5794,7 @@ function note(midi, delay = 0, { vel = 0.7, dur = 1.6, str = null, at = null } =
     feelScheduled(f, n, vel, 'bass');
     return true;
   }
-  { const want = singleVoice(); if (voiceWas === null) voiceWas = want; if (want !== voiceWas && !transport.playing) { voiceWas = want; try { const vs = voiceSong(); transport.configure(vs); ensureSounds(vs.band).then(() => { if (!transport.playing) transport.configure(voiceSong()); }, () => {}); } catch {} } }
+  { const want = singleVoice(); if (voiceWas === null) { voiceWas = want; if (want !== 'acoustic') try { ensureInsts({ gtr: { on: true, voice: want }, keys: { on: false }, bass: { on: false } }); } catch {} } if (want !== voiceWas && !transport.playing) { voiceWas = want; try { const vs = voiceSong(); transport.configure(vs); ensureSounds(vs.band).then(() => { if (!transport.playing) transport.configure(voiceSong()); }, () => {}); } catch {} } }
   // the hand v1: a caller that knows which string plays the note names it (a lesson's example does): the note is that
   // string's recording and stops what the string was sounding. Otherwise six slots in turn, as before.
   const s = Number.isInteger(str) && str >= 0 && str < 6 ? str : slot++ % 6; lastSlotUsed = s;
@@ -5811,6 +5815,10 @@ function strumChord(midis, delay = 0, { vel = 0.7, down = true, dur = 1.6, roll 
   // rhythm engine v1 (one clock, ADR-050): `at` = the stroke's moment on the band's audio clock; every string then goes
   // on its exact frame (frameAt), as a counted click does. Without it, a delay from now, as before.
   const fAt = (sec) => (at != null ? frameAt(at + sec) : frameIn(sec));
+  // pc-uke-5: a ukulele strums its strings in their order on the neck, whatever their pitch (a re-entrant G is struck
+  // first, though it sounds above the C), so a chord's notes are given strings here when the caller did not: each note
+  // a string of its own, the fewest frets between them (Am, 2000 on high G: the A on string 4, the A on string 1)
+  if (!strings) { let U = null; try { U = window.IntervalInstruments && window.IntervalInstruments.current(); } catch {} if (U && U.family === 'ukulele' && Array.isArray(U.midi) && U.midi.length <= 5) strings = ukeStrings([].concat(midis).filter((m) => Number.isFinite(m)), U.midi.map((m) => m + (U.capo || 0))); }
   // `strings`: each note's string (0 the lowest), when the caller knows the fingering; the notes are then taken low string to high
   const named = Array.isArray(strings) && strings.length === [].concat(midis).length && new Set(strings).size === strings.length && strings.every((x) => Number.isInteger(x) && x >= 0 && x < 6)
     ? [].concat(midis).map((m, i) => [m, strings[i]]).filter((p) => Number.isFinite(p[0])).sort((a, b) => a[1] - b[1]) : null;
@@ -5820,7 +5828,7 @@ function strumChord(midis, delay = 0, { vel = 0.7, down = true, dur = 1.6, roll 
   let I = null; try { I = window.IntervalInstruments && window.IntervalInstruments.current(); } catch {}
   // a bass or a banjo keeps its own single-note voice
   if (I && (I.voice === 'bass' || I.family === 'banjo')) { const g = roll || 0.014, o = down ? notes : notes.slice().reverse(); let ok = true; o.forEach((m, i) => { ok = note(m, delay + i * g, { vel: vel * (1 - i * 0.04), dur, at: at != null ? at + i * g : null }) && ok; }); return ok; }
-  { const want = singleVoice(); if (voiceWas === null) voiceWas = want; if (want !== voiceWas && !transport.playing) { voiceWas = want; try { const vs = voiceSong(); transport.configure(vs); ensureSounds(vs.band).then(() => { if (!transport.playing) transport.configure(voiceSong()); }, () => {}); } catch {} } }
+  { const want = singleVoice(); if (voiceWas === null) { voiceWas = want; if (want !== 'acoustic') try { ensureInsts({ gtr: { on: true, voice: want }, keys: { on: false }, bass: { on: false } }); } catch {} } if (want !== voiceWas && !transport.playing) { voiceWas = want; try { const vs = voiceSong(); transport.configure(vs); ensureSounds(vs.band).then(() => { if (!transport.playing) transport.configure(voiceSong()); }, () => {}); } catch {} } }
   // each note's string: low to high across the strings, in the lowest position that can hold the chord
   const open = I && I.strings === 6 && Array.isArray(I.midi) ? I.midi.map((m) => m + (I.capo || 0)) : null;
   let str = named ? named.map((p) => p[1]) : null;
@@ -5842,6 +5850,19 @@ function strumChord(midis, delay = 0, { vel = 0.7, down = true, dur = 1.6, roll 
     list.push({ inst: 'gtr', k: 'pluck', s: str[i], n: m, v, lv: v0, mute: 0, f }); feelScheduled(f, m, vel, 'gtr'); lastSlotUsed = str[i]; strumRing[str[i]] = ((m % 12) + 12) % 12; }
   transport.post({ type: 'events', gen: transport.gen, list });
   return true;
+}
+/** pc-uke-5: the strings of a few-string neck that hold these notes, one string each, with the fewest frets (0 to 15)
+ *  between them; null if they cannot be held. */
+function ukeStrings(notes, open) {
+  const n = notes.length, S = open.length; if (!n || n > S) return null;
+  let best = null, bc = 1e9;
+  const pick = (i, used, acc, cost) => {
+    if (cost >= bc) return;
+    if (i === n) { bc = cost; best = acc.slice(); return; }
+    for (let s = 0; s < S; s++) { if (used & (1 << s)) continue; const f = notes[i] - open[s]; if (f < 0 || f > 15) continue; acc.push(s); pick(i + 1, used | (1 << s), acc, cost + f + (f > 0 ? 0.5 : 0)); acc.pop(); }
+  };
+  pick(0, 0, [], 0);
+  return best;
 }
 /** Bend (or slide) the note sounding in slot `s` to `semi` semitones from where it started, gliding over `glide` ms.
  *  Recorded voices only; the waveguide fallback ignores it. */
