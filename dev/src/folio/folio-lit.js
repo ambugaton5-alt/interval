@@ -65,7 +65,8 @@ void main(){
     gl_FragColor = vec4(vec3(clamp((d + 8.0) / 32.0, 0.0, 1.0)), 1.0);
   }
 }`;
-  // lit cards v1 (photoreal plan step 1, 6 Dec 2026). Chris, by night: "the materials are less realistic, especially the
+  // lit cards v1 (photoreal plan step 1, 6 Dec 2026). Night is a darker room (Chris, 6 Dec: "Darker room, lit notes pop"):
+  // the low lamp and little else, so a lit note stands well above the silent cards round it. Chris, by night: "the materials are less realistic, especially the
   // note markers, and the unlit markers are very dull looking". A silent card was SVG paint (a flat colour, a painted
   // gradient, a grain mask) that no light reached. Now every solid card is drawn here as a lit object, in its own canvas
   // above the SVG (which stays for taps and for the fallback, its card paint hidden with `fo-lit`): its face is its stock,
@@ -104,7 +105,7 @@ vec3 pageLight(vec2 q){
   return mix(vec3(1.0), vec3(0.93725, 0.92549, 0.90588), clamp((dot(q - u_vp.zw * 0.5, d) / dot(u_vp.zw, d) + 0.5 - 0.18) / 0.82, 0.0, 1.0));
 }
 vec3 shade(vec3 alb, vec3 n, vec3 L, float Ik, float ndl, float rough, float f0){
-  vec3 rad = (alb * (Ik * ndl + 0.58) + vec3(ggx(n, L, rough, f0) * Ik * ndl * 0.6)) * u_expo, kn = vec3(0.86);
+  vec3 rad = (alb * (Ik * ndl + mix(0.58, 0.18, u_night)) + vec3(ggx(n, L, rough, f0) * Ik * ndl * 0.6)) * u_expo, kn = vec3(0.86);
   return pow(clamp(mix(rad, kn + (1.0 - kn) * (1.0 - exp(-(rad - kn) / (1.0 - kn))), step(kn, rad)), 0.0, 1.0), vec3(1.0 / 2.2));
 }
 float lum(vec3 c){ return dot(pow(c, vec3(2.2)), vec3(0.2126, 0.7152, 0.0722)); }
@@ -133,20 +134,23 @@ void main(){
   vec2 pg = u_vp.xy + vec2(p.x, u_size.y - p.y);
   vec3 L = normalize(vec3(-0.45, 0.55, 0.70));
   if (u_night > 0.5) { if (u_vp.z > 0.5) { vec3 d = vec3(u_vp.z * 0.24 - pg.x, pg.y - u_vp.w * 0.16, 300.0); L = normalize(d); } else L = normalize(vec3(-0.55, 0.68, 0.22)); }
-  float Ik = 0.42 / L.z, ndl = max(dot(n, L), 0.0);
+  float Ik = mix(0.42, 0.54, u_night) / L.z, ndl = max(dot(n, L), 0.0);
   vec3 pl = u_vp.z > 0.5 ? pageLight(pg) : vec3(1.0);
-  vec3 cF = shade(face, n, L, Ik, ndl, 0.55, 0.04) * pl, cI = shade(v_i.rgb, n, L, Ik, ndl, 0.42, 0.05) * pl;
+  vec3 cF = shade(face, n, L, Ik, ndl, 0.55, 0.03) * pl, cI = shade(v_i.rgb, n, L, Ik, ndl, 0.42, 0.05) * pl;
   // legibility wins: a label lit too dark against its face (a dark letter on a dyed card under the low lamp) is printed in
   // pale ink instead, whichever reads better, 4.5:1 or as near as it gets
   float yF = lum(cF), yI = lum(cI);
   if (cr(yF, yI) < 4.5) {
-    vec3 cW = shade(vec3(1.0), n, L, Ik, ndl, 0.42, 0.05) * pl, cB = shade(vec3(0.004), n, L, Ik, ndl, 0.9, 0.02) * pl;
+    vec3 cW = shade(vec3(1.0), n, L, Ik, ndl, 0.32, 0.06) * pl, cB = shade(vec3(0.004), n, L, Ik, ndl, 0.9, 0.02) * pl;
     float c0 = cr(yF, yI), cw = cr(yF, lum(cW)), cb = cr(yF, lum(cB));
     if (cw > c0 && cw >= cb) cI = cW; else if (cb > c0) cI = cB;
   }
   gl_FragColor = vec4(mix(cF, cI, lab), a);
 }`;
   const lin = (c) => c.map((v) => Math.pow(v / 255, 2.2));
+  // lit cards v1: night token -> the stock it stands for (folio.css #8E887E is #EEEAE1 dimmed; the night role colours of
+  // 34-iv-cut-paper.css are the day dyes brightened for paint on black)
+  const NIGHT_DYE = { '142,136,126': [238, 234, 225], '240,105,74': [201, 69, 43], '134,169,236': [44, 93, 176], '240,181,68': [231, 166, 48], '125,187,132': [78, 140, 87] };
   const lumOf = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   window.IntervalFolioLit = {
   VS, FS,
@@ -163,7 +167,7 @@ void main(){
   cards(gl, P, s, canvas, sy, expo) {
     const C = P.cards, marks = (s.marks || []).filter((k) => k.type <= 2), was = s.livePrev;
     if (!s.cv) {
-      s.cv = document.createElement('canvas'); s.cv.className = 'ivl-over ivl-glass fo-cards'; s.cv.setAttribute('aria-hidden', 'true');
+      s.cv = document.createElement('canvas'); s.cv.className = 'ivl-over fo-cards'; s.cv.setAttribute('aria-hidden', 'true');
       s.over.before(s.cv); s.cvx = s.cv.getContext('2d');
     }
     for (const k of ['left', 'top', 'width', 'height']) if (s.cv.style[k] !== s.glass.style[k]) s.cv.style[k] = s.glass.style[k];
@@ -180,7 +184,9 @@ void main(){
       const sc = live ? was[o + 3] * (s.mMed || k.M) / k.M : 1;
       if (al < 0.01) return;
       // folio.css paints a night silent card of plain stock dimmed (#8E887E for #EEEAE1): here the lamp does that
-      const fill = s.night && k.fill.join() === '142,136,126' ? [238, 234, 225] : k.fill;
+      // a card is the same card day and night; only the light changes. The night palette's brightened dyes (a trick for a
+      // painted card on black) are the day's dyes here, and the dark room does the dimming
+      const fill = s.night ? (NIGHT_DYE[k.fill.map(Math.round).join()] || k.fill) : k.fill;
       // a cut wall painted as a gradient is light, not print: the edge is lit here; a light outline on a dark card stays (it is cut)
       let st = k.skc || fill; if (k.fo && lumOf(st) < lumOf(fill)) st = fill;
       const f = lin(fill), kc = lin(st), ic = lin(k.ink || fill), sx = k.M * 1.3 * sc + (k.sw || 0) + 3;

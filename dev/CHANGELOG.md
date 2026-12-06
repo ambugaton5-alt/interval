@@ -2,6 +2,27 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · Photoreal plan step 1, first part: every card lit by the shader (lit cards v1, r-4)
+
+Chris: "the materials are less realistic, especially the note markers, and the unlit markers are very dull looking
+especially in night mode". A silent card was SVG paint that no light reached; only a sounding card had a lit face. With
+the Folio look on, every solid card on a lit neck is now drawn by `folio-lit.js`'s card pass (`cardsInit`, `cards`,
+`cardsOff`; hooks in `blocks/19-fw-script.js`: init, the glass pass, `drop`) into its own layer (`canvas.fo-cards`) above
+the SVG, whose card paint is hidden by a filter (`fo-lit` in `folio.css`; the SVG stays for taps and the measure):
+- the card's stock, outline and label printed on it, lit by the same lamp and room as the paper, at the paper's exposure,
+  through the same curve and the page's light; a lit and a shaded cut edge; a slight bow, so the face falls off from the
+  lamp; the stock's tooth; a satin sheen; drawn where it is painted each frame (morph travel, fades) and only when
+  something changed;
+- night is a darker room (Chris: "Darker room, lit notes pop"): the low lamp and little else, from where the page's night
+  light hangs; a card is the same card day and night (the night palette's brightened dyes are the day's dyes here); a lit
+  note stands 3.4:1 above the silent cards (was 2.6 with the room as bright as by day);
+- legibility wins: a label its lit face would swallow is printed in whichever ink reads best. On the vermilion root by night
+  no ink reaches 4.5:1 in a dark room; Chris accepted about 3:1 (3.23, pale ink); `tests/folio.py` says so;
+- the rings stay SVG for now and take the dark room by hand (brightness .9 by night) until step 2 draws them with the card.
+Proof: `folio`, `edge_aa`, `marker_states` (Folio on), `budget_bytes`, `smoke`, `store` pass; `IV_FOLIO=1` smoke, press,
+morph, even_light, depth_lint, first_view pass; `lit_same` against r-2 with the switch off, every hash equal.
+Not measured yet: R0's numbers for the lit cards; frame time on Chris's phone (the gate).
+
 ## 6 Dec 2026 · Photoreal plan step 0: night back to film-1 (r-3)
 
 Chris, 03:38, by night on his phone: "The light glow and cast look less realistic again, the paper texture barely gets
