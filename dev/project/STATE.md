@@ -34,7 +34,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | Preview addresses | None work | Cloudflare tries to build every branch and fails (F-026), so there are no previews. If one ever appears, it has its own empty storage and is never "the app". |
 | Mirror (retired) | Claude artifact "Interval — Fieldwork", slug `17766d08-8082-4ce1-b5b7-3788d93b5952`, version `1796556450-775b` | Private to Chris. **Retired 6 Dec (ADR-074):** the Phase 1 build with one added banner, "Interval has moved", linking to production; its Copy backup still works. Its data was let go at Chris's word. Published from `main` (`55cbce2`) by hand: `index.html`, `lenses.js`, `release.json`, `dev/README.md`. Its other `dev/` files are the pre-git copy and are stale. Holds Chris's pre-3 December saves, which he chose not to carry across. |
 | Custom domain | None | `chrismitchell.ca` is deferred by the owner (his email runs on it). |
-| CI | GitHub Actions, `.github/workflows/ci.yml` | Every push: kits' hashes, page matches sources (esbuild 0.25.12), quick checks. Full fast tier by hand ("Run workflow", tier = full). |
+| CI | GitHub Actions, `.github/workflows/ci.yml` | Since 6 Dec (the free allowance ran out: about 600 minutes in one day): a push that changes the app runs only the cheap checks (kits' hashes, page matches sources with esbuild 0.25.12, release.json, the site builds, the three gates that need no browser); a push of records and notes runs nothing. The browser tests run in the session that makes the change, and here only by hand ("Run workflow", tier quick or full). |
 
 ## Verified, and how
 

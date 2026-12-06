@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · CI: the cheap checks only (records-only pushes run nothing)
+
+The free GitHub Actions allowance ran out (about 600 minutes in one day, every push running the 15-minute browser
+batch). Chris: keep it free, slim the checks. A push that changes the app now runs the release guards only (kits,
+page and lenses match their sources, release.json, the site builds, tokens, cascade and glow gates: a minute or two);
+`dev/project`, `dev/design`, the changelog and Markdown run nothing. The browser tests run in the session that makes a
+change, and in Actions only by hand ("Run workflow", tier quick or full). `.github/workflows/ci.yml`; STATE's CI row.
+
 ## 6 Dec 2026 · Practice next v1: six sections, Arpeggios, Hear both (release `2026-12-06.practice-1`)
 
 Chris shared his review brief "What should I practise on the guitar today? StrumForge activities worth adapting for
