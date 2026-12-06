@@ -326,6 +326,11 @@ glowD *= tf; glowS *= tf;`,
     `lampC = mix(vec3(1., .8, .55), mix(vec3(1., .82, .64), vec3(1., .56, .27), neutral), u_night);`
   ],
   lamp: [1, 0.52, 0.2], // film light v1: the neck's lamp (was #EDA04F's linear 1, .416, .092)
+  // bulb v1 (photoreal step 2, Chris's pick: the frosted bulb). The bulb hangs under the lifted card, so the paper round
+  // it sees the bulb itself and only some light that bounced off the card's dyed underside: by night its pool keeps this
+  // share of the dye's colour (the path-traced frosted bulb: a root's pool is amber with red in it, not red; R0 root-night
+  // pool ΔE 14.8 -> 11.3). By day the dyed pool already matched (ΔE 2) and an undyed one burned white (ΔE 11): kept
+  dye: [1, 0.35],
   W: [[1, 0.8, 0.55], [1, 0.62, 0.3]], // the lamp's colour through a card's dye, day and night (was 1 .77 .48, 1 .58 .21)
   // folio live light v1: draw this frame's cards into the surface's sun and field textures. `cards` is ten floats a
   // card: x, y (css px), shape, scale, height (board units), opacity

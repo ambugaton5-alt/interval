@@ -1378,7 +1378,7 @@ void main(){
     const s = (rgb || [236, 228, 214]).map((v) => v / 255);
     const chroma = Math.max(...s) - Math.min(...s);
     const k = Math.min(1, Math.max(0, (chroma - 0.06) / 0.4));
-    const hue = k * k * (3 - 2 * k);
+    const hue = k * k * (3 - 2 * k) * (FL ? FL.dye[+night] : 1); // bulb v1 (Folio): by night the frosted bulb lights the paper itself, the dye only tints it
     const t = s.map((v) => Math.sqrt(Math.pow(v, 2.2)));                       // single-pass transmittance
     const tl = Math.max(1e-3, 0.2126 * t[0] + 0.7152 * t[1] + 0.0722 * t[2]);
     // a coloured plate passes its hue and only the light its dye lets through (a red gel passes about a

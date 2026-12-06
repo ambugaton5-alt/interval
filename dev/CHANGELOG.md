@@ -2,6 +2,18 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · Photoreal step 2: bulb v1, the frosted bulb's pool by night (Folio, branch `jam-legible`)
+
+Chris picked the frosted bulb (C) from `dev/render/truth/bulb-2026-12-06/bulbs.webp`. First part: by night the paper round a
+sounding card sees the bulb itself and only some light bounced off the card's dyed underside, so the pool keeps 0.35 of
+the dye's colour (`folio-lit.js` `dye`, used by `lampThrough`): a root's night pool is amber with red in it, not red. R0
+against the frosted reference (`/tmp` run, method in the handoff): root-night pool 0-4 ΔE 14.8 to 11.3; the pool is still
+half the reference's brightness, which the full bulb model (sounding cards lit in the card pass) is to close, not a gain.
+By day the dyed pool already matched (ΔE 2) and an undyed one burned white (ΔE 11), so day keeps it. Tried and left out:
+warming neighbours' faces through the OVER layer (no measurable change; the card pass needs the lamps, which means a
+redraw each frame while a note sounds, a full-canvas copy: weighed against the frame drops). Proof: `folio`, `edge_aa`,
+`smoke`, `budget_bytes` pass; `marker_states`, `even_light` with Folio on; `lit_same` against r-7, every hash equal.
+
 ## 6 Dec 2026 · Night falloff v1 and night shadows v2 (Folio; release `2026-12-06.r-7`)
 
 Chris, on r-6 by night: "The light falloff in night mode is a little to intense, impacting the legibility, and the marker
