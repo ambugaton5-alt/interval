@@ -626,8 +626,9 @@ window.IVPX = function (h) {
       Be(playing ? 'close' : 'jam'), l('span', { class: 'iv-btn-t' }, playing ? 'Stop' : label));
   }
   // the app's beat meter (the same one the dock uses), with plain dots only if it isn't there
-  const pips = (n, cls = '') => {
-    if (window.IVBeat) { const b = window.IVBeat.bar(window.IVBeat.groups(n, 4), `px-beatbar ${cls}`); b.el.__set = b.set; return b.el; }
+  // trust 2 A2: a metre's own grouping when the caller has it (7/8 as 2 + 2 + 3, as Jam's dock shows it)
+  const pips = (n, cls = '', g = null) => {
+    if (window.IVBeat) { const b = window.IVBeat.bar(g && g.length ? g : window.IVBeat.groups(n, 4), `px-beatbar ${cls}`); b.el.__set = b.set; return b.el; }
     return l('div', { class: `px-pips ${cls}`, 'aria-hidden': 'true' }, Array.from({ length: n }, (_, i) => l('span', { class: 'px-pip', 'data-i': i })));
   };
   const lightPips = (el, i) => { if (!el) return; if (el.__set) return el.__set(i); [...el.children].forEach((p, j) => p.classList.toggle('is-on', j === i)); };

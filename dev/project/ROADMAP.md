@@ -100,7 +100,7 @@ and lost work. Chris asked for them first (4 Dec). Handoff: `handoffs/trust.md`.
 | F-043 | Stand: a pin was the same pin at every level of an exercise; two tabs overwrote each other's pins; the Modes setup was outside every backup. | **Done in code** (ADR-035, ADR-036; `trust`, `store`). |
 | F-044 | Capo elsewhere: chord charts in Jam and in readings, and the chord drills, are not transposed by a capo. Whether Jam should show capo shapes for a concert-pitch song is a design question. | **Open**, with the sheet (a capo is part of a saved example). |
 | F-045 | The microphone credits every place that shares the heard pitch, and can accept the same string for "the same note on another string". | **Phase 5** (listening), first item. |
-| F-046 | "What Jam is playing" can hand Practice a different progression; the partner counts four over a 7/8 band. Cause (5 Dec source read): `jamTune` in `partner.js` reads Jam's saved `interval.jam.v1`, not the playing transport, folds every mode to major or minor and carries no metre. | **Trust 2, A2** (one chart), before the ledger, which then records the right chart from its first day. |
+| F-046 | "What Jam is playing" can hand Practice a different progression; the partner counts four over a 7/8 band. Cause (5 Dec source read): `jamTune` in `partner.js` reads Jam's saved `interval.jam.v1`, not the playing transport, folds every mode to major or minor and carries no metre. | **Done in code** (A2, `chart1`): the partner reads Jam's chart from the band and counts the band's bar. The ledger, when it comes, reads the same chart. |
 | F-047 | The Library counts opening a lesson as progress. | Words: **Done** (A1: "3 of 32 opened"). The record: **Trust 2, C2**, with the one review record. |
 | F-048 | Boxes is empty in half-step-down and D standard; the eight-string first lesson shows six strings. | **Phase 4**. |
 | F-049 | Practice's pentatonic was the plain major or minor pentatonic whatever the scale: over Locrian, harmonic minor and melodic minor one of its notes was outside the scale on screen. | **Done in code** (Chris, 4 Dec: "go with convention"): fitted to the scale by taking the scale's note on the same letter, and named for the scale when a note moved ("C Locrian pentatonic"); otherwise the plain pentatonic as before (ADR-038; `trust`). |
@@ -129,8 +129,8 @@ Chris adopted the plan that answers them (5 Dec: "Yes please"); it is "Trust 2 a
 | F-058 | Banjo, Find the note: the explanation counts the short string's frets from the nut (fret 10 is "ten frets up from open G"; its open note is at fret 5); a level calls the drone one of "the two lowest strings". | **Done in code** (A1). |
 | F-059 | Build › Seventh over C major pentatonic asks for a seventh chord with no seventh; Hear the degree offers 1, 3 and 6 as root, third and fifth. A five-note collection indexed as a seven-note scale. | **Done in code** (A1). |
 | F-060 | Playable rounds withheld: of 1,088 contexts with a one-string octave (32 tunings, 12 tonics, capo 0, 2, 5), 137 produce "Nothing to practise here" (high-G uke, E major, Build Level 2 among them). | **Done in code** (A1): every one of the 1,088 contexts gets a round. |
-| F-061 | Every non-4/4 progression preview plays in 4/4 (nine of nine tested; 7/8, 5/4, 3/4, 12/8). Source: `preview` passes `meter: null` (`blocks/09-iv-band.js`). Karsilama previews in Phrygian: `SCALE_FROM_MODE.phrygianDominant` is `'phrygian'` though the band defines Phrygian dominant. | **Trust 2, A2.** |
-| F-062 | A failed sample load stays "missing" after the file is reachable; Stop pressed before the context is ready can still start the transport when it is. | **Trust 2, A2.** |
+| F-061 | Every non-4/4 progression preview plays in 4/4 (nine of nine tested; 7/8, 5/4, 3/4, 12/8). Source: `preview` passes `meter: null` (`blocks/09-iv-band.js`). Karsilama previews in Phrygian: `SCALE_FROM_MODE.phrygianDominant` is `'phrygian'` though the band defines Phrygian dominant. | **Done in code** (A2, `chart1`). |
+| F-062 | A failed sample load stays "missing" after the file is reachable; Stop pressed before the context is ready can still start the transport when it is. | **Done in code** (A2, `chart1`). |
 | F-063 | Completed Practice rounds lost: a second tab's completion erases the first's; a stale tab erases rounds restored while it was open. Source: `practice.js` reads its record once at boot and writes the whole of it; a refused write is swallowed. | **Trust 2, A3.** |
 | F-064 | A Jam pin reopens the latest edit of Jam, not the chords it was pinned with. | **Trust 2, B** (the Stand pilot). |
 | F-065 | Reload or return keeps the exercise's address but draws a new question and zeroes the round. | **Trust 2, B**: decide which drills resume; the others say "Start again". |
@@ -145,6 +145,7 @@ Chris adopted the plan that answers them (5 Dec: "Yes please"); it is "Trust 2 a
 | F-074 | Source: note-name tables in seven files (`chords.js`, `partner.js`, `practice.js`, `tuner.js`, page blocks 05, 09, 19) and scale-step tables in at least three. | **C1.** |
 | F-075 | Source: about 100 `localStorage` calls in 29 files outside `IntervalStore`. | **C2.** |
 | F-076 | Source: 69 page blocks, several of them patch layers on others (`26-iv-fixes`, `39-iv-demo-fixes`, `40`/`41-iv-audit-polish`, `42`/`43-iv-lens-legible`, `28-fw-ui1-bleed`, `58-iv-jam-v2`, `59-iv-practice-v2`, `62-iv-neck-v5`); `16-module.js` is 669 KB. | **C4.** |
+| F-077 | Found building A2: the shell's scale list (`Nn`, `blocks/16-module.js`) has no Phrygian dominant, so Jam's context, the Fretboard and the partner's key name show Karsilama, the rumba and the other Phrygian-dominant tunes as Phrygian (`scaleOf`, the partner's `SCALE_FROM_MODE`). The band now plays them in their own mode (previews and the partner). | **C1** (the theory core adds the scale everywhere at once). |
 
 ### Opportunities
 
@@ -360,7 +361,7 @@ fretboard-like markers proposed for the drum view (open). Default click: a recor
 The Groove MIDI Dataset arrives through the relay (`gmd` release of `interval-samples`); `make_feel.py.txt` reads it.
 Slice 1's own plan, decisions and A/B: `handoffs/rhythm.md`, section A3.
 
-### Trust 2 and one of everything (5 Dec 2026) — adopted; A1 released (`2026-12-05.trust-2`), A2 next
+### Trust 2 and one of everything (5 Dec 2026) — adopted; A1 and A2 released (`trust-2`, `chart-1`), A3 next
 
 Answers the adversarial audit of 5 December (F-057 to F-076). Chris, 5 Dec: "Yes please" to the plan; its rule is
 ADR-056. **The finding behind the plan:** the expensive failures sit where one feature hands a musical fact to
@@ -391,6 +392,17 @@ only what it can spell), counts hints from where a string starts, and offers the
 empty question, gives a round in all 1,088 contexts with a one-string octave, and holds empty rounds to a ratchet
 (3,719 before, 1,443 after). Not driven separately: the Today and Library routes (both open exercises through the same
 `open` and `makeRound`). Human check left: a banjo and a uke in Chris's hands.
+
+**A2 as built (5 Dec, release `2026-12-05.chart-1`; ADR-068; handoff `handoffs/trust-2.md`).** One chart, resolved
+with the band's own builders (`jamChart`, `meterOf` in `partner.js`, its only reader); Jam registers what it would play and tags its plays; the partner's
+"What Jam is playing" is that chart (its storage read and its copy of Jam's forms are deleted), its tune keeps its own
+metre (the library's 3/4, 5/4, 7/8, 9/8, 12/8), and its clock counts the band's bar. Previews play in the entry's metre
+and mode. Stop while the audio wakes wins; a failed recording is tried again by the next start; a replayed recording
+that fails no longer surfaces as an unhandled error. `chart1` reproduces each case on `trust-2` and passes after. Not
+driven: the export of a non-4/4 chart. Known limit: "What Jam is playing" needs Jam to have been opened this session
+(it no longer guesses from storage). Weight: the page's dead copies of compose's layering were deleted (1.7 KB net
+smaller); the first-load ceilings came down 1 KB (C4 begun). Human check left: Seven-Eight Prog with the partner, by
+ear.
 
 **Part B, one Stand pilot (1 to 2 sessions, after A2 and A3).** A saved passage is an immutable snapshot (the A2
 chart, instrument, tuning, capo, key, loop, tempo, private cue); the working session is a separate resume point; pins

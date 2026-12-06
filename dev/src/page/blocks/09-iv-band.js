@@ -3754,7 +3754,9 @@ class Transport {
     // replay state the engine needs, then anything sent while it was loading
     if (this.pendingConfig) node.port.postMessage(this.pendingConfig);
     for (const z of this.zoneLog || []) node.port.postMessage(z.msg);
-    for (const it of this.instLog || []) this.sendInst(it, node);
+    // trust 2 A2: a recording still loading when the engine starts is sent when it arrives; if it fails, its own caller
+    // hears (postInst); this copy must not surface as an unhandled error
+    for (const it of this.instLog || []) this.sendInst(it, node).catch(() => {});
     const q = this.queue || []; this.queue = [];
     for (const m of q) node.port.postMessage(m.msg, m.transfer || []);
     this.refreshStatus();
@@ -3955,6 +3957,8 @@ class Transport {
     this.iosMediaChannel(true); // still inside the gesture here
     this.tempoBoost = 0;
     await this.ensure();
+    // trust 2 A2 (F-062): Stop pressed while the audio was waking wins; it started anyway when the context was ready
+    if (opts.alive && !opts.alive()) return false;
     this.stopInternal(25);
     this.song = song;
     this.opts = opts;
@@ -4959,7 +4963,8 @@ const transport = new Transport(workletUrl, window.__ENGINE_SRC);
 // ── keys and modes: Interval's context ↔ the band's song key ──
 const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
 const TONIC_BY_PC = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-const MODE_FROM_SCALE = { major: 'major', minor: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', lydian: 'lydian', phrygian: 'phrygian', locrian: 'locrian', harmonicMinor: 'harmonicMinor', melodicMinor: 'melodicMinor', majorPentatonic: 'major', minorPentatonic: 'minor' };
+// trust 2 A2: Phrygian dominant is a mode the band plays (SCALES, KEY_SCALE); a spec may name it (a preview, the partner)
+const MODE_FROM_SCALE = { major: 'major', minor: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', lydian: 'lydian', phrygian: 'phrygian', locrian: 'locrian', harmonicMinor: 'harmonicMinor', melodicMinor: 'melodicMinor', phrygianDominant: 'phrygianDominant', majorPentatonic: 'major', minorPentatonic: 'minor' };
 /** Interval scale id for a library mode (Interval has no Phrygian dominant: its home chord reads as a raised third in Phrygian). */
 const SCALE_FROM_MODE = { major: 'major', minor: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', lydian: 'lydian', phrygian: 'phrygian', locrian: 'locrian', harmonicMinor: 'harmonicMinor', melodicMinor: 'melodicMinor', phrygianDominant: 'phrygian' };
 const tonicName = (t) => TONIC_BY_PC[mod12(LETTER_PC[t.letter] + (t.acc || 0))];
@@ -5192,9 +5197,10 @@ function ensureInsts(band) {
     const id = REC_FOR[k][band[k].voice];
     if (!id || !band[k].on) continue;
     const up = k === 'bass' && band.bass.voice === 'upright';
-    if (!instState[id]) {
+    // trust 2 A2 (F-062): a recording that failed is tried again by a later start (it stayed missing for the session)
+    if (!instState[id] || (instState[id] === 'missing' && (failAt[id] || 0) < startN)) {
       instState[id] = 'loading';
-      instWait[id] = transport.postInst(id, () => instMessage(id)).then(() => { instState[id] = 'ready'; emit(); upgradeInst(id); if (wantUpright) upgradeUpright(); if (wantPick) upgradePick(); }, () => { instState[id] = 'missing'; emit(); });
+      instWait[id] = transport.postInst(id, () => instMessage(id)).then(() => { instState[id] = 'ready'; emit(); upgradeInst(id); if (wantUpright) upgradeUpright(); if (wantPick) upgradePick(); }, () => { instState[id] = 'missing'; failAt[id] = startN; emit(); });
     }
     if (up) { wantUpright = true; upgradeUpright(); }
     if (k === 'bass' && band.bass.voice === 'pick') { wantPick = true; upgradePick(); }
@@ -5204,10 +5210,16 @@ function ensureInsts(band) {
   return out;
 }
 const kitState = {}, kitWait = {}, kitOrder = [];
+// trust 2 A2: the start in which a recording or kit last failed to load; a later start (Play, a preview, the partner)
+// tries it again. Not a timer: one start that is still waiting does not fetch it over and over.
+const failAt = {};
+let startN = 1;
 const KIT_KEEP = 2; // recorded kits held decoded at once (plus the percussion pack)
 function ensureKit(id) {
   if (!RECORDED_KITS[id]) return Promise.resolve();
-  if (kitWait[id]) { kitOrder.splice(kitOrder.indexOf(id), 1); kitOrder.push(id); return kitWait[id]; }
+  const retry = kitState[id] === 'missing' && (failAt['kit:' + id] || 0) < startN;
+  if (kitWait[id] && !retry) { kitOrder.splice(kitOrder.indexOf(id), 1); kitOrder.push(id); return kitWait[id]; }
+  if (retry) kitOrder.splice(kitOrder.indexOf(id), 1);
   kitState[id] = 'loading';
   if (!RECORDED_KITS[id].shared) {
     kitOrder.push(id);
@@ -5218,7 +5230,7 @@ function ensureKit(id) {
     }
   }
   // kit-bytes v1: sent like a recorded instrument (PCM transferred; a rebuilt engine decodes again from the bytes)
-  kitWait[id] = transport.postInst('kit:' + id, () => loadKit(id).then(kitMessage)).then(() => { if (kitWait[id]) kitState[id] = 'ready'; emit(); }).catch(() => { kitState[id] = 'missing'; emit(); });
+  kitWait[id] = transport.postInst('kit:' + id, () => loadKit(id).then(kitMessage)).then(() => { if (kitWait[id]) kitState[id] = 'ready'; emit(); }).catch(() => { kitState[id] = 'missing'; failAt['kit:' + id] = startN; emit(); });
   return kitWait[id];
 }
 function ensureKits(band) {
@@ -5347,13 +5359,13 @@ function changesOf(bars) {
 
 async function playLoop(spec) {
   jamNonce = (Date.now() & 0xffffff) | 1;
+  startN++;
   const song = withMoments(loopSong(spec), spec);
   wake();
   const token = (playToken = {});
   if (!soundsReady(song.band)) { loading = true; emit(); await Promise.race([ensureSounds(song.band, 20000), new Promise((r) => (cancelWait = r))]); loading = false; emit(); if (token !== playToken) return false; }
   cur = { song, spec, changes: changesOf(spec.bars), bars: spec.bars };
-  await transport.play(song, { from: 0, loop: true, countIn: spec.countIn ? 1 : 0 });
-  return true;
+  return (await transport.play(song, { from: 0, loop: true, countIn: spec.countIn ? 1 : 0, alive: () => token === playToken })) !== false;
 }
 /** Live edit while playing (tempo, style, players, key): keeps the bar position. */
 function updateLoop(patch = {}) {
@@ -5524,13 +5536,13 @@ function momentNow() {
 }
 async function playSong(spec) {
   jamNonce = (Date.now() & 0xffffff) | 1;
+  startN++;
   const s = withMoments(buildSong(spec.song, spec), spec);
   wake();
   const token = (playToken = {});
   if (!soundsReady(s.band)) { loading = true; emit(); await Promise.race([ensureSounds(s.band, 20000), new Promise((r) => (cancelWait = r))]); loading = false; emit(); if (token !== playToken) return false; }
   cur = { mode: 'song', song: s, spec: { ...spec }, changes: sectionChanges(s), bars: [] };
-  await transport.play(s, { from: spec.from || 0, loop: !!spec.loop, loopSong: !spec.loop && !!spec.loopSong, countIn: spec.countIn ? 1 : 0 });
-  return true;
+  return (await transport.play(s, { from: spec.from || 0, loop: !!spec.loop, loopSong: !spec.loop && !!spec.loopSong, countIn: spec.countIn ? 1 : 0, alive: () => token === playToken })) !== false;
 }
 function songPosition(p, arr, m) {
   const si = m.si, sec = cur.song.sections[si];
@@ -5840,8 +5852,15 @@ const rnToken = (n) => String(n).replace(/♭/g, 'b').replace(/♯/g, '#');
 
 /** A library progression playing on its own, in its own style, for a quick listen (your band settings stay as they are). */
 function preview(p, tonic) {
-  return playLoop({ tonic, scale: SCALE_FROM_MODE[p.mode] || 'major', tempo: p.tempo, meter: null, bars: p.roman.trim().split(/\s+/), title: p.name, style: p.style, players: lineup(p.style, prefs.players), preview: p.id });
+  // trust 2 A2 (F-061): in the entry's own metre (karsilama 9/8, slow128 12/8) and mode (Phrygian dominant is the band's
+  // own; SCALE_FROM_MODE is for the shell's context, which has no Phrygian dominant). It passed no metre: 4/4.
+  const mt = p.meter ? p.meter.split('/') : null;
+  return playLoop({ tonic, scale: MODE_FROM_SCALE[p.mode] ? p.mode : SCALE_FROM_MODE[p.mode] || 'major', tempo: p.tempo, meter: mt ? { n: +mt[0], d: +mt[1] } : null, bars: p.roman.trim().split(/\s+/), title: p.name, style: p.style, players: lineup(p.style, prefs.players), preview: p.id, source: 'preview' });
 }
+
+// trust 2 A2 (ADR-068): what Jam would play is Jam's setup (registered by Jam), built by the code that plays it; the
+// reader that resolves it (the partner's jamChart) loads with its own script, so the page does not carry it
+let jamSource = null;
 
 let beatSaveT = 0;
 addEventListener('pagehide', () => { if (beatSaveT) { clearTimeout(beatSaveT); beatSaveT = 0; savePrefs(); } });
@@ -5854,6 +5873,7 @@ window.IntervalBand = {
   setPlayer(k, patch) { prefs.players[k] = { ...prefs.players[k], ...patch }; savePrefs(); },
   applyStyle, lineup, instState, instHd, chug: () => chugState, kitState, ensureSounds, isLoading: () => loading,
   get previewing() { return transport.playing && cur && cur.spec.preview ? cur.spec.preview : null; },
+  jamFrom: (f) => { jamSource = typeof f === 'function' ? f : null; }, jamSpec: () => (jamSource ? jamSource() : null), buildSong, loopSong, current: () => cur,
   playLoop, updateLoop, momentNow, moments: __mods["styles"].moments, momentBar: __mods["arranger"].momentBar, stop, release, releaseLeft: () => Math.max(0, releasing - performance.now()), position, preview,
   get playing() { return transport.playing; },
   get looping() { return !!(transport.playing && cur && transport.song === cur.song); },

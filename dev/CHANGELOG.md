@@ -2,6 +2,41 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 5 Dec 2026 · Trust 2, A2: one chart, everywhere (release `2026-12-05.chart-1`)
+
+The adversarial audit's F-046, F-061, F-062; ADR-068. Chris, 5 Dec: "Continue the plan".
+
+- **One chart, built by the band**: `chartOf` resolves a band setup with the band's own builders, the code that plays
+  it (title, key, mode, metre, grouping, tempo, style, sections, chords bar for bar); `jamChart` is what Jam would play
+  now, or what it last played. `meterOf` owns a metre's arithmetic: the band's beats per bar, `k` to quarter notes
+  (7/8: 3.5 a bar), the groups (2 + 2 + 3).
+- **Jam** registers its setup (`chartSpec`, `jamFrom`, on every render) and tags its plays `source: "jam"`.
+- **Call and answer** (`partner.js`): "What Jam is playing" is Jam's chart through the band. It read `interval.jam.v1`,
+  which says nothing of a song from Jam's preset menu (Seven-Eight Prog came across as the previous loop), folded the
+  mode to major or minor and had no metre; the storage read and the partner's copy of Jam's forms (`JAM_FORMS`) are
+  deleted. A tune keeps its own metre unless you choose one; the partner's beats and bar come from `meterOf`; its clock
+  converts the band's beats (`run.map`), so its bar is the band's bar; its beat bar is the band's beats in the metre's
+  groups (`pips` takes groups), as Jam's dock shows them. It counted four beats in everything but 6/8 and 3/4.
+- **Previews** play in the entry's own metre and mode (`preview`): nine library progressions with their own metre
+  played in 4/4, and Karsilama in Phrygian (the band plays Phrygian dominant; `MODE_FROM_SCALE` names it).
+- **Stop wins**: `transport.play` takes `alive`, and `playLoop`/`playSong` pass their start token; Stop pressed while
+  the audio context wakes no longer starts the band when it is ready.
+- **A failed recording is tried again by the next start** (`failAt`, `startN`; instruments and kits). It stayed missing
+  for the session. Not on a timer: one start that is still waiting does not fetch it repeatedly.
+- **An engine started while a recording loads** no longer surfaces that recording's failure as an unhandled error
+  (the replayed `sendInst` catches; its own caller already hears it).
+- **Weight.** The chart's resolver (`meterOf`, `chartOf`, `jamChart`) lives in `partner.js`, its only reader, built on
+  the band's own builders (`buildSong`, `loopSong`, now exported with `jamSpec` and `current`); in the page it put the
+  Fretboard and the Library over their ceilings. The page's dead copies of compose's layering (`ivOverlay`,
+  `ivChecks`, `ivPass135`, 3.6 KB of source; their comment said tools still used them; none does) are deleted
+  (ADR-056). The page is 1.7 KB smaller than `trust-2`'s; each first-load ceiling comes down 1 KB.
+- **Proof.** `chart1` (new; fast tier and CI's quick set): the nine previews (bar and beats per bar), Karsilama's mode,
+  Seven-Eight Prog from Jam's preset menu to Call and answer with storage saying otherwise (name, chords bar for bar,
+  metre, mode), the partner's metre in five library tunes (3/4, 5/4, 7/8, 9/8, 12/8), the started partner (7/8 band,
+  the partner's bar the band's bar, beat bar 2 + 2 + 3), Play then Stop at once, and recordings blocked then reachable.
+  Each fails on `trust-2`; all pass. Not driven: the export of a non-4/4 chart. Found and recorded: the shell has no
+  Phrygian dominant (F-077, C1). Known limit: "What Jam is playing" needs Jam opened this session.
+
 ## 6 Dec 2026 · The metronome can't freeze; synth stand-ins off the menus (release `2026-12-06.pulse-1`)
 
 Chris: "The click was fine. The bead never moved at all." (slice 4 plan, step 1); "Hiding them for now sounds good."

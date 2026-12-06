@@ -1,12 +1,12 @@
 {
  "app": "interval",
- "release": "2026-12-06.pulse-1",
+ "release": "2026-12-06.chart-1",
  "sha256": {
-  "index.html": "fde5c4ce1b110482b9677f7747fc4312da38a354d9ad7902d9bb46b9f2b63b8d",
+  "index.html": "15186471fb40717d390d3389c5205c30ff592a969a3a1c190e30c224fbf212bc",
   "lenses.js": "0895b4e173b83c4b288487e880c5ca523f772610b9e95e245888b921872e8123",
   "practice.js": "0a18ebafb88eabe1667691eab2c76f45cc41c60ce06e36933b883e1541fd264b",
-  "partner.js": "bf2660696a8d1bf0ad7cd30d387a885064cfdedcb74144a13192122f31b5922e",
-  "play.js": "a2c30cef12223a468cc60a73a27f91f0913edda83652f7711593242df4eada6b",
+  "partner.js": "930aff33f0cbd226566502cdb9a6d23513063e00c4f2f6bcbdcc834862fdf51a",
+  "play.js": "74a5b9b515447943720c8c75d52e07ef9d5635c49f6373b1b71b16dc4a9b39f2",
   "content.json": "5c68a9efe99180dae550e24e6a3b530f7533610e5e17edd2fd1eac8f5dfafc81"
  }
 }

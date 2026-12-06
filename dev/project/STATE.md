@@ -11,7 +11,7 @@ whenever production changes. Last verified: 6 December 2026, release `2026-12-06
    `phase-3.md` (the work in hand), `phase-1.md` (three steps waiting on Chris's phone), `trust.md` (wrong notes
    and lost work from the 4 December product audit: released as `2026-12-04.trust-1`) and `folio.md` (the interface
    overhaul, in preview behind a switch: released as `2026-12-05.folio-1`, waiting on Chris's eyes and devices), and `rhythm.md` (the rhythm engine: one clock for everyone, the rest behind Settings › Rhythm,
-   released as `2026-12-05.rhythm-1`, unheard; slice 1, measured feel, released behind the switch as `2026-12-05.rhythm-s1`; slice 3 on branch `rhythm-slice-3`). `trust-2.md`: Trust 2's A1 (Practice tells the truth) released as `2026-12-05.trust-2`; A2 next.
+   released as `2026-12-05.rhythm-1`, unheard; slice 1, measured feel, released behind the switch as `2026-12-05.rhythm-s1`; slice 3 on branch `rhythm-slice-3`). `trust-2.md` is the work in hand: Trust 2's A1 (Practice tells the truth) and A2 (one chart) released; A3 next.
    `r-phase.md` (Folio realism, Chris's plan of 5 Dec): R0's ground-truth rig and R5's lit edges, released behind the
    Folio switch as `2026-12-05.r-1`; R1's side by side waits for his pick.
 
@@ -62,6 +62,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | Bass rigs v1: a rig per style for the bass guitar, every bass guitar 2 dB lower in the mix | Released (`2026-12-06.bass-1`); approved by Chris from the clips, 6 Dec | `bass_rigs`; ADR-066, ADR-067; `research/bass-tone.md`; handoff `bass.md` (on the branch). |
 | A path-traced ground truth for Folio's look (R0) | Implemented, run once (offline tool, in the repo) | `dev/render/truth/` (README); `baseline-2026-12-05/report.md` names the three worst regions. Offline only. |
 | Folio's lit card edges anti-aliased at the screen's pixels; colour notes lit as hexagons (R5) | Implemented, tested, released behind the switch (`2026-12-05.r-1`), **unseen by Chris** | `dev/tests/edge_aa.py.txt` (fast tier); `lit_same` against film-1, switch off, every hash equal. |
+| One chart: previews in their own metre and mode; Call and answer reads Jam's chart and counts the band's bar; Stop wins; failed recordings retried (Trust 2 A2) | Implemented and tested (`2026-12-05.chart-1`); **not heard by Chris** | `dev/tests/chart1.py.txt` |
 | Offline use, install to home screen | **Absent** | No service worker, no manifest, in the page or on the host. Phase 2. |
 | Microphone (tuner) at the new address | **Unverified** | Needs a real phone. |
 | Jam's drums at the new address | **Unverified** | Files are present and hash-checked; nobody has listened. |
