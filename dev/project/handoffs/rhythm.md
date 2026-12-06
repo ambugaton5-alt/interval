@@ -98,12 +98,45 @@ Not done in this slice (the plan's "out"): feel for bass and comping, fill templ
 that invents feel. Also open: the partner's own swing (`partner.js` `swingFor`) still syncs a jazz band to 2/3, not to
 the curve, when the engine is on.
 
+## A4. Slice 1 closed, slice 3 built (5 Dec 2026, branches `work` -> `main` as `2026-12-05.rhythm-s1`, and `rhythm-slice-3`)
+
+Asked for: the PDF "Interval Rhythm Engine — Slice 3 Plan", "Let's implement this" (its recommended answers taken).
+
+- **Slice 1 closed** (ADR-063): `ear` on each pick line (Natural for rock, soul, afrobeat, blues, reggae; Tight
+  elsewhere); a song's `feel` is `null` until picked and plays its style's default (`groove.js` `feelOf`); the
+  Studio shows the resolved default; Ska, Salsa, the Afro-Cuban claves and the two ska grooves have no drummer. Songs
+  saved before keep the `natural` they were made with (a saved value cannot be told from a choice). Page bytes: the
+  Credits' CC BY links share one maker (`ccBy4`), so Jam stays under its ceiling with Trust 2 merged in.
+- **Slice 3, steps 2 to 6** (ADR-081, ADR-082; numbered 064 and 065 before the merge), behind the switch on `rhythm-slice-3`: `make_comp.py.txt` (GuitarSet
+  comping, `comp` in `feel.json`), `bandFeel`'s `comp(step)` and the arranger's `fC` (guitar strokes and keys chords
+  in a measured bar), `loud` and `cap` on pick lines, the `trial` block, the partner's jazz swing on the curve,
+  `listen_ab` waiting for sample sets. Test `comp_template` (new, fast tier and CI).
+- **Step 7**: 22 blind pairs (`dev/tools/listen_feel3.py.txt` renders, `listen_page3.py.txt` builds the page; the key
+  is `dev/project/research/feel-ab3-key.json`). The page: Claude artifact "The band in the pocket: blind test"
+  (https://claude.ai/artifact/PVcQSK9UuEPq2GW1kpKHqy), sent 5 Dec. Every pair checked to differ, every control
+  bit-identical; Boom Bap's tighter cap barely moves anything (its kick and snare already sit within it). Sets: pocket (5 and a control), loudness (4 and a control; Ska rendered with
+  its old drummer for this test only), the sloppy three (6 and a control), laid back (3 and a control).
+
+What his answers decide: pocket (comping follows the drummer per style, or stays put); loudness (a style's `loud`:
+0 where the written accents win, 100 where the shape stays, 50 for no difference); the sloppy three (a candidate
+that wins becomes that style's Natural line: the trial's `next` into `pick.natural`, or its `cap` into the pick line;
+then that style's ear default can be asked again); laid back (Loose kept only where it wins). A control answered
+A or B says the rest of that set is near chance.
+
+Things worth knowing:
+- GuitarSet's onsets come from a pitch tracker with a 5.8 ms hop; a median over hundreds of strokes resolves far
+  finer, one stroke does not.
+- Funk's rule-picked next drummer would have been its Loose one (drummer7); the trial takes the drummer nearest the
+  style's median lateness instead (drummer1). Bossa's nearest is its Loose one (drummer8): only three candidates.
+- Neo-Soul, Motown and Afrobeat comp with the funk players (GuitarSet has no soul or afrobeat; ADR-081 says why).
+- Merge `rhythm-slice-3` only after his answers are in and the defaults written from them (the plan's gate).
+
 ## B. Not done, in the order they pay
 
 1. **Chris's phone**: start the metronome, leave it ten minutes (phase 3 gate: no drift), and listen to the woodblock.
 2. **A/B the band's feel** (ADR-052): `listen_ab.py` jazz at 120, 150, 200, and a shuffle, switch off against on.
-3. **Slice 1's A/B** (section A3): his answers set the swing curve, each style's default and which thin styles ship;
-   then merge `rhythm-slice-1` (release label written as `2026-12-05.rhythm-s1`).
+3. **Slice 3's A/B** (section A4): 22 pairs; his answers set the pocket, the hats' loudness, the sloppy three's
+   drummers and Loose; then merge `rhythm-slice-3`.
 4. **The rest of the drum machine's depth** (phase 5): per-lane division (a whole lane in 3 against the bar's 4),
    A/B/fill variations mapped to the band's energy levels, a fill maker aimed at the middle of the syncopation range,
    the grid and circle lenses. Then saved beats store documents (ADR-049) and `arrange` plays off-grid hits.

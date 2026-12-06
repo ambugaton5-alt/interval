@@ -24,19 +24,9 @@
 .iv .iv-st-ico { display: inline-grid; width: 22px; height: 22px; }
 .iv .iv-st-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
-/* the Stand, at the top of Find while nothing is typed */
-.iv .iv-find-list > .iv-stand-li { list-style: none; padding: 6px 4px 18px; }
-.iv .iv-stand[hidden] { display: none; }
-.iv .iv-st-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 12px; }
-.iv .iv-st-head .iv-h { margin: 0; font-size: var(--iv-t-l); }
 .iv .iv-st-note { margin: 12px 0 0; font-size: var(--iv-t-k); color: var(--c-ink-2); max-width: 46ch; }
-.iv .iv-st-sub { margin: 20px 0 10px; font-size: var(--iv-t-xs); font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--c-ink-2); }
 .iv .iv-st-edit { display: flex; gap: 6px; }
 .iv .iv-st-edit button { flex: 1 1 0; min-height: 44px; }
-.iv .iv-st-lately { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--c-rule); }
-.iv .iv-st-lately a { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 44px; padding: 10px 2px; box-sizing: border-box;
-  color: var(--c-ink); text-decoration: none; border-bottom: 1px solid var(--c-rule); font-size: var(--iv-t-m); }
-.iv .iv-st-lately a small { font-size: var(--iv-t-s); color: var(--c-ink-2); white-space: nowrap; }
 
 /* the strip: your pins for this place, as keys, with the Stand's own key first */
 .iv .iv-stand-slot:empty { display: none; }

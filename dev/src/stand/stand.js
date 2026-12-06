@@ -14,12 +14,12 @@
   var el = H.el;
   var STYLE = `/*@@CSS@@*/`;
   document.head.appendChild(Object.assign(document.createElement('style'), { id: 'iv-stand', textContent: STYLE }));
-  var KEY = 'interval.stand.v1', CAP = 8, DAY = 864e5, HALF = 10 * DAY, HOME = !!(window.IntervalStandHome && window.IntervalStandHome.on);
+  var KEY = 'interval.stand.v1', CAP = 8, DAY = 864e5, HALF = 10 * DAY;
   var INST = ['guitar', 'bass', 'ukulele', 'banjo'];
   var GENRES = ['blues', 'jazz', 'rock', 'metal', 'funk', 'soul', 'latin', 'folk', 'country', 'pop', 'classical', 'ambient'];
   var PLACE = { fretboard: 'Fretboard', library: 'Library', practice: 'Practice', jam: 'Jam' };
   // what each exercise, neck view and reading is about, in the cards' own tags (dev/content/facts/facts.py.txt)
-  var EX = { 'find-note': ['neck'], build: ['scales', 'chords'], shapes: ['scales', 'caged', 'neck'], changes: ['chords', 'technique'], arpeggios: ['chords', 'scales', 'caged', 'neck'], triads: ['chords', 'harmony', 'neck'], 'from-memory': ['technique', 'neck'],
+  var EX = { 'find-note': ['neck'], build: ['scales', 'chords'], shapes: ['scales', 'caged', 'neck'], changes: ['chords', 'technique'], arpeggios: ['chords', 'scales', 'caged', 'neck'], triads: ['chords', 'harmony', 'neck'], caged: ['caged', 'chords', 'scales', 'neck'], 'from-memory': ['technique', 'neck'],
     strum: ['rhythm', 'technique'], 'keep-time': ['rhythm'], 'hear-rhythm': ['rhythm', 'ear', 'notation'], 'hear-degree': ['ear', 'keys'], 'hear-interval': ['ear', 'intervals'], 'hear-chords': ['ear', 'chords', 'harmony'],
     'play-back': ['ear', 'improv'], land: ['improv', 'harmony', 'chords'], 'call-answer': ['improv'] };
   var VIEW = { map: ['neck', 'scales'], shapes: ['neck', 'scales', 'caged'], boxes: ['scales', 'caged', 'pentatonic'], chords: ['chords', 'caged'], intervals: ['intervals'],
@@ -276,56 +276,8 @@
     cardHost.replaceChildren(cardEl(current, landed));
   }
 
-  // ---------------------------------------------------------------- the Stand itself, at the top of Find
-  var standEl = null, editing = false, backHash = '';
-  function draw() {
-    if (!standEl) return;
-    var h = here(), mine = find(h.href), full = S.pins.length >= CAP;
-    var add = el('button', { type: 'button', class: 'iv-st-key is-add', 'data-k': 'stand-pin', 'aria-pressed': mine ? 'true' : 'false',
-      onclick: function () { mine ? unpin(mine.id) : pin(h); } }, icon('pin'),
-      el('strong', null, mine ? 'Pinned' : full ? 'The stand is full' : 'Pin this page'), el('small', null, mine ? 'Press to take it down' : full ? 'Take one down first' : h.title));
-    if (!mine && full) add.disabled = true;
-    var keys = S.pins.map(function (p) {
-      return el('li', null, key(p), editing ? el('div', { class: 'iv-st-edit' },
-        H.button({ k: 'stand-up:' + p.id, label: 'Earlier', kind: 'is-small', onClick: function () { earlier(p.id); } }),
-        H.button({ k: 'stand-off:' + p.id, label: 'Take down', kind: 'is-small', onClick: function () { unpin(p.id); } })) : null);
-    });
-    var lately = S.pins.length ? [] : S.lately.filter(function (x) { return !same(x.href, h.href); }).slice(0, 3);
-    cardHost = el('div', { class: 'iv-st-cardhost', 'aria-live': 'polite' });
-    var kids = [
-      el('div', { class: 'iv-st-head' }, el('h2', { class: 'iv-h', id: 'iv-stand-h' }, 'Stand'),
-        S.pins.length ? H.button({ k: 'stand-edit', label: editing ? 'Done' : 'Arrange', kind: 'is-quiet is-small', pressed: editing, onClick: function () { editing = !editing; draw(); } }) : null),
-      el('ul', { class: 'iv-st-keys' }, keys, el('li', null, add)),
-      S.pins.length ? null : el('p', { class: 'iv-st-note' }, 'Pin an exercise, a reading, a chord or a view of the neck and it waits here, in the key you pinned it in. Eight at most.'),
-      lately.length ? el('h3', { class: 'iv-st-sub' }, 'Lately') : null,
-      lately.length ? el('ul', { class: 'iv-st-lately' }, lately.map(function (x) {
-        return el('li', null, el('a', { href: x.href, onclick: function () { var d = document.querySelector('dialog.iv-find'); d && d.open && d.close(); } }, el('span', null, x.title), el('small', null, PLACE[x.place] || '')));
-      })) : null,
-      cardHost].filter(Boolean);
-    standEl.replaceChildren.apply(standEl, kids);
-    drawCard(false);
-  }
-  function mount() {
-    if (HOME) return true;   // stand home v1: the Stand has its own place, and Find goes back to finding
-    var d = document.querySelector('dialog.iv-find'), list = d && d.querySelector('.iv-find-list'), input = d && d.querySelector('input[type=search]');
-    if (!list || !input) return false;
-    if (!standEl) {
-      standEl = el('section', { class: 'iv-stand', 'aria-labelledby': 'iv-stand-h' });
-      var li = el('li', { class: 'iv-stand-li', role: 'presentation' }, standEl);
-      var place = function () {
-        var on = d.open && !input.value.trim();
-        if (on && li.parentNode !== list) { list.insertBefore(li, list.firstChild); draw(); }
-        else if (on && list.firstChild !== li) list.insertBefore(li, list.firstChild);
-        else if (!on && li.parentNode) li.remove();
-      };
-      new MutationObserver(place).observe(list, { childList: true });
-      new MutationObserver(function () { if (d.open) { editing = false; li.remove(); } place(); }).observe(d, { attributes: true, attributeFilter: ['open'] });
-      input.addEventListener('input', function () { setTimeout(place, 0); });
-      place();
-    }
-    return true;
-  }
-  if (!mount()) { var tries = 0, iv = setInterval(function () { (mount() || ++tries > 40) && clearInterval(iv); }, 250); }
+  // the Stand at the top of Find (stand v1) went with the Home switch (integrate-1, 6 Dec 2026): the Stand is its own
+  // place now, and Find goes back to finding
 
   // ---------------------------------------------------------------- the strip on a place: its own pins, the Stand's key first
   function fill(host) {
@@ -334,10 +286,10 @@
     var mine = S.pins.filter(function (p) { return p.place === place; });
     var lately = mine.length ? [] : S.lately.filter(function (x) { return x.place === place; }).slice(0, 3);
     host.setAttribute('data-filled', '');
-    // nothing of this place's on the stand yet, and nothing opened lately: no strip (Find still opens the Stand)
+    // nothing of this place's on the stand yet, and nothing opened lately: no strip (the Stand is a place of its own)
     if (!mine.length && !lately.length) return void host.replaceChildren();
     host.replaceChildren(el('div', { class: 'iv-st-strip', role: 'group', 'aria-label': 'Your stand' },
-      el('button', { type: 'button', class: 'iv-st-key is-stand', 'data-k': 'stand-open', 'aria-label': 'Open your stand', onclick: function () { I.find.open(); } }, icon('stand'), el('strong', null, 'Stand')),
+      el('button', { type: 'button', class: 'iv-st-key is-stand', 'data-k': 'stand-open', 'aria-label': 'Open your stand', onclick: function () { location.hash = '#/stand'; } }, icon('stand'), el('strong', null, 'Stand')),
       mine.map(function (p) { return key(p); }), lately.map(function (p) { return key(p, 'is-lately'); })));
   }
   function strips() { document.querySelectorAll('.iv-stand-slot').forEach(fill); }
@@ -355,7 +307,7 @@
   // or sound in the last 90 s), the Stand page itself not counted. Fourteen days are kept. No streak is drawn from it.
   var act = 0;
   addEventListener('pointerdown', function () { act = now(); }, true); addEventListener('keydown', function () { act = now(); }, true);
-  if (HOME) setInterval(function () {
+  setInterval(function () {
     if (document.hidden) return;
     var playing = false; try { var c = I.audio && I.audio.current && I.audio.current(); playing = !!(c && c.playing); } catch (e) { playing = false; }
     if (!playing && (now() - act > 90e3 || parse(location.hash).place === 'stand')) return;
@@ -441,12 +393,12 @@
       icon('pin'), el('strong', null, 'Pin ' + L.title), el('small', null, 'What you last had open'))) : null;
     return sec('pins', 'Pinned', S.pins.length ? H.button({ k: 'stand-edit', label: homeArrange ? 'Done' : 'Arrange', kind: 'is-quiet is-small', pressed: homeArrange, onClick: function () { homeArrange = !homeArrange; homeDraw(); } }) : el('small', null, S.pins.length + ' of ' + CAP),
       el('div', null, S.pins.length || add ? el('ul', { class: 'iv-st-keys iv-sth-pins' }, keys, add) : null,
-        S.pins.length ? null : el('p', { class: 'iv-st-note' }, 'Pin any page from Find (press / or Ctrl K): a pin keeps its key, instrument and level.')));
+        S.pins.length ? null : el('p', { class: 'iv-st-note' }, 'Open anything in the app, come back, and pin it here: a pin keeps its key, instrument and level.')));
   }
   function clips() {
     var c = ctxNow(), d = {};
     try { d = H.describeContext(c); } catch (e) { d = {}; }
-    var R = window.IntervalRhythm, P = R && R.on ? R.pulse : null;
+    var R = window.IntervalRhythm, P = R ? R.pulse : null;
     var clip = function (k, over, big, small, fn) { return el('button', { type: 'button', class: 'iv-st-key iv-sth-clip', 'data-k': 'stand-clip-' + k, onclick: fn }, el('span', { class: 'iv-kicker' }, over), el('strong', null, big), small ? el('small', null, small) : null); };
     return sec('clips', 'Clipped on', null, el('div', { class: 'iv-sth-clips' },
       clip('tuner', 'Tuner', (function () { try { return H.tuningOf(c).name; } catch (e) { return 'Tune up'; } })(), d.instrument || '', function () { window.IntervalTunerOpen && window.IntervalTunerOpen(); }),
@@ -476,9 +428,9 @@
     drawCard(false);
   }
   function home(host) { homeHost = host; homeArrange = false; noteEdit = false; homeDraw(); }
-  function refresh() { strips(); draw(); homeDraw(); }
+  function refresh() { strips(); homeDraw(); }
 
-  window.IVStand = { version: 2, home: home, fill: fill, pin: pin, unpin: unpin, pins: function () { return S.pins.slice(); }, here: here, open: function () { I.find.open(); },
+  window.IVStand = { version: 2, home: home, fill: fill, pin: pin, unpin: unpin, pins: function () { return S.pins.slice(); }, here: here, open: function () { location.hash = '#/stand'; },
     tagsFor: tagsFor, weight: weight, bump: function (t, by) { read(); bump(t, by); save(); }, rank: function () { return cards().then(rank); }, cards: cards,
     reset: function () { localStorage.removeItem(KEY); read(); current = null; shown = []; refresh(); } };
   strips();

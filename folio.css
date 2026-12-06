@@ -1,5 +1,5 @@
-/* Interval · folio v1 (5 Dec 2026): the look behind Settings › Look. Not built: edit it in place.
-   blocks/66-iv-folio-hook.js sets html[data-folio] and loads this file; nothing here reaches a page with the switch off.
+/* Interval · folio v1 (5 Dec 2026): the look, and since integrate-1 (6 Dec 2026) the only one. Not built: edit it in place.
+   blocks/66-iv-folio-hook.js sets html[data-folio] and loads this file on every page.
    Canon: dev/design/FOLIO.md. Papers and cloth: dev/render/folio_bake.py.txt -> paper/folio/. Faces: fonts/folio-*.woff2
    (SIL OFL 1.1, fonts/FOLIO-LICENSES.txt).
 
@@ -110,14 +110,7 @@ html[data-folio] .iv[data-theme=dark] .mk-sym .mk-ring:not(#cp):not(#cq):not(#cr
 html[data-folio] .iv .udf-board.ivl-lit .udf-n > .udf-n-shape:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){mask:url(#fo-grain)}
 /* by day a dark card's cut is a gap in the print: its wall toward the lamp is lit, the far one a step into shadow (fo-d-edge) */
 html[data-folio] .iv:not([data-theme=dark]) .udf-board.ivl-lit .udf-n:not(.is-dim):not(.k-ghost):not(.t-a):not(.t-ab) > .udf-n-shape:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){stroke:url(#fo-d-edge) #FDFBF6}
-/* fret markers v1 (R phase, 6 Dec 2026). Chris: "make the fret markers match the grid ink more closely and have them read
-   better, with realistic material". The inlays were their own lighter ink at 70 % (#5C5850 by day, #8C877D by night), a thin
-   film that the print's mottle turned grainy. Now they are the strings' ink at full density, printed as the grid is: one
-   ink, solid, its satin sheen and wandering edge from the lit layer's print. Side dots keep their own ink. */
-/* fret markers v3 (6 Dec 2026, r-12). The neck's inlays became broad discs (pc-uke-2); printed at fret markers v1's full density
-   they read as note cards, and as a light tint they read as a stain. Chris: "I'd like them smaller and the same ink as the
-   lines". On a Folio neck an inlay is the strings' ink at full density, printed by the lit layer as the grid is, at the
-   size the inlays were before pc-uke-2 (0.12 of the string spacing, 4 to 5.5 units: 5 here). Pegs and side dots keep theirs. */
+/* fret markers v3 (CHANGELOG, 6 Dec): an inlay is the strings' ink, solid, small (Chris: "smaller and the same ink as the lines") */
 html[data-folio] .iv .udf-board .udf-inlay:not(.is-side):not(.udf-peg):not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){fill:var(--udf-string);fill-opacity:1;r:5px}
 /* lit cards v1 (photoreal plan step 1): a card the lit layer draws (`fo-lit`, a solid card on a lit neck) keeps its SVG for
    taps and measuring, its paint hidden: filter, not opacity or fill-opacity, which the lit layer reads. Rings stay SVG. */

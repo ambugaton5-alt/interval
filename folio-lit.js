@@ -91,9 +91,7 @@ void main(){
   g /= max(length(g), 1e-4);
   n.xy += g * (1.0 - smoothstep(0.0, 0.9, -(sdp - hs * step(0.5, v_k.w)))) * 0.9;
   vec4 pp = texture2D(u_paper, uv);
-  // card stock v2: a card is coated stock, smoother than the sheet. Under the low night lamp its tooth rakes into grain
-  // (Chris, 6 Dec: "The marker material looks lower quality as it recedes into the light falloff"): by night it is a
-  // little over a third as deep, so a far card reads as the same smooth card in less light
+  // card stock v2 (CHANGELOG): coated stock, smoother than the sheet, so the low night lamp does not rake it into grain
   n.xy -= (pp.rg - 0.5) * mix(0.5, 0.18, u_night) * (1.0 - 0.6 * lab);
   n = normalize(n);
   vec2 pg = u_vp.xy + vec2(p.x, u_size.y - p.y);

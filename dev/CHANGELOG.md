@@ -15,8 +15,134 @@ The new fret markers don't look anything like realistic ink, and read too much l
   third of full cover. Start pegs and side dots keep their rules.
 - **Card stock v2** (`folio-lit.js` card pass). The night lamp is low (night shadows v3), so a card's tooth raked into
   grain on the far cards; card stock is coated and smoother than the sheet: by night its tooth is 0.18 deep (was 0.5).
-- Proof, on the build merged with pc-uke-2 and seated-1: `folio`, `edge_aa`, `smoke`, `budget_bytes`, `cascade_gate`,
-  `seated`; `marker_states`, `even_light` with Folio on; `lit_same` against main at 8a0f5ff, every hash equal.
+- Since integrate-1 Folio is the only look, so its files count on every first load: the comments added here were cut
+  to keep Jam under its ceiling (2,093,194 bytes, main 2,093,337), and `lit_same` now compares two Folio builds (it
+  differs where this entry changed the neck, as it should). Proof on the build merged with integrate-1: `folio`,
+  `edge_aa`, `smoke`, `budget_bytes`, `cascade_gate`, `seated`; `marker_states`, `even_light` with Folio on.
+
+## 6 Dec 2026 · integrate-1: one app, no previews (release `2026-12-06.integrate-1`)
+
+Chris: "Can we integrate all the confirmed branches into one now, without having the settings option to select them?"
+He chose all three preview switches, all four open branches, and to delete the old code (ADR-084); then "I've looked
+at and approved folio, stand, rhythm engine etc. Polish any issues and push".
+
+- **Merged**: `practice-3` (CAGED connections; its chord chart's decision renumbered ADR-085, since main had reached 080),
+  `strings-v2` (round two), `jam-head-2` (its playing chord's band now a crisp ring: the halo failed glow lint), and
+  `rhythm-slice-3` (its decisions renumbered ADR-081 and ADR-082).
+- **Slice 3's blind answers applied** (ADR-083): Funk held tighter with no Loose of its own, Latin on the next drummer,
+  Boom Bap as it was, comping left alone in Neo-Soul and Afrobeat. Its controls were answered with a side, so these are
+  leanings; `feel_map` and `comp_template` say so.
+- **Folio, the Stand as home and the rhythm engine are the only way the app works.** Settings › Look, Home and Rhythm
+  are gone; the hooks clear the old records and ignore the old addresses. Deleted with them: the band's random drift
+  and old swing path, the Stand inside Find (and its CSS), the drum view's four-bar limit and its other off branches,
+  Strum along's two-grid set, the studio's and partner's switch checks, the Folio checks in the lit layer. The score
+  and feel.json now come with the first tap (72 KB off the first paint).
+- **Weight**: the look's faces, papers, stylesheet and lighting (about 347 KB) are now on every first load. Ceilings
+  rise once to the measured sizes: Fretboard 2.357, Library 2.133, Jam 2.094 MB with main to pc-uke-1 merged (`budget_bytes`, ADR-084); the way
+  back is written there.
+- **Polish**: `quality`'s studio export check had failed since heavy guitar v3 (on `main` too): it compared the captured
+  and modelled amps by plain RMS, which counts the modelled amp's extra lows as 1.8 dB more; heavy v3 levelled the two
+  by K-weighted loudness (within 0.2 LK on its bench), and the check now does too (passes). The canon (FOLIO.md,
+  RHYTHM.md, STAND.md, NAVIGATION.md, README) describes one app; the Stand's empty-pins note no longer sends you to
+  Find; CAGED level 1 no longer says the map is "above".
+- Tests rewritten for one app: `folio` (always on, no Look, Fieldwork's controls gone), `stand_home` (a fresh device
+  opens on the Stand), `rhythm` (a fresh device has the chip; nothing of the engine before the first tap).
+
+## 6 Dec 2026 · Practice next v1, part 4: CAGED connections, and one chord chart for the Neck and Practice (release `2026-12-06.practice-3`)
+
+Chris: "It should be its own Exercise. Go with best practice or your own best judgement on the minor. Let's go
+minimalist with the click. Can you be sure to integrate refined, satisfying, aesthetically pleasing, visually legible,
+informative, pedagogical and seamlessly integrated diagrammatic functionality, inspired by the most popular caged
+diagrams and teaching methods?", then "If any improvements to the caged diagram system arise, carry them over to the
+neck diagram so everything is consistent." Plan: https://claude.ai/artifact/KSoddyzCoDMKPKmtdWy5CZ, phase 2.
+
+- **CAGED connections** is its own exercise under Scales & arpeggios (NAVIGATION.md, CAGED connections), six levels:
+  Five places, Roots, Grow the scale, The join, Name it anywhere, One area. `practice.js` (`Cag`, `LV.caged`); the
+  key's forms and boxes from the lenses (`caged` on the lens instance, `atCagedData`). Minor keys play the minor chord's
+  own five forms on the minor tonic, as the Neck's boxes do; One area's minor loop is i–VI–III–VII. The click is
+  minimal: One area's loop plays the grips once, then only the click.
+- **The diagrams** take the CAGED books' and teachers' conventions: the five shapes as tiles in their colours with
+  their letters above the neck (the Neck's own `--bx-*`), the root a red square and the shape's notes in its colour,
+  root to root joined by a dashed line (the octave shape), the neighbours' roots ringed, and the grip as an upright
+  chord chart beside a key in the Neck's own marks.
+- **One chord chart** (`atChart` in `atlas.js`, `chart` on the lens instance): nut or `Nfr`, x and o over the strings
+  (an open root's o in red, others in the shape's colour), string weights from low to high, the shape's colour on its
+  notes, what each string sounds (R 3 5, or notes) under it, mirrored for a left hand; a ring marks a door. Practice
+  draws its grips with it, and a join shows both grips with the shared note ringed on each.
+- **Carried to the Neck** (Grips): the same charts in a row under the neck, one for each shape in view, lowest first,
+  each one tap to hear; each grip's roots joined root to root; the key says so ("Root to root: an octave"). Practice's
+  key now uses the Neck's marks (`atLegend`), so a mark reads the same on both pages.
+- **Weight**: the lenses' two stylesheets ship without their comments and spare spaces (`lean_css` in
+  `dev/tools/lenses.py.txt`; `--readable` keeps them), about 6 KB, which pays for the chart and the hook with room to
+  spare: Fretboard 2,109,643 bytes against 2,111,000; no ceiling moved.
+- Tests: `practice_next` 4d (the five places in order, the chart's marks, Roots, the door on both grips, A minor, the
+  Neck's Grips row); `practice_home` (the row, six levels); `stand`.
+
+## 6 Dec 2026 · Jam: backing tracks you can search, the builder first; chord cards two lines, function in colour, lit by sound (release `2026-12-06.jam-head-2`)
+
+Chris, with two phone screenshots: "Improve the architecture, layout, appearance and navigation of the preset menu,
+include a search bar, and easy access to the custom track builder. Then refine the jam page including chord card
+compactness, colour, function, visual legibility, material realism and light interaction, and aesthetic appeal."
+
+**The backing tracks** (`16-module.js` `presets`, `trackTop`, `buildNew`; styles in `21-fw-set1.css`). Before: a genre
+menu scrolled out of sight above 80 two-column tiles; four loops all named "Rock loop"; the builder ("Start blank")
+and the track's own actions under the last tile; the list showed through above the sheet's head. Now, top to bottom:
+- **Build your own**: A loop, A song (verse and chorus), Edit this one; each opens the builder (Build) straight away;
+- **a search** always in view (name, genre, description, key, chords; every word must match) and **one row of genre
+  chips** with counts (All, Yours, Rock & prog … Loops) that stay under the sheet's head while the list scrolls; no
+  match says so and offers the builder, or every genre;
+- **one list in rows**, grouped by genre with small headings: name, then key · tempo, and the metre when it isn't
+  4/4; the loaded track has a vermilion dot and "Loaded"; your own tracks are a genre ("Your tracks", first); loops
+  are named by their chords in your key ("Em · C · G · D", "Rock loop · i – ♭VI – ♭III – ♭VII"), so no two read alike;
+- **this track's actions** last, under "This track: City Pop" (rename, duplicate, delete, export).
+Research behind it: a visible search at the top and immediate results (Material 3 search; LogRocket); filters as a
+row of chips that shows what is on (Baymard, eBay's filtering patterns); rows, not tiles, for a long list read by
+scanning.
+
+**The chord cards** (`58-iv-jam-v2.css`, inside Jam's weighted block, so no new `:not(#)`). Two lines, chord over
+numeral (and its function word where the card is wide enough); 112 px tall became about 70. The chord's mode, which
+was the third and fourth line on every card, is named once, under the neck, for the chord in hand (and stays in
+each card's label). Function is told three ways, so colour is never alone (WCAG 1.4.1): the word, a band of the
+function's colour on the card's leading edge, and the card's tint (chroma down 40%, so the row doesn't shout over the
+neck). Light means sound (MARKERS.md): the chord playing is lit from above in its function's colour, behind the ink,
+and its band glows; every card carries a faint sheen; a press sinks. Half-bar cards step the chord down a size.
+- **Function, corrected**: a dominant seventh on II, III, VI or VII is borrowed from the key it points to, so it is
+  tension (City Pop's III7 read "home"). A second, older tagger (`37-iv-paper-fn.js`) re-tagged every card on every
+  change to the page with a MutationObserver and the old rule; it is deleted, and `fnOf` is the one owner.
+- **The neck**: a note coming in the next chord that the neck didn't otherwise show was an empty ring (C and D before
+  D7 in Chris's screenshot); it now carries its name.
+- **The sheet's head** no longer lets the list show through above it.
+
+Paid for: about 7 KB of rules for classes no script draws any more (the old preset tiles and genre menu, the old
+menu rows, Jam's idea line and stage bar, an old tempo panel, beat and badge styles, shelf and path styles), the
+mode line's rules in five files; the cascade gate's ceiling down eighty (2,709 to 2,629); tokens unchanged.
+
+Proven: `jamhead` (eight new checks: the sheet's order, search, no match, a chip, Build your own opening the builder,
+two-line cards no taller than 76 px, III7 as tension and the band drawn, every coming-next ring named), and the
+overlapping suites (listed in the commit). Looked at: phone night and day with Folio, the list searched.
+Not yet: Chris's phone. On a phone the function word drops from cards narrower than about 104 px (band, tint and
+label keep it); if he wants the word always, the cards go three to a screen.
+
+## 5 Dec 2026 · Rhythm slice 3: the band in the drummer's pocket (branch `rhythm-slice-3`, behind the switch)
+
+The plan's steps 2 to 6; step 7 is Chris's ear (22 blind pairs, rendered by `dev/tools/listen_feel3.py.txt`).
+
+- **Comping measured** (`make_comp.py.txt`, ADR-081): GuitarSet's 180 comp takes through the relay (`guitarset`,
+  `annotation.zip`, SHA-256 checked). A stroke is a cluster of onsets (30 ms apart, 80 ms in all, two notes or more),
+  timed at its first string; each take's zero is its own strokes on the beat; 17 takes in another rhythm left out.
+  Picked: funk p01 (e +6.3, & -3.2, a +6.3 ms: the plan's "5 to 7 ms later on the e and a"), rock p01 (& +1.4),
+  bossa p02 (& -1.5: level, as the plan said), singer-songwriter p00 (& -2.9), jazz p03 (let -6.2 from the comping
+  curve). 2.3 KB in `feel.json` (now 25.6 KB).
+- **One pocket**: `bandFeel`'s bar gains `comp(step)`; the arranger adds it to guitar strokes and keys chords in a bar
+  whose drummer plays his template. With the switch off, nothing moves (`band_direct_arrange`: 169, 0 differences).
+- **The hats' loudness on its own dial** and **candidates for the sloppy three** (ADR-082): `loud` and `cap` on pick
+  lines, the `trial` block (Funk: drummer1; Boom Bap: drummer3; Bossa: drummer8; cap [0.05, 0.1]).
+- **Two loose ends**: Call and answer's jazz soloist swings on the curve with the engine on (0.62 of the beat at 120
+  bpm, 0.59 at 200, where it synced to 2:1); `listen_ab.py` waits for studio sound's sample sets.
+- Proven: `comp_template` (new: pocket against a fake template to the nanosecond, strings of a stroke together, the
+  cap at 60 ms, Tight moves nothing, the ear defaults, unmeasured styles unchanged, loudness at 0/50/100, the trial
+  cap, the partner), `feel_map`, `feel_template`, `groove_test`, `band_direct_arrange`, `partner_musicality`
+  (byte-identical scorecard), `partner_moments`. **Unheard**.
 
 ## 6 Dec 2026 · PC and ukulele pass, step 3: the seated screen (release `2026-12-06.pc-uke-2`)
 
@@ -97,6 +223,7 @@ step to the new chord (C to D, E to F, G to A); a card with nowhere to go still 
 on either side fade where they are (`morph` in `blocks/16-module.js`). Proof: `morph` gains "chord change over the
 scale" (cards travel mid-change and land within 600 ms); it fails on `practice-2` and passes here, with every other
 morph case and `marker_states`, `smoke`, `press`.
+
 ## 6 Dec 2026 · Soul's hats, tambourine and clean guitar; the string section on the fifth player's menu (release `2026-12-06.songs-1`)
 
 Chris on the clips: A (no strings) on the ballad, Motown and 6/8 soul, and "High hats and tambourine (?) a little too
@@ -114,6 +241,7 @@ soul bring it in. The partner's Strings no longer draws short bowings at random 
 and quicker to speak. Band loudness +0.3, +0.1, 0.0 LUFS; the section sits about 5 dB under the ballad's piano. Tests:
 strings (two new checks). Page +1,769 bytes, ceilings +2 KB (ADR-079). Page for Chris:
 https://claude.ai/artifact/KpWGKuqcdZU2eXJUsec7aD.
+
 ## 6 Dec 2026 · Night ambient v2 (Folio, release `2026-12-06.r-10`)
 
 Chris, on r-9: "Can we very slightly soften and brighten the night ambient light some more". By night the room is 0.25
@@ -127,6 +255,7 @@ check), `edge_aa`, `smoke`, `budget_bytes`; `marker_states`, `even_light` with F
 Strings-1 gave the string section four ways of bowing in one map; the partner (Call and answer) read every zone, so a
 line drew spiccato, pizzicato and tremolo recordings at random. It now plays the sustained ones, tuned, from where the
 bow has spoken, with a 30 ms attack (was 90). Its level is unchanged (-17.4 against -17.1 LUFS, partner_level).
+
 ## 6 Dec 2026 · Printed rim v1 and night shadows v3 (Folio, release `2026-12-06.r-9`)
 
 Chris, on r-7/r-8: "Let's aim for realism re: the ring, while keeping it as visually legible as possible ... The shadows
@@ -175,6 +304,7 @@ Both fixed (level holes per minute: today 4-6, round four 50-65, round five 0), 
 where the bow has spoken, the set 2 dB lower.
 Round five: B on every vote, "Organ sounds good", the held chord too loud and the stabs too quiet in Disco and the ground
 a touch loud; fixed, then released at Chris's word ("go ahead and push").
+
 ## 6 Dec 2026 · Photoreal step 2: bulb v1, the frosted bulb's pool by night (Folio, release `2026-12-06.r-8`)
 
 Chris picked the frosted bulb (C) from `dev/render/truth/bulb-2026-12-06/bulbs.webp`. First part: by night the paper round a
@@ -276,6 +406,7 @@ little too low in the mix for a few of them". The organ had eight voices: a held
 over it stole each other's notes (nine held at once in 6/8 Soul, Gospel 12/8 and Slow Blues), so the organ now has
 sixteen; its release is 12 ms again; the pedal's quiet levels came up (0.62-0.72 to 0.74-0.80) and the organs 1.5 dB.
 Measured after: the organ alone about 0.7 dB over today's, the band within 0.25 LUFS.
+
 ## 6 Dec 2026 · r-5: r-4 went out 67 bytes over Jam's first-load ceiling; fixed
 
 r-4 merged practice-1's lowered ceilings and was pushed although `budget_bytes` had failed in the run before it (the
@@ -304,6 +435,7 @@ the SVG, whose card paint is hidden by a filter (`fo-lit` in `folio.css`; the SV
 Proof: `folio`, `edge_aa`, `marker_states` and `press` (Folio on), `budget_bytes`, `smoke`, `store` pass; `IV_FOLIO=1` smoke,
 morph, even_light, depth_lint, first_view passed before the rings moved; `lit_same` against `main` at `cfedfff`, switch off, every hash equal.
 Not measured yet: R0's numbers for the lit cards; frame time on Chris's phone (the gate).
+
 ## 6 Dec 2026 · CI: the cheap checks only (records-only pushes run nothing)
 
 The free GitHub Actions allowance ran out (about 600 minutes in one day, every push running the 15-minute browser
@@ -349,6 +481,7 @@ Proof: `practice_next` and the fast tier (see the release's STATE row); routes c
 doc (Gmaj7 6:3 5:2 5:5 4:4 4:5; G7's F at 4:3; Gm7 a fret higher; the A shape at 5:10; Cmaj7 from 6:8). Unheard and
 unplayed by Chris: the acceptance session in the doc (fingering against sound, tempo by ear, the microphone with notes
 ringing, phone one-handed) is his.
+
 ## 6 Dec 2026 · Jam: the track is a bar you can see; the chords chip says whose chords; the chip keeps Jam's tempo (release `2026-12-06.jam-head-1`)
 
 Chris, on his phone: "I keep trying to change the track with the chord progression drop down, and it took me a while
@@ -481,6 +614,7 @@ a little too loud in the mix right now." Research and figures: `dev/project/rese
 - **Page**: +2,540 bytes; ceilings +3 KB once (ADR-067).
 - Proven: `bass_rigs` (new: the map for all 53 styles, the data's bounds, each rig's level, the tone moves, no NaN,
   DC or clipping), the fast tier. Bass-alone clips sent 5 Dec, each pair at -20 LUFS. **Unheard.**
+
 ## 5 Dec 2026 · R phase begun: a ground truth (R0), lit edges (R5), the display transforms side by side (R1)
 
 Chris shared "Interval — Folio realism phase plan" (R0 to R6) and said "Let's implement". Released as
@@ -568,6 +702,7 @@ honest turns up (nothing did); Natural the default for every style he approves; 
 - **Slice 2's mock:** `dev/design/mocks/drum_view.py.txt`: the box grid beside the staff on the real lit paper, day and
   night, stills and a recording. Nothing in the app changes.
 - Nothing here has been heard.
+
 ## 5 Dec 2026 · Folio: film light, and the lit layer at the screen's own pixels (film-1)
 
 Chris, on Jam by night with notes sounding: "They're not light up properly, they're too hazy looking, and slightly too
@@ -616,6 +751,7 @@ proposal and the mocks, and said "Yes to all of those". Built behind a switch, o
   play and not looking, Find, the desktop columns; fails on desk-2); `desktop` audits the Stand at 1366 and 1920;
   `stand`, `store`, `smoke`, `budget_bytes`, `cascade_gate`, `nav_grammar`, `first_view`, `terms`, `folio`;
   `lit_same` against main.
+
 ## 5 Dec 2026 · Trust 2, A1: Practice tells the truth (release `2026-12-05.trust-2`)
 
 The adversarial audit of 5 Dec (roadmap F-057 to F-060, F-067, F-047's words; ADR-056, ADR-057). Chris, 5 Dec: "Yes
@@ -774,6 +910,7 @@ Chris, 5 Dec: the "Interval Rhythm Engine" plan, "seamlessly, cohesively, and co
   density and syncopation. New test `drums_depth`.
 - Proven: `groove_test`, `rhythm` (new, fast tier), `store`, `band_direct_arrange` (169 progressions, no change with
   the switch off). Unheard and unseen on a device.
+
 ## 5 Dec 2026 · The hand v1: how the band's guitarist plays a strummed stroke (branch `hand-v1`, not yet released)
 
 Chris, 5 Dec: real strum recordings were "a huge improvement in every respect", but he chose "system cohesiveness
@@ -853,6 +990,7 @@ Decisions ADR-046 and ADR-047.
   heavy lesson waits for the high-gain hand; the chord-shape roll in `Rr` (`blocks/16-module.js`) is as it was. The interface tests of the fast tier were not
   finished in the session's sandbox (they time out there). Engine items from the research record: a slower release for a string let go, neighbouring-fret
   takes, a real unpitched stroke. **Unheard** in the app; Chris has clips from this build.
+
 ## 5 Dec 2026 · Folio v2 step 3, first part: the canon's light, honed so a sounding card reads
 
 Chris's first complaint, with a number on it: by day a sounding chord tone was the same black card with a thin lit
@@ -1557,6 +1695,7 @@ block (0 failures; 161 progressions, 209 grooves, 61 presets), the four partner 
 `jam_test.mjs` stops at its `.ivst-add` step on this build and on heavy library v1 alike in this checkout. The slow
 tier was not run. A first build of band text threw on the first tap (`LIB` is not in the bridge's scope); the page
 check caught it before publishing. Nobody has listened to any of it.
+
 ## 1 Dec 2026 · Real phrases v1: Call and answer's partner plays recorded solos, recombined to fit the tune
 
 Built on band polish v1 (1796178201-1903), merged over heavy library v1 (1796184166-6a6a) and practice fixes v1
@@ -1796,6 +1935,7 @@ locally on the merged tree: reading_tools, practice_chords, practice_home, stand
 nav_grammar, leave_release, desktop, depth_lint, tokens_gate, cascade_gate, budget_bytes. Not proven here: anything by
 ear on a phone, and the recorded-audio tests (quality, studio_mix, kits_level, rooms_level, lead_takes, band_polish),
 which need the instrument files this copy doesn't hold; nothing they measure changed.
+
 ## 1 Dec 2026 · Stand v1 and index tabs v1: pins from anywhere, a fact card that follows what you use, tabs you can see
 
 Built on band polish v1 (1796178201-1903), merged three ways from 1796175858-da67. Session "Practice page UI audit".
@@ -2111,6 +2251,7 @@ last week is a default nobody chose.
   - smoke, first_view, nav_grammar, budget_bytes, tokens_gate, cascade_gate, studio_mix and desktop pass.
   - `quality`'s Settings section passes. Its recording checks stop on files this checkout doesn't have (the electric
     sets), and this pass doesn't touch sound.
+
 ## 1 Dec 2026 · Quality v3: the studio electric, the partner on the studio guitars, a WAV through the real amps, a finer room, sympathetic strings
 
 Built on app audit v2 (1796155182-ea65; written on quality v2 and merged when the "Whole-app audit" session published:
@@ -2398,6 +2539,7 @@ canvases, the three dials, High applying live, Deep never keeping a worse turn t
 deeper sample sets (more dynamics, round robins, lossless) need downloads this workspace cannot make; a WAV export
 through the captures, sympathetic string resonance and a denser room change the mix's character and want Chris's ear
 first.
+
 ## 1 Dec 2026 · Neck first v5: the Fretboard Explorer audit, carried out
 
 Built on 1796137395-d4e3. Session "Fretboard Explorer audit". Chris: "Can you do a heavily research full audit of
@@ -3968,6 +4110,7 @@ before cut paper (the slide rule, Practice's drill internals, the beat meter) an
   identical. Before/after screens checked at 384 px, day and night.
 - Git: this session could not fetch `dev/interval.git.bundle.b64.txt` (6.8 MB, over what its artifact reader returns in
   one piece), so the bundle is not refreshed; the next session's "sync" commit (README rule 2) picks these files up.
+
 ## 29 Nov 2026 · Barre lamps, Shapes lies tab-wise, Call and answer v5
 
 Built on live version 1796009289-d781 (the synth engine publish). Session "Barre + Shapes + Call and answer". Sources
@@ -5308,8 +5451,6 @@ Built on live version 1795905664-9122 (after the drum machine). One patch, `95_l
   drum machine, band playing), `smoke.py` PASS, `drums_test.mjs` 30/30 and `jam_test.mjs` 10/10 on this build, and `tools/render.mjs` + `analyze.py` (every preset and style rendered through the engine
   before and after). Not listened to; drums in the offline renders are the engine's synthesized kits (the
   recorded kits are over the 4 MiB the workspace could fetch).
-
-
 
 ## 28 Nov 2026 · Drum machine, and Jam on two lines
 

@@ -34,7 +34,7 @@ window.IVPR3 = function (h) {
   const emit = (d) => { try { dispatchEvent(new CustomEvent('iv-practice-result', { detail: d })); } catch (e) {} };
   // practice next v1: the rules for Hear both, your own set and Arpeggios arrive with this file, not with the page
   // (the page's first load is held to a ceiling per place: dev/tests/budget_bytes)
-  if (!document.getElementById('iv-pr3-css')) { const st = document.createElement('style'); st.id = 'iv-pr3-css'; st.textContent = '.iv .iv-x3-both { display: grid; gap: 8px; margin: 10px 0 0; padding: 12px 14px; border-left: 3px solid var(--iv-ink); background: var(--iv-surface); border-radius: 0 10px 10px 0; } .iv .iv-x3-both .iv-note { margin: 0; } .iv .iv-x3-both .iv-row { gap: 8px; flex-wrap: wrap; } .iv .iv-x3-setrow { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; } .iv .iv-x3-setpick { display: grid; gap: 10px; margin: 10px 0 0; padding: 12px 14px; border: 1px solid var(--iv-line); border-radius: 12px; background: var(--iv-surface); } .iv .iv-x3-setpick .iv-note { margin: 0; } .iv .iv-x3-chips { display: flex; flex-wrap: wrap; gap: 6px; } .iv .iv-x3-setpick .iv-row { gap: 8px; flex-wrap: wrap; } .iv .iv-x3-arp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; } .iv .iv-x3-arp > * { min-width: 0; } .iv .iv-x3-arpbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .iv .iv-x3-arpbar > :last-child { margin-left: auto; min-width: 7.5em; } .iv .iv-x3-tempo { display: inline-flex; align-items: center; gap: 2px; } .iv .iv-x3-tempo .iv-num { min-width: 2.2em; text-align: center; font-size: var(--iv-t-l); } .iv .iv-x3-tempo small { color: var(--iv-ink-3); margin-right: 4px; } .iv .iv-x3-arpset { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 14px; padding: 12px 14px; border: 1px solid var(--iv-line); border-radius: 12px; background: var(--iv-surface); } .iv .iv-x3-arpset .iv-kicker { margin: 0; } @media (max-width: 559px) { .iv .iv-x3-arpset { grid-template-columns: minmax(0, 1fr); gap: 6px; } .iv .iv-x3-arpset .iv-x3-chips, .iv .iv-x3-arpset .iv-seg { margin-bottom: 6px; } } .iv .iv-x3-arp .iv-pr-prompt { margin: 0; }'; document.head.appendChild(st); }
+  if (!document.getElementById('iv-pr3-css')) { const st = document.createElement('style'); st.id = 'iv-pr3-css'; st.textContent = '.iv .iv-x3-both { display: grid; gap: 8px; margin: 10px 0 0; padding: 12px 14px; border-left: 3px solid var(--iv-ink); background: var(--iv-surface); border-radius: 0 10px 10px 0; } .iv .iv-x3-both .iv-note { margin: 0; } .iv .iv-x3-both .iv-row { gap: 8px; flex-wrap: wrap; } .iv .iv-x3-setrow { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; } .iv .iv-x3-setpick { display: grid; gap: 10px; margin: 10px 0 0; padding: 12px 14px; border: 1px solid var(--iv-line); border-radius: 12px; background: var(--iv-surface); } .iv .iv-x3-setpick .iv-note { margin: 0; } .iv .iv-x3-chips { display: flex; flex-wrap: wrap; gap: 6px; } .iv .iv-x3-setpick .iv-row { gap: 8px; flex-wrap: wrap; } .iv .iv-x3-arp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; } .iv .iv-x3-arp > * { min-width: 0; } .iv .iv-x3-arpbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .iv .iv-x3-arpbar > :last-child { margin-left: auto; min-width: 7.5em; } .iv .iv-x3-tempo { display: inline-flex; align-items: center; gap: 2px; } .iv .iv-x3-tempo .iv-num { min-width: 2.2em; text-align: center; font-size: var(--iv-t-l); } .iv .iv-x3-tempo small { color: var(--iv-ink-3); margin-right: 4px; } .iv .iv-x3-arpset { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 14px; padding: 12px 14px; border: 1px solid var(--iv-line); border-radius: 12px; background: var(--iv-surface); } .iv .iv-x3-arpset .iv-kicker { margin: 0; } @media (max-width: 559px) { .iv .iv-x3-arpset { grid-template-columns: minmax(0, 1fr); gap: 6px; } .iv .iv-x3-arpset .iv-x3-chips, .iv .iv-x3-arpset .iv-seg { margin-bottom: 6px; } } .iv .iv-x3-arp .iv-pr-prompt { margin: 0; } .iv .iv-x3-cagkey { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; color: var(--iv-ink-2); } .iv .iv-x3-cagkey .iv-seg { margin-left: auto; } .iv .iv-x3-cagfoot { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 18px; } .iv .iv-x3-cagfoot .iv-at-key { flex-direction: column; gap: 7px; padding-top: 14px; } .iv .iv-x3-cagcard { flex: none; display: flex; gap: 14px; } .iv .iv-x3-cagcard[hidden] { display: none; } .iv .iv-x3-cagkeys .iv-btn b { font-size: var(--iv-t-l); margin-right: 2px; } .iv .iv-x3-cagkeys .iv-btn { border-bottom: 3px solid var(--bx-x, var(--iv-line)); } .iv .iv-x3-cag-C { --bx-x: var(--bx-C); } .iv .iv-x3-cag-A { --bx-x: var(--bx-A); } .iv .iv-x3-cag-G { --bx-x: var(--bx-G); } .iv .iv-x3-cag-E { --bx-x: var(--bx-E); } .iv .iv-x3-cag-D { --bx-x: var(--bx-D); } '; document.head.appendChild(st); }
 
   // ==================================================================================================== the record
   // interval.practice.v3 = { x: { [exercise]: { lv, at, L: { [level]: { n, last: [got, of], best, at } } } },
@@ -42,9 +42,9 @@ window.IVPR3 = function (h) {
   // The shell's home reads the same key for its status lines (PX3 in 16-module.js), so keep the shape.
   const KEY = 'interval.practice.v3';
   let mem = (() => { try { const m = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; m.x = m.x || {}; m.listen = m.listen || {}; return m; } catch (e) { return { x: {}, listen: {} }; } })();
-  // rhythm engine v1 (Chris, 5 Dec: microphone feedback "On" by default in play-along drills): with the engine on, an
+  // rhythm engine v1 (Chris, 5 Dec: microphone feedback "On" by default in play-along drills): an
   // exercise that can hear you starts listening unless this device has chosen Tap. The browser still asks first.
-  try { if (window.IntervalRhythm && window.IntervalRhythm.on && mem.listen.on == null) mem.listen.on = true; } catch (e) {}
+  if (mem.listen.on == null) mem.listen.on = true;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
   // practice next v1, phase 1: Scale shapes gained Play along as level 1, so a record kept before it moves up one
   // (once: mem.v 2). Today's plan for the day moves with it.
@@ -79,7 +79,7 @@ window.IVPR3 = function (h) {
   // Three blocks a day: one for the hands and neck, one for the ears or time, one that ends on music. Each block
   // is one round of an exercise at its suggested level. Due first (not played for a while, or last time went badly),
   // then whatever has been played least.
-  const TODAY_A = ['find-note', 'build', 'shapes', 'arpeggios', 'changes', 'triads'];   // practice next v1: From memory retired
+  const TODAY_A = ['find-note', 'build', 'shapes', 'arpeggios', 'caged', 'changes', 'triads'];   // practice next v1: From memory retired
   const TODAY_B = ['hear-degree', 'hear-interval', 'hear-chords', 'play-back', 'strum', 'keep-time', 'hear-rhythm'];
   const TODAY_C = ['land', 'call-answer'];
   const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -262,6 +262,15 @@ window.IVPR3 = function (h) {
       { d: 'Chord names only: each grip from memory.', tri: 'memory', ear: true },
       { d: 'A loop you haven’t played, on the same strings, names only.', tri: 'loop', ear: true },
       { d: 'The first loop on the next strings down, names only. The B string moves every shape.', tri: 'strings', ear: true },
+    ],
+    // practice next v1, phase 2 (6 Dec 2026): CAGED connections (Cag)
+    caged: [
+      { d: 'The key’s chord in all five shapes, up the neck in order. Strum each, then pick it low to high. The map on the neck shows where you are.', cag: 'map', ear: true, ans: ['You judge', 'Listen'] },
+      { d: 'Only the roots are lit. Name the shape that hangs on them.', cag: 'roots' },
+      { d: 'In one shape: the grip, then its chord tones, then the pentatonic, then the whole scale, each with the click.', cag: 'grow' },
+      { d: 'Two neighbouring shapes. Tap a note they share: the door between them.', cag: 'join' },
+      { d: 'Any chord, any key: a grip appears. Name its shape.', cag: 'name' },
+      { d: 'A four-chord loop without leaving four frets: name the shape for each chord, then play the loop with the click.', cag: 'area' },
     ],
     changes: [
       { d: 'Fret the first chord and pick it one string at a time. Every string should ring as its note.', px: 'play.changes', q: { mode: 'grip' }, ear: true },
@@ -508,6 +517,7 @@ window.IVPR3 = function (h) {
     if (sp.arp) return Arp.start(stage);
     if (sp.tri) return Tri.start(stage);
     if (sp.al) return Along.start(stage);
+    if (sp.cag) return Cag.start(stage);
     if (sp.px) {
       opening();
       place.pxOn || (place.pxBoot && place.pxBoot());
@@ -2114,6 +2124,308 @@ window.IVPR3 = function (h) {
     return { start, stop, test: { state: () => G, seq } };
   })();
 
+  // ==================================================================================================== CAGED connections
+  // practice next v1, phase 2 (6 Dec 2026; plan: https://claude.ai/artifact/KSoddyzCoDMKPKmtdWy5CZ). The key's chord in
+  // its five CAGED shapes, the scale grown out of each, and moving between them. The diagrams speak the Neck's language
+  // (lenses atStyle: --bx-C ... --bx-D): every shape keeps one colour everywhere, as a tile across the neck, a letter
+  // chip above it and the colour of its chord tones; the root is the red square; pentatonic notes are open rings and
+  // the scale's colour notes hexagons, as on the Neck. A map of all five sits over every level (the classic CAGED chart),
+  // the shape in hand strong, its neighbours faint, so the player always sees where on the neck they are. The grip
+  // itself is a vertical chord chart beside it (Chris's rule: horizontal neck, vertical chord charts). Minor keys use the
+  // minor chord's own five forms on the minor tonic, like the Neck's boxes. Backing is the click alone (Chris, 6 Dec).
+  const Cag = (() => {
+    const ORDER = ['C', 'A', 'G', 'E', 'D'];
+    let K = null;
+    const hearing = () => mem.listen.on && Listen.state === 'live';
+    const prefs = () => (mem.caged = Object.assign({ labels: 'degrees', bpm: 72 }, mem.caged || {}));
+    const midiOf = (I, p) => I.midiAt(p.s, p.f);
+    function start(stage) {
+      K = { stage, tk: (K ? K.tk : 0) + 1, kind: spec().cag, i: 0, res: [], state: 'load', msg: '' };
+      S.run = { stop };
+      S.onNote = (e) => heard(e.midi);
+      be(stage, l('p', { class: 'iv-note iv-pr-wait', role: 'status' }, 'Opening…'));
+      ivLens((i) => { if (K && K.stage === stage) { K.lens = i; load(); } }, () => be(stage, l('p', { class: 'iv-note' }, 'The shapes didn’t load. Check the connection and try again.')));
+    }
+    function load() {
+      try { K.D = K.lens.caged(api, {}); } catch (e) { console.warn('CAGED connections', e); K.D = null; }
+      if (!K.D || K.D.home.length < 5) { be(K.stage, l('p', { class: 'iv-note' }, 'CAGED shapes are worked out for six-string guitar in standard tuning. Switch instrument or tuning in the key panel.'), l('div', { class: 'iv-row' }, W({ k: 'x3-ctx', label: 'Change key or instrument', kind: 'is-quiet', onClick: () => api.openContext() }))); return; }
+      K.I = Ut(api.context.get());
+      K.forms = K.D.home.filter((f) => f.frame.to <= 15);
+      K.qs = plan(K.kind);
+      K.i = 0; K.res = []; K.state = 'ready'; K.answer = null; K.layer = 0;
+      draw();
+    }
+    const rnd0 = rnd(Date.now());
+    function plan(kind) {
+      const F5 = K.forms.slice(0, 6), D = K.D;
+      if (kind === 'map') return F5.map((f) => ({ f }));
+      if (kind === 'roots') return shuffle(rnd0, K.forms.concat(K.forms)).slice(0, 8).map((f) => ({ f, ask: 'which' }));
+      if (kind === 'grow') { const f = F5.find((x) => x.form === (mem.caged && mem.caged.grow) ) || F5.find((x) => x.form === 'E') || F5[0]; return [0, 1, 2, 3].map((layer) => ({ f, layer })); }
+      if (kind === 'join') { const o = []; for (let k = 0; k + 1 < F5.length && o.length < 5; k++) { const a = F5[k], b = F5[k + 1], sh = shared(a, b); if (sh.length) o.push({ f: a, g: b, shared: sh, ask: 'tap' }); } return o; }
+      if (kind === 'name') {
+        const o = [];
+        for (let t = 0; o.length < 8 && t < 80; t++) {
+          const root = Math.floor(rnd0() * 12), q = rnd0() < 0.6 ? 'maj' : 'min', fs = D.forms(root, q).filter((f) => f.frame.to <= 14);
+          if (!fs.length) continue;
+          const f = pick(rnd0, fs);
+          if (o.some((x) => x.f.form === f.form && x.root === root)) continue;
+          o.push({ f, root, q, ask: 'which' });
+        }
+        return o;
+      }
+      if (kind === 'area') {
+        const tp = D.tonicPc, prog = D.minor ? [[0, 'min'], [8, 'maj'], [3, 'maj'], [10, 'maj']] : [[0, 'maj'], [9, 'min'], [5, 'maj'], [7, 'maj']];
+        // the four frets where every chord of the loop has a shape: nearest fret 5, then any
+        for (const lo of [5, 4, 6, 3, 7, 2, 8, 1, 9]) {
+          const pickF = prog.map(([iv, q]) => { const fs = D.forms(mod(tp + iv, 12), q).filter((f) => f.frame.from >= lo && f.frame.to <= lo + 3); return fs[0] ? Object.assign({}, fs[0], { root: mod(tp + iv, 12), q }) : null; });
+          if (pickF.every(Boolean)) return pickF.map((f) => ({ f, root: f.root, q: f.q, area: [lo, lo + 3], ask: 'which' })).concat([{ loop: pickF, area: [lo, lo + 3] }]);
+        }
+        return [];
+      }
+      return [];
+    }
+    function shared(a, b) { const ids = new Set(b.positions.map((p) => `${p.s}:${p.f}`)); return a.positions.filter((p) => ids.has(`${p.s}:${p.f}`)); }
+    function stop() { if (!K) return; K.tk++; try { api.audio.stopAll(); } catch (e) {} K.playing = false; }
+    // ---------------------------------------------------------------- sound: strum the grip, then pick it low to high
+    function hear(f, { pickAfter = true, then = null } = {}) {
+      const ns = f.positions.slice().sort((a, b) => a.midi - b.midi), tk = ++K.tk, ev = [];
+      ns.forEach((n, j) => ev.push({ midi: n.midi, str: n.s, at: j * 0.02, len: 2.2, vel: 0.62 }));
+      if (pickAfter) ns.forEach((n, j) => ev.push({ midi: n.midi, str: n.s, at: 2.5 + j * 0.5, len: 0.5, vel: 0.6 }));
+      try { api.audio.playScore(ev, { tempo: prefs().bpm, owner: 'Practice', label: 'CAGED', onDone: () => { if (K && K.tk === tk && then) then(); } }); } catch (e) {}
+    }
+    function playLayer(f, box, layer) {
+      const tk = ++K.tk, P = prefs(), ev = [], notes = layerNotes(f, box, layer).slice().sort((a, b) => a.midi - b.midi);
+      for (let b = 0; b < 4; b++) ev.push({ drum: b ? 'click' : 'accent', at: b, vel: 0.75 });
+      let t = 4;
+      if (layer === 0) { for (let b = 0; b < 4; b++) { ev.push({ drum: b ? 'click' : 'accent', at: t + b, vel: 0.5 }); f.positions.forEach((n, j) => ev.push({ midi: n.midi, str: n.s, at: t + b + j * 0.012, len: 0.9, vel: b ? 0.4 : 0.6 })); } t += 4; }
+      else { const seq = notes.concat(notes.slice(0, -1).reverse()); const beats = Math.ceil(seq.length / 2 / 4) * 4; for (let b = 0; b < beats; b++) ev.push({ drum: b % 4 ? 'click' : 'accent', at: t + b, vel: 0.5 }); seq.forEach((n, j) => ev.push({ midi: n.midi, str: n.s, at: t + j * 0.5, len: 0.45, vel: 0.5 })); t += beats; }
+      K.playing = true; draw();
+      try { api.audio.playScore(ev, { tempo: P.bpm, owner: 'Practice', label: 'CAGED', onDone: () => { if (K && K.tk === tk) { K.playing = false; draw(); } } }); } catch (e) { K.playing = false; }
+    }
+    function playLoop(forms) {
+      const tk = ++K.tk, ev = [];
+      for (let b = 0; b < 4; b++) ev.push({ drum: b ? 'click' : 'accent', at: b, vel: 0.75 });
+      // twice round: the grips heard on beat 1 the first time, then the click alone: your turn
+      for (let r = 0; r < 2; r++) forms.forEach((f, k) => { const t = 4 + (r * forms.length + k) * 4; for (let b = 0; b < 4; b++) ev.push({ drum: b ? 'click' : 'accent', at: t + b, vel: 0.55 }); if (!r) f.positions.forEach((n, j) => ev.push({ midi: n.midi, str: n.s, at: t + j * 0.012, len: 3.5, vel: 0.55 })); ev.push({ at: t, cue: k }); });
+      K.playing = true; draw();
+      try { api.audio.playScore(ev, { tempo: prefs().bpm, owner: 'Practice', label: 'CAGED', onStep: (e) => { if (K && K.tk === tk && e.cue != null) { K.loopAt = e.cue; board(); } }, onDone: () => { if (K && K.tk === tk) { K.playing = false; K.loopAt = null; K.state = 'verdict'; draw(); } } }); } catch (e) { K.playing = false; }
+    }
+    // ---------------------------------------------------------------- answers
+    function answer(form) {
+      const Q = K.qs[K.i]; if (!Q || K.answer) return;
+      const ok = form === Q.f.form;
+      K.answer = { ok, form }; K.res[K.i] = { ok };
+      const who = Q.root != null ? `${K.D.name(Q.root + 60)}${Q.q === 'min' ? 'm' : ''}` : K.D.chord;
+      K.msg = `${ok ? 'Yes' : 'Not quite'}: ${who} in the ${Q.f.form} shape${Q.area ? `, inside frets ${Q.area[0]} to ${Q.area[1]}` : ''}.${ok ? '' : ` ${hintFor(Q.f)}`}`;
+      feel(ok ? 'snap' : 'miss', 0.4);
+      hear(Q.f, { pickAfter: false });
+      draw();
+    }
+    // the tell of each shape, the way teachers name it: where its root sits and what wraps it
+    function hintFor(f) {
+      const roots = f.positions.filter((p) => p.role === 'R').map((p) => K.I.strings - p.s);
+      return { C: `The C shape's roots are on strings ${roots.join(' and ')}, the higher one a fret or two back toward the nut.`, A: `The A shape's roots are on strings ${roots.join(' and ')}, the higher one two frets up: the barre A.`,
+        G: `The G shape has roots on both E strings and string 3, with the 3rd under the low root on string 5.`, E: `The E shape is the barre E: roots on both E strings and string 4, two frets up.`,
+        D: `The D shape's root sits on string 4 with its octave on string 2, three frets up: the small triangle.` }[f.form] || '';
+    }
+    function tap(s, f) {
+      const p = { s, f }, m = K.I.midiAt(s, f);
+      try { api.audio.audition(m); } catch (e) {}
+      const Q = K.qs[K.i];
+      if (!Q || Q.ask !== 'tap' || K.answer) return;
+      const ok = Q.shared.some((x) => x.s === s && x.f === f);
+      if (!ok) { K.miss = p; K.msg = `That’s ${K.D.name(m)}, not a note the two shapes share.`; feel('miss', 0.3); draw(); setTimeout(() => { if (K) { K.miss = null; draw(); } }, 700); K.res[K.i] = { ok: false }; return; }
+      K.answer = { ok: !K.res[K.i] || K.res[K.i].ok !== false }; K.res[K.i] = { ok: K.answer.ok };
+      K.msg = `${K.answer.ok ? 'Yes' : 'There it is'}: the ${Q.f.form} and ${Q.g.form} shapes share ${Q.shared.map((x) => `${K.D.name(x.midi)} (string ${K.I.strings - x.s}, fret ${x.f})`).join(' and ')}. That’s the door between them.`;
+      feel('snap', 0.5);
+      hear(Q.f, { pickAfter: false, then: () => hear(Q.g, { pickAfter: false }) });
+      draw();
+    }
+    // Five places: with Listen, the grip picked low to high is heard in order
+    function heard(midi) {
+      const Q = K && K.qs && K.qs[K.i];
+      if (!Q || K.kind !== 'map' || K.state !== 'listen') return;
+      const ns = Q.f.positions.slice().sort((a, b) => a.midi - b.midi), want = ns[K.k];
+      if (want && (want.midi === midi || Math.abs(want.midi - midi) === 12)) { K.k++; K.hit.add(`${want.s}:${want.f}`); if (K.k >= ns.length) { K.res[K.i] = { ok: K.wrong === 0 }; K.state = 'ready'; K.answer = { ok: K.wrong === 0 }; K.msg = K.wrong ? `Every note, with ${words(K.wrong)} stray on the way.` : 'Every note in order.'; feel('snap', 0.5); } }
+      else if (want && midi >= ns[0].midi - 13 && midi <= ns[ns.length - 1].midi + 13) { K.wrong++; K.msg = `That’s ${K.D.name(midi)}.`; }
+      draw();
+    }
+    function verdict(ok) { K.res[K.i] = { ok }; K.answer = { ok }; next(); }
+    function next() {
+      K.i++; K.answer = null; K.msg = ''; K.hit = new Set(); K.k = 0; K.wrong = 0; K.state = 'ready'; stop();
+      if (K.i >= K.qs.length) return finish();
+      const Q = K.qs[K.i];
+      if (K.kind === 'map') hear(Q.f);
+      draw();
+    }
+    function finish() {
+      K.state = 'done';
+      const graded = K.qs.filter((q) => !q.loop), got = graded.filter((q, i) => K.res[K.qs.indexOf(q)] && K.res[K.qs.indexOf(q)].ok).length;
+      K.score = [got, graded.length];
+      record(S.id, S.lv, got, graded.length); emit({ engine: 'qc', id: S.id, level: S.lv, got, of: graded.length });
+      draw();
+    }
+    // ---------------------------------------------------------------- the diagrams
+    function layerNotes(f, box, layer) {
+      if (layer === 0 || !box) return f.positions;
+      const want = layer === 1 ? ['root', 'croot', 'chord'] : layer === 2 ? ['root', 'croot', 'chord', 'penta'] : ['root', 'croot', 'chord', 'penta', 'scale'];
+      return box.notes.filter((n) => want.includes(K.D.role(n.midi)));
+    }
+    const boxFor = (f) => K.D.boxes.filter((b) => b.fam === f.form).sort((a, b) => Math.abs(a.from - f.frame.from) - Math.abs(b.from - f.frame.from))[0] || null;
+    const degOf = (n, f) => n.role || ((d) => (d ? d.label : ''))(K.D.deg(n.midi));
+    function tok(n, form, o = {}) {
+      const role = n.role ? (n.role === 'R' ? 'root' : 'chord') : K.D.role(n.midi), lab = prefs().labels === 'notes' ? K.D.name(n.midi) : degOf(n, form);
+      const t = { id: `${n.s}:${n.f}`, s: n.s, f: n.f, kind: role === 'root' || role === 'croot' || n.role === 'R' ? 'tonic' : 'note', label: o.blank ? '' : lab };
+      if (t.kind !== 'tonic') { if (role === 'penta') t.tone = 'pn'; else if (role === 'scale') t.shape = 'hex'; if (form) t.cls = `is-bx bx1-${form}${role === 'penta' ? ' t-pn' : ''}`; }
+      return Object.assign(t, o.extra || {});
+    }
+    // the map over every level: all five shapes as tiles in their colours, letters above, the one in hand strong
+    function mapLayer(hot, o = {}) {
+      const regions = [], ribbons = [];
+      K.forms.forEach((f, k) => {
+        if (o.hide) return;
+        const tone = hot == null ? `tile-${f.form}` : f === hot || (Array.isArray(hot) && hot.includes(f)) ? `tilef-${f.form}` : `tiled-${f.form}`;
+        regions.push({ id: `cg${k}`, from: f.frame.from, to: f.frame.to, s: 0, s2: K.I.strings - 1, tone, flush: true });
+        ribbons.push({ id: `cr${k}`, from: f.frame.from, to: f.frame.to, label: f.form, title: `${f.form} shape, frets ${f.frame.from} to ${f.frame.to}`, tone: `bx-${f.form}`, active: f === hot || (Array.isArray(hot) && hot.includes(f)), row: k % 2, chip: true });
+      });
+      return { regions, ribbons };
+    }
+    function scene(view, notes, extra = {}) {
+      const I = K.I, ctx = api.context.get();
+      return Object.assign({ label: 'CAGED', inst: { strings: I.strings, tuning: I.tuning, frets: Math.min(I.frets, Math.max(view.to, 15)), capo: I.capo }, neck: view, orientation: 'h', leftHanded: ctx.hand === 'left', fretNumbers: 'physical', stringNames: I.openSpellings.map((p) => F(p)),
+        notes, regions: [], links: [], steps: [], ribbons: [], badges: [], marks: K.miss ? [{ id: `m${K.miss.s}:${K.miss.f}`, s: K.miss.s, f: K.miss.f, kind: 'miss' }] : [], annotations: [], rail: null, isolate: null, activeString: null,
+        describe: (s, f) => `String ${I.strings - s}, ${f ? `fret ${f}` : 'open'}` }, extra);
+    }
+    // the root's octave shape: a dashed line between the roots of one grip (the pattern teachers draw first)
+    const octaves = (f) => { const rs = f.positions.filter((p) => p.role === 'R').sort((a, b) => a.midi - b.midi), o = []; for (let k = 0; k + 1 < rs.length; k++) if (rs[k + 1].midi - rs[k].midi === 12) o.push({ id: `o${k}`, kind: 'octave', points: [{ s: rs[k].s, f: rs[k].f }, { s: rs[k + 1].s, f: rs[k + 1].f }] }); return o; };
+    function board() {
+      if (!K || !K.host || !K.host.isConnected) return;
+      const Q = K.qs[Math.min(K.i, K.qs.length - 1)] || {}, A = K.answer, full = { from: 0, to: 15 };
+      let notes = [], view = full, ex = {};
+      const k = K.kind;
+      if (k === 'map') {
+        const f = Q.f, M = mapLayer(f);
+        notes = f.positions.map((n) => tok(n, f.form, { extra: K.hit && K.hit.size && !K.hit.has(`${n.s}:${n.f}`) && K.state === 'listen' ? { ring: undefined } : {} }));
+        // the neighbours' roots stay on the map, small, in their own colours: where the next grip hangs
+        K.forms.filter((g) => g !== f).forEach((g) => g.positions.filter((p) => p.role === 'R').forEach((p) => { if (!notes.some((x) => x.id === `${p.s}:${p.f}`)) notes.push({ id: `${p.s}:${p.f}`, s: p.s, f: p.f, kind: 'note', label: prefs().labels === 'notes' ? K.D.name(p.midi) : 'R', cls: `is-bx bx1-${g.form} t-pn` }); }));
+        ex = { regions: M.regions, ribbons: M.ribbons, links: octaves(f) };
+        view = { from: Math.max(0, f.frame.from - 2), to: Math.min(K.I.frets, f.frame.to + 3) };
+      }
+      if (k === 'roots' || k === 'name') {
+        const f = Q.f, shown = A ? f.positions : f.positions.filter((p) => p.role === 'R');
+        view = { from: Math.max(0, f.frame.from - 3), to: Math.min(K.I.frets, f.frame.to + 3) };
+        notes = shown.map((n) => tok(n, A ? f.form : null, { blank: !A && k === 'name' ? false : false }));
+        if (k === 'name' && !A) notes = f.positions.map((n) => ({ id: `${n.s}:${n.f}`, s: n.s, f: n.f, kind: n.role === 'R' ? 'tonic' : 'note', label: n.role }));
+        ex = A ? { regions: [{ id: 'cgq', from: f.frame.from, to: f.frame.to, s: 0, s2: K.I.strings - 1, tone: `tilef-${f.form}`, flush: true }], links: octaves(f) } : { links: k === 'roots' ? octaves(f) : [] };
+        if (k === 'name' && A) notes = f.positions.map((n) => tok(n, f.form));
+      }
+      if (k === 'grow') {
+        const f = Q.f, box = boxFor(f), M = mapLayer(f), layer = A ? Q.layer : Q.layer;
+        notes = layerNotes(f, box, layer).map((n) => tok(n, f.form));
+        view = { from: Math.max(0, Math.min(f.frame.from, box ? box.from : 99) - 1), to: Math.max(f.frame.to, box ? box.to : 0) + 1 };
+        ex = { regions: M.regions.filter((r) => r.tone.startsWith('tilef')), links: octaves(f) };
+      }
+      if (k === 'join') {
+        const a = Q.f, b = Q.g, M = mapLayer([a, b]);
+        notes = a.positions.map((n) => tok(n, a.form)).concat(b.positions.filter((n) => !a.positions.some((x) => x.s === n.s && x.f === n.f)).map((n) => tok(n, b.form)));
+        if (A) notes = notes.map((t) => (Q.shared.some((x) => `${x.s}:${x.f}` === t.id) ? Object.assign({}, t, { cls: `is-bx bx1-${a.form} bx2-${b.form} t-ab`, ring: 'selected' }) : t));
+        view = { from: Math.max(0, a.frame.from - 1), to: Math.min(K.I.frets, b.frame.to + 1) };
+        ex = { regions: M.regions.filter((r) => !r.tone.startsWith('tiled')), ribbons: M.ribbons.filter((r) => r.active) };
+      }
+      if (k === 'area') {
+        const area = (Q.area || [5, 8]);
+        view = { from: Math.max(0, area[0] - 2), to: Math.min(K.I.frets, area[1] + 2) };
+        if (Q.loop) { const at = K.loopAt != null ? Q.loop[K.loopAt] : null; notes = (at || Q.loop[0]).positions.map((n) => tok(n, (at || Q.loop[0]).form)); ex = { regions: [{ id: 'cga', from: area[0], to: area[1], s: 0, s2: K.I.strings - 1, tone: `tilef-${(at || Q.loop[0]).form}`, flush: true }] }; }
+        else { notes = (A ? Q.f.positions.map((n) => tok(n, Q.f.form)) : Q.f.positions.filter((p) => p.role === 'R').map((n) => tok(n, null))); ex = { regions: [{ id: 'cga', from: area[0], to: area[1], s: 0, s2: K.I.strings - 1, tone: A ? `tilef-${Q.f.form}` : 'cur', flush: true }] }; }
+      }
+      const sc = scene(view, notes, ex);
+      if (!K.bd || K.bd.host !== K.host) { K.bd = tt(K.host, { onCell: (s, f) => tap(s, f), onRibbon: (id) => { const m = /^cr(\d+)$/.exec(id || ''); if (m && K.kind === 'map') { K.i = +m[1]; K.answer = null; K.msg = ''; hear(K.qs[K.i].f); draw(); } } }); K.bd.host = K.host; }
+      K.bd.update(sc);
+      if (!K.bd.view || K.bd.view.from !== view.from || K.bd.view.to !== view.to) { K.bd.fitRange(view, { animate: !reduced() }); K.bd.view = view; }
+      // the grip as a vertical chord chart, the way chord books print it: nut or fret number, x and o over the strings,
+      // the root a red square, the shape's other notes in its colour, R 3 5 printed on them
+      const G = K.card;
+      if (G && G.isConnected) {
+        const f = k === 'area' && Q.loop ? (K.loopAt != null ? Q.loop[K.loopAt] : Q.loop[0]) : Q.f;
+        const show = f && (k === 'map' || k === 'grow' || A || (k === 'area' && Q.loop));
+        G.hidden = !show;
+        // a join, answered: both grips, the door ringed on each
+        if (show) G.innerHTML = k === 'join' && A ? chart(Q.f, Q.shared) + chart(Q.g, Q.shared) : chart(f);
+      }
+    }
+    // the grip as a chord chart: the Neck's own drawing (lenses, atChart), so a grip looks the same in both places
+    const chart = (f, ring) => K.lens.chart(Object.assign({ n: K.I.strings }, f), { ring, left: api.context.get().hand === 'left', lab: (p) => (prefs().labels === 'notes' ? K.D.name(p.midi) : p.role) });
+    function draw() {
+      if (!K || !K.stage || !K.stage.isConnected || !K.D) return;
+      const Q = K.qs[Math.min(K.i, K.qs.length - 1)] || {}, A = K.answer, k = K.kind, P = prefs();
+      const pips = l('div', { class: 'iv-pr-progress', 'aria-hidden': 'true' }, K.qs.filter((q) => !q.loop).map((q, i) => { const r = K.res[i]; return l('span', { class: `iv-pr-pip${r ? (r.ok ? ' is-ok' : ' is-miss') : ''}${i === K.i ? ' is-now' : ''}` }); }));
+      let prompt = K.msg, body = null;
+      const letters = (on) => l('div', { class: 'iv-pr-choices iv-x3-cagkeys' }, ORDER.map((x) => l('button', { type: 'button', class: `iv-btn iv-x3-cag-${x}${A && x === Q.f.form ? ' is-right is-ink' : ''}${A && A.form === x && !A.ok ? ' is-wrong' : ''}`, 'data-k': `cag-${x}`, 'aria-disabled': A ? 'true' : null, onclick: () => on(x) }, l('b', null, x), ' shape')));
+      const nextKey = () => W({ k: 'cag-next', label: K.i >= K.qs.filter((q) => !q.loop).length - 1 && !K.qs.some((q) => q.loop) ? 'See how it went' : 'Next', icon: 'next', kind: 'is-primary', onClick: () => next() });
+      if (K.state === 'done') {
+        const [got, of] = K.score, ex = REG.byId[S.id], nextLv = got / of >= 0.85 && S.lv < ex.lv.length ? S.lv + 1 : null;
+        body = l('section', { class: 'iv-pr-summary' }, l('p', { class: 'iv-pr-score' }, l('span', { class: 'iv-num' }, String(got)), l('small', null, ` of ${of}`)),
+          l('p', { class: 'iv-note' }, got === of ? `Every one.${nextLv ? ` Level ${nextLv}, ${ex.lv[nextLv - 1]}, is ready.` : ' Try it in another key: the shapes move, the map stays.'}` : 'Find the roots first: every shape hangs on them, and neighbours share one.'),
+          l('div', { class: 'iv-row' }, nextLv ? W({ k: 'x3-next-lv', label: `Level ${nextLv}: ${ex.lv[nextLv - 1]}`, icon: 'next', kind: 'is-primary', onClick: () => setLevel(nextLv) }) : null,
+            W({ k: 'cag-again', label: 'Again', icon: 'loop', kind: nextLv ? 'is-quiet' : 'is-primary', onClick: () => load() }),
+            W({ k: 'x3-ctx', label: 'Another key', kind: 'is-quiet', onClick: () => api.openContext() })));
+      } else if (k === 'map') {
+        prompt = prompt || `${K.D.chord} in the ${Q.f.form} shape, frets ${Q.f.frame.from} to ${Q.f.frame.to}. Strum it, then pick it low to high.`;
+        body = l('div', { class: 'iv-row' }, W({ k: 'cag-hear', label: 'Hear it', icon: 'ear', kind: 'is-small', onClick: () => hear(Q.f) }),
+          hearing() ? (K.state === 'listen' ? l('span', { class: 'iv-x3-playhint' }, 'Listening: pick it low to high.') : A ? nextKey() : W({ k: 'cag-turn', label: 'Your turn', icon: 'play', kind: 'is-primary', onClick: () => { K.state = 'listen'; K.k = 0; K.wrong = 0; K.hit = new Set(); K.msg = ''; draw(); } }))
+            : [W({ k: 'cag-clean', label: 'Clean', icon: 'check', kind: 'is-primary', onClick: () => verdict(true) }), W({ k: 'cag-again1', label: 'Not yet', kind: 'is-quiet', onClick: () => verdict(false) })]);
+      } else if (k === 'roots') {
+        prompt = A ? prompt : `These are ${K.D.chord}’s roots. Which shape hangs on them?`;
+        body = A ? l('div', { class: 'iv-row' }, nextKey()) : letters(answer);
+      } else if (k === 'name') {
+        const who = `${K.D.name(Q.root + 60)}${Q.q === 'min' ? 'm' : ''}`;
+        prompt = A ? prompt : `${who}, frets ${Q.f.frame.from} to ${Q.f.frame.to}. Which CAGED shape is this grip?`;
+        body = A ? l('div', { class: 'iv-row' }, nextKey()) : letters(answer);
+      } else if (k === 'join') {
+        prompt = A ? prompt : (prompt || `The ${Q.f.form} shape meets the ${Q.g.form} shape. Tap a note they share: the door between them.`);
+        body = A ? l('div', { class: 'iv-row' }, nextKey()) : l('div', { class: 'iv-row' }, W({ k: 'cag-show', label: 'Show me', kind: 'is-quiet', onClick: () => { K.res[K.i] = { ok: false }; const x = Q.shared[0]; tap(x.s, x.f); } }));
+      } else if (k === 'grow') {
+        const L = ['the grip, strummed', 'the chord tones (1, 3, 5)', 'the pentatonic (add 2 and 6)', 'the whole scale (add 4 and 7)'][Q.layer];
+        const Lm = K.D.minor ? ['the grip, strummed', 'the chord tones (1, ♭3, 5)', 'the pentatonic (add 4 and ♭7)', 'the whole scale (add 2 and ♭6)'][Q.layer] : L;
+        prompt = prompt || `${K.D.chord}, ${Q.f.form} shape, step ${Q.layer + 1} of 4: ${Lm}. Play it with the click.`;
+        body = l('div', { class: 'iv-row' },
+          W({ k: 'cag-play', label: K.playing ? 'Stop' : 'Play', icon: K.playing ? 'stop' : 'play', kind: K.playing ? '' : 'is-primary', onClick: () => (K.playing ? (stop(), draw()) : playLayer(Q.f, boxFor(Q.f), Q.layer)) }),
+          K.playing ? null : W({ k: 'cag-clean', label: Q.layer === 3 ? 'Played it clean' : 'Got it: next layer', icon: 'check', onClick: () => verdict(true) }),
+          K.playing ? null : W({ k: 'cag-again1', label: 'Not yet', kind: 'is-quiet', onClick: () => verdict(false) }));
+      } else if (k === 'area') {
+        if (Q.loop) {
+          prompt = K.state === 'verdict' ? 'How did the changes go?' : K.playing ? `Round once with the grips, then the click alone: ${Q.loop.map((f) => `${K.D.name(f.root + 60)}${f.q === 'min' ? 'm' : ''} (${f.form})`).join(' · ')}.` : `All four inside frets ${Q.area[0]} to ${Q.area[1]}. Play the loop: once with the grips, once with only the click.`;
+          body = K.state === 'verdict' ? l('div', { class: 'iv-row' }, W({ k: 'cag-clean', label: 'Clean changes', icon: 'check', kind: 'is-primary', onClick: () => { K.i = K.qs.length; finish(); } }), W({ k: 'cag-loop', label: 'Again', icon: 'loop', kind: 'is-quiet', onClick: () => playLoop(Q.loop) }))
+            : W({ k: 'cag-loop', label: K.playing ? 'Stop' : 'Play the loop', icon: K.playing ? 'stop' : 'play', kind: K.playing ? '' : 'is-primary', onClick: () => (K.playing ? (stop(), K.state = 'ready', draw()) : playLoop(Q.loop)) });
+        } else {
+          const who = `${K.D.name(Q.root + 60)}${Q.q === 'min' ? 'm' : ''}`;
+          prompt = A ? prompt : `Stay inside frets ${Q.area[0]} to ${Q.area[1]}. ${who}’s roots are lit: which shape holds ${who} here?`;
+          body = A ? l('div', { class: 'iv-row' }, nextKey()) : letters(answer);
+        }
+      }
+      const labels = Ne({ k: 'cag-lab', label: 'On the notes', size: 'is-small', value: P.labels, options: [{ value: 'degrees', label: 'Degrees' }, { value: 'notes', label: 'Notes' }], onChange: (v) => { P.labels = v; save(); draw(); } });
+      const keyLine = l('p', { class: 'iv-x3-cagkey' }, l('span', null, `${K.D.chord} · ${K.D.key}`), W({ k: 'cag-key', label: 'Change key', kind: 'is-link is-small', onClick: () => api.openContext() }), labels);
+      K.host = K.host && K.host.isConnected ? K.host : l('div', { class: 'iv-pr-neck iv-at-neck iv-x3-cagneck' });
+      K.card = K.card && K.card.isConnected ? K.card : l('div', { class: 'iv-x3-cagcard' });
+      be(K.stage, l('section', { class: 'iv-x3-arp iv-x3-cag', 'aria-live': 'polite' }, keyLine, pips, K.state === 'done' ? null : l('p', { class: 'iv-pr-prompt' }, prompt), body,
+        K.host, l('div', { class: 'iv-x3-cagfoot iv-at' }, K.card, legend())));
+      requestAnimationFrame(board);
+    }
+    // the key to the marks: only what's on the screen, in the Neck's own marks (lenses, atLegend)
+    function legend() {
+      const k = K.kind, Q = K.qs[Math.min(K.i, K.qs.length - 1)] || {}, A = K.answer;
+      const items = [{ k: 'sq', text: `${K.D.chord.replace(/m$/, '')}, the root` }];
+      if (k === 'map' || k === 'grow' || k === 'join' || A || Q.loop) items.push({ k: 'bxs', text: 'Chord tones: the shape’s colour' });
+      else if (k === 'name') items.push({ k: 'dot', text: 'Chord tone' });
+      if (k === 'grow' && Q.layer >= 2) items.push({ k: 'pn', text: 'Pentatonic' });
+      if (k === 'grow' && Q.layer >= 3) items.push({ k: 'hex', text: K.D.minor ? '2 and ♭6' : '4 and 7' });
+      if (k === 'map') items.push({ k: 'ring', text: 'Neighbours’ roots' });
+      if (k === 'map' || k === 'roots' || k === 'grow') items.push({ k: 'oct', text: 'Root to root: an octave' });
+      return K.lens.legend(items);
+    }
+    return { start, stop, test: { state: () => K, answer, tap, verdict, next, heard, plan } };
+  })();
+
   // ==================================================================================================== out
   // what the tests read (dev/tests/practice_home, part two): the answer in hand, the level's spec, play.js's helpers
   window.IVPR3T = {
@@ -2125,11 +2437,11 @@ window.IVPR3 = function (h) {
     hint: (ctx, s, f) => hintText(model(Object.assign({}, api.context.get(), ctx)), s, f),
     targets: (ctx) => targetsFor(model(Object.assign({}, api.context.get(), ctx))),
     // practice next v1: Arpeggios' route, plan and state (dev/tests/practice_next), and a miss's contrast
-    arp: () => Arp.test, tri: () => Tri.test, along: () => Along.test, contrast: (q, p) => S.R && contrastOf(S.R, q || Q(), p), q: () => Q(), S: () => S,
+    arp: () => Arp.test, tri: () => Tri.test, along: () => Along.test, cag: () => Cag.test, contrast: (q, p) => S.R && contrastOf(S.R, q || Q(), p), q: () => Q(), S: () => S,
   };
   return {
     open, close,
-    context() { if (!S.id) return; const sp = spec(); if (sp.arp || sp.tri || sp.al) { stopEngine(); render(); return; } if (sp.qc) { if (!S.R || S.R.i === 0 || S.R.i >= S.R.qs.length) { stopEngine(); render(); } } else if (sp.px) { try { place.pxContext && place.pxContext(); } catch (e) {} } },
+    context() { if (!S.id) return; const sp = spec(); if (sp.arp || sp.tri || sp.al || sp.cag) { stopEngine(); render(); return; } if (sp.qc) { if (!S.R || S.R.i === 0 || S.R.i >= S.R.qs.length) { stopEngine(); render(); } } else if (sp.px) { try { place.pxContext && place.pxContext(); } catch (e) {} } },
     today: openToday, todayPlan, suggested, Listen, LV,
     test: { mem: () => mem, make, model, position, targetPcs, cadence, IV_QUAL, IV_CHANGES, record, S, heard, Arp: Arp.test, contrastOf },
   };

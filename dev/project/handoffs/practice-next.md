@@ -34,10 +34,12 @@ of work at Chris's word; no sound code, lighting or saved-key shape touched.
 2. **Clean picking** (Rhythm & picking): problems as rows (symptom, name, model, frets, steps): string crossing (E28),
    synchronisation (E28), gallop vs reverse gallop (HV04: onsets on sixteenths 1,3,4 or 1,2,3), barre buzz (opens
    Chord changes level 1). Practise this keys on E28 and HV04. Icon must not be a pick (Jam's).
-3. **Scale shapes level 1, Play along**: built (`2026-12-06.practice-2`). Next in that plan: **CAGED connections**,
-   phases 2 and 3 of https://claude.ai/artifact/KSoddyzCoDMKPKmtdWy5CZ (five places for one chord, roots, grow the scale;
-   then the doorway, name the shape, a progression in one area, break the box). Chris's three open questions are at the
-   end of that doc. Play along later: Listen grading, a chord-first layer order (grip, chord tones, pentatonic, scale).
+3. **Scale shapes level 1, Play along**: built (`2026-12-06.practice-2`). **CAGED connections**: built (phase 2 of
+   https://claude.ai/artifact/KSoddyzCoDMKPKmtdWy5CZ; NAVIGATION.md, CAGED connections; ADR-085), six levels, `Cag` in
+   `practice.js`, data from `atCagedData`, grips drawn by the lenses' `atChart` (the Neck's Grips use the same).
+   Chris's three questions answered: its own exercise; minor keys on the minor chord's own forms; a minimal click.
+   Next there: level 7, **Break the box** (a line through two shapes without stopping); Shape memory's record reading
+   the CAGED rounds; Listen grading for Grow and Play along; a chord-first layer order in Play along.
 4. **Strumming level 7, Accents** (`DudUduDu`, 3+3+2; easier `DuduDudu`) and **Keep the time level 7, The band
    changes** (half-time drums under the same part).
 5. Arpeggios later: whole position, in fours, cycle positions and keys, TAB under the neck, m7♭5 and dim7, ukulele and
@@ -49,4 +51,5 @@ of work at Chris's word; no sound code, lighting or saved-key shape touched.
 `PX3_SECS`, `PX3`, `PX3_OLD`, `PX3_READ`, `renderHome` (find field) in `blocks/16-module.js`; `practice.js`: `LV.arpeggios`,
 `Arp` (route, plan, play, cue, close, heardNote, tapNote, the page), `contrastOf`, `findPlaces`, `startPlayIt`,
 `drawPlayIt`, `CUSTOM`, `setPicker`, `useCustom`, `confusedPair`; CSS at the end of `blocks/59-iv-practice-v2.css`;
-`tests/practice_next.py` (`IVPR3T.arp()` exposes the route and the round's state).
+`tests/practice_next.py` (`IVPR3T.arp()` exposes the route and the round's state; `IVPR3T.cag()` CAGED's state, `qs`, `res`,
+`answer`, `tap`). The chord chart: `atChart(f, {lab, left, ring})` in `atlas.js`; its CSS in `AT_CSS` (`.iv-at-chart`).

@@ -12,12 +12,13 @@ not change: the depth grammar, the one-light rule, the marker table, corners, sp
 the switch is on, this page wins. Sources of the direction: the design canvas "Interval: one paper surface" (pages
 Folio and Folio v2) and the doc "Interval: open-source stack for top production values" (both Chris's, 4 Dec 2026).
 
-## The switch
+## The only look (integrate-1, 6 Dec 2026; ADR-084)
 
-Settings › Look: **Fieldwork** (the default) or **Folio (preview)**. Stored as `interval.folio = on`, a device setting
-(a backup carries it, a restore leaves it alone). `?folio=on` and `?folio=off` in the address do the same and are
-remembered. Owner: `blocks/66-iv-folio-hook.js`, which runs straight after the store, sets `<html data-folio="on">`
-before anything paints and fetches `folio.css`. Switching reloads.
+There is no switch: Folio is the look. Chris approved it on 6 Dec and the preview switch (Settings › Look, Fieldwork or
+Folio) went. `blocks/66-iv-folio-hook.js` runs straight after the store, clears the old switch's record
+(`interval.folio`), sets `<html data-folio="on">` before anything paints and fetches `folio.css` and `folio-lit.js`;
+`?folio=` in an address changes nothing. Fieldwork's base stylesheet is still the layer Folio's tokens sit on, so every
+rule in `folio.css` keeps the `html[data-folio]` bump chain until the cascade-layers work folds the two.
 
 Off, nothing of Folio is fetched or run, and the lighting is pixel for pixel what it was (`lit_fidelity_hash`).
 `IV_FOLIO=1` in the environment runs any test with it on.

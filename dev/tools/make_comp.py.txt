@@ -1,0 +1,166 @@
+"""Comping feel from GuitarSet (rhythm slice 3, step 2, 5 Dec 2026): the `comp` section of feel.json.
+
+    python3 -I dev/tools/make_comp.py.txt <GuitarSet annotation folder (the unzipped annotation.zip)> <app dir> [report.json]
+
+GuitarSet (Xi, Bittner, Pauwels, Ye, Bello; ISMIR 2018; CC BY 4.0): six guitarists, each playing 30 comp takes
+(Rock, Funk, Bossa Nova, Singer-Songwriter, Jazz; three progressions at two tempos) to a click, annotated note by note
+on a hexaphonic pickup. Through the relay: release `guitarset` of ambugaton5-alt/interval-samples, `annotation.zip`,
+SHA-256 8daa02e6417ccca1685feb44b135e95928ad7037e5032ecb326b5791856fda99. Already credited in Settings > Credits.
+
+What it measures (the slice 3 plan, step 2), the way make_feel measures a drummer:
+  a. A stroke is a cluster of note onsets across the strings, each within 30 ms of the one before and the whole within
+     80 ms, with at least two notes; its time is its first onset (the first string the hand meets). A note alone is a
+     bass note or a melody, not a stroke, and is left out.
+  b. The beat grid is the take's own click (the beat_position annotation). Each take's zero is the median offset of its
+     strokes on the beat, so a player who sits behind the click everywhere is not "late": what is measured is where his
+     e, & and a fall against his own beat. Where a take has fewer than 8 strokes on the beat, every stroke sets it.
+  c. Rock, Funk, Bossa Nova and Singer-Songwriter are binned in sixteenths (1 e & a). Jazz is binned in triplets
+     (1 trip let), measured from where the band's comping swing curve puts each position at the take's tempo (the
+     ride's ratio with 75% of its log, as `swingCurve(bpm, 'comp')`), so the curve and the template never count twice.
+  d. Per player and style, per position: the median offset in ms; a cell under 40 strokes is null.
+  e. A take in another rhythm is left out (a shuffled take in a straight style, a straight take in jazz), as make_feel
+     leaves out a drummer's.
+  f. Each style takes one player, as make_feel picks a drummer: of the players with at least a quarter of the leader's
+     takes, the one with the most takes whose lateness (the mean of e, & and a; of the let for jazz) is within 6 ms
+     of the median of all the style's players (the nearest if none is); a tie goes to the one nearest the median.
+Annotated onsets come from a pitch tracker with a 5.8 ms hop, then corrected by hand: one stroke is good to about 3 ms,
+a median over hundreds of strokes to well under that.
+"""
+import json, math, os, sys
+from collections import defaultdict
+
+ROOT, APP = sys.argv[1], sys.argv[2]
+REPORT = sys.argv[3] if len(sys.argv) > 3 else None
+GAP, SPAN, MIN_NOTES = 0.030, 0.080, 2
+MIN_CELL, MIN_REF, NEAR = 40, 8, 6.0
+TOL = 0.3
+STYLES = {'Rock': 'rock', 'Funk': 'funk', 'BN': 'bossa', 'SS': 'ss', 'Jazz': 'jazz'}
+TRIPLET = {'jazz'}
+SWING = {'at': [100, 290], 'ratio': [2.7, 1.5], 'lo': 1.0, 'hi': 3.0}   # the band's curve (make_feel, groove.js SWING_FIT)
+
+
+def curve(bpm, k=1.0):
+    (b0, b1), (r0, r1) = SWING['at'], SWING['ratio']
+    lr = math.log(r0) + (math.log(r1) - math.log(r0)) * (bpm - b0) / (b1 - b0)
+    ride = max(SWING['lo'], min(SWING['hi'], math.exp(lr)))
+    return math.exp(math.log(ride) * k)
+
+
+def median(xs):
+    s = sorted(xs); n = len(s)
+    return None if not n else (s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2)
+
+
+def strokes(onsets):
+    out, cur = [], []
+    for t in sorted(onsets):
+        if cur and (t - cur[-1] > GAP or t - cur[0] > SPAN):
+            if len(cur) >= MIN_NOTES: out.append(cur[0])
+            cur = []
+        cur.append(t)
+    if len(cur) >= MIN_NOTES: out.append(cur[0])
+    return out
+
+
+cells = defaultdict(lambda: [[] for _ in range(4)])
+count = defaultdict(int); takes = defaultdict(list); fallback = []; other = []
+files = sorted(f for f in os.listdir(ROOT) if f.endswith('_comp.jams'))
+for fn in files:
+    player, rest = fn.split('_', 1)
+    prog = rest.split('-')[0]
+    style = STYLES[prog.rstrip('0123456789')]
+    j = json.load(open(os.path.join(ROOT, fn)))
+    ons, beats, bpm = [], [], None
+    for a in j['annotations']:
+        if a['namespace'] == 'note_midi': ons += [d['time'] for d in a['data']]
+        elif a['namespace'] == 'beat_position': beats = [d['time'] for d in a['data']]
+        elif a['namespace'] == 'tempo': bpm = a['data'][0]['value']
+    if len(beats) < 8 or not bpm:
+        continue
+    period = median([b - a for a, b in zip(beats, beats[1:])])
+    t0 = beats[0]
+    bins = 3 if style in TRIPLET else 4
+    m = curve(bpm, 0.75) / (1 + curve(bpm, 0.75))
+    refs = [0.0, m / 2, m] if bins == 3 else [0.0, 0.25, 0.5, 0.75]
+    st = strokes(ons)
+    # a take in another rhythm is left out, as make_feel leaves out a drummer's: a shuffled take in a straight style
+    # (its strokes off the beat sit between 0.58 and 0.8 of the beat more than on the &, with few on the e), a straight
+    # take in jazz; fewer than 16 strokes off the beat cannot be told, and the take is kept
+    fr = [((t - t0) / period) % 1 for t in st]
+    A = sum(0.45 <= f <= 0.55 for f in fr); B = sum(0.58 <= f <= 0.8 for f in fr); E = sum(0.2 <= f <= 0.3 for f in fr)
+    shuffled = B >= 16 and B > A and E < 0.5 * B
+    straight = A + B >= 16 and not shuffled
+    if (style in TRIPLET and straight) or (style not in TRIPLET and shuffled):
+        other.append(fn); continue
+    rows = []
+    for t in st:
+        x = (t - t0) / period
+        whole = math.floor(x + 0.5 / bins)
+        f = x - whole
+        p = min(range(bins), key=lambda i: abs(f - refs[i]))
+        if abs(f - refs[p]) * bins > TOL:
+            continue
+        rows.append((p, (f - refs[p]) * period * 1000))
+    on = [ms for p, ms in rows if p == 0]
+    if len(on) < MIN_REF:
+        on = [ms for p, ms in rows]; fallback.append(fn)
+    if not on:
+        continue
+    z = median(on)
+    key = (style, player)
+    for p, ms in rows:
+        cells[key][p].append(ms - z)
+    count[key] += len(rows)
+    takes[key].append(rest.replace('_comp.jams', ''))
+
+entries, by_style = {}, defaultdict(list)
+for (style, player), P in sorted(cells.items()):
+    bins = 3 if style in TRIPLET else 4
+    ms = [round(median(c), 1) if len(c) >= MIN_CELL else None for c in P[:bins]]
+    n = [len(c) for c in P[:bins]]
+    off = [x for x in (ms[2:] if bins == 3 else ms[1:]) if x is not None]
+    if not off:
+        continue
+    e = {'style': style, 'player': 'p' + player, 'bins': bins, 'ms': ms, 'n': n, 'late': round(sum(off) / len(off), 1), 'takes': len(takes[(style, player)])}
+    entries[f'{style}/p{player}'] = e
+    by_style[style].append(e)
+
+pick = {}
+for style, es in sorted(by_style.items()):
+    lead = max(e['takes'] for e in es)
+    cand = [e for e in es if e['takes'] * 4 >= lead]
+    mid = median([e['late'] for e in es])
+    near = [e for e in cand if abs(e['late'] - mid) <= NEAR] or [min(cand, key=lambda e: abs(e['late'] - mid))]
+    pl = max(near, key=lambda e: (e['takes'], -abs(e['late'] - mid), sum(e['n'])))
+    pick[style] = {'player': pl['player'], 'median': round(mid, 1)}
+
+comp = {
+    'source': 'GuitarSet comp takes (Xi, Bittner, Pauwels, Ye, Bello 2018), strokes against each take’s own beat',
+    'license': 'CC-BY-4.0',
+    'pick': pick,
+    'd': {k: {x: e[x] for x in ('bins', 'ms', 'n')} for k, e in entries.items()},
+}
+
+# into feel.json, written the way make_feel writes it (one line per pick and per entry, so a choice is one line to
+# change and a diff reads); everything already there is kept
+path = os.path.join(APP, 'feel.json')
+J = json.loads(open(path).read())
+J['comp'] = comp
+c = lambda x: json.dumps(x, separators=(',', ':'))
+lines = ['{'] + [f'{json.dumps(k)}:{c(v)},' for k, v in J.items() if k not in ('pick', 'd', 'comp', 'trial')]
+lines += ['"pick":{', ',\n'.join(f'{json.dumps(s)}:{c(p)}' for s, p in J['pick'].items()), '},']
+if 'trial' in J: lines += ['"trial":{', ',\n'.join(f'{json.dumps(s)}:{c(p)}' for s, p in J['trial'].items()), '},']
+lines += ['"d":{', ',\n'.join(f'{json.dumps(k)}:{c(e)}' for k, e in J['d'].items()), '},']
+lines += ['"comp":{' + f'"source":{json.dumps(comp["source"])},"license":"CC-BY-4.0",', '"pick":{' + ','.join(f'{json.dumps(s)}:{c(p)}' for s, p in pick.items()) + '},']
+lines += ['"d":{', ',\n'.join(f'{json.dumps(k)}:{c(v)}' for k, v in comp['d'].items()), '}}}']
+out = '\n'.join(lines) + '\n'
+assert json.loads(out) == J
+open(path, 'w').write(out)
+print(f'feel.json: {len(out)} bytes; comp {len(json.dumps(comp, separators=(",", ":")))} bytes, {len(entries)} player-style entries')
+for s, p in pick.items():
+    es = sorted(by_style[s], key=lambda e: e['player'])
+    print(f'  {s:6s} pick {p["player"]} median {p["median"]:+5.1f} ms | ' + ', '.join(f'{e["player"]} {e["ms"]} late {e["late"]:+.1f} n{sum(e["n"])}' for e in es))
+print(f'{len(other)} takes in another rhythm left out: ' + ' '.join(o.replace('_comp.jams', '') for o in other))
+print(f'{len(fallback)} takes set their zero from every stroke (too few on the beat)')
+if REPORT:
+    json.dump({'entries': entries, 'pick': pick, 'fallback': fallback, 'other': other}, open(REPORT, 'w'), indent=1)

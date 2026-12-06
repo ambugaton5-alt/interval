@@ -77,11 +77,10 @@ const KEEPERS = 'HOPRBYQZ';
 const CHANCES = [100, 75, 50, 25];
 const NUDGE = 20; // early / late, in % of a step
 const SWINGS = [{ v: 0, label: 'Straight' }, { v: 0.24, label: 'Light' }, { v: 0.48, label: 'Medium' }, { v: 0.72, label: 'Heavy' }, { v: 1, label: 'Triplet' }];
-// rhythm engine v1 (sequencer depth, 5 Dec 2026): with the engine switched on (Settings › Rhythm) a beat runs to 16
+// rhythm engine v1 (sequencer depth, 5 Dec 2026): a beat runs to 16
 // bars, a hit can carry a flam, a drag or a tuplet across its beat, the whole beat can be transformed, a spread stays a
 // rule that can still be turned under your edits, and the card reads the groove's density and syncopation.
-const RHY = !!(window.IntervalRhythm && window.IntervalRhythm.on);
-const MAX_BARS = RHY ? 16 : 4;
+const MAX_BARS = 16;
 // a tuplet's figure, drawn (the lit paper prints paths, not type)
 const TUP_FIG = {
   3: 'M-1.5-9.9h3l-1.8 2c1.4-.1 2.1.6 2.1 1.5 0 1-.8 1.6-1.9 1.6-.8 0-1.3-.3-1.7-.8',
@@ -216,7 +215,7 @@ function mountRhythm(host, o) {
     fn(S.beat);
     persist();
     o.onEdit && o.onEdit();
-    if (before !== S.id || RHY) paintCard();
+    paintCard();
     paintCtl();
   }
   function uniqueName(base) {
@@ -892,7 +891,7 @@ function mountRhythm(host, o) {
     paintLane(k); paintThumbs();
   }
   /** The spread a line was last given, if it still fits the line: [hits, rotation, length]. */
-  const ruleOf = (k) => { const e = S.beat.lanes[k] && S.beat.lanes[k].eu; return RHY && e && e[2] === lenOf(k) ? e : null; };
+  const ruleOf = (k) => { const e = S.beat.lanes[k] && S.beat.lanes[k].eu; return e && e[2] === lenOf(k) ? e : null; };
   function spread(k, n, rot) {
     const len = lenOf(k), pat = euclid(n, len, rot);
     // rhythm engine v1: a spread stays a rule (Torso's T-1). The first spread writes the line; turning it afterwards
@@ -904,7 +903,7 @@ function mountRhythm(host, o) {
       for (let i = 0; i < len; i++) { const c = r.s[i], on = c && c !== '.'; s += pat[i] ? (on ? c : CH[S.write]) : old && on && !old[i] ? c : '.'; }
       r.s = s + r.s.slice(len);
       for (let i = 0; i < len; i++) if (s[i] === '.') delete b.ext[k + ':' + i];
-      if (RHY) r.eu = [n, rot, len];
+      r.eu = [n, rot, len];
     });
     paintLane(k); paintThumbs();
   }
@@ -1221,8 +1220,8 @@ function mountRhythm(host, o) {
             i ? markIcon(SHAPE[k] || 'head', i) : l('i', { class: 'ivdr-sbtn-off', 'aria-hidden': 'true' }), l('span', null, LEVEL[i]))))),
         v ? field('Chance', seg('ivdr-chance', 'Chance', x.c ?? 100, CHANCES.map((pc) => ({ value: pc, label: pc === 100 ? 'Always' : `${pc}%`, title: pc === 100 ? 'Plays every time' : `Plays ${pc}% of the time, the same way each time the song plays` })), (nv) => chg({ c: nv }))) : null,
         v ? field('Roll', seg('ivdr-reps', 'Roll', x.r || 1, [1, 2, 3, 4].map((n) => ({ value: n, label: n === 1 ? 'Single' : `×${n}`, title: n === 1 ? 'One hit' : `${n} hits inside the step, easing off` })), (nv) => chg({ r: nv }))) : null,
-        v && RHY ? field('Ornament', seg('ivdr-orn', 'Ornament', x.fl || 0, [{ value: 0, label: 'None' }, { value: 1, label: 'Flam', title: 'One soft grace note just ahead of the hit' }, { value: 2, label: 'Drag', title: 'Two soft grace notes just ahead of the hit' }], (nv) => chg({ fl: nv }))) : null,
-        v && RHY && c % S.sub === 0 ? field('Across the beat', seg('ivdr-tup', 'Across the beat', x.t || 1, [1, 3, 5, 6].filter((n) => n === 1 || n !== S.sub).map((n) => ({ value: n, label: n === 1 ? 'One hit' : n === 3 ? 'Triplet' : n === 5 ? 'Five' : 'Six', title: n === 1 ? 'Just this step' : `${n} even hits across this beat, in place of its other steps on this line` })), (nv) => chg(nv > 1 ? { t: nv, r: null } : { t: null }))) : null,
+        v ? field('Ornament', seg('ivdr-orn', 'Ornament', x.fl || 0, [{ value: 0, label: 'None' }, { value: 1, label: 'Flam', title: 'One soft grace note just ahead of the hit' }, { value: 2, label: 'Drag', title: 'Two soft grace notes just ahead of the hit' }], (nv) => chg({ fl: nv }))) : null,
+        v && c % S.sub === 0 ? field('Across the beat', seg('ivdr-tup', 'Across the beat', x.t || 1, [1, 3, 5, 6].filter((n) => n === 1 || n !== S.sub).map((n) => ({ value: n, label: n === 1 ? 'One hit' : n === 3 ? 'Triplet' : n === 5 ? 'Five' : 'Six', title: n === 1 ? 'Just this step' : `${n} even hits across this beat, in place of its other steps on this line` })), (nv) => chg(nv > 1 ? { t: nv, r: null } : { t: null }))) : null,
         v ? field('Timing', seg('ivdr-nudge', 'Timing', x.n ? Math.sign(x.n) : 0, [{ value: -1, label: 'Early', title: 'Pushes ahead of the grid' }, { value: 0, label: 'On the grid' }, { value: 1, label: 'Late', title: 'Lays back behind the grid' }], (nv) => chg({ n: nv * NUDGE }))) : null,
         v ? field('Plays', seg('ivdr-cond', 'Plays', x.f || (x.e > 1 ? 'e' + x.e : 'all'), [
           { value: 'all', label: 'Always' },
@@ -1293,7 +1292,7 @@ function mountRhythm(host, o) {
         W({ k: 'ivdr-copy', label: 'Save a copy', kind: 'is-small', onClick: () => pickBeat('new:copy') }),
         W({ k: 'ivdr-empty', label: 'Start empty', kind: 'is-small', onClick: () => pickBeat('new:empty') }),
         S.id ? W({ k: 'ivdr-style', label: `Back to the ${sp.st.name} groove`, kind: 'is-small', onClick: () => pickBeat('') }) : null,
-        ...(RHY && G ? [l('div', { class: 'ivdr-field ivdr-xf' }, l('span', { class: 'iv-label' }, 'Change the whole beat'), l('div', { class: 'ivdr-chips', role: 'group', 'aria-label': 'Change the whole beat' },
+        ...(G ? [l('div', { class: 'ivdr-field ivdr-xf' }, l('span', { class: 'iv-label' }, 'Change the whole beat'), l('div', { class: 'ivdr-chips', role: 'group', 'aria-label': 'Change the whole beat' },
           TRANSFORMS.map(([id, label, title]) => l('button', { type: 'button', class: 'ivdr-chip', 'data-k': `ivdr-xf-${id}`, title, onclick: () => transform(id) }, label))))] : []),
         bars() > 1 ? W({ k: 'ivdr-delbar', label: `Remove bar ${S.page + 1}`, kind: 'is-small', onClick: () => { closePop(); removeBar(S.page); } }) : null,
         W({ k: 'ivdr-yours', label: 'Your beats', icon: 'next', kind: 'is-small is-quiet', onClick: () => { closePop(); S.lib.genre = 'Yours'; S.lib.q = ''; openLib(); } }),
@@ -1307,7 +1306,7 @@ function mountRhythm(host, o) {
   }
   // ── rhythm engine v1: the whole beat, transformed through the score (groove.js: exact, or it says what it cannot do) ──
   let G = null;
-  if (RHY) window.IntervalRhythm.score().then((g) => { G = g; if (root.isConnected) paintCard(); }, () => {});
+  window.IntervalRhythm.score().then((g) => { G = g; if (root.isConnected) paintCard(); }, () => {});
   const docOf = () => G.fromBeat(clone(S.beat), { ...(meterInfo()), name: S.meter });
   const TRANSFORMS = [
     ['half', 'Half-time', 'Every hit twice as far apart, over twice the bars', (d) => G.transforms.halfTime(d)],
@@ -1385,7 +1384,7 @@ function mountRhythm(host, o) {
         GROUPINGS[S.meter] && o.setMeter ? l('button', { type: 'button', class: 'ivdr-cchip', 'data-k': 'ivdr-count', 'aria-haspopup': 'dialog', 'aria-expanded': exp('time'), onclick: (ev) => openPop({ kind: 'time' }, ev.currentTarget) },
           l('small', null, 'Count'), l('b', null, gr && gr.length > 1 ? groupText(gr) : S.meter)) : null),
       // the line keeps its place from the first paint (the score loads a moment later): the staff below must not move
-      lib2 || !RHY ? null : readout() || l('div', { class: 'ivdr-read' }));
+      lib2 ? null : readout() || l('div', { class: 'ivdr-read' }));
     reanchor();
   }
 
@@ -1496,7 +1495,7 @@ function mountRhythm(host, o) {
   };
 }
 
-if (RHY) {
+{
   const st = document.createElement('style');
   st.textContent = '.ivdr-cell.is-cov .ivdr-g{opacity:.28}.ivdr-thumbs{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px 1px 4px}.ivdr-thumbs::-webkit-scrollbar{display:none}.ivdr-thumb{flex:0 0 auto}'
     + '.ivdr-read{display:flex;align-items:center;gap:10px;margin-top:8px;height:20px;white-space:nowrap;overflow:hidden;font-size:var(--iv-t-s);color:var(--dr-ink-3)}.ivdr-read b{color:var(--dr-ink);font-weight:650;font-variant-numeric:tabular-nums}'

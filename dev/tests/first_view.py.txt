@@ -1,5 +1,5 @@
 """First view (defaults v1, 1 Dec 2026): a visit starts on the most basic view of the scale.
-- A brand-new profile opens on the Fretboard's Neck: the whole neck from the nut, Show Scale, Labels Notes, Boxes Off,
+- A brand-new profile opens on the Stand (the only home since integrate-1); its Fretboard opens on the Neck: the whole neck from the nut, Show Scale, Labels Notes, Boxes Off,
   C major, and the tip says what a tap does there (not the box-in-front tip).
 - A returning player who left a box in front, Boxes on Map, Degree colours and the chord row on, and Labels on Degrees,
   opens a NEW visit on the whole neck, Scale, Boxes Off, no chord row, still on Degrees (a preference), still in the key
@@ -31,6 +31,8 @@ with sync_playwright() as p:
     # 1. a new profile
     c = ctxof(b); pg = c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
     pg.goto(H.BASE + "index.html", wait_until="load"); pg.wait_for_timeout(3500)
+    check("a new profile opens on the Stand", pg.evaluate("document.querySelector('.iv-place:not([hidden])')?.dataset.place") == "stand", pg.evaluate("[location.hash, document.querySelector('.iv-place:not([hidden])')?.dataset.place]"))
+    pg.evaluate("document.querySelector('[data-k=nav-fretboard]').click()"); pg.wait_for_timeout(3000)
     s = pg.evaluate(STATE); print("  new profile:", s)
     check("a new profile opens on the whole neck", s["all"] == "true", s)
     check("Show Scale, Labels Notes, Boxes Off, C major", s["show"] == "ShowScale" and s["labels"] == "LabelsNotes" and s["boxes"] == "BoxesOff" and s["key"] == "C major", s)
@@ -48,7 +50,7 @@ with sync_playwright() as p:
     pg.close()
     # 3. a new visit (a new tab: a new session) on the same profile
     pg = c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
-    pg.goto(H.BASE + "index.html", wait_until="load"); pg.wait_for_timeout(3500)
+    pg.goto(H.BASE + "index.html#/fretboard", wait_until="load"); pg.wait_for_timeout(3500)
     s = pg.evaluate(STATE); print("  new visit:", s)
     check("a new visit opens on the whole neck", s["all"] == "true", s)
     check("Show back to Scale, Boxes Off", s["show"] == "ShowScale" and s["boxes"] == "BoxesOff", s)

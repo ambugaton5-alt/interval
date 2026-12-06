@@ -66,7 +66,7 @@ with sync_playwright() as p:
     check(q(page, "document.querySelector('.iv-x3-lv.is-on span').textContent") == 'Strum along', "level 4 is called Strum along")
     check(q(page, "getComputedStyle(document.querySelector('.iv-x3-stage .px-tabs')).display") == 'none', "the drill's own tabs give way to the page's levels")
     keys = q(page, "[...document.querySelectorAll('.px-strum-key')].map(k=>k.dataset.k.replace('px-strum-',''))")
-    check(len(keys) == 9 and 'faithful' in keys and 'custom' in keys, f"nine strum choices {keys}")
+    check(len(keys) == 11 and 'faithful' in keys and 'custom' in keys and 'shuffle' in keys and 'triplets' in keys, f"eleven strum choices, the shuffle and triplets with them (the rhythm engine, always on) {keys}")
     click(page, '[data-k="px-strum-faithful"]')
     lane = q(page, "[...document.querySelectorAll('.px-lane .px-lane-cell')].map(c=>c.classList.contains('is-hit')?(c.classList.contains('is-up')?'u':'d'):'.').join('')")
     check(lane == 'd.du.udu', f"Old faithful's lane reads d.du.udu ({lane})")

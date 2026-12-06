@@ -400,6 +400,16 @@ const feelOfGroove = (r) => (!r || r.meter !== '4/4' ? null : r.id in FEEL_GROOV
 let FEEL = null;
 /** Hand the score feel.json (the rhythm engine's hook does, as the page starts). */
 function setFeel(j) { FEEL = j && j.d && j.pick ? j : null; return FEEL; }
+// slice 3 (ADR-081): comping takes the drummer's pocket. GuitarSet's comp players (feel.json `comp`, make_comp.py.txt):
+// which one each band style's guitar and keys follow. Neo-Soul, Motown and Afrobeat take the funk players (GuitarSet has
+// no soul or afrobeat; their comping is sixteenth-based like funk's); styles not here keep their comping where it is.
+// Chris's blind A/B (6 Dec, ADR-083): Neo-Soul and Afrobeat sounded better with the comping left where it was, so they
+// are out; Funk, Bossa and Hard Rock (rock) wanted it in the pocket.
+const COMP_STYLES = {
+  rock: 'rock', indie: 'rock', ballad: 'rock', stoner: 'rock', prog70s: 'rock', pop: 'rock',
+  folk: 'ss', country: 'ss', twostep: 'ss', funk: 'funk', citypop: 'funk', motown: 'funk',
+  bossa: 'bossa', samba: 'bossa', jazz: 'jazz',
+};
 /** The timing a song plays when it has never set its own (slice 3, ADR-063): Chris's ear for its style's drummer
  *  (`ear` on its pick line: natural where he picked Natural, tight elsewhere until heard); 'natural' with no drummer. */
 const feelOf = (song, D = FEEL) => {
@@ -409,49 +419,53 @@ const feelOf = (song, D = FEEL) => {
 };
 /** For a band arrangement: { song, sub (steps a beat), spb (s a beat), stepTime (the band's, swing included),
  *  R (the band's rhythm library), feel (optional, else the loaded feel.json) }. Null outside 4/4. Otherwise `bar(b)` is null for a bar
- *  with no measured drummer, or { off(lane, step), kick(step), acc(lane, step, written) }: seconds off the band's grid
- *  and a loudness factor for that hit. Tight is a measured bar with no offsets (and no written laid-back backbeat);
- *  Natural is the style's Natural drummer at 100%, Loose its most laid-back one; a song that never set its timing plays
- *  its drummer's ear default (feelOf); until feel.json arrives Natural plays as Tight. Templates are in ms as measured, capped at a tenth of a step so a fast song keeps its grid. */
+ *  with no measured drummer, or { off(lane, step), kick(step), acc(lane, step, written), comp(step) }: seconds off the
+ *  band's grid and a loudness factor for that hit; comp is where a guitar or keys stroke starts. Tight is a measured bar
+ *  with no offsets (and no written laid-back backbeat); Natural is the style's Natural drummer, Loose its most laid-back
+ *  one; a song that never set its timing plays its drummer's ear default (feelOf). Until feel.json arrives Natural plays
+ *  as Tight. Templates are in ms as measured, capped at a tenth of a step (a pick line's `cap` can hold kick, snare and
+ *  toms tighter) so a fast song keeps its grid; the hat and ride take the loudness shape at the pick line's `loud`. */
 function bandFeel(o) {
   const D = o.feel || FEEL, song = o.song, sub = o.sub, spb = o.spb;
   if ((song.meter || '4/4') !== '4/4') return null;
-  const dial = 1;
-  // slice 3 (ADR-063): a song that never set its timing plays its drummer's ear default (Natural where Chris picked it)
   const whoOf = (p) => { const f = song.feel || (p && p.ear === 'natural' ? 'natural' : 'tight'); return f === 'tight' ? null : f === 'loose' ? 'loose' : 'natural'; };
   const tplOf = (ds) => { const p = D && D.pick[ds], who = whoOf(p), e = p && who && D.d[ds + '/' + p[who]]; return e && ((e.bins === 3 && sub === 3) || (e.bins === 4 && (sub === 4 || sub === 2))) ? e : null; };
   const pos = (st) => (sub === 2 ? (st % 2) * 2 : st % sub);
   // a sixteenth template is measured from the straight grid: where the style's own swing already moves a note the
-  // drummer's way, the swing counts as that much of his habit (a triplet template is measured from the swing curve)
-  const swungBy = (st) => { const k = st % sub; return o.stepTime(0, k, 'ride') - (k / sub) * spb; };
-  const off = (tpl, fam, st) => {
-    const F_ = fam && tpl[fam], x = F_ ? F_.ms[pos(st)] : null;
+  // player's way, the swing counts as that much of his habit (a triplet template is measured from the swing curve)
+  const swungBy = (st, role) => { const k = st % sub; return o.stepTime(0, k, role) - (k / sub) * spb; };
+  const shift = (x, bins, st, frac, role) => {
     if (x == null) return 0;
-    let s = (x / 1000) * dial;
-    if (tpl.bins === 4) { const S = swungBy(st); if (S && Math.sign(S) === Math.sign(s)) s = Math.sign(s) * Math.max(0, Math.abs(s) - Math.abs(S)); }
-    const cap = (0.1 * spb) / tpl.bins;
+    let s = x / 1000;
+    if (bins === 4) { const S = swungBy(st, role); if (S && Math.sign(S) === Math.sign(s)) s = Math.sign(s) * Math.max(0, Math.abs(s) - Math.abs(S)); }
+    const cap = (frac * spb) / bins;
     return Math.max(-cap, Math.min(cap, s));
   };
-  // the hat and ride take his loudness across the beat (his loudest position 1) in place of the written accent's;
-  // kick, snare and toms keep their written letters, which already say how loud each hit is
-  const acc = (tpl, st, base) => {
+  const off = (tpl, cap, fam, st) => { const F_ = fam && tpl[fam]; return F_ ? shift(F_.ms[pos(st)], tpl.bins, st, fam === 'cymbal' ? cap[1] : cap[0], 'ride') : 0; };
+  // the hat and ride take his loudness across the beat (his loudest position 1) in place of the written accent's, at
+  // the pick line's strength; kick, snare and toms keep their written letters, which already say how loud each hit is
+  const acc = (tpl, dial, st, base) => {
     const C = tpl.cymbal, x = C && C.vel ? C.vel[pos(st)] : null;
-    if (x == null) return base;
+    if (x == null || !dial) return base;
     const shape = x / Math.max(...C.vel.filter((y) => y != null));
     return st % sub === 0 ? base * (1 + (shape - 1) * dial) : base + (shape - base) * dial;
   };
+  const C = D && D.comp, cs = C && COMP_STYLES[song.style], cp = cs && C.pick[cs], ct = cp && C.d[cs + '/' + cp.player];
+  const comp = ct && ((ct.bins === 3 && sub === 3) || (ct.bins === 4 && (sub === 4 || sub === 2))) ? ct : null;
   return {
     bar(b) {
       const beat = b.sec && b.sec.beat && song.patterns ? song.patterns[b.sec.beat] : null;
       const r = beat && beat.from && o.R ? o.R.rhythmById(beat.from) : null;
       const ds = r ? feelOfGroove(r) : FEEL_STYLES[song.style] || null;
       if (!ds) return null;
-      const tpl = tplOf(ds);
+      const tpl = tplOf(ds), p = D && D.pick[ds], cap = (p && p.cap) || [0.1, 0.1], dial = p && p.loud != null ? p.loud / 100 : 1;
       return {
         ds, tpl,
-        off: (lane, st) => (tpl ? off(tpl, FEEL_FAM[lane], st) : 0),
-        kick: (st) => (tpl ? off(tpl, 'kick', st) : 0),
-        acc: (lane, st, base) => (tpl && (lane === 'H' || lane === 'O' || lane === 'R') ? acc(tpl, st, base) : base),
+        off: (lane, st) => (tpl ? off(tpl, cap, FEEL_FAM[lane], st) : 0),
+        kick: (st) => (tpl ? off(tpl, cap, 'kick', st) : 0),
+        acc: (lane, st, base) => (tpl && (lane === 'H' || lane === 'O' || lane === 'R') ? acc(tpl, dial, st, base) : base),
+        // the comping player's pocket, only in a bar whose drummer plays his template (the band moves together)
+        comp: (st) => (tpl && comp ? shift(comp.ms[pos(st)], comp.bins, st, 0.1, 'comp') : 0),
       };
     },
   };
@@ -465,6 +479,9 @@ const timingWords = (song) => {
     ['natural', 'Natural', m ? 'A real drummer\u2019s timing, measured' : 'Steady: no measured drummer for this style'],
     ['loose', 'Loose', m ? 'The style\u2019s most laid-back drummer' : 'Steady, a little looser']];
   w.on = feelOf(song); // slice 3: the Studio shows the default a song resolves to (its style's ear), not always Natural
+  // a style whose most laid-back drummer is its Natural one has no Loose of its own (Funk and Latin after Chris's ear)
+  const p = m && FEEL && FEEL.pick[m];
+  if (p && p.loose === p.natural) { w.splice(2, 1); if (w.on === 'loose') w.on = 'natural'; }
   return w;
 };
 
@@ -651,7 +668,7 @@ const api = {
   version: 1, F, fadd, fsub, fmul, fcmp, fnum, METERS, meterOf, secPerBeat, groupsOf, parseAt, formatAt, VEL, STROKE,
   make, serialize, fromBeat, toBeat, finestSteps, fromStrum, toStrum, fromCells, parseText, printText, euclid, rng,
   expand, swingRatio, SWING_FIT, ratioOfAmount, swingBeat, addTemplates, TEMPLATES, timeHits, plan, metronome, metronomePlan,
-  FEEL_STYLES, FEEL_GENRES, FEEL_GROOVES, FEEL_FAM, feelOfGroove, setFeel, bandFeel, feelOf, feelFor, timingWords,
+  FEEL_STYLES, FEEL_GENRES, FEEL_GROOVES, FEEL_FAM, COMP_STYLES, feelOfGroove, setFeel, bandFeel, feelOf, feelFor, timingWords,
   thinBar, trainer, analyse, transforms, score, scoreWords, counts,
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;

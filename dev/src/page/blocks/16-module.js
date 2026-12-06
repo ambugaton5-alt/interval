@@ -4139,66 +4139,8 @@ function Ro(t, { places: e, content: n, ...o }) {
           { class: "iv-note" },
           "Dotted words in readings, tool notes and legends open a short explanation. Off leaves them as plain text; Find and Library \u203A Terms still have every one.",
         ),
-        // folio v1 (5 Dec 2026): the new interface, in preview. One switch, per device, off by default; it reloads
-        // (blocks/66-iv-folio-hook.js owns interval.folio; canon dev/design/FOLIO.md)
-        at(
-          "Look",
-          Ne({
-            k: "set-folio",
-            label: "Look",
-            value: window.IntervalFolio?.on ? "folio" : "fieldwork",
-            onChange: (A) => window.IntervalFolio?.set(A === "folio"),
-            options: [
-              { value: "fieldwork", label: "Fieldwork" },
-              { value: "folio", label: "Folio (preview)" },
-            ],
-          }),
-        ),
-        l(
-          "p",
-          { class: "iv-note", "data-k": "set-folio-note" },
-          "Folio is the new look, in preview: neck and desk are one sheet of card, and a sounding note lights up like a lamp. Switching reloads the app.",
-        ),
-        // stand home v1 (5 Dec 2026): the Stand as home, in preview. One switch, per device, off by default; it reloads
-        // (blocks/64-iv-stand-hook.js owns interval.standhome; canon dev/design/STAND.md)
-        at(
-          "Home",
-          Ne({
-            k: "set-standhome",
-            label: "Home",
-            value: window.IntervalStandHome?.on ? "stand" : "places",
-            onChange: (A) => window.IntervalStandHome?.set(A === "stand"),
-            options: [
-              { value: "places", label: "Four places" },
-              { value: "stand", label: "Stand (preview)" },
-            ],
-          }),
-        ),
-        l(
-          "p",
-          { class: "iv-note", "data-k": "set-standhome-note" },
-          "In preview: the app opens on the Stand, with what you were playing, today\u2019s set, your pins and your week. Switching reloads.",
-        ),
-        // rhythm engine v1 (5 Dec 2026): one clock, one score, in preview. One switch, per device, off by default; it
-        // reloads (blocks/67-iv-rhythm-hook.js owns interval.rhythm; canon dev/design/RHYTHM.md)
-        at(
-          "Rhythm",
-          Ne({
-            k: "set-rhythm",
-            label: "Rhythm",
-            value: window.IntervalRhythm?.on ? "on" : "off",
-            onChange: (A) => window.IntervalRhythm?.set(A === "on"),
-            options: [
-              { value: "off", label: "As it is" },
-              { value: "on", label: "Rhythm engine (preview)" },
-            ],
-          }),
-        ),
-        l(
-          "p",
-          { class: "iv-note", "data-k": "set-rhythm-note" },
-          "The rhythm engine, in preview: a tempo chip beside the key that opens a metronome (a recorded woodblock, accents and subdivisions per beat, odd groupings, a click that thins out so you keep the time, a tempo trainer), and the band's own swing following the tempo the way drummers' does. Switching reloads the app.",
-        ),
+        // integrate-1 (6 Dec 2026): Look (Folio), Home (the Stand) and Rhythm (the rhythm engine) were preview switches
+        // here; each is now the only way the app works (Chris: "without having the settings option to select them")
         // colour check v2 (29 Nov 2026): a design-checking tool, not a setting; it lives in Find ("colour check")
         /* app audit v2: one Lighting control. It was Lighting On/Off here and Lighting detail under Quality; now Off (the
            old switch, which reloads), Standard and High (the quality dial, blocks/07), and Auto, which picks between those
@@ -4497,7 +4439,7 @@ function Ro(t, { places: e, content: n, ...o }) {
             ccBy4(),
           ),
           l("li", null, "Strings and percussion, and the metronome\u2019s woodblock and claves: VSCO-2 Community Edition and VCSL by Versilian Studios, CC0"),
-          /* rhythm slice 1: feel.json, the band drummer's measured feel (Settings › Rhythm); same commit as the data */
+          /* rhythm slice 1: feel.json, the band drummer's measured feel; same commit as the data */
           l(
             "li",
             null,
@@ -13231,6 +13173,10 @@ var PX3_SECS = [
       purpose: "One chord, note by note, in one position: hear which note gives it its colour.",
       kw: "arpeggio chord tones broken seventh maj7 dominant 7 minor sweep caged position outline root third fifth which note makes a",
       lv: ["Hear it", "With the route", "Landmarks", "From memory", "By ear", "Carry it"] },
+    { id: "caged", sec: "scales", title: "CAGED connections", icon: "caged", read: "LX-CAGED", see: ["the shapes on the Neck", "#/fretboard/shapes?view=shape&grips=1"],
+      purpose: "One chord in five places, the scale grown out of each shape, and the doors between them.",
+      kw: "caged system chord shapes five shapes map fretboard connect positions octave roots barre e shape a shape c shape g shape d shape grow the scale position playing progression",
+      lv: ["Five places", "Roots", "Grow the scale", "The join", "Name it anywhere", "One area"] },
     { id: "changes", sec: "chords", title: "Chord changes", icon: "changes", read: "B04", see: ["the Chord book", "#/library/chords"], jam: ["a progression", "#/jam"],
       purpose: "Any chords from the chord book: clean grips, then clean changes in time.",
       kw: "switching anchor pivot finger transition my are slow barre buzzes buzzing dead string",
@@ -13287,7 +13233,7 @@ var PX3_SECS = [
     "from-memory": ["shapes", 3],
   },
   // reading -> the exercise (and level) that practises it; each reading's first practice link, then chosen by hand (practice v3)
-  PX3_READ = Object.fromEntries("B02:keep-time.3|B04:changes.3|B05:strum.2|B05A:changes.3|B05C:changes.3|B05F:changes.4|B05W:strum.1|B06:hear-interval.1|B08:hear-chords.1|B09:find-note.4|B11R:find-note.1|B13:changes.3|B13B:strum.5|B13S:changes.3|B14B:call-answer|B14L:call-answer|B15:call-answer|BC1:changes.3|BC2:hear-interval|BC3:find-note.1|E01:hear-interval.1|E02:build.5|E03:hear-chords.1|E04:hear-rhythm.1|E05:find-note.1|E08:hear-chords.5|E09:build.3|E11:play-back.1|E12:call-answer|E15:changes.4|E18:shapes.3|E21:arpeggios.1|E19:triads.2|E27:call-answer|E28:keep-time.1|E29:land.1|E31:hear-chords|E32:hear-interval.3|E33:hear-chords.5|E34:hear-chords.5|E35:find-note.1|LX-CAGED:shapes.2|LX-LENSES:shapes.5|LX-ODDMETER:hear-rhythm.1|LX-PENTA:shapes.3|LX-SHAPES:shapes.2|N01:changes.1|N02:changes.3|N03:shapes.2|N04:shapes.2|N05:shapes.2|N06:build.1|N07:build.3|N08:hear-chords.5|N09:hear-chords|N10:hear-chords.5|N11:hear-chords.5|N12:hear-chords.1|N13:strum.4|N15:build.1|N16:land.1|NC1:find-note.3|NC2:hear-chords.5|NC3:strum.4|bj01:keep-time.1|bj05:call-answer|bs02:hear-interval|bs04:hear-rhythm.2|bs07:call-answer|u02:keep-time.3|u04:changes.2|u05:strum.2|u06:hear-interval|u08:hear-chords.1|u11:changes.3|u12:call-answer|ub01:hear-rhythm.1|ub04:changes.3|ub05:call-answer".split("|").map((x) => x.split(":"))),
+  PX3_READ = Object.fromEntries("B02:keep-time.3|B04:changes.3|B05:strum.2|B05A:changes.3|B05C:changes.3|B05F:changes.4|B05W:strum.1|B06:hear-interval.1|B08:hear-chords.1|B09:find-note.4|B11R:find-note.1|B13:changes.3|B13B:strum.5|B13S:changes.3|B14B:call-answer|B14L:call-answer|B15:call-answer|BC1:changes.3|BC2:hear-interval|BC3:find-note.1|E01:hear-interval.1|E02:build.5|E03:hear-chords.1|E04:hear-rhythm.1|E05:find-note.1|E08:hear-chords.5|E09:build.3|E11:play-back.1|E12:call-answer|E15:changes.4|E18:shapes.3|E21:arpeggios.1|E19:triads.2|LX-CAGED.use.1:caged.1|E27:call-answer|E28:keep-time.1|E29:land.1|E31:hear-chords|E32:hear-interval.3|E33:hear-chords.5|E34:hear-chords.5|E35:find-note.1|LX-CAGED:caged.1|LX-LENSES:shapes.5|LX-ODDMETER:hear-rhythm.1|LX-PENTA:shapes.3|LX-SHAPES:shapes.2|N01:changes.1|N02:changes.3|N03:shapes.2|N04:shapes.2|N05:shapes.2|N06:build.1|N07:build.3|N08:hear-chords.5|N09:hear-chords|N10:hear-chords.5|N11:hear-chords.5|N12:hear-chords.1|N13:strum.4|N15:build.1|N16:land.1|NC1:find-note.3|NC2:hear-chords.5|NC3:strum.4|bj01:keep-time.1|bj05:call-answer|bs02:hear-interval|bs04:hear-rhythm.2|bs07:call-answer|u02:keep-time.3|u04:changes.2|u05:strum.2|u06:hear-interval|u08:hear-chords.1|u11:changes.3|u12:call-answer|ub01:hear-rhythm.1|ub04:changes.3|ub05:call-answer".split("|").map((x) => x.split(":"))),
   // IVHost.drills: what the Library and older scripts read as "drills"
   ls = PX3.map((x) => ({ id: x.id, family: (PX3_SECS.find((s) => s.id === x.sec) || {}).title, title: x.title, purpose: x.purpose, read: x.read, icon: x.icon, evidence: `${x.lv.length} levels` }));
 function ivPx3Mem() {
@@ -15187,97 +15133,149 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       "heavy",
       "reggae",
     ],
+    // jam head 2 (6 Dec 2026, Chris: "include a search bar, and easy access to the custom track builder"): the backing
+    // tracks as one searchable list: build your own first, a search and a row of genre chips that stay in reach, then
+    // the tracks grouped by genre in plain rows that say key, tempo and metre; your own tracks are a genre of their own
     presets() {
       let t = window.IntervalBand,
         e = this.song(),
         n = this.api.context.get(),
-        o = this.st.pgenre === "Rock & Metal" ? (this.st.pgenre = "Rock, Punk & Prog") : this.st.pgenre || "",
-        G = [
-          "Rock, Punk & Prog",
-          "Metal",
-          "Pop & Indie",
-          "Soul, Funk & Gospel",
-          "Jazz & Blues",
-          "Folk & Country",
-          "Latin & Brazilian",
-          "Reggae & Caribbean",
-          "Electronic & Dance",
-          "World",
-          "Odd time",
+        g = this.st.pgenre === "Rock & Metal" ? (this.st.pgenre = "Rock, Punk & Prog") : this.st.pgenre || "",
+        G = ["Rock, Punk & Prog", "Metal", "Pop & Indie", "Soul, Funk & Gospel", "Jazz & Blues", "Folk & Country",
+          "Latin & Brazilian", "Reggae & Caribbean", "Electronic & Dance", "World", "Odd time"],
+        short = { "Rock, Punk & Prog": "Rock & prog", "Pop & Indie": "Pop", "Soul, Funk & Gospel": "Soul & funk",
+          "Jazz & Blues": "Jazz & blues", "Folk & Country": "Folk & country", "Latin & Brazilian": "Latin",
+          "Reggae & Caribbean": "Caribbean", "Electronic & Dance": "Electronic" },
+        mine = Object.entries(t.songs || {}).sort((x, y) => (x[0] < y[0] ? 1 : -1)),
+        items = [
+          ...mine.map(([id, S]) => ({ id: `song:${id}`, song: id, name: S.title, genre: "Yours",
+            meta: `${S.sections.length} section${S.sections.length > 1 ? "s" : ""}`, hay: S.title })),
+          ...t.TEMPLATES.map((r) => {
+            let f = r.desc.split(".")[0],
+              m = /(\d+)\s*bpm/.exec(f),
+              k = f.split(",")[0].trim(),
+              mt = /\b(\d{1,2}\/\d{1,2})\b/.exec(r.desc)?.[1];
+            return { id: `tpl:${r.id}`, name: r.name, genre: r.genre, title: r.desc,
+              meta: [k.length < 18 ? k : null, m ? `${m[1]} bpm` : null, mt && mt !== "4/4" ? mt : null].filter(Boolean).join(" \u00B7 "),
+              hay: `${r.name} ${r.genre} ${r.desc}` };
+          }),
+          ...this.LOOPS.map((id) => t.progById(id)).filter(Boolean).map((r) => ({
+            id: `lib:${r.id}`, name: t.chordsIn(r, n.tonic), genre: "Loops", title: `${r.name}: ${r.why}`,
+            meta: `${(r.genres?.[0] || "").replace(/ &.*/, "")} loop \u00B7 ${r.name}`,
+            hay: `${t.chordsIn(r, n.tonic)} ${r.name} ${(r.genres || []).join(" ")} loop ${r.why || ""}` })),
         ],
-        s = (r, c, d, u) =>
+        q = (this.trkTerm || "").trim().toLowerCase(),
+        words = q.split(/\s+/).filter(Boolean),
+        hit = (it) => words.every((w) => it.hay.toLowerCase().includes(w)),
+        inG = (it) => !g || it.genre === g,
+        shown = items.filter((it) => inG(it) && (!q || hit(it))),
+        cur = (it) => (it.song ? it.song === t.songId : e?.preset === it.id),
+        row = (it) =>
           l(
             "button",
             {
               type: "button",
               role: "listitem",
-              class: `ivj-preset${e?.preset === r ? " is-on" : ""}`,
-              "data-k": `ivj-pre-${r.replace(":", "-")}`,
-              "aria-current": e?.preset === r ? "true" : null,
-              title: u,
-              onclick: () => this.loadPreset(r),
+              class: `ivj-tl-row${cur(it) ? " is-on" : ""}`,
+              "data-k": `ivj-pre-${it.id.replace(":", "-")}`,
+              "aria-current": cur(it) ? "true" : null,
+              title: it.title || null,
+              onclick: () => (it.song ? (this.closeSheet("track"), it.song !== t.songId && this.openSong(it.song)) : this.loadPreset(it.id)),
             },
-            l("span", { class: "ivj-preset-n" }, c),
-            l("small", null, d),
+            l("span", { class: "ivj-tl-n" }, it.name),
+            l("span", { class: "ivj-tl-m" }, it.meta),
+            cur(it) ? l("span", { class: "ivj-tl-on" }, "Loaded") : null,
           ),
-        i =
-          o === "Loops"
-            ? []
-            : t.TEMPLATES.filter((r) => !o || r.genre === o).map((r) =>
-                s(`tpl:${r.id}`, r.name, r.desc.split(".")[0], r.desc),
-              ),
-        a =
-          !o || o === "Loops"
-            ? this.LOOPS.map((r) => t.progById(r))
-                .filter(Boolean)
-                .map((r) =>
-                  s(
-                    `lib:${r.id}`,
-                    `${(r.genres?.[0] || "Loop").replace(/ &.*/, "")} loop`,
-                    t.chordsIn(r, n.tonic),
-                    `${r.name}: ${r.why}`,
-                  ),
-                )
-            : [];
-      return l(
-        "section",
-        { class: "ivj-presets", "aria-label": "Presets" },
-        l(
-          "label",
-          { class: "iv-select ivj-pgenre" },
-          l("span", { class: "iv-sr" }, "Preset genre"),
+        groups = g || q ? [[g || null, shown]] : ["Yours", ...G, "Loops"].map((x) => [x, shown.filter((it) => it.genre === x)]),
+        count = (x) => items.filter((it) => it.genre === x).length,
+        chip = (x, label) =>
           l(
-            "select",
+            "button",
             {
-              "data-k": "ivj-pgenre",
-              onchange: (r) => (
-                (this.st.pgenre = r.target.value),
-                this.save(),
-                this.render(),
-                this.view.querySelector(".ivj-shelf")?.scrollTo({ left: 0 })
-              ),
+              type: "button",
+              class: `ivj-tl-chip${g === x ? " is-on" : ""}`,
+              "aria-pressed": String(g === x),
+              "data-k": `ivj-tl-g-${x ? x.split(/[ ,&]/)[0].toLowerCase() : "all"}`,
+              onclick: () => ((this.st.pgenre = g === x ? "" : x), this.save(), this.render(),
+                document.querySelector("dialog[data-sheet=ivj-track] .iv-sheet-body")?.scrollTo({ top: 0 })),
             },
-            l("option", { value: "", selected: !o || null }, "All genres"),
-            G.map((r) =>
-              l(
-                "option",
-                { value: r, selected: o === r || null },
-                {
-                  "Rock, Punk & Prog": "Rock, punk & prog",
-                  "Pop & Indie": "Pop",
-                  "Soul, Funk & Gospel": "Soul & funk",
-                  "Jazz & Blues": "Jazz & blues",
-                  "Folk & Country": "Folk & country",
-                  "Latin & Brazilian": "Latin",
-                  "Reggae & Caribbean": "Caribbean",
-                  "Electronic & Dance": "Electronic",
-                }[r] || r,
-              ),
-            ),
-            l("option", { value: "Loops", selected: o === "Loops" || null }, "Loops"),
+            label,
+            l("span", { class: "ivj-tl-c" }, String(x ? count(x) : items.length)),
+          );
+      this.trkQ ||
+        (this.trkQ = l("input", {
+          type: "search",
+          class: "ivj-tl-q",
+          "data-k": "ivj-tl-q",
+          placeholder: "Search tracks: style, feel, key, chords",
+          "aria-label": "Search the backing tracks",
+          enterkeyhint: "search",
+          autocomplete: "off",
+          oninput: (r) => ((this.trkTerm = r.target.value), this.render()),
+        }));
+      this.trkQ.value !== (this.trkTerm || "") && (this.trkQ.value = this.trkTerm || "");
+      return [
+        l(
+          "div",
+          { class: "ivj-tl-find" },
+          l("label", { class: "ivj-tl-qwrap" }, l("span", { class: "iv-sr" }, "Search"), this.trkQ),
+          l(
+            "div",
+            { class: "ivj-tl-chips", role: "group", "aria-label": "Genres" },
+            chip("", "All"),
+            mine.length ? chip("Yours", "Yours") : null,
+            G.map((x) => chip(x, short[x] || x)),
+            chip("Loops", "Loops"),
           ),
         ),
-        l("div", { class: "ivj-shelf", role: "list", "aria-label": o || "All presets" }, i, a),
+        l(
+          "section",
+          { class: "ivj-presets ivj-tl", "aria-label": g || "All backing tracks" },
+          shown.length
+            ? groups.filter(([, xs]) => xs.length).map(([x, xs]) => [
+                x && !g ? l("h3", { class: "ivj-tl-h" }, x === "Yours" ? "Your tracks" : x) : null,
+                l("div", { class: "ivj-tl-list", role: "list", "aria-label": x || "Results" }, xs.map(row)),
+              ])
+            : l(
+                "p",
+                { class: "ivj-tl-none" },
+                `No track matches \u201C${this.trkTerm.trim()}\u201D${g ? ` in ${short[g] || g}` : ""}. `,
+                g
+                  ? l("button", { type: "button", class: "ivj-tl-link", onclick: () => ((this.st.pgenre = ""), this.save(), this.render()) }, "Search every genre")
+                  : l("button", { type: "button", class: "ivj-tl-link", onclick: () => this.buildNew("loop") }, "Build your own"),
+              ),
+        ),
+      ];
+    },
+    // a new track from scratch, straight into the builder (Chris: "easy access to the custom track builder")
+    buildNew(kind) {
+      let e = window.IntervalBand,
+        r = this.api.context.get(),
+        c = kind === "loop" ? At.find((d) => d.id === "four-chord") || At[0] : null,
+        d = e.newSong(kind, {
+          tonic: r.tonic,
+          scale: r.scale,
+          tempo: r.tempo,
+          meter: r.meter,
+          ...(c ? { bars: this.formBars(c), name: c.name, one: !0 } : {}),
+        });
+      (this.closeSheet("track"), (this.trkTerm = ""), this.openSong(d), this.revealTray());
+    },
+    trackTop() {
+      return l(
+        "div",
+        { class: "ivj-tl-build" },
+        l("p", { class: "ivj-tl-bh" }, "Build your own"),
+        l(
+          "div",
+          { class: "ivj-tl-brow" },
+          l("button", { type: "button", class: "ivj-tl-b", "data-k": "ivs-new-loop", onclick: () => this.buildNew("loop") },
+            l("span", { class: "ivj-tl-bn" }, "A loop"), l("span", { class: "ivj-tl-bm" }, "One section to play over")),
+          l("button", { type: "button", class: "ivj-tl-b", "data-k": "ivs-new-blank", onclick: () => this.buildNew("blank") },
+            l("span", { class: "ivj-tl-bn" }, "A song"), l("span", { class: "ivj-tl-bm" }, "Verse and chorus to build on")),
+          l("button", { type: "button", class: "ivj-tl-b", "data-k": "ivs-edit", onclick: () => (this.closeSheet("track"), this.revealTray()) },
+            l("span", { class: "ivj-tl-bn" }, "Edit this one"), l("span", { class: "ivj-tl-bm" }, "Parts, sound and form")),
+        ),
       );
     },
     LOOPS: [
@@ -15478,7 +15476,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                     type: "button",
                     "data-k": `jam-bar-${w}`,
                     "aria-pressed": S ? String(w === X) : null,
-                    "aria-label": `${h[w] < 1 ? "Half bar" : "Bar"} ${w + 1}: ${y}, ${v}${fn ? `, ${fn}` : ""}${this.playing ? " — jump here" : S ? " — change this chord" : ""}`,
+                    "aria-label": `${h[w] < 1 ? "Half bar" : "Bar"} ${w + 1}: ${y}, ${v}${fn ? `, ${fn}` : ""}${this.readings()?.[w]?.chordMode ? `, ${this.readings()[w].chordMode.name}` : ""}${this.playing ? " — jump here" : S ? " — change this chord" : ""}`,
                     onpointerdown: (E) => {
                       E.button > 0 || ((this.pressAt = performance.now()), this.seek(w));
                     },
@@ -15488,13 +15486,14 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                   },
                   l("span", { class: "iv-jam-bar-n" }, String(w + 1)),
                   l("strong", { class: "iv-jam-sym" }, y),
+                  // jam head 2: two lines, chord over numeral and function; the chord's mode is named once, under
+                  // the neck, for the chord in hand (it was a third and fourth line on every card)
                   l(
                     "span",
                     { class: "ivj-numrow" },
                     l("span", { class: "iv-jam-num" }, v),
                     fn ? l("span", { class: "ivj-fn" }, fn) : null,
                   ),
-                  l("span", { class: "iv-jam-mode" }, this.readings()?.[w]?.chordMode?.name || ""),
                   this.shapes() ? this.gripFor(y, v, w) : null,
                   this.beatSlot(w, a, isNext),
                 ),
@@ -15572,6 +15571,9 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         sharp = m[1] === "\u266f" || m[1] === "#";
       if (sharp) return null;
       if (flat) return b === "III" ? "home" : b === "VI" ? "away" : b === "VII" ? "tension" : null;
+      // jam head 2: a dominant seventh on II, III, VI or VII is borrowed from the key it points to (V7 of V, of vi, ...):
+      // it pulls, so it is tension, whatever its degree would be at home (City Pop's III7 read "home")
+      if (/^(II|III|VI|VII)$/.test(m[2]) && /^(7|9|11|13)(?!\d)/.test(String(v).trim().slice(m[0].length))) return "tension";
       return { I: "home", III: "home", VI: "home", II: "away", IV: "away", V: "tension", VII: "tension" }[b] || null;
     },
     // the grip for a card: the chord book's grip that sits in the hand position the neck shows, so grip and scale meet
@@ -16150,21 +16152,8 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     songMenu(t) {
       let e = window.IntervalBand,
         n = this.api.context.get(),
-        o = Object.entries(e.songs).sort((a, b) => (a[0] < b[0] ? 1 : -1)),
         s = (a) => {
           (this.closeSheet("track"), a());
-        },
-        i = (a) => {
-          let r = this.api.context.get(),
-            c = a === "loop" ? At.find((d) => d.id === "four-chord") || At[0] : null,
-            d = e.newSong(a, {
-              tonic: r.tonic,
-              scale: r.scale,
-              tempo: r.tempo,
-              meter: r.meter,
-              ...(c ? { bars: this.formBars(c), name: c.name, one: !0 } : {}),
-            });
-          this.openSong(d);
         };
       if (this.renamingSong)
         return l(
@@ -16209,6 +16198,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       return l(
         "div",
         { class: "ivj-trackbody" },
+        l("h3", { class: "ivj-tl-h" }, `This track: ${t.title}`),
         l(
           "div",
           { class: "ivj-menu ivj-songmenu" },
@@ -16325,46 +16315,6 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                       ));
                 }),
             }),
-          ),
-          o.length > 1
-            ? [
-                l("p", { class: "ivj-menu-h" }, "Your backing tracks"),
-                l(
-                  "div",
-                  { class: "ivj-menu-list" },
-                  o.map(([a, r]) =>
-                    l(
-                      "button",
-                      {
-                        type: "button",
-                        class: `ivj-menu-item${a === e.songId ? " is-on" : ""}`,
-                        "aria-current": a === e.songId ? "true" : null,
-                        "data-k": `ivs-open-${a}`,
-                        onclick: () => s(() => a !== e.songId && this.openSong(a)),
-                      },
-                      l("span", null, r.title),
-                      l("small", null, `${r.sections.length} section${r.sections.length > 1 ? "s" : ""}`),
-                    ),
-                  ),
-                ),
-              ]
-            : null,
-          l("p", { class: "ivj-menu-h" }, "Start blank"),
-          l(
-            "div",
-            { class: "ivj-menu-list" },
-            l(
-              "button",
-              { type: "button", class: "ivj-menu-item", "data-k": "ivs-new-loop", onclick: () => s(() => i("loop")) },
-              l("span", null, "A loop"),
-              l("small", null, "One section to play over"),
-            ),
-            l(
-              "button",
-              { type: "button", class: "ivj-menu-item", "data-k": "ivs-new-blank", onclick: () => s(() => i("blank")) },
-              l("span", null, "Verse and chorus"),
-              l("small", null, "Two sections to build on"),
-            ),
           ),
         ),
       );
@@ -16522,12 +16472,14 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         sh.body.addEventListener("click", (ev) => {
           let b = ev.target.closest?.("button");
           b &&
-            ((id === "prog" && b.matches(".iv-jam-form")) || (id === "track" && b.matches(".ivj-preset"))) &&
+            ((id === "prog" && b.matches(".iv-jam-form")) || (id === "track" && b.matches(".ivj-tl-row:not([data-k^=ivj-pre-song])"))) &&
             setTimeout(() => this.closeSheet(id), 140);
         });
         (this.view.closest(".iv") || document.body).append(sh.el);
       }
       ((sh.el.querySelector(".iv-sheet-head h2").textContent = this.sheetTitle(id)), sh.open(), this.render());
+      // the track list's search sits under the sheet's head while the list scrolls
+      sh.el.style.setProperty("--ivj-headh", `${sh.el.querySelector(".iv-sheet-head").offsetHeight}px`);
       requestAnimationFrame(() =>
         sh.body.querySelector(".is-on, [aria-current=true]")?.scrollIntoView({ block: "center" }),
       );
@@ -16548,7 +16500,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           }
           this.trackPaint = !0;
           let m = this.songMenu(S);
-          ((this.trackPaint = !1), be(sh.body, l("p", { class: "ivj-menu-h" }, "Presets"), this.presets(), m));
+          ((this.trackPaint = !1), be(sh.body, this.trackTop(), this.presets(), m));
         }
         id === "prog" && be(sh.body, this.progBody(f, g));
         id === "build" &&
@@ -17688,7 +17640,9 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
               f: D.f,
               kind: "ghost",
               ring: "octave",
-              label: "",
+              // jam head 2: a note coming in the next chord that the neck doesn't show yet carries its name (Chris's
+              // screenshot: empty rings on C and D before D7)
+              label: o.labels === "blank" ? "" : F(p.chord.byPc?.get(B(D.midi, 12))?.sp || L(B(D.midi, 12))),
               title: `${F(L(B(D.midi, 12)))} \u2014 coming in ${p.chord.symbol}`,
             });
       let ee = Math.min(s.frets, Math.max(15, h.hi + 2)),
@@ -18025,4 +17979,4 @@ function ivIndexTabs(o) {
 });
 var Pl = await Fl();
 window.__ivPathsAll = Pl.collections;
-window.interval = Ro(document.getElementById("app"), { places: [...(window.IntervalStandHome?.on ? [ivStandPlace] : []), Vi, qi, Qi, na], content: Pl });
+window.interval = Ro(document.getElementById("app"), { places: [ivStandPlace, Vi, qi, Qi, na], content: Pl });
