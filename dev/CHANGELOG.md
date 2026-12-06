@@ -24,6 +24,11 @@ velocity under an acoustic guitar.
 Round three: Disco B ("sour overlap", "dynamics still feel stilted"), Power Metal and the ground back to A (the ground
 "still needs to be lower"). Round four: no overlap and shorter releases again, one recorded dynamic per section (a
 chord no longer flips between the soft and loud recordings), and the mix lift as a level, not a bow.
+Round four: B on all five votes, still "late", "silences at strange times", "jarring stops and starts". Measured: two
+older bugs. Every keys and synth segment ended a sixteenth late, so chords overlapped, ties failed, and the old note's
+late off silenced the re-struck one (piano and organ pads too); and a spiccato chop on a held pitch cut the held note.
+Both fixed (level holes per minute: today 4-6, round four 50-65, round five 0), the long recordings held steady from
+where the bow has spoken, the set 2 dB lower.
 ## 6 Dec 2026 · Practice next v1, part 3: Play along, and a CAGED trainer planned (release `2026-12-06.practice-2`)
 
 Chris: "Make changes, tweaks, and refinements, and start the next phase, focusing on scale shape play along (could you

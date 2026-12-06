@@ -1963,8 +1963,10 @@ class BandProcessor extends BaseProcessor {
         if (e.k === 'rot') { if (this.sy) this.sy.keys.setRotary(!!e.fast); break; }
         if (e.k === 'reg') { if (this.sy) this.sy.keys.setReg(e.bars, e.perc); break; }
         if (e.k === 'expr') { if (this.sy) this.sy.keys.setExpr(e.v, e.sec); break; }
+        // a short bow (spiccato, pizzicato) is its own note: the same pitch held in the chord underneath keeps sounding
+        const nk = e.art === 'spic' || e.art === 'pizz' ? e.art + e.n : e.n;
         if (e.k === 'on') {
-          const old = this.keysNotes.get(e.n);
+          const old = this.keysNotes.get(nk);
           if (old && old.active && old !== SY_NOTE) old.release(e.art ? 250 : 30); // a bow change overlaps; a key re-strike does not
           const zone = this.voices.keysSample ? this.pickZone('keys', e.n, e.v) : null;
           const ri = !zone ? this.insts[this.voices.keys] : null;
@@ -1974,9 +1976,9 @@ class BandProcessor extends BaseProcessor {
           else if (this.voices.keys === 'piano') { v = this.alloc(this.pianoVoices); v.start('piano', e.n, e.v, rng); v.target = 'keys'; }
           else if (this.syOn.keys) { if (old === SY_NOTE) this.sy.keys.noteOff(e.n); this.sy.keys.noteOn(e.n, e.v); this.syKeysAt[e.n] = this.frame; this.keysNotes.set(e.n, SY_NOTE); break; }
           if (v) v.onAt = this.frame;
-          this.keysNotes.set(e.n, v);
+          this.keysNotes.set(nk, v);
         } else if (e.k === 'off') {
-          const v = this.keysNotes.get(e.n);
+          const v = this.keysNotes.get(nk);
           if (v === SY_NOTE) {
             // an off arriving just after a re-strike of the same note belongs to the old note
             if (this.frame - this.syKeysAt[e.n] < 0.05 * SR) break;
@@ -1986,7 +1988,7 @@ class BandProcessor extends BaseProcessor {
           // an off arriving just after a re-strike of the same note belongs to the old note
           if (v && v.onAt != null && this.frame - v.onAt < 0.05 * SR) break;
           if (v && v.active) v.release(v instanceof SampleVoice ? 200 : undefined);
-          this.keysNotes.delete(e.n);
+          this.keysNotes.delete(nk);
         }
         break;
       }

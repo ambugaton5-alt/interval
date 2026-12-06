@@ -1953,6 +1953,7 @@ function arrange(song, opts = {}) {
   const doubleGtr = band.gtr.on && (band.gtr.voice === 'crunch' || band.gtr.voice === 'heavy') && ['power', 'chug', 'boogie'].includes(band.gtr.part || style.gtr.part);
   let prevKeys = null;
   let padHeld = new Map(); // sustained pad notes still sounding: note → its off event (so a repeated note ties over)
+  const keysOff = new Map(); // each keys note's off event, by pitch (and short bowing): a later note never outlives its successor's start
   // the synth engine's voices (old saves name the old synths: organ, pad, synth)
   const keysVoice = VOICE_ALIAS[band.keys.voice] || band.keys.voice;
   const bassVoice = VOICE_ALIAS[band.bass.voice] || band.bass.voice;
@@ -2372,9 +2373,13 @@ function arrange(song, opts = {}) {
       // and in an acoustic band it plays under the guitar, not over it (Chris, the folk ground: "a little too loud")
       // (a level, `g`, not a harder bow: the bow's dynamic is the section's, `lv`, so a chord never flips between the
       // soft and the loud recording on a whim of velocity; Chris, round three: "the dynamics still feel stilted")
-      const bowG = !bowed ? 1 : band.gtr.voice === 'heavy' ? 1.35 : band.gtr.voice === 'acoustic' || band.gtr.voice === 'nylon' ? 0.4 : 1;
+      const bowG = !bowed ? 1 : band.gtr.voice === 'acoustic' || band.gtr.voice === 'nylon' ? 0.5 : 1;
       const bowLv = bar.energy <= 2 ? 0.4 : 0.9;
-      const note = (t, n, v, len) => { const on = { t, inst: 'keys', k: 'on', n, v: Math.min(1, v) }; if (kArt) { on.art = kArt; on.lv = bowLv; if (bowG !== 1) on.g = bowG; if (kAtk) on.atk = kAtk; if (kAtk <= 0.03 && kArt !== 'spic' && kArt !== 'pizz') on.sk = 1; } push(on); const off = { t: t + len, inst: 'keys', k: 'off', n }; push(off); return off; };
+      const note = (t, n, v, len) => { const on = { t, inst: 'keys', k: 'on', n, v: Math.min(1, v) }; if (kArt) { on.art = kArt; on.lv = bowLv; if (bowG !== 1) on.g = bowG; if (kAtk) on.atk = kAtk; if (kAtk <= 0.03 && kArt !== 'spic' && kArt !== 'pizz') on.sk = 1; } push(on); const off = { t: t + len, inst: 'keys', k: 'off', n }; const nk = kArt === 'spic' || kArt === 'pizz' ? (off.art = kArt) + n : n;
+        // the same key struck again: the earlier note ends there (its off would otherwise land after the new note's
+        // start and silence it)
+        const was = keysOff.get(nk); if (was && was.t > t) was.t = Math.max(t - 0.002, was.t0 ?? 0); off.t0 = t; keysOff.set(nk, off);
+        push(off); return off; };
       const sUp = bowed && !!next && next.si !== bar.si && next.energy > bar.energy && next.energy >= 4;
       const piano = keysVoice === 'piano' || keysVoice === 'ep' || !!(SYNTHS[keysVoice] && SYNTHS[keysVoice][2]);
       const O = kRole === 'organ' ? ORGANIST[keysVoice] : null;
@@ -2413,7 +2418,11 @@ function arrange(song, opts = {}) {
         const voicing = keysVoicing(pcs, prevKeys, 52, 79, bar.energy >= 4 ? 4 : 3);
         prevKeys = voicing;
         const segT = stepTime(barStart, seg.from);
-        const segEnd = stepTime(barStart, seg.to - 0.001) + stepSec * 0.999;
+        // the segment ends where its last step ends (stepTime of the fractional step seg.to - 0.001 is already the next
+        // step's time, so adding a step ran every held chord a sixteenth into the next one: the overlap soured the
+        // change, defeated the ties, and the old chord's late note-off then silenced the re-struck note. Chris, strings
+        // v2 rounds three and four: "sour overlap", "goes quiet or silences at strange times")
+        const segEnd = stepTime(barStart, seg.to - 1) + stepSec;
         const lhRoot = bassNote(mod12(tonicPc(keyCtx) + (seg.chord.bass ?? seg.chord.root)), 45, band.bass.on ? 40 : 33, band.bass.on ? 52 : 45);
         const fifth = lhRoot + 7;
         // the way this part is bowed, and how long a sustained note takes to swell in: only a slow song's quiet pad eases
@@ -2525,7 +2534,11 @@ function arrange(song, opts = {}) {
       segs.forEach((seg) => {
         const pcs = chordPcs(seg.chord, keyCtx);
         const segT = stepTime(barStart, seg.from);
-        const segEnd = stepTime(barStart, seg.to - 0.001) + stepSec * 0.999;
+        // the segment ends where its last step ends (stepTime of the fractional step seg.to - 0.001 is already the next
+        // step's time, so adding a step ran every held chord a sixteenth into the next one: the overlap soured the
+        // change, defeated the ties, and the old chord's late note-off then silenced the re-struck note. Chris, strings
+        // v2 rounds three and four: "sour overlap", "goes quiet or silences at strange times")
+        const segEnd = stepTime(barStart, seg.to - 1) + stepSec;
         const root = mod12(tonicPc(keyCtx) + seg.chord.root);
         const qiv = (QUALITIES[seg.chord.q] || QUALITIES.maj).iv;
         if (part === 'pad' || part === 'stabs') {

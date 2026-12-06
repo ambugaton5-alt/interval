@@ -31,8 +31,8 @@ The engine (`blocks/08`): `playInst` keeps the zones of the articulation a note 
 
 The arranger (`blocks/09`, the keys part, `bowed` when the keys voice is strings), one line choosing per segment:
 
-- every bowed note: the section's recorded dynamic (`lv`: soft at energy 1-2, full above), a mix level (`g`), and a
-  quick-start sus or trem note begins where the bow has spoken (`sk`).
+- every bowed note: the section's recorded dynamic (`lv`: soft at energy 1-2, full above), a mix level (`g`: 0.5
+  under an acoustic or nylon guitar), and a quick-start sus or trem note begins where the bow has spoken (`sk`).
 - pad: sus, starting in 30 ms, except a slow song's (under 80 bpm) quiet pad, which eases in over 0.12 s (0.06 s at
   energy 3 and up); the bar before a section of energy 4 or more
   that is louder than this one is trem (no ties into or out of it); a loud (4+), straight (swing under 0.1), quick
@@ -62,6 +62,20 @@ The arranger (`blocks/09`, the keys part, `bowed` when the keys voice is strings
    and the loud recording (26 dB and a different tone apart) on small velocity changes; the mix lift is a level (`g`:
    1.35 in a high-gain band, 0.4 under an acoustic or nylon guitar), not velocity. Strings alone against today's:
    Disco -1.1, Power Metal -0.1, the ground -6.5 dB; bands +0.1, 0.0, -1.4 LUFS.
+   Round four (6 Dec): B on all five votes, but Disco "still feels like it's sluggish and late, and not landing on the
+   beat. Dynamics are still off", Power Metal "goes quiet or silences at strange times", the ground "strange jarring
+   stops and starts". Measured, not guessed (25 ms level frames 8 dB under both sides within 0.3 s: today's strings
+   4-6 per minute, round four 50-65): two bugs older than strings v2. (1) Every keys and synth segment ended a
+   sixteenth late (`segEnd` added a step to stepTime(seg.to - 0.001), which is already the next step's time), so held
+   chords overlapped the next by a sixteenth, ties never matched (the window is 80 ms), and the old note's late off
+   silenced the re-struck note (the engine only ignores an off within 50 ms of a strike). Now segEnd is
+   stepTime(seg.to - 1) + stepSec, and `keysOff` ends any earlier note of the same key at a new note's start. (2) A
+   spiccato chop on the held chord's top pitch released that note in the engine (one note per pitch): short bowings
+   are now keyed apart (`nk`, and their offs carry `art`). Also: the long recordings are levelled (0.25 s envelope)
+   from the speak point on, which is now 80% of the settled level (they swelled and sagged up to 7 dB per loop); the
+   high-gain lift is gone and the acoustic setback is 0.5; the set 2 dB lower. Round five: holes 0, 0, 0; strings
+   alone -0.9 (Disco), -0.2 (Power Metal), -8.6 dB (ground); bands +0.1, 0.0, -1.8 LUFS. The organ shared bug (1):
+   6/8 Soul's organ alone is 0.9 dB fuller with it fixed (on the page for Chris).
 2. The styles that play strings (Disco, Power Metal, the folk ground; four more have them off) only ever ask for a
    pad. A string part of their own (a section line, countermelodies, falls and runs) would use the set properly.
 3. The partner's Strings (partner.js) still plays its own patch; it could play this set.

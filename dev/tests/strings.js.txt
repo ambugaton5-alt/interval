@@ -66,7 +66,12 @@ const ons = (s) => { const a = A.arrange(s, {}); return { a, k: a.events.filter(
   const q = lv(0, 3 * a.barSec - 0.1), l = lv(4 * a.barSec, 8 * a.barSec);
   check('the arranger: the bow\'s dynamic is the section\'s (one recorded dynamic per section, soft when quiet)', q.size === 1 && l.size === 1 && [...q][0] < 0.576 && [...l][0] > 0.576, [[...q], [...l]]);
   const s2 = song('pad', 'strings', 'folk'); s2.band.gtr.voice = 'acoustic'; const r2 = ons(s2);
-  check('the arranger: under an acoustic guitar the section is set back by level (g), not a softer bow', r2.k.every((e) => e.g === 0.4), r2.k.slice(0, 2)); }
+  check('the arranger: under an acoustic guitar the section is set back by level (g), not a softer bow', r2.k.every((e) => e.g === 0.5), r2.k.slice(0, 2)); }
+{ const s = song('pad', 'strings', 'disco'); s.tempo = 120; const ev = A.arrange(s, {}).events.filter((e) => e.inst === 'keys');
+  const offs = ev.filter((e) => e.k === 'off'), sp = ev.filter((e) => e.k === 'on' && e.art === 'spic');
+  check('the arranger: a spiccato note\'s off names its bowing (the engine keeps it apart from the same pitch held underneath)', sp.length && offs.filter((e) => e.art === 'spic').length === sp.length, [sp.length, offs.filter((e) => e.art === 'spic').length]); }
+{ const m2 = JSON.parse(fs.readFileSync(mapP, 'utf8'));
+  check('the set: every long note speaks within 0.3 s', m2.zones.filter((z) => z.sk != null).every((z) => z.sk <= 0.3 * m2.sr), 0); }
 { const { k } = ons(song('pulse'));
   check('the arranger: a pulse is spiccato', k.length && k.every((e) => e.art === 'spic'), k.slice(0, 3)); }
 { const { k } = ons(song('ballad'));
