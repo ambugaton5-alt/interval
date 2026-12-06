@@ -73,9 +73,16 @@ about 9.5 px (about 8 arcmin): roughly half the floor. Everything the player rea
 needs to be about 2 to 2.4 times larger at his distance; that, not more panels, is the first use of an ultrawide.
 At 2x the neck is about 2,660 px wide for 22 frets, which a 3,440 px screen holds and a 1,920 px one does not.
 
+## C2b. Released 6 Dec 2026: `2026-12-06.pc-uke-1`
+
+Steps 0 to 2 (chord tones step between chords; uke doubled notes, lesson fingers, Grip check; the rest of the scale as
+named chips and inlays as printed discs, his pick C) are on production, verified by `/release.json` (index.html
+`8fe6bdf2…`). Tests run: see the CHANGELOG entry (the sound-only tests were not run; nothing here touches sound).
+Further work goes on branch `pc-uke-1` (the old `pc-uke-0` on GitHub is stale: a force push to tidy it was refused).
+
 ## C3. Waiting on Chris
 
-- **Passing notes**: A, B or C (section C).
+- Passing notes: decided, C (released).
 - Windows display scaling; whether he uses browser zoom.
 - Questions asked 6 Dec: his monitor(s) and scaling; his ukulele(s) and tuning; what he plays and wants from the uke;
   whether routine fixes may release to production as they land.
