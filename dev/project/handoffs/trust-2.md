@@ -147,8 +147,8 @@ set; add `keep1` to the quick set. Weight: the store grows by about 1.5 KB; Prac
 `sliderule.js` and the alias pay part of it; any rest is paid from dead code before the release, because the
 ceilings only move down.
 
-**Not in A3:** the rest of the app's `localStorage` calls (C2), the Stand's own writes (B1), Jam's songs (C2), and
-Chris's real progress (Phase 1's exit, after `keep-1` is live and he has made a fresh backup on the mirror).
+**Not in A3:** the rest of the app's `localStorage` calls (C2), the Stand's own writes (B1), Jam's songs (C2), and the old
+mirror's data (let go at Chris's word, ADR-074).
 
 **Acceptance:** every `keep1` scenario fails on `chart-1` and passes on `keep-1`; no `setItem` of
 `interval.practice.v3` outside the store (a grep in `keep1`); Chris's one check: Practice in two tabs on his phone,
