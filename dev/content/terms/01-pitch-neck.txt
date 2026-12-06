@@ -331,7 +331,7 @@ needs: open-chord; root
 rel: scale-shape; barre-chord; arpeggio; octave-shape
 read: LX-CAGED
 see: Neck | #/fretboard/shapes
-practice: Shape memory | #/practice/shapes?level=1
+practice: Shape memory | #/practice/shapes?level=2
 s: Five open chord shapes, C, A, G, E and D, that link end to end up the neck as five ways to play one chord. Know where the root sits in each and any chord can be found anywhere.
 
 @ scale-shape | Scale shape (box)
@@ -341,7 +341,7 @@ rel: caged; three-nps; seams; minor-pentatonic
 read: LX-SHAPES
 read[guitar]: N04
 see: Neck | #/fretboard/shapes
-practice: Shape memory | #/practice/shapes?level=1
+practice: Shape memory | #/practice/shapes?level=2
 s: A fingering of a scale in one hand position, usually four or five frets wide. Laid end to end, a handful of shapes covers the whole neck and starts again at fret 12.
 
 @ seams | Seams
