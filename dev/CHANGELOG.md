@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · r-5: r-4 went out 67 bytes over Jam's first-load ceiling; fixed
+
+r-4 merged practice-1's lowered ceilings and was pushed although `budget_bytes` had failed in the run before it (the
+release script went on past a failing test). Jam was 1,842,067 bytes against 1,842,000. The lit cards' three page hooks are
+now one call each, their guards and the exposure choice inside `folio-lit.js` (fetched only with the look): Jam 1,841,924.
+Nothing a player sees changed. Proof: `budget_bytes`, `folio`, `smoke` pass; `lit_same` against practice-1, every hash equal.
+
 ## 6 Dec 2026 · Photoreal plan step 1, first part: every card lit by the shader (lit cards v1, r-4)
 
 Chris: "the materials are less realistic, especially the note markers, and the unlit markers are very dull looking

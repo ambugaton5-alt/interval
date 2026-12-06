@@ -185,7 +185,8 @@ void main(){
   window.IntervalFolioLit = {
   VS, FS,
   // lit cards v1: compile the card pass (called by the page once WebGL is up)
-  cardsInit(gl, sh) {
+  cardsInit(gl, sh) { try { return this.cardsProg(gl, sh); } catch (e) { console.warn('[interval lit] lit cards off:', e && e.message); return null; } },
+  cardsProg(gl, sh) {
     const p = gl.createProgram();
     gl.attachShader(p, sh(gl.VERTEX_SHADER, CVS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, CFS));
     ['a_pos', 'a_c', 'a_r', 'a_f', 'a_k', 'a_i', 'a_g', 'a_h'].forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p);
@@ -194,8 +195,8 @@ void main(){
     return { p, u, buf: gl.createBuffer() };
   },
   // lit cards v1: draw every solid card where it is painted now into its own layer; only when something changed
-  cards(gl, P, s, canvas, sy, expo) {
-    const C = P.cards, marks = (s.marks || []).filter((k) => k.type <= 2), was = s.livePrev;
+  cards(gl, P, s, canvas, sy, sheetNight) {
+    const expo = s.sheet && s.vp && s.night ? sheetNight : 0.84, C = P.cards, marks = (s.marks || []).filter((k) => k.type <= 2), was = s.livePrev;
     if (!s.cv) {
       s.cv = document.createElement('canvas'); s.cv.className = 'ivl-over fo-cards'; s.cv.setAttribute('aria-hidden', 'true');
       s.over.before(s.cv); s.cvx = s.cv.getContext('2d');
