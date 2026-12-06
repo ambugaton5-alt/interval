@@ -2,6 +2,18 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · Photoreal plan step 0: night back to film-1 (r-3)
+
+Chris, 03:38, by night on his phone: "The light glow and cast look less realistic again, the paper texture barely gets
+revealed, the shadows are less apparent and realistic, the materials are less realistic, especially the note markers,
+and the unlit markers are very dull looking especially in night mode." The plan he then said "Let's implement" to is the
+Claude Doc "Interval: Folio photoreal plan" (https://claude.ai/artifact/5PWjkfcNmaud8UfCExtTcx). Step 0 stops the slide:
+r-2's night curve (PBR Neutral's shoulder) and the 2.5x lamp under plain cards are taken out, so the lit layer's shaders
+are r-1's again (byte for byte in `19-fw-script.js` and `folio-lit.js`). R5's edges and the solid fret markers stay.
+Further tuning of the present shader is frozen: step 1 replaces painted cards with lit ones.
+Proof: `lit_same` against r-2 with the switch off (every hash equal); `folio`, `edge_aa`, `budget_bytes`, `smoke` pass;
+film-1, r-2 and step 0 by night side by side for Chris.
+
 ## 6 Dec 2026 · R1 by night, fret markers in the grid's ink, a bare-bulb reference (r-2)
 
 Chris, on his phone after r-1: "Edges look good now"; phone numbers 0.5 ms a lit frame at 3x, 0 of 600 frames dropped

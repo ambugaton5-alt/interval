@@ -23,6 +23,16 @@ plan's own order: (1) phone numbers first, (2) R0, (3) R5, (4) R1 side by side, 
   card, so the bounce is a larger share; his call before R2/R3 change the app's pool.
 - **Fret markers:** printed in the strings' ink at full density (r-2).
 
+## 0b. The photoreal plan (6 Dec, 03:48: "Let's implement")
+
+Chris judged r-2 by night a step back (glow and cast less real, paper tooth unseen, shadows weak, markers' material
+worse, unlit markers dull). The plan is the Claude Doc "Interval: Folio photoreal plan"
+(https://claude.ai/artifact/5PWjkfcNmaud8UfCExtTcx): step 0 stop the slide (r-3: r-2's night curve and lamp boost
+out), step 1 one lit scene (cards drawn and lit by the shader, labels as ink, one lamp model, one exposure), step 2
+light (his bulb setting, sized shadows, the night lamp raking the paper), step 3 materials one a session, step 4
+behaviour, step 5 film. Each gated by R0 (median ΔE 5 or less per region), the legibility tests, 4 ms a lit frame at
+3x on his phone, and his eye. No more per-part tuning of the present shader.
+
 ## 1. Where each step stands
 
 | Step | State | Where |

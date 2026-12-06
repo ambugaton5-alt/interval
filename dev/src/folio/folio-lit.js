@@ -75,7 +75,6 @@ uniform float u_expo;
 uniform float u_vnight;
 const float FW = 0.0105;
 const float TOE = 1.5;
-vec3 tn(vec3 c){ float p = max(c.r, max(c.g, c.b)); if (p < .76) return c; float np = 1. - .0576 / (p - .52); c *= np / p; return mix(c, vec3(np), 1. - 1. / (.15 * (p - np) + 1.)); }
 vec3 pageLight(vec2 q){
   if (u_vnight > 0.5) { float t = length((q - u_vp.zw * vec2(0.24, 0.16)) / u_vp.zw / vec2(1.15, 0.75));
     vec3 a = vec3(255., 248., 236.) / 255., b = vec3(241., 232., 218.) / 255., c = vec3(185., 177., 164.) / 255., d = vec3(124., 118., 109.) / 255., e = vec3(95., 91., 85.) / 255.;
@@ -113,12 +112,7 @@ icov = clamp(icov + ie * .32 * (vnoise(p * 1.9 + 3.7) - .5) - ik.a * (.07 * (vno
 float yg = dot(alb * glowD + glowS, vec3(.2126, .7152, .0722)), tf = yg / (yg + TOE * u_vnight * dot(rad, vec3(.2126, .7152, .0722)) + 1e-6);
 glowD *= tf; glowS *= tf;`,
     // F10: the lamp under a card, a little cooler: a halogen's white on tungsten film, not a candle's amber
-    `lampC = mix(vec3(1., .8, .55), mix(vec3(1., .82, .64), vec3(1., .56, .27), neutral), u_night);`,
-    // night curve v1 (R1, Chris 6 Dec: "Reference for day, pbr for night"): Khronos PBR Neutral's shoulder (Apache 2.0): every
-    // colour under 0.76 untouched, so the night sheet, ink and silent cards keep their values and the desk still matches; above,
-    // the peak is compressed and the colour moves toward white, keeping its hue (the per-channel shoulder skewed a bright red to
-    // orange). Neutral's toe (its flare offset) is left out: it would darken black stock and part the strip from the desk.
-    `vec3 tn(vec3 c){ float p = max(c.r, max(c.g, c.b)); if (p < .76) return c; float np = 1. - .0576 / (p - .52); c *= np / p; return mix(c, vec3(np), 1. - 1. / (.15 * (p - np) + 1.)); }`
+    `lampC = mix(vec3(1., .8, .55), mix(vec3(1., .82, .64), vec3(1., .56, .27), neutral), u_night);`
   ],
   lamp: [1, 0.52, 0.2], // film light v1: the neck's lamp (was #EDA04F's linear 1, .416, .092)
   W: [[1, 0.8, 0.55], [1, 0.62, 0.3]], // the lamp's colour through a card's dye, day and night (was 1 .77 .48, 1 .58 .21)
