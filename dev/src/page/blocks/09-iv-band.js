@@ -3555,6 +3555,17 @@ function studioConfig() {
   try { const c = studio && window.IntervalInstruments && window.IntervalInstruments.current(); if (c && c.open && c.open.length) open = c.open.slice(0, 8); } catch {}
   return open ? { studio, open } : { studio };
 }
+// rigs v1: which rig an electric plays through: the style's, else the voice's (a lesson or demo with no style). A song
+// or a lesson can name one (band.gtr.rig; 'none' keeps the voice's own amp). The engine holds the rigs (RIGS, block 08).
+const RIG_FOR_STYLE = { metal: 'modern', hardcore: 'modern', powermetal: 'modern', death: 'death', blackmetal: 'death', djent: 'djent',
+  thrash: 'thrash', doom: 'doom', stoner: 'doom', nwobhm: 'classic', punk: 'classic', rock: 'classic', prog: 'prog', prog70s: 'classic' };
+const RIG_FOR_VOICE = { heavy: 'modern', crunch: 'classic' };
+function rigFor(song) {
+  const g = (song.band && song.band.gtr) || {};
+  if (g.rig) return g.rig === 'none' ? null : g.rig;
+  if (g.voice !== 'heavy' && g.voice !== 'crunch') return null;
+  return RIG_FOR_STYLE[song.style] || RIG_FOR_VOICE[g.voice] || null;
+}
 function configMessage(song) {
   const b = song.band;
   const pg = (k) => Math.pow(10, (((PART_GAIN_DB[k] || {})[(b[k] || {}).part] || 0)) / 20);
@@ -3564,7 +3575,7 @@ function configMessage(song) {
     type: 'config',
     ...studioConfig(),
     voices: { gtr: b.gtr.voice, bass: b.bass.voice, keys: b.keys.voice, kit: b.drums.kit, synth: sy.on ? sy.voice : null, gtrSample: !!b.gtr.pack, bassSample: !!b.bass.pack, keysSample: !!b.keys.pack, drumsSample: !!b.drums.pack },
-    tempo: song.tempo,
+    tempo: song.tempo, rig: rigFor(song),
     room: song.room, reverb: song.reverb || 'room',
     mix: {
       drums: ch('drums'), bass: ch('bass'), gtr: ch('gtr'), gtr2: ch('gtr'), keys: ch('keys'), synth: ch('synth'), click: { vol: song.clickVol ?? 0.6 },

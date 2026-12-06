@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## Rigs v1 (branch electric-v1, 5 Dec 2026)
+
+- The electric guitars with a captured amp now play through a rig chosen by style: modern, death, djent, thrash,
+  doom, classic, prog (ADR-050). Our own Tube Screamer (4x), an opto compressor for prog, the shipped capture at
+  a sane input, a gate that tracks the string, an EQ fitted to measured metal records, the chug band held, a room,
+  a tape delay for prog. Levels matched to the old voices.
+- Why: Chris heard the new tones as "grating". Measured: the old gate chattered on note tails; the voices ran the
+  capture about 50 dB past full saturation; the bench's guitars were dry against a band in a room.
+- Lesson: a capture's input level is its gain knob, and none of ours had been set by measurement.
+
 ## 5 Dec 2026 · The hand v1: how the band's guitarist plays a strummed stroke (branch `hand-v1`, not yet released)
 
 Chris, 5 Dec: real strum recordings were "a huge improvement in every respect", but he chose "system cohesiveness

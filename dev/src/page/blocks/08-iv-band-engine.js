@@ -1426,6 +1426,103 @@ const GTR_BODY = { heavy: [['peak', 100, 1.0, 2], ['peak', 380, 0.8, -2.5], ['pe
 //             leaves each guitar only 9.5 dB down in the other speaker: left and right correlated 0.63)
 // The real fix is a real metal amp's capture (F-033). All chosen from those measurements; unheard when chosen.
 const GTR_PRE = { heavy: [720, 1] }, GTR_HARD = { heavy: 0.2 };
+
+// ---------------------------------------------------------------------------------------------------------------
+// rigs v1 (5 Dec 2026): a whole guitar rig per style around the captured amp, as a recorded tone is made: an opto
+// compressor (prog), a Tube Screamer at drive 0 (our own, from the TS808 circuit, computed at 4x), the capture at
+// a sane input level (namIn: the shipped capture is flat out 50 dB below the DI the voices fed it), then after it a
+// gate that tracks the string (keyed by the DI, a downward expander, so tails fade instead of chattering), high- and
+// low-pass, an EQ fitted to measured metal records (Herbst 2017: a decade per rig), the chug's low band held
+// (80-220 Hz compressed only when it pushes), and a tape delay (prog). Fitted offline: dev/tools/electric/rigs.py.txt;
+// research/electric-tone.md, rounds 2 to 5. Only the electric voices with a captured amp use a rig.
+const RIGS = {
+  modern: {'namIn': 0.03162, 'gate': -26, 'hp': 55, 'lp': 11000, 'eq': [['low', 100, 0.7, -0.86], ['peak', 180, 1.0, -6.0], ['peak', 700, 0.7, -5.3], ['peak', 1500, 1.0, 0.36], ['peak', 3000, 1.2, 2.48], ['peak', 5000, 1.4, 2.0]], 'rev': 0.1, 'hard': 0.2, 'ts': {'level': 1.0, 'tone': 3000}, 'low': {'lo': 70, 'hi': 220, 'thr': -27.2, 'ratio': 2, 'att': 0.012, 'rel': 0.09}},
+  death: {'namIn': 0.05012, 'gate': -24, 'hp': 60, 'lp': 10500, 'eq': [['low', 100, 0.7, -1.56], ['peak', 180, 1.0, -5.27], ['peak', 700, 0.7, -5.33], ['peak', 1500, 1.0, -4.62], ['peak', 3000, 1.2, 2.2], ['peak', 5000, 1.4, 2.0]], 'rev': 0.08, 'hard': 0.2, 'ts': {'level': 1.0, 'tone': 3000}, 'low': {'lo': 70, 'hi': 220, 'thr': -27.5, 'ratio': 2.5, 'att': 0.012, 'rel': 0.09}},
+  djent: {'namIn': 0.03162, 'gate': -24, 'hp': 65, 'lp': 11000, 'eq': [['low', 100, 0.7, -0.55], ['peak', 180, 1.0, -4.3], ['peak', 700, 0.7, -4.85], ['peak', 1500, 1.0, -1.11], ['peak', 3000, 1.2, -1.0], ['peak', 5000, 1.4, 2.0]], 'rev': 0.08, 'hard': 0.2, 'ts': {'level': 1.2, 'tone': 3200}, 'low': {'lo': 70, 'hi': 220, 'thr': -29.6, 'ratio': 2.5, 'att': 0.01, 'rel': 0.07}},
+  thrash: {'namIn': 0.01995, 'gate': -26, 'hp': 60, 'lp': 10000, 'eq': [['low', 100, 0.7, -0.71], ['peak', 180, 1.0, -3.2], ['peak', 700, 0.7, -5.13], ['peak', 1500, 1.0, -2.97], ['peak', 3000, 1.2, 4.08], ['peak', 5000, 1.4, -0.7]], 'rev': 0.1, 'hard': 0.2, 'ts': {'level': 1.0, 'tone': 3000}, 'low': {'lo': 70, 'hi': 220, 'thr': -25.9, 'ratio': 2, 'att': 0.012, 'rel': 0.09}},
+  doom: {'namIn': 0.02512, 'gate': -40, 'hp': 40, 'lp': 8000, 'eq': [['low', 100, 0.7, 2.93], ['peak', 180, 1.0, -6.0], ['peak', 700, 0.7, 4.0], ['peak', 1500, 1.0, 1.11], ['peak', 3000, 1.2, 2.13], ['peak', 5000, 1.4, 1.0]], 'rev': 0.22, 'hard': 0.2},
+  classic: {'namIn': 0.00631, 'gate': -34, 'hp': 60, 'lp': 9000, 'eq': [['low', 100, 0.7, -2.29], ['peak', 180, 1.0, -6.0], ['peak', 700, 0.7, -1.61], ['peak', 1500, 1.0, -1.16], ['peak', 3000, 1.2, 3.56], ['peak', 5000, 1.4, 2.0]], 'rev': 0.14, 'hard': 0.2, 'ts': {'level': 0.8, 'tone': 3000}},
+  prog: {'namIn': 0.00251, 'gate': -36, 'hp': 70, 'lp': 9000, 'eq': [['low', 100, 0.7, 3.95], ['peak', 180, 1.0, -1.31], ['peak', 700, 0.7, -4.98], ['peak', 1500, 1.0, 3.14], ['peak', 3000, 1.2, -4.74], ['peak', 5000, 1.4, -0.16]], 'rev': 0.24, 'hard': 0.2, 'comp': {'thr': -70.6, 'ratio': 3}, 'ts': {'level': 0.6, 'tone': 2500}, 'delay': {'beats': 0.75, 'fb': 0.3, 'wet': 0.25}},
+};
+const RIG_TRIM = {'modern': 4.56, 'death': 6.29, 'djent': 6.22, 'thrash': 4.25, 'doom': 1.44, 'classic': 2.75, 'prog': 3.66}; // rigs v1: dB, so each rig's guitars play as loud (LUFS) as the voice's own did on its song
+class RigTS { // our Tube Screamer at drive 0: clean signal at unity plus ~21 dB of everything above 720 Hz, diode-clipped
+  constructor(level, tone) { this.level = level; this.setRate(tone); }
+  setRate(tone) { // the oversampled filters run at 4x the rate
+    const R4 = SR * 4, mk = (q) => { const f = new Biquad(); const w = (TAU * Math.min(20000, SR * 0.45)) / R4, cw = Math.cos(w), sw = Math.sin(w), al = sw / (2 * q), a0 = 1 + al;
+      f.b0 = (1 - cw) / 2 / a0; f.b1 = (1 - cw) / a0; f.b2 = f.b0; f.a1 = -2 * cw / a0; f.a2 = (1 - al) / a0; return f; };
+    this.up = [mk(0.54), mk(1.31)]; this.dn = [mk(0.54), mk(1.31)];
+    this.hc = Math.exp(-TAU * 720 / R4); this.tc = Math.exp(-TAU * tone / R4); this.h = 0; this.t = 0;
+  }
+  run(x) {
+    let out = 0;
+    for (let j = 0; j < 4; j++) {
+      let u = j === 0 ? x * 4 : 0; u = this.up[1].run(this.up[0].run(u));
+      this.h = u + (this.h - u) * this.hc; const hp = (u - this.h) * 10.9;
+      const y = u + 0.5 * Math.tanh(hp / 0.5);
+      this.t = y + (this.t - y) * this.tc;
+      const d = this.dn[1].run(this.dn[0].run(this.t));
+      if (j === 3) out = d;
+    }
+    return out * this.level;
+  }
+}
+class RigComp { // an opto cell: 5 ms RMS detector, soft knee 8 dB, attack 10 ms, release fast 60 ms then slow 1.2 s
+  constructor(thr, ratio) { this.thr = thr; this.ratio = ratio; this.ms = 0; this.f = 0; this.s = 0; this.a = 1 - Math.exp(-1 / (0.005 * SR)); this.ka = Math.exp(-1 / (0.010 * SR)); this.kf = Math.exp(-1 / (0.06 * SR)); this.ks = Math.exp(-1 / (1.2 * SR)); }
+  run(x) {
+    this.ms += (x * x - this.ms) * this.a; const o = 10 * Math.log10(this.ms + 1e-14) - this.thr, K = 8, r = 1 - 1 / this.ratio;
+    const w = o <= -K / 2 ? 0 : o >= K / 2 ? o * r : r * (o + K / 2) * (o + K / 2) / (2 * K);
+    this.f = w > this.f ? w + (this.f - w) * this.ka : w + (this.f - w) * this.kf;
+    this.s = w > this.s ? w : this.s * this.ks;
+    return x * Math.pow(10, -Math.max(this.f, 0.5 * this.s) / 20);
+  }
+}
+class RigChain { // one guitar's rig: the stages before the capture (pre) and after it (post)
+  constructor(R) {
+    this.R = R; this.ts = R.ts ? new RigTS(R.ts.level, R.ts.tone) : null; this.comp = R.comp ? new RigComp(R.comp.thr, R.comp.ratio) : null;
+    this.hp = bq('hp', R.hp, 0.707, 0); this.lp = bq('lp', R.lp, 0.707, 0); this.eq = R.eq.map((e) => bq(e[0], e[1], e[2], e[3]));
+    if (R.low) { const L = R.low; this.band = [bq('hp', L.lo, 0.707, 0), bq('hp', L.lo, 0.707, 0), bq('lp', L.hi, 0.707, 0), bq('lp', L.hi, 0.707, 0)]; this.env = 0; this.la = Math.exp(-1 / (L.att * SR)); this.lr = Math.exp(-1 / (L.rel * SR)); }
+    // the gate: the DI's RMS over 20 ms, held 20 ms; below the threshold the gain falls 3 dB per dB (1:4), to -60 dB at most
+    this.gms = 0; this.ga = 1 - Math.exp(-1 / (0.020 * SR)); this.hold = 0; this.gv = 0; this.gka = Math.exp(-1 / (0.0015 * SR)); this.gkr = Math.exp(-1 / (0.040 * SR));
+    this.key = new Float32Array(128); this.keyNext = new Float32Array(128);
+    if (R.delay) { this.dl = new Float32Array(SR * 2); this.di = 0; this.dh = 0; this.dlp = 0; }
+  }
+  pre(dry, out, n, k) {
+    this.keyNext.set(dry.subarray(0, n));
+    for (let i = 0; i < n; i++) { let x = dry[i] * k; if (this.comp) x = this.comp.run(x); if (this.ts) x = this.ts.run(x); out[i] = x; }
+  }
+  post(buf, n) {
+    const R = this.R, key = this.key, thr = R.gate + 4.61, L = R.low; // thresholds were fitted re a DI peak of 1.7
+    for (let i = 0; i < n; i++) {
+      const kx = key[i]; this.gms += (kx * kx - this.gms) * this.ga;
+      const lv = 10 * Math.log10(this.gms + 1e-14);
+      if (lv >= thr) this.hold = 0.02 * SR; else if (this.hold > 0) this.hold--;
+      const want = this.hold > 0 || lv >= thr ? 0 : Math.max(-60, (lv - thr) * 3);
+      this.gv = want + (this.gv - want) * (want > this.gv ? this.gka : this.gkr);
+      let x = buf[i] * Math.pow(10, this.gv / 20);
+      x = this.lp.run(this.hp.run(x));
+      for (let j = 0; j < this.eq.length; j++) x = this.eq[j].run(x);
+      if (L) {
+        const b = this.band[3].run(this.band[2].run(this.band[1].run(this.band[0].run(x)))), a = Math.abs(b);
+        this.env = a > this.env ? this.la * this.env + (1 - this.la) * a : this.lr * this.env + (1 - this.lr) * a;
+        const blv = 20 * Math.log10(this.env + 1e-12);
+        x = x - b + (blv > L.thr ? b * Math.pow(10, -(blv - L.thr) * (1 - 1 / L.ratio) / 20) : b);
+      }
+      buf[i] = x;
+    }
+    const t = this.key; this.key = this.keyNext; this.keyNext = t; // the return is one block behind its DI
+  }
+  echo(buf, n, tempo, k) { // a tape echo: each repeat darker (a 300 Hz-3.5 kHz band in the loop)
+    const D = this.R.delay; if (!D) return;
+    const len = Math.min(this.dl.length - 1, Math.round(60 / tempo * D.beats * k * SR)), hc = Math.exp(-TAU * 300 / SR), lc = Math.exp(-TAU * 3500 / SR);
+    for (let i = 0; i < n; i++) {
+      const r = this.dl[(this.di - len + this.dl.length) % this.dl.length];
+      let u = buf[i] + r * D.fb; this.dh = u + (this.dh - u) * hc; u -= this.dh; this.dlp = u + (this.dlp - u) * lc;
+      this.dl[this.di] = this.dlp; this.di = (this.di + 1) % this.dl.length;
+      buf[i] += r * D.wet;
+    }
+  }
+}
+
 const GTR_DYN = { heavy: 18 }, GTR_DYN_REF = 0.85, GTR_DYN_LO = -5, GTR_DYN_HI = 3;
 const GTR_REC = { acoustic: 'acoustic', nylon: 'nylon', clean: 'electric', crunch: 'electric', heavy: 'electric' };
 /** A kit's bus trim: recorded kits are calibrated under k_<id> (the studio kit under drs). */
@@ -1555,6 +1652,7 @@ class BandProcessor extends BaseProcessor {
     this.voices = { gtr: 'acoustic', bass: 'finger', keys: 'pad', kit: 'studio', synth: null };
     this.kit = KITS.studio;
     this.extAmp = false; this.namIn = 0.55; // a captured (neural) amp outside the engine, and the DI level it expects
+    this.rigId = null; this.rigs = null; // rigs v1: the style's rig around the captured amp
     this.port.onmessage = (e) => this.onMessage(e.data);
   }
 
@@ -1590,6 +1688,7 @@ class BandProcessor extends BaseProcessor {
         if (m.extAmp != null) this.extAmp = !!m.extAmp;
         if (m.extRev != null) this.extRev = Array.isArray(m.extRev) ? m.extRev.slice() : []; // quality v5: the types studio-room.js holds
         if (m.namIn != null) this.namIn = +m.namIn;
+        if (m.rig !== undefined && m.rig !== this.rigId) { this.rigId = RIGS[m.rig] ? m.rig : null; this.rigs = this.rigId ? { gtr: new RigChain(RIGS[this.rigId]), gtr2: new RigChain(RIGS[this.rigId]) } : null; } // rigs v1
         // quality v3: studio sound's two changes to the mix itself (a denser room, sympathetic strings); off, nothing differs
         if (m.studio != null) { this.studio = !!m.studio; this.fdn.setDense(this.studio); if (this.studio && !this.symp) this.symp = new Sympathetic(); if (!this.studio) this.symp = null; }
         if (m.open && this.symp) this.symp.set(m.open);
@@ -1976,10 +2075,10 @@ class BandProcessor extends BaseProcessor {
     const n = gb.outL.length, ch = this.mix[key === 'gtr2' ? 'gtr' : 'gtr'];
     const vol = this.smooth(SK[key].v, ch.vol * dbToGain(trim));
     const p = this.smooth(SK[key].p, pan);
-    const rs = ch.rev || 0;
+    const rs = (ch.rev || 0) * (this.rigs && this.extAmp && this.rigId && AMPS[this.voices.gtr] && (this.voices.gtr === 'heavy' || this.voices.gtr === 'crunch') ? RIGS[this.rigId].rev / 0.15 : 1); // rigs v1: the rig's room
     const L = gb.outL, R = gb.outR;
     // heavy guitar v2: the high-gain voice's body and its dynamics, after the amp (see GTR_BODY)
-    const gv = this.voices.gtr, body = GTR_BODY[gv];
+    const gv = this.voices.gtr, rigOn = !!(this.rigs && this.extAmp && AMPS[gv] && (gv === 'heavy' || gv === 'crunch')), body = rigOn ? null : GTR_BODY[gv]; // rigs v1: the rig's EQ replaces the body
     if (body) {
       if (this.gBodyFor !== gv) { this.gBodyFor = gv; this.gBody.gtr = body.map((b) => bq(b[0], b[1], b[2], b[3])); this.gBody.gtr2 = body.map((b) => bq(b[0], b[1], b[2], b[3])); }
       const fs = this.gBody[key], d = this.gDyn[key];
@@ -2079,8 +2178,10 @@ class BandProcessor extends BaseProcessor {
       // the captured amp lives outside the engine: each guitar's DI leaves on the second output and comes
       // back amped (with its cabinet) one block later on the input
       const k = this.namIn, s0 = amp[0], s1 = amp[1] || null, gtr = bus.gtr, gtr2 = bus.gtr2;
-      const pre = GTR_PRE[V.gtr];
-      if (pre) { // heavy guitar v3: the boost before the amp (a one-pole high-pass and its gain), each guitar its own
+      const pre = GTR_PRE[V.gtr], rg = this.rigs && (V.gtr === 'heavy' || V.gtr === 'crunch') ? this.rigs : null;
+      if (rg) { // rigs v1: the style's rig before the capture, at the rig's own input level
+        const kr = RIGS[this.rigId].namIn; rg.gtr.pre(gtr, s0, n, kr); if (s1) rg.gtr2.pre(gtr2, s1, n, kr);
+      } else if (pre) { // heavy guitar v3: the boost before the amp (a one-pole high-pass and its gain), each guitar its own
         const c = Math.exp(-TAU * pre[0] / SR), kg = k * pre[1]; let a1 = this.preLp1 || 0, a2 = this.preLp2 || 0;
         for (let i = 0; i < n; i++) { const x = gtr[i]; a1 = x + (a1 - x) * c; s0[i] = (x - a1) * kg; }
         if (s1) for (let i = 0; i < n; i++) { const x = gtr2[i]; a2 = x + (a2 - x) * c; s1[i] = (x - a2) * kg; }
@@ -2092,8 +2193,9 @@ class BandProcessor extends BaseProcessor {
       const ret = inputs && inputs[0] && inputs[0].length ? inputs[0] : null;
       const nTrim = VOICE_TRIM['nam_' + V.gtr] ?? gTrim;
       const r0 = ret ? ret[0] : null, r1 = ret ? ret[1] || null : null;
-      if (r0 && !this.idle('n1', r0, gtr)) { this.g1.outL.set(r0); this.g1.outR.set(r0); this.guitarOut(this.g1, 'gtr', nTrim, clamp(userPan - 0.32 - 0.48 * wide - hard, -1, 1), false); }
-      if (r1 && !this.idle('n2', r1, gtr2)) { this.g2.outL.set(r1); this.g2.outR.set(r1); this.guitarOut(this.g2, 'gtr2', nTrim, clamp(-userPan + 0.8 + hard, -1, 1), false); }
+      const rgT = rg ? RIG_TRIM[this.rigId] ?? 0 : 0, rh = rg ? (RIGS[this.rigId].hard || 0) * wide : hard; // rigs v1: the rig's level and its hard pan
+      if (r0 && !this.idle('n1', r0, gtr)) { this.g1.outL.set(r0); if (rg) { rg.gtr.post(this.g1.outL, n); rg.gtr.echo(this.g1.outL, n, this.tempo, 1); } this.g1.outR.set(this.g1.outL); this.guitarOut(this.g1, 'gtr', nTrim + rgT, clamp(userPan - 0.32 - 0.48 * wide - rh, -1, 1), false); }
+      if (r1 && !this.idle('n2', r1, gtr2)) { this.g2.outL.set(r1); if (rg) { rg.gtr2.post(this.g2.outL, n); rg.gtr2.echo(this.g2.outL, n, this.tempo, 1.5); } this.g2.outR.set(this.g2.outL); this.guitarOut(this.g2, 'gtr2', nTrim + rgT, clamp(-userPan + 0.8 + rh, -1, 1), false); }
     } else {
       if (!this.idle('g1', bus.gtr)) {
         const st = this.g1.process(bus.gtr, n);

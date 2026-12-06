@@ -1,0 +1,45 @@
+"""Fit every rig on its song (rig v4 pipeline) and write the engine's table: rigs.json.
+Gate thresholds are absolute (dB re a DI of 1.0 at namIn 1), as the engine needs them."""
+import sys, json, numpy as np, warnings; warnings.filterwarnings('ignore')
+sys.path.insert(0, '/home/claude/work/tone'); sys.path.insert(0, '/tmp/b')
+import v4, post, rig, gate2, space, herbst, psy, tight, master_lib as M
+from scipy.signal import butter, sosfilt
+SR = 48000
+H = dict(herbst.HERBST); H['1970s proto'] = [-40.29, -35.09, -39.39, -47.03, -47.49, -60.02, -76.02, -89.34]; H['1980s classic'] = [-39.40, -34.71, -41.99, -44.34, -42.41, -53.21, -75.84, -95.18]
+def T(dec, midbass=None, tilt=None):
+    t = np.array(H[dec]); t = (t - t[1])[:7]
+    if midbass is not None: t[0] = midbass
+    if tilt is not None: t = t + np.array(tilt)
+    return t
+LB = dict(lo=70, hi=220, thr=0, ratio=2, attack=0.012, release=0.09)
+RIGS = {
+    'modern': dict(song='metal', gain=-30, comp=None, ts=(1.0, 3000), gate=-26, hp=55, lp=11000, target=T('2010s modern', -2.0), hi=[6, 4, 4, 5, 4, 2, 0.01], low=LB, rev=0.10),
+    'death': dict(song='deathmetal', gain=-26, comp=None, ts=(1.0, 3000), gate=-24, hp=60, lp=10500, target=T('2000s death', -3.0), hi=[6, 4, 4, 5, 4, 2, 0.01], low=dict(LB, ratio=2.5), rev=0.08),
+    'djent': dict(song='djent', gain=-30, comp=None, ts=(1.2, 3200), gate=-24, hp=65, lp=11000, target=T('2010s modern', -3.0), hi=[6, 4, 4, 5, 5, 2, 0.01], low=dict(LB, ratio=2.5, attack=0.010, release=0.07), rev=0.08),
+    'thrash': dict(song='thrash', gain=-34, comp=None, ts=(1.0, 3000), gate=-26, hp=60, lp=10000, target=T('1990s thrash'), hi=[6, 4, 4, 5, 5, 2, 0.01], low=LB, rev=0.10),
+    'doom': dict(song='doom', gain=-32, comp=None, ts=None, gate=-40, hp=40, lp=8000, target=T('1970s proto'), hi=[6, 4, 4, 4, 3, 1, 0.01], low=None, rev=0.22),
+    'classic': dict(song='nwobhm', gain=-44, comp=None, ts=(0.8, 3000), gate=-34, hp=60, lp=9000, target=T('1980s classic'), hi=[5, 4, 4, 5, 5, 2, 0.01], low=None, rev=0.14),
+    'prog': dict(song='prog', gain=-52, comp=-6, ts=(0.6, 2500), gate=-36, hp=70, lp=9000, target=T('2010s modern', tilt=[-1.5, 0, 1.0, 2.5, -1.5, -3, -3]), hi=[4, 4, 4, 5, 3, 1, 0.01], low=None, rev=0.24, delay=dict(beats=0.75, fb=0.3, wet=-15)),
+}
+REF = 1.7   # a typical DI peak at namIn 1
+out = {}
+for name in sys.argv[1:] or RIGS:
+    R = RIGS[name]; fins, dis = [], []
+    for s in 'ab':
+        di, y = v4.amp(R['song'], s, R['gain'], comp=R['comp'], ts_level=R['ts'][0] if R['ts'] else 0, ts_tone=R['ts'][1] if R['ts'] else 3000)
+        g = gate2.gate(y, di, REF, thr_db=R['gate'], release=0.04, hold=0.02)
+        g = sosfilt(butter(2, R['hp'], 'highpass', fs=SR, output='sos'), g); g = sosfilt(butter(2, R['lp'], 'lowpass', fs=SR, output='sos'), g)
+        fins.append(g); dis.append(di)
+    gains, prof = v4.fit(fins, R['target'], R['hi'])
+    ys = [post.eq(f, gains) for f in fins]
+    if R['low']: ys = [rig.lowband(y, **R['low']) for y in ys]
+    n = min(map(len, ys)); st = np.stack([ys[0][:n], ys[1][:n]], 1)
+    np.save('/home/claude/work/tone/rig_%s.npy' % name, st.astype(np.float32))
+    r, sh = psy.psy(ys[0], start=1); t, _ = tight.tight(ys[0], dis[0])
+    dev = prof - R['target']
+    print('%-8s EQ %s | fit within %.1f dB | tight %.1f sharp %.2f rough %.3f' % (name, ' '.join('%+.1f' % v for v in gains), np.abs(dev[:6]).max(), t, sh, r), flush=True)
+    out[name] = dict(namIn=10 ** (R['gain'] / 20), comp=R['comp'], ts=R['ts'], gate=R['gate'], hp=R['hp'], lp=R['lp'],
+                     eq=[[k, f0, q, round(float(g), 2)] for (k, f0, q), g in zip(post.BANDS, gains)], low=R['low'], rev=R['rev'], delay=R.get('delay'),
+                     song=R['song'], target=list(map(float, R['target'])), fitted=list(map(float, prof)))
+old = json.load(open('/home/claude/work/tone/rigs.json')) if len(sys.argv) > 1 else {}
+old.update(out); json.dump(old, open('/home/claude/work/tone/rigs.json', 'w'), indent=1)

@@ -151,6 +151,27 @@ compressor 6 dB under the riff's level, our Tube Screamer at 0.6 with its tone a
 -52 dB, EQ fitted to the 2010s records tilted by the guides' settings: mids +2.5, treble -3; dotted-eighth stereo
 delay at -15 dB, a 2 s reverb at -13 dB). **Unheard.**
 
+## Round 5: rigs in the app (5 Dec, ADR-050)
+
+Chris: "Continue to refine and polish then integrate various tones in the app, according to genre/lesson/
+demonstration/context." Seven rigs fitted on their own songs (`rigs.py.txt`, table `rigs.json`), each against its
+decade in Herbst's Table 2 (the 1970s and 1980s rows fetched this round: proto metal and classic heavy metal):
+
+| Rig | Styles | Target | Input (dB re the DI) | Fit, 60 Hz-6 kHz |
+|---|---|---|---|---|
+| modern | metal, hardcore, power metal | 2010s | -30 | within 2.3 dB (4-6 kHz held 2 under: the grate) |
+| death | death, black metal | 2000s | -26 | 0.3 |
+| djent | djent | 2010s | -30 | 0.4 |
+| thrash | thrash | 1990s | -34 | 0.4 |
+| doom | doom, stoner | 1970s | -32, no pedal | 2.9 |
+| classic | rock, punk, NWOBHM, 70s prog; a crunch voice with no style | 1980s | -44 | 0.4 |
+| prog | prog | 2010s tilted (Plini guides) | -52, opto compressor | 0.5 |
+
+In the engine (block 08: `RIGS`, `RigChain`; block 09: `rigFor`), rendered through the app's own export: the
+Metal song's guitars match the bench within 0.2 dB in every band. Each rig was 1.4 to 6.3 dB quieter than the
+voice it replaces (less crushing): `RIG_TRIM` puts them back to the same LUFS. Clips sent 5 Dec: two tours, each
+song ten seconds today then ten with its rig, from the app. **Unheard.**
+
 ## What stands between this and shipping
 
 - **The captures are GPL v3.** ADR-006 keeps GPL material out of the app; F-033 has waited on Chris since 4 Dec.
