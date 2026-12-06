@@ -71,7 +71,7 @@ window.IVPR3 = function (h) {
   // Three blocks a day: one for the hands and neck, one for the ears or time, one that ends on music. Each block
   // is one round of an exercise at its suggested level. Due first (not played for a while, or last time went badly),
   // then whatever has been played least.
-  const TODAY_A = ['find-note', 'build', 'shapes', 'arpeggios', 'changes'];   // practice next v1: From memory retired
+  const TODAY_A = ['find-note', 'build', 'shapes', 'arpeggios', 'changes', 'triads'];   // practice next v1: From memory retired
   const TODAY_B = ['hear-degree', 'hear-interval', 'hear-chords', 'play-back', 'strum', 'keep-time', 'hear-rhythm'];
   const TODAY_C = ['land', 'call-answer'];
   const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -244,6 +244,14 @@ window.IVPR3 = function (h) {
       { d: 'One of the pair sounds, unnamed. Your arpeggio is the answer: play the note that decides it.', arp: 'ear', ear: true },
       { d: 'The pair somewhere new: another position, then another key. Only the root is shown.', arp: 'carry', ear: true },
     ],
+    triads: [
+      { d: 'Before each change, say which strings move. Then hear it: a held note is a finger that stays.', tri: 'predict' },
+      { d: 'Every grip shown, the due note ringed. Pick each chord low to high, one bar a chord: one pass to hear, two of yours.', tri: 'route', ear: true, ans: ['You judge', 'Listen'] },
+      { d: 'Only the notes that stay are shown. Find the ones that move.', tri: 'held', ear: true },
+      { d: 'Chord names only: each grip from memory.', tri: 'memory', ear: true },
+      { d: 'A loop you haven’t played, on the same strings, names only.', tri: 'loop', ear: true },
+      { d: 'The first loop on the next strings down, names only. The B string moves every shape.', tri: 'strings', ear: true },
+    ],
     changes: [
       { d: 'Fret the first chord and pick it one string at a time. Every string should ring as its note.', px: 'play.changes', q: { mode: 'grip' }, ear: true },
       { d: 'See which fingers stay, which slide and which lift before you change.', px: 'play.changes', q: { mode: 'prep' } },
@@ -355,7 +363,7 @@ window.IVPR3 = function (h) {
   function setLevel(lv) {
     if (lv === S.lv && !S.custom) return;
     S.lv = lv; S.custom = null;
-    const keep = ['set', 'target', 'from', 'chord', 'pair', 'bpm'].filter((k) => S.q[k] != null).map((k) => `&${k}=${encodeURIComponent(S.q[k])}`).join('');
+    const keep = ['set', 'target', 'from', 'chord', 'pair', 'bpm', 'loop', 'strings'].filter((k) => S.q[k] != null).map((k) => `&${k}=${encodeURIComponent(S.q[k])}`).join('');
     history.replaceState(null, '', hrefOf(S.id, lv, `${keep}${S.today ? '&today=1' : ''}`));
     S.q = Object.assign({}, S.q, { level: lv }); delete S.q.only;
     stopEngine(); render();
@@ -487,6 +495,7 @@ window.IVPR3 = function (h) {
     const sp = spec(), id = S.id, lv = S.lv, stage = S.stage;
     if (sp.qc) return startRound();
     if (sp.arp) return Arp.start(stage);
+    if (sp.tri) return Tri.start(stage);
     if (sp.px) {
       opening();
       place.pxOn || (place.pxBoot && place.pxBoot());
@@ -1669,6 +1678,297 @@ window.IVPR3 = function (h) {
     return { start, stop, test: { route, plan, cfg, parseChord, name, decider, upPass, downPass, state: () => A, heardNote, tapNote, answer, verdict, go } };
   })();
 
+  // ==================================================================================================== Triads
+  // practice next v1 (6 Dec 2026; the design doc's second exercise): play the changes on three strings, moving as
+  // little as you can. A loop of four chords, each a three-note grip on one string set; the grips are chosen as a
+  // chain, each the nearest to the last (least voice motion in semitones, the loop's way home counted), so most
+  // changes hold one or two notes and step the rest. Grips are worked out from the tuning model (`at`, `lo`, the
+  // strings ranked by pitch), never written down, and start at the capo, so a capo can't make them lie (F-044).
+  // Each chord is picked low to high (three notes the microphone can check, and the voices heard apart), then the
+  // ladder takes help away: predict the moving voice, the grips shown, only the held notes, names only, a new loop,
+  // a new string set. Settings (loop, strings, tempo, labels) live in interval.practice.v3 `tri` and the address.
+  const Tri = (() => {
+    const LET = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    const LOOPS = [
+      { id: 'emcgd', name: 'Em–C–G–D', c: ['Em', 'C', 'G', 'D'] },
+      { id: 'camfg', name: 'C–Am–F–G', c: ['C', 'Am', 'F', 'G'] },
+      { id: 'amfcg', name: 'Am–F–C–G', c: ['Am', 'F', 'C', 'G'] },
+      { id: 'gdemc', name: 'G–D–Em–C', c: ['G', 'D', 'Em', 'C'] },
+      { id: 'dmgc', name: 'Dm–G–C–Am', c: ['Dm', 'G', 'C', 'Am'] },
+    ];
+    const SETS = [{ id: 'top', ranks: [3, 4, 5], name: '3-2-1' }, { id: 'mid', ranks: [2, 3, 4], name: '4-3-2' }, { id: 'low', ranks: [1, 2, 3], name: '5-4-3' }, { id: 'bass', ranks: [0, 1, 2], name: '6-5-4' }];
+    let T = null;
+    const parse = (t) => { const m = /^([A-G])([#b♯♭]?)(m?)$/.exec(t); return m ? { root: mod(LET[m[1]] + (/[#♯]/.test(m[2]) ? 1 : /[b♭]/.test(m[2]) ? -1 : 0), 12), minor: !!m[3], name: t } : null; };
+    const hearing = () => mem.listen.on && Listen.state === 'live';
+    function cfg() {
+      const c = Object.assign({ loop: 'emcgd', set: 'top', bpm: 70, near: 4, labels: 'notes' }, mem.tri || {});
+      if (S.q.loop && LOOPS.some((x) => x.id === S.q.loop)) c.loop = S.q.loop;
+      if (S.q.strings && SETS.some((x) => x.id === S.q.strings)) c.set = S.q.strings;
+      if (+S.q.bpm) c.bpm = clamp(Math.round(+S.q.bpm), 40, 160);
+      return c;
+    }
+    function keep(c) {
+      mem.tri = { loop: c.loop, set: c.set, bpm: c.bpm, near: c.near, labels: c.labels }; save();
+      S.q = Object.assign({}, S.q, { loop: c.loop, strings: c.set, bpm: c.bpm });
+      history.replaceState(null, '', hrefOf(S.id, S.lv, `&loop=${c.loop}&strings=${c.set}&bpm=${c.bpm}${S.today ? '&today=1' : ''}`));
+    }
+    // every three-note grip of a chord on a string set: root, third and fifth once each, inside four frets
+    function grips(M, ch, ranks) {
+      const pcs = [ch.root, mod(ch.root + (ch.minor ? 3 : 4), 12), mod(ch.root + 7, 12)];
+      const ss = ranks.map((r) => M.byPitch[r]);
+      if (ss.some((s) => s == null)) return [];
+      const out = [], top = Math.min(M.I.frets, M.lo(ss[0]) + 15);
+      const opts = ss.map((s) => { const o = []; for (let f = M.lo(s); f <= Math.min(M.I.frets, top); f++) if (pcs.includes(mod(M.at(s, f), 12))) o.push(f); return o; });
+      for (const a of opts[0]) for (const b of opts[1]) for (const d of opts[2]) {
+        const fs = [a, b, d], ns = fs.map((f, i) => M.at(ss[i], f));
+        if (new Set(ns.map((m) => mod(m, 12))).size !== 3) continue;
+        const fr = fs.filter((f, i) => f > M.lo(ss[i]));
+        if (fr.length && Math.max(...fr) - Math.min(...fr) > 3) continue;
+        // a fretted note above an open string is fine near the nut only
+        if (fs.some((f, i) => f === M.lo(ss[i])) && Math.max(...fs) > M.lo(ss[0]) + 4) continue;
+        out.push({ notes: fs.map((f, i) => ({ s: ss[i], f, midi: ns[i], d: mod(ns[i] - ch.root, 12), id: `${ss[i]}:${f}` })), lo: Math.min(...fs), hi: Math.max(...fs) });
+      }
+      return out;
+    }
+    const motion = (g, h) => g.notes.reduce((t, n, i) => t + Math.abs(n.midi - h.notes[i].midi), 0);
+    /** The chain: one grip per chord, the loop's total voice motion least (counting the way home), near `near`. */
+    function chain(M, chords, ranks, near) {
+      const G = chords.map((ch) => grips(M, ch, ranks));
+      if (G.some((g) => !g.length)) return null;
+      let best = null;
+      for (const g0 of G[0]) {
+        // dynamic programme from this first grip round the loop and home again
+        let row = [{ cost: Math.abs((g0.lo + g0.hi) / 2 - near) * 0.6, path: [g0] }];
+        for (let i = 1; i < G.length; i++) row = G[i].map((g) => { let b = null; for (const p of row) { const c = p.cost + motion(p.path[p.path.length - 1], g) + Math.abs((g.lo + g.hi) / 2 - near) * 0.15; if (!b || c < b.cost) b = { cost: c, path: p.path.concat([g]) }; } return b; });
+        for (const p of row) { const c = p.cost + motion(p.path[p.path.length - 1], g0); if (!best || c < best.cost - 1e-9) best = { cost: c, path: p.path }; }
+      }
+      return best && best.path.map((g, i) => Object.assign({ ch: chords[i] }, g));
+    }
+    function loopOf(c, id) { return LOOPS.find((x) => x.id === (id || c.loop)) || LOOPS[0]; }
+    function build(c, loopId, setId) {
+      const L = loopOf(c, loopId), set = SETS.find((x) => x.id === (setId || c.set)) || SETS[0];
+      const chords = L.c.map(parse), M = model(Object.assign({}, api.context.get(), { tonic: Je(chords[0].root, chords[0].minor ? 'minor' : 'major'), scale: chords[0].minor ? 'minor' : 'major' }));
+      const ch = chain(M, chords, set.ranks, c.near);
+      return ch ? { L, set, M, grips: ch } : null;
+    }
+    const held = (a, b) => b.notes.filter((n, i) => n.midi === a.notes[i].midi).map((n) => n.id);
+    const strName = (M, s) => `string ${M.sn(s)}`;
+    function plan(c, kind) {
+      const main = build(c);
+      if (!main) return null;
+      const P = [], push = (o) => P.push(Object.assign({ idx: P.length, show: 'all', app: null, graded: true, group: 0 }, o));
+      const bars = (B, show, extra = {}) => B.grips.map((g, i) => ({ B, g, i, prev: B.grips[(i + B.grips.length - 1) % B.grips.length], show, ...extra }));
+      if (kind === 'predict') main.grips.forEach((g, i) => push({ B: main, g, i, prev: main.grips[(i + 3) % 4], ask: 'moves', group: i + 1 }));
+      if (kind === 'route') { bars(main, 'all', { app: 'loud', graded: false }).forEach(push); for (let k = 0; k < 2; k++) bars(main, 'all').forEach(push); }
+      if (kind === 'held') for (let k = 0; k < 2; k++) bars(main, 'held', { group: k + 1 }).forEach(push);
+      if (kind === 'memory') for (let k = 0; k < 2; k++) bars(main, 'name', { group: k + 1 }).forEach(push);
+      if (kind === 'loop') { const nl = LOOPS[(LOOPS.findIndex((x) => x.id === c.loop) + 1) % LOOPS.length], B = build(c, nl.id); if (!B) return null; for (let k = 0; k < 2; k++) bars(B, 'name', { group: k + 1 }).forEach(push); }
+      if (kind === 'strings') { const ns = SETS[(SETS.findIndex((x) => x.id === c.set) + 1) % SETS.length], B = build(c, null, ns.id); if (!B) return null; for (let k = 0; k < 2; k++) bars(B, 'name', { group: k + 1 }).forEach(push); }
+      // tapping is an answer only where the grip isn't on screen; a pass of four bars is one group there
+      return { main, passes: P };
+    }
+    function start(stage) {
+      const I = Ut(api.context.get());
+      if (I.reentrant || I.family === 'ukulele' || I.family === 'banjo') {
+        be(stage, l('p', { class: 'iv-note' }, `Triads works on guitar and bass so far. A ${I.family === 'banjo' ? 'banjo’s short fifth string' : 're-entrant string'} puts the voices out of string order, and its chains need their own rule before Interval shows you one.`),
+          l('div', { class: 'iv-row' }, W({ k: 'x3-ctx', label: 'Change instrument', kind: 'is-quiet', onClick: () => api.openContext() })));
+        return;
+      }
+      const c = cfg(); keep(c);
+      T = { token: (T ? T.token : 0) + 1, c, kind: spec().tri, stage, i: 0, res: [], cur: null, due: null, setOpen: T && T.setOpen, msg: '', state: 'ready' };
+      T.plan = plan(c, T.kind);
+      S.run = { stop };
+      S.onNote = (ev) => heardNote(ev.midi);
+      draw();
+    }
+    function stop() { if (!T) return; T.token++; T.state = 'ready'; T.cur = null; T.due = null; try { api.audio.stopAll(); } catch (e) {} }
+    function go() { if (!T || !T.plan) return; stop(); T.token++; T.i = 0; T.res = []; T.state = 'run'; T.msg = ''; T.verdict = null; T.score = null; T.asked = null; next(); }
+    const tapping = () => !hearing() && ['held', 'memory', 'loop', 'strings'].includes(T.kind);
+    function next() {
+      const tk = T.token, P = T.plan.passes[T.i];
+      if (!P) return finish();
+      T.cur = null; T.due = null; T.hit = new Set(); T.pick = new Set();
+      if (P.ask && T.asked !== P.idx) { T.state = 'ask'; T.asked = P.idx; draw(); return; }
+      if (tapping()) { T.state = 'tap'; T.cur = { p: P.idx, k: 0, wrong: 0, seq: P.g.notes }; T.msg = `${P.g.ch.name}: tap its three notes, low to high.`; draw(); return; }
+      const grp = []; for (let j = T.i; j < T.plan.passes.length && T.plan.passes[j].group === P.group && !T.plan.passes[j].ask; j++) grp.push(T.plan.passes[j]);
+      if (!grp.length) grp.push(P);
+      T.state = 'play'; T.msg = P.app ? 'Listen: each chord picked low to high, then the next.' : 'Your turn: pick each chord low to high as it comes round.';
+      draw();
+      const i0 = T.i;
+      play(grp, () => { if (T && T.token === tk) { T.i = i0 + grp.length; setTimeout(() => T && T.token === tk && next(), 400); } });
+    }
+    function play(grp, done) {
+      const c = T.c, ev = [], tk = T.token, first = grp[0];
+      ev.push({ midis: first.g.notes.map((n) => n.midi), at: 0, len: 3.5, vel: 0.5 });
+      for (let b = 0; b < 4; b++) ev.push({ drum: b ? 'click' : 'accent', at: b, vel: 0.75 });
+      let t = 4;
+      for (const P of grp) {
+        for (let b = 0; b < 4; b++) ev.push({ drum: b ? 'click' : 'accent', at: t + b, vel: P.app ? 0.4 : 0.6 });
+        P.g.notes.forEach((n, k) => { ev.push({ at: t + k, cue: { p: P.idx, k } }); if (P.app) ev.push({ midi: n.midi, str: n.s, at: t + k, len: (3 - k) + 0.9, vel: 0.72 }); });
+        // the bass under the change: the chord's root, low, on the downbeat (the band's job in the doc's loop)
+        ev.push({ midi: 36 + mod(P.g.ch.root - 0, 12) + (P.g.ch.root > 7 ? -12 : 0), at: t, len: 3.6, vel: 0.42 });
+        t += 4;
+      }
+      ev.push({ at: t, cue: { p: -1, k: 0 } });
+      ev.push({ midis: grp[0].g.notes.map((n) => n.midi), at: t, len: 2.5, vel: 0.55 }, { drum: 'accent', at: t, vel: 0.7 });
+      try { api.audio.playScore(ev, { tempo: c.bpm, owner: 'Practice', label: 'Triads', onStep: (J) => { if (T && T.token === tk && J.cue) cue(J.cue); }, onDone: () => { if (T && T.token === tk) done(); } }); } catch (e) { done(); }
+    }
+    function cue({ p, k }) {
+      if (k === 0 && T.cur && T.cur.p !== p) close(T.cur);
+      if (p < 0) { T.cur = null; T.due = null; draw(); return; }
+      if (!T.cur || T.cur.p !== p) { const P = T.plan.passes[p]; T.cur = { p, k: 0, wrong: 0, seq: P.g.notes }; T.hit = new Set(); T.i = p; }
+      T.due = k; draw();
+    }
+    function close(cur) {
+      const P = T.plan.passes[cur.p];
+      if (!P || !P.graded || T.res[cur.p]) return;
+      const r = { clean: cur.k >= 3 && cur.wrong === 0, k: cur.k, wrong: cur.wrong };
+      r.ok = hearing() ? r.clean : null;
+      T.res[cur.p] = r;
+      if (hearing()) T.msg = r.clean ? `${P.g.ch.name}: clean.` : `${P.g.ch.name}: ${r.k} of 3 in order${r.wrong ? `, ${words(r.wrong)} stray` : ''}.`;
+    }
+    const near = (m, e) => m === e || Math.abs(m - e) === 12;
+    function heardNote(midi) {
+      if (!T || !T.cur || T.state !== 'play') return;
+      const P = T.plan.passes[T.cur.p];
+      if (!P || !P.graded) return;
+      const lo = Math.min(...P.g.notes.map((n) => n.midi)) - 13, hi = Math.max(...P.g.notes.map((n) => n.midi)) + 13;
+      if (midi < lo || midi > hi) return;
+      const want = T.cur.seq[T.cur.k];
+      if (want && near(midi, want.midi)) { T.hit.add(want.id); T.cur.k++; }
+      else if (want) { T.cur.wrong++; T.msg = `That’s ${noteName(midi)}.`; }
+      draw();
+    }
+    function tapNote(s, f) {
+      if (!T) return;
+      const P = T.plan && T.plan.passes[T.i], M = P ? P.B.M : null;
+      if (!M) return;
+      const m = M.at(s, f);
+      try { api.audio.audition(m); } catch (e) {}
+      if (T.state !== 'tap' || !T.cur) return;
+      const cur = T.cur, want = cur.seq[cur.k];
+      if (want && want.s === s && want.f === f) { cur.k++; T.hit.add(want.id); T.msg = ''; feel('tick', 0.3); }
+      else { cur.wrong++; T.miss = { s, f }; T.msg = `That’s ${noteName(m)}${P.show === 'held' ? '. The held notes are where they were' : ''}.`; feel('miss', 0.3); setTimeout(() => { if (T) { T.miss = null; draw(); } }, 700); }
+      if (cur.k >= 3) {
+        T.res[cur.p] = { clean: cur.wrong === 0, ok: cur.wrong === 0, wrong: cur.wrong };
+        T.msg = cur.wrong ? `${P.g.ch.name}, with ${words(cur.wrong)} wrong note${cur.wrong > 1 ? 's' : ''} on the way.` : `${P.g.ch.name}. ${held(P.prev, P.g).length ? `${words(held(P.prev, P.g).length)[0].toUpperCase()}${words(held(P.prev, P.g).length).slice(1)} held from ${P.prev.ch.name}.` : `Nothing held from ${P.prev.ch.name}: every voice stepped.`}`;
+        T.state = 'between'; draw();
+        const tk = T.token;
+        try { api.audio.playScore(P.prev.notes.map((n, k) => ({ midi: n.midi, str: n.s, at: k * 0.02, len: 1.2, vel: 0.5 })).concat(P.g.notes.map((n, k) => ({ midi: n.midi, str: n.s, at: 1.5 + k * 0.02, len: 1.6, vel: 0.62 }))), { tempo: 90, owner: 'Practice', label: 'Triads' }); } catch (e) {}
+        setTimeout(() => { if (T && T.token === tk) { T.i++; next(); } }, 2200);
+        return;
+      }
+      draw();
+    }
+    // Hear it: which strings move from the last chord? Then hear the change.
+    function answerMoves() {
+      const P = T.plan.passes[T.i], want = new Set(P.g.notes.filter((n, i) => n.midi !== P.prev.notes[i].midi).map((n) => n.s));
+      const ok = want.size === T.pick.size && [...want].every((s) => T.pick.has(s));
+      T.res[P.idx] = { ok, clean: ok };
+      const hs = held(P.prev, P.g).length;
+      T.msg = `${ok ? 'Yes' : 'Not quite'}: ${[...want].sort((a, b) => b - a).map((s) => P.B.M.sn(s)).join(' and ') || 'nothing'} move${want.size === 1 ? 's' : ''}${hs ? `, ${words(hs)} note${hs > 1 ? 's' : ''} held` : ''}.`;
+      T.state = 'between'; T.reveal = P.idx; feel(ok ? 'snap' : 'miss', 0.4); draw();
+      try { api.audio.playScore(P.prev.notes.map((n, k) => ({ midi: n.midi, str: n.s, at: k * 0.5, len: 2.4 - k * 0.5, vel: 0.6 })).concat(P.g.notes.map((n, k) => ({ midi: n.midi, str: n.s, at: 2.5 + k * 0.5, len: 2.6 - k * 0.5, vel: 0.68 }))), { tempo: 90, owner: 'Practice', label: 'Triads' }); } catch (e) {}
+    }
+    function finish() {
+      T.state = 'done'; T.cur = null; T.due = null;
+      const graded = T.plan.passes.filter((p) => p.graded);
+      if (T.kind === 'route' && !hearing()) { draw(); return; }
+      const got = graded.filter((p) => T.res[p.idx] && T.res[p.idx].ok).length;
+      T.score = [got, graded.length];
+      record(S.id, S.lv, got, graded.length); emit({ engine: 'qc', id: S.id, level: S.lv, got, of: graded.length });
+      draw();
+    }
+    function verdict(got, of) { T.score = [got, of]; T.verdict = got; record(S.id, S.lv, got, of); emit({ engine: 'qc', id: S.id, level: S.lv, got, of }); draw(); }
+    function setC(ch) { stop(); const c = Object.assign({}, T.c, ch); keep(c); T.c = c; T.plan = plan(c, T.kind); T.state = 'ready'; T.msg = ''; T.score = null; T.verdict = null; draw(); }
+    function label(n) { const L = T.c.labels; if (L === 'degrees') return { 0: 'R', 3: '♭3', 4: '3', 7: '5' }[n.d] || ''; return T.plan.main.M.nm(n.midi); }
+    function draw() {
+      if (!T || !T.stage || !T.stage.isConnected) return;
+      const c = T.c, running = ['play', 'ask', 'tap', 'between'].includes(T.state);
+      const bar = l('div', { class: 'iv-x3-arpbar' },
+        W({ k: 'tri-loop', label: `${loopOf(c).name} · strings ${(SETS.find((x) => x.id === c.set) || SETS[0]).name}`, icon: 'sliders', kind: `is-small${T.setOpen ? ' is-on' : ''}`, pressed: !!T.setOpen, onClick: () => { T.setOpen = !T.setOpen; draw(); } }),
+        l('div', { class: 'iv-x3-tempo', role: 'group', 'aria-label': 'Tempo' },
+          W({ k: 'tri-slower', title: 'Slower', icon: 'minus', kind: 'is-small is-quiet', onClick: () => setC({ bpm: clamp(c.bpm - 4, 40, 160) }) }),
+          l('span', { class: 'iv-num' }, String(c.bpm)), l('small', null, ' bpm'),
+          W({ k: 'tri-faster', title: 'Faster', icon: 'plus', kind: 'is-small is-quiet', onClick: () => setC({ bpm: clamp(c.bpm + 4, 40, 160) }) })),
+        T.plan && T.kind !== 'predict' ? W({ k: 'tri-go', label: running ? 'Stop' : T.state === 'done' ? 'Again' : 'Play', icon: running ? 'stop' : T.state === 'done' ? 'loop' : 'play', kind: running ? '' : 'is-primary', onClick: () => (running ? (stop(), T.state = 'ready', T.msg = '', draw()) : go()) })
+          : T.plan ? W({ k: 'tri-go', label: T.state === 'ready' || T.state === 'done' ? 'Start' : 'Start again', icon: 'play', kind: T.state === 'ready' || T.state === 'done' ? 'is-primary' : '', onClick: () => go() }) : null);
+      const set = T.setOpen && !running ? l('div', { class: 'iv-x3-arpset' },
+        l('span', { class: 'iv-kicker' }, 'Loop'), l('div', { class: 'iv-x3-chips' }, LOOPS.map((L) => l('button', { type: 'button', class: `iv-chip${L.id === c.loop ? ' is-on' : ''}`, 'aria-pressed': String(L.id === c.loop), 'data-k': `tri-loop-${L.id}`, onclick: () => setC({ loop: L.id }) }, L.name))),
+        l('span', { class: 'iv-kicker' }, 'Strings'), Ne({ k: 'tri-set', label: 'Strings', size: 'is-small', value: c.set, options: SETS.map((x) => ({ value: x.id, label: x.name })), onChange: (v) => setC({ set: v }) }),
+        l('span', { class: 'iv-kicker' }, 'Start near'), Ne({ k: 'tri-near', label: 'Start near', size: 'is-small', value: c.near, options: [1, 4, 7, 10].map((v) => ({ value: v, label: `fret ${v}` })), onChange: (v) => setC({ near: v }) }),
+        l('span', { class: 'iv-kicker' }, 'On the notes'), Ne({ k: 'tri-lab', label: 'Labels', size: 'is-small', value: c.labels, options: [{ value: 'notes', label: 'Notes' }, { value: 'degrees', label: 'Degrees' }], onChange: (v) => setC({ labels: v }) })) : null;
+      if (!T.plan) { be(T.stage, l('section', { class: 'iv-x3-arp' }, bar, set, l('p', { class: 'iv-note' }, 'There’s no chain of three-string grips for this loop on these strings here. Try other strings or another loop.'))); return; }
+      const P = T.plan.passes[Math.min(T.i, T.plan.passes.length - 1)];
+      const graded = T.plan.passes.filter((p) => p.graded);
+      const pips = l('div', { class: 'iv-pr-progress', 'aria-hidden': 'true' }, graded.map((p) => { const r = T.res[p.idx], now = (T.cur && T.cur.p === p.idx) || (T.state === 'ask' && T.i === p.idx); return l('span', { class: `iv-pr-pip${r ? (r.ok || r.clean ? ' is-ok' : ' is-miss') : ''}${now ? ' is-now' : ''}` }); }));
+      let prompt = T.msg, body = null;
+      if (T.state === 'ready') prompt = {
+        predict: `${T.plan.main.L.name} on strings ${T.plan.main.set.name}. Before each change, say which strings move.`,
+        route: `${T.plan.main.L.name}: one pass to hear, then two of yours. Pick each grip low to high, one bar a chord.${hearing() ? '' : ' You’ll say how it went.'}`,
+        held: `Only the notes that stay are shown. Find the ones that move.${hearing() ? '' : ' Tap each grip low to high.'}`,
+        memory: `Chord names only.${hearing() ? ' Pick each grip as it comes round.' : ' Tap each grip low to high.'}`,
+        loop: `A loop you haven’t played: ${(T.plan.passes[0] || {}).B ? T.plan.passes[0].B.L.name : ''}, names only.`,
+        strings: `The loop on strings ${(T.plan.passes[0] || {}).B ? T.plan.passes[0].B.set.name : ''}, names only. The B string moves every shape.`,
+      }[T.kind];
+      if (T.state === 'ask' && P) {
+        prompt = `${P.prev.ch.name} to ${P.g.ch.name}: which strings move?`;
+        body = l('div', null,
+          l('div', { class: 'iv-x3-chips' }, P.g.notes.slice().reverse().map((n) => l('button', { type: 'button', class: `iv-chip${T.pick.has(n.s) ? ' is-on' : ''}`, 'aria-pressed': String(T.pick.has(n.s)), 'data-k': `tri-str-${P.B.M.sn(n.s)}`, onclick: () => { T.pick.has(n.s) ? T.pick.delete(n.s) : T.pick.add(n.s); draw(); } }, `String ${P.B.M.sn(n.s)}`))),
+          l('div', { class: 'iv-row' }, W({ k: 'tri-check', label: T.pick.size ? 'Check' : 'Nothing moves', icon: 'check', kind: 'is-primary', onClick: () => answerMoves() })));
+      }
+      if (T.state === 'between' && T.kind === 'predict') body = l('div', { class: 'iv-row' }, W({ k: 'tri-next', label: T.i >= T.plan.passes.length - 1 ? 'See how it went' : 'Next change', icon: 'next', kind: 'is-primary', onClick: () => { T.i++; next(); } }));
+      if (T.state === 'done') body = summary();
+      T.host = T.host && T.host.isConnected ? T.host : l('div', { class: 'iv-pr-neck' });
+      be(T.stage, l('section', { class: 'iv-x3-arp', 'aria-live': 'polite' }, bar, set, pips, T.state === 'done' ? null : l('p', { class: 'iv-pr-prompt' }, prompt || ''), body, T.host));
+      requestAnimationFrame(board);
+    }
+    function summary() {
+      const ex = REG.byId[S.id];
+      if (T.kind === 'route' && !hearing() && T.verdict == null) {
+        const n = T.plan.passes.filter((p) => p.graded).length;
+        return l('section', { class: 'iv-pr-summary' }, l('p', { class: 'iv-note' }, 'How did your two passes go?'),
+          l('div', { class: 'iv-row' },
+            W({ k: 'tri-v-clean', label: 'Every change clean', icon: 'check', kind: 'is-primary', onClick: () => verdict(n, n) }),
+            W({ k: 'tri-v-some', label: 'A change or two', onClick: () => verdict(Math.round(n / 2), n) }),
+            W({ k: 'tri-v-again', label: 'It fell apart', kind: 'is-quiet', onClick: () => verdict(0, n) })));
+      }
+      const [got, of] = T.score || [0, 1], all = got === of, nextLv = got / of >= 0.85 && S.lv < ex.lv.length ? S.lv + 1 : null;
+      return l('section', { class: 'iv-pr-summary' },
+        l('p', { class: 'iv-pr-score' }, l('span', { class: 'iv-num' }, String(got)), l('small', null, ` of ${of}`)),
+        l('p', { class: 'iv-note' }, T.kind === 'predict' ? (all ? 'Every change heard before it happened. Now play them.' : 'Look for the notes that stay: a held note is a finger that doesn’t move.')
+          : all ? `Every change clean at ${T.c.bpm}.${nextLv ? ` Level ${nextLv}, ${ex.lv[nextLv - 1]}, is ready.` : ' Try another loop or string set in Change.'}` : 'Find the held notes first, then move only the fingers that must.'),
+        l('div', { class: 'iv-row' },
+          nextLv ? W({ k: 'x3-next-lv', label: `Level ${nextLv}: ${ex.lv[nextLv - 1]}`, icon: 'next', kind: 'is-primary', onClick: () => setLevel(nextLv) }) : null,
+          T.kind !== 'predict' && all ? W({ k: 'tri-faster-again', label: `Again at ${clamp(T.c.bpm + 4, 40, 160)}`, icon: 'loop', onClick: () => { setC({ bpm: clamp(T.c.bpm + 4, 40, 160) }); go(); } }) : null,
+          W({ k: 'tri-again', label: 'Again', icon: 'loop', kind: nextLv ? 'is-quiet' : 'is-primary', onClick: () => go() })));
+    }
+    function board() {
+      if (!T || !T.host || !T.host.isConnected || !T.plan) return;
+      const P = T.plan.passes[Math.min(T.i, T.plan.passes.length - 1)], B = P.B, M = B.M, I = M.I, ctx = api.context.get(), g = P.g;
+      const hs = new Set(held(P.prev, g));
+      const showAll = P.show === 'all' || T.state === 'done' || (T.state === 'between') || (T.kind === 'predict' && T.state !== 'ask');
+      const notes = [];
+      // in Hear it, the last chord stays faint under the question so the eye can compare
+      if (T.kind === 'predict' && T.state === 'ask') for (const n of P.prev.notes) notes.push({ id: n.id, s: n.s, f: n.f, kind: 'note', ring: 'octave', label: label(n) });
+      const cur = T.cur, dueId = cur && T.due != null && cur.seq[T.due] ? cur.seq[T.due].id : null;
+      for (const n of g.notes) {
+        const show = showAll || (T.hit && T.hit.has(n.id)) || (P.show === 'held' && hs.has(n.id));
+        if (!show) continue;
+        const was = notes.findIndex((x) => x.id === n.id); if (was >= 0) notes.splice(was, 1);
+        notes.push({ id: n.id, s: n.s, f: n.f, kind: n.d === 0 ? 'tonic' : 'note', ring: n.id === dueId && P.show === 'all' ? 'selected' : hs.has(n.id) && (T.kind === 'predict' || P.show === 'held') && T.state !== 'ask' ? 'octave' : undefined, label: label(n) });
+      }
+      const all = B.grips.flatMap((x) => x.notes.map((n) => n.f)), lo = Math.min(...all), hi = Math.max(...all), view = { from: Math.max(0, lo - 1), to: Math.min(I.frets, Math.max(hi + 1, lo + 5)) };
+      const scene = { label: 'Triads board', inst: { strings: I.strings, tuning: I.tuning, frets: Math.min(I.frets, Math.max(view.to, 12)), capo: I.capo }, neck: view, orientation: 'h', leftHanded: ctx.hand === 'left', fretNumbers: 'physical', stringNames: I.openSpellings.map((p) => F(p)),
+        notes, regions: g.notes.map((n) => ({ id: `lane${n.s}`, s: n.s, from: view.from, to: view.to, tone: 'cur' })), links: [], steps: [], ribbons: [], badges: [], marks: T.miss ? [{ id: `m${T.miss.s}:${T.miss.f}`, s: T.miss.s, f: T.miss.f, kind: 'miss' }] : [], annotations: [], rail: null, isolate: null, activeString: null,
+        describe: (s, f) => `String ${I.strings - s}, ${f ? `fret ${f}` : 'open'}` };
+      if (!T.bd || T.bd.host !== T.host) { T.bd = tt(T.host, { onCell: (s, f) => tapNote(s, f) }); T.bd.host = T.host; }
+      T.bd.update(scene);
+      if (!T.bd.view || T.bd.view.from !== view.from || T.bd.view.to !== view.to) { T.bd.fitRange(view); T.bd.view = view; }
+    }
+    return { start, stop, test: { grips, chain, build, plan, cfg, state: () => T, heardNote, tapNote, answerMoves, verdict, go, LOOPS, SETS } };
+  })();
+
   // ==================================================================================================== out
   // what the tests read (dev/tests/practice_home, part two): the answer in hand, the level's spec, play.js's helpers
   window.IVPR3T = {
@@ -1680,11 +1980,11 @@ window.IVPR3 = function (h) {
     hint: (ctx, s, f) => hintText(model(Object.assign({}, api.context.get(), ctx)), s, f),
     targets: (ctx) => targetsFor(model(Object.assign({}, api.context.get(), ctx))),
     // practice next v1: Arpeggios' route, plan and state (dev/tests/practice_next), and a miss's contrast
-    arp: () => Arp.test, contrast: (q, p) => S.R && contrastOf(S.R, q || Q(), p), q: () => Q(), S: () => S,
+    arp: () => Arp.test, tri: () => Tri.test, contrast: (q, p) => S.R && contrastOf(S.R, q || Q(), p), q: () => Q(), S: () => S,
   };
   return {
     open, close,
-    context() { if (!S.id) return; const sp = spec(); if (sp.arp) { stopEngine(); render(); return; } if (sp.qc) { if (!S.R || S.R.i === 0 || S.R.i >= S.R.qs.length) { stopEngine(); render(); } } else if (sp.px) { try { place.pxContext && place.pxContext(); } catch (e) {} } },
+    context() { if (!S.id) return; const sp = spec(); if (sp.arp || sp.tri) { stopEngine(); render(); return; } if (sp.qc) { if (!S.R || S.R.i === 0 || S.R.i >= S.R.qs.length) { stopEngine(); render(); } } else if (sp.px) { try { place.pxContext && place.pxContext(); } catch (e) {} } },
     today: openToday, todayPlan, suggested, Listen, LV,
     test: { mem: () => mem, make, model, position, targetPcs, cadence, IV_QUAL, IV_CHANGES, record, S, heard, Arp: Arp.test, contrastOf },
   };

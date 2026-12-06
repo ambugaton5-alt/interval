@@ -135,6 +135,7 @@ CEILING = 1_850_000   # 30 Nov 2026: lab.js and sliderule.js on demand (Library 
 # trust 2 A2, merged onto release bass-1 (6 Dec 2026): the one chart cost the page about 1 KB; deleting the browser's
 # dead copies of compose's layering (ivOverlay, ivChecks, ivPass135) paid it back with 1.7 KB over. Measured: Fretboard
 # 2,104,310, Library 1,874,562, Jam 1,840,735. Each ceiling comes down 1 KB (they only move down: the roadmap's C4).
+<<<<<<< HEAD
 CEILINGS = {"#/fretboard": 2_106_000, "#/library": 1_876_000, "#/jam": 1_842_000}   # practice next v1: Arpeggios and the find field paid for by dead rules, 2.4 KB down
 # organ v2 (6 Dec 2026, branch organ-v2): the organist (registrations, the rotary ahead of a section, the pedal,
 # glissandi, smears, the reggae bubble; blocks/09) and the engine's three organ messages (blocks/08) add 2,962 bytes to
@@ -143,6 +144,9 @@ CEILINGS = {"#/fretboard": 2_106_000, "#/library": 1_876_000, "#/jam": 1_842_000
 # the engine (L0b, ADR-072); merged onto r-5's ceilings (r-5 brought Jam back under its own): 2.109, 1.879, 1.845 MB.
 CEILINGS = {"#/fretboard": 2_109_000, "#/library": 1_879_000, "#/jam": 1_845_000}
 
+=======
+CEILINGS = {"#/fretboard": 2_108_000, "#/library": 1_878_000, "#/jam": 1_844_000}   # practice next v1: the 2 KB its dead rules freed (practice-1) is what Triads spends (practice-2); back to jam-head-1's ceilings, not above them
+>>>>>>> b1d448c (Practice next v1, part 2: Triads (2026-12-06.practice-2))
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)

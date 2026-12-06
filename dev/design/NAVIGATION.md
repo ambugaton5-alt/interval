@@ -122,12 +122,12 @@ called Scale shapes; Arpeggios is new. The section ids stayed (`neck`, `time`, `
 | --- | --- |
 | Fretboard | Find the note (6) · Build it (6) |
 | Scales & arpeggios | Scale shapes (6) · Arpeggios (6) |
-| Chords | Chord changes (6) |
+| Chords | Chord changes (6) · Triads (6) |
 | Rhythm & picking | Strumming (6) · Keep the time (6) |
 | Ears | Hear the degree (5) · Hear an interval (5) · Hear the chords (5) · Hear the rhythm (6) · Play it back (5) |
 | Improvise | Land on the chord (4) · Call and answer (4) |
 
-Planned in the design doc and not built yet: Triads (Chords), Clean picking (Rhythm & picking), Scale shapes' Play
+Planned in the design doc and not built yet: Clean picking (Rhythm & picking), Scale shapes' Play
 along level, Strumming's Accents and Keep the time's The band changes.
 
 **The find field** ("What do you want to work on?") folds the rows to those whose title, section, purpose, levels or
@@ -186,6 +186,26 @@ See and Jam, the level names). What each level asks and which engine draws it is
    above the tonic) runs eight rounds from the answers you mix up, on the first level of that kind; a summary where the
    same two were confused twice offers *Practise this pair*. A round of your own set is kept beside the ladder
    (`mem.custom`), never on it.
+
+### Triads (practice next v1, 6 Dec 2026)
+
+A loop of four chords on one string set, each a three-note grip, picked low to high one bar a chord with the root in the
+bass under it. It opens on Em–C–G–D on strings 3-2-1: Em 4-5-3, C 5-5-3, G 4-3-3, D 2-3-2.
+
+| Level | Shown | Graded by |
+| --- | --- | --- |
+| 1 Hear it | The last chord, faint, and a question: which strings move? Then the change, heard and lit | Your answer, four changes |
+| 2 With the grips | Every grip; the due note ringed; one pass played, two yours | Listen: three notes in order per chord. Without: the player says |
+| 3 Held notes | Only the notes that stay from the last chord | Listen, or taps (the grip low to high) |
+| 4 From memory | Chord names | Listen, or taps |
+| 5 A new loop | The next loop on the same strings, names only | Listen, or taps |
+| 6 New strings | The first loop on the next strings down, names only | Listen, or taps |
+
+- **The chain is computed** (`chain` in practice.js `Tri`): every grip with root, third and fifth once each inside
+  four frets on the string set (from the tuning model, starting at the capo, so F-044 cannot apply); then one grip per
+  chord so the loop's voice motion in semitones, the way home included, is least, near the chosen fret.
+- **Settings** (Change): five loops, four string sets, where to start, note names or degrees; in `interval.practice.v3`
+  `tri` and the address (`loop=`, `strings=`, `bpm=`). Ukulele and banjo are told "not yet".
 
 ### Arpeggios (practice next v1, 6 Dec 2026)
 
