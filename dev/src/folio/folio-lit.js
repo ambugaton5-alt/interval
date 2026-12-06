@@ -61,9 +61,11 @@ void main(){
   float h = floor(v_h.x) / 16.0;
   if (u_mode < 0.5) {
     vec2 ko = u_ko; float w = 0.5 + h * 0.55;
-    // night shadows v2: Chris (6 Dec): the shadows "could stand to read a little more strongly". By night a card casts
-    // as if it stood 2.4 times its thickness proud of the paper, so the shadow clears its edge and reads
-    if (u_lp.w > 0.0) { h *= 2.4; ko = (u_lp.xy - v_c.xy) / u_lp.z; w = 0.5 + h * u_lp.w / length(vec3(u_lp.xy - v_c.xy, u_lp.z)); }
+    // night shadows v3: Chris (6 Dec, on v2's 2.4x height): "look a little sharp and unrealistic ... softening the light
+    // and changing the angle". The lamp is lower (150 px, was 300) and broad (a shaded lamp, 70 px across its opening,
+    // was a 25 px bulb), so a card at its true thickness (a hair proud, 1.6x: its bow and the room it stands in) casts a longer shadow at a lower
+    // angle whose edge softens as far as it reaches: a penumbra as wide as the lamp's size over its height
+    if (u_lp.w > 0.0) { h *= 1.6; ko = (u_lp.xy - v_c.xy) / u_lp.z; w = 0.5 + 2.0 * h * u_lp.w / u_lp.z; }
     float occ = (1.0 - smoothstep(-w, w, sdShape(q + ko * h, v_c.z, v_c.w))) * al;
     gl_FragColor = vec4(vec3(1.0 - occ), 1.0);
   } else {
@@ -111,7 +113,7 @@ vec3 pageLight(vec2 q){
   return mix(vec3(1.0), vec3(0.93725, 0.92549, 0.90588), clamp((dot(q - u_vp.zw * 0.5, d) / dot(u_vp.zw, d) + 0.5 - 0.18) / 0.82, 0.0, 1.0));
 }
 vec3 shade(vec3 alb, vec3 n, vec3 L, float Ik, float ndl, float rough, float f0){
-  vec3 rad = (alb * (Ik * ndl + mix(0.58, 0.18, u_night)) + vec3(ggx(n, L, rough, f0) * Ik * ndl * 0.6)) * u_expo, kn = vec3(0.86);
+  vec3 rad = (alb * (Ik * ndl + mix(0.58, 0.25, u_night)) + vec3(ggx(n, L, rough, f0) * Ik * ndl * 0.6)) * u_expo, kn = vec3(0.86);
   return pow(clamp(mix(rad, kn + (1.0 - kn) * (1.0 - exp(-(rad - kn) / (1.0 - kn))), step(kn, rad)), 0.0, 1.0), vec3(1.0 / 2.2));
 }
 float lum(vec3 c){ return dot(pow(c, vec3(2.2)), vec3(0.2126, 0.7152, 0.0722)); }
@@ -142,7 +144,7 @@ void main(){
   float sk = hs > 0.05 ? (v_k.w > 0.5 ? smoothstep(-aa, aa, sdp) : 1.0 - smoothstep(hs - aa, hs + aa, abs(sdp))) : 0.0;
   vec3 face = mix(v_f.rgb, v_k.rgb, sk);
   // the card bows a hair (its face falls off from the lamp), its cut edge turns toward the light or away, its stock has tooth
-  vec3 n = vec3(q / (13.0 * s) * 0.2, 1.0);
+  vec3 n = vec3(q / (13.0 * s) * mix(0.2, 0.16, u_night), 1.0); // the night lamp is lower (night shadows v3): the same bow, a little flatter to it
   float e = 0.35 * u_unit;
   vec2 g = vec2(sdShape(q + vec2(e, 0.0), v_c.z, s) - sdShape(q - vec2(e, 0.0), v_c.z, s), sdShape(q + vec2(0.0, e), v_c.z, s) - sdShape(q - vec2(0.0, e), v_c.z, s));
   g /= max(length(g), 1e-4);
@@ -152,14 +154,17 @@ void main(){
   n = normalize(n);
   vec2 pg = u_vp.xy + vec2(p.x, u_size.y - p.y);
   vec3 L = normalize(vec3(-0.45, 0.55, 0.70));
-  if (u_night > 0.5) { if (u_vp.z > 0.5) { vec3 d = vec3(u_vp.z * 0.24 - pg.x, pg.y - u_vp.w * 0.16, 300.0); L = normalize(d); } else L = normalize(vec3(-0.55, 0.68, 0.22)); }
-  float Ik = mix(0.42, 0.54, u_night) / L.z, ndl = max(dot(n, L), 0.0);
+  if (u_night > 0.5) { if (u_vp.z > 0.5) { vec3 d = vec3(u_vp.z * 0.24 - pg.x, pg.y - u_vp.w * 0.16, 150.0); L = normalize(d); } else L = normalize(vec3(-0.55, 0.68, 0.22)); }
+  float Ik = mix(0.42, 0.52, u_night) / L.z, ndl = max(dot(n, L), 0.0);
+  // night ambient v2: Chris (6 Dec): "very slightly soften and brighten the night ambient light". The room by night is
+  // 0.25 (was 0.18) and the lamp 0.52 (was 0.54) on cards, 0.75 (was 0.82) on the paper, whose open sheet still sums to
+  // the desk's light; the falloff floor is 0.64 (was 0.6). Shadows fill a little, faces lift about 7 %.
   // night falloff v1: Chris (6 Dec, by night): "the light falloff in night mode is a little too intense, impacting the
   // legibility". The desk keeps the page's pool; a card far from the lamp falls off no further than 0.6 of the lamp's
   // light (its warmth kept). Not a lift everywhere: a silent cream card must stay at 0.30 or under, so a sounding one
   // (near white) stands 3:1 above it (the plan's rule; a lift of a quarter everywhere measured 2.92:1)
   vec3 pl = u_vp.z > 0.5 ? pageLight(pg) : vec3(1.0);
-  pl *= max(1.0, 0.6 * u_night / max(dot(pl, vec3(0.2126, 0.7152, 0.0722)), 1e-3));
+  pl *= max(1.0, 0.64 * u_night / max(dot(pl, vec3(0.2126, 0.7152, 0.0722)), 1e-3));
   vec3 cF = shade(face, n, L, Ik, ndl, 0.55, 0.03) * pl, cI = shade(v_i.rgb, n, L, Ik, ndl, 0.42, 0.05) * pl;
   // legibility wins: a label lit too dark against its face (a dark letter on a dyed card under the low lamp) is printed in
   // pale ink instead, whichever reads better, 4.5:1 or as near as it gets
@@ -288,7 +293,7 @@ vec3 pageLight(vec2 q){
   float ao = 1.0 - (1.0 - mS) * (1.0 - smoothstep(-1.0, mix(8.0, 11.0, u_vnight), sdfAt(pu))) * mix(0.30, 0.5, u_vnight);`,
     `    Vk = min(vec3(1.0), Vk + outd * max(0.0, dip - full));`,
     // F3. photoreal plan step 2, night lamp v1: by night the strip of the desk's stock is lit by the page's low lamp (where
-    // the night pool is drawn: 0.24 W, 0.16 H, 300 px up), not the day window the shader names (the u_night slip). The
+    // the night pool is drawn: 0.24 W, 0.16 H, 150 px up, broad: night shadows v3), not the day window the shader names (the u_night slip). The
     // lamp is low, so it rakes the sheet's tooth and casts long clean shadows (the live pass); the room is dark (0.18, as
     // the cards' room) and the lamp is the rest of open paper's light, so the strip still sits level with the desk. The
     // sheet's sheen keeps the window's light (Ls, Ks, ns): the desk beside the strip is painted with none, and the strip
@@ -296,7 +301,7 @@ vec3 pageLight(vec2 q){
     // it does not rake there and the tooth shows no more than before (std 0.87 -> 0.89 of 255 on the Fretboard by night);
     // what changes is the shadows, which now fall from the lamp, crisp as a small lamp casts them, on a darker room.
     `  if (u_vp.z > 0.5) { win = 1.0; if (u_vnight > 0.5) { vec2 g = u_vp.xy + vec2(p.x, u_size.y - p.y);
-    Lk = normalize(vec3(u_vp.z * 0.24 - g.x, g.y - u_vp.w * 0.16, 300.0)); Ik = 0.82 / Lk.z; ndk = clamp(dot(n, Lk), 0.0, 1.0); ao *= 0.31; } }`,
+    Lk = normalize(vec3(u_vp.z * 0.24 - g.x, g.y - u_vp.w * 0.16, 150.0)); Ik = 0.75 / Lk.z; ndk = clamp(dot(n, Lk), 0.0, 1.0); ao *= 0.43; } }`,
     `  rad *= mix(u_expo, 0.84, icov);`,
     // F5. night falloff v1: printed ink (strings, frets, numbers) falls off half as far as the sheet it is printed on
     `  if (u_vp.z > 0.5) col *= mix(pageLight(u_vp.xy + vec2(p.x, u_size.y - p.y)), vec3(1.0), 0.45 * u_vnight * icov);`,
@@ -304,8 +309,8 @@ vec3 pageLight(vec2 q){
 for (int i = 0; i < 8; i++) n2 += texture2D(u_mask, (pS + 1.5 * vec2(cos(float(i) * .785398), sin(float(i) * .785398))) * u_dpr / u_res).b;
 float br = clamp(u_K.y * exp(-rd / 2.9) - cut, 0., 1.) * aaIn, bq = clamp(n2 / 5. - cut, 0., 1.) * aaIn;
 vec3 em = vec3(1., .25, .03), go = vec3(1., .6, .15);
-seen *= mix(vec3(1.), vec3(1., .72, .4), ring * (1. - lab));
-body += (mix(em, go, br) * br * (.45 + .7 * br) + mix(em, go, bq) * bq * (.22 + .55 * bq) + em * .07 * lobe * lobe * exp(-1.5 * (thick - 1.))) * E;`,
+seen *= mix(vec3(1.), vec3(1., .72, .4), ring * (1. - lab)) * mix(1., .5, ring * (1. - lab) * u_night);
+body += (mix(em, go, br) * br * (.45 + .7 * br) + mix(em, go, bq) * bq * (.22 + .55 * bq) + em * .07 * lobe * lobe * exp(-1.5 * (thick - 1.))) * E * mix(1., .35, u_night);`,
     // ink texture v1 (//@F7): printed ink is density, not a cut-out. A solid stays solid; its edge wanders a hair along the
     // sheet (half-pixel cells), its body is mottled by a few percent where the film is thinner, and it thins on the fibres.
     `float ie = ik.a * (1. - ik.a) * 4.;
@@ -323,9 +328,35 @@ icov = clamp(icov + ie * .32 * (vnoise(p * 1.9 + 3.7) - .5) - ik.a * (.07 * (vno
 float yg = dot(alb * glowD + glowS, vec3(.2126, .7152, .0722)), tf = yg / (yg + TOE * u_vnight * dot(rad, vec3(.2126, .7152, .0722)) + 1e-6);
 glowD *= tf; glowS *= tf;`,
     // F10: the lamp under a card, a little cooler: a halogen's white on tungsten film, not a candle's amber
-    `lampC = mix(vec3(1., .8, .55), mix(vec3(1., .82, .64), vec3(1., .56, .27), neutral), u_night);`
+    `lampC = mix(vec3(1., .8, .55), mix(vec3(1., .82, .64), vec3(1., .56, .27), neutral), u_night);`,
+    // F11, printed rim v1 (photoreal step 2-3). Chris (6 Dec): "Let's aim for realism re: the ring, while keeping it as
+    // visually legible as possible". A sounding card's outline glowed as brightly as its face (R0's worst region, rim
+    // ΔE 19-23; the path tracer prints it as an outline). It is printed ink on the lit sheet: the ink filters the light
+    // coming through (its own colour, dimmer) and reflects the room, so the lit face ends in a defined ring of its own
+    // ink, which is also what gives the glowing face a crisp edge. A stencil card's light outline is a cut; by night it
+    // burns half as bright and its black keeps a third of the ember (F6: the path tracer's black stays black, its cuts
+    // glow); by day both stay, as legibility asks (a sounding black card must read 3:1 against a silent one in daylight).
+    `if (u_Rk.w > 0.05 && u_K.z < 0.5) {
+  float hw = u_Rk.w * u_unit, ra = 0.55 * u_unit;
+  float rg = (u_K.w > 0.5 ? smoothstep(-0.5 * ra, 0.5 * ra, sdA) : 1.0 - smoothstep(hw - ra, hw + ra, abs(sdA))) * (1.0 - lab);
+  vec3 rl = u_Rk.rgb * mix(0.85, 0.5, u_night) + trans * u_Rk.rgb * 0.6;
+  rl = mix(rl, kn + (1.0 - kn) * (1.0 - exp(-(rl - kn) / (1.0 - kn))), step(kn, rl));
+  lit = mix(lit, rl, rg); rest = mix(rest, u_Rk.rgb, rg);
+}`
   ],
+  // printed rim v1: the outline's ink for the glass face
+  rim(gl, p, k, s) {
+    const fill = s.night ? (NIGHT_DYE[k.fill.map(Math.round).join()] || k.fill) : k.fill;
+    let st = k.skc || fill; if (k.fo && lumOf(st) < lumOf(fill)) st = fill;
+    const c = lin(st); // the outline as painted (by night folio.css prints a plain card's outline in a darker ink)
+    gl.uniform4f(p.rk || (p.rk = gl.getUniformLocation(p, 'u_Rk')), c[0], c[1], c[2], (k.sw || 0) / 2);
+  },
   lamp: [1, 0.52, 0.2], // film light v1: the neck's lamp (was #EDA04F's linear 1, .416, .092)
+  // bulb v1 (photoreal step 2, Chris's pick: the frosted bulb). The bulb hangs under the lifted card, so the paper round
+  // it sees the bulb itself and only some light that bounced off the card's dyed underside: by night its pool keeps this
+  // share of the dye's colour (the path-traced frosted bulb: a root's pool is amber with red in it, not red; R0 root-night
+  // pool ΔE 14.8 -> 11.3). By day the dyed pool already matched (ΔE 2) and an undyed one burned white (ΔE 11): kept
+  dye: [1, 0.35],
   W: [[1, 0.8, 0.55], [1, 0.62, 0.3]], // the lamp's colour through a card's dye, day and night (was 1 .77 .48, 1 .58 .21)
   // folio live light v1: draw this frame's cards into the surface's sun and field textures. `cards` is ten floats a
   // card: x, y (css px), shape, scale, height (board units), opacity
@@ -333,7 +364,7 @@ glowD *= tf; glowS *= tf;`,
       const L = P.live, un = s.unit, ss = Math.min(2, s.dpr), night = s.night;
       const lk = [-0.45, 0.55, 0.70];
       const ko = [lk[0] / lk[2], lk[1] / lk[2]];
-      const vp = night && s.sheet && s.vp, lp = vp ? [(vp[2] * 0.24 - vp[0]) * un, (s.H - vp[3] * 0.16 + vp[1]) * un, 300 * un, 25 * un] : [0, 0, 1, 0];
+      const vp = night && s.sheet && s.vp, lp = vp ? [(vp[2] * 0.24 - vp[0]) * un, (s.H - vp[3] * 0.16 + vp[1]) * un, 150 * un, 70 * un] : [0, 0, 1, 0];
       const sz = [[Math.max(1, Math.round(s.W * ss)), Math.max(1, Math.round(s.H * ss))], [s.W, s.H]];
       ['tSun', 'tField'].forEach((k, i) => {
         if (s[k] && s[k + 'Z'] === sz[i].join('x')) return;
@@ -346,7 +377,7 @@ glowD *= tf; glowS *= tf;`,
       const V = new Float32Array(n * 6 * 10), Q = [-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1];
       for (let i = 0, o = 0; i < n; i++) {
         const c = i * 10, x = cards[c] * un, y = (s.H - cards[c + 1]) * un, sc = cards[c + 3], h = cards[c + 4];
-        const R = 15.6 * sc + 26 + (vp ? Math.hypot(lp[0] - x, lp[1] - y) / lp[2] * 2.4 : Math.hypot(ko[0], ko[1])) * h;
+        const R = 15.6 * sc + 26 + (vp ? Math.hypot(lp[0] - x, lp[1] - y) / lp[2] * 1.6 + 2 * lp[3] / lp[2] : Math.hypot(ko[0], ko[1])) * h;
         const hp = Math.round(Math.min(60, h) * 16) + Math.min(0.4995, Math.max(0, cards[c + 5]) * 0.5);
         for (let v = 0; v < 6; v++) {
           V[o++] = x + Q[v * 2] * R; V[o++] = y + Q[v * 2 + 1] * R;

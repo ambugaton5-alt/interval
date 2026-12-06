@@ -1,7 +1,7 @@
 # Interval: state of the project
 
 Start here. This page says what is true now and where everything else is. Update it at the end of every phase and
-whenever production changes. Last verified: 6 December 2026, release `2026-12-06.practice-2`.
+whenever production changes. Last verified: 6 December 2026, release `2026-12-06.strings-2`.
 
 ## Reading order
 
@@ -30,7 +30,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 
 | Thing | Where | Notes |
 |---|---|---|
-| Release | `2026-12-06.practice-2` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
+| Release | `2026-12-06.strings-2` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
 | Source | `github.com/ambugaton5-alt/interval` (private), branch `main` | The only source (ADR-010). |
 | Production | **https://interval.ambugaton5.workers.dev** | Cloudflare Worker `interval`, static files from the repo root, deployed by Workers Builds on every push to `main`. `.assetsignore` keeps `dev/`, `tools/` and notes off it. |
 | Preview addresses | None work | Cloudflare tries to build every branch and fails (F-026), so there are no previews. If one ever appears, it has its own empty storage and is never "the app". |
@@ -62,6 +62,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | Slice 2's drum-view mock: a printed box grid beside the staff on the real lit paper | Rendered (stills by day and night, a recording), **unseen by Chris** | `dev/design/mocks/drum_view.py.txt`. Nothing in the app changed. |
 | Practice asks only answerable questions on every tuning; hints count from where a string starts; chords by letter (Trust 2 A1) | Implemented, tested, deployed (`2026-12-05.trust-2`, hashes equal 5 Dec); **not tried on a real banjo or uke** | `dev/tests/trust2.py.txt` (sweep of 1,152 contexts) |
 | Bass rigs v1: a rig per style for the bass guitar (split heavy rigs, clean one-band rigs, a fitted graphic EQ each), every bass guitar 2 dB lower in the mix | Released (`2026-12-06.bass-1`); Chris on the clips, 6 Dec: "the new -2db was the best across the board" | `dev/tests/bass_rigs.py.txt`; `research/bass-tone.md`; ADR-066, ADR-067; handoff `bass.md`. |
+| Strings v2: VSCO-2-CE's three sections by register, four bowings (sustained, spiccato, pizzicato, tremolo), and the arranger choosing the bowing for the part and the moment | Released (`2026-12-06.strings-1`) after five rounds of Chris's ear (B on every vote of rounds four and five; his last notes fixed, unheard); with it the held-chord timing fix (ADR-078), which the organ shares ("Organ sounds good") | `strings`; ADR-077; handoff `strings.md`. |
 | Organ v2: a tonewheel organ (shared tempered wheels, contact click, scanner chorus, pedal, tube preamp, a new Leslie) and an organist in the arranger (registrations, the rotary ahead of a section, the pedal, glissandi, smears, the reggae bubble) | Released (`2026-12-06.organ-1`); Chris chose it on all eight A/B pairs, 6 Dec (https://claude.ai/artifact/R2KVgx3hFV5RWZakjEoFfR); his two notes (clipped notes, a little low) fixed, unheard | `organ`; ADR-076; handoff `organ.md`. |
 | Rhythm slice 3: comping in the drummer's pocket (GuitarSet), the hats' loudness on its own dial, candidates for Funk, Boom Bap and Bossa, the partner's jazz swing on the curve | Implemented and tested on branch `rhythm-slice-3`, behind the switch, **not released**, **unheard**: 22 blind pairs sent 5 Dec (https://claude.ai/artifact/PVcQSK9UuEPq2GW1kpKHqy) | `comp_template`, `feel_map`; ADR-064, ADR-065; handoff `rhythm.md` A4. |
 | Bass rigs v1: a rig per style for the bass guitar, every bass guitar 2 dB lower in the mix | Released (`2026-12-06.bass-1`); approved by Chris from the clips, 6 Dec | `bass_rigs`; ADR-066, ADR-067; `research/bass-tone.md`; handoff `bass.md` (on the branch). |

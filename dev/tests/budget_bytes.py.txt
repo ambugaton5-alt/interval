@@ -146,12 +146,18 @@ CEILINGS = {"#/fretboard": 2_109_000, "#/library": 1_879_000, "#/jam": 1_845_000
 # practice-1's dead rules freed (its own ceilings came down 2 KB for it), so each ceiling goes back up 2 KB on top of
 # organ v2's: 2.111, 1.881, 1.847 MB. Nothing above where jam-head-1 plus organ v2 would have stood.
 CEILINGS = {"#/fretboard": 2_111_000, "#/library": 1_881_000, "#/jam": 1_847_000}
+# strings v2 (6 Dec 2026, branch strings-v2): the arranger's bowing (each part its articulation, swells, the tremolo
+# build, spiccato octaves) and the engine's choice of articulation add 1,016 bytes; deleting the engine's dead organ
+# rotary (KeysFx's 'organ' mode, unreachable since organ v2) and the organist's dead fallback paid back 451. Measured on
+# organ-1 + strings v2: Fretboard 2,109,057, Library 1,879,309, Jam 1,845,482 (organ-1 alone: 2,108,492, 1,878,744,
+# 1,844,917). Every ceiling rises 1 KB (ADR-077), owed back with L0b like ADR-076's; merged onto practice-2's: 2.112, 1.882, 1.848 MB.
+CEILINGS = {"#/fretboard": 2_112_000, "#/library": 1_882_000, "#/jam": 1_848_000}
 # pc-uke 0 to 2 (6 Dec 2026, Chris's PC and ukulele brief): chord tones step between chords over the scale (morph),
 # ukulele doubled notes tied on every chord chart, Grip check's uke order, the rest of the scale as named chips and
 # inlays as printed discs (his pick C): about 3 KB on every entry point (index.html 1,390,723 -> 1,393,5xx; chords.js
 # +0.1 KB). Every ceiling rises 3 KB, once, owed back with the catalogue's move out of the engine (L0b, ADR-072), as
-# organ v2's was: 2.114, 1.884, 1.850 MB.
-CEILINGS = {"#/fretboard": 2_114_000, "#/library": 1_884_000, "#/jam": 1_850_000}
+# organ v2's was; merged onto strings v2's: 2.115, 1.885, 1.851 MB.
+CEILINGS = {"#/fretboard": 2_115_000, "#/library": 1_885_000, "#/jam": 1_851_000}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)

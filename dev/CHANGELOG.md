@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
-## 6 Dec 2026 · PC and ukulele pass, step 2: the rest of the scale named, inlays printed (Chris's pick C)
+## 6 Dec 2026 · PC and ukulele pass, step 2: the rest of the scale named, inlays printed (Chris's pick C) (release `2026-12-06.pc-uke-1`)
 
 Chris on the A/B of the passing notes: "if I had to pick, it would be a, but I'm not really a fan. Can you think of an
 option that would function more optimally?" C was offered and he said "Let's implement the third option".
@@ -13,8 +13,17 @@ option that would function more optimally?" C was offered and he said "Let's imp
 - Inlays everywhere are broad faint printed discs (0.3 of the string spacing; 7.5% ink by day, 3.5% by night), so a
   small dot on the board is never a fret marker; banjo pegs unchanged.
 - budget_bytes: about 3 KB on every entry point for steps 0 to 2; every ceiling rises 3 KB once, owed back with L0b.
+- Released at Chris's word ("Push routine fixes right away"; "Let's implement the third option") as
+  `2026-12-06.pc-uke-1`. Tests run before release, in the session's Chrome: smoke, glow_lint, depth_lint, press,
+  morph, gesture, haptics, desktop, practice_home, practice_next, practice_chords, marker_states, even_light,
+  budget_taps, nav_grammar, tokens_gate, cascade_gate, terms, reading_chips, box_sheet, first_view, library_tabs,
+  stand, reading_tools, store, folio, edge_aa, trust, trust2, chart1, uke_doubles, groove_test, budget_bytes: pass;
+  quality fails its one Studio export check, as on main (F-052). The sound-only tests (band, partner, kits, rigs,
+  rooms, hand, heavy, feel, organ) were not run: nothing in this release touches sound (a full tier on a two-core
+  session takes over two hours). After merging main (r-10, strings-2): gates, budget, smoke, marker_states,
+  uke_doubles, morph and folio again: pass.
 
-## 6 Dec 2026 · PC and ukulele pass, step 1: a uke's doubled notes are drawn, its fingers are its lessons' (branch `pc-uke-0`)
+## 6 Dec 2026 · PC and ukulele pass, step 1: a uke's doubled notes are drawn, its fingers are its lessons' (release `2026-12-06.pc-uke-1`)
 
 Chris's brief: "the same Am fingering can produce two identical A notes in high G and an octave in low G. Can the player
 see, hear and understand that difference? Does the app grade it correctly?" Before this, the Am chart was the same
@@ -35,7 +44,7 @@ picture on both tunings.
 - Proof: new `uke_doubles` (fast tier): fails on `main` on six of eight checks, passes here; `reading_tools`,
   `practice_chords`, `trust2`, `chart1`, `reading_chips`, `smoke` pass. Nothing here was heard or tried on a real uke.
 
-## 6 Dec 2026 · PC and ukulele pass, step 0: chords step instead of flickering (branch `pc-uke-0`, not released)
+## 6 Dec 2026 · PC and ukulele pass, step 0: chords step instead of flickering (release `2026-12-06.pc-uke-1`)
 
 Chris sent a clip of Fretboard › Chords on his PC (ii to I with Scale context on): the whole neck swapped faces through
 pale outlines. Cause: morph's "a note that stays put stays put" claimed every card, because with the scale behind the
@@ -46,6 +55,79 @@ step to the new chord (C to D, E to F, G to A); a card with nowhere to go still 
 on either side fade where they are (`morph` in `blocks/16-module.js`). Proof: `morph` gains "chord change over the
 scale" (cards travel mid-change and land within 600 ms); it fails on `practice-2` and passes here, with every other
 morph case and `marker_states`, `smoke`, `press`.
+## 6 Dec 2026 · Night ambient v2 (Folio, release `2026-12-06.r-10`)
+
+Chris, on r-9: "Can we very slightly soften and brighten the night ambient light some more". By night the room is 0.25
+(was 0.18) and the lamp 0.52 (was 0.54) on cards and 0.75 (was 0.82) on the paper, whose open sheet still sums to the
+desk's light (folio "one surface", 0.4 of 255); the card falloff floor 0.64 (was 0.6). Shadows fill a little, silent
+faces lift about 7 %; a sounding note stands 3.26:1 above silent ones (was 3.44; the rule is 3). Proof: `folio` (every
+check), `edge_aa`, `smoke`, `budget_bytes`; `marker_states`, `even_light` with Folio on; `lit_same` against r-9, equal.
+
+## 6 Dec 2026 · The partner's Strings plays only sustained notes again (release `2026-12-06.strings-2`)
+
+Strings-1 gave the string section four ways of bowing in one map; the partner (Call and answer) read every zone, so a
+line drew spiccato, pizzicato and tremolo recordings at random. It now plays the sustained ones, tuned, from where the
+bow has spoken, with a 30 ms attack (was 90). Its level is unchanged (-17.4 against -17.1 LUFS, partner_level).
+## 6 Dec 2026 · Printed rim v1 and night shadows v3 (Folio, release `2026-12-06.r-9`)
+
+Chris, on r-7/r-8: "Let's aim for realism re: the ring, while keeping it as visually legible as possible ... The shadows
+from the night light look a little sharp and unrealistic. Can we polish and refine the look, maybe by softening the light
+and changing the angle? Aim for aesthetic appeal realism, followed by maximal legibility."
+- **Printed rim v1.** A sounding card's outline glowed as brightly as its face (R0's worst region). It is now printed ink
+  on the lit sheet (`folio-lit.js` F11 and `rim`; page: a `u_Rk` uniform and the F11 hook in GLASS, one call in the glass
+  loop): the ink filters the light through it and reflects the room, so the lit face ends in a crisp ring of its own
+  outline's ink. R0 against the frosted bulb: rim ΔE root-day 21.2 to 2.2, root-night 13.5 to 5.7, cream-night 21.0 to
+  16.9. A black card's light outline is a cut: by night it burns half as bright and its black keeps a third of the ember
+  (stencil-night rim 23.3 to 11.0, face 32.9 to 21.3); by day both stay for legibility (the 3:1 test in daylight).
+- **Night shadows v3.** The night lamp is lower (150 px, was 300) and broad (70 px, a shaded lamp's opening, was a 25 px
+  bulb): cards cast at their true thickness (1.6x, their bow; v2's 2.4x is gone) a longer shadow at a lower angle, with a
+  penumbra as wide as the lamp over its height. The same lamp lights the cards and paper (more raking: the stock's tooth
+  shows on the faces); a card's bow is a little flatter by night so its face still falls off gently (1.28:1). The R0
+  scene's night lamp moves with it (`NIGHT_Z` 150, `NIGHT_R` 70); its baseline renders used the old lamp.
+- Side by side: `dev/render/truth/bulb-2026-12-06/rim-and-night.png`. Proof: `folio` (every check), `edge_aa`, `smoke`,
+  `budget_bytes` pass; `marker_states`, `even_light`, `press` with Folio on; `lit_same` against r-8, every hash equal.
+
+## 6 Dec 2026 · Strings v2: a section recorded four ways, bowed by the arranger (release `2026-12-06.strings-1`)
+
+Chris, after organ v2: "Let's move on to the next phase." The string section is rebuilt from VSCO-2-CE (CC0): cellos,
+violas and violins each in their register and levelled against each other, recorded sustained, spiccato, pizzicato and
+tremolo (190 recordings, two dynamics, two takes of every short note, seamless loops), by the new
+`dev/tools/make_strings.py.txt`. The engine plays the articulation a note names and lets a note swell in; the arranger
+bows each part its way (swells in quiet pads, a tremolo bar before a louder section, spiccato pulses and comping,
+pizzicato arpeggios and ballad left hands, spiccato octaves over loud quick pads). Strings alone within about 0.7 dB of
+today's in Disco, Power Metal and the folk ground; the band within 0.1. Test: `strings` (Node). Page +565 bytes net;
+ceilings +1 KB (ADR-077). Listening page: https://claude.ai/artifact/TXZsVNpAY6musUNvBgR9pw. Handoff:
+`dev/project/handoffs/strings.md`.
+
+Round one of Chris's ear the same morning: Disco A ("The attack glides in too slowly for the song. both too loud"),
+Power Metal B, the folk ground A in the band. Round two: swells only in slow songs (under 80 bpm) and short, the set
+3 dB lower, Disco's octave chops softer, and the section played harder in a high-gain band so Power Metal stays put.
+Round two: B on all four votes, with Disco still "delayed behind the rest of the band" and the ground "a little too
+loud" with notes cut short. Round three: a bowed note on the beat starts where the bow has spoken (`sk` in the set),
+bow changes overlap the next chord, re-bowed notes overlap instead of cutting, longer releases, and the section at half
+velocity under an acoustic guitar.
+Round three: Disco B ("sour overlap", "dynamics still feel stilted"), Power Metal and the ground back to A (the ground
+"still needs to be lower"). Round four: no overlap and shorter releases again, one recorded dynamic per section (a
+chord no longer flips between the soft and loud recordings), and the mix lift as a level, not a bow.
+Round four: B on all five votes, still "late", "silences at strange times", "jarring stops and starts". Measured: two
+older bugs. Every keys and synth segment ended a sixteenth late, so chords overlapped, ties failed, and the old note's
+late off silenced the re-struck one (piano and organ pads too); and a spiccato chop on a held pitch cut the held note.
+Both fixed (level holes per minute: today 4-6, round four 50-65, round five 0), the long recordings held steady from
+where the bow has spoken, the set 2 dB lower.
+Round five: B on every vote, "Organ sounds good", the held chord too loud and the stabs too quiet in Disco and the ground
+a touch loud; fixed, then released at Chris's word ("go ahead and push").
+## 6 Dec 2026 · Photoreal step 2: bulb v1, the frosted bulb's pool by night (Folio, release `2026-12-06.r-8`)
+
+Chris picked the frosted bulb (C) from `dev/render/truth/bulb-2026-12-06/bulbs.webp`. First part: by night the paper round a
+sounding card sees the bulb itself and only some light bounced off the card's dyed underside, so the pool keeps 0.35 of
+the dye's colour (`folio-lit.js` `dye`, used by `lampThrough`): a root's night pool is amber with red in it, not red. R0
+against the frosted reference (`/tmp` run, method in the handoff): root-night pool 0-4 ΔE 14.8 to 11.3; the pool is still
+half the reference's brightness, which the full bulb model (sounding cards lit in the card pass) is to close, not a gain.
+By day the dyed pool already matched (ΔE 2) and an undyed one burned white (ΔE 11), so day keeps it. Tried and left out:
+warming neighbours' faces through the OVER layer (no measurable change; the card pass needs the lamps, which means a
+redraw each frame while a note sounds, a full-canvas copy: weighed against the frame drops). Proof: `folio`, `edge_aa`,
+`smoke`, `budget_bytes` pass; `marker_states`, `even_light` with Folio on; `lit_same` against r-7, every hash equal.
+
 ## 6 Dec 2026 · Night falloff v1 and night shadows v2 (Folio; release `2026-12-06.r-7`)
 
 Chris, on r-6 by night: "The light falloff in night mode is a little to intense, impacting the legibility, and the marker

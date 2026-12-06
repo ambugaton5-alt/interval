@@ -89,7 +89,7 @@ LK = np.array([-0.45, -0.55, 0.70]); LK /= np.linalg.norm(LK)   # the window, im
 WIN_D, WIN_HALF = 2000.0, 687.0                                  # 0.33 rad half-width
 LAMP_NECK = [1.0, 0.52, 0.2]                                     # a sounding card's lamp (linear)
 NIGHT_LAMP = [1.0, 0.940, 0.843]                                 # folio.css night stop 255,248,236, linear
-NIGHT_POS, NIGHT_Z, NIGHT_R, NIGHT_AMB = (0.24, 0.16), 300.0, 25.0, 0.15
+NIGHT_POS, NIGHT_Z, NIGHT_R, NIGHT_AMB = (0.24, 0.16), 150.0, 70.0, 0.15   # night shadows v3 (6 Dec): lower and broad, as the app (was 300, 25)
 LAMP_MODEL = os.environ.get("R0_LAMP", "lantern")   # lantern: the light inside the closed card; open: a bare bulb under the lifted card
 BULB_R = 1.5            # open: the bulb's radius, css px, halfway between the paper and the card
 # photoreal plan step 2, the bulb setting (Chris picks): close (the bulb just under the card: more of its colour bounces

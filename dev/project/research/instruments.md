@@ -38,6 +38,7 @@ properly is how Nord, Hammond's own clones and setBfree make one, so Interval's 
 
 Organ v2 (item 1's model) was built on 6 December 2026 on branch `organ-v2` with an organist in the arranger: see
 `handoffs/organ.md` and ADR-076. The setBfree bench comparison and the pipe organ are still to do.
+Strings v2 (item 2) was built the same day on branch `strings-v2`: see `handoffs/strings.md` and ADR-077.
 
 1. **Organ v2** (13 styles and the partner): Interval's own tonewheel model from published descriptions (91 shared
    wheels with their real ratios and slight detuning, foldback, leakage, per-contact key click, single-trigger
