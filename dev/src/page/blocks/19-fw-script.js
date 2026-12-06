@@ -986,6 +986,9 @@ if (float(k) < u_n) {
   // filmic shoulder per channel: bright warm light burns from amber through gold toward white, as a camera
   // and the eye render it; a hue-locked shoulder keeps it saturated orange, which reads as a coloured overlay
   vec3 col = mix(rad, kn + (1.0 - kn) * (1.0 - exp(-(rad - kn) / (1.0 - kn))), step(kn, rad));
+#ifdef LIVE
+  if (u_vnight > 0.5) col = tn(rad); // night curve v1 (Folio): PBR Neutral's shoulder by night, no hue skew
+#endif
   col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
 #ifdef LIVE
 //@F5
@@ -1128,6 +1131,9 @@ float sdShape(vec2 q, float t, float s){
   return d * s;
 }
 float covAt(vec2 pS){ return texture2D(u_mask, pS * u_dpr / u_res).r; }
+#ifdef LIVE
+//@F11
+#endif
 void main(){
   vec2 p = gl_FragCoord.xy / u_dpr;
   vec2 c = u_P.xy / u_unit;
@@ -1204,10 +1210,16 @@ void main(){
   vec3 x = refl * mix(1.0, mix(mix(0.85, 0.55, neutral), mix(0.8, 0.97, neutral), u_night), dom) + trans; // iv-black-paper v1: a lit white card is a lantern, not a brown disc
   // the label is the point: keep it at 3:1 or better against the lit face (below, after the film)
   float lum = dot(x, vec3(0.2126, 0.7152, 0.0722));
+#ifdef LIVE
+  vec3 x0 = x;
+#endif
   // 5. film: each channel has its own shoulder, so hot amber burns through gold toward warm white over the lamp,
   //    exactly as on the paper around it (same knee as the under layer)
   vec3 kn = vec3(0.86);
   x = mix(x, kn + (1.0 - kn) * (1.0 - exp(-(x - kn) / (1.0 - kn))), step(kn, x));
+#ifdef LIVE
+  if (u_night > 0.5) x = tn(x0 * mix(1.0, 2.5, neutral)); // plain stock's lamp 2.5x: Neutral keeps the hue, so a white face is no longer lifted by burning its channels (R0 has it too dim against its pool by night anyway); a dyed card keeps its lamp, so the root stays red
+#endif
   lum = dot(x, vec3(0.2126, 0.7152, 0.0722));
   // a light label caps the face's luminance (soft knee). It keeps the strongest channel and gives up the weaker ones
   // first, as a thicker layer of the same dye would: lit cobalt stays a vivid blue, red stays red-hot, ember stays
@@ -1276,7 +1288,11 @@ void main(){
 #endif
     // what the cut shows: the page under the card, lit by the lamp right there (and by the room)
     vec3 seen = u_Ic.rgb * mix(1.0, 0.3, dom) + lampC * E * mix(0.7, 1.0, lobe) * 1.7 * mix(0.75, 1.0, heart); // stencil light v1.1
+#ifdef LIVE
+    seen = u_night > 0.5 ? tn(seen) : mix(seen, kn + (1.0 - kn) * (1.0 - exp(-(seen - kn) / (1.0 - kn))), step(kn, seen));
+#else
     seen = mix(seen, kn + (1.0 - kn) * (1.0 - exp(-(seen - kn) / (1.0 - kn))), step(kn, seen));
+#endif
     vec3 body = u_Fc.rgb + vec3(1.0, 0.36, 0.08) * lampC.r * E * mix(0.7, 1.0, lobe) * 1.4 * fr;
 #ifdef LIVE
 //@F6

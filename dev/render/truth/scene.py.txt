@@ -90,6 +90,8 @@ WIN_D, WIN_HALF = 2000.0, 687.0                                  # 0.33 rad half
 LAMP_NECK = [1.0, 0.52, 0.2]                                     # a sounding card's lamp (linear)
 NIGHT_LAMP = [1.0, 0.940, 0.843]                                 # folio.css night stop 255,248,236, linear
 NIGHT_POS, NIGHT_Z, NIGHT_R, NIGHT_AMB = (0.24, 0.16), 300.0, 25.0, 0.15
+LAMP_MODEL = os.environ.get("R0_LAMP", "lantern")   # lantern: the light inside the closed card; open: a bare bulb under the lifted card
+BULB_R = 1.5            # open: the bulb's radius, css px, halfway between the paper and the card
 MARGIN = 32             # css px of paper round the crop (shadows and pools from outside it)
 
 geo = json.load(open(os.path.join(CASE, "geo.json")))
@@ -215,11 +217,11 @@ def build(state):
             # when silent, the lantern's diffuser when the lamp is under it
             b = lin(np.array(k["label"]) / 255)
             sc[f"card{i}_back"] = {"type": "ply", "filename": fan(f"card{i}_back", P, c, z0 + (1 - LAMINATE) * TH), "face_normals": True, "bsdf": thin(b)}
-            if hover: sc[f"card{i}_bottom"] = {"type": "ply", "filename": fan(f"card{i}_bottom", P, c, z0), "face_normals": True, "bsdf": thin(b)}
+            if hover and LAMP_MODEL == "lantern": sc[f"card{i}_bottom"] = {"type": "ply", "filename": fan(f"card{i}_bottom", P, c, z0), "face_normals": True, "bsdf": thin(b)}
         else:
             sc[f"card{i}_top"] = {"type": "ply", "filename": top, "face_normals": True, "bsdf": thin(face_l)}
             sc[f"card{i}_wall"] = {"type": "ply", "filename": wall, "face_normals": True, "bsdf": thin(f)}
-            if hover: sc[f"card{i}_bottom"] = {"type": "ply", "filename": fan(f"card{i}_bottom", P, c, z0), "face_normals": True, "bsdf": thin(f)}
+            if hover and LAMP_MODEL == "lantern": sc[f"card{i}_bottom"] = {"type": "ply", "filename": fan(f"card{i}_bottom", P, c, z0), "face_normals": True, "bsdf": thin(f)}
     return sc, lamp
 
 
@@ -253,8 +255,13 @@ if __name__ == "__main__":
     sc, _ = build(0); render(room(sc), "ref0")
     if geo["kind"] == "card":
         sc, lamp = build(1); render(room(dict(sc)), "ref1_base")
-        for k2, f in lamp.items():
-            sc["lamp_" + k2] = {"type": "ply", "filename": f, "face_normals": True, "emitter": {"type": "area", "radiance": {"type": "rgb", "value": LAMP_NECK}}}
+        if LAMP_MODEL == "open":   # a bare bulb under the lifted card: the paper sees it directly, the card's underside bounces its colour down
+            cz = [k for k in geo["cards"] if k["target"]][0]; ctr = np.array(cz["outline"]).mean(0)
+            sc["lamp_bulb"] = {"type": "sphere", "center": [float(ctr[0]), float(ctr[1]), geo["lift_units"] / (13.0 / float(np.median([k["w"] / 2 for k in geo["cards"] if k["type"] == 1] or [15.0]))) / 2],
+                               "radius": BULB_R, "emitter": {"type": "area", "radiance": {"type": "rgb", "value": LAMP_NECK}}}
+        else:
+            for k2, f in lamp.items():
+                sc["lamp_" + k2] = {"type": "ply", "filename": f, "face_normals": True, "emitter": {"type": "area", "radiance": {"type": "rgb", "value": LAMP_NECK}}}
         sc["sensor"]["sampler"]["sample_count"] = 2 * SPP   # light that has crossed the stock twice is the noisiest
         render(sc, "ref1_lamp")
     print(json.dumps({"case": os.path.basename(CASE.rstrip("/")), "spp": SPP, "seconds": round(time.time() - t, 1)}))

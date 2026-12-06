@@ -60,6 +60,9 @@ line with their GLSL.
 - **Error** is CIEDE2000 between the two images after a one-device-pixel blur, per region: the ΔE of the region's mean
   colour, and its median per pixel; `app/ref` is the region's luminance in the app over the reference's.
 
+`R0_LAMP=open` swaps the lantern for a bare bulb halfway under the lifted card (radius `BULB_R`): the paper sees the bulb
+and the card's underside bounces its colour down (`lamp-models.webp`).
+
 The constants a later session may want to move are at the top of `scene.py.txt`: `T_STOCK`, `BEER`, `LAMINATE`, the
 window's size, the night lamp. Change one, re-run, and say so in the CHANGELOG: a reference is only useful while it
 holds still.

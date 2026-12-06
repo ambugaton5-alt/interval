@@ -2,6 +2,27 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · R1 by night, fret markers in the grid's ink, a bare-bulb reference (r-2)
+
+Chris, on his phone after r-1: "Edges look good now"; phone numbers 0.5 ms a lit frame at 3x, 0 of 600 frames dropped
+(battery saver on). Then: "Reference for day, pbr for night, I think? Can we do a bare lamp underneath that bounces light
+off the bottom, casting SOME of the colour? ... Can we also make the fret markers match the grid ink more closely and
+have them read better, with realistic material?" Folio only; switch off, every lit pixel as before (`lit_same`).
+
+- **Night curve v1** (`blocks/19-fw-script.js` under `LIVE`, `tn` in `dev/src/folio/folio-lit.js`): by night the lit
+  layer's shoulder is Khronos PBR Neutral's (Apache 2.0): every value under 0.76 untouched (the sheet, the ink, silent
+  cards and the desk match stay as they were), above it the peak compresses toward white keeping its hue. Neutral's toe
+  is left out (it would darken black stock and part the strip from the desk). Day keeps today's curve. A plain card's
+  lamp is 2.5 times stronger by night under it, since Neutral no longer lifts a white face by burning its channels; the
+  3:1 rule holds at 3.02:1 (Neutral's ceiling). Dyed cards keep their lamp: the root reads salmon-red rather than
+  orange. Chris's eye decides.
+- **Fret markers v1** (`folio.css`): the inlays were their own lighter ink at 70 %, a thin film the print's mottle made
+  grainy; now the strings' ink at full density, printed like the grid. Side dots unchanged.
+- **The bare-bulb reference** (`R0_LAMP=open` in `dev/render/truth/scene.py.txt`): a bulb halfway under the lifted card;
+  `baseline-2026-12-05/lamp-models.webp` sets it beside the lantern and the app. Its colour on the paper is faint: the
+  bulb's direct light swamps the bounce off the card's underside.
+- **Proof:** `folio` (with its night checks), `edge_aa`, `budget_bytes`, `smoke` pass; `lit_same` against `main` before r-1.
+
 ## 5 Dec 2026 · R phase begun: a ground truth (R0), lit edges (R5), the display transforms side by side (R1)
 
 Chris shared "Interval — Folio realism phase plan" (R0 to R6) and said "Let's implement". Released as

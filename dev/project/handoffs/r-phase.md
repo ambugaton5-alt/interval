@@ -16,7 +16,12 @@ plan's own order: (1) phone numbers first, (2) R0, (3) R5, (4) R1 side by side, 
   typical, 0.7 ms at the worst 5 % (300 frames, 1.48 Mpx, so the 3x canvas). Battery saver throttles, so if anything
   this is pessimistic. 3x needs no frame-time guard.
 - **R5 edges:** "Edges look good now." Passed.
-- **R1:** shown the side by side again; pick awaited.
+- **R1:** "Reference for day, pbr for night, I think?" Done as r-2 (CHANGELOG "R1 by night"): today's curve by day,
+  PBR Neutral's shoulder by night (no toe). Awaiting his eye on the root (salmon-red now, was orange).
+- **The lamp:** he asked for a bare lamp under the card that bounces SOME colour off its underside. The rig has it
+  (`R0_LAMP=open`, `lamp-models.webp`): the colour it carries is faint. Direction proposed to him: a bulb nearer the
+  card, so the bounce is a larger share; his call before R2/R3 change the app's pool.
+- **Fret markers:** printed in the strings' ink at full density (r-2).
 
 ## 1. Where each step stands
 
