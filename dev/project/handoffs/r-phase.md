@@ -33,6 +33,18 @@ light (his bulb setting, sized shadows, the night lamp raking the paper), step 3
 behaviour, step 5 film. Each gated by R0 (median ΔE 5 or less per region), the legibility tests, 4 ms a lit frame at
 3x on his phone, and his eye. No more per-part tuning of the present shader.
 
+## 0c. Step 0 and step 1's first part, released (6 Dec)
+
+- **r-3, step 0:** r-2's night curve and lamp boost out; the lit layer's shaders are r-1's again.
+- **r-4/r-5, lit cards v1:** every solid card on a lit neck is drawn and lit by `folio-lit.js` (`cards`), with its rings;
+  night is a darker room (Chris: "Darker room, lit notes pop"); a card keeps its day dye by night; labels in whichever ink
+  reads best; the root's letter about 3:1 by night (his accepted trade). CHANGELOG "Photoreal plan step 1, first part"
+  and "r-5". r-4 went out 67 bytes over Jam's ceiling (the chain pushed past a failing `budget_bytes`); r-5 fixed it.
+- **Still owed for step 1:** R0 numbers for the lit cards (re-run the rig on r-5); frame time on Chris's phone (the gate);
+  sounding cards still use the glass pass (step 2 lights them with the one bulb model); cards travelling in a morph read
+  the label mask at rest (fine for transpositions, a fresh label shows after landing); split cards stay SVG.
+- **CI does not run** (the Actions allowance ran out; ci.yml's note): the session runs the tests, as rule 4 says.
+
 ## 1. Where each step stands
 
 | Step | State | Where |
