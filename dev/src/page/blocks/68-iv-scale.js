@@ -77,6 +77,9 @@
     const h = rIH() / Z, w = rIW() / Z;
     DE.toggleAttribute('data-short', w >= 1100 && h <= 900);
     DE.dataset.scale = String(Z);
+    // and vh and vw measure the real window too: the build writes every viewport length as calc(N*var(--iv-vh,1vh))
+    // (dev/tools/page.py.txt vunits), and these hold one hundredth of the zoomed window
+    for (const [k, v] of [['--iv-vh', h], ['--iv-vw', w]]) Z === 1 ? DE.style.removeProperty(k) : DE.style.setProperty(k, `${(v / 100).toFixed(3)}px`);
   }
   function apply(why) {
     const z = pref() === 'off' ? 1 : auto(pref());

@@ -2,6 +2,31 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · PC and ukulele pass, step 6: menus v1, chord cards v3, viewport units under zoom
+
+Chris: "Can you continue to fully polish and optimize the desktop menu layout... Also, can you work on perfecting the
+chord cards in jam". Handoff `dev/project/handoffs/pc-uke.md` C2f.
+- **Viewport units v1 (a fix).** With Size on screen at 200%, CSS vh and vw still measure the real window: the rail
+  (100dvh) was 1440 tall in a 720 window and Settings was off screen on Chris's ultrawide. `dev/tools/page.py.txt`
+  `vunits` writes every built viewport length as `calc(N*var(--iv-vh,1vh))` (idempotent, skips anything glued to a
+  word, a dot, a hash or base64 punctuation); `play.js` and `chords.js`, not built, carry the long form; the scale
+  block sets `--iv-vh`/`--iv-vw` to a hundredth of the zoomed window, and removes them at 100%.
+- **Menus v1.** Fretboard's five tabs are index tabs (`IVHost.indexTabs`), as NAVIGATION.md 2a asked for "for now";
+  `65-iv-index-tabs.css`: a place without tabs keeps the tabbed bar's geometry (title and tools at the same height in
+  every place, was 3px apart); `58-iv-jam-v2.css`: Jam's title at the place-title size (was 20px), and on a desk
+  (1100px and wider) the track bar and the chords chip/Shapes share one row, the cards take even columns
+  (`minmax(150px, 1fr)`), and the page is the window's height so the transport stands at its foot; `50-iv-desk.css`:
+  the rail's Settings key is as wide as the place keys (it was 53 of 67 px, off centre).
+- **Chord cards v3** (`58-iv-jam-v2.css`, replacing jam head 2's dyed cards and edge stripe): the key's bristol and
+  light; chord at `--iv-t-xl` 600, numeral in the reading face, function in words, a 2px rule of the function's ink
+  (derived from `--c-fn-*`) along the foot; the bar's number top right. Playing: the lift sprite, a window-light
+  gradient by day and a lamp pool by night, a 3px rule, the other cards a shade into the desk. No halo (glow lint).
+- Proven: `scale` (rail one window tall, Settings on screen), `stand` (the Fretboard's five index tabs), and
+  stand, nav_grammar, jamhead, desktop, seated, glow_lint, depth_lint, the gates, budget_bytes, smoke, folio, morph,
+  edge_aa, press. Stills at 3440x1440 (200%), 1720x720, 1366x768, phone upright and on its side, day and night.
+- Weight: every first load rises 2.6 KB (budget_bytes ceilings, owed back with L0b); the Fretboard's dead pill-tab
+  rules went first, and the cascade ceiling falls to 2601.
+
 ## 6 Dec 2026 · PC and ukulele pass, step 5: the ukulele's own voice (release `2026-12-06.pc-uke-4`)
 
 Chris: "Start with integrating and polishing the ukulele voice, publish". F-006 ("Ukulele plays nylon-guitar

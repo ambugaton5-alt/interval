@@ -18,7 +18,7 @@
   & .iv-bar-tools { order: 2; }
   /* jam head 1: upright, the track is a bar in the page, so the slot is empty and the bar names the place, as elsewhere */
   & .iv-localnav:empty { display: none; }
-  &:has(.iv-localnav:empty) .iv-title { display: block; flex: none; margin: 0; font-size: var(--iv-t-h3); line-height: 1.2; }
+  &:has(.iv-localnav:empty) .iv-title { display: block; flex: none; margin: 0; } /* the size every place's title has (menus v1) */
   & .ivj-barchip { display: flex; align-items: center; min-width: 0; max-width: 100%; }
   & .ivj-barchip .ivj-titlebtn { display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; max-width: 100%; min-height: 44px; padding: 0 4px 0 0; gap: 6px; justify-content: flex-start; overflow: hidden; }
   & .ivj-barchip .iv-h { flex: 0 1 auto; margin: 0; font-size: var(--iv-t-h3); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 100%; }
@@ -69,29 +69,63 @@
   & .ivj-numrow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 5px; margin-top: 3px; min-width: 0; }
   & .ivj-numrow .iv-jam-num { margin: 0; }
   & .ivj-fn { font-family: var(--iv-sans); font-size: var(--iv-t-xs); font-weight: 600; letter-spacing: .01em; text-transform: lowercase; color: var(--c-ink-2, var(--iv-ink-2)); line-height: 1.3; }
-  /* jam head 2 (6 Dec 2026, Chris: "chord card compactness, colour, function, visual legibility, material realism and
-     light interaction"). Two lines, a third shorter. Function is told three ways, so colour is never alone (WCAG
-     1.4.1): the word, a band of the function's colour on the card's leading edge (an index tab), and a quiet tint of
-     the card (chroma down 40%, so ink reads and the row doesn't shout over the neck). Light means sound: the chord
-     playing is lit from above in its own colour; a press sinks; every card has a faint sheen where the lamp catches it. */
+  /* chord cards v3 (6 Dec 2026, Chris: "perfecting the chord cards in jam... fit the app's overall aesthetic and
+     sophisticated photorealistic appearance/lighting... refined, aesthetically pleasing, useful and legible, and
+     unobtrusive"). jam head 2 dyed each card its function's paper and ran a band of saturated colour down its edge: four
+     colours in a row the eye kept reading before the neck. Now a card is the same bristol as every key, under the same
+     light, and reads as print: the chord large, the numeral in the reading face, the function in words with a short
+     rule of its colour under them (colour is never alone: WCAG 1.4.1). The bar's number is a folio in the corner.
+     The chord playing is the one lit: lifted off the desk (the baked lift sprite), the window's light on its face by
+     day and the lamp's by night, and its rule drawn the card's width. Light means sound; only the lit layer emits
+     (glow lint), so no halo. */
   & .iv-jam-bar[data-fn=home] { --fn: var(--c-fn-home); }
   & .iv-jam-bar[data-fn=away] { --fn: var(--c-fn-away); }
   & .iv-jam-bar[data-fn=tension] { --fn: var(--c-fn-tension); }
-  & .iv-jam-bar[data-fn] button { background-color: oklch(from var(--fn) l calc(c * .6) h); }
-  & .iv-jam-bar button { position: relative; isolation: isolate; min-height: 54px; padding: 7px 8px 6px 13px; }
-  & .iv-jam-bar[data-fn] button::before { content: ""; position: absolute; inset: 5px auto 5px 4px; width: 4px; border-radius: 2px; background: oklch(from var(--fn) .64 calc(c * 2.6 + .05) h); pointer-events: none; }
-  & .iv-jam-bar button::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgb(255 255 255 / .14), rgb(255 255 255 / 0) 46%); opacity: 1; transition: opacity .25s ease, background .25s ease; }
-  & .iv-jam-bar.is-now button::after { background: radial-gradient(140% 110% at 50% -12%, oklch(from var(--fn, var(--c-raised, var(--iv-raised))) .97 calc(c * 2 + .03) h / .62), rgb(255 255 255 / 0) 68%); }
-  & .iv-jam-bar.is-now[data-fn] button::before { inset: 3px auto 3px 3px; width: 5px; box-shadow: 0 0 0 1.5px oklch(from var(--fn) .75 calc(c * 2.6 + .05) h / .7); } /* a crisp ring, not a halo: only the lit layer emits (glow lint) */
-  & .iv-jam-sym { font-size: var(--iv-t-l); line-height: 1.05; white-space: nowrap; }
-  & .iv-jam-bar.is-half .iv-jam-sym { font-size: var(--iv-t-m); }
-  /* a card too narrow for numeral and word on one line keeps the numeral; its band and tint still say the function,
-     and its label says it in words (the card would otherwise grow a third line and push the neck down) */
-  & .iv-jam-bar button { container-type: inline-size; }
-  @container (max-width: 104px) { & .ivj-fn { display: none; } }
-  & .iv-jam-bar.is-half button { padding-right: 5px; }
-  @media (hover: hover) and (pointer: fine) { & .iv-jam-bar button:hover:not(:active)::after { opacity: 1; background: linear-gradient(180deg, rgb(255 255 255 / .22), rgb(255 255 255 / 0) 55%); } }
+  /* the function's ink: its paper, darker and a step more chroma by day; lighter by night */
+  & .iv-jam-bar[data-fn] { --fn-ink: oklch(from var(--fn) .56 calc(c * 2.4 + .035) h); }
+  .iv[data-theme=dark] & .iv-jam-bar[data-fn] { --fn-ink: oklch(from var(--fn) .74 calc(c * 1.6 + .03) h); }
+  & .iv-jam-bar button, & .iv-jam-bar[data-fn] button { background-color: var(--c-surface, var(--iv-surface)); }
+  & .iv-jam-bar button { position: relative; isolation: isolate; min-height: 54px; padding: 7px 12px 9px; container-type: inline-size; }
+  & .iv-jam-bar-n { position: absolute; top: 7px; right: 10px; margin: 0; font-size: var(--iv-t-xs); line-height: 1; color: var(--c-ink-3, var(--iv-ink-3)); font-variant-numeric: tabular-nums; }
+  & .iv-jam-sym { padding-right: 18px; font-size: var(--iv-t-xl); font-weight: 600; letter-spacing: -.01em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  & .iv-jam-bar.is-half .iv-jam-sym { font-size: var(--iv-t-l); padding-right: 14px; }
+  & .ivj-numrow { align-items: baseline; flex-wrap: nowrap; gap: 0 7px; margin-top: 2px; }
+  & .ivj-numrow .iv-jam-num { font-family: var(--iv-read, var(--iv-serif)); font-size: var(--iv-t-m); font-weight: 500; line-height: 1.2; color: var(--c-ink-2, var(--iv-ink-2)); }
+  & .ivj-fn { font-size: var(--iv-t-xs); font-weight: 600; letter-spacing: .04em; line-height: 1.2; color: var(--c-ink-2, var(--iv-ink-2)); white-space: nowrap; }
+  /* a card too narrow for the word keeps the numeral; the rule still says the function, and the label says it in words */
+  @container (max-width: 118px) { & .ivj-fn { display: none; } }
+  /* the function's rule, printed along the foot of the card like the colour bar on an index card */
+  & .iv-jam-bar button::before { content: none; }
+  & .iv-jam-bar[data-fn] button::before { content: ""; position: absolute; inset: auto 12px 6px; width: auto; height: 2px; border-radius: 1px; background: var(--fn-ink); box-shadow: none; opacity: .85; pointer-events: none; }
+  & .iv-jam-bar button::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s ease; }
+  /* the chord playing: lifted, lit, its rule the card's width */
+  & .iv-jam-bar.is-now button { background-color: var(--c-raised, var(--c-surface, var(--iv-raised))); }
+  & .iv-jam-bar.is-now button::after { opacity: 1; background: linear-gradient(161deg, rgb(255 255 255 / .55), rgb(255 255 255 / 0) 62%); }
+  .iv[data-theme=dark] & .iv-jam-bar.is-now button { background-color: oklch(.33 .008 85); }
+  .iv[data-theme=dark] & .iv-jam-bar.is-now button::after { background: radial-gradient(120% 130% at 18% 0%, rgb(255 244 222 / .16), rgb(255 244 222 / 0) 70%); }
+  & .iv-jam-bar.is-now[data-fn] button::before { inset: auto 8px 5px; height: 3px; opacity: 1; }
+  & .iv-jam-bar.is-now button { box-shadow: var(--cp-edge); transform: translateY(-1px); }
+  /* while the band plays, the cards out of the light sit a shade into the desk's tone, so the lit one carries by day too */
+  & .iv-jam-rail:has(.is-now) .iv-jam-bar:not(.is-now) button { background-color: color-mix(in oklab, var(--c-surface, var(--iv-surface)) 72%, var(--c-paper, var(--iv-paper))); }
+  @media (prefers-reduced-motion: reduce) { & .iv-jam-bar.is-now button { transform: none; } }
+  & .iv-jam-bar.is-now :is(.iv-jam-num, .ivj-fn) { color: var(--c-ink, var(--iv-ink)); }
+  @media (hover: hover) and (pointer: fine) { & .iv-jam-bar:not(.is-now) button:hover:not(:active)::after { opacity: 1; background: linear-gradient(161deg, rgb(255 255 255 / .28), rgb(255 255 255 / 0) 55%); } }
   @media (prefers-reduced-motion: reduce) { & .iv-jam-bar button::after { transition: none; } }
+  /* menus v1 (6 Dec 2026): on a desk the track and the row above the chords are one row (the track keeps the width it
+     needs to be seen: jam head 1), and the cards take the row's width in even columns, wide enough for chord,
+     numeral and function in words */
+  @media (min-width: 1100px) {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; column-gap: 12px;
+    /* the page is the window's height, so the transport stands at its foot, not under a short track mid-screen */
+    box-sizing: border-box; min-height: calc(100dvh - var(--iv-bar, 56px));
+    & > * { grid-column: 1 / -1; min-width: 0; }
+    & > .ivj-dock { grid-row: -2 / -1; align-self: end; }
+    & > .ivj-trackbar { grid-column: 1; grid-row: 1; align-self: center; margin-bottom: 10px; }
+    & > .ivj-head3 { grid-column: 2; grid-row: 1; align-self: center; margin-bottom: 10px; }
+    &:has(> .ivj-head3 .ivj-secnav) { grid-template-columns: minmax(280px, 2fr) minmax(0, 3fr); }
+    & .iv-jam-rail { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    & .iv-jam-rail:has(.iv-jam-bar.is-half) { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  }
   /* the grip, printed on the card (it lights with the sound, the way the neck does) */
   & .ivj-grip { position: relative; display: block; margin: 4px -2px 0; pointer-events: none; }
   & .ivj-grip .fw-chart { display: block; width: 100%; margin: 0; padding: 0; background: transparent; box-shadow: none; border: 0; border-image: none; transform: none; cursor: inherit; }

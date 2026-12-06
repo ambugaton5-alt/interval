@@ -16,7 +16,9 @@ and the research below. This file supersedes any older note about tabs, sub-tabs
    tab with two views (Circle of fifths | Modes), shown as a two-segment control, never a scrolling strip.
    **2a. Index tabs** (index tabs v1, 1 Dec 2026; STAND.md). The Library's tabs and Practice's (Exercises · Paths)
    are index tabs standing on the top edge of the page, one control (`IVHost.indexTabs`), not pills in the header:
-   Chris could not see the pills were there. The Fretboard's row is unchanged for now.
+   Chris could not see the pills were there. Since menus v1 (6 Dec 2026) the Fretboard's five are index tabs too: one
+   look for "the parts of this place" everywhere. A place without tabs (the Stand, Jam) keeps the same bar, so the
+   title and the tools stand at the same height in every place.
 3. **Every neck wears the same toolbar**, in this order and with these words:
    **View** (what the neck answers), **Show** (which notes), **Labels** (what the cards say), **Boxes** (how the boxes
    meet; the Neck only), **Chord** (which chord of the key), then **⋯** (system, other views, compare, zoom,

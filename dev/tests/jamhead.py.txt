@@ -71,10 +71,10 @@ with sync_playwright() as p:
     pg.evaluate(f"()=>{J}.loadPreset('tpl:citypop')"); pg.wait_for_timeout(1800)
     pg.query_selector_all(".ivj-secs button")[1].click(); pg.wait_for_timeout(1200)
     cards = pg.evaluate("""()=>{const L=[...document.querySelectorAll('.iv-jam-bar')]; return {lines: L.some(l=>l.querySelector('.iv-jam-mode')), h: Math.max(...L.map(l=>l.getBoundingClientRect().height)),
-      fn: L.slice(0,4).map(l=>l.querySelector('.iv-jam-num').textContent+':'+l.dataset.fn), band: getComputedStyle(L[0].querySelector('button'),'::before').width,
+      fn: L.slice(0,4).map(l=>l.querySelector('.iv-jam-num').textContent+':'+l.dataset.fn), band: getComputedStyle(L[0].querySelector('button'),'::before').height,
       empty: [...document.querySelectorAll('.iv-jam .udf-n')].filter(n=>n.querySelector('.udf-n-ring, [class*=ring]') && !(n.textContent||'').trim()).length}}""")
     check("jam head 2: chord cards are two lines (no mode line) and no taller than 76 px (was 112)", not cards["lines"] and cards["h"] <= 76, json.dumps(cards))
-    check("jam head 2: a dominant seventh borrowed from another key is tension (City Pop's III7), the band drawn", cards["fn"][1] == "III7:tension" and cards["fn"][0] == "IVmaj7:away" and cards["band"] == "4px", json.dumps(cards))
+    check("jam head 2: a dominant seventh borrowed from another key is tension (City Pop's III7), its rule drawn (chord cards v3: along the foot)", cards["fn"][1] == "III7:tension" and cards["fn"][0] == "IVmaj7:away" and cards["band"] == "2px", json.dumps(cards))
     check("jam head 2: every 'coming next' ring on the neck carries its note's name", cards["empty"] == 0, json.dumps(cards))
 
     # 2. the chords chip

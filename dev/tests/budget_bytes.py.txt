@@ -185,6 +185,12 @@ CEILINGS = {"#/fretboard": 2_361_400, "#/library": 2_137_400, "#/jam": 2_098_400
 # the guitar warmed being the one the instrument sounds: 1,110 bytes. Measured: Fretboard 2,361,797, Library 2,137,654,
 # Jam 2,098,787. Every ceiling rises 1.2 KB, once, owed back with L0b: 2.3620, 2.1378, 2.0990 MB.
 CEILINGS = {"#/fretboard": 2_362_000, "#/library": 2_137_800, "#/jam": 2_099_000}
+# menus v1, chord cards v3, viewport units v1 (6 Dec 2026, Chris: "fully polish and optimize the desktop menu layout";
+# the Jam chord cards "refined... legible, and unobtrusive"): every viewport length written to survive Size on screen
+# (about 0.9 KB of calc()), the Fretboard on index tabs, the desk row and the cards; the Fretboard's dead pill-tab rules
+# cut first (0.7 KB). Measured: Fretboard 2,364,223, Library 2,140,269, Jam 2,101,213. Every ceiling rises 2.6 KB, once,
+# owed back with L0b: 2.3646, 2.1404, 2.1016 MB.
+CEILINGS = {"#/fretboard": 2_364_600, "#/library": 2_140_400, "#/jam": 2_101_600}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)

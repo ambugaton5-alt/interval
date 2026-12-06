@@ -53,5 +53,5 @@
   /* the hand-on links under a lesson (See, Read, Practice) are targets too */
   .iv .iv-ho-i{min-height:28px;align-items:center}
   /* the rail's Settings key sits inside the rail */
-  .iv .iv-rail-foot .iv-navitem{box-sizing:border-box;width:auto;margin:0 8px}
+  .iv .iv-rail-foot .iv-navitem{box-sizing:border-box;width:calc(100% - 16px);margin:0 8px} /* as wide as the keys above it (menus v1) */
 }

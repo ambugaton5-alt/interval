@@ -107,6 +107,23 @@ make it heard at all (the instrument's own guitar warmed) and a uke's strums in 
 Chris's word: dynamics and strum feel on the uke, the dead-note chunk (thgrund's dead notes, CC0), a recorded low-G
 check, the baritone's own voice, and Jam's band on a uke.
 
+## C2f. Step 6, menus and chord cards (6 Dec 2026, on branch `pc-uke-1`; not released)
+
+Chris: "fully polish and optimize the desktop menu layout... intuitive, flexible, pleasing, consistent, cohesive, and
+useful", and the Jam chord cards "refined, aesthetically pleasing, useful and legible, and unobtrusive", fitting Folio.
+- **Found on his screen:** at 200% (3440x1440, Auto) vh and vw still measured the real window, so the rail was two
+  windows tall and Settings sat a window below the fold. Fixed for every viewport length (`page.py` vunits plus two
+  properties the scale block keeps); `scale` checks it. Routine fix.
+- **Menus v1:** the Fretboard's tabs are index tabs like the Library's and Practice's (NAVIGATION.md 2a); the bar is
+  the same height in every place (titles and tools no longer jump 3px); Jam's title is the size every place's title
+  is; the rail's Settings key is as wide as the keys above it; on a desk Jam's track and its chords/Shapes row share
+  one row, and the transport stands at the window's foot.
+- **Chord cards v3:** plain bristol like every key; chord large, numeral in the reading face, function in words over
+  a thin rule of its colour along the card's foot; bar number as a folio in the corner; the chord playing lifted and
+  lit (window light by day, lamp by night) with its rule drawn thicker, the others a shade into the desk; even
+  columns about 160 px wide on a desk.
+- Uncertain: whether the foot rules are quiet enough with eight or more chords in a row; the hover sheen on a mouse.
+
 ## C3. Waiting on Chris
 
 - Passing notes: decided, C (released).

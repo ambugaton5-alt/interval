@@ -4376,23 +4376,11 @@ body {
   margin-left: auto;
 }
 @media (max-width: 420px) {
-  .iv-fb-nav,
-  .iv-fb-nav .iv-seg.is-tabs {
+  .iv-fb-nav {
     gap: 2px;
-  }
-  .iv-fb-nav .iv-seg.is-tabs button {
-    padding-inline: 11px;
   }
   .iv-fb-nav > .iv-btn {
     min-width: 42px;
-    padding-inline: 8px;
-  }
-}
-@media (max-width: 380px) {
-  .iv-fb-nav .iv-seg.is-tabs {
-    gap: 2px;
-  }
-  .iv-fb-nav .iv-seg.is-tabs button {
     padding-inline: 8px;
   }
 }

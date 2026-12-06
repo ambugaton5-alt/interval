@@ -2198,7 +2198,7 @@ window.IVPX = function (h) {
 .px-note { margin: 0 0 10px; color: var(--iv-ink-3); font-size: 14px; line-height: 1.45; }
 .px-card {
   background: var(--iv-surface); border: 1px solid var(--iv-rule); border-radius: var(--iv-radius);
-  padding: clamp(14px, 3.5vw, 22px); box-shadow: var(--iv-shadow); margin: 12px 0 0;
+  padding: clamp(14px, calc(3.5*var(--iv-vw,1vw)), 22px); box-shadow: var(--iv-shadow); margin: 12px 0 0;
 }
 .px-tabs { margin: 14px 0 0; width: 100%; }
 .px-tabs button { flex: 1 1 0; }
@@ -2209,7 +2209,7 @@ window.IVPX = function (h) {
 /* ---- set bar and picker */
 .px-setbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--iv-rule); border-radius: var(--iv-radius); background: var(--iv-surface); }
 .px-setname { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.px-setname strong { font-family: var(--iv-serif); font-size: clamp(19px, 5.6vw, 24px); font-weight: 450; letter-spacing: -.01em; line-height: 1.15; text-wrap: balance; }
+.px-setname strong { font-family: var(--iv-serif); font-size: clamp(19px, calc(5.6*var(--iv-vw,1vw)), 24px); font-weight: 450; letter-spacing: -.01em; line-height: 1.15; text-wrap: balance; }
 .px-picker { margin: 10px 0 0; padding: 14px; border: 1px solid var(--iv-rule); border-radius: var(--iv-radius); background: var(--iv-paper); display: grid; gap: 14px; }
 .px-pickgroup h3 { margin: 0 0 8px; }
 .px-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -2390,7 +2390,7 @@ window.IVPX = function (h) {
 .px-omc-boxes .px-box { width: auto; max-width: 132px; }
 .px-swap { font-size: 22px; color: var(--iv-ink-3); }
 .px-omc-main { display: grid; justify-items: center; gap: 8px; margin-top: 8px; }
-.px-timer { width: min(188px, 52vw); height: auto; }
+.px-timer { width: min(188px, calc(52*var(--iv-vw,1vw))); height: auto; }
 .px-timer-track { fill: none; stroke: var(--iv-sunken); stroke-width: 12; }
 .px-timer-arc { fill: none; stroke: var(--iv-ink); stroke-width: 12; stroke-linecap: round; transition: stroke-dasharray 120ms linear; }
 .px-timer.is-last .px-timer-arc { stroke: var(--iv-ink); stroke-dasharray: none; }
@@ -2435,7 +2435,7 @@ window.IVPX = function (h) {
 .px-rb-tap.g-extra { fill: none; stroke: var(--iv-ink-3); }
 .px-pad {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%;
-  min-height: clamp(132px, 24vh, 200px); margin: 16px 0 0; border-radius: 18px; cursor: pointer;
+  min-height: clamp(132px, calc(24*var(--iv-vh,1vh)), 200px); margin: 16px 0 0; border-radius: 18px; cursor: pointer;
   /* one light v1: a cut-paper key, its shadow baked (CUT_PAPER: keys) */
   border: 0 solid transparent; border-image: var(--cp-bi-key) 52 / 26px / 14px stretch; border-radius: 12px;
   background: var(--c-raised, var(--iv-surface)); color: var(--iv-ink); box-shadow: var(--cp-edge, none);

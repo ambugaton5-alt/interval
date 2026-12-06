@@ -18,13 +18,7 @@
 
 /* place tabs (Fretboard's six questions) fit one row */
 @media (max-width:640px){
-  .iv-fb-nav .iv-seg.is-tabs:not(#x){display:flex;justify-content:space-between;gap:0;width:100%}
-  .iv-fb-nav .iv-seg.is-tabs:not(#x) button{padding:0 9px;font-size:var(--iv-t-k);letter-spacing:-.005em}
   .iv-fb-nav:not(#x){width:100%}
-}
-@media (max-width:379px){
-  .iv-fb-nav .iv-seg.is-tabs:not(#x){overflow-x:auto;scrollbar-width:none;justify-content:flex-start;
-    -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 }
 
 /* phones on their side: the neck gets the width */
@@ -38,7 +32,6 @@
   .iv-bar:not(#x){min-height:48px;padding-top:2px;padding-bottom:2px}
   .iv-bar .iv-title:not(#x){display:none}
   .iv-fb-nav .iv-fb-read:not(#x){display:none}
-  .iv-fb-nav .iv-seg.is-tabs:not(#x) button{min-height:40px;padding:0 10px}
 }
 
 /* tuner v1: the bar holds a fourth tool. On narrow phones the tools close up (their 44 px targets stay whole) and the

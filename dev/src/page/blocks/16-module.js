@@ -12149,10 +12149,11 @@ function _i(t) {
                 onClick: e[1] ? void 0 : () => history.back(),
               })
             : null,
-          Ne({
+          // menus v1 (6 Dec 2026): the Fretboard's tabs are index tabs, as the Library's and Practice's are
+          // (NAVIGATION.md rule 2a): one look for "the parts of this place" everywhere
+          ivIndexTabs({
             k: "fb-lens",
             label: "Fretboard",
-            size: "is-tabs",
             value: g,
             options: io,
             onChange: (n) => {

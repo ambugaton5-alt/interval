@@ -148,15 +148,6 @@
   .iv .ivj-transport .iv-jam-play:not(#cp):not(#cq):not(#cr){flex:0 0 52px;width:52px;min-width:52px;padding:0;justify-content:center}
   .iv .ivj-transport .iv-jam-play .iv-btn-t:not(#cp):not(#cq):not(#cr), .iv .ivj-shapesbtn .ivj-shapes-t:not(#cp):not(#cq):not(#cr){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
-/* Fretboard's six place tabs fit a 360 px screen (they scrolled, "Lenses" cut at the edge), and a 390 px screen in
-   Large text; any that still scroll fade over 10 px, not 12% of the row */
-@media (max-width:379px){
-  .iv .iv-fb-nav .iv-seg.is-tabs button:not(#cp):not(#cq):not(#cr):not(#cs){padding:0 6px}
-  .iv .iv-fb-nav .iv-seg.is-tabs:not(#cp):not(#cq):not(#cr){-webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 10px), transparent);mask-image:linear-gradient(90deg, #000 calc(100% - 10px), transparent)}
-}
-@media (max-width:440px){
-  .iv[data-text=large]:not(#cp):not(#cq):not(#cr) .iv-fb-nav .iv-seg.is-tabs button{padding:0 6px}
-}
 /* Lenses' hand ladder (Fingering, + Neighbour, Bridge, Whole neck) runs off a 360 px screen: two by two there */
 @media (max-width:380px){
   .iv .iv-ln-field > .iv-seg:not(#cp):not(#cq):not(#cr){display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));overflow:visible;width:100%}

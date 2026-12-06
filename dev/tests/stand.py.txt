@@ -71,7 +71,9 @@ with sync_playwright() as p:
     t = pg.evaluate(TABS, ".iv-lib-nav")
     check("the Library has four index tabs", [x["t"] for x in t] == ["Lessons", "Reference", "Chords", "Terms"] and sum(x["on"] for x in t) == 1 and all(x["cls"] == "iv-itabs" and x["shape"] == "1px" and x["h"] >= 44 for x in t), t)
     pg.evaluate("location.hash='#/fretboard/boxes'"); pg.wait_for_timeout(2500)
-    check("the Fretboard keeps its own row", pg.evaluate("!!document.querySelector('.iv-bar .iv-seg.is-tabs') && !document.querySelector('.iv-bar .iv-itabs')"))
+    # menus v1 (6 Dec 2026): the Fretboard's tabs joined them (NAVIGATION.md rule 2a)
+    t = pg.evaluate(TABS, ".iv-fb-nav")
+    check("the Fretboard has five index tabs", [x["t"] for x in t] == ["Neck", "Boxes", "Chords", "Intervals", "Keys"] and sum(x["on"] for x in t) == 1 and all(x["cls"] == "iv-itabs" for x in t), t)
 
     # 2. the Stand, a place of its own (integrate-1)
     pg.evaluate("location.hash='#/stand'"); pg.wait_for_timeout(2500)
