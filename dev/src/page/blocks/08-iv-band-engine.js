@@ -831,7 +831,8 @@ class InstVoice {
     this.lpL = this.lpR = 0;
     const t = clamp((midi - 36) / 60, 0, 1);
     this.relSec = inst.rel[0] + (inst.rel[1] - inst.rel[0]) * t;
-    this.env = 0; this.up = false; this.atk = 1 / Math.max(1, 0.002 * SR); this.relMul = 1; this.rel = false; this.fade = 1; this.fadeStep = 0;
+    // a bowed note can swell in (opts.atk, seconds); everything else starts in 2 ms
+    this.env = 0; this.up = false; this.atk = 1 / Math.max(1, ((opts && opts.atk) || 0.002) * SR); this.relMul = 1; this.rel = false; this.fade = 1; this.fadeStep = 0;
     this.pan = (opts && opts.pan) || 0; this.n = midi; this.age = 0; this.active = true;
   }
   release(ms) {
@@ -1076,7 +1077,7 @@ class Compressor {
   }
 }
 
-/** Stereo modulated-delay chorus / rotary / tremolo for the keys. */
+/** Stereo modulated-delay chorus / tremolo for the keys. */
 class KeysFx {
   constructor() {
     this.buf = [new Float32Array(2048), new Float32Array(2048)]; this.w = 0; this.ph = 0; this.ph2 = 0; this.mode = 'pad'; this.lp = bq('lp', 9000, 0.7);
@@ -1102,14 +1103,8 @@ class KeysFx {
     for (let i = 0; i < n; i++) {
       bl[this.w] = L[i]; br[this.w] = R[i];
       let l = L[i], r = R[i];
-      if (mode === 'organ') {
-        this.ph += 6.4 / SR; this.ph2 += 0.83 / SR;
-        const s = Math.sin(TAU * this.ph);
-        const dl = 24 + 18 * s, dr = 24 - 18 * s;
-        const wl = this.tap(bl, dl), wr = this.tap(br, dr);
-        l = wl * (0.82 + 0.18 * s) + L[i] * 0.25;
-        r = wr * (0.82 - 0.18 * s) + R[i] * 0.25;
-      } else if (mode === 'ep') {
+      // (the organ's rotary that lived here went with organ v2: every organ is the synth's, with its own Leslie)
+      if (mode === 'ep') {
         this.ph += 4.6 / SR;
         const s = Math.sin(TAU * this.ph);
         l = L[i] * (1 + 0.3 * s); r = R[i] * (1 - 0.3 * s);
@@ -1667,7 +1662,7 @@ class BandProcessor extends BaseProcessor {
         const byKey = new Array(128);
         for (let k = 0; k < 128; k++) byKey[k] = m.zones.filter((z) => k >= z.lo && k <= z.hi).sort((a, b) => a.v - b.v);
         this.insts[m.id] = { id: m.id, pcm: m.pcm instanceof Int16Array ? m.pcm : new Int16Array(m.pcm), sr: m.sr, ch: m.ch || 1, rel: m.rel || [0.3, 0.15], layers: m.layers || 1, byKey,
-          strings: m.zones.some((z) => z.str != null), gain: dbToGain(m.gainDb || 0) };
+          strings: m.zones.some((z) => z.str != null), arts: m.zones.some((z) => z.art), gain: dbToGain(m.gainDb || 0) };
         // heavy guitar v1: the rhythm positions are found by string and fret, ringing or palm-muted
         if (m.id === 'chug') { const pos = this.insts.chug.pos = {}; for (const z of m.zones) pos[(z.pm ? 'm' : 'n') + z.str + ':' + z.fret] = z; }
         break;
@@ -1826,6 +1821,8 @@ class BandProcessor extends BaseProcessor {
   playInst(inst, midi, vel, opts) {
     let list = inst.byKey[midi < 0 ? 0 : midi > 127 ? 127 : midi | 0];
     if (!list || !list.length) return null;
+    // strings v2: a set recorded several ways (sustained, spiccato, pizzicato, tremolo) plays the way the note names
+    if (inst.arts) { const a = (opts && opts.art) || 'sus'; const own = list.filter((c) => (c.art || 'sus') === a); list = own.length ? own : list.filter((c) => (c.art || 'sus') === 'sus'); }
     // recorded string by string: the take from the string that plays the note; otherwise the nearest
     // recorded position (and, with no string given, the lowest fret that has it)
     if (inst.strings) {
@@ -1962,17 +1959,17 @@ class BandProcessor extends BaseProcessor {
         break;
       }
       case 'keys': {
-        // the organist: the rotary's speed (or its brake), drawbar registration, the expression pedal
-        if (e.k === 'rot') { if (this.sy) this.sy.keys.setRotary(e.fast === 'stop' ? 'stop' : !!e.fast); break; }
-        if (e.k === 'reg') { if (this.sy && this.sy.keys.setReg) this.sy.keys.setReg(e.bars, e.perc); break; }
-        if (e.k === 'expr') { if (this.sy && this.sy.keys.setExpr) this.sy.keys.setExpr(e.v, e.sec); break; }
+        // the organist: the rotary's speed, drawbar registration, the expression pedal
+        if (e.k === 'rot') { if (this.sy) this.sy.keys.setRotary(!!e.fast); break; }
+        if (e.k === 'reg') { if (this.sy) this.sy.keys.setReg(e.bars, e.perc); break; }
+        if (e.k === 'expr') { if (this.sy) this.sy.keys.setExpr(e.v, e.sec); break; }
         if (e.k === 'on') {
           const old = this.keysNotes.get(e.n);
           if (old && old.active && old !== SY_NOTE) old.release(30);
           const zone = this.voices.keysSample ? this.pickZone('keys', e.n, e.v) : null;
           const ri = !zone ? this.insts[this.voices.keys] : null;
           let v = null;
-          if (ri) { v = this.playInst(ri, e.n, e.v, null); if (v) v.target = 'keys'; }
+          if (ri) { v = this.playInst(ri, e.n, e.v, e.art || e.atk ? { art: e.art, atk: e.atk } : null); if (v) v.target = 'keys'; }
           if (v) { /* recorded instrument */ } else if (zone) { v = this.alloc(this.sampleVoices); v.start(zone, e.n, e.v); v.target = 'keys'; }
           else if (this.voices.keys === 'piano') { v = this.alloc(this.pianoVoices); v.start('piano', e.n, e.v, rng); v.target = 'keys'; }
           else if (this.syOn.keys) { if (old === SY_NOTE) this.sy.keys.noteOff(e.n); this.sy.keys.noteOn(e.n, e.v); this.syKeysAt[e.n] = this.frame; this.keysNotes.set(e.n, SY_NOTE); break; }

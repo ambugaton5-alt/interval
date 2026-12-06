@@ -35,7 +35,7 @@ of work at Chris's word; no sound code, lighting or saved-key shape touched.
    synchronisation (E28), gallop vs reverse gallop (HV04: onsets on sixteenths 1,3,4 or 1,2,3), barre buzz (opens
    Chord changes level 1). Practise this keys on E28 and HV04. Icon must not be a pick (Jam's).
 3. **Scale shapes level 1, Play along**: built (`2026-12-06.practice-2`). **CAGED connections**: built (phase 2 of
-   https://claude.ai/artifact/KSoddyzCoDMKPKmtdWy5CZ; NAVIGATION.md, CAGED connections; ADR-077), six levels, `Cag` in
+   https://claude.ai/artifact/KSoddyzCoDMKPKmtdWy5CZ; NAVIGATION.md, CAGED connections; ADR-078), six levels, `Cag` in
    `practice.js`, data from `atCagedData`, grips drawn by the lenses' `atChart` (the Neck's Grips use the same).
    Chris's three questions answered: its own exercise; minor keys on the minor chord's own forms; a minimal click.
    Next there: level 7, **Break the box** (a line through two shapes without stopping); Shape memory's record reading

@@ -1826,20 +1826,20 @@ function hash(events) {
 // gospel or rock song. The expression pedal: a level per energy, a crescendo through the bar before a louder section, a
 // small swell into held chords in the quiet parts. Gospel and rock moves: a palm glissando up the scale into a loud
 // section, and a grace smear (the top note crushed from a semitone below) on some chord changes.
-// reg: drawbar strings, padded with 0; perc: bit i on for registration i (third harmonic, fast); fast: the energy
+// reg: drawbar strings, padded with 0 (one string: the same at every energy); perc: bit i on for registration i (third harmonic, fast); fast: the energy
 // that wants the fast rotor; smear, gliss: how often (0 to 1); hold: fast on the final chord; ex: the pedal set back
 // (the bubble plays four times the notes of a skank and sits under the band, not on it).
 const ORGANIST = {
-  o_jazz: { reg: ['838', '888', '888', '8886'], perc: 0b1110, fast: 4, smear: 0.25, gliss: 0 },
-  o_gospel: { reg: ['0088', '888800008', '888800008', '888888888'], perc: 0, fast: 5, smear: 0.35, gliss: 0.7, hold: 1 },
-  o_rock: { reg: ['888', '8888', '8888', '888808008'], perc: 0, fast: 5, smear: 0.15, gliss: 0.5, hold: 1 },
-  o_soft: { reg: ['0066', '0086', '0088', '608800400'], perc: 0, fast: 9, smear: 0, gliss: 0 },
-  o_bubble: { reg: ['6088', '6088', '6088', '6088'], perc: 0, fast: 9, smear: 0, gliss: 0, ex: -0.12 },
+  o_jazz: { reg: ['838', '888', '888', '8886'], perc: 0b1110, fast: 4, smear: 0.25 },
+  o_gospel: { reg: ['0088', '888800008', '888800008', '888888888'], fast: 5, smear: 0.35, gliss: 0.7, hold: 1 },
+  o_rock: { reg: ['888', '8888', '8888', '888808008'], fast: 5, smear: 0.15, gliss: 0.5, hold: 1 },
+  o_soft: { reg: ['0066', '0086', '0088', '608800400'], fast: 9 },
+  o_bubble: { reg: ['6088'], fast: 9, ex: -0.12 },
 };
 // the pedal per energy; 0.8 is each preset's calibrated level. Quiet sections sit only a little under it (Chris, 6 Dec:
 // the organ "a little too low in the mix" in a few clips at the first setting, 0.62 to 0.72).
 const ORG_EXPR = [0.74, 0.74, 0.8, 0.84, 0.9, 0.96];
-const orgReg = (O, e) => { const i = e <= 2 ? 0 : e - 2; return { bars: Array.from(O.reg[i].padEnd(9, '0'), Number), perc: O.perc >> i & 1 ? { h: 3, fast: true } : null }; };
+const orgReg = (O, e) => { const i = Math.min(e <= 2 ? 0 : e - 2, O.reg.length - 1); return { bars: Array.from(O.reg[i].padEnd(9, '0'), Number), perc: O.perc >> i & 1 ? { h: 3, fast: true } : null }; };
 /**
  * Arrange a song.
  * opts: { only: sectionIndex, countIn: bars, ending: bool }
@@ -2362,12 +2362,20 @@ function arrange(song, opts = {}) {
       const kLevel = levelFor(bar.energy, band.keys.busy);
       const f = feel.keys;
       const kRole = synthRole(keysVoice);
-      const note = (t, n, v, len) => { push({ t, inst: 'keys', k: 'on', n, v: Math.min(1, v) }); const off = { t: t + len, inst: 'keys', k: 'off', n }; push(off); return off; };
+      // strings v2: the string section bows each part its own way (kArt: sus, spic, pizz, trem) and can swell into a
+      // held chord (kAtk, seconds): long notes sustained, soft ones eased in; eighths and comping spiccato; a quiet
+      // arpeggio and a ballad's left hand pizzicato; the bar before a louder section tremolo, the classic build
+      const bowed = keysVoice === 'strings';
+      let kArt = null, kAtk = 0;
+      // in a high-gain band the section digs in to be heard (Power Metal, chosen by Chris at this level); the guitar's
+      // sound names the genre, so this holds with the guitar muted too
+      const bowLift = bowed && band.gtr.voice === 'heavy' ? 1.25 : 1;
+      const note = (t, n, v, len) => { const on = { t, inst: 'keys', k: 'on', n, v: Math.min(1, v * bowLift) }; if (kArt) { on.art = kArt; if (kAtk) on.atk = kAtk; } push(on); const off = { t: t + len, inst: 'keys', k: 'off', n }; push(off); return off; };
+      const sUp = bowed && !!next && next.si !== bar.si && next.energy > bar.energy && next.energy >= 4;
       const piano = keysVoice === 'piano' || keysVoice === 'ep' || !!(SYNTHS[keysVoice] && SYNTHS[keysVoice][2]);
       const O = kRole === 'organ' ? ORGANIST[keysVoice] : null;
       // a grace smear into the top of some chords: the top note crushed from a semitone below
       const smearTop = (vc) => (O && O.smear && orgRnd() < O.smear * (bar.energy >= 3 ? 1 : 0.5) ? Math.max(...vc) : -1);
-      if (kRole === 'organ' && !O) { const fast = bar.energy >= 5; if (fast !== rotFast) { push({ t: barStart, inst: 'keys', k: 'rot', fast }); rotFast = fast; } }
       if (O) {
         const turn = next && next.si !== bar.si, ne = next ? next.energy : bar.energy;
         // drawbars at the section's downbeat (and the song's first bar, whatever the organ was left on)
@@ -2404,19 +2412,30 @@ function arrange(song, opts = {}) {
         const segEnd = stepTime(barStart, seg.to - 0.001) + stepSec * 0.999;
         const lhRoot = bassNote(mod12(tonicPc(keyCtx) + (seg.chord.bass ?? seg.chord.root)), 45, band.bass.on ? 40 : 33, band.bass.on ? 52 : 45);
         const fifth = lhRoot + 7;
+        // the way this part is bowed, and how long a sustained note takes to swell in: only a slow song's quiet pad eases
+        // in, and gently (Chris, 6 Dec: Disco's "attack glides in too slowly for the song" at a third of a second)
+        if (bowed) { kArt = part === 'arp' ? (kLevel === 'low' ? 'pizz' : 'spic') : /^(pulse|comp|bubble)$/.test(part) ? 'spic' : sUp && part !== 'ballad' ? 'trem' : 'sus'; kAtk = kArt === 'trem' ? 0.08 : kArt !== 'sus' ? 0 : part === 'pad' && song.tempo < 80 ? (bar.energy <= 2 ? 0.12 : 0.06) : part === 'ballad' ? 0.1 : 0.03; }
         if (part === 'pad') {
-          const v = (0.5 + bar.energy * 0.06) * f.vel(1);
+          const trem = sUp;
+          const v = (0.5 + bar.energy * 0.06) * f.vel(1) * (trem ? 1.12 : 1);
           const held = new Map();
           const sm = smearTop(voicing);
           voicing.forEach((n, i) => {
-            const prev = sustains ? padHeld.get(n) : null;
+            const prev = sustains && !trem ? padHeld.get(n) : null;
             if (prev && Math.abs(prev.t - (segT + 0.03)) < 0.08) { prev.t = segEnd + 0.03; held.set(n, prev); return; }
             const t = segT + f.offset(0.5) + i * 0.004, d = n === sm ? 0.06 : 0;
             if (d) note(t, n - 1, v * 0.9, 0.07);
             held.set(n, note(t + d, n, v, segEnd + 0.03 - segT - d));
           });
-          padHeld = held;
+          padHeld = trem ? new Map() : held;
           if (bar.energy >= 4 || (piano && !band.bass.on)) note(segT + f.offset(0.5), piano ? lhRoot : voicing[0] - 12, v * 0.8, segEnd + 0.03 - segT);
+          if (bowed && !trem && bar.energy >= 4 && sub === 4 && (swing || 0) < 0.1 && song.tempo >= 100) {
+            // a loud, straight, quick song: the top line drives in spiccato octaves over the held chord (disco's string
+            // chops, symphonic metal's ostinato), eighths, the downbeats leaned on
+            kArt = 'spic'; kAtk = 0;
+            const top = Math.max(...voicing);
+            for (let st = seg.from; st < seg.to; st += 2) { const t = stepTime(barStart, st) + f.offset(1); for (const n of [top, top + 12]) note(t, n, f.vel(0.4 * velScale * accent(st, sub)), stepSec * 1.6); }
+          }
         } else if (part === 'block') {
           // half-note chords with the root under them; pedal lifts at the chord change
           const v = (0.48 + bar.energy * 0.06);
@@ -2433,6 +2452,7 @@ function arrange(song, opts = {}) {
           const v = 0.42 + bar.energy * 0.06;
           const t0 = segT + f.offset(0.5);
           voicing.forEach((n, i) => note(t0 + 0.01 + i * 0.012, n, f.vel(v * 0.85), segEnd + 0.02 - t0));
+          if (bowed) { kArt = 'pizz'; kAtk = 0; } // the cellos pluck the broken left hand
           const fig = kLevel === 'low' ? [lhRoot, fifth] : kLevel === 'mid' ? [lhRoot, fifth, lhRoot + 12, fifth] : [lhRoot, fifth, lhRoot + 12, lhRoot + 12 + ((QUALITIES[seg.chord.q] || QUALITIES.maj).iv[1] || 4), fifth + 12, lhRoot + 12, fifth];
           const every = Math.max(1, Math.round(((seg.to - seg.from) / fig.length)));
           for (let k = 0; k < fig.length; k++) {
@@ -2445,7 +2465,7 @@ function arrange(song, opts = {}) {
           // eighth-note chords, the left hand on the strong beats
           const v = 0.45 + bar.energy * 0.05;
           const every = sub === 4 ? 2 : sub === 3 ? 3 : 3;
-          for (let st = seg.from; st < seg.to; st += every) {
+                    for (let st = seg.from; st < seg.to; st += every) {
             const t = stepTime(barStart, st) + f.offset(1);
             const len = stepSec * every * 0.8;
             voicing.forEach((n) => note(t, n, f.vel(v * accent(st, sub)), len));
@@ -2453,7 +2473,7 @@ function arrange(song, opts = {}) {
           }
         } else if (part === 'comp') {
           const pat = fit(g.strum[kLevel], steps);
-          for (let st = seg.from; st < seg.to; st++) {
+                    for (let st = seg.from; st < seg.to; st++) {
             const c = pat[st];
             if (c === '.' || c === 'm' || c === 'u' || c === 'd') continue;
             const t = stepTime(barStart, st) + f.offset(1);
@@ -2465,7 +2485,7 @@ function arrange(song, opts = {}) {
         } else if (part === 'bubble') {
           // the reggae organ bubble: a low chord on the e and the a of each beat framing a higher one on the &, all
           // short and right on the grid (a triplet feel: low on the second triplet, high on the third)
-          const lo = voicing.slice(0, 3).map((n) => n - 12), hiQ = sub === 3 ? 2 : sub / 2;
+                    const lo = voicing.slice(0, 3).map((n) => n - 12), hiQ = sub === 3 ? 2 : sub / 2;
           for (let st = seg.from; st < seg.to; st++) {
             const q = st % sub;
             if (!q || (kLevel === 'low' && q !== hiQ)) continue;
