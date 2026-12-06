@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
-## 6 Dec 2026 · Bulb v2: the frosted bulb warms its neighbours (Folio, branch `jam-legible`)
+## 6 Dec 2026 · Bulb v2: the frosted bulb warms its neighbours (Folio, release `2026-12-06.r-11`)
 
 Photoreal plan step 2, "Light reaching neighbours". The lamp under a sounding card hangs as high as the card is lifted
 (the lit layer's lift, about 14 units at its swell), above its neighbours' faces, so it lights them, as the path-traced
