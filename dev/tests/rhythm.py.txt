@@ -2,7 +2,7 @@
 
     python3 -I rhythm.py <tests dir> <app dir>
 
-  off       with the switch off (the default) there is no chip, nothing of the engine is fetched (groove.js, pulse.js,
+  off       with the switch off (the default) there is no chip, nothing of the engine is fetched (groove.js, pulse.js, feel.json,
             kits/click), and a click is still the synthesized tick (no voice on it)
   clock_one Practice's clock schedules every click on the band's worklet, on the exact frame of its time on the shared
             audio clock (it went in 24 ms early before); the metronome plays on the same transport, its first downbeat
@@ -12,6 +12,7 @@
             plays one bar a pass on the transport (a plan) with recorded clicks (voice W, kits/click loaded) and the
             accent on the one; a tempo change lands at the next bar; Stop stops; thinning makes silent bars
   song      a band loop that is playing owns the tempo the chip shows; the player's own comes back when it stops
+  feel      with the switch on, feel.json arrives and the band's drummer plays its timing (rhythm slice 1)
 """
 import sys, json, importlib.util
 spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
@@ -44,7 +45,7 @@ with sync_playwright() as p:
     page.evaluate("()=>window.IntervalBand.drum('accent',0.05,0.9)"); page.wait_for_timeout(300)
     ev = page.evaluate("()=>window.__ev.filter(e=>e.inst==='click')")
     check("off: a click is the synthesized tick (no recorded voice)", ev and all(not e.get("voice") for e in ev), json.dumps(ev)[:200])
-    fetched = [r for k, r in log if k == "local" and (r.startswith("groove.js") or r.startswith("pulse.js") or r.startswith("kits/click"))]
+    fetched = [r for k, r in log if k == "local" and (r.startswith("groove.js") or r.startswith("pulse.js") or r.startswith("kits/click") or r.startswith("feel.json"))]
     check("off: nothing of the engine is fetched", not fetched, json.dumps(fetched))
     check("off: no errors", not errs, json.dumps(errs))
 
@@ -67,17 +68,21 @@ with sync_playwright() as p:
     log = []
     ctx = H.phone(b, app, init="try{localStorage.setItem('interval.rhythm','on')}catch(e){}", log=log); page = ctx.new_page()
     errs = []; page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    # the score now loads as the page starts (with feel.json, rhythm slice 1); a slow network serves it late, so the
+    # metronome opened before it arrives must wait for that same load (one fetch), not race it
+    slow = {"n": 0}
+    def late_score(route):
+        slow["n"] += 1; page.wait_for_timeout(4500); route.fallback()
+    page.route("**/groove.js*", late_score)
     page.goto(H.BASE + "index.html#/fretboard/map", wait_until="load"); page.wait_for_timeout(3000)
     chip = page.evaluate("()=>{const c=document.querySelector('.iv-bar-tools .iv-pulsechip'), k=document.querySelector('.iv-bar-tools [data-k=ctx-chip]'); return c ? {next: k && k.nextElementSibling===c, bpm: c.querySelector('.iv-pulsechip-bpm').textContent, m: c.querySelector('.iv-pulsechip-m').textContent} : null}")
     check("on: the pulse chip sits beside the key chip and shows the tempo and metre", chip and chip["next"] and chip["bpm"] == "90" and chip["m"] == "4/4", json.dumps(chip))
     # the metronome's file is served before the score's, as a slow network may: it must still wait for the score
-    slow = {"n": 0}
-    def late_score(route):
-        slow["n"] += 1; page.wait_for_timeout(600); route.fallback()
-    page.route("**/groove.js*", late_score)
     page.click(".iv-pulsechip"); page.wait_for_selector("[data-k=pulse-go]", timeout=20000); page.wait_for_timeout(500)
     page.unroute("**/groove.js*")
-    check("on: the metronome opens even when the score's file arrives last", slow["n"] == 1 and not errs, json.dumps([slow, errs]))
+    check("on: the metronome opens even when the score's file arrives last (one fetch of it, shared with the start)", slow["n"] == 1 and not errs, json.dumps([slow, errs]))
+    early = [r for k, r in log if k == "local" and (r.startswith("groove.js") or r.startswith("feel.json"))]
+    check("on: the score and feel.json are fetched as the page starts, once each", sorted(x.split("?")[0] for x in early) == ["feel.json", "groove.js"], json.dumps(early))
     sheet = page.evaluate("()=>{const d=document.querySelector('dialog[data-sheet=pulse]'); return d ? {open:d.open, dial: !!d.querySelector('.ivp-dial'), rail: !!d.querySelector('.ivp-rail .ivp-bead'), beats: d.querySelectorAll('.ivp-beat').length} : null}")
     check("on: the chip opens the metronome (dial, printed rail with its bead, a button per beat)", sheet and sheet["open"] and sheet["dial"] and sheet["rail"] and sheet["beats"] == 4, json.dumps(sheet))
     page.evaluate("()=>window.IntervalBand.unlock()"); page.wait_for_timeout(800)
@@ -120,6 +125,15 @@ with sync_playwright() as p:
     s2 = page.evaluate("()=>({bpm: document.querySelector('.iv-pulsechip-bpm').textContent, song: document.querySelector('.iv-pulsechip').classList.contains('is-song')})")
     check("song: while a loop plays the chip shows its tempo", s1["playing"] and s1["bpm"] == s1["want"] and s1["bpm"] != "90" and s1["song"], json.dumps(s1))
     check("song: when it stops the player's own tempo is back", s2["bpm"] == "90" and not s2["song"], json.dumps(s2))
+    # rhythm slice 1: feel.json arrives with the switch on, and the band's drummer plays it (rock, Natural)
+    fl = page.evaluate(r"""async()=>{const R=window.IntervalRhythm; const j=await R.feelReady; const B=window.IntervalBand, A=B.mods.arranger, S=B.mods.songs;
+      const sec=S.section('Jam',{bars:S.rn('I IV V I')},4,3); sec.fill=false;
+      const song=S.normalizeSong({title:'x',tonic:'C',mode:'major',style:'rock',meter:'4/4',sections:[sec],tempo:132,seed:3});
+      const st=60/132/4, a=A.arrange(song,{only:0,countIn:0}); const offs=a.events.filter(e=>e.inst==='drums').map(e=>e.t/st-Math.round(e.t/st));
+      const tight=A.arrange({...song,feel:'tight'},{only:0,countIn:0}).events.filter(e=>e.inst==='drums').every(e=>Math.abs(e.t/st-Math.round(e.t/st))<1e-6);
+      return {loaded: !!(j&&j.pick&&j.pick.rock), same: !!(window.IntervalGroove&&window.IntervalGroove.bandFeel), moved: offs.filter(x=>Math.abs(x)>1e-6).length, max: Math.max(...offs.map(Math.abs)), tight};}""")
+    check("on: feel.json arrives and the band's Hard Rock drummer plays its timing, within a tenth of a step; Tight stays on the grid",
+          fl["loaded"] and fl["same"] and fl["moved"] > 10 and fl["max"] <= 0.1 + 1e-9 and fl["tight"], json.dumps(fl))
     check("on: no errors", not errs, json.dumps(errs))
     ctx.close()
     b.close()
