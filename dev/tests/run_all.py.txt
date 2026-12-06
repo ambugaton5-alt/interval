@@ -24,7 +24,7 @@ FAST = {
     "folio": [], "stand_home": [], "edge_aa": [],
     "groove_test": ["groove.js", "dev/src/page/blocks/09-iv-band.js", "play.js"], "rhythm": [], "pulse_clock": [], "drums_depth": [], "organ": ["dev/src/synth/ivsynth.js", "dev/src/page/blocks/09-iv-band.js"], "strings": ["inst/strings.json", "dev/src/page/blocks/09-iv-band.js"],
     "feel_template": ["feel.json", "groove.js", "dev/src/page/blocks/09-iv-band.js"], "feel_map": ["feel.json", "groove.js", "dev/src/page/blocks/09-iv-band.js", "index.html"],
-    "trust": [], "trust2": [], "uke_doubles": [], "seated": [], "chart1": [], "jamhead": [], "trust_engine": ["dev/src/lenses/engine/theory.js", "dev/src/lenses/engine/fingering.js", "dev/src/lenses/engine/lenses.js", "dev/src/lenses/engine/exercises.js", "content-text.json"],
+    "trust": [], "trust2": [], "uke_doubles": [], "seated": [], "scale": [], "chart1": [], "jamhead": [], "trust_engine": ["dev/src/lenses/engine/theory.js", "dev/src/lenses/engine/fingering.js", "dev/src/lenses/engine/lenses.js", "dev/src/lenses/engine/exercises.js", "content-text.json"],
 }
 SLOW = {"atlas_v4": [], "marks": [], "session_leak": [], "governor": [], "tuner_frame": [], "density": []}
 TIMING = {"marker_states", "budget_taps", "even_light", "lit_fidelity_hash", "gesture", "morph"}

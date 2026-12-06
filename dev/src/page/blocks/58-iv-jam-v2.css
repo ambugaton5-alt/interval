@@ -127,13 +127,12 @@
   }
 }
 
-/* pc-uke-3 (6 Dec 2026): a short, wide window (a laptop at 768, an ultrawide zoomed for a player three feet away:
+/* pc-uke-3 (6 Dec 2026): a short, wide window (up to 900 tall: a laptop at 768, a 27-inch at 150%, an ultrawide at 200%:
    3440x1440 at 200% is 1720x720) put Jam's neck below the fold, under the chord cards, the reading and the controls.
    There the reading and controls stand beside the neck, so the neck and the transport
-   share the first screen. */
-@media (min-width: 1100px) and (max-height: 860px) {
-  .iv-jam .iv-jam-pin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); column-gap: 20px; align-items: start; }
-  .iv-jam .iv-jam-pin > .iv-jam-neck { grid-column: 1; grid-row: 1; min-width: 0; }
-  .iv-jam .iv-jam-pin > .iv-jg { grid-column: 2; grid-row: 1; min-width: 0; }
-  .iv-jam .iv-jg .iv-jg-bar { flex-wrap: wrap; row-gap: 8px; }
-}
+   share the first screen. The size-on-screen block marks a short window on the root (CSS media queries see the
+   real window, not the zoomed one). */
+:root[data-short] .iv-jam .iv-jam-pin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); column-gap: 20px; align-items: start; }
+:root[data-short] .iv-jam .iv-jam-pin > .iv-jam-neck { grid-column: 1; grid-row: 1; min-width: 0; }
+:root[data-short] .iv-jam .iv-jam-pin > .iv-jg { grid-column: 2; grid-row: 1; min-width: 0; }
+:root[data-short] .iv-jam .iv-jg .iv-jg-bar { flex-wrap: wrap; row-gap: 8px; }

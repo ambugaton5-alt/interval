@@ -92,6 +92,13 @@ Next for the PC: a seated pass over every place at 1720×720 (Fretboard › Chor
 and Practice reading measure), then use the ultrawide's width at 100% for a second tool beside the instrument.
 The neck-only enlargement (menus left small) is held back: menus at 8 arcmin can't be read from his seat.
 
+## C2d. Step 4, size on screen (6 Dec 2026, `2026-12-06.pc-uke-3`)
+
+Chris asked for adaptive scaling by resolution and screen size. `blocks/68-iv-scale.js`: Auto sizes the app to the
+window (200% at 3440×1440), with a viewing distance in Settings › Appearance › Size on screen (Desk, Playing, Room,
+100%). Method and proof in the CHANGELOG. For his ultrawide in a real browser window (about 3440×1300 inside Chrome's
+toolbars) Auto gives 175% and Playing 200%. If he set Chrome to 200% after step 3, Ctrl+0 returns it so Auto can work.
+
 ## C3. Waiting on Chris
 
 - Passing notes: decided, C (released).

@@ -1,0 +1,78 @@
+"""Size on screen (pc-uke-4, 6 Dec 2026): the app sized to the window (blocks/68-iv-scale.js).
+
+    python3 -I scale.py <tests dir> <app dir>
+
+Chris: "Can't you make it so it scales adaptively depending on resolution and screen size?" Checks:
+  - 3440x1440 (his ultrawide, Auto): drawn at 200%; scripts see a 1720x720 window at a device pixel ratio of 2; the
+    root is marked short; the Chords neck sits where Chrome's own 200% zoom puts it (232, 227, 1334x318 at 1720x720)
+    and its lit canvas has the screen's real pixels (backing = CSS width x 2);
+  - a click on a note card (a real click at its real place) makes that card sound;
+  - a toolbar menu opens under its own button;
+  - Settings › Appearance › Size on screen: Off puts it back to 100% (scripts see 3440x1440), Playing (seated with an
+    instrument) goes no larger than the window allows;
+  - 1366x900 and a phone: 100%, nothing patched (innerWidth is the real one);
+  - no page errors anywhere.
+"""
+import sys, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; fails = []
+
+
+def check(ok, msg):
+    print(("ok   " if ok else "FAIL ") + msg)
+    if not ok: fails.append(msg)
+
+
+ARGS = ["--autoplay-policy=no-user-gesture-required", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+INFO = """()=>{const b=[...document.querySelectorAll('.udf-board')].find(x=>x.getBoundingClientRect().width>0); const r=b&&b.getBoundingClientRect();
+ const cv=b&&b.querySelector('canvas.ivl-under'); const cr=cv&&cv.getBoundingClientRect();
+ return {z:IntervalScale.z(), short:document.documentElement.hasAttribute('data-short'), inner:[innerWidth,innerHeight,devicePixelRatio],
+   board:r&&[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)], cv:cv&&[cv.width, Math.round(cr.width)]}}"""
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=ARGS)
+    c = b.new_context(viewport={"width": 3440, "height": 1440}); c.route("**/*", H.router(app)); c.add_init_script(H.NO_TOUR)
+    pg = c.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+    pg.goto(H.BASE + "index.html#/fretboard/chords", wait_until="load"); pg.wait_for_timeout(4000)
+    i = pg.evaluate(INFO)
+    check(i["z"] == 2 and i["inner"] == [1720, 720, 2] and i["short"], f"3440x1440, Auto: 200%, a 1720x720 window at 2x, marked short {i}")
+    check(i["board"] == [232, 227, 1334, 318], f"the Chords neck is where Chrome's 200% puts it {i['board']}")
+    check(i["cv"] and abs(i["cv"][0] - 2 * i["cv"][1]) <= 2, f"its lit canvas has the screen's real pixels {i['cv']}")
+    # a real click at a card's real place
+    # (its place as scripts see it, times the zoom, is where it is on the screen; the mouse works in screen px)
+    xy = pg.evaluate("()=>{const g=[...document.querySelectorAll('.udf-board .udf-n:not(.k-ghost)')].find(e=>e.getBoundingClientRect().left>300); const r=g.getBoundingClientRect(), z=IntervalScale.z(); return [(r.left+r.width/2)*z, (r.top+r.height/2)*z, g.dataset.id]}")
+    pg.mouse.move(xy[0], xy[1]); pg.mouse.down(); pg.wait_for_timeout(80)
+    hit = pg.evaluate("(id)=>{const g=document.querySelector(`.udf-board g.udf-n[data-id='${id}']`); return [g&&g.dataset.press||null, g&&g.classList.contains('is-sounding'), [...document.querySelectorAll('.udf-board g.udf-n[data-press]')].map(e=>e.dataset.id)]}", xy[2])
+    pg.mouse.up(); pg.wait_for_timeout(300)
+    check(hit[0] == "down" or hit[1], f"a press at a card's real place presses that card ({xy[2]}: {hit})")
+    # a toolbar menu opens under its button
+    btn = pg.locator(".iv-main .iv-mbtn").first
+    btn.click(); pg.wait_for_timeout(500)
+    m = pg.evaluate("""()=>{const m=[...document.querySelectorAll('.iv-menu')].find(x=>x.getBoundingClientRect().width>0); const b=document.querySelector('.iv-main .iv-mbtn');
+      if(!m||!b) return null; const a=m.getBoundingClientRect(), r=b.getBoundingClientRect(); return [Math.round(a.top-r.bottom), Math.round(a.left-r.left)]}""")
+    check(m is not None and 0 <= m[0] <= 24 and abs(m[1]) <= 40, f"a toolbar menu opens under its button (gap, offset: {m})")
+    pg.keyboard.press("Escape")
+    # the setting
+    pg.evaluate("()=>IntervalScale.set('off')"); pg.wait_for_timeout(1500)
+    i = pg.evaluate(INFO)
+    check(i["z"] == 1 and i["inner"][:2] == [3440, 1440], f"Off: 100%, scripts see 3440x1440 {i['inner']}")
+    pg.evaluate("()=>IntervalScale.set('seat')"); pg.wait_for_timeout(1500)
+    i = pg.evaluate(INFO)
+    check(2 <= i["z"] <= 2.4 and i["inner"][0] >= 1100 and i["inner"][1] >= 600, f"Seated: larger again, within the window {i['z']} {i['inner']}")
+    pg.evaluate("()=>IntervalScale.set('auto')")
+    pg.wait_for_timeout(1500); pg.evaluate("()=>document.querySelector('.iv-rail-set').click()"); pg.wait_for_timeout(1200)
+    has = pg.evaluate("()=>{const e=document.querySelector('[data-k^=set-scale]'); return !!e && e.getBoundingClientRect().width>0}")
+    check(has, "Settings › Appearance has Size on screen")
+    check(not errs, f"no page errors {errs}")
+    c.close()
+    for (W, Hh, mob) in ((1366, 900, False), (390, 844, True)):
+        c = b.new_context(viewport={"width": W, "height": Hh}, is_mobile=mob, has_touch=mob); c.route("**/*", H.router(app)); c.add_init_script(H.NO_TOUR)
+        pg = c.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        pg.goto(H.BASE + "index.html#/jam", wait_until="load"); pg.wait_for_timeout(2500)
+        r = pg.evaluate("()=>[IntervalScale.z(), innerWidth, document.documentElement.style.zoom]")
+        check(r[0] == 1 and r[1] == W and r[2] == "", f"{W}x{Hh}: 100%, nothing changed {r}")
+        check(not errs, f"{W}x{Hh}: no page errors {errs}")
+        c.close()
+    b.close()
+print("SCALE", "PASS" if not fails else "FAIL")
+sys.exit(1 if fails else 0)

@@ -4107,6 +4107,26 @@ function Ro(t, { places: e, content: n, ...o }) {
             }),
           ),
         ),
+        // pc-uke-4: the whole app sized to the window, times how far away the player sits (blocks/68-iv-scale.js)
+        window.IntervalScale
+          ? at(
+              "Size on screen",
+              Ne({
+                k: "set-scale",
+                label: "Size on screen",
+                value: IntervalScale.pref(),
+                onChange: (A) => (IntervalScale.set(A), ct()),
+                options: [
+                  { value: "auto", label: "Auto" },
+                  { value: "desk", label: "Desk" },
+                  { value: "seat", label: "Playing" },
+                  { value: "room", label: "Room" },
+                  { value: "off", label: "100%" },
+                ],
+              }),
+              l("p", { class: "iv-note" }, `Now ${Math.round(IntervalScale.z() * 100)}%. Auto sizes Interval to the window; Desk, Playing (seated with an instrument) and Room set how far away you are. Ctrl + and − still work on top.`),
+            )
+          : null,
         at(
           "Motion",
           Ne({

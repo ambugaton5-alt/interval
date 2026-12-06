@@ -2,6 +2,31 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · PC and ukulele pass, step 4: size on screen (release `2026-12-06.pc-uke-3`)
+
+Chris: "Can't you make it so it scales adaptively depending on resolution and screen size?" A page can't read a
+screen's inches or the player's distance; on a desktop the system's scaling keeps a CSS px near the same physical size,
+so the window's CSS size stands for the screen's. `blocks/68-iv-scale.js` (new, right after the store):
+- **Auto** draws the whole app at min(window width / 1720, height / 700), in quarter steps, never below 100% and never
+  leaving less than 1100 × 600 to lay out in: 200% on a 3440 × 1440 window, 150% on a 2560 × 1300 one, 100% at
+  1920 × 1080 and below; touch-only devices stay at 100%. **Settings › Appearance › Size on screen**: Auto, Desk
+  (× 0.85), Playing (seated with an instrument, × 1.15), Room (× 1.5), 100%. A device setting (`interval.scale.v1`,
+  in the store's DEVICE list).
+- How: `html { zoom }`, and every script is shown the window that zoom leaves (innerWidth/innerHeight and the visual
+  viewport divided by the zoom, devicePixelRatio multiplied, so every canvas, the lit neck's too, draws at the screen's
+  real pixels), with positions (getBoundingClientRect, getClientRects, getScreenCTM, pointer and touch coordinates,
+  elementFromPoint, IntersectionObserver entries) in the zoomed page's own CSS px. At 100% nothing is patched. At 200%
+  the Chords neck and its lit canvas measure exactly what Chrome's own 200% zoom gives.
+- A short window (up to 900 tall from 1100 wide) is marked on the root (`data-short`), since CSS media queries see the
+  real window; Jam's side-by-side layout keys on it (1440 × 900 gets it too).
+- Proof: new `scale` (fast tier): 200% and its geometry at 3440 × 1440, a press at a card's real place presses it, a
+  toolbar menu opens under its button, Off and Playing in Settings, 100% and nothing patched at 1366 and on a phone.
+  `seated`, `desktop` (four desktop sizes, 1920 × 1080 now at 100%), `press`, `folio`, `store`, `smoke`, `jamhead`,
+  `nav_grammar`, `library_tabs`, `first_view` and the gates pass. budget_bytes: the block costs 4.4 KB on every entry
+  point; every ceiling rises that much once, owed back with L0b.
+- If Chrome's own zoom is already set (as advised in step 3), Auto sees the smaller window and stays at 100%: the two
+  never stack.
+
 ## 6 Dec 2026 · PC and ukulele pass, step 3: the seated screen (release `2026-12-06.pc-uke-2`)
 
 Chris: 34-inch 3440×1440 at 100% Windows scaling, about 3 feet away, seated. Measured in the page at that size

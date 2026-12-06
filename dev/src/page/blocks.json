@@ -25,6 +25,11 @@
   "mode": "minify-js"
  },
  {
+  "name": "68-iv-scale.js",
+  "tag": "script",
+  "mode": "minify-js"
+ },
+ {
   "name": "66-iv-folio-hook.js",
   "tag": "script",
   "mode": "minify-js"
