@@ -1561,7 +1561,7 @@ class BandProcessor extends BaseProcessor {
     this.lastKitZone = {};
     this.slots = { gtr: new Array(6).fill(null), gtr2: new Array(6).fill(null) };
     this.bassVoice = null;
-    this.keysNotes = new Map();
+    this.keysNotes = new Map(); this.synNotes = new Map();
     this.zones = {}; // inst → zones (imported sample packs)
     this.rr = {};
     const B = () => new Float32Array(BLOCK);
@@ -1642,6 +1642,7 @@ class BandProcessor extends BaseProcessor {
         if (m.extAmp != null) this.extAmp = !!m.extAmp;
         if (m.extRev != null) this.extRev = Array.isArray(m.extRev) ? m.extRev.slice() : []; // quality v5: the types studio-room.js holds
         if (m.namIn != null) this.namIn = +m.namIn;
+        if (m.ampDrive != null) this.ampDrive = +m.ampDrive || 1;
         if (m.bassRig !== undefined) { const id = (m.bassRig && m.bassRig.id) || null; if (id !== this.bassRigId) { this.bassRigId = id; this.bassRig = id ? new BassRig(m.bassRig) : null; } } // bass rigs v1: the style's rig, or none
         // quality v3: studio sound's two changes to the mix itself (a denser room, sympathetic strings); off, nothing differs
         if (m.studio != null) { this.studio = !!m.studio; this.fdn.setDense(this.studio); if (this.studio && !this.symp) this.symp = new Sympathetic(); if (!this.studio) this.symp = null; }
@@ -1722,7 +1723,7 @@ class BandProcessor extends BaseProcessor {
     for (const d of this.drumVoices) if (d.active && (d.p === 'C' || d.p === 'R' || d.p === 'B') && d.c) { d.c[0] = DrumVoice.k(0.25); d.life = d.t + 1.5; }
     this.slots.gtr.fill(null); this.slots.gtr2.fill(null);
     this.bassVoice = null;
-    this.keysNotes.clear();
+    this.keysNotes.clear(); this.synNotes.clear();
   }
 
   alloc(pool) {
@@ -2016,6 +2017,24 @@ class BandProcessor extends BaseProcessor {
         break;
       }
       case 'synth': {
+        // the string section as the fifth player (beside a piano or an organ): recorded, bowed as the note names
+        const sr = this.insts[this.voices.synth];
+        if (sr) {
+          const nk = e.art === 'spic' || e.art === 'pizz' ? e.art + e.n : e.n, sn = this.synNotes;
+          if (e.k === 'on') {
+            const old = sn.get(nk); if (old && old.active) old.release(250);
+            const v = this.playInst(sr, e.n, e.v, { art: e.art, atk: e.atk, sk: e.sk, lv: e.lv, gain: e.g });
+            if (v) { v.target = 'sy'; v.onAt = this.frame; }
+            sn.set(nk, v);
+          } else if (e.k === 'off') {
+            if (e.n === -1) { for (const v of sn.values()) if (v && v.active) v.release(); sn.clear(); break; }
+            const v = sn.get(nk);
+            if (v && v.onAt != null && this.frame - v.onAt < 0.05 * SR) break;
+            if (v && v.active) v.release();
+            sn.delete(nk);
+          }
+          break;
+        }
         if (!this.syOn.synth) break;
         const P = this.sy.synth;
         if (e.k === 'on') P.noteOn(e.n, e.v, { slide: !!e.slide, accent: !!e.acc });
@@ -2052,6 +2071,7 @@ class BandProcessor extends BaseProcessor {
     for (const k of this.kitVoices) if (k.active) k.render(bus.sL, bus.sR, a, b);
     for (const v of this.instVoices) if (v.active) {
       if (v.target === 'keys') v.render(bus.kL, bus.kR, a, b);
+      else if (v.target === 'sy') { v.render(sb.sL, sb.sR, a, b); this.syRec = true; }
       else if (v.target === 'bass') v.render(bus.bass, bus.bass, a, b);
       else if (v.mono) { const gb = v.target === 'gtr2' ? bus.gtr2 : bus.gtr; v.render(gb, gb, a, b); }
       else v.render(bus.igL, bus.igR, a, b);
@@ -2165,7 +2185,8 @@ class BandProcessor extends BaseProcessor {
     if (amp) {
       // the captured amp lives outside the engine: each guitar's DI leaves on the second output and comes
       // back amped (with its cabinet) one block later on the input
-      const k = this.namIn, s0 = amp[0], s1 = amp[1] || null, gtr = bus.gtr, gtr2 = bus.gtr2;
+      // a style's gentler drive into the amp (ampDrive), its level given back after it
+      const dv = this.ampDrive || 1, k = this.namIn * dv, s0 = amp[0], s1 = amp[1] || null, gtr = bus.gtr, gtr2 = bus.gtr2;
       const pre = GTR_PRE[V.gtr];
       if (pre) { // heavy guitar v3: the boost before the amp (a one-pole high-pass and its gain), each guitar its own
         const c = Math.exp(-TAU * pre[0] / SR), kg = k * pre[1]; let a1 = this.preLp1 || 0, a2 = this.preLp2 || 0;
@@ -2177,7 +2198,8 @@ class BandProcessor extends BaseProcessor {
       if (s1) for (let i = 0; i < n; i++) s1[i] = gtr2[i] * k;
       }
       const ret = inputs && inputs[0] && inputs[0].length ? inputs[0] : null;
-      const nTrim = VOICE_TRIM['nam_' + V.gtr] ?? gTrim;
+      // (the capture compresses as it is driven: 5.2 dB less in comes out 1 to 3 dB quieter, so 40% of it is given back)
+      const nTrim = (VOICE_TRIM['nam_' + V.gtr] ?? gTrim) - 8 * Math.log10(dv);
       const r0 = ret ? ret[0] : null, r1 = ret ? ret[1] || null : null;
       if (r0 && !this.idle('n1', r0, gtr)) { this.g1.outL.set(r0); this.g1.outR.set(r0); this.guitarOut(this.g1, 'gtr', nTrim, clamp(userPan - 0.32 - 0.48 * wide - hard, -1, 1), false); }
       if (r1 && !this.idle('n2', r1, gtr2)) { this.g2.outL.set(r1); this.g2.outR.set(r1); this.guitarOut(this.g2, 'gtr2', nTrim, clamp(-userPan + 0.8 + hard, -1, 1), false); }
@@ -2276,7 +2298,8 @@ class BandProcessor extends BaseProcessor {
       S.synth.fx(sb.sL, sb.sR, n);
       this.tilt.synth.stereo(sb.sL, sb.sR, n);
       addSt(sb.sL, sb.sR, 'synth', VOICE_TRIM.sy_synth);
-    }
+    } else if (this.syRec) { this.tilt.synth.stereo(sb.sL, sb.sR, n); addSt(sb.sL, sb.sR, 'synth', VOICE_TRIM[REC_TRIM[V.synth]] || 0); }
+    this.syRec = false;
 
     // room
     this.wL.fill(0, 0, n); this.wR.fill(0, 0, n);

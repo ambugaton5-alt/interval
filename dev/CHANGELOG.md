@@ -20,7 +20,7 @@ option that would function more optimally?" C was offered and he said "Let's imp
   stand, reading_tools, store, folio, edge_aa, trust, trust2, chart1, uke_doubles, groove_test, budget_bytes: pass;
   quality fails its one Studio export check, as on main (F-052). The sound-only tests (band, partner, kits, rigs,
   rooms, hand, heavy, feel, organ) were not run: nothing in this release touches sound (a full tier on a two-core
-  session takes over two hours). After merging main (r-10, strings-2): gates, budget, smoke, marker_states,
+  session takes over two hours). After merging main (r-10, strings-2, songs-1): gates, budget, smoke, marker_states,
   uke_doubles, morph and folio again: pass.
 
 ## 6 Dec 2026 · PC and ukulele pass, step 1: a uke's doubled notes are drawn, its fingers are its lessons' (release `2026-12-06.pc-uke-1`)
@@ -55,6 +55,23 @@ step to the new chord (C to D, E to F, G to A); a card with nowhere to go still 
 on either side fade where they are (`morph` in `blocks/16-module.js`). Proof: `morph` gains "chord change over the
 scale" (cards travel mid-change and land within 600 ms); it fails on `practice-2` and passes here, with every other
 morph case and `marker_states`, `smoke`, `press`.
+## 6 Dec 2026 · Soul's hats, tambourine and clean guitar; the string section on the fifth player's menu (release `2026-12-06.songs-1`)
+
+Chris on the clips: A (no strings) on the ballad, Motown and 6/8 soul, and "High hats and tambourine (?) a little too
+high in mix, and too much guitar distortion in soul", then "go ahead and merge what we have so far". The styles keep no
+string section; the capability stays (the fifth player's menu). Soul styles and the ballad play hats and tambourine
+with a lighter touch (`drumBal`); soul's clean guitar goes into the amp 5.2 dB more gently (`cleanDrive`, ADR-080).
+Measured: soul guitars alone +1.1 and +0.5 LUFS against before, bands -0.1, +0.4, 0.0.
+
+## 6 Dec 2026 · The string section in the songs (first try, superseded above)
+
+Chris: "fully refine the musical brain and all musical content to fully, seamlessly, and appropriately utilize the new
+instruments". The string section can now be the fifth player beside a piano or an organ (engine, loader, menu,
+arranger); it rests in quiet sections and enters on a tremolo before the chorus. The piano ballad, Motown soul and 6/8
+soul bring it in. The partner's Strings no longer draws short bowings at random (a strings-1 regression), and is tuned
+and quicker to speak. Band loudness +0.3, +0.1, 0.0 LUFS; the section sits about 5 dB under the ballad's piano. Tests:
+strings (two new checks). Page +1,769 bytes, ceilings +2 KB (ADR-079). Page for Chris:
+https://claude.ai/artifact/KpWGKuqcdZU2eXJUsec7aD.
 ## 6 Dec 2026 · Night ambient v2 (Folio, release `2026-12-06.r-10`)
 
 Chris, on r-9: "Can we very slightly soften and brighten the night ambient light some more". By night the room is 0.25
