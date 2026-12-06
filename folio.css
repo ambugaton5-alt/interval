@@ -81,11 +81,13 @@ html[data-folio] .iv .iv-navitem[data-k=nav-fretboard]:not(#cp):not(#cq):not(#cr
 html[data-folio] .iv .iv-navitem[data-k=nav-library]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#4A3331}
 html[data-folio] .iv .iv-navitem[data-k=nav-practice]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#30423A}
 html[data-folio] .iv .iv-navitem[data-k=nav-jam]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#3A3A37}
+html[data-folio] .iv .iv-navitem[data-k=nav-stand]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#3B3530}
 /* by night the cloth is pale linen and its mark is printed dark */
 html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-fretboard]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#C9CFD3}
 html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-library]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#D6C8C0}
 html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-practice]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#C8D2C6}
 html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-jam]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#D4CEC2}
+html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-stand]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#D8D0C2}
 
 /* ------------------------------------------------------------------ lit objects v2: by night a silent card of plain stock is a card under a low
    lamp, not a light of its own, so a sounding one (blocks/19-fw-script.js, lit objects v2, which lights the stock undimmed: #8E887E there

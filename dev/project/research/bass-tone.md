@@ -84,7 +84,13 @@ moves (`targets.json`, `fit.py.txt`); then each was levelled to the old chain on
 | blues | Blues Shuffle, Slow Blues 12/8 | 3:1, tube 0.6, a 4 kHz cabinet | attack +0.9, top -9 |
 | latin | Cumbia | 3:1, a touch of tube | attack +0.7 |
 
-Bass-alone clips (each pair at -20 LUFS, today first) were sent 5 Dec. **Unheard.**
+Checked in the app itself (Chrome, Studio sound, the room, the master bus; `listen_ab.py --solo=bass`, one
+performance in both builds): Funk's attack +2.3, clank +4.6, snap +6.3, box -2.2; Metal's mud -1.5, attack +2.6, clank
++3.7, low-band swing 2.0 to 1.5; the bass 2.4 and 2.8 LUFS lower. The whole band (thirteen Jam tracks) comes out 0.1
+to 0.7 LUFS quieter, the master's peak unchanged.
+
+The listening page (bass alone at -20 LUFS a pair; the band at the app's own levels, today first):
+https://claude.ai/artifact/GBGmCrisv4t4h9JuT15TeP, sent 5 Dec. **Unheard.**
 
 ## Next, in order
 

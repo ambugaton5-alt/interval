@@ -1,7 +1,7 @@
 # Interval: state of the project
 
 Start here. This page says what is true now and where everything else is. Update it at the end of every phase and
-whenever production changes. Last verified: 5 December 2026, release `2026-12-05.trust-2`.
+whenever production changes. Last verified: 5 December 2026, release `2026-12-05.rhythm-s1`.
 
 ## Reading order
 
@@ -24,7 +24,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 
 | Thing | Where | Notes |
 |---|---|---|
-| Release | `2026-12-05.trust-2` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
+| Release | `2026-12-05.rhythm-s1` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
 | Source | `github.com/ambugaton5-alt/interval` (private), branch `main` | The only source (ADR-010). |
 | Production | **https://interval.ambugaton5.workers.dev** | Cloudflare Worker `interval`, static files from the repo root, deployed by Workers Builds on every push to `main`. `.assetsignore` keeps `dev/`, `tools/` and notes off it. |
 | Preview addresses | None work | Cloudflare tries to build every branch and fails (F-026), so there are no previews. If one ever appears, it has its own empty storage and is never "the app". |
@@ -52,7 +52,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | The Folio look, switched on (Settings › Look, or `?folio=on`): papers, type, cloth tabs, night; every card on a neck keeps a live shadow while it moves | Implemented, tested, deployed, **unseen by Chris on a device** | `folio` test; the fast tier's lighting and layout tests also pass with it on (`IV_FOLIO=1`: smoke, glow_lint, depth_lint, press, morph, marker_states, even_light, nav_grammar, first_view, stand, library_tabs). `typo_audit` not run with it on. No frame time from a real GPU. |
 | Practice's clicks and notes on the exact frame of the shared clock (they were 24 ms early) | Implemented, tested, deployed with `rhythm-1`; **not on Chris's phone** | `dev/tests/rhythm.py.txt` (clock_one, lamp_sync). |
 | The rhythm engine behind Settings › Rhythm: pulse chip, metronome, recorded clicks, triplet strums, steadiness, the band's swing curve | Implemented, tested, deployed, **unheard and unseen** | `rhythm`, `groove_test`; off proved unchanged by `band_direct_arrange`. |
-| Rhythm slice 1: the swing curve at the measured fit; the band's drummer playing one real drummer's measured template (29 styles, 105 grooves), behind Settings › Rhythm | Implemented and tested on branch `rhythm-slice-1`, **not released**, **unheard**: 19 blind A/B pairs rendered for Chris | `feel_template`, `feel_map`, `groove_test`, `rhythm`, `budget_bytes`; off proved unchanged by `band_direct_arrange`. ADR-058 to ADR-062. |
+| Rhythm slice 1: the swing curve at the measured fit; the band's drummer playing one real drummer's measured template (27 styles, 95 grooves), each style's default timing from Chris's blind A/B, behind Settings › Rhythm | Implemented, tested, released behind the switch (`2026-12-05.rhythm-s1`); his A/B chose the curve and the defaults; **not heard in the app or on his phone** | `feel_template`, `feel_map`, `groove_test`, `rhythm`, `budget_bytes`; off proved unchanged by `band_direct_arrange`. ADR-058 to ADR-063. |
 | Slice 2's drum-view mock: a printed box grid beside the staff on the real lit paper | Rendered (stills by day and night, a recording), **unseen by Chris** | `dev/design/mocks/drum_view.py.txt`. Nothing in the app changed. |
 | Practice asks only answerable questions on every tuning; hints count from where a string starts; chords by letter (Trust 2 A1) | Implemented, tested, deployed (`2026-12-05.trust-2`, hashes equal 5 Dec); **not tried on a real banjo or uke** | `dev/tests/trust2.py.txt` (sweep of 1,152 contexts) |
 | Bass rigs v1: a rig per style for the bass guitar (split heavy rigs, clean one-band rigs, a fitted graphic EQ each), every bass guitar 2 dB lower in the mix | Implemented and tested on branch `bass-v1`, **not released**, **unheard** (bass-alone and band clips sent 5 Dec) | `dev/tests/bass_rigs.py.txt`; `research/bass-tone.md`; ADR-066, ADR-067; handoff `bass.md`. |

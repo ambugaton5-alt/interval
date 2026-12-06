@@ -176,3 +176,17 @@ in its body, with an edge that wanders a hair and a few percent of mottle (`//@F
 
 Raised surfaces by night take `paper/folio/card-night.webp`: grain of 1.5 to 4 texels and thin fibres, nothing coarser
 than 12 texels. Mottle on a dark, dyed card reads as leather; keep any future night texture's coarse power near 1%.
+
+## Film light (film-1)
+
+A sounding card's light is cast, as on good film, not a haze. Beside a card the paper is lit by the card's own wall: a
+low source as long as the card is round, so the light falls as one over the distance squared from the cut, rises
+over the first device pixel past it, and rakes the tooth (`//@F8`). Bare stock's sheen is weak and broken by its
+tooth; and the night has a toe, so light much fainter than the sheet's own exposure barely registers and a pool ends
+instead of fogging (`//@F9`). The lamp is a halogen's white on tungsten film, not a candle's amber: the neck's lamp
+`1, .52, .2` (linear), the light through a dye `1 .8 .55` by day and `1 .62 .3` by night, the lamp under a plain card by
+night `1 .56 .27` (`//@F10`). The root keeps its red. A lit black card's letter blooms a hair (1.5 px), not a smear.
+With the look on, the lit layer is drawn at the screen's own pixels (up to 3x), so a lit card's edge and label are as
+fine as the print beside it. Measured (tests/folio.py): a sounding cream card casts 3 or more times the paper's light
+6 px past its cut, no more than 1.5 times it 24 px past (it was 3.2), green over red 0.74 or more (it was 0.69).
+

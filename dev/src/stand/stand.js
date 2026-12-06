@@ -14,7 +14,7 @@
   var el = H.el;
   var STYLE = `/*@@CSS@@*/`;
   document.head.appendChild(Object.assign(document.createElement('style'), { id: 'iv-stand', textContent: STYLE }));
-  var KEY = 'interval.stand.v1', CAP = 8, DAY = 864e5, HALF = 10 * DAY;
+  var KEY = 'interval.stand.v1', CAP = 8, DAY = 864e5, HALF = 10 * DAY, HOME = !!(window.IntervalStandHome && window.IntervalStandHome.on);
   var INST = ['guitar', 'bass', 'ukulele', 'banjo'];
   var GENRES = ['blues', 'jazz', 'rock', 'metal', 'funk', 'soul', 'latin', 'folk', 'country', 'pop', 'classical', 'ambient'];
   var PLACE = { fretboard: 'Fretboard', library: 'Library', practice: 'Practice', jam: 'Jam' };
@@ -45,7 +45,8 @@
   function read() {
     var d = {};
     try { d = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { d = {}; }
-    S = { v: 1, pins: Array.isArray(d.pins) ? d.pins.slice(0, CAP) : [], use: d.use || {}, seen: d.seen || {}, lately: Array.isArray(d.lately) ? d.lately : [], card: d.card || null };
+    S = { v: 1, pins: Array.isArray(d.pins) ? d.pins.slice(0, CAP) : [], use: d.use || {}, seen: d.seen || {}, lately: Array.isArray(d.lately) ? d.lately : [], card: d.card || null,
+      week: d.week || {}, note: d.note || null, how: d.how || null };
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: the Stand lasts the visit */ } }
   read();
@@ -137,7 +138,7 @@
       var r = parse(hash);
       if (deep(r)) {
         var h = here();
-        S.lately = [{ href: h.href, title: h.title, sub: h.sub, place: h.place, at: now() }].concat(S.lately.filter(function (x) { return !same(x.href, h.href); })).slice(0, 6);
+        S.lately = [{ href: h.href, title: h.title, sub: h.sub, place: h.place, ctx: h.ctx, at: now() }].concat(S.lately.filter(function (x) { return !same(x.href, h.href); })).slice(0, 6);
         var p = S.pins.find(function (x) { return same(x.href, h.href); });
         p && (p.last = now());
       }
@@ -204,7 +205,7 @@
     var d = document.querySelector('dialog.iv-find'); d && d.open && d.close();
     // a pin that changes the key says so, with an undo: the app's own receipt (one owner per setting, NAVIGATION.md rule 4)
     if (patch) {
-      try { return void I.api.carry({ to: p.href, label: 'Opened ' + p.title + ' from your stand', contextPatch: patch, why: 'a pin keeps the key it was made in' }); }
+      try { return void I.api.carry({ to: p.href, label: (p.id ? 'Opened ' : 'Picked up ') + p.title + ' from your stand', contextPatch: patch, why: p.id ? 'a pin keeps the key it was made in' : 'picked up in the key you left it in' }); }
       catch (e) { try { I.context.set(patch); } catch (e2) { /* the pin still opens, in the key you're in */ } }
     }
     if (location.hash === p.href) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = p.href;
@@ -305,6 +306,7 @@
     drawCard(false);
   }
   function mount() {
+    if (HOME) return true;   // stand home v1: the Stand has its own place, and Find goes back to finding
     var d = document.querySelector('dialog.iv-find'), list = d && d.querySelector('.iv-find-list'), input = d && d.querySelector('input[type=search]');
     if (!list || !input) return false;
     if (!standEl) {
@@ -339,9 +341,144 @@
       mine.map(function (p) { return key(p); }), lately.map(function (p) { return key(p, 'is-lately'); })));
   }
   function strips() { document.querySelectorAll('.iv-stand-slot').forEach(fill); }
-  function refresh() { strips(); draw(); }
 
-  window.IVStand = { version: 1, fill: fill, pin: pin, unpin: unpin, pins: function () { return S.pins.slice(); }, here: here, open: function () { I.find.open(); },
+  // ================================================================ the Stand as home (stand home v1, 5 Dec 2026)
+  // STAND.md, "The Stand as the hub". One sheet leads: what you were playing, with one primary action to pick it up in
+  // the setup you left it in. Then today's set (Practice's three rounds, played in order by Practice itself), the pencil
+  // (a note for next time and how today went), the pins, the tools clipped on, the week, and the fact card. Research
+  // behind the order: plan, play, reflect (self-regulated learning in music practice, McPherson and Zimmerman).
+  var homeHost = null;
+  var dayOf = function (t) { var d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function mins(s) { var m = Math.round((s || 0) / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : ''); }
+  // time at the stand: seconds a day while the app is in front of you and you are playing or touching it (a tap, a key
+  // or sound in the last 90 s), the Stand page itself not counted. Fourteen days are kept. No streak is drawn from it.
+  var act = 0;
+  addEventListener('pointerdown', function () { act = now(); }, true); addEventListener('keydown', function () { act = now(); }, true);
+  if (HOME) setInterval(function () {
+    if (document.hidden) return;
+    var playing = false; try { var c = I.audio && I.audio.current && I.audio.current(); playing = !!(c && c.playing); } catch (e) { playing = false; }
+    if (!playing && (now() - act > 90e3 || parse(location.hash).place === 'stand')) return;
+    read(); var k = dayKey(), keep = {}; S.week[k] = (S.week[k] || 0) + 15;
+    for (var i = 0; i < 14; i++) { var dk = dayOf(now() - i * DAY); if (S.week[dk]) keep[dk] = S.week[dk]; }
+    S.week = keep; save();
+  }, 15e3);
+  function practiceMem() { try { return JSON.parse(localStorage.getItem('interval.practice.v3') || '{}') || {}; } catch (e) { return {}; } }
+  function exName(id) { var x = (H.exercises || []).find(function (e) { return e.id === id; }); return x ? x.title : id; }
+  function lvName(id, lv) { var x = (H.exercises || []).find(function (e) { return e.id === id; }); return x && x.lv && x.lv[lv - 1] ? x.lv[lv - 1] : 'level ' + lv; }
+  function sec(k, title, aside, body) {
+    return el('section', { class: 'iv-sth-sec is-' + k, 'aria-labelledby': 'iv-sth-' + k },
+      el('header', { class: 'iv-sth-sh' }, el('h2', { class: 'iv-h', id: 'iv-sth-' + k }, title), aside || null), body);
+  }
+  function nowSheet() {
+    var c = ctxNow(), L = S.lately[0] || null, d = {};
+    try { d = H.describeContext(c); } catch (e) { d = {}; }
+    if (!L) {
+      return el('div', { class: 'iv-sth-now is-empty' },
+        el('span', { class: 'iv-kicker' }, 'On the stand'),
+        el('h2', { class: 'iv-h' }, 'Nothing on the stand yet'),
+        el('p', { class: 'iv-sth-meta' }, 'Start with today’s set, or open anything in the app: the last thing you play is here next time.'),
+        el('div', { class: 'iv-sth-acts' }, H.button({ k: 'stand-today', label: 'Start today’s set', icon: 'play', kind: 'is-primary', href: '#/practice/today' })));
+    }
+    var ctxLine = L.ctx ? (function () { try { var x = H.describeContext(Object.assign({}, c, L.ctx)); return [x.key, x.instrument, L.ctx.capo ? 'capo ' + L.ctx.capo : ''].filter(Boolean).join(' · '); } catch (e) { return ''; } })() : '';
+    return el('div', { class: 'iv-sth-now' },
+      el('span', { class: 'iv-kicker' }, 'On the stand · where you left off'),
+      el('h2', { class: 'iv-h' }, L.title),
+      el('p', { class: 'iv-sth-meta' }, [PLACE[L.place] || '', L.sub && L.sub !== ctxLine ? L.sub : '', ctxLine, ago(L.at)].filter(Boolean).join(' · ')),
+      el('div', { class: 'iv-sth-acts' },
+        H.button({ k: 'stand-resume', label: 'Pick up where you left off', icon: 'play', kind: 'is-primary', onClick: function () { open(L); } }),
+        H.button({ k: 'stand-today', label: 'Start today’s set', href: '#/practice/today' })));
+  }
+  function setSheet() {
+    var m = practiceMem(), T = m.today && m.today.d === dayKey() ? m.today : null, done = T ? T.q.filter(function (b) { return b.done; }).length : 0, all = T && done === T.q.length;
+    var rows = T ? T.q.map(function (b, i) {
+      var nxt = !b.done && T.q.slice(0, i).every(function (x) { return x.done; });
+      return el('li', { class: b.done ? 'is-done' : nxt ? 'is-next' : '' },
+        el('span', { class: 'iv-sth-n', 'aria-hidden': 'true' }, b.done ? '✓' : String(i + 1)),
+        el('span', null, el('strong', null, exName(b.ex)), el('small', null, lvName(b.ex, b.lv))),
+        el('em', null, b.done ? 'Done' : nxt ? 'Next' : 'Then'));
+    }) : [['1', 'For the neck or the hands', 'What’s due'], ['2', 'For the ears or the time', 'What’s weakest'], ['3', 'Something musical to finish', 'Music']].map(function (r) {
+      return el('li', null, el('span', { class: 'iv-sth-n', 'aria-hidden': 'true' }, r[0]), el('span', null, el('strong', null, r[1]), el('small', null, r[2])), el('em', null, ''));
+    });
+    var go = all ? null : H.button({ k: 'stand-set', label: T ? 'Carry on' : 'Play the set', icon: 'play', kind: 'is-small', href: '#/practice/today' });
+    return sec('set', 'Today’s set', go, el('div', { class: 'iv-sth-sheet' },
+      all ? el('p', { class: 'iv-sth-done' }, 'That’s today. Well played.') : null,
+      el('ol', { class: 'iv-sth-set', 'aria-label': T ? done + ' of ' + T.q.length + ' done' : 'Three short rounds, about ten minutes' }, rows)));
+  }
+  var noteEdit = false;
+  function pencil() {
+    var n = S.note, today = S.how && S.how.d === dayKey() ? S.how.v : '';
+    var body;
+    if (noteEdit) {
+      var ta = el('textarea', { class: 'iv-sth-ta', rows: 3, maxlength: 280, 'aria-label': 'A note for next time', placeholder: 'What to remember next time you pick it up' });
+      ta.value = n ? n.t : '';
+      setTimeout(function () { ta.focus(); }, 0);
+      body = el('div', { class: 'iv-sth-edit' }, ta, el('div', { class: 'iv-sth-acts' },
+        H.button({ k: 'stand-note-save', label: 'Keep it', kind: 'is-primary is-small', onClick: function () { read(); var t = ta.value.trim(); S.note = t ? { t: t, about: S.lately[0] ? S.lately[0].title : '', at: now() } : null; save(); noteEdit = false; homeDraw(); tick('tick'); } }),
+        H.button({ k: 'stand-note-cancel', label: 'Cancel', kind: 'is-quiet is-small', onClick: function () { noteEdit = false; homeDraw(); } })));
+    } else {
+      body = n ? el('div', null, el('span', { class: 'iv-kicker' }, [ago(n.at), n.about ? 'after ' + n.about : ''].filter(Boolean).join(' · ')), el('p', { class: 'iv-sth-pen' }, n.t))
+        : el('p', { class: 'iv-sth-pen is-empty' }, 'A line for next time: what to fix, what went well.');
+    }
+    var how = el('div', { class: 'iv-sth-how', role: 'group', 'aria-label': 'How did today go?' },
+      el('span', null, 'How did today go?'),
+      [['rough', 'Rough'], ['there', 'Getting there'], ['clean', 'Clean']].map(function (o) {
+        return el('button', { type: 'button', class: 'iv-sth-chip', 'aria-pressed': String(today === o[0]), 'data-k': 'stand-how-' + o[0],
+          onclick: function () { read(); S.how = today === o[0] ? null : { d: dayKey(), v: o[0] }; save(); homeDraw(); tick('tick'); } }, o[1]);
+      }));
+    return sec('pencil', 'Pencil', noteEdit ? null : H.button({ k: 'stand-note', label: n ? 'Rewrite' : 'Write a note', kind: 'is-quiet is-small', onClick: function () { noteEdit = true; homeDraw(); } }),
+      el('div', { class: 'iv-sth-sheet' }, body, noteEdit ? null : how));
+  }
+  var homeArrange = false;
+  function pinned() {
+    var L = S.lately[0], canPin = L && !find(L.href) && S.pins.length < CAP;
+    var keys = S.pins.map(function (p) {
+      return el('li', null, key(p), homeArrange ? el('div', { class: 'iv-st-edit' },
+        H.button({ k: 'stand-up:' + p.id, label: 'Earlier', kind: 'is-small', onClick: function () { earlier(p.id); } }),
+        H.button({ k: 'stand-off:' + p.id, label: 'Take down', kind: 'is-small', onClick: function () { unpin(p.id); } })) : null);
+    });
+    var add = canPin ? el('li', null, el('button', { type: 'button', class: 'iv-st-key is-add', 'data-k': 'stand-pin-last', onclick: function () { pin(Object.assign({}, L, { tags: tagsFor(L.href), inst: family((L.ctx || ctxNow()).instrument) })); } },
+      icon('pin'), el('strong', null, 'Pin ' + L.title), el('small', null, 'What you last had open'))) : null;
+    return sec('pins', 'Pinned', S.pins.length ? H.button({ k: 'stand-edit', label: homeArrange ? 'Done' : 'Arrange', kind: 'is-quiet is-small', pressed: homeArrange, onClick: function () { homeArrange = !homeArrange; homeDraw(); } }) : el('small', null, S.pins.length + ' of ' + CAP),
+      el('div', null, S.pins.length || add ? el('ul', { class: 'iv-st-keys iv-sth-pins' }, keys, add) : null,
+        S.pins.length ? null : el('p', { class: 'iv-st-note' }, 'Pin any page from Find (press / or Ctrl K): a pin keeps its key, instrument and level.')));
+  }
+  function clips() {
+    var c = ctxNow(), d = {};
+    try { d = H.describeContext(c); } catch (e) { d = {}; }
+    var R = window.IntervalRhythm, P = R && R.on ? R.pulse : null;
+    var clip = function (k, over, big, small, fn) { return el('button', { type: 'button', class: 'iv-st-key iv-sth-clip', 'data-k': 'stand-clip-' + k, onclick: fn }, el('span', { class: 'iv-kicker' }, over), el('strong', null, big), small ? el('small', null, small) : null); };
+    return sec('clips', 'Clipped on', null, el('div', { class: 'iv-sth-clips' },
+      clip('tuner', 'Tuner', (function () { try { return H.tuningOf(c).name; } catch (e) { return 'Tune up'; } })(), d.instrument || '', function () { window.IntervalTunerOpen && window.IntervalTunerOpen(); }),
+      clip('key', 'Key', d.keyShort || d.key || 'Key', d.instrument || '', function () { try { I.api.openContext(); } catch (e) { /* the key chip still works */ } }),
+      P ? clip('tempo', 'Tempo', P.bpm + ' bpm', P.meter || '', function () { try { R.open(); } catch (e) { /* the chip in the bar still works */ } }) : null));
+  }
+  function week() {
+    var days = [], tot = 0, top = 1, played = 0;
+    for (var i = 6; i >= 0; i--) { var t = now() - i * DAY, s = S.week[dayOf(t)] || 0; days.push({ s: s, d: DAYS[new Date(t).getDay()], today: i === 0 }); tot += s; s > top && (top = s); s >= 60 && played++; }
+    return sec('week', 'This week', el('small', null, tot ? mins(tot) + ' · ' + played + (played === 1 ? ' day' : ' days') : ''),
+      el('div', { class: 'iv-sth-sheet' },
+        el('div', { class: 'iv-sth-bars', role: 'img', 'aria-label': days.map(function (x) { return x.d + ' ' + mins(x.s); }).join(', ') },
+          days.map(function (x) { return el('span', { class: 'iv-sth-bar' + (x.today ? ' is-today' : '') }, el('i', { style: 'height:' + (x.s ? Math.max(8, Math.round(100 * x.s / top)) : 0) + '%' }), el('b', null, x.d.charAt(0))); })),
+        tot ? null : el('p', { class: 'iv-st-note' }, 'Time you spend playing adds up here, a day at a time. No streaks.')));
+  }
+  function homeDraw() {
+    if (!homeHost || !homeHost.isConnected) return;
+    read();
+    var d = new Date(), date = DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + d.toLocaleString(undefined, { month: 'long' });
+    cardHost = el('div', { class: 'iv-st-cardhost', 'aria-live': 'polite' });
+    homeHost.replaceChildren(
+      el('p', { class: 'iv-sth-date' }, date),
+      el('div', { class: 'iv-sth-grid' },
+        el('div', { class: 'iv-sth-col is-b' }, nowSheet(), setSheet(), pencil()),
+        el('div', { class: 'iv-sth-col is-a' }, pinned()),
+        el('div', { class: 'iv-sth-col is-c' }, clips(), week(), el('section', { class: 'iv-sth-sec is-fact', 'aria-label': 'The day’s card' }, cardHost))));
+    drawCard(false);
+  }
+  function home(host) { homeHost = host; homeArrange = false; noteEdit = false; homeDraw(); }
+  function refresh() { strips(); draw(); homeDraw(); }
+
+  window.IVStand = { version: 2, home: home, fill: fill, pin: pin, unpin: unpin, pins: function () { return S.pins.slice(); }, here: here, open: function () { I.find.open(); },
     tagsFor: tagsFor, weight: weight, bump: function (t, by) { read(); bump(t, by); save(); }, rank: function () { return cards().then(rank); }, cards: cards,
     reset: function () { localStorage.removeItem(KEY); read(); current = null; shown = []; refresh(); } };
   strips();

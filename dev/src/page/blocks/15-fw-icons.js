@@ -26,6 +26,7 @@
     practice: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9.86 3h4.28c.46 0 .86.31.97.75l4.34 16.27a.8.8 0 0 1-.77 1H5.32a.8.8 0 0 1-.77-1L8.89 3.75C9 3.31 9.4 3 9.86 3zM11.32 17.33l1.36.34 2.6-10.3-1.36-.34z M6.9 18.2h10.2l.32 1.25H6.58z"/><rect x="12.15" y="9.55" width="3.3" height="2.3" rx=".6" transform="rotate(14.2 13.8 10.7)" style="fill:var(--ico-accent,currentColor)"/></svg>',
     jam: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.6c-1.15 0-7.05-7.9-7.75-12.4C3.66 5.4 7.6 2.6 12 2.6s8.34 2.8 7.75 6.6c-.7 4.5-6.6 12.4-7.75 12.4z" style="fill:var(--ico-accent,currentColor)"/></svg>',
     gear: svg(`<path d="${gear}"/><circle cx="12" cy="12" r="2.6"/>`, 1.6),
+    stand: svg(`<path d="M4.5 5h15l-1.4 8.5H5.9z"/><path d="M12 13.5v6"/><path d="M7.5 21.5l4.5-2.5 4.5 2.5"/>`, 1.7),
     sliders: svg(`<path d="M4 8h8.5M17.5 8H20M4 16h2.5M11.5 16H20"/><circle cx="15" cy="8" r="2.4"/><circle cx="9" cy="16" r="2.4" stroke="none" ${A}/>`),
     search: svg(`<circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2L20 20"/>`),
     // ---- transport
