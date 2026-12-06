@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
-## 6 Dec 2026 · Printed rim v1 and night shadows v3 (Folio, branch `jam-legible`)
+## 6 Dec 2026 · Printed rim v1 and night shadows v3 (Folio, release `2026-12-06.r-9`)
 
 Chris, on r-7/r-8: "Let's aim for realism re: the ring, while keeping it as visually legible as possible ... The shadows
 from the night light look a little sharp and unrealistic. Can we polish and refine the look, maybe by softening the light
