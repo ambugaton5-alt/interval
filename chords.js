@@ -1020,6 +1020,7 @@
 .iv .ivc-read strong{font-weight:600}
 .iv .ivc-read span{font-size:13px;color:var(--c-ink-3,var(--iv-ink-3))}
 .iv .ivc-read a:hover strong{text-decoration:underline;text-underline-offset:3px}
+@media (min-width:1100px){.iv .ivc-fam .ivc-card .fw-chart{width:168px}.iv .ivc-fam .ivc-card .fw-chart-svg{max-width:156px}.iv .ivc-fam .ivc-card{min-width:156px}.iv .ivc-fam .ivc-slot .ivc-card{min-height:250px}}
 @media (max-width:599px){
   .iv .ivc-grid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px 8px}
   .iv .ivc-card .fw-chart{width:100px}

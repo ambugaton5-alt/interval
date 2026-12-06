@@ -80,6 +80,18 @@ named chips and inlays as printed discs, his pick C) are on production, verified
 `8fe6bdf2…`). Tests run: see the CHANGELOG entry (the sound-only tests were not run; nothing here touches sound).
 Further work goes on branch `pc-uke-1` (the old `pc-uke-0` on GitHub is stale: a force push to tidy it was refused).
 
+## C2c. Step 3, the seated screen (6 Dec 2026, released as `2026-12-06.pc-uke-2`)
+
+Chris: 100% Windows scaling. Measured in the page at 3440×1440 (arcmin of cap height at 3 feet): note letters 10,
+degree numbers 7, passing chips 6, fret numbers 8, body text 8. The estimates in C2 were close; they stand corrected
+by these. Approach taken: Chrome's own zoom (200% for him: notes at 20 arcmin, canvases stay sharp because the device
+pixel ratio rises) plus layouts that work in a short, wide window (1720×720 at 200%; also a 1366×768 laptop). Done:
+Jam's controls beside the neck there; chord pages' grips half as large again on a desktop. Seen at 200%: the Neck,
+Chords, Practice › Grip check and the chord page work; Fretboard › Chords' chord box falls just below the fold.
+Next for the PC: a seated pass over every place at 1720×720 (Fretboard › Chords' panel beside the neck, the Library
+and Practice reading measure), then use the ultrawide's width at 100% for a second tool beside the instrument.
+The neck-only enlargement (menus left small) is held back: menus at 8 arcmin can't be read from his seat.
+
 ## C3. Waiting on Chris
 
 - Passing notes: decided, C (released).

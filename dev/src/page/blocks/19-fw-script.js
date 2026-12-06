@@ -420,7 +420,7 @@
       const y = Y0 + rows * FH + 21 + i * 12, x1 = sx(k.a), x2 = sx(k.b), m = (x1 + x2) / 2, gap = k.k === 'same' ? 11 : 9;
       // a tie: two ticks up to the strings, a line between them broken by its word
       const tie = (yy) => 'M' + x1 + ' ' + (yy - 3.5) + 'V' + yy + 'H' + (m - gap) + 'M' + (m + gap) + ' ' + yy + 'H' + x2 + 'V' + (yy - 3.5);
-      o += '<g class="fw-c-link is-' + (k.k === 'same' ? 'same' : 'oct') + '" data-a="' + k.a + '" data-b="' + k.b + '"><title>' + (k.k === 'same' ? 'These two strings sound the same note' : 'These two strings sound the same note an octave apart') + '</title>' +
+      o += '<g class="fw-c-link is-' + (k.k === 'same' ? 'same' : 'oct') + '" data-a="' + k.a + '" data-b="' + k.b + '"><title>' + (k.k === 'same' ? 'The same note' : 'The same note, an octave apart') + '</title>' +
         // same pitch is the marker table's double line (a double ring on the neck); an octave a single one
         '<path d="' + tie(y) + (k.k === 'same' ? 'M' + x1 + ' ' + (y + 1.8) + 'H' + (m - gap) + 'M' + (m + gap) + ' ' + (y + 1.8) + 'H' + x2 : '') + '"/>' +
         '<text x="' + m + '" y="' + (y + 2.4) + '" font-size="6.6" text-anchor="middle">' + (k.k === 'same' ? 'same' : '8ve') + '</text></g>';
@@ -2124,7 +2124,7 @@ void main(){
             }
           } else {
             const p = new Path2D();
-            if (el.tagName === 'circle') p.arc(+el.getAttribute('cx') || 0, +el.getAttribute('cy') || 0, +el.getAttribute('r') || 0, 0, Math.PI * 2);
+            if (el.tagName === 'circle') p.arc(+el.getAttribute('cx') || 0, +el.getAttribute('cy') || 0, parseFloat(cs.r) || +el.getAttribute('r'), 0, 7); // fret markers v3: a stylesheet may size it (7 > 2 pi: a full turn)
             else if (el.tagName === 'line') { p.moveTo(+el.getAttribute('x1') || 0, +el.getAttribute('y1') || 0); p.lineTo(+el.getAttribute('x2') || 0, +el.getAttribute('y2') || 0); }
             else {
               const X = +el.getAttribute('x') || 0, Y = +el.getAttribute('y') || 0, w = +el.getAttribute('width') || 0, h = +el.getAttribute('height') || 0;
@@ -2298,7 +2298,7 @@ void main(){
       for (const g of svg.querySelectorAll('g.fw-visit')) {
         const c = g.querySelector('.fw-visit-disc'); if (!c) continue;
         const m = this.xf(c); const r0 = +c.getAttribute('r') || 0; if (!m || !(r0 > 0)) continue;
-        const x = m.e, y = m.f, path = new Path2D(); path.arc(0, 0, r0, 0, Math.PI * 2);
+        const x = m.e, y = m.f, path = new Path2D(); path.arc(0, 0, r0, 0, 7);
         marks.push({ id: 'visit:' + Math.round(x) + ',' + Math.round(y), el: g, x, y, M: r0 * Math.hypot(m.a, m.b), type: 1, tone: 'note', fill: parseColor(getComputedStyle(c).fill), sounding: g.dataset.lit !== '0' && !g.classList.contains('is-leaving'), chord: false, path, m, pad: 0, rel: 0.16 });
       }
       for (const el of (this.printsLines ? [] : svg.querySelectorAll('line.udf-string, line.udf-fret, line.udf-nut'))) {
@@ -2533,7 +2533,7 @@ void main(){
           near: c.classList.contains('is-near'), on: c.classList.contains('is-on'), role });
       }
       const hub = this.svg.querySelector('.iv-coc-hub');
-      if (hub) { const m = this.xf(hub); if (m) { const p = new Path2D(); p.arc(+hub.getAttribute('cx'), +hub.getAttribute('cy'), +hub.getAttribute('r'), 0, Math.PI * 2); cards.push({ path: p, m }); } }
+      if (hub) { const m = this.xf(hub); if (m) { const p = new Path2D(); p.arc(+hub.getAttribute('cx'), +hub.getAttribute('cy'), +hub.getAttribute('r'), 0, 7); cards.push({ path: p, m }); } }
       return { marks, lines: [], cards, sig: marks.filter((k) => k.near).map((k) => k.id + k.role).join(',') };
     }
     tick(now) {

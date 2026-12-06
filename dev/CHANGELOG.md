@@ -2,20 +2,37 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
-## 6 Dec 2026 · Fret markers v2 and card stock v2 (Folio, release `2026-12-06.r-12`)
+## 6 Dec 2026 · Fret markers v3 and card stock v2 (Folio, release `2026-12-06.r-12`)
 
 Chris, by night at the top of the neck: "The marker material looks lower quality as it receeds into the light falloff.
 The new fret markers don't look anything like realistic ink, and read too much like a note marker now."
-- **Fret markers v2** (`folio.css`). pc-uke-2 made the neck's inlays broad discs (his pick C); Folio's fret markers v1
-  printed every inlay at full density in the strings' ink, so a broad disc became a grey card. A broad inlay is now a
-  light tint of the strings' ink (16 % by day, 11 % by night, a step over Fieldwork's 7.5 and 3.5 % so the print reads as
-  ink), printed by the lit layer; the ink film's wandering edge (F7) starts above a third of full cover, so a tint is an
-  even film with only the body's mottle instead of a speckled stain. Start pegs and side dots keep their rules.
+- **Fret markers v3** (`folio.css`). pc-uke-2 made the neck's inlays broad discs (his pick C); Folio's fret markers v1
+  printed every inlay at full density in the strings' ink, so a broad disc became a grey card, and a light tint (v2, never
+  released) read as a stain. Chris: "I'd like them smaller and the same ink as the lines". On a Folio neck an inlay is the
+  strings' ink at full density, printed by the lit layer as the grid is, at its size before pc-uke-2 (5 units; CSS `r`).
+  The lit layer's ink print reads a circle's styled radius (page: `cs.r`; three full-circle arcs end at 7 rather than
+  2 pi, the same circle, to pay for it: the page is 9 bytes under main). The ink film's wandering edge (F7) starts above a
+  third of full cover. Start pegs and side dots keep their rules.
 - **Card stock v2** (`folio-lit.js` card pass). The night lamp is low (night shadows v3), so a card's tooth raked into
   grain on the far cards; card stock is coated and smoother than the sheet: by night its tooth is 0.18 deep (was 0.5).
-- Proof: `folio`, `edge_aa`, `smoke`, `budget_bytes`, `cascade_gate`, `tokens_gate`; `marker_states`, `even_light` with
-  Folio on. The page is unchanged (Folio's own files only).
+- Proof, on the build merged with pc-uke-2 and seated-1: `folio`, `edge_aa`, `smoke`, `budget_bytes`, `cascade_gate`,
+  `seated`; `marker_states`, `even_light` with Folio on; `lit_same` against main at 8a0f5ff, every hash equal.
 
+## 6 Dec 2026 · PC and ukulele pass, step 3: the seated screen (release `2026-12-06.pc-uke-2`)
+
+Chris: 34-inch 3440×1440 at 100% Windows scaling, about 3 feet away, seated. Measured in the page at that size
+(arcmin of cap height at his distance): note letters 10, degree numbers 7, passing chips 6, fret numbers 8, body text
+8; legibility guidance asks 16 to 18 at least and 20 to 22 for comfort. Chrome's zoom at 200% brings the note letters
+to 20 and keeps every canvas sharp (it raises the device pixel ratio), and the window becomes 1720×720.
+- **Jam in a short, wide window** (`58-iv-jam-v2.css`, from 1100 px wide and up to 860 px tall: a 1366×768 laptop or
+  a zoomed ultrawide): the reading and controls stand in a column beside the neck, so the whole neck sits above the
+  transport (it was below the fold).
+- **A chord's page draws its grips half as large again on a desktop** (`chords.js` styles): read from the seat.
+- Paid for inside the budget: two Jam rules that did nothing at that size went, raw comments in `chords.js` and
+  `play.js` were shortened, and after merging r-11 the chips' three no-op properties and the chart ties' titles were
+  trimmed (Fretboard first load under its 2,117,000 ceiling).
+- Proof: new `seated` (fast tier): fails on `pc-uke-1` on all three checks, passes here; `jamhead`, `desktop`,
+  `first_view`, `smoke`, `uke_doubles`, `reading_tools`, `library_tabs`, the gates and `budget_bytes` pass.
 ## 6 Dec 2026 · Bulb v2: the frosted bulb warms its neighbours (Folio, release `2026-12-06.r-11`)
 
 Photoreal plan step 2, "Light reaching neighbours". The lamp under a sounding card hangs as high as the card is lifted
