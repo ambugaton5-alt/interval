@@ -14277,6 +14277,16 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       return t.dur || t.bars.map(() => 1);
     },
     // the band's bars: Roman tokens, one per bar ("ii7,V7" for two chords in a bar)
+    // trust 2 A2 (ADR-068): what Jam would play now, as the band's spec; the band resolves it the way it plays it
+    // (IntervalBand.jamChart), so Practice's "What Jam is playing" is Jam's song, not Jam's saved form
+    chartSpec() {
+      let t = this.api.context.get();
+      if (this.songMode()) {
+        let s = this.song();
+        return { song: s, tonic: t.tonic, scale: t.scale, tempo: t.tempo, meter: t.meter, title: s.title };
+      }
+      return this.hasBand() ? { tonic: t.tonic, scale: t.scale, tempo: t.tempo, meter: t.meter, bars: this.bandBars().bars, title: this.form().name } : null;
+    },
     bandBars() {
       let t = this.form(),
         e = t.full || t.bars.map((r) => window.IntervalBand.rnToken(r)),
@@ -14526,6 +14536,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
             loop: this.repeat() === "section",
             loopSong: this.repeat() === "song",
             countIn: this.st.countIn,
+            source: "jam",
           })
           .then(
             (ok) => {
@@ -14576,6 +14587,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
             bars: s.bars,
             countIn: this.st.countIn,
             title: o.name,
+            source: "jam",
           })
           .then(
             (ok) => {
@@ -15292,6 +15304,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       );
     },
     render() {
+      window.IntervalBand?.jamFrom?.(() => this.chartSpec());
       let { api: t } = this,
         e = t.context.get(),
         c = this.hasBand();
@@ -17668,7 +17681,8 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
 /* one source tree v1 (29 Nov 2026): the readings arrive composed. dev/content/tools/compose.py --ship builds
    content.json from the layers in dev/content/layers (inline, pass135, lib3, slide rule, lenses, first-steps,
    content136); it replaces seven fetches in a row, each revalidated, with one fetch the browser may cache, because
-   the URL carries the file's hash. ivOverlay, ivChecks and ivPass135 stay below for tools that still use them. */
+   the URL carries the file's hash. The browser's copies of compose's layering (ivOverlay, ivChecks, ivPass135) were
+   deleted in trust 2 (5 Dec 2026, ADR-056): nothing called them; compose.py is the one that layers. */
 async function Fl() {
   try {
     let r = await fetch("content.json?v=@@HASH:content.json@@");
@@ -17882,97 +17896,6 @@ function ivLensPaths(api, head) {
   slot.tagName === "UL" && fill(slot);
   ivLens(() => sec.removeAttribute("aria-busy"), () => sec.removeAttribute("aria-busy"));
   return sec;
-}
-function ivOverlay(c, p) {
-  const by = new Map(c.readings.map((r) => [r.id, r])),
-    order = c.readings.map((r) => r.id);
-  for (const r of p.readings || []) {
-    const o = by.get(r.id);
-    if (o) for (const k of ["kind", "topic", "instrument", "slug"]) if (!(k in r) && k in o) r[k] = o[k];
-    by.set(r.id, r);
-    order.includes(r.id) || order.push(r.id);
-  }
-  for (const x of p.patches || []) {
-    const r = by.get(x.reading);
-    if (!r) continue;
-    if (x.blocks) {
-      let i = r.blocks.length;
-      if (x.section) {
-        const h = r.blocks.findIndex((b) => b.t === "h2" && b.id === x.section);
-        if (h >= 0) {
-          if (x.at === "lead") {
-            i = h + 1;
-            while (i < r.blocks.length && r.blocks[i].t === "p") i++;
-          } else {
-            const j = r.blocks.findIndex((b, k) => k > h && b.t === "h2");
-            i = j < 0 ? r.blocks.length : j;
-          }
-        }
-      }
-      r.blocks.splice(i, 0, ...x.blocks);
-    }
-    if (x.related) r.related = [...new Set([...(x.relatedFirst ? x.related : []), ...(r.related || []), ...x.related])];
-    if (x.keywords) r.keywords = [...new Set([...(r.keywords || []), ...x.keywords])];
-    if (x.asks) r.asks = [...(r.asks || []), ...x.asks];
-    if (x.tools) r.tools = x.tools;
-  }
-  c.readings = order.map((id) => by.get(id));
-  for (const [k, v] of Object.entries(p.examples || {})) c.examples[k] = v;
-  for (const col of p.collections || []) {
-    const o = c.collections.find((x) => x.id === col.id);
-    if (!o) {
-      c.collections.push(col);
-      continue;
-    }
-    if (col.items) o.items = col.items;
-    for (const a of col.add || []) {
-      if (o.items.includes(a.id)) continue;
-      const at = a.after ? o.items.indexOf(a.after) + 1 : 0;
-      o.items.splice(at > 0 ? at : o.items.length, 0, a.id);
-    }
-  }
-  window.__ivLib3 = { readings: (p.readings || []).length, patches: (p.patches || []).length };
-  return c;
-}
-function ivChecks(c) {
-  for (const r of c.readings)
-    r.blocks = r.blocks.map((b) => {
-      if (b.t !== "p") return b;
-      const m = /^\s*<em>(?:Check|Answer)[^<]*<\/em>\s*/.exec(b.html || "");
-      if (!m) return b;
-      let h = b.html.slice(m[0].length);
-      h = /^[a-z]/.test(h) ? h[0].toUpperCase() + h.slice(1) : h;
-      return { t: "check", html: h };
-    });
-  return c;
-}
-function ivPass135(c, p) {
-  const K = new Set(["p", "h2", "h3", "table", "figure", "img", "quote", "ul", "ol", "missing", "note"]),
-    keep = ["kind", "topic", "instrument", "slug"],
-    old = new Map(c.readings.map((r) => [r.id, r]));
-  for (const r of p.readings) {
-    const o = old.get(r.id);
-    if (!o) continue;
-    for (const k of keep) if (k in o) r[k] = o[k];
-    const x = (o.blocks || []).filter((b) => !K.has(b.t));
-    if (x.length) {
-      let i = r.blocks.findIndex((b) => b.t === "h2");
-      i = i < 0 ? 0 : i + 1;
-      while (i < r.blocks.length && r.blocks[i].t !== "p") i++;
-      r.blocks.splice(Math.min(i + 1, r.blocks.length), 0, ...x);
-    }
-  }
-  const nw = new Map(p.readings.map((r) => [r.id, r]));
-  c.readings = c.readings.map((r) => nw.get(r.id) || r).concat(p.readings.filter((r) => !old.has(r.id)));
-  const ex =
-    c.examples && typeof c.examples === "object" && !Array.isArray(c.examples)
-      ? c.examples
-      : Object.values(c).find(
-          (v) => v && typeof v === "object" && !Array.isArray(v) && Object.values(v).some((x) => x && x.variants),
-        );
-  if (ex) for (const [k, v] of Object.entries(p.examples || {})) if (!(k in ex)) ex[k] = v;
-  window.__ivPass135 = { readings: p.readings.length, examples: Object.keys(p.examples || {}).length };
-  return c;
 }
 /* index tabs v1 (1 Dec 2026; NAVIGATION.md rule 2a): the tabs of the Library and of Practice are index tabs cut into
    the top edge of the page, not pills in the header. The same radio group as a segmented control (roles, roving

@@ -11,7 +11,7 @@ whenever production changes. Last verified: 5 December 2026, release `2026-12-05
    `phase-3.md` (the work in hand), `phase-1.md` (three steps waiting on Chris's phone), `trust.md` (wrong notes
    and lost work from the 4 December product audit: released as `2026-12-04.trust-1`) and `folio.md` (the interface
    overhaul, in preview behind a switch: released as `2026-12-05.folio-1`, waiting on Chris's eyes and devices), and `rhythm.md` (the rhythm engine: one clock for everyone, the rest behind Settings › Rhythm,
-   released as `2026-12-05.rhythm-1`, unheard; slice 1, measured feel, released behind the switch as `2026-12-05.rhythm-s1`; slice 3 on branch `rhythm-slice-3`). `trust-2.md`: Trust 2's A1 (Practice tells the truth) released as `2026-12-05.trust-2`; A2 next.
+   released as `2026-12-05.rhythm-1`, unheard; slice 1, measured feel, released behind the switch as `2026-12-05.rhythm-s1`; slice 3 on branch `rhythm-slice-3`). `trust-2.md` is the work in hand: Trust 2's A1 (Practice tells the truth) and A2 (one chart) released; A3 next.
 
 4. **`DECISIONS.md`**: what has been decided since the move to git, and why.
 5. **`../README.md`**: how the build is made, the rules for changing it, the standing design decisions.
@@ -57,6 +57,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | Practice asks only answerable questions on every tuning; hints count from where a string starts; chords by letter (Trust 2 A1) | Implemented, tested, deployed (`2026-12-05.trust-2`, hashes equal 5 Dec); **not tried on a real banjo or uke** | `dev/tests/trust2.py.txt` (sweep of 1,152 contexts) |
 | Rhythm slice 3: comping in the drummer's pocket (GuitarSet), the hats' loudness on its own dial, candidates for Funk, Boom Bap and Bossa, the partner's jazz swing on the curve | Implemented and tested on branch `rhythm-slice-3`, behind the switch, **not released**, **unheard**: 22 blind pairs sent 5 Dec (https://claude.ai/artifact/PVcQSK9UuEPq2GW1kpKHqy) | `comp_template`, `feel_map`; ADR-064, ADR-065; handoff `rhythm.md` A4. |
 | Bass rigs v1: a rig per style for the bass guitar, every bass guitar 2 dB lower in the mix | Implemented and tested on branch `bass-v1`, **not released**, **unheard**: clips sent 5 Dec (https://claude.ai/artifact/GBGmCrisv4t4h9JuT15TeP) | `bass_rigs`; ADR-066, ADR-067; `research/bass-tone.md`; handoff `bass.md` (on the branch). |
+| One chart: previews in their own metre and mode; Call and answer reads Jam's chart and counts the band's bar; Stop wins; failed recordings retried (Trust 2 A2) | Implemented and tested (`2026-12-05.chart-1`); **not heard by Chris** | `dev/tests/chart1.py.txt` |
 | Offline use, install to home screen | **Absent** | No service worker, no manifest, in the page or on the host. Phase 2. |
 | Microphone (tuner) at the new address | **Unverified** | Needs a real phone. |
 | Jam's drums at the new address | **Unverified** | Files are present and hash-checked; nobody has listened. |

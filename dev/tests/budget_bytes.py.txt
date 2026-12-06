@@ -121,7 +121,10 @@ CEILING = 1_850_000   # 30 Nov 2026: lab.js and sliderule.js on demand (Library 
 # release rhythm-s1, merged onto stand home v1 and film-1 (5 Dec 2026): measured Fretboard 2,113,191, Library 1,883,443,
 # Jam 1,849,616. Main's ceilings (2.113, 1.883, 1.850 MB) had no slice 1 in them; ADR-062's raise comes with it: 2.114,
 # 1.884, 1.850 MB.
-CEILINGS = {"#/fretboard": 2_114_000, "#/library": 1_884_000, "#/jam": 1_850_000}
+# trust 2 A2, merged onto release rhythm-s1 (5 Dec 2026): the one chart cost the page about 1 KB; deleting the browser's
+# dead copies of compose's layering (ivOverlay, ivChecks, ivPass135) paid it back with 1.7 KB over. Each ceiling comes
+# down 1 KB from ADR-062's (they only move down from here: the roadmap's C4).
+CEILINGS = {"#/fretboard": 2_113_000, "#/library": 1_883_000, "#/jam": 1_849_000}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)
