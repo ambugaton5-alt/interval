@@ -147,6 +147,23 @@ Chris adopted the plan that answers them (5 Dec: "Yes please"); it is "Trust 2 a
 | F-076 | Source: 69 page blocks, several of them patch layers on others (`26-iv-fixes`, `39-iv-demo-fixes`, `40`/`41-iv-audit-polish`, `42`/`43-iv-lens-legible`, `28-fw-ui1-bleed`, `58-iv-jam-v2`, `59-iv-practice-v2`, `62-iv-neck-v5`); `16-module.js` is 669 KB. | **C4.** |
 | F-077 | Found building A2: the shell's scale list (`Nn`, `blocks/16-module.js`) has no Phrygian dominant, so Jam's context, the Fretboard and the partner's key name show Karsilama, the rumba and the other Phrygian-dominant tunes as Phrygian (`scaleOf`, the partner's `SCALE_FROM_MODE`). The band now plays them in their own mode (previews and the partner). | **C1** (the theory core adds the scale everywhere at once). |
 
+### Found by the Music Stand design review of 5 December 2026
+
+"Interval · Music Stand · Design review" (5 Dec 2026, on stand home v1 at `0a86837`; the PDF is
+`audit/music-stand-audit-2026-12-05.pdf`). Each code finding was read again in `dev/src/stand/stand.js` and
+`practice.js` on `main` at `856bb68` and holds. F-077 is taken on the `chart-1` branch (A2). The plan that answers them
+is Part B below; the design is STAND.md, "The Stand you can play from"; ADR-069.
+
+| ID | Finding | Disposition |
+|---|---|---|
+| F-078 | Where you left off is whatever page stayed open 2.5 s: reading an article for five seconds replaces the round you were playing, and Jam and the Fretboard never count (`visit`, `deep` in `stand.js`). | **Part B, B1** (history apart from checkpoints). |
+| F-079 | A round reopened from the Stand loses its set: `cleanHref` drops `today`, and `todayDone` counts only with it, so finishing it does not tick Today. | **B1.** |
+| F-080 | With the Stand as home, the empty Pinned says "Pin any page from Find", whose Stand panel is gone; the strips' Stand key still opens Find. There is no Pin on the pages themselves. | **B1.** |
+| F-081 | The set's labels claim more than the plan knows: "What's weakest" is mostly days since it was played (`need`: age capped at 9, plus 4 × the miss rate, or 2 with no score), the musical round alternates by date, and the plan is written when first looked at. | **B3.** |
+| F-082 | A half-written note is lost when the home redraws (a pin, another tab): the editor reloads the saved text. | **B1** (drafts), **B4** (the cue moves to the end of a round). |
+| F-083 | This week reads as time played; it is foreground time with sound or a touch in the last 90 s, in 15 s steps. | **B5** (labelled as what it is, on the date line). |
+| F-084 | The home has three starts (Pick up where you left off, Start today's set, Play the set: the last two go to the same place), asks for a judgment (the ratings, the blank note) before any music, and gives every surface the same raised weight; the lead line repeats place, level, key and date before the action. | **B2, B4, B5.** |
+
 ### Opportunities
 
 | ID | Opportunity | Disposition |
@@ -314,7 +331,7 @@ Its order, for when it is adopted: trust and the ledger (the trust slice above i
 
 Chris, 4 Dec: "implement the interface overhaul cohesively and seamlessly app-wide". Of the proposal above, this is the
 "relit paper surface", taken first at his word and scoped by two answers he gave when asked: look and feel only
-(decision 2, the Stand as home, is still open), and live behind a switch. Canon `dev/design/FOLIO.md`; ADR-039 to
+(decision 2, the Stand as home, is still open; Part B's B6 is where it is decided), and live behind a switch. Canon `dev/design/FOLIO.md`; ADR-039 to
 ADR-043; handoff `handoffs/folio.md`.
 
 - **Released (folio v1):** the switch (Settings › Look, off by default); live shadows for every card on every neck;
@@ -404,11 +421,19 @@ driven: the export of a non-4/4 chart. Known limit: "What Jam is playing" needs 
 smaller); the first-load ceilings came down 1 KB (C4 begun). Human check left: Seven-Eight Prog with the partner, by
 ear.
 
-**Part B, one Stand pilot (1 to 2 sessions, after A2 and A3).** A saved passage is an immutable snapshot (the A2
-chart, instrument, tuning, capo, key, loop, tempo, private cue); the working session is a separate resume point; pins
-and backups move by store format 2. Each drill says whether it resumes (F-065). Acceptance, the audit's: save
-D–A–Bm–G, loop bars 3–4 at 100 with a cue, rehearse at 84, leave, reopen: resume is bars 3–4 at 84, the pin still opens
-at 100, a second arrangement in the same key is kept. Then decide "the Stand as home" with a working pin in hand.
+**Part B, the Stand you can play from (5 to 7 sessions, after A3; Jam's checkpoint needs A2).** It replaces the one-pin
+pilot and absorbs it (a pin is a fixed copy, the working state is the checkpoint). Design: STAND.md, "The Stand you
+can play from"; ADR-069; the review's findings F-078 to F-084. Lean by rule: each step removes as much from the home
+page as it adds, and nothing is added without a job a player can name.
+
+| Step | What | Acceptance |
+|---|---|---|
+| B1 Three records (2) | History (dwell; tags and recents only), checkpoints (made by doing; owned by each room: `checkpoint()`, `restore(cp)` on Practice, Jam, the Fretboard, the Library) and pins (fixed copies, eight) kept apart in `IntervalStore` (store format 2, with A3). Practice's checkpoint keeps the set's id, date and round (F-079). Pin keys in each room's head; the empty state and the strips point to them (F-080). Drafts kept per activity (F-082). Records from stand v1 with only an address say **Open again**. | `stand_trust`: the review's RETURN (round, five seconds of reading, the tuner, reload: the round, its set and cue survive; Resume is silent; real Jam playback as a second case) and CONTROL (pin at 90, practise at 72: Resume 72, pin 90; ninth pin, Undo) scenarios; the old pilot's D–A–Bm–G loop; two tabs and a restore lose nothing. |
+| B2 The lead sheet (1) | Room and "where you left off"; the title; one playable instruction from the room; the setup line (tuning, key, tempo: the old Clipped on); your cue; **Resume** (the only filled button) and **Hear it** (in place, then silence); the incipit. The duplicate set buttons go. | One filled button on the page; Resume silent; Hear it sounds and stops; the instruction is the room's own words. |
+| B3 An honest set (1) | Practice: `todayPreview()` (no write) and a commit on Start (rows, levels, revision); each row named by exercise and target, with its real reason; **Change** offers another of the same kind; progress follows round ids through a change. | The reasons match `need` and the records; looking does not write; a changed row keeps the others' ticks. |
+| B4 The cue after a round (1) | One skippable line after a round or a looped passage; it becomes that activity's cue on the lead. The Pencil section and the three ratings leave the home. | The cue written today is the one shown next time; Skip leaves nothing; no prompt before music. |
+| B5 The look, the week, the card (1–2) | One raised sheet, hairline rules, colour only in the Stand (red action and numerals, pencil cues); the week as a labelled estimate on the date line (F-083); the card filtered by instrument, tuning and sound, with Hear it and Hide; the access targets of STAND.md. | `stand_home`, `depth_lint`, `glow_lint`, `tokens_gate`, `desktop`; 320 px and 200 % text; TalkBack and keyboard walks recorded. |
+| B6 Chris decides (decision 2) | With B1 to B5 live behind the switch, Chris plays from it for a few days and says whether the Stand becomes home (the switch's default). | Zero lost pins, drafts, cues or set links in the scripted scenarios first; then Chris's checks in STAND.md (time to the first meant sound, Resume's accuracy, the set's reasons, the next-day cue). |
 
 **Part C, the quality path.** Consolidate before polishing; measure before optimising; every track ends in a gate a
 later session cannot quietly undo. C1 to C4 run in order; C5 to C10 interleave once C1 and C2 are in.

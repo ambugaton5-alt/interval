@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<!-- Interval · the Stand you can play from (stand home v2), a static mock for STAND.md and ADR-069, 5 Dec 2026.
+     Not the app: the app's fonts (fonts/folio-*) and tokens (--iv-accent, --iv-b) with sample content. Open it from the
+     repository so the fonts resolve. Left: the home on a phone. Right: the line that follows a round. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interval · Stand v2 mock</title>
+<style>
+@font-face { font-family: "Newsreader"; src: url(../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2) format("woff2"); font-weight: 200 800; }
+@font-face { font-family: "Newsreader"; src: url(../../../fonts/folio-newsreader-italic-5dfcd10d24.woff2) format("woff2"); font-weight: 200 800; font-style: italic; }
+@font-face { font-family: "Instrument Sans"; src: url(../../../fonts/folio-instrument-normal-2ee17598a9.woff2) format("woff2"); font-weight: 400 700; }
+:root {
+  --surround: #eae9e5; --page: #f6f4ee; --sheet: #fdfbf6; --ink: #24221e; --ink-2: #59524a; --ink-3: #8a8378;
+  --rule: #d9d5cb; --accent: #c2402a; --pencil: #2d5c8f;
+  --serif: "Newsreader", Georgia, serif; --sans: "Instrument Sans", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surround); color: var(--ink); font: 15px/1.4 var(--sans); -webkit-font-smoothing: antialiased; }
+.frames { display: flex; gap: 40px; padding: 32px; align-items: flex-start; flex-wrap: wrap; }
+.cap { font: 12px/1.4 var(--sans); color: var(--ink-3); margin: 10px 4px 0; max-width: 390px; }
+.phone { width: 390px; background: var(--page); border-radius: 28px; overflow: hidden; box-shadow: 0 1px 0 #fff inset, 0 18px 40px -18px rgba(40, 34, 24, .35); }
+.bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 10px; border-bottom: 1px solid var(--rule); }
+.mark { font: 600 21px/1 var(--serif); letter-spacing: -.01em; }
+.bar nav { display: flex; gap: 16px; font-size: 13px; color: var(--ink-2); }
+main { padding: 14px 16px 20px; }
+.date { font-size: 12.5px; color: var(--ink-2); margin: 2px 2px 12px; }
+.date b { font-weight: 600; color: var(--ink); }
+.date span { border-bottom: 1px dotted var(--ink-3); }
+/* the one sheet: the only raised paper, the app's one light from the upper left */
+.lead { background: var(--sheet); border-radius: 6px; padding: 16px 16px 14px; box-shadow: 0 0 0 1px rgba(60, 50, 35, .06), 1px 2px 0 rgba(60, 50, 35, .05), 3px 8px 18px -8px rgba(60, 50, 35, .28); }
+.kick { font: 600 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.kick i { font-style: normal; color: var(--ink-3); }
+.lead h1 { font: 560 32px/1.05 var(--serif); letter-spacing: -.015em; margin: 8px 0 6px; }
+.instr { font-size: 15.5px; margin: 0 0 10px; }
+.setup { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+.setup button { font: 500 13px/1 var(--sans); color: var(--ink-2); background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: 8px 11px; min-height: 34px; }
+.setup button b { color: var(--ink); font-weight: 600; }
+.cue { font: italic 400 16px/1.35 var(--serif); color: var(--pencil); margin: 0 0 14px; padding-left: 10px; border-left: 2px solid color-mix(in srgb, var(--pencil) 35%, transparent); }
+.acts { display: flex; gap: 10px; }
+.btn { font: 600 15px/1 var(--sans); border-radius: 8px; min-height: 46px; padding: 0 18px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); }
+.btn.fill { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 1px 0 rgba(0, 0, 0, .18); flex: 1; justify-content: center; }
+.btn svg { width: 16px; height: 16px; }
+/* the incipit: the music itself, printed small */
+.incipit { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.incipit div { padding: 0 8px 0 0; }
+.incipit div + div { border-left: 1px solid var(--ink); padding: 0 0 0 8px; }
+.incipit small { display: block; font: 600 10.5px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 7px; }
+.ticks { display: grid; grid-template-columns: repeat(4, 1fr); height: 18px; }
+.ticks i { border-left: 1px solid var(--ink-2); position: relative; }
+.ticks i::after { content: ""; position: absolute; left: -3.5px; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+.ticks.you i::after { background: transparent; border: 1.25px solid var(--ink); }
+section { margin-top: 22px; }
+section header { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--ink); padding-bottom: 6px; }
+section h2 { font: 560 20px/1 var(--serif); margin: 0; }
+.quiet { font: 600 13px/1 var(--sans); color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: 8px; padding: 0 12px; min-height: 36px; }
+ol { list-style: none; margin: 0; padding: 0; }
+ol li { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 4px; padding: 11px 0; border-bottom: 1px solid var(--rule); min-height: 56px; }
+ol .n { font: italic 400 20px/1 var(--serif); color: var(--accent); }
+ol strong { display: block; font-weight: 600; font-size: 15px; }
+ol small { display: block; color: var(--ink-2); font-size: 13px; }
+ol small em { font-style: normal; color: var(--ink-3); }
+ol .chg { font-size: 12.5px; color: var(--ink-2); background: none; border: 0; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; min-height: 44px; padding: 0 4px; }
+.pins { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.pin { border: 1px solid var(--rule); border-radius: 8px; padding: 10px 11px; min-height: 64px; }
+.pin small { display: block; font: 600 10.5px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.pin strong { display: block; font: 560 16px/1.15 var(--serif); margin: 5px 0 2px; }
+.pin span { font-size: 12.5px; color: var(--ink-2); }
+.card { margin-top: 10px; padding: 2px 0 0; }
+.card .head { display: flex; justify-content: space-between; font: 600 10.5px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.card p { font: 400 16px/1.45 var(--serif); margin: 10px 0 10px; }
+.card .acts .btn { min-height: 40px; font-size: 14px; }
+.card .why { font-size: 12.5px; color: var(--ink-3); margin: 0 0 10px; }
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--rule); background: var(--page); }
+.tabs span { font-size: 12px; text-align: center; padding: 12px 0 16px; color: var(--ink-2); }
+.tabs span.on { color: var(--accent); font-weight: 600; }
+/* the line after a round */
+.after { padding: 18px 16px; }
+.done { background: var(--sheet); border-radius: 6px; padding: 18px 16px; box-shadow: 0 0 0 1px rgba(60, 50, 35, .06), 1px 2px 0 rgba(60, 50, 35, .05), 3px 8px 18px -8px rgba(60, 50, 35, .28); }
+.done h1 { font: 560 26px/1.1 var(--serif); margin: 8px 0 4px; }
+.done .score { color: var(--ink-2); margin: 0 0 16px; }
+.done label { display: block; font: 560 18px/1.2 var(--serif); margin-bottom: 8px; }
+.field { font: italic 400 16px/1.4 var(--serif); color: var(--pencil); border: 0; border-bottom: 1.5px solid var(--pencil); padding: 8px 2px; width: 100%; background: transparent; margin-bottom: 14px; }
+.hint { font-size: 12.5px; color: var(--ink-3); margin: -6px 0 14px; }
+.next { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 14px; }
+.next b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="frames">
+  <div>
+    <div class="phone">
+      <div class="bar"><span class="mark">Interval</span><nav><span>Tune</span><span>Find</span><span>Settings</span></nav></div>
+      <main>
+        <p class="date"><b>Saturday 5 December</b> · <span>about 40 min on 3 days this week</span></p>
+        <div class="lead">
+          <div class="kick">Practice <i>· where you left off</i></div>
+          <h1>Call and answer</h1>
+          <p class="instr">Listen for four beats, then answer over the next four.</p>
+          <div class="setup"><button><b>Guitar</b> · Standard</button><button><b>E minor</b></button><button><b>90</b> bpm</button></div>
+          <p class="cue">Leave a little space before you answer.</p>
+          <div class="acts">
+            <button class="btn fill">Resume</button>
+            <button class="btn"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z"/><path d="M11.5 5.2a4 4 0 0 1 0 5.6" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>Hear it</button>
+          </div>
+          <div class="incipit" aria-hidden="true">
+            <div><small>It plays</small><div class="ticks"><i></i><i></i><i></i><i></i></div></div>
+            <div><small>You answer</small><div class="ticks you"><i></i><i></i><i></i><i></i></div></div>
+          </div>
+        </div>
+        <section>
+          <header><h2>Today’s set</h2><button class="quiet">Start set</button></header>
+          <ol>
+            <li><span class="n">1</span><span><strong>Find the note</strong><small>E on string 5 · <em>not played for 6 days</em></small></span><button class="chg">Change</button></li>
+            <li><span class="n">2</span><span><strong>Hear the degree</strong><small>Root, third or fifth · <em>last time 5 of 8</em></small></span><button class="chg">Change</button></li>
+            <li><span class="n">3</span><span><strong>Land on the chord</strong><small>A note of each new chord · <em>to end on music</em></small></span><button class="chg">Change</button></li>
+          </ol>
+        </section>
+        <section>
+          <header><h2>Pinned</h2><button class="quiet">Arrange</button></header>
+          <div class="pins">
+            <div class="pin"><small>Jam</small><strong>Seven-Eight Prog</strong><span>Riff, bars 1–4 · 120</span></div>
+            <div class="pin"><small>Fretboard</small><strong>A minor pentatonic</strong><span>Box 1 to box 2</span></div>
+            <div class="pin"><small>Library</small><strong>Root and fifth</strong><span>Bass · standard</span></div>
+            <div class="pin"><small>Practice</small><strong>Changes</strong><span>G to C · level 2</span></div>
+          </div>
+        </section>
+        <section>
+          <div class="card">
+            <div class="head"><span>Worth knowing · Rhythm</span><span>No. 57</span></div>
+            <p>In reggae’s one-drop, the kick skips beat one and lands on three. The guitar’s short offbeat chop does the rest.</p>
+            <p class="why">Picked for rhythm, which you’ve had open lately.</p>
+            <div class="acts"><button class="btn">Hear it</button><button class="btn">Another</button><button class="btn">Hide</button></div>
+          </div>
+        </section>
+      </main>
+      <div class="tabs"><span class="on">Stand</span><span>Fretboard</span><span>Library</span><span>Practice</span><span>Jam</span></div>
+    </div>
+    <p class="cap">The home. One raised sheet (the lead) carries the light; everything else is printed on the page under hairline rules. One filled button. Colour only here: the red action and numerals, the pencil-blue cue.</p>
+  </div>
+  <div>
+    <div class="phone">
+      <div class="bar"><span class="mark">Interval</span><nav><span>Tune</span><span>Find</span><span>Settings</span></nav></div>
+      <div class="after">
+        <div class="done">
+          <div class="kick">Practice <i>· round done</i></div>
+          <h1>Find the note</h1>
+          <p class="score">7 of 8 · E on string 5</p>
+          <label for="nx">Anything for next time?</label>
+          <input id="nx" class="field" value="Fret 7 first, then look for the octave at 19.">
+          <p class="hint">One line, in your words. It waits beside this exercise on your stand.</p>
+          <div class="acts"><button class="btn fill">Keep</button><button class="btn">Skip</button></div>
+          <p class="next">Next in today’s set: <b>Hear the degree</b></p>
+        </div>
+      </div>
+    </div>
+    <p class="cap">After a round: one line, skippable, never before the music. What you keep comes back on the lead sheet next time, beside the same exercise.</p>
+  </div>
+</div>
+</body>
+</html>

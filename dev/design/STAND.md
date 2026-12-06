@@ -121,3 +121,125 @@ With the switch on:
 
 Not built yet: dragging pins on a desktop; the set's rounds handing straight from one to the next without Practice's
 page between (Practice's own Today does this already); a note per pin.
+
+Planned to replace parts of the above (5 Dec 2026): "The Stand you can play from", below. Until it is built, the
+above is what ships behind the switch.
+
+
+## The Stand you can play from (stand home v2; planned 5 Dec 2026, not built)
+
+Chris, 5 Dec 2026, sharing "Interval · Music Stand · Design review, 05 Dec 2026" (`dev/project/audit/
+music-stand-audit-2026-12-05.pdf`, a review of stand home v1 at `0a86837`): "take what you deem useful and beneficial
+from this audit, while keeping the music stand lean and intuitive, creating the best possible heavily researched and
+cross-referenced music stand functionally and aesthetically, and integrate that into the next phase of development".
+The audit's five code findings were checked again on `main` at `856bb68`; all five hold (roadmap F-078 to F-083).
+Plan: the roadmap's Trust 2, Part B. Decision: ADR-069. Mock: `mocks/stand-v2.html`.
+
+**In one sentence:** the Stand shows the one thing to play next, starts it with a sound, and keeps your own cue for it
+beside it; everything else waits its turn below.
+
+### What it takes from the audit, and what it leaves
+
+Taken: three records with three meanings (history, checkpoint, pin); a return made by playing, not by lingering; the
+set kept on return; pin from the page you are on; one playable instruction and one setup line; one filled action;
+**Hear it** in place; the set named by exercise and target, with the real reason each round is there; the cue written
+after a round and shown beside the activity; drafts that survive a redraw; one sheet, thin rules; an honest week; a
+fact card that can sound; the access targets; the acceptance scenarios.
+
+Left: the swallow print and other commissioned art (the audit calls it a bet; the Stand shows the music itself
+instead, and Chris's cut-paper identity stays the app's one art direction); new colour values (the app's tokens
+already hold the red and the pencil blue); an Edit mode for reordering the set (one **Change** per round instead);
+the three ratings ("How did today go?"); the user-study protocol (its scenarios become tests and Chris's checks).
+
+### Three records, three meanings (built first)
+
+| Record | Made when | Holds | On the Stand |
+|---|---|---|---|
+| **History** | a page is open 2.5 s (as now) | the page and when | Nothing on the lead. It feeds the fact card's tags and Find's recents only. |
+| **Checkpoint** | you *do* something: a Practice round started or answered; Play in Jam; a note sounded on the Fretboard; a reading's example played or its tool used | what that room needs to put you back: Practice, the exercise, level, settings, and the set's id, date and round; Jam, the A2 chart (arrangement, section and loop bars, metre, tempo, key); the Fretboard, the view, key, instrument, tuning, capo; the Library, the reading and its anchor | The lead sheet: the latest checkpoint of any room. One per room is kept. |
+| **Pin** | you press Pin | a fixed copy of a checkpoint, plus its cue | Pinned, eight at most. Opening a pin starts from the copy; what you change goes to the checkpoint, never back into the pin. |
+
+Rules. Each room owns its checkpoint (`checkpoint()` and `restore(cp)` on the place); the Stand only shows and
+reopens it (NAVIGATION.md rule 4, one owner per setting). **Resume is silent**: it puts you back, it does not play. A
+checkpoint that cannot be saved leaves the last good one in place, and says so once. A record from stand v1 that has
+only an address says **Open again**, not Resume. Pins, checkpoints and drafts go through `IntervalStore` with A3's
+merge-on-write; store format 2 carries them.
+
+### The page
+
+Phone, top to bottom. Wide (from 1100 px): two columns, the lead sheet and the set on the left at reading width, the
+pins and the card on the right; capped at 1200 px.
+
+0. **The date line**: "Saturday 5 December · about 40 min on 3 days this week". The week's bars open from it. The
+   figure is labelled as what it is: time the app was in front of you with sound playing or a touch in the last 90 s,
+   rounded to the quarter minute (F-083).
+1. **The lead sheet**, the one raised sheet on the page:
+   - kicker: the room and "where you left off", or "next in today's set" when the set has a round left and nothing
+     newer was played;
+   - the title (Newsreader);
+   - **one playable instruction**: the round's own prompt ("Every E on string 5"), Jam's section and loop ("Bars 3 and
+     4 of D · A · Bm · G"), the Fretboard's view ("A minor pentatonic, box 1 to box 2");
+   - **the setup line**, which is also what the old "Clipped on" did: the tuning (opens the tuner), the key (opens the
+     key sheet), the tempo (opens the pulse chip). Three quiet keys in one line;
+   - **your cue** for this activity in pencil (Newsreader italic, `--iv-b`), when there is one;
+   - **Resume**, the page's only filled button (`--iv-accent`), and **Hear it** beside it: the call, the example or the
+     loop's first bars, in place, then silence. Shown only where the room can sound it;
+   - the **incipit**: the music itself, small and printed (the chord row, a bar of pulse with its groups, the neck's
+     window). Decorative for assistive technology; the instruction says it in words.
+2. **Today's set**, owned by Practice. Three rows, each the exercise and its target in words ("Find the note · E on
+   string 5"), with the plan's real reason in small type ("not played for 6 days", "last time 5 of 8", "to end on
+   music"). Each row opens its round *inside the set*. **Start set** (Carry on, once begun) is the set's one action and
+   is hidden while the lead already is the set's next round. **Change** on a row offers another exercise of the same
+   kind. Before Start, the plan is a preview and writes nothing; Start commits the rows, their levels and a revision
+   once (F-081).
+3. **Pinned**: as stand v1 (eight, Arrange, Undo), plus a **Pin** key in each room's head, where the thing is. The
+   empty state points there: "Pin anything from its own page: the pin is beside its title." The strip's Stand key goes
+   to the Stand when it is home, and to Find's Stand panel only when it is not (F-080).
+4. **The card**: as stand v1, filtered by the instrument, its tuning and whether its example can sound; **Hear it**
+   when a card carries one; **Another** and **Hide** (Hide drops the card for good).
+
+Off the home page: the Pencil section, the three ratings and Clipped on (their jobs moved into the lead sheet), and
+This week (into the date line).
+
+### After a round: one line, and you may skip it
+
+When a round ends, or a Jam loop stops after a few passes, the page offers one field: "Anything for next time?" with
+**Keep** and **Skip**. What you write becomes the cue for that activity and comes back on the lead sheet beside it. A
+half-written cue is a draft kept per activity until it is kept or cleared, so a redraw or another tab cannot lose it
+(F-082).
+
+### The look (Folio, ADR-039 onward)
+
+One sheet carries the light and the shadow; the set, the pins and the card are printed on the page under hairline
+rules. One pressed action per screen. **Colour belongs to the Stand** (Chris, 5 Dec, considering): the app's red
+(`--iv-accent`) for Resume, the kicker and the set's numerals; pencil blue (`--iv-b`) for your cues; nothing else
+coloured. Type: Newsreader for titles and cues, Instrument Sans for controls and the setup line, tabular figures for
+times and tempos. Plain mode drops the paper's grain; reduced motion drops motion.
+
+Targets: 44 to 48 px keys (WCAG 2.2 AA's 24 px minimum is the floor, not the aim); 4.5:1 for text and 3:1 for the
+keys' edges in every state, pressed and selected included; reflow at 320 px and at 200 % text without loss; focus
+visible above the dock; every drag has a key alternative.
+
+### Why (each choice, its evidence, and how strong it is)
+
+| Choice | Evidence | Strength |
+|---|---|---|
+| Hear it before or while you play | Luciani, Cortelazzo and Proverbio 2022 (*Scientific Reports* 12:19822; 56 guitarists, 59 pianists): listening to a piece improved articulation and smoothness, listening while playing reduced intonation errors, and beginners gained most. Hewitt 2001 (*JRME* 49(4)): a model helped young players only when they also evaluated themselves | Two studies; supports a short model, not this layout |
+| The lead shows your last action, plainly | Trafton, Altmann and Brock 2005 (HFES): a blatant cue to the last action sped resumption; a subtle cue was no better than none. Altmann and Trafton 2002 (memory for goals): cues add activation to a decaying goal. Hodgetts and Jones 2006: a cue altered after the interruption impedes recovery | Lab tasks, not music; the reason for one obvious lead and for a cue that stays put |
+| The cue is a line you write for next time | Gollwitzer and Sheeran 2006 (meta-analysis, 94 tests): if-then plans raised goal attainment (d = 0.65). Osborne, McPherson, Miksza and Evans 2021 (*Psychology of Music*): a guided practice diary shifted conservatory pianists' self-regulation across a semester. McPherson and Zimmerman's three phases (plan, perform, reflect), already the Pencil's basis | Strong in general (the meta-analysis), small in music (diaries); one optional line, after playing |
+| Reflection after the round, never on arrival | The same three-phase model puts self-reflection after performance | Model, not trial |
+| Change one round; no streaks; time is no grade | Carter and Grahn 2016 (*Frontiers in Psychology* 7:1251; ten clarinettists): some advantages for interleaving, raters disagreeing. Duke, Simmons and Cash 2009 (*JRME* 56(4); 17 pianists): time and repetitions did not predict next-day performance; fixing an error where it occurred, and varying tempo, did | Small samples; enough to give players control and to keep minutes out of any judgment |
+| A pin is fixed; the working copy is separate | Soundslice: clips (saved passages with their loop) and speed saved per piece, separately. Guitar Tricks keeps history apart from favourites (the review's reading; not checked here). Duke 2009's top pianists varied tempo between trials, which needs a working tempo apart from the saved one | Products show it can be done, not that it teaches better |
+| One filled action, one sheet | Interval's own depth grammar and NAVIGATION.md (one owner, one primary); the audit's reading of the screenshot ("three starts") | Convention and inspection |
+
+### Acceptance (the audit's scenarios, as tests and as Chris's checks)
+
+Tests (`stand_trust`, `stand_home`): start a round, read an article for five seconds, open the tuner, reload: the lead
+is still the round, with its set, round and cue, and Resume makes no sound. Play a loop in Jam for real (not a record
+inserted by hand) and come back: the lead is the loop, at its tempo and bars. Pin a loop at 90, practise at 72, come
+back: Resume is 72, the pin opens at 90. Replace a ninth pin and Undo: order and cues are kept. Two tabs and a
+restore: no pin, draft, cue or set link lost. At 320 px and 200 % text, keyboard only, TalkBack, reduced motion.
+
+Chris's checks, with a guitar in hand: from opening the app, how long to the first sound you meant to make; whether
+Resume put you back where you were; whether the set's reasons are true; whether the cue you wrote is the one you see
+next day. Required: zero lost pins, drafts, cues or set links in the scripted scenarios before the Stand becomes home.
