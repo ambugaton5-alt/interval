@@ -890,10 +890,11 @@ if (float(j) < u_n) {
   }
   vec2 sh = p / max(u_size, vec2(1.0));
   float win = 1.045 - 0.09 * clamp(dot(sh - vec2(0.0, 1.0), vec2(0.62, -0.38)), 0.0, 1.2);
+  vec3 Ls = Lk; float Ks = Ik, ns = ndk;
 #ifdef LIVE
 //@F3
 #endif
-  vec3 rad = alb * (Ik * ndk * Vk * win + 0.58 * ao * mix(1.0, win, 0.5)) + vec3(ggx(n, Lk, rgh, f0) * Ik * Vk * ndk * 0.6);
+  vec3 rad = alb * (Ik * ndk * Vk * win + 0.58 * ao * mix(1.0, win, 0.5)) + vec3(ggx(n, Ls, rgh, f0) * Ks * Vk * ns * 0.6);
 
   // the mat: a window cut in a lifted sheet over the page
   if (u_rn > 0.5) {
@@ -1377,7 +1378,7 @@ void main(){
     const s = (rgb || [236, 228, 214]).map((v) => v / 255);
     const chroma = Math.max(...s) - Math.min(...s);
     const k = Math.min(1, Math.max(0, (chroma - 0.06) / 0.4));
-    const hue = k * k * (3 - 2 * k);
+    const hue = k * k * (3 - 2 * k) * (FL ? FL.dye[+night] : 1); // bulb v1 (Folio): by night the frosted bulb lights the paper itself, the dye only tints it
     const t = s.map((v) => Math.sqrt(Math.pow(v, 2.2)));                       // single-pass transmittance
     const tl = Math.max(1e-3, 0.2126 * t[0] + 0.7152 * t[1] + 0.0722 * t[2]);
     // a coloured plate passes its hue and only the light its dye lets through (a red gel passes about a
@@ -2287,13 +2288,17 @@ void main(){
       if (this.jam && !this.jam.classList.contains('is-playing')) for (const id of this.t0.keys()) if (!this.tOff.has(id) && this.amp.has(id) && !(this.tapIds && this.tapIds.has(id))) this.tOff.set(id, now); // even light v1: a tap's light is not the band's
     }
     pitchOf(id) { const m = /^(\d+):(\d+)$/.exec(id || ''); const T = tuning(); return m && T[+m[1]] !== undefined ? T[+m[1]] + (+m[2]) : null; }
-    pluck(midis, vel, dur) {
+    pluck(midis, vel, dur, n = 0) {
       if (!this.marks) return;
-      const tones = this.marks.filter((k) => k.chord);
-      const want = new Set(midis), pcs = new Set(midis.map((m) => ((m % 12) + 12) % 12));
-      let hit = tones.filter((k) => want.has(this.pitchOf(k.id)));
-      if (!hit.length) hit = tones.filter((k) => { const m = this.pitchOf(k.id); return m !== null && pcs.has(((m % 12) + 12) % 12); });
+      const P = (id) => (this.pitchOf(id) ?? NaN) % 12, tones = this.marks.filter((k) => k.chord), pcs = midis.map((m) => m % 12), on = new Set(tones.map((k) => P(k.id)));
+      // jam light v2: at a change the neck can show the new chord a frame after its first stroke sounds: wait for it
+      if (n < 4 && pcs.some((c) => !on.has(c))) return requestAnimationFrame(() => this.pluck(midis, vel, dur, n + 1));
+      let hit = tones.filter((k) => midis.includes(this.pitchOf(k.id)));
+      if (!hit.length) hit = tones.filter((k) => pcs.includes(P(k.id)));
       hit.sort((a, b) => (this.pitchOf(a.id) || 0) - (this.pitchOf(b.id) || 0));
+      const r = this.rung || (this.rung = new Set()); // the last chord's light stops with it
+      for (const id of r) if (!on.has(P(id))) { this.amp.set(id, 0); r.delete(id); }
+      for (const k of hit) r.add(k.id);
       this.strike(hit.map((k) => k.id), { amp: Math.max(0.35, Math.min(1, vel / 0.7)), tau: Math.max(0.35, Math.min(1.1, dur * 0.6)), tap: !!(this.jam && !this.jam.classList.contains('is-playing')) }); // even light v1
     }
     // a finger on the neck: if the app sounds it, its own lamp comes on; if not, we light it and pluck it
@@ -2551,7 +2556,7 @@ void main(){
       if (!s || !s.ready) continue;
       if (s instanceof Board && s.jam && d.src !== 'audition') s.pluck(d.midis, d.vel || 0.6, d.dur || 1);
       if (s instanceof Board && d.src === 'audition' && s.pending && !s.pending.lit) { const lat = window.IntervalFeel ? window.IntervalFeel.lastLatency || 0 : 0; setTimeout(() => s.lightPending(undefined, d.midis), lat * 1000); }
-      if (s instanceof Chart && !d.src && s.host.classList.contains('is-now')) s.strum(d.vel || 0.6, d.dur || 1, false);
+      if (s instanceof Chart && (!d.src || d.src == 'band') && s.host.classList.contains('is-now')) s.strum(d.vel || 0.6, d.dur || 1, false); // jam light v2: the band's strokes
     }
   });
   document.addEventListener('pointerdown', (ev) => {

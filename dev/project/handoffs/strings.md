@@ -1,6 +1,6 @@
 # Strings v2 handoff: a section recorded four ways, bowed by the arranger
 
-**Status: interim. Built and tested on branch `strings-v2`, not released, waiting on Chris's ear. Written 6 December 2026.**
+**Status: released as `2026-12-06.strings-1` after five rounds of Chris's ear. Written 6 December 2026.**
 
 ## 0. Read this first
 
@@ -76,6 +76,10 @@ The arranger (`blocks/09`, the keys part, `bowed` when the keys voice is strings
    high-gain lift is gone and the acoustic setback is 0.5; the set 2 dB lower. Round five: holes 0, 0, 0; strings
    alone -0.9 (Disco), -0.2 (Power Metal), -8.6 dB (ground); bands +0.1, 0.0, -1.8 LUFS. The organ shared bug (1):
    6/8 Soul's organ alone is 0.9 dB fuller with it fixed (on the page for Chris).
+   Round five (6 Dec): B on all four votes; "Better. The sustains are loud in the mix, and the stabs are quiet though"
+   (Disco), "Slightly loud in the mix" (the ground), "Organ sounds good", then "After addressing these, go ahead and
+   push". Released with: under the spiccato drive the held chord plays at 0.7 velocity and the stabs at 0.55 (from
+   0.4); the acoustic setback 0.42. Bands: Disco -0.1, the ground -1.9 LUFS against before strings v2.
 2. The styles that play strings (Disco, Power Metal, the folk ground; four more have them off) only ever ask for a
    pad. A string part of their own (a section line, countermelodies, falls and runs) would use the set properly.
 3. The partner's Strings (partner.js) still plays its own patch; it could play this set.

@@ -14692,23 +14692,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           !this.vamp() && i !== null && t.beat === d && this.preRoll(i);
           a !== this.lookahead && ((this.lookahead = a), this.renderBoard());
         }
-        // light the neck with the chord the band strikes (the lit board listens for these)
-        if (!t.counting && s === 0 && s !== this.lastStrike) {
-          let c = e[this.pos.chord],
-            d = c ? Tn(c, this.api.instrument(), 1).map((m) => m.midi) : [];
-          (c && !d.length && (d = c.tones.map((m) => 52 + B(m.pc - 4, 12))),
-            d.length &&
-              globalThis.dispatchEvent?.(
-                new CustomEvent("ivl-notes", {
-                  detail: {
-                    midis: d,
-                    vel: 0.6,
-                    dur: (60 / (t.tempo || 92)) * t.beats * (this.durs()[this.pos.chord] || 1),
-                  },
-                }),
-              ));
-        }
-        this.lastStrike = s;
+        // jam light v2: the neck and the chart light with the band's own strokes (moments.js `heard`)
         let i = t.counting
           ? "Count-in"
           : (this.names()?.[this.pos.chord] || e[this.pos.chord]?.symbol || "") +

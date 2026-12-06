@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
-## 6 Dec 2026 · Strings v2: a section recorded four ways, bowed by the arranger (branch `strings-v2`, not released)
+## 6 Dec 2026 · Strings v2: a section recorded four ways, bowed by the arranger (release `2026-12-06.strings-1`)
 
 Chris, after organ v2: "Let's move on to the next phase." The string section is rebuilt from VSCO-2-CE (CC0): cellos,
 violas and violins each in their register and levelled against each other, recorded sustained, spiccato, pizzicato and
@@ -29,6 +29,60 @@ older bugs. Every keys and synth segment ended a sixteenth late, so chords overl
 late off silenced the re-struck one (piano and organ pads too); and a spiccato chop on a held pitch cut the held note.
 Both fixed (level holes per minute: today 4-6, round four 50-65, round five 0), the long recordings held steady from
 where the bow has spoken, the set 2 dB lower.
+Round five: B on every vote, "Organ sounds good", the held chord too loud and the stabs too quiet in Disco and the ground
+a touch loud; fixed, then released at Chris's word ("go ahead and push").
+## 6 Dec 2026 · Photoreal step 2: bulb v1, the frosted bulb's pool by night (Folio, release `2026-12-06.r-8`)
+
+Chris picked the frosted bulb (C) from `dev/render/truth/bulb-2026-12-06/bulbs.webp`. First part: by night the paper round a
+sounding card sees the bulb itself and only some light bounced off the card's dyed underside, so the pool keeps 0.35 of
+the dye's colour (`folio-lit.js` `dye`, used by `lampThrough`): a root's night pool is amber with red in it, not red. R0
+against the frosted reference (`/tmp` run, method in the handoff): root-night pool 0-4 ΔE 14.8 to 11.3; the pool is still
+half the reference's brightness, which the full bulb model (sounding cards lit in the card pass) is to close, not a gain.
+By day the dyed pool already matched (ΔE 2) and an undyed one burned white (ΔE 11), so day keeps it. Tried and left out:
+warming neighbours' faces through the OVER layer (no measurable change; the card pass needs the lamps, which means a
+redraw each frame while a note sounds, a full-canvas copy: weighed against the frame drops). Proof: `folio`, `edge_aa`,
+`smoke`, `budget_bytes` pass; `marker_states`, `even_light` with Folio on; `lit_same` against r-7, every hash equal.
+
+## 6 Dec 2026 · Night falloff v1 and night shadows v2 (Folio; release `2026-12-06.r-7`)
+
+Chris, on r-6 by night: "The light falloff in night mode is a little to intense, impacting the legibility, and the marker
+light shadow casts could stand to read a little more strongly. After addressing, release and move on to the next phase".
+- **Falloff** (`folio-lit.js` card pass): a card far from the page's lamp now falls off no further than 0.6 of the lamp's
+  light (its warmth kept); nearer cards are as they were. A lift everywhere was tried and measured against the plan's rule
+  that a sounding card stands 3:1 above silent ones: a quarter's lift gave 2.92:1 (the sounding face is near white, so a
+  silent cream face must stay at 0.30 or under). With the floor the test card reads 3.44:1, as before. Printed ink (strings,
+  frets, numbers) falls off half as far as its sheet (F5); the bare sheet keeps the desk's pool (folio "one surface").
+- **Shadows** by night: a card casts as if it stood 2.4 times its thickness proud of the paper (the lamp hangs nearly
+  over the neck, so a true-height shadow hid under its card), and its contact shade is deeper and wider (0.5 over 11 units,
+  was 0.30 over 8). Day unchanged.
+- Proof: `folio`, `edge_aa`, `smoke`, `budget_bytes` pass; `marker_states`, `press`, `even_light` pass with Folio on;
+  `lit_same` against r-6, every hash equal.
+
+## 6 Dec 2026 · Jam light v2: the neck lights what the band plays, when it is heard; photoreal step 2 begins
+
+Chris, in Jam: "I'm finding it hard to tell what's being played in jam. Is that as issue with note icon activation
+legibility, or does the activation itself need to be adjusted?" Measured (Playwright, C–G–Am–F): the activation. The
+neck was lit by one strike per chord at its first beat (`16-module.js`), of a textbook voicing, decaying over the whole
+bar: not the band's rhythm nor its guitar's notes. At some changes the strike reached the neck a frame before it showed
+the new chord and matched the old one (Am lit nothing), and the last chord's light carried onto cards that had just
+become plain scale notes. By day a lit black or red card changes mostly at its rim (a material matter: step 3).
+- **Jam light v2.** The transport hands each list of events it sends the engine to `moments.js` `heard` (loaded at the
+  first play, so no first load carries it); each stroke of the band's guitar (plucks within 50 ms; with no guitar, the
+  keys' or synth's notes) goes out as `ivl-notes` (src `band`) when the engine's clock says it is heard, its `dur` the
+  time to the next stroke (a muted stroke 0.3 s). Eighth-note strums pulse, a ringing chord glows, an upstroke on the top
+  strings lights the top cards. `Board.pluck` waits up to four frames for the neck to show the sounding chord and cuts the
+  light of cards no longer in it; the chord chart strums with the band's strokes. The beat-one strike is gone. Both looks.
+- **Night lamp v1 (Folio).** By night on the desk's own stock the paper is lit by the page's low lamp (0.24 W, 0.16 H, 300
+  px up) with a dark room (0.18, the cards' room), and each card's shadow (the live pass) falls away from that lamp with
+  an edge as soft as the lamp is big from the card. The sheet's sheen keeps the window's light, so the strip still matches
+  the desk. The tooth shows no more than before (std 0.87 to 0.89 of 255): the lamp hangs nearly over a neck near the top
+  of the page. A sounding card's lifted shadow still takes the window's direction (the UNDER lamp loop; step 2's bulb work).
+- **Bulb settings in the reference** (`R0_LAMP=close|shade|frost`, `dev/render/truth/scene.py.txt`) for Chris's pick;
+  `capture.py.txt` shows the SVG card paint lit cards v1 hides (the marks layer had lost every label).
+- Release `2026-12-06.r-6`, merged onto organ-1 and practice-2. Page 19 bytes lighter than r-5. Proof: `smoke`, `budget_bytes`, `marker_states`, `even_light`, `folio`, `rhythm`,
+  `band_watch`, `pulse_clock`, `edge_aa`, `band_polish` pass; `lit_same` against r-5, every hash equal (one run during a
+  render failed two timed frames; re-run equal).
+
 ## 6 Dec 2026 · Practice next v1, part 3: Play along, and a CAGED trainer planned (release `2026-12-06.practice-2`)
 
 Chris: "Make changes, tweaks, and refinements, and start the next phase, focusing on scale shape play along (could you
