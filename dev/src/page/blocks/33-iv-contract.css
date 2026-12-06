@@ -3,11 +3,11 @@
 /* state and chrome never borrow the root's red */
 .udf-tab.is-on .udf-tab-ico:not(#x),.udf-octtable tr.is-sel th:not(#x),.iv-dock-owner:not(#x),.iv-continue .iv-ico:not(#x),
 .iv-pr-drill:hover>.iv-ico:last-child:not(#x),.iv-varlink .iv-ico:not(#x),.iv-pathnav-next .iv-kicker:not(#x){color:var(--c-ink)}
-.udf-miss:not(#x),.iv-badge.is-edited:not(#x),.iv-pr-fb.is-miss .iv-ico:not(#x){color:var(--c-ink-2)}
+.udf-miss:not(#x), .iv-pr-fb.is-miss .iv-ico:not(#x) {color:var(--c-ink-2)}
 .udf-hull:not(#x){stroke:var(--c-ink-2)}
 .iv-btn.is-primary:not(#x),.iv-btn.is-ink:not(#x){background:var(--c-ink);border-color:var(--c-ink);color:var(--c-paper)}
 .iv-range:not(#x){accent-color:var(--c-ink)}
-.iv-beat.is-on:not(#x){background:var(--c-ink)}
+
 .iv-prose a:not(#x){text-decoration-color:var(--c-ink-3)}
 .iv-prose a:hover:not(#x){text-decoration-color:var(--c-ink)}
 .iv .iv-prose blockquote:not(#x),.iv .iv-article blockquote:not(#x){border-left-color:var(--c-line)}
@@ -46,12 +46,12 @@
 .udf-n.k-tonic.t-a:not(#x) .udf-n-label{fill:var(--c-root)}
 .udf-n.k-tonic:is(.t-b,.t-ab):not(#x) .udf-n-shape{fill:var(--c-root);stroke:var(--c-root)}
 .udf-n.k-tonic:is(.t-b,.t-ab):not(#x) .udf-n-label{fill:#fff}
-.iv-jam-mode:not(#x){color:var(--c-ink-3)}
-.iv-jg-persp:not(#x),.iv-jg-except:not(#x),.iv-ig-except:not(#x){color:var(--c-ink)}
+
+.iv-jg-persp:not(#x), .iv-ig-except:not(#x) {color:var(--c-ink)}
 /* roots in a key: superseded by the marker table (29 Nov 2026), so one light v1 turns these back into diamonds:
    the square is the key's home, the diamond a chord's root, both vermilion */
 .udf-key-sym.is-diamond:not(#x){border-radius:3px;background:var(--c-root)}
-.iv-jg-sw.is-dia:not(#x){transform:rotate(45deg) scale(.8);border-radius:2px;background:var(--c-root)}
+
 .udf-n.t-ab:not(#x) .udf-n-label{fill:var(--c-ink);stroke:var(--c-raised)}
 .udf-n.is-dim:is(.t-a,.t-b,.t-ab):not(.k-tonic):not(#x) .udf-n-shape{fill:var(--c-surface);stroke:var(--c-ink-3);stroke-width:1.4}
 .udf-sw.t-a:not(#x){background:var(--c-raised);box-shadow:inset 0 0 0 2px var(--c-ink)}

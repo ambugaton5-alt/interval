@@ -33,12 +33,9 @@
 .iv .ivst-half .ivst-rn:not(#cp):not(#cq):not(#cr),
 .iv .ivst-pc .ivst-rn:not(#cp):not(#cq):not(#cr),
 .iv .fw-chart figcaption i:not(#cp):not(#cq):not(#cr),
-.iv .iv-jam-idea em:not(#cp):not(#cq):not(#cr),
 .iv .ivb-prog .iv-jam-form small.ivb-prog-meta:not(#cp):not(#cq):not(#cr),
-.iv .iv-jam-mode:not(#cp):not(#cq):not(#cr),
 .iv .ivs-pal small:not(#cp):not(#cq):not(#cr),
 .iv .ivj-sec-of:not(#cp):not(#cq):not(#cr),
-.iv .ivj-menu-h:not(#cp):not(#cq):not(#cr),
 .iv .ivdr-hint:not(#cp):not(#cq):not(#cr),
 .iv .ivdr-note:not(#cp):not(#cq):not(#cr),
 .iv .ivj-libsum small:not(#cp):not(#cq):not(#cr),
@@ -76,7 +73,6 @@
 .iv .iv-choice:not(#cp):not(#cq):not(#cr),
 .iv .udf-tonic:not(#cp):not(#cq):not(#cr),
 .iv .udf-scale:not(#cp):not(#cq):not(#cr),
-.iv .ivj-preset:not(#cp):not(#cq):not(#cr),
 .iv .ivj-groove:not(#cp):not(#cq):not(#cr),
 .iv .iv-pr-choices .iv-btn:not(#cp):not(#cq):not(#cr),
 .iv .udf-speed select:not(#cp):not(#cq):not(#cr),
@@ -116,7 +112,6 @@
 .iv .iv-choice:not(#cp):not(#cq):not(#cr):not(#cs):hover:not(:disabled):not(:active),
 .iv .udf-tonic:not(#cp):not(#cq):not(#cr):not(#cs):hover:not(:disabled):not(:active),
 .iv .udf-scale:not(#cp):not(#cq):not(#cr):not(#cs):hover:not(:disabled):not(:active),
-.iv .ivj-preset:not(#cp):not(#cq):not(#cr):not(#cs):hover:not(:disabled):not(:active),
 .iv .ivj-groove:not(#cp):not(#cq):not(#cr):not(#cs):hover:not(:disabled):not(:active),
 .iv .iv-pr-choices .iv-btn:not(#cp):not(#cq):not(#cr):not(#cs):hover:not(:disabled):not(:active),
 .iv .udf-speed select:not(#cp):not(#cq):not(#cr):not(#cs):hover:not(:disabled):not(:active),
@@ -152,7 +147,6 @@
 .iv .iv-choice:not(#cp):not(#cq):not(#cr):not(#cs):active:not(:disabled),
 .iv .udf-tonic:not(#cp):not(#cq):not(#cr):not(#cs):active:not(:disabled),
 .iv .udf-scale:not(#cp):not(#cq):not(#cr):not(#cs):active:not(:disabled),
-.iv .ivj-preset:not(#cp):not(#cq):not(#cr):not(#cs):active:not(:disabled),
 .iv .ivj-groove:not(#cp):not(#cq):not(#cr):not(#cs):active:not(:disabled),
 .iv .iv-pr-choices .iv-btn:not(#cp):not(#cq):not(#cr):not(#cs):active:not(:disabled),
 .iv .udf-speed select:not(#cp):not(#cq):not(#cr):not(#cs):active:not(:disabled),
@@ -186,7 +180,6 @@
 .iv .iv-choice:not(#cp):not(#cq):not(#cr):not(#cs):disabled,
 .iv .udf-tonic:not(#cp):not(#cq):not(#cr):not(#cs):disabled,
 .iv .udf-scale:not(#cp):not(#cq):not(#cr):not(#cs):disabled,
-.iv .ivj-preset:not(#cp):not(#cq):not(#cr):not(#cs):disabled,
 .iv .ivj-groove:not(#cp):not(#cq):not(#cr):not(#cs):disabled,
 .iv .iv-pr-choices .iv-btn:not(#cp):not(#cq):not(#cr):not(#cs):disabled,
 .iv .udf-speed select:not(#cp):not(#cq):not(#cr):not(#cs):disabled,
@@ -211,7 +204,6 @@
 .iv .iv-pr-note.is-on:not(#cp):not(#cq):not(#cr):not(#cs):active:not(:disabled),
 .iv .iv-ig-chip.is-on:not(#cp):not(#cq):not(#cr):not(#cs):active:not(:disabled),
 .iv .iv-jam-form.is-on:not(#cp):not(#cq):not(#cr):not(#cs):active:not(:disabled),
-.iv .ivj-preset.is-on:not(#cp):not(#cq):not(#cr):not(#cs):active:not(:disabled),
 .iv .ivj-groove.is-on:not(#cp):not(#cq):not(#cr):not(#cs):active:not(:disabled),
 .iv .ivst-tog[aria-pressed=true]:not(#cp):not(#cq):not(#cr):not(#cs):active:not(:disabled){border-image-source:none}
 
@@ -239,14 +231,7 @@
 .iv .ivst-blk:not(#cp):not(#cq):not(#cr){border-style:solid;border-width:0;--cp-laid:0 0 #0000;--cp-lift:0 0 #0000;--cp-float:0 0 #0000;--cp-well:0 0 #0000;border-image-source:var(--cp-bi-card);border-image-slice:56;border-image-width:28px;border-image-outset:14px;border-image-repeat:stretch;}
 
 /* ------------------------------------------------ wells cut into the page; the tab chosen inside is laid */
-.iv .iv-seg:not(.is-tabs):not(#cp):not(#cq):not(#cr),
-.iv .udf-seg:not(#cp):not(#cq):not(#cr),
-.iv .ivst-seg:not(#cp):not(#cq):not(#cr),
-.iv .iv-kp-tempo-v:not(#cp):not(#cq):not(#cr),
-.iv input[type=search]:not(#cp):not(#cq):not(#cr),
-.iv input:not([type]):not(#cp):not(#cq):not(#cr),
-.iv input[type=text]:not(#cp):not(#cq):not(#cr),
-.iv textarea:not(#cp):not(#cq):not(#cr){border-radius:10px;border-color:transparent;--cp-laid:0 0 #0000;--cp-lift:0 0 #0000;--cp-float:0 0 #0000;--cp-well:0 0 #0000;border-image-source:var(--cp-bi-well);border-image-slice:22;border-image-width:11px;border-image-outset:0px;border-image-repeat:stretch;}
+.iv .iv-seg:not(.is-tabs):not(#cp):not(#cq):not(#cr), .iv .udf-seg:not(#cp):not(#cq):not(#cr), .iv .ivst-seg:not(#cp):not(#cq):not(#cr), .iv input[type=search]:not(#cp):not(#cq):not(#cr), .iv input:not([type]):not(#cp):not(#cq):not(#cr), .iv input[type=text]:not(#cp):not(#cq):not(#cr), .iv textarea:not(#cp):not(#cq):not(#cr) {border-radius:10px;border-color:transparent;--cp-laid:0 0 #0000;--cp-lift:0 0 #0000;--cp-float:0 0 #0000;--cp-well:0 0 #0000;border-image-source:var(--cp-bi-well);border-image-slice:22;border-image-width:11px;border-image-outset:0px;border-image-repeat:stretch;}
 .iv .iv-seg:not(.is-tabs):not(#cp):not(#cq):not(#cr),
 .iv .udf-seg:not(#cp):not(#cq):not(#cr){border-style:solid;border-width:0}
 .iv .iv-seg:not(.is-tabs) button.is-on:not(#cp):not(#cq):not(#cr):not(#cs),
@@ -287,7 +272,7 @@
 .iv .iv-jam-bar[data-fn=away] button:not(#cp):not(#cq):not(#cr), .iv .ivst-half.r-away:not(#cp):not(#cq):not(#cr), .iv .iv-coc-fn.is-pd .iv-chordchip:not(.is-on):not(#cp):not(#cq):not(#cr){background-color:var(--c-fn-away)}
 .iv .iv-jam-bar[data-fn=tension] button:not(#cp):not(#cq):not(#cr), .iv .ivst-half.r-tension:not(#cp):not(#cq):not(#cr), .iv .iv-coc-fn.is-d .iv-chordchip:not(.is-on):not(#cp):not(#cq):not(#cr){background-color:var(--c-fn-tension)}
 .iv .iv-coc-fn .iv-chordchip:not(.is-on) small:not(#cp):not(#cq):not(#cr){color:var(--c-ink-2)}
-.iv .iv-jam-bar[data-fn] :is(.iv-jam-num, .iv-jam-mode, .iv-jam-bar-n):not(#cp):not(#cq):not(#cr), .iv :is(.ivst-half.r-home, .ivst-half.r-away, .ivst-half.r-tension) .ivst-rn:not(#cp):not(#cq):not(#cr){color:var(--c-ink-2)}
+.iv .iv-jam-bar[data-fn] :is(.iv-jam-num, .iv-jam-bar-n):not(#cp):not(#cq):not(#cr), .iv :is(.ivst-half.r-home, .ivst-half.r-away, .ivst-half.r-tension) .ivst-rn:not(#cp):not(#cq):not(#cr){color:var(--c-ink-2)}
 
 /* ------------------------------------------------ the lens edge tabs (99q) are keys too */
 .iv .iv-ln-edge > span:not(#cp):not(#cq):not(#cr){border-radius:10px;border-style:solid;border-width:0;border-color:transparent;--cp-laid:0 0 #0000;--cp-lift:0 0 #0000;--cp-float:0 0 #0000;--cp-well:0 0 #0000;border-image-source:var(--cp-bi-key);border-image-slice:52;border-image-width:26px;border-image-outset:14px;border-image-repeat:stretch;}

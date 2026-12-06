@@ -77,6 +77,52 @@ chains match the doc fret for fret (Em 4-5-3, C 5-5-3, G 4-3-3, D 2-3-2 on 3-2-1
 where the grip isn't shown. `practice.js` (`Tri`, `LV.triads`), `PX3` (the row; E19 hands off to level 2), icon
 `triad`, `stand.js`. Tests: `practice_next` (Triads part), `practice_home`, `stand`. Weight: Triads spends the 2 KB that
 practice-1's dead rules freed; `budget_bytes`' ceilings go back to jam-head-1's (never above them).
+## 6 Dec 2026 · Jam: backing tracks you can search, the builder first; chord cards two lines, function in colour, lit by sound (release `2026-12-06.jam-head-2`)
+
+Chris, with two phone screenshots: "Improve the architecture, layout, appearance and navigation of the preset menu,
+include a search bar, and easy access to the custom track builder. Then refine the jam page including chord card
+compactness, colour, function, visual legibility, material realism and light interaction, and aesthetic appeal."
+
+**The backing tracks** (`16-module.js` `presets`, `trackTop`, `buildNew`; styles in `21-fw-set1.css`). Before: a genre
+menu scrolled out of sight above 80 two-column tiles; four loops all named "Rock loop"; the builder ("Start blank")
+and the track's own actions under the last tile; the list showed through above the sheet's head. Now, top to bottom:
+- **Build your own**: A loop, A song (verse and chorus), Edit this one; each opens the builder (Build) straight away;
+- **a search** always in view (name, genre, description, key, chords; every word must match) and **one row of genre
+  chips** with counts (All, Yours, Rock & prog … Loops) that stay under the sheet's head while the list scrolls; no
+  match says so and offers the builder, or every genre;
+- **one list in rows**, grouped by genre with small headings: name, then key · tempo, and the metre when it isn't
+  4/4; the loaded track has a vermilion dot and "Loaded"; your own tracks are a genre ("Your tracks", first); loops
+  are named by their chords in your key ("Em · C · G · D", "Rock loop · i – ♭VI – ♭III – ♭VII"), so no two read alike;
+- **this track's actions** last, under "This track: City Pop" (rename, duplicate, delete, export).
+Research behind it: a visible search at the top and immediate results (Material 3 search; LogRocket); filters as a
+row of chips that shows what is on (Baymard, eBay's filtering patterns); rows, not tiles, for a long list read by
+scanning.
+
+**The chord cards** (`58-iv-jam-v2.css`, inside Jam's weighted block, so no new `:not(#)`). Two lines, chord over
+numeral (and its function word where the card is wide enough); 112 px tall became about 70. The chord's mode, which
+was the third and fourth line on every card, is named once, under the neck, for the chord in hand (and stays in
+each card's label). Function is told three ways, so colour is never alone (WCAG 1.4.1): the word, a band of the
+function's colour on the card's leading edge, and the card's tint (chroma down 40%, so the row doesn't shout over the
+neck). Light means sound (MARKERS.md): the chord playing is lit from above in its function's colour, behind the ink,
+and its band glows; every card carries a faint sheen; a press sinks. Half-bar cards step the chord down a size.
+- **Function, corrected**: a dominant seventh on II, III, VI or VII is borrowed from the key it points to, so it is
+  tension (City Pop's III7 read "home"). A second, older tagger (`37-iv-paper-fn.js`) re-tagged every card on every
+  change to the page with a MutationObserver and the old rule; it is deleted, and `fnOf` is the one owner.
+- **The neck**: a note coming in the next chord that the neck didn't otherwise show was an empty ring (C and D before
+  D7 in Chris's screenshot); it now carries its name.
+- **The sheet's head** no longer lets the list show through above it.
+
+Paid for: about 7 KB of rules for classes no script draws any more (the old preset tiles and genre menu, the old
+menu rows, Jam's idea line and stage bar, an old tempo panel, beat and badge styles, shelf and path styles), the
+mode line's rules in five files; the cascade gate's ceiling down eighty (2,709 to 2,629); tokens unchanged.
+
+Proven: `jamhead` (eight new checks: the sheet's order, search, no match, a chip, Build your own opening the builder,
+two-line cards no taller than 76 px, III7 as tension and the band drawn, every coming-next ring named), and the
+overlapping suites (listed in the commit). Looked at: phone night and day with Folio, the list searched.
+Not yet: Chris's phone. On a phone the function word drops from cards narrower than about 104 px (band, tint and
+label keep it); if he wants the word always, the cards go three to a screen.
+
+
 
 ## 6 Dec 2026 · Organ v2: a tonewheel organ and an organist (release `2026-12-06.organ-1`)
 

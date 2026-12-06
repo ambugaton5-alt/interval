@@ -141,20 +141,7 @@
 .iv .iv-page h2 { font-weight: 450; }
 
 /* mono for labels, metadata and numbers you read off an instrument */
-.iv .iv-kicker,
-.iv .iv-dock-owner,
-.iv .iv-label,
-.iv .iv-field-label,
-.iv .udf-field-label,
-.iv .iv-kbd, .iv kbd,
-.iv .iv-ctxchip,
-.iv .iv-dock-tempo,
-.iv .iv-ctxchip-tempo small,
-.iv .udf-fretnum,
-.iv .udf-sname,
-.iv .udf-snum,
-.iv .udf-step-count,
-.iv .iv-badge {
+.iv .iv-kicker, .iv .iv-dock-owner, .iv .iv-label, .iv .iv-field-label, .iv .udf-field-label, .iv .iv-kbd, .iv kbd, .iv .iv-ctxchip, .iv .iv-dock-tempo, .iv .udf-fretnum, .iv .udf-sname, .iv .udf-snum, .iv .udf-step-count {
   font-family: var(--fw-mono);
   font-feature-settings: "tnum" 1, "zero" 0;
 }
@@ -415,8 +402,6 @@
 }
 .iv[data-motion=reduce] .iv-navitem, .iv[data-motion=reduce] .iv-btn { transition: none; }
 
-/* ---------------------------------------------------------------- late additions */
-.iv-beat.is-on { background: var(--iv-ink); }
 .iv .iv-article-title { font-style: italic; letter-spacing: -.02em; }
 .iv .iv-article-head {
   border-left: 1.5px solid var(--fw-margin);
@@ -536,9 +521,8 @@
 /* =====================================================================
    COHESION: one meaning per colour across the whole interface
    ===================================================================== */
-/* new things are pencil, not red */
-.iv .iv-badge { font-family: var(--fw-mono); font-weight: 500; letter-spacing: .02em; border-radius: 5px; background: transparent; box-shadow: inset 0 0 0 1px var(--iv-line); color: var(--iv-ink-2); }
-.iv .iv-badge.is-edited { background: color-mix(in srgb, var(--iv-b) 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--iv-b) 45%, transparent); color: var(--iv-b); }
+/* new things are pencil { font-family: var(--fw-mono); font-weight: 500; letter-spacing: .02em; border-radius: 5px; background: transparent; box-shadow: inset 0 0 0 1px var(--iv-line); color: var(--iv-ink-2); }
+
 /* the next step on a path is inked, visited ones are filled */
 .iv .iv-pathnav-next .iv-kicker, .iv .iv-dock-owner { color: var(--iv-b); }
 .iv .iv-continue .iv-ico, .iv .iv-pr-drill:hover > .iv-ico:last-child { color: var(--iv-ink); }
@@ -597,7 +581,7 @@
 .iv, .iv * { scrollbar-color: var(--iv-line) transparent; scrollbar-width: thin; }
 
 /* list rows respond like paper under a finger, not like a web table */
-.iv .iv-path-item a:hover, .iv .iv-pr-drill:hover, .iv .iv-topic li > a:first-child:hover { background: color-mix(in srgb, var(--iv-sunken) 55%, transparent); }
+.iv .iv-path-item a:hover, .iv .iv-pr-drill:hover { background: color-mix(in srgb, var(--iv-sunken) 55%, transparent); }
 
 /* =====================================================================
    ONE KEY, EVERYWHERE: every operable chip in the app is the same physical key
@@ -1049,9 +1033,8 @@
   .iv-navitem { margin: 0; min-height: 56px; font-size: var(--iv-t-xs); font-weight: 500; }
 }
 
-/* metadata stays quiet: "new edition" is a pencil note, not a sticker */
-.iv .iv-badge.is-edited { background: none; box-shadow: none; padding: 0; color: var(--iv-b); font-size: var(--iv-t-xs); letter-spacing: .06em; text-transform: uppercase; }
-.iv .iv-badge.is-edited::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 1px; }
+/* metadata stays quiet: "new edition" is a pencil note { background: none; box-shadow: none; padding: 0; color: var(--iv-b); font-size: var(--iv-t-xs); letter-spacing: .06em; text-transform: uppercase; }
+
 
 /* panels and sheets: one header style */
 .iv .iv-panel-title h2, .iv .iv-sheet-head h2, .iv .udf-sheet-head h2 { font-family: var(--iv-serif); font-variation-settings: "SOFT" 100; font-weight: 500; font-size: var(--iv-t-xl); letter-spacing: -.015em; }
@@ -1263,12 +1246,8 @@ html[data-check=protan] body::after { content: "Colour check \00B7  protan (red-
 .fw-chart.is-sel { box-shadow: 0 0 0 1.5px var(--iv-ink); }
 
 /* type roles: labels and controls in the humanist sans; numbers that are read off an instrument in tabular mono */
-.iv :is(.iv-kicker, .iv-label, .udf-field-label, .udf-q-sub, .iv-dock-owner, .iv-coc-fnname, .iv-badge) { font-family: var(--iv-sans); font-weight: 700; letter-spacing: .1em; font-size: var(--iv-t-xs); }
-.iv :is(.udf-fretnum, .udf-snum, .iv-ctxchip-tempo, .iv-dock-tempo, .udf-step-count, .iv-jam-bar-n, .iv-path-n, .fw-c-pos, kbd, .iv-kbd, .fw-numtext),
-.iv .udf svg .udf-fretnum, .iv .udf svg .udf-snum,
-
-.iv .iv-jam-neck svg .udf-fretnum,
- .iv .iv-jam-neck svg .udf-snum { font-family: var(--fw-num); font-feature-settings: "tnum" 1, "zero" 0; letter-spacing: 0; }
+.iv :is(.iv-kicker, .iv-label, .udf-field-label, .udf-q-sub, .iv-dock-owner, .iv-coc-fnname { font-family: var(--iv-sans); font-weight: 700; letter-spacing: .1em; font-size: var(--iv-t-xs); }
+.iv :is(.udf-fretnum, .udf-snum, .iv-dock-tempo, .udf-step-count, .iv-jam-bar-n, .iv-path-n, .fw-c-pos, kbd, .iv-kbd, .iv .udf svg .udf-fretnum, .iv .udf svg .udf-snum, .iv .iv-jam-neck svg .udf-fretnum, .iv .iv-jam-neck svg .udf-snum { font-family: var(--fw-num); font-feature-settings: "tnum" 1, "zero" 0; letter-spacing: 0; }
 .iv input[type=number] { font-family: var(--fw-num); }
 .iv .iv-ctxchip { font-family: var(--iv-sans); font-size: var(--iv-t-s); }
 
@@ -1288,14 +1267,13 @@ html[data-check=protan] body::after { content: "Colour check \00B7  protan (red-
    Setting up (progressions, the band) lives below the stage.
    ===================================================================== */
 .iv-jam-head { align-items: center; gap: 10px 20px; margin-bottom: 12px; }
-.iv-jam-idea { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; max-width: 62ch; font-size: var(--iv-t-s); }
+
 .iv-jam-transport { gap: 8px; justify-content: flex-end; }
-.iv-jam-tempo .iv-stepper { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 12px; background: var(--iv-sunken); }
-.iv-jam-tempo .iv-stepper .iv-btn { min-width: 36px; padding: 0 6px; box-shadow: none; background: transparent; }
-.iv-jam-tempo .iv-stepper-v { min-width: 66px; text-align: center; font-family: var(--fw-num, var(--fw-mono)); font-feature-settings: "tnum" 1; font-size: var(--iv-t-s); }
+
+
+
 .iv-jam-transport .iv-seg { margin: 0; }
-.iv-jam-transport .iv-kbd-hint { display: none; font-size: var(--iv-t-s); color: var(--iv-ink-3); }
-@media (hover: hover) and (pointer: fine) { .iv-jam-transport .iv-kbd-hint { display: inline; } }
+
 
 /* the progression: one row of chord keys, the bar number tucked into the corner */
 .iv-jam-rail { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 8px; margin: 0 0 8px; }
@@ -1316,14 +1294,14 @@ html[data-check=protan] body::after { content: "Colour check \00B7  protan (red-
 .iv-jam-stage .iv-jg-read { order: 0; margin: 0; }
 .iv-jam-stage .iv-jg-bar { order: 1; justify-content: space-between; }
 .iv-jam-stage > .iv-jam-neck { order: 2; }
-.iv-jam-stage > .iv-jg-legend { order: 3; margin: 0; }
+
 .iv-jam-stage .iv-jg-detail { order: 4; margin-top: 4px; }
-.iv-jam-stagebar { margin: 0 0 8px; }
+
 
 /* phones: transport first and thumb-sized, chords one tap each, the neck right after */
 @media (max-width: 700px) {
   .iv-jam-head { gap: 8px; margin-bottom: 10px; }
-  .iv-jam-idea { display: none; }
+
   .iv-jam-transport { width: 100%; justify-content: flex-start; gap: 6px; }
   .iv-jam-transport .iv-jam-play { flex: 1 1 auto; }
   .iv-jam-transport [data-k="jam-lib"] .iv-btn-t { display: none; }
@@ -1333,8 +1311,8 @@ html[data-check=protan] body::after { content: "Colour check \00B7  protan (red-
   .iv-jam-stage .iv-jg-bar { gap: 6px; }
 }
 @media (max-width: 700px) {
-  .iv-jam-tempo .iv-stepper .iv-btn { min-width: 32px; }
-  .iv-jam-tempo .iv-stepper-v { min-width: 0; padding: 0 4px; font-size: var(--iv-t-s); }
+
+
   .iv-jam-transport .iv-seg button { padding: 0 9px; }
   .iv-jam-transport [data-k="jam-shapes"] { padding: 0 10px; }
 }
@@ -1345,7 +1323,7 @@ html[data-check=protan] body::after { content: "Colour check \00B7  protan (red-
 }
 @media (max-width: 700px) {
   .iv-jam-transport { gap: 5px; }
-  .iv-jam-tempo .iv-stepper .iv-btn { min-width: 30px; padding: 0 4px; }
+
   .iv-jam-transport .iv-seg button { padding: 0 7px; font-size: var(--iv-t-s); }
   .iv-jam-transport [data-k="jam-shapes"] { padding: 0 8px; font-size: var(--iv-t-s); }
 }
