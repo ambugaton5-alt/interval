@@ -1,0 +1,40 @@
+"""Seated, wide and short windows (pc-uke-3, 6 Dec 2026). Chris plays three feet from a 34-inch 3440x1440 screen at
+100% Windows scaling; at that distance Interval's type needs about twice its size (handoffs/pc-uke.md, C2), which
+Chrome's zoom gives: 200% makes the window 1720x720. A laptop at 1366x768 is as short.
+
+    python3 -I seated.py <tests dir> <app dir>
+
+Checks: in Jam the whole neck sits above the transport at 1720x720 and 1366x768 (it was below the fold, under the
+chord cards, the reading and the controls); a chord's page draws its grips at 140 px or more on a desktop (it drew
+them at 92). Fails on pc-uke-1; passes after.
+"""
+import sys, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; fails = []
+
+
+def check(ok, msg):
+    print(("ok   " if ok else "FAIL ") + msg)
+    if not ok: fails.append(msg)
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME)
+    for W, Hh in ((1720, 720), (1366, 768)):
+        c = b.new_context(viewport={"width": W, "height": Hh}); c.route("**/*", H.router(app)); c.add_init_script(H.NO_TOUR)
+        pg = c.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        pg.goto(H.BASE + "index.html#/jam", wait_until="load"); pg.wait_for_timeout(3000)
+        r = pg.evaluate("""()=>{const n=document.querySelector('.iv-jam .iv-jam-neck .udf-board'), t=document.querySelector('.iv-jam-transport');
+          const a=n&&n.getBoundingClientRect(), b=t&&t.getBoundingClientRect(); return a&&b?{bottom:Math.round(a.bottom), top:Math.round(b.top), w:Math.round(a.width)}:null}""")
+        check(r and r["bottom"] <= r["top"] and r["w"] >= 800, f"{W}x{Hh}: Jam's neck is whole above the transport {r}")
+        check(not errs, f"{W}x{Hh}: no page errors {errs}")
+        c.close()
+    c = b.new_context(viewport={"width": 1440, "height": 900}); c.route("**/*", H.router(app)); c.add_init_script(H.NO_TOUR)
+    pg = c.new_page(); pg.goto(H.BASE + "index.html#/library/chords/Am", wait_until="load"); pg.wait_for_timeout(2500)
+    pg.evaluate("()=>{const f=document.querySelector('.ivc-fam .ivc-card'); f&&f.scrollIntoView()}"); pg.wait_for_timeout(500)
+    w = pg.evaluate("()=>{const s=document.querySelector('.ivc-fam .fw-chart-svg'); return s?Math.round(s.getBoundingClientRect().width):0}")
+    check(w >= 140, f"a chord's page draws its grips large on a desktop ({w} px)")
+    c.close(); b.close()
+print("SEATED", "PASS" if not fails else "FAIL")
+sys.exit(1 if fails else 0)

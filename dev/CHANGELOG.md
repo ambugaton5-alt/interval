@@ -2,6 +2,21 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · PC and ukulele pass, step 3: the seated screen (release `2026-12-06.pc-uke-2`)
+
+Chris: 34-inch 3440×1440 at 100% Windows scaling, about 3 feet away, seated. Measured in the page at that size
+(arcmin of cap height at his distance): note letters 10, degree numbers 7, passing chips 6, fret numbers 8, body text
+8; legibility guidance asks 16 to 18 at least and 20 to 22 for comfort. Chrome's zoom at 200% brings the note letters
+to 20 and keeps every canvas sharp (it raises the device pixel ratio), and the window becomes 1720×720.
+- **Jam in a short, wide window** (`58-iv-jam-v2.css`, from 1100 px wide and up to 860 px tall: a 1366×768 laptop or
+  a zoomed ultrawide): the reading and controls stand in a column beside the neck, so the whole neck sits above the
+  transport (it was below the fold).
+- **A chord's page draws its grips half as large again on a desktop** (`chords.js` styles): read from the seat.
+- Paid for inside the budget: two Jam rules that did nothing at that size went, and raw comments in `chords.js` and
+  `play.js` were shortened (Fretboard first load 2,117,011 → under its ceiling).
+- Proof: new `seated` (fast tier): fails on `pc-uke-1` on all three checks, passes here; `jamhead`, `desktop`,
+  `first_view`, `smoke`, `uke_doubles`, `reading_tools`, `library_tabs`, the gates and `budget_bytes` pass.
+
 ## 6 Dec 2026 · PC and ukulele pass, step 2: the rest of the scale named, inlays printed (Chris's pick C) (release `2026-12-06.pc-uke-1`)
 
 Chris on the A/B of the passing notes: "if I had to pick, it would be a, but I'm not really a fan. Can you think of an
