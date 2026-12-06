@@ -1,0 +1,186 @@
+"""The ukulele's recorded voice (pc-uke-5, 6 Dec 2026; F-006: "Ukulele plays nylon-guitar recordings").
+
+    python3 -I dev/tools/make_uke.py.txt <kind> <app dir> [out dir]
+
+Writes inst/uke.json and inst/uke-N.mp3 in the standard map format (dev/README.md, Quality), played by the band
+engine's `uke` voice. Two kinds, built so Chris can choose them blind by ear:
+
+  real  NeoSoundFonts' "Mahalo Hano Ukulele", recorded by Simone Piervergili (CC0;
+        github.com/NeoSoundFonts/SimonePiervergili-Ukulele): a real soprano uke, nine notes from C4 to A5, one
+        dynamic, mono, recorded on a phone in a living room. Each key plays its nearest recording, retuned.
+  body  The studio nylon set's recordings (Meta Open Sound, CC0: every fret of every string, three dynamics) at the
+        uke's pitches, string by string (the uke's C string from the guitar's G string, E from B, A and the high G from
+        the high E, a low G from the guitar's G), each passed through one filter: the uke's body and strings as
+        measured against the nylon guitar on the same notes. The measure is thgrund's "samples-ukulele" (an Ortega
+        Lizard recorded dry through an audio interface, CC0; github.com/thgrund/samples-ukulele): its C4 and C5 notes,
+        soft and hard, against the nylon set's own C4 and C5, harmonic by harmonic, smoothed over a third of an octave
+        and made minimum phase (so no pre-echo on the attack).
+
+Shipped (Chris's blind pick, 6 Dec 2026, over the phone uke and the filtered versions): `body` with UKE_BODY=0,
+the nylon recordings at the uke's pitches with no filter.
+
+Both: cut 3 ms before the onset, ended at -50 dB with a 50 ms fade; one gain (the loudest at -1 dB); levelled to the
+nylon set where they meet (gainDb). Credits: Settings › Credits and inst/CREDITS-guitars.txt.
+"""
+import json, os, subprocess, sys, glob
+import numpy as np
+
+kind, APP = sys.argv[1], sys.argv[2]
+OUT = sys.argv[3] if len(sys.argv) > 3 else APP
+SR, CH, GAP, MARK = 48000, 1, 2048, 4096
+REAL = os.environ.get('UKE_REAL', '/home/claude/neosoundfonts/simonepiervergili-ukulele')
+DRY = os.environ.get('UKE_DRY', '/home/claude/thgrund/samples-ukulele')
+
+
+def dec(f):
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-i', f, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, dtype=np.float32).copy()
+
+
+def cents_off(x, midi):
+    f0 = 440 * 2 ** ((midi - 69) / 12)
+    seg = x[int(0.05 * SR):int(0.55 * SR)].astype(np.float64)
+    if len(seg) < int(0.3 * SR): return 0.0
+    seg = seg * np.hanning(len(seg)); n = 1 << 20
+    S = np.abs(np.fft.rfft(seg, n)); fr = np.fft.rfftfreq(n, 1 / SR)
+    lo, hi = np.searchsorted(fr, f0 * 0.97), np.searchsorted(fr, f0 * 1.03)
+    i = lo + int(np.argmax(S[lo:hi]))
+    return float(1200 * np.log2(fr[i] / f0))
+
+
+def cut(x, floor_db=-50, longest=4.0):
+    a = np.abs(x); pk = float(a.max())
+    on = int(np.argmax(a > 0.05 * pk)); start = max(0, on - int(0.003 * SR))
+    y = x[start:start + int(longest * SR)].astype(np.float32).copy()
+    w = int(0.02 * SR); env = np.sqrt(np.convolve(y.astype(np.float64) ** 2, np.ones(w) / w, 'same'))
+    below = np.nonzero(env[int(0.2 * SR):] < env.max() * 10 ** (floor_db / 20))[0]
+    end = len(y) if not len(below) else int(0.2 * SR) + int(below[0])
+    y = y[:max(int(0.4 * SR), min(len(y), end + int(0.05 * SR)))]
+    f = min(int(0.05 * SR), len(y) // 4); y[-f:] *= np.linspace(1, 0, f, dtype=np.float32)
+    return y
+
+
+def harmonics(x, f0, n=24):
+    seg = x[int(0.03 * SR):int(0.8 * SR)].astype(np.float64)
+    seg = seg * np.hanning(len(seg)); N = 1 << 20
+    S = np.abs(np.fft.rfft(seg, N)); fr = np.fft.rfftfreq(N, 1 / SR); out = []
+    for k in range(1, n + 1):
+        f = k * f0
+        if f > 16000: break
+        lo, hi = np.searchsorted(fr, f * 0.985), np.searchsorted(fr, f * 1.015)
+        out.append((f, float(S[lo:hi].max()) + 1e-12))
+    return out
+
+
+def minphase_fir(freqs, gain_db, n=2048):
+    """A minimum-phase FIR whose magnitude follows gain_db at freqs (log-interpolated), by the real cepstrum."""
+    N = 8 * n; fr = np.fft.rfftfreq(N, 1 / SR)
+    lf = np.log(np.maximum(fr, 20.0))
+    g = np.interp(lf, np.log(freqs), gain_db, left=gain_db[0], right=gain_db[-1])
+    mag = 10 ** (g / 20)
+    c = np.fft.irfft(np.log(mag), N)
+    w = np.zeros(N); w[0] = 1; w[1:N // 2] = 2; w[N // 2] = 1
+    h = np.fft.irfft(np.exp(np.fft.rfft(c * w)), N)[:n]
+    return (h * np.hanning(2 * n)[n:]).astype(np.float64)
+
+
+nyl = json.load(open(f'{APP}/inst/nylon-hd.json'))
+NP = [dec(f'{APP}/inst/' + p['file']) for p in nyl['parts']]
+zone_audio = lambda z: NP[z['part']][z['start']:z['start'] + z['len']]
+
+takes = []   # (audio, root, layer, str or None, v)
+if kind == 'real':
+    for f in sorted(glob.glob(f'{REAL}/samples/*.wav')):
+        root = int(os.path.basename(f).split()[-1].split('.')[0])
+        takes.append((cut(dec(f)), root, 0, None, 0.6))
+    layers, attribution = 1, ('Mahalo Hano soprano ukulele recorded by Simone Piervergili (CC0), via NeoSoundFonts: nine notes, '
+                              'one dynamic, recorded on a phone in a living room.')
+    source = 'https://github.com/NeoSoundFonts/SimonePiervergili-Ukulele'
+elif kind == 'body':
+    # the body: uke over nylon, harmonic by harmonic, on C4 and C5, soft and hard
+    pts = []
+    for root, files in ((60, ['00_c3_long_soft', '02_c3_long_hard']), (72, ['05_c4_soft', '06_c4_hard'])):
+        f0 = 440 * 2 ** ((root - 69) / 12)
+        uk = [harmonics(dec(f'{DRY}/{f}.wav'), f0) for f in files]
+        nz = [z for z in nyl['zones'] if z['root'] == root and z['str'] in ((3, 4) if root == 60 else (4, 5))]
+        ny = [harmonics(zone_audio(z), f0) for z in nz]
+        for k in range(min(len(uk[0]), len(ny[0]))):
+            u = np.mean([20 * np.log10(h[k][1]) for h in uk]); v = np.mean([20 * np.log10(h[k][1]) for h in ny])
+            pts.append((uk[0][k][0], u - v))
+    pts.sort(); fq = np.array([p[0] for p in pts]); d = np.array([p[1] for p in pts])
+    d = d - np.median(d[(fq > 300) & (fq < 3000)])      # level is the map's business, not the filter's
+    # smooth over a third of an octave, then clamp: the curve is a body, not a comb of single harmonics
+    grid = np.geomspace(80, 16000, 120); sm = []
+    for g in grid:
+        m = np.abs(np.log2(fq / g)) <= 1 / 6
+        sm.append(np.mean(d[m]) if m.any() else np.nan)
+    sm = np.array(sm); ok = ~np.isnan(sm); sm = np.interp(np.log(grid), np.log(grid[ok]), sm[ok])
+    sm = np.convolve(np.pad(sm, 4, mode='edge'), np.ones(9) / 9, 'valid')
+    sm = np.clip(sm, -12, 9) * float(os.environ.get('UKE_BODY', '1'))   # UKE_BODY=0: the nylon notes as they are (a control)
+    H = minphase_fir(grid, sm)
+    print('body curve (dB) at 100 200 400 800 1.6k 3.2k 6.4k 12.8k Hz:',
+          ' '.join(f'{np.interp(np.log(f), np.log(grid), sm):+.1f}' for f in (100, 200, 400, 800, 1600, 3200, 6400, 12800)))
+    # the uke's strings (high G and low G tunings) from the guitar's: G string for C, B for E, high E for A and high G,
+    # G for a low G; every fret to the 15th, every dynamic
+    UKE = [(0, 67, 5), (0, 55, 3), (1, 60, 3), (2, 64, 4), (3, 69, 5)]
+    seen = set()
+    for us, open_m, gs in UKE:
+        for fret in range(0, 16):
+            m = open_m + fret
+            cand = [z for z in nyl['zones'] if z['str'] == gs]
+            have = sorted(set(z['root'] for z in cand))
+            r = min(have, key=lambda q: (abs(q - m), q))
+            for z in [z for z in cand if z['root'] == r]:
+                key = (us, m, z['vlo'])
+                if key in seen: continue
+                seen.add(key)
+                y = np.convolve(zone_audio(z).astype(np.float64), H)[:z['len']].astype(np.float32)
+                takes.append((cut(y), m, z, us, z['v'], r))
+    layers, attribution = 3, ('Studio nylon recordings (Meta Open Sound, CC0) at the ukulele\'s pitches, string by string, through '
+                              'the body of an Ortega Lizard soprano ukulele measured from thgrund\'s samples-ukulele (CC0).')
+    source = 'https://github.com/facebookincubator/Meta-open-sound + https://github.com/thgrund/samples-ukulele'
+else:
+    sys.exit('kind: real or body')
+
+# one gain; zones; parts
+pk = max(float(np.abs(t[0]).max()) for t in takes); G = 0.89 / pk
+PART = int(200 * SR); parts, zones = [], []
+def new_part():
+    p = np.zeros(8192, np.float32); p[MARK] = 0.8435; return [p]
+cur, cur_len = new_part(), 8192
+roots = sorted(set(t[1] for t in takes))
+for t in sorted(takes, key=lambda t: (t[1], t[3] if t[3] is not None else -1, (t[2]['vlo'] if isinstance(t[2], dict) else 0))):
+    y = np.clip(t[0] * G, -0.98, 0.98).astype(np.float32)
+    if cur_len + len(y) + GAP > PART:
+        parts.append(np.concatenate(cur)); cur, cur_len = new_part(), 8192
+    if kind == 'real':
+        r = t[1]; lo = min(k for k in range(48, 90) if min(roots, key=lambda q: (abs(q - k), q)) == r)
+        hi = max(k for k in range(48, 90) if min(roots, key=lambda q: (abs(q - k), q)) == r)
+        z = {'lo': lo, 'hi': hi, 'root': r, 'v': t[4], 'vlo': 0.0, 'vhi': 1.01, 'part': len(parts), 'start': cur_len, 'len': len(y),
+             'tune': round(-cents_off(y, r), 2)}
+    else:
+        src = t[2]; m = t[1]
+        z = {'lo': m, 'hi': m, 'root': t[5], 'v': src['v'], 'vlo': src['vlo'], 'vhi': src['vhi'], 'part': len(parts), 'start': cur_len,
+             'len': len(y), 'tune': src['tune'], 'str': t[3]}
+    zones.append(z); cur += [y, np.zeros(GAP, np.float32)]; cur_len += len(y) + GAP
+parts.append(np.concatenate(cur))
+os.makedirs(f'{OUT}/inst', exist_ok=True)
+files = []
+for i, p in enumerate(parts):
+    name = f'uke-{i}.mp3'
+    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '128k', f'{OUT}/inst/{name}'], input=p.tobytes(), check=True)
+    files.append({'file': name, 'frames': len(p)})
+for old in glob.glob(f'{OUT}/inst/uke-*.mp3'):
+    if os.path.basename(old) not in [f['file'] for f in files]: os.remove(old)
+# level against the nylon set where they meet: RMS of the first half-second at C5, middle dynamic
+def rms(a): return float(np.sqrt(np.mean(a[:int(0.5 * SR)].astype(np.float64) ** 2)))
+uz = [z for z in zones if z['lo'] <= 72 <= z['hi'] and (z['vlo'] <= 0.6 < z['vhi'])]
+nz = [z for z in nyl['zones'] if z['lo'] <= 72 <= z['hi'] and z['vlo'] <= 0.6 < z['vhi']]
+UP = [dec(f'{OUT}/inst/' + f['file']) for f in files]
+u = np.median([rms(UP[z['part']][z['start']:z['start'] + z['len']]) for z in uz]); n = np.median([rms(zone_audio(z)) for z in nz])
+gain_db = round(20 * np.log10(n / u) + (nyl.get('gainDb') or 0), 2)
+meta = {'format': nyl['format'], 'version': nyl['version'], 'mark': MARK, 'channels': 1, 'layers': layers, 'rel': nyl['rel'],
+        'license': 'CC0-1.0', 'name': 'uke', 'sr': SR, 'parts': files, 'attribution': attribution, 'source': source, 'kind': kind,
+        'gainDb': gain_db, 'zones': zones}
+json.dump(meta, open(f'{OUT}/inst/uke.json', 'w'), separators=(',', ':'))
+print(f'uke ({kind}): {len(zones)} zones, {len(files)} parts, {sum(f["frames"] for f in files) / SR:.0f} s, gainDb {gain_db}')

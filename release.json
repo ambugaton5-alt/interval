@@ -1,12 +1,12 @@
 {
  "app": "interval",
- "release": "2026-12-06.pc-uke-3",
+ "release": "2026-12-06.r-13",
  "sha256": {
-  "index.html": "11fc3686cd6d54b57ce2c516c2ed9f17b54dc4aace7a2cdfa013d9cd8775223b",
+  "index.html": "d8a968dfd3da5d76890d7529f78b9b649b215d34212398ac8cbce203debde3f5",
   "lenses.js": "b3e57017e9bba40aa728d485c29e53a7f3751c1d247c96bff11fd481743799c8",
   "practice.js": "366d8588d94fc0ecfe56c5788657a9e9865ed8b43342e1dc33d11898ab6ed721",
   "partner.js": "043039651f1e02694457c65e06b2e8710f9f83b63b0d53990da10027ea82b4ea",
-  "play.js": "b8fe697de48d1a23991f7cf81aa476d04bbabdde0b7e864a3651c2cb00a49032",
+  "play.js": "f1a01de5d88371e34e6b15fdcb5714d878f5ecb73e28025e46994200d578bf01",
   "content.json": "5c68a9efe99180dae550e24e6a3b530f7533610e5e17edd2fd1eac8f5dfafc81"
  }
 }

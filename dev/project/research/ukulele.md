@@ -66,3 +66,17 @@ Candidates, none verified for licence or quality yet:
 - PatchArena "FLukelele": 26 finger-plucked samples, free 16-bit SFZ (Bedroom Producers Blog, 2014); licence terms to
   read.
 - Pianobook "Lunar Ukulele"; Decent Samples "Banjo Ukulele" (a banjo-uke: a voice for later, not the main one).
+
+## The voice, round 1 (6 Dec 2026): five candidates, blind
+
+Found on GitHub, both CC0: NeoSoundFonts' Mahalo Hano soprano (nine notes C4 to A5, one dynamic, a phone recording in a
+living room) and thgrund's samples-ukulele (an Ortega Lizard recorded dry through an interface: C4 and C5 only, soft
+and hard, plus palm mutes, dead notes, slides, vibrato and a harmonic). Neither is a playable multisample on its own.
+`dev/tools/make_uke.py.txt` builds a set two ways: `real` (Mahalo, nearest note retuned) and `body` (the studio nylon
+set's every-fret, three-dynamic recordings at the uke's pitches, string by string, through the Ortega's body measured
+against the nylon on C4 and C5: about +9 dB at 800 Hz and -12 dB above 3 kHz, minimum phase; `UKE_BODY` scales it).
+Found on the way: a uke's notes never loaded a recorded set at all (the guitar warmed was always the steel acoustic and
+a first voice change never fetched), so the uke has been the modelled string. Blind page, levels matched:
+https://claude.ai/artifact/1wfXYzZ13aYLuLJBWevPSp ; the key is `uke-voice-key.json` (1 today's modelled string,
+2 Mahalo, 3 plain nylon, 4 full body, 5 half body). Verdict (Chris, 6 Dec): "best 3, second 4, most like a real uke 3, never ship 2, 5". 3 shipped as
+`2026-12-06.pc-uke-4`.

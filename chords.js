@@ -931,12 +931,12 @@
   };
 
   const CSS = `
-.iv .ivc{max-width:1180px;margin:0 auto;padding:clamp(12px,3vw,28px) clamp(14px,3vw,32px) 80px;color:var(--c-ink,var(--iv-ink))}
+.iv .ivc{max-width:1180px;margin:0 auto;padding:clamp(12px,calc(3*var(--iv-vw,1vw)),28px) clamp(14px,calc(3*var(--iv-vw,1vw)),32px) 80px;color:var(--c-ink,var(--iv-ink))}
 .iv .ivc-crumb{margin:0 0 6px;font-size:14px}
 .iv .ivc-crumb a{color:var(--c-ink-2,var(--iv-ink-2));text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
 .iv .ivc-crumb a:hover{color:var(--c-ink,var(--iv-ink))}
 .iv .ivc-top{display:grid;gap:12px;margin:0 0 22px}
-.iv .ivc-h1{font-family:var(--iv-serif);font-size:clamp(30px,4.6vw,44px);line-height:1.02;margin:0;letter-spacing:-.01em;font-weight:400}
+.iv .ivc-h1{font-family:var(--iv-serif);font-size:clamp(30px,calc(4.6*var(--iv-vw,1vw)),44px);line-height:1.02;margin:0;letter-spacing:-.01em;font-weight:400}
 .iv .ivc-h1 .fw-c-acc{font-size:.72em;position:relative;top:-.34em;margin-left:.03em}
 .iv .ivc-lede{margin:0;max-width:62ch;color:var(--c-ink-2,var(--iv-ink-2));font-size:16px;line-height:1.45}
 .iv .ivc-lede strong{color:var(--c-ink,var(--iv-ink));font-weight:600}
@@ -948,7 +948,7 @@
 .iv .ivc-qgo b{font-family:var(--iv-serif);font-weight:400;font-size:19px}
 .iv .ivc-sec{margin:0 0 30px}
 .iv .ivc-sec-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:0 0 12px}
-.iv .ivc-sec-h h2{font-size:clamp(20px,2.6vw,24px);margin:0}
+.iv .ivc-sec-h h2{font-size:clamp(20px,calc(2.6*var(--iv-vw,1vw)),24px);margin:0}
 .iv .ivc-note{font-size:13px;color:var(--c-ink-3,var(--iv-ink-3))}
 .iv .ivc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:14px 12px}
 .iv .ivc-tile{display:grid;justify-items:center;gap:6px;min-width:0}
@@ -1026,7 +1026,7 @@
   .iv .ivc-card .fw-chart{width:100px}
   .iv .ivc-card{min-width:96px;min-height:140px}
   .iv .ivc-types{grid-template-columns:1fr}
-  .iv .ivc-row{margin:0 calc(-1 * clamp(14px,3vw,32px));padding-left:clamp(14px,3vw,32px);padding-right:clamp(14px,3vw,32px);scroll-padding-left:clamp(14px,3vw,32px)}
+  .iv .ivc-row{margin:0 calc(-1 * clamp(14px,calc(3*var(--iv-vw,1vw)),32px));padding-left:clamp(14px,calc(3*var(--iv-vw,1vw)),32px);padding-right:clamp(14px,calc(3*var(--iv-vw,1vw)),32px);scroll-padding-left:clamp(14px,calc(3*var(--iv-vw,1vw)),32px)}
 }
 `;
 })(typeof window !== 'undefined' ? window : globalThis);

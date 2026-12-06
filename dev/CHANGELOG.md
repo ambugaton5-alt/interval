@@ -4,6 +4,10 @@ Newest first. Each entry: date, what changed, the patch that does it, how it was
 
 ## 6 Dec 2026 · Black note v2: by night like the path tracer (Folio, release `2026-12-06.r-13`)
 
+Also in r-13, **lean shaders v2**: since integrate-1 `folio-lit.js` is on every first load, so its shaders ship without
+their notes (`glsl_lean` in `build_folio_lit`, as the page's): 2.3 KB lighter on every entry point with this release's
+code added; `budget_bytes` ceilings ratcheted down 2 KB (Fretboard 2,360,998, Library 2,137,044, Jam 2,097,988).
+
 Photoreal step 3, the first material. Chris (6 Dec, of `dev/render/truth/bulb-2026-12-06/black-night.png`'s sheet): "Night
 like reference". By night a sounding black card's light outline is cut too (a thin warm rim) and its black keeps 0.12 of
 the ember (was 0.35): R0 stencil-night rim ΔE 11.0 to 3.4, face 21.3 to 7.3. By day the glowing band stays: a version
@@ -19,6 +23,37 @@ accepted release is on main (no other branch holds unreleased work), and the who
 pc-uke-3. Tried for step 3 and left out pending Chris: a black card's ember at 0.45 by day (realism) fails the day
 legibility rule (the band inside its rim 2.12:1 against 3). Proof: `folio`, `edge_aa`, `smoke`, `budget_bytes`;
 `marker_states`, `even_light`, `press` with Folio on.
+
+## 6 Dec 2026 · Viewport units under Size on screen (a fix; release `2026-12-06.pc-uke-5`)
+
+Found checking the menus on Chris's screen: with Size on screen at 200% (3440x1440, Auto), CSS vh and vw still measure
+the real window, so the rail (100dvh) was 1440 tall in a 720 window and Settings sat a window below the fold; any
+dialog sized in vh could overrun. `dev/tools/page.py.txt` `vunits` writes every built viewport length as
+`calc(N*var(--iv-vh,1vh))` (idempotent; skips anything glued to a word, a dot, a hash or base64 punctuation);
+`play.js` and `chords.js`, not built, carry the long form; `blocks/68-iv-scale.js` sets `--iv-vh` and `--iv-vw` to a
+hundredth of the zoomed window and removes them at 100%. Proven: `scale` (the rail one window tall, Settings on
+screen, no sideways scroll), desktop, seated, smoke, budget_bytes (every ceiling rises 1.4 KB, once).
+
+## 6 Dec 2026 · PC and ukulele pass, step 5: the ukulele's own voice (release `2026-12-06.pc-uke-4`)
+
+Chris: "Start with integrating and polishing the ukulele voice, publish". F-006 ("Ukulele plays nylon-guitar
+recordings") turned out worse than its title: a uke's notes never loaded a recording at all. `warmGuitar` always fetched
+the steel acoustic, and the first voice change (to the nylon voice a uke asks for) only reconfigured the engine, so a
+uke played the modelled string.
+- **The voice.** Five candidates, blind and level-matched (https://claude.ai/artifact/1wfXYzZ13aYLuLJBWevPSp; the key
+  is `research/uke-voice-key.json`). Chris: "best 3, second 4, most like a real uke 3, never ship 2, 5". Shipped: 3, the
+  studio nylon recordings at the uke's pitches, string by string, every fret to the 15th, three dynamics
+  (`inst/uke.json`, `uke-0..2.mp3`, 9.4 MB, fetched only for a uke; `dev/tools/make_uke.py.txt` body, UKE_BODY=0).
+  Never shipped: the phone-recorded soprano (2) and the half-strength body filter (5); 4, the full filter, was second.
+- **The engine's `uke` voice** (`08`: GTR_REC, the trims, the modelled stand-in) and the band's (`09`: REC_FOR,
+  RECORDED_INSTS for Settings › Credits, `singleVoice`): a uke's notes and chords play it; the baritone keeps the nylon.
+  In the app the uke now sounds as loud as a guitar's recorded notes (-28.8 against -29.2 dB on the same passage; the
+  modelled string was 8 dB louder).
+- **The guitar warmed is the instrument's own** (`warmGuitar`, and the first voice in `note` and `strumChord`).
+- **A uke strums its strings in their order on the neck** (`ukeStrings` in `strumChord`): high-G Am is struck A4, C4,
+  E4, A4 from string 4, not from the lowest pitch up.
+- Proof: `uke_doubles` gains two checks (a high-G note fetches the uke set, a baritone's the nylon); `quality`,
+  `smoke`, `store`, `scale`, the gates and `budget_bytes` (ceilings +1.2 KB once, owed back with L0b) pass.
 
 ## 6 Dec 2026 · PC and ukulele pass, step 4: size on screen (release `2026-12-06.pc-uke-3`) · released at Chris's word ("Release")
 

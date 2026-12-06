@@ -1,0 +1,32 @@
+{
+ "1": {
+  "id": "today",
+  "what": "today: the modelled string (what a uke plays now on most pages)",
+  "gain_db": 3.7,
+  "peak_db": -0.8
+ },
+ "2": {
+  "id": "real",
+  "what": "a real soprano uke (Mahalo), phone recording, nine notes",
+  "gain_db": 7.0,
+  "peak_db": -0.1
+ },
+ "3": {
+  "id": "plain",
+  "what": "studio nylon recordings at the uke's pitches, string by string",
+  "gain_db": 11.7,
+  "peak_db": -1.1
+ },
+ "4": {
+  "id": "body",
+  "what": "nylon recordings through the full measured uke body (Ortega Lizard)",
+  "gain_db": 13.3,
+  "peak_db": -1.9
+ },
+ "5": {
+  "id": "half",
+  "what": "nylon recordings through half the measured uke body",
+  "gain_db": 12.8,
+  "peak_db": -2.2
+ }
+}

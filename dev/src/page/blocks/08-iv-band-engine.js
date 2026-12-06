@@ -982,7 +982,8 @@ class GuitarBus {
   setVoice(voice) {
     this.voice = voice;
     this.shaper = new Shaper();
-    if (voice === 'acoustic' || voice === 'nylon') {
+    // pc-uke-5: the ukulele's voice is a nylon instrument; its modelled stand-in (no recordings loaded) shares nylon's body
+    if (voice === 'acoustic' || voice === 'nylon' || voice === 'uke') {
       const modes = voice === 'acoustic'
         ? [[98, 9, 0.8], [196, 11, 0.5], [240, 8, 0.5], [395, 6, 0.32], [560, 6, 0.28], [870, 5, 0.22], [1250, 4, 0.2], [2600, 3, 0.2]]
         : [[92, 7, 0.85], [185, 9, 0.55], [225, 7, 0.5], [380, 5, 0.32], [520, 5, 0.28], [800, 4, 0.18]];
@@ -1476,12 +1477,13 @@ class BassRig {
 }
 
 const GTR_DYN = { heavy: 18 }, GTR_DYN_REF = 0.85, GTR_DYN_LO = -5, GTR_DYN_HI = 3;
-const GTR_REC = { acoustic: 'acoustic', nylon: 'nylon', clean: 'electric', crunch: 'electric', heavy: 'electric' };
+const GTR_REC = { acoustic: 'acoustic', nylon: 'nylon', uke: 'uke', clean: 'electric', crunch: 'electric', heavy: 'electric' };
 /** A kit's bus trim: recorded kits are calibrated under k_<id> (the studio kit under drs). */
 const kitTrim = (id, rec) => (rec ? VOICE_TRIM['k_' + id] ?? VOICE_TRIM.drs : dmKit(id) ? VOICE_TRIM['dm_' + dmKit(id)] ?? 0 : VOICE_TRIM[id]) || 0;
 const REC_KEYS_FX = { piano: 'rpiano', ep: 'ep', strings: 'rec' };
 Object.assign(VOICE_TRIM, { r_piano: -5.14, r_ep: -10.09, r_strings: -7.42, r_acoustic: -20.83, r_nylon: -11.19, r_bass: -5.87,
   nam_clean: -10.20, nam_crunch: -8.05, nam_heavy: -5.22 });
+VOICE_TRIM.uke = VOICE_TRIM.nylon; // pc-uke-5: the uke's set is levelled to the nylon set (its map's gainDb)
 // heavy guitar v2: both high-gain trims (heavy, nam_heavy) were 2.8 dB up on the figures levelled on 30 Nov (-15.49, -8.62).
 // heavy guitar v3: 0.6 dB more on both, which holds the guitars' K-weighted loudness where v2 had it under the new
 // voicing (Thrash guitars alone, bench: -21.5 LK both; captured and modelled amp within 0.2).
@@ -1892,13 +1894,13 @@ class BandProcessor extends BaseProcessor {
             v.pan = e.inst === 'gtr' ? -0.3 : 0.3;
             v.target = e.inst;
             // electric DI samples go through the amp; recorded acoustics skip the body model
-            v.mono = !(this.voices.gtr === 'acoustic' || this.voices.gtr === 'nylon');
+            v.mono = !(this.voices.gtr === 'acoustic' || this.voices.gtr === 'nylon' || this.voices.gtr === 'uke');
             if (e.mute) v.release(40 + (1 - e.mute) * 200);
             slots[e.s] = v;
           } else {
             const v = this.alloc(this.strings);
             const voice = this.voices.gtr;
-            const prof = voice === 'acoustic' ? STRING_PROFILES.acoustic : voice === 'nylon' ? STRING_PROFILES.nylon : STRING_PROFILES.electric;
+            const prof = voice === 'acoustic' ? STRING_PROFILES.acoustic : voice === 'nylon' || voice === 'uke' ? STRING_PROFILES.nylon : STRING_PROFILES.electric;
             v.start(e.n, e.v, e.mute || 0, prof, rng);
             v.target = e.inst;
             slots[e.s] = v;
@@ -2222,7 +2224,7 @@ class BandProcessor extends BaseProcessor {
     if (!this.idle('gi', bus.igL, bus.igR)) {
       this.acEq.stereo(bus.igL, bus.igR, n);
       this.tilt.gtrI.stereo(bus.igL, bus.igR, n);
-      addSt(bus.igL, bus.igR, 'gtr', V.gtr === 'nylon' ? VOICE_TRIM.r_nylon : VOICE_TRIM.r_acoustic, SK.gtrI);
+      addSt(bus.igL, bus.igR, 'gtr', V.gtr === 'nylon' || V.gtr === 'uke' ? VOICE_TRIM.r_nylon : VOICE_TRIM.r_acoustic, SK.gtrI);
     }
 
     // bass: string models + synth bass + samples share one chain

@@ -99,6 +99,14 @@ window (200% at 3440×1440), with a viewing distance in Settings › Appearance 
 100%). Method and proof in the CHANGELOG. For his ultrawide in a real browser window (about 3440×1300 inside Chrome's
 toolbars) Auto gives 175% and Playing 200%. If he set Chrome to 200% after step 3, Ctrl+0 returns it so Auto can work.
 
+## C2e. Step 5, the ukulele's voice (6 Dec 2026, `2026-12-06.pc-uke-4`)
+
+Blind pick of five: the studio nylon recordings at the uke's pitches, string by string (3), over the full Ortega body
+filter (4, second), the phone-recorded Mahalo (2, never) and the half filter (5, never). Shipped with the fixes that
+make it heard at all (the instrument's own guitar warmed) and a uke's strums in string order. Polish next week, at
+Chris's word: dynamics and strum feel on the uke, the dead-note chunk (thgrund's dead notes, CC0), a recorded low-G
+check, the baritone's own voice, and Jam's band on a uke.
+
 ## C3. Waiting on Chris
 
 - Passing notes: decided, C (released).
