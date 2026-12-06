@@ -24,7 +24,9 @@ of work at Chris's word; no sound code, lighting or saved-key shape touched.
 
 ## B. Next, in the doc's order
 
-1. **Triads** (Chords): the grip chain (choose one grip per chord on a string set to minimise voice motion, ties kept),
+1. **Triads**: built (on branch `practice-next`, after `practice-1`; NAVIGATION.md, Triads). Grips are computed in
+   `practice.js` (`Tri.grips`, `Tri.chain`), not taken from `chords.js`, so the capo is honoured by construction. Not yet:
+   the strummed passes graded by onset, quality pairs (C against Cm), "keep the top note" and "climb" voicing rules. Was: the grip chain (choose one grip per chord on a string set to minimise voice motion, ties kept),
    hosted on Chord changes' engine in `play.js` (`changeChart`, `pulseView`, `CH.hide`); grips from `chords.js`
    `voicings(...).fams` triad rows. Picked passes (one string at a time) are what the microphone can check. Must not
    inherit F-044: sound its grips through `capoNow` or refuse a capo and say so. Doc's loop: Em 4-5-3, C 5-5-3,
@@ -32,8 +34,10 @@ of work at Chris's word; no sound code, lighting or saved-key shape touched.
 2. **Clean picking** (Rhythm & picking): problems as rows (symptom, name, model, frets, steps): string crossing (E28),
    synchronisation (E28), gallop vs reverse gallop (HV04: onsets on sixteenths 1,3,4 or 1,2,3), barre buzz (opens
    Chord changes level 1). Practise this keys on E28 and HV04. Icon must not be a pick (Jam's).
-3. **Scale shapes level 1, Play along**, sharing a transport strip with Arpeggios (lift `settingsBar` and the score
-   builder out of `Arp`); its order *chord tones with passing notes* is the bridge (G B C D).
+3. **Scale shapes level 1, Play along**: built (`2026-12-06.practice-2`). Next in that plan: **CAGED connections**,
+   phases 2 and 3 of https://claude.ai/artifact/KSoddyzCoDMKPKmtdWy5CZ (five places for one chord, roots, grow the scale;
+   then the doorway, name the shape, a progression in one area, break the box). Chris's three open questions are at the
+   end of that doc. Play along later: Listen grading, a chord-first layer order (grip, chord tones, pentatonic, scale).
 4. **Strumming level 7, Accents** (`DudUduDu`, 3+3+2; easier `DuduDudu`) and **Keep the time level 7, The band
    changes** (half-time drums under the same part).
 5. Arpeggios later: whole position, in fours, cycle positions and keys, TAB under the neck, m7♭5 and dim7, ukulele and

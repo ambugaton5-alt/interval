@@ -1156,7 +1156,7 @@ const STYLES = {
       high: { K: 'x...x...x...x...', S: '........x.......', H: 'x.x.x.x.x.x.x.x.' },
     },
     bass: { low: 'R.......R...5...', mid: '..R.R...R.5.6...', high: 'R.R...R.5.5.6.A.' },
-    gtr: { part: 'strum', voice: 'clean' }, keys: { part: 'comp', voice: 'o_bubble' },
+    gtr: { part: 'strum', voice: 'clean' }, keys: { part: 'bubble', voice: 'o_bubble' },
     strum: { low: '....C.......C...', mid: '....C.......C...', high: '..C...C...C...C.' },
   },
   bossa: {
@@ -1488,7 +1488,7 @@ const SYNTH_PARTS = { lead: 'Lead line (calls and answers)', answer: 'Answers th
 const VOICE_ALIAS = { organ: 'o_jazz', pad: 'p_warm', synth: 'b_round' };
 /** A synth preset's role (bass, organ, pad, keys, brass, arp, lead, chip), or null for a recorded sound. */
 const synthRole = (id) => (SYNTHS[id] ? SYNTHS[id][1] : null);
-const KEYS_PARTS = { pad: 'Sustained', block: 'Block chords', ballad: 'Ballad (broken left hand)', pulse: 'Eighth-note pulse', comp: 'Rhythmic comp', arp: 'Arpeggio', none: 'Off' };
+const KEYS_PARTS = { pad: 'Sustained', block: 'Block chords', ballad: 'Ballad (broken left hand)', pulse: 'Eighth-note pulse', comp: 'Rhythmic comp', arp: 'Arpeggio', bubble: 'Organ bubble (reggae)', none: 'Off' };
 const KITS = { drs: 'Studio kit', rock: 'Rock room kit', tight: 'Tight kit', metal: 'Metal kit', virtuosity: 'Virtuosity kit', vintage: 'Vintage kit', lofi: 'Lo-fi kit', jazz: 'Brush kit', ...MACHINES };
 /** Kit ids from older saves (the electronic kit is the 808 now). */
 const KIT_ALIAS = { studio: 'drs', electronic: 'e808' };
@@ -1818,6 +1818,28 @@ function hash(events) {
   return h.toString(16).padStart(8, '0');
 }
 
+// ── the organist (organ v2, 6 Dec 2026) ──
+// What an organist does besides the notes. Drawbars: a registration for each level of the song (energy 1-2, 3, 4, 5;
+// the energy-3 one is the preset's own sound), pulled at the downbeat of a section. The rotary: switched to fast a beat
+// or so before the section that needs it, so the horn is up to speed on the downbeat, and back to slow on the downbeat
+// of a calmer one (the rotors coast down over several seconds, the bloom players use); fast on the last held chord of a
+// gospel or rock song. The expression pedal: a level per energy, a crescendo through the bar before a louder section, a
+// small swell into held chords in the quiet parts. Gospel and rock moves: a palm glissando up the scale into a loud
+// section, and a grace smear (the top note crushed from a semitone below) on some chord changes.
+// reg: drawbar strings, padded with 0; perc: bit i on for registration i (third harmonic, fast); fast: the energy
+// that wants the fast rotor; smear, gliss: how often (0 to 1); hold: fast on the final chord; ex: the pedal set back
+// (the bubble plays four times the notes of a skank and sits under the band, not on it).
+const ORGANIST = {
+  o_jazz: { reg: ['838', '888', '888', '8886'], perc: 0b1110, fast: 4, smear: 0.25, gliss: 0 },
+  o_gospel: { reg: ['0088', '888800008', '888800008', '888888888'], perc: 0, fast: 5, smear: 0.35, gliss: 0.7, hold: 1 },
+  o_rock: { reg: ['888', '8888', '8888', '888808008'], perc: 0, fast: 5, smear: 0.15, gliss: 0.5, hold: 1 },
+  o_soft: { reg: ['0066', '0086', '0088', '608800400'], perc: 0, fast: 9, smear: 0, gliss: 0 },
+  o_bubble: { reg: ['6088', '6088', '6088', '6088'], perc: 0, fast: 9, smear: 0, gliss: 0, ex: -0.12 },
+};
+// the pedal per energy; 0.8 is each preset's calibrated level. Quiet sections sit only a little under it (Chris, 6 Dec:
+// the organ "a little too low in the mix" in a few clips at the first setting, 0.62 to 0.72).
+const ORG_EXPR = [0.74, 0.74, 0.8, 0.84, 0.9, 0.96];
+const orgReg = (O, e) => { const i = e <= 2 ? 0 : e - 2; return { bars: Array.from(O.reg[i].padEnd(9, '0'), Number), perc: O.perc >> i & 1 ? { h: 3, fast: true } : null }; };
 /**
  * Arrange a song.
  * opts: { only: sectionIndex, countIn: bars, ending: bool }
@@ -1938,6 +1960,7 @@ function arrange(song, opts = {}) {
   const syn = band.synth || { on: false };
   const synVoice = VOICE_ALIAS[syn.voice] || syn.voice;
   let prevSyn = null, synHeld = new Map(), rotFast = null;
+  const orgState = { reg: '', expr: -1 }, orgRnd = mulberry32((seed * 7919 + 17) >>> 0);
   const motifs = new Map();
   const motifOf = (si) => {
     if (!motifs.has(si)) {
@@ -2339,9 +2362,38 @@ function arrange(song, opts = {}) {
       const kLevel = levelFor(bar.energy, band.keys.busy);
       const f = feel.keys;
       const kRole = synthRole(keysVoice);
-      const piano = keysVoice === 'piano' || keysVoice === 'ep' || !!(SYNTHS[keysVoice] && SYNTHS[keysVoice][2]);
-      if (kRole === 'organ') { const fast = bar.energy >= 5; if (fast !== rotFast) { push({ t: barStart, inst: 'keys', k: 'rot', fast }); rotFast = fast; } }
       const note = (t, n, v, len) => { push({ t, inst: 'keys', k: 'on', n, v: Math.min(1, v) }); const off = { t: t + len, inst: 'keys', k: 'off', n }; push(off); return off; };
+      const piano = keysVoice === 'piano' || keysVoice === 'ep' || !!(SYNTHS[keysVoice] && SYNTHS[keysVoice][2]);
+      const O = kRole === 'organ' ? ORGANIST[keysVoice] : null;
+      // a grace smear into the top of some chords: the top note crushed from a semitone below
+      const smearTop = (vc) => (O && O.smear && orgRnd() < O.smear * (bar.energy >= 3 ? 1 : 0.5) ? Math.max(...vc) : -1);
+      if (kRole === 'organ' && !O) { const fast = bar.energy >= 5; if (fast !== rotFast) { push({ t: barStart, inst: 'keys', k: 'rot', fast }); rotFast = fast; } }
+      if (O) {
+        const turn = next && next.si !== bar.si, ne = next ? next.energy : bar.energy;
+        // drawbars at the section's downbeat (and the song's first bar, whatever the organ was left on)
+        const rg = orgReg(O, bar.energy), rk = rg.bars.join('') + !!rg.perc;
+        if (rk !== orgState.reg) { push({ t: barStart, inst: 'keys', k: 'reg', bars: rg.bars, perc: rg.perc }); orgState.reg = rk; }
+        // the rotary: up a beat ahead of a fast section, down on the downbeat of a slow one, fast on a final hold
+        const want = bar.energy >= O.fast;
+        if (want !== rotFast) { push({ t: barStart, inst: 'keys', k: 'rot', fast: want }); rotFast = want; }
+        if (turn && ne >= O.fast && !rotFast) { push({ t: barStart + Math.max(0, barSec - Math.max(spb, 0.7)), inst: 'keys', k: 'rot', fast: true }); rotFast = true; }
+        // the pedal: this bar's level, then a crescendo (or an easing off) through the last bar of a section
+        const ex = (ORG_EXPR[bar.energy] || 0.8) + (O.ex || 0);
+        if (orgState.expr !== ex) { push({ t: barStart, inst: 'keys', k: 'expr', v: ex, sec: 0.25 }); orgState.expr = ex; }
+        if (turn && ne !== bar.energy) {
+          const nx = (ORG_EXPR[ne] || 0.8) + (O.ex || 0), up = ne > bar.energy;
+          push({ t: barStart + (up ? 0 : barSec / 2), inst: 'keys', k: 'expr', v: up ? Math.min(1, nx + 0.06) : nx, sec: up ? barSec : barSec / 2 });
+          orgState.expr = -1;
+        }
+        // a palm glissando up the scale into a louder section: the last beat, landing just before the downbeat
+        if (O.gliss && turn && ne >= 4 && ne > bar.energy && orgRnd() < O.gliss) {
+          const sc = (MODES[keyCtx.mode] || MODES.major).steps.map((x) => mod12(tonicPc(keyCtx) + x));
+          const run = [];
+          for (let n = 65; n <= 86; n++) if (sc.includes(mod12(n))) run.push(n);
+          const w = Math.min(spb, 0.42), at = barStart + barSec - w - 0.02;
+          run.forEach((n, i) => note(at + (w * i) / run.length, n, 0.55 + 0.3 * (i / run.length), 0.06));
+        }
+      }
       // bowed and blown sounds hold a common tone across the change instead of re-attacking it
       const sustains = !piano && (keysVoice === 'strings' || (!!kRole && kRole !== 'arp' && kRole !== 'chip'));
       segs.forEach((seg) => {
@@ -2355,10 +2407,13 @@ function arrange(song, opts = {}) {
         if (part === 'pad') {
           const v = (0.5 + bar.energy * 0.06) * f.vel(1);
           const held = new Map();
+          const sm = smearTop(voicing);
           voicing.forEach((n, i) => {
             const prev = sustains ? padHeld.get(n) : null;
             if (prev && Math.abs(prev.t - (segT + 0.03)) < 0.08) { prev.t = segEnd + 0.03; held.set(n, prev); return; }
-            held.set(n, note(segT + f.offset(0.5) + i * 0.004, n, v, segEnd + 0.03 - segT));
+            const t = segT + f.offset(0.5) + i * 0.004, d = n === sm ? 0.06 : 0;
+            if (d) note(t, n - 1, v * 0.9, 0.07);
+            held.set(n, note(t + d, n, v, segEnd + 0.03 - segT - d));
           });
           padHeld = held;
           if (bar.energy >= 4 || (piano && !band.bass.on)) note(segT + f.offset(0.5), piano ? lhRoot : voicing[0] - 12, v * 0.8, segEnd + 0.03 - segT);
@@ -2369,7 +2424,8 @@ function arrange(song, opts = {}) {
           hits.forEach((st, k) => {
             const t = stepTime(barStart, st) + f.offset(0.6);
             const len = segEnd + 0.02 - t;
-            voicing.forEach((n, i) => note(t + i * 0.006, n, f.vel(v * (k ? 0.85 : 1)), len));
+            const sm = k ? -1 : smearTop(voicing);
+            voicing.forEach((n, i) => { const d = n === sm ? 0.06 : 0; if (d) note(t + i * 0.006, n - 1, f.vel(v * 0.9), 0.07); note(t + i * 0.006 + d, n, f.vel(v * (k ? 0.85 : 1)), len - d); });
             note(t, lhRoot, f.vel(v * 0.9), len);
           });
         } else if (part === 'ballad') {
@@ -2405,6 +2461,16 @@ function arrange(song, opts = {}) {
             const v = (c === 'U' ? 0.5 : 0.68) * velScale * accent(st, sub);
             voicing.forEach((n, i) => note(t + (piano ? i * 0.003 : 0), n, f.vel(v), len));
             if (piano && st === seg.from && !band.bass.on) note(t, lhRoot, f.vel(v), segEnd - t);
+          }
+        } else if (part === 'bubble') {
+          // the reggae organ bubble: a low chord on the e and the a of each beat framing a higher one on the &, all
+          // short and right on the grid (a triplet feel: low on the second triplet, high on the third)
+          const lo = voicing.slice(0, 3).map((n) => n - 12), hiQ = sub === 3 ? 2 : sub / 2;
+          for (let st = seg.from; st < seg.to; st++) {
+            const q = st % sub;
+            if (!q || (kLevel === 'low' && q !== hiQ)) continue;
+            const t = stepTime(barStart, st) + f.offset(1);
+            (q === hiQ ? voicing : lo).forEach((n) => note(t, n, f.vel((q === hiQ ? 0.62 : 0.54) * velScale), stepSec * 0.55));
           }
         } else if (part === 'arp') {
           const notes = voicing.concat(voicing[0] + 12);
@@ -2620,6 +2686,9 @@ function arrange(song, opts = {}) {
     if (band.keys.on && (band.keys.part || style.keys.part) !== 'none') {
       const v = keysVoicing(pcs, prevKeys);
       v.forEach((n) => { push({ t, inst: 'keys', k: 'on', n, v: 0.6 }); push({ t: t + barSec * 1.5, inst: 'keys', k: 'off', n }); });
+      // the organist leans on the last chord: the rotary spins up under it and the pedal goes down
+      const O = synthRole(keysVoice) === 'organ' && ORGANIST[keysVoice];
+      if (O && O.hold) { push({ t: t - 0.05, inst: 'keys', k: 'rot', fast: true }); push({ t, inst: 'keys', k: 'expr', v: 0.97, sec: barSec }); }
     }
     if (syn.on && synVoice && (syn.part || 'pad') !== 'none') {
       // a line ends on the key's root; chords on the last chord
@@ -4481,7 +4550,9 @@ function midiBlob(song) {
     } else if (e.inst === 'bass') {
       if (e.n >= 0) tracks.bass.push({ tick: t, bytes: e.k === 'on' ? [0x90, e.n, v(e.v)] : [0x80, e.n, 0], order: e.k === 'on' ? 1 : 0 });
     } else if (e.inst === 'keys') {
-      if (e.k === 'rot') tracks.keys.push({ tick: t, bytes: [0xb2, 1, e.fast ? 127 : 0], order: 0 }); // the rotary's speed on the mod wheel
+      if (e.k === 'rot') tracks.keys.push({ tick: t, bytes: [0xb2, 1, e.fast === true ? 127 : 0], order: 0 }); // the rotary's speed on the mod wheel
+      else if (e.k === 'expr') tracks.keys.push({ tick: t, bytes: [0xb2, 11, Math.round(e.v * 127)], order: 0 }); // the swell pedal is expression
+      else if (e.k === 'reg') continue;
       else tracks.keys.push({ tick: t, bytes: e.k === 'on' ? [0x92, e.n, v(e.v)] : [0x82, e.n, 0], order: e.k === 'on' ? 1 : 0 });
     } else if (e.inst === 'synth') {
       if (e.n >= 0) tracks.synth.push({ tick: t, bytes: e.k === 'on' ? [0x93, e.n, v(e.v)] : [0x83, e.n, 0], order: e.k === 'on' ? 1 : 0 });

@@ -23,10 +23,59 @@ become plain scale notes. By day a lit black or red card changes mostly at its r
   of the page. A sounding card's lifted shadow still takes the window's direction (the UNDER lamp loop; step 2's bulb work).
 - **Bulb settings in the reference** (`R0_LAMP=close|shade|frost`, `dev/render/truth/scene.py.txt`) for Chris's pick;
   `capture.py.txt` shows the SVG card paint lit cards v1 hides (the marks layer had lost every label).
-- Page 19 bytes lighter than r-5. Proof: `smoke`, `budget_bytes`, `marker_states`, `even_light`, `folio`, `rhythm`,
+- Release `2026-12-06.r-6`, merged onto organ-1 and practice-2. Page 19 bytes lighter than r-5. Proof: `smoke`, `budget_bytes`, `marker_states`, `even_light`, `folio`, `rhythm`,
   `band_watch`, `pulse_clock`, `edge_aa`, `band_polish` pass; `lit_same` against r-5, every hash equal (one run during a
   render failed two timed frames; re-run equal).
 
+## 6 Dec 2026 · Practice next v1, part 3: Play along, and a CAGED trainer planned (release `2026-12-06.practice-2`)
+
+Chris: "Make changes, tweaks, and refinements, and start the next phase, focusing on scale shape play along (could you
+research and create a plan to integrate a highly useful and pedagogically fruitful CAGED patterns and connections
+trainer mode)". The plan is the Claude Doc "Interval: Scale shapes play-along and the CAGED connections trainer"
+(https://claude.ai/artifact/KSoddyzCoDMKPKmtdWy5CZ): Play along now, then a CAGED connections exercise in two phases.
+
+- **Play along** is Scale shapes' level 1 (NAVIGATION.md, Play along). The Neck's own boxes via a small data hook in the
+  lenses (`atAlongData`, about 0.9 KB of `lenses.js`); the page and sound in `practice.js` (`Along`), because a first
+  build inside the lenses put 10 KB on the Fretboard's first load and `budget_bytes` refused it.
+- **Scale shapes' levels moved up one**, and everything that names them moved too: the record (`mem.v` 2 in
+  `practice.js`, read the same way by the home's `ivPx3Mem`), `PX3_OLD` (lens.atlas to 2, from-memory to 3), the
+  `lens.atlas.go` redirect, `PX3_READ`, the Neck's links (`atlas.js`), seven readings' links and cards (rebuilt, merged,
+  composed; LX-SHAPES's tools in the `lenses.json` and `content136.json` layers), the terms.
+- **Refinements**: Hear both says how much wider or narrower your interval is ("Yours is one fret wider: listen for the
+  gap"); the transport bars put their Play key at the row's end wherever they wrap.
+- This release also carries part 2, Triads. Merged onto organ-1: `budget_bytes`' ceilings go up 2 KB on organ v2's
+  (2.111, 1.879 + 2, 1.847 MB), the 2 KB practice-1 had taken off them; measured Jam 1,845,859.
+- Tests: `practice_next` (Play along, the moved record, the boxes in order), `practice_home` (seven levels, the moved
+  redirects).
+
+## 6 Dec 2026 · Practice next v1, part 2: Triads
+
+The design doc's second exercise (Chords › Triads, six levels: Hear it, With the grips, Held notes, From memory, A new
+loop, New strings). Grips are computed from the tuning model and chained for least voice motion round the loop; the
+chains match the doc fret for fret (Em 4-5-3, C 5-5-3, G 4-3-3, D 2-3-2 on 3-2-1; Em 5-4-5, C 5-5-5, G 5-4-3, D 4-2-3 on
+4-3-2; C–Am–F–G). Each chord is picked low to high over its root; Listen hears the three notes in order; taps count
+where the grip isn't shown. `practice.js` (`Tri`, `LV.triads`), `PX3` (the row; E19 hands off to level 2), icon
+`triad`, `stand.js`. Tests: `practice_next` (Triads part), `practice_home`, `stand`. Weight: Triads spends the 2 KB that
+practice-1's dead rules freed; `budget_bytes`' ceilings go back to jam-head-1's (never above them).
+
+## 6 Dec 2026 · Organ v2: a tonewheel organ and an organist (release `2026-12-06.organ-1`)
+
+Chris: the other instruments must match the drums and guitar "or it shouldn't be there", the organ first; then
+"continue implementing, while continuing to advance and hone the musical brain's sophistication". The synth's organ is
+rebuilt as a model of a B-3 (shared tempered wheels joined in phase, foldback, leakage, a key click from nine bouncing
+contacts, percussion that cuts the 1', scanner chorus, expression pedal, tube preamp) with a new Leslie (horn and drum
+with their own inertia, doppler, a turning beam, two horn microphones and one drum microphone, a brake). The arranger
+plays the organist: registrations by energy, the rotary up a beat ahead of a loud section and down on a calm one's
+downbeat, the pedal's crescendos, glissandi and grace smears in gospel and rock, and the reggae bubble as a new keys
+part. Every organ preset keeps its loudness (re-measured). Page +2,962 bytes; ceilings +3 KB once (ADR-076). Proven by
+the new `organ` test and the band tests; listening page for Chris: https://claude.ai/artifact/R2KVgx3hFV5RWZakjEoFfR.
+Handoff: `dev/project/handoffs/organ.md`.
+
+Chris on the page (6 Dec): B on all eight pairs, "way better overall", with "some clipped notes and the volume was a
+little too low in the mix for a few of them". The organ had eight voices: a held chord, its left hand and a glissando
+over it stole each other's notes (nine held at once in 6/8 Soul, Gospel 12/8 and Slow Blues), so the organ now has
+sixteen; its release is 12 ms again; the pedal's quiet levels came up (0.62-0.72 to 0.74-0.80) and the organs 1.5 dB.
+Measured after: the organ alone about 0.7 dB over today's, the band within 0.25 LUFS.
 ## 6 Dec 2026 · r-5: r-4 went out 67 bytes over Jam's first-load ceiling; fixed
 
 r-4 merged practice-1's lowered ceilings and was pushed although `budget_bytes` had failed in the run before it (the

@@ -207,8 +207,14 @@ const FM_ALG = [
 ];
 
 // ───────── tonewheel organ ─────────
-// drawbar footages as harmonics of the 8' (16', 5⅓', 8', 4', 2⅔', 2', 1⅗', 1⅓', 1'); each step is about 3 dB
-const DB_HARM = [0.5, 1.5, 1, 2, 3, 4, 5, 6, 8];
+// organ v2 (6 Dec 2026). Drawbar footages (16', 5⅓', 8', 4', 2⅔', 2', 1⅗', 1⅓', 1') as semitones above the key: a
+// tonewheel organ takes every drawbar from the wheel of a tempered note, so its fifth and third harmonics are the
+// tempered fifth and third (2.997 and 5.040 times the 8', not 3 and 5) and beat slowly against the rest, the organ's
+// own shimmer. Each step of a drawbar is about 3 dB. The generator's 91 wheels run from 32.7 Hz to 5.9 kHz: a footage
+// above the top wheel folds back an octave (foldback), one below the bottom folds up.
+const DB_SEMI = [-12, 7, 0, 12, 19, 24, 28, 31, 36];
+const DB_HARM = DB_SEMI.map((x) => Math.pow(2, x / 12));
+const WHEEL_TOP = 5920, WHEEL_LOW = 32.7;
 
 const NES_TRI = new Float32Array(32);
 for (let i = 0; i < 32; i++) NES_TRI[i] = ((i < 16 ? 15 - i : i - 16) - 7.5) / 7.5;
@@ -228,6 +234,8 @@ class Voice {
     const r = new Rng(seed * 7 + 3);
     this.trim = { tune: r.bi(), cut: r.bi(), env: r.bi(), pan: r.bi() };
     this.drift = 0; this.lfoPh = 0; this.sh = 0;
+    // organ: the wheel each drawbar takes (shared by every key that uses that wheel), and the key's nine contacts
+    this.wheel = new Int16Array(9); this.ct = new Int32Array(9); this.op9 = new Int32Array(9); this.kt = 0; this.ctEnd = 0; this.opening = false;
   }
   start(P, n, vel, o) {
     const legato = o && o.legato && this.active && !this.rel;
@@ -250,7 +258,7 @@ class Voice {
         for (let i = 0; i < 4; i++) { const q = P.ops[i]; this.op[i].set(q.a, q.d, q.s, q.r, Math.pow(261.6 / mtof(n), q.ks || 0)).gate(false); if (!sounding) this.op[i].v = 0; }
         if (!sounding) this.fb[0] = this.fb[1] = 0;
       }
-      if (P.eng === 'organ') { this.perc = o && o.perc ? 1 : 0; this.click = Math.round(0.0025 * SR); }
+      if (P.eng === 'organ') this.organKey(P, n, o);
       if (P.eng === 'chip') { this.lfsr = 1; this.nacc = 0; this.nout = 1; }
       this.fL.mode = this.fR.mode = P.fm; this.fL.pole = this.fR.pole = P.fpole;
       if (!sounding) { this.fL.reset(); this.fR.reset(); this.sL.reset(); this.sR.reset(); this.amp.v = 0; }
@@ -268,7 +276,37 @@ class Voice {
     this.velG = 1 - P.velAmp + P.velAmp * vel * (this.accent ? 1.25 : 1);
     this.ctl();
   }
-  release() { if (!this.active) return; this.rel = true; this.amp.off(); this.fenv.off(); for (const e of this.op) e.off(); }
+  release() {
+    if (!this.active) return;
+    this.rel = true; this.amp.off(); this.fenv.off(); for (const e of this.op) e.off();
+    // a tonewheel key lets go contact by contact, each opening a fraction of a millisecond apart (the release click)
+    if (this.P.eng === 'organ' && this.P.contacts) {
+      const sp = (0.0003 + 0.001 * this.P.clickLv) * SR;
+      for (let k = 0; k < 9; k++) this.op9[k] = this.kt + Math.round(this.rng.next() * sp);
+      this.opening = true;
+    }
+  }
+  /** Organ key down: the nine busbar contacts close one after another over 1 to 3 ms and bounce as they close, each
+   *  drawbar's wheel cutting in wherever it happens to be in its cycle. That staggered, chattering onset is the key
+   *  click, not a noise burst laid on top. A wheel another key is already sounding is the same wheel: it is joined
+   *  in phase, so octaves and shared harmonics add up as they do in the generator. */
+  organKey(P, n, o) {
+    this.perc = o && o.perc ? 1 : 0;
+    this.kt = 0; this.opening = false;
+    const f0 = 440 * Math.pow(2, (n - 69) / 12);
+    let end = 0;
+    const sp = (0.0006 + 0.0022 * P.clickLv) * SR, bl = Math.round(0.00045 * P.clickLv * SR);
+    for (let k = 0; k < 9; k++) {
+      let w = n + DB_SEMI[k], h = f0 * DB_HARM[k];
+      while (h > WHEEL_TOP) { h *= 0.5; w -= 12; }
+      while (h < WHEEL_LOW) { h *= 2; w += 12; }
+      this.wheel[k] = w;
+      this.ct[k] = P.contacts ? Math.round(this.rng.next() * sp) : 0;
+      end = Math.max(end, this.ct[k] + bl);
+    }
+    this.ctEnd = P.contacts ? end : 0; this.bounce = bl;
+    this.click = P.contacts ? 0 : Math.round(0.0025 * SR);
+  }
   kill(ms = 8) { this.fadeStep = 1 / Math.max(1, (ms / 1000) * SR); }
   /** Control rate: pitch (glide, envelope, vibrato, drift, bend), LFO, filter cutoff, oscillator increments. */
   ctl() {
@@ -312,7 +350,7 @@ class Voice {
     } else if (eng === 'fm') {
       for (let i = 0; i < 4; i++) { const q = P.ops[i]; this.inc[i] = (q.fixed ? q.fixed : f * q.ratio * q.dm) * INV; }
     } else if (eng === 'organ') {
-      for (let i = 0; i < 9; i++) { let h = f * DB_HARM[i]; while (h > 5900) h *= 0.5; this.inc[i] = h * INV; }
+      for (let i = 0; i < 9; i++) { let h = f * DB_HARM[i]; while (h > WHEEL_TOP) h *= 0.5; while (h < WHEEL_LOW) h *= 2; this.inc[i] = h * INV; }
     } else if (eng === 'chip') {
       this.inc[0] = f * INV;
       this.pw = P.chip.duty;
@@ -447,22 +485,33 @@ class Voice {
     }
   }
   renderOrgan(L, R, a, b, P) {
-    const ph = this.ph, inc = this.inc, lv = P.bars, rng = this.rng, panL = P.panL, panR = P.panR, clickLv = P.clickLv;
+    const ph = this.ph, inc = this.inc, lv = P.lvNow, rng = this.rng, panL = P.panL, panR = P.panR, clickLv = P.clickLv;
     const pc = P.perc, ph3 = pc ? (pc.h === 3 ? 4 : 3) : 0; // percussion: the 4' (2nd) or 2⅔' (3rd) drawbar's wheel
     const amp = this.amp, ka = amp.ka, kd = amp.kd, kr = amp.kr, as = amp.s;
     let av = amp.v, ast = amp.st, cc = this.cc, fade = this.fade, g0 = this.velG * this.tremolo, done = false;
-    const fstep = this.fadeStep;
-    const on = P.barsOn;
-    const l0 = lv[0], l1 = lv[1], l2 = lv[2], l3 = lv[3], l4 = lv[4], l5 = lv[5], l6 = lv[6], l7 = lv[7], l8 = lv[8];
+    const fstep = this.fadeStep, ct = this.ct, op = this.op9, ce = this.ctEnd, bl = this.bounce;
+    let kt = this.kt, opening = this.opening;
     for (let i = a; i < b; i++) {
       if (--cc <= 0) { this.ctl(); cc = this.cc; g0 = this.velG * this.tremolo; if (pc && this.perc) this.perc *= pc.k; }
-      for (let k = 0; k < 9; k++) if (on[k]) { let p = ph[k] + inc[k]; if (p >= 1) p -= 1; ph[k] = p; }
-      let y = 0;
-      if (l0) y += sin1(ph[0]) * l0; if (l1) y += sin1(ph[1]) * l1; if (l2) y += sin1(ph[2]) * l2;
-      if (l3) y += sin1(ph[3]) * l3; if (l4) y += sin1(ph[4]) * l4; if (l5) y += sin1(ph[5]) * l5;
-      if (l6) y += sin1(ph[6]) * l6; if (l7) y += sin1(ph[7]) * l7; if (l8) y += sin1(ph[8]) * l8;
-      if (pc && this.perc > 1e-4) y += sin1(ph[ph3]) * this.perc * pc.lv;
+      let y = 0, gp = 1;
+      if (kt >= ce && !opening) {
+        for (let k = 0; k < 9; k++) { let p = ph[k] + inc[k]; if (p >= 1) p -= 1; ph[k] = p; y += sin1(p) * lv[k]; }
+      } else {
+        // contacts closing (and bouncing) or opening: each drawbar's wheel is in or out on its own
+        let open = 0;
+        for (let k = 0; k < 9; k++) {
+          let p = ph[k] + inc[k]; if (p >= 1) p -= 1; ph[k] = p;
+          const c = ct[k];
+          let on = kt < c ? 0 : kt < c + bl ? (rng.next() < 0.6 ? 1 : 0) : 1;
+          if (opening && kt >= op[k]) { on = 0; open++; }
+          if (k === ph3) gp = on;
+          if (on) y += sin1(p) * lv[k];
+        }
+        if (open === 9) { done = true; }
+      }
+      if (pc && this.perc > 1e-4) y += sin1(ph[ph3]) * this.perc * pc.lv * gp;
       if (this.click > 0) { y += rng.bi() * 0.09 * clickLv * (this.click / (0.0025 * SR)); this.click--; }
+      kt++;
       if (ast === 1) { av += (1.25 - av) * ka; if (av >= 1) { av = 1; ast = 2; } }
       else if (ast === 2) av += (as - av) * kd;
       else if (ast === 3) { av -= av * kr; if (av < 1e-5) { av = 0; ast = 0; } }
@@ -471,7 +520,7 @@ class Voice {
       L[i] += y * g * panL; R[i] += y * g * panR;
       if (ast === 0 || done) { done = true; break; }
     }
-    amp.v = av; amp.st = ast; this.cc = cc; this.fade = fade;
+    amp.v = av; amp.st = ast; this.cc = cc; this.fade = fade; this.kt = kt;
     if (done) this.active = false;
   }
   renderChip(L, R, a, b, P) {
@@ -621,23 +670,61 @@ class Crush {
     }
   }
 }
-/** Rotary speaker: the horn (above 800 Hz) and the drum turn at their own speeds, each with doppler, loudness and
- *  side-to-side movement; speed changes take time (the rotors' inertia). The tube amp in front breaks up a little. */
+/** Rotary speaker (organ v2). An 800 Hz crossover splits the tube amp's output between a rotating horn and a woofer
+ *  firing into a rotating drum. The horn is the show: about half a millisecond of doppler each way (some 35 cents at
+ *  speed), and a beam that turns away from each microphone, so the far side of its turn is quieter and duller, with a
+ *  softer second image off the cabinet wall. The drum mostly throbs. Two microphones on the horn, left and right, and
+ *  one on the drum, as the records were made. The horn reaches speed in about a second; the heavy drum takes four or
+ *  five and coasts longer still, so a change of speed blooms rather than switches. 'stop' is the brake. */
 class Rotary {
-  constructor() { this.h = new Line(0.01); this.d = new Line(0.01); this.ph = 0; this.pd = 0; this.sh = 0.8; this.sd = 0.68; this.fast = false; this.x = new OneP().set(800); this.drive = 1.4; }
+  constructor() {
+    this.h = new Line(0.01); this.d = new Line(0.01); this.ph = 0.13; this.pd = 0.61; this.sh = 0.8; this.sd = 0.67; this.fast = false; this.stop = false;
+    this.x1 = new OneP().set(800); this.x2 = new OneP().set(800); this.hc = new OneP().set(6500);
+    this.dl = new OneP().set(1400); this.dr = new OneP().set(1400); this.drive = 1.4;
+  }
   run(L, R, n) {
-    const th = this.fast ? 6.8 : 0.83, td = this.fast ? 5.9 : 0.7;
-    this.sh += (th - this.sh) * (this.fast ? 0.0018 : 0.0009) * n / 16; this.sd += (td - this.sd) * (this.fast ? 0.0009 : 0.0005) * n / 16;
+    const th = this.stop ? 0 : this.fast ? 6.7 : 0.8, td = this.stop ? 0 : this.fast ? 5.7 : 0.67;
+    const up = th > this.sh;
+    this.sh += (th - this.sh) * (1 - Math.exp(-n / ((up ? 0.32 : 0.6) * SR)));
+    this.sd += (td - this.sd) * (1 - Math.exp(-n / ((td > this.sd ? 1.45 : 2.1) * SR)));
+    const D0 = 0.0016 * SR, Dh = 0.00052 * SR, Dd = 0.0003 * SR, W = 0.0013 * SR, mic = 0.04;
     for (let i = 0; i < n; i++) {
       const m = sat((L[i] + R[i]) * 0.5 * this.drive) / this.drive * 1.1;
-      const lo = this.x.lp(m), hi = m - lo;
+      const lo = this.x2.lp(this.x1.lp(m)), hi = this.hc.lp(m - lo);
       this.ph += this.sh * INV; if (this.ph >= 1) this.ph -= 1; this.pd += this.sd * INV; if (this.pd >= 1) this.pd -= 1;
-      const sh = sin1(this.ph), sd = sin1(this.pd), ch = sin1(this.ph + 0.25), cd = sin1(this.pd + 0.25);
       this.h.push(hi); this.d.push(lo);
-      const yh = this.h.read(0.0012 * SR * (1 + 0.55 * sh)), yd = this.d.read(0.0012 * SR * (1 + 0.3 * sd));
-      const ah = 0.78 + 0.22 * ch, ad = 0.88 + 0.12 * cd;
-      L[i] = yh * ah * (0.65 + 0.35 * sh) + yd * ad * (0.75 + 0.25 * sd);
-      R[i] = yh * ah * (0.65 - 0.35 * sh) + yd * ad * (0.75 - 0.25 * sd);
+      // horn, seen from a left and a right microphone close together in front (14 degrees apart each way: wide
+      // enough to swirl, narrow enough to hold together on a phone speaker)
+      const cl = sin1(this.ph + 0.25 + mic), cr = sin1(this.ph + 0.25 - mic);
+      const ql = 0.5 + 0.5 * cl, qr = 0.5 + 0.5 * cr;
+      const hl = this.h.read(D0 - Dh * cl), hr = this.h.read(D0 - Dh * cr);
+      // the cabinet wall's image: the horn's far side, a little later
+      const wl = this.h.read(D0 + W + Dh * cl), wr = this.h.read(D0 + W + Dh * cr);
+      const yl = hl * (0.3 + 0.7 * ql) + this.dl.lp(hl) * (1 - ql) * 0.45 + wl * 0.22;
+      const yr = hr * (0.3 + 0.7 * qr) + this.dr.lp(hr) * (1 - qr) * 0.45 + wr * 0.22;
+      // drum: one microphone in front, a slight spread for size
+      const cd = sin1(this.pd + 0.25);
+      const yd = this.d.read(D0 - Dd * cd) * (0.78 + 0.22 * cd);
+      L[i] = yl * 1.3 + yd * 0.85; R[i] = yr * 1.3 + yd * 0.85;
+    }
+  }
+}
+/** The scanner vibrato and chorus of a B-3: a delay line of coils and capacitors swept about seven times a second by a
+ *  rotating capacitor. V1 to V3 are the pitch wobble alone, deeper each step; C1 to C3 mix it with the dry signal, and
+ *  the beating between the two is the shimmer of a jazz organ (C3 the classic). */
+class Scanner {
+  constructor() { this.l = new Line(0.004); this.p = 0; this.f = new OneP().set(6200); this.set('C3'); }
+  set(mode) { const d = { 1: 0.35, 2: 0.6, 3: 1.0 }[String(mode).slice(1)] || 1; this.depth = d * 0.001 * SR; this.chorus = String(mode)[0] !== 'V'; }
+  run(L, R, n) {
+    const inc = 6.86 * INV, D = this.depth, c = this.chorus;
+    for (let i = 0; i < n; i++) {
+      const x = (L[i] + R[i]) * 0.5;
+      this.l.push(x);
+      this.p += inc; if (this.p >= 1) this.p -= 1;
+      const tri = this.p < 0.5 ? this.p * 2 : 2 - this.p * 2;
+      const w = this.f.lp(this.l.read(2 + D * tri));
+      const y = c ? (x + w) * 0.62 : w;
+      L[i] = y; R[i] = y;
     }
   }
 }
@@ -645,6 +732,24 @@ class Rotary {
 // ───────── the patch compiler ─────────
 const SUPER_DET = [-0.11002313, -0.06288439, -0.01952356, 0, 0.01991221, 0.06216538, 0.10745242];
 const DIVS = { '1/4': 1, '1/8': 0.5, '3/16': 0.75, '1/8.': 0.75, '1/16': 0.25, '1/4.': 1.5, '1/8t': 1 / 3, '1/2': 2, '1/4t': 2 / 3 };
+/** A registration (drawbars, percussion) as wheel levels. With percussion on, the 1' drawbar is cut (its contact keys
+ *  the percussion) and, at normal percussion volume, the drawbars drop about 3 dB, as on a B-3. A drawbar pushed in
+ *  still leaks a whisper of its wheel (crosstalk in the generator and the wiring), about 50 dB down. */
+function organReg(bars, perc, leak) {
+  const b = bars || [8, 8, 8, 0, 0, 0, 0, 0, 0];
+  const lv = new Float32Array(9);
+  let tot = 0;
+  for (let i = 0; i < 9; i++) {
+    const on = b[i] && !(perc && i === 8);
+    lv[i] = on ? Math.pow(10, (-(8 - b[i]) * 3) / 20) : 0; tot += lv[i];
+  }
+  const norm = 1 / Math.max(1, Math.sqrt(tot) * 1.2) * (perc && !perc.soft ? 0.79 : 1);
+  const lk = (leak ?? 1) * 0.0032;
+  for (let i = 0; i < 9; i++) lv[i] = lv[i] ? lv[i] * norm : i ? lk : 0;
+  // percussion decays to -60 dB in about 0.5 s (fast) or 1.5 s (slow), stepped once per control period
+  const pc = perc ? { h: perc.h || 2, fast: perc.fast !== false, soft: !!perc.soft, lv: (perc.soft ? 0.5 : 1) * norm * 1.2 / (perc && !perc.soft ? 0.79 : 1), k: Math.exp(-CTL / ((perc.fast !== false ? 0.072 : 0.217) * SR)) } : null;
+  return { lv, perc: pc, bars: b };
+}
 /** Turn a preset into the flat, numeric form a voice reads (once per patch change, never in the audio loop). */
 function compile(src) {
   const P = { ...src };
@@ -705,18 +810,16 @@ function compile(src) {
     });
   }
   if (P.eng === 'organ') {
-    const b = src.bars || [8, 8, 8, 0, 0, 0, 0, 0, 0];
-    P.bars = new Float32Array(9);
-    let tot = 0;
-    for (let i = 0; i < 9; i++) { P.bars[i] = b[i] ? Math.pow(10, (-(8 - b[i]) * 3) / 20) : 0; tot += P.bars[i]; }
-    const norm = 1 / Math.max(1, Math.sqrt(tot) * 1.2);
-    for (let i = 0; i < 9; i++) P.bars[i] *= norm;
-    // percussion decays to -60 dB in about 0.5 s (fast) or 1.5 s (slow), stepped once per control period
-    P.perc = src.perc ? { h: src.perc.h || 2, fast: src.perc.fast !== false, lv: (src.perc.soft ? 0.5 : 1) * norm * 1.2, k: Math.exp(-CTL / ((src.perc.fast !== false ? 0.072 : 0.217) * SR)) } : null;
+    Object.assign(P, organReg(src.bars, src.perc, src.leak));
+    P.lvNow = Float32Array.from(P.lv);
     P.clickLv = src.click ?? 1;
-    P.barsOn = Uint8Array.from(P.bars, (x, i) => (x > 0 || (P.perc && i === (P.perc.h === 3 ? 4 : 3)) ? 1 : 0));
-    P.aenv = src.aenv || [0.004, 0.1, 1, 0.012];
+    P.contacts = P.clickLv >= 0.5;
+    P.aenv = src.aenv || [0.0006, 0.1, 1, 0.012];
+    // every key of a manual can sound at once: a held chord, its left hand and a glissandus over it must not steal
+    // each other's voices (Chris, 6 Dec: "some clipped notes")
+    P.poly = src.poly || 16;
     P.free = true;
+    P.char = 0; // the wheels are geared to one motor: no key is ever out of tune with another
   }
   if (P.eng === 'chip') {
     P.chip = { w: 'pulse', duty: 0.25, short: false, ...(src.chip || {}) };
@@ -757,7 +860,14 @@ class Part {
     if (f.delay) { this.delay = this.delay || new Delay(); const d = f.delay; this.delay.fb = d.fb; this.delay.mix = d.mix; this.delay.pp = d.pp; this.delay.tl.set(d.dark); this.delay.tr.set(d.dark); this.delay.mod = d.mod || 0; }
     if (f.tape) { this.tape = this.tape || new Tape(); this.tape.amt = f.tape; }
     if (f.crush) { this.crusher = this.crusher || new Crush(); this.crusher.bits = f.crush.bits || 12; this.crusher.rate = f.crush.rate || 26040; }
-    if (f.rotary) { this.rot = this.rot || new Rotary(); this.rot.fast = f.rotary === 'fast'; }
+    if (f.rotary) { this.rot = this.rot || new Rotary(); if (!same) { this.rot.fast = f.rotary === 'fast'; this.rot.stop = false; } }
+    if (f.vib) { this.scan = this.scan || new Scanner(); this.scan.set(f.vib); }
+    if (P.eng === 'organ') {
+      // the organ's own preamp: the expression pedal (loudness, and the highs falling away first as it comes back),
+      // then the tube stage that breaks up harder the further the pedal goes down
+      this.ex = this.ex || { v: 0.8, to: 0.8, k: 0, lpL: new OneP(), lpR: new OneP(), dcL: new OneP().set(18), dcR: new OneP().set(18) };
+      if (!same) { this.ex.v = this.ex.to = 0.8; this.ex.k = 0; }
+    }
     if (f.tone) { this.toneL.set(f.tone); this.toneR.set(f.tone); }
     if (f.lowcut) { this.lowL.set(f.lowcut); this.lowR.set(f.lowcut); }
     if (P.eng === 'wt') { wavetable(P.wt.id); for (const v of this.voices) v.tab = null; }
@@ -770,7 +880,16 @@ class Part {
     const d = this.P && this.P.fx.delay;
     if (d && this.delay) this.delay.time = (60 / this.tempo) * (DIVS[d.div] || 0.75);
   }
-  setRotary(fast) { if (this.rot) this.rot.fast = !!fast; }
+  setRotary(fast) { if (this.rot) { this.rot.stop = fast === 'stop'; this.rot.fast = fast === true || fast === 'fast'; } }
+  /** Organ: pull the drawbars to a new registration (they move over about a tenth of a second, as hands do) and set
+   *  the percussion tab. Voices already sounding follow. */
+  setReg(bars, perc) {
+    const P = this.P; if (!P || P.eng !== 'organ') return;
+    const r = organReg(bars, perc === undefined ? (P.perc ? { h: P.perc.h, fast: P.perc.fast, soft: P.perc.soft } : null) : perc, P.leak);
+    P.lv = r.lv; P.perc = r.perc; P.bars = r.bars;
+  }
+  /** Organ: the expression pedal, 0 (heel down, about -19 dB) to 1 (toe down), reached over `sec` seconds. */
+  setExpr(v, sec = 0.08) { const e = this.ex; if (!e) return; e.to = clamp(v, 0, 1); e.k = 1 - Math.exp(-128 / (Math.max(0.01, sec / 3) * SR)); }
   noteOn(n, v, o = {}) {
     const P = this.P; if (!P) return null;
     this.tail = 0;
@@ -782,6 +901,7 @@ class Part {
       vc.start(P, n, v, { ...o, legato, from: (legato || P.glideAll) && vc.active ? vc.pitch : null });
       return vc;
     }
+    // single-trigger percussion: it sounds only on keys pressed after every key was up (or with them, as a chord)
     if (P.eng === 'organ') { if (this.held.size === 0) this.percBlk = this.blk; o = { ...o, perc: this.blk - (this.percBlk ?? -99) <= 12 }; }
     const old = this.held.get(n);
     if (old && old.active && old.n === n) old.release();
@@ -798,8 +918,20 @@ class Part {
     if (!vc) { vc = rel || oldest; if (vc.active) vc.kill(4); }
     vc.stamp = ++STAMP;
     vc.start(P, n, v, o);
+    if (P.eng === 'organ') this.joinWheels(vc);
     this.held.set(n, vc);
     return vc;
+  }
+  /** A wheel already turning under another key is the same wheel: the new key joins it in phase. */
+  joinWheels(vc) {
+    for (let k = 0; k < 9; k++) {
+      const w = vc.wheel[k];
+      for (const x of this.voices) {
+        if (x === vc || !x.active || x.P !== vc.P || x.fadeStep) continue;
+        const j = x.wheel.indexOf(w);
+        if (j >= 0) { vc.ph[k] = x.ph[j]; break; }
+      }
+    }
   }
   noteOff(n) {
     const P = this.P; if (!P) return;
@@ -817,6 +949,23 @@ class Part {
   }
   allOff(ms = 30) { for (const v of this.voices) if (v.active) v.kill(ms); this.held.clear(); this.order = []; }
   releaseAll() { for (const v of this.voices) if (v.active) v.release(); this.held.clear(); this.order = []; }
+  /** Organ: drawbars glide to their registration; scanner; expression pedal; the preamp's asymmetric tube stage. */
+  organAmp(L, R, n, f) {
+    const P = this.P, lv = P.lv, now = P.lvNow, kb = 1 - Math.exp(-n / (0.035 * SR));
+    for (let k = 0; k < 9; k++) now[k] += (lv[k] - now[k]) * kb;
+    if (f.vib && this.scan) this.scan.run(L, R, n);
+    const e = this.ex;
+    if (e.k) { e.v += (e.to - e.v) * e.k; if (Math.abs(e.to - e.v) < 1e-4) { e.v = e.to; e.k = 0; } }
+    // the voices arrive hot (a chord of full drawbars peaks near 4): the preamp sees them at a tube's working level
+    const ev = e.v, gain = (0.08 + 0.92 * Math.pow(ev, 1.6)) / 0.7238 * 0.7;
+    e.lpL.set(2600 + 15000 * ev * ev); e.lpR.G = e.lpL.G;
+    const dr = f.drive || 0, g = 1 + dr * 7 * (0.35 + 0.65 * ev), bias = 0.16 * Math.min(1, dr * 3);
+    const s0 = sat(bias), k = 0.5 / (sat(g * 0.5 + bias) - s0);
+    for (let i = 0; i < n; i++) {
+      const l = e.lpL.lp(L[i] * gain), r = e.lpR.lp(R[i] * gain);
+      L[i] = e.dcL.hp((sat(g * l + bias) - s0) * k); R[i] = e.dcR.hp((sat(g * r + bias) - s0) * k);
+    }
+  }
   /** A kick drum just hit: patches with a pump duck under it (the sidechain of dance music). */
   duck() { if (this.P && this.P.fx.pump) this.duckE = 1; }
   /** Pitch bend of every sounding voice (semitones). */
@@ -829,9 +978,10 @@ class Part {
     const P = this.P; if (!P) return;
     const f = P.fx;
     const live = this.voices.some((v) => v.active);
-    if (live) this.tail = Math.round(SR * (f.delay ? 4 : f.rotary || f.ens || f.chorus ? 0.6 : 0.2));
+    if (live) this.tail = Math.round(SR * (f.delay ? 4 : f.rotary || f.ens || f.chorus || f.vib ? 0.6 : 0.2));
     else this.tail = Math.max(0, this.tail - n);
-    if (f.drive) { const g = 1 + f.drive * 6, k = 1 / sat(g * 0.5) * 0.5; for (let i = 0; i < n; i++) { L[i] = sat(L[i] * g) * k; R[i] = sat(R[i] * g) * k; } }
+    if (P.eng === 'organ') this.organAmp(L, R, n, f);
+    else if (f.drive) { const g = 1 + f.drive * 6, k = 1 / sat(g * 0.5) * 0.5; for (let i = 0; i < n; i++) { L[i] = sat(L[i] * g) * k; R[i] = sat(R[i] * g) * k; } }
     if (f.rotary && this.rot) this.rot.run(L, R, n);
     if (f.ens && this.ens) this.ens.run(L, R, n);
     if (f.chorus) this.chorus.run(L, R, n);
@@ -1090,15 +1240,15 @@ const PRESETS = {
 
   // ── organ ──
   o_jazz: { name: 'Tonewheel organ', role: 'organ', eras: ['jazz', 'blues', 'soul'], eng: 'organ', bars: [8, 8, 8, 0, 0, 0, 0, 0, 0], perc: { h: 3, fast: true }, click: 1,
-    velAmp: 0, fx: { rotary: 'slow', drive: 0.12 } },
-  o_gospel: { name: 'Gospel organ', role: 'organ', eras: ['gospel', 'soul'], eng: 'organ', bars: [8, 8, 8, 8, 0, 0, 0, 0, 8], perc: { h: 3, fast: true, soft: true }, click: 1,
-    velAmp: 0, fx: { rotary: 'slow', drive: 0.22 } },
+    velAmp: 0, fx: { rotary: 'slow', drive: 0.12, vib: 'C3' } },
+  o_gospel: { name: 'Gospel organ', role: 'organ', eras: ['gospel', 'soul'], eng: 'organ', bars: [8, 8, 8, 8, 0, 0, 0, 0, 8], click: 1,
+    velAmp: 0, fx: { rotary: 'slow', drive: 0.22, vib: 'C3' } },
   o_rock: { name: 'Rock organ', role: 'organ', eras: ['rock', 'prog', '70s'], eng: 'organ', bars: [8, 8, 8, 8, 0, 0, 0, 0, 0], click: 1.2,
-    velAmp: 0, fx: { rotary: 'slow', drive: 0.55 } },
+    velAmp: 0, fx: { rotary: 'slow', drive: 0.55, vib: 'C2' } },
   o_soft: { name: 'Soft organ', role: 'organ', eras: ['ballad', 'pop', 'church'], eng: 'organ', bars: [0, 0, 8, 6, 0, 0, 0, 0, 0], click: 0.25,
-    aenv: [0.012, 0.1, 1, 0.05], velAmp: 0, fx: { rotary: 'slow', drive: 0 } },
-  o_bubble: { name: 'Reggae organ', role: 'organ', eras: ['reggae', 'ska'], eng: 'organ', bars: [8, 8, 6, 0, 0, 0, 0, 0, 0], click: 0.8,
-    aenv: [0.004, 0.1, 1, 0.025], velAmp: 0, fx: { rotary: 'slow', drive: 0.1 } },
+    aenv: [0.012, 0.1, 1, 0.05], velAmp: 0, fx: { rotary: 'slow', drive: 0, vib: 'C2' } },
+  o_bubble: { name: 'Reggae organ', role: 'organ', eras: ['reggae', 'ska'], eng: 'organ', bars: [6, 0, 8, 8, 0, 0, 0, 0, 0], click: 0.8,
+    aenv: [0.001, 0.1, 1, 0.012], velAmp: 0, fx: { rotary: 'slow', drive: 0.1 } },
   o_combo: { name: 'Combo organ', role: 'organ', eras: ['ska', '60s', 'cumbia', 'garage'], o1: { w: 'pulse' }, pw: 0.5, o2: { w: 'saw', oct: 1, lv: 0.32 },
     flt: { m: 'lp12', fc: 4200, res: 0.08, key: 0.2 }, aenv: [0.004, 0.1, 1, 0.03], lfo: { w: 'sine', rate: 6.3, pitch: 0.11 },
     velAmp: 0, char: 0.1, free: false, poly: 8 },
@@ -1226,11 +1376,12 @@ const PRESETS = {
     fx: { delay: { div: '1/8.', fb: 0.38, mix: 0.22, dark: 3000 }, phaser: 0.2, phRate: 0.08 } },
   c_tri: { name: 'Chip triangle', role: 'chip', eras: ['chiptune'], eng: 'chip', chip: { w: 'tri' }, aenv: [0.001, 0.2, 1, 0.03], mono: true, velAmp: 0 },
 };
+// The tonewheel organs sit 1.5 dB over their reference (Chris, 6 Dec, organ v2's clips: "a little too low in the mix").
 // Each preset's level (dB), set so its role's reference phrase (a bass line, four chords, a melody, an arpeggio)
 // measures -18 LUFS: switching sounds keeps the part's place in the mix (re-measure with synth_render.mjs + loud.py).
 const LEVELS = {
-  b_round: -8.0, b_acid: -7.1, b_808: -9.8, b_fm: -9.2, b_pulse: -5.8, b_outrun: -4.4, b_reese: -10.4, b_house: -4.1, b_organ: -3.7, b_sub: -10.6,
-  b_chip: -6.2, o_jazz: -10.6, o_gospel: -10.6, o_rock: -9.6, o_soft: -12.0, o_bubble: -10.6, o_combo: -26.1, p_warm: -9.4, p_strings: -19.7, p_phase:
+  b_round: -8.0, b_acid: -7.1, b_808: -9.8, b_fm: -9.2, b_pulse: -5.8, b_outrun: -4.4, b_reese: -10.4, b_house: -4.1, b_organ: 0.9, b_sub: -10.6,
+  b_chip: -6.2, o_jazz: -12.3, o_gospel: -13.5, o_rock: -13.4, o_soft: -13.7, o_bubble: -13.6, o_combo: -26.1, p_warm: -9.4, p_strings: -19.7, p_phase:
   -17.6, p_air: -16.9, p_dark: -11.5, p_glass: -15.8, p_choir: -17.4, k_fmep: -9.7, k_bell: -10.5, k_mallet: -4.5, k_poly: -14.2, k_brass: -20.5,
   k_stab: 1.2, k_super: -12.1, k_future: -15.5, k_pluck: -6.0, k_dusty: -7.3, l_saw: -12.8, l_square: -19.1, l_sine: -15.7, l_hoover: -9.3, l_super:
   -6.8, l_chip: -11.5, l_chip12: -9.4, c_wave: -8.4, c_square: -10.3, a_pulse: -6.9, a_trance: -1.2, a_bell: -9.7, a_glass: -11.9, k_clav: -7.6,
@@ -1255,6 +1406,8 @@ function hostProcessor(Base) {
       if (m.type === 'patch') { this.part.setPatch(m.patch || m.id); if (m.tempo) this.part.setTempo(m.tempo); }
       else if (m.type === 'tempo') this.part.setTempo(m.tempo);
       else if (m.type === 'rotary') this.part.setRotary(m.fast);
+      else if (m.type === 'reg') this.part.setReg(m.bars, m.perc);
+      else if (m.type === 'expr') this.part.setExpr(m.v, m.sec);
       else if (m.type === 'note') {
         const f = Math.round(m.t * sampleRate);
         this.q.push({ f, k: 'on', m }); this.q.push({ f: f + Math.max(1, Math.round(m.len * sampleRate)), k: 'off', m });

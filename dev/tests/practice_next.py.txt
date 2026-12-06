@@ -6,6 +6,10 @@ dev/design/NAVIGATION.md, Practice). On a phone, with a fake microphone so Liste
      position II (F♯ or F on the D string), Gm7 a fret higher, the A shape at fret 10, Cmaj7 from fret 8; Drop D moves
      the low G to fret 5; a capo keeps every note at or above it; ukulele and banjo say "not yet" instead of a route;
   3. the address carries the chord, its pair and the tempo, and a level change keeps them (a Stand pin is exact);
+  4b. Triads: the chain of grips matches the doc (Em 4-5-3, C 5-5-3, G 4-3-3, D 2-3-2 on strings 3-2-1; the same loop
+     on 4-3-2), Hear it grades which strings move, the grips level asks without a microphone and hears three notes in
+     order with one, Held notes takes taps, New strings moves the loop;
+  4c. Scale shapes: Play along is level 1, the Neck's five boxes in order, a round recorded; an older record moves up one;
   4. every level runs: Hear it records itself; With the route asks how it went without a microphone and grades pitch in
      order with one (a stray note spoils one pass); Landmarks grades the named note; From memory takes taps in order;
      By ear takes a key without the microphone and the deciding note you play with it; Carry it moves position and key;
@@ -46,10 +50,10 @@ with sync_playwright() as p:
     pg.fill('[data-k=pr-find]', 'zzzz'); pg.wait_for_timeout(150)
     none = pg.evaluate("!document.querySelector('.iv-x3-find-none').hidden && !document.querySelector('.iv-x3-sec:not([hidden])')")
     pg.fill('[data-k=pr-find]', ''); pg.wait_for_timeout(150)
-    check(shown == ["Keep the time"] and shown2 == ["Hear the chords"] and none and pg.evaluate("document.querySelectorAll('.iv-x3-secs li:not([hidden])').length") == 14,
+    check(shown == ["Keep the time"] and shown2 == ["Hear the chords"] and none and pg.evaluate("document.querySelectorAll('.iv-x3-secs li:not([hidden])').length") == 15,
           f"the find field folds rows by the problem named ({shown}, {shown2}, nothing-matches {none})")
     go("#/practice/from-memory?level=3", 1500)
-    check(pg.evaluate("location.hash") == "#/practice/shapes?level=2", f"From memory's address lands on Scale shapes, Play it from memory ({pg.evaluate('location.hash')})")
+    check(pg.evaluate("location.hash") == "#/practice/shapes?level=3", f"From memory's address lands on Scale shapes, Play it from memory ({pg.evaluate('location.hash')})")
     # 2. routes
     go("#/practice/arpeggios?level=2", 2200)
     want = {
@@ -150,6 +154,67 @@ with sync_playwright() as p:
         check(syms == ["Gmaj7@1:10", "G7@1:10", "Cmaj7@0:8", "C7@0:8"] and pg.evaluate(REC)["L"]["6"]["last"] == [4, 4], f"Carry it: the A shape at fret 10, then a fourth higher ({syms})")
     else:
         print(f"  skip the microphone checks: Listen is {live} in this browser")
+    # 4b. Triads: the chain matches the doc's tables, and every level runs
+    pg.evaluate("IVListen.stop(); localStorage.setItem('interval.practice.v3', JSON.stringify({x:{}, listen:{on:false}}))")
+    pg.reload(); pg.wait_for_timeout(1800)
+    go("#/practice/triads?level=1", 2200)
+    CH = """(a)=>{const t=IVPR3T.tri(); const c=Object.assign(t.cfg(),{loop:a[0], set:a[1], near:a[2]}); const B=t.build(c); return B ? B.grips.map(g=>g.ch.name+' '+g.notes.map(n=>n.f).join('-')).join(' ') : null}"""
+    want = {("emcgd", "top", 4): "Em 4-5-3 C 5-5-3 G 4-3-3 D 2-3-2", ("camfg", "top", 4): "C 5-5-3 Am 5-5-5 F 5-6-5 G 4-3-3", ("emcgd", "mid", 4): "Em 5-4-5 C 5-5-5 G 5-4-3 D 4-2-3"}
+    got = {k: pg.evaluate(CH, list(k)) for k in want}
+    check(got == want, f"Triads' chains match the design doc fret for fret {got}")
+    TRI = "(JSON.parse(localStorage.getItem('interval.practice.v3')||'{}').x||{}).triads"
+    pg.click('[data-k=tri-go]')
+    for i in range(4):
+        pg.wait_for_selector('[data-k=tri-check]', timeout=15000)
+        mv = pg.evaluate("(()=>{const t=IVPR3T.tri().state(), P=t.plan.passes[t.i]; return P.g.notes.filter((n,i)=>n.midi!==P.prev.notes[i].midi).map(n=>P.B.M.sn(n.s))})()")
+        picks = mv if i != 1 else [1, 2, 3]
+        for sn in picks: pg.click(f'[data-k=tri-str-{sn}]')
+        pg.click('[data-k=tri-check]'); pg.wait_for_timeout(150); pg.click('[data-k=tri-next]'); pg.wait_for_timeout(150)
+    check((pg.evaluate(TRI) or {}).get("L", {}).get("1", {}).get("last") == [3, 4], "Triads, Hear it: say which strings move before each change, graded")
+    go("#/practice/triads?level=2&bpm=160", 1500)
+    pg.click('[data-k=tri-go]'); pg.wait_for_selector('[data-k=tri-v-some]', timeout=60000); pg.click('[data-k=tri-v-some]'); pg.wait_for_timeout(200)
+    check(pg.evaluate(TRI)["L"]["2"]["last"] == [4, 8], "With the grips plays a pass, then asks how your two went")
+    go("#/practice/triads?level=3", 1500)
+    pg.click('[data-k=tri-go]'); pg.wait_for_timeout(300)
+    shown = pg.evaluate("(()=>{const t=IVPR3T.tri().state(); return t.state})()")
+    for k in range(8):
+        st = pg.evaluate("(()=>{const t=IVPR3T.tri().state(); return {state:t.state, seq:t.cur&&t.cur.seq.map(n=>[n.s,n.f])}})()")
+        if st["state"] != "tap": break
+        for j, (s_, f_) in enumerate(st["seq"]):
+            if k == 2 and j == 0: pg.evaluate("IVPR3T.tri().tapNote(0, 9)")
+            pg.evaluate(f"IVPR3T.tri().tapNote({s_},{f_})")
+        pg.wait_for_timeout(2400)
+    pg.wait_for_selector('.iv-x3-arp .iv-pr-summary', timeout=20000)
+    check(shown == "tap" and pg.evaluate(TRI)["L"]["3"]["last"] == [7, 8], "Held notes takes each grip in taps when nothing hears you")
+    go("#/practice/triads?level=6", 1500)
+    sets = pg.evaluate("IVPR3T.tri().state().plan.passes.slice(0,4).map(p=>p.B.set.name+' '+p.g.ch.name+' '+p.g.notes.map(n=>n.f).join('-'))")
+    check(sets == ["4-3-2 Em 5-4-5", "4-3-2 C 5-5-5", "4-3-2 G 5-4-3", "4-3-2 D 4-2-3"], f"New strings moves the loop to strings 4-3-2 {sets}")
+    pg.evaluate("localStorage.setItem('interval.practice.v3', JSON.stringify({x:{}, listen:{on:true}}))")
+    pg.reload(); pg.wait_for_timeout(1800)
+    go("#/practice/triads?level=2&bpm=160", 2500)
+    if pg.evaluate("IVListen.state") == "live":
+        pg.click('[data-k=tri-go]')
+        pg.evaluate("""()=>{ const t=IVPR3T.tri(); const tick=()=>{ const a=t.state(); if(!a||a.state==='done') return; if(a.cur && a.due!=null && a.__l!==a.cur.p+':'+a.due){ a.__l=a.cur.p+':'+a.due; const P=a.plan.passes[a.cur.p]; if(P.graded){ if(a.cur.p===6 && a.due===1) t.heardNote(a.cur.seq[a.due].midi+2); t.heardNote(a.cur.seq[a.due].midi);} } setTimeout(tick,15)}; tick(); }""")
+        pg.wait_for_selector('.iv-x3-arp .iv-pr-summary', timeout=90000)
+        res = pg.evaluate("IVPR3T.tri().state().res.filter(Boolean).map(r=>r.clean)")
+        check(res.count(True) == 7 and res.count(False) == 1 and pg.evaluate(TRI)["L"]["2"]["last"] == [7, 8], f"with the microphone, each chord's three notes are heard in order ({res})")
+    pg.evaluate("IVListen.stop(); localStorage.setItem('interval.practice.v3', JSON.stringify({x:{}, listen:{on:false}}))")
+    # 4c. Scale shapes: Play along is level 1; an old record moves up one; a round of Play along is recorded
+    pg.evaluate("IVListen.stop(); localStorage.setItem('interval.practice.v3', JSON.stringify({x:{shapes:{lv:1,at:1,L:{'1':{n:1,last:[6,6],best:1,at:1}}}}, listen:{on:false}}))")
+    pg.reload(); pg.wait_for_timeout(1800)
+    go("#/practice", 1500)
+    line = pg.evaluate("[...document.querySelectorAll('.iv-pr-drill')].find(a=>a.getAttribute('href')==='#/practice/shapes').querySelector('small').textContent")
+    go("#/practice/shapes?level=1", 3500)
+    mig = pg.evaluate("JSON.parse(localStorage.getItem('interval.practice.v3')).x.shapes")
+    check("Level 2 of 7 · Rebuild the box" in line and mig["lv"] == 2 and list(mig["L"].keys()) == ["2"], f"a Shape memory record from before Play along moves up one level ({line}, {mig})")
+    boxes = pg.evaluate("(()=>{document.querySelector('[data-k=al-box]').click(); return [...document.querySelectorAll('[data-k^=al-box-]')].map(b=>b.textContent)})()")
+    check(boxes == ["C · 1", "A · 2", "G · 5", "E · 7", "D · 10"], f"Play along offers the Neck's five boxes in C major, in order up the neck {boxes}")
+    pg.click('[data-k="al-sub:4"]'); pg.wait_for_timeout(600)
+    pg.click('[data-k=al-go]'); pg.wait_for_timeout(3000)
+    ring = pg.evaluate("!!document.querySelector('.iv-x3-stage .iv-pr-neck')") and "Follow the ring" in pg.evaluate("document.querySelector('.iv-x3-arp .iv-pr-prompt').textContent")
+    pg.wait_for_selector('[data-k=al-faster-again]', timeout=40000)
+    rec = pg.evaluate("JSON.parse(localStorage.getItem('interval.practice.v3')).x.shapes.L['1']")
+    check(ring and rec and rec["last"] == [1, 1], f"Play along plays a round with the due note ringed, and records it ({rec})")
     # 5. Hear both, Play it, your pair
     pg.evaluate("IVListen.stop(); localStorage.setItem('interval.practice.v3', JSON.stringify({x:{}, listen:{on:false}}))")
     pg.reload(); pg.wait_for_timeout(1800)
