@@ -243,3 +243,39 @@ restore: no pin, draft, cue or set link lost. At 320 px and 200 % text, keyboard
 Chris's checks, with a guitar in hand: from opening the app, how long to the first sound you meant to make; whether
 Resume put you back where you were; whether the set's reasons are true; whether the cue you wrote is the one you see
 next day. Required: zero lost pins, drafts, cues or set links in the scripted scenarios before the Stand becomes home.
+
+### The bar, with the Stand at its centre (planned 5 Dec 2026, with stand home v2)
+
+Chris, 5 Dec 2026, on a screenshot of stand home v1 (the Stand circled into the bar's middle slot): "plan to optimize
+the look, feel, and functionality of the bottom bar, with music stand as the centerpiece with a legible but
+aesthetically pleasing icon and refined design that's seamless with the rest of the app". Applies while the Stand is
+home (the switch on); with four places the bar keeps its order. Mock: `mocks/stand-v2.html` (the bar and the icon).
+
+1. **Order: Fretboard · Library · Stand · Practice · Jam.** The places you read from on the left, the places you play
+   in on the right, the Stand between them and under the thumb. The app opens on the middle slot.
+2. **Equal slots.** Five destinations of equal width and height (the platform guides' three to five, each with icon
+   and label). The Stand's emphasis is its place and its home role, not a bigger button: no raised disc, no
+   floating action, nothing that reads as a different kind of control.
+3. **Labels always.** Five one-word labels under their icons, never truncated or shrunk; the whole slot is the target
+   (at least 48 px tall, the bar 64 px plus the safe area).
+4. **The selected place is a paper tab, not a dark slab.** The slot you are in is cut from the page's own paper and
+   stands a hairline above the bar, lit by the one light, with its icon filled in ink and its label in ink at 600. The
+   others are outlined icons in `--iv-ink-2`. Today's selected slab (dark, raised, heavier than anything on the page)
+   competes with the page's one filled action; the tab does not. No colour in the bar: the Stand's red stays on the
+   Stand's page.
+5. **Re-tapping the place you are in** takes you to its top, and on the Stand to the lead sheet. Each place keeps its
+   own state when you leave and come back (NAVIGATION.md rule 1's places).
+6. **The icon** (`stand` in the shell's icon set, redrawn): a music stand in profile seen square-on: a desk tilted a
+   little back with a lip at its foot, one sheet on it with two staff lines, a single mast, three feet. Drawn on the
+   24 px grid with the set's 1.75 stroke, round joins; the sheet reads at 18 px (the compact size), the feet keep it from
+   reading as a lectern or an easel. Selected, the desk fills and the sheet stays paper with ink lines. The same
+   drawing is the Stand's mark on its own page and the strips' Stand key.
+7. **Feel.** A tap gives the app's light haptic and moves the tab in one short step (none with reduced motion); the
+   page under it does not slide. Badges: none (nothing on the Stand is a notification).
+8. **Access.** Each slot is a link with its label as its name and `aria-current="page"` on the selected one; focus
+   visible above the safe area; contrast 4.5:1 for labels and 3:1 for the outlined icons in day and night.
+
+Evidence: the platform guides agree on three to five destinations, icons with short labels, and a selected state
+carried by a fill and an indicator (Material 3 navigation bar; Apple's tab bars; SAP's Fiori for both). The centre
+slot is a convention from those guides' own apps for a primary place, not a finding: Chris's choice, kept honest by
+equal slots.
