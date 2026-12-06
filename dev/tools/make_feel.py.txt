@@ -24,8 +24,9 @@ What it measures (plan "Interval Rhythm Engine, Slice 1", build step 2):
   d. A cell with fewer than 40 hits is written as null: no offset, not a guess.
   e. One entry per drummer and style that passes, named by its source files.
 Then (build step 3) each style takes one drummer: of the drummers with at least a quarter of the style's leading
-drummer's beats, the one whose cymbal lateness sits nearest the median of all the style's drummers, ties to the one
-with more beats; Loose is the most laid-back drummer of the same set. Cymbal lateness is the mean offset of the e, &
+drummer's beats, the one with the most beats whose cymbal lateness sits within 6 ms of the median of all the style's
+drummers (if none does, the nearest); Loose is the most laid-back drummer of the same set, and is the Natural drummer
+himself when no one there sits further back. Cymbal lateness is the mean offset of the e, &
 and a (sixteenth styles) or of the let (triplet styles: the trip is comping, and holds sixteenths in some takes). The choice is one line per style in
 `pick`, and can be changed there.
 
@@ -50,6 +51,8 @@ RIDE = {51, 59}
 TRIPLET = {'jazz', 'blues', 'neworleans'}
 MIN_CELL = 40          # hits a cell needs
 MIN_REF = 8            # kicks on the beat a file needs to be its own zero
+NEAR = 6.0             # ms from the style's median that still counts as its middle (about the smallest displacement of one
+                       # note listeners notice in a steady sequence at these rates: Friberg & Sundberg 1995)
 TOL = {4: 0.3, 3: 0.3}  # how far from its grid position a hit may sit (in that grid's steps) and still be that position
 SWING = {'at': [100, 290], 'ratio': [2.7, 1.5], 'lo': 1.0, 'hi': 3.0}  # the plan's rounded fit; groove_test checks it
 
@@ -202,6 +205,13 @@ for (style, drummer), fams in sorted(cells.items()):
             continue
         e[fam] = {'ms': ms, 'vel': vel, 'n': [len(p[0]) for p in P]}
         ok = True
+    # the drummer's own kick on the beat is zero: each take was zeroed on its own kicks, and the pooled median of those
+    # kicks can still sit a few ms off; shift the entry so it is exactly zero and everything else is measured from it
+    k0 = e.get('kick', {}).get('ms', [None])[0]
+    if k0:
+        for fam in FAMS:
+            if fam in e:
+                e[fam]['ms'] = [None if x is None else round(x - k0, 1) for x in e[fam]['ms']]
     cym = e.get('cymbal')
     offs = [x for x in (cym['ms'][2:] if bins == 3 else cym['ms'][1:]) if x is not None] if cym else []
     if not ok or not offs:
@@ -216,7 +226,8 @@ for style, es in sorted(by_style.items()):
     lead = max(e['beats'] for e in es)
     cand = [e for e in es if e['beats'] * 4 >= lead]
     mid = median([e['late'] for e in es])
-    nat = min(cand, key=lambda e: (round(abs(e['late'] - mid), 1), -e['beats'], e['drummer']))  # to 0.1 ms, so a tie is a tie
+    near = [e for e in cand if abs(e['late'] - mid) <= NEAR] or [min(cand, key=lambda e: abs(e['late'] - mid))]
+    nat = max(near, key=lambda e: (e['beats'], e['min'], -abs(e['late'] - mid)))
     loose = max(cand, key=lambda e: (e['late'], e['beats']))
     pick[style] = {'natural': nat['drummer'], 'loose': loose['drummer'], 'median': round(mid, 1)}
 

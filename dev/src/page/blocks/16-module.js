@@ -4468,6 +4468,19 @@ function Ro(t, { places: e, content: n, ...o }) {
             ),
           ),
           l("li", null, "Strings and percussion, and the metronome\u2019s woodblock and claves: VSCO-2 Community Edition and VCSL by Versilian Studios, CC0"),
+          /* rhythm slice 1: feel.json, the band drummer's measured feel (Settings › Rhythm); same commit as the data */
+          l(
+            "li",
+            null,
+            "Drum feel measured from the ",
+            l("a", { href: "https://magenta.tensorflow.org/datasets/groove", target: "_blank", rel: "noopener" }, "Groove MIDI Dataset"),
+            " by Google Magenta, ",
+            l(
+              "a",
+              { href: "https://creativecommons.org/licenses/by/4.0/", target: "_blank", rel: "noopener" },
+              "CC BY 4.0",
+            ),
+          ),
           l(
             "li",
             null,
