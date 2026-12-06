@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · Black note v2: by night like the path tracer (Folio, branch `jam-legible`)
+
+Photoreal step 3, the first material. Chris (6 Dec, of `dev/render/truth/bulb-2026-12-06/black-night.png`'s sheet): "Night
+like reference". By night a sounding black card's light outline is cut too (a thin warm rim) and its black keeps 0.12 of
+the ember (was 0.35): R0 stencil-night rim ΔE 11.0 to 3.4, face 21.3 to 7.3. By day the glowing band stays: a version
+with only the cuts lit measured 2.12:1 against a silent card under the day rule's 3:1. Proof: `folio`, `edge_aa`,
+`smoke`, `budget_bytes`; `marker_states`, `even_light`, `press` with Folio on.
+
 ## 6 Dec 2026 · Night lamp v2: a lifted card's own shadow falls from the night lamp (Folio, branch `jam-legible`)
 
 Photoreal step 2's last loose end: by night a sounding (lifted) card's own shadow on the paper took the day window's
