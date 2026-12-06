@@ -382,6 +382,26 @@ at 3x on his phone, Find › Feel diagnostics) is his to run.
 - **Proof:** `page.py check`; `lit_same` against `2026-12-05.film-1` with the switch off, 30 states, every hash equal;
   fast-tier `folio`, `edge_aa`, `budget_bytes`, `smoke`, `glow_lint`, `store` pass; with `IV_FOLIO=1`: smoke,
   depth_lint, press, morph, marker_states, even_light, first_view (see the handoff for the run).
+## 5 Dec 2026 · Rhythm slice 3: the band in the drummer's pocket (branch `rhythm-slice-3`, behind the switch)
+
+The plan's steps 2 to 6; step 7 is Chris's ear (22 blind pairs, rendered by `dev/tools/listen_feel3.py.txt`).
+
+- **Comping measured** (`make_comp.py.txt`, ADR-079): GuitarSet's 180 comp takes through the relay (`guitarset`,
+  `annotation.zip`, SHA-256 checked). A stroke is a cluster of onsets (30 ms apart, 80 ms in all, two notes or more),
+  timed at its first string; each take's zero is its own strokes on the beat; 17 takes in another rhythm left out.
+  Picked: funk p01 (e +6.3, & -3.2, a +6.3 ms: the plan's "5 to 7 ms later on the e and a"), rock p01 (& +1.4),
+  bossa p02 (& -1.5: level, as the plan said), singer-songwriter p00 (& -2.9), jazz p03 (let -6.2 from the comping
+  curve). 2.3 KB in `feel.json` (now 25.6 KB).
+- **One pocket**: `bandFeel`'s bar gains `comp(step)`; the arranger adds it to guitar strokes and keys chords in a bar
+  whose drummer plays his template. With the switch off, nothing moves (`band_direct_arrange`: 169, 0 differences).
+- **The hats' loudness on its own dial** and **candidates for the sloppy three** (ADR-080): `loud` and `cap` on pick
+  lines, the `trial` block (Funk: drummer1; Boom Bap: drummer3; Bossa: drummer8; cap [0.05, 0.1]).
+- **Two loose ends**: Call and answer's jazz soloist swings on the curve with the engine on (0.62 of the beat at 120
+  bpm, 0.59 at 200, where it synced to 2:1); `listen_ab.py` waits for studio sound's sample sets.
+- Proven: `comp_template` (new: pocket against a fake template to the nanosecond, strings of a stroke together, the
+  cap at 60 ms, Tight moves nothing, the ear defaults, unmeasured styles unchanged, loudness at 0/50/100, the trial
+  cap, the partner), `feel_map`, `feel_template`, `groove_test`, `band_direct_arrange`, `partner_musicality`
+  (byte-identical scorecard), `partner_moments`. **Unheard**.
 
 ## 5 Dec 2026 · Rhythm slice 1 closed: each style's default follows Chris's ear (release `2026-12-05.rhythm-s1`)
 
