@@ -38,11 +38,14 @@
   const VS = 'attribute vec2 a_pos; attribute vec4 a_c; attribute vec4 a_h; uniform vec2 u_wh; varying vec2 v_p; varying vec4 v_c; varying vec4 v_h;' +
     ' void main(){ v_p = a_pos; v_c = a_c; v_h = a_h; gl_Position = vec4(a_pos / u_wh * 2.0 - 1.0, 0.0, 1.0); }';
   // v_h.x packs the card's height (sixteenths of a unit) with half its opacity. Pass 0, the window: an area light, so
-  // the penumbra widens with the height and the shadow travels with it. Pass 1, the field: a card fading out lets go
+  // the penumbra widens with the height and the shadow travels with it. By night on the desk's own stock (u_lp: the
+  // page's low lamp, x, y and height in board units, and its radius; a radius of 0: the window) each card's shadow falls
+  // away from the lamp, as long as the lamp is low, its edge as soft as the lamp is big seen from the card (photoreal
+  // plan step 2: "Night is its own lamp"). Pass 1, the field: a card fading out lets go
   // of the paper, its edge receding until nothing is shaded.
   const FS = `precision highp float;
 varying vec2 v_p; varying vec4 v_c; varying vec4 v_h;
-uniform float u_mode; uniform vec2 u_ko;
+uniform float u_mode; uniform vec2 u_ko; uniform vec4 u_lp;
 float sdBox(vec2 q, vec2 b, float r){ vec2 d = abs(q) - b + vec2(r); return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
 float sdShape(vec2 q, float t, float s){
   q /= s; float d;
@@ -57,8 +60,9 @@ void main(){
   float al = fract(v_h.x) * 2.0;
   float h = floor(v_h.x) / 16.0;
   if (u_mode < 0.5) {
-    float w = 0.5 + h * 0.55;
-    float occ = (1.0 - smoothstep(-w, w, sdShape(q + u_ko * h, v_c.z, v_c.w))) * al;
+    vec2 ko = u_ko; float w = 0.5 + h * 0.55;
+    if (u_lp.w > 0.0) { ko = (u_lp.xy - v_c.xy) / u_lp.z; w = 0.5 + h * u_lp.w / length(vec3(u_lp.xy - v_c.xy, u_lp.z)); }
+    float occ = (1.0 - smoothstep(-w, w, sdShape(q + ko * h, v_c.z, v_c.w))) * al;
     gl_FragColor = vec4(vec3(1.0 - occ), 1.0);
   } else {
     float d = sdShape(q, v_c.z, v_c.w) + (1.0 - al) * 16.0;
@@ -276,7 +280,16 @@ vec3 pageLight(vec2 q){
   vec3 Vk = vec3(1.0) - (1.0 - mS) * (vec3(1.0) - mix(vec3(smoothstep(-wK, wK, sdfAt(pu + ko * TH))), texture2D(u_sun, uv).rgb, u_live));
   float ao = 1.0 - (1.0 - mS) * (1.0 - smoothstep(-1.0, 8.0, sdfAt(pu))) * 0.30;`,
     `    Vk = min(vec3(1.0), Vk + outd * max(0.0, dip - full));`,
-    `  if (u_vp.z > 0.5) win = 1.0;`,
+    // F3. photoreal plan step 2, night lamp v1: by night the strip of the desk's stock is lit by the page's low lamp (where
+    // the night pool is drawn: 0.24 W, 0.16 H, 300 px up), not the day window the shader names (the u_night slip). The
+    // lamp is low, so it rakes the sheet's tooth and casts long clean shadows (the live pass); the room is dark (0.18, as
+    // the cards' room) and the lamp is the rest of open paper's light, so the strip still sits level with the desk. The
+    // sheet's sheen keeps the window's light (Ls, Ks, ns): the desk beside the strip is painted with none, and the strip
+    // must stay its stock (folio "one surface"). Measured: the lamp hangs nearly over a neck near the top of the page, so
+    // it does not rake there and the tooth shows no more than before (std 0.87 -> 0.89 of 255 on the Fretboard by night);
+    // what changes is the shadows, which now fall from the lamp, crisp as a small lamp casts them, on a darker room.
+    `  if (u_vp.z > 0.5) { win = 1.0; if (u_vnight > 0.5) { vec2 g = u_vp.xy + vec2(p.x, u_size.y - p.y);
+    Lk = normalize(vec3(u_vp.z * 0.24 - g.x, g.y - u_vp.w * 0.16, 300.0)); Ik = 0.82 / Lk.z; ndk = clamp(dot(n, Lk), 0.0, 1.0); ao *= 0.31; } }`,
     `  rad *= mix(u_expo, 0.84, icov);`,
     `  if (u_vp.z > 0.5) col *= pageLight(u_vp.xy + vec2(p.x, u_size.y - p.y));`,
     `float n2 = 0.;
@@ -312,6 +325,7 @@ glowD *= tf; glowS *= tf;`,
       const L = P.live, un = s.unit, ss = Math.min(2, s.dpr), night = s.night;
       const lk = [-0.45, 0.55, 0.70];
       const ko = [lk[0] / lk[2], lk[1] / lk[2]];
+      const vp = night && s.sheet && s.vp, lp = vp ? [(vp[2] * 0.24 - vp[0]) * un, (s.H - vp[3] * 0.16 + vp[1]) * un, 300 * un, 25 * un] : [0, 0, 1, 0];
       const sz = [[Math.max(1, Math.round(s.W * ss)), Math.max(1, Math.round(s.H * ss))], [s.W, s.H]];
       ['tSun', 'tField'].forEach((k, i) => {
         if (s[k] && s[k + 'Z'] === sz[i].join('x')) return;
@@ -324,7 +338,7 @@ glowD *= tf; glowS *= tf;`,
       const V = new Float32Array(n * 6 * 10), Q = [-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1];
       for (let i = 0, o = 0; i < n; i++) {
         const c = i * 10, x = cards[c] * un, y = (s.H - cards[c + 1]) * un, sc = cards[c + 3], h = cards[c + 4];
-        const R = 15.6 * sc + 26 + Math.hypot(ko[0], ko[1]) * h;
+        const R = 15.6 * sc + 26 + (vp ? Math.hypot(lp[0] - x, lp[1] - y) / lp[2] : Math.hypot(ko[0], ko[1])) * h;
         const hp = Math.round(Math.min(60, h) * 16) + Math.min(0.4995, Math.max(0, cards[c + 5]) * 0.5);
         for (let v = 0; v < 6; v++) {
           V[o++] = x + Q[v * 2] * R; V[o++] = y + Q[v * 2 + 1] * R;
@@ -338,6 +352,7 @@ glowD *= tf; glowS *= tf;`,
       gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 40, 8);
       gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 40, 24);
       gl.uniform2f(L.u.u_wh, s.W * un, s.H * un); gl.uniform2f(L.u.u_ko, ko[0], ko[1]);
+      gl.uniform4fv(L.u.u_lp || (L.u.u_lp = gl.getUniformLocation(L.p, 'u_lp')), lp);
       gl.bindFramebuffer(gl.FRAMEBUFFER, P.fb); gl.disable(gl.SCISSOR_TEST);
       gl.enable(gl.BLEND); gl.blendEquation(L.min); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(1, 1, 1, 1);
       ['tSun', 'tField'].forEach((k, i) => {

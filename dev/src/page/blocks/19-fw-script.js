@@ -890,10 +890,11 @@ if (float(j) < u_n) {
   }
   vec2 sh = p / max(u_size, vec2(1.0));
   float win = 1.045 - 0.09 * clamp(dot(sh - vec2(0.0, 1.0), vec2(0.62, -0.38)), 0.0, 1.2);
+  vec3 Ls = Lk; float Ks = Ik, ns = ndk;
 #ifdef LIVE
 //@F3
 #endif
-  vec3 rad = alb * (Ik * ndk * Vk * win + 0.58 * ao * mix(1.0, win, 0.5)) + vec3(ggx(n, Lk, rgh, f0) * Ik * Vk * ndk * 0.6);
+  vec3 rad = alb * (Ik * ndk * Vk * win + 0.58 * ao * mix(1.0, win, 0.5)) + vec3(ggx(n, Ls, rgh, f0) * Ks * Vk * ns * 0.6);
 
   // the mat: a window cut in a lifted sheet over the page
   if (u_rn > 0.5) {
