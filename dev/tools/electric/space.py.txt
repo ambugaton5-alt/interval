@@ -1,0 +1,47 @@
+"""The parts a polished rig adds around the amp, all our own DSP. An opto-style compressor (the LA-2A's slow, program-
+dependent release, soft knee), our Tube Screamer computed at 8x, a stereo tape-style delay, and a stereo room/hall
+(a feedback delay network: 8 lines, a Householder matrix, decay by frequency)."""
+import numpy as np
+from scipy.signal import butter, sosfilt, lfilter, resample_poly
+SR = 48000
+def opto(x, thr_db=-24.0, ratio=3.0, knee=8.0, attack=0.010, rel_fast=0.06, rel_slow=1.2):
+    a = 1 - np.exp(-1 / (0.005 * SR)); lv = 10 * np.log10(lfilter([a], [1, a - 1], x ** 2) + 1e-14)
+    o = lv - thr_db; gr = np.where(o <= -knee / 2, 0, np.where(o >= knee / 2, o * (1 - 1 / ratio), (1 - 1 / ratio) * (o + knee / 2) ** 2 / (2 * knee)))
+    g = np.empty_like(gr); f = s = 0.0; ka = np.exp(-1 / (attack * SR)); kf = np.exp(-1 / (rel_fast * SR)); ks = np.exp(-1 / (rel_slow * SR))
+    for i, w in enumerate(gr):                      # two release stages, as an opto cell: fast at first, then slow
+        if w > f: f = w + (f - w) * ka
+        else: f = w + (f - w) * kf
+        s = max(w, s * ks) if w > s else s * ks
+        g[i] = max(f, 0.5 * s)
+    return x * 10 ** (-g / 20), float(np.percentile(g, 90))
+def ts(x, level=1.0, tone_hz=3000, n=8):
+    u = resample_poly(x, n, 1); hp = sosfilt(butter(1, 720, 'highpass', fs=SR * n, output='sos'), u) * 10.9
+    u = u + 0.5 * np.tanh(hp / 0.5); u = sosfilt(butter(1, tone_hz, 'lowpass', fs=SR * n, output='sos'), u)
+    return level * resample_poly(u, 1, n)
+def delay(L, R, tempo, beats=0.75, fb=0.3, lo=300, hi=3500, wow=0.0015):
+    """Stereo: the left echo at the note value, the right at 1.5x; each repeat darker (a tape echo)."""
+    out = []
+    for x, k in ((L, 1.0), (R, 1.5)):
+        d = int(60 / tempo * beats * k * SR); y = np.zeros(len(x) + d * 6); buf = np.concatenate([x, np.zeros(d * 6)])
+        sos = butter(1, [lo, hi], 'bandpass', fs=SR, output='sos'); e = buf.copy()
+        for r in range(1, 6):
+            e = sosfilt(sos, e) * (fb if r > 1 else 1.0)
+            y[r * d:] += e[:len(y) - r * d]
+        out.append(y[:len(x)])
+    return out
+def fdn(L, R, rt60=1.2, pre=0.015, lo=250, hi=6000, size=1.0):
+    lens = (np.array([1013, 1187, 1361, 1523, 1699, 1867, 2039, 2213]) * size).astype(int)
+    g = 10 ** (-3 * lens / (rt60 * SR)); H = np.eye(8) - 2 / 8 * np.ones((8, 8))
+    x = (L + R) * 0.5; side = (L - R) * 0.5
+    p = int(pre * SR); x = np.concatenate([np.zeros(p), x])[:len(L)]; side = np.concatenate([np.zeros(p), side])[:len(L)]
+    n = len(x); bufs = [np.zeros(l) for l in lens]; idx = [0] * 8; outL = np.zeros(n); outR = np.zeros(n)
+    damp = np.exp(-2 * np.pi * hi / SR); lp = np.zeros(8)
+    inj = np.array([1, -1, 1, -1, 1, -1, 1, -1]) * 0.35; injs = np.array([1, 1, -1, -1, 1, 1, -1, -1]) * 0.35
+    for i in range(n):
+        o = np.array([bufs[k][idx[k]] for k in range(8)])
+        lp = (1 - damp) * o + damp * lp                      # highs decay faster
+        fbk = H @ (lp * g) + inj * x[i] + injs * side[i]
+        for k in range(8): bufs[k][idx[k]] = fbk[k]; idx[k] = (idx[k] + 1) % lens[k]
+        outL[i] = o[0] + o[2] + o[4] + o[6]; outR[i] = o[1] + o[3] + o[5] + o[7]
+    sos = butter(2, [lo, min(hi * 1.5, 20000)], 'bandpass', fs=SR, output='sos')
+    return sosfilt(sos, outL), sosfilt(sos, outR)

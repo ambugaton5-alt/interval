@@ -1,0 +1,19 @@
+"""Roughness (Daniel & Weber, asper) and sharpness (DIN 45692, acum) of guitar renders at one loudness (-18 LUFS,
+digital full scale = 94 dB SPL), on a stretch of the riff. The words for 'grating': rough and sharp."""
+import sys, numpy as np, warnings
+warnings.filterwarnings('ignore')
+sys.path.insert(0, '/home/claude/work/tone'); import master_lib as M
+from mosqito.sq_metrics import roughness_dw, sharpness_din_st
+SR = 48000
+def psy(x, start=2.0, secs=6.0):
+    if x.ndim > 1: x = x.mean(axis=1)
+    x = x[int(start * SR):int((start + secs) * SR)]
+    x = x * 10 ** ((-18 - M.lufs(np.stack([x, x], 1)) + 3.0) / 20)   # mono at the same loudness
+    R = roughness_dw(x, SR, overlap=0)[0]; S = sharpness_din_st(x, SR)
+    return float(np.median(R)), float(S)
+if __name__ == '__main__':
+    print('%-28s %9s %9s' % ('', 'rough', 'sharp'))
+    for a in sys.argv[1:]:
+        n, p = a.split('=') if '=' in a else (a.split('/')[-1], a)
+        r, s = psy(M.rd(p) if not p.endswith('.npy') else np.load(p).T.astype(float))
+        print('%-28s %8.3f %8.2f' % (n, r, s), flush=True)

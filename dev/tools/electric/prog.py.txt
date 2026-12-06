@@ -1,0 +1,22 @@
+"""A prog rig after the guides to Plini's tone (not measured): 'quite a bit' of compression first, a mid-pushing
+overdrive, low to mid gain, mids up and treble down, stereo delay and a generous reverb. On the shipped capture."""
+import sys, json, numpy as np, warnings; warnings.filterwarnings('ignore')
+sys.path.insert(0, '/home/claude/work/tone'); sys.path.insert(0, '/tmp/b')
+import v4, post, space, master_lib as M, herbst, psy, tight
+SR = 48000; GAIN = float(sys.argv[1]) if len(sys.argv) > 1 else -52
+P = dict(hp=70, lp=9000, gate=-40)
+T = np.array(herbst.HERBST['2010s modern']); T = T - T[1]; T = T[:7] + np.array([-1.5, 0, 1.0, 2.5, -1.5, -3, -3])   # mids up, treble down
+fins, dis = [], []
+for s in 'ab':
+    di, y = v4.amp('prog', s, GAIN, comp=-6, ts_level=0.6, ts_tone=2500); fins.append(v4.finish(di, y, P)); dis.append(di)
+g, prof = v4.fit(fins, T, [4, 4, 4, 5, 3, 1, 0.01])
+ys = [post.eq(f, g) for f in fins]; n = min(map(len, ys)); dry = np.stack([ys[0][:n], ys[1][:n]], 1)
+dl, dr = space.delay(dry[:, 0], dry[:, 1], 120, beats=0.75, fb=0.3)
+rl, rr = space.fdn(dry[:, 0] + 0.5 * dl, dry[:, 1] + 0.5 * dr, rt60=2.0, pre=0.025, lo=300, hi=5500, size=1.6)
+dly = np.stack([dl, dr], 1); verb = np.stack([rl, rr], 1); ld = M.lufs(dry)
+out = dry + dly * 10 ** ((ld - 15 - M.lufs(dly)) / 20) + verb * 10 ** ((ld - 13 - M.lufs(verb)) / 20)
+np.save('/home/claude/work/tone/prog_out.npy', out.astype(np.float32))
+json.dump({'gain_db': GAIN, 'eq': list(g), 'profile': list(prof), 'target': list(T)}, open('/home/claude/work/tone/prog_fit.json', 'w'))
+r, s = psy.psy(dry[:, 0], start=1); t, _ = tight.tight(dry[:, 0], dis[0])
+print('gain %+.0f dB  EQ %s  rough %.3f sharp %.2f tight %.1f' % (GAIN, ' '.join('%+.1f' % v for v in g), r, s, t))
+herbst.show('target', T); herbst.show('fitted', prof)

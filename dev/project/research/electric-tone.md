@@ -121,6 +121,36 @@ the records (2-4 kHz 6 dB short, 4-6 kHz 10 dB: "arcade-y"); so presence may be 
 5k +3.0; thrash 700 -5.8, 1.5k -4.1, 3k +4.5. All three within 0.2 dB of the records in every band but 6-10 kHz.
 Clips sent 5 Dec: today, the shipped capture with the chain, the GPL rig. **Unheard.**
 
+## Round 4: the grate (5 Dec)
+
+Chris: "There's something about the guitar tone that's grating to the ears, and I can't quite put my finger on it."
+His reference: Neural DSP's demo of Archetype: Plini (prog; the guides describe Plini's tone as compressed, low to
+mid gain, mids up, treble low, stereo delay and plenty of reverb; the plugin has an overdrive, an LA-2A-like
+compressor, three amps, a graphic EQ, a tape delay and a reverb). Its audio can't be fetched here, so it set the
+character, not numbers. Measured (`grate.py.txt`, `psy.py.txt`: MoSQITo, Daniel & Weber roughness, DIN 45692
+sharpness, at one loudness):
+
+- **The DI is clean** above 12 kHz (-67 dB): no sample images.
+- **Aliasing**: our Tube Screamer folded at 3 kHz (-41 dB off-harmonic; -84 at 8x): now computed at 8x. The NAM
+  captures fold far more on single tones at 1-3 kHz (-28 to -38 dB): a limit of 48 kHz captures, not fixable here.
+- **Gate chatter**: the keyed gate's detector fell 26 dB within one cycle of a low E (4 ms release against a 12 ms
+  period) and chord beating flickered it through every tail. Roughness rose 0.06 to 0.15 (shipped amp) and 0.19
+  to 0.31 (333). `gate2.py.txt` tracks the string instead (20 ms RMS detector, downward expander 1:4, 40 ms hold,
+  60 ms release): as tight, half the roughness.
+- **Overdriven captures**: RiffSmith Distorted starts to distort near -66 dB of input and is flat by -50; the app
+  feeds it about 60 dB hotter (heavy, namIn 1.4) and "crunch" (namIn 0.2) is no crunch. The 333 is flat by -24 dB;
+  round 2 fed it -10. Roughness can't judge gain (a crushed signal has a flat envelope and scores smooth); the
+  tightness measure (`tight.py.txt`) can: 80 ms after a note, -2.6 dB at the app's drive, -4.4 at -30 dB,
+  -17.5 at -54.
+- **Dry against a room**: the bench added the new guitars dry onto a band in the app's room.
+- **Presence costs sharpness**: the +4 to +5 dB at 5 kHz that matches the metal records lifts sharpness 1.24 to 1.44.
+
+Clips sent 5 Dec: a ladder on ten seconds of the Metal song (as heard; smooth gate; gain at -30 dB; 5 kHz lift
+capped at +2 and a short room), and the Seven-Eight Prog song, today then a Plini-style rig (`prog.py.txt`: opto
+compressor 6 dB under the riff's level, our Tube Screamer at 0.6 with its tone at 2.5 kHz, the shipped capture at
+-52 dB, EQ fitted to the 2010s records tilted by the guides' settings: mids +2.5, treble -3; dotted-eighth stereo
+delay at -15 dB, a 2 s reverb at -13 dB). **Unheard.**
+
 ## What stands between this and shipping
 
 - **The captures are GPL v3.** ADR-006 keeps GPL material out of the app; F-033 has waited on Chris since 4 Dec.

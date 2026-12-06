@@ -1,0 +1,32 @@
+"""Rig v4 (all MIT and our own DSP): DI > opto compressor > our Tube Screamer (8x) > RiffSmith Distorted at a chosen
+input gain > tracking gate > filters > EQ fitted to a target > chug compressor; then the two players L/R and a space."""
+import sys, json, numpy as np
+from scipy.signal import butter, sosfilt
+sys.path.insert(0, '/tmp/b'); sys.path.insert(0, '/home/claude/work/tone')
+import rig, space, gate2, post, herbst
+SR = 48000
+RS = '/home/claude/interval/rig/riffsmith-distorted.json'
+def amp(song, side, gain_db, comp=None, ts_level=1.0, ts_tone=3000, secs=20):
+    di = np.fromfile('/tmp/b/%s_raw-%s.f32' % (song, side), np.float32).astype(float)[:SR * secs]
+    x = di * 10 ** (gain_db / 20)
+    if comp: x, _ = space.opto(x, thr_db=20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9) + comp, ratio=3)
+    if ts_level: x = space.ts(x, level=ts_level, tone_hz=ts_tone)
+    return di, rig.nam(x, [RS], 'v4' + song + side)
+def finish(di, y, P, gains=None, gate=True):
+    if gate: y = gate2.gate(y, di, np.abs(di).max(), thr_db=P.get('gate', -30), release=0.04, hold=0.02)
+    y = sosfilt(butter(2, P['hp'], 'highpass', fs=SR, output='sos'), y); y = sosfilt(butter(2, P['lp'], 'lowpass', fs=SR, output='sos'), y)
+    return y
+def fit(ys, T, hi):
+    import numpy as np
+    from scipy.signal import welch, freqz
+    from scipy.optimize import least_squares
+    f, p = welch(np.concatenate(ys), SR, nperseg=8192); lp = 10 * np.log10(p + 1e-30)
+    masks = [(f >= lo) & (f < h) for lo, h in herbst.BANDS[:7]]
+    def prof(g):
+        h = np.zeros_like(f)
+        for (k, f0, q), gi in zip(post.BANDS, g):
+            b, a = post.biquad(k, f0, gi, q); _, H = freqz(b, a, worN=f, fs=SR); h += 20 * np.log10(np.abs(H) + 1e-12)
+        v = np.array([np.mean(lp[m] + h[m]) for m in masks]); return v - v[1]
+    W = np.array([0.8, 1, 1, 1, 1, 1, 0.35]); lo = np.array([-6, -6, -6, -6, -8, -10, -10])
+    r = least_squares(lambda g: np.concatenate([(prof(g) - T) * W, 0.2 * g]), np.full(7, -0.05), bounds=(lo, np.array(hi)))
+    return r.x, prof(r.x)

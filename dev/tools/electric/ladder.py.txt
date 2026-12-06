@@ -1,0 +1,32 @@
+"""The same ten seconds of a song, one fix added per rung, each rung in the app's band at today's guitar loudness."""
+import sys, json, numpy as np, warnings; warnings.filterwarnings('ignore')
+sys.path.insert(0, '/home/claude/work/tone'); sys.path.insert(0, '/tmp/b')
+import v4, post, rig, gate2, space, master_lib as M, herbst
+from scipy.signal import butter, sosfilt
+SR = 48000; A, B = 2 * SR, 12 * SR
+song, preset, gl = 'metal', 'modern-metal', -15.8
+P = dict(post.PRESETS[preset]); T = post.target(preset)
+def stereo(ys): n = min(len(y) for y in ys); return np.stack([ys[0][:n], ys[1][:n]], 1)
+def chug(ys): return [rig.lowband(y, **P['lowband']) for y in ys]
+rungs = {}
+r3 = np.load('/home/claude/work/tone/post_%s-mit.npy' % preset).astype(float); rungs['1-as-you-heard'] = stereo(list(r3))
+g3 = json.load(open('/home/claude/work/tone/fit_%s-mit.json' % preset))['gains']
+ys = []
+for s in 'ab':
+    di, y = np.load('/home/claude/work/tone/amp_%s-mit_%s.npy' % (preset, s)).astype(float)
+    ys.append(post.eq(v4.finish(di, y, P), g3))
+rungs['2-smooth-gate'] = stereo(chug(ys))
+fins, dis = [], []
+for s in 'ab':
+    di, y = v4.amp(song, s, -30); fins.append(v4.finish(di, y, P)); dis.append(di)
+g, _ = v4.fit(fins, T, [6, 4, 4, 5, 6, 4, 1]); rungs['3-less-gain'] = stereo(chug([post.eq(f, g) for f in fins]))
+g2, prof = v4.fit(fins, T, [6, 4, 4, 5, 4, 2, 0.01]); dry = stereo(chug([post.eq(f, g2) for f in fins]))
+L, R = space.fdn(dry[A:B, 0], dry[A:B, 1], rt60=1.0, pre=0.012, lo=200, hi=5000)
+wet = np.stack([L, R], 1); wet *= 10 ** ((M.lufs(dry[A:B]) - 16 - M.lufs(wet)) / 20)
+d4 = dry.copy(); d4[A:B] += wet; rungs['4-less-fizz-and-a-room'] = d4
+json.dump({'less_gain_eq': list(g), 'final_eq': list(g2), 'final_profile': list(prof)}, open('/home/claude/work/tone/ladder_%s.json' % song, 'w'))
+band = M.rd('/tmp/b/%s_band.wav' % song)
+for k, x in rungs.items():
+    x = x[A:B] * 10 ** ((gl - M.lufs(x[A:B])) / 20); mix = band[A:B] + x
+    M.wr('/tmp/b/ladder_%s_%s.wav' % (song, k), mix); M.wr('/tmp/b/ladder_%s_%s-gtr.wav' % (song, k), x)
+    print(k, 'done', flush=True)

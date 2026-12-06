@@ -1,0 +1,15 @@
+"""Tightness: how far each note has fallen 80 ms after it starts, where the next note hasn't come yet (dB, median)."""
+import numpy as np
+from scipy.signal import lfilter
+SR = 48000
+def env(x, win=0.005):
+    a = 1 - np.exp(-1 / (win * SR)); return 10 * np.log10(lfilter([a], [1, a - 1], x ** 2) + 1e-14)
+def tight(y, di, at=0.080):
+    e = env(di); d = np.diff(e[::48]); on = np.where(d > 6)[0] * 48      # DI onsets (1 ms grid)
+    on = on[np.insert(np.diff(on) > 0.06 * SR, 0, True)]
+    ey = env(y); out = []
+    for i, o in enumerate(on):
+        nxt = on[i + 1] if i + 1 < len(on) else len(y)
+        if nxt - o > (at + 0.02) * SR:
+            pk = ey[o:o + int(0.03 * SR)].max(); out.append(ey[o + int(at * SR)] - pk)
+    return float(np.median(out)) if out else float('nan'), len(out)

@@ -1,0 +1,32 @@
+"""Suspects for 'grating' that band balance can't show. (1) the DI above 12 kHz (sample images); (2) aliasing: a pure
+tone through each stage, energy off the harmonic series; (3) narrow resonances 1.5-8 kHz in the finished guitars."""
+import sys, numpy as np
+from scipy.signal import welch, resample_poly
+sys.path.insert(0, '/tmp/b'); sys.path.insert(0, '/home/claude/work/tone')
+import rig, ts_own, master_lib as M
+SR = 48000
+def db(v): return 10 * np.log10(v + 1e-30)
+# (1)
+x = np.fromfile('/tmp/b/metal_raw-a.f32', np.float32).astype(float)
+f, p = welch(x, SR, nperseg=8192); tot = p[(f > 60) & (f < 6000)].sum()
+print('DI: 6-12 kHz %.1f dB, 12-16 kHz %.1f dB, 16-24 kHz %.1f dB re 60 Hz-6 kHz' % tuple(db(p[(f >= a) & (f < b)].sum() / tot) for a, b in [(6000, 12000), (12000, 16000), (16000, 24000)]))
+# (2)
+def offharm(y, f0):
+    y = y[SR // 2:]; w = np.hanning(len(y)); Y = np.abs(np.fft.rfft(y * w)) ** 2; fr = np.fft.rfftfreq(len(y), 1 / SR)
+    band = (fr > 100) & (fr < 12000); h = np.zeros_like(fr, bool)
+    for k in range(1, int(24000 / f0) + 1): h |= np.abs(fr - k * f0) < 15
+    return db(Y[band & ~h].sum() / Y[band & h].sum())
+t = np.arange(int(SR * 1.5)) / SR
+TS333 = [rig.TS, 1.0, rig.C + 'Phillipe P Bug333-Lead-NoDrive-Cab-ESR0,007.nam']
+RS = '/home/claude/interval/rig/riffsmith-distorted.json'
+def os_ts(v, n=8):   # our Tube Screamer computed at 8x the rate
+    u = resample_poly(v, n, 1); hp = ts_own.sosfilt(ts_own.butter(1, 720, 'highpass', fs=SR * n, output='sos'), u) * 10.9
+    u = u + 0.5 * np.tanh(hp / 0.5); u = ts_own.sosfilt(ts_own.butter(1, 3000, 'lowpass', fs=SR * n, output='sos'), u)
+    return resample_poly(u, 1, n)
+print('\noff-harmonic energy (aliasing), dB re harmonics, 100 Hz-12 kHz:')
+print('%-8s %10s %10s %12s %12s' % ('tone', 'our TS', 'TS at 8x', 'TS > Riff', 'TS > 333'))
+for f0 in [440.0, 987.8, 1975.5, 3135.9]:
+    s = 0.25 * np.sin(2 * np.pi * f0 * t)
+    a = offharm(ts_own.ts(s), f0); b = offharm(os_ts(s), f0)
+    c = offharm(rig.nam(ts_own.ts(s), [RS], 'al1'), f0); d = offharm(rig.nam(s, TS333, 'al2'), f0)
+    print('%-8.0f %10.1f %10.1f %12.1f %12.1f' % (f0, a, b, c, d))

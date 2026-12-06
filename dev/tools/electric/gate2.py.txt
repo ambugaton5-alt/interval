@@ -1,0 +1,18 @@
+"""A gate that tracks the string, as the Decimator and Zuul do, instead of switching. The detector is the DI's RMS over
+20 ms (longer than a low B's cycle), so it doesn't ripple at the note's own frequency; below the threshold the gain
+falls as a downward expander (ratio 1:4, it follows the string's own decay) with a 1.5 ms attack and a 60 ms
+release; held open 40 ms after the string is last above the threshold."""
+import numpy as np
+from scipy.signal import lfilter
+SR = 48000
+def gate(y, key, ref, thr_db=-38.0, ratio=4.0, floor_db=-60.0, hold=0.040, attack=0.0015, release=0.060, win=0.020):
+    a = 1 - np.exp(-1 / (win * SR)); ms = lfilter([a], [1, a - 1], key ** 2)
+    lv = 10 * np.log10(ms / ref ** 2 + 1e-14)
+    # hold: the level seen is the highest of the last `hold` seconds
+    from scipy.ndimage import maximum_filter1d
+    lv = maximum_filter1d(lv, size=int(hold * SR), origin=-(int(hold * SR) // 2) + 1)
+    want = np.where(lv >= thr_db, 0.0, np.maximum(floor_db, (lv - thr_db) * (ratio - 1)))
+    g = np.empty_like(want); v = 0.0; ka = np.exp(-1 / (attack * SR)); kr = np.exp(-1 / (release * SR))
+    for i, w in enumerate(want):                       # smoothing in dB: fast up, slow down
+        k = ka if w > v else kr; v = w + (v - w) * k; g[i] = v
+    return y[:len(g)] * 10 ** (g / 20)
