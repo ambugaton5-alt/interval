@@ -95,3 +95,24 @@ The arranger (`blocks/09`, the keys part, `bowed` when the keys voice is strings
   band_moments, band_riffs, partner_moments, groove_test, feel_map.
 - Levels (listen_ab, round two): strings alone -3.2 (Disco), +0.1 (Power Metal), -2.5 dB (ground) against today's;
   the bands -0.1, 0.0, -0.8 LUFS.
+
+## D. Phase two: the instruments in the songs (6 Dec, branch `instruments-in-songs`, ADR-079)
+
+Asked for: "fully refine the musical brain and all musical content to fully, seamlessly, and appropriately utilize the
+new instruments." Done in this batch:
+
+- The fifth player can be the recorded string section (`SYNTH_VOICES.strings`, VOICE_GROUPS synth 'Recorded', also in
+  `synth_catalogue.mjs.txt`); engine: `case 'synth'` plays `this.insts[voices.synth]` with target 'sy' into the synth
+  player's buffers, mixed with `VOICE_TRIM.r_strings` and no synth effects; loader: `REC_FOR.synth`.
+- Arranger (synth section, `sBow`/`sArt`/`synOff`): bowing per part, the section's dynamic, quick starts from the speak
+  point; beside an active keys player it is tacet at energy 1-2 except the bar before a louder section (tremolo).
+- Styles: none name it. The ballad, Motown and 6/8 soul did for one round; Chris preferred them without (A on all
+  three), so the section is a player's choice on the fifth player's menu.
+- With it (ADR-080): `drumBal` (soul and the ballad: lighter hats and tambourine) and `cleanDrive` (soul's clean guitar
+  5.2 dB gentler into the captured amp, 40% of it given back).
+- Partner (partner.js): sustained zones only for a line, tuned (`tune`) and levelled (`gainDb`) for a set with `arts`,
+  starts at `sk`, attack 30 ms (was 90). Its level against the old set: -17.4 against -17.1.
+
+Not done yet in this phase, in the order they pay: a string part of their own for the styles (countermelody lines,
+octave runs into a chorus, falls), organ in the styles that want it (soul, funk, blues rock), the drum-kit and
+other new instruments research items 3 to 6 (horns, saxes, mallets, harmonica).

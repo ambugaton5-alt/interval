@@ -13,6 +13,23 @@ in OVER). R0 neighbour faces: root-night ΔE 21.7 to 11.1, stencil-night 18.7 to
 unchanged. Side by side with the reference: `dev/render/truth/bulb-2026-12-06/neighbours.png`. Proof: `folio`, `edge_aa`,
 `smoke`, `budget_bytes`; `marker_states`, `even_light`, `press` with Folio on; `lit_same` against r-10, every hash equal.
 
+## 6 Dec 2026 · Soul's hats, tambourine and clean guitar; the string section on the fifth player's menu (release `2026-12-06.songs-1`)
+
+Chris on the clips: A (no strings) on the ballad, Motown and 6/8 soul, and "High hats and tambourine (?) a little too
+high in mix, and too much guitar distortion in soul", then "go ahead and merge what we have so far". The styles keep no
+string section; the capability stays (the fifth player's menu). Soul styles and the ballad play hats and tambourine
+with a lighter touch (`drumBal`); soul's clean guitar goes into the amp 5.2 dB more gently (`cleanDrive`, ADR-080).
+Measured: soul guitars alone +1.1 and +0.5 LUFS against before, bands -0.1, +0.4, 0.0.
+
+## 6 Dec 2026 · The string section in the songs (first try, superseded above)
+
+Chris: "fully refine the musical brain and all musical content to fully, seamlessly, and appropriately utilize the new
+instruments". The string section can now be the fifth player beside a piano or an organ (engine, loader, menu,
+arranger); it rests in quiet sections and enters on a tremolo before the chorus. The piano ballad, Motown soul and 6/8
+soul bring it in. The partner's Strings no longer draws short bowings at random (a strings-1 regression), and is tuned
+and quicker to speak. Band loudness +0.3, +0.1, 0.0 LUFS; the section sits about 5 dB under the ballad's piano. Tests:
+strings (two new checks). Page +1,769 bytes, ceilings +2 KB (ADR-079). Page for Chris:
+https://claude.ai/artifact/KpWGKuqcdZU2eXJUsec7aD.
 ## 6 Dec 2026 · Night ambient v2 (Folio, release `2026-12-06.r-10`)
 
 Chris, on r-9: "Can we very slightly soften and brighten the night ambient light some more". By night the room is 0.25
