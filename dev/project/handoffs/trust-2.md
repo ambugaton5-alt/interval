@@ -1,6 +1,6 @@
 # Trust 2 handoff: Practice tells the truth (A1), one chart (A2), and what comes next (A3)
 
-**Status: interim. A1 released as `2026-12-05.trust-2`; A2 (one chart) released as `2026-12-05.chart-1`. A3
+**Status: interim. A1 released as `2026-12-05.trust-2`; A2 (one chart) released as `2026-12-06.chart-1`. A3
 (keep the work) is next.** Written 5 December 2026.
 
 ## A. Identity and exact state

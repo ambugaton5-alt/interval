@@ -410,7 +410,7 @@ empty question, gives a round in all 1,088 contexts with a one-string octave, an
 (3,719 before, 1,443 after). Not driven separately: the Today and Library routes (both open exercises through the same
 `open` and `makeRound`). Human check left: a banjo and a uke in Chris's hands.
 
-**A2 as built (5 Dec, release `2026-12-05.chart-1`; ADR-068; handoff `handoffs/trust-2.md`).** One chart, resolved
+**A2 as built (5 Dec, release `2026-12-06.chart-1`; ADR-068; handoff `handoffs/trust-2.md`).** One chart, resolved
 with the band's own builders (`jamChart`, `meterOf` in `partner.js`, its only reader); Jam registers what it would play and tags its plays; the partner's
 "What Jam is playing" is that chart (its storage read and its copy of Jam's forms are deleted), its tune keeps its own
 metre (the library's 3/4, 5/4, 7/8, 9/8, 12/8), and its clock counts the band's bar. Previews play in the entry's metre

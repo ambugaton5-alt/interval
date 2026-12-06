@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
-## 5 Dec 2026 · Trust 2, A2: one chart, everywhere (release `2026-12-05.chart-1`)
+## 5 Dec 2026 · Trust 2, A2: one chart, everywhere (release `2026-12-06.chart-1`)
 
 The adversarial audit's F-046, F-061, F-062; ADR-068. Chris, 5 Dec: "Continue the plan".
 
