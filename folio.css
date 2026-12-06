@@ -115,3 +115,8 @@ html[data-folio] .iv:not([data-theme=dark]) .udf-board.ivl-lit .udf-n:not(.is-di
    film that the print's mottle turned grainy. Now they are the strings' ink at full density, printed as the grid is: one
    ink, solid, its satin sheen and wandering edge from the lit layer's print. Side dots keep their own ink. */
 html[data-folio] .iv .udf-board .udf-inlay:not(.is-side):not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){fill:var(--udf-string);fill-opacity:1}
+/* lit cards v1 (photoreal plan step 1): a card the lit layer draws (`fo-lit`, a solid card on a lit neck) keeps its SVG for
+   taps and measuring, its paint hidden: filter, not opacity or fill-opacity, which the lit layer reads. Rings stay SVG. */
+html[data-folio] .udf-n.fo-lit > :is(.udf-n-shape, .udf-n-label, .udf-n-sub, .udf-n-ring):not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){filter:opacity(0)}
+/* lit cards v1: the card layer is drawn in normal blending (not the light layer's colour dodge) */
+html[data-folio] canvas.ivl-over.fo-cards:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){mix-blend-mode:normal}

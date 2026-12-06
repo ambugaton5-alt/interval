@@ -1,0 +1,189 @@
+"""Practice next v1 (6 Dec 2026; design doc "Interval Practice: the new exercises and the menu"; canon
+dev/design/NAVIGATION.md, Practice). On a phone, with a fake microphone so Listen can go live:
+  1. the home: six sections in order, Arpeggios under Scales & arpeggios, From memory gone and its address landing on
+     Scale shapes level 2, and the find field folding rows by the problem a player names ("I rush" -> Keep the time);
+  2. Arpeggios' routes are worked out for the neck in hand and match the doc's tables note for note: Gmaj7 and G7 in
+     position II (F♯ or F on the D string), Gm7 a fret higher, the A shape at fret 10, Cmaj7 from fret 8; Drop D moves
+     the low G to fret 5; a capo keeps every note at or above it; ukulele and banjo say "not yet" instead of a route;
+  3. the address carries the chord, its pair and the tempo, and a level change keeps them (a Stand pin is exact);
+  4. every level runs: Hear it records itself; With the route asks how it went without a microphone and grades pitch in
+     order with one (a stray note spoils one pass); Landmarks grades the named note; From memory takes taps in order;
+     By ear takes a key without the microphone and the deciding note you play with it; Carry it moves position and key;
+  5. Hear an interval: a miss plays yours beside the answer from the same note, Play it asks for the right fret and
+     takes it; a round with the same two mixed up twice offers "Practise this pair", which runs only those two and
+     leaves the ladder's record alone.
+Usage: python3 -I practice_next.py.txt <tests dir> <app dir>"""
+import sys, os, json, types
+H = types.ModuleType("harness"); exec(open(os.path.join(sys.argv[1], "harness.py.txt" if os.path.exists(os.path.join(sys.argv[1], "harness.py.txt")) else "harness.py")).read(), H.__dict__)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+fails = []
+def check(ok, msg):
+    print(("  ok   " if ok else "  FAIL ") + msg)
+    if not ok: fails.append(msg)
+ROUTE = """(a)=>{const t=IVPR3T.arp(); const r=t.route(...a); return r ? r.up.map(n=>`${r.M.nm(n.midi)} ${r.M.sn(n.s)}:${n.f}`).join(' ') : null}"""
+REC = "(JSON.parse(localStorage.getItem('interval.practice.v3')||'{}').x||{}).arpeggios"
+# a player who plays each note as its beat comes round (Listen's notes, fed in), with one stray note in pass 2 if asked
+FEED = """(stray)=>{ const t=IVPR3T.arp(); const tick=()=>{ const a=t.state(); if(!a||a.state==='done'||a.state==='ready') return; if(a.cur && a.due!=null && a.__l!==a.cur.p+':'+a.due){ a.__l=a.cur.p+':'+a.due; const P=a.plan.passes[a.cur.p], n=a.cur.seq[a.due]; if(P.graded){ if(stray && a.cur.p===2 && a.due===3) t.heardNote(n.midi+1); t.heardNote(n.midi);} } setTimeout(tick,15)}; tick(); }"""
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"])
+    ctx = H.phone(b, app)
+    try: ctx.grant_permissions(["microphone"])
+    except Exception: pass
+    pg = ctx.new_page()
+    errs = []; pg.on("pageerror", lambda e: " 404" not in str(e) and errs.append(str(e)[:240]))
+    go = lambda h, w=1600: (pg.evaluate(f"location.hash={json.dumps(h)}"), pg.wait_for_timeout(w))
+    pg.goto(H.BASE + "index.html#/practice", wait_until="load"); pg.wait_for_timeout(2500)
+    # 1. the home
+    heads = pg.evaluate("[...document.querySelectorAll('.iv-practice .iv-x3-sec .iv-pr-sec-head h2')].map(e=>e.textContent)")
+    check(heads == ["Fretboard", "Scales & arpeggios", "Chords", "Rhythm & picking", "Ears", "Improvise"], f"six sections, named the way a player asks {heads}")
+    arp = pg.evaluate("(()=>{const a=document.querySelector('.iv-x3-sec.is-scales a[href=\"#/practice/arpeggios\"]'); return !!a})()")
+    check(arp and not pg.evaluate("!!document.querySelector('a[href=\"#/practice/from-memory\"]')"), "Arpeggios under Scales & arpeggios; From memory gone from the menu")
+    pg.fill('[data-k=pr-find]', 'I rush'); pg.wait_for_timeout(150)
+    shown = pg.evaluate("[...document.querySelectorAll('.iv-x3-secs li:not([hidden]) strong')].map(e=>e.textContent)")
+    pg.fill('[data-k=pr-find]', "can't tell major from minor"); pg.wait_for_timeout(150)
+    shown2 = pg.evaluate("[...document.querySelectorAll('.iv-x3-secs li:not([hidden]) strong')].map(e=>e.textContent)")
+    pg.fill('[data-k=pr-find]', 'zzzz'); pg.wait_for_timeout(150)
+    none = pg.evaluate("!document.querySelector('.iv-x3-find-none').hidden && !document.querySelector('.iv-x3-sec:not([hidden])')")
+    pg.fill('[data-k=pr-find]', ''); pg.wait_for_timeout(150)
+    check(shown == ["Keep the time"] and shown2 == ["Hear the chords"] and none and pg.evaluate("document.querySelectorAll('.iv-x3-secs li:not([hidden])').length") == 14,
+          f"the find field folds rows by the problem named ({shown}, {shown2}, nothing-matches {none})")
+    go("#/practice/from-memory?level=3", 1500)
+    check(pg.evaluate("location.hash") == "#/practice/shapes?level=2", f"From memory's address lands on Scale shapes, Play it from memory ({pg.evaluate('location.hash')})")
+    # 2. routes
+    go("#/practice/arpeggios?level=2", 2200)
+    want = {
+        (7, "maj7", 0, 1, 8): "G 6:3 B 5:2 D 5:5 F♯ 4:4 G 4:5",
+        (7, "7", 0, 1, 8): "G 6:3 B 5:2 D 5:5 F 4:3 G 4:5",
+        (7, "m7", 0, 1, 8): "G 6:3 B♭ 6:6 D 5:5 F 4:3 G 4:5",
+        (7, "maj", 0, 1, 8): "G 6:3 B 5:2 D 5:5 G 4:5 B 3:4",
+        (7, "maj7", 1, 7, 12): "G 5:10 B 4:9 D 4:12 F♯ 3:11 G 3:12",
+        (7, "7", 1, 7, 12): "G 5:10 B 4:9 D 4:12 F 3:10 G 3:12",
+        (0, "maj7", 0, 1, 10): "C 6:8 E 5:7 G 5:10 B 4:9 C 4:10",
+    }
+    got = {k: pg.evaluate(ROUTE, list(k)) for k in want}
+    bad = {k: (got[k], v) for k, v in want.items() if got[k] != v}
+    check(not bad, f"routes match the design doc note for note {bad}")
+    pg.evaluate("window.interval.context.set({instrument:'guitar', tuning:'dropD', capo:0})"); pg.wait_for_timeout(700)
+    dd = pg.evaluate(ROUTE, [7, "maj7", 0, 1, 8])
+    pg.evaluate("window.interval.context.set({tuning:'standard', capo:3})"); pg.wait_for_timeout(700)
+    cp = pg.evaluate("(()=>{const r=IVPR3T.arp().route(7,'maj7',0,1,8); return r && r.up.every(n=>n.f>=3)})()")
+    pg.evaluate("window.interval.context.set({instrument:'ukulele', tuning:'ukuleleHighG', capo:0})"); pg.wait_for_timeout(1200)
+    uke = pg.evaluate("(document.querySelector('.iv-x3-stage .iv-note')||{}).textContent||''")
+    pg.evaluate("window.interval.context.set({instrument:'guitar', tuning:'standard', capo:0})"); pg.wait_for_timeout(1200)
+    check(dd and dd.startswith("G 6:5"), f"Drop D finds the low G at fret 5 ({dd})")
+    check(cp, "with a capo at 3 every note of the route is at or above it")
+    check("guitar and bass so far" in uke, f"a re-entrant ukulele is told 'not yet', not shown a route ({uke[:60]})")
+    # 3. the address
+    h = pg.evaluate("location.hash")
+    pg.click('[data-k=arp-chord]'); pg.wait_for_timeout(200); pg.click('[data-k=arp-root-9]'); pg.click('[data-k=arp-chord-m7]'); pg.click('[data-k=arp-faster]'); pg.wait_for_timeout(200)
+    h2 = pg.evaluate("location.hash"); pg.click('[data-k=x3-lv-4]'); pg.wait_for_timeout(600); h3 = pg.evaluate("location.hash")
+    check("chord=Gmaj7&pair=G7&bpm=60" in h and "chord=Am7&pair=A7&bpm=64" in h2 and "level=4" in h3 and "chord=Am7&pair=A7&bpm=64" in h3, f"the address carries chord, pair and tempo, and a level keeps them ({h} {h2} {h3})")
+    pg.click('[data-k=arp-root-7]'); pg.click('[data-k=arp-chord-maj7]'); pg.wait_for_timeout(200)
+    # 4. every level. Hear it:
+    pg.evaluate("localStorage.setItem('interval.practice.v3', JSON.stringify({x:{}, listen:{on:false}}))")
+    go("#/practice/arpeggios?level=1&chord=Gmaj7&pair=G7&bpm=200", 2000)
+    pg.click('[data-k=arp-go]'); pg.wait_for_selector('.iv-x3-arp .iv-pr-summary', timeout=30000)
+    check((pg.evaluate(REC) or {}).get("L", {}).get("1", {}).get("last") == [1, 1], "Hear it plays, lights and records itself")
+    # With the route, no microphone: the player says
+    go("#/practice/arpeggios?level=2&bpm=200", 1500)
+    pg.click('[data-k=arp-go]'); pg.wait_for_timeout(1700)
+    cue = pg.evaluate("(()=>{const a=IVPR3T.arp().state(); return a.cur? a.cur.p : null})()")
+    pg.wait_for_selector('[data-k=arp-v-some]', timeout=30000); pg.click('[data-k=arp-v-some]'); pg.wait_for_timeout(200)
+    check(cue is not None and pg.evaluate(REC)["L"]["2"]["last"] == [2, 4], f"({cue}, {pg.evaluate(REC)}) With the route rings each note on its beat and, with no microphone, records what the player says")
+    # Landmarks: name the deciding note before each pass (one wrong)
+    go("#/practice/arpeggios?level=3&bpm=200", 1500)
+    pg.click('[data-k=arp-go]')
+    asked = []
+    for i in range(4):
+        pg.wait_for_selector('[data-k^=arp-dec-]', timeout=30000)
+        asked.append(pg.evaluate("document.querySelector('.iv-x3-arp .iv-pr-prompt').textContent"))
+        w = pg.evaluate("(()=>{const a=IVPR3T.arp().state(), P=a.plan.passes[a.i], d=a.plan.dec; return P.R.q===a.c.q? d.a : d.b})()")
+        pg.click(f'[data-k=arp-dec-{w if i != 2 else (5 if w == 6 else 6)}]'); pg.wait_for_timeout(150)
+    pg.wait_for_selector('.iv-x3-arp .iv-pr-summary', timeout=40000)
+    check(asked[:1] == ["Gmaj7: which seventh?"] and "G7: which seventh?" in asked and pg.evaluate(REC)["L"]["3"]["last"] == [3, 4], f"Landmarks asks for the seventh of Gmaj7 and G7 before each pass and grades it ({asked})")
+    # From memory, by taps (one wrong tap in pass 2)
+    go("#/practice/arpeggios?level=4&bpm=200", 1500)
+    pg.click('[data-k=arp-go]'); pg.wait_for_timeout(300)
+    tops = []
+    for k in range(4):
+        st = pg.evaluate("(()=>{const a=IVPR3T.arp().state(); return {state:a.state, seq:a.cur&&a.cur.seq.map(n=>[n.s,n.f])}})()")
+        if st["state"] != "tap": break
+        tops.append(st["seq"][0])
+        for j, (s, f) in enumerate(st["seq"]):
+            if k == 1 and j == 2: pg.evaluate("IVPR3T.arp().tapNote(0, 1)")
+            pg.evaluate(f"IVPR3T.arp().tapNote({s},{f})")
+        pg.wait_for_timeout(2600)
+    pg.wait_for_selector('.iv-x3-arp .iv-pr-summary', timeout=20000)
+    check(len(tops) == 4 and all(t == [2, 5] for t in tops) and pg.evaluate(REC)["L"]["4"]["last"] == [3, 4], f"From memory starts at the top and takes the route in taps, in order ({tops})")
+    # By ear, no microphone: two keys; a miss offers yours and the answer
+    go("#/practice/arpeggios?level=5", 1500)
+    pg.click('[data-k=arp-go]')
+    yours = False
+    for k in range(6):
+        pg.wait_for_selector('[data-k^=arp-which-]', timeout=20000)
+        q = pg.evaluate("(()=>{const a=IVPR3T.arp().state(); return a.plan.passes[a.i].R.q})()")
+        pg.click(f'[data-k=arp-which-{q if k else ("7" if q == "maj7" else "maj7")}]'); pg.wait_for_timeout(150)
+        yours = yours or pg.evaluate("!!document.querySelector('[data-k=arp-yours]') && !!document.querySelector('[data-k=arp-answer]')")
+        pg.click('[data-k=arp-next]'); pg.wait_for_timeout(150)
+    check(yours and pg.evaluate(REC)["L"]["5"]["last"] == [5, 6], "By ear: name the chord from its sound; a miss plays yours beside the answer")
+    # with the microphone (a fake one): Listen goes live; the route level grades pitch in order
+    pg.evaluate("localStorage.setItem('interval.practice.v3', JSON.stringify({x:{}, listen:{on:true}}))")
+    pg.reload(); pg.wait_for_timeout(1800)
+    go("#/practice/arpeggios?level=2&bpm=200", 2500)
+    live = pg.evaluate("IVListen.state")
+    if live == "live":
+        pg.click('[data-k=arp-go]'); pg.evaluate(FEED, True)
+        pg.wait_for_selector('.iv-x3-arp .iv-pr-summary', timeout=40000)
+        res = pg.evaluate("IVPR3T.arp().state().res.filter(Boolean).map(r=>r.clean)")
+        check(res == [True, False, True, True] and pg.evaluate(REC)["L"]["2"]["last"] == [3, 4], f"with the microphone, a stray note spoils its pass and only that one ({res})")
+        go("#/practice/arpeggios?level=5&bpm=200", 2000)
+        pg.click('[data-k=arp-go]')
+        pg.evaluate("""()=>{ const t=IVPR3T.arp(); const tick=()=>{ const a=t.state(); if(!a||a.state==='done') return; if(a.cur && a.due!=null && a.__l!==a.cur.p+':'+a.due){a.__l=a.cur.p+':'+a.due; const P=a.plan.passes[a.cur.p]; const R=a.cur.p===1 ? (P.R===a.plan.a? a.plan.b : a.plan.a) : P.R; t.heardNote([0,1,2,3,4,3,2,1].map(i=>R.up[i])[a.due].midi);} setTimeout(tick,15)}; tick(); }""")
+        pg.wait_for_selector('.iv-x3-arp .iv-pr-summary', timeout=60000)
+        res = pg.evaluate("IVPR3T.arp().state().res.filter(Boolean).map(r=>r.ok)")
+        check(res == [True, False, True, True], f"By ear with the microphone: the seventh you play is the answer ({res})")
+        go("#/practice/arpeggios?level=6&bpm=200", 2000)
+        pg.click('[data-k=arp-go]'); pg.evaluate(FEED, False)
+        pg.wait_for_selector('.iv-x3-arp .iv-pr-summary', timeout=60000)
+        syms = pg.evaluate("IVPR3T.arp().state().plan.passes.map(p=>p.R.sym+'@'+p.R.up[0].s+':'+p.R.up[0].f)")
+        check(syms == ["Gmaj7@1:10", "G7@1:10", "Cmaj7@0:8", "C7@0:8"] and pg.evaluate(REC)["L"]["6"]["last"] == [4, 4], f"Carry it: the A shape at fret 10, then a fourth higher ({syms})")
+    else:
+        print(f"  skip the microphone checks: Listen is {live} in this browser")
+    # 5. Hear both, Play it, your pair
+    pg.evaluate("IVListen.stop(); localStorage.setItem('interval.practice.v3', JSON.stringify({x:{}, listen:{on:false}}))")
+    pg.reload(); pg.wait_for_timeout(1800)
+    go("#/practice/hear-interval?level=2", 2200)
+    mixed = 0
+    for i in range(8):
+        q = pg.evaluate("(()=>{const q=IVPR3T.q(); return {want:q.want}})()")
+        other = {3: 4, 4: 3, 8: 9, 9: 8}[q["want"]]
+        k = pg.evaluate("IVPR3T.want()")
+        if q["want"] in (8, 9) and mixed < 2: k = f"pr-iv-{other}"; mixed += 1   # the sixths, mixed up twice
+        elif i == 0: k = f"pr-iv-{other}"                                          # and one other miss
+        pg.click(f'[data-k="{k}"]'); pg.wait_for_timeout(150)
+        if k != pg.evaluate("IVPR3T.want()"):
+            both = pg.evaluate("(document.querySelector('.iv-x3-both')||{}).innerText||''")
+            if "Both start on" in both and pg.evaluate("!!document.querySelector('[data-k=pr-yours]') && !!document.querySelector('[data-k=pr-answer]')"):
+                pg.click('[data-k=pr-playit]'); pg.wait_for_timeout(500)
+                P = pg.evaluate("(()=>{const P=IVPR3T.S().playIt; return P && {want:P.want, m:P.targets[0] && P.targets[0].midi}})()")
+                check(P and P["m"] == P["want"] and "find the" in pg.evaluate("document.querySelector('.iv-pr-prompt').textContent"), f"a miss offers Hear both and Play it, which asks for the right note ({both[:50]})")
+                pg.click('[data-k=pr-playit-show]'); pg.wait_for_timeout(150)
+        pg.click('[data-k=pr-next]'); pg.wait_for_timeout(150)
+    if mixed >= 2:
+        pair = pg.evaluate("(document.querySelector('[data-k=x3-pair]')||{}).textContent||''")
+        check("minor 6th and major 6th" in pair, f"two of the same mix-up offer 'Practise this pair' ({pair})")
+        before = pg.evaluate("JSON.stringify((JSON.parse(localStorage.getItem('interval.practice.v3')).x['hear-interval']||{}).L||{})")
+        pg.click('[data-k=x3-pair]'); pg.wait_for_timeout(800)
+        hh = pg.evaluate("location.hash"); ch = pg.evaluate("[...document.querySelectorAll('.iv-pr-choices .iv-btn')].map(b=>b.textContent)")
+        check(hh.startswith("#/practice/hear-interval?only=8,9") and ch == ["minor 6th", "major 6th"], f"the pair runs on its own ({hh}, {ch})")
+        for i in range(8):
+            pg.click(f'[data-k="{pg.evaluate("IVPR3T.want()")}"]'); pg.wait_for_timeout(100); pg.click('[data-k=pr-next]'); pg.wait_for_timeout(100)
+        after = pg.evaluate("JSON.stringify((JSON.parse(localStorage.getItem('interval.practice.v3')).x['hear-interval']||{}).L||{})")
+        cust = pg.evaluate("(JSON.parse(localStorage.getItem('interval.practice.v3')).custom||{})['hear-interval']")
+        check(before == after and cust and cust["last"] == [8, 8], "a round of your own set is kept beside the ladder, not on it")
+    else:
+        print("  skip the pair checks: no sixths came up")
+    check(not errs, f"no page errors {errs[:3]}")
+    b.close()
+print("PRACTICE_NEXT", "PASS" if not fails else "FAIL " + "; ".join(fails))

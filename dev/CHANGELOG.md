@@ -15,6 +15,72 @@ part. Every organ preset keeps its loudness (re-measured). Page +2,962 bytes; ce
 the new `organ` test and the band tests; listening page for Chris: https://claude.ai/artifact/R2KVgx3hFV5RWZakjEoFfR.
 Handoff: `dev/project/handoffs/organ.md`.
 
+## 6 Dec 2026 · Photoreal plan step 1, first part: every card lit by the shader (lit cards v1, r-4)
+
+Chris: "the materials are less realistic, especially the note markers, and the unlit markers are very dull looking
+especially in night mode". A silent card was SVG paint that no light reached; only a sounding card had a lit face. With
+the Folio look on, every solid card on a lit neck is now drawn by `folio-lit.js`'s card pass (`cardsInit`, `cards`,
+`cardsOff`; hooks in `blocks/19-fw-script.js`: init, the glass pass, `drop`) into its own layer (`canvas.fo-cards`) above
+the SVG, whose card paint is hidden by a filter (`fo-lit` in `folio.css`; the SVG stays for taps and the measure):
+- the card's stock, outline and label printed on it, lit by the same lamp and room as the paper, at the paper's exposure,
+  through the same curve and the page's light; a lit and a shaded cut edge; a slight bow, so the face falls off from the
+  lamp; the stock's tooth; a satin sheen; drawn where it is painted each frame (morph travel, fades) and only when
+  something changed;
+- night is a darker room (Chris: "Darker room, lit notes pop"): the low lamp and little else, from where the page's night
+  light hangs; a card is the same card day and night (the night palette's brightened dyes are the day's dyes here); a lit
+  note stands 3.4:1 above the silent cards (was 2.6 with the room as bright as by day);
+- legibility wins: a label its lit face would swallow is printed in whichever ink reads best. On the vermilion root by night
+  no ink reaches 4.5:1 in a dark room; Chris accepted about 3:1 (3.23, pale ink); `tests/folio.py` says so;
+- a card's rings (up to two, solid or dashed, each its own ink) are drawn and lit with it, as ink on the paper round it;
+  by night the octave ring folio.css paints pre-dimmed (125,119,110) is printed in the card's stock, a shade under its face.
+Proof: `folio`, `edge_aa`, `marker_states` and `press` (Folio on), `budget_bytes`, `smoke`, `store` pass; `IV_FOLIO=1` smoke,
+morph, even_light, depth_lint, first_view passed before the rings moved; `lit_same` against `main` at `cfedfff`, switch off, every hash equal.
+Not measured yet: R0's numbers for the lit cards; frame time on Chris's phone (the gate).
+## 6 Dec 2026 · CI: the cheap checks only (records-only pushes run nothing)
+
+The free GitHub Actions allowance ran out (about 600 minutes in one day, every push running the 15-minute browser
+batch). Chris: keep it free, slim the checks. A push that changes the app now runs the release guards only (kits,
+page and lenses match their sources, release.json, the site builds, tokens, cascade and glow gates: a minute or two);
+`dev/project`, `dev/design`, the changelog and Markdown run nothing. The browser tests run in the session that makes a
+change, and in Actions only by hand ("Run workflow", tier quick or full). `.github/workflows/ci.yml`; STATE's CI row.
+
+## 6 Dec 2026 · Practice next v1: six sections, Arpeggios, Hear both (release `2026-12-06.practice-1`)
+
+Chris shared his review brief "What should I practise on the guitar today? StrumForge activities worth adapting for
+Interval" and asked for the exercises designed and the menu reorganised; the design is the Claude Doc "Interval
+Practice: the new exercises and the menu" (https://claude.ai/artifact/EYMNkH62wddnsMJM4fFqWM). Then: "Let's implement".
+This is the doc's first release. It ran ahead of the order of work (ADR-070) at his word; it touches no sound code,
+no saved key's shape and no lighting. Canon: `dev/design/NAVIGATION.md`, Practice; ADR-075.
+
+- **The menu** (`PX3_SECS`, `PX3` in `blocks/16-module.js`): Fretboard, Scales & arpeggios, Chords, Rhythm & picking,
+  Ears, Improvise, named the way a player says what to work on. Shape memory is called Scale shapes; Hear the rhythm
+  moved to Ears; From memory retired (its record stays; `PX3_OLD` lands `#/practice/from-memory` on Scale shapes level 2;
+  E18's practice card and paragraph rewritten in `readings.md`, rebuilt and composed). A find field on the home
+  ("What do you want to work on?") folds rows by title, levels and `kw`, which now carries the player's words for the
+  problem ("I rush", "I can't tell major from minor"). On a phone the rows drop the purpose line. Today's first slot
+  draws from Arpeggios instead of From memory. New icon `arpeggio` (`blocks/15-fw-icons.js`).
+- **Arpeggios** (`practice.js`, `Arp`; `LV.arpeggios`): one chord in one position, up and back so every bar starts on
+  the root, against a pair a note away (Gmaj7 and G7 by default). Six levels that take help away: Hear it, With the
+  route, Landmarks (name the deciding note first), From memory (from the top, the chord changing), By ear (the chord
+  unnamed; your seventh is the answer), Carry it (the A shape at fret 10, then a fourth higher). The route is computed
+  from the tuning model (Drop D: G at fret 5; a capo keeps it above; ukulele and banjo told "not yet"); the chord, pair
+  and tempo are settings kept in `interval.practice.v3` `arp` and in the address. Graded by Listen (pitch in order) or,
+  only where tapping is an answer, by taps; With the route asks the player without a microphone.
+- **Hear both, Play it, your set** (`practice.js`): a miss in Hear an interval, Hear the chords and Hear the degree
+  plays yours beside the answer from the same note, and Play it asks for the deciding note on the neck. Choose your own
+  set (`only=`, now for degrees too) runs eight rounds from the answers you mix up; a round that confused the same two
+  twice offers Practise this pair. Rounds of your own set are kept in `mem.custom`, not on the ladder.
+- **Paid for**: Practice v2's dead home rules (`iv-pr-recent`, `-families`, `-more`, `-built`, `-intro`), the old
+  path list, the key panel's tempo field, `iv-question`, `iv-lib-lede`/`-intro`, `iv-shelf-more` and `iv-coc-prog` (no
+  script draws them; about 4.9 KB of source), and the exercise-only rules ride in `practice.js`. The first load is 1.5 KB
+  lighter than `jam-head-1`'s: `budget_bytes` ceilings down 2 KB each, the cascade gate's down four (2,709 to 2,705).
+- **Tests**: `tests/practice_next.py` (new, fast tier); `practice_home.py` (six sections, the new items and levels,
+  From memory's redirect and its address counted as old); `stand.py` (Arpeggios in the exercise list).
+
+Proof: `practice_next` and the fast tier (see the release's STATE row); routes checked note for note against the design
+doc (Gmaj7 6:3 5:2 5:5 4:4 4:5; G7's F at 4:3; Gm7 a fret higher; the A shape at 5:10; Cmaj7 from 6:8). Unheard and
+unplayed by Chris: the acceptance session in the doc (fingering against sound, tempo by ear, the microphone with notes
+ringing, phone one-handed) is his.
 ## 6 Dec 2026 · Jam: the track is a bar you can see; the chords chip says whose chords; the chip keeps Jam's tempo (release `2026-12-06.jam-head-1`)
 
 Chris, on his phone: "I keep trying to change the track with the chord progression drop down, and it took me a while

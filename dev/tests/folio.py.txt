@@ -211,7 +211,10 @@ with sync_playwright() as p:
                 ok(f"{tag}: it keeps its red light (hue {round(h1)} degrees; under 25 or over 340)", h1 <= 25 or h1 >= 340, h1)
                 ok(f"{tag}: sounding is brighter than silent ({round(_cr(f0, f1), 2)}:1)", f1 > f0 and _cr(f0, f1) >= 1.2, [f0, f1])
                 ok(f"{tag}: its label on the lit face {round(_cr(l1, f1), 2)}:1 (3 or better, the canon's rule for bold labels)", _cr(l1, f1) >= 3.0, [l1, f1])
-            ok(f"{tag}: its label on the silent face {round(_cr(l0, f0), 2)}:1 (4.5 or better)", _cr(l0, f0) >= 4.5, [l0, f0])
+            # lit cards v1 (photoreal step 1): by night every card is lit by the one low lamp in a dark room, and no ink reaches 4.5:1 on
+            # a vermilion card there; Chris, 6 Dec, chose "Darker room, lit notes pop" knowing the root's letter stays about 3:1
+            need = 3.0 if (theme == "dark" and "home" in role) else 4.5
+            ok(f"{tag}: its label on the silent face {round(_cr(l0, f0), 2)}:1 ({need} or better)", _cr(l0, f0) >= need, [l0, f0])
             b.close()
     # night tokens v1: a silent cream card by night is a white card under a low lamp. Nothing on it is whiter than its face
     # (an octave ring whiter than the card made the card read grey), its face is warm, and it falls off from the lamp's side.

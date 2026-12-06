@@ -137,3 +137,19 @@
 /* practice fixes v1, answered keys: the right one inked, a wrong pick struck through, the rest back (not :disabled) */
 .iv .iv-x3-stage :is(.iv-pr-notes, .iv-pr-choices).is-answered > :not(.is-right):not(.is-wrong) { opacity: .42; }
 .iv .iv-x3-stage :is(.iv-pr-notes, .iv-pr-choices) > .is-wrong { text-decoration: line-through 2px var(--c-root); }
+
+/* ---------------------------------------------------------------- practice next v1 (6 Dec 2026) */
+/* the home's find field: an exercise by its name, a teacher's word, or the problem in your hands */
+.iv .iv-x3-find { position: relative; display: flex; align-items: center; max-width: 720px; margin: 0 0 var(--iv-5); }
+.iv .iv-x3-find > :first-child { position: absolute; left: 14px; z-index: 1; display: flex; width: 18px; height: 18px; color: var(--iv-ink-3); pointer-events: none; }
+.iv .iv-x3-find > :first-child svg { width: 100%; height: 100%; }
+.iv .iv-x3-find input { width: 100%; min-height: 46px; padding: 0 14px 0 42px; text-align: left; border: 1px solid var(--iv-line); border-radius: 12px; background: var(--iv-surface); color: var(--iv-ink); font: inherit; font-size: var(--iv-t-read); -webkit-appearance: none; appearance: none; box-shadow: 0 1px 0 var(--iv-rule); }
+.iv .iv-x3-find input::placeholder { color: var(--iv-ink-3); }
+.iv .iv-x3-find input:focus-visible { outline: 2px solid var(--iv-b); outline-offset: 1px; border-color: var(--iv-b); }
+.iv .iv-x3-find-none { margin: 0 0 var(--iv-5); }
+.iv .iv-x3-sec[hidden], .iv .iv-x3-sec li[hidden] { display: none; }
+/* on a phone the rows are compact: the title and how it went; the purpose is on the exercise's own page */
+@media (max-width: 699px) { .iv .iv-x3-secs .iv-pr-drill-t > span { display: none; } }
+
+/* Hear both, your set and Arpeggios style themselves: practice.js carries their rules (practice next v1), so the
+   first load of every other place does not. */

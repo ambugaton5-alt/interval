@@ -540,8 +540,6 @@
 .iv .iv-badge { font-family: var(--fw-mono); font-weight: 500; letter-spacing: .02em; border-radius: 5px; background: transparent; box-shadow: inset 0 0 0 1px var(--iv-line); color: var(--iv-ink-2); }
 .iv .iv-badge.is-edited { background: color-mix(in srgb, var(--iv-b) 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--iv-b) 45%, transparent); color: var(--iv-b); }
 /* the next step on a path is inked, visited ones are filled */
-.iv .iv-path-n { font-family: var(--fw-mono); font-weight: 500; }
-.iv .iv-path-item.is-next .iv-path-n { border-color: var(--iv-ink); color: var(--iv-ink); border-width: 2px; }
 .iv .iv-pathnav-next .iv-kicker, .iv .iv-dock-owner { color: var(--iv-b); }
 .iv .iv-continue .iv-ico, .iv .iv-pr-drill:hover > .iv-ico:last-child { color: var(--iv-ink); }
 /* highlighter, the paper way: a soft ochre wash */
@@ -977,7 +975,6 @@
    rule is ink, never the root's red, the aim's ochre or the colour note's blue */
 .iv .iv-coc-fn.is-t, .iv .iv-coc-fn.is-pd, .iv .iv-coc-fn.is-d { border-left-color: var(--c-line, var(--iv-line)); }
 .iv .iv-coc-fnname { font-family: var(--fw-mono); font-weight: 500; letter-spacing: .06em; text-transform: uppercase; font-size: var(--iv-t-xs); }
-.iv .iv-coc-prog { background: var(--iv-sunken); border-radius: var(--iv-radius); }
 
 /* =====================================================================
    MODES TABLE speaks the neck's language: notes are circles, the root a

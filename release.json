@@ -1,10 +1,10 @@
 {
  "app": "interval",
- "release": "2026-12-06.jam-head-1",
+ "release": "2026-12-06.organ-1",
  "sha256": {
-  "index.html": "e99a32f05f04784bea02e5127e39b5d84568538f42363864104b42364e2b2957",
+  "index.html": "d1ed947ea68ac720f871f09593a8b6c60beaf98dad23721e9f6b77505c579c50",
   "lenses.js": "0895b4e173b83c4b288487e880c5ca523f772610b9e95e245888b921872e8123",
-  "practice.js": "0a18ebafb88eabe1667691eab2c76f45cc41c60ce06e36933b883e1541fd264b",
+  "practice.js": "807249e8482ee7ed00c44ebba1a5e754fc04ca1b8479af395739d665266af21f",
   "partner.js": "930aff33f0cbd226566502cdb9a6d23513063e00c4f2f6bcbdcc834862fdf51a",
   "play.js": "74a5b9b515447943720c8c75d52e07ef9d5635c49f6373b1b71b16dc4a9b39f2",
   "content.json": "5c68a9efe99180dae550e24e6a3b530f7533610e5e17edd2fd1eac8f5dfafc81"

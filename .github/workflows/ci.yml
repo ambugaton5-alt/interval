@@ -1,13 +1,21 @@
 name: tests
-# The app's own fast checks on every push. The full fast tier needs every recording present;
-# run it by hand with "Run workflow" and tier = full.
+# practice next v1 (6 Dec 2026, Chris: the free Actions allowance ran out; "go with 1"): every push that changes the app
+# runs only the cheap checks that guard a release (a minute or two): the drum kits, the page matches its sources,
+# release.json matches the built files. Pushes that change only records and notes run nothing. The browser tests run in
+# the session that makes a change (dev/README.md, rule 4), and here only by hand: "Run workflow", tier quick or full.
 on:
   push:
+    paths-ignore:
+      - "dev/project/**"
+      - "dev/design/**"
+      - "dev/CHANGELOG.md"
+      - "dev/HOST.md"
+      - "**/*.md"
   workflow_dispatch:
     inputs:
       tier:
-        description: "quick (default) or full"
-        default: quick
+        description: "checks (default), quick or full"
+        default: checks
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -18,10 +26,6 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
-      - name: Install Playwright
-        run: pip install playwright pillow numpy scipy
-      - name: ffmpeg (heavy_guitar decodes the recordings it tests)
-        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Six drum kits present and unchanged
         run: sha256sum -c tools/kits.sha256
       - name: Pinned esbuild (0.25.12 reproduces the published page byte for byte)
@@ -35,9 +39,17 @@ jobs:
         run: python3 tools/release.py check
       - name: Check the site builds
         run: bash tools/site.sh
+      - name: Gates that need no browser
+        run: python3 -I dev/tests/run_all.py.txt tokens_gate cascade_gate glow_lint organ
+      # by hand only: the browser tests (they cost minutes from the free allowance)
+      - name: Install Playwright and ffmpeg
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.tier != 'checks' }}
+        run: |
+          pip install playwright pillow numpy scipy
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Quick checks
-        if: ${{ github.event_name == 'push' || inputs.tier != 'full' }}
-        run: python3 -I dev/tests/run_all.py.txt store arrive_fitted heavy_guitar kick_lock heavy_mix bass_rigs band_moments partner_moments band_riffs trust trust2 chart1 jamhead trust_engine smoke glow_lint depth_lint nav_grammar tokens_gate cascade_gate first_view budget_bytes folio edge_aa stand_home groove_test rhythm pulse_clock drums_depth organ feel_template feel_map
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.tier == 'quick' }}
+        run: python3 -I dev/tests/run_all.py.txt store arrive_fitted heavy_guitar kick_lock heavy_mix bass_rigs band_moments partner_moments band_riffs trust trust2 chart1 jamhead trust_engine smoke depth_lint nav_grammar first_view budget_bytes folio edge_aa stand_home groove_test rhythm pulse_clock drums_depth feel_template feel_map practice_next
       - name: Full fast tier
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.tier == 'full' }}
         run: python3 -I dev/tests/run_all.py.txt

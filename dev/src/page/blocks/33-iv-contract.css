@@ -8,7 +8,6 @@
 .iv-btn.is-primary:not(#x),.iv-btn.is-ink:not(#x){background:var(--c-ink);border-color:var(--c-ink);color:var(--c-paper)}
 .iv-range:not(#x){accent-color:var(--c-ink)}
 .iv-beat.is-on:not(#x){background:var(--c-ink)}
-.iv-path-item.is-next .iv-path-n:not(#x){border-color:var(--c-ink);color:var(--c-ink)}
 .iv-prose a:not(#x){text-decoration-color:var(--c-ink-3)}
 .iv-prose a:hover:not(#x){text-decoration-color:var(--c-ink)}
 .iv .iv-prose blockquote:not(#x),.iv .iv-article blockquote:not(#x){border-left-color:var(--c-line)}

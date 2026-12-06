@@ -1562,6 +1562,7 @@ void main(){
           gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, P.live.white);
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255])); setp();
         } catch (e) { console.warn('[interval lit] live shadows off:', e && e.message); P.live = null; }
+        if (FL && FL.cardsInit && P.live) try { P.cards = FL.cardsInit(gl, sh); } catch (e) { console.warn('[interval lit] lit cards off:', e && e.message); P.cards = null; } // lit cards v1 (Folio)
         // lit-governor v1: last resort for a device that cannot keep up; same programs, simplified shadows
         relite = () => {
           if (lite) return false;
@@ -1650,6 +1651,7 @@ void main(){
     // marker glass v2: every sounding card gets its own lit face, drawn in its own small box
     function glassPass(s, faces, sy) {
       if (!s.gctx) return;
+      if (P.cards && s.liveOn) FL.cards(gl, P, s, canvas, sy, s.sheet && s.vp && s.night ? SHEET_NIGHT : 0.84); // lit cards v1 (Folio)
       if (s.glassBoxes) for (const b of s.glassBoxes) s.gctx.clearRect(b[0], b[1], b[2], b[3]);
       s.glassBoxes = [];
       if (!faces.length || !P.glass) return;
@@ -1828,6 +1830,7 @@ void main(){
       Engine.release(this); this.inkKey = null; this.sdPrev = null; // lit-rebuild v1
       if (this.veilEl) { this.veilEl.remove(); this.veilEl = null; }
       if (this.under) this.under.remove(); if (this.over) this.over.remove(); if (this.glass) this.glass.remove();
+      if (FL && FL.cardsOff) FL.cardsOff(this); // lit cards v1
       this.under = this.over = this.glass = this.gctx = this.glassBox = this.glassBoxes = null; this.ready = false;
       this.host.classList.remove('ivl-lit'); this.area.classList.remove('ivl-area');
     }

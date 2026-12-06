@@ -53,8 +53,9 @@ The organist (`blocks/09-iv-band.js`, in the arranger module, `ORGANIST`):
   the beat; at low energy only the &. In a triplet feel, low on the second triplet, high on the third.
 - MIDI export: the pedal as CC 11; registrations are not exported.
 
-Bytes: the page grows 2,962 bytes (the organist and three engine messages); every ceiling rose 3 KB once (ADR-076),
-owed back with L0b. The organ itself is in synth.js.
+Bytes: the page grows about 3 KB (the organist and three engine messages); every ceiling rose 3 KB once (ADR-076),
+owed back with L0b. The organ itself is in synth.js. Merged onto main at 8390d9f, whose own budget_bytes already
+failed (Jam 1,842 KB against a 1,842,000 ceiling), Jam's ceiling here is 1.846 MB: one kilobyte of that is main's.
 
 ## B. Not done, in the order they pay
 
