@@ -107,7 +107,7 @@ make it heard at all (the instrument's own guitar warmed) and a uke's strums in 
 Chris's word: dynamics and strum feel on the uke, the dead-note chunk (thgrund's dead notes, CC0), a recorded low-G
 check, the baritone's own voice, and Jam's band on a uke.
 
-## C2f. Step 6, menus and chord cards (6 Dec 2026, on branch `pc-uke-1`; not released)
+## C2f. Step 6, menus and chord cards (6 Dec 2026, released as `2026-12-06.pc-uke-6` at Chris's word)
 
 Chris: "fully polish and optimize the desktop menu layout... intuitive, flexible, pleasing, consistent, cohesive, and
 useful", and the Jam chord cards "refined, aesthetically pleasing, useful and legible, and unobtrusive", fitting Folio.

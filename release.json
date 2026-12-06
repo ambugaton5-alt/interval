@@ -1,8 +1,8 @@
 {
  "app": "interval",
- "release": "2026-12-06.pc-uke-5",
+ "release": "2026-12-06.pc-uke-6",
  "sha256": {
-  "index.html": "af297c3e673c87ee5ab6c898c5e605fe062395e93dc5086508c7f6e04f5a8015",
+  "index.html": "fcc899033e70651b5449f46f5ab8d667939f9e5081dca3a2f0c63b32fdeadd13",
   "lenses.js": "b3e57017e9bba40aa728d485c29e53a7f3751c1d247c96bff11fd481743799c8",
   "practice.js": "366d8588d94fc0ecfe56c5788657a9e9865ed8b43342e1dc33d11898ab6ed721",
   "partner.js": "043039651f1e02694457c65e06b2e8710f9f83b63b0d53990da10027ea82b4ea",

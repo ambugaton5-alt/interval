@@ -190,12 +190,16 @@ CEILINGS = {"#/fretboard": 2_362_000, "#/library": 2_137_800, "#/jam": 2_099_000
 # calc(N*var(--iv-vh,1vh)) (dev/tools/page.py.txt vunits). Measured: Fretboard 2,363,102, Library 2,139,148, Jam
 # 2,100,092. Every ceiling rises 1.4 KB, once, owed back with L0b: 2.3634, 2.1392, 2.1004 MB.
 CEILINGS = {"#/fretboard": 2_363_400, "#/library": 2_139_200, "#/jam": 2_100_400}
+# lean shaders v2 (6 Dec 2026, r-13): folio-lit.js is on every first load since integrate-1; its shaders ship without
+# their notes (glsl_lean, as the page's), 2.3 KB lighter with black note v2 and night lamp v2 added. Measured: Fretboard
+# 2,360,998, Library 2,137,044, Jam 2,097,988. Ceilings ratcheted down 2 KB: 2.3614, 2.1372, 2.0984 MB.
+CEILINGS = {"#/fretboard": 2_361_400, "#/library": 2_137_200, "#/jam": 2_098_400}
 # menus v1, chord cards v3, viewport units v1 (6 Dec 2026, Chris: "fully polish and optimize the desktop menu layout";
 # the Jam chord cards "refined... legible, and unobtrusive"): every viewport length written to survive Size on screen
 # (about 0.9 KB of calc()), the Fretboard on index tabs, the desk row and the cards; the Fretboard's dead pill-tab rules
-# cut first (0.7 KB). Measured: Fretboard 2,364,223, Library 2,140,269, Jam 2,101,213. Every ceiling rises 2.6 KB, once,
-# owed back with L0b: 2.3646, 2.1404, 2.1016 MB.
-CEILINGS = {"#/fretboard": 2_364_600, "#/library": 2_140_400, "#/jam": 2_101_600}
+# cut first (0.7 KB). Merged onto r-13's lean shaders. Measured: Fretboard 2,362,119, Library 2,138,165, Jam 2,099,109.
+# Every ceiling rises 1.0 KB from r-13's, once, owed back with L0b: 2.3624, 2.1384, 2.0994 MB.
+CEILINGS = {"#/fretboard": 2_362_400, "#/library": 2_138_400, "#/jam": 2_099_400}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)

@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
-## 6 Dec 2026 · PC and ukulele pass, step 6: menus v1, chord cards v3, viewport units under zoom
+## 6 Dec 2026 · PC and ukulele pass, step 6: menus v1, chord cards v3 (release `2026-12-06.pc-uke-6`)
 
 Chris: "Can you continue to fully polish and optimize the desktop menu layout... Also, can you work on perfecting the
 chord cards in jam". Handoff `dev/project/handoffs/pc-uke.md` C2f.
@@ -24,8 +24,30 @@ chord cards in jam". Handoff `dev/project/handoffs/pc-uke.md` C2f.
 - Proven: `scale` (rail one window tall, Settings on screen), `stand` (the Fretboard's five index tabs), and
   stand, nav_grammar, jamhead, desktop, seated, glow_lint, depth_lint, the gates, budget_bytes, smoke, folio, morph,
   edge_aa, press. Stills at 3440x1440 (200%), 1720x720, 1366x768, phone upright and on its side, day and night.
-- Weight: every first load rises 2.6 KB (budget_bytes ceilings, owed back with L0b); the Fretboard's dead pill-tab
+- Weight: every first load rises 1.0 KB over r-13's ceilings (budget_bytes, owed back with L0b); the Fretboard's dead pill-tab
   rules went first, and the cascade ceiling falls to 2601.
+## 6 Dec 2026 · Black note v2: by night like the path tracer (Folio, release `2026-12-06.r-13`)
+
+Also in r-13, **lean shaders v2**: since integrate-1 `folio-lit.js` is on every first load, so its shaders ship without
+their notes (`glsl_lean` in `build_folio_lit`, as the page's): 2.3 KB lighter on every entry point with this release's
+code added; `budget_bytes` ceilings ratcheted down 2 KB (Fretboard 2,360,998, Library 2,137,044, Jam 2,097,988).
+
+Photoreal step 3, the first material. Chris (6 Dec, of `dev/render/truth/bulb-2026-12-06/black-night.png`'s sheet): "Night
+like reference". By night a sounding black card's light outline is cut too (a thin warm rim) and its black keeps 0.12 of
+the ember (was 0.35): R0 stencil-night rim ΔE 11.0 to 3.4, face 21.3 to 7.3. By day the glowing band stays: a version
+with only the cuts lit measured 2.12:1 against a silent card under the day rule's 3:1. Proof: `folio`, `edge_aa`,
+`smoke`, `budget_bytes`; `marker_states`, `even_light`, `press` with Folio on.
+
+## 6 Dec 2026 · Night lamp v2: a lifted card's own shadow falls from the night lamp (Folio, release `2026-12-06.r-13`)
+
+Photoreal step 2's last loose end: by night a sounding (lifted) card's own shadow on the paper took the day window's
+direction (the UNDER lamp loop's `ko`); `folio-lit.js` F1 now sets it from the page's low lamp, as the live pass already
+does for every resting card. Folio's files only, 145 bytes (Jam's first load 2,097,685 of 2,098,400). Also checked: every
+accepted release is on main (no other branch holds unreleased work), and the whole fast tier, 71 tests, passes on main at
+pc-uke-3. Tried for step 3 and left out pending Chris: a black card's ember at 0.45 by day (realism) fails the day
+legibility rule (the band inside its rim 2.12:1 against 3). Proof: `folio`, `edge_aa`, `smoke`, `budget_bytes`;
+`marker_states`, `even_light`, `press` with Folio on.
+
 ## 6 Dec 2026 · Viewport units under Size on screen (a fix; release `2026-12-06.pc-uke-5`)
 
 Found checking the menus on Chris's screen: with Size on screen at 200% (3440x1440, Auto), CSS vh and vw still measure
