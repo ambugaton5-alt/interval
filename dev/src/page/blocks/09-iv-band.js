@@ -1034,7 +1034,7 @@ const STYLES = {
       high: { K: 'x.........x.....', S: '........X.......', R: 'x...x...x...x...' },
     },
     bass: { low: 'R...............', mid: 'R.......5.......', high: 'R.......R...5...' },
-    gtr: { part: 'arp', voice: 'nylon', on: false }, keys: { part: 'ballad', voice: 'piano' }, synth: { voice: 'strings', part: 'pad' },
+    gtr: { part: 'arp', voice: 'nylon', on: false }, keys: { part: 'ballad', voice: 'piano' }, drumBal: { H: 0.8, O: 0.85, Q: 0.7 },
     strum: { low: 'D...............', mid: 'D.......D.......', high: 'D...D...D.U.D...' },
   },
   funk: {
@@ -1111,7 +1111,7 @@ const STYLES = {
       high: { K: 'x...x.x.....', S: '......X.....', R: 'x.x.x.x.x.x.' },
     },
     bass: { low: 'R...........', mid: 'R.....5.....', high: 'R...5.R...3A' },
-    gtr: { part: 'arp', voice: 'clean' }, keys: { part: 'pad', voice: 'o_soft' }, synth: { voice: 'strings', part: 'pad' },
+    gtr: { part: 'arp', voice: 'clean' }, keys: { part: 'pad', voice: 'o_soft' }, drumBal: { H: 0.8, O: 0.85, Q: 0.7 }, cleanDrive: 0.55,
     strum: { low: 'D...........', mid: 'D.....D.....', high: 'D.u.d.D.u.d.' },
   },
   neosoul: {
@@ -1123,7 +1123,7 @@ const STYLES = {
     },
     drumsB: { mid: { K: 'x.....x...x...x.', S: '....x..g....x.gg' } },
     bass: { low: 'R.........R.....', mid: 'R.....R..gR.5..A', high: 'R..8..R.gR..5.6A' },
-    gtr: { part: 'arp', voice: 'clean', on: false }, keys: { part: 'comp', voice: 'ep' },
+    gtr: { part: 'arp', voice: 'clean', on: false }, keys: { part: 'comp', voice: 'ep' }, drumBal: { H: 0.8, O: 0.85, Q: 0.7 }, cleanDrive: 0.55,
     strum: { low: 'D.........D.....', mid: 'D.....D.U.....D.', high: 'D..U..D.U..D..U.' },
   },
   country: {
@@ -1145,7 +1145,7 @@ const STYLES = {
       high: { K: 'x.x...x.x.x.....', S: 'X...X...X...X...', H: 'x.x.x.x.x.x.x.x.', Q: 'x.x.X.x.x.x.X.x.' },
     },
     bass: { low: 'R.......5.......', mid: 'R..5R.8.R..6.5A.', high: 'R.58R.8.R..63.A.' },
-    gtr: { part: 'strum', voice: 'clean' }, keys: { part: 'pulse', voice: 'piano' }, synth: { voice: 'strings', part: 'pad' },
+    gtr: { part: 'strum', voice: 'clean' }, keys: { part: 'pulse', voice: 'piano' }, drumBal: { H: 0.8, O: 0.85, Q: 0.7 }, cleanDrive: 0.55,
     strum: { low: '....C.......C...', mid: '....C.......C...', high: '..C.C...C.C.C...' },
   },
   reggae: {
@@ -1923,7 +1923,10 @@ function arrange(song, opts = {}) {
   const swingRole = { ride: swingAt('ride'), comp: swingAt('comp') };
   const events = [];
   const marks = [];
-  const push = (e) => events.push(e);
+  // a style's drum balance (drumBal: lane -> a lighter touch): soul's hats and tambourine are played softer (Chris, 6 Dec,
+  // on Motown and 6/8 soul: "High hats and tambourine a little too high in mix")
+  const dBal = style.drumBal;
+  const push = dBal ? (e) => { if (e.inst === 'drums' && dBal[e.p] && e.v != null) e.v *= dBal[e.p]; events.push(e); } : (e) => events.push(e);
   const countIn = opts.countIn || 0;
   const t0 = countIn * barSec;
   const stepTime = (barStart, step, role = 'comp') => {
@@ -3713,7 +3716,7 @@ __mods["transport"] = (() => {
 // Converts arranged seconds into engine frames, feeds the worklet a rolling horizon,
 // handles loops, live edits, tempo changes, stop, audition and the playhead.
 const { arrange } = __mods["arranger"];
-const { bassRigs } = __mods["styles"];
+const { bassRigs, STYLES } = __mods["styles"];
 const { chordPcs, guitarGrip, powerGrip, STANDARD_TUNING, keysVoicing, mod12, tonicPc, bassNote } = __mods["theory"];
 const HORIZON = 0.6; // seconds of events queued ahead
 const LEAD = 0.08; // first downbeat delay after pressing play
@@ -3751,6 +3754,8 @@ function bassRigFor(song) {
 }
 function configMessage(song) {
   const b = song.band;
+  // a style can play its clean guitar into the amp more gently (soul: Chris, 6 Dec, "too much guitar distortion")
+  const cd = b.gtr && b.gtr.voice === 'clean' && STYLES[song.style] && STYLES[song.style].cleanDrive;
   const pg = (k) => Math.pow(10, (((PART_GAIN_DB[k] || {})[(b[k] || {}).part] || 0)) / 20);
   const sy = b.synth || { on: false, voice: null, vol: 0 };
   const ch = (k) => { const x = k === 'synth' ? sy : b[k]; return { vol: x.on ? x.vol * pg(k) : 0, pan: x.pan ?? 0, rev: x.rev ?? 0.15, tone: x.tone ?? 0 }; };
@@ -3758,7 +3763,7 @@ function configMessage(song) {
     type: 'config',
     ...studioConfig(),
     voices: { gtr: b.gtr.voice, bass: b.bass.voice, keys: b.keys.voice, kit: b.drums.kit, synth: sy.on ? sy.voice : null, gtrSample: !!b.gtr.pack, bassSample: !!b.bass.pack, keysSample: !!b.keys.pack, drumsSample: !!b.drums.pack },
-    tempo: song.tempo, bassRig: bassRigFor(song),
+    tempo: song.tempo, bassRig: bassRigFor(song), ampDrive: cd || 1,
     room: song.room, reverb: song.reverb || 'room',
     mix: {
       drums: ch('drums'), bass: ch('bass'), gtr: ch('gtr'), gtr2: ch('gtr'), keys: ch('keys'), synth: ch('synth'), click: { vol: song.clickVol ?? 0.6 },

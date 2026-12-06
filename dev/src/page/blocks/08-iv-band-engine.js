@@ -1642,6 +1642,7 @@ class BandProcessor extends BaseProcessor {
         if (m.extAmp != null) this.extAmp = !!m.extAmp;
         if (m.extRev != null) this.extRev = Array.isArray(m.extRev) ? m.extRev.slice() : []; // quality v5: the types studio-room.js holds
         if (m.namIn != null) this.namIn = +m.namIn;
+        if (m.ampDrive != null) this.ampDrive = +m.ampDrive || 1;
         if (m.bassRig !== undefined) { const id = (m.bassRig && m.bassRig.id) || null; if (id !== this.bassRigId) { this.bassRigId = id; this.bassRig = id ? new BassRig(m.bassRig) : null; } } // bass rigs v1: the style's rig, or none
         // quality v3: studio sound's two changes to the mix itself (a denser room, sympathetic strings); off, nothing differs
         if (m.studio != null) { this.studio = !!m.studio; this.fdn.setDense(this.studio); if (this.studio && !this.symp) this.symp = new Sympathetic(); if (!this.studio) this.symp = null; }
@@ -2184,7 +2185,8 @@ class BandProcessor extends BaseProcessor {
     if (amp) {
       // the captured amp lives outside the engine: each guitar's DI leaves on the second output and comes
       // back amped (with its cabinet) one block later on the input
-      const k = this.namIn, s0 = amp[0], s1 = amp[1] || null, gtr = bus.gtr, gtr2 = bus.gtr2;
+      // a style's gentler drive into the amp (ampDrive), its level given back after it
+      const dv = this.ampDrive || 1, k = this.namIn * dv, s0 = amp[0], s1 = amp[1] || null, gtr = bus.gtr, gtr2 = bus.gtr2;
       const pre = GTR_PRE[V.gtr];
       if (pre) { // heavy guitar v3: the boost before the amp (a one-pole high-pass and its gain), each guitar its own
         const c = Math.exp(-TAU * pre[0] / SR), kg = k * pre[1]; let a1 = this.preLp1 || 0, a2 = this.preLp2 || 0;
@@ -2196,7 +2198,8 @@ class BandProcessor extends BaseProcessor {
       if (s1) for (let i = 0; i < n; i++) s1[i] = gtr2[i] * k;
       }
       const ret = inputs && inputs[0] && inputs[0].length ? inputs[0] : null;
-      const nTrim = VOICE_TRIM['nam_' + V.gtr] ?? gTrim;
+      // (the capture compresses as it is driven: 5.2 dB less in comes out 1 to 3 dB quieter, so 40% of it is given back)
+      const nTrim = (VOICE_TRIM['nam_' + V.gtr] ?? gTrim) - 8 * Math.log10(dv);
       const r0 = ret ? ret[0] : null, r1 = ret ? ret[1] || null : null;
       if (r0 && !this.idle('n1', r0, gtr)) { this.g1.outL.set(r0); this.g1.outR.set(r0); this.guitarOut(this.g1, 'gtr', nTrim, clamp(userPan - 0.32 - 0.48 * wide - hard, -1, 1), false); }
       if (r1 && !this.idle('n2', r1, gtr2)) { this.g2.outL.set(r1); this.g2.outR.set(r1); this.guitarOut(this.g2, 'gtr2', nTrim, clamp(-userPan + 0.8 + hard, -1, 1), false); }

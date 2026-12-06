@@ -2,7 +2,15 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
-## 6 Dec 2026 · The string section in the songs (branch `instruments-in-songs`, not released)
+## 6 Dec 2026 · Soul's hats, tambourine and clean guitar; the string section on the fifth player's menu (release `2026-12-06.songs-1`)
+
+Chris on the clips: A (no strings) on the ballad, Motown and 6/8 soul, and "High hats and tambourine (?) a little too
+high in mix, and too much guitar distortion in soul", then "go ahead and merge what we have so far". The styles keep no
+string section; the capability stays (the fifth player's menu). Soul styles and the ballad play hats and tambourine
+with a lighter touch (`drumBal`); soul's clean guitar goes into the amp 5.2 dB more gently (`cleanDrive`, ADR-080).
+Measured: soul guitars alone +1.1 and +0.5 LUFS against before, bands -0.1, +0.4, 0.0.
+
+## 6 Dec 2026 · The string section in the songs (first try, superseded above)
 
 Chris: "fully refine the musical brain and all musical content to fully, seamlessly, and appropriately utilize the new
 instruments". The string section can now be the fifth player beside a piano or an organ (engine, loader, menu,

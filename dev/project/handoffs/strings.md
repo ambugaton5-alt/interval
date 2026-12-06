@@ -106,7 +106,10 @@ new instruments." Done in this batch:
   player's buffers, mixed with `VOICE_TRIM.r_strings` and no synth effects; loader: `REC_FOR.synth`.
 - Arranger (synth section, `sBow`/`sArt`/`synOff`): bowing per part, the section's dynamic, quick starts from the speak
   point; beside an active keys player it is tacet at energy 1-2 except the bar before a louder section (tremolo).
-- Styles: ballad, motown, sixeight name `synth: { voice: 'strings', part: 'pad' }`.
+- Styles: none name it. The ballad, Motown and 6/8 soul did for one round; Chris preferred them without (A on all
+  three), so the section is a player's choice on the fifth player's menu.
+- With it (ADR-080): `drumBal` (soul and the ballad: lighter hats and tambourine) and `cleanDrive` (soul's clean guitar
+  5.2 dB gentler into the captured amp, 40% of it given back).
 - Partner (partner.js): sustained zones only for a line, tuned (`tune`) and levelled (`gainDb`) for a set with `arts`,
   starts at `sk`, attack 30 ms (was 90). Its level against the old set: -17.4 against -17.1.
 
