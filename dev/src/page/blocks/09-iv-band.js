@@ -2373,7 +2373,7 @@ function arrange(song, opts = {}) {
       // and in an acoustic band it plays under the guitar, not over it (Chris, the folk ground: "a little too loud")
       // (a level, `g`, not a harder bow: the bow's dynamic is the section's, `lv`, so a chord never flips between the
       // soft and the loud recording on a whim of velocity; Chris, round three: "the dynamics still feel stilted")
-      const bowG = !bowed ? 1 : band.gtr.voice === 'acoustic' || band.gtr.voice === 'nylon' ? 0.5 : 1;
+      const bowG = !bowed ? 1 : band.gtr.voice === 'acoustic' || band.gtr.voice === 'nylon' ? 0.42 : 1;
       const bowLv = bar.energy <= 2 ? 0.4 : 0.9;
       const note = (t, n, v, len) => { const on = { t, inst: 'keys', k: 'on', n, v: Math.min(1, v) }; if (kArt) { on.art = kArt; on.lv = bowLv; if (bowG !== 1) on.g = bowG; if (kAtk) on.atk = kAtk; if (kAtk <= 0.03 && kArt !== 'spic' && kArt !== 'pizz') on.sk = 1; } push(on); const off = { t: t + len, inst: 'keys', k: 'off', n }; const nk = kArt === 'spic' || kArt === 'pizz' ? (off.art = kArt) + n : n;
         // the same key struck again: the earlier note ends there (its off would otherwise land after the new note's
@@ -2430,7 +2430,10 @@ function arrange(song, opts = {}) {
         if (bowed) { kArt = part === 'arp' ? (kLevel === 'low' ? 'pizz' : 'spic') : /^(pulse|comp|bubble)$/.test(part) ? 'spic' : sUp && part !== 'ballad' ? 'trem' : 'sus'; kAtk = kArt === 'trem' ? 0.08 : kArt !== 'sus' ? 0 : part === 'pad' && song.tempo < 80 ? (bar.energy <= 2 ? 0.12 : 0.06) : part === 'ballad' ? 0.1 : 0.03; }
         if (part === 'pad') {
           const trem = sUp;
-          const v = (0.5 + bar.energy * 0.06) * f.vel(1) * (trem ? 1.12 : 1);
+          // a loud, straight, quick song: the top line drives in spiccato octaves (below), and the held chord steps back
+          // under them (Chris, round five: "the sustains are loud in the mix, and the stabs are quiet")
+          const drive = bowed && !trem && bar.energy >= 4 && sub === 4 && (swing || 0) < 0.1 && song.tempo >= 100;
+          const v = (0.5 + bar.energy * 0.06) * f.vel(1) * (trem ? 1.12 : drive ? 0.7 : 1);
           const held = new Map();
           const sm = smearTop(voicing);
           // a held chord lets go as the next arrives (the 0.13 s overlap of round three soured the changes)
@@ -2444,12 +2447,12 @@ function arrange(song, opts = {}) {
           });
           padHeld = trem ? new Map() : held;
           if (bar.energy >= 4 || (piano && !band.bass.on)) note(segT + f.offset(0.5), piano ? lhRoot : voicing[0] - 12, v * 0.8, segEnd + tail - segT);
-          if (bowed && !trem && bar.energy >= 4 && sub === 4 && (swing || 0) < 0.1 && song.tempo >= 100) {
+          if (drive) {
             // a loud, straight, quick song: the top line drives in spiccato octaves over the held chord (disco's string
             // chops, symphonic metal's ostinato), eighths, the downbeats leaned on
             kArt = 'spic'; kAtk = 0;
             const top = Math.max(...voicing);
-            for (let st = seg.from; st < seg.to; st += 2) { const t = stepTime(barStart, st) + f.offset(1); for (const n of [top, top + 12]) note(t, n, f.vel(0.4 * velScale * accent(st, sub)), stepSec * 1.6); }
+            for (let st = seg.from; st < seg.to; st += 2) { const t = stepTime(barStart, st) + f.offset(1); for (const n of [top, top + 12]) note(t, n, f.vel(0.55 * velScale * accent(st, sub)), stepSec * 1.6); }
           }
         } else if (part === 'block') {
           // half-note chords with the root under them; pedal lifts at the chord change
