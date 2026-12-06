@@ -19,6 +19,14 @@ soul bring it in. The partner's Strings no longer draws short bowings at random 
 and quicker to speak. Band loudness +0.3, +0.1, 0.0 LUFS; the section sits about 5 dB under the ballad's piano. Tests:
 strings (two new checks). Page +1,769 bytes, ceilings +2 KB (ADR-079). Page for Chris:
 https://claude.ai/artifact/KpWGKuqcdZU2eXJUsec7aD.
+## 6 Dec 2026 · Night ambient v2 (Folio, release `2026-12-06.r-10`)
+
+Chris, on r-9: "Can we very slightly soften and brighten the night ambient light some more". By night the room is 0.25
+(was 0.18) and the lamp 0.52 (was 0.54) on cards and 0.75 (was 0.82) on the paper, whose open sheet still sums to the
+desk's light (folio "one surface", 0.4 of 255); the card falloff floor 0.64 (was 0.6). Shadows fill a little, silent
+faces lift about 7 %; a sounding note stands 3.26:1 above silent ones (was 3.44; the rule is 3). Proof: `folio` (every
+check), `edge_aa`, `smoke`, `budget_bytes`; `marker_states`, `even_light` with Folio on; `lit_same` against r-9, equal.
+
 ## 6 Dec 2026 · The partner's Strings plays only sustained notes again (release `2026-12-06.strings-2`)
 
 Strings-1 gave the string section four ways of bowing in one map; the partner (Call and answer) read every zone, so a
