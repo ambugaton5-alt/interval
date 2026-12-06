@@ -2,6 +2,40 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · Practice next v1: six sections, Arpeggios, Hear both (release `2026-12-06.practice-1`)
+
+Chris shared his review brief "What should I practise on the guitar today? StrumForge activities worth adapting for
+Interval" and asked for the exercises designed and the menu reorganised; the design is the Claude Doc "Interval
+Practice: the new exercises and the menu" (https://claude.ai/artifact/EYMNkH62wddnsMJM4fFqWM). Then: "Let's implement".
+This is the doc's first release. It ran ahead of the order of work (ADR-070) at his word; it touches no sound code,
+no saved key's shape and no lighting. Canon: `dev/design/NAVIGATION.md`, Practice; ADR-071.
+
+- **The menu** (`PX3_SECS`, `PX3` in `blocks/16-module.js`): Fretboard, Scales & arpeggios, Chords, Rhythm & picking,
+  Ears, Improvise, named the way a player says what to work on. Shape memory is called Scale shapes; Hear the rhythm
+  moved to Ears; From memory retired (its record stays; `PX3_OLD` lands `#/practice/from-memory` on Scale shapes level 2;
+  E18's practice card and paragraph rewritten in `readings.md`, rebuilt and composed). A find field on the home
+  ("What do you want to work on?") folds rows by title, levels and `kw`, which now carries the player's words for the
+  problem ("I rush", "I can't tell major from minor"). On a phone the rows drop the purpose line. Today's first slot
+  draws from Arpeggios instead of From memory. New icon `arpeggio` (`blocks/15-fw-icons.js`).
+- **Arpeggios** (`practice.js`, `Arp`; `LV.arpeggios`): one chord in one position, up and back so every bar starts on
+  the root, against a pair a note away (Gmaj7 and G7 by default). Six levels that take help away: Hear it, With the
+  route, Landmarks (name the deciding note first), From memory (from the top, the chord changing), By ear (the chord
+  unnamed; your seventh is the answer), Carry it (the A shape at fret 10, then a fourth higher). The route is computed
+  from the tuning model (Drop D: G at fret 5; a capo keeps it above; ukulele and banjo told "not yet"); the chord, pair
+  and tempo are settings kept in `interval.practice.v3` `arp` and in the address. Graded by Listen (pitch in order) or,
+  only where tapping is an answer, by taps; With the route asks the player without a microphone.
+- **Hear both, Play it, your set** (`practice.js`): a miss in Hear an interval, Hear the chords and Hear the degree
+  plays yours beside the answer from the same note, and Play it asks for the deciding note on the neck. Choose your own
+  set (`only=`, now for degrees too) runs eight rounds from the answers you mix up; a round that confused the same two
+  twice offers Practise this pair. Rounds of your own set are kept in `mem.custom`, not on the ladder.
+- **Tests**: `tests/practice_next.py` (new, fast tier); `practice_home.py` (six sections, the new items and levels,
+  From memory's redirect and its address counted as old); `stand.py` (Arpeggios in the exercise list).
+
+Proof: `practice_next` and the fast tier (see the release's STATE row); routes checked note for note against the design
+doc (Gmaj7 6:3 5:2 5:5 4:4 4:5; G7's F at 4:3; Gm7 a fret higher; the A shape at 5:10; Cmaj7 from 6:8). Unheard and
+unplayed by Chris: the acceptance session in the doc (fingering against sound, tempo by ear, the microphone with notes
+ringing, phone one-handed) is his.
+
 ## 6 Dec 2026 · Photoreal plan step 0: night back to film-1 (r-3)
 
 Chris, 03:38, by night on his phone: "The light glow and cast look less realistic again, the paper texture barely gets

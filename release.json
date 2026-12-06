@@ -1,10 +1,10 @@
 {
  "app": "interval",
- "release": "2026-12-06.r-3",
+ "release": "2026-12-06.practice-1",
  "sha256": {
-  "index.html": "1c27f23775ea5415e67ae61baffb53875cd4fb600a808869ab38d08d416fc753",
+  "index.html": "9feb71fbfef9db845f7b209bf2b223460cef5c351bb16acd95d0eb2e94e1b80f",
   "lenses.js": "0895b4e173b83c4b288487e880c5ca523f772610b9e95e245888b921872e8123",
-  "practice.js": "0a18ebafb88eabe1667691eab2c76f45cc41c60ce06e36933b883e1541fd264b",
+  "practice.js": "807249e8482ee7ed00c44ebba1a5e754fc04ca1b8479af395739d665266af21f",
   "partner.js": "930aff33f0cbd226566502cdb9a6d23513063e00c4f2f6bcbdcc834862fdf51a",
   "play.js": "74a5b9b515447943720c8c75d52e07ef9d5635c49f6373b1b71b16dc4a9b39f2",
   "content.json": "5c68a9efe99180dae550e24e6a3b530f7533610e5e17edd2fd1eac8f5dfafc81"

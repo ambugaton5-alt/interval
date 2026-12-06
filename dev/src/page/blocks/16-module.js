@@ -13177,73 +13177,79 @@ var qi = {
   },
 };
 /* practice v3 (1 Dec 2026; canon dev/design/NAVIGATION.md, Practice). The menu lives here, in the shell, so it shows before any
-   script arrives: five sections, thirteen exercises, each a ladder of levels (names here; what each level does is in
-   practice.js, LV). Old drill addresses still open: PX3_OLD redirects them to their exercise and level. The record
-   is interval.practice.v3 (written by practice.js; the home only reads it). */
+   script arrives: each exercise a ladder of levels (names here; what each level does is in practice.js, LV). Old drill
+   addresses still open: PX3_OLD redirects them to their exercise and level. The record is interval.practice.v3 (written
+   by practice.js; the home only reads it).
+   practice next v1 (6 Dec 2026, Chris's "What should I practise on the guitar today?" review and its design doc): six
+   sections named the way a player says what they want to work on, from knowing the neck to playing with the band.
+   Scales and chords get homes of their own; Hear the rhythm joins the other listening exercises; From memory retires
+   into Shape memory's recall levels (its address lands on level 3); Shape memory is Scale shapes; Arpeggios is new.
+   `kw` carries the names a teacher would search for and the words a player would use for the problem. */
 var PX3_SECS = [
-    { id: "neck", title: "Neck", lede: "Know where everything lives." },
-    { id: "hands", title: "Hands", lede: "Grips, changes and phrases, with the guitar in your hands." },
-    { id: "time", title: "Time", lede: "The pulse in your strumming hand, with the band and without it." },
-    { id: "ears", title: "Ears", lede: "Hear it, then find it." },
-    { id: "lang", title: "Language", lede: "Chords, lines and answers: the words you improvise with." },
+    { id: "neck", title: "Fretboard", lede: "Know where every note lives." },
+    { id: "scales", title: "Scales & arpeggios", lede: "Shapes under your hand, and the chords inside them." },
+    { id: "chords", title: "Chords", lede: "Clean grips, then clean changes in time." },
+    { id: "time", title: "Rhythm & picking", lede: "Your strumming hand, with the band and without it." },
+    { id: "ears", title: "Ears", lede: "Hear it, name it, then find it on the neck." },
+    { id: "lang", title: "Improvise", lede: "Use it with the band: chord tones and answers." },
   ],
   PX3 = [
     { id: "find-note", sec: "neck", title: "Find the note", icon: "spot", read: "B11R", see: ["the whole neck", "#/fretboard/shapes?box=all"],
       purpose: "Name and find any note from landmarks you already know.",
-      kw: "find note name the note find every note fretboard notes memorise memorize octaves unison same pitch landmarks",
+      kw: "fretboard notes memorise memorize unison landmarks i don't know on neck lost above fret 5",
       lv: ["Name the note", "One string", "Find every note", "Same pitch", "Octaves", "Against the clock"] },
     { id: "build", sec: "neck", title: "Build it", icon: "build", read: "N07", see: ["the scale on the Neck", "#/fretboard"],
       purpose: "Build scales and chords from their formulas, then play them anywhere.",
-      kw: "build scale spell triad seventh arpeggio pentatonic position degree find a scale degree formula one string",
+      kw: "scale triad seventh pentatonic formula theory which notes are in",
       lv: ["Spell it", "One string", "One position", "From any note", "Find a degree", "Anywhere"] },
-    { id: "shapes", sec: "neck", title: "Shape memory", icon: "shape", read: "LX-SHAPES", see: ["every box, in Boxes", "#/fretboard/boxes"],
+    { id: "shapes", sec: "scales", title: "Scale shapes", icon: "shape", read: "LX-SHAPES", see: ["every box, in Boxes", "#/fretboard/boxes"],
       purpose: "Rebuild scale shapes from memory, then find the doors between them.",
-      kw: "shape memory boxes caged positions 3 per string connect doorway neighbour bridge out and back",
+      kw: "shape boxes caged positions 3 per string connect neighbour bridge recall i forget stuck in one scales",
       lv: ["Rebuild the box", "Play it from memory", "The doorway", "Out and back", "Out and back, blank", "Another key"] },
-    { id: "changes", sec: "hands", title: "Chord changes", icon: "changes", read: "B04", see: ["the Chord book", "#/library/chords"], jam: ["a progression", "#/jam"],
+    { id: "arpeggios", sec: "scales", title: "Arpeggios", icon: "arpeggio", read: "E21", see: ["the chord tones on the Neck", "#/fretboard"], jam: ["a progression", "#/jam"],
+      purpose: "One chord, note by note, in one position: hear which note gives it its colour.",
+      kw: "arpeggio chord tones broken seventh maj7 dominant 7 minor sweep caged position outline root third fifth which note makes a",
+      lv: ["Hear it", "With the route", "Landmarks", "From memory", "By ear", "Carry it"] },
+    { id: "changes", sec: "chords", title: "Chord changes", icon: "changes", read: "B04", see: ["the Chord book", "#/library/chords"], jam: ["a progression", "#/jam"],
       purpose: "Any chords from the chord book: clean grips, then clean changes in time.",
-      kw: "chord changes switching one minute changes grip check strum along anchor pivot finger transition",
+      kw: "switching anchor pivot finger transition my are slow barre buzzes buzzing dead string",
       lv: ["Grip check", "What stays", "One minute", "Strum along", "A loop of four", "Next chord hidden"] },
-    { id: "from-memory", sec: "hands", title: "From memory", icon: "eye", read: "E18", see: ["the scale on the Neck", "#/fretboard"],
-      purpose: "Watch a short phrase light up, then play it back with nothing shown.",
-      kw: "from memory recall phrase sequence look then play memorise",
-      lv: ["Four notes", "Six notes", "Eight notes", "A quick look", "Across a shift"] },
     // Echo (taps on glass) became Strumming and Hear the rhythm: CHANGELOG, practice fixes v1
     { id: "strum", sec: "time", title: "Strumming", icon: "strum", read: "B05", jam: ["a groove", "#/jam"],
       purpose: "Strum a pattern with the band, then carry it with only the drums.",
-      kw: "pattern rhythm old faithful anticipation funk swing subdivision echo",
+      kw: "pattern rhythm old faithful anticipation funk swing subdivision echo patterns my is stiff",
       lv: ["Down and up", "The missed strum", "Pushes", "Sixteenths", "Shuffle", "Gears"] },
     { id: "keep-time", sec: "time", title: "Keep the time", icon: "hold", read: "B02", jam: ["a groove", "#/jam"],
       purpose: "Keep strumming while the click drops out, then say where you were when it comes back.",
-      kw: "keep time internal pulse metronome silent bars gap click 2 and 4 steady tempo rushing dragging",
+      kw: "internal pulse metronome gap 2 4 steady tempo rushing dragging i rush speed up slow down timing",
       lv: ["With the click", "Two and four", "One bar silent", "Two bars silent", "Four bars silent", "Eight bars silent"] },
-    { id: "hear-rhythm", sec: "time", title: "Hear the rhythm", icon: "echo", read: "E04", jam: ["a groove", "#/jam"],
-      purpose: "A bar is strummed; pick it from three written rhythms.",
-      kw: "dictation reading counting syncopation ear",
-      lv: ["Quarters and eighths", "Rests", "Sixteenths", "Off the beat", "Triplets", "Two bars"] },
     { id: "hear-degree", sec: "ears", title: "Hear the degree", icon: "ear", read: "E11", see: ["Keys", "#/fretboard/keys"],
       purpose: "Hear which note of the key you\u2019re on, after a cadence sets home.",
-      kw: "ear training scale degree functional hearing home tonic cadence solfege by ear",
+      kw: "ear training scale functional hearing tonic cadence solfege by which note of key",
       lv: ["Where\u2019s home", "Root, third or fifth", "Any degree", "In or out", "Two notes"] },
     { id: "hear-interval", sec: "ears", title: "Hear an interval", icon: "interval", read: "E01", see: ["Intervals", "#/fretboard/intervals"],
       purpose: "Two notes: name the distance between them.",
-      kw: "interval ear training third fifth octave distance hear an interval",
+      kw: "ear training third fifth sixth octave distance i mix intervals",
       lv: ["Four landmarks", "Thirds and sixths", "Every interval", "Up or down", "Together"] },
     { id: "hear-chords", sec: "ears", title: "Hear the chords", icon: "chords", read: "E03", see: ["Chords", "#/fretboard/chords"],
       purpose: "Major or minor, the sevenths, then whole progressions by number.",
-      kw: "hear chord quality major minor seventh diminished augmented name the changes progression numbers ear",
+      kw: "chord quality seventh diminished augmented progression numbers ear i can't tell from",
       lv: ["Major or minor", "Four triads", "Sevenths", "Any of eight", "Name the changes"] },
+    { id: "hear-rhythm", sec: "ears", title: "Hear the rhythm", icon: "echo", read: "E04", jam: ["a groove", "#/jam"],
+      purpose: "A bar is strummed; pick it from three written rhythms.",
+      kw: "dictation reading counting syncopation ear",
+      lv: ["Quarters and eighths", "Rests", "Sixteenths", "Off the beat", "Triplets", "Two bars"] },
     { id: "play-back", sec: "ears", title: "Play it back", icon: "phrase", read: "E11", jam: ["a groove", "#/jam"],
       purpose: "A few notes go by; find them and play them back.",
-      kw: "play it back by ear transcribe find the notes melody echo",
+      kw: "by ear transcribe find the melody echo learn songs",
       lv: ["Two notes", "Three with a start", "Three notes", "Four notes", "Five notes"] },
     { id: "land", sec: "lang", title: "Land on the chord", icon: "target", read: "N16", see: ["Chords", "#/fretboard/chords"], jam: ["a progression", "#/jam"],
       purpose: "Over a loop, land on a note of each chord as it arrives.",
-      kw: "land on the chord target notes chord tones guide tones changes follow the chords third what stays",
+      kw: "target notes guide changes follow chords my solos ignore improvise",
       lv: ["Chord tones lit", "Nothing lit", "Aim for the third", "What stays"] },
     { id: "call-answer", sec: "lang", title: "Call and answer", icon: "answer", read: "B15", jam: ["the band", "#/jam"],
       purpose: "An improvising partner plays a phrase and you answer it. Any tune, any style.",
-      kw: "improvise improvisation call and answer response question partner phrase trade",
+      kw: "improvise improvisation response question partner phrase trade jam solo i run out of ideas",
       lv: ["Free", "Two notes only", "Copy the rhythm", "Land on the root"] },
   ],
   PX3_BY = Object.fromEntries(PX3.map((x) => [x.id, x])),
@@ -13252,9 +13258,11 @@ var PX3_SECS = [
     name: ["find-note", 1], all: ["find-note", 3], "ps.degree-find": ["build", 5], "ps.chord-anatomy": ["build", 1, "target=triad"],
     "ps.ear-interval": ["hear-interval", 0], "ps.ear-chord": ["hear-chords", 0], "ps.ear-changes": ["hear-chords", 5],
     "play.changes": ["changes", 3], "play.echo": ["strum", 1], echo: ["strum", 1], "play.answer": ["call-answer", 0], "lens.atlas": ["shapes", 1],
+    // practice next v1: From memory retired; its recall lives on as Scale shapes, Play it from memory
+    "from-memory": ["shapes", 2],
   },
   // reading -> the exercise (and level) that practises it; each reading's first practice link, then chosen by hand (practice v3)
-  PX3_READ = Object.fromEntries("B02:keep-time.3|B04:changes.3|B05:strum.2|B05A:changes.3|B05C:changes.3|B05F:changes.4|B05W:strum.1|B06:hear-interval.1|B08:hear-chords.1|B09:find-note.4|B11R:find-note.1|B13:changes.3|B13B:strum.5|B13S:changes.3|B14B:call-answer|B14L:call-answer|B15:call-answer|BC1:changes.3|BC2:hear-interval|BC3:find-note.1|E01:hear-interval.1|E02:build.5|E03:hear-chords.1|E04:hear-rhythm.1|E05:find-note.1|E08:hear-chords.5|E09:build.3|E11:play-back.1|E12:call-answer|E15:changes.4|E18:from-memory|E27:call-answer|E28:keep-time.1|E29:land.1|E31:hear-chords|E32:hear-interval.3|E33:hear-chords.5|E34:hear-chords.5|E35:find-note.1|LX-CAGED:shapes.1|LX-LENSES:shapes.4|LX-ODDMETER:hear-rhythm.1|LX-PENTA:shapes.2|LX-SHAPES:shapes.1|N01:changes.1|N02:changes.3|N03:shapes.1|N04:shapes.1|N05:shapes.1|N06:build.1|N07:build.3|N08:hear-chords.5|N09:hear-chords|N10:hear-chords.5|N11:hear-chords.5|N12:hear-chords.1|N13:strum.4|N15:build.1|N16:land.1|NC1:find-note.3|NC2:hear-chords.5|NC3:strum.4|bj01:keep-time.1|bj05:call-answer|bs02:hear-interval|bs04:hear-rhythm.2|bs07:call-answer|u02:keep-time.3|u04:changes.2|u05:strum.2|u06:hear-interval|u08:hear-chords.1|u11:changes.3|u12:call-answer|ub01:hear-rhythm.1|ub04:changes.3|ub05:call-answer".split("|").map((x) => x.split(":"))),
+  PX3_READ = Object.fromEntries("B02:keep-time.3|B04:changes.3|B05:strum.2|B05A:changes.3|B05C:changes.3|B05F:changes.4|B05W:strum.1|B06:hear-interval.1|B08:hear-chords.1|B09:find-note.4|B11R:find-note.1|B13:changes.3|B13B:strum.5|B13S:changes.3|B14B:call-answer|B14L:call-answer|B15:call-answer|BC1:changes.3|BC2:hear-interval|BC3:find-note.1|E01:hear-interval.1|E02:build.5|E03:hear-chords.1|E04:hear-rhythm.1|E05:find-note.1|E08:hear-chords.5|E09:build.3|E11:play-back.1|E12:call-answer|E15:changes.4|E18:shapes.2|E21:arpeggios.1|E27:call-answer|E28:keep-time.1|E29:land.1|E31:hear-chords|E32:hear-interval.3|E33:hear-chords.5|E34:hear-chords.5|E35:find-note.1|LX-CAGED:shapes.1|LX-LENSES:shapes.4|LX-ODDMETER:hear-rhythm.1|LX-PENTA:shapes.2|LX-SHAPES:shapes.1|N01:changes.1|N02:changes.3|N03:shapes.1|N04:shapes.1|N05:shapes.1|N06:build.1|N07:build.3|N08:hear-chords.5|N09:hear-chords|N10:hear-chords.5|N11:hear-chords.5|N12:hear-chords.1|N13:strum.4|N15:build.1|N16:land.1|NC1:find-note.3|NC2:hear-chords.5|NC3:strum.4|bj01:keep-time.1|bj05:call-answer|bs02:hear-interval|bs04:hear-rhythm.2|bs07:call-answer|u02:keep-time.3|u04:changes.2|u05:strum.2|u06:hear-interval|u08:hear-chords.1|u11:changes.3|u12:call-answer|ub01:hear-rhythm.1|ub04:changes.3|ub05:call-answer".split("|").map((x) => x.split(":"))),
   // IVHost.drills: what the Library and older scripts read as "drills"
   ls = PX3.map((x) => ({ id: x.id, family: (PX3_SECS.find((s) => s.id === x.sec) || {}).title, title: x.title, purpose: x.purpose, read: x.read, icon: x.icon, evidence: `${x.lv.length} levels` }));
 function ivPx3Mem() {
@@ -13276,7 +13284,8 @@ function ivPracticeFor(rid) {
 function ivPx3Old(id, q) {
   let o = PX3_OLD[id];
   if (!o) return null;
-  let keep = Object.entries(q || {}).filter(([k]) => k !== "fresh" && !(o[0] === "strum" && k === "level")),
+  // practice next v1: From memory's levels were its own; the one it lands on stands in for all of them
+  let keep = Object.entries(q || {}).filter(([k]) => k !== "fresh" && !((o[0] === "strum" || id === "from-memory") && k === "level")),
     lv = o[1];
   if (id === "ps.ear-chord" && !q.only) lv = 1;
   // Echo's levels on Strumming's ladder
@@ -13847,7 +13856,7 @@ var Qi = {
         label: "Practice",
         value: tab,
         options: [
-          { value: "exercises", label: "Exercises", title: "Today, and thirteen exercises with ladders" },
+          { value: "exercises", label: "Exercises", title: "Today, and every exercise with its ladder" },
           { value: "paths", label: "Paths", title: "Guided paths through the exercises, in a teaching order" },
         ],
         onChange: (v) => (location.hash = v === "paths" ? "#/practice?tab=paths" : "#/practice"),
@@ -13883,19 +13892,38 @@ var Qi = {
     );
     // stand v1 (dev/design/STAND.md): Practice's own pins, as a strip of keys under Today
     let stand = l("div", { class: "iv-stand-slot", "data-stand": "practice" });
-    be(
-      this.view,
-      today,
-      stand,
-      l("div", { class: "iv-x3-secs" }, PX3_SECS.map((sec) =>
+    // practice next v1: one field finds an exercise by its name, a teacher's word for it or the problem in your hands
+    // ("I rush", "I can't tell major from minor"); rows that don't match fold away, and so do sections left empty
+    let none = l("p", { class: "iv-note iv-x3-find-none", hidden: !0 }, "Nothing here matches. Try a plainer word: scales, chords, rhythm, ear."),
+      secs = l("div", { class: "iv-x3-secs" }, PX3_SECS.map((sec) =>
         l(
           "section",
           { class: `iv-pr-sec iv-x3-sec is-${sec.id}`, "aria-labelledby": `h-pr-${sec.id}` },
           this.prHead(`h-pr-${sec.id}`, sec.title, sec.lede),
-          l("ul", null, PX3.filter((x) => x.sec === sec.id).map((x) => this.prRow(`#/practice/${x.id}`, `pr-${x.id}`, x.icon, x.title, x.purpose, this.p3Line(x, m)))),
+          l("ul", null, PX3.filter((x) => x.sec === sec.id).map((x) => {
+            let li = this.prRow(`#/practice/${x.id}`, `pr-${x.id}`, x.icon, x.title, x.purpose, this.p3Line(x, m));
+            li.dataset.find = `${x.title} ${sec.title} ${x.purpose} ${x.kw} ${x.lv.join(" ")}`.toLowerCase().replace(/[\u2018\u2019']/g, "");
+            return li;
+          })),
         ),
       )),
-    );
+      filter = (q) => {
+        let ws = String(q || "").toLowerCase().replace(/[\u2018\u2019']/g, "").split(/\s+/).filter((w) => w.length > 1 && !/^(i|my|the|a|an|to|and|of|on|in|is|it|me|can|cant|how|do|get|with)$/.test(w)),
+          any = 0;
+        secs.querySelectorAll(".iv-x3-sec").forEach((sec) => {
+          let shown = 0;
+          sec.querySelectorAll("li").forEach((li) => {
+            let hit = !ws.length || ws.every((w) => li.dataset.find.includes(w) || (w.length > 4 && li.dataset.find.includes(w.slice(0, -1))));
+            ((li.hidden = !hit), hit && shown++);
+          });
+          ((sec.hidden = !shown), (any += shown));
+        });
+        none.hidden = !!any;
+      },
+      find = l("input", { type: "search", value: this.prQuery || "", placeholder: "What do you want to work on?", "aria-label": "Find an exercise", autocomplete: "off", spellcheck: "false", enterkeyhint: "search", "data-k": "pr-find" });
+    find.addEventListener("input", () => ((this.prQuery = find.value), filter(find.value)));
+    be(this.view, today, stand, l("div", { class: "iv-x3-find" }, Be("search"), find), none, secs);
+    this.prQuery && filter(this.prQuery);
     window.ivStandSlot && window.ivStandSlot(stand);
   },
 };

@@ -108,16 +108,32 @@ practice-home v2 notes about With your guitar, Connected practice and Quick chec
 
 ### The shape
 
-**Practice is Today, fourteen exercises in five sections, and the guided paths.** Since index tabs v1 (1 Dec 2026)
-the home has two tabs: Exercises (Today, the Stand's strip, the five sections) and Paths (`#/practice?tab=paths`).
+**Practice is Today, fourteen exercises in six sections, and the guided paths.** Since index tabs v1 (1 Dec 2026)
+the home has two tabs: Exercises (Today, the Stand's strip, a find field, the six sections) and Paths
+(`#/practice?tab=paths`).
+
+Practice next v1 (6 Dec 2026; Chris's review "What should I practise on the guitar today?" and its design doc,
+https://claude.ai/artifact/EYMNkH62wddnsMJM4fFqWM) renamed the sections the way a player says what they want to work on,
+in order from knowing the neck to playing with the band. Scales and chords got homes of their own; Hear the rhythm
+joined the listening exercises; From memory retired into Scale shapes (its address lands on level 2); Shape memory is
+called Scale shapes; Arpeggios is new. The section ids stayed (`neck`, `time`, `ears`, `lang`; new `scales`, `chords`).
 
 | Section | Exercises (levels) |
 | --- | --- |
-| Neck | Find the note (6) · Build it (6) · Shape memory (6) |
-| Hands | Chord changes (6) · From memory (5) |
-| Time | Strumming (6) · Keep the time (6) · Hear the rhythm (6) |
-| Ears | Hear the degree (5) · Hear an interval (5) · Hear the chords (5) · Play it back (5) |
-| Language | Land on the chord (4) · Call and answer (4) |
+| Fretboard | Find the note (6) · Build it (6) |
+| Scales & arpeggios | Scale shapes (6) · Arpeggios (6) |
+| Chords | Chord changes (6) |
+| Rhythm & picking | Strumming (6) · Keep the time (6) |
+| Ears | Hear the degree (5) · Hear an interval (5) · Hear the chords (5) · Hear the rhythm (6) · Play it back (5) |
+| Improvise | Land on the chord (4) · Call and answer (4) |
+
+Planned in the design doc and not built yet: Triads (Chords), Clean picking (Rhythm & picking), Scale shapes' Play
+along level, Strumming's Accents and Keep the time's The band changes.
+
+**The find field** ("What do you want to work on?") folds the rows to those whose title, section, purpose, levels or
+`kw` hold every word typed (small words dropped; a trailing s forgiven). `kw` carries a teacher's names for the skill and
+the words a player uses for the problem ("I rush", "I can't tell major from minor"). On a phone the rows show the
+title and the status line; the purpose is on the exercise's page.
 
 The registry is `PX3` in `blocks/16-module.js` (ids, titles, icons, the reading each exercise pairs with, what to
 See and Jam, the level names). What each level asks and which engine draws it is `LV` in `practice.js` (its own source).
@@ -161,6 +177,41 @@ See and Jam, the level names). What each level asks and which engine draws it is
    `tests/practice_home.py` fails if any shipped file still has one.
 8. **Every reading that has an exercise hands off to it** at the level that fits (`PX3_READ`, `IVHost.practiceFor`),
    named with the level: "Practice · Strumming · Sixteenths".
+9. **Levels take help away; settings choose the material** (practice next v1). New exercises climb hear it → with the
+   route → landmarks → from memory → somewhere new, and what is played (chord, pair, tempo) is a setting, remembered and
+   carried in the address so a Stand pin opens it exactly. Contrast pairs (Gmaj7 and G7) teach more than a menu.
+10. **A miss is answered with sound** (practice next v1). In Hear an interval, Hear the chords and Hear the degree a
+   wrong answer offers *Yours* and *The answer*, played from the same note, and *Play it*: the neck shows the start and
+   the player finds the deciding note (tap, or play with Listen). *Choose your own set* (`only=`; for degrees, semitones
+   above the tonic) runs eight rounds from the answers you mix up, on the first level of that kind; a summary where the
+   same two were confused twice offers *Practise this pair*. A round of your own set is kept beside the ladder
+   (`mem.custom`), never on it.
+
+### Arpeggios (practice next v1, 6 Dec 2026)
+
+One chord in one position, up and back so every bar starts on its root: R 3 5 7 | 8 7 5 3 (triads climb to the tenth:
+R 3 5 8 | 10 8 5 3). It opens on Gmaj7 against G7, which differ by one note (F♯ or F), at 60 bpm in quarters.
+
+| Level | Shown | Graded by |
+| --- | --- | --- |
+| 1 Hear it | Everything; two passes played, two to play along with | Nothing (recorded when it ends) |
+| 2 With the route | Everything; the due note ringed on its beat; one pass played, four yours | Listen: pitch in order, a stray note spoils its pass. Without: the player says (all clean, a slip or two, fell apart) |
+| 3 Landmarks | Roots; after you name it, the deciding note | The note you name before each pass (and the pass, with Listen) |
+| 4 From memory | The top note; each pass comes down first; the chord changes between passes | Listen, or taps in order on the neck |
+| 5 By ear | Roots; the chord sounds unnamed | Listen: the deciding note you play. Without: two keys, and a miss plays yours and the answer |
+| 6 Carry it | The root; the pair in the A-shape position, then a fourth higher | Listen, or taps in order |
+
+- **The route is computed, never written down** (`route` in practice.js `Arp`): one note a pitch from root to octave,
+  strings never going back down, the hand inside four frets (five if it must), nearest the root; open strings only when
+  the root is at fret 2 or below. It reads the tuning model (`at`, `lo`, `byPitch`), so Drop D finds its G at fret 5
+  and a capo keeps every note above it. A re-entrant neck (ukulele, banjo) is told "not yet" rather than shown a route.
+- **Settings** (Change): root, chord (major, minor, maj7, 7, m7), the pair (a chord a note away), quarters or eighths,
+  note names, degrees or fingers. Kept in `interval.practice.v3` `arp` and in the address (`chord=`, `pair=`, `bpm=`).
+- **Taps count only where tapping is an answer**: from memory and somewhere new. Where the route is shown, tapping it
+  tests nothing (the rule of practice fixes v1), so without a microphone the player judges.
+- **Sound**: one `playScore` per run of passes on the shared clock: a bar of count-in with the chord on its first beat,
+  clicks, the model's notes on their strings where the level plays them, and the chord again as the loop lands. A note
+  heard outside an octave of the route (the click, a ringing string) is ignored.
 
 ### What went, and where it went
 
@@ -174,6 +225,7 @@ See and Jam, the level names). What each level asks and which engine draws it is
 | Chord changes (Prepare, Strum along, One minute) | Chord changes, levels 2, 4 and 3; level 1 is new (Grip check) |
 | Shape memory (Connected practice card) | Shape memory, level 1 |
 | Connected practice | Guided paths |
+| From memory (a lit phrase played back) | Retired by practice next v1 (6 Dec 2026): its recall is Scale shapes level 2 and Arpeggios level 4, on music you'll use; `#/practice/from-memory` lands on Scale shapes level 2 |
 | Tapping a rhythm where the notes are drawn, tapping note orders the neck already shows | Retired: what they measured is now heard or played (Hear the rhythm, Strumming, Keep the time) or recalled with nothing shown (From memory, Play it back) |
 
 ### Why (research, in the proposal)
@@ -190,6 +242,9 @@ See and Jam, the level names). What each level asks and which engine draws it is
 
 ### Tests
 
+`tests/practice_next.py` (practice next v1): the six sections, the find field, From memory's address, Arpeggios'
+routes against the design doc's tables, Drop D, a capo and a ukulele, the address keeping chord, pair and tempo, every
+level run with taps and with a (fake) microphone, Hear both, Play it and Practise this pair.
 `tests/practice_home.py`: part one, the menu is whole however the late scripts arrive; part two, every level of every
 exercise opens with its ladder, line and stage, the ladder moves the address in place, old addresses land, Today, a
 recorded round and the next-level offer, Keep the time grading, the Library handoff, no old address shipped. `tests/practice_chords.py`

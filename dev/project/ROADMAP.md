@@ -239,6 +239,10 @@ metronome icon (M below) and A4's small fixes ride alongside.
 | 11 | **Folio default, R2–R6** | Realism on his picks; the default when his phone and eye pass it | 3 | open |
 | 12 | **C5–C11, Phases 4 to 6** | Teaching, access, listening, verdicts | as listed | open |
 
+Run ahead of this order at Chris's word (6 Dec): **practice next v1**, the Practice menu in six sections, Arpeggios and
+Hear both (`2026-12-06.practice-1`, ADR-071, `handoffs/practice-next.md`). Its next steps (Triads, Clean picking, Scale
+shapes' Play along, two rhythm levels) are teaching work and wait for a slot after C1 unless he asks again.
+
 Absorbed rather than repeated: Phase 3's remaining sound steps (riffs for strummed parts, the low register, the lead,
 the ukulele) become shared causes fixed inside the library batches that expose them, each still with its before and
 after clip; the rhythm engine's phases 4 to 7 (strum creator, feel depth, feedback) are used and finished by the batches

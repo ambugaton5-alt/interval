@@ -4209,9 +4209,9 @@ Knowing two fragments separately doesn't mean you can get from one to the other.
 
 [How to practice a song in sections](#/library/HLS-PRACTICE) works through one join in *Amazing Grace*, from finding it to the next-day test.
 
-**From memory** trains the same thing on the neck: a short phrase lights up, then you play it back with nothing shown. Retrieval, not rereading.
+**Scale shapes** trains the same thing on the neck: a position you've played, rebuilt with only its first note shown. Retrieval, not rereading. **Arpeggios** does it with a chord, one note at a time.
 
-[[tool practice ex=from-memory level=1]]
+[[tool practice ex=shapes level=2]]
 
 ## Repetition needs something to notice  {#repetition-needs-something-to-notice}
 
