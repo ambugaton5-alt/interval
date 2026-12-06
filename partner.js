@@ -1581,8 +1581,27 @@
      *  opts: { per, inst, set: { dynamics, feel, swing }, tempo, swingInfo: { off8, off16, unit }, rng, pink, intensity, startBeat, chart }
      * Adds: vel, dt (seconds offset), len (beats of sound), orn {...}, warpB (beat position after swing).
      */
+    // ---------------------------------------------------------------- idiom (brain plan step 2)
+    // A style is a language (notes, rhythm, phrases, feel); an instrument has an idiom (how its body articulates,
+    // ornaments and breathes). Until now each style carried its guitarist's habits (bends, slides, hammer-ons, its
+    // own legato and vibrato), whatever instrument played it. Every idiom the performance layer reads comes through
+    // here. weight 0 is the style's own habits, exactly as before; weight 1 the instrument's own idiom, measured from
+    // real players where the instrument has data (IDIOMS); between, a blend. Nothing calls it with a weight yet.
+    // Measured (dev/tools/critic/idiom.py.txt, research/critic-v0.md): 271 saxophone solos of the Weimar Jazz
+    // Database (ODbL; via jazzodata, MIT), phrase by phrase.
+    const IDIOMS = {
+      wind: { legato: 0.84, stacc: 0.08, phraseSec: 2.25, breathSec: 0.6, center: 64.5, range: 12 }, // medians: articulation, a phrase and a breath (s), register (MIDI), range per phrase
+    };
+    function idiomFor(per, inst, weight = 0) {
+      const own = { orn: per.orn, legato: per.legato, stacc: per.stacc, vib: per.vib };
+      const I = weight > 0 && inst && IDIOMS[inst.fam];
+      if (!I) return own;
+      return { ...own, legato: lerp(per.legato, I.legato, weight), stacc: lerp(per.stacc || 0, I.stacc, weight), breath: I };
+    }
+
     function perform(notes, opts) {
       const { per, inst, set, tempo, swingInfo, rng, pink, intensity = 0.5, chart, startBeat } = opts;
+      const idm = idiomFor(per, inst, opts.idiom || 0); // brain step 2: a style's language and an instrument's idiom, apart
       const spb = 60 / tempo;
       if (!notes.length) return notes;
       const dynAmt = set.dynamics === 'even' ? 0.35 : set.dynamics === 'expressive' ? 1.35 : 0.85;
@@ -1626,7 +1645,7 @@
         n.vel = clamp(v, 0.12, 1);
         // ---- how long (beats of sound)
         const gap = next ? next.b - n.b : n.d;
-        const art = n.final ? 1 : per.stacc && rng.chance(per.stacc) ? 0.45 : per.legato;
+        const art = n.final ? 1 : idm.stacc && rng.chance(idm.stacc) ? 0.45 : idm.legato;
         n.len = Math.max(0.08, Math.min(n.d, gap) * art);
         if (n.final) n.len = n.d * (inst.sustain === 'hold' ? 0.96 : 1.08);
         if (n.short) n.len = Math.min(n.len, 0.32);
@@ -1635,7 +1654,7 @@
         const secs = n.len * spb;
         const ap = (m) => mod(m - chart.tonicPc, 12);
         const ch = chart.at(startBeat + (n.ant != null ? n.ant : n.b));
-        if (inst.bend && per.orn.bend && bends < g.bendMax && n.d >= 0.7 && (n.target || n.final) && rng.chance(per.orn.bend * (n.final ? 1.4 : 1))) {
+        if (inst.bend && idm.orn.bend && bends < g.bendMax && n.d >= 0.7 && (n.target || n.final) && rng.chance(idm.orn.bend * (n.final ? 1.4 : 1))) {
           // bend up into the note from a pool note a whole or half step below (blue third curls up a half step)
           const pc = ap(n.midi);
           const fromHalf = per.id === 'blues' && ch.third === pc && !chart.minorKey;
@@ -1643,22 +1662,22 @@
           const amt = fromHalf ? 1 : fromWhole ? 2 : chart.keySet.has(ap(n.midi - 1)) ? 1 : 0;
           if (amt) { bends++; o.bendFrom = -amt; o.bendTime = clamp(spb * 0.22, 0.07, 0.2); if (rng.chance(per.id === 'rock' || per.id === 'country' ? 0.25 : 0.12) && n.final === false) o.release = true; }
         }
-        if (!o.bendFrom && inst.slide && per.orn.slide && slides < g.slideMax && (i === 0 || (prev && n.b - (prev.b + prev.d) > 0.4)) && rng.chance(per.orn.slide)) { slides++; o.slideFrom = rng.chance(0.75) ? -rng.int(1, 2) : 1; o.slideTime = clamp(spb * 0.12, 0.04, 0.09); }
-        if (inst.hammer && per.orn.hammer && prev && !o.bendFrom && !o.slideFrom && n.d <= 0.5 && prev.d <= 0.5 && Math.abs(n.midi - prev.midi) <= 3 && n.midi !== prev.midi && n.b - prev.b <= 0.51 && rng.chance(per.orn.hammer)) o.legato = true;
-        if (inst.vib && per.orn.vib && secs > 0.42 && (n.final || n.d >= g.vibMinBeats) && rng.chance(per.orn.vib)) o.vib = { rate: per.vib[0] * rng.range(0.94, 1.06), depth: per.vib[1] * inst.vib * (set.dynamics === 'even' ? 0.7 : 1), delay: clamp(secs * 0.3, 0.12, 0.35) };
-        if (!inst.bend && g.keysGrace && per.orn.bend && per.orn.grace && n.d >= 0.5 && (n.target || n.final) && rng.chance(per.orn.grace)) {
+        if (!o.bendFrom && inst.slide && idm.orn.slide && slides < g.slideMax && (i === 0 || (prev && n.b - (prev.b + prev.d) > 0.4)) && rng.chance(idm.orn.slide)) { slides++; o.slideFrom = rng.chance(0.75) ? -rng.int(1, 2) : 1; o.slideTime = clamp(spb * 0.12, 0.04, 0.09); }
+        if (inst.hammer && idm.orn.hammer && prev && !o.bendFrom && !o.slideFrom && n.d <= 0.5 && prev.d <= 0.5 && Math.abs(n.midi - prev.midi) <= 3 && n.midi !== prev.midi && n.b - prev.b <= 0.51 && rng.chance(idm.orn.hammer)) o.legato = true;
+        if (inst.vib && idm.orn.vib && secs > 0.42 && (n.final || n.d >= g.vibMinBeats) && rng.chance(idm.orn.vib)) o.vib = { rate: idm.vib[0] * rng.range(0.94, 1.06), depth: idm.vib[1] * inst.vib * (set.dynamics === 'even' ? 0.7 : 1), delay: clamp(secs * 0.3, 0.12, 0.35) };
+        if (!inst.bend && g.keysGrace && idm.orn.bend && idm.orn.grace && n.d >= 0.5 && (n.target || n.final) && rng.chance(idm.orn.grace)) {
           // keys can't bend: crush a grace note from a half step below instead (the blues "crushed" third)
           const g = ch.third === ap(n.midi) && (per.id === 'blues' || per.id === 'soul' || per.id === 'country') ? n.midi - 1 : chart.keySet.has(ap(n.midi - 2)) ? n.midi - 2 : n.midi - 1;
           o.grace = { midi: g, ahead: clamp(spb * 0.08, 0.025, 0.06) };
         }
-        if (per.orn.cut && n.d >= 0.66 && rng.chance(per.orn.cut)) {
+        if (idm.orn.cut && n.d >= 0.66 && rng.chance(idm.orn.cut)) {
           const up = [1, 2, 3].map((s) => n.midi + s).find((m) => chart.keySet.has(ap(m)));
           if (up) o.grace = { midi: up, ahead: 0.03, cut: true };
         }
-        if (per.orn.mordent && n.d >= 0.75 && n.target && !o.grace && rng.chance(per.orn.mordent)) o.mordent = chart.keySet.has(ap(n.midi + 2)) ? n.midi + 2 : n.midi + 1;
-        if (per.orn.ghost && !n.strong && !n.final && n.d <= 0.5 && !(Math.abs(frac - 0.5) < 1e-6) && rng.chance(per.orn.ghost)) { o.ghost = true; n.vel *= 0.55; n.len = Math.min(n.len, 0.3); }
-        if (per.orn.fall && n.final && opts.role !== 'ask' && (inst.bend || inst.glide || inst.fam === 'guitar') && rng.chance(per.orn.fall)) o.fall = rng.int(3, 5);
-        if (per.orn.trill && i === notes.length - 2 && n.d >= 0.9 && rng.chance(per.orn.trill)) o.trill = chart.keySet.has(ap(n.midi + 2)) ? n.midi + 2 : n.midi + 1;
+        if (idm.orn.mordent && n.d >= 0.75 && n.target && !o.grace && rng.chance(idm.orn.mordent)) o.mordent = chart.keySet.has(ap(n.midi + 2)) ? n.midi + 2 : n.midi + 1;
+        if (idm.orn.ghost && !n.strong && !n.final && n.d <= 0.5 && !(Math.abs(frac - 0.5) < 1e-6) && rng.chance(idm.orn.ghost)) { o.ghost = true; n.vel *= 0.55; n.len = Math.min(n.len, 0.3); }
+        if (idm.orn.fall && n.final && opts.role !== 'ask' && (inst.bend || inst.glide || inst.fam === 'guitar') && rng.chance(idm.orn.fall)) o.fall = rng.int(3, 5);
+        if (idm.orn.trill && i === notes.length - 2 && n.d >= 0.9 && rng.chance(idm.orn.trill)) o.trill = chart.keySet.has(ap(n.midi + 2)) ? n.midi + 2 : n.midi + 1;
         // partner v2: a lick brings its own articulation (the bend, the hammer, the ghost note are part of the lick),
         // played the way this instrument can: keys crush a grace note where a guitar bends
         if (n.lexOrn) {
@@ -1672,7 +1691,7 @@
           }
           if (a.legato && inst.hammer && prev && n.b - prev.b <= 0.55) x.legato = true;
           if (a.slide && inst.slide) { x.slideFrom = -rng.int(1, 2); x.slideTime = clamp(spb * 0.12, 0.04, 0.09); }
-          if (a.vib && inst.vib && secs > 0.25) x.vib = { rate: per.vib[0] * rng.range(0.94, 1.06), depth: Math.max(18, per.vib[1]) * inst.vib * (set.dynamics === 'even' ? 0.7 : 1), delay: clamp(secs * 0.25, 0.08, 0.3) };
+          if (a.vib && inst.vib && secs > 0.25) x.vib = { rate: idm.vib[0] * rng.range(0.94, 1.06), depth: Math.max(18, idm.vib[1]) * inst.vib * (set.dynamics === 'even' ? 0.7 : 1), delay: clamp(secs * 0.25, 0.08, 0.3) };
           if (a.ghost) { x.ghost = true; n.vel *= 0.55; n.len = Math.min(n.len, 0.3); }
           if (a.fall && (inst.bend || inst.glide || inst.fam === 'guitar')) x.fall = 3;
           Object.keys(o).forEach((k) => delete o[k]); Object.assign(o, x);

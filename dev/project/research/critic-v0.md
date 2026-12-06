@@ -28,3 +28,23 @@ songwriter against folk); dev = (partner - real) / the real players' spread:
 phrase-length gap is its role (a continuous solo over a band is a different job, and the brain plan's step 2
 separates it). GuitarSet's note ends come from its annotation and may run short, which flatters the legato gap.
 No free reference yet for metal, blues, country or sax; the Weimar Jazz Database (jazz, many horn solos) is next.
+
+## Sax: the partner against 271 real saxophonists (5 Dec)
+
+`wjd_solos.py.txt` takes the Weimar Jazz Database's saxophone solos (80 alto, 157 tenor, 23 soprano, 11 baritone;
+bebop to fusion) with each note's loudness; `idiom.py.txt` measures horn idiom phrase by phrase (8,012 real phrases)
+against the partner played on its alto sax in four styles. Medians; in brackets, real players' spreads away:
+
+| Measure | Real saxophonists | Partner (jazz / metal / rock / blues on sax) |
+|---|---|---|
+| Phrase length | 2.25 s | 2.0-2.5 s (fine) |
+| Breath between phrases | 0.6 s | 1.0-2.0 s (+0.6 to +2.2: trading turns, not a solo) |
+| On the beat | 23% | 40-57% (+1.2 to +2.4) |
+| Off the 8th grid (runs, triplets) | 44% | 0-25% (-0.9 to -2.2) |
+| Articulation (length over spacing) | 0.84 | 1.0-1.07 (+2 to +2.9: no tonguing) |
+| Chromatic | 25% | 0% except blues (-1.3) |
+| Register, range per phrase | MIDI 64.5, 12 semitones | 67-68, 7-10 |
+| Louder when higher (correlation) | 0.33 | 0.23-0.58 (fine) |
+
+The partner on sax is a guitarist's phrasing on a horn, which is the failure Chris named. The measured body habits
+(articulation, phrase and breath in seconds, register) are now in `IDIOMS.wind` in `partner.js`, unused until step 4.

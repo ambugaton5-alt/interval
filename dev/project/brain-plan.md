@@ -97,7 +97,9 @@ fresh dice per note (ADR-047).
    all legato, without sixteenths or triplets.
 2. **Language and idiom apart.** Split each persona into a language and an instrument idiom, behaviour unchanged
    (the arranger's and planner's outputs identical for every existing setting). Idioms first for sax, lead guitar,
-   keys, bass.
+   keys, bass. **Seam done 5 Dec**: every idiom the performance layer reads goes through `idiomFor(style,
+   instrument, weight)`; weight 0 is identical (fingerprint of 125,751 notes, every style on every instrument,
+   unchanged: `critic/fingerprint.js.txt`). `IDIOMS.wind` holds the sax's measured habits. Sources: `research/brain-sources.md`.
 3. **Expert per genre.** Calibrate each language to its references with the critic. Gate: a clip per genre, Chris.
 4. **Expression per instrument.** Sax breath and articulation, the lead picking hand, the high-gain hand, layers.
    Gate: clips.

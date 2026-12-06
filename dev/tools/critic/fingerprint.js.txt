@@ -1,0 +1,14 @@
+// Everything the partner plays, every style on every instrument, hashed: a refactor that should change nothing
+// must leave this identical.   node fingerprint.js.txt <partner.js>
+const path = process.argv[2];
+require(path);
+const crypto = require('crypto');
+const { Brain } = globalThis.IVPartner;
+const charts = [{ tokens: ['ii7', 'V7', 'Imaj7', 'VI7'], mode: 'major', tonicPc: 7 }, { tokens: ['i7', 'iv7', 'v7', 'i7'], mode: 'minor', tonicPc: 4 }, { tokens: ['I7', 'IV7', 'I7', 'V7'], mode: 'major', tonicPc: 9 }];
+const h = crypto.createHash('sha256'); let notes = 0;
+for (const pid of Object.keys(Brain.PERSONAS)) for (const iid of Object.keys(Brain.INSTRUMENTS)) for (let ci = 0; ci < charts.length; ci++) for (const cx of [1, 3, 5]) for (const seed of [3, 11]) {
+  const chart = Brain.buildChart(charts[ci]);
+  const P = Brain.Partner({ chart, per: Brain.PERSONAS[pid], inst: Brain.INSTRUMENTS[iid], set: { complexity: cx, busy: 3, register: 'mid', dynamics: 'natural', feel: 'natural', swing: 'match' }, roles: 'trade', turnBars: 2, tempo: 120, bandStyle: ci === 0 ? { swing: 1, swingUnit: 8 } : {}, seed: seed * 7 + cx });
+  for (let t = 0; t < 4; t++) { const r = P.plan({ start: t * 8, beats: 8, idx: t, owner: 'partner' }, null); notes += r.notes.length; h.update(JSON.stringify(r.notes)); }
+}
+console.log(h.digest('hex').slice(0, 24), notes, 'notes');

@@ -1,5 +1,5 @@
 // The partner's playing as note lists in beats, performed (swing warp and feel included):
-//   node partner_solos.js.txt <partner.js> <out.json> [persona,...]
+//   node partner_solos.js.txt <partner.js> <out.json> [persona,...] [instrument: play every persona on it]
 const path = process.argv[2];
 require(path);
 const fs = require('fs');
@@ -32,7 +32,7 @@ const PLAN = {
 const pers = (process.argv[4] || Object.keys(PLAN).join(',')).split(',');
 const out = [];
 for (const pid of pers) {
-  const per = Brain.PERSONAS[pid], inst = Brain.INSTRUMENTS[per.inst], pl = PLAN[pid];
+  const per = Brain.PERSONAS[pid], instId = process.argv[5] || per.inst, inst = Brain.INSTRUMENTS[instId], pl = PLAN[pid];
   for (const cid of pl.charts) for (const tempo of pl.tempi) for (const cx of [2, 4]) for (let seed = 1; seed <= 4; seed++) {
     const c = CH[cid], chart = Brain.buildChart(c);
     const P = Brain.Partner({ chart, per, inst, set: { complexity: cx, busy: 3, register: 'mid', dynamics: 'natural', feel: 'natural', swing: 'match' }, roles: 'trade', turnBars: 2, tempo, bandStyle: pl.band, seed: seed * 31 + cx });
@@ -43,7 +43,7 @@ for (const pid of pers) {
       for (const n of r.notes) notes.push([turn.start + (n.warpB != null ? n.warpB : n.b) + (n.dt || 0) * tempo / 60, n.d, n.midi, n.vel != null ? n.vel : null]);
     }
     notes.sort((a, b) => a[0] - b[0]);
-    out.push({ id: `${pid}-${cid}-${tempo}-${cx}-${seed}`, style: pid, tempo, tonic: c.tonicPc, mode: c.mode, complexity: cx, inst: per.inst, notes });
+    out.push({ id: `${pid}-${cid}-${tempo}-${cx}-${seed}`, style: pid, tempo, tonic: c.tonicPc, mode: c.mode, complexity: cx, inst: instId, notes });
   }
 }
 fs.writeFileSync(process.argv[3], JSON.stringify(out));

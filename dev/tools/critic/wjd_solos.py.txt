@@ -1,0 +1,29 @@
+"""The Weimar Jazz Database's solos (ODbL; read from klausfrieler/jazzodata, MIT, by its authors) as note lists in
+beats, with each note's loudness: the critic's reference for horn players.
+    python3 -I wjd_solos.py.txt <jazzodata/data> <out.json> [instruments, default as,ts,ss,bs]"""
+import sys, json, warnings
+import numpy as np
+warnings.filterwarnings('ignore')
+import rdata
+D = sys.argv[1]
+def load(n): return list(rdata.read_rda('%s/%s.rda' % (D, n)).values())[0]
+tr, tone, meta, beats = load('wjd_transforms'), load('wjd_tone'), load('wjd_meta'), load('wjd_annotated_beat_tracks')
+want = set((sys.argv[3] if len(sys.argv) > 3 else 'as,ts,ss,bs').split(','))
+PC = {'C': 0, 'C#': 1, 'Db': 1, 'D': 2, 'D#': 3, 'Eb': 3, 'E': 4, 'F': 5, 'F#': 6, 'Gb': 6, 'G': 7, 'G#': 8, 'Ab': 8, 'A': 9, 'A#': 10, 'Bb': 10, 'B': 11, 'Cb': 11}
+tr = tr.assign(loud=tone['loudness_med'].values)
+out = []
+for _, m in meta.iterrows():
+    if str(m['instrument']) not in want: continue
+    t = tr[tr['id'] == m['id']]; b = beats[beats['id'] == m['id']]
+    if len(t) < 20 or len(b) < 8: continue
+    bt = b['onset'].values.astype(float); idx = np.arange(len(bt)); per = np.median(np.diff(bt))
+    def tb(x): return float(np.interp(x, bt, idx, left=(x - bt[0]) / per, right=idx[-1] + (x - bt[-1]) / per))
+    on = t['onset'].values.astype(float); pit = t['pitch_raw'].values.astype(int); art = t['articulation_raw'].values.astype(float)
+    ioi = np.append(np.diff(on), per)
+    dur = np.clip(art, 0.05, 1.5) * ioi                      # articulation: duration over the inter-onset time
+    ns = [[tb(o), tb(o + d) - tb(o), int(p), float(l) if l == l else None] for o, d, p, l in zip(on, dur, pit, t['loud'].values)]
+    key = str(m['key']); tonic = key.split('-')[0]; mode = 'minor' if '-min' in key else 'major'
+    out.append({'id': str(m['id']), 'player': str(m['performer']), 'style': 'jazz', 'substyle': str(m['style']), 'inst': str(m['instrument']),
+                'tempo': float(m['avgtempo']), 'tonic': PC.get(tonic, 0), 'mode': mode, 'feel': str(m['rhythmfeel']), 'notes': ns, 'secPerBeat': float(per)})
+json.dump(out, open(sys.argv[2], 'w'))
+print(len(out), 'solos;', {k: sum(1 for o in out if o['inst'] == k) for k in sorted(want)}, '; styles', sorted({o['substyle'] for o in out}))
