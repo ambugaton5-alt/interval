@@ -204,3 +204,6 @@ The player's own tracks are kept (an untouched preset is swapped in place; an ed
 reading says "hear this style". `#/jam/lib:<id>?key=…&from=library` is the other form: it brings only the chords to
 the band the player already has, with an Undo. A reading's footer and tables choose one or the other by what they
 promise; the in-lesson `[[tool play ...]]` plays the progression's own band in place either way.
+
+**Planned (stand home v2, 5 Dec 2026):** with the Stand as home, the bar's order becomes Fretboard · Library · Stand ·
+Practice · Jam, the Stand in the middle slot, and the selected place becomes a paper tab. STAND.md, "The bar".

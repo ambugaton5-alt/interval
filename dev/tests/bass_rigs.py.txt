@@ -1,0 +1,94 @@
+"""bass rigs v1 (5 Dec 2026): every style's bass guitar plays through its own rig, as loud as before less the 2 dB
+Chris asked for, and each rig moves the tone the way its genre's producers do (Node, no browser).
+
+    python3 -I bass_rigs.py <tests dir> <app dir>
+
+  the map       every style whose bass is a bass guitar (finger, pick, upright, a sample pack) gets a rig from
+                bassrigs.json, every rig named exists; a synth bass, a song that says 'none' and a band whose
+                bassrigs.json has not arrived get none (the one chain every style shared before)
+  the data      each rig's EQ within +-6 dB and no boost above 5 kHz, drive at most 20, the file under 8 KB
+  the level     for one style of each rig, the bass alone through its rig is 2 dB under the old chain (BS.1770, +-0.6)
+  the tone      the moves the rigs were fitted to hold: metal's mud down and its clank up and its bottom steadier,
+                funk's snap up, reggae's attack down, Motown's top down, the upright's balance within 1.5 dB of before
+  safe          no NaN, no DC, peaks under full scale on every render
+Nothing here listens: the figures say the balance moved the way it was meant to, not that it sounds good."""
+import json, os, subprocess, sys, tempfile, wave
+import numpy as np
+app = sys.argv[2]
+if not all(os.path.isfile(f'{app}/inst/{f}') for f in ('bass-hd-0.mp3', 'pick-hd-0.mp3', 'upright-hd-0.mp3')):
+    print('bass_rigs: SKIP (this checkout holds no bass recordings)'); sys.exit(0)
+fails = 0
+def check(msg, ok, got=None):
+    global fails
+    print(('  ok   ' if ok else '  FAIL ') + msg + ('' if ok else '  got ' + str(got)[:600])); fails += 0 if ok else 1
+tmp = tempfile.mkdtemp(prefix='ivbass-')
+subprocess.run([sys.executable, '-I', f'{app}/dev/tools/bass/prep.py.txt', app, tmp], check=True, capture_output=True)
+render = os.path.join(tmp, 'render.mjs'); subprocess.run(['cp', f'{app}/dev/tools/bass/render.mjs.txt', render], check=True)
+ns = {}; exec(open(f'{app}/dev/tools/bass/feat.py.txt').read().split('rows = [feats')[0], ns); feats = ns['feats']
+J = json.load(open(f'{app}/bassrigs.json'))
+
+# ---- the map (the band's own code, in Node)
+MAP = r"""
+const fs = require('fs'), path = require('path'), [APP] = process.argv.slice(2);
+const g = globalThis; g.window = g; g.location = { hash: '' }; g.localStorage = { getItem: () => null, setItem() {} };
+g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} }, baseURI: 'http://x/' };
+g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} }); g.setTimeout = () => 0;
+(0, eval)(fs.readFileSync(path.join(APP, 'dev/src/page/blocks/09-iv-band.js'), 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;'));
+const M = g.__MODS, ST = M.styles.STYLES, S = M.songs, cfg = (s) => M.transport.configMessage(s).bassRig;
+const mk = (id) => S.normalizeSong({ title: 'x', tonic: 'C', mode: 'major', style: id, meter: (ST[id].meters || ['4/4'])[0], sections: [S.section('A', { bars: S.rn('I IV V I') }, 4, 3)] });
+const before = Object.keys(ST).map((id) => cfg(mk(id))).filter(Boolean).length;
+M.styles.bassRigs(JSON.parse(fs.readFileSync(path.join(APP, 'bassrigs.json'), 'utf8')));
+const out = {};
+for (const id of Object.keys(ST)) { const s = mk(id), r = cfg(s); out[id] = { voice: s.band.bass.voice, rig: r ? r.id : null, trim: r ? r.trim : null }; }
+const none = mk('metal'); none.band.bass.rig = 'none';
+const pack = mk('house'); pack.band.bass.pack = 'x';
+console.log(JSON.stringify({ before, out, none: cfg(none), pack: (cfg(pack) || {}).id || null }));
+"""
+open(os.path.join(tmp, 'map.js'), 'w').write(MAP)
+mp = json.loads(subprocess.run(['node', os.path.join(tmp, 'map.js'), app], capture_output=True, text=True, check=True).stdout)
+guitar = {k: v for k, v in mp['out'].items() if v['voice'] in ('finger', 'pick', 'upright')}
+synth = {k: v for k, v in mp['out'].items() if v['voice'] not in ('finger', 'pick', 'upright')}
+check(f'the map: all {len(guitar)} styles with a bass guitar get a rig, each named in bassrigs.json', all(v['rig'] in J['rigs'] for v in guitar.values()) and len(guitar) > 30, {k: v for k, v in guitar.items() if v['rig'] not in J['rigs']})
+check(f'the map: the {len(synth)} synth-bass styles get none; so do a song that says \'none\' and a band before bassrigs.json arrives', all(v['rig'] is None for v in synth.values()) and mp['none'] is None and mp['before'] == 0, [mp['none'], mp['before']])
+check('the map: a sample pack on the bass gets the style\'s rig (the house style\'s: the default)', mp['pack'] == J['for']['*'], mp['pack'])
+check('the map: every style bassrigs.json names exists, and every rig it maps to', all(k == '*' or k in mp['out'] for k in J['for']) and all(r in J['rigs'] for r in J['for'].values()), [k for k in J['for'] if k != '*' and k not in mp['out']])
+
+# ---- the data
+bad = []
+for k, R in J['rigs'].items():
+    for e in R.get('eq', []) + R.get('high', {}).get('pre', []):
+        if abs(e[3]) > 6 or (e[3] > 0 and e[1] > 5000 and e[0] == 'peak'): bad.append((k, e))
+    if R.get('high', {}).get('drive', 0) > 20: bad.append((k, 'drive'))
+check(f'the data: every EQ band within +-6 dB, no peak boosted above 5 kHz, drive at most 20; bassrigs.json under 8 KB ({os.path.getsize(f"{app}/bassrigs.json")} bytes)', not bad and os.path.getsize(f'{app}/bassrigs.json') < 8000 and J['mix'] == -2, bad)
+
+# ---- level, tone, safety: one style a rig
+ONE = {}
+for st, r in J['for'].items():
+    if st != '*' and r not in ONE.values() and st in guitar: ONE[st] = r
+f = {}
+for st, r in ONE.items():
+    for which in ('old', r):
+        w = os.path.join(tmp, f'{st}-{which}.wav')
+        subprocess.run(['node', render, tmp, app, st, which, w, 'bass', '8'], capture_output=True, check=True)
+        f[(st, which)] = feats(w)
+        x = np.frombuffer(wave.open(w).readframes(10 ** 9), np.int16).astype(float) / 32768
+        f[(st, which)]['pk'] = float(np.max(np.abs(x))); f[(st, which)]['dc'] = float(abs(np.mean(x))); f[(st, which)]['nan'] = bool(np.isnan(x).any())
+lv = {st: round(f[(st, r)]['lufs'] - f[(st, 'old')]['lufs'], 2) for st, r in ONE.items()}
+check(f'the level: each rig\'s bass alone sits 2 dB under the old chain (+-0.6), {len(ONE)} rigs', all(abs(v + 2) <= 0.6 for v in lv.values()), lv)
+d = lambda st, b: f[(st, ONE[st])][b] - f[(st, 'old')][b]
+m = 'metal' if 'metal' in ONE else next(s for s, r in ONE.items() if r == 'modern')
+check('the tone: metal\'s mud is down, its clank up, its bottom steadier (the split rig\'s low band on its own compressor)', d(m, 'mud') < -1 and d(m, 'clank') > 1.5 and d(m, 'lowSwing') < -0.5, [d(m, 'mud'), d(m, 'clank'), d(m, 'lowSwing')])
+fs_ = next(s for s, r in ONE.items() if r == 'funk')
+check('the tone: funk\'s attack and snap are up, its box (320-640 Hz) down', d(fs_, 'snap') > 3 and d(fs_, 'attack') > 1.5 and d(fs_, 'box') < -1.5, [d(fs_, 'snap'), d(fs_, 'attack'), d(fs_, 'box')])
+rg = next(s for s, r in ONE.items() if r == 'reggae')
+check('the tone: reggae\'s attack is down and its bottom up (the roots tone: deep, dark)', d(rg, 'attack') < -3 and d(rg, 'bottom') > 1, [d(rg, 'attack'), d(rg, 'bottom')])
+mo = next(s for s, r in ONE.items() if r == 'motown')
+check('the tone: Motown\'s top is down (flatwounds, a foam mute), its weight held', d(mo, 'snap') < -1.5 and d(mo, 'weight') > -1, [d(mo, 'snap'), d(mo, 'weight')])
+jz = next(s for s, r in ONE.items() if r == 'jazz')
+jbad = {b: round(d(jz, b), 1) for b in ('bottom', 'weight', 'mud', 'box', 'attack', 'clank') if abs(d(jz, b)) > 1.5}
+check('the tone: the upright keeps its own balance (every audible band within 1.5 dB of before)', not jbad, jbad)
+unsafe = {k: (round(v['pk'], 3), round(v['dc'], 5)) for k, v in f.items() if v['nan'] or v['pk'] >= 0.99 or v['dc'] > 1e-3}
+check(f'safe: no NaN, no DC, no peak at full scale in {len(f)} renders', not unsafe, unsafe)
+
+print(f'BASS_RIGS FAIL ({fails})' if fails else 'BASS_RIGS PASS')
+sys.exit(1 if fails else 0)

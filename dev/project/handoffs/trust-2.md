@@ -1,14 +1,14 @@
-# Trust 2 handoff: Practice tells the truth (A1), and what comes next (A2, A3)
+# Trust 2 handoff: Practice tells the truth (A1), one chart (A2), and what comes next (A3)
 
-**Status: interim. A1 implemented, tested and merged to `main` as release `2026-12-05.trust-2` (section E has the
-deploy check). A2 and A3 not started.** Written 5 December 2026.
+**Status: interim. A1 released as `2026-12-05.trust-2`; A2 (one chart) released as `2026-12-06.chart-1`. A3
+(keep the work) is next.** Written 5 December 2026.
 
 ## A. Identity and exact state
 
 | | |
 |---|---|
 | Repository | `github.com/ambugaton5-alt/interval` (private) |
-| Branch | `trust-2`, rebased onto `main` at `4ee5e84` (release `2026-12-05.desk-2`). First commit: records only (the audit's findings, the plan, ADR-056). Second: A1. Third: polish (the reading's line follows the instrument, the test hook's note answers, the nearest-key test). Merged to `main` at Chris's word (5 Dec: "Polish any loose ends and merge"). |
+| Branches | A2: `chart-1`, from `main` at `00434c3`. A1: `trust-2`, rebased onto `main` at `4ee5e84` (release `2026-12-05.desk-2`). First commit: records only (the audit's findings, the plan, ADR-056). Second: A1. Third: polish (the reading's line follows the instrument, the test hook's note answers, the nearest-key test). Merged to `main` at Chris's word (5 Dec: "Polish any loose ends and merge"). |
 | Release label | `2026-12-05.trust-2` (written on the branch; `release.json` matches the built files) |
 | Production | `2026-12-05.trust-2` once deployed (section E) |
 | Build | esbuild 0.25.12; `page.py check` passes |
@@ -54,6 +54,8 @@ a "Written for" line on readings for another instrument, "opened" in the Library
 | CI's quick set (23 tests, now with `trust2`) plus `terms`, `library_tabs`, `stand`, `reading_chips`, `practice_home`, `reading_tools`, `desktop`, after the rebase onto `desk-2` and the polish | 30 of 30 pass (`budget_bytes` after the line moved to `lib2.js`) | Session |
 | `page.py check`, `facts.py check`, `release.py check` | Pass | Session |
 | Deploy | `main` at `d133200`; production's `/release.json?check=trust-2b` names `2026-12-05.trust-2` and its six hashes equal the repository's (5 Dec) | Session |
+| A2: `chart1` (new) | Fails on `trust-2` (the nine previews, Karsilama, the Jam-to-partner chart and metre, Stop before ready, the retry); passes on `chart-1` | Session |
+| A2: CI's quick set (24 with `chart1`) plus `band_polish`, `band_text`, `band_watch`, `stand`, `practice_home`, `desktop`, `library_tabs`, `reading_tools`, `terms` | 33 of 33 pass | Session |
 | A real banjo, a real uke, a screen reader, Chris's phone | **Not done** | — |
 
 ## F. Release and recovery
@@ -64,25 +66,28 @@ a "Written for" line on readings for another instrument, "opened" in the Library
 
 ## G. Open work
 
-Needs Chris: use it on the phone with a banjo or uke set (Find the note 1 and 2, Build 2); the decisions in the
-roadmap's A5.
+A2 is done (`CHANGELOG.md`, "Trust 2, A2"; ADR-068; `chart1`). Needs Chris: Seven-Eight Prog from Jam's preset menu,
+then Call and answer with "What Jam is playing", by ear (does the partner's phrasing sit in 2 + 2 + 3?); a banjo and a
+uke for A1; the decisions in the roadmap's A5.
 
 Does not need Chris, in order:
 
-1. **A2, one chart.** `preview` in `blocks/09-iv-band.js` passes `meter: null`; `SCALE_FROM_MODE.phrygianDominant` is
-   `'phrygian'`; `jamTune` in `partner.js` reads `interval.jam.v1`. Brief below.
-2. **A3, keep the work.** `practice.js` reads `interval.practice.v3` once at boot and writes the whole of it; `save`
-   swallows errors.
-3. A4's small items (F-050, F-052, F-054, F-068 focus, F-070).
+1. **A3, keep the work.** Brief below.
+2. A4's small items (F-050, F-052, F-054, F-068 focus, F-070).
+3. The export of a non-4/4 chart, which `chart1` does not drive.
 
-## H. Brief for A2
+## H. Brief for A3
 
-Expose the playing transport's resolved chart from `IntervalBand` (section, bars and their lengths, chords, exact
-mode, metre, grouping, tempo, current bar, where it came from) in the rhythm engine's score form (ADR-049). Write
-`chart1` first at the routed entries and see it fail: the nine non-4/4 previews (bar length from scheduled events),
-Seven-Eight Prog from Jam's preset menu then Practice › Call and answer › "What Jam is playing" (chords and pulses per
-bar), Karsilama's mode, Stop before ready, and a sample that fails once then loads. Then move each consumer onto the
-chart and delete what it read before (`jamTune`'s storage read first). Land the partner change before the ledger.
+`practice.js` reads `interval.practice.v3` once at boot (`mem`) and `save()` writes the whole of it, swallowing any
+error; a second tab's completion therefore erases the first's, and a tab left open across a restore writes its stale
+copy back. Write `keep1` first, on synthetic profiles only: two pages on one profile (Find the note 7/8 in one, Hear
+interval 6/8 in the other: both must remain); a restore of a backup with a stale tab open (the nine restored rounds
+must remain); a direct backup with only the legacy Modes key (the Modes setup must come across); a malformed Stand
+record (restore must refuse and say why, changing nothing); a refused write (quota) said in one line. Then: Practice's
+completions become appends with their own ids, re-read and merged before each write, through `IntervalStore`; other
+tabs follow the `storage` event; a restore bumps a generation that a stale tab must re-read before it writes; the
+backup runs the legacy Modes conversion; restore validates every known record first. Phase 1's transfer of Chris's
+real progress waits for this.
 
 ## I. Prompt to start the next session
 
@@ -95,8 +100,8 @@ dev/README.md first.
 Establish the state: has trust-2 been merged to main, has main moved. If trust-2 is unmerged and main has moved,
 rebase it, rebuild (page.py build; esbuild 0.25.12), rename the release if needed, run trust2 and CI's quick set.
 
-Then do A2 (handoffs/trust-2.md, section H) on its own branch: failing tests at the routed entries first, then one
-chart from the transport, then delete each consumer's old source. Then A3. Ask me only for the decisions in A5.
+Then do A3 (handoffs/trust-2.md, section H) on its own branch: failing tests first, then the fix at the store, then
+delete Practice's whole-record write. Ask me only for the decisions in A5.
 
 The rules in dev/README.md hold: branch, small reversible steps, edit sources not built files, never test storage
 against real saved data, do not weaken a check, never state a result you did not observe. I am usually on my phone.

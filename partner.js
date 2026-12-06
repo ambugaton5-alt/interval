@@ -3917,17 +3917,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
     };
     const nameOf = (p) => NAMES[p.id] || p.name;
     // Jam's own loops (by id), so "what Jam is playing" can come along
-    const JAM_FORMS = {
-      'IL-JAM-EM-01': ['Room to answer', 'minor', 'i bVI bIII bVII'], 'IL-JAM-G-01': ['Home and return', 'major', 'I IV V I'], 'IL-JAM-C-01': ['A small journey', 'major', 'I vi ii V'],
-      'IL-JAM-AM-01': ['Return to A', 'minor', 'i iv bVII i'], 'four-chord': ['Four-chord loop', 'major', 'I V vi IV'], 'minor-four': ['Minor four-chord loop', 'minor', 'i bVII bVI bVII'],
-      fifties: ['The 50s turnaround', 'major', 'I vi IV V'], 'twelve-bar': ['Twelve-bar', 'major', 'I I I I IV IV I I V IV I V'], 'another-direction': ['Four chords, another direction', 'major', 'vi IV I V'],
-      'iv-to-iv': ['Major IV to minor iv', 'major', 'I IV iv I'], 'raised-four': ['The raised-four lift', 'major', 'I II IV I'], country: ['Country turnaround', 'major', 'I IV I V'],
-      'folk-circle': ['Minor folk circle', 'minor', 'i bVII iv i'], reggae: ['Reggae four-chord loop', 'major', 'I IV I V'], ska: ['Ska turnaround', 'major', 'I vi IV V'],
-      andalusian: ['Andalusian descent', 'minor', 'i bVII bVI V'], thirds: ['Major chords a third apart', 'major', 'I III bVI I'], metal: ['Minor metal circuit', 'minor', 'i bVI bVII i'],
-      power: ['Four-chord power loop', 'major', 'I bVII IV I'], punk: ['Three-chord punk circuit', 'major', 'I IV V IV'], 'ii-v-i': ['ii–V–I', 'major', 'ii7 V7 Imaj7 Imaj7'],
-      'minor-ii-v-i': ['Minor ii–V–i', 'minor', 'iiø7 V7 i i'], secondary: ['A dominant that points', 'major', 'I VI7 ii7 V7'],
-    };
-    const SCALE_FROM_MODE = { major: 'major', minor: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', lydian: 'lydian', phrygian: 'phrygian', locrian: 'locrian', harmonicMinor: 'harmonicMinor', melodicMinor: 'melodicMinor', phrygianDominant: 'phrygian' };
+    const SCALE_FROM_MODE = { major: 'major', minor: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', lydian: 'lydian', phrygian: 'phrygian', locrian: 'locrian', harmonicMinor: 'harmonicMinor', melodicMinor: 'melodicMinor', phrygianDominant: 'phrygian' };   // the shell's scales (fe) have no Phrygian dominant; the band's do (see start)
 
     const ROLES = [{ value: 'ask', label: 'It asks' }, { value: 'answer', label: 'You ask' }, { value: 'trade', label: 'Trade' }];
     const TURNS = [{ value: 0, label: 'Auto' }, { value: 1, label: '1 bar' }, { value: 2, label: '2 bars' }, { value: 4, label: '4 bars' }];
@@ -3941,7 +3931,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
     const BANDS = [{ value: 'steady', label: 'Steady' }, { value: 'lively', label: 'Lively' }, { value: 'wild', label: 'Wild' }];
     const LENS = [{ value: 'tones', label: 'Chord tones' }, { value: 'pent', label: 'Pentatonic' }, { value: 'scale', label: 'Scale' }];
     // real phrases v1: the acoustic that plays real players' phrases leads the list
-    const INST_GROUPS = [['Real playing', ['real']], ['Guitar', ['clean', 'twang', 'crunch', 'lead', 'nylon', 'acoustic']], ['Keys', ['piano', 'ep', 'organ', 'strings']], ['Horns', ['sax']], ['Synth', ['synth', 'square', 'sine', 'fat', 'chip', 'brass', 'mallet']]];
+    const INST_GROUPS = [['Real playing', ['real']], ['Guitar', ['clean', 'twang', 'crunch', 'lead', 'nylon', 'acoustic']], ['Keys', ['piano', 'ep', 'organ', 'strings']], ['Horns', ['sax']], ['Synth', ['synth', 'square', 'sine', 'fat', 'chip']]]; // band v2: Synth brass and FM mallets off the menu until real ones pass
 
     const PROMPTS = {
       ask: [
@@ -3973,18 +3963,37 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
 
     // ---------------------------------------------------------------- the tune and its defaults
     function libById(B, id) { try { return B.progById(id); } catch { return null; } }
-    function jamTune(B) {
+    /** trust 2 A2 (ADR-068): a metre as its readers need it. The band counts a bar in its own beats (7/8: seven eighths;
+     *  6/8 and 12/8: dotted quarters). `bpb` is a bar in the partner's beats (quarter notes, or dotted quarters when
+     *  compound), `k` turns a band beat into one, `pulses` is the band's beats a beat bar shows, `groups` their grouping. */
+    function meterOf(B, m) {
+      const x = B.METERS[m] || B.METERS['4/4'], compound = x.unit === 'dotted quarter', k = compound ? 1 : x.scale || 1;
+      return { meter: B.METERS[m] ? m : '4/4', beats: x.beats, unit: x.unit, groups: x.groups || null, compound, k, bpb: x.beats * k, pulses: x.beats };
+    }
+    /** trust 2 A2 (ADR-068): the one resolved chart of a band setup, built by the band's own builders (buildSong,
+     *  loopSong: the code that plays it), so this reader cannot disagree with what is heard. */
+    function chartOf(B, c) {
+      if (!c || !c.song) return null;
+      const s = c.song, sp = c.spec || {}, song = c.mode === 'song';
+      const sections = song ? s.sections.map((x) => ({ name: x.name, tokens: B.sectionTokens(x) })) : [{ name: 'Loop', tokens: (sp.bars || []).map(String) }];
+      return { title: song ? s.title : sp.title || s.title, song, tonic: sp.tonic || null, mode: s.key.mode, style: s.style, tempo: s.tempo, ...meterOf(B, s.meter), sections, tokens: sections.flatMap((x) => x.tokens) };
+    }
+    /** What Jam would play now (Jam registers its setup with the band); else what Jam last played. */
+    function jamChart(B) {
       try {
-        const st = JSON.parse(localStorage.getItem('interval.jam.v1') || '{}');
-        if (!st.form) return null;
-        if (st.form.startsWith('lib:')) { const p = libById(B, st.form.slice(4)); return p ? { key: 'jam', name: nameOf(p), lib: p, from: 'Jam' } : null; }
-        if (st.form === 'custom' && st.custom && st.custom.bars && st.custom.bars.length) {
-          const toks = (st.custom.full || st.custom.bars).map((t) => String(t).replace(/♭/g, 'b').replace(/♯/g, '#'));
-          return { key: 'jam', name: st.custom.name || 'Your Jam loop', from: 'Jam', lib: { id: 'jam', roman: toks.join(' '), mode: /minor|dorian|phrygian/.test(st.custom.scale || st.custom.mode || '') ? 'minor' : 'major', genres: ['Pop'], style: null, tempo: null, rarity: 'common' } };
-        }
-        const f = JAM_FORMS[st.form];
-        return f ? { key: 'jam', name: f[0], from: 'Jam', lib: { id: 'jam:' + st.form, roman: f[2], mode: f[1], genres: ['Pop'], style: null, tempo: null, rarity: 'common' } } : null;
-      } catch { return null; }
+        const sp = B.jamSpec && B.jamSpec();
+        if (sp) return chartOf(B, sp.song ? { mode: 'song', song: B.buildSong(sp.song, sp), spec: sp } : { song: B.loopSong(sp), spec: sp });
+        const c = B.current && B.current();
+        return c && c.spec && c.spec.source === 'jam' ? chartOf(B, c) : null;
+      } catch (e) { return null; }
+    }
+    // trust 2 A2 (F-046, ADR-068): what Jam would play, from Jam through the band's builders (jamChart): its song or
+    // loop, chords bar for bar, exact mode, metre, tempo and key. It read Jam's saved form from storage, which can be the
+    // previous loop (a song from Jam's preset menu is not a form), folded every mode to major or minor and had no metre.
+    function jamTune(B) {
+      const j = B && jamChart(B);
+      if (!j || !j.tokens || !j.tokens.length) return null;
+      return { key: 'jam', name: j.title || 'Your Jam loop', from: 'Jam', tonic: j.tonic, lib: { id: 'jam', roman: j.tokens.join(' '), mode: j.mode, meter: j.meter, genres: ['Pop'], style: j.style || null, tempo: j.tempo || null, rarity: 'common' } };
     }
     function tuneOf(B, key) {
       if (key === 'jam') return jamTune(B);
@@ -4049,20 +4058,26 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       const p = tune ? tune.lib : { id: 'blues12', roman: 'I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7', mode: 'major', scale: 'blues', style: 'shuffle', tempo: 96, genres: ['Blues'], rarity: 'common' };
       const style = (B && B.STYLES && m.groove && B.STYLES[m.groove] ? m.groove : null) || p.style || (B && B.prefs.style) || 'pop';
       const st = B && B.STYLES ? B.STYLES[style] || B.STYLES.pop : { meters: ['4/4'], sub: 4, swing: 0 };
-      const meter = st.meters && m.meter && st.meters.includes(m.meter) ? m.meter : st.meters ? st.meters[0] : '4/4';
-      const bpb = meter === '6/8' ? 2 : meter === '3/4' ? 3 : 4;
+      // trust 2 A2 (F-046): your metre choice if the groove has it, else the tune's own (Jam's 7/8, karsilama's 9/8), else
+      // the groove's. A bar in the partner's beats comes from the band's METERS (`meterOf`): 7/8 is 3.5 quarter notes, shown as
+      // seven eighths in 2 + 2 + 3. It counted four beats in everything but 6/8 and 3/4, so its bar was not the band's.
+      const meter = st.meters && m.meter && st.meters.includes(m.meter) ? m.meter : p.meter || (st.meters ? st.meters[0] : '4/4');
+      const MI = B && B.METERS ? meterOf(B, meter) : { bpb: meter === '6/8' ? 2 : meter === '3/4' ? 3 : 4, k: 1, pulses: meter === '6/8' ? 2 : meter === '3/4' ? 3 : 4, compound: meter === '6/8', groups: null, unit: 'quarter' };
+      const bpb = MI.bpb;
       const tempo = clamp(m.tempo || p.tempo || ctx.tempo || 96, 40, 240);
       const d = defaultsFor(p, tempo, bpb);
       const pick = (k) => (m[k] != null ? m[k] : d[k]);
-      const tonic = m.tonic || ctx.tonic;
+      const tonic = m.tonic || (tune && tune.key === 'jam' && tune.tonic) || ctx.tonic;
       return {
-        tune, p, style, st, meter, bpb, compound: meter === '6/8', tempo, tonic, d, grooveName: st.name || style,
+        tune, p, style, st, meter, bpb, compound: MI.compound, k: MI.k, pulses: MI.pulses, groups: MI.groups, tempo, tonic, d, grooveName: st.name || style,
         persona: pick('persona'), inst: pick('inst'), tone: m.inst != null && m.inst !== d.inst ? null : d.tone,
         complexity: pick('complexity'), busy: pick('busy'), swing: pick('swing'), feel: pick('feel'), dyn: pick('dyn'), register: pick('register'), band: pick('band'),
         turnBars: m.turnBars || d.turnBars, roles: m.roles || 'ask', build: !!m.build, lens: pick('lens'), vol: m.vol ?? 0.95,
         overridden: ['persona', 'inst', 'complexity', 'busy', 'swing', 'feel', 'dyn', 'register', 'turnBars', 'lens', 'band'].filter((k) => m[k] != null && m[k] !== d[k]),
       };
     }
+    /** trust 2 A2: the band's beat a point in the bar falls on (7/8: the eighth, 0 to 6). */
+    const pulseOf = (s, inBar) => Math.max(0, Math.min(s.pulses - 1, Math.floor(inBar / s.k + 1e-9)));
     function tokensOf(p) {
       const toks = String(p.roman).trim().split(/\s+/);
       return toks.length >= 4 ? toks : Array.from({ length: toks.length * Math.ceil(4 / toks.length) }, (_, i) => toks[i % toks.length]);
@@ -4104,7 +4119,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       const host = l('div', { class: 'iv-pr-neck px-neck pa-neck' });
       const phaseEl = l('div', { class: 'px-phase pa-phase' }, l('span', { 'data-p': 'call' }, 'It plays'), l('span', { 'data-p': 'answer' }, 'Your turn'));
       if (s.roles === 'answer') phaseEl.prepend(phaseEl.lastChild);
-      const pp = H.pips(s.bpb === 2 ? 2 : s.bpb, 'px-beatpips px-barpips');
+      const pp = H.pips(s.pulses, 'px-beatpips px-barpips', s.groups);   // trust 2 A2: the band's beats, grouped (7/8: 2 + 2 + 3)
       const status = l('p', { class: 'px-status', 'aria-live': 'polite' }, playing ? '' : introLine(s));
       const said = l('p', { class: 'pa-said' });
       const lickK = l('span', { class: 'iv-kicker pa-lick-k', hidden: true });
@@ -4866,21 +4881,22 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       partner.cfg.director = director;
       run.partner = partner; run.director = director; run.tempo = s.tempo;
       try {
-        await B.playLoop({ tonic: s.tonic, scale: SCALE_FROM_MODE[s.p.mode] || 'major', tempo: s.tempo, meter: { n: +s.meter.split('/')[0], d: +s.meter.split('/')[1] }, bars: tokensOf(s.p), countIn: true, title: 'Call and answer', style, players, beatId: null, director: (k) => director.cycle(k) });
+        await B.playLoop({ tonic: s.tonic, scale: s.p.mode === 'phrygianDominant' ? s.p.mode : SCALE_FROM_MODE[s.p.mode] || 'major', /* trust 2 A2: the band plays the mode itself */ tempo: s.tempo, meter: { n: +s.meter.split('/')[0], d: +s.meter.split('/')[1] }, bars: tokensOf(s.p), countIn: true, title: 'Call and answer', style, players, beatId: null, director: (k) => director.cycle(k) });
       } catch (e) { if (S.run === run) { H.stopAll(); render(H); S.ui.status.textContent = `The band couldn’t start: ${e && e.message ? e.message : e}`; } return; }
       if (run.dead || S.run !== run) { try { B.stop(); } catch {} return; }
       // one room v1: the lead plays in the room this band is in
       try { const sg = B.transport.song; if (sg) Voices.setRoom(sg.reverb, sg.room); } catch (e) {}
       H.Clock.mode = 'band';
-      H.adopt('Call and answer', { tempo: s.tempo, beats: s.bpb });
+      H.adopt('Call and answer', { tempo: s.tempo, beats: s.pulses, groups: s.groups || undefined });
       requestAnimationFrame(() => { if (S.run === run && run.ui) revealStage(run.ui); }); // the dock now covers the foot of the page
       const tr = B.transport;
       const chart = u.chart;
       // the band's clock, in beats from the first downbeat after the count-in
+      // trust 2 A2: the band counts in its own beats (7/8: eighths); the partner in quarter notes (or dotted quarters)
       run.map = () => {
         const arr = tr.arr; if (!arr) return null;
         const nLoop = (arr.bars || chart.bars.length) * arr.beatsPerBar;
-        return { spb: arr.secPerBeat, t0: tr.startFrame / tr.sr + (arr.countIn || 0), b0: tr.cycle * nLoop };
+        return { spb: arr.secPerBeat / s.k, t0: tr.startFrame / tr.sr + (arr.countIn || 0), b0: tr.cycle * nLoop * s.k };
       };
       run.timeOf = (beat) => { const m = run.map(); return m ? m.t0 + (beat - m.b0) * m.spb : 0; };
       run.beatAt = (t) => { const m = run.map(); return m ? (t - m.t0) / m.spb + m.b0 : 0; };
@@ -4974,13 +4990,13 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
         const m = run.map(); if (!m) return;
         const beat = (t - m.t0) / m.spb + m.b0;
         if (beat < 0) {
-          const k = Math.floor(beat + s.bpb);
-          ui.status.textContent = k >= 0 ? `${s.bpb - k}…` : 'Count-in…';
-          H.lightPips(ui.pp, k >= 0 ? k % s.bpb : -1);
+          const k = beat + s.bpb >= 0 ? pulseOf(s, beat + s.bpb) : -1;
+          ui.status.textContent = k >= 0 ? `${s.pulses - k}…` : 'Count-in…';
+          H.lightPips(ui.pp, k);
           return;
         }
         const turn = partner.turnAt(beat);
-        const bInBar = Math.floor(mod(beat, s.bpb));
+        const bInBar = pulseOf(s, mod(beat, s.bpb));
         H.lightPips(ui.pp, bInBar);
         H.dockBeat(bInBar, turn.owner === 'you' ? 'Your turn' : 'It plays');
         // the bar on the chart
@@ -5204,6 +5220,13 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
 @media (prefers-reduced-motion: reduce) { .pa-n rect { transition: none; } }
 `;
     function ensureCss() { if (!document.getElementById('pa-style')) { const st = document.createElement('style'); st.id = 'pa-style'; st.textContent = CSS; document.head.appendChild(st); } }
+    // trust 2 A2: what the tests read (dev/tests/chart1)
+    if (typeof window !== 'undefined') window.IVPAT = {
+      jam: () => { const t = jamTune(window.IntervalBand); return t && { name: t.name, tokens: t.lib.roman.split(/\s+/), meter: t.lib.meter, mode: t.lib.mode, tempo: t.lib.tempo }; },
+      choose: (k) => chooseTune(k),
+      settings: () => { const x = settings(); return { tune: x.tune && x.tune.key, meter: x.meter, bpb: x.bpb, pulses: x.pulses, k: x.k }; },
+      live: () => { const r = S.run, m = r && r.map && r.map(); return m ? { barSec: m.spb * r.s.bpb } : null; },
+    };
     return { render: (h) => { ensureCss(); render(h); }, stop, settings: () => settings(), defaultsFor, personaFor, TUNES, PROMPTS,
       /** What the screen would say about a planned turn ({ kicker, line, note }); the lick book must have loaded. */
       describeTurn: (plan) => describe(plan, S.ui, settings()), chart: () => (S.ui ? S.ui.chart : null), loadBook };

@@ -1,0 +1,19 @@
+# bass bench, step 1 (bass rigs v1, 5 Dec 2026): decode the studio bass sets and extract the engine for Node.
+#   python3 -I prep.py.txt <app dir> <bench dir>        (again after every engine change)
+# Sets are decoded under the ids the engine gives them in Studio sound: bass-hd as 'bass', pick-hd as 'pick',
+# upright-hd as 'upright' (blocks/09-iv-band.js upgradeInst, upgradePick, the upright's loader).
+import json, os, subprocess, sys, numpy as np
+app, out = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True)
+s = open(os.path.join(app, 'dev/src/page/blocks/08-iv-band-engine.js'), encoding='utf-8').read()
+a = s.index('window.__makeBandProcessor = function (sampleRate) {'); a = s.index('{', a) + 1; b = s.index('\nreturn globalThis.__BandProcessor;', a) + 1
+open(os.path.join(out, 'engine.cjs'), 'w').write(s[a:b] + '\nmodule.exports = { BandProcessor: globalThis.__BandProcessor || (typeof BandProcessor !== "undefined" ? BandProcessor : null) };\n')
+for name, ident in (('bass-hd', 'bass'), ('pick-hd', 'pick'), ('upright-hd', 'upright')):
+    if os.path.exists(os.path.join(out, ident + '.s16')): continue
+    m = json.load(open(os.path.join(app, 'inst', name + '.json'))); pcm, zones, at = [], [], 0
+    for pi, pt in enumerate(m['parts']):
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(app, 'inst', pt['file']), '-f', 's16le', '-ac', '1', '-ar', str(m['sr']), '-'], capture_output=True, check=True).stdout
+        y = np.frombuffer(raw, np.int16); mk = int(np.argmax(np.abs(y[m['mark'] - 3000:m['mark'] + 3000].astype(np.int32)))) - 3000
+        zones += [{**z, 'start': z['start'] + at + mk} for z in m['zones'] if z['part'] == pi]; pcm.append(y); at += len(y)
+    np.concatenate(pcm).tofile(os.path.join(out, ident + '.s16'))
+    json.dump({'id': ident, 'sr': m['sr'], 'rel': m['rel'], 'layers': m.get('layers', 1), 'gainDb': m.get('gainDb', 0), 'zones': zones, **({'rr': m['rr']} if 'rr' in m else {})}, open(os.path.join(out, ident + '.json'), 'w'))
+print('prepared', out)

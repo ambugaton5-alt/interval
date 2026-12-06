@@ -121,11 +121,21 @@ CEILING = 1_850_000   # 30 Nov 2026: lab.js and sliderule.js on demand (Library 
 # release rhythm-s1, merged onto stand home v1 and film-1 (5 Dec 2026): measured Fretboard 2,113,191, Library 1,883,443,
 # Jam 1,849,616. Main's ceilings (2.113, 1.883, 1.850 MB) had no slice 1 in them; ADR-062's raise comes with it: 2.114,
 # 1.884, 1.850 MB.
+# bass rigs v1 (5 Dec 2026): the engine's bass rig (the class, 2.0 KB minified) and the band's choice of rig add 2,540
+# bytes to the page (1,394,478 -> 1,397,018) on every entry point; the rigs themselves are data (bassrigs.json, 5.3 KB)
+# fetched with the turns at the first play. The engine runs in the audio thread from the page's own text, so the class
+# cannot load late. Measured merged onto rhythm-s1: Fretboard 2,115,731, Library 1,885,983, Jam 1,852,156. Every ceiling
+# rises 3 KB from rhythm-s1's, once: 2.117, 1.887, 1.853 MB (ADR-067). About 50 KB owed to O-007.
 # lean shaders v1 (R-phase, 5 Dec 2026): the lit layer's GLSL ships without its comments and indentation (page.py
 # glsl_lean): the page drops 10,672 bytes; edge aa v1 then adds 955 (analytic lit edges and the hexagon, Folio only).
 # Every ceiling falls 8 KB: 2.106, 1.876, 1.842 MB. About 1 KB is left on each, kept for R1's display transform once
 # Chris picks one (ADR-064). The raises owed to O-007 fall to about 37 KB.
-CEILINGS = {"#/fretboard": 2_106_000, "#/library": 1_876_000, "#/jam": 1_842_000}
+# bass rigs v1 released (6 Dec 2026), merged onto r-1: measured Fretboard 2,106,014, Library 1,876,266, Jam 1,842,439.
+# ADR-067's 3 KB raise, taken from r-1's ceilings: 2.109, 1.879, 1.845 MB.
+# trust 2 A2, merged onto release bass-1 (6 Dec 2026): the one chart cost the page about 1 KB; deleting the browser's
+# dead copies of compose's layering (ivOverlay, ivChecks, ivPass135) paid it back with 1.7 KB over. Measured: Fretboard
+# 2,104,310, Library 1,874,562, Jam 1,840,735. Each ceiling comes down 1 KB (they only move down: the roadmap's C4).
+CEILINGS = {"#/fretboard": 2_108_000, "#/library": 1_878_000, "#/jam": 1_844_000}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)

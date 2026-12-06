@@ -1474,6 +1474,9 @@ const VOICE_GROUPS = {
   synth: [['Leads', ['l_saw', 'l_square', 'l_sine', 'l_hoover', 'l_super', 'l_fat', 'l_soft']], ['Arps and plucks', ['k_pluck', 'a_pulse', 'a_trance', 'a_bell', 'a_glass', 'a_seq']], ['Chords and brass', ['k_fmep', 'k_bell', 'k_mallet', 'k_poly', 'k_stab', 'k_super', 'k_future', 'k_dusty', 'k_clav', 'k_rave', 'k_brass', 'k_hits']], ['Pads', ['p_warm', 'p_strings', 'p_phase', 'p_air', 'p_dark', 'p_glass', 'p_choir', 'p_sweep', 'p_tape']], ['8-bit', ['l_chip', 'l_chip12', 'c_wave', 'c_square', 'c_tri']], ['Organs', ['o_jazz', 'o_gospel', 'o_rock', 'o_soft', 'o_bubble', 'o_combo']]],
 };
 // ── end of synth catalogue ──
+// band v2 (6 Dec 2026): synths standing in for acoustic instruments are off the menus until a recorded one passes
+// Chris's ear (research/instruments.md); a song or a style that already plays one keeps it
+const VOICE_HIDDEN = new Set(['k_clav', 'k_mallet', 'k_brass', 'k_hits']);
 const synthsFor = (player) => Object.fromEntries(VOICE_GROUPS[player].flatMap(([, ids]) => ids).filter((id) => SYNTHS[id]).map((id) => [id, SYNTHS[id][0]]));
 // recorded bass, guitar and keyboards (audio-rule v1), and the synth engine's presets (synth engine v1, 29 Nov 2026)
 const BASS_VOICES = { finger: 'Finger bass', pick: 'Pick bass', upright: 'Upright', ...synthsFor('bass') };
@@ -1514,17 +1517,21 @@ function ensureTurns() {
     // hold an older copy.)
     const mo = new Promise((res) => { if (window.IntervalMoments) return res(); const sc = document.createElement('script'); sc.src = new URL('moments.js?v=2', document.baseURI).href; sc.onload = sc.onerror = res; document.head.appendChild(sc); })
       .then(() => { const M = window.IntervalMoments; if (M && M.table && M.table.pat && M.table.who) MOMENTS = M.table; }).catch(() => {});
+    // bass rigs v1: each style's bass rig (bassrigs.json) comes the same way; without it the bass plays its old chain
+    const br = fetch(new URL('bassrigs.json?v=@@HASH:bassrigs.json@@', document.baseURI).href).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.rigs && j.for) BASSRIGS = j; }).catch(() => {});
     // never hold Play for it: four seconds at most, and a late arrival still lands for the next play
-    turnsP = Promise.race([Promise.all([got, mo]), new Promise((r) => setTimeout(r, 4000))]).then(() => { turnsState = 2; });
+    turnsP = Promise.race([Promise.all([got, mo, br]), new Promise((r) => setTimeout(r, 4000))]).then(() => { turnsState = 2; });
   }
   return turnsP;
 }
 const turnsReady = () => turnsState === 2;
 let MOMENTS = null;
 const moments = (set) => (set !== undefined ? (MOMENTS = set) : MOMENTS);
+let BASSRIGS = null;
+const bassRigs = (set) => (set !== undefined ? (BASSRIGS = set) : BASSRIGS);
 
 
-return { ensureTurns, turnsReady, moments, FILL_FAMILY, FILL_TRAITS, GENRE_FILLS, fillFamily, fillPattern, METERS, VEL, STYLES, METER_GROOVES, ARP, TRAVIS, BUILD_FILLS, SOFT_FILLS, DRUM_FILLS, GTR_VOICES, GTR_PARTS, BASS_VOICES, KEYS_VOICES, KEYS_PARTS, SYNTH_VOICES, SYNTH_PARTS, SYNTHS, MACHINES, VOICE_GROUPS, VOICE_ALIAS, synthRole, KITS, KIT_ALIAS, BUSY };
+return { ensureTurns, turnsReady, moments, bassRigs, FILL_FAMILY, FILL_TRAITS, GENRE_FILLS, fillFamily, fillPattern, METERS, VEL, STYLES, METER_GROOVES, ARP, TRAVIS, BUILD_FILLS, SOFT_FILLS, DRUM_FILLS, GTR_VOICES, GTR_PARTS, BASS_VOICES, KEYS_VOICES, KEYS_PARTS, SYNTH_VOICES, SYNTH_PARTS, SYNTHS, MACHINES, VOICE_GROUPS, VOICE_HIDDEN, VOICE_ALIAS, synthRole, KITS, KIT_ALIAS, BUSY };
 })();
 __mods["arranger"] = (() => {
 // The arranger (performance compiler): song + style + seed → a deterministic list of
@@ -3581,6 +3588,7 @@ __mods["transport"] = (() => {
 // Converts arranged seconds into engine frames, feeds the worklet a rolling horizon,
 // handles loops, live edits, tempo changes, stop, audition and the playhead.
 const { arrange } = __mods["arranger"];
+const { bassRigs } = __mods["styles"];
 const { chordPcs, guitarGrip, powerGrip, STANDARD_TUNING, keysVoicing, mod12, tonicPc, bassNote } = __mods["theory"];
 const HORIZON = 0.6; // seconds of events queued ahead
 const LEAD = 0.08; // first downbeat delay after pressing play
@@ -3607,6 +3615,15 @@ function studioConfig() {
   try { const c = studio && window.IntervalInstruments && window.IntervalInstruments.current(); if (c && c.open && c.open.length) open = c.open.slice(0, 8); } catch {}
   return open ? { studio, open } : { studio };
 }
+// bass rigs v1: which rig the bass guitar plays through: the style's, from bassrigs.json (fetched with the turns;
+// until it arrives, the one chain every style shared). A song or a lesson can name one (band.bass.rig; 'none' keeps
+// that chain). A synth bass has none. The rig goes to the engine whole, its level and the bass's place in the mix in it.
+function bassRigFor(song) {
+  const J = bassRigs(), b = (song.band && song.band.bass) || {};
+  const id = !J ? null : b.rig ? (b.rig === 'none' ? null : b.rig) : !b.pack && !['finger', 'pick', 'upright'].includes(b.voice) ? null : J.for[song.style] || J.for['*'];
+  const R = id && J.rigs[id];
+  return R ? { ...R, id, trim: (R.trim || 0) + (J.mix || 0) } : null;
+}
 function configMessage(song) {
   const b = song.band;
   const pg = (k) => Math.pow(10, (((PART_GAIN_DB[k] || {})[(b[k] || {}).part] || 0)) / 20);
@@ -3616,7 +3633,7 @@ function configMessage(song) {
     type: 'config',
     ...studioConfig(),
     voices: { gtr: b.gtr.voice, bass: b.bass.voice, keys: b.keys.voice, kit: b.drums.kit, synth: sy.on ? sy.voice : null, gtrSample: !!b.gtr.pack, bassSample: !!b.bass.pack, keysSample: !!b.keys.pack, drumsSample: !!b.drums.pack },
-    tempo: song.tempo,
+    tempo: song.tempo, bassRig: bassRigFor(song),
     room: song.room, reverb: song.reverb || 'room',
     mix: {
       drums: ch('drums'), bass: ch('bass'), gtr: ch('gtr'), gtr2: ch('gtr'), keys: ch('keys'), synth: ch('synth'), click: { vol: song.clickVol ?? 0.6 },
@@ -3737,7 +3754,9 @@ class Transport {
     // replay state the engine needs, then anything sent while it was loading
     if (this.pendingConfig) node.port.postMessage(this.pendingConfig);
     for (const z of this.zoneLog || []) node.port.postMessage(z.msg);
-    for (const it of this.instLog || []) this.sendInst(it, node);
+    // trust 2 A2: a recording still loading when the engine starts is sent when it arrives; if it fails, its own caller
+    // hears (postInst); this copy must not surface as an unhandled error
+    for (const it of this.instLog || []) this.sendInst(it, node).catch(() => {});
     const q = this.queue || []; this.queue = [];
     for (const m of q) node.port.postMessage(m.msg, m.transfer || []);
     this.refreshStatus();
@@ -3910,11 +3929,15 @@ class Transport {
   nowFrame() {
     if (!this.ctx) return 0;
     const ts = this.ctx.getOutputTimestamp ? this.ctx.getOutputTimestamp() : null;
-    if (ts && ts.contextTime != null && ts.performanceTime) {
+    const est = this.ctx.currentTime - (this.ctx.outputLatency || this.ctx.baseLatency || 0);
+    // pulse fix (6 Dec 2026): some phones report an output timestamp that stands still or sits far from the audio
+    // context's own time while sound plays (Chris: the click played, the metronome's bead never moved). The timestamp
+    // is used only while it agrees with the context's time within half a second.
+    if (ts && ts.contextTime > 0 && ts.performanceTime) {
       const t = ts.contextTime + (performance.now() - ts.performanceTime) / 1000;
-      return Math.max(0, t * this.sr);
+      if (Math.abs(t - est) < 0.5) return Math.max(0, t * this.sr);
     }
-    return Math.max(0, (this.ctx.currentTime - (this.ctx.outputLatency || this.ctx.baseLatency || 0)) * this.sr);
+    return Math.max(0, est * this.sr);
   }
 
   /** Engine frame at which new events can still be scheduled safely. */
@@ -3934,6 +3957,8 @@ class Transport {
     this.iosMediaChannel(true); // still inside the gesture here
     this.tempoBoost = 0;
     await this.ensure();
+    // trust 2 A2 (F-062): Stop pressed while the audio was waking wins; it started anyway when the context was ready
+    if (opts.alive && !opts.alive()) return false;
     this.stopInternal(25);
     this.song = song;
     this.opts = opts;
@@ -4923,7 +4948,7 @@ __mods["interval-bridge"] = (() => {
 const { Transport, configMessage, studioConfig, clickVoice } = __mods["transport"];
 const { beatFromStyle } = __mods["arranger"];
 const { kitIcon, KIT_ABOUT, KIT_NAME, loadRhythm } = __mods["rhythm"];
-const { STYLES, GTR_VOICES, BASS_VOICES, KEYS_VOICES, KITS, KIT_ALIAS, GTR_PARTS, KEYS_PARTS, SYNTH_VOICES, SYNTH_PARTS, SYNTHS, MACHINES, VOICE_GROUPS, VOICE_ALIAS, synthRole, VEL, METERS } = __mods["styles"];
+const { STYLES, GTR_VOICES, BASS_VOICES, KEYS_VOICES, KITS, KIT_ALIAS, GTR_PARTS, KEYS_PARTS, SYNTH_VOICES, SYNTH_PARTS, SYNTHS, MACHINES, VOICE_GROUPS, VOICE_HIDDEN, VOICE_ALIAS, synthRole, VEL, METERS } = __mods["styles"];
 const kitId = (k) => (KITS[k] ? k : KIT_ALIAS[k] || 'drs');
 const { STYLE_GENRE } = __mods["genres"];
 const { RHYTHMS, RHYTHM_GENRES } = __mods["rhythms"];
@@ -4938,7 +4963,8 @@ const transport = new Transport(workletUrl, window.__ENGINE_SRC);
 // ── keys and modes: Interval's context ↔ the band's song key ──
 const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
 const TONIC_BY_PC = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-const MODE_FROM_SCALE = { major: 'major', minor: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', lydian: 'lydian', phrygian: 'phrygian', locrian: 'locrian', harmonicMinor: 'harmonicMinor', melodicMinor: 'melodicMinor', majorPentatonic: 'major', minorPentatonic: 'minor' };
+// trust 2 A2: Phrygian dominant is a mode the band plays (SCALES, KEY_SCALE); a spec may name it (a preview, the partner)
+const MODE_FROM_SCALE = { major: 'major', minor: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', lydian: 'lydian', phrygian: 'phrygian', locrian: 'locrian', harmonicMinor: 'harmonicMinor', melodicMinor: 'melodicMinor', phrygianDominant: 'phrygianDominant', majorPentatonic: 'major', minorPentatonic: 'minor' };
 /** Interval scale id for a library mode (Interval has no Phrygian dominant: its home chord reads as a raised third in Phrygian). */
 const SCALE_FROM_MODE = { major: 'major', minor: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', lydian: 'lydian', phrygian: 'phrygian', locrian: 'locrian', harmonicMinor: 'harmonicMinor', melodicMinor: 'melodicMinor', phrygianDominant: 'phrygian' };
 const tonicName = (t) => TONIC_BY_PC[mod12(LETTER_PC[t.letter] + (t.acc || 0))];
@@ -5171,9 +5197,10 @@ function ensureInsts(band) {
     const id = REC_FOR[k][band[k].voice];
     if (!id || !band[k].on) continue;
     const up = k === 'bass' && band.bass.voice === 'upright';
-    if (!instState[id]) {
+    // trust 2 A2 (F-062): a recording that failed is tried again by a later start (it stayed missing for the session)
+    if (!instState[id] || (instState[id] === 'missing' && (failAt[id] || 0) < startN)) {
       instState[id] = 'loading';
-      instWait[id] = transport.postInst(id, () => instMessage(id)).then(() => { instState[id] = 'ready'; emit(); upgradeInst(id); if (wantUpright) upgradeUpright(); if (wantPick) upgradePick(); }, () => { instState[id] = 'missing'; emit(); });
+      instWait[id] = transport.postInst(id, () => instMessage(id)).then(() => { instState[id] = 'ready'; emit(); upgradeInst(id); if (wantUpright) upgradeUpright(); if (wantPick) upgradePick(); }, () => { instState[id] = 'missing'; failAt[id] = startN; emit(); });
     }
     if (up) { wantUpright = true; upgradeUpright(); }
     if (k === 'bass' && band.bass.voice === 'pick') { wantPick = true; upgradePick(); }
@@ -5183,10 +5210,16 @@ function ensureInsts(band) {
   return out;
 }
 const kitState = {}, kitWait = {}, kitOrder = [];
+// trust 2 A2: the start in which a recording or kit last failed to load; a later start (Play, a preview, the partner)
+// tries it again. Not a timer: one start that is still waiting does not fetch it over and over.
+const failAt = {};
+let startN = 1;
 const KIT_KEEP = 2; // recorded kits held decoded at once (plus the percussion pack)
 function ensureKit(id) {
   if (!RECORDED_KITS[id]) return Promise.resolve();
-  if (kitWait[id]) { kitOrder.splice(kitOrder.indexOf(id), 1); kitOrder.push(id); return kitWait[id]; }
+  const retry = kitState[id] === 'missing' && (failAt['kit:' + id] || 0) < startN;
+  if (kitWait[id] && !retry) { kitOrder.splice(kitOrder.indexOf(id), 1); kitOrder.push(id); return kitWait[id]; }
+  if (retry) kitOrder.splice(kitOrder.indexOf(id), 1);
   kitState[id] = 'loading';
   if (!RECORDED_KITS[id].shared) {
     kitOrder.push(id);
@@ -5197,7 +5230,7 @@ function ensureKit(id) {
     }
   }
   // kit-bytes v1: sent like a recorded instrument (PCM transferred; a rebuilt engine decodes again from the bytes)
-  kitWait[id] = transport.postInst('kit:' + id, () => loadKit(id).then(kitMessage)).then(() => { if (kitWait[id]) kitState[id] = 'ready'; emit(); }).catch(() => { kitState[id] = 'missing'; emit(); });
+  kitWait[id] = transport.postInst('kit:' + id, () => loadKit(id).then(kitMessage)).then(() => { if (kitWait[id]) kitState[id] = 'ready'; emit(); }).catch(() => { kitState[id] = 'missing'; failAt['kit:' + id] = startN; emit(); });
   return kitWait[id];
 }
 function ensureKits(band) {
@@ -5326,13 +5359,13 @@ function changesOf(bars) {
 
 async function playLoop(spec) {
   jamNonce = (Date.now() & 0xffffff) | 1;
+  startN++;
   const song = withMoments(loopSong(spec), spec);
   wake();
   const token = (playToken = {});
   if (!soundsReady(song.band)) { loading = true; emit(); await Promise.race([ensureSounds(song.band, 20000), new Promise((r) => (cancelWait = r))]); loading = false; emit(); if (token !== playToken) return false; }
   cur = { song, spec, changes: changesOf(spec.bars), bars: spec.bars };
-  await transport.play(song, { from: 0, loop: true, countIn: spec.countIn ? 1 : 0 });
-  return true;
+  return (await transport.play(song, { from: 0, loop: true, countIn: spec.countIn ? 1 : 0, alive: () => token === playToken })) !== false;
 }
 /** Live edit while playing (tempo, style, players, key): keeps the bar position. */
 function updateLoop(patch = {}) {
@@ -5503,13 +5536,13 @@ function momentNow() {
 }
 async function playSong(spec) {
   jamNonce = (Date.now() & 0xffffff) | 1;
+  startN++;
   const s = withMoments(buildSong(spec.song, spec), spec);
   wake();
   const token = (playToken = {});
   if (!soundsReady(s.band)) { loading = true; emit(); await Promise.race([ensureSounds(s.band, 20000), new Promise((r) => (cancelWait = r))]); loading = false; emit(); if (token !== playToken) return false; }
   cur = { mode: 'song', song: s, spec: { ...spec }, changes: sectionChanges(s), bars: [] };
-  await transport.play(s, { from: spec.from || 0, loop: !!spec.loop, loopSong: !spec.loop && !!spec.loopSong, countIn: spec.countIn ? 1 : 0 });
-  return true;
+  return (await transport.play(s, { from: spec.from || 0, loop: !!spec.loop, loopSong: !spec.loop && !!spec.loopSong, countIn: spec.countIn ? 1 : 0, alive: () => token === playToken })) !== false;
 }
 function songPosition(p, arr, m) {
   const si = m.si, sec = cur.song.sections[si];
@@ -5819,20 +5852,28 @@ const rnToken = (n) => String(n).replace(/♭/g, 'b').replace(/♯/g, '#');
 
 /** A library progression playing on its own, in its own style, for a quick listen (your band settings stay as they are). */
 function preview(p, tonic) {
-  return playLoop({ tonic, scale: SCALE_FROM_MODE[p.mode] || 'major', tempo: p.tempo, meter: null, bars: p.roman.trim().split(/\s+/), title: p.name, style: p.style, players: lineup(p.style, prefs.players), preview: p.id });
+  // trust 2 A2 (F-061): in the entry's own metre (karsilama 9/8, slow128 12/8) and mode (Phrygian dominant is the band's
+  // own; SCALE_FROM_MODE is for the shell's context, which has no Phrygian dominant). It passed no metre: 4/4.
+  const mt = p.meter ? p.meter.split('/') : null;
+  return playLoop({ tonic, scale: MODE_FROM_SCALE[p.mode] ? p.mode : SCALE_FROM_MODE[p.mode] || 'major', tempo: p.tempo, meter: mt ? { n: +mt[0], d: +mt[1] } : null, bars: p.roman.trim().split(/\s+/), title: p.name, style: p.style, players: lineup(p.style, prefs.players), preview: p.id, source: 'preview' });
 }
+
+// trust 2 A2 (ADR-068): what Jam would play is Jam's setup (registered by Jam), built by the code that plays it; the
+// reader that resolves it (the partner's jamChart) loads with its own script, so the page does not carry it
+let jamSource = null;
 
 let beatSaveT = 0;
 addEventListener('pagehide', () => { if (beatSaveT) { clearTimeout(beatSaveT); beatSaveT = 0; savePrefs(); } });
 window.IntervalBand = {
   version: 'v5',
   transport, STYLES, GTR_VOICES, BASS_VOICES, KEYS_VOICES, KITS, GTR_PARTS, KEYS_PARTS, RECORDED_KITS,
-  SYNTH_VOICES, SYNTH_PARTS, SYNTHS, VOICE_GROUPS, synthRole, ensureSynth, needsSynth,
+  SYNTH_VOICES, SYNTH_PARTS, SYNTHS, VOICE_GROUPS, VOICE_HIDDEN, synthRole, ensureSynth, needsSynth,
   get prefs() { return prefs; },
   setPrefs(patch) { prefs = { ...prefs, ...patch }; savePrefs(); if (patch.players) prefetchPlayers(); },
   setPlayer(k, patch) { prefs.players[k] = { ...prefs.players[k], ...patch }; savePrefs(); },
   applyStyle, lineup, instState, instHd, chug: () => chugState, kitState, ensureSounds, isLoading: () => loading,
   get previewing() { return transport.playing && cur && cur.spec.preview ? cur.spec.preview : null; },
+  jamFrom: (f) => { jamSource = typeof f === 'function' ? f : null; }, jamSpec: () => (jamSource ? jamSource() : null), buildSong, loopSong, current: () => cur,
   playLoop, updateLoop, momentNow, moments: __mods["styles"].moments, momentBar: __mods["arranger"].momentBar, stop, release, releaseLeft: () => Math.max(0, releasing - performance.now()), position, preview,
   get playing() { return transport.playing; },
   get looping() { return !!(transport.playing && cur && transport.song === cur.song); },

@@ -21,8 +21,81 @@ have them read better, with realistic material?" Folio only; switch off, every l
 - **The bare-bulb reference** (`R0_LAMP=open` in `dev/render/truth/scene.py.txt`): a bulb halfway under the lifted card;
   `baseline-2026-12-05/lamp-models.webp` sets it beside the lantern and the app. Its colour on the paper is faint: the
   bulb's direct light swamps the bounce off the card's underside.
-- **Proof:** `folio` (with its night checks), `edge_aa`, `budget_bytes`, `smoke` pass; `lit_same` against `main` before r-1.
+- **Proof:** `folio` (with its night checks), `edge_aa`, `budget_bytes`, `smoke`, `store` pass; `lit_same` against `main` at `06c281f` (chart-1), switch off, every hash equal.
 
+## 5 Dec 2026 · Trust 2, A2: one chart, everywhere (release `2026-12-06.chart-1`)
+
+The adversarial audit's F-046, F-061, F-062; ADR-068. Chris, 5 Dec: "Continue the plan".
+
+- **One chart, built by the band**: `chartOf` resolves a band setup with the band's own builders, the code that plays
+  it (title, key, mode, metre, grouping, tempo, style, sections, chords bar for bar); `jamChart` is what Jam would play
+  now, or what it last played. `meterOf` owns a metre's arithmetic: the band's beats per bar, `k` to quarter notes
+  (7/8: 3.5 a bar), the groups (2 + 2 + 3).
+- **Jam** registers its setup (`chartSpec`, `jamFrom`, on every render) and tags its plays `source: "jam"`.
+- **Call and answer** (`partner.js`): "What Jam is playing" is Jam's chart through the band. It read `interval.jam.v1`,
+  which says nothing of a song from Jam's preset menu (Seven-Eight Prog came across as the previous loop), folded the
+  mode to major or minor and had no metre; the storage read and the partner's copy of Jam's forms (`JAM_FORMS`) are
+  deleted. A tune keeps its own metre unless you choose one; the partner's beats and bar come from `meterOf`; its clock
+  converts the band's beats (`run.map`), so its bar is the band's bar; its beat bar is the band's beats in the metre's
+  groups (`pips` takes groups), as Jam's dock shows them. It counted four beats in everything but 6/8 and 3/4.
+- **Previews** play in the entry's own metre and mode (`preview`): nine library progressions with their own metre
+  played in 4/4, and Karsilama in Phrygian (the band plays Phrygian dominant; `MODE_FROM_SCALE` names it).
+- **Stop wins**: `transport.play` takes `alive`, and `playLoop`/`playSong` pass their start token; Stop pressed while
+  the audio context wakes no longer starts the band when it is ready.
+- **A failed recording is tried again by the next start** (`failAt`, `startN`; instruments and kits). It stayed missing
+  for the session. Not on a timer: one start that is still waiting does not fetch it repeatedly.
+- **An engine started while a recording loads** no longer surfaces that recording's failure as an unhandled error
+  (the replayed `sendInst` catches; its own caller already hears it).
+- **Weight.** The chart's resolver (`meterOf`, `chartOf`, `jamChart`) lives in `partner.js`, its only reader, built on
+  the band's own builders (`buildSong`, `loopSong`, now exported with `jamSpec` and `current`); in the page it put the
+  Fretboard and the Library over their ceilings. The page's dead copies of compose's layering (`ivOverlay`,
+  `ivChecks`, `ivPass135`, 3.6 KB of source; their comment said tools still used them; none does) are deleted
+  (ADR-056). The page is 1.7 KB smaller than `trust-2`'s; each first-load ceiling comes down 1 KB.
+- **Proof.** `chart1` (new; fast tier and CI's quick set): the nine previews (bar and beats per bar), Karsilama's mode,
+  Seven-Eight Prog from Jam's preset menu to Call and answer with storage saying otherwise (name, chords bar for bar,
+  metre, mode), the partner's metre in five library tunes (3/4, 5/4, 7/8, 9/8, 12/8), the started partner (7/8 band,
+  the partner's bar the band's bar, beat bar 2 + 2 + 3), Play then Stop at once, and recordings blocked then reachable.
+  Each fails on `trust-2`; all pass. Not driven: the export of a non-4/4 chart. Found and recorded: the shell has no
+  Phrygian dominant (F-077, C1). Known limit: "What Jam is playing" needs Jam opened this session.
+
+## 6 Dec 2026 · The metronome can't freeze; synth stand-ins off the menus (release `2026-12-06.pulse-1`)
+
+Chris: "The click was fine. The bead never moved at all." (slice 4 plan, step 1); "Hiding them for now sounds good."
+
+- **The clock** (`blocks/09-iv-band.js` `nowFrame`): the output timestamp is used only while it agrees with the audio
+  context's own time within 0.5 s. Some phones report one that stands still while sound plays; the bead read it.
+- **The metronome** (`pulse.js`): its display starts on the press; if the shared clock stalls for 250 ms it carries
+  on from the screen's clock (wrapping at the bar) and rejoins at the next beat; if the context's time stops too,
+  "Sound isn't reaching the speaker" with Try again; `#/fretboard?pulse=debug` prints the clocks for a screenshot.
+- **Off the menus** until a recorded replacement passes Chris's ear (`VOICE_HIDDEN`; the partner's Synth group): FM
+  clavinet, FM mallets, Poly brass, Brass hits, the partner's Synth brass and FM mallets. A song or style already
+  playing one keeps it (City Pop's DX7-style mallets; the partner's default for City Pop and Trap).
+- Proven: `pulse_clock` (new: a frozen timestamp, a held clock, a stopped context, the readout), `rhythm`, `smoke`,
+  `trust`, `band_polish`, `budget_bytes` (page +248 bytes, inside the ceilings).
+
+## 6 Dec 2026 · Bass rigs v1 released (`2026-12-06.bass-1`)
+
+Chris on the clips: "the new -2db was the best across the board". Merged onto r-1; ceilings 3 KB over r-1's
+(ADR-067); the fast tier's browser checks pass but `quality`'s known export check (F-052).
+
+## 5 Dec 2026 · Bass rigs v1: a rig per style, and the bass 2 dB lower in the mix (branch `bass-v1`)
+
+Chris: "work on the bass guitar's sophistication. Go through the same process of researching how the top amp sim
+effects chains work for each specific genre, and apply them to the bass guitar tones throughout the app. It's also
+a little too loud in the mix right now." Research and figures: `dev/project/research/bass-tone.md`.
+
+- **The engine** (`BassRig`, block 08): input high-pass and compressor, tube warmth, a Linkwitz-Riley split with the
+  low band on its own compressor and the top through a pre-EQ, a 2x-oversampled drive and a cabinet's roll-off, then
+  a graphic EQ, a low-pass and a DC blocker. A synth bass is untouched.
+- **The rigs** (`bassrigs.json`, ADR-066): modern, djent, thrash, death, doom, classic, punk, prog, motown, funk,
+  reggae, jazz, pop, blues, latin; which style plays which is the file's `for`. Fitted on the bench
+  (`dev/tools/bass/`: prep, render, feat, fit, rigs, write_rigs): metal's mud -2.1 dB and clank +2.5 with a steadier
+  bottom, funk's snap +5.8 and box -2.7, reggae's attack -6, Motown's top -3.5, the upright within 1.2 dB of before.
+- **Levels**: each rig as loud as the old chain on its styles, then every bass guitar 2 dB lower (`mix`); against the
+  whole band (bench, no room) that is 1.3 to 1.9 LU further down.
+- **Page**: +2,540 bytes; ceilings +3 KB once (ADR-067).
+- Proven: `bass_rigs` (new: the map for all 53 styles, the data's bounds, each rig's level, the tone moves, no NaN,
+  DC or clipping), the fast tier. Bass-alone clips sent 5 Dec, each pair at -20 LUFS. **Unheard.**
 ## 5 Dec 2026 · R phase begun: a ground truth (R0), lit edges (R5), the display transforms side by side (R1)
 
 Chris shared "Interval — Folio realism phase plan" (R0 to R6) and said "Let's implement". Released as
