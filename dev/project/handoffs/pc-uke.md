@@ -1,0 +1,70 @@
+# PC interface and ukulele pass · handoff (open)
+
+Brief: `../briefs/pc-ukulele-2026-12-06.md` (Chris, 6 Dec 2026). Branch: `pc-uke-0` (not released). This file is
+the plan and the state; update it at every checkpoint.
+
+## A. What was observed (6 Dec 2026, step 0)
+
+Observed means seen in the session's headless Chrome (software WebGL) or in Chris's photo and clip; nothing here was
+seen on his monitor or GPU, and nothing was heard.
+
+PC
+- **Ultrawide is unused.** At 3440×1440 every place sits in a ~1,380 px column at native size: about 60% of the
+  screen is empty paper, the Neck is ~330 px tall, Jam's neck fills a third of the height. At 2560×1080 the Chords
+  neck is ~40% of the width. Nothing scales the instrument to the window; nothing uses side space for a second tool.
+- **Passing notes contradict their key.** Canon (MARKERS.md) and every legend say "rest of the scale" is a small pale
+  dot; `22-fw-spot.css` overrides it with `!important` to a full-size faint ring, while `48-iv-fb-reach.css` asks for
+  the dot. The board inlays are small solid grey dots between strings, so on screen the inlays look like the key's
+  "rest of C major" and the real passing notes are near-invisible rings (Chris's photo shows it). The inlays also sit
+  under the degree subscripts of the middle strings (fret 5, 9, 12).
+- **Chord changes flickered** (Chris's clip, Chords, Scale context on): every card swapped face in place through pale
+  outlines. Cause and fix in section B.
+- The shape-letter strip above the neck snaps to the new chord at once while the cards are still moving (small).
+- Not a bug: the cropped right panel and neck in Chris's photo are the photo's framing.
+
+Ukulele
+- **The model is right; the chart doesn't say what it knows.** The four tunings (high G, low G, baritone DGBE linear,
+  D tuning ADF♯B re-entrant) are correct in `05-iv-instruments.js`; all 47 curated uke grips in `chords.js` were
+  checked note by note and spell their chords; Am is 2000 with the middle finger (the usual teaching, for Am to F).
+  But the Am chart is identical on high G and low G: the same "R ♭3 5 R" row, no sign that string 4's A is the same
+  pitch as string 1 on high G and an octave below it on low G. The marker canon already has the "same pitch" double
+  ring; the chart doesn't use it. The u03 lesson names Am's notes and never mentions the doubled A.
+- **The uke still sounds like a nylon guitar** (F-006, open since the first audit). Candidate free sources to vet for
+  licence and quality: Pianobook "Lunar Ukulele", PatchArena "FLukelele" (16-bit free version), Decent Samples
+  "Banjo Ukulele" (a banjo-uke, not the main voice). None verified yet.
+- **Guitar-only dead ends.** Fretboard › Chords on a uke says "CAGED shapes are offered in standard-interval six-string
+  tunings" and offers nothing in their place, although GCEA has its own movable family (the guitar's top four a fourth
+  up). Same check needed on Boxes, Neck positions, Practice levels.
+- **Thin curriculum.** Ukulele, first steps is 13 short lessons (u00 to u12) plus six baritone ones; nothing on
+  strumming patterns beyond one, split strokes or chunks, fingerpicking, campanella, chord melody, low G or D tuning.
+
+## B. Done on `pc-uke-0`
+
+1. `7f2cc78` Chords: chord tones step to the next chord. With the scale shown behind a chord, morph's "stays put"
+   claimed every card (each old chord tone's cell becomes a passing note; each new one was one), so every card
+   dissolved in place, and because passing notes are full-size rings each dissolve went through the "same size, new
+   face" dip. A cell that changes between card and passing note no longer holds its card first; cards pair like to
+   like and slide; leftovers still dissolve. `morph` gains "chord change over the scale": fails on `practice-2`,
+   passes here; `marker_states`, `smoke`, `press` pass.
+
+## C. Waiting on Chris
+
+- **A/B: passing notes** (stills sent 6 Dec, guitar day and night, ukulele day; both options draw the board inlays as
+  broad faint printed discs instead of small dots, because small dots there are misread as notes in either case).
+  A: full-size rings, darker than today, key changed to a ring. B: small dots on the string, as the canon says.
+  Recorded answer: (none yet).
+- Questions asked 6 Dec: his monitor(s) and scaling; his ukulele(s) and tuning; what he plays and wants from the uke;
+  whether routine fixes may release to production as they land.
+
+## D. Recommended order (proposed 6 Dec, not yet agreed)
+
+1. Routine fixes and the passing-note pick (this step), released together.
+2. Ukulele, first thing to try on a real uke: the unison and octave made visible and audible on charts and the neck
+   (double ring for same pitch, single ring for an octave, a line in the chart's key), Am graded right in both
+   tunings, and a short Tess lesson built on it. Small, real, testable on his instrument.
+3. Desktop layout for wide windows: the neck sized to the window, with a two-pane layout (instrument plus a companion
+   tool) from about 1,900 px; prototypes at 16:9, 21:9 and 32:9 for an A/B.
+4. Ukulele voice: vet and build a recorded uke set (F-006), heard against today's nylon stand-in.
+5. Ukulele depth: its own movable shapes in place of the CAGED dead end; strumming vocabulary; fingerpicking and
+   campanella; low-G and D-tuning content; repertoire.
+6. Graphics for capable PCs, measured on his GPU (the realism plans R2 to R6 continue there).
