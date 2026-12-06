@@ -47,12 +47,36 @@ Ukulele
    like and slide; leftovers still dissolve. `morph` gains "chord change over the scale": fails on `practice-2`,
    passes here; `marker_states`, `smoke`, `press` pass.
 
-## C. Waiting on Chris
+2. `d391a5a` Ukulele step 1: doubled notes tied on chord charts ("same" for a unison, "8ve" for an octave on a
+   uke; guitar octaves untied), curated uke open grips keep their lesson fingers (C ring finger, Am middle finger;
+   `grip()` closed them to 1), Grip check says "string 4 to string 1" on a re-entrant neck and flags an octave G
+   (high-G uke set to low G, or the reverse) instead of waiting for ever, and u03 explains Am's doubled A in Tess's
+   voice. Test `uke_doubles` (fast tier) fails on `main` and passes here. Not tried on a real uke; not heard.
 
-- **A/B: passing notes** (stills sent 6 Dec, guitar day and night, ukulele day; both options draw the board inlays as
-  broad faint printed discs instead of small dots, because small dots there are misread as notes in either case).
-  A: full-size rings, darker than today, key changed to a ring. B: small dots on the string, as the canon says.
-  Recorded answer: (none yet).
+## C. Chris's answers (6 Dec 2026, second message)
+
+- Setup: a 34-inch 3440×1440 monitor, about 3 feet away while playing, seated. Windows scaling not yet asked.
+- Release routine fixes as soon as they pass ("Push routine fixes right away"); continue with the plan.
+- Passing notes: "if I had to pick, it would be A, but I'm not really a fan"; B "looks good in the video" (the step
+  motion). Asked for an option that functions better. Offered C: the rest of the scale as small named paper chips
+  (about 0.64 of a card, the note name in grey ink, following the Labels setting), the inlays as broad faint printed
+  discs. Mock only (built in a throwaway copy, not on the branch). Waiting on his pick.
+
+## C2. What his setup means (numbers, 6 Dec 2026)
+
+34-inch 3440×1440 is about 110 px per inch (0.232 mm a pixel). At 3 feet (914 mm) one minute of arc is 0.266 mm, so
+one pixel is about 0.87 arcmin at 100% Windows scaling. Display ergonomics (ISO 9241-303 and the guidance built on
+it) put comfortable character height at 20 to 22 arcmin and 16 to 18 as the floor. Estimated from screenshots (to be
+measured in the page), Interval's note letters on the
+neck have a cap height of about 10 px (about 9 arcmin), the degree subscripts about 6 px (about 5 arcmin), body text
+about 9.5 px (about 8 arcmin): roughly half the floor. Everything the player reads while holding the instrument
+needs to be about 2 to 2.4 times larger at his distance; that, not more panels, is the first use of an ultrawide.
+At 2x the neck is about 2,660 px wide for 22 frets, which a 3,440 px screen holds and a 1,920 px one does not.
+
+## C3. Waiting on Chris
+
+- **Passing notes**: A, B or C (section C).
+- Windows display scaling; whether he uses browser zoom.
 - Questions asked 6 Dec: his monitor(s) and scaling; his ukulele(s) and tuning; what he plays and wants from the uke;
   whether routine fixes may release to production as they land.
 
