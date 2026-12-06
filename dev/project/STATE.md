@@ -16,6 +16,8 @@ whenever production changes. Last verified: 6 December 2026, release `2026-12-06
    waiting on Chris's guitar for the acceptance session; Triads and Clean picking next).
    `r-phase.md` (Folio realism, Chris's plan of 5 Dec): R0's ground-truth rig and R5's lit edges, released behind the
    Folio switch as `2026-12-05.r-1`; R1's side by side waits for his pick.
+   `pc-uke.md` (Chris's PC and ukulele brief of 6 Dec, `briefs/pc-ukulele-2026-12-06.md`): step 0 on branch
+   `pc-uke-0` (chord changes step instead of flickering); the passing-note A/B and four questions wait for him.
 
 4. **`DECISIONS.md`**: what has been decided since the move to git, and why.
 5. **`../README.md`**: how the build is made, the rules for changing it, the standing design decisions.
