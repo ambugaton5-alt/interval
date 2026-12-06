@@ -272,5 +272,33 @@
     break: ["Solo break", "The band stops. It’s all yours; land on the one."],
     drums: ["Just the drums", "Lock in with the groove."],
   };
-  (typeof window !== 'undefined' ? window : globalThis).IntervalMoments = { table, jamDirector, words };
+
+  // jam light v2 (6 Dec 2026). Chris, in Jam: "I'm finding it hard to tell what's being played." The neck was lit by one
+  // strike per chord, at its first beat, of a textbook voicing: not the band's rhythm, nor what its guitar plays. Now the
+  // transport hands every list of events it sends the engine to this (t: the transport), and each stroke of the band's
+  // guitar (its plucks within 50 ms; a band with no guitar playing: its keys' or synth's notes) goes out as `ivl-notes`
+  // (src 'band') when the engine's clock says it is heard; the lit neck lights those pitches among the chord's cards, and
+  // the chord chart strums with it. `dur` is the time to the next stroke (a muted stroke is short), so eighth-note strums
+  // pulse and a ringing chord glows. The chart's own strike at each chord's first beat is gone (nothing sounded it).
+  // Here, not on the page: it is wanted only once the band plays.
+  function heard(t, list) {
+    let g;
+    const go = (d, gen = t.gen, ms = ((d.f - t.nowFrame()) / t.sr) * 1e3) =>
+      gen === t.gen && (ms > 8 ? setTimeout(() => go(d, gen), ms) : dispatchEvent(new CustomEvent('ivl-notes', { detail: d })));
+    let ev = list.filter((e) => e.inst === 'gtr' && e.k === 'pluck');
+    if (!ev.length) ev = list.filter((e) => (e.inst === 'keys' || e.inst === 'synth') && e.k === 'on');
+    for (const e of ev) {
+      if (!g || e.f - g.f > t.sr / 20) {
+        if (g) go(g);
+        g = { f: e.f, src: 'band', midis: [], vel: 0, dur: e.mute > 0.2 ? 0.3 : 2 };
+        const l = t.lastStroke;
+        if (l && l.dur > 1) l.dur = (e.f - l.f) / t.sr;
+        t.lastStroke = g;
+      }
+      g.midis.push(e.n);
+      g.vel = Math.max(g.vel, e.v);
+    }
+    if (g) go(g);
+  }
+  (typeof window !== 'undefined' ? window : globalThis).IntervalMoments = { table, jamDirector, words, heard };
 })();

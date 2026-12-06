@@ -1515,7 +1515,7 @@ function ensureTurns() {
     // same way; without it the band plays as written
     // (?v=2: bump it when the page asks the file for something new. Its name carries no hash, F-023, so a browser may
     // hold an older copy.)
-    const mo = new Promise((res) => { if (window.IntervalMoments) return res(); const sc = document.createElement('script'); sc.src = new URL('moments.js?v=2', document.baseURI).href; sc.onload = sc.onerror = res; document.head.appendChild(sc); })
+    const mo = new Promise((res) => { if (window.IntervalMoments) return res(); const sc = document.createElement('script'); sc.src = new URL('moments.js?v=3', document.baseURI).href; sc.onload = sc.onerror = res; document.head.appendChild(sc); })
       .then(() => { const M = window.IntervalMoments; if (M && M.table && M.table.pat && M.table.who) MOMENTS = M.table; }).catch(() => {});
     // bass rigs v1: each style's bass rig (bassrigs.json) comes the same way; without it the bass plays its old chain
     const br = fetch(new URL('bassrigs.json?v=@@HASH:bassrigs.json@@', document.baseURI).href).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.rigs && j.for) BASSRIGS = j; }).catch(() => {});
@@ -3895,7 +3895,7 @@ class Transport {
     if (msg.type === 'config' && msg.voices && msg.voices.gtr && window.IntervalAmp) { try { window.IntervalAmp.voice(msg.voices.gtr); } catch (e) {} }
     if (msg.type === 'config' && this.room && (msg.reverb || msg.room != null)) { try { this.room.config(msg); } catch (e) {} } // quality v5
     if (msg.type === 'events' && window.IntervalAmp && window.IntervalAmp.activity) window.IntervalAmp.activity(msg.list, this); // audio-lean v1
-    if (msg.type === 'events') { const cv = clickVoice(); if (cv) for (const e of msg.list) if (e.inst === 'click' && !e.voice) e.voice = cv; } // rhythm engine v1
+    if (msg.type === 'events') { const cv = clickVoice(); if (cv) for (const e of msg.list) if (e.inst === 'click' && !e.voice) e.voice = cv; window.IntervalMoments?.heard?.(this, msg.list); } // rhythm engine v1; jam light v2 (moments.js)
     // config and zones are state: keep the latest so a replacement engine can be rebuilt
     if (msg.type === 'config') this.pendingConfig = { ...(this.pendingConfig || {}), ...msg, mix: { ...((this.pendingConfig || {}).mix || {}), ...(msg.mix || {}) } };
     if (msg.type === 'zones') { this.zoneLog = (this.zoneLog || []).filter((z) => z.msg.inst !== msg.inst); this.zoneLog.push({ msg }); transfer = []; }
