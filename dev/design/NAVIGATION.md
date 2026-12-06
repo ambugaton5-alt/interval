@@ -121,14 +121,14 @@ called Scale shapes; Arpeggios is new. The section ids stayed (`neck`, `time`, `
 | Section | Exercises (levels) |
 | --- | --- |
 | Fretboard | Find the note (6) · Build it (6) |
-| Scales & arpeggios | Scale shapes (6) · Arpeggios (6) |
+| Scales & arpeggios | Scale shapes (7) · Arpeggios (6) |
 | Chords | Chord changes (6) · Triads (6) |
 | Rhythm & picking | Strumming (6) · Keep the time (6) |
 | Ears | Hear the degree (5) · Hear an interval (5) · Hear the chords (5) · Hear the rhythm (6) · Play it back (5) |
 | Improvise | Land on the chord (4) · Call and answer (4) |
 
-Planned in the design doc and not built yet: Clean picking (Rhythm & picking), Scale shapes' Play
-along level, Strumming's Accents and Keep the time's The band changes.
+Planned in the design doc and not built yet: Clean picking (Rhythm & picking), Strumming's Accents and Keep the time's
+The band changes, and CAGED connections (its own plan: https://claude.ai/artifact/KSoddyzCoDMKPKmtdWy5CZ).
 
 **The find field** ("What do you want to work on?") folds the rows to those whose title, section, purpose, levels or
 `kw` hold every word typed (small words dropped; a trailing s forgiven). `kw` carries a teacher's names for the skill and
@@ -186,6 +186,18 @@ See and Jam, the level names). What each level asks and which engine draws it is
    above the tonic) runs eight rounds from the answers you mix up, on the first level of that kind; a summary where the
    same two were confused twice offers *Practise this pair*. A round of your own set is kept beside the ladder
    (`mem.custom`), never on it.
+
+### Scale shapes, level 1: Play along (practice next v1, phase 1, 6 Dec 2026)
+
+One of the Neck's own boxes at your tempo (design doc: https://claude.ai/artifact/KSoddyzCoDMKPKmtdWy5CZ). The boxes,
+their up and down routes and the key's roles come from the lenses (`along` on the lens instance, `atAlongData` in
+`atlas.js`); the page and the sound are `Along` in `practice.js`, so the Fretboard's first load doesn't carry them.
+Orders: up and back, down and up, in threes, in fours, in thirds, chord tones, chord tones with passing notes (the step
+between the third and the fifth). Quarters to sixteenths, 40 to 200 bpm; This box (four passes) or Up the neck and back
+(a box a pass); the guide plays the notes (softly after the first pass) or only the click; fingers, degrees or notes;
+CAGED or 3 per string (shared with Shape memory). The due note is ringed; a card lights only when it sounds. Ungraded:
+a round counts as played. The levels after it moved up one; records (`mem.v` 2, read the same way by the home),
+`PX3_OLD`, `PX3_READ`, the readings' links and cards, the terms and the Neck's links moved with them.
 
 ### Triads (practice next v1, 6 Dec 2026)
 

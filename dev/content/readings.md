@@ -4211,7 +4211,7 @@ Knowing two fragments separately doesn't mean you can get from one to the other.
 
 **Scale shapes** trains the same thing on the neck: a position you've played, rebuilt with only its first note shown. Retrieval, not rereading. **Arpeggios** does it with a chord, one note at a time.
 
-[[tool practice ex=shapes level=2]]
+[[tool practice ex=shapes level=3]]
 
 ## Repetition needs something to notice  {#repetition-needs-something-to-notice}
 
@@ -7740,9 +7740,9 @@ The reason to finish the set is freedom. With all five, there is no fret where y
 
 > Learn two boxes and the way between them first. Add the rest when the music asks for more neck.
 
-[The box next door](#/library/N03) and [Five boxes, one scale](#/library/N04) take them in that order, and [Shape memory](#/practice/shapes?level=1&from=library) keeps score.
+[The box next door](#/library/N03) and [Five boxes, one scale](#/library/N04) take them in that order, and [Shape memory](#/practice/shapes?level=2&from=library) keeps score.
 
-[[tool practice ex=shapes level=1]]
+[[tool practice ex=shapes level=2]]
 %%% LX-PENTA
 @summary The minor pentatonic is the five notes three different minor scales share. The two gaps in it decide which scale you’re in, so filling them is how you leave the box without leaving the box.
 ---
@@ -7874,9 +7874,9 @@ You don't have to choose for life. They're two ways of cutting up the same neck,
 - **Let the help fade.** Trace it, then fill it in around the chord, then start from the roots, then from nothing.
 - **Finish on the guitar.** Tapping a screen is not fingering a scale. Play it up and back without looking, then be honest with yourself.
 
-[Shape memory](#/practice/shapes?level=1&from=library) in Practice does all four for you: six short reps, mixed, each shape back on its own schedule, with less help each time you get it right.
+[Shape memory](#/practice/shapes?level=2&from=library) in Practice does all four for you: six short reps, mixed, each shape back on its own schedule, with less help each time you get it right.
 
-[[tool practice ex=shapes level=1]]
+[[tool practice ex=shapes level=2]]
 
 ## Try it  {#try-it}
 
@@ -8177,7 +8177,7 @@ Next time the chords rest and the lead hand gets more room, starting with the bo
 @related B14, N04, LX-PENTA, LX-SHAPES, B14L
 @keywords pentatonic, box 2, second position, A minor pentatonic, connect boxes, scale shapes, slide, lead guitar, positions
 @objective Play the second position of the minor pentatonic and move between it and the first inside one phrase.
-@tools [{"label": "Open the joins", "href": "#/fretboard/boxes?mode=join&from=library", "icon": "fretboard"}, {"label": "Practice: shape memory", "href": "#/practice/shapes?level=1&from=library", "icon": "practice"}, {"label": "Jam: a minor blues in A", "href": "#/jam/lib:minorblues?key=A&mode=minor&from=library", "icon": "jam"}]
+@tools [{"label": "Open the joins", "href": "#/fretboard/boxes?mode=join&from=library", "icon": "fretboard"}, {"label": "Practice: shape memory", "href": "#/practice/shapes?level=2&from=library", "icon": "practice"}, {"label": "Jam: a minor blues in A", "href": "#/jam/lib:minorblues?key=A&mode=minor&from=library", "icon": "jam"}]
 ---
 The first path left you one box of five notes at fret 5. It does a great deal, and it has walls. Every string tops out at fret 7 or 8, and a solo that never leaves starts repeating itself. The notes carry on past the wall.
 
@@ -8239,7 +8239,7 @@ Next time, three more boxes, which is all of them, and a way to keep five shapes
 @related N03, LX-SHAPES, LX-PENTA, N05, B14
 @keywords pentatonic, five positions, five boxes, scale shapes, whole neck, shape memory, change key, E minor pentatonic, positions
 @objective Play the minor pentatonic in all five positions and place them in a new key.
-@tools [{"label": "Open Boxes", "href": "#/fretboard/boxes?from=library", "icon": "fretboard"}, {"label": "Practice: shape memory", "href": "#/practice/shapes?level=1&from=library", "icon": "practice"}, {"label": "Jam: a minor blues in A", "href": "#/jam/lib:minorblues?key=A&mode=minor&from=library", "icon": "jam"}]
+@tools [{"label": "Open Boxes", "href": "#/fretboard/boxes?from=library", "icon": "fretboard"}, {"label": "Practice: shape memory", "href": "#/practice/shapes?level=2&from=library", "icon": "practice"}, {"label": "Jam: a minor blues in A", "href": "#/jam/lib:minorblues?key=A&mode=minor&from=library", "icon": "jam"}]
 ---
 Two boxes down. There are three more, and after the fifth the first one comes round again twelve frets higher. That is the whole pentatonic neck, in every key.
 
@@ -8271,7 +8271,7 @@ Five shapes at once is a memory test. One new shape joined to one you know is a 
 
 Play each one up and back, then cross into its neighbour and return. [Boxes](#/fretboard/boxes?from=library) draws all five, one under the next. **Shape memory** asks you to rebuild them a few at a time and brings back the ones you missed. A few minutes most days does more than an hour on Sunday.
 
-[[tool practice ex=shapes level=1]]
+[[tool practice ex=shapes level=2]]
 
 [Scale shapes: the rooms, and the doors between them](#/library/LX-SHAPES) is the reference for all of this.
 
@@ -8304,7 +8304,7 @@ Next time the chords come back. They've been inside these boxes all along.
 @related LX-CAGED, N02, N04, N06, E05
 @keywords CAGED, chord shapes, C major, five shapes, movable shapes, whole neck, chord and scale, G shape, D shape
 @objective Find one major chord in five places using the C, A, G, E and D shapes.
-@tools [{"label": "Open the Neck with chords", "href": "#/fretboard/shapes?view=shape&grips=1&from=library", "icon": "fretboard"}, {"label": "Practice: shape memory", "href": "#/practice/shapes?level=1&from=library", "icon": "practice"}, {"label": "Jam: four chords in C", "href": "#/jam/lib:axis?key=C&mode=major&from=library", "icon": "jam"}]
+@tools [{"label": "Open the Neck with chords", "href": "#/fretboard/shapes?view=shape&grips=1&from=library", "icon": "fretboard"}, {"label": "Practice: shape memory", "href": "#/practice/shapes?level=2&from=library", "icon": "practice"}, {"label": "Jam: four chords in C", "href": "#/jam/lib:axis?key=C&mode=major&from=library", "icon": "jam"}]
 ---
 You have two chord shapes that move: the E shape from string 6 and the A shape from string 5. Open position gave you three more, C, G and D, and they move too. Laid end to end, the five cover the whole neck, and the system is named for the order they come in: **CAGED**.
 
@@ -9202,7 +9202,7 @@ Next time is the last checkpoint, and after it the path hands you over to your o
 @related N01, N02, N04, N05, N06, N07
 @keywords checkpoint, review, self assessment, barre chords, pentatonic positions, CAGED, triads, major scale position, whole neck, can I move on
 @objective Check the first stage of the second path: chords, boxes and a scale anywhere on the neck.
-@tools [{"label": "Open the Neck", "href": "#/fretboard/shapes?from=library", "icon": "fretboard"}, {"label": "Practice: shape memory", "href": "#/practice/shapes?level=1&from=library", "icon": "practice"}, {"label": "Jam: a blues in A", "href": "#/jam/lib:blues12?key=A&mode=major&from=library", "icon": "jam"}]
+@tools [{"label": "Open the Neck", "href": "#/fretboard/shapes?from=library", "icon": "fretboard"}, {"label": "Practice: shape memory", "href": "#/practice/shapes?level=2&from=library", "icon": "practice"}, {"label": "Jam: a blues in A", "href": "#/jam/lib:blues12?key=A&mode=major&from=library", "icon": "jam"}]
 ---
 A checkpoint, and nothing new. This stage was about where things are. The same chords and the same five notes turned up all over the neck. Today you find out how much of it has stuck.
 
@@ -9210,7 +9210,7 @@ A checkpoint, and nothing new. This stage was about where things are. The same c
 
 1. **Change barre chords in time.** F to Fm and back, four beats each. Then G, C and D between frets 3 and 5, with a strum you like.
 2. **Find a chord two ways.** Say B♭m, E♭ and F♯m out loud, then find each with its root on string 6 and again on string 5. If the frets come slowly, a few rounds of [Name the note](#/practice/find-note?level=1) will speed them up.
-3. **Play all five boxes** of A minor pentatonic, up and back, from box 5 to box 4. Keep [Shape memory](#/practice/shapes?level=1&from=library) going until nothing comes back as missed two days running.
+3. **Play all five boxes** of A minor pentatonic, up and back, from box 5 to box 4. Keep [Shape memory](#/practice/shapes?level=2&from=library) going until nothing comes back as missed two days running.
 4. **Cross a seam in the middle of a phrase.** Box 1 into box 2 on string 3, and home again.
 5. **Find C major in five places**, low to high. Then G major.
 6. **Play C, F and G as triads** on strings 3, 2 and 1, chopped on the off-beats.

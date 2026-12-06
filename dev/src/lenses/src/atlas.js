@@ -1589,7 +1589,7 @@ function atlasTool(api) {
     const handoff = HO({ k: 'at-ho',
       see: { label: 'Chord shapes in this key', href: '#/fretboard/chords?from=shapes', onClick: () => halt() },
       read: A.seams !== 'none' && bread ? { label: bread.title, href: '#/library/LX-BSTRING', onClick: () => halt() } : read[0] ? { label: read[0].title, href: `#/library/${read[0].id}` } : null,
-      practice: cur ? { label: `Test me on this ${unit}`, href: atTestHref(A.sys, cur.fam) } : { label: 'Shape memory', href: '#/practice/shapes?level=1&from=fretboard' },
+      practice: cur ? { label: `Test me on this ${unit}`, href: atTestHref(A.sys, cur.fam) } : { label: 'Shape memory', href: '#/practice/shapes?level=2&from=fretboard' },
       jam: { label: 'Jam in this key', onClick: () => { halt(); api.carry({ to: '#/jam?fit=1&from=shapes', label: 'Jam is in the same key', why: null }); } } });
     // re-inserting the neck resets its scroller to the nut; a redraw that keeps the camera puts it back where the hand left it
     if (st.sheet) {
@@ -1699,7 +1699,7 @@ function atlasBlock(b, api) {
         Ne({ k: 'atf-layer', label: 'Show', size: 'is-small', value: A.layer, options: [{ value: 'root', label: 'Roots' }, { value: 'chord', label: 'Chord' }].concat(atIs7(A.m) ? [{ value: 'penta', label: 'Penta' }] : []).concat([{ value: 'scale', label: 'Scale' }]), onChange: (x) => { st.layer = x; stop(api); draw({ refit: false }); } }),
         hearIt ? W({ k: 'atf-hear', label: hearIt.id === 'shape' ? 'Hear it' : hearIt.label, icon: 'play', kind: 'is-quiet is-small', onClick: () => hear(api, hearIt, nk, { bpm: hearIt.id === 'shape' || hearIt.id === 'walk' ? 150 : 84, owner: 'Shapes' }) }) : null));
     be(cap, b.lead ? l('p', { class: 'iv-ln-fig-lead' }, b.lead) : null, atLegend(res.legend), l('p', null, b.caption || plain(res.caption)),
-      l('div', { class: 'iv-row iv-ln-fig-foot' }, l('a', { class: 'iv-textlink', href: href(), 'data-k': 'atf-open' }, 'Open on the Neck'), l('a', { class: 'iv-textlink', href: '#/practice/shapes?level=1&from=library', 'data-k': 'atf-practice' }, 'Practice: Shape memory')));
+      l('div', { class: 'iv-row iv-ln-fig-foot' }, l('a', { class: 'iv-textlink', href: href(), 'data-k': 'atf-open' }, 'Open on the Neck'), l('a', { class: 'iv-textlink', href: '#/practice/shapes?level=2&from=library', 'data-k': 'atf-practice' }, 'Practice: Shape memory')));
     atDraw(nk, A, res, { refit, zoom });
   }
   be(fig, headEl, nk.host, cap);
@@ -1729,12 +1729,29 @@ function atlasCard() {
   atStyle();
   const d = atData(), sys = d.sys === 'nps' ? 'nps' : 'caged', g = d[sys], o = AT_ORDER[sys], due = atDue(sys), un = atUnlocked(sys);
   const learned = o.filter((f) => (g[f] || {}).box >= 3).length;
-  return l('li', null, l('a', { class: 'iv-pr-drill iv-ln-program', href: '#/practice/shapes?level=1', 'data-k': 'ln-atlas' },
+  return l('li', null, l('a', { class: 'iv-pr-drill iv-ln-program', href: '#/practice/shapes?level=2', 'data-k': 'ln-atlas' },
     Be('fretboard'),
     l('span', { class: 'iv-pr-drill-t' }, l('strong', null, 'Shape memory'), l('span', null, 'Rebuild each scale shape from memory, a few at a time. The ones you know come back less often.'),
       l('small', null, due.length ? `${due.length} ${due.length === 1 ? 'shape' : 'shapes'} due now` : learned === o.length ? 'All shapes learned. They still come back now and then.' : `${un.length} of ${o.length} shapes open · ${sys === 'nps' ? '3 per string' : 'CAGED'}`),
       learned ? l('span', { class: 'iv-ln-meter', role: 'img', 'aria-label': `${learned} of ${o.length} shapes learned` }, o.map((f) => l('i', { class: (g[f] || {}).box >= 3 ? 'is-done' : '' }))) : null),
     Be('arrow')));
+}
+// ---------------------------------------------------------------- Play along's data (practice next v1, phase 1)
+// Practice draws Play along (practice.js, Along); the boxes, their routes and the key's roles are the Neck's own, so
+// what you memorise there is what you play there. Kept small: Fretboard pays for every byte of this file.
+function atAlongData(api, q = {}) {
+  const d = atData(), sys = q.sys === 'nps' || q.sys === 'caged' ? q.sys : d.sys === 'nps' ? 'nps' : 'caged';
+  const nk = Store.data.atlasTool || {}, nf = nk.box && nk.box !== '*' ? nk.box : nk.last || null;
+  const fam = q.fam || (nf && (sys === 'nps') === /^n/.test(nf) ? nf : null);
+  const A = atModel(api, { sys, box: fam || (sys === 'nps' ? 'n0' : 'E'), from: q.from != null ? q.from : nk.from != null ? nk.from : 5, labelsBox: 'fingers', layer: 'scale' });
+  if (!A.shapes.length) return null;
+  const m = A.m, pt = (n) => ({ s: n.s, f: n.f, midi: n.midi, finger: n.finger });
+  return {
+    sys, i: Math.max(0, A.shapes.indexOf(A.cur || A.shapes[0])), key: keyText(m), tonicPc: m.key.tpc, minor: m.key.scale.quality === 'min',
+    shapes: A.shapes.map((x) => ({ fam: x.fam, short: x.short, from: x.fg.frame.from, span: atSpan(x.fg), notes: x.fg.notes.map(pt), up: atUp(m, x.fg).filter(Boolean).map(pt) })),
+    role: (midi) => atRole(m, midi, null), deg: (midi) => { const x = m.key.byPc.get(mod(midi, 12)); return x ? { label: x.label, family: x.family } : null; },
+    name: (midi) => T.spName(T.spellPc(m.key, mod(midi, 12))), setSys: (v) => { d.sys = v; Store.save(); },
+  };
 }
 const AT = { session: null };
 function atRoute(view, id, q, api) {
@@ -1762,14 +1779,14 @@ function atHome(api) {
         l('span', { class: 'iv-ln-meter', 'aria-label': `Level ${it.box || 0} of 5` }, [1, 2, 3, 4, 5].map((k) => l('i', { class: (it.box || 0) >= k ? 'is-done' : '' }))),
         l('small', { class: due ? 'is-due' : '' }, lock ? 'Opens with its neighbours' : !it.seen ? 'New' : due ? 'Due now' : `Back in ${atWhen(it.due - now)}`));
     })),
-    l('div', { class: 'iv-row iv-ln-next' }, W({ k: 'at-pr-go', label: 'Start six reps', icon: 'play', kind: 'is-primary', disabled: !supported, href: '#/practice/shapes?level=1&sub=go' }),
+    l('div', { class: 'iv-row iv-ln-next' }, W({ k: 'at-pr-go', label: 'Start six reps', icon: 'play', kind: 'is-primary', disabled: !supported, href: '#/practice/shapes?level=2&sub=go' }),
       W({ k: 'at-pr-look', label: 'Look first on the Neck', icon: 'fretboard', kind: 'is-quiet', href: '#/fretboard/shapes?from=practice' })),
     l('p', { class: 'iv-note' }, 'New shapes open two at a time, next to ones you know, so you learn the doorway along with the shape. If a session feels harder than drilling one shape twenty times, that’s the mix doing its job: it feels worse today and sticks better next week.'));
   return true;
 }
 // Test me (Neck, Boxes): six reps on one box, interleaved with its two neighbours, the doorways in and out. Interleaved
 // beats blocked for retention (Rohrer & Taylor 2007; Kang 2016), and the neighbours are the ones a hand mixes it up with.
-const atTestHref = (sys, fam) => `#/practice/shapes?level=1&sub=go&sys=${sys}&fam=${encodeURIComponent(fam)}&from=fretboard`;
+const atTestHref = (sys, fam) => `#/practice/shapes?level=2&sub=go&sys=${sys}&fam=${encodeURIComponent(fam)}&from=fretboard`;
 function atFocus(sys, f) {
   const o = AT_ORDER[sys], i = o.indexOf(f);
   if (i < 0) return null;
@@ -1860,7 +1877,7 @@ function atRep(api) {
   else if (r.kind === 'hands') btns = [W({ k: 'at-g2', label: 'Nailed it', kind: 'is-primary', onClick: () => atGrade(api, 2) }), W({ k: 'at-g1', label: 'Shaky', onClick: () => atGrade(api, 1) }), W({ k: 'at-g0', label: 'Lost', onClick: () => atGrade(api, 0) }), W({ k: 'at-peek', label: C0.peek ? 'Hide' : 'Peek', kind: 'is-quiet', onClick: () => { C0.peek = !C0.peek; atRep(api); } })];
   else btns = [r.kind === 'build' && r.support >= 3 ? W({ k: 'at-check', label: 'Check', kind: 'is-primary', onClick: () => atCheck(api) }) : null, W({ k: 'at-show', label: 'Show me', kind: 'is-quiet', onClick: () => { C0.gave = true; C0.targets.forEach((k) => C0.found.add(k)); atGrade(api); } })];
   be(PR.view,
-    head(`${S.focus ? `Test me: ${atFamName(S.sys, S.focus)}` : 'Shape memory'} · rep ${S.i + 1} of ${S.reps.length} · ${r.kind === 'build' ? lvl : r.kind === 'door' ? 'Connections' : 'On your guitar'}`, title, null, '#/practice/shapes?level=1', 'Shape memory'),
+    head(`${S.focus ? `Test me: ${atFamName(S.sys, S.focus)}` : 'Shape memory'} · rep ${S.i + 1} of ${S.reps.length} · ${r.kind === 'build' ? lvl : r.kind === 'door' ? 'Connections' : 'On your guitar'}`, title, null, '#/practice/shapes?level=2', 'Shape memory'),
     l('p', { class: 'iv-ln-prompt', 'aria-live': 'polite' }, C0.result ? l('span', null, l('strong', null, C0.result[0]), ' ', C0.result[1]) : prompt),
     nk.host,
     l('div', { class: 'iv-row iv-ln-next' }, btns),
@@ -1915,9 +1932,9 @@ function atSummary(api) {
   AT.session = null;
   try { dispatchEvent(new CustomEvent('iv-practice-result', { detail: { engine: 'lens', id: 'lens.atlas', got: n, of: S.log.length } })); } catch (e) {}
   be(PR.view,
-    head(S.focus ? `Test me: ${atFamName(S.sys, S.focus)} · done` : 'Shape memory · done', `${n} of ${S.log.length} clean`, null, '#/practice/shapes?level=1', 'Shape memory'),
+    head(S.focus ? `Test me: ${atFamName(S.sys, S.focus)} · done` : 'Shape memory · done', `${n} of ${S.log.length} clean`, null, '#/practice/shapes?level=2', 'Shape memory'),
     l('p', { class: 'iv-ln-prompt' }, n === S.log.length ? 'Every one. Next time, try them in another key.' : 'Mixed practice feels harder than drilling one shape twenty times. That’s the point: it sticks. Come back when something’s due.'),
-    l('div', { class: 'iv-row iv-ln-next' }, W({ k: 'at-again', label: 'Back to Shape memory', icon: 'back', kind: 'is-primary', href: '#/practice/shapes?level=1' }), W({ k: 'at-look', label: S.focus ? 'Look at it on the neck' : 'Look on the Neck', icon: 'fretboard', kind: 'is-quiet', href: S.focus ? `#/fretboard/shapes?sys=${S.sys}&box=${encodeURIComponent(S.focus)}&from=practice` : '#/fretboard/shapes?from=practice' })));
+    l('div', { class: 'iv-row iv-ln-next' }, W({ k: 'at-again', label: 'Back to Shape memory', icon: 'back', kind: 'is-primary', href: '#/practice/shapes?level=2' }), W({ k: 'at-look', label: S.focus ? 'Look at it on the neck' : 'Look on the Neck', icon: 'fretboard', kind: 'is-quiet', href: S.focus ? `#/fretboard/shapes?sys=${S.sys}&box=${encodeURIComponent(S.focus)}&from=practice` : '#/fretboard/shapes?from=practice' })));
   return true;
 }
 
@@ -1930,6 +1947,7 @@ function atSummary(api) {
       cards,
       route,
       stop(api) { stop(api); if (PR.jam) endJam(api, true); },
+      along: atAlongData,
       title: (id) => { const m = /^lens\.([A-Z]\d\d)/.exec(id || ''); const x = m && (EX.byId[m[1]] || C.program(m[1])); return x ? x.title : null; },
       IL,
     };

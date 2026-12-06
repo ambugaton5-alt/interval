@@ -9,6 +9,7 @@ dev/design/NAVIGATION.md, Practice). On a phone, with a fake microphone so Liste
   4b. Triads: the chain of grips matches the doc (Em 4-5-3, C 5-5-3, G 4-3-3, D 2-3-2 on strings 3-2-1; the same loop
      on 4-3-2), Hear it grades which strings move, the grips level asks without a microphone and hears three notes in
      order with one, Held notes takes taps, New strings moves the loop;
+  4c. Scale shapes: Play along is level 1, the Neck's five boxes in order, a round recorded; an older record moves up one;
   4. every level runs: Hear it records itself; With the route asks how it went without a microphone and grades pitch in
      order with one (a stray note spoils one pass); Landmarks grades the named note; From memory takes taps in order;
      By ear takes a key without the microphone and the deciding note you play with it; Carry it moves position and key;
@@ -52,7 +53,7 @@ with sync_playwright() as p:
     check(shown == ["Keep the time"] and shown2 == ["Hear the chords"] and none and pg.evaluate("document.querySelectorAll('.iv-x3-secs li:not([hidden])').length") == 15,
           f"the find field folds rows by the problem named ({shown}, {shown2}, nothing-matches {none})")
     go("#/practice/from-memory?level=3", 1500)
-    check(pg.evaluate("location.hash") == "#/practice/shapes?level=2", f"From memory's address lands on Scale shapes, Play it from memory ({pg.evaluate('location.hash')})")
+    check(pg.evaluate("location.hash") == "#/practice/shapes?level=3", f"From memory's address lands on Scale shapes, Play it from memory ({pg.evaluate('location.hash')})")
     # 2. routes
     go("#/practice/arpeggios?level=2", 2200)
     want = {
@@ -198,6 +199,21 @@ with sync_playwright() as p:
         res = pg.evaluate("IVPR3T.tri().state().res.filter(Boolean).map(r=>r.clean)")
         check(res.count(True) == 7 and res.count(False) == 1 and pg.evaluate(TRI)["L"]["2"]["last"] == [7, 8], f"with the microphone, each chord's three notes are heard in order ({res})")
     pg.evaluate("IVListen.stop(); localStorage.setItem('interval.practice.v3', JSON.stringify({x:{}, listen:{on:false}}))")
+    # 4c. Scale shapes: Play along is level 1; an old record moves up one; a round of Play along is recorded
+    pg.evaluate("IVListen.stop(); localStorage.setItem('interval.practice.v3', JSON.stringify({x:{shapes:{lv:1,at:1,L:{'1':{n:1,last:[6,6],best:1,at:1}}}}, listen:{on:false}}))")
+    pg.reload(); pg.wait_for_timeout(1800)
+    line = pg.evaluate("[...document.querySelectorAll('.iv-pr-drill')].find(a=>a.getAttribute('href')==='#/practice/shapes').querySelector('small').textContent")
+    go("#/practice/shapes?level=1", 3500)
+    mig = pg.evaluate("JSON.parse(localStorage.getItem('interval.practice.v3')).x.shapes")
+    check("Level 2 of 7 · Rebuild the box" in line and mig["lv"] == 2 and list(mig["L"].keys()) == ["2"], f"a Shape memory record from before Play along moves up one level ({line}, {mig})")
+    boxes = pg.evaluate("(()=>{document.querySelector('[data-k=al-box]').click(); return [...document.querySelectorAll('[data-k^=al-box-]')].map(b=>b.textContent)})()")
+    check(boxes == ["C · 1", "A · 2", "G · 5", "E · 7", "D · 10"], f"Play along offers the Neck's five boxes in C major, in order up the neck {boxes}")
+    pg.click('[data-k="al-sub:4"]'); pg.wait_for_timeout(600)
+    pg.click('[data-k=al-go]'); pg.wait_for_timeout(3000)
+    ring = pg.evaluate("!!document.querySelector('.iv-x3-stage .iv-pr-neck')") and "Follow the ring" in pg.evaluate("document.querySelector('.iv-x3-arp .iv-pr-prompt').textContent")
+    pg.wait_for_selector('[data-k=al-faster-again]', timeout=40000)
+    rec = pg.evaluate("JSON.parse(localStorage.getItem('interval.practice.v3')).x.shapes.L['1']")
+    check(ring and rec and rec["last"] == [1, 1], f"Play along plays a round with the due note ringed, and records it ({rec})")
     # 5. Hear both, Play it, your pair
     pg.evaluate("IVListen.stop(); localStorage.setItem('interval.practice.v3', JSON.stringify({x:{}, listen:{on:false}}))")
     pg.reload(); pg.wait_for_timeout(1800)

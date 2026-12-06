@@ -2,6 +2,26 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · Practice next v1, part 3: Play along, and a CAGED trainer planned (release `2026-12-06.practice-2`)
+
+Chris: "Make changes, tweaks, and refinements, and start the next phase, focusing on scale shape play along (could you
+research and create a plan to integrate a highly useful and pedagogically fruitful CAGED patterns and connections
+trainer mode)". The plan is the Claude Doc "Interval: Scale shapes play-along and the CAGED connections trainer"
+(https://claude.ai/artifact/KSoddyzCoDMKPKmtdWy5CZ): Play along now, then a CAGED connections exercise in two phases.
+
+- **Play along** is Scale shapes' level 1 (NAVIGATION.md, Play along). The Neck's own boxes via a small data hook in the
+  lenses (`atAlongData`, about 0.9 KB of `lenses.js`); the page and sound in `practice.js` (`Along`), because a first
+  build inside the lenses put 10 KB on the Fretboard's first load and `budget_bytes` refused it.
+- **Scale shapes' levels moved up one**, and everything that names them moved too: the record (`mem.v` 2 in
+  `practice.js`, read the same way by the home's `ivPx3Mem`), `PX3_OLD` (lens.atlas to 2, from-memory to 3), the
+  `lens.atlas.go` redirect, `PX3_READ`, the Neck's links (`atlas.js`), seven readings' links and cards (rebuilt, merged,
+  composed; LX-SHAPES's tools in the `lenses.json` and `content136.json` layers), the terms.
+- **Refinements**: Hear both says how much wider or narrower your interval is ("Yours is one fret wider: listen for the
+  gap"); the transport bars put their Play key at the row's end wherever they wrap.
+- This release also carries part 2, Triads.
+- Tests: `practice_next` (Play along, the moved record, the boxes in order), `practice_home` (seven levels, the moved
+  redirects).
+
 ## 6 Dec 2026 · Practice next v1, part 2: Triads
 
 The design doc's second exercise (Chords › Triads, six levels: Hear it, With the grips, Held notes, From memory, A new

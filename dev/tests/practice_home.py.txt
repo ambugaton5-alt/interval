@@ -141,13 +141,13 @@ for f in ("content-text.json", "content.json", "terms.json", "chords.js", "lense
     hits = OLDRE.findall(txt) + _re.findall(r'"ex":\s*"(?:echo|from-memory)"', txt)   # a lesson's practice card names its exercise by id
     if hits: left[f] = sorted(set(hits))[:6]
 check3(not left, f"no old practice address in any shipped file {left}")
-LV = {"find-note": 6, "build": 6, "shapes": 6, "arpeggios": 6, "changes": 6, "triads": 6, "strum": 6, "keep-time": 6, "hear-rhythm": 6, "hear-degree": 5,
+LV = {"find-note": 6, "build": 6, "shapes": 7, "arpeggios": 6, "changes": 6, "triads": 6, "strum": 6, "keep-time": 6, "hear-rhythm": 6, "hear-degree": 5,
       "hear-interval": 5, "hear-chords": 5, "play-back": 5, "land": 4, "call-answer": 4}
 OLD = {"name": "find-note?level=1", "all": "find-note?level=3", "ps.degree-find": "build?level=5", "ps.chord-anatomy": "build?level=1&target=triad",
        "ps.ear-changes": "hear-chords?level=5", "play.changes?set=C,G": "changes?level=3&set=C,G", "play.answer": "call-answer",
-       "lens.atlas": "shapes?level=1", "ps.ear-chord?only=maj,min": "hear-chords?only=maj,min", "lens.atlas.go": "shapes?level=1&sub=go",
+       "lens.atlas": "shapes?level=2", "ps.ear-chord?only=maj,min": "hear-chords?only=maj,min", "lens.atlas.go": "shapes?level=2&sub=go",
        "echo": "strum?level=1", "echo?level=3": "strum?level=4", "play.echo": "strum?level=1",
-       "from-memory": "shapes?level=2", "from-memory?level=4": "shapes?level=2"}   # practice next v1: From memory retired
+       "from-memory": "shapes?level=3", "from-memory?level=4": "shapes?level=3"}   # practice next v1: From memory retired
 PAGE = """()=>{const v=document.querySelector('.iv-practice'), s=v&&v.querySelector('.iv-x3-stage');
  return {title:(v.querySelector('.iv-x3-head h2')||{}).textContent||'', on:[...v.querySelectorAll('.iv-x3-lv.is-on b')].map(b=>b.textContent),
   n:v.querySelectorAll('.iv-x3-lv').length, d:(v.querySelector('.iv-x3-d')||{}).textContent||'', h:s?Math.round(s.getBoundingClientRect().height):0,
