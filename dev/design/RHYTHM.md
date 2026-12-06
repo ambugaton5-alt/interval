@@ -96,12 +96,13 @@ hit between the steps of the grid is refused and says so. The card's readout is 
 score. A beat runs to 16 bars. Anything that changes the card's height after the first paint moves the staff under
 the lit paper's canvas without telling it: keep the card's height fixed (the readout holds its line from the start).
 
-## The switch
+## Always on (integrate-1, 6 Dec 2026; ADR-082)
 
-Settings › Rhythm (`interval.rhythm`, `?rhythm=on`), per device, off by default. Off it must stay invisible: no
-element, no fetch of `groove.js`, `pulse.js` or `kits/click`, the click a synthesized tick, the band's arrangements
-byte for byte as before (`rhythm` test, `band_direct_arrange`). The exact-frame clock is the one exception: it is a
-correction and runs for everyone.
+There is no switch: the engine is how the app keeps time. Chris approved it on 6 Dec and Settings › Rhythm went, with
+every off path (the band's random drift and old swing, the drum view's limits, the two-grid strum). The hook clears the
+old record (`interval.rhythm`); `?rhythm=` changes nothing. The first paint carries only the hook and the chip:
+`groove.js` and `feel.json` come with the first tap or key, `pulse.js` and `kits/click` when the metronome or a click
+needs them (`rhythm` test, "fresh"). Until the score is there, Natural plays as Tight.
 
 ## Clicks
 

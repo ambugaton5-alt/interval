@@ -2,10 +2,11 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
-## 6 Dec 2026 · integrate-1: one app, no previews (branch `integrate-1`)
+## 6 Dec 2026 · integrate-1: one app, no previews (release `2026-12-06.integrate-1`)
 
 Chris: "Can we integrate all the confirmed branches into one now, without having the settings option to select them?"
-He chose all three preview switches, all four open branches, and to delete the old code (ADR-082).
+He chose all three preview switches, all four open branches, and to delete the old code (ADR-082); then "I've looked
+at and approved folio, stand, rhythm engine etc. Polish any issues and push".
 
 - **Merged**: `practice-3` (CAGED connections; its chord chart's decision renumbered ADR-078, since strings v2 had 077),
   `strings-v2` (round two), `jam-head-2` (its playing chord's band now a crisp ring: the halo failed glow lint), and
@@ -21,8 +22,11 @@ He chose all three preview switches, all four open branches, and to delete the o
 - **Weight**: the look's faces, papers, stylesheet and lighting (about 347 KB) are now on every first load. Ceilings
   rise once to the measured sizes: Fretboard 2.349, Library 2.125, Jam 2.086 MB (`budget_bytes`, ADR-082); the way
   back is written there.
-- **Found, not caused here**: `quality`'s studio export check fails on `main` too (the captured amp renders 1.8 dB
-  under the engine's own amp; the gate is 1.5 dB). Left for its owner.
+- **Polish**: `quality`'s studio export check had failed since heavy guitar v3 (on `main` too): it compared the captured
+  and modelled amps by plain RMS, which counts the modelled amp's extra lows as 1.8 dB more; heavy v3 levelled the two
+  by K-weighted loudness (within 0.2 LK on its bench), and the check now does too (passes). The canon (FOLIO.md,
+  RHYTHM.md, STAND.md, NAVIGATION.md, README) describes one app; the Stand's empty-pins note no longer sends you to
+  Find; CAGED level 1 no longer says the map is "above".
 - Tests rewritten for one app: `folio` (always on, no Look, Fieldwork's controls gone), `stand_home` (a fresh device
   opens on the Stand), `rhythm` (a fresh device has the chip; nothing of the engine before the first tap).
 

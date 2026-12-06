@@ -4421,7 +4421,7 @@ function Ro(t, { places: e, content: n, ...o }) {
             ccBy4(),
           ),
           l("li", null, "Strings and percussion, and the metronome\u2019s woodblock and claves: VSCO-2 Community Edition and VCSL by Versilian Studios, CC0"),
-          /* rhythm slice 1: feel.json, the band drummer's measured feel (Settings › Rhythm); same commit as the data */
+          /* rhythm slice 1: feel.json, the band drummer's measured feel; same commit as the data */
           l(
             "li",
             null,

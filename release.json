@@ -2,7 +2,7 @@
  "app": "interval",
  "release": "2026-12-06.integrate-1",
  "sha256": {
-  "index.html": "9b17e8d7d548d6f57c2c5e7450386d0ffd637d161f22142e1fe16abd0c116dc6",
+  "index.html": "7471ed8183be851de583b32923d67514d2704b6840c9d3234bea24733b872381",
   "lenses.js": "b3e57017e9bba40aa728d485c29e53a7f3751c1d247c96bff11fd481743799c8",
   "practice.js": "366d8588d94fc0ecfe56c5788657a9e9865ed8b43342e1dc33d11898ab6ed721",
   "partner.js": "80f8e92608d6e79a10762e2611814a8e3d501b14e61d3dbf0ecc766b1fa08747",

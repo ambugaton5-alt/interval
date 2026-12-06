@@ -93,7 +93,11 @@ EXPORT = """async () => {
   const sid = B.newSong('loop', { bars: ['I', 'V', 'vi', 'IV'], tempo: 120, one: true }), song = B.prefs.songs[sid];
   const meas = async (r) => { const ab = await r.blob.arrayBuffer(), d = new DataView(ab), n = (ab.byteLength - 44) / 4; let e = 0, pk = 0; const x = new Float32Array(n);
     for (let i = 0; i < n; i++) { const v = d.getInt16(44 + i * 4, true) / 32768; x[i] = v; e += v * v; pk = Math.max(pk, Math.abs(v)); }
-    return { amped: r.amped, secs: +(n / 48000).toFixed(2), rms: +(10 * Math.log10(e / n + 1e-20)).toFixed(2), peak: +pk.toFixed(3), x }; };
+    // integrate-1: and its K-weighted loudness (BS.1770, as UPRIGHT), the measure heavy guitar v3 levelled the two amps by
+    const K = [[[1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, 0.73248077421585]], [[1, -2, 1], [1, -1.99004745483398, 0.99007225036621]]];
+    const filt = (z, [bb, aa]) => { const y = new Float64Array(z.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < z.length; i++) { const v = bb[0] * z[i] + bb[1] * x1 + bb[2] * x2 - aa[1] * y1 - aa[2] * y2; x2 = x1; x1 = z[i]; y2 = y1; y1 = v; y[i] = v; } return y; };
+    let ke = 0; for (const v of filt(filt(x, K[0]), K[1])) ke += v * v;
+    return { amped: r.amped, secs: +(n / 48000).toFixed(2), rms: +(10 * Math.log10(e / n + 1e-20)).toFixed(2), k: +(10 * Math.log10(ke / n + 1e-20)).toFixed(2), peak: +pk.toFixed(3), x }; };
   let prog = 0;
   const a = await meas(await B.renderSong(song, { tempo: 120 }, (p) => { prog = Math.max(prog, p); })), b = await meas(await B.renderSong(song, { tempo: 120 }, null, { amp: false }));
   let d = 0; const n = Math.min(a.x.length, b.x.length); for (let i = 0; i < n; i++) d += (a.x[i] - b.x[i]) ** 2;
@@ -167,8 +171,10 @@ with sync_playwright() as p:
           u1['up'] == 'ready' and abs(u1['rms'] - u0['rms']) <= 1.0 and abs(u1['k'] - u0['k']) <= 1.0 and u1['peak'] < 0.99, [u0, u1])
     x0, x1 = st['export'], hi['export']
     check('standard: a song is saved as before (the engine alone, the same audio with or without the amp path)', x0['a']['amped'] is False and x0['diffDb'] < -80, x0)
-    check('studio: a song with an electric guitar is saved through the captured amp, at the level of the engine\'s own amp (within 1.5 dB), nothing clipped, progress reported',
-          x1['a']['amped'] is True and x1['b']['amped'] is False and abs(x1['a']['rms'] - x1['b']['rms']) < 1.5 and x1['a']['peak'] < 0.99 and x1['a']['secs'] == x1['b']['secs'] and x1['diffDb'] > -40 and x1['prog'] == 1, x1)
+    # integrate-1: the level is K-weighted loudness, as heavy guitar v3 levelled them (captured and modelled amp within 0.2
+    # LK on its bench); plain RMS reads the modelled amp's extra lows as 1.8 dB more, which the ear does not
+    check('studio: a song with an electric guitar is saved through the captured amp, as loud as the engine\'s own amp (K-weighted, within 1.5 dB), nothing clipped, progress reported',
+          x1['a']['amped'] is True and x1['b']['amped'] is False and abs(x1['a']['k'] - x1['b']['k']) < 1.5 and x1['a']['peak'] < 0.99 and x1['a']['secs'] == x1['b']['secs'] and x1['diffDb'] > -40 and x1['prog'] == 1, x1)
     print('  studio electric: standard ready in %d ms, studio set in %d ms; partner nylon: %d recordings, %d s, %d MB, in %d ms' % (e1['stdMs'], e1['hdMs'], p1['zones'], p1['secs'], p1['floatMB'], p1['ms']))
     check('no page errors in either tier', not st['errs'] and not hi['errs'], [st['errs'], hi['errs']])
     print('  studio acoustic: standard ready in %d ms, studio set in %d ms' % (hi['hd']['stdMs'], hi['hd']['hdMs']))
