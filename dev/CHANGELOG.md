@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
+## 6 Dec 2026 · Viewport units under Size on screen (a fix; release `2026-12-06.pc-uke-5`)
+
+Found checking the menus on Chris's screen: with Size on screen at 200% (3440x1440, Auto), CSS vh and vw still measure
+the real window, so the rail (100dvh) was 1440 tall in a 720 window and Settings sat a window below the fold; any
+dialog sized in vh could overrun. `dev/tools/page.py.txt` `vunits` writes every built viewport length as
+`calc(N*var(--iv-vh,1vh))` (idempotent; skips anything glued to a word, a dot, a hash or base64 punctuation);
+`play.js` and `chords.js`, not built, carry the long form; `blocks/68-iv-scale.js` sets `--iv-vh` and `--iv-vw` to a
+hundredth of the zoomed window and removes them at 100%. Proven: `scale` (the rail one window tall, Settings on
+screen, no sideways scroll), desktop, seated, smoke, budget_bytes (every ceiling rises 1.4 KB, once).
+
 ## 6 Dec 2026 · PC and ukulele pass, step 5: the ukulele's own voice (release `2026-12-06.pc-uke-4`)
 
 Chris: "Start with integrating and polishing the ukulele voice, publish". F-006 ("Ukulele plays nylon-guitar

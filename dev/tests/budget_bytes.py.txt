@@ -185,6 +185,11 @@ CEILINGS = {"#/fretboard": 2_361_400, "#/library": 2_137_400, "#/jam": 2_098_400
 # the guitar warmed being the one the instrument sounds: 1,110 bytes. Measured: Fretboard 2,361,797, Library 2,137,654,
 # Jam 2,098,787. Every ceiling rises 1.2 KB, once, owed back with L0b: 2.3620, 2.1378, 2.0990 MB.
 CEILINGS = {"#/fretboard": 2_362_000, "#/library": 2_137_800, "#/jam": 2_099_000}
+# viewport units v1 (6 Dec 2026, a fix): at 200% Size on screen, vh and vw still measured the real window, so the rail
+# was two windows tall and Settings sat below the fold on Chris's ultrawide. Every built viewport length becomes
+# calc(N*var(--iv-vh,1vh)) (dev/tools/page.py.txt vunits). Measured: Fretboard 2,363,102, Library 2,139,148, Jam
+# 2,100,092. Every ceiling rises 1.4 KB, once, owed back with L0b: 2.3634, 2.1392, 2.1004 MB.
+CEILINGS = {"#/fretboard": 2_363_400, "#/library": 2_139_200, "#/jam": 2_100_400}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)

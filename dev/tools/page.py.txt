@@ -98,7 +98,20 @@ def esbuild(text, loader, flags):
     r = subprocess.run([ESBUILD, f"--loader={loader}", *flags], input=text.encode(), capture_output=True)
     if r.returncode:
         raise SystemExit(f"esbuild failed:\n{r.stderr.decode()[:2000]}")
-    return r.stdout.decode().rstrip("\n")
+    return vunits(r.stdout.decode().rstrip("\n"))
+
+
+# viewport units v1 (6 Dec 2026). Size on screen (blocks/68-iv-scale.js) zooms the page, and a zoomed page's vh and vw
+# still measure the real window: at 200% on a 3440x1440 screen, 100dvh is two windows tall and the rail's Settings sat a
+# window below the fold. So every built viewport length reads a custom property the scale block keeps at one hundredth
+# of the zoomed window, falling back to the native unit when the page isn't zoomed: 92vw -> calc(92*var(--iv-vw,1vw)).
+# Write vh and vw as usual. Idempotent (an already-wrapped fallback is skipped); a number glued to a word, a dot, a hash
+# or base64 punctuation is not a length and is left alone. play.js and chords.js aren't built: they carry the long form.
+_VU = re.compile(r"(?<![\w.#/+=-])(?<!--iv-vh,)(?<!--iv-vw,)(-?(?:\d+\.?\d*|\.\d+))([dsl]?)v([hw])\b")
+
+
+def vunits(text):
+    return _VU.sub(lambda m: f"calc({m.group(1)}*var(--iv-v{m.group(3)},1{m.group(2)}v{m.group(3)}))", text)
 
 
 BAND_BLOCK, BAND_TEXT = "09-iv-band.js", "bandtext.json"
@@ -190,6 +203,8 @@ def render():
             src = esbuild(src, "css", ["--minify-whitespace", "--charset=utf8"])
         elif mode == "engine-string":
             src = "window.__ENGINE_SRC = " + json.dumps(src, ensure_ascii=False) + (";" if b.get("semi") else "") + b.get("tail", "")
+        if mode != "engine-string" and not b["name"].endswith(".json"):
+            src = vunits(src)
         if b["tag"] == "style":
             src = re.sub(r"url\(@@FONT:([^@]+)@@\)", font_in, src)  # small faces, inline; big ones use @@FONTFILE@@
         if re.search("</" + b["tag"], src, re.I):

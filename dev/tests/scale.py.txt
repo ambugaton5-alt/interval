@@ -38,6 +38,10 @@ with sync_playwright() as p:
     check(i["z"] == 2 and i["inner"] == [1720, 720, 2] and i["short"], f"3440x1440, Auto: 200%, a 1720x720 window at 2x, marked short {i}")
     check(i["board"] == [232, 227, 1334, 318], f"the Chords neck is where Chrome's 200% puts it {i['board']}")
     check(i["cv"] and abs(i["cv"][0] - 2 * i["cv"][1]) <= 2, f"its lit canvas has the screen's real pixels {i['cv']}")
+    # viewport units v1: vh and vw measure the zoomed window (the rail is one window tall, Settings at its foot on screen)
+    v = pg.evaluate("""()=>{const s=document.querySelector('.iv-rail-set').getBoundingClientRect(), r=document.querySelector('.iv-rail').getBoundingClientRect();
+      return [Math.round(r.height), Math.round(s.bottom), document.documentElement.scrollWidth-document.documentElement.clientWidth]}""")
+    check(v[0] == 720 and 600 < v[1] <= 720 and v[2] <= 0, f"the rail is one window tall, Settings on screen, no sideways scroll (rail, Settings' foot, overflow: {v})")
     # a real click at a card's real place
     # (its place as scripts see it, times the zoom, is where it is on the screen; the mouse works in screen px)
     xy = pg.evaluate("()=>{const g=[...document.querySelectorAll('.udf-board .udf-n:not(.k-ghost)')].find(e=>e.getBoundingClientRect().left>300); const r=g.getBoundingClientRect(), z=IntervalScale.z(); return [(r.left+r.width/2)*z, (r.top+r.height/2)*z, g.dataset.id]}")
