@@ -2,7 +2,7 @@
 
 Newest first. Each entry: date, what changed, the patch that does it, how it was proven.
 
-## 6 Dec 2026 · Night ambient v2 (Folio, branch `jam-legible`)
+## 6 Dec 2026 · Night ambient v2 (Folio, release `2026-12-06.r-10`)
 
 Chris, on r-9: "Can we very slightly soften and brighten the night ambient light some more". By night the room is 0.25
 (was 0.18) and the lamp 0.52 (was 0.54) on cards and 0.75 (was 0.82) on the paper, whose open sheet still sums to the
@@ -10,6 +10,11 @@ desk's light (folio "one surface", 0.4 of 255); the card falloff floor 0.64 (was
 faces lift about 7 %; a sounding note stands 3.26:1 above silent ones (was 3.44; the rule is 3). Proof: `folio` (every
 check), `edge_aa`, `smoke`, `budget_bytes`; `marker_states`, `even_light` with Folio on; `lit_same` against r-9, equal.
 
+## 6 Dec 2026 · The partner's Strings plays only sustained notes again (release `2026-12-06.strings-2`)
+
+Strings-1 gave the string section four ways of bowing in one map; the partner (Call and answer) read every zone, so a
+line drew spiccato, pizzicato and tremolo recordings at random. It now plays the sustained ones, tuned, from where the
+bow has spoken, with a 30 ms attack (was 90). Its level is unchanged (-17.4 against -17.1 LUFS, partner_level).
 ## 6 Dec 2026 · Printed rim v1 and night shadows v3 (Folio, release `2026-12-06.r-9`)
 
 Chris, on r-7/r-8: "Let's aim for realism re: the ring, while keeping it as visually legible as possible ... The shadows
