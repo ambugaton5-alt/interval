@@ -19,7 +19,9 @@
     { id: 'lydian', name: 'Lydian', steps: [0, 2, 4, 6, 7, 9, 11], family: 'diatonic', quality: 'maj' },
     { id: 'phrygian', name: 'Phrygian', steps: [0, 1, 3, 5, 7, 8, 10], family: 'diatonic', quality: 'min' },
     { id: 'harmonicMinor', name: 'Harmonic minor', steps: [0, 2, 3, 5, 7, 8, 11], family: 'minor', quality: 'min' },
+    { id: 'locrian', name: 'Locrian', steps: [0, 1, 3, 5, 6, 8, 10], family: 'diatonic', quality: 'min' },
     { id: 'melodicMinor', name: 'Melodic minor', steps: [0, 2, 3, 5, 7, 9, 11], family: 'minor', quality: 'min' },
+    { id: 'phrygianDominant', name: 'Phrygian dominant', steps: [0, 1, 4, 5, 7, 8, 10], family: 'minor', quality: 'maj' },
   ];
   const SCALE = Object.fromEntries(SCALES.map((s) => [s.id, s]));
 

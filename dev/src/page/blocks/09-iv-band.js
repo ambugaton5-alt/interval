@@ -7,9 +7,10 @@ __mods["theory"] = (() => {
 // Pure functions, no DOM, no audio. Chords are stored relative to the key
 // (root = semitones above the tonic) so a whole song transposes by changing one field.
 
-const SHARP_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-const FLAT_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
-const TONICS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+const _IVP = (typeof window !== 'undefined' && window.IntervalPitch) || null;
+const SHARP_NAMES = _IVP ? _IVP.SHARPS : ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const FLAT_NAMES = _IVP ? _IVP.FLATS : ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+const TONICS = _IVP ? _IVP.TONICS : ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 
 // Song keys. `rel` is the distance above the major key whose signature spells it (for ♯/♭ choice).
 const MODES = {
@@ -85,7 +86,7 @@ function chordPcs(chord, key) {
   return q.iv.map((i) => mod12(t + chord.root + i));
 }
 
-const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const LETTERS = _IVP ? _IVP.LETTERS : ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
 // scale degree (0-based letter steps) for each semitone offset above the tonic
 const DEGREE_OF = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];
@@ -183,15 +184,24 @@ function parseChord(text, key) {
 // ───────────────────────── Guitar voicings ─────────────────────────
 
 const STANDARD_TUNING = [40, 45, 50, 55, 59, 64]; // E2 A2 D3 G3 B3 E4, string index 0 = low E
+// F-028: use the player's active guitar tuning (Drop D, downtuned, 7- or 8-string) when available
+function activeGuitarTuning() {
+  try {
+    const cur = typeof window !== 'undefined' && window.IntervalInstruments && window.IntervalInstruments.current && window.IntervalInstruments.current();
+    if (cur && cur.family === 'guitar' && Array.isArray(cur.midi) && cur.midi.length >= 6) return cur.midi;
+  } catch {}
+  return STANDARD_TUNING;
+}
 
 const gripCache = new Map();
 
 /**
- * Find a playable 6-string grip for a chord. Returns frets per string (index 0 = low E),
- * -1 for a muted string. Mutes are only allowed on the bass side so the grip can be strummed.
- * `near` biases toward a fret position (to keep progressions in one area of the neck).
+ * Find a playable guitar grip for a chord on any 6-, 7-, or 8-string tuning.
+ * Returns frets per string (index 0 = lowest string), -1 for a muted string.
+ * Mutes are only allowed on the bass side so the grip can be strummed.
  */
 function guitarGrip(pcs, bassPc, near = 0, tuning = STANDARD_TUNING) {
+  const n = tuning.length;
   const k = pcs.join(',') + '|' + bassPc + '|' + near + '|' + tuning.join(',');
   if (gripCache.has(k)) return gripCache.get(k);
   const need = new Set(pcs.length > 3 ? pcs.filter((_, i) => i !== 2 || pcs.length < 4) : pcs); // a 7th chord may drop its fifth
@@ -204,12 +214,13 @@ function guitarGrip(pcs, bassPc, near = 0, tuning = STANDARD_TUNING) {
       for (let f = Math.max(1, w); f <= w + 3; f++) if (want.has(mod12(open + f))) o.push(f);
       return o;
     });
-    const cur = new Array(6);
+    const cur = new Array(n);
+    const minKeep = Math.max(1, n - 3);
     const rec = (s) => {
-      if (s === 6) { evaluate(cur.slice(), w); return; }
+      if (s === n) { evaluate(cur.slice(), w); return; }
       for (const f of opts[s]) {
         if (f === -1 && s > 0 && cur[s - 1] !== -1) continue; // mutes only contiguous from the bass side
-        if (f === -1 && s >= 3) continue; // keep at least 4 strings
+        if (f === -1 && s >= minKeep) continue; // keep at least 4 strings (or n-minKeep+1)
         cur[s] = f;
         rec(s + 1);
       }
@@ -243,7 +254,7 @@ function guitarGrip(pcs, bassPc, near = 0, tuning = STANDARD_TUNING) {
     const center = fretted.length ? (minF + maxF) / 2 : 0;
     let score = mutes * 0.9 + (maxF - minF) * 0.6 + (barre ? 1.4 : 0) + minF * 0.18 - opens * 0.25 + Math.abs(center - near) * 0.35;
     // prefer the 3rd not doubled on top of a dense voicing
-    const top = sounding[5];
+    const top = sounding[n - 1];
     if (top != null && mod12(top) === pcs[0]) score -= 0.15;
     if (!best || score < best.score) best = { frets: g, score, pos: w };
   }
@@ -254,13 +265,23 @@ function guitarGrip(pcs, bassPc, near = 0, tuning = STANDARD_TUNING) {
   return out;
 }
 
-/** Power chord (root, fifth, octave) on the low strings, as frets per string. */
+/** Power chord (root, fifth, octave) on the low strings, interval-aware for Drop D, downtuned, and 7/8-string guitars. */
 function powerGrip(rootPc, tuning = STANDARD_TUNING, low = true) {
-  const f6 = mod12(rootPc - tuning[0]);
-  const f5 = mod12(rootPc - tuning[1]);
-  const g = [-1, -1, -1, -1, -1, -1];
-  if (low && f6 <= 7) { g[0] = f6; g[1] = f6 + 2; g[2] = f6 + 2; }
-  else { g[1] = f5; g[2] = f5 + 2; g[3] = f5 + 2; }
+  const n = tuning.length;
+  const g = new Array(n).fill(-1);
+  const f0 = mod12(rootPc - tuning[0]);
+  const f1 = n > 1 ? mod12(rootPc - tuning[1]) : 99;
+  const s0 = (low && f0 <= 7) || n < 3 ? 0 : 1;
+  const rFret = s0 === 0 ? f0 : f1;
+  g[s0] = rFret;
+  if (s0 + 1 < n) {
+    const fifth = (tuning[s0] + rFret + 7) - tuning[s0 + 1];
+    if (fifth >= 0 && fifth <= 15) g[s0 + 1] = fifth;
+  }
+  if (s0 + 2 < n) {
+    const oct = (tuning[s0] + rFret + 12) - tuning[s0 + 2];
+    if (oct >= 0 && oct <= 15) g[s0 + 2] = oct;
+  }
   return g;
 }
 
@@ -422,7 +443,7 @@ function avoidNotes(pcs, tones) {
   return pcs.filter((p) => !t.has(p) && t.has(mod12(p - 1)));
 }
 
-return { SHARP_NAMES, FLAT_NAMES, TONICS, MODES, QUALITIES, mod12, tonicPc, usesFlats, pcName, chordPcs, spellDegree, chordName, romanName, diatonicChords, borrowedChords, parseChord, STANDARD_TUNING, guitarGrip, powerGrip, gripNotes, keysVoicing, bassNote, midiToHz, SCALES, KEY_SCALE, intervalName, chordScale, jamNotes, avoidNotes };
+return { SHARP_NAMES, FLAT_NAMES, TONICS, MODES, QUALITIES, mod12, tonicPc, usesFlats, pcName, chordPcs, spellDegree, chordName, romanName, diatonicChords, borrowedChords, parseChord, STANDARD_TUNING, activeGuitarTuning, guitarGrip, powerGrip, gripNotes, keysVoicing, bassNote, midiToHz, SCALES, KEY_SCALE, intervalName, chordScale, jamNotes, avoidNotes };
 })();
 __mods["genres"] = (() => {
 // More of the world for the band: odd and compound metres, and the genres that live in them.
@@ -1509,7 +1530,7 @@ let turnsState = 0, turnsP = null;
 function ensureTurns() {
   if (!turnsP) {
     turnsState = 1;
-    const got = fetch(new URL('turns.json', document.baseURI).href).then((r) => (r.ok ? r.json() : {}))
+    const got = fetch(new URL('turns.json?v=@@HASH:turns.json@@', document.baseURI).href).then((r) => (r.ok ? r.json() : {}))
       .then((T) => { for (const id in T) if (STYLES[id] && !STYLES[id].drumsB) STYLES[id].drumsB = T[id]; }).catch(() => {});
     // band moments v1: what a band may do of its own accord (moments.js: the table and Jam's director, 9 KB) comes the
     // same way; without it the band plays as written
@@ -1520,7 +1541,9 @@ function ensureTurns() {
     // bass rigs v1: each style's bass rig (bassrigs.json) comes the same way; without it the bass plays its old chain
     const br = fetch(new URL('bassrigs.json?v=@@HASH:bassrigs.json@@', document.baseURI).href).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.rigs && j.for) BASSRIGS = j; }).catch(() => {});
     // never hold Play for it: four seconds at most, and a late arrival still lands for the next play
-    turnsP = Promise.race([Promise.all([got, mo, br]), new Promise((r) => setTimeout(r, 4000))]).then(() => { turnsState = 2; });
+    // Music Brain v2: late-loaded alongside moments.js (0 bytes on first load, ADR-029/ADR-053)
+    const mb = new Promise((res) => { if (window.IntervalBrain) return res(); const sc = document.createElement('script'); sc.src = new URL('music-brain.js?v=@@HASH:music-brain.js@@', document.baseURI).href; sc.onload = sc.onerror = res; document.head.appendChild(sc); }).catch(() => {});
+    turnsP = Promise.race([Promise.all([got, mo, br, mb]), new Promise((r) => setTimeout(r, 4000))]).then(() => { turnsState = 2; });
   }
   return turnsP;
 }
@@ -1538,7 +1561,7 @@ __mods["arranger"] = (() => {
 // timed performance events for the engine, plus a timeline for the UI.
 // Same input → same events → same hash. "Tight" feel adds no timing or velocity changes.
 
-const { chordPcs, chordName, guitarGrip, powerGrip, gripNotes, keysVoicing, bassNote, mod12, STANDARD_TUNING, QUALITIES, tonicPc } = __mods["theory"];
+const { chordPcs, chordName, guitarGrip, powerGrip, gripNotes, keysVoicing, bassNote, mod12, STANDARD_TUNING, activeGuitarTuning, QUALITIES, tonicPc } = __mods["theory"];
 const { STYLES, METERS, METER_GROOVES, VEL, ARP, TRAVIS, DRUM_FILLS, BUILD_FILLS, SOFT_FILLS, SYNTHS, VOICE_ALIAS, synthRole, fillFamily, fillPattern, moments, FILL_FAMILY } = __mods["styles"];
 const { MODES } = __mods["theory"];
 
@@ -1865,7 +1888,8 @@ function arrange(song, opts = {}) {
   const { bars, beats } = songBars(song, opts);
   // band director v1: in a loop, a director (Call and answer) can shape each bar of this pass: energy, fills, crashes,
   // stop-time, breaks, a thinner band. Without one the arrangement is exactly as before.
-  const dir = opts.direct && Array.isArray(opts.direct.bars) ? opts.direct : null;
+  const dir = opts.direct && Array.isArray(opts.direct.bars) ? opts.direct
+    : (typeof _conductor !== 'undefined' && _conductor && _conductor.isActive() ? _conductor.directBars(bars.length, opts.chorusIndex) : null);
   if (dir) bars.forEach((b, i) => { const D = dir.bars[i]; if (D && D.de) b.energy = Math.max(1, Math.min(5, (b.energy || 3) + D.de)); });
   const sub = g.sub;
   const steps = beats * sub;
@@ -1936,6 +1960,29 @@ function arrange(song, opts = {}) {
   // rhythm slice 1 (ADR-060): the score (groove.js `bandFeel`, with feel.json) says where a measured
   // drummer puts each hit (until feel.json arrives, Natural as Tight); null before the score arrives and outside 4/4.
   const FX = GR ? GR.bandFeel({ song, sub, spb, stepTime, R: __mods.rhythms }) : null;
+  // Music Brain v2: harmonic syntax, Viterbi voice-leading, phrase expression & coupled 1/f pocket
+  const BRAIN = typeof window !== 'undefined' && window.IntervalBrain ? window.IntervalBrain : null;
+  const _spice = Math.max(0, Math.min(2, Number(opts.spice ?? song.spice ?? (typeof prefs !== 'undefined' ? prefs.spice : 0)) || 0));
+  if (BRAIN && _spice > 0 && bars.length && typeof BRAIN.reharmonizeProgression === 'function') {
+    const _reharm = BRAIN.reharmonizeProgression(bars, song.key, _spice);
+    for (let i = 0; i < bars.length; i++) if (_reharm[i]) bars[i].segs = _reharm[i].segs;
+  }
+  const brainAnalysis = BRAIN && bars.length ? BRAIN.analyzeProgression(bars, song.key, chordPcs) : null;
+  const brainGuides = BRAIN && bars.length && typeof BRAIN.guideToneThreads === 'function' ? BRAIN.guideToneThreads(bars, song.key, chordPcs) : null;
+  const brainExpr = BRAIN && brainAnalysis ? BRAIN.planPhraseExpression(bars, brainAnalysis) : null;
+  const brainKeys = BRAIN && bars.length && band.keys && band.keys.on
+    ? BRAIN.solveKeysVoicings(bars.map((b) => b.segs[0]), song.key, chordPcs, {
+        lo: 52, hi: 79, maxNotes: 4,
+        avoidLo: band.gtr && band.gtr.on ? 52 : 0,
+        avoidHi: band.gtr && band.gtr.on ? 64 : 0,
+      })
+    : null;
+  const brainBass = BRAIN && bars.length && band.bass && band.bass.on
+    ? BRAIN.solveBassLine(bars.map((b) => b.segs[0]), song.key, chordPcs, { lo: 28, hi: 48 })
+    : null;
+  const brainClock = BRAIN && !FX && human > 0 && typeof BRAIN.CoupledPocketClock === 'function'
+    ? new BRAIN.CoupledPocketClock(seed, song.style, song.tempo || 120)
+    : null;
 
   // count-in clicks
   // count-in clicks; in odd metres the first beat of each group is accented, so the 2+2+3 is audible before the band
@@ -1984,10 +2031,12 @@ function arrange(song, opts = {}) {
     const barStart = t0 + idx * barSec;
     const evStart = events.length;
     const level = levelFor(bar.energy);
-    const velScale = 0.72 + 0.07 * bar.energy;
+    const bExpr = brainExpr ? brainExpr[idx] : null;
+    const velScale = (0.72 + 0.07 * bar.energy) * (bExpr ? Math.max(0.92, Math.min(1.08, bExpr.velMul)) : 1);
     const D = dir ? dir.bars[idx] || null : null;
-    // band moments v1: a bar the director has given a figure of the style's own (half-time, a breakdown, a blast)
-    const M = D && D.moment && steps === 16 && !(bar.sec.beat && song.patterns && song.patterns[bar.sec.beat]) ? momentBar(D.moment, song.style) : null;
+    // band moments v1 + Music Brain v2 rational-fraction meter adaptation (3/4, 5/4, 6/8, 7/8, 12/8)
+    const _rawM = D && D.moment && !(bar.sec.beat && song.patterns && song.patterns[bar.sec.beat]) ? momentBar(D.moment, song.style) : null;
+    const M = _rawM ? (steps === 16 ? _rawM : (BRAIN ? BRAIN.adaptMomentToMeter(_rawM, steps) : null)) : null;
     // band director v1: stop-time and a break silence every player; the hits are written at the end of the bar
     const stopped = !!(D && (D.stop || D.tacet));
     const mute = stopped ? { drums: true, bass: true, gtr: true, keys: true, synth: true } : D && D.mute ? { ...(bar.sec.mute || {}), ...D.mute } : bar.sec.mute || {};
@@ -2153,7 +2202,7 @@ function arrange(song, opts = {}) {
           if (nxt && (nxt.root !== ch.root || nxt.q !== ch.q)) pc = mod12(tonicPc(keyCtx) + (nxt.bass ?? nxt.root)) - 1;
           else pc = chordRoot + 7;
         }
-        let n = bassNote(mod12(pc), prevBass);
+        let n = (st === 0 && r === 'R' && brainBass && brainBass[idx] != null) ? brainBass[idx] : bassNote(mod12(pc), prevBass);
         if (r === 'W') { const target = bassNote(mod12(tonicPc(keyCtx) + (nextChord.bass ?? nextChord.root)), prevBass); while (n > target) n -= 12; while (n < target - 9) n += 12; while (n < 28) n += 12; }
         if (r === 'R' || r === 'A') prevBass = n;
         n += octave;
@@ -2164,7 +2213,8 @@ function arrange(song, opts = {}) {
         const stac = ghost || song.style === 'funk' || song.style === 'metal';
         let dur = durSteps * stepSec * (stac ? 0.55 : 0.94);
         if (ghost) dur = Math.min(dur, stepSec * 0.6);
-        const t = stepTime(barStart, st) + feel.drums.offset(st === 0 ? 0.3 : 1) * 0.8 + feel.bass.offset() * 0.4 + (fK ? fK(st) : 0);
+        const _bOff = brainClock ? Math.max(-0.012, Math.min(0.012, brainClock.offsetSec('bass', idx, st / sub, false))) : 0;
+        const t = stepTime(barStart, st) + feel.drums.offset(st === 0 ? 0.3 : 1) * 0.8 + feel.bass.offset() * 0.4 + (fK ? fK(st) : 0) + _bOff;
         const v = feel.bass.vel((ghost ? 0.4 : r === 'R' && st % sub === 0 ? 0.86 : 0.76) * velScale * (ghost ? 1 : accent(st, sub)));
         // an 808 or a sub rings to the next note
         if (syBass && (bassVoice === 'b_808' || bassVoice === 'b_sub') && !ghost) dur = durSteps * stepSec * 0.98;
@@ -2222,18 +2272,24 @@ function arrange(song, opts = {}) {
       const riff = RT && RT.riffAt ? RT.riffAt(__mods, song, bar, steps) : null;
       if (riff && riff.pat) pat = fit(riff.pat, steps);
       const gripFor = (ch, near) => {
-        const pcs = chordPcs(ch, keyCtx);
+        const pcs = chordPcs(ch, keyCtx), gtrTun = activeGuitarTuning();
         const bassPc = mod12(tonicPc(keyCtx) + (ch.bass != null ? ch.bass : ch.root));
-        return guitarGrip(pcs, bassPc, near) || guitarGrip(pcs, pcs[0], near) || powerGrip(pcs[0]);
+        return guitarGrip(pcs, bassPc, near, gtrTun) || guitarGrip(pcs, pcs[0], near, gtrTun) || powerGrip(pcs[0], gtrTun);
       };
       const pluck = (t, s, fret, v, muteAmt = 0, lv = null) => {
+        const gtrTun = activeGuitarTuning();
         // heavy guitar v1: a power chord or a chug names its fret, so the engine can play that position's recording
-        push({ t, inst: who, k: 'pluck', s, n: STANDARD_TUNING[s] + fret, v: lv != null ? Math.max(0.05, Math.min(1, v)) : f.vel(v), mute: muteAmt, ...(lv != null ? { lv } : null), ...(part === 'power' || part === 'chug' ? { fr: fret } : null) });
+        push({ t, inst: who, k: 'pluck', s, n: (gtrTun[s] ?? STANDARD_TUNING[s] ?? 40) + fret, v: lv != null ? Math.max(0.05, Math.min(1, v)) : f.vel(v), mute: muteAmt, ...(lv != null ? { lv } : null), ...(part === 'power' || part === 'chug' ? { fr: fret } : null) });
         st8.ringing[s] = true;
       };
       const damp = (t, s, fast) => {
         if (!st8.ringing[s]) return;
-        push({ t, inst: who, k: 'damp', s, fast: !!fast });
+        const relMs = (part === 'chug' || part === 'power') && fast ? 22
+          : (song.style === 'funk' || song.style === 'reggae' || song.style === 'ska') ? 42
+          : fast ? 32
+          : (song.style === 'ambient' || song.style === 'ballad' || song.style === 'shoegaze') ? 165
+          : 95;
+        push({ t, inst: who, k: 'damp', s, fast: !!fast, relMs });
         st8.ringing[s] = false;
       };
       const strum = (t, frets, dir, v, muteAmt, nStrings, lv = null) => {
@@ -2323,7 +2379,7 @@ function arrange(song, opts = {}) {
         segs.forEach((seg) => {
           const pcs = chordPcs(seg.chord, keyCtx);
           const rootPc = mod12(tonicPc(keyCtx) + (seg.chord.bass != null ? seg.chord.bass : seg.chord.root));
-          const frets = powerGrip(rootPc, STANDARD_TUNING, true);
+          const frets = powerGrip(rootPc, activeGuitarTuning(), true);
           for (let st = seg.from; st < seg.to; st++) {
             const c = pat[st];
             if (c === '.') continue;
@@ -2344,8 +2400,9 @@ function arrange(song, opts = {}) {
         segs.forEach((seg) => {
           const rootPc = mod12(tonicPc(keyCtx) + seg.chord.root);
           let s0 = 0;
-          let fr = mod12(rootPc - STANDARD_TUNING[0]);
-          if (fr > 5) { s0 = 1; fr = mod12(rootPc - STANDARD_TUNING[1]); }
+          const chugTun = activeGuitarTuning();
+          let fr = mod12(rootPc - chugTun[0]);
+          if (fr > 5) { s0 = 1; fr = mod12(rootPc - chugTun[1]); }
           const shape = gLevel === 'high' ? [2, 2, 4, 4, 5, 5, 4, 4] : [2, 2, 4, 4, 2, 2, 4, 4];
           const swung = sub === 3 ? [0, 2, 3, 5, 6, 8, 9, 11] : [0, 2, 4, 6, 8, 10, 12, 14];
           swung.forEach((st, i) => {
@@ -2417,7 +2474,7 @@ function arrange(song, opts = {}) {
       const sustains = !piano && (keysVoice === 'strings' || (!!kRole && kRole !== 'arp' && kRole !== 'chip'));
       segs.forEach((seg) => {
         const pcs = chordPcs(seg.chord, keyCtx);
-        const voicing = keysVoicing(pcs, prevKeys, 52, 79, bar.energy >= 4 ? 4 : 3);
+        const voicing = (seg.from === 0 && brainKeys && brainKeys[idx] && brainKeys[idx].length) ? brainKeys[idx].slice(0, bar.energy >= 4 ? 4 : 3) : keysVoicing(pcs, prevKeys, 52, 79, bar.energy >= 4 ? 4 : 3);
         prevKeys = voicing;
         const segT = stepTime(barStart, seg.from);
         // the segment ends where its last step ends (stepTime of the fractional step seg.to - 0.001 is already the next
@@ -2693,8 +2750,9 @@ function arrange(song, opts = {}) {
         }
         const gPart = (bar.sec.parts && bar.sec.parts.gtr) || band.gtr.part || style.gtr.part;
         if (band.gtr.on && gPart !== 'none' && !(bar.sec.mute || {}).gtr) {
-          const frets = guitarGrip(pcs, mod12(tonicPc(keyCtx) + ch.root), gripPos) || powerGrip(pcs[0]);
-          frets.forEach((fr, sI) => fr >= 0 && push({ t: t + sI * 0.008, inst: 'gtr', k: 'pluck', s: sI, n: STANDARD_TUNING[sI] + fr, v: Math.min(1, 0.85 * hv), mute: 0 }));
+          const gtrTun = activeGuitarTuning();
+          const frets = guitarGrip(pcs, mod12(tonicPc(keyCtx) + ch.root), gripPos, gtrTun) || powerGrip(pcs[0], gtrTun);
+          frets.forEach((fr, sI) => fr >= 0 && push({ t: t + sI * 0.008, inst: 'gtr', k: 'pluck', s: sI, n: gtrTun[sI] + fr, v: Math.min(1, 0.85 * hv), mute: 0 }));
           push({ t: t + len, inst: 'gtr', k: 'damp', s: -1 });
         }
         const sPart = (bar.sec.parts && bar.sec.parts.synth) || syn.part || 'pad';
@@ -2736,8 +2794,9 @@ function arrange(song, opts = {}) {
       push({ t: t + barSec * 1.5, inst: 'bass', k: 'off', n });
     }
     if (band.gtr.on && (band.gtr.part || style.gtr.part) !== 'none') {
-      const frets = guitarGrip(pcs, mod12(tonicPc(keyCtx) + ch.root), 0) || powerGrip(pcs[0]);
-      frets.forEach((fr, s) => fr >= 0 && push({ t: t + s * 0.012, inst: 'gtr', k: 'pluck', s, n: STANDARD_TUNING[s] + fr, v: 0.85, mute: 0 }));
+      const gtrTun = activeGuitarTuning();
+      const frets = guitarGrip(pcs, mod12(tonicPc(keyCtx) + ch.root), 0, gtrTun) || powerGrip(pcs[0], gtrTun);
+      frets.forEach((fr, s) => fr >= 0 && push({ t: t + s * 0.012, inst: 'gtr', k: 'pluck', s, n: gtrTun[s] + fr, v: 0.85, mute: 0 }));
       push({ t: t + barSec * 1.6, inst: 'gtr', k: 'damp', s: -1 });
     }
     if (band.keys.on && (band.keys.part || style.keys.part) !== 'none') {
@@ -2760,7 +2819,10 @@ function arrange(song, opts = {}) {
   const rank = (e) => (e.k === 'off' || e.k === 'damp' ? 0 : 1);
   events.sort((a, b) => a.t - b.t || rank(a) - rank(b));
   for (const e of events) if (e.t < 0) e.t = 0;
-  return { events, marks, length, secPerBeat: spb, beatsPerBar: beats, barSec, countIn: t0, bars: bars.length, hash: hash(events) };
+  if (BRAIN && brainAnalysis) {
+    try { BRAIN.emitTelemetry({ analysis: brainAnalysis, expr: brainExpr, guides: brainGuides, spice: _spice, style: song.style, bars: bars.length }); } catch (_) {}
+  }
+  return { events, marks, length, secPerBeat: spb, beatsPerBar: beats, barSec, countIn: t0, bars: bars.length, hash: hash(events), brain: brainAnalysis ? { analysis: brainAnalysis, expr: brainExpr, guides: brainGuides, spice: _spice } : null };
 }
 
 return { mulberry32, grooveFor, levelFor, beatBar, beatFromStyle, songBars, arrange, momentBar, swingCurve, hand: { gap: HAND_GAP, sweep: handSweep } };
@@ -3715,7 +3777,7 @@ __mods["transport"] = (() => {
 // handles loops, live edits, tempo changes, stop, audition and the playhead.
 const { arrange } = __mods["arranger"];
 const { bassRigs, STYLES } = __mods["styles"];
-const { chordPcs, guitarGrip, powerGrip, STANDARD_TUNING, keysVoicing, mod12, tonicPc, bassNote } = __mods["theory"];
+const { chordPcs, guitarGrip, powerGrip, STANDARD_TUNING, activeGuitarTuning, keysVoicing, mod12, tonicPc, bassNote } = __mods["theory"];
 const HORIZON = 0.6; // seconds of events queued ahead
 const LEAD = 0.08; // first downbeat delay after pressing play
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -3761,7 +3823,7 @@ function configMessage(song) {
     type: 'config',
     ...studioConfig(),
     voices: { gtr: b.gtr.voice, bass: b.bass.voice, keys: b.keys.voice, kit: b.drums.kit, synth: sy.on ? sy.voice : null, gtrSample: !!b.gtr.pack, bassSample: !!b.bass.pack, keysSample: !!b.keys.pack, drumsSample: !!b.drums.pack },
-    tempo: song.tempo, bassRig: bassRigFor(song), ampDrive: cd || 1,
+    style: song.style, tempo: song.tempo, bassRig: bassRigFor(song), ampDrive: cd || 1,
     room: song.room, reverb: song.reverb || 'room',
     mix: {
       drums: ch('drums'), bass: ch('bass'), gtr: ch('gtr'), gtr2: ch('gtr'), keys: ch('keys'), synth: ch('synth'), click: { vol: song.clickVol ?? 0.6 },
@@ -4020,7 +4082,18 @@ class Transport {
   get sr() { return this.ctx ? this.ctx.sampleRate : 48000; }
 
   post(msg, transfer) {
-    if (msg.type === 'config' && msg.voices && msg.voices.gtr && window.IntervalAmp) { try { window.IntervalAmp.voice(msg.voices.gtr); } catch (e) {} }
+    if (msg.type === 'config' && msg.voices && msg.voices.gtr && window.IntervalAmp) {
+      try {
+        window.IntervalAmp.voice(msg.voices.gtr);
+        const _bpm = msg.tempo || msg.bpm;
+        if (_bpm && window.IntervalAmp.setBpm) window.IntervalAmp.setBpm(_bpm);
+        if (window.IntervalAmp.setRig) {
+          const _rig = (typeof prefs !== 'undefined' && prefs.rig)
+            || (window.IntervalBrain && window.IntervalBrain.rigForStyle ? window.IntervalBrain.rigForStyle(msg.style, msg.voices.gtr, 'gtr') : null);
+          if (_rig) window.IntervalAmp.setRig(_rig);
+        }
+      } catch (e) {}
+    }
     if (msg.type === 'config' && this.room && (msg.reverb || msg.room != null)) { try { this.room.config(msg); } catch (e) {} } // quality v5
     if (msg.type === 'events' && window.IntervalAmp && window.IntervalAmp.activity) window.IntervalAmp.activity(msg.list, this); // audio-lean v1
     if (msg.type === 'events') { const cv = clickVoice(); if (cv) for (const e of msg.list) if (e.inst === 'click' && !e.voice) e.voice = cv; window.IntervalMoments?.heard?.(this, msg.list); } // rhythm engine v1; jam light v2 (moments.js)
@@ -4270,9 +4343,10 @@ class Transport {
     const b = song.band;
     const bassPc = mod12(tonicPc(key) + (chord.bass ?? chord.root));
     if (b.gtr.on || (!b.keys.on)) {
-      const frets = guitarGrip(pcs, bassPc, 0) || powerGrip(pcs[0]);
-      for (let s = 0; s < 6; s++) list.push({ inst: 'gtr', k: 'damp', s, fast: true, t: 0 });
-      frets.forEach((fr, s) => { if (fr >= 0) list.push({ inst: 'gtr', k: 'pluck', s, n: STANDARD_TUNING[s] + fr, v: 0.75, mute: 0, delay: s * 0.014 }); });
+      const gtrTun = activeGuitarTuning();
+      const frets = guitarGrip(pcs, bassPc, 0, gtrTun) || powerGrip(pcs[0], gtrTun);
+      for (let s = 0; s < gtrTun.length; s++) list.push({ inst: 'gtr', k: 'damp', s, fast: true, t: 0 });
+      frets.forEach((fr, s) => { if (fr >= 0) list.push({ inst: 'gtr', k: 'pluck', s, n: gtrTun[s] + fr, v: 0.75, mute: 0, delay: s * 0.014 }); });
     } else {
       const v = keysVoicing(pcs, null);
       v.forEach((n) => list.push({ inst: 'keys', k: 'on', n, v: 0.6 }));
@@ -5093,11 +5167,11 @@ const transport = new Transport(workletUrl, window.__ENGINE_SRC);
 
 // ── keys and modes: Interval's context ↔ the band's song key ──
 const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
-const TONIC_BY_PC = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+const TONIC_BY_PC = TONICS;
 // trust 2 A2: Phrygian dominant is a mode the band plays (SCALES, KEY_SCALE); a spec may name it (a preview, the partner)
 const MODE_FROM_SCALE = { major: 'major', minor: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', lydian: 'lydian', phrygian: 'phrygian', locrian: 'locrian', harmonicMinor: 'harmonicMinor', melodicMinor: 'melodicMinor', phrygianDominant: 'phrygianDominant', majorPentatonic: 'major', minorPentatonic: 'minor' };
 /** Interval scale id for a library mode (Interval has no Phrygian dominant: its home chord reads as a raised third in Phrygian). */
-const SCALE_FROM_MODE = { major: 'major', minor: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', lydian: 'lydian', phrygian: 'phrygian', locrian: 'locrian', harmonicMinor: 'harmonicMinor', melodicMinor: 'melodicMinor', phrygianDominant: 'phrygian' };
+const SCALE_FROM_MODE = { major: 'major', minor: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', lydian: 'lydian', phrygian: 'phrygian', locrian: 'locrian', harmonicMinor: 'harmonicMinor', melodicMinor: 'melodicMinor', phrygianDominant: 'phrygianDominant' };
 const tonicName = (t) => TONIC_BY_PC[mod12(LETTER_PC[t.letter] + (t.acc || 0))];
 
 // ── the band a jam plays with (persisted) ──
@@ -5117,7 +5191,7 @@ const DEFAULTS = {
 };
 function loadPrefs() {
   try {
-    const s = JSON.parse(localStorage.getItem(STORE) || '{}');
+    const s = JSON.parse((typeof IntervalStore!=="undefined"?IntervalStore.get(STORE):localStorage.getItem(STORE)) || '{}');
     const out = { ...DEFAULTS, ...s, players: Object.fromEntries(Object.entries(DEFAULTS.players).map(([k, v]) => [k, { ...v, ...((s.players || {})[k] || {}) }])) };
     // the old synth voices are synth presets now
     for (const k of ['bass', 'keys', 'synth']) if (VOICE_ALIAS[out.players[k].voice]) out.players[k].voice = VOICE_ALIAS[out.players[k].voice];
@@ -5126,7 +5200,32 @@ function loadPrefs() {
   } catch { return structuredClone(DEFAULTS); }
 }
 let prefs = loadPrefs();
-const savePrefs = () => { try { localStorage.setItem(STORE, JSON.stringify(prefs)); } catch {} };
+// QC:K1: re-read from storage and merge only the changed fields so a stale tab cannot erase another tab's songs/beats
+function updatePrefs(mutator) {
+  let base;
+  try { base = loadPrefs(); } catch { base = structuredClone(prefs); }
+  const next = mutator(base) || base;
+  next._rev = (typeof base._rev === 'number' ? base._rev : 0) + 1;
+  prefs = next;
+  try { (typeof IntervalStore!=="undefined"?IntervalStore.set(STORE, JSON.stringify(prefs)):localStorage.setItem(STORE, JSON.stringify(prefs))); } catch {}
+  return prefs;
+}
+const savePrefs = (keys) => {
+  if (!keys || !keys.length) {
+    try { (typeof IntervalStore!=="undefined"?IntervalStore.set(STORE, JSON.stringify(prefs)):localStorage.setItem(STORE, JSON.stringify(prefs))); } catch {}
+    return;
+  }
+  const snap = prefs;
+  updatePrefs((base) => {
+    for (const k of keys) base[k] = structuredClone(snap[k]);
+    return base;
+  });
+};
+try {
+  addEventListener('storage', (ev) => {
+    if (ev && ev.key === STORE) { prefs = loadPrefs(); try { emit(); } catch {} }
+  });
+} catch {}
 
 /** A style's usual line-up (an organ for reggae, a nylon guitar for bossa, a drum machine and a synth for synthwave),
  *  keeping which players are on; the synth plays when the style has one. */
@@ -5151,8 +5250,7 @@ function usePlayers(band) {
     if (k === 'drums') p[k].kit = kitId(b.kit);
     else { p[k].voice = b.voice || p[k].voice; p[k].part = b.part || null; }
   }
-  prefs.players = p;
-  savePrefs(); emit();
+  updatePrefs((b) => { b.players = p; return b; }); emit();
   prefetchPlayers();
 }
 /** A chosen preset or player starts loading its recordings at once, so Play rarely has to wait. */
@@ -5167,9 +5265,7 @@ function barSeconds(meter, tempo) {
 }
 function applyStyle(id) {
   if (!STYLES[id]) return;
-  prefs.style = id;
-  if (prefs.followStyle) prefs.players = lineup(id, prefs.players);
-  savePrefs();
+  updatePrefs((b) => { b.style = id; if (b.followStyle) b.players = lineup(id, b.players); return b; });
 }
 
 let masterVol = 0.8;
@@ -5717,9 +5813,9 @@ function newSong(kind, { tonic, scale, tempo, meter, bars, name, one } = {}) {
   savePrefs(); emit();
   return id;
 }
-function saveSong(id, s) { prefs.songs = { ...prefs.songs, [id]: s }; savePrefs(); }
-function deleteSong(id) { const x = { ...prefs.songs }; delete x[id]; prefs.songs = x; if (prefs.songId === id) prefs.songId = null; savePrefs(); emit(); }
-function useSong(id) { prefs.songId = id; savePrefs(); emit(); }
+function saveSong(id, s) { updatePrefs((b) => { b.songs = { ...(b.songs || {}), [id]: s }; return b; }); }
+function deleteSong(id) { updatePrefs((b) => { const x = { ...(b.songs || {}) }; delete x[id]; b.songs = x; if (b.songId === id) b.songId = null; return b; }); emit(); }
+function useSong(id) { updatePrefs((b) => { b.songId = id; return b; }); emit(); }
 const fileBase = (s) => (s.title || 'song').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'song';
 /** Through Claude's save prompt when Interval runs as an artifact (WAV and MIDI travel in a zip there), a plain download in a browser tab. */
 function exportMidi(src, spec) { const s = buildSong(src, spec); return saveFiles([{ name: fileBase(s) + '.mid', blob: midiBlob(s) }], fileBase(s) + '-midi.zip'); }
@@ -6012,6 +6108,7 @@ function preview(p, tonic) {
 // trust 2 A2 (ADR-068): what Jam would play is Jam's setup (registered by Jam), built by the code that plays it; the
 // reader that resolves it (the partner's jamChart) loads with its own script, so the page does not carry it
 let jamSource = null;
+let _conductor = null;
 
 let beatSaveT = 0;
 addEventListener('pagehide', () => { if (beatSaveT) { clearTimeout(beatSaveT); beatSaveT = 0; savePrefs(); } });
@@ -6020,8 +6117,8 @@ window.IntervalBand = {
   transport, STYLES, GTR_VOICES, BASS_VOICES, KEYS_VOICES, KITS, GTR_PARTS, KEYS_PARTS, RECORDED_KITS,
   SYNTH_VOICES, SYNTH_PARTS, SYNTHS, VOICE_GROUPS, VOICE_HIDDEN, synthRole, ensureSynth, needsSynth,
   get prefs() { return prefs; },
-  setPrefs(patch) { prefs = { ...prefs, ...patch }; savePrefs(); if (patch.players) prefetchPlayers(); },
-  setPlayer(k, patch) { prefs.players[k] = { ...prefs.players[k], ...patch }; savePrefs(); },
+  setPrefs(patch) { updatePrefs((b) => Object.assign(b, patch)); if (patch.players) prefetchPlayers(); },
+  setPlayer(k, patch) { updatePrefs((b) => { b.players[k] = { ...b.players[k], ...patch }; return b; }); },
   applyStyle, lineup, instState, instHd, chug: () => chugState, kitState, ensureSounds, isLoading: () => loading,
   get previewing() { return transport.playing && cur && cur.spec.preview ? cur.spec.preview : null; },
   jamFrom: (f) => { jamSource = typeof f === 'function' ? f : null; }, jamSpec: () => (jamSource ? jamSource() : null), buildSong, loopSong, current: () => cur,
@@ -6034,14 +6131,56 @@ window.IntervalBand = {
   get songs() { return prefs.songs; }, get songId() { return prefs.songId; },
   TEMPLATE_GENRE, newSong, saveSong, deleteSong, useSong, usePlayers, barSeconds, defaultBand, METERS, STYLE_GENRE, RHYTHMS, RHYTHM_GENRES, playSong, romanOf, ensureBandText, useOf, useText, chordOf, sectionTokens, ivTonic, exportMidi, exportWav, renderSong,
   get songPlaying() { return transport.playing && cur && cur.mode === 'song' && transport.song === cur.song; },
-  saveBeat(id, beat, lazy) { prefs.beats = { ...prefs.beats, [id]: beat }; clearTimeout(beatSaveT); if (lazy) beatSaveT = setTimeout(savePrefs, 400); else savePrefs(); },
-  deleteBeat(id) { const b = { ...prefs.beats }; delete b[id]; prefs.beats = b; if (prefs.beatId === id) prefs.beatId = null; savePrefs(); },
-  useBeat(id) { prefs.beatId = id; savePrefs(); },
+  saveBeat(id, beat, lazy) { prefs.beats = { ...prefs.beats, [id]: beat }; clearTimeout(beatSaveT); const commit = () => updatePrefs((b) => { b.beats = { ...(b.beats || {}), [id]: beat }; return b; }); if (lazy) beatSaveT = setTimeout(commit, 400); else commit(); },
+  deleteBeat(id) { updatePrefs((base) => { const bt = { ...(base.beats || {}) }; delete bt[id]; base.beats = bt; if (base.beatId === id) base.beatId = null; return base; }); },
+  useBeat(id) { updatePrefs((b) => { b.beatId = id; return b; }); },
   /** Taps and auditions while the band is stopped play the chosen kit, once it has loaded. */
   refreshVoice() { const k = kitId(prefs.players.drums.kit); return Promise.all([...ensureKits({ drums: { on: true, kit: k } }), ...(isMachine(k) ? [ensureSynth().catch(() => {})] : [])]).catch(() => {}).then(() => { if (!transport.playing && voiceReady === true) transport.configure(voiceSong()); }); },
   subscribe(f) { listeners.add(f); return () => listeners.delete(f); },
   library: PROGRESSIONS_LIB, GENRES, RARITY, progById, search: searchProgressions, ivForm, ivNumeral, chordsIn, tonicName, changeNames, rnToken,
   status: () => transport.status,
+  setRig(rigId) { updatePrefs((b) => { b.rig = rigId || null; return b; }); try { if (window.IntervalAmp && window.IntervalAmp.setRig && rigId) window.IntervalAmp.setRig(rigId); } catch (e) {} },
+  setSoloist(level) { try { transport.post({ type: 'soloist', level: Math.max(0, Math.min(1, +level || 0)) }); } catch (e) {} },
+  setBleed(amount) { try { transport.post({ type: 'config', bleed: Math.max(0, Math.min(0.25, +amount || 0)) }); } catch (e) {} },
+  getRigs: () => (window.IntervalAmp && window.IntervalAmp.getRigs ? window.IntervalAmp.getRigs() : null),
+  tweakRig: (p, v) => (window.IntervalAmp && window.IntervalAmp.tweakRig ? window.IntervalAmp.tweakRig(p, v) : null),
+  resetRig: () => (window.IntervalAmp && window.IntervalAmp.resetRig ? window.IntervalAmp.resetRig() : null),
+  getRigState: () => (window.IntervalAmp && window.IntervalAmp.getRigState ? window.IntervalAmp.getRigState() : null),
+  getRigSchema: () => (window.IntervalAmp && window.IntervalAmp.getRigSchema ? window.IntervalAmp.getRigSchema() : null),
+  saveUserRig: (name) => (window.IntervalAmp && window.IntervalAmp.saveUserRig ? window.IntervalAmp.saveUserRig(name) : null),
+  deleteUserRig: (id) => (window.IntervalAmp && window.IntervalAmp.deleteUserRig ? window.IntervalAmp.deleteUserRig(id) : false),
+  brainTelemetry: () => (window.IntervalBrain ? window.IntervalBrain.lastTelemetry : null),
+  explainBar: (barIdx) => { const B = window.IntervalBrain, t = B && B.lastTelemetry; return B && t && B.explainBar ? B.explainBar(t.analysis, t.expr, barIdx) : null; },
+  setSpice(level) { const v = Math.max(0, Math.min(2, Math.round(Number(level) || 0))); updatePrefs((b) => { b.spice = v; return b; }); },
+  getSpice: () => (prefs && prefs.spice ? prefs.spice : 0),
+  guideTones: () => { const B = window.IntervalBrain, t = B && B.lastTelemetry; return t && t.guides ? t.guides : null; },
+  setArc(arcName) {
+    const B = window.IntervalBrain;
+    if (!B || !B.EnergyConductor) return null;
+    if (!window.__ivConductor) window.__ivConductor = new B.EnergyConductor();
+    _conductor = window.__ivConductor;
+    _conductor.setArc(arcName);
+    return _conductor.getState();
+  },
+  pushIntensity(sample) {
+    const B = window.IntervalBrain;
+    if (!B || !B.EnergyConductor) return null;
+    if (!window.__ivConductor) window.__ivConductor = new B.EnergyConductor();
+    _conductor = window.__ivConductor;
+    return _conductor.observePlayer(sample);
+  },
+  conductorState: () => (typeof _conductor !== 'undefined' && _conductor ? _conductor.getState() : { arc: 'flat', state: 'groove', intensity: 0.55, energyDelta: 0 }),
+  habitReport: () => (window.__ivLastHabits ? window.__ivLastHabits.diagnose() : null),
+  practiceDrill(drill) {
+    const B = window.IntervalBrain;
+    const d = drill || (B && B.generateRemediationDrill ? B.generateRemediationDrill(window.__ivLastHabits ? window.__ivLastHabits.diagnose() : 'polish') : null);
+    if (!d) return null;
+    if (typeof d.spice === 'number') updatePrefs((b) => { b.spice = d.spice; return b; });
+    try {
+      playLoop({ tonic: d.tonic || 'C', scale: 'major', tempo: d.tempo || 100, bars: d.bars || ['ii', 'V', 'I', 'vi'], title: d.title || 'Remediation Drill', style: d.style || 'jazz', players: lineup(d.style || 'jazz', prefs.players), source: 'drill' });
+    } catch (e) {}
+    return d;
+  },
   mods: { theory: __mods.theory, songs: __mods.songs, styles: __mods.styles, arranger: __mods.arranger },
 };
 

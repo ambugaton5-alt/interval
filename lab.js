@@ -129,9 +129,12 @@ window.IVLAB = function (h) {
       const set = new Set(st.bg.map((x) => pc(midiOf(x + "4"))));
       fill((m) => set.has(pc(m)), { bg: true });
     }
-    for (const c of st.contacts || []) add(n - c[0], c[1], { fg: true, bg: false });
-    for (const c of (st.chord && st.chord.contacts) || []) add(n - c[0], c[1], { chord: true, fg: true, bg: false });
-    if (st.held) add(n - st.held[0], st.held[1], { held: true, fg: true, bg: false });
+    const vOf = (c) => (typeof c[2] === "string" ? c[2] : c && typeof c === "object" && !Array.isArray(c) ? c.voice : undefined);
+    const sOf = (c) => (Array.isArray(c) ? n - c[0] : n - c.s);
+    const fOf = (c) => (Array.isArray(c) ? c[1] : c.f);
+    for (const c of st.contacts || []) add(sOf(c), fOf(c), { fg: true, bg: false, ...(vOf(c) ? { voice: vOf(c) } : {}) });
+    for (const c of (st.chord && st.chord.contacts) || []) add(sOf(c), fOf(c), { chord: true, fg: true, bg: false, ...(vOf(c) ? { voice: vOf(c) } : {}) });
+    if (st.held) add(sOf(st.held), fOf(st.held), { held: true, fg: true, bg: false, ...(vOf(st.held) ? { voice: vOf(st.held) } : {}) });
     return { tun, n, nk, notes: out };
   }
 
@@ -184,16 +187,20 @@ window.IVLAB = function (h) {
         if (tgt && Math.abs(tgt.f - r.f) <= 2) links.push({ id: `m${r.id}`, kind: "route", a: { s: r.s, f: r.f }, b: { s: tgt.s, f: tgt.f }, arrow: true });
       }
     }
-    // voice movement from the previous state (same string = same voice)
+    // E1d: voice movement from the previous state (authored voice ID first; fall back to same string)
     if (st.voiceFromPrev && prev) {
       const pf = fgOnly(prev.notes), cf = fgOnly(C.notes);
       for (const p of pf.values()) {
-        const same = [...cf.values()].find((c) => c.s === p.s);
+        const same = p.voice
+          ? [...cf.values()].find((c) => c.voice === p.voice)
+          : [...cf.values()].find((c) => !c.voice && c.s === p.s);
         if (!same) continue;
-        if (same.f === p.f) { const n2 = notes.find((x) => x.id === same.id); if (n2) n2.ring = "unison"; continue; }
+        const dm = same.midi - p.midi;
+        if (dm === 0 && same.s === p.s && same.f === p.f) { const n2 = notes.find((x) => x.id === same.id); if (n2) n2.ring = "unison"; continue; }
         notes.push({ id: `v${p.id}`, s: p.s, f: p.f, midi: p.midi, kind: "ghost", label: "" });
         links.push({ id: `vl${p.id}`, kind: "voice", a: { s: p.s, f: p.f }, b: { s: same.s, f: same.f }, arrow: true });
-        badges.push({ id: `vb${p.id}`, text: `${same.f > p.f ? "+" : "−"}${Math.abs(same.f - p.f)}`, between: [{ s: p.s, f: p.f }, { s: same.s, f: same.f }], faint: true });
+        const delta = dm === 0 ? "0" : `${dm > 0 ? "+" : "−"}${Math.abs(dm)}`;
+        badges.push({ id: `vb${p.id}`, text: delta, between: [{ s: p.s, f: p.f }, { s: same.s, f: same.f }], faint: true });
       }
     }
     // pulls: degree -> degree arrows to the nearest resolution
@@ -342,7 +349,7 @@ window.IVLAB = function (h) {
     function playScore(ev, label, beats, kind = "phrase") {
       claim(kind);
       api.audio.playScore(ev, {
-        tempo: cfg.bpm || 84, owner: "Library", label: `${cfg.title} · ${label}`, place: "library", href: location.hash,
+        tempo: cfg.bpm || 84, owner: "Library", label: `${cfg.title} · ${label}`, place: "library", href: location.hash, exact: !!(cfg.exact || st().exact),
         onStep: (J) => {
           if (J.si !== undefined && J.si !== i) go(J.si, true);
           const ids = J.ids || (J.id ? [J.id] : []);
@@ -380,9 +387,10 @@ window.IVLAB = function (h) {
       }
       if (!pairs.length) return;
       const [m, c] = pairs[0];
+      // E1a: equal duration and velocity so Hear-difference varies only in pitch
       const ev = bedEvents(cfg, st(), 8).concat([
-        { midi: m.midi, at: 1, len: 1.6, vel: 0.9, id: `g${m.id}` },
-        { midi: c.midi, at: 4, len: 2.4, vel: 0.95, id: c.id },
+        { midi: m.midi, at: 1, len: 2.0, vel: 0.9, id: `g${m.id}` },
+        { midi: c.midi, at: 4, len: 2.0, vel: 0.9, id: c.id },
       ]);
       playScore(ev, `${m.name} then ${c.name}`, 8, "diff");
     }

@@ -933,6 +933,10 @@
         else if (mo === 'alone') dens *= 0.6;
         else if (mo === 'riser') dens = Math.max(dens * 1.2, 1.4);
       }
+      // Music Brain v2: harmonic tension & cadence cue (guarded, deterministic)
+      const _bCue = (typeof window !== 'undefined' && window.IntervalBrain && typeof window.IntervalBrain.partnerHarmonicCue === 'function')
+        ? window.IntervalBrain.partnerHarmonicCue(chart, startBeat, beats) : null;
+      if (_bCue) dens *= _bCue.densMul;
       dens = clamp(dens, 0.2, 4.2);
 
       // ---- where in the turn: start late or on the one, leave a breath at the end
@@ -962,6 +966,7 @@
       let center = inst.center + regShift + (intensity - 0.5) * 4;
       if (band && (band.moment === 'mosh' || band.moment === 'halftime')) center -= 4; // band moments v1: down where the weight is
       if (band && (band.moment === 'blast' || band.moment === 'riser')) center += 3;
+      if (_bCue && _bCue.centerLift) center += _bCue.centerLift;
       if (memory.lastEnd && rng.chance(0.7)) center = lerp(center, memory.lastEnd, 0.35);
       if (rel.startPitch) center = lerp(center, rel.startPitch, 0.5);
       let lo = Math.round(center - rangeW / 2), hi = Math.round(center + rangeW / 2);
@@ -1157,6 +1162,37 @@
       memory.lastEnd = last.midi;
       const meta = { type, rel: rel.kind, role, contour: contourName, relText: rel.text || null, endPc: last.pc, endChord: poolAt(last.b).ch, c, dens, lo, hi };
       if (lexed) meta.lex = { ...lexed.lex, tail: notes.length > lexed.notes.length };
+      const _B2 = typeof window !== 'undefined' && window.IntervalBrain;
+      if (_B2 && _B2.applyInstrumentErgonomics) _B2.applyInstrumentErgonomics(notes, inst);
+      if (_B2 && _B2.coachFeedback) meta.coach = _B2.coachFeedback(user, { notes, meta }, chart, role);
+      if (_B2 && _B2.HabitTracker && user && Array.isArray(user.notes) && user.notes.length) {
+        if (!memory.habits) memory.habits = new _B2.HabitTracker({ storageKey: 'iv.habits.v1' });
+        const _curCh = chart && chart.at ? chart.at(startBeat) : null;
+        const _gtPcs = _curCh && Array.isArray(_curCh.pcs) && _curCh.pcs.length >= 2 ? [_curCh.pcs[1], _curCh.pcs[_curCh.pcs.length - 1]] : [];
+        memory.habits.recordTurn({
+          notes: user.notes,
+          phraseBeats: beats || 4,
+          tempo: (chart && chart.tempo) || 110,
+          barIdx: Math.floor((startBeat || 0) / (per || 4)),
+          totalBars: chart && chart.bars ? chart.bars.length : 4,
+          targetGuidePcs: _gtPcs,
+        });
+        meta.habitReport = memory.habits.diagnose();
+        if (meta.habitReport.primaryHabit && _B2.generateRemediationDrill) {
+          meta.remediationDrill = _B2.generateRemediationDrill(meta.habitReport, { tempo: (chart && chart.tempo) || 110 });
+        }
+        if (typeof window !== 'undefined') {
+          window.__ivLastHabits = memory.habits;
+          if (window.IntervalBand && typeof window.IntervalBand.pushIntensity === 'function') {
+            const _mids = user.notes.map((n) => n.midi).filter(Number.isFinite);
+            const _avgMidi = _mids.length ? _mids.reduce((a, b) => a + b, 0) / _mids.length : 64;
+            window.IntervalBand.pushIntensity({
+              notesPerBeat: user.notes.length / Math.max(1, beats || 4),
+              registerNorm: Math.max(0, Math.min(1, (_avgMidi - 48) / 30)),
+            });
+          }
+        }
+      }
       return { notes, meta };
     }
 
@@ -1477,6 +1513,20 @@
         }
         if (memory.home && turnIdx >= 5 && (memory.devChain || 0) < per.g.devMax) opts.push(['recall', 0.5]);
         opts.push(['new', 1.6]);
+      }
+      // Partner v6 (Music Brain v2.3): Incremental MotifOracle for diatonic sequencing, tonal inversion & session recall
+      const _B = typeof window !== 'undefined' && window.IntervalBrain;
+      if (_B && _B.MotifOracle) {
+        if (!memory.oracle) memory.oracle = new _B.MotifOracle(24);
+        if (user && user.pitches && user.pitches.length >= 2) memory.oracle.ingest(user, chart, 'user', turnIdx);
+        else if (own && own.pitches && own.pitches.length >= 2) memory.oracle.ingest(own, chart, 'partner', turnIdx);
+        if (uf && rng.chance(0.55)) {
+          const reply = memory.oracle.queryBestReply(user, chart, role, turnIdx, () => rng.next());
+          if (reply && reply.pitches && reply.pitches.length) {
+            memory.devChain = 0;
+            return reply;
+          }
+        }
       }
       const kind = rng.weighted(opts) || 'new';
       out.kind = kind;
@@ -1975,12 +2025,14 @@
         /** Your phrase, from taps on the neck: [{ beat (from your turn's start), midi }] → a phrase the partner can answer. */
         hear(taps, turn) {
           if (!taps || !taps.length) return null;
-          const q = taps.map((t) => ({ b: quant(t.beat), midi: t.midi })).filter((t) => t.b >= -0.25 && t.b < turn.beats);
+          const q = taps.map((t) => ({ b: quant(t.beat), midi: t.midi, vel: t.vel, bendSemis: t.bendSemis })).filter((t) => t.b >= -0.25 && t.b < turn.beats);
           if (!q.length) return null;
           q.sort((a, b) => a.b - b.b);
           const ded = q.filter((t, i) => i === 0 || t.b - q[i - 1].b > 0.05);
           const rhythm = ded.map((t, i) => ({ b: Math.max(0, t.b), d: Math.min(1.5, (ded[i + 1] ? ded[i + 1].b : turn.beats) - t.b), strong: Math.abs(t.b - Math.round(t.b)) < 0.01 }));
-          return { rhythm, pitches: ded.map((t) => t.midi), startBeat: turn.start, n: ded.length };
+          const vels = ded.map((t) => (t.vel != null ? t.vel : 0.72));
+          const bends = ded.map((t) => (t.bendSemis != null ? t.bendSemis : 0));
+          return { rhythm, pitches: ded.map((t) => t.midi), vels, bends, startBeat: turn.start, n: ded.length };
         },
         resetArc() { state.intensity = 0.38; },
         get intensity() { return state.intensity; },
@@ -1993,8 +2045,9 @@
       return (ch.root !== 0 && (ch.root === 7 || ch.kind === 'dom') && nx.root === 0) || mod(endBeat, chart.length) < 0.01;
     }
 
-    const PC_NAMES_S = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-    const PC_NAMES_F = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+    const _IVP = (typeof window !== 'undefined' && window.IntervalPitch) || null;
+    const PC_NAMES_S = _IVP ? _IVP.SHARPS : ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+    const PC_NAMES_F = _IVP ? _IVP.FLATS : ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
     const ROLE_WORD = { R: 'root', b3: '♭3rd', 3: '3rd', '3*': '3rd', 'b3*': '♭3rd', 5: '5th', b5: '♭5th', '#5': '♯5th', 6: '6th', b7: '♭7th', 7: '7th' };
     /** One line on what the partner just did, in plain words. */
     function caption(meta, notes, chart, role) {
@@ -3416,7 +3469,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
     const ampText = new Map();
     let ampMod = null;
     function ampAllowed() {
-      try { if (localStorage.getItem('interval.amp') === 'modelled') return false; } catch (e) {}
+      try { if (IntervalStore.get('interval.amp') === 'modelled') return false; } catch (e) {}
       try { const st = root.IntervalAmp && root.IntervalAmp.status(); if (st && st.state === 'modelled' && st.why) return false; } catch (e) {}
       return typeof WebAssembly !== 'undefined' && !!(A.ctx.audioWorklet && root.AudioWorkletNode);
     }
@@ -3923,7 +3976,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
     };
     const nameOf = (p) => NAMES[p.id] || p.name;
     // Jam's own loops (by id), so "what Jam is playing" can come along
-    const SCALE_FROM_MODE = { major: 'major', minor: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', lydian: 'lydian', phrygian: 'phrygian', locrian: 'locrian', harmonicMinor: 'harmonicMinor', melodicMinor: 'melodicMinor', phrygianDominant: 'phrygian' };   // the shell's scales (fe) have no Phrygian dominant; the band's do (see start)
+    const SCALE_FROM_MODE = { major: 'major', minor: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', lydian: 'lydian', phrygian: 'phrygian', locrian: 'locrian', harmonicMinor: 'harmonicMinor', melodicMinor: 'melodicMinor', phrygianDominant: 'phrygianDominant' };   // the shell's scales (fe) have no Phrygian dominant; the band's do (see start)
 
     const ROLES = [{ value: 'ask', label: 'It asks' }, { value: 'answer', label: 'You ask' }, { value: 'trade', label: 'Trade' }];
     const TURNS = [{ value: 0, label: 'Auto' }, { value: 1, label: '1 bar' }, { value: 2, label: '2 bars' }, { value: 4, label: '4 bars' }];
@@ -4310,7 +4363,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       const letter = (root.letter + num - 1) % 7;
       const a = mod(pc - NAT_PC[letter] + 6, 12) - 6;
       // a double sharp or flat reads as its plain neighbour (D𝄪 is E), the way a guitarist would name it
-      if (Math.abs(a) >= 2) return ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'][pc];
+      if (Math.abs(a) >= 2) return ((window.IntervalPitch && window.IntervalPitch.MIXED) || Brain.PC_NAMES_S)[pc];
       return LETTERS[letter] + (ACC_GLYPH[a] ?? '');
     }
     /** The chord name, as the chart shows it, sounding at an absolute beat. */
@@ -4944,6 +4997,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
             // lead guitar v4: the note sounds on the string and fret the neck lights for it
             try { const U1 = S.ui, mk = Math.round(n.midi), c1 = U1 && U1.box ? cellFor(U1, mk) : null; if (c1 && U1.inst.midiAt(c1.s, c1.f) === mk) v.fret = c1.f; } catch (e) {}
             Voices.play(run.voice, v, T);
+            try { if (window.IntervalBand && window.IntervalBand.setSoloist) window.IntervalBand.setSoloist(0.65); } catch (e) {}
             run.drawn.push({ b: plan.turn.start + n.b, len: n.len, midi: n.midi, T, end: T + v.len, plan, lit: false, last: plan.next === plan.notes.length });
             // grace and ornament notes light too
             if (v.grace) run.drawn.push({ b: plan.turn.start + n.b - 0.1, len: 0.1, midi: v.grace.midi, T: T - v.grace.ahead, end: T, plan, lit: false, tiny: true });
@@ -4971,7 +5025,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
         watch.quiet = 0;
         const why = lv[0] !== lv[0] || lv[1] !== lv[1] ? 'nan' : lv[0] > -70 ? 'route' : 'engine';
         const note = { at: new Date().toISOString(), why, lv: lv.map((v) => (v === v ? Math.round(v) : 'NaN')), tune: s.p.id, style, key: tonicPcOf(s.tonic), tempo: s.tempo, inst: s.inst, ctx: tr.ctx.state, sr: tr.ctx.sampleRate, engine: tr.fallback ? 'main' : 'worklet', status: tr.status, cycle: tr.cycle, heals: watch.heals };
-        try { const k = 'interval.diag', L = JSON.parse(localStorage.getItem(k) || '[]'); L.push(note); localStorage.setItem(k, JSON.stringify(L.slice(-8))); } catch (e) {}
+        try { const k = 'interval.diag', L = JSON.parse(IntervalStore.get(k) || '[]'); L.push(note); IntervalStore.set(k, JSON.stringify(L.slice(-8))); } catch (e) {}
         try { console.warn('[interval] the band went quiet: ' + JSON.stringify(note)); } catch (e) {}
         run.bandQuiet = note;
         if (watch.heals++ < 2) {
@@ -5058,7 +5112,45 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
         if (ui.head && ui.win && ui.x) { const px = ui.x(beat).toFixed(1); if (px !== ui.headX) { ui.headX = px; ui.head.setAttribute('x1', px); ui.head.setAttribute('x2', px); } }
       });
     }
-    function stop() { if (S.run) { try { S.run.stop(); } catch {} } }
+    function stop() {
+      try { if (window.IntervalListen) window.IntervalListen.stop(); } catch {}
+      if (S.run) { try { S.run.stop(); } catch {} }
+    }
+    /** Partner v6: lazy-load listen-worklet.js and pipe live guitar/bass/horn mic or Web MIDI into Call & Answer. */
+    async function connectLiveInput(mode = 'mic') {
+      if (!window.IntervalListen) {
+        await new Promise((res) => {
+          const sc = document.createElement('script');
+          sc.src = new URL('listen-worklet.js', document.baseURI).href;
+          sc.onload = sc.onerror = res;
+          document.head.appendChild(sc);
+        });
+      }
+      if (!window.IntervalListen || !S.run) return false;
+      const onEv = (ev) => {
+        const R = S.run;
+        if (!R || R.dead || !R.beatAt) return;
+        if (ev.type === 'frame' && ev.rms != null) {
+          try { if (window.IntervalBand && window.IntervalBand.setSoloist) window.IntervalBand.setSoloist(Math.min(1, ev.rms * 6.5)); } catch (e) {}
+          return;
+        }
+        if (ev.type === 'noteOn' || ev.type === 'noteOff') {
+          const beat = R.beatAt(H.Clock.heard());
+          const turn = R.partner ? R.partner.turnAt(beat) : null;
+          if (!turn || turn.owner !== 'you') return;
+          const list = R.heard.get(turn.idx) || [];
+          if (ev.type === 'noteOn') {
+            list.push({ beat: beat - turn.start, midi: ev.midi, vel: ev.vel, bendSemis: 0 });
+            R.heard.set(turn.idx, list);
+          } else if (ev.type === 'noteOff' && list.length && ev.bendSemis) {
+            list[list.length - 1].bendSemis = ev.bendSemis;
+          }
+        }
+      };
+      if (mode === 'midi') return window.IntervalListen.startMidi(onEv);
+      const ctx = window.IntervalBand && window.IntervalBand.transport && window.IntervalBand.transport.ctx;
+      return ctx ? window.IntervalListen.startMic(ctx, onEv, new URL('listen-worklet.js', document.baseURI).href) : false;
+    }
 
     const CSS = `/* Interval · Call and answer (partner) */
 .pa-stage { padding-top: clamp(12px, 3vw, 18px); }
@@ -5232,6 +5324,13 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       choose: (k) => chooseTune(k),
       settings: () => { const x = settings(); return { tune: x.tune && x.tune.key, meter: x.meter, bpb: x.bpb, pulses: x.pulses, k: x.k }; },
       live: () => { const r = S.run, m = r && r.map && r.map(); return m ? { barSec: m.spb * r.s.bpb } : null; },
+      connectLiveInput: (mode) => connectLiveInput(mode),
+      habitReport: () => (typeof window !== 'undefined' && window.__ivLastHabits ? window.__ivLastHabits.diagnose() : null),
+      remediationDrill: (ctx) => {
+        const B = typeof window !== 'undefined' && window.IntervalBrain;
+        const rep = typeof window !== 'undefined' && window.__ivLastHabits ? window.__ivLastHabits.diagnose() : null;
+        return B && B.generateRemediationDrill ? B.generateRemediationDrill(rep || 'polish', ctx || {}) : null;
+      },
     };
     return { render: (h) => { ensureCss(); render(h); }, stop, settings: () => settings(), defaultsFor, personaFor, TUNES, PROMPTS,
       /** What the screen would say about a planned turn ({ kicker, line, note }); the lick book must have loaded. */

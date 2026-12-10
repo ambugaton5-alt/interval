@@ -4,7 +4,7 @@
    paper draws every card's shadow live (blocks/19-fw-script.js, "folio live light v1", its code in folio-lit.js, fetched
    here too). Canon: dev/design/FOLIO.md. */
 (() => {
-  try { localStorage.removeItem('interval.folio'); } catch (e) {} // the old switch's record
+  try { IntervalStore.remove('interval.folio'); } catch (e) {} // the old switch's record
   window.IntervalFolio = { on: true };
   document.documentElement.dataset.folio = 'on';
   const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'iv-folio-css'; l.href = 'folio.css?v=@@HASH:folio.css@@';

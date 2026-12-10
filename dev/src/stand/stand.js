@@ -44,11 +44,11 @@
   var S;
   function read() {
     var d = {};
-    try { d = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { d = {}; }
-    S = { v: 1, pins: Array.isArray(d.pins) ? d.pins.slice(0, CAP) : [], use: d.use || {}, seen: d.seen || {}, lately: Array.isArray(d.lately) ? d.lately : [], card: d.card || null,
-      week: d.week || {}, note: d.note || null, how: d.how || null };
+    try { d = JSON.parse(IntervalStore.get(KEY) || '{}') || {}; } catch (e) { d = {}; }
+    S = { v: 1, pins: Array.isArray(d.pins) ? d.pins.slice(0, CAP) : [], use: d.use || {}, seen: d.seen || {}, lately: Array.isArray(d.lately) ? d.lately : [], checkpoint: d.checkpoint || null, card: d.card || null,
+      week: d.week || {}, note: d.note || null, draft: d.draft || null, how: d.how || null };
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: the Stand lasts the visit */ } }
+  function save() { try { IntervalStore.set(KEY, JSON.stringify(S)); } catch (e) { /* private mode: the Stand lasts the visit */ } }
   read();
   // keep the work v1 (4 Dec 2026): two tabs each held their own copy of the stand and each wrote the whole of it, so
   // the second pin erased the first. Now every change starts from what is stored (read() again, then change, then
@@ -63,7 +63,7 @@
     var s = String(hash || '').replace(/^#\/?/, ''), q = {}, i = s.indexOf('?');
     if (i >= 0) { s.slice(i + 1).split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ''); }); s = s.slice(0, i); }
     var parts = s.split('/').filter(Boolean);
-    return { place: parts[0] || 'fretboard', id: parts[1] || '', rest: parts.slice(2), q: q };
+    return { place: parts[0] || 'stand', id: parts[1] || '', rest: parts.slice(2), q: q };
   }
   function reading(id) { try { return (I.api.content.readings || []).find(function (r) { return r.id === id; }) || null; } catch (e) { return null; } }
   function family(inst) { inst = String(inst || ''); for (var i = 0; i < INST.length; i++) if (inst.indexOf(INST[i]) >= 0) return INST[i]; return /uke/.test(inst) ? 'ukulele' : 'guitar'; }
@@ -94,9 +94,12 @@
     if (r.place !== 'library') scaleTags(ctxNow().scale).forEach(function (x) { t.indexOf(x) < 0 && t.push(x); });
     return t;
   }
-  var deep = function (r) { return (r.place === 'practice' && r.id && r.id !== 'today') || (r.place === 'library' && r.id && !(r.id === 'terms' && !r.rest[0]) && r.id !== 'chords') || (r.place === 'library' && r.id === 'chords' && r.rest[0]); };
-  function cleanHref(hash) {
-    var r = parse(hash), q = Object.keys(r.q).filter(function (k) { return k !== 'today' && k !== 'from' && k !== 's'; }).map(function (k) { return k + '=' + encodeURIComponent(r.q[k]); });
+  // F-078: deep includes playable rooms (practice, jam, fretboard) as well as readings; playable() separates active practice checkpoints from passive reading dwells
+  var deep = function (r) { return (r.place === 'practice' && r.id && r.id !== 'today') || r.place === 'jam' || r.place === 'fretboard' || (r.place === 'library' && r.id && !(r.id === 'terms' && !r.rest[0]) && r.id !== 'chords') || (r.place === 'library' && r.id === 'chords' && r.rest[0]); };
+  var playable = function (r) { return (r.place === 'practice' && r.id && r.id !== 'today') || r.place === 'jam' || r.place === 'fretboard'; };
+  // F-079: keepToday preserves the today= param for checkpoints/history while pins strip it
+  function cleanHref(hash, keepToday) {
+    var r = parse(hash), q = Object.keys(r.q).filter(function (k) { return (keepToday || k !== 'today') && k !== 'from' && k !== 's'; }).map(function (k) { return k + '=' + encodeURIComponent(r.q[k]); });
     return '#/' + [r.place, r.id].concat(r.rest).filter(Boolean).join('/') + (q.length ? '?' + q.join('&') : '');
   }
   var txt = function (sel) { var e = document.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
@@ -119,8 +122,19 @@
       title = 'Jam'; sub = key; keep = true;
     } else { title = PLACE[r.place] || 'Interval'; sub = r.q.tab ? r.q.tab.charAt(0).toUpperCase() + r.q.tab.slice(1) : ''; }
     if (keep && key && sub.indexOf(key) < 0 && r.place === 'practice') sub = sub ? sub + ' · ' + key : key;
-    var pin = { href: cleanHref(hash), title: title || PLACE[r.place] || 'Interval', sub: sub, place: r.place, tags: tagsFor(hash) };
+    var pin = { href: cleanHref(hash, false), title: title || PLACE[r.place] || 'Interval', sub: sub, place: r.place, tags: tagsFor(hash) };
     if (keep) pin.ctx = { tonic: c.tonic, scale: c.scale, instrument: c.instrument, tuning: c.tuning, capo: c.capo || 0 };
+    if (r.q.today) { pin.today = r.q.today; pin.todayDate = dayKey(); }
+    // F-064: capture the exact Jam progression/song snapshot when pinning or checkpointing Jam
+    if (r.place === 'jam' && window.IVJam && window.IVJam.snapshot) {
+      try {
+        var snap = window.IVJam.snapshot();
+        if (snap) {
+          pin.jam = snap;
+          if (snap.song && snap.song.title && pin.title === 'Jam') pin.title = snap.song.title;
+        }
+      } catch (e) { /* keep Jam pin without snapshot */ }
+    }
     pin.inst = family(c.instrument);
     return pin;
   }
@@ -138,11 +152,16 @@
       var r = parse(hash);
       if (deep(r)) {
         var h = here();
-        S.lately = [{ href: h.href, title: h.title, sub: h.sub, place: h.place, ctx: h.ctx, at: now() }].concat(S.lately.filter(function (x) { return !same(x.href, h.href); })).slice(0, 6);
+        var rec = { href: h.href, title: h.title, sub: h.sub, place: h.place, ctx: h.ctx, at: now() };
+        if (h.today) { rec.today = h.today; rec.todayDate = h.todayDate; }
+        if (h.jam) rec.jam = h.jam;
+        S.lately = [rec].concat(S.lately.filter(function (x) { return !same(x.href, h.href); })).slice(0, 6);
+        // F-078: reading an article updates history (lately) without overwriting an active playing checkpoint
+        if (playable(r)) S.checkpoint = rec;
         var p = S.pins.find(function (x) { return same(x.href, h.href); });
         p && (p.last = now());
       }
-      save(); strips();
+      save(); strips(); mountPagePin();
     }, 2500);
   }
   addEventListener('hashchange', visit); visit();
@@ -188,16 +207,33 @@
     var r = parse(p.href);
     if (r.place === 'practice' && EX[r.id]) {
       try {
-        var m = JSON.parse(localStorage.getItem('interval.practice.v3') || '{}'), x = (m.x || {})[r.id], lv = +(r.q.level || (x && x.lv) || 0), L = x && x.L && x.L[lv];
+        var m = JSON.parse(IntervalStore.get('interval.practice.v3') || '{}'), x = (m.x || {})[r.id], lv = +(r.q.level || (x && x.lv) || 0), L = x && x.L && x.L[lv];
         if (L && L.last) return 'last time ' + L.last[0] + ' of ' + L.last[1];
         if (L && L.best >= 1) return 'best ' + L.best;
       } catch (e) { /* fall through to the date */ }
     }
     return ago(p.last || p.at);
   }
+  function targetHref(p) {
+    var href = p.href;
+    // F-079: restore today= on same-day checkpoints so finishing the round still ticks Today
+    if (!p.id && p.today && p.todayDate === dayKey() && !/[?&]today=/.test(href)) {
+      href += (href.indexOf('?') >= 0 ? '&' : '?') + 'today=' + encodeURIComponent(p.today);
+    }
+    return href;
+  }
+  function applyJamSnap(p) {
+    if (!p || !p.jam) return;
+    var tries = 0;
+    var run = function () {
+      if (window.IVJam && window.IVJam.restore && window.IVJam.restore(p.jam)) return;
+      if (++tries < 20) setTimeout(run, 80);
+    };
+    setTimeout(run, 40);
+  }
   function open(p, ev) {
     ev && ev.preventDefault();
-    var c = ctxNow(), patch = null;
+    var c = ctxNow(), patch = null, to = targetHref(p);
     p.ctx && ['tonic', 'scale', 'instrument', 'tuning', 'capo'].forEach(function (k) { if (JSON.stringify(p.ctx[k]) !== JSON.stringify(c[k])) (patch = patch || {})[k] = p.ctx[k]; });
     read();
     var kept = p.id ? S.pins.find(function (x) { return x.id === p.id; }) : null;
@@ -205,10 +241,15 @@
     var d = document.querySelector('dialog.iv-find'); d && d.open && d.close();
     // a pin that changes the key says so, with an undo: the app's own receipt (one owner per setting, NAVIGATION.md rule 4)
     if (patch) {
-      try { return void I.api.carry({ to: p.href, label: (p.id ? 'Opened ' : 'Picked up ') + p.title + ' from your stand', contextPatch: patch, why: p.id ? 'a pin keeps the key it was made in' : 'picked up in the key you left it in' }); }
+      try {
+        I.api.carry({ to: to, label: (p.id ? 'Opened ' : 'Picked up ') + p.title + ' from your stand', contextPatch: patch, why: p.id ? 'a pin keeps the key it was made in' : 'picked up in the key you left it in' });
+        applyJamSnap(p);
+        return;
+      }
       catch (e) { try { I.context.set(patch); } catch (e2) { /* the pin still opens, in the key you're in */ } }
     }
-    if (location.hash === p.href) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = p.href;
+    if (location.hash === to) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = to;
+    applyJamSnap(p);
   }
   function key(p, cls) {
     var sub = [p.sub, cls === 'is-lately' ? '' : live(p)].filter(Boolean).join(' · ');
@@ -256,7 +297,7 @@
   function cardEl(x, landed) {
     var c = x.c, topic = c.tags.find(function (g) { return GENRES.indexOf(g) >= 0; }) || c.tags.find(function (g) { return INST.indexOf(g) >= 0; }) || c.tags[0] || '';
     var go = c.go ? (/^run:/.test(c.go[1])
-      ? el('button', { type: 'button', onclick: function () { var d = document.querySelector('dialog.iv-find'); d && d.open && d.close(); var b = document.querySelector('[data-k=' + c.go[1].slice(4) + ']'); b && b.click(); } }, c.go[0])
+      ? el('button', { type: 'button', onclick: function () { var d = document.querySelector('dialog.iv-find'); d && d.open && d.close(); var b = document.querySelector('[data-k="' + (window.CSS && CSS.escape ? CSS.escape(c.go[1].slice(4)) : c.go[1].slice(4)) + '"]'); b && b.click(); } }, c.go[0])
       : el('a', { href: c.go[1], onclick: function () { var d = document.querySelector('dialog.iv-find'); d && d.open && d.close(); } }, c.go[0])) : null;
     return el('article', { class: 'iv-st-card' + (landed ? ' is-in' : ''), 'aria-label': 'From the stand', 'data-card': c.id },
       el('div', { class: 'iv-st-card-top' }, el('span', null, KIND[c.k] + (topic ? ' · ' + label(topic) : '')), el('b', null, 'No. ' + x.no)),
@@ -293,6 +334,27 @@
       mine.map(function (p) { return key(p); }), lately.map(function (p) { return key(p, 'is-lately'); })));
   }
   function strips() { document.querySelectorAll('.iv-stand-slot').forEach(fill); }
+  // F-080: a compact Pin toggle right in the header of deep pages (practice exercises, readings)
+  function mountPagePin() {
+    var r = parse(location.hash);
+    if (!deep(r) || r.place === 'stand') return;
+    var host = document.querySelector('.iv-practice .iv-x3-head') || document.querySelector('.iv-article-meta');
+    if (!host) return;
+    var cur = here(), pinned = find(cur.href);
+    var btn = host.querySelector('.iv-st-pinbtn');
+    if (!btn) {
+      btn = el('button', { type: 'button', class: 'iv-st-pinbtn', 'data-k': 'stand-pin-here' });
+      host.appendChild(btn);
+    }
+    btn.setAttribute('aria-pressed', String(!!pinned));
+    btn.replaceChildren(icon('pin'), el('span', null, pinned ? 'Pinned' : 'Pin'));
+    btn.onclick = function () {
+      var nowPin = find(here().href);
+      if (nowPin) { unpin(nowPin.id); } else { pin(here()); }
+      mountPagePin();
+    };
+  }
+  addEventListener('hashchange', function () { setTimeout(mountPagePin, 120); });
 
   // ================================================================ the Stand as home (stand home v1, 5 Dec 2026)
   // STAND.md, "The Stand as the hub". One sheet leads: what you were playing, with one primary action to pick it up in
@@ -302,20 +364,20 @@
   var homeHost = null;
   var dayOf = function (t) { var d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  function mins(s) { var m = Math.round((s || 0) / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : ''); }
+  function mins(s) { var m = Math.round((s || 0) / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); }
   // time at the stand: seconds a day while the app is in front of you and you are playing or touching it (a tap, a key
   // or sound in the last 90 s), the Stand page itself not counted. Fourteen days are kept. No streak is drawn from it.
   var act = 0;
   addEventListener('pointerdown', function () { act = now(); }, true); addEventListener('keydown', function () { act = now(); }, true);
   setInterval(function () {
     if (document.hidden) return;
-    var playing = false; try { var c = I.audio && I.audio.current && I.audio.current(); playing = !!(c && c.playing); } catch (e) { playing = false; }
+    var playing = false; try { var c = I.audio && I.audio.current && I.audio.current(); var b = window.IntervalBand && window.IntervalBand.transport; var r = window.IntervalRhythm && window.IntervalRhythm.pulse; playing = !!((c && c.playing) || (b && b.playing) || (r && r.on)); } catch (e) { playing = false; }
     if (!playing && (now() - act > 90e3 || parse(location.hash).place === 'stand')) return;
     read(); var k = dayKey(), keep = {}; S.week[k] = (S.week[k] || 0) + 15;
     for (var i = 0; i < 14; i++) { var dk = dayOf(now() - i * DAY); if (S.week[dk]) keep[dk] = S.week[dk]; }
     S.week = keep; save();
   }, 15e3);
-  function practiceMem() { try { return JSON.parse(localStorage.getItem('interval.practice.v3') || '{}') || {}; } catch (e) { return {}; } }
+  function practiceMem() { try { return JSON.parse(IntervalStore.get('interval.practice.v3') || '{}') || {}; } catch (e) { return {}; } }
   function exName(id) { var x = (H.exercises || []).find(function (e) { return e.id === id; }); return x ? x.title : id; }
   function lvName(id, lv) { var x = (H.exercises || []).find(function (e) { return e.id === id; }); return x && x.lv && x.lv[lv - 1] ? x.lv[lv - 1] : 'level ' + lv; }
   function sec(k, title, aside, body) {
@@ -323,7 +385,7 @@
       el('header', { class: 'iv-sth-sh' }, el('h2', { class: 'iv-h', id: 'iv-sth-' + k }, title), aside || null), body);
   }
   function nowSheet() {
-    var c = ctxNow(), L = S.lately[0] || null, d = {};
+    var c = ctxNow(), L = S.checkpoint || S.lately[0] || null, d = {};
     try { d = H.describeContext(c); } catch (e) { d = {}; }
     if (!L) {
       return el('div', { class: 'iv-sth-now is-empty' },
@@ -347,7 +409,7 @@
       var nxt = !b.done && T.q.slice(0, i).every(function (x) { return x.done; });
       return el('li', { class: b.done ? 'is-done' : nxt ? 'is-next' : '' },
         el('span', { class: 'iv-sth-n', 'aria-hidden': 'true' }, b.done ? '✓' : String(i + 1)),
-        el('span', null, el('strong', null, exName(b.ex)), el('small', null, lvName(b.ex, b.lv))),
+        el('span', null, el('strong', null, exName(b.ex)), el('small', null, lvName(b.ex, b.lv) + (b.why ? ' · ' + b.why : ''))),
         el('em', null, b.done ? 'Done' : nxt ? 'Next' : 'Then'));
     }) : [['1', 'For the neck or the hands', 'What’s due'], ['2', 'For the ears or the time', 'What’s weakest'], ['3', 'Something musical to finish', 'Music']].map(function (r) {
       return el('li', null, el('span', { class: 'iv-sth-n', 'aria-hidden': 'true' }, r[0]), el('span', null, el('strong', null, r[1]), el('small', null, r[2])), el('em', null, ''));
@@ -357,17 +419,19 @@
       all ? el('p', { class: 'iv-sth-done' }, 'That’s today. Well played.') : null,
       el('ol', { class: 'iv-sth-set', 'aria-label': T ? done + ' of ' + T.q.length + ' done' : 'Three short rounds, about ten minutes' }, rows)));
   }
-  var noteEdit = false;
+  var noteEdit = false, noteDraft = null;
   function pencil() {
     var n = S.note, today = S.how && S.how.d === dayKey() ? S.how.v : '';
     var body;
     if (noteEdit) {
       var ta = el('textarea', { class: 'iv-sth-ta', rows: 3, maxlength: 280, 'aria-label': 'A note for next time', placeholder: 'What to remember next time you pick it up' });
-      ta.value = n ? n.t : '';
-      setTimeout(function () { ta.focus(); }, 0);
+      // F-082: preserve half-written draft across homeDraw() redraws (storage events, pinning, rating clicks)
+      ta.value = noteDraft !== null ? noteDraft : (S.draft && S.draft.t != null ? S.draft.t : (n ? n.t : ''));
+      ta.addEventListener('input', function () { noteDraft = ta.value; read(); S.draft = ta.value ? { t: ta.value, at: now() } : null; save(); });
+      setTimeout(function () { ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {} }, 0);
       body = el('div', { class: 'iv-sth-edit' }, ta, el('div', { class: 'iv-sth-acts' },
-        H.button({ k: 'stand-note-save', label: 'Keep it', kind: 'is-primary is-small', onClick: function () { read(); var t = ta.value.trim(); S.note = t ? { t: t, about: S.lately[0] ? S.lately[0].title : '', at: now() } : null; save(); noteEdit = false; homeDraw(); tick('tick'); } }),
-        H.button({ k: 'stand-note-cancel', label: 'Cancel', kind: 'is-quiet is-small', onClick: function () { noteEdit = false; homeDraw(); } })));
+        H.button({ k: 'stand-note-save', label: 'Keep it', kind: 'is-primary is-small', onClick: function () { read(); var t = ta.value.trim(), cur = S.checkpoint || S.lately[0]; S.note = t ? { t: t, about: cur ? cur.title : '', at: now() } : null; S.draft = null; save(); noteDraft = null; noteEdit = false; homeDraw(); tick('tick'); } }),
+        H.button({ k: 'stand-note-cancel', label: 'Cancel', kind: 'is-quiet is-small', onClick: function () { read(); S.draft = null; save(); noteDraft = null; noteEdit = false; homeDraw(); } })));
     } else {
       body = n ? el('div', null, el('span', { class: 'iv-kicker' }, [ago(n.at), n.about ? 'after ' + n.about : ''].filter(Boolean).join(' · ')), el('p', { class: 'iv-sth-pen' }, n.t))
         : el('p', { class: 'iv-sth-pen is-empty' }, 'A line for next time: what to fix, what went well.');
@@ -383,7 +447,7 @@
   }
   var homeArrange = false;
   function pinned() {
-    var L = S.lately[0], canPin = L && !find(L.href) && S.pins.length < CAP;
+    var L = S.checkpoint || S.lately[0], canPin = L && !find(L.href) && S.pins.length < CAP;
     var keys = S.pins.map(function (p) {
       return el('li', null, key(p), homeArrange ? el('div', { class: 'iv-st-edit' },
         H.button({ k: 'stand-up:' + p.id, label: 'Earlier', kind: 'is-small', onClick: function () { earlier(p.id); } }),
@@ -430,8 +494,9 @@
   function home(host) { homeHost = host; homeArrange = false; noteEdit = false; homeDraw(); }
   function refresh() { strips(); homeDraw(); }
 
-  window.IVStand = { version: 2, home: home, fill: fill, pin: pin, unpin: unpin, pins: function () { return S.pins.slice(); }, here: here, open: function () { location.hash = '#/stand'; },
+  function recordCheckpoint(cp) { read(); S.checkpoint = cp || Object.assign(here(), { at: now() }); save(); refresh(); return S.checkpoint; }
+  window.IVStand = { version: 2, home: home, fill: fill, pin: pin, unpin: unpin, pins: function () { return S.pins.slice(); }, here: here, checkpoint: recordCheckpoint, cleanHref: cleanHref, targetHref: targetHref, open: function () { location.hash = '#/stand'; },
     tagsFor: tagsFor, weight: weight, bump: function (t, by) { read(); bump(t, by); save(); }, rank: function () { return cards().then(rank); }, cards: cards,
-    reset: function () { localStorage.removeItem(KEY); read(); current = null; shown = []; refresh(); } };
+    reset: function () { IntervalStore.remove(KEY); read(); current = null; shown = []; refresh(); } };
   strips();
 })();

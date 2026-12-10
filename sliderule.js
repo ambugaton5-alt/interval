@@ -534,7 +534,7 @@ const VIEWS = [
 ];
 /* app audit v2: the lead moved behind the "?" (rule 8), so a first visit gets one line of orientation, once */
 const TIPS = 'interval.hints.v1';
-const tipSeen = () => { try { return !!(JSON.parse(localStorage.getItem(TIPS) || '{}') || {}).modes; } catch (e) { return false; } };
+const tipSeen = () => { try { return !!(JSON.parse(IntervalStore.get(TIPS) || '{}') || {}).modes; } catch (e) { return false; } };
 const LEAD = {
   parallel: 'Same root, new notes. Brightest at the top; each row down lowers one note, in blue.',
   relative: 'Every row plays the same notes from a different home note. Drag the strip sideways to change key.',
@@ -570,8 +570,8 @@ function make(kind, api, h, cfg) {
   // backs up every interval.* key). It used to live under 'iv-modal-slide-rule', outside that namespace, and a backup
   // left it behind. A setup saved under the old name is read once, moved, and the old name removed.
   const STORE = 'interval.modes.v1', STORE_WAS = 'iv-modal-slide-rule';
-  if (TOOL) { try { if (localStorage.getItem(STORE) == null && localStorage.getItem(STORE_WAS) != null) { localStorage.setItem(STORE, localStorage.getItem(STORE_WAS)); localStorage.removeItem(STORE_WAS); } } catch (e) { } }
-  if (TOOL) { try { const s = JSON.parse(localStorage.getItem(STORE) || '{}'); if (s.lens && !s.view) s.view = s.lens; delete s.lens; delete s.run; if (!(s.v >= 2)) { s.view = 'parallel'; s.v = 2; } Object.assign(st, s); } catch (e) { } }
+  if (TOOL) { try { if (IntervalStore.get(STORE) == null && IntervalStore.get(STORE_WAS) != null) { IntervalStore.set(STORE, IntervalStore.get(STORE_WAS)); IntervalStore.remove(STORE_WAS); } } catch (e) { } }
+  if (TOOL) { try { const s = JSON.parse(IntervalStore.get(STORE) || '{}'); if (s.lens && !s.view) s.view = s.lens; delete s.lens; delete s.run; if (!(s.v >= 2)) { s.view = 'parallel'; s.v = 2; } Object.assign(st, s); } catch (e) { } }
   let pendingRun = null, runTouched = false;
   if (EMB) applyCfg(cfg);
   let ctxSig = '';
@@ -636,7 +636,7 @@ function make(kind, api, h, cfg) {
     st.stack = Math.max(3, Math.min(7, +st.stack || 4)); if (st.run != null) st.run = Math.max(0, +st.run || 0);
     if (st.L != null && okL(st.tonic, st.L) == null) st.L = null;
   }
-  const save = () => { if (TOOL) try { const { tonic, L, fam, mode, view, stack, chord, snd, tab } = st; localStorage.setItem(STORE, JSON.stringify({ tonic, L, fam, mode, view, stack, chord, snd, tab, v: 2 })); } catch (e) { } };
+  const save = () => { if (TOOL) try { const { tonic, L, fam, mode, view, stack, chord, snd, tab } = st; IntervalStore.set(STORE, JSON.stringify({ tonic, L, fam, mode, view, stack, chord, snd, tab, v: 2 })); } catch (e) { } };
   /* the selected scale's own letter, kept when the key came from the app (F♯ stays F♯, G♭ stays G♭) */
   const selL = () => okL(st.tonic, st.L);
 
@@ -1129,7 +1129,7 @@ function make(kind, api, h, cfg) {
     const a = t.dataset.act;
     if (a === 'kup' || a === 'kdn') { AU.unlock(); shiftBy(a === 'kup' ? 1 : -1); }
     else if (a === 'hear') hearMain();
-    else if (a === 'tip-x') { try { const all = JSON.parse(localStorage.getItem(TIPS) || '{}') || {}; all.modes = 1; localStorage.setItem(TIPS, JSON.stringify(all)); } catch (e) { } R.tip && R.tip.remove(); }
+    else if (a === 'tip-x') { try { const all = JSON.parse(IntervalStore.get(TIPS) || '{}') || {}; all.modes = 1; IntervalStore.set(TIPS, JSON.stringify(all)); } catch (e) { } R.tip && R.tip.remove(); }
     else if (a === 'help') { const o = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', String(o)); R.help.hidden = !o; o && window.ivTermsScan && window.ivTermsScan(R.help); }
     else if (a === 'snd') { st.snd = st.snd ? 0 : 1; AU.on = !!st.snd; if (!st.snd) stopAll(); controls(); save(); }
     else if (a === 'runoff') { st.run = null; runTouched = false; refresh(); }

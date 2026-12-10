@@ -133,8 +133,8 @@ function mountRhythm(host, o) {
     lib: { q: '', genre: null, meter: null },
   };
   let tips = {};
-  try { tips = JSON.parse(localStorage.getItem('interval.drums.tips') || '{}') || {}; } catch {}
-  const tip = (k) => { if (tips[k]) return; tips[k] = 1; try { localStorage.setItem('interval.drums.tips', JSON.stringify(tips)); } catch {} paintHint(); };
+  try { tips = JSON.parse(IntervalStore.get('interval.drums.tips') || '{}') || {}; } catch {}
+  const tip = (k) => { if (tips[k]) return; tips[k] = 1; try { IntervalStore.set('interval.drums.tips', JSON.stringify(tips)); } catch {} paintHint(); };
 
   // ── nodes ──
   const root = mk('div', 'ivdr', { role: 'group', 'aria-label': 'Drum machine' });
@@ -443,6 +443,8 @@ function mountRhythm(host, o) {
     const lead = sc - (sc % S.sub), tx = lead !== sc && lvl(k, lead) ? extOf(k, lead) : null;
     b.classList.toggle('is-cov', !!(tx && tx.t > 1));
     const label = `${NAMES[k]}, ${stepWhere(c)}: ${v ? LEVEL[v] : 'empty'}${echo ? ` (repeats step ${sc + 1})` : ''}${x.c && x.c < 100 ? `, ${x.c}%` : ''}${x.r > 1 ? `, ${x.r} hits` : ''}${x.t > 1 ? `, ${x.t} across the beat` : ''}${x.fl ? (x.fl > 1 ? ', drag' : ', flam') : ''}`;
+    b.setAttribute('role', 'gridcell');
+    b.setAttribute('aria-pressed', String(v > 0));
     b.setAttribute('aria-label', label);
     if (!v) { if (b.firstChild) { b.replaceChildren(); b._html = ''; } return; }
     const reps = x.r > 1 ? x.r : 1;
@@ -458,7 +460,7 @@ function mountRhythm(host, o) {
     for (const k of lanesOf()) {
       paintLane(k);
       const muted = !!S.beat.lanes[k].mute;
-      for (const lab of staff.querySelectorAll(`.ivdr-lab[data-l="${k}"]`)) { lab.classList.toggle('is-muted', muted); lab.setAttribute('aria-label', `${NAMES[k]}${muted ? ', muted' : ''}${lenOf(k) < total() ? `, loops every ${lenOf(k)} steps` : ''}`); }
+      for (const lab of staff.querySelectorAll(`.ivdr-lab[data-l="${k}"]`)) { lab.classList.toggle('is-muted', muted); lab.setAttribute('aria-pressed', String(muted)); lab.setAttribute('aria-label', `${NAMES[k]}${muted ? ', muted' : ''}${lenOf(k) < total() ? `, loops every ${lenOf(k)} steps` : ''}`); }
     }
     paintSwing();
   }

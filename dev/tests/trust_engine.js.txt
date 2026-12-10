@@ -9,7 +9,7 @@
 const fs = require('fs'), path = require('path');
 const IL = {};
 for (const f of process.argv.slice(2, 6)) new Function('IL', fs.readFileSync(path.resolve(f), 'utf8'))(IL);
-const { T, F, Ex } = IL;
+const { T, F, Lenses, Ex } = IL;
 let ok = true;
 const check = (name, pass, detail) => { if (!pass) ok = false; console.log(pass ? '  ok  ' : '  FAIL', name, pass ? '' : JSON.stringify(detail).slice(0, 400)); };
 // the test's own rule for a playable place, so it does not lean on the code it is checking
@@ -70,5 +70,198 @@ const E01 = Ex.list.find((x) => x.id === 'E01');
   const std = body.indexOf('standard tuning'), peg = body.indexOf('peg');
   check('B01T says it is for standard tuning before it mentions a peg', std >= 0 && peg >= 0 && std < peg, { std, peg });
 }
+// 4. L17 voice-leading degree labels match actual pitch class across all 12 major keys (QC:T04)
+{
+  const bad = [];
+  for (const tonic of ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F']) {
+    const m = { ...model(T.makeTuning('standard', 22, 0), tonic, 'major'), labels: 'degrees', lens: { id: 'voice', opts: {} } };
+    const r = Lenses.apply(m);
+    const chords = [1, 4, 0].map((d) => T.diatonicChord(m.key, d, true));
+    for (const n of r.scene.notes.filter((x) => !x.dim && x.emph)) {
+      const pc = T.mod(T.midiAt(m.tun, n.s, n.f), 12);
+      const valid = chords.map((c) => c.roles.find((x) => x.pc === pc)?.role).filter(Boolean);
+      if (!valid.includes(n.label)) bad.push([tonic, n.label, valid]);
+    }
+  }
+  check('L17 voice-leading: degree labels match actual chord roles across all 12 major keys', !bad.length, bad.slice(0, 4));
+}
+
+// 5. E03 Octave relay requires different strings (QC:T05)
+{
+  const E03 = Ex.list.find((x) => x.id === 'E03');
+  const m = model(T.makeTuning('standard', 22, 0), 'C', 'major');
+  const item = E03.make(m, { support: 1, seed: 1, vary: 0 });
+  const st0 = item.conditions.start, m0 = T.midiAt(m.tun, st0.s, st0.f);
+  const t1Diff = T.positionsOfMidi(m.tun, m0 + 12, [0, 15]).find((p) => p.s !== st0.s);
+  const t2Diff = T.positionsOfMidi(m.tun, m0 + 24, [0, 15]).find((p) => p.s !== st0.s && p.s !== t1Diff.s);
+  const rSame = item.check({ picked: [{ s: st0.s, f: st0.f + 12 }, t2Diff], checked: true });
+  const rDiff = item.check({ picked: [t1Diff, t2Diff], checked: true });
+  check('E03 Octave relay: same-string +12 pick is rejected and cross-string picks pass', !rSame.ok && rDiff.ok, { rSame, rDiff });
+}
+
+// 6. E13, E15, E16 and findGrip never reveal unplayable targets behind a capo or below banjo 5th string
+{
+  const banjo = { id: 'banjoOpenG', name: 'Open G', family: 'banjo', reentrant: true, n: 5, frets: 22, capo: 2,
+    open: [62, 50, 55, 59, 62], sounding: [67, 52, 57, 61, 64], starts: [5, 0, 0, 0, 0],
+    openSp: ['G', 'D', 'G', 'B', 'D'].map((x) => T.parseNote(x + '4').sp), notes: ['G4', 'D3', 'G3', 'B3', 'D4'] };
+  const tuns = [...T.TUNINGS.flatMap((tu) => [0, 2, 5].map((c) => T.makeTuning(tu.id, tu.id.startsWith('ukulele') ? 15 : 22, c))), banjo];
+  const bad = [];
+  for (const tun of tuns) for (const [tonic, sc] of [['C', 'major'], ['A', 'naturalMinor'], ['G', 'mixolydian'], ['E', 'pentMinor']]) {
+    const m = model(tun, tonic, sc);
+    for (const id of ['E13', 'E15', 'E16']) {
+      const item = Ex.byId[id].make(m, { support: 1, seed: 42, vary: 0 });
+      if (!item) continue;
+      for (const n of (item.scene(m, { picked: [], checked: true, revealed: true }).notes || [])) {
+        if (n.kind === 'target' && !playable(tun, n.s, n.f)) bad.push([id, tun.id, tun.capo, n.s, n.f]);
+      }
+    }
+  }
+  check('E13/E15/E16 + findGrip: zero unplayable behind-capo or banjo targets', !bad.length, bad.slice(0, 4));
+}
+
+// 7. F-048: CAGED / Boxes atlas works in half-step-down (Eb) and D standard guitar tunings
+{
+  const mkGtr = (id, open) => ({ id, name: id, family: 'guitar', n: 6, frets: 22, capo: 0, open, sounding: open, starts: [0,0,0,0,0,0], openSp: [] });
+  const eb = mkGtr('halfDown', [39, 44, 49, 54, 58, 63]), dstd = mkGtr('wholeDown', [38, 43, 48, 53, 57, 62]);
+  const aEb = F.atlas(model(eb, 'G', 'major')), cEb = F.cagedForms(model(eb, 'G', 'major'), 7, 'maj');
+  const aD = F.atlas(model(dstd, 'D', 'naturalMinor')), cD = F.cagedForms(model(dstd, 'D', 'naturalMinor'), 2, 'min');
+  check('F-048: Boxes/CAGED atlas populates in half-step-down and D standard', aEb.supported && aEb.positions.length >= 4 && cEb.length >= 5 && aD.supported && aD.positions.length >= 4 && cD.length >= 5, { eb: [aEb.positions.length, cEb.length], d: [aD.positions.length, cD.length] });
+}
+
+// 8. F-077: Phrygian dominant and Locrian exist in lenses theory core with exact intervals
+{
+  const pd = T.makeKey(T.parseNote('E').sp, 'phrygianDominant');
+  const loc = T.makeKey(T.parseNote('B').sp, 'locrian');
+  check('F-077: Phrygian dominant (1 b2 3 4 5 b6 b7) and Locrian exist in theory core',
+    pd.scale.steps.join(',') === '0,1,4,5,7,8,10' && pd.degrees.length === 7 && loc.scale.steps.join(',') === '0,1,3,5,6,8,10',
+    { pd: pd.scale.steps, loc: loc.scale.steps });
+}
+
+// 9. F-050: Chordonomicon credited as CC BY-NC 4.0 and credits acknowledge modelled voices
+const root = path.resolve(path.dirname(process.argv[2]), '..', '..', '..', '..');
+{
+  const modSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+  const useJson = fs.readFileSync(path.join(root, 'dev', 'src', 'band', 'use.json'), 'utf8');
+  check('F-050: Chordonomicon license is CC BY-NC 4.0 and credits mention modelled voices',
+    modSrc.includes('Chordonomicon (Kantarelis and others, 2024), CC BY-NC 4.0') &&
+    !modSrc.includes('Every instrument you hear is a recording') &&
+    useJson.includes('CC BY-NC 4.0'),
+    'check 16-module.js and use.json');
+}
+
+// 10. F-071 & F-072: Bass slash chords (D/F# etc.) work in all 7 bass tunings; Open G banjo capo 2 keeps 5th string G4
+{
+  const vm = require('vm');
+  const instCode = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '05-iv-instruments.js'), 'utf8');
+  const sb = { window: {}, globalThis: {} }; sb.window = sb; sb.globalThis = sb;
+  vm.runInNewContext(instCode, sb);
+  const prevWin = global.window;
+  global.window = sb;
+  const C = require(path.join(root, 'chords.js'));
+  const II = sb.IntervalInstruments;
+  const bassIds = ['bassStandard', 'bassDropD', 'bassHalfDown', 'bassDStd', 'bass5', 'bass5HighC', 'bass6'];
+  const missing = [];
+  for (const tid of bassIds) {
+    const I = C.inst(II.current({ instrument: 'bass', tuning: tid }));
+    for (const sym of ['D/F#', 'G/B', 'C/G', 'Am/G']) {
+      const v = C.voicings(sym, I);
+      if (!v || v.count === 0) missing.push(`${tid}:${sym}`);
+    }
+  }
+  const banjo = C.inst(II.current({ instrument: 'banjo', tuning: 'banjoOpenG' }));
+  const gBanjo = C.primary('G', banjo);
+  const c2 = gBanjo.midis.map((m, s) => m === null ? null : m + C.capoShiftAt(banjo, s, 2));
+  const c7 = gBanjo.midis.map((m, s) => m === null ? null : m + C.capoShiftAt(banjo, s, 7));
+  global.window = prevWin;
+  check('F-071: Bass slash chords (D/F# etc.) have grips in all 7 bass tunings', missing.length === 0, missing);
+  check('F-072: Open G banjo capo 2 keeps 5th string G4 (67) and capo 7 shifts it to A4 (69)',
+    c2[0] === 67 && c2[1] === 52 && c7[0] === 69, { c2, c7 });
+}
+
+// 11. B1 Stand fixes (F-078, F-079, F-080, F-082, F-064) & F-044 capo playback
+{
+  const standSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'stand', 'stand.js'), 'utf8');
+  const fwSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '19-fw-script.js'), 'utf8');
+  check('B1 + F-044: Stand separates checkpoints/drafts/today/Jam snapshots & FWChart applies capo',
+    standSrc.includes('S.checkpoint') &&
+    standSrc.includes('targetHref') &&
+    standSrc.includes('noteDraft') &&
+    standSrc.includes('iv-st-pinbtn') &&
+    standSrc.includes('window.IVJam') &&
+    fwSrc.includes('Math.max(0, capo - (starts[s] || 0))'),
+    'check stand.js and 19-fw-script.js');
+}
+
+// 12. C1 (F-074): Canonical IntervalPitch shared across instruments, band, charts, chords, partner, practice
+{
+  const vm = require('vm');
+  const instCode = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '05-iv-instruments.js'), 'utf8');
+  const sb = { window: {}, globalThis: {} }; sb.window = sb; sb.globalThis = sb;
+  vm.runInNewContext(instCode, sb);
+  const P = sb.IntervalPitch;
+  const files = ['dev/src/page/blocks/09-iv-band.js', 'dev/src/page/blocks/19-fw-script.js', 'chords.js', 'partner.js', 'practice.js'];
+  const allUse = files.every((f) => fs.readFileSync(path.join(root, f), 'utf8').includes('IntervalPitch'));
+  check('C1 (F-074): window.IntervalPitch defines canonical tables and is used across modules',
+    !!P && P.SHARPS.length === 12 && P.FLATS.length === 12 && P.pcName(1, 'flat') === 'D♭' && P.pcName(1, 'sharp') === 'C♯' && allUse,
+    { hasP: !!P, allUse });
+}
+
+// 13. C2 (F-075): IntervalStore exposes runtime gateway and migrated browser modules have zero direct localStorage calls
+{
+  const storeSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '00-iv-store.js'), 'utf8');
+  const migrated = ['dev/src/stand/stand.js', 'dev/src/page/blocks/16-module.js', 'dev/src/page/blocks/19-fw-script.js', 'practice.js', 'partner.js', 'sliderule.js', 'feel.js', 'tour.js', 'dev/src/page/blocks/14-fw-amp.js'];
+  const leaks = migrated.filter((f) => /\blocalStorage\.(getItem|setItem|removeItem)\(/.test(fs.readFileSync(path.join(root, f), 'utf8')));
+  check('C2 (F-075): IntervalStore has get/set/remove/getJSON/setJSON and migrated modules have zero direct localStorage calls',
+    storeSrc.includes('get, set, remove, getJSON, setJSON') && storeSrc.includes('d.lately') && leaks.length === 0,
+    { leaks });
+}
+
+// 14. B3 (F-081) & F-069: Honest Today weighting/preview and narrow-phone Jam framing
+{
+  const pracSrc = fs.readFileSync(path.join(root, 'practice.js'), 'utf8');
+  const modSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+  check('B3 (F-081) & F-069: Today uses miss-rate weighting + todayPreview, and Jam tightens phone viewport framing',
+    pracSrc.includes('function todayPreview()') && pracSrc.includes('(1 - sc) * 8') && pracSrc.includes('needReason') &&
+    modSrc.includes('window.innerWidth <= 520 ? 0 : 2'),
+    'check practice.js and 16-module.js');
+}
+
+// 15. F-028: Band guitarist supports Drop D, 7-string, and 8-string tunings
+{
+  const vm = require('vm');
+  const bandSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '09-iv-band.js'), 'utf8');
+  const m1 = bandSrc.indexOf('const STANDARD_TUNING');
+  const m2 = bandSrc.indexOf('// ───────────────────────── Keyboard voicings');
+  const sb = { mod12: (x) => ((x % 12) + 12) % 12 };
+  vm.runInNewContext(bandSrc.slice(m1, m2), sb);
+  const dropD = [38, 45, 50, 55, 59, 64];
+  const gtr7 = [35, 40, 45, 50, 55, 59, 64];
+  const gtr8 = [30, 35, 40, 45, 50, 55, 59, 64];
+  const pDropD = sb.powerGrip(2, dropD, true); // D5 in Drop D -> [0, 0, 0, -1, -1, -1]
+  const pGtr7 = sb.powerGrip(11, gtr7, true);  // B5 on 7-string -> [0, 2, 2, -1, -1, -1, -1]
+  const pGtr8 = sb.powerGrip(6, gtr8, true);   // F#5 on 8-string -> [0, 2, 2, -1, -1, -1, -1, -1]
+  const gDropD = sb.guitarGrip([2, 6, 9], 2, 0, dropD);
+  const gGtr7 = sb.guitarGrip([11, 2, 6], 11, 0, gtr7);
+  check('F-028: Band guitarGrip & powerGrip handle Drop D, 7-string, and 8-string tunings',
+    pDropD.join(',') === '0,0,0,-1,-1,-1' &&
+    pGtr7.join(',') === '0,2,2,-1,-1,-1,-1' &&
+    pGtr8.join(',') === '0,2,2,-1,-1,-1,-1,-1' &&
+    Array.isArray(gDropD) && gDropD.length === 6 &&
+    Array.isArray(gGtr7) && gGtr7.length === 7,
+    { pDropD, pGtr7, pGtr8, gDropD, gGtr7 });
+}
+
+// 16. F-011 / F-068: Neck Enter preserves focus and drum steps/lanes expose ARIA toggle state
+{
+  const modSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+  const rhySrc = fs.readFileSync(path.join(root, 'rhythm.js'), 'utf8');
+  check('F-011 / F-068: Neck Enter keeps focus & drum steps/lanes set gridcell + aria-pressed',
+    modSrc.includes('document.activeElement === document.body) && s.focus({ preventScroll: !0 })') &&
+    rhySrc.includes("b.setAttribute('role', 'gridcell')") &&
+    rhySrc.includes("b.setAttribute('aria-pressed', String(v > 0))") &&
+    rhySrc.includes("lab.setAttribute('aria-pressed', String(muted))"),
+    'check 16-module.js and rhythm.js');
+}
+
 console.log(ok ? 'PASS trust_engine' : 'FAIL trust_engine');
 process.exit(ok ? 0 : 1);

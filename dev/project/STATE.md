@@ -1,7 +1,7 @@
 # Interval: state of the project
 
 Start here. This page says what is true now and where everything else is. Update it at the end of every phase and
-whenever production changes. Last verified: 6 December 2026, release `2026-12-06.integrate-1`.
+whenever production changes. Last verified: 6 December 2026, release `2026-12-06.pc-uke-6`.
 
 ## Reading order
 
@@ -31,7 +31,7 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | Thing | Where | Notes |
 |---|---|---|
 | Release | `2026-12-06.pc-uke-6` | `release.json` names it; `git log -1 -- release.json` finds its commit. Later commits that leave `release.json` alone change records only. |
-| Source | `github.com/ambugaton5-alt/interval` (private), branch `main` | The only source (ADR-010). |
+| Source | `github.com/ambugaton5-alt/interval` (public), branch `main` | The only source (ADR-010). |
 | Production | **https://interval.ambugaton5.workers.dev** | Cloudflare Worker `interval`, static files from the repo root, deployed by Workers Builds on every push to `main`. `.assetsignore` keeps `dev/`, `tools/` and notes off it. |
 | Preview addresses | None work | Cloudflare tries to build every branch and fails (F-026), so there are no previews. If one ever appears, it has its own empty storage and is never "the app". |
 | Mirror (retired) | Claude artifact "Interval — Fieldwork", slug `17766d08-8082-4ce1-b5b7-3788d93b5952`, version `1796556450-775b` | Private to Chris. **Retired 6 Dec (ADR-074):** the Phase 1 build with one added banner, "Interval has moved", linking to production; its Copy backup still works. Its data was let go at Chris's word. Published from `main` (`55cbce2`) by hand: `index.html`, `lenses.js`, `release.json`, `dev/README.md`. Its other `dev/` files are the pre-git copy and are stale. Holds Chris's pre-3 December saves, which he chose not to carry across. |
@@ -54,7 +54,6 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 | The hand v1: strummed strokes played from measured habits (strings, sweep, loudness inside the stroke, timing, letting go), one recorded dynamic a bar; chords outside the band strummed by the same hand | Implemented and tested on branch `hand-v1`, **not released**. The prototype it follows was heard by Chris 5 Dec: "just good enough at this point"; the app build is **unheard** (clips sent 5 Dec) | `dev/tests/hand.py.txt`, `hand_live.py.txt`; `research/strum-anatomy.md`; ADR-046, ADR-047. |
 | Layers v1: acoustic and nylon guitars' recorded dynamics measured, so a harder stroke is never quieter | Implemented and tested on branch `hand-v1`, **not released**, **unheard**. **Electric not yet fixed** (13 dB at 0.67) | `dev/tools/strum/layers.py.txt`, `calibrate_layers.py.txt`; ADR-048. |
 | Band moments in Jam and Call and answer; the partner plays to them | Implemented, tested, deployed, **unheard** | `dev/tests/band_moments.js.txt`, `partner_moments.js.txt`; moment clips sent to Chris 3 Dec. |
-| The Folio look: off by default, and off it changes no pixel of the lighting and fetches nothing | Verified in the session's Chrome | `dev/tests/folio.py.txt`; `dev/tests/lit_same.py.txt` against `2026-12-04.trust-1` (30 states, every hash equal). |
 | The Folio look, the only look since integrate-1 (no switch; Fieldwork's switch, controls and only-off code deleted): papers, type, cloth tabs, night; every card on a neck keeps a live shadow while it moves | Released with `2026-12-06.integrate-1`; **seen and approved by Chris, 6 Dec** | `folio` (always on, no switch, ?folio=off changes nothing). Fieldwork's base stylesheet is still the layer Folio's tokens sit on; folding it is the cascade-layers work. |
 | Practice's clicks and notes on the exact frame of the shared clock (they were 24 ms early) | Implemented, tested, deployed with `rhythm-1`; **not on Chris's phone** | `dev/tests/rhythm.py.txt` (clock_one, lamp_sync). |
 | The rhythm engine, always on since integrate-1 (no switch): pulse chip, metronome, recorded clicks, triplet strums, steadiness, the band's swing curve; the score and feel.json come with the first tap | Released with `2026-12-06.integrate-1`; **approved by Chris, 6 Dec** | `rhythm` (fresh device), `groove_test`. |

@@ -99,6 +99,30 @@
     }
     return { exportedAt: b.exportedAt || null, from: typeof b.from === "string" ? b.from.slice(0, 80) : null, count: ks.length, holds };
   }
+  function checkKnown(k, v) {
+    const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+    if (!/^interval\.(stand|band|jam|practice|lenses|library|context|prefs)\.v\d+$/.test(k)) return true;
+    let d;
+    try { d = JSON.parse(v); } catch (e) { return false; }
+    if (!isObj(d)) return false;
+    if (k === "interval.stand.v1") {
+      if (d.pins !== undefined && !Array.isArray(d.pins)) return false;
+      if (d.recent !== undefined && !Array.isArray(d.recent)) return false;
+      if (d.lately !== undefined && !Array.isArray(d.lately)) return false;
+      if (d.checkpoint !== undefined && d.checkpoint !== null && !isObj(d.checkpoint)) return false;
+    }
+    if (k === "interval.band.v1") {
+      if (d.songs !== undefined && !isObj(d.songs)) return false;
+      if (d.beats !== undefined && !isObj(d.beats)) return false;
+      if (d.players !== undefined && !isObj(d.players)) return false;
+    }
+    if (k === "interval.lenses.v1") {
+      if (d.studies !== undefined && !Array.isArray(d.studies)) return false;
+      if (d.attempts !== undefined && !Array.isArray(d.attempts)) return false;
+      if (d.review !== undefined && !Array.isArray(d.review)) return false;
+    }
+    return true;
+  }
   /** Parse and check a backup. Never throws; never changes anything. */
   function read(text) {
     const bad = (error) => ({ ok: false, error });
@@ -114,7 +138,10 @@
     if (!Number.isInteger(b.format) || b.format < 1) return bad("no-format");
     if (b.format > FORMAT) return bad("newer");
     if (!b.keys || typeof b.keys !== "object" || Array.isArray(b.keys)) return bad("no-keys");
-    for (const [k, v] of Object.entries(b.keys)) if (!isUser(k) || typeof v !== "string") return bad("bad-key");
+    for (const [k, v] of Object.entries(b.keys)) {
+      if (!isUser(k) || typeof v !== "string") return bad("bad-key");
+      if (!checkKnown(k, v)) return bad("bad-record");
+    }
     for (let f = b.format; f < FORMAT; f++) {
       if (typeof UPGRADE[f] !== "function") return bad("no-upgrade");
       b = UPGRADE[f](b);
@@ -131,6 +158,7 @@
     newer: "That backup was made by a newer Interval than this one. Reload this page to update, then try again.",
     "no-keys": "That backup is damaged.",
     "bad-key": "That backup is damaged.",
+    "bad-record": "That backup contains a malformed record and was not restored.",
     "no-upgrade": "That backup is too old for this Interval to read.",
     nothing: "That backup holds only device settings, which are not restored.",
   };
@@ -170,22 +198,28 @@
         s.setItem(RESULT, JSON.stringify({ ok: false, why, at: Date.now() }));
       } catch (e) {}
     };
-    if (!p || !p.keys || typeof p.keys !== "object") return fail("damaged");
+    if (!p || !p.keys || typeof p.keys !== "object" || Array.isArray(p.keys)) return fail("damaged");
+    for (const [k, v] of Object.entries(p.keys)) {
+      if (!isUser(k) || typeof v !== "string" || !checkKnown(k, v)) return fail("bad-record");
+    }
     // the state from before, kept for undo; a load that died half-way keeps the snapshot it already took
     const prev = readJSON(UNDO);
-    const before = prev && prev.for === p.id ? prev.keys : snapshot(false);
+    const before = !p.undo && prev && prev.for === p.id ? prev.keys : snapshot(false);
+    const wroteUndo = !p.undo && !(prev && prev.for === p.id);
     try {
-      if (!(prev && prev.for === p.id)) s.setItem(UNDO, JSON.stringify({ for: p.id, at: Date.now(), keys: before }));
+      if (wroteUndo) s.setItem(UNDO, JSON.stringify({ for: p.id, at: Date.now(), keys: before }));
       for (const k of keys()) if (!isDevice(k)) s.removeItem(k);
       for (const [k, v] of Object.entries(p.keys)) if (isUser(k) && !isDevice(k) && typeof v === "string") s.setItem(k, v);
       s.removeItem(PENDING);
       s.setItem(RESULT, JSON.stringify({ ok: true, at: Date.now(), exportedAt: p.exportedAt || null, count: Object.keys(p.keys).length, undone: !!p.undo }));
+      // QC:K2: keep UNDO until the pending undo has applied AND written its result
+      if (p.undo) s.removeItem(UNDO);
     } catch (e) {
-      // out of room or storage refused: put everything back as it was
+      // out of room or storage refused: put everything back as it was (preserve UNDO on failed undo)
       try {
         for (const k of keys()) if (!isDevice(k)) s.removeItem(k);
         for (const [k, v] of Object.entries(before)) s.setItem(k, v);
-        s.removeItem(UNDO);
+        if (wroteUndo) s.removeItem(UNDO);
       } catch (e2) {}
       fail("storage");
     }
@@ -207,8 +241,8 @@
       s = ls();
     if (!u || !u.keys || !s) return false;
     try {
+      // QC:K2: do not delete UNDO here; applyPending() removes it only after confirmed success
       s.setItem(PENDING, JSON.stringify({ id: "undo-" + Date.now().toString(36), exportedAt: null, undo: true, keys: u.keys }));
-      s.removeItem(UNDO);
       return true;
     } catch (e) {
       return false;
@@ -291,9 +325,27 @@
     return `interval-backup-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`;
   };
 
+  // C2 (F-075): single runtime storage gateway so every module reads/writes through IntervalStore safely
+  function get(k, fallback = null) {
+    try { const s = ls(); const v = s ? s.getItem(k) : null; return v === null ? fallback : v; } catch (e) { return fallback; }
+  }
+  function set(k, v) {
+    try { const s = ls(); if (!s) return false; s.setItem(k, String(v)); return true; } catch (e) { return false; }
+  }
+  function remove(k) {
+    try { const s = ls(); if (!s) return false; s.removeItem(k); return true; } catch (e) { return false; }
+  }
+  function getJSON(k, fallback = null) {
+    try { const v = get(k); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+  }
+  function setJSON(k, obj) {
+    try { return set(k, JSON.stringify(obj)); } catch (e) { return false; }
+  }
+
   applyPending();
   window.IntervalStore = Object.freeze({
-    FORMAT, keys, isDevice, exportAll, exportText, read, why: (e) => WHY[e] || WHY["not-interval"], stage, result, undoInfo, undo, keep,
+    FORMAT, keys, isDevice, get, set, remove, getJSON, setJSON,
+    exportAll, exportText, read, why: (e) => WHY[e] || WHY["not-interval"], stage, result, undoInfo, undo, keep,
     lastBackup, markBackedUp, persisted, requestPersist, save, copy, fileName, framed,
   });
 })();

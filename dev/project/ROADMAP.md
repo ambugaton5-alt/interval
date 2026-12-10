@@ -2,7 +2,7 @@
 
 The one living plan. It replaces the milestone list in the 3 December 2026 audit; the audit's findings and IDs are
 kept (register: `audit/audit-register-2026-12-03.json`). Change this file when the plan changes; do not start a
-second one. Last updated: 5 December 2026 (the adversarial audit's findings F-057 to F-076 and the plan that answers them, "Trust 2 and one of everything", adopted by Chris; Folio v1 released behind a switch; see "Folio" below), Phase 3 under way (the owner moved heavy sound and the band's playing to
+second one. Last updated: 5 December 2026 (the adversarial audit's findings F-057 to F-076 and the plan that answers them, "Trust 2 and one of everything", adopted by Chris; Folio is the only look and Stand is home since `integrate-1`, ADR-084; see "Folio" below), Phase 3 under way (the owner moved heavy sound and the band's playing to
 the front; Phase 1's phone steps are still open and Phase 2 waits for them).
 
 ## What Interval is for
@@ -234,7 +234,7 @@ metronome icon (M below) and A4's small fixes ride alongside.
 | 4 | **B1 the Stand's three records** (history, checkpoints, pins) | The shared memory the library's recents and saved versions use too | A3 | 2 |
 | 5 | **C1 one theory core** | Every rewritten track spells chords, modes (F-077's Phrygian dominant) and scale degrees; it must be from one place before hundreds of entries are written | — | 2 |
 | 6 | **L0b–L2 the library: the catalogue out of the engine, the research map, the pilot six end to end** (with the browser's first prototype; plan in `handoffs/library.md`) | The brief's own order: prove the method on six contrasting pieces before multiplying | 2, 4, 5 | 4–6 |
-| 7 | **B2–B6 the Stand, and B5b the bar** (built from N's map, words and icon set; B0 first) | The Stand plays from the library and the records; the bar lands with it | 3b, 4, 6 | 4–5 |
+| 7 | **B2–B5 the Stand, and B5b the bar** (B6 decided in `integrate-1`, ADR-084: Stand is home; built from N's map, words and icon set; B0 first) | The Stand plays from the library and the records; the bar lands with it | 3b, 4, 6 | 4–5 |
 | 8 | **L3–L9 the library in batches**, priority families first (math rock, post-rock, post-metal, bluegrass, '90s alternative, shoegaze, synthwave, whalecore, '70s British prog), then the coverage map | Each batch reviewed and released on its own, with its listening pack | 6, 3 | 10–16 |
 | 9 | **C2–C4** one store, one clock finished, fewer blocks | Interleaved between library batches, never inside one | 1 | 6–8 |
 | 10 | **Phase 2 offline** | The cache over a settled, slimmer app | 1, 1b, 9 | 2–3 |

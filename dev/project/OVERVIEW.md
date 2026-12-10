@@ -9,7 +9,7 @@ changes.
 
 Interval is a free, private, install-nothing app for guitar, bass, ukulele and banjo: see a thing on the neck, hear
 it, try it, come back to it. It lives at https://interval.ambugaton5.workers.dev, deployed from `main` on every push.
-The live release is **`2026-12-06.r-3`** (r-2's night rolled back to film-1 by the photoreal plan's step 0).
+The live release is **`2026-12-06.pc-uke-6`** (following `integrate-1`, ADR-084: Folio is the only look and the Stand is the home).
 
 What has landed in the last two days, in plain terms:
 
@@ -40,7 +40,7 @@ work that needs it.** (ADR-070.)
 | 4 | **B1 the Stand's three records** | History, checkpoints and pins kept apart; drafts kept | 2 | — |
 | 5 | **C1 one theory core** | One place spells every chord, mode and degree | 2 | — |
 | 6 | **L0b–L2 the library's start** | The catalogue out of the engine unchanged; the research map; six pieces rebuilt end to end with a first browser | 4–6 | the pilot by ear |
-| 7 | **B2–B6 the Stand, B5b the bar** | Play from the Stand; the five-place bar | 4–5 | B6: is the Stand home? |
+| 7 | **B2–B5 the Stand, B5b the bar** | Play from the Stand; the five-place bar (B6 decided in `integrate-1`, ADR-084: Stand is home) | 4–5 | — |
 | 8 | **L3–L9 the library in batches** | Priority families first, each batch released and heard | 10–16 | per family |
 | 9 | **C2–C4** | One store, one clock finished, fewer blocks; between batches, never inside one | 6–8 | — |
 | 10 | **Phase 2** | Offline | 2–3 | — |
@@ -111,8 +111,8 @@ artifact's data go. Left: he says the tuner hears a string and the drums play; t
 are now fixed inside the library batches that expose them, each with a before and after clip. Heavy guitar v3 against
 v2 waits on Chris's controlled audition (A5).
 
-**Folio and the R phase.** Folio is live behind a switch; R0, R5 and r-2's night are released behind it; R1's display
-transform waits on Chris's pick. Becomes the default when his phone and eye pass it.
+**Folio and the R phase.** Folio is the only look since `integrate-1` (ADR-084); R0, R5 and r-2's night are live; R1's display
+transform waits on Chris's pick.
 
 **The rhythm engine.** One clock for everyone; measured feel behind the switch; slice 3's blind test answered but
 inconclusive (every control got a side), so a confirmation round with Can't tell comes first. Its phases 4 to 7 are

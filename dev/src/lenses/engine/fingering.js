@@ -22,7 +22,8 @@
     return out;
   }
   function nextScaleMidi(ctx, m, dir = 1) { let x = m + dir; while (!ctx.key.has(x)) x += dir; return x; }
-  const supported = (ctx) => ctx.tun.family === 'guitar' && ctx.tun.id === 'standard';
+  const isStd6Gaps = (tun) => tun.n === 6 && tun.open.slice(1).map((m, s) => m - tun.open[s]).join(',') === '5,5,5,4,5';
+  const supported = (ctx) => ctx.tun.family === 'guitar' && (ctx.tun.id === 'standard' || isStd6Gaps(ctx.tun));
 
   // ---------------------------------------------------------------- compact (hand-frame) fingerings
   // Frame: index finger at fret i, fingers 1-4 on frets i..i+3. Lanes: index reach at i-1, pinky reach at i+4.

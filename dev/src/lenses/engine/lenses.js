@@ -517,7 +517,7 @@
       if (set[2] >= m.tun.n) continue;
       for (let f = range[0]; f <= range[1]; f++) {
         // each string: the chord tone nearest fret f inside the range
-        const ps = set.map((s) => { let best2 = null; for (let g = Math.max(0, f - 2); g <= f + 2; g++) if (g >= range[0] - 1 && g <= range[1] + 1 && pcs.has(mod(T.midiAt(m.tun, s, g), 12))) { if (!best2 || Math.abs(g - f) < Math.abs(best2.f - f)) best2 = { s, f: g }; } return best2; });
+        const ps = set.map((s) => { let best2 = null; const loS = T.lowFret(m.tun, s); for (let g = Math.max(loS, f - 2); g <= Math.min(m.tun.frets, f + 2); g++) if (g >= Math.max(loS, range[0] - 1) && g <= range[1] + 1 && pcs.has(mod(T.midiAt(m.tun, s, g), 12))) { if (!best2 || Math.abs(g - f) < Math.abs(best2.f - f)) best2 = { s, f: g }; } return best2; });
         if (ps.some((p) => !p)) continue;
         const got = new Set(ps.map((p) => mod(T.midiAt(m.tun, p.s, p.f), 12)));
         if (got.size !== 3) continue;
@@ -639,7 +639,7 @@
     eligible: (m) => (m.key.scale.id === 'major' ? true : 'Uses a major key’s ii–V–I'),
     compile(m, r) {
       const chords = [1, 4, 0].map((d) => T.diatonicChord(m.key, d, true));
-      const range = m.fg ? [Math.max(0, m.fg.frame.from - 1), m.fg.frame.to + 2] : [2, 8];
+      const range = m.fg ? [Math.max(m.tun.capo || 0, m.fg.frame.from - 1), m.fg.frame.to + 2] : [Math.max(m.tun.capo || 0, 2), Math.max(m.tun.capo || 0, 2) + 6];
       // two voices: the 3rd and 7th of each chord, each moving by the smallest step
       const gt = (ch) => [ch.roles[1].pc, ch.roles[3].pc];
       const placeNear = (pc, nearMidi) => { let best = null; for (let mm = nearMidi - 6; mm <= nearMidi + 6; mm++) if (mod(mm, 12) === pc && (!best || Math.abs(mm - nearMidi) < Math.abs(best - nearMidi))) best = mm; return best; };
@@ -659,7 +659,8 @@
       dimAll(r.scene);
       P.forEach((ln, li) => ln.forEach((p, i) => {
         const n = full(m, p.s, p.f);
-        upsert(r.scene, token(m, n, { dim: false, kind: 'note', tone: li ? 'b' : undefined, emph: true, label: m.labels === 'degrees' ? chords[i].roles[li ? 3 : 1].role : label(m, n) }));
+        const roleObj = chords[i].roles.find((x) => x.pc === mod(lines[li][i], 12));
+        upsert(r.scene, token(m, n, { dim: false, kind: 'note', tone: li ? 'b' : undefined, emph: true, label: m.labels === 'degrees' ? (roleObj ? roleObj.role : chords[i].roles[li ? 3 : 1].role) : label(m, n) }));
         if (i) r.scene.links.push({ id: `v${li}${i}`, kind: lines[li][i] === lines[li][i - 1] ? 'spine' : 'route', a: ln[i - 1], b: p, arrow: lines[li][i] !== lines[li][i - 1], curve: lines[li][i] === lines[li][i - 1] });
       }));
       r.view = viewOf(P.flat(), 2, m);
@@ -681,7 +682,9 @@
       const kind = o.kind || 'relative';
       let k2, changed = [];
       if (kind === 'relative') {
-        const rel = m.key.scale.id === 'major' ? { deg: 5, scale: 'minor' } : { deg: 2, scale: 'major' };
+        // QC:K5: map each mode to its own parent major (Dorian -> bVII [deg 6], minor -> bIII [deg 2], etc.)
+        const REL = { major: { deg: 5, scale: 'minor' }, minor: { deg: 2, scale: 'major' }, dorian: { deg: 6, scale: 'major' }, phrygian: { deg: 5, scale: 'major' }, lydian: { deg: 4, scale: 'major' }, mixolydian: { deg: 3, scale: 'major' }, locrian: { deg: 1, scale: 'major' } };
+        const rel = REL[m.key.scale.id] || { deg: 2, scale: 'major' };
         k2 = T.makeKey(m.key.degrees[rel.deg].sp, rel.scale);
       } else {
         const tgt = m.key.scale.id === 'minor' ? 'dorian' : m.key.scale.id === 'dorian' ? 'minor' : 'mixolydian';
@@ -692,17 +695,31 @@
       const pool = m.fg ? uniq(m.fg.notes) : scaleNotesIn(m, 0, 5);
       const m2 = Object.assign({}, m, { key: show });
       r.scene.notes = [];
+      // QC:K6: track the actually displayed notes so r.hear plays the flipped/moved pitches
+      const shownPool = [];
       if (kind === 'relative') {
-        for (const n of pool) upsert(r.scene, token(m2, F.noteAt(m2, n.s, n.f), { finger: n.finger }));
+        for (const n of pool) {
+          upsert(r.scene, token(m2, F.noteAt(m2, n.s, n.f), { finger: n.finger }));
+          shownPool.push(n);
+        }
       } else {
         for (const n of pool) {
           const sameInB = k2.has(n.midi);
           if (o.flip && !sameInB) {
-            // the note moves one fret; draw where it goes
+            // the note moves one fret; draw where it goes and use that moved note in audio
             const up = [1, -1].map((d) => ({ s: n.s, f: n.f + d })).find((p) => p.f >= 0 && changed.some((c) => c.pc === mod(T.midiAt(m.tun, p.s, p.f), 12)));
-            if (up) { upsert(r.scene, token(m2, F.noteAt(m2, up.s, up.f), { tone: 'b', emph: true })); upsert(r.scene, { s: n.s, f: n.f, kind: 'ghost', label: '' }); r.scene.links.push({ id: 'mv' + id(n), kind: 'route', a: n, b: up, arrow: true }); continue; }
+            if (up) {
+              const moved = F.noteAt(m2, up.s, up.f);
+              upsert(r.scene, token(m2, moved, { tone: 'b', emph: true }));
+              upsert(r.scene, { s: n.s, f: n.f, kind: 'ghost', label: '' });
+              r.scene.links.push({ id: 'mv' + id(n), kind: 'route', a: n, b: up, arrow: true });
+              shownPool.push(moved);
+              continue;
+            }
           }
-          upsert(r.scene, token(m2, F.noteAt(m2, n.s, n.f), !sameInB && !o.flip ? { tone: 'b' } : {}));
+          const kept = F.noteAt(m2, n.s, n.f);
+          upsert(r.scene, token(m2, kept, !sameInB && !o.flip ? { tone: 'b' } : {}));
+          shownPool.push(kept);
         }
       }
       if (m.fg) r.scene.regions.push({ id: 'A', from: m.fg.frame.from, to: m.fg.frame.to, tone: 'sel' });
@@ -714,7 +731,13 @@
         : `${T.keyName(m.key)} versus ${T.keyName(k2)}: same home, ${changed.map((c) => T.spName(c.sp)).join(', ')} instead of ${changed.map((c) => { const own = [1, -1].map((d) => c.pc + d).find((pc) => m.key.has(pc) && !k2.has(pc)); return T.spName(T.spellPc(m.key, own != null ? own : c.pc - 1)); }).join(', ')}. That one note is the whole difference.`;
       r.legend = kind === 'relative' ? [{ k: 'sq', text: 'Home in the key shown' }] : [{ k: 'hex', text: 'The note that differs' }];
       r.other = k2;
-      const phrase = pool.slice().sort((a, b) => a.midi - b.midi).slice(0, 8);
+      const sorted = shownPool.slice().sort((a, b) => a.midi - b.midi);
+      const diffPcs = new Set(kind === 'parallel' ? (o.flip ? changed.map((c) => c.pc) : m.key.degrees.filter((d) => !k2.has(d.pc)).map((d) => d.pc)) : []);
+      let phrase = sorted.slice(0, 8);
+      if (diffPcs.size && !phrase.some((n) => diffPcs.has(mod(n.midi, 12)))) {
+        const idx = sorted.findIndex((n) => diffPcs.has(mod(n.midi, 12)));
+        if (idx >= 0) phrase = sorted.slice(Math.max(0, idx - 5), Math.max(8, idx + 3)).slice(0, 8);
+      }
       r.hear = [{ id: 'home', label: `Hear it over ${T.spName(show.tonic)}`, drone: show.tpc, events: phrase.map((n, i) => ({ beat: 1 + i * 0.75, dur: 0.75, midi: n.midi, pos: { s: n.s, f: n.f } })) }];
       return r;
     },

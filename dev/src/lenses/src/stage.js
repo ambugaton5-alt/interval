@@ -58,7 +58,7 @@ function applyDemoStep(S, d, i) {
   if (s.nextChord) st.nextChord = s.nextChord;
   S.set(st, { setup: su });
 }
-function demoPanel(api, S, d, D, { onExit, embedded = false, rerender }) {
+function demoPanel(api, S, d, D, { onExit, embedded = false, rerender, follow = null, followHref = null }) {
   // D: { i, answered, done }
   const step = d.steps[D.i], n = d.steps.length, last = D.i === n - 1;
   const play = () => {
@@ -70,7 +70,7 @@ function demoPanel(api, S, d, D, { onExit, embedded = false, rerender }) {
   const go = (i) => { stop(api); D.i = i; D.answered = null; rerender({ refit: true }); };
   const asking = step.predict && !D.answered;
   const right = step.predict && D.answered && D.answered === step.predict.answer;
-  const exId = d.follow, ex = exId && EX.byId[exId];
+  const exId = follow || d.follow, ex = exId && EX.byId[exId];
   return l('section', { class: `iv-ln-demo${embedded ? ' is-embedded' : ''}`, 'aria-label': `Demonstration: ${d.title}` },
     l('div', { class: 'iv-ln-demo-head' },
       l('span', { class: 'iv-kicker' }, `Step ${D.i + 1} of ${n}`),
@@ -89,7 +89,7 @@ function demoPanel(api, S, d, D, { onExit, embedded = false, rerender }) {
       W({ k: 'demo-back', title: 'Previous step', icon: 'prev', kind: 'is-quiet', disabled: D.i === 0, onClick: () => go(D.i - 1) }),
       step.play ? W({ k: 'demo-hear', label: 'Hear it', icon: 'play', disabled: !!asking, title: asking ? 'Answer first' : null, onClick: play }) : null,
       last
-        ? (ex ? W({ k: 'demo-try', label: `Your turn: ${ex.title}`, icon: 'practice', kind: 'is-primary', href: `#/practice/lens.${exId}?fresh=1&from=${encodeURIComponent(location.hash.slice(1))}`, onClick: () => { stop(api); resolve(api, S.m); } }) : W({ k: 'demo-done', label: 'Done', kind: 'is-primary', onClick: () => { stop(api); resolve(api, S.m); onExit && onExit(); } }))
+        ? (ex ? W({ k: 'demo-try', label: `Your turn: ${ex.title}`, icon: 'practice', kind: 'is-primary', href: followHref || `#/practice/lens.${exId}?fresh=1&from=${encodeURIComponent(location.hash.slice(1))}`, onClick: () => { stop(api); resolve(api, S.m); } }) : W({ k: 'demo-done', label: 'Done', kind: 'is-primary', onClick: () => { stop(api); resolve(api, S.m); onExit && onExit(); } }))
         : W({ k: 'demo-next', label: 'Next', icon: 'next', kind: 'is-primary', disabled: !!asking, onClick: () => go(D.i + 1) })));
 }
 

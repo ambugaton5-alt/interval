@@ -41,11 +41,11 @@ window.IVPR3 = function (h) {
   //                          today: { d, q: [{ ex, lv, done }] }, listen: { on, lat } }
   // The shell's home reads the same key for its status lines (PX3 in 16-module.js), so keep the shape.
   const KEY = 'interval.practice.v3';
-  let mem = (() => { try { const m = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; m.x = m.x || {}; m.listen = m.listen || {}; return m; } catch (e) { return { x: {}, listen: {} }; } })();
+  let mem = (() => { try { const m = JSON.parse(IntervalStore.get(KEY) || '{}') || {}; m.x = m.x || {}; m.listen = m.listen || {}; return m; } catch (e) { return { x: {}, listen: {} }; } })();
   // rhythm engine v1 (Chris, 5 Dec: microphone feedback "On" by default in play-along drills): an
   // exercise that can hear you starts listening unless this device has chosen Tap. The browser still asks first.
   if (mem.listen.on == null) mem.listen.on = true;
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
+  const save = () => { try { IntervalStore.set(KEY, JSON.stringify(mem)); } catch (e) {} };
   // practice next v1, phase 1: Scale shapes gained Play along as level 1, so a record kept before it moves up one
   // (once: mem.v 2). Today's plan for the day moves with it.
   if (!(mem.v >= 2)) {
@@ -83,17 +83,35 @@ window.IVPR3 = function (h) {
   const TODAY_B = ['hear-degree', 'hear-interval', 'hear-chords', 'play-back', 'strum', 'keep-time', 'hear-rhythm'];
   const TODAY_C = ['land', 'call-answer'];
   const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  // B3 (F-081): weight actual miss rate above mere recency and report the honest reason each round was chosen
   function need(id) {
-    const r = exRec(id), L = r.L[suggested(id)], age = r.at ? (Date.now() - r.at) / 864e5 : 9;
-    return Math.min(age, 9) + (L && ratio(L) != null ? (1 - ratio(L)) * 4 : 2);
+    const r = exRec(id), L = r.L[suggested(id)], sc = L ? ratio(L) : null;
+    const age = r.at ? Math.min((Date.now() - r.at) / 864e5, 7) : 4.5;
+    const miss = sc != null ? (1 - sc) * 8 : 2.5;
+    return age + miss;
+  }
+  function needReason(id, isMusic) {
+    if (isMusic) return 'Musical finish';
+    const r = exRec(id), L = r.L[suggested(id)], sc = L ? ratio(L) : null;
+    if (!r.at) return 'Not tried yet';
+    if (sc != null && sc < 0.75) return 'Weakest recent score (' + Math.round(sc * 100) + '%)';
+    const days = Math.floor((Date.now() - r.at) / 864e5);
+    return days >= 2 ? 'Due · ' + days + ' days since last' : 'Next up in rotation';
+  }
+  function buildToday() {
+    const best = (ids) => ids.slice().sort((a, b) => need(b) - need(a))[0];
+    const d = new Date().getDate();
+    const picks = [best(TODAY_A), best(TODAY_B), TODAY_C[d % 2]];
+    return { d: dayKey(), q: picks.map((ex, i) => ({ ex, lv: suggested(ex), done: false, why: needReason(ex, i === 2) })) };
+  }
+  function todayPreview() {
+    if (mem.today && mem.today.d === dayKey() && mem.today.q.every((b) => REG.byId[b.ex])) return mem.today;
+    return buildToday();
   }
   function todayPlan(fresh) {
     // a plan saved before an exercise was retired (Echo, 1 Dec 2026) is made again
     if (!fresh && mem.today && mem.today.d === dayKey() && mem.today.q.every((b) => REG.byId[b.ex])) return mem.today;
-    const best = (ids) => ids.slice().sort((a, b) => need(b) - need(a))[0];
-    const d = new Date().getDate();
-    const q = [best(TODAY_A), best(TODAY_B), TODAY_C[d % 2]].map((ex) => ({ ex, lv: suggested(ex), done: false }));
-    mem.today = { d: dayKey(), q };
+    mem.today = buildToday();
     save();
     return mem.today;
   }
@@ -116,7 +134,7 @@ window.IVPR3 = function (h) {
   // Times are on the audio clock of the context it listens on, less the measured input delay.
   const Listen = (() => {
     const L = { state: 'off', subs: new Set(), heard: null, note: '' };
-    let A = null, timer = 0, core = null, plan = null, raw = null, ob = null, floorDb = -70, lastOn = -1, pend = null, lastNote = null, stable = [], prevE = null;
+    let A = null, timer = 0, gen = 0, core = null, plan = null, raw = null, ob = null, floorDb = -70, lastOn = -1, pend = null, lastNote = null, stable = [], prevE = null;
     const inFrame = () => { try { return window.self !== window.top; } catch (e) { return true; } };
     const set = (s, note = '') => { L.state = s; L.note = note; L.subs.forEach((f) => { try { f({ type: 'state', state: s }); } catch (e) {} }); };
     const out = (ev) => L.subs.forEach((f) => { try { f(ev); } catch (e) {} });
@@ -129,16 +147,20 @@ window.IVPR3 = function (h) {
       if (blocked()) return (set('blocked'), 'blocked');
       const md = navigator.mediaDevices;
       if (!md || !md.getUserMedia) return (set('unsupported'), 'unsupported');
+      const my = ++gen;
       set('starting');
-      try { await ivLate('tuner.js', () => !!window.IntervalTunerCore); } catch (e) { return (set('error'), 'error'); }
+      try { await ivLate('tuner.js', () => !!window.IntervalTunerCore); } catch (e) { return my !== gen ? L.state : (set('error'), 'error'); }
+      if (my !== gen) return L.state;
       core = window.IntervalTunerCore;
       let stream;
       try { stream = await md.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
-      catch (e) { set(e.name === 'NotAllowedError' || e.name === 'SecurityError' ? (inFrame() ? 'blocked' : 'denied') : e.name === 'NotFoundError' ? 'nomic' : 'error'); return L.state; }
+      catch (e) { if (my !== gen) return L.state; set(e.name === 'NotAllowedError' || e.name === 'SecurityError' ? (inFrame() ? 'blocked' : 'denied') : e.name === 'NotFoundError' ? 'nomic' : 'error'); return L.state; }
+      if (my !== gen) { try { stream.getTracks().forEach((t) => t.stop()); } catch (e) {} return L.state; }
       let ctx = null;
       try { window.IntervalBand && window.IntervalBand.unlock(); ctx = window.IntervalBand && window.IntervalBand.transport && window.IntervalBand.transport.ctx; } catch (e) {}
       if (!ctx) { const K = window.AudioContext || window.webkitAudioContext; ctx = window.IntervalQuality ? window.IntervalQuality.newContext(K) : new K({ latencyHint: 'interactive' }); }
       try { if (ctx.state !== 'running') await ctx.resume(); } catch (e) {}
+      if (my !== gen) { try { stream.getTracks().forEach((t) => t.stop()); } catch (e) {} return L.state; }
       const src = ctx.createMediaStreamSource(stream);
       const I = Ut(api.context.get());
       plan = core.plan(I.tuning.concat(I.tuning.map((m) => m + 12)), { mode: 'chromatic', sr: ctx.sampleRate });
@@ -155,6 +177,7 @@ window.IVPR3 = function (h) {
       return 'live';
     }
     function stop() {
+      gen++;
       clearInterval(timer); timer = 0;
       if (A) { try { A.stream.getTracks().forEach((t) => t.stop()); } catch (e) {} try { A.src.disconnect(); A.nodes.forEach((n) => n.disconnect()); } catch (e) {} }
       A = null;
@@ -583,7 +606,8 @@ window.IVPR3 = function (h) {
   const IV_CHANGE_KEYS = [[48, 'C', 1], [50, 'D', 0], [52, 'E', 0], [53, 'F', 1], [55, 'G', 0], [57, 'A', 0]];
   const IV_NAMES = { 1: 'minor 2nd', 2: 'major 2nd', 3: 'minor 3rd', 4: 'major 3rd', 5: 'perfect 4th', 6: 'tritone', 7: 'perfect 5th', 8: 'minor 6th', 9: 'major 6th', 10: 'minor 7th', 11: 'major 7th', 12: 'octave' };
   const IV_SONG = { 3: 'The opening of “Greensleeves”.', 4: 'The first two notes of “Oh When the Saints”.', 5: 'The start of “Here Comes the Bride”.', 7: 'The first two notes of “Twinkle, Twinkle”.', 12: 'The leap at the start of “Somewhere Over the Rainbow”.' };
-  const SHARPS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'], FLATS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+  const _IVP = (typeof window !== 'undefined' && window.IntervalPitch) || null;
+  const SHARPS = _IVP ? _IVP.SHARPS : ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'], FLATS = _IVP ? _IVP.FLATS : ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
   function changeChords(q) {
     const e = IV_CHANGE_KEYS.find((o) => o[0] === q.root) || [q.root, '', 0], n = e[2] ? FLATS : SHARPS;
     return { key: e[1], chords: q.prog.c.map(([o, s]) => n[(q.root + o) % 12] + (s === 'min' ? 'm' : '')) };
@@ -1718,14 +1742,27 @@ window.IVPR3 = function (h) {
       { id: 'gdemc', name: 'G–D–Em–C', c: ['G', 'D', 'Em', 'C'] },
       { id: 'dmgc', name: 'Dm–G–C–Am', c: ['Dm', 'G', 'C', 'Am'] },
     ];
-    const SETS = [{ id: 'top', ranks: [3, 4, 5], name: '3-2-1' }, { id: 'mid', ranks: [2, 3, 4], name: '4-3-2' }, { id: 'low', ranks: [1, 2, 3], name: '5-4-3' }, { id: 'bass', ranks: [0, 1, 2], name: '6-5-4' }];
+    // QC:T01: derive adjacent string triples from the active instrument's string count (six-string output unchanged)
+    const SET_IDS = ['top', 'mid', 'low', 'bass', 'sub', 'sub2'];
+    function setsFor(n) {
+      const k = Math.max(3, +n || 6), out = [];
+      for (let i = 0; i <= k - 3; i++) {
+        const r0 = k - 3 - i;
+        out.push({ id: SET_IDS[i] || `s${i}`, ranks: [r0, r0 + 1, r0 + 2], name: `${k - r0}-${k - (r0 + 1)}-${k - (r0 + 2)}` });
+      }
+      return out;
+    }
+    const curSets = () => setsFor(Ut(api.context.get()).strings);
+    const SETS = setsFor(6);
     let T = null;
     const parse = (t) => { const m = /^([A-G])([#b♯♭]?)(m?)$/.exec(t); return m ? { root: mod(LET[m[1]] + (/[#♯]/.test(m[2]) ? 1 : /[b♭]/.test(m[2]) ? -1 : 0), 12), minor: !!m[3], name: t } : null; };
     const hearing = () => mem.listen.on && Listen.state === 'live';
     function cfg() {
       const c = Object.assign({ loop: 'emcgd', set: 'top', bpm: 70, near: 4, labels: 'notes' }, mem.tri || {});
       if (S.q.loop && LOOPS.some((x) => x.id === S.q.loop)) c.loop = S.q.loop;
-      if (S.q.strings && SETS.some((x) => x.id === S.q.strings)) c.set = S.q.strings;
+      const ss = curSets();
+      if (S.q.strings && ss.some((x) => x.id === S.q.strings)) c.set = S.q.strings;
+      if (!ss.some((x) => x.id === c.set)) c.set = ss[0].id;
       if (+S.q.bpm) c.bpm = clamp(Math.round(+S.q.bpm), 40, 160);
       return c;
     }
@@ -1768,7 +1805,7 @@ window.IVPR3 = function (h) {
     }
     function loopOf(c, id) { return LOOPS.find((x) => x.id === (id || c.loop)) || LOOPS[0]; }
     function build(c, loopId, setId) {
-      const L = loopOf(c, loopId), set = SETS.find((x) => x.id === (setId || c.set)) || SETS[0];
+      const L = loopOf(c, loopId), ss = curSets(), set = ss.find((x) => x.id === (setId || c.set)) || ss[0];
       const chords = L.c.map(parse), M = model(Object.assign({}, api.context.get(), { tonic: Je(chords[0].root, chords[0].minor ? 'minor' : 'major'), scale: chords[0].minor ? 'minor' : 'major' }));
       const ch = chain(M, chords, set.ranks, c.near);
       return ch ? { L, set, M, grips: ch } : null;
@@ -1785,7 +1822,7 @@ window.IVPR3 = function (h) {
       if (kind === 'held') for (let k = 0; k < 2; k++) bars(main, 'held', { group: k + 1 }).forEach(push);
       if (kind === 'memory') for (let k = 0; k < 2; k++) bars(main, 'name', { group: k + 1 }).forEach(push);
       if (kind === 'loop') { const nl = LOOPS[(LOOPS.findIndex((x) => x.id === c.loop) + 1) % LOOPS.length], B = build(c, nl.id); if (!B) return null; for (let k = 0; k < 2; k++) bars(B, 'name', { group: k + 1 }).forEach(push); }
-      if (kind === 'strings') { const ns = SETS[(SETS.findIndex((x) => x.id === c.set) + 1) % SETS.length], B = build(c, null, ns.id); if (!B) return null; for (let k = 0; k < 2; k++) bars(B, 'name', { group: k + 1 }).forEach(push); }
+      if (kind === 'strings') { const ss = curSets(), ns = ss[(Math.max(0, ss.findIndex((x) => x.id === c.set)) + 1) % ss.length], B = build(c, null, ns.id); if (!B) return null; for (let k = 0; k < 2; k++) bars(B, 'name', { group: k + 1 }).forEach(push); }
       // tapping is an answer only where the grip isn't on screen; a pass of four bars is one group there
       return { main, passes: P };
     }
@@ -1908,7 +1945,7 @@ window.IVPR3 = function (h) {
       if (!T || !T.stage || !T.stage.isConnected) return;
       const c = T.c, running = ['play', 'ask', 'tap', 'between'].includes(T.state);
       const bar = l('div', { class: 'iv-x3-arpbar' },
-        W({ k: 'tri-loop', label: `${loopOf(c).name} · strings ${(SETS.find((x) => x.id === c.set) || SETS[0]).name}`, icon: 'sliders', kind: `is-small${T.setOpen ? ' is-on' : ''}`, pressed: !!T.setOpen, onClick: () => { T.setOpen = !T.setOpen; draw(); } }),
+        W({ k: 'tri-loop', label: `${loopOf(c).name} · strings ${(curSets().find((x) => x.id === c.set) || curSets()[0]).name}`, icon: 'sliders', kind: `is-small${T.setOpen ? ' is-on' : ''}`, pressed: !!T.setOpen, onClick: () => { T.setOpen = !T.setOpen; draw(); } }),
         l('div', { class: 'iv-x3-tempo', role: 'group', 'aria-label': 'Tempo' },
           W({ k: 'tri-slower', title: 'Slower', icon: 'minus', kind: 'is-small is-quiet', onClick: () => setC({ bpm: clamp(c.bpm - 4, 40, 160) }) }),
           l('span', { class: 'iv-num' }, String(c.bpm)), l('small', null, ' bpm'),
@@ -1917,7 +1954,7 @@ window.IVPR3 = function (h) {
           : T.plan ? W({ k: 'tri-go', label: T.state === 'ready' || T.state === 'done' ? 'Start' : 'Start again', icon: 'play', kind: T.state === 'ready' || T.state === 'done' ? 'is-primary' : '', onClick: () => go() }) : null);
       const set = T.setOpen && !running ? l('div', { class: 'iv-x3-arpset' },
         l('span', { class: 'iv-kicker' }, 'Loop'), l('div', { class: 'iv-x3-chips' }, LOOPS.map((L) => l('button', { type: 'button', class: `iv-chip${L.id === c.loop ? ' is-on' : ''}`, 'aria-pressed': String(L.id === c.loop), 'data-k': `tri-loop-${L.id}`, onclick: () => setC({ loop: L.id }) }, L.name))),
-        l('span', { class: 'iv-kicker' }, 'Strings'), Ne({ k: 'tri-set', label: 'Strings', size: 'is-small', value: c.set, options: SETS.map((x) => ({ value: x.id, label: x.name })), onChange: (v) => setC({ set: v }) }),
+        l('span', { class: 'iv-kicker' }, 'Strings'), Ne({ k: 'tri-set', label: 'Strings', size: 'is-small', value: c.set, options: curSets().map((x) => ({ value: x.id, label: x.name })), onChange: (v) => setC({ set: v }) }),
         l('span', { class: 'iv-kicker' }, 'Start near'), Ne({ k: 'tri-near', label: 'Start near', size: 'is-small', value: c.near, options: [1, 4, 7, 10].map((v) => ({ value: v, label: `fret ${v}` })), onChange: (v) => setC({ near: v }) }),
         l('span', { class: 'iv-kicker' }, 'On the notes'), Ne({ k: 'tri-lab', label: 'Labels', size: 'is-small', value: c.labels, options: [{ value: 'notes', label: 'Notes' }, { value: 'degrees', label: 'Degrees' }], onChange: (v) => setC({ labels: v }) })) : null;
       if (!T.plan) { be(T.stage, l('section', { class: 'iv-x3-arp' }, bar, set, l('p', { class: 'iv-note' }, 'There’s no chain of three-string grips for this loop on these strings here. Try other strings or another loop.'))); return; }
@@ -1988,7 +2025,7 @@ window.IVPR3 = function (h) {
       T.bd.update(scene);
       if (!T.bd.view || T.bd.view.from !== view.from || T.bd.view.to !== view.to) { T.bd.fitRange(view); T.bd.view = view; }
     }
-    return { start, stop, test: { grips, chain, build, plan, cfg, state: () => T, heardNote, tapNote, answerMoves, verdict, go, LOOPS, SETS } };
+    return { start, stop, test: { grips, chain, build, plan, cfg, state: () => T, heardNote, tapNote, answerMoves, verdict, go, LOOPS, SETS, setsFor } };
   })();
 
   // ==================================================================================================== Play along

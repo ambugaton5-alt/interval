@@ -13,8 +13,8 @@
    ===================================================================== */
 (() => {
   const PREFS = 'interval.prefs.v1', UDF = 'udf.state.v1', root = document.documentElement;
-  const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
-  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const read = (k) => { try { return JSON.parse(IntervalStore.get(k) || 'null'); } catch (e) { return null; } };
+  const write = (k, v) => { try { IntervalStore.set(k, JSON.stringify(v)); } catch (e) {} };
 
   // ---------------------------------------------------------------- decided defaults, applied once
   let prefs = read(PREFS) || {};

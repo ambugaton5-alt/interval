@@ -38,7 +38,7 @@
   }
   function pref(kind) {
     let v = null;
-    try { v = localStorage.getItem(key(kind)); } catch (e) {}
+    try { v = IntervalStore.get(key(kind)); } catch (e) {}
     return TIERS[kind] && TIERS[kind].includes(v) ? v : 'auto';
   }
   function tier(kind) {
@@ -61,7 +61,7 @@
   function set(kind, v) {
     if (!TIERS[kind]) return;
     const was = tier(kind);
-    try { v === 'auto' || !TIERS[kind].includes(v) ? localStorage.removeItem(key(kind)) : localStorage.setItem(key(kind), v); } catch (e) {}
+    try { v === 'auto' || !TIERS[kind].includes(v) ? IntervalStore.remove(key(kind)) : IntervalStore.set(key(kind), v); } catch (e) {}
     delete held[kind];
     fire(kind); // also when the tier did not move: Settings repaints its note
   }

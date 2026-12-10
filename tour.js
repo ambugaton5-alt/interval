@@ -9,8 +9,8 @@
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var visible = function (el) { if (!el) return false; var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-  var store = { get: function () { try { return localStorage.getItem(KEY); } catch (e) { return 'done'; } },
-                set: function (v) { try { localStorage.setItem(KEY, v); } catch (e) {} } };
+  var store = { get: function () { try { return IntervalStore.get(KEY); } catch (e) { return 'done'; } },
+                set: function (v) { try { IntervalStore.set(KEY, v); } catch (e) {} } };
   var api = function () { return window.interval && window.interval.api; };
 
   function h(tag, attrs, kids) {
@@ -263,7 +263,7 @@
     var choice = function (kick, title, sub, hash, k) {
       return h('button', { type: 'button', class: 'ivt-choice', style: '--k:' + k, onclick: function () {
         // app audit v1: the answer picks the Library's "start here" path (I can play a bit: the second path)
-        try { localStorage.setItem('interval.start.v1', ['new', 'explore', 'play'][k] || 'new'); } catch (e) {}
+        try { IntervalStore.set('interval.start.v1', ['new', 'explore', 'play'][k] || 'new'); } catch (e) {}
         finish('done'); go(hash); } },
         [h('small', null, [kick]), h('strong', null, [title]), h('span', null, [sub]), h('i', { class: 'ivt-arrow', 'aria-hidden': 'true' }, ['→'])]);
     };
@@ -422,6 +422,6 @@
   '@media (prefers-reduced-motion:reduce){.ivt-root *,.ivt-root{animation:none!important;transition:none!important}.ivt-n,.ivt-pills li,.ivt-choice{opacity:1}}';
   var st = document.createElement('style'); st.id = 'ivt-style'; st.textContent = css; document.head.appendChild(st);
 
-  window.IVTour = { start: start, finish: finish, reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} } };
+  window.IVTour = { start: start, finish: finish, reset: function () { try { IntervalStore.remove(KEY); } catch (e) {} } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto); else auto();
 })();

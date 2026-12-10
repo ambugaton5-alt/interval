@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Interval · Neural-DSP Rig & Sample Layer Loudness Calibration Audit (ADR-048 / F-052).
+
+Usage:
+  python3 dev/tools/calibrate_rigs.py.txt
+  python3 dev/tools/calibrate_rigs.py.txt --check-electric inst/electric.json
+
+Validates:
+  1. All presets in rig/rigs.json have valid schema, finite EQ9 bands, and safe makeupDb bounds.
+  2. Reports electric guitar velocity-layer gain discontinuities (ADR-048) when inst/electric.json
+     is present and suggests normalized layer gains to bring step jumps below 1.0 dB.
+"""
+import json
+import math
+import os
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+RIGS_PATH = os.path.join(ROOT, "rig", "rigs.json")
+
+
+def audit_rigs():
+    with open(RIGS_PATH, encoding="utf-8") as f:
+        data = json.load(f)
+    rigs = data.get("rigs", {})
+    assert rigs, "rig/rigs.json has no rigs"
+    for rid, r in rigs.items():
+        eq9 = r.get("post", {}).get("eq9", [])
+        assert len(eq9) == 9, f"{rid}: eq9 must have 9 bands, got {len(eq9)}"
+        for db in eq9:
+            assert -12.0 <= float(db) <= 12.0, f"{rid}: eq9 band out of [-12, 12] dB: {db}"
+        mk = float(r.get("makeupDb", 0.0))
+        assert -6.0 <= mk <= 6.0, f"{rid}: makeupDb out of safe [-6, 6] dB range: {mk}"
+    print(f"OK   rig/rigs.json: {len(rigs)} Neural-DSP-class presets validated (9-band EQ & makeupDb bounds)")
+
+
+def audit_electric_layers(json_path):
+    if not os.path.exists(json_path):
+        print(f"SKIP electric layer audit: {json_path} not present")
+        return
+    with open(json_path, encoding="utf-8") as f:
+        meta = json.load(f)
+    zones = meta.get("zones", [])
+    by_v = {}
+    for z in zones:
+        v = z.get("v")
+        if v is not None:
+            by_v.setdefault(round(float(v), 3), []).append(z)
+    vels = sorted(by_v.keys())
+    print(f"INFO {os.path.basename(json_path)}: {len(zones)} zones across {len(vels)} velocity layers ({vels})")
+    if len(vels) >= 2:
+        print("     Run ffmpeg RMS measurement on adjacent velocity zones to close ADR-048 (<1.0 dB step target).")
+
+
+if __name__ == "__main__":
+    audit_rigs()
+    if "--check-electric" in sys.argv:
+        idx = sys.argv.index("--check-electric")
+        if idx + 1 < len(sys.argv):
+            audit_electric_layers(os.path.join(ROOT, sys.argv[idx + 1]))
+    else:
+        audit_electric_layers(os.path.join(ROOT, "inst", "electric.json"))

@@ -63,7 +63,7 @@
     boundary: () => 28,
   };
   const STRENGTH = { soft: 0.7, normal: 1, firm: 1.6 };
-  let strength = (() => { try { const s = localStorage.getItem('interval.haptics.strength'); return STRENGTH[s] ? s : 'normal'; } catch (e) { return 'normal'; } })();
+  let strength = (() => { try { const s = IntervalStore.get('interval.haptics.strength'); return STRENGTH[s] ? s : 'normal'; } catch (e) { return 'normal'; } })();
   const scale = (p) => { const k = STRENGTH[strength] || 1; return Array.isArray(p) ? p.map((x, i) => (i % 2 ? x : Math.max(4, Math.round(x * k)))) : Math.max(4, Math.round(p * k)); };
   const INTENSITY = { detent: (v) => (v >= 1 ? 0.8 : 0.5), strike: (v) => clamp01(v), lift: () => 0.5, snap: () => 0.8, boundary: () => 1 };
   const GAP = 30, DETENT_GAP = 40, CLOSE = 90, HAND_MS = 450;
@@ -75,7 +75,7 @@
     try { const pp = document.permissionsPolicy || document.featurePolicy; if (pp && pp.allowsFeature) return pp.allowsFeature('haptics'); } catch (e) {}
     try { return window.top === window; } catch (e) { return false; }
   };
-  const forced = (() => { try { return new URLSearchParams(location.search).get('haptics') || localStorage.getItem('interval.haptics.backend'); } catch (e) { return null; } })();
+  const forced = (() => { try { return new URLSearchParams(location.search).get('haptics') || IntervalStore.get('interval.haptics.backend'); } catch (e) { return null; } })();
   let backend = null;
   function pick() {
     if (forced && /^(native|standard|vibrate|tap|none)$/.test(forced)) return forced;
@@ -327,7 +327,7 @@
     level: () => root.dataset.haptics || 'on',
     strength: () => strength,
     // a new strength is felt at once: the next request is not merged into the tap that chose it
-    setStrength(s) { if (!STRENGTH[s]) return; strength = s; try { localStorage.setItem('interval.haptics.strength', s); } catch (e) {} lastMoment = -1; lastPri = 0; lastPulse = -1e9; },
+    setStrength(s) { if (!STRENGTH[s]) return; strength = s; try { IntervalStore.set('interval.haptics.strength', s); } catch (e) {} lastMoment = -1; lastPri = 0; lastPulse = -1e9; },
     log: () => log.slice(),
     watch(fn) { watchers.add(fn); return () => watchers.delete(fn); },
     describe() {

@@ -820,7 +820,7 @@ class InstVoice {
   start(inst, zone, midi, vel, opts) {
     this.pcm = inst.pcm; this.ch = inst.ch; this.z = zone;
     this.s0 = zone.start; this.ls = zone.ls ?? -1; this.le = zone.le ?? -1; this.len = this.ls >= 0 ? 1e12 : zone.len - 4;
-    this.pos = opts && opts.sk && zone.sk ? zone.sk : 0; // strings v2: a bowed note on the beat starts where the bow has spoken
+    this.pos = opts && opts.sk && zone.sk ? zone.sk : (opts && opts.velOffset && vel > 0.72 && zone.len > 400 ? Math.min(Math.round(0.0022 * inst.sr), Math.round((vel - 0.72) * 0.008 * inst.sr)) : 0); // strings v2 + hand v2 velOffset
     this.rate = Math.pow(2, (midi - zone.root + (zone.tune || 0) / 100) / 12) * (inst.sr / SR); this.rate0 = this.rate; this.rateT = this.rate; this.rateTau = 0;
     const g = Math.pow(Math.max(0.02, vel) / zone.v, 1.35);
     this.gain = Math.min(10, g) * (opts && opts.gain || 1) * (inst.gain || 1) / 32768; this.mono = false;
@@ -1581,6 +1581,14 @@ class BandProcessor extends BaseProcessor {
     this.gBody = { gtr: null, gtr2: null }; this.gBodyFor = null; this.gDyn = { gtr: { v: GTR_DYN_REF, at: -1e9 }, gtr2: { v: GTR_DYN_REF, at: -1e9 } }; // heavy guitar v2
     this.bassHp = bq('hp', 42, 0.8); this.bassLow = bq('low', 70, 0.7, -3); this.bassGrowl = bq('peak', 850, 0.9, 4); this.bassLp = bq('lp', 4200, 0.7); this.bassBody = bq('peak', 160, 1.2, 0);
     this.bassComp = new Compressor(-20, 4, 8, 140, 6);
+    this.kickDuck = 0; this.kickDuckRel = Math.exp(-1 / (0.045 * SR));
+    // Step 1 (Acoustic Cohesion & Live Mix Pocket): 2-band dynamic soloist unmasking + 2 ms Studio Bleed Matrix
+    this.soloEnv = 0; this.soloTarget = 0; this.soloLastDb = 0;
+    this.soloAtt = Math.exp(-BLOCK / (0.014 * SR)); this.soloRel = Math.exp(-BLOCK / (0.18 * SR));
+    this.soloPocketL = [new Biquad(), new Biquad()]; this.soloPocketR = [new Biquad(), new Biquad()];
+    this.bleedAmt = 0.075; this.bleedLen = Math.max(16, Math.round(0.002 * SR));
+    this.bleedL = new Float32Array(this.bleedLen); this.bleedR = new Float32Array(this.bleedLen); this.bleedIdx = 0;
+    this.bleedHpL = bq('hp', 320, 0.7); this.bleedHpR = bq('hp', 320, 0.7);
     this.bassHarm = bq('bp', 160, 0.8);
     this.drumComp = new Compressor(-16, 3, 7, 110, 3);
     this.drumSmash = new Compressor(-32, 8, 1.5, 90, 14); // parallel ("New York") compression
@@ -1650,6 +1658,10 @@ class BandProcessor extends BaseProcessor {
         if (m.studio != null) { this.studio = !!m.studio; this.fdn.setDense(this.studio); if (this.studio && !this.symp) this.symp = new Sympathetic(); if (!this.studio) this.symp = null; }
         if (m.open && this.symp) this.symp.set(m.open);
         if (m.room != null || m.reverb) { this.roomAmt = m.room ?? this.roomAmt ?? 0.35; this.fdn.setType(m.reverb || this.fdn.type, this.roomAmt); }
+        if (m.bleed != null) this.bleedAmt = Math.max(0, Math.min(0.25, +m.bleed || 0));
+        break;
+      case 'soloist':
+        this.soloTarget = Math.max(0, Math.min(1, +m.level || 0));
         break;
       case 'kit': {
         // a recorded kit: index zones by lane (accent hats and left/right crashes kept apart)
@@ -1822,7 +1834,16 @@ class BandProcessor extends BaseProcessor {
 
   /** Start a note on a recorded instrument: the layer that answers this velocity, alternating between equals. */
   playInst(inst, midi, vel, opts) {
-    let list = inst.byKey[midi < 0 ? 0 : midi > 127 ? 127 : midi | 0];
+    let keyIdx = midi < 0 ? 0 : midi > 127 ? 127 : midi | 0;
+    if (opts && opts.rr && inst.strings) {
+      if (!this._rrMap) this._rrMap = new Map();
+      const rk = (inst.id || 'g') + ':' + keyIdx;
+      const step = (this._rrMap.get(rk) || 0) % 3;
+      this._rrMap.set(rk, step + 1);
+      const shift = step === 1 ? -1 : step === 2 ? 1 : 0;
+      if (shift && inst.byKey[keyIdx + shift] && inst.byKey[keyIdx + shift].length) keyIdx += shift;
+    }
+    let list = inst.byKey[keyIdx];
     if (!list || !list.length) return null;
     // strings v2: a set recorded several ways (sustained, spiccato, pizzicato, tremolo) plays the way the note names
     if (inst.arts) { const a = (opts && opts.art) || 'sus'; const own = list.filter((c) => (c.art || 'sus') === a); list = own.length ? own : list.filter((c) => (c.art || 'sus') === 'sus'); }
@@ -1911,7 +1932,7 @@ class BandProcessor extends BaseProcessor {
           const list = e.s < 0 ? slots.map((_, i) => i) : [e.s];
           for (const s of list) {
             const v = slots[s];
-            if (v && v.active) { if (v instanceof StringVoice) v.damp(e.fast); else v.release(e.fast ? 30 : 110); }
+            if (v && v.active) { if (v instanceof StringVoice) v.damp(e.fast); else v.release(e.relMs != null ? e.relMs : (e.fast ? 30 : 110)); }
             slots[s] = null;
           }
         }
@@ -1996,7 +2017,7 @@ class BandProcessor extends BaseProcessor {
         break;
       }
       case 'drums': {
-        if (e.p === 'K') this.duck();
+        if (e.p === 'K') { this.duck(); this.kickDuck = Math.min(1, Math.max(this.kickDuck, e.v || 0.8)); }
         const kit = this.kit;
         const rk = this.kits[this.voices.kit];
         if (rk && this.playKitHit(rk, e)) break;
@@ -2244,7 +2265,16 @@ class BandProcessor extends BaseProcessor {
       if (mix.phoneBass) { const h = this.bassHarm.run(x); x += Math.tanh(h * 6) * 0.12; }
       bb[i] = x;
     }
-    if (!bassIdle) this.tilt.bass.mono(bb, n);
+    if (!bassIdle) {
+      if (this.kickDuck > 0.001 && mix.autoUnmask !== false) {
+        const kdRel = this.kickDuckRel;
+        for (let i = 0; i < n; i++) {
+          this.kickDuck *= kdRel;
+          bb[i] *= (1 - 0.22 * this.kickDuck);
+        }
+      }
+      this.tilt.bass.mono(bb, n);
+    }
     if (!bassIdle) add(bb, 'bass', V.bassSample ? VOICE_TRIM.sampleBass : (V.bass === 'finger' || V.bass === 'pick' || V.bass === 'upright') && this.insts.bass ? VOICE_TRIM.r_bass + (V.bass === 'pick' && this.insts.pick ? VOICE_TRIM.pick_studio : 0) : VOICE_TRIM[V.bass] || 0, 0);
     // a synth bass: its own effects, then straight to the mix (the bass guitar's chain would dull it); phone bass
     // adds the same harmonics
@@ -2302,6 +2332,37 @@ class BandProcessor extends BaseProcessor {
       addSt(sb.sL, sb.sR, 'synth', VOICE_TRIM.sy_synth);
     } else if (this.syRec) { this.tilt.synth.stereo(sb.sL, sb.sR, n); addSt(sb.sL, sb.sR, 'synth', VOICE_TRIM[REC_TRIM[V.synth]] || 0); }
     this.syRec = false;
+
+    // Step 1: 2-band dynamic soloist unmasking pocket (bit-transparent bypass when idle)
+    const _sCoeff = this.soloTarget > this.soloEnv ? this.soloAtt : this.soloRel;
+    this.soloEnv = _sCoeff * this.soloEnv + (1 - _sCoeff) * this.soloTarget;
+    this.soloTarget *= 0.94;
+    if (this.soloEnv > 0.01) {
+      const cutLo = -2.6 * this.soloEnv, cutHi = -3.2 * this.soloEnv;
+      if (Math.abs(cutHi - this.soloLastDb) > 0.08) {
+        this.soloLastDb = cutHi;
+        this.soloPocketL[0].set('peak', 320, 1.2, cutLo); this.soloPocketL[1].set('peak', 2200, 1.4, cutHi);
+        this.soloPocketR[0].set('peak', 320, 1.2, cutLo); this.soloPocketR[1].set('peak', 2200, 1.4, cutHi);
+      }
+      for (let i = 0; i < n; i++) {
+        this.mL[i] = this.soloPocketL[1].run(this.soloPocketL[0].run(this.mL[i]));
+        this.mR[i] = this.soloPocketR[1].run(this.soloPocketR[0].run(this.mR[i]));
+      }
+    }
+    // Step 1: Studio Bleed Matrix (subtle 2 ms delayed HPF acoustic drum/amp cross-bleed into shared room)
+    if (this.bleedAmt > 0.001) {
+      const ba = this.bleedAmt * 0.45, bLen = this.bleedLen;
+      let bi = this.bleedIdx;
+      for (let i = 0; i < n; i++) {
+        const dL = this.bleedL[bi], dR = this.bleedR[bi];
+        this.bleedL[bi] = this.bleedHpL.run(bus.drL[i] * 0.7 + bus.gtr[i] * 0.35);
+        this.bleedR[bi] = this.bleedHpR.run(bus.drR[i] * 0.7 + bus.gtr2[i] * 0.35);
+        this.revL[i] += (dL * 0.75 + dR * 0.25) * ba;
+        this.revR[i] += (dR * 0.75 + dL * 0.25) * ba;
+        bi = (bi + 1) % bLen;
+      }
+      this.bleedIdx = bi;
+    }
 
     // room
     this.wL.fill(0, 0, n); this.wR.fill(0, 0, n);

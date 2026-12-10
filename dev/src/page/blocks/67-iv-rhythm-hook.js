@@ -8,11 +8,11 @@
    player's own tempo is back when it stops. */
 (() => {
   const on = true;
-  try { localStorage.removeItem('interval.rhythm'); } catch (e) {} // the old switch's record
+  try { IntervalStore.remove('interval.rhythm'); } catch (e) {} // the old switch's record
   const KEY = 'interval.pulse.v1';
   const DEF = { bpm: 90, meter: '4/4', groups: null, accents: null, sub: 1, voice: 'W', vol: 0.7, thin: { kind: 'none' }, trainer: null, haptic: false, view: 'rail' };
   let pulse = { ...DEF };
-  try { pulse = { ...DEF, ...(JSON.parse(localStorage.getItem(KEY) || '{}') || {}) }; } catch (e) {}
+  try { pulse = { ...DEF, ...(JSON.parse(IntervalStore.get(KEY) || '{}') || {}) }; } catch (e) {}
   const subs = new Set();
   const emit = () => { for (const f of subs) { try { f(pulse); } catch (e) {} } };
   const loads = {};
@@ -28,7 +28,7 @@
   window.IntervalRhythm = {
     on,
     get pulse() { return pulse; },
-    setPulse(patch) { pulse = { ...pulse, ...patch }; try { localStorage.setItem(KEY, JSON.stringify(pulse)); } catch (e) {} emit(); },
+    setPulse(patch) { pulse = { ...pulse, ...patch }; try { IntervalStore.set(KEY, JSON.stringify(pulse)); } catch (e) {} emit(); },
     subscribe(f) { subs.add(f); return () => subs.delete(f); },
     clickVoice: () => pulse.voice || 'W',
     songPlaying,

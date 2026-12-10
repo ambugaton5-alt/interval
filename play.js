@@ -13,8 +13,8 @@ window.IVPX = function (h) {
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const STORE = 'interval.play.v1';
-  let mem = (() => { try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch { return {}; } })();
-  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(mem)); } catch {} };
+  let mem = (() => { try { return JSON.parse(IntervalStore.get(STORE) || '{}') || {}; } catch { return {}; } })();
+  const save = () => { try { IntervalStore.set(STORE, JSON.stringify(mem)); } catch {} };
   const NS = 'http://www.w3.org/2000/svg';
   const S = (tag, attrs = {}, ...kids) => {
     const e = document.createElementNS(NS, tag);

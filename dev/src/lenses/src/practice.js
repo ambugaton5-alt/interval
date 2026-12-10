@@ -9,11 +9,11 @@ const sessionSetup = (su) => (su ? { tonic: su.tonic, scale: su.scale, tuning: s
 function recent(api, rec, ex, m) {
   // the Practice home's "Recently" list reads interval.practice.v1; lens rounds join it with their title
   try {
-    const k = 'interval.practice.v1', all = JSON.parse(localStorage.getItem(k) || '{}');
+    const k = 'interval.practice.v1', all = JSON.parse(IntervalStore.get(k) || '{}');
     const id = `lens.${ex.id}`;
     const r = rec.result;
     all[id] = [{ score: r ? r.got : rec.rating === 'Nailed it' ? 1 : 0, total: r ? r.of : 1, key: keyText(m), at: Date.now(), title: ex.title }].concat(all[id] || []).slice(0, 8);
-    localStorage.setItem(k, JSON.stringify(all));
+    IntervalStore.set(k, JSON.stringify(all));
   } catch (e) {}
 }
 function due() { return Store.due().slice(0, 4); }
@@ -58,7 +58,7 @@ function route(view, id, q = {}, api) {
   if (a[0] === 'E') {
     // practice v3 hosts a round as a level of an exercise: support, vary and setup come with it ("A:major:4")
     const su = q.setup ? (([t, sc, f]) => ({ tonic: t, scale: sc || 'major', fg: f ? { kind: 'compact', from: +f } : undefined }))(String(q.setup).split(':')) : null;
-    if (changed || !PR.round) startRound(api, a, { review: q.review || null, support: q.support != null ? +q.support : undefined, vary: q.vary != null ? +q.vary : undefined, setup: su, from: q.from });
+    if (changed || !PR.round) startRound(api, a, { review: q.review || null, support: q.support != null ? +q.support : undefined, vary: q.vary != null ? +q.vary : undefined, setup: su, st: su && su.fg ? { fg: su.fg } : null, from: q.from });
     else drawRound(api);
   }
   return true;
@@ -88,7 +88,8 @@ function startSession(api, pid0, idx, q) {
   if (!s) return renderMissing(api, `${pid0}.${idx}`);
   PR.session = { pid: p.id, idx, s, transfer: !!s.transfer, recall: !!s.recall };
   if (s.demo && !q.skip) return renderSessionDemo(api, p, s, idx);
-  startRound(api, s.ex, { support: s.support, vary: s.vary, setup: sessionSetup(s.setup), st: s.setup && s.setup.scope ? { scope: s.setup.scope } : null, session: PR.session });
+  const sst = s.setup && (s.setup.scope || s.setup.fg) ? Object.assign({}, s.setup.scope ? { scope: s.setup.scope } : null, s.setup.fg ? { fg: s.setup.fg } : null) : null;
+  startRound(api, s.ex, { support: s.support, vary: s.vary, setup: sessionSetup(s.setup), st: sst, session: PR.session });
 }
 function renderSessionDemo(api, p, s, idx) {
   const d = C.demo(s.demo);
@@ -97,7 +98,7 @@ function renderSessionDemo(api, p, s, idx) {
   const draw = (o = {}) => {
     applyDemoStep(S, d, D.i); S.compute();
     be(PR.view, head(`${p.title} · session ${idx + 1}`, s.t, s.note, `#/practice/lens.${p.id}`, p.title), S.nk.host,
-      demoPanel(api, S, d, D, { rerender: draw, embedded: true }),
+      demoPanel(api, S, d, D, { rerender: draw, embedded: true, follow: s.ex, followHref: `#/practice/lens.${p.id}.${idx}?skip=1&fresh=1` }),
       l('div', { class: 'iv-row' }, W({ k: 'ses-skip', label: `Go to the round: ${EX.byId[s.ex].title}`, kind: 'is-quiet', href: `#/practice/lens.${p.id}.${idx}?skip=1&fresh=1` })));
     S.draw({ refit: o.refit !== false });
   };
@@ -289,7 +290,7 @@ function endJam(api, early) {
   try { api.audio.stopAll(); } catch (e) {}
   const of = early ? Math.max(1, J.bar + 1) : r.task.bars;
   r.st.checked = true;
-  r.st.result = { got: J.hits, of, ok: J.hits >= Math.ceil(of * 0.75), text: `Landed on ${J.hits} of ${of} changes${early ? ' before you stopped' : ''}.${J.hits < of ? ' Aim for the bright notes just before the bar line.' : ''}` };
+  r.st.result = { got: J.hits, of, ok: J.hits >= Math.ceil(of * 0.75), text: early ? `Stopped after ${of} bars. Chord tone in ${J.hits}.` : `Chord tone in ${J.hits} of ${of} bars.${J.hits < of ? ' Watch the chord sounding now and tap one of its notes.' : ''}` };
   if (!early) resolve(api, r.m);
   drawRound(api);
 }

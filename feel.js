@@ -13,9 +13,9 @@
   const F = (window.IntervalFeel = window.IntervalFeel || {});
   if (F.spine) return;
   const STORE = 'interval.feel.v1';
-  const read = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; } };
+  const read = () => { try { return JSON.parse(IntervalStore.get(STORE) || '{}') || {}; } catch (e) { return {}; } };
   let saved = read();
-  const save = (patch) => { saved = { ...saved, ...patch }; try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (e) {} };
+  const save = (patch) => { saved = { ...saved, ...patch }; try { IntervalStore.set(STORE, JSON.stringify(saved)); } catch (e) {} };
   const now = () => performance.now();
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const median = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
@@ -293,8 +293,8 @@
     const logBox = el('div', { class: 'fx-log', 'aria-label': 'Recent note events' });
     const copyBtn = el('button', { class: 'fx-btn', type: 'button', on: { click: async () => { const r = JSON.stringify(report(), null, 1); try { await navigator.clipboard.writeText(r); copyBtn.textContent = 'Copied'; } catch (e) { logBox.textContent = r; copyBtn.textContent = 'Shown below'; } setTimeout(() => (copyBtn.textContent = 'Copy report'), 1600); } } }, 'Copy report');
     const resetBtn = el('button', { class: 'fx-btn', type: 'button', on: { click: () => { samples.length = 0; lateness.length = 0; frames.length = 0; try { window.IntervalLitMeter && window.IntervalLitMeter.clear(); } catch (e) {} refresh(); } } }, 'Clear samples');
-    const litOff = (() => { try { return localStorage.getItem('interval.lit') === 'off'; } catch (e) { return false; } })();
-    const litBtn = el('button', { class: 'fx-btn', type: 'button', on: { click: () => { try { litOff ? localStorage.removeItem('interval.lit') : localStorage.setItem('interval.lit', 'off'); } catch (e) {} location.reload(); } } }, litOff ? 'Turn lit paper back on (reloads)' : 'Turn lit paper off (reloads)');
+    const litOff = (() => { try { return IntervalStore.get('interval.lit') === 'off'; } catch (e) { return false; } })();
+    const litBtn = el('button', { class: 'fx-btn', type: 'button', on: { click: () => { try { litOff ? IntervalStore.remove('interval.lit') : IntervalStore.set('interval.lit', 'off'); } catch (e) {} location.reload(); } } }, litOff ? 'Turn lit paper back on (reloads)' : 'Turn lit paper off (reloads)');
 
     const close = () => {
       stopSync(); tapRun = null; rafOn = false; clearInterval(tick); scrim.remove(); diag = null; if (unwatch) unwatch();

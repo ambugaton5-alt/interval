@@ -243,7 +243,7 @@ def fonts_out(write):
     return ok
 
 
-def build_tuner():
+def build_tuner(write=True):
     """tuner.js = dev/src/tuner/core.js with sheet.js at /* @@SHEET@@ */ and tuner.css inside the sheet's style tag."""
     d = os.path.join(ROOT, "dev", "src", "tuner")
     core = open(os.path.join(d, "core.js"), encoding="utf-8").read()
@@ -254,8 +254,11 @@ def build_tuner():
     sheet = sheet.replace("/*@@CSS@@*/", css)
     js = core.replace("  /* @@SHEET@@ */\n", sheet)
     assert "@@SHEET@@" not in js and "@@CSS@@" not in js
-    open(os.path.join(ROOT, "tuner.js"), "w", encoding="utf-8").write(js)
-    return len(js.encode())
+    dst = os.path.join(ROOT, "tuner.js")
+    same = os.path.exists(dst) and open(dst, encoding="utf-8").read() == js
+    if write:
+        open(dst, "w", encoding="utf-8").write(js)
+    return len(js.encode()), same
 
 
 def build_synth(write=True):
@@ -349,7 +352,7 @@ if __name__ == "__main__":
     if cmd == "split":
         split()
     elif cmd == "build":
-        print(f"build: tuner.js {build_tuner():,} bytes")
+        print(f"build: tuner.js {build_tuner()[0]:,} bytes")
         print(f"build: synth.js {build_synth()[0]:,} bytes")
         print(f"build: lib2.js {build_library()[0]:,} bytes")
         print(f"build: stand.js {build_stand()[0]:,} bytes")
@@ -363,8 +366,8 @@ if __name__ == "__main__":
         fonts_out(True)
         print(f"build: index.html {len(html.encode()):,} bytes; fonts/ {', '.join(sorted(FONT_FILES)) or 'none'}")
     elif cmd == "check":
-        same = render() == open(PAGE, encoding="utf-8").read() and fonts_out(False) and build_synth(False)[1] and build_terms(False)[2] and build_folio_lit(False)[1] and build_library(False)[1] and build_stand(False)[1] and build_bandtext(False)[1]
-        print("check:", "index.html, fonts/, synth.js, terms, lib2.js, stand.js and bandtext.json match their sources" if same else "index.html, fonts/, synth.js, terms, lib2.js, stand.js or bandtext.json DIFFER from their sources (run build)")
+        same = render() == open(PAGE, encoding="utf-8").read() and fonts_out(False) and build_tuner(False)[1] and build_synth(False)[1] and build_terms(False)[2] and build_folio_lit(False)[1] and build_library(False)[1] and build_stand(False)[1] and build_bandtext(False)[1]
+        print("check:", "index.html, fonts/, tuner.js, synth.js, terms, lib2.js, stand.js and bandtext.json match their sources" if same else "index.html, fonts/, tuner.js, synth.js, terms, lib2.js, stand.js or bandtext.json DIFFER from their sources (run build)")
         sys.exit(0 if same else 1)
     else:
         raise SystemExit(__doc__)

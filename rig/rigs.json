@@ -1,0 +1,2950 @@
+{
+  "version": "2.8.0",
+  "description": "Interval Neural-DSP-class amp, cab, and effects rig presets (K-weighted level-matched).",
+  "rigs": {
+    "clean_studio_funk": {
+      "name": "Clean Studio Funk",
+      "family": "clean",
+      "voice": "clean",
+      "namModel": "riffsmith-clean.json",
+      "namIn": 0.52,
+      "makeupDb": 0.0,
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -58,
+          "closeDb": -66,
+          "attackMs": 0.5,
+          "holdMs": 30,
+          "releaseMs": 90,
+          "hpfHz": 100
+        },
+        "comp": {
+          "on": true,
+          "threshDb": -18,
+          "ratio": 4.0,
+          "attackMs": 4,
+          "releaseMs": 65,
+          "mix": 0.65,
+          "makeupDb": 3.5
+        },
+        "drive": {
+          "on": false,
+          "hpfHz": 180,
+          "midHz": 720,
+          "midDb": 0,
+          "gain": 1.0,
+          "toneHz": 4500,
+          "asym": 0.15,
+          "mix": 0.0
+        },
+        "mod": {
+          "on": false,
+          "kind": "autowah",
+          "depth": 0.45,
+          "rateHz": 0.6,
+          "res": 2.2
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "jensen",
+          "hpfHz": 75,
+          "lpfHz": 8200,
+          "thumpDb": 1.2,
+          "thumpHz": 105,
+          "presenceDb": 1.5,
+          "sag": 0.08
+        },
+        "eq9": [
+          0.0,
+          0.5,
+          -1.5,
+          -0.5,
+          0.5,
+          1.5,
+          2.0,
+          1.2,
+          0.5
+        ],
+        "chorus": {
+          "on": true,
+          "rateHz": 0.55,
+          "depthMs": 2.2,
+          "mix": 0.22,
+          "doublerMs": 9.0
+        },
+        "delay": {
+          "on": false,
+          "subdiv": "8d",
+          "feedback": 0.25,
+          "lpfHz": 3200,
+          "hpfHz": 220,
+          "duck": 0.5,
+          "mix": 0.14
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 14,
+          "decay": 0.42,
+          "dampHz": 5400,
+          "mix": 0.14
+        }
+      },
+      "bank": "Clean & Sparkle",
+      "era": "1970s\u2013Modern",
+      "tags": [
+        "funk",
+        "clean",
+        "compressor",
+        "chorus"
+      ]
+    },
+    "edge_breakup_blues": {
+      "name": "Edge-of-Breakup Blues",
+      "family": "blues",
+      "voice": "clean",
+      "namModel": "riffsmith-clean.json",
+      "namIn": 0.88,
+      "makeupDb": -1.2,
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -56,
+          "closeDb": -64,
+          "attackMs": 0.6,
+          "holdMs": 40,
+          "releaseMs": 110,
+          "hpfHz": 95
+        },
+        "comp": {
+          "on": true,
+          "threshDb": -20,
+          "ratio": 2.5,
+          "attackMs": 12,
+          "releaseMs": 110,
+          "mix": 0.35,
+          "makeupDb": 1.5
+        },
+        "drive": {
+          "on": true,
+          "hpfHz": 210,
+          "midHz": 720,
+          "midDb": 3.5,
+          "gain": 2.4,
+          "toneHz": 3800,
+          "asym": 0.28,
+          "mix": 0.85
+        },
+        "mod": {
+          "on": false,
+          "kind": "phaser",
+          "depth": 0.3,
+          "rateHz": 0.4,
+          "res": 1.4
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "jensen",
+          "hpfHz": 80,
+          "lpfHz": 7000,
+          "thumpDb": 1.8,
+          "thumpHz": 100,
+          "presenceDb": 1.0,
+          "sag": 0.22
+        },
+        "eq9": [
+          0.0,
+          0.8,
+          -1.0,
+          1.2,
+          1.8,
+          0.8,
+          -0.5,
+          -0.8,
+          -1.0
+        ],
+        "chorus": {
+          "on": false,
+          "rateHz": 0.45,
+          "depthMs": 1.8,
+          "mix": 0.0,
+          "doublerMs": 0.0
+        },
+        "delay": {
+          "on": true,
+          "subdiv": "8d",
+          "feedback": 0.22,
+          "lpfHz": 2600,
+          "hpfHz": 260,
+          "duck": 0.55,
+          "mix": 0.12
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 18,
+          "decay": 0.52,
+          "dampHz": 4200,
+          "mix": 0.2
+        }
+      },
+      "bank": "Blues & Classic Rock",
+      "era": "1960s",
+      "tags": [
+        "blues",
+        "tweed",
+        "touch-sensitive",
+        "breakup"
+      ]
+    },
+    "british_crunch": {
+      "name": "British Crunch",
+      "family": "rock",
+      "voice": "crunch",
+      "namModel": "riffsmith-distorted.json",
+      "namIn": 0.24,
+      "makeupDb": 0.5,
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -50,
+          "closeDb": -58,
+          "attackMs": 0.4,
+          "holdMs": 25,
+          "releaseMs": 80,
+          "hpfHz": 120
+        },
+        "comp": {
+          "on": false,
+          "threshDb": -16,
+          "ratio": 2.5,
+          "attackMs": 10,
+          "releaseMs": 90,
+          "mix": 0.0,
+          "makeupDb": 0.0
+        },
+        "drive": {
+          "on": true,
+          "hpfHz": 240,
+          "midHz": 740,
+          "midDb": 3.0,
+          "gain": 2.0,
+          "toneHz": 4200,
+          "asym": 0.22,
+          "mix": 0.75
+        },
+        "mod": {
+          "on": false,
+          "kind": "phaser",
+          "depth": 0.25,
+          "rateHz": 0.35,
+          "res": 1.2
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "greenback",
+          "hpfHz": 85,
+          "lpfHz": 6400,
+          "thumpDb": 2.2,
+          "thumpHz": 110,
+          "presenceDb": 2.0,
+          "sag": 0.26
+        },
+        "eq9": [
+          -0.5,
+          0.5,
+          -1.5,
+          1.0,
+          2.2,
+          1.5,
+          -0.8,
+          -1.2,
+          -2.0
+        ],
+        "chorus": {
+          "on": true,
+          "rateHz": 0.35,
+          "depthMs": 1.4,
+          "mix": 0.12,
+          "doublerMs": 11.0
+        },
+        "delay": {
+          "on": false,
+          "subdiv": "4",
+          "feedback": 0.2,
+          "lpfHz": 2800,
+          "hpfHz": 240,
+          "duck": 0.6,
+          "mix": 0.1
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 12,
+          "decay": 0.36,
+          "dampHz": 4600,
+          "mix": 0.12
+        }
+      },
+      "bank": "Blues & Classic Rock",
+      "era": "1970s",
+      "tags": [
+        "rock",
+        "plexi",
+        "greenback",
+        "crunch"
+      ]
+    },
+    "modern_high_gain": {
+      "name": "Modern High-Gain Chug",
+      "family": "metal",
+      "voice": "heavy",
+      "namModel": "riffsmith-distorted.json",
+      "namIn": 1.35,
+      "makeupDb": -1.0,
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -44,
+          "closeDb": -52,
+          "attackMs": 0.3,
+          "holdMs": 18,
+          "releaseMs": 48,
+          "hpfHz": 150
+        },
+        "comp": {
+          "on": false,
+          "threshDb": -14,
+          "ratio": 3.0,
+          "attackMs": 5,
+          "releaseMs": 60,
+          "mix": 0.0,
+          "makeupDb": 0.0
+        },
+        "drive": {
+          "on": true,
+          "hpfHz": 310,
+          "midHz": 720,
+          "midDb": 4.5,
+          "gain": 1.65,
+          "toneHz": 4800,
+          "asym": 0.2,
+          "mix": 0.9
+        },
+        "mod": {
+          "on": false,
+          "kind": "phaser",
+          "depth": 0.0,
+          "rateHz": 0.5,
+          "res": 1.0
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "v30",
+          "hpfHz": 90,
+          "lpfHz": 6800,
+          "thumpDb": 2.8,
+          "thumpHz": 98,
+          "presenceDb": 2.4,
+          "sag": 0.14
+        },
+        "eq9": [
+          -1.5,
+          1.5,
+          -2.8,
+          -1.2,
+          1.8,
+          2.2,
+          -1.8,
+          0.5,
+          -3.0
+        ],
+        "chorus": {
+          "on": true,
+          "rateHz": 0.25,
+          "depthMs": 1.0,
+          "mix": 0.14,
+          "doublerMs": 13.0
+        },
+        "delay": {
+          "on": false,
+          "subdiv": "8d",
+          "feedback": 0.18,
+          "lpfHz": 2400,
+          "hpfHz": 300,
+          "duck": 0.75,
+          "mix": 0.08
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 8,
+          "decay": 0.26,
+          "dampHz": 3800,
+          "mix": 0.07
+        }
+      },
+      "bank": "Extreme & Extended-Range Metal",
+      "era": "2010s\u2013Modern",
+      "tags": [
+        "metal",
+        "chug",
+        "tight",
+        "v30"
+      ]
+    },
+    "liquid_lead": {
+      "name": "Liquid Solo Lead",
+      "family": "lead",
+      "voice": "heavy",
+      "namModel": "riffsmith-distorted.json",
+      "namIn": 1.15,
+      "makeupDb": 0.4,
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -48,
+          "closeDb": -56,
+          "attackMs": 0.5,
+          "holdMs": 35,
+          "releaseMs": 95,
+          "hpfHz": 130
+        },
+        "comp": {
+          "on": true,
+          "threshDb": -16,
+          "ratio": 3.0,
+          "attackMs": 8,
+          "releaseMs": 90,
+          "mix": 0.3,
+          "makeupDb": 1.5
+        },
+        "drive": {
+          "on": true,
+          "hpfHz": 260,
+          "midHz": 780,
+          "midDb": 4.2,
+          "gain": 2.2,
+          "toneHz": 4000,
+          "asym": 0.25,
+          "mix": 0.85
+        },
+        "mod": {
+          "on": false,
+          "kind": "phaser",
+          "depth": 0.0,
+          "rateHz": 0.4,
+          "res": 1.2
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "v30",
+          "hpfHz": 105,
+          "lpfHz": 6000,
+          "thumpDb": 1.0,
+          "thumpHz": 110,
+          "presenceDb": 1.2,
+          "sag": 0.24,
+          "xfmrDrive": 1.35
+        },
+        "eq9": [
+          -2.0,
+          -0.5,
+          -1.5,
+          1.5,
+          2.8,
+          1.8,
+          -1.5,
+          -1.0,
+          -2.5
+        ],
+        "chorus": {
+          "on": true,
+          "rateHz": 0.42,
+          "depthMs": 2.0,
+          "mix": 0.18,
+          "doublerMs": 0.0
+        },
+        "delay": {
+          "on": true,
+          "subdiv": "8d",
+          "feedback": 0.34,
+          "lpfHz": 2600,
+          "hpfHz": 280,
+          "duck": 0.65,
+          "mix": 0.24
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 24,
+          "decay": 0.62,
+          "dampHz": 4000,
+          "mix": 0.24
+        }
+      },
+      "eq9": [
+        -1.5,
+        -1.0,
+        0.0,
+        1.5,
+        3.0,
+        3.5,
+        2.0,
+        0.5,
+        -1.5
+      ],
+      "bank": "Modern Rock & Fusion",
+      "era": "1980s\u2013Modern",
+      "tags": [
+        "lead",
+        "solo",
+        "sustain",
+        "F-030"
+      ]
+    },
+    "ambient_post_rock": {
+      "name": "Ambient Post-Rock",
+      "family": "ambient",
+      "voice": "clean",
+      "namModel": "riffsmith-clean.json",
+      "namIn": 0.58,
+      "makeupDb": 0.2,
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -62,
+          "closeDb": -70,
+          "attackMs": 1.0,
+          "holdMs": 60,
+          "releaseMs": 160,
+          "hpfHz": 85
+        },
+        "comp": {
+          "on": true,
+          "threshDb": -22,
+          "ratio": 3.5,
+          "attackMs": 6,
+          "releaseMs": 120,
+          "mix": 0.55,
+          "makeupDb": 3.0
+        },
+        "drive": {
+          "on": false,
+          "hpfHz": 180,
+          "midHz": 720,
+          "midDb": 0,
+          "gain": 1.0,
+          "toneHz": 4800,
+          "asym": 0.15,
+          "mix": 0.0
+        },
+        "mod": {
+          "on": false,
+          "kind": "phaser",
+          "depth": 0.35,
+          "rateHz": 0.25,
+          "res": 1.5
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "jensen",
+          "hpfHz": 80,
+          "lpfHz": 8800,
+          "thumpDb": 0.8,
+          "thumpHz": 105,
+          "presenceDb": 1.4,
+          "sag": 0.12
+        },
+        "eq9": [
+          0.0,
+          0.5,
+          -1.2,
+          0.0,
+          0.8,
+          1.2,
+          1.5,
+          2.0,
+          1.5
+        ],
+        "chorus": {
+          "on": true,
+          "rateHz": 0.32,
+          "depthMs": 3.4,
+          "mix": 0.32,
+          "doublerMs": 12.0
+        },
+        "delay": {
+          "on": true,
+          "subdiv": "8d",
+          "feedback": 0.48,
+          "lpfHz": 3400,
+          "hpfHz": 240,
+          "duck": 0.45,
+          "mix": 0.32
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 32,
+          "decay": 0.78,
+          "dampHz": 5800,
+          "mix": 0.36
+        }
+      },
+      "bank": "70s Prog & Shoegaze",
+      "era": "1990s\u2013Modern",
+      "tags": [
+        "ambient",
+        "post-rock",
+        "delay",
+        "shimmer"
+      ]
+    },
+    "jazz_hollowbody": {
+      "name": "Warm Jazz Hollowbody",
+      "family": "jazz",
+      "voice": "clean",
+      "namModel": "riffsmith-clean.json",
+      "namIn": 0.46,
+      "makeupDb": 0.4,
+      "pre": {
+        "gate": {
+          "on": false,
+          "openDb": -62,
+          "closeDb": -70,
+          "attackMs": 1.0,
+          "holdMs": 40,
+          "releaseMs": 120,
+          "hpfHz": 80
+        },
+        "comp": {
+          "on": true,
+          "threshDb": -19,
+          "ratio": 2.2,
+          "attackMs": 14,
+          "releaseMs": 130,
+          "mix": 0.3,
+          "makeupDb": 1.2
+        },
+        "drive": {
+          "on": false,
+          "hpfHz": 160,
+          "midHz": 600,
+          "midDb": 0,
+          "gain": 1.0,
+          "toneHz": 3000,
+          "asym": 0.1,
+          "mix": 0.0
+        },
+        "mod": {
+          "on": false,
+          "kind": "phaser",
+          "depth": 0.0,
+          "rateHz": 0.3,
+          "res": 1.0
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "jensen",
+          "hpfHz": 75,
+          "lpfHz": 4800,
+          "thumpDb": 1.5,
+          "thumpHz": 115,
+          "presenceDb": -1.5,
+          "sag": 0.14
+        },
+        "eq9": [
+          0.0,
+          1.2,
+          -0.8,
+          1.5,
+          0.5,
+          -0.8,
+          -2.0,
+          -2.5,
+          -3.0
+        ],
+        "chorus": {
+          "on": false,
+          "rateHz": 0.4,
+          "depthMs": 1.5,
+          "mix": 0.0,
+          "doublerMs": 0.0
+        },
+        "delay": {
+          "on": false,
+          "subdiv": "4",
+          "feedback": 0.15,
+          "lpfHz": 2200,
+          "hpfHz": 220,
+          "duck": 0.5,
+          "mix": 0.0
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 16,
+          "decay": 0.46,
+          "dampHz": 3400,
+          "mix": 0.18
+        }
+      },
+      "bank": "Clean & Sparkle",
+      "era": "1950s\u2013Modern",
+      "tags": [
+        "jazz",
+        "warm",
+        "archtop",
+        "clean"
+      ]
+    },
+    "parallax_modern_bass": {
+      "name": "Parallax 3-Band Modern Bass",
+      "family": "bass",
+      "voice": "bass",
+      "namModel": null,
+      "namIn": 1.0,
+      "makeupDb": 0.0,
+      "parallax": {
+        "on": true,
+        "lowCrossHz": 200,
+        "highCrossHz": 1800,
+        "subCompThreshDb": -18,
+        "subCompRatio": 6.0,
+        "subGain": 1.18,
+        "midDrive": 2.8,
+        "midGain": 0.92,
+        "highDrive": 3.4,
+        "highGain": 0.78
+      },
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -54,
+          "closeDb": -62,
+          "attackMs": 0.5,
+          "holdMs": 25,
+          "releaseMs": 70,
+          "hpfHz": 35
+        },
+        "comp": {
+          "on": false,
+          "threshDb": -18,
+          "ratio": 4.0,
+          "attackMs": 8,
+          "releaseMs": 80,
+          "mix": 0.0,
+          "makeupDb": 0.0
+        },
+        "drive": {
+          "on": false,
+          "hpfHz": 180,
+          "midHz": 720,
+          "midDb": 0,
+          "gain": 1.0,
+          "toneHz": 4000,
+          "asym": 0.2,
+          "mix": 0.0
+        },
+        "mod": {
+          "on": false,
+          "kind": "autowah",
+          "depth": 0.0,
+          "rateHz": 0.5,
+          "res": 1.5
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "svt810",
+          "hpfHz": 36,
+          "lpfHz": 5600,
+          "thumpDb": 2.0,
+          "thumpHz": 68,
+          "presenceDb": 1.4,
+          "sag": 0.1
+        },
+        "eq9": [
+          1.8,
+          0.8,
+          -2.0,
+          -1.0,
+          1.5,
+          2.0,
+          0.5,
+          -1.5,
+          -3.0
+        ],
+        "chorus": {
+          "on": false,
+          "rateHz": 0.4,
+          "depthMs": 1.2,
+          "mix": 0.0,
+          "doublerMs": 0.0
+        },
+        "delay": {
+          "on": false,
+          "subdiv": "8d",
+          "feedback": 0.0,
+          "lpfHz": 2000,
+          "hpfHz": 300,
+          "duck": 0.5,
+          "mix": 0.0
+        },
+        "reverb": {
+          "on": false,
+          "preDelayMs": 10,
+          "decay": 0.2,
+          "dampHz": 3000,
+          "mix": 0.0
+        }
+      },
+      "bank": "Bass Rigs",
+      "era": "2010s\u2013Modern",
+      "tags": [
+        "bass",
+        "metal",
+        "parallax",
+        "multiband"
+      ]
+    },
+    "vintage_tube_bass": {
+      "name": "Vintage Tube SVT Bass",
+      "family": "bass",
+      "voice": "bass",
+      "namModel": null,
+      "namIn": 1.0,
+      "makeupDb": 0.0,
+      "parallax": {
+        "on": true,
+        "lowCrossHz": 180,
+        "highCrossHz": 1400,
+        "subCompThreshDb": -16,
+        "subCompRatio": 4.0,
+        "subGain": 1.12,
+        "midDrive": 1.85,
+        "midGain": 1.0,
+        "highDrive": 1.4,
+        "highGain": 0.55
+      },
+      "pre": {
+        "gate": {
+          "on": false,
+          "openDb": -58,
+          "closeDb": -66,
+          "attackMs": 0.8,
+          "holdMs": 30,
+          "releaseMs": 90,
+          "hpfHz": 32
+        },
+        "comp": {
+          "on": true,
+          "threshDb": -16,
+          "ratio": 3.0,
+          "attackMs": 14,
+          "releaseMs": 100,
+          "mix": 0.4,
+          "makeupDb": 1.5
+        },
+        "drive": {
+          "on": false,
+          "hpfHz": 160,
+          "midHz": 600,
+          "midDb": 0,
+          "gain": 1.0,
+          "toneHz": 3200,
+          "asym": 0.15,
+          "mix": 0.0
+        },
+        "mod": {
+          "on": false,
+          "kind": "autowah",
+          "depth": 0.0,
+          "rateHz": 0.4,
+          "res": 1.2
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "svt810",
+          "hpfHz": 38,
+          "lpfHz": 4200,
+          "thumpDb": 2.4,
+          "thumpHz": 72,
+          "presenceDb": 0.2,
+          "sag": 0.24
+        },
+        "eq9": [
+          1.5,
+          1.8,
+          -1.2,
+          1.0,
+          0.8,
+          -0.5,
+          -1.8,
+          -2.5,
+          -3.5
+        ],
+        "chorus": {
+          "on": false,
+          "rateHz": 0.35,
+          "depthMs": 1.0,
+          "mix": 0.0,
+          "doublerMs": 0.0
+        },
+        "delay": {
+          "on": false,
+          "subdiv": "4",
+          "feedback": 0.0,
+          "lpfHz": 2000,
+          "hpfHz": 300,
+          "duck": 0.5,
+          "mix": 0.0
+        },
+        "reverb": {
+          "on": false,
+          "preDelayMs": 10,
+          "decay": 0.2,
+          "dampHz": 2800,
+          "mix": 0.0
+        }
+      },
+      "bank": "Bass Rigs",
+      "era": "1970s",
+      "tags": [
+        "bass",
+        "svt",
+        "tube",
+        "warm"
+      ]
+    },
+    "spanky_twang_country": {
+      "name": "Nashville Chicken-Pickin' Twang",
+      "family": "country",
+      "voice": "clean",
+      "namModel": "riffsmith-clean.json",
+      "namIn": 0.48,
+      "makeupDb": 1.0,
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -58,
+          "closeDb": -66,
+          "attackMs": 0.5,
+          "holdMs": 30,
+          "releaseMs": 90,
+          "hpfHz": 100
+        },
+        "comp": {
+          "on": true,
+          "threshDb": -22,
+          "ratio": 4.2,
+          "attackMs": 6,
+          "releaseMs": 70,
+          "mix": 0.85,
+          "makeupDb": 3.5
+        },
+        "drive": {
+          "on": false,
+          "hpfHz": 180,
+          "midHz": 720,
+          "midDb": 0,
+          "gain": 1.0,
+          "toneHz": 4500,
+          "asym": 0.15,
+          "mix": 0.0
+        },
+        "mod": {
+          "on": false,
+          "kind": "autowah",
+          "depth": 0.45,
+          "rateHz": 0.6,
+          "res": 2.2
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "jensen",
+          "hpfHz": 95,
+          "lpfHz": 7800,
+          "thumpDb": 0.8,
+          "thumpHz": 115,
+          "presenceDb": 3.2,
+          "sag": 0.16
+        },
+        "eq9": [
+          -1.5,
+          -0.5,
+          -1.0,
+          0.5,
+          1.2,
+          2.8,
+          3.0,
+          1.5,
+          -0.5
+        ],
+        "chorus": {
+          "on": false,
+          "rateHz": 0.55,
+          "depthMs": 2.2,
+          "mix": 0.0,
+          "doublerMs": 9.0
+        },
+        "delay": {
+          "on": true,
+          "subdiv": "16",
+          "feedback": 0.12,
+          "lpfHz": 3400,
+          "hpfHz": 260,
+          "duck": 0.25,
+          "mix": 0.22
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 10,
+          "decay": 0.34,
+          "dampHz": 5600,
+          "mix": 0.14
+        }
+      },
+      "bank": "Clean & Sparkle",
+      "era": "1960s\u2013Modern",
+      "tags": [
+        "country",
+        "twang",
+        "slapback",
+        "compressor"
+      ]
+    },
+    "neoclassical_clean_shimmer": {
+      "name": "Neo-Soul / Math-Rock Glassy Clean",
+      "family": "neosoul",
+      "voice": "clean",
+      "namModel": "riffsmith-clean.json",
+      "namIn": 0.42,
+      "makeupDb": 0.8,
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -58,
+          "closeDb": -66,
+          "attackMs": 0.5,
+          "holdMs": 30,
+          "releaseMs": 90,
+          "hpfHz": 100
+        },
+        "comp": {
+          "on": true,
+          "threshDb": -20,
+          "ratio": 3.5,
+          "attackMs": 12,
+          "releaseMs": 95,
+          "mix": 0.78,
+          "makeupDb": 3.0
+        },
+        "drive": {
+          "on": false,
+          "hpfHz": 180,
+          "midHz": 720,
+          "midDb": 0,
+          "gain": 1.0,
+          "toneHz": 4500,
+          "asym": 0.15,
+          "mix": 0.0
+        },
+        "mod": {
+          "on": false,
+          "kind": "autowah",
+          "depth": 0.45,
+          "rateHz": 0.6,
+          "res": 2.2
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "jensen",
+          "hpfHz": 80,
+          "lpfHz": 8200,
+          "thumpDb": 1.4,
+          "thumpHz": 105,
+          "presenceDb": 2.6,
+          "sag": 0.12
+        },
+        "eq9": [
+          0.0,
+          0.8,
+          -1.2,
+          -0.5,
+          0.8,
+          2.0,
+          2.8,
+          2.2,
+          1.0
+        ],
+        "chorus": {
+          "on": true,
+          "rateHz": 0.45,
+          "depthMs": 2.4,
+          "mix": 0.28,
+          "doublerMs": 14.0
+        },
+        "delay": {
+          "on": true,
+          "subdiv": "8d",
+          "feedback": 0.28,
+          "lpfHz": 4200,
+          "hpfHz": 240,
+          "duck": 0.55,
+          "mix": 0.18
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 24,
+          "decay": 0.62,
+          "dampHz": 6400,
+          "mix": 0.24
+        }
+      },
+      "bank": "Clean & Sparkle",
+      "era": "2010s\u2013Modern",
+      "tags": [
+        "neosoul",
+        "math-rock",
+        "clean",
+        "chorus",
+        "glassy"
+      ]
+    },
+    "texas_sr_overdrive": {
+      "name": "Texas Flood Strat Overdrive",
+      "family": "blues",
+      "voice": "clean",
+      "namModel": "riffsmith-clean.json",
+      "namIn": 0.36,
+      "makeupDb": 0.6,
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -56,
+          "closeDb": -64,
+          "attackMs": 0.6,
+          "holdMs": 40,
+          "releaseMs": 110,
+          "hpfHz": 95
+        },
+        "comp": {
+          "on": true,
+          "threshDb": -20,
+          "ratio": 2.5,
+          "attackMs": 12,
+          "releaseMs": 110,
+          "mix": 0.35,
+          "makeupDb": 1.5
+        },
+        "drive": {
+          "on": true,
+          "hpfHz": 210,
+          "midHz": 720,
+          "midDb": 4.8,
+          "gain": 2.35,
+          "toneHz": 3900,
+          "asym": 0.28,
+          "mix": 0.88
+        },
+        "mod": {
+          "on": false,
+          "kind": "phaser",
+          "depth": 0.3,
+          "rateHz": 0.4,
+          "res": 1.4
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "jensen",
+          "hpfHz": 85,
+          "lpfHz": 6600,
+          "thumpDb": 2.4,
+          "thumpHz": 108,
+          "presenceDb": 2.2,
+          "sag": 0.3
+        },
+        "eq9": [
+          0.0,
+          1.2,
+          -1.2,
+          1.4,
+          2.4,
+          1.6,
+          0.5,
+          -0.8,
+          -1.8
+        ],
+        "chorus": {
+          "on": false,
+          "rateHz": 0.45,
+          "depthMs": 1.8,
+          "mix": 0.0,
+          "doublerMs": 0.0
+        },
+        "delay": {
+          "on": false,
+          "subdiv": "8d",
+          "feedback": 0.22,
+          "lpfHz": 2600,
+          "hpfHz": 260,
+          "duck": 0.55,
+          "mix": 0.0
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 14,
+          "decay": 0.42,
+          "dampHz": 4800,
+          "mix": 0.16
+        }
+      },
+      "bank": "Blues & Classic Rock",
+      "era": "1980s",
+      "tags": [
+        "blues",
+        "srv",
+        "tubescreamer",
+        "sag",
+        "strat"
+      ]
+    },
+    "tweed_garage_fuzz": {
+      "name": "Sagging Tweed Garage Fuzz",
+      "family": "indie",
+      "voice": "crunch",
+      "namModel": "riffsmith-distorted.json",
+      "namIn": 0.52,
+      "makeupDb": 0.0,
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -50,
+          "closeDb": -58,
+          "attackMs": 0.4,
+          "holdMs": 25,
+          "releaseMs": 80,
+          "hpfHz": 120
+        },
+        "comp": {
+          "on": false,
+          "threshDb": -16,
+          "ratio": 2.5,
+          "attackMs": 10,
+          "releaseMs": 90,
+          "mix": 0.0,
+          "makeupDb": 0.0
+        },
+        "drive": {
+          "on": true,
+          "hpfHz": 140,
+          "midHz": 620,
+          "midDb": 3.5,
+          "gain": 3.4,
+          "toneHz": 3400,
+          "asym": 0.38,
+          "mix": 0.95
+        },
+        "mod": {
+          "on": false,
+          "kind": "phaser",
+          "depth": 0.25,
+          "rateHz": 0.35,
+          "res": 1.2
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "greenback",
+          "hpfHz": 78,
+          "lpfHz": 5600,
+          "thumpDb": 3.0,
+          "thumpHz": 118,
+          "presenceDb": 1.6,
+          "sag": 0.34
+        },
+        "eq9": [
+          0.5,
+          1.8,
+          0.8,
+          1.5,
+          2.0,
+          0.8,
+          -1.2,
+          -2.0,
+          -3.0
+        ],
+        "chorus": {
+          "on": false,
+          "rateHz": 0.35,
+          "depthMs": 1.4,
+          "mix": 0.0,
+          "doublerMs": 11.0
+        },
+        "delay": {
+          "on": false,
+          "subdiv": "4",
+          "feedback": 0.2,
+          "lpfHz": 2800,
+          "hpfHz": 240,
+          "duck": 0.6,
+          "mix": 0.1
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 8,
+          "decay": 0.32,
+          "dampHz": 4000,
+          "mix": 0.15
+        }
+      },
+      "bank": "Blues & Classic Rock",
+      "era": "1960s\u20132000s",
+      "tags": [
+        "fuzz",
+        "garage",
+        "indie",
+        "sag",
+        "vintage"
+      ]
+    },
+    "prog_70s_wall": {
+      "name": "1970s Prog Wall of Sound",
+      "family": "prog",
+      "voice": "crunch",
+      "namModel": "riffsmith-distorted.json",
+      "namIn": 0.3,
+      "makeupDb": 0.4,
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -50,
+          "closeDb": -58,
+          "attackMs": 0.4,
+          "holdMs": 25,
+          "releaseMs": 80,
+          "hpfHz": 120
+        },
+        "comp": {
+          "on": false,
+          "threshDb": -16,
+          "ratio": 2.5,
+          "attackMs": 10,
+          "releaseMs": 90,
+          "mix": 0.0,
+          "makeupDb": 0.0
+        },
+        "drive": {
+          "on": true,
+          "hpfHz": 220,
+          "midHz": 780,
+          "midDb": 3.2,
+          "gain": 2.1,
+          "toneHz": 4300,
+          "asym": 0.24,
+          "mix": 0.8
+        },
+        "mod": {
+          "on": true,
+          "kind": "phaser",
+          "depth": 0.48,
+          "rateHz": 0.28,
+          "res": 1.8
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "greenback",
+          "hpfHz": 82,
+          "lpfHz": 6500,
+          "thumpDb": 2.4,
+          "thumpHz": 112,
+          "presenceDb": 2.2,
+          "sag": 0.26
+        },
+        "eq9": [
+          -0.4,
+          0.8,
+          -1.0,
+          1.2,
+          2.4,
+          1.8,
+          0.4,
+          -0.8,
+          -1.8
+        ],
+        "chorus": {
+          "on": true,
+          "rateHz": 0.32,
+          "depthMs": 1.8,
+          "mix": 0.16,
+          "doublerMs": 12.0
+        },
+        "delay": {
+          "on": true,
+          "subdiv": "8d",
+          "feedback": 0.34,
+          "lpfHz": 2600,
+          "hpfHz": 220,
+          "duck": 0.55,
+          "mix": 0.22
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 18,
+          "decay": 0.52,
+          "dampHz": 4400,
+          "mix": 0.18
+        }
+      },
+      "bank": "70s Prog & Shoegaze",
+      "era": "1970s",
+      "tags": [
+        "prog",
+        "70s",
+        "hiwatt",
+        "phaser",
+        "greenback",
+        "tape-delay"
+      ]
+    },
+    "gilmour_lead_soar": {
+      "name": "70s Stadium Prog Lead",
+      "family": "prog",
+      "voice": "heavy",
+      "namModel": "riffsmith-distorted.json",
+      "namIn": 0.72,
+      "makeupDb": 0.0,
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -48,
+          "closeDb": -56,
+          "attackMs": 0.5,
+          "holdMs": 35,
+          "releaseMs": 95,
+          "hpfHz": 130
+        },
+        "comp": {
+          "on": true,
+          "threshDb": -18,
+          "ratio": 3.2,
+          "attackMs": 8,
+          "releaseMs": 110,
+          "mix": 0.65,
+          "makeupDb": 2.5
+        },
+        "drive": {
+          "on": true,
+          "hpfHz": 180,
+          "midHz": 860,
+          "midDb": 4.2,
+          "gain": 2.9,
+          "toneHz": 3800,
+          "asym": 0.32,
+          "mix": 0.92
+        },
+        "mod": {
+          "on": false,
+          "kind": "phaser",
+          "depth": 0.0,
+          "rateHz": 0.4,
+          "res": 1.2
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "greenback",
+          "hpfHz": 85,
+          "lpfHz": 6200,
+          "thumpDb": 2.2,
+          "thumpHz": 106,
+          "presenceDb": 2.4,
+          "sag": 0.24,
+          "xfmrDrive": 1.35
+        },
+        "eq9": [
+          -0.5,
+          0.6,
+          -1.4,
+          1.6,
+          2.8,
+          2.2,
+          0.6,
+          -0.6,
+          -1.8
+        ],
+        "chorus": {
+          "on": true,
+          "rateHz": 0.4,
+          "depthMs": 2.0,
+          "mix": 0.18,
+          "doublerMs": 10.0
+        },
+        "delay": {
+          "on": true,
+          "subdiv": "8d",
+          "feedback": 0.42,
+          "lpfHz": 2500,
+          "hpfHz": 240,
+          "duck": 0.62,
+          "mix": 0.28
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 26,
+          "decay": 0.68,
+          "dampHz": 4600,
+          "mix": 0.26
+        }
+      },
+      "eq9": [
+        -1.5,
+        -1.0,
+        0.0,
+        1.5,
+        3.0,
+        3.5,
+        2.0,
+        0.5,
+        -1.5
+      ],
+      "bank": "70s Prog & Shoegaze",
+      "era": "1970s",
+      "tags": [
+        "prog",
+        "lead",
+        "sustain",
+        "tape-delay",
+        "muff"
+      ]
+    },
+    "shoegaze_wash": {
+      "name": "Shoegaze Velvet Wall",
+      "family": "indie",
+      "voice": "clean",
+      "namModel": "riffsmith-clean.json",
+      "namIn": 0.48,
+      "makeupDb": -0.4,
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -62,
+          "closeDb": -70,
+          "attackMs": 1.0,
+          "holdMs": 60,
+          "releaseMs": 160,
+          "hpfHz": 85
+        },
+        "comp": {
+          "on": true,
+          "threshDb": -22,
+          "ratio": 3.5,
+          "attackMs": 6,
+          "releaseMs": 120,
+          "mix": 0.55,
+          "makeupDb": 3.0
+        },
+        "drive": {
+          "on": true,
+          "hpfHz": 160,
+          "midHz": 680,
+          "midDb": 2.8,
+          "gain": 2.8,
+          "toneHz": 3600,
+          "asym": 0.3,
+          "mix": 0.85
+        },
+        "mod": {
+          "on": true,
+          "kind": "phaser",
+          "depth": 0.62,
+          "rateHz": 0.22,
+          "res": 2.2
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "greenback",
+          "hpfHz": 80,
+          "lpfHz": 6000,
+          "thumpDb": 2.0,
+          "thumpHz": 105,
+          "presenceDb": 1.4,
+          "sag": 0.28
+        },
+        "eq9": [
+          -0.5,
+          0.5,
+          -1.0,
+          0.8,
+          1.4,
+          1.0,
+          0.2,
+          -0.5,
+          -1.5
+        ],
+        "chorus": {
+          "on": true,
+          "rateHz": 0.55,
+          "depthMs": 3.4,
+          "mix": 0.38,
+          "doublerMs": 18.0
+        },
+        "delay": {
+          "on": true,
+          "subdiv": "4",
+          "feedback": 0.48,
+          "lpfHz": 2400,
+          "hpfHz": 260,
+          "duck": 0.35,
+          "mix": 0.3
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 32,
+          "decay": 0.84,
+          "dampHz": 3800,
+          "mix": 0.42
+        }
+      },
+      "bank": "70s Prog & Shoegaze",
+      "era": "1990s",
+      "tags": [
+        "shoegaze",
+        "dream-pop",
+        "phaser",
+        "cathedral",
+        "fuzz"
+      ]
+    },
+    "fusion_dumble_smooth": {
+      "name": "Dumble-Style Fusion Lead",
+      "family": "fusion",
+      "voice": "heavy",
+      "namModel": "riffsmith-distorted.json",
+      "namIn": 0.46,
+      "makeupDb": 0.5,
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -48,
+          "closeDb": -56,
+          "attackMs": 0.5,
+          "holdMs": 35,
+          "releaseMs": 95,
+          "hpfHz": 130
+        },
+        "comp": {
+          "on": true,
+          "threshDb": -17,
+          "ratio": 2.8,
+          "attackMs": 12,
+          "releaseMs": 95,
+          "mix": 0.55,
+          "makeupDb": 2.0
+        },
+        "drive": {
+          "on": true,
+          "hpfHz": 200,
+          "midHz": 950,
+          "midDb": 3.6,
+          "gain": 2.0,
+          "toneHz": 4100,
+          "asym": 0.12,
+          "mix": 0.82
+        },
+        "mod": {
+          "on": false,
+          "kind": "phaser",
+          "depth": 0.0,
+          "rateHz": 0.4,
+          "res": 1.2
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "greenback",
+          "hpfHz": 85,
+          "lpfHz": 6300,
+          "thumpDb": 1.8,
+          "thumpHz": 108,
+          "presenceDb": 2.0,
+          "sag": 0.24,
+          "xfmrDrive": 1.35
+        },
+        "eq9": [
+          -0.8,
+          0.4,
+          -0.6,
+          1.8,
+          3.0,
+          1.8,
+          0.4,
+          -0.8,
+          -1.8
+        ],
+        "chorus": {
+          "on": false,
+          "rateHz": 0.42,
+          "depthMs": 2.0,
+          "mix": 0.0,
+          "doublerMs": 0.0
+        },
+        "delay": {
+          "on": true,
+          "subdiv": "8d",
+          "feedback": 0.24,
+          "lpfHz": 3000,
+          "hpfHz": 260,
+          "duck": 0.72,
+          "mix": 0.16
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 16,
+          "decay": 0.46,
+          "dampHz": 4800,
+          "mix": 0.16
+        }
+      },
+      "eq9": [
+        -1.5,
+        -1.0,
+        0.0,
+        1.5,
+        3.0,
+        3.5,
+        2.0,
+        0.5,
+        -1.5
+      ],
+      "bank": "Modern Rock & Fusion",
+      "era": "1980s\u2013Modern",
+      "tags": [
+        "fusion",
+        "dumble",
+        "smooth",
+        "midrange",
+        "touch-sensitive"
+      ]
+    },
+    "pop_punk_mid_bite": {
+      "name": "2000s Pop-Punk / Alt-Rock Bite",
+      "family": "punk",
+      "voice": "crunch",
+      "namModel": "riffsmith-distorted.json",
+      "namIn": 0.88,
+      "makeupDb": -0.4,
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -48,
+          "closeDb": -56,
+          "attackMs": 0.3,
+          "holdMs": 20,
+          "releaseMs": 55,
+          "hpfHz": 140
+        },
+        "comp": {
+          "on": false,
+          "threshDb": -16,
+          "ratio": 2.5,
+          "attackMs": 10,
+          "releaseMs": 90,
+          "mix": 0.0,
+          "makeupDb": 0.0
+        },
+        "drive": {
+          "on": true,
+          "hpfHz": 270,
+          "midHz": 820,
+          "midDb": 3.8,
+          "gain": 1.9,
+          "toneHz": 4600,
+          "asym": 0.18,
+          "mix": 0.85
+        },
+        "mod": {
+          "on": false,
+          "kind": "phaser",
+          "depth": 0.25,
+          "rateHz": 0.35,
+          "res": 1.2
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "v30",
+          "hpfHz": 92,
+          "lpfHz": 6900,
+          "thumpDb": 2.0,
+          "thumpHz": 102,
+          "presenceDb": 2.6,
+          "sag": 0.16
+        },
+        "eq9": [
+          -1.2,
+          0.8,
+          -2.0,
+          0.4,
+          2.2,
+          2.8,
+          0.6,
+          -0.4,
+          -2.4
+        ],
+        "chorus": {
+          "on": true,
+          "rateHz": 0.2,
+          "depthMs": 0.8,
+          "mix": 0.12,
+          "doublerMs": 11.0
+        },
+        "delay": {
+          "on": false,
+          "subdiv": "4",
+          "feedback": 0.2,
+          "lpfHz": 2800,
+          "hpfHz": 240,
+          "duck": 0.6,
+          "mix": 0.1
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 6,
+          "decay": 0.22,
+          "dampHz": 4200,
+          "mix": 0.06
+        }
+      },
+      "bank": "Modern Rock & Fusion",
+      "era": "2000s",
+      "tags": [
+        "punk",
+        "pop-punk",
+        "alt-rock",
+        "punchy",
+        "tight"
+      ]
+    },
+    "djent_8string": {
+      "name": "8-String Djent / Thall Precision",
+      "family": "metal",
+      "voice": "heavy",
+      "namModel": "riffsmith-distorted.json",
+      "namIn": 1.48,
+      "makeupDb": -1.2,
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -40,
+          "closeDb": -48,
+          "attackMs": 0.2,
+          "holdMs": 12,
+          "releaseMs": 36,
+          "hpfHz": 180
+        },
+        "comp": {
+          "on": false,
+          "threshDb": -14,
+          "ratio": 3.0,
+          "attackMs": 5,
+          "releaseMs": 60,
+          "mix": 0.0,
+          "makeupDb": 0.0
+        },
+        "drive": {
+          "on": true,
+          "hpfHz": 380,
+          "midHz": 800,
+          "midDb": 5.2,
+          "gain": 1.55,
+          "toneHz": 5200,
+          "asym": 0.16,
+          "mix": 0.95
+        },
+        "mod": {
+          "on": false,
+          "kind": "phaser",
+          "depth": 0.0,
+          "rateHz": 0.5,
+          "res": 1.0
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "v30",
+          "hpfHz": 100,
+          "lpfHz": 7200,
+          "thumpDb": 2.6,
+          "thumpHz": 92,
+          "presenceDb": 3.0,
+          "sag": 0.08
+        },
+        "eq9": [
+          -2.5,
+          1.2,
+          -3.4,
+          -2.2,
+          2.4,
+          3.0,
+          -1.5,
+          1.2,
+          -3.2
+        ],
+        "chorus": {
+          "on": true,
+          "rateHz": 0.2,
+          "depthMs": 0.8,
+          "mix": 0.14,
+          "doublerMs": 14.0
+        },
+        "delay": {
+          "on": false,
+          "subdiv": "8d",
+          "feedback": 0.18,
+          "lpfHz": 2400,
+          "hpfHz": 300,
+          "duck": 0.75,
+          "mix": 0.08
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 6,
+          "decay": 0.2,
+          "dampHz": 3600,
+          "mix": 0.05
+        }
+      },
+      "bank": "Extreme & Extended-Range Metal",
+      "era": "2015\u2013Modern",
+      "tags": [
+        "djent",
+        "8-string",
+        "extended-range",
+        "thall",
+        "razor-tight"
+      ]
+    },
+    "thrash_80s_scoop": {
+      "name": "1980s Bay Area Thrash Scoop",
+      "family": "metal",
+      "voice": "heavy",
+      "namModel": "riffsmith-distorted.json",
+      "namIn": 1.28,
+      "makeupDb": -0.8,
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -44,
+          "closeDb": -52,
+          "attackMs": 0.25,
+          "holdMs": 15,
+          "releaseMs": 42,
+          "hpfHz": 140
+        },
+        "comp": {
+          "on": false,
+          "threshDb": -14,
+          "ratio": 3.0,
+          "attackMs": 5,
+          "releaseMs": 60,
+          "mix": 0.0,
+          "makeupDb": 0.0
+        },
+        "drive": {
+          "on": true,
+          "hpfHz": 260,
+          "midHz": 700,
+          "midDb": 3.4,
+          "gain": 1.8,
+          "toneHz": 4900,
+          "asym": 0.22,
+          "mix": 0.85
+        },
+        "mod": {
+          "on": false,
+          "kind": "phaser",
+          "depth": 0.0,
+          "rateHz": 0.5,
+          "res": 1.0
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "v30",
+          "hpfHz": 88,
+          "lpfHz": 7000,
+          "thumpDb": 3.2,
+          "thumpHz": 96,
+          "presenceDb": 2.8,
+          "sag": 0.14
+        },
+        "eq9": [
+          0.0,
+          2.8,
+          -1.8,
+          -4.2,
+          -3.0,
+          1.8,
+          2.6,
+          1.5,
+          -2.2
+        ],
+        "chorus": {
+          "on": true,
+          "rateHz": 0.22,
+          "depthMs": 0.9,
+          "mix": 0.12,
+          "doublerMs": 12.0
+        },
+        "delay": {
+          "on": false,
+          "subdiv": "8d",
+          "feedback": 0.18,
+          "lpfHz": 2400,
+          "hpfHz": 300,
+          "duck": 0.75,
+          "mix": 0.08
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 8,
+          "decay": 0.24,
+          "dampHz": 4000,
+          "mix": 0.06
+        }
+      },
+      "bank": "Extreme & Extended-Range Metal",
+      "era": "1980s",
+      "tags": [
+        "thrash",
+        "80s",
+        "scooped",
+        "mesa",
+        "fast"
+      ]
+    },
+    "swedish_chainsaw_hm2": {
+      "name": "Stockholm Chainsaw Death Metal",
+      "family": "metal",
+      "voice": "heavy",
+      "namModel": "riffsmith-distorted.json",
+      "namIn": 1.55,
+      "makeupDb": -1.4,
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -42,
+          "closeDb": -50,
+          "attackMs": 0.25,
+          "holdMs": 16,
+          "releaseMs": 44,
+          "hpfHz": 140
+        },
+        "comp": {
+          "on": false,
+          "threshDb": -14,
+          "ratio": 3.0,
+          "attackMs": 5,
+          "releaseMs": 60,
+          "mix": 0.0,
+          "makeupDb": 0.0
+        },
+        "drive": {
+          "on": true,
+          "hpfHz": 240,
+          "midHz": 1150,
+          "midDb": 5.8,
+          "gain": 3.2,
+          "toneHz": 5400,
+          "asym": 0.34,
+          "mix": 1.0
+        },
+        "mod": {
+          "on": false,
+          "kind": "phaser",
+          "depth": 0.0,
+          "rateHz": 0.5,
+          "res": 1.0
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "v30",
+          "hpfHz": 88,
+          "lpfHz": 7400,
+          "thumpDb": 3.4,
+          "thumpHz": 94,
+          "presenceDb": 3.0,
+          "sag": 0.12
+        },
+        "eq9": [
+          -1.0,
+          2.5,
+          -2.2,
+          0.5,
+          4.2,
+          1.5,
+          3.8,
+          1.0,
+          -2.5
+        ],
+        "chorus": {
+          "on": true,
+          "rateHz": 0.25,
+          "depthMs": 1.0,
+          "mix": 0.14,
+          "doublerMs": 13.0
+        },
+        "delay": {
+          "on": false,
+          "subdiv": "8d",
+          "feedback": 0.18,
+          "lpfHz": 2400,
+          "hpfHz": 300,
+          "duck": 0.75,
+          "mix": 0.08
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 6,
+          "decay": 0.22,
+          "dampHz": 3600,
+          "mix": 0.05
+        }
+      },
+      "bank": "Extreme & Extended-Range Metal",
+      "era": "1990s",
+      "tags": [
+        "death-metal",
+        "hm2",
+        "chainsaw",
+        "swedish",
+        "extreme"
+      ]
+    },
+    "sludge_doom_monolith": {
+      "name": "Stoner / Doom Monolith",
+      "family": "doom",
+      "voice": "heavy",
+      "namModel": "riffsmith-distorted.json",
+      "namIn": 1.15,
+      "makeupDb": -0.8,
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -52,
+          "closeDb": -60,
+          "attackMs": 0.5,
+          "holdMs": 30,
+          "releaseMs": 110,
+          "hpfHz": 90
+        },
+        "comp": {
+          "on": false,
+          "threshDb": -14,
+          "ratio": 3.0,
+          "attackMs": 5,
+          "releaseMs": 60,
+          "mix": 0.0,
+          "makeupDb": 0.0
+        },
+        "drive": {
+          "on": true,
+          "hpfHz": 115,
+          "midHz": 520,
+          "midDb": 4.0,
+          "gain": 3.6,
+          "toneHz": 3200,
+          "asym": 0.36,
+          "mix": 0.95
+        },
+        "mod": {
+          "on": false,
+          "kind": "phaser",
+          "depth": 0.0,
+          "rateHz": 0.5,
+          "res": 1.0
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "greenback",
+          "hpfHz": 62,
+          "lpfHz": 5400,
+          "thumpDb": 4.2,
+          "thumpHz": 82,
+          "presenceDb": 1.2,
+          "sag": 0.32
+        },
+        "eq9": [
+          2.2,
+          3.0,
+          1.4,
+          1.2,
+          0.6,
+          -0.8,
+          -1.6,
+          -2.4,
+          -3.5
+        ],
+        "chorus": {
+          "on": true,
+          "rateHz": 0.18,
+          "depthMs": 1.4,
+          "mix": 0.16,
+          "doublerMs": 16.0
+        },
+        "delay": {
+          "on": false,
+          "subdiv": "8d",
+          "feedback": 0.18,
+          "lpfHz": 2400,
+          "hpfHz": 300,
+          "duck": 0.75,
+          "mix": 0.08
+        },
+        "reverb": {
+          "on": true,
+          "preDelayMs": 22,
+          "decay": 0.62,
+          "dampHz": 3200,
+          "mix": 0.18
+        }
+      },
+      "bank": "Extreme & Extended-Range Metal",
+      "era": "1970s\u2013Modern",
+      "tags": [
+        "doom",
+        "stoner",
+        "sludge",
+        "fuzz",
+        "heavy-lows",
+        "sag"
+      ]
+    },
+    "motown_flatwound_p": {
+      "name": "Motown Flatwound P-Bass",
+      "family": "motown",
+      "voice": "bass",
+      "namModel": null,
+      "namIn": 0.34,
+      "makeupDb": 0.8,
+      "parallax": {
+        "on": true,
+        "lowCrossHz": 180,
+        "highCrossHz": 1400,
+        "subCompThreshDb": -16,
+        "subCompRatio": 4.0,
+        "subGain": 1.12,
+        "midDrive": 1.85,
+        "midGain": 1.0,
+        "highDrive": 1.4,
+        "highGain": 0.55
+      },
+      "pre": {
+        "gate": {
+          "on": false,
+          "openDb": -58,
+          "closeDb": -66,
+          "attackMs": 0.8,
+          "holdMs": 30,
+          "releaseMs": 90,
+          "hpfHz": 32
+        },
+        "comp": {
+          "on": true,
+          "threshDb": -16,
+          "ratio": 3.0,
+          "attackMs": 14,
+          "releaseMs": 100,
+          "mix": 0.4,
+          "makeupDb": 1.5
+        },
+        "drive": {
+          "on": false,
+          "hpfHz": 160,
+          "midHz": 600,
+          "midDb": 0,
+          "gain": 1.0,
+          "toneHz": 3200,
+          "asym": 0.15,
+          "mix": 0.0
+        },
+        "mod": {
+          "on": false,
+          "kind": "autowah",
+          "depth": 0.0,
+          "rateHz": 0.4,
+          "res": 1.2
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "svt",
+          "hpfHz": 42,
+          "lpfHz": 2600,
+          "thumpDb": 3.4,
+          "thumpHz": 92,
+          "presenceDb": -1.2,
+          "sag": 0.22
+        },
+        "eq9": [
+          1.8,
+          3.2,
+          1.6,
+          0.4,
+          -1.8,
+          -3.2,
+          -4.0,
+          -4.5,
+          -5.0
+        ],
+        "chorus": {
+          "on": false,
+          "rateHz": 0.35,
+          "depthMs": 1.0,
+          "mix": 0.0,
+          "doublerMs": 0.0
+        },
+        "delay": {
+          "on": false,
+          "subdiv": "4",
+          "feedback": 0.0,
+          "lpfHz": 2000,
+          "hpfHz": 300,
+          "duck": 0.5,
+          "mix": 0.0
+        },
+        "reverb": {
+          "on": false,
+          "preDelayMs": 10,
+          "decay": 0.2,
+          "dampHz": 2800,
+          "mix": 0.0
+        }
+      },
+      "bank": "Bass Rigs",
+      "era": "1960s\u20131970s",
+      "tags": [
+        "bass",
+        "motown",
+        "soul",
+        "flatwound",
+        "warm"
+      ]
+    },
+    "prog_rick_clang": {
+      "name": "70s Prog Rickenbacker Clang",
+      "family": "prog",
+      "voice": "bass",
+      "namModel": null,
+      "namIn": 0.62,
+      "makeupDb": 0.2,
+      "parallax": {
+        "on": true,
+        "lowCrossHz": 200,
+        "highCrossHz": 1800,
+        "subCompThreshDb": -18,
+        "subCompRatio": 6.0,
+        "subGain": 1.18,
+        "midDrive": 2.8,
+        "midGain": 0.92,
+        "highDrive": 3.4,
+        "highGain": 0.78
+      },
+      "pre": {
+        "gate": {
+          "on": true,
+          "openDb": -54,
+          "closeDb": -62,
+          "attackMs": 0.5,
+          "holdMs": 25,
+          "releaseMs": 70,
+          "hpfHz": 35
+        },
+        "comp": {
+          "on": false,
+          "threshDb": -18,
+          "ratio": 4.0,
+          "attackMs": 8,
+          "releaseMs": 80,
+          "mix": 0.0,
+          "makeupDb": 0.0
+        },
+        "drive": {
+          "on": false,
+          "hpfHz": 180,
+          "midHz": 720,
+          "midDb": 0,
+          "gain": 1.0,
+          "toneHz": 4000,
+          "asym": 0.2,
+          "mix": 0.0
+        },
+        "mod": {
+          "on": false,
+          "kind": "autowah",
+          "depth": 0.0,
+          "rateHz": 0.5,
+          "res": 1.5
+        }
+      },
+      "post": {
+        "cab": {
+          "voicing": "svt",
+          "hpfHz": 45,
+          "lpfHz": 5200,
+          "thumpDb": 2.2,
+          "thumpHz": 95,
+          "presenceDb": 2.8,
+          "sag": 0.16
+        },
+        "eq9": [
+          1.2,
+          1.6,
+          -1.8,
+          1.0,
+          2.6,
+          3.2,
+          1.8,
+          0.0,
+          -2.2
+        ],
+        "chorus": {
+          "on": false,
+          "rateHz": 0.4,
+          "depthMs": 1.2,
+          "mix": 0.0,
+          "doublerMs": 0.0
+        },
+        "delay": {
+          "on": false,
+          "subdiv": "8d",
+          "feedback": 0.0,
+          "lpfHz": 2000,
+          "hpfHz": 300,
+          "duck": 0.5,
+          "mix": 0.0
+        },
+        "reverb": {
+          "on": false,
+          "preDelayMs": 10,
+          "decay": 0.2,
+          "dampHz": 3000,
+          "mix": 0.0
+        }
+      },
+      "bank": "Bass Rigs",
+      "era": "1970s",
+      "tags": [
+        "bass",
+        "prog",
+        "rickenbacker",
+        "squire",
+        "geddy",
+        "clank"
+      ]
+    }
+  },
+  "banks": [
+    "Clean & Sparkle",
+    "Blues & Classic Rock",
+    "70s Prog & Shoegaze",
+    "Modern Rock & Fusion",
+    "Extreme & Extended-Range Metal",
+    "Bass Rigs"
+  ],
+  "schema": [
+    {
+      "group": "Pre Gate",
+      "controls": [
+        {
+          "path": "pre.gate.on",
+          "label": "Gate On",
+          "type": "bool"
+        },
+        {
+          "path": "pre.gate.openDb",
+          "label": "Threshold",
+          "type": "range",
+          "min": -70,
+          "max": -20,
+          "step": 1,
+          "unit": "dB"
+        },
+        {
+          "path": "pre.gate.releaseMs",
+          "label": "Release",
+          "type": "range",
+          "min": 15,
+          "max": 200,
+          "step": 1,
+          "unit": "ms"
+        },
+        {
+          "path": "pre.gate.hpfHz",
+          "label": "Sidechain",
+          "type": "range",
+          "min": 60,
+          "max": 300,
+          "step": 5,
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "group": "Pre Comp",
+      "controls": [
+        {
+          "path": "pre.comp.on",
+          "label": "Comp On",
+          "type": "bool"
+        },
+        {
+          "path": "pre.comp.threshDb",
+          "label": "Threshold",
+          "type": "range",
+          "min": -36,
+          "max": -4,
+          "step": 1,
+          "unit": "dB"
+        },
+        {
+          "path": "pre.comp.ratio",
+          "label": "Ratio",
+          "type": "range",
+          "min": 1.2,
+          "max": 8.0,
+          "step": 0.1,
+          "unit": ":1"
+        },
+        {
+          "path": "pre.comp.mix",
+          "label": "Blend",
+          "type": "range",
+          "min": 0,
+          "max": 1,
+          "step": 0.02,
+          "unit": "%"
+        }
+      ]
+    },
+    {
+      "group": "Pre Drive / Boost",
+      "controls": [
+        {
+          "path": "pre.drive.on",
+          "label": "Boost On",
+          "type": "bool"
+        },
+        {
+          "path": "pre.drive.gain",
+          "label": "Drive",
+          "type": "range",
+          "min": 0.5,
+          "max": 5.0,
+          "step": 0.05,
+          "unit": "x"
+        },
+        {
+          "path": "pre.drive.hpfHz",
+          "label": "Tight HPF",
+          "type": "range",
+          "min": 80,
+          "max": 450,
+          "step": 5,
+          "unit": "Hz"
+        },
+        {
+          "path": "pre.drive.midHz",
+          "label": "Mid Freq",
+          "type": "range",
+          "min": 400,
+          "max": 1600,
+          "step": 10,
+          "unit": "Hz"
+        },
+        {
+          "path": "pre.drive.midDb",
+          "label": "Mid Boost",
+          "type": "range",
+          "min": 0,
+          "max": 7.0,
+          "step": 0.1,
+          "unit": "dB"
+        },
+        {
+          "path": "pre.drive.asym",
+          "label": "Asymmetry",
+          "type": "range",
+          "min": 0,
+          "max": 0.5,
+          "step": 0.02,
+          "unit": ""
+        },
+        {
+          "path": "pre.drive.toneHz",
+          "label": "Tone LPF",
+          "type": "range",
+          "min": 1800,
+          "max": 7000,
+          "step": 50,
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "group": "Pre Mod (Phaser)",
+      "controls": [
+        {
+          "path": "pre.mod.on",
+          "label": "Phaser On",
+          "type": "bool"
+        },
+        {
+          "path": "pre.mod.rateHz",
+          "label": "Rate",
+          "type": "range",
+          "min": 0.08,
+          "max": 4.0,
+          "step": 0.02,
+          "unit": "Hz"
+        },
+        {
+          "path": "pre.mod.depth",
+          "label": "Depth",
+          "type": "range",
+          "min": 0,
+          "max": 1,
+          "step": 0.02,
+          "unit": ""
+        },
+        {
+          "path": "pre.mod.res",
+          "label": "Feedback",
+          "type": "range",
+          "min": 0.5,
+          "max": 3.5,
+          "step": 0.1,
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "group": "Amp & Cab",
+      "controls": [
+        {
+          "path": "namIn",
+          "label": "Amp Gain",
+          "type": "range",
+          "min": 0.1,
+          "max": 2.0,
+          "step": 0.02,
+          "unit": "x"
+        },
+        {
+          "path": "post.cab.voicing",
+          "label": "Cabinet",
+          "type": "select",
+          "options": [
+            "jensen",
+            "greenback",
+            "v30",
+            "svt"
+          ]
+        },
+        {
+          "path": "post.cab.sag",
+          "label": "Tube Sag",
+          "type": "range",
+          "min": 0,
+          "max": 0.45,
+          "step": 0.01,
+          "unit": ""
+        },
+        {
+          "path": "post.cab.thumpDb",
+          "label": "Cab Thump",
+          "type": "range",
+          "min": 0,
+          "max": 5.0,
+          "step": 0.1,
+          "unit": "dB"
+        },
+        {
+          "path": "post.cab.presenceDb",
+          "label": "Presence",
+          "type": "range",
+          "min": -3,
+          "max": 5.0,
+          "step": 0.1,
+          "unit": "dB"
+        },
+        {
+          "path": "post.cab.lpfHz",
+          "label": "Cab Cut",
+          "type": "range",
+          "min": 2400,
+          "max": 9000,
+          "step": 100,
+          "unit": "Hz"
+        },
+        {
+          "path": "makeupDb",
+          "label": "Output",
+          "type": "range",
+          "min": -6,
+          "max": 6,
+          "step": 0.2,
+          "unit": "dB"
+        }
+      ]
+    },
+    {
+      "group": "9-Band Graphic EQ",
+      "controls": [
+        {
+          "path": "post.eq9.0",
+          "label": "63Hz",
+          "type": "range",
+          "min": -6,
+          "max": 6,
+          "step": 0.2,
+          "unit": "dB"
+        },
+        {
+          "path": "post.eq9.1",
+          "label": "125Hz",
+          "type": "range",
+          "min": -6,
+          "max": 6,
+          "step": 0.2,
+          "unit": "dB"
+        },
+        {
+          "path": "post.eq9.2",
+          "label": "250Hz",
+          "type": "range",
+          "min": -6,
+          "max": 6,
+          "step": 0.2,
+          "unit": "dB"
+        },
+        {
+          "path": "post.eq9.3",
+          "label": "500Hz",
+          "type": "range",
+          "min": -6,
+          "max": 6,
+          "step": 0.2,
+          "unit": "dB"
+        },
+        {
+          "path": "post.eq9.4",
+          "label": "1kHz",
+          "type": "range",
+          "min": -6,
+          "max": 6,
+          "step": 0.2,
+          "unit": "dB"
+        },
+        {
+          "path": "post.eq9.5",
+          "label": "2kHz",
+          "type": "range",
+          "min": -6,
+          "max": 6,
+          "step": 0.2,
+          "unit": "dB"
+        },
+        {
+          "path": "post.eq9.6",
+          "label": "4kHz",
+          "type": "range",
+          "min": -6,
+          "max": 6,
+          "step": 0.2,
+          "unit": "dB"
+        },
+        {
+          "path": "post.eq9.7",
+          "label": "8kHz",
+          "type": "range",
+          "min": -6,
+          "max": 6,
+          "step": 0.2,
+          "unit": "dB"
+        },
+        {
+          "path": "post.eq9.8",
+          "label": "12kHz",
+          "type": "range",
+          "min": -6,
+          "max": 6,
+          "step": 0.2,
+          "unit": "dB"
+        }
+      ]
+    },
+    {
+      "group": "Post Chorus & Doubler",
+      "controls": [
+        {
+          "path": "post.chorus.on",
+          "label": "Chorus On",
+          "type": "bool"
+        },
+        {
+          "path": "post.chorus.rateHz",
+          "label": "Rate",
+          "type": "range",
+          "min": 0.1,
+          "max": 3.0,
+          "step": 0.05,
+          "unit": "Hz"
+        },
+        {
+          "path": "post.chorus.depthMs",
+          "label": "Depth",
+          "type": "range",
+          "min": 0.2,
+          "max": 5.0,
+          "step": 0.1,
+          "unit": "ms"
+        },
+        {
+          "path": "post.chorus.doublerMs",
+          "label": "Doubler",
+          "type": "range",
+          "min": 0,
+          "max": 25,
+          "step": 0.5,
+          "unit": "ms"
+        },
+        {
+          "path": "post.chorus.mix",
+          "label": "Mix",
+          "type": "range",
+          "min": 0,
+          "max": 0.6,
+          "step": 0.02,
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "group": "Post Delay",
+      "controls": [
+        {
+          "path": "post.delay.on",
+          "label": "Delay On",
+          "type": "bool"
+        },
+        {
+          "path": "post.delay.subdiv",
+          "label": "Time",
+          "type": "select",
+          "options": [
+            "16",
+            "8",
+            "8d",
+            "4",
+            "2"
+          ]
+        },
+        {
+          "path": "post.delay.feedback",
+          "label": "Feedback",
+          "type": "range",
+          "min": 0,
+          "max": 0.78,
+          "step": 0.02,
+          "unit": ""
+        },
+        {
+          "path": "post.delay.lpfHz",
+          "label": "Tape Warmth",
+          "type": "range",
+          "min": 1400,
+          "max": 6500,
+          "step": 100,
+          "unit": "Hz"
+        },
+        {
+          "path": "post.delay.duck",
+          "label": "Ducking",
+          "type": "range",
+          "min": 0,
+          "max": 0.9,
+          "step": 0.05,
+          "unit": ""
+        },
+        {
+          "path": "post.delay.mix",
+          "label": "Mix",
+          "type": "range",
+          "min": 0,
+          "max": 0.55,
+          "step": 0.02,
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "group": "Post FDN Reverb",
+      "controls": [
+        {
+          "path": "post.reverb.on",
+          "label": "Reverb On",
+          "type": "bool"
+        },
+        {
+          "path": "post.reverb.decay",
+          "label": "Decay",
+          "type": "range",
+          "min": 0.1,
+          "max": 0.92,
+          "step": 0.02,
+          "unit": ""
+        },
+        {
+          "path": "post.reverb.preDelayMs",
+          "label": "Pre-Delay",
+          "type": "range",
+          "min": 0,
+          "max": 80,
+          "step": 2,
+          "unit": "ms"
+        },
+        {
+          "path": "post.reverb.dampHz",
+          "label": "Damping",
+          "type": "range",
+          "min": 1800,
+          "max": 8000,
+          "step": 100,
+          "unit": "Hz"
+        },
+        {
+          "path": "post.reverb.mix",
+          "label": "Mix",
+          "type": "range",
+          "min": 0,
+          "max": 0.65,
+          "step": 0.02,
+          "unit": ""
+        }
+      ]
+    }
+  ]
+}

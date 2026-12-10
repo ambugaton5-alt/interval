@@ -3,7 +3,7 @@
     cp dev/tools/band_lib.mjs.txt /tmp/band_lib.mjs && node /tmp/band_lib.mjs dev/src/page/blocks/09-iv-band.js lib.json
     python3 -I dev/tools/chordonomicon.py.txt <chordonomicon_v2.csv> lib.json dev/src/band/use.json [loops.json]
 
-Chordonomicon (Kantarelis, Thomas, Lyberatos, Dervakos, Stamou, 2024; MIT; huggingface.co/datasets/ailsntua/Chordonomicon,
+Chordonomicon (Kantarelis, Thomas, Lyberatos, Dervakos, Stamou, 2024; CC BY-NC 4.0; huggingface.co/datasets/ailsntua/Chordonomicon,
 fetched through the relay repo) is the chord sheets of about 680,000 songs with a genre for half of them. Nothing of any
 song is kept: this counts, and writes numbers.
 
@@ -120,7 +120,7 @@ with open(CSV, newline='', encoding='utf-8') as f:
                     seen.add(canon(a))
         for c in seen: loops[c][g] += 1; loops[c]['all'] += 1
 use = {p['id']: [round(1000 * hits[p['id']].get(g, 0) / N[g]) for g in GENRES] for p in lib}
-json.dump({'source': 'Chordonomicon v2 (Kantarelis et al. 2024, MIT): songs per thousand of each genre that play the progression. Built by dev/tools/chordonomicon.py.txt.',
+json.dump({'source': 'Chordonomicon v2 (Kantarelis et al. 2024, CC BY-NC 4.0): songs per thousand of each genre that play the progression. Built by dev/tools/chordonomicon.py.txt.',
            'genres': GENRES, 'groups': GROUPS, 'styles': STYLES, 'songs': {g: N[g] for g in GENRES}, 'use': use,
            'clear': sorted(k for k, v in info.items() if v and v['L'] >= 3)}, open(OUT, 'w'), separators=(',', ':'))
 if LOOPS:

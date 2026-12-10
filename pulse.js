@@ -33,7 +33,7 @@ const THIN_WORDS = {
 };
 const STRENGTH = [1, 0.5, 0, -1]; // accent, medium, plain, silent
 
-const S = { countEls: [], dlg: null, ui: null, playing: false, raf: 0, pass: 0, trainer: null, taps: [], lastBar: -1, hand: null };
+const S = { countEls: [], dlg: null, ui: null, playing: false, raf: 0, pass: 0, trainer: null, trainerKey: '', gen: 0, taps: [], lastBar: -1, hand: null };
 const P = () => R.pulse;
 const meter = () => G.meterOf(P().meter);
 const groups = () => P().groups && P().groups.reduce((a, b) => a + b, 0) === meter().beats ? P().groups : G.groupsOf(meter());
@@ -56,20 +56,34 @@ function setTempo(bpm, from) {
 async function play() {
   const B = window.IntervalBand; if (!B || !B.playPlan) return;
   try { B.unlock(); } catch (e) {}
-  S.pass = 0; S.lastBar = -1;
-  const tr = P().trainer;
-  S.trainer = tr && tr.on ? G.trainer({ from: P().bpm, to: tr.to || P().bpm + 40, step: tr.step || 4, every: tr.every || 4 }) : null;
+  const gen = ++S.gen;
+  S.pass = 0; S.lastBar = -1; S.trainer = null; S.trainerKey = '';
+  const syncTrainer = () => {
+    const tr = P().trainer;
+    if (!tr || !tr.on) { S.trainer = null; S.trainerKey = ''; return null; }
+    const key = `${tr.to || ''}:${tr.step || 4}:${tr.every || 4}`;
+    if (!S.trainer || S.trainerKey !== key) {
+      S.trainer = G.trainer({ from: P().bpm, to: tr.to || P().bpm + 40, step: tr.step || 4, every: tr.every || 4 });
+      S.trainerKey = key;
+    }
+    return S.trainer;
+  };
+  syncTrainer();
   const planFn = (pass) => {
-    const bpm = S.trainer && pass > 0 ? S.trainer.bar(true) : P().bpm;
-    if (S.trainer && bpm !== P().bpm) { R.setPulse({ bpm }); queueMicrotask(() => { paintDial(); paintTempo(); }); }
+    // QC:A2: read trainer state live on every pass so toggling it mid-loop takes effect
+    const activeTr = syncTrainer();
+    const bpm = activeTr && pass > 0 ? activeTr.bar(true) : P().bpm;
+    if (activeTr && bpm !== P().bpm) { R.setPulse({ bpm }); queueMicrotask(() => { paintDial(); paintTempo(); }); }
     return G.metronomePlan(doc(), { bpm, pass, countIn: 1, thin: P().thin, voice: P().voice });
   };
   S.playing = true; paintGo(); S.clk = null;
   loop(); // pulse fix: the display runs from the press, not from whenever the audio's start resolves
-  try { await B.playPlan(planFn, { clickVol: P().vol, tempo: P().bpm }); } catch (e) { S.playing = false; paintGo(); return; }
-  const unsub = B.transport.on(() => { if (!B.transport.playing || !(B.transport.opts && B.transport.opts.plan)) { S.playing = false; paintGo(); unsub(); } });
+  try { await B.playPlan(planFn, { clickVol: P().vol, tempo: P().bpm }); } catch (e) { if (gen === S.gen) { S.playing = false; paintGo(); } return; }
+  // QC:A1: if Stop (or a newer Play) fired while playPlan was awaiting, cancel immediately
+  if (gen !== S.gen) { try { B.stop(); } catch (e) {} return; }
+  const unsub = B.transport.on(() => { if (!B.transport.playing || !(B.transport.opts && B.transport.opts.plan)) { if (gen === S.gen) { S.playing = false; paintGo(); } unsub(); } });
 }
-function stop() { try { window.IntervalBand.stop(); } catch (e) {} S.playing = false; paintGo(); }
+function stop() { S.gen++; try { window.IntervalBand.stop(); } catch (e) {} S.playing = false; paintGo(); }
 
 // ── the bead: read from the shared clock (frames leaving the speaker), never from a timer ──
 function loop() {

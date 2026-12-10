@@ -168,8 +168,20 @@
         },
         maxPicks: targets.length,
         check(st) {
-          const got = st.picked.filter((p, i) => T.midiAt(m.tun, p.s, p.f) === targets[i]).length;
-          return { got, of: targets.length, ok: got === targets.length, text: got === targets.length ? 'Both octaves found, on different strings.' : `${got} of ${targets.length}. An octave is twelve semitones: check the register, not just the letter.` };
+          const seen = new Set([start.s]);
+          let got = 0, sameStr = false;
+          st.picked.forEach((p, i) => {
+            if (T.midiAt(m.tun, p.s, p.f) === targets[i]) {
+              if (seen.has(p.s)) sameStr = true;
+              else { seen.add(p.s); got++; }
+            }
+          });
+          const ok = got === targets.length && targets.length > 0;
+          const okText = targets.length === 1 ? 'Octave found on a different string.' : 'Both octaves found, on different strings.';
+          const failText = sameStr
+            ? `${got} of ${targets.length}. Find each octave on a different string, not twelve frets up the same one.`
+            : `${got} of ${targets.length}. An octave is twelve semitones: check the register, not just the letter.`;
+          return { got, of: targets.length, ok, text: ok ? okText : failText };
         },
       };
     },
@@ -297,15 +309,17 @@
       const startDeg = vary % 2 ? m.key.degrees[Math.min(2, m.key.degrees.length - 1)] : m.key.degrees[0];
       const inB = m.nb.notes.filter((n) => n.pc === target.pc && !m.fg.notes.some((a) => a.s === n.s && a.f === n.f));
       const tonicsA = m.fg.notes.filter((n) => n.degIndex === 0);
+      const startsA = m.fg.notes.filter((n) => n.pc === startDeg.pc);
+      const inHome = (n) => !!n && m.fg.notes.some((a) => a.s === n.s && a.f === n.f);
       return {
-        prompt: `Start on a ${startDeg.label} in the home fingering, travel to a ${target.label} (${T.spName(target.sp)}) that lives only in the neighbour, then come back by different notes and end on a root. Tap your path, then check.`,
+        prompt: `Start on degree ${startDeg.label} in the home fingering. Reach the named target ${target.label} (${T.spName(target.sp)}) in the neighbour, come back by at least one position you didn’t use on the way out, and finish on a root in the home fingering.`,
         response: 'tapseq', conditions: { target: target.label, start: startDeg.label }, view: LN.viewOf(m.fg.notes.concat(m.nb.notes), 1, m),
         scene(mm, st) {
           const sc = empty();
           sc.regions.push({ id: 'A', from: m.fg.frame.from, to: m.fg.frame.to, tone: 'sel' }, { id: 'B', from: m.nb.frame.from, to: m.nb.frame.to, tone: 'nb' });
           if (support === 0) { m.fg.notes.forEach((n) => sc.notes.push(tok(m, n, { kind: n.degIndex === 0 ? 'tonic' : 'ghost' }))); m.nb.notes.forEach((n) => { if (!has(sc.notes, n)) sc.notes.push(tok(m, n, { kind: n.pc === target.pc ? 'target' : 'ghost' })); }); }
-          else if (support === 1) { tonicsA.forEach((n) => sc.notes.push(tok(m, n))); inB.forEach((n) => sc.notes.push(tok(m, n, { kind: 'target' }))); }
-          else if (support === 2) tonicsA.slice(0, 1).forEach((n) => sc.notes.push(tok(m, n)));
+          else if (support === 1) { startsA.forEach((n) => sc.notes.push(tok(m, n))); inB.forEach((n) => sc.notes.push(tok(m, n, { kind: 'target' }))); }
+          else if (support === 2) startsA.slice(0, 1).forEach((n) => sc.notes.push(tok(m, n)));
           st.picked.forEach((p) => { const i = sc.notes.findIndex((x) => x.s === p.s && x.f === p.f); const t = tok(m, note(m, p), { ring: 'picked' }); if (i >= 0) sc.notes[i] = t; else sc.notes.push(t); });
           if (st.picked.length > 1) sc.links.push({ id: 'path', kind: 'route', points: st.picked, arrow: true });
           return sc;
@@ -315,11 +329,11 @@
           const problems = [];
           if (ns.length < 4) problems.push('make the path at least four notes');
           if (ns.some((n) => !m.key.has(n.midi))) problems.push('stay inside the scale');
-          if (ns[0] && ns[0].pc !== startDeg.pc) problems.push(`start on a ${startDeg.label}`);
+          if (ns[0] && (ns[0].pc !== startDeg.pc || !inHome(ns[0]))) problems.push(`start on a ${startDeg.label} in the home fingering`);
           const ti = ns.findIndex((n) => n.pc === target.pc && inB.some((b) => b.s === n.s && b.f === n.f));
           if (ti < 0) problems.push(`reach a ${target.label} in the neighbour`);
           const last = ns[ns.length - 1];
-          if (last && last.degIndex !== 0) problems.push('end on a root');
+          if (last && (last.degIndex !== 0 || !inHome(last))) problems.push('finish on a root in the home fingering');
           if (ti > 0) { const out = new Set(st.picked.slice(0, ti).map(id)); const back = st.picked.slice(ti + 1); if (back.length && back.every((p) => out.has(id(p)))) problems.push('come back by different notes'); }
           const ok = !problems.length;
           return { got: ok ? 1 : 0, of: 1, ok, text: ok ? 'A real round trip: out through the doorway, back another way.' : `Almost. To finish: ${problems.join('; ')}.` };
@@ -509,8 +523,9 @@
       const r = rnd(seed);
       const I = T.diatonicChord(m.key, 0);
       const to = T.diatonicChord(m.key, pick(r, [5, 2, 3]));
-      const range = m.fg ? [m.fg.frame.from - 1, m.fg.frame.to + 2] : [2, 8];
-      const g = LN.findGrip(m, I, range) || LN.findGrip(m, I, [0, 12]);
+      const lo = m.tun.capo || 0;
+      const range = m.fg ? [Math.max(lo, m.fg.frame.from - 1), m.fg.frame.to + 2] : [Math.max(lo, 2), Math.max(lo, 2) + 6];
+      const g = LN.findGrip(m, I, range) || LN.findGrip(m, I, [lo, Math.min(m.tun.frets, lo + 12)]);
       if (!g) return null;
       const toPcs = new Set(to.roles.map((x) => x.pc));
       const answers = g.filter((p) => toPcs.has(mod(T.midiAt(m.tun, p.s, p.f), 12)));
@@ -539,7 +554,7 @@
     make(m, { support, vary }) {
       const prog = (m.progression || []).length ? m.progression : [T.diatonicChord(m.key, 0), T.diatonicChord(m.key, m.key.degrees.length === 7 ? 3 : 0)];
       return {
-        prompt: `Eight bars of ${prog.map((c) => c.symbol).join(' – ')}. At each change, tap one note of the new chord${vary % 2 ? ': aim for its third' : ''}.`,
+        prompt: `Eight bars of ${prog.map((c) => c.symbol).join(' – ')}. In each bar, tap a note that belongs to the chord shown${vary % 2 ? ' (aim for its third)' : ''}. Your score counts the bars where you found one.`,
         response: 'jam', conditions: { prog: prog.map((c) => c.symbol), thirds: !!(vary % 2) }, bars: 8, prog, thirds: !!(vary % 2),
         view: m.fg ? LN.viewOf(m.fg.notes, 1, m) : { from: 0, to: 7 }, supportLens: support <= 1 ? { id: 'follow', opts: { next: support === 0, thirds: !!(vary % 2) } } : null,
         judge(pos, chord) {
@@ -562,7 +577,7 @@
       const rel = isMaj ? m.key.degrees[5] : m.key.degrees[2];
       const homes = [{ id: 'a', pc: m.key.tpc, label: `${T.spName(m.key.tonic)} feels like home` }, { id: 'b', pc: rel.pc, label: `${T.spName(rel.sp)} feels like home` }];
       const ans = pick(r, homes);
-      const pool = (m.fg ? m.fg.notes : LN.scaleNotesIn(m, 0, 5)).slice().sort((a, b) => a.midi - b.midi);
+      const pool = (m.fg ? m.fg.notes : LN.scaleNotesIn(m, m.tun.capo || 0, (m.tun.capo || 0) + 5)).slice().sort((a, b) => a.midi - b.midi);
       // a phrase that leans on the chosen home: starts and ends on it, passes its third and fifth
       const homeNotes = pool.filter((n) => n.pc === ans.pc);
       const third = mod(ans.pc + (ans.id === 'a' ? (isMaj ? 4 : 3) : (isMaj ? 3 : 4)), 12), fifth = mod(ans.pc + 7, 12);
@@ -576,9 +591,10 @@
         model: () => [{ beat: 0, dur: 6, midi: drone, kind: 'bass' }].concat(phrase.map((n, i) => ({ beat: 0.5 + i, dur: i === phrase.length - 1 ? 2 : 1, midi: n.midi, pos: { s: n.s, f: n.f } }))),
         scene() { const sc = empty(); pool.forEach((n) => sc.notes.push(tok(m, n, { kind: 'ghost', label: '' }))); return sc; },
         check(st) {
-          if (st.choice === 'unsure') return { got: 0, of: 1, ok: false, unsure: true, text: `It was ${homes.find((h) => h.id === ans.id).label.replace(' feels like home', '')}. Listen for the note the phrase keeps returning to over the held bass.` };
+          const ansName = homes.find((h) => h.id === ans.id).label.replace(' feels like home', '');
+          if (st.choice === 'unsure') return { got: 0, of: 1, ok: false, unsure: true, text: 'Fair. Play it again and listen for where the bass and the last note settle.' };
           const ok = st.choice === ans.id;
-          return { got: ok ? 1 : 0, of: 1, ok, text: ok ? 'Yes. Same pitch collection; the held note and the landing made it home.' : `This one leaned on ${homes.find((h) => h.id === ans.id).label.replace(' feels like home', '')}. Replay and listen for the resting note.` };
+          return { got: ok ? 1 : 0, of: 1, ok, text: ok ? `Yes: this phrase keeps leaning back to ${ansName}. That’s home.` : `This one leaned on ${ansName}. Replay and listen for where the bass and the last note settle.` };
         },
       };
     },
@@ -592,7 +608,8 @@
       if (m.tun.family !== 'guitar') return null;
       const r = rnd(seed);
       const std = T.makeTuning('standard', m.tun.frets), dd = T.makeTuning('dropD', m.tun.frets);
-      const cand = [3, 5, 2, 7].map((f) => ({ s: 0, f }));
+      const minF = Math.max(0, m.tun.capo || 0);
+      const cand = [3, 5, 2, 7].map((f) => ({ s: 0, f: Math.max(f, minF) }));
       const start = pick(r, cand);
       const phrase = [start, { s: 0, f: start.f + 2 }, { s: 1, f: start.f }].map((p) => ({ ...p, midi: T.midiAt(std, p.s, p.f) }));
       const changed = phrase.filter((p) => p.s === 0);

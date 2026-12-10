@@ -43,7 +43,7 @@
   /** The meter the context is set to, for a bar of n beats (when they agree). */
   function ctxGroups(n) {
     let m = null;
-    try { m = (JSON.parse(localStorage.getItem('interval.context.v1') || '{}') || {}).meter; } catch (e) {}
+    try { m = (JSON.parse(IntervalStore.get('interval.context.v1') || '{}') || {}).meter; } catch (e) {}
     return groups(n, m && m.n === n ? m.d : 4);
   }
   /** A segmented bar; returns { el, set(beat) }. Shared by the dock and the Practice screens. */

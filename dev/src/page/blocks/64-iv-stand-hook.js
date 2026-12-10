@@ -6,7 +6,7 @@
   // stand home v1 (5 Dec 2026; STAND.md, "The Stand as the hub"); the only home since integrate-1 (6 Dec 2026, Chris:
   // "without having the settings option to select them"): the shell puts the Stand first of five places and opens on
   // it, and stand.js comes with the first paint.
-  try { localStorage.removeItem('interval.standhome'); } catch (e) { /* private mode */ }
+  try { IntervalStore.remove('interval.standhome'); } catch (e) { /* private mode */ }
   window.IntervalStandHome = { on: true };
   document.documentElement.dataset.standhome = 'on';
   var SRC = 'stand.js?v=@@HASH:stand.js@@', p = null, q = [];
@@ -28,7 +28,7 @@
     if (window.IVStand) return window.IVStand.fill(host);
     q.push(host);
     var any = false;
-    try { var d = JSON.parse(localStorage.getItem('interval.stand.v1') || '{}'); any = !!((d.pins && d.pins.length) || (d.lately && d.lately.length)); } catch (e) { any = false; }
+    try { var d = JSON.parse(IntervalStore.get('interval.stand.v1') || '{}'); any = !!((d.pins && d.pins.length) || (d.lately && d.lately.length)); } catch (e) { any = false; }
     any && load().catch(quiet);
   };
   var first = function () { removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true); load().catch(quiet); };

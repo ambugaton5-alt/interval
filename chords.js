@@ -78,8 +78,9 @@
   const accOf = (a) => (!a ? 0 : a === '#' ? 1 : a === 'b' ? -1 : a === '##' ? 2 : -2);
   const note = (letter, acc) => ({ letter, acc, pc: mod(NAT[letter] + acc, 12) });
   const nm = (n, ascii) => LETTERS[n.letter] + (ascii ? ASC : ACC)[n.acc];
-  const ROOT_MAJ = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
-  const ROOT_MIN = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
+  const _IVP = (root && root.IntervalPitch) || null;
+  const ROOT_MAJ = _IVP ? _IVP.ROOT_MAJ : ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+  const ROOT_MIN = _IVP ? _IVP.ROOT_MIN : ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
   const parseNote = (s) => { const m = /^([A-Ga-g])(##|bb|#|b)?$/.exec(s); return m ? note(LETTERS.indexOf(m[1].toUpperCase()), accOf(m[2])) : null; };
   const rootFor = (pc, q) => parseNote((q && q.minor ? ROOT_MIN : ROOT_MAJ)[mod(pc, 12)]);
 
@@ -439,19 +440,46 @@
     if (fam === 'arp') {
       const t3 = q.semis.find((x) => [3, 4, 2, 5].includes(x)), t5 = q.semis.find((x) => [6, 7, 8].includes(x)) ?? 7;
       const t7 = q.semis.find((x) => [9, 10, 11].includes(x) && !(x === 9 && q.semis.includes(10)));
-      const need = [0].concat(t3 !== undefined ? [t3] : [], t7 !== undefined && q.semis.length >= 4 ? [t7] : []);
-      const spread = [0, t5, t7 !== undefined ? t7 : 12, (t3 !== undefined ? t3 : t5) + 12].sort((a, b) => a - b);
-      const four = t7 !== undefined ? 'Root, 5th, 7th, 10th' : 'Root, 5th, octave, 10th';
-      for (const ss of setsOf(I, [0, 1, 2, 3])) out.push(...place(I, c, spread, ss, { fam, bass: 0, need, group: four, label: () => setName(I, ss) }));
-      for (const ss of setsOf(I, [0, 1, 2])) out.push(...place(I, c, [0, t5, 12], ss, { fam, bass: 0, need: [0], group: 'Root, 5th, octave', label: () => setName(I, ss) }));
+      if (c.bass) {
+        // F-071: slash-chord bass arpeggios start on the written bass note and stack chord tones above it
+        const bOff = mod(c.bass.pc - c.root.pc, 12);
+        const need = [0].concat(t3 !== undefined && bOff !== t3 ? [] : []);
+        const tones = [...new Set([0, t3, t5, t7].filter((x) => x !== undefined && x !== bOff))];
+        const above = (x) => mod(x - bOff, 12) || 12;
+        const tri = tones.slice(0, 2).map(above).sort((a, b) => a - b);
+        if (tri.length === 2) {
+          const v3 = [0, tri[0], tri[1]];
+          const v3wide = [0, tri[0], tri[1] + (tri[1] - tri[0] < 3 ? 12 : 0)];
+          for (const ss of setsOf(I, [0, 1, 2])) {
+            out.push(...place(I, c, v3, ss, { fam, bass: bOff, need, group: 'Slash arpeggio', label: () => setName(I, ss) }));
+            if (v3wide[2] !== v3[2]) out.push(...place(I, c, v3wide, ss, { fam, bass: bOff, need, group: 'Slash arpeggio', label: () => setName(I, ss) }));
+          }
+          const top4 = tones[2] !== undefined ? above(tones[2]) : 12;
+          const v4 = [0, tri[0], tri[1], top4 <= tri[1] ? top4 + 12 : top4];
+          for (const ss of setsOf(I, [0, 1, 2, 3])) out.push(...place(I, c, v4, ss, { fam, bass: bOff, need, group: 'Slash arpeggio (4 strings)', label: () => setName(I, ss) }));
+        }
+      } else {
+        const need = [0].concat(t3 !== undefined ? [t3] : [], t7 !== undefined && q.semis.length >= 4 ? [t7] : []);
+        const spread = [0, t5, t7 !== undefined ? t7 : 12, (t3 !== undefined ? t3 : t5) + 12].sort((a, b) => a - b);
+        const four = t7 !== undefined ? 'Root, 5th, 7th, 10th' : 'Root, 5th, octave, 10th';
+        for (const ss of setsOf(I, [0, 1, 2, 3])) out.push(...place(I, c, spread, ss, { fam, bass: 0, need, group: four, label: () => setName(I, ss) }));
+        for (const ss of setsOf(I, [0, 1, 2])) out.push(...place(I, c, [0, t5, 12], ss, { fam, bass: 0, need: [0], group: 'Root, 5th, octave', label: () => setName(I, ss) }));
+      }
     }
     if (fam === 'double') {
       const t3 = q.semis.find((x) => [3, 4].includes(x)), t7 = q.semis.find((x) => [10, 11].includes(x));
-      const pairs = [];
-      if (t3 !== undefined) pairs.push([[0, t3 + 12], 'Root and 10th', [0, t3]]);
-      if (t7 !== undefined) pairs.push([[0, t7], 'Root and 7th', [0, t7]]);
-      pairs.push([[0, q.semis.find((x) => [6, 7, 8].includes(x)) ?? 7], 'Root and 5th', [0]]);
-      for (const [v, lab, need] of pairs) for (let gap = 1; gap <= 3; gap++) for (const ss of setsOf(I, [0, gap])) out.push(...place(I, c, v, ss, { fam, bass: 0, need, group: lab, label: () => setName(I, ss) }));
+      if (c.bass) {
+        const bOff = mod(c.bass.pc - c.root.pc, 12);
+        const toRoot = mod(-bOff, 12) || 12;
+        const pairs = [[[0, toRoot], 'Bass and root', [0]], [[0, toRoot + 12], 'Bass and high root', [0]]];
+        for (const [v, lab, need] of pairs) for (let gap = 1; gap <= 3; gap++) for (const ss of setsOf(I, [0, gap])) out.push(...place(I, c, v, ss, { fam, bass: bOff, need, group: lab, label: () => setName(I, ss) }));
+      } else {
+        const pairs = [];
+        if (t3 !== undefined) pairs.push([[0, t3 + 12], 'Root and 10th', [0, t3]]);
+        if (t7 !== undefined) pairs.push([[0, t7], 'Root and 7th', [0, t7]]);
+        pairs.push([[0, q.semis.find((x) => [6, 7, 8].includes(x)) ?? 7], 'Root and 5th', [0]]);
+        for (const [v, lab, need] of pairs) for (let gap = 1; gap <= 3; gap++) for (const ss of setsOf(I, [0, gap])) out.push(...place(I, c, v, ss, { fam, bass: 0, need, group: lab, label: () => setName(I, ss) }));
+      }
     }
     return out;
   }
@@ -703,7 +731,8 @@
     return q ? make(r, q) : null;
   }
 
-  const API = { fwVoice, drillGrip, triadNear, pick, fromTones, QUALS, QBY, GROUPS, PICK, COMMON, FAMS, parse, make, note, nm, rootFor, voicings, primary, inst, keyChords, invName, posText, setName, num, mod, ROOT_MAJ, ROOT_MIN, parseNote };
+  const capoShiftAt = (I, s, cp) => Math.max(0, (cp || 0) - ((I && I.starts && I.starts[s]) || 0));
+  const API = { fwVoice, drillGrip, triadNear, pick, fromTones, capoShiftAt, QUALS, QBY, GROUPS, PICK, COMMON, FAMS, parse, make, note, nm, rootFor, voicings, primary, inst, keyChords, invName, posText, setName, num, mod, ROOT_MAJ, ROOT_MIN, parseNote };
   root.IntervalChords = API;
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
 
@@ -712,8 +741,8 @@
     const l = h.el || h.l, be = h.setChildren || h.be, W = h.button || h.W, Be = h.icon || h.Be;
     const MEM = 'interval.chords.v1', API_ = h.api;
     let mem = {};
-    try { mem = JSON.parse(localStorage.getItem(MEM) || '{}') || {}; } catch (e) { mem = {}; }
-    const save = () => { try { localStorage.setItem(MEM, JSON.stringify(mem)); } catch (e) {} };
+    try { mem = JSON.parse((typeof IntervalStore!=="undefined"?IntervalStore.get(MEM):localStorage.getItem(MEM)) || '{}') || {}; } catch (e) { mem = {}; }
+    const save = () => { try { (typeof IntervalStore!=="undefined"?IntervalStore.set(MEM, JSON.stringify(mem)):localStorage.setItem(MEM, JSON.stringify(mem))); } catch (e) {} };
     const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
     const sup = (t) => esc(t).replace(/([♭♯𝄫𝄪])/g, '<span class="fw-c-acc">$1</span>');
     const ctxInst = () => inst();
@@ -726,18 +755,20 @@
       card.__mount = mount; io.observe(card);
     }
     const capoNow = () => { try { return Math.max(0, +API_.context.get().capo || 0); } catch (e) { return 0; } };
-    function chart(g, { caption = '', sub = '', sym = '' } = {}) {
+    // F-072: a capo shifts string s by max(0, capo - starts[s]) so a banjo's short 5th string (starts=5) stays G4 under capo 2, matching the neck model's lowFret rule
+    const capoShift = (I, s, cp) => Math.max(0, (cp || 0) - ((I && I.starts && I.starts[s]) || 0));
+    const capoMidis = (g, I, cp) => g.midis.map((m, s) => (m === null ? null : m + capoShift(I, s, cp)));
+    function chart(g, { caption = '', sub = '', sym = '', I = null } = {}) {
       const FW = root.FWChart;
       const fig = document.createElement('figure');
       fig.className = 'fw-chart ivc-chart';
       if (!FW || !FW.svg) { fig.textContent = g.frets.map((f) => (f === null ? 'x' : f)).join(' '); return fig; }
       const v = { frets: g.frets, fingers: g.fingers, barre: g.barre, base: g.base, rows: g.rows, midis: g.midis, tones: g.tones };
       fig.dataset.sym = sym;
-      // trust v1: a chart sounds what the hand would sound. With a capo the shape keeps its name and every string
-      // rings that many frets higher (the page says so), so the pitches sent to the sound carry the capo too.
-      const cp = capoNow();
-      fig.dataset.midis = g.midis.map((m) => (m === null ? '' : m + cp)).join(',');
-      fig.dataset.pcs = g.midis.filter((m) => m !== null).map((m) => mod(m + cp, 12)).join(',');
+      // trust v1 + F-072: a chart sounds what the hand would sound, respecting each string's start fret (banjo short 5th string).
+      const cp = capoNow(), instRef = I || ctxInst(), ms = capoMidis(g, instRef, cp);
+      fig.dataset.midis = ms.map((m) => (m === null ? '' : m)).join(',');
+      fig.dataset.pcs = ms.filter((m) => m !== null).map((m) => mod(m, 12)).join(',');
       fig.setAttribute('role', 'img');
       fig.setAttribute('aria-label', `${sym}${caption ? ' · ' + caption : ''}${sub ? ', ' + sub : ''}: low to high strings ${g.frets.map((f) => (f === null ? 'x' : f)).join(' ')}. Press to hear it.`);
       fig.innerHTML = (caption || sub ? `<figcaption><b>${sup(caption)}</b>${sub ? `<i>${esc(sub)}</i>` : ''}</figcaption>` : '') + FW.svg(v, {});
@@ -831,7 +862,7 @@
         let cur = fams.find((f) => f.id === (w.v || mem.fam)) || fams[0] || null;
         const tones = c.tones.map((t) => l('span', { class: 'ivc-tone' + (t.deg === '1' ? ' is-root' : ''), html: `<b>${sup(nm(t.n))}</b><small>${esc(t.deg)}</small>` }));
         const aliases = c.q.alias.filter((a) => a.length > 0 && !/^\(|^[a-z]{5,}$/i.test(a)).slice(0, 3).map((a) => nm(c.root) + a);
-        const hearBtn = W({ k: 'ch-hear', label: 'Hear it', icon: 'play', kind: 'is-primary is-small', onClick: () => { const f = this.view.querySelector('.ivc-fam .ivc-chart'); if (f) hear(f); else if (V && V.primary) try { API_.audio.audition(V.primary.midis.filter((m) => m !== null).map((m) => m + capoNow()), { src: 'chord' }); } catch (e) {} } });
+        const hearBtn = W({ k: 'ch-hear', label: 'Hear it', icon: 'play', kind: 'is-primary is-small', onClick: () => { const f = this.view.querySelector('.ivc-fam .ivc-chart'); if (f) hear(f); else if (V && V.primary) try { API_.audio.audition(capoMidis(V.primary, I, capoNow()).filter((m) => m !== null), { src: 'chord' }); } catch (e) {} } });
         // the same root, other types · the same type, other roots
         const sameRoot = l('div', { class: 'ivc-chips', role: 'list', 'aria-label': `Other chords on ${nm(c.root)}` }, PICK.map((id) => {
           const q = QBY.get(id), x = make(c.root, q);
@@ -860,7 +891,7 @@
             l('div', { class: 'ivc-tones', 'aria-label': 'The notes in the chord' }, tones),
             l('div', { class: 'ivc-acts' }, hearBtn, l('span', { class: 'ivc-count' }, V ? `${V.count} grips on ${instLine(I)}` : ''))),
           c.bass ? l('p', { class: 'ivc-note ivc-slash' }, `${nm(c.bass)} in the bass under ${nm(c.root)}${c.q.sfx}. `, l('a', { href: make(c.root, c.q).href }, `All ${make(c.root, c.q).sym} grips`), ' · ', l('a', { href: '#/library/E03.first-inversion.1' }, 'Why is G/B still a G chord?')) : null,
-          capo ? l('p', { class: 'ivc-note' }, `Capo ${capo}: the shapes keep their names; they sound ${capo} fret${capo > 1 ? 's' : ''} higher.`) : null,
+          capo ? l('p', { class: 'ivc-note' }, `Capo ${capo}: the shapes keep their names; full strings sound ${capo} fret${capo > 1 ? 's' : ''} higher.` + (I.starts.some((st) => st > 0 && capo <= st) ? ' The short 5th string stays open unless spiked or capoed.' : '')) : null,
           l('section', { class: 'ivc-famwrap' }, tabs, body),
           l('section', { class: 'ivc-sec ivc-nav' },
             l('h2', { class: 'iv-label' }, `More on ${nm(c.root)}`), sameRoot,
@@ -903,7 +934,7 @@
           const href = (s) => `#/practice/changes?level=3&set=${encodeURIComponent(s.join(','))}`;
           let done = [];
           try {
-            const pm = JSON.parse(localStorage.getItem('interval.play.v1') || '{}'), fk = fam === 'ukulele' ? 'ukulele' : 'guitar';
+            const pm = JSON.parse((typeof IntervalStore!=="undefined"?IntervalStore.get('interval.play.v1'):localStorage.getItem('interval.play.v1')) || '{}'), fk = fam === 'ukulele' ? 'ukulele' : 'guitar';
             done = Object.entries(pm.ch || {}).filter(([k]) => k.startsWith(fk + ':') && k.slice(fk.length + 1).split('-').includes(me)).map(([k, r]) => {
               const s = k.slice(fk.length + 1).split('-'), o = r.omc && r.omc.length ? r.omc[r.omc.length - 1] : null;
               return { s, text: o ? `last minute ${o.n}` : r.best ? `clean at ${r.best} bpm` : '', at: o ? o.at : 0 };

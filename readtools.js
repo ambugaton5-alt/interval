@@ -461,7 +461,11 @@
       if (b.scale && !['major', 'minor'].includes(b.scale)) q.set('scale', b.scale); else q.set('mode', mode);
       if (!libP) { q.set('bars', bars.join(' ')); q.set('name', VARS[vi] ? `${name} · ${VARS[vi].label}` : name); }
       q.set('tempo', String(tempo));
+      if (meter && meter.n && meter.d) q.set('meter', `${meter.n}/${meter.d}`);
+      if (style) q.set('style', style);
+      if (VARS[vi]) q.set('variant', VARS[vi].id || VARS[vi].label || String(vi));
       if (b.groove) q.set('groove', b.groove);
+      if (reading && reading.id) q.set('ret', `${reading.id}${b.id ? `#${b.id}` : k ? `#${k}` : ''}`);
       q.set('from', 'library');
       return `#/jam${libP ? `/lib:${b.lib}` : ''}?${q.toString().replace(/\+/g, '%20')}`;
     }
@@ -492,7 +496,7 @@
   }
   function record(ex, lv) {
     try {
-      const m = JSON.parse(localStorage.getItem('interval.practice.v3') || '{}') || {};
+      const m = JSON.parse(IntervalStore.get('interval.practice.v3') || '{}') || {};
       const r = m.x && m.x[ex];
       return (r && r.L && r.L[lv]) || null;
     } catch (e) { return null; }

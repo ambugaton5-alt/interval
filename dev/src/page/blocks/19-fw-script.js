@@ -106,7 +106,7 @@
     return { sym: full, letter, acc, pc, q, asked, simplified, bass, intervals: QUAL[q] };
   }
 
-  const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  const NAMES = (root.IntervalPitch && root.IntervalPitch.MIXED) || ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
   function openKey(c) { return NAMES[c.pc].replace('♯', '#').replace('♭', 'b') + c.q; }
 
   // slash chords: put the named bass lowest, either by trimming strings below a string that already
@@ -434,15 +434,23 @@
     const fig = document.createElement('figure');
     fig.className = 'fw-chart' + (opt.size ? ' is-' + opt.size : '');
     fig.dataset.sym = sym;
-    fig.dataset.midis = v.midis.map((m) => (m === null ? '' : m)).join(',');
-    fig.dataset.pcs = v.midis.filter((m) => m !== null).map((m) => mod(m, 12)).join(',');
+    let notStd = false, capo = 0, starts = [];
+    try {
+      const cx = root.interval && root.interval.api && root.interval.api.context.get();
+      notStd = !!(cx && cx.tuning && cx.tuning !== 'standard') && !v.own;
+      capo = Math.max(0, +(cx && cx.capo) || 0);
+      const curInst = root.IntervalInstruments && root.IntervalInstruments.current && root.IntervalInstruments.current();
+      if (curInst && Array.isArray(curInst.starts)) starts = curInst.starts;
+    } catch (e) {}
+    // F-044 + F-072: apply capo to chart playback pitches, respecting short strings (banjo 5th string)
+    const ms = v.midis.map((m, s) => (m === null ? null : m + Math.max(0, capo - (starts[s] || 0))));
+    fig.dataset.midis = ms.map((m) => (m === null ? '' : m)).join(',');
+    fig.dataset.pcs = ms.filter((m) => m !== null).map((m) => mod(m, 12)).join(',');
     const names = v.frets.map((f) => (f === null ? 'x' : f)).join(' ');
     fig.setAttribute('role', 'img');
-    let notStd = false;
-    try { const cx = root.interval && root.interval.api && root.interval.api.context.get(); notStd = !!(cx && cx.tuning && cx.tuning !== 'standard') && !v.own; } catch (e) {}
     const simp = v.simplified ? (v.chord.q ? v.chord.letter + (v.chord.acc > 0 ? '♯' : v.chord.acc < 0 ? '♭' : '') + v.chord.q : v.chord.letter + (v.chord.acc > 0 ? '♯' : v.chord.acc < 0 ? '♭' : '')) : '';
-    fig.setAttribute('aria-label', sym + ' chord chart, low to high strings: ' + names + (v.base > 1 ? ', from fret ' + v.base : '') + (simp ? ', simplified to ' + simp : '') + (notStd ? ', shown in standard tuning' : ''));
-    fig.innerHTML = (opt.caption === false ? '' : '<figcaption><b>' + esc(sym).replace(/([♭♯])/g, '<span class="fw-c-acc">$1</span>') + '</b>' + (opt.num ? '<i>' + esc(opt.num) + '</i>' : '') + (simp ? '<small class="fw-c-note" title="This chart leaves out the extension; the band still plays the full chord">as ' + esc(simp) + '</small>' : '') + (notStd ? '<small class="fw-c-note" title="Chord shapes are drawn for standard tuning">std tuning</small>' : '') + '</figcaption>') + svg(v, opt);
+    fig.setAttribute('aria-label', sym + ' chord chart, low to high strings: ' + names + (v.base > 1 ? ', from fret ' + v.base : '') + (capo ? ', capo ' + capo : '') + (simp ? ', simplified to ' + simp : '') + (notStd ? ', shown in standard tuning' : ''));
+    fig.innerHTML = (opt.caption === false ? '' : '<figcaption><b>' + esc(sym).replace(/([♭♯])/g, '<span class="fw-c-acc">$1</span>') + '</b>' + (opt.num ? '<i>' + esc(opt.num) + '</i>' : '') + (capo ? '<small class="fw-c-note" title="Capo ' + capo + ': shape sounds ' + capo + ' fret' + (capo > 1 ? 's' : '') + ' higher">capo ' + capo + '</small>' : '') + (simp ? '<small class="fw-c-note" title="This chart leaves out the extension; the band still plays the full chord">as ' + esc(simp) + '</small>' : '') + (notStd ? '<small class="fw-c-note" title="Chord shapes are drawn for standard tuning">std tuning</small>' : '') + '</figcaption>') + svg(v, opt);
     return fig;
   }
   const api = { parse, voice, svg, element, TUNING };
@@ -593,7 +601,8 @@
   const C = window.FWChart;
   const txt = (el) => (el ? el.textContent.trim() : '');
   function strip(host, items, place) {
-    const sig = items.map((i) => i.sym + '|' + (i.num || '')).join(';');
+    const cpNow = (() => { try { return Math.max(0, +(window.interval && window.interval.api && window.interval.api.context.get().capo) || 0); } catch (e) { return 0; } })();
+    const sig = cpNow + '::' + items.map((i) => i.sym + '|' + (i.num || '')).join(';');
     let s = host.__fwStrip;
     if (!s || !s.isConnected) { s = document.createElement('div'); s.className = 'fw-chartstrip'; s.setAttribute('role', 'list'); s.setAttribute('aria-label', 'Chord charts'); place(s); host.__fwStrip = s; s.__sig = ''; }
     if (s.__sig !== sig) {
@@ -686,9 +695,9 @@
   let off = false;
   try {
     const q = new URLSearchParams(location.search).get('lit');
-    if (q === 'off') localStorage.setItem('interval.lit', 'off');
-    if (q === 'on') localStorage.removeItem('interval.lit');
-    off = localStorage.getItem('interval.lit') === 'off';
+    if (q === 'off') IntervalStore.set('interval.lit', 'off');
+    if (q === 'on') IntervalStore.remove('interval.lit');
+    off = IntervalStore.get('interval.lit') === 'off';
   } catch (e) {}
   const status = (state, reason) => {
     window.IntervalLit = { state, reason: reason || '', label: state === 'on' ? 'On' : state === 'lite' ? 'On (simplified for this device)' : 'Off \u2014 ' + (reason || 'unavailable'),
@@ -1483,7 +1492,7 @@ void main(){
     if (cls.contains('t-b') || cls.contains('t-ab')) return 'b';
     return 'note';
   }
-  const ctxJSON = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) { return {}; } };
+  const ctxJSON = (k) => { try { return JSON.parse(IntervalStore.get(k) || '{}'); } catch (e) { return {}; } };
   // room v1: the tuning comes from the instruments registry (05-iv-instruments.js, on the page before this script); the
   // nine-tuning table kept here for a page without it is gone
   const tuning = () => window.IntervalInstruments.current().midi;
@@ -1797,7 +1806,7 @@ void main(){
   // ------------------------------------------------------------------ lit-meter v1: what a lit frame costs on this device
   const LitMeter = (() => {
     const ms = [], px = [];
-    const govOff = () => { try { return localStorage.getItem('interval.lit.governor') === 'off' || /[?&]lit=full\b/.test(location.search); } catch (e) { return false; } };
+    const govOff = () => { try { return IntervalStore.get('interval.lit.governor') === 'off' || /[?&]lit=full\b/.test(location.search); } catch (e) { return false; } };
     const api = {
       add(t, p, n) {
         ms.push(t); px.push(p); if (ms.length > 300) { ms.shift(); px.shift(); }

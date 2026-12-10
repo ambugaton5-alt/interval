@@ -80,7 +80,7 @@
         { say: 'This phrase over a held G. Listen for where it wants to rest.', state: { lens: { id: 'home', opts: { kind: 'relative' } } }, play: 'hear:home' },
         { say: 'The very same notes over a held E. Now it’s E minor. The harmony underneath changed on purpose; that’s the experiment.', state: { lens: { id: 'home', opts: { kind: 'relative', flip: true } } }, play: 'hear:home' },
         { say: 'Look at the board: the squares (home) moved and the degree numbers changed. Not one note moved.', state: { labels: 'degrees', lens: { id: 'home', opts: { kind: 'relative', flip: true } } } },
-        { say: 'Now keep E as home and change one note instead: E natural minor to E Dorian. Only C becomes C♯.', state: { key: { tonic: 'E', scale: 'minor' }, labels: 'notes', lens: { id: 'home', opts: { kind: 'parallel', flip: true } } }, play: 'hear:home' },
+        { say: 'E stays home. Listen for C becoming C♯, one note a semitone higher, everything else where it was. That’s the ♭6 of E Aeolian turning into the 6 of E Dorian.', state: { key: { tonic: 'E', scale: 'minor' }, labels: 'notes', lens: { id: 'home', opts: { kind: 'parallel', flip: true } } }, play: 'hear:home' },
       ],
     },
     {
@@ -111,10 +111,10 @@
       sessions: [
         { t: 'Know this place', note: 'Hear the roots, play a short route, make a three-note phrase inside the box.', ex: 'E05', support: 0, setup: { tonic: 'G', scale: 'major', fg: { kind: 'compact', from: 2 }, scope: 'fingering' } },
         { t: 'Find one exit', note: 'Reveal the neighbour; play the high-E bridge, then the cross-string one.', demo: 'D04', ex: 'E06', setup: { tonic: 'G', scale: 'major', fg: { kind: 'compact', from: 2 }, scope: 'bridge' } },
-        { t: 'Return another way', note: 'Reach the neighbour and come back by different notes, starting from degree 3.', ex: 'E07', vary: 1, support: 1, setup: { tonic: 'G', scale: 'major', fg: { kind: 'compact', from: 2 }, scope: 'neighbour' } },
-        { t: 'Lose the boundary', note: 'Play across both regions over a slow two-chord loop; land on one chord tone per change.', ex: 'E14', support: 1, setup: { tonic: 'G', scale: 'major', fg: { kind: 'compact', from: 2 }, scope: 'neighbour' } },
+        { t: 'Return another way', note: 'Start on degree 3 in the home fingering. Reach the named target in the neighbour, come back by at least one position you didn’t use on the way out, and finish on a root in the home fingering.', ex: 'E07', vary: 1, support: 1, setup: { tonic: 'G', scale: 'major', fg: { kind: 'compact', from: 2 }, scope: 'neighbour' } },
+        { t: 'Find chord tones in the loop', note: 'In each bar, tap a note that belongs to the chord shown. Your score counts the bars where you found one. Then on your instrument: join notes into a phrase across both regions, aiming for a chord tone as each chord arrives.', ex: 'E14', support: 1, setup: { tonic: 'G', scale: 'major', fg: { kind: 'compact', from: 2 }, scope: 'neighbour' } },
         { t: 'Change the conditions', note: 'Same idea in another movable key, from another string. Transfer attempts are kept separate from rehearsal.', ex: 'E07', support: 2, setup: { tonic: 'A', scale: 'major', fg: { kind: 'compact', from: 4 }, scope: 'neighbour' }, transfer: true },
-        { t: 'Return after a gap', note: 'Rebuild one bridge before the map appears, then use it in a four-bar phrase.', ex: 'E06', support: 3, setup: { tonic: 'G', scale: 'major', fg: { kind: 'compact', from: 2 }, scope: 'neighbour' }, recall: true },
+        { t: 'Find the doorway with less help', note: 'The note hints are hidden. Tap a note the two fingerings share on the named string, then check. Replay the bridge or bring the hints back any time, then try that bridge on your instrument.', ex: 'E06', support: 3, setup: { tonic: 'G', scale: 'major', fg: { kind: 'compact', from: 2 }, scope: 'neighbour' }, recall: true },
       ],
     },
     {
@@ -130,7 +130,7 @@
       id: 'P04', title: 'Hear the home', outcome: 'Same notes, different home. Learn to hear which note the music is leaning on.',
       sessions: [
         { t: 'Same notes, two homes', demo: 'D07', ex: 'E15' },
-        { t: 'Make the changed note audible', ex: 'E15', vary: 1, setup: { tonic: 'E', scale: 'minor' } },
+        { t: 'Hear the home again', note: 'Listen to the phrase and the held bass under it. Which note feels like home? Pick one, or choose Not sure yet and listen again.', ex: 'E15', vary: 1, setup: { tonic: 'E', scale: 'minor' } },
         { t: 'An unfamiliar example', ex: 'E15', vary: 2, setup: { tonic: 'D', scale: 'major' }, transfer: true },
       ],
     },
@@ -159,10 +159,10 @@
   }
   function load() {
     if (mem) return mem;
-    try { mem = migrate(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { mem = fresh(); }
+    try { mem = migrate(JSON.parse((typeof IntervalStore!=="undefined"?IntervalStore.get(KEY):localStorage.getItem(KEY)) || 'null')); } catch (e) { mem = fresh(); }
     return mem;
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} }
+  function save() { try { (typeof IntervalStore!=="undefined"?IntervalStore.set(KEY, JSON.stringify(mem)):localStorage.setItem(KEY, JSON.stringify(mem))); } catch (e) {} }
   const uid = (p) => p + Math.random().toString(36).slice(2, 9);
   const Store = {
     load, save,

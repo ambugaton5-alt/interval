@@ -499,7 +499,7 @@ window.IVLX = function (h) {
       const ps = this.lxMine();
       if (!ps.length)
         return l("div", { class: "iv-s3-lessons" }, l("p", { class: "iv-s3-empty" }, `There’s no guided path for the ${this.lxNoun()} yet. The Reference tab has everything on the shelf.`));
-      const st0 = (() => { try { return localStorage.getItem("interval.start.v1"); } catch (e) { return null; } })();
+      const st0 = (() => { try { return IntervalStore.get("interval.start.v1"); } catch (e) { return null; } })();
       const si = st0 === "explore" && ps.length > 1 ? 1 : 0, any = ps.some((c) => c.items.some((i) => this.mem.visited[i]));
       const info = ps.map((c, ci) => {
         const d = c.items.map((i) => this.byId.get(i)).filter(Boolean), v = d.filter((p) => this.mem.visited[p.id]);

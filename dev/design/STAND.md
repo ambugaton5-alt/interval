@@ -84,7 +84,7 @@ Fretboard and Jam; per-exercise settings (the partner's style, a chord pair) ins
 plan (the one-row exercise head, the 56 px home rows, Call and answer's Partner sheet, the type roles, the renames).
 
 
-## The Stand as the hub (stand home v1, 5 Dec 2026; in preview)
+## The Stand as the hub (stand home v1, 5 Dec 2026; live since integrate-1, ADR-084)
 
 Chris: "implementing an expertly and well researched music stand system design as the central hub of the app"; on the
 proposal (https://claude.ai/artifact/SRCQGkBNFFVZE9tjVXkYY6), "Yes to all of those": the Stand first of five places,
@@ -97,7 +97,7 @@ the place in `blocks/16-module.js` (`ivStandPlace`), the page in `dev/src/stand/
 With the switch on:
 
 1. **Five places**: Stand · Fretboard · Library · Practice · Jam. The app opens on the Stand and the mark goes to it.
-   This amends NAVIGATION.md rule 1 while the switch is on. Find goes back to finding (no Stand at its top).
+   This amends NAVIGATION.md rule 1 (the switch was retired in `integrate-1`, ADR-084). Find goes back to finding (no Stand at its top).
 2. **One sheet leads.** *On the stand*: the last thing played (the Stand's "Lately", which now keeps the key,
    instrument, tuning and capo it was played in), with the one primary action, **Pick up where you left off**. It opens
    the page in that setup and says so with the app's receipt ("Picked up … from your stand", with Undo). Beside it,

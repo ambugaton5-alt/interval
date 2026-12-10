@@ -110,7 +110,7 @@ function go(t) {
 /* app audit v2: the lighting's off switch (interval.lit), read where Settings draws the Lighting control */
 function ivLitOff() {
   try {
-    return localStorage.getItem("interval.lit") === "off";
+    return IntervalStore.get("interval.lit") === "off";
   } catch {
     return !1;
   }
@@ -290,6 +290,7 @@ var Nn = [
     { id: "locrian", name: "Locrian", steps: [0, 1, 3, 5, 6, 8, 10], family: "diatonic" },
     { id: "harmonicMinor", name: "Harmonic minor", steps: [0, 2, 3, 5, 7, 8, 11], family: "minor" },
     { id: "melodicMinor", name: "Melodic minor", steps: [0, 2, 3, 5, 7, 9, 11], family: "minor" },
+    { id: "phrygianDominant", name: "Phrygian dominant", steps: [0, 1, 4, 5, 7, 8, 10], family: "minor" },
     {
       id: "majorPentatonic",
       name: "Major pentatonic",
@@ -515,6 +516,7 @@ function ga(t) {
       locrian: "Locrian",
       harmonicMinor: "harm. minor",
       melodicMinor: "mel. minor",
+      phrygianDominant: "Phryg. dom.",
       majorPentatonic: "maj. pent.",
       minorPentatonic: "min. pent.",
     }[t] ?? t
@@ -926,6 +928,7 @@ function To(t) {
         onDone: ee,
         place: Q,
         href: D,
+        exact: ex = !1,
       } = {},
     ) {
       if ((v(40), !d())) return ee?.();
@@ -940,7 +943,7 @@ function To(t) {
       // hundredths of a beat apart, or notes at one instant) is one stroke of the band's guitarist's hand. Its lights
       // and steps stay where the score put them; only the sound is the hand's. A note that names its string plays there.
       let Hs = new Map();
-      {
+      if (!ex) {
         let run = [], dir = 0;
         const shut = () => {
           const inst = run.length > 1 && run.every((J) => J.at === run[0].at);
@@ -973,7 +976,7 @@ function To(t) {
       }
       for (let J of k) {
         let Pe = U + J.at * ce,
-          Ie = Math.max(0.25, (J.len ?? 1) * ce * 1.1);
+          Ie = ex ? Math.max(0.015, (J.len ?? 1) * ce) : Math.max(0.25, (J.len ?? 1) * ce * 1.1);
         (Hin.has(J)
           ? 0
           : J.midis
@@ -1085,6 +1088,7 @@ var Co = {
   locrian: "locrian",
   "harmonic minor": "harmonicMinor",
   "melodic minor": "melodicMinor",
+  "phrygian dominant": "phrygianDominant",
   "major pentatonic": "majorPentatonic",
   "minor pentatonic": "minorPentatonic",
   pentatonic: "minorPentatonic",
@@ -1334,7 +1338,7 @@ function wa(t) {
 function ivUpNext(t) {
   let out = [];
   try {
-    let lib = JSON.parse(localStorage.getItem("interval.library.v1") || "{}"),
+    let lib = JSON.parse(IntervalStore.get("interval.library.v1") || "{}"),
       seen = (lib && lib.visited) || {},
       rd = new Map((t?.content?.readings ?? []).map((r) => [r.id, r])),
       ps = ivMyPaths(window.__ivPathsAll),
@@ -1352,7 +1356,7 @@ function ivUpNext(t) {
 function xa(t) {
   let e = {};
   try {
-    e = JSON.parse(localStorage.getItem("interval.library.v1") || "{}");
+    e = JSON.parse(IntervalStore.get("interval.library.v1") || "{}");
   } catch {}
   let n = new Map((t.content?.readings ?? []).map((o) => [o.id, o]));
   return Object.entries(e.visited || {})
@@ -3429,7 +3433,13 @@ function tt(t, e = {}) {
         break;
       case "Enter":
       case " ":
-        (ct(), e.onCell?.(v.s, v.f, { keyboard: !0 }));
+        // F-011 / F-068: keep keyboard focus on the neck after selecting a cell and confirm via live region
+        (ct(),
+          e.onCell?.(v.s, v.f, { keyboard: !0 }),
+          $t((h.describe ? h.describe(v.s, v.f) : `String ${h.inst.strings - v.s}, fret ${v.f}`) + ", selected"),
+          requestAnimationFrame(() => {
+            s.isConnected && (!document.activeElement || document.activeElement === document.body) && s.focus({ preventScroll: !0 });
+          }));
         break;
       case "+":
       case "=":
@@ -3787,7 +3797,7 @@ function Ro(t, { places: e, content: n, ...o }) {
     kt = ["major", "minor"],
     lt = [
       ["Modes", ["dorian", "phrygian", "lydian", "mixolydian", "locrian"]],
-      ["Minor variants", ["harmonicMinor", "melodicMinor"]],
+      ["Minor variants", ["harmonicMinor", "melodicMinor", "phrygianDominant"]],
       ["Pentatonic", ["majorPentatonic", "minorPentatonic"]],
     ];
   function Fe({ focus: g, expand: M } = {}) {
@@ -4177,7 +4187,7 @@ function Ro(t, { places: e, content: n, ...o }) {
               onChange: (A) => {
                 let wasOff = ivLitOff();
                 try {
-                  A === "off" ? localStorage.setItem("interval.lit", "off") : localStorage.removeItem("interval.lit");
+                  A === "off" ? IntervalStore.set("interval.lit", "off") : IntervalStore.remove("interval.lit");
                 } catch {}
                 A !== "off" && window.IntervalQuality?.set("visual", A);
                 A === "off" || wasOff ? location.reload() : ct();
@@ -4296,7 +4306,7 @@ function Ro(t, { places: e, content: n, ...o }) {
                 amp = window.IntervalAmp,
                 light = () => {
                   try {
-                    return localStorage.getItem("interval.amp") === "modelled";
+                    return IntervalStore.get("interval.amp") === "modelled";
                   } catch {
                     return !1;
                   }
@@ -4404,7 +4414,7 @@ function Ro(t, { places: e, content: n, ...o }) {
         l(
           "p",
           { class: "iv-note" },
-          "Every instrument you hear is a recording, shared freely by the people who made it. Trimmed, tuned and mixed for Interval.",
+          "Most instruments you hear are recordings shared freely by the people who made them, trimmed, tuned and mixed for Interval, alongside modelled voices such as the organ and synth.",
         ),
         l(
           "ul",
@@ -4449,7 +4459,7 @@ function Ro(t, { places: e, content: n, ...o }) {
           ),
           l("li", null, "Bass: Killer Bass and, in Studio sound, Black And Blue Basses, both by Karoryfer Samples, CC0. Studio sound's upright: a 1958 Otto Rubner double bass recorded by D. Smolken, CC0. Studio sound's pick bass: Growlybass (a Jazz Bass recorded direct) by Karoryfer Samples, CC0"),
           l("li", null, "The partner's alto saxophone: Weresax by Karoryfer Samples, CC0"),
-          l("li", null, "Jam's song counts: Chordonomicon (Kantarelis and others, 2024), MIT. The jazz partner's player counts contain information from the Weimar Jazz Database (Jazzomat Research Project), made available under the Open Database License 1.0"),
+          l("li", null, "Jam's song counts: Chordonomicon (Kantarelis and others, 2024), CC BY-NC 4.0. The jazz partner's player counts contain information from the Weimar Jazz Database (Jazzomat Research Project), made available under the Open Database License 1.0"),
           l(
             "li",
             null,
@@ -9308,7 +9318,7 @@ function Ws(t, e = {}) {
       S = hn(I.tonic, I.scale),
       j = [
         ["Major-scale modes", ["major", "dorian", "phrygian", "lydian", "mixolydian", "minor", "locrian"]],
-        ["Minor variants", ["harmonicMinor", "melodicMinor"]],
+        ["Minor variants", ["harmonicMinor", "melodicMinor", "phrygianDominant"]],
         ["Pentatonic", ["majorPentatonic", "minorPentatonic"]],
       ];
     Et(
@@ -11540,21 +11550,35 @@ function _i(t) {
   let e = { i: null, minor: null, sevenths: !1, closeness: !1, chord: null, queue: [] },
     n = l("section", { class: "iv-tool", "data-tool": "keys" }),
     o = ln((y, v) => t.audio.audition(t.instrument().midiAt(y, v)));
+  const modeParentOff = { major: 0, dorian: -2, phrygian: -4, lydian: -5, mixolydian: -7, minor: 3, locrian: 1, harmonicMinor: 3, melodicMinor: 3, phrygianDominant: -4, majorPentatonic: 0, minorPentatonic: 3 };
   function s() {
     let y = t.context.get(),
       v = ["minor", "dorian", "phrygian", "locrian", "harmonicMinor", "melodicMinor", "minorPentatonic"].includes(
         y.scale,
-      );
+      ),
+      pOff = y.scale in modeParentOff ? modeParentOff[y.scale] : v ? 3 : 0,
+      pCell = rt[Qs(B(Se(y.tonic) + pOff, 12))];
     if (e.i === null) {
       e.minor = v;
-      let C = B(Se(y.tonic) + (v ? 3 : 0), 12);
-      e.i = Qs(C);
+      e.i = Qs(B(Se(y.tonic) + pOff, 12));
     }
     let $ = rt[e.i],
       x = e.minor ? $.minor : $.major,
       k = Ii(x, e.minor, { sevenths: e.sevenths }),
-      T = Se(y.tonic) === Se(x) && (e.minor ? y.scale === "minor" : y.scale === "major");
-    return { c: y, cell: $, tonic: x, key: k.key, chords: k.chords, sameAsCtx: T, inst: t.instrument() };
+      T = Se(y.tonic) === Se(x) && (e.minor ? y.scale === "minor" : y.scale === "major"),
+      modeNote = "";
+    if (y.scale !== "major" && y.scale !== "minor" && pCell) {
+      let scName = (ve[y.scale] && ve[y.scale].name) || y.scale;
+      if (y.scale === "phrygianDominant")
+        modeNote = `Current key: ${F(y.tonic)} Phrygian dominant — 5th mode of ${F(pCell.minor)} harmonic minor.`;
+      else if (y.scale === "harmonicMinor" || y.scale === "melodicMinor")
+        modeNote = `Current key: ${F(y.tonic)} ${scName} — shares its home with ${F(pCell.minor)} minor.`;
+      else if (y.scale === "majorPentatonic" || y.scale === "minorPentatonic")
+        modeNote = `Current key: ${F(y.tonic)} ${scName} — 5-note subset of ${F(y.scale === "majorPentatonic" ? pCell.major : pCell.minor)} ${y.scale === "majorPentatonic" ? "major" : "minor"}.`;
+      else
+        modeNote = `Current key: ${F(y.tonic)} ${scName} — shares ${F(pCell.major)} major / ${F(pCell.minor)} minor’s key signature.`;
+    }
+    return { c: y, cell: $, tonic: x, key: k.key, chords: k.chords, sameAsCtx: T, modeNote, inst: t.instrument() };
   }
   let i = (y, v, $ = !1) => {
     let x = v ? ($ ? y.minorAlt : y.minor) : $ ? y.majorAlt : y.major;
@@ -11780,7 +11804,7 @@ function _i(t) {
       $ = [],
       x = Math.min(12, y.inst.frets);
     for (let k = 0; k < y.inst.strings; k++)
-      for (let T = y.inst.minFret; T <= x; T++) {
+      for (let T = Math.max(y.inst.minFret, (y.inst.starts && y.inst.starts[k]) || 0); T <= x; T++) {
         let C = y.inst.midiAt(k, T),
           L = B(C, 12),
           _ = v?.byPc.get(L);
@@ -11808,6 +11832,7 @@ function _i(t) {
         hint: ["keys", "Tap any key to look inside it. Yours only changes when you choose Use."],
         read: "E07",
       }),
+      y.modeNote ? l("p", { class: "iv-note iv-coc-mode" }, y.modeNote) : null,
       l(
         "div",
         { class: "iv-coc-layout" },
@@ -12120,13 +12145,13 @@ function _i(t) {
     navMem(g, k) {
       let m = {};
       try {
-        m = JSON.parse(localStorage.getItem("interval.fbnav.v1") || "{}");
+        m = JSON.parse(IntervalStore.get("interval.fbnav.v1") || "{}");
       } catch (x) {}
       if (k === void 0) return m[g];
       if (m[g] !== k) {
         m[g] = k;
         try {
-          localStorage.setItem("interval.fbnav.v1", JSON.stringify(m));
+          IntervalStore.set("interval.fbnav.v1", JSON.stringify(m));
         } catch (x) {}
       }
     },
@@ -12708,7 +12733,7 @@ var Gi = "interval.library.v1",
   wl = ["Theory", "Fretboard", "Chords & Harmony", "Technique", "Improvisation", "Songwriting"];
 function xl() {
   try {
-    return { visited: {}, places: {}, last: null, ...JSON.parse(localStorage.getItem(Gi) || "{}") };
+    return { visited: {}, places: {}, last: null, ...JSON.parse(IntervalStore.get(Gi) || "{}") };
   } catch {
     return { visited: {}, places: {}, last: null };
   }
@@ -12735,23 +12760,23 @@ var qi = {
         q !== pk && ((pk = q), this.current === null && this.view.childElementCount && this.renderHome());
       });
     }
-    let n = null;
+    this._scrollT = null;
     document.getElementById("iv-main").addEventListener(
       "scroll",
       (o) => {
-        !this.current ||
-          this.host.hidden ||
-          (clearTimeout(n),
-          (n = setTimeout(() => {
-            ((this.mem.places[this.current] = o.target.scrollTop), this.save());
-          }, 200)));
+        if (!this.current || this.host.hidden) return;
+        const id = this.current, top = o.target.scrollTop;
+        clearTimeout(this._scrollT);
+        this._scrollT = setTimeout(() => {
+          ((this.mem.places[id] = top), this.save());
+        }, 200);
       },
       { passive: !0 },
     );
   },
   save() {
     try {
-      localStorage.setItem(Gi, JSON.stringify(this.mem));
+      IntervalStore.set(Gi, JSON.stringify(this.mem));
     } catch {}
   },
   lxBoot() {
@@ -12793,6 +12818,8 @@ var qi = {
     document.head.appendChild(s);
   },
   route(t, e) {
+    clearTimeout(this._scrollT);
+    const loadGen = (this._loadGen = (this._loadGen || 0) + 1);
     this._lr = [t, e];
     // shelf v3: the tab this page belongs to is lit in the header (Lessons · Reference · Chords · Terms)
     this.s3Nav && this.s3Nav(t, e);
@@ -12807,8 +12834,8 @@ var qi = {
       this.current = null;
       be(this.view, l("div", { class: "iv-lx-wait", role: "status" }, l("p", { class: "iv-note" }, `Opening “${this.byId.get(n).title}”…`)));
       window.ivContentText().then(
-        () => location.hash === want && this.route(t, e),
-        () => be(this.view, l("div", { class: "iv-lx-wait", role: "alert" }, l("p", { class: "iv-note" }, "This lesson couldn’t load. Check your connection, then try again."), W({ k: "lib-retry", label: "Try again", kind: "is-small", onClick: () => this.route(t, e) }))),
+        () => this._loadGen === loadGen && location.hash === want && this.route(t, e),
+        () => this._loadGen === loadGen && location.hash === want && be(this.view, l("div", { class: "iv-lx-wait", role: "alert" }, l("p", { class: "iv-note" }, "This lesson couldn’t load. Check your connection, then try again."), W({ k: "lib-retry", label: "Try again", kind: "is-small", onClick: () => this.route(t, e) }))),
       );
       this.api.setTitle("library", "Library");
       return;
@@ -12843,6 +12870,8 @@ var qi = {
     this.api.setTitle("library", "Library");
   },
   deactivate() {
+    clearTimeout(this._scrollT);
+    this._loadGen = (this._loadGen || 0) + 1;
     this.current || (this.homeScroll = document.getElementById("iv-main").scrollTop);
     this.s3Leave && this.s3Leave();
   },
@@ -13259,7 +13288,7 @@ var PX3_SECS = [
   ls = PX3.map((x) => ({ id: x.id, family: (PX3_SECS.find((s) => s.id === x.sec) || {}).title, title: x.title, purpose: x.purpose, read: x.read, icon: x.icon, evidence: `${x.lv.length} levels` }));
 function ivPx3Mem() {
   try {
-    let m = JSON.parse(localStorage.getItem("interval.practice.v3") || "{}") || {},
+    let m = JSON.parse(IntervalStore.get("interval.practice.v3") || "{}") || {},
       r = m.x && m.x.shapes;
     // practice next v1, phase 1: read a record from before Play along with Scale shapes' levels moved up one (practice.js
     // writes the move the first time an exercise opens; the home only reads)
@@ -13298,10 +13327,11 @@ function ivPx3Old(id, q) {
    half-built until the next reload. ready() says whether the script's global has arrived. */
 function ivLate(src, ready) {
   let all = (ivLate.all = ivLate.all || {}),
-    r = all[src];
+    key = src.split("?")[0],
+    r = all[key];
   if (ready()) return Promise.resolve();
   if (r && r.state === "loading") return r.p;
-  r = all[src] = { state: "loading", tries: 0 };
+  r = all[key] = { state: "loading", tries: 0 };
   r.p = new Promise((res, rej) => {
     let go = () => {
         let s = document.createElement("script");
@@ -13318,7 +13348,7 @@ function ivLate(src, ready) {
   });
   return r.p;
 }
-ivLate.failed = (src) => ivLate.all?.[src]?.state === "failed";
+ivLate.failed = (src) => ivLate.all?.[src.split("?")[0]]?.state === "failed";
 /* lesson v1 (1 Dec 2026): one drill host (play.js) for the whole app. Practice hosts its drills on the exercise pages and a
    lesson shows Chord changes' stages in place (readtools.js, [[tool changes]], through window.IVPlay): one instance, so
    one record, one set of grips and one drill sounding at a time. */
@@ -13530,7 +13560,7 @@ var IV_HINTS = "interval.hints.v1";
 function ivHint(id, text) {
   let seen = {};
   try {
-    seen = JSON.parse(localStorage.getItem(IV_HINTS) || "{}") || {};
+    seen = JSON.parse(IntervalStore.get(IV_HINTS) || "{}") || {};
   } catch (e) {}
   if (!text || seen[id]) return null;
   let p = l(
@@ -13546,8 +13576,8 @@ function ivHint(id, text) {
         title: "Got it",
         onclick: () => {
           try {
-            let all = JSON.parse(localStorage.getItem(IV_HINTS) || "{}") || {};
-            ((all[id] = 1), localStorage.setItem(IV_HINTS, JSON.stringify(all)));
+            let all = JSON.parse(IntervalStore.get(IV_HINTS) || "{}") || {};
+            ((all[id] = 1), IntervalStore.set(IV_HINTS, JSON.stringify(all)));
           } catch (e) {}
           p.remove();
         },
@@ -13641,7 +13671,7 @@ function ivUpgradeSelects(root) {
   addEventListener("DOMContentLoaded", run);
 })();
 function ivLabReady(rule) {
-  return ivLate("lab.js", () => !!window.IVLAB).then(() => (rule ? ivLate("sliderule.js", () => !!window.IVSR) : null));
+  return ivLate("lab.js?v=@@HASH:lab.js@@", () => !!window.IVLAB).then(() => (rule ? ivLate("sliderule.js?v=@@HASH:sliderule.js@@", () => !!window.IVSR) : null));
 }
 function ivLazyModes(e) {
   let host = l("div", { class: "iv-lazy-tool" }),
@@ -13976,7 +14006,7 @@ var ta = "interval.jam.v1",
   };
 function Nl() {
   try {
-    return { ...Zi, ...JSON.parse(localStorage.getItem(ta) || "{}") };
+    return { ...Zi, ...JSON.parse(IntervalStore.get(ta) || "{}") };
   } catch {
     return { ...Zi };
   }
@@ -13995,6 +14025,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         (this.lookahead = !1),
         (this.view = l("div", { class: "iv-page iv-jam" })),
         (this.view.__jam = this),
+        (window.IVJam = { snapshot: () => this.snapshot(), restore: (s) => this.restoreSnapshot(s) }),
         t.appendChild(this.view),
         (this.boardHost = l("div", { class: "iv-jam-neck" })),
         (this.gridHost = l("div", { class: "iv-jam-grid" })),
@@ -14094,7 +14125,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     },
     save() {
       try {
-        localStorage.setItem(ta, JSON.stringify(this.st));
+        IntervalStore.set(ta, JSON.stringify(this.st));
       } catch {}
     },
     set(t) {
@@ -14137,7 +14168,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       return { majorPentatonic: "major", minorPentatonic: "minor" }[t] || t;
     },
     scaleOf(t) {
-      return ve[t] ? t : t === "phrygianDominant" ? "phrygian" : /minor/i.test(t) ? "minor" : "major";
+      return ve[t] ? t : /minor/i.test(t) ? "minor" : "major";
     },
     tonicName(t) {
       return F(t).replace("♭", "b").replace("♯", "#");
@@ -14289,6 +14320,43 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         undo: () => this.undoSong(),
       });
     },
+    // F-064: snapshot & restore the exact chords/song/form/style/tempo of Jam for Stand pins and checkpoints
+    snapshot() {
+      let n = window.IntervalBand,
+        s = this.song(),
+        c = this.api && this.api.context ? this.api.context.get() : {};
+      return {
+        form: this.st.form,
+        custom: this.st.custom ? JSON.parse(JSON.stringify(this.st.custom)) : null,
+        songId: n && n.songId ? n.songId : null,
+        song: s ? JSON.parse(JSON.stringify(s)) : null,
+        songSec: this.songSec || 0,
+        style: n && n.prefs ? n.prefs.style : null,
+        tempo: c.tempo || null,
+      };
+    },
+    restoreSnapshot(snap) {
+      if (!snap || !this.api) return false;
+      let n = window.IntervalBand;
+      this.playing && this.api.audio.stopAll();
+      if (snap.song && n) {
+        let sid = snap.songId || "pinned-" + Date.now().toString(36);
+        n.saveSong(sid, JSON.parse(JSON.stringify(snap.song)));
+        this.openSong(sid, { quiet: !0 });
+        if (typeof snap.songSec === "number" && snap.songSec > 0) this.selectSection(snap.songSec);
+      } else {
+        if (n && n.songId) n.useSong(null);
+        if (snap.form) this.st.form = snap.form;
+        if (snap.custom !== undefined) this.st.custom = snap.custom ? JSON.parse(JSON.stringify(snap.custom)) : null;
+        if (snap.style && n && n.prefs && snap.style !== n.prefs.style) n.applyStyle(snap.style);
+        this.save();
+        if (snap.tempo && this.api.context.get().tempo !== snap.tempo) {
+          this.api.context.set({ tempo: snap.tempo }, { silent: !0 });
+        }
+        this.render();
+      }
+      return true;
+    },
     groove() {
       return An.find((t) => t.id === this.st.groove) || An[0];
     },
@@ -14395,6 +14463,14 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         this.api.context.set({ meter: oo(An.find((g) => g.id === e.groove)) }, { why: "from the Library", silent: !0 });
         this.save();
       }
+      if (e.meter && /^\d+\/\d+$/.test(e.meter)) {
+        const [mn, md] = e.meter.split("/").map(Number);
+        if (mn >= 1 && mn <= 16 && [2, 4, 8, 16].includes(md))
+          this.api.context.set({ meter: { n: mn, d: md } }, { why: "from the Library", silent: !0 });
+      }
+      if (e.style && window.IntervalBand?.applyStyle) {
+        try { window.IntervalBand.applyStyle(e.style); } catch {}
+      }
       if (
         (t[0] && this.findForm(t[0]) && t[0] !== this.st.form && this.pickForm(t[0], { quiet: !!e.quiet || !!e.from }),
         e.quiet && history.replaceState(null, "", `#/jam${t[0] ? `/${t[0]}` : ""}`),
@@ -14409,7 +14485,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
               return !1;
             }
           })
-          .slice(0, 8);
+          .slice(0, 32);
         (n.length &&
           ((this.st.custom = {
             id: "custom",
@@ -14432,9 +14508,12 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         history.replaceState(null, "", "#/jam");
         this.playing && this.start();
         this.render();
+        if (e.ret) this.st.returnTo = e.ret;
         this.api.receipt({
           text: "Jam is set up from the Library",
-          detail: "Your own key, progression and groove are kept. Undo puts them back.",
+          detail: e.ret
+            ? "Your own key, progression and groove are kept. Undo puts them back, or use Back to return to that figure."
+            : "Your own key, progression and groove are kept. Undo puts them back.",
           undo: () => {
             this.st.custom = ivPrev.custom;
             this.st.groove = ivPrev.groove;
@@ -15704,7 +15783,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     bestMode(S) {
       let best = S.key.mode,
         bf = this.fitOf(S, best);
-      for (let m of ["major", "minor", "dorian", "mixolydian", "lydian", "phrygian", "harmonicMinor"]) {
+      for (let m of ["major", "minor", "dorian", "mixolydian", "lydian", "phrygian", "harmonicMinor", "phrygianDominant"]) {
         let f = this.fitOf(S, m);
         f > bf && ((best = m), (bf = f));
       }
@@ -17710,10 +17789,12 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       if (!this.board || !t) return;
       let e = this.position(),
         n = this.api.instrument(),
+        // F-069: on narrow phone viewports, frame tightly around the active hand window (e.g. frets 2-6) so the hand fits on entry
+        pad = typeof window !== "undefined" && window.innerWidth <= 520 ? 0 : 2,
         o = e.whole
-          ? { from: 0, to: 12 }
+          ? { from: 0, to: pad ? 12 : 5 }
           : window.ivLand(
-              { from: Math.max(0, e.lo - 2), to: Math.min(n.frets, Math.max(e.hi + 2, e.lo + 7)) },
+              { from: Math.max(0, e.lo - pad), to: Math.min(n.frets, pad ? Math.max(e.hi + pad, e.lo + 7) : Math.max(e.hi, e.lo + 4)) },
               n.frets,
             );
       let au = this.fitAuto;
@@ -17805,7 +17886,7 @@ function ivLens(cb, fail) {
   (ivLens.q = ivLens.q || []).push(cb);
   fail && (ivLens.f = ivLens.f || []).push(fail);
   if (ivLens.q.length > 1) return;
-  ivLate("lenses.js", () => !!window.IVLENS).then(
+  ivLate("lenses.js?v=@@HASH:lenses.js@@", () => !!window.IVLENS).then(
     () => {
       let L = window.IVLENS;
       try {

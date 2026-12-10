@@ -1,4 +1,4 @@
-# Interval · Folio (the look in preview)
+# Interval · Folio (the look)
 
 Chris, 4 Dec 2026: "implement the interface overhaul cohesively and seamlessly app-wide. The goal is the highest
 production value, most satisfying, aesthetically pleasing, most highly legible, visually informative, and useful design
@@ -20,8 +20,7 @@ Folio) went. `blocks/66-iv-folio-hook.js` runs straight after the store, clears 
 `?folio=` in an address changes nothing. Fieldwork's base stylesheet is still the layer Folio's tokens sit on, so every
 rule in `folio.css` keeps the `html[data-folio]` bump chain until the cascade-layers work folds the two.
 
-Off, nothing of Folio is fetched or run, and the lighting is pixel for pixel what it was (`lit_fidelity_hash`).
-`IV_FOLIO=1` in the environment runs any test with it on.
+Since `integrate-1` (ADR-084), Folio is always active (`<html data-folio="on">`); the old `IV_FOLIO` preview switch is retired.
 
 ## What changes with it on
 

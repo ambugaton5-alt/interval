@@ -425,9 +425,9 @@
   // the first slide on a neck that runs off screen says how to move along it, once
   function panHint(sc) {
     try {
-      if (localStorage.getItem('interval.hint.neckpan2')) return;
+      if (IntervalStore.get('interval.hint.neckpan2')) return;
       if (sc.scrollWidth <= sc.clientWidth + 4 && sc.scrollHeight <= sc.clientHeight + 4) return;
-      localStorage.setItem('interval.hint.neckpan2', '1');
+      IntervalStore.set('interval.hint.neckpan2', '1');
     } catch (e) { return; }
     const board = sc.closest('.udf-board'); if (!board) return;
     const r = sc.getBoundingClientRect();
