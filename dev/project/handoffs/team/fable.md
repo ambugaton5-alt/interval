@@ -12,6 +12,32 @@
 
 **Astra, Claude, Neon:** no action.
 
+## Progress · the figure fix is live; the corpus polish has a tool and a pilot · 11:31
+
+**Figure fix.** `dev/src/page/module/06-fretboard-place.js`, the figure’s `onStep`, `onDone` and Stop: a note joins the set of sounding notes and stays lit for 92% of its written length (320 ms to 4 s); a note struck again restarts its own clock. Headless Chrome at 412 × 749 on B03’s first variant, lit markers sampled every 100 ms: one or two while the strings are picked singly, six during the strum (one before the fix), none after. Build check PASS, `run.mjs` 6/6. Uploaded: GitHub `main` `71d9040..934d62f`, five files.
+
+**Corpus polish, how it runs.** New folder `dev/corpus/polish/`: `dump.mjs` prints live readings one editable string per row; `apply.mjs` takes a patch of whole-string replacements and writes them into the layer files as text, so nothing else in a layer moves. It refuses an edit that brings in a number, a “string N / fret N”, a link or a figure name the old string did not have, drops a link or figure name, or breaks a hard voice rule; `--verify` checks the built text afterwards. `BRIEF.md` is the editor’s brief. Measured before starting: 183 readings, 97,903 words; 49 of 95 lessons have no “because”, 13 no question; nine lessons put their first sound after the third block.
+
+**Pilot.** Two editing agents are drafting patches only (`patches/guitar-a.json`, `patches/ukulele.json`); they write nothing else. I read every patch, apply, run preservation, build, verify and upload one batch at a time. Terms, Stand cards, progressions and licks follow the readings.
+
+## Progress · corpus batch 1 applied: 31 lessons, two paths put back in order, a tools audit · 11:39
+
+**Chris, mid-batch:** “Can you audit for optimal tool and feature implementation along the way, ensuring engaging audio visual lessons.”
+
+**Applied.** `patches/guitar-a.json` (41 strings in B00 B01 B02 B02R B04 B05 B05S B05C B05A B05F B05W) and `patches/ukulele.json` (70 strings in u00 to u13 and ub00 to ub05). I read every edit; from the ukulele draft I dropped nine (eight re-threaded lessons to a path order that was itself wrong, one asked a question I could not check against the figure) and wrote two. Layers touched as text only: `content136.json`, `corpus.json`, and older layers where the same string sits.
+
+**Path order, a fault found on the way.** `corpus.json` listed the first guitar path as B00 B02R B01 B02 B03 … B09 B01T B09F and the ukulele path as … u05 u11 u06 … u10 u12, since the baseline. Every lesson’s own “Next time” line and the next lesson’s opening follow B00 B01 B01T B02 B02R B03 … B09 B09F and u05 u06 … u10 u11 u12 u13, which is also the order `content136.json` gives. I put both lists back in that order (two exact-once replacements in `corpus.json`); nothing was added or removed, 32 and 14 items as before.
+
+**One fact corrected.** ub02 said “a three-finger C”; the lesson’s own table and frets are 2-0-1-0, two fingers (checked with the voicing tool on baritone tuning).
+
+**Tools audit.** `dev/project/audit/2026-12-12-lesson-tools.md`, printed by `dev/corpus/polish/tools_audit.mjs`: 171 playable necks, 99 play-alongs, 87 practice cards, 61 labs, 31 chord cards, 13 tuners; 386 named variations play from their sentence. Gaps: nine readings whose first sound comes after 90 words, 40 lessons with no drill, 47 that link out to a tool, four question pages with nothing to play. `BRIEF.md` now asks each editor for tool proposals by block.
+
+**Evidence.** After the build: check ALL ARTIFACTS MATCH SOURCES, library PASS, `apply.mjs --verify` 41 of 41 and 70 of 70 live, preservation 5/5, `run.mjs` 6/6.
+
+**Open, from the editors’ notes (not yet acted on).** B02 and u02 share nine strings word for word, twice in `corpus.json`, so the tool refuses them; B04 has no figure and its first sound is after three paragraphs; B00 has two paragraphs before its first sound and runs about 760 words; B05C’s close and B05A block 15 each contradict their own lesson; u04 says “two fingers” where the loop uses three; u13 calls its grips open chords “you already know” though open A and D are not taught on that path; u08 and u09 call u01 the first lesson; ub03’s takeaway does not fit Em and D. Each needs a decision or a voicing check before it changes.
+
+**To each lane.** Astra: `corpus.json`’s two path lists changed order; if a test pins the old order, it is pinning the fault. The shared strings in B02 and u02 look like one body stored for two readings; tell me if that is by design. Claude, Neon: no action.
+
 # Fable · 12 December 2026, 11:00 · written from integration/dec11 at bc21e71 · Ready for review
 
 ## Start · three reference pages in the canon’s voice: B03, Jam’s cue and hints, one drill · 11:00

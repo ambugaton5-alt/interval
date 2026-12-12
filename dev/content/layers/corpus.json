@@ -1015,7 +1015,7 @@
       "blocks": [
         {
           "t": "p",
-          "html": "Your C chord has lived at the bottom of the neck so far: three open strings and one finger at fret 3. The same chord sits in four more places between there and fret 12. Press each chart, lowest first."
+          "html": "Your C chord has lived at the bottom of the neck so far: three open strings and one finger at fret 3. The same chord sits in four more places between there and fret 12. Press each chart, lowest first. Does it stay the same chord all the way up?"
         },
         {
           "t": "tool",
@@ -1094,7 +1094,7 @@
         },
         {
           "t": "p",
-          "html": "<strong>FDCAG</strong> is that same chain of five shapes under its ukulele names, and the families come round in that order as you go up the neck. From C that means A next, then G, F and D."
+          "html": "<strong>FDCAG</strong> is that same chain of five shapes under its ukulele names. It is a worse word than CAGED and exactly as good an idea. The families come round in that order as you go up the neck: from C that means A next, then G, F and D."
         },
         {
           "t": "h2",
@@ -1103,7 +1103,7 @@
         },
         {
           "t": "p",
-          "html": "Play both routes through this C major scale and listen to how long each note lasts."
+          "html": "Play both routes through this C major scale and listen to how long each note lasts. In which one do the notes overlap?"
         },
         {
           "t": "figure",
@@ -3813,7 +3813,7 @@
         },
         {
           "t": "p",
-          "html": "The notes, all on strings 1 and 2:"
+          "html": "Press Play above first and knock along on your knee: does your hand wait through the gap, or jump in early? Then the notes, all on strings 1 and 2:"
         },
         {
           "t": "table",
@@ -3869,7 +3869,7 @@
         },
         {
           "t": "p",
-          "html": "Then listen to <strong>Without the rest</strong>. Same notes, but “two bits” arrives a beat early, and the knock everybody knows stops sounding like itself. That’s how much a single silent beat carries."
+          "html": "Now guess what happens when the silent beat is taken out, then listen to <strong>Without the rest</strong>. Same notes, but “two bits” arrives a beat early, and the knock everybody knows stops sounding like itself. That’s how much a single silent beat carries."
         },
         {
           "t": "h2",
@@ -4745,7 +4745,7 @@
         },
         {
           "t": "p",
-          "html": "Then listen to <strong>Without the rest</strong>. Same notes, but “two bits” arrives a beat early, and the knock that everybody knows stops sounding like itself. That’s how much a single silent beat carries."
+          "html": "Now a guess: what happens to the knock if that one empty beat is taken out? Listen to <strong>Without the rest</strong>. Same notes, but “two bits” arrives a beat early, and the knock that everybody knows stops sounding like itself. That’s how much a single silent beat carries."
         },
         {
           "t": "h2",
@@ -4807,7 +4807,7 @@
       "replaceBlocks": [
         {
           "t": "p",
-          "html": "The 3-3-2 put your strums between the beats. Today we leave time alone and measure the other way, in pitch: how far apart two notes are."
+          "html": "The 3-3-2 put your strums between the beats. Today time gets a rest and you measure the other way, in pitch: how far apart two notes are."
         },
         {
           "t": "p",
@@ -4825,11 +4825,11 @@
         },
         {
           "t": "p",
-          "html": "Play <strong>Semitone · C to C♯</strong>: the open string 3, then fret 1. Then <strong>Whole step · C to D</strong>: open string 3, then fret 2. Keep the first note and your speed the same both times, so the only thing that changes is the distance."
+          "html": "Play <strong>Semitone · C to C♯</strong>: the open string 3, then fret 1. Then <strong>Whole step · C to D</strong>: open string 3, then fret 2. Keep the first note and your speed the same both times, so the only thing that changes is the distance. Which pair sounds more cramped?"
         },
         {
           "t": "p",
-          "html": "One fret is a <strong>semitone</strong>, also called a half step. Two frets is a <strong>whole step</strong>, also called a tone. Count the moves, not the frets you touched: open to fret 2 is two moves, so two semitones."
+          "html": "One fret is a <strong>semitone</strong>, also called a half step. Two frets is a <strong>whole step</strong>, also called a tone. Two names each, because music theory rarely settles for one. Count the moves, not the frets you touched: open to fret 2 is two moves, so two semitones."
         },
         {
           "t": "h2",
@@ -4860,11 +4860,11 @@
         },
         {
           "t": "p",
-          "html": "Listen for the distances. “Happy <em>birth</em>-” steps up from G to A: a whole step. “…to <em>you</em>“ steps down from C to B: a semitone. Two of today’s three intervals, inside a tune you’ve known since before you could read."
+          "html": "Listen for the distances. “Happy <em>birth</em>-” steps up from G to A: a whole step. “…to <em>you</em>” steps down from C to B: a semitone. Two of today’s three intervals, inside a tune you’ve known since before you could read."
         },
         {
           "t": "p",
-          "html": "That’s the most useful trick in ear training. When you meet a new interval, attach it to the start of a song you already know, and you’ll recognise it anywhere."
+          "html": "That’s a trick worth keeping. When you meet a new interval, attach it to the start of a song you already know, because a tune is far easier to recall than a count of frets."
         },
         {
           "t": "h2",
@@ -4897,7 +4897,7 @@
         },
         {
           "t": "p",
-          "html": "<strong>Interval Ear</strong> plays two notes and asks you to name the distance. A few minutes a day with it does more for your ear than any amount of reading."
+          "html": "<strong>Interval Ear</strong> plays two notes and asks you to name the distance. A few minutes a day is plenty, because an ear learns by guessing and being corrected, not by reading."
         },
         {
           "t": "tool",
@@ -4934,11 +4934,11 @@
         },
         {
           "t": "p",
-          "html": "On string 3, play frets <strong>0–2–4–5–7–9–11–12</strong>, letting your hand travel up the neck. That’s <strong>C major on one string</strong>: C, D, E, F, G, A, B, C."
+          "html": "On string 3, play frets <strong>0–2–4–5–7–9–11–12</strong>, letting your hand travel up the neck. That’s <strong>C major on one string</strong>: C, D, E, F, G, A, B, C. The jumps are not all the same size. Where are the small ones?"
         },
         {
           "t": "p",
-          "html": "Look at the gaps between those frets: <strong>2–2–1–2–2–2–1</strong>. Whole, whole, half, whole, whole, whole, half. That pattern <em>is</em> the major scale. Start it on any note and you get that note’s major scale. The two half steps, E to F and B to C, are what give it its shape."
+          "html": "Look at the gaps between those frets: <strong>2–2–1–2–2–2–1</strong>. Whole, whole, half, whole, whole, whole, half. That pattern <em>is</em> the major scale. Start it on any note and you get that note’s major scale. The two half steps, E to F and B to C, are the lopsided part, and they are what give it its shape."
         },
         {
           "t": "p",
@@ -4963,7 +4963,7 @@
         },
         {
           "t": "p",
-          "html": "Same notes, same order, a different route. Most of the time you’ll play scales like this, crossing strings instead of sliding along one. It works on high-G and low-G alike because string 4 isn’t involved."
+          "html": "Same notes, same order, a different route. Most of the time you’ll play scales like this, crossing strings instead of sliding along one, because the hand gets to stay where it is. It works on high-G and low-G alike because string 4 isn’t involved."
         },
         {
           "t": "h2",
@@ -4976,7 +4976,7 @@
         },
         {
           "t": "p",
-          "html": "The first line of the carol is the C major scale from top to bottom, every note in order, nothing added. A scale stops being an exercise the moment it has a rhythm."
+          "html": "The first line of the carol is the C major scale from top to bottom, every note in order, nothing added. A whole carol opens by walking downstairs. A scale stops being an exercise the moment it has a rhythm."
         },
         {
           "t": "h2",
@@ -5036,7 +5036,7 @@
         },
         {
           "t": "p",
-          "html": "That’s all it takes to turn major into minor. Same root, same fifth, one note a semitone lower, and the whole character changes. It works on tunes as well as chords, and you’ll hear one get turned inside out."
+          "html": "One fret. Guess how much a chord can change when a single note sinks that far, then play it and find out. It works on tunes as well as chords, and one of them is about to get turned inside out."
         },
         {
           "t": "figure",
@@ -5054,7 +5054,7 @@
         },
         {
           "t": "p",
-          "html": "A <strong>triad</strong> is a three-note chord made of a root, a third and a fifth. C is the root of both of these. The third moved from E to E♭, one semitone. G, the fifth, stayed put. That one semitone is the entire difference between major and minor. The “happy” and “sad” you hear in chords comes from it."
+          "html": "A <strong>triad</strong> is a three-note chord made of a root, a third and a fifth. C is the root of both of these. The third moved from E to E♭, one semitone. G, the fifth, stayed put. That one semitone is the entire difference between major and minor, which is a great deal of work for one fret. The “happy” and “sad” people hear in chords comes from it."
         },
         {
           "t": "p",
@@ -6135,7 +6135,7 @@
         },
         {
           "t": "p",
-          "html": "Now make a phrase that ends on A: E on 1, G on 2, A held from 3. That’s <strong>A phrase that lands on A</strong>. It sounds finished, because A is home."
+          "html": "Now make a phrase that ends on A: E on 1, G on 2, A held from 3. That’s <strong>A phrase that lands on A</strong>. It sounds finished, because A is home. Guess what it sounds like if it stops on G instead."
         },
         {
           "t": "p",
@@ -6203,7 +6203,7 @@
         },
         {
           "t": "p",
-          "html": "That’s the end of the first steps on ukulele. You can tune, play notes and rests, change chords in time, strum between the beats, hear intervals, build a scale and its chords, and make up your own lines. The <a href=\"#/library\">reference library</a> takes each of those further whenever you’re ready."
+          "html": "That’s nearly all of the first steps on ukulele. You can tune, play notes and rests, change chords in time, strum between the beats, hear intervals, build a scale and its chords, and make up your own lines. One lesson is left, and it takes your C chord up the neck. The <a href=\"#/library\">reference library</a> takes each of those further whenever you’re ready."
         }
       ]
     },
@@ -6262,7 +6262,7 @@
         },
         {
           "t": "p",
-          "html": "Press just behind the fret wire. If a note buzzes, move your fingertip closer to the wire before pressing harder."
+          "html": "Press just behind the fret wire, because that is where a string needs the least pressure to ring clean. If a note buzzes, move your fingertip closer to the wire before pressing harder."
         },
         {
           "t": "p",
@@ -6275,7 +6275,7 @@
         },
         {
           "t": "p",
-          "html": "Play it again, but stop each note after half a beat. For a fretted note, ease the finger’s pressure without lifting it off the string. For the open E, touch the string with your strumming hand. Stopping a string on purpose is called <strong>muting</strong>."
+          "html": "Play it again, but stop each note after half a beat. Guess first: will it still sound like the same piece? For a fretted note, ease the finger’s pressure without lifting it off the string, because a finger still resting on a string keeps it quiet. For the open E, touch the string with your strumming hand. Stopping a string on purpose is called <strong>muting</strong>."
         },
         {
           "t": "p",
@@ -6288,7 +6288,7 @@
         },
         {
           "t": "p",
-          "html": "Each fret raises the pitch by one <strong>semitone</strong>, the smallest step the instrument makes. The tune opens with one: E to F. Play <strong>E–F, slow then fast</strong>, and you’ll recognise a film about a shark."
+          "html": "Each fret raises the pitch by one <strong>semitone</strong>, the smallest step the instrument makes. The tune opens with one: E to F. Play <strong>E–F, slow then fast</strong>, and see whether a film about a shark comes to mind."
         },
         {
           "t": "p",
@@ -6323,7 +6323,7 @@
         },
         {
           "t": "p",
-          "html": "Next time, your first two chords, and a slow ballad to play them in."
+          "html": "Next time, your first two chords and a slow ballad to play them in. One of them costs a single finger."
         }
       ]
     },
@@ -6332,7 +6332,7 @@
       "replaceBlocks": [
         {
           "t": "p",
-          "html": "Five notes, no wrong ones. <strong>E, G, A, B and D</strong> sound good over every chord you know, so you can stop worrying about notes and think about the part that matters: rhythm, and where you stop."
+          "html": "Four chords can go round all night. Today you play over them. Five notes, no wrong ones: <strong>E, G, A, B and D</strong> sound good over every chord you know, so you can stop worrying about notes and think about the part that matters: rhythm, and where you stop."
         },
         {
           "t": "figure",
@@ -6386,7 +6386,7 @@
         },
         {
           "t": "p",
-          "html": "Take three: <strong>G, A and E</strong>. Play G and A quickly, G again, then hold E: <strong>A phrase that lands on E</strong>. It sounds finished, because E is home over Em."
+          "html": "Take three: <strong>G, A and E</strong>. Play G and A quickly, G again, then hold E: <strong>A phrase that lands on E</strong>. It sounds finished, because E is home over Em. Guess what it sounds like if it stops on A instead."
         },
         {
           "t": "p",
@@ -6430,7 +6430,7 @@
         {
           "t": "ul",
           "items": [
-            "<strong>Sounds like noodling?</strong> Fewer notes, and repeat yourself. A phrase played twice sounds intentional.",
+            "<strong>Sounds like noodling?</strong> Fewer notes, and repeat yourself. A phrase played twice sounds intentional, even if the first time was an accident.",
             "<strong>Not sure what to play?</strong> Borrow the rhythm of something you know and fill it with these notes."
           ]
         },
@@ -6532,11 +6532,11 @@
         },
         {
           "t": "p",
-          "html": "Beat 3 is the hard part. Your hand comes down exactly as before and passes in front of the strings without touching them. Most hands stop dead there the first few times. If yours does, slow right down and exaggerate the miss: swing down a clear finger’s width away from the strings."
+          "html": "Beat 3 is the hard part, which is odd, because it’s the one where you play nothing. Your hand comes down exactly as before and passes in front of the strings without touching them. Most hands stop dead there the first few times. If yours does, slow right down and exaggerate the miss: swing down a clear finger’s width away from the strings, so the miss is a movement and not a pause."
         },
         {
           "t": "p",
-          "html": "Why not just strum on 3? Hear <strong>With a strum on 3 · for comparison</strong>. It’s busier and flatter. In old faithful, the upstroke on the “and” of 2 is left ringing across beat 3. The ear expects something new on a strong beat and gets the tail of something old instead. That small surprise has a name, <strong>syncopation</strong>, and it’s the same push you heard in the 3-3-2."
+          "html": "Why not just strum on 3? Hear <strong>With a strum on 3 · for comparison</strong> and decide which you’d rather listen to for a whole song. The extra strum makes it busier and flatter. In old faithful, the upstroke on the “and” of 2 is left ringing across beat 3. The ear expects something new on a strong beat and gets the tail of something old instead. That small surprise has a name, <strong>syncopation</strong>, and it’s the same push the 3-3-2 has."
         },
         {
           "t": "h2",
@@ -6549,7 +6549,7 @@
         },
         {
           "t": "p",
-          "html": "<strong>Strum Lab</strong> has Old Faithful ready at Level 2 (<em>The missed strum</em>) so you can lock the skipped beat-3 swing against the drums before adding fast changes, or jump straight to the four-chord band loop below."
+          "html": "<strong>Strum Lab</strong> has Old Faithful waiting at Level 2 (<em>The missed strum</em>). Settle the skipped beat-3 swing against the drums there before you add fast changes, because a miss that wobbles alone falls apart mid-change. Or go straight to the four-chord band loop below."
         },
         {
           "t": "tool",
@@ -10253,9 +10253,10 @@
       "id": "guitar-path",
       "items": [
         "B00",
-        "B02R",
         "B01",
+        "B01T",
         "B02",
+        "B02R",
         "B03",
         "B04",
         "B05",
@@ -10269,7 +10270,6 @@
         "B07",
         "B08",
         "B09",
-        "B01T",
         "B09F",
         "B10",
         "B11",
@@ -10295,12 +10295,12 @@
         "u03",
         "u04",
         "u05",
-        "u11",
         "u06",
         "u07",
         "u08",
         "u09",
         "u10",
+        "u11",
         "u12",
         "u13"
       ]
