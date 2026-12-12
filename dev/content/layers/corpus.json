@@ -2102,7 +2102,7 @@
         {
           "t": "p",
           "html": "<strong>Chord Ear</strong> trains the difference by ear, two qualities first, then all four. <a href=\"#/practice/build?level=1&amp;target=triad\">Formula Builder</a> asks you to spell the chord before you hear it."
-        },
+        },{"t":"tool","tool":"practice","ex":"build","level":1,"target":"triad"},
         {
           "t": "tool",
           "tool": "practice",
@@ -4097,15 +4097,14 @@
         {
           "t": "p",
           "html": "You’ve been measuring the distance between two notes, one fret at a time. Put seven of those distances in a row and you have a scale."
+        },{
+          "t": "figure",
+          "example": "b07-scale",
+          "title": "Build G major on one string"
         },
         {
           "t": "p",
           "html": "A <strong>major scale</strong> isn’t a shape. It’s a pattern of steps, big and small, in a fixed order. On a single string you can see every step, because every fret is one semitone and nothing is hidden. By the end of the lesson that pattern turns up whole in a carol that comes round every December. Guess which, if you like."
-        },
-        {
-          "t": "figure",
-          "example": "b07-scale",
-          "title": "Build G major on one string"
         },
         {
           "t": "h2",
@@ -4295,15 +4294,14 @@
         {
           "t": "p",
           "html": "You built G major one step at a time, and found out why F needs a sharp. Notes from a scale can also sound at once, and that’s where chords come from."
+        },{
+          "t": "figure",
+          "example": "b08-triads",
+          "title": "Look inside E and Em"
         },
         {
           "t": "p",
           "html": "Today you take three notes, sound them together, and move one of them by a single fret. Two notes stay exactly where they are, one sinks a semitone, and the whole character changes. It works on tunes as well as chords, and one gets turned inside out before the end."
-        },
-        {
-          "t": "figure",
-          "example": "b08-triads",
-          "title": "Look inside E and Em"
         },
         {
           "t": "h2",
@@ -4455,7 +4453,7 @@
         {
           "t": "p",
           "html": "<strong>Chord Ear</strong> plays a chord and asks whether it’s major or minor. Listen for the third, the note you moved today, because nothing else tells the two apart. <a href=\"#/practice/build?level=1&amp;target=triad\">Formula Builder</a> asks you to pick a triad’s three notes."
-        },
+        },{"t":"tool","tool":"practice","ex":"build","level":1,"target":"triad"},
         {
           "t": "tool",
           "tool": "practice",
@@ -5814,7 +5812,7 @@
         {
           "t": "p",
           "html": "Then <strong>Root, root, fifth, root</strong>: four notes a bar, the fifth on beat 3. Busier, still solid. The root keeps beat 1, which is the beat that matters most, and the fifth decorates the middle of the bar."
-        },
+        },{"t":"tool","tool":"play","key":"C","mode":"major","bars":"I V vi IV","tempo":84,"name":"C, G, Am and F","style":"country","grips":"no","lead":"Root on 1, fifth on 3, a bar for each chord. When that sits, try root, root, fifth, root."},
         {
           "t": "h2",
           "id": "if-it-isnt-working",
@@ -6076,7 +6074,7 @@
         {
           "t": "p",
           "html": "Play the riff over an A minor loop instead, ending on A (string 3, open)."
-        },
+        },{"t":"tool","tool":"play","key":"A","mode":"minor","bars":"i i i i","tempo":96,"name":"A minor loop","style":"pop","grips":"no"},
         {
           "t": "check",
           "html": "Same notes, new home: over A minor, A is the note that sounds finished, and E becomes the question. An ending note is only home when the chords under it make it home."
@@ -6093,15 +6091,14 @@
         {
           "t": "p",
           "html": "You’ve got four chords and a strum that carries them. Today you put the chords down and make up your own lines over them. No sheet music, no tab, just five notes and some decisions."
+        },{
+          "t": "figure",
+          "example": "uke-u12",
+          "title": "Five notes to improvise with"
         },
         {
           "t": "p",
           "html": "The five notes are <strong>A, C, D, E and G</strong>. Every one of them sounds good over Am, C, F and G, so you can’t land on a wrong note. That frees you to think about the part that matters: rhythm and where you stop."
-        },
-        {
-          "t": "figure",
-          "example": "uke-u12",
-          "title": "Five notes to improvise with"
         },
         {
           "t": "h2",
@@ -7689,7 +7686,7 @@
         {
           "t": "p",
           "html": "There are eight-bar and sixteen-bar blues as well. What they share with the twelve is the trip to IV and the V near the end, whatever the bar count. Jam has <a href=\"#/jam/lib:blues8?key=A&amp;mode=major&amp;from=library\">an eight-bar one</a> to compare."
-        },
+        },{"t":"tool","tool":"play","lib":"blues8","key":"A","mode":"major","name":"Eight-bar blues in A","grips":"no"},
         {
           "t": "p",
           "html": "Most blues is played with a <strong>shuffle</strong>: each beat split long-short, where straight eighths would split it evenly. <a href=\"#/library/E04?s=straight-swung-and-shuffled\">Rhythm and metre</a> has the count."
@@ -9496,7 +9493,7 @@
         {
           "t": "p",
           "html": "Hear <strong>Root on string 6 · Gmaj7, G7, Gm7</strong>. One note drops a fret each time: first the seventh, then the third. Three chords with three different moods, and two one-fret moves between them."
-        },
+        },{"t":"tool","tool":"chords","chords":"Gmaj7:3x44xx,G7:3x34xx,Gm7:3x33xx","title":"Three shells from string 6","lead":"Press each in turn and watch which dot drops a fret."},
         {
           "t": "h2",
           "id": "from-string-5",

@@ -1,0 +1,276 @@
+[
+  {
+    "op": "insert",
+    "id": "B14",
+    "after": 15,
+    "block": {
+      "t": "tool",
+      "tool": "play",
+      "lib": "blues12",
+      "key": "A",
+      "mode": "major",
+      "tempo": 92,
+      "groove": "IL-RH-EIGHTH-SHUFFLE-01",
+      "name": "Twelve-bar blues in A",
+      "grips": "no"
+    },
+    "why": "P1: the sentence links to Jam for last time’s twelve bars; the card carries the link’s own parameters"
+  },
+  {
+    "op": "insert",
+    "id": "B05C",
+    "after": 21,
+    "block": {
+      "t": "tool",
+      "tool": "play",
+      "key": "G",
+      "mode": "major",
+      "bars": "vi IV I V",
+      "tempo": 88,
+      "name": "Em, C, G, D"
+    },
+    "why": "P1: the transfer task asks for this loop and the check links to Jam for it; the link’s own parameters"
+  },
+  {
+    "op": "insert",
+    "id": "E27",
+    "after": 22,
+    "block": {
+      "t": "tool",
+      "tool": "play",
+      "lib": "blues8",
+      "key": "A",
+      "mode": "major",
+      "name": "Eight-bar blues in A",
+      "grips": "no"
+    },
+    "why": "P1: “Jam has an eight-bar one to compare” is a link; lib and key from the link"
+  },
+  {
+    "op": "insert",
+    "id": "E31",
+    "after": 26,
+    "block": {
+      "t": "tool",
+      "tool": "play",
+      "lib": "dorianvamp",
+      "key": "A",
+      "scale": "dorian",
+      "name": "Am7 to D7",
+      "grips": "no"
+    },
+    "why": "P1: “Jam has a Dorian vamp to play over” is a link; this is N09’s own card"
+  },
+  {
+    "op": "insert",
+    "id": "E03",
+    "after": 24,
+    "block": {
+      "t": "tool",
+      "tool": "practice",
+      "ex": "build",
+      "level": 1,
+      "target": "triad"
+    },
+    "why": "P1: Formula Builder is named and reached only by a link; parameters are the link’s own"
+  },
+  {
+    "op": "insert",
+    "id": "B08",
+    "after": 24,
+    "block": {
+      "t": "tool",
+      "tool": "practice",
+      "ex": "build",
+      "level": 1,
+      "target": "triad"
+    },
+    "why": "P1: Formula Builder is named and reached only by a link; parameters are the link’s own"
+  },
+  {
+    "op": "insert",
+    "id": "E09",
+    "after": 37,
+    "block": {
+      "t": "tool",
+      "tool": "chords",
+      "chords": "Cmaj7:x324xx,G7:3x34xx",
+      "title": "Two shells: root, third, seventh"
+    },
+    "why": "P1: the sentence sends the reader to the Chord book to see the two shell grips it has just described"
+  },
+  {
+    "op": "move",
+    "id": "B13",
+    "figure": "b13-barre",
+    "after": 0,
+    "why": "P2: audit, first sound after 95 words; block 1 (how long the barre takes) reads the same under the figure"
+  },
+  {
+    "op": "move",
+    "id": "B08",
+    "figure": "b08-triads",
+    "after": 0,
+    "why": "P2: 87 words before the first sound; block 1 does not lean on block 0’s wording"
+  },
+  {
+    "op": "move",
+    "id": "B07",
+    "figure": "b07-scale",
+    "after": 0,
+    "why": "P2: 86 words before the first sound"
+  },
+  {
+    "op": "move",
+    "id": "B05S",
+    "figure": "b05s-sailor",
+    "after": 0,
+    "why": "P2: 74 words before the first sound; block 1 is the song’s history and reads well under its figure"
+  },
+  {
+    "op": "move",
+    "id": "u10",
+    "figure": "uke-u10",
+    "after": 0,
+    "why": "P2: 84 words and three paragraphs before the first sound"
+  },
+  {
+    "op": "move",
+    "id": "u12",
+    "figure": "uke-u12",
+    "after": 0,
+    "why": "P2: 80 words before the first sound"
+  },
+  {
+    "op": "move",
+    "id": "E26",
+    "figure": "e26-tunings",
+    "after": 0,
+    "why": "P2: 86 words before the first sound; block 3 does not introduce the figure, so nothing is orphaned"
+  },
+  {
+    "op": "insert",
+    "id": "B13",
+    "after": 18,
+    "block": {
+      "t": "tool",
+      "tool": "play",
+      "key": "A",
+      "mode": "minor",
+      "bars": "i bVII bVI V",
+      "tempo": 80,
+      "name": "Am, G, F, E",
+      "grips": "Am,G@3,F@1,E",
+      "lead": "The same four chords with the band, a bar each. One strum a bar is plenty while the barre is new."
+    },
+    "why": "P3: the lesson teaches Am, G, F, E and has no band; bars as E34’s card, tempo from the figure’s first variation, grips the lesson’s own (barres at frets 3 and 1)"
+  },
+  {
+    "op": "insert",
+    "id": "bs02",
+    "after": 9,
+    "block": {
+      "t": "tool",
+      "tool": "play",
+      "key": "C",
+      "mode": "major",
+      "bars": "I V vi IV",
+      "tempo": 84,
+      "name": "C, G, Am and F",
+      "style": "country",
+      "grips": "no",
+      "lead": "Root on 1, fifth on 3, a bar for each chord. When that sits, try root, root, fifth, root."
+    },
+    "why": "P3: block 8 asks for the root–fifth loop through C, G, Am and F and the lesson has no band; bs01’s card with a country band for the two-beat"
+  },
+  {
+    "op": "insert",
+    "id": "bs07",
+    "after": 16,
+    "block": {
+      "t": "tool",
+      "tool": "play",
+      "key": "A",
+      "mode": "minor",
+      "bars": "i i i i",
+      "tempo": 96,
+      "name": "A minor loop",
+      "style": "pop",
+      "grips": "no"
+    },
+    "why": "P3: “Play the riff over an A minor loop” has no A minor loop on the page; tempo is the riff’s own"
+  },
+  {
+    "op": "insert",
+    "id": "B13",
+    "after": 13,
+    "block": {
+      "t": "tool",
+      "tool": "chords",
+      "chords": "F@1,G@3",
+      "title": "One shape, two frets"
+    },
+    "why": "P4: full F is taught from a table and the slide to G from a sentence; the only chart on the page is little F"
+  },
+  {
+    "op": "insert",
+    "id": "N01",
+    "after": 5,
+    "block": {
+      "t": "tool",
+      "tool": "chords",
+      "chords": "F@1,Fm@1",
+      "title": "One finger lifts"
+    },
+    "why": "P4: the lesson’s two grips have no chart; after block 5 so the answer in block 4 stays next to its question"
+  },
+  {
+    "op": "insert",
+    "id": "N09",
+    "after": 6,
+    "block": {
+      "t": "tool",
+      "tool": "chords",
+      "chords": "Gmaj7:3x44xx,G7:3x34xx,Gm7:3x33xx",
+      "title": "Three shells from string 6",
+      "lead": "Press each in turn and watch which dot drops a fret."
+    },
+    "why": "P4: the table names these three grips exactly and no chart plays them"
+  },
+  {
+    "op": "insert",
+    "id": "N10",
+    "after": 5,
+    "block": {
+      "t": "tool",
+      "tool": "chords",
+      "chords": "Dm7:x535xx,G7:3x34xx,Cmaj7:x324xx",
+      "title": "Two, five, one in shells"
+    },
+    "why": "P4: the frets are in the prose and a table; the band card has grips=no"
+  },
+  {
+    "op": "insert",
+    "id": "B12",
+    "after": 19,
+    "block": {
+      "t": "tool",
+      "tool": "chords",
+      "chords": "C5:x355xx/x134xx",
+      "title": "C5, root on string 5"
+    },
+    "why": "P4: the transfer task’s grip, to press and compare once the answer is open"
+  },
+  {
+    "op": "insert",
+    "id": "B05S",
+    "after": 7,
+    "block": {
+      "t": "tool",
+      "tool": "changes",
+      "set": "Em,D",
+      "mode": "prep"
+    },
+    "why": "P5: block 7 asks which fingers are already at the right fret; What stays is that question, on these two chords"
+  }
+]

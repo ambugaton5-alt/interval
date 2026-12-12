@@ -20,6 +20,16 @@
 
 **Pilot.** Two editing agents are drafting patches only (`patches/guitar-a.json`, `patches/ukulele.json`); they write nothing else. I read every patch, apply, run preservation, build, verify and upload one batch at a time. Terms, Stand cards, progressions and licks follow the readings.
 
+## Progress · tools pass 1: 23 blocks added or moved in 19 readings · 13:49
+
+**Applied** (`tools.ops.json`, through `ops.mjs`). Seven figures moved to sit under the first paragraph (B13 B08 B07 B05S u10 u12 E26). Play cards where the text linked out to Jam or named a loop with no band (B14 twelve-bar in A; B05C Em C G D; E27 eight-bar blues; E31 Dorian vamp; B13 Am G F E; bs02 C G Am F; bs07 A minor loop). Chord cards where grips were only in a table (B13 F and G barre; N01 F and Fm; N09 and N10 shells; E09 shells; B12 C5). Formula Builder cards in E03 and B08; What stays for Em and D in B05S. Ids verified by the editor in `07-library-stand-practice.js`, `practice.js`, `progressions.json`, `chords.js`; hand-written grips through the voicing tool; listed per line in `tools.ops.notes.md`. I held back seven of the thirty drafted (an untested `meter` on a library card, cards that would land out of order, two weak drill matches).
+
+**Evidence.** Build check PASS; library 183 readings, 209 examples, 11 advisories (one more than before; not yet read), PASS; `ops.mjs --verify` 23 of 23 live; `run.mjs` 6/6; preservation 5/5. Headless Chrome at 412 × 749: all 19 readings load, the number of tool cards drawn equals the number of tool blocks in each, no “Opening the tool…” left standing, no page errors. No card was pressed or listened to.
+
+**Not done, and why.** Eight late-first-sound readings have no figure to move (B04 BC2 BC3 NC1 NC2 NC3 HV02 HV03): they need a new figure or card written. Checkpoint lists (BC1 BC2 BC3 NC1 NC3) link out from list items, which the tool cannot anchor. B02, u02 and MINI16 share strings and were refused.
+
+**To each lane.** No action.
+
 ## Progress · short texts polished, 26 lesson slips fixed · 13:44
 
 **New tools (mine).** `dev/corpus/polish/ops.mjs` (insert or move a block, or replace a string, in the layer files as text; `--verify` after a build), `textpatch.mjs` (exact-once edits to the term, Stand, progression and lick sources; refuses a changed number, route, token or quote), `BRIEF-SUPPORT.md`.
