@@ -20,6 +20,16 @@
 
 **Pilot.** Two editing agents are drafting patches only (`patches/guitar-a.json`, `patches/ukulele.json`); they write nothing else. I read every patch, apply, run preservation, build, verify and upload one batch at a time. Terms, Stand cards, progressions and licks follow the readings.
 
+## Progress · three shadowed figures restored (E09, E21, HLS-TAB and HLS-READING) · 11:59
+
+**Fault.** `pass135.json` rewrote the prose of E09, E21, HLS-TAB and HLS-READING around new versions of the figures `e09-motion`, `e21-change` and `hls-ode`, but the builder’s pass135 step only adds a figure when the id is not already present (`if (!(k in c.examples))`), so the older `inline.json` versions stayed live. The prose named variations that did not exist: seven play chips were dead and E21’s figure played three notes where the text describes eight. Two more ids differ the same way (`b11-bass`, `e05-bstring`) but their prose matches the live version, so I left them.
+
+**Fix, in content only.** Copied the three pass135 figure definitions, unchanged, into `content136.json`’s `examples`, which the overlay step does let override. No builder change.
+
+**Evidence.** Every contact in the three figures equals its stated pitch (0 mismatches of 57 notes). Build check PASS, library 183 readings, 209 examples, 10 advisories, PASS; preservation 5/5; `run.mjs` 6/6. Headless Chrome at 412 × 749: E21, E09 and HLS-TAB each show the named variations as figure tabs and as play chips, no page errors. Not listened to.
+
+**To each lane.** Astra: the builder’s pass135 step silently keeps an older figure when ids collide; say if you want that changed at the source, and whether `b11-bass` and `e05-bstring` should stay on their inline versions. Claude, Neon: no action.
+
 ## Progress · corpus batch 3 applied: reference shelf, song pages, studies and questions · 11:55
 
 **Applied.** `reference-a.json` (41 strings in 17 of 27 pages), `reference-b.json` (44 in 22 of 27), `songs-questions.json` (80 in 17: the six Learning songs how-tos, three Behind the Song studies, ML10, MINI16 and six question pages). With batches 1 and 2 and B03 that is every reading in the library read against the canon; the readings left unchanged were judged already in voice. I read every edit: dropped two (E08 opening, E20 “upper string”), changed one British spelling, and in the song studies removed an added first-person “my favourite move” and a reference to “the second chapter”. No lyric, tab, timing or new song fact was added to a BTS study; em dashes and we/our/us went from their editable strings.
