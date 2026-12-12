@@ -52,3 +52,11 @@ Chris also asked for every lesson to be an engaging thing to hear and see, using
 `<reading id> · after block <i> · <the tool line as READING_TOOLS.md writes it, or "move figure <example> to after block <i>"> · <why, in a sentence>`
 
 Propose one only where the reading asks the player to do something a tool does and the tool is not on the page at that sentence, where the first sound comes late, or where a link sends the reader away to do the step. Do not invent exercise ids, grooves or library ids: where you do not know the exact id, describe the tool in words and say so. `node dev/corpus/polish/tools_audit.mjs` prints the measured gaps for the whole library.
+
+## Path order and threads
+
+Read each path in the order given in your task. If a lesson's opening or its "Next time" line does not match the lesson before or after it in that order, do not rewrite the thread to fit: report it in your notes (reading id, block, what it says, what it would need to say). Two paths were found listed in the wrong order on 12 December and were put back; the text is usually right and the list wrong.
+
+## Strings the checker refuses as duplicates
+
+A few readings share paragraphs word for word with a twin (for example B02 and u02), and the checker refuses those. Leave them out of the patch and list them in your notes with the replacement you would make.

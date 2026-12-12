@@ -3931,11 +3931,11 @@
       "replaceBlocks": [
         {
           "t": "p",
-          "html": "Everything up to the checkpoint was about when: beats, rests, strums, changes that land on time. Today we leave time alone and measure the other way, in pitch: how far apart two notes are."
+          "html": "Everything up to the checkpoint was about when: beats, rests, strums, changes that land on time. Today the clock is left alone and you measure the other way, in pitch: how far apart two notes are."
         },
         {
           "t": "p",
-          "html": "Play E, then G. Now E, then G♯. The first note stayed put and the second moved up one fret, but the pair sounds noticeably different: brighter, wider. One fret did that."
+          "html": "Play E, then G. Now E, then G♯. The first note stayed put and the second moved up one fret. Which pair sounds brighter to you? Hold your answer. One fret did that, and in a few minutes the difference has a name."
         },
         {
           "t": "figure",
@@ -3949,7 +3949,7 @@
         },
         {
           "t": "p",
-          "html": "On string 1, play <strong>open, then fret 3</strong>: E to G. Then <strong>open, then fret 4</strong>: E to G♯. Alternate <strong>E4–G4 · minor third</strong> and <strong>E4–G♯4 · major third</strong> at the same pace, and try to sing or imagine the second note before you hear it."
+          "html": "On string 1, play <strong>open, then fret 3</strong>: E to G. Then <strong>open, then fret 4</strong>: E to G♯. Alternate <strong>E4–G4 · minor third</strong> and <strong>E4–G♯4 · major third</strong> at the same pace, and try to sing or imagine the second note before you hear it, because a distance you can predict is one you have started to own. The pair with G♯ is the wider one, and the brighter."
         },
         {
           "t": "p",
@@ -3990,7 +3990,7 @@
         },
         {
           "t": "p",
-          "html": "“Minor” and “major” tell you which size: three semitones or four. So the letters give the name and the frets measure the size. A third isn’t three frets. It’s three or four, depending on which third."
+          "html": "“Minor” and “major” tell you which size: three semitones or four. So the letters give the name and the frets measure the size. A third isn’t three frets. It’s three or four, depending on which third, and yes, theory could have made that easier."
         },
         {
           "t": "p",
@@ -4008,14 +4008,14 @@
         },
         {
           "t": "p",
-          "html": "The most useful habit in ear training is tying each interval to the start of a song you already know."
+          "html": "An interval by itself is hard to hold in your head. A song you already know isn’t, so tie each interval to the start of one."
         },
         {
           "t": "ul",
           "items": [
             "<strong>Major third · When the Saints</strong>: “Oh when the saints” goes C, E, F, G. C to E is the major third. Play it: string 2 fret 1, then string 1 open, fret 1, fret 3. You strummed this song in G; here it starts on C, and it’s still the same tune.",
             "<strong>Minor third · Brahms’ Lullaby</strong>: “Lul-la-by” goes E, E, G. E up to G is the minor third, the same pair you just played on string 1.",
-            "<strong>Happy Birthday · first line</strong> is the two seconds: “Happy <em>birth</em>-” is a whole step up, “…to <em>you</em>“ a semitone down."
+            "<strong>Happy Birthday · first line</strong> is the two seconds: “Happy <em>birth</em>-” is a whole step up, “…to <em>you</em>” a semitone down."
           ]
         },
         {
@@ -4029,7 +4029,7 @@
         },
         {
           "t": "p",
-          "html": "On string 3, A is at fret 2. Go up three frets to C at fret 5. Count A, B, C: another minor third, made of completely different notes. <strong>A3–C4, then C4–A3</strong> plays it up and down. The notes changed; the distance didn’t."
+          "html": "On string 3, A is at fret 2. Go up three frets to C at fret 5. Count A, B, C: another minor third, made of completely different notes. Saints or lullaby? <strong>A3–C4, then C4–A3</strong> plays it up and down. The notes changed; the distance didn’t."
         },
         {
           "t": "lens",
@@ -4100,7 +4100,7 @@
         },
         {
           "t": "p",
-          "html": "A <strong>major scale</strong> isn’t a shape. It’s a pattern of steps, big and small, in a fixed order. On a single string you can see every step, because each fret is the same size and nothing is hidden. And by the end of the lesson you’ll find that pattern hiding in a carol you’ve heard every December of your life."
+          "html": "A <strong>major scale</strong> isn’t a shape. It’s a pattern of steps, big and small, in a fixed order. On a single string you can see every step, because every fret is one semitone and nothing is hidden. By the end of the lesson that pattern turns up whole in a carol that comes round every December. Guess which, if you like."
         },
         {
           "t": "figure",
@@ -4114,7 +4114,7 @@
         },
         {
           "t": "p",
-          "html": "Start on open string 3, G. Play frets <strong>0–2–4–5–7–9–11–12</strong>, one note at a time, letting your hand travel up the neck. That’s <strong>G major · open to fret 12</strong>."
+          "html": "Start on open string 3, G. Play frets <strong>0–2–4–5–7–9–11–12</strong>, one note at a time, letting your hand travel up the neck. That’s <strong>G major · open to fret 12</strong>. Two of those jumps are smaller than the rest. Which two?"
         },
         {
           "t": "table",
@@ -4169,7 +4169,7 @@
         },
         {
           "t": "p",
-          "html": "Seven different note names, then G again an octave up. A <strong>scale</strong> is a set of notes in pitch order, and this order of steps, <strong>2–2–1–2–2–2–1</strong>, is what makes it major. Start that pattern on any note and you get that note’s major scale."
+          "html": "The small jumps are B to C and F♯ to G, one fret each. Seven different note names, then G again an octave up. A <strong>scale</strong> is a set of notes in pitch order, and this order of steps, <strong>2–2–1–2–2–2–1</strong>, is what makes it major. Start that pattern on any note and you get that note’s major scale."
         },
         {
           "t": "h2",
@@ -4178,7 +4178,7 @@
         },
         {
           "t": "p",
-          "html": "Hear <strong>E4–F♯4–G4 · 2 then 1</strong>: two semitones, then one. Now <strong>E4–F4–G4 · 1 then 2</strong>. Plain F swaps the last two steps and breaks the pattern. You’d still be playing seven notes, just not G major. The sharp is how the pattern survives starting on G."
+          "html": "Hear <strong>E4–F♯4–G4 · 2 then 1</strong>: two semitones, then one. Now <strong>E4–F4–G4 · 1 then 2</strong>. Which one sounds like the top of the scale you just played? Plain F swaps the last two steps and breaks the pattern. You’d still be playing seven notes, just not G major. The sharp is how the pattern survives starting on G."
         },
         {
           "t": "p",
@@ -4298,7 +4298,7 @@
         },
         {
           "t": "p",
-          "html": "Today you take three notes, sound them together, and move one of them by a single fret, which is enough to turn major into minor. Same root, same fifth, one note a semitone lower, and the whole character changes. It works on tunes as well as chords, and you’ll hear one get turned inside out."
+          "html": "Today you take three notes, sound them together, and move one of them by a single fret. Two notes stay exactly where they are, one sinks a semitone, and the whole character changes. It works on tunes as well as chords, and one gets turned inside out before the end."
         },
         {
           "t": "figure",
@@ -4312,7 +4312,7 @@
         },
         {
           "t": "p",
-          "html": "Put your middle finger on <strong>string 4, fret 2</strong> and your index on <strong>string 3, fret 1</strong>. Leave string 2 open. Play only those three strings: <strong>E–G♯–B</strong>, a small E major chord."
+          "html": "Put your middle finger on <strong>string 4, fret 2</strong> and your index on <strong>string 3, fret 1</strong>. Leave string 2 open. Play only those three strings, so each note sounds once and nothing hides: <strong>E–G♯–B</strong>, a small E major chord."
         },
         {
           "t": "table",
@@ -4342,7 +4342,7 @@
         },
         {
           "t": "p",
-          "html": "Now lift your index and play the same three strings: <strong>E–G–B</strong>. That’s the Em from <a href=\"#/library/B03\">your first two chords</a>, in miniature."
+          "html": "Now lift your index and play the same three strings: <strong>E–G–B</strong>. That’s the Em from <a href=\"#/library/B03\">your first two chords</a>, in miniature. Go back and forth a few times. Which of the three notes is doing the changing?"
         },
         {
           "t": "h2",
@@ -4351,7 +4351,7 @@
         },
         {
           "t": "p",
-          "html": "In <strong>Three strings · E major then Em</strong>, listen only for the middle note: G♯ falling to G. E and B don’t move at all."
+          "html": "The middle one. In <strong>Three strings · E major then Em</strong>, listen only for it: G♯ sinking to G. E and B don’t move at all."
         },
         {
           "t": "p",
@@ -4413,7 +4413,7 @@
         },
         {
           "t": "p",
-          "html": "Now change every E to <strong>E♭</strong>, string 2, fret 4, and leave everything else alone. Listen to <strong>Frère Jacques · minor</strong>. A nursery round becomes something slow and dark. Gustav Mahler did exactly this in his First Symphony: the same tune, in minor, as a funeral march."
+          "html": "Now change every E to <strong>E♭</strong>, string 2, fret 4, and leave everything else alone. Guess what that does to a nursery round, then listen to <strong>Frère Jacques · minor</strong>. Gustav Mahler did exactly this in his First Symphony: the same tune, in minor, as a funeral march."
         },
         {
           "t": "p",
@@ -4454,7 +4454,7 @@
         },
         {
           "t": "p",
-          "html": "<strong>Chord Ear</strong> plays a chord and asks whether it’s major or minor. Listen to the middle note, the one you moved today. <a href=\"#/practice/build?level=1&amp;target=triad\">Formula Builder</a> asks you to pick a triad’s three notes."
+          "html": "<strong>Chord Ear</strong> plays a chord and asks whether it’s major or minor. Listen for the third, the note you moved today, because nothing else tells the two apart. <a href=\"#/practice/build?level=1&amp;target=triad\">Formula Builder</a> asks you to pick a triad’s three notes."
         },
         {
           "t": "tool",
@@ -4477,7 +4477,7 @@
         },
         {
           "t": "p",
-          "html": "On a piano each note has one key. On a guitar, most notes have two or three addresses. That sounds like more to learn. It’s really more choice, and the choices are a large part of what makes one guitarist sound different from another."
+          "html": "On a piano each note has one key. On a guitar, most notes have two or three addresses, which is either generous or careless, depending on the day. That sounds like more to learn. It’s really more choice, and the choices are a large part of what makes one guitarist sound different from another."
         },
         {
           "t": "figure",
@@ -4491,7 +4491,7 @@
         },
         {
           "t": "p",
-          "html": "Play <strong>string 3, fret 4</strong>, then the <strong>open second string</strong>. Both are B, at exactly the same height. Two sources for one pitch is a <strong>unison</strong>. Hear <strong>B twice · two strings</strong>. They won’t sound quite identical: the strings have different thicknesses, so the same pitch comes out a little rounder on one and a little brighter on the other."
+          "html": "Play <strong>string 3, fret 4</strong>, then the <strong>open second string</strong>. Same pitch, or a hair apart? Both are B, at exactly the same height, and two sources for one pitch is a <strong>unison</strong>. Hear <strong>B twice · two strings</strong>. They won’t sound quite identical, though: the strings have different thicknesses, so the same pitch comes out a little rounder on one and a little brighter on the other."
         },
         {
           "t": "lens",
@@ -4524,7 +4524,7 @@
         },
         {
           "t": "p",
-          "html": "Play G–B–D–B, one note per beat, with small gaps between notes. Hear <strong>G–B–D–B · one string</strong>, then <strong>G–B–D–B · two strings, separate</strong>."
+          "html": "Play G–B–D–B, one note per beat, with small gaps between notes. Hear <strong>G–B–D–B · one string</strong>, then <strong>G–B–D–B · two strings, separate</strong>, and try both from the table. Which hand does the travelling in each?"
         },
         {
           "t": "table",
@@ -4568,7 +4568,7 @@
         },
         {
           "t": "p",
-          "html": "Now hear <strong>G keeps ringing below B–D–B</strong>. Use the two-string route and let the open G sound for the whole bar while B, D and B move above it."
+          "html": "Now hear <strong>G keeps ringing below B–D–B</strong>. Use the two-string route and let the open G sound for the whole bar while B, D and B move above it. Then try to get the same thing out of the one-string route."
         },
         {
           "t": "p",
@@ -5439,7 +5439,7 @@
         },
         {
           "t": "p",
-          "html": "It ends on D, so it doesn’t sound finished. It’s a question, and it’s waiting."
+          "html": "Did that sound finished? It ends on D and not on home, so no. It’s a question, left hanging until someone replies."
         },
         {
           "t": "h2",
@@ -5491,7 +5491,7 @@
           "t": "ul",
           "items": [
             "<strong>Can’t remember the call?</strong> Sing it back first, then play it. If you can’t sing it, you can’t answer it yet. Ask for it again.",
-            "<strong>Your answer starts late?</strong> Start it on the same beat the call started on, even if you only play one note.",
+            "<strong>Your answer starts late?</strong> Start it on the same beat the call started on, even if you only play one note, because one note on time sounds more like a reply than a clever line that comes in late.",
             "<strong>Answers all sound the same?</strong> Change one thing each time: a note, a length, where the gap goes."
           ]
         },
@@ -5537,7 +5537,7 @@
         },
         {
           "t": "p",
-          "html": "Thumb on string 5, middle finger on string 1. Pluck both at once, as if you were picking something up between them. Hear <strong>The pinch</strong>: G4 and D4 together, the top and bottom of the banjo’s bright end."
+          "html": "Thumb on string 5, middle finger on string 1. Pluck both at once, as if you were picking something up between them. Hear <strong>The pinch</strong>: G4 and D4 together, the top and bottom of the banjo’s bright end. Then listen to your own. One sound, or two?"
         },
         {
           "t": "p",
@@ -5565,7 +5565,7 @@
           "t": "ul",
           "items": [
             "<strong>The pinch sounds like two notes?</strong> Slow down and aim for one click. It’s fine to exaggerate the squeeze at first.",
-            "<strong>Your hand drifts?</strong> Check the ring and little fingers are still resting on the head.",
+            "<strong>Your hand drifts?</strong> Check the ring and little fingers are still resting on the head, because they are the hand’s only fixed point.",
             "<strong>The thumb hits two strings?</strong> Pick with the side of the thumb tip, moving down towards the floor rather than across the strings."
           ]
         },
@@ -5584,11 +5584,11 @@
         },
         {
           "t": "check",
-          "html": "The bass line now goes down then up instead of up then down. Same chord, same rhythm, a slightly different swing to it."
+          "html": "The thumb’s line now starts low and steps up, where before it started high and stepped down. Same chord, same rhythm, a slightly different swing to it."
         },
         {
           "t": "p",
-          "html": "<strong>Gap Click</strong> gives you a click to roll against, then takes it away for a bar. The banjo lives or dies on even timing, so a few rounds a day pay off fast."
+          "html": "<strong>Gap Click</strong> gives you a click to play your pinches against, then takes it away for a bar. The banjo lives or dies on even timing, so a few rounds a day are well spent."
         },
         {
           "t": "tool",
@@ -5640,11 +5640,11 @@
         },
         {
           "t": "p",
-          "html": "Pick open string 3, G. While it rings, bring a fretting finger down hard on fret 2, right behind the fret wire. The string jumps to A without being picked again. Hear <strong>Hammer-on · G to A on string 3</strong>."
+          "html": "Pick open string 3, G. While it rings, bring a fretting finger down hard on fret 2, right behind the fret wire. The string jumps to A without being picked again. Hear <strong>Hammer-on · G to A on string 3</strong>, then try your own. Is your A as loud as your G?"
         },
         {
           "t": "p",
-          "html": "The finger has to land firmly and quickly, like a small hammer, hence the name. Too gentle and the A is faint; too slow and there’s a gap."
+          "html": "The finger has to land firmly and quickly, like a small hammer. For once the name is also the instruction. Too gentle and the A is faint; too slow and there’s a gap."
         },
         {
           "t": "h2",
@@ -5747,7 +5747,7 @@
       "replaceBlocks": [
         {
           "t": "p",
-          "html": "The root says which chord it is. The <strong>fifth</strong> is the note that agrees with it most: it’s in every major and minor chord, and it sounds solid under anything. Add it to your roots and the bass line starts to bounce."
+          "html": "The root names the chord. Its closest neighbour is the <strong>fifth</strong>, the note that blends with it most: it’s in every major and minor chord, and it sounds solid under anything. Add it to your roots and the bass line starts to bounce."
         },
         {
           "t": "figure",
@@ -5761,11 +5761,11 @@
         },
         {
           "t": "p",
-          "html": "From any root, the fifth is <strong>one string up and two frets up</strong>. From C at string 3, fret 3, the fifth is G at string 2, fret 5. Hear <strong>C, then its fifth</strong>."
+          "html": "From any root, the fifth is <strong>one string up and two frets up</strong>. From C at string 3, fret 3, the fifth is G at string 2, fret 5. Hear <strong>C, then its fifth</strong>. Does the second note pull away from the first, or sit beside it?"
         },
         {
           "t": "p",
-          "html": "In standard tuning, E A D G from the lowest string, the strings are all a fourth apart, so that shape works from every root on strings 4, 3 and 2. Learn it once and you have the fifth of every chord. The table is in standard tuning too. In Drop D the lowest string is a tone down: a root on it sits two frets higher than the table says, and its fifth is on the same fret, one string up."
+          "html": "In standard tuning, E A D G from the lowest string, the strings are all a fourth apart, so that shape works from every root on strings 4, 3 and 2. That is the luck of the bass: learn a shape once and you have the fifth of every chord. The table is in standard tuning too. In Drop D the lowest string is a tone down: a root on it sits two frets higher than the table says, and its fifth is on the same fret, one string up."
         },
         {
           "t": "table",
@@ -5809,7 +5809,7 @@
         },
         {
           "t": "p",
-          "html": "Play <strong>Root–fifth · the loop</strong>: root on beat 1, fifth on beat 3, through C, G, Am and F. Country players call this a <strong>two-beat</strong>, and it’s under a great deal of folk and country music too. Each note lasts two beats."
+          "html": "Play <strong>Root–fifth · the loop</strong>: root on beat 1, fifth on beat 3, through C, G, Am and F. Country players call this a <strong>two-beat</strong>, and it’s under a great deal of folk music as well. Each note lasts two beats."
         },
         {
           "t": "p",
@@ -5824,7 +5824,7 @@
           "t": "ul",
           "items": [
             "<strong>Stretch feels big?</strong> Use your index finger for the root and your ring or little finger for the fifth, and let your thumb sit behind the middle finger.",
-            "<strong>Fifth sounds wrong?</strong> Check you went <em>up</em> a string, towards the floor, not down."
+            "<strong>Fifth sounds wrong?</strong> Check you went <em>up</em> a string, not down. Up means up in pitch, which is towards the floor. The naming was not done with gravity in mind."
           ]
         },
         {
@@ -5865,7 +5865,7 @@
       "replaceBlocks": [
         {
           "t": "p",
-          "html": "In most bands the bass and the kick drum are a team. When they hit together, the groove feels solid; when they argue, it feels messy even if both are technically in time. So the next skill isn’t a new note. It’s a rhythm."
+          "html": "In most bands the bass and the kick drum are a team. When they hit together, the groove feels solid; when they miss each other, it feels messy even if both are technically in time. So the next skill isn’t a new note. It’s a rhythm."
         },
         {
           "t": "figure",
@@ -5892,7 +5892,7 @@
         },
         {
           "t": "p",
-          "html": "Now play only three notes: on <strong>1</strong>, on the <strong>and of 2</strong>, and on <strong>4</strong>. Hear <strong>The 3-3-2 · E</strong>. Count the half-beats between the notes: three, three, then two. That’s why it’s called the <strong>3-3-2</strong>, and it’s under rock and roll, Latin music, reggaeton and a great deal of pop. Kick drums play it constantly, which is exactly why a bass line that plays it locks in."
+          "html": "Now play only three notes: on <strong>1</strong>, on the <strong>and of 2</strong>, and on <strong>4</strong>. Hear <strong>The 3-3-2 · E</strong>. Three notes where there were four: does it groove less, or more? Count the half-beats between the notes: three, three, then two. That’s why it’s called the <strong>3-3-2</strong>, and it’s under rock and roll, Latin music, reggaeton and a great deal of pop. Kick drums play it constantly, which is exactly why a bass line that plays it locks in."
         },
         {
           "t": "p",
@@ -5914,7 +5914,7 @@
         },
         {
           "t": "p",
-          "html": "Start the band and listen to the kick drum before you play. Then play your 3-3-2 and try to make your notes and the kick land as one sound. If the drummer plays something else, follow the drummer: the bass’s job is to agree."
+          "html": "Start the band and listen to the kick drum before you play. Then play your 3-3-2 and try to make your notes and the kick land as one sound. If the drummer plays something else, follow the drummer, because a bass and a kick that land apart sound like a mistake, whoever was right."
         },
         {
           "t": "tool",
@@ -6035,7 +6035,7 @@
         },
         {
           "t": "p",
-          "html": "Hear <strong>The riff · ending on D</strong>. Bar 1: E, E, G, a longer A, then G, A. Bar 2: B, A, G, then a held D. It sounds good, and it sounds <em>unfinished</em>. D isn’t home, so the ear wants more."
+          "html": "Hear <strong>The riff · ending on D</strong>. Bar 1: E, E, G, a longer A, then G, A. Bar 2: B, A, G, then a held D. Does it sound <em>finished</em>? D isn’t home, so the ear is left waiting for more."
         },
         {
           "t": "p",
@@ -6079,7 +6079,7 @@
         },
         {
           "t": "check",
-          "html": "Same notes, new home: over A minor, A is the note that sounds finished, and E becomes the question. The ending note only means “home” when the music agrees."
+          "html": "Same notes, new home: over A minor, A is the note that sounds finished, and E becomes the question. An ending note is only home when the chords under it make it home."
         },
         {
           "t": "p",
@@ -6641,7 +6641,7 @@
         },
         {
           "t": "p",
-          "html": "Music’s alphabet runs from A to G and then starts again. Walk it up string 6 from the open E with <strong>String 6 · the natural notes</strong>."
+          "html": "Music’s alphabet runs from A to G and then starts again. Walk it up string 6 from the open E with <strong>String 6 · the natural notes</strong>, and watch the gaps as you go. They aren’t all the same size. Where are the short ones?"
         },
         {
           "t": "table",
@@ -6673,11 +6673,11 @@
         },
         {
           "t": "p",
-          "html": "Most letters sit two frets apart. Two pairs sit only one apart: E to F, and B to C. You met both early on, in the Ode to Joy lesson. Everything else follows from those two tight spots, because if you know where they are, you can count your way to any note."
+          "html": "Most letters sit two frets apart. Two pairs sit only one apart: E to F, and B to C. Lopsided, and it has to be, because seven letters won’t spread evenly over twelve frets. You met both pairs early on, in the Ode to Joy lesson. Everything else follows from those two tight spots: know where they are and you can count your way to any note."
         },
         {
           "t": "p",
-          "html": "The frets you stepped over have names as well. One fret above a letter is its <strong>sharp</strong> (♯). One fret below is its <strong>flat</strong> (♭). Fret 2 on string 6 is F♯, and it’s also G♭: one fret, two names. Which name is right depends on the key, and for finding a chord either will do."
+          "html": "The frets you stepped over have names as well. One fret above a letter is its <strong>sharp</strong> (♯). One fret below is its <strong>flat</strong> (♭). Fret 2 on string 6 is F♯, and it’s also G♭: one fret, two names, a habit theory never grew out of. Which name is right depends on the key, and for finding a chord either will do."
         },
         {
           "t": "p",
@@ -6769,7 +6769,7 @@
         },
         {
           "t": "p",
-          "html": "Hold A and take the finger off string 3, so that string rings open. That’s <strong>A7</strong>. Hear <strong>A, then A7 · one finger lifts</strong>, and listen for the one note that changed. The A on string 3 became an open G."
+          "html": "Hold A and take the finger off string 3, so that string rings open. That’s <strong>A7</strong>. Hear <strong>A, then A7 · one finger lifts</strong>, and listen for the one note that changed. Did it go up or down? Down: the A on string 3 became an open G."
         },
         {
           "t": "p",
@@ -6799,7 +6799,7 @@
         },
         {
           "t": "p",
-          "html": "Each time, one of the chord’s spare roots dropped by two frets."
+          "html": "Each time, one of the chord’s spare roots dropped by two frets. Each chord had a root to spare, so nothing was lost and one new note was gained."
         },
         {
           "t": "table",
@@ -6842,7 +6842,7 @@
         },
         {
           "t": "p",
-          "html": "Play <strong>E to A · without the seventh</strong>, then <strong>E7 to A · the pull home</strong>. The roots are the same. The second version sounds as though E7 had to go to A."
+          "html": "Play <strong>E to A · without the seventh</strong>, then <strong>E7 to A · the pull home</strong>. The roots are the same both times. In which one does the first chord sound as though it had to go to A?"
         },
         {
           "t": "p",
@@ -6943,7 +6943,7 @@
         },
         {
           "t": "p",
-          "html": "The catch is in “take away”. Lift the finger straight up and C barely speaks. Instead, flick the fingertip slightly toward the floor as it leaves, so it plucks the string on its way out. A pull-off is a small pluck made by the fretting hand: <strong>Pull-off · D to C</strong>."
+          "html": "The catch is in “take away”. Lift the finger straight up and C barely sounds, because nothing gave the string a fresh push. Instead, flick the fingertip slightly toward the floor as it leaves, so it plucks the string on its way out. A pull-off is a small pluck made by the fretting hand: <strong>Pull-off · D to C</strong>."
         },
         {
           "t": "p",
@@ -6960,7 +6960,7 @@
         },
         {
           "t": "p",
-          "html": "That E is outside the box, or seems to be. Hear <strong>The same E at two addresses</strong>: string 3, fret 9 is exactly the note at string 2, fret 5, which has been in the box all along. The slide didn’t find a new note. It found a second road to one you had, and it carried your hand two frets up the neck on the way. That’s how players leave the box: through a note that lives on both sides."
+          "html": "That E is outside the box. Or is it? Hear <strong>The same E at two addresses</strong>: string 3, fret 9 is exactly the note at string 2, fret 5, which has been in the box all along. The slide didn’t find a new note. It found a second road to one you had, and it carried your hand two frets up the neck on the way. That’s how players leave the box: through a note that lives on both sides."
         },
         {
           "t": "h2",
@@ -6973,7 +6973,7 @@
         },
         {
           "t": "p",
-          "html": "In <strong>Call &amp; Answer</strong>, give yourself a rule for a few minutes: every answer has to contain one hammer-on or one slide."
+          "html": "In <strong>Call &amp; Answer</strong>, give yourself a rule for a few minutes: every answer has to contain one hammer-on or one slide, so the new moves turn up inside your own phrases and not only in drills."
         },
         {
           "t": "tool",
@@ -7009,7 +7009,7 @@
       "replaceBlocks": [
         {
           "t": "p",
-          "html": "No new material today. You’ve collected eight chords, four ways to strum and a method for changing on time, and it’s worth ten minutes to find out which of those you own and which you’re still borrowing. Nothing here is scored. You’re the judge, and an honest “not yet” is as useful as a yes."
+          "html": "No new material today. You’ve collected eight chords, four ways to strum and a method for changing on time, and it’s worth ten minutes to find out which of those you own and which you’re still borrowing. Press Play and hear the eight go by. Is there one your hand would rather skip? Nothing here is scored. You’re the judge, and an honest “not yet” is as useful as a yes."
         },
         {
           "t": "figure",
@@ -7025,8 +7025,8 @@
           "t": "ol",
           "items": [
             "<strong>Play all eight chords with every string clear.</strong> Hear <strong>Eight chords · one strum each</strong>, then check yours one string at a time: Em, Am, D, C, G, A, E, Dm. <a href=\"#/library/chords\">The Chord book</a> has every grip if one has slipped.",
-            "<strong>Change in time.</strong> Hear <strong>Four changes worth timing</strong>, then open <a href=\"#/practice/changes?level=3&amp;set=G,C\">Chord changes</a> and count a clean minute for each pair: Em and Am, G and C, C and D, A and E. Write the four numbers down. A common teaching marker is around thirty clean changes in a minute; twenty is enough to get through a slow song.",
-            "<strong>Keep the hand swinging.</strong> Four bars of the 3-3-2, then four of old faithful, on one chord, without the strumming hand stopping.",
+            "<strong>Change in time.</strong> Hear <strong>Four changes worth timing</strong>, then open <a href=\"#/practice/changes?level=3&amp;set=G,C\">Chord changes</a> and count a clean minute for each pair: Em and Am, G and C, C and D, A and E. Write the four numbers down, so next week has something to beat. A common teaching marker is around thirty clean changes in a minute; twenty is enough to get through a slow song.",
+            "<strong>Keep the hand swinging.</strong> Four bars of the 3-3-2, then four of old faithful, on one chord, without the strumming hand stopping, because that swing is what keeps your time.",
             "<strong>Count three.</strong> Bass, strum, strum through G, C and D, hitting the right bass string each time.",
             "<strong>Hold a rest.</strong> Four returns in a row on <a href=\"#/practice/keep-time?level=3\">Gap Click</a>, a bar of silence each, without rushing the gap.",
             "<strong>Read the pictures.</strong> Take any chord you haven’t played from the Chord book and work it out from its chord box alone."
@@ -7143,7 +7143,7 @@
         },
         {
           "t": "p",
-          "html": "Next time we leave time alone and measure pitch, starting with the distance between two notes, and the songs you already know those distances from."
+          "html": "Next time the clock is left alone and you measure pitch instead, starting with the distance between two notes, and the songs you already know those distances from."
         }
       ]
     },
@@ -7152,7 +7152,7 @@
       "replaceBlocks": [
         {
           "t": "p",
-          "html": "Another checkpoint, and again nothing new. The last stage was about what the notes are doing: how far apart they sit, which ones make a scale, which three make a chord, where else on the neck they live. Most of that is checked with your ears, so today the app listens to your answers more than your playing."
+          "html": "Another checkpoint, and again nothing new. The last stage was about what the notes are doing: how far apart they sit, which ones make a scale, which three make a chord, where else on the neck they live. Most of that is checked with your ears, so today you answer more than you play. Start now: hum the first two notes of When the Saints. Major third or minor?"
         },
         {
           "t": "h2",
@@ -7162,8 +7162,8 @@
         {
           "t": "ol",
           "items": [
-            "<strong>Tell a major third from a minor third.</strong> Ten rounds of <a href=\"#/practice/hear-interval\">Interval Ear</a>. If you get stuck, sing the start of When the Saints against the start of Brahms’ Lullaby and decide which one you heard.",
-            "<strong>Tell a major chord from a minor one.</strong> Ten rounds of <a href=\"#/practice/hear-chords?level=1\">Chord Ear</a>. Listen for the third and ignore everything else.",
+            "<strong>Tell a major third from a minor third.</strong> Ten rounds of <a href=\"#/practice/hear-interval\">Interval Ear</a>. If you get stuck, sing the start of When the Saints, the major third, against the start of Brahms’ Lullaby, the minor, and decide which one you heard.",
+            "<strong>Tell a major chord from a minor one.</strong> Ten rounds of <a href=\"#/practice/hear-chords?level=1\">Chord Ear</a>. Listen for the third and ignore everything else, because the root and the fifth are the same in both.",
             "<strong>Spell a chord.</strong> <a href=\"#/practice/build?level=1&amp;target=triad\">Build a triad</a> until three in a row come without counting on your fingers.",
             "<strong>Play G major from memory</strong>, up and down, in open position. Then say which note is the 3rd and which is the 5th before you check on <a href=\"#/fretboard/shapes?box=all&amp;key=G&amp;scale=major\">the Neck</a>.",
             "<strong>Find a note’s other addresses.</strong> A few rounds of <a href=\"#/practice/find-note?level=3\">Find every note</a>.",
@@ -7233,7 +7233,7 @@
         },
         {
           "t": "p",
-          "html": "Next time the lessons head up the neck, starting with the two thick strings and the name of every note on them."
+          "html": "Next time the lessons head up the neck, starting with the two thick strings and the name of every note on them. It takes seven letters and less memorising than you’d think."
         }
       ],
       "tools": [
@@ -7312,7 +7312,7 @@
         },
         {
           "t": "p",
-          "html": "Let the twelve-bar blues in A loop."
+          "html": "Let the twelve-bar blues in A loop, and stay for three laps with a different job on each."
         },
         {
           "t": "tool",
@@ -8929,7 +8929,7 @@
         },
         {
           "t": "p",
-          "html": "Hear <strong>The whole scale on string 1</strong>: frets 0, 3, 5, 8, 10 and 12. The gaps run three frets, two, three, two, two, and then the pattern starts again."
+          "html": "Hear <strong>The whole scale on string 1</strong>: frets 0, 3, 5, 8, 10 and 12. Listen to the gaps. Are they all the same size? They run three frets, two, three, two, two, and then the pattern starts again."
         },
         {
           "t": "p",
@@ -8993,14 +8993,14 @@
         {
           "t": "ol",
           "items": [
-            "<strong>Box 5</strong> first. Hear <strong>Box 5 · frets 2 to 5</strong>. It ends where box 1 begins.",
+            "<strong>Box 5</strong> first, because it sits just below box 1. The numbers go round in a circle and nobody apologises for it. Hear <strong>Box 5 · frets 2 to 5</strong>. It ends where box 1 begins.",
             "<strong>Box 3</strong>, above box 2. It’s the widest, and string 2 reaches to fret 13.",
             "<strong>Box 4</strong> last. Above it, box 5 returns at fret 14."
           ]
         },
         {
           "t": "p",
-          "html": "Play each one up and back, then cross into its neighbour and return. <a href=\"#/fretboard/boxes?from=library\">Boxes</a> draws all five, one under the next. <strong>Scale Shapes</strong> asks you to rebuild them a few at a time and brings back the ones you missed. A few minutes most days does more than an hour on Sunday."
+          "html": "Play each one up and back, then cross into its neighbour and return, because a box you can’t leave is a box you get stuck in. <a href=\"#/fretboard/boxes?from=library\">Boxes</a> draws all five, one under the next. <strong>Scale Shapes</strong> asks you to rebuild them a few at a time and brings back the ones you missed. A few minutes most days does more than an hour on Sunday."
         },
         {
           "t": "tool",
@@ -9187,7 +9187,7 @@
         },
         {
           "t": "p",
-          "html": "If the little finger collapses on fret 5, let the wrist drop a little and bring the thumb down behind the neck."
+          "html": "If the little finger collapses on fret 5, let the wrist drop a little and bring the thumb down behind the neck, which opens the hand and lets that finger land on its tip."
         },
         {
           "t": "h2",
@@ -9204,7 +9204,7 @@
         },
         {
           "t": "p",
-          "html": "The two that were left out are the ones sitting a single fret from a neighbour: C beside B, F♯ beside G. They give the major scale its pull, and they are the reason the pentatonic is so hard to play a wrong note in."
+          "html": "What do the two missing notes have in common? Each sits a single fret from a neighbour: C beside B, F♯ beside G. Those tight spots give the major scale its pull, and taking them out is the reason the pentatonic is so hard to play a wrong note in."
         },
         {
           "t": "h2",
@@ -9275,7 +9275,7 @@
       "blocks": [
         {
           "t": "p",
-          "html": "See how that single row of G-major steps folds across six strings tuned in fourths — and why string 2 shifts one fret higher where G and B sit a major third apart:"
+          "html": "Here is that single row of G major steps, folded across six strings tuned in fourths. Watch string 2: it shifts one fret higher, because G and B sit a major third apart where the other pairs sit a fourth. Guitars are like that."
         },
         {
           "t": "lab",
@@ -9292,7 +9292,7 @@
       "replaceBlocks": [
         {
           "t": "p",
-          "html": "A checkpoint, and nothing new. This stage was about where things are. The same chords and the same five notes turned up all over the neck. Today you find out how much of it has stuck."
+          "html": "A checkpoint, and nothing new. This stage was about where things are, and the answer kept being “everywhere”: the same chords and the same five notes turned up all over the neck. Today you find out how much of it has stuck."
         },
         {
           "t": "h2",
@@ -9339,7 +9339,7 @@
         },
         {
           "t": "p",
-          "html": "Record the third chorus if you can. A solo that moves up the neck sounds like it’s going somewhere even when the notes are simple, and that’s easier to hear on playback than while playing."
+          "html": "Record the third chorus if you can, and on playback ask one thing: can you hear the line climbing? A solo that moves up the neck sounds like it’s going somewhere even when the notes are simple, and that’s easier to hear on playback than while playing."
         },
         {
           "t": "h2",
@@ -9461,7 +9461,7 @@
         },
         {
           "t": "p",
-          "html": "A seventh chord has four notes, and one of them is doing very little. The fifth is the same in major and minor chords, so it tells a listener nothing. Leave it out and what remains is called a <strong>shell</strong>."
+          "html": "A seventh chord has four notes, and one of them is doing very little. Which would you drop? The fifth is the same in major and minor chords, so a listener learns nothing from it. Leave it out and what remains is called a <strong>shell</strong>."
         },
         {
           "t": "p",
@@ -9495,7 +9495,7 @@
         },
         {
           "t": "p",
-          "html": "Hear <strong>Root on string 6 · Gmaj7, G7, Gm7</strong>. One note drops a fret each time. First the seventh, then the third."
+          "html": "Hear <strong>Root on string 6 · Gmaj7, G7, Gm7</strong>. One note drops a fret each time: first the seventh, then the third. Three chords with three different moods, and two one-fret moves between them."
         },
         {
           "t": "h2",
@@ -9550,11 +9550,11 @@
         },
         {
           "t": "p",
-          "html": "In a band, the bass has the root and someone else usually has the top. A six-string chord in the middle crowds both. A shell says which chord it is and gets out of the way."
+          "html": "In a band, the bass has the root and someone else usually has the top. A six-string chord in the middle crowds both, like a third person on a two-seat sofa. A shell names the chord and gets out of the way."
         },
         {
           "t": "p",
-          "html": "Small chords also make small changes. Hear <strong>Am7 to D7 · one finger moves</strong>. The root hops from string 6 to string 5, G falls one fret to F♯, and C doesn’t move at all."
+          "html": "Small chords also make small changes. Hear <strong>Am7 to D7 · one finger moves</strong> and listen for the note that never moves. The root hops from string 6 to string 5, G falls one fret to F♯, and C stays exactly where it was."
         },
         {
           "t": "p",
@@ -9681,11 +9681,11 @@
         },
         {
           "t": "p",
-          "html": "Hear <strong>Staying in the box</strong>. It’s A minor pentatonic over Am, Dm, E and Am, and nothing in it is wrong."
+          "html": "Hear <strong>Staying in the box</strong>. It’s A minor pentatonic over Am, Dm, E and Am, and nothing in it is wrong. Now listen again, and try to tell from the guitar alone where the chords change."
         },
         {
           "t": "p",
-          "html": "Listen to bar 3, though. The band has moved to E, the tensest chord in the key, and the line hasn’t noticed. You could swap that bar with any other and nobody would know."
+          "html": "If you can’t, the line is why, and bar 3 is the proof. The band has moved to E, the tensest chord in the key, and the line hasn’t noticed. You could swap that bar with any other and nobody would know."
         },
         {
           "t": "h2",
@@ -9694,7 +9694,7 @@
         },
         {
           "t": "p",
-          "html": "The note that says most about a chord is its third."
+          "html": "The note that gives a chord away fastest is its third, because the third is what makes the chord major or minor."
         },
         {
           "t": "table",
@@ -9724,7 +9724,7 @@
         },
         {
           "t": "p",
-          "html": "Hear <strong>The three thirds · C, F, G♯</strong>: one long note per bar. It’s almost nothing, and you can hear every chord change in it."
+          "html": "Hear <strong>The three thirds · C, F, G♯</strong>: one long note per bar. It’s almost nothing, and every chord change is in it."
         },
         {
           "t": "p",
@@ -10010,7 +10010,7 @@
       "replaceBlocks": [
         {
           "t": "p",
-          "html": "Eighth-note downstrokes took you through last time. Split the second eighth of every beat in two and you get the most recognisable rhythm in heavy metal."
+          "html": "Eighth-note downstrokes took you through last time. Split the second eighth of every beat in two and you get the most recognisable rhythm in heavy metal. It is named after what a horse does, and the name is fair."
         },
         {
           "t": "lab",
@@ -10148,7 +10148,7 @@
         },
         {
           "t": "p",
-          "html": "The picking follows from one rule you already know: keep the hand swinging evenly, down on “1” and “&amp;”, up on “e” and “a”, whether or not it touches the string. For a gallop the hand goes down, misses on the way up, then down, up. So the strokes that sound are <strong>down, down-up</strong>."
+          "html": "The picking follows from one rule: keep the hand swinging evenly, down on “1” and “&amp;”, up on “e” and “a”, whether or not it touches the string. For a gallop the hand goes down, misses on the way up, then down, up. So the strokes that sound are <strong>down, down-up</strong>."
         },
         {
           "t": "p",

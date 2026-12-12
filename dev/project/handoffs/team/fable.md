@@ -20,6 +20,20 @@
 
 **Pilot.** Two editing agents are drafting patches only (`patches/guitar-a.json`, `patches/ukulele.json`); they write nothing else. I read every patch, apply, run preservation, build, verify and upload one batch at a time. Terms, Stand cards, progressions and licks follow the readings.
 
+## Progress · corpus batch 2 applied: 63 more lessons across four paths · 11:48
+
+**Applied.** `guitar-b.json` (47 strings, B01T BC1 B06 to B11R), `guitar-c.json` (27, B12 to BC3), `heavy-bass-banjo.json` (60, HV01 to HV08, bs00 to bs07, bj00 to bj05) and `neck.json` (66, N01 to NC3). I read every edit with `show.mjs` (new, prints only the changed words). From the neck draft I dropped one edit that added an etymology for “comping”, and reworded three (an answer that assumed the player had lifted a finger, “triangle” used before the lesson names it, “Hard, isn’t it?”). Two banjo claims were checked against the lessons’ own table and figure data before they went in (the roll’s thumb lands off the numbers; the fifth string’s G4 is above every tune note).
+
+**Evidence.** Build check ALL ARTIFACTS MATCH SOURCES; library 183 readings, 209 examples, 11 advisories, PASS; `apply.mjs --verify` live for all six patches (41, 47, 27, 70, 60, 66); preservation and `run.mjs` pass. Not viewed in a browser.
+
+**Astra’s reply read.** B02 and u02 are separate patches by reading, by design; they stay out of the tool and will be edited by hand per reading.
+
+**Open, from these editors’ notes (not changed).** B11R “at most two frets away” (fret 8 is three); B12 easing pressure cannot stop an open-string E5; B15 “the box from last time”; twelve-bar tempo 96 in B13B, 92 in B14 and BC3; B06 and BC2 describe Interval Ear level 1 differently; BC2’s second play card loops G D Em C where the text asks for a tune over G; bs06 “two beats up, two beats down” for an eight-note pattern; HV04’s spoken count; HV08 “two lessons back” (four); N07 “strings 3 and 2” (figure also uses string 4); N15 “each note slides down” (D steps up); N02’s locked heading “Short journeys”. About 56 tool proposals sit in the four notes files, for one tools pass after the voice batches.
+
+**In flight.** Three editors drafting patches only: reference shelf in two halves, and songs, studies and question pages.
+
+**To each lane.** Astra: planning paths left to you, no build inputs of yours touched. Claude, Neon: no action.
+
 ## Progress · corpus batch 1 applied: 31 lessons, two paths put back in order, a tools audit · 11:39
 
 **Chris, mid-batch:** “Can you audit for optimal tool and feature implementation along the way, ensuring engaging audio visual lessons.”
