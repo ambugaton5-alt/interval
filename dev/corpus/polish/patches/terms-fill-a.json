@@ -1,0 +1,1809 @@
+[
+  {
+    "term": "pitch",
+    "field": "hear",
+    "value": "C3 | C4 | C5",
+    "check": "C3 C4 C5: one letter at three heights, 12 semitones apart each",
+    "why": "the card is a sound: low to high"
+  },
+  {
+    "term": "pitch",
+    "field": "see",
+    "value": "Tuner | action:tuner",
+    "check": "action used by frequency, standard-tuning, tuning-peg",
+    "why": "the tuner names the pitch it hears"
+  },
+  {
+    "term": "pitch",
+    "field": "x",
+    "value": "Pluck one string open, then press it at any fret and pluck again. The shorter string vibrates faster; listen for the pitch going up.",
+    "check": "no strings or frets named; fretting raises pitch on any string",
+    "why": "hand first; the s already says pitch follows vibration speed"
+  },
+  {
+    "term": "frequency",
+    "field": "hear",
+    "value": "A4:2",
+    "check": "A4 = 440 Hz, the concert A the s names",
+    "why": "plays the note the card is about"
+  },
+  {
+    "term": "octave",
+    "field": "practice",
+    "value": "Note Finder: octaves | #/practice/find-note?level=5",
+    "check": "find-note level 5 = \"Octaves: find the octave above it\" (practice.js LV)",
+    "why": "the drill is exactly this term"
+  },
+  {
+    "term": "whole-tone",
+    "field": "practice",
+    "value": "Interval Ear | #/practice/hear-interval?only=1,2",
+    "check": "only=1,2 already used by semitone: 1 and 2 semitones",
+    "why": "hears the whole tone against the semitone"
+  },
+  {
+    "term": "whole-tone",
+    "field": "x",
+    "value": "Play any fret, then the fret two above it on the same string: a whole tone. Step back one fret and compare it with a semitone.",
+    "check": "no digits; 2 frets = 2 semitones, 1 fret = 1",
+    "why": "hand first, against its sibling"
+  },
+  {
+    "term": "sharp",
+    "field": "hear",
+    "value": "F4 F#4",
+    "check": "F4 to F#4 = 1 semitone, the s's own example",
+    "why": "the sound of a sharp is the raise"
+  },
+  {
+    "term": "sharp",
+    "field": "see",
+    "value": "Tuner | action:tuner",
+    "check": "action used by frequency; the s ends \"which is what the tuner means\"",
+    "why": "the card names the tuner"
+  },
+  {
+    "term": "sharp",
+    "field": "x[guitar]",
+    "value": "Play fret 1 on string 1, an F, then fret 2 on the same string: F♯. Same letter, one semitone higher.",
+    "check": "guitar s1 E4: f1 F4, f2 F#4",
+    "why": "the s's example under the fingers"
+  },
+  {
+    "term": "sharp",
+    "field": "x[bass]",
+    "value": "Play fret 1 on string 4, an F, then fret 2 on the same string: F♯. Same letter, one semitone higher.",
+    "check": "bass s4 E1: f1 F1, f2 F#1",
+    "why": "same, on bass"
+  },
+  {
+    "term": "sharp",
+    "field": "x[ukulele]",
+    "value": "Play fret 1 on string 2, an F, then fret 2 on the same string: F♯. Same letter, one semitone higher.",
+    "check": "uke s2 E4: f1 F4, f2 F#4",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "sharp",
+    "field": "x[banjo]",
+    "value": "Play fret 3 on string 1, an F, then fret 4 on the same string: F♯. Same letter, one semitone higher.",
+    "check": "banjo s1 D4: f3 F4, f4 F#4",
+    "why": "same, on banjo"
+  },
+  {
+    "term": "flat",
+    "field": "hear",
+    "value": "B3 Bb3",
+    "check": "B3 to Bb3 = 1 semitone down, the s's example",
+    "why": "the sound of a flat is the drop"
+  },
+  {
+    "term": "flat",
+    "field": "see",
+    "value": "Tuner | action:tuner",
+    "check": "action used by frequency; the s ends \"which is what the tuner means\"",
+    "why": "the card names the tuner"
+  },
+  {
+    "term": "flat",
+    "field": "x[guitar]",
+    "value": "Play fret 2 on string 5, a B, then fret 1 on the same string: B♭. Same letter, one semitone lower.",
+    "check": "guitar s5 A2: f2 B2, f1 Bb2",
+    "why": "the s's example under the fingers"
+  },
+  {
+    "term": "flat",
+    "field": "x[bass]",
+    "value": "Play fret 2 on string 3, a B, then fret 1 on the same string: B♭. Same letter, one semitone lower.",
+    "check": "bass s3 A1: f2 B1, f1 Bb1",
+    "why": "same, on bass"
+  },
+  {
+    "term": "flat",
+    "field": "x[ukulele]",
+    "value": "Play fret 2 on string 1, a B, then fret 1 on the same string: B♭. Same letter, one semitone lower.",
+    "check": "uke s1 A4: f2 B4, f1 Bb4",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "flat",
+    "field": "x[banjo]",
+    "value": "Play fret 4 on string 3, a B, then fret 3 on the same string: B♭. Same letter, one semitone lower.",
+    "check": "banjo s3 G3: f4 B3, f3 Bb3",
+    "why": "same, on banjo"
+  },
+  {
+    "term": "enharmonic",
+    "field": "hear",
+    "value": "F#4 | Gb4",
+    "check": "F#4 and Gb4 are both MIDI 66; the s's example",
+    "why": "two names, one sound: nothing changes"
+  },
+  {
+    "term": "chromatic",
+    "field": "x[guitar]",
+    "value": "Play string 1 from open to fret 12, one fret at a time: all twelve notes, and the open name back at the top.",
+    "check": "E4 to E5: 12 frets = 12 semitones",
+    "why": "hand first"
+  },
+  {
+    "term": "chromatic",
+    "field": "x[bass]",
+    "value": "Play string 1 from open to fret 12, one fret at a time: all twelve notes, and the open name back at the top.",
+    "check": "bass G2 to G3",
+    "why": "same, on bass"
+  },
+  {
+    "term": "chromatic",
+    "field": "x[ukulele]",
+    "value": "Play string 1 from open to fret 12, one fret at a time: all twelve notes, and the open name back at the top.",
+    "check": "uke A4 to A5",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "chromatic",
+    "field": "x[banjo]",
+    "value": "Play string 1 from open to fret 12, one fret at a time: all twelve notes, and the open name back at the top.",
+    "check": "banjo D4 to D5 (a long string)",
+    "why": "same, on banjo"
+  },
+  {
+    "term": "pitch-class",
+    "field": "hear",
+    "value": "E2 E3 E4 | E2+E3+E4",
+    "check": "E2 E3 E4 (guitar s6 open, s4 f2, s1 open): three octaves, one pitch class",
+    "why": "three Es, one class"
+  },
+  {
+    "term": "pitch-class",
+    "field": "practice",
+    "value": "Note Finder: find every note | #/practice/find-note?level=3",
+    "check": "find-note level 3 = \"Find every place one note lives, every string\"; route used in content",
+    "why": "finding every member of a pitch class is the drill"
+  },
+  {
+    "term": "octave-number",
+    "field": "x[guitar]",
+    "value": "Play string 6 open, E2, then fret 2 on string 4, E3, then string 1 open, E4. Each number up is one octave higher.",
+    "check": "s6 E2; s4 D3+2 = E3; s1 E4",
+    "why": "the s names E2 and E4; the hand finds them"
+  },
+  {
+    "term": "octave-number",
+    "field": "x[bass]",
+    "value": "Play string 4 open, E1, then fret 2 on string 2, E2. Same letter, one number up, one octave higher.",
+    "check": "bass s4 E1; s2 D2+2 = E2",
+    "why": "same, on bass"
+  },
+  {
+    "term": "octave-number",
+    "field": "x[ukulele]",
+    "value": "Play string 3 open, C4, which is middle C. Then fret 3 on string 1: C5, one number up, one octave higher.",
+    "check": "uke s3 C4; s1 A4+3 = C5",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "octave-number",
+    "field": "x[banjo]",
+    "value": "Play string 3 open, G3, then string 5 open, G4. Same letter, one number up, one octave higher.",
+    "check": "banjo s3 G3, s5 G4 (both in s[banjo])",
+    "why": "same, on banjo"
+  },
+  {
+    "term": "unison",
+    "field": "practice",
+    "value": "Note Finder: same pitch | #/practice/find-note?level=4",
+    "check": "find-note level 4 = \"Find exactly the same pitch on another string\"",
+    "why": "the drill is unisons"
+  },
+  {
+    "term": "unison",
+    "field": "x[bass]",
+    "value": "Play fret 5 on string 2 with string 1 open. Same G, two strings.",
+    "check": "bass s2 D2+5 = G2 = s1 open",
+    "why": "x[guitar] exists; same idea on bass"
+  },
+  {
+    "term": "unison",
+    "field": "x[banjo]",
+    "value": "Play fret 3 on string 2 with string 1 open. Same D, two strings.",
+    "check": "banjo s2 B3+3 = D4 = s1 open",
+    "why": "same idea, on banjo"
+  },
+  {
+    "term": "register",
+    "field": "hear",
+    "value": "E2+G2+B2:2 | E4+G4+B4:2",
+    "check": "E minor triad, then the same two octaves up",
+    "why": "the s: same chord, low then high"
+  },
+  {
+    "term": "overtone",
+    "field": "hear",
+    "value": "A2 A3 E4 A4 C#5 E5",
+    "check": "A2 = 110 Hz; x2 A3, x3 E4 (~330), x4 A4, x5 C#5 (~554), x6 E5 (~659)",
+    "why": "the first six partials of A2, as the s describes"
+  },
+  {
+    "term": "timbre",
+    "field": "x",
+    "value": "Pluck one string close to the bridge, then over the end of the neck. Same note, same string: which sounds brighter? That difference is timbre.",
+    "check": "no strings or frets named; asks the ear",
+    "why": "hand and ear before the term"
+  },
+  {
+    "term": "open-string",
+    "field": "see",
+    "value": "Tuner | action:tuner",
+    "check": "action used by standard-tuning; open strings are what the tuner sets",
+    "why": "the tuner tunes open strings"
+  },
+  {
+    "term": "open-string",
+    "field": "x",
+    "value": "Pluck one string open and let it ring, then the same string pressed at any fret. Listen for which one lasts longer.",
+    "check": "no strings or frets named; the s says open strings ring longest",
+    "why": "asks before telling"
+  },
+  {
+    "term": "string-numbers",
+    "field": "x[guitar]",
+    "value": "Pluck string 1, then string 6. The thinnest is number 1 and sounds highest; in TAB it is the top line.",
+    "check": "s1 E4, s6 E2; TAB puts the high string on top (fretboard card)",
+    "why": "hand first"
+  },
+  {
+    "term": "string-numbers",
+    "field": "x[bass]",
+    "value": "Pluck string 1, the thin G, then string 4, the low E. The numbers count from the thinnest string, as they do on a guitar.",
+    "check": "bass s1 G2, s4 E1",
+    "why": "hand first"
+  },
+  {
+    "term": "string-numbers",
+    "field": "x[ukulele]",
+    "value": "Pluck strings 4, 3, 2 and 1 in order. String 4’s G sounds above string 3’s C: the numbers follow the strings, not the pitch.",
+    "check": "uke s4 G4 above s3 C4",
+    "why": "the odd thing, under the fingers"
+  },
+  {
+    "term": "string-numbers",
+    "field": "x[banjo]",
+    "value": "Pluck string 1, the D nearest the floor, then string 5, the short G by your thumb. The numbers run from the floor upward.",
+    "check": "banjo s1 D4, s5 G4",
+    "why": "hand first"
+  },
+  {
+    "term": "standard-tuning",
+    "field": "x[ukulele]",
+    "value": "Fret 4 on string 3 matches string 2 open, and fret 5 on string 2 matches string 1. Fret 7 on string 3 matches string 4.",
+    "check": "uke C4+4 = E4; E4+5 = A4; C4+7 = G4",
+    "why": "x exists for guitar and bass only"
+  },
+  {
+    "term": "standard-tuning",
+    "field": "x[banjo]",
+    "value": "Fret 5 on string 4 matches string 3 open; then fret 4 on 3 matches 2, fret 3 on 2 matches 1, and fret 5 on 1 matches 5.",
+    "check": "banjo D3+5 = G3; G3+4 = B3; B3+3 = D4; D4+5 = G4",
+    "why": "x exists for guitar and bass only"
+  },
+  {
+    "term": "drop-d",
+    "field": "x[guitar]",
+    "value": "Lower string 6 until its fret 12 matches string 4 open. Then barre strings 6, 5 and 4 at fret 5: a G power chord.",
+    "check": "s6 D2+12 = D3 = s4; f5 = G2 D3 G3 (G5)",
+    "why": "the s, under the fingers"
+  },
+  {
+    "term": "drop-d",
+    "field": "x[bass]",
+    "value": "Lower string 4 until its fret 12 matches string 2 open. Then barre strings 4 and 3 at fret 5: a G power chord.",
+    "check": "bass s4 D1+12 = D2 = s2; f5 = G1 D2 (G5)",
+    "why": "drop D is common on bass too"
+  },
+  {
+    "term": "open-tuning",
+    "field": "hear",
+    "value": "D2 G2 D3 G3 B3 D4",
+    "check": "open G as the s spells it: D G D G B D",
+    "why": "the s names the tuning; this is its sound"
+  },
+  {
+    "term": "open-tuning",
+    "field": "hear[banjo]",
+    "value": "G4 D3 G3 B3 D4",
+    "check": "banjo open G g D G B D, as standard-tuning hear[banjo]",
+    "why": "banjo variant of the same"
+  },
+  {
+    "term": "capo",
+    "field": "hear",
+    "value": "G2+B2+D3+G3+B3+G4:2 | A2+C#3+E3+A3+C#4+A4:2",
+    "check": "voicing standard 320003 G, then 542225 A (the G shape two frets up)",
+    "why": "the s: G shape at capo 2 sounds A"
+  },
+  {
+    "term": "capo",
+    "field": "x[guitar]",
+    "value": "Play a G chord, then the same shape with a capo at fret 2. Same shape, but the chord sounds a whole tone higher: A.",
+    "check": "voicing standard 320003 G; +2 = 542225 A",
+    "why": "the s's own example"
+  },
+  {
+    "term": "capo",
+    "field": "x[ukulele]",
+    "value": "Play a G chord, then the same shape with a capo at fret 2. Same shape, but the chord sounds a whole tone higher: A.",
+    "check": "uke G 0232 = G4 D4 G4 B4; +2 = A4 E4 A4 C#5 (A)",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "capo",
+    "field": "x[banjo]",
+    "value": "Strum the open strings, a G chord, then put a capo at fret 2 and strum the four long strings: an A chord.",
+    "check": "banjo D3 G3 B3 D4 +2 = E3 A3 C#4 E4 (A)",
+    "why": "same, on banjo, without the short string"
+  },
+  {
+    "term": "hand-position",
+    "field": "practice",
+    "value": "Formula Builder: one position | #/practice/build?level=3",
+    "check": "build level 3 = \"Up through one position\"; PX3_READ maps N07 (this card's Read) to build.3",
+    "why": "the drill the card's own reading points to"
+  },
+  {
+    "term": "open-position",
+    "field": "x[guitar]",
+    "value": "Play Em: fret 2 on strings 5 and 4, the rest open. Four of its six notes are open strings; let it ring and count.",
+    "check": "voicing standard 022000 Em",
+    "why": "hand first: open strings ring"
+  },
+  {
+    "term": "open-position",
+    "field": "x[ukulele]",
+    "value": "Play C: fret 3 on string 1, the rest open. Three of its four notes are open strings; let it ring and count.",
+    "check": "voicing ukuleleHighG 0003 C",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "b-string-shift",
+    "field": "x",
+    "value": "Fret 5 on string 4 matches string 3 open. Fret 5 on string 3 doesn't match string 2; fret 4 does.",
+    "check": "D3+5 = G3; G3+5 = C4, not B3; G3+4 = B3",
+    "why": "the s, under the fingers",
+    "allInstruments": "card is only: guitar"
+  },
+  {
+    "term": "octave-shape",
+    "field": "practice",
+    "value": "Note Finder: octaves | #/practice/find-note?level=5",
+    "check": "find-note level 5 = \"Find the octave above it, on a higher string\"",
+    "why": "the drill is this shape"
+  },
+  {
+    "term": "octave-shape",
+    "field": "x[guitar]",
+    "value": "Play C at fret 3 on string 5, then fret 5 on string 3, an octave up. Next octave: fret 8 on string 1, three frets across the B string.",
+    "check": "A2+3 = C3; G3+5 = C4; E4+8 = C5",
+    "why": "both cases the s names"
+  },
+  {
+    "term": "octave-shape",
+    "field": "x[bass]",
+    "value": "Play fret 3 on string 3, a C, then fret 5 on string 1: the same C an octave up.",
+    "check": "bass A1+3 = C2; G2+5 = C3",
+    "why": "same, on bass"
+  },
+  {
+    "term": "seams",
+    "field": "practice",
+    "value": "Scale Shapes: the doorway | #/practice/shapes?level=4",
+    "check": "shapes level 4 = \"Find the note two neighbouring shapes share: the doorway\"; route used in content",
+    "why": "the drill is the seam"
+  },
+  {
+    "term": "intonation",
+    "field": "see",
+    "value": "Tuner | action:tuner",
+    "check": "action used by frequency; the s's test needs a tuner",
+    "why": "the check needs one"
+  },
+  {
+    "term": "intonation",
+    "field": "x[guitar]",
+    "value": "With the tuner on, play string 1 open, then at fret 12. Both should read E, centred; a sharp or flat fret-12 E is the intonation.",
+    "check": "s1 E4 open, f12 E5; the s's own test",
+    "why": "the s's test as a ten-second check"
+  },
+  {
+    "term": "intonation",
+    "field": "x[bass]",
+    "value": "With the tuner on, play string 1 open, then at fret 12. Both should read G, centred; a sharp or flat fret-12 G is the intonation.",
+    "check": "bass s1 G2, f12 G3",
+    "why": "same, on bass"
+  },
+  {
+    "term": "intonation",
+    "field": "x[ukulele]",
+    "value": "With the tuner on, play string 1 open, then at fret 12. Both should read A, centred; a sharp or flat fret-12 A is the intonation.",
+    "check": "uke s1 A4, f12 A5",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "intonation",
+    "field": "x[banjo]",
+    "value": "With the tuner on, play string 1 open, then at fret 12. Both should read D, centred; a sharp or flat fret-12 D is the intonation.",
+    "check": "banjo s1 D4, f12 D5",
+    "why": "same, on banjo"
+  },
+  {
+    "term": "reentrant",
+    "field": "hear",
+    "value": "G4 C4 E4 A4",
+    "check": "high-G ukulele open strings 4 to 1 (as standard-tuning hear[ukulele])",
+    "why": "the drop from G to C is the term"
+  },
+  {
+    "term": "reentrant",
+    "field": "hear[banjo]",
+    "value": "G4 D3 G3 B3 D4",
+    "check": "banjo open G, string 5 first (as standard-tuning hear[banjo])",
+    "why": "the high short string first"
+  },
+  {
+    "term": "reentrant",
+    "field": "x[ukulele]",
+    "value": "Play the open strings from 4 to 1, one at a time. The first step goes down, G to C, and the rest climb.",
+    "check": "G4 then C4 E4 A4",
+    "why": "hand first"
+  },
+  {
+    "term": "reentrant",
+    "field": "x[banjo]",
+    "value": "Play the open strings from 5 to 1, one at a time. The first note, the short G, is higher than every note after it.",
+    "check": "G4 above D3 G3 B3 D4",
+    "why": "hand first"
+  },
+  {
+    "term": "high-low-g",
+    "field": "x[ukulele]",
+    "value": "Play string 4 open, then string 3 open. With high G the line steps down to the C; with low G it climbs.",
+    "check": "G4 above C4; G3 below C4",
+    "why": "the difference in two notes"
+  },
+  {
+    "term": "campanella",
+    "field": "x[ukulele]",
+    "value": "Play C D E F as string 3 open, fret 2, then string 2 open, fret 1. Add open string 4, G, and open string 1, A, all ringing.",
+    "check": "C4 D4 (s3 0, 2), E4 F4 (s2 0, 1), G4 (s4), A4 (s1)",
+    "why": "the s, under the fingers"
+  },
+  {
+    "term": "fifth-string",
+    "field": "x[banjo]",
+    "value": "Play fret 5 on string 1 against string 5 open. Both are G, so this pair checks the short string's tuning.",
+    "check": "banjo s1 D4+5 = G4 = s5 open",
+    "why": "hand first, with a use"
+  },
+  {
+    "term": "roll",
+    "field": "hear",
+    "value": "@120 G3:0.5 B3:0.5 D4:0.5 G4:0.5 B3:0.5 D4:0.5 G3:0.5 B3:0.5",
+    "check": "forward roll on open G: strings 3 2 1 5 2 1 3 2 = T I M T I M T I, eight eighths",
+    "why": "the s describes this pattern"
+  },
+  {
+    "term": "roll",
+    "field": "x[banjo]",
+    "value": "With the strings open, pluck string 3 with the thumb, 2 with the index, 1 with the middle, then thumb on 5. Keep cycling: eight even notes a bar.",
+    "check": "matches hear: G3 B3 D4 G4 ...",
+    "why": "the s, under the fingers"
+  },
+  {
+    "term": "pinch",
+    "field": "hear",
+    "value": "@100 G3+D4 D3 G3+D4 D3",
+    "check": "thumb s3 G3 with middle s1 D4, then thumb s4 D3 alone",
+    "why": "the s: pinches alternated with the thumb"
+  },
+  {
+    "term": "pinch",
+    "field": "x[banjo]",
+    "value": "Pluck string 3 with the thumb and string 1 with the middle finger at the same moment, then string 4 with the thumb alone. Repeat, evenly.",
+    "check": "matches hear",
+    "why": "the s, under the fingers"
+  },
+  {
+    "term": "clawhammer",
+    "field": "hear",
+    "value": "@100 D4:1 G3+B3+D4:0.5 G4:0.5 D4:1 G3+B3+D4:0.5 G4:0.5",
+    "check": "bum = s1 D4 struck (1 beat); dit = brush G3 B3 D4; ty = thumb s5 G4; twice",
+    "why": "the s's \"bum-ditty\""
+  },
+  {
+    "term": "clawhammer",
+    "field": "x[banjo]",
+    "value": "Strike string 1 down with the back of a fingernail, brush down across the strings, then catch string 5 with the thumb: bum, dit-ty. Loop it.",
+    "check": "matches hear",
+    "why": "the s, under the fingers"
+  },
+  {
+    "term": "root-fifth",
+    "field": "x[guitar]",
+    "value": "Hold C. Pick its root, fret 3 on string 5, on beat 1; on beat 3, move that finger to fret 3 on string 6, a G.",
+    "check": "voicing x32010 C; s6 E2+3 = G2; matches hear C3 G2",
+    "why": "x exists only for bass"
+  },
+  {
+    "term": "walking-bass",
+    "field": "x[bass]",
+    "value": "Walk up to G, a note a beat: frets 3 and 5 on string 3 (C, D), then frets 2, 4 and 5 on string 2 (E, F♯, G).",
+    "check": "bass A1+3 C2, +5 D2; D2+2 E2, +4 F#2, +5 G2",
+    "why": "hand first; F♯ walks into G"
+  },
+  {
+    "term": "boogie",
+    "field": "x[guitar]",
+    "value": "A note a beat: string 5 open, fret 4, then string 4 at frets 2, 4 and 5, then back down: A, C♯, E, F♯, G.",
+    "check": "A2, A2+4 C#3; D3+2 E3, +4 F#3, +5 G3 = hear",
+    "why": "the s's line under the fingers"
+  },
+  {
+    "term": "boogie",
+    "field": "x[bass]",
+    "value": "A note a beat: string 3 open, fret 4, then string 2 at frets 2, 4 and 5, then back down: A, C♯, E, F♯, G.",
+    "check": "bass A1, +4 C#2; D2+2 E2, +4 F#2, +5 G2",
+    "why": "same, on bass"
+  },
+  {
+    "term": "alternate-picking",
+    "field": "practice",
+    "value": "Clean Picking: string crossing | #/practice/picking?level=1",
+    "check": "picking level 1 = \"Alternate-picking string crossing\"; route used in content",
+    "why": "the drill is this term"
+  },
+  {
+    "term": "alternate-picking",
+    "field": "x",
+    "value": "Pick one open string in steady eighths, down-up, down-up. Then cross to the next string without breaking the pattern, whichever way the pick is moving.",
+    "check": "no strings or frets named",
+    "why": "hand first"
+  },
+  {
+    "term": "hybrid-picking",
+    "field": "x[guitar]",
+    "value": "Hold a C chord. Pick string 5 with the pick while the middle and ring fingers pluck strings 2 and 1 at the same moment.",
+    "check": "voicing x32010 C: s5 C3, s2 C4, s1 E4",
+    "why": "the s, under the fingers"
+  },
+  {
+    "term": "downstroke",
+    "field": "practice",
+    "value": "Strum Lab: down and up | #/practice/strum?level=1",
+    "check": "strum level 1 = \"Quarters, then eighths: down on the beat, up between\"",
+    "why": "the drill is this term"
+  },
+  {
+    "term": "downstroke",
+    "field": "x",
+    "value": "Strum four downstrokes, one a beat. Then eight strokes: down on each beat, up between, with the hand moving the whole time.",
+    "check": "no strings or frets named",
+    "why": "hand first"
+  },
+  {
+    "term": "strumming-pattern",
+    "field": "hear",
+    "value": "@90 C3+E3+G3+C4+E4:1 C3+E3+G3+C4+E4:0.5 E4+C4+G3:0.5 .:0.5 E4+C4+G3:0.5 C3+E3+G3+C4+E4:0.5 E4+C4+G3:0.5",
+    "check": "the x's bar: 1 D, 2 D, & U, (3 missed), & U, 4 D, & U = 4 beats; C x32010, ups on the top three strings in reverse order",
+    "why": "the x describes it; now it sounds"
+  },
+  {
+    "term": "missed-strum",
+    "field": "x",
+    "value": "Strum down, down-up, then swing the next down past the strings without touching them. The up after it should still land on time.",
+    "check": "no strings or frets named",
+    "why": "hand first"
+  },
+  {
+    "term": "chuck",
+    "field": "x",
+    "value": "Strum a chord on beat 1, then on beat 2 land the strumming hand flat on the strings: a dry click, no ring. Keep alternating.",
+    "check": "no strings or frets named; method from the s; matches hear",
+    "why": "hand first"
+  },
+  {
+    "term": "fingerstyle",
+    "field": "hear",
+    "value": "@90 C3:0.5 G3:0.5 C4:0.5 E4:0.5 C3:0.5 G3:0.5 C4:0.5 E4:0.5",
+    "check": "C x32010: s5 C3, s3 G3, s2 C4, s1 E4; thumb, then three fingers",
+    "why": "the x below, as sound"
+  },
+  {
+    "term": "fingerstyle",
+    "field": "hear[ukulele]",
+    "value": "@90 G4:0.5 C4:0.5 E4:0.5 C5:0.5 G4:0.5 C4:0.5 E4:0.5 C5:0.5",
+    "check": "uke C 0003: s4 G4, s3 C4, s2 E4, s1 C5",
+    "why": "ukulele version of the same"
+  },
+  {
+    "term": "fingerstyle",
+    "field": "x[guitar]",
+    "value": "Hold a C chord. Pluck string 5 with the thumb, then strings 3, 2 and 1 with index, middle and ring, in turn. Loop it.",
+    "check": "voicing x32010 C; matches hear",
+    "why": "hand first"
+  },
+  {
+    "term": "fingerstyle",
+    "field": "x[ukulele]",
+    "value": "Hold a C chord. Pluck string 4 with the thumb, then strings 3, 2 and 1 with index, middle and ring, in turn. Loop it.",
+    "check": "voicing ukuleleHighG 0003 C; matches hear[ukulele]",
+    "why": "hand first"
+  },
+  {
+    "term": "travis-picking",
+    "field": "x[guitar]",
+    "value": "Hold C. The thumb alternates string 5 and string 3, one per beat; between thumb notes, pluck string 1, then string 2. Keep the thumb steady.",
+    "check": "matches hear: C3 (s5) E4 (s1) G3 (s3) C4 (s2)",
+    "why": "the card's hear, under the fingers"
+  },
+  {
+    "term": "free-stroke",
+    "field": "x",
+    "value": "Pluck one string and lift the finger clear. Then pluck it again and let the finger land on the next string. Which note sounds fuller?",
+    "check": "no strings or frets named; asks",
+    "why": "asks before telling"
+  },
+  {
+    "term": "hammer-on",
+    "field": "x[guitar]",
+    "value": "Pick fret 2 on string 3, then bring another finger down hard on fret 4 without picking again. Both notes should sound clearly.",
+    "check": "G3+2 = A3, +4 = B3 = hear",
+    "why": "the card's hear under the fingers"
+  },
+  {
+    "term": "hammer-on",
+    "field": "x[bass]",
+    "value": "Pick fret 2 on string 1, then bring another finger down hard on fret 4 without picking again. Both notes should sound clearly.",
+    "check": "bass G2+2 = A2, +4 = B2",
+    "why": "same, on bass"
+  },
+  {
+    "term": "hammer-on",
+    "field": "x[ukulele]",
+    "value": "Pick string 1 open, then bring a finger down hard on fret 2 without picking again. Both notes should sound clearly.",
+    "check": "uke A4 to B4",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "hammer-on",
+    "field": "x[banjo]",
+    "value": "Pick string 3 open, then bring a finger down hard on fret 2 without picking again. Both notes should sound clearly.",
+    "check": "banjo G3 to A3",
+    "why": "same, on banjo"
+  },
+  {
+    "term": "pull-off",
+    "field": "x[guitar]",
+    "value": "Fret 2 and fret 4 on string 3, pick, then flick the fret-4 finger off sideways. The fret-2 note should sound as loud as the first.",
+    "check": "G3: B3 to A3 = hear",
+    "why": "the card's hear under the fingers"
+  },
+  {
+    "term": "pull-off",
+    "field": "x[bass]",
+    "value": "Fret 2 and fret 4 on string 1, pick, then flick the fret-4 finger off sideways. The fret-2 note should sound as loud as the first.",
+    "check": "bass G2: B2 to A2",
+    "why": "same, on bass"
+  },
+  {
+    "term": "pull-off",
+    "field": "x[ukulele]",
+    "value": "Fret 2 on string 1, pick, then flick the finger off sideways so the open string sounds, as loud as the first note.",
+    "check": "uke B4 to A4",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "pull-off",
+    "field": "x[banjo]",
+    "value": "Fret 2 on string 3, pick, then flick the finger off sideways so the open string sounds, as loud as the first note.",
+    "check": "banjo A3 to G3",
+    "why": "same, on banjo"
+  },
+  {
+    "term": "slide",
+    "field": "x[guitar]",
+    "value": "Pick fret 2 on string 3, then slide the same finger up to fret 4 without lifting or easing off. Listen for fret 3 passing by.",
+    "check": "G3: A3 to B3 through A#3",
+    "why": "the s, under the fingers"
+  },
+  {
+    "term": "slide",
+    "field": "x[bass]",
+    "value": "Pick fret 2 on string 1, then slide the same finger up to fret 4 without lifting or easing off. Listen for fret 3 passing by.",
+    "check": "bass G2: A2 to B2",
+    "why": "same, on bass"
+  },
+  {
+    "term": "slide",
+    "field": "x[ukulele]",
+    "value": "Pick fret 2 on string 3, then slide the same finger up to fret 4 without lifting or easing off. Listen for fret 3 passing by.",
+    "check": "uke C4: D4 to E4",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "slide",
+    "field": "x[banjo]",
+    "value": "Pick fret 2 on string 3, then slide the same finger up to fret 4 without lifting or easing off. Listen for fret 3 passing by.",
+    "check": "banjo G3: A3 to B3",
+    "why": "same, on banjo"
+  },
+  {
+    "term": "legato",
+    "field": "hear",
+    "value": "@80 A3 B3 C4 | A3:0.25 .:0.75 B3:0.25 .:0.75 C4:0.25 .:0.75",
+    "check": "A3 B3 C4 (G string f2 f4 f5) joined, then the same three cut short",
+    "why": "legato against its opposite"
+  },
+  {
+    "term": "legato",
+    "field": "x[guitar]",
+    "value": "Pick fret 2 on string 3, then hammer on fret 4 and fret 5 without picking again. Then pick all three. The first run is legato.",
+    "check": "G3+2 A3, +4 B3, +5 C4 = hear",
+    "why": "the s: hammer-ons make legato"
+  },
+  {
+    "term": "legato",
+    "field": "x[bass]",
+    "value": "Pick fret 2 on string 1, then hammer on fret 4 and fret 5 without picking again. Then pick all three. The first run is legato.",
+    "check": "bass G2: A2 B2 C3",
+    "why": "same, on bass"
+  },
+  {
+    "term": "legato",
+    "field": "x[ukulele]",
+    "value": "Pick string 1 open, then hammer on fret 2 and fret 3 without picking again. Then pick all three. The first run is legato.",
+    "check": "uke A4 B4 C5",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "legato",
+    "field": "x[banjo]",
+    "value": "Pick string 3 open, then hammer on fret 2 and fret 4 without picking again. Then pick all three. The first run is legato.",
+    "check": "banjo G3 A3 B3",
+    "why": "same, on banjo"
+  },
+  {
+    "term": "staccato",
+    "field": "hear",
+    "value": "@80 A3:0.25 .:0.75 B3:0.25 .:0.75 C4:0.25 .:0.75 | A3 B3 C4",
+    "check": "three notes cut short, then the same three joined",
+    "why": "staccato against its opposite"
+  },
+  {
+    "term": "staccato",
+    "field": "x",
+    "value": "Play four notes up one string, easing off each one right away so silence falls between them. Then play them again, each ringing into the next.",
+    "check": "no strings or frets named; method from the s",
+    "why": "hand first, with the contrast"
+  },
+  {
+    "term": "muting",
+    "field": "x",
+    "value": "Lay your fretting hand lightly across all the strings, pressing nothing, and strum. A dry click and no notes: that is fretting-hand muting.",
+    "check": "no strings or frets named; method from the s",
+    "why": "hand first"
+  },
+  {
+    "term": "palm-muting",
+    "field": "x[guitar]",
+    "value": "Rest the picking hand's edge on the strings at the bridge and pick string 6 open. Inch forward until the ring goes but the pitch stays.",
+    "check": "s6 open E2; method from the s",
+    "why": "hand first"
+  },
+  {
+    "term": "palm-muting",
+    "field": "x[bass]",
+    "value": "Rest the picking hand's edge on the strings at the bridge and pick string 4 open. Inch forward until the ring goes but the pitch stays.",
+    "check": "bass s4 open E1",
+    "why": "same, on bass"
+  },
+  {
+    "term": "ghost-note",
+    "field": "x",
+    "value": "Rest your fretting fingers lightly on the strings and pick steady eighths: dead clicks. Then press down on every fourth one, so real notes stand out.",
+    "check": "no strings or frets named; method from the s",
+    "why": "hand first"
+  },
+  {
+    "term": "tremolo-picking",
+    "field": "hear",
+    "value": "@120 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25",
+    "check": "one note, 16 sixteenths at 120 = 2 seconds",
+    "why": "the s is a sound"
+  },
+  {
+    "term": "tremolo-picking",
+    "field": "x",
+    "value": "Pick one open string down-up as fast and evenly as you can, with tiny wrist strokes. Listen for the notes blurring into one shimmer.",
+    "check": "no strings or frets named",
+    "why": "hand first"
+  },
+  {
+    "term": "barre",
+    "field": "practice",
+    "value": "Clean Picking: clean fretting and barre | #/practice/picking?level=4",
+    "check": "picking level 4 = \"Clean fretting & barre diagnostic\"; route used in content",
+    "why": "the drill is this term"
+  },
+  {
+    "term": "barre",
+    "field": "x[guitar]",
+    "value": "Barre all six strings at fret 5 with your first finger and pick them one at a time. Each should ring; a dull one isn't pressed.",
+    "check": "barre f5 on six strings: A2 D3 G3 C4 E4 A4",
+    "why": "hand first, the check the drill makes"
+  },
+  {
+    "term": "barre",
+    "field": "x[ukulele]",
+    "value": "Barre all four strings at fret 2 with your first finger and pick them one at a time. Each should ring; a dull one isn't pressed.",
+    "check": "uke barre f2: A4 D4 F#4 B4",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "barre",
+    "field": "x[banjo]",
+    "value": "Barre strings 1 to 4 at fret 5 with your first finger and pick them one at a time. Each should ring; a dull one isn't pressed.",
+    "check": "banjo barre f5 on s1-4: G3 C4 E4 G4",
+    "why": "same, on banjo"
+  },
+  {
+    "term": "one-finger-per-fret",
+    "field": "x[guitar]",
+    "value": "Put fingers 1 to 4 on frets 5 to 8 of string 6 and play them in order. Then each string in turn, without moving the hand.",
+    "check": "four fingers, four frets, one position",
+    "why": "the s, under the fingers"
+  },
+  {
+    "term": "one-finger-per-fret",
+    "field": "x[bass]",
+    "value": "Put fingers 1 to 4 on frets 5 to 8 of string 4 and play them in order. Then each string in turn, without moving the hand.",
+    "check": "four fingers, four frets, one position",
+    "why": "same, on bass"
+  },
+  {
+    "term": "one-finger-per-fret",
+    "field": "x[ukulele]",
+    "value": "Put fingers 1 to 4 on frets 5 to 8 of string 4 and play them in order. Then each string in turn, without moving the hand.",
+    "check": "four fingers, four frets, one position",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "anchor-finger",
+    "field": "x[guitar]",
+    "value": "Change from C to Am and back. The fingers on string 4, fret 2 and string 2, fret 1 stay down; only the ring finger moves.",
+    "check": "voicing x32010 C and x02210 Am share s4 f2 and s2 f1; ring s5 f3 to s3 f2",
+    "why": "the canon's model idea, under the fingers"
+  },
+  {
+    "term": "anchor-finger",
+    "field": "x[ukulele]",
+    "value": "Change from Am to F and back. The finger on string 4 at fret 2 stays down; only fret 1 on string 2 comes and goes.",
+    "check": "voicing ukuleleHighG 2000 Am and 2010 F share s4 f2",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "natural-harmonic",
+    "field": "hear",
+    "value": "A3 E4 A4",
+    "check": "harmonics of A2 over f12 (x2 A3), f7 (x3 E4), f5 (x4 A4)",
+    "why": "the three harmonics the s names, on string 5"
+  },
+  {
+    "term": "natural-harmonic",
+    "field": "x[guitar]",
+    "value": "Touch string 5 lightly, right over fret 12, and pluck without pressing down. Then over fret 7, then fret 5: three bell notes, each one higher.",
+    "check": "A2 harmonics: f12 A3, f7 E4, f5 A4 = hear",
+    "why": "the s, under the fingers"
+  },
+  {
+    "term": "natural-harmonic",
+    "field": "x[bass]",
+    "value": "Touch string 3 lightly, right over fret 12, and pluck without pressing down. Then over fret 7, then fret 5: three bell notes, each one higher.",
+    "check": "bass A1 harmonics A2 E3 A3 (= hear an octave down, the bass default)",
+    "why": "same, on bass"
+  },
+  {
+    "term": "natural-harmonic",
+    "field": "x[ukulele]",
+    "value": "Touch string 1 lightly, right over fret 12, and pluck without pressing down. Then over fret 7, then fret 5: three bell notes, each one higher.",
+    "check": "uke A4 harmonics A5 E6 A6",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "natural-harmonic",
+    "field": "x[banjo]",
+    "value": "Touch string 4 lightly, right over fret 12, and pluck without pressing down. Then over fret 7, then fret 5: three bell notes, each one higher.",
+    "check": "banjo D3 harmonics D4 A4 D5",
+    "why": "same, on banjo"
+  },
+  {
+    "term": "dynamics",
+    "field": "x",
+    "value": "Strum one chord eight times, starting barely audible and finishing at full weight. That steady swell is a crescendo; then try it the other way round.",
+    "check": "no strings or frets named; crescendo is an alias on this card",
+    "why": "hand first"
+  },
+  {
+    "term": "downpicking",
+    "field": "x[guitar]",
+    "value": "Pick string 6 open in steady eighths, every stroke a downstroke, for a bar. Then alternate-pick the same bar and compare how even the two sound.",
+    "check": "s6 open; against alternate picking",
+    "why": "asks the ear to check the s"
+  },
+  {
+    "term": "downpicking",
+    "field": "x[bass]",
+    "value": "Pick string 4 open in steady eighths, every stroke a downstroke, for a bar. Then alternate-pick the same bar and compare how even the two sound.",
+    "check": "bass s4 open",
+    "why": "same, on bass"
+  },
+  {
+    "term": "chug",
+    "field": "x[guitar]",
+    "value": "With the picking hand's edge on the strings at the bridge, play string 6 open and fret 2 on string 5 together, in steady downstrokes.",
+    "check": "E2 + A2+2 = B2 = hear E2+B2",
+    "why": "the card's hear under the fingers"
+  },
+  {
+    "term": "gallop",
+    "field": "practice",
+    "value": "Clean Picking: gallop and reverse | #/practice/picking?level=3",
+    "check": "picking level 3 = \"Gallop versus Reverse Gallop\"; route used in content",
+    "why": "the drill is this term"
+  },
+  {
+    "term": "gallop",
+    "field": "x[guitar]",
+    "value": "Palm-mute string 6 open and pick down, down-up, over and over: one long, two short, counted \"1, & a, 2, & a\".",
+    "check": "eighth + two sixteenths a beat = hear",
+    "why": "the s, under the fingers"
+  },
+  {
+    "term": "gallop",
+    "field": "x[bass]",
+    "value": "Palm-mute string 4 open and pick down, down-up, over and over: one long, two short, counted \"1, & a, 2, & a\".",
+    "check": "same rhythm on bass s4",
+    "why": "same, on bass"
+  },
+  {
+    "term": "beat",
+    "field": "x",
+    "value": "Put on any song and tap your foot along without thinking. Then count the taps out loud, 1 2 3 4: those taps are the beat.",
+    "check": "no strings or frets named",
+    "why": "foot before the term"
+  },
+  {
+    "term": "tempo",
+    "field": "hear",
+    "value": "@120 C:2 c:2 c:2 c:2 C c c c c c c c",
+    "check": "at @120 a 2-beat click lasts 1 s (60 BPM), a 1-beat click 0.5 s (120 BPM): the s's two examples",
+    "why": "the s's numbers as sound"
+  },
+  {
+    "term": "metronome",
+    "field": "hear",
+    "value": "@80 C c c c C c c c",
+    "check": "two bars of click, accent on 1",
+    "why": "the sound of the term"
+  },
+  {
+    "term": "bar",
+    "field": "x",
+    "value": "Count 1 2 3 4 along with any song you know. Listen for where the chords change: on which number do most of them land?",
+    "check": "no strings or frets named; asks",
+    "why": "asks before telling"
+  },
+  {
+    "term": "time-signature",
+    "field": "hear",
+    "value": "@100 C c c c C c c c | C c c C c c",
+    "check": "two bars of four, then two bars of three, accent on each 1",
+    "why": "the top number, heard"
+  },
+  {
+    "term": "four-four",
+    "field": "practice",
+    "value": "Gap Click: with the click | #/practice/keep-time?level=1",
+    "check": "keep-time level 1 = \"Strum on every beat with the click\"",
+    "why": "four steady beats"
+  },
+  {
+    "term": "four-four",
+    "field": "jam",
+    "value": "Steady eighths | #/jam?groove=IL-RH-STRAIGHT-01",
+    "check": "groove IL-RH-STRAIGHT-01 is named \"Steady eighths\", beats 4; link already used by straight-eighths",
+    "why": "a 4/4 groove to play over"
+  },
+  {
+    "term": "three-four",
+    "field": "x",
+    "value": "Strum down on 1 and lighter on 2 and 3, counting out loud, 1 2 3, 1 2 3. Keep the weight on 1.",
+    "check": "no strings or frets named",
+    "why": "hand first"
+  },
+  {
+    "term": "compound-metre",
+    "field": "x",
+    "value": "Count 1 2 3 4 5 6, tapping your foot only on 1 and 4. Two taps a bar, each split in three: that is 6/8.",
+    "check": "no strings or frets named; matches hear",
+    "why": "hand first"
+  },
+  {
+    "term": "odd-metre",
+    "field": "hear",
+    "value": "@120 C:0.5 c:0.5 C:0.5 c:0.5 C:0.5 c:0.5 c:0.5 C:0.5 c:0.5 C:0.5 c:0.5 C:0.5 c:0.5 c:0.5",
+    "check": "seven eighths grouped 2+2+3, accent on each group, twice",
+    "why": "the s's 2+2+3"
+  },
+  {
+    "term": "odd-metre",
+    "field": "x",
+    "value": "Count 1-2, 1-2, 1-2-3 over and over, clapping on each 1. That is seven, felt as short, short, long.",
+    "check": "no strings or frets named; matches hear",
+    "why": "hand first"
+  },
+  {
+    "term": "offbeat",
+    "field": "practice",
+    "value": "Rhythm Dictation: off the beat | #/practice/hear-rhythm?level=4",
+    "check": "hear-rhythm level 4 = \"strums that land between beats\"; link used by syncopation",
+    "why": "the drill is this term"
+  },
+  {
+    "term": "offbeat",
+    "field": "jam",
+    "value": "I – IV – V – IV, one drop | #/jam/lib:reggae?key=C&mode=major",
+    "check": "progressions.json reggae: \"Three chords on the offbeat skank\"; route used in content",
+    "why": "the s names reggae"
+  },
+  {
+    "term": "offbeat",
+    "field": "x",
+    "value": "Tap your foot on the beat and strum only upstrokes, between the taps, saying \"and\" each time. The downstrokes miss the strings.",
+    "check": "no strings or frets named",
+    "why": "hand first"
+  },
+  {
+    "term": "backbeat",
+    "field": "practice",
+    "value": "Gap Click: two and four | #/practice/keep-time?level=2",
+    "check": "keep-time level 2 = \"The click plays only 2 and 4\"",
+    "why": "the drill is this term"
+  },
+  {
+    "term": "backbeat",
+    "field": "x",
+    "value": "Clap along to a pop song on 1 and 3, then on 2 and 4. Which one lines up with the snare?",
+    "check": "no strings or frets named; asks",
+    "why": "asks before telling"
+  },
+  {
+    "term": "quarter-note",
+    "field": "practice",
+    "value": "Rhythm Dictation: quarters and eighths | #/practice/hear-rhythm?level=1",
+    "check": "hear-rhythm level 1 = \"quarters and eighths\"; route used by eighth-note",
+    "why": "the drill includes this term"
+  },
+  {
+    "term": "straight-eighths",
+    "field": "practice",
+    "value": "Strum Lab: down and up | #/practice/strum?level=1",
+    "check": "strum level 1 = \"Quarters, then eighths: down on the beat, up between\"",
+    "why": "straight eighths, strummed"
+  },
+  {
+    "term": "rest",
+    "field": "practice",
+    "value": "Rhythm Dictation: rests | #/practice/hear-rhythm?level=2",
+    "check": "hear-rhythm level 2 = \"Now with rests\"",
+    "why": "the drill is this term"
+  },
+  {
+    "term": "accent",
+    "field": "x",
+    "value": "Strum eight even eighth notes, then again with strums 1, 4 and 7 louder. Same strums, a different groove.",
+    "check": "no strings or frets named",
+    "why": "the s: move the accents and the feel changes"
+  },
+  {
+    "term": "count-in",
+    "field": "hear",
+    "value": "@100 C c c c C3+E3+G3+C4+E4:2 C3+E3+G3+C4+E4:2",
+    "check": "one bar of four clicks, then a C chord (x32010) on beat 1",
+    "why": "the s as sound"
+  },
+  {
+    "term": "pickup",
+    "field": "hear",
+    "value": "@100 G3:0.75 G3:0.25 C+A3 c+G3 c+C4 C+B3:2",
+    "check": "\"Happy Birthday\" opening in C (G G | A G C | B), public domain; accented click on each downbeat, none under the pickup",
+    "why": "the s's own example"
+  },
+  {
+    "term": "pickup",
+    "field": "x",
+    "value": "Sing \"Happy Birthday\" and clap where the weight falls. The first clap lands on \"birth\": \"Hap-py\" came before the bar line.",
+    "check": "downbeat on \"birth\"; matches hear",
+    "why": "the s's example, by voice"
+  },
+  {
+    "term": "fill",
+    "field": "hear",
+    "value": "@100 k+h:0.5 h:0.5 s+h:0.5 h:0.5 k+h:0.5 h:0.5 s+h:0.5 h:0.5 k+h:0.5 h:0.5 s+h:0.5 h:0.5 s:0.25 s:0.25 s:0.25 s:0.25 s:0.25 s:0.25 k:0.25 k:0.25 k:1",
+    "check": "a bar of beat, two more beats, a two-beat snare and kick fill, then the next 1 (4 + 4 + 1 beats)",
+    "why": "the s is a sound"
+  },
+  {
+    "term": "half-time",
+    "field": "hear",
+    "value": "@100 k+h:0.5 h:0.5 s+h:0.5 h:0.5 k+h:0.5 h:0.5 s+h:0.5 h:0.5 | k+h:0.5 h:0.5 h:0.5 h:0.5 s+h:0.5 h:0.5 h:0.5 h:0.5",
+    "check": "a bar with snare on 2 and 4, then a bar with snare on 3, same tempo",
+    "why": "the s, with its contrast"
+  },
+  {
+    "term": "polymetre",
+    "field": "hear",
+    "value": "@120 C+C3 c+E3 c+G3 c+C3 C+E3 c+G3 c+C3 c+E3 C+G3 c+C3 c+E3 c+G3 C+C3",
+    "check": "three-note riff C E G against bars of four (accents on 1, 5, 9); both restart together on beat 13",
+    "why": "the s: three over four, lining up every twelve"
+  },
+  {
+    "term": "tresillo",
+    "field": "x",
+    "value": "Count eight eighths, \"1 and 2 and 3 and 4 and\", and clap only on 1, the \"and\" of 2, and 4. Loop it.",
+    "check": "eighths 1, 4, 7 of 8 = 3+3+2 = hear",
+    "why": "hand first"
+  },
+  {
+    "term": "skank-beat",
+    "field": "hear",
+    "value": "@180 k:0.5 s:0.5 k:0.5 s:0.5 k:0.5 s:0.5 k:0.5 s:0.5",
+    "check": "kick on each beat, snare on each off-beat, fast, as the s says",
+    "why": "the s describes the pattern stroke by stroke"
+  },
+  {
+    "term": "d-beat",
+    "field": "hear",
+    "value": "@160 k+h:0.5 h:0.5 s+h:0.5 k+h:0.5 h:0.5 k+h:0.5 s+h:0.5 h:0.5 k+h:0.5 h:0.5 s+h:0.5 k+h:0.5 h:0.5 k+h:0.5 s+h:0.5 h:0.5",
+    "check": "eighths: kick on 1, & of 2, & of 3; snare on 2 and 4; hat on every eighth; two bars",
+    "why": "the s describes the pattern stroke by stroke"
+  },
+  {
+    "term": "blast-beat",
+    "field": "hear",
+    "value": "@180 k+h:0.25 s:0.25 k+h:0.25 s:0.25 k+h:0.25 s:0.25 k+h:0.25 s:0.25 k+h:0.25 s:0.25 k+h:0.25 s:0.25 k+h:0.25 s:0.25 k+h:0.25 s:0.25",
+    "check": "kick and snare alternating in sixteenths, cymbal (hat) on each kick",
+    "why": "the s describes the pattern stroke by stroke"
+  },
+  {
+    "term": "double-kick",
+    "field": "hear",
+    "value": "@120 k+h:0.25 k:0.25 k:0.25 k:0.25 k+s+h:0.25 k:0.25 k:0.25 k:0.25 k+h:0.25 k:0.25 k:0.25 k:0.25 k+s+h:0.25 k:0.25 k:0.25 k:0.25",
+    "check": "a bar of sixteenth-note kicks, snare on 2 and 4",
+    "why": "the s: a steady stream of sixteenths"
+  },
+  {
+    "term": "breakdown",
+    "field": "hear",
+    "value": "@120 k+h+E2+B2:0.5 h:0.5 h:0.5 k+h+E2+B2:0.5 s+h:0.5 h:0.5 k+h+E2+B2:0.5 k+h+E2+B2:0.5 k+h+E2+B2:0.5 h:0.5 h:0.5 k+h+E2+B2:0.5 s+h:0.5 h:0.5 k+h+E2+B2:0.5 k+h+E2+B2:0.5",
+    "check": "half-time snare on 3; the low E chug (E2+B2, as chug's hear) only with the kick; two bars",
+    "why": "the s: guitars only where the kick is"
+  },
+  {
+    "term": "interval-quality",
+    "field": "hear",
+    "value": "C4+G4 | C4+G#4 | C4+Gb4",
+    "check": "all fifths by letter: C-G 7 (perfect), C-G# 8 (augmented), C-Gb 6 (diminished)",
+    "why": "one number, three qualities"
+  },
+  {
+    "term": "interval-quality",
+    "field": "see",
+    "value": "Intervals | #/fretboard/intervals",
+    "check": "link used by interval and b-string-shift",
+    "why": "the tool names intervals"
+  },
+  {
+    "term": "third",
+    "field": "see",
+    "value": "Intervals | #/fretboard/intervals",
+    "check": "link used by interval",
+    "why": "the sized thirds have their own See"
+  },
+  {
+    "term": "third",
+    "field": "practice",
+    "value": "Interval Ear | #/practice/hear-interval?only=3,4",
+    "check": "only=3,4 (minor and major third), link used by minor-third and major-third",
+    "why": "the drill is both thirds"
+  },
+  {
+    "term": "third",
+    "field": "x",
+    "value": "Play any fret, then the fret three above it on the same string: a minor third. Back to the start, then four above: a major third.",
+    "check": "no digits; 3 frets = m3, 4 frets = M3",
+    "why": "hand first, both sizes"
+  },
+  {
+    "term": "tritone",
+    "field": "x[guitar]",
+    "value": "Play fret 2 on string 5 with fret 3 on string 4: B and F, G7's tritone. Move each one fret, to C and E, and listen to it settle.",
+    "check": "A2+2 = B2, D3+3 = F3 (6 semitones: the 3rd and flat 7 of G7, voicing 320001 has B2 and F4); A2+3 = C3, D3+2 = E3",
+    "why": "the s: the restless interval inside a dominant seventh"
+  },
+  {
+    "term": "fifth",
+    "field": "see",
+    "value": "Intervals | #/fretboard/intervals?iv=P5",
+    "check": "link used by perfect-fifth",
+    "why": "shows the fifth"
+  },
+  {
+    "term": "sixth",
+    "field": "practice",
+    "value": "Interval Ear: thirds and sixths | #/practice/hear-interval?level=2",
+    "check": "hear-interval level 2 set [3, 4, 8, 9] = thirds and sixths",
+    "why": "the s: sixths are thirds upside down; the level drills both"
+  },
+  {
+    "term": "seventh",
+    "field": "practice",
+    "value": "Interval Ear | #/practice/hear-interval?only=10,11",
+    "check": "only= with no matching level becomes a custom set (practice.js levelFromQ, S.custom), as only=1,2 does; 10, 11 = m7, M7",
+    "why": "drills the two sevenths the s names"
+  },
+  {
+    "term": "compound-interval",
+    "field": "hear",
+    "value": "C4+D4 | C4+D5",
+    "check": "a second (2 semitones), then a ninth (14 = 2 + 12)",
+    "why": "the s: a ninth is a second an octave up"
+  },
+  {
+    "term": "interval-inversion",
+    "field": "hear",
+    "value": "C4+E4 | E4+C5",
+    "check": "C-E = 4 (M3); E-C = 8 (m6): the s's own example",
+    "why": "the s's example as sound"
+  },
+  {
+    "term": "interval-inversion",
+    "field": "see",
+    "value": "Intervals | #/fretboard/intervals",
+    "check": "link used by interval",
+    "why": "the tool shows intervals"
+  },
+  {
+    "term": "consonance",
+    "field": "hear",
+    "value": "C4+G4 | B3+F4 C4+E4",
+    "check": "fifth (7, settled); B-F tritone (6, rub) moving to C-E (4, settled)",
+    "why": "the s: the rub and the settling"
+  },
+  {
+    "term": "melodic-interval",
+    "field": "see",
+    "value": "Intervals | #/fretboard/intervals",
+    "check": "link used by interval",
+    "why": "the tool shows intervals"
+  },
+  {
+    "term": "scale",
+    "field": "hear",
+    "value": "C4 D4 E4 F4 G4 A4 B4 C5 | G3 A3 B3 C4 D4 E4 F#4 G4",
+    "check": "major scale from C, then the same steps from G (W W H W W W H both)",
+    "why": "the s: same pattern, new key"
+  },
+  {
+    "term": "scale",
+    "field": "x",
+    "value": "Play a scale up one string from open, then start the same pattern of steps one fret higher. Same tune, new key.",
+    "check": "no strings or frets named",
+    "why": "the s, under the fingers"
+  },
+  {
+    "term": "major-scale",
+    "field": "x[banjo]",
+    "value": "On string 3 from open G: frets 0, 2, 4, 5, 7, 9, 11, 12.",
+    "check": "banjo G3: G A B C D E F# G",
+    "why": "x exists for the other three"
+  },
+  {
+    "term": "natural-minor",
+    "field": "jam",
+    "value": "i–♭VII–♭VI–♭VII | #/jam/lib:aeolianvamp?key=A&mode=minor",
+    "check": "progressions.json aeolianvamp, mode minor; route used in content",
+    "why": "a loop in natural minor"
+  },
+  {
+    "term": "natural-minor",
+    "field": "x[guitar]",
+    "value": "On string 5 from open A: frets 0, 2, 3, 5, 7, 8, 10, 12. The same notes as C major; which one sounds like home?",
+    "check": "A2: A B C D E F G A",
+    "why": "hand first, asks"
+  },
+  {
+    "term": "natural-minor",
+    "field": "x[bass]",
+    "value": "On string 3 from open A: frets 0, 2, 3, 5, 7, 8, 10, 12. The same notes as C major; which one sounds like home?",
+    "check": "bass A1, same frets",
+    "why": "same, on bass"
+  },
+  {
+    "term": "natural-minor",
+    "field": "x[ukulele]",
+    "value": "On string 1 from open A: frets 0, 2, 3, 5, 7, 8, 10, 12. The same notes as C major; which one sounds like home?",
+    "check": "uke A4, same frets",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "harmonic-minor",
+    "field": "jam",
+    "value": "La Folia | #/jam/lib:folia?key=A&mode=minor",
+    "check": "progressions.json folia, mode harmonicMinor, major V; route used in content",
+    "why": "a progression built on harmonic minor"
+  },
+  {
+    "term": "harmonic-minor",
+    "field": "x[guitar]",
+    "value": "On string 5 from open A: frets 0, 2, 3, 5, 7, 8, 11, 12. Listen for the wide gap from fret 8 to fret 11.",
+    "check": "A2: A B C D E F G# A; f8 F to f11 G# = 3 semitones",
+    "why": "the s names the gap"
+  },
+  {
+    "term": "harmonic-minor",
+    "field": "x[bass]",
+    "value": "On string 3 from open A: frets 0, 2, 3, 5, 7, 8, 11, 12. Listen for the wide gap from fret 8 to fret 11.",
+    "check": "bass A1, same frets",
+    "why": "same, on bass"
+  },
+  {
+    "term": "harmonic-minor",
+    "field": "x[ukulele]",
+    "value": "On string 1 from open A: frets 0, 2, 3, 5, 7, 8, 11, 12. Listen for the wide gap from fret 8 to fret 11.",
+    "check": "uke A4, same frets",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "melodic-minor",
+    "field": "x[guitar]",
+    "value": "On string 5 from open A: frets 0, 2, 3, 5, 7, 9, 11, 12. Fret 3 makes it minor; frets 9 and 11 are A major's top half.",
+    "check": "A2: A B C D E F# G# A",
+    "why": "the s: minor below, major above"
+  },
+  {
+    "term": "melodic-minor",
+    "field": "x[bass]",
+    "value": "On string 3 from open A: frets 0, 2, 3, 5, 7, 9, 11, 12. Fret 3 makes it minor; frets 9 and 11 are A major's top half.",
+    "check": "bass A1, same frets",
+    "why": "same, on bass"
+  },
+  {
+    "term": "melodic-minor",
+    "field": "x[ukulele]",
+    "value": "On string 1 from open A: frets 0, 2, 3, 5, 7, 9, 11, 12. Fret 3 makes it minor; frets 9 and 11 are A major's top half.",
+    "check": "uke A4, same frets",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "pentatonic",
+    "field": "hear",
+    "value": "C4 D4 E4 G4 A4 C5 | A3 C4 D4 E4 G4 A4",
+    "check": "C major pentatonic, then A minor pentatonic (the two the s names)",
+    "why": "the s: usually major or minor"
+  },
+  {
+    "term": "minor-pentatonic",
+    "field": "x[guitar]",
+    "value": "At fret 5: frets 5 and 8 on strings 6, 2 and 1; frets 5 and 7 on strings 5, 4 and 3. A minor pentatonic, low to high.",
+    "check": "s6 A2 C3, s5 D3 E3, s4 G3 A3, s3 C4 D4, s2 E4 G4, s1 A4 C5: all A C D E G",
+    "why": "one of the shapes the s says tile the neck"
+  },
+  {
+    "term": "minor-pentatonic",
+    "field": "x[bass]",
+    "value": "At fret 5: frets 5 and 8 on string 4, then frets 5 and 7 on strings 3, 2 and 1. A minor pentatonic, low to high.",
+    "check": "s4 A1 C2, s3 D2 E2, s2 G2 A2, s1 C3 D3",
+    "why": "same, on bass"
+  },
+  {
+    "term": "major-pentatonic",
+    "field": "x[guitar]",
+    "value": "Play the A minor pentatonic box at fret 5, but start and finish on C, fret 8 on string 6. Same five notes, a brighter home.",
+    "check": "s6 E2+8 = C3; A C D E G = C D E G A",
+    "why": "the s: the same notes as A minor pentatonic"
+  },
+  {
+    "term": "blues-scale",
+    "field": "x[guitar]",
+    "value": "In the A minor pentatonic box at fret 5, add fret 6 on string 5 and fret 8 on string 3, the E♭s. Slide through; don't stop.",
+    "check": "A2+6 = Eb3; G3+8 = Eb4",
+    "why": "the s: a passing rub"
+  },
+  {
+    "term": "blue-note",
+    "field": "x[guitar]",
+    "value": "Over an A chord, bend fret 5 on string 3, a C, a little toward C♯ and stop between. That in-between note is a blue third.",
+    "check": "G3+5 = C4; C#4 is f6",
+    "why": "the s, under the fingers"
+  },
+  {
+    "term": "whole-tone-scale",
+    "field": "x[guitar]",
+    "value": "On any string, play it open, then at frets 2, 4, 6, 8, 10 and 12. Six equal steps, and the open note's name comes back.",
+    "check": "0 2 4 6 8 10 12 = six whole tones = an octave",
+    "why": "hand first"
+  },
+  {
+    "term": "whole-tone-scale",
+    "field": "x[bass]",
+    "value": "On any string, play it open, then at frets 2, 4, 6, 8, 10 and 12. Six equal steps, and the open note's name comes back.",
+    "check": "any bass string",
+    "why": "same, on bass"
+  },
+  {
+    "term": "whole-tone-scale",
+    "field": "x[ukulele]",
+    "value": "On any string, play it open, then at frets 2, 4, 6, 8, 10 and 12. Six equal steps, and the open note's name comes back.",
+    "check": "any ukulele string",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "whole-tone-scale",
+    "field": "x[banjo]",
+    "value": "On any of strings 1 to 4, play it open, then at frets 2, 4, 6, 8, 10 and 12. Six equal steps, and the open note's name comes back.",
+    "check": "long strings only (string 5 starts at fret 5)",
+    "why": "same, on banjo"
+  },
+  {
+    "term": "diminished-scale",
+    "field": "x[guitar]",
+    "value": "On any string: open, then frets 1, 3, 4, 6, 7, 9, 10 and 12. Semitone, tone, over and over; the pattern repeats every three frets.",
+    "check": "0 1 3 4 6 7 9 10 12 = H W H W H W H W, as hear from C",
+    "why": "the s, under the fingers"
+  },
+  {
+    "term": "diminished-scale",
+    "field": "x[bass]",
+    "value": "On any string: open, then frets 1, 3, 4, 6, 7, 9, 10 and 12. Semitone, tone, over and over; the pattern repeats every three frets.",
+    "check": "any bass string",
+    "why": "same, on bass"
+  },
+  {
+    "term": "diminished-scale",
+    "field": "x[ukulele]",
+    "value": "On any string: open, then frets 1, 3, 4, 6, 7, 9, 10 and 12. Semitone, tone, over and over; the pattern repeats every three frets.",
+    "check": "any ukulele string",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "diminished-scale",
+    "field": "x[banjo]",
+    "value": "On any of strings 1 to 4: open, then frets 1, 3, 4, 6, 7, 9, 10 and 12. Semitone, tone, over and over; the pattern repeats every three frets.",
+    "check": "long strings only",
+    "why": "same, on banjo"
+  },
+  {
+    "term": "mode",
+    "field": "hear",
+    "value": "C4 D4 E4 F4 G4 A4 B4 C5 | D4 E4 F4 G4 A4 B4 C5 D5",
+    "check": "the same seven notes from C, then from D (C major, D Dorian)",
+    "why": "the s: same notes, new home, new sound"
+  },
+  {
+    "term": "dorian",
+    "field": "x[guitar]",
+    "value": "On string 4 from open D: frets 0, 2, 3, 5, 7, 9, 10, 12. Then swap fret 9 for fret 8: plain natural minor, darker.",
+    "check": "D3: D E F G A B C D; f8 = Bb",
+    "why": "the raised 6th the s names, against its absence"
+  },
+  {
+    "term": "dorian",
+    "field": "x[bass]",
+    "value": "On string 2 from open D: frets 0, 2, 3, 5, 7, 9, 10, 12. Then swap fret 9 for fret 8: plain natural minor, darker.",
+    "check": "bass D2, same frets",
+    "why": "same, on bass"
+  },
+  {
+    "term": "dorian",
+    "field": "x[banjo]",
+    "value": "On string 4 from open D: frets 0, 2, 3, 5, 7, 9, 10, 12. Then swap fret 9 for fret 8: plain natural minor, darker.",
+    "check": "banjo D3, same frets",
+    "why": "same, on banjo"
+  },
+  {
+    "term": "phrygian",
+    "field": "x[guitar]",
+    "value": "On string 6 from open E: frets 0, 1, 3, 5, 7, 8, 10, 12. Then play fret 1 against the open string: the semitone just above home.",
+    "check": "E2: E F G A B C D E",
+    "why": "the s's lowered 2nd"
+  },
+  {
+    "term": "phrygian",
+    "field": "x[bass]",
+    "value": "On string 4 from open E: frets 0, 1, 3, 5, 7, 8, 10, 12. Then play fret 1 against the open string: the semitone just above home.",
+    "check": "bass E1, same frets",
+    "why": "same, on bass"
+  },
+  {
+    "term": "phrygian",
+    "field": "x[ukulele]",
+    "value": "On string 2 from open E: frets 0, 1, 3, 5, 7, 8, 10, 12. Then play fret 1 against the open string: the semitone just above home.",
+    "check": "uke E4, same frets",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "lydian",
+    "field": "x[guitar]",
+    "value": "On string 3 from open G: frets 0, 2, 4, 6, 7, 9, 11, 12, G Lydian. Fret 6 is the raised 4th; fret 5 instead gives plain major.",
+    "check": "G3: G A B C# D E F# G",
+    "why": "the raised 4th, against plain major"
+  },
+  {
+    "term": "lydian",
+    "field": "x[bass]",
+    "value": "On string 1 from open G: frets 0, 2, 4, 6, 7, 9, 11, 12, G Lydian. Fret 6 is the raised 4th; fret 5 instead gives plain major.",
+    "check": "bass G2, same frets",
+    "why": "same, on bass"
+  },
+  {
+    "term": "lydian",
+    "field": "x[ukulele]",
+    "value": "On string 4 from open G: frets 0, 2, 4, 6, 7, 9, 11, 12, G Lydian. Fret 6 is the raised 4th; fret 5 instead gives plain major.",
+    "check": "uke G4, same frets",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "lydian",
+    "field": "x[banjo]",
+    "value": "On string 3 from open G: frets 0, 2, 4, 6, 7, 9, 11, 12, G Lydian. Fret 6 is the raised 4th; fret 5 instead gives plain major.",
+    "check": "banjo G3, same frets",
+    "why": "same, on banjo"
+  },
+  {
+    "term": "mixolydian",
+    "field": "x[guitar]",
+    "value": "On string 3 from open G: frets 0, 2, 4, 5, 7, 9, 10, 12. Fret 10 is the lowered 7th; play fret 11 instead for plain major.",
+    "check": "G3: G A B C D E F G = s and hear",
+    "why": "the lowered 7th, against plain major"
+  },
+  {
+    "term": "mixolydian",
+    "field": "x[bass]",
+    "value": "On string 1 from open G: frets 0, 2, 4, 5, 7, 9, 10, 12. Fret 10 is the lowered 7th; play fret 11 instead for plain major.",
+    "check": "bass G2, same frets",
+    "why": "same, on bass"
+  },
+  {
+    "term": "mixolydian",
+    "field": "x[ukulele]",
+    "value": "On string 4 from open G: frets 0, 2, 4, 5, 7, 9, 10, 12. Fret 10 is the lowered 7th; play fret 11 instead for plain major.",
+    "check": "uke G4, same frets",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "mixolydian",
+    "field": "x[banjo]",
+    "value": "On string 3 from open G: frets 0, 2, 4, 5, 7, 9, 10, 12. Fret 10 is the lowered 7th; play fret 11 instead for plain major.",
+    "check": "banjo G3, same frets",
+    "why": "same, on banjo"
+  },
+  {
+    "term": "locrian",
+    "field": "x[guitar]",
+    "value": "On string 2 from open B: frets 0, 1, 3, 5, 6, 8, 10, 12, which is B Locrian. Stop on the open B: does it sound like home?",
+    "check": "B3: B C D E F G A B = s and hear",
+    "why": "asks before telling"
+  },
+  {
+    "term": "locrian",
+    "field": "x[banjo]",
+    "value": "On string 2 from open B: frets 0, 1, 3, 5, 6, 8, 10, 12, which is B Locrian. Stop on the open B: does it sound like home?",
+    "check": "banjo B3, same frets",
+    "why": "same, on banjo"
+  },
+  {
+    "term": "phrygian-dominant",
+    "field": "x[guitar]",
+    "value": "On string 6 from open E: frets 0, 1, 4, 5, 7, 8, 10, 12. Fret 4 is the major third; play fret 3 instead and it is plain Phrygian.",
+    "check": "E2: E F G# A B C D E = s",
+    "why": "the one note that makes it, against Phrygian"
+  },
+  {
+    "term": "phrygian-dominant",
+    "field": "x[bass]",
+    "value": "On string 4 from open E: frets 0, 1, 4, 5, 7, 8, 10, 12. Fret 4 is the major third; play fret 3 instead and it is plain Phrygian.",
+    "check": "bass E1, same frets",
+    "why": "same, on bass"
+  },
+  {
+    "term": "phrygian-dominant",
+    "field": "x[ukulele]",
+    "value": "On string 2 from open E: frets 0, 1, 4, 5, 7, 8, 10, 12. Fret 4 is the major third; play fret 3 instead and it is plain Phrygian.",
+    "check": "uke E4, same frets",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "lydian-dominant",
+    "field": "x[guitar]",
+    "value": "On string 3 from open G: frets 0, 2, 4, 6, 7, 9, 10, 12. Fret 6 is Lydian's raised 4th, fret 10 Mixolydian's lowered 7th.",
+    "check": "G3: G A B C# D E F G",
+    "why": "the s: Mixolydian with a raised 4th"
+  },
+  {
+    "term": "lydian-dominant",
+    "field": "x[bass]",
+    "value": "On string 1 from open G: frets 0, 2, 4, 6, 7, 9, 10, 12. Fret 6 is Lydian's raised 4th, fret 10 Mixolydian's lowered 7th.",
+    "check": "bass G2, same frets",
+    "why": "same, on bass"
+  },
+  {
+    "term": "lydian-dominant",
+    "field": "x[ukulele]",
+    "value": "On string 4 from open G: frets 0, 2, 4, 6, 7, 9, 10, 12. Fret 6 is Lydian's raised 4th, fret 10 Mixolydian's lowered 7th.",
+    "check": "uke G4, same frets",
+    "why": "same, on ukulele"
+  },
+  {
+    "term": "lydian-dominant",
+    "field": "x[banjo]",
+    "value": "On string 3 from open G: frets 0, 2, 4, 6, 7, 9, 10, 12. Fret 6 is Lydian's raised 4th, fret 10 Mixolydian's lowered 7th.",
+    "check": "banjo G3, same frets",
+    "why": "same, on banjo"
+  },
+  {
+    "term": "colour-note",
+    "field": "hear",
+    "value": "D3+F3+A3:2 B3:2 | D3+F3+A3:2 Bb3:2",
+    "check": "D minor chord, then B (Dorian's 6, the s's example), then B-flat (plain minor's 6)",
+    "why": "the colour note against its plain neighbour"
+  },
+  {
+    "term": "tonic",
+    "field": "practice",
+    "value": "Tonal Gravity: where's home | #/practice/hear-degree?level=2",
+    "check": "hear-degree level 2 = \"The same notes over two different bass notes. Which one is home?\"; route used by another card",
+    "why": "the drill is hearing home"
+  },
+  {
+    "term": "dominant",
+    "field": "see",
+    "value": "Harmony: Fifths Compass | #/fretboard/keys",
+    "check": "link used by key, key-signature, circle-of-fifths",
+    "why": "the compass shows V beside I"
+  },
+  {
+    "term": "dominant",
+    "field": "jam",
+    "value": "Three chords in G | #/jam/lib:threechord?key=G&mode=major",
+    "check": "threechord = I IV V IV; link used by another card",
+    "why": "a loop with V in it"
+  },
+  {
+    "term": "dominant",
+    "field": "x",
+    "value": "Strum G, then C, and stop. Then strum C, then G, and stop. In the key of C, which ending sounds finished?",
+    "check": "no strings or frets named; G to C = V to I",
+    "why": "asks before telling"
+  },
+  {
+    "term": "subdominant",
+    "field": "see",
+    "value": "Harmony: Fifths Compass | #/fretboard/keys",
+    "check": "link used by key, key-signature, circle-of-fifths",
+    "why": "the compass shows IV beside I"
+  },
+  {
+    "term": "subdominant",
+    "field": "jam",
+    "value": "Three chords in G | #/jam/lib:threechord?key=G&mode=major",
+    "check": "threechord = I IV V IV",
+    "why": "a loop with IV in it"
+  },
+  {
+    "term": "subdominant",
+    "field": "x",
+    "value": "Strum F, then C, and stop: IV to I in C. Then G to C, V to I. Which ending sounds calmer?",
+    "check": "no strings or frets named; F-C = IV-I, G-C = V-I",
+    "why": "asks before telling"
+  },
+  {
+    "term": "leading-tone",
+    "field": "x",
+    "value": "Play the C major scale up to B and stop there. Listen to how unfinished it sounds, then play the C.",
+    "check": "no strings or frets named; matches hear",
+    "why": "the pull, heard by stopping short"
+  },
+  {
+    "term": "scale-formula",
+    "field": "practice",
+    "value": "Formula Builder: spell it | #/practice/build?level=1",
+    "check": "build level 1 = \"Spell it: choose the notes that belong\"; route used in content",
+    "why": "the drill spells formulas"
+  },
+  {
+    "term": "relative-key",
+    "field": "x",
+    "value": "Play the C major scale from C to C, then the same notes from A to A. Which note sounds like home each time?",
+    "check": "no strings or frets named; asks",
+    "why": "asks before telling"
+  },
+  {
+    "term": "parallel-key",
+    "field": "jam",
+    "value": "IV–iv–I | #/jam/lib:minoriv?key=C&mode=major",
+    "check": "minoriv: \"borrowed from the parallel minor\"; link used by another card",
+    "why": "a progression that borrows from the parallel key"
+  },
+  {
+    "term": "circle-of-fifths",
+    "field": "jam",
+    "value": "Circle progression | #/jam/lib:circle?key=C&mode=major",
+    "check": "circle: \"the diatonic circle of fifths\"; link used by another card",
+    "why": "the s: where progressions tend to go"
+  },
+  {
+    "term": "diatonic",
+    "field": "hear",
+    "value": "C3+E3+G3 D3+F3+A3 E3+G3+B3 F3+A3+C4 G3+B3+D4 A3+C4+E4 B3+D4+F4 C4+E4+G4",
+    "check": "the seven triads on C D E F G A B, white notes only, then C again",
+    "why": "the s: the key's seven chords"
+  },
+  {
+    "term": "modulation",
+    "field": "hear",
+    "value": "G3+B3+D4 C4+E4+G4 | A3+C#4+E4 D4+F#4+A4",
+    "check": "V-I in C, then V-I in D: home moves up a whole tone",
+    "why": "the s: a new home"
+  },
+  {
+    "term": "modulation",
+    "field": "see",
+    "value": "Harmony: Fifths Compass | #/fretboard/keys",
+    "check": "link used by key and circle-of-fifths",
+    "why": "the compass shows the keys"
+  },
+  {
+    "term": "transposition",
+    "field": "hear",
+    "value": "C4 D4 E4 C4 | F4 G4 A4 F4",
+    "check": "a phrase, then every note up 5 semitones (C-F, D-G, E-A)",
+    "why": "the s: same intervals, new key"
+  },
+  {
+    "term": "transposition",
+    "field": "x",
+    "value": "Play a short tune on one string, then play it again starting two frets higher, moving every note the same. Still the tune, a tone higher.",
+    "check": "no digits; 2 frets = a whole tone",
+    "why": "hand first"
+  }
+]

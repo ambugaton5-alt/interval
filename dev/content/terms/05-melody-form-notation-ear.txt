@@ -20,6 +20,7 @@ s: A musical sentence: a group of notes that starts, goes somewhere and stops, o
 aka: motif; motifs; motive {!prev:a,the,your,his,her,their,ulterior}; motives {!prev:ulterior}; motivic
 needs: phrase
 rel: sequence; variation; riff
+hear: @108 G4:0.5 G4:0.5 G4:0.5 Eb4:3 | F4:0.5 F4:0.5 F4:0.5 D4:3
 read: E12
 s: A short, recognisable idea, a few notes and a rhythm, that a piece repeats and develops. The four notes that open Beethoven's Fifth are the famous example.
 
@@ -37,6 +38,7 @@ s: One phrase answered by another: a question, then a reply. In the blues the vo
 aka: melodic sequence; melodic sequences; sequence {next:up,down,upward,downward}
 needs: motif
 rel: motif; variation; circle-progression
+hear: C4 D4 E4 | D4 E4 F4 | E4 F4 G4
 read: E12
 s: A short idea repeated at a new pitch, step by step up or down. Same shape, new place: the phrase grows but stays recognisable.
 
@@ -44,6 +46,7 @@ s: A short idea repeated at a new pitch, step by step up or down. Same shape, ne
 aka: contour; contours
 needs: melody
 rel: melody; steps-and-leaps
+hear: C4 D4 E4 G4 A4 G4 E4 D4 C4
 read: E11
 read[guitar]: E12
 s: The up-and-down shape of a melody, whatever the exact notes: rising, falling, arching. Ears remember contour before they remember intervals.
@@ -52,6 +55,7 @@ s: The up-and-down shape of a melody, whatever the exact notes: rising, falling,
 aka: steps and leaps; leap {prev:a,the,big,small,one,each,that,wide,upward,downward}; leaps {!prev:it,that,which}; stepwise; stepwise motion; conjunct; disjunct
 needs: melody
 rel: contour; interval; melody
+hear: C4 D4 E4 F4 | C4 A4 G4 F4
 read: E12
 s: A step moves to the next note of the scale; a leap skips over at least one. Melodies are mostly steps, with leaps for emphasis, and a big leap usually steps back the other way.
 
@@ -61,6 +65,7 @@ needs: chord-tone
 rel: chord-tone; approach-note; guide-tones; playing-over-changes
 read: E29.target.1
 read[guitar]: N16
+practice: Target the Chord | #/practice/land?level=1
 jam: Follow the chords | #/jam?follow=1&fit=1
 s: The note you aim a line at, usually a chord tone landing on a strong beat as the chord arrives. Choose the target first and the notes leading to it follow. On Jam's neck the next target is ringed in ochre.
 
@@ -76,6 +81,7 @@ s: A note outside the chord that walks by step between two that are in it: the D
 aka: non-chord tone; non-chord tones; nonchord tone; nonchord tones; non-harmonic tone; non-harmonic tones
 needs: chord-tone
 rel: passing-tone; neighbour-note; sus-chord; resolution
+hear: C3+G3+F4 C3+G3+E4
 read: E12
 s: Any melody note outside the chord of the moment: passing tones, neighbour notes, suspensions. They make the tension that the chord tones resolve.
 
@@ -94,6 +100,8 @@ hear: B3 C4
 read: bs05
 read[guitar]: N16
 s: A note a step or a semitone away that leads straight into a target, usually on the beat before. Bass lines use them to walk into the next chord's root.
+x[guitar]: Play open string 5 (A) for three beats, then fret 4 (C♯) on beat 4, and land on open string 4 (D). The C♯ leads a semitone into D.
+x[bass]: Play open string 3 (A) for three beats, then fret 4 (C♯) on beat 4, and land on open string 2 (D). The C♯ leads a semitone into D.
 
 @ enclosure | Enclosure
 aka: enclosure; enclosures; enclose; enclosing
@@ -115,6 +123,7 @@ aka: riff; riffs; riffing
 rel: lick; ostinato; motif; power-chord
 read: E23
 read[guitar]: HLS-RIFF
+jam: Downpicked minor riff | #/jam?band=lib:thrashriff&key=E
 s: A short repeated phrase, often low and rhythmic, that a song is built on. Change one note or the rhythm and you have a new riff.
 
 @ improvisation | Improvisation
@@ -138,8 +147,10 @@ s: The catchiest part of a song, the bit people leave humming, usually in the ch
 aka: variation; variations; development {!prev:software}; developing {next:an,the,a,it,ideas}; develop {next:an,the,a,it,ideas}
 needs: motif
 rel: motif; sequence; phrase
+hear: C4 D4 E4 G4 | C4 D4 E4 C4
 read: E12
 read[guitar]: ML10
+practice: Call & Answer | #/practice/call-answer?level=3
 s: Changing one thing about an idea, its rhythm, its ending or its register, while keeping the rest. It's how a motif grows into a solo or a whole tune.
 
 @ chord-melody | Chord melody
@@ -161,6 +172,7 @@ s: A second melody played against the main one, with its own shape and rhythm, s
 aka: harmonise; harmonised; harmonising; harmonize; harmonized; harmonizing; harmony line; harmony lines; harmony part; harmony parts
 needs: melody; interval
 rel: double-stop; third; sixth; counter-melody
+hear: C4 D4 E4 F4 | C4+E4 D4+F4 E4+G4 F4+A4
 read: E14
 read[guitar]: E20
 s: Adding a second line at a fixed distance in the scale, usually a third or a sixth above or below, so two parts move together. Twin-guitar leads are built this way.
@@ -170,6 +182,7 @@ aka: playing over changes; playing over the changes; play over the changes; foll
 needs: chord-progression; chord-tone
 rel: target-note; guide-tones; improvisation
 read: E29
+practice: Target the Chord | #/practice/land?level=1
 jam: Follow the chords | #/jam?follow=1&fit=1
 s: Improvising chord by chord, choosing notes for each chord as it arrives, rather than one scale for the whole key. The chord tones become the map.
 
@@ -259,6 +272,7 @@ s: The part that supports the melody: chords, bass and rhythm. A good one makes 
 @ doubling | Doubling
 aka: doubling; doubled line; doubled lines
 rel: unison; octave; arrangement
+hear: E3 G3 A3 | E2+E3 G2+G3 A2+A3
 read: E14
 s: Two parts playing the same line, in unison or in octaves, to make it stronger. A bass doubling a guitar riff an octave down is the classic case.
 
@@ -277,6 +291,7 @@ s: A pause sign over a note: hold it longer than written, until whoever is leadi
 @ ritardando | Ritardando
 aka: ritardando; rit. {cs}; rall. {cs}; rallentando; slowing down {prev:gradual}
 rel: fermata; tempo
+hear: @100 c c c c c:1.25 c:1.5 c:1.75 c:2 C
 read: E17
 s: Gradually slowing down, usually at the end of a piece, written rit. or rall. Everyone has to slow together, so watch whoever leads.
 
@@ -305,6 +320,7 @@ aka: chord symbol; chord symbols; chord name; chord names
 needs: chord
 rel: chord-quality; slash-chord; chord-chart
 read: E03
+see: Chord book | #/library/chords
 s: The shorthand that names a chord: C, Cm, C7, Cmaj7, C/E. It tells you which notes, not how to finger them.
 
 @ chord-chart | Chord chart (lead sheet)
@@ -345,7 +361,9 @@ s: Short extra lines above or below the staff for notes outside it. The guitar's
 @ note-value | Note values
 aka: note value; note values; rhythmic value; rhythmic values; note lengths
 rel: quarter-note; half-note; eighth-note; dotted-note; rest
+hear: @80 C4:4 C4:2 C4:2 C4 C4 C4 C4 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5
 read: HLS-READING
+practice: Rhythm Dictation | #/practice/hear-rhythm?level=1
 s: How long a written note lasts, shown by its shape: whole, half, quarter, eighth, sixteenth. Each lasts half as long as the one before.
 
 @ beam | Beam
@@ -373,9 +391,11 @@ s: Slashes on the staff with chord symbols above: play the chord in that rhythm,
 @ relative-pitch | Relative pitch
 aka: relative pitch
 rel: perfect-pitch; interval; inner-hearing; solfege; tonal-gravity
+hear: C4 G4 | F4 C5
 read: E11
 practice: Interval Ear | #/practice/hear-interval
 s: Hearing notes by their distance from each other or from home, rather than knowing their names outright. It can be trained at any age, and it's what most musicians actually use.
+x: Play an open string, then seven frets up the same string. Try it from another string: new notes, the same distance, and the same sound of the jump.
 
 @ tonal-gravity | Tonal gravity
 aka: tonal gravity; scale-degree gravity
@@ -397,6 +417,7 @@ aka: inner hearing; audiation; audiate; audiating; hear it in your head
 rel: relative-pitch; transcription; mental-rehearsal
 read: E11
 s: Hearing music in your head before you play it. Singing a line before you look for it on the neck is the quickest way to build it.
+x: Hum the first three notes of a tune you know, then find them on one string, singing each note before you play it.
 
 @ transcription | Learning by ear
 aka: transcription; transcriptions; transcribe; transcribing; transcribed; learning by ear; learn by ear; work it out by ear; by ear {prev:it,them,out,learning,learn,play,songs}
@@ -408,6 +429,8 @@ s: Working music out by listening, then playing or writing it down. Find the fir
 @ solfege | Solfège
 aka: solfège; solfege; solfa; sol-fa; do re mi; movable do; moveable do
 rel: scale-degree; relative-pitch; inner-hearing
+hear: C4 D4 E4 F4 G4 A4 B4 C5
+practice: Tonal Gravity | #/practice/hear-degree?level=4
 s: Singing scale degrees as syllables: do re mi fa sol la ti do. In movable do, "do" is always the tonic, so each syllable trains how its degree sounds in any key.
 
 @ chunking | Chunking

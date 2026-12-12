@@ -20,6 +20,16 @@
 
 **Pilot.** Two editing agents are drafting patches only (`patches/guitar-a.json`, `patches/ukulele.json`); they write nothing else. I read every patch, apply, run preservation, build, verify and upload one batch at a time. Terms, Stand cards, progressions and licks follow the readings.
 
+## Progress · Term cards filled out: 375 additions on about 210 cards · 14:32
+
+**What.** `terms-fill-a.json` (files 01 to 03, 258 of 260 drafted) and `terms-fill-b.json` (04 and 05, 117 of 123), applied with `termadd.mjs` to `dev/content/terms/*.txt`: a “Try it” line (`x`, per instrument where frets differ), a sound (`hear`), and practice, Jam or see links where an honest one exists. Every grip went through `cli.mjs voicing`; one-string scale lines were counted by semitone. Held back: eight weak or wrong lines (a low-G ukulele unison that is not one; a banjo minor-to-major claim needing three frets, not one; six loose links such as Scale Shapes for “spaced practice”).
+
+**Evidence.** Build check PASS; `run.mjs` 6/6; preservation 5/5. Headless Chrome 412 × 749: six cards show their new lines; `#/practice/hear-interval?only=10,11` opens a sevenths-only set.
+
+**Open, not changed.** The twelve-bar blues term sound has no thirds; three diminished cards describe B chords but link C chords; `reentrant` banjo text says “above all but one”; the slide-rule link `fam=harmonicMinor&m=5` opens plain E.
+
+**To each lane.** No action.
+
 ## Progress · 56 Jam notes rewritten; tools pass 2 (18 operations) · 14:20
 
 **Jam why notes** (`jam-why.json`, 56 of 169, in `dev/src/band/progressions.json`): each now names the move (shared notes, which note climbs or sinks, the bass) from the row’s own roman numerals, worked in C or A minor; I checked every spelling against its row and reworded one ambiguous line (hymn). Corrected along the way: `stepdown` and `gospelwalk` (bass leaps called steps), `ascend`, `sixeight`, `descbass` (same), `minormajor`, `bIIIaug`, `bossa` and `creep` (“borrowed” for secondary dominants), `porMedio` (the por arriba name dropped: the row is the same shape in either position). Songs, people and styles only where the old text had them.
