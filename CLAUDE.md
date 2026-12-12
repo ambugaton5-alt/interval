@@ -13,6 +13,7 @@ Start with `dev/project/STATE.md` for project status and `dev/corpus/README.md` 
 ## 1. Golden Rules of the Repository
 
 1. **Edit sources, never built root artifacts.**
+   - Edit Chords in `dev/src/fretboard/chords.js` and the welcome tour in `dev/src/tour/tour.js`. Both builders generate and fingerprint the public `chords.js` and `tour.js`.
    - `index.html`, `sw.js`, `folio.css`, `content.json`, `content-text.json`, `terms.json`, `terms.js`, `facts.json`, `licks.json`, `band-catalogue.json`, `bandtext.json`, `lenses.js`, `lib2.js`, `stand.js`, `fb.js`, `fb-ribbon.js`, `fb-calliper.js`, `fb-export.js`, `circle.js`, `rig-ui.js`, `tuner.js`, `synth.js`, and `folio-lit.js` (plus assembled blocks `dev/src/page/blocks/16-module.js`, `09-iv-band.js`, `08-iv-band-engine.js`) are **deterministic build outputs** compiled from `dev/src/page/module/`, `dev/src/page/band/`, `dev/src/audio/`, `dev/src/folio/`, `dev/src/pwa/`, and `dev/corpus/`.
    - Never hand-edit `content-text.json` (2.9 MB) or `index.html` (1.4 MB). Use the **Interval Corpus Toolkit** (`dev/corpus/cli.mjs` or the `interval-corpus` MCP server) and rebuild with `node dev/tools/build_node.mjs build`.
 2. **Node.js is the primary local runtime.**

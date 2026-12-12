@@ -65,6 +65,12 @@ for (const theme of ['light', 'dark']) for (const [name, label, letter, acc] of 
       const c = document.querySelector('.iv-at-neck canvas.fo-cards');
       return c?.width > 0 && c.width === scale * c.clientWidth && document.fonts.status === 'loaded';
     }, scale);
+    // The entry animation overshoots its final size. Two frames can still
+    // catch udf-pop in flight, especially when High is ready immediately.
+    await p.waitForFunction(selector => {
+      const face = document.querySelector(selector + ' .udf-n-shape');
+      return face && !face.getAnimations().some(a => a.animationName === 'udf-pop' && a.playState !== 'finished');
+    }, selector);
     await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
   }
   async function capture(stage) {

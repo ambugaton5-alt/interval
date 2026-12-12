@@ -113,6 +113,26 @@ test('phone smoke: all five places, lessons, Jam and Call & Answer', { timeout: 
   const host = await evaluate('Object.values(IVHost).map(value => typeof value)');
   assert.ok(host.length && !host.includes('undefined'));
 
+  // On an existing profile the tour is fetched only on replay.
+  assert.equal(await evaluate("!!document.querySelector('script[src*=\"tour.js\"]')"), false);
+  await evaluate('IVTour.start()');
+  await until(() => evaluate("document.querySelectorAll('.ivt-root.is-in [data-k^=tour-inst-]').length === 4"), 'tour choices');
+  const measureChoices = () => evaluate(`[...document.querySelectorAll('.ivt-choice')].map(el => {
+    const r = el.getBoundingClientRect();
+    return [r.left, r.right, r.height, innerWidth];
+  })`);
+  const assertFit = choices => {
+    assert.equal(choices.length, 4);
+    assert.ok(choices.every(([left,right,height,width]) => left >= 0 && right <= width && right > left && height >= 44), JSON.stringify(choices));
+  };
+  assertFit(await measureChoices());
+  await evaluate("Promise.all(document.querySelector('.ivt-card').getAnimations().map(a => a.finished)).then(() => true)");
+  assertFit(await measureChoices());
+  await evaluate("document.querySelector('.ivt-root .ivt-btn.is-link').click()");
+  await until(() => evaluate("!document.querySelector('.ivt-root')"), 'tour dismissal');
+  assert.equal(await evaluate("localStorage.getItem('interval.tour.v1')"), 'skipped');
+  t.diagnostic('Welcome tour loaded on demand and remembered dismissal');
+
   const lessons = JSON.parse(readFileSync(join(root, 'content.json'))).readings;
   const routes = ['stand', 'fretboard', 'fretboard/intervals', 'fretboard/modes', 'fretboard/keys',
     'fretboard/chords', 'fretboard/lenses', 'library', 'library/B00', 'library/B03', 'library/E07',

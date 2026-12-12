@@ -274,11 +274,31 @@
     };
     const ctx = jam.api.context.get();
     const g = jam.st.pgenre === 'Rock & Metal' ? (jam.st.pgenre = 'Rock, Punk & Prog') : jam.st.pgenre || '';
-    const previewingId = st.pendingPreview || B.previewing || null;
+    const previewingId = st.pendingPreview?.id || B.previewing || null;
     function stopPreview() {
       if (st.pendingPreview || B.previewing) {
         st.pendingPreview = null;
         B.stop();
+      }
+    }
+
+    async function togglePreview(id, start) {
+      const current = st.pendingPreview?.id || B.previewing;
+      stopPreview();
+      if (current === id) { jam.render(); return; }
+      // An earlier load may settle after Stop and a second tap on the same row.
+      const request = st.pendingPreview = { id };
+      try {
+        const playing = start();
+        jam.render();
+        await playing;
+      } catch {
+        if (st.pendingPreview === request) jam.api.announce('Couldn’t play the preview. Your song is unchanged.');
+      } finally {
+        if (st.pendingPreview === request) {
+          st.pendingPreview = null;
+          jam.render();
+        }
       }
     }
 
@@ -390,24 +410,16 @@
     const hearWhole = (it, ev) => {
       ev.stopPropagation();
       const alt = !!st.altSec[it.id];
-      const pid = alt ? `${it.id}#alt` : it.id;
-      if (B.previewing === pid || B.previewing === it.id) {
-        B.stop();
-        jam.render();
-        return;
-      }
-      if (it.v2) {
-        const secIdx = alt && it.v2.altPreviewSection != null ? it.v2.altPreviewSection : it.v2.previewSection;
-        const roleId = st.selectedRole[it.id] || it.v2.playerRole?.default || null;
-        B.previewTrack(it.v2, { sectionIndex: secIdx, keepKey: st.keepKey, tonic: ctx.tonic, scale: ctx.scale, roleId });
-      } else if (it.tpl) {
-        B.previewTrack({ kind: 'tpl', template: it.tpl, id: it.id });
-      } else if (it.prog) {
-        B.preview(it.prog, ctx.tonic);
-      } else if (it.song && B.songs[it.song]) {
-        B.previewTrack({ song: B.songs[it.song], id: it.id });
-      }
-      jam.render();
+      return togglePreview(it.id, () => {
+        if (it.v2) {
+          const secIdx = alt && it.v2.altPreviewSection != null ? it.v2.altPreviewSection : it.v2.previewSection;
+          const roleId = st.selectedRole[it.id] || it.v2.playerRole?.default || null;
+          return B.previewTrack(it.v2, { sectionIndex: secIdx, keepKey: st.keepKey, tonic: ctx.tonic, scale: ctx.scale, roleId });
+        }
+        if (it.tpl) return B.previewTrack({ kind: 'tpl', template: it.tpl, id: it.id });
+        if (it.prog) return B.preview(it.prog, ctx.tonic);
+        if (it.song && B.songs[it.song]) return B.previewTrack({ song: B.songs[it.song], id: it.id });
+      });
     };
 
     // Quick Return Shelf (Quick Start 1-tap, Recents, Favourites, Saved Versions)
@@ -529,7 +541,7 @@
                           class: 'ivtb-qbtn',
                           'data-k': `ivtb-ver-${ver.id}`,
                           onclick: () => {
-                            if (B.previewing) B.stop();
+                            stopPreview();
                             if (jam.pushBrowserUndo) jam.pushBrowserUndo(`Restored ${ver.name}`);
                             jam.restoreSnapshot(ver.snap);
                             jam.closeSheet('track');
@@ -600,7 +612,7 @@
           'aria-selected': String(st.job === 'swap'),
           'data-k': 'ivtb-job-swap',
           class: `ivtb-tab${st.job === 'swap' ? ' is-on' : ''}`,
-          onclick: () => { st.job = 'swap'; st.pendingSwap = null; jam.render(); },
+          onclick: () => { stopPreview(); st.job = 'swap'; st.pendingSwap = null; jam.render(); },
         }, 'Swap one part', el('span', { class: 'ivtb-cnt' }, 'Beat \u00B7 Band \u00B7 Strum \u00B7 Chords')),
       ),
       st.job === 'whole'
@@ -746,7 +758,7 @@
       const renderCard = (it) => {
         const on = !!isCur(it);
         const fav = store.favs.includes(it.id);
-        const isPrev = previewingId === it.id || previewingId === `${it.id}#alt`;
+        const isPrev = previewingId === it.id;
         const alt = !!st.altSec[it.id];
         const roleOpts = it.v2 && it.v2.playerRole && Array.isArray(it.v2.playerRole.options) ? it.v2.playerRole.options : null;
         const activeRole = roleOpts ? (st.selectedRole[it.id] || it.v2.playerRole.default) : null;
@@ -1019,7 +1031,7 @@
                 type: 'button',
                 class: 'ivtb-qbtn',
                 'data-k': 'ivtb-diff-cancel',
-                onclick: () => { if (B.previewing) B.stop(); st.pendingSwap = null; jam.render(); },
+                onclick: () => { stopPreview(); st.pendingSwap = null; jam.render(); },
               }, 'Cancel'),
             ),
           )
@@ -1084,26 +1096,17 @@
                       'data-k': `ivtb-hear-${it.id.replace(/:/g, '-')}`,
                       'aria-pressed': String(isPrev),
                       'aria-label': (isPrev ? 'Stop ' : 'Hear ') + it.name,
-                      onclick: async (ev) => {
+                      onclick: (ev) => {
                         ev.stopPropagation();
-                        stopPreview();
-                        if (isPrev) { jam.render(); return; }
-                        if (it.prog && curSong) {
-                          const song = B.buildSong(curSong, ctx);
-                          const sectionIndex = jam.secIdx();
-                          Object.assign(song.sections[sectionIndex], jam.sectionChanges(song, B.ivForm(it.prog), true));
-                          st.pendingPreview = it.id;
-                          try {
-                            const playing = B.previewTrack({song,id:it.id}, {sectionIndex});
-                            jam.render();
-                            await playing;
-                          } catch {
-                            if (st.pendingPreview === it.id) jam.api.announce('Couldn’t play the loop. Your song is unchanged.');
-                          } finally {
-                            if (st.pendingPreview === it.id) st.pendingPreview = null;
+                        return togglePreview(it.id, () => {
+                          if (!curSong) return;
+                          if (it.prog) {
+                            const song = B.buildSong(curSong, ctx);
+                            const sectionIndex = jam.secIdx();
+                            Object.assign(song.sections[sectionIndex], jam.sectionChanges(song, B.ivForm(it.prog), true));
+                            return B.previewTrack({song,id:it.id}, {sectionIndex});
                           }
-                        } else if (curSong) {
-                          B.previewTrack(
+                          return B.previewTrack(
                             { song: curSong, id: it.id },
                             {
                               sectionIndex: jam.secIdx ? jam.secIdx() : 0,
@@ -1113,8 +1116,7 @@
                               overrideBeat: it.rhythm || null,
                             },
                           );
-                        }
-                        jam.render();
+                        });
                       },
                     }, isPrev ? 'Stop' : 'Hear it'),
                   ),

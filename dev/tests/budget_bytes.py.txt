@@ -207,6 +207,9 @@ CEILINGS = {"#/fretboard": 2_362_400, "#/library": 2_138_400, "#/jam": 2_099_400
 # (9.8 KB) alongside lazy music-brain.js, rhythm.js, pulse.js, and groove.js. Measured: Fretboard 2,463,142, Library 2,222,933,
 # Jam 2,194,488. Ceilings set once at measured + 1.5 KB: 2.4646, 2.2244, 2.1960 MB.
 CEILINGS = {"#/fretboard": 2_464_600, "#/library": 2_224_400, "#/jam": 2_196_000}
+# 12 Dec 2026: generated chords.js saves 28,383 bytes per route. With Jam cues and the drill header,
+# measured 2,445 / 2,181 / 2,138 KB. Keep the tour off a returning player's first load.
+CEILINGS = {"#/fretboard": 2_450_000, "#/library": 2_186_000, "#/jam": 2_143_000}
 def sizes(rel):
     p = os.path.join(app, rel)
     if not os.path.isfile(p): return (0, 0, False)

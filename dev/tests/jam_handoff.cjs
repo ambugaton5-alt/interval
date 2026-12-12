@@ -201,6 +201,82 @@ test('chord loops use the selected section, current band and exact changes throu
   await p.click(key('receipt-undo'));
   assert.deepEqual((await state(p)).snap.song,before.snap.song);
 });
+// Hold the band at its asynchronous loading boundary. A stop must invalidate
+// the outstanding request before the player leaves the selection.
+async function delayedPreviews(p) {
+  await p.evaluate(() => {
+    const B = IntervalBand;
+    let active;
+    window.loads = [];
+    window.started = [];
+    B.previewTrack = spec => new Promise(resolve => {
+      const request = active = {};
+      loads.push(() => {
+        if (request === active) started.push(spec.id);
+        resolve(request === active);
+      });
+    });
+    B.stop = () => { active = null; };
+  });
+}
+test('Cancel stops a chord preview even before the first bar loads', async t => {
+  const p = await fresh(t);
+  await seed(p,true);
+  const original = await state(p);
+  await delayedPreviews(p);
+  await p.click(key('ivs-song'));
+  await p.click(key('ivtb-job-swap'));
+  await p.click(key('ivtb-swap-chords'));
+  await p.fill(key('ivj-tl-q'),'minordescent3');
+  await p.click(key('ivtb-swapitem-chords-minordescent3'));
+  const hear = key('ivtb-hear-chords-minordescent3');
+  await p.click(hear);
+  await p.click(key('ivtb-diff-cancel'));
+  assert.deepEqual(await p.evaluate(() => { loads[0](); return started; }),[]);
+  assert.equal(await p.getAttribute(hear,'aria-pressed'),'false');
+  assert.deepEqual(await state(p),original);
+});
+test('switching parts or closing the track sheet cancels loading beat, band and strum previews', async t => {
+  const p = await fresh(t);
+  await seed(p,true);
+  const original = await state(p);
+  await delayedPreviews(p);
+  await p.click(key('ivs-song'));
+  await p.click(key('ivtb-job-swap'));
+  for (const kind of ['beat','band','strum']) {
+    await p.click(key('ivtb-swap-'+kind));
+    const hear = p.locator('.ivtb-cardwrap [data-k^="ivtb-hear-"]').first();
+    await hear.click();
+    assert.equal(await hear.getAttribute('aria-pressed'),'true',kind);
+  }
+  // Finish the loads inside the gap between dismissal and the queued close event.
+  assert.deepEqual(await p.evaluate(() => {
+    document.querySelector('[data-k="ivj-track-close"]').click();
+    loads.forEach(f => f());
+    return {count:loads.length, started};
+  }),{count:3, started:[]});
+  await p.waitForSelector(key('ivtb-job-swap'), {state:'hidden'});
+  assert.deepEqual(await state(p),original);
+});
+test('restarting the same track ignores a late completion and restoring a version cancels its replacement', async t => {
+  const p = await fresh(t);
+  await seed(p,true);
+  const original = await state(p);
+  await delayedPreviews(p);
+  await p.click(key('ivs-song'));
+  await p.click(key('ivtb-save-ver'));
+  await p.waitForSelector('[data-k^="ivtb-ver-ver-"]');
+  const hear = p.locator('[data-k^="ivtb-hear-v2-"]').first();
+  await hear.click();
+  assert.equal(await hear.getAttribute('aria-pressed'),'true');
+  await hear.click();
+  await hear.click();
+  await p.evaluate(() => loads[0]());
+  assert.equal(await hear.getAttribute('aria-pressed'),'true');
+  await p.click('[data-k^="ivtb-ver-ver-"]');
+  assert.deepEqual(await p.evaluate(() => { loads[1](); return started; }),[]);
+  assert.deepEqual(await state(p),original);
+});
 test('phone chord swaps show whole cycles and preserve split bars across the catalogue', async t => {
   const p = await fresh(t);
   await p.setViewportSize({width:390,height:844});

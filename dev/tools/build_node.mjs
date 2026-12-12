@@ -265,10 +265,22 @@ function buildLenses(write = true) {
   return writeIfChanged(path.join(ROOT, 'lenses.js'), js, write);
 }
 
-function buildCircle(write = true) {
-  const src = fs.readFileSync(path.join(ROOT, 'dev', 'src', 'fretboard', 'circle.js'), 'utf8');
-  const js = esbuild(src, 'js', ['--minify-whitespace', '--charset=utf8']) + '\n';
-  return writeIfChanged(path.join(ROOT, 'circle.js'), js, write);
+// Build before render() fingerprints the public filenames. Mirror page.py.txt.
+function buildStandaloneScripts(write) {
+  let same = true;
+  for (const [rel, flag] of [
+    ['fretboard/circle.js', '--minify-whitespace'],
+    ['fretboard/chords.js', '--minify'],
+    ['tour/tour.js', '--minify'],
+  ]) {
+    const name = path.basename(rel);
+    const src = fs.readFileSync(path.join(ROOT, 'dev', 'src', rel), 'utf8');
+    const js = esbuild(src, 'js', [flag, '--charset=utf8']) + '\n';
+    const [size, matches] = writeIfChanged(path.join(ROOT, name), js, write);
+    if (write) console.log(`build: ${name} ${size.toLocaleString()} bytes`);
+    if (!matches) same = false;
+  }
+  return same;
 }
 
 function pageLightSpec() {
@@ -633,7 +645,7 @@ if (cmd === 'build') {
   console.log(`build: fb-ribbon.js ${buildFbRibbon(true)[0].toLocaleString()} bytes`);
   console.log(`build: fb-calliper.js ${buildFbCalliper(true)[0].toLocaleString()} bytes`);
   console.log(`build: fb-export.js ${buildFbExport(true)[0].toLocaleString()} bytes`);
-  console.log(`build: circle.js ${buildCircle(true)[0].toLocaleString()} bytes`);
+  buildStandaloneScripts(true);
   console.log(`build: folio.css ${buildFolioCss(true)[0].toLocaleString()} bytes`);
   console.log(`build: folio-lit.js ${buildFolioLit(true)[0].toLocaleString()} bytes`);
   const [tJs, tJson] = buildTerms(true);
@@ -666,7 +678,7 @@ if (cmd === 'build') {
     buildFbRibbon(false)[1] &&
     buildFbCalliper(false)[1] &&
     buildFbExport(false)[1] &&
-    buildCircle(false)[1] &&
+    buildStandaloneScripts(false) &&
     buildFolioCss(false)[1] &&
     buildFolioLit(false)[1] &&
     buildTerms(false)[2] &&

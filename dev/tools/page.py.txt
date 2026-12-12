@@ -106,7 +106,7 @@ def esbuild(text, loader, flags):
 # window below the fold. So every built viewport length reads a custom property the scale block keeps at one hundredth
 # of the zoomed window, falling back to the native unit when the page isn't zoomed: 92vw -> calc(92*var(--iv-vw,1vw)).
 # Write vh and vw as usual. Idempotent (an already-wrapped fallback is skipped); a number glued to a word, a dot, a hash
-# or base64 punctuation is not a length and is left alone. play.js and chords.js aren't built: they carry the long form.
+# or base64 punctuation is not a length and is left alone. play.js carries the long form.
 _VU = re.compile(r"(?<![\w.#/+=-])(?<!--iv-vh,)(?<!--iv-vw,)(-?(?:\d+\.?\d*|\.\d+))([dsl]?)v([hw])\b")
 
 
@@ -613,15 +613,25 @@ def build_sw(write=True):
     return len(js.encode()), same
 
 
-def build_circle(write=True):
-    """circle v1 (Slice CF1): circle.js = dev/src/fretboard/circle.js, lazy-loaded on Harmony > Circle entry."""
-    src = open(os.path.join(ROOT, "dev", "src", "fretboard", "circle.js"), encoding="utf-8").read()
-    js = esbuild(src, "js", ["--minify-whitespace", "--charset=utf8"]) + "\n"
-    dst = os.path.join(ROOT, "circle.js")
-    same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == js
-    if write and not same:
-        open(dst, "w", encoding="utf-8").write(js)
-    return len(js.encode()), same
+def build_standalone_scripts(write):
+    """Mirror buildStandaloneScripts in build_node.mjs before hashing the page."""
+    same = True
+    for rel, flag in [
+        ("fretboard/circle.js", "--minify-whitespace"),
+        ("fretboard/chords.js", "--minify"),
+        ("tour/tour.js", "--minify"),
+    ]:
+        name = os.path.basename(rel)
+        src = open(os.path.join(ROOT, "dev", "src", rel), encoding="utf-8").read()
+        js = esbuild(src, "js", [flag, "--charset=utf8"]) + "\n"
+        dst = os.path.join(ROOT, name)
+        if not os.path.isfile(dst) or open(dst, "rb").read() != js.encode():
+            same = False
+            if write:
+                open(dst, "wb").write(js.encode())
+        if write:
+            print(f"build: {name} {len(js.encode()):,} bytes")
+    return same
 
 
 if __name__ == "__main__":
@@ -640,7 +650,7 @@ if __name__ == "__main__":
         print(f"build: fb-ribbon.js {build_fb_ribbon()[0]:,} bytes")
         print(f"build: fb-calliper.js {build_fb_calliper()[0]:,} bytes")
         print(f"build: fb-export.js {build_fb_export()[0]:,} bytes")
-        print(f"build: circle.js {build_circle()[0]:,} bytes")
+        build_standalone_scripts(True)
         print(f"build: tracks-v2.json {build_tracks_v2()[0]:,} bytes")
         print(f"build: track-browser.js {build_track_browser()[0]:,} bytes")
         print(f"build: rig-ui.js {build_rig_ui()[0]:,} bytes")
@@ -657,7 +667,7 @@ if __name__ == "__main__":
         print(f"build: index.html {len(html.encode()):,} bytes; fonts/ {', '.join(sorted(FONT_FILES)) or 'none'}")
         print(f"build: sw.js {build_sw()[0]:,} bytes")
     elif cmd == "check":
-        same = build_split_block("module", "16-module.js", False)[1] and build_split_block("band", "09-iv-band.js", False)[1] and build_band_engine(False)[1] and render() == open(PAGE, encoding="utf-8").read() and fonts_out(False) and build_sw(False)[1] and build_tuner(False)[1] and build_synth(False)[1] and build_terms(False)[2] and build_folio_css(False)[1] and build_folio_lit(False)[1] and build_library(False)[1] and build_stand(False)[1] and build_fb(False)[1] and build_fb_ribbon(False)[1] and build_fb_calliper(False)[1] and build_fb_export(False)[1] and build_circle(False)[1] and build_tracks_v2(False)[1] and build_track_browser(False)[1] and build_rig_ui(False)[1] and build_bandcatalogue(False)[1] and build_bandtext(False)[1]
+        same = build_split_block("module", "16-module.js", False)[1] and build_split_block("band", "09-iv-band.js", False)[1] and build_band_engine(False)[1] and render() == open(PAGE, encoding="utf-8").read() and fonts_out(False) and build_sw(False)[1] and build_tuner(False)[1] and build_synth(False)[1] and build_terms(False)[2] and build_folio_css(False)[1] and build_folio_lit(False)[1] and build_library(False)[1] and build_stand(False)[1] and build_fb(False)[1] and build_fb_ribbon(False)[1] and build_fb_calliper(False)[1] and build_fb_export(False)[1] and build_standalone_scripts(False) and build_tracks_v2(False)[1] and build_track_browser(False)[1] and build_rig_ui(False)[1] and build_bandcatalogue(False)[1] and build_bandtext(False)[1]
         print("check:", "index.html, fonts/, tuner.js, synth.js, terms, lib2.js, stand.js and bandtext.json match their sources" if same else "index.html, fonts/, tuner.js, synth.js, terms, lib2.js, stand.js or bandtext.json DIFFER from their sources (run build)")
         sys.exit(0 if same else 1)
     else:

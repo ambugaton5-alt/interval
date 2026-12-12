@@ -102,6 +102,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
             this.render());
         }),
         matchMedia("(max-width: 700px)").addEventListener?.("change", () => ((this.boardFitted = !1), this.render())),
+        matchMedia("(max-width: 640px)").addEventListener?.("change", () => this.view?.isConnected && ((this.boardFitted = !1), this.render())),
         matchMedia("(orientation: landscape) and (max-height: 520px)").addEventListener?.("change", () => this.view?.isConnected && this.render()),
         addEventListener("resize", () => this.fitDeck()),
         addEventListener("hashchange", () => {
@@ -1634,7 +1635,31 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         p = c ? d.STYLES[d.prefs.style] : null,
         S = this.songMode() ? this.song() : null,
         R = this.repeat(),
-        X = S && !this.playing ? this.cellIndex() : -1;
+        X = S && !this.playing ? this.cellIndex() : -1,
+        onPhone = this.phoneStage(),
+        // what changes how the track looks or is harmonized: beside the sections on a desk, under the neck on a phone
+        trackOpts = () => [
+          c ? this.reharmDial() : null,
+          W({
+            k: "jam-circle",
+            label: "Circle",
+            icon: "fifths-compass",
+            kind: "is-quiet is-small ivj-circlebtn",
+            title: "Fifths Compass · Project this progression on the Circle of Fifths (borrowed chords & tritone subs)",
+            onClick: () => this.openCirclePopover(),
+          }),
+          c && this.canUndo()
+            ? W({
+                k: "jam-undo",
+                label: "Undo",
+                kind: "is-quiet is-small",
+                title: "Undo the last change to the track, reharmonization, or beat",
+                onClick: () => this.undoAny(),
+              })
+            : null,
+          this.shapesButton(),
+          ivPinButton(),
+        ];
       ((this.guideHost = this.guideHost || l("div", { class: "iv-jg" })),
         (this.songHost = this.songHost || l("div", { class: "ivj-songtab" })),
         this.view.classList.remove("is-deck", "show-neck", "show-tool"),
@@ -1673,7 +1698,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         // jam head 1: the track is a full-width bar at the top of Jam, not a squeezed title in the app's bar
         this.lying() ? null : this.trackBar(S, o),
         this.pending ? this.previewControls(this.pending) : null,
-        !this.lying() && S && (S.invitation || S.trackV2Id)
+        !onPhone && S && (S.invitation || S.trackV2Id)
           ? (() => {
               let tr = S.trackV2Id && d?.resolveTrack?.(S.trackV2Id)?.track;
               let txt = tr && d.formatInvitation ? d.formatInvitation(tr, e.tonic, e.scale) : S.invitation;
@@ -1681,32 +1706,18 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
             })()
           : null,
         // S3 + Brain v2.8 + CF2: sections, Reharm Dial (Straight · Colorful · Spicy), Circle popover, Undo, Shapes, Pin
-        l(
-          "header",
-          { class: "iv-jam-head ivj-head ivj-head3" },
-          S && S.sections.length > 1 ? this.sectionNav(S) : null,
-          l("span", { class: "ivj-gap" }),
-          c ? this.reharmDial() : null,
-          W({
-            k: "jam-circle",
-            label: "Circle",
-            icon: "fifths-compass",
-            kind: "is-quiet is-small ivj-circlebtn",
-            title: "Fifths Compass · Project this progression on the Circle of Fifths (borrowed chords & tritone subs)",
-            onClick: () => this.openCirclePopover(),
-          }),
-          c && this.canUndo()
-            ? W({
-                k: "jam-undo",
-                label: "Undo",
-                kind: "is-quiet is-small",
-                title: "Undo the last change to the track, reharmonization, or beat",
-                onClick: () => this.undoAny(),
-              })
-            : null,
-          this.shapesButton(),
-          ivPinButton(),
-        ),
+        // phone stage: upright, the sections keep a row of their own; on its side they share the chords' row
+        onPhone
+          ? S && S.sections.length > 1 && !this.lying()
+            ? l("header", { class: "iv-jam-head ivj-head ivj-head3 is-stage" }, this.sectionNav(S))
+            : null
+          : l(
+              "header",
+              { class: "iv-jam-head ivj-head ivj-head3" },
+              S && S.sections.length > 1 ? this.sectionNav(S) : null,
+              l("span", { class: "ivj-gap" }),
+              ...trackOpts(),
+            ),
         this._jamCue && !this.playing
           ? (() => {
               const slot = l("div", { class: "ivj-cueslot" });
@@ -1762,7 +1773,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                 ),
               )
             : null,
-          l(
+          this.chartRow(S, l(
             "ol",
             { class: `iv-jam-rail${this.shapes() ? " ivj-gripped" : ""}`, "aria-label": S ? `${o.name} chords` : "Progression" },
             i.map((m, w) => {
@@ -1805,12 +1816,23 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                 ),
               );
             }),
-          ),
-          S && X >= 0 ? this.chordsHost : null,
+          )),
+          !onPhone && S && X >= 0 ? this.chordsHost : null,
           l(
             "div",
-            { class: "iv-jam-stage" },
-            l("div", { class: "iv-jam-pin" }, this.guideHost, this.boardHost),
+            { class: `iv-jam-stage${onPhone ? " is-stage" : ""}${onPhone && S && X >= 0 ? " is-editing" : ""}` },
+            onPhone
+              ? // phone stage: the neck first, the bar's editor against it, then the reading and the options
+                l(
+                  "div",
+                  { class: "iv-jam-pin" },
+                  this.boardHost,
+                  S && X >= 0 ? this.chordsHost : null,
+                  this.guideHost,
+                  this.inviteLine(S),
+                  l("div", { class: "ivj-opts", role: "group", "aria-label": "Track options" }, ...trackOpts()),
+                )
+              : l("div", { class: "iv-jam-pin" }, this.guideHost, this.boardHost),
             this.legend(),
           ),
         ),
@@ -1824,6 +1846,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         this.sheetOpen("build") && this.tray() === "drums" && c && (this.renderRhythmLib(), this.drumsCustom && this.renderRhythm()),
         this.renderGuide(),
         this.renderBoard(!this.boardFitted),
+        this.showEditor(onPhone && S && X >= 0 ? `${this.secIdx()}:${X}` : ""),
         c || this.tray() !== "band" || this.renderGrid());
     },
     // S3: Unified Transport Bar controls rendered inside the single persistent .iv-dock
@@ -2184,6 +2207,69 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     lying() {
       return matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
     },
+    // phone stage (12 Dec 2026, Chris: "still needs a total layout overhaul"): on a phone, upright or on its side, the
+    // first screen is the instrument: the track, the chords and every string, with the transport under them
+    phoneStage() {
+      return matchMedia("(max-width: 640px), (orientation: landscape) and (max-height: 520px)").matches;
+    },
+    chartRow(S, rail) {
+      return this.lying() && S && S.sections.length > 1 ? l("div", { class: "ivj-chartrow" }, this.sectionNav(S), rail) : rail;
+    },
+    inviteLine(S) {
+      if (!S || !(S.invitation || S.trackV2Id)) return null;
+      let d = window.IntervalBand,
+        e = this.api.context.get(),
+        tr = S.trackV2Id && d?.resolveTrack?.(S.trackV2Id)?.track,
+        txt = tr && d.formatInvitation ? d.formatInvitation(tr, e.tonic, e.scale) : S.invitation;
+      return txt ? l("p", { class: "ivj-invite", "data-k": "jam-invite" }, txt) : null;
+    },
+    // a bar's editor opens under the neck on an upright phone: bring it on screen once, and put the page back when it closes
+    showEditor(key) {
+      let main = this.view?.closest(".iv-main");
+      if (key && key !== this._editKey && !this.lying()) {
+        this._editKey || (this._editTop = main ? main.scrollTop : null);
+        setTimeout(() => this.chordsHost?.isConnected && this.chordsHost.scrollIntoView({ block: "nearest", behavior: "auto" }), 160);
+      } else if (!key && this._editKey && main && this._editTop != null) {
+        main.scrollTop = this._editTop;
+        this._editTop = null;
+      }
+      this._editKey = key;
+    },
+    // the string spacing that keeps every string on the first screen: the room left under the chords, shared by the strings
+    neckSpacing() {
+      let side = innerHeight < 460 && innerWidth > innerHeight;
+      if (!this.phoneStage()) return side ? 25 : void 0;
+      this.watchStage();
+      let main = this.view?.closest(".iv-main"),
+        host = this.boardHost;
+      // not laid out yet (Jam is drawn before it is shown): the last fit, and watchStage fits again when it appears
+      if (!main || !host?.isConnected || !host.getClientRects().length) return this._ss || (side ? 25 : void 0);
+      let top = host.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop,
+        n = this.api.instrument().strings || 6,
+        S = this.songMode() ? this.song() : null,
+        editing = S && !this.playing && this.cellIndex() >= 0 && !this.lying(),
+        room = main.clientHeight - top - 4,
+        fit = Math.floor((room - 41) / n);
+      this.view.style.setProperty("--ivj-room", `${Math.max(120, room)}px`);
+      return (this._ss = Math.max(22, Math.min(44, editing ? 26 : 44, fit)));
+    },
+    // fit the strings again when the room changes: Jam coming on screen, the transport docking, a rotation
+    refitStage() {
+      if (!this.board || !this.phoneStage() || !this.view?.isConnected || !this.boardHost?.getClientRects().length) return;
+      let was = this._ssDrawn;
+      this.neckSpacing() !== was && this.renderBoard();
+    },
+    watchStage() {
+      if (this._stageRO || typeof ResizeObserver === "undefined") return;
+      let main = this.view?.closest(".iv-main");
+      if (!main) {
+        // drawn before it is attached to the page: look again over the next frames
+        (this._stageTry = (this._stageTry || 0) + 1) < 60 && requestAnimationFrame(() => (this.watchStage(), this.refitStage()));
+        return;
+      }
+      this._stageRO = new ResizeObserver(() => this.refitStage());
+      (this._stageRO.observe(main), this._stageRO.observe(this.view));
+    },
     // ── the key follows the song: a song's key is the mode its chords live in ──
     songChords(S) {
       let sig = JSON.stringify([S.key, S.sections.map((x) => x.chords)]);
@@ -2464,7 +2550,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       let e = this.secIdx(),
         n = this.songPlaying();
       requestAnimationFrame(() => {
-        let row = this.view.querySelector(".ivj-head3 .ivj-secnav"),
+        let row = this.view.querySelector(".ivj-secnav"),
           on = row?.querySelector("button.is-on");
         if (!row) return;
         let edge = () =>
@@ -3025,16 +3111,27 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       if (sh?.el.open) return;
       if (!sh) {
         let k = { track: "ivs-song", prog: "jam-prog", build: "jam-build" }[id];
+        const stopTrackPreview = () => {
+          if (id !== "track" || !(window.IntervalBand?.previewing || this._tb?.pendingPreview)) return;
+          if (this._tb) this._tb.pendingPreview = null;
+          window.IntervalBand.stop();
+        };
         sh = this.sheets[id] = vo({
           title: this.sheetTitle(id),
           id: `ivj-${id}`,
           onClose: () => {
-            if (id === "track" && (window.IntervalBand?.previewing || this._tb?.pendingPreview)) window.IntervalBand.stop();
+            if (sh.el.open) return;
+            stopTrackPreview();
             (this.render(),
               requestAnimationFrame(() => this.view.querySelector(`[data-k=${k}]`)?.focus({ preventScroll: !0 })));
           },
         });
         sh.el.classList.add("ivj-sheet", `ivj-sheet-${id}`);
+        // The dialog's close event arrives on a later frame. Invalidate a
+        // loading preview now, before it can start behind the closed sheet.
+        if (id === "track") sh.el.addEventListener("beforetoggle", ev => {
+          if (ev.newState === "closed") stopTrackPreview();
+        });
         // a pick closes its sheet, so what you chose lands on the neck
         sh.body.addEventListener("click", (ev) => {
           let b = ev.target.closest?.("button");
@@ -4303,7 +4400,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           isolate: null,
           activeString: null,
           describe: (D, V) => `String ${s.strings - D}, ${V ? `fret ${V}` : "open"}`,
-          stringSpacing: innerHeight < 460 && innerWidth > innerHeight ? 25 : void 0,
+          stringSpacing: (this._ssDrawn = this.neckSpacing()),
           // marker table v1: the neck's own key, in Jam's words
           legend: {
             root: `${d.chord.symbol} root`,

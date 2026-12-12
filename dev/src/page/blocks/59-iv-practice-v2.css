@@ -299,4 +299,29 @@
   .iv .iv-x3-stage .iv-pr-prompt { margin-bottom: 8px; }
   .iv .iv-x3-stage .iv-pr-neck { margin-bottom: 8px; }
 }
+/* A drill on a phone on its side (12 Dec 2026, Chris's picture: the header filled the screen and no drill showed).
+   One row carries the way back, the drill's name, the levels and the answer switch; the question and the neck come
+   straight under it; the level's description follows the drill. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 8px; align-items: center; padding-top: 2px; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > * { grid-column: 1 / -1; min-width: 0; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-head { grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: 2px; max-width: 40vw; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-head > .iv-btn { flex: none; width: 40px; min-width: 40px; min-height: 40px; padding: 0; margin-left: -8px; justify-content: center; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-head > .iv-btn .iv-btn-t,
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-head .iv-kicker { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-head > .iv-x3-title { flex: 0 1 auto; min-width: 0; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-head .iv-h { margin: 0; font-size: var(--iv-t-h3); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-head > .iv-st-pinbtn { flex: none; min-height: 36px; margin-left: 6px; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-levels { grid-column: 2; grid-row: 1; margin: 0; padding: 0 2px; gap: 6px; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-levels .iv-x3-lv.iv-chip { min-height: 40px; padding: 0 12px 0 5px; font-size: var(--iv-t-s); }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-levels .iv-x3-lv b { width: 24px; height: 24px; font-size: var(--iv-t-xs); }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-line { display: contents; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) .iv-x3-answer { grid-column: 3; grid-row: 1; justify-content: flex-end; gap: 4px 6px; max-width: 250px; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) .iv-x3-answer .iv-btn { min-height: 40px; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) .iv-x3-listen.is-note { font-size: var(--iv-t-xs); line-height: 1.25; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) .iv-x3-d { grid-column: 1 / -1; grid-row: 3; margin: 10px 0 0; font-size: var(--iv-t-s); line-height: 1.38; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-stage { grid-row: 2; margin: 2px 0 0; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-stage .iv-pr-prompt { margin: 4px 0; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-stage .iv-pr-neck { margin-bottom: 6px; }
+}
 }

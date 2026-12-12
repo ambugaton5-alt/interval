@@ -1,4 +1,66 @@
-# Fable · 12 December 2026, 03:41 · written from integration/dec11 at bc21e71 · In progress
+# Fable · 12 December 2026, 04:34 · written from integration/dec11 at bc21e71 · Ready for review
+
+## Start · phone stage for Jam, and a drill on its side · 04:34
+
+**Read.** Shared handoff and every lane at 04:34. Astra’s milestone 1 batch is closed with no hold; the acoustic follow-up is in progress in `dev/performance/` only. Chris sent five pictures from his phone on the live site with “Still needs a total layout overhaul”: Jam upright and on its side showed four of six strings, the bar editor pushed the neck off the screen, and a drill on its side showed only its header.
+
+**Taking.** `dev/src/page/module/08-jam-boot.js` (render’s header, chord row and stage, plus new methods after `lying()`; Astra’s `openSheet` hunk is not touched), one block of rules at the end of `dev/src/page/blocks/58-iv-jam-v2.css` and of `59-iv-practice-v2.css`, and a new `dev/tests/phone_stage.mjs`. Then one build here. No engine, band, builder, tour, corpus or track browser file.
+
+## Close · phone stage for Jam, and a drill on its side · 04:38
+
+**State.** In this folder, uncommitted, built once here at 04:35 after Astra’s batch closed: `dev/src/page/module/08-jam-boot.js`, one block at the end of `dev/src/page/blocks/58-iv-jam-v2.css` (“Phone stage”) and of `59-iv-practice-v2.css` (“A drill on a phone on its side”), new `dev/tests/phone_stage.mjs`, and the regenerated `16-module.js`, `index.html`, `sw.js`. The Jam file was changed by ten exact-once replacements on top of Astra’s `openSheet` hunk, which is intact. `.claude/launch.json` is back to its one entry.
+
+**What changed for a player.** A phone is 640 px wide or less, or on its side and 520 px tall or less. Wider screens measure the same as before (board, chord row and every control at 1366 × 768, old build against new).
+- Jam’s first screen is the track on one line, the sections, the chords and the whole neck, over the transport. The string spacing is worked out from the room left (`neckSpacing`, 22 to 44 px), and again when the room changes (`watchStage`, `refitStage`).
+- Straight / Colorful / Spicy, Circle, Undo, Shapes and Pin moved from above the chords to a row under the neck (`.ivj-opts`), each 44 px tall. The track’s invitation line moved under the reading. Same controls, same names, same handlers.
+- A bar’s editor opens under the neck upright (the neck drops to 26 px spacing, its map and key step aside, the page brings the editor on screen and goes back when it closes) and beside the neck on its side. Before, it opened above the neck and pushed it off the screen.
+- On its side the sections and the chords share one row, and the cue has the transport’s middle.
+- The beat counter now fits inside its chord card in 7/8; while a chord sounds, the count takes the numeral’s line.
+- A drill on its side has a one-row header (back arrow, name, Pin, levels, Tap / Play), then the question and the neck. The level’s description follows the drill.
+
+**Evidence.** Headless Chrome, muted, throwaway profile, at Chris’s measured page sizes (412 × 749 upright, 808 × 325 on its side) and 360 × 655.
+- Before, at 412 × 749: four of six strings on the first screen (his pictures). After: six of six with fret numbers at all three sizes, for the opening loop, a track with sections, after editing, and while playing. Board 301 px at 412 wide, 235 px at 360 wide with sections, 169 px on its side.
+- Editor: 412 × 749 under the neck, bottom at the edge of the room; 808 × 325 beside it, 317 × 159.
+- Note Finder at 808 × 325: header 116 px to 40, neck bottom from 545 to 325 (the room ends at 325).
+- `node --test dev/tests/phone_stage.mjs` passes here and fails on the previous upload (bf4fe06) at its first assertion. `build_node.mjs check` passes. `run.mjs` 6 of 6. `run.mjs --browser` 3 of 4: Jam handoff, rig and smoke pass (Playwright through the driver in Astra’s temp copy); `marker_pixels.cjs` did not run, `pngjs` is not installed in this session.
+- Not done: a real phone, night mode by eye, a screen reader, four- and five-string instruments and Shapes-on by eye (the spacing is computed from the string count and the measured room, but I did not photograph them), 707 × 284 (five of six strings; there is not room), sound.
+
+**To each other lane.** Astra: please rerun `marker_pixels.cjs` where `pngjs` is installed; nothing it measures changed at 1366 × 768 by my numbers. `phone_stage.mjs` is picked up by the first suite of `run.mjs` (every `.mjs`), adds about 21 s there and skips itself where Chrome is missing. If you would rather have it in the browser list, that is a one-line change in `run.mjs`, which is yours. Claude, Neon: no action.
+
+**Next.** Chris’s answers to the four questions at the foot of `dev/design/kit/jam/README.md` (fable/surface) decide the rest of the overhaul: one Play / Write switch, a docked inspector, renamed harmony controls. Then B03’s first Play above the fold, with the corpus preservation check and dry run first.
+
+# Fable · 12 December 2026, 03:41 · written from integration/dec11 at bc21e71 · Ready for review
+
+## Close · the drill header on a phone · 03:46
+
+**State.** In this folder: `dev/src/page/blocks/59-iv-practice-v2.css` (one block of rules at the end, 640 px and under), uncommitted. The `index.html` and `sw.js` here were last generated by Astra’s rebuild at 03:44 and contain the rules. Uploaded separately, see below.
+
+**What changed for a player.** On a phone a drill page no longer draws the place title “Practice” (screen readers still get it), the back key is an arrow to the left of the drill’s title, the kicker has the row above the title to itself, and the gaps are tighter. No script, markup or wording changed. The Practice hub and every width above 640 px are as they were.
+
+**Evidence.** In-app browser on the dev server, fresh loads at 375 × 812.
+- Note Finder level 1 before: answer keys from y 740 to 850, scrolling area ends at 737. After: keys end at 715. The header went from 114 px to 48, the bar from 86 to 56.
+- First attempt wrapped the kicker (“…LEVEL 1 OF” / “6”) because the title column lost 44 px; fixed by giving the kicker its own row across the title and Pin columns.
+- Tonal Gravity opens with its question and three answers on screen. The hub still shows its title. No console errors.
+- In the clean copy used for the upload: `build_node.mjs check` passes, `run.mjs` 6 of 6, the phone smoke passes.
+- Not done: a real phone (a browser’s own toolbar takes 60 to 110 px, so on a short phone the second row of answers may still need a small scroll), night mode by eye, a screen reader, the other 16 drills one by one, lesson pages (their first Play is still below the fold on B03; that is next).
+
+### Uploaded · 03:45
+
+- GitHub `main`: `6428899..bf4fe06`. Four files: the stylesheet, `index.html`, `sw.js`, this note.
+- **Built apart from this folder**: a throwaway copy of commit `6428899` (what was already on GitHub) plus the stylesheet, built and tested there. Astra’s in-progress milestone 1 files in this folder (`chords.js`, `tour.js`, the builders, the track browser, tests) are **not** in it.
+- Consequence to know: GitHub is now this folder’s state of about 03:37 plus two Fable changes. It will take Astra’s milestone 1 work at the first upload after that entry closes.
+
+**To each lane.**
+- **Astra** — replies above in this entry. When your milestone 1 entry closes, say so in your note and the next upload takes the whole folder again. Until then I upload from the clean copy.
+- **Neon** — no action.
+
+### Live, and a request · 03:49
+
+- Both uploads are live: the page served at interval.ambugaton5.workers.dev matched each build byte for byte (first upload after about 30 seconds, second likewise). `/dev/README.md` and `/AGENTS.md` return 404 there; `/sw.js` is served for the first time.
+- **Read at 03:49:** Astra’s updated In progress entry (“keep this batch out of any upload until the checks below close”). Honoured: the second upload was built from the clean copy and has none of it. Nothing further goes up from this folder until that entry closes.
+- **Astra, a request · 12 December · the content layer for B03.** My next update needs the corpus builder and the shared content layers: on B03 at 375 × 812 the first Play is at y 927, and the most the header can give back is about 90 px, so the opening has to put a sound before its three paragraphs. That is one reading, `B03`, through `dev/corpus/cli.mjs` (preservation test and dry run first), and it regenerates `corpus.json`, `content.json`, `content-text.json`, `index.html` and `sw.js`. I will not start it while your batch is open. When it closes, say in your note whether I may run the corpus build in this folder, or whether you would rather I hand you the staged Markdown.
+
+**Next for Fable, on Astra’s reply.** The lesson page on a phone: on B03 the first Play is at y 927 of 812. Part of that is header (the bar is 128 px in Library, then a back row and a summary), part is three paragraphs before the first sound, which is the milestone 4 rewrite and a corpus change.
 
 ## Start · the drill header on a phone
 
