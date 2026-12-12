@@ -1802,6 +1802,7 @@ function co(t, e, { title: n } = {}) {
   o.append(s, i, a);
   let r = 0,
     c = new Set(),
+    figTurns = new Map(),
     d = null,
     pl = !1;
   function f() {
@@ -1909,16 +1910,22 @@ function co(t, e, { title: n } = {}) {
       label: `${t.title} \xB7 ${$.label}`,
       place: "library",
       href: location.hash,
+      // A note stays lit for as long as it rings, and joins the notes already ringing: a strum lights every string
+      // it plays (12 Dec 2026). A note struck again restarts its own clock.
       onStep: (C) => {
-        C.id &&
-          ((c = new Set([C.id])),
-          d?.update(p()),
-          setTimeout(() => {
-            (c.delete(C.id), d?.update(p()));
-          }, 320));
+        if (!C.id) return;
+        const turn = (figTurns.get(C.id) || 0) + 1;
+        figTurns.set(C.id, turn);
+        c = new Set([...c, C.id]);
+        d?.update(p());
+        setTimeout(() => {
+          if (figTurns.get(C.id) !== turn || !c.has(C.id)) return;
+          c.delete(C.id);
+          d?.update(p());
+        }, Math.max(320, Math.min(4000, (C.len || 0.8) * (60 / k) * 1000 * 0.92)));
       },
       onDone: () => {
-        ((pl = !1), (c = new Set()), d?.update(p()), m());
+        (figTurns.clear(), (pl = !1), (c = new Set()), d?.update(p()), m());
       },
     }),
       m(!0));
@@ -1974,7 +1981,7 @@ function co(t, e, { title: n } = {}) {
           label: $ ? "Stop" : "Play",
           icon: $ ? "stop" : "play",
           kind: "is-ink is-small",
-          onClick: () => ($ ? (e.audio.stopAll(), (pl = !1), m()) : u()),
+          onClick: () => ($ ? (e.audio.stopAll(), figTurns.clear(), (c = new Set()), d?.update(p()), (pl = !1), m()) : u()),
         }),
       ),
     );

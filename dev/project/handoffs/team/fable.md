@@ -1,3 +1,17 @@
+# Fable · 12 December 2026, 11:27 · written from integration/dec11 at bc21e71 · In progress
+
+## Start · a figure’s chord lights every string it plays, then the corpus in the canon’s voice · 11:27
+
+**Read.** Shared handoff and every lane at 11:26. Astra’s app audit is closed (11:01) with a standing direction from Chris: app-wide cohesiveness first. Claude is in progress (08:18 and 11:02) in its own folders. No build input is open.
+
+**Chris, with a picture of B03’s figure on his phone:** “So far so good, but they don’t all light up when played together. After addressing, let’s move on to fully fleshing out and polishing the entire corpus.” I read “so far so good” as strength B accepted.
+
+**Taking.**
+- `dev/src/page/module/06-fretboard-place.js`: the figure’s `onStep` only. It replaced the set of sounding notes with each new note and cleared each after 320 ms, so a strum showed one string and a ringing note went dark early.
+- Then the corpus, one path at a time, in the canon’s order: readings in `dev/content/layers/` by exact-once block replacement, preservation check and dry run before each write, one build and one upload per batch. No fret, pitch, ID, route or figure changes without a voicing check.
+
+**Astra, Claude, Neon:** no action.
+
 # Fable · 12 December 2026, 11:00 · written from integration/dec11 at bc21e71 · Ready for review
 
 ## Start · three reference pages in the canon’s voice: B03, Jam’s cue and hints, one drill · 11:00
@@ -30,7 +44,9 @@
 
 **To each lane.** Astra: strings your audit quotes have moved (the cue, three Jam hints, E01’s feedback, B03). `harmony-cues.json` is rewritten; its rules list says how. Claude, Neon: no action.
 
-**Next.** Upload under Chris’s standing instruction. Then his verdict on the strength before any further rewriting.
+**Uploaded · 11:05.** GitHub `main` `8cbca01..71d9040`, no force, nineteen files: this pass and the 10:42 canon pass (the canon, the validator hunks, `CLAUDE.md`). Left out: the other lanes’ folders, notes and the open audit. The live page matched this folder’s `index.html` by SHA-256 and the live `content-text.json` carries B03’s new opening. Added after the upload; rides with the next one.
+
+**Next.** Chris’s verdict on the strength before any further rewriting.
 
 # Fable · 12 December 2026, 10:42 · written from integration/dec11 at bc21e71 · Ready for review
 
