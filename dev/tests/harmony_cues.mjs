@@ -1,4 +1,4 @@
-// The playable cue ("Keep C. Move A down to A♭.") checked against every chord change in the 30 truth-set progressions.
+// The playable cue ("F and C stay put. A sinks to A♭, and the chord darkens.") checked against every chord change in the 30 truth-set progressions.
 // Run alone with `node --test dev/tests/harmony_cues.mjs`; `node dev/tests/run.mjs` picks it up.
 // The expected sentences live in fixtures/harmony-cues.json. To print what the function says today beside them:
 //   node dev/tests/harmony_cues.mjs --print

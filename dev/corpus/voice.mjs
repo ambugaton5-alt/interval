@@ -154,7 +154,8 @@ const ADVISORY_PATTERNS = [
   { id: 'rhetorical-did-you-notice', re: /\bdid you notice\b/gi, maxPerReading: 0, hint: 'Avoid rhetorical "Did you notice?".' },
   { id: 'recap-label', re: /^(Previously|Last time|Last lesson|Quick recap)\s*:/gim, maxPerReading: 0, hint: 'Never start a recap with a label like "Last time:" or "Quick recap:".' },
   { id: 'hype-words', re: /\b(delve|seamless|crucial|supercharge|awesome)\b/gi, maxPerReading: 0, hint: 'Avoid generic AI/marketing adjectives ("delve", "seamless", "crucial", "awesome").' },
-  { id: 'exclaim', re: /!/g, maxPerReading: 0, hint: 'Tess speaks calmly without exclamation marks.' },
+  { id: 'exclaim', re: /!/g, maxPerReading: 2, hint: 'Exclamation marks are for real moments: one at a time, and rarely more than two in a reading (VOICE_CANON.md, section 5).' },
+  { id: 'exclaim-double', re: /![!?]|\?!/g, maxPerReading: 0, hint: 'One exclamation mark at a time.' },
 ];
 
 /**
@@ -190,14 +191,6 @@ export function lintTessVoice(prose, opts = {}) {
     }
   }
 
-  if (strictExclaim && /!/.test(clean)) {
-    errors.push({
-      rule: 'exclaim',
-      match: '!',
-      message: `${domain} entries may not contain exclamation marks ("!").`,
-    });
-  }
-
   if (checkAccidentals) {
     const accMatch = /\b([A-G](#|b(?=[\s,.;:)]|$|\d)))/.exec(clean);
     if (accMatch) {
@@ -210,7 +203,6 @@ export function lintTessVoice(prose, opts = {}) {
   }
 
   for (const rule of ADVISORY_PATTERNS) {
-    if (rule.id === 'exclaim' && strictExclaim) continue;
     const matches = [...clean.matchAll(rule.re)];
     if (matches.length > rule.maxPerReading) {
       warnings.push({

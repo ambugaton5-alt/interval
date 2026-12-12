@@ -597,7 +597,7 @@ export function compileLickbook({ root = ROOT, write = false } = {}) {
   const BANNED = [
     /\blet[’']s\b/i, /great job/i, /\bmagic/i, /\bjourney/i, /\bunlock/i, /\bdive\b/i,
     /\bsecret/i, /superpower/i, /game-changer/i, /here[’']s the thing/i, /the real trick/i,
-    /it turns out/i, /\bpractis/i, /!/, /\bthe most famous\b/i, /\bwants? to\b/i,
+    /it turns out/i, /\bpractis/i, /\bthe most famous\b/i, /\bwants? to\b/i,
   ];
   const CAP = { line: 190, about: 430, try: 280, quip: 170, name: 40 };
   const SEMI = { 1: 0, b2: 1, 2: 2, '#2': 3, b3: 3, 3: 4, 4: 5, '#4': 6, b5: 6, 5: 7, '#5': 8, b6: 8, 6: 9, b7: 10, 7: 11 };
@@ -606,7 +606,7 @@ export function compileLickbook({ root = ROOT, write = false } = {}) {
     for (const re of BANNED) if (re.test(t)) errors.push(`${id} ${k}: voice rule (${re}) in “${t}”`);
     if (/["']/.test(t)) errors.push(`${id} ${k}: straight quote in “${t}”`);
     if (t.length > CAP[k]) errors.push(`${id} ${k}: ${t.length} characters (cap ${CAP[k]})`);
-    if (k !== 'name' && !/[.?:)”’]$/.test(t)) errors.push(`${id} ${k}: does not end a sentence: “${t}”`);
+    if (k !== 'name' && !/[.?!:)”’]$/.test(t)) errors.push(`${id} ${k}: does not end a sentence: “${t}”`);
   };
 
   for (const L of LEX.values()) {

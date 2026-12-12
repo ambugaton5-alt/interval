@@ -609,7 +609,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       this.save();
       this.render();
       this.api.receipt({ text: "Kept “" + draft.song.title + "” as a new song",
-        detail: "Undo returns to the previous song. Both stay in Songs.",
+        detail: "Undo brings back the song you had before. Both are kept in Songs.",
         undo: () => { if (token && this.browserUndo.at(-1) === token && B.songId === id) this.undoAny(); } });
     },
     restoreHandoffUndo() {
@@ -2265,7 +2265,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           tab === "chords"
             ? [
                 this.playing || !S
-                  ? l("p", { class: "iv-note ivj-insp-wait" }, "Stop the band to change a bar\u2019s chord.")
+                  ? l("p", { class: "iv-note ivj-insp-wait" }, "The band is mid-song. Stop them and this bar is yours to change.")
                   : this.chordsHost,
                 l(
                   "div",
@@ -3142,7 +3142,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
               ),
             ),
           ),
-          l("p", { class: "iv-note" }, "Tap a chord to set this bar and move to the next one."),
+          l("p", { class: "iv-note" }, "Tap a chord and it lands in this bar. The next bar is up straight after."),
         ),
       );
     },

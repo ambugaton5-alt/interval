@@ -83,7 +83,7 @@
             if (st.revealed) revealAll(m, sc, answers, st);
             return sc;
           },
-          check(st) { const sc = scoreSet(st, answers); return { ...sc, ok: sc.of > 0 && sc.got === sc.of && !sc.wrong, text: `${sc.got} of ${sc.of} found${sc.wrong ? `, ${sc.wrong} not ${pcName(m, pc)}` : ''}.` }; },
+          check(st) { const sc = scoreSet(st, answers); return { ...sc, ok: sc.of > 0 && sc.got === sc.of && !sc.wrong, text: sc.of > 0 && sc.got === sc.of && !sc.wrong ? (sc.of === 1 ? `Yes! The only ${pcName(m, pc)} in this window.` : `All ${sc.of}! That’s every ${pcName(m, pc)} in this window.`) : `${sc.got} of ${sc.of} found${sc.wrong ? `, and ${sc.wrong} tap${sc.wrong > 1 ? 's that weren’t' : ' that wasn’t'} ${pcName(m, pc)}` : sc.of - sc.got ? `. ${sc.of - sc.got} more to go` : ''}.` }; },
           answers,
         };
       }
@@ -101,7 +101,7 @@
           sc.notes.push(tok(m, tn, { kind: 'target', label: st.checked ? LN.label({ ...m, labels: 'notes' }, tn) : '?' }));
           return sc;
         },
-        check(st) { const ok = st.choice === T.spName(tn.sp); return { got: ok ? 1 : 0, of: 1, ok, text: ok ? `Yes: ${nm(m, tn.midi)}.` : `It's ${nm(m, tn.midi)}.` }; },
+        check(st) { const ok = st.choice === T.spName(tn.sp); return { got: ok ? 1 : 0, of: 1, ok, text: ok ? `Yes! ${nm(m, tn.midi)}.` : st.choice ? `Not ${st.choice}. This one is ${nm(m, tn.midi)}.` : `This one is ${nm(m, tn.midi)}.` }; },
       };
     },
   });

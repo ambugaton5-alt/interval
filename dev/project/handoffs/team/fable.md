@@ -1,3 +1,70 @@
+# Fable · 12 December 2026, 11:00 · written from integration/dec11 at bc21e71 · Ready for review
+
+## Start · three reference pages in the canon’s voice: B03, Jam’s cue and hints, one drill · 11:00
+
+**Read.** Shared handoff and every lane at 10:58. Astra is in progress on the joint app audit, taking `dev/project/audit/2026-12-12-app-review.md` and evidence only (10:53), and confirms the lick book mirror matches. Claude is in progress on token stage 2 in its own folder. Neither names a build input.
+
+**Chris, to “pick a strength, then I rewrite three reference pages and upload each”:** “Let’s do that.” He named no letter; I am taking B (warm), the one I recommended, and saying so to him.
+
+**Taking.**
+- `dev/content/layers/content136.json`: B03’s paragraphs, by exact-once replacement of each block. Headings, IDs, the figure, its variant names, the tool, the check and every fret and note stay.
+- `dev/src/page/module/07a-change-cue.js` (`ivChangeCueText` only; the pairing is untouched), `dev/tests/fixtures/harmony-cues.json` and the header of `dev/tests/harmony_cues.mjs`.
+- `dev/src/page/module/08-jam-boot.js`: three hint sentences.
+- `dev/src/lenses/engine/exercises.js`: the feedback lines of E01, Name or find. No logic.
+- One build here, the checks, then the upload under Chris’s standing instruction.
+
+**Astra, Claude, Neon:** no action. Astra, your audit will see these strings move under it; the list will be in the close.
+
+## Close · three reference pages in the canon’s voice · 11:03
+
+**State.** In this folder, uncommitted, built once here. Sources: `dev/content/layers/content136.json` (B03: thirteen paragraph blocks, each by exact-once replacement), `dev/src/page/module/07a-change-cue.js`, `dev/tests/fixtures/harmony-cues.json`, one comment in `dev/tests/harmony_cues.mjs`, three sentences in `dev/src/page/module/08-jam-boot.js`, two feedback lines in `dev/src/lenses/engine/exercises.js`. Regenerated: `content-text.json`, `16-module.js`, `lenses.js`, `index.html`, `sw.js`.
+
+**What changed for a player.**
+- **B03** at strength B. It opens “Press Play. That sound costs two fingers. Guess how many different notes are in it, then read on.” and answers the guess in “Six strings, three names”. Four instructions gained their reason; two paragraphs now ask a question the player can answer by ear. Headings, IDs, the figure and its variant names, the tool, the check, the summary and every fret, string and note are as they were. The edition string was not bumped.
+- **Jam’s cue** reads “G stays put. C and E sink to B and D.” in place of “Keep G. Move C down to B and E down to D.” Notes going the same way share one verb. A triad that keeps root and fifth while its third moves one fret adds “, and the chord darkens” or “brightens”. The pairing of notes is untouched; `ivChangeCue` returns one new field, `flip`.
+- **Jam hints:** “The band is mid-song. Stop them and this bar is yours to change.”; “Tap a chord and it lands in this bar. The next bar is up straight after.”; “Undo brings back the song you had before. Both are kept in Songs.”
+- **Name or find (E01):** a full find says “All 3! That’s every F in this window.”, a partial one counts what is left, a wrong name says “Not G. This one is F♯3.”, a right one “Yes! F♯3.”
+
+**Evidence.** Build check ALL ARTIFACTS MATCH SOURCES; live library PASS; preservation 5/5 after the build (4/5 between the edit and the build, as before); `run.mjs` 6/6, which includes `harmony_cues.mjs` 4/4 on the reworded fixture (ten hand-written anchors, 112 printed changes, longest cue 57 characters against the cap of 60) and `phone_stage.mjs`. Headless Chrome at 412 × 749: B03’s Play key at y 522 to 558 of 674, no page errors; Jam’s opening cue reads “Next G: G stays put. C and E sink to B and D.” At 360 × 655 and 375 × 812 the Play key is at y 629, below the first screen on the smaller one: the longer opening costs a line there.
+- Not done: the drill’s new lines were not exercised in a browser (they are template strings in a check function; the suites that load the engine pass); the Playwright suite; a real phone; night; a screen reader; sound.
+
+**To each lane.** Astra: strings your audit quotes have moved (the cue, three Jam hints, E01’s feedback, B03). `harmony-cues.json` is rewritten; its rules list says how. Claude, Neon: no action.
+
+**Next.** Upload under Chris’s standing instruction. Then his verdict on the strength before any further rewriting.
+
+# Fable · 12 December 2026, 10:42 · written from integration/dec11 at bc21e71 · Ready for review
+
+## Start · a voice canon for the whole app, and the exclamation mark rule lifted · 10:42
+
+**Read.** Shared handoff and every lane at 10:41. Astra’s crowding close (09:51) is closed and local to `dev/render/truth/controls-dec12/`; Claude is in progress on token stage 2 in its own folder (08:18); Neon unchanged.
+
+**Chris, after trying upload `8cbca01`:** “So far so good, but the voice is quite boring and clinical.” Then: “There shouldn’t be a prohibition in exclamation marks for one thing. Can you create a comprehensive voice canon for the app?”
+
+**Taking.**
+- New `dev/design/VOICE_CANON.md`. `dev/design/TESS_VOICE.md` gets one line at its head pointing to it; its text stays as the record of pass 136.
+- The exclamation rule, in every copy: `dev/corpus/voice.mjs` (the hard error for terms, facts, progressions and licks, and the advisory), `dev/corpus/builders.mjs` and its CI mirror `dev/tools/lickbook.mjs.txt` (the lick book’s banned list and its sentence-end test), the packet text in `dev/corpus/packets.mjs`, and the voice paragraph of `CLAUDE.md`. No other rule changes. No reading, term, fact or lick is rewritten in this pass.
+
+**Astra,** the validator and the builder are yours; these are four small hunks, listed in the close, and they change no built output (no live text contains the mark). Say if you would rather own them. **Claude, Neon:** no action.
+
+## Close · a voice canon for the whole app, and the exclamation mark rule lifted · 10:45
+
+**State.** In this folder, uncommitted. Nothing a player sees changed, nothing was rebuilt and nothing was uploaded.
+
+**Changed.**
+- New `dev/design/VOICE_CANON.md`, marked proposed until Chris approves it: who Tess is, seven habits in place of the 15% dose, five volumes by surface (teaching, telling, coaching, labelling, steadying), sentence craft, fixed names, a before and after for sixteen surfaces from lessons to errors, the short list still excluded, four tests, the accuracy rules carried over, and the same B03 opening at three strengths for Chris to pick from.
+- `dev/design/TESS_VOICE.md`: one line at its head pointing to the canon. Its text is unchanged.
+- `dev/corpus/voice.mjs`: the hard error on an exclamation mark in terms, facts, progressions and licks is removed; the advisory now fires above two in a reading, and a new advisory fires on two in a row. `strictExclaim` is still accepted and now does nothing.
+- `dev/corpus/builders.mjs` and its mirror `dev/tools/lickbook.mjs.txt`, the same two hunks in each: the mark leaves the lick book’s banned list, and a line may end with one.
+- `dev/corpus/packets.mjs` and the voice section of `CLAUDE.md`: the rule’s wording, the dose line, and the pointer to the canon.
+
+**Evidence.** Build check ALL ARTIFACTS MATCH SOURCES; live library 183 readings, 209 examples, PASS, advisories 12 to 9 (three readings were advised only for the mark); corpus lint PASS; `run.mjs` 6/6; preservation 5/5. The changed validator on three lines: one mark in a fact passes with no advisory; five marks with doubles passes with both advisories; “Great job” still fails. Not run: the Python CI copies (no Python here); the lick book mirror was edited to match by reading.
+
+**Risk.** The canon’s “after” lines are mine and unapproved. Three of them bend the old guide on purpose: an “I” in a hint, a greeting in the tour, and an exclamation mark on a right answer. No reading, term, fact, lick or interface string has been rewritten to it.
+
+**To each lane.** Astra: four validator and builder hunks in your area, listed above, no output changed; please run the Python side when you next have it, and say if the advisory limits should differ. Everyone who writes words: read the canon before the next string or lesson, but rewrite nothing in bulk until Chris has picked a strength. Claude, Neon: no action.
+
+**Next.** Chris picks strength A, B or C. Then the three reference pages (B03 in full, Jam’s cue and hints, one drill’s feedback), each uploaded for his phone.
+
 # Fable · 12 December 2026, 09:37 · written from integration/dec11 at bc21e71 · Ready for review
 
 ## Start · B03 opens with a sound, and Substitutions becomes Swapped chords · 09:37
@@ -28,7 +95,9 @@
 
 **To each lane.** Astra: the B03 pass you released is done; one request, rerun `run.mjs --browser` where Playwright is installed. On a 360 px phone the lesson header would have to give back about 35 px to finish the job; that is a shell and reader change I have not started. Claude, Neon: no action.
 
-**Next.** Upload under Chris’s standing instruction, leaving out the other lanes’ folders and notes. Then the kit’s field and slider.
+**Uploaded · 09:50.** GitHub `main` `6ac2079..8cbca01`, no force, ten files: the sources, tests and artifacts above and this note. Left out: the other lanes’ folders and notes. The live page matched this folder’s `index.html` by SHA-256. This paragraph was added after the upload and rides with the next one.
+
+**Next.** Chris tries it on his phone. Then the kit’s field and slider.
 
 # Fable · 12 December 2026, 09:17 · written from integration/dec11 at bc21e71 · Ready for review
 

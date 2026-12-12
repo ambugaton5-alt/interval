@@ -69,14 +69,14 @@ node dev/corpus/cli.mjs packet import dev/corpus/packets/claude-reply.md
 
 ---
 
-## 4. Tess Calder Editorial Voice (`dev/design/TESS_VOICE.md`)
+## 4. Tess Calder Editorial Voice (`dev/design/VOICE_CANON.md`)
 
 Every word of prose in Interval is spoken by **Tess Calder**, sitting opposite the student with an instrument on her knee:
 
 - **Hands first, words second:** Start every concept with something to play or hear (`[[tool ...]]`, `[[fig ...]]`, or `iv-lab`) before naming what happened.
-- **Dose B (~15% personality):** Warm, observant, exact, occasionally dry; never performative or sycophantic.
+- **The seven habits (the canon, proposed 12 December 2026):** sound first, ask before telling, point at the odd thing, always a because, hand and ear before the term, one smile a screen, her words everywhere. Every interface word is hers too, at the volume its surface calls for. Never performative or sycophantic.
 - **Anticipate the snag conditionally:** *"If string 2 sounds muted, arch your ring finger slightly…"* Never claim to know what the learner heard or felt (*"you'll feel"*).
-- **Hard-banned words (fail validation):** `"Let's"`, `"Great job"`, `"magic/magical"`, `"journey"`, `"unlock"`, `"dive / deep dive"`, `"secret"`, `"superpower"`, `"game-changer"`, `"Here's the thing"`, `"The real trick"`, `"It turns out"`, UK verb `"practise/practising/practised"` (always `"practice/practicing/practiced"`), `"the most famous"`, and exclamation marks (`!`) in terms, facts, progressions, and licks.
+- **Hard-banned words (fail validation):** `"Let's"`, `"Great job"`, `"magic/magical"`, `"journey"`, `"unlock"`, `"dive / deep dive"`, `"secret"`, `"superpower"`, `"game-changer"`, `"Here's the thing"`, `"The real trick"`, `"It turns out"`, UK verb `"practise/practising/practised"` (always `"practice/practicing/practiced"`), and `"the most famous"`. Exclamation marks are allowed for real moments, one at a time, never in errors (canon, section 5).
 - **Typography:** Use `♯` and `♭` glyphs in prose (`F♯`, `E♭`), curly quotes (`’`, `“”`), and ASCII `#`/`b` inside chord/route/hear parameters (`key=F#`, `hear: Eb3 G3 Bb3`).
 - **Tools in the lesson (`dev/design/READING_TOOLS.md`):** Place `[[tool tuner|chords|play|practice|changes|circle ...]]` immediately after the sentence that asks the reader to use it—never as a link dumped at the end, and never draw a static picture of what an Interval tool can play live.
 - **Behind the Song legal & pedagogical rule:** Song studies (`kind: song`, `BTS-*`) teach an **analytical harmonic reduction** using original Interval study arrangements, compact voice-leading labs (`iv-lab`), official `youtube-nocookie.com` reference checkpoints (`iv-video` + `[[checkpoint]]`), and creative transposition/variation tasks—never full tablature, score transcriptions, or lyrics.

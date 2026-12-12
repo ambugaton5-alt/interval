@@ -15926,7 +15926,7 @@ var ta = "interval.jam.v1",
     7: "M7",
   };
 // The playable cue (12 Dec 2026): what a hand does to get from one chord to the next, in a player's words.
-// "Keep C. Move A down to A♭." Common tones stay; each note that leaves goes to the nearest note that arrives.
+// "F and C stay put. A sinks to A♭, and the chord darkens." (the voice canon, 12 Dec 2026). Common tones stay; each note that leaves goes to the nearest note that arrives.
 // Pure and dependency-free so dev/tests/harmony_cues.mjs can run it in Node against dev/tests/fixtures/harmony-cues.json.
 // A tone is { pc: 0..11, sp: "the name to print" }, root first. The caller chooses the spelling.
 function ivChangeCue(from, to) {
@@ -15978,7 +15978,12 @@ function ivChangeCue(from, to) {
     }
   moves.sort((x, y) => from.indexOf(x.from) - from.indexOf(y.from));
   const spare = large.filter((_, j) => !taken.has(j));
-  return { keep, moves, add: swap ? [] : spare, drop: swap ? spare : [] };
+  const third = (c) => mod(c[1].pc - c[0].pc);
+  const flip =
+    from.length === 3 && to.length === 3 && from[0].pc === to[0].pc && from[2].pc === to[2].pc && moves.length === 1 && moves[0].from === from[1] && ((third(from) === 4 && third(to) === 3) || (third(from) === 3 && third(to) === 4))
+      ? moves[0].semis
+      : 0;
+  return { keep, moves, add: swap ? [] : spare, drop: swap ? spare : [], flip };
 }
 
 // The cue as sentences. Notes are printed through `show` (the app passes its accidental formatter).
@@ -15988,10 +15993,15 @@ function ivChangeCueText(cue, show = (s) => s) {
   const size = ["", "a half step", "a whole step", "a minor third", "a major third", "a fourth", "a tritone"];
   const out = [];
   const { keep, moves, add, drop } = cue;
-  if (keep.length) out.push(`Keep ${list(keep.map(name))}.`);
+  if (keep.length) out.push(`${list(keep.map(name))} ${keep.length > 1 ? "stay" : "stays"} put.`);
   const together = !keep.length && !add.length && !drop.length && moves.length > 1 && moves.every((m) => m.semis === moves[0].semis);
-  if (together) out.push(`Every note moves ${moves[0].semis < 0 ? "down" : "up"} ${size[Math.abs(moves[0].semis)]}.`);
-  else if (moves.length) out.push(`Move ${list(moves.map((m) => `${name(m.from)} ${m.semis < 0 ? "down" : "up"} to ${name(m.to)}`))}.`);
+  // Same root, the third moving one fret: major to minor darkens, minor to major brightens. Triads only.
+  const flip = cue.flip ? (cue.flip < 0 ? ", and the chord darkens" : ", and the chord brightens") : "";
+  if (together) out.push(`Every note ${moves[0].semis < 0 ? "sinks" : "climbs"} ${size[Math.abs(moves[0].semis)]}.`);
+  // Several notes going the same way share one verb: "C and E sink to B and D."
+  else if (moves.length > 1 && moves.every((m) => m.semis < 0 === moves[0].semis < 0))
+    out.push(`${list(moves.map((m) => name(m.from)))} ${moves[0].semis < 0 ? "sink" : "climb"} to ${list(moves.map((m) => name(m.to)))}.`);
+  else if (moves.length) out.push(`${list(moves.map((m) => `${name(m.from)} ${m.semis < 0 ? "sinks" : "climbs"} to ${name(m.to)}`))}${flip}.`);
   if (add.length) out.push(`Add ${list(add.map(name))}.`);
   if (!moves.length && !add.length && drop.length) out.push(`Let ${list(drop.map(name))} go.`);
   return out.join(" ");
@@ -16607,7 +16617,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       this.save();
       this.render();
       this.api.receipt({ text: "Kept “" + draft.song.title + "” as a new song",
-        detail: "Undo returns to the previous song. Both stay in Songs.",
+        detail: "Undo brings back the song you had before. Both are kept in Songs.",
         undo: () => { if (token && this.browserUndo.at(-1) === token && B.songId === id) this.undoAny(); } });
     },
     restoreHandoffUndo() {
@@ -18263,7 +18273,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           tab === "chords"
             ? [
                 this.playing || !S
-                  ? l("p", { class: "iv-note ivj-insp-wait" }, "Stop the band to change a bar\u2019s chord.")
+                  ? l("p", { class: "iv-note ivj-insp-wait" }, "The band is mid-song. Stop them and this bar is yours to change.")
                   : this.chordsHost,
                 l(
                   "div",
@@ -19140,7 +19150,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
               ),
             ),
           ),
-          l("p", { class: "iv-note" }, "Tap a chord to set this bar and move to the next one."),
+          l("p", { class: "iv-note" }, "Tap a chord and it lands in this bar. The next bar is up straight after."),
         ),
       );
     },

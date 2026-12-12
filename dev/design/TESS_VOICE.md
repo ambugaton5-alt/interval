@@ -1,5 +1,7 @@
 # Interval · Tess, in person (content pass 136)
 
+**Superseded on 12 December 2026 by [the voice canon](VOICE_CANON.md).** Kept as the record of pass 136. Where the two differ, the canon wins.
+
 Supersedes the house style of pass 135. Every reading in the app is written to this.
 
 ## Who is talking
