@@ -279,4 +279,24 @@
 
 /* Hear both, your set and Arpeggios style themselves: practice.js carries their rules (practice next v1), so the
    first load of every other place does not. */
+/* A drill on a phone (12 Dec 2026): the question, the neck and the answer keys on one screen. Measured at 375 x 812,
+   Note Finder's answers began 3 px below the fold. The drill names itself, so the place title is read aloud but not
+   drawn; the back key is its arrow, beside the title; the gaps close up. Wider screens are untouched. */
+@media (max-width: 640px) {
+  .iv[data-place="practice"]:has(.iv-practice.iv-x3) .iv-bar .iv-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .iv .iv-practice.iv-x3 { padding-top: 6px; }
+  .iv .iv-practice.iv-x3 > .iv-x3-head { grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 0 4px; }
+  .iv .iv-x3-head > .iv-btn { grid-column: 1; grid-row: 1 / span 2; align-self: center; width: 44px; min-width: 44px; padding: 0; margin-left: -8px; justify-content: center; }
+  .iv .iv-x3-head > .iv-btn .iv-btn-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .iv .iv-x3-head > .iv-x3-title { display: contents; }
+  .iv .iv-x3-title .iv-kicker { grid-column: 2 / -1; grid-row: 1; align-self: end; }
+  .iv .iv-x3-title .iv-h { grid-column: 2; grid-row: 2; margin: 0; font-size: var(--iv-t-h2); line-height: 1.15; }
+  .iv .iv-x3-head > .iv-st-pinbtn { grid-column: 3; grid-row: 2; align-self: center; min-height: 34px; }
+  .iv .iv-x3-levels { margin-top: 4px; padding-top: 4px; padding-bottom: 6px; }
+  .iv .iv-x3-line { margin-top: 2px; gap: 4px 12px; }
+  .iv .iv-x3-d { font-size: var(--iv-t-s); line-height: 1.38; }
+  .iv .iv-x3-stage { margin-top: 8px; }
+  .iv .iv-x3-stage .iv-pr-prompt { margin-bottom: 8px; }
+  .iv .iv-x3-stage .iv-pr-neck { margin-bottom: 8px; }
+}
 }
