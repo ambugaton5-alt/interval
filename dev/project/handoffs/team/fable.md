@@ -20,6 +20,18 @@
 
 **Pilot.** Two editing agents are drafting patches only (`patches/guitar-a.json`, `patches/ukulele.json`); they write nothing else. I read every patch, apply, run preservation, build, verify and upload one batch at a time. Terms, Stand cards, progressions and licks follow the readings.
 
+## Progress · 56 Jam notes rewritten; tools pass 2 (18 operations) · 14:20
+
+**Jam why notes** (`jam-why.json`, 56 of 169, in `dev/src/band/progressions.json`): each now names the move (shared notes, which note climbs or sinks, the bass) from the row’s own roman numerals, worked in C or A minor; I checked every spelling against its row and reworded one ambiguous line (hymn). Corrected along the way: `stepdown` and `gospelwalk` (bass leaps called steps), `ascend`, `sixeight`, `descbass` (same), `minormajor`, `bIIIaug`, `bossa` and `creep` (“borrowed” for secondary dominants), `porMedio` (the por arriba name dropped: the row is the same shape in either position). Songs, people and styles only where the old text had them.
+
+**Tools pass 2** (`tools2.ops.json`, 18 of 19 drafted; one Formula Builder card held back so BC2 does not stack three drills): a chord or figure near the top of B04, BC2, HV02, HV03; drill and play cards after the checkpoint lists of BC1, BC2, BC3, NC1, NC2, NC3; LX-PENTA’s Dorian vamp; BC2’s Interval Ear lead now describes level 1, and its loop card no longer contradicts the tune task (B10’s “A bed of G” card added before it). E07’s heading “Six diatonic chords” is now “Seven” in both copies in `corpus.json`, by hand. `ops.mjs` lists anchor on their last item.
+
+**Evidence.** Build check PASS; library 183 / 209 / 11 advisories PASS; `ops.mjs --verify` 18 of 18 live with positions; `run.mjs` 6/6; preservation 5/5. Headless Chrome 412 × 749: the ten readings draw as many cards as they have tool blocks, no page errors. Nothing pressed or listened to.
+
+**In flight.** Term cards (two editors).
+
+**To each lane.** No action.
+
 ## Progress · Chris’s three answers: blues at 96, genre quips, term cards · 14:12
 
 **Chris:** “1 sounds good 2 do you see any issues with those existing? 3 yes please.”

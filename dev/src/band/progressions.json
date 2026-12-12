@@ -213,7 +213,7 @@
         "Soul & R&B"
       ],
       "mood": "Nostalgic",
-      "why": "The 1950s progression: the minor vi softens the trip round to the V, which hands straight back to I.",
+      "why": "The 1950s progression. I to vi keeps two notes and drops the bass a third, vi to IV does the same again, then IV steps up to V and V falls home. Two soft moves, one push, round again.",
       "style": "motown",
       "tempo": 118,
       "aka": [
@@ -306,7 +306,7 @@
         "Electronic"
       ],
       "mood": "Driving, emotional",
-      "why": "Minor start, rising through IV and V to land on I each cycle. A J-pop staple, named after the producer Tetsuya Komuro.",
+      "why": "Named after the producer Tetsuya Komuro, and a J-pop staple. It opens on the minor vi, sinks a third to IV, climbs a step to V, and V falls onto I to close. Every cycle lands home, then reopens on the minor chord.",
       "style": "pop",
       "tempo": 128
     },
@@ -320,7 +320,7 @@
         "Rock"
       ],
       "mood": "Hopeful",
-      "why": "Starting on IV keeps the tonic from feeling settled, so a chorus written on this seems to lift off.",
+      "why": "Home arrives second, after IV, so it sounds like a step on the way rather than an ending. The loop then closes with V climbing one step to vi instead of falling home, and that sidestep keeps a chorus written on it in the air.",
       "style": "pop",
       "tempo": 116
     },
@@ -335,7 +335,7 @@
         "Jazz"
       ],
       "mood": "Sweet",
-      "why": "The doo-wop loop with a ii7 in place of IV: more jazz in it, the same pull home.",
+      "why": "The doo-wop loop with ii7 in place of IV. ii7 holds every note of IV plus one, so the colour barely changes, but the bass now falls in fifths from vi to ii to V to I: the same pull home, with more jazz in it.",
       "style": "motown",
       "tempo": 118
     },
@@ -368,7 +368,7 @@
         "Soul & R&B"
       ],
       "mood": "Building",
-      "why": "Each chord steps up the scale toward the V, which makes it a natural pre-chorus.",
+      "why": "The bass skips from 1 up to 3, then steps 4, 5 straight up the scale. I and iii share two notes, so the first move barely registers, and the climb ends on V, at the doorstep rather than inside: a natural pre-chorus.",
       "style": "ballad",
       "tempo": 76
     },
@@ -383,7 +383,7 @@
         "Rock"
       ],
       "mood": "Tender",
-      "why": "The pop four with the V in first inversion, so the bass walks down a scale: 1, 7, 6, 4.",
+      "why": "The pop four with V in first inversion, so the bass walks down 1, 7, 6 by step before dropping a third to 4. That 7 in the bass turns the usual leap from I to V into one sinking half step.",
       "style": "folk",
       "tempo": 96
     },
@@ -398,7 +398,7 @@
         "Soul & R&B"
       ],
       "mood": "Stately",
-      "why": "A bass line that falls one scale step per bar under ordinary chords. Baroque composers did it; so did half the ballads of the 60s.",
+      "why": "The bass sinks one scale step a bar, from 1 down to 2, under plain chords inverted to fit; only the last move leaps, up to 5 for the V. Baroque composers did it; so did half the ballads of the 60s.",
       "style": "ballad",
       "tempo": 72,
       "name": "Walking-down bass"
@@ -473,7 +473,7 @@
         "Classical & Early"
       ],
       "mood": "Resolved",
-      "why": "The textbook authentic cadence, the shape of every hymn and campfire song.",
+      "why": "The textbook authentic cadence, the shape of every hymn and campfire song. IV to V shares no notes, so the music clearly leaves home; then V’s third climbs a half step onto the tonic and the bass falls a fifth with it.",
       "style": "folk",
       "tempo": 100
     },
@@ -486,7 +486,7 @@
         "Folk & Country"
       ],
       "mood": "Front porch",
-      "why": "Country and bluegrass form: two bars per chord, with the V held long enough to make the return home feel earned.",
+      "why": "Country and bluegrass form: two bars per chord. The two bars of V keep its third hanging a half step under home, so the drop back to I at the top of the loop lands with weight and the return sounds earned.",
       "style": "twostep",
       "tempo": 116,
       "aka": [
@@ -505,7 +505,7 @@
         "Folk & Country"
       ],
       "mood": "Smouldering",
-      "why": "An eight-bar blues that sits on home for half its length before moving, the shape of early rock-and-roll ballads.",
+      "why": "Four bars on home, two on IV, then a single bar of V7 and straight back. The V7’s third and seventh each sit a half step from home’s root and third, so the tension resolves almost as soon as it appears. Early rock-and-roll ballads sit in this shape.",
       "style": "shuffle",
       "tempo": 84,
       "scale": "blues",
@@ -525,7 +525,7 @@
         "Folk & Country"
       ],
       "mood": "Rolling",
-      "why": "The other eight-bar blues: shorter than the twelve, with the V arriving already in bar two.",
+      "why": "The other eight-bar blues, shorter than the twelve. V7 arrives already in bar two and sinks a step to IV7, so the tension comes early and drains away; then I7 and V7 trade bars, and the last V7 tips the form round again.",
       "style": "shuffle",
       "tempo": 92,
       "scale": "blues",
@@ -544,7 +544,7 @@
         "Blues"
       ],
       "mood": "Restless",
-      "why": "The twelve-bar with a \"quick change\" to IV in bar 2, so the form moves before it settles.",
+      "why": "The twelve-bar with a “quick change”: IV7 visits in bar 2, then home returns. I7 and IV7 share a note, and I7’s seventh sinks a half step onto IV7’s third, so the form moves before it settles and the move costs almost nothing.",
       "style": "shuffle",
       "tempo": 100,
       "scale": "blues",
@@ -559,7 +559,7 @@
         "Blues"
       ],
       "mood": "Aching",
-      "why": "The twelve-bar at a crawl in 12/8, quick change included: room for every bend and every held note.",
+      "why": "The quick-change twelve-bar at a crawl in 12/8. Every beat splits in three, so the long gaps between changes leave room for every bend and every held note, and V7 sinking a step to IV7 in bars 9 and 10 starts the walk home.",
       "style": "slowblues",
       "tempo": 60,
       "meter": "12/8",
@@ -616,7 +616,7 @@
         "Metal"
       ],
       "mood": "Triumphant minor",
-      "why": "Up through the two major chords and back home: the \"aeolian cadence\" of rock and game soundtracks.",
+      "why": "From the tonic down to ♭VI, then the bass climbs two whole steps back home through ♭VII. No leading tone, so the arrival is a stride rather than a pull: the “aeolian cadence” of rock and game soundtracks.",
       "style": "rock",
       "tempo": 130
     },
@@ -645,7 +645,7 @@
         "Rock"
       ],
       "mood": "Ancient, open",
-      "why": "Two chords a step apart over a minor tonic: the sound of Celtic tunes and modal rock.",
+      "why": "The minor tonic and the major chord a whole step below it, back and forth. They share no notes, so every change swaps the whole chord, yet neither leans on the other: it rocks rather than resolves. The sound of Celtic tunes and modal rock.",
       "style": "folk",
       "tempo": 108,
       "scale": "dorian"
@@ -718,7 +718,7 @@
         "Latin"
       ],
       "mood": "Smoky",
-      "why": "The minor-key ii–V–i: a half-diminished ii and a dominant with a flat nine to lean on.",
+      "why": "The minor-key ii–V–i. The half-diminished ii and the V7♭9 share three notes, so the bass moves more than the harmony; then the flat nine sinks a half step onto the tonic’s fifth while the V’s third climbs a half step home.",
       "style": "jazz",
       "tempo": 132,
       "aka": [
@@ -735,7 +735,7 @@
         "Jazz"
       ],
       "mood": "Breezy",
-      "why": "Bossa nova's favourite opening: the II7 is a brighter, borrowed chord that floats before the ii–V brings it home.",
+      "why": "Bossa nova’s favourite opening. II7 and ii7 share a root and three of their four notes; only the major third sinks a half step to turn one into the other. That one fret is the whole shift from bright to shaded, and the ii–V brings it home.",
       "style": "bossa",
       "tempo": 132,
       "aka": [
@@ -752,7 +752,7 @@
         "Jazz"
       ],
       "mood": "Sunny",
-      "why": "The turnaround with a secondary dominant on VI pulling into ii, at the heart of samba and bossa.",
+      "why": "The turnaround with VI7 where vi7 would be. The one changed note, its major third, climbs a half step into the root of ii, and from there the roots fall in fifths all the way home. It sits at the heart of samba and bossa.",
       "style": "samba",
       "tempo": 100
     },
@@ -795,7 +795,7 @@
         "Jazz"
       ],
       "mood": "Dusty, nostalgic",
-      "why": "A sampled-jazz loop: minor seventh, a warm major seventh, and a dominant that pulls it round.",
+      "why": "A sampled-jazz loop where the first moves change one note at a time: i7 to ♭VImaj7 keeps three and lets one sink a step, and ♭VImaj7 to iv7 does the same. Then V7 brings in the raised leading tone, a half step under home, to pull it round.",
       "style": "hiphop",
       "tempo": 88
     },
@@ -809,7 +809,7 @@
         "Electronic"
       ],
       "mood": "Menacing",
-      "why": "Harmonic minor gives the major V that leans back into i; the repeated i makes it heavy.",
+      "why": "Two bars on the tonic, then ♭VI to V, where every note of the chord sinks a half step at once. Harmonic minor makes that V major, and its raised third climbs one fret back into i; the repeated i makes it heavy.",
       "style": "trap",
       "tempo": 140
     },
@@ -823,7 +823,7 @@
         "Soul & R&B"
       ],
       "mood": "Late night",
-      "why": "Two minor ninths: the stabs of deep house, all colour and no cadence, with a kick on every beat.",
+      "why": "Two minor ninths a fourth apart that share three notes, so only two voices move and the colour shifts without anything resolving. The stabs of deep house: all colour and no cadence, with a kick on every beat.",
       "style": "house",
       "tempo": 122,
       "aka": [
@@ -854,7 +854,7 @@
         "Film & Game"
       ],
       "mood": "Heroic, tragic",
-      "why": "The minor trailer progression; the borrowed major V at the end gives it a final push.",
+      "why": "The epic minor loop once, then a second pass that swerves after ♭VI into iv and a major V. Every earlier note came from natural minor, so V’s raised third, a half step under home, is the one sharp note, and it gives the final push.",
       "style": "ballad",
       "tempo": 90
     },
@@ -869,7 +869,7 @@
         "Classical & Early"
       ],
       "mood": "Reverent",
-      "why": "The plain hymn: tonic and its two closest neighbours, ending on a full cadence.",
+      "why": "The plain hymn. Every chord shares a note with home: IV holds on to home’s root, V to its fifth. So the line steps out and back without getting lost, until IV, V, I closes it with the bass falling a fifth.",
       "style": "ballad",
       "tempo": 72
     },
@@ -911,7 +911,7 @@
         "Lo-fi & Hip-hop"
       ],
       "mood": "Deep",
-      "why": "Minor one-drop: tonic and minor iv, plenty of space for the bass to carry the tune.",
+      "why": "Minor one-drop: tonic and minor iv, two seventh chords that share two notes, so the skank barely shifts while the bass moves a fourth. That leaves plenty of space for the bass to carry the tune.",
       "style": "reggae",
       "tempo": 72
     },
@@ -925,7 +925,7 @@
         "Jazz"
       ],
       "mood": "Upbeat",
-      "why": "The jazz turnaround at ska speed, the skank on every off-beat and a walking bass underneath.",
+      "why": "The jazz turnaround at ska speed. After I drops a third to vi, the roots fall in fifths, vi, ii, V, I, each chord leaning into the next, with the skank on every off-beat and a walking bass underneath.",
       "style": "ska",
       "tempo": 160,
       "name": "I – vi – ii – V, ska"
@@ -939,7 +939,7 @@
         "Latin"
       ],
       "mood": "Festive",
-      "why": "The son and salsa montuno: three chords cycling under the clave, played as a syncopated piano guajeo with the bass anticipating each change.",
+      "why": "The son and salsa montuno: I, IV and V cycling under the clave, with IV after V so the dominant steps down instead of landing. The bass anticipates each change, arriving before the chord does, and a syncopated piano guajeo rides on top.",
       "style": "salsa",
       "tempo": 96,
       "name": "I – IV – V – IV, montuno",
@@ -958,7 +958,7 @@
         "Latin"
       ],
       "mood": "Dancing",
-      "why": "Tonic and dominant, two bars each: the bed of cumbia, where the güiro and the bass carry the excitement.",
+      "why": "Tonic and dominant, two bars each, so the loop resolves every time it turns: V7’s seventh sinks onto home’s third and its third climbs onto home’s root. Harmony this settled is the bed of cumbia, where the güiro and the bass carry the excitement.",
       "style": "cumbia",
       "tempo": 96
     },
@@ -971,7 +971,7 @@
         "Latin"
       ],
       "mood": "Swaying",
-      "why": "Minor tonic, iv and a major V over the güiro: the minor-key frame of a great deal of cumbia.",
+      "why": "Minor tonic, iv, then a major V a step above it, carrying the one note from outside natural minor: a raised third a half step under home, which climbs back into i. The minor-key frame of a great deal of cumbia, over the güiro.",
       "style": "cumbia",
       "tempo": 92,
       "name": "i – iv – V – i, cumbia"
@@ -985,7 +985,7 @@
         "African"
       ],
       "mood": "Bright, dancing",
-      "why": "The highlife cycle of Ghana and Nigeria: simple chords under interlocking guitar lines that do the real work.",
+      "why": "The highlife cycle of Ghana and Nigeria: home, IV, home, V. Each visit keeps one note of the tonic and comes straight back, so the harmony stays simple and the interlocking guitar lines on top do the real work.",
       "style": "afrobeat",
       "tempo": 112,
       "aka": [
@@ -1023,7 +1023,7 @@
         "Jazz"
       ],
       "mood": "Lilting",
-      "why": "The turnaround in three, swung, with the ride playing the waltz.",
+      "why": "The turnaround in three. Imaj7 to vi7 keeps three notes, then the roots fall in fifths, and each chord’s seventh sinks a step into the next chord’s third all the way home. Swung, with the ride playing the waltz.",
       "style": "jazzwaltz",
       "tempo": 132,
       "meter": "3/4",
@@ -1079,7 +1079,7 @@
         "Pop"
       ],
       "mood": "Haunted",
-      "why": "A major III where you expect a minor iii, then IV going minor: two borrowed colours in four chords.",
+      "why": "A major III where the key has a minor iii, then IV going minor. III to IV lifts every note a half step, and IV to iv sinks just one, the third: two colours from outside the key in four chords, one bright and one dark.",
       "style": "indie",
       "tempo": 92,
       "aka": [
@@ -1096,7 +1096,7 @@
         "Rock"
       ],
       "mood": "Victorious",
-      "why": "The \"Mario cadence\": two major chords borrowed from minor, stepping up into a major home.",
+      "why": "The “Mario cadence”: from home down to ♭VI, then up by whole steps through ♭VII to I. The two middle chords are borrowed from minor, so the last stride trades their darker notes for a major home.",
       "style": "rock",
       "tempo": 140,
       "aka": [
@@ -1128,7 +1128,7 @@
         "Blues"
       ],
       "mood": "Cocky",
-      "why": "A ♭III borrowed from the blues scale gives a major-key riff its attitude.",
+      "why": "A ♭III borrowed from the blues scale gives a major-key riff its attitude. Its root is the minor third, rubbing against home’s major third, and from there the bass climbs a whole step to IV and drops back to I.",
       "style": "rock",
       "tempo": 128,
       "scale": "minPent"
@@ -1278,7 +1278,7 @@
         "Classical & Early"
       ],
       "mood": "Unresolved",
-      "why": "The V promises home and delivers vi instead: the deceptive cadence, a door that opens onto another room.",
+      "why": "V leans hard toward home and lands on vi instead: the deceptive cadence. Its leading tone still climbs to the tonic note, but the bass steps up rather than falling, so the arrival is a door that opens onto another room.",
       "style": "pop",
       "tempo": 100
     },
@@ -1312,7 +1312,7 @@
         "Prog"
       ],
       "mood": "Wonder",
-      "why": "A major chord a whole step up from home: the raised fourth of Lydian, the sound of flying and dreams.",
+      "why": "A major chord a whole step up from home, with every note climbing a whole step to get there. Its third is the raised fourth of Lydian, a half step above where a major key keeps it: the sound of flying and dreams.",
       "style": "indie",
       "tempo": 100,
       "scale": "lydian"
@@ -1520,7 +1520,7 @@
         "Soul & R&B"
       ],
       "mood": "Joyful",
-      "why": "A bass line climbing by half steps (1, 3, 4, ♯4, 5) under I, its secondary dominant, IV and a passing diminished seventh.",
+      "why": "The bass leaps from 1 up to 3, then climbs by half steps, 3, 4, ♯4, 5, under I, the I7 that leans into IV, IV itself and a passing diminished seventh. Each half step pulls straight into the next until V7 turns it home.",
       "style": "gospel",
       "tempo": 64
     },
@@ -1611,7 +1611,7 @@
         "Lo-fi & Hip-hop"
       ],
       "mood": "Velvet",
-      "why": "A royal-road shape with ninths and a suspended V: colour everywhere, nothing ever fully resolves.",
+      "why": "A royal-road shape with ninths and a suspended V. Every pair of neighbours shares at least two notes, and the V’s suspended fourth is home’s own root, so the dominant never sharpens into a pull and nothing ever fully resolves.",
       "style": "neosoul",
       "tempo": 82
     },
@@ -1625,7 +1625,7 @@
         "Jazz"
       ],
       "mood": "Hazy",
-      "why": "Minor ninths and a ♯9 dominant: dusty, jazzy colour for a slow beat.",
+      "why": "Minor ninths, a warm ♭VImaj7, and a ♯9 dominant that holds a minor and a major third at once, the raised one a half step under home. The first three chords share at least three notes each time, so the loop is dusty colour until that rub.",
       "style": "lofi",
       "tempo": 80
     },
@@ -1677,7 +1677,7 @@
         "Flamenco"
       ],
       "mood": "Courtly",
-      "why": "La Folia, a dance ground in slow three that composers have written variations on for four hundred years.",
+      "why": "La Folia: a dance ground in slow three. It rocks between the tonic and a major V, steps out through ♭VII to the relative major, and comes back to stop on V, left open for the next variation. Composers have written them for four hundred years.",
       "style": "ballad",
       "tempo": 96,
       "meter": "3/4",
@@ -1754,7 +1754,7 @@
         "Flamenco"
       ],
       "mood": "Menacing",
-      "why": "A major chord a half step above the minor tonic: Phrygian's ♭2, the sound of doom and desert.",
+      "why": "A major chord a half step above the minor tonic. Its root and fifth sit one fret above home’s, so the ♭II hangs right on top of the tonic and leans back down onto it: Phrygian’s ♭2, the sound of doom and desert.",
       "style": "metal",
       "tempo": 140,
       "scale": "phrygian"
@@ -1769,7 +1769,7 @@
         "Classical & Early"
       ],
       "mood": "Virtuosic",
-      "why": "Minor with a major V: the harmonic-minor world of neoclassical metal shred.",
+      "why": "Minor tonic, ♭VI, iv, then a major V. Harmonic minor raises one note for that V, the leading tone a half step under home, and leaves a gap of three frets below it: the exotic step that neoclassical metal shred runs straight through.",
       "style": "metal",
       "tempo": 150,
       "scale": "harmonicMinor"
@@ -1803,7 +1803,7 @@
         "Jazz"
       ],
       "mood": "Sultry",
-      "why": "Minor bossa: tonic and iv, with a minor ii–V to bring it round.",
+      "why": "Minor bossa: tonic and iv, two minor sevenths that share two notes, then a minor ii–V squeezed into one bar. The half-diminished ii and the V7♭9 share three notes, and that V’s third climbs a half step to bring it round.",
       "style": "bossa",
       "tempo": 128
     },
@@ -1817,7 +1817,7 @@
         "Pop"
       ],
       "mood": "Euphoric",
-      "why": "Minor with the major chords lifting it, ending on iv so each repeat restarts with a rush.",
+      "why": "Minor with the major chords lifting it: up to the relative major, down to ♭VII, then iv, which drops back into home the plagal way. Every neighbour shares a note, so the loop rolls rather than jolts and each repeat restarts with a rush.",
       "style": "house",
       "tempo": 124
     },
@@ -1831,7 +1831,7 @@
         "Classical & Early"
       ],
       "mood": "Cinematic",
-      "why": "Minor, its iv, the warm ♭VI, then a major V that pulls hard for home.",
+      "why": "Minor, its iv, the warm ♭VI, then a major V. iv and ♭VI share two notes, so the music softens before the drop, and ♭VI to V moves every note down a half step at once, leaving V’s raised third pulling hard for home.",
       "style": "ballad",
       "tempo": 80
     },
@@ -1893,7 +1893,7 @@
         "Punk & Indie"
       ],
       "mood": "Big",
-      "why": "All major chords with roots from the blues scale: the shape of stadium rock.",
+      "why": "All major chords with roots from the blues scale. ♭III and ♭VII drag its flat notes into a major key, then ♭VII falls a fourth to IV and IV falls a fourth home, a double plagal finish. The shape of stadium rock.",
       "style": "rock",
       "tempo": 132,
       "scale": "minPent"
@@ -1922,7 +1922,7 @@
         "Gospel"
       ],
       "mood": "Slow dance",
-      "why": "Stepwise up and back down the scale: a 6/8 soul ballad's natural rise and fall.",
+      "why": "The bass skips from 1 to 3, steps up through 4 to 5, then walks back down 4, 3, 2 before leaping to 5 again. A 6/8 soul ballad’s natural rise and fall, with V closing each half.",
       "style": "sixeight",
       "tempo": 58
     },
@@ -1936,7 +1936,7 @@
         "Electronic"
       ],
       "mood": "Glittering",
-      "why": "Dorian with a major ♭III: the string-section lift of late-70s disco.",
+      "why": "Dorian, with IV7 coming back between the others. Its third is the raised sixth that brightens the minor, and ♭IIImaj7 sits a whole step under it, so the loop rocks up and down a step around that bright chord: the string-section lift of late-70s disco.",
       "style": "disco",
       "tempo": 118
     },
@@ -2005,7 +2005,7 @@
         "Prog"
       ],
       "mood": "Loping",
-      "why": "The Dorian vamp in five: three beats and two, round and round.",
+      "why": "The Dorian vamp in five, three beats and two. i7 and IV7 share two notes, and IV7’s major third is Dorian’s raised sixth, so each change brightens the minor without leaving it, round and round.",
       "style": "funk",
       "tempo": 116,
       "meter": "5/4",
@@ -2102,7 +2102,7 @@
         "Metal"
       ],
       "mood": "Evil",
-      "why": "The power-chord tritone, the \"devil's interval\" built into the riff itself.",
+      "why": "The power-chord tritone, the “devil’s interval” built into the riff itself. The second root sits exactly halfway up the octave, as far from home as a root can get, and with no thirds in either chord nothing softens the clash.",
       "style": "metal",
       "tempo": 120,
       "scale": "blues"
@@ -2190,7 +2190,7 @@
         "Folk & Country"
       ],
       "mood": "Wild, dancing",
-      "why": "A harmonic-minor dance in 7/8, short-short-long, as in a Bulgarian ruchenitsa.",
+      "why": "A harmonic-minor dance in 7/8, short-short-long, as in a Bulgarian ruchenitsa. Tonic, iv, then a major V whose raised third climbs a half step home, so each phrase closes firmly while the lopsided bar trips into the next.",
       "style": "folk",
       "tempo": 140,
       "meter": "7/8",
@@ -2210,7 +2210,7 @@
         "Flamenco"
       ],
       "mood": "Passionate",
-      "why": "Flamenco in the Phrygian mode with a major tonic: E–F–G–F, the open-position home guitarists call \"por arriba\".",
+      "why": "Flamenco in the Phrygian mode with a major tonic. The bass climbs a half step to ♭II and a whole step to ♭III, then sinks back, so the loop keeps leaning down onto home from the chord just above it.",
       "style": "rumba",
       "tempo": 120,
       "scale": "phrygianDom",
@@ -2290,7 +2290,7 @@
         "Film & Game"
       ],
       "mood": "Mysterious",
-      "why": "The minor-major seventh, the tonic of melodic minor: dark, but with a leading tone that never settles.",
+      "why": "The minor-major seventh, the tonic of melodic minor, holds its leading tone for two bars and then lets it sink: a half step to the minor seventh, another to IV7’s third. One dark line falling a fret at a time.",
       "style": "neosoul",
       "tempo": 80,
       "scale": "melodicMinor"
@@ -2336,7 +2336,7 @@
         "Pop"
       ],
       "mood": "Nostalgic",
-      "why": "The minor iv with a sixth: a minor-plagal shimmer that sounds like an old film.",
+      "why": "Home and a minor iv with a sixth, back and forth. Home’s root stays put while its fifth climbs a half step to the iv’s minor third and falls back again: a minor-plagal shimmer that sounds like an old film.",
       "style": "ballad",
       "tempo": 70
     },
@@ -2365,7 +2365,7 @@
         "Metal"
       ],
       "mood": "Sinister",
-      "why": "The augmented ♭III of harmonic minor between the tonic and the ♭VI: a slow, strange descent.",
+      "why": "The augmented ♭III of harmonic minor between the tonic and ♭VI. Tonic to ♭III+ keeps two notes and lets the root sink to the leading tone; that note climbs back into ♭VI, then sinks again for V7. A slow, strange rocking.",
       "style": "ballad",
       "tempo": 70,
       "scale": "harmonicMinor"
@@ -2432,7 +2432,7 @@
         "Balkan & Middle East"
       ],
       "mood": "Ritual",
-      "why": "A major tonic with Phrygian-dominant neighbours: Spanish and Middle-Eastern colour in a metal riff.",
+      "why": "A major tonic with its Phrygian-dominant neighbours: ♭II a half step above and ♭vii a whole step below. Those two share two notes and both lean back onto home, so the riff circles one fixed point. Spanish and Middle-Eastern colour in a metal riff.",
       "style": "metal",
       "tempo": 120,
       "scale": "phrygianDom"
@@ -2651,7 +2651,7 @@
         "Rock"
       ],
       "mood": "Breakneck",
-      "why": "Two bars at home, then IV and V in a hurry. Downstrokes only, and no solo.",
+      "why": "Two bars at home, then IV and V in a hurry: a step apart, no notes shared, and V falls straight back to I at the top. Between them the three chords hold the whole major scale. Downstrokes only, and no solo.",
       "style": "punk",
       "tempo": 176,
       "name": "I – I – IV – V"

@@ -276,7 +276,7 @@
         },
         {
           "id": "finding-chords-without-confusing-them-with-keys",
-          "title": "Six diatonic chords in one keyhole"
+          "title": "Seven diatonic chords in one keyhole"
         },
         {
           "id": "fifths-in-a-progression",
@@ -493,7 +493,7 @@
         {
           "t": "h2",
           "id": "finding-chords-without-confusing-them-with-keys",
-          "text": "Six diatonic chords in one keyhole"
+          "text": "Seven diatonic chords in one keyhole"
         },
         {
           "t": "p",
@@ -7028,7 +7028,7 @@
             "<strong>Hold a rest.</strong> Four returns in a row on <a href=\"#/practice/keep-time?level=3\">Gap Click</a>, a bar of silence each, without rushing the gap.",
             "<strong>Read the pictures.</strong> Take any chord you haven’t played from the Chord book and work it out from its chord box alone."
           ]
-        },
+        },{"t":"tool","tool":"practice","ex":"changes","level":3,"set":"G,C"},{"t":"tool","tool":"practice","ex":"keep-time","level":3},
         {
           "t": "tool",
           "tool": "chords",
@@ -7150,7 +7150,7 @@
         {
           "t": "p",
           "html": "Another checkpoint, and again nothing new. The last stage was about what the notes are doing: how far apart they sit, which ones make a scale, which three make a chord, where else on the neck they live. Most of that is checked with your ears, so today you answer more than you play. Start now: hum the first two notes of When the Saints. Major third or minor?"
-        },
+        },{"t":"figure","example":"b06-songs","title":"Hum it first, then press to check"},
         {
           "t": "h2",
           "id": "can-you-do-these",
@@ -7166,7 +7166,7 @@
             "<strong>Find a note’s other addresses.</strong> A few rounds of <a href=\"#/practice/find-note?level=3\">Note Finder</a>.",
             "<strong>Keep the thumb going.</strong> The alternating thumb through C, G, Am and Em, twice round, without the thumb stopping."
           ]
-        },
+        },{"t":"tool","tool":"practice","ex":"hear-chords","level":1},
         {
           "t": "h2",
           "id": "play-something-of-your-own",
@@ -7175,7 +7175,7 @@
         {
           "t": "p",
           "html": "Play the two-bar tune you wrote, with its reply, three times in a row and the same each time. Then play it once more with a low note under the last note, and decide whether you like the ending better with it or without. If you can’t remember your tune, that tells you something useful too: write the next one down or record it."
-        },
+        },{"t":"tool","tool":"play","key":"G","mode":"major","bars":"I I","tempo":76,"name":"A bed of G","style":"folk","grips":"no","lead":"The band holds G, the chord your tune’s notes come from."},
         {
           "t": "h2",
           "id": "if-somethings-shaky",
@@ -7257,7 +7257,7 @@
           "ex": "hear-interval",
           "level": 1,
           "title": "Check your ear: Interval Ear",
-          "lead": "Step vs leap, then exact intervals — verify you can tell small steps from wide leaps cleanly."
+          "lead": "Four landmarks: minor third, major third, fifth and octave. If the two thirds keep trading places, sing the Saints and the Lullaby, then go again."
         }
       ]
     },
@@ -7269,13 +7269,13 @@
           "t": "tool",
           "tool": "play",
           "id": "bc2-play",
-          "name": "Checkpoint loop (G – D – Em – C)",
+          "name": "G, D, Em and C",
           "key": "G",
           "mode": "major",
           "bars": "I V vi IV",
           "tempo": 84,
           "style": "folk",
-          "lead": "Strum or pick a short four-bar idea of your own before moving to Stage 3."
+          "lead": "Then something longer: four bars of your own over G, D, Em and C. Play them twice, the same both times."
         }
       ]
     },
@@ -7301,7 +7301,7 @@
             "<strong>Play the A minor pentatonic box up and down without looking</strong>, then three phrases that end on A and three that don’t.",
             "<strong>Bend D to E on string 3 and have <a href=\"#/tuner\">the tuner</a> agree.</strong>"
           ]
-        },
+        },{"t":"tool","tool":"practice","ex":"find-note","level":1},{"t":"tool","tool":"practice","ex":"changes","level":3,"set":"Am,F"},
         {
           "t": "h2",
           "id": "three-times-round",
@@ -9307,7 +9307,7 @@
             "<strong>Play C, F and G as triads</strong> on strings 3, 2 and 1, chopped on the off-beats.",
             "<strong>Play G major in position</strong> from memory, saying the numbers."
           ]
-        },
+        },{"t":"tool","tool":"chords","chords":"F@1,Fm@1","title":"F and Fm at fret 1","lead":"Press each to hear it. Then change between them, four beats each, with every string ringing."},{"t":"tool","tool":"practice","ex":"shapes","level":2},
         {
           "t": "h2",
           "id": "play-it",
