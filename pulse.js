@@ -33,7 +33,7 @@ const THIN_WORDS = {
 };
 const STRENGTH = [1, 0.5, 0, -1]; // accent, medium, plain, silent
 
-const S = { countEls: [], dlg: null, ui: null, playing: false, raf: 0, pass: 0, trainer: null, taps: [], lastBar: -1, hand: null };
+const S = { countEls: [], dlg: null, ui: null, playing: false, raf: 0, pass: 0, trainer: null, trainerKey: '', gen: 0, taps: [], lastBar: -1, hand: null };
 const P = () => R.pulse;
 const meter = () => G.meterOf(P().meter);
 const groups = () => P().groups && P().groups.reduce((a, b) => a + b, 0) === meter().beats ? P().groups : G.groupsOf(meter());
@@ -56,20 +56,34 @@ function setTempo(bpm, from) {
 async function play() {
   const B = window.IntervalBand; if (!B || !B.playPlan) return;
   try { B.unlock(); } catch (e) {}
-  S.pass = 0; S.lastBar = -1;
-  const tr = P().trainer;
-  S.trainer = tr && tr.on ? G.trainer({ from: P().bpm, to: tr.to || P().bpm + 40, step: tr.step || 4, every: tr.every || 4 }) : null;
+  const gen = ++S.gen;
+  S.pass = 0; S.lastBar = -1; S.trainer = null; S.trainerKey = '';
+  const syncTrainer = () => {
+    const tr = P().trainer;
+    if (!tr || !tr.on) { S.trainer = null; S.trainerKey = ''; return null; }
+    const key = `${tr.to || ''}:${tr.step || 4}:${tr.every || 4}`;
+    if (!S.trainer || S.trainerKey !== key) {
+      S.trainer = G.trainer({ from: P().bpm, to: tr.to || P().bpm + 40, step: tr.step || 4, every: tr.every || 4 });
+      S.trainerKey = key;
+    }
+    return S.trainer;
+  };
+  syncTrainer();
   const planFn = (pass) => {
-    const bpm = S.trainer && pass > 0 ? S.trainer.bar(true) : P().bpm;
-    if (S.trainer && bpm !== P().bpm) { R.setPulse({ bpm }); queueMicrotask(() => { paintDial(); paintTempo(); }); }
+    // QC:A2: read trainer state live on every pass so toggling it mid-loop takes effect
+    const activeTr = syncTrainer();
+    const bpm = activeTr && pass > 0 ? activeTr.bar(true) : P().bpm;
+    if (activeTr && bpm !== P().bpm) { R.setPulse({ bpm }); queueMicrotask(() => { paintDial(); paintTempo(); }); }
     return G.metronomePlan(doc(), { bpm, pass, countIn: 1, thin: P().thin, voice: P().voice });
   };
   S.playing = true; paintGo(); S.clk = null;
   loop(); // pulse fix: the display runs from the press, not from whenever the audio's start resolves
-  try { await B.playPlan(planFn, { clickVol: P().vol, tempo: P().bpm }); } catch (e) { S.playing = false; paintGo(); return; }
-  const unsub = B.transport.on(() => { if (!B.transport.playing || !(B.transport.opts && B.transport.opts.plan)) { S.playing = false; paintGo(); unsub(); } });
+  try { await B.playPlan(planFn, { clickVol: P().vol, tempo: P().bpm }); } catch (e) { if (gen === S.gen) { S.playing = false; paintGo(); } return; }
+  // QC:A1: if Stop (or a newer Play) fired while playPlan was awaiting, cancel immediately
+  if (gen !== S.gen) { try { B.stop(); } catch (e) {} return; }
+  const unsub = B.transport.on(() => { if (!B.transport.playing || !(B.transport.opts && B.transport.opts.plan)) { if (gen === S.gen) { S.playing = false; paintGo(); } unsub(); } });
 }
-function stop() { try { window.IntervalBand.stop(); } catch (e) {} S.playing = false; paintGo(); }
+function stop() { S.gen++; try { window.IntervalBand.stop(); } catch (e) {} S.playing = false; paintGo(); }
 
 // ── the bead: read from the shared clock (frames leaving the speaker), never from a timer ──
 function loop() {
@@ -88,7 +102,6 @@ function loop() {
       if (k !== S.lastBeat) {
         S.lastBeat = k;
         ui.counts.forEach((c, i) => c.classList.toggle('is-now', i === k));
-        try { document.querySelector('.iv-pulsechip')?.classList.toggle('is-beat', k === 0); } catch (e) {}
         if (k === 0 && P().haptic && !silent) haptic('strike', 0.6);
         if (k === 0) { S.pass++; paintBarInfo(bar); }
       }
@@ -297,6 +310,15 @@ function build() {
       el('button', { type: 'button', class: 'ivp-beat-s is-' + word.toLowerCase(), 'data-k': `pulse-b${b}`, 'aria-label': `Beat ${b + 1}: ${word}. Tap to change`, onclick: () => { const a = accents().slice(); a[b] = STRENGTH[(STRENGTH.indexOf(a[b] >= 1 ? 1 : a[b] >= 0.5 ? 0.5 : a[b] < 0 ? -1 : 0) + 1) % 4]; R.setPulse({ accents: a }); haptic('detent', 0.4); render(); } }, String(b + 1)),
       el('button', { type: 'button', class: 'ivp-beat-sub', 'data-k': `pulse-s${b}`, 'aria-label': `Beat ${b + 1} divided in ${sb[b]}. Tap to change`, onclick: () => { const s = subs().slice(); s[b] = (s[b] % 4) + 1; R.setPulse({ sub: s }); haptic('detent', 0.4); render(); } }, ['·', '♪♪', '3', '4'][sb[b] - 1] || String(sb[b]))));
   }
+  const isBackbeat = ((P().thin && P().thin.kind) || 'none') === 'two-four';
+  const toggleBackbeat = () => {
+    const next = isBackbeat ? { kind: 'none' } : { kind: 'two-four' };
+    const patch = { thin: next };
+    if (!isBackbeat && M.beats < 4) { patch.meter = '4/4'; patch.groups = null; patch.accents = null; }
+    R.setPulse(patch);
+    haptic('snap', 0.6);
+    render();
+  };
   const gopts = GROUPINGS[P().meter];
   const sec = (title, ...kids) => el('section', { class: 'iv-sheet-sec' }, el('h3', {}, title), ...kids);
   const body = el('div', { class: 'ivp' },
@@ -305,7 +327,11 @@ function build() {
       el('button', { type: 'button', class: 'ivp-step', 'data-k': 'pulse-minus', title: 'Slower', 'aria-label': 'Slower', onclick: () => { setTempo(tempoNow().bpm - 1); haptic('detent', 0.4); } }, '−'),
       d.el,
       el('button', { type: 'button', class: 'ivp-step', 'data-k': 'pulse-plus', title: 'Faster', 'aria-label': 'Faster', onclick: () => { setTempo(tempoNow().bpm + 1); haptic('detent', 0.4); } }, '+')),
-    el('div', { class: 'ivp-row' }, el('button', { type: 'button', class: 'ivp-tap', 'data-k': 'pulse-tap', onpointerdown: (e) => { e.preventDefault(); tap(); } }, 'Tap'), go),
+    el('div', { class: 'ivp-row' },
+      el('button', { type: 'button', class: 'ivp-tap', 'data-k': 'pulse-tap', onpointerdown: (e) => { e.preventDefault(); tap(); } }, 'Tap'),
+      go,
+      btn({ k: 'pulse-backbeat', label: 'Backbeat (2 & 4)', pressed: isBackbeat, kind: 'is-small ivp-backbeat', title: '1-tap groove preset: click only on beats 2 and 4 like a snare backbeat while you supply 1 and 3', onClick: toggleBackbeat })),
+    isBackbeat ? el('p', { class: 'iv-note ivp-bbnote' }, 'Backbeat (2 & 4) active — clicks land where a drummer’s snare sits; feel beats 1 & 3 internally.') : null,
     whose,
     sec('Metre',
       seg({ k: 'pulse-metre', label: 'Metre', value: P().meter, options: METRES.map((m) => ({ value: m, label: m })), onChange: (v) => { R.setPulse({ meter: v, groups: null, accents: null, sub: 1 }); render(); } }),
@@ -340,7 +366,7 @@ function open() {
     S.dlg.addEventListener('click', (e) => { if (e.target === S.dlg) S.dlg.close(); });
     S.dlg.addEventListener('close', () => { cancelAnimationFrame(S.raf); S.raf = 0; });
     root.append(S.dlg);
-    const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
+    const st = document.createElement('style'); st.textContent = '@layer components{' + CSS + '}'; document.head.append(st);
     R.subscribe(() => { if (S.dlg && S.dlg.open) { paintDial(); paintTempo(); } });
   }
   try { window.IntervalBand && window.IntervalBand.refreshVoice && window.IntervalBand.refreshVoice(); } catch (e) {}
@@ -396,7 +422,7 @@ const CSS = `
 .iv .ivp-beat-sub{min-width:40px;min-height:32px;border:0;background:transparent;color:var(--iv-ink-3);font:inherit;font-size:var(--iv-t-s)}
 .iv .ivp-groups{margin-top:8px}
 .iv .ivp-sheet .iv-seg{flex-wrap:wrap}
-@media (prefers-reduced-motion: reduce){.iv .ivp-shadow{opacity:.35}}
+@media (prefers-reduced-motion: reduce) {.iv .ivp-shadow{opacity:.35}}
 `;
 
 window.IntervalPulse = { open, play, stop, get playing() { return S.playing; } };

@@ -77,6 +77,8 @@ const STRING_PROFILES = {
   // dual: a second, slightly detuned vibration plane (cents) that decays more slowly: the shimmer of a real string
   acoustic: { t60: 7.0, tilt: 0.55, s: 0.18, beta: 0.17, soft: 0.25, noise: 0.35, click: 0.10, gain: 1.0, dual: 0.9 },
   nylon: { t60: 4.2, tilt: 0.6, s: 0.32, beta: 0.2, soft: 0.55, noise: 0.15, click: 0.04, gain: 1.15, dual: 0.7 },
+  uke: { t60: 2.9, tilt: 0.65, s: 0.28, beta: 0.22, soft: 0.48, noise: 0.18, click: 0.06, gain: 1.14, dual: 0.55 },
+  baritone: { t60: 3.6, tilt: 0.58, s: 0.30, beta: 0.21, soft: 0.50, noise: 0.16, click: 0.05, gain: 1.16, dual: 0.65 },
   electric: { t60: 9.0, tilt: 0.45, s: 0.14, beta: 0.13, soft: 0.3, noise: 0.25, click: 0.06, gain: 1.0, pickup: 0.11, dual: 0.5 },
   finger: { t60: 5.0, tilt: 0.3, s: 0.36, beta: 0.24, soft: 0.65, noise: 0.08, click: 0.02, gain: 1.0, pickup: 0.2 },
   pick: { t60: 5.0, tilt: 0.3, s: 0.2, beta: 0.1, soft: 0.25, noise: 0.25, click: 0.12, gain: 0.9, pickup: 0.14 },
@@ -609,7 +611,17 @@ class DrumVoice {
   }
 }
 
-/** Short stereo early reflections: the sound of the kit in a room, which is most of what makes drums sound real. */
+// Shared Room DSP (C4 single source of truth: live FDN adapter in 08-iv-band-engine.js + static convolution adapter in partner.js)
+const REVERBS = {
+  room: { scale: 0.85, pre: 0.008, er: 0.55, t60: [0.6, 1.5], damp: [0.32, 0.5], hp: 200, lp: 7000 },
+  plate: { scale: 0.7, pre: 0.012, er: 0.15, t60: [1.2, 2.6], damp: [0.18, 0.32], hp: 300, lp: 10000 },
+  hall: { scale: 1.6, pre: 0.028, er: 0.4, t60: [1.6, 3.4], damp: [0.3, 0.45], hp: 180, lp: 6500 },
+};
+const LEAD_PRE = 0.022;
+const ROOM_TRIM = { room: 0.97, plate: 0.917, hall: 0.97 };
+const roomWet = (amount, type) => (0.45 + clamp(amount, 0, 1) * 0.8) * (ROOM_TRIM[type] || 0.97);
+
+/** Short stereo early reflections: the sound of the kit in a room, and shared early reflections for FDN + partner IR. */
 class DrumRoom {
   constructor() {
     this.size = Math.round(0.04 * SR);
@@ -636,6 +648,122 @@ class DrumRoom {
     }
   }
 }
+
+/** 8-line feedback delay network with stereo injection, early reflections and slowly modulated
+ *  delay lengths (live AudioWorklet adapter) or still delay lengths (static convolution IR adapter). */
+class Fdn {
+  constructor(modOn = true) {
+    this.base = [29.7, 37.1, 41.1, 43.7, 53.0, 59.9, 67.7, 73.1];
+    this.modOn = !!modOn;
+    this.lfo = new Float64Array(8); this.mod = new Float64Array(8);
+    this.rate = this.base.map((_, i) => (0.11 + i * 0.037) / SR);
+    this.idx = new Int32Array(8);
+    this.lp = new Float32Array(8);
+    this.x = new Float32Array(8);
+    this.er = new DrumRoom();
+    this.erL = new Float32Array(BLOCK); this.erR = new Float32Array(BLOCK);
+    this.dense = false; this.dif = null;
+    this.setType('room', 0.35);
+  }
+  setDense(on) {
+    on = !!on;
+    if (on === this.dense) return;
+    this.dense = on;
+    this.dif = on ? this.makeDif() : null;
+  }
+  makeDif() {
+    const sc = (this.t ? this.t.scale : 0.85), mk = (ms) => ({ b: new Float32Array(Math.max(8, Math.round((ms / 1000) * SR * (0.6 + 0.4 * sc)))), i: 0 });
+    return { L: [4.77, 7.13, 10.61, 14.93].map(mk), R: [4.77, 7.13, 10.61, 14.93].map(mk) };
+  }
+  setType(type, amount) {
+    const t = REVERBS[type] || REVERBS.room;
+    if (this.type !== type) {
+      this.type = type;
+      this.len = this.base.map((m) => Math.round((m / 1000) * SR * t.scale * 1.25));
+      this.lines = this.len.map((l) => new Float32Array(l + 24));
+      this.idx.fill(0); this.lp.fill(0);
+      this.pre = new Float32Array(Math.max(1, Math.round(t.pre * SR))); this.preR = new Float32Array(this.pre.length); this.pi = 0;
+      this.inHpL = bq('hp', t.hp, 0.7); this.inHpR = bq('hp', t.hp, 0.7);
+      this.inLpL = bq('lp', t.lp, 0.7); this.inLpR = bq('lp', t.lp, 0.7);
+      this.t = t; if (this.dense) this.dif = this.makeDif();
+    }
+    this.t = t;
+    const a = clamp(amount, 0, 1);
+    this.setDecay(t.t60[0] + (t.t60[1] - t.t60[0]) * a, t.damp[0] + (t.damp[1] - t.damp[0]) * a);
+  }
+  setDecay(t60, damp) {
+    this.g = this.len.map((l) => Math.pow(0.001, l / (t60 * SR)));
+    this.damp = damp;
+  }
+  read(k, mod) {
+    const line = this.lines[k], size = line.length;
+    let p = this.idx[k] - this.len[k] - mod;
+    if (p < 0) p += size;
+    const i = p | 0, f = p - i;
+    const j = i + 1 < size ? i + 1 : 0;
+    return line[i] * (1 - f) + line[j] * f;
+  }
+  process(inL, inR, outL, outR, n, wet) {
+    const x = this.x, t = this.t;
+    const eL = this.erL, eR = this.erR;
+    for (let i = 0; i < n; i++) { eL[i] = 0; eR[i] = 0; }
+    if (t.er > 0) { this.er.process(eL, eR, n, t.er, inL, inR); }
+    const norm = 0.35355339;
+    for (let i = 0; i < n; i++) {
+      const sl = this.inLpL.run(this.inHpL.run(inL[i])), sr = this.inLpR.run(this.inHpR.run(inR[i]));
+      let dl = this.pre[this.pi], dr = this.preR[this.pi];
+      this.pre[this.pi] = sl; this.preR[this.pi] = sr; this.pi = (this.pi + 1) % this.pre.length;
+      if (this.dif) {
+        const DL = this.dif.L, DR = this.dif.R;
+        for (let k = 0; k < 4; k++) {
+          const a = DL[k], va = a.b[a.i], ya = va - 0.6 * dl; a.b[a.i] = dl + 0.6 * ya; if (++a.i >= a.b.length) a.i = 0; dl = ya;
+          const c = DR[k], vc = c.b[c.i], yc = vc - 0.6 * dr; c.b[c.i] = dr + 0.6 * yc; if (++c.i >= c.b.length) c.i = 0; dr = yc;
+        }
+      }
+      for (let k = 0; k < 8; k++) {
+        const v = this.read(k, this.mod[k]);
+        this.lp[k] = v + this.damp * (this.lp[k] - v);
+        x[k] = this.lp[k] * this.g[k];
+      }
+      for (let h = 1; h < 8; h <<= 1) for (let j = 0; j < 8; j += h << 1) for (let k = j; k < j + h; k++) { const a = x[k], b = x[k + h]; x[k] = a + b; x[k + h] = a - b; }
+      for (let k = 0; k < 8; k++) {
+        const line = this.lines[k];
+        line[this.idx[k]] = x[k] * norm + ((k & 1) ? dr : dl) * ((k & 2) ? -0.5 : 0.5);
+        if (++this.idx[k] >= line.length) this.idx[k] = 0;
+      }
+      const l = (x[0] - x[2] + x[4] - x[6]) * norm, r = (x[1] - x[3] + x[5] - x[7]) * norm;
+      outL[i] += (l + eL[i]) * wet; outR[i] += (r + eR[i]) * wet;
+    }
+    if (this.modOn) {
+      for (let k = 0; k < 8; k++) { this.lfo[k] += this.rate[k] * TAU * n; if (this.lfo[k] > TAU) this.lfo[k] -= TAU; this.mod[k] = 6 * Math.sin(this.lfo[k]); }
+    }
+  }
+}
+
+/** Static convolution IR adapter (used by partner.js with +22 ms LEAD_PRE): runs the exact Fdn + DrumRoom on a unit impulse. */
+function renderRoomIR(ctx, type, amount, dense) {
+  const t = REVERBS[type] || REVERBS.room, a = clamp(amount, 0, 1);
+  const t60 = t.t60[0] + (t.t60[1] - t.t60[0]) * a;
+  const n = Math.ceil((t60 * 1.15 + t.pre + 0.06) * SR);
+  const buf = ctx.createBuffer(2, n, SR), L = buf.getChannelData(0), R = buf.getChannelData(1);
+  const fdn = new Fdn(false);
+  fdn.setDense(!!dense);
+  fdn.setType(type, a);
+  const iL = new Float32Array(BLOCK), iR = new Float32Array(BLOCK);
+  const oL = new Float32Array(BLOCK), oR = new Float32Array(BLOCK);
+  for (let pos = 0; pos < n; pos += BLOCK) {
+    const chunk = Math.min(BLOCK, n - pos);
+    iL.fill(0); iR.fill(0); oL.fill(0); oR.fill(0);
+    if (pos === 0) { iL[0] = 1; iR[0] = 1; }
+    fdn.process(iL, iR, oL, oR, chunk, 1);
+    L.set(chunk === BLOCK ? oL : oL.subarray(0, chunk), pos);
+    R.set(chunk === BLOCK ? oR : oR.subarray(0, chunk), pos);
+  }
+  const f = Math.round(0.03 * SR);
+  for (let i = 0; i < f; i++) { const w = i / f; L[n - 1 - i] *= w; R[n - 1 - i] *= w; }
+  return buf;
+}
+if (typeof globalThis !== 'undefined') globalThis.__RoomDSP = { REVERBS, ROOM_TRIM, LEAD_PRE, roomWet, DrumRoom, Fdn, renderRoomIR };
 
 // ───────────────────────── keys ─────────────────────────
 
@@ -820,7 +948,7 @@ class InstVoice {
   start(inst, zone, midi, vel, opts) {
     this.pcm = inst.pcm; this.ch = inst.ch; this.z = zone;
     this.s0 = zone.start; this.ls = zone.ls ?? -1; this.le = zone.le ?? -1; this.len = this.ls >= 0 ? 1e12 : zone.len - 4;
-    this.pos = opts && opts.sk && zone.sk ? zone.sk : 0; // strings v2: a bowed note on the beat starts where the bow has spoken
+    this.pos = opts && opts.sk && zone.sk ? zone.sk : (opts && opts.velOffset && vel > 0.72 && zone.len > 400 ? Math.min(Math.round(0.0022 * inst.sr), Math.round((vel - 0.72) * 0.008 * inst.sr)) : 0); // strings v2 + hand v2 velOffset
     this.rate = Math.pow(2, (midi - zone.root + (zone.tune || 0) / 100) / 12) * (inst.sr / SR); this.rate0 = this.rate; this.rateT = this.rate; this.rateTau = 0;
     const g = Math.pow(Math.max(0.02, vel) / zone.v, 1.35);
     this.gain = Math.min(10, g) * (opts && opts.gain || 1) * (inst.gain || 1) / 32768; this.mono = false;
@@ -982,18 +1110,22 @@ class GuitarBus {
   setVoice(voice) {
     this.voice = voice;
     this.shaper = new Shaper();
-    // pc-uke-5: the ukulele's voice is a nylon instrument; its modelled stand-in (no recordings loaded) shares nylon's body
-    if (voice === 'acoustic' || voice === 'nylon' || voice === 'uke') {
+    // pc-uke-5 + Conv 10 U2: ukulele (soprano/concert/tenor & Low-G) and dedicated baritone ukulele body resonances
+    if (voice === 'acoustic' || voice === 'nylon' || voice === 'uke' || voice === 'baritone') {
       const modes = voice === 'acoustic'
         ? [[98, 9, 0.8], [196, 11, 0.5], [240, 8, 0.5], [395, 6, 0.32], [560, 6, 0.28], [870, 5, 0.22], [1250, 4, 0.2], [2600, 3, 0.2]]
+        : voice === 'uke'
+        ? [[210, 7, 0.82], [385, 8, 0.56], [520, 6.5, 0.44], [840, 5, 0.30], [1350, 4.5, 0.22]]
+        : voice === 'baritone'
+        ? [[138, 7.5, 0.88], [275, 8.5, 0.58], [345, 7, 0.48], [520, 5.5, 0.30], [780, 4.5, 0.22], [1180, 4, 0.16]]
         : [[92, 7, 0.85], [185, 9, 0.55], [225, 7, 0.5], [380, 5, 0.32], [520, 5, 0.28], [800, 4, 0.18]];
       this.body = modes.map(([f, q, g]) => ({ f: bq('bp', f, q), g }));
-      this.hp = bq('hp', 90, 0.7);
-      this.bodyLow = bq('low', 220, 0.7, -3.5);
-      this.airL = bq('high', 6000, 0.7, voice === 'acoustic' ? 0.5 : -3);
-      this.airR = bq('high', 4500, 0.7, voice === 'acoustic' ? 2.5 : 0);
+      this.hp = bq('hp', voice === 'uke' ? 145 : voice === 'baritone' ? 105 : 90, 0.7);
+      this.bodyLow = bq('low', voice === 'uke' ? 240 : 220, 0.7, voice === 'uke' ? -1.5 : voice === 'baritone' ? -2.2 : -3.5);
+      this.airL = bq('high', 6000, 0.7, voice === 'acoustic' ? 0.5 : voice === 'uke' ? -1.5 : -2.5);
+      this.airR = bq('high', 4500, 0.7, voice === 'acoustic' ? 2.5 : voice === 'uke' ? 1.2 : 0.4);
       this.topL = bq('lp', 11000, 0.6); this.topR = bq('lp', 11500, 0.6); // mics and air roll off the very top
-      this.sparkle = bq('peak', 3200, 0.8, voice === 'acoustic' ? 2 : 1);
+      this.sparkle = bq('peak', voice === 'uke' ? 3600 : 3200, 0.8, voice === 'acoustic' ? 2 : voice === 'uke' ? 1.6 : 1.2);
       this.amp = null;
     } else {
       const a = AMPS[voice] || AMPS.clean;
@@ -1052,6 +1184,46 @@ class SqueakVoice {
       if ((i & 15) === 0) this.bp.set('bp', this.f0 + (this.f1 - this.f0) * u, 6);
       const env = Math.sin(Math.PI * u) * Math.sin(Math.PI * u);
       out[i] += this.bp.run(rng.bi()) * env * this.v * 0.35;
+      this.t += inv;
+    }
+  }
+}
+
+/** Conv 10 U2: percussive palm-muted dead-note ukulele "chunk" (thgrund dead-note anatomy: crisp nylon nail brush
+ *  + hollow soundboard thump + faint damped string harmonic, decaying in ~45 ms). */
+class UkeChunkVoice {
+  constructor() {
+    this.active = false; this.t = 0; this.rec = false; this.target = 'gtr'; this.pan = -0.22;
+    this.brush = new Biquad(); this.wood = new Biquad(); this.ping = new Biquad();
+  }
+  start(v, opts, rng) {
+    const bari = !!(opts && opts.baritone);
+    const midi = (opts && opts.midi) || (bari ? 59 : 64);
+    this.active = true; this.t = 0; this.v = clamp(v || 0.72, 0.08, 1);
+    this.rec = !!(opts && opts.rec); this.target = (opts && opts.target) || 'gtr';
+    this.pan = opts && opts.pan != null ? opts.pan : -0.22;
+    this.dur = bari ? 0.056 : 0.046;
+    const j = 0.94 + rng.next() * 0.12;
+    this.brush.set('bp', (bari ? 2050 : 2650) * j, 1.35);
+    this.wood.set('bp', (bari ? 195 : 285) * j, 3.1);
+    this.ping.set('bp', clamp(mtof(midi) * 2.0, 520, 2100), 5.2);
+    this.gl = Math.sqrt(0.5 * (1 - this.pan)) * 1.4142;
+    this.gr = Math.sqrt(0.5 * (1 + this.pan)) * 1.4142;
+  }
+  render(outL, outR, a, b, rng) {
+    if (!this.active) return;
+    const inv = 1 / SR, amp = this.v * (this.rec ? 1.55 : 2.15);
+    for (let i = a; i < b; i++) {
+      const t = this.t;
+      if (t >= this.dur) { this.active = false; break; }
+      const n = rng.bi();
+      const att = t < 0.0018 ? t / 0.0018 : 1;
+      const eBrush = Math.exp(-t / 0.009);
+      const eWood = Math.exp(-t / (this.dur * 0.42));
+      const ePing = Math.exp(-t / 0.015);
+      const x = att * (this.brush.run(n) * eBrush * 0.95 + this.wood.run(n) * eWood * 1.35 + this.ping.run(n) * ePing * 0.42) * amp;
+      if (outR && outR !== outL) { outL[i] += x * this.gl; outR[i] += x * this.gr; }
+      else outL[i] += x;
       this.t += inv;
     }
   }
@@ -1124,108 +1296,6 @@ class KeysFx {
     let p = this.w - d; while (p < 0) p += 2048;
     const i = p | 0, f = p - i;
     return b[i & 2047] * (1 - f) + b[(i + 1) & 2047] * f;
-  }
-}
-
-/** 8-line feedback delay network with stereo injection, early reflections and slowly modulated
- *  delay lengths (no metallic ringing). Three characters: room, plate, hall. */
-const REVERBS = {
-  room: { scale: 0.85, pre: 0.008, er: 0.55, t60: [0.6, 1.5], damp: [0.32, 0.5], hp: 200, lp: 7000 },
-  plate: { scale: 0.7, pre: 0.012, er: 0.15, t60: [1.2, 2.6], damp: [0.18, 0.32], hp: 300, lp: 10000 },
-  hall: { scale: 1.6, pre: 0.028, er: 0.4, t60: [1.6, 3.4], damp: [0.3, 0.45], hp: 180, lp: 6500 },
-};
-class Fdn {
-  constructor() {
-    this.base = [29.7, 37.1, 41.1, 43.7, 53.0, 59.9, 67.7, 73.1];
-    this.lfo = new Float64Array(8); this.mod = new Float64Array(8);
-    this.rate = this.base.map((_, i) => (0.11 + i * 0.037) / SR);
-    this.idx = new Int32Array(8);
-    this.lp = new Float32Array(8);
-    this.x = new Float32Array(8);
-    this.er = new DrumRoom();
-    this.erL = new Float32Array(BLOCK); this.erR = new Float32Array(BLOCK);
-    this.dense = false; this.dif = null;
-    this.setType('room', 0.35);
-  }
-  /** quality v3 (studio sound): a denser room. Four all-pass stages a side smear what enters the tail, so a pick or a
-   *  snare arrives in it as hundreds of closely spaced echoes where the plain room starts from eight and builds: the
-   *  tail is fully dense about a tenth of a second in, where the plain one takes half a second (echo density 0.9
-   *  against 0.24 at 80-160 ms). An all-pass passes every frequency at full strength, so the room's level, length
-   *  and tone are what they were, within 0.02 dB and 2% (tests/studio_mix.py); only the grain of its onset goes. */
-  setDense(on) {
-    on = !!on;
-    if (on === this.dense) return;
-    this.dense = on;
-    this.dif = on ? this.makeDif() : null;
-  }
-  makeDif() {
-    const sc = (this.t ? this.t.scale : 0.85), mk = (ms) => ({ b: new Float32Array(Math.max(8, Math.round((ms / 1000) * SR * (0.6 + 0.4 * sc)))), i: 0 });
-    // the same lengths on both sides: the tail's own mixing spreads it, and unequal ones tipped the room to one side
-    return { L: [4.77, 7.13, 10.61, 14.93].map(mk), R: [4.77, 7.13, 10.61, 14.93].map(mk) };
-  }
-  setType(type, amount) {
-    const t = REVERBS[type] || REVERBS.room;
-    if (this.type !== type) {
-      this.type = type;
-      this.len = this.base.map((m) => Math.round((m / 1000) * SR * t.scale * 1.25));
-      this.lines = this.len.map((l) => new Float32Array(l + 24));
-      this.idx.fill(0); this.lp.fill(0);
-      this.pre = new Float32Array(Math.max(1, Math.round(t.pre * SR))); this.preR = new Float32Array(this.pre.length); this.pi = 0;
-      this.inHpL = bq('hp', t.hp, 0.7); this.inHpR = bq('hp', t.hp, 0.7);
-      this.inLpL = bq('lp', t.lp, 0.7); this.inLpR = bq('lp', t.lp, 0.7);
-      this.t = t; if (this.dense) this.dif = this.makeDif();
-    }
-    this.t = t;
-    const a = clamp(amount, 0, 1);
-    this.setDecay(t.t60[0] + (t.t60[1] - t.t60[0]) * a, t.damp[0] + (t.damp[1] - t.damp[0]) * a);
-  }
-  setDecay(t60, damp) {
-    this.g = this.len.map((l) => Math.pow(0.001, l / (t60 * SR)));
-    this.damp = damp;
-  }
-  read(k, mod) {
-    // modulated fractional read, ±6 samples
-    const line = this.lines[k], size = line.length;
-    let p = this.idx[k] - this.len[k] - mod;
-    if (p < 0) p += size;
-    const i = p | 0, f = p - i;
-    const j = i + 1 < size ? i + 1 : 0;
-    return line[i] * (1 - f) + line[j] * f;
-  }
-  process(inL, inR, outL, outR, n, wet) {
-    const x = this.x, t = this.t;
-    // early reflections from the send, then the dense tail
-    const eL = this.erL, eR = this.erR;
-    for (let i = 0; i < n; i++) { eL[i] = 0; eR[i] = 0; }
-    if (t.er > 0) { this.er.process(eL, eR, n, t.er, inL, inR); }
-    const norm = 0.35355339;
-    for (let i = 0; i < n; i++) {
-      const sl = this.inLpL.run(this.inHpL.run(inL[i])), sr = this.inLpR.run(this.inHpR.run(inR[i]));
-      let dl = this.pre[this.pi], dr = this.preR[this.pi];
-      this.pre[this.pi] = sl; this.preR[this.pi] = sr; this.pi = (this.pi + 1) % this.pre.length;
-      if (this.dif) {
-        const DL = this.dif.L, DR = this.dif.R;
-        for (let k = 0; k < 4; k++) {
-          const a = DL[k], va = a.b[a.i], ya = va - 0.6 * dl; a.b[a.i] = dl + 0.6 * ya; if (++a.i >= a.b.length) a.i = 0; dl = ya;
-          const c = DR[k], vc = c.b[c.i], yc = vc - 0.6 * dr; c.b[c.i] = dr + 0.6 * yc; if (++c.i >= c.b.length) c.i = 0; dr = yc;
-        }
-      }
-      for (let k = 0; k < 8; k++) {
-        const v = this.read(k, this.mod[k]);
-        this.lp[k] = v + this.damp * (this.lp[k] - v);
-        x[k] = this.lp[k] * this.g[k];
-      }
-      for (let h = 1; h < 8; h <<= 1) for (let j = 0; j < 8; j += h << 1) for (let k = j; k < j + h; k++) { const a = x[k], b = x[k + h]; x[k] = a + b; x[k + h] = a - b; }
-      for (let k = 0; k < 8; k++) {
-        const line = this.lines[k];
-        line[this.idx[k]] = x[k] * norm + ((k & 1) ? dr : dl) * ((k & 2) ? -0.5 : 0.5);
-        if (++this.idx[k] >= line.length) this.idx[k] = 0;
-      }
-      const l = (x[0] - x[2] + x[4] - x[6]) * norm, r = (x[1] - x[3] + x[5] - x[7]) * norm;
-      outL[i] += (l + eL[i]) * wet; outR[i] += (r + eR[i]) * wet;
-    }
-    // the modulation is slow: update it once per block
-    for (let k = 0; k < 8; k++) { this.lfo[k] += this.rate[k] * TAU * n; if (this.lfo[k] > TAU) this.lfo[k] -= TAU; this.mod[k] = 6 * Math.sin(this.lfo[k]); }
   }
 }
 
@@ -1477,13 +1547,14 @@ class BassRig {
 }
 
 const GTR_DYN = { heavy: 18 }, GTR_DYN_REF = 0.85, GTR_DYN_LO = -5, GTR_DYN_HI = 3;
-const GTR_REC = { acoustic: 'acoustic', nylon: 'nylon', uke: 'uke', clean: 'electric', crunch: 'electric', heavy: 'electric' };
+const GTR_REC = { acoustic: 'acoustic', nylon: 'nylon', uke: 'uke', baritone: 'nylon', clean: 'electric', crunch: 'electric', heavy: 'electric' };
 /** A kit's bus trim: recorded kits are calibrated under k_<id> (the studio kit under drs). */
 const kitTrim = (id, rec) => (rec ? VOICE_TRIM['k_' + id] ?? VOICE_TRIM.drs : dmKit(id) ? VOICE_TRIM['dm_' + dmKit(id)] ?? 0 : VOICE_TRIM[id]) || 0;
 const REC_KEYS_FX = { piano: 'rpiano', ep: 'ep', strings: 'rec' };
 Object.assign(VOICE_TRIM, { r_piano: -5.14, r_ep: -10.09, r_strings: -7.42, r_acoustic: -20.83, r_nylon: -11.19, r_bass: -5.87,
   nam_clean: -10.20, nam_crunch: -8.05, nam_heavy: -5.22 });
 VOICE_TRIM.uke = VOICE_TRIM.nylon; // pc-uke-5: the uke's set is levelled to the nylon set (its map's gainDb)
+VOICE_TRIM.baritone = VOICE_TRIM.nylon; // Conv 10 U2: baritone ukulele (D3-G3-B3-E4) levelled to nylon set
 // heavy guitar v2: both high-gain trims (heavy, nam_heavy) were 2.8 dB up on the figures levelled on 30 Nov (-15.49, -8.62).
 // heavy guitar v3: 0.6 dB more on both, which holds the guitars' K-weighted loudness where v2 had it under the new
 // voicing (Thrash guitars alone, bench: -21.5 LK both; captured and modelled amp within 0.2).
@@ -1555,6 +1626,7 @@ class BandProcessor extends BaseProcessor {
     // rhythm engine v1 (phase 1): the click's recorded voices (kits/click: woodblock, claves) or a lane of the kit, dry
     this.clickKit = Array.from({ length: 6 }, () => new KitVoice());
     this.squeaks = Array.from({ length: 3 }, () => new SqueakVoice());
+    this.chunks = Array.from({ length: 8 }, () => new UkeChunkVoice());
     this.kitVoices = Array.from({ length: 40 }, () => new KitVoice());
     this.kits = {}; // recorded kits by id
     this.insts = {}; // recorded instruments by id
@@ -1564,6 +1636,7 @@ class BandProcessor extends BaseProcessor {
     this.slots = { gtr: new Array(6).fill(null), gtr2: new Array(6).fill(null) };
     this.bassVoice = null;
     this.keysNotes = new Map(); this.synNotes = new Map();
+    this.keysGeneration = new Map();
     this.zones = {}; // inst → zones (imported sample packs)
     this.rr = {};
     const B = () => new Float32Array(BLOCK);
@@ -1581,6 +1654,14 @@ class BandProcessor extends BaseProcessor {
     this.gBody = { gtr: null, gtr2: null }; this.gBodyFor = null; this.gDyn = { gtr: { v: GTR_DYN_REF, at: -1e9 }, gtr2: { v: GTR_DYN_REF, at: -1e9 } }; // heavy guitar v2
     this.bassHp = bq('hp', 42, 0.8); this.bassLow = bq('low', 70, 0.7, -3); this.bassGrowl = bq('peak', 850, 0.9, 4); this.bassLp = bq('lp', 4200, 0.7); this.bassBody = bq('peak', 160, 1.2, 0);
     this.bassComp = new Compressor(-20, 4, 8, 140, 6);
+    this.kickDuck = 0; this.kickDuckRel = Math.exp(-1 / (0.045 * SR));
+    // Step 1 (Acoustic Cohesion & Live Mix Pocket): 2-band dynamic soloist unmasking + 2 ms Studio Bleed Matrix
+    this.soloEnv = 0; this.soloTarget = 0; this.soloLastDb = 0;
+    this.soloAtt = Math.exp(-BLOCK / (0.014 * SR)); this.soloRel = Math.exp(-BLOCK / (0.18 * SR));
+    this.soloPocketL = [new Biquad(), new Biquad()]; this.soloPocketR = [new Biquad(), new Biquad()];
+    this.bleedAmt = 0.075; this.bleedLen = Math.max(16, Math.round(0.002 * SR));
+    this.bleedL = new Float32Array(this.bleedLen); this.bleedR = new Float32Array(this.bleedLen); this.bleedIdx = 0;
+    this.bleedHpL = bq('hp', 320, 0.7); this.bleedHpR = bq('hp', 320, 0.7);
     this.bassHarm = bq('bp', 160, 0.8);
     this.drumComp = new Compressor(-16, 3, 7, 110, 3);
     this.drumSmash = new Compressor(-32, 8, 1.5, 90, 14); // parallel ("New York") compression
@@ -1597,6 +1678,11 @@ class BandProcessor extends BaseProcessor {
     // the recorded acoustic is one mic: voice the two sides like a body mic and a neck mic, so it has width but no comb
     this.acEq = new StereoEq([['hp', 75, 0.7, 0], ['low', 240, 0.7, 1.5], ['peak', 300, 0.9, -1.5], ['high', 5500, 0.7, -1]],
                              [['hp', 95, 0.7, 0], ['low', 240, 0.7, -2], ['peak', 300, 0.9, -1.5], ['high', 5500, 0.7, 3]]);
+    // Conv 10 U2: ukulele (Low-G bass-register warmth around 215 Hz + clear tenor air) & dedicated mahogany baritone uke EQ
+    this.ukeEq = new StereoEq([['hp', 145, 0.7, 0], ['peak', 215, 1.1, 2.2], ['peak', 440, 1.0, 0.8], ['peak', 920, 0.9, -1.0], ['high', 5200, 0.7, 0.6]],
+                              [['hp', 155, 0.7, 0], ['peak', 215, 1.1, 0.8], ['peak', 440, 1.0, 0.2], ['peak', 920, 0.9, -1.0], ['high', 5000, 0.7, 2.2]]);
+    this.bariEq = new StereoEq([['hp', 105, 0.7, 0], ['peak', 165, 1.1, 2.2], ['peak', 330, 1.0, 1.4], ['peak', 620, 0.9, -1.8], ['high', 4400, 0.7, 0.4]],
+                               [['hp', 115, 0.7, 0], ['peak', 165, 1.1, 0.6], ['peak', 330, 1.0, 0.4], ['peak', 620, 0.9, -1.8], ['high', 4200, 0.7, 2.0]]);
     this.tiltL = [new Biquad(), new Biquad()]; this.tiltR = [new Biquad(), new Biquad()]; this.tiltSet = 0;
     this.mix = {
       drums: { vol: 0.8, pan: 0, rev: 0.16 }, bass: { vol: 0.8, pan: 0, rev: 0.02 }, gtr: { vol: 0.8, pan: 0, rev: 0.14 },
@@ -1617,7 +1703,12 @@ class BandProcessor extends BaseProcessor {
       case 'ping': this.port.postMessage({ type: 'pong', id: m.id }); break; // quality v3: everything sent before this has arrived
       case 'events': {
         if (m.gen < this.gen) return;
-        for (const e of m.list) { e.gen = m.gen; this.queue.push(e); }
+        for (const e of m.list) {
+          // A non-finite frame at the head of the queue would stall every later note.
+          if (!Number.isFinite(e?.f)) continue;
+          e.gen = m.gen;
+          this.queue.push(e);
+        }
         // keep sorted (batches normally arrive in order)
         let sorted = true;
         for (let i = Math.max(this.qi, 1); i < this.queue.length; i++) if (this.queue[i].f < this.queue[i - 1].f) { sorted = false; break; }
@@ -1631,9 +1722,18 @@ class BandProcessor extends BaseProcessor {
         this.silence(m.fade || 30);
         break;
       case 'drop':
-        // forget queued events from older generations without silencing what is ringing
+        // Preserve only releases belonging to keys already sounding. A
+        // re-strike in the new arrangement takes ownership of that pitch.
         this.gen = m.gen;
-        this.queue = this.queue.slice(this.qi).filter((e) => e.gen >= this.gen);
+        this.queue = this.queue.slice(this.qi).filter((e) => {
+          if (e.gen >= this.gen) return true;
+          if (e.inst !== 'keys' || e.k !== 'off') return false;
+          const key = e.art === 'spic' || e.art === 'pizz' ? e.art + e.n : e.n;
+          if (!this.keysNotes.has(key)) return false;
+          e.owner = e.owner ?? e.gen;
+          e.gen = this.gen;
+          return this.keysGeneration.get(key) === e.owner;
+        });
         this.qi = 0;
         break;
       case 'config':
@@ -1650,6 +1750,10 @@ class BandProcessor extends BaseProcessor {
         if (m.studio != null) { this.studio = !!m.studio; this.fdn.setDense(this.studio); if (this.studio && !this.symp) this.symp = new Sympathetic(); if (!this.studio) this.symp = null; }
         if (m.open && this.symp) this.symp.set(m.open);
         if (m.room != null || m.reverb) { this.roomAmt = m.room ?? this.roomAmt ?? 0.35; this.fdn.setType(m.reverb || this.fdn.type, this.roomAmt); }
+        if (m.bleed != null) this.bleedAmt = Math.max(0, Math.min(0.25, +m.bleed || 0));
+        break;
+      case 'soloist':
+        this.soloTarget = Math.max(0, Math.min(1, +m.level || 0));
         break;
       case 'kit': {
         // a recorded kit: index zones by lane (accent hats and left/right crashes kept apart)
@@ -1720,12 +1824,14 @@ class BandProcessor extends BaseProcessor {
     for (const k of this.kitVoices) if (k.active) { if ('RBC'.includes(k.lane)) k.chokeNow(250); else k.kill(ms); }
     for (const s of this.sampleVoices) if (s.active) s.kill(ms);
     for (const v of this.instVoices) if (v.active) v.kill(ms);
+    for (const c of this.chunks) c.active = false;
     if (this.symp) this.symp.choke();
     for (const d of this.drumVoices) if (d.active && d.p !== 'C' && d.p !== 'R') d.chokeNow();
     for (const d of this.drumVoices) if (d.active && (d.p === 'C' || d.p === 'R' || d.p === 'B') && d.c) { d.c[0] = DrumVoice.k(0.25); d.life = d.t + 1.5; }
     this.slots.gtr.fill(null); this.slots.gtr2.fill(null);
     this.bassVoice = null;
     this.keysNotes.clear(); this.synNotes.clear();
+    this.keysGeneration.clear();
   }
 
   alloc(pool) {
@@ -1822,7 +1928,16 @@ class BandProcessor extends BaseProcessor {
 
   /** Start a note on a recorded instrument: the layer that answers this velocity, alternating between equals. */
   playInst(inst, midi, vel, opts) {
-    let list = inst.byKey[midi < 0 ? 0 : midi > 127 ? 127 : midi | 0];
+    let keyIdx = midi < 0 ? 0 : midi > 127 ? 127 : midi | 0;
+    if (opts && opts.rr && inst.strings) {
+      if (!this._rrMap) this._rrMap = new Map();
+      const rk = (inst.id || 'g') + ':' + keyIdx;
+      const step = (this._rrMap.get(rk) || 0) % 3;
+      this._rrMap.set(rk, step + 1);
+      const shift = step === 1 ? -1 : step === 2 ? 1 : 0;
+      if (shift && inst.byKey[keyIdx + shift] && inst.byKey[keyIdx + shift].length) keyIdx += shift;
+    }
+    let list = inst.byKey[keyIdx];
     if (!list || !list.length) return null;
     // strings v2: a set recorded several ways (sustained, spiccato, pizzicato, tremolo) plays the way the note names
     if (inst.arts) { const a = (opts && opts.art) || 'sus'; const own = list.filter((c) => (c.art || 'sus') === a); list = own.length ? own : list.filter((c) => (c.art || 'sus') === 'sus'); }
@@ -1886,7 +2001,9 @@ class BandProcessor extends BaseProcessor {
           } else if (ri) {
             const amped = !!AMPS[this.voices.gtr]; // a DI recording: the amp and cabinet do the rest
             const dbl = e.inst === 'gtr2' || this.frame - (this.gtr2At ?? -1e9) < 4 * SR;
-            const v = this.playInst(ri, e.n, e.v * (1 - (e.mute || 0) * 0.25), { s: e.str != null ? e.str : e.s, pan: amped ? 0 : e.inst === 'gtr2' ? 0.72 : dbl ? -0.72 : -0.28, dark: (e.mute || 0) > 0.3, lv: e.lv });
+            // Conv 10 U2: Low-G ukulele bass-register warmth (G3–B3, MIDI 55–59)
+            const lowGWarm = this.voices.gtr === 'uke' && e.n <= 59 ? 1.08 : 1;
+            const v = this.playInst(ri, e.n, clamp(e.v * lowGWarm * (1 - (e.mute || 0) * 0.25), 0.04, 1), { s: e.str != null ? e.str : e.s, pan: amped ? 0 : e.inst === 'gtr2' ? 0.72 : dbl ? -0.72 : -0.28, dark: (e.mute || 0) > 0.3, lv: e.lv });
             if (v) { v.target = e.inst; v.mono = amped; if (e.mute) v.release((amped ? 35 : 50) + (1 - e.mute) * 220); slots[e.s] = v; }
           } else if (zone) {
             const v = this.alloc(this.sampleVoices);
@@ -1894,24 +2011,41 @@ class BandProcessor extends BaseProcessor {
             v.pan = e.inst === 'gtr' ? -0.3 : 0.3;
             v.target = e.inst;
             // electric DI samples go through the amp; recorded acoustics skip the body model
-            v.mono = !(this.voices.gtr === 'acoustic' || this.voices.gtr === 'nylon' || this.voices.gtr === 'uke');
+            v.mono = !(this.voices.gtr === 'acoustic' || this.voices.gtr === 'nylon' || this.voices.gtr === 'uke' || this.voices.gtr === 'baritone');
             if (e.mute) v.release(40 + (1 - e.mute) * 200);
             slots[e.s] = v;
           } else {
             const v = this.alloc(this.strings);
             const voice = this.voices.gtr;
-            const prof = voice === 'acoustic' ? STRING_PROFILES.acoustic : voice === 'nylon' || voice === 'uke' ? STRING_PROFILES.nylon : STRING_PROFILES.electric;
-            v.start(e.n, e.v, e.mute || 0, prof, rng);
+            const prof = STRING_PROFILES[voice] || STRING_PROFILES.electric;
+            const lowGWarm = voice === 'uke' && e.n <= 59 ? 1.08 : 1;
+            v.start(e.n, clamp(e.v * lowGWarm, 0.04, 1), e.mute || 0, prof, rng);
             v.target = e.inst;
             slots[e.s] = v;
           }
+        } else if (e.k === 'chunk') {
+          // Conv 10 U2: percussive palm-muted dead-note chunk — damps ringing strings as the hand lands
+          for (let s = 0; s < slots.length; s++) {
+            const old = slots[s];
+            if (old && old.active) { if (old instanceof StringVoice) old.damp(true); else old.release(18); }
+            slots[s] = null;
+          }
+          const ch = this.alloc(this.chunks);
+          const recLoaded = !!this.insts[GTR_REC[this.voices.gtr]];
+          ch.start(e.v || 0.72, {
+            baritone: this.voices.gtr === 'baritone',
+            midi: e.n || (this.voices.gtr === 'baritone' ? 59 : 64),
+            pan: e.inst === 'gtr2' ? 0.55 : -0.22,
+            rec: recLoaded,
+            target: e.inst,
+          }, rng);
         } else if (e.k === 'bend') { const v = slots[e.s]; if (v && v.active && v.bend) v.bend(e.semi || 0, e.glide || 20); } else if (e.k === 'squeak') {
           if (!this.voices.gtrSample && !this.insts[GTR_REC[this.voices.gtr]]) { const q = this.squeaks.find((x) => !x.active); if (q) { q.start(e.v || 0.5, rng); q.target = e.inst; } }
         } else if (e.k === 'damp') {
           const list = e.s < 0 ? slots.map((_, i) => i) : [e.s];
           for (const s of list) {
             const v = slots[s];
-            if (v && v.active) { if (v instanceof StringVoice) v.damp(e.fast); else v.release(e.fast ? 30 : 110); }
+            if (v && v.active) { if (v instanceof StringVoice) v.damp(e.fast); else v.release(e.relMs != null ? e.relMs : (e.fast ? 30 : 110)); }
             slots[s] = null;
           }
         }
@@ -1969,6 +2103,7 @@ class BandProcessor extends BaseProcessor {
         // a short bow (spiccato, pizzicato) is its own note: the same pitch held in the chord underneath keeps sounding
         const nk = e.art === 'spic' || e.art === 'pizz' ? e.art + e.n : e.n;
         if (e.k === 'on') {
+          this.keysGeneration.set(nk, e.gen);
           const old = this.keysNotes.get(nk);
           if (old && old.active && old !== SY_NOTE) old.release(e.art ? 250 : 30); // a bow change overlaps; a key re-strike does not
           const zone = this.voices.keysSample ? this.pickZone('keys', e.n, e.v) : null;
@@ -1982,6 +2117,7 @@ class BandProcessor extends BaseProcessor {
           this.keysNotes.set(nk, v);
         } else if (e.k === 'off') {
           const v = this.keysNotes.get(nk);
+          if (this.keysGeneration.get(nk) !== (e.owner ?? e.gen)) break;
           if (v === SY_NOTE) {
             // an off arriving just after a re-strike of the same note belongs to the old note
             if (this.frame - this.syKeysAt[e.n] < 0.05 * SR) break;
@@ -1996,7 +2132,7 @@ class BandProcessor extends BaseProcessor {
         break;
       }
       case 'drums': {
-        if (e.p === 'K') this.duck();
+        if (e.p === 'K') { this.duck(); this.kickDuck = Math.min(1, Math.max(this.kickDuck, e.v || 0.8)); }
         const kit = this.kit;
         const rk = this.kits[this.voices.kit];
         if (rk && this.playKitHit(rk, e)) break;
@@ -2070,6 +2206,10 @@ class BandProcessor extends BaseProcessor {
     for (const c of this.clicks) if (c.active) c.render(bus.click, a, b);
     for (const c of this.clickKit) if (c.active) c.render(bus.cL, bus.cR, a, b);
     for (const q of this.squeaks) if (q.active) q.render(q.target === 'gtr2' ? bus.gtr2 : bus.gtr, a, b, rng);
+    for (const c of this.chunks) if (c.active) {
+      if (c.rec) c.render(bus.igL, bus.igR, a, b, rng);
+      else { const gb = c.target === 'gtr2' ? bus.gtr2 : bus.gtr; c.render(gb, gb, a, b, rng); }
+    }
     for (const k of this.kitVoices) if (k.active) k.render(bus.sL, bus.sR, a, b);
     for (const v of this.instVoices) if (v.active) {
       if (v.target === 'keys') v.render(bus.kL, bus.kR, a, b);
@@ -2222,9 +2362,9 @@ class BandProcessor extends BaseProcessor {
       this.symp.process(bus.igL, bus.igR, n, nv);
     }
     if (!this.idle('gi', bus.igL, bus.igR)) {
-      this.acEq.stereo(bus.igL, bus.igR, n);
+      (V.gtr === 'baritone' ? this.bariEq : V.gtr === 'uke' ? this.ukeEq : this.acEq).stereo(bus.igL, bus.igR, n);
       this.tilt.gtrI.stereo(bus.igL, bus.igR, n);
-      addSt(bus.igL, bus.igR, 'gtr', V.gtr === 'nylon' || V.gtr === 'uke' ? VOICE_TRIM.r_nylon : VOICE_TRIM.r_acoustic, SK.gtrI);
+      addSt(bus.igL, bus.igR, 'gtr', V.gtr === 'nylon' || V.gtr === 'uke' || V.gtr === 'baritone' ? VOICE_TRIM.r_nylon : VOICE_TRIM.r_acoustic, SK.gtrI);
     }
 
     // bass: string models + synth bass + samples share one chain
@@ -2244,7 +2384,16 @@ class BandProcessor extends BaseProcessor {
       if (mix.phoneBass) { const h = this.bassHarm.run(x); x += Math.tanh(h * 6) * 0.12; }
       bb[i] = x;
     }
-    if (!bassIdle) this.tilt.bass.mono(bb, n);
+    if (!bassIdle) {
+      if (this.kickDuck > 0.001 && mix.autoUnmask !== false) {
+        const kdRel = this.kickDuckRel;
+        for (let i = 0; i < n; i++) {
+          this.kickDuck *= kdRel;
+          bb[i] *= (1 - 0.22 * this.kickDuck);
+        }
+      }
+      this.tilt.bass.mono(bb, n);
+    }
     if (!bassIdle) add(bb, 'bass', V.bassSample ? VOICE_TRIM.sampleBass : (V.bass === 'finger' || V.bass === 'pick' || V.bass === 'upright') && this.insts.bass ? VOICE_TRIM.r_bass + (V.bass === 'pick' && this.insts.pick ? VOICE_TRIM.pick_studio : 0) : VOICE_TRIM[V.bass] || 0, 0);
     // a synth bass: its own effects, then straight to the mix (the bass guitar's chain would dull it); phone bass
     // adds the same harmonics
@@ -2302,6 +2451,37 @@ class BandProcessor extends BaseProcessor {
       addSt(sb.sL, sb.sR, 'synth', VOICE_TRIM.sy_synth);
     } else if (this.syRec) { this.tilt.synth.stereo(sb.sL, sb.sR, n); addSt(sb.sL, sb.sR, 'synth', VOICE_TRIM[REC_TRIM[V.synth]] || 0); }
     this.syRec = false;
+
+    // Step 1: 2-band dynamic soloist unmasking pocket (bit-transparent bypass when idle)
+    const _sCoeff = this.soloTarget > this.soloEnv ? this.soloAtt : this.soloRel;
+    this.soloEnv = _sCoeff * this.soloEnv + (1 - _sCoeff) * this.soloTarget;
+    this.soloTarget *= 0.94;
+    if (this.soloEnv > 0.01) {
+      const cutLo = -2.6 * this.soloEnv, cutHi = -3.2 * this.soloEnv;
+      if (Math.abs(cutHi - this.soloLastDb) > 0.08) {
+        this.soloLastDb = cutHi;
+        this.soloPocketL[0].set('peak', 320, 1.2, cutLo); this.soloPocketL[1].set('peak', 2200, 1.4, cutHi);
+        this.soloPocketR[0].set('peak', 320, 1.2, cutLo); this.soloPocketR[1].set('peak', 2200, 1.4, cutHi);
+      }
+      for (let i = 0; i < n; i++) {
+        this.mL[i] = this.soloPocketL[1].run(this.soloPocketL[0].run(this.mL[i]));
+        this.mR[i] = this.soloPocketR[1].run(this.soloPocketR[0].run(this.mR[i]));
+      }
+    }
+    // Step 1: Studio Bleed Matrix (subtle 2 ms delayed HPF acoustic drum/amp cross-bleed into shared room)
+    if (this.bleedAmt > 0.001) {
+      const ba = this.bleedAmt * 0.45, bLen = this.bleedLen;
+      let bi = this.bleedIdx;
+      for (let i = 0; i < n; i++) {
+        const dL = this.bleedL[bi], dR = this.bleedR[bi];
+        this.bleedL[bi] = this.bleedHpL.run(bus.drL[i] * 0.7 + bus.gtr[i] * 0.35);
+        this.bleedR[bi] = this.bleedHpR.run(bus.drR[i] * 0.7 + bus.gtr2[i] * 0.35);
+        this.revL[i] += (dL * 0.75 + dR * 0.25) * ba;
+        this.revR[i] += (dR * 0.75 + dL * 0.25) * ba;
+        bi = (bi + 1) % bLen;
+      }
+      this.bleedIdx = bi;
+    }
 
     // room
     this.wL.fill(0, 0, n); this.wR.fill(0, 0, n);
@@ -2369,3 +2549,5 @@ window.__ENGINE_SRC = (() => {
     b = f.lastIndexOf("return globalThis.__BandProcessor");
   return f.slice(a, b);
 })();
+
+window.IntervalRoomDSP = { forRate: (sr) => { window.__makeBandProcessor(sr); return globalThis.__RoomDSP; } };

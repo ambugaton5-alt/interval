@@ -89,7 +89,7 @@ for (const style of styles) {
         const bar = mods.arranger.songBars(song, { only: 0 }).bars[i];
         if (B.moment && B.moment.kind !== 'alone' && !B.fill) {
           const M = A.momentBar(B.moment, style);
-          if (M && M.d.K && !B.crash && !(B.mute && B.mute.drums)) { const want = [...M.d.K].map((c, k) => (c === '.' ? -1 : k)).filter((k) => k >= 0);
+          if (M && M.d.K && song.band.drums.on && !B.crash && !(B.mute && B.mute.drums)) { const want = [...M.d.K].map((c, k) => (c === '.' ? -1 : k)).filter((k) => k >= 0);
             const got = inBar(i, (e) => e.inst === 'drums' && e.p === 'K').map((e) => Math.round((e.t - i * bs) / step));
             if (want.some((k) => !got.some((x) => Math.abs(x - k) <= 1))) music.kick.push([style, B.moment, want, got]); }
           if (M && M.g === 'K' && song.band.gtr.on && !(B.mute && B.mute.gtr)) { const kicks = inBar(i, (e) => e.inst === 'drums' && e.p === 'K').map((e) => e.t);

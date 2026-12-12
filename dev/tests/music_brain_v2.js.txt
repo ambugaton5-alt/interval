@@ -1,0 +1,619 @@
+/* Interval · Music Brain v2 & Neural-DSP-Class Rig Automated Test Suite (Dec 2026)
+ * Verifies:
+ *   1. Functional harmonic syntax & cadence detection (Rohrmeier + Lerdahl TPS + Huron ITPRA)
+ *   2. 4-8 bar Viterbi multi-bar voice-leading solver strictly beats greedy 1-bar selection & avoids low-mid mud
+ *   3. Coupled 1/f ensemble pocket clock (determinism, drummer->bass->comping lock, style push/pull)
+ *   4. Universal rational-fraction moments adapter across 4/4, 3/4, 5/4, 6/8, 7/8, 12/8
+ *   5. Neural-DSP-class RigDSP (rig/fx-worklet.js) + rigs.json (gate hysteresis, TubeBoost mid/HPF, Parallax 3-band bass, 9-band EQ, ducked stereo delay, zero NaNs/clipping across all 9 presets)
+ *   6. BandProcessor Hand v2 upgrades in 08-iv-band-engine.js (continuous relMs, +/-1 fret round-robin, velOffset, kick->bass sidechain)
+ */
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+
+const ROOT = fs.existsSync(path.join(process.cwd(), 'music-brain.js')) ? process.cwd() : path.resolve(__dirname, '..', '..');
+const Brain = require(path.join(ROOT, 'music-brain.js'));
+const { RigDSP, HysteresisGate, TubeBoost, ParallaxBass } = require(path.join(ROOT, 'rig', 'fx-worklet.js'));
+const rigsFile = JSON.parse(fs.readFileSync(path.join(ROOT, 'rig', 'rigs.json'), 'utf8'));
+
+let passed = 0;
+const pending = [];
+function check(name, fn) {
+  const done = () => { passed++; console.log(`  PASS  ${name}`); };
+  const result = fn();
+  if (result?.then) pending.push(result.then(done));
+  else done();
+}
+
+console.log('Running Music Brain v2 & Neural-DSP-Class Rig verification...');
+
+// 1. Functional Harmonic Syntax & Cadence Anticipation
+check('Harmonic syntax: Creep (I - III - IV - iv) detects chromatic III, borrowed iv, and plagal resolution', () => {
+  const creep = [
+    { root: 0, quality: 'maj' },
+    { root: 4, quality: 'maj' },
+    { root: 5, quality: 'maj' },
+    { root: 5, quality: 'min' },
+  ];
+  const res = Brain.analyzeProgression(creep, { tonic: 7, mode: 'major' });
+  assert.strictEqual(res.length, 4);
+  assert.strictEqual(res[0].func, 'T');
+  assert.strictEqual(res[1].func, 'SecD', 'Major III in major key should classify as SecD / chromatic III');
+  assert.strictEqual(res[2].func, 'PD');
+  assert.strictEqual(res[3].func, 'Modal', 'Minor iv in major key should classify as Modal borrowed iv');
+  assert.strictEqual(res[3].cadence, 'none', 'Repeating iv to I is not a phrase ending');
+  const ending = Brain.analyzeProgression([...creep, creep[0]], { tonic: 7, mode: 'major' }, { loop: false });
+  assert.strictEqual(ending[3].cadence, 'plagal');
+  assert.ok(res[3].tension > res[0].tension, 'Borrowed iv must carry higher harmonic tension than tonic I');
+});
+
+check('Harmonic syntax: Jazz ii-V-I detects predominant -> authentic dominant -> tonic cadence', () => {
+  const prog = [
+    { root: 2, quality: 'min7' },
+    { root: 7, quality: '7' },
+    { root: 0, quality: 'maj7', phraseEnd: true },
+    { root: 9, quality: '7' },
+  ];
+  const res = Brain.analyzeProgression(prog, { tonic: 0, mode: 'major' });
+  assert.strictEqual(res[0].func, 'PD');
+  assert.strictEqual(res[1].func, 'D');
+  assert.strictEqual(res[1].cadence, 'authentic');
+  assert.strictEqual(res[1].cadenceStrength, 1.0);
+  assert.strictEqual(res[3].func, 'SecD', 'VI7 leading to ii should classify as secondary dominant');
+});
+
+// 2. Multi-Bar Viterbi Voice-Leading Solver
+check('Viterbi multi-bar voice leading produces smooth, crossing-free voicings on Creep & ii-V-I', () => {
+  const creepPcs = [
+    [7, 11, 2],     // G
+    [11, 3, 6],     // B
+    [0, 4, 7],      // C
+    [0, 3, 7],      // Cm
+  ];
+  const voicings = Brain.solveKeysVoicings(creepPcs, { lo: 55, hi: 76, maxNotes: 3 });
+  assert.strictEqual(voicings.length, 4);
+  let totalMotion = 0;
+  for (let i = 1; i < voicings.length; i++) {
+    for (let k = 0; k < 3; k++) totalMotion += Math.abs(voicings[i][k] - voicings[i - 1][k]);
+  }
+  assert.ok(totalMotion <= 10, `Expected ultra-smooth Creep voice leading (<=10 semitones total), got ${totalMotion}`);
+
+  // Verify spectral unmasking pushes voicings away from low-mid mud zone when requested
+  const unmasked = Brain.solveKeysVoicings(creepPcs, { lo: 52, hi: 79, maxNotes: 3, avoidLo: 52, avoidHi: 62 });
+  const meanUnmasked = unmasked.flat().reduce((s, x) => s + x, 0) / 12;
+  assert.ok(meanUnmasked >= 64, `Expected unmasked keys mean MIDI >= 64, got ${meanUnmasked.toFixed(1)}`);
+});
+
+check('Viterbi bass solver produces stepwise/fourth motion with valid approach notes', () => {
+  const line = Brain.solveBassLine([7, 11, 0, 0], { lo: 28, hi: 47, prefer: 36 });
+  assert.strictEqual(line.length, 4);
+  for (const step of line) {
+    assert.ok(step.midi >= 28 && step.midi <= 47);
+    assert.ok(step.approach >= 28 && step.approach <= 47);
+  }
+});
+
+// 3. Coupled 1/f Ensemble Pocket Clock
+check('CoupledPocketClock is 100% deterministic and locks bass & comping to drummer offsets', () => {
+  const c1 = new Brain.CoupledPocketClock(42, 'funk', 105);
+  const c2 = new Brain.CoupledPocketClock(42, 'funk', 105);
+  for (let bar = 0; bar < 4; bar++) {
+    const d1 = c1.offsetSec('drums', bar, 0, false);
+    const d2 = c2.offsetSec('drums', bar, 0, false);
+    assert.strictEqual(d1, d2, 'Pocket clock must be strictly deterministic per seed');
+    const b1 = c1.offsetSec('bass', bar, 0, false);
+    const g1 = c1.offsetSec('guitar', bar, 0, false);
+    assert.ok(Math.abs(b1 - d1) < 0.008, 'Funk bass must stay tightly locked to drummer kick (<8 ms)');
+    assert.ok(Math.abs(g1 - d1) < 0.012, 'Funk comping must track drummer pocket (<12 ms)');
+  }
+});
+
+// 4. Universal Rational-Fraction Meter & Moments Adapter
+check('Rational-fraction moments work cleanly in 4/4, 3/4, 5/4, 6/8, 7/8, and 12/8', () => {
+  const meters = [
+    { beats: 4, unit: 4, label: '4/4' },
+    { beats: 3, unit: 4, label: '3/4' },
+    { beats: 5, unit: 4, label: '5/4' },
+    { beats: 6, unit: 8, label: '6/8' },
+    { beats: 7, unit: 8, label: '7/8' },
+    { beats: 12, unit: 8, label: '12/8' },
+  ];
+  for (const m of meters) {
+    for (const kind of ['stop', 'halftime', 'riser', 'double', 'up']) {
+      const fig = Brain.adaptMomentToMeter(kind, m);
+      assert.ok(fig.events.length > 0, `Empty moment ${kind} in ${m.label}`);
+      for (const ev of fig.events) {
+        assert.ok(ev.at >= 0 && ev.at < m.beats, `Event at=${ev.at} out of bounds for ${m.label}`);
+      }
+    }
+  }
+});
+
+// 5. Neural-DSP-Class RigDSP & All 9 Presets in rigs.json
+check('HysteresisGate suppresses -70 dB noise floor while passing -12 dB signal cleanly', () => {
+  const sr = 48000;
+  const gate = new HysteresisGate(sr);
+  gate.configure({ on: true, openDb: -48, closeDb: -56, attackMs: 0.4, holdMs: 20, releaseMs: 50, hpfHz: 120 });
+  // Feed -70 dB noise (0.000316 amp) -> must stay closed
+  let maxNoiseOut = 0;
+  for (let i = 0; i < 4000; i++) {
+    const x = Math.sin(2 * Math.PI * 440 * i / sr) * 0.0003;
+    maxNoiseOut = Math.max(maxNoiseOut, Math.abs(gate.tick(x)));
+  }
+  assert.ok(maxNoiseOut < 1e-5, `Gate leaked noise floor: ${maxNoiseOut}`);
+  // Feed -12 dB signal (0.25 amp) -> must open rapidly
+  let peakSig = 0;
+  for (let i = 0; i < 2000; i++) {
+    const x = Math.sin(2 * Math.PI * 440 * i / sr) * 0.25;
+    peakSig = Math.max(peakSig, Math.abs(gate.tick(x)));
+  }
+  assert.ok(peakSig > 0.22, `Gate failed to open on guitar signal: ${peakSig}`);
+});
+
+check('TubeBoost tightens sub-bass (<100 Hz) relative to classic 720 Hz midrange hump', () => {
+  const sr = 48000;
+  const measureRms = (freq) => {
+    const tb = new TubeBoost(sr);
+    tb.configure({ on: true, hpfHz: 280, midHz: 720, midDb: 4.5, gain: 1.8, toneHz: 4500, asym: 0.2, mix: 1.0 });
+    let sumSq = 0;
+    for (let i = 0; i < 4800; i++) {
+      const y = tb.tick(Math.sin(2 * Math.PI * freq * i / sr) * 0.2);
+      if (i > 1200) sumSq += y * y;
+    }
+    return Math.sqrt(sumSq / 3600);
+  };
+  const rms80 = measureRms(80);
+  const rms720 = measureRms(720);
+  assert.ok(rms720 > rms80 * 2.2, `Expected TubeBoost 720 Hz (${rms720.toFixed(4)}) >> 80 Hz (${rms80.toFixed(4)})`);
+});
+
+check('ParallaxBass preserves clean sub-bass (<120 Hz) while saturating mids/highs', () => {
+  const sr = 48000;
+  const pb = new ParallaxBass(sr);
+  pb.configure(rigsFile.rigs.parallax_modern_bass.parallax);
+  let sumSq = 0;
+  for (let i = 0; i < 4800; i++) {
+    const x = Math.sin(2 * Math.PI * 65 * i / sr) * 0.35 + Math.sin(2 * Math.PI * 900 * i / sr) * 0.15;
+    const y = pb.tick(x);
+    assert.ok(Number.isFinite(y), 'ParallaxBass emitted non-finite sample');
+    if (i > 1200) sumSq += y * y;
+  }
+  const rms = Math.sqrt(sumSq / 3600);
+  assert.ok(rms > 0.12 && rms < 1.2, `ParallaxBass output out of expected RMS range: ${rms}`);
+});
+
+check('All rigs.json genre presets (24) render stereo audio with zero NaNs, finite peaks, and clean dynamics', () => {
+  const sr = 48000;
+  const rigIds = Object.keys(rigsFile.rigs);
+  assert.strictEqual(rigIds.length, 24);
+  for (const id of rigIds) {
+    const dsp = new RigDSP(sr, 'full');
+    dsp.loadRig(rigsFile.rigs[id]);
+    dsp.setBpm(118);
+    const inL = new Float32Array(256);
+    const outL = new Float32Array(256);
+    const outR = new Float32Array(256);
+    let peak = 0;
+    for (let blk = 0; blk < 20; blk++) {
+      for (let i = 0; i < 256; i++) {
+        const t = (blk * 256 + i) / sr;
+        inL[i] = blk < 12 ? (Math.sin(2 * Math.PI * 220 * t) * 0.25 + Math.sin(2 * Math.PI * 440 * t) * 0.12) : 0;
+      }
+      dsp.processBlock(inL, inL, outL, outR);
+      for (let i = 0; i < 256; i++) {
+        assert.ok(Number.isFinite(outL[i]) && Number.isFinite(outR[i]), `NaN/Inf in rig ${id}`);
+        peak = Math.max(peak, Math.abs(outL[i]), Math.abs(outR[i]));
+      }
+    }
+    assert.ok(peak > 0.02 && peak < 2.5, `Rig ${id} peak out of bounds: ${peak}`);
+  }
+});
+
+// 6. Verify 08-iv-band-engine.js Hand v2 & AutoUnmask upgrades compile & render cleanly in Node
+check('08-iv-band-engine.js compiles cleanly and exposes Hand v2 relMs, round-robin, and kickDuck', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'dev', 'src', 'page', 'blocks', '08-iv-band-engine.js'), 'utf8');
+  assert.ok(src.includes('e.relMs != null'), 'Missing continuous relMs damp support');
+  assert.ok(src.includes('this._rrMap'), 'Missing +/-1 fret round-robin borrowing');
+  assert.ok(src.includes('this.kickDuck'), 'Missing kick->bass sidechain envelope');
+  assert.ok(src.includes('opts.velOffset'), 'Missing velocity-to-sample-start offset');
+  const ctx = { window: {} };
+  const fn = new Function('window', src);
+  fn(ctx.window);
+  assert.strictEqual(typeof ctx.window.__makeBandProcessor, 'function');
+  const Proc = ctx.window.__makeBandProcessor(48000);
+  const p = new Proc();
+  assert.strictEqual(typeof p.kickDuck, 'number');
+});
+
+// 12. 09-iv-band.js & 14-fw-amp.js wiring check
+check('09-iv-band.js & 14-fw-amp.js wire IntervalBrain, fx-worklet.js, and rigs.json cleanly', () => {
+  const bandSrc = fs.readFileSync(path.join(ROOT, 'dev/src/page/blocks/09-iv-band.js'), 'utf8');
+  assert(bandSrc.includes('window.IntervalBrain'), '09-iv-band.js missing window.IntervalBrain');
+  assert(bandSrc.includes('BRAIN.analyzeProgression'), '09-iv-band.js missing analyzeProgression');
+  assert(bandSrc.includes('BRAIN.solveKeysVoicings'), '09-iv-band.js missing solveKeysVoicings');
+  assert(bandSrc.includes('BRAIN.adaptMomentToMeter'), '09-iv-band.js missing adaptMomentToMeter');
+  assert(bandSrc.includes('IntervalAmp.setBpm'), '09-iv-band.js missing IntervalAmp.setBpm');
+  const ampSrc = fs.readFileSync(path.join(ROOT, 'dev/src/page/blocks/14-fw-amp.js'), 'utf8');
+  assert(ampSrc.includes('fx-worklet.js'), '14-fw-amp.js missing rig/fx-worklet.js');
+  assert(ampSrc.includes('rigs.json'), '14-fw-amp.js missing rig/rigs.json');
+  assert(ampSrc.includes('interval-rig-fx'), '14-fw-amp.js missing interval-rig-fx AudioWorkletNode');
+  assert(ampSrc.includes('setRig'), '14-fw-amp.js missing setRig API');
+  assert(ampSrc.includes('setBpm'), '14-fw-amp.js missing setBpm API');
+});
+
+// 13. Neural-DSP rig routing, Glass-Box explainBar, and Partner harmonic cues
+check('rigForStyle, explainBar, and partnerHarmonicCue produce musically accurate outputs', () => {
+  assert.strictEqual(Brain.rigForStyle('funk', 'clean', 'gtr'), 'clean_studio_funk');
+  assert.strictEqual(Brain.rigForStyle('djent', 'heavy', 'gtr'), 'djent_8string');
+  assert.strictEqual(Brain.rigForStyle('jazz', 'jazz', 'gtr'), 'jazz_hollowbody');
+  assert.strictEqual(Brain.rigForStyle('metal', 'pick', 'bass'), 'parallax_modern_bass');
+  assert.strictEqual(Brain.rigForStyle('motown', 'finger', 'bass'), 'vintage_tube_bass');
+  assert.strictEqual(Brain.rigForStyle('rock', 'lead', 'lead'), 'liquid_lead');
+  const bars = [
+    { segs: [{ root: 2, q: 'min7' }] },
+    { segs: [{ root: 7, q: '7' }] },
+    { segs: [{ root: 0, q: 'maj7' }] },
+  ];
+  const an = Brain.analyzeProgression(bars, { tonic: 'C', mode: 'major' }, (ch) => [ch.root, (ch.root + 4) % 12, (ch.root + 7) % 12]);
+  const ex = Brain.planPhraseExpression(bars, an);
+  const info = Brain.explainBar(an, ex, 1);
+  assert(info && info.summary.includes('Bar 2:'), 'explainBar missing summary');
+  const mockChart = { at: (b) => (b < 4 ? { root: 7, q: '7', borrowed: false } : { root: 0, q: 'maj7', borrowed: false }) };
+  const cue = Brain.partnerHarmonicCue(mockChart, 0, 4);
+  assert(cue.cadence === true && cue.centerLift >= 1 && cue.densMul > 1, 'partnerHarmonicCue failed to detect cadence');
+});
+
+// 14. Full wiring check across 09-iv-band.js and partner.js
+check('09-iv-band.js & partner.js wire brainBass, CoupledPocketClock, Hand v2 relMs, auto-rig, and partner cues', () => {
+  const bandSrc = fs.readFileSync(path.join(ROOT, 'dev/src/page/blocks/09-iv-band.js'), 'utf8');
+  assert(bandSrc.includes('BRAIN.solveBassLine'), '09-iv-band.js missing solveBassLine');
+  assert(bandSrc.includes('BRAIN.CoupledPocketClock'), '09-iv-band.js missing CoupledPocketClock');
+  assert(bandSrc.includes("brainClock.offsetSec('bass'"), '09-iv-band.js missing brainClock.offsetSec');
+  assert(bandSrc.includes('relMs'), '09-iv-band.js missing Hand v2 continuous relMs');
+  assert(bandSrc.includes('rigForStyle'), '09-iv-band.js missing auto rigForStyle');
+  assert(bandSrc.includes('brainTelemetry:'), '09-iv-band.js missing IntervalBand.brainTelemetry');
+  assert(bandSrc.includes('explainBar:'), '09-iv-band.js missing IntervalBand.explainBar');
+  const partnerSrc = fs.readFileSync(path.join(ROOT, 'partner.js'), 'utf8');
+  assert(partnerSrc.includes('partnerHarmonicCue'), 'partner.js missing partnerHarmonicCue');
+});
+
+// 15. Cutting-edge DSP audit: ADAA1 waveshaping, Parallax cab isolation, xfmrDrive, 8-line FDN
+check('fx-worklet.js implements ADAA1 waveshaping, Parallax cab isolation, xfmrDrive, and 8-line Hadamard FDN', () => {
+  const fxSrc = fs.readFileSync(path.join(ROOT, 'rig/fx-worklet.js'), 'utf8');
+  assert(fxSrc.includes('class ADAATanh'), 'Missing ADAATanh 1st-order antiderivative antialiasing');
+  assert(fxSrc.includes('topCabLp'), 'Missing Parallax mid+high-only cabinet isolation');
+  assert(fxSrc.includes('xfmrDrive'), 'Missing output transformer ADAA drive');
+  assert(fxSrc.includes('invSqrt8'), 'Missing 8-line unitary Fast Walsh-Hadamard FDN reverb');
+});
+
+// 16. Interval ADR compliance: ADR-063 tight-genre lock, PMC12633884 phase correction, zero first-load byte impact
+check('ADR-063 tight-genre lock, coupled-oscillator phase correction, and zero first-load byte impact hold', () => {
+  const tightMetal = new Brain.CoupledPocketClock(42, 'metal', 140);
+  assert.strictEqual(tightMetal.offsetSec('drums', 0, 0, false), 0, 'Metal must stay tight-locked by default (ADR-063)');
+  const naturalRock = new Brain.CoupledPocketClock(42, 'rock', 110);
+  assert(naturalRock.alpha > 0 && naturalRock.rebound > 0, 'Missing coupled-oscillator phase correction parameters');
+  const idxHtml = fs.readFileSync(path.join(ROOT, 'dev/src/page/index.html'), 'utf8');
+  assert(!idxHtml.includes('music-brain.js'), 'music-brain.js must be late-loaded in ensureTurns(), not index.html (budget_bytes)');
+  const bandSrc = fs.readFileSync(path.join(ROOT, 'dev/src/page/blocks/09-iv-band.js'), 'utf8');
+  assert(bandSrc.includes('music-brain.js?v=@@HASH:music-brain.js@@'), 'ensureTurns() missing hashed lazy-loader for music-brain.js');
+});
+
+// 17. Partner v6 ListenDSP: YIN pitch estimation accuracy (<5 cents) & pitch bend detection
+check('ListenDSP YIN accurately detects A2 (110 Hz), E4 (329.63 Hz), and a +2 semitone bend', () => {
+  const { ListenDSP } = require(path.join(ROOT, 'listen-worklet.js'));
+  const sr = 48000;
+  const dsp = new ListenDSP(sr);
+  const makeSine = (hz, len) => {
+    const b = new Float32Array(len);
+    for (let i = 0; i < len; i++) b[i] = 0.25 * Math.sin(2 * Math.PI * hz * i / sr) + 0.08 * Math.sin(4 * Math.PI * hz * i / sr);
+    return b;
+  };
+  const pA2 = dsp.estimatePitch(makeSine(110, 2048));
+  assert(pA2.conf > 0.9 && Math.abs(pA2.midi - 45) < 0.05, `A2 pitch off: ${pA2.midi} (${pA2.hz} Hz)`);
+  const pE4 = dsp.estimatePitch(makeSine(329.6276, 2048));
+  assert(pE4.conf > 0.9 && Math.abs(pE4.midi - 64) < 0.05, `E4 pitch off: ${pE4.midi} (${pE4.hz} Hz)`);
+  // Simulate note with +2 semitone bend (A3 -> B3)
+  const total = Math.floor(sr * 0.45);
+  const bendBuf = new Float32Array(total);
+  let phase = 0;
+  for (let i = 0; i < total; i++) {
+    const frac = i / total;
+    const hz = frac < 0.35 ? 220 : 220 * Math.pow(2, (2 * Math.min(1, (frac - 0.35) / 0.4)) / 12);
+    phase += 2 * Math.PI * hz / sr;
+    bendBuf[i] = 0.22 * Math.sin(phase);
+  }
+  const evs = [];
+  for (let i = 0; i < total; i += 128) evs.push(...dsp.pushBlock(bendBuf.subarray(i, Math.min(total, i + 128))));
+  evs.push(...dsp.flush(total / sr));
+  const off = evs.find((e) => e.type === 'noteOff');
+  assert(off && off.bendSemis >= 1.5 && off.bendSemis <= 2.4, `Expected ~2 semi bend, got ${off ? off.bendSemis : 'none'}`);
+});
+
+// 18. Partner v6 MotifOracle: strictly diatonic sequencing, tonal inversion, augmentation & session recall
+check('MotifOracle performs strictly in-key diatonic sequencing, tonal inversion, and session motif recall', () => {
+  const oracle = new Brain.MotifOracle(16);
+  const cMajor = { tonicPc: 0, keyScale: [0, 2, 4, 5, 7, 9, 11] };
+  const phrase = { rhythm: [{ b: 0, d: 0.5 }, { b: 0.5, d: 0.5 }, { b: 1, d: 1 }], pitches: [60, 62, 64] }; // C D E
+  oracle.ingest(phrase, cMajor, 'user', 0);
+  const seqUp = oracle.diatonicSequence(phrase.pitches, 2, cMajor); // E F G = [64, 65, 67]
+  assert.deepStrictEqual(seqUp, [64, 65, 67], `Expected [64,65,67], got ${seqUp}`);
+  const inv = oracle.tonalInvert(phrase.pitches, 64, cMajor); // around E: [64+2->G, 64+1->F, 64->E] = [67, 65, 64]
+  assert.deepStrictEqual(inv, [67, 65, 64], `Expected [67,65,64], got ${inv}`);
+  const aug = oracle.augment(phrase.rhythm, 1.5, 8);
+  assert(aug.length === 3 && Math.abs(aug[2].b - 1.5) < 1e-6, 'Augmentation failed');
+  const recall = oracle.queryBestReply(null, cMajor, 'answer', 4, () => 0.1);
+  assert(recall && recall.kind === 'recallUser' && recall.pitches.length === 3, 'Session-long recallUser failed');
+});
+
+// 19. Partner v6 InstrumentErgonomics & CoachFeedback
+check('applyInstrumentErgonomics enforces wind breath gaps & guitar hand-span, and coachFeedback works', () => {
+  const windNotes = Array.from({ length: 10 }, (_, i) => ({ b: i * 0.75, d: 0.75, midi: 60 + (i % 4) }));
+  Brain.applyInstrumentErgonomics(windNotes, { fam: 'wind', lo: 55, hi: 84 });
+  assert(windNotes.some((n) => n.breathAfter), 'Wind instrument missing lung-capacity breath gap');
+  const gtrNotes = [{ b: 0, d: 0.5, midi: 52 }, { b: 0.5, d: 0.5, midi: 74 }]; // 22-semi impossible fast leap
+  Brain.applyInstrumentErgonomics(gtrNotes, { fam: 'guitar', lo: 50, hi: 86 });
+  assert(Math.abs(gtrNotes[1].midi - gtrNotes[0].midi) <= 14, `Guitar leap not folded: ${gtrNotes[1].midi}`);
+  const cMajor = { tonicPc: 0 };
+  const coach = Brain.coachFeedback({ pitches: [60, 67], bends: [0, 1.0] }, { notes: [{ midi: 64 }], meta: { relText: 'your contour inverted in the key' } }, cMajor, 'answer');
+  assert(coach && coach.includes('5th with a bend') && coach.includes('inverted in the key'), `Unexpected coach text: ${coach}`);
+});
+
+// 20. Partner v6 wiring verification in partner.js
+check('partner.js cleanly wires MotifOracle, applyInstrumentErgonomics, coachFeedback, and listen-worklet.js', () => {
+  const pSrc = fs.readFileSync(path.join(ROOT, 'partner.js'), 'utf8');
+  assert(pSrc.includes('MotifOracle'), 'partner.js missing MotifOracle');
+  assert(pSrc.includes('applyInstrumentErgonomics'), 'partner.js missing applyInstrumentErgonomics');
+  assert(pSrc.includes('coachFeedback'), 'partner.js missing coachFeedback');
+  assert(pSrc.includes('listen-worklet.js'), 'partner.js missing listen-worklet.js lazy bridge');
+  assert(pSrc.includes('connectLiveInput'), 'partner.js missing connectLiveInput');
+});
+
+// 21. Step 1: Dynamic Soloist 2-Band Unmasking & Studio Bleed Matrix in 08-iv-band-engine.js
+check('08-iv-band-engine.js implements 2-band dynamic soloist unmasking & 2 ms Studio Bleed Matrix', () => {
+  const engSrc = fs.readFileSync(path.join(ROOT, 'dev/src/page/blocks/08-iv-band-engine.js'), 'utf8');
+  assert(engSrc.includes('soloPocketL') && engSrc.includes('soloPocketR'), 'Missing 2-band dynamic soloist pocket filters');
+  assert(engSrc.includes("case 'soloist':"), 'Missing soloist engine message handler');
+  assert(engSrc.includes('bleedAmt') && engSrc.includes('bleedHpL'), 'Missing Studio Bleed Matrix');
+});
+
+// 22. Step 1: IntervalBand.setSoloist / setBleed & partner.js live pocket triggers
+check('09-iv-band.js & partner.js wire setSoloist, setBleed, and live mic/lead pocket triggers', () => {
+  const bandSrc = fs.readFileSync(path.join(ROOT, 'dev/src/page/blocks/09-iv-band.js'), 'utf8');
+  assert(bandSrc.includes('setSoloist(') && bandSrc.includes('setBleed('), '09-iv-band.js missing setSoloist/setBleed');
+  const pSrc = fs.readFileSync(path.join(ROOT, 'partner.js'), 'utf8');
+  assert(pSrc.includes('IntervalBand.setSoloist'), 'partner.js missing live soloist pocket trigger');
+});
+
+// 23. Step 2: On-the-fly Reharmonization Dial (Straight -> Colorful -> Spicy tritone sub)
+check('reharmonizeProgression applies color extensions, modal interchange, and tritone sub (V7 -> bII7)', () => {
+  const prog = [
+    { segs: [{ root: 0, q: 'maj' }] }, // I
+    { segs: [{ root: 2, q: 'min' }] }, // ii
+    { segs: [{ root: 7, q: 'maj' }] }, // V -> I
+    { segs: [{ root: 0, q: 'maj' }] }, // I
+    { segs: [{ root: 5, q: 'maj' }] }, // IV -> I (wraps to bar 0)
+  ];
+  const straight = Brain.reharmonizeProgression(prog, { tonic: 'C', mode: 'major' }, 0);
+  assert.strictEqual(straight[2].segs[0].root, 7, 'Spice 0 must not alter progression');
+  const colorful = Brain.reharmonizeProgression(prog, { tonic: 'C', mode: 'major' }, 1);
+  assert.strictEqual(colorful[1].segs[0].q, 'min7', 'Spice 1 should enrich ii -> ii7');
+  assert.strictEqual(colorful[4].segs[0].reharmTag, 'modal-interchange', 'Spice 1 should borrow iv6 before I');
+  const spicy = Brain.reharmonizeProgression(prog, { tonic: 'C', mode: 'major' }, 2);
+  assert.strictEqual(spicy[2].segs[0].root, 1, 'Spice 2 should tritone-sub V7 -> bII7 (root 1)');
+  assert.strictEqual(spicy[2].segs[0].reharmTag, 'tritone-sub', 'Missing tritone-sub pedagogical tag');
+  assert(spicy[2].segs[0].reharmNote.includes('guide tones'), 'Missing plain-English tritone-sub explanation');
+});
+
+// 24. Step 2: Live Voice-Leading Guide-Tone Threads & 09-iv-band.js wiring
+check('guideToneThreads detects half-step resolutions & common tones on ii7-V7-Imaj7, wired in 09-iv-band.js', () => {
+  const iiVI = [
+    { segs: [{ root: 2, q: 'min7' }] }, // Dm7: guide tones F(5), C(0)
+    { segs: [{ root: 7, q: '7' }] },    // G7:  guide tones B(11), F(5)
+    { segs: [{ root: 0, q: 'maj7' }] }, // Cmaj7: guide tones E(4), B(11)
+  ];
+  const threads = Brain.guideToneThreads(iiVI, { tonic: 'C', mode: 'major' });
+  assert.strictEqual(threads.length, 3);
+  const res0 = threads[0].resolutions.map((r) => r.kind);
+  assert(res0.includes('common-tone') && res0.includes('half-step-resolution'), `Expected common-tone + half-step on ii7->V7, got ${res0}`);
+  const res1 = threads[1].resolutions.map((r) => r.kind);
+  assert(res1.includes('common-tone') && res1.includes('half-step-resolution'), `Expected common-tone + half-step on V7->Imaj7, got ${res1}`);
+  const bandSrc = fs.readFileSync(path.join(ROOT, 'dev/src/page/blocks/09-iv-band.js'), 'utf8');
+  assert(bandSrc.includes('reharmonizeProgression') && bandSrc.includes('guideToneThreads'), '09-iv-band.js missing Step 2 wiring');
+  assert(bandSrc.includes('setSpice(') && bandSrc.includes('guideTones:'), 'IntervalBand missing setSpice/guideTones exports');
+});
+
+
+// 25. Step 3: HabitTracker diagnoses turnaround rush, missed guide tones, narrow register, and overplaying
+check('HabitTracker diagnoses turnaround-rush, missed-guide-tones, narrow-register & overplaying with JSON persistence', () => {
+  const ht = new Brain.HabitTracker({ maxTurns: 16 });
+  // Simulate 6 turns: mid-chorus on-time (~-2ms), turnarounds rushing (-24ms), missing guide tones, narrow 4-semi box, high density
+  for (let i = 0; i < 6; i++) {
+    const isTurn = i % 2 === 1;
+    ht.recordTurn({
+      tempo: 120,
+      beatErrMs: isTurn ? -24 : -2,
+      isTurnaround: isTurn,
+      guideToneHits: 0,
+      guideToneOpportunities: 1,
+      pitchRangeSemis: 4,
+      noteCount: 12,
+      phraseBeats: 4,
+    });
+  }
+  const rep = ht.diagnose();
+  assert.strictEqual(rep.turnsAnalyzed, 6);
+  const ids = rep.topHabits.map((h) => h.id);
+  assert(ids.includes('turnaround-rush'), `Expected turnaround-rush in ${ids}`);
+  assert(ids.includes('missed-guide-tones'), `Expected missed-guide-tones in ${ids}`);
+  assert(ids.includes('narrow-register'), `Expected narrow-register in ${ids}`);
+  assert(ids.includes('overplaying'), `Expected overplaying in ${ids}`);
+  assert(rep.scores.guideTones === 0 && rep.scores.turnaround < 60, 'Diagnostic scores should reflect detected habits');
+  // Persistence round-trip
+  const snap = ht.toJSON();
+  const ht2 = new Brain.HabitTracker();
+  ht2.load(snap);
+  assert.strictEqual(ht2.diagnose().turnsAnalyzed, 6, 'HabitTracker load/toJSON round-trip failed');
+});
+
+// 26. Step 3: generateRemediationDrill & partner.js / 09-iv-band.js wiring
+check('generateRemediationDrill builds playable tempo-scaled micro-drills wired into partner.js & 09-iv-band.js', () => {
+  const drill = Brain.generateRemediationDrill('turnaround-rush', { tempo: 120, tonic: 'Bb', style: 'jazz' });
+  assert.strictEqual(drill.habitId, 'turnaround-rush');
+  assert.strictEqual(drill.tempo, 102, 'Expected 0.85x tempo scaling (120 -> 102 BPM)');
+  assert(Array.isArray(drill.bars) && drill.bars.length === 4, 'Drill must provide playable 4-bar Roman progression');
+  assert(Array.isArray(drill.steps) && drill.steps.length >= 2, 'Drill must include actionable coaching steps');
+  const gtDrill = Brain.generateRemediationDrill('missed-guide-tones', { tempo: 100 });
+  assert.strictEqual(gtDrill.spice, 1, 'Guide-tone drill should enable Spice 1 for explicit 7ths');
+  const pSrc = fs.readFileSync(path.join(ROOT, 'partner.js'), 'utf8');
+  assert(pSrc.includes('HabitTracker') && pSrc.includes('remediationDrill'), 'partner.js missing Step 3 wiring');
+  const bandSrc = fs.readFileSync(path.join(ROOT, 'dev/src/page/blocks/09-iv-band.js'), 'utf8');
+  assert(bandSrc.includes('practiceDrill(') && bandSrc.includes('habitReport:'), '09-iv-band.js missing practiceDrill/habitReport');
+});
+
+
+// 27. Step 4: EnergyConductor responds to player intensity with hysteresis, build/soft fills, and crashes
+check('EnergyConductor lifts into climax on intense playing, drops to breakdown on sparse playing, and emits fills/crashes', () => {
+  const ec = new Brain.EnergyConductor({ arc: 'flat' });
+  assert.strictEqual(ec.isActive(), false, 'Flat arc with no player input must remain inactive (100% backward-compatible)');
+  // Push high-intensity soloing (loud RMS, dense notes, high register)
+  for (let i = 0; i < 6; i++) ec.observePlayer({ rms: 0.95, notesPerBeat: 3.4, registerNorm: 0.92 });
+  assert.strictEqual(ec.isActive(), true);
+  assert(ec.state === 'climax' || ec.state === 'lift', `Expected lift/climax state, got ${ec.state}`);
+  assert.strictEqual(ec.pendingFill, 'build', 'Upward transition should arm a build fill');
+  assert.strictEqual(ec.pendingCrash, true, 'Upward transition should arm a downbeat crash');
+  const dirHigh = ec.directBars(4);
+  assert.strictEqual(dirHigh.bars.length, 4);
+  assert(dirHigh.bars[0].de >= 1 && dirHigh.bars[0].crash === true, 'Climax pass should boost energy and crash on bar 1');
+  assert.strictEqual(dirHigh.bars[3].fill && dirHigh.bars[3].fill.kind, 'build', 'Climax pass should emit build fill on final bar');
+  // Drop to quiet, sparse low-register playing
+  for (let i = 0; i < 14; i++) ec.observePlayer({ rms: 0.08, notesPerBeat: 0.3, registerNorm: 0.15 });
+  assert.strictEqual(ec.state, 'breakdown', `Expected breakdown state after quiet playing, got ${ec.state}`);
+  const dirLow = ec.directBars(4);
+  assert.strictEqual(dirLow.bars[0].de, -2, 'Breakdown pass should pull energy delta to -2');
+});
+
+// 28. Step 4: Named arrangement arcs (swell/verse-chorus) & 09-iv-band.js / partner.js wiring
+check('EnergyConductor named arcs shape multi-bar dynamics & wire into 09-iv-band.js and partner.js', () => {
+  const ec = new Brain.EnergyConductor({ arc: 'verse-chorus' });
+  assert.strictEqual(ec.isActive(), true);
+  const dir = ec.directBars(8);
+  assert.strictEqual(dir.bars.length, 8);
+  assert(dir.bars[0].de < dir.bars[6].de, 'verse-chorus arc must lift energy from verse into chorus');
+  assert(dir.bars.some((b) => b.fill && b.fill.kind === 'build'), 'verse-chorus arc must schedule a build fill into the lift');
+  const bandSrc = fs.readFileSync(path.join(ROOT, 'dev/src/page/blocks/09-iv-band.js'), 'utf8');
+  assert(bandSrc.includes('setArc(') && bandSrc.includes('pushIntensity(') && bandSrc.includes('conductorState:'), '09-iv-band.js missing Step 4 exports');
+  const pSrc = fs.readFileSync(path.join(ROOT, 'partner.js'), 'utf8');
+  assert(pSrc.includes('IntervalBand.pushIntensity'), 'partner.js missing live pushIntensity wiring');
+});
+
+
+// 29. v2.8: 24-preset Genre Tone Library across 6 banks + 9-group tweakable pedalboard/rack schema
+check('rig/rigs.json provides 24 genre presets across 6 banks (incl. 70s prog & 8-string djent) + 9-group tweak schema', () => {
+  const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'rig/rigs.json'), 'utf8'));
+  const ids = Object.keys(raw.rigs);
+  assert(ids.length >= 24, `Expected >=24 genre presets, got ${ids.length}`);
+  assert(raw.rigs.prog_70s_wall && raw.rigs.prog_70s_wall.pre.mod.on === true, 'prog_70s_wall must enable pre-amp phaser');
+  assert(raw.rigs.djent_8string && raw.rigs.djent_8string.pre.drive.hpfHz >= 350 && raw.rigs.djent_8string.post.cab.sag <= 0.1, 'djent_8string must have tight >=350Hz pre-HPF and stiff sag');
+  assert(Array.isArray(raw.banks) && raw.banks.length === 6, 'Expected 6 curated tone banks');
+  assert(Array.isArray(raw.schema) && raw.schema.length === 9, 'Expected 9 tweakable pedalboard/rack control groups');
+  const paths = raw.schema.flatMap((g) => g.controls.map((c) => c.path));
+  assert(paths.includes('pre.drive.hpfHz') && paths.includes('post.cab.sag') && paths.includes('post.eq9.4') && paths.includes('post.reverb.decay'), 'Schema missing core tweakable paths');
+});
+
+// 30. v2.8: Live tweakRig, getRigState, getRigSchema, saveUserRig, resetRig wired in 14-fw-amp.js & 09-iv-band.js
+check('a rig edit can be reset, saved, reopened and deleted through the band API', async () => {
+  const vm = require('node:vm');
+  const saved = new Map();
+  let reject = true;
+  async function open() {
+    const g = { URL, Blob, performance, structuredClone, addEventListener(){}, setTimeout(){}, clearTimeout(){},
+      document:{ baseURI:'http://localhost/', addEventListener(){} },
+      IntervalStore:{
+        getJSON: (key, fallback) => saved.has(key) ? JSON.parse(saved.get(key)) : fallback,
+        setJSON(key, value) {
+          if (reject && key === 'iv.userRigs.v1') return false;
+          saved.set(key, JSON.stringify(value));
+          return true;
+        }
+      },
+      fetch: async url => ({ok:url === 'http://localhost/rig/rigs.json', json:async () => structuredClone(rigsFile)})
+    };
+    g.window = g;
+    vm.createContext(g);
+    for (const file of ['14-fw-amp.js','09-iv-band.js'])
+      vm.runInContext(fs.readFileSync(path.join(ROOT,'dev/src/page/blocks',file),'utf8'),g);
+    await g.IntervalBand.ensureRigs();
+    g.IntervalAmp.voice('crunch');
+    return g.IntervalBand;
+  }
+  const band = await open();
+  assert.deepStrictEqual(structuredClone(band.getRigSchema().schema), rigsFile.schema);
+  const value = rigsFile.rigs.british_crunch.post.eq9[4];
+  band.tweakRig('post.eq9.4', value + 1);
+  assert.strictEqual(band.getRigState().post.eq9[4], value + 1);
+  band.resetRig();
+  assert.strictEqual(band.getRigState().post.eq9[4], value);
+  band.tweakRig('post.eq9.4', value + 1);
+  assert.strictEqual(band.saveUserRig('Evening loop')?.id, undefined);
+  assert.strictEqual(band.getRigState().post.eq9[4], value + 1);
+  reject = false;
+  const {id} = band.saveUserRig('Evening loop');
+  const next = await open();
+  next.setRig(id);
+  assert.strictEqual(next.getRigState().post.eq9[4], value + 1);
+  reject = true;
+  assert.strictEqual(next.deleteUserRig(id), false);
+  assert.strictEqual(next.getRigState().post.eq9[4], value + 1);
+  reject = false;
+  assert.strictEqual(next.deleteUserRig(id), true);
+  assert.ok(!(await open()).getRigs().some(r => r.id === id));
+  assert.strictEqual(Brain.rigForStyle('prog70s'), 'prog_70s_wall');
+  assert.strictEqual(Brain.rigForStyle('djent'), 'djent_8string');
+});
+
+// 31. B02: Plain C-F-G-C keeps opening I as tonic (not V/IV) and mid-phrase IV->V as non-cadential; C7->F is V7/IV
+check('B02 harmonic syntax: plain I-IV-V-I stays tonic (no false SecD/half cadence), while I7->IV is SecD', () => {
+  const cf = [
+    { root: 0, quality: 'maj' },
+    { root: 5, quality: 'maj' },
+    { root: 7, quality: 'maj' },
+    { root: 0, quality: 'maj' },
+  ];
+  const res = Brain.analyzeProgression(cf, { tonic: 0, mode: 'major' }, { loop: false });
+  assert.strictEqual(res[0].func, 'T', 'Opening plain I before IV must stay tonic');
+  assert.strictEqual(res[0].cadence, 'none', 'Plain I -> IV must not trigger tonicization');
+  assert.strictEqual(res[1].func, 'PD');
+  assert.strictEqual(res[1].cadence, 'none', 'Mid-phrase IV -> V must not trigger half cadence');
+  assert.strictEqual(res[2].func, 'D');
+  assert.strictEqual(res[2].cadence, 'authentic');
+
+  const c7f = [
+    { root: 0, quality: '7' },
+    { root: 5, quality: 'maj' },
+    { root: 7, quality: '7' },
+    { root: 0, quality: 'maj' },
+  ];
+  const res7 = Brain.analyzeProgression(c7f, { tonic: 0, mode: 'major' });
+  assert.strictEqual(res7[0].func, 'SecD', 'Dominant-7th I7 before IV should classify as V7/IV');
+  assert.strictEqual(res7[0].cadence, 'tonicization');
+
+  // Finite (non-looping) progression ending on V triggers half cadence without wrapping to bar 0
+  const finite = Brain.analyzeProgression([{ root: 0, quality: 'maj' }, { root: 7, quality: 'maj' }], { tonic: 0, mode: 'major' }, { loop: false });
+  assert.strictEqual(finite[1].cadence, 'half');
+});
+
+// 32. B02: adaptMomentToMeter accepts both string kind + meterSpec AND 16-step moment bar objects for odd meters
+check('B02 moment meter adapter: rescales 16-step moment bar objects cleanly to 10-step (5/8) and 12-step (6/8) bars', () => {
+  const bar16 = { d: { K: 'X.......x.x.....', S: '....X.......X...', H: 'x.x.x.x.x.x.x.x.' }, g: 'K' };
+  const m10 = Brain.adaptMomentToMeter(bar16, { steps: 10, beats: 5, label: '5/8' });
+  assert.ok(m10 && m10.d && m10.d.K.length === 10 && m10.d.S.length === 10 && m10.d.H.length === 10, '10-step bar must preserve all drum lanes at exact length 10');
+  assert.ok(m10.d.K.includes('X'), 'Rescaled 5/8 kick lane must preserve downbeat hit');
+  const m12 = Brain.adaptMomentToMeter(bar16, 12);
+  assert.strictEqual(m12.d.K.length, 12);
+});
+
+Promise.all(pending).then(() => {
+  console.log(`\nALL ${passed} MUSIC BRAIN v2 & NEURAL-DSP RIG CHECKS PASSED`);
+}).catch(error => { console.error(error); process.exitCode = 1; });

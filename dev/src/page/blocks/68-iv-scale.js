@@ -26,7 +26,7 @@
 
   // the viewing distance the player picked; Auto sizes to the window alone
   const FACTOR = { auto: 1, desk: 0.85, seat: 1.15, room: 1.5 };
-  const pref = () => { let p = 'auto'; try { p = localStorage.getItem(KEY) || 'auto'; } catch (e) {} return p === 'off' || FACTOR[p] ? p : 'auto'; };
+  const pref = () => { let p = 'auto'; try { p = IntervalStore.get(KEY) || 'auto'; } catch (e) {} return p === 'off' || FACTOR[p] ? p : 'auto'; };
   const touchOnly = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch (e) { return false; } };
   // the design's comfortable window is about 1720 x 700 CSS px (an ultrawide at 200%): a window twice that is drawn
   // twice as large. Never below 100%, never so large the app has less than 1100 x 600 to lay out in.
@@ -97,6 +97,6 @@
     z: () => Z,
     pref,
     auto: () => auto(pref() === 'off' ? 'auto' : pref()),
-    set(p) { try { localStorage.setItem(KEY, p); } catch (e) {} apply('set'); },
+    set(p) { try { IntervalStore.set(KEY, p); } catch (e) {} apply('set'); },
   });
 })();

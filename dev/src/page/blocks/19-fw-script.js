@@ -106,7 +106,7 @@
     return { sym: full, letter, acc, pc, q, asked, simplified, bass, intervals: QUAL[q] };
   }
 
-  const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  const NAMES = (root.IntervalPitch && root.IntervalPitch.MIXED) || ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
   function openKey(c) { return NAMES[c.pc].replace('♯', '#').replace('♭', 'b') + c.q; }
 
   // slash chords: put the named bass lowest, either by trimming strings below a string that already
@@ -380,13 +380,15 @@
       }
     }
     const H = Y0 + rows * FH + (opt.tones === false ? 8 : 22) + links.length * 12;
-    const sx = (s) => X0 + s * SX, fy = (f) => Y0 + (f - v.base + 0.5) * FH;
+    const lh = (() => { try { return !!(root.interval && root.interval.api && root.interval.api.context.get().hand === 'left'); } catch (e) { return false; } })();
+    const sx = (s) => X0 + (lh ? NS - 1 - s : s) * SX, fy = (f) => Y0 + (f - v.base + 0.5) * FH;
+    const xLeft = Math.min(sx(0), sx(NS - 1)), xRight = Math.max(sx(0), sx(NS - 1));
     let o = '<svg class="fw-chart-svg" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">';
     // frets and strings
-    for (let i = 0; i <= rows; i++) o += '<line class="fw-c-fret" x1="' + sx(0) + '" x2="' + sx(NS - 1) + '" y1="' + (Y0 + i * FH) + '" y2="' + (Y0 + i * FH) + '"/>';
+    for (let i = 0; i <= rows; i++) o += '<line class="fw-c-fret" x1="' + xLeft + '" x2="' + xRight + '" y1="' + (Y0 + i * FH) + '" y2="' + (Y0 + i * FH) + '"/>';
     for (let s = 0; s < NS; s++) o += '<line class="fw-c-str" style="stroke-width:' + (v.gauge ? v.gauge[s] : (IR() && IR().strings === NS ? gaugeOf(IR())[s] : 1.5 - s * (0.7 / Math.max(1, NS - 1)))).toFixed(2) + '" x1="' + sx(s) + '" x2="' + sx(s) + '" y1="' + Y0 + '" y2="' + (Y0 + rows * FH) + '"/>';
-    if (v.base === 1) o += '<rect class="fw-c-nut" x="' + (sx(0) - 0.8) + '" y="' + (Y0 - 3.6) + '" width="' + (SX * (NS - 1) + 1.6) + '" height="3.6" rx="1"/>';
-    else o += '<text class="fw-c-pos" x="' + (sx(0) - 7) + '" y="' + (fy(v.base) + 3.2) + '" text-anchor="end">' + v.base + '</text>';
+    if (v.base === 1) o += '<rect class="fw-c-nut" x="' + (xLeft - 0.8) + '" y="' + (Y0 - 3.6) + '" width="' + (SX * (NS - 1) + 1.6) + '" height="3.6" rx="1"/>';
+    else o += '<text class="fw-c-pos" x="' + (xLeft - 7) + '" y="' + (fy(v.base) + 3.2) + '" text-anchor="end">' + v.base + '</text>';
     // above the nut: open and muted
     v.frets.forEach((f, s) => {
       const y = Y0 - 10.5;
@@ -397,7 +399,8 @@
     if (v.barre) {
       const b = v.barre;
       const bh = R * 1.62;
-      o += '<rect class="fw-c-barre" x="' + (sx(b.from) - R) + '" y="' + (fy(b.fret) - bh / 2) + '" width="' + (sx(b.to) - sx(b.from) + R * 2) + '" height="' + bh + '" rx="' + (bh / 2) + '"/>';
+      const bx0 = Math.min(sx(b.from), sx(b.to)), bx1 = Math.max(sx(b.from), sx(b.to));
+      o += '<rect class="fw-c-barre" x="' + (bx0 - R) + '" y="' + (fy(b.fret) - bh / 2) + '" width="' + (bx1 - bx0 + R * 2) + '" height="' + bh + '" rx="' + (bh / 2) + '"/>';
     }
     // fretted notes
     v.frets.forEach((f, s) => {
@@ -417,7 +420,7 @@
       o += '<text class="fw-c-tone' + (t === 'R' ? ' is-root' : '') + '" x="' + sx(s) + '" y="' + (Y0 + rows * FH + 14) + '" text-anchor="middle">' + esc(t) + '</text>';
     });
     links.forEach((k, i) => {
-      const y = Y0 + rows * FH + 21 + i * 12, x1 = sx(k.a), x2 = sx(k.b), m = (x1 + x2) / 2, gap = k.k === 'same' ? 11 : 9;
+      const y = Y0 + rows * FH + 21 + i * 12, xa = sx(k.a), xb = sx(k.b), x1 = Math.min(xa, xb), x2 = Math.max(xa, xb), m = (x1 + x2) / 2, gap = k.k === 'same' ? 11 : 9;
       // a tie: two ticks up to the strings, a line between them broken by its word
       const tie = (yy) => 'M' + x1 + ' ' + (yy - 3.5) + 'V' + yy + 'H' + (m - gap) + 'M' + (m + gap) + ' ' + yy + 'H' + x2 + 'V' + (yy - 3.5);
       o += '<g class="fw-c-link is-' + (k.k === 'same' ? 'same' : 'oct') + '" data-a="' + k.a + '" data-b="' + k.b + '"><title>' + (k.k === 'same' ? 'The same note' : 'The same note, an octave apart') + '</title>' +
@@ -434,15 +437,23 @@
     const fig = document.createElement('figure');
     fig.className = 'fw-chart' + (opt.size ? ' is-' + opt.size : '');
     fig.dataset.sym = sym;
-    fig.dataset.midis = v.midis.map((m) => (m === null ? '' : m)).join(',');
-    fig.dataset.pcs = v.midis.filter((m) => m !== null).map((m) => mod(m, 12)).join(',');
+    let notStd = false, capo = 0, starts = [];
+    try {
+      const cx = root.interval && root.interval.api && root.interval.api.context.get();
+      notStd = !!(cx && cx.tuning && cx.tuning !== 'standard') && !v.own;
+      capo = Math.max(0, +(cx && cx.capo) || 0);
+      const curInst = root.IntervalInstruments && root.IntervalInstruments.current && root.IntervalInstruments.current();
+      if (curInst && Array.isArray(curInst.starts)) starts = curInst.starts;
+    } catch (e) {}
+    // F-044 + F-072: apply capo to chart playback pitches, respecting short strings (banjo 5th string)
+    const ms = v.midis.map((m, s) => (m === null ? null : m + Math.max(0, capo - (starts[s] || 0))));
+    fig.dataset.midis = ms.map((m) => (m === null ? '' : m)).join(',');
+    fig.dataset.pcs = ms.filter((m) => m !== null).map((m) => mod(m, 12)).join(',');
     const names = v.frets.map((f) => (f === null ? 'x' : f)).join(' ');
     fig.setAttribute('role', 'img');
-    let notStd = false;
-    try { const cx = root.interval && root.interval.api && root.interval.api.context.get(); notStd = !!(cx && cx.tuning && cx.tuning !== 'standard') && !v.own; } catch (e) {}
     const simp = v.simplified ? (v.chord.q ? v.chord.letter + (v.chord.acc > 0 ? '♯' : v.chord.acc < 0 ? '♭' : '') + v.chord.q : v.chord.letter + (v.chord.acc > 0 ? '♯' : v.chord.acc < 0 ? '♭' : '')) : '';
-    fig.setAttribute('aria-label', sym + ' chord chart, low to high strings: ' + names + (v.base > 1 ? ', from fret ' + v.base : '') + (simp ? ', simplified to ' + simp : '') + (notStd ? ', shown in standard tuning' : ''));
-    fig.innerHTML = (opt.caption === false ? '' : '<figcaption><b>' + esc(sym).replace(/([♭♯])/g, '<span class="fw-c-acc">$1</span>') + '</b>' + (opt.num ? '<i>' + esc(opt.num) + '</i>' : '') + (simp ? '<small class="fw-c-note" title="This chart leaves out the extension; the band still plays the full chord">as ' + esc(simp) + '</small>' : '') + (notStd ? '<small class="fw-c-note" title="Chord shapes are drawn for standard tuning">std tuning</small>' : '') + '</figcaption>') + svg(v, opt);
+    fig.setAttribute('aria-label', sym + ' chord chart, low to high strings: ' + names + (v.base > 1 ? ', from fret ' + v.base : '') + (capo ? ', capo ' + capo : '') + (simp ? ', simplified to ' + simp : '') + (notStd ? ', shown in standard tuning' : ''));
+    fig.innerHTML = (opt.caption === false ? '' : '<figcaption><b>' + esc(sym).replace(/([♭♯])/g, '<span class="fw-c-acc">$1</span>') + '</b>' + (opt.num ? '<i>' + esc(opt.num) + '</i>' : '') + (capo ? '<small class="fw-c-note" title="Capo ' + capo + ': shape sounds ' + capo + ' fret' + (capo > 1 ? 's' : '') + ' higher">capo ' + capo + '</small>' : '') + (simp ? '<small class="fw-c-note" title="This chart leaves out the extension; the band still plays the full chord">as ' + esc(simp) + '</small>' : '') + (notStd ? '<small class="fw-c-note" title="Chord shapes are drawn for standard tuning">std tuning</small>' : '') + '</figcaption>') + svg(v, opt);
     return fig;
   }
   const api = { parse, voice, svg, element, TUNING };
@@ -517,7 +528,6 @@
     labels();
     diagrams();
     charts();
-    circle();
     for (const a of document.querySelectorAll('a.iv-navitem[href]')) {
       const href = a.getAttribute('href');
       const key = Object.keys(ICONS).find((k) => k.startsWith('#') && (href === k || href.startsWith(k + '/')));
@@ -544,20 +554,24 @@
     if (t.getAttribute('data-fw-n') !== String(n)) t.setAttribute('data-fw-n', String(n));
     if (!ACC.test(s)) { t.__fwS = s; return; }
     const fs = parseFloat(t.getAttribute('font-size')) || parseFloat(getComputedStyle(t).fontSize) || 14;
-    const lift = (fs * 0.2).toFixed(2);
+    const lift = (fs * 0.16).toFixed(2);
     const NS = 'http://www.w3.org/2000/svg';
     while (t.firstChild) t.removeChild(t.firstChild);
     let raised = false;
+    const accFirst = ACC.test(chars[0] || '');
+    const accLast = ACC.test(chars[chars.length - 1] || '');
+    const optDx = accFirst && !accLast ? (-fs * 0.045).toFixed(2) : (!accFirst && accLast ? (fs * 0.055).toFixed(2) : '');
+    if (optDx) t.setAttribute('dx', optDx); else t.removeAttribute('dx');
     for (const ch of chars) {
       const sp = document.createElementNS(NS, 'tspan');
       sp.textContent = ch;
-      if (ACC.test(ch)) { sp.setAttribute('class', 'fw-acc'); if (!raised) { sp.setAttribute('dy', '-' + lift); raised = true; } }
+      if (ACC.test(ch)) { sp.setAttribute('class', 'fw-acc'); sp.setAttribute('font-size', '0.72em'); if (!raised) { sp.setAttribute('dy', '-' + lift); raised = true; } }
       else if (raised) { sp.setAttribute('dy', lift); raised = false; }
       t.appendChild(sp);
     }
     t.__fwS = t.textContent;
   }
-  const labels = () => { for (const t of document.querySelectorAll('.udf-n-label')) label(t); };
+  const labels = () => { for (const t of document.querySelectorAll('.udf-n-label, .udf-n-sub')) label(t); };
   // article diagrams arrive as images; inline them so the theme's colours and type reach inside
   let diaN = 0;
   function diagrams() {
@@ -593,7 +607,8 @@
   const C = window.FWChart;
   const txt = (el) => (el ? el.textContent.trim() : '');
   function strip(host, items, place) {
-    const sig = items.map((i) => i.sym + '|' + (i.num || '')).join(';');
+    const cpNow = (() => { try { return Math.max(0, +(window.interval && window.interval.api && window.interval.api.context.get().capo) || 0); } catch (e) { return 0; } })();
+    const sig = cpNow + '::' + items.map((i) => i.sym + '|' + (i.num || '')).join(';');
     let s = host.__fwStrip;
     if (!s || !s.isConnected) { s = document.createElement('div'); s.className = 'fw-chartstrip'; s.setAttribute('role', 'list'); s.setAttribute('aria-label', 'Chord charts'); place(s); host.__fwStrip = s; s.__sig = ''; }
     if (s.__sig !== sig) {
@@ -605,20 +620,6 @@
   const light = (fig) => { if (fig && window.IntervalLight) window.IntervalLight.strumChart(fig, false); };
   function charts() {
     if (!C) return;
-    // Jam: one chart per bar, aligned to the progression
-    for (const rail of document.querySelectorAll('.iv-jam-rail')) {
-      // jam v2: each card carries its own grip; no strip under the rail
-      if (rail.closest('.ivj2')) { if (rail.__fwStrip) { rail.__fwStrip.remove(); rail.__fwStrip = null; } continue; }
-      const bars = [...rail.querySelectorAll('.iv-jam-bar')];
-      const items = bars.map((b) => ({ sym: txt(b.querySelector('.iv-jam-sym')), num: txt(b.querySelector('.iv-jam-num')) })).filter((i) => i.sym);
-      if (!items.length) continue;
-      const s = strip(rail, items.map((i) => ({ ...i, caption: false })), (el) => rail.after(el));
-      s.classList.toggle('is-jam', true);
-      const cols = getComputedStyle(rail).gridTemplateColumns;
-      if (cols && cols !== 'none' && s.style.gridTemplateColumns !== cols) s.style.gridTemplateColumns = cols;
-      const gap = getComputedStyle(rail).columnGap; if (gap && gap !== 'normal') s.style.columnGap = gap;
-      [...s.querySelectorAll(':scope > figure.fw-chart')].forEach((f, k) => { const b = bars[k]; if (!b) return; f.classList.toggle('is-now', b.classList.contains('is-now')); f.classList.toggle('is-sel', b.classList.contains('is-sel')); f.classList.toggle('is-next', b.classList.contains('is-next')); });
-    }
     // Fretboard · Chords: the chosen chord, beside its readout
     for (const ro of document.querySelectorAll('.udf-panel-inner[data-lens="chords"] .udf-readout')) {
       const on = document.querySelector('.udf-chordchips .udf-chip.is-on .udf-chip-sub');
@@ -631,47 +632,26 @@
         if (!a) { a = document.createElement('a'); a.className = 'ivc-rolink'; a.dataset.k = 'ch-readout'; ro.appendChild(a); }
         if (a.getAttribute('href') !== want) { a.setAttribute('href', want); a.textContent = 'Every grip in the Chord book ›'; } }
     }
-    // Fretboard · Keys: the key's chords, in the order the family lists them
-    // iv-nav v1: only the chord you picked gets its grip here; every grip of every chord is in the Chord book
-    for (const fam of document.querySelectorAll('.iv-coc-family')) {
-      const on = [...fam.querySelectorAll('.iv-chordchip')].find((c) => c.getAttribute('aria-pressed') === 'true');
-      const item = on && { sym: txt(on.querySelector('strong')), num: txt(on.querySelector('small')) };
-      if (!item || !item.sym) { if (fam.__fwStrip) { fam.__fwStrip.remove(); fam.__fwStrip = null; } continue; }
-      const s = strip(fam, [item], (el) => fam.after(el));
-      s.classList.toggle('is-keys', true); s.classList.toggle('is-single', true);
-      const f0 = s.querySelector(':scope > figure.fw-chart'); f0 && f0.classList.toggle('is-sel', true);
-    }
   }
   // when the app sounds a chord we show, its chart lights the same way the neck does
   document.addEventListener('click', (ev) => {
-    const chip = ev.target.closest && ev.target.closest('.iv-chordchip');
-    if (chip) {
-      const fam = chip.closest('.iv-coc-family');
-      setTimeout(() => { const s = fam && fam.__fwStrip; const f0 = s && s.querySelector(':scope > figure.fw-chart'); f0 && light(f0); }, 60);
-    }
     const hear = ev.target.closest && ev.target.closest('[data-k="ch-hear"]');
     if (hear) { const ro = hear.closest('.udf-readout'); if (ro && ro.__fwStrip) light(ro.__fwStrip.querySelector('figure.fw-chart')); }
   }, true);
 
-  // ---------------------------------------------------------------- circle of fifths: cut plates with real gaps
-  function wedge(i, minor) {
-    const cx = 160, cy = 160, r0 = minor ? 77.6 : 115.6, r1 = minor ? 110.6 : 154.8, gap = 1.7;
-    const a0 = (-105 + 30 * i) * Math.PI / 180, a1 = (-75 + 30 * i) * Math.PI / 180;
-    const d0 = gap / r0, d1 = gap / r1;
-    const P = (r, a) => (cx + r * Math.cos(a)).toFixed(2) + ' ' + (cy + r * Math.sin(a)).toFixed(2);
-    return 'M' + P(r1, a0 + d1) + ' A' + r1 + ' ' + r1 + ' 0 0 1 ' + P(r1, a1 - d1) + ' L' + P(r0, a1 - d0) + ' A' + r0 + ' ' + r0 + ' 0 0 0 ' + P(r0, a0 + d0) + ' Z';
-  }
-  function circle() {
-    for (const c of document.querySelectorAll('svg.iv-coc .iv-coc-cell')) {
-      const m = /^coc-(\d+)(m?)$/.exec(c.dataset.k || ''); if (!m) continue;
-      const p = c.querySelector('path'); if (!p) continue;
-      const d = wedge(+m[1], !!m[2]);
-      if (p.getAttribute('d') !== d) p.setAttribute('d', d);
-    }
-  }
   let queued = false;
   const q = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; try { apply(); } catch (e) {} }); } };
-  new MutationObserver(q).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-pressed'] });
+  new MutationObserver((muts) => {
+    for (let i = 0; i < muts.length; i++) {
+      const m = muts[i];
+      if (m.type === 'childList' || m.type === 'characterData') { q(); return; }
+      if (m.type === 'attributes') {
+        if (m.attributeName === 'aria-pressed') { q(); return; }
+        const el = m.target;
+        if (el && el.classList && el.classList.contains('udf-chip')) { q(); return; }
+      }
+    }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-pressed'] });
   q();
 })();
 
@@ -686,9 +666,9 @@
   let off = false;
   try {
     const q = new URLSearchParams(location.search).get('lit');
-    if (q === 'off') localStorage.setItem('interval.lit', 'off');
-    if (q === 'on') localStorage.removeItem('interval.lit');
-    off = localStorage.getItem('interval.lit') === 'off';
+    if (q === 'off') IntervalStore.set('interval.lit', 'off');
+    if (q === 'on') IntervalStore.remove('interval.lit');
+    off = IntervalStore.get('interval.lit') === 'off';
   } catch (e) {}
   const status = (state, reason) => {
     window.IntervalLit = { state, reason: reason || '', label: state === 'on' ? 'On' : state === 'lite' ? 'On (simplified for this device)' : 'Off \u2014 ' + (reason || 'unavailable'),
@@ -704,10 +684,10 @@
   const RMQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   const NL = 6; // lamps per board
   const SHEET_NIGHT = 0.8649; // one surface v1: the bare sheet's exposure by night (dev/render/folio_sheet.py.txt solves it; paper/folio/sheet.json)
-  const TH_CARD = 1.6; // a card's thickness in board units (the shaders' TH)
+  const TH_CARD = 3.15; // a card's thickness in board units (the shaders' TH)
   const CARRY_LIFT = 7; // press v1: how far above the paper a card carried by a slide rides (a sounding tap peaks near 9)
   const LAMP = [0.846, 0.352, 0.078]; // #EDA04F, linear (stencil light v1: a touch less warm than #E8953A)
-  const INK_SEL = '.udf-l-regions rect.udf-region, .udf-l-frets line.udf-fret, .udf-l-frets line.udf-nut, .udf-l-frets rect.udf-nutp, .udf-l-strings line.udf-string, .udf-l-pills rect.udf-tab, .udf-l-inlays circle.udf-inlay, .udf-l-numbers text.udf-fretnum'; // ink on lit paper v1: strings, frets and nut are printed too
+  const INK_SEL = '.udf-l-bg rect.udf-regband, .udf-l-bg rect.udf-open-cradle, .udf-l-regions rect.udf-region, .udf-l-frets line.udf-fret, .udf-l-frets line.udf-warp-seam, .udf-l-frets line.udf-nut, .udf-l-frets rect.udf-nutp, .udf-l-strings line.udf-string, .udf-l-pills rect.udf-tab, .udf-l-inlays circle.udf-inlay, .udf-l-numbers text.udf-fretnum, .udf-l-capo rect.udf-capozone, .udf-l-capo rect.udf-capo'; // ink on lit paper v3: entire fretboard plate including engraved inlays is printed in archival ink directly into the lit cotton rag sheet
   const TINT = { tonic: '#E2725B', a: '#E8C25A', b: '#8FB0CF', note: '#ECE4D6' };
   // folio-lit v1: Folio's own lighting (the live pass, the sheet, the honed stencil light) is in folio-lit.js, fetched
   // with the look, so the page every player loads does not carry it. The shaders keep a //@Fn marker where each part
@@ -729,7 +709,7 @@ mat2 rot(float a){ float c = cos(a); float s = sin(a); return mat2(c, -s, s, c);
   const PRE = COMMON + `
 uniform float u_dpr;
 float grain(vec2 p){
-  return vnoise(rot(0.61) * p * 0.95) * 0.48 + vnoise(rot(2.13) * p * 1.97 + 13.1) * 0.30 + vnoise(rot(4.02) * p * 3.9 + 5.7) * 0.22;
+  return vnoise(rot(0.61) * p * 0.95) * 0.42 + vnoise(rot(2.13) * p * 1.97 + 13.1) * 0.28 + vnoise(rot(4.02) * p * 3.85 + 5.7) * 0.18 + vnoise(rot(5.28) * p * 6.2 + 2.4) * 0.12;
 }
 vec3 paper(vec2 p){
   float t = grain(p);
@@ -767,7 +747,7 @@ uniform float u_glow;
 uniform float u_amb;
 uniform float u_occl;
 uniform float u_nlift;   // lit-perf v1: lamps lifted off the page (none: no card can hide a lamp)
-const float TH = 1.6;
+const float TH = 3.15;
 const float RE = 9.0;
 const float KPHI = 6000.0;
 const float FOCUS = 0.55;
@@ -787,9 +767,9 @@ float sdBox(vec2 q, vec2 b, float r){ vec2 d = abs(q) - b + vec2(r); return leng
 float sdShape(vec2 q, float t, float s){
   q /= s;
   float d;
-  if (t < 0.5) d = sdBox(q, vec2(11.7), 3.9);
-  else if (t > 1.5) { vec2 r = vec2(q.x - q.y, q.x + q.y) * 0.70710678; d = sdBox(r, vec2(11.7), 3.9); }
-  else if (t > 1.1) { vec2 h = abs(q); h -= 2.0 * min(dot(vec2(-0.8660254, 0.5), h), 0.0) * vec2(-0.8660254, 0.5); h -= vec2(clamp(h.x, -4.72, 4.72), 8.18); d = length(h) * sign(h.y) - 4.86; } // edge aa v1 (Folio): the colour note's hexagon, flat top: the measure reads its width as 2.2 M, so apothem 13.04, corners 4.86
+  if (t < 0.5) d = sdBox(q, vec2(11.7), 2.21);
+  else if (t > 1.5) { vec2 r = vec2(q.x - q.y, q.x + q.y) * 0.70710678; d = sdBox(r, vec2(11.57), 2.08); }
+  else if (t > 1.1) { vec2 h = abs(q); h -= 2.0 * min(dot(vec2(-0.8660254, 0.5), h), 0.0) * vec2(-0.8660254, 0.5); h -= vec2(clamp(h.x, -5.949, 5.949), 10.304); d = length(h) * sign(h.y) - 2.08; }
   else d = length(q) - 13.0;
   return d * s;
 }
@@ -824,6 +804,8 @@ uniform float u_night;
 uniform vec4 u_R[8];
 uniform vec4 u_RC[8];
 uniform float u_rn;
+uniform vec4 u_IN[16]; // Folio v2: 3D physically inset fret inlays (x, y, r in board units)
+uniform float u_inN;
 uniform vec4 u_D;    // press v1: the card a finger is pressing (x, y, shape, size)
 #ifdef LIVE
 //@F0
@@ -839,46 +821,48 @@ void main(){
   vec2 pu = p * u_unit;
   vec2 uv = gl_FragCoord.xy / u_res;
   vec4 pp = texture2D(u_paper, uv);
-  vec2 pg = (pp.rg - 0.5) * 4.0 * (0.34 * u_tooth);
+  vec2 pg = (pp.rg - 0.5) * 4.0 * (0.30 * u_tooth);
   float form = pp.b; float fib = pp.a * 4.0;
   float m = texture2D(u_mask, uv).r;
   vec3 n = normalize(vec3(-pg, 1.0));
 
   vec3 alb = toLin(u_base);
-  alb *= 1.0 - 0.045 * mix(1.0, 2.5, u_night) * (form - 0.5) * u_tooth;
-  alb *= 1.0 + 0.02 * fib * u_tooth;
+  alb *= 1.0 - 0.044 * mix(1.0, 2.2, u_night) * (form - 0.5) * u_tooth;
+  alb *= 1.0 + 0.020 * fib * u_tooth;
   float speck = step(0.99988, hash(floor(p * 0.9) + 7.3));
-  alb *= 1.0 + mix(-0.05, 0.18, u_night) * speck * min(u_tooth, 1.0);
-  // printed matter (fret numbers, side dots, inlays, window frames and tabs) is ink on this sheet: it sits in
-  // the tooth (a little thinner on the high fibres) and is lit by exactly the light that lights the paper
+  alb *= 1.0 + mix(-0.045, 0.16, u_night) * speck * min(u_tooth, 1.0);
+  vec3 Lk = normalize(vec3(-0.48, 0.56, 0.67));
+  vec2 ko = Lk.xy / Lk.z;
+  // printed matter (strings, frets, nut, capo, inlays, side dots, numbers, tabs) is expensive archival ink pressed into the cotton tooth
   vec4 ik = texture2D(u_ink, uv);
-  float icov = ik.a * clamp(1.0 - 0.34 * (form - 0.5) * u_tooth - 0.05 * fib * u_tooth, 0.0, 1.0);
+  float icov = ik.a * clamp(1.0 - 0.28 * (form - 0.5) * u_tooth - 0.042 * fib * u_tooth, 0.0, 1.0);
 #ifdef LIVE
 //@F7
 #endif
-  alb = mix(alb, toLin(ik.rgb), icov);
-  // ink on lit paper v1: printed ink is a film, not a colour on the paper. It fills the tooth (flatter than the sheet),
-  // its edge stands a hair proud (the coverage gradient tilts the normal) and it is smoother, with a satin sheen
+  vec3 inkAlb = toLin(ik.rgb);
+  // subtle letterpress ink-meniscus density boost at stroke edges on day paper
+  float edgePool = ik.a * (1.0 - ik.a) * 4.0 * (1.0 - u_night);
+  inkAlb *= 1.0 - edgePool * 0.08;
+  alb = mix(alb, inkAlb, icov);
+  // expensive archival ink absorbed into the cotton tooth: follows the paper grain with a whisper-subtle letterpress deboss (never embossed like a 3D rod!)
   vec2 ipx = vec2(u_dpr) / u_res;
   vec2 ig = vec2(texture2D(u_ink, uv + vec2(ipx.x, 0.0)).a - texture2D(u_ink, uv - vec2(ipx.x, 0.0)).a,
                  texture2D(u_ink, uv + vec2(0.0, ipx.y)).a - texture2D(u_ink, uv - vec2(0.0, ipx.y)).a) * 0.5;
-  float ifilm = clamp(icov * 1.5, 0.0, 1.0);
-  float iw = max(ifilm, clamp(length(ig) * 2.0, 0.0, 1.0));
-  if (iw > 0.0) n = normalize(mix(n, normalize(vec3(-pg * 0.3 - ig * 0.42, 1.0)), iw));
-  float rgh = mix(0.62, 0.46, ifilm);
-  float f0 = mix(0.03, 0.045, ifilm);
+  float ifilm = clamp(icov * 1.45, 0.0, 1.0);
+  float iw = max(ifilm, clamp(length(ig) * 1.8, 0.0, 1.0));
+  if (iw > 0.0) n = normalize(mix(n, normalize(vec3(-pg * 0.58 + ig * 0.08, 1.0)), iw));
+  float rgh = mix(mix(0.82, 0.66, u_night), 0.46, ifilm);
+  float f0 = mix(mix(0.024, 0.030, u_night), 0.044, ifilm);
 
-  // Lamplight: a low lamp rakes across the sheet, so the grain shows even where no note is lit
-  vec3 Lk = normalize(mix(vec3(-0.45, 0.55, 0.70), vec3(-0.55, 0.68, 0.22), u_night));
-  vec2 ko = Lk.xy / Lk.z;
-  float Ik = 0.42 / Lk.z;
+  // Studio window light (balanced warm key + cool sky fill summing to 1.000 on bare paper for exact one-surface desk continuity)
+  float Ik = mix(0.51, 0.45, u_night) / Lk.z;
   float ndk = clamp(dot(n, Lk), 0.0, 1.0);
-  float wK = 0.5 + TH * 0.55;
+  float wK = 0.42 + TH * 0.46;
 #ifdef LIVE
 //@F1
 #else
   float Vk = 1.0 - (1.0 - m) * (1.0 - smoothstep(-wK, wK, sdfAt(pu + ko * TH)));
-  float ao = 1.0 - (1.0 - m) * (1.0 - smoothstep(-1.0, 8.0, sdfAt(pu))) * 0.30;
+  float ao = 1.0 - (1.0 - m) * (1.0 - smoothstep(-1.0, 8.0, sdfAt(pu))) * 0.32;
 #endif
   for (int j = 0; j < NL; j++) {
 if (float(j) < u_n) {
@@ -887,9 +871,9 @@ if (float(j) < u_n) {
     float sdo = sdShape(q, u_T[j].x, u_T[j].y);
     float on = step(0.03, L.w) * step(0.0, sdo) * (1.0 - step(4.5, u_T[j].x));
     float hgt = L.w + TH;
-    float w = 0.5 + hgt * 0.55;
-    Vk *= 1.0 - on * (1.0 - smoothstep(-w, w, sdShape(q + ko * hgt, u_T[j].x, u_T[j].y))) * 0.75 * clamp(L.w / 3.0, 0.0, 1.0);
-    ao *= 1.0 - on * (1.0 - smoothstep(-2.0, 4.0 + L.w * 1.2, sdo)) * 0.176;
+    float w = 0.5 + hgt * 0.5;
+    Vk *= 1.0 - on * (1.0 - smoothstep(-w, w, sdShape(q + ko * hgt, u_T[j].x, u_T[j].y))) * 0.80 * clamp(L.w / 2.5, 0.0, 1.0);
+    ao *= 1.0 - on * (1.0 - smoothstep(-2.0, 4.5 + L.w * 1.2, sdo)) * 0.22;
 }
   }
   // press v1: a pressed card sits lower, so its cast shadow shortens and its contact ring tightens. Only the paper
@@ -917,7 +901,9 @@ if (float(j) < u_n) {
 #ifdef LIVE
 //@F3
 #endif
-  vec3 rad = alb * (Ik * ndk * Vk * win + 0.58 * ao * mix(1.0, win, 0.5)) + vec3(ggx(n, Ls, rgh, f0) * Ks * Vk * ns * 0.6);
+  vec3 kCol = mix(vec3(1.018, 1.004, 0.978), vec3(1.0), u_night);
+  vec3 aCol = mix(vec3(0.981, 0.996, 1.023), vec3(1.0), u_night);
+  vec3 rad = alb * (kCol * Ik * ndk * Vk * win + aCol * mix(0.49, 0.55, u_night) * ao * mix(1.0, win, 0.5)) + kCol * ggx(n, Ls, rgh, f0) * Ks * Vk * ns * mix(mix(0.34, 0.54, u_night), 0.44, ifilm);
 
   // the mat: a window cut in a lifted sheet over the page
   if (u_rn > 0.5) {
@@ -948,10 +934,12 @@ if (float(j) < u_n) {
     float on = step(0.002, L.z) * step(0.0, sd);
 #endif
     float hl = 0.8 + 0.8 * L.w;
+    float hlOcc = TH * 0.55 + 0.14 * L.w; // lamp sits right under the lifted card so neighboring cards cast real radial cone shadows!
     vec3 v = vec3(-q, hl);
     float r2 = dot(v, v) + RE * RE * 0.35;
     vec3 l = v / sqrt(r2);
-    vec3 nl = mix(n, normalize(vec3(-pg * 1.3, 1.0)), u_night * (1.0 - iw)); // iv-black-paper v1: raking lamp on black stock
+    // Crisp raking cotton-rag relief under a sounding lamp (reveals real paper tooth & ink sheen, zero flat airbrush wash!)
+    vec3 nl = mix(normalize(vec3(-pg * mix(1.75, 2.05, u_night), 1.0)), n, iw);
     float ndl = clamp(dot(nl, l), 0.0, 1.0);
     float vis = 1.0;
     if (on <= 0.0) continue; // lit-perf v1: every term this lamp adds is multiplied by on
@@ -961,11 +949,11 @@ if (float(j) < u_n) {
     if (alive > 0.0 && u_occl > 0.0) {
     for (int s = 0; s < 22; s++) {
       float t = (float(s) + 0.5) / 22.0;
-      float hw = smoothstep(TH + 0.6, TH - 0.6, hl * t);
-      if (hw <= 0.0) break;              // above every card from here on: hl * t only grows
+      float hw = smoothstep(TH + 0.5, TH - 0.5, hlOcc * t);
+      if (hw <= 0.0) break;
       vec2 Q = pu - q * t;
       float dq = sdfAt(Q);
-      float cone = 0.4 + RE * t;
+      float cone = 0.35 + RE * 0.65 * t;
       if (dq >= cone) continue;          // nothing close enough to shade; inside this lamp's card dq < 0
       float sdj = (ty > 5.5) ? sdShape(Q - L.xy, 1.0, sc) : (ty > 2.5) ? 1000.0 : sdShape(Q - L.xy, ty, sc); // a cutout never shades its own lamp
       alive *= step(0.0, sdj);
@@ -986,29 +974,26 @@ if (float(k) < u_n) {
     }
     }
 #endif
-    float direct = on * phi * ndl / r2 * vis * mix(0.62, 1.0, u_night);
+    float direct = on * phi * ndl / r2 * vis * mix(0.82, 1.0, u_night);
 #ifdef LIVE
 //@F8
 #endif
-    float sss = on * phi * 0.015 * exp(-sd / 2.5) / (hl * hl + RE * RE) * (1.0 - m) * mix(0.8, 1.0, u_night);
-    // a lamp under a large plate bleeds through that plate's edge, not every edge on the page
+    // Crisp, shadowed edge transmission (tightened so paper tooth & radial cone shadows stay razor-clear!)
+    float sss = on * phi * vis * 0.0075 * exp(-sd / 1.7) / (hl * hl + RE * RE) * (1.0 - m) * mix(0.58, 0.92, u_night);
     sss *= (ty > 2.5) ? clamp(RE * RE * 6.0 / r2, 0.0, 1.0) : 1.0;
-    // light that has crossed the card leaves through its walls in the card's colour, and the lit body is
-    // itself a small source: a short reach of its own colour on the paper, on top of the lamp's pool
     float isMk = (1.0 - step(2.5, ty)) * step(0.001, u_G[j].w);
     vec3 gC = u_G[j].rgb * max(u_C[j].r, max(u_C[j].g, u_C[j].b));
-    float em = on * L.z * Kphi * 0.015 / (RE * RE) * GLASS_EM * gPass(u_G[j].w) * (0.7 * exp(-sd / 2.2) + 0.3 * exp(-sd / 7.0)) * (1.0 - m) * isMk;
+    float em = on * vis * L.z * Kphi * 0.009 / (RE * RE) * GLASS_EM * gPass(u_G[j].w) * (0.38 * exp(-sd / 1.35)) * (0.55 + 0.45 * ndl) * (1.0 - m) * isMk;
     glowD += u_C[j] * direct + mix(u_C[j], gC, GLASS_WALL * isMk) * sss + gC * em;
-    glowS += u_C[j] * (ggx(nl, l, rgh, f0) * direct);
+    glowS += u_C[j] * (ggx(nl, l, rgh, f0) * direct * mix(1.0, 1.65, ifilm));
 }
   }
 #ifdef LIVE
 //@F9
 #endif
   rad += alb * glowD + glowS;
+  // Photographic per-channel filmic shoulder on the paper sheet (preserves crisp shadow grain and natural amber->gold->white pools!)
   vec3 kn = vec3(0.86);
-  // filmic shoulder per channel: bright warm light burns from amber through gold toward white, as a camera
-  // and the eye render it; a hue-locked shoulder keeps it saturated orange, which reads as a coloured overlay
   vec3 col = mix(rad, kn + (1.0 - kn) * (1.0 - exp(-(rad - kn) / (1.0 - kn))), step(kn, rad));
   col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
 #ifdef LIVE
@@ -1140,6 +1125,13 @@ uniform vec4 u_K;   // stencil light v1: x half the outline stroke (css px), y 1
 uniform float u_night;
 #ifdef LIVE
 uniform vec4 u_Rk;  // printed rim v1 (Folio): the outline's ink (linear), w half its stroke (css px)
+vec3 pbrNeutral(vec3 c){
+  float ks = 0.78, pk = max(c.r, max(c.g, c.b));
+  if (pk < ks) return max(c, 0.0);
+  float d = 1.0 - ks, npk = 1.0 - d * d / (pk + d - ks);
+  c *= npk / pk;
+  return mix(c, vec3(npk), 1.0 - 1.0 / (0.15 * (pk - npk) + 1.0));
+}
 #endif
 // light transmission v1: the sheet's formation contrast, how much denser a die-cut edge is, the dye depth of a
 // neutral dark stock, and the hot spot's exposure by day and by night
@@ -1156,9 +1148,9 @@ float sdBox(vec2 q, vec2 b, float r){ vec2 d = abs(q) - b + vec2(r); return leng
 float sdShape(vec2 q, float t, float s){
   q /= s;
   float d;
-  if (t < 0.5) d = sdBox(q, vec2(11.7), 3.9);
-  else if (t > 1.5) { vec2 r = vec2(q.x - q.y, q.x + q.y) * 0.70710678; d = sdBox(r, vec2(11.7), 3.9); }
-  else if (t > 1.1) { vec2 h = abs(q); h -= 2.0 * min(dot(vec2(-0.8660254, 0.5), h), 0.0) * vec2(-0.8660254, 0.5); h -= vec2(clamp(h.x, -4.72, 4.72), 8.18); d = length(h) * sign(h.y) - 4.86; } // edge aa v1 (Folio): the colour note's hexagon, flat top: the measure reads its width as 2.2 M, so apothem 13.04, corners 4.86
+  if (t < 0.5) d = sdBox(q, vec2(11.7), 2.21);
+  else if (t > 1.5) { vec2 r = vec2(q.x - q.y, q.x + q.y) * 0.70710678; d = sdBox(r, vec2(11.57), 2.08); }
+  else if (t > 1.1) { vec2 h = abs(q); h -= 2.0 * min(dot(vec2(-0.8660254, 0.5), h), 0.0) * vec2(-0.8660254, 0.5); h -= vec2(clamp(h.x, -5.949, 5.949), 10.304); d = length(h) * sign(h.y) - 2.08; }
   else d = length(q) - 13.0;
   return d * s;
 }
@@ -1239,10 +1231,13 @@ void main(){
   vec3 x = refl * mix(1.0, mix(mix(0.85, 0.55, neutral), mix(0.8, 0.97, neutral), u_night), dom) + trans; // iv-black-paper v1: a lit white card is a lantern, not a brown disc
   // the label is the point: keep it at 3:1 or better against the lit face (below, after the film)
   float lum = dot(x, vec3(0.2126, 0.7152, 0.0722));
-  // 5. film: each channel has its own shoulder, so hot amber burns through gold toward warm white over the lamp,
-  //    exactly as on the paper around it (same knee as the under layer)
+  // 5. tone-mapping: Khronos PBR Neutral in Folio LIVE (hue-preserving vermilion/cobalt); per-channel shoulder otherwise
   vec3 kn = vec3(0.86);
+#ifdef LIVE
+  x = pbrNeutral(x);
+#else
   x = mix(x, kn + (1.0 - kn) * (1.0 - exp(-(x - kn) / (1.0 - kn))), step(kn, x));
+#endif
   lum = dot(x, vec3(0.2126, 0.7152, 0.0722));
   // a light label caps the face's luminance (soft knee). It keeps the strongest channel and gives up the weaker ones
   // first, as a thicker layer of the same dye would: lit cobalt stays a vivid blue, red stays red-hot, ember stays
@@ -1278,6 +1273,14 @@ void main(){
 #else
   float lab = mk.b * step(sdA, 0.5);
 #endif
+  // Preserve 3D physical bevel & subtle studio catchlight on sounding tokens so glowing stones/lacquer never flatten into 2D stickers
+  float gE = 0.35 * u_unit;
+  vec2 gDir = vec2(sdShape(q + vec2(gE, 0.0), u_S.x, s) - sdShape(q - vec2(gE, 0.0), u_S.x, s), sdShape(q + vec2(0.0, gE), u_S.x, s) - sdShape(q - vec2(0.0, gE), u_S.x, s));
+  gDir /= max(length(gDir), 1e-4);
+  float gBev = 1.0 - smoothstep(0.0, 1.9 * s, max(-sdA, 0.0));
+  float gLit = dot(gDir, normalize(vec2(-0.48, 0.56)));
+  x *= 1.0 - gBev * (0.14 - 0.16 * gLit);
+  x += vec3(1.0, 0.96, 0.90) * pow(max(gLit, 0.0), 3.0) * gBev * mix(0.16, 0.09, u_night) * (1.0 - u_K.z);
   vec3 ink = (u_S.w > 0.5) ? u_Ic.rgb + trans * 0.10 : u_Ic.rgb * 0.8 + trans * 0.015;
   vec3 lit = mix(x, ink, lab);
   // as the light dies the face returns to the card's own colours, then hands back to the drawing
@@ -1449,12 +1452,18 @@ void main(){
     dx /= s; dy /= s;
     let d;
     if (type === 0) {
-      const qx = Math.abs(dx) - 11.7 + 3.9, qy = Math.abs(dy) - 11.7 + 3.9;
-      d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - 3.9;
+      const qx = Math.abs(dx) - 11.7 + 2.21, qy = Math.abs(dy) - 11.7 + 2.21;
+      d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - 2.21;
     } else if (type === 2) {
       const rx = (dx - dy) * 0.70710678, ry = (dx + dy) * 0.70710678;
-      const qx = Math.abs(rx) - 11.7 + 3.9, qy = Math.abs(ry) - 11.7 + 3.9;
-      d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - 3.9;
+      const qx = Math.abs(rx) - 11.57 + 2.08, qy = Math.abs(ry) - 11.57 + 2.08;
+      d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - 2.08;
+    } else if (type > 1.1) {
+      let hx = Math.abs(dx), hy = Math.abs(dy);
+      const dot = Math.min(-0.8660254 * hx + 0.5 * hy, 0);
+      hx -= 2 * dot * -0.8660254; hy -= 2 * dot * 0.5;
+      hx -= Math.max(-5.949, Math.min(5.949, hx)); hy -= 10.304;
+      d = Math.hypot(hx, hy) * (hy < 0 ? -1 : 1) - 2.08;
     } else d = Math.hypot(dx, dy) - 13;
     return d * s;
   }
@@ -1483,7 +1492,7 @@ void main(){
     if (cls.contains('t-b') || cls.contains('t-ab')) return 'b';
     return 'note';
   }
-  const ctxJSON = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) { return {}; } };
+  const ctxJSON = (k) => { try { return JSON.parse(IntervalStore.get(k) || '{}'); } catch (e) { return {}; } };
   // room v1: the tuning comes from the instruments registry (05-iv-instruments.js, on the page before this script); the
   // nine-tuning table kept here for a page without it is gone
   const tuning = () => window.IntervalInstruments.current().midi;
@@ -1583,7 +1592,7 @@ void main(){
         };
         const prog = (fs, names) => { try { return prog1(head(lite) + fs, names); } catch (e) { if (lite) throw e; console.warn('[interval lit] full shader failed, using lite:', e && e.message); lite = true; return prog1(head(true) + fs, names); } };
         const shared = ['u_res', 'u_dpr', 'u_size', 'u_unit', 'u_mask', 'u_sdf', 'u_L', 'u_T', 'u_C', 'u_G', 'u_F', 'u_glow', 'u_amb', 'u_n', 'u_occl', 'u_nlift'];
-        P = { glass: (() => { try { return prog1(head(false) + fl(GLASS), ['u_res', 'u_dpr', 'u_unit', 'u_mask', 'u_paper', 'u_P', 'u_S', 'u_Gc', 'u_Fc', 'u_Ic', 'u_K', 'u_night']); } catch (e) { console.warn('[interval lit] glass off:', e && e.message); return null; } })(), pre: prog1(PRE, ['u_dpr']), under: prog(fl(UNDER), shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_R', 'u_RC', 'u_rn', 'u_ink', 'u_D', 'u_Dd', 'u_sun', 'u_live', 'u_vp', 'u_expo', 'u_vnight'])), over: prog(OVER, shared.concat(['u_mode', 'u_onight', 'u_route', 'u_paper'])) };
+        P = { glass: (() => { try { return prog1(head(false) + fl(GLASS), ['u_res', 'u_dpr', 'u_unit', 'u_mask', 'u_paper', 'u_P', 'u_S', 'u_Gc', 'u_Fc', 'u_Ic', 'u_K', 'u_night']); } catch (e) { console.warn('[interval lit] glass off:', e && e.message); return null; } })(), pre: prog1(PRE, ['u_dpr']), under: prog(fl(UNDER), shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_R', 'u_RC', 'u_rn', 'u_IN', 'u_inN', 'u_ink', 'u_D', 'u_Dd', 'u_sun', 'u_live', 'u_vp', 'u_expo', 'u_vnight'])), over: prog(OVER, shared.concat(['u_mode', 'u_onight', 'u_route', 'u_paper'])) };
         const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
         gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -1605,7 +1614,7 @@ void main(){
         relite = () => {
           if (lite) return false;
           lite = true;
-          P.under = prog(fl(UNDER), shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_R', 'u_RC', 'u_rn', 'u_ink', 'u_D', 'u_Dd', 'u_sun', 'u_live', 'u_vp', 'u_expo', 'u_vnight']));
+          P.under = prog(fl(UNDER), shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_R', 'u_RC', 'u_rn', 'u_IN', 'u_inN', 'u_ink', 'u_D', 'u_Dd', 'u_sun', 'u_live', 'u_vp', 'u_expo', 'u_vnight']));
           P.over = prog(OVER, shared.concat(['u_mode', 'u_onight', 'u_route', 'u_paper']));
           return true;
         };
@@ -1658,7 +1667,7 @@ void main(){
       const u = p.u, unit = s.unit;
       gl.uniform2f(u.u_res, s.cw, s.ch); gl.uniform1f(u.u_dpr, s.dpr); gl.uniform2f(u.u_size, s.W, s.H); gl.uniform1f(u.u_unit, unit);
       gl.uniform1i(u.u_mask, 0); gl.uniform1i(u.u_sdf, 1);
-      gl.uniform1f(u.u_glow, (s.night ? 0.95 : 0.8) * (s.night ? s.gainNight : s.gainDay) * (s.sheetWant && !s.night ? 0.4 : 1)); // lit objects v1 (Folio): by day the lit face carries the note, so its pool is a close halo, not a wash across the strings
+      gl.uniform1f(u.u_glow, (s.night ? 0.94 : 0.86) * (s.night ? s.gainNight : s.gainDay) * (s.sheetWant && !s.night ? 0.62 : 1)); // crisp shadowed daylight pools revealing cotton rag tooth!
       gl.uniform1f(u.u_amb, s.night ? 0.16 : 0.38);
       gl.uniform1f(u.u_occl, s.occl); gl.uniform1f(u.u_n, act.length);
       gl.uniform1f(u.u_nlift, act.reduce((n, a) => n + (Math.fround(a.lift) >= 1.5 && a.k.type < 4.5 ? 1 : 0), 0)); // paper cutouts v1: only cards lift
@@ -1686,10 +1695,97 @@ void main(){
       for (let j = act.length; j < NL; j++) T[j * 4 + 1] = 1;
       gl.uniform4fv(u.u_L, L); gl.uniform4fv(u.u_T, T); gl.uniform3fv(u.u_C, C); gl.uniform4fv(u.u_G, G); gl.uniform4fv(u.u_F, F);
     }
-    // marker glass v2: every sounding card gets its own lit face, drawn in its own small box
-    function glassPass(s, faces, sy) {
+    // marker glass v2 + Folio v2 speaking-length acoustic string vibration
+    function drawVibration(s, act) {
+      if (!s.gctx || !s.vibMeta || RMQ.matches) return;
+      const ctx = s.gctx, d = s.dpr, now = performance.now() / 1000;
+      const { strings, frets, vert, lh } = s.vibMeta;
+      if (!strings || !strings.length) return;
+      ctx.save();
+      ctx.scale(d, d);
+      ctx.lineCap = 'round';
+      for (const a of act) {
+        if (a.I < 0.03) continue;
+        const m = /^(\d+):(\d+)$/.exec(a.k.id || '');
+        const sIdx = m ? +m[1] : (a.k.el && a.k.el.dataset && a.k.el.dataset.s != null ? +a.k.el.dataset.s : -1);
+        const fIdx = m ? +m[2] : (a.k.el && a.k.el.dataset && a.k.el.dataset.f != null ? +a.k.el.dataset.f : -1);
+        if (sIdx < 0 || fIdx < 0 || !strings[sIdx]) continue;
+        const str = strings[sIdx];
+        const fWire = frets.get(fIdx);
+        if (vert) continue;
+        // Speaking length: strictly from fretted wire (anchor = 0 amp) toward bridge (never nut-ward of fretted fret!)
+        const x0 = fWire != null ? fWire : (lh ? a.k.x - a.k.M * 0.5 : a.k.x + a.k.M * 0.5);
+        const x1 = lh ? Math.min(str.x1, str.x2) : Math.max(str.x1, str.x2);
+        const span = Math.abs(x1 - x0);
+        if (span < 18) continue;
+        const y0 = str.y;
+        const gauge = Math.max(0.8, Math.min(2.4, str.sw || 1.2));
+        const maxAmp = Math.min(3.6, (1.1 + gauge * 0.95) * Math.pow(a.I, 0.85));
+        const freq = 34 + (sIdx * 7) + (fIdx * 1.4);
+        const ph = Math.sin(now * freq);
+        const env = maxAmp * (0.45 + 0.55 * Math.abs(ph));
+        const midX = (x0 + x1) * 0.5;
+        // Clip speaking-length vibration cleanly behind every cut-paper marker along this string
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, s.W, s.H);
+        for (const mk of s.marks || []) {
+          if (mk.type <= 2 && Math.abs(mk.y - y0) < mk.M + 6) {
+            const rr = mk.M * (mk.type === 2 ? 1.08 : 1.02) + 0.8;
+            ctx.moveTo(mk.x + rr, mk.y);
+            ctx.arc(mk.x, mk.y, rr, 0, Math.PI * 2, true);
+          }
+        }
+        ctx.clip('evenodd');
+        // Two crisp standing-wave envelope arcs (+env, -env) anchored at x0 & x1, softly tapering in luminance toward the bridge
+        const al = Math.min(0.56, a.I * (s.night ? 0.52 : 0.32));
+        const gEnv = ctx.createLinearGradient(x0, y0, x1, y0);
+        if (s.night) {
+          gEnv.addColorStop(0, `rgba(255, 224, 174, ${(al * 0.95).toFixed(3)})`);
+          gEnv.addColorStop(0.45, `rgba(255, 214, 158, ${(al * 0.65).toFixed(3)})`);
+          gEnv.addColorStop(1, `rgba(220, 198, 166, ${(al * 0.25).toFixed(3)})`);
+        } else {
+          gEnv.addColorStop(0, `rgba(116, 86, 56, ${(al * 0.92).toFixed(3)})`);
+          gEnv.addColorStop(0.5, `rgba(82, 68, 54, ${(al * 0.58).toFixed(3)})`);
+          gEnv.addColorStop(1, `rgba(60, 52, 44, ${(al * 0.22).toFixed(3)})`);
+        }
+        ctx.strokeStyle = gEnv;
+        ctx.lineWidth = Math.max(0.85, gauge * 0.62);
+        for (const sgn of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.quadraticCurveTo(midX, y0 + sgn * env * 1.4, x1, y0);
+          ctx.stroke();
+        }
+        // Bright instantaneous travelling core wave
+        const gCore = ctx.createLinearGradient(x0, y0, x1, y0);
+        if (s.night) {
+          gCore.addColorStop(0, `rgba(255, 246, 224, ${(al * 1.1).toFixed(3)})`);
+          gCore.addColorStop(0.55, `rgba(248, 232, 198, ${(al * 0.72).toFixed(3)})`);
+          gCore.addColorStop(1, `rgba(216, 206, 188, ${(al * 0.3).toFixed(3)})`);
+        } else {
+          gCore.addColorStop(0, `rgba(52, 42, 32, ${(al * 0.88).toFixed(3)})`);
+          gCore.addColorStop(0.6, `rgba(48, 42, 36, ${(al * 0.52).toFixed(3)})`);
+          gCore.addColorStop(1, `rgba(48, 44, 38, ${(al * 0.24).toFixed(3)})`);
+        }
+        ctx.strokeStyle = gCore;
+        ctx.lineWidth = Math.max(0.7, gauge * 0.48);
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.quadraticCurveTo(midX, y0 + ph * env * 1.3, x1, y0);
+        ctx.stroke();
+        ctx.restore();
+        const bx = Math.max(0, Math.floor((Math.min(x0, x1) - 4) * d));
+        const by = Math.max(0, Math.floor((y0 - maxAmp * 2 - 4) * d));
+        const bw = Math.min(s.cw, Math.ceil((Math.max(x0, x1) + 4) * d)) - bx;
+        const bh = Math.min(s.ch, Math.ceil((y0 + maxAmp * 2 + 4) * d)) - by;
+        if (bw > 0 && bh > 0) s.glassBoxes.push([bx, by, bw, bh]);
+      }
+      ctx.restore();
+    }
+    function glassPass(s, faces, sy, act) {
       if (!s.gctx) return;
-      if (P.cards && s.liveOn) FL.cards(gl, P, s, canvas, sy, SHEET_NIGHT); // lit cards v1 (Folio)
+      if (P.cards && s.liveOn) FL.cards(gl, P, s, canvas, sy, SHEET_NIGHT, act); // lit cards v2 (Folio + 1-bounce rim)
       if (s.glassBoxes) for (const b of s.glassBoxes) s.gctx.clearRect(b[0], b[1], b[2], b[3]);
       s.glassBoxes = [];
       if (!faces.length || !P.glass) return;
@@ -1700,32 +1796,34 @@ void main(){
       gl.enable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0);
       const W3 = [0.2126, 0.7152, 0.0722];
       for (const a of faces) {
-        // lit objects v2 (Folio): by night a silent card of plain stock is drawn dimmed, under the low lamp (folio.css, #8E887E
-        // for #EEEAE1: change both or neither). Its own lamp lights the stock it is made of, so the lit face is worked from
-        // the undimmed colour.
-        const k = a.k, sw = a.swell || 1, mxF = Math.max(k.fill[0], k.fill[1], k.fill[2]), gc = glassOf(s.night && k.fill.join() === '142,136,126' ? [238, 234, 225] : k.fill, s.night);
+        // lit objects v2 (Folio): night plain stock (#C4BEB3 / #8E887E) maps to undimmed cotton #EEEAE1 under its own lamp
+        const k = a.k, sw = a.swell || 1, fKey = k.fill.map(Math.round).join();
+        const isDim = !!(k.el && (k.el.classList.contains('is-dim') || k.el.classList.contains('k-ghost')));
+        const plainNight = s.night && (fKey === '196,190,179' || fKey === '142,136,126');
+        const gc = glassOf(plainNight ? [238, 234, 225] : k.fill, s.night);
         const r = k.M * 1.3 * sw + (k.sw || 0) + 3;
         const bx = Math.max(0, Math.floor((k.x - r) * d)), by = Math.max(0, Math.floor((k.y - r) * d));
         const bw = Math.min(s.cw, Math.ceil((k.x + r) * d)) - bx, bh = Math.min(s.ch, Math.ceil((k.y + r) * d)) - by;
         if (bw <= 0 || bh <= 0) continue;
         const ink = (k.ink || (s.night ? [236, 229, 214] : [29, 36, 51])).map((v) => Math.pow(v / 255, 2.2));
         let inkL = ink[0] * W3[0] + ink[1] * W3[1] + ink[2] * W3[2], light = inkL > 0.35;
-        // a light label on a card that is itself light (a sounding quiet card turns amber) would be outshone:
-        // opaque print over a lamp reads as a silhouette, so it prints dark instead of dimming the light
+        // Constant-polarity guard: dyed chromatic cards (vermilion root, cobalt colour) ALWAYS keep white ink;
+        // only light neutral plain-stock cards flip light labels to a silhouette over their lamp
         const fillL = gc.lin[0] * W3[0] + gc.lin[1] * W3[1] + gc.lin[2] * W3[2];
-        if (light && fillL > 0.2) { ink[0] = 0.026; ink[1] = 0.019; ink[2] = 0.012; inkL = 0.02; light = false; }
+        const fMx = Math.max(gc.lin[0], gc.lin[1], gc.lin[2]), fMn = Math.min(gc.lin[0], gc.lin[1], gc.lin[2]);
+        const isChromatic = (fMx - fMn) / (fMx + 0.02) > 0.28;
+        if (!isDim && light && fillL > 0.2 && !isChromatic) { ink[0] = 0.026; ink[1] = 0.019; ink[2] = 0.012; inkL = 0.02; light = false; }
         // 3:1 for bold labels: a light label caps the face's luminance, a dark one floors it
         let lim = light ? Math.max(0.12, (inkL + 0.05) / 3.0 - 0.05) : Math.min(0.6, (inkL + 0.05) * 3.4 - 0.05);
-        gl.uniform4f(u.u_P, k.x * s.unit, (s.H - k.y) * s.unit, a.I, sw);
-        gl.uniform4f(u.u_S, k.type, k.M / s.mMed, (k.sw || 0) / 2 + 0.6, light ? 1 : 0);
+        gl.uniform4f(u.u_P, k.x * s.unit, (s.H - k.y) * s.unit, isDim ? a.I * 0.45 : a.I, sw);
+        gl.uniform4f(u.u_S, k.type, k.M / s.mMed, (k.sw || 0) / 2 + 0.6, light || isDim ? 1 : 0);
         gl.uniform4f(u.u_Gc, gc.c[0], gc.c[1], gc.c[2], gc.pass);
         gl.uniform4f(u.u_Fc, gc.lin[0], gc.lin[1], gc.lin[2], 0);
         gl.uniform4f(u.u_Ic, ink[0], ink[1], ink[2], light ? lim : Math.min(0.6, (inkL + 0.05) * 3.4 - 0.05));
-        // stencil light v1: a dark plain card with a light label is opaque and lit through its cuts (label, light outline)
-        const fl = gc.lin, fMx = Math.max(fl[0], fl[1], fl[2]), fMn = Math.min(fl[0], fl[1], fl[2]);
-        const stencil = light && fMx < 0.08 && (fMx - fMn) / (fMx + 0.02) < 0.3;
+        // stencil light v1: a dark plain card (or dimmed hollow outline card) stays hollow/dark and lights only through its cuts/rim
+        const stencil = isDim || (light && fMx < 0.08 && (fMx - fMn) / (fMx + 0.02) < 0.3);
         const skL = k.skc ? k.skc.map((v) => Math.pow(v / 255, 2.2)).reduce((t, v, q) => t + v * W3[q], 0) : 0;
-        gl.uniform4f(u.u_K, (k.sw || 0) / 2, skL > 0.35 && (k.sw || 0) > 0.3 ? 1 : 0, stencil ? 1 : 0, k.po ? 1 : 0);
+        gl.uniform4f(u.u_K, (k.sw || 0) / 2, (isDim ? 1 : skL > 0.35 && (k.sw || 0) > 0.3 ? 1 : 0), stencil ? 1 : 0, k.po ? 1 : 0);
         if (FL) FL.rim(gl, G.p, k, s);
         gl.scissor(bx, s.ch - by - bh, bw, bh); gl.clear(gl.COLOR_BUFFER_BIT);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -1753,17 +1851,19 @@ void main(){
         gl.uniform1i(P.over.u.u_paper, 2); gl.uniform1f(P.over.u.u_route, 0);
         clip(); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.SCISSOR_TEST);
         s.octx.clearRect(rx, ry, rw, rh); s.octx.drawImage(canvas, rx, sy + ry, rw, rh, rx, ry, rw, rh); s.overShown = true;
-        glassPass(s, s.faces || [], sy);
+        glassPass(s, s.faces || [], sy, act);
       } else {
         if (s.overShown) { s.octx.clearRect(0, 0, s.cw, s.ch); s.overShown = false; }
-        glassPass(s, [], sy);
+        glassPass(s, [], sy, []);
       }
       gl.useProgram(P.under.p); uniforms(P.under, s, act);
       gl.uniform1i(P.under.u.u_paper, 2);
       if (!s.tInk) inkTex(s, null);
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, s.tInk); gl.uniform1i(P.under.u.u_ink, 3);
       gl.uniform3f(P.under.u.u_base, s.base[0], s.base[1], s.base[2]);
-      gl.uniform1f(P.under.u.u_tooth, s.tooth * (s.night ? 0.45 : 0.55)); // quiet tooth v1 gl.uniform1f(P.under.u.u_night, s.night ? 1 : 0);
+      gl.uniform1f(P.under.u.u_tooth, s.tooth * (s.night ? 0.46 : 0.58)); // matches sheet-day/night.webp grain amplitude seamlessly inside the window frame
+      gl.uniform1f(P.under.u.u_night, s.night ? 1 : 0);
+      if (P.under.u.u_inN) gl.uniform1f(P.under.u.u_inN, 0);
       if (FL) {
         // folio live light v1: the cards' light of this frame; and Folio's night is lit by the low lamp it was drawn
         // for (the line above lost u_night to its comment on 29 Nov; the default look keeps that, see CHANGELOG)
@@ -1789,7 +1889,7 @@ void main(){
         gl.uniform4fv(P.under.u.u_R, R); gl.uniform4fv(P.under.u.u_RC, RC); gl.uniform1f(P.under.u.u_rn, rg.length);
       }
       clip(); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.SCISSOR_TEST);
-      s.uctx.drawImage(canvas, rx, sy + ry, rw, rh, rx, ry, rw, rh);
+      s.uctx.clearRect(rx, ry, rw, rh); s.uctx.drawImage(canvas, rx, sy + ry, rw, rh, rx, ry, rw, rh);
     }
     return { init, render, bakePaper, upload, release, live, get canLive() { return !!(gl && P && P.live); }, ink: (s, c) => { if (gl) inkTex(s, c); }, goLite: () => { try { return !!(gl && relite && relite()); } catch (e) { return false; } }, get ok() { return !!gl; } };
   })();
@@ -1797,7 +1897,7 @@ void main(){
   // ------------------------------------------------------------------ lit-meter v1: what a lit frame costs on this device
   const LitMeter = (() => {
     const ms = [], px = [];
-    const govOff = () => { try { return localStorage.getItem('interval.lit.governor') === 'off' || /[?&]lit=full\b/.test(location.search); } catch (e) { return false; } };
+    const govOff = () => { try { return IntervalStore.get('interval.lit.governor') === 'off' || /[?&]lit=full\b/.test(location.search); } catch (e) { return false; } };
     const api = {
       add(t, p, n) {
         ms.push(t); px.push(p); if (ms.length > 300) { ms.shift(); px.shift(); }
@@ -1832,9 +1932,25 @@ void main(){
       this.box = this.area.parentElement;
       this.t0 = new Map(); this.tOff = new Map(); this.amp = new Map(); this.tau = new Map(); this.bare = new Map();
       this.prevSounding = new Map(); this.gainDay = 1; this.gainNight = 1; this.occl = 1; this.tooth = 1;
-      this.mo = new MutationObserver(() => this.schedule(true));
-      this.mo.observe(this.svg, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'transform', 'd', 'width', 'height', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'x', 'y', 'rx'], characterData: true });
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.schedule && this.schedule(true));
+      this.mo = new MutationObserver((recs) => {
+        if (this._mutSkip) return;
+        let real = false;
+        for (const r of recs) {
+          if (r.type !== 'attributes' || r.attributeName !== 'class') { real = true; break; }
+          const el = r.target;
+          if (!el || !el.classList || (!el.classList.contains('udf-n') && !el.classList.contains('fw-visit'))) { real = true; break; }
+          const prev = (r.oldValue || '').replace(/\bfo-lit\b/g, '').trim().replace(/\s+/g, ' ');
+          const cur = (el.getAttribute('class') || '').replace(/\bfo-lit\b/g, '').trim().replace(/\s+/g, ' ');
+          if (prev !== cur) { real = true; break; }
+        }
+        if (real) this.schedule(true);
+      });
+      this.mo.observe(this.svg, { subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'transform', 'd', 'width', 'height', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'x', 'y', 'rx'], characterData: true });
+      this.onFontDone = () => { this.inkKey = null; if (this.schedule) this.schedule(true); };
+      if (document.fonts) {
+        if (document.fonts.ready) document.fonts.ready.then(this.onFontDone);
+        if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', this.onFontDone);
+      }
       this.ro = new ResizeObserver(() => this.schedule(true, true)); this.ro.observe(this.area);
       this.io = new IntersectionObserver((es) => { for (const e of es) this.visible = e.isIntersecting; if (this.visible) this.activate(); else this.idleOff(); }, { rootMargin: '200px' });
       this.io.observe(this.area);
@@ -1850,7 +1966,11 @@ void main(){
     }
     activate() {
       clearTimeout(this.offT);
-      if (this.ready || !Engine.init()) return;
+      if (this.ready) {
+        if (!this.valid || this.geoDirty || this.sizeDirty) this.schedule(false);
+        return;
+      }
+      if (!Engine.init()) return;
       if (getComputedStyle(this.box).position === 'static') this.box.classList.toggle('ivl-box', true);
       this.under = document.createElement('canvas'); this.over = document.createElement('canvas');
       this.under.className = 'ivl-under'; this.over.className = 'ivl-over' + (this.overMode ? ' is-trans' : '');
@@ -1861,6 +1981,7 @@ void main(){
       this.uctx = this.under.getContext('2d'); this.octx = this.over.getContext('2d');
       this.ready = true; this.sizeSig = '';
       this.liveOn = !!(this.liveWant && Engine.canLive); this.liveSig = '';
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(this.onFontDone);
       this.schedule(true, true);
     }
     idleOff() { clearTimeout(this.offT); this.offT = setTimeout(() => this.drop(), 4000); }
@@ -1873,7 +1994,7 @@ void main(){
       this.under = this.over = this.glass = this.gctx = this.glassBox = this.glassBoxes = null; this.ready = false;
       this.host.classList.remove('ivl-lit'); this.area.classList.remove('ivl-area');
     }
-    destroy() { this.drop(); this.mo.disconnect(); this.ro.disconnect(); this.io.disconnect(); this.area.removeEventListener('pointerdown', this.onDown); this.svg.removeEventListener('fw-moved', this.onMoved); this.svg.removeEventListener('fw-air', this.onAir); this.svg.removeEventListener('transitionend', this.onFaded); }
+    destroy() { this.drop(); this.mo.disconnect(); this.ro.disconnect(); this.io.disconnect(); if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener('loadingdone', this.onFontDone); this.area.removeEventListener('pointerdown', this.onDown); this.svg.removeEventListener('fw-moved', this.onMoved); this.svg.removeEventListener('fw-air', this.onAir); this.svg.removeEventListener('transitionend', this.onFaded); }
     schedule(geo, size) {
       if (geo) this.geoDirty = true; if (size) this.sizeDirty = true;
       if (!this.ready || this.raf) return;
@@ -1886,8 +2007,21 @@ void main(){
         if (this.sizeDirty) { this.sizeDirty = false; this.resize(); }
         if (this.geoDirty) { this.geoDirty = false; this.measureAll(); }
         if (!this.marks) return;
-        // under a modal sheet nobody sees the neck: no frames until the sheet closes (its close wakes every surface)
-        if (!this.host.closest('dialog') && document.querySelector('dialog[open]')) { this.covered = true; return; }
+        // under a modal sheet that actually covers the surface nobody sees it; side drawers on desktop leave the neck visible
+        if (!this.host.closest('dialog')) {
+          const dlgs = document.querySelectorAll('dialog[open]');
+          if (dlgs.length) {
+            const ar = this.area.getBoundingClientRect();
+            let hiddenByDlg = false;
+            for (const d of dlgs) {
+              const dr = d.getBoundingClientRect();
+              if (dr.width > 0 && dr.height > 0 && dr.left <= ar.left + 8 && dr.right >= ar.right - 8 && dr.top <= ar.top + 8 && dr.bottom >= ar.bottom - 8) {
+                hiddenByDlg = true; break;
+              }
+            }
+            if (hiddenByDlg) { this.covered = true; return; }
+          }
+        }
         this.covered = false;
         const now = performance.now();
         this.tick(now);
@@ -1955,13 +2089,14 @@ void main(){
       let tx = 0, ty = 0;
       if (this.ownT) { try { const t = new DOMMatrixReadOnly(getComputedStyle(this.area).transform); tx = t.m41; ty = t.m42; } catch (e) {} }
       const left = r.left - tx - br.left + this.box.scrollLeft - this.box.clientLeft, top = r.top - ty - br.top + this.box.scrollTop - this.box.clientTop;
-      for (const c of [this.under, this.over, this.glass]) if (c) { c.style.left = left + 'px'; c.style.top = top + 'px'; c.style.width = W + 'px'; c.style.height = H + 'px'; }
+      for (const c of [this.under, this.over, this.glass, this.cv]) if (c) { c.style.left = left + 'px'; c.style.top = top + 'px'; c.style.width = W + 'px'; c.style.height = H + 'px'; }
       this.W = W; this.H = H;
       const sig = W + 'x' + H + '@' + dpr;
       if (sig === this.sizeSig) return;
       this.sizeSig = sig; this.dpr = dpr;
       this.cw = Math.round(W * dpr); this.ch = Math.round(H * dpr);
-      for (const c of [this.under, this.over, this.glass]) if (c) { c.width = this.cw; c.height = this.ch; }
+      for (const c of [this.under, this.over, this.glass, this.cv]) if (c) { c.width = this.cw; c.height = this.ch; }
+      this.cvSig = '';
       this.glassBox = null; this.glassBoxes = null;
       Engine.bakePaper(this);
       this.geoSig = ''; this.geoDirty = true;
@@ -1985,6 +2120,7 @@ void main(){
       this.prevSounding = seen;
       this.marks = g.marks;
       this.regions = g.regions || [];
+      this.inlays = g.inlays || [];
       const Ms = g.marks.filter((k) => k.type < 3).map((k) => k.M).sort((a, b) => a - b);
       this.mMed = Ms.length ? Ms[Ms.length >> 1] : (this.defaultM || 14);
       this.unit = 13 / Math.max(4, this.mMed);
@@ -2016,26 +2152,49 @@ void main(){
       x.fillStyle = 'rgb(255,255,0)';
       const solid = g.marks.filter((k) => k.path);
       for (const k of solid) { x.save(); x.setTransform(k.m.a * dpr, k.m.b * dpr, k.m.c * dpr, k.m.d * dpr, k.m.e * dpr, k.m.f * dpr); x.fill(k.path); x.restore(); }
-      // marker glass v1: the printed labels, white over their cards, so the lit face can leave them as ink
+      // marker glass v1 / A04: paint labels with the marker's stable board-local matrix (k.m) rather than lb.getScreenCTM(),
+      // so CSS entrance animations (.udf-enter > * udf-pop) never bake half-size glyphs into the cached glass mask.
       if (this.glassPass) for (const k of solid) for (const lb of [k.lab, k.sub]) {
         if (!lb || !lb.textContent) continue;
         try {
-          const lm = this.xf(lb); if (!lm) continue; const cs = getComputedStyle(lb);
-          x.save(); x.setTransform(lm.a * dpr, lm.b * dpr, lm.c * dpr, lm.d * dpr, lm.e * dpr, lm.f * dpr);
-          typeOf(x, cs);
-          x.fillStyle = 'rgb(255,255,255)';
-          // glass accidentals v1 (30 Nov 2026): a label set in pieces (a small raised flat or sharp, tspan.fw-acc) is cut
-          // out piece by piece, each glyph where the page put it, in its own size; cut whole, "B♭2" came out flat on the
-          // baseline and full size, and as the light faded the two settings showed at once (letters seeming to morph)
-          if (lb.firstElementChild && lb.getStartPositionOfChar) {
-            x.textAlign = 'left'; let i = 0;
-            for (const part of lb.childNodes) {
-              const pcs = part.nodeType === 1 ? getComputedStyle(part) : cs;
-              x.font = pcs.fontStyle + ' ' + pcs.fontWeight + ' ' + pcs.fontSize + ' ' + pcs.fontFamily;
-              for (const ch of part.textContent || '') { const p = lb.getStartPositionOfChar(i); x.fillText(ch, p.x, p.y); i += ch.length; }
+          let lm = k.m;
+          if (!lm) continue;
+          if (lb.transform && lb.transform.baseVal && lb.transform.baseVal.numberOfItems) {
+            const c = lb.transform.baseVal.consolidate();
+            if (c && c.matrix) lm = lm.multiply(new DOMMatrix([c.matrix.a, c.matrix.b, c.matrix.c, c.matrix.d, c.matrix.e, c.matrix.f]));
+          }
+          const cs = getComputedStyle(lb);
+          x.save();
+          try {
+            x.setTransform(lm.a * dpr, lm.b * dpr, lm.c * dpr, lm.d * dpr, lm.e * dpr, lm.f * dpr);
+            typeOf(x, cs);
+            x.fillStyle = 'rgb(255,255,255)';
+            // glass accidentals v1: cut each tspan glyph where the page placed it, falling back cleanly to whole text if layout isn't committed
+            let drewPieces = false;
+            if (lb.firstElementChild && lb.getStartPositionOfChar) {
+              try {
+                x.textAlign = 'left'; let i = 0;
+                const pieces = [];
+                for (const part of lb.childNodes) {
+                  const pcs = part.nodeType === 1 ? getComputedStyle(part) : cs;
+                  const font = pcs.fontStyle + ' ' + pcs.fontWeight + ' ' + pcs.fontSize + ' ' + pcs.fontFamily;
+                  for (const ch of part.textContent || '') {
+                    const p = lb.getStartPositionOfChar(i);
+                    pieces.push([ch, p.x, p.y, font]);
+                    i += ch.length;
+                  }
+                }
+                if (pieces.length) {
+                  for (const [ch, px, py, font] of pieces) { x.font = font; x.fillText(ch, px, py); }
+                  drewPieces = true;
+                }
+              } catch (e) {}
             }
-          } else x.fillText(lb.textContent, parseFloat(lb.getAttribute('x')) || 0, parseFloat(lb.getAttribute('y')) || 0);
-          x.restore();
+            if (!drewPieces) {
+              typeOf(x, cs);
+              x.fillText(lb.textContent, parseFloat(lb.getAttribute('x')) || 0, parseFloat(lb.getAttribute('y')) || 0);
+            }
+          } finally { x.restore(); }
         } catch (e) {}
       }
       for (const c of g.cards) { x.save(); x.fillStyle = x.strokeStyle = c.trans ? 'rgb(255,255,255)' : 'rgb(255,255,0)'; x.globalAlpha = c.alpha ?? 1; x.setTransform(c.m.a * dpr, c.m.b * dpr, c.m.c * dpr, c.m.d * dpr, c.m.e * dpr, c.m.f * dpr); if (c.paint) c.paint(x); else x.fill(c.path); x.restore(); }
@@ -2092,17 +2251,20 @@ void main(){
       const printed = this.printInk(ic.getContext('2d'), dpr);
       Engine.upload(this, mc, sdf, ic);
       if (ink !== undefined) this.inkKey = ink + '|' + this.cw + 'x' + this.ch;
-      const bdp = this.printHost || this.svg.closest('.udf-board'); if (bdp) bdp.classList.toggle('fw-printed', printed >= 0);
+      const bdp = this.printHost || this.svg.closest('.udf-board'); if (bdp) bdp.classList.toggle('fw-printed', printed > 0);
     }
     reink(ink) {
       const ic = document.createElement('canvas'); ic.width = this.cw; ic.height = this.ch;
       const printed = this.printInk(ic.getContext('2d'), this.dpr);
       Engine.ink(this, ic);
       this.inkKey = ink + '|' + this.cw + 'x' + this.ch;
-      const bdp = this.printHost || this.svg.closest('.udf-board'); if (bdp) bdp.classList.toggle('fw-printed', printed >= 0);
+      const bdp = this.printHost || this.svg.closest('.udf-board'); if (bdp) bdp.classList.toggle('fw-printed', printed > 0);
     }
     // print the board's printed matter into the ink canvas, in this surface's CSS px (x already scaled by dpr)
     printInk(x, dpr) {
+      const bdp = this.printHost || this.svg.closest('.udf-board');
+      const wasPrinted = !!(bdp && bdp.classList.contains('fw-printed'));
+      if (wasPrinted) bdp.classList.remove('fw-printed');
       let n = 0;
       try {
         for (const el of this.svg.querySelectorAll(this.inkSel || INK_SEL)) {
@@ -2123,16 +2285,33 @@ void main(){
             }
           } else {
             const p = new Path2D();
+            let linePts = null;
             if (el.tagName === 'circle') p.arc(+el.getAttribute('cx') || 0, +el.getAttribute('cy') || 0, parseFloat(cs.r) || +el.getAttribute('r'), 0, Math.PI * 2); // fret markers v3: a stylesheet may size it
-            else if (el.tagName === 'line') { p.moveTo(+el.getAttribute('x1') || 0, +el.getAttribute('y1') || 0); p.lineTo(+el.getAttribute('x2') || 0, +el.getAttribute('y2') || 0); }
-            else {
+            else if (el.tagName === 'line') {
+              const x1 = +el.getAttribute('x1') || 0, y1 = +el.getAttribute('y1') || 0, x2 = +el.getAttribute('x2') || 0, y2 = +el.getAttribute('y2') || 0;
+              p.moveTo(x1, y1); p.lineTo(x2, y2); linePts = [x1, y1, x2, y2];
+            } else {
               const X = +el.getAttribute('x') || 0, Y = +el.getAttribute('y') || 0, w = +el.getAttribute('width') || 0, h = +el.getAttribute('height') || 0;
-              const r = Math.max(0, Math.min(+el.getAttribute('rx') || 0, w / 2, h / 2));
+              const isNut = el.classList.contains('udf-nutp');
+              const r = isNut ? Math.min(w, h) * 0.44 : Math.max(0, Math.min(+el.getAttribute('rx') || 0, w / 2, h / 2));
               if (p.roundRect) p.roundRect(X, Y, w, h, r); else p.rect(X, Y, w, h);
             }
             if (hasF && el.tagName !== 'line') { x.globalAlpha = Math.min(1, fo); x.fillStyle = cs.fill; x.fill(p); }
             if (hasS) {
-              x.globalAlpha = Math.min(1, so); x.strokeStyle = cs.stroke; x.lineWidth = sw; x.lineCap = cs.strokeLinecap || 'butt';
+              x.globalAlpha = Math.min(1, so); x.strokeStyle = cs.stroke; x.lineWidth = sw;
+              // printed lines end with a natural liquid-ink meniscus rather than a razor-flat digital chop
+              x.lineCap = el.tagName === 'line' ? 'round' : (cs.strokeLinecap || 'butt');
+              if (linePts && el.classList.contains('udf-string')) {
+                const len = Math.hypot(linePts[2] - linePts[0], linePts[3] - linePts[1]);
+                const rgb = len > 28 ? parseColor(cs.stroke) : null;
+                if (rgb) {
+                  const t = Math.min(0.055, 6.5 / len);
+                  const g = x.createLinearGradient(linePts[0], linePts[1], linePts[2], linePts[3]);
+                  const c0 = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.10)`, c1 = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},1)`;
+                  g.addColorStop(0, c0); g.addColorStop(t, c1); g.addColorStop(1 - t, c1); g.addColorStop(1, c0);
+                  x.strokeStyle = g;
+                }
+              }
               const da = cs.strokeDasharray; x.setLineDash(da && da !== 'none' ? da.split(/[ ,]+/).map(parseFloat).filter((v) => v >= 0) : []);
               x.stroke(p);
             }
@@ -2140,6 +2319,7 @@ void main(){
           x.restore(); n++;
         }
       } catch (e) { console.warn('[interval lit] ink:', e && e.message); return -1; }
+      finally { if (wasPrinted) bdp.classList.add('fw-printed'); }
       return n;
     }
     // lamps: steady ones the diagram asks for, plus sounding/struck/touched ones
@@ -2157,7 +2337,8 @@ void main(){
         let I, lift;
         if (off === undefined) { I = held(dt); lift = liftAt(dt); } else { const t1 = Math.max((off - t0) / 1000, 0.025); /* even light v1: a released light finishes its attack first */ I = held(t1) * Math.exp(-dOff / (k.rel || 0.7)); lift = liftAt(t1) * Math.exp(-dOff / (k.rel ? k.rel * 0.6 : 0.45)); }
         if (I < 0.004 && lift < 0.05) continue;
-        out.push({ k, I, lift: k.type > 2 || RMQ.matches ? 0 : lift });
+        const isDim = !!(k.el && (k.el.classList.contains('is-dim') || k.el.classList.contains('k-ghost')));
+        out.push({ k, I: isDim ? I * 0.36 : I, lift: k.type > 2 || RMQ.matches ? 0 : (isDim ? lift * 0.25 : lift) });
       }
       // a fingertip on bare paper: no card to lift, just a pool of light where it touched
       for (const [id, b] of this.bare) {
@@ -2206,21 +2387,30 @@ void main(){
     // press v1: gesture.js says which card a finger presses (down), carries along a string (carry) and lets go of (up).
     // A pressed card dips into the paper until its note is heard; a carried card rides a little above a sounding one.
     pressed(ev) {
-      const st = ev.detail && ev.detail.state, el = ev.target, now = performance.now();
+      const st = ev.detail && ev.detail.state, el = (ev.detail && ev.detail.mark) || ev.target, now = performance.now();
       if (!st || !el) return;
+      if (st === 'hover') { this.hov = el; this.schedule(false); return; }
+      if (st === 'unhover') { if (this.hov === el) { this.hov = null; this.schedule(false); } return; }
       const h = this.hand;
       if (st === 'up') { if (h && h.el === el && h.rel == null) { h.d0 = this.handDepth(now); h.rel = now; } }
-      else this.hand = { el, kind: st === 'carry' ? 'carry' : 'down', t: now, rel: null, d0: 0 };
+      else this.hand = { el, kind: st === 'carry' ? 'carry' : st === 'armed' ? 'armed' : 'down', t: now, rel: null, d0: 0 };
       this.schedule(false);
     }
     handDepth(now) {
       const h = this.hand; if (!h) return 0;
       if (h.rel != null) return h.d0 * Math.exp(-(now - h.rel) / (h.kind === 'carry' ? 110 : 70));
-      return h.kind === 'carry' ? 1 - Math.exp(-(now - h.t) / 45) : 1;
+      return h.kind === 'carry' || h.kind === 'armed' ? 1 - Math.exp(-(now - h.t) / 45) : 1;
     }
     lights(now) {
       const top = super.lights(now);
       this.dipU = null; this.handLive = false;
+      if (this.hov && this.hov.isConnected && !RMQ.matches) {
+        const hk = (this.marks || []).find((m) => m.el === this.hov);
+        if (hk && hk.type <= 2 && !top.some((x) => x.k === hk)) {
+          const e = { k: hk, I: 0, lift: 1.1 };
+          if (top.length < NL) top.push(e);
+        }
+      }
       const h = this.hand; if (!h) return top;
       if (!h.el.isConnected) { this.hand = null; return top; }
       const k = (this.marks || []).find((m) => m.el === h.el);
@@ -2234,7 +2424,7 @@ void main(){
       if (k.type > 2) return top;
       if (h.kind === 'down') this.dipU = [k.x * this.unit, (this.H - k.y) * this.unit, k.type, k.M / (this.mMed || k.M || 1), d];
       else if (!RMQ.matches) {
-        const lift = CARRY_LIFT * d, a = top.find((x) => x.k === k);
+        const lift = (h.kind === 'armed' ? 2.4 : CARRY_LIFT) * d, a = top.find((x) => x.k === k);
         if (a) a.lift = Math.max(a.lift, lift);
         else { const e = { k, I: 0, lift }; if (top.length < NL) top.push(e); else top[NL - 1] = e; }
       }
@@ -2251,7 +2441,7 @@ void main(){
         const live = this.liveOn, cl = g.classList;
         // (a morph is a script animation on the card; its class can come off a beat before the animation ends, and a
         // card measured then would lose its lift. A bend's spring back is a CSS transition and is not counted.)
-        const rest = live && (cl.contains('is-air') || cl.contains('m-in') || cl.contains('udf-enter') || cl.contains('m-was')
+        const rest = (live || this.glassPass) && (cl.contains('is-air') || cl.contains('m-in') || cl.contains('udf-enter') || cl.contains('m-was')
           || (g.getAnimations ? g.getAnimations().some((a) => !(window.CSSTransition && a instanceof CSSTransition) && !(window.CSSAnimation && a instanceof CSSAnimation)) : false));
         if (!live && g.classList.contains('is-air')) continue; // morph v1: a travelling card casts no shadow until it lands
         const sh = g.querySelector('.udf-n-shape'); if (!sh) continue;
@@ -2274,8 +2464,8 @@ void main(){
         let path = null; try { path = new Path2D(sh.getAttribute('d') || ''); } catch (e) {}
         // rings drawn round the marker are part of its outline
         let pad = 0;
-        for (const c of g.querySelectorAll('.udf-n-ring circle')) {
-          const cr = +c.getAttribute('r') || 0; if (!(cr > 0)) continue;
+        for (const c of g.querySelectorAll('.udf-n-ring > *')) {
+          const cr = +c.getAttribute('r') || +c.getAttribute('data-r') || 0; if (!(cr > 0)) continue;
           const ccs = getComputedStyle(c); if (ccs.display === 'none' || ccs.visibility === 'hidden' || ccs.stroke === 'none' || parseFloat(ccs.strokeOpacity || '1') < 0.05) continue;
           const cm = this.xf(c); if (!cm) continue;
           const k2 = Math.hypot(cm.a, cm.b), sw = (parseFloat(ccs.strokeWidth) || 1.5) * k2;
@@ -2298,8 +2488,29 @@ void main(){
         const c = g.querySelector('.fw-visit-disc'); if (!c) continue;
         const m = this.xf(c); const r0 = +c.getAttribute('r') || 0; if (!m || !(r0 > 0)) continue;
         const x = m.e, y = m.f, path = new Path2D(); path.arc(0, 0, r0, 0, Math.PI * 2);
-        marks.push({ id: 'visit:' + Math.round(x) + ',' + Math.round(y), el: g, x, y, M: r0 * Math.hypot(m.a, m.b), type: 1, tone: 'note', fill: parseColor(getComputedStyle(c).fill), sounding: g.dataset.lit !== '0' && !g.classList.contains('is-leaving'), chord: false, path, m, pad: 0, rel: 0.16 });
+        const vLab = g.querySelector('.fw-visit-t');
+        const vFill = parseColor(getComputedStyle(c).fill);
+        const vInk = vLab ? parseColor(getComputedStyle(vLab).fill) : null;
+        const vSk = parseColor(getComputedStyle(c).stroke);
+        marks.push({ id: 'visit:' + Math.round(x) + ',' + Math.round(y), el: g, x, y, M: r0 * Math.hypot(m.a, m.b), type: 1, tone: 'note', fill: vFill, sounding: g.dataset.lit !== '0' && !g.classList.contains('is-leaving'), chord: false, path, m, pad: 0, rel: 0.16, glass: !!vFill, lab: vLab, ink: vInk, shapeEl: c, sw: (parseFloat(getComputedStyle(c).strokeWidth) || 1.2) * Math.hypot(m.a, m.b), skc: vSk, po: false });
       }
+      // Folio v2: cache string & fret wire coordinates for speaking-length acoustic string vibration
+      const vibStrings = [];
+      for (const el of svg.querySelectorAll('.udf-l-strings line.udf-string')) {
+        const m = this.xf(el); if (!m) continue;
+        const p1 = m.transformPoint(new DOMPoint(el.x1.baseVal.value, el.y1.baseVal.value));
+        const p2 = m.transformPoint(new DOMPoint(el.x2.baseVal.value, el.y2.baseVal.value));
+        vibStrings.push({ x1: p1.x, x2: p2.x, y: (p1.y + p2.y) * 0.5, sw: parseFloat(el.getAttribute('stroke-width') || getComputedStyle(el).strokeWidth) || 1.2 });
+      }
+      const vibFrets = new Map();
+      const fLines = [...svg.querySelectorAll('.udf-l-frets > line.udf-nut, .udf-l-frets > line.udf-fret:not(.is-octave-sub)')];
+      const fStart = svg.querySelector('.udf-l-frets > line.udf-nut') ? 0 : (parseInt(svg.querySelector('.udf-l-numbers text')?.textContent || '1', 10) - 1);
+      fLines.forEach((el, idx) => {
+        const m = this.xf(el); if (!m) return;
+        const p1 = m.transformPoint(new DOMPoint(el.x1.baseVal.value, el.y1.baseVal.value));
+        vibFrets.set(Math.max(0, fStart + idx), p1.x);
+      });
+      this.vibMeta = { strings: vibStrings, frets: vibFrets, vert: this.host.dataset.orient === 'v', lh: this.host.dataset.lh === '1' };
       for (const el of (this.printsLines ? [] : svg.querySelectorAll('line.udf-string, line.udf-fret, line.udf-nut'))) {
         const m = this.xf(el); if (!m) continue;
         const p1 = m.transformPoint(new DOMPoint(el.x1.baseVal.value, el.y1.baseVal.value)), p2 = m.transformPoint(new DOMPoint(el.x2.baseVal.value, el.y2.baseVal.value));
@@ -2314,13 +2525,20 @@ void main(){
         regions.push({ x0: Math.min(a.x, b.x), y0: Math.min(a.y, b.y), x1: Math.max(a.x, b.x), y1: Math.max(a.y, b.y), r: (+el.getAttribute('rx') || 0) * Math.hypot(m.a, m.b), fill: parseColor(getComputedStyle(el).fill) });
       }
       let inkSig = (document.fonts ? document.fonts.status : '');
-      // lit-rebuild v1: the labels (and fonts) shape the glass mask; the rest of this signature is printed ink only
-      let maskSig = inkSig;
+      // lit-rebuild v1 / A04: labels, fonts, and stable marker draw scale shape the glass mask
+      let maskSig = inkSig + '@' + (marks[0] && marks[0].m ? Math.round(Math.hypot(marks[0].m.a, marks[0].m.b) * 100) : 0) + '|';
       for (const k of marks) if (k.lab) maskSig += k.lab.textContent + (k.lab.getAttribute('font-size') || '') + (k.lab.childElementCount ? '~' + k.lab.childElementCount : '') + (k.sub ? '/' + k.sub.textContent : '') + ','; // glass accidentals v1: set in pieces cuts anew
       { const f0 = svg.querySelector('.udf-l-numbers text'), r0 = svg.querySelector('rect.udf-region');
         if (f0) inkSig += getComputedStyle(f0).fill; if (r0) inkSig += getComputedStyle(r0).stroke; }
       for (const el of svg.querySelectorAll(INK_SEL)) inkSig += ';' + (el.getAttribute('class') || '') + (el.getAttribute('x') || el.getAttribute('cx') || el.getAttribute('x1') || '') + ',' + (el.getAttribute('y') || el.getAttribute('cy') || el.getAttribute('y1') || '') + ',' + (el.getAttribute('width') || el.getAttribute('r') || el.getAttribute('x2') || '') + ',' + (el.getAttribute('height') || el.getAttribute('y2') || '') + (el.getAttribute('stroke-width') || '') + el.textContent;
-      return { marks, lines, cards: [], regions, sig: inkSig, sigMask: maskSig };
+      const inlays = [];
+      for (const el of svg.querySelectorAll('.udf-l-inlays circle.udf-inlay:not(.is-side):not(.udf-peg)')) {
+        const m = this.xf(el); if (!m) continue;
+        const p0 = m.transformPoint(new DOMPoint(+el.getAttribute('cx') || 0, +el.getAttribute('cy') || 0));
+        const r0 = (parseFloat(getComputedStyle(el).r) || +el.getAttribute('r') || 5.8) * Math.hypot(m.a, m.b);
+        if (r0 > 0.5) inlays.push({ x: p0.x, y: p0.y, r: r0 });
+      }
+      return { marks, lines, cards: [], regions, inlays, sig: inkSig, sigMask: maskSig };
     }
     tick(now) {
       if (this.jam && !this.jam.classList.contains('is-playing')) for (const id of this.t0.keys()) if (!this.tOff.has(id) && this.amp.has(id) && !(this.tapIds && this.tapIds.has(id))) this.tOff.set(id, now); // even light v1: a tap's light is not the band's
@@ -2637,7 +2855,7 @@ void main(){
     let theme = false, tree = false;
     for (const r of recs) { if (r.type === 'attributes') theme = true; else tree = true; }
     if (tree) queueScan();
-    if (theme) for (const s of surfaces.values()) if (s && s.ready) { s.readTheme(); s.schedule(true); }
+    if (theme) for (const s of surfaces.values()) if (s && s.ready) { s.readTheme(); s.inkKey = null; s.cvSig = ''; s.valid = null; s.schedule(true); }
   }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-theme'] });
   window.addEventListener('resize', () => { for (const s of surfaces.values()) if (s) s.schedule(true, true); });
   // lit-perf v1: scrolling can uncover paper drawn under older light; the frame draws it only if it is stale

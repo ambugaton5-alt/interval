@@ -1,14 +1,13 @@
 @font-face{font-family:"Interval Sans";src:url("@@FONTFILE:interval-sans-normal-4d357f0851.woff@@") format("woff");font-style:normal;font-weight:100 1000;font-display:swap}
 @font-face{font-family:"Interval Sans";src:url("@@FONTFILE:interval-sans-italic-e0b2c1c0fb.woff@@") format("woff");font-style:italic;font-weight:100 1000;font-display:swap}
-
-
 @font-face{font-family:"Interval Figures";src:url(@@FONT:interval-figures-normal-c7d498b6d9.woff@@) format("woff");font-weight:400;unicode-range:U+0030-0039;font-display:swap}
 @font-face{font-family:"Interval Figures";src:url(@@FONT:interval-figures-normal-cc3e9094ee.woff@@) format("woff");font-weight:500;unicode-range:U+0030-0039;font-display:swap}
 @font-face{font-family:"Interval Figures";src:url(@@FONT:interval-figures-normal-52e0861b3d.woff@@) format("woff");font-weight:600;unicode-range:U+0030-0039;font-display:swap}
 @font-face{font-family:"Interval Figures";src:url(@@FONT:interval-figures-normal-e875b498a7.woff@@) format("woff");font-weight:700;unicode-range:U+0030-0039;font-display:swap}
+@layer theme.paper {
 /* iv-day-paper v1 */
 /* iv-foundation v1: canonical tokens (OKLCH source: design/palette.py) */
-.iv:not(#x), .iv .udf:not(#x), .iv .ivst:not(#x), .iv .ivst-sheet:not(#x){--c-paper:#F8F5F0;--c-surface:#FDFBF7;--c-sunken:#EFEBE5;--c-raised:#FFFEFB;--c-rule:#E3DFD9;--c-line:#C9C5BE;--c-ink:#1D283B;--c-ink-2:#484D57;--c-ink-3:#65686D;--c-root:#C54128;--c-tone:#EBBB48;--c-tone-edge:#845D00;--c-char:#215196;--c-lamp:#EB9F37;
+.iv, .iv .udf, .iv .ivst, .iv .ivst-sheet{--c-paper:#F8F5F0;--c-surface:#FDFBF7;--c-sunken:#EFEBE5;--c-raised:#FFFEFB;--c-rule:#E3DFD9;--c-line:#C9C5BE;--c-ink:#1D283B;--c-ink-2:#484D57;--c-ink-3:#65686D;--c-root:#C54128;--c-tone:#EBBB48;--c-tone-edge:#845D00;--c-char:#215196;--c-lamp:#EB9F37;
   --iv-paper:var(--c-paper);--iv-surface:var(--c-surface);--iv-sunken:var(--c-sunken);--iv-raised:var(--c-raised);
   --iv-rule:var(--c-rule);--iv-line:var(--c-line);--iv-ink:var(--c-ink);--iv-ink-2:var(--c-ink-2);--iv-ink-3:var(--c-ink-3);
   --iv-accent:var(--c-root);--iv-accent-ink:#fff;--iv-accent-soft:color-mix(in oklab, var(--c-root) 12%, transparent);
@@ -27,10 +26,34 @@
   --iv-sans:"UDF Accidentals","Interval Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --fw-num:"UDF Accidentals","Interval Figures","Interval Sans",system-ui,sans-serif;
   --fw-mono:var(--fw-num);--fw-glyph:var(--iv-sans);--udf-font:var(--iv-sans);--udf-serif:var(--iv-serif);}
-.iv[data-theme=dark]:not(#x), .iv[data-theme=dark] .udf:not(#x), .iv[data-theme=dark] .ivst:not(#x), .iv[data-theme=dark] .ivst-sheet:not(#x){--c-paper:#151411;--c-surface:#1C1B18;--c-sunken:#0E0D0B;--c-raised:#22221F;--c-rule:#2D2C29;--c-line:#41403D;--c-ink:#EBE7DF;--c-ink-2:#C3BFB7;--c-ink-3:#9B9891;--c-root:#EC785B;--c-tone:#EEC765;--c-tone-edge:#EECD7E;--c-char:#9CC0F5;--c-lamp:#ECA84A}
+.iv[data-theme=dark], .iv[data-theme=dark] .udf, .iv[data-theme=dark] .ivst, .iv[data-theme=dark] .ivst-sheet{--c-paper:#151411;--c-surface:#1C1B18;--c-sunken:#0E0D0B;--c-raised:#22221F;--c-rule:#2D2C29;--c-line:#41403D;--c-ink:#EBE7DF;--c-ink-2:#C3BFB7;--c-ink-3:#9B9891;--c-root:#EC785B;--c-tone:#EEC765;--c-tone-edge:#EECD7E;--c-char:#9CC0F5;--c-lamp:#ECA84A}
 
 /* numbers that change never jitter; type renders with optical sizes */
-.iv:not(#x){font-optical-sizing:auto;font-synthesis-weight:none}
+.iv{font-optical-sizing:auto;font-synthesis-weight:none}
 .iv :is(.iv-ctxchip-key, .udf-fretnum, .udf-snum, [class*=bpm], [class*=-count], [class*=-num], .ivj-bpm, output) {font-variant-numeric:tabular-nums}
 /* one focus language: an ink ring on paper, never a hue */
-.iv :focus-visible:not(#x){outline:2px solid var(--c-ink);outline-offset:2px}
+.iv :focus-visible{outline:2px solid var(--c-ink);outline-offset:2px}
+}
+
+@layer tokens {
+  :root {
+    --z-base: 1;
+    --z-sticky: 10;
+    --z-dock: 20;
+    --z-popover: 30;
+    --z-sheet: 40;
+    --z-toast: 50;
+  }
+}
+@layer overrides {
+  .iv [hidden], .iv-udf .udf-main > [hidden], .iv .ivtn [hidden], .ivsr [hidden] { display: none; }
+  .iv-sr, .udf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  select.iv-native-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; pointer-events: none; }
+  .udf-inset .udf-scroller { overflow: hidden; max-height: none; }
+  .udf.is-present .udf-main { grid-template-columns: minmax(0, 1fr); }
+  .iv .iv-bar .iv-fb-read { display: none; }
+  @media (max-width: 640px) { .iv :is(.ivst, .ivst-sheet) .ivst-hide-xs { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .iv *, .iv *::before, .iv *::after, .udf *, .udf *::before, .udf *::after, .ivt-root, .ivt-root * { animation-duration: 0.001ms; animation-iteration-count: 1; transition-duration: 0.001ms; scroll-behavior: auto; } }
+  .udf.udf-reduced *, .udf.udf-reduced *::before, .udf.udf-reduced *::after { animation-duration: 0.001ms; transition-duration: 0.001ms; }
+  @media print { .udf-head, .udf-ctx, .udf-zoom, .udf-tabs, .udf-textview { display: none; } .udf-scroller { overflow: visible; } }
+}

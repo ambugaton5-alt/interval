@@ -1,47 +1,48 @@
-
+@layer components {
 /* iv-shell v1 */
 /* the tray */
-.iv-rail:not(#x){background:var(--c-surface);border-color:var(--c-rule);box-shadow:none}
-.iv-navitem:not(#x){margin:0;border-radius:0;background:none;box-shadow:none;transform:none;color:var(--c-ink-2);
+.iv-rail{background:var(--c-surface);border-color:var(--c-rule);box-shadow:none}
+.iv-navitem{margin:0;border-radius:0;background:none;box-shadow:none;transform:none;color:var(--c-ink-2);
   font-size:var(--iv-t-s);font-weight:550;letter-spacing:0;gap:4px;min-height:60px}
-.iv-navitem:not(#x)::after{content:none}
-.iv-navitem:not(#x):hover{background:none;color:var(--c-ink)}
-.iv-navitem:not(#x):active{transform:none;box-shadow:none}
-.iv-navitem:not(#x):active .iv-navitem-pill{transform:scale(.94)}
-.iv-navitem-pill:not(#x){width:56px;height:30px;border-radius:999px;transition:background-color .12s,transform .08s}
-.iv-navitem:not(#x):hover:not(.is-on) .iv-navitem-pill{background:var(--c-sunken)!important}
-.iv-navitem.is-on:not(#x){background:none;color:var(--c-ink);font-weight:700;transform:none;box-shadow:none}
-.iv-navitem.is-on:not(#x) .iv-navitem-pill{background:var(--c-ink)!important;color:var(--c-paper)!important}
-.iv-navitem:not(#x):focus-visible{outline:none}
-.iv-navitem:not(#x):focus-visible .iv-navitem-pill{outline:2px solid var(--c-ink);outline-offset:2px}
-.iv[data-motion=reduce] .iv-navitem-pill:not(#x){transition:none}
+.iv-navitem::after{content:none}
+.iv-navitem:hover{background:none;color:var(--c-ink)}
+.iv-navitem:active{transform:none;box-shadow:none}
+.iv-navitem:active .iv-navitem-pill{transform:scale(.94)}
+.iv-navitem-pill{width:56px;height:30px;border-radius:999px;transition:background-color .12s,transform .08s}
+.iv-navitem:hover:not(.is-on) .iv-navitem-pill{background:var(--c-sunken)}
+.iv-navitem.is-on{background:none;color:var(--c-ink);font-weight:700;transform:none;box-shadow:none}
+.iv-navitem.is-on .iv-navitem-pill{background:var(--c-ink);color:var(--c-paper)}
+.iv-navitem:focus-visible{outline:none}
+.iv-navitem:focus-visible .iv-navitem-pill{outline:2px solid var(--c-ink);outline-offset:2px}
+.iv[data-motion=reduce] .iv-navitem-pill{transition:none}
 
 /* place tabs (Fretboard's six questions) fit one row */
-@media (max-width:640px){
-  .iv-fb-nav:not(#x){width:100%}
+@media (max-width: 640px) {
+  .iv-fb-nav{width:100%}
 }
 
 /* phones on their side: the neck gets the width */
-@media (orientation:landscape) and (max-height:520px){
-  .iv:not(#x){--iv-rail:56px;--iv-bar:48px}
-  .iv-rail:not(#x){padding:4px 0;border-right:1px solid var(--c-rule)}
-  .iv-nav:not(#x){gap:2px}
-  .iv-navitem:not(#x),.iv-rail-foot .iv-navitem:not(#x){min-height:48px;width:56px;margin:0;padding:0}
-  .iv-navitem-t:not(#x){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .iv-navitem-pill:not(#x){width:44px;height:36px}
-  .iv-bar:not(#x){min-height:48px;padding-top:2px;padding-bottom:2px}
-  .iv-bar .iv-title:not(#x){display:none}
-  .iv-fb-nav .iv-fb-read:not(#x){display:none}
+@media (orientation: landscape) and (max-height: 520px) {
+  .iv{--iv-rail:56px;--iv-bar:48px}
+  .iv-rail{padding:4px 0;border-right:1px solid var(--c-rule)}
+  .iv-nav{gap:2px}
+  .iv-navitem,.iv-rail-foot .iv-navitem{min-height:48px;width:56px;margin:0;padding:0}
+  .iv-navitem-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .iv-navitem-pill{width:44px;height:36px}
+  .iv-bar{min-height:48px;padding-top:2px;padding-bottom:2px}
+  .iv-bar .iv-title{display:none}
+  .iv-fb-nav .iv-fb-read{display:none}
 }
 
 /* tuner v1: the bar holds a fourth tool. On narrow phones the tools close up (their 44 px targets stay whole) and the
    key chip trims its padding, so the longest place name, "Fretboard", keeps its one line at 360 px. */
-@media (max-width: 400px) {
-  .iv .iv-bar:not(#cp):not(#cq) { column-gap: 8px; }
-  .iv .iv-bar-tools:not(#cp):not(#cq) { gap: 0; }
-  .iv .iv-ctxchip:not(#cp):not(#cq):not(#cr) { padding-left: 11px; padding-right: 8px; }
+@media (max-width: 640px) {
+  .iv .iv-bar { column-gap: 8px; }
+  .iv .iv-bar-tools { gap: 0; }
+  .iv .iv-ctxchip { padding-left: 11px; padding-right: 8px; }
 }
-@media (max-width: 370px) {
-  .iv .iv-bar:not(#cp):not(#cq) { padding-left: 12px; padding-right: 12px; }
-  .iv .iv-title:not(#cp):not(#cq):not(#cr) { font-size: var(--iv-t-h3); }
+@media (max-width: 640px) {
+  .iv .iv-bar { padding-left: 12px; padding-right: 12px; }
+  .iv .iv-title { font-size: var(--iv-t-h3); }
+}
 }

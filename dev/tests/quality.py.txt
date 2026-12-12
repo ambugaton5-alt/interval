@@ -10,8 +10,7 @@ Serves the build from a local server (the amp captures need an AudioWorklet), on
   lighting   Standard draws the lit paper at the screen's pixels (1x here); High at 2x
   keys, bass the bass, piano and electric piano studio sets load behind their standard sets in Studio, and not in
              Standard (quality v4); the upright voice's double bass, in Studio only, at the standard upright's level (v5)
-  export     Studio saves a song with an electric guitar through the captured amp (an offline render of the live
-             graph); Standard saves it as it always has
+  export     Both tiers save electric guitar through their live capture size. The engine alone is the control.
   partner    Quick plans one answer; Deep weighs 64 and never plays a worse one than its first idea; a turn that repeats on purpose (a blues AAB line, a recall) stays as it is (node)
 """
 import json, os, subprocess, sys, time, socket
@@ -124,7 +123,7 @@ UPRIGHT = """async () => {
 LIT = """() => [...document.querySelectorAll('canvas')].map((c) => ({ w: c.width, css: Math.round(c.getBoundingClientRect().width) })).filter((c) => c.css > 200 && c.w > 0).map((c) => +(c.w / c.css).toFixed(2))"""
 
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required'])
+    b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--autoplay-policy=no-user-gesture-required'])
 
     errs = []
 
@@ -170,7 +169,7 @@ with sync_playwright() as p:
     check('studio: the upright voice plays a real double bass, as loud as the standard upright through the engine (RMS and K-weighted, within 1 dB)',
           u1['up'] == 'ready' and abs(u1['rms'] - u0['rms']) <= 1.0 and abs(u1['k'] - u0['k']) <= 1.0 and u1['peak'] < 0.99, [u0, u1])
     x0, x1 = st['export'], hi['export']
-    check('standard: a song is saved as before (the engine alone, the same audio with or without the amp path)', x0['a']['amped'] is False and x0['diffDb'] < -80, x0)
+    check('standard: the captured amp is saved and differs from the engine alone', x0['a']['amped'] is True and x0['b']['amped'] is False and x0['diffDb'] > -40 and x0['a']['peak'] < 0.99 and x0['prog'] == 1, x0)
     # integrate-1: the level is K-weighted loudness, as heavy guitar v3 levelled them (captured and modelled amp within 0.2
     # LK on its bench); plain RMS reads the modelled amp's extra lows as 1.8 dB more, which the ear does not
     check('studio: a song with an electric guitar is saved through the captured amp, as loud as the engine\'s own amp (K-weighted, within 1.5 dB), nothing clipped, progress reported',

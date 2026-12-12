@@ -8,7 +8,7 @@
    Where the fret you touched has no marker of its own, a visiting marker names the note for a moment. */
 (() => {
   const SLOP = 8, GATE = 0, VISIT = 1500;
-  const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
+  const read = (k) => { try { return JSON.parse(IntervalStore.get(k) || '{}') || {}; } catch (e) { return {}; } };
   const context = () => { try { const c = window.interval && window.interval.context; if (c && c.get) return c.get() || {}; } catch (e) {} return read('interval.context.v1'); };
   const prefs = () => { try { const c = window.interval && window.interval.context; if (c && c.prefs) return c.prefs() || {}; } catch (e) {} return read('interval.prefs.v1'); };
   const mod = (a, n) => ((a % n) + n) % n;

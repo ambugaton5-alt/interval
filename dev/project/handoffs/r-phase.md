@@ -157,3 +157,33 @@ and the gate is the one-surface match re-solved and the colour tests passing.
 
 5 Dec, session's headless Chrome, on this branch: smoke 35.8 s, depth_lint 104.7 s, press 41.3 s, morph 181.6 s,
 marker_states 54.2 s, even_light 41.3 s, first_view 27.5 s: all PASS, none needed a second try.
+
+## 8. Fretmarker Material Realism & Glyph Cohesion (10 Dec 2026 — Completed)
+
+Completed in `dev/src/folio/folio-lit.js` (rebuilt `folio-lit.js` `9396230b90`, hash updated in `index.html`):
+- **Unified linear-space glyph-to-face blending:** Face and glyph material properties (albedo, roughness, F0, specTint, micro-normals, clearcoat mask) now blend in linear physical space before a single `shadeM` + `pbrNeutral` + gamma pass, eliminating sRGB edge fringing and "pasted-on" stickers.
+- **Sub-pixel directional glyph micro-relief:** 4-tap sub-pixel sampling of `u_mask.b` along the live light vector `L` drives physically oriented cavity normals (`lg`), upper-left interior shadow (`labInSh`), delicate lower-right lip catchlight (`labOutRim`), and a 1 px perimeter collar (`labSeam`).
+- **Material-native glyph craft across all 6 token materials:**
+  - *Cinnabar urushi lacquer (`matId=1`):* Warm silk-ivory inlay sealed beneath continuous clearcoat (`inkCoat = 0.92`) with lacquer edge meniscus.
+  - *Kiln-glazed cobalt ceramic (`matId=3`):* Porcelain slip sealed beneath continuous vitreous kiln glaze (`inkCoat = 0.96`) with subtle cobalt edge-melt collar.
+  - *Honed Gabon ebony (`matId=0`, day):* Tight straight wood filaments + flush-lapped warm bone/ivory inlay sharing the hand-sanded satin finish.
+  - *Turned luthier's bone (`matId=0`, night):* Creamy warm alabaster-bone + crisply engraved sumi-walnut scrimshaw with warm lower-right lip catchlight.
+  - *Cotton rag chip (`matId=2`, `t-pn`) & vellum wafer (`matId=5`, `is-mini`):* Substantial die-cut cotton board thickness (`wallScale = 0.68`) + letterpress-debossed ink and border ring absorbing cotton tooth.
+  - *Satin brushed brass (`matId=4`):* Fine directional lathe grain + acid-etched dark bronze-patina glyph.
+- **Refined studio IBL & bevel rollover:** Softened skylight/desk-lamp window reflection, hemisphere ambient wrap, warm cotton-paper ground bounce, energy-conserving Fresnel diffuse attenuation, self-saturated side walls with base contact AO, and smooth C1 bevel rollover.
+- **Verified visually & numerically (10 Dec 2026, zero console/WebGL errors):**
+  - Day Ebony `9.07:1` · Day Cinnabar `4.62:1` · Day Cobalt `5.63:1`
+  - Night Bone `8.25:1` (`warmRB = 46`, well above `>= 12`) · Night Cinnabar `3.42:1` · Night Cobalt `3.72:1`
+
+## 9. Material Slice `R2b` · Dark Mode Brighter Legible Note Markers (10 Dec 2026 — Completed in Conv 06)
+
+**Goal (Chris, 10 Dec 2026):** Make dark mode noticeably more visibly legible with brighter resting note markers—especially across the upper frets (frets 12–22) and dyed roles (cinnabar, cobalt, charcoal cotton chips)—without flattening the dark-paper atmosphere or weakening the `>= 3.0:1` sounding-lantern pop.
+
+**Shipped implementation (`dev/src/folio/folio-lit.js` → `folio-lit.js` `9a7ecb7009`, `folio.css`):**
+1. **Raised the night marker-only lamp-falloff floor (`0.66 → 0.76` in `CFS` `pl` clamping)** while keeping the bare black-cotton desk sheet untouched (`one surface` worst channel diff `0.61` rest / `0.60` slid `<= 2.5`) so markers read like luminous physical objects seated on dark stock all the way to fret 22.
+2. **Selective luminous night material & inlay lift (`u_night`-gated, preserving Day mode):**
+   - *Night Cinnabar (`matId=1`):* Lifted `NIGHT_DYE` (`[228, 76, 46]`), deeper inner vermilion pocket + brighter outer chamfer bevel & warm crimson subsurface rim, and lifted under-lacquer silk-ivory inlay (`inkDiff = 2.75`, `inkLift`, `plTok`) → measured **`4.69:1` (fret 1) / `4.98:1` (fret 22)** (`>= 4.2:1`, up from `3.42:1`) with true red hue **`9.5° <= 25°`**.
+   - *Night Cobalt (`matId=3`):* Lifted cerulean-cobalt body (`[64, 126, 224]`), kiln-glazed chamfer catchlight, and crisp underglaze porcelain slip (`inkDiff = 2.82`, `inkLift`, `plTok`) → measured **`5.43:1` (fret 1) / `5.64:1` (fret 22)** (`>= 4.6:1`, up from `3.72:1`).
+   - *Night Bone (`matId=0`):* Calibrated alabaster-bone diffuse reflectance (`diffScale = 0.76`), engraved sumi-walnut ink (`[0.004, 0.003, 0.002]`), and matched night octave ring (`[196, 191, 183]`) → measured **`4.69:1` (fret 1) / `4.94:1` (fret 22)** (`>= 4.5:1`), sounding-vs-silent lantern pop **`3.14:1`** (`>= 3.0:1`), warmth **`R-B = 35.0`** (`>= 12`), octave hoop **`0.171 <= 0.214`**, and gentle falloff **`1.21:1`** (`1.05..1.35`).
+   - *Night Cotton Chips (`matId=2`, `t-pn`) & Vellum Wafers (`matId=5`, `is-mini`):* Lifted slate-charcoal cotton body (`#2E2B27`), warm-bone debossed ring & letterpress ink (`#D8D0C0`) → measured **`11.96:1` (fret 1) / `10.22:1` (fret 22)** (`>= 6.5:1`).
+   - *Day Ebony (`@F6`) & Cast Film Light:* Calibrated day-only inner ember rim band (`4.96:1 >= 3.0:1`, face `0.061 < 0.10`, sounding letter `9.49:1 >= 7.0:1`) and halogen cast pool white balance (`6 px: 20.3x >= 3.0`, `24 px: 1.37x <= 1.5`, `G/R = 0.744 >= 0.74`).

@@ -9,8 +9,8 @@
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var visible = function (el) { if (!el) return false; var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-  var store = { get: function () { try { return localStorage.getItem(KEY); } catch (e) { return 'done'; } },
-                set: function (v) { try { localStorage.setItem(KEY, v); } catch (e) {} } };
+  var store = { get: function () { try { return IntervalStore.get(KEY); } catch (e) { return 'done'; } },
+                set: function (v) { try { IntervalStore.set(KEY, v); } catch (e) {} } };
   var api = function () { return window.interval && window.interval.api; };
 
   function h(tag, attrs, kids) {
@@ -263,7 +263,7 @@
     var choice = function (kick, title, sub, hash, k) {
       return h('button', { type: 'button', class: 'ivt-choice', style: '--k:' + k, onclick: function () {
         // app audit v1: the answer picks the Library's "start here" path (I can play a bit: the second path)
-        try { localStorage.setItem('interval.start.v1', ['new', 'explore', 'play'][k] || 'new'); } catch (e) {}
+        try { IntervalStore.set('interval.start.v1', ['new', 'explore', 'play'][k] || 'new'); } catch (e) {}
         finish('done'); go(hash); } },
         [h('small', null, [kick]), h('strong', null, [title]), h('span', null, [sub]), h('i', { class: 'ivt-arrow', 'aria-hidden': 'true' }, ['→'])]);
     };
@@ -357,7 +357,7 @@
 
   // ------------------------------------------------------------------ styles
   var css = '' +
-  '.ivt-root{position:fixed;inset:0;z-index:2147483000;pointer-events:none;font-family:var(--iv-sans,system-ui,sans-serif);--ivt-scrim:rgba(24,28,36,.58);opacity:0;transition:opacity .28s ease}' +
+  '.ivt-root{position:fixed;inset:0;z-index: var(--z-sheet);pointer-events:none;font-family:var(--iv-sans,system-ui,sans-serif);--ivt-scrim:rgba(24,28,36,.58);opacity:0;transition:opacity .28s ease}' +
   '.ivt-root.is-in{opacity:1}.ivt-root.is-leaving{opacity:0}' +
   '.ivt-block,.ivt-cover{position:fixed;pointer-events:auto;background:transparent}' +
   '.ivt-hole{position:fixed;border-radius:14px;box-shadow:0 0 0 200vmax var(--ivt-scrim);pointer-events:none;transition:left .5s cubic-bezier(.2,.8,.2,1),top .5s cubic-bezier(.2,.8,.2,1),width .5s cubic-bezier(.2,.8,.2,1),height .5s cubic-bezier(.2,.8,.2,1),opacity .3s}' +
@@ -368,7 +368,7 @@
   '.ivt-card{position:fixed;pointer-events:auto;box-sizing:border-box;width:min(380px,calc(100vw - 24px));background:var(--iv-raised,#FDFDFB);color:var(--iv-ink,#1F2A3A);border:1px solid var(--iv-line,#CDC9BF);border-radius:16px;box-shadow:var(--iv-shadow-lg,0 28px 60px -26px rgba(40,38,32,.42));padding:18px 18px 14px;transition:left .45s cubic-bezier(.2,.8,.2,1),top .45s cubic-bezier(.2,.8,.2,1),opacity .25s,transform .25s}' +
   '.ivt-card.is-swap{opacity:0;transform:translateY(6px)}' +
   '.ivt-root.is-moving .ivt-card{opacity:.0}' +
-  '.ivt-root.is-center .ivt-card{left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}' +
+  '.ivt-root.is-center .ivt-card{left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}' +
   '.ivt-root.is-center .ivt-card.is-swap{transform:translate(-50%,calc(-50% + 8px))}' +
   '.ivt-kick{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--iv-ink-3,#5A5955);font-weight:700;margin:0 28px 6px 0}' +
   '.ivt-title{font-family:var(--iv-serif,Georgia,serif);font-style:italic;font-weight:500;font-size:1.45rem;line-height:1.15;margin:0 28px 8px 0;color:var(--iv-ink,#1F2A3A)}' +
@@ -418,10 +418,10 @@
   '.ivt-choice strong{font-size:1.05rem}.ivt-choice span{font-size:.88rem;color:var(--iv-ink-2,#44494F)}' +
   '.ivt-arrow{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-style:normal;font-size:1.2rem;color:var(--iv-accent,#C8402A)}' +
   '.ivt-note{font-size:.82rem;color:var(--iv-ink-3,#5A5955);text-align:center;margin:4px 0 0}' +
-  '@media (max-height:640px){.ivt-hero{display:none}}' +
-  '@media (prefers-reduced-motion:reduce){.ivt-root *,.ivt-root{animation:none!important;transition:none!important}.ivt-n,.ivt-pills li,.ivt-choice{opacity:1}}';
-  var st = document.createElement('style'); st.id = 'ivt-style'; st.textContent = css; document.head.appendChild(st);
+  '@media (max-height: 640px) {.ivt-hero{display:none}}' +
+  '@media (prefers-reduced-motion: reduce) {.ivt-root *,.ivt-root{animation:none;transition:none}.ivt-n,.ivt-pills li,.ivt-choice{opacity:1}}';
+  var st = document.createElement('style'); st.id = 'ivt-style'; st.textContent = '@layer components{' + css + '}@layer overrides{.ivt-root.is-center .ivt-card{left:50%;top:50%}}'; document.head.appendChild(st);
 
-  window.IVTour = { start: start, finish: finish, reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} } };
+  window.IVTour = { start: start, finish: finish, reset: function () { try { IntervalStore.remove(KEY); } catch (e) {} } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto); else auto();
 })();

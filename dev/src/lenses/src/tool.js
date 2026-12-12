@@ -35,7 +35,7 @@ function tool(api) {
       const bar = NB({ k: 'ln-nb',
         view: lv ? { value: lv[1], options: views, onChange: (v) => { stop(api); location.hash = hrefs[v]; } } : null,
         extra: L0 && (L0.id === 'common' || L0.id === 'voice') && h.voicesFocus ? [h.voicesFocus(L0.id === 'common' ? 'common' : 'guide')] : null,
-        labels: m.fg ? { value: S.st.fingers ? 'fingers' : 'notes', options: [{ value: 'notes', label: 'Notes', hint: 'Letter names' }, { value: 'fingers', label: 'Fingers', hint: 'Which finger plays it' }], onChange: (v) => { S.set({ fingers: v === 'fingers' }); render({ refit: false }); persist(); } } : null,
+        labels: m.fg ? { value: S.st.fingers ? 'fingers' : (api.context.prefs && api.context.prefs().labels) || 'notes', options: [{ value: 'notes', label: 'Notes', hint: 'Letter names' }, { value: 'degrees', label: 'Degrees', hint: 'Numbers from the home note' }, { value: 'both', label: 'Both', hint: 'Name with its degree' }, { value: 'fingers', label: 'Fingers', hint: 'Which finger plays it' }, { value: 'blank', label: 'Blank (Recall)', hint: 'Plain dots: tap any fret to reveal' }], onChange: (v) => { if (v === 'fingers') S.set({ fingers: true }); else { S.set({ fingers: false }); api.context.setPrefs && api.context.setPrefs({ labels: v }); } render({ refit: false }); persist(); } } : null,
         more: [m.fg ? { id: 'fgkind', label: 'Box system', value: S.st.fg && S.st.fg.kind === 'nps' ? 'nps' : 'compact', options: [{ value: 'compact', label: '4-fret box', hint: 'One finger per fret, a stretch where the scale needs it' }, { value: 'nps', label: '3 per string', hint: 'Three notes on every string' }], onChange: (v) => { S.set({ fg: v === 'nps' ? { kind: 'nps', start: 0 } : { kind: 'compact', from: m.fg ? m.fg.frame.from : null }, anchor: null }); render(); persist(); } } : null] });
       return l('div', { class: 'iv-ln-headwrap' }, head, bar);
     }
@@ -88,7 +88,7 @@ function tool(api) {
     const links = [];
     if (L && L.demo && C.demo(L.demo)) links.push(W({ k: 'ln-demo', label: 'Show me how it works', icon: 'play', kind: 'is-quiet', title: C.demo(L.demo).question, onClick: () => startDemo(L.demo) }));
     for (const exId of (L ? L.exercises : ['E05']).slice(0, 2)) { const ex = EX.byId[exId]; if (ex) links.push(W({ k: `ln-ex-${exId}`, label: `Practice: ${ex.title}`, icon: 'practice', kind: 'is-quiet', href: `#/practice/lens.${exId}?fresh=1&from=fretboard`, title: ex.objective })); }
-    if (L && (L.id === 'common' || L.id === 'follow' || L.id === 'voice')) links.push(W({ k: 'ln-grips', label: 'These chords inside the scale', icon: 'fretboard', kind: 'is-quiet', href: '#/fretboard/shapes?view=map&grips=1', onClick: () => stop(api) }));
+    if (L && (L.id === 'common' || L.id === 'follow' || L.id === 'voice')) links.push(W({ k: 'ln-grips', label: 'These chords inside the scale', icon: 'fretboard', kind: 'is-quiet', href: '#/fretboard/shapes?grips=1', onClick: () => stop(api) }));
     if (L && L.id === 'follow') links.push(W({ k: 'ln-jam', label: 'Jam with these changes', icon: 'jam', kind: 'is-quiet', onClick: () => toJam(m) }));
     else links.push(W({ k: 'ln-jam', label: 'Jam in this key', icon: 'jam', kind: 'is-quiet', onClick: () => toJam(m) }));
     const opts = (S.st.lens && S.st.lens.opts) || {};
@@ -116,7 +116,7 @@ function tool(api) {
     const chordish = L && (L.id === 'common' || L.id === 'follow' || L.id === 'voice');
     const rd = api.content.readings.find((r) => r.id === LENS_READ[L && L.id]);
     return HO({ k: 'ln-ho',
-      see: chordish ? { label: 'These chords inside the scale', href: '#/fretboard/shapes?view=map&grips=1', onClick: () => stop(api) } : { label: 'The whole scale', href: '#/fretboard/shapes', onClick: () => stop(api) },
+      see: chordish ? { label: 'These chords inside the scale', href: '#/fretboard/shapes?grips=1', onClick: () => stop(api) } : { label: 'The whole scale', href: '#/fretboard/shapes', onClick: () => stop(api) },
       read: rd ? { label: rd.title, href: `#/library/${rd.id}` } : null,
       practice: ex ? { label: ex.title, href: `#/practice/lens.${ex.id}?fresh=1&from=fretboard`, title: ex.objective } : null,
       jam: { label: L && L.id === 'follow' ? 'Jam with these changes' : 'Jam in this key', onClick: () => toJam(m) } });

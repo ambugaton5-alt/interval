@@ -13,7 +13,7 @@ rel: motif; call-and-response; cadence; pickup
 read: E12
 read[guitar]: B14
 read[ukulele]: u12
-practice: Call and answer | #/practice/call-answer
+practice: Call & Answer | #/practice/call-answer
 s: A musical sentence: a group of notes that starts, goes somewhere and stops, often over two or four bars. The space between phrases is what lets them breathe.
 
 @ motif | Motif
@@ -30,7 +30,7 @@ rel: phrase; half-cadence; improvisation; aab
 read: B15
 read[guitar]: B15
 read[bass]: bs07
-practice: Call and answer | #/practice/call-answer
+practice: Call & Answer | #/practice/call-answer
 s: One phrase answered by another: a question, then a reply. In the blues the voice calls and the guitar answers, and it's one of the most natural ways to improvise.
 
 @ sequence | Sequence
@@ -107,7 +107,7 @@ aka: lick {!next:the}; licks
 rel: riff; phrase; improvisation; motif
 read: bj05
 read[guitar]: B14B
-practice: Call and answer | #/practice/call-answer
+practice: Call & Answer | #/practice/call-answer
 s: A short, ready-made phrase you've learned and can drop into a solo. Licks are vocabulary; the skill is in varying them, not reciting them.
 
 @ riff | Riff
@@ -124,7 +124,7 @@ read: E12
 read[guitar]: B14
 read[ukulele]: u12
 read[bass]: bs07
-practice: Call and answer | #/practice/call-answer
+practice: Call & Answer | #/practice/call-answer
 jam: Jam | #/jam
 s: Making up music as you play, inside a key, a set of chords and a style. Most of it is choosing well from what you already know: a scale, a few licks, the chord tones.
 
@@ -372,10 +372,19 @@ s: Slashes on the staff with chord symbols above: play the chord in that rhythm,
 
 @ relative-pitch | Relative pitch
 aka: relative pitch
-rel: perfect-pitch; interval; inner-hearing; solfege
+rel: perfect-pitch; interval; inner-hearing; solfege; tonal-gravity
 read: E11
-practice: Hear an interval | #/practice/hear-interval
+practice: Interval Ear | #/practice/hear-interval
 s: Hearing notes by their distance from each other or from home, rather than knowing their names outright. It can be trained at any age, and it's what most musicians actually use.
+
+@ tonal-gravity | Tonal gravity
+aka: tonal gravity; scale-degree gravity
+needs: scale-degree; tonic
+rel: tonic; resolution; leading-tone; relative-pitch; solfege
+hear: C4+E4+G4:1.5 B3:1 C4:2
+read: LX-HOME
+practice: Tonal Gravity | #/practice/hear-degree
+s: The felt pull of each scale degree toward or away from home once a key is in your ear. The tonic feels settled, the 5th poised, and the 7th leans hard upward by a semitone into 1.
 
 @ perfect-pitch | Perfect pitch
 aka: perfect pitch; absolute pitch; exact pitch

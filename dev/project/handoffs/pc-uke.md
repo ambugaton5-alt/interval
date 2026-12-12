@@ -145,3 +145,37 @@ useful", and the Jam chord cards "refined, aesthetically pleasing, useful and le
 5. Ukulele depth: its own movable shapes in place of the CAGED dead end; strumming vocabulary; fingerpicking and
    campanella; low-G and D-tuning content; repertoire.
 6. Graphics for capable PCs, measured on his GPU (the realism plans R2 to R6 continue there).
+
+## E. Ukulele Full-Parity Plan (10 Dec 2026 — Matching Guitar Mode's Breadth & Quality)
+
+**Direction (Chris, 10 Dec 2026):** Flesh out Ukulele mode so it is a first-class instrument matching Guitar mode's depth, tools, interactivity, and song repertoire—zero `"not yet"` or `"CAGED needs six strings"` dead ends anywhere in Interval.
+
+### Audit of Remaining Guitar vs. Ukulele Gaps (10 Dec 2026)
+- **Shape system dead end:** `16-module.js` still disables CAGED/Box shapes on GCEA ukulele (`"CAGED shapes assume standard-interval tuning..."`).
+- **Practice dead ends:** `practice.js` returns `"not yet"` on ukulele for **Triads** and **Arpeggios**, and **CAGED Connections** is 6-string guitar only.
+- **No Campanella visualization:** High-G re-entrant tuning's signature superpower (overlapping harp-like notes across alternating strings) has no dedicated Fretboard view.
+- **Strumming & Jam gap:** Missing ukulele-specific stroke vocabulary (`chunk` backbeat, Formby `split stroke`, `triplet`/`fan` stroke, T-I-M-A fingerpicking), dedicated baritone ukulele voicing, and uke-authentic Jam accompaniment patterns.
+- **Curriculum gap:** `content.json` holds `148` guitar readings vs. only `19` ukulele readings (`u00–u12` + 6 baritone) and `0` ukulele *Behind the Song* articles.
+
+### Two-Phase Parity Rollout
+
+#### Phase `U1` · Core Geometry, Practice Parity & Campanella View (✅ Implemented & Verified Locally in **Conv 07**, 10 Dec 2026; awaiting Chris's Gate 7 ukulele check)
+1. **`FDCAG` (`C–A–G–F–D`) Movable Shape System (`theory.js`, `fingering.js`, `atlas.js`, `16-module.js`):** Shipped native 4-string `UKE_FDCAG` shapes for High-G (`G4-C4-E4-A4`), Low-G (`G3-C4-E4-A4`), and D-tuning (`A4-D4-F♯4-B4`), plus 4-string `BARI_CAGED` families on Baritone (`D3-G3-B3-E4`) across `fingering.js`, `Box Atlas`, `Chords` (`Chord X-Ray` + dynamic 3-string voice-leading sets), generalized `L17` Guide Tones, and Practice *Shape Connections*. Zero `"CAGED needs six strings"` dead ends remain.
+2. **Ukulele Triads & Arpeggios in Practice (`practice.js`):** Shipped re-entrant-aware 3-string *Triad Chains* (`4–3–2` and `3–2–1`) and playable 4-string *Arpeggio Outlines* routes so all 6 Practice v4 Skill Areas and Guided Courses run end to end on ukulele with zero `"not yet"` messages (`trust_engine` #40 + Chrome CDP Ukulele `U1` checks PASS).
+3. **Campanella View (`fb-svg-layers.js`, `atlas.js`, `16-module.js`):** Shipped `Show › Campanella View` (`computeCampanellaPaths` + `.fb-camp-arc` SVG sustain arcs) highlighting cross-string re-entrant harp paths on ukulele.
+
+#### Phase `U2` · Ukulele Audio, Strumming Vocabulary, Dual-Edition Runtime & Curriculum (**Conv 10**)
+1. **✅ Authentic Ukulele Stroke & Jam Engine (Implemented & verified locally 11 Dec 2026; awaiting Chris's Gate 10 ear check):** Added percussive dead-note `UkeChunkVoice` (`band-engine.js`, `IntervalBand.chunk`), dedicated mahogany `baritone` ukulele voice (`D3–G3–B3–E4`, `bariEq` + `GuitarBus` resonances) and Low-G bass-register warmth (`ukeEq`), 4-string re-entrant-aware `ukuleleGrip` + Jam `uke`/`baritone` voices + 4 ukulele accompanist parts (`uke_chunk`, `uke_split`, `uke_fan`, `uke_tima`), and *Strum Lab* Level 7 (*Ukulele strokes*) + Chord Changes presets (`Island chunk`, `Formby split`, `Triplet / fan`, `T-I-M-A pick`) in `play.js` & `practice.js`.
+2. **✅ Dual-Edition High-G / Low-G / Baritone Interactive Lesson Runtime (Implemented & verified locally 11 Dec 2026):** `lab.js`, `06-fretboard-place.js` (`co()`), and `dev/corpus/markdown.mjs` now dynamically adapt diagrams, automatic `same` (unison) / `8ve` (octave) ties, Campanella arcs, Baritone transpositions, and audio examples whenever switching High-G ↔ Low-G ↔ Baritone ↔ D in the Key chip or inline lab switcher — plus `"Adapt to my instrument"` on fixed-tuning labs.
+3. **⏳ Intermediate → Advanced Ukulele Curriculum (+20 Readings — Handed Off to Claude, see `handoffs/conv10-claude-content-outline.md`):**
+   - *FDCAG Up the Neck* (`u14`–`u17`)
+   - *Strumming Beyond Island Strum: Chunks, Splits, Triplets & Fans* (`u18`–`u21`)
+   - *Campanella & Fingerstyle Foundations* (`u22`–`u25`)
+   - *Chord-Melody Arranging on Four Strings* (`u26`–`u29`)
+   - *Low-G Jazz, Bossa & Walking Bass + Baritone & D-Tuning* (`u30`–`u33`)
+4. **⏳ Ukulele *Behind the Song* Suite (5 Interactive Dissections — Post-Legal Gate, respecting `docs/04`):**
+   - *Riptide* (High-G + Capo 1 — re-entrant pitch vs. string order & island-strum syncopation)
+   - *Somewhere Over the Rainbow* (High-G — chord-melody: vocal line on string 1 over moving inversions)
+   - *While My Guitar Gently Weeps* (Low-G vs. High-G — descending chromatic bassline comparison)
+   - *Campanella Baroque Study (Minuet in G)* (High-G — overlapping open-string harp resonance)
+   - *La Vie en Rose / Dream a Little Dream* (High-G & Baritone — movable `FDCAG` 6th/maj7/dim7 passing harmony)

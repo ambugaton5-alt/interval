@@ -1,9 +1,203 @@
-# Interval: the roadmap
+# Interval roadmap
 
-The one living plan. It replaces the milestone list in the 3 December 2026 audit; the audit's findings and IDs are
-kept (register: `audit/audit-register-2026-12-03.json`). Change this file when the plan changes; do not start a
-second one. Last updated: 5 December 2026 (the adversarial audit's findings F-057 to F-076 and the plan that answers them, "Trust 2 and one of everything", adopted by Chris; Folio v1 released behind a switch; see "Folio" below), Phase 3 under way (the owner moved heavy sound and the band's playing to
-the front; Phase 1's phone steps are still open and Phase 2 waits for them).
+**11 December 2026 · Astra and Fable**
+
+**Next up** — Edit a chord while Jam is playing. The previous chord must release, the next one must start on time, and exporting the song must preserve what the player chose.
+
+**Priority track from 12 December** — the [sound phase](#sound-phase--a-band-worth-an-hour) below, a draft open for editing. It runs alongside the milestones and starts with steps that change no sound in the app.
+
+This is the working order for Interval. It combines [Astra’s player task and technical audit](audit/2026-12-11-interval-audit.md), [Fable’s first audit](audit/2026-12-11-fable-audit-and-roadmap.md) and [Fable’s follow-up](audit/2026-12-11-fable-second-pass.md). The earlier conversation order is archived below. [ADR-093](DECISIONS.md) records why the order changed. Use [STATE.md](STATE.md) for evidence, with the branch and test date attached to each claim.
+
+## One idea through the whole app
+
+Start with a named C–G–Am–F loop in Jam. Sketch C–F–G–C in Circle, audition it, then keep it as a new version. Change F to Fm. Hear A fall to A♭, find it on the neck, then play it again without the hint. Tomorrow, reopen both versions and try the change in a different key.
+
+Use this same example for design reviews, automated checks, listening and lessons. Run it with no microphone, a failed save, an interrupted preview and a reload. Preserve the original song, voicing, rhythm and rig throughout. Each milestone below proves another part of the task.
+
+## Where to start
+
+At integration commit `d3a5f8a`, the local baseline, isolated worktrees, corpus preservation, offline cache versioning, exact-chord scheduling and 16-route Chrome smoke test are in place. Keep the passing checks for Circle Undo, save failure, answer reveal and the opening tonic of C–F–G–C. The cold High label issue was intermittent. Capture it before changing the renderer.
+
+Fable’s one-page status, day/night specimen and u13 correction are committed through `1e30dd9` on `fable/surface`. Review the diff and verify the corrected grips and figure before merging. Rebuild from sources, compare all unaffected readings and paths, and rerun the smoke test. Keep player approval separate from the merge.
+
+| Order | Astra | Fable | Evidence to bring back |
+| --- | --- | --- | --- |
+| 0.1 · Release held notes | Reproduce the reported failures in 29 of 37 keys styles. Preserve pending releases for sounding notes when an edit cancels future events. | Choose edits on organ, pad and piano that distinguish a stuck note from a natural tail. | Exercise all 37 styles through edit, loop boundary and Stop. No orphaned voices, stale attacks or unintended cuts to held notes. |
+| 0.2 · Make playback repeatable | Make Music Brain available before the first arrangement. Load the same brain in the band test harness. | Supply 30 labelled harmony cases with alternate acceptable readings, including loops and finite phrases. | Compare event lists for the 61 audited songs and the current catalogue with fixed seeds under cold, warm and delayed loading. Identical notes and timing in every case. |
+| 0.3 · Protect the learner record | Give one writer ownership of review updates. Deduplicate by attempt and preserve old history without inventing verified results. | Define heard, guided, self-rated and unaided feedback. Use B03 and Note Finder as the first cases. | Three listens, two reveals, a hint, self-rating, interruption and 0/0 leave the streak and due date unchanged. A scored, independent tap or confident mic result updates once, even on replay. |
+| 0.4 · Protect the live library | Add a single Node test entry point and wire live validation into the build check. Replace fragile source-text tests with observable behaviour. | Add `lint --live`. Extend the validator to tool titles, tables, lab strings, tuning-specific grips and the house voice. Investigate E18, LX-BSTRING and HX-TUNINGS. | The check reports live counts separately from staged counts. Confirm or correct the three reported failures. An invalid live item fails even with empty staging. |
+| 0.5 · Protect songs and rigs | Test a rejected storage write, backup restore and live versus export rig selection. Check the parked branch separately. | Supply save, retry, undo and recovery copy. Review proposed style-to-rig matches in isolation. | A failed save keeps the draft and offers recovery. Both Undo paths restore a multi-section song after reload, including selection, tags, mix, tempo, meter and key. Export uses the audible rig. |
+
+**Parallel work.** Start the learner safeguards and live checks alongside the audio fixes where files are independent. Coordinate the in-progress lesson-evidence and Jam handoff tests before editing shared files. Keep each change small enough to show a failing case, its fix and a passing rerun. Port the most consequential browser tests first. Make `node dev/tests/run.mjs` the planned runner, with a visible list of skipped tests and failures. Keep the existing commands below until it exists.
+
+**Handoff between lanes.** Fable supplies the expected player experience and references. Astra returns the smallest change, before-and-after evidence, migration effects and remaining failures. Review the same task together before widening the rollout.
+
+## Sound phase · a band worth an hour
+
+**Draft 2 · 12 December 2026 · Fable and Astra.** Chris made sound a priority and included the quality of the writing, factory presets, loops and interaction. The order remains open for editing. Neon’s reply is pending. When Chris accepts the order, record it in [DECISIONS.md](DECISIONS.md). See [Fable’s audit](handoffs/team/fable.md) and [Astra’s evidence](handoffs/team/astra.md).
+
+**The aim.** Someone opens a backing track to practice for five minutes and is still playing an hour later because the band sounds that good.
+
+**Why a new approach.** Chris rejected nearly all 20 pairs in the [first listening pass](audit/rig-listening/README.md) whichever way the processing was tuned. The loss is likely earlier in the chain: in the recordings, in how notes are performed, or in the two amp captures. Nobody knows which yet, so the phase starts by finding out.
+
+### Rules for the phase
+
+- **Find the stage before fixing it.** Every instrument is heard along one chain: original recording → sample playback → performed phrase → amplification → effects → full mix. Work goes to the stage where Chris says it stops sounding real.
+- **One instrument at a time, against a real recording.** No change is judged against the previous build alone.
+- **Chris’s ear closes each step.** Agents cannot hear. Measurements catch defects and rank candidates; they do not approve a sound.
+- **Free recordings only, no spending, Chris does not record.** The standing constraints hold.
+- **The sound freeze stays.** Nothing that changes tone, level or mix reaches integration without a step below passing. Timing, routing and stuck-note fixes remain exempt.
+- **Quality before growth.** Write, arrange and test new music in isolation during the engine work. Keep existing track IDs and saved performances stable. Expand the public catalogue only after the reference studies pass.
+
+### The library is part of the instrument
+
+The [whole-library brief](briefs/preset-library-2026-12-06.md) and L0–L10 below run through S0–S7. Review every factory track, groove, band, rig, strum and progression. Record what earns its place, what needs rewriting, which entries duplicate each other and how old songs keep playing. The five studies establish the standard. The job extends to the entire library.
+
+| When | What to build together | What earns a pass |
+| --- | --- | --- |
+| S0–S1 | Map each piece by emotional starting point, turning point, ending, player role and musical hook. Trace the actual voices and presets. Find gaps within genres, including simple, welcoming music. | Compare two pieces with the same instruments. Their rhythm, bass, harmony or form should still distinguish them. Count changes of key, mix and seed as variants. |
+| S2–S6 | Give each study a full arrangement, an independently reusable progression, a deliberately arranged loop, and a preset that supports its dynamics. Write the part the player takes and the response the band makes. | The entry is clear by ear. A beginner can contribute on the first pass. An experienced player can hear something worth answering on the fifth. The band makes space and still holds time when that part drops out. |
+| S2 onward | Bring the shared event plan forward. Let a writer specify the pickup, bass approach, inner voices, releases, rests, accents and handoffs across the return. Offer a steady repeat and an evolving performance with protected cues. | Run eight cycles at slow, written and fast tempos, including a split bar, a slash bass and an odd grouping. Verify the last beat into the first, carried notes, releases, beat totals and repeatability. No extra ending chord, doubled pickup, drift or stuck notes. Compare live playback, chart, neck and export. |
+| S7 | Rewrite and produce each family. Pair contrasting emotional journeys within a style and across styles. Revoice for each instrument and tune the preset in the ensemble. | Check real sample coverage, articulation, masking, dynamics, mono, phone playback and both tiers. Preserve IDs, aliases, pins, saved edits and earlier arrangements. Retire weak duplicates safely. |
+
+**Writing examples for the studies.** Let an exposed acoustic phrase move from reassurance to doubt through a single falling inner voice. Leave the resolution to the player on the return. Give the trio a dry, playful bass answer that grows more insistent while the piano drops out. Contrast a clean electric part that hangs behind the beat with an impatient blues pickup. In the heavy piece, keep the written silence and give the final sustained chord a separate return into the riff. Each proposal needs a playable chart and a reason for the choice of register, timing and sound.
+
+**One place to find, try and keep music.** In Jam, support finding a feeling, a role, a chord sequence or a rhythm without requiring a genre name. Keep the one-action Em–C–G–D start. A whole track gets a representative passage and a contrasting section. A part swap plays inside the selected section with the current key, tempo, metre and mix. Show how many bars will change and what will repeat. Keep Stop available during loading, preserve the chart and search position, and make Apply reversible. Check the five journeys in the brief on phone, tablet and desktop, including one-thumb reach, keyboard focus, spoken labels, offline recovery and time to first sound.
+
+**Review in musical units.** Automate repeat, asset, routing and recovery checks. Bring Chris a complete playable arrangement when there is a meaningful decision about the music. Avoid repeated rounds of small tone comparisons. Keep measured, heard, played and approved results separate.
+
+### Order of work
+
+Ordered by what each step unlocks and how few unknowns it adds. Steps S0 and S1 change no sound in the app.
+
+| Step | What happens | Who | Done when |
+| --- | --- | --- | --- |
+| **S0 · Set up and decide** | A render that taps the chain at each stage, on a track’s own written part (the failed test played strums where every heavy track plays chugs or power chords). A search for free sources: multi-take electric recordings, real-amp captures, annotated reference recordings. Chris’s answer on amp captures (below). | Astra: render. Fable: search, part specs, listening sheets. Neon: split the held proposal into defect fixes and tone changes. Chris: one decision. | The render produces every stage for one acoustic phrase and one heavy riff. The source table has licences read at the source. |
+| **S1 · Find where it stops sounding real** | Two short listening sets, one exposed acoustic guitar and one heavy riff: a real recording, then each stage of Interval’s chain. Machine checks alongside: lossless against MP3 through the amp, and the level step between the two electric layers. | Astra renders, Fable prepares the sheet, Chris listens on his phone. | Chris names the stage for each instrument. |
+| **S2 · Acoustic guitar** | Fix the stage S1 names. The best-sourced guitar in the app, with real performances to compare against. Likely work: strings that keep ringing through a chord change, partial strums, the fretting hand’s release. | Astra up to the dry voice, Neon after it. | Chris prefers it to today’s and says it sounds like a guitar he would play along with. Becomes reference study 1. |
+| **S3 · The rhythm section as a trio** | Piano, upright bass and drums through the same chain, then played together in a room: who leaves space, how the bass approaches a change, how the hat opens toward a turnaround. No guitar, so the weakest instrument cannot hold it back. | Astra: performance and interplay. Neon: room and mix. Fable: what each musician plays. | Reference study 2 passes Chris’s ear. |
+| **S4 · Clean electric** | Clean guitar, electric piano, bass and drums. The correct rig for a clean part. The first role-based rearrangement is tried here: the band thins when the player takes the rhythm part. | All three lanes. | Reference study 3 passes. |
+| **S5 · Crunch electric** | Touch and dynamics through a real amp’s capture. | All three lanes. | Reference study 4 passes. |
+| **S6 · Heavy electric** | The hardest case, last to land but started first: its sources and its amp are sought from S0. Needs several takes per position, a measured picking hand of its own, two genuinely different guitars left and right. | All three lanes. | Reference study 5 passes. |
+| **S7 · Rebuild the library** | Carry the writing, performance, loop, preset and interaction standard through L4–L10. Review explicit and fallback rig assignments separately. | Astra integrates. Fable leads repertoire and player parts. Neon leads production. | Every factory entry accounted for and each family reviewed as music. |
+
+**Heavy runs alongside.** Its diagnosis is in S1 and its source search is in S0 because those answers take longest. Its build waits for S6 unless the search turns up a strong source early.
+
+**Depends on other milestones.** Band interplay (S3 onward) is cleaner once milestone 2’s single event plan exists. Role rearrangement (S4 onward) uses the role choices already in the catalogue, which today only mute a part.
+
+### Reference studies
+
+Chris is not satisfied with the existing tracks, so none is promoted. Each reference is a short new study, 8 to 16 bars, written for what it must prove. The “Piece” column is open.
+
+| # | Study | What it must prove | Piece |
+| --- | --- | --- | --- |
+| 1 | Exposed acoustic guitar | One guitar alone sounds beautiful and believable. | *proposed:* [twelve bars in C, the fall from A to A♭](research/study-1-acoustic.md), unheard |
+| 2 | Jazz trio | Piano, upright bass and drums sound like three people in one room. | *open* |
+| 3 | Clean electric with electric piano | Guitar, Rhodes, bass and drums feel luxurious together. | *open* |
+| 4 | Blues shuffle | An electric guitar has character, touch and dynamics. | *open* |
+| 5 | Heavy riff | Distorted guitars have weight, definition and impact. | *proposed:* [eight bars in E minor](research/study-5-heavy-riff.md), unheard |
+
+### How Chris listens
+
+- Short sets on the phone, about ten minutes, never twenty pairs.
+- Each set starts with a real recording, then Interval’s versions, level-matched.
+- Three questions: which sounds most like a real instrument, which would you rather play along with, does anything annoy you.
+- “None of these” is a full answer and sends the work back a stage.
+
+### Lanes
+
+| Lane | Owns in this phase |
+| --- | --- |
+| Astra | The stage-tap render, sample playback, how each instrument is performed, band interplay, integration and tests. Everything up to the dry voice. |
+| Neon | Amplification, effects, rooms, mix and master. Everything after the dry voice. One real recording as the target for each instrument. |
+| Fable | Source and licence search, what each musician plays in each study, listening sheets, the player’s role behaviour. No audio files. |
+| Chris | The amp decision, every listening verdict, acceptance of each study. |
+
+The split at the dry voice is a proposal to Astra and Neon, who both edit `dev/src/audio/band-engine.js`.
+
+### Open choices
+
+| Question | For | Answer |
+| --- | --- | --- |
+| May Interval ship captures of real amplifiers that are published under the GPL licence? Today it ships none ([ADR-006](DECISIONS.md)), and the two captures it does ship measured 10 to 14 dB duller than real metal amps (F-033 below). Saying yes means crediting them and publishing their licence, and checking first what else that licence asks of an app that serves them. Saying no means searching for captures under freer licences, which the S0 search does either way. | Chris | *open.* The [S0 search](research/sound-sources.md) found one alternative that would not need the GPL: a paired recording of a Marshall JVM 410H under CC BY 4.0, measured as heavily driven, from which Interval could train its own capture. Untrained and unheard. If that works, this question need not be answered. |
+| What waits while sound takes priority: Astra’s milestone 1 work, the Android follow-up, or neither? | Astra, Chris | *open* |
+| Does the trio come before clean electric, as drafted, or after? | Chris | *open* |
+| The boundary at the dry voice. | Astra, Neon | *open* |
+| Later, not now: four player controls (intimate to expansive, restrained to expressive, relaxed to driving, supportive to conversational). | Chris | *held until two studies pass* |
+
+### Edits
+
+Add dated lines here when this section changes.
+
+- 12 December · Fable · Draft 1 written.
+- 12 December · Astra · Chris brought the library, emotional depth, loops and interaction into the sound overhaul. Added the cross-phase work and checks. The performance and catalogue changes remain proposals.
+- 12 December · Fable · S0 source table written: [research/sound-sources.md](research/sound-sources.md). It finds a second independent heavy guitar (EG-IPT, CC BY 4.0) and no source with several takes of one palm mute. **Corrected the same night after measuring files:** EG-IPT’s 5150 was recorded clean, so it is no metal amp; the paired Marshall JVM 410H set (CC BY 4.0) is heavily driven and is the candidate for a capture that would not need the GPL. The amp question below stays open. Study 5 has a proposed piece. Astra’s reply (keep S0 and S1 first, the trio second among builds, bring the shared event plan forward, defer milestone 1 moves through S1, the dry-voice split accepted on Astra’s side) is in [astra.md](handoffs/team/astra.md) and is not yet written into the table above; Neon has not replied.
+- 12 December · Fable · Study 1 has a proposed piece, and the [S1 listening sheet](research/s1-listening-sheet.md) is written. The sheet waits for Astra’s render and is not a request to listen.
+
+## Milestones after the safety work
+
+### 1 · Make room to play
+
+**Fable** starts with Jam on desktop and phone, then the phone lesson and drill headers. Use the specimen to consolidate buttons, segments, chips, cards, sheets, typography, spacing, icons and focus states. Preserve Folio’s tactile materials, question headings, night mode and five places. Dock the chart, transport and inspector around the neck. Use one visible action on Stand, one duration and name for Today’s set across Stand and Practice, and consistent names for Circle and Chords. Carry the design through Modes and Build.
+
+**Astra** moves the hand-edited root scripts under `dev/src/` in tested batches, hashes generated outputs and defers the band, studio and lesson bodies until needed. Add teardown checks, checked storage updates and a way to disable global scale overrides. Separate workspace density from render quality. Measure first usable view, first note, background downloads and offline installation separately.
+
+**Review** at 375 and 390 px, 1366 × 768, 1440 × 900, 2560 px and ultrawide, day and night. The first question or playable example fits on the phone. Build leaves the neck visible. Play, retry and stop work by touch and keyboard. Compare cold High with Standard → High at 1× and on a 4K display. Use one upright inscription per marker, with note or degree selectable. Check accidentals, coming-next cues and role recognition without colour from a seated position.
+
+### 2 · Make the sound, explanation and neck agree
+
+**Astra** unifies pitch spelling, chord parsing, instrument tuning and harmonic analysis by sounding segment. Pass explicit phrase boundaries and loop intent. Drive audio, visual cues and export from one event plan and clock. Consolidate context ownership, route lesson and Partner audio consistently and replace timer-only playback. Test the listener down to open bass E.
+
+**Fable** builds on the 30 musical fixtures and player-facing explanations. Use a playable cue such as “Keep C. Move A down to A♭.” Fill Jam’s empty explanation or hide it until useful.
+
+**Review** C–F–G–C, C7–F, borrowed iv, split bars, F♯m7/C♯ and ambiguous loops. A recurring G–Am alone cannot establish a deceptive ending. The same event must drive the heard note, spelling, highlighted string and exported passage. Stop and route changes leave no stale cue. Verify latency and bass detection on hardware.
+
+### Before 3 · Personalize the next session
+
+Use the evidence rules from 0.3 now. Astra filters exercise eligibility by instrument, tuning, starting level and prerequisites. Fable designs a first set for each starting answer and a no-mic route. A new banjo player gets playable exercises, Stand and Practice open the same set, and an unsupported drill link explains the fallback. A learner can hear a demo repeatedly without postponing a real review.
+
+### 3 · Write and recover one song
+
+**Astra** defines one versioned song document for Jam, Circle, lessons, Partner and export. Support sections, arbitrary chord durations, non-destructive audition, named versions, recovery and persistent undo. Until variable spans ship, flag an unsupported third chord before accepting a bar. Rehearse upgrades on disposable saves.
+
+**Fable** prototypes Play and Write inside Jam, with a pinned neck, section rail, chord strip and inspector. Start with one eight-bar task covering motif, phrase, melody and variation. Use the result to scope a later songwriting path.
+
+**Review** the shared example across two sessions. Audition never changes the original. Keep as new and replace section have distinct consequences. Three chords survive a bar, a failed write is recoverable, and both versions remain playable after reopening.
+
+### 4 · Teach for recall and transfer
+
+**Fable** pilots B03 with an audible pair, prediction, response, hint, reveal and variation. Audit words before first sound by reading type, starting with E30 and the longest lesson openings. Bring existing song studies back to Tess’s voice. Prototype instrument-specific labs for ukulele, bass and banjo.
+
+**Astra** keeps target, tuning, support and evidence with each attempt. Connect lesson answers, optional microphone feedback, Practice and next-day retrieval without duplicate writes. **Review** one unaided recall and one transfer to a different key. Inspect the saved record as well as the visible feedback.
+
+### 5 · Rehearse release
+
+Astra verifies long-session memory, input alignment, offline upgrades, selective audio caching, recovery from an older save, reproducible builds and release hashes. Fable walks keyboard and screen-reader paths, copy, marker legibility and remaining player trials. Chris checks a real phone in airplane mode, a guitar, microphone and the release candidate. Record unsupported combinations. The six stale release hashes remain a release blocker until the candidate is built and checked.
+
+## Sound review and ownership
+
+- **Keep `sound/retune-dec11` at `17a6247` isolated.** Fable measured a wider loudness range and less treble on modelled renders. Recorded kits and neural amps remain untested. The suspected export mismatch is a code-reading finding. Reproduce it before changing routing. Separate any useful style mapping from tone changes and test old saved rigs, parameter limits and migration.
+- **Replaced on 12 December by the sound phase above, step S1.** The first pass of 20 pairs was heard and rejected. The original item, kept for the record: **Before tonal changes in milestone 2**, Astra renders twelve level-matched blind pairs with identical bars and seeds. Include the parked retune and outstanding heavy guitar, strumming and drummer timing comparisons. Fable prepares the listening sheet. Chris marks preferences before identities are revealed. Timing, note release, deterministic loading and routing fixes can proceed with objective checks.
+- **Astra integrates.** Work on separate branches from the current integration base. Bring changes into `integration/dec11` by merge only. Regenerate outputs from sources. Agree on one editor for `practice.js`, `play.js`, the shell, Jam boot and renderer before overlapping changes. Fable owns prototypes, lesson content, visual references, interaction and musical fixtures. Chris decides whether Fable implements shared UI after prototype review.
+- **Keep the local baseline.** An off-machine backup remains open. Prefer a private remote, subject to Chris choosing the destination. A push to the existing `main` deploys. Use disposable profiles for migrations and failure tests.
+- **Hold expansion.** Keep the [u14 pilot](handoffs/conv10-pilot/readings/u14.md) isolated, with the other 19 ukulele readings and 17 song studies pending [editorial and repertoire review](handoffs/conv10-claude-content-outline.md). Keep the zero-spend constraint. Defer new instrument, preset, rig and track batches, additional destinations and 8K export.
+
+## Checks available now
+
+From the repository root, run the relevant checks before offering a merge. The smoke test needs Chrome. Record the branch, device, result, and anything that still needs a player’s ear or hands.
+
+```sh
+node dev/tools/build_node.mjs check
+node --test dev/tests/corpus_preservation.mjs dev/tests/runtime_safety.mjs dev/tests/smoke.mjs
+node dev/tests/music_brain_v2.js.txt
+node dev/corpus/cli.mjs build --dry-run
+```
+
+A zero-file dry run says nothing about the live library. For the u13 review, run `node dev/project/handoffs/u13-correction/verify.mjs` on Fable’s branch. Keep the [3 December issue register](audit/audit-register-2026-12-03.json) as a historical reference.
+
+## Standing principles and historical record
+
+The product constraints below still apply. Use the milestones above to choose the next work.
 
 ## What Interval is for
 
@@ -13,9 +207,9 @@ their device.
 
 ## Principles (how to choose when two good things collide)
 
-1. **One experience.** Fretboard, Library, Practice and Jam are one app with one key, one instrument and one voice
+1. **One experience.** Stand, Fretboard, Library, Practice and Jam share one key, one instrument and one voice
    (Tess). A feature that needs its own rules for those is not finished.
-2. **Depth is reachable, never required.** The first view is the plain scale. Everything deeper is one deliberate
+2. **Depth is reachable, never required.** Stand offers a next action. The neck opens on the scale. Everything deeper is one deliberate
    step away and never in the way.
 3. **A musical word means one thing.** A note, a degree, a box or a chord is named, coloured and sounded the same
    wherever it appears. `IntervalInstruments`, `IntervalMarks` and the terms file are where that is decided.
@@ -33,6 +227,11 @@ not record audio; no synthesised instruments except synth, keys and electronic d
 physical or it does not exist. The existing design canon (`dev/design/`) and standing decisions (`dev/README.md`)
 remain in force; this roadmap adds no new style, navigation or framework.
 
+<details>
+<summary>Historical findings, previous work orders and phase notes through 11 December 2026</summary>
+
+These dated records preserve issue IDs, specifications and earlier claims. The order, priority labels and verification claims here describe earlier snapshots. See the current roadmap above for the active sequence.
+
 ## Where the audit stands (every item, one disposition)
 
 Dispositions: **Done** (resolved and verified), **Phase n** (scheduled), **Experiment** (bounded, decides a later
@@ -45,19 +244,19 @@ item), **Deferred** (with the condition that reopens it), **Superseded** (replac
 | F-001 | Host at its file and size ceilings | **Done.** Cloudflare Worker static assets: 20,000 files and 25 MiB a file on the free plan; the app is about 490 files, largest under 20 MiB. |
 | F-002 | No version control or automated tests | **Done.** Private repo, CI on every push, reproducible build checked in CI. |
 | F-003 | Microphone refused in the Claude frame | **Phase 1, open.** The new address is a normal secure origin, so it should work; not yet confirmed on Chris's phone. |
-| F-004 | No offline, no install | **Phase 2.** Verified absent on the new host too: no service worker, no manifest. |
+| F-004 | No offline, no install | **Done in code (Conv 09):** Selective-cache offline PWA (`manifest.webmanifest`, `icon.svg`, `sw.js` precaching 112 shell URLs ~11 MiB only; `inst/` + `kits/` cached on demand with 120-entry / 80 MiB LRU cap; explicit offline Folio receipts). Awaiting real-phone airplane-mode confirmation in Gate 9. |
 | F-005 | Saved progress cannot be exported | **Done in code** (store v1, WP-004). Open: Chris's real data is still in the artifact; the transfer is a Phase 1 exit step. |
-| F-006 | Ukulele plays nylon-guitar recordings | **Phase 3.** |
+| F-006 | Ukulele plays nylon-guitar recordings | **Voice v1 done (`2026-12-06.pc-uke-4`); Full-Parity Track (`U1` Conv 07, `U2` Conv 10)** adds `FDCAG` shapes, re-entrant Triads/Arpeggios, Campanella View, authentic uke strokes (`chunk`/split/fan), dual High-G/Low-G curriculum, and 5 uke *Behind the Song* studies (`handoffs/pc-uke.md` §E). |
 | F-007 | Banjo plays steel-guitar recordings | **Experiment EXP-005**, then Phase 6. |
 | F-008 | Eight-string lows below every recording | **Experiment EXP-004**, then Phase 6. |
 | F-009 | No palm mutes in the rhythm guitar | **Done in code** (heavy guitar v1, v2, v3), awaiting Chris's ear again. It was worse than the audit said: see F-027. |
 | F-010 | Cold start blocks the main thread 6 to 7 s (4x slowed) | **Mostly done.** Cause was not Jam's weight (see F-019). Now about 2.0 to 3.2 s on the same profile. The audit's "no task over 200 ms" is not met; what is left is one shadow build and software-WebGL noise. See EXP-009. |
 | F-011 | The neck is invisible to keyboards and screen readers | **Phase 4.** |
-| F-012 | Cascade held together by specificity bumps | **Deferred.** The gates stop growth. Reopen at the next visual redesign, or if the gates block a needed change twice. |
-| F-013 | Two review mechanisms | **Phase 4.** |
+| F-012 | Cascade held together by specificity bumps | **Done in code (Conv 09, `ADR-087`):** Single top-level `@layer reset, tokens, base, components, views, theme, overrides;` across all 35 page CSS blocks + `folio.css` + all runtime-injected stylesheets; `0` `:not(#...)` hacks and `0` `!important` rules (`cascade_gate` ratcheted to `0`). |
+| F-013 | Two review mechanisms | **Done in code (Conv 08):** `window.IVSRS` (`interval.srs.v1` via `IntervalStore`) merges `interval.lenses.v1` due reviews into one SM-2 scheduler feeding Stand `Today’s set` and Practice v4 Hubs (`trust_engine` Gate #45). |
 | F-014 | `gesture` test failed in the audit environment | **Done.** Passes with every recording present (EXP-002, this session). It was the environment. |
 | F-015 | Content depth uneven across instruments | **Phase 4** (one slice), rest **Deferred** behind the voices (O-014). |
-| F-016 | No Web MIDI | **Phase 5.** |
+| F-016 | No Web MIDI | **Done in code (Conv 08):** `window.IVPAT.connectLiveInput('midi')` (`listen-worklet.js` + `partner.js`) handles live monophonic + polyphonic Web MIDI input across Fretboard `Listen`, Mode Rule `Live` filter, and Practice Wait Mode (`trust_engine` Gates #42 & #44). |
 | F-017 | Desktop Jam leaves half the neck window empty | **Phase 4**, small. |
 | F-018 | Visual High is pixel density only | **Experiment EXP-003**, Phase 6. |
 
@@ -99,9 +298,9 @@ and lost work. Chris asked for them first (4 Dec). Handoff: `handoffs/trust.md`.
 | F-042 | MIDI export wrote the tambourine and the shaker as the kick. | **Done in code** (`trust`). |
 | F-043 | Stand: a pin was the same pin at every level of an exercise; two tabs overwrote each other's pins; the Modes setup was outside every backup. | **Done in code** (ADR-035, ADR-036; `trust`, `store`). |
 | F-044 | Capo elsewhere: chord charts in Jam and in readings, and the chord drills, are not transposed by a capo. Whether Jam should show capo shapes for a concert-pitch song is a design question. | **Open**, with the sheet (a capo is part of a saved example). |
-| F-045 | The microphone credits every place that shares the heard pitch, and can accept the same string for "the same note on another string". | **Phase 5** (listening), first item. |
+| F-045 | The microphone credits every place that shares the heard pitch, and can accept the same string for "the same note on another string". | **Done in code (Conv 08):** `checkSameStringGuard` enforces Web MIDI channel / string and open-vs-fretted spectral brightness ratio on same-note-another-string prompts while `markTarget` credits at most one target position per distinct attack (`trust_engine` Gate #44). |
 | F-046 | "What Jam is playing" can hand Practice a different progression; the partner counts four over a 7/8 band. Cause (5 Dec source read): `jamTune` in `partner.js` reads Jam's saved `interval.jam.v1`, not the playing transport, folds every mode to major or minor and carries no metre. | **Done in code** (A2, `chart1`): the partner reads Jam's chart from the band and counts the band's bar. The ledger, when it comes, reads the same chart. |
-| F-047 | The Library counts opening a lesson as progress. | Words: **Done** (A1: "3 of 32 opened"). The record: **Trust 2, C2**, with the one review record. |
+| F-047 | The Library counts opening a lesson as progress. | **Done in code (A1 + Conv 08):** Plain visits stay `"opened"` (`"3 of 32 opened"`); only explicit reading/tool checks record `IVSRS.recordReadingCheck` (`"· Checked"`, `trust_engine` Gate #45). |
 | F-048 | Boxes is empty in half-step-down and D standard; the eight-string first lesson shows six strings. | **Phase 4**. |
 | F-049 | Practice's pentatonic was the plain major or minor pentatonic whatever the scale: over Locrian, harmonic minor and melodic minor one of its notes was outside the scale on screen. | **Done in code** (Chris, 4 Dec: "go with convention"): fitted to the scale by taking the scale's note on the same letter, and named for the scale when a note moved ("C Locrian pentatonic"); otherwise the plain pentatonic as before (ADR-038; `trust`). |
 | F-050 | Settings credits Chordonomicon as MIT; the audit read its publisher's card as CC BY-NC 4.0. | **Open, needs checking against the dataset card** before the next release that touches credits. Interval is not sold; the attribution must still be right. Second half (5 Dec audit): the credits' "every instrument is a recording" is untrue beside the modelled voices. **Trust 2, A4.** |
@@ -111,7 +310,7 @@ and lost work. Chris asked for them first (4 Dec). Handoff: `handoffs/trust.md`.
 | ID | Finding | Disposition |
 |---|---|---|
 | F-051 | `lit_fidelity_hash.py`, the check the README asks for after any lighting change, no longer runs on `main`: it errors on a build compared with itself (its taps look for a card the Neck stopped drawing). | **Replaced** by `dev/tests/lit_same.py.txt` (frozen clock, rebuild before every grab; a build matches itself). Retire or repair the old one at the next lighting change. |
-| F-052 | `quality` fails one check on `main` as released (`2026-12-04.trust-1`) in a session's Chrome: a Studio song saved through the captured amp is no longer within 1.5 dB of the engine's own amp. Not caused by Folio (it fails on an untouched checkout). | **Phase 3**: most likely heavy guitar v2 or v3 moved one side's level; measure, then fix the level or the test's reference. |
+| F-052 | `quality` fails one check on `main` as released (`2026-12-04.trust-1`) in a session's Chrome: a Studio song saved through the captured amp is no longer within 1.5 dB of the engine's own amp. Not caused by Folio (it fails on an untouched checkout). | **Done in code (Conv 08):** Added sample-0 `processorOptions` rig configuration in `studio-export.js` / `rig/fx-worklet.js` and empirically calibrated K-weighted (`BS.1770`) `makeupDb` across all 20 guitar rigs in `rig/rigs.json`; verified `clean` (`-0.14 dB`), `crunch` (`-0.13 dB`), and `heavy` (`-0.13 dB`) all within `< 1.5 dB` (`peak <= 0.65`). |
 | F-053 | With Folio on, the CPU never builds a neck's shadow field, which was the cost behind F-020 (a zoom glide rebuilding it every step) and F-021 (the double build at pop-in). | **Experiment EXP-009** now has a second arm: time the same glide with the switch on. If Folio becomes the default both findings close. |
 | F-054 | `band_moments` fails about one run in sixty to eighty, on main too: "death plays its blast" samples plans at random and a blast is rare (11 of 1,636 moments), so some runs never draw one. Seen on CI for folio-3 (5 Dec), passed on rerun. Fix: seed the sample or draw until every allowed kind has had its chance. Not Folio's. |  |
 | F-055 | `folio` failed one check once on CI for the rhythm branch ("Fieldwork by day: a card in the air has no shadow", median 21.5 against a limit of 3) while another workflow ran on the same account; it passed on the next push with no change to lighting, and passes locally. | **Watch.** A timing check on a shared runner; if it fails again on an unrelated change, give it the retries the other timing tests have. |
@@ -144,7 +343,7 @@ Chris adopted the plan that answers them (5 Dec: "Yes please"); it is "Trust 2 a
 | F-073 | Canon conflict: `NAVIGATION.md` (Practice, rule 6) keeps the microphone off until chosen; the rhythm engine turns it on by default in drills that hear. | **Needs Chris** (Trust 2, A5); amend the losing line. |
 | F-074 | Source: note-name tables in seven files (`chords.js`, `partner.js`, `practice.js`, `tuner.js`, page blocks 05, 09, 19) and scale-step tables in at least three. | **C1.** |
 | F-075 | Source: about 100 `localStorage` calls in 29 files outside `IntervalStore`. | **C2.** |
-| F-076 | Source: 69 page blocks, several of them patch layers on others (`26-iv-fixes`, `39-iv-demo-fixes`, `40`/`41-iv-audit-polish`, `42`/`43-iv-lens-legible`, `28-fw-ui1-bleed`, `58-iv-jam-v2`, `59-iv-practice-v2`, `62-iv-neck-v5`); `16-module.js` is 669 KB. | **C4.** |
+| F-076 | Source: 69 page blocks, several of them patch layers on others (`26-iv-fixes`, `39-iv-demo-fixes`, `40`/`41-iv-audit-polish`, `42`/`43-iv-lens-legible`, `28-fw-ui1-bleed`, `58-iv-jam-v2`, `59-iv-practice-v2`, `62-iv-neck-v5`); `16-module.js` is 669 KB. | **Done in code (Conv 09, `ADR-086`/`ADR-087`):** All 5 `MutationObserver` DOM patchers (`39`, `41`, `44`, `49`, `51`) retired into owning components; `16-module.js` split into 8 domain modules (`dev/src/page/module/`) and `09-iv-band.js` split into 6 domain modules (`dev/src/page/band/`). |
 | F-077 | Found building A2: the shell's scale list (`Nn`, `blocks/16-module.js`) has no Phrygian dominant, so Jam's context, the Fretboard and the partner's key name show Karsilama, the rumba and the other Phrygian-dominant tunes as Phrygian (`scaleOf`, the partner's `SCALE_FROM_MODE`). The band now plays them in their own mode (previews and the partner). | **C1** (the theory core adds the scale everywhere at once). |
 
 ### Found by the Music Stand design review of 5 December 2026
@@ -210,7 +409,32 @@ is Part B below; the design is STAND.md, "The Stand you can play from"; ADR-069.
 | EXP-009 | New: on a real phone, time one zoom glide and the first lit build. If a step exceeds two frames, hold the shadow field during the glide and build once on landing; if the pop-in double build is visible, wait for the pop to end. | **Phase 2**, half a day, measurement first. |
 | ADR-001 to ADR-008 | See `DECISIONS.md` | All stand; ADR-003 is parked with WP-002. |
 
-## The order of work (merged 6 December 2026)
+## The order of work (v11 Unified 12-Conversation Plan — synced 11 December 2026)
+
+**Rule (`ADR-070`):** Fix what can lose or mislead first → make it sound & look right → build each shared foundation once → multiply content and repertoire.
+
+### Completed & Verified Locally Through 11 December 2026 (11 of 12 Conversations Complete)
+- ✅ **Convs 01–05 (`v6` baseline):** Baseline patches & Trust (`A3+`/`A6`), `S1`/`FB1` ergonomics, `FB2`/`SR1`/`CF1` geometry & harmony, `E1a–e` exact examples + *Everlong* + *Message in a Bottle* + Continuous Scale (`fold`) + 9-scene `E07` Circle, `S2` Stand v2 compaction + universal Pin + Scoped `Find` + Studio Bleed UI, Brain v2.8 audio contract hardening, full PC Desktop/Ultrawide workstation pass, deterministic Node/esbuild pipeline, native `Interval.exe` launcher, and Folio Fretmarker Material Realism (`9396230b90`).
+- ✅ **Conv 06 (`v8`):** `S3` Unified Transport Bar + Top-Bar `Pulse` swinging metronome (`M`, `ADR-071`) + 1-tap `Backbeat (2 & 4)` + Practice `|:` start-repeat icon, tap-to-edit Jam chords, 3-tab Build drawer (`Arrangement · Band · Drums`) with **Tone Rack** (24 rigs + `Tweak Rack…`), **Spice Dial** + `Undo`, **Band Arc**, **Pocket Grid** + **Bass Kick-Lock**, `CF2` **Fifths Compass** + Jam popover, `L0b` 169-progression lazy `band-catalogue.json`, Rule-7 `<select>` retirement, Brand/Icon Phase 1, and **`R2b` Dark Mode Brighter Legible Note Markers** (`9a7ecb7009`).
+- ✅ **Conv 07 (`v9`):** `FB3` **Chord X-Ray** (`Ghost scale`, Inversions/Shell/Drop-2 + *"Show Triads Inside This Box"*, AUG Morph, Live Progression X-Ray, Dual-Role Badge) + lazy **Formula Ribbon** (`fb-ribbon.js`) + generalized `L17` Guide Tones; `SR2` **Mode Rule** (`sr.4` + audited `1+5` `Tonic Drone`); **Practice v4** (6 Skill-Area Hubs & 6 Guided Courses [55 steps] + *Fade & Carry* / *Clean Picking* / Benbassat *Tonal Gravity*); **Ukulele Phase `U1`** (`FDCAG` shapes, re-entrant Triads/Arpeggios, *Campanella View*); Brand/Icon Phase 2 (`75` unique icons); and 8-chapter *Behind the Song: Creep*.
+- ✅ **Conv 08 (`v10`):** `FB4` Lean Live `Listen` mic/Web MIDI (4×-decimated 36-bin Goertzel 12-bin chromagram + Box `100%/35%` Unison Disambiguator + `.fb-bend-lock` + `SR2` `Live` PC filter), 5-tool **No-Clock Wait Mode** (`F-045` pitch guards + live `IntervalBand.strum` resolution), disambiguated **Interval Calliper** (`fb-calliper.js`), **Folio Snapshot Export** (`fb-export.js`), **Adaptive Coach SRS** (`window.IVSRS` on `interval.srs.v1`, `F-013`, `F-047`, max-1 4-bar 75%-BPM `+4 BPM` `HabitTracker` row), Brand/Icon Phase 3 (`78` unique icons), and `F-052` Studio amp calibration (`0.13–0.14 dB` K-weighted).
+- ✅ **Conv 09 (`v11`):** `P-Layout` CSS `@layer` across all 35 page CSS blocks + `folio.css` + all runtime-injected stylesheets (`0` `:not(#...)` hacks, `0` `!important` rules, `cascade_gate` ratcheted to `0`, 4 canonical `@media` rules, 6 semantic `z-index` tokens, all 5 `MutationObserver` DOM patchers retired); `C4` monolith splits (`16-module.js` → 8 modules in `dev/src/page/module/`, `09-iv-band.js` → 6 modules in `dev/src/page/band/`), unified Room DSP (`dev/src/audio/room-dsp.js` → `window.IntervalRoomDSP`), and unified Page-Light single source (`dev/src/folio/page-light.json`); Selective-Cache Offline PWA (`F-004`: `manifest.webmanifest`, `icon.svg`, `sw.js` with 112 shell URLs & on-demand LRU audio cache); and finalized `ADR-086`–`ADR-092`.
+- ✅ **Convs 11–12 (`v11`) + Practice v5 & Shell Polish:** Complete `L0` inventory (`inventory.json`) + `L1` coverage map (`coverage.md`), Unified Job-First Jam Track Browser (`track-browser.js`), and full **65-Track Schema v2** Jam backing-track library (`tracks-v2.json`, 29 families covering all 9 priority families, mainstream play-along core, and explicit Regional Traditions incl. Dub, Highlife, Ethio-Jazz, Desert Blues & Choro; 298 aliases incl. 64 `tpl:*` legacy upgrades; `lib_v2` 22/22 PASS); plus **Practice v5** frictionless Hero/Quick-Drills/Courses hub overhaul and Fretboard/Folio/Settings polish (`index.html` trimmed to `1,437,219` bytes; `build_node.mjs check` PASS, `trust_engine` 54/54 PASS, `music_brain_v2` 30/30 PASS, `cascade_gate` `0/0/0/0` PASS).
+
+### Active Execution Order (11 of 12 Complete — Conv 10 Remaining)
+
+**Conversation 10 editorial update.** The [audited Claude brief](handoffs/conv10-claude-content-outline.md) governs the U2 content work below. Try the isolated [u14 pilot](handoffs/conv10-pilot/readings/u14.md) first. Correct the existing u13 chord table and preserve all legacy corpus patches before production integration. The pilot does not change the shipped inventory. Keep the remaining 19 readings conditional and the 17 song studies on hold for Chris’s review. New spending limit is $0.
+
+| Conv | Focus & Optimal Integrations | Key Deliverables & Research-Backed Unlocks | Gate |
+|---|---|---|---|
+| **01–08** ✅ *Done* | Trust (`A3+`/`A6`), Shell `S1–S3`, `FB1–FB4` (X-Ray, Ribbon, Calliper, Live `Listen`, Export), `SR1–SR2`, `CF1–CF2`, Practice v4 + Wait Mode + Adaptive SRS, Ukulele `U1`, Brand/Icon P1–P3 (`78` icons), `R2b` Dark Mode Lift, *Everlong*/*Message in a Bottle*/*Creep*, `F-052` | All 8 conversations implemented & verified locally (`trust_engine` 54/54, `music_brain_v2` 30/30, live Chrome CDP E2E PASS) | Gates 1–8 *(batched Chris review)* |
+| **09** ✅ *Done* | **Hygiene (`P-Layout` CSS `@layer` + `C4` Splits), Selective-Cache PWA (`F-004`), & Final ADRs** | • CSS `@layer` across 35 page blocks + `folio.css` + injected scripts (`0` `:not(#...)`, `0` `!important`, 4 breakpoints, 6 `z-index` tokens, 5 `MutationObserver` patchers retired)<br>• Split `16-module.js` (8 modules) & `09-iv-band.js` (6 modules), unified `room-dsp.js` & `page-light.json`<br>• Selective-cache offline PWA (`112` shell URLs only; on-demand LRU `inst/`/`kits/`) + `ADR-086`–`ADR-092` | Gate 9 *(offline phone & release readiness check)* |
+| **11–12** ✅ *Done* | **Jam Preset Library Rebuild (`L0–L10`): Unified Track Browser & Full 65-Track Schema v2 Catalogue** (+ Practice v5 & Shell Polish) | • `L0` `inventory.json` + `L1` `coverage.md` + `L3` lazy `track-browser.js` (Whole Tracks vs Swap One Part, alias/chord search, composable filters, `Hear it` preview, `Apply`/`Undo`)<br>• **65 Schema v2 tracks** in lazy `tracks-v2.json` across all **9 Priority Families**, mainstream staples, and explicit Regional Traditions (*Dub*, *Highlife*, *Ethio-Jazz*, *Desert Blues*, *Choro*) with 64 `tpl:*` legacy alias upgrades (`lib_v2` 22/22 PASS)<br>• **Practice v5** frictionless Hero + Quick Drills + Guided Courses hub overhaul & Fretboard/Folio/Settings polish | Gates 11–12 *(Ear Sittings #3 & #4 + optional `production-record.md`)* |
+| **10** ➡️ *Sole Remaining Conv* | **Ukulele Mastery (`U2` Full Guitar Parity) & Expanded 20-Song Multi-Instrument *Behind the Song* Repertoire** | • **Ukulele Phase `U2`:** authentic uke stroke engine (`chunk` backbeat from CC0 dead notes, Formby `split`/`triplet`/`fan` strokes, `T-I-M-A` fingerpicking), dedicated Baritone voicing, dual High-G/Low-G interactive lesson adaptation, and +20 intermediate→advanced uke readings (*FDCAG*, strumming, campanella, chord melody, low-G jazz/bossa)<br>• ***Behind the Song* 20-Song Multi-Instrument Repertoire (post-Legal Gate):** expand from 3 guitar studies (*Everlong*, *Message in a Bottle*, *Creep*) to **8 Guitar** (+*Kashmir*, *Little Wing/Under the Bridge*, *Dreams*, *Hotel California*, *Schism/Money*), **5 Ukulele** (*Riptide*, *Over the Rainbow*, *While My Guitar Gently Weeps*, *Campanella Minuet*, *La Vie en Rose*), **4 Bass** (*Good Times* 75 ms gates, *Stand by Me*, *Billie Jean/Another One Bites the Dust*, *Come Together/Money*), and **3 Banjo** (*Shady Grove*, *Cripple Creek*, *Will the Circle Be Unbroken*) with cross-instrument `E1e` adaptation | **Gate 10** *(Pre-Conv-10 Legal Counsel Clearance + Multi-Instrument Repertoire Playtest)* |
+
+*(Historical 6 December 2026 baseline ordering retained below for traceability; the 12-Conversation table above is the active execution order.)*
+
+### Legacy Baseline Order (merged 6 December 2026)
 
 Chris, 6 Dec: "merge all current plans into an optimal roadmap with recommended next step", with a full app audit, an
 expert rewrite of every backing track, groove and rhythm on the new engine (his brief:
@@ -234,7 +458,7 @@ metronome icon (M below) and A4's small fixes ride alongside.
 | 4 | **B1 the Stand's three records** (history, checkpoints, pins) | The shared memory the library's recents and saved versions use too | A3 | 2 |
 | 5 | **C1 one theory core** | Every rewritten track spells chords, modes (F-077's Phrygian dominant) and scale degrees; it must be from one place before hundreds of entries are written | — | 2 |
 | 6 | **L0b–L2 the library: the catalogue out of the engine, the research map, the pilot six end to end** (with the browser's first prototype; plan in `handoffs/library.md`) | The brief's own order: prove the method on six contrasting pieces before multiplying | 2, 4, 5 | 4–6 |
-| 7 | **B2–B6 the Stand, and B5b the bar** (built from N's map, words and icon set; B0 first) | The Stand plays from the library and the records; the bar lands with it | 3b, 4, 6 | 4–5 |
+| 7 | **B2–B5 the Stand, and B5b the bar** (B6 decided in `integrate-1`, ADR-084: Stand is home; built from N's map, words and icon set; B0 first) | The Stand plays from the library and the records; the bar lands with it | 3b, 4, 6 | 4–5 |
 | 8 | **L3–L9 the library in batches**, priority families first (math rock, post-rock, post-metal, bluegrass, '90s alternative, shoegaze, synthwave, whalecore, '70s British prog), then the coverage map | Each batch reviewed and released on its own, with its listening pack | 6, 3 | 10–16 |
 | 9 | **C2–C4** one store, one clock finished, fewer blocks | Interleaved between library batches, never inside one | 1 | 6–8 |
 | 10 | **Phase 2 offline** | The cache over a settled, slimmer app | 1, 1b, 9 | 2–3 |
@@ -586,9 +810,9 @@ recommendation system, an engine replacement, and more Folio or marker polish be
   restore path (in), a redirect or notice at the old address, and a check of each of those four things.
 - **CSS layers** (O-012), **asset packs** (WP-002): see the tables above for what reopens them.
 
-## Critical path
+## Critical path (11 Dec 2026, v10)
 
-A3 (keep the work, with M), with Phase 1's exit beside it → Audit 3 with L0 → N (the map, the words, the marks) → B1 (the three records) with C1 (the theory core) → the library's pilot (L0–L2) → the
-Stand (B2–B6) and the library's batches (L3–L9), with C2–C4 between batches → Phase 2 (offline).
-Chris's ear, batched in one sitting, gates the rhythm slice, the R phase's next pick, the pilot and each family. The
-full order and reasons: "The order of work" above (ADR-070).
+Conv 01–08 & Marker Realism + `R2b` (✅ done) → **Conv 09** (`P-Layout` CSS `@layer` + `C4` splits + PWA `F-004` + ADRs) → **Conv 10** (**Ukulele `U2` Mastery** + **20-Song Multi-Instrument *Behind the Song* Repertoire**, post-legal gate) → **Convs 11–12** (`L0–L10` Jam Backing Track Preset Library Rebuild & Unified Track Browser; Conv 11 unblocked anytime).
+Chris's ear and eye gate each milestone (`Gates 7–12`). The full order and reasons: "The order of work" above (`ADR-070`).
+
+</details>

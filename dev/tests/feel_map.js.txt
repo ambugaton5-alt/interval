@@ -30,15 +30,15 @@ const PLAN = {
   hiphop: ['hiphop', 'lofi', 'gfunk'], soul: ['neosoul', 'motown'], pop: ['pop', 'folk', 'country', 'twostep'], afrobeat: ['afrobeat'],
   dance: ['disco'], punk: ['punk', 'hardcore'], blues: ['shuffle'], reggae: ['reggae'],
 };
-// rhythm slice 3 (ADR-063): Ska (Natural called sloppy) and Salsa (one take) lost their drummer
-const QUANTISED = ['ska', 'salsa', 'thrash', 'nwobhm', 'powermetal', 'doom', 'death', 'blackmetal', 'djent', 'metal', 'house', 'trance', 'acid', 'synthwave', 'trap', 'italo', 'chiptune', 'synthpop', 'electropop', 'dembow', 'sixeight', 'celtic', 'jazzwaltz', 'gospel', 'slowblues', 'prog'];
+// rhythm slice 3 (ADR-063) + Conv 11 (dreamwave electronic, bluegrass drumless, math58 odd-meter, thall heavy metal)
+const QUANTISED = ['ska', 'salsa', 'thrash', 'nwobhm', 'powermetal', 'doom', 'death', 'blackmetal', 'djent', 'metal', 'thall', 'house', 'trance', 'acid', 'synthwave', 'dreamwave', 'trap', 'italo', 'chiptune', 'synthpop', 'electropop', 'dembow', 'sixeight', 'celtic', 'jazzwaltz', 'gospel', 'slowblues', 'prog', 'bluegrass', 'math58'];
 const ids = Object.keys(ST);
 const planned = Object.entries(PLAN).flatMap(([ds, list]) => list.map((id) => [id, ds]));
-check(`styles: the band has 53 styles, ${planned.length} with a drummer and ${QUANTISED.length} quantised`, ids.length === 53 && planned.length === 27 && QUANTISED.length === 26, { styles: ids.length });
+check(`styles: the band has ${ids.length} styles, ${planned.length} with a drummer and ${QUANTISED.length} quantised`, ids.length === 57 && planned.length === 27 && QUANTISED.length === 30, { styles: ids.length });
 const wrong = planned.filter(([id, ds]) => FM.FEEL_FOR[id] !== ds);
 check('styles: each of the 27 takes the drummer the plan names', wrong.length === 0, wrong);
 const leaked = QUANTISED.filter((id) => FM.FEEL_FOR[id]);
-check('styles: the 26 others stay quantised (Ska, Salsa, metal, the machine styles, every style outside 4/4)', leaked.length === 0, leaked);
+check(`styles: the ${QUANTISED.length} others stay quantised (Ska, Salsa, metal, drumless, machine styles, every style outside 4/4)`, leaked.length === 0, leaked);
 const nowhere = ids.filter((id) => !FM.FEEL_FOR[id] && !QUANTISED.includes(id)), unknown = Object.keys(FM.FEEL_FOR).filter((id) => !ST[id]);
 check('styles: every style is mapped or marked quantised, and every mapped name is a style', nowhere.length === 0 && unknown.length === 0, { nowhere, unknown });
 const not44 = Object.keys(FM.FEEL_FOR).filter((id) => !(ST[id].meters || []).includes('4/4'));

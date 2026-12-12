@@ -1,0 +1,8 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="add_sounds" android:shortcutShortLabel="@string/import_sounds"
+        android:icon="@drawable/icon">
+        <intent android:action="app.interval.mobile.preview.ADD_SOUNDS"
+            android:targetPackage="app.interval.mobile.preview"
+            android:targetClass="app.interval.mobile.preview.IntervalActivity"/>
+    </shortcut>
+</shortcuts>

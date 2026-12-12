@@ -1,14 +1,15 @@
-
+@layer base {
 /* ux v1 */
-@media (max-width: 560px) {
-  .iv .iv-jam .ivj-loop:not(#x) { flex-direction: column; align-items: flex-start; gap: 1px; }
-  .iv .iv-jam .ivj-loop .iv-label:not(#x) { display: block; margin: 0 0 0 4px; font-size: var(--iv-t-xs); line-height: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--iv-ink-3, #7a7b70); }
-  .iv .iv-jam .ivj-loop .iv-seg button:not(#x) { min-height: 38px; }
+@media (max-width: 640px) {
+  .iv .iv-jam .ivj-loop { flex-direction: column; align-items: flex-start; gap: 1px; }
+  .iv .iv-jam .ivj-loop .iv-label { display: block; margin: 0 0 0 4px; font-size: var(--iv-t-xs); line-height: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--iv-ink-3, #7a7b70); }
+  .iv .iv-jam .ivj-loop .iv-seg button { min-height: 38px; }
 }
-.iv .iv-jam .iv-stepper .iv-btn:not(#x) { position: relative; }
-.iv .iv-jam .iv-stepper .iv-btn:not(#x)::after { content: ''; position: absolute; inset: -2px -5px; }
-.iv .iv-jam .iv-jg-detail > summary:not(#x) { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
-.iv .udf-ribbon.is-chip .udf-ribbon-hit:not(#x) { y: 1px; height: 36px; }
+.iv .iv-jam .iv-stepper .iv-btn { position: relative; }
+.iv .iv-jam .iv-stepper .iv-btn::after { content: ''; position: absolute; inset: -2px -5px; }
+.iv .iv-jam .iv-jg-detail > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.iv .udf-ribbon.is-chip .udf-ribbon-hit { y: 1px; height: 36px; }
 .fw-credit-list { margin: 6px 0 0; padding-left: 18px; font-size: var(--iv-t-k); line-height: 1.45; color: var(--iv-ink-2, #585950); }
 .fw-credit-list li + li { margin-top: 4px; }
 .fw-credit-list a { color: inherit; }
+}

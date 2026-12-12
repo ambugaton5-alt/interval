@@ -10,8 +10,8 @@
 
    Resolves to { blob, amp, room } (which of the two it went through). This is blocks/14-fw-amp.js's build() and studio-room.js's graph, on a context of their own; either may be absent
    (`amp` null: no electric guitar on the captures; `room` null: the plate, or no recorded room). The engine is asked
-   to confirm it holds everything (config, recordings, the song's events) before the render starts. Loaded only when a
-   song is saved in Studio sound (blocks/09-iv-band.js, renderWavAmped), so it costs the page nothing. Resolves to null
+   to confirm it holds everything (config, recordings, the song's events) before the render starts. Loaded for captured
+   guitars in either tier and for recorded rooms in Studio (renderWavAmped). Resolves to null
    where the browser cannot do it; throws on a failure part-way; either way the caller falls back to the worker render. */
 export async function render({ engineSource, config, zones, events, frames, sr, amp, room, onProgress, wavBlob }) {
   const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
@@ -23,18 +23,40 @@ export async function render({ engineSource, config, zones, events, frames, sr, 
   try {
     await octx.audioWorklet.addModule(url);
     const node = new AudioWorkletNode(octx, 'band-engine', { numberOfInputs: 2, numberOfOutputs: 3, outputChannelCount: [2, 2, 2] });
+    let effNamIn = amp ? amp.namIn : undefined;
     if (amp) {
+      const resolved = amp.rigPromise ? await amp.rigPromise : { rig: amp.rigPreset || null, namIn: amp.namIn };
+      if (resolved && resolved.namIn != null) effNamIn = resolved.namIn;
+      const preset = (resolved && resolved.rig) || amp.rigPreset || null;
       const { NamEngine } = await import(amp.rig + 'index.js');
       const E = await NamEngine.attach(octx, { assetBaseUrl: amp.rig });
       const a = await E.createNode(), b = await E.createNode();
       caps.push(a, b);
-      const text = await amp.text;
+      const text = resolved && resolved.model && window.fetch
+        ? await fetch(amp.rig + resolved.model).then((r) => (r.ok ? r.text() : amp.text)).catch(() => amp.text)
+        : await amp.text;
       await Promise.all([a.loadModel(text, { slimSize: amp.slim }), b.loadModel(text, { slimSize: amp.slim })]);
       const split = octx.createChannelSplitter(2), merge = octx.createChannelMerger(2), delay = octx.createDelay(0.05);
       delay.delayTime.value = 128 / sr; // a cycle in the graph needs one block of delay, as live
       node.connect(split, 1);
-      split.connect(a, 0); split.connect(b, 1);
-      a.connect(merge, 0, 0); b.connect(merge, 0, 1);
+      let wiredFx = false;
+      if (preset) {
+        try {
+          await octx.audioWorklet.addModule(amp.rig + 'fx-worklet.js');
+          const bpm = amp.bpm || 120;
+          const preA = new AudioWorkletNode(octx, 'interval-rig-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { mode: 'pre', rig: preset, bpm } });
+          const preB = new AudioWorkletNode(octx, 'interval-rig-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { mode: 'pre', rig: preset, bpm } });
+          const postA = new AudioWorkletNode(octx, 'interval-rig-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { mode: 'post', rig: preset, bpm } });
+          const postB = new AudioWorkletNode(octx, 'interval-rig-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { mode: 'post', rig: preset, bpm } });
+          split.connect(preA, 0); preA.connect(a); a.connect(postA); postA.connect(merge, 0, 0);
+          split.connect(preB, 1); preB.connect(b); b.connect(postB); postB.connect(merge, 0, 1);
+          wiredFx = true;
+        } catch (_) { wiredFx = false; }
+      }
+      if (!wiredFx) {
+        split.connect(a, 0); split.connect(b, 1);
+        a.connect(merge, 0, 0); b.connect(merge, 0, 1);
+      }
       merge.connect(delay); delay.connect(node, 0, 0);
     }
     // quality v5: the recorded room (studio-room.js wires it; [] where it cannot, and the engine's room is saved)
@@ -44,7 +66,7 @@ export async function render({ engineSource, config, zones, events, frames, sr, 
     let failed = null;
     node.onprocessorerror = () => { failed = new Error('engine error in the render'); };
     for (const x of caps) x.onprocessorerror = () => { failed = new Error('the captured amp stopped in the render'); };
-    node.port.postMessage({ ...config, extAmp: !!amp, ...(amp ? { namIn: amp.namIn } : {}), extRev });
+    node.port.postMessage({ ...config, extAmp: !!amp, ...(amp ? { namIn: effNamIn } : {}), extRev });
     for (const z of zones || []) node.port.postMessage(z);
     node.port.postMessage({ type: 'events', gen: 0, list: events });
     // the render must not start before the engine has all of it

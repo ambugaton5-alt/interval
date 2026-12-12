@@ -7,9 +7,10 @@ __mods["theory"] = (() => {
 // Pure functions, no DOM, no audio. Chords are stored relative to the key
 // (root = semitones above the tonic) so a whole song transposes by changing one field.
 
-const SHARP_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-const FLAT_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
-const TONICS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+const _IVP = (typeof window !== 'undefined' && window.IntervalPitch) || null;
+const SHARP_NAMES = _IVP ? _IVP.SHARPS : ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const FLAT_NAMES = _IVP ? _IVP.FLATS : ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+const TONICS = _IVP ? _IVP.TONICS : ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 
 // Song keys. `rel` is the distance above the major key whose signature spells it (for ♯/♭ choice).
 const MODES = {
@@ -85,7 +86,7 @@ function chordPcs(chord, key) {
   return q.iv.map((i) => mod12(t + chord.root + i));
 }
 
-const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const LETTERS = _IVP ? _IVP.LETTERS : ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
 // scale degree (0-based letter steps) for each semitone offset above the tonic
 const DEGREE_OF = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];
@@ -183,15 +184,84 @@ function parseChord(text, key) {
 // ───────────────────────── Guitar voicings ─────────────────────────
 
 const STANDARD_TUNING = [40, 45, 50, 55, 59, 64]; // E2 A2 D3 G3 B3 E4, string index 0 = low E
+// Conv 10 U2: ukulele tunings (index 0 = string 4 closest to chin, index 3 = string 1)
+const UKE_TUNINGS = {
+  high: [67, 60, 64, 69],     // G4 C4 E4 A4 (re-entrant)
+  low: [55, 60, 64, 69],      // G3 C4 E4 A4 (linear Low-G)
+  baritone: [50, 55, 59, 64], // D3 G3 B3 E4 (linear Baritone)
+  d: [69, 62, 66, 71],        // A4 D4 F#4 B4 (re-entrant D-tuning)
+};
+// F-028: use the player's active guitar tuning (Drop D, downtuned, 7- or 8-string) when available
+function activeGuitarTuning() {
+  try {
+    const cur = typeof window !== 'undefined' && window.IntervalInstruments && window.IntervalInstruments.current && window.IntervalInstruments.current();
+    if (cur && cur.family === 'guitar' && Array.isArray(cur.midi) && cur.midi.length >= 6) return cur.midi;
+  } catch {}
+  return STANDARD_TUNING;
+}
+function activeUkeTuning(voice) {
+  if (voice === 'baritone') return UKE_TUNINGS.baritone;
+  try {
+    const cur = typeof window !== 'undefined' && window.IntervalInstruments && window.IntervalInstruments.current && window.IntervalInstruments.current();
+    if (cur && cur.family === 'ukulele' && Array.isArray(cur.midi) && cur.midi.length === 4) {
+      if (voice === 'uke' && cur.tuning && cur.tuning.id === 'ukuleleBaritone') return UKE_TUNINGS.high;
+      return cur.midi;
+    }
+  } catch {}
+  return UKE_TUNINGS.high;
+}
+const ukeGripCache = new Map();
+/** Conv 10 U2: re-entrant-aware 4-string ukulele grip solver (works on High-G, Low-G, Baritone & D-tuning). */
+function ukuleleGrip(pcs, bassPc, near = 0, tuning = UKE_TUNINGS.high) {
+  const k = pcs.join(',') + '|' + bassPc + '|' + near + '|' + tuning.join(',');
+  if (ukeGripCache.has(k)) return ukeGripCache.get(k);
+  const reent = tuning[0] > tuning[1];
+  const need = new Set(pcs.length > 3 ? pcs.filter((_, i) => i !== 2 || pcs.length < 4) : pcs);
+  const want = new Set(pcs);
+  let best = null;
+  for (let w = 0; w <= 10; w++) {
+    const opts = tuning.map((open) => {
+      const o = [];
+      if (want.has(mod12(open))) o.push(0);
+      for (let f = Math.max(1, w); f <= w + 3; f++) if (want.has(mod12(open + f))) o.push(f);
+      return o;
+    });
+    if (opts.some((o) => !o.length)) continue;
+    for (const f0 of opts[0]) for (const f1 of opts[1]) for (const f2 of opts[2]) for (const f3 of opts[3]) {
+      const g = [f0, f1, f2, f3];
+      const sounding = g.map((f, s) => tuning[s] + f);
+      const present = new Set(sounding.map(mod12));
+      let ok = true;
+      for (const pc of need) if (!present.has(pc)) { ok = false; break; }
+      if (!ok) continue;
+      const fretted = g.filter((f) => f > 0);
+      const minF = fretted.length ? Math.min(...fretted) : 0;
+      const maxF = fretted.length ? Math.max(...fretted) : 0;
+      if (maxF - minF > 3) continue;
+      const opens = g.filter((f) => f === 0).length;
+      const center = fretted.length ? (minF + maxF) / 2 : 0;
+      const lowMidi = Math.min(...sounding);
+      const lowIsBass = mod12(lowMidi) === mod12(bassPc);
+      let score = (maxF - minF) * 0.55 + minF * 0.22 - opens * 0.35 + Math.abs(center - near) * 0.32;
+      if (!reent && !lowIsBass) score += 0.9;
+      if (reent && lowIsBass) score -= 0.2;
+      if (!best || score < best.score) best = { frets: g, score };
+    }
+  }
+  const res = best ? best.frets : [0, 0, 0, 0];
+  ukeGripCache.set(k, res);
+  return res;
+}
 
 const gripCache = new Map();
 
 /**
- * Find a playable 6-string grip for a chord. Returns frets per string (index 0 = low E),
- * -1 for a muted string. Mutes are only allowed on the bass side so the grip can be strummed.
- * `near` biases toward a fret position (to keep progressions in one area of the neck).
+ * Find a playable guitar grip for a chord on any 6-, 7-, or 8-string tuning.
+ * Returns frets per string (index 0 = lowest string), -1 for a muted string.
+ * Mutes are only allowed on the bass side so the grip can be strummed.
  */
 function guitarGrip(pcs, bassPc, near = 0, tuning = STANDARD_TUNING) {
+  const n = tuning.length;
   const k = pcs.join(',') + '|' + bassPc + '|' + near + '|' + tuning.join(',');
   if (gripCache.has(k)) return gripCache.get(k);
   const need = new Set(pcs.length > 3 ? pcs.filter((_, i) => i !== 2 || pcs.length < 4) : pcs); // a 7th chord may drop its fifth
@@ -204,12 +274,13 @@ function guitarGrip(pcs, bassPc, near = 0, tuning = STANDARD_TUNING) {
       for (let f = Math.max(1, w); f <= w + 3; f++) if (want.has(mod12(open + f))) o.push(f);
       return o;
     });
-    const cur = new Array(6);
+    const cur = new Array(n);
+    const minKeep = Math.max(1, n - 3);
     const rec = (s) => {
-      if (s === 6) { evaluate(cur.slice(), w); return; }
+      if (s === n) { evaluate(cur.slice(), w); return; }
       for (const f of opts[s]) {
         if (f === -1 && s > 0 && cur[s - 1] !== -1) continue; // mutes only contiguous from the bass side
-        if (f === -1 && s >= 3) continue; // keep at least 4 strings
+        if (f === -1 && s >= minKeep) continue; // keep at least 4 strings (or n-minKeep+1)
         cur[s] = f;
         rec(s + 1);
       }
@@ -243,7 +314,7 @@ function guitarGrip(pcs, bassPc, near = 0, tuning = STANDARD_TUNING) {
     const center = fretted.length ? (minF + maxF) / 2 : 0;
     let score = mutes * 0.9 + (maxF - minF) * 0.6 + (barre ? 1.4 : 0) + minF * 0.18 - opens * 0.25 + Math.abs(center - near) * 0.35;
     // prefer the 3rd not doubled on top of a dense voicing
-    const top = sounding[5];
+    const top = sounding[n - 1];
     if (top != null && mod12(top) === pcs[0]) score -= 0.15;
     if (!best || score < best.score) best = { frets: g, score, pos: w };
   }
@@ -254,13 +325,23 @@ function guitarGrip(pcs, bassPc, near = 0, tuning = STANDARD_TUNING) {
   return out;
 }
 
-/** Power chord (root, fifth, octave) on the low strings, as frets per string. */
+/** Power chord (root, fifth, octave) on the low strings, interval-aware for Drop D, downtuned, and 7/8-string guitars. */
 function powerGrip(rootPc, tuning = STANDARD_TUNING, low = true) {
-  const f6 = mod12(rootPc - tuning[0]);
-  const f5 = mod12(rootPc - tuning[1]);
-  const g = [-1, -1, -1, -1, -1, -1];
-  if (low && f6 <= 7) { g[0] = f6; g[1] = f6 + 2; g[2] = f6 + 2; }
-  else { g[1] = f5; g[2] = f5 + 2; g[3] = f5 + 2; }
+  const n = tuning.length;
+  const g = new Array(n).fill(-1);
+  const f0 = mod12(rootPc - tuning[0]);
+  const f1 = n > 1 ? mod12(rootPc - tuning[1]) : 99;
+  const s0 = (low && f0 <= 7) || n < 3 ? 0 : 1;
+  const rFret = s0 === 0 ? f0 : f1;
+  g[s0] = rFret;
+  if (s0 + 1 < n) {
+    const fifth = (tuning[s0] + rFret + 7) - tuning[s0 + 1];
+    if (fifth >= 0 && fifth <= 15) g[s0 + 1] = fifth;
+  }
+  if (s0 + 2 < n) {
+    const oct = (tuning[s0] + rFret + 12) - tuning[s0 + 2];
+    if (oct >= 0 && oct <= 15) g[s0 + 2] = oct;
+  }
   return g;
 }
 
@@ -422,7 +503,7 @@ function avoidNotes(pcs, tones) {
   return pcs.filter((p) => !t.has(p) && t.has(mod12(p - 1)));
 }
 
-return { SHARP_NAMES, FLAT_NAMES, TONICS, MODES, QUALITIES, mod12, tonicPc, usesFlats, pcName, chordPcs, spellDegree, chordName, romanName, diatonicChords, borrowedChords, parseChord, STANDARD_TUNING, guitarGrip, powerGrip, gripNotes, keysVoicing, bassNote, midiToHz, SCALES, KEY_SCALE, intervalName, chordScale, jamNotes, avoidNotes };
+return { SHARP_NAMES, FLAT_NAMES, TONICS, MODES, QUALITIES, mod12, tonicPc, usesFlats, pcName, chordPcs, spellDegree, chordName, romanName, diatonicChords, borrowedChords, parseChord, STANDARD_TUNING, UKE_TUNINGS, activeGuitarTuning, activeUkeTuning, guitarGrip, ukuleleGrip, powerGrip, gripNotes, keysVoicing, bassNote, midiToHz, SCALES, KEY_SCALE, intervalName, chordScale, jamNotes, avoidNotes };
 })();
 __mods["genres"] = (() => {
 // More of the world for the band: odd and compound metres, and the genres that live in them.
@@ -482,12 +563,12 @@ const METER_GROOVES_MORE = {
   '5/8': {
     sub: 2,
     drums: {
-      low: { K: 'x.........', X: '......o...', H: 'x.o.o.x.o.' },
-      mid: { K: 'x...x.....', S: '......x...', H: 'x.x.x.x.x.' },
-      high: { K: 'x.x...x...', S: '......X..g', H: 'X.x.x.X.x.' },
+      low: { K: 'x.........', X: '......o...', H: 'X.o.o.X.o.' },
+      mid: { K: 'x.........', S: '......x...', H: 'X.o.o.X.o.' },
+      high: { K: 'x...o.....', S: '......X..g', H: 'X.x.o.X.x.' },
     },
-    bass: { low: 'R.........', mid: 'R.....5...', high: 'R...R.5.8.' },
-    strum: { low: 'D.........', mid: 'D.....D...', high: 'D.U.U.D.U.' },
+    bass: { low: 'R.........', mid: 'R.....5...', high: 'R.3...5.8.' },
+    strum: { low: 'D.........', mid: 'D.....D...', high: 'D.U.u.D.U.' },
   },
   '7/8': {
     sub: 2,
@@ -667,15 +748,48 @@ const STYLES_MORE = {
     strum: { low: 'D.......D.......', mid: 'D.DU.UD.D.DU.UD.', high: 'DUDU.UDUDUDU.UDU' },
   },
   synthwave: {
-    name: 'Synthwave', desc: 'Eighth-note synth bass, gated snare, an arpeggio over warm pads', tempo: 100, meters: ['4/4'], sub: 4, swing: 0, genre: 'Electronic & Dance',
+    name: 'Synthwave Outrun', desc: 'Driving 16th outrun bass, gated snare, pulse arpeggio over warm pads', tempo: 108, meters: ['4/4'], sub: 4, swing: 0, genre: 'Electronic & Dance',
     drums: {
       low: { K: 'x.......x.......', H: 'x.x.x.x.x.x.x.x.' },
       mid: { K: 'x...x...x...x...', S: '....X.......X...', H: 'x.x.x.x.x.x.x.x.' },
       high: { K: 'x...x...x...x...', S: '....X.......X...', H: 'xxxxxxxxxxxxxxxx', L: '....x.......x...' },
     },
-    bass: { low: 'R.......R.......', mid: 'R.R.R.R.R.R.R.R.', high: 'R.8.R.8.R.8.R.8.' },
+    bass: { low: 'R.R.R.R.R.R.R.R.', mid: 'RRRRRRRRRRRRRRRR', high: 'R8R8R8R8R8R8R8R8' },
     gtr: { part: 'none', voice: 'clean', on: false }, keys: { part: 'pad', voice: 'p_warm' }, synth: { part: 'arp', voice: 'a_pulse' },
     strum: { low: 'D...............', mid: 'D.......D.......', high: 'D...D...D...D...' },
+  },
+  dreamwave: {
+    name: 'Synthwave Dreamwave', desc: 'Spacious half-feel pads, warm round bass and shimmering glass arps', tempo: 94, meters: ['4/4'], sub: 4, swing: 0, genre: 'Electronic & Dance',
+    drums: {
+      low: { K: 'x...............', X: '........o.......', H: 'x...o...x...o...' },
+      mid: { K: 'x.........x.....', S: '........X.......', H: 'x...o...x...o...' },
+      high: { K: 'x.......x.x.....', S: '........X.......', H: 'x.o.x.o.x.o.x.o.' },
+    },
+    bass: { low: 'R...............', mid: 'R.........5.....', high: 'R.......5...8...' },
+    gtr: { part: 'none', voice: 'clean', on: false }, keys: { part: 'pad', voice: 'p_glass' }, synth: { part: 'arp', voice: 'a_glass' },
+    strum: { low: 'D...............', mid: 'D.......D.......', high: 'D.......D...U...' },
+  },
+  bluegrass: {
+    name: 'Bluegrass String Band', desc: 'Drumless cut-time boom-chuck acoustic guitar and two-feel upright bass', tempo: 114, meters: ['4/4'], sub: 4, swing: 0, drumsOn: false, genre: 'Folk & Country',
+    drums: {
+      low: { X: '....o.......o...' },
+      mid: { X: '....o.......o...' },
+      high: { X: '....x.......x...' },
+    },
+    bass: { low: 'R.......5.......', mid: 'R.......5.....A.', high: 'R...3...5...6..A' },
+    gtr: { part: 'strum', voice: 'acoustic' }, keys: { part: 'none', voice: 'piano', on: false },
+    strum: { low: 'D...u...D...u...', mid: 'D...D.u.D...D.u.', high: 'D.u.D.u.D.u.D.u.' },
+  },
+  math58: {
+    name: 'Math Rock 5/8', desc: 'Crisp 3+2 interlocking clean arpeggios and accented tight kit', tempo: 138, meters: ['5/8'], sub: 2, swing: 0, genre: 'Odd time',
+    drums: {
+      low: { K: 'x.........', X: '......o...', H: 'X.o.o.X.o.' },
+      mid: { K: 'x.........', S: '......x...', H: 'X.o.o.X.o.' },
+      high: { K: 'x...o.....', S: '......X..g', H: 'X.x.o.X.x.' },
+    },
+    bass: { low: 'R.........', mid: 'R.....5...', high: 'R.3...5.8.' },
+    gtr: { part: 'arp', voice: 'clean' }, keys: { part: 'comp', voice: 'ep' },
+    strum: { low: 'D.........', mid: 'D.....D...', high: 'D.U.u.D.U.' },
   },
   hiphop: {
     name: 'Boom Bap', desc: 'Swung kick and snare, dusty keys', tempo: 88, meters: ['4/4'], sub: 4, swing: 0.36, swingUnit: 16, laidBack: 5, genre: 'Electronic & Dance',
@@ -834,6 +948,18 @@ const STYLES_MORE = {
     gtr: { part: 'chug', voice: 'heavy', lock: 'kick' }, keys: { part: 'pad', voice: 'strings', on: false },
     strum: { low: 'A..P..P.........', mid: 'P.PP..A..P.P..A.', high: 'PP.P.PA.P.PP.A.P' },
   },
+  thall: {
+    name: 'Thall', desc: 'Subterranean B0 downtuned chugs, dissonant pitch-bends, cavernous half-time collapse', tempo: 76, meters: ['4/4'], sub: 4, swing: 0, genre: 'Metal',
+    downtune: -12, bassLo: 23, thall: true,
+    drums: {
+      low: { K: 'X.........x.....', S: '........X.......', C: 'X...............' },
+      mid: { K: 'X..x..X.x...x.X.', S: '........X.......', H: 'X...x...X...x...', C: 'X...............' },
+      high: { K: 'X.xx..X..x.X..xx', S: '........X.......', C: 'X...x...X...x...', R: '..x...x...x...x.' },
+    },
+    bass: { low: 'K', mid: 'K', high: 'K' },
+    gtr: { part: 'chug', voice: 'heavy', lock: 'kick' }, keys: { part: 'pad', voice: 'p_dark', on: true },
+    strum: { low: 'A.........P.....', mid: 'A..P..P.A...P.A.', high: 'A.PP..A..P.A..PP' },
+  },
   hardcore: {
     name: 'Hardcore Punk', desc: 'The D-beat: kick on one, the and of two, the and of three', tempo: 188, meters: ['4/4'], sub: 4, swing: 0, genre: 'Rock, Punk & Prog',
     drums: {
@@ -960,13 +1086,13 @@ const KIT_MORE = {
   // the songs that leave the drums bare (ballads, 6/8 soul, gospel, country) on Virtuosity, whose every stroke is its own
   lofi: 'lofi', ballad: 'virtuosity', sixeight: 'virtuosity', gospel: 'virtuosity', country: 'virtuosity', twostep: 'virtuosity',
   // the drum machines (synth engine v1): each machine genre on the machine that made it
-  house: 'e909', synthwave: 'e80s', trap: 'e808', dembow: 'e808', synthpop: 'e80s', italo: 'e808', gfunk: 'e808', trance: 'e909', acid: 'e909',
-  chiptune: 'chip', electropop: 'e909', citypop: 'tight',
+  house: 'e909', synthwave: 'e80s', dreamwave: 'e80s', trap: 'e808', dembow: 'e808', synthpop: 'e80s', italo: 'e808', gfunk: 'e808', trance: 'e909', acid: 'e909',
+  chiptune: 'chip', electropop: 'e909', citypop: 'tight', math58: 'tight', bluegrass: 'vintage',
   // heavy library v1: the Metal kit (MuldjordKit: two kick drums, recorded for a death metal album) for the metal bands
-  thrash: 'metal', nwobhm: 'metal', powermetal: 'metal', doom: 'metal', death: 'metal', blackmetal: 'metal', djent: 'metal',
+  thrash: 'metal', nwobhm: 'metal', powermetal: 'metal', doom: 'metal', death: 'metal', blackmetal: 'metal', djent: 'metal', thall: 'metal',
   stoner: 'rock', hardcore: 'rock', prog70s: 'rock',
 };
-const BASS_MORE = { thrash: 'pick', nwobhm: 'pick', powermetal: 'pick', doom: 'pick', stoner: 'pick', death: 'pick', blackmetal: 'pick', djent: 'pick', hardcore: 'pick', prog70s: 'pick', jazz: 'upright', jazzwaltz: 'upright', slowblues: 'finger', samba: 'upright', salsa: 'upright', rumba: 'upright', house: 'b_house', synthwave: 'b_outrun', trap: 'b_808', dembow: 'b_808', hiphop: 'b_sub', synthpop: 'b_pulse', italo: 'b_outrun', citypop: 'b_fm', gfunk: 'b_round', trance: 'b_round', acid: 'b_acid', chiptune: 'b_chip', electropop: 'b_sub', punk: 'pick', prog: 'pick', disco: 'finger', celtic: 'upright', cumbia: 'finger', gospel: 'finger', ska: 'finger', afrobeat: 'finger', twostep: 'finger' };
+const BASS_MORE = { thrash: 'pick', nwobhm: 'pick', powermetal: 'pick', doom: 'pick', stoner: 'pick', death: 'pick', blackmetal: 'pick', djent: 'pick', thall: 'pick', hardcore: 'pick', prog70s: 'pick', math58: 'pick', bluegrass: 'upright', dreamwave: 'b_round', jazz: 'upright', jazzwaltz: 'upright', slowblues: 'finger', samba: 'upright', salsa: 'upright', rumba: 'upright', house: 'b_house', synthwave: 'b_outrun', trap: 'b_808', dembow: 'b_808', hiphop: 'b_sub', synthpop: 'b_pulse', italo: 'b_outrun', citypop: 'b_fm', gfunk: 'b_round', trance: 'b_round', acid: 'b_acid', chiptune: 'b_chip', electropop: 'b_sub', punk: 'pick', prog: 'pick', disco: 'finger', celtic: 'upright', cumbia: 'finger', gospel: 'finger', ska: 'finger', afrobeat: 'finger', twostep: 'finger' };
 
 // The synth player: what each style would reach for (styles that play it by default name it themselves). [sound, part]
 const SYNTH_FOR = {
@@ -978,7 +1104,7 @@ const SYNTH_FOR = {
   salsa: ['k_brass', 'stabs'], cumbia: ['l_square', 'answer'], rumba: ['p_air', 'pad'], hiphop: ['l_sine', 'answer'], ska: ['k_brass', 'answer'],
   celtic: ['p_air', 'pad'], prog: ['l_saw', 'answer'],
   thrash: ['p_dark', 'pad'], nwobhm: ['l_saw', 'answer'], powermetal: ['p_strings', 'pad'], doom: ['p_dark', 'pad'], stoner: ['l_saw', 'answer'],
-  death: ['p_dark', 'pad'], blackmetal: ['p_dark', 'pad'], djent: ['p_air', 'pad'], hardcore: ['l_square', 'riff'],
+  death: ['p_dark', 'pad'], blackmetal: ['p_dark', 'pad'], djent: ['p_air', 'pad'], thall: ['p_dark', 'pad'], hardcore: ['l_square', 'riff'],
 };
 
 // Every style's family, for the preset shelf and the style picker.
@@ -1255,7 +1381,7 @@ const FILL_FAMILY = {
   bossa: 'latin', samba: 'latin', salsa: 'latin', cumbia: 'latin', rumba: 'latin',
   reggae: 'reggae',
   country: 'country', twostep: 'country',
-  metal: 'metal', thrash: 'metal', powermetal: 'metal', doom: 'metal', death: 'metal', blackmetal: 'metal', djent: 'metal',
+  metal: 'metal', thrash: 'metal', powermetal: 'metal', doom: 'metal', death: 'metal', blackmetal: 'metal', djent: 'metal', thall: 'metal',
   house: 'electronic', trance: 'electronic', acid: 'electronic', synthwave: 'electronic', synthpop: 'electronic', electropop: 'electronic', italo: 'electronic', chiptune: 'electronic', trap: 'electronic', dembow: 'electronic',
   hiphop: 'hiphop', lofi: 'hiphop',
   ballad: 'soft', folk: 'soft', celtic: 'soft',
@@ -1396,8 +1522,8 @@ function fillPattern(fam, sub, beats, pick = 0) {
   return { size, len: n, lanes: Object.fromEntries(Object.entries(lanes).map(([k, v]) => [k, v.join('')])), traits: tr };
 }
 
-const GTR_VOICES = { acoustic: 'Steel acoustic', nylon: 'Nylon', clean: 'Clean electric', crunch: 'Crunch electric', heavy: 'High-gain electric' };
-const GTR_PARTS = { strum: 'Strum', arp: 'Arpeggio', travis: 'Fingerpicked', power: 'Power chords', chug: 'Palm-muted chugs', funk: 'Funk scratch', boogie: 'Boogie riff', none: 'Off' };
+const GTR_VOICES = { acoustic: 'Steel acoustic', nylon: 'Nylon', uke: 'Ukulele', baritone: 'Baritone ukulele', clean: 'Clean electric', crunch: 'Crunch electric', heavy: 'High-gain electric' };
+const GTR_PARTS = { strum: 'Strum', uke_chunk: 'Ukulele chunk', uke_split: 'Formby split stroke', uke_fan: 'Triplet / fan stroke', uke_tima: 'T-I-M-A fingerpick', arp: 'Arpeggio', travis: 'Fingerpicked', power: 'Power chords', chug: 'Palm-muted chugs', funk: 'Funk scratch', boogie: 'Boogie riff', none: 'Off' };
 // ── synth catalogue (written by dev/tools/synth_catalogue.mjs.txt from the engine's presets: do not edit by hand) ──
 /** Every synth preset: [name, role, 1 when it is played with two hands like a piano]. */
 const SYNTHS = {
@@ -1509,7 +1635,7 @@ let turnsState = 0, turnsP = null;
 function ensureTurns() {
   if (!turnsP) {
     turnsState = 1;
-    const got = fetch(new URL('turns.json', document.baseURI).href).then((r) => (r.ok ? r.json() : {}))
+    const got = fetch(new URL('turns.json?v=@@HASH:turns.json@@', document.baseURI).href).then((r) => (r.ok ? r.json() : {}))
       .then((T) => { for (const id in T) if (STYLES[id] && !STYLES[id].drumsB) STYLES[id].drumsB = T[id]; }).catch(() => {});
     // band moments v1: what a band may do of its own accord (moments.js: the table and Jam's director, 9 KB) comes the
     // same way; without it the band plays as written
@@ -1519,8 +1645,21 @@ function ensureTurns() {
       .then(() => { const M = window.IntervalMoments; if (M && M.table && M.table.pat && M.table.who) MOMENTS = M.table; }).catch(() => {});
     // bass rigs v1: each style's bass rig (bassrigs.json) comes the same way; without it the bass plays its old chain
     const br = fetch(new URL('bassrigs.json?v=@@HASH:bassrigs.json@@', document.baseURI).href).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.rigs && j.for) BASSRIGS = j; }).catch(() => {});
-    // never hold Play for it: four seconds at most, and a late arrival still lands for the next play
-    turnsP = Promise.race([Promise.all([got, mo, br]), new Promise((r) => setTimeout(r, 4000))]).then(() => { turnsState = 2; });
+    // Optional embellishments may arrive late. The brain chooses the pitches,
+    // so missing its deadline must never select a different arrangement.
+    const extras = Promise.race([Promise.all([got, mo, br]), new Promise(r => setTimeout(r, 4000))]);
+    const brain = new Promise(resolve => {
+      if (window.IntervalBrain) return resolve();
+      const sc = document.createElement('script');
+      sc.src = new URL('music-brain.js?v=@@HASH:music-brain.js@@', document.baseURI).href;
+      const timer = setTimeout(resolve, 15000);
+      sc.onload = sc.onerror = () => { clearTimeout(timer); resolve(); };
+      document.head.appendChild(sc);
+    });
+    turnsP = Promise.all([extras, brain]).then(() => {
+      turnsState = window.IntervalBrain ? 2 : 0;
+      if (!turnsState) turnsP = null;
+    });
   }
   return turnsP;
 }
@@ -1538,7 +1677,7 @@ __mods["arranger"] = (() => {
 // timed performance events for the engine, plus a timeline for the UI.
 // Same input → same events → same hash. "Tight" feel adds no timing or velocity changes.
 
-const { chordPcs, chordName, guitarGrip, powerGrip, gripNotes, keysVoicing, bassNote, mod12, STANDARD_TUNING, QUALITIES, tonicPc } = __mods["theory"];
+const { chordPcs, chordName, guitarGrip, ukuleleGrip, powerGrip, gripNotes, keysVoicing, bassNote, mod12, STANDARD_TUNING, activeGuitarTuning, activeUkeTuning, QUALITIES, tonicPc } = __mods["theory"];
 const { STYLES, METERS, METER_GROOVES, VEL, ARP, TRAVIS, DRUM_FILLS, BUILD_FILLS, SOFT_FILLS, SYNTHS, VOICE_ALIAS, synthRole, fillFamily, fillPattern, moments, FILL_FAMILY } = __mods["styles"];
 const { MODES } = __mods["theory"];
 
@@ -1600,13 +1739,24 @@ class Feel {
 }
 
 /** A song's grouping of its bar (beats per group), when it counts the bar its own way. */
+const STD_GROUPS = {
+  '4/4': ['2,2', '4'],
+  '3/4': ['3'],
+  '2/4': ['2'],
+  '6/8': ['2', '3,3'],
+  '12/8': ['4', '3,3,3,3'],
+};
 function regrouped(song) {
-  const def = (METERS[song.meter || '4/4'] || {}).groups;
+  const m = song.meter || '4/4';
+  const def = (METERS[m] || {}).groups;
   const g = song.groups;
   if (!Array.isArray(g) || !g.length) return null;
-  const beats = (METERS[song.meter || '4/4'] || METERS['4/4']).beats;
+  const beats = (METERS[m] || METERS['4/4']).beats;
   if (g.reduce((a, b) => a + b, 0) !== beats) return null;
-  return def && g.join() === def.join() ? null : g;
+  const sig = g.join();
+  if (def && sig === def.join()) return null;
+  if (STD_GROUPS[m] && STD_GROUPS[m].includes(sig)) return null;
+  return g;
 }
 function grooveFor(song) {
   const style = STYLES[song.style] || STYLES.pop;
@@ -1865,7 +2015,20 @@ function arrange(song, opts = {}) {
   const { bars, beats } = songBars(song, opts);
   // band director v1: in a loop, a director (Call and answer) can shape each bar of this pass: energy, fills, crashes,
   // stop-time, breaks, a thinner band. Without one the arrangement is exactly as before.
-  const dir = opts.direct && Array.isArray(opts.direct.bars) ? opts.direct : null;
+  const _cond = (typeof window !== 'undefined' && window.__ivConductor)
+    || (typeof _conductor !== 'undefined' ? _conductor : null)
+    || (() => {
+      try {
+        const a = typeof window !== 'undefined' && window.IntervalBand && window.IntervalBand.prefs && window.IntervalBand.prefs.arc;
+        if (a && a !== 'flat' && window.IntervalBrain && window.IntervalBrain.EnergyConductor) {
+          window.__ivConductor = new window.IntervalBrain.EnergyConductor({ arc: a });
+          return window.__ivConductor;
+        }
+      } catch (e) {}
+      return null;
+    })();
+  const dir = opts.direct && Array.isArray(opts.direct.bars) ? opts.direct
+    : (_cond && _cond.isActive() ? _cond.directBars(bars.length, opts.chorusIndex) : null);
   if (dir) bars.forEach((b, i) => { const D = dir.bars[i]; if (D && D.de) b.energy = Math.max(1, Math.min(5, (b.energy || 3) + D.de)); });
   const sub = g.sub;
   const steps = beats * sub;
@@ -1936,6 +2099,44 @@ function arrange(song, opts = {}) {
   // rhythm slice 1 (ADR-060): the score (groove.js `bandFeel`, with feel.json) says where a measured
   // drummer puts each hit (until feel.json arrives, Natural as Tight); null before the score arrives and outside 4/4.
   const FX = GR ? GR.bandFeel({ song, sub, spb, stepTime, R: __mods.rhythms }) : null;
+  // Music Brain v2: harmonic syntax, Viterbi voice-leading, phrase expression & coupled 1/f pocket
+  const BRAIN = typeof window !== 'undefined' && window.IntervalBrain ? window.IntervalBrain : null;
+  const _prefSpice = (typeof prefs !== 'undefined' && prefs && prefs.spice) || (typeof window !== 'undefined' && window.IntervalBand && window.IntervalBand.prefs && window.IntervalBand.prefs.spice) || 0;
+  const _spice = Math.max(0, Math.min(2, Number(opts.spice ?? song.spice ?? _prefSpice) || 0));
+  if (BRAIN && _spice > 0 && bars.length && typeof BRAIN.reharmonizeProgression === 'function') {
+    const _reharm = BRAIN.reharmonizeProgression(bars, song.key, _spice);
+    for (let i = 0; i < bars.length; i++) if (_reharm[i]) bars[i].segs = _reharm[i].segs;
+  }
+  // B02: segment-level chord stream so split-bar chords never fall back to bar-0-only planning or mismatched telemetry
+  const brainSegChords = [];
+  const barSegOffset = [];
+  for (let i = 0; i < bars.length; i++) {
+    barSegOffset.push(brainSegChords.length);
+    const segList = (bars[i].segs && bars[i].segs.length) ? bars[i].segs : [{ root: 0, q: 'maj' }];
+    for (let j = 0; j < segList.length; j++) {
+      const ch = segList[j] || { root: 0, q: 'maj' };
+      brainSegChords.push({ bar: i, seg: j, root: ch.root || 0, quality: ch.q || 'maj', q: ch.q || 'maj', bass: ch.bass, phraseEnd: ch.phraseEnd, _chord: ch });
+    }
+  }
+  const brainKey = { tonic: tonicPc(song.key), mode: (song.key && song.key.mode) || 'major' };
+  const loop = opts.loop ?? !opts.ending;
+  const brainAnalysis = BRAIN && bars.length ? BRAIN.analyzeProgression(brainSegChords, brainKey, { loop }) : null;
+  const brainGuides = BRAIN && bars.length && typeof BRAIN.guideToneThreads === 'function'
+    ? BRAIN.guideToneThreads(bars, song.key, chordPcs, { loop }) : null;
+  const brainExpr = BRAIN && brainAnalysis ? BRAIN.planPhraseExpression(brainAnalysis, { energy: (bars[0] && bars[0].energy) || 3 }) : null;
+  const brainKeys = BRAIN && brainSegChords.length && band.keys && band.keys.on
+    ? BRAIN.solveKeysVoicings(brainSegChords.map((sc) => chordPcs(sc._chord, song.key)), {
+        lo: 52, hi: 79, maxNotes: 4, loop,
+        avoidLo: band.gtr && band.gtr.on ? 52 : 0,
+        avoidHi: band.gtr && band.gtr.on ? 64 : 0,
+      })
+    : null;
+  const brainBass = BRAIN && brainSegChords.length && band.bass && band.bass.on
+    ? BRAIN.solveBassLine(brainSegChords.map((sc) => mod12(tonicPc(song.key) + (sc.bass ?? sc.root ?? 0))), { lo: 28, hi: 48 })
+    : null;
+  const brainClock = BRAIN && !FX && human > 0 && typeof BRAIN.CoupledPocketClock === 'function'
+    ? new BRAIN.CoupledPocketClock(seed, song.style, song.tempo || 120)
+    : null;
 
   // count-in clicks
   // count-in clicks; in odd metres the first beat of each group is accented, so the 2+2+3 is audible before the band
@@ -1974,7 +2175,8 @@ function arrange(song, opts = {}) {
     }
     return motifs.get(si);
   };
-  let prevBass = 36;
+  const bassLo = style.bassLo || 28, bassHi = style.bassLo ? style.bassLo + 12 : 47;
+  let prevBass = style.bassLo ? style.bassLo + 4 : 36;
   let gripPos = song.style === 'funk' ? 7 : 0;
   const gtrState = { gtr: { ringing: new Array(6).fill(false), hand: newHand(seed * 17 + 7) }, gtr2: { ringing: new Array(6).fill(false), hand: newHand(seed * 17 + 11) } };
   const sqRng = mulberry32(seed * 13 + 5);
@@ -1984,10 +2186,13 @@ function arrange(song, opts = {}) {
     const barStart = t0 + idx * barSec;
     const evStart = events.length;
     const level = levelFor(bar.energy);
-    const velScale = 0.72 + 0.07 * bar.energy;
+    const bExpr = brainExpr ? brainExpr[barSegOffset[idx]] : null;
+    const _bMul = bExpr && Number.isFinite(bExpr.dynScale ?? bExpr.velMul) ? (bExpr.dynScale ?? bExpr.velMul) : 1;
+    const velScale = (0.72 + 0.07 * bar.energy) * Math.max(0.92, Math.min(1.08, _bMul));
     const D = dir ? dir.bars[idx] || null : null;
-    // band moments v1: a bar the director has given a figure of the style's own (half-time, a breakdown, a blast)
-    const M = D && D.moment && steps === 16 && !(bar.sec.beat && song.patterns && song.patterns[bar.sec.beat]) ? momentBar(D.moment, song.style) : null;
+    // band moments v1 + Music Brain v2 rational-fraction meter adaptation (3/4, 5/4, 6/8, 7/8, 12/8, 5/8)
+    const _rawM = D && D.moment && !(bar.sec.beat && song.patterns && song.patterns[bar.sec.beat]) ? momentBar(D.moment, song.style) : null;
+    const M = _rawM ? (steps === 16 ? _rawM : (BRAIN ? BRAIN.adaptMomentToMeter(_rawM, { steps, beats, label: song.meter || '4/4', groups: regrouped(song) || (METERS[song.meter || '4/4'] || {}).groups }) : null)) : null;
     // band director v1: stop-time and a break silence every player; the hits are written at the end of the bar
     const stopped = !!(D && (D.stop || D.tacet));
     const mute = stopped ? { drums: true, bass: true, gtr: true, keys: true, synth: true } : D && D.mute ? { ...(bar.sec.mute || {}), ...D.mute } : bar.sec.mute || {};
@@ -1997,7 +2202,7 @@ function arrange(song, opts = {}) {
     const chordAt = (step) => (segs.find((s) => step >= s.from && step < s.to) || segs[0]).chord;
     // in a directed loop the last bar leads into the loop's first (the bass walks there, approach notes aim there)
     const nextChord = next ? next.segs[0] : dir && bars.length ? bars[0].segs[0] : null;
-    segs.forEach((s) => marks.push({ t: barStart + s.from * stepSec, si: bar.si, bi: bar.bi, bar: idx, name: chordName(s.chord, keyCtx), chord: s.chord }));
+    segs.forEach((s, seg) => marks.push({ t: barStart + s.from * stepSec, si: bar.si, bi: bar.bi, bar: idx, seg, name: chordName(s.chord, keyCtx), chord: s.chord }));
     for (const f of Object.values(feel)) for (let i = 0; i < beats; i++) f.beat();
 
     // ── drums ──
@@ -2153,8 +2358,15 @@ function arrange(song, opts = {}) {
           if (nxt && (nxt.root !== ch.root || nxt.q !== ch.q)) pc = mod12(tonicPc(keyCtx) + (nxt.bass ?? nxt.root)) - 1;
           else pc = chordRoot + 7;
         }
-        let n = bassNote(mod12(pc), prevBass);
-        if (r === 'W') { const target = bassNote(mod12(tonicPc(keyCtx) + (nextChord.bass ?? nextChord.root)), prevBass); while (n > target) n -= 12; while (n < target - 9) n += 12; while (n < 28) n += 12; }
+        const activeSegIdx = Math.max(0, segs.findIndex((s) => st >= s.from && st < s.to));
+        const activeSeg = segs[activeSegIdx] || segs[0];
+        const bSegSlot = barSegOffset[idx] + activeSegIdx;
+        const bBassHit = st === activeSeg.from && r === 'R' && brainBass && brainBass[bSegSlot] != null ? brainBass[bSegSlot] : null;
+        let n = bBassHit != null
+          ? (typeof bBassHit === 'number' ? bBassHit : (typeof bBassHit.midi === 'number' ? bBassHit.midi : bassNote(mod12(pc), prevBass, bassLo, bassHi)))
+          : bassNote(mod12(pc), prevBass, bassLo, bassHi);
+        if (style.bassLo) { while (n > bassHi && n - 12 >= bassLo) n -= 12; }
+        if (r === 'W') { const target = bassNote(mod12(tonicPc(keyCtx) + (nextChord.bass ?? nextChord.root)), prevBass, bassLo, bassHi); while (n > target) n -= 12; while (n < target - 9) n += 12; while (n < bassLo) n += 12; }
         if (r === 'R' || r === 'A') prevBass = n;
         n += octave;
         if (r === '5' && n - prevBass > 7) n -= 12;
@@ -2162,9 +2374,10 @@ function arrange(song, opts = {}) {
         const segEnd = segs.find((s) => st >= s.from && st < s.to).to;
         let durSteps = Math.min(nextSt, segEnd) - st;
         const stac = ghost || song.style === 'funk' || song.style === 'metal';
-        let dur = durSteps * stepSec * (stac ? 0.55 : 0.94);
+        let dur = durSteps * stepSec * (style.thall ? (durSteps >= 3 ? 0.9 : 0.62) : (stac ? 0.55 : 0.94));
         if (ghost) dur = Math.min(dur, stepSec * 0.6);
-        const t = stepTime(barStart, st) + feel.drums.offset(st === 0 ? 0.3 : 1) * 0.8 + feel.bass.offset() * 0.4 + (fK ? fK(st) : 0);
+        const _bOff = brainClock ? Math.max(-0.012, Math.min(0.012, brainClock.offsetSec('bass', idx, st / sub, false))) : 0;
+        const t = stepTime(barStart, st) + feel.drums.offset(st === 0 ? 0.3 : 1) * 0.8 + feel.bass.offset() * 0.4 + (fK ? fK(st) : 0) + _bOff;
         const v = feel.bass.vel((ghost ? 0.4 : r === 'R' && st % sub === 0 ? 0.86 : 0.76) * velScale * (ghost ? 1 : accent(st, sub)));
         // an 808 or a sub rings to the next note
         if (syBass && (bassVoice === 'b_808' || bassVoice === 'b_sub') && !ghost) dur = durSteps * stepSec * 0.98;
@@ -2221,19 +2434,34 @@ function arrange(song, opts = {}) {
       const RT = !M && (part === 'power' || part === 'chug') && gLevel !== 'low' && segs.length === 1 ? moments() : null;
       const riff = RT && RT.riffAt ? RT.riffAt(__mods, song, bar, steps) : null;
       if (riff && riff.pat) pat = fit(riff.pat, steps);
+      const isUkePart = part === 'uke_chunk' || part === 'uke_split' || part === 'uke_fan' || part === 'uke_tima';
+      const isUke = band.gtr.voice === 'uke' || band.gtr.voice === 'baritone' || isUkePart;
+      const gtrTunNow = isUke ? activeUkeTuning(band.gtr.voice === 'baritone' ? 'baritone' : 'uke') : activeGuitarTuning();
       const gripFor = (ch, near) => {
         const pcs = chordPcs(ch, keyCtx);
         const bassPc = mod12(tonicPc(keyCtx) + (ch.bass != null ? ch.bass : ch.root));
-        return guitarGrip(pcs, bassPc, near) || guitarGrip(pcs, pcs[0], near) || powerGrip(pcs[0]);
+        if (isUke) return ukuleleGrip(pcs, bassPc, near, gtrTunNow);
+        return guitarGrip(pcs, bassPc, near, gtrTunNow) || guitarGrip(pcs, pcs[0], near, gtrTunNow) || powerGrip(pcs[0], gtrTunNow);
       };
-      const pluck = (t, s, fret, v, muteAmt = 0, lv = null) => {
+      const pluck = (t, s, fret, v, muteAmt = 0, lv = null, midiShift = 0) => {
         // heavy guitar v1: a power chord or a chug names its fret, so the engine can play that position's recording
-        push({ t, inst: who, k: 'pluck', s, n: STANDARD_TUNING[s] + fret, v: lv != null ? Math.max(0.05, Math.min(1, v)) : f.vel(v), mute: muteAmt, ...(lv != null ? { lv } : null), ...(part === 'power' || part === 'chug' ? { fr: fret } : null) });
+        push({ t, inst: who, k: 'pluck', s, n: (gtrTunNow[s] ?? STANDARD_TUNING[s] ?? 40) + fret + midiShift, v: lv != null ? Math.max(0.05, Math.min(1, v)) : f.vel(v), mute: muteAmt, ...(lv != null ? { lv } : null), ...(part === 'power' || part === 'chug' ? { fr: fret } : null) });
         st8.ringing[s] = true;
+      };
+      const chunkHit = (t, frets, v) => {
+        const midS = Math.min(frets.length - 1, Math.max(0, Math.floor(frets.length / 2)));
+        const n = (gtrTunNow[midS] ?? 64) + Math.max(0, frets[midS] || 0);
+        for (let s = 0; s < 6; s++) st8.ringing[s] = false;
+        push({ t, inst: who, k: 'chunk', n, v: Math.max(0.12, Math.min(1, v)) });
       };
       const damp = (t, s, fast) => {
         if (!st8.ringing[s]) return;
-        push({ t, inst: who, k: 'damp', s, fast: !!fast });
+        const relMs = (part === 'chug' || part === 'power') && fast ? 22
+          : (song.style === 'funk' || song.style === 'reggae' || song.style === 'ska') ? 42
+          : fast ? 32
+          : (song.style === 'ambient' || song.style === 'ballad' || song.style === 'shoegaze') ? 165
+          : 95;
+        push({ t, inst: who, k: 'damp', s, fast: !!fast, relMs });
         st8.ringing[s] = false;
       };
       const strum = (t, frets, dir, v, muteAmt, nStrings, lv = null) => {
@@ -2276,7 +2504,70 @@ function arrange(song, opts = {}) {
         if (nextT - t >= HAND_LIFT && !strings.some((s) => frets[s] === 0)) { const tl = t + (nextT - t) * h.lift; strings.forEach((s, j) => damp(tl + j * 0.0015, s, false)); }
       };
 
-      if (part === 'strum' || part === 'funk') {
+      if (part === 'uke_chunk' || part === 'uke_split' || part === 'uke_fan') {
+        // Conv 10 U2: authentic ukulele accompanist stroke parts (chunk backbeat, Formby split stroke, triplet/fan stroke)
+        const UKE_PATS = {
+          uke_chunk: {
+            16: { low: 'D...X...D...X...', mid: 'D...X.u..uX.u...', high: 'D.u.X.u..uX.u.u.' },
+            12: { low: 'D..X..D..X..', mid: 'D.uX.uD.uX.u', high: 'D.uX.uD.uX.u' },
+          },
+          uke_split: {
+            16: { low: 'D.u.X.u.D.u.X.u.', mid: 'D.u.t.u.D.u.X.u.', high: 'D.u.X.u.t.u.X.u.' },
+            12: { low: 'D.uX.uD.uX.u', mid: 'D.ut.uD.uX.u', high: 'D.uX.ut.uX.u' },
+          },
+          uke_fan: {
+            16: { low: 'D...F...D...F...', mid: 'D.u.F.u.D.u.F.u.', high: 'F.u.X.u.F.u.X.u.' },
+            12: { low: 'D..F..D..F..', mid: 'D.uF.uD.uF.u', high: 'F.uX.uF.uX.u' },
+          },
+        };
+        const uTable = (UKE_PATS[part][steps] || UKE_PATS[part][16]);
+        const uPat = fit(uTable[gLevel] || uTable.mid, steps);
+        segs.forEach((seg) => {
+          const frets = gripFor(seg.chord, gripPos);
+          for (let st = seg.from; st < seg.to; st++) {
+            const c = uPat[st];
+            if (c === '.') continue;
+            const t = stepTime(barStart, st) + f.offset(st === 0 ? 0.4 : 1) + (fC ? fC(st) : 0);
+            const baseV = velScale * accent(st, sub) * (who === 'gtr2' ? 0.94 : 1);
+            if (c === 'X') {
+              chunkHit(t, frets, 0.84 * baseV);
+            } else if (c === 't') {
+              // Formby split thumb catch: crisp thumb on string 4 (s=0) + light upper catch
+              pluck(t, 0, frets[0], 0.72 * baseV, 0.12, touch);
+              if (frets.length >= 4) pluck(t + 0.012, 3, frets[3], 0.44 * baseV, 0.08, touch);
+            } else if (c === 'F') {
+              // Triplet / fan flourish: Index down -> Thumb down -> Index up inside one step
+              const dt = Math.max(0.032, stepSec * 0.34);
+              strum(t, frets, 'D', 0.84 * baseV, 0, 4, touch);
+              pluck(t + dt, 0, frets[0], 0.68 * baseV, 0, touch);
+              strum(t + dt * 2, frets, 'U', 0.66 * baseV, 0, 3, touch);
+            } else {
+              let nx = st + 1; while (nx < steps && uPat[nx] === '.') nx++;
+              const v = (c === 'D' ? 0.84 : 0.62) * baseV;
+              stroke(t, frets, st, c, v, stepTime(barStart, nx), st === seg.from);
+            }
+          }
+        });
+      } else if (part === 'uke_tima') {
+        // Conv 10 U2: authentic 4-string T-I-M-A fingerpicking (0=G string/Thumb, 1=C/Index, 2=E/Middle, 3=A/Ring)
+        const TIMA = {
+          16: { low: '0.1.2.3.0.1.2.3.', mid: '0.1.2.3.1.2.3.1.', high: '0123213201232132' },
+          12: { low: '0.1.2.3.2.1.', mid: '012321012321', high: '012312012321' },
+        };
+        const tPat = fit(((TIMA[steps] || TIMA[16])[gLevel]) || TIMA[16].mid, steps);
+        segs.forEach((seg) => {
+          const frets = gripFor(seg.chord, gripPos);
+          for (let st = seg.from; st < seg.to; st++) {
+            const c = tPat[st];
+            if (c === '.') continue;
+            const s = Math.min(frets.length - 1, Number(c));
+            if (!(s >= 0) || frets[s] < 0) continue;
+            const t = stepTime(barStart, st) + f.offset(st === 0 ? 0.4 : 1);
+            const isThumb = s === 0;
+            pluck(t, s, frets[s], (isThumb ? 0.80 : 0.64) * velScale * accent(st, sub), 0, touch);
+          }
+        });
+      } else if (part === 'strum' || part === 'funk') {
         segs.forEach((seg) => {
           const frets = gripFor(seg.chord, part === 'funk' ? 7 : gripPos);
           const top = part === 'funk' ? frets.map((fr, s) => (s < 2 ? -1 : fr)) : frets;
@@ -2286,7 +2577,8 @@ function arrange(song, opts = {}) {
             const t = stepTime(barStart, st) + f.offset(st === 0 ? 0.4 : 1) + (fC ? fC(st) : 0);
             const down = c === 'D' || c === 'd' || c === 'C' || c === 'A' || (c === 'm' && st % 2 === 0);
             const v = (c === 'D' || c === 'A' || c === 'C' ? 0.88 : c === 'U' ? 0.68 : c === 'm' ? 0.5 : 0.5) * velScale * accent(st, sub) * (who === 'gtr2' ? 0.94 : 1);
-            if (c === 'm') strum(t, top, down ? 'D' : 'U', v, 1, 4, handOn ? touch : null);
+            if ((c === 'm' || c === 'X') && isUke) chunkHit(t, top, Math.max(0.65, v * 1.2));
+            else if (c === 'm') strum(t, top, down ? 'D' : 'U', v, 1, 4, handOn ? touch : null);
             else if (!handOn) {
               strum(t, top, down ? 'D' : 'U', v, 0, 4);
               if (c === 'C') for (let s = 0; s < 6; s++) if (top[s] >= 0) damp(t + stepSec * 0.9, s, true);
@@ -2323,20 +2615,64 @@ function arrange(song, opts = {}) {
         segs.forEach((seg) => {
           const pcs = chordPcs(seg.chord, keyCtx);
           const rootPc = mod12(tonicPc(keyCtx) + (seg.chord.bass != null ? seg.chord.bass : seg.chord.root));
-          const frets = powerGrip(rootPc, STANDARD_TUNING, true);
+          const chugTun = activeGuitarTuning();
+          const frets = powerGrip(rootPc, chugTun, true);
+          let dt = style.downtune || 0;
+          if (dt) {
+            const s0 = frets.findIndex((fr) => fr >= 0);
+            if (s0 >= 0) {
+              const base = (chugTun[s0] ?? STANDARD_TUNING[s0] ?? 40) + frets[s0];
+              while (base + dt > 34 && base + dt - 12 >= 23) dt -= 12;
+            }
+          }
           for (let st = seg.from; st < seg.to; st++) {
             const c = pat[st];
-            if (c === '.') continue;
+            if (c === '.') {
+              // Thall noise-gate choke: pitch-black dead stop right after a hit
+              if (style.thall && st > seg.from && pat[st - 1] !== '.') {
+                const tDamp = stepTime(barStart, st) - 0.008;
+                for (let s = 0; s < 6; s++) damp(tDamp, s, true);
+              }
+              continue;
+            }
             const t = stepTime(barStart, st) + f.offset(st === 0 ? 0.3 : 0.7) + (fK && style.gtr.lock === 'kick' && (kickPlayed[st] || '.') !== '.' ? fK(st) : fC ? fC(st) : 0);
             const pm = c === 'P';
             const v = (pm ? 0.8 : 0.95) * velScale;
-            if (riff && !pm) { const grip = riff.grip(c, seg.chord, frets); if (grip) { strum(t, grip, 'D', v, 0, 3); continue; } }
+            if (riff && !pm && !style.thall) { const grip = riff.grip(c, seg.chord, frets); if (grip) { strum(t, grip, 'D', v, 0, 3); continue; } }
             if (part === 'chug' && pm) {
               // chug: just the root string (plus fifth at higher energy), tightly muted
               const s0 = frets.findIndex((fr) => fr >= 0);
               for (let s = 0; s < 6; s++) if (s !== s0 && s !== s0 + 1) damp(t - 0.005, s, true);
-              pluck(t, s0, frets[s0], v, 0.88);
-              if (gLevel !== 'low') pluck(t + 0.003, s0 + 1, frets[s0 + 1], v * 0.9, 0.88);
+              pluck(t, s0, frets[s0], v, style.thall ? 0.91 : 0.88, null, dt);
+              if (gLevel !== 'low' && frets[s0 + 1] >= 0) pluck(t + 0.003, s0 + 1, frets[s0 + 1], v * 0.9, style.thall ? 0.91 : 0.88, null, dt);
+            } else if (style.thall) {
+              // Thall ringing accent: subterranean root + fifth + dissonant b9/tritone grind + pitch-pedal bend
+              const s0 = frets.findIndex((fr) => fr >= 0);
+              for (let s = 0; s < 6; s++) if (frets[s] < 0) damp(t - 0.008, s, true);
+              if (s0 >= 0) {
+                pluck(t, s0, frets[s0], Math.min(1, v * 1.04), 0, null, dt);
+                if (frets[s0 + 1] >= 0) pluck(t + 0.004, s0 + 1, frets[s0 + 1], v * 0.92, 0, null, dt);
+                if (frets[s0 + 2] >= 0) {
+                  // On double-tracked gtr2 or off-beat lurches, grind a minor-2nd (+13) or tritone (+6) dissonance
+                  const diss = (who === 'gtr2' && gLevel === 'high') ? 1 : (st > 0 && gLevel !== 'low') ? -6 : 0;
+                  pluck(t + 0.008, s0 + 2, frets[s0 + 2], v * 0.8, 0, null, dt + diss);
+                }
+                // Iconic Buster Odeholm pitch-shifter dive or +1 semitone whine on held accents
+                const held = st + 1 < seg.to && pat[st + 1] === '.';
+                if (held) {
+                  const bendT = t + stepSec * 0.42;
+                  const lastAccent = st >= steps - 4 && gLevel === 'high';
+                  const semi = lastAccent ? -12 : st === 0 ? -1 : 1;
+                  const glide = lastAccent ? 140 : st === 0 ? 95 : 70;
+                  push({ t: bendT, inst: who, k: 'bend', s: s0, semi, glide });
+                  if (frets[s0 + 1] >= 0) push({ t: bendT, inst: who, k: 'bend', s: s0 + 1, semi, glide });
+                  if (frets[s0 + 2] >= 0) push({ t: bendT, inst: who, k: 'bend', s: s0 + 2, semi, glide });
+                }
+              }
+            } else if (dt) {
+              const strings = frets.map((fr, s) => (fr >= 0 ? s : -1)).filter((s) => s >= 0);
+              for (let s = 0; s < 6; s++) if (frets[s] < 0) damp(t - 0.012, s, true);
+              strings.forEach((s, i) => pluck(t + (0.012 * i) / Math.max(1, strings.length - 1), s, frets[s], v * (1 - i * 0.035), pm ? 0.75 : 0, null, dt));
             } else strum(t, frets, 'D', v, pm ? 0.75 : 0, 3);
           }
         });
@@ -2344,8 +2680,9 @@ function arrange(song, opts = {}) {
         segs.forEach((seg) => {
           const rootPc = mod12(tonicPc(keyCtx) + seg.chord.root);
           let s0 = 0;
-          let fr = mod12(rootPc - STANDARD_TUNING[0]);
-          if (fr > 5) { s0 = 1; fr = mod12(rootPc - STANDARD_TUNING[1]); }
+          const chugTun = activeGuitarTuning();
+          let fr = mod12(rootPc - chugTun[0]);
+          if (fr > 5) { s0 = 1; fr = mod12(rootPc - chugTun[1]); }
           const shape = gLevel === 'high' ? [2, 2, 4, 4, 5, 5, 4, 4] : [2, 2, 4, 4, 2, 2, 4, 4];
           const swung = sub === 3 ? [0, 2, 3, 5, 6, 8, 9, 11] : [0, 2, 4, 6, 8, 10, 12, 14];
           swung.forEach((st, i) => {
@@ -2415,9 +2752,10 @@ function arrange(song, opts = {}) {
       }
       // bowed and blown sounds hold a common tone across the change instead of re-attacking it
       const sustains = !piano && (keysVoice === 'strings' || (!!kRole && kRole !== 'arp' && kRole !== 'chip'));
-      segs.forEach((seg) => {
+      segs.forEach((seg, segIdx) => {
         const pcs = chordPcs(seg.chord, keyCtx);
-        const voicing = keysVoicing(pcs, prevKeys, 52, 79, bar.energy >= 4 ? 4 : 3);
+        const kSlot = barSegOffset[idx] + segIdx;
+        const voicing = (brainKeys && brainKeys[kSlot] && brainKeys[kSlot].length) ? brainKeys[kSlot].slice(0, bar.energy >= 4 ? 4 : 3) : keysVoicing(pcs, prevKeys, 52, 79, bar.energy >= 4 ? 4 : 3);
         prevKeys = voicing;
         const segT = stepTime(barStart, seg.from);
         // the segment ends where its last step ends (stepTime of the fractional step seg.to - 0.001 is already the next
@@ -2693,8 +3031,9 @@ function arrange(song, opts = {}) {
         }
         const gPart = (bar.sec.parts && bar.sec.parts.gtr) || band.gtr.part || style.gtr.part;
         if (band.gtr.on && gPart !== 'none' && !(bar.sec.mute || {}).gtr) {
-          const frets = guitarGrip(pcs, mod12(tonicPc(keyCtx) + ch.root), gripPos) || powerGrip(pcs[0]);
-          frets.forEach((fr, sI) => fr >= 0 && push({ t: t + sI * 0.008, inst: 'gtr', k: 'pluck', s: sI, n: STANDARD_TUNING[sI] + fr, v: Math.min(1, 0.85 * hv), mute: 0 }));
+          const gtrTun = activeGuitarTuning();
+          const frets = guitarGrip(pcs, mod12(tonicPc(keyCtx) + ch.root), gripPos, gtrTun) || powerGrip(pcs[0], gtrTun);
+          frets.forEach((fr, sI) => fr >= 0 && push({ t: t + sI * 0.008, inst: 'gtr', k: 'pluck', s: sI, n: gtrTun[sI] + fr, v: Math.min(1, 0.85 * hv), mute: 0 }));
           push({ t: t + len, inst: 'gtr', k: 'damp', s: -1 });
         }
         const sPart = (bar.sec.parts && bar.sec.parts.synth) || syn.part || 'pad';
@@ -2736,8 +3075,9 @@ function arrange(song, opts = {}) {
       push({ t: t + barSec * 1.5, inst: 'bass', k: 'off', n });
     }
     if (band.gtr.on && (band.gtr.part || style.gtr.part) !== 'none') {
-      const frets = guitarGrip(pcs, mod12(tonicPc(keyCtx) + ch.root), 0) || powerGrip(pcs[0]);
-      frets.forEach((fr, s) => fr >= 0 && push({ t: t + s * 0.012, inst: 'gtr', k: 'pluck', s, n: STANDARD_TUNING[s] + fr, v: 0.85, mute: 0 }));
+      const gtrTun = activeGuitarTuning();
+      const frets = guitarGrip(pcs, mod12(tonicPc(keyCtx) + ch.root), 0, gtrTun) || powerGrip(pcs[0], gtrTun);
+      frets.forEach((fr, s) => fr >= 0 && push({ t: t + s * 0.012, inst: 'gtr', k: 'pluck', s, n: gtrTun[s] + fr, v: 0.85, mute: 0 }));
       push({ t: t + barSec * 1.6, inst: 'gtr', k: 'damp', s: -1 });
     }
     if (band.keys.on && (band.keys.part || style.keys.part) !== 'none') {
@@ -2757,10 +3097,20 @@ function arrange(song, opts = {}) {
     length += barSec * 2;
   }
 
+  // Guard against any non-finite timestamp/velocity poisoning the audio scheduler
+  for (let i = events.length - 1; i >= 0; i--) {
+    const ev = events[i];
+    if (!Number.isFinite(ev.t)) events.splice(i, 1);
+    else if (ev.v != null && !Number.isFinite(ev.v)) ev.v = 0.7;
+  }
   const rank = (e) => (e.k === 'off' || e.k === 'damp' ? 0 : 1);
   events.sort((a, b) => a.t - b.t || rank(a) - rank(b));
   for (const e of events) if (e.t < 0) e.t = 0;
-  return { events, marks, length, secPerBeat: spb, beatsPerBar: beats, barSec, countIn: t0, bars: bars.length, hash: hash(events) };
+  const brain = brainAnalysis ? { analysis: brainAnalysis, segmentAnalysis: brainAnalysis, expr: brainExpr, guides: brainGuides, spice: _spice, barSegOffset, loop } : null;
+  if (brain) {
+    try { BRAIN.emitTelemetry({ ...brain, style: song.style, bars: bars.length, segments: brainSegChords.length }); } catch (_) {}
+  }
+  return { events, marks, length, secPerBeat: spb, beatsPerBar: beats, barSec, countIn: t0, bars: bars.length, hash: hash(events), brain };
 }
 
 return { mulberry32, grooveFor, levelFor, beatBar, beatFromStyle, songBars, arrange, momentBar, swingCurve, hand: { gap: HAND_GAP, sweep: handSweep } };
@@ -2856,26 +3206,26 @@ const MIX_FOR = {
   ballad: { drums: 0.2, gtr: 0.18, keys: 0.26 }, sixeight: { drums: 0.2, keys: 0.24 }, gospel: { drums: 0.2, keys: 0.24 }, slowblues: { drums: 0.18, keys: 0.22 },
   reggae: { drums: 0.2, bass: 0, gtr: 0.18, keys: 0.16 }, ska: { drums: 0.16, bass: 0, gtr: 0.16 },
   hiphop: { drums: 0.07, keys: 0.18 }, trap: { drums: 0.06, keys: 0.2 }, dembow: { drums: 0.06, keys: 0.18 }, house: { drums: 0.07, keys: 0.2 }, disco: { drums: 0.12, keys: 0.22 },
-  lofi: { drums: 0.08, gtr: 0.12, keys: 0.14 }, synthwave: { drums: 0.24, keys: 0.3, synth: 0.26 },
+  lofi: { drums: 0.08, gtr: 0.12, keys: 0.14 }, synthwave: { drums: 0.24, keys: 0.3, synth: 0.26 }, dreamwave: { drums: 0.22, keys: 0.34, synth: 0.32 }, bluegrass: { drums: 0.0, gtr: 0.12, bass: 0.06 }, math58: { drums: 0.1, gtr: 0.1, keys: 0.14 },
   // the synth styles: machines are dry; the 80s styles and trance want space around the synths
   synthpop: { drums: 0.16, keys: 0.24, synth: 0.24 }, italo: { drums: 0.12, keys: 0.26, synth: 0.22 }, citypop: { drums: 0.14, gtr: 0.12, keys: 0.2, synth: 0.2 },
   gfunk: { drums: 0.06, keys: 0.16, synth: 0.24 }, trance: { drums: 0.08, keys: 0.3, synth: 0.26 }, acid: { drums: 0.06, keys: 0.16, synth: 0.18 },
   chiptune: { drums: 0.02, bass: 0, keys: 0.06, synth: 0.08 }, electropop: { drums: 0.08, keys: 0.22, synth: 0.2 },
   bossa: { drums: 0.14, gtr: 0.12, keys: 0.18 }, samba: { drums: 0.14, gtr: 0.12, keys: 0.18 },
 };
-const REVERB_FOR = { doom: 'hall', blackmetal: 'hall', prog70s: 'plate', ballad: 'plate', sixeight: 'plate', slowblues: 'plate', motown: 'plate', reggae: 'plate', ska: 'plate', hiphop: 'plate', trap: 'plate', dembow: 'plate', house: 'plate', disco: 'plate', gospel: 'hall', synthwave: 'hall',
-  synthpop: 'plate', italo: 'plate', citypop: 'plate', gfunk: 'plate', trance: 'hall', acid: 'room', chiptune: 'room', electropop: 'plate' };
+const REVERB_FOR = { doom: 'hall', blackmetal: 'hall', prog70s: 'plate', ballad: 'plate', sixeight: 'plate', slowblues: 'plate', motown: 'plate', reggae: 'plate', ska: 'plate', hiphop: 'plate', trap: 'plate', dembow: 'plate', house: 'plate', disco: 'plate', gospel: 'hall', synthwave: 'hall', dreamwave: 'hall',
+  synthpop: 'plate', italo: 'plate', citypop: 'plate', gfunk: 'plate', trance: 'hall', acid: 'room', chiptune: 'room', electropop: 'plate', bluegrass: 'room', math58: 'room' };
 
 function defaultBand(styleId) {
   const st = STYLES[styleId] || STYLES.pop;
   const mix = (pan, rev) => ({ pan, rev, tone: 0, busy: 0 });
   // groove styles: guitar and keys answer each other from opposite sides
-  const split = ['funk', 'neosoul', 'motown', 'reggae', 'lofi', 'jazz', 'jazzwaltz', 'bossa', 'samba', 'afrobeat', 'ska', 'disco'].includes(styleId);
+  const split = ['funk', 'neosoul', 'motown', 'reggae', 'lofi', 'jazz', 'jazzwaltz', 'bossa', 'samba', 'afrobeat', 'ska', 'disco', 'math58'].includes(styleId);
   const m = MIX_FOR[styleId] || {};
   const sf = SYNTH_FOR[styleId] || ['p_warm', 'pad'];
   const sy = st.synth ? { voice: st.synth.voice, part: st.synth.part, on: st.synth.on ?? true } : { voice: sf[0], part: sf[1], on: false };
   return {
-    drums: { on: true, kit: KIT_FOR[styleId] || 'drs', vol: 0.8, ...mix(0, m.drums ?? 0.16) },
+    drums: { on: st.drumsOn ?? true, kit: KIT_FOR[styleId] || 'drs', vol: 0.8, ...mix(0, m.drums ?? 0.16) },
     bass: { on: true, voice: BASS_FOR[styleId] || 'finger', vol: 0.8, ...mix(0, m.bass ?? 0.03) },
     gtr: { on: st.gtr.on ?? st.gtr.part !== 'none', voice: st.gtr.voice, part: st.gtr.part === 'none' ? 'strum' : st.gtr.part, vol: 0.8, ...mix(split ? -0.35 : 0, m.gtr ?? 0.14) },
     keys: { on: st.keys.on ?? st.keys.part !== 'none', voice: st.keys.voice, part: st.keys.part === 'none' ? 'pad' : st.keys.part, vol: 0.7, ...mix(split ? 0.5 : 0.32, m.keys ?? 0.2) },
@@ -3505,185 +3855,43 @@ const RARITY = { common: 'Common', interesting: 'Interesting', exotic: 'Exotic' 
 
 const P = (id, roman, mode, rarity, genres, mood, why, style, tempo, extra = {}) => ({ id, roman, mode, rarity, genres, mood, why, style, tempo, ...extra });
 
+// L0b-L2 (Conv 06): full 169-progression catalogue lives in dev/src/band/progressions.json -> band-catalogue.json
+// (lazy-loaded on first tap / Jam library open). This compact 33-row seed preserves synchronous pilot, loop,
+// Call & Answer, and non-4/4 parity while cutting ~26 KB from first-load index.html.
 const LIB = [
-  // ───────── the first twelve are the shelf the library opens on: one strong starting point per family ─────────
-  P('axis', 'I V vi IV', 'major', 'common', ['Pop', 'Rock', 'Punk & Indie', 'Electronic'], 'Uplifting', 'Home, the strongest pull away, a minor turn, then IV leans back toward home. Most of modern pop is built on these four chords; played fast on downstroked power chords, it is half of pop punk too.', 'pop', 112, { aka: ['four chords', 'pop punk', 'let it be'] }),
-  P('blues12', 'I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7', 'major', 'common', ['Blues', 'Rock', 'Jazz'], 'Gritty', 'Four bars of home, two of IV, two of home, then the V–IV turnaround. Every chord is a dominant seventh, which is why the blues scale fits over all of it, and the last bar\'s V7 sends you round again.', 'shuffle', 96, { scale: 'blues', name: 'Twelve-bar blues', aka: ['12 bar', 'shuffle'] }),
-  P('mixorock', 'I bVII IV I', 'major', 'common', ['Rock', 'Folk & Country', 'Pop'], 'Swagger', 'The ♭VII is borrowed from Mixolydian: a major chord a whole step below home. ♭VII to IV to I falls a fourth each time, the "double plagal" descent of classic rock and a thousand big outros.', 'rock', 126, { scale: 'mixolydian', aka: ['double plagal', 'hey jude coda', 'mixolydian'] }),
-  P('epic', 'i bVI bIII bVII', 'minor', 'common', ['Rock', 'Film & Game', 'Electronic', 'Pop', 'Latin'], 'Epic', 'Minor tonic, then three major chords in a row. The relative major shines through, which is why it sounds heroic rather than sad. It is the pop four seen from its minor side, and under a dembow riddim it carries a lot of reggaeton.', 'rock', 120, { aka: ['aeolian', 'reggaeton', 'synthwave', 'night drive'] }),
-  P('andalusian', 'i bVII bVI V', 'minor', 'common', ['Flamenco', 'Rock', 'Latin', 'Classical & Early'], 'Dramatic', 'The Andalusian cadence: a bass falling four steps from the tonic to a major V. The V\'s raised third (from harmonic minor) is the Spanish sting, and heard from that last chord it is the flamenco Phrygian cadence.', 'rumba', 112, { scale: 'harmonicMinor', aka: ['hit the road jack', 'flamenco', 'phrygian cadence'] }),
-  P('dorianvamp', 'i7 IV7', 'dorian', 'common', ['Funk', 'Rock', 'Soul & R&B', 'Latin', 'African'], 'Cool groove', 'Minor tonic and a major IV: that major IV holds the raised sixth that makes Dorian sound hip instead of sad. Two chords are all a funk or afrobeat band needs to stretch out.', 'funk', 100, { scale: 'dorian', aka: ['oye como va', 'afrobeat vamp', 'dorian'] }),
-  P('iiVI', 'ii7 V7 Imaj7 Imaj7', 'major', 'common', ['Jazz', 'Soul & R&B', 'Latin'], 'Sophisticated', 'The jazz cadence: roots falling in fifths, each seventh resolving down a step into the next chord\'s third. Standards are built from this move, so it is the first thing to learn to hear and to outline.', 'jazz', 132, { aka: ['two five one', 'ii v i', 'guide tones'] }),
-  P('doowop', 'I vi IV V', 'major', 'common', ['Pop', 'Soul & R&B'], 'Nostalgic', 'The 1950s progression: the minor vi softens the trip round to the V, which hands straight back to I.', 'motown', 118, { aka: ['50s progression', 'stand by me', 'ice cream changes'] }),
-  P('lushpair', 'Imaj7 IVmaj7', 'major', 'common', ['Lo-fi & Hip-hop', 'Soul & R&B', 'Pop'], 'Dreamy', 'Two major sevenths a fourth apart. Lush, nothing tense, endlessly loopable: a good place to practice colour notes, since nearly every note of the scale sounds good.', 'lofi', 78),
-  P('royal', 'IVmaj7 V7 iii7 vi7', 'major', 'common', ['J-pop & Anime', 'Pop', 'Soul & R&B'], 'Yearning', 'The "royal road" of Japanese pop: subdominant to dominant, then a deceptive step down into the minor chords instead of home. At anime-opening tempos it soars; slowed down it aches.', 'pop', 104, { aka: ['royal road', 'odo shinko', 'anime'] }),
-  P('minorblues', 'i7 i7 i7 i7 iv7 iv7 i7 i7 bVI7 V7 i7 V7', 'minor', 'common', ['Blues', 'Jazz', 'Rock'], 'Brooding', 'The twelve-bar in minor. In bar nine the ♭VI7 slides down a half step into the V for the turnaround.', 'shuffle', 84, { scale: 'minPent', name: 'Minor twelve-bar blues' }),
-  P('sensitive', 'vi IV I V', 'major', 'common', ['Pop', 'Rock', 'Punk & Indie', 'Electronic'], 'Bittersweet', 'The pop four started on the minor chord, so the same notes feel wistful instead of bright. At club tempo it is the build-and-drop loop of K-pop and EDM.', 'pop', 104, { aka: ['sensitive female', 'kpop', 'edm'] }),
-
-  // ───────── common ─────────
-  P('komuro', 'vi IV V I', 'major', 'common', ['J-pop & Anime', 'Pop', 'Electronic'], 'Driving, emotional', 'Minor start, rising through IV and V to land on I each cycle. A J-pop staple, named after the producer Tetsuya Komuro.', 'pop', 128),
-  P('lift', 'IV I V vi', 'major', 'common', ['Pop', 'Rock'], 'Hopeful', 'Starting on IV keeps the tonic from feeling settled, so a chorus written on this seems to lift off.', 'pop', 116),
-  P('motown', 'I vi ii7 V7', 'major', 'common', ['Soul & R&B', 'Pop', 'Jazz'], 'Sweet', 'The doo-wop loop with a ii7 in place of IV: more jazz in it, the same pull home.', 'motown', 118),
-  P('turnaround', 'Imaj7 vi7 ii7 V7', 'major', 'common', ['Jazz', 'Soul & R&B', 'Pop'], 'Smooth', 'I, then a chain of falling fifths back to I: the turnaround at the end of countless standards, and the A section of rhythm changes in slow motion.', 'jazz', 140, { aka: ['one six two five', 'i vi ii v'] }),
-  P('ascend', 'I iii IV V', 'major', 'common', ['Pop', 'Soul & R&B'], 'Building', 'Each chord steps up the scale toward the V, which makes it a natural pre-chorus.', 'ballad', 76),
-  P('stepdown', 'I V/7 vi IV', 'major', 'common', ['Pop', 'Folk & Country', 'Rock'], 'Tender', 'The pop four with the V in first inversion, so the bass walks down a scale: 1, 7, 6, 4.', 'folk', 96),
-  P('descbass', 'I V/7 vi I/5 IV I/3 ii V', 'major', 'common', ['Pop', 'Classical & Early', 'Soul & R&B'], 'Stately', 'A bass line that falls one scale step per bar under ordinary chords. Baroque composers did it; so did half the ballads of the 60s.', 'ballad', 72, { name: 'Walking-down bass' }),
-  P('pachelbel', 'I V vi iii IV I IV V', 'major', 'common', ['Classical & Early', 'Pop'], 'Graceful', 'Pachelbel\'s Canon: the bass falls a fourth and rises a step, over and over, and every chord is a short, satisfying move from the last.', 'ballad', 70, { name: 'Pachelbel\'s Canon', aka: ['canon in d', 'pachelbel'] }),
-  P('plagal', 'I IV', 'major', 'common', ['Rock', 'Gospel', 'Folk & Country', 'Reggae & Caribbean'], 'Easy, swaying', 'Two chords a fourth apart, the "amen" move. Nothing to resolve, so it can groove for as long as you like.', 'reggae', 76, { aka: ['amen', 'two chord'] }),
-  P('threechord', 'I IV V IV', 'major', 'common', ['Rock', 'Punk & Indie', 'Folk & Country'], 'Raw', 'Three chords and the truth: between them, I, IV and V hold every note of the major scale. Played fast it is punk; played slow it is a campfire song.', 'rock', 132, { aka: ['three chords', 'la bamba', 'garage'] }),
-  P('cadence', 'I IV V I', 'major', 'common', ['Folk & Country', 'Gospel', 'Classical & Early'], 'Resolved', 'The textbook authentic cadence, the shape of every hymn and campfire song.', 'folk', 100),
-  P('twostep', 'I I IV IV I I V V', 'major', 'common', ['Folk & Country'], 'Front porch', 'Country and bluegrass form: two bars per chord, with the V held long enough to make the return home feel earned.', 'twostep', 116, { aka: ['bluegrass', 'boom chick'] }),
-  P('heartbreak8', 'I I I I IV IV V7 I', 'major', 'common', ['Blues', 'Rock', 'Folk & Country'], 'Smouldering', 'An eight-bar blues that sits on home for half its length before moving, the shape of early rock-and-roll ballads.', 'shuffle', 84, { scale: 'blues', name: 'Eight-bar blues, long home', aka: ['heartbreak hotel', '8 bar'] }),
-  P('blues8', 'I7 V7 IV7 IV7 I7 V7 I7 V7', 'major', 'common', ['Blues', 'Folk & Country'], 'Rolling', 'The other eight-bar blues: shorter than the twelve, with the V arriving already in bar two.', 'shuffle', 92, { scale: 'blues', name: 'Eight-bar blues', aka: ['key to the highway', '8 bar'] }),
-  P('quickchange', 'I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7', 'major', 'common', ['Blues'], 'Restless', 'The twelve-bar with a "quick change" to IV in bar 2, so the form moves before it settles.', 'shuffle', 100, { scale: 'blues', name: 'Twelve-bar, quick change' }),
-  P('slow128', 'I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7', 'major', 'common', ['Blues'], 'Aching', 'The twelve-bar at a crawl in 12/8, quick change included: room for every bend and every held note.', 'slowblues', 60, { meter: '12/8', scale: 'blues', name: 'Slow twelve-bar in 12/8' }),
-  P('minorcadence', 'i iv V7 i', 'harmonicMinor', 'common', ['Classical & Early', 'Latin', 'Folk & Country'], 'Serious', 'Minor key, classical grammar: the V is major (from harmonic minor), so the cadence pulls home hard. It is also the frame of bolero and tango.', 'ballad', 76, { aka: ['bolero', 'tango', 'harmonic minor'] }),
-  P('aeolianvamp', 'i bVII bVI bVII', 'minor', 'common', ['Rock', 'Electronic', 'Film & Game'], 'Brooding drive', 'Rocking between the tonic and the major chords below it; nothing pulls hard, so it can loop all night. Under arpeggiated synths it is the night-drive sound of synthwave.', 'indie', 118, { aka: ['all along the watchtower', 'synthwave'] }),
-  P('minoranthem', 'i bVI bVII i', 'minor', 'common', ['Rock', 'Film & Game', 'Metal'], 'Triumphant minor', 'Up through the two major chords and back home: the "aeolian cadence" of rock and game soundtracks.', 'rock', 130),
-  P('heavy', 'i5 bVI5 bVII5 i5', 'minor', 'common', ['Metal', 'Rock'], 'Heavy', 'Power chords up the aeolian ladder: no thirds, so distortion stays clear.', 'metal', 150, { scale: 'minPent' }),
-  P('minorswing', 'i bVII i bVII', 'dorian', 'common', ['Folk & Country', 'Rock'], 'Ancient, open', 'Two chords a step apart over a minor tonic: the sound of Celtic tunes and modal rock.', 'folk', 108, { scale: 'dorian' }),
-  P('celticmix', 'I I bVII I', 'mixolydian', 'common', ['Folk & Country'], 'Lilting', 'The Mixolydian session tune: ♭VII instead of V, so it never quite resolves the classical way. The colour of fiddle tunes and pipes.', 'celtic', 112, { scale: 'mixolydian', aka: ['celtic', 'jig', 'session'] }),
-  P('onechord', 'I9 I9 I9 I9', 'mixolydian', 'common', ['Funk', 'Soul & R&B'], 'Hypnotic', 'One dominant ninth for as long as the groove lasts: in funk, harmony gets out of the way of rhythm. Players mix Mixolydian with the minor pentatonic\'s ♭3 for grit.', 'funk', 104, { scale: 'mixolydian', aka: ['e9 vamp', 'one chord', 'james brown'] }),
-  P('autumn', 'ii7 V7 Imaj7 IVmaj7 viiø7 III7 vi7 vi7', 'major', 'common', ['Jazz', 'Latin'], 'Melancholy, flowing', 'Every root falls a fifth: a major ii–V–I, then a minor ii–V–i into the relative minor. Learning to hear the switch between the two cadences is half of jazz harmony.', 'jazz', 126, { name: 'Major and minor ii–V–Is', aka: ['autumn leaves', 'circle'] }),
-  P('minoriiv', 'iiø7 V7b9 i7 i7', 'minor', 'common', ['Jazz', 'Latin'], 'Smoky', 'The minor-key ii–V–i: a half-diminished ii and a dominant with a flat nine to lean on.', 'jazz', 132, { aka: ['minor two five one'] }),
-  P('bossa', 'Imaj7 II7 ii7 V7', 'major', 'common', ['Latin', 'Jazz'], 'Breezy', 'Bossa nova\'s favourite opening: the II7 is a brighter, borrowed chord that floats before the ii–V brings it home.', 'bossa', 132, { aka: ['bossa nova'] }),
-  P('sambaturn', 'Imaj7 VI7 ii7 V7', 'major', 'common', ['Latin', 'Jazz'], 'Sunny', 'The turnaround with a secondary dominant on VI pulling into ii, at the heart of samba and bossa.', 'samba', 100),
-  P('neosoul', 'ii9 V7sus4 Imaj9 vi9', 'major', 'common', ['Soul & R&B', 'Lo-fi & Hip-hop'], 'Silky', 'A ii–V–I in neo-soul clothes: extensions on every chord and a suspended V that never quite resolves.', 'neosoul', 84),
-  P('descseven', 'IVmaj7 iii7 ii7 Imaj7', 'major', 'common', ['Lo-fi & Hip-hop', 'Soul & R&B', 'Jazz'], 'Mellow', 'Seventh chords sliding down the scale one step at a time, landing softly on I.', 'lofi', 76),
-  P('boombaploop', 'i7 bVImaj7 iv7 V7', 'minor', 'common', ['Lo-fi & Hip-hop', 'Jazz'], 'Dusty, nostalgic', 'A sampled-jazz loop: minor seventh, a warm major seventh, and a dominant that pulls it round.', 'hiphop', 88),
-  P('trapdark', 'i i bVI V', 'harmonicMinor', 'common', ['Lo-fi & Hip-hop', 'Electronic'], 'Menacing', 'Harmonic minor gives the major V that leans back into i; the repeated i makes it heavy.', 'trap', 140),
-  P('house', 'i9 iv9', 'minor', 'common', ['Electronic', 'Soul & R&B'], 'Late night', 'Two minor ninths: the stabs of deep house, all colour and no cadence, with a kick on every beat.', 'house', 122, { aka: ['deep house'] }),
-  P('twominor', 'i bVI', 'minor', 'common', ['Lo-fi & Hip-hop', 'Electronic', 'Film & Game'], 'Moody', 'Two chords a third apart, sharing two notes: a loop that shifts colour without moving far.', 'lofi', 82),
-  P('epicfilm', 'i bVI bIII bVII i bVI iv V', 'minor', 'common', ['Film & Game'], 'Heroic, tragic', 'The minor trailer progression; the borrowed major V at the end gives it a final push.', 'ballad', 90),
-  P('hymn', 'I IV I V I IV V I', 'major', 'common', ['Gospel', 'Folk & Country', 'Classical & Early'], 'Reverent', 'The plain hymn: tonic and its two closest neighbours, ending on a full cadence.', 'ballad', 72),
-  P('gospel1645', 'I vi IV V I/3 IV V I', 'major', 'common', ['Gospel', 'Soul & R&B'], 'Joyful', 'The church cadence, with the bass stepping up through I/3 into the last IV–V–I.', 'gospel', 72),
-  P('reggae', 'I IV V IV', 'major', 'common', ['Reggae & Caribbean'], 'Laid back', 'Three chords on the offbeat skank; the IV after the V keeps it from ever feeling final.', 'reggae', 76, { name: 'I – IV – V – IV, one drop' }),
-  P('minorreggae', 'i7 iv7', 'minor', 'common', ['Reggae & Caribbean', 'Lo-fi & Hip-hop'], 'Deep', 'Minor one-drop: tonic and minor iv, plenty of space for the bass to carry the tune.', 'reggae', 72),
-  P('ska1625', 'I vi ii V', 'major', 'common', ['Reggae & Caribbean', 'Jazz'], 'Upbeat', 'The jazz turnaround at ska speed, the skank on every off-beat and a walking bass underneath.', 'ska', 160, { name: 'I – vi – ii – V, ska' }),
-  P('salsamontuno', 'I IV V IV', 'major', 'common', ['Latin'], 'Festive', 'The son and salsa montuno: three chords cycling under the clave, played as a syncopated piano guajeo with the bass anticipating each change.', 'salsa', 96, { name: 'I – IV – V – IV, montuno', aka: ['montuno', 'son', 'guajeo'] }),
-  P('cumbia', 'I V7 V7 I', 'major', 'common', ['Latin'], 'Dancing', 'Tonic and dominant, two bars each: the bed of cumbia, where the güiro and the bass carry the excitement.', 'cumbia', 96),
-  P('cumbiamin', 'i iv V i', 'minor', 'common', ['Latin'], 'Swaying', 'Minor tonic, iv and a major V over the güiro: the minor-key frame of a great deal of cumbia.', 'cumbia', 92, { name: 'i – iv – V – i, cumbia' }),
-  P('highlife', 'I IV I V', 'major', 'common', ['African'], 'Bright, dancing', 'The highlife cycle of Ghana and Nigeria: simple chords under interlocking guitar lines that do the real talking.', 'afrobeat', 112, { aka: ['highlife', 'palm wine', 'soukous'] }),
-  P('mbaqanga', 'I IV I/5 V', 'major', 'common', ['African', 'Jazz'], 'Joyful, rolling', 'The marabi cycle that became mbaqanga and township jive: I, IV, then the tonic over its fifth before the V. That one inversion, the cadential six-four, is the South African sound.', 'afrobeat', 120, { aka: ['marabi', 'kwela', 'township jive', 'south africa'] }),
-  P('jazzwaltzlib', 'Imaj7 vi7 ii7 V7', 'major', 'common', ['Jazz'], 'Lilting', 'The turnaround in three, swung, with the ride playing the waltz.', 'jazzwaltz', 132, { meter: '3/4', name: 'I – vi – ii – V in 3/4' }),
-  P('passmoderno', 'I IV I V I IV I,V I', 'major', 'common', ['Classical & Early', 'Folk & Country'], 'Courtly, bright', 'The passamezzo moderno, a Renaissance dance ground: two four-bar phrases, the second closing with a V–I. Bluegrass and old-time players still use the shape.', 'folk', 108, { name: 'Passamezzo moderno', aka: ['renaissance', 'ground', 'quadran pavan'] }),
-
-  // ───────── interesting ─────────
-  P('minoriv', 'IV iv I I', 'major', 'interesting', ['Pop', 'Rock', 'Soul & R&B'], 'Heart-tugging', 'IV turns minor for a beat: one note drops a half step, borrowed from the parallel minor, and the return to I aches.', 'ballad', 72, { aka: ['borrowed iv', 'modal interchange'] }),
-  P('creep', 'I III IV iv', 'major', 'interesting', ['Rock', 'Punk & Indie', 'Pop'], 'Haunted', 'A major III where you expect a minor iii, then IV going minor: two borrowed colours in four chords.', 'indie', 92, { aka: ['creep'] }),
-  P('mario', 'I bVI bVII I', 'major', 'interesting', ['Film & Game', 'Rock'], 'Victorious', 'The "Mario cadence": two major chords borrowed from minor, stepping up into a major home.', 'rock', 140, { aka: ['mario cadence', 'aeolian cadence'] }),
-  P('heroic', 'I bVII IV I bVI bVII I I', 'major', 'interesting', ['Film & Game', 'Rock'], 'Triumphant', 'The double plagal fall, then the Mario climb: two different borrowed routes home in one phrase.', 'pop', 104),
-  P('bluesrock', 'I bIII IV I', 'major', 'interesting', ['Rock', 'Blues'], 'Cocky', 'A ♭III borrowed from the blues scale gives a major-key riff its attitude.', 'rock', 128, { scale: 'minPent' }),
-  P('sharp9', 'I7#9 I7#9 bIII,IV I7#9', 'major', 'interesting', ['Rock', 'Blues', 'Funk'], 'Psychedelic', 'The "Hendrix chord", a dominant seventh with both a major and a minor third, then a ♭III–IV push.', 'rock', 110, { scale: 'minPent', aka: ['hendrix chord', 'purple haze'] }),
-  P('pedal', 'I IV/1 bVII/1 I', 'major', 'interesting', ['Rock', 'Gospel', 'Film & Game', 'Prog'], 'Anthemic', 'Chords move above while the bass holds the tonic: tension without leaving home.', 'pop', 104, { aka: ['pedal point'] }),
-  P('linecliche', 'i imaj7 i7 i6', 'minor', 'interesting', ['Jazz', 'Film & Game', 'Pop'], 'Noir', 'Line cliché: the chord stays, one inner voice falls a half step each bar (root, 7, ♭7, 6). Spy films live here.', 'ballad', 80, { aka: ['line cliche', 'james bond', 'spy'] }),
-  P('majcliche', 'I I+ I6 I7', 'major', 'interesting', ['Pop', 'Jazz', 'Soul & R&B'], 'Rising', 'One voice climbs (5, ♯5, 6, ♭7) while the chord stays put, pulling toward the IV that follows.', 'motown', 108, { aka: ['line cliche'] }),
-  P('mindesc', 'i i/b7 bVI V', 'minor', 'interesting', ['Rock', 'Folk & Country', 'Pop', 'Classical & Early'], 'Wistful', 'A minor chord over a falling bass (1, ♭7, ♭6, 5): the descending tetrachord that baroque laments were built on, and the folk-rock cousin of the Andalusian cadence.', 'folk', 92, { scale: 'harmonicMinor', aka: ['lament bass', 'descending tetrachord', 'stairway'] }),
-  P('lament', 'i V/7 bIII/b7 IV/6 bVI V i V', 'minor', 'interesting', ['Classical & Early', 'Film & Game', 'Rock'], 'Grieving', 'The chromatic lament: the bass sinks a half step at a time from 1 to 5 (A, G♯, G, F♯, F, E in A minor) while the chords bend to fit. Purcell and Bach used it for grief; rock ballads still do.', 'ballad', 66, { name: 'Chromatic lament bass', aka: ['dido\'s lament', 'passus duriusculus', 'chromatic fourth'] }),
-  P('picardy', 'i iv V7 I', 'harmonicMinor', 'interesting', ['Classical & Early', 'Gospel', 'Film & Game'], 'Light breaking through', 'A minor progression that ends on a major tonic: the Picardy third, a surprise of sunlight on the last chord.', 'ballad', 70),
-  P('deceptive', 'I IV V vi', 'major', 'interesting', ['Pop', 'Classical & Early'], 'Unresolved', 'The V promises home and delivers vi instead: the deceptive cadence, a door that opens onto another room.', 'pop', 100),
-  P('phrygianhalf', 'i iv/b6 V V', 'harmonicMinor', 'interesting', ['Classical & Early', 'Film & Game'], 'Suspended, ancient', 'The Phrygian half cadence: iv with its third in the bass slips down a half step onto a major V and stops there, a question left hanging. Baroque slow movements end on it before the next one begins.', 'ballad', 66, { aka: ['phrygian half cadence', 'baroque'] }),
-  P('lydian', 'I II', 'lydian', 'interesting', ['Film & Game', 'Pop', 'Rock', 'Prog'], 'Wonder', 'A major chord a whole step up from home: the raised fourth of Lydian, the sound of flying and dreams.', 'indie', 100, { scale: 'lydian' }),
-  P('lydianvamp', 'Imaj7 II/1', 'lydian', 'interesting', ['Jazz', 'Film & Game', 'Electronic'], 'Floating', 'The II chord over the tonic bass makes a single Lydian sound, maj7♯11, that hovers and shimmers.', 'neosoul', 84, { scale: 'lydian' }),
-  P('mixominor', 'I v7 IV I', 'mixolydian', 'interesting', ['Rock', 'Folk & Country', 'Soul & R&B'], 'Easygoing', 'A minor v (Mixolydian\'s ♭7 in the chord) makes the turn back to IV feel relaxed rather than urgent.', 'folk', 104, { scale: 'mixolydian' }),
-  P('dorianfunk', 'i7 i7 IV9 IV9', 'dorian', 'interesting', ['Funk', 'Soul & R&B'], 'Strutting', 'Two bars each of the Dorian pair; the IV9 is where the raised sixth sings.', 'funk', 98, { scale: 'dorian' }),
-  P('sowhat', 'i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 bii7 bii7 bii7 bii7 bii7 bii7 bii7 bii7 i7 i7 i7 i7 i7 i7 i7 i7', 'dorian', 'interesting', ['Jazz'], 'Cool', 'Modal jazz in AABA form: sixteen bars of one Dorian chord, eight bars of the same up a half step, then eight bars home. Thirty-two bars with two chords, so the scale and your phrasing do all the work.', 'jazz', 136, { scale: 'dorian', name: 'Modal AABA (Dorian, up a half step)', aka: ['so what', 'impressions', 'modal jazz'] }),
-  P('tritonesub', 'ii7 bII7 Imaj7 Imaj7', 'major', 'interesting', ['Jazz', 'Latin', 'Soul & R&B'], 'Slinky', 'The V7 replaced by the dominant a tritone away: the same two tension notes, and a bass line that slides down by half steps.', 'jazz', 132, { aka: ['tritone substitution'] }),
-  P('backdoor', 'iv7 bVII7 Imaj7 Imaj7', 'major', 'interesting', ['Jazz', 'Soul & R&B', 'Pop'], 'Warm surprise', 'The "backdoor" ii–V: borrowed from minor, it approaches home from a whole step below instead of from the V.', 'motown', 104, { aka: ['backdoor two five'] }),
-  P('rhythm', 'I,vi7 ii7,V7 I,vi7 ii7,V7 I,I7 IV,#iv°7 I,V7 I', 'major', 'interesting', ['Jazz'], 'Bebop', 'The A section of rhythm changes: two chords a bar, fast I–vi–ii–Vs, a detour to IV through a diminished passing chord, and home. The bebop proving ground.', 'jazz', 180, { name: 'Rhythm changes, A section', aka: ['rhythm changes', 'i got rhythm', 'bebop'] }),
-  P('jazzblues', 'I7 IV7 I7 v7,I7 IV7 #iv°7 I7 VI7 ii7 V7 I7,VI7 ii7,V7', 'major', 'interesting', ['Jazz', 'Blues'], 'Swinging', 'The twelve-bar as jazz players play it: a ii–V into IV, a passing diminished chord, a secondary dominant into the ii–V, and a turnaround.', 'jazz', 132, { scale: 'blues', name: 'Jazz blues' }),
-  P('ragtime', 'III7 VI7 II7 V7 I I', 'major', 'interesting', ['Jazz', 'Folk & Country', 'Blues'], 'Old-time', 'A chain of dominants, each falling a fifth into the next: the ragtime and western-swing road home.', 'shuffle', 120, { aka: ['ragtime', 'western swing', 'circle of dominants'] }),
-  P('ragcircle', 'I VI7 II7 V7', 'major', 'interesting', ['Jazz', 'Soul & R&B', 'Folk & Country'], 'Bouncy', 'The doo-wop loop with every chord made dominant: each one becomes the V of the next.', 'shuffle', 120),
-  P('marunouchi', 'IVmaj7 III7 vi7 v7,I7', 'major', 'interesting', ['J-pop & Anime', 'Soul & R&B', 'Jazz'], 'Urban, cool', 'IV, then a dominant III7 into vi, then v–I7 as a ii–V to the next IV. Known in Japan as the Marunouchi progression.', 'neosoul', 96, { aka: ['just the two of us', 'marunouchi sadistic', 'city pop'] }),
-  P('gospelwalk', 'I I7/3 IV #iv°7 I/5 V7 I I', 'major', 'interesting', ['Gospel', 'Soul & R&B'], 'Joyful', 'A bass line climbing by half steps (1, 3, 4, ♯4, 5) under I, its secondary dominant, IV and a passing diminished seventh.', 'gospel', 64),
-  P('gospel736', 'iii7 VI7 ii7 V7 Imaj7 Imaj7', 'major', 'interesting', ['Gospel', 'Soul & R&B', 'Jazz'], 'Uplifting', 'The "3–6–2–5–1": a falling-fifths chain where the VI7 is a secondary dominant pulling into ii.', 'gospel', 66),
-  P('countrygospel', 'I I7 IV iv I V7 I I', 'major', 'interesting', ['Folk & Country', 'Gospel'], 'Homespun', 'I7 leans into IV, then IV goes minor for a moment: the borrowed iv is the country-gospel tear in the eye.', 'country', 96),
-  P('gregorywalker', 'I IV,I I V I IV,I I,V I', 'major', 'interesting', ['Folk & Country', 'Classical & Early'], 'Plain, sturdy', 'The "American Gregory Walker": the old passamezzo ground with each IV turned straight back to I, as parlour guitarists and old-time bands played it.', 'folk', 104, { name: 'American Gregory Walker', aka: ['parlour', 'old time'] }),
-  P('secdom', 'I II7 IV I', 'major', 'interesting', ['Pop', 'Folk & Country', 'Rock'], 'Bright', 'The II7 is a secondary dominant that wants to go to V, but the song sidesteps to IV instead.', 'pop', 108),
-  P('cadencer', 'I iii7 IV V7/4', 'major', 'interesting', ['Pop', 'Soul & R&B'], 'Suspended', 'The V7 is held over the fourth in the bass, so the last bar hangs between IV and V.', 'pop', 100),
-  P('neosoullift', 'IVmaj9 iii7 vi9 V7sus4', 'major', 'interesting', ['Soul & R&B', 'Lo-fi & Hip-hop'], 'Velvet', 'A royal-road shape with ninths and a suspended V: colour everywhere, nothing ever fully resolves.', 'neosoul', 82),
-  P('lofiminor', 'i9 bVImaj7 iv9 V7#9', 'minor', 'interesting', ['Lo-fi & Hip-hop', 'Jazz'], 'Hazy', 'Minor ninths and a ♯9 dominant: dusty, jazzy colour for a slow beat.', 'lofi', 80),
-  P('circle', 'I IV viiø iii vi ii V I', 'major', 'interesting', ['Classical & Early', 'Jazz', 'Pop'], 'Inevitable', 'Every root a fifth below the last, through all seven scale degrees: the diatonic circle of fifths.', 'ballad', 84, { aka: ['circle of fifths'] }),
-  P('minorcircle', 'i iv bVII bIII bVI iiø V7 i', 'harmonicMinor', 'interesting', ['Jazz', 'Classical & Early', 'Latin', 'Pop'], 'Bittersweet', 'The circle of fifths in minor, ending on a major V: the shape behind many jazz ballads and baroque sequences.', 'bossa', 120, { aka: ['circle of fifths', 'fly me'] }),
-  P('folia', 'i V i bVII bIII bVII i V', 'harmonicMinor', 'interesting', ['Classical & Early', 'Flamenco'], 'Courtly', 'La Folia, a dance ground in slow three that composers have written variations on for four hundred years.', 'ballad', 96, { meter: '3/4', name: 'La Folia', aka: ['folia', 'sarabande', 'baroque'] }),
-  P('passamezzo', 'i bVII i V bIII bVII i,V i', 'harmonicMinor', 'interesting', ['Classical & Early', 'Folk & Country'], 'Ancient, dancing', 'The passamezzo antico, the great Renaissance ground: i, ♭VII, i, V, then the relative major and back. The verses of "Greensleeves" follow it.', 'folk', 100, { name: 'Passamezzo antico', aka: ['greensleeves', 'renaissance', 'ground'] }),
-  P('romanesca', 'bIII bVII i V bIII bVII i,V i', 'harmonicMinor', 'interesting', ['Classical & Early', 'Folk & Country'], 'Wistful, ancient', 'The romanesca: the passamezzo antico started from the relative major, usually in three. The refrain of "Greensleeves" is a romanesca.', 'folk', 96, { meter: '3/4', name: 'Romanesca', aka: ['greensleeves', 'renaissance', 'ground'] }),
-  P('germansixth', 'i bVI7 V7 i', 'harmonicMinor', 'interesting', ['Classical & Early', 'Film & Game'], 'Grand', 'The ♭VI7 works as a German augmented-sixth chord: its outer voices spread outward by half steps onto the V. (Classically it is spelled with a ♯4, not a ♭7; the sound is the same.)', 'ballad', 72),
-  P('phrygianmetal', 'i bII i bII', 'phrygian', 'interesting', ['Metal', 'Film & Game', 'Flamenco'], 'Menacing', 'A major chord a half step above the minor tonic: Phrygian\'s ♭2, the sound of doom and desert.', 'metal', 140, { scale: 'phrygian' }),
-  P('neoclassical', 'i bVI iv V', 'harmonicMinor', 'interesting', ['Metal', 'Classical & Early'], 'Virtuosic', 'Minor with a major V: the harmonic-minor world of neoclassical metal shred.', 'metal', 150, { scale: 'harmonicMinor' }),
-  P('rumba', 'iv bIII bII I', 'phrygianDominant', 'interesting', ['Flamenco', 'Latin'], 'Fiery', 'The Andalusian cadence heard from its last chord: the major I is home, and the ♭II above it is the flamenco cadence.', 'rumba', 120, { scale: 'phrygianDom', aka: ['rumba flamenca', 'flamenco'] }),
-  P('minorbossa', 'i7 iv7 i7 iiø7,V7b9', 'minor', 'interesting', ['Latin', 'Jazz'], 'Sultry', 'Minor bossa: tonic and iv, with a minor ii–V to bring it round.', 'bossa', 128),
-  P('minorhouse', 'i bIII bVII iv', 'minor', 'interesting', ['Electronic', 'Pop'], 'Euphoric', 'Minor with the major chords lifting it, ending on iv so each repeat restarts with a rush.', 'house', 124),
-  P('filmlift', 'i iv bVI V', 'harmonicMinor', 'interesting', ['Film & Game', 'Classical & Early'], 'Cinematic', 'Minor, its iv, the warm ♭VI, then a major V that demands to resolve.', 'ballad', 80),
-  P('mediantshift', 'I bVI I bIII', 'major', 'interesting', ['Film & Game', 'Rock', 'Prog'], 'Awe', 'Chromatic mediants: major chords a third away that share a single note with home. The film-score sound of wonder.', 'ballad', 72, { aka: ['chromatic mediant', 'film score'] }),
-  P('majorfour', 'I V vi iii IV I/3 ii V', 'major', 'interesting', ['Pop', 'Soul & R&B'], 'Lush', 'A longer pop phrase: the Canon\'s first half, then a walking bass from 3 through 2 into V.', 'ballad', 76),
-  P('borrowedb7', 'I bVII7 IV I', 'major', 'interesting', ['Rock', 'Soul & R&B', 'Blues'], 'Gritty sweet', 'The ♭VII as a seventh chord: a backdoor push that lands on IV instead of home.', 'motown', 112),
-  P('i3iv', 'I bIII bVII IV', 'major', 'interesting', ['Rock', 'Punk & Indie'], 'Big', 'All major chords with roots from the blues scale: the shape of stadium rock.', 'rock', 132, { scale: 'minPent' }),
-  P('emoprog', 'vi IV I V/7', 'major', 'interesting', ['Punk & Indie', 'Pop'], 'Earnest', 'The bittersweet four with the V inverted, so the bass falls back toward vi each time.', 'indie', 140),
-  P('sixeight', 'I iii IV V IV iii ii V', 'major', 'interesting', ['Soul & R&B', 'Gospel'], 'Slow dance', 'Stepwise up and back down the scale: a 6/8 soul ballad\'s natural rise and fall.', 'sixeight', 58),
-  P('discomin', 'i7 IV7 bIIImaj7 IV7', 'dorian', 'interesting', ['Funk', 'Electronic'], 'Glittering', 'Dorian with a major ♭III: the string-section lift of late-70s disco.', 'disco', 118),
-  P('ladybird', 'Imaj7 bIII7 bVImaj7 bII7', 'major', 'interesting', ['Jazz'], 'Gliding', 'Tadd Dameron\'s turnaround from Lady Bird: I–vi–ii–V with a tritone substitute for every chord after the first, so the roots climb by fourths from ♭III and land a half step above home. Half Nelson plays all four as major sevenths.', 'jazz', 160, { name: 'Lady Bird turnaround', aka: ['lady bird', 'dameron', 'turnaround'] }),
-  P('wholestep', 'ii7 V7 Imaj7 Imaj7 i7 IV7 bVIImaj7 bVIImaj7 bvii7 bIII7 bVImaj7 bVImaj7 ii7 V7 Imaj7 Imaj7', 'major', 'interesting', ['Jazz'], 'Climbing down', 'A ii–V–I, then the same cadence a whole step lower, and again, before coming home: the classic way to practice ii–Vs through moving keys.', 'jazz', 168, { name: 'ii–V–Is down in whole steps', aka: ['two five one', 'moving keys', 'practice'] }),
-  P('sevenrock', 'i bVI bIII bVII', 'minor', 'interesting', ['Rock', 'Metal'], 'Lopsided, driving', 'The minor four in 7/8: the short bar keeps snapping you back to the top.', 'prog', 120, { meter: '7/8', name: 'i – ♭VI – ♭III – ♭VII in 7/8' }),
-  P('fivedorian', 'i7 IV7 i7 IV7', 'dorian', 'interesting', ['Jazz', 'Funk', 'Prog'], 'Loping', 'The Dorian vamp in five: three beats and two, round and round.', 'funk', 116, { meter: '5/4', scale: 'dorian', name: 'Dorian vamp in 5/4' }),
-
-  // ───────── exotic ─────────
-  P('coltrane', 'Imaj7 bIII7 bVImaj7 VII7 IIImaj7 V7 Imaj7 Imaj7', 'major', 'exotic', ['Jazz'], 'Dizzying', 'Coltrane changes: three keys a major third apart, each reached by its own dominant. The octave divided into three.', 'jazz', 180, { aka: ['giant steps', 'coltrane changes'] }),
-  P('birdblues', 'Imaj7 viiø7,III7 vi7,II7 v7,I7 IV7 iv7,bVII7 iii7,VI7 biii7,bVI7 ii7 V7 I7,VI7 ii7,V7', 'major', 'exotic', ['Jazz', 'Blues'], 'Fleet, bebop', 'The Bird blues: Charlie Parker\'s twelve-bar, where nearly every bar is a ii–V sliding down toward IV and back. The blues as a ladder of cadences.', 'jazz', 160, { name: 'Bird blues', aka: ['blues for alice', 'parker blues', 'bebop blues'] }),
-  P('thirds', 'I III bVI I', 'major', 'exotic', ['Film & Game', 'Classical & Early'], 'Otherworldly', 'Roots a major third apart, all major: the cycle splits the octave into three equal parts.', 'ballad', 66),
-  P('octatonic', 'I bIII bV VI', 'major', 'exotic', ['Film & Game', 'Jazz', 'Classical & Early'], 'Uncanny', 'Major chords a minor third apart: the octave in four, the diminished-scale world of horror and sci-fi cues.', 'ballad', 70, { scale: 'dimHW' }),
-  P('tritonefilm', 'I #IV I #IV', 'major', 'exotic', ['Film & Game', 'Metal'], 'Ominous', 'Two major chords a tritone apart: as far apart as two keys can be, sharing no notes at all.', 'ballad', 64),
-  P('tritonemetal', 'i5 bV5 i5 bV5', 'minor', 'exotic', ['Metal'], 'Evil', 'The power-chord tritone, the "devil\'s interval" built into the riff itself.', 'metal', 120, { scale: 'blues' }),
-  P('neapolitan', 'i bII/4 V7 i', 'harmonicMinor', 'exotic', ['Classical & Early', 'Film & Game', 'Flamenco'], 'Tragic', 'The Neapolitan sixth: a major chord on ♭2 with its third in the bass, falling into the V.', 'ballad', 66),
-  P('locrian', 'iø7 bIImaj7', 'locrian', 'exotic', ['Metal', 'Jazz'], 'Unstable', 'Locrian: the tonic itself is half-diminished, so there is no solid ground. Rare, deliberately uneasy.', 'metal', 110, { scale: 'locrian' }),
-  P('doubleharmonic', 'I bII I bII', 'phrygianDominant', 'exotic', ['Balkan & Middle East', 'Rock', 'Film & Game', 'Flamenco'], 'Snaking', 'A major tonic and a major chord a half step up, over the double-harmonic scale (close to maqam Hijaz Kar): the surf-rock and Eastern Mediterranean sound.', 'rock', 150, { scale: 'doubleHarmonic', aka: ['misirlou', 'surf', 'hijaz'] }),
-  P('karsilama', 'I bII I bII', 'phrygianDominant', 'exotic', ['Balkan & Middle East'], 'Spiralling', 'Phrygian dominant in 9/8, two-two-two-three: the major third over a flat two, as in a Turkish karşılama or a Greek wedding tune.', 'folk', 110, { meter: '9/8', scale: 'phrygianDom', name: 'I – ♭II in 9/8, karşılama', aka: ['karsilama', 'turkish', 'hijaz'] }),
-  P('balkan', 'i iv V i', 'harmonicMinor', 'exotic', ['Balkan & Middle East', 'Folk & Country'], 'Wild, dancing', 'A harmonic-minor dance in 7/8, short-short-long, as in a Bulgarian ruchenitsa.', 'folk', 140, { meter: '7/8', name: 'i – iv – V – i in 7/8', aka: ['ruchenitsa', 'bulgarian', 'balkan'] }),
-  P('porMedio', 'I bII bIII bII', 'phrygianDominant', 'exotic', ['Flamenco'], 'Passionate', 'Flamenco in the Phrygian mode with a major tonic: E–F–G–F, the open-position home guitarists call "por arriba".', 'rumba', 120, { scale: 'phrygianDom', aka: ['por arriba', 'flamenco'] }),
-  P('hungarian', 'i bVI i V', 'harmonicMinor', 'exotic', ['Classical & Early', 'Balkan & Middle East', 'Film & Game'], 'Stormy', 'A harmonic-minor frame coloured by the Hungarian minor scale\'s raised fourth: the sound of Central European dance bands and Liszt\'s rhapsodies.', 'ballad', 110, { scale: 'hungarianMinor' }),
-  P('wholetone', 'I+ bVII+ I+ bVII+', 'major', 'exotic', ['Film & Game', 'Jazz', 'Classical & Early'], 'Dreamlike', 'Augmented chords a whole step apart: the whole-tone scale has no tonic, the sound of a dream sequence.', 'ballad', 70, { scale: 'wholeTone' }),
-  P('lydiandom', 'I7 II/1 I7 II/1', 'mixolydian', 'exotic', ['Jazz', 'Funk', 'Film & Game'], 'Bright tension', 'A dominant with a raised fourth on top: the Lydian dominant (acoustic) scale, bright and unresolved.', 'funk', 96, { scale: 'lydianDom' }),
-  P('altered', 'ii7 V7#9 Imaj7 Imaj7', 'major', 'exotic', ['Jazz'], 'Tense, then sweet', 'A ii–V with every tension on the V (play the altered scale over it), released into a plain major seventh.', 'jazz', 132),
-  P('minormajor', 'imaj7 imaj7 i7 IV7', 'melodicMinor', 'exotic', ['Jazz', 'Film & Game'], 'Mysterious', 'The minor-major seventh, the tonic of melodic minor: dark, but with a leading tone that won\'t settle.', 'neosoul', 80, { scale: 'melodicMinor' }),
-  P('sus', 'I7sus4 bVII/1 I7sus4 bVII/1', 'mixolydian', 'exotic', ['Jazz', 'Soul & R&B', 'Film & Game'], 'Open', 'Suspended dominants over a pedal: no third, no pull, just colour. Modal jazz\'s favourite ambiguity.', 'neosoul', 88, { scale: 'mixolydian' }),
-  P('chromaticdesc', 'I VII7 bVII7 VI7 bVI7 V7 I I', 'major', 'exotic', ['Jazz', 'Soul & R&B'], 'Slippery', 'Dominant sevenths sliding down by half steps from VII to V, a chromatic slide into the cadence.', 'motown', 110),
-  P('minorplagal', 'I iv6 I iv6', 'major', 'exotic', ['Film & Game', 'Soul & R&B', 'Pop'], 'Nostalgic', 'The minor iv with a sixth: a minor-plagal shimmer that sounds like an old film.', 'ballad', 70),
-  P('augmented', 'I I+ vi IV', 'major', 'exotic', ['Pop', 'Rock'], 'Uneasy lift', 'The fifth of I rises to ♯5 and then 6, turning I into vi: a little chromatic thread through a familiar loop.', 'ballad', 84),
-  P('bIIIaug', 'i bIII+ bVI V7', 'harmonicMinor', 'exotic', ['Classical & Early', 'Film & Game', 'Metal'], 'Sinister', 'The augmented ♭III of harmonic minor between the tonic and the ♭VI: a slow, strange descent.', 'ballad', 70, { scale: 'harmonicMinor' }),
-  P('dimpassing', 'I #i°7 ii7 #ii°7 iii7 VI7 ii7 V7', 'major', 'exotic', ['Jazz', 'Gospel'], 'Climbing', 'Diminished sevenths fill every gap so the bass climbs by half steps from 1 to 3.', 'gospel', 66),
-  P('bVIIsus', 'Imaj7 bVIImaj7 bVImaj7 bVIImaj7', 'major', 'exotic', ['Film & Game', 'Lo-fi & Hip-hop', 'Jazz'], 'Weightless', 'Parallel major sevenths moving in whole steps: planing, as Debussy did it, with no functional pull at all.', 'neosoul', 76, { aka: ['planing', 'debussy'] }),
-  P('dorianprog', 'i7 ii7 bIIImaj7 IV7', 'dorian', 'exotic', ['Funk', 'Jazz', 'Rock', 'Prog'], 'Climbing groove', 'Dorian climbing step by step: every chord is from the mode, and the IV7 is its bright peak.', 'funk', 104, { scale: 'dorian' }),
-  P('phrygiandom', 'I bII bvii I', 'phrygianDominant', 'exotic', ['Metal', 'Flamenco', 'Film & Game', 'Balkan & Middle East'], 'Ritual', 'A major tonic with Phrygian-dominant neighbours: Spanish and Middle-Eastern colour in a metal riff.', 'metal', 120, { scale: 'phrygianDom' }),
-  // ── heavy library v1 (1 Dec 2026): metal, hardcore and prog. A comma splits a bar, so these move at riff speed ──
-  P('gallopride', 'i5 i5 bVI5 bVII5', 'minor', 'common', ['Metal'], 'Charging', 'Two bars galloping on the tonic, then ♭VI and ♭VII climb back to it. The classic-metal verse.', 'nwobhm', 160, { scale: 'aeolian', name: 'Gallop: i – i – ♭VI – ♭VII' }),
-  P('aeoliancadence', 'bVI5 bVII5 i5 i5', 'minor', 'common', ['Metal', 'Rock'], 'Triumphant', 'Two whole steps up into the tonic from below. Minor keys have no leading tone to lean on, so metal arrives this way instead.', 'nwobhm', 152, { scale: 'aeolian', name: 'Aeolian cadence: ♭VI – ♭VII – i' }),
-  P('thrashchrom', 'i5,bII5 i5 i5,bII5 bV5', 'minor', 'interesting', ['Metal'], 'Vicious', 'Chugs on the tonic with the ♭2 one fret above stabbing in, and the tritone to end the phrase. Three notes carry a great deal of thrash.', 'thrash', 184, { scale: 'locrian', name: 'Thrash riff: i, ♭II and the tritone' }),
-  P('thrashriff', 'i5 i5,bIII5 i5 bVII5,bVI5', 'minor', 'common', ['Metal', 'Punk & Indie'], 'Driving', 'Home on the downbeats, with the minor third, ♭VII and ♭VI as quick answers at the ends of bars. All natural minor, all on two strings.', 'thrash', 176, { scale: 'aeolian', name: 'Downpicked minor riff' }),
-  P('doomdescent', 'i5 bIII5 bII5 i5', 'phrygian', 'interesting', ['Metal'], 'Crushing', 'Up a minor third, then down to the ♭2, which sits a half step over home and leans on it. At 66 bpm every change is an event.', 'doom', 66, { scale: 'phrygian', name: 'Doom descent: i – ♭III – ♭II' }),
-  P('bluesriff5', 'i5 bIII5,IV5 i5 bIII5,bV5', 'minor', 'common', ['Metal', 'Rock', 'Blues'], 'Swaggering', 'Root, ♭3 and 4 from the minor pentatonic, then the same climb overshooting to the ♭5. Heavy rock began as blues riffs played louder.', 'stoner', 104, { scale: 'blues', name: 'Blues-scale riff: 1 – ♭3 – 4 – ♭5' }),
-  P('desertloop', 'i5 bVII5 IV5 i5', 'dorian', 'common', ['Rock', 'Metal'], 'Rolling', 'The major IV under a minor tonic is Dorian\'s raised sixth at work: darker than major, brighter than natural minor.', 'stoner', 100, { scale: 'dorian', name: 'Desert loop: i – ♭VII – IV' }),
-  P('deathchrom', 'i5,bII5 i5,bV5 i5,bII5 bIII5,III5', 'phrygian', 'exotic', ['Metal'], 'Feral', 'Half steps and the tritone around the tonic, then a chromatic climb to turn it round. Every root is in the half–whole diminished scale.', 'death', 190, { scale: 'dimHW', name: 'Chromatic riff with a climbing tail' }),
-  P('breakdownsting', 'i5 i5 i5 bII5,bV5', 'phrygian', 'interesting', ['Metal'], 'Punishing', 'Three bars on one chord so the rhythm does all the work, then ♭II and the tritone as a sting before it starts again.', 'djent', 110, { scale: 'locrian', name: 'Breakdown: one chord and a sting' }),
-  P('lowstringriff', 'i5 i5 i5,bII5 bVII5,bII5', 'phrygian', 'interesting', ['Metal', 'Prog'], 'Coiled', 'A pedal on the tonic with the two notes that surround it, ♭II above and ♭VII below, placed where the kick lands.', 'djent', 120, { scale: 'phrygian', name: 'Pedal riff: ♭II above, ♭VII below' }),
-  P('blackmediant', 'i bvi i bvi', 'minor', 'exotic', ['Metal', 'Film & Game'], 'Glacial', 'Two minor chords a major third apart belong to no single key. One note holds while the other two slide a half step in opposite directions.', 'blackmetal', 150, { scale: 'aeolian', name: 'Minor to minor, a major third down' }),
-  P('bleakloop', 'i bVI bIII v', 'minor', 'interesting', ['Metal', 'Rock'], 'Bleak', 'The epic minor loop with a minor v on the end. No leading tone, so it circles without ever brightening.', 'blackmetal', 144, { scale: 'aeolian', name: 'i – ♭VI – ♭III – v' }),
-  P('neocircle', 'i iv bVII bIII bVI ii° V i', 'harmonicMinor', 'interesting', ['Metal', 'Classical & Early'], 'Baroque', 'Roots falling in fifths all the way round a minor key, with the major V at the end. Vivaldi used it; so does neoclassical metal.', 'powermetal', 150, { scale: 'harmonicMinor', name: 'Minor circle of fifths' }),
-  P('ramones', 'I I IV V', 'major', 'common', ['Punk & Indie', 'Rock'], 'Breakneck', 'Two bars at home, then IV and V in a hurry. Downstrokes only, and no solo.', 'punk', 176, { name: 'I – I – IV – V' }),
-  P('terrace', 'I V IV V', 'major', 'common', ['Punk & Indie', 'Rock', 'Folk & Country'], 'Chanting', 'Home, away, halfway back, away again. V comes round twice a loop, so it never sits down.', 'punk', 168, { name: 'I – V – IV – V' }),
-  P('dbeatriff', 'i5 bIII5 i5 bVII5', 'minor', 'common', ['Punk & Indie', 'Metal'], 'Relentless', 'Power chords a minor third above home and a whole step below it: plain minor-pentatonic moves, played as fast as the drummer can hold the beat.', 'hardcore', 188, { scale: 'minPent', name: 'Hardcore riff: i – ♭III – i – ♭VII' }),
-  P('wholetoneclimb', 'I5 II5 #IV5 bVI5', 'major', 'exotic', ['Prog', 'Metal', 'Film & Game'], 'Angular', 'Power chords whose roots all come from one whole-tone scale. With no half step anywhere in the bass, nothing points home.', 'prog70s', 108, { scale: 'wholeTone', name: 'Whole-tone climb' }),
-  P('picardyloop', 'i bVI bVII I', 'minor', 'interesting', ['Prog', 'Rock', 'Film & Game'], 'Victorious', 'A minor loop that lands on a major tonic. The raised third at the end is the old Picardy third, at stadium volume.', 'prog70s', 104, { scale: 'aeolian', name: 'Minor loop, major arrival' }),
-  P('pedalaeolian', 'i bVII/1 bVI/1 bVII/1', 'minor', 'interesting', ['Prog', 'Rock', 'Film & Game'], 'Brooding', 'The bass stays on the tonic while ♭VII and ♭VI pass over it. Each chord rubs against the pedal and then lets go.', 'prog70s', 96, { scale: 'aeolian', name: 'Aeolian chords over a tonic pedal' }),
-  P('sevenriff', 'i5 i5 bVII5 bVI5', 'minor', 'interesting', ['Prog', 'Metal', 'Rock'], 'Lopsided', 'A four-bar minor riff in 7/8, felt 2+2+3. Every bar is an eighth short of 4/4, so the next downbeat arrives early.', 'prog', 132, { meter: '7/8', scale: 'aeolian', name: 'Seven-eight minor riff' }),
-  // ── band data v1 (2 Dec 2026): the commonest loops in Chordonomicon's 676,000 chord sheets that the library lacked ──
-  P('homeandsix', 'I vi', 'major', 'common', ['Pop', 'Punk & Indie', 'Rock'], 'Wistful', 'Home and its relative minor, back and forth. The two chords share two of their three notes, so the bass is nearly all that moves: one loop that sounds bright from its first chord and sad from its second.', 'indie', 104),
-  P('minordescent3', 'i bVII bVI', 'minor', 'common', ['Rock', 'Pop', 'Electronic', 'Metal'], 'Brooding', 'Down the natural minor scale from home, two steps, and straight back. Without the V that the Andalusian cadence ends on, nothing pushes: it circles.', 'rock', 108),
-  P('onetwofour', 'I ii IV', 'major', 'common', ['Pop', 'Rock', 'Folk & Country'], 'Open', 'A climb with no V in it. The ii and the IV share two notes, so the second step is a brightening more than a move, and IV falls home the soft way.', 'folk', 100),
-  P('sixfivefour', 'I vi V IV', 'major', 'common', ['Pop', 'Electronic', 'Rock'], 'Bittersweet', 'The four chords of the axis progression in another order: the minor comes second, and the loop walks down vi, V, IV to land on home.', 'pop', 110),
-  P('fourlate', 'I IV vi V', 'major', 'common', ['Pop', 'Rock', 'Folk & Country'], 'Hopeful', 'The same four chords again, with the minor held back to third place and V left hanging at the end, so every repeat arrives as an answer.', 'pop', 116),
-  P('twoforfive', 'I V ii IV', 'major', 'common', ['Pop', 'Electronic', 'Punk & Indie'], 'Yearning', 'The axis progression with ii where vi would be: a minor chord a fourth under V that shares two notes with the IV after it, so the second half of the loop barely moves.', 'indie', 112),
-  P('fourtwofive', 'I IV ii V', 'major', 'common', ['Pop', 'Soul & R&B', 'Folk & Country'], 'Sunny', 'IV, then its relative minor, then V. The ii is the jazz player\'s road to the dominant, here in plain triads.', 'motown', 112),
-  P('minorthirdriff', 'i5 bIII5', 'minor', 'common', ['Metal', 'Rock', 'Punk & Indie'], 'Driving', 'Two power chords a minor third apart: the first step of the minor pentatonic, played as a riff. Hard rock has leaned on it since it had amplifiers.', 'rock', 132, { scale: 'minPent' }),
+  P('axis', 'I V vi IV', 'major', 'common', ["Pop","Rock","Punk & Indie","Electronic"], 'Uplifting', '', 'pop', 112, {"aka":["four chords","pop punk","let it be"]}),
+  P('blues12', 'I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7', 'major', 'common', ["Blues","Rock","Jazz"], 'Gritty', '', 'shuffle', 96, {"scale":"blues","name":"Twelve-bar blues","aka":["12 bar","shuffle"]}),
+  P('mixorock', 'I bVII IV I', 'major', 'common', ["Rock","Folk & Country","Pop"], 'Swagger', '', 'rock', 126, {"scale":"mixolydian","aka":["double plagal","hey jude coda","mixolydian"]}),
+  P('epic', 'i bVI bIII bVII', 'minor', 'common', ["Rock","Film & Game","Electronic","Pop","Latin"], 'Epic', '', 'rock', 120, {"aka":["aeolian","reggaeton","synthwave","night drive"]}),
+  P('andalusian', 'i bVII bVI V', 'minor', 'common', ["Flamenco","Rock","Latin","Classical & Early"], 'Dramatic', '', 'rumba', 112, {"scale":"harmonicMinor","aka":["hit the road jack","flamenco","phrygian cadence"]}),
+  P('dorianvamp', 'i7 IV7', 'dorian', 'common', ["Funk","Rock","Soul & R&B","Latin","African"], 'Cool groove', '', 'funk', 100, {"scale":"dorian","aka":["oye como va","afrobeat vamp","dorian"]}),
+  P('iiVI', 'ii7 V7 Imaj7 Imaj7', 'major', 'common', ["Jazz","Soul & R&B","Latin"], 'Sophisticated', '', 'jazz', 132, {"aka":["two five one","ii v i","guide tones"]}),
+  P('doowop', 'I vi IV V', 'major', 'common', ["Pop","Soul & R&B"], 'Nostalgic', '', 'motown', 118, {"aka":["50s progression","stand by me","ice cream changes"]}),
+  P('lushpair', 'Imaj7 IVmaj7', 'major', 'common', ["Lo-fi & Hip-hop","Soul & R&B","Pop"], 'Dreamy', '', 'lofi', 78),
+  P('royal', 'IVmaj7 V7 iii7 vi7', 'major', 'common', ["J-pop & Anime","Pop","Soul & R&B"], 'Yearning', '', 'pop', 104, {"aka":["royal road","odo shinko","anime"]}),
+  P('minorblues', 'i7 i7 i7 i7 iv7 iv7 i7 i7 bVI7 V7 i7 V7', 'minor', 'common', ["Blues","Jazz","Rock"], 'Brooding', '', 'shuffle', 84, {"scale":"minPent","name":"Minor twelve-bar blues"}),
+  P('sensitive', 'vi IV I V', 'major', 'common', ["Pop","Rock","Punk & Indie","Electronic"], 'Bittersweet', '', 'pop', 104, {"aka":["sensitive female","kpop","edm"]}),
+  P('pachelbel', 'I V vi iii IV I IV V', 'major', 'common', ["Classical & Early","Pop"], 'Graceful', '', 'ballad', 70, {"name":"Pachelbel's Canon","aka":["canon in d","pachelbel"]}),
+  P('cadence', 'I IV V I', 'major', 'common', ["Folk & Country","Gospel","Classical & Early"], 'Resolved', '', 'folk', 100),
+  P('slow128', 'I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7', 'major', 'common', ["Blues"], 'Aching', '', 'slowblues', 60, {"meter":"12/8","scale":"blues","name":"Slow twelve-bar in 12/8"}),
+  P('aeolianvamp', 'i bVII bVI bVII', 'minor', 'common', ["Rock","Electronic","Film & Game"], 'Brooding drive', '', 'indie', 118, {"aka":["all along the watchtower","synthwave"]}),
+  P('heavy', 'i5 bVI5 bVII5 i5', 'minor', 'common', ["Metal","Rock"], 'Heavy', '', 'metal', 150, {"scale":"minPent"}),
+  P('onechord', 'I9 I9 I9 I9', 'mixolydian', 'common', ["Funk","Soul & R&B"], 'Hypnotic', '', 'funk', 104, {"scale":"mixolydian","aka":["e9 vamp","one chord","james brown"]}),
+  P('autumn', 'ii7 V7 Imaj7 IVmaj7 viiø7 III7 vi7 vi7', 'major', 'common', ["Jazz","Latin"], 'Melancholy, flowing', '', 'jazz', 126, {"name":"Major and minor ii–V–Is","aka":["autumn leaves","circle"]}),
+  P('bossa', 'Imaj7 II7 ii7 V7', 'major', 'common', ["Latin","Jazz"], 'Breezy', '', 'bossa', 132, {"aka":["bossa nova"]}),
+  P('reggae', 'I IV V IV', 'major', 'common', ["Reggae & Caribbean"], 'Laid back', '', 'reggae', 76, {"name":"I – IV – V – IV, one drop"}),
+  P('jazzwaltzlib', 'Imaj7 vi7 ii7 V7', 'major', 'common', ["Jazz"], 'Lilting', '', 'jazzwaltz', 132, {"meter":"3/4","name":"I – vi – ii – V in 3/4"}),
+  P('creep', 'I III IV iv', 'major', 'interesting', ["Rock","Punk & Indie","Pop"], 'Haunted', '', 'indie', 92, {"aka":["creep"]}),
+  P('lydian', 'I II', 'lydian', 'interesting', ["Film & Game","Pop","Rock","Prog"], 'Wonder', '', 'indie', 100, {"scale":"lydian"}),
+  P('tritonesub', 'ii7 bII7 Imaj7 Imaj7', 'major', 'interesting', ["Jazz","Latin","Soul & R&B"], 'Slinky', '', 'jazz', 132, {"aka":["tritone substitution"]}),
+  P('backdoor', 'iv7 bVII7 Imaj7 Imaj7', 'major', 'interesting', ["Jazz","Soul & R&B","Pop"], 'Warm surprise', '', 'motown', 104, {"aka":["backdoor two five"]}),
+  P('folia', 'i V i bVII bIII bVII i V', 'harmonicMinor', 'interesting', ["Classical & Early","Flamenco"], 'Courtly', '', 'ballad', 96, {"meter":"3/4","name":"La Folia","aka":["folia","sarabande","baroque"]}),
+  P('romanesca', 'bIII bVII i V bIII bVII i,V i', 'harmonicMinor', 'interesting', ["Classical & Early","Folk & Country"], 'Wistful, ancient', '', 'folk', 96, {"meter":"3/4","name":"Romanesca","aka":["greensleeves","renaissance","ground"]}),
+  P('sevenrock', 'i bVI bIII bVII', 'minor', 'interesting', ["Rock","Metal"], 'Lopsided, driving', '', 'prog', 120, {"meter":"7/8","name":"i – ♭VI – ♭III – ♭VII in 7/8"}),
+  P('fivedorian', 'i7 IV7 i7 IV7', 'dorian', 'interesting', ["Jazz","Funk","Prog"], 'Loping', '', 'funk', 116, {"meter":"5/4","scale":"dorian","name":"Dorian vamp in 5/4"}),
+  P('karsilama', 'I bII I bII', 'phrygianDominant', 'exotic', ["Balkan & Middle East"], 'Spiralling', '', 'folk', 110, {"meter":"9/8","scale":"phrygianDom","name":"I – ♭II in 9/8, karşılama","aka":["karsilama","turkish","hijaz"]}),
+  P('balkan', 'i iv V i', 'harmonicMinor', 'exotic', ["Balkan & Middle East","Folk & Country"], 'Wild, dancing', '', 'folk', 140, {"meter":"7/8","name":"i – iv – V – i in 7/8","aka":["ruchenitsa","bulgarian","balkan"]}),
+  P('sevenriff', 'i5 i5 bVII5 bVI5', 'minor', 'interesting', ["Prog","Metal","Rock"], 'Lopsided', '', 'prog', 132, {"meter":"7/8","scale":"aeolian","name":"Seven-eight minor riff"}),
 ];
 
 // Earlier editions had the same chords filed more than once. Their ids still open the entry that replaced them,
@@ -3696,9 +3904,32 @@ const ALIASES = {
   minoriiVi: 'minoriiv', phrygianvamp: 'phrygianmetal', rhythmA: 'rhythm', chromaticmed: 'mediantshift',
 };
 
-const PROGRESSIONS_LIB = LIB.filter((p) => !p.hidden).map((p) => ({ ...p, bars: rn(p.roman), name: p.name || p.roman.replace(/,/g, ' ').split(/\s+/).join(' – ').replace(/b/g, '♭').replace(/#/g, '♯') }));
+const toEntry = (p) => ({ ...p, bars: rn(p.roman), name: p.name || p.roman.replace(/,/g, ' ').split(/\s+/).join(' – ').replace(/b/g, '♭').replace(/#/g, '♯') });
+const PROGRESSIONS_LIB = LIB.filter((p) => !p.hidden).map(toEntry);
 const byId = new Map(PROGRESSIONS_LIB.map((p) => [p.id, p]));
 const progById = (id) => byId.get(id) || byId.get(ALIASES[id]) || null;
+
+/** Hydrate full catalogue JSON (band-catalogue.json) in-place, preserving canonical order and existing references. */
+function hydrateCatalogue(cat) {
+  if (!cat || !Array.isArray(cat.progressions)) return PROGRESSIONS_LIB.length;
+  if (cat.aliases) Object.assign(ALIASES, cat.aliases);
+  if (Array.isArray(cat.genres) && cat.genres.length && !GENRES.length) GENRES.push(...cat.genres);
+  const ordered = [];
+  for (const raw of cat.progressions) {
+    if (!raw || raw.hidden) continue;
+    let entry = byId.get(raw.id);
+    if (!entry) {
+      entry = toEntry(raw);
+      byId.set(entry.id, entry);
+    } else if (!entry.why && raw.why) {
+      entry.why = raw.why;
+    }
+    ordered.push(entry);
+  }
+  PROGRESSIONS_LIB.length = 0;
+  for (const e of ordered) PROGRESSIONS_LIB.push(e);
+  return PROGRESSIONS_LIB.length;
+}
 
 /** Search and filter the library. */
 function searchProgressions({ q = '', genre = null, rarity = null } = {}) {
@@ -3707,7 +3938,7 @@ function searchProgressions({ q = '', genre = null, rarity = null } = {}) {
     && (!t || [p.name, p.roman, p.mood, p.why, p.genres.join(' '), p.mode, (p.aka || []).join(' ')].join(' ').toLowerCase().includes(t)));
 }
 
-return { GENRES, RARITY, PROGRESSIONS_LIB, progById, searchProgressions, ALIASES };
+return { GENRES, RARITY, PROGRESSIONS_LIB, progById, searchProgressions, ALIASES, hydrateCatalogue };
 })();
 __mods["transport"] = (() => {
 // Transport: the single clock owner on the main thread.
@@ -3715,7 +3946,7 @@ __mods["transport"] = (() => {
 // handles loops, live edits, tempo changes, stop, audition and the playhead.
 const { arrange } = __mods["arranger"];
 const { bassRigs, STYLES } = __mods["styles"];
-const { chordPcs, guitarGrip, powerGrip, STANDARD_TUNING, keysVoicing, mod12, tonicPc, bassNote } = __mods["theory"];
+const { chordPcs, guitarGrip, powerGrip, STANDARD_TUNING, activeGuitarTuning, keysVoicing, mod12, tonicPc, bassNote } = __mods["theory"];
 const HORIZON = 0.6; // seconds of events queued ahead
 const LEAD = 0.08; // first downbeat delay after pressing play
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -3750,6 +3981,10 @@ function bassRigFor(song) {
   const R = id && J.rigs[id];
   return R ? { ...R, id, trim: (R.trim || 0) + (J.mix || 0) } : null;
 }
+function guitarRigFor(msg) {
+  return msg.rigId || window.IntervalBand?.prefs?.rig ||
+    window.IntervalBrain?.rigForStyle?.(msg.style, msg.voices.gtr, 'gtr');
+}
 function configMessage(song) {
   const b = song.band;
   // a style can play its clean guitar into the amp more gently (soul: Chris, 6 Dec, "too much guitar distortion")
@@ -3761,8 +3996,10 @@ function configMessage(song) {
     type: 'config',
     ...studioConfig(),
     voices: { gtr: b.gtr.voice, bass: b.bass.voice, keys: b.keys.voice, kit: b.drums.kit, synth: sy.on ? sy.voice : null, gtrSample: !!b.gtr.pack, bassSample: !!b.bass.pack, keysSample: !!b.keys.pack, drumsSample: !!b.drums.pack },
-    tempo: song.tempo, bassRig: bassRigFor(song), ampDrive: cd || 1,
+    gtrOn: !!(b.gtr && b.gtr.on), rigId: song.rigId || null,
+    style: song.style, tempo: song.tempo, bassRig: bassRigFor(song), ampDrive: cd || 1,
     room: song.room, reverb: song.reverb || 'room',
+    bleed: typeof prefs !== 'undefined' && prefs && typeof prefs.bleed === 'number' ? prefs.bleed : 0.075,
     mix: {
       drums: ch('drums'), bass: ch('bass'), gtr: ch('gtr'), gtr2: ch('gtr'), keys: ch('keys'), synth: ch('synth'), click: { vol: song.clickVol ?? 0.6 },
       master: (song.master ?? 1.6) * Math.pow(10, (STYLE_TRIM_DB[song.style] || 0) / 20), room: song.room, phoneBass: !!song.phoneBass, glue: song.glue ?? 1, tone: song.tone ?? 0,
@@ -4020,7 +4257,18 @@ class Transport {
   get sr() { return this.ctx ? this.ctx.sampleRate : 48000; }
 
   post(msg, transfer) {
-    if (msg.type === 'config' && msg.voices && msg.voices.gtr && window.IntervalAmp) { try { window.IntervalAmp.voice(msg.voices.gtr); } catch (e) {} }
+    if (msg.type === 'config' && msg.voices && msg.voices.gtr && window.IntervalAmp) {
+      try {
+        const gtrActive = msg.gtrOn !== false && (!msg.mix || !msg.mix.gtr || msg.mix.gtr.vol > 0);
+        const _bpm = msg.tempo || msg.bpm;
+        if (_bpm && window.IntervalAmp.setBpm) window.IntervalAmp.setBpm(_bpm);
+        if (gtrActive && window.IntervalAmp.setRig) {
+          const _rig = guitarRigFor(msg);
+          if (_rig) window.IntervalAmp.setRig(_rig);
+        }
+        window.IntervalAmp.voice(gtrActive ? msg.voices.gtr : 'none');
+      } catch (e) {}
+    }
     if (msg.type === 'config' && this.room && (msg.reverb || msg.room != null)) { try { this.room.config(msg); } catch (e) {} } // quality v5
     if (msg.type === 'events' && window.IntervalAmp && window.IntervalAmp.activity) window.IntervalAmp.activity(msg.list, this); // audio-lean v1
     if (msg.type === 'events') { const cv = clickVoice(); if (cv) for (const e of msg.list) if (e.inst === 'click' && !e.voice) e.voice = cv; window.IntervalMoments?.heard?.(this, msg.list); } // rhythm engine v1; jam light v2 (moments.js)
@@ -4085,8 +4333,10 @@ class Transport {
     this.iosMediaChannel(true); // still inside the gesture here
     this.tempoBoost = 0;
     await this.ensure();
+    if (!opts.plan && !window.IntervalBrain) await __mods.styles.ensureTurns();
     // trust 2 A2 (F-062): Stop pressed while the audio was waking wins; it started anyway when the context was ready
     if (opts.alive && !opts.alive()) return false;
+    if (!opts.plan && !window.IntervalBrain) throw new Error('Couldn’t load the arrangement. Try Play again.');
     this.stopInternal(25);
     this.song = song;
     this.opts = opts;
@@ -4149,6 +4399,15 @@ class Transport {
     if (!this.playing) { this.song = song; return; }
     const oldBar = this.arr.barSec;
     const oldPos = (this.scheduleFrame() - this.startFrame) / this.sr;
+    // A held chord can outlast the queue horizon. Send its outstanding
+    // releases before invalidating this arrangement's pending attacks.
+    const releases = [];
+    for (let i = this.ei; i < this.events.length; i++) {
+      const e = this.events[i];
+      if (e.inst === 'keys' && e.k === 'off' && e.t0 <= this.sentUntil && e.t > this.sentUntil)
+        releases.push({ ...e, f: this.startFrame + Math.round(e.t * this.sr) });
+    }
+    if (releases.length) this.post({ type: 'events', gen: this.gen, list: releases });
     this.song = song;
     this.build(song);
     if (Math.abs(this.arr.barSec - oldBar) > 1e-9) {
@@ -4158,7 +4417,7 @@ class Transport {
       this.post({ type: 'drop', gen: this.gen });
       this.sentUntil = bars * this.arr.barSec;
     } else {
-      // keep what is already queued; continue after it under the new arrangement
+      // Drop obsolete attacks and continue under the new arrangement.
       this.gen++;
       this.post({ type: 'drop', gen: this.gen });
       this.sentUntil = Math.max(oldPos, 0);
@@ -4270,9 +4529,10 @@ class Transport {
     const b = song.band;
     const bassPc = mod12(tonicPc(key) + (chord.bass ?? chord.root));
     if (b.gtr.on || (!b.keys.on)) {
-      const frets = guitarGrip(pcs, bassPc, 0) || powerGrip(pcs[0]);
-      for (let s = 0; s < 6; s++) list.push({ inst: 'gtr', k: 'damp', s, fast: true, t: 0 });
-      frets.forEach((fr, s) => { if (fr >= 0) list.push({ inst: 'gtr', k: 'pluck', s, n: STANDARD_TUNING[s] + fr, v: 0.75, mute: 0, delay: s * 0.014 }); });
+      const gtrTun = activeGuitarTuning();
+      const frets = guitarGrip(pcs, bassPc, 0, gtrTun) || powerGrip(pcs[0], gtrTun);
+      for (let s = 0; s < gtrTun.length; s++) list.push({ inst: 'gtr', k: 'damp', s, fast: true, t: 0 });
+      frets.forEach((fr, s) => { if (fr >= 0) list.push({ inst: 'gtr', k: 'pluck', s, n: gtrTun[s] + fr, v: 0.75, mute: 0, delay: s * 0.014 }); });
     } else {
       const v = keysVoicing(pcs, null);
       v.forEach((n) => list.push({ inst: 'keys', k: 'on', n, v: 0.6 }));
@@ -4301,7 +4561,7 @@ class Transport {
   emit() { for (const fn of this.listeners) fn(this); }
 }
 
-return { configMessage, studioConfig, Transport, clickVoice };
+return { configMessage, guitarRigFor, studioConfig, Transport, clickVoice };
 })();
 __mods["kits"] = (() => {
 // Recorded drum kits: a mixed-down stereo FLAC of every hit plus a JSON map, served beside the page.
@@ -4410,7 +4670,7 @@ const RECORDED_INSTS = {
   bass: { name: 'Finger bass (recorded)', credit: 'Killer Bass, and Black And Blue Basses in Studio sound, by Karoryfer Samples, CC0; Studio\'s upright: D. Smolken\'s double bass, CC0; Studio\'s pick bass: Growlybass by Karoryfer Samples, CC0' },
 };
 /** Which recorded instrument (if any) plays a band part's chosen voice. */
-const REC_FOR = { synth: { strings: 'strings' }, keys: { piano: 'piano', ep: 'ep', strings: 'strings' }, gtr: { acoustic: 'acoustic', nylon: 'nylon', uke: 'uke', clean: 'electric', crunch: 'electric', heavy: 'electric' }, bass: { finger: 'bass', pick: 'bass', upright: 'bass' } }; // audio-rule v1: every bass but the synth is recorded
+const REC_FOR = { synth: { strings: 'strings' }, keys: { piano: 'piano', ep: 'ep', strings: 'strings' }, gtr: { acoustic: 'acoustic', nylon: 'nylon', uke: 'uke', baritone: 'nylon', clean: 'electric', crunch: 'electric', heavy: 'electric' }, bass: { finger: 'bass', pick: 'bass', upright: 'bass' } }; // audio-rule v1 + Conv 10 U2: baritone uke uses nylon set through mahogany baritone body EQ
 
 const instBytes = new Map();
 function fetchInst(id) {
@@ -4495,9 +4755,12 @@ function wavBlob(L, R, sr) {
  *  (fetched only for this) builds the live graph on an offline context instead: engine, a capture per guitar, the
  *  one-block return. Resolves to null wherever that cannot be done; the caller then renders as before. */
 async function renderWavAmped(song, engineSource, config, zones, onProgress, withAmp = true) {
-  const A = window.IntervalAmp, amp = withAmp && A && A.offlineSpec ? A.offlineSpec(song.band.gtr.voice) : null;
+  const A = window.IntervalAmp;
+  if (withAmp) await A?.ensureRigs?.();
+  const amp = withAmp && A?.offlineSpec
+    ? A.offlineSpec(song.band.gtr.voice, __mods.transport.guitarRigFor(config), song.tempo) : null;
   // quality v5: the recorded room or hall, as heard (studio-room.js); the plate is the engine's own
-  const type = song.reverb || 'room', room = (type === 'room' || type === 'hall') && typeof ConvolverNode !== 'undefined'
+  const type = song.reverb || 'room', room = config.studio && (type === 'room' || type === 'hall') && typeof ConvolverNode !== 'undefined'
     ? { type, amount: song.room ?? 0.35, mod: await import(new URL('studio-room.js', document.baseURI).href) } : null;
   if (!amp && !room) return null;
   const sr = 48000, arr = arrange(song, { ending: true, direct: song.directOnce });
@@ -4625,6 +4888,11 @@ function midiBlob(song) {
         tracks.gtr.push({ tick: t, bytes: [0x91, e.n, v(e.v * (1 - (e.mute || 0) * 0.3))], order: 1 });
         r[e.s] = e.n;
         if (e.mute > 0.5) { tracks.gtr.push({ tick: t + 80, bytes: [0x81, e.n, 0], order: 0 }); r[e.s] = null; }
+      } else if (e.k === 'chunk') {
+        for (let s = 0; s < 6; s++) end(s);
+        const cn = e.n || 64;
+        tracks.gtr.push({ tick: t, bytes: [0x91, cn, Math.max(1, Math.min(127, Math.round((e.v || 0.7) * 90)))], order: 1 });
+        tracks.gtr.push({ tick: t + 45, bytes: [0x81, cn, 0], order: 0 });
       } else if (e.k === 'damp') {
         if (e.s < 0) for (let s = 0; s < 6; s++) end(s); else end(e.s);
       }
@@ -4636,7 +4904,7 @@ function midiBlob(song) {
   const gm = (id, own) => own[id] ?? GM_SYNTH[id] ?? GM_ROLE[(SYNTHS[id] || [])[1]] ?? 0;
   const programs = {
     bass: [0xc0, gm(song.band.bass.voice, { finger: 33, pick: 34, upright: 32, synth: 38 }) || 33],
-    gtr: [0xc1, { acoustic: 25, nylon: 24, clean: 27, crunch: 29, heavy: 30 }[song.band.gtr.voice] ?? 25],
+    gtr: [0xc1, { acoustic: 25, nylon: 24, uke: 24, baritone: 24, clean: 27, crunch: 29, heavy: 30 }[song.band.gtr.voice] ?? 25],
     keys: [0xc2, gm(song.band.keys.voice, { piano: 0, ep: 4, organ: 16, pad: 89, strings: 48 })],
     synth: [0xc3, gm((song.band.synth || {}).voice, {}) || 80],
   };
@@ -5085,7 +5353,7 @@ const { STYLE_GENRE } = __mods["genres"];
 const { RHYTHMS, RHYTHM_GENRES } = __mods["rhythms"];
 const { rn, section, song: makeSong, normalizeSong, TEMPLATES, TEMPLATE_GENRE, defaultBand } = __mods["songs"];
 const { renderWav, renderWavAmped, midiBlob, saveFiles } = __mods["exporters"];
-const { PROGRESSIONS_LIB, GENRES, RARITY, progById, searchProgressions } = __mods["progressions"];
+const { PROGRESSIONS_LIB, GENRES, RARITY, progById, searchProgressions, hydrateCatalogue } = __mods["progressions"];
 const { loadKit, dropKit, kitMessage, RECORDED_KITS, REC_FOR, instMessage } = __mods["kits"];
 const { TONICS, chordName, MODES, mod12, tonicPc } = __mods["theory"];
 const workletUrl = URL.createObjectURL(new Blob([window.__ENGINE_SRC], { type: 'text/javascript' }));
@@ -5093,11 +5361,11 @@ const transport = new Transport(workletUrl, window.__ENGINE_SRC);
 
 // ── keys and modes: Interval's context ↔ the band's song key ──
 const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
-const TONIC_BY_PC = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+const TONIC_BY_PC = TONICS;
 // trust 2 A2: Phrygian dominant is a mode the band plays (SCALES, KEY_SCALE); a spec may name it (a preview, the partner)
 const MODE_FROM_SCALE = { major: 'major', minor: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', lydian: 'lydian', phrygian: 'phrygian', locrian: 'locrian', harmonicMinor: 'harmonicMinor', melodicMinor: 'melodicMinor', phrygianDominant: 'phrygianDominant', majorPentatonic: 'major', minorPentatonic: 'minor' };
 /** Interval scale id for a library mode (Interval has no Phrygian dominant: its home chord reads as a raised third in Phrygian). */
-const SCALE_FROM_MODE = { major: 'major', minor: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', lydian: 'lydian', phrygian: 'phrygian', locrian: 'locrian', harmonicMinor: 'harmonicMinor', melodicMinor: 'melodicMinor', phrygianDominant: 'phrygian' };
+const SCALE_FROM_MODE = { major: 'major', minor: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', lydian: 'lydian', phrygian: 'phrygian', locrian: 'locrian', harmonicMinor: 'harmonicMinor', melodicMinor: 'melodicMinor', phrygianDominant: 'phrygianDominant' };
 const tonicName = (t) => TONIC_BY_PC[mod12(LETTER_PC[t.letter] + (t.acc || 0))];
 
 // ── the band a jam plays with (persisted) ──
@@ -5114,10 +5382,12 @@ const DEFAULTS = {
   room: 0.35, followStyle: true,
   songs: {}, songId: null, // songs written here (the band's own format, chords relative to the tonic)
   beats: {}, beatId: null, // the Rhythm Station's own beats; null = the style's groove
+  bleed: 0.075, // Brain v2.8 Studio Bleed Matrix (2 ms HPF drum/amp room cross-bleed, persisted via IntervalStore)
+  arc: 'flat', // Brain v2.8 EnergyConductor arc ('flat' | 'live' | 'swell' | 'verse-chorus')
 };
 function loadPrefs() {
   try {
-    const s = JSON.parse(localStorage.getItem(STORE) || '{}');
+    const s = JSON.parse((typeof IntervalStore !== 'undefined' ? IntervalStore.get(STORE) : null) || '{}');
     const out = { ...DEFAULTS, ...s, players: Object.fromEntries(Object.entries(DEFAULTS.players).map(([k, v]) => [k, { ...v, ...((s.players || {})[k] || {}) }])) };
     // the old synth voices are synth presets now
     for (const k of ['bass', 'keys', 'synth']) if (VOICE_ALIAS[out.players[k].voice]) out.players[k].voice = VOICE_ALIAS[out.players[k].voice];
@@ -5126,7 +5396,32 @@ function loadPrefs() {
   } catch { return structuredClone(DEFAULTS); }
 }
 let prefs = loadPrefs();
-const savePrefs = () => { try { localStorage.setItem(STORE, JSON.stringify(prefs)); } catch {} };
+// QC:K1: re-read from storage and merge only the changed fields so a stale tab cannot erase another tab's songs/beats
+function updatePrefs(mutator) {
+  let base;
+  try { base = loadPrefs(); } catch { base = structuredClone(prefs); }
+  const next = mutator(base) || base;
+  next._rev = (typeof base._rev === 'number' ? base._rev : 0) + 1;
+  prefs = next;
+  try { if (typeof IntervalStore !== 'undefined') IntervalStore.set(STORE, JSON.stringify(prefs)); } catch {}
+  return prefs;
+}
+const savePrefs = (keys) => {
+  if (!keys || !keys.length) {
+    try { if (typeof IntervalStore !== 'undefined') IntervalStore.set(STORE, JSON.stringify(prefs)); } catch {}
+    return;
+  }
+  const snap = prefs;
+  updatePrefs((base) => {
+    for (const k of keys) base[k] = structuredClone(snap[k]);
+    return base;
+  });
+};
+try {
+  addEventListener('storage', (ev) => {
+    if (ev && ev.key === STORE) { prefs = loadPrefs(); try { emit(); } catch {} }
+  });
+} catch {}
 
 /** A style's usual line-up (an organ for reggae, a nylon guitar for bossa, a drum machine and a synth for synthwave),
  *  keeping which players are on; the synth plays when the style has one. */
@@ -5151,8 +5446,7 @@ function usePlayers(band) {
     if (k === 'drums') p[k].kit = kitId(b.kit);
     else { p[k].voice = b.voice || p[k].voice; p[k].part = b.part || null; }
   }
-  prefs.players = p;
-  savePrefs(); emit();
+  updatePrefs((b) => { b.players = p; return b; }); emit();
   prefetchPlayers();
 }
 /** A chosen preset or player starts loading its recordings at once, so Play rarely has to wait. */
@@ -5167,9 +5461,7 @@ function barSeconds(meter, tempo) {
 }
 function applyStyle(id) {
   if (!STYLES[id]) return;
-  prefs.style = id;
-  if (prefs.followStyle) prefs.players = lineup(id, prefs.players);
-  savePrefs();
+  updatePrefs((b) => { b.style = id; if (b.followStyle) b.players = lineup(id, b.players); return b; });
 }
 
 let masterVol = 0.8;
@@ -5405,16 +5697,18 @@ function ensureSynth() {
   })().finally(() => { synthJob = null; });
   return synthJob;
 }
-function ensureSounds(band, ms = 9000) {
-  const amp = window.IntervalAmp && band.gtr && band.gtr.on ? [window.IntervalAmp.prepare(band.gtr.voice)] : [];
+function ensureSounds(band, ms = 9000, rigId = null, { offline = false } = {}) {
+  const amp = !offline && window.IntervalAmp && band.gtr && band.gtr.on ? [window.IntervalAmp.prepare(band.gtr.voice, rigId)] : [];
   const all = [...ensureInsts(band), ...ensureKits(band), ...amp, ...(needsSynth(band) ? [ensureSynth().catch(() => {})] : []), __mods["styles"].ensureTurns()];
   return Promise.race([Promise.all(all), new Promise((r) => setTimeout(r, ms))]);
 }
-function soundsReady(band) {
+function soundsReady(band, rigId = null) {
   ensureInsts(band); ensureKits(band); __mods["styles"].ensureTurns(); // band polish v1: the fourth-bar turns come with the first play
   const ids = ['keys', 'gtr', 'bass', 'synth'].map((k) => band[k] && band[k].on && REC_FOR[k][band[k].voice]).filter(Boolean).map((id) => instState[id]);
+  if (wantsChug(band)) ids.push(chugState);
   if (band.drums.on && RECORDED_KITS[band.drums.kit]) ids.push(kitState[band.drums.kit], kitState.perc);
   if (needsSynth(band) && !(transport.node && synthLoaded())) { fetchSynth().catch(() => {}); return false; }
+  if (band.gtr && band.gtr.on && window.IntervalAmp && window.IntervalAmp.needsLoad && window.IntervalAmp.needsLoad(band.gtr.voice, rigId)) return false;
   return __mods["styles"].turnsReady() && ids.every((x) => x === 'ready' || x === 'missing');
 }
 /** Inside the tap: wake audio now, because awaiting the sounds first would lose the user gesture. */
@@ -5438,12 +5732,13 @@ function warmBand() {
   addEventListener('pointerdown', warmSynth, { capture: true, passive: true });
   addEventListener('keydown', warmSynth, { capture: true, passive: true });
 }
-const neckRoute = () => { const h = location.hash; return h === '' || h === '#' || h === '#/' || /^#\/(fretboard|jam)/.test(h); };
+const neckRoute = () => { const h = location.hash; return h === '' || h === '#' || h === '#/' || /^#\/(fretboard|jam|library\/(?!chords\b|terms\b))/.test(h); };
 const routeWarm = () => { if (/^#\/jam/.test(location.hash)) warmBand(); else if (neckRoute()) warmGuitar(); };
 addEventListener('hashchange', routeWarm);
 setTimeout(routeWarm, 600);
-addEventListener('pointerdown', warmGuitar, { capture: true, once: true, passive: true });
-addEventListener('keydown', warmGuitar, { capture: true, once: true, passive: true });
+const wakeGuitar = () => { wake(); warmGuitar(); primeVoice(); };
+addEventListener('pointerdown', wakeGuitar, { capture: true, once: true, passive: true });
+addEventListener('keydown', wakeGuitar, { capture: true, once: true, passive: true });
 
 const listeners = new Set();
 const emit = () => listeners.forEach((f) => { try { f(); } catch {} });
@@ -5451,14 +5746,32 @@ const emit = () => listeners.forEach((f) => { try { f(); } catch {} });
 // progression's `why` and each groove's `note` and writes them to bandtext.json, about 29 KB that only a sheet or a
 // title shows; this fetches it after the first tap and puts it back on the library and the grooves.
 // Read from source (the Node tests, a readable build) the rows are whole and nothing is fetched.
-let bandTextWait = null;
+let bandTextWait = null, bandCatWait = null, bandCatDone = false, bandTextWhy = null;
+function ensureCatalogue() {
+  if (bandCatWait) return bandCatWait;
+  if (typeof fetch !== 'function' || bandCatDone || PROGRESSIONS_LIB.length >= 160) { bandCatDone = true; return (bandCatWait = Promise.resolve(PROGRESSIONS_LIB.length)); }
+  bandCatWait = fetch('band-catalogue.json?v=@@HASH:band-catalogue.json@@').then((r) => { if (!r.ok) throw new Error('band catalogue ' + r.status); return r.json(); }).then((C) => {
+    hydrateCatalogue(C);
+    if (bandTextWhy) for (const p of PROGRESSIONS_LIB) if (bandTextWhy[p.id]) p.why = bandTextWhy[p.id];
+    bandCatDone = true;
+    emit();
+    return PROGRESSIONS_LIB.length;
+  }).catch(() => { bandCatWait = null; return PROGRESSIONS_LIB.length; });
+  return bandCatWait;
+}
 function ensureBandText() {
   if (bandTextWait) return bandTextWait;
-  if (typeof fetch !== 'function' || PROGRESSIONS_LIB.some((p) => p.why)) return (bandTextWait = Promise.resolve());
-  bandTextWait = fetch('bandtext.json?v=@@HASH:bandtext.json@@').then((r) => { if (!r.ok) throw new Error('band text ' + r.status); return r.json(); }).then((T) => {
-    for (const p of PROGRESSIONS_LIB) if (T.why[p.id]) p.why = T.why[p.id]; // the library everything reads (the module's own rows stay blank: nothing else holds them)
-    for (const r of RHYTHMS) if (T.note[r.id]) r.note = T.note[r.id];
+  if (typeof fetch !== 'function' || (bandCatDone && PROGRESSIONS_LIB.some((p) => p.why))) return (bandTextWait = Promise.resolve());
+  const catP = ensureCatalogue();
+  const txtP = fetch('bandtext.json?v=@@HASH:bandtext.json@@').then((r) => { if (!r.ok) throw new Error('band text ' + r.status); return r.json(); }).then((T) => {
+    bandTextWhy = T.why || null;
+    for (const p of PROGRESSIONS_LIB) if (T.why && T.why[p.id]) p.why = T.why[p.id]; // the library everything reads
+    for (const r of RHYTHMS) if (T.note && T.note[r.id]) r.note = T.note[r.id];
     if (T.use) bandUse = Object.assign({}, T.use, { clear: new Set(T.use.clear) });
+    emit();
+  });
+  bandTextWait = Promise.all([catP, txtP]).then(() => {
+    if (bandTextWhy) for (const p of PROGRESSIONS_LIB) if (bandTextWhy[p.id] && !p.why) p.why = bandTextWhy[p.id];
     emit();
   }).catch(() => { bandTextWait = null; });
   return bandTextWait;
@@ -5496,7 +5809,7 @@ async function playLoop(spec) {
   const song = withMoments(loopSong(spec), spec);
   wake();
   const token = (playToken = {});
-  if (!soundsReady(song.band)) { loading = true; emit(); await Promise.race([ensureSounds(song.band, 20000), new Promise((r) => (cancelWait = r))]); loading = false; emit(); if (token !== playToken) return false; }
+  if (!soundsReady(song.band, song.rigId)) { loading = true; emit(); await Promise.race([ensureSounds(song.band, 20000, song.rigId), new Promise((r) => (cancelWait = r))]); loading = false; emit(); if (token !== playToken) return false; }
   cur = { song, spec, changes: changesOf(spec.bars), bars: spec.bars };
   return (await transport.play(song, { from: 0, loop: true, countIn: spec.countIn ? 1 : 0, alive: () => token === playToken })) !== false;
 }
@@ -5648,6 +5961,7 @@ function buildSong(src, spec) {
   }
   s.room = prefs.room;
   s.master = 1.6 * (masterVol / 0.8);
+  if (prefs.rig) s.rigId = prefs.rig;
   const bid = prefs.beatId, beat = bid && prefs.beats[bid];
   if (beat) {
     s.patterns = { ...(s.patterns || {}), [bid]: fitBeat(beat, gridFor(s.style, s.meter).steps) };
@@ -5673,7 +5987,7 @@ async function playSong(spec) {
   const s = withMoments(buildSong(spec.song, spec), spec);
   wake();
   const token = (playToken = {});
-  if (!soundsReady(s.band)) { loading = true; emit(); await Promise.race([ensureSounds(s.band, 20000), new Promise((r) => (cancelWait = r))]); loading = false; emit(); if (token !== playToken) return false; }
+  if (!soundsReady(s.band, s.rigId)) { loading = true; emit(); await Promise.race([ensureSounds(s.band, 20000, s.rigId), new Promise((r) => (cancelWait = r))]); loading = false; emit(); if (token !== playToken) return false; }
   cur = { mode: 'song', song: s, spec: { ...spec }, changes: sectionChanges(s), bars: [] };
   return (await transport.play(s, { from: spec.from || 0, loop: !!spec.loop, loopSong: !spec.loop && !!spec.loopSong, countIn: spec.countIn ? 1 : 0, alive: () => token === playToken })) !== false;
 }
@@ -5692,12 +6006,15 @@ function songPosition(p, arr, m) {
   return { counting: false, section: si, bar, loopBar: bar, half, change, inBar, beat: Math.floor(inBar * arr.beatsPerBar), beats: arr.beatsPerBar, steps, step: Math.floor(inBar * steps), tempo: cur.song.tempo };
 }
 /** A new song: blank, from a template, or from the loop Jam is playing (one section). */
-function newSong(kind, { tonic, scale, tempo, meter, bars, name, one } = {}) {
+function newSong(kind, { tonic, scale, tempo, meter, bars, name, one, keepKey, roleId } = {}) {
   let s;
   const mode = MODE_FROM_SCALE[scale] || 'major';
   const key = tonic ? tonicName(tonic) : 'C';
   const m = meter ? `${meter.n}/${meter.d}` : '4/4';
-  if (kind && kind.startsWith('template:')) {
+  if (kind && kind.startsWith('v2:')) {
+    const res = resolveTrack(kind);
+    s = res && res.kind === 'v2' ? buildTrackV2Song(res.track, { keepKey, tonic, scale, roleId }) : makeSong('Untitled song', key, mode, prefs.style, m, [section('Verse', 'I V vi IV', 8, 3)]);
+  } else if (kind && kind.startsWith('template:')) {
     const t = TEMPLATES.find((x) => x.id === kind.slice(9));
     s = t ? t.make() : makeSong('Untitled song', key, mode, prefs.style, m, [section('Verse', 'I V vi IV', 8, 3)]);
     s.title = t ? t.name : 'Untitled song';
@@ -5717,31 +6034,49 @@ function newSong(kind, { tonic, scale, tempo, meter, bars, name, one } = {}) {
   savePrefs(); emit();
   return id;
 }
-function saveSong(id, s) { prefs.songs = { ...prefs.songs, [id]: s }; savePrefs(); }
-function deleteSong(id) { const x = { ...prefs.songs }; delete x[id]; prefs.songs = x; if (prefs.songId === id) prefs.songId = null; savePrefs(); emit(); }
-function useSong(id) { prefs.songId = id; savePrefs(); emit(); }
+// Insert and select together. A rejected write leaves the original active.
+function keepNewSong(song) {
+  const next = loadPrefs();
+  const id = 'song-' + crypto.randomUUID();
+  next.songs[id] = structuredClone(song);
+  next.songId = id;
+  next._rev = (next._rev || 0) + 1;
+  if (!IntervalStore.setJSON(STORE, next)) return null;
+  prefs = next;
+  return id;
+}
+function saveSong(id, s) { updatePrefs((b) => { b.songs = { ...(b.songs || {}), [id]: s }; return b; }); }
+function deleteSong(id) { updatePrefs((b) => { const x = { ...(b.songs || {}) }; delete x[id]; b.songs = x; if (b.songId === id) b.songId = null; return b; }); emit(); }
+function useSong(id) { updatePrefs((b) => { b.songId = id; return b; }); emit(); }
 const fileBase = (s) => (s.title || 'song').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'song';
 /** Through Claude's save prompt when Interval runs as an artifact (WAV and MIDI travel in a zip there), a plain download in a browser tab. */
-function exportMidi(src, spec) { const s = buildSong(src, spec); return saveFiles([{ name: fileBase(s) + '.mid', blob: midiBlob(s) }], fileBase(s) + '-midi.zip'); }
+async function exportMidi(src, spec) {
+  await __mods.styles.ensureTurns();
+  if (!window.IntervalBrain) throw new Error('Couldn’t load the arrangement. Try exporting again.');
+  const s = buildSong(src, spec);
+  return saveFiles([{ name: fileBase(s) + '.mid', blob: midiBlob(s) }], fileBase(s) + '-midi.zip');
+}
 /** The song as a WAV blob (and how it was rendered): `amp: false` keeps the engine's own amp whatever the tier. */
 async function renderSong(src, spec, onProgress, { amp = true } = {}) {
   const s = buildSong(src, spec);
   if (spec && spec.direct) s.directOnce = spec.direct; // band moments v1: a plan for this one render (dev/tools/listen_ab.py.txt --moment); a saved song is rendered as written
   const b = s.band;
   const zones = [];
-  await ensureSounds(b);
+  // Loading export samples must not switch the live amp under a playing song.
+  await ensureSounds(b, 9000, null, { offline: true });
+  if (!window.IntervalBrain) throw new Error('Couldn’t load the arrangement. Try exporting again.');
   if (RECORDED_KITS[b.drums.kit] && kitState[b.drums.kit] === 'ready') { zones.push(kitMessage(await loadKit(b.drums.kit))); if (kitState.perc === 'ready') zones.push(kitMessage(await loadKit('perc'))); }
   for (const inst of ['keys', 'gtr', 'bass', 'synth']) { const id = b[inst] && REC_FOR[inst][b[inst].voice]; if (id && b[inst].on && instState[id] === 'ready' && !zones.some((z) => z.id === id)) zones.push(await instMessage(id, instHd[id] === 'ready' ? HD_INSTS[id] : id)); }
   if (b.bass.on && b.bass.voice === 'upright' && instHd.upright === 'ready') zones.push(await instMessage('upright', 'upright-hd')); // quality v5
   if (b.bass.on && b.bass.voice === 'pick' && instHd.pick === 'ready') zones.push(await instMessage('pick', 'pick-hd')); // band glue v1
   if (wantsChug(b) && chugState === 'ready') zones.push(await instMessage('chug')); // heavy guitar v1
   const syn = needsSynth(b) ? (await fetchSynth()) + '\n' : '';
-  // quality v3: in studio sound an electric guitar is saved through the captured amp it is heard through; anything
+  // Both tiers play electric guitar through a capture (slim in Standard, full in Studio). Anything
   // that stops that (no offline worklet, the captures unavailable, an error part-way) falls back to the engine alone
   let blob = null, amped = false, roomed = false;
   // quality v5: and in studio sound every song is saved in the recorded room or hall it is heard in
-  if (studioConfig().studio) {
-    const withAmp = amp && b.gtr.on && REC_FOR.gtr[b.gtr.voice] === 'electric';
+  const withAmp = amp && b.gtr.on && REC_FOR.gtr[b.gtr.voice] === 'electric';
+  if (withAmp || studioConfig().studio) {
     try { const r = await renderWavAmped(s, syn + window.__ENGINE_SRC, configMessage({ ...s, clickVol: 0 }), zones, onProgress, withAmp); if (r) { blob = r.blob; amped = r.amp; roomed = r.room; } }
     catch (e) { try { console.warn('[interval] the studio render failed; the engine renders alone:', e && e.message); } catch {} }
   }
@@ -5761,14 +6096,31 @@ function voiceSong() {
   // when the band isn't playing, notes use the recorded acoustic and the recorded kit
   return { key: { tonic: 'C', mode: 'major' }, room: 0.3, master: 1.5 * (masterVol / 0.8), band: { drums: { on: true, kit: kitId(prefs.players.drums.kit), vol: 0.8 }, bass: { on: true, voice: 'finger', vol: 0.8 }, gtr: { on: true, voice: singleVoice(), vol: 0.8, part: 'strum', pan: 0 }, keys: { on: true, voice: 'piano', vol: 0.7, part: 'pad' } } };
 }
-// pc-uke-5: a ukulele's notes and chords play the recorded uke (its baritone, the guitar's top four, keeps the nylon guitar)
-function singleVoice() { let I = null; try { I = window.IntervalInstruments && window.IntervalInstruments.current(); } catch {} if (I && I.family === 'ukulele' && I.tuning && I.tuning.id !== 'ukuleleBaritone' && REC_FOR.gtr.uke) return 'uke'; return I && I.instrument && I.instrument.nylon && GTR_VOICES.nylon && typeof REC_FOR !== 'undefined' && REC_FOR.gtr && REC_FOR.gtr.nylon ? 'nylon' : 'acoustic'; }
-let voiceWas = null;
+// pc-uke-5 + Conv 10 U2: a ukulele's notes and chords play the recorded uke (High-G / Low-G / D-tuning) or the dedicated mahogany baritone ukulele voice (D3–G3–B3–E4)
+function singleVoice() {
+  let I = null; try { I = window.IntervalInstruments && window.IntervalInstruments.current(); } catch {}
+  if (I && I.family === 'ukulele' && I.tuning) {
+    if (I.tuning.id === 'ukuleleBaritone' && REC_FOR.gtr.baritone) return 'baritone';
+    if (REC_FOR.gtr.uke) return 'uke';
+  }
+  return I && I.instrument && I.instrument.nylon && GTR_VOICES.nylon && typeof REC_FOR !== 'undefined' && REC_FOR.gtr && REC_FOR.gtr.nylon ? 'nylon' : 'acoustic';
+}
+let voiceWas = null, voiceWait = null;
 function primeVoice() {
+  if (voiceReady === true) return true;
   if (voiceReady === 'pending') return false;
-  if (voiceReady) return true;
   voiceReady = 'pending';
-  transport.ensure().then(() => { if (!transport.playing) transport.configure(voiceSong()); voiceReady = true; if (isMachine(kitId(prefs.players.drums.kit))) ensureSynth().catch(() => {}); }, () => { voiceReady = false; });
+  let gtrWait = [];
+  try { gtrWait = ensureInsts({ gtr: { on: true, voice: singleVoice() }, keys: { on: false }, bass: { on: false } }); } catch {}
+  voiceWait = Promise.all([
+    transport.ensure(),
+    Promise.race([Promise.all(gtrWait), new Promise((r) => setTimeout(r, 1200))]),
+  ]).then(() => {
+    if (!transport.playing) transport.configure(voiceSong());
+    voiceReady = true;
+    if (isMachine(kitId(prefs.players.drums.kit))) ensureSynth().catch(() => {});
+    return true;
+  }, () => { voiceReady = false; return false; });
   return false;
 }
 function frameIn(delay) {
@@ -5783,8 +6135,21 @@ function frameIn(delay) {
 function frameAt(T) { const f0 = frameIn(0), f = Math.round(T * transport.sr); return f < f0 ? f0 : f; }
 const feelScheduled = (f, midi, vel, inst) => { try { const F = window.IntervalFeel; if (F && F.noteScheduled) F.noteScheduled({ ctx: transport.ctx, frame: f, sr: transport.sr, midi, vel, inst }); } catch {} };
 /** A plucked note `delay` seconds from now. Returns false when the engine isn't ready (Interval then uses its own synth). */
-function note(midi, delay = 0, { vel = 0.7, dur = 1.6, str = null, at = null } = {}) {
-  if (!primeVoice() || !transport.ctx || transport.ctx.state !== 'running') return false;
+function note(midi, delay = 0, { vel = 0.7, dur = 1.6, str = null, at = null, exact = false } = {}) {
+  if (voiceReady !== true) {
+    wake(); warmGuitar(); primeVoice();
+    if (voiceReady === 'pending' && voiceWait && typeof AudioWorkletNode !== 'undefined') {
+      const t0 = performance.now();
+      voiceWait.then((ok) => {
+        if (!ok || !transport.ctx || transport.ctx.state !== 'running') return;
+        const dt = (performance.now() - t0) / 1000;
+        note(midi, Math.max(0, delay - dt), { vel, dur, str, at, exact });
+      });
+      return true;
+    }
+    return false;
+  }
+  if (!transport.ctx || transport.ctx.state !== 'running') return false;
   const fr = () => (at != null ? frameAt(at) : frameIn(delay));
   // the instrument in the player's hands chooses the voice: a bass sounds the recorded bass
   let I = null; try { I = window.IntervalInstruments && window.IntervalInstruments.current(); } catch {}
@@ -5801,7 +6166,9 @@ function note(midi, delay = 0, { vel = 0.7, dur = 1.6, str = null, at = null } =
   const f = fr(), n = Math.max(28, Math.min(96, midi)); strumRing[s] = ((n % 12) + 12) % 12;
   // a banjo's head damps fast: the recorded acoustic, choked a little, until a free banjo set is in the pack
   if (I && I.family === 'banjo') { transport.post({ type: 'events', gen: transport.gen, list: [{ inst: 'gtr', k: 'pluck', s, n, v: Math.min(1, vel * 1.15), mute: 0.32, f }] }); feelScheduled(f, n, vel, 'gtr'); return true; }
-  transport.post({ type: 'events', gen: transport.gen, list: [{ inst: 'gtr', k: 'pluck', s, n, v: Math.min(1, vel * 1.1), mute: 0, f }] });
+  const evs = [{ inst: 'gtr', k: 'pluck', s, n, v: Math.min(1, vel * 1.1), mute: 0, f }];
+  if (exact && dur > 0 && dur < 0.75) evs.push({ inst: 'gtr', k: 'damp', s, fast: dur < 0.3, f: f + Math.round(Math.max(0.04, dur) * transport.sr) });
+  transport.post({ type: 'events', gen: transport.gen, list: evs });
   feelScheduled(f, n, vel, 'gtr');
   return true;
 }
@@ -5811,7 +6178,8 @@ function note(midi, delay = 0, { vel = 0.7, dur = 1.6, str = null, at = null } =
  *  recorded dynamic, and strings the chord does not use are stopped. `roll` of 30 ms or more a string is a deliberate
  *  slow roll and is kept. Returns false when the engine isn't ready (callers then do as they did). */
 const strumRing = [null, null, null, null, null, null]; // the pitch class each string was last given (by a strum or a named-string note)
-function strumChord(midis, delay = 0, { vel = 0.7, down = true, dur = 1.6, roll = 0, strings = null, at = null } = {}) {
+function strumChord(midis, delay = 0, { vel = 0.7, down = true, dur = 1.6, roll = 0, strings = null, at = null, exact = false, chunk = false } = {}) {
+  if (chunk) return chunkStroke(midis, delay, { vel, at });
   // rhythm engine v1 (one clock, ADR-050): `at` = the stroke's moment on the band's audio clock; every string then goes
   // on its exact frame (frameAt), as a counted click does. Without it, a delay from now, as before.
   const fAt = (sec) => (at != null ? frameAt(at + sec) : frameIn(sec));
@@ -5823,11 +6191,24 @@ function strumChord(midis, delay = 0, { vel = 0.7, down = true, dur = 1.6, roll 
   const named = Array.isArray(strings) && strings.length === [].concat(midis).length && new Set(strings).size === strings.length && strings.every((x) => Number.isInteger(x) && x >= 0 && x < 6)
     ? [].concat(midis).map((m, i) => [m, strings[i]]).filter((p) => Number.isFinite(p[0])).sort((a, b) => a[1] - b[1]) : null;
   const notes = named ? named.map((p) => p[0]) : [].concat(midis).filter((m) => Number.isFinite(m)).sort((a, b) => a - b);
-  if (notes.length < 2) return notes.length ? note(notes[0], delay, { vel, dur, at }) : false;
-  if (!primeVoice() || !transport.ctx || transport.ctx.state !== 'running') return false;
+  if (notes.length < 2) return notes.length ? note(notes[0], delay, { vel, dur, str: named ? named[0][1] : (Array.isArray(strings) ? strings[0] : null), at, exact }) : false;
+  if (voiceReady !== true) {
+    wake(); warmGuitar(); primeVoice();
+    if (voiceReady === 'pending' && voiceWait && typeof AudioWorkletNode !== 'undefined') {
+      const t0 = performance.now();
+      voiceWait.then((ok) => {
+        if (!ok || !transport.ctx || transport.ctx.state !== 'running') return;
+        const dt = (performance.now() - t0) / 1000;
+        strumChord(midis, Math.max(0, delay - dt), { vel, down, dur, roll, strings, at, exact });
+      });
+      return true;
+    }
+    return false;
+  }
+  if (!transport.ctx || transport.ctx.state !== 'running') return false;
   let I = null; try { I = window.IntervalInstruments && window.IntervalInstruments.current(); } catch {}
   // a bass or a banjo keeps its own single-note voice
-  if (I && (I.voice === 'bass' || I.family === 'banjo')) { const g = roll || 0.014, o = down ? notes : notes.slice().reverse(); let ok = true; o.forEach((m, i) => { ok = note(m, delay + i * g, { vel: vel * (1 - i * 0.04), dur, at: at != null ? at + i * g : null }) && ok; }); return ok; }
+  if (I && (I.voice === 'bass' || I.family === 'banjo')) { const g = roll || 0.014, o = down ? notes : notes.slice().reverse(); let ok = true; o.forEach((m, i) => { ok = note(m, delay + i * g, { vel: vel * (1 - i * 0.04), dur, at: at != null ? at + i * g : null, exact }) && ok; }); return ok; }
   { const want = singleVoice(); if (voiceWas === null) { voiceWas = want; if (want !== 'acoustic') try { ensureInsts({ gtr: { on: true, voice: want }, keys: { on: false }, bass: { on: false } }); } catch {} } if (want !== voiceWas && !transport.playing) { voiceWas = want; try { const vs = voiceSong(); transport.configure(vs); ensureSounds(vs.band).then(() => { if (!transport.playing) transport.configure(voiceSong()); }, () => {}); } catch {} } }
   // each note's string: low to high across the strings, in the lowest position that can hold the chord
   const open = I && I.strings === 6 && Array.isArray(I.midi) ? I.midi.map((m) => m + (I.capo || 0)) : null;
@@ -5836,7 +6217,7 @@ function strumChord(midis, delay = 0, { vel = 0.7, down = true, dur = 1.6, roll 
     let cost = 0; for (let i = 0; i < set.length && cost < 1e8; i++) { const fr = notes[i] - open[set[i]]; cost = fr < 0 || fr > 22 ? 1e9 : cost + fr; } if (cost < best) { best = cost; str = set; } } }
   if (!str) str = notes.map((m, i) => Math.min(5, Math.max(0, 6 - notes.length) + i));
   const d = down ? 'D' : 'U', n = notes.length, v0 = Math.max(0.05, Math.min(1, vel * 1.1)), H = __mods.arranger.hand;
-  const gap = roll >= 0.03 ? roll : H.gap[d] * (0.92 + Math.random() * 0.16) * Math.pow(10, -(27 * Math.log10(Math.max(0.2, v0) / 0.7)) / 60);
+  const gap = roll >= 0.03 ? roll : H.gap[d] * (exact ? 1 : (0.92 + Math.random() * 0.16)) * Math.pow(10, -(27 * Math.log10(Math.max(0.2, v0) / 0.7)) / 60);
   const sw = H.sweep(d, n, gap, 27 * Math.log10(Math.max(0.2, v0) / 0.7), null), offs = roll >= 0.03 ? notes.map((_, j) => j * gap) : sw.offs;
   // the middle of the sweep on the moment asked, when there is time (on the clock there always is: it is ahead)
   const span = offs[n - 1], t0 = at != null ? (roll >= 0.03 ? 0 : -span / 2) : roll >= 0.03 ? delay : Math.max(0, delay - span / 2);
@@ -5847,8 +6228,35 @@ function strumChord(midis, delay = 0, { vel = 0.7, down = true, dur = 1.6, roll 
   const pcs = new Set(notes.map((m) => ((m % 12) + 12) % 12)), rub = (p) => pcs.has((p + 1) % 12) || pcs.has((p + 11) % 12);
   for (let s = 0; s < 6; s++) if (!used.has(s) && strumRing[s] != null && !pcs.has(strumRing[s]) && (notes.length >= 4 || rub(strumRing[s]))) { list.push({ inst: 'gtr', k: 'damp', s, fast: true, f: f0 }); strumRing[s] = null; }
   for (let j = 0; j < n; j++) { const i = down ? j : n - 1 - j, m = Math.max(28, Math.min(96, notes[i])), f = fAt(t0 + offs[j]), v = Math.max(0.05, Math.min(1, v0 * Math.pow(10, sw.dbs[j] / 27)));
-    list.push({ inst: 'gtr', k: 'pluck', s: str[i], n: m, v, lv: v0, mute: 0, f }); feelScheduled(f, m, vel, 'gtr'); lastSlotUsed = str[i]; strumRing[str[i]] = ((m % 12) + 12) % 12; }
+    list.push({ inst: 'gtr', k: 'pluck', s: str[i], n: m, v, lv: v0, mute: 0, f });
+    if (exact && dur > 0 && dur < 0.75) list.push({ inst: 'gtr', k: 'damp', s: str[i], fast: dur < 0.3, f: f + Math.round(Math.max(0.05, dur) * transport.sr) });
+    feelScheduled(f, m, vel, 'gtr'); lastSlotUsed = str[i]; strumRing[str[i]] = ((m % 12) + 12) % 12; }
   transport.post({ type: 'events', gen: transport.gen, list });
+  return true;
+}
+/** Conv 10 U2: percussive palm-muted ukulele "chunk" dead-note stroke (chokes ringing strings & triggers UkeChunkVoice). */
+function chunkStroke(midis, delay = 0, { vel = 0.72, at = null } = {}) {
+  if (voiceReady !== true) {
+    wake(); warmGuitar(); primeVoice();
+    if (voiceReady === 'pending' && voiceWait && typeof AudioWorkletNode !== 'undefined') {
+      const t0 = performance.now();
+      voiceWait.then((ok) => {
+        if (!ok || !transport.ctx || transport.ctx.state !== 'running') return;
+        const dt = (performance.now() - t0) / 1000;
+        chunkStroke(midis, Math.max(0, delay - dt), { vel, at });
+      });
+      return true;
+    }
+    return false;
+  }
+  if (!transport.ctx || transport.ctx.state !== 'running') return false;
+  const arr = [].concat(midis || []).filter((m) => Number.isFinite(m));
+  const refMidi = arr.length ? arr[Math.floor(arr.length / 2)] : 64;
+  { const want = singleVoice(); if (voiceWas === null) { voiceWas = want; if (want !== 'acoustic') try { ensureInsts({ gtr: { on: true, voice: want }, keys: { on: false }, bass: { on: false } }); } catch {} } if (want !== voiceWas && !transport.playing) { voiceWas = want; try { const vs = voiceSong(); transport.configure(vs); ensureSounds(vs.band).then(() => { if (!transport.playing) transport.configure(voiceSong()); }, () => {}); } catch {} } }
+  const f = at != null ? frameAt(at) : frameIn(delay);
+  strumRing.fill(null);
+  transport.post({ type: 'events', gen: transport.gen, list: [{ inst: 'gtr', k: 'chunk', n: Math.max(40, Math.min(88, refMidi)), v: Math.max(0.08, Math.min(1, vel)), f }] });
+  feelScheduled(f, refMidi, vel, 'gtr');
   return true;
 }
 /** pc-uke-5: the strings of a few-string neck that hold these notes, one string each, with the fewest frets (0 to 15)
@@ -6001,6 +6409,137 @@ function changeNames(full, tonic, mode) {
 /** Interval numeral → the band's Roman token. */
 const rnToken = (n) => String(n).replace(/♭/g, 'b').replace(/♯/g, '#');
 
+// L2/L3 Schema v2 lazy tracks-v2.json loader, alias resolver & non-destructive contrasting preview
+let tracksV2Data = null, tracksV2Wait = null;
+function hydrateTracksV2(data) {
+  if (data && Array.isArray(data.tracks)) tracksV2Data = data;
+  return tracksV2Data;
+}
+function ensureTracksV2() {
+  if (tracksV2Data) return Promise.resolve(tracksV2Data);
+  if (tracksV2Wait) return tracksV2Wait;
+  if (typeof fetch !== 'function') return Promise.resolve(null);
+  tracksV2Wait = fetch('tracks-v2.json?v=@@HASH:tracks-v2.json@@')
+    .then((r) => { if (!r.ok) throw new Error('tracks-v2 ' + r.status); return r.json(); })
+    .then((d) => { tracksV2Data = d; emit(); return d; })
+    .catch(() => { tracksV2Wait = null; return null; });
+  return tracksV2Wait;
+}
+function resolveTrack(idOrAlias) {
+  const q = String(idOrAlias || '').trim();
+  if (!q) return null;
+  const low = q.toLowerCase();
+  if (tracksV2Data && Array.isArray(tracksV2Data.tracks)) {
+    for (const tr of tracksV2Data.tracks) {
+      if (tr.id.toLowerCase() === low || (tr.aliases || []).some((a) => a.toLowerCase() === low)) return { kind: 'v2', track: tr };
+    }
+  }
+  const tplId = low.startsWith('tpl:') ? q.slice(4) : q;
+  const tpl = TEMPLATES.find((t) => t.id.toLowerCase() === tplId.toLowerCase());
+  if (tpl) return { kind: 'tpl', template: tpl };
+  const pid = low.startsWith('prog:') || low.startsWith('lib:') ? q.slice(q.indexOf(':') + 1) : q;
+  const pr = progById(pid);
+  if (pr) return { kind: 'prog', prog: pr };
+  return null;
+}
+const asTonic = (t) => (typeof t === 'string' ? t : tonicName(t));
+function formatInvitation(entry, tonic, mode) {
+  if (!entry || !entry.invitation || !entry.invitation.template) return '';
+  const key = { tonic: asTonic(tonic || entry.key.tonic), mode: MODE_FROM_SCALE[mode] || mode || entry.key.mode || 'major' };
+  const sec0 = (entry.sections || [])[0];
+  const bars = sec0 ? rn(sec0.roman || 'I') : [[null]];
+  return entry.invitation.template.replace(/\{([cr])(\d+)\}/g, (_, kind, idx) => {
+    const bar = bars[Number(idx) % bars.length];
+    const ch = bar && bar[0];
+    if (!ch) return '';
+    if (kind === 'r') return __mods['theory'].pcName(__mods['theory'].tonicPc(key) + ch.root, key);
+    return chordName(ch, key);
+  });
+}
+function buildTrackV2Song(entry, opts = {}) {
+  const keepKey = !!opts.keepKey && entry.keyPolicy && entry.keyPolicy.transposable;
+  const userMode = opts.scale ? (MODE_FROM_SCALE[opts.scale] || opts.scale) : null;
+  const allowed = (entry.keyPolicy && entry.keyPolicy.allowedModes) || [entry.key.mode];
+  const modeOk = !userMode || allowed.includes(userMode);
+  const tonic = keepKey && opts.tonic ? asTonic(opts.tonic) : entry.key.tonic;
+  const mode = keepKey && modeOk && userMode ? userMode : entry.key.mode;
+  const secs = (entry.sections || []).map((sc) =>
+    section(sc.name, sc.roman, sc.bars, sc.energy, {
+      ...(sc.mute ? { mute: { ...sc.mute } } : {}),
+      ...(sc.parts ? { parts: { ...sc.parts } } : {}),
+    }),
+  );
+  const s = makeSong(entry.title, tonic, mode, entry.style || 'pop', entry.metre || '4/4', secs, { tempo: opts.tempo || entry.tempo });
+  s.v = 2;
+  s.trackV2Id = entry.id;
+  s.trackVersion = entry.version || 2;
+  s.preset = entry.id;
+  if (Array.isArray(entry.grouping) && entry.grouping.length) s.groups = [...entry.grouping];
+  if (entry.rigId) s.rigId = entry.rigId;
+  if (entry.arc) s.arc = entry.arc;
+  if (entry.mixChain) {
+    if (typeof entry.mixChain.room === 'number') s.room = entry.mixChain.room;
+    if (entry.mixChain.reverb) s.reverb = entry.mixChain.reverb;
+    s.mixChain = { ...entry.mixChain };
+  }
+  if (entry.parts) {
+    for (const k of ['drums', 'bass', 'gtr', 'keys', 'synth']) {
+      if (entry.parts[k]) s.band[k] = { ...s.band[k], ...entry.parts[k] };
+    }
+  }
+  if (opts.roleId && entry.playerRole && Array.isArray(entry.playerRole.options)) {
+    const ro = entry.playerRole.options.find((x) => x.id === opts.roleId);
+    if (ro && ro.mutePart && s.band[ro.mutePart]) s.band[ro.mutePart].on = false;
+    if (ro) s.playerRole = ro.id;
+  }
+  s.invitation = formatInvitation(entry, tonic, mode);
+  return normalizeSong(s);
+}
+async function previewTrack(specOrEntry, opts = {}) {
+  // Non-destructive contrasting-section preview: never mutates prefs, active song, edits, or undo stack; Stop always wins.
+  const token = (playToken = {});
+  const previewId = typeof specOrEntry === 'string' ? specOrEntry : (specOrEntry && (specOrEntry.id || specOrEntry.previewId)) || 'preview';
+  let s = null;
+  if (specOrEntry && specOrEntry.sections && specOrEntry.parts) {
+    s = buildTrackV2Song(specOrEntry, opts);
+    const si = Math.max(0, Math.min(s.sections.length - 1, opts.sectionIndex != null ? opts.sectionIndex : (specOrEntry.previewSection ?? 0)));
+    s.sections = [s.sections[si]];
+  } else if (specOrEntry && specOrEntry.kind === 'tpl' && specOrEntry.template) {
+    const t = TEMPLATES.find((x) => x.id === specOrEntry.template.id);
+    if (!t) return false;
+    s = normalizeSong(t.make());
+    const si = Math.max(0, Math.min(s.sections.length - 1, opts.sectionIndex != null ? opts.sectionIndex : (s.sections.length > 1 ? 1 : 0)));
+    s.sections = [s.sections[si]];
+  } else if (specOrEntry && specOrEntry.song) {
+    s = normalizeSong(structuredClone(specOrEntry.song));
+    if (opts.overrideStyle && STYLES[opts.overrideStyle]) {
+      s.style = opts.overrideStyle;
+      if (opts.swapBand) s.band = defaultBand(opts.overrideStyle);
+    }
+    if (opts.overrideStrum && s.band && s.band.gtr) { s.band.gtr.on = true; s.band.gtr.part = opts.overrideStrum; }
+    if (opts.overrideBeat) {
+      const bid = 'prev-' + (opts.overrideBeat.id || 'beat');
+      s.patterns = { ...(s.patterns || {}), [bid]: fitBeat(opts.overrideBeat, gridFor(s.style, s.meter).steps) };
+      for (const sc of s.sections) sc.beat = bid;
+    }
+    const si = Math.max(0, Math.min(s.sections.length - 1, opts.sectionIndex ?? 0));
+    s.sections = [s.sections[si]];
+  }
+  if (!s) return false;
+  s.master = 1.45 * (masterVol / 0.8); // normalized preview loudness
+  wake();
+  if (!soundsReady(s.band, s.rigId)) {
+    loading = true; emit();
+    await Promise.race([ensureSounds(s.band, 15000, s.rigId), new Promise((r) => (cancelWait = r))]);
+    loading = false; emit();
+    if (token !== playToken) return false;
+  }
+  cur = { mode: 'song', song: s, spec: { preview: previewId, source: 'preview' }, changes: sectionChanges(s), bars: [] };
+  const ok = (await transport.play(s, { from: 0, loop: true, loopSong: false, countIn: 0, alive: () => token === playToken })) !== false;
+  emit();
+  return ok;
+}
+
 /** A library progression playing on its own, in its own style, for a quick listen (your band settings stay as they are). */
 function preview(p, tonic) {
   // trust 2 A2 (F-061): in the entry's own metre (karsilama 9/8, slow128 12/8) and mode (Phrygian dominant is the band's
@@ -6012,6 +6551,7 @@ function preview(p, tonic) {
 // trust 2 A2 (ADR-068): what Jam would play is Jam's setup (registered by Jam), built by the code that plays it; the
 // reader that resolves it (the partner's jamChart) loads with its own script, so the page does not carry it
 let jamSource = null;
+let _conductor = null;
 
 let beatSaveT = 0;
 addEventListener('pagehide', () => { if (beatSaveT) { clearTimeout(beatSaveT); beatSaveT = 0; savePrefs(); } });
@@ -6020,28 +6560,100 @@ window.IntervalBand = {
   transport, STYLES, GTR_VOICES, BASS_VOICES, KEYS_VOICES, KITS, GTR_PARTS, KEYS_PARTS, RECORDED_KITS,
   SYNTH_VOICES, SYNTH_PARTS, SYNTHS, VOICE_GROUPS, VOICE_HIDDEN, synthRole, ensureSynth, needsSynth,
   get prefs() { return prefs; },
-  setPrefs(patch) { prefs = { ...prefs, ...patch }; savePrefs(); if (patch.players) prefetchPlayers(); },
-  setPlayer(k, patch) { prefs.players[k] = { ...prefs.players[k], ...patch }; savePrefs(); },
+  setPrefs(patch) { updatePrefs((b) => Object.assign(b, patch)); if (patch.players) prefetchPlayers(); },
+  setPlayer(k, patch) { updatePrefs((b) => { b.players[k] = { ...b.players[k], ...patch }; return b; }); },
   applyStyle, lineup, instState, instHd, chug: () => chugState, kitState, ensureSounds, isLoading: () => loading,
   get previewing() { return transport.playing && cur && cur.spec.preview ? cur.spec.preview : null; },
   jamFrom: (f) => { jamSource = typeof f === 'function' ? f : null; }, jamSpec: () => (jamSource ? jamSource() : null), buildSong, loopSong, current: () => cur,
-  playLoop, updateLoop, momentNow, moments: __mods["styles"].moments, momentBar: __mods["arranger"].momentBar, stop, release, releaseLeft: () => Math.max(0, releasing - performance.now()), position, preview,
+  playLoop, updateLoop, momentNow, moments: __mods["styles"].moments, momentBar: __mods["arranger"].momentBar, stop, release, releaseLeft: () => Math.max(0, releasing - performance.now()), position, preview, previewTrack,
+  ensureTracksV2, hydrateTracksV2, tracksV2: () => tracksV2Data, resolveTrack, buildTrackV2Song, formatInvitation,
   get playing() { return transport.playing; },
   get looping() { return !!(transport.playing && cur && transport.song === cur.song); },
-  unlock, note, strum: strumChord, drum, hit, drumAt, noteAt, playPlan, clock, clickVoice, stopNotes, setVolume, primeVoice, bend, damp, lastSlot: () => lastSlotUsed,
+  unlock, note, strum: strumChord, chunk: chunkStroke, drum, hit, drumAt, noteAt, playPlan, clock, clickVoice, stopNotes, setVolume, primeVoice, bend, damp, lastSlot: () => lastSlotUsed,
   drumsHeard, styleBeat, gridFor, fitBeat, regrid, beatOrigin, beatKept, VEL, mountRhythm: null, loadRhythm, kitIcon, KIT_ABOUT, KIT_NAME,
   TEMPLATES: TEMPLATES.map((t) => ({ id: t.id, name: t.name, desc: t.desc, genre: t.genre })),
   get songs() { return prefs.songs; }, get songId() { return prefs.songId; },
-  TEMPLATE_GENRE, newSong, saveSong, deleteSong, useSong, usePlayers, barSeconds, defaultBand, METERS, STYLE_GENRE, RHYTHMS, RHYTHM_GENRES, playSong, romanOf, ensureBandText, useOf, useText, chordOf, sectionTokens, ivTonic, exportMidi, exportWav, renderSong,
+  keepNewSong,
+  TEMPLATE_GENRE, newSong, saveSong, deleteSong, useSong, usePlayers, barSeconds, defaultBand, METERS, STYLE_GENRE, RHYTHMS, RHYTHM_GENRES, playSong, romanOf, ensureBandText, ensureCatalogue, catalogueReady: () => bandCatDone, useOf, useText, chordOf, sectionTokens, ivTonic, exportMidi, exportWav, renderSong,
   get songPlaying() { return transport.playing && cur && cur.mode === 'song' && transport.song === cur.song; },
-  saveBeat(id, beat, lazy) { prefs.beats = { ...prefs.beats, [id]: beat }; clearTimeout(beatSaveT); if (lazy) beatSaveT = setTimeout(savePrefs, 400); else savePrefs(); },
-  deleteBeat(id) { const b = { ...prefs.beats }; delete b[id]; prefs.beats = b; if (prefs.beatId === id) prefs.beatId = null; savePrefs(); },
-  useBeat(id) { prefs.beatId = id; savePrefs(); },
+  saveBeat(id, beat, lazy) { prefs.beats = { ...prefs.beats, [id]: beat }; clearTimeout(beatSaveT); const commit = () => updatePrefs((b) => { b.beats = { ...(b.beats || {}), [id]: beat }; return b; }); if (lazy) beatSaveT = setTimeout(commit, 400); else commit(); },
+  deleteBeat(id) { updatePrefs((base) => { const bt = { ...(base.beats || {}) }; delete bt[id]; base.beats = bt; if (base.beatId === id) base.beatId = null; return base; }); },
+  useBeat(id) { updatePrefs((b) => { b.beatId = id; return b; }); },
   /** Taps and auditions while the band is stopped play the chosen kit, once it has loaded. */
   refreshVoice() { const k = kitId(prefs.players.drums.kit); return Promise.all([...ensureKits({ drums: { on: true, kit: k } }), ...(isMachine(k) ? [ensureSynth().catch(() => {})] : [])]).catch(() => {}).then(() => { if (!transport.playing && voiceReady === true) transport.configure(voiceSong()); }); },
   subscribe(f) { listeners.add(f); return () => listeners.delete(f); },
   library: PROGRESSIONS_LIB, GENRES, RARITY, progById, search: searchProgressions, ivForm, ivNumeral, chordsIn, tonicName, changeNames, rnToken,
   status: () => transport.status,
+  setRig(rigId) { updatePrefs((b) => { b.rig = rigId || null; return b; }); try { window.IntervalAmp?.setRig?.(rigId || null); } catch (e) {} },
+  setSoloist(level) { try { transport.post({ type: 'soloist', level: Math.max(0, Math.min(1, +level || 0)) }); } catch (e) {} },
+  setBleed(amount) { const v = Math.max(0, Math.min(0.25, +amount || 0)); updatePrefs((b) => { b.bleed = v; return b; }); try { transport.post({ type: 'config', bleed: v }); } catch (e) {} },
+  getBleed: () => (prefs && typeof prefs.bleed === 'number' ? prefs.bleed : 0.075),
+  getRigs: () => (window.IntervalAmp && window.IntervalAmp.getRigs ? window.IntervalAmp.getRigs() : null),
+  ensureRigs: () => (window.IntervalAmp && window.IntervalAmp.ensureRigs ? window.IntervalAmp.ensureRigs() : Promise.resolve(null)),
+  tweakRig: (p, v) => (window.IntervalAmp && window.IntervalAmp.tweakRig ? window.IntervalAmp.tweakRig(p, v) : null),
+  resetRig: () => (window.IntervalAmp && window.IntervalAmp.resetRig ? window.IntervalAmp.resetRig() : null),
+  getRigState: () => (window.IntervalAmp && window.IntervalAmp.getRigState ? window.IntervalAmp.getRigState() : null),
+  getRigSchema: () => (window.IntervalAmp && window.IntervalAmp.getRigSchema ? window.IntervalAmp.getRigSchema() : null),
+  saveUserRig: (name) => (window.IntervalAmp && window.IntervalAmp.saveUserRig ? window.IntervalAmp.saveUserRig(name) : null),
+  deleteUserRig: (id) => (window.IntervalAmp && window.IntervalAmp.deleteUserRig ? window.IntervalAmp.deleteUserRig(id) : false),
+  brainTelemetry: () => (window.IntervalBrain ? window.IntervalBrain.lastTelemetry : null),
+  explainBar: (barIdx, segment) => {
+    const B = window.IntervalBrain, p = transport.playing ? transport.position() : null;
+    const t = p?.arr?.brain || B?.lastTelemetry;
+    if (!B?.explainBar || !t) return null;
+    const seg = segment ?? (p?.mark?.bar === barIdx ? p.mark.seg : 0) ?? 0;
+    const index = (t.barSegOffset?.[barIdx] ?? barIdx) + seg;
+    return t.analysis[index]?.bar === barIdx ? B.explainBar(t.analysis, t.expr, index) : null;
+  },
+  setSpice(level) { const v = Math.max(0, Math.min(2, Math.round(Number(level) || 0))); updatePrefs((b) => { b.spice = v; return b; }); },
+  getSpice: () => (prefs && prefs.spice ? prefs.spice : 0),
+  guideTones: () => { const B = window.IntervalBrain, t = B && B.lastTelemetry; return t && t.guides ? t.guides : null; },
+  getArc: () => {
+    if (typeof _conductor !== 'undefined' && _conductor) return _conductor.getState().arc || 'flat';
+    return (prefs && prefs.arc) || 'flat';
+  },
+  setArc(arcName) {
+    const clean = arcName === 'off' ? 'flat' : (['flat', 'live', 'swell', 'verse-chorus', 'breakdown', 'peak-release'].includes(arcName) ? arcName : 'flat');
+    updatePrefs((b) => { b.arc = clean; return b; });
+    const apply = () => {
+      const B = window.IntervalBrain;
+      if (!B || !B.EnergyConductor) return null;
+      if (!window.__ivConductor) window.__ivConductor = new B.EnergyConductor();
+      _conductor = window.__ivConductor;
+      if (clean === 'flat') _conductor.reset();
+      else _conductor.setArc(clean);
+      return _conductor.getState();
+    };
+    const res = apply();
+    if (!res && typeof document !== 'undefined' && clean !== 'flat') {
+      try {
+        const sc = document.createElement('script');
+        sc.src = new URL('music-brain.js?v=@@HASH:music-brain.js@@', document.baseURI).href;
+        sc.onload = () => { apply(); emit(); };
+        document.head.appendChild(sc);
+      } catch (e) {}
+    }
+    return res || { arc: clean, state: 'groove', intensity: 0.55, energyDelta: 0 };
+  },
+  pushIntensity(sample) {
+    const B = window.IntervalBrain;
+    if (!B || !B.EnergyConductor) return null;
+    if (!window.__ivConductor) window.__ivConductor = new B.EnergyConductor();
+    _conductor = window.__ivConductor;
+    return _conductor.observePlayer(sample);
+  },
+  conductorState: () => (typeof _conductor !== 'undefined' && _conductor ? _conductor.getState() : { arc: (prefs && prefs.arc) || 'flat', state: 'groove', intensity: 0.55, energyDelta: 0 }),
+  habitReport: () => (window.__ivLastHabits ? window.__ivLastHabits.diagnose() : null),
+  practiceDrill(drill) {
+    const B = window.IntervalBrain;
+    const d = drill || (B && B.generateRemediationDrill ? B.generateRemediationDrill(window.__ivLastHabits ? window.__ivLastHabits.diagnose() : 'polish') : null);
+    if (!d) return null;
+    if (typeof d.spice === 'number') updatePrefs((b) => { b.spice = d.spice; return b; });
+    try {
+      playLoop({ tonic: d.tonic || 'C', scale: 'major', tempo: d.tempo || 100, bars: d.bars || ['ii', 'V', 'I', 'vi'], title: d.title || 'Remediation Drill', style: d.style || 'jazz', players: lineup(d.style || 'jazz', prefs.players), source: 'drill' });
+    } catch (e) {}
+    return d;
+  },
   mods: { theory: __mods.theory, songs: __mods.songs, styles: __mods.styles, arranger: __mods.arranger },
 };
 

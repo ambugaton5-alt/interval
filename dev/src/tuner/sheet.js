@@ -1,8 +1,8 @@
   // ===================================================================== Part 2: the sheet (browser only)
   const STORE = 'interval.tuner.v1';
-  const load = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; } };
+  const load = () => { try { return JSON.parse(IntervalStore.get(STORE) || '{}') || {}; } catch (e) { return {}; } };
   const prefs = Object.assign({ mode: 'listen', a4: 440, target: 'strings', deviceId: '', deviceLabel: '', channel: 'auto' }, load());
-  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(prefs)); } catch (e) {} };
+  const save = () => { try { IntervalStore.set(STORE, JSON.stringify(prefs)); } catch (e) {} };
   const H = () => window.IVHost || {};
   const app = () => window.interval || {};
   const haptic = (k, v) => { try { window.IntervalFeel && window.IntervalFeel.haptic && window.IntervalFeel.haptic(k, v); } catch (e) {} };
@@ -99,9 +99,10 @@
   }
   async function start(deviceId) {
     if (S.mic === 'starting') return;
+    const my = (S.gen = (S.gen || 0) + 1);
     // in a lesson the figures and the band share the page: the microphone would hear them and call them in tune
     if (S.inline) try { app().audio && app().audio.stopAll && app().audio.stopAll(); } catch (e) {}
-    stopAudio();
+    stopAudio(true);
     const md = navigator.mediaDevices;
     if (!md || !md.getUserMedia) return setMic('unsupported');
     try { if (document.featurePolicy && document.featurePolicy.allowsFeature && !document.featurePolicy.allowsFeature('microphone')) return setMic('blocked'); } catch (e) {}
@@ -111,18 +112,21 @@
     try {
       stream = await md.getUserMedia(constraints(want));
     } catch (e) {
+      if (my !== S.gen || !S.open) return;
       if (want && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError')) { // the saved interface is unplugged
         S.note = `${prefs.deviceLabel || 'The saved input'} isn't connected, so Interval is using the default input.`;
+        S.mic = 'off';
         return start('');
       }
       const inFrame = (() => { try { return window.self !== window.top; } catch (x) { return true; } })();
       return setMic(e.name === 'NotAllowedError' || e.name === 'SecurityError' ? (inFrame ? 'blocked' : 'denied') : e.name === 'NotFoundError' ? 'nomic' : e.name === 'NotReadableError' ? 'busy' : 'error');
     }
-    if (!S.open) { stream.getTracks().forEach((t) => t.stop()); return setMic('off'); }
+    if (my !== S.gen || !S.open) { stream.getTracks().forEach((t) => t.stop()); return; }
     const B = bandContext();
     if (!B) { stream.getTracks().forEach((t) => t.stop()); return setMic('unsupported'); }
     const { ctx } = B;
     try { if (ctx.state !== 'running') await ctx.resume(); } catch (e) {}
+    if (my !== S.gen || !S.open) { stream.getTracks().forEach((t) => t.stop()); if (B.own) try { ctx.close(); } catch (e) {} return; }
     const track = stream.getAudioTracks()[0];
     const set = (track && track.getSettings && track.getSettings()) || {};
     const src = ctx.createMediaStreamSource(stream);
@@ -139,6 +143,7 @@
     setMic('live');
     // labels are only visible once access is granted: name the input, and prefer an audio interface the first time
     const devs = await listDevices();
+    if (my !== S.gen || !S.open || !S.audio) return;
     const cur = devs.find((d) => d.deviceId === S.audio.deviceId) || devs.find((d) => d.deviceId === 'default') || devs[0];
     if (!prefs.deviceId) {
       const iface = devs.find((d) => looksLikeInterface(d.label));
@@ -185,7 +190,8 @@
     S.reader.reset();
     renderInput();
   }
-  function stopAudio() {
+  function stopAudio(keepGen) {
+    if (!keepGen) S.gen = (S.gen || 0) + 1;
     const A = S.audio;
     S.audio = null;
     if (!A) return;
@@ -541,7 +547,13 @@
         const r = S.reader.push(a, t, { strings: S.strings, mode: prefs.target, lock: S.lock, a4: prefs.a4 });
         S.reading = r;
         // no haptic here: the hands are on the guitar, and haptics answer the finger (haptics v2)
-        if (r && r.landed && r.string != null && prefs.target === 'strings' && !S.tuned.has(r.string)) { S.tuned.add(r.string); renderStrings(); }
+        if (r && r.landed && r.string != null && prefs.target === 'strings' && !S.tuned.has(r.string)) {
+          S.tuned.add(r.string);
+          renderStrings();
+          const allTuned = S.lock != null ? S.tuned.has(S.lock) : (S.strings.length > 0 && S.tuned.size >= S.strings.length);
+          const fork = document.querySelector('[data-k="tuner"]');
+          if (fork) { if (allTuned) fork.setAttribute('data-tuned', '1'); else fork.removeAttribute('data-tuned'); }
+        }
         if (r && r.live && S.note && t - (S._noteAt || (S._noteAt = t)) > 6000) { S.note = ''; renderInput(); }
         render();
       }

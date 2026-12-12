@@ -1,65 +1,85 @@
-
+@layer theme.chrome {
 /* =====================================================================
    Set 4 · spotlight windows, one marker size, sounding on the marker
    ===================================================================== */
 /* 1 · spotlight: nothing lies over the notes; the light layer shades the page outside the window */
-.iv .udf-board.ivl-lit rect.udf-region:not(#x) {
-  fill-opacity: 0 !important; filter: none !important;
-  stroke: rgba(66, 48, 26, .58) !important; stroke-width: 1px !important; stroke-dasharray: none !important;
+.iv .udf-board.ivl-lit rect.udf-region {
+  fill-opacity: 0; filter: none;
+  stroke: rgba(66, 48, 26, .58); stroke-width: 1px; stroke-dasharray: none;
 }
-.iv[data-theme=dark] .udf-board.ivl-lit rect.udf-region:not(#x) { stroke: rgba(255, 236, 205, .46) !important; }
-.iv .udf-board.ivl-lit rect.udf-region:is(.t-a, .t-win-a):not(#x) { stroke: var(--iv-a-edge, var(--udf-a)) !important; stroke-width: 1.6px !important; }
-.iv .udf-board.ivl-lit rect.udf-region:is(.t-b, .t-win-b):not(#x) { stroke: var(--udf-b) !important; stroke-width: 1.6px !important; }
-.iv[data-theme=dark] .udf-board.ivl-lit rect.udf-region:is(.t-a, .t-win-a):not(#x) { stroke: var(--udf-a) !important; }
+.iv[data-theme=dark] .udf-board.ivl-lit rect.udf-region { stroke: rgba(255, 236, 205, .46); }
+.iv .udf-board.ivl-lit rect.udf-region:is(.t-a, .t-win-a) { stroke: var(--iv-a-edge, var(--udf-a)); stroke-width: 1.6px; }
+.iv .udf-board.ivl-lit rect.udf-region:is(.t-b, .t-win-b) { stroke: var(--udf-b); stroke-width: 1.6px; }
+.iv[data-theme=dark] .udf-board.ivl-lit rect.udf-region:is(.t-a, .t-win-a) { stroke: var(--udf-a); }
 
 /* 3 · one size: quiet notes are full-size cards that recede by fill, not by shrinking */
-.iv .iv-jam-neck .udf-n:is(.k-ghost, .is-dim) > :is(.udf-n-shape, .udf-n-split):not(#x) { transform: none; }
-.iv :is(.udf, .iv-jam-neck) .udf-n:is(.k-ghost, .is-dim) .udf-n-label:not(#x) { --fw-ls: 1.1; font-weight: 600; }
-.iv :is(.udf, .iv-jam-neck) .udf-n:is(.k-ghost, .is-dim) .udf-n-label:is([data-fw-n="2"], [data-fw-n="3"]):not(#x) { --fw-ls: 1.04; }
+.iv .iv-jam-neck .udf-n:is(.k-ghost, .is-dim) > :is(.udf-n-shape, .udf-n-split) { transform: none; }
+.iv :is(.udf, .iv-jam-neck) .udf-n:is(.k-ghost, .is-dim) .udf-n-label { --fw-ls: 1.1; font-weight: 600; }
+.iv :is(.udf, .iv-jam-neck) .udf-n:is(.k-ghost, .is-dim) .udf-n-label:is([data-fw-n="2"], [data-fw-n="3"]) { --fw-ls: 1.04; }
 .iv .iv-jam-neck .udf-n:is(.k-ghost, .is-dim) .udf-n-shape { stroke-width: 1.1; stroke-opacity: .72; }
 /* a ghost with no letter (the rest of the scale, outside a position) is an empty socket: same size, no card */
-.iv .udf-board .udf-n.k-ghost[data-label=""]:not(.is-sounding):not(.is-mini) > .udf-n-shape:not(#x) {
-  fill: transparent !important; stroke: var(--udf-ink3) !important; stroke-opacity: .5 !important; stroke-width: 1px !important; stroke-dasharray: none !important; filter: none !important;
+.iv .udf-board .udf-n.k-ghost[data-label=""]:not(.is-sounding):not(.is-mini) > .udf-n-shape {
+  fill: transparent; stroke: var(--udf-ink3); stroke-opacity: .5; stroke-width: 1px; stroke-dasharray: none; filter: none;
 }
-.iv .udf-board .udf-n.k-ghost.s-sq[data-label=""]:not(.is-sounding):not(.is-mini) > .udf-n-shape:not(#x) { stroke: var(--udf-tonic) !important; stroke-opacity: .6 !important; }
-.iv[data-theme=dark] .udf-board .udf-n.k-ghost[data-label=""]:not(.is-sounding):not(.is-mini) > .udf-n-shape:not(#x) { stroke-opacity: .55 !important; }
+.iv .udf-board .udf-n.k-ghost.s-sq[data-label=""]:not(.is-sounding):not(.is-mini) > .udf-n-shape { stroke: var(--udf-tonic); stroke-opacity: .6; }
+.iv[data-theme=dark] .udf-board .udf-n.k-ghost[data-label=""]:not(.is-sounding):not(.is-mini) > .udf-n-shape { stroke-opacity: .55; }
 
 /* 2 · sounding: an amber halo closes in, quiet faces fill amber, the marker swells and settles */
-.iv .udf-board .udf-n.is-sounding > .udf-n-pulse:not(#x) {
+.iv .udf-board .udf-n.is-sounding > .udf-n-pulse {
   display: inline; opacity: 1; fill: none; stroke: var(--fw-live, #D9922E); stroke-width: 2.6;
   transform-origin: 0 0; animation: fw-halo .42s cubic-bezier(.2, .7, .2, 1) both;
 }
-.iv .udf-board .udf-n.is-sounding .udf-n-ring circle:not(#x) { stroke: var(--fw-live, #D9922E); }
+.iv .udf-board .udf-n.is-sounding .udf-n-ring > * { stroke: var(--fw-live, #D9922E); }
 /* stencil light v1: with the lit layer on, a sounding quiet card keeps its own paper and the lamp does the rest (light
    through it, or through its cuts); the amber repaint is the no-WebGL stand-in, and an empty outline ghost keeps it */
-.iv .udf-board:not(.ivl-lit) .udf-n.is-sounding:is(.k-ghost, .is-dim, .k-chromatic, .k-target) > .udf-n-shape:not(#x),
-.iv .udf-board.ivl-lit .udf-n.is-sounding.k-ghost[data-label=""] > .udf-n-shape:not(#x) {
-  fill: color-mix(in srgb, var(--fw-live, #D9922E) 46%, #FFF7E8) !important; stroke: var(--fw-live, #D9922E) !important; stroke-opacity: 1 !important; stroke-dasharray: none !important;
+.iv .udf-board:not(.ivl-lit) .udf-n.is-sounding:is(.k-ghost, .is-dim, .k-chromatic, .k-target) > .udf-n-shape,
+.iv .udf-board.ivl-lit .udf-n.is-sounding.k-ghost[data-label=""] > .udf-n-shape {
+  fill: color-mix(in srgb, var(--fw-live, #D9922E) 46%, #FFF7E8); stroke: var(--fw-live, #D9922E); stroke-opacity: 1; stroke-dasharray: none;
 }
-.iv[data-theme=dark] .udf-board:not(.ivl-lit) .udf-n.is-sounding:is(.k-ghost, .is-dim, .k-chromatic, .k-target) > .udf-n-shape:not(#x),
-.iv[data-theme=dark] .udf-board.ivl-lit .udf-n.is-sounding.k-ghost[data-label=""] > .udf-n-shape:not(#x) { fill: var(--fw-live, #E3A24A) !important; }
-.iv .udf-board:not(.ivl-lit) .udf-n.is-sounding:is(.k-ghost, .is-dim, .k-chromatic, .k-target) > .udf-n-label:not(#x) { fill: #2B1B08 !important; }
-.iv .udf-board.ivl-lit .udf-n.is-sounding > :is(.udf-n-shape, .udf-n-split):not(#x) { transform: none; }
-.iv .udf-board.ivl-lit .udf-n.is-sounding > .udf-n-label:not(#x) { transform: scale(var(--fw-ls, 1.1)); }
-.iv .udf-board .udf-n.is-sounding > :is(.udf-n-shape, .udf-n-split, .udf-n-label, .udf-n-ring) { scale: calc(1.08 * var(--fw-pk, 1)); }
+.iv[data-theme=dark] .udf-board:not(.ivl-lit) .udf-n.is-sounding:is(.k-ghost, .is-dim, .k-chromatic, .k-target) > .udf-n-shape,
+.iv[data-theme=dark] .udf-board.ivl-lit .udf-n.is-sounding.k-ghost[data-label=""] > .udf-n-shape { fill: var(--fw-live, #E3A24A); }
+.iv .udf-board:not(.ivl-lit) .udf-n.is-sounding:is(.k-ghost, .is-dim, .k-chromatic, .k-target) > .udf-n-label { fill: #2B1B08; }
+.iv .udf-board.ivl-lit .udf-n.is-sounding > :is(.udf-n-shape, .udf-n-split) { transform: none; }
+.iv .udf-board.ivl-lit .udf-n.is-sounding > .udf-n-label { transform: scale(var(--fw-ls, 1.1)); }
+.iv .udf-board.ivl-lit .udf-n.has-sub.is-sounding > .udf-n-label { transform: none; }
+.iv .udf-board .udf-n.is-sounding > :is(.udf-n-shape, .udf-n-split, .udf-n-label, .udf-n-sub, .udf-n-ring) { scale: calc(1.08 * var(--fw-pk, 1)); }
 @media (prefers-reduced-motion: no-preference) {
-  .iv .udf-board .udf-n.is-sounding > :is(.udf-n-shape, .udf-n-split, .udf-n-label, .udf-n-ring) { animation: fw-swell .34s cubic-bezier(.2, .7, .2, 1); }
+  .iv .udf-board .udf-n.is-sounding > :is(.udf-n-shape, .udf-n-split, .udf-n-label, .udf-n-sub, .udf-n-ring) { animation: fw-swell .34s cubic-bezier(.2, .7, .2, 1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .iv .udf-board .udf-n.is-sounding > .udf-n-pulse:not(#x) { animation: none; }
+  .iv .udf-board .udf-n.is-sounding > .udf-n-pulse { animation: none; }
 }
-/* press v1: the card under a finger dips the moment it is touched, before its note sounds (the light still waits for
-   the sound); a card carried by a slide rides a little higher; letting go springs it back. gesture.js sets data-press
-   (down · carry · up), which the lit layer does not watch, so a press costs no re-measure. The lit layer sinks the
-   card's shadow to match. Sounding wins over a dip: the note's swell takes over the moment it is heard. */
+/* press v2 (Folio v2): unified tactile spring feel — hover anticipation lift on fine pointers, crisp 28ms dip on press,
+   140ms armed-hold ring signaling slide/bend readiness, carried lift, and critically-damped spring release. */
 @media (prefers-reduced-motion: no-preference) {
-  .iv .udf-board .udf-n[data-press="down"]:not(.is-sounding) > :is(.udf-n-shape, .udf-n-split, .udf-n-label, .udf-n-ring) { scale: .955; }
-  .iv .udf-board .udf-n[data-press="carry"]:not(.is-sounding) > :is(.udf-n-shape, .udf-n-split, .udf-n-label, .udf-n-ring),
-  .iv .udf-board .fw-visit[data-press="carry"] > .fw-visit-in { scale: 1.05; }
-  .iv .udf-board .udf-n[data-press="carry"] { --fw-pk: 1.05; } /* a carried card that sounds swells from its carried height */
-  .iv .udf-board .udf-n[data-press="up"] > :is(.udf-n-shape, .udf-n-split, .udf-n-label, .udf-n-ring),
-  .iv .udf-board .fw-visit[data-press="up"] > .fw-visit-in { transition: scale .2s cubic-bezier(.3, 1.4, .5, 1); }
+  .iv .udf-board .udf-n > :is(.udf-n-shape, .udf-n-split, .udf-n-label, .udf-n-sub, .udf-n-ring) {
+    transition: scale .18s cubic-bezier(.22, 1, .36, 1);
+  }
+  .iv .udf-board .udf-n[data-press="down"]:not(.is-sounding) > :is(.udf-n-shape, .udf-n-split, .udf-n-label, .udf-n-sub, .udf-n-ring) {
+    scale: .948; transition: scale .035s cubic-bezier(.2, 0, .2, 1);
+  }
+  .iv .udf-board .udf-n[data-press="armed"] > :is(.udf-n-shape, .udf-n-split, .udf-n-label, .udf-n-sub, .udf-n-ring) {
+    scale: 1.035; transition: scale .09s cubic-bezier(.2, .9, .3, 1.15);
+  }
+  .iv .udf-board .udf-n[data-press="carry"]:not(.is-sounding) > :is(.udf-n-shape, .udf-n-split, .udf-n-label, .udf-n-sub, .udf-n-ring),
+  .iv .udf-board .fw-visit[data-press="carry"] > .fw-visit-in { scale: 1.055; }
+  .iv .udf-board .udf-n[data-press="carry"] { --fw-pk: 1.055; } /* a carried card that sounds swells from its carried height */
+  .iv .udf-board .udf-n[data-press="up"] > :is(.udf-n-shape, .udf-n-split, .udf-n-label, .udf-n-sub, .udf-n-ring),
+  .iv .udf-board .fw-visit[data-press="up"] > .fw-visit-in { transition: scale .22s cubic-bezier(.28, 1.32, .48, 1); }
 }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .iv .udf-board .udf-n.is-hover:not([data-press]):not(.is-sounding):not(.is-small) > :is(.udf-n-shape, .udf-n-split, .udf-n-label, .udf-n-sub, .udf-n-ring) {
+    scale: 1.028; transition: scale .12s cubic-bezier(.22, 1, .36, 1);
+  }
+}
+/* 140ms armed-hold dashed ring (visible on SVG + mirrored by lit cards) */
+.iv .udf-board .udf-n[data-press="armed"] > .udf-n-pulse {
+  display: inline; opacity: .92; fill: none;
+  stroke: var(--udf-tonic, #C83E22); stroke-width: 1.9; stroke-dasharray: 3.5 3.5;
+  animation: fw-arm-pulse .22s cubic-bezier(.2, .9, .3, 1) both;
+}
+.iv[data-theme=dark] .udf-board .udf-n[data-press="armed"] > .udf-n-pulse { stroke: #FFD48A; }
+@keyframes fw-arm-pulse { from { opacity: 0; scale: .88; } to { opacity: .92; scale: 1.08; } }
 /* morph v1: a card arriving in a morph pops in a beat after the others start moving, a little quicker than a card
    arriving on its own; the faces a morph leaves behind (old faces dissolving, cards leaving) never take a finger */
 .iv .udf-board .udf-n.udf-enter.m-in > * { animation-delay: 50ms; animation-duration: .26s; }
@@ -68,4 +88,5 @@
 @keyframes fw-swell { 0% { scale: var(--fw-pk, 1); } 32% { scale: calc(1.17 * var(--fw-pk, 1)); } 100% { scale: calc(1.08 * var(--fw-pk, 1)); } }
 /* marker glass v1.1: on a lit board the sounding card glows from inside, so the closing amber halo is one
    signal too many; it stays wherever there is no light layer */
-.iv .udf-board.ivl-lit .udf-n.is-sounding > .udf-n-pulse:not(#x) { display: none; animation: none; }
+.iv .udf-board.ivl-lit .udf-n.is-sounding > .udf-n-pulse { display: none; animation: none; }
+}

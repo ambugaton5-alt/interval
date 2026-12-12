@@ -1,37 +1,123 @@
-/* Practice (practice-home v2, 30 Nov 2026; practice v3, 1 Dec 2026, canon dev/design/NAVIGATION.md, Practice).
-   The home: Today, five sections of exercises (the shell draws them), then the guided paths (lenses.js fills them).
-   The old menu's sections (With your guitar, Connected practice, Quick checks) went with v3; their rules with them. */
+@layer theme.chrome {
+/* Practice v4 (10 Dec 2026): 1-screen 6 Theory/Skill Area Hub Grid, Guided Courses, Today bar, and tool ladders. */
 
 .iv .iv-practice > .iv-pr-sec { margin: 0 0 var(--iv-6); }
 .iv .iv-practice > .iv-pr-sec:last-child { margin-bottom: var(--iv-4); }
 .iv .iv-pr-sec-head { padding-bottom: 10px; border-bottom: 1px solid var(--iv-ink); }
 .iv .iv-pr-sec-head .iv-h { margin: 0; font-size: var(--iv-t-h2); }
 .iv .iv-pr-sec-head .iv-note { margin: 6px 0 0; max-width: 64ch; }
-
-.iv .iv-pr-paths .iv-ln-programs { list-style: none; margin: 0; padding: 0; }
-/* the last row of a list needs no rule under it: the next section's head draws one */
-.iv .iv-pr-paths .iv-ln-programs > li:last-child .iv-pr-drill { border-bottom: 0; }
-
-/* Guided paths: the body lenses.js returns, and the place it holds until then */
-.iv .iv-ln-practice-body { display: grid; gap: 14px; margin-top: 0; }
-/* audit set 5: the paths are rows like every other list here, so the place they hold is row-shaped too */
-.iv .iv-pr-skel { display: grid; margin: 0; padding: 0; list-style: none; }
-.iv .iv-pr-skel li { display: grid; align-content: start; gap: 9px; min-height: 96px; padding: 16px 0 16px 44px; border-bottom: 1px solid var(--iv-rule); }
-.iv .iv-pr-skel i { display: block; height: 9px; border-radius: 2px; background: var(--iv-rule); opacity: .55; }
-.iv .iv-pr-skel i:first-child { width: 46%; height: 12px; opacity: .8; }
-.iv .iv-pr-skel i:nth-child(2) { width: 88%; }
-.iv .iv-pr-skel i:nth-child(3) { width: 64%; }
-.iv .iv-pr-paths .iv-pr-wait { margin: 14px 0 0; }
-/* an exercise or path asked for before its script arrived */
 .iv .iv-practice > .iv-pr-wait { margin: 20px 0 12px; }
 .iv .iv-pr-wait-k { gap: 8px; flex-wrap: wrap; }
-
-/* wide screens: the paths in three columns. Below 1000 px three columns are too narrow for the words. */
 .iv .iv-pr-drill-t > span { max-width: 62ch; }
-@media (min-width: 1000px) {
-  .iv .iv-pr-paths .iv-ln-programs, .iv .iv-pr-skel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--iv-6); }
-  .iv .iv-pr-paths .iv-ln-programs > li .iv-pr-drill { height: 100%; border-bottom: 0; }
+
+/* ---------------------------------------------------------------- Practice v5: Frictionless Hero + Quick Drills + Guided Courses */
+.iv .iv-pr5-hero {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 0 0 var(--iv-5);
 }
+@media (min-width: 900px) {
+  .iv .iv-pr5-hero { grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr); gap: 16px; align-items: stretch; }
+}
+.iv .iv-pr5-today, .iv .iv-pr5-spot {
+  display: flex; flex-direction: column; gap: 12px; padding: 18px 20px;
+  border-radius: 16px; border: 1px solid var(--c-rule, var(--iv-rule));
+  background: var(--c-raised, var(--iv-surface)); color: var(--iv-ink);
+  box-shadow: 0 2px 0 var(--iv-rule);
+}
+.iv .iv-pr5-today-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.iv .iv-pr5-today-head .iv-h, .iv .iv-pr5-spot .iv-h { margin: 2px 0 0; font-size: var(--iv-t-h2); line-height: 1.18; }
+.iv .iv-pr5-rounds { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.iv .iv-pr5-round {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr) 16px; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: 10px; border: 1px solid var(--iv-rule);
+  background: var(--iv-paper); color: var(--iv-ink); text-decoration: none;
+  transition: border-color .14s, background-color .14s, transform .12s;
+}
+.iv .iv-pr5-round:hover { border-color: var(--iv-ink-3); transform: translateY(-1px); }
+.iv .iv-pr5-round > .iv-ico { width: 15px; height: 15px; color: var(--iv-ink-3); }
+.iv .iv-pr5-rounds li.is-next .iv-pr5-round { border-color: var(--iv-accent); background: color-mix(in srgb, var(--iv-accent) 6%, var(--iv-paper)); }
+.iv .iv-pr5-rounds li.is-done .iv-pr5-round { opacity: .68; }
+.iv .iv-pr5-rnum {
+  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  font: 700 12px/1 var(--fw-mono); background: var(--iv-surface); border: 1px solid var(--iv-line); color: var(--iv-ink-2);
+}
+.iv .iv-pr5-rounds li.is-next .iv-pr5-rnum { background: var(--iv-accent); border-color: var(--iv-accent); color: #fff; }
+.iv .iv-pr5-rounds li.is-done .iv-pr5-rnum { background: var(--iv-ink); border-color: var(--iv-ink); color: var(--iv-paper); }
+.iv .iv-pr5-rt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
+.iv .iv-pr5-rt strong { font-size: var(--iv-t-m); font-weight: 650; }
+.iv .iv-pr5-rt small { font-size: var(--iv-t-xs); color: var(--iv-ink-3); }
+.iv .iv-pr5-spot .iv-note { margin: 0; font-size: var(--iv-t-s); color: var(--iv-ink-2); line-height: 1.45; }
+.iv .iv-pr5-spot-prog { display: grid; gap: 6px; margin-top: auto; }
+.iv .iv-pr5-spot-prog small { font-family: var(--fw-mono); font-size: var(--iv-t-xs); color: var(--iv-ink-3); }
+.iv .iv-pr5-spot-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.iv .iv-pr5-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 14px; }
+.iv .iv-pr5-bar > .iv-x3-find { flex: 1 1 280px; max-width: 460px; margin: 0; }
+.iv .iv-pr5-panel[hidden] { display: none; }
+.iv .iv-pr5-cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.iv .iv-pr5-cats[hidden] { display: none; }
+.iv .iv-pr5-cat {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 13px;
+  border-radius: 999px; border: 1px solid var(--iv-line); background: var(--iv-surface);
+  color: var(--iv-ink-2); font: 600 var(--iv-t-s)/1 var(--iv-sans); cursor: pointer;
+  transition: background-color .14s, color .14s, border-color .14s;
+}
+.iv .iv-pr5-cat:hover { border-color: var(--iv-ink-3); color: var(--iv-ink); }
+.iv .iv-pr5-cat.is-on { background: var(--iv-ink); border-color: var(--iv-ink); color: var(--iv-paper); }
+.iv .iv-pr5-cat .iv-ico { width: 15px; height: 15px; }
+.iv .iv-pr5-cat small { opacity: .72; font-family: var(--fw-mono); font-size: var(--iv-t-xs); }
+.iv .iv-pr5-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0 0 var(--iv-6); }
+@media (min-width: 640px) { .iv .iv-pr5-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .iv .iv-pr5-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } }
+.iv .iv-pr5-drill {
+  display: flex; flex-direction: column; gap: 8px; padding: 15px 16px;
+  border-radius: 14px; border: 1px solid var(--c-rule, var(--iv-rule));
+  background: var(--c-raised, var(--iv-surface)); color: var(--iv-ink);
+  text-decoration: none; box-shadow: 0 1px 0 var(--iv-rule);
+  transition: border-color .14s, transform .12s, box-shadow .14s;
+}
+.iv .iv-pr5-drill[hidden] { display: none; }
+.iv .iv-pr5-drill:hover { border-color: var(--iv-ink-3); transform: translateY(-2px); box-shadow: 0 4px 12px rgb(0 0 0 / .06); }
+.iv .iv-pr5-drill-top { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.iv .iv-pr5-ico {
+  width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--iv-paper); border: 1px solid var(--iv-rule); color: var(--iv-ink);
+}
+.iv .iv-pr5-ico .iv-ico { width: 20px; height: 20px; }
+.iv .iv-pr5-drill-h { display: grid; gap: 1px; min-width: 0; }
+.iv .iv-pr5-drill-h strong { font-size: var(--iv-t-m); font-weight: 650; line-height: 1.2; color: var(--iv-ink); }
+.iv .iv-pr5-secbadge { font-size: var(--iv-t-xs); color: var(--iv-ink-3); }
+.iv .iv-pr5-stat {
+  font-family: var(--fw-mono); font-size: var(--iv-t-xs); font-weight: 600;
+  padding: 3px 8px; border-radius: 999px; background: var(--iv-paper);
+  border: 1px solid var(--iv-rule); color: var(--iv-ink-2); white-space: nowrap;
+}
+.iv .iv-pr5-purpose { margin: 0; font-size: var(--iv-t-s); color: var(--iv-ink-2); line-height: 1.42; }
+.iv .iv-pr5-go {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: auto; padding-top: 8px; border-top: 1px solid var(--iv-rule);
+  font-size: var(--iv-t-xs); font-weight: 600; color: var(--iv-ink-3);
+}
+.iv .iv-pr5-drill:hover .iv-pr5-go { color: var(--iv-ink); }
+.iv .iv-pr5-go .iv-ico { width: 15px; height: 15px; }
+.iv .iv-pr5-courses { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 0 0 var(--iv-6); }
+@media (min-width: 900px) { .iv .iv-pr5-courses { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+.iv .iv-pr5-course {
+  display: flex; flex-direction: column; gap: 10px; padding: 18px 20px;
+  border-radius: 14px; border: 1px solid var(--c-rule, var(--iv-rule));
+  background: var(--c-raised, var(--iv-surface)); color: var(--iv-ink);
+  box-shadow: 0 1px 0 var(--iv-rule);
+}
+.iv .iv-pr5-course-top { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: start; gap: 12px; }
+.iv .iv-pr5-course-h { display: grid; gap: 2px; min-width: 0; }
+.iv .iv-pr5-course-h .iv-h { margin: 0; font-size: var(--iv-t-h3); line-height: 1.22; }
+.iv .iv-pr5-course .iv-note { margin: 0; font-size: var(--iv-t-s); color: var(--iv-ink-2); line-height: 1.45; }
+.iv .iv-pr5-course-inc { margin: 0; font-size: var(--iv-t-xs); color: var(--iv-ink-3); line-height: 1.4; }
+.iv .iv-pr5-course-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+
+/* ---------------------------------------------------------------- Practice v4 pips & shared styles */
+.iv .iv-x4-pips { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; height: 5px; }
+.iv .iv-x4-pips i { display: block; border-radius: 3px; background: var(--iv-rule); }
+.iv .iv-x4-pips i.is-done { background: var(--iv-ink); }
+.iv .iv-x4-pips i.is-now { background: var(--iv-accent); }
 
 /* ---------------------------------------------------------------- practice v3 */
 /* ---------------------------------------------------------------- home: Today */
@@ -53,7 +139,7 @@
 .iv .iv-x3-today-q li::before { content: counter(x3); min-width: 1.2em; font-family: var(--fw-mono); font-size: var(--iv-t-xs); color: var(--iv-ink-3); }
 .iv .iv-x3-today-q li.is-done { color: var(--iv-ink-3); }
 .iv .iv-x3-today-q li.is-done::before { content: '✓'; color: var(--iv-ink); }
-@media (max-width: 560px) {
+@media (max-width: 640px) {
   .iv .iv-x3-todaycard { grid-template-columns: 1fr; }
   .iv .iv-x3-todaycard > .iv-btn { width: 100%; }
 }
@@ -71,9 +157,34 @@
 }
 
 /* ---------------------------------------------------------------- an exercise */
-.iv .iv-practice.iv-x3 > .iv-x3-head { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 6px 16px; }
+.iv .iv-practice.iv-x3 > .iv-x3-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 16px; }
 .iv .iv-x3-head > .iv-btn { grid-column: 1 / -1; justify-self: start; margin-left: -10px; }
+.iv .iv-x3-head > .iv-x3-title { grid-column: 1; min-width: 0; }
+.iv .iv-x3-head > .iv-st-pinbtn { grid-column: 2; justify-self: end; align-self: center; }
 .iv .iv-x3-title .iv-h { margin: 2px 0 0; font-size: var(--iv-t-h1); }
+
+/* PC desktop workstation header (1080px+): compact single-row title bar + crisp level ladder so the full instrument stage fits above the fold even on 720px-tall DPI-scaled ultrawide monitors */
+@media (min-width: 1100px) {
+  .iv .iv-practice.iv-x3 { padding-top: 10px; }
+  .iv .iv-practice.iv-x3 > .iv-x3-head {
+    display: flex; flex-wrap: nowrap; align-items: center; gap: 12px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--iv-rule);
+  }
+  .iv .iv-x3-head > .iv-btn { grid-column: auto; margin-left: -6px; min-height: 36px; flex: none; }
+  .iv .iv-x3-head > .iv-x3-title {
+    display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px;
+    padding-left: 12px; border-left: 1px solid var(--iv-rule); flex: 1 1 auto; min-width: 0;
+  }
+  .iv .iv-x3-title .iv-h { order: 1; margin: 0; font-size: var(--iv-t-h2); line-height: 1.15; }
+  .iv .iv-x3-title .iv-kicker { order: 2; margin: 0; color: var(--iv-ink-3); }
+  .iv .iv-x3-head > .iv-st-pinbtn { margin-left: auto; min-height: 34px; }
+  .iv .iv-x3-levels { margin: 8px -2px 0; padding: 2px 2px 4px; gap: 6px; }
+  .iv .iv-x3-lv.iv-chip { min-height: 36px; padding: 0 12px 0 5px; font-size: var(--iv-t-s); }
+  .iv .iv-x3-lv b { width: 24px; height: 24px; font-size: var(--iv-t-xs); }
+  .iv .iv-x3-line { margin: 4px 0 0; gap: 6px 14px; }
+  .iv .iv-x3-d { font-size: var(--iv-t-s); line-height: 1.38; }
+  .iv .iv-x3-stage { margin: 10px 0 0; }
+}
 
 /* the ladder: every level open, the one you're on in ink, the ones you've passed ticked */
 .iv .iv-x3-levels {
@@ -100,8 +211,12 @@
 .iv .iv-x3-listen { color: var(--iv-ink-3); font-size: var(--iv-t-s); }
 .iv .iv-x3-listen.is-note { flex: 1 1 100%; margin: 0; max-width: 62ch; }
 
-/* Today, while you're in it: where you are in the three */
-.iv .iv-x3-todaybar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0 0; padding: 10px 0; border-top: 1px solid var(--iv-rule); border-bottom: 1px solid var(--iv-rule); }
+/* Today, while you're in it: where you are in the three (also compact 1-line bar on Practice Home) */
+.iv .iv-x3-todaybar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; margin: 14px 0 0; padding: 10px 0; border-top: 1px solid var(--iv-rule); border-bottom: 1px solid var(--iv-rule); }
+.iv section.iv-x3-todaybar { margin: 0 0 var(--iv-4); padding: 12px 16px; border: 1px solid var(--c-rule, var(--iv-rule)); border-radius: 12px; background: var(--c-raised, var(--iv-surface)); }
+.iv section.iv-x3-todaybar.is-done { background: transparent; border-color: var(--iv-rule); }
+.iv .iv-x3-todaybar-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; color: var(--iv-ink-2); font-size: var(--iv-t-m); }
+.iv .iv-x3-todaybar-t strong { color: var(--iv-ink); font-weight: 650; }
 .iv .iv-x3-todaybar[hidden] { display: none; }
 .iv .iv-x3-todaybar ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; flex: 1 1 auto; font-size: var(--iv-t-s); color: var(--iv-ink-3); }
 .iv .iv-x3-todaybar li.is-now { color: var(--iv-ink); font-weight: 600; }
@@ -138,18 +253,30 @@
 .iv .iv-x3-stage :is(.iv-pr-notes, .iv-pr-choices).is-answered > :not(.is-right):not(.is-wrong) { opacity: .42; }
 .iv .iv-x3-stage :is(.iv-pr-notes, .iv-pr-choices) > .is-wrong { text-decoration: line-through 2px var(--c-root); }
 
-/* ---------------------------------------------------------------- practice next v1 (6 Dec 2026) */
 /* the home's find field: an exercise by its name, a teacher's word, or the problem in your hands */
-.iv .iv-x3-find { position: relative; display: flex; align-items: center; max-width: 720px; margin: 0 0 var(--iv-5); }
-.iv .iv-x3-find > :first-child { position: absolute; left: 14px; z-index: 1; display: flex; width: 18px; height: 18px; color: var(--iv-ink-3); pointer-events: none; }
+.iv .iv-x3-find { position: relative; display: flex; align-items: center; max-width: 720px; margin: 0 0 var(--iv-4); }
+.iv .iv-x3-find > :first-child { position: absolute; left: 14px; z-index: var(--z-base); display: flex; width: 18px; height: 18px; color: var(--iv-ink-3); pointer-events: none; }
 .iv .iv-x3-find > :first-child svg { width: 100%; height: 100%; }
-.iv .iv-x3-find input { width: 100%; min-height: 46px; padding: 0 14px 0 42px; text-align: left; border: 1px solid var(--iv-line); border-radius: 12px; background: var(--iv-surface); color: var(--iv-ink); font: inherit; font-size: var(--iv-t-read); -webkit-appearance: none; appearance: none; box-shadow: 0 1px 0 var(--iv-rule); }
+.iv .iv-x3-find input { width: 100%; min-height: 44px; padding: 0 14px 0 42px; text-align: left; border: 1px solid var(--iv-line); border-radius: 12px; background: var(--iv-surface); color: var(--iv-ink); font: inherit; font-size: var(--iv-t-m); -webkit-appearance: none; appearance: none; box-shadow: 0 1px 0 var(--iv-rule); }
 .iv .iv-x3-find input::placeholder { color: var(--iv-ink-3); }
 .iv .iv-x3-find input:focus-visible { outline: 2px solid var(--iv-b); outline-offset: 1px; border-color: var(--iv-b); }
 .iv .iv-x3-find-none { margin: 0 0 var(--iv-5); }
 .iv .iv-x3-sec[hidden], .iv .iv-x3-sec li[hidden] { display: none; }
-/* on a phone the rows are compact: the title and how it went; the purpose is on the exercise's own page */
-@media (max-width: 699px) { .iv .iv-x3-secs .iv-pr-drill-t > span { display: none; } }
+@media (max-width: 899px) { .iv .iv-x3-secs .iv-pr-drill-t > span { display: none; } }
+
+/* Adaptive Coach SRS contextual auto-remediation row (max 1 shown, token-pure, zero glow) */
+.iv .iv-srs-remedy {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+  margin: 0 0 var(--iv-4); padding: 11px 14px;
+  border-radius: 12px; border: 1px solid var(--c-rule, var(--iv-rule));
+  border-left: 3px solid var(--iv-accent);
+  background: var(--c-raised, var(--iv-surface)); color: var(--iv-ink);
+}
+.iv .iv-srs-remedy-t { display: grid; gap: 2px; flex: 1 1 320px; min-width: 0; }
+.iv .iv-srs-remedy-t strong { font-size: var(--iv-t-m); font-weight: 650; color: var(--iv-ink); }
+.iv .iv-srs-remedy-t > span:last-child { font-size: var(--iv-t-s); color: var(--iv-ink-2); line-height: 1.4; max-width: 68ch; }
+.iv .iv-srs-remedy-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
 /* Hear both, your set and Arpeggios style themselves: practice.js carries their rules (practice next v1), so the
    first load of every other place does not. */
+}

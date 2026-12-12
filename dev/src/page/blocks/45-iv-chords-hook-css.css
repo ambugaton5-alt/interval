@@ -1,3 +1,5 @@
+@layer components {
 /* iv-chords v1 (the shelf's Chords row went with shelf v3: the Library has a Chords tab) */
 .iv .ivc-rolink{display:inline-flex;align-items:center;min-height:40px;font-size:var(--iv-t-k);color:var(--c-ink,var(--iv-ink));text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--c-ink-3,var(--iv-ink-3))}
 .iv .ivc-wait{max-width:1180px;margin:0 auto;padding:32px clamp(14px,3vw,32px);color:var(--c-ink-2,var(--iv-ink-2))}
+}

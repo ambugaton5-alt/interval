@@ -101,11 +101,11 @@
     t.gaps = gaps;
     // the top six strings of a guitar-family tuning, if they are E A D G B E: guitar shapes work there unchanged
     t.std6 = t.family === 'guitar' && t.midi.length >= 6 && t.midi.slice(-6).join(',') === '40,45,50,55,59,64';
-    t.caged = t.std6;                                       // CAGED needs the standard 5-5-5-4-5 on six strings
+    t.caged = t.std6 || (t.family === 'guitar' && t.midi.length === 6 && t.gaps === '5,5,5,4,5'); // CAGED needs 5-5-5-4-5
     t.rising = !t.reentrant;                                // position systems that assume rising strings
   }
 
-  const ctxOf = () => { try { return JSON.parse(localStorage.getItem('interval.context.v1') || '{}') || {}; } catch (e) { return {}; } };
+  const ctxOf = () => { try { return JSON.parse((typeof IntervalStore!=="undefined"?IntervalStore.get('interval.context.v1'):localStorage.getItem('interval.context.v1')) || '{}') || {}; } catch (e) { return {}; } };
   function resolve(ctx) {
     ctx = ctx || ctxOf();
     let inst = byI[ctx.instrument];
@@ -121,13 +121,14 @@
   // the instrument and tuning in the player's hands right now
   let memoKey = null, memoVal = null;
   function current(ctx) {
-    if (!ctx) { let raw = ''; try { raw = localStorage.getItem('interval.context.v1') || ''; } catch (e) {} if (raw === memoKey && memoVal) return memoVal; memoKey = raw; memoVal = null; const v = current(ctxOf()); memoVal = v; return v; }
+    if (!ctx) { let raw = ''; try { raw = (typeof IntervalStore!=="undefined"?IntervalStore.get('interval.context.v1'):localStorage.getItem('interval.context.v1')) || ''; } catch (e) {} if (raw === memoKey && memoVal) return memoVal; memoKey = raw; memoVal = null; const v = current(ctxOf()); memoVal = v; return v; }
     const { inst, tun, capo } = resolve(ctx);
     return {
       id: inst.id, instrument: inst, tuning: tun, family: inst.family, strings: tun.strings, frets: inst.frets, capo,
       midi: tun.midi.slice(), open: tun.open.slice(), starts: tun.starts.slice(), std6: tun.std6, reentrant: !!tun.reentrant,
       inlays: inst.inlays, gauge: inst.gauge, voice: inst.voice, widths: widthsOf(inst.gauge, tun.open),
       exists: (s, f) => s >= 0 && s < tun.strings && f >= tun.starts[s] && f <= inst.frets,
+      playable: (s, f) => s >= 0 && s < tun.strings && f >= Math.max(capo, tun.starts[s]) && f <= inst.frets,
       pitch: (s, f) => (s >= 0 && s < tun.strings && f >= tun.starts[s] ? tun.midi[s] + f : null),
     };
   }
@@ -143,7 +144,22 @@
     tunings: () => TUNINGS.map((t) => ({ id: t.id, name: t.name, notes: t.midi.map((m, s) => (t.starts[s] ? null : t.notes[s])).map((n, s) => n || virtNote(t, s)), family: t.family, reentrant: !!t.reentrant, starts: t.starts.slice(), openNotes: t.notes.slice(), group: t.group || null, blurb: t.blurb || '' })),
     instruments: () => INSTRUMENTS.map((i) => ({ id: i.id, name: i.name, short: i.short || i.name, tunings: i.tunings.slice(), frets: i.frets, family: i.family, blurb: i.blurb, meta: i.meta })),
   };
-  const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  // C1 (F-074): single canonical pitch-name core shared across instruments, band, charts, chords, practice, partner, and tuner
+  const PITCH = {
+    SHARPS: ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'],
+    FLATS: ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'],
+    MIXED: ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'],
+    TONICS: ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'],
+    ROOT_MAJ: ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'],
+    ROOT_MIN: ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'],
+    LETTERS: ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
+    pcName(pc, prefer) {
+      const i = ((pc % 12) + 12) % 12;
+      return (prefer === 'sharp' ? this.SHARPS : prefer === 'flat' ? this.FLATS : this.MIXED)[i];
+    },
+  };
+  window.IntervalPitch = PITCH;
+  const NAMES = PITCH.MIXED;
   function virtNote(t, s) { const m = t.midi[s]; return NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1); }
 
   root.IntervalInstruments = {

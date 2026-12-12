@@ -512,23 +512,29 @@
       }
     } catch (e) {}
     const pcs = new Set(ch.roles.slice(0, 3).map((x) => x.pc));
+    const sets = triadSets(m.tun);
     let best = null;
-    for (const set of [[3, 4, 5], [2, 3, 4], [1, 2, 3], [0, 1, 2]]) {
-      if (set[2] >= m.tun.n) continue;
+    for (const set of sets) {
       for (let f = range[0]; f <= range[1]; f++) {
         // each string: the chord tone nearest fret f inside the range
-        const ps = set.map((s) => { let best2 = null; for (let g = Math.max(0, f - 2); g <= f + 2; g++) if (g >= range[0] - 1 && g <= range[1] + 1 && pcs.has(mod(T.midiAt(m.tun, s, g), 12))) { if (!best2 || Math.abs(g - f) < Math.abs(best2.f - f)) best2 = { s, f: g }; } return best2; });
+        const ps = set.map((s) => { let best2 = null; const loS = T.lowFret(m.tun, s); for (let g = Math.max(loS, f - 2); g <= Math.min(m.tun.frets, f + 2); g++) if (g >= Math.max(loS, range[0] - 1) && g <= range[1] + 1 && pcs.has(mod(T.midiAt(m.tun, s, g), 12))) { if (!best2 || Math.abs(g - f) < Math.abs(best2.f - f)) best2 = { s, f: g }; } return best2; });
         if (ps.some((p) => !p)) continue;
         const got = new Set(ps.map((p) => mod(T.midiAt(m.tun, p.s, p.f), 12)));
         if (got.size !== 3) continue;
         const sp = Math.max(...ps.map((p) => p.f)) - Math.min(...ps.map((p) => p.f));
         if (sp > 3) continue;
-        const score = sp + (set[0] === 3 ? 0 : 0.5);
+        const score = sp + (set[0] === m.tun.n - 3 ? 0 : 0.5);
         if (!best || score < best.score) best = { ps, score };
       }
       if (best) break;
     }
     return best && best.ps;
+  }
+  // QC:T01: derive adjacent 3-string triad sets dynamically for any 3..8-string instrument
+  function triadSets(tun) {
+    const out = [];
+    for (let s = (tun && tun.n ? tun.n : 0) - 3; s >= 0; s--) out.push([s, s + 1, s + 2]);
+    return out;
   }
 
   // L14 CAGED landmarks
@@ -567,7 +573,7 @@
     id: 'common', plan: 'L15', q: 'harmony', title: 'Common tones', short: 'What stays still when the chord changes',
     blurb: 'Two stay, one moves. Your fingers can do less work than the chord names suggest.',
     controls: [{ id: 'to', type: 'chord', label: 'Change to' }], demo: 'D06', exercises: ['E13'],
-    eligible: (m) => (need7(m) === true ? needGuitar(m) : need7(m)),
+    eligible: (m) => (need7(m) === true ? (m.tun.n >= 3 ? true : 'Needs at least three strings') : need7(m)),
     compile(m, r, o) {
       const I = T.diatonicChord(m.key, 0);
       const to = T.diatonicChord(m.key, o.to != null ? +o.to : 5);
@@ -631,42 +637,70 @@
     },
   });
 
-  // L17 voice-leading lines
+  // L17 voice-leading lines (generalized in Slice FB3 across all 7-note keys/modes, wired to IntervalBrain.guideToneThreads)
   def({
-    id: 'voice', plan: 'L17', q: 'harmony', title: 'Voice-leading lines', short: 'Guide tones moving through ii–V–I',
-    blurb: 'Two quiet lines tell the whole progression. One holds while the other steps.',
-    controls: [], exercises: [],
-    eligible: (m) => (m.key.scale.id === 'major' ? true : 'Uses a major key’s ii–V–I'),
-    compile(m, r) {
-      const chords = [1, 4, 0].map((d) => T.diatonicChord(m.key, d, true));
-      const range = m.fg ? [Math.max(0, m.fg.frame.from - 1), m.fg.frame.to + 2] : [2, 8];
-      // two voices: the 3rd and 7th of each chord, each moving by the smallest step
-      const gt = (ch) => [ch.roles[1].pc, ch.roles[3].pc];
+    id: 'voice', plan: 'L17', q: 'harmony', title: 'Voice-leading lines', short: 'Guide tones moving through changes',
+    blurb: 'Two quiet lines (3rds and 7ths) tell the whole progression. One holds while the other steps.',
+    controls: [{ id: 'prog', type: 'seg', options: [['cadence', 'Cadence'], ['turn', 'Turnaround'], ['vamp', 'Modal vamp']] }], exercises: [],
+    eligible: (m) => (m.key.degrees.length === 7 ? true : 'Uses a seven-note scale'),
+    compile(m, r, o = {}) {
+      const scId = m.key.scale.id;
+      const modeKind = o.prog || 'cadence';
+      const degSeq = modeKind === 'vamp'
+        ? (scId === 'dorian' ? [0, 3, 0] : scId === 'mixolydian' ? [0, 6, 0] : scId === 'lydian' ? [0, 1, 0] : scId === 'phrygian' || scId === 'phrygianDominant' ? [0, 1, 0] : [0, 3, 0])
+        : modeKind === 'turn'
+          ? [0, 5, 1, 4]
+          : [1, 4, 0];
+      const chords = degSeq.map((d) => T.diatonicChord(m.key, d, true));
+      // In minor / Aeolian cadences, raise V's 3rd to the harmonic leading tone when IntervalBrain is active or minor V7 is implied
+      const isMinorCad = (scId === 'minor' || scId === 'harmonicMinor') && modeKind === 'cadence';
+      const brainBars = chords.map((ch, idx) => {
+        const rootSemi = mod(ch.root.pc - m.key.tpc, 12);
+        const q = (isMinorCad && degSeq[idx] === 4) ? '7' : ch.quality === 'min' ? 'm7' : ch.quality === 'dim' ? 'm7b5' : (degSeq[idx] === 4 && scId === 'major' ? '7' : 'maj7');
+        return { segs: [{ root: rootSemi, q }] };
+      });
+      let brainThreads = null;
+      if (typeof window !== 'undefined') {
+        if (window.IntervalBrain && window.IntervalBrain.guideToneThreads) {
+          brainThreads = window.IntervalBrain.guideToneThreads(brainBars, { tonic: m.key.tpc, mode: scId });
+        } else if (!window.__ivBrainLoading && typeof document !== 'undefined') {
+          window.__ivBrainLoading = true;
+          const sc = document.createElement('script'); sc.src = 'music-brain.js'; sc.async = true; document.head.appendChild(sc);
+        }
+      }
+      const range = m.fg ? [Math.max(m.tun.capo || 0, m.fg.frame.from - 1), m.fg.frame.to + 2] : [Math.max(m.tun.capo || 0, 2), Math.max(m.tun.capo || 0, 2) + 6];
+      const gt = (ch, idx) => {
+        if (brainThreads && brainThreads[idx] && Array.isArray(brainThreads[idx].guidePcs)) return brainThreads[idx].guidePcs;
+        return [ch.roles[1].pc, ch.roles[3].pc];
+      };
       const placeNear = (pc, nearMidi) => { let best = null; for (let mm = nearMidi - 6; mm <= nearMidi + 6; mm++) if (mod(mm, 12) === pc && (!best || Math.abs(mm - nearMidi) < Math.abs(best - nearMidi))) best = mm; return best; };
-      const start = gt(chords[0]);
+      const start = gt(chords[0], 0);
       let v1 = placeNear(start[0], 60), v2 = placeNear(start[1], 65);
       const lines = [[v1], [v2]];
-      for (let i = 1; i < 3; i++) {
-        const [pa, pb] = gt(chords[i]);
+      for (let i = 1; i < chords.length; i++) {
+        const [pa, pb] = gt(chords[i], i);
         const c1 = Math.abs(placeNear(pa, v1) - v1) + Math.abs(placeNear(pb, v2) - v2);
         const c2 = Math.abs(placeNear(pb, v1) - v1) + Math.abs(placeNear(pa, v2) - v2);
         [v1, v2] = c1 <= c2 ? [placeNear(pa, v1), placeNear(pb, v2)] : [placeNear(pb, v1), placeNear(pa, v2)];
         lines[0].push(v1); lines[1].push(v2);
       }
+      const prefHi = Math.min(m.tun.n - 1, m.tun.n >= 6 ? 4 : m.tun.n - 1);
+      const prefLo = Math.max(0, prefHi - 1);
       const pos = (midi, pref) => { const c = T.positionsOfMidi(m.tun, midi, [range[0], range[1]]); return c.sort((a, b) => Math.abs(a.s - pref) - Math.abs(b.s - pref))[0] || T.positionsOfMidi(m.tun, midi)[0]; };
-      const P = lines.map((ln, li) => ln.map((mm) => pos(mm, li ? 4 : 3)));
+      const P = lines.map((ln, li) => ln.map((mm) => pos(mm, li ? prefHi : prefLo)));
       if (P.flat().some((p) => !p)) { r.caption = 'These guide tones fall outside this instrument\u2019s range.'; return r; }
       dimAll(r.scene);
       P.forEach((ln, li) => ln.forEach((p, i) => {
         const n = full(m, p.s, p.f);
-        upsert(r.scene, token(m, n, { dim: false, kind: 'note', tone: li ? 'b' : undefined, emph: true, label: m.labels === 'degrees' ? chords[i].roles[li ? 3 : 1].role : label(m, n) }));
+        const roleObj = chords[i].roles.find((x) => x.pc === mod(lines[li][i], 12));
+        upsert(r.scene, token(m, n, { dim: false, kind: 'note', tone: li ? 'b' : undefined, emph: true, label: m.labels === 'degrees' ? (roleObj ? roleObj.role : chords[i].roles[li ? 3 : 1].role) : label(m, n) }));
         if (i) r.scene.links.push({ id: `v${li}${i}`, kind: lines[li][i] === lines[li][i - 1] ? 'spine' : 'route', a: ln[i - 1], b: p, arrow: lines[li][i] !== lines[li][i - 1], curve: lines[li][i] === lines[li][i - 1] });
       }));
       r.view = viewOf(P.flat(), 2, m);
       const nm = (mm) => T.spName(T.spellPc(m.key, mm));
-      r.caption = `${chords.map((c) => c.symbol).join(' → ')}: ${nm(lines[0][0])}→${nm(lines[0][1])}→${nm(lines[0][2])} and ${nm(lines[1][0])}→${nm(lines[1][1])}→${nm(lines[1][2])}. A voice path is a sound path; your fingers may take another way.`;
+      r.caption = `${chords.map((c, idx) => (isMinorCad && degSeq[idx] === 4 ? T.spName(c.root) + '7' : c.symbol)).join(' → ')}: ${lines[0].map(nm).join('→')} and ${lines[1].map(nm).join('→')}. A voice path is a sound path; your fingers may take another way.`;
       r.legend = [{ k: 'route', text: 'Arrow: the voice steps' }, { k: 'spine', text: 'Arc: the voice holds' }];
-      r.hear = [{ id: 'lines', label: 'Hear the two lines', events: [0, 1, 2].flatMap((i) => [{ beat: i * 2, dur: 2, midi: lines[0][i], pos: P[0][i] }, { beat: i * 2, dur: 2, midi: lines[1][i], pos: P[1][i] }]) }];
+      r.hear = [{ id: 'lines', label: 'Hear the two lines', events: chords.flatMap((_, i) => [{ beat: i * 2, dur: 2, midi: lines[0][i], pos: P[0][i] }, { beat: i * 2, dur: 2, midi: lines[1][i], pos: P[1][i] }]) }];
       return r;
     },
   });
@@ -676,15 +710,18 @@
     id: 'home', plan: 'L18', q: 'harmony', title: 'Relative & parallel keys', short: 'The same notes with a new home, or one note nudged',
     blurb: 'Same pitches, different gravity. Or the same home with one note nudged.',
     controls: [{ id: 'kind', type: 'seg', options: [['relative', 'Relative'], ['parallel', 'Parallel']] }, { id: 'flip', type: 'toggle', label: 'Show the other home' }], demo: 'D07', exercises: ['E15'],
-    eligible: (m) => (['major', 'minor', 'dorian'].includes(m.key.scale.id) ? true : 'Compares major, minor and Dorian homes'),
+    eligible: (m) => (['major', 'minor', 'dorian', 'mixolydian', 'lydian', 'phrygian', 'locrian'].includes(m.key.scale.id) ? true : 'Compares diatonic modal homes'),
     compile(m, r, o) {
       const kind = o.kind || 'relative';
       let k2, changed = [];
       if (kind === 'relative') {
-        const rel = m.key.scale.id === 'major' ? { deg: 5, scale: 'minor' } : { deg: 2, scale: 'major' };
+        // QC:K5: map each mode to its own parent major (Dorian -> bVII [deg 6], minor -> bIII [deg 2], etc.)
+        const REL = { major: { deg: 5, scale: 'minor' }, minor: { deg: 2, scale: 'major' }, dorian: { deg: 6, scale: 'major' }, phrygian: { deg: 5, scale: 'major' }, lydian: { deg: 4, scale: 'major' }, mixolydian: { deg: 3, scale: 'major' }, locrian: { deg: 1, scale: 'major' } };
+        const rel = REL[m.key.scale.id] || { deg: 2, scale: 'major' };
         k2 = T.makeKey(m.key.degrees[rel.deg].sp, rel.scale);
       } else {
-        const tgt = m.key.scale.id === 'minor' ? 'dorian' : m.key.scale.id === 'dorian' ? 'minor' : 'mixolydian';
+        const parMap = { lydian: 'major', major: 'mixolydian', mixolydian: 'major', dorian: 'minor', minor: 'dorian', phrygian: 'minor', locrian: 'phrygian' };
+        const tgt = o.target || parMap[m.key.scale.id] || 'mixolydian';
         k2 = T.makeKey(m.key.tonic, tgt);
         changed = k2.degrees.filter((d) => !m.key.has(d.pc));
       }
@@ -692,17 +729,31 @@
       const pool = m.fg ? uniq(m.fg.notes) : scaleNotesIn(m, 0, 5);
       const m2 = Object.assign({}, m, { key: show });
       r.scene.notes = [];
+      // QC:K6: track the actually displayed notes so r.hear plays the flipped/moved pitches
+      const shownPool = [];
       if (kind === 'relative') {
-        for (const n of pool) upsert(r.scene, token(m2, F.noteAt(m2, n.s, n.f), { finger: n.finger }));
+        for (const n of pool) {
+          upsert(r.scene, token(m2, F.noteAt(m2, n.s, n.f), { finger: n.finger }));
+          shownPool.push(n);
+        }
       } else {
         for (const n of pool) {
           const sameInB = k2.has(n.midi);
           if (o.flip && !sameInB) {
-            // the note moves one fret; draw where it goes
+            // the note moves one fret; draw where it goes and use that moved note in audio
             const up = [1, -1].map((d) => ({ s: n.s, f: n.f + d })).find((p) => p.f >= 0 && changed.some((c) => c.pc === mod(T.midiAt(m.tun, p.s, p.f), 12)));
-            if (up) { upsert(r.scene, token(m2, F.noteAt(m2, up.s, up.f), { tone: 'b', emph: true })); upsert(r.scene, { s: n.s, f: n.f, kind: 'ghost', label: '' }); r.scene.links.push({ id: 'mv' + id(n), kind: 'route', a: n, b: up, arrow: true }); continue; }
+            if (up) {
+              const moved = F.noteAt(m2, up.s, up.f);
+              upsert(r.scene, token(m2, moved, { tone: 'b', emph: true }));
+              upsert(r.scene, { s: n.s, f: n.f, kind: 'ghost', label: '' });
+              r.scene.links.push({ id: 'mv' + id(n), kind: 'route', a: n, b: up, arrow: true });
+              shownPool.push(moved);
+              continue;
+            }
           }
-          upsert(r.scene, token(m2, F.noteAt(m2, n.s, n.f), !sameInB && !o.flip ? { tone: 'b' } : {}));
+          const kept = F.noteAt(m2, n.s, n.f);
+          upsert(r.scene, token(m2, kept, !sameInB && !o.flip ? { tone: 'b' } : {}));
+          shownPool.push(kept);
         }
       }
       if (m.fg) r.scene.regions.push({ id: 'A', from: m.fg.frame.from, to: m.fg.frame.to, tone: 'sel' });
@@ -714,7 +765,13 @@
         : `${T.keyName(m.key)} versus ${T.keyName(k2)}: same home, ${changed.map((c) => T.spName(c.sp)).join(', ')} instead of ${changed.map((c) => { const own = [1, -1].map((d) => c.pc + d).find((pc) => m.key.has(pc) && !k2.has(pc)); return T.spName(T.spellPc(m.key, own != null ? own : c.pc - 1)); }).join(', ')}. That one note is the whole difference.`;
       r.legend = kind === 'relative' ? [{ k: 'sq', text: 'Home in the key shown' }] : [{ k: 'hex', text: 'The note that differs' }];
       r.other = k2;
-      const phrase = pool.slice().sort((a, b) => a.midi - b.midi).slice(0, 8);
+      const sorted = shownPool.slice().sort((a, b) => a.midi - b.midi);
+      const diffPcs = new Set(kind === 'parallel' ? (o.flip ? changed.map((c) => c.pc) : m.key.degrees.filter((d) => !k2.has(d.pc)).map((d) => d.pc)) : []);
+      let phrase = sorted.slice(0, 8);
+      if (diffPcs.size && !phrase.some((n) => diffPcs.has(mod(n.midi, 12)))) {
+        const idx = sorted.findIndex((n) => diffPcs.has(mod(n.midi, 12)));
+        if (idx >= 0) phrase = sorted.slice(Math.max(0, idx - 5), Math.max(8, idx + 3)).slice(0, 8);
+      }
       r.hear = [{ id: 'home', label: `Hear it over ${T.spName(show.tonic)}`, drone: show.tpc, events: phrase.map((n, i) => ({ beat: 1 + i * 0.75, dur: 0.75, midi: n.midi, pos: { s: n.s, f: n.f } })) }];
       return r;
     },
@@ -733,6 +790,6 @@
     return out;
   }
 
-  IL.Lenses = { compose, apply, list: L, byId, Q, routeEvents, token, label, scaleNotesIn, findGrip, viewOf };
+  IL.Lenses = { compose, apply, list: L, byId, Q, routeEvents, token, label, scaleNotesIn, findGrip, triadSets, viewOf };
 })(IL);
 

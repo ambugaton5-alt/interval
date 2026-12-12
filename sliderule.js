@@ -13,8 +13,8 @@
    ===================================================================== */
 (function () {
 'use strict';
-if (window.IVSR) return;
-const VERSION = 'sr.3';
+if (typeof window !== 'undefined' && window.IVSR) return;
+const VERSION = 'sr.4';
 
 /* ---------- small helpers ---------- */
 const mod = (n, m = 12) => ((n % m) + m) % m;
@@ -217,6 +217,201 @@ function explain(g) {
   const s7 = g[0] + g[1] + g[2];
   return tri + ' The 7th sits ' + s7 + ' spaces up: ' + ({ 11: 'a major 7th', 10: 'a minor 7th', 9: 'a diminished 7th' }[s7] || s7 + ' spaces') + '.';
 }
+/* ---------- SR1: 3 core families, canonical 2-chord vamps, Pentatonic + 2 mask, diatonic bridge ---------- */
+const SR1_CORE_FAMILIES = ['diatonic', 'melodicMinor', 'harmonicMinor'];
+const SR1_VAMPS = {
+  'lydian': { label: 'I → II', chords: [[0, 4, 7], [2, 6, 9]] },
+  'ionian': { label: 'I → IV', chords: [[0, 4, 7], [5, 9, 12]] },
+  'mixolydian': { label: 'I → ♭VII', chords: [[0, 4, 7], [10, 14, 17]] },
+  'dorian': { label: 'i → IV', chords: [[0, 3, 7], [5, 9, 12]] },
+  'aeolian': { label: 'i → ♭VI', chords: [[0, 3, 7], [8, 12, 15]] },
+  'phrygian': { label: 'i → ♭II', chords: [[0, 3, 7], [1, 5, 8]] },
+  'locrian': { label: 'iø → ♭II', chords: [[0, 3, 6, 10], [1, 5, 8]] },
+  'phrygian dominant': { label: 'V7 → i', chords: [[0, 4, 7, 10], [5, 8, 12]] },
+  'altered': { label: 'V7alt → Imaj7', chords: [[0, 4, 8, 10], [5, 9, 12, 16]] },
+  'lydian dominant': { label: 'I7 → II', chords: [[0, 4, 7, 10], [2, 6, 9]] },
+  'harmonic minor': { label: 'i → V7', chords: [[0, 3, 7], [7, 11, 14, 17]] },
+  'melodic minor': { label: 'i(maj7) → IV7', chords: [[0, 3, 7, 11], [5, 9, 12, 15]] },
+};
+function vampFor(sc) {
+  if (!sc || !sc.m) return null;
+  const key = String(sc.m.n || '').toLowerCase();
+  return SR1_VAMPS[key] || null;
+}
+function pentatonicPlusTwo(pcs) {
+  if (!Array.isArray(pcs) || pcs.length !== 7) return { supported: false, quality: 'other', skeleton: [], colour: [], colourIndices: [], colourLabels: [] };
+  const set = new Set(pcs);
+  const MAJ_P = [0, 2, 4, 7, 9];
+  const MIN_P = [0, 3, 5, 7, 10];
+  let quality = null, skeleton = null;
+  if (MAJ_P.every(x => set.has(x))) { quality = 'major'; skeleton = MAJ_P; }
+  else if (MIN_P.every(x => set.has(x))) { quality = 'minor'; skeleton = MIN_P; }
+  if (!skeleton) return { supported: false, quality: 'diminished', skeleton: [], colour: [], colourIndices: [], colourLabels: [], note: 'No standard 5-note pentatonic skeleton (e.g. Locrian ♭5).' };
+  const skSet = new Set(skeleton);
+  const lb = labels(pcs);
+  const colour = [], colourIndices = [], colourLabels = [];
+  pcs.forEach((p, idx) => {
+    if (!skSet.has(p)) {
+      colour.push(p);
+      colourIndices.push(idx);
+      colourLabels.push(lt(lb[idx]));
+    }
+  });
+  return { supported: true, quality, skeleton, colour, colourIndices, colourLabels };
+}
+function diatonicBridge(pcs) {
+  if (!Array.isArray(pcs) || pcs.length !== 7) return null;
+  const dia = FAM[0];
+  const lb = labels(pcs);
+  let best = null;
+  for (let i = 0; i < 7; i++) {
+    const ref = rot(dia.pcs, i);
+    const diffs = [];
+    for (let k = 0; k < 7; k++) {
+      if (pcs[k] !== ref[k]) diffs.push({ index: k, semiDiff: pcs[k] - ref[k], from: lt(labels(ref)[k]), to: (lb[k].acc === 0 && labels(ref)[k].acc !== 0 ? '♮' : '') + lt(lb[k]) });
+    }
+    if (diffs.length === 0) return null; // already diatonic
+    const semiDist = diffs.reduce((a, d) => a + Math.abs(d.semiDiff), 0);
+    const same3 = pcs[2] === ref[2] ? 0 : 1;
+    const same7 = pcs[6] === ref[6] ? 0 : 1;
+    const score = diffs.length * 100 + semiDist * 10 + same3 * 4 + same7 * 2;
+    if (!best || score < best.score) {
+      best = { score, refIndex: i, refName: dia.modes[i].n, distance: diffs.length, semiDist, diffs, badge: '= ' + dia.modes[i].n + ' + ' + diffs.map(d => d.to).join(' ') };
+    }
+  }
+  return best;
+}
+
+/* ---------- SR2: stacked-thirds spine arcs & avoid notes, parallel borrowed chords, reverse PC filter, Recall SRS ---------- */
+function stackedThirdsArcs(sc, degIdx = 0, stack = 4) {
+  if (!sc || !Array.isArray(sc.p) || sc.p.length < 5) return { chord: null, arcs: [], avoid: [] };
+  const d = mod(degIdx, sc.p.length);
+  const k = Math.max(3, Math.min(stack, sc.p.length));
+  const C = chordOf(sc, d, k);
+  const arcs = [];
+  for (let j = 0; j < C.t.length - 1; j++) {
+    const a = C.t[j], b = C.t[j + 1], gap = b.s - a.s;
+    arcs.push({
+      fromIdx: a.idx,
+      toIdx: b.idx,
+      fromSemi: a.s,
+      toSemi: b.s,
+      gap,
+      quality: gap === 4 ? 'M3' : gap === 3 ? 'm3' : gap + 'st',
+      fromName: a.name,
+      toName: b.name,
+    });
+  }
+  const chordIdxs = new Set(C.t.map(x => x.idx));
+  const coreTones = C.t.filter(x => x.j <= 2); // 1, 3, 5
+  const avoid = [];
+  if (sc.p.length === 7) {
+    sc.p.forEach((semi, idx) => {
+      if (chordIdxs.has(idx)) return;
+      const pc = mod(sc.pc + semi);
+      const rub = coreTones.find(ct => mod(pc - ct.pc) === 1);
+      if (rub) {
+        avoid.push({
+          idx,
+          semi,
+          pc,
+          name: sc.nm[idx],
+          degree: lt(sc.lb[idx]),
+          againstName: rub.name,
+          againstLab: rub.lab,
+        });
+      }
+    });
+  }
+  return { chord: C, arcs, avoid };
+}
+
+function parallelBorrowedChords(tonicPc = 0, degIdx = 0, famId = 'diatonic', stack = 4) {
+  const f = FAM.find(x => x.id === famId) || FAM[0];
+  const n = f.pcs.length;
+  const d = mod(degIdx, n);
+  const tpc = mod(tonicPc);
+  const homeSc = scaleObj(f, 0, tpc);
+  const homeChord = chordOf(homeSc, d, Math.min(stack, n));
+  const seen = new Map();
+  const order = f.pcs.map((_, i) => i).sort((a, b) => bright(rot(f.pcs, b)) - bright(rot(f.pcs, a)) || a - b);
+  order.forEach(i => {
+    const sc = scaleObj(f, i, tpc, homeSc.L);
+    const C = chordOf(sc, d, Math.min(stack, n));
+    const key = C.name;
+    if (!seen.has(key)) {
+      seen.set(key, {
+        symbol: C.name,
+        short: C.short,
+        roman: C.rom,
+        romanTriad: C.romB,
+        tones: C.t.map(x => ({ pc: x.pc, name: x.name, lab: x.lab, semi: mod(x.pc - tpc) })),
+        isHomeDiatonic: key === homeChord.name,
+        sourceModeIndex: i,
+        sourceMode: f.modes[i].n,
+        modes: [f.modes[i].n],
+        jamHref: `#/jam?key=${encodeURIComponent(homeSc.nm[0].replace('♯', '#').replace('♭', 'b'))}&scale=major&bars=${encodeURIComponent(`${chordOf(homeSc, 0, 3).romB} ${C.rom} ${chordOf(homeSc, 0, 3).romB} ${C.rom}`)}&from=modes`,
+      });
+    } else {
+      seen.get(key).modes.push(f.modes[i].n);
+    }
+  });
+  return [...seen.values()];
+}
+
+function reverseFilterModes(selectedPcs, tonicPc = 0, famId = 'diatonic') {
+  const f = FAM.find(x => x.id === famId) || FAM[0];
+  const req = Array.isArray(selectedPcs) ? selectedPcs.map(x => mod(x)) : [];
+  const tpc = mod(tonicPc);
+  return f.modes.map((m, i) => {
+    const sc = scaleObj(f, i, tpc);
+    const pcs = sc.p.map(s => mod(tpc + s));
+    const set = new Set(pcs);
+    const matches = !req.length || req.every(pc => set.has(pc));
+    return { modeIndex: i, modeName: m.n, fullName: sc.name, pcs, matches, opacity: matches ? 1 : 0.28 };
+  });
+}
+
+function logRecallResult(itemKey, ok) {
+  const key = 'modes:' + String(itemKey || 'mode');
+  let data = null;
+  if (typeof window !== 'undefined' && window.IVSRS && typeof window.IVSRS.recordOutcome === 'function') {
+    window.IVSRS.recordOutcome(key, 1, ok ? 1 : 0, { source: 'modes', kind: 'verified' });
+    data = window.IVSRS.read ? window.IVSRS.read() : null;
+  } else {
+    const now = Date.now();
+    const store = (typeof window !== 'undefined' && window.IntervalStore) || (typeof IntervalStore !== 'undefined' ? IntervalStore : null);
+    data = { v: 1, right: 0, wrong: 0, items: {} };
+    if (store) {
+      try {
+        if (store.getJSON) data = store.getJSON('interval.srs.v1', null) || data;
+        else data = JSON.parse(store.get('interval.srs.v1') || 'null') || data;
+      } catch (e) {}
+    }
+    if (!data.items || typeof data.items !== 'object') data.items = {};
+    const prev = data.items[key] || { streak: 0, right: 0, wrong: 0, lastAt: 0, dueAt: 0 };
+    const streak = ok ? (prev.streak || 0) + 1 : 0;
+    const gapMs = ok ? Math.min(21, Math.pow(2, Math.max(0, streak - 1))) * 86400000 : 21600000;
+    data.right = (data.right || 0) + (ok ? 1 : 0);
+    data.wrong = (data.wrong || 0) + (ok ? 0 : 1);
+    data.items[key] = {
+      streak,
+      right: (prev.right || 0) + (ok ? 1 : 0),
+      wrong: (prev.wrong || 0) + (ok ? 0 : 1),
+      lastAt: now,
+      dueAt: now + gapMs,
+    };
+    if (store) {
+      try {
+        if (store.setJSON) store.setJSON('interval.srs.v1', data);
+        else store.set('interval.srs.v1', JSON.stringify(data));
+      } catch (e) {}
+    }
+  }
+  try { window.IntervalFeel && window.IntervalFeel.haptic && window.IntervalFeel.haptic(ok ? 'snap' : 'detent'); } catch (e) {}
+  return data;
+}
+
 
 /* ---------- icons ---------- */
 const I = {
@@ -288,7 +483,13 @@ function ksAudio() {
 function appAudio(api, owner, placeName) {
   return {
     note(m) { try { api.audio.audition(m); } catch (e) { } },
-    score(ev, { tempo = 300, label = '', onStep, onDone } = {}) { api.audio.playScore(ev, { tempo, owner, label, place: placeName, href: location.hash, onStep, onDone }); },
+    score(ev, { tempo = 300, label = '', onStep, onDone } = {}) {
+      // Scale internal 300-bpm audition grid down to a natural 120 bpm display tempo so the dock never shows "300 bpm"
+      const dispTempo = tempo > 180 ? 120 : tempo;
+      const k = dispTempo / tempo;
+      const scaled = k === 1 ? ev : ev.map((e) => Object.assign({}, e, { at: e.at * k, len: (e.len || 1) * k }));
+      api.audio.playScore(scaled, { tempo: dispTempo, owner, label, place: placeName, href: location.hash, onStep, onDone });
+    },
     stop() { try { api.audio.stopAll(); } catch (e) { } },
     unlock() { try { api.audio.unlock && api.audio.unlock(); } catch (e) { } },
     soundOn() { try { return api.context.prefs().sound !== false; } catch (e) { return true; } },
@@ -302,7 +503,7 @@ const CSS = `
  --sr-frame:color-mix(in srgb,var(--sr-sk) 72%,var(--sr-sf));--sr-fe:color-mix(in srgb,var(--sr-ln) 55%,var(--sr-sk));--sr-win:var(--sr-rz);--sr-shade:color-mix(in srgb,var(--sr-ln) 55%,var(--sr-sk));--sr-rail:color-mix(in srgb,var(--sr-sk) 55%,var(--sr-sf));--sr-lamp0:#FFF9EC;--sr-lamp1:#FFF1D6;--sr-lamp2:#FFE6BE;--sr-lamp3:#FFDCA6;--sr-pool:var(--lamp,#FEB749);min-width:0}
 .iv[data-theme=dark] .ivsr{--sr-lamp0:#FFEBB8;--sr-lamp1:#FAD48A;--sr-lamp2:#F0BF6C;--sr-lamp3:#E9B258;--sr-pool:var(--lamp,#F59E3E)}
 .ivsr *{box-sizing:border-box;min-width:0}
-.ivsr [hidden]{display:none!important}
+.ivsr [hidden]{display:none}
 .ivsr .ivsr-i{width:18px;height:18px;flex:none}
 .ivsr .ivsr-ic{display:inline-flex}.ivsr .ivsr-ic svg{width:100%;height:100%}
 .ivsr-key .ivsr-ic{width:20px;height:20px}
@@ -310,11 +511,11 @@ const CSS = `
 .ivsr .ivsr-head .iv-tool-links:empty{display:none}
 .ivsr.w-s .ivsr-head .iv-tool-lead{font-size:15px}
 /* bar */
-.ivsr-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;z-index:6}
+.ivsr-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;z-index: var(--z-sticky)}
 .ivsr.is-tool .ivsr-bar{position:sticky;top:var(--ivsr-top,0px);margin:0 -8px;padding:8px;border-radius:14px;background:color-mix(in srgb,var(--sr-p) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .ivsr.is-tool .ivsr-bar.is-stuck{box-shadow:0 1px 0 var(--sr-ru),0 10px 18px -16px rgba(30,39,55,.5);border-radius:0 0 14px 14px}
 .ivsr-key{order:1;display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:13px;background:var(--sr-sk);box-shadow:var(--fw-tray,inset 0 1px 2px rgba(40,38,32,.16))}
-.ivsr-key .iv-btn{min-width:42px;min-height:42px;padding:0;font-size:20px;font-weight:500}
+.ivsr-key .iv-btn{min-width:44px;min-height:44px;padding:0;font-size:20px;font-weight:500}
 .ivsr-key output{min-width:48px;text-align:center;font:600 21px/1 var(--sr-lab);letter-spacing:-.01em;color:var(--sr-i1)}
 .ivsr-pick,.ivsr-name{order:2;flex:1 1 210px;display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 12px 4px 14px;text-align:left;color:var(--sr-i1)}
 .ivsr-pick{border:0;border-radius:12px;background:var(--sr-ky);cursor:pointer;font:inherit;box-shadow:inset 0 0 0 1px var(--sr-ln),0 2px 0 var(--sr-ke);transition:transform .07s,box-shadow .07s;touch-action:manipulation}
@@ -342,14 +543,14 @@ const CSS = `
 .ivsr.w-s .ivsr-facts dt{font-size:11px;letter-spacing:.08em}
 .ivsr.w-l .ivsr-hear{order:6;margin-left:auto}
 .ivsr.w-l .ivsr-snd{order:7}
-.ivsr-views button,.ivsr-stack button{min-height:42px}
+.ivsr-views button,.ivsr-stack button{min-height:44px}
 .ivsr.w-s .ivsr-hear .ivsr-hl{display:none}
 .ivsr-hear{min-width:52px}
 .ivsr .ivsr-snd[aria-pressed=false] .ivsr-w{opacity:.15}
 /* the rule */
 .ivsr-band{margin:0}
 .ivsr-rule{display:grid;grid-template-columns:var(--gw,168px) minmax(0,1fr);border-radius:16px;background:var(--sr-sf);box-shadow:0 0 0 1px var(--sr-ru),0 4px 0 var(--sr-ru),0 24px 50px -30px rgba(30,39,55,.3);overflow:hidden}
-.ivsr-gut{position:relative;z-index:2;background:var(--sr-rail);border-right:1px solid var(--sr-ru);padding:0 8px 0 10px}
+.ivsr-gut{position:relative;z-index: calc(var(--z-base) + 1);background:var(--sr-rail);border-right:1px solid var(--sr-ru);padding:0 8px 0 10px}
 .ivsr-gt{display:flex;flex-direction:column;justify-content:center;font:500 11px/1.25 var(--sr-lab);letter-spacing:.12em;text-transform:uppercase;color:var(--sr-i3)}
 .ivsr-gt b{font-weight:600;color:var(--sr-i2)}
 .ivsr-lk{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;width:100%;padding:0 10px;border:0;border-radius:10px;background:var(--sr-ky);color:var(--sr-i1);text-align:left;cursor:pointer;font:inherit;box-shadow:inset 0 0 0 1px var(--sr-ln),0 2px 0 var(--sr-ke);transition:transform .07s,box-shadow .07s;touch-action:manipulation}
@@ -367,7 +568,7 @@ const CSS = `
 .ivsr-scr{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin}
 .ivsr-rbox{position:relative;width:max-content}
 .ivsr-svg{display:block}
-.ivsr-fade{position:absolute;top:0;bottom:0;width:26px;pointer-events:none;z-index:3;opacity:0;transition:opacity .2s}
+.ivsr-fade{position:absolute;top:0;bottom:0;width:26px;pointer-events:none;z-index: var(--z-sticky);opacity:0;transition:opacity .2s}
 .ivsr-fade.l{left:0;background:linear-gradient(90deg,color-mix(in srgb,var(--sr-sf) 95%,transparent),transparent)}
 .ivsr-fade.r{right:0;background:linear-gradient(270deg,color-mix(in srgb,var(--sr-sf) 95%,transparent),transparent)}
 .ivsr-fade.on{opacity:1}
@@ -486,7 +687,7 @@ const CSS = `
 .ivsr-neckcap{margin:8px 0 0;font-size:14px;color:var(--sr-i3)}
 /* picker sheet */
 .ivsr-sheet .iv-sheet-head h2{font-family:var(--sr-ser)}
-.ivsr-search{position:sticky;top:52px;z-index:1;padding:10px 0 8px;background:var(--sr-sf)}
+.ivsr-search{position:sticky;top:52px;z-index: var(--z-sticky);padding:10px 0 8px;background:var(--sr-sf)}
 .ivsr-search label{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 12px;border-radius:12px;background:var(--sr-sk);color:var(--sr-i3)}
 .ivsr-search input{flex:1;border:0;background:transparent;font:500 16px var(--iv-sans,system-ui);color:var(--sr-i1);outline:none;min-height:44px}
 .ivsr-grp{margin:12px 0 4px}
@@ -517,13 +718,43 @@ const CSS = `
 .ivsr .iv-lab-predict summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin-top:4px;font-size:14px;font-weight:600;color:var(--sr-b);cursor:pointer}
 .ivsr .iv-lab-predict .iv-lab-reveal{margin-top:2px;font-size:14.5px;color:var(--sr-i2)}
 .ivsr .iv-lab-listen{margin:8px 0 0;font-size:14.5px;line-height:1.5;color:var(--sr-i2)}
-@media (max-width:700px){body:has(.iv-tools:not([hidden]) .ivsr.is-tool) .iv-fb-nav .iv-fb-read{display:none}}
-@media (prefers-reduced-motion:reduce){.ivsr-svg .sr-wf,.ivsr-svg .sr-lamp,.ivsr-svg .sr-sh,.ivsr-chip::before,.ivsr-lk,.ivsr-pick{transition:none}}
-@media (max-height:520px) and (orientation:landscape){.ivsr.is-tool .ivsr-bar{position:static}.ivsr.is-tool .ivsr-head .iv-tool-lead{display:none}}
+@media (max-width: 899px) {body:has(.iv-tools:not([hidden]) .ivsr.is-tool) .iv-fb-nav .iv-fb-read{display:none}}
+/* PC desktop workbench (1240px+): Slide Rule on left, live Mode Inspector side-by-side on right so all 7 modes + mode details fit above the fold */
+@media (min-width: 1100px) {
+  .ivsr.is-tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:12px 20px;align-items:start;width:100%;max-width:100%}
+  .ivsr.is-tool>.iv-th,.ivsr.is-tool>.iv-hint,.ivsr.is-tool>.ivsr-bar,.ivsr.is-tool>.iv-handoff,.ivsr.is-tool>.iv-sr{grid-column:1/-1;margin-top:0;margin-bottom:0}
+  .ivsr.is-tool>.ivsr-left{grid-column:1;min-width:0;max-width:100%;overflow-x:auto;display:grid;gap:8px}
+  .ivsr.is-tool>.ivsr-insp{grid-column:2;min-width:0;position:sticky;top:68px;max-height:calc(100dvh - 156px);overflow-y:auto;scrollbar-width:thin}
+  .ivsr.is-tool .ivsr-p2{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion: reduce) {.ivsr-svg .sr-wf,.ivsr-svg .sr-lamp,.ivsr-svg .sr-sh,.ivsr-chip::before,.ivsr-lk,.ivsr-pick{transition:none}}
+@media (orientation: landscape) and (max-height: 520px) {.ivsr.is-tool .ivsr-bar{position:static}.ivsr.is-tool .ivsr-head .iv-tool-lead{display:none}}
+/* SR1 + SR2: drone, pentatonic+2, diatonic bridge, row vamp button, spine arcs, avoid ring, borrowed chords, PC filter & Recall quiz */
+.ivsr-drone[aria-pressed=true],.ivsr-p2btn[aria-pressed=true],.ivsr-fltbtn[aria-pressed=true],.ivsr-recbtn[aria-pressed=true]{background:var(--sr-i1);color:var(--sr-p);box-shadow:none}
+.ivsr-bridge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font:600 13px/1.3 var(--sr-lab);color:var(--sr-b);background:color-mix(in srgb,var(--sr-b) 10%,transparent);border:1px solid color-mix(in srgb,var(--sr-b) 28%,transparent);margin:4px 0 6px}
+.ivsr-lk-wrap{display:flex;align-items:stretch;gap:3px;transition:opacity .18s}
+.ivsr-lk-wrap.is-dim{opacity:.28}
+.ivsr-lk-wrap .ivsr-lk{flex:1;min-width:0}
+.ivsr-vamp{flex:none;width:32px;border:0;border-radius:8px;background:transparent;color:var(--sr-i3);cursor:pointer;display:grid;place-items:center;touch-action:manipulation;box-shadow:inset 0 0 0 1px var(--sr-ru)}
+.ivsr-vamp:hover{color:var(--sr-i1);background:var(--sr-sk)}
+.ivsr-vamp svg{width:14px;height:14px}
+.ivsr-svg .sr-row-dim{opacity:.28;transition:opacity .18s}
+.ivsr-svg .sr-spine{fill:none;stroke:var(--sr-ac);stroke-width:1.8;stroke-dasharray:4 2.5;opacity:.85;pointer-events:none}
+.ivsr-svg .sr-avoid{fill:none;stroke:var(--sr-ac);stroke-width:1.8;stroke-dasharray:2 2.2;pointer-events:none}
+.ivsr-degbar,.ivsr-pcbar,.ivsr-borrow,.ivsr-quiz{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 10px;border-radius:12px;background:var(--sr-sf);box-shadow:0 0 0 1px var(--sr-ru)}
+.ivsr-degbar-l{font:600 11.5px/1 var(--sr-lab);letter-spacing:.08em;text-transform:uppercase;color:var(--sr-i3);margin-right:4px}
+.ivsr-degbtn,.ivsr-pcbtn{min-height:34px;min-width:38px;padding:3px 8px;border:0;border-radius:8px;background:var(--sr-ky);color:var(--sr-i1);font:600 13.5px/1.1 var(--sr-lab);cursor:pointer;box-shadow:inset 0 0 0 1px var(--sr-ln)}
+.ivsr-degbtn[aria-pressed=true],.ivsr-pcbtn[aria-pressed=true]{background:var(--sr-i1);color:var(--sr-p);box-shadow:none}
+.ivsr-bcard{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:9px;background:var(--sr-ky);box-shadow:inset 0 0 0 1px var(--sr-ln);font-size:13.5px}
+.ivsr-bcard.is-home{box-shadow:inset 0 0 0 1.5px var(--sr-ac)}
+.ivsr-bcard small{color:var(--sr-i3);font-family:var(--sr-lab)}
+.ivsr-quiz{justify-content:space-between;gap:8px 12px;border-left:3px solid var(--sr-b)}
+.ivsr-quiz-q{font-size:14.5px;color:var(--sr-i1);margin:0;flex:1 1 220px}
+.ivsr-quiz-opts{display:flex;flex-wrap:wrap;gap:6px}
 `;
 function injectCss() {
   if (document.getElementById('ivsr-css')) return;
-  const s = document.createElement('style'); s.id = 'ivsr-css'; s.textContent = CSS; document.head.appendChild(s);
+  const s = document.createElement('style'); s.id = 'ivsr-css'; s.textContent = '@layer views{' + CSS + '}'; document.head.appendChild(s);
 }
 
 /* ---------- views ---------- */
@@ -534,7 +765,7 @@ const VIEWS = [
 ];
 /* app audit v2: the lead moved behind the "?" (rule 8), so a first visit gets one line of orientation, once */
 const TIPS = 'interval.hints.v1';
-const tipSeen = () => { try { return !!(JSON.parse(localStorage.getItem(TIPS) || '{}') || {}).modes; } catch (e) { return false; } };
+const tipSeen = () => { try { return !!(JSON.parse(IntervalStore.get(TIPS) || '{}') || {}).modes; } catch (e) { return false; } };
 const LEAD = {
   parallel: 'Same root, new notes. Brightest at the top; each row down lowers one note, in blue.',
   relative: 'Every row plays the same notes from a different home note. Drag the strip sideways to change key.',
@@ -564,14 +795,15 @@ function make(kind, api, h, cfg) {
   // defaults v1 (1 Dec 2026): the tool opens on Same root, the view the Library teaches modes by ("Modes are a colour, not
   // a starting fret": one home, the notes that change). Figures in readings name their own view and keep Same notes as
   // theirs. A store from before (v < 2) saved whatever view was showing, chosen or not, so it moves to Same root once.
-  const st = { tonic: 7, L: null, fam: 'diatonic', mode: 0, view: TOOL ? 'parallel' : 'relative', stack: 4, chord: 0, run: null, snd: 1, tab: 'scale', v: 2 };
+  const st = { tonic: 7, L: null, fam: 'diatonic', mode: 0, view: TOOL ? 'parallel' : 'relative', stack: 4, chord: 0, run: null, snd: 1, tab: 'scale', penta2: false, degFocus: null, filterOn: false, filterPcs: [], recallOn: false, v: 2 };
+  let droneOn = false, droneNodes = null, quizState = null;
   const RON = () => st.run != null;
   // keep the work v1 (4 Dec 2026): the tool's setup lives under interval.modes.v1, so a backup carries it (the store
   // backs up every interval.* key). It used to live under 'iv-modal-slide-rule', outside that namespace, and a backup
   // left it behind. A setup saved under the old name is read once, moved, and the old name removed.
   const STORE = 'interval.modes.v1', STORE_WAS = 'iv-modal-slide-rule';
-  if (TOOL) { try { if (localStorage.getItem(STORE) == null && localStorage.getItem(STORE_WAS) != null) { localStorage.setItem(STORE, localStorage.getItem(STORE_WAS)); localStorage.removeItem(STORE_WAS); } } catch (e) { } }
-  if (TOOL) { try { const s = JSON.parse(localStorage.getItem(STORE) || '{}'); if (s.lens && !s.view) s.view = s.lens; delete s.lens; delete s.run; if (!(s.v >= 2)) { s.view = 'parallel'; s.v = 2; } Object.assign(st, s); } catch (e) { } }
+  if (TOOL) { try { if (IntervalStore.get(STORE) == null && IntervalStore.get(STORE_WAS) != null) { IntervalStore.set(STORE, IntervalStore.get(STORE_WAS)); IntervalStore.remove(STORE_WAS); } } catch (e) { } }
+  if (TOOL) { try { const s = JSON.parse(IntervalStore.get(STORE) || '{}'); if (s.lens && !s.view) s.view = s.lens; delete s.lens; delete s.run; if (!(s.v >= 2)) { s.view = 'parallel'; s.v = 2; } Object.assign(st, s); } catch (e) { } }
   let pendingRun = null, runTouched = false;
   if (EMB) applyCfg(cfg);
   let ctxSig = '';
@@ -612,11 +844,21 @@ function make(kind, api, h, cfg) {
     + (TOOL ? `<button type="button" class="ivsr-pick" data-act="pick" aria-haspopup="dialog" data-r="pick"><span><b data-r="pickT"></b><small data-r="pickS"></small></span>${ic('chev')}</button>` : `<div class="ivsr-name"><b data-r="pickT"></b><small data-r="pickS"></small></div>`)
     + viewSeg
     + (EMB && !cfg.stacks ? '' : `<div class="iv-seg ivsr-stack" role="radiogroup" aria-label="How many notes to stack" data-r="stack" hidden></div>`)
+    + (TOOL ? `<button type="button" class="iv-btn is-quiet ivsr-p2btn" data-act="penta2" data-r="penta2" aria-pressed="false" title="Show 5-note pentatonic skeleton + 2 colour notes">Penta + 2</button>` : '')
+    + (TOOL ? `<button type="button" class="iv-btn is-quiet ivsr-fltbtn" data-act="filter" data-r="filterBtn" aria-pressed="false" title="Reverse pitch-class filter: dim modes missing chosen notes">Filter notes</button>` : '')
+    + (TOOL ? `<button type="button" class="iv-btn is-quiet ivsr-recbtn" data-act="recall" data-r="recallBtn" aria-pressed="false" title="In-place Recall micro-quiz (spaced repetition)">Recall</button>` : '')
+    + `<button type="button" class="iv-btn is-quiet ivsr-drone" data-act="drone" data-r="drone" aria-pressed="false" title="Sustained 1+5 tonic pedal drone">Tonic Drone</button>`
     + `<button type="button" class="iv-btn is-primary ivsr-hear" data-act="hear" data-r="hear">${ic('play')}<span class="ivsr-hl">Hear</span></button>`
     + (PAGE ? `<button type="button" class="iv-btn is-quiet ivsr-snd" data-act="snd" data-r="snd" aria-pressed="true" aria-label="Sound">${I.spk}</button>` : '')
     + `</div>`;
-  const band = `<div class="ivsr-band"><div class="ivsr-rule" data-r="rule"><div class="ivsr-gut" data-r="gut"></div><div class="ivsr-sc"><div class="ivsr-scr" data-r="scr"><div class="ivsr-rbox"><svg class="ivsr-svg" data-r="svg" role="img" aria-label="Slide rule"></svg><div class="ivsr-grab" data-r="grab" tabindex="0" role="slider" aria-label="Note tape: slide to change key" aria-valuemin="0" aria-valuemax="11"></div><div class="ivsr-runh" data-r="runh" tabindex="0" role="slider" aria-label="Runner: slide to read one column"></div></div></div><div class="ivsr-fade l" data-r="fl"></div><div class="ivsr-fade r" data-r="fr"></div></div></div><div class="ivsr-mini" data-r="mini" hidden aria-hidden="true"><svg data-r="ms"></svg></div></div>`
-    + `<div class="ivsr-read" data-r="read" hidden aria-live="polite"><p data-r="readT"></p><button type="button" class="iv-btn is-quiet is-small" data-act="runoff">${ic('x')}<span class="iv-btn-t">Clear</span></button></div><div class="ivsr-under"><div class="ivsr-legend" data-r="legend"></div>${EMB ? '' : `<div class="ivsr-hint" data-r="hint" hidden><span>Turn sideways to see the whole rule.</span><button type="button" class="iv-btn is-small" data-act="fs" data-r="fs" hidden>Full screen</button></div>`}</div>`;
+  const sr2Strips = TOOL
+    ? `<div class="ivsr-pcbar" data-r="pcbar" hidden aria-label="Filter modes by pitch class"></div>`
+      + `<div class="ivsr-quiz" data-r="quiz" hidden aria-live="polite"></div>`
+      + `<div class="ivsr-degbar" data-r="degbar" aria-label="Degree chord stack and borrowed chords"></div>`
+      + `<div class="ivsr-borrow" data-r="borrow" hidden aria-label="Parallel borrowed chords"></div>`
+    : '';
+  const band = `<div class="ivsr-left">${sr2Strips}<div class="ivsr-band"><div class="ivsr-rule" data-r="rule"><div class="ivsr-gut" data-r="gut"></div><div class="ivsr-sc"><div class="ivsr-scr" data-r="scr"><div class="ivsr-rbox"><svg class="ivsr-svg" data-r="svg" role="img" aria-label="Mode Rule"></svg><div class="ivsr-grab" data-r="grab" tabindex="0" role="slider" aria-label="Note tape: slide to change key" aria-valuemin="0" aria-valuemax="11"></div><div class="ivsr-runh" data-r="runh" tabindex="0" role="slider" aria-label="Runner: slide to read one column"></div></div></div><div class="ivsr-fade l" data-r="fl"></div><div class="ivsr-fade r" data-r="fr"></div></div></div><div class="ivsr-mini" data-r="mini" hidden aria-hidden="true"><svg data-r="ms"></svg></div></div>`
+    + `<div class="ivsr-read" data-r="read" hidden aria-live="polite"><p data-r="readT"></p><button type="button" class="iv-btn is-quiet is-small" data-act="runoff">${ic('x')}<span class="iv-btn-t">Clear</span></button></div><div class="ivsr-under"><div class="ivsr-legend" data-r="legend"></div>${EMB ? '' : `<div class="ivsr-hint" data-r="hint" hidden><span>Turn sideways to see the whole rule.</span><button type="button" class="iv-btn is-small" data-act="fs" data-r="fs" hidden>Full screen</button></div>`}</div></div>`;
   const tail = EMB
     ? `<p class="ivsr-say" data-r="say" aria-live="polite"></p><div class="iv-fig-text">${cfg.listen ? `<p class="iv-lab-listen"><b>${esc(cfg.listenWord || 'Listen for')}</b><span>${cfg.listen}</span></p>` : ''}</div>${cfg.alt ? `<p class="iv-sr">${esc(cfg.alt)}</p>` : ''}`
     : `<section class="ivsr-insp" aria-label="Details"><div class="iv-seg is-tabs ivsr-tabs" role="tablist" aria-label="Details" data-r="tabs"></div><div class="ivsr-pane" role="tabpanel" data-r="pane"></div></section><p class="iv-sr" aria-live="polite" data-r="sr"></p>`
@@ -636,14 +878,23 @@ function make(kind, api, h, cfg) {
     st.stack = Math.max(3, Math.min(7, +st.stack || 4)); if (st.run != null) st.run = Math.max(0, +st.run || 0);
     if (st.L != null && okL(st.tonic, st.L) == null) st.L = null;
   }
-  const save = () => { if (TOOL) try { const { tonic, L, fam, mode, view, stack, chord, snd, tab } = st; localStorage.setItem(STORE, JSON.stringify({ tonic, L, fam, mode, view, stack, chord, snd, tab, v: 2 })); } catch (e) { } };
+  const save = () => { if (TOOL) try { const { tonic, L, fam, mode, view, stack, chord, snd, tab, penta2 } = st; IntervalStore.set(STORE, JSON.stringify({ tonic, L, fam, mode, view, stack, chord, snd, tab, penta2: !!penta2, v: 2 })); } catch (e) { } };
   /* the selected scale's own letter, kept when the key came from the app (F♯ stays F♯, G♭ stays G♭) */
   const selL = () => okL(st.tonic, st.L);
 
   /* ---------- models per view ---------- */
   function cellsFor(sc, off, col) {
     const hh = homeTri(sc).ix, cn = col ? charNotes(sc) : null;
-    const c = sc.p.map((s, k) => ({ s: off + s, lab: lt(sc.lb[k]), pc: mod(sc.pc + s), home: k === 0, ct: !PLAIN && k > 0 && hh.includes(k), bl: !PLAIN && !!(cn && cn.ks.includes(k)), k }));
+    const p2 = (!PLAIN && st.penta2 && st.view !== 'chords') ? pentatonicPlusTwo(sc.p) : null;
+    const p2Ok = !!(p2 && p2.supported);
+    const p2Sk = p2Ok ? new Set(p2.skeleton) : null;
+    const p2Col = p2Ok ? new Set(p2.colourIndices) : null;
+    const c = sc.p.map((s, k) => ({
+      s: off + s, lab: lt(sc.lb[k]), pc: mod(sc.pc + s), home: k === 0,
+      ct: !PLAIN && k > 0 && (p2Ok ? p2Sk.has(s) : hh.includes(k)),
+      bl: !PLAIN && (p2Ok ? p2Col.has(k) : !!(cn && cn.ks.includes(k))),
+      k,
+    }));
     c.push({ s: off + 12, lab: '8', pc: sc.pc, home: true, k: 0 }); return c;
   }
   function model() {
@@ -732,17 +983,49 @@ function make(kind, api, h, cfg) {
     if (pendingRun != null) { st.run = 0; const sl = selLane(), s0 = sl.cells[0].s; let best = 0, bd = 99; for (let s = 0; s < M.span; s++) if (mod(M.base + s) === pendingRun) { const d = Math.abs(s - s0 - 3); if (d < bd) { bd = d; best = s; } } st.run = best; pendingRun = null; }
     const L = M.lanes, sp = M.span, T = G.tape, cw = G.cw;
     let lanes = '', clipN = '', clipH = '', fills = '', lamps = '', pools = '', tags = '', outl = '', marks = '', hits = '';
+    const filterSet = (TOOL && st.filterOn && Array.isArray(st.filterPcs) && st.filterPcs.length && st.view !== 'chords') ? new Set(st.filterPcs.map(x => mod(x))) : null;
+    const laneMatches = ln => {
+      if (!filterSet) return true;
+      const pcs = new Set(ln.sc.p.map(s => mod(ln.sc.pc + s)));
+      for (const req of filterSet) if (!pcs.has(req)) return false;
+      return true;
+    };
     L.forEach((ln, l) => {
-      const b = G.lane(l); lanes += rr(b, 'sr-lane' + ((st.view === 'chords' ? ln.mi === st.chord : ln.sel) ? ' sel' : ''), '', 9) + `<path class="sr-laneE" d="M${r1(b.x + 8)} ${r1(b.y + .5)}H${r1(b.x + b.w - 8)}"/>`;
+      ln.matchFilter = laneMatches(ln);
+      const dimCls = ln.matchFilter ? '' : ' sr-row-dim';
+      const isSelRow = st.view === 'chords' ? ln.mi === st.chord : ln.sel;
+      const b = G.lane(l); lanes += rr(b, 'sr-lane' + (isSelRow ? ' sel' : '') + dimCls, '', 9) + `<path class="sr-laneE${dimCls}" d="M${r1(b.x + 8)} ${r1(b.y + .5)}H${r1(b.x + b.w - 8)}"/>`;
       ln.cells.forEach(c => {
         const w = G.win(l, c.s); (c.home ? (clipH += rr(w)) : (clipN += rr(w)));
-        fills += rr(w, 'sr-wf', ` data-k="${l}:${c.s}"`);
+        fills += rr(w, 'sr-wf' + dimCls, ` data-k="${l}:${c.s}"`);
         lamps += rr(w, 'sr-lamp', ` data-g="${l}:${c.s}" fill="url(#${uid}L)"`);
         pools += `<circle class="sr-pool" data-p="${l}:${c.s}" cx="${r1(w.x + w.w / 2)}" cy="${r1(w.y + w.h / 2)}" r="${r1(Math.max(w.w, w.h) * 1.65)}" fill="url(#${uid}P)"/>`; // the neck's pool: full at the card's edge, gone by 3.3 radii
-        const t = G.tag(l, c.s); tags += tag(t.x, t.y, c.lab, kindOf(c), cw - 3);
-        outl += rr(w, 'sr-wo' + (c.home ? ' hm' : c.bl ? ' bl' : '')) + `<path class="sr-sh" data-h="${l}:${c.s}" d="M${r1(w.x + 1.5)} ${r1(w.y + 1.8)}h${r1(w.w - 3)}"/>`;
-                if (c.from != null) marks += rr(G.win(l, c.from), 'sr-ghost');
+        const t = G.tag(l, c.s); tags += `<g class="${ln.matchFilter ? '' : 'sr-row-dim'}">` + tag(t.x, t.y, c.lab, kindOf(c), cw - 3) + `</g>`;
+        outl += rr(w, 'sr-wo' + (c.home ? ' hm' : c.bl ? ' bl' : '') + dimCls) + `<path class="sr-sh${dimCls}" data-h="${l}:${c.s}" d="M${r1(w.x + 1.5)} ${r1(w.y + 1.8)}h${r1(w.w - 3)}"/>`;
+        if (c.from != null) marks += rr(G.win(l, c.from), 'sr-ghost' + dimCls);
       });
+      // SR2: stacked-thirds spine arcs + avoid-note dotted ring on degree focus or Chords selected lane
+      if (TOOL && isSelRow && ln.sc && ln.sc.p.length === 7 && (st.degFocus != null || st.view === 'chords')) {
+        const deg = st.view === 'chords' ? st.chord : st.degFocus;
+        const spInfo = stackedThirdsArcs(ln.sc, deg, st.stack || 4);
+        spInfo.arcs.forEach(arc => {
+          const sA = ln.off + (st.view === 'chords' ? arc.fromSemi - ln.off : mod(arc.fromSemi));
+          const sB = ln.off + (st.view === 'chords' ? arc.toSemi - ln.off : mod(arc.toSemi));
+          if (sA >= 0 && sB < sp && sA !== sB) {
+            const wA = G.win(l, sA), wB = G.win(l, sB);
+            const x1 = wA.x + wA.w / 2, x2 = wB.x + wB.w / 2, y0 = wA.y + 2;
+            const arch = Math.min(18, Math.max(9, Math.abs(x2 - x1) * 0.14));
+            marks += `<path class="sr-spine" d="M${r1(x1)} ${r1(y0)} Q${r1((x1 + x2) / 2)} ${r1(y0 - arch)} ${r1(x2)} ${r1(y0)}"/>`;
+          }
+        });
+        spInfo.avoid.forEach(av => {
+          const sAv = (st.view === 'chords' ? 0 : ln.off) + mod(av.semi);
+          if (sAv >= 0 && sAv < sp) {
+            const wAv = G.win(l, sAv);
+            marks += rr({ x: wAv.x - 2.5, y: wAv.y - 2.5, w: wAv.w + 5, h: wAv.h + 5 }, 'sr-avoid', '', 5);
+          }
+        });
+      }
       (ln.conns || []).forEach(cn => {
         const a = G.win(l, cn.a), b2 = G.win(l, cn.b), my = a.y + a.h / 2, dy = G.tag(l, 0).y, x1 = a.x + a.w + 4, x2 = b2.x - 4, mx = (x1 + x2) / 2;
         marks += `<line class="sr-cn" x1="${r1(a.x + a.w)}" y1="${r1(my)}" x2="${r1(b2.x)}" y2="${r1(my)}"/><path class="sr-dim" d="M${r1(x1)} ${r1(dy - 4)}v8M${r1(x2)} ${r1(dy - 4)}v8M${r1(x1)} ${r1(dy)}H${r1(x2)}"/>` + rr({ x: mx - 8, y: dy - 8, w: 16, h: 16 }, 'sr-dbg', '', 3) + tx(mx, dy + G.tf * .36, cn.g, 'sr-pt');
@@ -777,7 +1060,7 @@ function make(kind, api, h, cfg) {
   function drawGutter() {
     const narrow = ruleEl.classList.contains('narrow');
     gut.innerHTML = `<div class="ivsr-gt" style="height:${G.TH}px;margin-bottom:${G.GT}px">${narrow ? '<b>Tape</b>key' : '<b>Tape</b>drag for key'}</div>`
-      + M.lanes.map((ln, l) => `<button type="button" class="ivsr-lk" data-l="${l}" aria-pressed="${st.view === 'chords' ? ln.mi === st.chord : ln.sel}" style="height:${G.BH}px;margin-bottom:${G.LH - G.BH}px" title="${esc(ln.title + ' · ' + ln.sub)}"><b>${esc(narrow ? (ln.n1 || ln.l1) : ln.title)}</b>${(narrow ? ln.l2 : ln.sub) ? `<small>${esc(narrow ? ln.l2 : ln.sub)}</small>` : ''}</button>`).join('')
+      + M.lanes.map((ln, l) => { const vp = (!narrow && st.view !== 'chords') ? vampFor(ln.sc) : null; const hideName = !!(TOOL && st.recallOn && quizState && quizState.laneIdx === l && !quizState.done); const titleTxt = hideName ? '??? Mode' : (narrow ? (ln.n1 || ln.l1) : ln.title); const subTxt = hideName ? 'Name this row' : (narrow ? ln.l2 : ln.sub); const btnHtml = `<button type="button" class="ivsr-lk" data-l="${l}" aria-pressed="${st.view === 'chords' ? ln.mi === st.chord : ln.sel}" style="height:${G.BH}px" title="${esc(titleTxt + (subTxt ? ' · ' + subTxt : ''))}"><b>${esc(titleTxt)}</b>${subTxt ? `<small>${esc(subTxt)}</small>` : ''}</button>`; return `<div class="ivsr-lk-wrap${ln.matchFilter === false ? ' is-dim' : ''}" style="height:${G.BH}px;margin-bottom:${G.LH - G.BH}px">${btnHtml}${vp ? `<button type="button" class="ivsr-vamp" data-vamp="${l}" aria-label="Play ${esc(ln.sc.m.n)} vamp (${esc(vp.label)})" title="Play ${esc(vp.label)} vamp">${I.play}</button>` : ''}</div>`; }).join('')
       + `<div class="ivsr-gt" style="height:${G.RUN - G.LH + G.BH}px">${RON() ? (narrow ? '<b>Note</b>' : '<b>Reading</b>drag the tab') : (narrow ? 'Tap a note' : '<b>Read a note</b>tap any window')}</div>`;
   }
   function applyOff() { const t = `translate(${r1(OFF)} 0)`; svg.querySelectorAll('.mv').forEach(g => g.setAttribute('transform', t)); }
@@ -827,7 +1110,76 @@ function make(kind, api, h, cfg) {
   function playHome() { const l = M.lanes.indexOf(selLane()); if (st.view === 'chords' || l < 0) { note(midiOf(0), null); return; } const c = M.lanes[l].cells[0]; note(midiOf(c.s), `${l}:${c.s}`); }
   function playHomeChord() { const ln = selLane(), l = M.lanes.indexOf(ln), ix = homeTri(ln.sc).ix; const cs = ix.map(k => ln.cells.find(c => c.k === k && c.s < ln.cells[0].s + 12)).filter(Boolean); play(cellsEv(l, cs, 0).concat(cellsEv(l, cs, cs.length + .5, true)), homeTri(ln.sc).sym); }
   function playAll() { let ev = []; M.lanes.forEach((ln, l) => { ev = ev.concat(cellsEv(l, ln.cells, l * 4, true)); }); play(ev, 'The row of chords'); }
-  function stopAll() { AU.stop(); setBusy(false); }
+  function stopDrone() {
+    droneOn = false;
+    if (R.drone) R.drone.setAttribute('aria-pressed', 'false');
+    if (!droneNodes) return;
+    const snap = droneNodes;
+    droneNodes = null;
+    try {
+      const { ctx: ac, gain, oscs } = snap;
+      const now = ac.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(gain.gain.value, now);
+      gain.gain.linearRampToValueAtTime(0.0001, now + 0.12);
+      setTimeout(() => {
+        oscs.forEach(o => { try { o.stop(); o.disconnect(); } catch (e) {} });
+        try { ac.close && ac.close(); } catch (e) {}
+      }, 160);
+    } catch (e) {
+      try { snap.ctx && snap.ctx.close && snap.ctx.close(); } catch (e2) {}
+    }
+  }
+  function startDrone() {
+    try {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      const prefs = APP && api && api.context && api.context.prefs ? api.context.prefs() : {};
+      if (prefs.sound === false || prefs.volume === 0) return;
+      const volScale = typeof prefs.volume === 'number' ? prefs.volume : 0.85;
+      stopDrone();
+      const ac = (typeof window !== 'undefined' && window.IntervalQuality && window.IntervalQuality.newContext) ? window.IntervalQuality.newContext() : new C();
+      if (ac.state === 'suspended') ac.resume();
+      const rootMidi = 40 + mod(st.tonic - 4); // E2..D#3 range
+      const f1 = 440 * Math.pow(2, (rootMidi - 69) / 12);
+      const f5 = 440 * Math.pow(2, (rootMidi + 7 - 69) / 12);
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
+      const gain = ac.createGain(); gain.gain.setValueAtTime(0.0001, ac.currentTime);
+      gain.gain.linearRampToValueAtTime(Math.max(0.005, 0.14 * volScale), ac.currentTime + 0.14);
+      const o1 = ac.createOscillator(); o1.type = 'triangle'; o1.frequency.value = f1;
+      const o5 = ac.createOscillator(); o5.type = 'sine'; o5.frequency.value = f5;
+      const g5 = ac.createGain(); g5.gain.value = 0.65;
+      o1.connect(lp); o5.connect(g5).connect(lp); lp.connect(gain).connect(ac.destination);
+      o1.start(); o5.start();
+      droneNodes = { ctx: ac, gain, oscs: [o1, o5] };
+      droneOn = true;
+      if (R.drone) R.drone.setAttribute('aria-pressed', 'true');
+    } catch (e) { droneOn = false; }
+  }
+  function syncDronePitch() {
+    if (!droneOn || !droneNodes) return;
+    try {
+      const rootMidi = 40 + mod(st.tonic - 4);
+      const f1 = 440 * Math.pow(2, (rootMidi - 69) / 12);
+      const f5 = 440 * Math.pow(2, (rootMidi + 7 - 69) / 12);
+      const now = droneNodes.ctx.currentTime;
+      droneNodes.oscs[0].frequency.setTargetAtTime(f1, now, 0.04);
+      droneNodes.oscs[1].frequency.setTargetAtTime(f5, now, 0.04);
+    } catch (e) {}
+  }
+  function playVamp(l) {
+    const ln = M.lanes[l]; if (!ln) return;
+    const vp = vampFor(ln.sc); if (!vp) { playLane(l); return; }
+    const baseMidi = 48 + mod(ln.sc.pc);
+    const ev = [];
+    for (let bar = 0; bar < 2; bar++) {
+      const ch = vp.chords[bar % vp.chords.length];
+      const t0 = bar * 4;
+      ev.push({ midis: ch.map(s => baseMidi + s), at: t0, len: 3.6, keys: ch.map(s => `${l}:${mod(s)}`) });
+    }
+    play(ev, `${ln.sc.name} vamp (${vp.label})`);
+  }
+  function stopAll() { AU.stop(); stopDrone(); setBusy(false); }
   const offT = AU.onTransport(t => { if (!root.isConnected && root.__seen) { offT && offT(); return; } root.__seen = root.__seen || root.isConnected; if (t && !t.playing) setBusy(false); });
 
   /* ---------- the inspector (tool) ---------- */
@@ -858,7 +1210,12 @@ function make(kind, api, h, cfg) {
     const steps = sc.p.map((s, k) => (k < n - 1 ? sc.p[k + 1] : 12) - s);
     const br = f.pcs.map((_, i) => bright(rot(f.pcs, i))).sort((a, b) => b - a), rank = br.indexOf(bright(sc.p)) + 1;
     const cn = charNotes(sc), aka = [sc.m.aka, sc.m.book.length ? 'book: ' + sc.m.book.map(b => `“${b}”`).join(', ') : ''].filter(Boolean).join(' · ');
-    const acts = [btn('Hear scale', 'hear-scale', ic('play'), 'is-primary'), btn('Hear home chord', 'hear-home', '', 'is-quiet')];
+    const vp = vampFor(sc);
+    const brg = diatonicBridge(sc.p);
+    const acts = [btn('Hear scale', 'hear-scale', ic('play'), 'is-primary')];
+    if (vp) acts.push(btn(`Vamp (${vp.label})`, 'hear-vamp', ic('play'), 'is-quiet'));
+    acts.push(btn('Hear home chord', 'hear-home', '', 'is-quiet'));
+    if (APP) acts.push(btn('Open on Neck', 'open-neck', '', 'is-quiet'));
     if (APP) {
       const id = appId(f.id, sc.i), c = ctx(), here = c && id && c.scale === id && c.tonic.letter === sc.L && (c.tonic.acc || 0) === sc.acc;
       if (id) acts.push(btn(VAMP[id] ? `Jam: ${sc.name} vamp` : `Jam in ${sc.nm[0]} ${id === 'major' ? 'major' : id === 'minor' ? 'minor' : sc.m.n}`, 'jam', ic('jam'), 'is-quiet'));
@@ -867,7 +1224,7 @@ function make(kind, api, h, cfg) {
       if (cn && cn.ks.length) { const k = cn.ks[0], lab = lt(sc.lb[k]), iv = IVID[lab]; if (iv) acts.push(`<a class="iv-btn is-quiet" href="#/fretboard/intervals?ref=${encodeURIComponent(sc.nm[0])}&iv=${iv}&from=modes">The ${esc(lab)} in Intervals</a>`); }
     }
     const note = sc.m.note ? `<p class="ivsr-note">${esc(sc.m.note)}</p>` : '';
-    return `<div class="ivsr-p2"><div><p class="iv-kicker">${esc(f.name)} · mode ${sc.i + 1}</p><h3 class="ivsr-h">${esc(sc.name)}</h3>${aka ? `<p class="ivsr-aka">${esc(aka)}</p>` : ''}${note}<div class="ivsr-chips">${(ln.full || ln.cells).map(c => chip(l, c)).join('')}</div><div class="ivsr-acts">${acts.join('')}</div></div>
+    return `<div class="ivsr-p2"><div><p class="iv-kicker">${esc(f.name)} · mode ${sc.i + 1}</p><h3 class="ivsr-h">${esc(sc.name)}</h3>${brg ? `<div class="ivsr-bridge" data-r="bridge">${esc(brg.badge)}</div>` : ''}${aka ? `<p class="ivsr-aka">${esc(aka)}</p>` : ''}${note}<div class="ivsr-chips">${(ln.full || ln.cells).map(c => chip(l, c)).join('')}</div><div class="ivsr-acts">${acts.join('')}</div></div>
       <dl class="ivsr-facts"><dt>Steps</dt><dd>${steps.map(g => STEP[g] || g).join(' ')}</dd>
       <dt>Home chord</dt><dd>${esc(hh.c7 ? hh.c7.name + ' · ' + hh.c7.t.map(x => x.name).join(' ') : hh.sym + ' · ' + hh.ix.map(k => sc.nm[k]).join(' '))}</dd>
       ${sc.i ? `<dt>Same notes as</dt><dd>${esc(sc.nm[mod(n - sc.i, n)] + ' ' + f.m1)}</dd>` : f.id === 'diatonic' ? `<dt>Relative minor</dt><dd>${esc(sc.nm[5])} Aeolian, same notes</dd>` : ''}
@@ -971,7 +1328,105 @@ function make(kind, api, h, cfg) {
   }
 
   /* ---------- controls ---------- */
-  const LG = (kd, txt) => { const s = { home: '<rect x="2" y="2" width="16" height="12" rx="2" fill="var(--sr-ac)"/>', ct: '<rect x="1" y="2" width="18" height="12" rx="6" fill="var(--sr-i1)"/>', blue: '<path d="M5 2h10l4 6-4 6H5L1 8z" fill="var(--sr-b)"/>', root: '<path d="M10 1l7 7-7 7-7-7z" fill="var(--sr-ac)"/>', lit: '<defs><radialGradient id="ivsrLgLamp" cx=".5" cy=".5" r=".72" fx=".5" fy=".4"><stop offset="0" class="sr-l0"/><stop offset=".35" class="sr-l1"/><stop offset=".7" class="sr-l2"/><stop offset="1" class="sr-l3"/></radialGradient><radialGradient id="ivsrLgPool"><stop offset="0" class="sr-p0" stop-opacity=".9"/><stop offset=".33" class="sr-p0" stop-opacity=".3"/><stop offset=".67" class="sr-p0" stop-opacity=".06"/><stop offset="1" class="sr-p0" stop-opacity="0"/></radialGradient></defs><circle cx="10" cy="8" r="10" fill="url(#ivsrLgPool)" style="mix-blend-mode:multiply;opacity:.55"/><rect x="4" y="3" width="12" height="10" rx="2.5" fill="url(#ivsrLgLamp)" stroke="var(--sr-ln)" stroke-width=".8"/>', run: '<rect x="5" y="0" width="10" height="16" rx="2" fill="var(--sr-i1)" opacity=".08"/><path d="M10 0v16" stroke="var(--sr-i1)" stroke-width="1.4"/>', ghost: '<rect x="2" y="2" width="16" height="12" rx="2" fill="none" stroke="var(--sr-i3)" stroke-dasharray="3 2"/>' }[kd]; return `<span><svg viewBox="0 0 20 16" aria-hidden="true">${s}</svg>${txt}</span>`; };
+  const LG = (kd, txt) => { const s = { home: '<rect x="2" y="2" width="16" height="12" rx="2" fill="var(--sr-ac)"/>', ct: '<rect x="1" y="2" width="18" height="12" rx="6" fill="var(--sr-i1)"/>', blue: '<path d="M5 2h10l4 6-4 6H5L1 8z" fill="var(--sr-b)"/>', root: '<path d="M10 1l7 7-7 7-7-7z" fill="var(--sr-ac)"/>', lit: '<defs><radialGradient id="ivsrLgLamp" cx=".5" cy=".5" r=".72" fx=".5" fy=".4"><stop offset="0" class="sr-l0"/><stop offset=".35" class="sr-l1"/><stop offset=".7" class="sr-l2"/><stop offset="1" class="sr-l3"/></radialGradient><radialGradient id="ivsrLgPool"><stop offset="0" class="sr-p0" stop-opacity=".9"/><stop offset=".33" class="sr-p0" stop-opacity=".3"/><stop offset=".67" class="sr-p0" stop-opacity=".06"/><stop offset="1" class="sr-p0" stop-opacity="0"/></radialGradient></defs><circle cx="10" cy="8" r="10" fill="url(#ivsrLgPool)" style="mix-blend-mode:multiply;opacity:.55"/><rect x="4" y="3" width="12" height="10" rx="2.5" fill="url(#ivsrLgLamp)" stroke="var(--sr-ln)" stroke-width=".8"/>', run: '<rect x="5" y="0" width="10" height="16" rx="2" fill="var(--sr-i1)" opacity=".08"/><path d="M10 0v16" stroke="var(--sr-i1)" stroke-width="1.4"/>', ghost: '<rect x="2" y="2" width="16" height="12" rx="2" fill="none" stroke="var(--sr-i3)" stroke-dasharray="3 2"/>', avoid: '<rect x="2" y="2" width="16" height="12" rx="3" fill="none" stroke="var(--sr-ac)" stroke-width="1.6" stroke-dasharray="2 2.2"/>' }[kd]; return `<span><svg viewBox="0 0 20 16" aria-hidden="true">${s}</svg>${txt}</span>`; };
+  function nextQuizQuestion() {
+    if (!M || !M.lanes || !M.lanes.length) return;
+    const pool = M.lanes.map((ln, idx) => ({ ln, idx })).filter(x => x.ln.sc && x.ln.sc.p.length === 7);
+    if (!pool.length) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    const cn = charNotes(pick.ln.sc);
+    const charTxt = cn && cn.text.length ? cn.text.join(' ') : '1 3 5';
+    const others = pool.filter(x => x.idx !== pick.idx).sort(() => Math.random() - 0.5).slice(0, 3);
+    const opts = [pick, ...others].sort((a, b) => a.idx - b.idx);
+    quizState = {
+      laneIdx: pick.idx,
+      modeName: pick.ln.sc.m.n,
+      fullName: pick.ln.sc.name,
+      itemKey: `${F().id}:${pick.ln.mi}`,
+      prompt: `Row hidden: which mode of ${pick.ln.sc.nm[0]} carries characteristic degree ${charTxt}?`,
+      options: opts.map(o => ({ idx: o.idx, label: o.ln.sc.m.n })),
+      done: false,
+      ok: false,
+      chosen: null,
+    };
+  }
+  function renderSr2Strips() {
+    if (!TOOL) return;
+    if (R.filterBtn) R.filterBtn.setAttribute('aria-pressed', String(!!st.filterOn));
+    if (R.recallBtn) R.recallBtn.setAttribute('aria-pressed', String(!!st.recallOn));
+    // 1. Reverse Pitch-Class Filter bar
+    if (R.pcbar) {
+      R.pcbar.hidden = !(st.filterOn && st.view !== 'chords');
+      if (!R.pcbar.hidden) {
+        const names = M.ctx.flat ? FL : SH;
+        const set = new Set(st.filterPcs || []);
+        const matchCount = M.lanes.filter(l => l.matchFilter !== false).length;
+        R.pcbar.innerHTML = `<span class="ivsr-degbar-l">Filter notes (${matchCount}/${M.lanes.length})</span>`
+          + Array.from({ length: 12 }, (_, k) => {
+            const pc = mod(M.base + k);
+            const on = set.has(pc);
+            return `<button type="button" class="ivsr-pcbtn" data-fpc="${pc}" aria-pressed="${on}">${esc(M.ctx.map[pc] || names[pc])}</button>`;
+          }).join('')
+          + `<button type="button" class="ivsr-pcbtn" data-act="fpc-live" aria-pressed="${!!st.filterLive}" title="Feed live Listen chromagram into note filter">Live</button>`
+          + (set.size ? `<button type="button" class="iv-btn is-quiet is-small" data-act="fpc-clear">Clear</button>` : '');
+      }
+    }
+    // 2. In-place Recall SRS micro-quiz
+    if (R.quiz) {
+      R.quiz.hidden = !st.recallOn;
+      if (st.recallOn) {
+        if (!quizState) nextQuizQuestion();
+        if (quizState) {
+          R.quiz.innerHTML = `<p class="ivsr-quiz-q"><b>Recall:</b> ${esc(quizState.done ? (quizState.ok ? `Right — ${quizState.fullName}!` : `It’s ${quizState.fullName}.`) : quizState.prompt)}</p>`
+            + `<div class="ivsr-quiz-opts">`
+            + (quizState.done
+              ? `<button type="button" class="iv-btn is-quiet is-small" data-act="quiz-hear">${ic('play')}<span>Hear</span></button><button type="button" class="iv-btn is-primary is-small" data-act="quiz-next">Next</button>`
+              : quizState.options.map(o => `<button type="button" class="iv-btn is-quiet is-small" data-qans="${o.idx}">${esc(o.label)}</button>`).join(''))
+            + `</div>`;
+        }
+      }
+    }
+    // 3. Degree column bar (stacked-thirds spine arcs + avoid ring + parallel borrowed chords)
+    if (R.degbar) {
+      const sc = selLane().sc;
+      R.degbar.hidden = !(sc && sc.p.length === 7 && st.view !== 'chords');
+      if (!R.degbar.hidden) {
+        const spInfo = st.degFocus != null ? stackedThirdsArcs(sc, st.degFocus, st.stack || 4) : null;
+        const avoidNote = spInfo && spInfo.avoid.length ? ` · Avoid: ${spInfo.avoid.map(a => `${a.name} (${a.degree})`).join(', ')}` : '';
+        R.degbar.innerHTML = `<span class="ivsr-degbar-l">${st.view === 'parallel' ? 'Degree / Borrowed' : 'Stack 3rds'}</span>`
+          + sc.p.map((_, d) => {
+            const C = chordOf(sc, d, st.stack || 4);
+            const on = st.degFocus === d;
+            return `<button type="button" class="ivsr-degbtn" data-deg="${d}" aria-pressed="${on}" title="${esc(C.name)}">${esc(C.romB)}</button>`;
+          }).join('')
+          + (spInfo && spInfo.chord ? `<span class="ivsr-mute" style="font-size:13px;margin-left:4px"><b>${esc(spInfo.chord.name)}</b> (${spInfo.chord.t.map(x => esc(x.name)).join('–')})${esc(avoidNote)}</span>` : '');
+      }
+    }
+    // 4. Parallel Borrowed-Chord Column strip
+    if (R.borrow) {
+      const showB = st.view === 'parallel' && st.degFocus != null && selLane().sc && selLane().sc.p.length === 7;
+      R.borrow.hidden = !showB;
+      if (showB) {
+        const list = parallelBorrowedChords(st.tonic, st.degFocus, st.fam, st.stack || 4);
+        R.borrow.innerHTML = `<span class="ivsr-degbar-l">Borrowed on ${ROM[st.degFocus]}</span>`
+          + list.map((b, idx) => `<span class="ivsr-bcard${b.isHomeDiatonic ? ' is-home' : ''}"><b>${esc(b.symbol)}</b><small>${esc(b.roman)} · ${esc(b.sourceMode)}</small><button type="button" class="iv-btn is-quiet is-small" data-bhear="${idx}" title="Hear cadence I → ${esc(b.symbol)} → I">Hear cadence</button>${APP ? `<a class="iv-btn is-quiet is-small" data-bjam="${idx}" href="${esc(b.jamHref)}">Send to Jam</a>` : ''}</span>`).join('');
+      }
+    }
+  }
+  function playBorrowedCadence(bIdx) {
+    if (st.degFocus == null) return;
+    const list = parallelBorrowedChords(st.tonic, st.degFocus, st.fam, st.stack || 4);
+    const b = list[bIdx]; if (!b) return;
+    const baseMidi = 48 + mod(st.tonic);
+    const home = [0, 4, 7];
+    const bor = b.tones.map(t => mod(t.pc - st.tonic));
+    const ev = [
+      { midis: home.map(s => baseMidi + s), at: 0, len: 2.6 },
+      { midis: bor.map(s => baseMidi + s), at: 3, len: 2.8 },
+      { midis: home.map(s => baseMidi + s), at: 6.2, len: 3.2 },
+    ];
+    play(ev, `Cadence: I → ${b.symbol} → I`);
+  }
   function controls() {
     const f = F();
     if (R.keyv) R.keyv.textContent = M.sel.nm[0];
@@ -984,9 +1439,13 @@ function make(kind, api, h, cfg) {
     }
     if (EMB && cfg.legend === false) R.legend.innerHTML = '';
     else if (PLAIN) R.legend.innerHTML = LG('home', 'Home') + LG('lit', 'Sounding') + (RON() ? LG('run', 'Note you’re reading') : '');
-    else R.legend.innerHTML = st.view === 'chords' ? LG('root', 'Chord root') + LG('home', 'Home') + LG('ct', 'Chord tone') + LG('lit', 'Sounding') + (RON() ? LG('run', 'Note you’re reading') : '')
-      : LG('home', 'Home') + LG('ct', 'Home-chord tone') + LG('blue', st.view === 'parallel' ? 'Moved note' : 'Characteristic') + (st.view === 'parallel' ? LG('ghost', 'Where it was') : '') + LG('lit', 'Sounding') + (RON() ? LG('run', 'Note you’re reading') : '');
+    else R.legend.innerHTML = st.view === 'chords' ? LG('root', 'Chord root') + LG('home', 'Home') + LG('ct', 'Chord tone') + LG('avoid', 'Avoid (½-step rub)') + LG('lit', 'Sounding') + (RON() ? LG('run', 'Note you’re reading') : '')
+      : LG('home', 'Home') + LG('ct', 'Home-chord tone') + LG('blue', st.view === 'parallel' ? 'Moved note' : 'Characteristic') + (st.view === 'parallel' ? LG('ghost', 'Where it was') : '') + (st.degFocus != null ? LG('avoid', 'Avoid (½-step rub)') : '') + LG('lit', 'Sounding') + (RON() ? LG('run', 'Note you’re reading') : '');
     if (R.snd) R.snd.setAttribute('aria-pressed', String(!!st.snd));
+    if (R.penta2) { R.penta2.hidden = st.view === 'chords'; R.penta2.setAttribute('aria-pressed', String(!!st.penta2)); }
+    if (R.drone) R.drone.setAttribute('aria-pressed', String(!!droneOn));
+    renderSr2Strips();
+    syncDronePitch();
     if (R.lead) {
       R.kick.textContent = `Modes · ${M.sel.nm[0]}`;
       R.lead.textContent = LEAD[st.view];
@@ -1021,7 +1480,7 @@ function make(kind, api, h, cfg) {
       return `<button type="button" class="ivsr-opt" data-go="${f.id},${i}"${(f.id + ',' + i) === cur ? ' aria-current="true"' : ''}><span class="ivsr-opt-n">${i + 1}</span><span class="ivsr-opt-t"><b>${esc(m.n)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="ivsr-opt-f">${esc(form)}</span></button>`;
     };
     const grp = f => { const rows = f.modes.map((_, i) => row(f, i)).join(''); return rows ? `<section class="ivsr-grp"><h3>${esc(f.core ? f.name : f.name)}<span>${f.pcs.length} notes</span></h3>${rows}</section>` : ''; };
-    const core = FAM.filter(f => f.core).map(grp).join(''), xs = FAM.filter(f => !f.core).map(grp).join('');
+    const core = FAM.filter(f => SR1_CORE_FAMILIES.includes(f.id)).map(grp).join(''), xs = FAM.filter(f => !SR1_CORE_FAMILIES.includes(f.id)).map(grp).join('');
     const uniq = new Set(LIB.map(x => x[1].join())).size, used = new Set(LIB.map(([n]) => PLACE[n].f.id)).size, inCore = LIB.filter(([n]) => PLACE[n].f.core).length;
     const rd = APP ? reading('LX-NAMES') : null;
     const intro = `<div class="ivsr-x"><p class="iv-kicker">From Scotty West’s exotic list</p><p>The book’s page lists ${LIB.length} names. They collapse to ${uniq} scales in ${used} families, and ${inCore} are modes of the families above. Current names lead; search still finds the book’s name.</p>${rd ? `<a class="iv-textlink" href="#/library/${rd.id}" data-act="close-nav">Read: ${esc(rd.title)}</a>` : ''}</div>`;
@@ -1042,7 +1501,7 @@ function make(kind, api, h, cfg) {
     refresh(); playLane(M.lanes.indexOf(st.view === 'chords' ? selLane() : M.lanes.find(x => x.mi === ln.mi))); panTo(l);
     if (R.sr) R.sr.textContent = st.view === 'chords' ? selLane().C.name : M.sel.name;
   }
-  gut.addEventListener('click', e => { const b = e.target.closest('.ivsr-lk'); if (b) selectLane(+b.dataset.l); });
+  gut.addEventListener('click', e => { const v = e.target.closest('[data-vamp]'); if (v) { AU.unlock(); playVamp(+v.dataset.vamp); return; } const b = e.target.closest('.ivsr-lk'); if (b) selectLane(+b.dataset.l); });
   function cellAct(t) { AU.unlock(); const l = +t.dataset.l, s = +t.dataset.s, ln = M.lanes[l]; if (!ln) return; const c = ln.cells.find(c => c.s === s); runTouched = true; if (st.run !== s) { st.run = s; refresh(); } if (c) note(midiOf(s), `${l}:${s}`); }
   svg.addEventListener('pointerdown', e => { lastPT = e.pointerType; if (e.pointerType === 'touch') return; const t = e.target.closest('[data-s]'); if (t) cellAct(t); });
   svg.addEventListener('click', e => { if (lastPT !== 'touch') return; const t = e.target.closest('[data-s]'); if (t) cellAct(t); });
@@ -1119,7 +1578,11 @@ function make(kind, api, h, cfg) {
     inspector();
   }
   root.addEventListener('click', e => {
-    const t = e.target.closest('[data-act],[data-go],[data-m],[data-ch],[data-view],[data-stack],[data-tab]'); if (!t || !root.contains(t)) return;
+    const t = e.target.closest('[data-act],[data-go],[data-m],[data-ch],[data-view],[data-stack],[data-tab],[data-deg],[data-fpc],[data-bhear],[data-qans]'); if (!t || !root.contains(t)) return;
+    if (t.dataset.deg != null) { const d = +t.dataset.deg; st.degFocus = st.degFocus === d ? null : d; refresh(); if (st.degFocus != null) { AU.unlock(); const C = chordOf(selLane().sc, d, st.stack || 4); const base = 48 + mod(st.tonic); play([{ midis: C.t.map(x => base + x.s), at: 0, len: 3 }], C.name); } return; }
+    if (t.dataset.fpc != null) { const pc = +t.dataset.fpc; const set = new Set(st.filterPcs || []); if (set.has(pc)) set.delete(pc); else set.add(pc); st.filterPcs = [...set]; AU.unlock(); note(60 + pc, null); refresh(); return; }
+    if (t.dataset.bhear != null) { AU.unlock(); playBorrowedCadence(+t.dataset.bhear); return; }
+    if (t.dataset.qans != null && quizState && !quizState.done) { const ans = +t.dataset.qans; quizState.chosen = ans; quizState.ok = ans === quizState.laneIdx; quizState.done = true; logRecallResult(quizState.itemKey, quizState.ok); AU.unlock(); playLane(quizState.laneIdx); refresh(); return; }
     if (t.dataset.view) { if (t.dataset.view === st.view) return; if (RON()) pendingRun = mod(M.base + st.run); st.view = t.dataset.view; OFF = 0; if (PAGE) try { history.replaceState(null, '', '#' + st.view); } catch (x) { } refresh(); scr.scrollLeft = 0; if (R.sr) R.sr.textContent = VIEWS.find(v => v[0] === st.view)[1]; return; }
     if (t.dataset.stack) { st.stack = +t.dataset.stack; refresh(); AU.unlock(); playLane(M.lanes.indexOf(selLane())); return; }
     if (t.dataset.tab) { st.tab = t.dataset.tab; inspector(); save(); return; }
@@ -1129,7 +1592,7 @@ function make(kind, api, h, cfg) {
     const a = t.dataset.act;
     if (a === 'kup' || a === 'kdn') { AU.unlock(); shiftBy(a === 'kup' ? 1 : -1); }
     else if (a === 'hear') hearMain();
-    else if (a === 'tip-x') { try { const all = JSON.parse(localStorage.getItem(TIPS) || '{}') || {}; all.modes = 1; localStorage.setItem(TIPS, JSON.stringify(all)); } catch (e) { } R.tip && R.tip.remove(); }
+    else if (a === 'tip-x') { try { const all = JSON.parse(IntervalStore.get(TIPS) || '{}') || {}; all.modes = 1; IntervalStore.set(TIPS, JSON.stringify(all)); } catch (e) { } R.tip && R.tip.remove(); }
     else if (a === 'help') { const o = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', String(o)); R.help.hidden = !o; o && window.ivTermsScan && window.ivTermsScan(R.help); }
     else if (a === 'snd') { st.snd = st.snd ? 0 : 1; AU.on = !!st.snd; if (!st.snd) stopAll(); controls(); save(); }
     else if (a === 'runoff') { st.run = null; runTouched = false; refresh(); }
@@ -1143,6 +1606,30 @@ function make(kind, api, h, cfg) {
     else if (a === 'jam') carryJam(false);
     else if (a === 'jam-parent') carryJam(true);
     else if (a === 'use') useKey();
+    else if (a === 'drone') { AU.unlock(); if (droneOn) stopDrone(); else startDrone(); }
+    else if (a === 'penta2') { st.penta2 = !st.penta2; refresh(); }
+    else if (a === 'filter') { st.filterOn = !st.filterOn; if (!st.filterOn) { st.filterPcs = []; st.filterLive = false; } refresh(); }
+    else if (a === 'fpc-live') {
+      st.filterLive = !st.filterLive;
+      if (st.filterLive && window.IVPAT && window.IVPAT.connectLiveInput && !(window.IntervalListen && window.IntervalListen.getState && window.IntervalListen.getState().active)) {
+        window.IVPAT.connectLiveInput('mic').catch(() => {});
+      }
+      refresh();
+    }
+    else if (a === 'fpc-clear') { st.filterPcs = []; refresh(); }
+    else if (a === 'recall') { st.recallOn = !st.recallOn; quizState = null; refresh(); }
+    else if (a === 'quiz-next') { nextQuizQuestion(); refresh(); }
+    else if (a === 'quiz-hear') { if (quizState) { AU.unlock(); playLane(quizState.laneIdx); } }
+    else if (a === 'hear-vamp') { stopAll(); playVamp(M.lanes.indexOf(selLane())); }
+    else if (a === 'open-neck') {
+      const f = F(), sc = selLane().sc, id = appId(f.id, sc.i);
+      stopAll();
+      if (APP && id) { try { api.context.set({ tonic: { letter: sc.L, acc: sc.acc }, scale: id }, { silent: true }); } catch (x) {} }
+      const patch = { compareMode: true, compareKind: st.view === 'relative' ? 'relative' : 'parallel', compareTarget: id || sc.m.n.toLowerCase() };
+      if (window.IntervalFretboardState) window.IntervalFretboardState.set(patch);
+      else if (typeof IntervalStore !== 'undefined') { try { const cur = JSON.parse(IntervalStore.get('interval.fb.v1') || '{}'); IntervalStore.set('interval.fb.v1', JSON.stringify(Object.assign(cur, patch))); } catch (x) {} }
+      location.hash = '#/fretboard/shapes?compare=1&from=modes';
+    }
   });
   if (R.dlg) {
     R.dlg.addEventListener('click', e => { if (e.target === R.dlg) closePicker(); });
@@ -1150,18 +1637,41 @@ function make(kind, api, h, cfg) {
     R.q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const b = R.list.querySelector('.ivsr-opt'); b && b.click(); } });
   }
   if (PAGE) addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VIEWS.some(x => x[0] === v) && v !== st.view) { st.view = v; refresh(); } });
+  else if (typeof addEventListener === 'function') {
+    addEventListener('hashchange', () => { if (droneOn && !/^#\/fretboard\/modes\b/.test(location.hash || '')) stopDrone(); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && droneOn) stopDrone(); });
+    addEventListener('iv:listen', (e) => {
+      if (!root.isConnected || !st.filterOn || !st.filterLive || !e.detail) return;
+      const ev = e.detail;
+      if (ev.type === 'frame' && Array.isArray(ev.chroma)) {
+        const pk = Math.max(...ev.chroma);
+        if (pk >= 0.1) { st.filterPcs = ev.chroma.map((v, i) => (v >= pk * 0.45 ? i : -1)).filter((i) => i >= 0).slice(0, 5); refresh(); }
+      } else if (ev.type === 'noteOn' && ev.midi > 0) {
+        const pc = mod(ev.midi), s = new Set(st.filterPcs || []); s.add(pc);
+        st.filterPcs = [...s].slice(-5); refresh();
+      }
+    });
+  }
   document.addEventListener('fullscreenchange', () => requestAnimationFrame(() => { if (root.isConnected) refresh(); }));
   /* sticky bar: a hairline appears once it is pinned */
   if (TOOL && 'IntersectionObserver' in window) {
     const hd = root.querySelector('.ivsr-head');
     new IntersectionObserver(([en]) => R.bar.classList.toggle('is-stuck', !en.isIntersecting && en.boundingClientRect.bottom < 120), { threshold: 0 }).observe(hd);
   }
-  /* width classes and redraws */
+  /* width classes, pinned-bar bleed, and redraws */
   let rq = 0, lastW = -1;
   new ResizeObserver(() => {
     cancelAnimationFrame(rq);
     rq = requestAnimationFrame(() => {
       const w = root.clientWidth; if (!w) return;
+      if (R.bar) {
+        const br = R.bar.getBoundingClientRect();
+        if (br.width) {
+          const mn = document.getElementById('iv-main'), ar = mn ? mn.getBoundingClientRect() : { left: 0, right: document.documentElement.clientWidth };
+          R.bar.style.setProperty('--fw-bleed-l', -Math.max(0, br.left - ar.left) + 'px');
+          R.bar.style.setProperty('--fw-bleed-r', -Math.max(0, ar.right - br.right) + 'px');
+        }
+      }
       root.classList.toggle('w-s', w < 560); root.classList.toggle('w-m', w >= 560 && w < 860); root.classList.toggle('w-l', w >= 860);
       if (!drag && !rdrag && Math.abs(w - lastW) > 0.5) { lastW = w; draw(); }
     });
@@ -1189,12 +1699,13 @@ function embed(block, api, h) {
   try { return make('embed', api, h, block).el; }
   catch (e) { console.warn('Slide rule demo failed', block && block.id, e); const d = document.createElement('div'); d.className = 'iv-lab-fallback'; d.textContent = block.alt || 'This demonstration couldn’t load here; the text around it describes what it shows.'; return d; }
 }
-(function wrapLab() {
+if (typeof window !== 'undefined') (function wrapLab() {
   const base = window.IVLAB;
   if (base && base.__sr) return;
   const w = function (hh) {
-    const inst = base ? base(hh) : { render: b => { const d = document.createElement('p'); d.className = 'iv-missing'; d.textContent = b.alt || 'This demonstration needs the full app.'; return d; } };
-    const r0 = inst.render.bind(inst);
+    const inst = (base && base.__i) ? base.__i : base ? base(hh) : { render: b => { const d = document.createElement('p'); d.className = 'iv-missing'; d.textContent = b.alt || 'This demonstration needs the full app.'; return d; } };
+    const r0 = inst.__r0 || inst.render.bind(inst);
+    inst.__r0 = r0;
     inst.render = (b, api, c) => (b && b.t === 'lab' && b.kind === 'rule') ? embed(b, api, hh) : r0(b, api, c);
     return inst;
   };
@@ -1213,7 +1724,7 @@ async function content(c, overlay) {
   return c;
 }
 
-window.IVSR = {
+const IVSR_API = {
   version: VERSION,
   tool(api, h, fallback) {
     injectCss();
@@ -1223,6 +1734,8 @@ window.IVSR = {
   embed,
   page(host) { injectCss(); const x = make('page', null, null); host.appendChild(x.el); requestAnimationFrame(() => x.refit()); return x; },
   content,
-  data: { FAM, LIB, PLACE, labels, rot, lt },
+  data: { FAM, LIB, PLACE, labels, rot, lt, chordOf, SR1_CORE_FAMILIES, SR1_VAMPS, pentatonicPlusTwo, diatonicBridge, vampFor, scaleObj, stackedThirdsArcs, parallelBorrowedChords, reverseFilterModes, logRecallResult },
 };
+if (typeof window !== 'undefined') window.IVSR = IVSR_API;
+if (typeof module !== 'undefined' && module.exports) module.exports = IVSR_API;
 })();

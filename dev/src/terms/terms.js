@@ -182,7 +182,7 @@
   let playGen = 0;
   function hear(t, fam, btn) {
     const B = window.IntervalBand;
-    let prefs = {}; try { prefs = JSON.parse(localStorage.getItem('interval.prefs.v1') || '{}'); } catch (e) {}
+    let prefs = {}; try { prefs = JSON.parse(IntervalStore.get('interval.prefs.v1') || '{}'); } catch (e) {}
     if (prefs.sound === false || prefs.volume === 0 || !B || !B.note) return;
     const spec = (t.H && t.H[fam]) || t.h; if (!spec) return;
     const ev = events(spec, fam === 'bass' && !(t.H && t.H.bass) ? -12 : 0);
@@ -334,7 +334,7 @@
 
   function open(id, anchor, o = {}) {
     if (!BY[id]) return false;
-    const fam = (anchor && anchor.dataset && FAM[anchor.dataset.fam]) || family();
+    const fam = family() || (anchor && anchor.dataset && FAM[anchor.dataset.fam]) || 'guitar';
     if (!card) {
       card = el('div', { class: 'iv-term-card', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'iv-term-title', 'data-k': 'term-card' });
       card.addEventListener('pointerdown', swipeStart);

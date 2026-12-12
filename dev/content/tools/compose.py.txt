@@ -40,11 +40,18 @@ def overlay(c, p):
         if o:
             for k in ("kind", "topic", "instrument", "slug"):
                 if k not in r and k in o: r[k] = o[k]
+        if 'instrument' in r and r['instrument'] is None:
+            del r['instrument']
         by[r['id']] = r
         if r['id'] not in order: order.append(r['id'])
     for x in p.get('patches', []):
         r = by.get(x.get('reading'))
         if not r: continue
+        if 'instrument' in x:
+            if x['instrument'] is None: r.pop('instrument', None)
+            else: r['instrument'] = x['instrument']
+        if x.get('replaceBlocks'):
+            r['blocks'] = x['replaceBlocks']
         if x.get('blocks'):
             i = len(r['blocks'])
             if x.get('section'):
@@ -112,7 +119,12 @@ def compose(d):
     return checks(c)
 
 def ship(d):
-    return checks(overlay(compose(d), load(d, 'content136.json')))
+    c = checks(overlay(compose(d), load(d, 'content136.json')))
+    for extra in ('conv04.json', 'conv07.json', 'corpus.json'):
+        p = os.path.join(d, extra)
+        if os.path.isfile(p):
+            c = checks(overlay(c, load(d, extra)))
+    return c
 
 def txt(s):
     if not isinstance(s, str): return json.dumps(s, ensure_ascii=False)
@@ -157,7 +169,7 @@ if __name__ == '__main__' and sys.argv[1] == '--ship':
     # every first load.
     # content pass 142 (slim index v1): sections, keywords and tools go too. The app copies them back onto each
     # reading when the text arrives (ivContentText), and Find builds its list again once it has.
-    TEXT = ('blocks', 'sources', 'objective', 'edition', 'originalEdition', 'edited', 'sections', 'keywords', 'tools')
+    TEXT = ('blocks', 'sources', 'objective', 'edition', 'originalEdition', 'edited', 'sections', 'keywords', 'tools', 'asks', 'related')
     bodies = {r['id']: {k: r[k] for k in TEXT if k in r} for r in c['readings']}
     index = dict(c, readings=[{k: v for k, v in r.items() if k not in TEXT} for r in c['readings']], examples={})
     text = {'udfVersion': c.get('udfVersion'), 'bodies': bodies, 'examples': c['examples']}

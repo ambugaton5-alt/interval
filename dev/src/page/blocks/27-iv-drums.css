@@ -1,4 +1,4 @@
-
+@layer components {
 /* drum machine v2 */
 /* ---------------------------------------------------------------- the drum machine (v2)
    A printed drum staff on the bench: every sound is a line (cymbals up top, kick at the bottom, as in drum
@@ -94,14 +94,14 @@ div.ivdr-title { cursor: default; }
 .ivdr-sys:last-child .ivdr-band:last-child::after { border-right: 2.5px solid color-mix(in srgb, var(--dr-ink) 62%, transparent); }
 
 /* the count */
-.ivdr-ct { z-index: 1; display: grid; place-items: end center; padding-bottom: 3px; font-family: var(--dr-num); font-size: var(--iv-t-xs); line-height: 1; color: var(--dr-ink-3); font-variant-numeric: tabular-nums; }
+.ivdr-ct { z-index: var(--z-base); display: grid; place-items: end center; padding-bottom: 3px; font-family: var(--dr-num); font-size: var(--iv-t-xs); line-height: 1; color: var(--dr-ink-3); font-variant-numeric: tabular-nums; }
 .ivdr-ct.is-b { font-size: var(--iv-t-s); font-weight: 700; color: var(--dr-ink-2); }
 .ivdr-ct.is-b.is-grp { color: var(--dr-ink); }
 .ivdr-ct.is-d { opacity: .55; }
 
 /* a sound's name, with the lamp that lights when it plays */
 .ivdr-lab {
-  grid-column: 1; z-index: 1; display: flex; align-items: center; gap: 7px; min-width: 0; padding: 0 4px 0 4px; margin-right: 2px;
+  grid-column: 1; z-index: var(--z-base); display: flex; align-items: center; gap: 7px; min-width: 0; padding: 0 4px 0 4px; margin-right: 2px;
   border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer;
   font-size: var(--iv-t-s); font-weight: 650; line-height: 1.05; letter-spacing: -.01em; color: var(--dr-ink-2);
 }
@@ -137,7 +137,7 @@ div.ivdr-title { cursor: default; }
    plain, lighter ink for soft, bracketed and lighter for a ghost. Rolls are tremolo slashes. */
 .ivdr-cell { --gs: calc(min(var(--cw, 40px), var(--rh, 40px)) * .94); }
 .ivdr-cell.is-off8 { --sw: calc(var(--swing, 0) * .667 * var(--cw, 40px)); }
-.ivdr-g { position: relative; z-index: 1; flex: 0 0 auto; display: block; width: var(--gs); height: var(--gs); overflow: visible; color: var(--dr-ink); fill: currentColor; stroke: none; transform: translateX(var(--sw, 0px)); pointer-events: none; }
+.ivdr-g { position: relative; z-index: var(--z-base); flex: 0 0 auto; display: block; width: var(--gs); height: var(--gs); overflow: visible; color: var(--dr-ink); fill: currentColor; stroke: none; transform: translateX(var(--sw, 0px)); pointer-events: none; }
 .ivdr-g .s { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .ivdr-g .t { stroke-width: 1.35; }
 .ivdr-g .p { stroke-width: 1.35; }
@@ -160,7 +160,7 @@ div.ivdr-title { cursor: default; }
 .ivdr-gi .ivdr-g.is-ghost { opacity: .6; }
 
 /* now: the step being played, marked in ink (current state is ink, never light) */
-.ivdr-now { position: absolute; top: 0; bottom: 0; left: var(--lw); width: var(--cw); z-index: 1; display: none; pointer-events: none; background: linear-gradient(transparent var(--rl), color-mix(in srgb, var(--dr-ink) 7%, transparent) var(--rl)); border-radius: 0 0 6px 6px; will-change: transform; }
+.ivdr-now { position: absolute; top: 0; bottom: 0; left: var(--lw); width: var(--cw); z-index: var(--z-base); display: none; pointer-events: none; background: linear-gradient(transparent var(--rl), color-mix(in srgb, var(--dr-ink) 7%, transparent) var(--rl)); border-radius: 0 0 6px 6px; will-change: transform; }
 .ivdr-now.is-on { display: block; }
 .ivdr-now::before { content: ""; position: absolute; left: 50%; width: 0; height: 0; top: calc(var(--rl) - 6px); margin-left: -4.5px; border: 4.5px solid transparent; border-bottom: 0; border-top: 5px solid var(--dr-ink); }
 
@@ -197,7 +197,7 @@ div.ivdr-title { cursor: default; }
 
 /* ── popovers ── */
 .ivdr-pop {
-  position: absolute; left: 6px; z-index: 30; box-sizing: border-box; padding: 12px 14px 14px; border-radius: 14px;
+  position: absolute; left: 6px; z-index: var(--z-popover); box-sizing: border-box; padding: 12px 14px 14px; border-radius: 14px;
   background: var(--c-raised, var(--dr-key)); color: var(--dr-ink);
   box-shadow: 0 0 0 1px var(--dr-edge), 0 3px 0 var(--dr-edge), 0 22px 44px -22px rgba(24, 24, 20, .5);
   animation: ivdr-pop .16s var(--fw-reveal, ease-out);
@@ -261,7 +261,7 @@ div.ivdr-title { cursor: default; }
 .ivdr-li-none { padding: 8px 4px; }
 
 /* phones: the staff takes the sheet's margins, the strip's keys keep their pictures and lose their words */
-@media (max-width: 520px) {
+@media (max-width: 640px) {
   .ivdr-staff { margin-inline: -10px; border-radius: 12px; }
   .ivdr > :is(.ivl-under, .ivl-over) { border-radius: 12px; }
   .ivdr-ctl { gap: 6px; }
@@ -271,7 +271,7 @@ div.ivdr-title { cursor: default; }
   .ivdr-sbtn { min-width: 41px; }
   .ivdr-name { font-size: var(--iv-t-l); }
 }
-@media (max-width: 350px) {
+@media (max-width: 640px) {
   .ivdr-sbtn { min-width: 37px; }
   .ivdr-write .ivdr-sbtn span { font-size: 8.5px; }
 }
@@ -348,13 +348,14 @@ div.ivdr-title { cursor: default; }
 .ivj-libsum:focus-visible { outline: 2px solid var(--iv-focus); outline-offset: 2px; border-radius: 6px; }
 .ivj-libdet .ivj-rlib-in { display: grid; gap: 10px; }
 
-@media (max-width: 520px) {
+@media (max-width: 640px) {
   .ivj-shapes-t { display: none; }
   .ivj-loopbtn, .ivj-shapesbtn { padding: 0 10px; }
 }
-@media (max-width: 370px) {
+@media (max-width: 640px) {
   .ivj-bar { gap: 6px; }
   .ivj-looplbl, .ivj-bpm small { display: none; }
 }
-@media (max-height: 520px) and (orientation: landscape) {
+@media (orientation: landscape) and (max-height: 520px) {
+}
 }

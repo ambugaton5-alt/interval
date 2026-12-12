@@ -1,0 +1,774 @@
+{
+ "about": {
+  "what": "The playable cue for every chord change in the 30 progressions of harmony-truth.json: what the hand keeps, what it moves and where to. Loops include the join from the last chord back to the first; a chord repeated is no change.",
+  "written": "12 December 2026, Fable. The anchors were written by hand. The rest were printed by ivChangeCue and then read line by line against the spelled chords; none needed changing. Nobody has played or heard them.",
+  "rules": [
+   "A note in both chords is kept, named as the chord being left spells it.",
+   "Each note that leaves goes to the nearest note that arrives; the pairing with the least total travel wins, then the one with the smallest largest step.",
+   "A note of the new chord nobody moves to is added. A note of the old chord with nowhere to go is let go without comment unless nothing else happens.",
+   "When nothing is kept and every note moves the same distance, the cue says so in one sentence.",
+   "Never more than a tritone, never a function name, never a number."
+  ],
+  "longest": 60,
+  "limits": "Triads and sevenths in close position only. The sentence names notes, not strings or frets: it does not know the grip in the player’s hand."
+ },
+ "anchors": [
+  {
+   "from": "F",
+   "to": "Fm",
+   "cue": "Keep F and C. Move A down to A♭."
+  },
+  {
+   "from": "C",
+   "to": "Am",
+   "cue": "Keep C and E. Move G up to A."
+  },
+  {
+   "from": "C",
+   "to": "G",
+   "cue": "Keep G. Move C down to B and E down to D."
+  },
+  {
+   "from": "G7",
+   "to": "C",
+   "cue": "Keep G. Move B up to C and F down to E."
+  },
+  {
+   "from": "Dm7",
+   "to": "G7",
+   "cue": "Keep D and F. Move A down to G and C down to B."
+  },
+  {
+   "from": "F",
+   "to": "G",
+   "cue": "Every note moves up a whole step."
+  },
+  {
+   "from": "C",
+   "to": "C7",
+   "cue": "Keep C, E and G. Add B♭."
+  },
+  {
+   "from": "C7",
+   "to": "C",
+   "cue": "Keep C, E and G. Let B♭ go."
+  },
+  {
+   "from": "E7",
+   "to": "Am",
+   "cue": "Keep E. Move G♯ up to A and B up to C."
+  }
+ ],
+ "progressions": [
+  {
+   "id": "authentic-phrase",
+   "changes": [
+    {
+     "from": "C",
+     "to": "F",
+     "cue": "Keep C. Move E up to F and G up to A."
+    },
+    {
+     "from": "F",
+     "to": "G",
+     "cue": "Every note moves up a whole step."
+    },
+    {
+     "from": "G",
+     "to": "C",
+     "cue": "Keep G. Move B up to C and D up to E."
+    }
+   ]
+  },
+  {
+   "id": "half-phrase",
+   "changes": [
+    {
+     "from": "C",
+     "to": "Am",
+     "cue": "Keep C and E. Move G up to A."
+    },
+    {
+     "from": "Am",
+     "to": "F",
+     "cue": "Keep A and C. Move E up to F."
+    },
+    {
+     "from": "F",
+     "to": "G",
+     "cue": "Every note moves up a whole step."
+    }
+   ]
+  },
+  {
+   "id": "deceptive-phrase",
+   "changes": [
+    {
+     "from": "C",
+     "to": "F",
+     "cue": "Keep C. Move E up to F and G up to A."
+    },
+    {
+     "from": "F",
+     "to": "G",
+     "cue": "Every note moves up a whole step."
+    },
+    {
+     "from": "G",
+     "to": "Am",
+     "cue": "Move G up to A, B up to C and D up to E."
+    }
+   ]
+  },
+  {
+   "id": "plagal-phrase",
+   "changes": [
+    {
+     "from": "C",
+     "to": "G",
+     "cue": "Keep G. Move C down to B and E down to D."
+    },
+    {
+     "from": "G",
+     "to": "F",
+     "cue": "Every note moves down a whole step."
+    },
+    {
+     "from": "F",
+     "to": "C",
+     "cue": "Keep C. Move F down to E and A down to G."
+    }
+   ]
+  },
+  {
+   "id": "two-five-one",
+   "changes": [
+    {
+     "from": "Dm7",
+     "to": "G7",
+     "cue": "Keep D and F. Move A down to G and C down to B."
+    },
+    {
+     "from": "G7",
+     "to": "Cmaj7",
+     "cue": "Keep G and B. Move D down to C and F down to E."
+    }
+   ]
+  },
+  {
+   "id": "fifties-loop",
+   "changes": [
+    {
+     "from": "C",
+     "to": "Am",
+     "cue": "Keep C and E. Move G up to A."
+    },
+    {
+     "from": "Am",
+     "to": "F",
+     "cue": "Keep A and C. Move E up to F."
+    },
+    {
+     "from": "F",
+     "to": "G",
+     "cue": "Every note moves up a whole step."
+    },
+    {
+     "from": "G",
+     "to": "C",
+     "cue": "Keep G. Move B up to C and D up to E."
+    }
+   ]
+  },
+  {
+   "id": "axis-loop",
+   "changes": [
+    {
+     "from": "C",
+     "to": "G",
+     "cue": "Keep G. Move C down to B and E down to D."
+    },
+    {
+     "from": "G",
+     "to": "Am",
+     "cue": "Move G up to A, B up to C and D up to E."
+    },
+    {
+     "from": "Am",
+     "to": "F",
+     "cue": "Keep A and C. Move E up to F."
+    },
+    {
+     "from": "F",
+     "to": "C",
+     "cue": "Keep C. Move F down to E and A down to G."
+    }
+   ]
+  },
+  {
+   "id": "axis-loop-from-vi",
+   "changes": [
+    {
+     "from": "Am",
+     "to": "F",
+     "cue": "Keep A and C. Move E up to F."
+    },
+    {
+     "from": "F",
+     "to": "C",
+     "cue": "Keep C. Move F down to E and A down to G."
+    },
+    {
+     "from": "C",
+     "to": "G",
+     "cue": "Keep G. Move C down to B and E down to D."
+    },
+    {
+     "from": "G",
+     "to": "Am",
+     "cue": "Move G up to A, B up to C and D up to E."
+    }
+   ]
+  },
+  {
+   "id": "canon-sequence",
+   "changes": [
+    {
+     "from": "D",
+     "to": "A",
+     "cue": "Keep A. Move D down to C♯ and F♯ down to E."
+    },
+    {
+     "from": "A",
+     "to": "Bm",
+     "cue": "Move A up to B, C♯ up to D and E up to F♯."
+    },
+    {
+     "from": "Bm",
+     "to": "F#m",
+     "cue": "Keep F♯. Move B down to A and D down to C♯."
+    },
+    {
+     "from": "F#m",
+     "to": "G",
+     "cue": "Move F♯ up to G, A up to B and C♯ up to D."
+    },
+    {
+     "from": "G",
+     "to": "D",
+     "cue": "Keep D. Move G down to F♯ and B down to A."
+    },
+    {
+     "from": "D",
+     "to": "G",
+     "cue": "Keep D. Move F♯ up to G and A up to B."
+    },
+    {
+     "from": "G",
+     "to": "A",
+     "cue": "Every note moves up a whole step."
+    },
+    {
+     "from": "A",
+     "to": "D",
+     "cue": "Keep A. Move C♯ up to D and E up to F♯."
+    }
+   ]
+  },
+  {
+   "id": "minor-fifths-cycle",
+   "changes": [
+    {
+     "from": "Am",
+     "to": "Dm",
+     "cue": "Keep A. Move C up to D and E up to F."
+    },
+    {
+     "from": "Dm",
+     "to": "G",
+     "cue": "Keep D. Move F up to G and A up to B."
+    },
+    {
+     "from": "G",
+     "to": "C",
+     "cue": "Keep G. Move B up to C and D up to E."
+    },
+    {
+     "from": "C",
+     "to": "F",
+     "cue": "Keep C. Move E up to F and G up to A."
+    },
+    {
+     "from": "F",
+     "to": "Bdim",
+     "cue": "Keep F. Move A up to B and C up to D."
+    },
+    {
+     "from": "Bdim",
+     "to": "E7",
+     "cue": "Keep B and D. Move F down to E. Add G♯."
+    },
+    {
+     "from": "E7",
+     "to": "Am",
+     "cue": "Keep E. Move G♯ up to A and B up to C."
+    }
+   ]
+  },
+  {
+   "id": "dorian-vamp",
+   "changes": [
+    {
+     "from": "Dm7",
+     "to": "G7",
+     "cue": "Keep D and F. Move A down to G and C down to B."
+    },
+    {
+     "from": "G7",
+     "to": "Dm7",
+     "cue": "Keep D and F. Move G up to A and B up to C."
+    }
+   ]
+  },
+  {
+   "id": "mixolydian-vamp",
+   "changes": [
+    {
+     "from": "G",
+     "to": "F",
+     "cue": "Every note moves down a whole step."
+    },
+    {
+     "from": "F",
+     "to": "C",
+     "cue": "Keep C. Move F down to E and A down to G."
+    },
+    {
+     "from": "C",
+     "to": "G",
+     "cue": "Keep G. Move C down to B and E down to D."
+    }
+   ]
+  },
+  {
+   "id": "aeolian-loop",
+   "changes": [
+    {
+     "from": "Am",
+     "to": "G",
+     "cue": "Move A down to G, C down to B and E down to D."
+    },
+    {
+     "from": "G",
+     "to": "F",
+     "cue": "Every note moves down a whole step."
+    },
+    {
+     "from": "F",
+     "to": "G",
+     "cue": "Every note moves up a whole step."
+    },
+    {
+     "from": "G",
+     "to": "Am",
+     "cue": "Move G up to A, B up to C and D up to E."
+    }
+   ]
+  },
+  {
+   "id": "phrygian-vamp",
+   "changes": [
+    {
+     "from": "Em",
+     "to": "F",
+     "cue": "Move E up to F, G up to A and B up to C."
+    },
+    {
+     "from": "F",
+     "to": "Em",
+     "cue": "Move F down to E, A down to G and C down to B."
+    }
+   ]
+  },
+  {
+   "id": "lydian-vamp",
+   "changes": [
+    {
+     "from": "C",
+     "to": "D",
+     "cue": "Every note moves up a whole step."
+    },
+    {
+     "from": "D",
+     "to": "C",
+     "cue": "Every note moves down a whole step."
+    }
+   ]
+  },
+  {
+   "id": "andalusian-loop",
+   "changes": [
+    {
+     "from": "Am",
+     "to": "G",
+     "cue": "Move A down to G, C down to B and E down to D."
+    },
+    {
+     "from": "G",
+     "to": "F",
+     "cue": "Every note moves down a whole step."
+    },
+    {
+     "from": "F",
+     "to": "E",
+     "cue": "Every note moves down a half step."
+    },
+    {
+     "from": "E",
+     "to": "Am",
+     "cue": "Keep E. Move G♯ up to A and B up to C."
+    }
+   ]
+  },
+  {
+   "id": "minor-plagal",
+   "changes": [
+    {
+     "from": "C",
+     "to": "F",
+     "cue": "Keep C. Move E up to F and G up to A."
+    },
+    {
+     "from": "F",
+     "to": "Fm",
+     "cue": "Keep F and C. Move A down to A♭."
+    },
+    {
+     "from": "Fm",
+     "to": "C",
+     "cue": "Keep C. Move F down to E and A♭ down to G."
+    }
+   ]
+  },
+  {
+   "id": "flat-seven-phrase",
+   "changes": [
+    {
+     "from": "C",
+     "to": "Bb",
+     "cue": "Every note moves down a whole step."
+    },
+    {
+     "from": "Bb",
+     "to": "F",
+     "cue": "Keep F. Move B♭ down to A and D down to C."
+    },
+    {
+     "from": "F",
+     "to": "C",
+     "cue": "Keep C. Move F down to E and A down to G."
+    }
+   ]
+  },
+  {
+   "id": "flat-six-flat-seven",
+   "changes": [
+    {
+     "from": "C",
+     "to": "Ab",
+     "cue": "Keep C. Move E down to E♭ and G up to A♭."
+    },
+    {
+     "from": "Ab",
+     "to": "Bb",
+     "cue": "Every note moves up a whole step."
+    },
+    {
+     "from": "Bb",
+     "to": "C",
+     "cue": "Every note moves up a whole step."
+    }
+   ]
+  },
+  {
+   "id": "deceptive-to-flat-six",
+   "changes": [
+    {
+     "from": "C",
+     "to": "F",
+     "cue": "Keep C. Move E up to F and G up to A."
+    },
+    {
+     "from": "F",
+     "to": "G7",
+     "cue": "Keep F. Move A down to G and C down to B. Add D."
+    },
+    {
+     "from": "G7",
+     "to": "Ab",
+     "cue": "Move G up to A♭, B up to C and D up to E♭."
+    }
+   ]
+  },
+  {
+   "id": "neapolitan",
+   "changes": [
+    {
+     "from": "Am",
+     "to": "Dm",
+     "cue": "Keep A. Move C up to D and E up to F."
+    },
+    {
+     "from": "Dm",
+     "to": "Bb",
+     "cue": "Keep D and F. Move A up to B♭."
+    },
+    {
+     "from": "Bb",
+     "to": "E7",
+     "cue": "Keep D. Move B♭ up to B and F down to E. Add G♯."
+    },
+    {
+     "from": "E7",
+     "to": "Am",
+     "cue": "Keep E. Move G♯ up to A and B up to C."
+    }
+   ]
+  },
+  {
+   "id": "five-of-four",
+   "changes": [
+    {
+     "from": "C",
+     "to": "C7",
+     "cue": "Keep C, E and G. Add B♭."
+    },
+    {
+     "from": "C7",
+     "to": "F",
+     "cue": "Keep C. Move E up to F and B♭ down to A."
+    },
+    {
+     "from": "F",
+     "to": "G",
+     "cue": "Every note moves up a whole step."
+    },
+    {
+     "from": "G",
+     "to": "C",
+     "cue": "Keep G. Move B up to C and D up to E."
+    }
+   ]
+  },
+  {
+   "id": "five-of-five",
+   "changes": [
+    {
+     "from": "C",
+     "to": "D7",
+     "cue": "Keep C. Move E down to D and G down to F♯. Add A."
+    },
+    {
+     "from": "D7",
+     "to": "G7",
+     "cue": "Keep D. Move F♯ down to F, A down to G and C down to B."
+    },
+    {
+     "from": "G7",
+     "to": "C",
+     "cue": "Keep G. Move B up to C and F down to E."
+    }
+   ]
+  },
+  {
+   "id": "five-of-six",
+   "changes": [
+    {
+     "from": "C",
+     "to": "E7",
+     "cue": "Keep E. Move C down to B and G up to G♯. Add D."
+    },
+    {
+     "from": "E7",
+     "to": "Am",
+     "cue": "Keep E. Move G♯ up to A and B up to C."
+    },
+    {
+     "from": "Am",
+     "to": "Dm",
+     "cue": "Keep A. Move C up to D and E up to F."
+    },
+    {
+     "from": "Dm",
+     "to": "G7",
+     "cue": "Keep D and F. Move A down to G. Add B."
+    },
+    {
+     "from": "G7",
+     "to": "C",
+     "cue": "Keep G. Move B up to C and F down to E."
+    }
+   ]
+  },
+  {
+   "id": "turnaround-loop",
+   "changes": [
+    {
+     "from": "C",
+     "to": "A7",
+     "cue": "Keep E and G. Move C up to C♯. Add A."
+    },
+    {
+     "from": "A7",
+     "to": "Dm7",
+     "cue": "Keep A. Move C♯ down to C, E down to D and G down to F."
+    },
+    {
+     "from": "Dm7",
+     "to": "G7",
+     "cue": "Keep D and F. Move A down to G and C down to B."
+    },
+    {
+     "from": "G7",
+     "to": "C",
+     "cue": "Keep G. Move B up to C and F down to E."
+    }
+   ]
+  },
+  {
+   "id": "tritone-sub",
+   "changes": [
+    {
+     "from": "Dm7",
+     "to": "Db7",
+     "cue": "Keep F. Move D down to D♭, A down to A♭ and C down to C♭."
+    },
+    {
+     "from": "Db7",
+     "to": "Cmaj7",
+     "cue": "Keep C♭. Move D♭ down to C, F down to E and A♭ down to G."
+    }
+   ]
+  },
+  {
+   "id": "dominant-chain-b-flat",
+   "changes": [
+    {
+     "from": "Bb",
+     "to": "D7",
+     "cue": "Keep D. Move B♭ down to A and F up to F♯. Add C."
+    },
+    {
+     "from": "D7",
+     "to": "Gm",
+     "cue": "Keep D. Move F♯ up to G and A up to B♭."
+    },
+    {
+     "from": "Gm",
+     "to": "C7",
+     "cue": "Keep G and B♭. Move D down to C. Add E."
+    },
+    {
+     "from": "C7",
+     "to": "F7",
+     "cue": "Keep C. Move E down to E♭, G down to F and B♭ down to A."
+    },
+    {
+     "from": "F7",
+     "to": "Bb",
+     "cue": "Keep F. Move A up to B♭ and E♭ down to D."
+    }
+   ]
+  },
+  {
+   "id": "four-one-loop",
+   "changes": [
+    {
+     "from": "F",
+     "to": "C",
+     "cue": "Keep C. Move F down to E and A down to G."
+    },
+    {
+     "from": "C",
+     "to": "F",
+     "cue": "Keep C. Move E up to F and G up to A."
+    }
+   ]
+  },
+  {
+   "id": "twelve-bar-blues",
+   "changes": [
+    {
+     "from": "A7",
+     "to": "D7",
+     "cue": "Keep A. Move C♯ down to C, E down to D and G down to F♯."
+    },
+    {
+     "from": "D7",
+     "to": "A7",
+     "cue": "Keep A. Move D up to E, F♯ up to G and C up to C♯."
+    },
+    {
+     "from": "A7",
+     "to": "D7",
+     "cue": "Keep A. Move C♯ down to C, E down to D and G down to F♯."
+    },
+    {
+     "from": "D7",
+     "to": "A7",
+     "cue": "Keep A. Move D up to E, F♯ up to G and C up to C♯."
+    },
+    {
+     "from": "A7",
+     "to": "E7",
+     "cue": "Keep E. Move A up to B, C♯ up to D and G up to G♯."
+    },
+    {
+     "from": "E7",
+     "to": "D7",
+     "cue": "Keep D. Move E up to F♯, G♯ up to A and B up to C."
+    },
+    {
+     "from": "D7",
+     "to": "A7",
+     "cue": "Keep A. Move D up to E, F♯ up to G and C up to C♯."
+    },
+    {
+     "from": "A7",
+     "to": "E7",
+     "cue": "Keep E. Move A up to B, C♯ up to D and G up to G♯."
+    },
+    {
+     "from": "E7",
+     "to": "A7",
+     "cue": "Keep E. Move G♯ down to G, B down to A and D down to C♯."
+    }
+   ]
+  },
+  {
+   "id": "relative-minor-loop",
+   "changes": [
+    {
+     "from": "Am",
+     "to": "F",
+     "cue": "Keep A and C. Move E up to F."
+    },
+    {
+     "from": "F",
+     "to": "C",
+     "cue": "Keep C. Move F down to E and A down to G."
+    },
+    {
+     "from": "C",
+     "to": "G",
+     "cue": "Keep G. Move C down to B and E down to D."
+    },
+    {
+     "from": "G",
+     "to": "Am",
+     "cue": "Move G up to A, B up to C and D up to E."
+    }
+   ]
+  }
+ ]
+}

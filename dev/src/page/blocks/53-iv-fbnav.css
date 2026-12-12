@@ -1,13 +1,14 @@
-
+@layer theme.chrome {
 /* iv-fbnav v1: the views of the current tab, in one row at the top of the page */
-.iv-fb-subwrap:not(#x){order:-1;width:100%;max-width:var(--iv-frame,1800px);margin-inline:auto;box-sizing:border-box;padding:12px var(--iv-pad) 2px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
+.iv-fb-subwrap{order:-1;width:100%;max-width:var(--iv-frame,1800px);margin-inline:auto;box-sizing:border-box;padding:12px var(--iv-pad) 2px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
 .iv-fb-sublink{font-size:var(--iv-t-k);white-space:nowrap}
-.iv-fb-subwrap:empty:not(#x){display:none}
+.iv-fb-subwrap:empty{display:none}
 .iv-fb-sub{min-width:0}
-.iv-fb-sub .iv-seg:not(#x){display:flex;flex-wrap:nowrap;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}
+.iv-fb-sub .iv-seg{display:flex;flex-wrap:nowrap;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}
 .iv-fb-sub .iv-seg::-webkit-scrollbar{display:none}
-.iv-fb-sub .iv-seg button:not(#x){flex:none;white-space:nowrap;min-height:40px;padding-inline:14px}
-@media (pointer:coarse){.iv-fb-sub .iv-seg button:not(#x){min-height:44px}}
-@media (max-width:599px){.iv-fb-subwrap:not(#x){padding:10px 14px 0}.iv-fb-sub .iv-seg button:not(#x){padding-inline:12px}}
+.iv-fb-sub .iv-seg button{flex:none;white-space:nowrap;min-height:40px;padding-inline:14px}
+@media (pointer: coarse) {.iv-fb-sub .iv-seg button{min-height:44px}}
+@media (max-width: 640px) {.iv-fb-subwrap{padding:10px 14px 0}.iv-fb-sub .iv-seg button{padding-inline:12px}}
 /* a pressed toggle sits on the sunken key colour, so its label is ink (it was paper on paper in Paper) */
-.iv .iv-btn.iv-toggle[aria-pressed="true"]:not(#cp):not(#cq):not(#cr):not(#cs){color:var(--iv-ink)}
+.iv .iv-btn.iv-toggle[aria-pressed="true"]{color:var(--iv-ink)}
+}

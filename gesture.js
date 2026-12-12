@@ -14,7 +14,7 @@
   //   hold, then push across  → a bend: up to a whole step, stiffer as it goes, springing back on release
   // The fret numbers and string names are a silent handle. Two fingers move along the neck too, and so does the
   // strip under it. Reading figures and practice boards keep the page's own scrolling and are not strummed.
-  const HOLD = 140, BEND_MAX = 2, MAX_SLIDE = 12, HAND_MS = 4000;
+  const HOLD = 140, SMART_GATE = 24, BEND_MAX = 2, MAX_SLIDE = 12, HAND_MS = 4000, SNAP_PAD = 12;
   const RMQ = matchMedia('(prefers-reduced-motion: reduce)');
   let press = null;
   const lastFling = new WeakMap();
@@ -75,6 +75,7 @@
 
   function commit(p) {
     if (p.done || p.dead) return;
+    clearTimeout(p.gateT); p.gateT = 0;
     p.done = true;
     const A = window.IntervalAudio, F = FE();
     if (p.midi !== null && A && F && !quietBoard(p.scroller)) {
@@ -88,13 +89,20 @@
     }
     // haptics v2: a note is sound and light; the press does not buzz
     p.mark = p.midi !== null ? marker(p, p.s, p.f, p.midi, false) : null;
-    setPress(p.mark, 'down'); // press v1
+    setPress(p.mark, p.held ? 'armed' : 'down'); // press v2
+  }
+  function clearBendVisual(p) {
+    if (!p) return;
+    if (p.bendPath) { p.bendPath.remove(); p.bendPath = null; }
+    if (p.bendCue) { p.bendCue.remove(); p.bendCue = null; }
   }
   function finish(p, how) {
     if (!p) return;
-    setPress(p.mark, 'up'); // press v1
+    clearTimeout(p.gateT); p.gateT = 0;
+    setPress(p.mark, 'up'); // press v2
     if (p.mode === 'bend') {
       bend(p, 0, 70);
+      clearBendVisual(p);
       const el = p.mark;
       if (el) { el.classList.add('fw-spring'); el.style.translate = ''; follow(el, 340); setTimeout(() => el.classList.remove('fw-spring'), 320); }
     }
@@ -135,8 +143,20 @@
       p.timer = setTimeout(tick, 40);
       return;
     }
-    commit(p);
-    if (p.play) p.timer = setTimeout(() => { if (press === p && p.mode === 'tap' && p.moved <= SLOP) p.held = true; }, HOLD);
+    // Folio Instrument v2: zero-blip 24 ms smart intent gate — card dips immediately at t=0 ms for instant tactile feel,
+    // while audio waits 24 ms so quick horizontal pan drags never fire an accidental staccato blip
+    const preMark = scroller.querySelector(`.udf-n[data-s="${s}"][data-f="${f}"]`);
+    if (preMark) { p.mark = preMark; setPress(preMark, 'down'); }
+    if (instrument(scroller)) commit(p);
+    else p.gateT = setTimeout(() => { if (press === p && !p.dead && p.mode === 'tap') commit(p); }, SMART_GATE);
+    if (p.play) p.timer = setTimeout(() => {
+      if (press === p && p.mode === 'tap' && p.moved <= SLOP) {
+        p.held = true;
+        if (!p.done) commit(p);
+        setPress(p.mark, 'armed');
+        const F = FE(); F.haptic && F.haptic('detent');
+      }
+    }, HOLD);
   }, { capture: true, passive: true });
 
   addEventListener('pointermove', (ev) => {
@@ -151,14 +171,19 @@
       return;
     }
     if (p.mode === 'tap') {
+      if (!p.done && Math.abs(da) > 6 && Math.abs(da) > Math.abs(dc) * 1.15) {
+        clearTimeout(p.gateT); p.gateT = 0; clearTimeout(p.timer);
+        setPress(p.mark, 'up'); p.mark = null;
+        startPan(p, x, y); panHint(p.scroller); return;
+      }
       if (p.moved <= SLOP) return;
       // held is read from the events' own clocks: a busy main thread can run the hold timer after this move
       if (!p.held && p.play && p.t0 != null && ev.timeStamp - p.t0 >= HOLD) p.held = true;
-      if (!p.held && Math.abs(dc) > Math.abs(da)) p.mode = 'strum';
-      else if (p.held) p.mode = Math.abs(da) >= Math.abs(dc) ? 'slide' : 'bend';
-      else { choke(p); startPan(p, x, y); panHint(p.scroller); return; } // neck-pan v1: along the neck at once moves it
+      if (!p.held && Math.abs(dc) > Math.abs(da)) { if (!p.done) commit(p); p.mode = 'strum'; }
+      else if (p.held) { if (!p.done) commit(p); p.mode = Math.abs(da) >= Math.abs(dc) ? 'slide' : 'bend'; }
+      else { clearTimeout(p.gateT); choke(p); startPan(p, x, y); panHint(p.scroller); return; } // neck-pan v1: along the neck at once moves it
       clearTimeout(p.timer);
-      if (p.mode === 'slide') setPress(p.mark, 'carry'); else if (p.mode === 'strum') setPress(p.mark, 'up'); // press v1
+      if (p.mode === 'slide') setPress(p.mark, 'carry'); else if (p.mode === 'strum') setPress(p.mark, 'up'); // press v2
     }
     if (p.mode === 'pan') { panMove(p, x, y); return; }
     if (p.mode === 'strum') {
@@ -204,12 +229,45 @@
       const d = Math.abs(dc), gap = Math.max(12, p.gap);
       const semi = Math.round(BEND_MAX * Math.min(1, d / gap) * 20) / 20;
       if (semi !== p.semi) {
-        if (semi >= BEND_MAX && p.semi < BEND_MAX) { const F = FE(); F.haptic && F.haptic('boundary'); }
+        if ((semi >= 1 && p.semi < 1) || (semi >= BEND_MAX && p.semi < BEND_MAX)) { const F = FE(); F.haptic && F.haptic(semi >= BEND_MAX ? 'boundary' : 'detent'); }
         p.semi = semi; bend(p, semi, 25);
       }
       // stiffer as it goes: the marker travels less than the finger, and less still near the top
       const maxV = gap * 0.5, v = maxV * (1 - Math.exp(-d / maxV)) * Math.sign(dc);
-      if (p.mark) { p.mark.style.translate = p.vert ? `${v.toFixed(1)}px 0px` : `0px ${v.toFixed(1)}px`; moved(p.mark); }
+      if (p.mark) {
+        p.mark.style.translate = p.vert ? `${v.toFixed(1)}px 0px` : `0px ${v.toFixed(1)}px`;
+        moved(p.mark);
+        // Folio Instrument v2: physical string deflection curve + pitch-target cue
+        try {
+          const svg = p.scroller.querySelector('svg.udf-neck');
+          const xy = p.mark.__xy;
+          if (svg && xy && !p.vert) {
+            const NS = 'http://www.w3.org/2000/svg';
+            const strEl = svg.querySelectorAll('.udf-l-strings line.udf-string')[p.s];
+            const x1 = strEl ? +strEl.getAttribute('x1') : 0;
+            const x2 = strEl ? +strEl.getAttribute('x2') : +svg.getAttribute('width') || 600;
+            const y0 = strEl ? +strEl.getAttribute('y1') : xy.y;
+            if (!p.bendPath) {
+              p.bendPath = document.createElementNS(NS, 'path');
+              p.bendPath.setAttribute('class', 'fw-bend-str');
+              p.bendPath.setAttribute('aria-hidden', 'true');
+              const notesLayer = svg.querySelector('.udf-l-notes');
+              svg.insertBefore(p.bendPath, notesLayer || null);
+            }
+            p.bendPath.setAttribute('d', `M${x1},${y0} L${xy.x.toFixed(1)},${(y0 + v).toFixed(1)} L${x2},${y0}`);
+            if (!p.bendCue) {
+              p.bendCue = document.createElementNS(NS, 'text');
+              p.bendCue.setAttribute('class', 'fw-bend-cue');
+              p.bendCue.setAttribute('aria-hidden', 'true');
+              svg.appendChild(p.bendCue);
+            }
+            const lbl = semi >= 1.85 ? '1' : semi >= 0.85 ? '½' : semi >= 0.35 ? '¼' : '';
+            p.bendCue.textContent = lbl ? (lbl + '↑') : '';
+            p.bendCue.setAttribute('x', (xy.x + 18).toFixed(1));
+            p.bendCue.setAttribute('y', (y0 + v - 10).toFixed(1));
+          }
+        } catch (e) {}
+      }
     }
   }
 
@@ -307,30 +365,46 @@
     addEventListener('click', k, { capture: true, once: true });
     setTimeout(() => removeEventListener('click', k, { capture: true }), 350);
   }
-  // when the neck comes to rest, a fret line settles on its leading edge (never half a fret showing there)
+  // Folio Instrument v2: single-motion predictive inertial landing with +12 px leading breathing margin
   const snaps = new Map();
   function stopSnap(sc) { const r = snaps.get(sc); if (r) { cancelAnimationFrame(r); snaps.delete(sc); } }
-  function snap(sc, vert) {
-    stopSnap(sc);
+  function findFretLanding(sc, vert, targetPos) {
     const max = maxOf(sc, vert), cur = vert ? sc.scrollTop : sc.scrollLeft;
-    if (max <= 2 || cur <= 1 || cur >= max - 1) return;
+    if (max <= 2) return targetPos;
+    const clamped = Math.max(0, Math.min(max, targetPos));
+    if (clamped <= 16) return 0;
+    if (clamped >= max - 12) return max;
     const r = sc.getBoundingClientRect(), edge = vert ? r.top : r.left;
+    const shift = clamped - cur;
     let best = null;
-    for (const ln of sc.querySelectorAll('svg.udf-neck .udf-l-frets > line')) {
-      const b = ln.getBoundingClientRect(), c = vert ? b.top + b.height / 2 : b.left + b.width / 2, d = c - edge;
-      if (best === null || Math.abs(d) < Math.abs(best)) best = d;
+    for (const ln of sc.querySelectorAll('svg.udf-neck .udf-l-frets > line:not(.is-octave-sub):not(.udf-warp-seam)')) {
+      const b = ln.getBoundingClientRect(), c = (vert ? b.top + b.height / 2 : b.left + b.width / 2) - edge + cur;
+      const d = c - clamped;
+      if (best === null || Math.abs(d) < Math.abs(best.d)) best = { d, wirePos: c };
     }
-    if (best === null) return;
-    const to = Math.max(0, Math.min(max, cur + best));
+    if (!best) return clamped;
+    const landing = best.wirePos <= 20 ? 0 : Math.max(0, Math.min(max, best.wirePos - SNAP_PAD));
+    return landing;
+  }
+  function glideTo(sc, vert, to, dur) {
+    stopSnap(sc); stopCoast(sc);
+    const cur = vert ? sc.scrollTop : sc.scrollLeft;
     if (Math.abs(to - cur) < 0.75) return;
     if (RMQ.matches) { setPos(sc, vert, to); return; }
-    const t0 = performance.now(), D = 240;
+    const t0 = performance.now(), D = Math.max(220, Math.min(640, dur || 260));
     const step = (t) => {
-      const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3);
+      const k = Math.min(1, (t - t0) / D);
+      // Smooth quintic ease-out approximating critically damped inertial landing
+      const e = 1 - Math.pow(1 - k, 3.6);
       setPos(sc, vert, cur + (to - cur) * e);
       if (k < 1) snaps.set(sc, requestAnimationFrame(step)); else snaps.delete(sc);
     };
     snaps.set(sc, requestAnimationFrame(step));
+  }
+  function snap(sc, vert) {
+    const cur = vert ? sc.scrollTop : sc.scrollLeft, max = maxOf(sc, vert);
+    if (max <= 2 || cur <= 1 || cur >= max - 1) return;
+    glideTo(sc, vert, findFretLanding(sc, vert, cur), 240);
   }
   // a slide that reaches the edge of the view: the neck scrolls to follow the hand, faster the closer it gets
   function edgeFollow(p) {
@@ -377,17 +451,13 @@
   const mid = (a) => ({ x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 });
   function stopCoast(sc) { const c = coasting.get(sc); if (c) { cancelAnimationFrame(c); coasting.delete(sc); } }
   function coast(sc, vert, v) {
-    // the platform's own feel: velocity decays with a 325 ms time constant
-    let last = performance.now();
-    const step = (t) => {
-      const dt = Math.min(48, t - last); last = t; v *= Math.exp(-dt / 325);
-      if (Math.abs(v) < 0.02) { coasting.delete(sc); snap(sc, vert); return; }
-      const before = vert ? sc.scrollTop : sc.scrollLeft;
-      if (vert) sc.scrollTop -= v * dt; else sc.scrollLeft -= v * dt;
-      if ((vert ? sc.scrollTop : sc.scrollLeft) === before) { coasting.delete(sc); return; }
-      coasting.set(sc, requestAnimationFrame(step));
-    };
-    coasting.set(sc, requestAnimationFrame(step));
+    // Folio Instrument v2: single-motion predictive inertial landing (no two-stage stop-and-snap)
+    const cur = vert ? sc.scrollTop : sc.scrollLeft;
+    const predicted = cur - v * 300;
+    const to = findFretLanding(sc, vert, predicted);
+    const dist = Math.abs(to - cur);
+    const dur = Math.min(640, Math.max(240, 220 + dist * 0.55));
+    glideTo(sc, vert, to, dur);
   }
   document.addEventListener('pointerdown', (ev) => {
     if (ev.pointerType === 'mouse') return;
@@ -396,13 +466,16 @@
     stopCoast(sc); stopSnap(sc);
     pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, sc });
     const same = [...pts.values()].filter((q) => q.sc === sc);
-    if (same.length === 2) pan = { sc, vert: vertical(sc), at: mid(same), trail: [] };
+    if (same.length === 2) pan = { sc, vert: vertical(sc), at: mid(same), d0: Math.hypot(same[0].x - same[1].x, same[0].y - same[1].y), pinching: false, trail: [] };
   }, { capture: true, passive: true });
   addEventListener('pointermove', (ev) => {
     const q = pts.get(ev.pointerId); if (!q) return;
     q.x = ev.clientX; q.y = ev.clientY;
     if (!pan || q.sc !== pan.sc) return;
     const same = [...pts.values()].filter((r) => r.sc === pan.sc); if (same.length < 2) return;
+    const dNow = Math.hypot(same[0].x - same[1].x, same[0].y - same[1].y);
+    if (Math.abs(dNow - pan.d0) > 8) pan.pinching = true;
+    if (pan.pinching) return;
     const m = mid(same), d = pan.vert ? m.y - pan.at.y : m.x - pan.at.x;
     if (pan.vert) pan.sc.scrollTop -= d; else pan.sc.scrollLeft -= d;
     hand(pan.sc);
@@ -414,7 +487,7 @@
     pts.delete(ev.pointerId);
     if (!pan || q.sc !== pan.sc) return;
     const p0 = pan; pan = null;
-    if (ev.type === 'pointercancel' || p0.trail.length < 2) return;
+    if (p0.pinching || ev.type === 'pointercancel' || p0.trail.length < 2) return;
     const span = Math.max(16, p0.trail[p0.trail.length - 1][0] - p0.trail[0][0]);
     const v = p0.trail.reduce((a, t) => a + t[1], 0) / span; // px per ms
     hand(p0.sc);
@@ -425,9 +498,9 @@
   // the first slide on a neck that runs off screen says how to move along it, once
   function panHint(sc) {
     try {
-      if (localStorage.getItem('interval.hint.neckpan2')) return;
+      if (IntervalStore.get('interval.hint.neckpan2')) return;
       if (sc.scrollWidth <= sc.clientWidth + 4 && sc.scrollHeight <= sc.clientHeight + 4) return;
-      localStorage.setItem('interval.hint.neckpan2', '1');
+      IntervalStore.set('interval.hint.neckpan2', '1');
     } catch (e) { return; }
     const board = sc.closest('.udf-board'); if (!board) return;
     const r = sc.getBoundingClientRect();
@@ -453,6 +526,8 @@
 .fw-panhint.is-out { opacity: 0; }
 :is(figure, .udf-inset, .iv-practice, [data-place="practice"]) .udf-board .udf-scroller:not(#x) { touch-action: pan-x pan-y; }
 .fw-spring { transition: translate .3s cubic-bezier(.2, .9, .3, 1.15); }
+.fw-bend-str { fill: none; stroke: var(--udf-tonic, #C9452B); stroke-width: 1.8px; stroke-linecap: round; pointer-events: none; opacity: .88; }
+.fw-bend-cue { font: 700 10.5px/1 var(--udf-font, system-ui, sans-serif); fill: var(--udf-tonic, #C9452B); pointer-events: none; text-anchor: start; }
 @media (prefers-reduced-motion: reduce) { .fw-spring { transition: none; } }`;
   document.head.appendChild(style);
 

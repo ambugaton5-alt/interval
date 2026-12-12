@@ -1,4 +1,4 @@
-
+@layer components {
 /* Interval · Studio — Band's builder in Fieldwork materials */
 .iv .ivst {
   --st-verse: #2F4BA8; --st-chorus: #D99A1E; --st-bridge: #B5305A; --st-intro: #6B7F4A; --st-other: #5D6B86;
@@ -45,7 +45,7 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -2px 0 rgba(0, 0, 0, .16), 0 1px 0 rgba(31, 42, 58, .12); transition: transform .12s cubic-bezier(.2, .7, .2, 1), box-shadow .12s; }
 .iv :is(.ivst, .ivst-sheet) .ivst-blk::after { content: ''; position: absolute; inset: 0; background: var(--fw-grain, none); opacity: .18; mix-blend-mode: multiply; pointer-events: none; }
 .iv :is(.ivst, .ivst-sheet) .ivst-blk:active { transform: translateY(1px); }
-.iv :is(.ivst, .ivst-sheet) .ivst-blk.is-lift { z-index: 3; box-shadow: 0 10px 24px rgba(29, 36, 51, .35); opacity: .94; cursor: grabbing; transition: none; }
+.iv :is(.ivst, .ivst-sheet) .ivst-blk.is-lift { z-index: calc(var(--z-base) + 2); box-shadow: 0 10px 24px rgba(29, 36, 51, .35); opacity: .94; cursor: grabbing; transition: none; }
 .iv :is(.ivst, .ivst-sheet) .ivst-blk .ivst-nm { font-weight: 650; font-size: var(--iv-t-k); line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; position: relative; }
 .iv :is(.ivst, .ivst-sheet) .ivst-blk .ivst-ct { font-size: var(--iv-t-xs); opacity: .85; white-space: nowrap; position: relative; }
 .iv :is(.ivst, .ivst-sheet) .ivst-blk.is-sel { outline: 3px solid var(--st-ink); outline-offset: 2px; }
@@ -57,7 +57,7 @@
 .iv :is(.ivst, .ivst-sheet) .ivst-blk.t-other { background: var(--st-other); }
 .iv :is(.ivst, .ivst-sheet) .ivst-blk.is-muted { opacity: .5; }
 .iv :is(.ivst, .ivst-sheet) .ivst-add { flex: 0 0 52px; height: 52px; align-self: flex-end; border: 1.5px dashed var(--st-ink-3); background: transparent; border-radius: 9px; color: var(--st-ink-2); display: grid; place-items: center; }
-.iv :is(.ivst, .ivst-sheet) .ivst-drop { display: none; position: absolute; bottom: 8px; top: 4px; width: 3px; border-radius: 2px; background: var(--st-ink); pointer-events: none; z-index: 4; }
+.iv :is(.ivst, .ivst-sheet) .ivst-drop { display: none; position: absolute; bottom: 8px; top: 4px; width: 3px; border-radius: 2px; background: var(--st-ink); pointer-events: none; z-index: var(--z-sticky); }
 .iv :is(.ivst, .ivst-sheet) .ivst-legend { font-size: var(--iv-t-s); color: var(--st-ink-3); margin: 2px 2px 0; }
 
 /* panels */
@@ -115,7 +115,7 @@
 .iv :is(.ivst, .ivst-sheet) .ivst-bar.is-cont .ivst-cn { color: var(--st-ink-3); font-weight: 400; }
 .iv :is(.ivst, .ivst-sheet) .ivst-half.is-borrowed { background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(29, 36, 51, .07) 6px 7px); }
 .iv :is(.ivst, .ivst-sheet) .ivst-half.is-sel { box-shadow: inset 0 0 0 2.5px var(--st-ink); }
-.iv :is(.ivst, .ivst-sheet) .ivst-bar.is-now::before { content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 4px; background: var(--st-live); z-index: 1; }
+.iv :is(.ivst, .ivst-sheet) .ivst-bar.is-now::before { content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 4px; background: var(--st-live); z-index: var(--z-base); }
 .iv :is(.ivst, .ivst-sheet) .ivst-bno { position: absolute; top: 3px; right: 6px; font-size: var(--iv-t-xs); color: var(--st-ink-3); font-variant-numeric: tabular-nums; }
 .iv :is(.ivst, .ivst-sheet) .ivst-beats { position: absolute; left: 8px; bottom: 5px; display: flex; gap: 3px; pointer-events: none; }
 .iv :is(.ivst, .ivst-sheet) .ivst-beats i { width: 5px; height: 5px; border-radius: 50%; }
@@ -196,7 +196,7 @@
 .iv .ivst-sheet .ivst-muted { color: var(--iv-ink-3); font-size: var(--iv-t-s); margin-top: 10px; }
 .iv .ivst-sheet .ivst-vol { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--iv-ink-2); }
 
-@media (max-width: 560px) {
+@media (max-width: 640px) {
   .iv :is(.ivst, .ivst-sheet) .ivst-panel { padding: 14px 12px; }
   .iv :is(.ivst, .ivst-sheet) .ivst-palette { gap: 4px; }
   .iv :is(.ivst, .ivst-sheet) .ivst-pc .ivst-cn { font-size: var(--iv-t-m); }
@@ -206,7 +206,7 @@
   .iv :is(.ivst, .ivst-sheet) .ivst-secname { font-size: var(--iv-t-h3); max-width: 160px; }
   .iv :is(.ivst, .ivst-sheet) .ivst-energy button { width: 22px; }
   .iv :is(.ivst, .ivst-sheet) .ivst-seccontrols { gap: 12px; }
-  .iv :is(.ivst, .ivst-sheet) .ivst-hide-xs { display: none !important; }
+  .iv :is(.ivst, .ivst-sheet) .ivst-hide-xs { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .iv .ivst *, .iv .ivst-sheet * { transition: none !important; } }
-
+@media (prefers-reduced-motion: reduce) { .iv .ivst *, .iv .ivst-sheet * { transition: none; } }
+}

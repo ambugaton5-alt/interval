@@ -933,6 +933,10 @@
         else if (mo === 'alone') dens *= 0.6;
         else if (mo === 'riser') dens = Math.max(dens * 1.2, 1.4);
       }
+      // Music Brain v2: harmonic tension & cadence cue (guarded, deterministic)
+      const _bCue = (typeof window !== 'undefined' && window.IntervalBrain && typeof window.IntervalBrain.partnerHarmonicCue === 'function')
+        ? window.IntervalBrain.partnerHarmonicCue(chart, startBeat, beats) : null;
+      if (_bCue) dens *= _bCue.densMul;
       dens = clamp(dens, 0.2, 4.2);
 
       // ---- where in the turn: start late or on the one, leave a breath at the end
@@ -962,6 +966,7 @@
       let center = inst.center + regShift + (intensity - 0.5) * 4;
       if (band && (band.moment === 'mosh' || band.moment === 'halftime')) center -= 4; // band moments v1: down where the weight is
       if (band && (band.moment === 'blast' || band.moment === 'riser')) center += 3;
+      if (_bCue && _bCue.centerLift) center += _bCue.centerLift;
       if (memory.lastEnd && rng.chance(0.7)) center = lerp(center, memory.lastEnd, 0.35);
       if (rel.startPitch) center = lerp(center, rel.startPitch, 0.5);
       let lo = Math.round(center - rangeW / 2), hi = Math.round(center + rangeW / 2);
@@ -1157,6 +1162,53 @@
       memory.lastEnd = last.midi;
       const meta = { type, rel: rel.kind, role, contour: contourName, relText: rel.text || null, endPc: last.pc, endChord: poolAt(last.b).ch, c, dens, lo, hi };
       if (lexed) meta.lex = { ...lexed.lex, tail: notes.length > lexed.notes.length };
+      const _B2 = typeof window !== 'undefined' && window.IntervalBrain;
+      if (_B2 && _B2.applyInstrumentErgonomics) _B2.applyInstrumentErgonomics(notes, inst);
+      if (_B2 && _B2.coachFeedback) meta.coach = _B2.coachFeedback(user, { notes, meta }, chart, role);
+      if (_B2 && _B2.HabitTracker && user && Array.isArray(user.notes) && user.notes.length) {
+        if (!memory.habits) {
+          memory.habits = new _B2.HabitTracker({ storageKey: 'iv.habits.v1' });
+          try {
+            const srs = typeof window !== 'undefined' && window.IntervalStore && window.IntervalStore.getJSON ? window.IntervalStore.getJSON('interval.srs.v1', null) : null;
+            if (srs && srs.habits && Array.isArray(srs.habits.turns) && srs.habits.turns.length > memory.habits.turns.length) {
+              memory.habits.load(srs.habits);
+            }
+          } catch (_) {}
+        }
+        const _curCh = chart && chart.at ? chart.at(startBeat) : null;
+        const _gtPcs = _curCh && Array.isArray(_curCh.pcs) && _curCh.pcs.length >= 2 ? [_curCh.pcs[1], _curCh.pcs[_curCh.pcs.length - 1]] : [];
+        memory.habits.recordTurn({
+          notes: user.notes,
+          phraseBeats: beats || 4,
+          tempo: (chart && chart.tempo) || 110,
+          barIdx: Math.floor((startBeat || 0) / (per || 4)),
+          totalBars: chart && chart.bars ? chart.bars.length : 4,
+          targetGuidePcs: _gtPcs,
+        });
+        try {
+          const st = typeof window !== 'undefined' && window.IntervalStore;
+          if (st && st.getJSON && st.setJSON) {
+            const srs = st.getJSON('interval.srs.v1', null) || { v: 1, items: {} };
+            srs.habits = memory.habits.toJSON();
+            st.setJSON('interval.srs.v1', srs);
+          }
+        } catch (_) {}
+        meta.habitReport = memory.habits.diagnose();
+        if (meta.habitReport.primaryHabit && _B2.generateRemediationDrill) {
+          meta.remediationDrill = _B2.generateRemediationDrill(meta.habitReport, { tempo: (chart && chart.tempo) || 110 });
+        }
+        if (typeof window !== 'undefined') {
+          window.__ivLastHabits = memory.habits;
+          if (window.IntervalBand && typeof window.IntervalBand.pushIntensity === 'function') {
+            const _mids = user.notes.map((n) => n.midi).filter(Number.isFinite);
+            const _avgMidi = _mids.length ? _mids.reduce((a, b) => a + b, 0) / _mids.length : 64;
+            window.IntervalBand.pushIntensity({
+              notesPerBeat: user.notes.length / Math.max(1, beats || 4),
+              registerNorm: Math.max(0, Math.min(1, (_avgMidi - 48) / 30)),
+            });
+          }
+        }
+      }
       return { notes, meta };
     }
 
@@ -1477,6 +1529,20 @@
         }
         if (memory.home && turnIdx >= 5 && (memory.devChain || 0) < per.g.devMax) opts.push(['recall', 0.5]);
         opts.push(['new', 1.6]);
+      }
+      // Partner v6 (Music Brain v2.3): Incremental MotifOracle for diatonic sequencing, tonal inversion & session recall
+      const _B = typeof window !== 'undefined' && window.IntervalBrain;
+      if (_B && _B.MotifOracle) {
+        if (!memory.oracle) memory.oracle = new _B.MotifOracle(24);
+        if (user && user.pitches && user.pitches.length >= 2) memory.oracle.ingest(user, chart, 'user', turnIdx);
+        else if (own && own.pitches && own.pitches.length >= 2) memory.oracle.ingest(own, chart, 'partner', turnIdx);
+        if (uf && rng.chance(0.55)) {
+          const reply = memory.oracle.queryBestReply(user, chart, role, turnIdx, () => rng.next());
+          if (reply && reply.pitches && reply.pitches.length) {
+            memory.devChain = 0;
+            return reply;
+          }
+        }
       }
       const kind = rng.weighted(opts) || 'new';
       out.kind = kind;
@@ -1975,12 +2041,14 @@
         /** Your phrase, from taps on the neck: [{ beat (from your turn's start), midi }] → a phrase the partner can answer. */
         hear(taps, turn) {
           if (!taps || !taps.length) return null;
-          const q = taps.map((t) => ({ b: quant(t.beat), midi: t.midi })).filter((t) => t.b >= -0.25 && t.b < turn.beats);
+          const q = taps.map((t) => ({ b: quant(t.beat), midi: t.midi, vel: t.vel, bendSemis: t.bendSemis })).filter((t) => t.b >= -0.25 && t.b < turn.beats);
           if (!q.length) return null;
           q.sort((a, b) => a.b - b.b);
           const ded = q.filter((t, i) => i === 0 || t.b - q[i - 1].b > 0.05);
           const rhythm = ded.map((t, i) => ({ b: Math.max(0, t.b), d: Math.min(1.5, (ded[i + 1] ? ded[i + 1].b : turn.beats) - t.b), strong: Math.abs(t.b - Math.round(t.b)) < 0.01 }));
-          return { rhythm, pitches: ded.map((t) => t.midi), startBeat: turn.start, n: ded.length };
+          const vels = ded.map((t) => (t.vel != null ? t.vel : 0.72));
+          const bends = ded.map((t) => (t.bendSemis != null ? t.bendSemis : 0));
+          return { rhythm, pitches: ded.map((t) => t.midi), vels, bends, startBeat: turn.start, n: ded.length };
         },
         resetArc() { state.intensity = 0.38; },
         get intensity() { return state.intensity; },
@@ -1993,8 +2061,9 @@
       return (ch.root !== 0 && (ch.root === 7 || ch.kind === 'dom') && nx.root === 0) || mod(endBeat, chart.length) < 0.01;
     }
 
-    const PC_NAMES_S = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-    const PC_NAMES_F = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+    const _IVP = (typeof window !== 'undefined' && window.IntervalPitch) || null;
+    const PC_NAMES_S = _IVP ? _IVP.SHARPS : ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+    const PC_NAMES_F = _IVP ? _IVP.FLATS : ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
     const ROLE_WORD = { R: 'root', b3: '♭3rd', 3: '3rd', '3*': '3rd', 'b3*': '♭3rd', 5: '5th', b5: '♭5th', '#5': '♯5th', 6: '6th', b7: '♭7th', 7: '7th' };
     /** One line on what the partner just did, in plain words. */
     function caption(meta, notes, chart, role) {
@@ -2700,66 +2769,31 @@ registerProcessor('iv-partner-string', IVString);
       try { A.verbPre.disconnect(A.verb); A.verb.disconnect(A.verbOut); A.verbOff = true; } catch (e) {}
       clearInterval(A.verbT); A.verbT = 0;
     }
-    // one room v1. The band's room is an 8-line feedback delay network with early reflections and input filters
-    // (blocks/08-iv-band-engine.js: Fdn, DrumRoom, REVERBS). This is that reverb, line for line, run once on an
-    // impulse fed to both sides, with the slow modulation of its delay lengths left at rest. tests/one_room.mjs runs
-    // the engine's own code beside it and fails if the two drift apart.
+    // one room v2 (C4): single shared room DSP source (dev/src/audio/room-dsp.js -> window.IntervalRoomDSP).
+    // Adapter 2: static convolution IR rendered by the exact engine Fdn + DrumRoom (modulation at rest), with +22 ms LEAD_PRE.
     const LEAD_PRE = 0.022;
-    const ROOMS = {
-      room: { scale: 0.85, pre: 0.008, er: 0.55, t60: [0.6, 1.5], damp: [0.32, 0.5], hp: 200, lp: 7000 },
-      plate: { scale: 0.7, pre: 0.012, er: 0.15, t60: [1.2, 2.6], damp: [0.18, 0.32], hp: 300, lp: 10000 },
-      hall: { scale: 1.6, pre: 0.028, er: 0.4, t60: [1.6, 3.4], damp: [0.3, 0.45], hp: 180, lp: 6500 },
-    };
-    /** The band's wet gain for a room amount (the engine's `0.45 + mix.room * 0.8`), less what the engine's moving delay
-     *  lines lose and a still impulse keeps (measured: room and hall 0.26 dB, plate 0.75 dB). */
     const ROOM_TRIM = { room: 0.97, plate: 0.917, hall: 0.97 };
-    const roomWet = (amount, type) => (0.45 + clamp(amount, 0, 1) * 0.8) * (ROOM_TRIM[type] || 0.97);
+    const roomDsp = (sr) => (root.IntervalRoomDSP && root.IntervalRoomDSP.forRate ? root.IntervalRoomDSP.forRate(sr) : null);
+    const roomWet = (amount, type) => {
+      const d = roomDsp(48000);
+      return d && d.roomWet ? d.roomWet(amount, type) : (0.45 + clamp(amount, 0, 1) * 0.8) * (ROOM_TRIM[type] || 0.97);
+    };
+    const hasRoomType = (type) => {
+      const d = roomDsp(48000);
+      return d && d.REVERBS ? !!d.REVERBS[type] : (type === 'room' || type === 'plate' || type === 'hall');
+    };
     function bandRoom(ctx, type, amount) {
-      const SR = ctx.sampleRate, t = ROOMS[type] || ROOMS.room, a = clamp(amount, 0, 1);
-      const t60 = t.t60[0] + (t.t60[1] - t.t60[0]) * a, damp = t.damp[0] + (t.damp[1] - t.damp[0]) * a;
-      const n = Math.ceil((t60 * 1.15 + t.pre + 0.06) * SR), buf = ctx.createBuffer(2, n, SR), L = buf.getChannelData(0), R = buf.getChannelData(1);
-      const bq = (kind, f, q) => {
-        const w = (2 * Math.PI * clamp(f, 10, SR * 0.49)) / SR, cw = Math.cos(w), al = Math.sin(w) / (2 * q), a0 = 1 + al;
-        const b0 = (kind === 'lp' ? (1 - cw) / 2 : (1 + cw) / 2) / a0, b1 = (kind === 'lp' ? 1 - cw : -(1 + cw)) / a0, a1 = (-2 * cw) / a0, a2 = (1 - al) / a0;
-        let z1 = 0, z2 = 0;
-        return (x) => { const y = b0 * x + z1; z1 = b1 * x - a1 * y + z2; z2 = b0 * x - a2 * y; return y; };
-      };
-      // early reflections (DrumRoom): six taps a side from the mono sum, high-passed, each side low-passed
-      const es = Math.round(0.04 * SR), eb = new Float32Array(es), eg = [0.55, 0.42, 0.33, 0.26, 0.2, 0.15];
-      const tl = [2.9, 6.7, 10.8, 15.9, 21.7, 28.3].map((m) => Math.round((m / 1000) * SR)), tr = [3.8, 8.1, 12.6, 17.8, 24.4, 31.0].map((m) => Math.round((m / 1000) * SR));
-      const eHp = bq('hp', 180, 0.7), eLpL = bq('lp', 6500, 0.6), eLpR = bq('lp', 6200, 0.6);
-      // the tail: 8 delay lines, a Hadamard mix, one-pole damping in each loop
-      const len = [29.7, 37.1, 41.1, 43.7, 53.0, 59.9, 67.7, 73.1].map((m) => Math.round((m / 1000) * SR * t.scale * 1.25));
-      const lines = len.map((l) => new Float32Array(l)), idx = new Int32Array(8), lp = new Float32Array(8), x = new Float32Array(8);
-      const gk = len.map((l) => Math.pow(0.001, l / (t60 * SR)));
-      const pn = Math.max(1, Math.round(t.pre * SR)), pre = new Float32Array(pn); let pi = 0, ew = 0;
-      const inHp = bq('hp', t.hp, 0.7), inLp = bq('lp', t.lp, 0.7), norm = 0.35355339;
-      // quality v3: studio sound's denser room (the band engine's Fdn.setDense): the same four all-pass stages ahead
-      // of the tail, the same lengths on both sides.
       const dense = !!(root.IntervalQuality && root.IntervalQuality.is && root.IntervalQuality.is('audio', 'studio'));
-      const dif = dense ? [4.77, 7.13, 10.61, 14.93].map((ms) => ({ b: new Float32Array(Math.max(8, Math.round((ms / 1000) * SR * (0.6 + 0.4 * t.scale)))), i: 0 })) : null;
-      for (let i = 0; i < n; i++) {
-        const dry = i === 0 ? 1 : 0;
-        // reflections
-        eb[ew] = eHp(dry); let el = 0, er = 0;
-        for (let j = 0; j < 6; j++) { let p = ew - tl[j]; if (p < 0) p += es; let q = ew - tr[j]; if (q < 0) q += es; el += eb[p] * eg[j]; er += eb[q] * eg[j]; }
-        el = eLpL(el) * t.er; er = eLpR(er) * t.er; if (++ew >= es) ew = 0;
-        // tail (both sides are fed the same signal, so one filtered, delayed input serves both)
-        const sIn = inLp(inHp(dry)); let d = pre[pi]; pre[pi] = sIn; pi = (pi + 1) % pn;
-        if (dif) for (let k = 0; k < 4; k++) { const q = dif[k], v = q.b[q.i], y = v - 0.6 * d; q.b[q.i] = d + 0.6 * y; if (++q.i >= q.b.length) q.i = 0; d = y; }
-        for (let k = 0; k < 8; k++) { const v = lines[k][idx[k]]; lp[k] = v + damp * (lp[k] - v); x[k] = lp[k] * gk[k]; }
-        for (let h = 1; h < 8; h <<= 1) for (let j = 0; j < 8; j += h << 1) for (let k = j; k < j + h; k++) { const p = x[k], q = x[k + h]; x[k] = p + q; x[k + h] = p - q; }
-        for (let k = 0; k < 8; k++) { lines[k][idx[k]] = x[k] * norm + d * ((k & 2) ? -0.5 : 0.5); if (++idx[k] >= len[k]) idx[k] = 0; }
-        L[i] = (x[0] - x[2] + x[4] - x[6]) * norm + el; R[i] = (x[1] - x[3] + x[5] - x[7]) * norm + er;
-      }
-      // the last 30 ms fade, so the cut at -69 dB is not a click
-      const f = Math.round(0.03 * SR); for (let i = 0; i < f; i++) { const w = i / f; L[n - 1 - i] *= w; R[n - 1 - i] *= w; }
+      const d = roomDsp(ctx.sampleRate);
+      if (d && d.renderRoomIR) return d.renderRoomIR(ctx, type, amount, dense);
+      const buf = ctx.createBuffer(2, Math.max(1, Math.round(0.05 * ctx.sampleRate)), ctx.sampleRate);
+      buf.getChannelData(0)[0] = 1; buf.getChannelData(1)[0] = 1;
       return buf;
     }
     /** one room v1: put the lead in the room the band is playing in (its type and amount, from the song). */
     function setRoom(type = 'room', amount = 0.35) {
       if (!A) return;
-      const a = clamp(amount == null ? 0.35 : amount, 0, 1), ty = ROOMS[type] ? type : 'room';
+      const a = clamp(amount == null ? 0.35 : amount, 0, 1), ty = hasRoomType(type) ? type : 'room';
       // quality v5: in studio sound the band's room and hall are recorded places (studio-room.js); the lead goes in the
       // same one, at the same loudness, once it has loaded (until then, and for the plate, the engine's room as before)
       let rec = null;
@@ -3416,7 +3450,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
     const ampText = new Map();
     let ampMod = null;
     function ampAllowed() {
-      try { if (localStorage.getItem('interval.amp') === 'modelled') return false; } catch (e) {}
+      try { if (IntervalStore.get('interval.amp') === 'modelled') return false; } catch (e) {}
       try { const st = root.IntervalAmp && root.IntervalAmp.status(); if (st && st.state === 'modelled' && st.why) return false; } catch (e) {}
       return typeof WebAssembly !== 'undefined' && !!(A.ctx.audioWorklet && root.AudioWorkletNode);
     }
@@ -3923,7 +3957,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
     };
     const nameOf = (p) => NAMES[p.id] || p.name;
     // Jam's own loops (by id), so "what Jam is playing" can come along
-    const SCALE_FROM_MODE = { major: 'major', minor: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', lydian: 'lydian', phrygian: 'phrygian', locrian: 'locrian', harmonicMinor: 'harmonicMinor', melodicMinor: 'melodicMinor', phrygianDominant: 'phrygian' };   // the shell's scales (fe) have no Phrygian dominant; the band's do (see start)
+    const SCALE_FROM_MODE = { major: 'major', minor: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', lydian: 'lydian', phrygian: 'phrygian', locrian: 'locrian', harmonicMinor: 'harmonicMinor', melodicMinor: 'melodicMinor', phrygianDominant: 'phrygianDominant' };   // the shell's scales (fe) have no Phrygian dominant; the band's do (see start)
 
     const ROLES = [{ value: 'ask', label: 'It asks' }, { value: 'answer', label: 'You ask' }, { value: 'trade', label: 'Trade' }];
     const TURNS = [{ value: 0, label: 'Auto' }, { value: 1, label: '1 bar' }, { value: 2, label: '2 bars' }, { value: 4, label: '4 bars' }];
@@ -4073,7 +4107,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       const tempo = clamp(m.tempo || p.tempo || ctx.tempo || 96, 40, 240);
       const d = defaultsFor(p, tempo, bpb);
       const pick = (k) => (m[k] != null ? m[k] : d[k]);
-      const tonic = m.tonic || (tune && tune.key === 'jam' && tune.tonic) || ctx.tonic;
+      const tonic = (m.tonic && m.tonicCtxKey === `${ctx.tonic.letter}:${ctx.tonic.acc}`) ? m.tonic : (tune && tune.key === 'jam' && tune.tonic) || ctx.tonic;
       return {
         tune, p, style, st, meter, bpb, compound: MI.compound, k: MI.k, pulses: MI.pulses, groups: MI.groups, tempo, tonic, d, grooveName: st.name || style,
         persona: pick('persona'), inst: pick('inst'), tone: m.inst != null && m.inst !== d.inst ? null : d.tone,
@@ -4132,14 +4166,48 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       const lickN = l('p', { class: 'pa-lick-n', hidden: true });
       const saidBox = l('div', { class: 'pa-saidbox', 'aria-live': 'polite' }, lickK, said, lickN);
       loadBook();
+      const goalKind = H && H.st && H.st.q && H.st.q.goalMode ? H.st.q.goalMode : null;
+      if (goalKind && goalKind !== S.lastGoalKind) {
+        S.lastGoalKind = goalKind;
+        if (goalKind === 'free') { mem().pin = false; save(); }
+        else {
+          if ((mem().roles || 'ask') !== 'ask') { mem().roles = 'ask'; s.roles = 'ask'; }
+          const gIdx = PROMPTS.ask.findIndex((pr) => pr[2] === goalKind);
+          if (gIdx >= 0) { mem().prompt = gIdx; mem().pin = true; save(); }
+        }
+      }
       const prompts = PROMPTS[s.roles];
       const pIdx = mod(mem().prompt || 0, prompts.length);
       const [pt, pd] = prompts[pIdx];
+      const pinBtn = l('button', {
+        type: 'button',
+        class: 'iv-btn is-quiet is-small pa-pin',
+        'data-k': 'pa-pin',
+        'aria-pressed': mem().pin ? 'true' : 'false',
+        onclick: () => {
+          mem().pin = !mem().pin; save();
+          pinBtn.setAttribute('aria-pressed', mem().pin ? 'true' : 'false');
+          pinBtn.textContent = mem().pin ? 'Kept' : 'Keep';
+        },
+      }, mem().pin ? 'Kept' : 'Keep');
+      const finishBtn = S.exchangesDone >= 1 ? W({
+        k: 'pa-finish-round',
+        label: S.roundCredited ? 'Round recorded ✓' : `Finish round (${S.exchangesDone} turn${S.exchangesDone === 1 ? '' : 's'})`,
+        icon: 'check',
+        kind: S.roundCredited ? 'is-quiet is-small' : 'is-primary is-small',
+        onClick: () => {
+          S.roundCredited = true;
+          if (S.run && H.st.run === S.run) H.stopAll();
+          try { dispatchEvent(new CustomEvent('iv-practice-result', { detail: { engine: 'px', id: 'play.answer', got: Math.min(4, Math.max(1, S.exchangesDone)), of: 4 } })); } catch (e) {}
+          rerender();
+        },
+      }) : null;
       const promptEl = l('div', { class: 'px-prompt pa-prompt' },
         l('div', { class: 'pa-idea-top' },
           l('span', { class: 'iv-kicker' }, `Idea ${pIdx + 1} of ${prompts.length}`),
-          l('label', { class: 'px-check is-small pa-pin' }, l('input', { type: 'checkbox', checked: mem().pin || null, 'data-k': 'pa-pin', onchange: (e) => { mem().pin = e.target.checked; save(); } }), l('span', null, 'Keep')),
-          W({ k: 'pa-pnext', label: 'Another', title: 'Another idea', icon: 'next', kind: 'is-quiet is-small', onClick: () => { mem().prompt = (mem().prompt || 0) + 1; save(); paintPrompt(); } })),
+          pinBtn,
+          W({ k: 'pa-pnext', label: 'Another', title: 'Another idea', icon: 'next', kind: 'is-quiet is-small', onClick: () => { mem().prompt = (mem().prompt || 0) + 1; save(); paintPrompt(); } }),
+          finishBtn),
         l('p', { class: 'px-prompt-t' }, pt), l('p', { class: 'px-prompt-d' }, pd));
       function paintPrompt() {
         const ps = PROMPTS[settings().roles], i = mod(mem().prompt || 0, ps.length);
@@ -4154,9 +4222,14 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       const personaRow = l('div', { class: 'pa-personas', role: 'radiogroup', 'aria-label': 'Style' }, Object.values(Brain.PERSONAS).map((P) =>
         l('button', { type: 'button', role: 'radio', class: `px-chip is-small${P.id === s.persona ? ' is-on' : ''}`, 'aria-checked': String(P.id === s.persona), 'data-k': `pa-per:${P.id}`, onclick: () => setPersona(P.id) },
           P.name, P.id === s.d.persona ? l('i', { class: 'pa-fit', title: 'Suggested for this tune', 'aria-label': '(suggested for this tune)' }) : null)));
-      const instSel = l('label', { class: 'iv-select pa-inst' }, l('span', { class: 'iv-label' }, 'Instrument'),
-        l('select', { 'data-k': 'pa-inst', onchange: (e) => { const m = mem(); m.inst = e.target.value; save(); restartIfPlaying(); rerender(); } },
-          INST_GROUPS.map(([g, ids]) => l('optgroup', { label: g }, ids.map((id) => l('option', { value: id, selected: id === s.inst || null }, Brain.INSTRUMENTS[id].name + (id === s.d.inst ? ' (suggested)' : '')))))));
+      const hostMenu = typeof window !== 'undefined' && window.IVHost && window.IVHost.menu;
+      const instOpts = [];
+      INST_GROUPS.forEach(([g, ids]) => {
+        instOpts.push({ sep: g });
+        ids.forEach((id) => instOpts.push({ value: id, label: Brain.INSTRUMENTS[id].name + (id === s.d.inst ? ' (suggested)' : '') }));
+      });
+      const instSel = l('div', { class: 'px-opt pa-opt pa-inst' }, l('span', { class: 'iv-label' }, 'Instrument'),
+        hostMenu ? hostMenu({ k: 'pa-inst', title: 'Partner instrument', value: s.inst, show: Brain.INSTRUMENTS[s.inst] ? Brain.INSTRUMENTS[s.inst].name : s.inst, options: instOpts, onChange: (val) => { const m = mem(); m.inst = val; save(); restartIfPlaying(); rerender(); } }) : l('span', null, Brain.INSTRUMENTS[s.inst].name));
       const seg = (k, label, opts, val, on, size = 'is-small') => l('div', { class: 'px-opt pa-opt' }, l('span', { class: 'iv-label' }, label), Ne({ k, label, value: val, options: opts, onChange: on, size }));
       const set = (key, restart = false) => (v) => { const m = mem(); m[key] = v; save(); if (restart) restartIfPlaying(); else if (S.run) applyLive(); rerender(); };
       const fine = l('details', { class: 'pa-fine', open: S.fine || null, ontoggle: (e) => { S.fine = e.target.open; } },
@@ -4169,7 +4242,15 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
           seg('pa-feel', 'Feel', FEEL, s.feel, set('feel')),
           seg('pa-dyn', 'Dynamics', DYN, s.dyn, set('dyn')),
           seg('pa-reg', 'Register', REG, s.register, set('register')),
-          s.roles === 'trade' ? l('label', { class: 'px-check' }, l('input', { type: 'checkbox', checked: s.build || null, 'data-k': 'pa-build', onchange: (e) => { mem().build = e.target.checked; save(); restartIfPlaying(); rerender(); } }), l('span', null, 'Build up: the turns get shorter, then a tihai lands everyone on the one')) : null,
+          s.roles === 'trade' ? l('div', { class: 'px-opt pa-opt' },
+            l('span', { class: 'iv-label' }, 'Build up'),
+            l('button', {
+              type: 'button',
+              class: 'iv-btn is-quiet is-small pa-buildbtn',
+              'data-k': 'pa-build',
+              'aria-pressed': s.build ? 'true' : 'false',
+              onclick: () => { mem().build = !s.build; save(); restartIfPlaying(); rerender(); },
+            }, s.build ? 'On · Shorter turns into a tihai' : 'Off · Shorter turns into a tihai')) : null,
           l('div', { class: 'px-opt pa-opt' }, l('span', { class: 'iv-label' }, 'Partner level'),
             l('input', { type: 'range', class: 'iv-range pa-vol', min: 0, max: 1.2, step: 0.05, value: s.vol, 'aria-label': 'Partner level', 'data-k': 'pa-vol', oninput: (e) => { mem().vol = +e.target.value; save(); Voices.setLevel(levelOf()); } })),
           s.overridden.length ? W({ k: 'pa-reset', label: 'Back to the tune’s settings', icon: 'back', kind: 'is-quiet is-small', onClick: () => { const m = mem(); for (const k of ['persona', 'inst', 'complexity', 'busy', 'swing', 'feel', 'dyn', 'register', 'turnBars', 'lens', 'band']) delete m[k]; save(); restartIfPlaying(); rerender(); } }) : null));
@@ -4195,9 +4276,16 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
           personaRow,
           l('div', { class: 'pa-row2' }, instSel, seg('pa-lens', 'Notes on the neck', LENS, s.lens, set('lens'))),
           seg('pa-roles', 'Who leads', ROLES, s.roles, (v) => { const m = mem(); m.roles = v; m.prompt = 0; save(); restartIfPlaying(); rerender(); }, ''),
+          seg('pa-input', 'Input', [{ value: 'tap', label: 'Tap' }, { value: 'mic', label: 'Play · Mic' }, { value: 'midi', label: 'Play · MIDI' }], mem().liveInput || 'tap', async (v) => {
+            const m = mem(); m.liveInput = v; save();
+            if (v === 'tap') { try { window.IntervalListen && window.IntervalListen.stop(); } catch {} }
+            else { try { await connectLiveInput(v); } catch {} }
+            rerender();
+          }),
+          seg('pa-scaffold', 'Scaffolding', [{ value: 'whisper', label: 'Guide-Tone Whisper' }, { value: 'mirror', label: 'Motif Mirror' }, { value: 'spar', label: 'Sparring Partner' }], mem().scaffold || 'mirror', (v) => { const m = mem(); m.scaffold = v; save(); rerender(); }),
           seg('pa-turn', 'Turn length', TURNS.map((t) => ({ ...t, label: t.value === 0 ? `Auto · ${s.d.turnBars}` : t.label })), mem().turnBars || 0, (v) => { const m = mem(); m.turnBars = v || null; save(); restartIfPlaying(); rerender(); }),
           fine, book),
-        l('p', { class: 'px-hint' }, 'It hears what you tap on the neck, so tap your answer there if you want it to answer you back. Play your guitar too: it can’t hear the guitar, so then it answers its own last idea.'));
+        l('p', { class: 'px-hint' }, 'Tap answers on the neck, or switch Input to Play · Mic or Play · MIDI so your partner listens to your real instrument and responds to your motifs.'));
 
       // ---- the neck
       const inst = H.Ut(H.api.context.get());
@@ -4310,7 +4398,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       const letter = (root.letter + num - 1) % 7;
       const a = mod(pc - NAT_PC[letter] + 6, 12) - 6;
       // a double sharp or flat reads as its plain neighbour (D𝄪 is E), the way a guitarist would name it
-      if (Math.abs(a) >= 2) return ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'][pc];
+      if (Math.abs(a) >= 2) return ((window.IntervalPitch && window.IntervalPitch.MIXED) || Brain.PC_NAMES_S)[pc];
       return LETTERS[letter] + (ACC_GLYPH[a] ?? '');
     }
     /** The chord name, as the chart shows it, sounding at an absolute beat. */
@@ -4466,7 +4554,20 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       const times = (n) => (n === 1 ? 'played once' : n === 2 ? 'played twice' : `played ${n} times`);
       be(body,
         l('p', { class: 'px-note pa-book-intro' }, `The ${mine.length} licks a ${per.name.toLowerCase()} partner knows. Each is written once as degrees and fitted to whatever key and chord it is over, and it plays only where every note fits the harmony.`),
-        fresh.length ? l('label', { class: 'px-check is-small pa-book-new' }, l('input', { type: 'checkbox', checked: mem().fresh || null, 'data-k': 'pa-fresh', onchange: (e) => { mem().fresh = e.target.checked; save(); if (S.run) applyLive(); } }), l('span', null, fresh.length === 1 ? 'Play the new one more often' : `Play the ${fresh.length} new ones more often`)) : null,
+        fresh.length ? (() => {
+          const fb = l('button', {
+            type: 'button',
+            class: 'iv-btn is-quiet is-small pa-book-new pa-buildbtn',
+            'data-k': 'pa-fresh',
+            'aria-pressed': mem().fresh ? 'true' : 'false',
+            onclick: () => {
+              mem().fresh = !mem().fresh; save();
+              fb.setAttribute('aria-pressed', mem().fresh ? 'true' : 'false');
+              if (S.run) applyLive();
+            },
+          }, fresh.length === 1 ? 'Play the new one more often' : `Play the ${fresh.length} new ones more often`);
+          return fb;
+        })() : null,
         mine.some((L) => L.src === 'wj') ? l('p', { class: 'px-note pa-book-src' }, 'Where a lick says how many players play it, they were counted in the Weimar Jazz Database (Jazzomat Research Project, Hochschule für Musik Franz Liszt Weimar): 456 transcribed solos by 78 players, made available under the Open Database License.') : null,
         l('ol', { class: 'pa-book-list' }, mine.map((L) => {
           const e = B.licks[L.id], n = S.heard.get(L.id) || 0;
@@ -4485,6 +4586,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       const pc = mod(tonicPcOf(cur) + d, 12);
       const SPELL = [[0, 0], [1, -1], [1, 0], [2, -1], [2, 0], [3, 0], [3, 1], [4, 0], [5, -1], [5, 0], [6, -1], [6, 0]];
       m.tonic = { letter: SPELL[pc][0], acc: SPELL[pc][1] };
+      m.tonicCtxKey = `${ctx.tonic.letter}:${ctx.tonic.acc}`;
       save(); restartIfPlaying(); rerender();
     }
     function setPersona(id) {
@@ -4500,14 +4602,16 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       const jam = B && jamTune(B);
       const chip = (key, label, sub) => l('button', { type: 'button', class: `px-chip is-small${(mem().tune || 'blues12') === key ? ' is-on' : ''}`, 'data-k': `pa-t:${key}`, onclick: () => chooseTune(key) }, label, sub ? l('small', null, sub) : null);
       const q = S.tuneQ.trim().toLowerCase();
+      if (B && B.ensureCatalogue && !(B.catalogueReady && B.catalogueReady())) B.ensureCatalogue().then(() => { try { rerender(); } catch {} });
       const results = q && B ? B.search({ q }).slice(0, 24) : [];
       const styles = B && B.STYLES ? Object.entries(B.STYLES) : [];
+      const hostMenu = typeof window !== 'undefined' && window.IVHost && window.IVHost.menu;
+      const grooveOpts = [{ value: '', label: `The tune's own (${(B && B.STYLES && B.STYLES[s.p.style] || {}).name || 'band'})` }].concat(styles.map(([id, st]) => ({ value: id, label: st.name })));
+      const curGrooveLabel = mem().groove && B && B.STYLES && B.STYLES[mem().groove] ? B.STYLES[mem().groove].name : `The tune's own (${(B && B.STYLES && B.STYLES[s.p.style] || {}).name || 'band'})`;
       const groove = l('div', { class: 'px-pickgroup pa-groove' }, l('h3', { class: 'iv-kicker' }, 'The band'),
         l('div', { class: 'pa-row2' },
-          l('label', { class: 'iv-select pa-inst' }, l('span', { class: 'iv-label' }, 'Groove'),
-            l('select', { 'data-k': 'pa-groove', onchange: (e) => { const m = mem(); m.groove = e.target.value === '' ? null : e.target.value; if (m.meter && !(B.STYLES[e.target.value || s.p.style] || {}).meters?.includes(m.meter)) m.meter = null; save(); restartIfPlaying(); rerender(); } },
-              l('option', { value: '', selected: !mem().groove || null }, `The tune's own (${(B.STYLES[s.p.style] || {}).name || 'band'})`),
-              styles.map(([id, st]) => l('option', { value: id, selected: mem().groove === id || null }, st.name)))),
+          l('div', { class: 'px-opt pa-opt pa-inst' }, l('span', { class: 'iv-label' }, 'Groove'),
+            hostMenu ? hostMenu({ k: 'pa-groove', title: 'Band groove', value: mem().groove || '', show: curGrooveLabel, options: grooveOpts, onChange: (val) => { const m = mem(); m.groove = val === '' ? null : val; if (m.meter && !(B.STYLES[val || s.p.style] || {}).meters?.includes(m.meter)) m.meter = null; save(); restartIfPlaying(); rerender(); } }) : l('span', null, curGrooveLabel)),
           (s.st.meters || []).length > 1 ? l('div', { class: 'px-opt pa-opt' }, l('span', { class: 'iv-label' }, 'Metre'), H.Ne({ k: 'pa-meter', label: 'Metre', value: s.meter, options: s.st.meters.map((x) => ({ value: x, label: x })), onChange: (v) => { mem().meter = v; save(); restartIfPlaying(); rerender(); }, size: 'is-small' })) : null));
       return l('div', { class: 'px-picker pa-picker' },
         groove,
@@ -4894,6 +4998,10 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       try { const sg = B.transport.song; if (sg) Voices.setRoom(sg.reverb, sg.room); } catch (e) {}
       H.Clock.mode = 'band';
       H.adopt('Call and answer', { tempo: s.tempo, beats: s.pulses, groups: s.groups || undefined });
+      S.exchangesDone = 0; S.roundCredited = false;
+      if (mem().liveInput === 'mic' || mem().liveInput === 'midi') {
+        connectLiveInput(mem().liveInput).catch(() => {});
+      }
       requestAnimationFrame(() => { if (S.run === run && run.ui) revealStage(run.ui); }); // the dock now covers the foot of the page
       const tr = B.transport;
       const chart = u.chart;
@@ -4944,6 +5052,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
             // lead guitar v4: the note sounds on the string and fret the neck lights for it
             try { const U1 = S.ui, mk = Math.round(n.midi), c1 = U1 && U1.box ? cellFor(U1, mk) : null; if (c1 && U1.inst.midiAt(c1.s, c1.f) === mk) v.fret = c1.f; } catch (e) {}
             Voices.play(run.voice, v, T);
+            try { if (window.IntervalBand && window.IntervalBand.setSoloist) window.IntervalBand.setSoloist(0.65); } catch (e) {}
             run.drawn.push({ b: plan.turn.start + n.b, len: n.len, midi: n.midi, T, end: T + v.len, plan, lit: false, last: plan.next === plan.notes.length });
             // grace and ornament notes light too
             if (v.grace) run.drawn.push({ b: plan.turn.start + n.b - 0.1, len: 0.1, midi: v.grace.midi, T: T - v.grace.ahead, end: T, plan, lit: false, tiny: true });
@@ -4971,7 +5080,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
         watch.quiet = 0;
         const why = lv[0] !== lv[0] || lv[1] !== lv[1] ? 'nan' : lv[0] > -70 ? 'route' : 'engine';
         const note = { at: new Date().toISOString(), why, lv: lv.map((v) => (v === v ? Math.round(v) : 'NaN')), tune: s.p.id, style, key: tonicPcOf(s.tonic), tempo: s.tempo, inst: s.inst, ctx: tr.ctx.state, sr: tr.ctx.sampleRate, engine: tr.fallback ? 'main' : 'worklet', status: tr.status, cycle: tr.cycle, heals: watch.heals };
-        try { const k = 'interval.diag', L = JSON.parse(localStorage.getItem(k) || '[]'); L.push(note); localStorage.setItem(k, JSON.stringify(L.slice(-8))); } catch (e) {}
+        try { const k = 'interval.diag', L = JSON.parse(IntervalStore.get(k) || '[]'); L.push(note); IntervalStore.set(k, JSON.stringify(L.slice(-8))); } catch (e) {}
         try { console.warn('[interval] the band went quiet: ' + JSON.stringify(note)); } catch (e) {}
         run.bandQuiet = note;
         if (watch.heals++ < 2) {
@@ -5032,6 +5141,21 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
             paintSaid(ui, plan, s);
             ui.status.textContent = run.quietSaid || (bandNow ? bandNow.you : s.roles === 'answer' ? 'Your turn: ask it something.' : s.roles === 'trade' ? 'Your turn.' : 'Your turn: answer it.');
           } else {
+            if (turn.idx >= 2) {
+              S.exchangesDone = Math.max(S.exchangesDone || 0, Math.floor(turn.idx / 2));
+              if (S.exchangesDone >= 4 && !S.roundCredited) {
+                S.roundCredited = true;
+                try { dispatchEvent(new CustomEvent('iv-practice-result', { detail: { engine: 'px', id: 'play.answer', got: 4, of: 4 } })); } catch (e) {}
+              }
+              const fb = ui.promptEl && ui.promptEl.querySelector('[data-k="pa-finish-round"]');
+              if (!fb && S.exchangesDone === 1 && ui.promptEl) {
+                const top = ui.promptEl.querySelector('.pa-idea-top');
+                if (top) top.appendChild(H.W({ k: 'pa-finish-round', label: 'Finish round', icon: 'check', kind: 'is-primary is-small', onClick: () => { S.roundCredited = true; if (S.run && H.st.run === S.run) H.stopAll(); try { dispatchEvent(new CustomEvent('iv-practice-result', { detail: { engine: 'px', id: 'play.answer', got: Math.min(4, Math.max(1, S.exchangesDone)), of: 4 } })); } catch (e) {} rerender(); } }));
+              } else if (fb) {
+                const sp = fb.querySelector('.iv-btn-t') || fb;
+                sp.textContent = S.roundCredited ? 'Round recorded ✓' : `Finish round (${S.exchangesDone} turns)`;
+              }
+            }
             ui.status.textContent = run.quietSaid || (bandNow ? bandNow.it : s.roles === 'answer' ? 'It answers…' : 'Listen…');
             if (!mem().pin && turn.idx > 2 && turn.idx % 4 === 0) { mem().prompt = (mem().prompt || 0) + 1; save(); ui.paintPrompt(); }
           }
@@ -5058,7 +5182,60 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
         if (ui.head && ui.win && ui.x) { const px = ui.x(beat).toFixed(1); if (px !== ui.headX) { ui.headX = px; ui.head.setAttribute('x1', px); ui.head.setAttribute('x2', px); } }
       });
     }
-    function stop() { if (S.run) { try { S.run.stop(); } catch {} } }
+    function stop() {
+      try { if (window.IntervalListen) window.IntervalListen.stop(); } catch {}
+      try { if (window.IntervalBand && window.IntervalBand.setSoloist) window.IntervalBand.setSoloist(0); } catch {}
+      if (S.run) { try { S.run.stop(); } catch {} }
+    }
+    /** Partner v6 + FB4: lazy-load listen-worklet.js and pipe live guitar/bass/horn mic or Web MIDI into Call & Answer, Fretboard, or Practice. */
+    async function connectLiveInput(mode = 'mic', extHandler = null) {
+      if (mode === 'off' || mode === false) {
+        try { if (window.IntervalListen) window.IntervalListen.stop(); } catch (_) {}
+        return false;
+      }
+      if (!window.IntervalListen) {
+        await new Promise((res) => {
+          const sc = document.createElement('script');
+          sc.src = new URL('listen-worklet.js', document.baseURI).href;
+          sc.onload = sc.onerror = res;
+          document.head.appendChild(sc);
+        });
+      }
+      if (!window.IntervalListen) return false;
+      const onEv = (ev) => {
+        if (typeof extHandler === 'function') {
+          try { extHandler(ev); } catch (_) {}
+        }
+        const R = S.run;
+        if (!R || R.dead || !R.beatAt) return;
+        if (ev.type === 'frame' && ev.rms != null) {
+          try { if (window.IntervalBand && window.IntervalBand.setSoloist) window.IntervalBand.setSoloist(Math.min(1, ev.rms * 6.5)); } catch (e) {}
+          return;
+        }
+        if (ev.type === 'noteOn' || ev.type === 'noteOff') {
+          try {
+            if (window.IntervalBand && window.IntervalBand.setSoloist) {
+              if (ev.type === 'noteOn') window.IntervalBand.setSoloist(Math.min(1, Math.max(0.35, (ev.vel || 0.7) * 0.9)));
+              else window.IntervalBand.setSoloist(0);
+            }
+          } catch (e) {}
+          const beat = R.beatAt(H.Clock.heard());
+          const turn = R.partner ? R.partner.turnAt(beat) : null;
+          if (!turn || turn.owner !== 'you') return;
+          const list = R.heard.get(turn.idx) || [];
+          if (ev.type === 'noteOn') {
+            list.push({ beat: beat - turn.start, midi: ev.midi, vel: ev.vel, bendSemis: 0 });
+            R.heard.set(turn.idx, list);
+          } else if (ev.type === 'noteOff' && list.length && ev.bendSemis) {
+            list[list.length - 1].bendSemis = ev.bendSemis;
+          }
+        }
+      };
+      const ctx = window.IntervalBand && window.IntervalBand.transport && window.IntervalBand.transport.ctx;
+      if (window.IntervalListen.connect) return window.IntervalListen.connect(mode, ctx, onEv);
+      if (mode === 'midi') return window.IntervalListen.startMidi(onEv);
+      return ctx ? window.IntervalListen.startMic(ctx, onEv, new URL('listen-worklet.js', document.baseURI).href) : false;
+    }
 
     const CSS = `/* Interval · Call and answer (partner) */
 .pa-stage { padding-top: clamp(12px, 3vw, 18px); }
@@ -5129,13 +5306,13 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
 .pa-hit { fill: var(--iv-ink-2); }
 .pa-fillmark { stroke: var(--iv-ink-3); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 4.5; }
 /* the idea, compact: its number and keys on one line, then the idea and what it asks */
-.iv .pa-stage .pa-prompt:not(#cp) { margin: 10px 0 12px; padding: 8px 12px 10px; }
+.iv .pa-stage .pa-prompt { margin: 10px 0 12px; padding: 8px 12px 10px; }
 .pa-idea-top { display: flex; align-items: center; gap: 4px 10px; min-height: 32px; }
 .pa-idea-top .iv-kicker { margin: 0; margin-right: auto; }
 .pa-idea-top .px-check { margin: 0; min-height: 32px; }
 .pa-idea-top .iv-btn { min-height: 36px; }
-.iv .pa-stage .pa-prompt .px-prompt-t:not(#cp) { margin: 0 0 1px; font-size: clamp(18px, 5vw, 21px); }
-.iv .pa-stage .pa-prompt .px-prompt-d:not(#cp) { margin: 0; font-size: 14px; line-height: 1.4; }
+.iv .pa-stage .pa-prompt .px-prompt-t { margin: 0 0 1px; font-size: clamp(18px, 5vw, 21px); }
+.iv .pa-stage .pa-prompt .px-prompt-d { margin: 0; font-size: 14px; line-height: 1.4; }
 .pa-stage > .px-status { margin: 10px 0 0; }
 .pa-said { margin: 4px 0 0; min-height: 1.4em; font-family: var(--iv-serif); font-size: 18px; font-style: italic; line-height: 1.35; color: var(--iv-ink); }
 .pa-saidbox { margin: 4px 0 0; min-width: 0; }
@@ -5181,7 +5358,70 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
 .pa-fine-grid > * { min-width: 0; }
 .pa-vol { max-width: 320px; }
 .pa-partner .px-check { margin-top: 8px; }
-@media (min-width: 760px) { .pa-fine-grid { grid-template-columns: 1fr 1fr; column-gap: 26px; } .pa-row2 .pa-opt { flex: 1 1 320px; } }
+@media (min-width: 900px) { .pa-fine-grid { grid-template-columns: 1fr 1fr; column-gap: 26px; } .pa-row2 .pa-opt { flex: 1 1 320px; } }
+/* PC desktop & ultrawide studio workstation (1080px+):
+   Left: Tune/Start -> sleek Exchange Strip -> FULL 6-string Fretboard immediately visible above the fold -> Status & compact Idea bar.
+   Right: Zero-scrollbar wrapped Partner style pills + compact 2-column control deck (Instrument, Notes, Who leads, Input, Scaffolding, Turn length, Fine-tune, Lick book). */
+@media (min-width: 1100px) {
+  .iv .px-on:has(> .pa-stage) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(380px, 460px);
+    gap: 12px 20px;
+    align-items: start;
+  }
+  .iv .px-on:has(> .pa-stage) > * { max-width: none; width: 100%; box-sizing: border-box; }
+  .iv .px-on:has(> .pa-stage) > .px-head,
+  .iv .px-on:has(> .pa-stage) > .px-hint { grid-column: 1 / -1; margin: 0; }
+  .iv .px-on:has(> .pa-stage) > .pa-stage {
+    grid-column: 1; margin: 0; padding: 12px 16px 14px;
+    display: flex; flex-direction: column; gap: 0;
+  }
+  .iv .px-on:has(> .pa-stage) > .pa-stage > .pa-tunetop { order: 1; }
+  .iv .px-on:has(> .pa-stage) > .pa-stage > .pa-tunepanel,
+  .iv .px-on:has(> .pa-stage) > .pa-stage > .pa-picker { order: 2; }
+  .iv .px-on:has(> .pa-stage) > .pa-stage > .pa-chart { order: 3; }
+  .iv .px-on:has(> .pa-stage) > .pa-stage > .pa-strip { order: 4; margin: 8px 0 6px; min-height: 112px; }
+  .iv .px-on:has(> .pa-stage) > .pa-stage > .pa-neck { order: 5; margin: 2px 0 0; }
+  .iv .px-on:has(> .pa-stage) > .pa-stage > .px-status { order: 6; margin: 6px 0 0; font-size: var(--iv-t-s); }
+  .iv .px-on:has(> .pa-stage) > .pa-stage > .pa-saidbox { order: 7; margin: 2px 0 0; }
+  .iv .px-on:has(> .pa-stage) > .pa-stage > .pa-prompt {
+    order: 8; margin: 8px 0 0; padding: 8px 12px;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 1px 12px; align-items: center;
+  }
+  .iv .px-on:has(> .pa-stage) .pa-prompt .pa-idea-top { grid-column: 2; grid-row: 1 / span 2; gap: 6px; min-height: 0; }
+  .iv .px-on:has(> .pa-stage) .pa-prompt .pa-idea-top .iv-kicker { display: none; }
+  .iv .px-on:has(> .pa-stage) .pa-prompt .px-prompt-t { grid-column: 1; grid-row: 1; margin: 0; font-size: var(--iv-t-m, 16px); }
+  .iv .px-on:has(> .pa-stage) .pa-prompt .px-prompt-d { grid-column: 1; grid-row: 2; margin: 0; font-size: var(--iv-t-s, 13.5px); line-height: 1.3; }
+  .iv .px-on:has(> .pa-stage) .pa-tunebtn { min-height: 44px; padding: 4px 10px 4px 12px; }
+  .iv .px-on:has(> .pa-stage) .pa-tunetop .px-go { padding: 0 18px; min-height: 44px; font-size: var(--iv-t-m); }
+  .iv .px-on:has(> .pa-stage) > .pa-partner {
+    grid-column: 2; margin: 0; padding: 12px 16px 14px;
+    position: sticky; top: 68px;
+    max-height: calc(100dvh - 84px); overflow-y: auto; scrollbar-width: thin;
+  }
+  .iv .px-on:has(> .pa-stage) .pa-partner-h { margin-bottom: 8px; }
+  .iv .px-on:has(> .pa-stage) .pa-partner-h .iv-h { font-size: var(--iv-t-h3); }
+  .iv .px-on:has(> .pa-stage) .pa-partner-h .px-note { font-size: var(--iv-t-s); line-height: 1.32; }
+  /* wrapped style chips on PC: zero horizontal scrollbar, every style immediately scannable */
+  .iv .px-on:has(> .pa-stage) .pa-personas {
+    flex-wrap: wrap; overflow-x: visible; gap: 5px; padding: 0; margin: 0 0 8px;
+  }
+  .iv .px-on:has(> .pa-stage) .pa-personas .px-chip { min-height: 30px; padding: 0 10px; font-size: var(--iv-t-xs); }
+  .iv .px-on:has(> .pa-stage) .pa-row2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 4px 0 2px; }
+  .iv .px-on:has(> .pa-stage) .pa-row2 .pa-inst { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
+  .iv .px-on:has(> .pa-stage) .pa-row2 .pa-inst .iv-mpop { flex: 0 1 auto; }
+  .iv .px-on:has(> .pa-stage) .pa-row2 .pa-opt { margin: 0; flex: none; width: 100%; }
+  .iv .px-on:has(> .pa-stage) .pa-opt { margin: 7px 0 0; gap: 3px; }
+  .iv .px-on:has(> .pa-stage) .pa-opt .iv-seg button { min-height: 34px; padding: 0 8px; font-size: var(--iv-t-xs); }
+  .iv .px-on:has(> .pa-stage) .pa-inst .iv-mbtn { min-height: 36px; padding: 3px 10px; }
+  .iv .px-on:has(> .pa-stage) .pa-fine { margin: 10px 0 0; padding-top: 2px; }
+  .iv .px-on:has(> .pa-stage) .pa-fine summary { min-height: 36px; padding-top: 6px; font-size: var(--iv-t-s); }
+  .iv .px-on:has(> .pa-stage) .pa-fine-grid { grid-template-columns: 1fr; }
+}
+.pa-pin[aria-pressed="true"], .pa-buildbtn[aria-pressed="true"] {
+  background: var(--c-ink, var(--iv-ink)); color: var(--c-paper, var(--iv-paper)); border-color: var(--c-ink, var(--iv-ink));
+}
+.pa-buildbtn { justify-content: flex-start; text-align: left; }
 .pa-chart { position: relative; }
 .pa-tunepanel { margin-top: 10px; }
 .pa-tunepanel .pa-keyrow { margin: 0 0 2px; flex-wrap: wrap; gap: 4px 22px; }
@@ -5205,7 +5445,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
   .pa-stage .pa-tunebtn { flex: 1 1 auto; grid-template-columns: minmax(0, 1fr); padding: 6px 10px; }
   .pa-stage .pa-tunebtn > svg, .pa-stage .pa-tunebtn > .iv-ico, .pa-stage .pa-tune-more { display: none; }
   .pa-stage .pa-tunebtn .iv-kicker { display: none; }
-  .iv .pa-stage .pa-tunebtn strong:not(#cp):not(#cq):not(#cr) { font-size: 15px; white-space: nowrap; text-wrap: nowrap; }
+  .iv .pa-stage .pa-tunebtn strong { font-size: 15px; white-space: nowrap; text-wrap: nowrap; }
   .pa-stage .pa-tunebtn small { font-size: 11.5px; }
   .pa-stage .pa-tunetop > .px-ans-live { display: contents; }
   .pa-stage .px-ans-meter { display: none; }
@@ -5225,13 +5465,20 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
 }
 @media (prefers-reduced-motion: reduce) { .pa-n rect { transition: none; } }
 `;
-    function ensureCss() { if (!document.getElementById('pa-style')) { const st = document.createElement('style'); st.id = 'pa-style'; st.textContent = CSS; document.head.appendChild(st); } }
+    function ensureCss() { if (!document.getElementById('pa-style')) { const st = document.createElement('style'); st.id = 'pa-style'; st.textContent = '@layer theme.chrome{' + CSS + '}'; document.head.appendChild(st); } }
     // trust 2 A2: what the tests read (dev/tests/chart1)
     if (typeof window !== 'undefined') window.IVPAT = {
       jam: () => { const t = jamTune(window.IntervalBand); return t && { name: t.name, tokens: t.lib.roman.split(/\s+/), meter: t.lib.meter, mode: t.lib.mode, tempo: t.lib.tempo }; },
       choose: (k) => chooseTune(k),
       settings: () => { const x = settings(); return { tune: x.tune && x.tune.key, meter: x.meter, bpb: x.bpb, pulses: x.pulses, k: x.k }; },
       live: () => { const r = S.run, m = r && r.map && r.map(); return m ? { barSec: m.spb * r.s.bpb } : null; },
+      connectLiveInput: (mode, fn) => connectLiveInput(mode, fn),
+      habitReport: () => (typeof window !== 'undefined' && window.__ivLastHabits ? window.__ivLastHabits.diagnose() : null),
+      remediationDrill: (ctx) => {
+        const B = typeof window !== 'undefined' && window.IntervalBrain;
+        const rep = typeof window !== 'undefined' && window.__ivLastHabits ? window.__ivLastHabits.diagnose() : null;
+        return B && B.generateRemediationDrill ? B.generateRemediationDrill(rep || 'polish', ctx || {}) : null;
+      },
     };
     return { render: (h) => { ensureCss(); render(h); }, stop, settings: () => settings(), defaultsFor, personaFor, TUNES, PROMPTS,
       /** What the screen would say about a planned turn ({ kicker, line, note }); the lick book must have loaded. */

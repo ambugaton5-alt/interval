@@ -1,0 +1,11 @@
+<resources>
+    <string name="import_sounds">Add sounds</string>
+    <style name="Interval" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#EAE9E5</item>
+        <item name="android:statusBarColor">#EAE9E5</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#1C1A18</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

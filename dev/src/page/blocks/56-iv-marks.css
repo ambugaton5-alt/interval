@@ -1,3 +1,4 @@
+@layer theme.chrome {
 /* marker table v1: the legend draws each role from the tokens the neck's markers use (see 56-iv-marks.js) */
 .iv-mk-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:8px 2px 2px;
   font:500 13px/1.35 var(--iv-sans,system-ui,sans-serif);color:var(--c-ink-2,var(--iv-ink-2))}
@@ -32,8 +33,9 @@ html[data-terms=off] .iv-mk.iv-term>span:last-child{text-decoration:none}
    root keeps its red so the landmarks stay findable outside the box (as the box sheet's Stack draws them) */
 .iv .udf-board .udf-n.is-small .udf-n-shape{fill:var(--udf-ink3,var(--c-ink-3));fill-opacity:.55;stroke:none}
 .iv .udf-board .udf-n.is-small.s-sq .udf-n-shape{fill:var(--udf-tonic,var(--c-root));fill-opacity:.7}
-.iv .udf-board .udf-n.is-small:not(#a):not(#b) :is(.udf-n-label,.udf-n-sub,.udf-n-split){display:none}
+.iv .udf-board .udf-n.is-small :is(.udf-n-label,.udf-n-sub,.udf-n-split){display:none}
 /* neck first v5: the key's root square keeps a paper keyline on the neck, so it holds a lightness edge against any
    box tint or neighbouring hue under colour blindness (under simulated deuteranopia the red root and the G box's tint
    were CIEDE2000 6.5 apart) */
-.iv .udf-board .udf-n.k-tonic:not(.is-dim):not(.k-ghost):not(.is-small):not(#a):not(#b) .udf-n-shape{stroke:var(--udf-surface,var(--c-surface));stroke-width:1.6px;paint-order:stroke}
+.iv .udf-board .udf-n.k-tonic:not(.is-dim):not(.k-ghost):not(.is-small) .udf-n-shape{stroke:var(--udf-surface,var(--c-surface));stroke-width:1.6px;paint-order:stroke}
+}

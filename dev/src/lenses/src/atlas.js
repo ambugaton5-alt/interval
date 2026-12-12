@@ -38,27 +38,27 @@ const AT_BOX = {
   n0: ['#7A53B4', '#C3A5F9'], n1: ['#0B7B7E', '#63CACD'], n2: ['#4E7B1E', '#9FC67F'], n3: ['#596E86', '#A7B9CE'], n4: ['#AC3A75', '#F694C0'], n5: ['#756F1D', '#C0BB76'], n6: ['#A05338', '#EAA48C'], x: ['#6B6B6B', '#A6A6A6'],
 };
 const AT_CSS = (() => {
-  let css = `.iv { ${Object.entries(AT_BOX).map(([k, v]) => `--bx-${k}: ${v[0]};`).join(' ')} --at-route: #2C7A66; }
-.iv[data-theme=dark] { ${Object.entries(AT_BOX).map(([k, v]) => `--bx-${k}: ${v[1]};`).join(' ')} --at-route: #5CC4A7; }
+  let css = `.iv { ${Object.entries(AT_BOX).map(([k, v]) => `--bx-${k}: ${v[0]};`).join(' ')} --bx-F: var(--bx-E); --at-route: #2C7A66; }
+.iv[data-theme=dark] { ${Object.entries(AT_BOX).map(([k, v]) => `--bx-${k}: ${v[1]};`).join(' ')} --bx-F: var(--bx-E); --at-route: #5CC4A7; }
 `;
   for (const k of Object.keys(AT_BOX)) {
     css += `.iv .iv-at-neck .udf-n.bx1-${k} { --n1: var(--bx-${k}); } .iv .iv-at-neck .udf-n.bx2-${k} { --n2: var(--bx-${k}); }
-.iv .iv-at-neck .udf-hull.t-bx-${k} .udf-hull-a:not(#a):not(#b) { fill: var(--bx-${k}); fill-opacity: .07; stroke: var(--bx-${k}); stroke-opacity: .6; stroke-width: 1.6; stroke-dasharray: 5 4; }
-.iv .iv-at-neck .udf-hull.t-bxf-${k} .udf-hull-a:not(#a):not(#b) { fill: none; stroke: var(--bx-${k}); stroke-opacity: 1; stroke-width: 2.6; stroke-dasharray: none; }
-.iv .iv-at-neck .udf-region.t-tile-${k}:not(#a):not(#b) { fill: var(--bx-${k}) !important; fill-opacity: .46 !important; stroke: none !important; filter: none !important; }
-.iv .iv-at-neck .udf-region.t-tilef-${k}:not(#a):not(#b) { fill: var(--bx-${k}) !important; fill-opacity: .5 !important; stroke: none !important; filter: none !important; }
-.iv .iv-at-neck .udf-region.t-tiled-${k}:not(#a):not(#b) { fill: var(--bx-${k}) !important; fill-opacity: .24 !important; stroke: none !important; filter: none !important; }
-.iv[data-theme=dark] .iv-at-neck .udf-region.t-tile-${k}:not(#a):not(#b) { fill-opacity: .34 !important; }
-.iv[data-theme=dark] .iv-at-neck .udf-region.t-tilef-${k}:not(#a):not(#b) { fill-opacity: .34 !important; }
-.iv[data-theme=dark] .iv-at-neck .udf-region.t-tiled-${k}:not(#a):not(#b) { fill-opacity: .18 !important; }
-.iv .iv-at-neck .udf-link.k-lane.t-lane-${k} .udf-link-a:not(#a):not(#b), .iv .iv-at-neck .udf-link.k-lane.t-lanef-${k} .udf-link-a:not(#a):not(#b), .iv .iv-at-neck .udf-link.k-lane.t-laned-${k} .udf-link-a:not(#a):not(#b) { stroke: var(--bx-${k}); }
-.iv .iv-at-neck .udf-ribbon.t-bx-${k} .udf-ribbon-bar:not(#a):not(#b) { fill: var(--iv-raised, var(--udf-paper)); stroke: var(--bx-${k}); stroke-width: 2; opacity: 1; }
-.iv .iv-at-neck .udf-ribbon.t-bx-${k}.is-active .udf-ribbon-bar:not(#a):not(#b) { fill: var(--bx-${k}); stroke: var(--bx-${k}); }
-.iv .iv-at-neck .udf-region.t-door-${k}:not(#a):not(#b) { fill: var(--bx-${k}) !important; fill-opacity: .36 !important; stroke: none !important; filter: none !important; }
-.iv[data-theme=dark] .iv-at-neck .udf-region.t-door-${k}:not(#a):not(#b) { fill-opacity: .26 !important; }
-.iv .iv-at-neck .udf-ribbon.t-sp-${k} .udf-ribbon-bar:not(#a):not(#b) { fill: var(--bx-${k}); stroke: var(--bx-${k}); stroke-width: 2; opacity: .3; }
-.iv .iv-at-neck .udf-ribbon.t-sp-${k}.is-active .udf-ribbon-bar:not(#a):not(#b) { opacity: 1; }
-.iv .iv-at .iv-ln-sw.is-door-${k}:not(#a) { width: 18px; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--bx-${k}) 34%, transparent); box-shadow: none; }
+.iv .iv-at-neck .udf-hull.t-bx-${k} .udf-hull-a { fill: var(--bx-${k}); fill-opacity: .07; stroke: var(--bx-${k}); stroke-opacity: .6; stroke-width: 1.6; stroke-dasharray: 5 4; }
+.iv .iv-at-neck .udf-hull.t-bxf-${k} .udf-hull-a { fill: none; stroke: var(--bx-${k}); stroke-opacity: 1; stroke-width: 2.6; stroke-dasharray: none; }
+.iv .iv-at-neck .udf-region.t-tile-${k} { fill: var(--bx-${k}); fill-opacity: .46; stroke: none; filter: none; }
+.iv .iv-at-neck .udf-region.t-tilef-${k} { fill: var(--bx-${k}); fill-opacity: .5; stroke: none; filter: none; }
+.iv .iv-at-neck .udf-region.t-tiled-${k} { fill: var(--bx-${k}); fill-opacity: .24; stroke: none; filter: none; }
+.iv[data-theme=dark] .iv-at-neck .udf-region.t-tile-${k} { fill-opacity: .34; }
+.iv[data-theme=dark] .iv-at-neck .udf-region.t-tilef-${k} { fill-opacity: .34; }
+.iv[data-theme=dark] .iv-at-neck .udf-region.t-tiled-${k} { fill-opacity: .18; }
+.iv .iv-at-neck .udf-link.k-lane.t-lane-${k} .udf-link-a, .iv .iv-at-neck .udf-link.k-lane.t-lanef-${k} .udf-link-a, .iv .iv-at-neck .udf-link.k-lane.t-laned-${k} .udf-link-a { stroke: var(--bx-${k}); }
+.iv .iv-at-neck .udf-ribbon.t-bx-${k} .udf-ribbon-bar { fill: var(--iv-raised, var(--udf-paper)); stroke: var(--bx-${k}); stroke-width: 2; opacity: 1; }
+.iv .iv-at-neck .udf-ribbon.t-bx-${k}.is-active .udf-ribbon-bar { fill: var(--bx-${k}); stroke: var(--bx-${k}); }
+.iv .iv-at-neck .udf-region.t-door-${k} { fill: var(--bx-${k}); fill-opacity: .36; stroke: none; filter: none; }
+.iv[data-theme=dark] .iv-at-neck .udf-region.t-door-${k} { fill-opacity: .26; }
+.iv .iv-at-neck .udf-ribbon.t-sp-${k} .udf-ribbon-bar { fill: var(--bx-${k}); stroke: var(--bx-${k}); stroke-width: 2; opacity: .3; }
+.iv .iv-at-neck .udf-ribbon.t-sp-${k}.is-active .udf-ribbon-bar { opacity: 1; }
+.iv .iv-at .iv-ln-sw.is-door-${k} { width: 18px; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--bx-${k}) 34%, transparent); box-shadow: none; }
 .iv-at-map .t-${k}, .iv-at-map .m-n.t-${k} { fill: var(--bx-${k}); }
 .iv-at-map .s-${k} { stroke: var(--bx-${k}); }
 .iv .iv-at .iv-at-sw-${k} { background: var(--bx-${k}); }
@@ -67,65 +67,65 @@ const AT_CSS = (() => {
   }
   return css + `
 /* box bands (Overlap): a printed stripe along each string, neighbours in alternate lanes */
-.iv .iv-at-neck .udf-link.k-lane .udf-link-a:not(#a):not(#b) { stroke-width: 5.5; stroke-linecap: round; fill: none; stroke-opacity: .72; }
-.iv .iv-at-neck .udf-link.k-lane[class*=" t-lanef-"] .udf-link-a:not(#a):not(#b) { stroke-opacity: 1; stroke-width: 6.5; }
-.iv .iv-at-neck .udf-link.k-lane[class*=" t-laned-"] .udf-link-a:not(#a):not(#b) { stroke-opacity: .3; }
-.iv .iv-at-neck .udf-link.k-lane .udf-link-b:not(#a), .iv .iv-at-neck .udf-link.k-lane .udf-link-head:not(#a) { display: none; }
+.iv .iv-at-neck .udf-link.k-lane .udf-link-a { stroke-width: 5.5; stroke-linecap: round; fill: none; stroke-opacity: .72; }
+.iv .iv-at-neck .udf-link.k-lane[class*=" t-lanef-"] .udf-link-a { stroke-opacity: 1; stroke-width: 6.5; }
+.iv .iv-at-neck .udf-link.k-lane[class*=" t-laned-"] .udf-link-a { stroke-opacity: .3; }
+.iv .iv-at-neck .udf-link.k-lane .udf-link-b, .iv .iv-at-neck .udf-link.k-lane .udf-link-head { display: none; }
 /* shape tags on the neck: printed tags, the active one filled in its colour */
-.iv .iv-at-neck .udf-ribbon .udf-ribbon-label:not(#a):not(#b) { fill: var(--udf-ink); font-family: var(--iv-sans); font-style: normal; font-weight: 750; font-size: 12px; }
-.iv .iv-at-neck .udf-ribbon.is-active .udf-ribbon-label:not(#a):not(#b) { fill: #fff; }
-.iv[data-theme=dark] .iv-at-neck .udf-ribbon.is-active .udf-ribbon-label:not(#a):not(#b) { fill: #15130f; }
-.iv .iv-at-neck .udf-ribbon:not(#x):not(#y) { pointer-events: auto; cursor: pointer; }
-.iv .iv-at-neck .udf-hull-t:not(#a) { display: none; }
-.iv .iv-at-neck .udf-ribbon.t-pad:not(#a) { display: none; }
+.iv .iv-at-neck .udf-ribbon .udf-ribbon-label { fill: var(--udf-ink); font-family: var(--iv-sans); font-style: normal; font-weight: 750; font-size: 12px; }
+.iv .iv-at-neck .udf-ribbon.is-active .udf-ribbon-label { fill: #fff; }
+.iv[data-theme=dark] .iv-at-neck .udf-ribbon.is-active .udf-ribbon-label { fill: #15130f; }
+.iv .iv-at-neck .udf-ribbon { pointer-events: auto; cursor: pointer; }
+.iv .iv-at-neck .udf-hull-t { display: none; }
+.iv .iv-at-neck .udf-ribbon.t-pad { display: none; }
 /* neck first v5: a box tag is a squared label tab, never a round chip: a round letter over the strings reads as a note */
-.iv .iv-at-neck .udf-ribbon.is-chip .udf-ribbon-bar:not(#a):not(#b) { rx: 3px; ry: 3px; }
+.iv .iv-at-neck .udf-ribbon.is-chip .udf-ribbon-bar { rx: 3px; ry: 3px; }
 /* the generic neck ruler gives way to the scale map on this neck */
-.iv .iv-at-neck.has-map .fw-neckmap:not(#a) { display: none; }
+.iv .iv-at-neck.has-map .fw-neckmap { display: none; }
 /* scale notes: a printed card with an ink rim (the set, not the chord) */
-.iv .udf-board .udf-n.t-pn:not(.is-dim):not(.k-ghost):not(#a) .udf-n-shape { fill: var(--iv-raised, var(--udf-paper)); stroke: var(--udf-ink); stroke-width: 1.6px; }
-.iv .udf-board .udf-n.t-pn:not(.is-dim):not(.k-ghost):not(#a) .udf-n-label { fill: var(--udf-ink); }
+.iv .udf-board .udf-n.t-pn:not(.is-dim):not(.k-ghost) .udf-n-shape { fill: var(--iv-raised, var(--udf-paper)); stroke: var(--udf-ink); stroke-width: 1.6px; }
+.iv .udf-board .udf-n.t-pn:not(.is-dim):not(.k-ghost) .udf-n-label { fill: var(--udf-ink); }
 /* routes: the house green, always (a playing order, not a shape) */
-.iv .iv-at-neck .udf-link.k-route .udf-link-a:not(#a):not(#b) { stroke: var(--at-route); stroke-width: 3.4; opacity: .9; }
-.iv .iv-at-neck .udf-link.k-route .udf-link-head:not(#a):not(#b), .iv .iv-at-neck .udf-arrowhead:not(#a) { fill: var(--at-route); }
+.iv .iv-at-neck .udf-link.k-route .udf-link-a { stroke: var(--at-route); stroke-width: 3.4; opacity: .9; }
+.iv .iv-at-neck .udf-link.k-route .udf-link-head, .iv .iv-at-neck .udf-arrowhead { fill: var(--at-route); }
 /* chord shapes inside the scale: a soft ink band through the grip, under the notes */
-.iv .iv-at-neck .udf-link.k-grip .udf-link-a:not(#a):not(#b) { stroke: var(--udf-ink); stroke-opacity: .13; stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; fill: none; }
-.iv .iv-at-neck .udf-link.k-grip.t-on .udf-link-a:not(#a):not(#b) { stroke-opacity: .28; }
-.iv[data-theme=dark] .iv-at-neck .udf-link.k-grip .udf-link-a:not(#a):not(#b) { stroke: #fff; stroke-opacity: .12; }
-.iv[data-theme=dark] .iv-at-neck .udf-link.k-grip.t-on .udf-link-a:not(#a):not(#b) { stroke-opacity: .26; }
-.iv .iv-at-neck .udf-link.k-grip .udf-link-b:not(#a), .iv .iv-at-neck .udf-link.k-grip .udf-link-head:not(#a) { display: none; }
-.iv-at .iv-ln-sw.is-grip:not(#a) { width: 20px; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--udf-ink) 28%, transparent); }
+.iv .iv-at-neck .udf-link.k-grip .udf-link-a { stroke: var(--udf-ink); stroke-opacity: .13; stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.iv .iv-at-neck .udf-link.k-grip.t-on .udf-link-a { stroke-opacity: .28; }
+.iv[data-theme=dark] .iv-at-neck .udf-link.k-grip .udf-link-a { stroke: #fff; stroke-opacity: .12; }
+.iv[data-theme=dark] .iv-at-neck .udf-link.k-grip.t-on .udf-link-a { stroke-opacity: .26; }
+.iv .iv-at-neck .udf-link.k-grip .udf-link-b, .iv .iv-at-neck .udf-link.k-grip .udf-link-head { display: none; }
+.iv-at .iv-ln-sw.is-grip { width: 20px; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--udf-ink) 28%, transparent); }
 .iv-at .iv-at-gripbtn { flex: none; }
 /* doors: one quiet ink ring on the notes the box in front shares with a neighbour (Overlap only) */
-.iv .iv-at-neck .udf-n.r-shared .udf-n-ring circle:not(#a):not(#b) { stroke: var(--udf-ink2); stroke-width: 2; stroke-dasharray: none; }
+.iv .iv-at-neck .udf-n.r-shared .udf-n-ring > * { stroke: var(--udf-ink2); stroke-width: 2; stroke-dasharray: none; }
 /* Map (neck first v4): the box's colour is on the note itself, not the board. A note two boxes share is cut in two:
    the nut side in the lower box's colour, the far side in the upper's. Filled marks take the colour; outlined marks
    (the rest of the scale under +Chord) are paper with a rim and a label in it; hexagons stay hexagons. */
-.iv .iv-at-neck .udf-n.is-bx:not(.k-tonic):not(.is-dim):not(.k-ghost):not(#a):not(#b):not(#c) .udf-n-shape { fill: var(--n1); stroke: color-mix(in srgb, var(--n1) 78%, #000); stroke-width: 1px; }
-.iv .iv-at-neck .udf-n.is-bx.t-ab:not(.k-tonic):not(.is-dim):not(.k-ghost):not(#a):not(#b):not(#c) .udf-n-split { fill: var(--n2); }
-.iv .iv-at-neck .udf-n.is-bx:not(.k-tonic):not(.is-dim):not(.k-ghost):not(#a):not(#b):not(#c) .udf-n-label { fill: #fff; stroke: none; }
-.iv[data-theme=dark] .iv-at-neck .udf-n.is-bx:not(.k-tonic):not(.is-dim):not(.k-ghost):not(#a):not(#b):not(#c) .udf-n-label { fill: #15130f; }
-.iv .iv-at-neck .udf-n.is-bx.t-pn:not(.k-tonic):not(.is-dim):not(.k-ghost):not(#a):not(#b):not(#c) .udf-n-shape { fill: var(--iv-raised, var(--udf-paper)); stroke: var(--n1); stroke-width: 2.2px; }
-.iv .iv-at-neck .udf-n.is-bx.t-pn:not(.k-tonic):not(.is-dim):not(.k-ghost):not(#a):not(#b):not(#c) .udf-n-label { fill: color-mix(in srgb, var(--n1) 80%, #000); }
-.iv[data-theme=dark] .iv-at-neck .udf-n.is-bx.t-pn:not(.k-tonic):not(.is-dim):not(.k-ghost):not(#a):not(#b):not(#c) .udf-n-label { fill: var(--n1); }
-.iv .iv-at-neck .udf-n.is-bx.r-shared:not(#a):not(#b) .udf-n-ring circle { stroke: var(--n2, var(--udf-ink2)); stroke-width: 2.4; }
+.iv .iv-at-neck .udf-n.is-bx:not(.k-tonic):not(.is-dim):not(.k-ghost) .udf-n-shape { fill: var(--n1); stroke: color-mix(in srgb, var(--n1) 78%, #000); stroke-width: 1px; }
+.iv .iv-at-neck .udf-n.is-bx.t-ab:not(.k-tonic):not(.is-dim):not(.k-ghost) .udf-n-split { fill: var(--n2); }
+.iv .iv-at-neck .udf-n.is-bx:not(.k-tonic):not(.is-dim):not(.k-ghost) .udf-n-label { fill: #fff; stroke: none; }
+.iv[data-theme=dark] .iv-at-neck .udf-n.is-bx:not(.k-tonic):not(.is-dim):not(.k-ghost) .udf-n-label { fill: #15130f; }
+.iv .iv-at-neck .udf-n.is-bx.t-pn:not(.k-tonic):not(.is-dim):not(.k-ghost) .udf-n-shape { fill: var(--iv-raised, var(--udf-paper)); stroke: var(--n1); stroke-width: 2.2px; }
+.iv .iv-at-neck .udf-n.is-bx.t-pn:not(.k-tonic):not(.is-dim):not(.k-ghost) .udf-n-label { fill: color-mix(in srgb, var(--n1) 80%, #000); }
+.iv[data-theme=dark] .iv-at-neck .udf-n.is-bx.t-pn:not(.k-tonic):not(.is-dim):not(.k-ghost) .udf-n-label { fill: var(--n1); }
+.iv .iv-at-neck .udf-n.is-bx.r-shared .udf-n-ring > * { stroke: var(--n2, var(--udf-ink2)); stroke-width: 2.4; }
 /* outside the box in front: the neighbours' notes keep a hint of their colour */
-.iv .iv-at-neck .udf-n.is-bx.is-dim:not(.k-tonic):not(#a):not(#b):not(#c) .udf-n-shape { stroke: color-mix(in srgb, var(--n1) 55%, transparent); stroke-width: 1.6px; }
-.iv .iv-at-neck .udf-n.is-bx.is-dim:not(.k-tonic):not(#a):not(#b):not(#c) .udf-n-label { fill: color-mix(in srgb, var(--n1) 70%, var(--udf-ink3, #948b7c)); }
-.iv-at .iv-ln-sw.is-bxs:not(#a) { width: 30px; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--bx-C) 0 20%, var(--bx-A) 20% 40%, var(--bx-G) 40% 60%, var(--bx-E) 60% 80%, var(--bx-D) 80%); box-shadow: none; }
-.iv-at .iv-ln-sw.is-split:not(#a) { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(90deg, var(--bx-a1) 0 50%, var(--bx-a2) 50%); box-shadow: none; }
+.iv .iv-at-neck .udf-n.is-bx.is-dim:not(.k-tonic) .udf-n-shape { stroke: color-mix(in srgb, var(--n1) 55%, transparent); stroke-width: 1.6px; }
+.iv .iv-at-neck .udf-n.is-bx.is-dim:not(.k-tonic) .udf-n-label { fill: color-mix(in srgb, var(--n1) 70%, var(--udf-ink3, #948b7c)); }
+.iv-at .iv-ln-sw.is-bxs { width: 30px; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--bx-C) 0 20%, var(--bx-A) 20% 40%, var(--bx-G) 40% 60%, var(--bx-E) 60% 80%, var(--bx-D) 80%); box-shadow: none; }
+.iv-at .iv-ln-sw.is-split { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(90deg, var(--bx-a1) 0 50%, var(--bx-a2) 50%); box-shadow: none; }
 /* the key */
-.iv-at .iv-ln-sw.is-pn:not(#a) { background: var(--iv-raised, var(--udf-paper)); box-shadow: inset 0 0 0 1.6px var(--udf-ink); }
-.iv-at .iv-ln-sw.is-ring:not(#a) { background: none; box-shadow: inset 0 0 0 2px var(--udf-ink2); }
-.iv-at .iv-ln-sw.is-outline:not(#a) { width: 18px; height: 12px; border-radius: 5px; background: none; box-shadow: inset 0 0 0 2px var(--bx-cur); }
-.iv-at .iv-ln-sw.is-tiles:not(#a) { width: 22px; height: 12px; border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--bx-a1) 30%, transparent) 0 47%, transparent 47% 53%, color-mix(in srgb, var(--bx-a2) 30%, transparent) 53%); box-shadow: none; }
-.iv-at .iv-ln-sw.is-spans:not(#a) { width: 22px; height: 12px; border-radius: 0; background: linear-gradient(var(--bx-a1), var(--bx-a1)) 0 1px / 14px 4px no-repeat, linear-gradient(var(--bx-a2), var(--bx-a2)) 8px 7px / 14px 4px no-repeat; box-shadow: none; }
-.iv-at .iv-ln-sw.is-lanes:not(#a) { width: 22px; height: 12px; border-radius: 0; background: linear-gradient(180deg, transparent 0 8%, var(--bx-a1) 8% 34%, transparent 34% 66%, var(--bx-a2) 66% 92%, transparent 92%); background-size: 100% 100%; box-shadow: none; }
-.iv-at .iv-ln-sw.is-dia:not(#a) { background: var(--udf-tonic); }
-.iv-at .iv-ln-sw.is-sq:not(#a) { background: var(--udf-tonic); }
-.iv-at .iv-ln-sw.is-dot:not(#a) { width: 12px; height: 12px; background: var(--udf-ink); }
-.iv-at .iv-ln-sw.is-lane:not(#a) { background: none; border: 1.6px dashed var(--udf-ink2); }
-.iv-at .iv-ln-sw.is-route:not(#a) { width: 18px; height: 3px; border-radius: 2px; background: var(--at-route); opacity: 1; }
+.iv-at .iv-ln-sw.is-pn { background: var(--iv-raised, var(--udf-paper)); box-shadow: inset 0 0 0 1.6px var(--udf-ink); }
+.iv-at .iv-ln-sw.is-ring { background: none; box-shadow: inset 0 0 0 2px var(--udf-ink2); }
+.iv-at .iv-ln-sw.is-outline { width: 18px; height: 12px; border-radius: 5px; background: none; box-shadow: inset 0 0 0 2px var(--bx-cur); }
+.iv-at .iv-ln-sw.is-tiles { width: 22px; height: 12px; border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--bx-a1) 30%, transparent) 0 47%, transparent 47% 53%, color-mix(in srgb, var(--bx-a2) 30%, transparent) 53%); box-shadow: none; }
+.iv-at .iv-ln-sw.is-spans { width: 22px; height: 12px; border-radius: 0; background: linear-gradient(var(--bx-a1), var(--bx-a1)) 0 1px / 14px 4px no-repeat, linear-gradient(var(--bx-a2), var(--bx-a2)) 8px 7px / 14px 4px no-repeat; box-shadow: none; }
+.iv-at .iv-ln-sw.is-lanes { width: 22px; height: 12px; border-radius: 0; background: linear-gradient(180deg, transparent 0 8%, var(--bx-a1) 8% 34%, transparent 34% 66%, var(--bx-a2) 66% 92%, transparent 92%); background-size: 100% 100%; box-shadow: none; }
+.iv-at .iv-ln-sw.is-dia { background: var(--udf-tonic); }
+.iv-at .iv-ln-sw.is-sq { background: var(--udf-tonic); }
+.iv-at .iv-ln-sw.is-dot { width: 12px; height: 12px; background: var(--udf-ink); }
+.iv-at .iv-ln-sw.is-lane { background: none; border: 1.6px dashed var(--udf-ink2); }
+.iv-at .iv-ln-sw.is-route { width: 18px; height: 3px; border-radius: 2px; background: var(--at-route); opacity: 1; }
 
 /* degree colours (Show, Degree colours): one hue for each step of the scale; the root stays the red square */
 /* neck first v5: the hues keep the wheel's order (2 ochre ... 7 magenta) and alternate light and dark, because lightness
@@ -133,41 +133,43 @@ const AT_CSS = (() => {
    under protanopia from 2.5 to 9.2 (night: 2.8 to 9.5 and 1.7 to 8.8); every pair stays over 23 for normal vision.
    A light hue takes an ink label, a dark one a white label (each at least 4.3:1). Tools: tools/cvdmath.py in the
    Fretboard audit session; numbers in CHANGELOG. */
-.iv { --dg-2: #E9C769; --dg-3: #50A064; --dg-4: #17606B; --dg-5: #88ABEA; --dg-6: #543282; --dg-7: #C0558D; --dg-t: #fff;
-  --dg-t2: #22211F; --dg-t3: #22211F; --dg-t4: #fff; --dg-t5: #22211F; --dg-t6: #fff; --dg-t7: #fff; }
-.iv[data-theme=dark] { --dg-2: #F4D580; --dg-3: #69C27E; --dg-4: #3D8D9B; --dg-5: #B5CBF3; --dg-6: #8D6CC2; --dg-7: #EE8DBD; --dg-t: #15130f;
-  --dg-t2: #15130f; --dg-t3: #15130f; --dg-t4: #15130f; --dg-t5: #15130f; --dg-t6: #15130f; --dg-t7: #15130f; }
-.iv .udf-board .udf-n.t-dg2:not(.is-dim):not(.k-ghost):not(.k-tonic):not(#a):not(#b) .udf-n-shape { fill: var(--dg-2); stroke: var(--dg-2); }
+/* Folio v2 APCA CVD-safe Degree Palette: min |Lc| >= 62 across all 6 degrees, fixing 3rd (#50A064 Lc +42 -> #267D4B Lc -74) */
+.iv { --dg-2: #ECC65E; --dg-3: #267D4B; --dg-4: #145C69; --dg-5: #94B6F0; --dg-6: #563288; --dg-7: #B53E7B; --dg-t: #fff;
+  --dg-t2: #1B1A18; --dg-t3: #fff; --dg-t4: #fff; --dg-t5: #181A1F; --dg-t6: #fff; --dg-t7: #fff; }
+.iv[data-theme=dark] { --dg-2: #F0CD6E; --dg-3: #2E8B57; --dg-4: #1D7280; --dg-5: #9EBDF2; --dg-6: #6941A0; --dg-7: #C94C8C; --dg-t: #15130f;
+  --dg-t2: #15130f; --dg-t3: #fff; --dg-t4: #fff; --dg-t5: #15130f; --dg-t6: #fff; --dg-t7: #fff; }
+.iv .udf-board .udf-n.t-dg2:not(.is-dim):not(.k-ghost):not(.k-tonic) .udf-n-shape { fill: var(--dg-2); stroke: var(--dg-2); }
 .iv-at-mini-d .mi-n.dg2 { fill: var(--dg-2); }
-.iv .udf-board .udf-n.t-dg3:not(.is-dim):not(.k-ghost):not(.k-tonic):not(#a):not(#b) .udf-n-shape { fill: var(--dg-3); stroke: var(--dg-3); }
+.iv .udf-board .udf-n.t-dg3:not(.is-dim):not(.k-ghost):not(.k-tonic) .udf-n-shape { fill: var(--dg-3); stroke: var(--dg-3); }
 .iv-at-mini-d .mi-n.dg3 { fill: var(--dg-3); }
-.iv .udf-board .udf-n.t-dg4:not(.is-dim):not(.k-ghost):not(.k-tonic):not(#a):not(#b) .udf-n-shape { fill: var(--dg-4); stroke: var(--dg-4); }
+.iv .udf-board .udf-n.t-dg4:not(.is-dim):not(.k-ghost):not(.k-tonic) .udf-n-shape { fill: var(--dg-4); stroke: var(--dg-4); }
 .iv-at-mini-d .mi-n.dg4 { fill: var(--dg-4); }
-.iv .udf-board .udf-n.t-dg5:not(.is-dim):not(.k-ghost):not(.k-tonic):not(#a):not(#b) .udf-n-shape { fill: var(--dg-5); stroke: var(--dg-5); }
+.iv .udf-board .udf-n.t-dg5:not(.is-dim):not(.k-ghost):not(.k-tonic) .udf-n-shape { fill: var(--dg-5); stroke: var(--dg-5); }
 .iv-at-mini-d .mi-n.dg5 { fill: var(--dg-5); }
-.iv .udf-board .udf-n.t-dg6:not(.is-dim):not(.k-ghost):not(.k-tonic):not(#a):not(#b) .udf-n-shape { fill: var(--dg-6); stroke: var(--dg-6); }
+.iv .udf-board .udf-n.t-dg6:not(.is-dim):not(.k-ghost):not(.k-tonic) .udf-n-shape { fill: var(--dg-6); stroke: var(--dg-6); }
 .iv-at-mini-d .mi-n.dg6 { fill: var(--dg-6); }
-.iv .udf-board .udf-n.t-dg7:not(.is-dim):not(.k-ghost):not(.k-tonic):not(#a):not(#b) .udf-n-shape { fill: var(--dg-7); stroke: var(--dg-7); }
+.iv .udf-board .udf-n.t-dg7:not(.is-dim):not(.k-ghost):not(.k-tonic) .udf-n-shape { fill: var(--dg-7); stroke: var(--dg-7); }
 .iv-at-mini-d .mi-n.dg7 { fill: var(--dg-7); }
-.iv .udf-board .udf-n[class*=" t-dg"]:not(.is-dim):not(.k-ghost):not(.k-tonic):not(#a):not(#b) .udf-n-label { fill: var(--dg-t); }
-.iv .udf-board .udf-n.t-dg2:not(.is-dim):not(.k-ghost):not(.k-tonic):not(#a):not(#b):not(#c) .udf-n-label { fill: var(--dg-t2); }
-.iv-at-mini-d .mi-n.dg2 + .mi-t:not(#a) { fill: var(--dg-t2); }
-.iv .udf-board .udf-n.t-dg3:not(.is-dim):not(.k-ghost):not(.k-tonic):not(#a):not(#b):not(#c) .udf-n-label { fill: var(--dg-t3); }
-.iv-at-mini-d .mi-n.dg3 + .mi-t:not(#a) { fill: var(--dg-t3); }
-.iv .udf-board .udf-n.t-dg4:not(.is-dim):not(.k-ghost):not(.k-tonic):not(#a):not(#b):not(#c) .udf-n-label { fill: var(--dg-t4); }
-.iv-at-mini-d .mi-n.dg4 + .mi-t:not(#a) { fill: var(--dg-t4); }
-.iv .udf-board .udf-n.t-dg5:not(.is-dim):not(.k-ghost):not(.k-tonic):not(#a):not(#b):not(#c) .udf-n-label { fill: var(--dg-t5); }
-.iv-at-mini-d .mi-n.dg5 + .mi-t:not(#a) { fill: var(--dg-t5); }
-.iv .udf-board .udf-n.t-dg6:not(.is-dim):not(.k-ghost):not(.k-tonic):not(#a):not(#b):not(#c) .udf-n-label { fill: var(--dg-t6); }
-.iv-at-mini-d .mi-n.dg6 + .mi-t:not(#a) { fill: var(--dg-t6); }
-.iv .udf-board .udf-n.t-dg7:not(.is-dim):not(.k-ghost):not(.k-tonic):not(#a):not(#b):not(#c) .udf-n-label { fill: var(--dg-t7); }
-.iv-at-mini-d .mi-n.dg7 + .mi-t:not(#a) { fill: var(--dg-t7); }
-.iv-at .iv-ln-sw.is-dg:not(#a) { width: 30px; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--dg-2) 0 16.6%, var(--dg-3) 16.6% 33.3%, var(--dg-4) 33.3% 50%, var(--dg-5) 50% 66.6%, var(--dg-6) 66.6% 83.3%, var(--dg-7) 83.3%); box-shadow: none; }
+.iv .udf-board .udf-n[class*=" t-dg"]:not(.is-dim):not(.k-ghost):not(.k-tonic) .udf-n-label { fill: var(--dg-t); }
+.iv .udf-board .udf-n.t-dg2:not(.is-dim):not(.k-ghost):not(.k-tonic) .udf-n-label { fill: var(--dg-t2); }
+.iv-at-mini-d .mi-n.dg2 + .mi-t { fill: var(--dg-t2); }
+.iv .udf-board .udf-n.t-dg3:not(.is-dim):not(.k-ghost):not(.k-tonic) .udf-n-label { fill: var(--dg-t3); }
+.iv-at-mini-d .mi-n.dg3 + .mi-t { fill: var(--dg-t3); }
+.iv .udf-board .udf-n.t-dg4:not(.is-dim):not(.k-ghost):not(.k-tonic) .udf-n-label { fill: var(--dg-t4); }
+.iv-at-mini-d .mi-n.dg4 + .mi-t { fill: var(--dg-t4); }
+.iv .udf-board .udf-n.t-dg5:not(.is-dim):not(.k-ghost):not(.k-tonic) .udf-n-label { fill: var(--dg-t5); }
+.iv-at-mini-d .mi-n.dg5 + .mi-t { fill: var(--dg-t5); }
+.iv .udf-board .udf-n.t-dg6:not(.is-dim):not(.k-ghost):not(.k-tonic) .udf-n-label { fill: var(--dg-t6); }
+.iv-at-mini-d .mi-n.dg6 + .mi-t { fill: var(--dg-t6); }
+.iv .udf-board .udf-n.t-dg7:not(.is-dim):not(.k-ghost):not(.k-tonic) .udf-n-label { fill: var(--dg-t7); }
+.iv-at-mini-d .mi-n.dg7 + .mi-t { fill: var(--dg-t7); }
+.iv-at .iv-ln-sw.is-dg { width: 30px; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--dg-2) 0 16.6%, var(--dg-3) 16.6% 33.3%, var(--dg-4) 33.3% 50%, var(--dg-5) 50% 66.6%, var(--dg-6) 66.6% 83.3%, var(--dg-7) 83.3%); box-shadow: none; }
 /* the box sheet: a page of boxes drawn like the neck; two to a row on a phone, a join (two boxes wide) one to a row */
-.iv .iv-at.iv-ln > .iv-at-sheet:not(#x):not(#y):not(#z):not(#w) { order: 2; }
+.iv .iv-at.iv-ln > .iv-at-sheet { order: 2; }
 .iv-at-sheet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .iv-at-sheet.is-join { grid-template-columns: minmax(0, 1fr); max-width: 400px; }
 .iv-at-sheet.is-stack { grid-template-columns: minmax(0, 1fr); gap: 5px; max-width: 760px; }
+@media (min-width: 1100px) { .iv-at-sheet.is-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: none; } }
 .iv-at-mini.is-strip { grid-template-rows: auto; padding: 3px 3px 1px; border-radius: 12px; }
 .iv-at-mini-d .mi-frame.is-nb { fill: none; stroke-width: 1.3; stroke-dasharray: 4 3; stroke-opacity: .85; }
 .iv-at-mini-d .mi-o { fill: var(--udf-ink3, #948b7c); fill-opacity: .7; }
@@ -184,7 +186,7 @@ const AT_CSS = (() => {
 .iv-at-mini-d .mi-chipt { font: 800 12px/1 var(--iv-sans, system-ui, sans-serif); fill: #fff; text-anchor: middle; dominant-baseline: central; }
 .iv[data-theme=dark] .iv-at-mini-d .mi-chipt { fill: #15130f; }
 .iv-at-mini-d .mi-chipn { font: 600 7.4px/1 var(--iv-sans, system-ui, sans-serif); fill: var(--iv-ink-2, #57514a); text-anchor: middle; dominant-baseline: central; }
-.iv-at .iv-ln-sw.is-dash:not(#a) { width: 20px; height: 12px; border-radius: 4px; background: none; border: 1.5px dashed var(--bx-a2, var(--udf-ink2)); box-shadow: none; }
+.iv-at .iv-ln-sw.is-dash { width: 20px; height: 12px; border-radius: 4px; background: none; border: 1.5px dashed var(--bx-a2, var(--udf-ink2)); box-shadow: none; }
 .iv-at-sheet > li { display: grid; min-width: 0; }
 .iv-at-mini { display: grid; grid-template-rows: auto 1fr; align-content: start; gap: 4px; min-width: 0; padding: 8px 6px 6px; border: 1.5px solid color-mix(in srgb, var(--mb) 45%, var(--iv-line)); border-radius: 14px; background: var(--iv-surface); color: var(--iv-ink); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .iv-at-mini { box-shadow: var(--cp-edge, none), var(--cp-laid, none); }
@@ -220,29 +222,29 @@ const AT_CSS = (() => {
 .iv-at-mini-d .mi-t.is-sm { font-size: 8.6px; letter-spacing: -.02em; }
 .iv-at-mini-d .mi-t.is-out { fill: var(--udf-ink, #1f1c17); }
 .iv[data-theme=dark] .iv-at-mini-d .mi-n[class*=" dg"] + .mi-t { fill: var(--dg-t); }
-@media (min-width: 700px) { .iv-at-sheet { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); max-width: 1100px; } .iv-at-sheet.is-join { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); max-width: 1100px; } }
-.iv .iv-at .iv-at-bar.is-sheet:not(#x) { align-items: center; gap: 8px; }
-.iv .iv-at .iv-at-bar.is-sheet .iv-seg:not(#x) { flex: 1 1 auto; min-width: 0; }
-.iv .iv-at .iv-at-backb:not(#x) { flex: 0 0 auto; min-height: 44px; }
+@media (min-width: 900px) { .iv-at-sheet { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); max-width: 1100px; } .iv-at-sheet.is-join { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); max-width: 1100px; } }
+.iv .iv-at .iv-at-bar.is-sheet { align-items: center; gap: 8px; }
+.iv .iv-at .iv-at-bar.is-sheet .iv-seg { flex: 1 1 auto; min-width: 0; }
+.iv .iv-at .iv-at-backb { flex: 0 0 auto; min-height: 44px; }
 .iv-at .iv-at-joins { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--iv-rule); }
 .iv-at .iv-at-joins > .iv-at-sheet { margin-top: 8px; max-width: 400px; }
-.iv-at .iv-ln-sw.is-pill:not(#a) { width: 20px; height: 12px; border-radius: 6px; background: var(--udf-ink); box-shadow: none; }
+.iv-at .iv-ln-sw.is-pill { width: 20px; height: 12px; border-radius: 6px; background: var(--udf-ink); box-shadow: none; }
 /* Hear sits beside the scale map (the gutter under the string names) while the map shows; otherwise it leads the toolbar */
-.iv .iv-at .iv-at-neck:not(#x) { position: relative; }
-.iv .iv-at .iv-at-neck > .iv-at-hearbtn:not(#x):not(#y) { position: absolute; left: calc((var(--at-gut, 42px) - 36px) / 2); bottom: calc((var(--at-maph, 44px) - 36px) / 2 + 1px); width: 36px; min-width: 36px; height: 36px; min-height: 36px; border-radius: 50%; z-index: 2; }
-.iv .iv-at .iv-at-neck > .iv-at-hearbtn.is-right:not(#x):not(#y) { left: auto; right: calc((var(--at-gut, 42px) - 36px) / 2); }
-.iv .iv-at .iv-at-neck > .iv-at-hearbtn:not(#x)::after { content: ""; position: absolute; inset: -4px; }
+.iv .iv-at .iv-at-neck { position: relative; }
+.iv .iv-at .iv-at-neck > .iv-at-hearbtn { position: absolute; left: calc((var(--at-gut, 42px) - 36px) / 2); bottom: calc((var(--at-maph, 44px) - 36px) / 2 + 1px); width: 36px; min-width: 36px; height: 36px; min-height: 36px; border-radius: 50%; z-index: calc(var(--z-base) + 1); }
+.iv .iv-at .iv-at-neck > .iv-at-hearbtn.is-right { left: auto; right: calc((var(--at-gut, 42px) - 36px) / 2); }
+.iv .iv-at .iv-at-neck > .iv-at-hearbtn::after { content: ""; position: absolute; inset: -4px; }
 /* layout (v5, neck first): position bar, neck (and scale map), Hear and the toolbar, chord row, key, question and card, handoff; in that order at every width */
-.iv .iv-at.iv-ln:not(#x):not(#y):not(#z) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
-.iv .iv-at.iv-ln > .iv-at-bar:not(#x):not(#y):not(#z):not(#w) { order: 1; }
-.iv .iv-at.iv-ln > .iv-ln-neck:not(#x):not(#y):not(#z):not(#w) { order: 2; margin: 0; }
-.iv .iv-at.iv-ln > .iv-at-layers:not(#x):not(#y):not(#z):not(#w) { order: 3; }
-.iv .iv-at.iv-ln > .iv-at-chords:not(#x):not(#y):not(#z):not(#w) { order: 4; }
-.iv .iv-at.iv-ln > .iv-at-keyrow:not(#x):not(#y):not(#z):not(#w) { order: 5; }
+.iv .iv-at.iv-ln { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.iv .iv-at.iv-ln > .iv-at-bar { order: 1; }
+.iv .iv-at.iv-ln > .iv-ln-neck { order: 2; margin: 0; }
+.iv .iv-at.iv-ln > .iv-at-layers { order: 3; }
+.iv .iv-at.iv-ln > .iv-at-chords { order: 4; }
+.iv .iv-at.iv-ln > .iv-at-keyrow { order: 5; }
 .iv .iv-at.iv-ln > .iv-at-charts { order: 5; }
-.iv .iv-at.iv-ln > .iv-th:not(#x):not(#y):not(#z):not(#w) { order: 6; margin: 10px 0 0; padding-top: 12px; border-top: 1px solid var(--iv-rule); }
-.iv .iv-at.iv-ln > .iv-ln-card:not(#x):not(#y):not(#z):not(#w) { order: 7; }
-.iv .iv-at.iv-ln > .iv-handoff:not(#x):not(#y):not(#z):not(#w) { order: 8; }
+.iv .iv-at.iv-ln > .iv-th { order: 6; margin: 10px 0 0; padding-top: 12px; border-top: 1px solid var(--iv-rule); }
+.iv .iv-at.iv-ln > .iv-ln-card { order: 7; }
+.iv .iv-at.iv-ln > .iv-handoff { order: 8; }
 .iv-at .iv-at-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
 /* the position bar: All, a step back, the boxes in neck order, a step on. One row, no scrolling for five boxes. */
 .iv-at .iv-at-bar { display: flex; align-items: stretch; gap: 4px; min-width: 0; }
@@ -257,32 +259,39 @@ const AT_CSS = (() => {
 .iv-at .iv-at-tab.is-on small { color: rgba(255,255,255,.86); }
 .iv[data-theme=dark] .iv-at .iv-at-tab.is-on, .iv[data-theme=dark] .iv-at .iv-at-tab.is-on small { color: #15130f; }
 .iv-at .iv-at-tab.is-all { --tab: var(--iv-ink); flex: 0 0 auto; min-width: 46px; padding: 0 10px; font-weight: 700; font-size: 14.5px; }
-.iv .iv-at .iv-at-stepb:not(#x) { flex: 0 0 auto; width: 40px; min-width: 40px; min-height: 44px; padding: 0; justify-content: center; }
-.iv .iv-at .iv-at-stepb[disabled]:not(#x) { opacity: .38; }
+.iv .iv-at .iv-at-stepb { flex: 0 0 auto; width: 40px; min-width: 40px; min-height: 44px; padding: 0; justify-content: center; }
+.iv .iv-at .iv-at-stepb[disabled] { opacity: .38; }
 /* Hear and the toolbar share one row; the menus share its width */
 .iv-at .iv-at-layers { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.iv .iv-at .iv-at-layers > .iv-neckbar:not(#x) { flex: 1 1 auto; flex-wrap: nowrap; gap: 6px; margin: 0; min-width: 0; }
+.iv .iv-at .iv-at-layers > .iv-neckbar { flex: 1 1 auto; flex-wrap: nowrap; gap: 6px; margin: 0; min-width: 0; }
 /* each key is as wide as its words, then they share what is left: with a phone's text set large the longest value still fits */
 .iv .iv-at .iv-at-layers .iv-mpop:not(.is-more) { flex: 1 1 auto; min-width: 0; display: block; }
 .iv .iv-at .iv-at-layers .iv-mpop:not(.is-more) > .iv-mbtn { display: grid; width: 100%; min-width: 0; box-sizing: border-box; }
 .iv .iv-at .iv-at-layers .iv-mbtn-v { overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 480px) { .iv .iv-at .iv-at-layers .iv-mbtn-c:not(#x) { display: none; } .iv .iv-at .iv-at-layers .iv-mpop:not(.is-more) > .iv-mbtn:not(#x) { padding-left: 10px; padding-right: 6px; } }
-@media (max-width: 400px) { .iv .iv-at .iv-at-layers .iv-mbtn-v { font-size: 13.5px; } .iv .iv-at .iv-at-layers .iv-mpop:not(.is-more) > .iv-mbtn:not(#x):not(#y) { padding-left: 8px; padding-right: 3px; } .iv .iv-at .iv-at-layers { gap: 5px; } .iv .iv-at .iv-at-layers > .iv-neckbar:not(#x):not(#y) { gap: 5px; } }
+@media (max-width: 640px) {
+  .iv-at .iv-at-layers { flex-wrap: wrap; gap: 5px; }
+  .iv .iv-at .iv-at-layers > .iv-neckbar { flex: 1 1 100%; flex-wrap: wrap; gap: 5px; }
+  .iv .iv-at .iv-at-layers .iv-mpop:not(.is-more) { flex: 0 1 auto; }
+  .iv .iv-at .iv-at-layers .iv-mbtn-c { display: none; }
+  .iv .iv-at .iv-at-layers .iv-mbtn-v { font-size: 13.5px; }
+  .iv .iv-at .iv-at-layers .iv-mpop:not(.is-more) > .iv-mbtn { padding-left: 9px; padding-right: 9px; }
+  .iv .iv-at .iv-at-layers :is(.iv-fb-compare-btn, .iv-fb-calliper-btn, .iv-dock-listen-btn) { flex: 0 0 auto; width: auto; min-width: 44px; padding-inline: 10px; white-space: nowrap; }
+}
 .iv .iv-at .iv-at-layers .iv-mpop.is-more { flex: 0 0 auto; }
-.iv .iv-at .iv-at-hearbtn:not(#x) { flex: 0 0 auto; width: 44px; min-width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+.iv .iv-at .iv-at-hearbtn { flex: 0 0 auto; width: 44px; min-width: 44px; min-height: 44px; padding: 0; justify-content: center; }
 /* the chord row: only while the marks speak of a chord */
 .iv-at .iv-at-chords { display: flex; align-items: stretch; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 1px 1px 4px; min-width: 0; }
 .iv-at .iv-at-chords::-webkit-scrollbar { display: none; }
 .iv-at .iv-at-chords > .iv-at-gripbtn { margin-left: 4px; }
 .iv-at .iv-at-hears { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 12px; }
-.iv .iv-at .iv-ln-card:not(#x) { margin-top: 0; }
+.iv .iv-at .iv-ln-card { margin-top: 0; }
 .iv .iv-at .iv-ln-card-head .iv-ln-blurb { margin: 0; }
 .iv-at .iv-at-chord { flex: none; display: inline-grid; justify-items: center; align-content: center; min-width: 50px; min-height: 44px; padding: 3px 10px; gap: 2px; }
 .iv-at .iv-at-chord small { font-family: var(--iv-serif); font-style: italic; font-size: 11.5px; color: var(--iv-ink-3); line-height: 1.25; }
 .iv-at .iv-at-chord strong { font-size: 15px; line-height: 1.2; }
 .iv-at .iv-at-chord.is-on small { color: inherit; opacity: .75; }
 .iv-at .iv-at-keyrow { display: flex; flex-wrap: nowrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; }
-.iv .iv-at .iv-at-resetb:not(#x) { flex: 0 0 auto; min-height: 36px; margin-top: -2px; }
+.iv .iv-at .iv-at-resetb { flex: 0 0 auto; min-height: 36px; margin-top: -2px; }
 .iv-at .iv-at-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--iv-ink-2); min-width: 0; }
 .iv-at .iv-at-key li { display: inline-flex; align-items: center; gap: 6px; }
 .iv .iv-at .iv-at-hand { display: grid; grid-template-columns: auto auto 1fr; gap: 3px 14px; align-items: baseline; margin: 0; font-size: 14.5px; }
@@ -316,17 +325,17 @@ const AT_CSS = (() => {
 .iv-at-map .m-view { fill: var(--udf-ink, #1f1c17); fill-opacity: .045; stroke: var(--udf-ink, #1f1c17); stroke-width: 1.5; }
 .iv[data-theme=dark] .iv-at-map .m-view { fill: #fff; fill-opacity: .06; }
 @media (max-width: 899px) { .iv-at .iv-at-cols { grid-template-columns: minmax(0, 1fr); } }
-/* a wide screen: the bar and the toolbar keep a hand's width instead of stretching across the page */
-@media (min-width: 700px) { .iv-at .iv-at-bar, .iv-at .iv-at-layers { max-width: 620px; } .iv-at .iv-at-tab { min-width: 52px; } }
-@media (max-width: 599px) {
-  .iv .iv-at .iv-tool-links:not(#x) { display: none; }
+/* a wide screen: the position bar keeps a comfortable measure while the toolbar breathes without clipping labels */
+@media (min-width: 900px) { .iv-at .iv-at-bar { max-width: 760px; } .iv-at .iv-at-layers { max-width: none; } .iv-at .iv-at-tab { min-width: 52px; } }
+@media (max-width: 640px) {
+  .iv .iv-at .iv-tool-links { display: none; }
   .iv-at .iv-at-row > .iv-label { display: none; }
 }
 /* a phone on its side: the bar, then the neck; the rest under it */
-@media (max-height: 520px) and (orientation: landscape) {
-  .iv .iv-at .iv-tool-links:not(#x) { display: none; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .iv .iv-at .iv-tool-links { display: none; }
   .iv-at .iv-at-tab { min-height: 36px; }
-  .iv .iv-at .iv-at-stepb:not(#x) { min-height: 36px; }
+  .iv .iv-at .iv-at-stepb { min-height: 36px; }
   .iv-at .iv-at-bar { max-width: 520px; }
   .iv .iv-at .iv-at-hand { font-size: 14px; gap: 2px 10px; }
   .iv-at .iv-at-keyrow { gap: 6px; }
@@ -366,13 +375,15 @@ function atStyle() {
   const old = document.getElementById('iv-atlas-style');
   if (old && old.dataset && old.dataset.v === '7') return;
   if (old) old.remove();
-  const st = document.createElement('style'); st.id = 'iv-atlas-style'; st.dataset.v = '7'; st.textContent = AT_CSS; document.head.appendChild(st);
+  const st = document.createElement('style'); st.id = 'iv-atlas-style'; st.dataset.v = '7'; st.textContent = '@layer theme.chrome{' + AT_CSS + '}'; document.head.appendChild(st);
 }
 const AT_LAYERS = { root: ['root', 'croot'], chord: ['root', 'croot', 'chord'], penta: ['root', 'croot', 'chord', 'penta'], scale: ['root', 'croot', 'chord', 'penta', 'scale'] };
-const AT_ORDER = { caged: ['E', 'D', 'C', 'A', 'G'], nps: ['n0', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6'] };
+const AT_ORDER = { caged: ['E', 'D', 'C', 'A', 'G'], fdcag: ['F', 'D', 'C', 'A', 'G'], nps: ['n0', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6'] };
+const atSysName = (tun) => (FG.shapeSystemFor && FG.shapeSystemFor(tun) === 'fdcag' ? 'FDCAG' : 'CAGED');
+const atOrderOf = (sys, tun) => (sys === 'nps' ? AT_ORDER.nps : FG.shapeSystemFor && FG.shapeSystemFor(tun) === 'fdcag' ? AT_ORDER.fdcag : AT_ORDER.caged);
 const AT_GAP = [0, 10 * 60e3, 864e5, 3 * 864e5, 7 * 864e5, 21 * 864e5]; // per level: now, 10 min, 1 d, 3 d, 1 wk, 3 wk
 const AT_SEAMS = [
-  { value: 'none', label: 'Off', hint: 'Just the notes; the boxes stay as tags above the neck' },
+  { value: 'none', label: 'Off', hint: 'Just the notes; tap any box above when you want to focus on it' },
   { value: 'links', label: 'Links', hint: 'What neighbouring boxes share: the frets two boxes both hold' },
   { value: 'map', label: 'Map', hint: 'Every note in its box’s colour; a note two boxes share wears both' },
   { value: 'split', label: 'Zones', hint: 'Every note in one box: where the colour changes, your hand shifts' },
@@ -392,7 +403,7 @@ const atSpan = (fg) => (atIsOpen(fg) ? `open position, frets 0–${atCore(fg)[1]
 const atAt = (fg) => (atIsOpen(fg) ? 'open' : `fr ${fg.frame.from}`);
 // the step of the scale a note is (1 to 7 by letter, so a pentatonic keeps its parent scale's numbers and colours)
 const atDeg = (m, midi) => { const d = m.key.byPc.get(mod(midi, 12)); return d ? d.family + 1 : 0; };
-const atBx = (fam) => (AT_BOX[fam] ? fam : 'x');
+const atBx = (fam) => (fam === 'F' ? 'E' : AT_BOX[fam] ? fam : 'x');
 const atView = (v) => (v === 'bridge' ? 'connect' : v === 'neck' ? 'map' : ['map', 'shape', 'connect', 'seams'].includes(v) ? v : 'map');
 const atMid = (x) => (x.fg.frame.from + x.fg.frame.to) / 2;
 const atBoxName = (x) => (x.sys === 'nps' ? `pattern from ${x.short}` : x.name);
@@ -523,7 +534,7 @@ function atModel(api, st, setup) {
   const legacy = st.box === undefined;
   const focus = legacy ? st.fam || null : st.box;
   const lab = legacy ? st.labels || null : focus ? st.labelsBox || 'fingers' : st.labelsAll || null;
-  const m = model(api, { fingers: lab === 'fingers', labels: lab === 'degrees' ? 'degrees' : lab === 'notes' ? 'notes' : lab === 'none' ? 'none' : null }, setup);
+  const m = model(api, { fingers: lab === 'fingers', labels: lab === 'degrees' ? 'degrees' : lab === 'both' ? 'both' : lab === 'notes' ? 'notes' : (lab === 'none' || lab === 'blank') ? 'none' : null }, setup);
   const sys = st.sys === 'nps' && m.atlas && m.atlas.nps && m.atlas.nps.length ? 'nps' : 'caged';
   const shapes = atExtend(m, atShapes(m, sys)).filter((x) => x.fg.frame.to <= m.tun.frets);
   const from = st.from != null ? st.from : null;
@@ -531,7 +542,7 @@ function atModel(api, st, setup) {
   if (focus && shapes.length) {
     if (focus !== '*') i = atNearest(shapes, from != null ? from : 5, focus);
     if (i < 0 && from != null) i = atNearest(shapes, from);
-    if (i < 0) i = Math.max(0, atNearest(shapes, 5, sys === 'nps' ? 'n0' : 'E'));
+    if (i < 0) i = Math.max(0, atNearest(shapes, 5, sys === 'nps' ? 'n0' : (FG.shapeSystemFor && FG.shapeSystemFor(m.tun) === 'fdcag' ? 'F' : 'E')));
   }
   const cur = i >= 0 ? shapes[i] : null;
   // home: where the learner last was (the walk, the chain for 3 per string, the camera on the whole neck)
@@ -1024,7 +1035,7 @@ function atMini(A, boxes, o) {
     let text = both && o.labels === 'fingers' ? `${atMiniText(m, e.in[0], 'fingers')}·${atMiniText(m, e.in[1], 'fingers')}` : atMiniText(m, q, o.labels);
     if (o.labels === 'fingers') text = text.replace(/0/g, 'o');
     const reach = !both && (q.lane === 'pinky' || q.lane === 'index');
-    if (reach) out.push(`<circle class="mi-reach" cx="${f1(cx)}" cy="${f1(cy)}" r="10.4"/>`);
+    if (reach) out.push(stl.shape === 'sq' ? `<rect class="mi-reach" x="${f1(cx - 10.1)}" y="${f1(cy - 10.1)}" width="20.2" height="20.2" rx="5.2"/>` : `<circle class="mi-reach" cx="${f1(cx)}" cy="${f1(cy)}" r="10.4"/>`);
     const cls = `mi-n ${stl.cls}`;
     if (both) out.push(`<rect class="${cls} is-pill" x="${f1(cx - 10.5)}" y="${f1(cy - 7.7)}" width="21" height="15.4" rx="7.7"/>`);
     else if (stl.shape === 'sq') out.push(`<rect class="${cls}" x="${f1(cx - 7.7)}" y="${f1(cy - 7.7)}" width="15.4" height="15.4" rx="3.4"/>`);
@@ -1081,7 +1092,7 @@ function atStrip(A, x, k, o) {
     let text = atMiniText(m, q, o.labels);
     if (o.labels === 'fingers') text = text.replace(/0/g, 'o');
     const r = Math.min(6.9, C / 2 - 1.6), cls = `mi-n ${stl.cls}`;
-    if (q.lane === 'pinky' || q.lane === 'index') out.push(`<circle class="mi-reach" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r + 1.9)}"/>`);
+    if (q.lane === 'pinky' || q.lane === 'index') out.push(stl.shape === 'sq' ? `<rect class="mi-reach" x="${f1(cx - r - 1.5)}" y="${f1(cy - r - 1.5)}" width="${f1(2 * r + 3)}" height="${f1(2 * r + 3)}" rx="4.5"/>` : `<circle class="mi-reach" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r + 1.9)}"/>`);
     if (stl.shape === 'sq') out.push(`<rect class="${cls}" x="${f1(cx - r + 0.4)}" y="${f1(cy - r + 0.4)}" width="${f1(2 * r - 0.8)}" height="${f1(2 * r - 0.8)}" rx="3"/>`);
     else if (stl.shape === 'dia') out.push(`<rect class="${cls}" x="${f1(cx - r * 0.8)}" y="${f1(cy - r * 0.8)}" width="${f1(r * 1.6)}" height="${f1(r * 1.6)}" rx="1.6" transform="rotate(45 ${f1(cx)} ${f1(cy)})"/>`);
     else if (stl.shape === 'hex') out.push(`<polygon class="${cls}" points="${[0, 1, 2, 3, 4, 5].map((i) => `${f1(cx + (r + 0.6) * Math.cos(Math.PI / 3 * i))},${f1(cy + (r + 0.6) * Math.sin(Math.PI / 3 * i))}`).join(' ')}"/>`);
@@ -1102,7 +1113,7 @@ const atReach = (list) => ({ lead: list.some((x) => x.fg.kind !== 'compact' || x
 function atSheet(A, o) {
   const list = atSheetBoxes(A), m = A.m;
   Object.assign(o, atReach(A.shapes));
-  if (!list.length) return l('p', { class: 'iv-ln-caption' }, 'Boxes are worked out for six-string guitar in standard tuning.');
+  if (!list.length) return l('p', { class: 'iv-ln-caption' }, 'Movable shape boxes are worked out for guitar and ukulele tunings; switch to Neck or Intervals for this tuning.');
   const chip = (x) => l('b', { class: 'iv-at-mini-l', style: `--mb:var(--bx-${atBx(x.fam)})` }, x.short);
   const cards = [], units = A.sys === 'nps' ? 'patterns' : 'boxes';
   if (o.mode === 'stack') {
@@ -1407,7 +1418,23 @@ function atlasTool(api) {
     halt(); haptic('snap');
     focusOn(x);
   }, '', { map: true });
-  function set(p, { refit = true, hold = false } = {}) { Object.assign(st, p); render({ refit, hold }); persist(); }
+  function set(p, { refit = true, hold = false } = {}) {
+    Object.assign(st, p);
+    if (p && p.sys && window.IntervalFretboardState) {
+      const want = p.sys === 'nps' ? '3nps' : 'caged';
+      if (window.IntervalFretboardState.get().boxSys !== want) window.IntervalFretboardState.set({ boxSys: want });
+    }
+    render({ refit, hold });
+    persist();
+  }
+  window.addEventListener('iv:fb-state', (ev) => {
+    const det = ev && ev.detail;
+    if (det && det.boxSys) {
+      const wantSys = det.boxSys === '3nps' ? 'nps' : det.boxSys === 'caged' ? 'caged' : st.sys;
+      if (wantSys !== st.sys) { st.sys = wantSys; st.box = st.box ? '*' : null; persist(); }
+    }
+    if (el.isConnected && el.offsetParent) render({ refit: false, hold: true });
+  });
   // Hear: beside the scale map (the gutter under the string names) while the map shows, else first in the toolbar
   let mapNow = { shown: false, gut: 0, mh: 44, right: false };
   const placeHear = () => {
@@ -1483,6 +1510,12 @@ function atlasTool(api) {
     A = atModel(api, st, null);
     const res = atScene(A), m = A.m, cur = A.cur, F = m.tun.frets;
     if (cur) { st.box = cur.fam; st.from = cur.fg.frame.from; st.last = cur.fam; }
+    if (typeof window !== 'undefined' && window.IntervalFretboardState) {
+      const curPw = window.IntervalFretboardState.get().posWindow;
+      const wantPw = cur && cur.fg && cur.fg.frame ? { from: cur.fg.frame.from, to: cur.fg.frame.to } : null;
+      const changed = (!!curPw !== !!wantPw) || (curPw && wantPw && (curPw.from !== wantPw.from || curPw.to !== wantPw.to));
+      if (changed) window.IntervalFretboardState.set({ posWindow: wantPw });
+    }
     el.dataset.zoom = cur ? 'box' : 'all';
     el.style.setProperty('--bx-cur', cur ? `var(--bx-${atBx(cur.fam)})` : 'var(--udf-ink2)');
     const ca = A.shapes[A.chain[0]], cb = A.shapes[A.chain[1]];
@@ -1514,9 +1547,15 @@ function atlasTool(api) {
             l('b', null, x.short), l('small', null, atAt(x.fg))); })),
       stepBtn(1, nextX)) : null;
     // ---- layer 2: Hear, then the toolbar every neck wears (Show · Labels · Boxes · ⋯). Position is the bar above.
-    const labelVal = cur ? st.labelsBox || 'fingers' : st.labelsAll || (A.labels === 'degrees' ? 'degrees' : A.labels === 'none' ? 'none' : 'notes');
+    const labelVal = cur ? st.labelsBox || 'fingers' : st.labelsAll || (A.labels === 'degrees' ? 'degrees' : A.labels === 'both' ? 'both' : A.labels === 'none' ? 'none' : 'notes');
     const showVal = atShowOf(A.layer, A.tones), seven = atIs7(m);
     const setShow = (v) => { const [layer, tones] = AT_SHOW[v] || AT_SHOW.scale; halt(); set({ layer, tones, grips: tones === 'chord' || tones === 'roles' || layer === 'chord' ? st.grips : false }, { refit: false }); };
+    const fbSt = window.IntervalFretboardState ? window.IntervalFretboardState.get() : {};
+    const fbToggle = (patch) => {
+      if (window.IntervalFretboardState) window.IntervalFretboardState.set(patch);
+      render({ refit: false, hold: true });
+    };
+    const isReent = !!(m.tun && (m.tun.reentrant || m.tun.family === 'ukulele'));
     const showOpts = [{ sep: 'The whole scale' },
       { value: 'scale', label: 'Scale', hint: 'Every note the same, roots in red' },
       A.ch ? { value: 'schord', label: 'Chord tones marked', short: 'With chord', hint: 'A chord filled in, the scale around it outlined' } : null,
@@ -1526,7 +1565,12 @@ function atlasTool(api) {
       { sep: 'Part of it' },
       seven ? { value: 'penta', label: 'Pentatonic', short: 'Penta', hint: 'Only the five-note skeleton' } : null,
       { value: 'chord', label: 'Chord tones', short: 'Chord', hint: 'Only root, 3rd and 5th' },
-      { value: 'root', label: 'Roots', hint: 'Only the home note' }].filter(Boolean);
+      { value: 'root', label: 'Roots', hint: 'Only the home note' },
+      { sep: 'Overlays' },
+      { value: 'ov-ribbon', label: `${fbSt.ribbon ? '✓ ' : ''}Formula ribbon`, hint: '12-semitone degree strip above the neck', action: () => fbToggle({ ribbon: !fbSt.ribbon }) },
+      { value: 'ov-triads', label: `${fbSt.triadsInBox ? '✓ ' : ''}Show Triads Inside This Box`, hint: 'Outline playable 3-string triads in view', action: () => fbToggle({ triadsInBox: !fbSt.triadsInBox }) },
+      { value: 'ov-octaves', label: `${fbSt.octaves ? '✓ ' : ''}Octaves`, hint: 'Connect matching pitch classes across octaves', action: () => fbToggle({ octaves: !fbSt.octaves }) },
+      isReent ? { value: 'ov-camp', label: `${fbSt.campanella ? '✓ ' : ''}Campanella View`, hint: 'Cross-string re-entrant harp arcs & sustain tails', action: () => fbToggle({ campanella: !fbSt.campanella }) } : null].filter(Boolean);
     const seamsVal = A.seams === 'overlap' ? 'links' : A.seams;
     const chordOn = !!atChordFor(A);
     const items = [];
@@ -1544,11 +1588,12 @@ function atlasTool(api) {
     const lead = items[0];
     const hearBtn = lead ? W({ k: 'at-hear', icon: 'play', title: lead.label, kind: 'is-primary iv-at-hearbtn', onClick: () => play(lead) }) : null;
     const go = (h) => { halt(); if (location.hash === h) render(); else location.hash = h; };
+    const sysLabel = atSysName(m.tun);
     const sysOpts = A.shapes.length || hasNps ? [{ sep: 'Box system' },
-      { value: 'sys=caged', label: `${A.sys === 'caged' ? '✓ ' : ''}CAGED`, hint: 'Five boxes, two or three notes a string', action: () => { halt(); set({ sys: 'caged', box: cur ? '*' : null }); } },
+      { value: 'sys=caged', label: `${A.sys === 'caged' ? '✓ ' : ''}${sysLabel}`, hint: 'Five boxes, two or three notes a string', action: () => { halt(); set({ sys: 'caged', box: cur ? '*' : null }); } },
       { value: 'sys=nps', label: `${A.sys === 'nps' ? '✓ ' : ''}3 per string`, hint: 'Seven patterns, three notes on every string', disabled: !hasNps, action: () => { halt(); set({ sys: 'nps', box: cur ? '*' : null }); } }] : [];
     const shuffle = A.shapes.length > 2 ? [{ sep: 'Practice' }, { value: 'shuffle', label: `A ${unit} at random`, hint: 'Mixed-up order sticks better than going up in a row', action: () => { halt(); const pool = A.shapes.filter((x, k) => k !== A.i); focusOn(pool[Math.floor(Math.random() * pool.length)]); } }] : [];
-    const boxesMenu = st.sheet ? (sysOpts.length ? MN({ k: 'at-nb-boxes', label: 'Boxes', value: null, show: A.sys === 'nps' ? '3 a string' : 'CAGED', title: 'Which set of boxes', options: sysOpts.map((o) => (o.sep ? o : Object.assign({}, o, { action: () => { halt(); set({ sys: o.value === 'sys=nps' ? 'nps' : 'caged' }); } }))) }) : null) : A.shapes.length ? MN({ k: 'at-nb-boxes', label: 'Boxes', value: seamsVal, title: cur ? `How the ${atBoxName(cur)} meets its neighbours` : `How the ${unit === 'box' ? 'boxes' : 'patterns'} meet`,
+    const boxesMenu = st.sheet ? (sysOpts.length ? MN({ k: 'at-nb-boxes', label: 'Boxes', value: null, show: A.sys === 'nps' ? '3 a string' : sysLabel, title: 'Which set of boxes', options: sysOpts.map((o) => (o.sep ? o : Object.assign({}, o, { action: () => { halt(); set({ sys: o.value === 'sys=nps' ? 'nps' : 'caged' }); } }))) }) : null) : A.shapes.length ? MN({ k: 'at-nb-boxes', label: 'Boxes', value: seamsVal, title: cur ? `How the ${atBoxName(cur)} meets its neighbours` : `How the ${unit === 'box' ? 'boxes' : 'patterns'} meet`,
       options: [{ sep: 'How they meet' }].concat(AT_SEAMS.filter((x) => x.value !== 'overlap' && (x.value !== 'split' || A.seams === 'split')).map((x) => Object.assign({}, x, x.value === 'links' ? { hint: cur ? 'The frets this box shares with each neighbour, tinted' : 'Each box as a bar over its frets: overlapping bars share those frets' } : x.value === 'none' ? { hint: cur ? 'Only this box' : x.hint } : null)), sysOpts, shuffle),
       onChange: (v) => { halt(); set(cur ? { seamsBox: v } : { seamsAll: v }, { refit: false }); } }) : null;
     const boxLabels = st.sheet || cur;
@@ -1557,7 +1602,7 @@ function atlasTool(api) {
       k: 'at-nb',
       view: st.sheet ? null : { value: 'scale', options: NECK_VIEWS, onChange: (v) => go(NECK_VIEW_HREF[v]), title: 'Other ways to look at the neck' },
       show: { value: showVal, options: showOpts, onChange: setShow, title: 'Which notes are drawn, and how much each mark tells you' },
-      labels: { value: st.sheet ? st.labelsBox || 'fingers' : labelVal, options: [{ value: 'fingers', label: 'Fingers', hint: boxLabels ? 'The finger for each note of the box' : 'Each note’s finger in the box that owns it', disabled: !A.shapes.length }, { value: 'degrees', label: 'Degrees', hint: 'Numbers from the home note' }, { value: 'notes', label: 'Notes', hint: 'Letter names' }, { value: 'none', label: 'Off', hint: 'Plain marks: say each note before you tap it' }], onChange: (v) => set(boxLabels ? { labelsBox: v } : { labelsAll: v }, { refit: false }) },
+      labels: { value: st.sheet ? st.labelsBox || 'fingers' : labelVal, options: [{ value: 'fingers', label: 'Fingers', hint: boxLabels ? 'The finger for each note of the box' : 'Each note’s finger in the box that owns it', disabled: !A.shapes.length }, { value: 'notes', label: 'Notes', hint: 'Letter names' }, { value: 'degrees', label: 'Degrees', hint: 'Numbers from the home note' }, { value: 'both', label: 'Both', hint: 'Name with its degree' }, { value: 'none', label: 'Blank (Recall)', hint: 'Plain marks: say each note before you tap it' }], onChange: (v) => set(boxLabels ? { labelsBox: v } : { labelsAll: v }, { refit: false }) },
       extra: [boxesMenu],
       more: [],
     });
@@ -1619,7 +1664,7 @@ function atlasTool(api) {
     const handoff = HO({ k: 'at-ho',
       see: { label: 'Chord shapes in this key', href: '#/fretboard/chords?from=shapes', onClick: () => halt() },
       read: A.seams !== 'none' && bread ? { label: bread.title, href: '#/library/LX-BSTRING', onClick: () => halt() } : read[0] ? { label: read[0].title, href: `#/library/${read[0].id}` } : null,
-      practice: cur ? { label: `Test me on this ${unit}`, href: atTestHref(A.sys, cur.fam) } : { label: 'Shape memory', href: '#/practice/shapes?level=2&from=fretboard' },
+      practice: cur ? { label: `Test me on this ${unit}`, href: atTestHref(A.sys, cur.fam) } : { label: 'Scale Shapes', href: '#/practice/shapes?level=2&from=fretboard' },
       jam: { label: 'Jam in this key', onClick: () => { halt(); api.carry({ to: '#/jam?fit=1&from=shapes', label: 'Jam is in the same key', why: null }); } } });
     // re-inserting the neck resets its scroller to the nut; a redraw that keeps the camera puts it back where the hand left it
     if (st.sheet) {
@@ -1729,7 +1774,7 @@ function atlasBlock(b, api) {
         Ne({ k: 'atf-layer', label: 'Show', size: 'is-small', value: A.layer, options: [{ value: 'root', label: 'Roots' }, { value: 'chord', label: 'Chord' }].concat(atIs7(A.m) ? [{ value: 'penta', label: 'Penta' }] : []).concat([{ value: 'scale', label: 'Scale' }]), onChange: (x) => { st.layer = x; stop(api); draw({ refit: false }); } }),
         hearIt ? W({ k: 'atf-hear', label: hearIt.id === 'shape' ? 'Hear it' : hearIt.label, icon: 'play', kind: 'is-quiet is-small', onClick: () => hear(api, hearIt, nk, { bpm: hearIt.id === 'shape' || hearIt.id === 'walk' ? 150 : 84, owner: 'Shapes' }) }) : null));
     be(cap, b.lead ? l('p', { class: 'iv-ln-fig-lead' }, b.lead) : null, atLegend(res.legend), l('p', null, b.caption || plain(res.caption)),
-      l('div', { class: 'iv-row iv-ln-fig-foot' }, l('a', { class: 'iv-textlink', href: href(), 'data-k': 'atf-open' }, 'Open on the Neck'), l('a', { class: 'iv-textlink', href: '#/practice/shapes?level=2&from=library', 'data-k': 'atf-practice' }, 'Practice: Shape memory')));
+      l('div', { class: 'iv-row iv-ln-fig-foot' }, l('a', { class: 'iv-textlink', href: href(), 'data-k': 'atf-open' }, 'Open on the Neck'), l('a', { class: 'iv-textlink', href: '#/practice/shapes?level=2&from=library', 'data-k': 'atf-practice' }, 'Practice: Scale Shapes')));
     atDraw(nk, A, res, { refit, zoom });
   }
   be(fig, headEl, nk.host, cap);
@@ -1746,13 +1791,13 @@ function atlasBlock(b, api) {
 // then hidden and rebuilt around its chord with nothing marked: look, cover, rebuild, check.
 // New shapes unlock in neighbouring pairs, so the doorway is learned with the shape. Keys move once a shape is at level 2.
 function atData() { const d = Store.data; if (!d.atlas || typeof d.atlas !== 'object') d.atlas = { caged: {}, nps: {}, roam: false, sys: 'caged' }; d.atlas.caged = d.atlas.caged || {}; d.atlas.nps = d.atlas.nps || {}; return d.atlas; }
-function atUnlocked(sys) {
-  const g = atData()[sys], o = AT_ORDER[sys]; let n = 2;
+function atUnlocked(sys, tun) {
+  const g = atData()[sys], o = atOrderOf(sys, tun); let n = 2;
   while (n < o.length && o.slice(0, n).every((f) => (g[f] || {}).box >= 2)) n++;
   return o.slice(0, n);
 }
 const atWhen = (ms) => (ms < 36e5 ? `${Math.max(1, Math.round(ms / 6e4))} min` : ms < 864e5 ? `${Math.round(ms / 36e5)} h` : `${Math.round(ms / 864e5)} d`);
-function atDue(sys) { const g = atData()[sys], now = Date.now(); return atUnlocked(sys).filter((f) => g[f] && g[f].seen && g[f].due <= now); }
+function atDue(sys, tun) { const g = atData()[sys], now = Date.now(); return atUnlocked(sys, tun).filter((f) => g[f] && g[f].seen && g[f].due <= now); }
 function atFamName(sys, f) { return sys === 'caged' ? `${f} shape` : `From degree ${(+f.slice(1)) + 1}`; }
 // the Shape memory card (Practice home, before practice v3; kept for o.atlas)
 function atlasCard() {
@@ -1793,7 +1838,7 @@ function atAlongData(api, q = {}) {
 function atChart(f, o = {}) {
   const n = f.n || 6, ps = f.positions, fr = ps.map((p) => p.f).filter((x) => x > 0), lo = fr.length ? Math.min(...fr) : 1, top = lo <= 2 ? 1 : lo;
   const rows = Math.max(4, (fr.length ? Math.max(...fr) : 1) - top + 1), W = o.w || 116, gx = 24, sw = (W - gx - 10) / (n - 1), gy = 20, fh = 20, by = gy + rows * fh;
-  const X = (s) => gx + (o.left ? n - 1 - s : s) * sw, Y = (fret) => gy + (fret - top + 0.5) * fh, r = Math.min(7.5, sw * 0.43), col = `var(--bx-${f.form})`;
+  const X = (s) => gx + (o.left ? n - 1 - s : s) * sw, Y = (fret) => gy + (fret - top + 0.5) * fh, r = Math.min(7.5, sw * 0.43), col = `var(--bx-${atBx(f.form)})`;
   const lab = o.lab || ((p) => p.role), t = (x, y, c, v, st = '') => `<text x="${x}" y="${y}" class="${c}" text-anchor="middle"${st}>${v}</text>`;
   let g = top === 1 ? `<line x1="${X(0)}" y1="${gy}" x2="${X(n - 1)}" y2="${gy}" class="c-nut"/>` : `<text x="${gx - 11}" y="${Y(top) + 4}" class="c-fr" text-anchor="end">${top}fr</text>`;
   for (let k = 0; k <= rows; k++) g += `<line x1="${X(0)}" y1="${gy + k * fh}" x2="${X(n - 1)}" y2="${gy + k * fh}" class="c-fret"/>`;
@@ -1808,7 +1853,7 @@ function atChart(f, o = {}) {
     const x = X(p.s), y = Y(p.f), v = lab(p);
     g += p.role === 'R' ? `<rect x="${x - r + 0.5}" y="${y - r + 0.5}" width="${2 * r - 1}" height="${2 * r - 1}" rx="2.5" class="c-root"/>` : `<circle cx="${x}" cy="${y}" r="${r}" class="c-dot" style="fill:${col}"/>`;
     g += t(x, y + 3.3, `c-lab${v.length > 1 ? ' is-s' : ''}`, v);
-    if (o.ring && o.ring.some((q) => q.s === p.s && q.f === p.f)) g += `<circle cx="${x}" cy="${y}" r="${r + 3}" class="c-ring"/>`;
+    if (o.ring && o.ring.some((q) => q.s === p.s && q.f === p.f)) g += p.role === 'R' ? `<rect x="${x - r - 2.3}" y="${y - r - 2.3}" width="${2 * r + 4.6}" height="${2 * r + 4.6}" rx="4.5" class="c-ring"/>` : `<circle cx="${x}" cy="${y}" r="${r + 3}" class="c-ring"/>`;
   }
   const H = by + 36;
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${f.form} shape: ${ps.slice().sort((a, b) => a.s - b.s).map((p) => `${lab(p)} at ${p.f ? `fret ${p.f}` : 'open'}`).join(', ')}" class="iv-at-chart">${g}${t(W / 2 + 7, H - 4, 'c-name', `${f.form} shape`, ` style="fill:${col}"`)}</svg>`;
@@ -1829,18 +1874,21 @@ function atCagedData(api, q = {}) {
     try { one = FG.cagedForms(m, pc, qq); } catch (e) {}
     const all = one.concat(one.map((f) => Object.assign({}, f, { positions: f.positions.map((p) => Object.assign({}, p, { f: p.f + 12 })), frame: { from: f.frame.from + 12, to: f.frame.to + 12 }, rootFret: f.rootFret + 12 })));
     const seen = new Set();
-    return all.filter((f) => f.frame.to <= Math.min(m.tun.frets, 17) && f.positions.every((p) => p.f >= T.lowFret(m.tun, p.s)))
+    return all.filter((f) => f.frame.to <= Math.min(m.tun.frets, 17 + (m.tun.capo || 0)) && f.positions.every((p) => p.f >= T.lowFret(m.tun, p.s)))
       .filter((f) => { const k = f.positions.map(pid).sort().join(); if (seen.has(k)) return false; seen.add(k); return true; })
       .sort((a, b) => a.frame.from - b.frame.from)
       .map((f) => ({ form: f.form, frame: f.frame, rootString: f.rootString, positions: f.positions.map((p) => ({ s: p.s, f: p.f, midi: at(p), role: p.role })) }));
   };
   const boxes = atShapes(m, 'caged').map((x) => ({ fam: x.fam, from: x.fg.frame.from, to: x.fg.frame.to, notes: x.fg.notes.map((n) => ({ s: n.s, f: n.f, midi: n.midi, finger: n.finger })) }));
+  const sysId = FG.shapeSystemFor ? (FG.shapeSystemFor(m.tun) || 'caged') : 'caged';
+  const shapeOrder = FG.shapeOrderFor ? FG.shapeOrderFor(m.tun) : ['C', 'A', 'G', 'E', 'D'];
   return {
     key: keyText(m), tonicPc: m.key.tpc, minor: qual === 'min', qual, strings: m.tun.n, frets: m.tun.frets,
+    shapeSystem: sysId, shapeSystemLabel: sysId === 'fdcag' ? 'FDCAG' : 'CAGED', shapeOrder,
     chord: `${T.spName(T.spellPc(m.key, m.key.tpc))}${qual === 'min' ? 'm' : ''}`,
     home: forms(m.key.tpc, qual), boxes, forms,
     role: (midi) => atRole(m, midi, null), deg: (midi) => { const x = m.key.byPc.get(mod(midi, 12)); return x ? { label: x.label, family: x.family } : null; },
-    name: (midi) => T.spName(T.spellPc(m.key, mod(midi, 12))), colours: AT_BOX,
+    name: (midi) => T.spName(T.spellPc(m.key, mod(midi, 12))), colours: Object.assign({}, AT_BOX, { F: AT_BOX.E }),
   };
 }
 const AT = { session: null };
@@ -1854,22 +1902,25 @@ function atRoute(view, id, q, api) {
   return atHome(api);
 }
 function atHome(api) {
-  const d = atData(), sys = d.sys === 'nps' ? 'nps' : 'caged', g = d[sys], un = atUnlocked(sys), now = Date.now();
   const m0 = model(api, {});
+  const d = atData(), sys = d.sys === 'nps' ? 'nps' : 'caged', g = d[sys], un = atUnlocked(sys, m0.tun), now = Date.now();
+  const sysLab = atSysName(m0.tun), ordList = atOrderOf(sys, m0.tun);
   const supported = !!(m0.atlas && m0.atlas.supported);
+  const hashQ = (() => { const idx = (location.hash || '').indexOf('?'); return idx >= 0 ? new URLSearchParams(location.hash.slice(idx + 1)) : new URLSearchParams(); })();
+  const courseTail = (hashQ.get('course') ? `&course=${encodeURIComponent(hashQ.get('course'))}` : '') + (hashQ.get('step') ? `&step=${encodeURIComponent(hashQ.get('step'))}` : '') + (hashQ.get('today') ? `&today=${encodeURIComponent(hashQ.get('today'))}` : '');
   be(PR.view,
-    head('Neck · shape memory', 'Shape memory', 'Rebuild each scale shape from memory, a few at a time, mixed together. Help fades as you get each one; shapes you know come back less often.'),
-    supported ? null : l('p', { class: 'iv-note' }, 'Shapes are worked out for six-string guitar in standard tuning. Switch instrument or tuning in the key panel to practise them.'),
+    head('Neck · scale shapes', 'Scale Shapes', 'Rebuild each scale shape from memory, a few at a time, mixed together. Help fades as you get each one; shapes you know come back less often.'),
+    supported ? null : l('p', { class: 'iv-note' }, 'Shapes are worked out for guitar, ukulele, bass and banjo tunings. Switch instrument or tuning in the key panel to practise them.'),
     l('div', { class: 'iv-row iv-ln-help' }, l('span', { class: 'iv-label' }, 'Shapes'),
-      Ne({ k: 'at-pr-sys', label: 'Shape system', size: 'is-small', value: sys, options: [{ value: 'caged', label: 'CAGED' }, { value: 'nps', label: '3 per string' }], onChange: (v) => { d.sys = v; Store.save(); atHome(api); } }),
+      Ne({ k: 'at-pr-sys', label: 'Shape system', size: 'is-small', value: sys, options: [{ value: 'caged', label: sysLab }, { value: 'nps', label: '3 per string' }], onChange: (v) => { d.sys = v; Store.save(); atHome(api); } }),
       toggle('at-pr-roam', 'Move keys', d.roam, () => { d.roam = !d.roam; Store.save(); atHome(api); }, 'Shapes at level 2 or above turn up in other keys')),
-    l('ul', { class: 'iv-at-shapes' }, AT_ORDER[sys].map((f) => {
+    l('ul', { class: 'iv-at-shapes' }, ordList.map((f) => {
       const it = g[f] || { box: 0 }, lock = !un.includes(f), due = !lock && it.seen && it.due <= now;
       return l('li', { class: `iv-at-shape${lock ? ' is-locked' : ''}` }, l('strong', null, atFamName(sys, f)),
         l('span', { class: 'iv-ln-meter', 'aria-label': `Level ${it.box || 0} of 5` }, [1, 2, 3, 4, 5].map((k) => l('i', { class: (it.box || 0) >= k ? 'is-done' : '' }))),
         l('small', { class: due ? 'is-due' : '' }, lock ? 'Opens with its neighbours' : !it.seen ? 'New' : due ? 'Due now' : `Back in ${atWhen(it.due - now)}`));
     })),
-    l('div', { class: 'iv-row iv-ln-next' }, W({ k: 'at-pr-go', label: 'Start six reps', icon: 'play', kind: 'is-primary', disabled: !supported, href: '#/practice/shapes?level=2&sub=go' }),
+    l('div', { class: 'iv-row iv-ln-next' }, W({ k: 'at-pr-go', label: 'Start six reps', icon: 'play', kind: 'is-primary', disabled: !supported, href: `#/practice/shapes?level=2&sub=go${courseTail}` }),
       W({ k: 'at-pr-look', label: 'Look first on the Neck', icon: 'fretboard', kind: 'is-quiet', href: '#/fretboard/shapes?from=practice' })),
     l('p', { class: 'iv-note' }, 'New shapes open two at a time, next to ones you know, so you learn the doorway along with the shape. If a session feels harder than drilling one shape twenty times, that’s the mix doing its job: it feels worse today and sticks better next week.'));
   return true;
@@ -1877,16 +1928,17 @@ function atHome(api) {
 // Test me (Neck, Boxes): six reps on one box, interleaved with its two neighbours, the doorways in and out. Interleaved
 // beats blocked for retention (Rohrer & Taylor 2007; Kang 2016), and the neighbours are the ones a hand mixes it up with.
 const atTestHref = (sys, fam) => `#/practice/shapes?level=2&sub=go&sys=${sys}&fam=${encodeURIComponent(fam)}&from=fretboard`;
-function atFocus(sys, f) {
-  const o = AT_ORDER[sys], i = o.indexOf(f);
+function atFocus(sys, f, tun) {
+  const o = atOrderOf(sys, tun), i = o.indexOf(f);
   if (i < 0) return null;
   const L = o[(i + o.length - 1) % o.length], R = o[(i + 1) % o.length];
   return [f, L, f, R, f, L === R ? L : R];
 }
 function atBuild(api, focus) {
+  const m0 = model(api, {});
   const d = atData(), now = Date.now();
   const sys = focus && AT_ORDER[focus.sys] ? focus.sys : d.sys === 'nps' ? 'nps' : 'caged', g = d[sys];
-  const fx = focus && atFocus(sys, focus.fam);
+  const fx = focus && atFocus(sys, focus.fam, m0.tun);
   if (fx) {
     const reps = fx.map((f, k) => {
       const box = (g[f] || {}).box || 0, kinds = box === 0 ? ['build'] : box === 1 ? ['build', 'door'] : box === 2 ? ['build', 'hands', 'door'] : ['build', 'hands', 'door', 'hands'];
@@ -1894,7 +1946,7 @@ function atBuild(api, focus) {
     });
     return { sys, reps, i: 0, log: [], cur: null, focus: focus.fam };
   }
-  const pool = atUnlocked(sys).map((f) => ({ f, it: g[f] || { box: 0, due: 0 } }))
+  const pool = atUnlocked(sys, m0.tun).map((f) => ({ f, it: g[f] || { box: 0, due: 0 } }))
     .sort((a, b) => ((a.it.seen && a.it.due > now) - (b.it.seen && b.it.due > now)) || (a.it.box || 0) - (b.it.box || 0));
   const reps = [];
   for (let k = 0; reps.length < 6 && k < 60; k++) {
@@ -2051,31 +2103,31 @@ function atSummary(api) {
   if (document.getElementById('iv-lens-legible-ui')) return;
   const s = document.createElement('style');
   s.id = 'iv-lens-legible-ui';
-  s.textContent = `
-.iv .iv-ln > .iv-tool-head:not(#x):not(#y){order:0}
-.iv .iv-ln > .iv-ln-lenses:not(#x):not(#y){order:1}
-.iv .iv-ln > .iv-ln-neck:not(#x):not(#y){order:2}
-.iv .iv-ln > .iv-ln-card:not(#x):not(#y){order:3}
-.iv .iv-ln > .iv-ln-ladder:not(#x):not(#y){order:4}
-@media (orientation: landscape) and (max-height: 520px){
-  .iv .iv-ln > .iv-ln-neck:not(#x):not(#y){order:1}
-  .iv .iv-ln > .iv-ln-lenses:not(#x):not(#y){order:2}
+  s.textContent = `@layer theme.chrome {
+.iv .iv-ln > .iv-tool-head{order:0}
+.iv .iv-ln > .iv-ln-lenses{order:1}
+.iv .iv-ln > .iv-ln-neck{order:2}
+.iv .iv-ln > .iv-ln-card{order:3}
+.iv .iv-ln > .iv-ln-ladder{order:4}
+@media (orientation: landscape) and (max-height: 520px) {
+  .iv .iv-ln > .iv-ln-neck{order:1}
+  .iv .iv-ln > .iv-ln-lenses{order:2}
 }
-@media (max-width: 899px){
-  .iv .iv-ln > .iv-tool-head .iv-tool-lead:not(#x){display:none}
-  .iv .iv-ln-lenses:not(#x){display:flex;flex-wrap:nowrap;gap:0 16px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 28px 4px 0;
+@media (max-width: 899px) {
+  .iv .iv-ln > .iv-tool-head .iv-tool-lead{display:none}
+  .iv .iv-ln-lenses{display:flex;flex-wrap:nowrap;gap:0 16px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 28px 4px 0;
     -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
   .iv .iv-ln-lenses::-webkit-scrollbar{display:none}
-  .iv .iv-ln-group:not(#x){flex:none;display:flex;flex-direction:column;gap:5px;min-width:0}
-  .iv .iv-ln-group > .iv-label:not(#x){margin:0}
-  .iv .iv-ln-group .iv-ln-chips:not(#x){display:flex;flex-wrap:nowrap;gap:6px}
-  .iv .iv-ln-group .iv-ln-chip:not(#x){white-space:nowrap}
+  .iv .iv-ln-group{flex:none;display:flex;flex-direction:column;gap:5px;min-width:0}
+  .iv .iv-ln-group > .iv-label{margin:0}
+  .iv .iv-ln-group .iv-ln-chips{display:flex;flex-wrap:nowrap;gap:6px}
+  .iv .iv-ln-group .iv-ln-chip{white-space:nowrap}
 }
-.iv .iv-ln-neck:not(#x){position:relative}
-.iv .iv-ln-edge{position:absolute;z-index:5;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 4px;margin:0;border:0;background:none;cursor:pointer;color:var(--c-ink);font:650 12.5px/1 var(--iv-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+.iv .iv-ln-neck{position:relative}
+.iv .iv-ln-edge{position:absolute;z-index: var(--z-sticky);transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 4px;margin:0;border:0;background:none;cursor:pointer;color:var(--c-ink);font:650 12.5px/1 var(--iv-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
 .iv .iv-ln-edge > span{display:inline-flex;align-items:center;padding:6px 9px;border-radius:999px;background:var(--c-raised);box-shadow:var(--cp-edge, inset 0 0 0 1px var(--c-line)), var(--cp-laid, 0 1px 0 rgba(0,0,0,.07));transition:transform var(--cp-dur-out, .18s) ease, box-shadow var(--cp-dur-out, .18s) ease}
 .iv .iv-ln-edge:active > span{transform:translate(.3px,.4px);box-shadow:var(--cp-edge, inset 0 0 0 1px var(--c-line)), var(--cp-press, none);transition-duration:var(--cp-dur-in, 70ms)}
-@media (prefers-reduced-motion: reduce){.iv .iv-ln-edge > span{transition:none}}
+@media (prefers-reduced-motion: reduce) {.iv .iv-ln-edge > span{transition:none}}
 .iv .iv-ln-edge:focus-visible{outline:none}
 .iv .iv-ln-edge:focus-visible > span{outline:2px solid var(--c-ink);outline-offset:2px}
 .iv .iv-ln-edge[hidden]{display:none}

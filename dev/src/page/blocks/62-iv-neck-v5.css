@@ -1,37 +1,39 @@
+@layer theme.chrome {
 /* neck first v1 (30 Nov 2026; canon dev/design/NECK.md). On the Fretboard the neck is the page: it starts straight
    under the tabs, and nothing but its own position bar stands between a player and six strings.
    - a phone's header is the key and three tools; the place's name is already lit in the tray below, so the
      title is kept for screen readers only (it also took a third row whenever the phone's text was set large)
    - a tool's page starts 6 px under the tabs */
-@media (max-width: 599px) {
-  .iv[data-place=fretboard] .iv-bar .iv-title:not(#nf):not(#ng):not(#nh) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .iv .iv-place-fretboard .iv-page.iv-tools:not(#nf) { padding-top: 6px; }
-  .iv .iv-place-fretboard > .iv-fb-bar:not(#nf):not(#ng):not(#nh) { padding-top: 2px; }
+@media (max-width: 640px) {
+  .iv[data-place=fretboard] .iv-bar .iv-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .iv .iv-place-fretboard .iv-page.iv-tools { padding-top: 6px; }
+  .iv .iv-place-fretboard > .iv-fb-bar { padding-top: 2px; }
 }
 
 /* ---- the neck views the shell draws itself (Same note elsewhere, Chords, Compare, How it's built).
    Their toolbar and the chord strip are items of the view's own grid (16-module.js moves them in), so one rule per
    screen shape says where they go. Wide: toolbar, strip, question, neck. A phone held upright: strip, neck, toolbar,
    question: the neck is the first thing under the tabs, as on the Neck itself. */
-.iv-udf .udf-main:not(#x):not(#nf) { grid-template-areas: "bar" "strip" "q" "stage" "body"; }
-.iv-udf .udf-main > .iv-fb-bar:not(#x):not(#nf):not(#ng) { grid-area: bar; order: 0; border: 0; padding: 4px var(--iv-pad, 14px) 0; min-width: 0; }
-.iv-udf .udf-main > .iv-fb-strip:not(#x):not(#nf) { grid-area: strip; padding: 6px var(--iv-pad, 14px) 4px; min-width: 0; }
-.iv-udf .udf-main > [hidden]:not(#x):not(#nf) { display: none !important; }
+.iv-udf .udf-main { grid-template-areas: "bar" "strip" "xray" "q" "stage" "body"; }
+.iv-udf .udf-main > .iv-fb-bar { grid-area: bar; order: 0; border: 0; padding: 4px var(--iv-pad, 14px) 0; min-width: 0; }
+.iv-udf .udf-main > .iv-fb-strip { grid-area: strip; padding: 6px var(--iv-pad, 14px) 4px; min-width: 0; }
+.iv-udf .udf-main > .iv-fbx-slot { grid-area: xray; padding: 2px var(--iv-pad, 14px) 4px; min-width: 0; }
+.iv-udf .udf-main > [hidden] { display: none; }
 .iv-fb-chords { display: grid; grid-template-columns: repeat(auto-fit, minmax(38px, 1fr)); gap: 4px; }
-.iv .iv-fb-chords > .udf-chip:not(#nf) { min-width: 0; min-height: 46px; padding: 3px 2px; display: grid; justify-items: center; align-content: center; gap: 1px; }
+.iv .iv-fb-chords > .udf-chip { min-width: 0; min-height: 46px; padding: 3px 2px; display: grid; justify-items: center; align-content: center; gap: 1px; }
 /* the panel's own chord chips are the same choice a second time: the strip over the neck is the one you see */
-.iv .iv-place-fretboard .udf-field:has(> .udf-chordchips) > .udf-field-label:not(#nf), .iv .iv-place-fretboard .udf-chordchips:not(#nf) { display: none; }
-@media (min-width: 768px) {
-  .iv-udf .udf-main > .iv-fb-bar:not(#x):not(#nf):not(#ng), .iv-udf .udf-main > .iv-fb-strip:not(#x):not(#nf) { padding-left: 28px; padding-right: 28px; }
+.iv .iv-place-fretboard .udf-field:has(> .udf-chordchips) > .udf-field-label, .iv .iv-place-fretboard .udf-chordchips { display: none; }
+@media (min-width: 900px) {
+  .iv-udf .udf-main > .iv-fb-bar, .iv-udf .udf-main > .iv-fb-strip, .iv-udf .udf-main > .iv-fbx-slot { padding-left: 28px; padding-right: 28px; }
   .iv-fb-chords { max-width: 620px; }
 }
-@media (max-width: 599px) and (orientation: portrait) {
-  .iv-udf .udf-main:not(#x):not(#nf) { grid-template-areas: "strip" "stage" "bar" "q" "body"; }
-  .iv-udf .udf-main > .iv-fb-bar:not(#x):not(#nf):not(#ng) { padding-top: 6px; }
-  .iv-udf .udf-q:not(#x):not(#nf) { padding: 12px 14px 2px; }
+@media (max-width: 640px) {
+  .iv-udf .udf-main { grid-template-areas: "strip" "stage" "xray" "bar" "q" "body"; }
+  .iv-udf .udf-main > .iv-fb-bar { padding-top: 6px; }
+  .iv-udf .udf-q { padding: 12px 14px 2px; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  .iv-udf .udf-main:not(#x):not(#nf) { grid-template-areas: "bar bar" "strip strip" "q foot" "stage stage" "body body"; }
+  .iv-udf .udf-main { grid-template-areas: "bar bar" "strip strip" "xray xray" "q foot" "stage stage" "body body"; }
 }
 
 /* ---- the lens views under the Neck and Chords tabs: their page order (neck, toolbar, question, card, position) moved to
@@ -39,37 +41,124 @@
    every place loads was at its byte ceiling */
 
 /* ---- Intervals on a phone: the thirteen distances in two rows, the neck, Hear, then direction and scope */
-@media (max-width: 599px) and (orientation: portrait) {
-  .iv-place-fretboard .iv-tool[data-tool=intervals]:not(#nf) { gap: 8px; }
-  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-ig-pick:not(#nf):not(#ng) { order: 1; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-  .iv .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-ig-pick > .iv-ig-chip:not(#nf):not(#ng) { min-width: 0; min-height: 44px; padding: 3px 1px; }
-  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-tool-neck:not(#nf):not(#ng) { order: 2; }
-  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-tool-actions:not(#nf):not(#ng) { order: 3; }
+@media (max-width: 640px) {
+  .iv-place-fretboard .iv-tool[data-tool=intervals] { gap: 8px; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-ig-pick { order: 1; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .iv .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-ig-pick > .iv-ig-chip { min-width: 0; min-height: 44px; padding: 3px 1px; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-tool-neck { order: 2; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-tool-actions { order: 3; }
   /* app audit v2: what the fret tags count, read right after Hear it (it follows the actions in the document) */
   .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-ig-tagnote { order: 3; margin: 0 2px; }
-  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-tool-controls:not(#nf):not(#ng) { order: 4; }
-  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-th:not(#nf):not(#ng) { order: 5; }
-  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-tool-cols:not(#nf):not(#ng) { order: 6; }
-  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-handoff:not(#nf):not(#ng) { order: 7; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-tool-controls { order: 4; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-th { order: 5; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-tool-cols { order: 6; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-handoff { order: 7; }
 }
 
 /* ---- neck first v2 (30 Nov 2026) */
 /* a view with a stepper (How it's built): on an upright phone the stepper leads its panel, so it sits right under
    the neck's toolbar and question and you step with the neck in view; the words, then the credit, follow */
-@media (max-width: 599px) and (orientation: portrait) {
-  .iv-udf .udf-panel-inner:has(.udf-transport):not(#nf):not(#ng) { display: flex; flex-direction: column; gap: 10px; }
-  .iv-udf .udf-panel-inner:has(.udf-transport) > .udf-credit:not(#nf) { order: 3; margin: 0; }
-  .iv-udf .udf-col:has(> .udf-transport):not(#nf):not(#ng) { display: flex; flex-direction: column; gap: 10px; }
-  .iv-udf .udf-col > .udf-transport:not(#nf) { order: -1; margin: 0; }
+@media (max-width: 640px) {
+  .iv-udf .udf-panel-inner:has(.udf-transport) { display: flex; flex-direction: column; gap: 10px; }
+  .iv-udf .udf-panel-inner:has(.udf-transport) > .udf-credit { order: 3; margin: 0; }
+  .iv-udf .udf-col:has(> .udf-transport) { display: flex; flex-direction: column; gap: 10px; }
+  .iv-udf .udf-col > .udf-transport { order: -1; margin: 0; }
 }
 /* the ruler's label goes under the ruler when the two do not fit on one row (two positions named, or the phone's
    text set large); it was pushed off the edge */
-.iv .fw-neckmap:not(#nf) { flex-wrap: wrap; height: auto; min-height: 26px; row-gap: 2px; }
-.iv .fw-neckmap > .fw-neckmap-ruler:not(#nf) { flex: 1 1 150px; }
-.iv .fw-neckmap > .fw-neckmap-label:not(#nf) { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.iv .fw-neckmap { flex-wrap: wrap; height: auto; min-height: 26px; row-gap: 2px; }
+.iv .fw-neckmap > .fw-neckmap-ruler { flex: 1 1 150px; }
+.iv .fw-neckmap > .fw-neckmap-label { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* neck first v5: Voice leading's two pickers, each a labelled row (From, To) */
 .iv-fb-chords.is-labelled { grid-template-columns: 34px repeat(7, minmax(34px, 1fr)); align-items: center; }
 .iv-fb-chords.is-labelled + .iv-fb-chords.is-labelled { margin-top: 4px; }
 .iv-fb-chords-l { font: 650 11.5px/1 var(--iv-sans, system-ui, sans-serif); letter-spacing: .02em; color: var(--c-ink-2, var(--iv-ink-2)); }
-.iv .iv-fb-chords.is-labelled > .udf-chip:not(#nf) { min-height: 42px; }
+.iv .iv-fb-chords.is-labelled > .udf-chip { min-height: 42px; }
+
+
+/* ---- Slice FB1 (10 Dec 2026): Tactile strings, B-string warp hairline, Blank (Recall), Zen & Portrait Vertical Neck ---- */
+svg.udf-neck .fb-str-wound, .udf-neck svg .fb-str-wound { stroke-linecap: round; opacity: 0.92; }
+svg.udf-neck .udf-warp-seam, svg.udf-neck .fb-warp-seam { stroke: var(--iv-b); stroke-width: 1px; opacity: 0.35; pointer-events: none; }
+html[data-fb-warp="0"] svg.udf-neck .udf-warp-seam, html[data-fb-warp="0"] svg.udf-neck .fb-warp-seam { display: none; }
+/* Blank (Recall): reveal tapped dot briefly */
+svg.udf-neck .udf-n.fb-recall-peek text, .udf-board .udf-n.fb-recall-peek text { opacity: 1; visibility: visible; }
+/* Player's-eye string order is handled geometrically in 16-module.js lane(s) so WebGL light & cast shadows stay physically upright */
+/* Portrait Vertical Neck (<=430px portrait) */
+@media (max-width: 640px) {
+  html[data-fb-orient="vertical"] .iv-place-fretboard .udf-scroller { max-height: 70vh; overflow-y: auto; overflow-x: hidden; }
+  html[data-fb-orient="vertical"] .iv-place-fretboard svg.udf-neck { transform: rotate(90deg); transform-origin: center; }
+  html[data-fb-orient="vertical"] .iv-place-fretboard svg.udf-neck text { transform-box: fill-box; transform-origin: center; transform: rotate(-90deg); }
+}
+/* Stand Focus (Zen): collapse non-essential chrome on Fretboard */
+html[data-fb-zen="1"] .iv[data-place=fretboard] .iv-bar,
+html[data-fb-zen="1"] .iv[data-place=fretboard] .iv-rail,
+html[data-fb-zen="1"] .iv[data-place=fretboard] .iv-fb-nav,
+html[data-fb-zen="1"] .iv[data-place=fretboard] .udf-q,
+html[data-fb-zen="1"] .iv[data-place=fretboard] .udf-panel-body,
+html[data-fb-zen="1"] .iv[data-place=fretboard] .iv-ln-card,
+html[data-fb-zen="1"] .iv[data-place=fretboard] .iv-handoff,
+html[data-fb-zen="1"] .iv[data-place=fretboard] .iv-th { display: none; }
+.iv-fb-zen-exit { display: none; position: fixed; top: 10px; right: 12px; z-index: var(--z-popover); min-height: 40px; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--iv-line); background: var(--iv-surface); color: var(--iv-ink); font: 600 var(--iv-t-s)/1 var(--iv-sans); cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14); }
+html[data-fb-zen="1"] .iv[data-place=fretboard] ~ .iv-fb-zen-exit,
+html[data-fb-zen="1"] .iv[data-place=fretboard] .iv-fb-zen-exit { display: inline-flex; }
+/* === FB2: Dual-Theme Wash Tokens, Rectangle & Stack, 3NPS 3-Chunk Outlines, Compare Mode === */
+:root {
+  --fb-wash-primary: rgba(200, 64, 42, 0.06);
+  --fb-wash-secondary: rgba(46, 91, 170, 0.08);
+  --fb-wash-whisper: rgba(30, 39, 55, 0.04);
+}
+.iv[data-theme="dark"] {
+  --fb-wash-primary: rgba(232, 110, 88, 0.12);
+  --fb-wash-secondary: rgba(114, 162, 240, 0.16);
+  --fb-wash-whisper: rgba(242, 241, 236, 0.08);
+}
+.iv-fb-nav .iv-itabs button { min-height: 44px; }
+.fb-rs-rect { fill: var(--fb-wash-primary); stroke: var(--iv-accent); stroke-width: 1.5; stroke-opacity: 0.55; }
+.fb-rs-stack { fill: var(--fb-wash-secondary); stroke: var(--iv-b); stroke-width: 1.5; stroke-opacity: 0.55; }
+.fb-colour-note { fill: none; stroke: var(--iv-b); stroke-width: 2.2; stroke-dasharray: 4 2; }
+.fb-warp-sheared { transition: transform 180ms cubic-bezier(.2, .8, .2, 1); }
+.fb-chunk-cap { fill: var(--fb-wash-whisper); stroke: var(--iv-ink-3); stroke-width: 1.25; }
+.fb-chunk-cap.is-x { stroke: var(--iv-accent); fill: var(--fb-wash-primary); }
+.fb-chunk-cap.is-y { stroke: var(--iv-b); fill: var(--fb-wash-secondary); }
+.fb-chunk-cap.is-z { stroke: var(--iv-ink-2); fill: var(--fb-wash-whisper); }
+.fb-chunk-tag, .fb-shift-tag { font-family: var(--fw-mono, "Jost", system-ui, sans-serif); font-size: var(--iv-t-xs, 0.6875rem); font-weight: 600; fill: var(--iv-ink-2); }
+.fb-shift-tag.is-tritone { fill: var(--iv-accent); }
+.fb-shift-tag.is-bwarp { fill: var(--iv-b); }
+.iv-fb-compare-btn.is-on, .iv-fb-calliper-btn.is-on { background: var(--iv-ink); color: var(--iv-paper); }
+@media (max-width: 640px) { .iv-fb-compare-btn, .iv-fb-calliper-btn { padding-inline: 8px; } }
+/* === FB3 + Ukulele U1: Ghost Scale, Campanella View, Octaves, Triads-in-Box, Unison Twins === */
+.fb-camp-arc { fill: none; stroke: var(--iv-b); stroke-width: 1.75; stroke-opacity: 0.72; stroke-linecap: round; }
+.fb-camp-arc.is-open-bell { stroke: var(--iv-accent); stroke-opacity: 0.82; stroke-dasharray: 4 2.5; }
+.fb-camp-ring { stroke: var(--iv-b); stroke-width: 2.2; stroke-opacity: 0.22; stroke-linecap: round; }
+.fb-octave-arc { fill: none; stroke: var(--iv-ink-2); stroke-width: 1.4; stroke-dasharray: 3.5 3; stroke-opacity: 0.65; }
+.fb-triad-tie { fill: none; stroke: var(--iv-accent); stroke-width: 3.6; stroke-opacity: 0.24; stroke-linecap: round; stroke-linejoin: round; }
+.fb-triad-tie.is-inv-1st { stroke: var(--iv-b); }
+.fb-triad-tie.is-inv-2nd { stroke: var(--iv-ink-2); }
+.udf-board .udf-n.fb-ghost-under-triad,
+html[data-fb-ghost="1"] .udf-board .udf-n.is-mini,
+html[data-fb-ghost="1"] .udf-board .udf-n.k-ghost { opacity: 0.72; }
+html[data-fb-ghost="1"] .udf-board .udf-n.is-mini .udf-n-shape,
+html[data-fb-ghost="1"] .udf-board .udf-n.k-ghost .udf-n-shape,
+.udf-board .udf-n.fb-ghost-under-triad .udf-n-shape { fill: var(--udf-board, var(--c-paper)); stroke: var(--iv-ink-2); stroke-width: 1.35px; stroke-dasharray: 2.6 2.4; }
+html[data-fb-ghost="1"] .udf-board .udf-n.is-mini .udf-n-label,
+html[data-fb-ghost="1"] .udf-board .udf-n.k-ghost .udf-n-label,
+.udf-board .udf-n.fb-ghost-under-triad .udf-n-label { fill: var(--udf-ink2, var(--c-ink-2)); }
+.iv[data-theme="dark"] .udf-board .udf-n.fb-ghost-under-triad .udf-n-shape,
+.iv[data-theme="dark"] html[data-fb-ghost="1"] .udf-board .udf-n.is-mini .udf-n-shape,
+.iv[data-theme="dark"] html[data-fb-ghost="1"] .udf-board .udf-n.k-ghost .udf-n-shape { fill: var(--c-surface, var(--iv-surface)); stroke: var(--c-ink-3, var(--iv-ink-3)); }
+.iv[data-theme="dark"] .udf-board .udf-n.fb-ghost-under-triad .udf-n-label { fill: var(--c-ink-2, var(--iv-ink-2)); }
+.udf-board .udf-n.fb-custom-off { opacity: 0.16; }
+.udf-board .udf-n.fb-unison-twin .udf-n-shape { stroke: var(--iv-b); stroke-width: 2.4px; }
+/* === FB4: Live Listen Position-Aware Disambiguator, Chromagram Chords & Bend-Lock Ring === */
+.udf-board .udf-n.fb-live-primary { opacity: 1; }
+.udf-board .udf-n.fb-live-primary .udf-n-shape { stroke: var(--fw-live, var(--iv-accent)); stroke-width: 2.6px; }
+.udf-board .udf-n.fb-live-twin { opacity: 0.35; }
+.udf-board .udf-n.fb-live-twin .udf-n-shape { stroke: var(--iv-b); stroke-width: 2px; stroke-dasharray: 3 2; }
+.udf-board .udf-n.fb-live-chord-tone .udf-n-shape { stroke: var(--iv-b); stroke-width: 2.4px; }
+.udf-board .udf-n.fb-live-chord-root .udf-n-shape { stroke: var(--iv-accent); stroke-width: 2.8px; }
+svg.udf-neck .fb-bend-lock { fill: none; stroke: var(--iv-b); stroke-width: 1.6px; stroke-dasharray: 3.5 2.5; pointer-events: none; }
+svg.udf-neck .fb-bend-lock.is-locked { stroke: var(--iv-accent); stroke-width: 2.2px; stroke-dasharray: none; }
+.iv-dock-listen-btn.is-on { background: var(--iv-ink); color: var(--iv-paper); }
+.iv-dock-listen-readout { font-family: var(--fw-mono, var(--iv-sans)); font-size: var(--iv-t-s, 0.8125rem); color: var(--iv-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 24ch; }
+}

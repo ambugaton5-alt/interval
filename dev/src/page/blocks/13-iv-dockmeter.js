@@ -24,9 +24,8 @@
 .iv[data-theme=dark] .ivb-s:not(.is-past):not(.is-now) { background: var(--iv-raised); }
 .ivd-bpm { font-family: var(--fw-num, var(--fw-mono, ui-monospace, monospace)); font-size: 10px; line-height: 1; letter-spacing: .02em; color: var(--iv-ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ivd-bpm b { font-weight: 600; color: var(--iv-ink-2); }
-.iv-dock .iv-dock-tempo { display: none !important; }
 `;
-  const add = () => { if (document.getElementById('ivd-style')) return; const s = document.createElement('style'); s.id = 'ivd-style'; s.textContent = CSS; document.head.appendChild(s); };
+  const add = () => { if (document.getElementById('ivd-style')) return; const s = document.createElement('style'); s.id = 'ivd-style'; s.textContent = '@layer components {' + CSS + '}'; document.head.appendChild(s); };
   if (document.head) add(); else document.addEventListener('DOMContentLoaded', add);
 
   /** How a bar of n beats is counted. d = 8 meters count in eighths, grouped in twos and threes. */
@@ -43,7 +42,7 @@
   /** The meter the context is set to, for a bar of n beats (when they agree). */
   function ctxGroups(n) {
     let m = null;
-    try { m = (JSON.parse(localStorage.getItem('interval.context.v1') || '{}') || {}).meter; } catch (e) {}
+    try { m = (JSON.parse(IntervalStore.get('interval.context.v1') || '{}') || {}).meter; } catch (e) {}
     return groups(n, m && m.n === n ? m.d : 4);
   }
   /** A segmented bar; returns { el, set(beat) }. Shared by the dock and the Practice screens. */

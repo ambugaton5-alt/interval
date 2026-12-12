@@ -1,0 +1,162 @@
+"""Build and verify Interval's private Android preview with JDK 17 and Android SDK tools."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import subprocess
+import tempfile
+import zipfile
+from xml.etree import ElementTree
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+EXE = ".exe" if os.name == "nt" else ""
+
+
+def run(*args):
+    subprocess.run(args, cwd=ROOT, check=True)
+
+
+def files():
+    # Use the same runtime allowlist as the web build. Release metadata describes
+    # a different, published snapshot. Android loads directly from its signed APK.
+    worker = (ROOT / "sw.js").read_text(encoding="utf8")
+    paths = json.loads(re.search(r"SHELL_URLS=(\[.*?\])", worker)[1])
+    assets = {"assets/export.js": HERE / "export.js"}
+    for rel in paths:
+        if rel == "./release.json":
+            continue
+        if not re.fullmatch(r"\./(?:(?:paper/(?:folio/)?|fonts/|rig/|rooms/))?[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.(?:html|js|css|json|svg|webmanifest|txt|woff2?|webp|png|wav|wasm)", rel):
+            raise ValueError(rel)
+        assets["assets/www/" + rel[2:]] = ROOT / rel
+    for directory in ("inst", "kits"):
+        for p in (ROOT / directory).iterdir():
+            if re.fullmatch(r"[a-zA-Z0-9_-]+\.(?:json|mp3)|CREDITS-guitars\.txt", p.name):
+                assets[f"assets/www/{directory}/{p.name}"] = p
+    for path in assets.values():
+        if not path.resolve().is_relative_to(ROOT) or not path.stat().st_size:
+            raise ValueError(path)
+    return assets
+
+
+def sound_packs(assets, out, version):
+    hashes = []
+    for label, pattern in [
+        ("Guitar-Bass", r"(?:acoustic|nylon|electric|bass)-hd"),
+        ("Keys-Partner", r"(?:ep|piano|upright|pick)-hd|gsd?-|lead[.-]"),
+    ]:
+        target = out / f"Interval-{label}-{version}.zip"
+        included = [rel for rel in assets if rel.startswith("assets/www/inst/") and
+                    re.match(pattern, Path(rel).name)]
+        with zipfile.ZipFile(target, "w") as pack:
+            for rel in sorted(included):
+                pack.writestr(zipfile.ZipInfo(rel[7:]), assets[rel].read_bytes())
+        with zipfile.ZipFile(target) as pack:
+            for rel in included:
+                if pack.read(rel[7:]) != assets.pop(rel).read_bytes():
+                    raise ValueError(rel)
+        if not included or target.stat().st_size > 100 * 1024**2:
+            raise ValueError(target)
+        with target.open("rb") as f:
+            hashes.append(hashlib.file_digest(f, "sha256").hexdigest())
+        print(target.name, len(included), target.stat().st_size, hashes[-1])
+    return hashes
+
+
+def main():
+    cli = argparse.ArgumentParser()
+    cli.add_argument("--jdk", type=Path, required=True)
+    cli.add_argument("--tools", type=Path, required=True)
+    cli.add_argument("--platform", type=Path, required=True)
+    cli.add_argument("--keys", type=Path, required=True)
+    cli.add_argument("--init-key", action="store_true")
+    cli.add_argument("--full", action="store_true")
+    args = cli.parse_args()
+    tools = args.tools.resolve()
+    java = args.jdk.resolve() / "bin"
+    platform = args.platform.resolve() / "android.jar"
+    keys = args.keys.resolve()
+    if keys.is_relative_to(ROOT):
+        raise ValueError("Keep signing material outside the project")
+    key = keys / "interval-preview.p12"
+    password = keys / "interval-preview.pass"
+    if args.init_key:
+        keys.mkdir(mode=0o700, parents=True, exist_ok=False)
+        with password.open("x", encoding="ascii") as f:
+            f.write(secrets.token_hex(32) + "\n")
+        password.chmod(0o600)
+        run(java / ("keytool" + EXE), "-genkeypair", "-storetype", "PKCS12",
+            "-storepass:file", password, "-keystore", key, "-alias", "interval",
+            "-keyalg", "RSA", "-keysize", "3072", "-validity", "10000",
+            "-dname", "CN=Interval Local Preview")
+        return
+    if not key.exists() or not password.exists():
+        raise FileNotFoundError("Missing signing key. Use --init-key only for a new app.")
+    run("node", "dev/tools/build_node.mjs", "check")
+    assets = files()
+    manifest = HERE / "AndroidManifest.xml"
+    version = ElementTree.parse(manifest).getroot().attrib["{http://schemas.android.com/apk/res/android}versionCode"]
+    out = HERE / "out"
+    out.mkdir(exist_ok=True)
+    variant = "Full" if args.full else "Preview"
+    name = f"Interval-Android-{variant}-{version}.apk"
+    hashes = [] if args.full else sound_packs(assets, out, version)
+    aapt = tools / ("aapt2" + EXE)
+    align = tools / ("zipalign" + EXE)
+    jar = (java / ("java" + EXE), "-jar")
+    signer = (*jar, tools / "lib/apksigner.jar")
+    with tempfile.TemporaryDirectory(prefix="interval-apk-") as tmp:
+        work = Path(tmp)
+        classes, dex = work / "classes", work / "dex"
+        classes.mkdir()
+        dex.mkdir()
+        generated = work / "PackHashes.java"
+        generated.write_text("package app.interval.mobile.preview; final class PackHashes { "
+                             "static final String[] VALUES = {" + ", ".join(map(json.dumps, hashes)) + "}; }")
+        unsigned, aligned, signed = work / "unsigned.apk", work / "aligned.apk", work / name
+        run(aapt, "compile", "--dir", HERE / "res", "-o", work / "resources.zip")
+        run(aapt, "link", "-I", platform, "--manifest", manifest, "-o", unsigned, work / "resources.zip")
+        run(java / ("javac" + EXE), "-encoding", "UTF-8", "-source", "8", "-target", "8",
+            "-bootclasspath", str(platform) + os.pathsep + str(tools / "core-lambda-stubs.jar"),
+            "-d", classes, generated, *sorted((HERE / "src").glob("*.java")))
+        run(jar[0], "-cp", tools / "lib/d8.jar", "com.android.tools.r8.D8",
+            "--lib", platform, "--min-api", "26",
+            "--output", dex, *sorted(classes.rglob("*.class")))
+        assets["classes.dex"] = dex / "classes.dex"
+        with zipfile.ZipFile(unsigned, "a") as apk:
+            for rel, path in sorted(assets.items()):
+                info = zipfile.ZipInfo(rel)
+                if path.suffix not in (".mp3", ".wav", ".png", ".webp", ".woff", ".woff2"):
+                    info.compress_type = zipfile.ZIP_DEFLATED
+                apk.writestr(info, path.read_bytes())
+        run(align, "-f", "4", unsigned, aligned)
+        run(*signer, "sign", "--ks", key, "--ks-key-alias", "interval",
+            "--ks-pass", "file:" + str(password), "--v4-signing-enabled", "false",
+            "--out", signed, aligned)
+        run(*signer, "verify", "--verbose", "--print-certs", signed)
+        run(align, "-c", "4", signed)
+        run(aapt, "dump", "badging", signed)
+        with zipfile.ZipFile(signed) as apk:
+            entries = apk.namelist()
+            if len(entries) != len(set(entries)) or {s for s in entries if s.startswith("assets/")} != set(assets) - {"classes.dex"}:
+                raise ValueError("Unexpected APK entries")
+            for rel, path in assets.items():
+                if apk.read(rel) != path.read_bytes():
+                    raise ValueError(f"Incorrect contents: {rel}")
+        print("Verified", len(assets) - 1, "assets and classes.dex")
+        with signed.open("rb") as f:
+            print("SHA256", hashlib.file_digest(f, "sha256").hexdigest(), signed.stat().st_size)
+        # Copy into the destination directory so the APK inherits its permissions.
+        with tempfile.NamedTemporaryFile(dir=out, delete=False) as target:
+            with signed.open("rb") as source:
+                shutil.copyfileobj(source, target)
+        Path(target.name).replace(out / name)
+        print(out / name)
+
+
+if __name__ == "__main__":
+    main()

@@ -237,7 +237,7 @@
           h('span', { class: 'ivst-energylabel' }, ENERGY[sec.energy]))),
       beatRow(jam, song),
       sitsOut(jam, song, sec, i),
-      h('p', { class: 'ivst-tochords' }, h('button', { type: 'button', class: 'ivst-link', 'data-k': 'ivst-tochords', onclick: () => jam.openTray && jam.openTray('song') }, `${sec.name}’s chords: ${chordLine(song, sec)}`)));
+      h('p', { class: 'ivst-tochords' }, h('button', { type: 'button', class: 'ivst-link', 'data-k': 'ivst-tochords', onclick: () => { const d = jam.songHost && jam.songHost.querySelector('.ivst-chords-fold'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } } }, `${sec.name}’s chords: ${chordLine(song, sec)}`)));
   }
   // the section's chords in one line, as the chart would name them ("D G D G")
   function chordLine(song, sec) {
@@ -337,6 +337,27 @@
     const cell = sec.chords[u.bar], isSplit = cell && cell.length > 1;
     const canRepeat = u.bar >= 1 && u.bar < sec.bars;
     const prog = sec.prog && B().progById ? B().progById(sec.prog) : null;
+    const colourQuals = (minor ? ['m6', 'm9', 'm11', 'mmaj7', 'm7b5', 'dim', 'dim7'] : ['6', '69', '9', 'maj9', '13', '7sus4', '7b9', '7#9', 'aug', 'aug7', 'maj7s11']).filter((q) => Q[q]);
+    const hostMenu = window.IVHost && window.IVHost.menu;
+    const moreColoursCtl = hostMenu ? hostMenu({
+      k: 'ivst-more-colours',
+      title: 'More chord colours',
+      value: colourQuals.includes(base.q) ? base.q : null,
+      show: colourQuals.includes(base.q) ? T.chordName({ ...base, bass: undefined }, song.key) : 'More colours…',
+      options: colourQuals.map((q) => ({ value: q, label: T.chordName({ ...base, q, bass: undefined }, song.key) })),
+      onChange: (q) => { if (q) apply({ ...base, q }); },
+    }) : null;
+    const bassCtl = hostMenu ? hostMenu({
+      k: 'ivst-bass-note',
+      title: 'Bass note',
+      value: base.bass == null ? '' : String(base.bass),
+      show: base.bass == null ? 'Bass: root' : `Bass: ${T.spellDegree(base.bass, song.key)}`,
+      options: [
+        { value: '', label: 'Bass: root' },
+        ...Array.from({ length: 12 }, (_, k) => ({ value: String(k), label: `Bass: ${T.spellDegree(k, song.key)}` })),
+      ],
+      onChange: (v) => { const ch = { ...base }; if (v === '') delete ch.bass; else ch.bass = Number(v); apply(ch); },
+    }) : null;
     return h('div', { class: 'ivst-modswrap' },
       h('p', { class: 'ivst-subh' }, `Change ${T.chordName(base, song.key)}`),
       h('div', { class: 'ivst-mods', role: 'group', 'aria-label': 'Change the selected chord' },
@@ -346,13 +367,8 @@
         qualityBtn('sus2', 'sus2'), qualityBtn('sus4', 'sus4'),
         qualityBtn('add9', minor ? 'madd9' : 'add9'),
         qualityBtn('5', '5'),
-        h('select', { 'aria-label': 'More chord colours', onchange: (e) => { const q = e.target.value; if (q) apply({ ...base, q }); } },
-          h('option', { value: '' }, 'More colours…'),
-          (minor ? ['m6', 'm9', 'm11', 'mmaj7', 'm7b5', 'dim', 'dim7'] : ['6', '69', '9', 'maj9', '13', '7sus4', '7b9', '7#9', 'aug', 'aug7', 'maj7s11'])
-            .filter((q) => Q[q]).map((q) => h('option', { value: q, selected: base.q === q }, T.chordName({ ...base, q, bass: undefined }, song.key)))),
-        h('select', { 'aria-label': 'Bass note', onchange: (e) => { const v = e.target.value; const ch = { ...base }; if (v === '') delete ch.bass; else ch.bass = Number(v); apply(ch); } },
-          h('option', { value: '', selected: base.bass == null }, 'Bass: root'),
-          Array.from({ length: 12 }, (_, k) => h('option', { value: k, selected: base.bass === k }, `Bass: ${T.spellDegree(k, song.key)}`)))),
+        moreColoursCtl,
+        bassCtl),
       h('div', { class: 'ivst-mods' },
         h('button', { type: 'button', class: 'ivst-tog is-plain', 'aria-pressed': isSplit ? 'true' : 'false', onclick: () => commit(jam, (s) => {
           const x = s.sections[i];
@@ -392,10 +408,28 @@
   function partOverride(jam, i, inst, label, parts) {
     const song = songOf(jam), sec = song.sections[i];
     const cur = (sec.parts || {})[inst] || '';
-    return h('label', { class: 'ivst-fieldrow' }, h('span', null, label),
-      h('select', { onchange: (e) => { const v = e.target.value; commit(jam, (s) => { const x = s.sections[i]; const p = { ...(x.parts || {}) }; if (v) p[inst] = v; else delete p[inst]; if (Object.keys(p).length) x.parts = p; else delete x.parts; }); } },
-        h('option', { value: '', selected: !cur }, `Same as the song (${parts[(song.band[inst] || {}).part] || '–'})`),
-        Object.entries(parts).filter(([k]) => k !== 'none').map(([k, v]) => h('option', { value: k, selected: cur === k }, v))));
+    const hostMenu = window.IVHost && window.IVHost.menu;
+    const defLabel = `Same as the song (${parts[(song.band[inst] || {}).part] || '–'})`;
+    const opts = [
+      { value: '', label: defLabel },
+      ...Object.entries(parts).filter(([k]) => k !== 'none').map(([k, v]) => ({ value: k, label: v })),
+    ];
+    return h('div', { class: 'ivst-fieldrow' }, h('span', null, label),
+      hostMenu ? hostMenu({
+        k: `ivst-secpart-${inst}`,
+        title: `${label} part in ${sec.name}`,
+        value: cur,
+        show: cur ? (parts[cur] || cur) : defLabel,
+        options: opts,
+        onChange: (v) => {
+          commit(jam, (s) => {
+            const x = s.sections[i];
+            const p = { ...(x.parts || {}) };
+            if (v) p[inst] = v; else delete p[inst];
+            if (Object.keys(p).length) x.parts = p; else delete x.parts;
+          });
+        },
+      }) : h('span', null, cur ? parts[cur] : defLabel));
   }
   function openSectionMenu(jam, i) {
     const song = songOf(jam), sec = song.sections[i], ST = M().styles;
@@ -495,18 +529,54 @@
     // songs saved before the synth player joined have none: show the style's own until it is changed
     const b = song.band.synth ? song.band : { ...song.band, synth: b0.defaultBand(song.style).synth };
     const setBand = (fn, msg, coalesce) => { commit(jam, (s) => { if (!s.band.synth) s.band.synth = b0.defaultBand(s.style).synth; fn(s.band); }, msg); try { b0.usePlayers(songOf(jam).band); } catch (e) {} };
-    const opt = (inst, k, v, current) => h('option', { value: k, selected: current === k }, voiceLabel(inst, k, v));
-    // synth engine v1: sounds in groups (recorded, organs, synth keys, pads, drum machines...)
-    const soundSel = (inst, voices, current) => h('select', { 'aria-label': `${INST_NAMES[inst]} sound`, onchange: (e) => setBand((x) => { if (inst === 'drums') x.drums.kit = e.target.value; else x[inst].voice = e.target.value; }, `${INST_NAMES[inst]}: ${voices[e.target.value]}`) },
-      b0.VOICE_GROUPS && b0.VOICE_GROUPS[inst]
-        ? b0.VOICE_GROUPS[inst].map(([g, ids]) => [g, ids.filter((k) => voices[k] && (k === current || !(b0.VOICE_HIDDEN && b0.VOICE_HIDDEN.has(k))))]).filter(([, ids]) => ids.length).map(([g, ids]) => h('optgroup', { label: g }, ids.map((k) => opt(inst, k, voices[k], current))))
-        : Object.entries(voices).map(([k, v]) => opt(inst, k, v, current)));
-    const partSel = (inst, parts) => h('select', { 'aria-label': `${INST_NAMES[inst]} part`, onchange: (e) => setBand((x) => (x[inst].part = e.target.value), `${INST_NAMES[inst]}: ${parts[e.target.value]}`) },
-      Object.entries(parts).filter(([k]) => k !== 'none').map(([k, v]) => h('option', { value: k, selected: b[inst].part === k }, v)));
-    const level = (inst) => h('label', { class: 'ivst-vol' }, 'Level', h('input', { type: 'range', min: 0, max: 1.4, step: 0.01, value: b[inst].vol ?? 0.8, onchange: (e) => setBand((x) => (x[inst].vol = Number(e.target.value)), `${INST_NAMES[inst]} level`) }));
+    const hostMenu = window.IVHost && window.IVHost.menu;
+    // synth engine v1 + Rule 7: sounds in groups via canonical Folio menu (zero native <select>)
+    const soundSel = (inst, voices, current) => {
+      const opts = [];
+      if (b0.VOICE_GROUPS && b0.VOICE_GROUPS[inst]) {
+        for (const [g, ids] of b0.VOICE_GROUPS[inst]) {
+          const valid = ids.filter((k) => voices[k] && (k === current || !(b0.VOICE_HIDDEN && b0.VOICE_HIDDEN.has(k))));
+          if (!valid.length) continue;
+          opts.push({ sep: g });
+          for (const k of valid) opts.push({ value: k, label: voiceLabel(inst, k, voices[k]) });
+        }
+      } else {
+        for (const [k, v] of Object.entries(voices)) opts.push({ value: k, label: voiceLabel(inst, k, v) });
+      }
+      return hostMenu ? hostMenu({
+        k: `ivst-sound-${inst}`,
+        title: `${INST_NAMES[inst]} sound`,
+        value: current,
+        show: voiceLabel(inst, current, voices[current] || current),
+        options: opts,
+        onChange: (val) => setBand((x) => { if (inst === 'drums') x.drums.kit = val; else x[inst].voice = val; }, `${INST_NAMES[inst]}: ${voices[val]}`),
+      }) : h('span', null, voices[current] || current);
+    };
+    const partSel = (inst, parts) => {
+      const cur = b[inst].part;
+      const opts = Object.entries(parts).filter(([k]) => k !== 'none').map(([k, v]) => ({ value: k, label: v }));
+      return hostMenu ? hostMenu({
+        k: `ivst-part-${inst}`,
+        title: `${INST_NAMES[inst]} part`,
+        value: cur,
+        show: parts[cur] || cur,
+        options: opts,
+        onChange: (val) => setBand((x) => (x[inst].part = val), `${INST_NAMES[inst]}: ${parts[val]}`),
+      }) : h('span', null, parts[cur] || cur);
+    };
+    const level = (inst) => h('label', { class: 'ivst-vol' }, 'Level', h('input', {
+      type: 'range', min: 0, max: 1.4, step: 0.01, value: b[inst].vol ?? 0.8,
+      oninput: (e) => {
+        const val = Number(e.target.value);
+        const cur = songOf(jam);
+        if (cur && cur.band && cur.band[inst]) cur.band[inst].vol = val;
+        try { b0.setPlayer ? b0.setPlayer(inst, { vol: val }) : b0.usePlayers(cur ? cur.band : b); } catch (err) {}
+      },
+      onchange: (e) => setBand((x) => (x[inst].vol = Number(e.target.value)), `${INST_NAMES[inst]} level`),
+    }));
     const row = (inst, ctl) => h('div', { class: `ivst-inst${b[inst].on ? '' : ' is-off'}` },
       h('span', { class: 'ivst-nm' }, icon(inst), INST_NAMES[inst]),
-      h('input', { type: 'checkbox', class: 'ivst-switch', checked: !!b[inst].on, 'aria-label': `${INST_NAMES[inst]} on`, onchange: (e) => setBand((x) => (x[inst].on = e.target.checked), `${INST_NAMES[inst]} ${e.target.checked ? 'in' : 'out'}`) }),
+      h('button', { type: 'button', role: 'switch', class: 'ivst-tog is-plain', 'aria-checked': b[inst].on ? 'true' : 'false', 'aria-pressed': b[inst].on ? 'true' : 'false', 'aria-label': `${INST_NAMES[inst]} ${b[inst].on ? 'on' : 'off'}`, onclick: () => setBand((x) => (x[inst].on = !x[inst].on), `${INST_NAMES[inst]} ${b[inst].on ? 'out' : 'in'}`) }, b[inst].on ? 'On' : 'Off'),
       h('div', { class: 'ivst-ctl' }, ctl), level(inst));
     const I = window.IntervalInstruments ? window.IntervalInstruments.current() : null;
     const yours = I ? (I.family === 'bass' ? 'bass' : I.family === 'guitar' || I.family === 'banjo' || I.family === 'ukulele' ? 'gtr' : null) : 'gtr';
@@ -522,10 +592,92 @@
         h('span', { class: 'ivst-nm' }, 'Room and master'),
         h('span', null),
         h('div', { class: 'ivst-ctl' }, h('div', { class: 'ivst-seg', role: 'group', 'aria-label': 'Reverb' }, Object.entries(REVERB_NAMES).map(([k, v]) => h('button', { type: 'button', 'aria-pressed': (song.reverb || 'room') === k ? 'true' : 'false', onclick: () => commit(jam, (s) => (s.reverb = k), `${v} reverb`) }, v)))),
-        h('label', { class: 'ivst-vol' }, 'Space', h('input', { type: 'range', min: 0, max: 1, step: 0.01, value: song.room ?? 0.35, onchange: (e) => commit(jam, (s) => (s.room = Number(e.target.value)), 'Space set') })),
+        h('label', { class: 'ivst-vol' }, 'Space', h('input', {
+          type: 'range', min: 0, max: 1, step: 0.01, value: song.room ?? 0.35,
+          oninput: (e) => {
+            const val = Number(e.target.value);
+            const cur = songOf(jam);
+            if (cur) cur.room = val;
+            try { b0.setRoom && b0.setRoom(cur ? cur.reverb || 'room' : 'room', val); } catch (err) {}
+          },
+          onchange: (e) => commit(jam, (s) => (s.room = Number(e.target.value)), 'Space set'),
+        })),
         h('div', { class: 'ivst-ctl' },
+          h('button', { type: 'button', class: 'ivst-tog is-plain', 'data-k': 'band-bleed', 'aria-pressed': ((b0.getBleed ? b0.getBleed() : 0.075) > 0.001) ? 'true' : 'false', title: 'Subtle 2 ms high-passed drum and amp room cross-bleed for live studio cohesion', onclick: () => { const on = !((b0.getBleed ? b0.getBleed() : 0.075) > 0.001); b0.setBleed && b0.setBleed(on ? 0.075 : 0); jam.render(); } }, 'Studio Bleed'),
           h('button', { type: 'button', class: 'ivst-tog is-plain', 'aria-pressed': song.phoneBass ? 'true' : 'false', title: 'Adds harmonics so bass lines are audible on small speakers', onclick: () => commit(jam, (s) => (s.phoneBass = !s.phoneBass)) }, 'Phone speaker bass'),
-          h('button', { type: 'button', class: 'ivst-tog is-plain', 'aria-pressed': 'false', title: 'Same parts, new human variations', onclick: () => commit(jam, (s) => (s.seed = 1 + Math.floor(Math.random() * 1e6)), 'A new take') }, 'New take'))));
+          h('button', { type: 'button', class: 'ivst-tog is-plain', 'aria-pressed': 'false', title: 'Same parts, new human variations', onclick: () => commit(jam, (s) => (s.seed = 1 + Math.floor(Math.random() * 1e6)), 'A new take') }, 'New take'))),
+      rigSection(jam));
+  }
+
+  // ------------------------------------------------------------------ Brain v2.8 · EnergyConductor Arc (Build > Arrangement)
+  const ARC_OPTS = [
+    { value: 'flat', label: 'Off', hint: 'Steady arrangement energy', bars: [2, 2, 2, 2] },
+    { value: 'live', label: 'Live', hint: 'Band responds to your playing dynamics', bars: [2, 3, 2, 4] },
+    { value: 'swell', label: 'Swell', hint: 'Gradual build from simmer to peak', bars: [1, 2, 3, 4] },
+    { value: 'verse-chorus', label: 'Verse-Chorus', hint: 'Dynamic contrast lift across passes', bars: [1, 1, 3, 4] },
+    { value: 'breakdown', label: 'Breakdown', hint: 'Strips back then slams into a heavy drop', bars: [3, 1, 1, 4] },
+    { value: 'peak-release', label: 'Peak-Release', hint: 'Rises to a climax then eases back down', bars: [1, 3, 4, 2] },
+  ];
+  function brandSpan(iconId) {
+    const svg = window.IntervalIcons && window.IntervalIcons.all && window.IntervalIcons.all[iconId];
+    if (!svg) return null;
+    const s = h('span', { class: 'iv-ico ivj-brand-ico', 'aria-hidden': 'true' });
+    s.innerHTML = svg;
+    return s;
+  }
+  function energyArcBox(jam) {
+    const b0 = B();
+    const cur = (b0 && b0.getArc ? b0.getArc() : 'flat') || 'flat';
+    const meta = ARC_OPTS.find((x) => x.value === cur) || ARC_OPTS[0];
+    return h('div', { class: 'ivj-arcbox', role: 'group', 'aria-label': 'Band Arc arrangement energy' },
+      h('div', { class: 'ivj-arcbox-head' },
+        h('span', { class: 'iv-label ivj-brand-h' }, brandSpan('band-arc'), 'Band Arc'),
+        h('div', { class: 'ivj-arcvis', 'aria-hidden': 'true', title: meta.hint },
+          (meta.bars || [2, 2, 2, 2]).map((lvl) => h('i', { style: `height:${5 + lvl * 3.5}px` }))),
+        h('small', null, meta.hint)),
+      h('div', { class: 'iv-seg is-small', role: 'radiogroup', 'aria-label': 'EnergyConductor arc', 'data-k': 'jam-energy-arc' },
+        ARC_OPTS.map((opt) => h('button', {
+          type: 'button',
+          role: 'radio',
+          class: opt.value === cur ? 'is-on' : '',
+          'aria-checked': String(opt.value === cur),
+          'data-k': `jam-arc-${opt.value}`,
+          title: opt.hint,
+          onclick: () => {
+            if (b0 && b0.setArc) b0.setArc(opt.value);
+            if (jam && jam.bandOn && jam.bandOn() && b0 && b0.updateLoop) b0.updateLoop({});
+            jam && jam.api && jam.api.announce && jam.api.announce(`Energy arc: ${opt.label}`);
+            jam && jam.render && jam.render();
+          },
+        }, opt.label))));
+  }
+
+  // ------------------------------------------------------------------ Brain v2.8 · 24-Rig 6-Bank Selector & Progressive Tweak Rack (Lazy-loaded rig-ui.js)
+  let rigUiWait = null;
+  function loadRigUi() {
+    if (window.IVRigUI) return Promise.resolve(window.IVRigUI);
+    if (!rigUiWait) {
+      rigUiWait = new Promise((res, rej) => {
+        const sc = document.createElement('script');
+        sc.src = new URL('rig-ui.js?v=@@HASH:rig-ui.js@@', document.baseURI).href;
+        sc.onload = () => (window.IVRigUI ? res(window.IVRigUI) : rej(new Error('rig-ui')));
+        sc.onerror = rej;
+        document.head.appendChild(sc);
+      }).catch((e) => { rigUiWait = null; throw e; });
+    }
+    return rigUiWait;
+  }
+  function rigSection(jam) {
+    const b0 = B();
+    if (!b0 || !b0.getRigs) return null;
+    const host = h('div', { class: 'ivj-rigbox', 'data-k': 'jam-rig-section' });
+    if (window.IVRigUI) {
+      window.IVRigUI.mount(host, jam);
+    } else {
+      host.replaceChildren(h('div', { class: 'ivj-righead' }, h('h3', { class: 'ivj-brand-h' }, brandSpan('tone-rack'), 'Tone Rack'), h('span', { class: 'iv-note' }, 'Loading 24 tone rigs…')));
+      loadRigUi().then((ui) => { if (host.isConnected) ui.mount(host, jam); }, () => { if (host.isConnected) host.replaceChildren(h('p', { class: 'iv-note' }, 'Tone rigs didn’t load.')); });
+    }
+    return host;
   }
 
   // the drum kit: one owner (Band). A key that prints the kit; tap it for the drawn chooser, each kit heard as you pick it
@@ -572,15 +724,24 @@
       return h('div', { class: 'ivst ivst-head' }, settings(jam, song), songMap(jam, song));
     },
     openMeter(jam) { if (ready(jam)) openMeter(jam); },
-    // part 'form' is the Song tab (the song's settings, its map, the selected section's shape); 'chords' the Chords tab
-    section(jam, part = 'chords') {
+    // S3: 3 permanent Build tabs — 'arrangement' holds Song settings, map, section editor, EnergyConductor arc & chords fold
+    section(jam, part = 'arrangement') {
       if (!ready(jam)) return false;
       const song = songOf(jam);
-      jam.songHost.replaceChildren(part === 'form'
-        ? h('div', { class: 'ivst' }, settings(jam, song), songMap(jam, song), sectionPanel(jam, song))
-        : h('div', { class: 'ivst' }, sectionChords(jam, song)));
+      if (part === 'chords') {
+        jam.songHost.replaceChildren(h('div', { class: 'ivst' }, sectionChords(jam, song)));
+        return true;
+      }
+      const fold = h('details', { class: 'iv-jam-formgroup ivb-studies ivst-chords-fold' },
+        h('summary', { class: 'iv-label' }, 'Section chord chart & voicings'),
+        sectionChords(jam, song));
+      jam.songHost.replaceChildren(
+        h('div', { class: 'ivst' }, settings(jam, song), songMap(jam, song), sectionPanel(jam, song), energyArcBox(jam), fold),
+      );
       return true;
     },
+    energyArcPanel(jam) { return energyArcBox(jam); },
+    rigPanel(jam) { return rigSection(jam); },
     band(jam) {
       if (!ready(jam)) return false;
       const song = songOf(jam);

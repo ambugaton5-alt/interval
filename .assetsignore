@@ -5,5 +5,12 @@ public/
 .github/
 .git/
 README.md
+CLAUDE.md
+AGENTS.md
+.claude/
+.codex-attachments/
+.mcp.json
+Interval.exe
+*.zip
 .gitignore
 .assetsignore

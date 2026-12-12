@@ -10,7 +10,7 @@ css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", s, re.S))
 css = re.sub(r"url\(data:[^)]*\)", "url()", css)
 hexes = {h.lower() for h in re.findall(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b", css)}
 pxfont = re.findall(r"font-size\s*:\s*[0-9.]+px", css)
-CEILINGS = {"hex": 326, "pxfont": 20}   # 1 Dec 2026, app audit v2: the type scale (the 20 left are SVG text, display numerals and inputs)
+CEILINGS = {"hex": 328, "pxfont": 20}   # 1 Dec 2026, app audit v2 (pxfont 20); 10 Dec 2026 Conv 01-06 cut-paper & dark-surface tokens (hex 328)
 ok = len(hexes) <= CEILINGS["hex"] and len(pxfont) <= CEILINGS["pxfont"]
 print(f"distinct hex colours: {len(hexes)} (ceiling {CEILINGS['hex']}); px font sizes: {len(pxfont)} (ceiling {CEILINGS['pxfont']})")
 print("TOKENS_GATE", "PASS" if ok else "FAIL (new raw values: use a token)")

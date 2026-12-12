@@ -9,7 +9,7 @@ read: E01
 read[ukulele]: u06
 read[guitar]: E01
 see: Intervals | #/fretboard/intervals
-practice: Hear an interval | #/practice/hear-interval
+practice: Interval Ear | #/practice/hear-interval
 s: The distance between two notes, named by a number and a quality: C up to E is a major third. Melodies and chords are built from intervals, which is why a tune still sounds like itself in another key.
 
 @ interval-quality | Interval number and quality
@@ -37,7 +37,7 @@ read: E01
 read[guitar]: B06
 read[ukulele]: u08
 see: Intervals | #/fretboard/intervals?iv=m3
-practice: Hear an interval | #/practice/hear-interval?only=3,4
+practice: Interval Ear | #/practice/hear-interval?only=3,4
 s: Three semitones: C to E♭. The interval that makes a minor chord minor, a shade darker than the major third.
 
 @ major-third | Major third
@@ -49,7 +49,7 @@ read: E01
 read[guitar]: B06
 read[ukulele]: u08
 see: Intervals | #/fretboard/intervals?iv=M3
-practice: Hear an interval | #/practice/hear-interval?only=3,4
+practice: Interval Ear | #/practice/hear-interval?only=3,4
 s: Four semitones: C to E, four frets along one string. The bright interval at the bottom of every major chord.
 
 @ perfect-fourth | Perfect fourth
@@ -60,7 +60,7 @@ hear: C4 F4 | C4+F4
 read: E01
 read[guitar]: E05
 see: Intervals | #/fretboard/intervals?iv=P4
-practice: Hear an interval | #/practice/hear-interval?only=5,7
+practice: Interval Ear | #/practice/hear-interval?only=5,7
 s: Five semitones: C to F. The distance between most neighbouring guitar strings, which is why fret 5 on one string matches the next string open.
 s[ukulele]: Five semitones: C to F. On a ukulele the E and A strings are a fourth apart, so fret 5 on the E string matches the open A.
 s[bass]: Five semitones: C to F. Every pair of neighbouring bass strings is a fourth apart, so fret 5 on one string matches the next string open.
@@ -73,7 +73,7 @@ rel: dominant-seventh; tritone-substitution; diminished-chord; blues-scale
 hear: C4 F#4 | C4+F#4
 read: E01
 see: Intervals | #/fretboard/intervals?iv=A4
-practice: Hear an interval | #/practice/hear-interval?only=5,6,7
+practice: Interval Ear | #/practice/hear-interval?only=5,6,7
 s: Six semitones, exactly half an octave: C to F♯. The restless interval inside a dominant seventh chord, between its 3rd and its ♭7.
 
 @ fifth | Fifth
@@ -91,7 +91,7 @@ rel: power-chord; circle-of-fifths; octave; tritone
 hear: C4 G4 | C4+G4
 read: E01
 see: Intervals | #/fretboard/intervals?iv=P5
-practice: Hear an interval | #/practice/hear-interval?only=5,7
+practice: Interval Ear | #/practice/hear-interval?only=5,7
 s: Seven semitones: C to G. The most stable interval after the octave, and the whole of a power chord.
 x[guitar]: One string over and two frets up, on any pair of strings except G and B.
 x[bass]: One string over and two frets up, on any pair of strings.
@@ -143,7 +143,7 @@ needs: interval
 rel: interval; melody; double-stop
 hear: C4 G4 | C4+G4
 read: E01
-practice: Hear an interval | #/practice/hear-interval
+practice: Interval Ear | #/practice/hear-interval
 s: Two notes one after the other make a melodic interval; played together, a harmonic one. Ears usually find melodic intervals easier, because each note is heard on its own.
 
 # topic scales | Scales and modes
@@ -188,7 +188,7 @@ needs: natural-minor
 rel: natural-minor; melodic-minor; phrygian-dominant; leading-tone
 hear: A3 B3 C4 D4 E4 F4 G#4 A4
 read: E31
-see: Keys: Modes | #/fretboard/modes
+see: Harmony: Mode Rule | #/fretboard/modes
 s: Natural minor with its 7th raised a semitone, so the V chord turns major and pulls hard back home. The wide gap from ♭6 up to 7 gives it its unmistakable sound.
 
 @ melodic-minor | Melodic minor
@@ -197,7 +197,7 @@ needs: natural-minor
 rel: harmonic-minor; altered-scale; lydian-dominant
 hear: A3 B3 C4 D4 E4 F#4 G#4 A4
 read: E02
-see: Keys: Modes | #/fretboard/modes
+see: Harmony: Mode Rule | #/fretboard/modes
 s: Natural minor with its 6th and 7th raised: minor at the bottom, major at the top. Jazz plays it the same both ways; classical melodies lower the two again on the way down.
 
 @ pentatonic | Pentatonic scale
@@ -220,7 +220,7 @@ read[ukulele]: ub05
 read[bass]: bs07
 read[banjo]: LX-PENTA
 see: A minor pentatonic on the neck | #/fretboard/shapes | ctx=A:minorPentatonic
-practice: Call and answer | #/practice/call-answer
+practice: Call & Answer | #/practice/call-answer
 jam: Minor blues | #/jam/lib:minorblues?key=A&mode=minor
 s: Five notes: 1 ♭3 4 5 ♭7, or A C D E G from A. Rock and blues solos live here, and its five shapes tile the whole neck.
 
@@ -276,7 +276,7 @@ aka: mode {!prev:play,practice,dark,light,night,day,view,lit,reduced,quiet}; mod
 needs: major-scale
 rel: parent-scale; colour-note; dorian; mixolydian; lydian
 read: LX-MODES
-see: Keys: Modes | #/fretboard/modes
+see: Harmony: Mode Rule | #/fretboard/modes
 s: A scale heard from one of its own notes as home. The modes of the major scale share their notes but not their sound, because moving home changes what every other note means.
 
 @ parent-scale | Parent scale
@@ -284,7 +284,7 @@ aka: parent scale; parent scales; parent key; parent major
 needs: mode
 rel: mode; relative-key; dorian
 read: LX-MODES
-see: Keys: Modes | #/fretboard/modes
+see: Harmony: Mode Rule | #/fretboard/modes
 s: The scale a mode takes its notes from. D Dorian's parent is C major: the same seven notes, with D heard as home.
 
 @ dorian | Dorian
@@ -334,7 +334,7 @@ needs: mode
 rel: half-diminished; mode; diminished-chord
 hear: B3 C4 D4 E4 F4 G4 A4 B4
 read: LX-MODES
-see: Keys: Modes | #/fretboard/modes
+see: Harmony: Mode Rule | #/fretboard/modes
 jam: Locrian loop | #/jam/lib:locrian?key=B&scale=locrian
 s: The mode built on the 7th degree: B C D E F G A from B. Its home chord is diminished and barely sounds like home, so it turns up more in theory books than in songs.
 
@@ -369,7 +369,7 @@ needs: chord-tone
 rel: mode; chord-tone; extension; dorian
 read: LX-MODES
 read[guitar]: LX-ONENOTE
-see: Keys: Modes | #/fretboard/modes
+see: Harmony: Mode Rule | #/fretboard/modes
 s: The note that gives a mode or chord its particular flavour beyond plain major or minor: Dorian's 6, Lydian's ♯4, the 9 on a chord. On Interval's neck it's drawn as a blue hexagon.
 
 @ scale-degree | Scale degree
@@ -438,7 +438,7 @@ needs: scale; tonic
 rel: key-signature; tonic; scale; relative-key; modulation
 read: E02
 skipin: E06
-see: Keys: Circle of fifths | #/fretboard/keys
+see: Harmony: Fifths Compass | #/fretboard/keys
 s: A scale plus the note it treats as home. "In G" means G major's notes with G as the resting place. Change the key chip and every place in Interval follows.
 
 @ key-signature | Key signature
@@ -447,7 +447,7 @@ needs: key; sharp; flat
 rel: circle-of-fifths; accidental; relative-key
 read: E07
 read[guitar]: E07.sharps.1
-see: Keys: Circle of fifths | #/fretboard/keys
+see: Harmony: Fifths Compass | #/fretboard/keys
 s: The sharps or flats at the start of every line of music, telling you which notes are altered throughout. One sharp, F♯, is G major or E minor.
 
 @ relative-key | Relative major and minor
@@ -457,7 +457,7 @@ rel: parallel-key; natural-minor; major-pentatonic; circle-of-fifths
 hear: C4+E4+G4 A3+C4+E4
 read: E07
 read[guitar]: E31.relative.1
-see: Keys: Circle of fifths | #/fretboard/keys
+see: Harmony: Fifths Compass | #/fretboard/keys
 s: A major key and a minor key that share every note, like C major and A minor. The relative minor's home is the major scale's 6th degree; which key you're in depends on which note sounds like home.
 
 @ parallel-key | Parallel major and minor
@@ -466,7 +466,7 @@ needs: key
 rel: relative-key; borrowed-chord; mode
 hear: C4+E4+G4 C4+Eb4+G4
 read: E07
-see: Keys: Modes | #/fretboard/modes
+see: Harmony: Mode Rule | #/fretboard/modes
 s: A major and a minor key on the same home note, like C major and C minor. Same tonic, three different notes: the 3rd, 6th and 7th.
 
 @ circle-of-fifths | Circle of fifths
@@ -474,7 +474,7 @@ aka: circle of fifths; circle of fourths; cycle of fifths; cycle of fourths
 needs: key-signature; perfect-fifth
 rel: key-signature; relative-key; circle-progression; secondary-dominant
 read: E07
-see: Keys: Circle of fifths | #/fretboard/keys
+see: Harmony: Fifths Compass | #/fretboard/keys
 s: The twelve keys arranged so neighbours are a fifth apart and differ by one sharp or flat. It shows which keys are close, how signatures grow, and where chord progressions tend to go.
 
 @ diatonic | Diatonic
@@ -483,7 +483,7 @@ needs: key
 rel: chromatic; roman-numerals; borrowed-chord
 read: E02
 read[guitar]: N08
-see: Keys: Circle of fifths | #/fretboard/keys
+see: Harmony: Fifths Compass | #/fretboard/keys
 s: Belonging to the key: only the notes of its scale. The seven chords built from those notes are the key's diatonic chords; on Interval's neck, notes "also in the key" are the quiet circles.
 
 @ modulation | Modulation (key change)

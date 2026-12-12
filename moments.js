@@ -102,6 +102,7 @@
     motown: {double: 0, halftime: 0, down: 0.8},
     citypop: {double: 0, halftime: 0.5, down: 0.8},
     ska: {double: 0, halftime: 1.2},
+    bluegrass: {halftime: 0, double: 0, drums: 0, stop: 1.0, break: 1.0, up: 0.8, down: 0.7},
   };
   // riffs v1 (Phase 3 step 3): heavy guitar parts that move, by band (the arranger's guitarBar in blocks/09). `g`: a
   // phrase of bars with its own rhythm, sixteen steps: P a palm-muted root, A the root ringing, 2 to 7 that step of

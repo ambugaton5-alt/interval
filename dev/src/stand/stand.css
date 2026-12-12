@@ -1,138 +1,190 @@
-/* stand v1 (1 Dec 2026; canon dev/design/STAND.md): the Stand, its keys, its strip on Practice and the Library,
-   and the fact card. Depth grammar: a pin is a raised key (you press it); the card is a laid sheet that carries print
-   and holds its own controls. One light, from the upper left, as everywhere: the card's sheen runs the way the window
-   does (141deg) and its type is pressed in, so the lower right edge of each letter catches a hair of that light.
-   No blur without an offset anywhere (glow lint). */
-.iv .iv-st-keys { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; }
+@layer theme.chrome {
+/* stand v2 (Slice S2, 10 Dec 2026; canon dev/design/STAND.md, ADR-069):
+   One raised sheet (the lead) carries the light; Today's set, Pinned, and the daily card lie printed under hairline
+   rules. Colour belongs to the Stand: --iv-accent for Resume, the kicker and numerals; --iv-b for pencil cues.
+   All sizes and colours use semantic Folio tokens (zero raw px font sizes, zero raw hex, zero glow). */
+.iv .iv-st-keys { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .iv .iv-st-keys > li { display: grid; gap: 6px; min-width: 0; }
-.iv .iv-st-keys .iv-st-key small { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.iv .iv-st-keys .iv-st-key small { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .iv .iv-st-key.iv-st-key {
-  position: relative; display: grid; align-content: center; gap: 2px; box-sizing: border-box; min-height: 60px; min-width: 0; margin: 0;
-  padding: 9px 12px 10px; color: var(--c-ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
-  background-color: var(--c-raised); border: 0 solid transparent; border-radius: 10px;
-  border-image: var(--cp-bi-key) 52 / 26px / 14px stretch; -webkit-tap-highlight-color: transparent;
-  transition: transform var(--cp-dur-out, 90ms) ease-out;
+  position: relative; display: grid; align-content: start; gap: 2px; box-sizing: border-box; min-height: 64px; min-width: 0; margin: 0;
+  padding: 10px 12px; color: var(--c-ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+  background-color: var(--c-raised); border: 1px solid var(--c-rule); border-radius: 10px;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--cp-dur-out, 90ms) ease-out, border-color .15s;
 }
-@media (hover: hover) and (pointer: fine) { .iv .iv-st-key.iv-st-key:hover { border-image: var(--cp-bi-key-lift) 76 / 38px / 26px stretch; } }
-.iv .iv-st-key.iv-st-key:active { border-image-source: none; box-shadow: var(--cp-edge), var(--cp-press); transform: translate(.5px, .7px); }
+@media (hover: hover) and (pointer: fine) { .iv .iv-st-key.iv-st-key:hover { border-color: var(--c-ink-3); } }
+.iv .iv-st-key.iv-st-key:active { box-shadow: var(--cp-press); transform: translate(.5px, .7px); }
 .iv .iv-st-key:focus-visible, .iv .iv-st-card :is(a, button):focus-visible { outline: 2px solid var(--c-ink); outline-offset: 3px; }
-.iv .iv-st-key strong { display: block; font-size: var(--iv-t-m); font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.iv .iv-st-key small { display: block; font-size: var(--iv-t-s); font-weight: 400; color: var(--c-ink-2); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.iv .iv-st-key.is-add { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; }
-.iv .iv-st-key.is-add .iv-st-ico { grid-row: span 2; }
-.iv .iv-st-key.is-add[aria-pressed=true] { box-shadow: inset 0 2.5px 0 var(--c-ink); }
-.iv .iv-st-ico { display: inline-grid; width: 22px; height: 22px; }
-.iv .iv-st-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.iv .iv-st-place { font-size: var(--iv-t-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--c-ink-3); }
+.iv .iv-st-key strong { display: block; font-family: var(--iv-title, var(--iv-serif)); font-size: var(--iv-t-m); font-weight: 560; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+.iv .iv-st-key small { display: block; font-size: var(--iv-t-s); font-weight: 400; color: var(--c-ink-2); line-height: 1.3; }
+.iv .iv-st-key-cue { display: block; margin-top: 4px; font-family: var(--iv-read, var(--iv-serif)); font-style: italic; font-size: var(--iv-t-s); color: var(--iv-b); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.iv .iv-st-ico { display: inline-grid; place-items: center; width: 20px; height: 20px; }
+.iv .iv-st-ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
-.iv .iv-st-note { margin: 12px 0 0; font-size: var(--iv-t-k); color: var(--c-ink-2); max-width: 46ch; }
+.iv .iv-st-note { margin: 10px 0 0; font-size: var(--iv-t-s); color: var(--c-ink-2); max-width: 48ch; }
 .iv .iv-st-edit { display: flex; gap: 6px; }
 .iv .iv-st-edit button { flex: 1 1 0; min-height: 44px; }
 
-/* the strip: your pins for this place, as keys, with the Stand's own key first */
+/* the strip on Practice and Library */
 .iv .iv-stand-slot:empty { display: none; }
-.iv .iv-st-strip { display: flex; gap: 14px; margin: 0 -14px var(--iv-5, 20px); padding: 4px 14px 18px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+.iv .iv-st-strip { display: flex; gap: 12px; margin: 0 -14px var(--iv-5, 20px); padding: 4px 14px 14px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
 .iv .iv-st-strip::-webkit-scrollbar { display: none; }
-.iv .iv-st-strip > .iv-st-key { flex: 0 0 auto; min-width: 132px; max-width: 208px; scroll-snap-align: start; }
+.iv .iv-st-strip > .iv-st-key { flex: 0 0 auto; min-width: 132px; max-width: 210px; scroll-snap-align: start; }
 .iv .iv-st-strip > .iv-st-key.is-stand { min-width: 0; grid-template-columns: auto auto; align-items: center; column-gap: 8px; }
-.iv .iv-st-strip > .iv-st-key.is-stand strong { font-weight: 600; }
-.iv .iv-st-strip > .iv-st-key.is-lately small::before { content: "Lately \00B7 "; }
+.iv .iv-st-strip > .iv-st-key.is-stand strong { font-family: var(--iv-sans); font-weight: 600; margin-top: 0; }
+.iv .iv-st-strip > .iv-st-key.is-lately small:not(.iv-st-place)::before { content: "Lately \00B7 "; }
 
-/* the fact card: a sheet of toothy stock, printed, lying under the one light */
+/* universal Pin button in ivToolHead beside ? and deep room heads */
+.iv .iv-st-pinbtn { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--c-rule); background: transparent; color: var(--c-ink-2); font: 600 var(--iv-t-s)/1 var(--iv-sans); cursor: pointer; flex: none; -webkit-tap-highlight-color: transparent; }
+.iv .iv-st-pinbtn .iv-st-ico { width: 16px; height: 16px; }
+.iv .iv-st-pinbtn .iv-st-ico svg { width: 15px; height: 15px; }
+.iv .iv-st-pinbtn:hover { border-color: var(--c-ink-3); color: var(--c-ink); }
+.iv .iv-st-pinbtn[aria-pressed=true] { color: var(--iv-accent); border-color: var(--iv-accent); background: color-mix(in srgb, var(--iv-accent) 7%, transparent); }
+.iv .iv-st-pinbtn:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+
+/* the fact card: flat printed under hairline rule with subtle paper tooth */
 .iv .iv-st-card {
-  position: relative; margin: 22px 0 8px; padding: 15px 18px 10px; color: var(--c-ink);
-  /* uncoated stock, a shade under the white keys so the tooth has something to bite: two layers of it at different
-     scales, so the grain never tiles in step */
-  background-color: color-mix(in srgb, var(--c-raised) 95%, var(--c-ink));
-  background-image: linear-gradient(141deg, rgb(255 255 255 / .7) 0%, rgb(255 255 255 / 0) 40%, rgb(31 28 24 / .06) 100%), url("paper/tooth-day.png"), url("paper/tooth-day.png");
-  background-size: 100% 100%, 240px 240px, 172px 172px; background-position: 0 0, 0 0, 61px 37px; background-blend-mode: normal, soft-light, soft-light;
-  border: 0 solid transparent; border-radius: 12px;
-  border-image: var(--cp-bi-card) 56 / 28px / 14px stretch;
+  position: relative; margin: 4px 0 0; padding: 4px 0 0; color: var(--c-ink);
 }
-.iv .iv-st-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px;
-  border-bottom: 1px solid var(--c-ink);
-  font-size: var(--iv-t-xs); font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--c-ink-2); }
-.iv .iv-st-card-top b { font-weight: 650; color: var(--c-ink); font-variant-numeric: tabular-nums; }
-.iv .iv-st-fact { margin: 14px 0 12px; max-width: 34em; font-size: var(--iv-t-read, var(--iv-t-l)); line-height: 1.42; font-weight: 450; letter-spacing: -.003em;
-  color: var(--c-ink); mix-blend-mode: multiply; text-shadow: .4px .5px 0 rgb(255 255 255 / .7); text-wrap: pretty; }
-.iv .iv-st-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 -8px; }
-.iv .iv-st-card-foot :is(a, button) { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--c-ink);
-  font: inherit; font-size: var(--iv-t-k); font-weight: 600; text-decoration: none; cursor: pointer; border-radius: 8px; }
-.iv .iv-st-card-foot a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: var(--c-ink-3); }
-.iv .iv-st-card-foot .iv-st-next { margin-left: auto; color: var(--c-ink-2); font-weight: 550; }
-.iv .iv-st-why { margin: 0 0 4px; font-size: var(--iv-t-s); color: var(--c-ink-2); }
-.iv .iv-st-card.is-in { animation: iv-st-land 260ms cubic-bezier(.2, .7, .2, 1); }
-@keyframes iv-st-land { from { opacity: 0; transform: translate(-5px, -9px) rotate(-.5deg); } to { opacity: 1; transform: none; } }
+.iv .iv-st-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0;
+  border-top: 1px solid var(--c-ink); border-bottom: 1px solid var(--c-rule);
+  font-size: var(--iv-t-xs); font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--c-ink-3); }
+.iv .iv-st-card-top b { font-weight: 600; color: var(--c-ink-2); font-variant-numeric: tabular-nums; }
+.iv .iv-st-fact { margin: 12px 0 10px; max-width: 38em; font-family: var(--iv-read, var(--iv-serif)); font-size: var(--iv-t-m); line-height: 1.48; font-weight: 400; color: var(--c-ink); text-wrap: pretty; }
+.iv .iv-st-why { margin: 0 0 10px; font-size: var(--iv-t-s); color: var(--c-ink-3); }
+.iv .iv-st-card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.iv .iv-st-card-foot :is(a, button) { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--c-rule); background: var(--c-raised); color: var(--c-ink);
+  font: 600 var(--iv-t-s)/1 var(--iv-sans); text-decoration: none; cursor: pointer; border-radius: 8px; }
+.iv .iv-st-card-foot .iv-st-hide { background: transparent; border-color: transparent; color: var(--c-ink-3); font-weight: 500; padding: 0 8px; }
+.iv .iv-st-card-foot .iv-st-hide:hover { color: var(--c-ink); }
+.iv .iv-st-card-foot .iv-st-card-hear[aria-pressed=true] { border-color: var(--iv-accent); color: var(--iv-accent); }
+.iv .iv-st-card.is-in { animation: iv-st-land 220ms cubic-bezier(.2, .7, .2, 1); }
+@keyframes iv-st-land { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .iv[data-motion=reduce] .iv-st-card.is-in { animation: none; }
 .iv[data-motion=reduce] .iv-st-key.iv-st-key { transition: none; }
 
-/* night: black stock, bone ink. The sheen is the lamp on black paper; the impression catches less. */
-.iv[data-theme=dark] .iv-st-card {
-  background-color: var(--c-raised);
-  background-image: linear-gradient(141deg, rgb(255 236 210 / .07) 0%, rgb(255 236 210 / 0) 42%, rgb(0 0 0 / .18) 100%), url("paper/bp-tooth-night.png"), none;
-}
-.iv[data-theme=dark] .iv-st-fact { mix-blend-mode: normal; text-shadow: -.4px -.5px 0 rgb(0 0 0 / .55); }
+/* ================================================================ stand home v2 (STAND.md, ADR-069) */
+.iv .iv-sth { max-width: 1200px; margin: 0 auto; padding: 8px var(--iv-pad, 16px) 44px; box-sizing: border-box; }
+.iv .iv-sth-dateline { margin: 2px 2px 14px; }
+.iv .iv-sth-date { margin: 0; font-size: var(--iv-t-s); color: var(--c-ink-2); line-height: 1.45; }
+.iv .iv-sth-date b { font-weight: 600; color: var(--c-ink); }
+.iv .iv-sth-weekbtn { padding: 4px 0; min-height: 36px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; border-bottom: 1px dotted var(--c-ink-3); }
+.iv .iv-sth-weekbtn:hover { color: var(--c-ink); }
+.iv .iv-sth-weekbtn:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; border-radius: 4px; }
+.iv .iv-sth-weekdrop { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--c-rule); border-radius: 10px; background: var(--c-surface); max-width: 440px; }
 
-@media (min-width: 700px) { .iv .iv-st-keys { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (orientation: landscape) and (max-height: 520px) { .iv .iv-st-strip { margin-bottom: 12px; padding-bottom: 14px; } .iv .iv-st-strip > .iv-st-key { min-height: 48px; } }
-
-/* ================================================================ stand home v1 (5 Dec 2026; STAND.md, "The Stand as the hub")
-   One sheet leads (On the stand: raised, the one primary action on it); the rest are laid sheets and keys under the
-   same light. Phone: one column, the sheet, the set and the pencil first. Desktop: three columns, the pins on the
-   left, the sheet in the middle where the eye lands, the clip-ons and the card on the right. */
-.iv .iv-sth { max-width: var(--iv-frame, 1440px); margin: 0 auto; padding: 8px var(--iv-pad, 16px) 40px; box-sizing: border-box; }
-.iv .iv-sth-date { margin: 4px 0 14px; font-size: var(--iv-t-s); color: var(--c-ink-2); }
-.iv .iv-sth-grid { display: flex; flex-direction: column; gap: 26px; }
-.iv .iv-sth-col { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.iv .iv-sth-grid { display: flex; flex-direction: column; gap: 24px; }
+.iv .iv-sth-col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
 .iv .iv-sth-sec { min-width: 0; }
-.iv .iv-sth-sh { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; margin: 0 0 10px; }
-.iv .iv-sth-sh .iv-h { margin: 0; font-size: var(--iv-t-l); }
-.iv .iv-sth-sh small { font-size: var(--iv-t-s); color: var(--c-ink-2); }
-/* the sheet on the stand: lifted, like a key you press, at the size of a page */
-.iv .iv-sth-now { position: relative; display: grid; gap: 8px; padding: 20px 22px 22px; color: var(--c-ink); background-color: var(--c-raised);
-  border: 0 solid transparent; border-radius: 14px; border-image: var(--cp-bi-key-lift) 76 / 38px / 26px stretch; }
-.iv .iv-sth-now .iv-h { margin: 0; font-size: var(--iv-t-xl); line-height: 1.15; }
-.iv .iv-sth-meta { margin: 0 0 6px; font-size: var(--iv-t-k); color: var(--c-ink-2); }
-.iv .iv-sth-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-/* laid sheets: the set, the pencil, the week */
-.iv .iv-sth-sheet { padding: 8px 16px; color: var(--c-ink); background-color: var(--c-surface); background-image: var(--cp-tooth); background-blend-mode: soft-light;
-  background-size: 240px 240px; border: 0 solid transparent; border-radius: 12px; border-image: var(--cp-bi-card) 56 / 28px / 14px stretch; }
+.iv .iv-sth-sh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--c-ink); margin: 0; }
+.iv .iv-sth-sh .iv-h { margin: 0; font-family: var(--iv-title, var(--iv-serif)); font-size: var(--iv-t-l); font-weight: 560; }
+.iv .iv-sth-sh small { font-size: var(--iv-t-s); color: var(--c-ink-3); font-variant-numeric: tabular-nums; }
+.iv .iv-sth-flat { padding-top: 8px; }
+
+/* the ONE raised sheet on the page: the lead sheet */
+.iv .iv-sth-now {
+  position: relative; display: grid; gap: 10px; padding: 18px 18px 16px; color: var(--c-ink);
+  background-color: var(--c-raised); border: 1px solid var(--c-rule); border-radius: 10px;
+  box-shadow: var(--cp-laid);
+}
+.iv .iv-sth-kick { font: 600 var(--iv-t-xs)/1 var(--iv-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--iv-accent); }
+.iv .iv-sth-kick i { font-style: normal; color: var(--c-ink-3); }
+.iv .iv-sth-now .iv-h { margin: 0; font-family: var(--iv-title, var(--iv-serif)); font-size: var(--iv-t-xl); font-weight: 560; line-height: 1.08; letter-spacing: -.015em; }
+.iv .iv-sth-instr { margin: 0; font-size: var(--iv-t-m); color: var(--c-ink); line-height: 1.4; }
+/* quiet 3-key setup line folded inside the lead sheet */
+.iv .iv-sth-setup { display: flex; flex-wrap: wrap; gap: 6px; }
+.iv .iv-sth-setbtn {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 4px 11px;
+  border: 1px solid var(--c-rule); border-radius: 999px; background: transparent;
+  color: var(--c-ink-2); font: 500 var(--iv-t-s)/1 var(--iv-sans); cursor: pointer; font-variant-numeric: tabular-nums;
+}
+.iv .iv-sth-setbtn b { color: var(--c-ink); font-weight: 600; }
+.iv .iv-sth-setbtn:hover { border-color: var(--c-ink-3); color: var(--c-ink); }
+.iv .iv-sth-setbtn:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+
+/* user cue in italic pencil blue (--iv-b) */
+.iv .iv-sth-cue {
+  margin: 0; padding: 2px 0 2px 11px;
+  border-left: 2px solid color-mix(in srgb, var(--iv-b) 42%, transparent);
+  font-family: var(--iv-read, var(--iv-serif)); font-style: italic; font-size: var(--iv-t-m); line-height: 1.38;
+  color: var(--iv-b);
+}
+.iv .iv-sth-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 2px; }
+.iv .iv-sth-fill.iv-btn.is-primary {
+  flex: 1 1 160px; min-height: 46px; justify-content: center;
+  background-color: var(--iv-accent); border: 1px solid var(--iv-accent); border-image-source: none;
+  color: var(--c-paper); box-shadow: var(--cp-laid);
+}
+.iv .iv-sth-fill.iv-btn.is-primary:hover {
+  background-color: color-mix(in srgb, var(--iv-accent) 90%, var(--c-ink));
+}
+.iv .iv-sth-fill.iv-btn.is-primary:active {
+  box-shadow: var(--cp-press);
+}
+.iv .iv-sth-hear { min-height: 46px; padding: 0 16px; display: inline-flex; align-items: center; gap: 7px; border-radius: 8px; }
+.iv .iv-sth-hear[aria-pressed=true] { border-color: var(--iv-accent); color: var(--iv-accent); }
+
+/* printed incipit at the foot of the lead sheet */
+.iv .iv-sth-incipit { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--c-rule); display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.iv .iv-sth-incipit.is-jam { grid-template-columns: repeat(4, 1fr); }
+.iv .iv-sth-incipit.is-neck { grid-template-columns: 1fr; padding-top: 8px; }
+.iv .iv-sth-incipit > div { padding: 0 8px 0 0; }
+.iv .iv-sth-incipit > div + div { border-left: 1px solid var(--c-rule); padding: 0 0 0 8px; }
+.iv .iv-sth-incipit small { display: block; font: 600 var(--iv-t-xs)/1 var(--iv-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--c-ink-3); margin-bottom: 6px; }
+.iv .iv-sth-ibar strong { display: block; font-family: var(--iv-title, var(--iv-serif)); font-size: var(--iv-t-m); font-weight: 560; color: var(--c-ink); }
+.iv .iv-sth-ticks { display: grid; grid-template-columns: repeat(4, 1fr); height: 18px; }
+.iv .iv-sth-ticks i { border-left: 1px solid var(--c-ink-3); position: relative; }
+.iv .iv-sth-ticks i::after { content: ""; position: absolute; left: -3.5px; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--c-ink); }
+.iv .iv-sth-ticks.is-you i::after { background: transparent; border: 1.25px solid var(--c-ink); }
+.iv .iv-sth-minineck { width: 100%; max-width: 240px; height: 38px; display: block; color: var(--c-ink); }
+
+/* Today's set: flat hairline rows, vermilion italic numerals, per-row Change */
 .iv .iv-sth-set { list-style: none; margin: 0; padding: 0; }
-.iv .iv-sth-set li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; }
-.iv .iv-sth-set li + li { border-top: 1px solid var(--c-rule); }
-.iv .iv-sth-set strong { display: block; font-weight: 600; }
-.iv .iv-sth-set small { display: block; font-size: var(--iv-t-s); color: var(--c-ink-2); }
-.iv .iv-sth-set em { font-style: normal; font-size: var(--iv-t-s); font-weight: 600; color: var(--c-ink-2); }
-.iv .iv-sth-n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: var(--iv-t-s); font-weight: 700; background: var(--c-sunken); color: var(--c-ink-2); }
-.iv .iv-sth-set .is-next .iv-sth-n { background: var(--c-ink); color: var(--c-paper); }
-.iv .iv-sth-set .is-done .iv-sth-n { background: var(--c-ink-2); color: var(--c-paper); }
-.iv .iv-sth-done { margin: 8px 0 4px; font-weight: 600; }
-.iv .iv-sth-sheet .iv-kicker { display: block; margin-top: 8px; }
-.iv .iv-sth-pen { margin: 6px 0 12px; font-family: var(--iv-read, var(--iv-serif)); font-style: italic; font-size: var(--iv-t-l); line-height: 1.4; }
-.iv .iv-sth-pen.is-empty { color: var(--c-ink-2); font-size: var(--iv-t-m); }
-.iv .iv-sth-edit { display: grid; gap: 10px; padding: 8px 0 10px; }
-.iv .iv-sth-ta { box-sizing: border-box; width: 100%; min-height: 84px; padding: 10px 12px; border: 1px solid var(--c-line, var(--c-rule)); border-radius: 10px; background: var(--c-paper);
-  color: var(--c-ink); font: italic var(--iv-t-m) / 1.4 var(--iv-read, var(--iv-serif)); resize: vertical; }
-.iv .iv-sth-how { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0 8px; border-top: 1px solid var(--c-rule); }
-.iv .iv-sth-how > span { flex: 1 0 100%; font-size: var(--iv-t-s); color: var(--c-ink-2); }
-.iv .iv-sth-chip { min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--c-rule); background: transparent; color: var(--c-ink); font: 600 var(--iv-t-s) var(--iv-sans); cursor: pointer; }
-.iv .iv-sth-chip[aria-pressed=true] { background: var(--c-ink); border-color: var(--c-ink); color: var(--c-paper); }
-.iv .iv-sth-chip:focus-visible, .iv .iv-sth-ta:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
-.iv .iv-sth-pins > li:has(> .is-add) { grid-column: 1 / -1; }
-.iv .iv-sth-pins .iv-st-key.is-add :is(strong, small) { white-space: normal; }
-/* the clip-ons: keys */
-.iv .iv-sth-clips { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 12px; }
-.iv .iv-sth-clip.iv-st-key { align-content: start; min-height: 84px; }
-.iv .iv-sth-clip .iv-kicker { margin: 0 0 2px; }
-/* the week: seven bars, today's outlined */
-.iv .iv-sth-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 84px; padding: 10px 0 4px; }
+.iv .iv-sth-set li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 6px; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--c-rule); }
+.iv .iv-sth-n { font-family: var(--iv-title, var(--iv-serif)); font-style: italic; font-size: var(--iv-t-l); line-height: 1; color: var(--iv-accent); text-align: center; }
+.iv .iv-sth-set .is-done .iv-sth-n { font-style: normal; font-family: var(--iv-sans); font-size: var(--iv-t-m); color: var(--c-ink-2); }
+.iv .iv-sth-setlink { display: block; text-decoration: none; color: inherit; padding: 4px 0; min-width: 0; }
+.iv .iv-sth-setlink:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.iv .iv-sth-set strong { display: block; font-weight: 600; font-size: var(--iv-t-m); color: var(--c-ink); }
+.iv .iv-sth-set small { display: block; font-size: var(--iv-t-s); color: var(--c-ink-2); line-height: 1.35; }
+.iv .iv-sth-set small em { font-style: normal; color: var(--c-ink-3); }
+.iv .iv-sth-chg { min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--c-ink-2); font: 500 var(--iv-t-s)/1 var(--iv-sans); text-decoration: underline; text-decoration-color: var(--c-rule); text-underline-offset: 3px; cursor: pointer; }
+.iv .iv-sth-chg:hover { color: var(--c-ink); text-decoration-color: currentColor; }
+.iv .iv-sth-done-lbl { font-style: normal; font-size: var(--iv-t-s); font-weight: 600; color: var(--c-ink-3); }
+.iv .iv-sth-done { margin: 8px 0 4px; font-weight: 600; color: var(--c-ink); }
+.iv .iv-sth-remedy { margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--c-rule); border-left: 3px solid var(--iv-accent); border-radius: 10px; background: var(--c-paper); display: grid; gap: 8px; }
+.iv .iv-sth-remedy-t { display: grid; gap: 2px; }
+.iv .iv-sth-remedy-t strong { font-size: var(--iv-t-m); font-weight: 600; color: var(--c-ink); }
+.iv .iv-sth-remedy-t small { font-size: var(--iv-t-s); color: var(--c-ink-2); line-height: 1.38; }
+.iv .iv-sth-remedy-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* post-round / post-Jam "Anything for next time?" cue box */
+.iv .iv-st-cuebox { margin: 16px 0 8px; padding: 14px 16px; border: 1px solid var(--c-rule); border-radius: 10px; background: var(--c-raised); display: grid; gap: 8px; max-width: 560px; }
+.iv .iv-st-cue-lbl { font-family: var(--iv-title, var(--iv-serif)); font-size: var(--iv-t-m); font-weight: 560; color: var(--c-ink); }
+.iv .iv-st-cue-in { width: 100%; box-sizing: border-box; padding: 8px 2px; border: 0; border-bottom: 1.5px solid var(--iv-b); background: transparent; color: var(--iv-b); font: italic 400 var(--iv-t-m)/1.4 var(--iv-read, var(--iv-serif)); }
+.iv .iv-st-cue-in::placeholder { color: var(--c-ink-3); opacity: .75; }
+.iv .iv-st-cue-in:focus-visible { outline: none; border-bottom-width: 2px; }
+.iv .iv-st-cue-hint { margin: 0; font-size: var(--iv-t-xs); color: var(--c-ink-3); }
+.iv .iv-st-cue-acts { display: flex; gap: 8px; align-items: center; }
+.iv .iv-st-cue-saved { margin: 0; font-size: var(--iv-t-s); color: var(--iv-b); font-weight: 600; }
+
+/* the expandable 7-day bars */
+.iv .iv-sth-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 76px; padding: 6px 0 2px; }
 .iv .iv-sth-bar { display: grid; grid-template-rows: 1fr auto; gap: 4px; justify-items: center; min-width: 0; }
-.iv .iv-sth-bar i { align-self: end; width: 100%; max-width: 26px; min-height: 2px; border-radius: 3px 3px 1px 1px; background: var(--c-ink); opacity: .82; }
+.iv .iv-sth-bar i { align-self: end; width: 100%; max-width: 24px; min-height: 2px; border-radius: 3px 3px 1px 1px; background: var(--c-ink); opacity: .78; }
 .iv .iv-sth-bar.is-today i { opacity: 1; box-shadow: 0 0 0 1.5px var(--c-paper), 0 0 0 3px var(--c-ink); }
 .iv .iv-sth-bar b { font-size: var(--iv-t-xs); font-weight: 600; color: var(--c-ink-2); }
-.iv .iv-sth .iv-st-card { margin: 0; }
+
+/* 2-column desktop Stand v2 layout (STAND.md: 1100px+, aligned flush with --iv-frame) */
 @media (min-width: 1100px) {
-  .iv .iv-sth { padding: 8px 28px 48px; }
-  .iv .iv-sth-grid { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr) minmax(260px, 340px); align-items: start; column-gap: 32px; }
-  .iv .iv-sth-col.is-a { order: -1; }
-  .iv .iv-sth-pins.iv-st-keys { grid-template-columns: 1fr; }
+  .iv .iv-sth { max-width: var(--iv-frame, 1440px); padding: 12px 28px 48px; }
+  .iv .iv-sth-grid { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(320px, 440px); align-items: start; column-gap: 48px; }
+  .iv .iv-sth-pins.iv-st-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .iv .iv-st-strip { margin-bottom: 12px; padding-bottom: 12px; }
+  .iv .iv-st-strip > .iv-st-key { min-height: 48px; }
+}
 }

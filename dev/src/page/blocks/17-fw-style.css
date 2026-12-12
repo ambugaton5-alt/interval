@@ -1,4 +1,4 @@
-
+@layer base {
 /* =====================================================================
    Interval · Fieldwork
    The notebook is where you think; the bench is where you play.
@@ -202,7 +202,7 @@
   transition: transform .08s ease, box-shadow .08s ease, background .15s ease, color .15s ease;
   position: relative;
 }
-.iv-navitem-pill { width: auto; height: 26px; background: none !important; color: inherit !important; }
+.iv-navitem-pill { width: auto; height: 26px; background: none; color: inherit; }
 .iv-navitem .iv-ico, .iv-navitem .iv-ico svg { width: 22px; height: 22px; }
 .iv-navitem:hover { color: var(--iv-ink); background: var(--iv-raised); }
 .iv-navitem:active { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--fw-key-hi), 0 0 0 var(--fw-key-edge); }
@@ -265,7 +265,7 @@
 .iv-btn.is-quiet { background: transparent; box-shadow: none; color: var(--iv-ink-2); }
 .iv-btn.is-quiet:hover { background: var(--iv-sunken); color: var(--iv-ink); }
 .iv-btn.is-quiet:active:not(:disabled) { transform: none; box-shadow: var(--fw-tray); }
-.iv-btn.is-link { background: none; box-shadow: none; transform: none !important; }
+.iv-btn.is-link { background: none; box-shadow: none; transform: none; }
 .iv-btn:disabled { box-shadow: inset 0 0 0 1px var(--iv-line); transform: none; }
 
 /* a playing transport key carries an amber LED */
@@ -408,7 +408,7 @@
   padding-left: 24px;
   margin-left: -25.5px;
 }
-@media (max-width: 720px) { .iv .iv-article-head { margin-left: 0; padding-left: 16px; } }
+@media (max-width: 899px) { .iv .iv-article-head { margin-left: 0; padding-left: 16px; } }
 
 
 /* =====================================================================
@@ -516,7 +516,7 @@
 .iv .udf-miss { color: var(--udf-ink3); text-decoration: line-through; }
 .iv .udf-cell-rail.is-current .udf-rail-letter, .iv .udf-cell-rail.is-current .udf-glyph-dot { fill: var(--udf-ink); }
 .iv .udf-n.k-target .udf-n-shape { stroke: var(--udf-ink2); stroke-dasharray: 2.6 2.4; stroke-linecap: round; }
-.iv .udf-n-ring circle { stroke: var(--udf-ink); }
+.iv .udf-n-ring > * { stroke: var(--udf-ink); }
 
 /* =====================================================================
    COHESION: one meaning per colour across the whole interface
@@ -671,17 +671,21 @@
 .iv .iv-page h1, .iv .iv-tool-title, .iv .iv-article-title { font-weight: 450; }
 .iv .iv-kicker, .iv .iv-dock-owner { font-family: var(--fw-mono); font-weight: 500; letter-spacing: .14em; }
 .iv .udf .udf-n-label,
-
+.iv .iv-pr-neck .udf-n-label,
+.iv .iv-ln-neck .udf-n-label,
 .iv .iv-jam-neck .udf-n-label { font-family: var(--fw-mono); font-weight: 600; }
 .iv .udf .udf-n.k-tonic .udf-n-label, .iv .udf .udf-n.s-dia .udf-n-label,
-
+.iv .iv-pr-neck .udf-n.k-tonic .udf-n-label, .iv .iv-pr-neck .udf-n.s-dia .udf-n-label,
+.iv .iv-ln-neck .udf-n.k-tonic .udf-n-label, .iv .iv-ln-neck .udf-n.s-dia .udf-n-label,
 .iv .iv-jam-neck .udf-n.k-tonic .udf-n-label,
  .iv .iv-jam-neck .udf-n.s-dia .udf-n-label { font-weight: 700; }
 .iv[data-theme=dark] .udf .udf-n-label,
-
+.iv[data-theme=dark] .iv-pr-neck .udf-n-label,
+.iv[data-theme=dark] .iv-ln-neck .udf-n-label,
 .iv[data-theme=dark] .iv-jam-neck .udf-n-label { font-weight: 700; }
 .iv .udf svg text,
-
+.iv .iv-pr-neck svg text,
+.iv .iv-ln-neck svg text,
 .iv .iv-jam-neck svg text { font-family: var(--fw-mono); }
 
 /* the rail: icons on paper; where you are is a solid ink plate */
@@ -716,23 +720,19 @@
 .iv, .iv .udf, .iv .udf[data-theme] {
   --fw-glyph: "UDF Accidentals", "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", "Interval Sans", system-ui, sans-serif;
 }
-.iv .udf svg text,
-.iv .udf .udf-n-label,
-.iv .udf .udf-n-sub,
+.iv :is(.udf, .udf-board) svg text,
+.iv :is(.udf, .udf-board) .udf-n-label,
+.iv :is(.udf, .udf-board) .udf-n-sub,
 .iv .iv-ig-chip strong, .iv .iv-ig-chip b, .iv .iv-chordchip strong, .iv .iv-chordchip b,
 .iv .iv-tonic, .iv .iv-pr-note, .iv .udf-chip-main, .iv .udf-chipnote,
-
 .iv .iv-jam-neck svg text,
-
 .iv .iv-jam-neck .udf-n-label,
-
 .iv .iv-jam-neck .udf-n-sub {
   font-family: var(--fw-glyph);
   font-feature-settings: "tnum" 1, "lnum" 1;
   letter-spacing: 0;
 }
-.iv .udf .udf-n-label,
-
+.iv :is(.udf, .udf-board) .udf-n-label,
 .iv .iv-jam-neck .udf-n-label {
   font-weight: 650;
   text-rendering: geometricPrecision;
@@ -740,28 +740,28 @@
   transform: scale(var(--fw-ls, 1.1));
   transition: transform .9s cubic-bezier(.2, .7, .2, 1);
 }
-.iv .udf .udf-n-label[data-fw-n="2"], .iv .udf .udf-n-label[data-fw-n="3"],
-
+.iv :is(.udf, .udf-board) .udf-n.has-sub > .udf-n-label,
+.iv .iv-jam-neck .udf-n.has-sub > .udf-n-label { --fw-ls: 1; }
+.iv :is(.udf, .udf-board) .udf-n-label[data-fw-n="2"], .iv :is(.udf, .udf-board) .udf-n-label[data-fw-n="3"],
 .iv .iv-jam-neck .udf-n-label[data-fw-n="2"],
  .iv .iv-jam-neck .udf-n-label[data-fw-n="3"] { --fw-ls: 1.04; }
-.iv .udf .udf-n.k-tonic .udf-n-label, .iv .udf .udf-n.s-dia .udf-n-label,
-
+.iv :is(.udf, .udf-board) .udf-n.k-tonic .udf-n-label, .iv :is(.udf, .udf-board) .udf-n.s-dia .udf-n-label,
 .iv .iv-jam-neck .udf-n.k-tonic .udf-n-label,
  .iv .iv-jam-neck .udf-n.s-dia .udf-n-label { font-weight: 700; }
-.iv[data-theme=dark] .udf .udf-n-label,
-
+.iv[data-theme=dark] :is(.udf, .udf-board) .udf-n-label,
 .iv[data-theme=dark] .iv-jam-neck .udf-n-label { font-weight: 720; }
-.iv[data-theme=dark] .udf .udf-n.k-tonic .udf-n-label, .iv[data-theme=dark] .udf .udf-n.s-dia .udf-n-label,
-
+.iv[data-theme=dark] :is(.udf, .udf-board) .udf-n.k-tonic .udf-n-label, .iv[data-theme=dark] :is(.udf, .udf-board) .udf-n.s-dia .udf-n-label,
 .iv[data-theme=dark] .iv-jam-neck .udf-n.k-tonic .udf-n-label,
  .iv[data-theme=dark] .iv-jam-neck .udf-n.s-dia .udf-n-label { font-weight: 760; }
 /* outside-the-set notes: small tokens, so the letter grows and gains weight to stay readable */
-.iv .udf .udf-n:is(.k-ghost, .is-dim) .udf-n-label { --fw-ls: 1.16; font-weight: 600; }
-.iv .udf .udf-n-sub,
-
+.iv :is(.udf, .udf-board) .udf-n:is(.k-ghost, .is-dim) .udf-n-label { --fw-ls: 1.16; font-weight: 600; }
+/* scale context: small printed dots, not empty rings */
+.iv .udf-board .udf-n.k-ghost:is([data-label=""], :not([data-label])):not(.is-sounding) > .udf-n-shape { transform: scale(.38); transform-origin: 0 0; fill: var(--udf-ink3); fill-opacity: .55; stroke: none; }
+.iv .udf-board .udf-n.k-ghost:is([data-label=""], :not([data-label])):not(.is-sounding) > .udf-n-split { display: none; }
+.iv :is(.udf, .udf-board) .udf-n-sub,
 .iv .iv-jam-neck .udf-n-sub { font-weight: 700; }
-.iv .udf .udf-n-label .fw-acc,
-
+.iv :is(.udf, .udf-board) .udf-n-label .fw-acc,
+.iv :is(.udf, .udf-board) .udf-n-sub .fw-acc,
 .iv .iv-jam-neck .udf-n-label .fw-acc { font-size: .8em; }
 /* shape and position letters above the neck read as labels too */
 .iv .udf :is(.udf-rail-letter, .udf-fretpill + text, .udf-l-pills text, .udf-l-numbers text) { font-family: var(--fw-glyph); font-weight: 650; font-style: normal; }
@@ -843,29 +843,22 @@
    A dimmed token recedes by its fill, never by its label: labels stay at
    7:1 or better and keep their family colour (a dimmed root still reads red).
    ===================================================================== */
-.iv .udf .udf-n.k-tonic:where(:not(.is-dim):not(.k-ghost):not(.t-a):not(.t-b):not(.t-ab)) .udf-n-label { fill: var(--iv-accent-ink); }
-.iv .udf .udf-n.k-tonic:is(.is-dim, .k-ghost) .udf-n-label,
-
+.iv :is(.udf, .udf-board) .udf-n.k-tonic:where(:not(.is-dim):not(.k-ghost):not(.t-a):not(.t-b):not(.t-ab)) .udf-n-label { fill: var(--iv-accent-ink); }
+.iv :is(.udf, .udf-board) .udf-n.k-tonic:is(.is-dim, .k-ghost) .udf-n-label,
 .iv .iv-jam-neck .udf-n.k-tonic:is(.is-dim, .k-ghost) .udf-n-label { fill: var(--fw-dim-root-ink); }
-.iv .udf .udf-n:is(.is-dim, .k-ghost):not(.k-tonic) .udf-n-label,
-
+.iv :is(.udf, .udf-board) .udf-n:is(.is-dim, .k-ghost):not(.k-tonic) .udf-n-label,
 .iv .iv-jam-neck .udf-n:is(.is-dim, .k-ghost):not(.k-tonic) .udf-n-label { fill: var(--fw-dim-ink); }
-.iv .udf .udf-n:is(.is-dim, .k-ghost):is(.t-b, .t-ab):not(.k-tonic) .udf-n-label,
-
+.iv :is(.udf, .udf-board) .udf-n:is(.is-dim, .k-ghost):is(.t-b, .t-ab):not(.k-tonic) .udf-n-label,
 .iv .iv-jam-neck .udf-n:is(.is-dim, .k-ghost):is(.t-b, .t-ab):not(.k-tonic) .udf-n-label { fill: var(--fw-dim-b-ink); }
-.iv .udf .udf-n:is(.is-dim, .k-ghost).t-a:not(.k-tonic) .udf-n-label,
-
+.iv :is(.udf, .udf-board) .udf-n:is(.is-dim, .k-ghost).t-a:not(.k-tonic) .udf-n-label,
 .iv .iv-jam-neck .udf-n:is(.is-dim, .k-ghost).t-a:not(.k-tonic) .udf-n-label { fill: var(--fw-dim-a-ink); }
-.iv .udf .udf-n.is-dim .udf-n-shape,
-
+.iv :is(.udf, .udf-board) .udf-n.is-dim .udf-n-shape,
 .iv .iv-jam-neck .udf-n.is-dim .udf-n-shape { stroke-opacity: 1; }
 /* hollow tokens (a target, a note not yet played) sit on a patch of board so strings and light stay out of the label */
-.iv .udf .udf-n.k-target .udf-n-shape { fill: var(--udf-board); }
-.iv .udf .udf-n.k-target .udf-n-label,
-
-.iv .iv-jam-neck .udf-n.k-target .udf-n-label { fill: var(--iv-ink-2); }
-.iv .udf .udf-n.k-chromatic .udf-n-label,
-
+.iv :is(.udf, .udf-board) .udf-n.k-target .udf-n-shape { fill: var(--udf-board); }
+.iv :is(.udf, .udf-board) .udf-n.k-target .udf-n-label,
+.iv .iv-jam-neck .udf-n.k-target .udf-n-label { fill: var(--iv-ink); font-weight: 700; }
+.iv :is(.udf, .udf-board) .udf-n.k-chromatic .udf-n-label,
 .iv .iv-jam-neck .udf-n.k-chromatic .udf-n-label { fill: var(--iv-ink); }
 .iv, .iv .udf, .iv .udf[data-theme] {
   --fw-dim-ink: #3B4049;
@@ -1021,7 +1014,7 @@
 .iv .iv-tool-lead, .iv .udf-note { color: var(--iv-ink-2); line-height: 1.5; max-width: 62ch; }
 
 /* the rail: a column of real keys under the mark */
-@media (min-width: 720px) {
+@media (min-width: 900px), (orientation: landscape) and (max-height: 520px) {
   .iv-rail { padding: 14px 0 14px; gap: 0; }
   .iv-brand { padding: 4px 0 16px; margin: 0 14px 12px; border-bottom: 1px solid var(--iv-rule); gap: 6px; }
   .iv-brand-mark svg { width: 40px; height: 30px; }
@@ -1032,7 +1025,7 @@
   .iv-rail-foot .iv-navitem { margin: 0 10px; }
 }
 /* the bottom bar on phones: same keys, room to breathe */
-@media (max-width: 719.98px) {
+@media (max-width: 899px) {
   .iv-nav { gap: 8px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
   .iv-navitem { margin: 0; min-height: 56px; font-size: var(--iv-t-xs); font-weight: 500; }
 }
@@ -1059,9 +1052,9 @@
 /* Interval · one lit-paper engine under every diagram */
 .ivl-box{position:relative}
 .ivl-under,.ivl-over{position:absolute;display:block;pointer-events:none}
-.ivl-under{z-index:0}
-.ivl-area{position:relative;z-index:1}
-.ivl-over{z-index:2;mix-blend-mode:color-dodge}.ivl-under:has(+ .fw-chart),.fw-chart + .ivl-over{transition:transform .12s}.ivl-under:has(+ .fw-chart.is-now),.ivl-under:has(+ .fw-chart.is-sel),.fw-chart.is-now + .ivl-over,.fw-chart.is-sel + .ivl-over{transform:translateY(2px)}
+.ivl-under{z-index: 0}
+.ivl-area{position:relative;z-index: var(--z-base)}
+.ivl-over{z-index: calc(var(--z-base) + 1);mix-blend-mode:color-dodge}.ivl-under:has(+ .fw-chart),.fw-chart + .ivl-over{transition:transform .12s}.ivl-under:has(+ .fw-chart.is-now),.ivl-under:has(+ .fw-chart.is-sel),.fw-chart.is-now + .ivl-over,.fw-chart.is-sel + .ivl-over{transform:translateY(2px)}
 .udf-board.ivl-lit .udf-boardbg{fill:transparent}
 .fw-chart.ivl-area{background:transparent}
 .fw-chartstrip{position:relative}
@@ -1074,7 +1067,7 @@
 .udf-n.is-dim.t-b .udf-n-shape,.udf-n.is-dim.t-ab .udf-n-shape{fill:color-mix(in srgb,var(--udf-b) 14%,var(--udf-surface))}
 .udf-n.is-dim.s-sq .udf-n-shape,.udf-n.k-ghost.s-sq .udf-n-shape{fill:color-mix(in srgb,var(--udf-tonic) 12%,var(--udf-surface))}
 /* a sounding card lifts toward the eye, then settles as its light fades */
-@media (prefers-reduced-motion:no-preference){
+@media (prefers-reduced-motion: no-preference) {
 .ivl-lit .udf-n>.udf-n-shape,.ivl-lit .udf-n>.udf-n-split,.ivl-lit .udf-n>.udf-n-label{transform-origin:0 0;transition:transform .9s cubic-bezier(.2,.7,.2,1),fill .2s,opacity .2s}
 .ivl-lit .udf-n.is-sounding>.udf-n-shape,.ivl-lit .udf-n.is-sounding>.udf-n-split{transform:scale(1.045);transition-duration:.07s}
 }
@@ -1159,17 +1152,17 @@
    Settle and reveal become cuts. The note lamp stays (it carries meaning) but no longer spreads. */
 @media (prefers-reduced-motion: reduce) {
   .iv *, .iv *::before, .iv *::after {
-    transition-duration: .01ms !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
+    transition-duration: .01ms;
+    animation-duration: .01ms;
+    animation-iteration-count: 1;
+    scroll-behavior: auto;
   }
 }
 .iv[data-motion=reduce] *, .iv[data-motion=reduce] *::before, .iv[data-motion=reduce] *::after {
-  transition-duration: .01ms !important;
-  animation-duration: .01ms !important;
-  animation-iteration-count: 1 !important;
-  scroll-behavior: auto !important;
+  transition-duration: .01ms;
+  animation-duration: .01ms;
+  animation-iteration-count: 1;
+  scroll-behavior: auto;
 }
 
 /* ---------------------------------------------------------------- validation: colour check (Settings › Appearance)
@@ -1178,7 +1171,7 @@ html[data-check=grey] { filter: grayscale(1); }
 html[data-check=deutan] { filter: url(#fw-cvd-deutan); }
 html[data-check=protan] { filter: url(#fw-cvd-protan); }
 html:is([data-check=grey], [data-check=deutan], [data-check=protan]) body::after {
-  position: fixed; z-index: 2147483000; left: 50%; bottom: 14px; transform: translateX(-50%);
+  position: fixed; z-index: var(--z-toast); left: 50%; bottom: 14px; transform: translateX(-50%);
   padding: 6px 12px; border-radius: 999px;
   font: 600 12px/1.2 system-ui, sans-serif; letter-spacing: .04em;
   background: #1E2737; color: #FBFAF7; pointer-events: none;
@@ -1219,7 +1212,7 @@ html[data-check=protan] body::after { content: "Colour check \00B7  protan (red-
 
 /* every key: flat fill, thin ink edge, hard offset, short press */
 .iv :is(.iv-btn, .udf-btn, .udf-keybtn, .iv-navitem, .iv-ctxchip, .iv-chip, .iv-tonic, .iv-pr-note, .iv-choice, .iv-ig-chip, .iv-chordchip, .udf-chip, .udf-tonic, .udf-scale, .iv-jam-bar button, .iv-select select, .udf-speed select):not(.is-quiet):not(.is-link) {
-  border-color: transparent !important;
+  border-color: transparent;
   box-shadow: var(--fw-hard);
   transition: transform .06s ease, box-shadow .06s ease, background-color .15s ease, color .15s ease;
 }
@@ -1243,15 +1236,15 @@ html[data-check=protan] body::after { content: "Colour check \00B7  protan (red-
 /* cards and sheets: flat surfaces with a hairline and a hard drop, no blur, no boxes in boxes */
 .iv :is(.udf-readout, .udf-step-card, .udf-boxcard, .iv-continue, .iv-pathnav a, .iv-pr-recent a, .iv-ma-scroll, .iv-tool-neck) { box-shadow: var(--iv-shadow); }
 .iv .udf-readout.fw-has-chart > .fw-chartstrip .fw-chart { box-shadow: none; background: transparent; }
-.iv :is(.iv-panel-in, .iv-sheet-in, .udf-sheet-in, .iv-find-in) { box-shadow: var(--iv-shadow-lg) !important; }
+.iv :is(.iv-panel-in, .iv-sheet-in, .udf-sheet-in, .iv-find-in) { box-shadow: var(--iv-shadow-lg); }
 .iv :is(.iv-continue, .iv-pathnav a, .iv-pr-recent a):hover { transform: translateY(-1px); box-shadow: 0 0 0 1px var(--iv-line), 0 3px 0 var(--iv-line); }
 .fw-chart { box-shadow: 0 0 0 1px var(--iv-rule), 0 2px 0 var(--iv-rule); }
 .iv[data-theme=dark] .fw-chart { box-shadow: 0 0 0 1px var(--iv-rule), 0 2px 0 rgba(0, 0, 0, .45); }
 .fw-chart.is-sel { box-shadow: 0 0 0 1.5px var(--iv-ink); }
 
 /* type roles: labels and controls in the humanist sans; numbers that are read off an instrument in tabular mono */
-.iv :is(.iv-kicker, .iv-label, .udf-field-label, .udf-q-sub, .iv-dock-owner, .iv-coc-fnname { font-family: var(--iv-sans); font-weight: 700; letter-spacing: .1em; font-size: var(--iv-t-xs); }
-.iv :is(.udf-fretnum, .udf-snum, .iv-dock-tempo, .udf-step-count, .iv-jam-bar-n, .iv-path-n, .fw-c-pos, kbd, .iv-kbd, .iv .udf svg .udf-fretnum, .iv .udf svg .udf-snum, .iv .iv-jam-neck svg .udf-fretnum, .iv .iv-jam-neck svg .udf-snum { font-family: var(--fw-num); font-feature-settings: "tnum" 1, "zero" 0; letter-spacing: 0; }
+.iv :is(.iv-kicker, .iv-label, .udf-field-label, .udf-q-sub, .iv-dock-owner, .iv-coc-fnname) { font-family: var(--iv-sans); font-weight: 700; letter-spacing: .1em; font-size: var(--iv-t-xs); }
+.iv :is(.udf-fretnum, .udf-snum, .iv-dock-tempo, .udf-step-count, .iv-jam-bar-n, .iv-path-n, .fw-c-pos, kbd, .iv-kbd, .iv .udf svg .udf-fretnum, .iv .udf svg .udf-snum, .iv .iv-jam-neck svg .udf-fretnum, .iv .iv-jam-neck svg .udf-snum) { font-family: var(--fw-num); font-feature-settings: "tnum" 1, "zero" 0; letter-spacing: 0; }
 .iv input[type=number] { font-family: var(--fw-num); }
 .iv .iv-ctxchip { font-family: var(--iv-sans); font-size: var(--iv-t-s); }
 
@@ -1303,7 +1296,7 @@ html[data-check=protan] body::after { content: "Colour check \00B7  protan (red-
 
 
 /* phones: transport first and thumb-sized, chords one tap each, the neck right after */
-@media (max-width: 700px) {
+@media (max-width: 899px) {
   .iv-jam-head { gap: 8px; margin-bottom: 10px; }
 
   .iv-jam-transport { width: 100%; justify-content: flex-start; gap: 6px; }
@@ -1314,7 +1307,7 @@ html[data-check=protan] body::after { content: "Colour check \00B7  protan (red-
   .iv-jam-sym { font-size: var(--iv-t-h3); }
   .iv-jam-stage .iv-jg-bar { gap: 6px; }
 }
-@media (max-width: 700px) {
+@media (max-width: 899px) {
 
 
   .iv-jam-transport .iv-seg button { padding: 0 9px; }
@@ -1325,7 +1318,7 @@ html[data-check=protan] body::after { content: "Colour check \00B7  protan (red-
 .iv .iv-jam-rail .iv-jam-bar.is-now button {
   box-shadow: inset 0 0 0 2px var(--iv-ink), inset 0 4px 0 var(--iv-ink);
 }
-@media (max-width: 700px) {
+@media (max-width: 899px) {
   .iv-jam-transport { gap: 5px; }
 
   .iv-jam-transport .iv-seg button { padding: 0 7px; font-size: var(--iv-t-s); }
@@ -1342,7 +1335,7 @@ html[data-check=protan] body::after { content: "Colour check \00B7  protan (red-
    sounding card still is a lamp in those terms (fw-lamps script). The outline-hugging drop-shadow
    is gone, and so is the "now" chart's halo: a chart has no lamp for "now", only its amber rim.
    ===================================================================== */
-.udf-board:not(.ivl-lit) .udf-n.is-sounding .udf-n-ring circle,
+.udf-board:not(.ivl-lit) .udf-n.is-sounding .udf-n-ring > *,
 .udf-board:not(.ivl-lit) .udf-n.is-sounding .udf-n-pulse { stroke: var(--fw-live); }
 .fw-lamp { opacity: 0; mix-blend-mode: screen; pointer-events: none; transition: opacity .6s cubic-bezier(.12, .62, .3, 1); }
 .fw-lamp.is-on { opacity: 1; transition: none; }
@@ -1358,7 +1351,7 @@ html[data-check=protan] body::after { content: "Colour check \00B7  protan (red-
 .iv[data-theme=dark] .udf-board.fw-lamps:not(.ivl-lit) .udf-n.is-sounding.t-a > .udf-n-shape { fill: #FFC64D; }
 .iv[data-theme=dark] .udf-board.fw-lamps:not(.ivl-lit) .udf-n.is-sounding.t-b > .udf-n-shape { fill: #CFE9FF; }
 /* with a pool on the paper, the closing amber ring is one signal too many, as on a lit board */
-.iv .udf-board.fw-lamps:not(.ivl-lit) .udf-n.is-sounding > .udf-n-pulse:not(#x) { display: none; animation: none; }
+.iv .udf-board.fw-lamps:not(.ivl-lit) .udf-n.is-sounding > .udf-n-pulse { display: none; animation: none; }
 .iv .fw-litstatus { align-items: center; gap: 10px; }
 
 /* ---------------------------------------------------------------- legibility: quiet notes on the Jam neck
@@ -1372,4 +1365,5 @@ html[data-check=protan] body::after { content: "Colour check \00B7  protan (red-
 .iv .iv-jam-neck .udf-n:is(.k-ghost, .is-dim):is(.t-b, .t-ab) .udf-n-shape { stroke: var(--udf-b); }
 @media (prefers-reduced-motion: no-preference) {
   .iv .iv-jam-neck .udf-n:is(.k-ghost, .is-dim) > :is(.udf-n-shape, .udf-n-split) { transition: transform .22s var(--fw-reveal, ease); }
+}
 }

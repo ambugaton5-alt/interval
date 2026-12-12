@@ -36,7 +36,7 @@ with sync_playwright() as p:
         x = page.evaluate(PROBE)
         line = f"{r:26s} bar={x['keys']} ho={x['ho']} sub={x['sub']} selects={x['selects']}"
         print(line)
-        if r.startswith("#/fretboard") and x["tabs"] != ["Neck", "Boxes", "Chords", "Intervals", "Keys"]:
+        if r.startswith("#/fretboard") and x["tabs"] != ["Neck", "Boxes", "Chords", "Intervals", "Harmony"]:
             bad.append(f"{r}: tabs {x['tabs']}")
         if r in NECKS:
             if not x["keys"]:
@@ -64,6 +64,23 @@ with sync_playwright() as p:
         if not h.startswith(want):
             bad.append(f"{old} landed on {h}")
     follow = page.evaluate("(()=>{const b=document.querySelector('[data-k=jg-nb-more]'); return !!b})()")
+    dup = page.evaluate("""()=>{
+      const I = (window.IntervalIcons && window.IntervalIcons.all) || {};
+      const aliases = new Set(['settings', 'chevron']);
+      const seen = new Map(), dups = [];
+      for (const [k, v] of Object.entries(I)) {
+        if (aliases.has(k)) continue;
+        const s = String(v || '').trim();
+        if (!s) { dups.push('empty:' + k); continue; }
+        if (seen.has(s)) dups.push(k + '==' + seen.get(s));
+        else seen.set(s, k);
+      }
+      const navSvgs = [...document.querySelectorAll('.iv-rail .iv-navitem svg, .iv-pulsechip svg')].map(e => e.outerHTML);
+      const navUnique = new Set(navSvgs).size === navSvgs.length && navSvgs.length >= 6;
+      return { dups, navUnique, navCount: navSvgs.length };
+    }""")
+    if dup["dups"] or not dup["navUnique"]:
+        bad.append(f"duplicate or missing icon glyphs: {dup}")
     b.close()
 for x in bad: print("  !", x)
 print("NAV_GRAMMAR", "PASS" if not bad else "FAIL")

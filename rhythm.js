@@ -133,11 +133,11 @@ function mountRhythm(host, o) {
     lib: { q: '', genre: null, meter: null },
   };
   let tips = {};
-  try { tips = JSON.parse(localStorage.getItem('interval.drums.tips') || '{}') || {}; } catch {}
-  const tip = (k) => { if (tips[k]) return; tips[k] = 1; try { localStorage.setItem('interval.drums.tips', JSON.stringify(tips)); } catch {} paintHint(); };
+  try { tips = JSON.parse(IntervalStore.get('interval.drums.tips') || '{}') || {}; } catch {}
+  const tip = (k) => { if (tips[k]) return; tips[k] = 1; try { IntervalStore.set('interval.drums.tips', JSON.stringify(tips)); } catch {} paintHint(); };
 
   // ── nodes ──
-  const root = mk('div', 'ivdr', { role: 'group', 'aria-label': 'Drum machine' });
+  const root = mk('div', 'ivdr', { role: 'group', 'aria-label': 'Pocket Grid drum machine' });
   const card = mk('div', 'ivdr-card');
   const barsRow = mk('div', 'ivdr-barsrow', { role: 'group', 'aria-label': 'Bars' });
   const staff = mk('div', 'ivdr-staff', { role: 'grid', 'aria-label': 'Drum staff' });
@@ -175,6 +175,27 @@ function mountRhythm(host, o) {
   const name = () => (S.id ? S.beat.name || 'Untitled beat' : `${spec().st.name} groove`);
   // where a written step sits in the loop: a lane shorter than the beat repeats its own steps
   const src = (k, c) => c % lenOf(k);
+  const isBassActive = () => {
+    try {
+      const cur = window.IntervalInstruments && window.IntervalInstruments.current && window.IntervalInstruments.current();
+      return !!(cur && cur.family === 'bass');
+    } catch { return false; }
+  };
+  const hasKickAt = (stepInBar) => {
+    if (!S.beat || !S.beat.lanes || !S.beat.lanes.K || S.beat.lanes.K.mute) return false;
+    const c = S.page * S.steps + stepInBar;
+    return lvl('K', src('K', c)) > 0;
+  };
+  const kickBeatsText = () => {
+    if (!S.beat || !S.beat.lanes || !S.beat.lanes.K || S.beat.lanes.K.mute) return 'none';
+    const hits = [];
+    for (let j = 0; j < S.steps; j++) {
+      if (!hasKickAt(j)) continue;
+      const b = Math.floor(j / S.sub) + 1, rem = j % S.sub;
+      hits.push(rem === 0 ? String(b) : (S.sub === 4 && rem === 2) || S.sub === 2 ? `${b}&` : `${b}.${rem + 1}`);
+    }
+    return hits.length ? hits.slice(0, 6).join(' · ') + (hits.length > 6 ? ' …' : '') : 'none';
+  };
 
   function load() {
     const sp = spec();
@@ -265,7 +286,10 @@ function mountRhythm(host, o) {
     if (Object.keys(x).length) S.beat.ext[key] = x; else delete S.beat.ext[key];
   }
   // a lane shorter than the beat shows its repeats, so an edit repaints the whole line
-  function repaint(k, c) { if (lenOf(k) < total()) paintLane(k); else paintStep(k, c); }
+  function repaint(k, c) {
+    if (lenOf(k) < total()) paintLane(k); else paintStep(k, c);
+    if (k === 'K') { paintKickLock(); paintCard(); }
+  }
   function place(k, c, v) { edit(() => setLvl(k, c, v)); repaint(k, c); paintThumbs(); }
   function remove(k, c) { edit(() => setLvl(k, c, 0)); repaint(k, c); paintThumbs(); }
 
@@ -443,6 +467,8 @@ function mountRhythm(host, o) {
     const lead = sc - (sc % S.sub), tx = lead !== sc && lvl(k, lead) ? extOf(k, lead) : null;
     b.classList.toggle('is-cov', !!(tx && tx.t > 1));
     const label = `${NAMES[k]}, ${stepWhere(c)}: ${v ? LEVEL[v] : 'empty'}${echo ? ` (repeats step ${sc + 1})` : ''}${x.c && x.c < 100 ? `, ${x.c}%` : ''}${x.r > 1 ? `, ${x.r} hits` : ''}${x.t > 1 ? `, ${x.t} across the beat` : ''}${x.fl ? (x.fl > 1 ? ', drag' : ', flam') : ''}`;
+    b.setAttribute('role', 'gridcell');
+    b.setAttribute('aria-pressed', String(v > 0));
     b.setAttribute('aria-label', label);
     if (!v) { if (b.firstChild) { b.replaceChildren(); b._html = ''; } return; }
     const reps = x.r > 1 ? x.r : 1;
@@ -454,12 +480,25 @@ function mountRhythm(host, o) {
     if (lane.mute) b.dataset.m = '1'; else delete b.dataset.m;
   }
   function paintLane(k) { if (!cells[k]) return; for (let j = 0; j < S.steps; j++) paintStep(k, S.page * S.steps + j); }
+  function paintKickLock() {
+    const bassOn = isBassActive();
+    root.classList.toggle('is-bass-kicklock', bassOn);
+    for (const ct of staff.querySelectorAll('.ivdr-ct[data-c]')) {
+      ct.classList.toggle('is-kicklock', bassOn && hasKickAt(+ct.dataset.c));
+    }
+    for (const cell of staff.querySelectorAll('.ivdr-cell[data-c]')) {
+      const kl = bassOn && hasKickAt(+cell.dataset.c);
+      cell.classList.toggle('is-kicklock', kl);
+      if (kl) cell.dataset.kl = '1'; else delete cell.dataset.kl;
+    }
+  }
   function paintStaff() {
     for (const k of lanesOf()) {
       paintLane(k);
       const muted = !!S.beat.lanes[k].mute;
-      for (const lab of staff.querySelectorAll(`.ivdr-lab[data-l="${k}"]`)) { lab.classList.toggle('is-muted', muted); lab.setAttribute('aria-label', `${NAMES[k]}${muted ? ', muted' : ''}${lenOf(k) < total() ? `, loops every ${lenOf(k)} steps` : ''}`); }
+      for (const lab of staff.querySelectorAll(`.ivdr-lab[data-l="${k}"]`)) { lab.classList.toggle('is-muted', muted); lab.setAttribute('aria-pressed', String(muted)); lab.setAttribute('aria-label', `${NAMES[k]}${muted ? ', muted' : ''}${lenOf(k) < total() ? `, loops every ${lenOf(k)} steps` : ''}`); }
     }
+    paintKickLock();
     paintSwing();
   }
   function stepWhere(c) {
@@ -584,8 +623,17 @@ function mountRhythm(host, o) {
         const af = getComputedStyle(b, '::after'), aw = parseFloat(af.borderRightWidth) || 0;
         if (af.content && af.content !== 'none' && aw) fill(inkOf(af.borderRightColor), 1, X + W - aw, Y, aw, H);
       }
-      // the count
-      for (const ct of sys.querySelectorAll('.ivdr-ct')) n += printText(x, ct, A);
+      // the count (+ subtle Bass Kick-Lock alignment markers when Bass is the active instrument)
+      const klCol = isBassActive() ? inkOf(getComputedStyle(staff).getPropertyValue('--iv-b').trim() || '#23509C') : null;
+      const sysBox = box(sys);
+      for (const ct of sys.querySelectorAll('.ivdr-ct')) {
+        n += printText(x, ct, A);
+        if (klCol && ct.classList.contains('is-kicklock')) {
+          const cb = box(ct);
+          fill(klCol, 0.85, cb[0] + cb[2] / 2 - 4.5, cb[1] + cb[3] - 2, 9, 2);
+          fill(klCol, 0.10, cb[0] + cb[2] / 2 - 0.5, cb[1] + cb[3], 1, Math.max(0, sysBox[3] - (cb[1] - sysBox[1] + cb[3])));
+        }
+      }
       for (const lane of sys.querySelectorAll('.ivdr-lane')) {
         const lab = lane.querySelector('.ivdr-lab'), t = lab && lab.querySelector('.ivdr-labt');
         if (t) n += printText(x, t, A, { color: getComputedStyle(lab).color, strike: lab.classList.contains('is-muted'), clip: lab });
@@ -628,7 +676,7 @@ function mountRhythm(host, o) {
       cuts.push({ x: cx, y: cy, s: r.width / 20, alpha: isNaN(op) ? 1 : op, paint: (c) => { c.lineCap = 'round'; c.lineJoin = 'round'; printSvg(c, g); } });
       cutSig += `${cell.dataset.l}${cell.dataset.c}${cell._html || ''}${cell.classList.contains('is-echo') ? 'e' : ''}${cell.dataset.m || ''};`;
     }
-    let sig = `${S.sig}|${staff.style.getPropertyValue('--swing')}|${(root.closest('[data-theme]') || document.documentElement).getAttribute('data-theme') || ''}|${getComputedStyle(staff).color}`;
+    let sig = `${S.sig}|${isBassActive() ? 'bass' : '-'}|${staff.style.getPropertyValue('--swing')}|${(root.closest('[data-theme]') || document.documentElement).getAttribute('data-theme') || ''}|${getComputedStyle(staff).color}`;
     for (const lab of staff.querySelectorAll('.ivdr-lab')) sig += lab.classList.contains('is-muted') ? 'm' : '-';
     for (const k in cells) for (const b of cells[k]) if (b) sig += `${b._html || ''}${b.classList.contains('is-echo') ? 'e' : ''}${b.dataset.m || ''};`;
     return { heads, sig, cuts, cutSig };
@@ -1382,7 +1430,9 @@ function mountRhythm(host, o) {
         S.sub === 4 && o.setSwing ? l('button', { type: 'button', class: 'ivdr-cchip', 'data-k': 'ivdr-swing-chip', 'aria-haspopup': 'dialog', 'aria-expanded': exp('time'), onclick: (ev) => openPop({ kind: 'time' }, ev.currentTarget) },
           l('small', null, 'Swing'), l('b', null, sw.label)) : null,
         GROUPINGS[S.meter] && o.setMeter ? l('button', { type: 'button', class: 'ivdr-cchip', 'data-k': 'ivdr-count', 'aria-haspopup': 'dialog', 'aria-expanded': exp('time'), onclick: (ev) => openPop({ kind: 'time' }, ev.currentTarget) },
-          l('small', null, 'Count'), l('b', null, gr && gr.length > 1 ? groupText(gr) : S.meter)) : null),
+          l('small', null, 'Count'), l('b', null, gr && gr.length > 1 ? groupText(gr) : S.meter)) : null,
+        isBassActive() ? l('span', { class: 'ivdr-cchip ivdr-kickchip', 'data-k': 'ivdr-kicklock', title: 'Bass Kick-Lock: align your bass attacks and note releases to these kick steps' },
+          l('small', null, 'Kick-Lock'), l('b', null, kickBeatsText())) : null),
       // the line keeps its place from the first paint (the score loads a moment later): the staff below must not move
       lib2 ? null : readout() || l('div', { class: 'ivdr-read' }));
     reanchor();
@@ -1481,7 +1531,7 @@ function mountRhythm(host, o) {
     update() {
       if (S.hidden) { S.hidden = false; if (o.live()) IB.drumsHeard(); }
       if (keyNow() !== S.key) { load(); full(); if (S.view === 'lib') paintLibList(); }
-      else { paintCard(); paintSwing(); paintCtl(); if (S.view === 'grid' && sig() !== S.sig) buildStaff(); }
+      else { paintCard(); paintKickLock(); paintSwing(); paintCtl(); if (S.view === 'grid' && sig() !== S.sig) buildStaff(); }
       wake();
     },
     /** The band started or stopped. */
@@ -1497,10 +1547,15 @@ function mountRhythm(host, o) {
 
 {
   const st = document.createElement('style');
-  st.textContent = '.ivdr-cell.is-cov .ivdr-g{opacity:.28}.ivdr-thumbs{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px 1px 4px}.ivdr-thumbs::-webkit-scrollbar{display:none}.ivdr-thumb{flex:0 0 auto}'
+  st.textContent = '@layer views{.ivdr-cell.is-cov .ivdr-g{opacity:.28}.ivdr-thumbs{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px 1px 4px}.ivdr-thumbs::-webkit-scrollbar{display:none}.ivdr-thumb{flex:0 0 auto}'
     + '.ivdr-read{display:flex;align-items:center;gap:10px;margin-top:8px;height:20px;white-space:nowrap;overflow:hidden;font-size:var(--iv-t-s);color:var(--dr-ink-3)}.ivdr-read b{color:var(--dr-ink);font-weight:650;font-variant-numeric:tabular-nums}'
     + '.ivdr-read-m{position:relative;flex:1 1 auto;max-width:120px;height:10px;border-bottom:1px solid var(--dr-ink-3)}.ivdr-read-sweet{position:absolute;bottom:0;height:5px;background:color-mix(in srgb,var(--dr-ink) 16%,transparent)}'
-    + '.ivdr-read-at{position:absolute;bottom:0;width:2px;height:10px;margin-left:-1px;background:var(--dr-ink)}.ivdr-xf{flex:1 1 100%}';
+    + '.ivdr-read-at{position:absolute;bottom:0;width:2px;height:10px;margin-left:-1px;background:var(--dr-ink)}.ivdr-xf{flex:1 1 100%}'
+    + '.ivdr-ct.is-kicklock{position:relative;color:var(--iv-b,#23509C);font-weight:700}'
+    + '.ivdr-ct.is-kicklock::after{content:"";position:absolute;left:50%;bottom:0;width:8px;height:2px;margin-left:-4px;border-radius:1px;background:var(--iv-b,#23509C)}'
+    + '.ivdr-cell.is-kicklock{background:linear-gradient(90deg,transparent calc(50% - .5px),color-mix(in srgb,var(--iv-b,#23509C) 16%,transparent) calc(50% - .5px),color-mix(in srgb,var(--iv-b,#23509C) 16%,transparent) calc(50% + .5px),transparent calc(50% + .5px))}'
+    + '.ivdr-cchip.ivdr-kickchip{cursor:default;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--iv-b,#23509C) 42%,var(--dr-edge))}'
+    + '.ivdr-cchip.ivdr-kickchip small{color:var(--iv-b,#23509C)}}';
   document.head.appendChild(st);
 }
 window.IntervalBand.mountRhythm = mountRhythm;

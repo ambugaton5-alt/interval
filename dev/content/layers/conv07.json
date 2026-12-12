@@ -1,0 +1,1714 @@
+{
+  "readings": [
+    {
+      "id": "BTS-CREEP",
+      "slug": "creep-inside-the-four-chords",
+      "title": "Creep: Inside the four chords",
+      "kicker": "Behind the Song · Radiohead · 18 min",
+      "kind": "song",
+      "topic": "Chords & Harmony",
+      "instrument": "guitar",
+      "minutes": 18,
+      "chapters": 8,
+      "edition": "BTS-CREEP.2",
+      "edited": true,
+      "fresh": true,
+      "summary": "Open the four chords into individual voices: trace D → D♯ → E → E♭ across G – B – C – Cm, hear why B major and C minor belong, find the same music in new shapes and band arrangements, and build a variation of your own.",
+      "keywords": [
+        "creep",
+        "radiohead",
+        "four chords",
+        "behind the song",
+        "secondary dominant",
+        "applied dominant",
+        "chromatic mediant",
+        "borrowed chord",
+        "minor iv",
+        "modal interchange",
+        "voice leading",
+        "enharmonic",
+        "triads",
+        "caged",
+        "arpeggio",
+        "phrygian dominant",
+        "harmonic major"
+      ],
+      "asks": [
+        "why are B major and C minor in Creep",
+        "how do the chords of Creep work",
+        "what key is Creep by Radiohead in",
+        "why is D sharp the same fret as E flat in Creep",
+        "how to solo over Creep chord changes"
+      ],
+      "related": ["BTS-EVERLONG", "BTS-MIAB", "E07", "E19", "N02"],
+      "sections": [
+        { "id": "ch1-what-is-in-it", "title": "1. You know the shape. What is in it?" },
+        { "id": "ch2-two-changes", "title": "2. Two small changes in a major key" },
+        { "id": "ch3-voices-stay-close", "title": "3. The roots travel; the voices stay close" },
+        { "id": "ch4-another-shape", "title": "4. The same music in another shape" },
+        { "id": "ch5-band-speaks", "title": "5. The band changes how the chords speak" },
+        { "id": "ch6-note-job", "title": "6. A note changes its job" },
+        { "id": "ch7-explanations", "title": "7. Several explanations, each useful" },
+        { "id": "ch8-keep-the-idea", "title": "8. Keep the idea; make your own music" }
+      ],
+      "tools": [
+        { "label": "Inspect in Chord X-Ray", "href": "#/fretboard/chords?key=G&scale=major&from=library", "icon": "chord-xray" },
+        { "label": "Compare parallel G minor on Mode Rule", "href": "#/fretboard/modes?tonic=G&view=parallel&from=library", "icon": "mode-rule" },
+        { "label": "Internalise in Fade & Carry", "href": "#/practice/fade-carry?level=1&from=library", "icon": "fade-carry" },
+        { "label": "Jam I – III – IV – iv", "href": "#/jam?key=G&mode=major&bars=I%20III%20IV%20iv&tempo=92&meter=4/4&style=rock&ret=BTS-CREEP%23creep-jam&from=library", "icon": "jam" }
+      ],
+      "sources": [
+        {
+          "label": "Open Music Theory — Puff & I–III–IV–iv harmonic schemas",
+          "href": "https://viva.pressbooks.pub/openmusictheory/chapter/puff-schemas/"
+        },
+        {
+          "label": "Music Theory Online (Aziz, 2022) — Raised fifth and lowered sixth in Creep",
+          "href": "https://www.mtosmt.org/issues/mto.22.28.2/mto.22.28.2.aziz.html"
+        },
+        {
+          "label": "Multimodal Musicianship — Parallel mode mixture & borrowed minor iv",
+          "href": "https://pressbooks.macalester.digital/multimodalmusicianship/chapter/mode-mixture/"
+        }
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "html": "<strong>You can already play the four chords. Now listen inside them.</strong>"
+        },
+        {
+          "t": "p",
+          "html": "<code>G</code> moves to <code>B</code>, then <code>C</code> turns into <code>C minor</code>. Those chord names describe the broad movement. Inside them, individual notes are doing something much smaller: staying still, rising one fret, or falling back toward home."
+        },
+        {
+          "t": "p",
+          "html": "We’ll open up the chords, follow those moving notes, and use them to make choices on the guitar. By the end, you’ll have a way to hear the progression, a nearby route through its chords, and material for a melody or variation of your own."
+        },
+        {
+          "t": "tool",
+          "tool": "play",
+          "id": "creep-jam",
+          "name": "Hear the four chords · Study arrangement (G – B – C – Cm)",
+          "key": "G",
+          "mode": "major",
+          "bars": "I III IV iv",
+          "tempo": 92,
+          "meter": "4/4",
+          "style": "indie",
+          "grips": "G:355433,B:x24442,C:x35553,Cm:x35543",
+          "practice": 2,
+          "set": "G,B,C,Cm",
+          "keep": { "label": "Keep study arrangement" },
+          "lead": "Start here: press <strong>Play along</strong> to hear the four-chord loop in a clear study arrangement, or tap any chord chart below to hear its exact strings."
+        },
+        {
+          "t": "video",
+          "id": "creep-video",
+          "youtube": "XFkzRNyygfk",
+          "title": "Official recording · Radiohead — Creep (1992)",
+          "lead": "Keep the original recording (Radiohead, 1992; co-credited with Albert Hammond &amp; Mike Hazlewood) close as a reference point. Throughout the lesson, listening checkpoints return you to specific moments so you can hear each harmonic detail inside the real track.",
+          "credit": "Official Radiohead upload via YouTube privacy-enhanced player (youtube-nocookie.com).",
+          "checkpoints": [
+            { "sec": 0, "label": "Clean verse opening", "note": "0:00 — Restrained clean electric arpeggiation outlining G → B → C → Cm." },
+            { "sec": 19, "label": "First C → Cm turn", "note": "0:19 — Listen to the major third E settle down one semitone to E♭ before returning home to G." },
+            { "sec": 58, "label": "Distorted chorus entry", "note": "0:58 — Distortion enters heavily, yet arpeggiated chord tones and upper voices still carry the harmonic turn." },
+            { "sec": 122, "label": "Bridge dynamic peak", "note": "2:02 — Same four-chord harmonic engine supporting the widest dynamic swell of the song." }
+          ]
+        },
+        {
+          "t": "quote",
+          "html": "<strong>Teaching reduction notice:</strong> The four-chord cycle <code>G – B – C – Cm</code> is an analytical reduction that isolates the song’s harmonic core for study, leaving room for the recording’s expressive embellishments. All interactive passages, picking exercises, and creative variations below are original Interval study arrangements — never a full tablature, score, or lyric transcription."
+        },
+
+        {
+          "t": "h2",
+          "id": "ch1-what-is-in-it",
+          "text": "1. You know the shape. What is in it?"
+        },
+        {
+          "t": "p",
+          "html": "<em>“Six strings are sounding. How many different note names make this chord?”</em>"
+        },
+        {
+          "t": "p",
+          "html": "Start with a familiar six-string <code>G</code> barre chord: <code>3–5–5–4–3–3</code> from low E to high E. Strummed bottom to top, those six strings produce <code>G2 – D3 – G3 – B3 – D4 – G4</code>. Open the chord up and those six pitches gather into just three labelled ingredient families:"
+        },
+        {
+          "t": "table",
+          "caption": "Inside the six-string G barre grip (<code>3–5–5–4–3–3</code>): six strings, three chord ingredients.",
+          "head": ["Chord ingredient", "Where it appears in this grip", "Strings (6 = low E)"],
+          "rows": [
+            ["<strong>Root: G</strong>", "<code>G2, G3, G4</code> (three octaves)", "Strings 6, 4, and 1"],
+            ["<strong>Major third: B</strong>", "<code>B3</code> (stated once)", "String 3"],
+            ["<strong>Fifth: D</strong>", "<code>D3, D4</code> (two octaves)", "Strings 5 and 2"]
+          ]
+        },
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "creep-ch1-open-g",
+          "kicker": "Chapter 1 · Open the grip",
+          "title": "From six sounding strings to a compact three-string seed",
+          "tonic": "G",
+          "scale": "major",
+          "tuning": "standard",
+          "neck": { "from": 1, "to": 7 },
+          "exact": true,
+          "bpm": 84,
+          "play": "chord",
+          "stateLabel": "Inspect",
+          "degreeWord": "Chord tones",
+          "keep": { "label": "Keep compact G triad (5–4–3)" },
+          "states": [
+            {
+              "id": "full-barre",
+              "label": "Full G barre (3-5-5-4-3-3)",
+              "root": "G",
+              "contacts": [[6, 3], [5, 5], [4, 5], [3, 4], [2, 3], [1, 3]],
+              "refs": [["Sounding pitches", "G2 · D3 · G3 · B3 · D4 · G4"], ["Unique notes", "G · B · D"]],
+              "listen": "Six strings are sounding, but the chord contains only three note names. The guitar shape spreads G, B, and D across the instrument and doubles some of them."
+            },
+            {
+              "id": "family-root",
+              "label": "Root: G (G2, G3, G4)",
+              "root": "G",
+              "contacts": [[6, 3], [4, 5], [1, 3]],
+              "refs": [["Ingredient", "Root (1)"], ["Octaves", "G2 · G3 · G4"]],
+              "listen": "Three strings play the exact same note name across two octaves — anchoring the chord’s floor, middle, and ceiling."
+            },
+            {
+              "id": "family-third",
+              "label": "Major third: B (B3)",
+              "root": "G",
+              "contacts": [[3, 4]],
+              "refs": [["Ingredient", "Major third (3)"], ["Pitch", "B3 on G string fret 4"]],
+              "listen": "Only one string in the entire six-string barre carries B — yet this single note decides that the chord is major rather than minor."
+            },
+            {
+              "id": "family-fifth",
+              "label": "Fifth: D (D3, D4)",
+              "root": "G",
+              "contacts": [[5, 5], [2, 3]],
+              "refs": [["Ingredient", "Fifth (5)"], ["Octaves", "D3 · D4"]],
+              "listen": "The fifth reinforces the root in two registers without deciding major or minor."
+            },
+            {
+              "id": "thinned-four",
+              "label": "Remove doubled low root & 5th",
+              "root": "G",
+              "contacts": [[4, 5], [3, 4], [2, 3], [1, 3]],
+              "refs": [["Voicing", "G3 · B3 · D4 · G4"], ["What changed", "Low G2 and D3 muted"]],
+              "listen": "Remove the low root and low fifth: the sound becomes lighter and leaves room for a bass player, while G major remains immediately recognisable."
+            },
+            {
+              "id": "compact-triad",
+              "label": "Compact triad: D–G–B (5-4-3)",
+              "root": "G",
+              "contacts": [[4, 5, "mid1"], [3, 4, "mid2"], [2, 3, "thread"]],
+              "refs": [["Compact seed", "D/G/B strings: 5–4–3"], ["Pitches", "G3 – B3 – D4 (1 – 3 – 5)"]],
+              "listen": "One root (G3), one third (B3), one fifth (D4) on three adjacent middle strings. This compact triad becomes the seed for the rest of the lesson — and requires zero six-string barre strength."
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "html": "The chord’s identity comes from those three relationships — root, third, and fifth. The <strong>voicing</strong> determines how you arrange them across the strings. Compare the full barre, the compact <code>5–4–3</code> triad, and open <code>G</code> side by side in the Chord Book:"
+        },
+        {
+          "t": "tool",
+          "tool": "chords",
+          "id": "creep-ch1-chords",
+          "title": "Three voicings of G major: same three note names, three weights",
+          "chords": "G:355433,G:xx543x,G:320003",
+          "under": "strings",
+          "lead": "Tap each chart to hear it. Every one is built exclusively from <code>G</code>, <code>B</code>, and <code>D</code>. Now compare those chord ingredients with the notes the key of G major would normally give us."
+        },
+
+        {
+          "t": "h2",
+          "id": "ch2-two-changes",
+          "text": "2. Two small changes in a major key"
+        },
+        {
+          "t": "p",
+          "html": "<em>“If this is in G major, why are B major and C minor here?”</em>"
+        },
+        {
+          "t": "p",
+          "html": "Keep <code>G</code> as our tonal reference. The G major scale supplies seven notes: <code>G – A – B – C – D – E – F♯</code>. If we build triads on <code>G</code>, <code>B</code>, and <code>C</code> by taking alternate notes strictly from that collection, here is what G major naturally gives us:"
+        },
+        {
+          "t": "table",
+          "caption": "Chords supplied strictly by G major (<code>G–A–B–C–D–E–F♯</code>) versus the song’s two single-note alterations.",
+          "head": ["Starting note", "Notes supplied by G major", "Diatonic result", "In Creep’s reduction"],
+          "rows": [
+            ["<code>G</code>", "<code>G – B – D</code>", "<strong>G major</strong> (<code>I</code>)", "Unchanged: <code>G – B – D</code>"],
+            ["<code>B</code>", "<code>B – D – F♯</code>", "<strong>B minor</strong> (<code>iii</code>)", "<code>D → D♯</code> makes <strong>B major</strong> (<code>B – D♯ – F♯</code>)"],
+            ["<code>C</code>", "<code>C – E – G</code>", "<strong>C major</strong> (<code>IV</code>)", "Bar 3 keeps <code>C</code>; Bar 4 lowers <code>E → E♭</code> for <strong>C minor</strong> (<code>C – E♭ – G</code>)"]
+          ]
+        },
+        {
+          "t": "p",
+          "html": "Undo and restore those two alterations yourself. Use the two independent switches below — <code>Bm / B</code> for the second chord and <code>C / Cm</code> for the fourth chord — to audition all four combinations with matched timing, register, voicing, and bass support. Notice how each alteration contributes on its own, then how they feel working together, in whatever words make sense to your ear:"
+        },
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "creep-ch2-combinator",
+          "kicker": "Chapter 2 · Undo & restore the changes",
+          "title": "Four matched progressions: toggle Bm / B and C / Cm independently",
+          "tonic": "G",
+          "scale": "major",
+          "tuning": "standard",
+          "neck": { "from": 1, "to": 7 },
+          "exact": true,
+          "bpm": 88,
+          "play": "seq",
+          "playLabel": "Hear 4-bar loop",
+          "matrix": {
+            "autoPlay": true,
+            "a": {
+              "label": "2nd chord",
+              "options": [
+                { "id": "Bm", "label": "Bm (D♮)" },
+                { "id": "B", "label": "B (D♯)" }
+              ]
+            },
+            "b": {
+              "label": "4th chord",
+              "options": [
+                { "id": "C", "label": "C (E♮)" },
+                { "id": "Cm", "label": "Cm (E♭)" }
+              ]
+            }
+          },
+          "keep": { "label": "Keep chosen harmonic variant" },
+          "states": [
+            {
+              "id": "Bm_C",
+              "label": "G – Bm – C – C",
+              "contacts": [[4, 5], [3, 4], [2, 3], [4, 4], [2, 5], [3, 5]],
+              "refs": [["Progression", "G – Bm – C – C"], ["Outside notes", "None (pure G major: G A B C D E F♯)"]],
+              "seq": [
+                { "contacts": [[4, 5], [3, 4], [2, 3]], "bass": "G2", "at": 0, "len": 2.1 },
+                { "contacts": [[4, 4], [3, 4], [2, 3]], "bass": "B2", "at": 2.2, "len": 2.1 },
+                { "contacts": [[4, 5], [3, 5], [2, 5]], "bass": "C3", "at": 4.4, "len": 2.1 },
+                { "contacts": [[4, 5], [3, 5], [2, 5]], "bass": "C3", "at": 6.6, "len": 2.4 }
+              ],
+              "beats": 9.4,
+              "listen": "Strictly diatonic in G major: D stays D♮ in Bar 2 (Bm), and E stays E♮ through Bars 3 and 4 (C – C)."
+            },
+            {
+              "id": "B_C",
+              "label": "G – B – C – C",
+              "contacts": [[4, 5], [3, 4], [2, 3], [4, 4], [2, 4], [2, 5], [3, 5]],
+              "emph": ["♯5"],
+              "refs": [["Progression", "G – B – C – C"], ["Active alteration", "Bar 2: D → D♯ (Bm becomes B)"]],
+              "seq": [
+                { "contacts": [[4, 5], [3, 4], [2, 3]], "bass": "G2", "at": 0, "len": 2.1 },
+                { "contacts": [[4, 4], [3, 4], [2, 4]], "bass": "B2", "at": 2.2, "len": 2.1 },
+                { "contacts": [[4, 5], [3, 5], [2, 5]], "bass": "C3", "at": 4.4, "len": 2.1 },
+                { "contacts": [[4, 5], [3, 5], [2, 5]], "bass": "C3", "at": 6.6, "len": 2.4 }
+              ],
+              "beats": 9.4,
+              "listen": "Raising D to D♯ turns Bar 2 into B major and pushes the upper voice upward by half step into C major’s E — while Bar 4 stays bright on C."
+            },
+            {
+              "id": "Bm_Cm",
+              "label": "G – Bm – C – Cm",
+              "contacts": [[4, 5], [3, 4], [2, 3], [4, 4], [3, 5], [2, 5], [2, 4]],
+              "emph": ["♭6"],
+              "refs": [["Progression", "G – Bm – C – Cm"], ["Active alteration", "Bar 4: E → E♭ (C becomes Cm)"]],
+              "seq": [
+                { "contacts": [[4, 5], [3, 4], [2, 3]], "bass": "G2", "at": 0, "len": 2.1 },
+                { "contacts": [[4, 4], [3, 4], [2, 3]], "bass": "B2", "at": 2.2, "len": 2.1 },
+                { "contacts": [[4, 5], [3, 5], [2, 5]], "bass": "C3", "at": 4.4, "len": 2.1 },
+                { "contacts": [[4, 5], [3, 5], [2, 4]], "bass": "C3", "at": 6.6, "len": 2.4 }
+              ],
+              "beats": 9.4,
+              "listen": "Bar 2 remains diatonic Bm, so the surprise waits until Bar 4 when E drops one fret to E♭ and leans back down into G’s fifth (D)."
+            },
+            {
+              "id": "B_Cm",
+              "label": "G – B – C – Cm",
+              "contacts": [[4, 5], [3, 4], [2, 3], [4, 4], [2, 4], [3, 5], [2, 5]],
+              "emph": ["♯5", "♭6"],
+              "refs": [["Progression", "G – B – C – Cm"], ["Active alterations", "D → D♯ in Bar 2 · E → E♭ in Bar 4"]],
+              "seq": [
+                { "contacts": [[4, 5], [3, 4], [2, 3]], "bass": "G2", "at": 0, "len": 2.1 },
+                { "contacts": [[4, 4], [3, 4], [2, 4]], "bass": "B2", "at": 2.2, "len": 2.1 },
+                { "contacts": [[4, 5], [3, 5], [2, 5]], "bass": "C3", "at": 4.4, "len": 2.1 },
+                { "contacts": [[4, 5], [3, 5], [2, 4]], "bass": "C3", "at": 6.6, "len": 2.4 }
+              ],
+              "beats": 9.4,
+              "listen": "Both alterations join into one continuous rise-and-fall arc on the B string: D (fret 3) → D♯ (fret 4) → E (fret 5) → E♭ (fret 4)."
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "html": "Now isolate each single-note change up close. First compare Bar 2’s <code>B major</code> against diatonic <code>B minor</code>:"
+        },
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "creep-compare-b",
+          "kicker": "Chapter 2 · Single-note isolate A",
+          "title": "Bar 2 up close: B major (D♯4) vs. diatonic B minor (D♮4)",
+          "tonic": "G",
+          "scale": "major",
+          "tuning": "standard",
+          "neck": { "from": 1, "to": 6 },
+          "compare": "first",
+          "diff": true,
+          "exact": true,
+          "bpm": 92,
+          "play": "chord",
+          "states": [
+            {
+              "id": "b-maj",
+              "label": "B major (D♯4)",
+              "root": "B",
+              "contacts": [[5, 2, "bass"], [4, 4, "mid1"], [3, 4, "mid2"], [2, 4, "thread"]],
+              "listen": "Above B and F♯, D♯ is a major third — outside G major, leaning upward by one fret toward E."
+            },
+            {
+              "id": "b-min",
+              "label": "B minor (D♮4)",
+              "root": "B",
+              "frameScale": "minor",
+              "voiceFromPrev": true,
+              "contacts": [[5, 2, "bass"], [4, 4, "mid1"], [3, 4, "mid2"], [2, 3, "thread"]],
+              "changed": "Only string 2 moved one fret lower (D♯4 → D4).",
+              "stayed": "B2, F♯3, and B3 stayed untouched.",
+              "listen": "D♮ belongs to G major and settles inside the key without pushing into C."
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "html": "Next, give <code>C → Cm</code> room to be heard. Freeze <code>C major</code>: keep <code>C</code> and <code>G</code> sounding where they are while <code>E</code> snaps discretely one fret lower to <code>E♭</code> (a clean chord-tone change, not a pitch bend). Above <code>C</code>, <code>E</code> is a major third and <code>E♭</code> is a minor third; <code>C</code> and <code>G</code> stayed where they were. Changing that one chord tone changed the chord’s quality:"
+        },
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "creep-compare-cm",
+          "kicker": "Chapter 2 · Freeze C & move one note",
+          "title": "Bar 3 → Bar 4: snap E4 down one fret to E♭4 while C and G hold still",
+          "tonic": "G",
+          "scale": "major",
+          "tuning": "standard",
+          "neck": { "from": 2, "to": 7 },
+          "compare": "first",
+          "diff": true,
+          "exact": true,
+          "bpm": 88,
+          "play": "chord",
+          "versions": [
+            {
+              "id": "freeze",
+              "label": "Freeze C vs. Cm",
+              "compare": "first",
+              "states": [
+                {
+                  "id": "c-maj",
+                  "label": "C major (E4 at fret 5)",
+                  "root": "C",
+                  "contacts": [[5, 3, "bass"], [4, 5, "mid1"], [3, 5, "mid2"], [2, 5, "thread"]],
+                  "refs": [["Held chord tones", "C3 · G3 · C4"], ["Active third", "E4 (major 3rd above C)"]],
+                  "listen": "Above C, E is a major third (4 semitones). C and G establish the frame."
+                },
+                {
+                  "id": "c-min",
+                  "label": "C minor (E♭4 at fret 4)",
+                  "root": "C",
+                  "frameScale": "minor",
+                  "voiceFromPrev": true,
+                  "contacts": [[5, 3, "bass"], [4, 5, "mid1"], [3, 5, "mid2"], [2, 4, "thread"]],
+                  "refs": [["Held chord tones", "C3 · G3 · C4 (unchanged)"], ["Active third", "E♭4 (minor 3rd above C)"]],
+                  "changed": "E4 snaps discretely one fret lower to E♭4 on B-string fret 4.",
+                  "stayed": "C3, G3, and C4 stayed where they were.",
+                  "listen": "Changing that single chord tone changed the chord’s quality from major to minor — and set up B-string frets 5 → 4 → 3 (E → E♭ → D) back to G."
+                }
+              ]
+            },
+            {
+              "id": "turnaround",
+              "label": "Compare 3 turnarounds to G",
+              "states": [
+                {
+                  "id": "ccg",
+                  "label": "C – C – G",
+                  "contacts": [[4, 5], [3, 5], [2, 5], [3, 4], [2, 3]],
+                  "play": "seq",
+                  "playLabel": "Hear C – C – G",
+                  "seq": [
+                    { "contacts": [[4, 5], [3, 5], [2, 5]], "bass": "C3", "at": 0, "len": 1.9 },
+                    { "contacts": [[4, 5], [3, 5], [2, 5]], "bass": "C3", "at": 2.0, "len": 1.9 },
+                    { "contacts": [[4, 5], [3, 4], [2, 3]], "bass": "G2", "at": 4.0, "len": 2.5 }
+                  ],
+                  "beats": 6.8,
+                  "listen": "Two bars of C major returning to G: the top voice steps a whole tone from E4 straight to D4."
+                },
+                {
+                  "id": "ccmg",
+                  "label": "C – Cm – G",
+                  "contacts": [[4, 5], [3, 5], [2, 5], [2, 4], [3, 4], [2, 3]],
+                  "play": "seq",
+                  "playLabel": "Hear C – Cm – G",
+                  "seq": [
+                    { "contacts": [[4, 5], [3, 5], [2, 5]], "bass": "C3", "at": 0, "len": 1.9 },
+                    { "contacts": [[4, 5], [3, 5], [2, 4]], "bass": "C3", "at": 2.0, "len": 1.9 },
+                    { "contacts": [[4, 5], [3, 4], [2, 3]], "bass": "G2", "at": 4.0, "len": 2.5 }
+                  ],
+                  "beats": 6.8,
+                  "listen": "Major turning into minor in front of you: B-string frets 5 → 4 → 3 sing E → E♭ → D into G."
+                },
+                {
+                  "id": "cmcmg",
+                  "label": "Cm – Cm – G",
+                  "contacts": [[4, 5], [3, 5], [2, 4], [3, 4], [2, 3]],
+                  "play": "seq",
+                  "playLabel": "Hear Cm – Cm – G",
+                  "seq": [
+                    { "contacts": [[4, 5], [3, 5], [2, 4]], "bass": "C3", "at": 0, "len": 1.9 },
+                    { "contacts": [[4, 5], [3, 5], [2, 4]], "bass": "C3", "at": 2.0, "len": 1.9 },
+                    { "contacts": [[4, 5], [3, 4], [2, 3]], "bass": "G2", "at": 4.0, "len": 2.5 }
+                  ],
+                  "beats": 6.8,
+                  "listen": "Arriving directly on Cm removes the bright E♮ contrast — proving that the movement from major to minor contributes beyond simply placing a minor chord in the bar."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "tool",
+          "tool": "practice",
+          "id": "creep-ch2-arp-prac",
+          "ex": "arpeggios",
+          "level": 2,
+          "title": "Hear the third decide major vs. minor in Arpeggio Outlines",
+          "lead": "Walk one chord note by note in a single position so your ear locks onto the third that flips major into minor."
+        },
+        {
+          "t": "checkpoint",
+          "id": "creep-cp-ch2",
+          "youtube": "XFkzRNyygfk",
+          "sec": 19,
+          "title": "Listening checkpoint · Hear C → Cm in the recording (0:19)",
+          "cta": "Jump to 0:19 in recording",
+          "listen": "Listen at 0:19 as C major’s third (E) drops one fret to E♭ on Cm and glides back into G. Notice how clearly that single moving note stands out now."
+        },
+
+        {
+          "t": "h2",
+          "id": "ch3-voices-stay-close",
+          "text": "3. The roots travel; the voices stay close"
+        },
+        {
+          "t": "p",
+          "html": "<em>“How can the chord roots move so far while the notes inside them barely move?”</em>"
+        },
+        {
+          "t": "p",
+          "html": "This is the lesson’s central reveal. The bass roots travel long distances across the neck — <code>G2 → B2 → C3 → C3 → G2</code> — while the three upper voices on the <code>D</code>, <code>G</code>, and <code>B</code> strings barely move a finger’s width:"
+        },
+        {
+          "t": "table",
+          "caption": "Playable three-string upper-voice route across <code>D</code>, <code>G</code>, and <code>B</code> strings.",
+          "head": ["Full harmony", "Guitar voicing", "D-string fret", "G-string fret", "B-string fret (upper line)"],
+          "rows": [
+            ["<strong>G</strong>", "<code>G</code> (<code>G3–B3–D4</code>)", "<code>5</code> (<code>G3</code>)", "<code>4</code> (<code>B3</code>)", "<code>3</code> (<code>D4</code>)"],
+            ["<strong>B</strong>", "<code>B/F♯</code> (<code>F♯3–B3–D♯4</code>)", "<code>4</code> (<code>F♯3</code>)", "<code>4</code> (<code>B3</code>)", "<code>4</code> (<code>D♯4</code>)"],
+            ["<strong>C</strong>", "<code>C/G</code> (<code>G3–C4–E4</code>)", "<code>5</code> (<code>G3</code>)", "<code>5</code> (<code>C4</code>)", "<code>5</code> (<code>E4</code>)"],
+            ["<strong>Cm</strong>", "<code>Cm/G</code> (<code>G3–C4–E♭4</code>)", "<code>5</code> (<code>G3</code>)", "<code>5</code> (<code>C4</code>)", "<code>4</code> (<code>E♭4</code>)"],
+            ["<strong>Return to G</strong>", "<code>G</code> (<code>G3–B3–D4</code>)", "<code>5</code> (<code>G3</code>)", "<code>4</code> (<code>B3</code>)", "<code>3</code> (<code>D4</code>)"]
+          ]
+        },
+        {
+          "t": "p",
+          "html": "Isolate the root-bass line first, then the B-string upper line (<code>3–4–5–4–3</code>), then mute the bass to hear why the guitar grips alone are inversions (<code>G, B/F♯, C/G, Cm/G</code>), and finally restore the ensemble bass underneath:"
+        },
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "creep-ch3-isolator",
+          "kicker": "Chapter 3 · Isolate & recombine the voices",
+          "title": "Bass leaps, semitone upper line, audible inversions, and full ensemble",
+          "tonic": "G",
+          "scale": "major",
+          "tuning": "standard",
+          "neck": { "from": 1, "to": 7 },
+          "exact": true,
+          "bpm": 84,
+          "play": "seq",
+          "stateLabel": "Layer",
+          "keep": { "label": "Keep D/G/B close-voice route" },
+          "states": [
+            {
+              "id": "bass-only",
+              "label": "1 · Root bass (G2–B2–C3–C3–G2)",
+              "contacts": [[6, 3], [5, 2], [5, 3]],
+              "playLabel": "Hear root bass",
+              "refs": [["Active part", "Root bass alone"], ["Motion", "G2 (+4) → B2 (+1) → C3 (0) → C3 (−5) → G2"]],
+              "seq": [
+                [6, 3, 0, 1.9, 0.82],
+                [5, 2, 2.0, 1.9, 0.82],
+                [5, 3, 4.0, 1.9, 0.82],
+                [5, 3, 6.0, 1.9, 0.82],
+                [6, 3, 8.0, 2.4, 0.85]
+              ],
+              "beats": 10.6,
+              "listen": "The roots travel four semitones up from G2 to B2, step to C3, and drop a fourth back to G2."
+            },
+            {
+              "id": "upper-only",
+              "label": "2 · Upper line (B-string 3-4-5-4-3)",
+              "contacts": [[2, 3], [2, 4], [2, 5]],
+              "playLabel": "Hear upper line",
+              "refs": [["Active part", "B-string melody"], ["Pitches", "D4 → D♯4 → E4 → E♭4 → D4"]],
+              "seq": [
+                [2, 3, 0, 1.9, 0.86],
+                [2, 4, 2.0, 1.9, 0.86],
+                [2, 5, 4.0, 1.9, 0.86],
+                [2, 4, 6.0, 1.9, 0.86],
+                [2, 3, 8.0, 2.4, 0.88]
+              ],
+              "beats": 10.6,
+              "listen": "Play frets 3 – 4 – 5 – 4 – 3 on the B string: two semitone steps up and two semitone steps home."
+            },
+            {
+              "id": "triads-nobass",
+              "label": "3 · Mute bass (G → B/F♯ → C/G → Cm/G)",
+              "contacts": [[4, 5], [3, 4], [2, 3], [4, 4], [2, 4], [3, 5], [2, 5]],
+              "playLabel": "Hear isolated triads",
+              "refs": [["Guitar voicings", "G · B/F♯ · C/G · Cm/G"], ["Root bass", "Muted (hear F♯3 and G3 at bottom of grips)"]],
+              "seq": [
+                { "contacts": [[4, 5], [3, 4], [2, 3]], "at": 0, "len": 1.9 },
+                { "contacts": [[4, 4], [3, 4], [2, 4]], "at": 2.0, "len": 1.9 },
+                { "contacts": [[4, 5], [3, 5], [2, 5]], "at": 4.0, "len": 1.9 },
+                { "contacts": [[4, 5], [3, 5], [2, 4]], "at": 6.0, "len": 1.9 },
+                { "contacts": [[4, 5], [3, 4], [2, 3]], "at": 8.0, "len": 2.4 }
+              ],
+              "beats": 10.6,
+              "listen": "With the bass muted, the lowest guitar note is F♯3 under B (second inversion, B/F♯) and G3 under C and Cm (second inversion, C/G and Cm/G) — smooth and floating."
+            },
+            {
+              "id": "full-ensemble",
+              "label": "4 · Restore root bass + triads",
+              "contacts": [[6, 3], [5, 2], [5, 3], [4, 5], [3, 4], [2, 3], [4, 4], [2, 4], [3, 5], [2, 5]],
+              "playLabel": "Hear full voices",
+              "refs": [["Guitar voicings", "5-4-3 → 4-4-4 → 5-5-5 → 5-5-4 → 5-4-3"], ["Full harmony", "G → B → C → Cm → G"]],
+              "seq": [
+                { "contacts": [[4, 5], [3, 4], [2, 3]], "bass": "G2", "at": 0, "len": 1.9 },
+                { "contacts": [[4, 4], [3, 4], [2, 4]], "bass": "B2", "at": 2.0, "len": 1.9 },
+                { "contacts": [[4, 5], [3, 5], [2, 5]], "bass": "C3", "at": 4.0, "len": 1.9 },
+                { "contacts": [[4, 5], [3, 5], [2, 4]], "bass": "C3", "at": 6.0, "len": 1.9 },
+                { "contacts": [[4, 5], [3, 4], [2, 3]], "bass": "G2", "at": 8.0, "len": 2.4 }
+              ],
+              "beats": 10.6,
+              "listen": "Restore the lower B2 and C3 bass roots underneath the compact guitar grips: now you hear why chord root, lowest guitar note, and ensemble bass are related yet distinct."
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "html": "Step chord by chord below to inspect every individual voice connection:<ul><li>From <strong>G to B major</strong>, <code>B3</code> stays still while <code>G3</code> falls one fret to <code>F♯3</code> and <code>D4</code> rises one fret to <code>D♯4</code>.</li><li>From <strong>B to C</strong>, all three notes in this voicing rise by exactly one semitone (<code>4–4–4 → 5–5–5</code>).</li><li>From <strong>Cm back to G</strong>, <code>G3</code> stays still while <code>C4</code> falls one fret to <code>B3</code> and <code>E♭4</code> falls one fret to <code>D4</code>.</li></ul>"
+        },
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "creep-thread",
+          "kicker": "Chapter 3 · Every voice & enharmonic pivot",
+          "title": "Step bar by bar: common tones, semitone arrows, and one fret with two meanings",
+          "tonic": "G",
+          "scale": "major",
+          "tuning": "standard",
+          "neck": { "from": 1, "to": 7 },
+          "compare": "prev",
+          "shared": "prev",
+          "exact": true,
+          "through": true,
+          "throughLabel": "Play all 4 bars",
+          "bpm": 86,
+          "play": "chord",
+          "predict": {
+            "q": "Freeze <strong>B</strong> (Bar 2), then <strong>Cm</strong> (Bar 4). The upper voice occupies <strong>B-string fret 4</strong> in both chords — your finger returns to the exact same physical fret. Why does its label change from <strong>D♯</strong> to <strong>E♭</strong>?",
+            "cta": "I’ve guessed. Show me.",
+            "a": "Your finger returned to the same fret; what changed was the note’s relationship to the chord. Over <strong>B</strong> (<code>B–D♯–F♯</code>), fret 4 is a <strong>major third</strong> (<code>D♯</code>) rising to <code>E</code>. Over <strong>Cm</strong> (<code>C–E♭–G</code>), fret 4 is a <strong>minor third</strong> (<code>E♭</code>) falling back to <code>D</code>. Enharmonic spelling records the job the note is doing.",
+            "state": "cm-iv"
+          },
+          "states": [
+            {
+              "id": "g-home",
+              "label": "Bar 1 · G (5-4-3)",
+              "root": "G",
+              "contacts": [[6, 3, "bass"], [4, 5, "mid1"], [3, 4, "mid2"], [2, 3, "thread"]],
+              "refs": [["Guitar voicing", "G (5–4–3)"], ["Full harmony", "G major"], ["Upper voice", "D4 (5th of G)"]],
+              "listen": "Home in G major: G3, B3, and D4 sit comfortably across frets 5, 4, and 3 over low G2."
+            },
+            {
+              "id": "b-sec-dom",
+              "label": "Bar 2 · B (4-4-4)",
+              "root": "B",
+              "voiceFromPrev": true,
+              "contacts": [[5, 2, "bass"], [4, 4, "mid1"], [3, 4, "mid2"], [2, 4, "thread"]],
+              "refs": [["Guitar voicing", "B/F♯ (4–4–4)"], ["Full harmony", "B major"], ["B-string fret 4", "D♯4 · major 3rd of B"]],
+              "changed": "G3 falls −1 fret to F♯3; D4 rises +1 fret to D♯4.",
+              "stayed": "B3 on G-string fret 4 stays physically pinned (3rd of G becomes root of B).",
+              "listen": "Contrary semitone motion around a stationary B3! On B-string fret 4, the note is D♯ — the bright major third of B."
+            },
+            {
+              "id": "c-subdom",
+              "label": "Bar 3 · C (5-5-5)",
+              "root": "C",
+              "voiceFromPrev": true,
+              "contacts": [[5, 3, "bass"], [4, 5, "mid1"], [3, 5, "mid2"], [2, 5, "thread"]],
+              "refs": [["Guitar voicing", "C/G (5–5–5)"], ["Full harmony", "C major"], ["Upper voice", "E4 · major 3rd of C"]],
+              "changed": "All three upper voices rise +1 semitone together (4–4–4 → 5–5–5).",
+              "stayed": "Identical compact three-string barre geometry, shifted one fret up.",
+              "listen": "F♯3 → G3, B3 → C4, and D♯4 → E4: total three-voice parallel semitone lift into C major."
+            },
+            {
+              "id": "cm-iv",
+              "label": "Bar 4 · Cm (5-5-4)",
+              "root": "C",
+              "frameScale": "minor",
+              "voiceFromPrev": true,
+              "contacts": [[5, 3, "bass"], [4, 5, "mid1"], [3, 5, "mid2"], [2, 4, "thread"]],
+              "refs": [["Guitar voicing", "Cm/G (5–5–4)"], ["Full harmony", "C minor"], ["B-string fret 4", "E♭4 · minor 3rd of C"]],
+              "changed": "Only B-string moves −1 fret (E4 → E♭4); returning to G, C4 → B3 and E♭4 → D4 while G3 stays.",
+              "stayed": "G3 and C4 hold fast on fret 5 (and G3 stays right through the loop boundary back into G!).",
+              "listen": "Your finger is back on B-string fret 4 — now heard and spelled as E♭, the minor third of C, ready to settle down to D4."
+            }
+          ]
+        },
+        {
+          "t": "tool",
+          "tool": "practice",
+          "id": "creep-ch3-triads-prac",
+          "ex": "triads",
+          "level": 2,
+          "title": "Practice close three-string voice leading in Triad Chains",
+          "lead": "Carry progressions across three adjacent strings while moving your hand as little as possible and spotting every held common tone."
+        },
+
+        {
+          "t": "h2",
+          "id": "ch4-another-shape",
+          "text": "4. The same music in another shape"
+        },
+        {
+          "t": "p",
+          "html": "<em>“What stays the same when your fingering changes?”</em>"
+        },
+        {
+          "t": "p",
+          "html": "Keep our compact <code>C/G</code> chord active: <code>G3 – C4 – E4</code>. Those exact three pitches — in the exact same octaves — live in two different places on the neck: frets <code>5–5–5</code> on the <code>D/G/B</code> strings, and frets <code>10–10–9</code> on the <code>A/D/G</code> strings. Lowering <code>E4</code> to <code>E♭4</code> turns <code>5–5–5</code> into <code>5–5–4</code> and <code>10–10–9</code> into <code>10–10–8</code>:"
+        },
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "creep-ch4-routes",
+          "kicker": "Chapter 4 · Same pitches, two routes",
+          "title": "Exact-octave C/G and Cm/G on D/G/B (fret 5) vs. A/D/G (fret 10)",
+          "tonic": "C",
+          "scale": "major",
+          "tuning": "standard",
+          "neck": { "from": 3, "to": 12 },
+          "compare": "first",
+          "exact": true,
+          "bpm": 84,
+          "play": "chord",
+          "versions": [
+            {
+              "id": "c-routes",
+              "label": "C/G (G3–C4–E4)",
+              "compare": "first",
+              "states": [
+                {
+                  "id": "c-dgb",
+                  "label": "D/G/B route (5–5–5)",
+                  "root": "C",
+                  "contacts": [[4, 5, "vG"], [3, 5, "vC"], [2, 5, "v3"]],
+                  "refs": [["Pitches", "G3 · C4 · E4"], ["Route", "Strings 4–3–2 at fret 5 (A-family core)"]],
+                  "listen": "Sounding pitches G3, C4, and E4 on the middle three strings."
+                },
+                {
+                  "id": "c-adg",
+                  "label": "A/D/G route (10–10–9)",
+                  "root": "C",
+                  "contacts": [[5, 10, "vG"], [4, 10, "vC"], [3, 9, "v3"]],
+                  "refs": [["Pitches", "G3 · C4 · E4 (identical octaves!)"], ["Route", "Strings 5–4–3 around fret 10 (E-family core)"]],
+                  "changed": "The fingering moved 5 frets up and one string thicker.",
+                  "stayed": "Every single MIDI pitch (G3, C4, E4) is 100% identical.",
+                  "listen": "The fingering locates the notes. When you find those notes through another route, the harmonic relationship comes with them."
+                }
+              ]
+            },
+            {
+              "id": "cm-routes",
+              "label": "Cm/G (G3–C4–E♭4)",
+              "compare": "first",
+              "states": [
+                {
+                  "id": "cm-dgb",
+                  "label": "D/G/B route (5–5–4)",
+                  "root": "C",
+                  "frameScale": "minor",
+                  "contacts": [[4, 5, "vG"], [3, 5, "vC"], [2, 4, "v3"]],
+                  "refs": [["Pitches", "G3 · C4 · E♭4"], ["Moving third", "B string: fret 5 → 4"]],
+                  "listen": "Cm/G on D/G/B strings: E4 lowered one fret to E♭4 on the B string."
+                },
+                {
+                  "id": "cm-adg",
+                  "label": "A/D/G route (10–10–8)",
+                  "root": "C",
+                  "frameScale": "minor",
+                  "contacts": [[5, 10, "vG"], [4, 10, "vC"], [3, 8, "v3"]],
+                  "refs": [["Pitches", "G3 · C4 · E♭4 (identical octaves!)"], ["Moving third", "G string: fret 9 → 8"]],
+                  "changed": "Different string set and shape.",
+                  "stayed": "Same exact G3–C4–E♭4 pitches and the same −1 semitone drop on the third.",
+                  "listen": "Whether on B-string 5→4 or G-string 9→8, you are lowering the exact same E4 to E♭4."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "html": "Expand those two compact cores into their full <strong>CAGED</strong> chord families and CAGED immediately answers a practical question — <em>Where else can I make this sound?</em>"
+        },
+        {
+          "t": "table",
+          "caption": "Expanding the two routes into full A-family and E-family CAGED grips (root anchors in bold; both lower <code>E4 → E♭4</code>).",
+          "head": ["CAGED family", "C major", "C minor", "Where the third moves (E4 → E♭4)"],
+          "rows": [
+            ["<strong>A-family</strong> (root anchor: A string fret 3)", "<code>x–<strong>3</strong>–5–5–5–3</code>", "<code>x–<strong>3</strong>–5–5–4–3</code>", "B string, fret <code>5 → 4</code>"],
+            ["<strong>E-family</strong> (root anchors: E strings fret 8 &amp; D string fret 10)", "<code><strong>8</strong>–10–<strong>10</strong>–9–8–<strong>8</strong></code>", "<code><strong>8</strong>–10–<strong>10</strong>–8–8–<strong>8</strong></code>", "G string, fret <code>9 → 8</code>"]
+          ]
+        },
+        {
+          "t": "tool",
+          "tool": "chords",
+          "id": "creep-ch4-caged-chords",
+          "title": "A-family and E-family C → Cm in the Chord Book",
+          "chords": "C:x35553,Cm:x35543,C:8.10.10.9.8.8,Cm:8.10.10.8.8.8",
+          "under": "strings",
+          "lead": "Tap <code>C</code> then <code>Cm</code> in the A-family pair, then in the E-family pair at fret 8. Watch the single moving finger in each shape."
+        },
+        {
+          "t": "p",
+          "html": "Now <strong>turn the chord into time</strong>. Sound the compact chord together first, then distribute those exact same notes through a simple original picking pattern (<code>D string → G string → B string → G string</code>):"
+        },
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "creep-ch4-arpeggio",
+          "kicker": "Chapter 4 · Turn the chord into time",
+          "title": "Simultaneous chord → unfolded picking pattern (D → G → B → G)",
+          "tonic": "C",
+          "scale": "major",
+          "tuning": "standard",
+          "neck": { "from": 2, "to": 7 },
+          "exact": true,
+          "bpm": 88,
+          "degreeWord": "Chord tones",
+          "keep": { "label": "Keep D→G→B→G picking route" },
+          "states": [
+            {
+              "id": "simul-cg",
+              "label": "1 · C/G together (5-5-5)",
+              "root": "C",
+              "play": "chord",
+              "playLabel": "Strum together",
+              "contacts": [[4, 5], [3, 5], [2, 5]],
+              "refs": [["Mode", "Simultaneous chord"], ["Pitches", "G3 + C4 + E4 together"]],
+              "listen": "All three notes arrive as a single vertical event."
+            },
+            {
+              "id": "arp-cg",
+              "label": "2 · Unfold C/G (G3–C4–E4–C4)",
+              "root": "C",
+              "play": "seq",
+              "playLabel": "Pick C/G pattern",
+              "contacts": [[4, 5], [3, 5], [2, 5]],
+              "refs": [["Picking order", "D string → G string → B string → G string"], ["Sequence", "G3 – C4 – E4 – C4"]],
+              "seq": [
+                [4, 5, 0, 0.95, 0.76],
+                [3, 5, 1.0, 0.95, 0.78],
+                [2, 5, 2.0, 1.05, 0.86],
+                [3, 5, 3.0, 0.95, 0.74]
+              ],
+              "beats": 4.2,
+              "listen": "Watch each note leave the simultaneous grip in turn — top note E4 gleams on beat 3."
+            },
+            {
+              "id": "arp-cmg",
+              "label": "3 · Unfold Cm/G (G3–C4–E♭4–C4)",
+              "root": "C",
+              "frameScale": "minor",
+              "play": "seq",
+              "playLabel": "Pick Cm/G pattern",
+              "contacts": [[4, 5], [3, 5], [2, 4]],
+              "refs": [["Picking order", "D string → G string → B string → G string"], ["Sequence", "G3 – C4 – E♭4 – C4"]],
+              "seq": [
+                [4, 5, 0, 0.95, 0.76],
+                [3, 5, 1.0, 0.95, 0.78],
+                [2, 4, 2.0, 1.05, 0.88],
+                [3, 5, 3.0, 0.95, 0.74]
+              ],
+              "beats": 4.2,
+              "listen": "Switch Labels above from Names to Chord tones as you repeat: full route, then root anchor C4, until your fingers know where 3 → ♭3 lives without looking."
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "html": "An <strong>arpeggio</strong> unfolds the chord through time. Its notes still belong to the chord you were just inspecting. Practice the finger transitions across all four chords right here:"
+        },
+        {
+          "t": "tool",
+          "tool": "changes",
+          "id": "creep-ch4-changes",
+          "set": "G,B,C,Cm",
+          "mode": "prep",
+          "title": "What stays between G, B, C, and Cm",
+          "lead": "Spot the anchor finger that stays or slides one fret between each pair before you put the changes on the clock."
+        },
+
+        {
+          "t": "h2",
+          "id": "ch5-band-speaks",
+          "text": "5. The band changes how the chords speak"
+        },
+        {
+          "t": "p",
+          "html": "<em>“How can familiar harmony support a much larger musical moment?”</em>"
+        },
+        {
+          "t": "p",
+          "html": "A chord can arrive as one attack or unfold as an arpeggio. Notes can ring across one another or leave gaps. The guitar can add an accent, lean into the groove, or leave room for another part. The pitches give us one part of the musical identity — listen now to what the performance contributes."
+        },
+        {
+          "t": "p",
+          "html": "Switch between three authored band arrangements below while the four chords stay fixed. When you are ready, press <strong>Silence guitar · you carry it</strong> to mute the study’s guitar part and carry the compact <code>5–4–3 → 4–4–4 → 5–5–5 → 5–5–4</code> chords or the <code>3–4–5–4–3</code> upper line yourself with the rhythm section:"
+        },
+        {
+          "t": "tool",
+          "tool": "play",
+          "id": "creep-ch5-arrangements",
+          "name": "Same four chords, three band characters",
+          "key": "G",
+          "mode": "major",
+          "bars": "I III IV iv",
+          "tempo": 92,
+          "meter": "4/4",
+          "style": "indie",
+          "grips": "no",
+          "carryGuitar": true,
+          "keep": { "label": "Keep chosen band arrangement" },
+          "vars": [
+            {
+              "id": "restrained",
+              "label": "Close & restrained",
+              "style": "ballad",
+              "tempo": 88,
+              "bars": "I III IV iv",
+              "gtrVoice": "clean",
+              "keysOn": false,
+              "note": "Changed: sparse clean attacks, light rim pulse, no keyboard pad — wide space around every picked chord tone."
+            },
+            {
+              "id": "ringing",
+              "label": "Open & ringing",
+              "style": "indie",
+              "tempo": 92,
+              "bars": "I III IV iv",
+              "gtrVoice": "clean",
+              "keysOn": true,
+              "note": "Changed: notes ring across one another over a steady drum groove and warm bass root foundation."
+            },
+            {
+              "id": "fullband",
+              "label": "Full band",
+              "style": "rock",
+              "tempo": 92,
+              "bars": "I III IV iv",
+              "gtrVoice": "electric",
+              "keysOn": true,
+              "note": "Changed: driven rock electric tone, full kick-and-snare backbeat weight, and sustained harmonic density."
+            }
+          ],
+          "lead": "Audition how attack density, sustain, tone, and drum support reshape the exact same harmony — then silence the band guitar to take the seat yourself."
+        },
+        {
+          "t": "p",
+          "html": "Look at how the guitar’s rhythmic attacks lock against the drummer’s kick, snare backbeat (beats 2 and 4), and eighth-note pulse:"
+        },
+        {
+          "t": "lab",
+          "kind": "pulse",
+          "id": "creep-ch5-pulse",
+          "kicker": "Chapter 5 · Guitar & drum alignment",
+          "title": "How the guitar’s attacks sit against kick, snare, and pulse",
+          "bpm": 92,
+          "stepsPerBeat": 2,
+          "states": [
+            {
+              "id": "arp-pocket",
+              "label": "Restrained 8th-note arpeggio vs. backbeat",
+              "steps": 8,
+              "count": "1 & 2 & 3 & 4 &",
+              "layers": [
+                { "name": "Guitar arpeggio attacks (accenting top voice on beat 3)", "hits": [0, 1, 2, 3, 4, 5, 6, 7], "accents": [0, 4], "sound": "click" },
+                { "name": "Kick (1, 3&) & Snare backbeat (2, 4)", "hits": [0, 5], "accents": [2, 6], "sound": "low" }
+              ],
+              "listen": "Steady eighth-note guitar picks weave smoothly through the kick on 1 and 3& while the snare anchors 2 and 4."
+            },
+            {
+              "id": "chorus-drive",
+              "label": "Pre-chorus pickup & heavy chorus accents",
+              "steps": 16,
+              "count": "1 e & a 2 e & a 3 e & a 4 e & a",
+              "layers": [
+                { "name": "Guitar chug pickups (4e, 4&) into Beat 1 downbeat", "hits": [0, 4, 8, 12, 13, 14], "accents": [0, 8, 14], "sound": "click" },
+                { "name": "Kick & Snare full-band drive", "hits": [0, 6, 8, 10], "accents": [4, 12], "sound": "low" }
+              ],
+              "listen": "Dead-string rhythmic pickups ahead of the barline launch the heavy downbeat without changing a single chord symbol."
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "html": "Now try a revealing rock-arrangement experiment: <strong>remove the thirds</strong>. Strip all four chords down to root-and-fifth power chords (<code>G5 – B5 – C5 – C5</code>). Because both <code>E</code> and <code>E♭</code> have been removed, the <code>C</code>-to-<code>Cm</code> distinction disappears completely from that guitar part! Then add our small upper line (<code>D – D♯ – E – E♭ – D</code>) back on top:"
+        },
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "creep-ch5-power",
+          "kicker": "Chapter 5 · Remove the thirds experiment",
+          "title": "Strip to G5–B5–C5–C5, then let another part supply the missing thirds",
+          "tonic": "G",
+          "scale": "major",
+          "tuning": "standard",
+          "neck": { "from": 1, "to": 7 },
+          "exact": true,
+          "bpm": 88,
+          "play": "seq",
+          "keep": { "label": "Keep split-part power chord + upper line" },
+          "states": [
+            {
+              "id": "power-only",
+              "label": "1 · Power chords only (G5–B5–C5–C5)",
+              "contacts": [[6, 3], [5, 5], [4, 5], [5, 2], [4, 4], [3, 4], [5, 3], [3, 5]],
+              "playLabel": "Hear G5–B5–C5–C5",
+              "refs": [["Guitar part", "Roots & fifths only (no 3rds)"], ["Bars 3 & 4", "Identical C5 → C5 (E and E♭ removed!)"]],
+              "seq": [
+                { "contacts": [[6, 3], [5, 5], [4, 5]], "at": 0, "len": 1.9 },
+                { "contacts": [[5, 2], [4, 4], [3, 4]], "at": 2.0, "len": 1.9 },
+                { "contacts": [[5, 3], [4, 5], [3, 5]], "at": 4.0, "len": 1.9 },
+                { "contacts": [[5, 3], [4, 5], [3, 5]], "at": 6.0, "len": 2.2 }
+              ],
+              "beats": 8.5,
+              "listen": "Without thirds, B5 is neither major nor minor, and Bars 3 and 4 flatten into the exact same C5 chord."
+            },
+            {
+              "id": "power-plus-line",
+              "label": "2 · Add upper line (D–D♯–E–E♭)",
+              "contacts": [[6, 3], [5, 5], [5, 2], [4, 4], [5, 3], [4, 5], [2, 3], [2, 4], [2, 5]],
+              "playLabel": "Hear power chords + line",
+              "refs": [["Lower part", "G5 – B5 – C5 – C5"], ["Upper line", "D (5th of G) → D♯ (3rd of B!) → E (3rd of C!) → E♭ (♭3 of Cm!)"]],
+              "seq": [
+                { "contacts": [[6, 3], [5, 5], [2, 3]], "at": 0, "len": 1.9 },
+                { "contacts": [[5, 2], [4, 4], [2, 4]], "at": 2.0, "len": 1.9 },
+                { "contacts": [[5, 3], [4, 5], [2, 5]], "at": 4.0, "len": 1.9 },
+                { "contacts": [[5, 3], [4, 5], [2, 4]], "at": 6.0, "len": 2.2 }
+              ],
+              "beats": 8.5,
+              "listen": "D♯ supplies the major third above B5, and E → E♭ restores C → Cm! Notice one subtle detail: D over G5 doubles its fifth, so G major’s own third (B) is still open."
+            },
+            {
+              "id": "power-full-qualities",
+              "label": "3 · Restore B3 on G for all 4 qualities",
+              "contacts": [[6, 3], [5, 5], [3, 4], [2, 3], [5, 2], [4, 4], [2, 4], [5, 3], [4, 5], [2, 5]],
+              "playLabel": "Hear full split arrangement",
+              "refs": [["Insight", "A part can leave harmonic information open for another part to supply"]],
+              "seq": [
+                { "contacts": [[6, 3], [5, 5], [3, 4], [2, 3]], "at": 0, "len": 1.9 },
+                { "contacts": [[5, 2], [4, 4], [3, 4], [2, 4]], "at": 2.0, "len": 1.9 },
+                { "contacts": [[5, 3], [4, 5], [3, 5], [2, 5]], "at": 4.0, "len": 1.9 },
+                { "contacts": [[5, 3], [4, 5], [3, 5], [2, 4]], "at": 6.0, "len": 2.2 }
+              ],
+              "beats": 8.5,
+              "listen": "Adding B3 on Bar 1 completes every full chord quality across the ensemble — connecting chord construction, voice leading, melody, and rock arrangement in one experiment."
+            }
+          ]
+        },
+        {
+          "t": "checkpoint",
+          "id": "creep-cp-ch5",
+          "youtube": "XFkzRNyygfk",
+          "sec": 58,
+          "title": "Listening checkpoint · What the chorus recording actually does (0:58)",
+          "cta": "Jump to 0:58 in recording",
+          "listen": "Avoid reducing the song to ‘verse = picking; chorus = flat strummed power chords.’ Listen closely at 0:58: even under heavy distortion, arpeggiated chord tones and vocal/keyboard lines continue supplying those moving thirds."
+        },
+
+        {
+          "t": "h2",
+          "id": "ch6-note-job",
+          "text": "6. A note changes its job"
+        },
+        {
+          "t": "p",
+          "html": "<em>“Can a note outside the key’s scale be one of the most settled notes over a chord?”</em>"
+        },
+        {
+          "t": "p",
+          "html": "Place two fingers on adjacent B-string frets: <code>D</code> (fret 3) and <code>D♯</code> (fret 4). Switch the accompaniment underneath between <code>G major</code> and <code>B major</code> while keeping two distinct references in sight — <strong>Home: G</strong> and <strong>Current chord</strong> — so scale degree and chord interval never quietly blur into one another:"
+        },
+        {
+          "t": "table",
+          "caption": "Same two B-string frets (<code>D</code> and <code>D♯</code>), two harmonic jobs depending on the sounding chord.",
+          "head": ["Pitch (B string)", "Over G major (Home: G · Chord: G)", "Over B major (Home: G · Chord: B)"],
+          "rows": [
+            ["<strong>D</strong> (fret 3 · in G major scale)", "<strong>Fifth of the chord</strong> — settled, consonant", "<strong>Chromatic minor 3rd against a major-3rd chord</strong> — tense rub wanting to move"],
+            ["<strong>D♯</strong> (fret 4 · outside G major scale)", "<strong>Chromatic raised fifth</strong> — pulls upward", "<strong>Major third of the chord</strong> — settled, chord-forming destination"]
+          ]
+        },
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "creep-ch6-job",
+          "kicker": "Chapter 6 · Dual reference frames",
+          "title": "Hold D or D♯ while switching the chord underneath between G and B",
+          "tonic": "G",
+          "scale": "major",
+          "tuning": "standard",
+          "neck": { "from": 1, "to": 6 },
+          "exact": true,
+          "bpm": 78,
+          "versions": [
+            {
+              "id": "matrix-test",
+              "label": "Switch note & chord",
+              "matrix": {
+                "autoPlay": true,
+                "a": {
+                  "label": "Melody note",
+                  "options": [
+                    { "id": "D", "label": "D (fret 3)" },
+                    { "id": "Ds", "label": "D♯ (fret 4)" }
+                  ]
+                },
+                "b": {
+                  "label": "Current chord",
+                  "options": [
+                    { "id": "G", "label": "Over G major" },
+                    { "id": "B", "label": "Over B major" }
+                  ]
+                }
+              },
+              "states": [
+                {
+                  "id": "D_G",
+                  "label": "D over G major",
+                  "root": "G",
+                  "play": "held",
+                  "chord": { "contacts": [[6, 3], [4, 5], [3, 4]] },
+                  "held": [2, 3],
+                  "role": "5 of G",
+                  "refs": [["Home", "G major"], ["Current chord", "G"], ["D4’s job", "Fifth of the chord (in key & in chord)"]],
+                  "listen": "D belongs to G major and sits inside G–B–D as its stable fifth."
+                },
+                {
+                  "id": "D_B",
+                  "label": "D over B major",
+                  "root": "B",
+                  "play": "held",
+                  "chord": { "contacts": [[5, 2], [4, 4], [3, 4]] },
+                  "held": [2, 3],
+                  "role": "♭3 / ♯9 rub against B",
+                  "refs": [["Home", "G major"], ["Current chord", "B"], ["D4’s job", "In the home scale, yet clashes against B’s major third (D♯)!"]],
+                  "listen": "The note marker stayed still on fret 3 while only the chord changed: suddenly D rubs sharply against B major."
+                },
+                {
+                  "id": "Ds_G",
+                  "label": "D♯ over G major",
+                  "root": "G",
+                  "play": "held",
+                  "chord": { "contacts": [[6, 3], [4, 5], [3, 4]] },
+                  "held": [2, 4],
+                  "role": "♯5 tension over G",
+                  "refs": [["Home", "G major"], ["Current chord", "G"], ["D♯4’s job", "Chromatic raised fifth pushing away from home"]],
+                  "listen": "Over G major, D♯ sounds restless and outside the chord."
+                },
+                {
+                  "id": "Ds_B",
+                  "label": "D♯ over B major",
+                  "root": "B",
+                  "play": "held",
+                  "chord": { "contacts": [[5, 2], [4, 4], [3, 4]] },
+                  "held": [2, 4],
+                  "role": "Major 3rd of B",
+                  "refs": [["Home", "G major"], ["Current chord", "B"], ["D♯4’s job", "Outside G major’s scale, yet one of the most settled notes over B!"]],
+                  "listen": "D belongs to G major; D♯ does not. Yet while B major is sounding, D♯ is one of the notes forming the chord. The larger key and the current chord give you different kinds of information."
+                }
+              ]
+            },
+            {
+              "id": "resolve-tension",
+              "label": "Use D → D♯ as expressive resolution",
+              "states": [
+                {
+                  "id": "d-lean-ds",
+                  "label": "Lean on D, resolve to D♯ over B",
+                  "root": "B",
+                  "play": "seq",
+                  "playLabel": "Hear D → D♯ resolution",
+                  "contacts": [[5, 2], [4, 4], [3, 4], [2, 3], [2, 4]],
+                  "refs": [["Home", "G major"], ["Current chord", "B"], ["Gesture", "Deliberate D4 tension → D♯4 resolution"]],
+                  "seq": [
+                    { "contacts": [[5, 2], [4, 4], [3, 4]], "at": 0, "len": 3.8 },
+                    [2, 3, 0.5, 1.1, 0.85],
+                    [2, 4, 1.7, 2.1, 0.9]
+                  ],
+                  "beats": 4.2,
+                  "listen": "D over B is still available as a deliberate bluesy tension when you control its rhythm and let it resolve up one fret into D♯."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "html": "Now <strong>build a phrase from the discovery</strong>. Start with the chord thirds (<code>B → D♯ → E → E♭</code>), shape rhythm and space around them, and watch how a non-chord note like <code>D</code> acts as a clean passing bridge between third and root over both <code>C major</code> (<code>E – D – C</code>) and <code>C minor</code> (<code>E♭ – D – C</code>):"
+        },
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "creep-ch6-phrase",
+          "kicker": "Chapter 6 · Target destinations & passing notes",
+          "title": "From chord-third targets (B → D♯ → E → E♭) to connected melodies",
+          "tonic": "G",
+          "scale": "major",
+          "tuning": "standard",
+          "neck": { "from": 2, "to": 7 },
+          "exact": true,
+          "bpm": 88,
+          "play": "seq",
+          "keep": { "label": "Keep target-note phrase" },
+          "states": [
+            {
+              "id": "thirds-skeleton",
+              "label": "1 · Chord thirds (B → D♯ → E → E♭)",
+              "contacts": [[3, 4], [2, 4], [2, 5]],
+              "playLabel": "Hear chord thirds",
+              "refs": [["Targets", "B3 (3 of G) → D♯4 (3 of B) → E4 (3 of C) → E♭4 (♭3 of Cm)"]],
+              "seq": [
+                { "contacts": [[4, 5], [3, 4], [2, 3]], "bass": "G2", "at": 0, "len": 1.8, "vel": 0.52 },
+                [3, 4, 0.25, 1.5, 0.9],
+                { "contacts": [[4, 4], [3, 4], [2, 4]], "bass": "B2", "at": 2.0, "len": 1.8, "vel": 0.52 },
+                [2, 4, 2.25, 1.5, 0.9],
+                { "contacts": [[4, 5], [3, 5], [2, 5]], "bass": "C3", "at": 4.0, "len": 1.8, "vel": 0.52 },
+                [2, 5, 4.25, 1.5, 0.9],
+                { "contacts": [[4, 5], [3, 5], [2, 4]], "bass": "C3", "at": 6.0, "len": 2.0, "vel": 0.52 },
+                [2, 4, 6.25, 1.7, 0.92]
+              ],
+              "beats": 8.4,
+              "listen": "Every bar lands squarely on the note that defines that chord’s quality."
+            },
+            {
+              "id": "shaped-phrase",
+              "label": "2 · Breathing phrase with approach notes",
+              "contacts": [[3, 4], [2, 3], [2, 4], [2, 5]],
+              "playLabel": "Hear shaped phrase",
+              "refs": [["Technique", "Repeat target · leave space · approach from nearby fret · resolve home"]],
+              "seq": [
+                { "contacts": [[4, 5], [3, 4], [2, 3]], "bass": "G2", "at": 0, "len": 1.9, "vel": 0.5 },
+                [3, 4, 0, 0.9, 0.88],
+                [2, 3, 1.25, 0.65, 0.82],
+                { "contacts": [[4, 4], [3, 4], [2, 4]], "bass": "B2", "at": 2.0, "len": 1.9, "vel": 0.5 },
+                [2, 4, 2.0, 1.3, 0.92],
+                { "contacts": [[4, 5], [3, 5], [2, 5]], "bass": "C3", "at": 4.0, "len": 1.9, "vel": 0.5 },
+                [2, 5, 4.0, 0.85, 0.9],
+                [2, 3, 5.25, 0.65, 0.8],
+                { "contacts": [[4, 5], [3, 5], [2, 4]], "bass": "C3", "at": 6.0, "len": 1.9, "vel": 0.5 },
+                [2, 4, 6.0, 1.4, 0.92],
+                { "contacts": [[4, 5], [3, 4], [2, 3]], "bass": "G2", "at": 8.0, "len": 2.2, "vel": 0.52 },
+                [2, 3, 8.0, 2.0, 0.9]
+              ],
+              "beats": 10.4,
+              "listen": "Space in Bar 2 lets D♯4 ring; a brief pickup approaches E4, and E♭4 settles home onto D4 as G returns."
+            },
+            {
+              "id": "passing-c-cm",
+              "label": "3 · Passing note D: E–D–C vs. E♭–D–C",
+              "contacts": [[2, 5], [2, 4], [2, 3], [3, 5]],
+              "playLabel": "Hear E–D–C then E♭–D–C",
+              "refs": [["Over C", "E4 → D4 → C4"], ["Over Cm", "E♭4 → D4 → C4"], ["D4’s role", "Passing note connecting 3rd to root in both"]],
+              "seq": [
+                { "contacts": [[4, 5], [3, 5], [2, 5]], "bass": "C3", "at": 0, "len": 2.3, "vel": 0.5 },
+                [2, 5, 0.2, 0.65, 0.9],
+                [2, 3, 0.9, 0.6, 0.82],
+                [3, 5, 1.55, 0.9, 0.9],
+                { "contacts": [[4, 5], [3, 5], [2, 4]], "bass": "C3", "at": 2.6, "len": 2.5, "vel": 0.5 },
+                [2, 4, 2.8, 0.65, 0.9],
+                [2, 3, 3.5, 0.6, 0.82],
+                [3, 5, 4.15, 1.1, 0.9]
+              ],
+              "beats": 5.6,
+              "listen": "D4 belongs to neither triad (C–E–G nor C–E♭–G), yet it connects the third smoothly down to C4 in both — giving ‘use the scale’ a concrete purpose: locate destinations first, then travel between them."
+            }
+          ]
+        },
+        {
+          "t": "tool",
+          "tool": "play",
+          "id": "creep-ch6-jam",
+          "name": "Investigate in Jam (configured: Chord tones · Adjust · Stable neck)",
+          "key": "G",
+          "mode": "major",
+          "bars": "I III IV iv",
+          "tempo": 86,
+          "meter": "4/4",
+          "style": "indie",
+          "grips": "no",
+          "jamLabel": "Open Jam configured for target notes",
+          "jamParams": { "lead": "tones", "adjust": "1", "follow": "0" },
+          "lead": "Press <strong>Open Jam configured for target notes</strong> to jump into Jam with <em>Chord tones</em>, <em>Adjust for outside chords</em> (so <code>D♯</code> and <code>E♭</code> light up automatically), and a stable neck region ready — with a one-tap <em>Back to lesson</em> link."
+        },
+        {
+          "t": "tool",
+          "tool": "practice",
+          "id": "creep-ch6-land-prac",
+          "ex": "land",
+          "level": 2,
+          "title": "Aim for chord tones on beat 1 in Target the Chord",
+          "lead": "Practice landing cleanly on each new chord’s third or root right as the harmony turns."
+        },
+
+        {
+          "t": "h2",
+          "id": "ch7-explanations",
+          "text": "7. Several explanations, each useful"
+        },
+        {
+          "t": "p",
+          "html": "Now that your ear and hands know what the notes are doing, deeper music-theory names become useful descriptions of sounds you have already heard and manipulated — rather than labels to memorise in the abstract."
+        },
+        {
+          "t": "p",
+          "html": "<strong>1. Borrowed minor <code>iv</code> (parallel mode mixture).</strong> Keep <code>G</code> fixed as home on the real Mode Rule below and compare <strong>G major (Ionian)</strong> with <strong>parallel G minor (Aeolian)</strong>. Notice that parallel <code>G minor</code> shares the same tonic <code>G</code> (distinct from relative <code>E minor</code>, which shares G major’s notes). Parallel G minor differs at three degrees — <code>B/B♭</code>, <code>E/E♭</code>, and <code>F♯/F</code> — making <code>C – E♭ – G</code> (<code>Cm = iv</code>) available to borrow for a single bar before returning home to <code>G major</code>:"
+        },
+        {
+          "t": "lab",
+          "kind": "rule",
+          "id": "creep-ch7-rule",
+          "kicker": "Chapter 7 · Embedded Mode Rule",
+          "title": "G major vs. parallel G minor: where borrowed Cm (C–E♭–G) comes from",
+          "tonic": "G",
+          "fam": "diatonic",
+          "m": 5,
+          "view": "parallel",
+          "views": ["parallel", "chords"],
+          "predict": {
+            "q": "Compare the <strong>Ionian (major)</strong> row and the highlighted <strong>Aeolian (natural minor)</strong> row on <code>G</code>. Which altered note in parallel G minor transforms <code>C major (C–E–G)</code> into <code>C minor (C–E♭–G)</code>?",
+            "a": "Degree <strong>♭6 (<code>E♭</code>)</strong>! Borrowing <code>Cm</code> takes that single lowered sixth from parallel G minor without needing to replace the rest of the song with G minor."
+          },
+          "listen": "Switch between the Ionian and Aeolian rows on G, or switch the rule’s view to Chords to hear IV (C) vs. borrowed iv (Cm) directly.",
+          "alt": "The modal slide rule in Same root (parallel) view anchored on G, comparing G Ionian (G A B C D E F♯) with G Aeolian (G A B♭ C D E♭ F) to reveal E♭ inside borrowed iv (Cm)."
+        },
+        {
+          "t": "p",
+          "html": "<strong>2. Chromatic mediant</strong> and <strong>3. Applied dominant (<code>V/vi</code>) with two destinations.</strong> Look back at <code>G → B</code>: two major triads whose roots sit a major third apart, sharing <code>B</code> while the other two voices move by semitone. <em>Chromatic mediant</em> names that vibrant direct relationship. At the same time, <code>B major</code> is also the dominant of <code>E minor</code> (<code>V/vi</code>). Compare where <code>B/F♯</code> (<code>F♯3–B3–D♯4</code>) expects to resolve (<code>Em/G</code>) against where <em>Creep</em> takes it instead (<code>C/G</code>):"
+        },
+        {
+          "t": "table",
+          "caption": "Giving <code>B/F♯</code> two destinations: expected resolution to <code>Em/G</code> vs. deceptive continuation to <code>C/G</code>.",
+          "head": ["Chord", "Upper-structure pitches (D–G–B strings)", "What happens from B/F♯"],
+          "rows": [
+            ["<strong>B/F♯</strong>", "<code>F♯3 – B3 – D♯4</code> (<code>4–4–4</code>)", "Leading tone <code>D♯4</code> points upward by half step toward <code>E4</code>"],
+            ["<strong>Em/G</strong> (expected <code>vi</code>)", "<code>G3 – B3 – E4</code> (<code>5–4–5</code>)", "<code>D♯4 → E4</code> and <code>F♯3 → G3</code> resolve; middle note <strong>B3 stays</strong>"],
+            ["<strong>C/G</strong> (<em>Creep</em>’s deceptive <code>IV</code>)", "<code>G3 – C4 – E4</code> (<code>5–5–5</code>)", "<code>D♯4 → E4</code> and <code>F♯3 → G3</code> still arrive; only the middle note rises <strong>B3 → C4</strong>!"]
+          ]
+        },
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "creep-ch7-applied",
+          "kicker": "Chapter 7 · Two destinations for B",
+          "title": "The upper note E4 arrives in both versions — hear what changes beneath it",
+          "tonic": "G",
+          "scale": "major",
+          "tuning": "standard",
+          "neck": { "from": 2, "to": 7 },
+          "exact": true,
+          "bpm": 82,
+          "play": "seq",
+          "states": [
+            {
+              "id": "b-to-em",
+              "label": "1 · Expected: B/F♯ → Em/G (5-4-5)",
+              "contacts": [[4, 4], [3, 4], [2, 4], [4, 5], [2, 5]],
+              "playLabel": "Hear B/F♯ → Em/G",
+              "refs": [["Cadence", "V/vi → vi (applied dominant to E minor)"], ["Middle voice", "B3 stays on G-string fret 4"]],
+              "seq": [
+                { "contacts": [[4, 4], [3, 4], [2, 4]], "bass": "B2", "at": 0, "len": 2.1 },
+                { "contacts": [[4, 5], [3, 4], [2, 5]], "bass": "E2", "at": 2.2, "len": 2.6 }
+              ],
+              "beats": 5.0,
+              "listen": "D♯4 resolves up to E4 while the bass lands on E2 and middle voice B3 holds still: classic E minor arrival."
+            },
+            {
+              "id": "b-to-c",
+              "label": "2 · Creep’s deceptive move: B/F♯ → C/G (5-5-5)",
+              "contacts": [[4, 4], [3, 4], [2, 4], [4, 5], [3, 5], [2, 5]],
+              "playLabel": "Hear B/F♯ → C/G",
+              "refs": [["Continuation", "V/vi → IV (deceptive resolution)"], ["Middle voice", "B3 rises +1 fret to C4"]],
+              "seq": [
+                { "contacts": [[4, 4], [3, 4], [2, 4]], "bass": "B2", "at": 0, "len": 2.1 },
+                { "contacts": [[4, 5], [3, 5], [2, 5]], "bass": "C3", "at": 2.2, "len": 2.6 }
+              ],
+              "beats": 5.0,
+              "listen": "D♯4 still gets its promised resolution to E4, and F♯3 still rises to G3 — only the middle voice lifts B3 → C4 (with C3 in the bass), brightening E minor into C major!"
+            },
+            {
+              "id": "chrom-mediant",
+              "label": "3 · Chromatic mediant: G (5-4-3) → B/F♯ (4-4-4)",
+              "contacts": [[4, 5], [3, 4], [2, 3], [4, 4], [2, 4]],
+              "playLabel": "Hear G → B mediant shift",
+              "refs": [["Relationship", "Chromatic mediant (major chords a M3 apart)"], ["Pivot", "Shared B3 · outer voices move ±1 semitone"]],
+              "seq": [
+                { "contacts": [[4, 5], [3, 4], [2, 3]], "bass": "G2", "at": 0, "len": 2.1 },
+                { "contacts": [[4, 4], [3, 4], [2, 4]], "bass": "B2", "at": 2.2, "len": 2.6 }
+              ],
+              "beats": 5.0,
+              "listen": "Both accounts are true and useful at once: G → B arrives as a vivid chromatic mediant, and B → C resolves its leading tone deceptively."
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "html": "<strong>4. Scale-collection experiments over held chords.</strong> What full seven-note collections fit when one chord is held? Replacing <code>D</code> with <code>D♯</code> inside the G-major collection gives <code>G A B C D♯ E F♯</code> — the pitches of <strong>E harmonic minor</strong>, which heard from <code>B</code> is <strong>B Phrygian dominant</strong> (<code>B C D♯ E F♯ G A</code>). Replacing <code>E</code> with <code>E♭</code> while retaining G major’s other pitches gives <strong>G harmonic major</strong> (<code>G A B C D E♭ F♯</code>), which contains <code>Cm</code>. And viewing plain G major from <code>C</code> gives <strong>C Lydian</strong> intervals locally without making <code>C</code> the song’s tonal centre. Audition all three colours below:"
+        },
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "creep-ch7-scales",
+          "kicker": "Chapter 7 · Improvisational collections",
+          "title": "Audition B Phrygian dominant, G harmonic major, and the C Lydian frame",
+          "tonic": "G",
+          "scale": "major",
+          "tuning": "standard",
+          "neck": { "from": 1, "to": 6 },
+          "exact": true,
+          "bpm": 92,
+          "states": [
+            {
+              "id": "b-phryg-dom",
+              "label": "Over B: B Phrygian dominant (E harmonic minor pitches)",
+              "tonic": "E",
+              "scale": "harmonicMinor",
+              "play": "updown",
+              "bed": { "kind": "drone", "notes": ["B2", "F#3"] },
+              "refs": [["Home key", "G major (with D → D♯)"], ["Over B chord", "B – C – D♯ – E – F♯ – G – A (1 ♭2 3 4 5 ♭6 ♭7)"]],
+              "listen": "Tap notes on the neck while holding Drone, or press Play: changing only D → D♯ in G major produces B Phrygian dominant over B."
+            },
+            {
+              "id": "g-harm-maj",
+              "label": "Over Cm: G harmonic major (G A B C D E♭ F♯)",
+              "play": "seq",
+              "playLabel": "Hear G harmonic major over Cm",
+              "bed": { "kind": "drone", "notes": ["C3", "G3"] },
+              "contacts": [[6, 3], [5, 0], [5, 2], [5, 3], [4, 0], [4, 1], [4, 4], [4, 5]],
+              "refs": [["Home key", "G major (with E → E♭)"], ["Collection", "G – A – B – C – D – E♭ – F♯ (contains Cm & G)"]],
+              "seq": [
+                { "note": "C3", "str": 1, "at": 0, "len": 4.2, "vel": 0.5 },
+                [6, 3, 0.2, 0.45, 0.8],
+                [5, 0, 0.7, 0.45, 0.8],
+                [5, 2, 1.2, 0.45, 0.8],
+                [5, 3, 1.7, 0.45, 0.84],
+                [4, 0, 2.2, 0.45, 0.8],
+                [4, 1, 2.7, 0.55, 0.9],
+                [4, 4, 3.3, 0.45, 0.82],
+                [4, 5, 3.8, 0.9, 0.88]
+              ],
+              "beats": 5.0,
+              "listen": "Lowering only E → E♭ inside G major keeps F♯ and B♮ intact while cradling C–E♭–G."
+            },
+            {
+              "id": "c-lydian-frame",
+              "label": "Over C: G-major notes from C (local C Lydian intervals)",
+              "tonic": "C",
+              "scale": "lydian",
+              "play": "updown",
+              "bed": { "kind": "drone", "notes": ["C3", "G3"] },
+              "refs": [["Home key", "Still G major"], ["Local chord intervals above C", "C – D – E – F♯ (♯4) – G – A – B"]],
+              "listen": "Selecting C in the progression gives C-Lydian intervals (including F♯ = ♯4 above C), yet G remains the song’s home centre."
+            }
+          ]
+        },
+
+        {
+          "t": "h2",
+          "id": "ch8-keep-the-idea",
+          "text": "8. Keep the idea; make your own music"
+        },
+        {
+          "t": "p",
+          "html": "You’ve opened a voicing, chosen a band sound, and shaped the beginning of a phrase — and any moment you marked <em>Keep this for my study</em> sits safely on your Stand without altering this reference lesson or your unrelated saved Jams. Now turn the discovery into music of your own across three directions:"
+        },
+        {
+          "t": "table",
+          "caption": "Three creative directions built from the relationships you just explored.",
+          "head": ["Invitation", "What stays", "What you can change"],
+          "rows": [
+            ["<strong>Use the borrowed chord</strong>", "<code>IV – iv – I</code> major-to-minor turn home", "Key, opening chords (e.g. <code>G – Em – C – Cm</code>), harmonic rhythm, and voicing"],
+            ["<strong>Follow a small line</strong>", "Semitone &amp; passing connections between target notes", "Rhythm, breathing space, octave register, or fretboard route"],
+            ["<strong>Give the band another character</strong>", "A chosen harmonic relationship", "Arrangement parts, articulation, groove, tempo, and guitar mute"]
+          ]
+        },
+        {
+          "t": "tool",
+          "tool": "play",
+          "id": "creep-ch8-create",
+          "name": "Your own variation · Start from G – Em – C – Cm",
+          "key": "G",
+          "mode": "major",
+          "bars": "I vi IV iv",
+          "tempo": 88,
+          "meter": "4/4",
+          "style": "indie",
+          "carryGuitar": true,
+          "keep": { "label": "Keep my variation on Stand" },
+          "vars": [
+            {
+              "id": "g-em-c-cm",
+              "label": "G – Em – C – Cm",
+              "key": "G",
+              "style": "indie",
+              "tempo": 88,
+              "bars": "I vi IV iv",
+              "note": "Original starting loop: diatonic Em replaces B in Bar 2 while keeping the expressive C → Cm → G major-to-minor return."
+            },
+            {
+              "id": "a-f#m-d-dm",
+              "label": "Transposed: A – F♯m – D – Dm",
+              "key": "A",
+              "style": "folk",
+              "tempo": 92,
+              "bars": "I vi IV iv",
+              "note": "Moved up two frets into A major: watch D major’s F♯ lower to F♮ on Dm before resolving into A’s fifth (E)."
+            },
+            {
+              "id": "a-full",
+              "label": "Full recipe in A: A – C♯ – D – Dm",
+              "key": "A",
+              "style": "rock",
+              "tempo": 94,
+              "bars": "I III IV iv",
+              "note": "The complete four-chord engine moved into A major — press Open in Jam to edit bars, rhythm, or sections freely."
+            }
+          ],
+          "lead": "Audition the starting variation <code>G – Em – C – Cm</code>, silence the guitar to improvise your own melody or picking pattern, pin your favourite setup to Stand, or press <strong>Open in Jam</strong> to build a multi-section song."
+        },
+        {
+          "t": "p",
+          "html": "Before finishing, make <strong>transposition</strong> one final revelation. Move our compact <code>D/G/B</code> grips up two frets from <strong>G major</strong> into <strong>A major</strong>:<ul><li>First, <code>G – C – Cm – G</code> maps to <code>A – D – Dm – A</code>, where lowering <code>D major</code>’s third moves <code>F♯ → F♮</code>.</li><li>For the full progression, <code>G – B – C – Cm</code> becomes <code>A – C♯ – D – Dm</code> at frets <code>7–6–5 → 6–6–6 → 7–7–7 → 7–7–6</code>.</li><li>Look at the B-string upper line now: <code>E – E♯ – F♯ – F – E</code> (frets <code>5 – 6 – 7 – 6 – 5</code>). <strong><code>E♯</code> and <code>F</code> share fret 6 all over again!</strong> Every pitch, chord symbol, degree, route, and enharmonic relationship updates together — and even on a 4-string <strong>ukulele</strong> (<code>G C E A</code>), C-string frets <code>2 → 3 → 4 → 3</code> carry the exact same thread.</li></ul>"
+        },
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "creep-ch8-transpose",
+          "kicker": "Chapter 8 · Transposition & instrument transfer",
+          "title": "Move +2 frets into A major (E–E♯–F♯–F–E) or transfer onto ukulele",
+          "tonic": "A",
+          "scale": "major",
+          "tuning": "standard",
+          "neck": { "from": 3, "to": 9 },
+          "compare": "prev",
+          "shared": "prev",
+          "exact": true,
+          "through": true,
+          "throughLabel": "Play all 4 bars",
+          "bpm": 88,
+          "play": "chord",
+          "keep": { "label": "Keep transposed A-major route" },
+          "versions": [
+            {
+              "id": "in-a",
+              "label": "In A major (+2 frets: A–C♯–D–Dm)",
+              "compare": "prev",
+              "shared": "prev",
+              "states": [
+                {
+                  "id": "a-home",
+                  "label": "Bar 1 · A (7-6-5)",
+                  "root": "A",
+                  "contacts": [[5, 0, "bass"], [4, 7, "mid1"], [3, 6, "mid2"], [2, 5, "thread"]],
+                  "refs": [["Key", "A major"], ["Compact grip", "D/G/B: 7–6–5"], ["Upper voice", "E4 (5th of A, B-string fret 5)"]],
+                  "listen": "Compact G grip (5-4-3) moved +2 frets to 7-6-5: A3 – C♯4 – E4."
+                },
+                {
+                  "id": "cs-med",
+                  "label": "Bar 2 · C♯ (6-6-6)",
+                  "root": "C#",
+                  "voiceFromPrev": true,
+                  "contacts": [[5, 4, "bass"], [4, 6, "mid1"], [3, 6, "mid2"], [2, 6, "thread"]],
+                  "refs": [["Key", "A major"], ["Guitar voicing", "C♯/G♯ (6–6–6)"], ["B-string fret 6", "E♯4 · major 3rd of C♯!"]],
+                  "changed": "A3 falls to G♯3; E4 rises +1 fret to E♯4.",
+                  "stayed": "C♯4 on G-string fret 6 holds still.",
+                  "listen": "On B-string fret 6, the major third above C♯ is spelled E♯ — pointing upward by half step into F♯!"
+                },
+                {
+                  "id": "d-iv",
+                  "label": "Bar 3 · D (7-7-7)",
+                  "root": "D",
+                  "voiceFromPrev": true,
+                  "contacts": [[5, 5, "bass"], [4, 7, "mid1"], [3, 7, "mid2"], [2, 7, "thread"]],
+                  "refs": [["Key", "A major"], ["Guitar voicing", "D/A (7–7–7)"], ["Upper voice", "F♯4 · major 3rd of D"]],
+                  "changed": "All three voices rise +1 fret (6–6–6 → 7–7–7).",
+                  "stayed": "Same compact barre geometry.",
+                  "listen": "E♯4 resolves upward into F♯4 on B-string fret 7."
+                },
+                {
+                  "id": "dm-iv",
+                  "label": "Bar 4 · Dm (7-7-6)",
+                  "root": "D",
+                  "frameScale": "minor",
+                  "voiceFromPrev": true,
+                  "contacts": [[5, 5, "bass"], [4, 7, "mid1"], [3, 7, "mid2"], [2, 6, "thread"]],
+                  "refs": [["Key", "A major"], ["Guitar voicing", "Dm/A (7–7–6)"], ["B-string fret 6", "F4 · minor 3rd of Dm!"]],
+                  "changed": "F♯4 drops −1 fret to F♮4 on B-string fret 6.",
+                  "stayed": "A3 and D4 stay fixed on fret 7.",
+                  "listen": "Your finger is back on B-string fret 6 — now spelled F♮, the minor third of Dm, pulling down to E4. The spelling insight survived transposition intact!"
+                }
+              ]
+            },
+            {
+              "id": "in-g-ref",
+              "label": "Reference in G (5-4-3 → 4-4-4 → 5-5-5 → 5-5-4)",
+              "compare": "prev",
+              "shared": "prev",
+              "states": [
+                {
+                  "id": "g-r1",
+                  "label": "G (5-4-3)",
+                  "root": "G",
+                  "contacts": [[6, 3, "bass"], [4, 5, "mid1"], [3, 4, "mid2"], [2, 3, "thread"]],
+                  "listen": "Original key G major at frets 5–4–3 (upper voice D4)."
+                },
+                {
+                  "id": "g-r2",
+                  "label": "B (4-4-4)",
+                  "root": "B",
+                  "voiceFromPrev": true,
+                  "contacts": [[5, 2, "bass"], [4, 4, "mid1"], [3, 4, "mid2"], [2, 4, "thread"]],
+                  "listen": "B/F♯ at frets 4–4–4 (upper voice D♯4)."
+                },
+                {
+                  "id": "g-r3",
+                  "label": "C (5-5-5)",
+                  "root": "C",
+                  "voiceFromPrev": true,
+                  "contacts": [[5, 3, "bass"], [4, 5, "mid1"], [3, 5, "mid2"], [2, 5, "thread"]],
+                  "listen": "C/G at frets 5–5–5 (upper voice E4)."
+                },
+                {
+                  "id": "g-r4",
+                  "label": "Cm (5-5-4)",
+                  "root": "C",
+                  "frameScale": "minor",
+                  "voiceFromPrev": true,
+                  "contacts": [[5, 3, "bass"], [4, 5, "mid1"], [3, 5, "mid2"], [2, 4, "thread"]],
+                  "listen": "Cm/G at frets 5–5–4 (upper voice E♭4)."
+                }
+              ]
+            },
+            {
+              "id": "on-uke",
+              "label": "On Ukulele (G–C–E–A: C-string 2→3→4→3)",
+              "compare": "prev",
+              "shared": "prev",
+              "states": [
+                {
+                  "id": "uk-g",
+                  "label": "Uke · G (0-2-3-2)",
+                  "tuning": "ukuleleHighG",
+                  "neck": { "from": 0, "to": 7 },
+                  "root": "G",
+                  "contacts": [[4, 0, "u4"], [3, 2, "thread"], [2, 3, "u2"], [1, 2, "u1"]],
+                  "refs": [["Ukulele (GCEA)", "0–2–3–2"], ["C-string fret 2", "D4 (5th of G)"]],
+                  "listen": "On ukulele, string 3 (the C string) carries D4 at fret 2."
+                },
+                {
+                  "id": "uk-b",
+                  "label": "Uke · B (4-3-2-2)",
+                  "tuning": "ukuleleHighG",
+                  "neck": { "from": 0, "to": 7 },
+                  "root": "B",
+                  "voiceFromPrev": true,
+                  "contacts": [[4, 4, "u4"], [3, 3, "thread"], [2, 2, "u2"], [1, 2, "u1"]],
+                  "refs": [["Ukulele (GCEA)", "4–3–2–2"], ["C-string fret 3", "D♯4 (3rd of B)"]],
+                  "listen": "C-string climbs +1 fret from D4 → D♯4."
+                },
+                {
+                  "id": "uk-c",
+                  "label": "Uke · C (5-4-3-3)",
+                  "tuning": "ukuleleHighG",
+                  "neck": { "from": 0, "to": 7 },
+                  "root": "C",
+                  "voiceFromPrev": true,
+                  "contacts": [[4, 5, "u4"], [3, 4, "thread"], [2, 3, "u2"], [1, 3, "u1"]],
+                  "refs": [["Ukulele (GCEA)", "5–4–3–3"], ["C-string fret 4", "E4 (3rd of C)"]],
+                  "listen": "Slide the entire grip +1 fret to C major: C-string reaches E4 at fret 4."
+                },
+                {
+                  "id": "uk-cm",
+                  "label": "Uke · Cm (5-3-3-3)",
+                  "tuning": "ukuleleHighG",
+                  "neck": { "from": 0, "to": 7 },
+                  "root": "C",
+                  "frameScale": "minor",
+                  "voiceFromPrev": true,
+                  "contacts": [[4, 5, "u4"], [3, 3, "thread"], [2, 3, "u2"], [1, 3, "u1"]],
+                  "refs": [["Ukulele (GCEA)", "5–3–3–3"], ["C-string fret 3", "E♭4 (♭3 of Cm)"]],
+                  "listen": "Drop only C-string back to fret 3 for E♭4 — the exact same four-note line on four strings."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "tool",
+          "tool": "practice",
+          "id": "creep-ch8-fc-prac",
+          "ex": "fade-carry",
+          "level": 1,
+          "title": "Internalise I – III – IV – iv in Fade & Carry",
+          "lead": "Choose the Creep (I–III–IV–iv) loop inside Fade & Carry and progress through all four stages until you carry the changes when the harmony drops out."
+        },
+        {
+          "t": "checkpoint",
+          "id": "creep-cp-ch8",
+          "youtube": "XFkzRNyygfk",
+          "sec": 0,
+          "title": "Finish by listening differently · Return to the recording (0:00)",
+          "cta": "Listen from 0:00 with fresh ears",
+          "listen": "Listen for the notes you can now follow: the third that changes, the voice that rises and falls, and the small movements back to G. What do you notice now that you didn’t notice before?"
+        }
+      ]
+    }
+  ],
+  "collections": [
+    {
+      "id": "songs",
+      "add": [
+        { "id": "BTS-CREEP", "after": "BTS-MIAB" }
+      ]
+    }
+  ]
+}

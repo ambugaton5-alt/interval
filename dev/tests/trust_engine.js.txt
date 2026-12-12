@@ -9,7 +9,7 @@
 const fs = require('fs'), path = require('path');
 const IL = {};
 for (const f of process.argv.slice(2, 6)) new Function('IL', fs.readFileSync(path.resolve(f), 'utf8'))(IL);
-const { T, F, Ex } = IL;
+const { T, F, Lenses, Ex } = IL;
 let ok = true;
 const check = (name, pass, detail) => { if (!pass) ok = false; console.log(pass ? '  ok  ' : '  FAIL', name, pass ? '' : JSON.stringify(detail).slice(0, 400)); };
 // the test's own rule for a playable place, so it does not lean on the code it is checking
@@ -70,5 +70,1193 @@ const E01 = Ex.list.find((x) => x.id === 'E01');
   const std = body.indexOf('standard tuning'), peg = body.indexOf('peg');
   check('B01T says it is for standard tuning before it mentions a peg', std >= 0 && peg >= 0 && std < peg, { std, peg });
 }
+// 4. L17 voice-leading degree labels match actual pitch class across all 12 major keys (QC:T04)
+{
+  const bad = [];
+  for (const tonic of ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F']) {
+    const m = { ...model(T.makeTuning('standard', 22, 0), tonic, 'major'), labels: 'degrees', lens: { id: 'voice', opts: {} } };
+    const r = Lenses.apply(m);
+    const chords = [1, 4, 0].map((d) => T.diatonicChord(m.key, d, true));
+    for (const n of r.scene.notes.filter((x) => !x.dim && x.emph)) {
+      const pc = T.mod(T.midiAt(m.tun, n.s, n.f), 12);
+      const valid = chords.map((c) => c.roles.find((x) => x.pc === pc)?.role).filter(Boolean);
+      if (!valid.includes(n.label)) bad.push([tonic, n.label, valid]);
+    }
+  }
+  check('L17 voice-leading: degree labels match actual chord roles across all 12 major keys', !bad.length, bad.slice(0, 4));
+}
+
+// 5. E03 Octave relay requires different strings (QC:T05)
+{
+  const E03 = Ex.list.find((x) => x.id === 'E03');
+  const m = model(T.makeTuning('standard', 22, 0), 'C', 'major');
+  const item = E03.make(m, { support: 1, seed: 1, vary: 0 });
+  const st0 = item.conditions.start, m0 = T.midiAt(m.tun, st0.s, st0.f);
+  const t1Diff = T.positionsOfMidi(m.tun, m0 + 12, [0, 15]).find((p) => p.s !== st0.s);
+  const t2Diff = T.positionsOfMidi(m.tun, m0 + 24, [0, 15]).find((p) => p.s !== st0.s && p.s !== t1Diff.s);
+  const rSame = item.check({ picked: [{ s: st0.s, f: st0.f + 12 }, t2Diff], checked: true });
+  const rDiff = item.check({ picked: [t1Diff, t2Diff], checked: true });
+  check('E03 Octave relay: same-string +12 pick is rejected and cross-string picks pass', !rSame.ok && rDiff.ok, { rSame, rDiff });
+}
+
+// 6. E13, E15, E16 and findGrip never reveal unplayable targets behind a capo or below banjo 5th string
+{
+  const banjo = { id: 'banjoOpenG', name: 'Open G', family: 'banjo', reentrant: true, n: 5, frets: 22, capo: 2,
+    open: [62, 50, 55, 59, 62], sounding: [67, 52, 57, 61, 64], starts: [5, 0, 0, 0, 0],
+    openSp: ['G', 'D', 'G', 'B', 'D'].map((x) => T.parseNote(x + '4').sp), notes: ['G4', 'D3', 'G3', 'B3', 'D4'] };
+  const tuns = [...T.TUNINGS.flatMap((tu) => [0, 2, 5].map((c) => T.makeTuning(tu.id, tu.id.startsWith('ukulele') ? 15 : 22, c))), banjo];
+  const bad = [];
+  for (const tun of tuns) for (const [tonic, sc] of [['C', 'major'], ['A', 'naturalMinor'], ['G', 'mixolydian'], ['E', 'pentMinor']]) {
+    const m = model(tun, tonic, sc);
+    for (const id of ['E13', 'E15', 'E16']) {
+      const item = Ex.byId[id].make(m, { support: 1, seed: 42, vary: 0 });
+      if (!item) continue;
+      for (const n of (item.scene(m, { picked: [], checked: true, revealed: true }).notes || [])) {
+        if (n.kind === 'target' && !playable(tun, n.s, n.f)) bad.push([id, tun.id, tun.capo, n.s, n.f]);
+      }
+    }
+  }
+  check('E13/E15/E16 + findGrip: zero unplayable behind-capo or banjo targets', !bad.length, bad.slice(0, 4));
+}
+
+// 7. F-048: CAGED / Boxes atlas works in half-step-down (Eb) and D standard guitar tunings
+{
+  const mkGtr = (id, open) => ({ id, name: id, family: 'guitar', n: 6, frets: 22, capo: 0, open, sounding: open, starts: [0,0,0,0,0,0], openSp: [] });
+  const eb = mkGtr('halfDown', [39, 44, 49, 54, 58, 63]), dstd = mkGtr('wholeDown', [38, 43, 48, 53, 57, 62]);
+  const aEb = F.atlas(model(eb, 'G', 'major')), cEb = F.cagedForms(model(eb, 'G', 'major'), 7, 'maj');
+  const aD = F.atlas(model(dstd, 'D', 'naturalMinor')), cD = F.cagedForms(model(dstd, 'D', 'naturalMinor'), 2, 'min');
+  check('F-048: Boxes/CAGED atlas populates in half-step-down and D standard', aEb.supported && aEb.positions.length >= 4 && cEb.length >= 5 && aD.supported && aD.positions.length >= 4 && cD.length >= 5, { eb: [aEb.positions.length, cEb.length], d: [aD.positions.length, cD.length] });
+}
+
+// 8. F-077: Phrygian dominant and Locrian exist in lenses theory core with exact intervals
+{
+  const pd = T.makeKey(T.parseNote('E').sp, 'phrygianDominant');
+  const loc = T.makeKey(T.parseNote('B').sp, 'locrian');
+  check('F-077: Phrygian dominant (1 b2 3 4 5 b6 b7) and Locrian exist in theory core',
+    pd.scale.steps.join(',') === '0,1,4,5,7,8,10' && pd.degrees.length === 7 && loc.scale.steps.join(',') === '0,1,3,5,6,8,10',
+    { pd: pd.scale.steps, loc: loc.scale.steps });
+}
+
+// 9. F-050: Chordonomicon credited as CC BY-NC 4.0 and credits acknowledge modelled voices
+const root = path.resolve(path.dirname(process.argv[2]), '..', '..', '..', '..');
+{
+  const modSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+  const useJson = fs.readFileSync(path.join(root, 'dev', 'src', 'band', 'use.json'), 'utf8');
+  check('F-050: Chordonomicon license is CC BY-NC 4.0 and credits mention modelled voices',
+    modSrc.includes('Chordonomicon (Kantarelis and others, 2024), CC BY-NC 4.0') &&
+    !modSrc.includes('Every instrument you hear is a recording') &&
+    useJson.includes('CC BY-NC 4.0'),
+    'check 16-module.js and use.json');
+}
+
+// 10. F-071 & F-072: Bass slash chords (D/F# etc.) work in all 7 bass tunings; Open G banjo capo 2 keeps 5th string G4
+{
+  const vm = require('vm');
+  const instCode = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '05-iv-instruments.js'), 'utf8');
+  const sb = { window: {}, globalThis: {} }; sb.window = sb; sb.globalThis = sb;
+  vm.runInNewContext(instCode, sb);
+  const prevWin = global.window;
+  global.window = sb;
+  const C = require(path.join(root, 'chords.js'));
+  const II = sb.IntervalInstruments;
+  const bassIds = ['bassStandard', 'bassDropD', 'bassHalfDown', 'bassDStd', 'bass5', 'bass5HighC', 'bass6'];
+  const missing = [];
+  for (const tid of bassIds) {
+    const I = C.inst(II.current({ instrument: 'bass', tuning: tid }));
+    for (const sym of ['D/F#', 'G/B', 'C/G', 'Am/G']) {
+      const v = C.voicings(sym, I);
+      if (!v || v.count === 0) missing.push(`${tid}:${sym}`);
+    }
+  }
+  const banjo = C.inst(II.current({ instrument: 'banjo', tuning: 'banjoOpenG' }));
+  const gBanjo = C.primary('G', banjo);
+  const c2 = gBanjo.midis.map((m, s) => m === null ? null : m + C.capoShiftAt(banjo, s, 2));
+  const c7 = gBanjo.midis.map((m, s) => m === null ? null : m + C.capoShiftAt(banjo, s, 7));
+  global.window = prevWin;
+  check('F-071: Bass slash chords (D/F# etc.) have grips in all 7 bass tunings', missing.length === 0, missing);
+  check('F-072: Open G banjo capo 2 keeps 5th string G4 (67) and capo 7 shifts it to A4 (69)',
+    c2[0] === 67 && c2[1] === 52 && c7[0] === 69, { c2, c7 });
+}
+
+// 11. B1 Stand fixes (F-078, F-079, F-080, F-082, F-064) & F-044 capo playback
+{
+  const standSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'stand', 'stand.js'), 'utf8');
+  const fwSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '19-fw-script.js'), 'utf8');
+  check('B1 + F-044: Stand separates checkpoints/drafts/today/Jam snapshots & FWChart applies capo',
+    standSrc.includes('S.checkpoint') &&
+    standSrc.includes('targetHref') &&
+    standSrc.includes('noteDraft') &&
+    standSrc.includes('iv-st-pinbtn') &&
+    standSrc.includes('window.IVJam') &&
+    fwSrc.includes('Math.max(0, capo - (starts[s] || 0))'),
+    'check stand.js and 19-fw-script.js');
+}
+
+// 12. C1 (F-074): Canonical IntervalPitch shared across instruments, band, charts, chords, partner, practice
+{
+  const vm = require('vm');
+  const instCode = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '05-iv-instruments.js'), 'utf8');
+  const sb = { window: {}, globalThis: {} }; sb.window = sb; sb.globalThis = sb;
+  vm.runInNewContext(instCode, sb);
+  const P = sb.IntervalPitch;
+  const files = ['dev/src/page/blocks/09-iv-band.js', 'dev/src/page/blocks/19-fw-script.js', 'chords.js', 'partner.js', 'practice.js'];
+  const allUse = files.every((f) => fs.readFileSync(path.join(root, f), 'utf8').includes('IntervalPitch'));
+  check('C1 (F-074): window.IntervalPitch defines canonical tables and is used across modules',
+    !!P && P.SHARPS.length === 12 && P.FLATS.length === 12 && P.pcName(1, 'flat') === 'D♭' && P.pcName(1, 'sharp') === 'C♯' && allUse,
+    { hasP: !!P, allUse });
+}
+
+// 13. C2 (F-075): IntervalStore exposes runtime gateway and migrated browser modules have zero direct localStorage calls
+{
+  const storeSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '00-iv-store.js'), 'utf8');
+  const migrated = ['dev/src/stand/stand.js', 'dev/src/page/blocks/16-module.js', 'dev/src/page/blocks/19-fw-script.js', 'practice.js', 'partner.js', 'sliderule.js', 'feel.js', 'tour.js', 'dev/src/page/blocks/14-fw-amp.js'];
+  const leaks = migrated.filter((f) => /\blocalStorage\.(getItem|setItem|removeItem)\(/.test(fs.readFileSync(path.join(root, f), 'utf8')));
+  check('C2 (F-075): IntervalStore has get/set/remove/getJSON/setJSON and migrated modules have zero direct localStorage calls',
+    storeSrc.includes('get, set, remove, getJSON, setJSON') && storeSrc.includes('d.lately') && leaks.length === 0,
+    { leaks });
+}
+
+// 14. B3 (F-081) & F-069: Honest Today weighting/preview and narrow-phone Jam framing
+{
+  const pracSrc = fs.readFileSync(path.join(root, 'practice.js'), 'utf8');
+  const modSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+  check('B3 (F-081) & F-069: Today uses miss-rate weighting + todayPreview, and Jam tightens phone viewport framing',
+    pracSrc.includes('function todayPreview()') && pracSrc.includes('(1 - sc) * 8') && pracSrc.includes('needReason') &&
+    modSrc.includes('window.innerWidth <= 520 ? 0 : 2'),
+    'check practice.js and 16-module.js');
+}
+
+// 15. F-028: Band guitarist supports Drop D, 7-string, and 8-string tunings
+{
+  const vm = require('vm');
+  const bandSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '09-iv-band.js'), 'utf8');
+  const m1 = bandSrc.indexOf('const STANDARD_TUNING');
+  const m2 = bandSrc.indexOf('// ───────────────────────── Keyboard voicings');
+  const sb = { mod12: (x) => ((x % 12) + 12) % 12 };
+  vm.runInNewContext(bandSrc.slice(m1, m2), sb);
+  const dropD = [38, 45, 50, 55, 59, 64];
+  const gtr7 = [35, 40, 45, 50, 55, 59, 64];
+  const gtr8 = [30, 35, 40, 45, 50, 55, 59, 64];
+  const pDropD = sb.powerGrip(2, dropD, true); // D5 in Drop D -> [0, 0, 0, -1, -1, -1]
+  const pGtr7 = sb.powerGrip(11, gtr7, true);  // B5 on 7-string -> [0, 2, 2, -1, -1, -1, -1]
+  const pGtr8 = sb.powerGrip(6, gtr8, true);   // F#5 on 8-string -> [0, 2, 2, -1, -1, -1, -1, -1]
+  const gDropD = sb.guitarGrip([2, 6, 9], 2, 0, dropD);
+  const gGtr7 = sb.guitarGrip([11, 2, 6], 11, 0, gtr7);
+  check('F-028: Band guitarGrip & powerGrip handle Drop D, 7-string, and 8-string tunings',
+    pDropD.join(',') === '0,0,0,-1,-1,-1' &&
+    pGtr7.join(',') === '0,2,2,-1,-1,-1,-1' &&
+    pGtr8.join(',') === '0,2,2,-1,-1,-1,-1,-1' &&
+    Array.isArray(gDropD) && gDropD.length === 6 &&
+    Array.isArray(gGtr7) && gGtr7.length === 7,
+    { pDropD, pGtr7, pGtr8, gDropD, gGtr7 });
+}
+
+// 16. F-011 / F-068: Neck Enter preserves focus and drum steps/lanes expose ARIA toggle state
+{
+  const modSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+  const rhySrc = fs.readFileSync(path.join(root, 'rhythm.js'), 'utf8');
+  check('F-011 / F-068: Neck Enter keeps focus & drum steps/lanes set gridcell + aria-pressed',
+    modSrc.includes('document.activeElement === document.body) && s.focus({ preventScroll: !0 })') &&
+    rhySrc.includes("b.setAttribute('role', 'gridcell')") &&
+    rhySrc.includes("b.setAttribute('aria-pressed', String(v > 0))") &&
+    rhySrc.includes("lab.setAttribute('aria-pressed', String(muted))"),
+    'check 16-module.js and rhythm.js');
+}
+
+
+// 17. Conv 02 (S1 + FB1): fb.v1 state round-trip, zero localStorage leak, <=400px chevrons restored, Rule-7 2-way View
+{
+  const fbMod = require(path.join(root, 'dev', 'src', 'fretboard', 'fb-state.js'));
+  const sample = Object.assign({}, fbMod.DEFAULTS, { orient: 'vertical', stringOrder: 'player', warpLine: false, zen: true, labels: 'blank' });
+  const dec = fbMod.decode(fbMod.encode(sample));
+  const fbSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'fretboard', 'fb-state.js'), 'utf8');
+  const navCss = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '60-iv-nav.css'), 'utf8');
+  const modSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+  const noLeak = !/\blocalStorage\.(getItem|setItem|removeItem)\(/.test(fbSrc);
+  const chevronsRestored = !navCss.includes('.iv-neckbar .iv-mbtn-c{display:none}') && !navCss.includes('details.iv-dock-tempo .iv-mbtn-c { display: none; }');
+  const rule7 = modSrc.includes('view.options.length === 2') && modSrc.includes('label: "Whole neck"') && modSrc.includes('Blank (Recall)');
+  check('Conv 02 (S1 + FB1): fb.v1 encodes/decodes cleanly with zero localStorage leaks, <=400px chevrons & Rule-7 toggles',
+    !!dec && dec.orient === 'vertical' && dec.stringOrder === 'player' && dec.zen === true && noLeak && chevronsRestored && rule7,
+    { decOk: !!dec, noLeak, chevronsRestored, rule7 });
+}
+
+
+// 18. Conv 03 (C1): theory.js unified with IntervalPitch & respects lowFret (banjo 5th string)
+{
+  const vm = require('vm');
+  const instCode = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '05-iv-instruments.js'), 'utf8');
+  const theoryCode = fs.readFileSync(path.join(root, 'dev', 'src', 'lenses', 'engine', 'theory.js'), 'utf8');
+  const sb = { window: {}, globalThis: {}, IL: {} }; sb.window = sb; sb.globalThis = sb;
+  vm.runInNewContext(instCode + '\n' + theoryCode, sb);
+  const T = sb.IL.T;
+  const banjo = T.makeTuning('banjoOpenG', 22, 0);
+  const posG = T.positionsOfPc(7, banjo, 0, 12);
+  const badShort = posG.filter(p => p.s === 0 && p.f > 0 && p.f < 5);
+  check('Conv 03 (C1): theory.js consumes IntervalPitch and respects banjo fret-5 short drone',
+    theoryCode.includes('IntervalPitch') && T.pcName(1, 'flat') === 'D♭' && T.pcName(1, 'sharp') === 'C♯' && badShort.length === 0,
+    { badShort });
+}
+
+// 19. Conv 03 (FB2 + QC:T01): Universal dynamic fingering across 11 tunings & dynamic adjacent 3-string triad sets
+{
+  const vm = require('vm');
+  const instCode = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '05-iv-instruments.js'), 'utf8');
+  const theoryCode = fs.readFileSync(path.join(root, 'dev', 'src', 'lenses', 'engine', 'theory.js'), 'utf8');
+  const fingCode = fs.readFileSync(path.join(root, 'dev', 'src', 'lenses', 'engine', 'fingering.js'), 'utf8');
+  const lensCode = fs.readFileSync(path.join(root, 'dev', 'src', 'lenses', 'engine', 'lenses.js'), 'utf8');
+  const sb = { window: {}, globalThis: {}, IL: {} }; sb.window = sb; sb.globalThis = sb;
+  vm.runInNewContext(instCode + '\n' + theoryCode + '\n' + fingCode + '\n' + lensCode, sb);
+  const { T, F, Lenses } = sb.IL;
+  const II = sb.IntervalInstruments;
+  const toTun = (instId, tid) => {
+    const raw = II.current({ instrument: instId, tuning: tid });
+    return T.makeTuning({ id: tid, name: raw.tuningName || tid, notes: raw.openNames, starts: raw.starts }, raw.frets || 22, 0);
+  };
+  const cases = [
+    ['guitar', 'dropD'], ['guitar', 'dadgad'], ['guitar', 'openG'], ['guitar', 'allFourths'],
+    ['guitar7', 'guitar7'], ['guitar8', 'guitar8'],
+    ['bass', 'bassStandard'], ['bass', 'bass5'], ['bass', 'bass6'],
+    ['ukulele', 'ukeStandard'], ['banjo', 'banjoOpenG'],
+  ];
+  const fails = [];
+  for (const [instId, tid] of cases) {
+    const tun = toTun(instId, tid);
+    const ctx = { key: T.makeKey(T.parseNote('G').sp, 'major'), tun, frets: tun.frets };
+    if (!F.supported(ctx)) { fails.push(tid + ':unsupported'); continue; }
+    const at = F.atlas(ctx);
+    const ts = Lenses.triadSets(tun);
+    if (!at || at.compact.length < 3 || at.positions.length < 3 || at.nps.length < 3) fails.push(tid + ':emptyAtlas');
+    if (ts.length !== Math.max(0, tun.n - 2)) fails.push(tid + ':triadSets');
+  }
+  check('Conv 03 (FB2 + QC:T01): Universal fingering & dynamic triadSets work across all 11 non-standard/multi-string tunings',
+    fails.length === 0, fails);
+}
+
+// 20. Conv 03 (FB2): Rectangle & Stack (+2 colour notes, unwarp), 3NPS 3-Chunk Outlines (X/Y/Z + shift tags), fb.v1 round-trip
+{
+  const vm = require('vm');
+  const instCode = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '05-iv-instruments.js'), 'utf8');
+  const theoryCode = fs.readFileSync(path.join(root, 'dev', 'src', 'lenses', 'engine', 'theory.js'), 'utf8');
+  const fingCode = fs.readFileSync(path.join(root, 'dev', 'src', 'lenses', 'engine', 'fingering.js'), 'utf8');
+  const sb = { window: {}, globalThis: {}, IL: {} }; sb.window = sb; sb.globalThis = sb;
+  vm.runInNewContext(instCode + '\n' + theoryCode + '\n' + fingCode, sb);
+  const { T, F } = sb.IL;
+  const std = T.makeTuning('standard', 24, 0);
+  const ctxG = { key: T.makeKey(T.parseNote('G').sp, 'major'), tun: std, frets: 24 };
+  const npsIon = F.nps(ctxG, 0);
+  const ch = F.chunks3nps(ctxG, npsIon);
+  const seq = ch.strings.map(x => x.chunk).join(',');
+  const tags = ch.tags.map(x => x.label || x.tag || String(x));
+  const ctxEDor = { key: T.makeKey(T.parseNote('E').sp, 'dorian'), tun: std, frets: 24 };
+  const rs = F.rectStack(ctxEDor, { colour: true, unwarp: true });
+  const fbMod = require(path.join(root, 'dev', 'src', 'fretboard', 'fb-state.js'));
+  const fbSample = Object.assign({}, fbMod.DEFAULTS, { boxSys: 'rectStack', rectColour: true, warpShear: true, chunks3nps: true, compareMode: true, harmonySub: 'circle' });
+  const fbDec = fbMod.decode(fbMod.encode(fbSample));
+  check('Conv 03 (FB2): Rectangle & Stack, 3NPS 3-Chunk Outlines (+1 tritone / +1 B-warp), and fb.v1 fields pass',
+    seq === 'X,X,Z,Z,Y,Y' && tags.includes('+1 tritone') && tags.includes('+1 B-warp') &&
+    rs.rectangles.length > 0 && rs.stacks.length > 0 && rs.colourNotes.map(x => x.label).join(',') === '2,6' &&
+    !!fbDec && fbDec.boxSys === 'rectStack' && fbDec.rectColour === true && fbDec.warpShear === true && fbDec.chunks3nps === true && fbDec.compareMode === true && fbDec.harmonySub === 'circle',
+    { seq, tags, colourNotes: rs.colourNotes.map(x => x.label), fbDec });
+}
+
+// 21. Conv 03 (SR1): Modal Slide Rule Pentatonic+2, diatonicBridge, 3 core families, 7+ vamps, zero localStorage leak
+{
+  const sr = require(path.join(root, 'sliderule.js'));
+  const d = sr.data;
+  const dia = d.FAM[0], mm = d.FAM[1], hm = d.FAM[2];
+  const p2Ok = [0, 1, 2, 3, 4, 5].every(i => {
+    const r = d.pentatonicPlusTwo(d.rot(dia.pcs, i));
+    return r.supported && r.skeleton.length === 5 && r.colour.length === 2;
+  }) && !d.pentatonicPlusTwo(d.rot(dia.pcs, 6)).supported;
+  const bLydDom = d.diatonicBridge(d.rot(mm.pcs, 3));
+  const bAlt = d.diatonicBridge(d.rot(mm.pcs, 6));
+  const bPhrDom = d.diatonicBridge(d.rot(hm.pcs, 4));
+  const srSrc = fs.readFileSync(path.join(root, 'sliderule.js'), 'utf8');
+  const noLeak = !/\blocalStorage\.(getItem|setItem|removeItem)\(/.test(srSrc);
+  check('Conv 03 (SR1): Pentatonic+2 (6 modes + Locrian guard), diatonicBridge, 3 core families & 7+ vamps pass',
+    d.SR1_CORE_FAMILIES.join(',') === 'diatonic,melodicMinor,harmonicMinor' &&
+    Object.keys(d.SR1_VAMPS).length >= 7 &&
+    p2Ok &&
+    bLydDom && bLydDom.badge === '= Mixolydian + ♯4' &&
+    bPhrDom && bPhrDom.badge === '= Phrygian + ♮3' &&
+    bAlt && bAlt.badge === '= Locrian + ♭4' && noLeak,
+    { p2Ok, bLydDom: bLydDom && bLydDom.badge, bPhrDom: bPhrDom && bPhrDom.badge, bAlt: bAlt && bAlt.badge, noLeak });
+}
+
+// 22. Conv 03 (CF1 + Harmony 4-tab): Circle of Fifths 7-wedge keyhole, 1-note CW/CCW diff, tritone symmetry, zero localStorage leak
+{
+  const C = require(path.join(root, 'dev', 'src', 'fretboard', 'circle.js'));
+  let allKeysOk = true;
+  for (let i = 0; i < 12; i++) {
+    const ch = C.keyholeChords(i);
+    const cw = C.stepDiff(i, 1);
+    const ccw = C.stepDiff(i, -1);
+    const tri = C.tritoneOpposite(i);
+    const totalChords = ch.outer.length + ch.middle.length + ch.inner.length;
+    if (totalChords !== 7 || ch.pcs.length !== 7 || typeof cw.enteringPc !== 'number' || typeof cw.departingPc !== 'number' || cw.enteringPc === cw.departingPc || typeof ccw.enteringPc !== 'number' || typeof ccw.departingPc !== 'number' || ccw.enteringPc === ccw.departingPc || C.tritoneOpposite(tri.idx).idx !== i) {
+      allKeysOk = false; break;
+    }
+  }
+  const cSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'fretboard', 'circle.js'), 'utf8');
+  const modSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+  const noLeak = !/\blocalStorage\.(getItem|setItem|removeItem)\(/.test(cSrc);
+  const hasHarmony4Tab = modSrc.includes('label: "Harmony"') && modSrc.includes('ivLazyCircle(e)');
+  check('Conv 03 (CF1 + Harmony): 7-wedge keyhole, 1-note CW/CCW diff, tritone symmetry, zero localStorage leak & Harmony 4-tab',
+    allKeysOk && noLeak && hasHarmony4Tab,
+    { allKeysOk, noLeak, hasHarmony4Tab });
+}
+
+// 23. Conv 04 (E1a-e): Exact Examples engine (equalized playDiff, exact playScore, jamHref+ret, E1d voice, E1e instruments)
+{
+  const labSrc = fs.readFileSync(path.join(root, 'lab.js'), 'utf8');
+  const rtSrc = fs.readFileSync(path.join(root, 'readtools.js'), 'utf8');
+  const modSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+  const instSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '05-iv-instruments.js'), 'utf8');
+
+  const g = { window: {} };
+  g.window = g;
+  new Function('window', 'globalThis', instSrc)(g, g);
+  new Function('window', labSrc)(g);
+  const lab = g.IVLAB({
+    el: () => ({}), setChildren: () => {}, button: () => ({}), segmented: () => ({}), icon: () => ({}),
+    neck: () => ({}), scale: () => ({ has: () => true, spell: () => ({ sp: { letter: 0, acc: 0 }, degree: '1' }), tonicPc: 0 }),
+    parseNote: (n) => { const m = /^([A-G])([#b]?)(-?\d+)?$/.exec(n); const L = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 }; return { sp: { letter: L[m[1]], acc: m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0 }, octave: m[3] ? +m[3] : 4 }; },
+    spell: () => 'C',
+    midiOf: (sp, oct) => (oct + 1) * 12 + [0, 2, 4, 5, 7, 9, 11][sp.letter] + sp.acc,
+  });
+
+  const dd = lab.resolveInstrument({ tuning: 'dropD' }, {}, null);
+  const bjo = lab.resolveInstrument({ tuning: 'banjoOpenG' }, {}, null);
+  const ukeCapo = lab.resolveInstrument({ tuning: 'ukuleleHighG', capo: 2 }, {}, null);
+  const e1eOk = dd.tun.join(',') === '38,45,50,55,59,64'
+    && bjo.starts[0] === 5 && !bjo.playable(0, 3) && bjo.playable(0, 5)
+    && ukeCapo.capo === 2 && !ukeCapo.playable(1, 1) && ukeCapo.playable(1, 2);
+
+  const e1aOk = labSrc.includes('at: 0.5, len: 2.0, vel: 0.9') && labSrc.includes('at: 4.0, len: 2.0, vel: 0.9') && labSrc.includes('playScore(ev, `${m.name} then ${c.name}`, 6.5, "diff", true)');
+  const e1bOk = modSrc.includes('if (ex) {') && modSrc.includes('linearRampToValueAtTime(0, C + floor)') && modSrc.includes('J.midis.forEach((mm) => u(V, mm, Pe, { dur: Ie, vel: Vv, exact: !0 }))');
+  const e1cOk = rtSrc.includes("q.set('meter'") && rtSrc.includes("q.set('style'") && rtSrc.includes("q.set('variant'") && rtSrc.includes("q.set('ret'") && modSrc.includes('Back to lesson') && modSrc.includes('e.ret || e.lab');
+  const e1dOk = labSrc.includes('const byVoice = r.voice ? changed.find((c) => c.voice === r.voice) : null') && labSrc.includes('p.voice && [...b.values()].find');
+  const noLeak = !/\blocalStorage\.(getItem|setItem|removeItem)\(/.test(labSrc) && !/\blocalStorage\.(getItem|setItem|removeItem)\(/.test(rtSrc);
+
+  check('Conv 04 (E1a-e): Exact playDiff, exact playScore, jamHref+ret, cross-string E1d voices & E1e instrument binding pass',
+    e1aOk && e1bOk && e1cOk && e1dOk && e1eOk && noLeak,
+    { e1aOk, e1bOk, e1cOk, e1dOk, e1eOk, noLeak });
+}
+
+// 24. Conv 04 (Continuous Scale `fold` lab + STUDY:02 + FB2 link)
+{
+  const labSrc = fs.readFileSync(path.join(root, 'lab.js'), 'utf8');
+  const modSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+  const g = { window: {} }; g.window = g;
+  new Function('window', labSrc)(g);
+  const lab = g.IVLAB({ el: () => ({}), setChildren: () => {}, button: () => ({}), segmented: () => ({}), icon: () => ({}), neck: () => ({}), scale: () => ({}), parseNote: () => ({}), spell: () => '', midiOf: () => 60 });
+  const fm = lab.foldMath;
+  const rowsP4 = fm.buildFoldRows({ rows: 8, baseFret: 3, standardWarp: false });
+  const rowsStd = fm.buildFoldRows({ rows: 6, baseFret: 3, standardWarp: true });
+  const degCycle = rowsP4.slice(0, 7).map(r => r.startDeg).join(',');
+  const only3Chunks = rowsP4.every(r => ['X', 'Y', 'Z'].includes(r.chunk) && ['W+W', 'W+H', 'H+W'].includes(r.chunkLabel));
+  const row8Drift = rowsP4[7].driftFromRow1 === 1 && rowsP4[7].frets[0] === rowsP4[0].frets[0] + 1;
+  const warpPlus1 = rowsStd[4].frets[0] === rowsP4[4].frets[0] + 1 && rowsStd[5].frets[0] === rowsP4[5].frets[0] + 1;
+  const st02 = fm.study02Routes(7);
+  const samePitches = st02.inBox.map(n => n.midi).join(',') === st02.outward.map(n => n.midi).join(',')
+    && st02.outward.some(n => n.s === 3 && n.f === 7)
+    && st02.outward.some(n => n.s === 2 && n.f === 7)
+    && st02.outward.some(n => n.s === 2 && n.f === 8);
+  const ct = JSON.parse(fs.readFileSync(path.resolve(process.argv[6]), 'utf8'));
+  const lxHasFold = (ct.bodies['LX-SHAPES']?.blocks || []).some(b => b.t === 'lab' && b.kind === 'fold');
+  const n07HasFold = (ct.bodies['N07']?.blocks || []).some(b => b.t === 'lab' && b.kind === 'fold');
+  const n04NoMajorFold = !(ct.bodies['N04']?.blocks || []).some(b => b.t === 'lab' && b.kind === 'fold');
+  const fb2Link = modSrc.includes('Concept lab → Continuous Scale') && modSrc.includes('#/library/LX-SHAPES?lab=fold');
+
+  check('Conv 04 (fold): 6-state Continuous Scale, 1->4->7->3->6->2->5 cycle, row-8 +1 drift, G-B +1 warp, STUDY:02 routes & FB2 link pass',
+    fm.FOLD_STATES.length === 6 && degCycle === '1,4,7,3,6,2,5' && only3Chunks && row8Drift && warpPlus1 && samePitches && lxHasFold && n07HasFold && n04NoMajorFold && fb2Link,
+    { states: fm.FOLD_STATES.length, degCycle, only3Chunks, row8Drift, warpPlus1, samePitches, lxHasFold, n07HasFold, n04NoMajorFold, fb2Link });
+}
+
+// 25. Conv 04 (ML10 diatonic vs chromatic transposition + E07 9-scene Circle embed)
+{
+  const ct = JSON.parse(fs.readFileSync(path.resolve(process.argv[6]), 'utf8'));
+  const ml10Lab = (ct.bodies['ML10']?.blocks || []).find(b => b.t === 'lab' && b.id === 'ml10-dia-vs-chrom');
+  const std = [40, 45, 50, 55, 59, 64];
+  const midisOf = (st) => (st.contacts || []).map(c => std[6 - c[0]] + c[1]);
+  const gMajPcs = new Set([7, 9, 11, 0, 2, 4, 6]);
+  const ml10Ok = !!ml10Lab
+    && /Which one stays in G\?/.test(ml10Lab.predict?.q || '')
+    && midisOf(ml10Lab.states[0]).join(',') === '67,69,71,74'
+    && midisOf(ml10Lab.states[1]).join(',') === '69,71,72,76'
+    && midisOf(ml10Lab.states[1]).every(m => gMajPcs.has(m % 12))
+    && midisOf(ml10Lab.states[2]).join(',') === '69,71,73,76'
+    && !gMajPcs.has(73 % 12);
+
+  const e07Circles = (ct.bodies['E07']?.blocks || []).filter(b => b.t === 'tool' && b.tool === 'circle');
+  const scenes = e07Circles.map(b => b.scene).sort((a, b) => a - b).join(',');
+  const C = require(path.join(root, 'dev', 'src', 'fretboard', 'circle.js'));
+  const cSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'fretboard', 'circle.js'), 'utf8');
+  const e07Ok = scenes === '1,3,4,8' && typeof C.embed === 'function' && cSrc.includes('Keep exploring in Harmony →');
+
+  check('Conv 04 (ML10 + E07): ML10 diatonic vs chromatic lab & E07 4-stage focused Circle embed (zero duplication) pass',
+    ml10Ok && e07Ok,
+    { ml10Ok, scenes, hasEmbed: typeof C.embed === 'function' });
+}
+
+// 26. Conv 04 (Behind the Song: Everlong A.9 in Drop D & Message in a Bottle A.10 in Standard)
+{
+  const ci = JSON.parse(fs.readFileSync(path.join(root, 'content.json'), 'utf8'));
+  const ct = JSON.parse(fs.readFileSync(path.resolve(process.argv[6]), 'utf8'));
+  const songsCol = (ci.collections || []).find(c => c.id === 'songs');
+  const dropD = [38, 45, 50, 55, 59, 64];
+  const std = [40, 45, 50, 55, 59, 64];
+
+  const evBody = ct.bodies['BTS-EVERLONG'];
+  const evLab = (evBody?.blocks || []).find(b => b.t === 'lab' && b.id === 'everlong-reduction');
+  const evMidiByVoice = (st, v) => { const c = (st.contacts || []).find(x => x[2] === v); return c ? dropD[6 - c[0]] + c[1] : null; };
+  const everlongOk = !!evLab && evLab.tuning === 'dropD'
+    && evLab.states.every(st => evMidiByVoice(st, 'u1') === 57 && evMidiByVoice(st, 'u2') === 61)
+    && evLab.states.map(st => evMidiByVoice(st, 'bass')).join(',') === '38,47,43'
+    && (evBody.blocks || []).some(b => b.t === 'tool' && b.tool === 'play' && b.id === 'everlong-jam')
+    && (evBody.blocks || []).some(b => b.t === 'quote' && /Teaching reduction notice/i.test(b.html || ''));
+
+  const miabBody = ct.bodies['BTS-MIAB'];
+  const miabLab = (miabBody?.blocks || []).find(b => b.t === 'lab' && b.id === 'miab-routes');
+  const routeMidis = (st) => (st.contacts || []).map(c => std[6 - c[0]] + c[1]).join(',');
+  const routeVoices = (st) => (st.contacts || []).map(c => c[2]).join(',');
+  const miabOk = !!miabLab && miabLab.states.length === 3
+    && miabLab.states.every(st => routeMidis(st) === '49,56,63' && routeVoices(st) === 'r,p5,m9')
+    && (miabBody.blocks || []).some(b => b.t === 'quote' && /Teaching reduction notice/i.test(b.html || ''));
+
+  const inSongs = !!songsCol && songsCol.items.includes('BTS-EVERLONG') && songsCol.items.includes('BTS-MIAB');
+
+  check('Conv 04 (BTS A.9 + A.10): Everlong (Drop D stationary upper voices) & Message in a Bottle (E1d multi-route exact pitches) pass',
+    everlongOk && miabOk && inSongs,
+    { everlongOk, miabOk, inSongs });
+}
+
+// 27. Conv 05 (Stand v2 compaction, cues, Hear it, fb.v1 round-trip & zero localStorage leak)
+{
+  const stJs = fs.readFileSync(path.join(root, 'dev', 'src', 'stand', 'stand.js'), 'utf8');
+  const stCss = fs.readFileSync(path.join(root, 'dev', 'src', 'stand', 'stand.css'), 'utf8');
+  const prJs = fs.readFileSync(path.join(root, 'practice.js'), 'utf8');
+  const noRawLs = !/\blocalStorage\b/.test(stJs.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, ''));
+  const hasStandV2 = stJs.includes('dateLine()') && stJs.includes('setupLine(') && stJs.includes('Anything for next time?')
+    && stJs.includes('Hear it') && stJs.includes('applyFbSnap(') && stJs.includes('IntervalFretboardState')
+    && stJs.includes('swapTodayRow(') && !stJs.includes('How did today go?')
+    && stCss.includes('.iv-sth-cue') && stCss.includes('var(--iv-b)') && stCss.includes('.iv-st-cuebox')
+    && prJs.includes('cueSlot(');
+  check('Conv 05 (Stand v2): compacted lead sheet, date-line week, post-round cue, Hear it, fb.v1 pin round-trip & zero localStorage pass',
+    noRawLs && hasStandV2, { noRawLs, hasStandV2 });
+}
+
+// 28. Conv 05 (Cut-paper active bar tab, locked 5-place order, universal Pin in ivToolHead & Drill this view)
+{
+  const mod = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+  const ico = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '15-fw-icons.js'), 'utf8');
+  const cp = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '34-iv-cut-paper.css'), 'utf8');
+  const orderOk = mod.includes('places: [Vi, qi, ivStandPlace, Qi, na], home: "stand"');
+  const pinOk = mod.includes('function ivPinButton()') && mod.includes('q, pinBtn, ...(actions || [])') && mod.includes('fb-drill-view') && mod.includes('Drill this view');
+  const tabOk = ico.includes('iv-stand-desk') && cp.includes('background-color:var(--c-raised);color:var(--c-ink)') && !cp.includes('background-color:var(--c-ink);color:var(--c-paper);font-weight:650');
+  check('Conv 05 (Shell & Pin): 5-place order (Stand center), cut-paper tab, redrawn icon, universal Pin & Drill this view pass',
+    orderOk && pinOk && tabOk, { orderOk, pinOk, tabOk });
+}
+
+// 29. Conv 05 (Scoped Global Find & Library shared topic chips with A-Z scrubber strictly on Terms)
+{
+  const srch = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '61-iv-search.js'), 'utf8');
+  const mod = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+  const lib = fs.readFileSync(path.join(root, 'dev', 'src', 'library', 'lib2.js'), 'utf8');
+  const sand = {};
+  new Function('window', srch)(sand);
+  const scopeIds = (sand.ivFindScopes || []).map((x) => x.id).join(',');
+  const chordHits = sand.ivFindChords ? sand.ivFindChords('Am7') : [];
+  const scopeMatchOk = sand.ivFindMatchScope
+    && sand.ivFindMatchScope({ href: '#/fretboard/keys', group: 'Go to' }, 'fretboard')
+    && sand.ivFindMatchScope({ href: '#/jam', group: 'Go to' }, 'jam')
+    && sand.ivFindMatchScope({ href: '#/practice/triads', group: 'Go to' }, 'practice')
+    && !sand.ivFindMatchScope({ href: '#/library/E01', group: 'Readings' }, 'practice')
+    && sand.ivFindMatchScope({ href: '#/library/chords/Am7', group: 'Chords' }, 'chords');
+  const findUiOk = mod.includes('iv-find-scopes') && mod.includes('find-scope-');
+  const libChipsOk = lib.includes('s3TopicChips(') && lib.includes('ref-chip-all') && lib.includes('terms-chip-all') && !lib.includes('s3Reference().*iv-s3-scrub');
+  check('Conv 05 (Find & Library): 7 Find scope chips, chord search, room filter labels & shared Reference/Terms topic chips pass',
+    scopeIds === 'all,fretboard,practice,library,jam,terms,chords' && chordHits.length >= 1 && chordHits[0].href.includes('Am7') && scopeMatchOk && findUiOk && libChipsOk,
+    { scopeIds, chordHit: chordHits[0], scopeMatchOk, findUiOk, libChipsOk });
+}
+
+// 30. Conv 05 (Brain v2.8 Studio Bleed Layer-3 UI + Partner v6 setSoloist & shared early-reflection routing)
+{
+  const band = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '09-iv-band.js'), 'utf8');
+  const studio = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '12-iv-studio.js'), 'utf8');
+  const mod = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+  const pat = fs.readFileSync(path.join(root, 'partner.js'), 'utf8');
+  const bleedPersist = band.includes('bleed: 0.075') && band.includes('getBleed:') && band.includes('updatePrefs((b) => { b.bleed = v; return b; })');
+  const bleedUi = studio.includes("'band-bleed'") && studio.includes('Studio Bleed') && mod.includes('"band-bleed"') && mod.includes('"Studio Bleed"');
+  const patOk = pat.includes('setSoloist(0)') && pat.includes('setSoloist(0.65)') && pat.includes('bandRoom(ctx') && pat.includes('IntervalRoom');
+  check('Conv 05 (Acoustic Cohesion): Studio Bleed UI + IntervalStore persistence & Partner v6 soloist unmasking/room pass',
+    bleedPersist && bleedUi && patOk, { bleedPersist, bleedUi, patOk });
+}
+
+// 31. Audio & Desktop Polish Regression Gate (Brain v2.8 <-> 09-iv-band.js contract, Rule 7, storage & CSS hygiene)
+{
+  const band = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '09-iv-band.js'), 'utf8');
+  const brainSrc = fs.readFileSync(path.join(root, 'music-brain.js'), 'utf8');
+  const pat = fs.readFileSync(path.join(root, 'partner.js'), 'utf8');
+  const fwCss = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '17-fw-style.css'), 'utf8');
+  const mod = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+
+  const g = {};
+  new Function('window', 'globalThis', brainSrc)(g, g);
+  const B = g.IntervalBrain;
+  const chords = [{ root: 0, qual: 'maj' }, { root: 7, qual: 'maj' }, { root: 9, qual: 'min' }, { root: 5, qual: 'maj' }];
+  const pcs = [[0, 4, 7], [7, 11, 2], [9, 0, 4], [5, 9, 0]];
+  const analysis = B.analyzeProgression(chords, { tonic: 0, mode: 'major' });
+  const expr = B.planPhraseExpression(analysis, chords);
+  const keys = B.solveKeysVoicings(pcs, { style: 'pop', range: [48, 76], prevVoicing: [60, 64, 67] });
+  const bass = B.solveBassLine([0, 7, 9, 5], { style: 'pop', prevMidi: 36 });
+
+  const brainLiveOk = Array.isArray(expr) && expr.length === 4
+    && expr.every((x) => Number.isFinite(x.dynScale) && Number.isFinite(x.velMul) && x.dynScale > 0)
+    && Array.isArray(keys) && keys.length === 4 && keys.every((v) => Array.isArray(v) && v.every((m) => Number.isFinite(m)))
+    && Array.isArray(bass) && bass.length === 4 && bass.every((b) => b && Number.isFinite(b.midi));
+
+  const bandContractOk = band.includes('BRAIN.analyzeProgression(brainChords, brainKey)')
+    && band.includes('BRAIN.planPhraseExpression(brainAnalysis,')
+    && band.includes('BRAIN.solveKeysVoicings(bars.map')
+    && band.includes('BRAIN.solveBassLine(bars.map')
+    && band.includes('bExpr.dynScale ?? bExpr.velMul')
+    && band.includes('Number.isFinite(ev.t)');
+
+  const noRawLsBandBrain = !/\blocalStorage\b/.test(band.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, ''))
+    && !/\blocalStorage\b/.test(brainSrc.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, ''));
+  const noRawCheckboxPat = !/type:\s*['"]checkbox['"]/.test(pat);
+  const singleLoopsKey = (mod.match(/^\s*LOOPS:/gm) || []).length === 1;
+  const cssIsClosed = !/\.iv :is\([^\n)]+\{/.test(fwCss);
+
+  check('Audio & Foundation Polish: Brain v2.8<->band contract (non-NaN), zero raw localStorage/checkboxes & clean CSS/JS syntax',
+    brainLiveOk && bandContractOk && noRawLsBandBrain && noRawCheckboxPat && singleLoopsKey && cssIsClosed,
+    { brainLiveOk, bandContractOk, noRawLsBandBrain, noRawCheckboxPat, singleLoopsKey, cssIsClosed });
+}
+
+// 32. Conv 06 (S3 Unified Transport Bar, tap-to-edit chord popover & permanent 3-tab Build drawer)
+{
+  const dm = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '13-iv-dockmeter.js'), 'utf8');
+  const fcss = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '01-fonts.css'), 'utf8');
+  const jcss = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '58-iv-jam-v2.css'), 'utf8');
+  const mod = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+  const noTempoHide = !dm.includes('.iv-dock .iv-dock-tempo { display: none') && !/@media \(max-width: 520px\)\s*\{\s*\.iv-dock-tempo/.test(fcss);
+  const noClipShapes = !jcss.includes('.ivj-head3:has(.ivj-secnav) .ivj-shapes-t { position: absolute');
+  const unifiedDock = mod.includes('setTransportProvider:') && mod.includes('transportControls()') && !mod.includes('class: "iv-jam-transport ivj-transport ivj-bar ivj-dock"');
+  const desktopConsole = jcss.includes('.iv .iv-dock.is-jam') && jcss.includes('max-width: 920px');
+  const chordPop = mod.includes('ivj-chordpop') && !mod.includes('this.progButton(o),');
+  const threeTabs = mod.includes('value: "arrangement", label: "Arrangement"')
+    && mod.includes('value: "band", label: "Band"')
+    && mod.includes('value: "drums", label: "Drums"')
+    && mod.includes('label: "Customize beat"');
+  check('Conv 06 (S3 Transport & Jam): unified Transport Bar (920px console), tap-to-edit popover, unclipped Shapes & 3-tab Build pass',
+    noTempoHide && noClipShapes && unifiedDock && desktopConsole && chordPop && threeTabs,
+    { noTempoHide, noClipShapes, unifiedDock, desktopConsole, chordPop, threeTabs });
+}
+
+// 33. Conv 06 (Brain v2.8 Jam UI: lazy 24-Rig 6-Bank + 4 Macros + Tweak Rack, Reharm Dial + Undo, EnergyConductor Arc)
+{
+  const studio = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '12-iv-studio.js'), 'utf8');
+  const rigUi = fs.readFileSync(path.join(root, 'dev', 'src', 'band', 'rig-ui.js'), 'utf8');
+  const mod = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+  const band = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '09-iv-band.js'), 'utf8');
+  const amp = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '14-fw-amp.js'), 'utf8');
+  const rigUiOk = studio.includes('rig-ui.js?v=@@HASH:rig-ui.js@@')
+    && rigUi.includes('Tweak Rack…') && rigUi.includes('getRigSchema') && rigUi.includes('Hear rig')
+    && rigUi.includes('saveUserRig') && rigUi.includes('deleteUserRig') && rigUi.includes('resetRig')
+    && rigUi.includes('.filter(Boolean)') && rigUi.includes('syncSongVoiceForRig')
+    && rigUi.includes("label: 'Gain'") && rigUi.includes("label: 'Tone'") && rigUi.includes("label: 'Ambience'") && rigUi.includes("label: 'Level'")
+    && amp.includes('ensureRigs()') && amp.includes("activeRigId || DEFAULT_RIG_FOR_VOICE[want] || 'clean_studio_funk'");
+  const noCheckboxStudio = !/type:\s*['"]checkbox['"]/.test(studio) && !/type:\s*['"]checkbox['"]/.test(rigUi);
+  const reharmOk = mod.includes('reharmDial()') && mod.includes('label: "Straight"') && mod.includes('label: "Colorful"') && mod.includes('label: "Spicy"')
+    && mod.includes('setSpice') && mod.includes('this.spiceUndo');
+  const arcOk = studio.includes('energyArcBox(jam)') && studio.includes("'verse-chorus'") && studio.includes("label: 'Live'")
+    && studio.includes('ivj-arcvis')
+    && band.includes('window.__ivConductor') && band.includes('window.IntervalBand.prefs.spice');
+  check('Conv 06 (Brain v2.8 UI): lazy 24-Rig 6-Bank + 4 macros + Tweak Rack + Hear rig, Reharm Dial + Undo & EnergyConductor Arc pass',
+    rigUiOk && noCheckboxStudio && reharmOk && arcOk,
+    { rigUiOk, noCheckboxStudio, reharmOk, arcOk });
+}
+
+// 34. Conv 06 (CF2 Circle of Fifths geometry, Pulls, Capo ring, Recall SRS & Jam Circle popover)
+{
+  const cfSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'fretboard', 'circle.js'), 'utf8');
+  const mod = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+  const mem = {};
+  const sand = {
+    IntervalStore: {
+      getJSON: (k, d) => (k in mem ? mem[k] : d),
+      setJSON: (k, v) => { mem[k] = v; },
+    },
+  };
+  new Function('window', cfSrc)(sand);
+  const CF = sand.IVCircle;
+  const verOk = CF && CF.VERSION === 'cf.2';
+  const r251 = CF.progressionRoutes(['ii7', 'V7', 'Imaj7'], 0, 1);
+  const fifthsOk = r251.edges.length === 2 && r251.edges.every((e) => e.kind === 'fifth');
+  const rTri = CF.progressionRoutes(['V7', 'bII7'], 0, 1);
+  const triEdgeOk = rTri.edges.length === 1 && rTri.edges[0].kind === 'tritone';
+  const pulls = CF.secondaryDominants(0);
+  const pullsOk = pulls.length === 4 && pulls.some((p) => p.label === 'V/vi' && p.kind === 'harmonic-spark');
+  const caposEb = CF.capoTranspositions(9); // Eb major
+  const capoOk = caposEb.some((c) => c.capo === 1 && c.shape === 'D') && caposEb.some((c) => c.capo === 3 && c.shape === 'C');
+  const href = CF.buildJamHref(['I', 'V', 'vi', 'IV'], 1, 1);
+  const hrefOk = href === '#/jam?key=G&scale=major&bars=I%20V%20vi%20IV&from=circle';
+  const srs = CF.logRecallResult('cw-enter', true);
+  const srsOk = srs && srs.right === 1 && mem['interval.srs.v1'] && mem['interval.srs.v1'].items['circle:cw-enter'].streak === 1;
+  const noLsCf = !/\blocalStorage\b/.test(cfSrc.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, ''));
+  const jamPopOk = mod.includes('openCirclePopover()') && mod.includes('k: "jam-circle"') && mod.includes('k: "jam-circle-apply"');
+  check('Conv 06 (CF2 & Jam Circle): route arrows, Pulls/spark, Capo ring, jamHref, Recall SRS & Jam Circle popover pass',
+    verOk && fifthsOk && triEdgeOk && pullsOk && capoOk && hrefOk && srsOk && noLsCf && jamPopOk,
+    { verOk, fifthsOk, triEdgeOk, pullsOk, capoOk, href, srsOk, noLsCf, jamPopOk });
+}
+
+// 35. Conv 06 (L0b-L2 Band Catalogue JSON extraction & seed/lazy parity)
+{
+  const srcCat = JSON.parse(fs.readFileSync(path.join(root, 'dev', 'src', 'band', 'progressions.json'), 'utf8'));
+  const builtCat = JSON.parse(fs.readFileSync(path.join(root, 'band-catalogue.json'), 'utf8'));
+  const builtTxt = JSON.parse(fs.readFileSync(path.join(root, 'bandtext.json'), 'utf8'));
+  const bandSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '09-iv-band.js'), 'utf8');
+  const inlineRows = (bandSrc.match(/^[ \t]*P\('/gm) || []).length;
+  const countsOk = srcCat.progressions.length === 169 && builtCat.progressions.length === 169
+    && builtCat.progressions.every((p) => p.why === '')
+    && srcCat.progressions.every((p) => builtTxt.why[p.id] && builtTxt.why[p.id].length > 10);
+  const seedOk = inlineRows <= 40 && bandSrc.includes('hydrateCatalogue') && bandSrc.includes('ensureCatalogue');
+  check('Conv 06 (L0b-L2 Band JSON): 169 progressions in structured JSON, slim lazy band-catalogue.json, full bandtext.json & compact seed pass',
+    countsOk && seedOk, { srcLen: srcCat.progressions.length, builtLen: builtCat.progressions.length, inlineRows, seedOk });
+}
+
+// 36. Conv 06 v7 (Top-Bar Pulse + Backbeat, Brand/Icon Phase 1 + zero duplicate glyphs, Bass Kick-Lock, zero <select> in Jam & R2b Dark Mode Lift)
+{
+  const icoSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '15-fw-icons.js'), 'utf8');
+  const rhyHook = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '67-iv-rhythm-hook.js'), 'utf8');
+  const pulseSrc = fs.readFileSync(path.join(root, 'pulse.js'), 'utf8');
+  const rhySrc = fs.readFileSync(path.join(root, 'rhythm.js'), 'utf8');
+  const studio = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '12-iv-studio.js'), 'utf8');
+  const rigUi = fs.readFileSync(path.join(root, 'dev', 'src', 'band', 'rig-ui.js'), 'utf8');
+  const cfSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'fretboard', 'circle.js'), 'utf8');
+  const mod = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+  const flit = fs.readFileSync(path.join(root, 'dev', 'src', 'folio', 'folio-lit.js'), 'utf8');
+  const fcss = fs.readFileSync(path.join(root, 'folio.css'), 'utf8');
+
+  const sand = {};
+  new Function('window', icoSrc)(sand);
+  const all = (sand.IntervalIcons && sand.IntervalIcons.all) || {};
+  const aliases = new Set(['settings', 'chevron']);
+  const seen = new Map(), dups = [];
+  for (const [k, v] of Object.entries(all)) {
+    if (aliases.has(k)) continue;
+    const s = String(v || '').trim();
+    if (!s) dups.push('empty:' + k);
+    else if (seen.has(s)) dups.push(k + '==' + seen.get(s));
+    else seen.set(s, k);
+  }
+  const reqIcons = ['practice', 'metronome', 'tone-rack', 'spice-dial', 'band-arc', 'pocket-grid', 'fifths-compass'];
+  const iconsOk = dups.length === 0
+    && reqIcons.every((k) => typeof all[k] === 'string' && all[k].includes('<svg'))
+    && all.practice.includes('iv-ico-practice') && all.practice.includes('iv-rep-dot')
+    && all.metronome.includes('iv-ico-metro') && all.metronome.includes('iv-metro-arm');
+
+  const pulseOk = rhyHook.includes('iv-pulsechip-ico') && rhyHook.includes('data-swing') && rhyHook.includes('prefers-reduced-motion')
+    && pulseSrc.includes("k: 'pulse-backbeat'") && pulseSrc.includes('Backbeat (2 & 4)') && pulseSrc.includes("'two-four'");
+
+  const brandOk = rigUi.includes('Tone Rack') && studio.includes('Tone Rack') && studio.includes('Band Arc')
+    && mod.includes('label: "Spice Dial"') && mod.includes('Pocket Grid · ') && mod.includes('Fifths Compass')
+    && cfSrc.includes('Fifths Compass');
+
+  const kickLockOk = mod.includes('jam-bass-kicklock') && mod.includes('Bass Kick-Lock')
+    && rhySrc.includes('isBassActive') && rhySrc.includes('paintKickLock') && rhySrc.includes('ivdr-kicklock');
+
+  const stripComments = (s) => s.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '');
+  const noSelectStudio = !/\bh\(\s*['"]select['"]/.test(stripComments(studio)) && !/\bh\(\s*['"]select['"]/.test(stripComments(rigUi));
+  const noSelectJam = !/l\(\s*["']select["']/.test(stripComments(mod).slice(stripComments(mod).indexOf('id: "jam"')));
+
+  const r2bOk = flit.includes('0.76 * u_night')
+    && flit.includes("'228,94,66': [228, 76, 46]")
+    && flit.includes("'94,142,226': [64, 126, 224]")
+    && flit.includes("'46,43,39': [46, 43, 39]")
+    && fcss.includes('#2E2B27') && fcss.includes('#D8D0C0');
+
+  check('Conv 06 v7: Top-Bar Pulse + Backbeat, Brand/Icon P1 (0 duplicate glyphs), Bass Kick-Lock, Rule-7 zero <select> & R2b Night Lift pass',
+    iconsOk && pulseOk && brandOk && kickLockOk && noSelectStudio && noSelectJam && r2bOk,
+    { iconsOk, dups, pulseOk, brandOk, kickLockOk, noSelectStudio, noSelectJam, r2bOk });
+}
+
+// 37. Conv 07 (Slice FB3: Chord X-Ray, Voicing Families, Inversions, AUG Morph, Formula Ribbon, Live Progression X-Ray & Dual-Role Badge)
+{
+  const fbState = require(path.join(root, 'dev', 'src', 'fretboard', 'fb-state.js'));
+  const fbRib = require(path.join(root, 'dev', 'src', 'fretboard', 'fb-ribbon.js'));
+  const layersSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'fretboard', 'fb-svg-layers.js'), 'utf8');
+  const ribSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'fretboard', 'fb-ribbon.js'), 'utf8');
+  const sb = { window: {} }; sb.window = sb;
+  new Function('window', layersSrc)(sb);
+  const L = sb.IntervalFretboardLayers;
+
+  const sample = Object.assign({}, fbState.DEFAULTS, {
+    ghostScale: true, ribbon: true, compoundLabels: true, customDegrees: [0, 4, 7, 10],
+    octaves: true, triadsInBox: true, campanella: true, inversion: '1st', voicingFamily: 'shell',
+    progXray: true, progId: 'ii-V-I', morphQual: 'm7',
+  });
+  const dec = fbState.decode(fbState.encode(sample));
+  const fb3StateOk = !!dec && dec.ghostScale === true && dec.ribbon === true && dec.compoundLabels === true
+    && Array.isArray(dec.customDegrees) && dec.customDegrees.join(',') === '0,4,7,10'
+    && dec.octaves === true && dec.triadsInBox === true && dec.campanella === true
+    && dec.inversion === '1st' && dec.voicingFamily === 'shell' && dec.progXray === true && dec.morphQual === 'm7';
+
+  const gtrTri = fbRib.solveVoicingFamily(7, 'maj', 'triads', '1st', { open: [40, 45, 50, 55, 59, 64], frets: 15 });
+  const gtrShell = fbRib.solveVoicingFamily(7, '7', 'shell', 'all', { open: [40, 45, 50, 55, 59, 64], frets: 15 });
+  const ukeDrop2 = fbRib.solveVoicingFamily(0, 'maj7', 'drop2', 'all', { open: [67, 60, 64, 69], frets: 15 });
+  const morph = fbRib.computeChordMorph(0, 'maj', 'min', true);
+  const threads = fbRib.computeGuideThreads(fbRib.STARTER_VAMPS['ii-V-I'].bars, 0);
+  const badge = L.computeDualRoleBadge(63, 7, 11, false);
+  const noLs = !/\blocalStorage\b/.test(ribSrc.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, ''));
+
+  check('Conv 07 (FB3): Chord X-Ray, Voicing Families, Inversions, AUG Morph, Formula Ribbon, Progression X-Ray & Dual-Role Badge pass',
+    fbRib.VERSION === 'fb3.1' && fb3StateOk && gtrTri.length > 0 && gtrTri.every((v) => v.inversion === '1st')
+    && gtrShell.length > 0 && ukeDrop2.length > 0
+    && morph.moves.length === 1 && morph.moves[0].delta === -1
+    && Object.keys(fbRib.STARTER_VAMPS).length >= 6 && threads.length === 4
+    && badge === 'D♯ · 3 of B · ♯5 of G' && noLs,
+    { ver: fbRib.VERSION, fb3StateOk, gtrTri: gtrTri.length, gtrShell: gtrShell.length, ukeDrop2: ukeDrop2.length, morphMoves: morph.moves, badge, noLs });
+}
+
+// 38. Conv 07 (Slice SR2: Mode Rule stacked-thirds spine arcs + avoid notes, parallel borrowed chords, reverse PC filter, Recall SRS & Drone teardown)
+{
+  const srSrc = fs.readFileSync(path.join(root, 'sliderule.js'), 'utf8');
+  const mem = {};
+  const sb = {
+    IntervalStore: {
+      get: (k) => (k in mem ? JSON.stringify(mem[k]) : null),
+      set: (k, v) => { mem[k] = JSON.parse(v); },
+      getJSON: (k, d) => (k in mem ? mem[k] : d),
+      setJSON: (k, v) => { mem[k] = v; },
+    },
+  };
+  sb.window = sb;
+  new Function('window', 'IntervalStore', srSrc)(sb, sb.IntervalStore);
+  const sr = sb.IVSR, d = sr.data;
+  const cIon = d.scaleObj(d.FAM[0], 0, 0);
+  const cLyd = d.scaleObj(d.FAM[0], 3, 0);
+  const spIon = d.stackedThirdsArcs(cIon, 0, 4);
+  const spLyd = d.stackedThirdsArcs(cLyd, 0, 4);
+  const avoidOk = spIon.arcs.length === 3 && spIon.avoid.some((a) => a.name === 'F' && a.degree === '4') && spLyd.avoid.length === 0;
+  const borrowedIV = d.parallelBorrowedChords(0, 3, 'diatonic', 3);
+  const borrowOk = borrowedIV.some((b) => b.symbol === 'Fm' && b.jamHref.includes('from=modes')) && borrowedIV.some((b) => b.symbol === 'F' && b.isHomeDiatonic);
+  const rf = d.reverseFilterModes([0, 4, 6], 0, 'diatonic');
+  const filterOk = rf.find((r) => r.modeName === 'Lydian').opacity === 1 && rf.find((r) => r.modeName === 'Ionian').opacity === 0.28;
+  const srs = d.logRecallResult('diatonic:3', true);
+  const srsOk = srs.right === 1 && mem['interval.srs.v1'].items['modes:diatonic:3'].streak === 1;
+  const droneCloseOk = srSrc.includes('ac.close') && srSrc.includes('Tonic Drone');
+  const noLs = !/\blocalStorage\b/.test(srSrc.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, ''));
+
+  check('Conv 07 (SR2): Mode Rule sr.4 spine arcs, Ionian ♮4 avoid ring, parallel borrowed chords, reverse PC 0.28 filter, Recall SRS & Drone teardown pass',
+    sr.version === 'sr.4' && avoidOk && borrowOk && filterOk && srsOk && droneCloseOk && noLs,
+    { ver: sr.version, avoidOk, borrowOk, filterOk, srsOk, droneCloseOk, noLs });
+}
+
+// 39. Conv 07 (Practice v4: 6 Theory/Skill Area Hubs, 6 Guided Courses [55 steps], Fade & Carry, Clean Picking & Benbassat L1 Tonal Gravity)
+{
+  const modSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+  const prSrc = fs.readFileSync(path.join(root, 'practice.js'), 'utf8');
+  const areaIds = ['geo', 'scales', 'chords', 'rhythm', 'ears', 'improv'];
+  const areasOk = areaIds.every((id) => modSrc.includes(`id: "${id}"`) && modSrc.includes(`icon: "area-${id}"`));
+  const newToolsOk = modSrc.includes('id: "fade-carry"') && modSrc.includes('title: "Fade & Carry"')
+    && modSrc.includes('id: "picking"') && modSrc.includes('title: "Clean Picking"')
+    && modSrc.includes('title: "Tonal Gravity"') && modSrc.includes('1\\u20132\\u20133 gravity');
+  const sb = {
+    window: {},
+    document: { getElementById: () => ({}), createElement: () => ({}), head: { appendChild: () => {} }, documentElement: { dataset: {} } },
+    IntervalStore: { get: () => '{}', set: () => {} },
+    addEventListener: () => {},
+    matchMedia: () => ({ matches: false }),
+  };
+  sb.window = sb;
+  new Function('window', 'document', 'IntervalStore', 'addEventListener', 'matchMedia', prSrc)(sb, sb.document, sb.IntervalStore, sb.addEventListener, sb.matchMedia);
+  const inst = sb.IVPR3({
+    el: () => ({}), setChildren: () => {}, button: () => ({}), segmented: () => ({}), icon: () => ({}),
+    neck: () => ({}), scale: () => ({}), tuningOf: () => ({}), describeContext: () => ({}), spell: () => '',
+    api: { context: { get: () => ({}) } }, place: {}, REG: { list: [], byId: {}, secs: [] }, B: (a, b) => ((a % b) + b) % b, Je: () => ({}), ivLens: () => {}, ivLate: () => Promise.resolve(), handoff: () => ({}),
+  });
+  const C = inst.COURSES, LV = inst.LV;
+  const counts = areaIds.map((id) => (C[id] ? C[id].steps.length : 0)).join(',');
+  const allStepsValid = areaIds.every((id) => C[id] && C[id].steps.every((s) => Array.isArray(LV[s.ex]) && s.lv >= 1 && s.lv <= LV[s.ex].length));
+  const benbassatOk = LV['hear-degree'] && LV['hear-degree'].length === 6 && LV['hear-degree'][0].o && LV['hear-degree'][0].o.benbassat === true;
+  const enginesOk = LV['fade-carry'] && LV['fade-carry'].length === 4 && LV.picking && LV.picking.length === 4;
+  const noLsPr = !/\blocalStorage\b/.test(prSrc.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, ''));
+
+  check('Conv 07 (Practice v4): 6 Area Hubs, 6 Guided Courses (8,10,10,9,10,8 = 55 valid steps), Fade & Carry, Clean Picking & Benbassat L1 pass',
+    areasOk && newToolsOk && counts === '8,10,10,9,10,8' && allStepsValid && benbassatOk && enginesOk && noLsPr,
+    { areasOk, newToolsOk, counts, allStepsValid, benbassatOk, enginesOk, noLsPr });
+}
+
+// 40. Conv 07 (Ukulele Phase U1: FDCAG 5-shape parity on High-G/Low-G/D-tuning, Baritone CAGED, Campanella paths & generalized L17 Guide Tones)
+{
+  const vm = require('vm');
+  const instCode = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '05-iv-instruments.js'), 'utf8');
+  const theoryCode = fs.readFileSync(path.join(root, 'dev', 'src', 'lenses', 'engine', 'theory.js'), 'utf8');
+  const fingCode = fs.readFileSync(path.join(root, 'dev', 'src', 'lenses', 'engine', 'fingering.js'), 'utf8');
+  const lensCode = fs.readFileSync(path.join(root, 'dev', 'src', 'lenses', 'engine', 'lenses.js'), 'utf8');
+  const layersSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'fretboard', 'fb-svg-layers.js'), 'utf8');
+  const sb = { window: {}, globalThis: {}, IL: {} }; sb.window = sb; sb.globalThis = sb;
+  vm.runInNewContext(instCode + '\n' + theoryCode + '\n' + fingCode + '\n' + lensCode + '\n' + layersSrc, sb);
+  const { T: T2, F: F2, Lenses: L2 } = sb.IL;
+
+  let ukeOk = true;
+  for (const tid of ['ukuleleHighG', 'ukuleleLowG', 'ukuleleD']) {
+    const tun = T2.makeTuning(tid, 15, 0);
+    const ctxU = { key: T2.makeKey(T2.parseNote('C').sp, 'major'), tun, frets: 15 };
+    if (F2.shapeSystemFor(tun) !== 'fdcag' || F2.shapeOrderFor(tun).join(',') !== 'C,A,G,F,D') ukeOk = false;
+    for (let r = 0; r < 12; r++) {
+      for (const q of ['maj', 'min']) {
+        const forms = F2.cagedForms(ctxU, r, q);
+        const fams = new Set(forms.map((x) => x.form));
+        if (fams.size < 4) ukeOk = false;
+        const wantPcs = new Set([r, (r + (q === 'min' ? 3 : 4)) % 12, (r + 7) % 12]);
+        for (const fm of forms) {
+          for (const p of fm.positions) {
+            if (!wantPcs.has(T2.midiAt(tun, p.s, p.f) % 12)) ukeOk = false;
+          }
+        }
+      }
+    }
+  }
+  const bari = T2.makeTuning('ukuleleBaritone', 15, 0);
+  const bariForms = F2.cagedForms({ key: T2.makeKey(T2.parseNote('G').sp, 'major'), tun: bari, frets: 15 }, 7, 'maj');
+  const bariOk = F2.shapeSystemFor(bari) === 'caged' && new Set(bariForms.map((x) => x.form)).size === 5;
+
+  const campNotes = [
+    { s: 1, f: 4, midi: 64, x: 100, y: 60 }, // E4 on C string
+    { s: 0, f: 0, midi: 67, x: 20, y: 90 },  // G4 on High-G string (lower string index, higher pitch!)
+    { s: 2, f: 5, midi: 69, x: 120, y: 30 }, // A4 on E string
+  ];
+  const camp = sb.IntervalFretboardLayers.computeCampanellaPaths(campNotes);
+  const campOk = Array.isArray(camp) && camp.length >= 2 && camp.some((a) => a.openBell && a.from.s !== a.to.s);
+
+  const modes7 = ['major', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'naturalMinor', 'locrian'];
+  const l17Ok = modes7.every((sc) => {
+    const m6 = { key: T2.makeKey(T2.parseNote('G').sp, sc), tun: T2.makeTuning('standard', 22, 0), labels: 'degrees', fg: null, atlas: { supported: false, positions: [], nps: [] }, lens: { id: 'voice', opts: {} } };
+    const m4 = { key: T2.makeKey(T2.parseNote('C').sp, sc), tun: T2.makeTuning('ukuleleHighG', 15, 0), labels: 'degrees', fg: null, atlas: { supported: false, positions: [], nps: [] }, lens: { id: 'voice', opts: {} } };
+    const r6 = L2.apply(m6), r4 = L2.apply(m4);
+    return !r6.na && r6.scene.notes.filter((x) => !x.dim).length >= 2
+      && !r4.na && r4.scene.notes.filter((x) => !x.dim).length >= 2;
+  });
+
+  check('Conv 07 (Ukulele U1 & L17): FDCAG 5-shape parity across High-G/Low-G/D, Baritone CAGED, Campanella arcs & 7-mode L17 Guide Tones pass',
+    ukeOk && bariOk && campOk && l17Ok,
+    { ukeOk, bariOk, campArcs: Array.isArray(camp) ? camp.length : 0, l17Ok });
+}
+
+// 41. Conv 07 (Brand/Icon Phase 2 unique glyphs + Behind the Song BTS-CREEP teaching reduction)
+{
+  const icoSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '15-fw-icons.js'), 'utf8');
+  const sand = {};
+  new Function('window', icoSrc)(sand);
+  const all = (sand.IntervalIcons && sand.IntervalIcons.all) || {};
+  const aliases = new Set(['settings', 'chevron']);
+  const seen = new Map(), dups = [];
+  for (const [k, v] of Object.entries(all)) {
+    if (aliases.has(k)) continue;
+    const s = String(v || '').trim();
+    if (seen.has(s)) dups.push(k + '==' + seen.get(s));
+    else seen.set(s, k);
+  }
+  const p2Icons = ['area-geo', 'area-scales', 'area-chords', 'area-rhythm', 'area-ears', 'area-improv', 'chord-xray', 'mode-rule', 'formula-ribbon', 'fade-carry', 'picking', 'gravity', 'campanella', 'behind-song', 'unfold', 'prog-xray'];
+  const iconsP2Ok = dups.length === 0 && p2Icons.every((k) => typeof all[k] === 'string' && all[k].includes('<svg'));
+
+  const ci = JSON.parse(fs.readFileSync(path.join(root, 'content.json'), 'utf8'));
+  const ct = JSON.parse(fs.readFileSync(path.resolve(process.argv[6]), 'utf8'));
+  const songsCol = (ci.collections || []).find((c) => c.id === 'songs');
+  const creepBody = ct.bodies['BTS-CREEP'];
+  const creepLab = (creepBody?.blocks || []).find((b) => b.t === 'lab' && b.id === 'creep-thread');
+  const std = [40, 45, 50, 55, 59, 64];
+  const threadMidi = (st) => { const c = (st.contacts || []).find((x) => x[2] === 'thread'); return c ? std[6 - c[0]] + c[1] : null; };
+  const creepOk = !!songsCol && songsCol.items.includes('BTS-CREEP') && !!creepLab
+    && creepLab.states.map(threadMidi).join(',') === '62,63,64,63'
+    && (creepBody.blocks || []).some((b) => b.t === 'lab' && b.id === 'creep-compare-b' && b.diff && b.exact)
+    && (creepBody.blocks || []).some((b) => b.t === 'lab' && b.id === 'creep-compare-cm' && b.diff && b.exact)
+    && (creepBody.blocks || []).some((b) => b.t === 'tool' && b.tool === 'play' && b.id === 'creep-jam' && b.bars === 'I III IV iv')
+    && (creepBody.blocks || []).some((b) => b.t === 'quote' && /Teaching reduction notice/i.test(b.html || ''));
+
+  check('Conv 07 (Icons P2 & BTS-CREEP): 16 Phase-2 unique glyphs (0 duplicates across 75 icons) & Creep D->D#->E->Eb reduction pass',
+    iconsP2Ok && creepOk,
+    { iconsP2Ok, dups, totalIcons: Object.keys(all).length, creepOk, thread: creepLab && creepLab.states.map(threadMidi) });
+}
+
+// 42. Conv 08 (FB4 Live Listen DSP chromagram/brightness + Position-Aware Unison Disambiguator + Polyphonic Chord Recognition)
+{
+  const vm = require('vm');
+  const listenMod = require(path.join(root, 'listen-worklet.js'));
+  const ListenDSP = listenMod.ListenDSP;
+  const sr = 48000, N = 4096;
+  const chordBuf = new Float32Array(N);
+  // Synthesize A minor triad: A3 (220 Hz), C4 (261.63 Hz), E4 (329.63 Hz)
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    chordBuf[i] = 0.25 * Math.sin(2 * Math.PI * 220 * t)
+      + 0.24 * Math.sin(2 * Math.PI * 261.6256 * t)
+      + 0.22 * Math.sin(2 * Math.PI * 329.6276 * t);
+  }
+  const dspChord = new ListenDSP({ sr, frameSize: 2048, hopSize: 512 });
+  const chordEvents = dspChord.pushBlock(chordBuf);
+  const lastFrame = chordEvents.filter((e) => e.type === 'frame').pop() || { chroma: dspChord.chroma, poly: dspChord.isPoly };
+  const topPcs = lastFrame.chroma
+    .map((v, pc) => ({ pc, v }))
+    .sort((a, b) => b.v - a.v)
+    .slice(0, 3)
+    .map((x) => x.pc)
+    .sort((a, b) => a - b);
+  const dspChromaOk = lastFrame.poly === true && topPcs.join(',') === '0,4,9';
+
+  const warmBuf = new Float32Array(N), brightBuf = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    warmBuf[i] = 0.3 * Math.sin(2 * Math.PI * 329.63 * t);
+    brightBuf[i] = 0.22 * Math.sin(2 * Math.PI * 329.63 * t) + 0.18 * Math.sin(2 * Math.PI * 1977.78 * t) + 0.14 * Math.sin(2 * Math.PI * 3296.3 * t);
+  }
+  const dspWarm = new ListenDSP({ sr, frameSize: 2048, hopSize: 512 });
+  const dspBright = new ListenDSP({ sr, frameSize: 2048, hopSize: 512 });
+  dspWarm.pushBlock(warmBuf);
+  dspBright.pushBlock(brightBuf);
+  const brightOk = dspBright.lastBright > dspWarm.lastBright * 2.5;
+
+  const chordsSrc = fs.readFileSync(path.join(root, 'chords.js'), 'utf8');
+  const layersSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'fretboard', 'fb-svg-layers.js'), 'utf8');
+  const sb = { window: {}, globalThis: {}, addEventListener: () => {}, dispatchEvent: () => {}, CustomEvent: function (t, o) { this.type = t; this.detail = o && o.detail; } };
+  sb.window = sb; sb.globalThis = sb;
+  vm.runInNewContext(chordsSrc + '\n' + layersSrc, sb);
+  const Layers = sb.IntervalFretboardLayers;
+
+  const e4Notes = [
+    { s: 5, f: 0, midi: 64 },
+    { s: 4, f: 5, midi: 64 },
+    { s: 3, f: 9, midi: 64 },
+    { s: 2, f: 14, midi: 64 },
+  ];
+  const boxDis = Layers.disambiguateLiveNote(e4Notes, 64, { posWindow: { from: 4, to: 8 }, priorFret: 0 });
+  const neckDis = Layers.disambiguateLiveNote(e4Notes, 64, { posWindow: null, priorFret: 10 });
+  const disambigOk = Array.isArray(boxDis.primary) && boxDis.primary.length === 1 && boxDis.primary[0].s === 4 && boxDis.primary[0].f === 5 && boxDis.twins.length === 3
+    && Array.isArray(neckDis.primary) && neckDis.primary.length === 1 && neckDis.primary[0].s === 3 && neckDis.primary[0].f === 9 && neckDis.twins.length === 3;
+
+  const am7Chroma = [0.88, 0.04, 0.05, 0.03, 0.82, 0.04, 0.02, 0.79, 0.03, 1.0, 0.04, 0.03];
+  const rec = Layers.recognizeChromagramChord(am7Chroma, { bassPc: 9 });
+  const chordRecOk = !!rec && rec.rootPc === 9 && /^Am7\b/.test(rec.symbol);
+
+  check('Conv 08 (FB4 Live Listen): Goertzel 12-bin chromagram, brightness ratio, Box 100%/35% Unison Disambiguator & Am7 chord recognition pass',
+    dspChromaOk && brightOk && disambigOk && chordRecOk,
+    { topPcs, poly: lastFrame.poly, brightOk, boxPrimary: boxDis && boxDis.primary, neckPrimary: neckDis && neckDis.primary, rec });
+}
+
+// 43. Conv 08 (FB4 Disambiguated Interval Calliper & Folio Snapshot Export)
+{
+  const vm = require('vm');
+  const calSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'fretboard', 'fb-calliper.js'), 'utf8');
+  const expSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'fretboard', 'fb-export.js'), 'utf8');
+  const stateSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'fretboard', 'fb-state.js'), 'utf8');
+  const calMem = {};
+  const sb = {
+    window: {}, globalThis: {}, URL, URLSearchParams, Buffer,
+    IntervalStore: {
+      get: (k) => (k in calMem ? calMem[k] : null),
+      set: (k, v) => { calMem[k] = String(v); },
+      getJSON: (k, fb) => { try { return k in calMem ? JSON.parse(calMem[k]) : fb; } catch (e) { return fb; } },
+      setJSON: (k, v) => { calMem[k] = JSON.stringify(v); },
+    },
+    document: { body: { setAttribute: () => {}, removeAttribute: () => {}, dataset: {} }, querySelector: () => null, addEventListener: () => {} },
+    location: { href: 'https://interval.example/#/fretboard/neck', origin: 'https://interval.example', pathname: '/', hash: '#/fretboard/neck' },
+    addEventListener: () => {}, dispatchEvent: () => {},
+  };
+  sb.window = sb; sb.globalThis = sb;
+  vm.runInNewContext(stateSrc + '\n' + calSrc + '\n' + expSrc, sb);
+  const Cal = sb.IVFbCalliper, Exp = sb.IVFbExport, St = sb.IntervalFretboardState;
+
+  const std6 = [40, 45, 50, 55, 59, 64];
+  const p4s6 = [40, 45, 50, 55, 60, 65];
+  const mOctWarp = Cal.measureInterval({ s: 2, f: 5, midi: 55 }, { s: 4, f: 8, midi: 67 }, std6); // G3 (55) -> G4 (67) across G-B seam
+  const mOctNoWarp = Cal.measureInterval({ s: 2, f: 5, midi: 55 }, { s: 4, f: 7, midi: 67 }, p4s6); // All-fourths: no B-warp!
+  const mP5 = Cal.measureInterval({ s: 1, f: 3, midi: 48 }, { s: 2, f: 5, midi: 55 }, std6); // C3 (48) -> G3 (55)
+  const m9th = Cal.measureInterval({ s: 1, f: 3, midi: 48 }, { s: 3, f: 7, midi: 62 }, std6); // C3 (48) -> D4 (62, 14 semis)
+  const calOk = mOctWarp && mOctWarp.absSemitones === 12 && mOctWarp.short === 'P8' && mOctWarp.bWarp === true
+    && mOctNoWarp && mOctNoWarp.absSemitones === 12 && mOctNoWarp.bWarp === false
+    && mP5 && mP5.absSemitones === 7 && mP5.short === 'P5' && mP5.inversion === 'P5 ↔ P4' && mP5.bWarp === false
+    && m9th && m9th.absSemitones === 14 && m9th.short === 'M9';
+
+  St.set({ orient: 'vertical', stringOrder: 'tab', posWindow: { from: 3, to: 9 }, compareMode: true, compareTarget: 'G:major', calliper: true });
+  const snapUrl = Exp.buildSnapshotUrl();
+  const parsed = St.decode(new URL(snapUrl).hash.split('fb=')[1]);
+  const urlRoundTripOk = !!parsed && parsed.orient === 'vertical' && parsed.stringOrder === 'tab'
+    && parsed.posWindow && parsed.posWindow.from === 3 && parsed.posWindow.to === 9
+    && parsed.compareMode === true && parsed.compareTarget === 'G:major' && parsed.calliper === true;
+
+  const mockSvg = {
+    getAttribute: (k) => (k === 'viewBox' ? '0 0 800 220' : null),
+    innerHTML: '<g class="udf-board"><circle cx="40" cy="40" r="10"/></g>',
+  };
+  const svgOut = Exp.buildStandaloneSvg(mockSvg, { title: 'C major · Standard' });
+  const svgOk = typeof svgOut === 'string' && svgOut.includes('xmlns="http://www.w3.org/2000/svg"') && svgOut.includes('C major · Standard');
+
+  check('Conv 08 (Calliper & Export): B-string warp detection (Std vs All-4ths), P5<->P4 inversion, compound 9th, fb.v1 URL round-trip & Folio SVG export pass',
+    calOk && urlRoundTripOk && svgOk,
+    { mOctWarp, mOctNoWarp, mP5, m9th, urlRoundTripOk, svgOk });
+}
+
+// 44. Conv 08 (F-045 Same-String / Multi-Unison Pitch-Check Guard & No-Clock Wait Mode across 5 Practice tools)
+{
+  const prSrc = fs.readFileSync(path.join(root, 'practice.js'), 'utf8');
+  const lensPrSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'lenses', 'src', 'practice.js'), 'utf8');
+  const sb = {
+    window: {},
+    document: { getElementById: () => ({}), createElement: () => ({}), head: { appendChild: () => {} }, documentElement: { dataset: {} } },
+    IntervalStore: { get: () => '{}', set: () => {} },
+    addEventListener: () => {},
+    matchMedia: () => ({ matches: false }),
+  };
+  sb.window = sb;
+  new Function('window', 'document', 'IntervalStore', 'addEventListener', 'matchMedia', prSrc)(sb, sb.document, sb.IntervalStore, sb.addEventListener, sb.matchMedia);
+  const inst = sb.IVPR3({
+    el: () => ({}), setChildren: () => {}, button: () => ({}), segmented: () => ({}), icon: () => ({}),
+    neck: () => ({}), scale: () => ({ tonicPc: 0 }), tuningOf: () => ({}), describeContext: () => ({}), spell: () => 'C',
+    api: { context: { get: () => ({ tonic: { letter: 0, acc: 0 }, scale: 'major' }) }, audio: { playScore: () => {} } },
+    place: {}, REG: { list: [], byId: {}, secs: [] }, B: (a, b) => ((a % b) + b) % b, Je: () => ({}), ivLens: () => {}, ivLate: () => Promise.resolve(), handoff: () => ({}),
+  });
+  const guard = inst.test.checkSameStringGuard;
+  // 1. One-round unison from open E4 (s=5, f=0, midi=64) to fretted E4 (s=4, f=5 or s=3, f=9)
+  const qOne = { t: 'one', s: 5, f: 0, midi: 64, want: 64, targets: [{ s: 4, f: 5, midi: 64 }, { s: 3, f: 9, midi: 64 }] };
+  const stOne = { found: [] };
+  const blockedSameCh = guard(qOne, { midi: 64, channel: 5 }, stOne);
+  const blockedOpenBright = guard(qOne, { midi: 64, bright: 0.42 }, stOne);
+  const allowedFretted = guard(qOne, { midi: 64, bright: 0.14 }, stOne);
+  const allowedOtherCh = guard(qOne, { midi: 64, channel: 4 }, stOne);
+
+  // 2. Set-round multi-unison: rapid duplicate within debounce blocked; distinct attack picks one nearest target at a time
+  const qSet = { t: 'set', pc: 4, targets: [{ s: 5, f: 0, midi: 64 }, { s: 4, f: 5, midi: 64 }, { s: 3, f: 9, midi: 64 }] };
+  const stSet = { found: ['5:0'], lastHeardMidi: 64, lastHeardAt: 1000, lastFret: 4 };
+  const blockedBounce = guard(qSet, { midi: 64, nowMs: 1120 }, stSet);
+  const nextSingle = guard(qSet, { midi: 64, nowMs: 1450 }, stSet);
+
+  const guardOk = blockedSameCh.blocked === true && blockedOpenBright.blocked === true
+    && allowedFretted.blocked === false && allowedOtherCh.blocked === false
+    && blockedBounce.blocked === true && nextSingle.blocked === false && nextSingle.target && nextSingle.target.s === 4 && nextSingle.target.f === 5;
+
+  const waitToolsOk = ['find-note', 'triads', 'arpeggios', 'hear-degree', 'land'].every((id) => prSrc.includes(`'${id}'`) && prSrc.includes('WAIT_TOOLS'));
+  const improvStep3Wait = inst.COURSES.improv.steps[2].ex === 'land' && inst.COURSES.improv.steps[2].wait === true;
+  const lensWaitOk = lensPrSrc.includes('startWaitJam') && lensPrSrc.includes('fireLiveBackingChord') && lensPrSrc.includes('jam-wait-toggle');
+
+  check('Conv 08 (F-045 & Wait Mode): same-string channel/brightness unison guard, single-unison-per-attack & 5-tool No-Clock Wait Mode pass',
+    guardOk && waitToolsOk && improvStep3Wait && lensWaitOk,
+    { blockedSameCh, blockedOpenBright, allowedFretted, nextSingle, waitToolsOk, improvStep3Wait, lensWaitOk });
+}
+
+// 45. Conv 08 (Unified Adaptive Coach SRS F-013/F-047 + Shared Course/Standalone Mastery + Max-1 75% BPM +4 BPM Remediation)
+{
+  const vm = require('vm');
+  const modSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '16-module.js'), 'utf8');
+  const srsStart = modSrc.indexOf('var ivSrsEngine = (() => {');
+  const srsEnd = modSrc.indexOf('window.IVSRS = ivSrsEngine;');
+  const srsCode = srsStart >= 0 && srsEnd > srsStart ? modSrc.slice(srsStart, srsEnd + 'window.IVSRS = ivSrsEngine;'.length) : '';
+  const memStore = {};
+  const mockStore = {
+    get: (k) => (k in memStore ? memStore[k] : null),
+    set: (k, v) => { memStore[k] = String(v); },
+    getJSON: (k, fb) => { try { return k in memStore ? JSON.parse(memStore[k]) : fb; } catch (e) { return fb; } },
+    setJSON: (k, v) => { memStore[k] = JSON.stringify(v); },
+  };
+  const sb = {
+    window: {}, globalThis: {}, IntervalStore: mockStore,
+    dispatchEvent: () => {}, CustomEvent: function (t) { this.type = t; },
+    ivLate: () => Promise.resolve(),
+    fe: () => ({ tonic: 'C' }), F: (x) => String(x || 'C'),
+  };
+  sb.window = sb; sb.globalThis = sb;
+  vm.runInNewContext(srsCode, sb);
+  const SRS = sb.IVSRS;
+
+  // F-047 reading check vs plain opened
+  const beforeCheck = SRS && SRS.isReadingChecked('BTS-CREEP');
+  SRS && SRS.recordReadingCheck('BTS-CREEP', true);
+  const afterCheck = SRS && SRS.isReadingChecked('BTS-CREEP') && !SRS.isReadingChecked('BTS-EVERLONG');
+
+  // F-013 lens due merge into needScore/needReason
+  const baseLandScore = SRS.needScore('land', 1, null);
+  mockStore.setJSON('interval.lenses.v1', { review: [{ id: 'rv1', exId: 'E14', due: Date.now() - 5000, snoozed: false }] });
+  const boostedLandScore = SRS.needScore('land', 1, null);
+  const boostedReason = SRS.needReason('land', 1, null, false);
+  const f013Ok = boostedLandScore > baseLandScore + 1.5 && /Due review/.test(boostedReason);
+
+  // HabitTracker -> max 1 contextual auto-remediation at 75% BPM + 4 BPM step-up + per-day dismiss
+  for (let i = 0; i < 3; i++) {
+    SRS.recordHabitTurn({ tempo: 120, timingMs: -2, turnaroundTimingMs: -26 });
+  }
+  const rem0 = SRS.activeRemediation();
+  const rem75Ok = !!rem0 && rem0.habitId === 'turnaround-rush' && rem0.tempo === 90 && rem0.bars.length === 4;
+  const remBumped = SRS.bumpRemediationBpm('turnaround-rush', 4);
+  const bumpOk = !!remBumped && remBumped.tempo === 94;
+  SRS.dismissRemediation('turnaround-rush');
+  const dismissedOk = SRS.activeRemediation() === null;
+
+  // Shared standalone -> Guided Course mastery sync
+  const prSrc = fs.readFileSync(path.join(root, 'practice.js'), 'utf8');
+  const prMem = {};
+  const prStore = {
+    get: (k) => prMem[k] || null,
+    set: (k, v) => { prMem[k] = String(v); },
+  };
+  const prSb = {
+    window: { IVSRS: SRS },
+    document: { getElementById: () => ({}), createElement: () => ({}), head: { appendChild: () => {} }, documentElement: { dataset: {} } },
+    IntervalStore: prStore,
+    addEventListener: () => {},
+    matchMedia: () => ({ matches: false }),
+  };
+  prSb.window.document = prSb.document; prSb.window.IntervalStore = prStore;
+  new Function('window', 'document', 'IntervalStore', 'addEventListener', 'matchMedia', prSrc)(prSb.window, prSb.document, prStore, prSb.addEventListener, prSb.matchMedia);
+  // Verify practice.js syncs standalone level pass (>=80%) across matching Guided Course steps
+  const sharedSyncCodeOk = prSrc.includes('if (stp.ex === id && stp.lv === lv) completeCourseStep(aid, idx + 1, true)');
+
+  check('Conv 08 (Unified SRS & Adaptive Coach): F-013 lens due merge, F-047 reading check, shared course sync & 4-bar 75% BPM (+4 BPM) remediation pass',
+    !beforeCheck && afterCheck && f013Ok && rem75Ok && bumpOk && dismissedOk && sharedSyncCodeOk,
+    { beforeCheck, afterCheck, baseLandScore, boostedLandScore, boostedReason, rem0, remBumped, dismissedOk, sharedSyncCodeOk });
+}
+
+// 46. Conv 08 (Brand/Icon Phase 3 unique glyphs + Zero raw localStorage across all Conv 08 modules)
+{
+  const icoSrc = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'blocks', '15-fw-icons.js'), 'utf8');
+  const sand = {};
+  new Function('window', icoSrc)(sand);
+  const all = (sand.IntervalIcons && sand.IntervalIcons.all) || {};
+  const aliases = new Set(['settings', 'chevron']);
+  const seen = new Map(), dups = [];
+  for (const [k, v] of Object.entries(all)) {
+    if (aliases.has(k)) continue;
+    const s = String(v || '').trim();
+    if (seen.has(s)) dups.push(k + '==' + seen.get(s));
+    else seen.set(s, k);
+  }
+  const p3Icons = ['calliper', 'listen', 'listen-midi'];
+  const iconsP3Ok = dups.length === 0 && Object.keys(all).length >= 78 && p3Icons.every((k) => {
+    const svg = all[k] || '';
+    const accents = (svg.match(/var\(--ico-accent\)/g) || []).length;
+    return svg.includes('viewBox="0 0 24 24"') && svg.includes('stroke-width="1.75"') && accents <= 1;
+  });
+
+  const stripComments = (s) => s.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '');
+  const conv08Files = [
+    'listen-worklet.js',
+    'practice.js',
+    'sliderule.js',
+    'studio-export.js',
+    path.join('dev', 'src', 'fretboard', 'fb-calliper.js'),
+    path.join('dev', 'src', 'fretboard', 'fb-export.js'),
+    path.join('dev', 'src', 'fretboard', 'fb-state.js'),
+    path.join('dev', 'src', 'fretboard', 'fb-svg-layers.js'),
+    path.join('dev', 'src', 'stand', 'stand.js'),
+    path.join('dev', 'src', 'library', 'lib2.js'),
+  ];
+  const lsLeaks = conv08Files.filter((rel) => /\blocalStorage\b/.test(stripComments(fs.readFileSync(path.join(root, rel), 'utf8'))));
+
+  check('Conv 08 (Icons P3 & Storage Hygiene): 78 icons (calliper, listen, listen-midi unique 1.75px drafting-pen glyphs) & 0 raw localStorage leaks pass',
+    iconsP3Ok && lsLeaks.length === 0,
+    { iconsP3Ok, totalIcons: Object.keys(all).length, dups, lsLeaks });
+}
+
 console.log(ok ? 'PASS trust_engine' : 'FAIL trust_engine');
 process.exit(ok ? 0 : 1);

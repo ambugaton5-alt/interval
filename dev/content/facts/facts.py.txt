@@ -36,8 +36,8 @@ FB = lambda view, label: (label, f"#/fretboard/{view}")
 # ---------------------------------------------------------------- the neck and tuning
 F("b-string", "fact", "Five of a guitar’s strings sit a fourth apart. G to B is a major third, one fret short. That single gap is why every shape shifts a fret when it crosses the B string.", "guitar neck tuning caged", T("b-string-shift", "The B-string shift"))
 F("twelfth-half", "fact", "The twelfth fret sits at exactly half the string’s length. Halve a string and it sounds an octave higher, on any instrument, at any tuning.", "guitar bass ukulele banjo neck harmonics", T("octave"))
-F("fret-ratio", "fact", "Each fret shortens the string by the same proportion, about 5.6%. That is why frets crowd together as you climb: equal steps in pitch are unequal steps in distance.", "guitar bass ukulele banjo neck", FB("map", "See the neck"))
-F("five-e", "fact", "On a 22-fret guitar the open top E can be played in five places: open, B string fret 5, G fret 9, D fret 14, A fret 19. Same pitch, five different tones.", "guitar neck", P("find-note", "Find the note"))
+F("fret-ratio", "fact", "Each fret shortens the string by the same proportion, about 5.6%. That is why frets crowd together as you climb: equal steps in pitch are unequal steps in distance.", "guitar bass ukulele banjo neck", FB("shapes?box=all", "See the neck"))
+F("five-e", "fact", "On a 22-fret guitar the open top E can be played in five places: open, B string fret 5, G fret 9, D fret 14, A fret 19. Same pitch, five different tones.", "guitar neck", P("find-note", "Note Finder"))
 F("octave-lower", "fact", "Guitar music is written an octave higher than it sounds, to keep it on one staff. Middle C on paper is the third fret of the A string; the middle C you hear is the first fret of the B string.", "guitar notation neck", T("treble-clef"))
 F("low-e-hz", "fact", "A guitar’s open low E vibrates about 82 times a second. A bass’s low E does it about 41 times. Halve the frequency and you drop exactly one octave.", "guitar bass tuning ear", T("frequency"))
 F("a440", "history", "A = 440 Hz was agreed at an international conference in London in 1939. Before that, pitch drifted by town and by orchestra; some nineteenth-century A’s sat well above 450.", "history tuning", T("pitch"))
@@ -51,13 +51,13 @@ F("harmonic-nodes", "fact", "Touch a string lightly at fret 12, 7 or 5 and it di
 F("seventh-harmonic", "fact", "The harmonic just behind the third fret of a string is a minor seventh that sounds flat. It isn’t wrong. It is the pure seventh of the overtone series, about a third of a semitone under the fretted one.", "guitar bass harmonics intervals ear")
 
 # ---------------------------------------------------------------- intervals, scales, modes
-F("perfect-names", "fact", "Unisons, fourths, fifths and octaves are called perfect because their frequency ratios are the simplest there are: 1:1, 4:3, 3:2 and 2:1.", "intervals ear", P("hear-interval", "Hear an interval"))
+F("perfect-names", "fact", "Unisons, fourths, fifths and octaves are called perfect because their frequency ratios are the simplest there are: 1:1, 4:3, 3:2 and 2:1.", "intervals ear", P("hear-interval", "Interval Ear"))
 F("tritone-devil", "history", "The tritone’s nickname, diabolus in musica, is real and old. The story that the church banned the interval is a later invention. Theorists warned singers off it as awkward, and composers went on using it.", "intervals history harmony", T("tritone"))
 F("third-sharp", "fact", "The major third on any fretted instrument is about 14 cents sharper than a pure one. Equal temperament spreads the error evenly so that every key is usable.", "intervals tuning ear guitar", T("major-third"))
 F("comma", "fact", "Stack twelve pure fifths and you overshoot seven octaves by about a quarter of a semitone. Every tuning system in history is a way of hiding that gap.", "intervals tuning history keys", T("circle-of-fifths"))
 F("cents", "history", "The cent, a hundredth of a semitone, was devised by Alexander Ellis in the 1880s so that tunings from anywhere in the world could be compared on one ruler.", "intervals tuning history")
 F("octave-eight", "fact", "“Octave” means eighth: the eighth note of a seven-note scale is the first one again. The twelve frets inside it are a later way of counting the same distance.", "intervals scales notation", T("octave"))
-F("major-one-string", "fact", "A major scale on one string is frets 0, 2, 4, 5, 7, 9, 11, 12. Whole, whole, half, whole, whole, whole, half. The pattern is the scale; the starting note only names it.", "scales neck guitar bass ukulele banjo", P("build", "Build it"))
+F("major-one-string", "fact", "A major scale on one string is frets 0, 2, 4, 5, 7, 9, 11, 12. Whole, whole, half, whole, whole, whole, half. The pattern is the scale; the starting note only names it.", "scales neck guitar bass ukulele banjo", P("build", "Formula Builder"))
 F("relative-three", "fact", "Every major key shares its notes with a minor key three frets below. C major and A minor are the same seven notes with a different note treated as home.", "scales keys modes", T("relative-key"))
 F("penta-world", "fact", "Five-note scales turn up in folk music on every inhabited continent. Take the two half steps out of a major scale and nothing in it can clash very badly.", "pentatonic scales folk history", T("pentatonic"))
 F("penta-black-keys", "fact", "The five black keys of a piano form a pentatonic scale: E♭ minor pentatonic. It is the first box most guitarists learn, moved up to the eleventh fret.", "pentatonic scales neck", FB("boxes", "See the boxes"))
@@ -73,7 +73,7 @@ F("scales-2048", "fact", "With twelve notes there are 2,048 possible scales that
 
 # ---------------------------------------------------------------- chords and harmony
 F("power-chord", "fact", "A power chord has a root and a fifth and no third, so it is neither major nor minor. With heavy distortion that is a strength: fewer notes means fewer clashing overtones.", "chords rock metal guitar", T("power-chord"))
-F("caged-word", "fact", "CAGED is the five open chord shapes C, A, G, E and D. Move up the neck in any key and the shapes arrive in that order, each one starting where the last one ended.", "caged chords neck guitar", P("shapes", "Shape memory"))
+F("caged-word", "fact", "CAGED is the five open chord shapes C, A, G, E and D. Move up the neck in any key and the shapes arrive in that order, each one starting where the last one ended.", "caged chords neck guitar", P("shapes", "Scale Shapes"))
 F("nashville", "history", "The Nashville number system was worked out in the late 1950s by Neal Matthews of the Jordanaires. A chart of numbers can be played in any key, which is what a session needs when a singer changes their mind.", "country harmony notation history chords", T("nashville"))
 F("circle-first", "history", "The first printed circle of fifths appeared in a composition manual by Nikolay Diletsky around 1679. Musicians have been turning it clockwise for three and a half centuries.", "keys harmony history", T("circle-of-fifths"))
 F("four-chords", "fact", "I, V, vi, IV. Four chords, usually in that order, sit under a remarkable share of pop choruses. The same four starting from vi sound sadder without changing a note.", "pop harmony chords", T("four-chord-loop"))
@@ -85,27 +85,26 @@ F("ii-v-i", "fact", "ii, V, I is the most common three-chord move in jazz. Learn
 F("hendrix-chord", "fact", "E7♯9 has a major third and, an octave up, what sounds like a minor third on top. The clash is the point. Guitarists call it the Hendrix chord after “Purple Haze”.", "rock blues chords guitar", T("altered-chord"))
 F("picardy", "fact", "Ending a minor-key piece on a major chord has a name: the Picardy third. Composers have done it since the Renaissance, and it still sounds like a window opening.", "classical harmony chords", T("parallel-key"))
 F("pachelbel", "fact", "Pachelbel’s Canon repeats one eight-note bass line from start to finish. The chords it implies have served pop songs ever since.", "classical pop harmony", T("pachelbel"))
-F("dominant-pull", "fact", "The pull of a V7 chord comes from two notes a half step from home: the leading tone rises to the tonic and the seventh falls to the third. In C, G7 is G B D F: B goes up to C, F down to E. A plain G triad has only the B.", "harmony chords ear keys", P("hear-chords", "Hear the chords"))
-F("guide-tones", "fact", "The third and the seventh say what a chord is. Play only those two through a progression and listeners still hear every change.", "jazz harmony improv chords", P("land", "Land on the chord"))
+F("dominant-pull", "fact", "The pull of a V7 chord comes from two notes a half step from home: the leading tone rises to the tonic and the seventh falls to the third. In C, G7 is G B D F: B goes up to C, F down to E. A plain G triad has only the B.", "harmony chords ear keys", P("hear-chords", "Chord Ear"))
+F("guide-tones", "fact", "The third and the seventh say what a chord is. Play only those two through a progression and listeners still hear every change.", "jazz harmony improv chords", P("land", "Target the Chord"))
 F("mayfield", "history", "Curtis Mayfield taught himself guitar tuned to the black keys of a piano, F♯ A♯ C♯ F♯ A♯ F♯, and kept the tuning for his whole career.", "soul funk tuning history guitar")
 
 # ---------------------------------------------------------------- rhythm
-F("metronome", "history", "Johann Maelzel patented the metronome in 1815, building on a mechanism by Dietrich Winkel. Beethoven was among the first composers to print metronome marks in his scores.", "rhythm history gear classical", P("keep-time", "Keep the time"))
+F("metronome", "history", "Johann Maelzel patented the metronome in 1815, building on a mechanism by Dietrich Winkel. Beethoven was among the first composers to print metronome marks in his scores.", "rhythm history gear classical", P("keep-time", "Gap Click"))
 F("backbeat", "fact", "The backbeat is the accent on beats two and four. Clap there and most popular music since the 1950s sits up straight.", "rhythm rock pop soul", T("backbeat"))
 F("swing-ratio", "fact", "Swung eighths are not a fixed ratio. At slow tempos players lean toward long-short triplets; as the tempo climbs, the two notes drift back toward even.", "jazz blues rhythm", T("swing"))
 F("clave", "fact", "The son clave is five strokes across two bars, three in one and two in the other. In Afro-Cuban music every other part is placed against it.", "latin rhythm", T("tresillo"))
-F("bo-diddley", "fact", "The Bo Diddley beat is close kin to the 3-2 son clave. It has carried rock songs from the 1950s onward with nothing more than one chord and conviction.", "rock blues latin rhythm", P("hear-rhythm?level=4", "Hear the rhythm"))
+F("bo-diddley", "fact", "The Bo Diddley beat is close kin to the 3-2 son clave. It has carried rock songs from the 1950s onward with nothing more than one chord and conviction.", "rock blues latin rhythm", P("hear-rhythm?level=4", "Rhythm Dictation"))
 F("the-one", "history", "James Brown asked his band to land hard on the first beat of the bar, “the one”, and to leave air around it. Funk grew out of that instruction.", "funk soul rhythm history", T("downbeat"))
 F("one-drop", "fact", "In reggae’s one-drop, the kick drum skips beat one and lands on three. The guitar’s short offbeat chop does the rest.", "rhythm technique guitar", T("offbeat"))
 F("silence-counts", "quip", "A rest is a note you play by stopping the strings. It has a start, a length and an end, and it is the first thing to go when players rush.", "rhythm technique", T("rest"))
-F("keep-time-gap", "fact", "Drum teachers drop the click out for a bar and bring it back to see where you landed. Timing you can hold through silence is the kind that survives a stage.", "rhythm ear", P("keep-time", "Keep the time"))
+F("keep-time-gap", "fact", "Drum teachers drop the click out for a bar and bring it back to see where you landed. Timing you can hold through silence is the kind that survives a stage.", "rhythm ear", P("keep-time", "Gap Click"))
 
 # ---------------------------------------------------------------- guitars and their people
 F("frying-pan", "history", "The first commercially made electric guitar was a lap steel: the Rickenbacker “Frying Pan”, designed by George Beauchamp and built from 1932.", "guitar gear history")
 F("broadcaster", "history", "Fender’s solid-body arrived in 1950 as the Broadcaster. Gretsch already sold Broadkaster drums, so Fender renamed it the Telecaster. Guitars made in between carry no model name at all.", "guitar country rock gear history")
 F("leo-fender", "history", "Leo Fender never learned to play the guitar. He was a radio repairman who listened closely to the working musicians who came into his shop.", "guitar bass gear history")
 F("humbucker", "history", "Seth Lover designed the humbucker at Gibson in 1955: two coils wound in opposite directions, so the hum each picks up cancels out. The first ones were stamped “Patent Applied For”.", "guitar gear history rock blues")
-F("rumble", "history", "Link Wray got the snarl on “Rumble” (1958) by punching holes in his amplifier’s speaker cone. Some radio stations refused to play it, although it has no words.", "guitar rock gear history")
 F("you-really-got-me", "history", "Dave Davies of the Kinks slashed the speaker of a small amp with a razor blade. That torn cone is the guitar sound on “You Really Got Me”.", "guitar rock gear history")
 F("fuzz-tone", "history", "A faulty channel in a Nashville mixing desk put a fuzzy bass solo on Marty Robbins’s “Don’t Worry” in 1961. Engineers copied the fault into a box, and that box became the first fuzz pedal sold.", "guitar bass country rock gear history")
 F("wah", "history", "The wah pedal was an accident. In 1966 Brad Plunkett, an engineer at Thomas Organ, was simplifying an amplifier’s tone circuit and found that sweeping it made the guitar speak in vowels.", "guitar funk rock gear history")
@@ -122,7 +121,7 @@ F("cotten", "history", "Elizabeth Cotten was left-handed and played a right-hand
 F("nylon", "history", "Classical guitars were strung with gut until the 1940s. When wartime shortages cut the supply, the New York maker Albert Augustine worked out nylon strings, with Andrés Segovia testing them.", "guitar classical gear history")
 F("dreadnought", "history", "The big-bodied dreadnought acoustic was named after HMS Dreadnought, a British battleship, when Martin first built the shape in 1916.", "guitar folk country gear history")
 F("torres", "history", "The classical guitar’s size and shape were largely settled by one Spanish maker, Antonio de Torres, in the 1850s and 1860s. Most nylon-string guitars since are variations on his.", "guitar classical gear history")
-F("chicken-scratch", "fact", "Funk rhythm guitar is mostly the fretting hand. Squeeze for the notes you want, relax for the rest, and keep the strumming arm moving in sixteenths whatever happens.", "guitar funk rhythm technique", P("strum?level=4", "Strumming: sixteenths"))
+F("chicken-scratch", "fact", "Funk rhythm guitar is mostly the fretting hand. Squeeze for the notes you want, relax for the rest, and keep the strumming arm moving in sixteenths whatever happens.", "guitar funk rhythm technique", P("strum?level=4", "Strum Lab: sixteenths"))
 F("b-bender", "history", "The B-bender, a lever inside the guitar that pulls the B string up a whole step, was built in the late 1960s by Gene Parsons for Clarence White, to copy pedal steel bends on a Telecaster.", "guitar country gear history technique")
 F("ebow", "fact", "An EBow drives a string with a magnetic field in place of a pick, so the note never dies away. Held over one string it turns a guitar into something closer to a bowed instrument.", "guitar ambient gear technique")
 F("eno-ambient", "history", "Brian Eno put the word “ambient” on a record sleeve in 1978. He described the music as something that should be as ignorable as it is interesting.", "ambient history")
@@ -131,7 +130,7 @@ F("bends-in-tune", "fact", "A bend is only finished when it reaches a real note.
 
 # ---------------------------------------------------------------- bass
 F("p-bass", "history", "Fender called its 1951 bass the Precision because it had frets. For the first time a bass player could land exactly in tune without years on an upright.", "bass gear history")
-F("bass-octave", "fact", "A four-string bass is tuned E A D G, the same notes as a guitar’s lowest four strings, one octave down. Everything you know about those strings transfers.", "bass guitar tuning neck", P("find-note", "Find the note"))
+F("bass-octave", "fact", "A four-string bass is tuned E A D G, the same notes as a guitar’s lowest four strings, one octave down. Everything you know about those strings transfers.", "bass guitar tuning neck", P("find-note", "Note Finder"))
 F("jamerson", "history", "James Jamerson played most of his Motown bass lines with one finger of his plucking hand. He called it the Hook.", "bass soul funk technique history")
 F("larry-graham", "history", "Larry Graham began thumping and plucking the bass to stand in for a drummer his mother’s band no longer had. Slap bass started as a way to be two instruments.", "bass funk technique history")
 F("jaco", "history", "Jaco Pastorius pulled the frets out of his Fender Jazz Bass, filled the slots and coated the fingerboard in boat epoxy so that roundwound strings wouldn’t chew it up.", "bass jazz gear history")
@@ -149,6 +148,7 @@ F("uke-fifth-fret", "fact", "A ukulele’s G C E A is a guitar’s top four stri
 F("baritone", "fact", "A baritone ukulele is tuned D G B E, exactly like a guitar’s top four strings. Guitarists can pick one up and play it straight away.", "ukulele guitar tuning", T("baritone-ukulele"))
 F("low-g", "fact", "Swap a ukulele’s high fourth string for a low G and you gain five notes at the bottom. You also lose the close, chiming sound of a strum where no string is far from the others.", "ukulele tuning", T("high-low-g"))
 F("iz", "history", "Israel Kamakawiwoʻole recorded his ukulele medley of “Over the Rainbow” and “What a Wonderful World” in a single take, in a Honolulu studio in the small hours of a night in 1988.", "ukulele pop folk history")
+F("campanella-uke", "fact", "On a high-G ukulele, campanella (“little bell”) fingering puts consecutive scale notes on different strings so they ring across each other like a small harp.", "ukulele technique scales", T("campanella"))
 
 # ---------------------------------------------------------------- banjo
 F("banjo-africa", "history", "The banjo descends from gourd instruments that enslaved West Africans built in the Caribbean and North America. Its short drone string and its down-picking stroke both trace back to them.", "banjo history folk")
@@ -160,14 +160,14 @@ F("open-g", "fact", "A five-string banjo in standard tuning sounds a G major cho
 
 # ---------------------------------------------------------------- ear, reading, practice
 F("guido", "history", "Do, re, mi goes back to an eleventh-century monk, Guido of Arezzo. He took the syllables from a hymn in which each line began one note higher than the last.", "ear notation history", T("solfege"))
-F("relative-pitch", "fact", "Perfect pitch is rare and mostly settled in childhood. Relative pitch, hearing how far one note is from another, is the one musicians rely on, and it can be trained at any age.", "ear intervals", P("hear-degree", "Hear the degree"))
+F("relative-pitch", "fact", "Perfect pitch is rare and mostly settled in childhood. Relative pitch, hearing how far one note is from another, is the one musicians rely on, and it can be trained at any age.", "ear intervals", P("hear-degree", "Tonal Gravity"))
 F("tab-old", "history", "Tablature is older than the guitar. Lute players in the 1500s read from lines that stood for strings, with letters or numbers for frets.", "notation history guitar bass ukulele banjo", T("tab"))
-F("retrieval", "fact", "Trying to recall something strengthens the memory more than looking at it again. That is why Shape memory hides the shape and asks you to rebuild it.", "neck caged scales", P("shapes", "Shape memory"))
+F("retrieval", "fact", "Trying to recall something strengthens the memory more than looking at it again. That is why Scale Shapes hides the shape and asks you to rebuild it.", "neck caged scales", P("shapes", "Scale Shapes"))
 F("spacing", "fact", "Ten minutes a day beats seventy minutes on Sunday. Memory holds on to what it has had to fetch back after a gap.", "technique", T("spaced-practice"))
 F("slow", "quip", "Slow practice is fast practice with the mistakes left out. Speed is what’s left when nothing in the movement is in doubt.", "technique rhythm")
-F("call-response", "fact", "Call and response is older than any instrument in this app. One voice makes a statement, another answers it, and the answer usually keeps the rhythm and changes the notes.", "improv blues soul folk", P("call-answer", "Call and answer"))
-F("target-notes", "fact", "A solo sounds like it knows the chords when its long notes are chord tones. The fast notes between can be almost anything.", "improv harmony blues jazz rock", P("land", "Land on the chord"))
-F("fewer-notes", "quip", "Two notes and a good rhythm will beat seven notes and none. The first level of Call and answer after Free gives you two notes for that reason.", "improv rhythm blues", P("call-answer", "Call and answer"))
+F("call-response", "fact", "Call and response is older than any instrument in this app. One voice makes a statement, another answers it, and the answer usually keeps the rhythm and changes the notes.", "improv blues soul folk", P("call-answer", "Call & Answer"))
+F("target-notes", "fact", "A solo sounds like it knows the chords when its long notes are chord tones. The fast notes between can be almost anything.", "improv harmony blues jazz rock", P("land", "Target the Chord"))
+F("fewer-notes", "quip", "Two notes and a good rhythm will beat seven notes and none. The first level of Call & Answer after Free gives you two notes for that reason.", "improv rhythm blues", P("call-answer", "Call & Answer"))
 
 # ---------------------------------------------------------------- heavy and progressive (heavy library v1, 1 Dec 2026)
 R = lambda rid, label: (label, f"#/library/{rid}")
@@ -184,7 +184,7 @@ F("fifth-difference", "fact", "A perfect fifth is very nearly a 3:2 ratio. Disto
 F("meshuggah-four", "fact", "Meshuggah’s riffs sound like odd time, but the drummer’s hands stay in 4/4. The guitars and kick loop a pattern of some odd length across it, and the pattern is cut short every 8 or 16 bars so it all restarts together.", "metal rhythm", R("HX-POLY", "Read: riffs that drift"))
 F("halftime-same-tempo", "fact", "A breakdown does not slow down. The tempo stays where it was and the snare moves from beats two and four to beat three, so every bar feels twice as long.", "metal rock rhythm", T("breakdown"))
 F("twin-thirds", "fact", "Twin-guitar harmonies in classic metal are usually one melody played again a third higher, staying inside the scale. That is why the gap between the two guitars keeps changing between three frets and four.", "guitar metal harmony intervals", R("E20", "Read: harmonised melodies"))
-F("rumble-1958", "history", "Link Wray’s 1958 instrumental “Rumble” is often named as the first hit built on distorted power chords. It has no words, and some American radio stations still refused to play it.", "guitar rock chords history", T("power-chord"))
+F("rumble-1958", "history", "Link Wray got the snarl on his 1958 power-chord instrumental “Rumble” by punching holes in his amp’s speaker cone. Though it has no words, some American radio stations still banned it.", "guitar rock gear chords history", T("power-chord"))
 F("ramones-down", "history", "Johnny Ramone built the Ramones’ guitar sound on barre chords played with constant downstrokes. A great deal of punk and thrash rhythm playing traces its right hand to him.", "guitar rock technique history", T("downpicking"))
 F("mellotron-tape", "history", "The Mellotron, the strings-and-choir sound of 1970s progressive rock, is a keyboard that plays tape. Each key pulls its own strip of recorded tape past a head, and a note lasts about eight seconds before the strip runs out.", "rock gear history", R("HX-PROG", "Read: what 1970s prog did"))
 F("money-seven", "fact", "Pink Floyd’s “Money” is mostly in 7/4, and it was a hit single anyway. The guitar solo switches to 4/4, which is part of why it feels like a release.", "rock rhythm history", T("odd-metre"))

@@ -1,24 +1,25 @@
-
+@layer theme.chrome {
 /* desktop pass v1 (dev/patches/99zj_desktop.py) */
-@media (min-width:1100px){
+@media (min-width: 1100px) {
   /* one centred column for every Fretboard tab */
-  .iv .iv-place-fretboard .iv-udf > .udf:not(#dk), .iv .iv-place-fretboard .iv-page.iv-tools:not(#dk){max-width:var(--iv-frame,1800px);margin-inline:auto;width:100%;box-sizing:border-box}
-  .iv .iv-place-fretboard .iv-fb-bar > .iv-row:not(#dk){max-width:calc(var(--iv-frame,1800px) - 28px);margin-inline:auto}
-  .iv .iv-place-fretboard .iv-tool:not(#dk){max-width:none}
-  .iv .iv-place-fretboard .iv-tool .iv-tool-lead:not(#dk), .iv .iv-place-fretboard .udf-q:not(#dk){max-width:none}
+  .iv .iv-place-fretboard .iv-udf > .udf, .iv .iv-place-fretboard .iv-page.iv-tools{max-width:var(--iv-frame,1800px);margin-inline:auto;width:100%;box-sizing:border-box}
+  .iv .iv-place-fretboard .iv-fb-bar > .iv-row{max-width:calc(var(--iv-frame,1800px) - 28px);margin-inline:auto}
+  .iv .iv-place-fretboard .iv-tool{max-width:none}
+  .iv .iv-place-fretboard .iv-tool .iv-tool-lead, .iv .iv-place-fretboard .udf-q{max-width:none}
   /* the neck's panel: two columns at every desktop width (the component's sidebar is off inside the app) */
-  .iv .iv-udf .udf-panel-inner:not(#dk){display:grid!important;grid-template-columns:minmax(380px,560px) minmax(300px,1fr);column-gap:64px;row-gap:12px;align-items:start;max-width:none}
-  .iv .iv-udf .udf-panel-inner > :not(.udf-col):not(#dk){grid-column:1 / -1}
-  .iv .iv-udf .udf-panel-inner > .udf-col:only-child:not(#dk){grid-column:1 / -1;max-width:860px}
-  .iv .iv-udf .udf-panel-inner > .udf-col + .udf-col:not(#dk){padding-top:2px}
-  .iv .iv-udf .udf-stepper:not(#dk){max-width:560px}
-  .iv .iv-udf .udf-hints:not(#dk){margin-top:0}
+  .iv .iv-udf .udf-panel-inner{display:grid;grid-template-columns:minmax(340px,520px) minmax(260px,1fr);column-gap:36px;row-gap:12px;align-items:start;max-width:none}
+  .iv .iv-place-fretboard .iv-page.iv-tools{padding-bottom:max(96px, calc(var(--iv-dock-h, 72px) + 32px))}
+  .iv .iv-udf .udf-panel-inner > :not(.udf-col){grid-column:1 / -1}
+  .iv .iv-udf .udf-panel-inner > .udf-col:only-child{grid-column:1 / -1;max-width:860px}
+  .iv .iv-udf .udf-panel-inner > .udf-col + .udf-col{padding-top:2px}
+  .iv .iv-udf .udf-stepper{max-width:560px}
+  .iv .iv-udf .udf-hints{margin-top:0}
   /* "Describe this diagram" inline with the label switch, opening to a full row */
-  .iv .udf-stage-foot > .udf-textview:not([open]):not(#dk){order:0;flex-basis:auto;margin:0 0 0 8px}
-  .iv .udf-stage-foot > .udf-textview[open]:not(#dk){order:2;flex-basis:100%}
+  .iv .udf-stage-foot > .udf-textview:not([open]){order:0;flex-basis:auto;margin:0 0 0 8px}
+  .iv .udf-stage-foot > .udf-textview[open]{order:2;flex-basis:100%}
   /* reading links leave the title bar */
-  .iv .iv-bar .iv-fb-read:not(#dk){display:none!important}
-  .iv .iv-dk-read:not(#dk){white-space:nowrap}
+  .iv .iv-bar .iv-fb-read{display:none}
+  .iv .iv-dk-read{white-space:nowrap}
 }
 
 /* desktop pass v2 (5 Dec 2026). Chris: "issues with the pc interface, such as text and button crowding in settings.
@@ -27,17 +28,45 @@
    content; type a step up, since a screen at arm's length reads smaller than one in the hand; controls that never
    touch; pointer targets of 24 px or more; a Settings sheet wide enough for its controls; and no row of cards that
    only a trackpad can move (the Library's lesson rows get arrow keys, lib2.js). Checked by tests/desktop. */
-@media (min-width:900px){
+@media (min-width: 900px) {
   .iv{--iv-frame:1440px}
   :root, .iv:not([data-text="large"]){--iv-t-xs:12px;--iv-t-s:13.5px}
   /* one frame for every place, the title bar aligned to it */
   .iv .iv-page, .iv .iv-lx, .iv .iv-place-fretboard .iv-udf > .udf{max-width:var(--iv-frame);margin-inline:auto;padding-inline:28px;box-sizing:border-box;width:100%}
-  .iv .iv-place-fretboard .iv-fb-bar > .iv-row, .iv .iv-fb-subwrap{max-width:var(--iv-frame);padding-inline:28px}
+  .iv .iv-place-fretboard .iv-fb-bar > .iv-row, .iv .iv-fb-subwrap{max-width:var(--iv-frame);margin-inline:auto;padding-inline:28px;box-sizing:border-box;width:100%}
   .iv .iv-bar{padding-inline:max(28px, calc((100% - var(--iv-frame)) / 2 + 28px))}
+  /* desktop Fretboard toolbar: never clip Show/Labels values into ellipses when room is plentiful */
+  .iv .iv-at .iv-at-layers{max-width:none}
+  .iv .iv-at .iv-at-layers > .iv-neckbar{flex-wrap:wrap;gap:8px}
+  .iv .iv-at .iv-at-layers .iv-mpop:not(.is-more){flex:0 1 auto;width:auto}
+  .iv .iv-at .iv-at-layers .iv-mpop:not(.is-more) > .iv-mbtn{width:auto;padding-inline:12px}
+  .iv .iv-at .iv-at-layers .iv-mbtn-v{overflow:visible;text-overflow:clip}
+  .iv .iv-at .iv-at-bar{max-width:760px}
+  /* PC workstation polish: Boxes panoramic 2-column stack, compact Neck editorial card, crisp short-viewport practice stage */
+  .iv .iv-at-sheet{max-width:none}
+  @media (min-width: 1100px) {
+    .iv .iv-at-sheet.is-stack{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:none}
+    .iv .iv-at .iv-ln-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding:12px 18px}
+    .iv .iv-at .iv-ln-card > .iv-at-hears{margin-top:0;flex:none}
+    .iv .iv-at .iv-th{margin:2px 0 0}
+    .iv .iv-at .iv-hint{margin:4px 0 0;padding:4px 6px 4px 12px}
+  }
+  /* Ultrawide monitors (1680px+): breathe gracefully up to 1560px while keeping prose <=72ch */
+  @media (min-width: 1100px) { .iv { --iv-frame: min(1560px, 100%); } }
+  /* Short-height desktop windows (DPI-scaled laptops / ultrawides <=820px CSS height): keep full fretboard + answer keys above the fold */
+  :root[data-short] .iv-practice.iv-x3 .iv-pr-q{gap:8px}
+  :root[data-short] .iv-practice.iv-x3 .iv-pr-q .iv-h{font-size:var(--iv-t-h3);margin:0}
+  :root[data-short] .iv-practice.iv-x3 .iv-pr-neck svg{max-height:240px}
+  :root[data-short] .iv-practice.iv-x3 .iv-pr-notes{margin-top:4px;gap:6px}
+  :root[data-short] .iv-practice.iv-x3 .iv-pr-note{min-height:40px}
   /* reading lines stay readable however wide the frame */
   .iv .iv-main :is(p, .iv-note, .iv-s3-next-s){max-width:72ch}
-  /* Settings: a sheet wide enough for its widest control, notes at a reading measure */
+  /* Settings & Jam sheets: wide enough for their controls, notes at a reading measure */
   .iv-sheet{width:clamp(480px, 40vw, 600px)}
+  .iv .ivj-sheet-track{width:clamp(620px, 56vw, 840px);max-width:calc(100vw - 32px)}
+  .iv .ivj-sheet-build{width:min(880px, 92vw)}
+  .iv .ivj-sheet-prog{width:min(640px, 92vw)}
+  .iv .ivj-sheet .ivj-menu{position:static;inset:auto;width:auto;min-width:0;max-width:none;max-height:none;overflow:visible;padding:0;background:transparent;box-shadow:none;border-image:none;border:0}
   .iv-sheet .iv-note{max-width:60ch}
   .iv-sheet .iv-sheet-sec h3{margin:22px 0 4px}
   .iv-sheet .iv-sheet-sec{padding-bottom:22px}
@@ -54,4 +83,5 @@
   .iv .iv-ho-i{min-height:28px;align-items:center}
   /* the rail's Settings key sits inside the rail */
   .iv .iv-rail-foot .iv-navitem{box-sizing:border-box;width:calc(100% - 16px);margin:0 8px} /* as wide as the keys above it (menus v1) */
+}
 }

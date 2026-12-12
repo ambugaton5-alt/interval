@@ -13,8 +13,8 @@ window.IVPX = function (h) {
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const STORE = 'interval.play.v1';
-  let mem = (() => { try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch { return {}; } })();
-  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(mem)); } catch {} };
+  let mem = (() => { try { return JSON.parse(IntervalStore.get(STORE) || '{}') || {}; } catch { return {}; } })();
+  const save = () => { try { IntervalStore.set(STORE, JSON.stringify(mem)); } catch {} };
   const NS = 'http://www.w3.org/2000/svg';
   const S = (tag, attrs = {}, ...kids) => {
     const e = document.createElementNS(NS, tag);
@@ -25,7 +25,9 @@ window.IVPX = function (h) {
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';
   const feel = (k, v) => { try { window.IntervalFeel && window.IntervalFeel.haptic(k, v); } catch {} };
   // practice v3: the exercise page hosting a drill takes its results (practice.js listens)
-  const result = (id, got, of, best) => { try { dispatchEvent(new CustomEvent('iv-practice-result', { detail: { engine: 'px', id, got, of, best } })); } catch {} };
+  const result = (id, got, of, best, kind = id === 'play.changes' || id === 'play.strum' ? 'self' : 'verified') => {
+    try { dispatchEvent(new CustomEvent('iv-practice-result', { detail: { engine: 'px', id, got, of, best, kind } })); } catch {}
+  };
   // answering by playing: practice.js's Listen is live (it hears onsets and notes); else taps
   const micLive = () => { try { return !!(window.IVListen && window.IVListen.state === 'live'); } catch { return false; } };
 
@@ -164,14 +166,28 @@ window.IVPX = function (h) {
     return out;
   }
   const STR_NAME = { guitar: ['low E', 'A', 'D', 'G', 'B', 'high E'], ukulele: ['G', 'C', 'E', 'A'] };
-  const strList = (fam, ss) => { const n = [...new Set(ss)].sort((x, y) => x - y).map((s) => STR_NAME[fam][s]); return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}` : n[0]; };
+  function dynStrName(famName, s) {
+    try {
+      const ctx = st.api && st.api.context.get();
+      const I = ctx ? Ut(ctx) : null;
+      if (I && Array.isArray(I.openSpellings) && I.openSpellings[s]) {
+        const names = I.openSpellings.map((sp) => F(sp));
+        const nm = names[s], dup = names.filter((x) => x === nm).length > 1;
+        if (dup && s === 0) return `low ${nm}`;
+        if (dup && s === names.length - 1) return `high ${nm}`;
+        return nm;
+      }
+    } catch (e) {}
+    return (STR_NAME[famName] && STR_NAME[famName][s]) || `string ${s + 1}`;
+  }
+  const strList = (fam, ss) => { const n = [...new Set(ss)].sort((x, y) => x - y).map((s) => dynStrName(fam, s)); return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}` : n[0]; };
   const and = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]);
   /** The change, said plainly, one step per kind of movement, in the order you'd think about them. */
   function sayChange(a, b) {
     const ch = changes(a, b), fam = a.family, lines = [];
     const by = (k) => ch.filter((c) => c.kind === k);
     const stay = by('stay'), slide = by('slide'), move = by('move'), lift = by('lift'), land = by('land');
-    const sname = (s) => STR_NAME[fam][s];
+    const sname = (s) => dynStrName(fam, s);
     const fl = (xs) => `${xs.length > 1 ? 'Fingers' : 'Finger'} ${and(xs.map((c) => c.finger))}`;
     // a block change: every moving finger shifts by the same strings and frets
     const shifts = move.map((c) => (c.A.length === 1 && c.B.length === 1 ? `${c.B[0].s - c.A[0].s}:${c.B[0].f - c.A[0].f}` : null));
@@ -197,7 +213,12 @@ window.IVPX = function (h) {
     return { list: ch, lines, block };
   }
   function keyChords(ctx) {
-    const key = fe(ctx.tonic, ctx.scale);
+    let sc = ctx.scale;
+    let key = fe(ctx.tonic, sc);
+    if (key.size !== 7) {
+      sc = /minor|blues/i.test(String(sc || '')) ? 'minor' : 'major';
+      key = fe(ctx.tonic, sc);
+    }
     if (key.size !== 7) return [];
     const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'], out = [];
     for (let i = 0; i < 7; i++) {
@@ -220,12 +241,13 @@ window.IVPX = function (h) {
     const n = c.strings, rows = Math.max(forceRows, c.span, ghost ? ghost.span : 0, 4), base = Math.min(c.base, ghost ? ghost.base : 99);
     const padX = 18, top = title ? 46 : 26, gw = w - padX * 2, cell = gw / (n - 1), fh = Math.min(34, cell * 1.18), gh = fh * rows;
     const H = top + gh + (degrees ? 30 : 12);
-    const x = (s) => padX + s * cell, y = (f) => top + (f - base + 0.5) * fh, r = Math.min(cell, fh) * 0.38;
+    const isLeft = (() => { try { return st.api && st.api.context.get().hand === 'left'; } catch { return false; } })();
+    const x = (s) => padX + (isLeft ? n - 1 - s : s) * cell, y = (f) => top + (f - base + 0.5) * fh, r = Math.min(cell, fh) * 0.38;
     const g = S('svg', { viewBox: `0 0 ${w} ${H}`, class: `px-box ${cls}`, role: 'img', 'aria-label': `${pretty(c.name)} chord: ${c.frets.map((f) => (f < 0 ? 'x' : f)).join(' ')}` });
     if (title) g.append(S('text', { x: w / 2, y: 22, class: 'px-box-name', 'text-anchor': 'middle' }, pretty(c.name)));
     for (let s = 0; s < n; s++) g.append(S('line', { x1: x(s), x2: x(s), y1: top, y2: top + gh, class: `px-box-str${c.frets[s] < 0 ? ' is-mute' : ''}`, 'data-s': s }));
-    for (let i = 0; i <= rows; i++) g.append(S('line', { x1: x(0), x2: x(n - 1), y1: top + i * fh, y2: top + i * fh, class: i === 0 && base === 1 ? 'px-box-nut' : 'px-box-fret' }));
-    if (base > 1) g.append(S('text', { x: x(n - 1) + 8, y: top + fh * 0.62, class: 'px-box-fr' }, `${base}fr`));
+    for (let i = 0; i <= rows; i++) g.append(S('line', { x1: padX, x2: padX + gw, y1: top + i * fh, y2: top + i * fh, class: i === 0 && base === 1 ? 'px-box-nut' : 'px-box-fret' }));
+    if (base > 1) g.append(S('text', { x: padX + gw + 8, y: top + fh * 0.62, class: 'px-box-fr' }, `${base}fr`));
     // light lives under the ink: one lamp pool per sounding string, at its dot or its open-string mark
     const lampId = 'px-lamp-' + (++pxLampN), defs = S('defs');
     defs.innerHTML = `<radialGradient id="${lampId}"><stop offset="0" class="px-pool-s" stop-opacity="1.0"/><stop offset="0.125" class="px-pool-s" stop-opacity="0.879"/><stop offset="0.25" class="px-pool-s" stop-opacity="0.625"/><stop offset="0.375" class="px-pool-s" stop-opacity="0.393"/><stop offset="0.5" class="px-pool-s" stop-opacity="0.233"/><stop offset="0.625" class="px-pool-s" stop-opacity="0.131"/><stop offset="0.75" class="px-pool-s" stop-opacity="0.067"/><stop offset="0.875" class="px-pool-s" stop-opacity="0.027"/><stop offset="1" class="px-pool-s" stop-opacity="0"/></radialGradient>`;
@@ -241,8 +263,8 @@ window.IVPX = function (h) {
     const byFinger = {};
     for (const p of c.notes) if (p.f > 0 && p.finger) (byFinger[p.finger] = byFinger[p.finger] || []).push(p);
     for (const ps of Object.values(byFinger)) if (ps.length > 1 && ps.every((p) => p.f === ps[0].f)) {
-      const s0 = Math.min(...ps.map((p) => p.s)), s1 = Math.max(...ps.map((p) => p.s)), rr = Math.min(cell, fh) * 0.34;
-      g.append(S('rect', { x: x(s0) - rr, y: y(ps[0].f) - rr, width: x(s1) - x(s0) + 2 * rr, height: 2 * rr, rx: rr, class: 'px-barre' }));
+      const xs = ps.map((p) => x(p.s)), x0 = Math.min(...xs), x1 = Math.max(...xs), rr = Math.min(cell, fh) * 0.34;
+      g.append(S('rect', { x: x0 - rr, y: y(ps[0].f) - rr, width: x1 - x0 + 2 * rr, height: 2 * rr, rx: rr, class: 'px-barre' }));
     }
     const kinds = from ? Object.fromEntries(changes(from, c).map((k) => [k.finger, k.kind])) : {};
     for (const p of c.notes) if (p.f > 0) {
@@ -289,13 +311,14 @@ window.IVPX = function (h) {
     if (from) {
       // anchors ringed; moving fingers get a ring that shows on the last beat before the change
       const svg = fig.querySelector('svg'), kinds = Object.fromEntries(changes(from, c).map((k) => [k.finger, k.kind]));
-      const X0 = 15, SX = 14, Y0 = 24, FH = 17, R = 6.1;
+      const X0 = 15, SX = 14, Y0 = 24, FH = 17, R = 6.1, nStr = c.strings || 6;
+      const isLeft = (() => { try { return st.api && st.api.context.get().hand === 'left'; } catch { return false; } })();
       const seen = new Set();
       c.notes.forEach((p) => {
         if (p.f <= 0 || !p.finger || !kinds[p.finger]) return;
         const k = kinds[p.finger] === 'stay' ? 'pin' : 'ready', key = `${p.finger}:${p.f}`;
         if (barre && p.finger === 1 && p.f === barre.fret) { if (seen.has(key)) return; seen.add(key); }
-        const cx = X0 + p.s * SX, cy = Y0 + (p.f - base + 0.5) * FH;
+        const cx = X0 + (isLeft ? nStr - 1 - p.s : p.s) * SX, cy = Y0 + (p.f - base + 0.5) * FH;
         const ring = document.createElementNS(NS, 'circle');
         ring.setAttribute('cx', cx); ring.setAttribute('cy', cy); ring.setAttribute('r', R + 2.5);
         ring.setAttribute('class', `px-fc-ring is-${k}${p.root ? ' is-root' : ''}`);
@@ -324,7 +347,9 @@ window.IVPX = function (h) {
     const hi = Math.max(hiOf(a), hiOf(b)), lo = Math.min(loOf(a), loOf(b));
     const base = hi <= 4 ? 1 : lo, rows = Math.max(4, hi - base + 1);
     const W = X0 * 2 + SX * (n - 1), H = Y0 + rows * FH + 22;
-    const sx = (s) => X0 + s * SX, fy = (f) => Y0 + (f - base + 0.5) * FH;
+    const isLeft = (() => { try { return st.api && st.api.context.get().hand === 'left'; } catch { return false; } })();
+    const sx = (s) => X0 + (isLeft ? n - 1 - s : s) * SX, fy = (f) => Y0 + (f - base + 0.5) * FH;
+    const xL = X0, xR = X0 + (n - 1) * SX;
     const el = (tag, at = {}) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) if (v != null) e.setAttribute(k, v); return e; };
     const dia = (cx, cy, side, cls, extra = {}) => {
       const h = side / 2, r = side * 0.17, c = Math.SQRT1_2, P = (x, y) => `${(cx + (x - y) * c).toFixed(2)},${(cy + (x + y) * c).toFixed(2)}`, q = r.toFixed(2);
@@ -335,10 +360,10 @@ window.IVPX = function (h) {
     const cap = document.createElement('figcaption');
     cap.innerHTML = '<b class="px-cc-from"></b><span class="px-cc-arrow" aria-hidden="true">→</span><b class="px-cc-to"></b>';
     const svg = el('svg', { class: 'fw-chart-svg', viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
-    for (let i = 0; i <= rows; i++) svg.append(el('line', { class: 'fw-c-fret', x1: sx(0), x2: sx(n - 1), y1: Y0 + i * FH, y2: Y0 + i * FH }));
+    for (let i = 0; i <= rows; i++) svg.append(el('line', { class: 'fw-c-fret', x1: xL, x2: xR, y1: Y0 + i * FH, y2: Y0 + i * FH }));
     for (let s = 0; s < n; s++) svg.append(el('line', { class: 'fw-c-str', style: `stroke-width:${(1.5 - s * 0.14).toFixed(2)}`, x1: sx(s), x2: sx(s), y1: Y0, y2: Y0 + rows * FH }));
-    if (base === 1) svg.append(el('rect', { class: 'fw-c-nut', x: sx(0) - 0.8, y: Y0 - 3.6, width: SX * (n - 1) + 1.6, height: 3.6, rx: 1 }));
-    else { const t = el('text', { class: 'fw-c-pos', x: sx(0) - 7, y: fy(base) + 3.2, 'text-anchor': 'end' }); t.textContent = base; svg.append(t); }
+    if (base === 1) svg.append(el('rect', { class: 'fw-c-nut', x: xL - 0.8, y: Y0 - 3.6, width: SX * (n - 1) + 1.6, height: 3.6, rx: 1 }));
+    else { const t = el('text', { class: 'fw-c-pos', x: xL - 7, y: fy(base) + 3.2, 'text-anchor': 'end' }); t.textContent = base; svg.append(t); }
     const L = {}; for (const k of ['top', 'ghosts', 'paths', 'fingers', 'tones']) { L[k] = el('g', { class: `px-cc-${k}` }); svg.append(L[k]); }
     const defs = el('defs'); defs.innerHTML = '<marker id="px-cc-head" viewBox="0 0 6 6" refX="4.6" refY="3" markerWidth="5.2" markerHeight="5.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6 0.8 L4.8 3 L0.6 5.2" class="px-cc-headp"/></marker>';
     svg.prepend(defs);
@@ -374,8 +399,8 @@ window.IVPX = function (h) {
         g.dataset.x = sx(o.s); g.dataset.y = fy(o.f);
         const span = ps.filter((p) => p.f === o.f);
         if (span.length > 1) {
-          const far = Math.max(...span.map((p) => p.s)), bh = R * 1.62;
-          g.append(el('rect', { class: 'fw-c-barre', x: -R, y: -bh / 2, width: sx(far) - sx(o.s) + R * 2, height: bh, rx: bh / 2 }));
+          const xs = span.map((p) => sx(p.s) - sx(o.s)), xMin = Math.min(...xs), xMax = Math.max(...xs), bh = R * 1.62;
+          g.append(el('rect', { class: 'fw-c-barre', x: xMin - R, y: -bh / 2, width: xMax - xMin + R * 2, height: bh, rx: bh / 2 }));
           span.forEach((p) => { if (p !== o && !p.root) g.append(el('circle', { class: 'fw-c-dot is-under', 'data-s': p.s, cx: sx(p.s) - sx(o.s), cy: 0, r: R })); });
         }
         if (K[fg] === 'stay') g.append(el('circle', { class: 'px-cc-pin', r: R + 2.3 }));
@@ -391,14 +416,14 @@ window.IVPX = function (h) {
       for (const [fg, k] of Object.entries(K)) {
         if (k === 'stay') {
           const A = at(from, +fg), B = at(to, +fg);
-          if (B.length > 1 && B.some((p) => !A.some((q) => q.s === p.s))) { const o = B.reduce((m, p) => (p.s < m.s ? p : m), B[0]), far = Math.max(...B.map((p) => p.s)), bh = R * 1.62; L.ghosts.append(el('rect', { class: 'px-cc-ghost', x: sx(o.s) - R, y: fy(o.f) - bh / 2, width: sx(far) - sx(o.s) + 2 * R, height: bh, rx: bh / 2 })); }
+          if (B.length > 1 && B.some((p) => !A.some((q) => q.s === p.s))) { const xs = B.map((p) => sx(p.s)), xMin = Math.min(...xs), xMax = Math.max(...xs), bh = R * 1.62; L.ghosts.append(el('rect', { class: 'px-cc-ghost', x: xMin - R, y: fy(B[0].f) - bh / 2, width: xMax - xMin + 2 * R, height: bh, rx: bh / 2 })); }
           continue;
         }
         if (k !== 'move' && k !== 'slide' && k !== 'land') continue;
         const dest = at(to, +fg); if (!dest.length) continue;
         const od = dest.reduce((m, p) => (p.s < m.s ? p : m), dest[0]);
         const isBarre = dest.length > 1 && dest.every((p) => p.f === od.f);
-        if (isBarre) { const far = Math.max(...dest.map((p) => p.s)), bh = R * 1.62; L.ghosts.append(el('rect', { class: 'px-cc-ghost', x: sx(od.s) - R, y: fy(od.f) - bh / 2, width: sx(far) - sx(od.s) + 2 * R, height: bh, rx: bh / 2 })); }
+        if (isBarre) { const xs = dest.map((p) => sx(p.s)), xMin = Math.min(...xs), xMax = Math.max(...xs), bh = R * 1.62; L.ghosts.append(el('rect', { class: 'px-cc-ghost', x: xMin - R, y: fy(od.f) - bh / 2, width: xMax - xMin + 2 * R, height: bh, rx: bh / 2 })); }
         else for (const p of dest) L.ghosts.append(el('circle', { class: 'px-cc-ghost', cx: sx(p.s), cy: fy(p.f), r: R + 0.3 }));
         const t = el('text', { class: 'px-cc-gnum', x: sx(od.s), y: fy(od.f) + 3.1, 'text-anchor': 'middle' }); t.textContent = fg; L.ghosts.append(t);
       }
@@ -507,9 +532,9 @@ window.IVPX = function (h) {
       if (this.mode === 'band') { try { const B = this.exact(); if (B ? B.drum(name, 0, vel, T) : this.band().drum(name, this.delay(T), vel)) return; } catch {} }
       this.noise(T, name, vel);
     },
-    pluck(midi, T, vel = 0.7, dur = 1.2) {
+    pluck(midi, T, vel = 0.7, dur = 1.2, str = null) {
       if (this.mode === 'band') {
-        const put = () => { const B = this.exact(); return B ? B.note(midi, 0, { vel, at: T }) : this.band().note(midi, Math.max(0, this.delay(T)), { vel }); };
+        const put = () => { const B = this.exact(); return B ? B.note(midi, 0, { vel, dur, str, at: T }) : this.band().note(midi, Math.max(0, this.delay(T)), { vel, dur, str }); };
         try { if (put()) return; } catch {}
         // audio-rule v1: the recorded guitar is getting ready: try again shortly rather than play a synthesized note
         let tries = 0; const again = () => { let ok = false; try { ok = put(); } catch {} if (!ok && ++tries < 20) setTimeout(again, 50); };
@@ -517,11 +542,17 @@ window.IVPX = function (h) {
       }
       this.synth(T, 440 * Math.pow(2, (midi - 69) / 12), dur, vel * 0.35, 'triangle'); // only when the band engine cannot run at all
     },
-    strum(midis, T, { vel = 0.6, gap = 0.018, down = true } = {}) {
+    strum(midis, T, { vel = 0.6, gap = 0.018, down = true, strings = null } = {}) {
       // the hand v1: the band's guitarist's hand strums it when the recorded guitar is ready
-      if (this.mode === 'band' && midis.length > 1) { try { const B = this.band(), X = this.exact(); if (B && B.strum && (X ? B.strum(midis, 0, { vel, down, roll: gap, at: T }) : B.strum(midis, Math.max(0, this.delay(T)), { vel, down, roll: gap }))) return; } catch {} }
-      const m = [...midis].sort((x, y) => (down ? x - y : y - x));
-      m.forEach((n, i) => this.pluck(n, T + i * gap, vel * (1 - i * 0.04)));
+      if (this.mode === 'band' && midis.length > 1) { try { const B = this.band(), X = this.exact(); if (B && B.strum && (X ? B.strum(midis, 0, { vel, down, roll: gap, strings, at: T }) : B.strum(midis, Math.max(0, this.delay(T)), { vel, down, roll: gap, strings }))) return; } catch {} }
+      const m = strings ? [...midis] : [...midis].sort((x, y) => (down ? x - y : y - x));
+      if (strings && !down) m.reverse();
+      m.forEach((n, i) => this.pluck(n, T + i * gap, vel * (1 - i * 0.04), 1.2, strings ? (down ? strings[i] : strings[strings.length - 1 - i]) : null));
+    },
+    /** Conv 10 U2: percussive palm-muted ukulele dead-note "chunk" backbeat. */
+    chunk(midis, T, { vel = 0.74 } = {}) {
+      if (this.mode === 'band') { try { const B = this.band(), X = this.exact(); if (B && B.chunk && (X ? B.chunk(midis, 0, { vel, at: T }) : B.chunk(midis, Math.max(0, this.delay(T)), { vel }))) return; } catch {} }
+      this.noise(T, 'rim', vel * 0.65);
     },
     ownT(T) { const c = this.own; return this.mode === 'band' && this.band() ? c.currentTime + Math.max(0, T - this.now()) : T; },
     synth(T, freq, dur, vel, type) {
@@ -705,7 +736,7 @@ window.IVPX = function (h) {
     Object.assign(CH, CH.was || {});
     CH.lesson = null; CH.was = null;
   }
-  function useSet(ctx, f, s) { stopAll(); mem.sets = mem.sets || {}; mem.sets[f] = s; save(); CH.picking = false; CH.custom = []; CH.pi = 0; renderChanges(); }
+  function useSet(ctx, f, s) { stopAll(); mem.sets = mem.sets || {}; mem.sets[f] = s; save(); CH.picking = false; CH.custom = []; CH.pi = 0; CH.pulsePlayed = false; CH.prepDone = false; renderChanges(); }
   /** What you've done with a set, in a few characters: last minute, else the cleanest tempo. */
   // a seventh's numeral says its seventh: Imaj7, ii7, V7, viiø7 (half-diminished), vii°7
   const roman7 = (rn, c) => { const q = (c.q && c.q.id) || ''; const base = rn.replace('°', ''); return q === 'm7b5' ? `${base}ø7` : q === 'dim7' ? `${base}°7` : q === 'maj7' || q === 'mmaj7' ? `${base}${q === 'mmaj7' ? '(maj7)' : 'maj7'}` : `${rn}7`; };
@@ -788,7 +819,7 @@ window.IVPX = function (h) {
     const nameOf = (m) => { const K = fe(ctx.tonic, ctx.scale); return `${F(K.spell(m).sp)}${Math.floor(m / 12) - 1}`; };
     const nextS = strs.find((x) => marks[x.s] == null);
     const done = !nextS, clean = strs.filter((x) => marks[x.s] === true).length;
-    if (done && !G.told) { G.told = true; result('play.changes', clean, strs.length); feel(clean === strs.length ? 'snap' : 'boundary'); }
+    if (done && !G.told) { G.told = true; result('play.changes', clean, strs.length, null, marks.self ? 'self' : 'mic'); feel(clean === strs.length ? 'snap' : 'boundary'); }
     if (!done) G.told = false;
     const sname = (s) => { try { return nameOf(c.open[s]).replace(/-?\d+$/, ''); } catch { return ''; } };
     const mic = micLive();
@@ -802,8 +833,8 @@ window.IVPX = function (h) {
         l('strong', { class: 'px-gc-n' }, nameOf(x.midi)),
         mic ? l('span', { class: 'px-gc-v' }, m === true ? 'rang' : m === false ? (G.heard && G.heard[x.s] != null ? `heard ${nameOf(G.heard[x.s])}` : 'missed') : now ? 'pick it' : '')
           : l('span', { class: 'px-gc-k' },
-            W({ k: `px-gc-ok-${x.s}`, label: 'Rang', kind: 'is-small', pressed: m === true, onClick: () => { marks[x.s] = true; renderChanges(); } }),
-            W({ k: `px-gc-no-${x.s}`, label: 'Buzzed', kind: 'is-small is-quiet', pressed: m === false, onClick: () => { marks[x.s] = false; renderChanges(); } })));
+            W({ k: `px-gc-ok-${x.s}`, label: 'Rang', kind: 'is-small', pressed: m === true, onClick: () => { marks.self = true; marks[x.s] = true; renderChanges(); } }),
+            W({ k: `px-gc-no-${x.s}`, label: 'Buzzed', kind: 'is-small is-quiet', pressed: m === false, onClick: () => { marks.self = true; marks[x.s] = false; renderChanges(); } })));
     }));
     G.off && G.off(); G.off = null;
     if (mic) {
@@ -855,6 +886,7 @@ window.IVPX = function (h) {
     const chart = changeChart(a, b, { onLand: (c, fig) => { sound(c, fig); paintSteps(); } });
     paintSteps();
     let looping = null;
+    const doneNote = l('p', { class: 'px-verdictline', 'aria-live': 'polite' }, CH.prepDone ? 'Change logged. Move to Strum along when your fingers land together.' : '');
     const go = () => { feel('snap'); chart.play(); };
     const loopBtn = l('button', { type: 'button', class: 'iv-btn px-air', 'data-k': 'px-air', 'aria-pressed': 'false', onclick: (ev) => {
       const btn = ev.currentTarget;
@@ -871,7 +903,9 @@ window.IVPX = function (h) {
         l('div', { class: 'px-prep-side' },
           l('div', { class: 'px-prep-btns' },
             W({ k: 'px-flip', label: 'Make the change', icon: 'carry', kind: 'is-primary', onClick: go }),
-            loopBtn),
+            loopBtn,
+            CH.lesson ? null : W({ k: 'px-prep-done', label: CH.prepDone ? 'Practised' : 'I’ve practised this change', icon: 'check', kind: CH.prepDone ? 'is-quiet' : '', onClick: () => { if (looping) { clearInterval(looping); looping = null; } CH.prepDone = true; result('play.changes', 1, 1); feel('snap'); doneNote.textContent = 'Change logged. Move to Strum along when your fingers land together.'; renderChanges(); } })),
+          doneNote,
           steps,
           l('p', { class: 'px-hint' }, 'Air changes: the moving fingers make the next shape just above the strings and land together. Tap the chart to hear the chord you’re holding.'))),
       CH.lesson ? null : gripsView(chords));
@@ -928,39 +962,87 @@ window.IVPX = function (h) {
   const STRUM_BY = Object.fromEntries(STRUM_PRESETS.map((p) => [p.id, p]));
   const COUNT = { 8: ['1', '&', '2', '&', '3', '&', '4', '&'], 12: ['1', 'trip', 'let', '2', 'trip', 'let', '3', 'trip', 'let', '4', 'trip', 'let'], 16: ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a'] };
   const SAY = { '&': 'and', e: 'e', a: 'a', trip: 'trip', let: 'let' };
-  // rhythm engine v1 (phase 4): Strum along also strums in triplets (a shuffle, a 12/8 feel). How a
-  // stroke spreads across the strings is the hand's (the hand v1, ADR-047), for every pattern
+  // rhythm engine v1 (phase 4) + Conv 10 U2 ukulele stroke vocabulary (chunk, Formby split, triplet/fan, T-I-M-A)
   const GRIDS = () => [8, 12, 16];
   {
     const at = STRUM_PRESETS.findIndex((p) => p.id === 'custom');
-    STRUM_PRESETS.splice(at, 0,
+    const added = [
       { id: 'shuffle', name: 'Shuffle', grid: 12, cells: 'd.ud.ud.ud.u', blurb: 'Down on the beat, up on the “let”: eighths swung into triplets, the blues and rock-and-roll shuffle. The hand still swings through the “trip”.' },
-      { id: 'triplets', name: 'Triplets', grid: 12, cells: 'dudududududu', blurb: 'Three even strokes a beat, down-up-down then up-down-up: the hand never stops. A 12/8 ballad lives here.' });
-    STRUM_BY.shuffle = STRUM_PRESETS[at]; STRUM_BY.triplets = STRUM_PRESETS[at + 1];
+      { id: 'triplets', name: 'Triplets', grid: 12, cells: 'dudududududu', blurb: 'Three even strokes a beat, down-up-down then up-down-up: the hand never stops. A 12/8 ballad lives here.' },
+      { id: 'chunk', name: 'Island chunk', uke: true, grid: 8, cells: 'd.Xu.uXu', blurb: 'The island strum with percussive palm-muted chunks (×) on beats 2 and 4. Mute the strings with the edge of your strumming hand as the fingers brush across.' },
+      { id: 'split', name: 'Formby split', uke: true, grid: 8, cells: 'duXuTuXu', blurb: 'George Formby’s syncopated split stroke: down-up, percussive chunk, up, then thumb catch (T), up, chunk, up. Keep the wrist loose and bouncy.' },
+      { id: 'fan', name: 'Triplet / fan', uke: true, grid: 12, cells: 'dTuD.udTuD.u', blurb: 'Index-down, thumb-down, index-up rolling triplet fan into a strong downbeat. Count “1-trip-let 2” while the wrist rotates like turning a doorknob.' },
+      { id: 'tima', name: 'T-I-M-A pick', uke: true, grid: 8, cells: '43214321', blurb: 'One finger per ukulele string: Thumb on string 4, Index on 3, Middle on 2, Ring on 1. Let every string ring into the next.' },
+    ];
+    STRUM_PRESETS.splice(at, 0, ...added);
+    for (const p of added) STRUM_BY[p.id] = p;
+    STRUM_BY.island_chunk = STRUM_BY.chunk;
+    STRUM_BY.split_stroke = STRUM_BY.split;
+    STRUM_BY.triplet_fan = STRUM_BY.fan;
+    STRUM_BY.tima_pick = STRUM_BY.tima;
   }
 
-  const arrows = (cells) => [...cells].map((c) => (c === '.' ? '·' : /d/i.test(c) ? '↓' : '↑')).join('');
+  const PICK_LABEL = { '4': 'T', '3': 'I', '2': 'M', '1': 'A' };
+  const cellGlyph = (c, up) => (c === '.' ? (up ? '↑' : '↓') : /x/i.test(c) ? '×' : /t/i.test(c) ? 'T' : /f/i.test(c) ? '≈' : PICK_LABEL[c] ? PICK_LABEL[c] : /u/i.test(c) ? '↑' : '↓');
+  const arrows = (cells) => [...cells].map((c) => (c === '.' ? '·' : /x/i.test(c) ? '×' : /t/i.test(c) ? 'T' : /f/i.test(c) ? '≈' : PICK_LABEL[c] ? PICK_LABEL[c] : /d/i.test(c) ? '↓' : '↑')).join('');
   /** The pattern in use: { id, grid, cells } (grid 0 for Click only and On the change). Earlier choices carry over. */
   function strumNow() {
     let id = CH.lesson ? CH.lesson.strum : mem.strum === 'beat' ? 'quarters' : mem.strum || 'change';
     if (!STRUM_BY[id]) id = 'change';
+    id = STRUM_BY[id].id;
     if (id === 'custom') { const c = mem.strumCustom; return c && GRIDS().includes(c.grid) && c.cells.length === c.grid ? { id, grid: c.grid, cells: c.cells } : { id, grid: 8, cells: 'd.du.udu' }; }
     return { id, grid: STRUM_BY[id].grid || 0, cells: STRUM_BY[id].cells || '' };
   }
-  /** An up-stroke catches the top strings: the top four of a six-string chord, every string of a smaller one. */
-  const upNotes = (midis) => { const s = [...midis].sort((x, y) => x - y); return s.length >= 5 ? s.slice(-4) : s; };
-  /** One bar of the pattern under the beat rail: an arrow per slot, the count under it. Editable for Your own. */
+  /** An up-stroke catches the top strings: the top four of a six-string chord, every string of a smaller one.
+   *  Conv 10 U2: keep physical string order on 4-string ukulele so re-entrant high G isn't scrambled by pitch sort. */
+  const upNotes = (midis, isUke = false) => { if (isUke || midis.length <= 4) return [...midis]; const s = [...midis].sort((x, y) => x - y); return s.length >= 5 ? s.slice(-4) : s; };
+  /** Schedule one strum-lane cell (down, up, accent, chunk, thumb, fan triplet, or T-I-M-A string pick). */
+  function playStrokeCell(c, midis, Tk, spb, sub, isUke) {
+    if (c === '.') return { hit: false, up: false, acc: false, vel: 0 };
+    const strings = isUke && midis.length <= 4 ? midis.map((_, k) => k) : null;
+    if (/x/i.test(c)) {
+      const acc = c === 'X', vel = acc ? 0.78 : 0.62;
+      Clock.chunk(midis, Tk, { vel });
+      return { hit: true, up: false, acc, kind: 'chunk', vel };
+    }
+    if (/t/i.test(c)) {
+      const acc = c === 'T', vel = acc ? 0.72 : 0.56;
+      Clock.pluck(midis[0], Tk, vel, 0.9, 0);
+      return { hit: true, up: false, acc, kind: 'thumb', vel };
+    }
+    if (/f/i.test(c)) {
+      const acc = c === 'F', vel = acc ? 0.66 : 0.52, dt = Math.min(0.055, (spb / sub) * 0.34);
+      Clock.strum(midis, Tk, { vel, gap: 0.008, down: true, strings });
+      Clock.pluck(midis[0], Tk + dt, vel * 0.86, 0.7, 0);
+      Clock.strum(upNotes(midis, isUke), Tk + dt * 2, { vel: vel * 0.78, gap: 0.008, down: false, strings });
+      return { hit: true, up: false, acc, kind: 'fan', vel };
+    }
+    if (PICK_LABEL[c]) {
+      const idx = Math.max(0, Math.min(midis.length - 1, midis.length - Number(c)));
+      const vel = idx === 0 ? 0.72 : 0.58;
+      Clock.pluck(midis[idx], Tk, vel, 1.35, idx);
+      return { hit: true, up: false, acc: idx === 0, kind: 'pick', vel };
+    }
+    const up = /u/i.test(c), acc = c !== c.toLowerCase();
+    const vel = up ? (acc ? 0.48 : 0.32) : (acc ? 0.64 : 0.46);
+    Clock.strum(up ? upNotes(midis, isUke) : midis, Tk, { vel, gap: Math.min(0.016, (spb / sub) * 0.12), down: !up, strings });
+    return { hit: true, up, acc, kind: up ? 'up' : 'down', vel };
+  }
+  /** One bar of the pattern under the beat rail: an arrow or ukulele stroke symbol per slot, the count under it. */
   function strumLane(P, { edit = false, onEdit = null } = {}) {
     const sub = P.grid / 4;
     const cell = (i) => {
-      const c = P.cells[i] || '.', hit = c !== '.', up = i % 2 === 1, acc = hit && c !== c.toLowerCase(), cnt = COUNT[P.grid][i];
-      const cls = `px-lane-cell${hit ? ' is-hit' : ' is-miss'}${acc ? ' is-acc' : ''}${up ? ' is-up' : ' is-down'}${i % sub === 0 ? ' is-beat' : ''}`;
-      const kids = [l('span', { class: 'px-lane-a', 'aria-hidden': 'true' }, up ? '↑' : '↓'), l('span', { class: 'px-lane-c', 'aria-hidden': 'true' }, cnt)];
+      const c = P.cells[i] || '.', hit = c !== '.', isChunk = /x/i.test(c), isThumb = /t/i.test(c), isFan = /f/i.test(c), isPick = !!PICK_LABEL[c];
+      const up = isChunk || isThumb || isFan || isPick ? false : hit ? /u/i.test(c) : i % 2 === 1;
+      const acc = hit && !isPick && c !== c.toLowerCase(), cnt = COUNT[P.grid][i];
+      const cls = `px-lane-cell${hit ? ' is-hit' : ' is-miss'}${acc ? ' is-acc' : ''}${isChunk ? ' is-chunk' : isThumb ? ' is-thumb' : isFan ? ' is-fan' : isPick ? ' is-pick' : up ? ' is-up' : ' is-down'}${i % sub === 0 ? ' is-beat' : ''}`;
+      const kids = [l('span', { class: 'px-lane-a', 'aria-hidden': 'true' }, cellGlyph(c, up)), l('span', { class: 'px-lane-c', 'aria-hidden': 'true' }, cnt)];
       if (!edit) return l('span', { class: cls, 'data-i': i }, kids);
       const where = /\d/.test(cnt) ? `beat ${cnt}` : `the ${SAY[cnt]} of beat ${Math.floor(i / sub) + 1}`;
-      return l('button', { type: 'button', class: cls, 'data-i': i, 'data-k': `px-sc-${i}`, 'data-haptic': '', 'aria-label': `${up ? 'Up' : 'Down'} on ${where}: ${hit ? (acc ? 'accent' : 'strum') : 'rest'}`, onclick: () => onEdit(i) }, kids);
+      const what = isChunk ? 'chunk' : isThumb ? 'thumb' : isFan ? 'fan' : isPick ? `finger ${PICK_LABEL[c]}` : hit ? (acc ? 'accent' : 'strum') : 'rest';
+      return l('button', { type: 'button', class: cls, 'data-i': i, 'data-k': `px-sc-${i}`, 'data-haptic': '', 'aria-label': `${up ? 'Up' : 'Down'} on ${where}: ${what}`, onclick: () => onEdit(i) }, kids);
     };
-    return l('div', { class: `px-lane g-${P.grid}${edit ? ' is-edit' : ''}`, role: edit ? 'group' : null, 'aria-label': edit ? 'Your strum pattern. Tap a slot: strum, accent, rest.' : null, 'aria-hidden': edit ? null : 'true' },
+    return l('div', { class: `px-lane g-${P.grid}${edit ? ' is-edit' : ''}`, role: edit ? 'group' : null, 'aria-label': edit ? 'Your strum pattern. Tap a slot: strum, accent, chunk, rest.' : null, 'aria-hidden': edit ? null : 'true' },
       Array.from({ length: 4 }, (_, b) => l('div', { class: 'px-lane-beat' }, Array.from({ length: sub }, (_, k) => cell(b * sub + k)))),
       l('div', { class: 'px-lane-end' }));
   }
@@ -1049,8 +1131,9 @@ window.IVPX = function (h) {
     // the strum chooser: presets as keys, a line about the one chosen, and for Your own the grid and a clear
     const strumBox = l('div', { class: 'px-strum' });
     const paintStrum = () => {
-      const P = strumNow(), pre = STRUM_BY[P.id];
-      const chips = l('div', { class: 'px-strum-keys', role: 'radiogroup', 'aria-label': 'Strum pattern' }, STRUM_PRESETS.map((q) => {
+      const P = strumNow(), pre = STRUM_BY[P.id], isUke = fam(ctx) === 'ukulele';
+      const visiblePresets = STRUM_PRESETS.filter((q) => !q.uke || isUke || q.id === P.id);
+      const chips = l('div', { class: 'px-strum-keys', role: 'radiogroup', 'aria-label': 'Strum pattern' }, visiblePresets.map((q) => {
         const on = q.id === P.id, cellsOf = q.id === 'custom' ? (mem.strumCustom && mem.strumCustom.cells) || '' : q.cells || '';
         return l('button', { type: 'button', role: 'radio', 'aria-checked': String(on), class: `px-chip is-small px-strum-key${on ? ' is-on' : ''}`, 'data-k': `px-strum-${q.id}`,
           onclick: () => { if (q.id === P.id) return; if (q.id === 'custom' && !mem.strumCustom && P.grid) mem.strumCustom = { grid: P.grid, cells: P.cells }; mem.strum = q.id; save(); paintStrum(); } },
@@ -1059,7 +1142,7 @@ window.IVPX = function (h) {
       const edit = P.id === 'custom';
       const onEdit = (i) => {
         const c = P.cells.split(''), x = c[i], up = i % 2 === 1;
-        c[i] = x === '.' ? (up ? 'u' : 'd') : x === x.toLowerCase() ? x.toUpperCase() : '.';
+        c[i] = x === '.' ? (up ? 'u' : 'd') : (x === 'd' || x === 'u') ? x.toUpperCase() : (isUke && !up && (x === 'D' || x === 'U')) ? 'X' : '.';
         mem.strumCustom = { grid: P.grid, cells: c.join('') }; save(); paintStrum();
         const b = st.view && st.view.querySelector(`[data-k="px-sc-${i}"]`); b && b.focus({ preventScroll: true });
       };
@@ -1085,10 +1168,12 @@ window.IVPX = function (h) {
       W({ k: 'px-tempo-faster', title: 'Faster', icon: 'next', kind: 'is-quiet', onClick: () => setTempo(clamp(CH.tempo + 4, 30, 200)) }));
     const go = l('button', { type: 'button', class: `iv-btn px-key${playing ? ' is-on' : ' is-primary'}`, 'data-k': 'px-pulse-go', onclick: () => { if (playing) { stopAll(); renderChanges(); } else { if (lesson) claimLesson(host, lesson); startPulse(ctx, chords); } } },
       Be(playing ? 'stop' : 'metronome'), l('span', { class: 'iv-btn-t' }, playing ? 'Stop' : 'Start'));
-    const verdict = playing ? l('div', { class: 'px-verdict' },
+    const showVerdict = playing || CH.pulsePlayed;
+    const verdict = showVerdict ? l('div', { class: 'px-verdict' },
       l('p', { class: 'px-verdict-q' }, 'Were the last few changes clean?'),
       l('div', { class: 'iv-row' },
-        W({ k: 'px-clean', label: 'Clean · faster', icon: 'check', kind: 'is-primary is-small', onClick: () => { rec.best = Math.max(rec.best || 0, CH.tempo); rec.bestBpc = CH.bpc; result('play.changes', 1, 1, CH.tempo); setTempo(clamp(CH.tempo + 4, 30, 200)); feel('snap'); } }),
+        W({ k: 'px-clean', label: 'Clean · faster', icon: 'check', kind: 'is-primary is-small', onClick: () => { rec.best = Math.max(rec.best || 0, CH.tempo); rec.bestBpc = CH.bpc; save(); result('play.changes', 1, 1, CH.tempo); setTempo(clamp(CH.tempo + 4, 30, 200)); feel('snap'); stat.textContent = `Cleanest so far: ${rec.best} bpm, changing every ${rec.bestBpc || 2} beat${(rec.bestBpc || 2) > 1 ? 's' : ''}.`; } }),
+        W({ k: 'px-finish', label: 'Clean · finish round', icon: 'check', kind: 'is-small', onClick: () => { rec.best = Math.max(rec.best || 0, CH.tempo); rec.bestBpc = CH.bpc; save(); CH.pulsePlayed = false; stopAll(); result('play.changes', 1, 1, CH.tempo); feel('snap'); renderChanges(); } }),
         W({ k: 'px-notyet', label: 'Not yet · slower', icon: 'minus', kind: 'is-small', onClick: () => setTempo(clamp(CH.tempo - 4, 30, 200)) }))) : null;
     const opts = l('div', { class: 'px-opts' },
       l('div', { class: 'px-opt px-opt-strum' }, l('span', { class: 'iv-label' }, 'Strum'), strumBox),
@@ -1106,6 +1191,7 @@ window.IVPX = function (h) {
     stopAll();
     Clock.unlock();
     const run = { kind: 'pulse', stop() { this.beats && this.beats.stop(); } };
+    CH.pulsePlayed = true;
     st.run = run;
     renderChanges();
     const mode = await Clock.ready();
@@ -1141,14 +1227,12 @@ window.IVPX = function (h) {
         if (P.id === 'change') {
           if (change) { Clock.strum(midis, T, { vel: 0.5 }); hits.push({ T, si: -1, hit: true, idx, vel: 0.75 }); }
         } else if (P.grid) {
-          const sub = P.grid / 4;
+          const sub = P.grid / 4, isUke = fam(ctx) === 'ukulele';
           for (let k = 0; k < sub; k++) {
             const si = beat * sub + k, c = P.cells[si] || '.', Tk = T + (k * spb) / sub;
             if (c === '.') { hits.push({ T: Tk, si, grid: P.grid, hit: false }); continue; }
-            const up = /u/i.test(c), acc = c !== c.toLowerCase();
-            const vel = up ? (acc ? 0.46 : 0.32) : (acc ? 0.62 : 0.45);
-            Clock.strum(up ? upNotes(midis) : midis, Tk, { vel, gap: Math.min(0.016, (spb / sub) * 0.12), down: !up });
-            hits.push({ T: Tk, si, grid: P.grid, hit: true, up, acc, idx, vel });
+            const res = playStrokeCell(c, midis, Tk, spb, sub, isUke);
+            hits.push({ T: Tk, si, grid: P.grid, hit: res.hit, up: res.up, acc: res.acc, idx, vel: res.vel });
           }
         }
         marks.push({ T, beat, ci: S0.ci, inC: S0.inC, idx, next: pick(S0.ci + 1), until: CH.bpc - S0.inC, change });
@@ -1783,6 +1867,13 @@ window.IVPX = function (h) {
     if (mem.time.best[run.level] == null || pct > mem.time.best[run.level]) mem.time.best[run.level] = pct;
     mem.time.last = timeWords(g, TM_LEVELS[run.level]); mem.time.lastLv = run.level;
     save();
+    try {
+      if (window.IVSRS && window.IVSRS.recordHabitTurn && g.lean != null) {
+        const turn = { tempo: run.tempo, timingMs: Math.round(g.lean * 1000) };
+        if (g.back != null) turn.turnaroundTimingMs = Math.round(g.back * 1000);
+        window.IVSRS.recordHabitTurn(turn);
+      }
+    } catch {}
     result('play.time', g.held, g.of, pct);
     renderTime();
     g.beats.forEach((x, k) => { if (x.err != null) st.ui.tr.dot(k, x.err); });
@@ -1821,20 +1912,27 @@ window.IVPX = function (h) {
     { name: 'Gears', pats: [
       { id: 'g', name: 'One to four', gears: [{ grid: 8, cells: 'd.d.d.d.' }, { grid: 8, cells: 'dudududu' }, { grid: 12, cells: 'dudududududu' }, { grid: 16, cells: 'dudududududududu' }], tempo: 60,
         say: 'A bar each of one, two, three and four strums a beat, then round again. The beat stays where it is; only the hand speeds up. Triplets alternate, so beat 2 starts on an up-stroke.' }] },
+    { name: 'Ukulele strokes', pats: [
+      { id: 'uk_chunk', name: 'Island chunk', grid: 8, cells: 'd.Xu.uXu', tempo: 80, say: 'Island strum with a crisp palm-muted chunk (×) on beats 2 and 4. Mute the strings with the outer edge of your hand right as the fingers brush past.' },
+      { id: 'uk_split', name: 'Formby split', grid: 8, cells: 'duXuTuXu', tempo: 88, say: 'George Formby’s syncopated split stroke: down-up-chunk-up, then thumb catch (T)-up-chunk-up. Light wrist, springy bounce.' },
+      { id: 'uk_fan', name: 'Triplet / fan', grid: 12, cells: 'dTuD.udTuD.u', tempo: 84, say: 'Index-down, thumb-down, index-up rolling triplet fan into each downbeat. Rotate the forearm rather than pumping the elbow.' },
+      { id: 'uk_tima', name: 'T-I-M-A pick', grid: 8, cells: '43214321', tempo: 76, say: 'Four-finger ukulele roll: Thumb on string 4, Index on 3, Middle on 2, Ring on 1. Keep every string ringing.' }] },
   ];
   const SM = { level: 0, pat: null };
   const SM_COUNT = { 8: COUNT[8], 12: ['1', '&', 'a', '2', '&', 'a', '3', '&', 'a', '4', '&', 'a'], 16: COUNT[16] };
   const smPat = () => { const L = SM_LEVELS[SM.level] || SM_LEVELS[0]; return L.pats.find((p) => p.id === SM.pat) || L.pats[0]; };
   const smBar = (P, k) => (P.gears ? P.gears[k % P.gears.length] : P);
   function smRec(P) { mem.strum2 = mem.strum2 || {}; return (mem.strum2[P.id] = mem.strum2[P.id] || { tempo: P.tempo, best: null }); }
-  /** One bar of a pattern: an arrow where the hand touches, a dot where it swings past, the count under each. */
+  /** One bar of a pattern: an arrow or ukulele stroke symbol where the hand touches, a dot where it swings past, the count under each. */
   function smLane(B) {
     const sub = B.grid / 4, count = SM_COUNT[B.grid];
     return l('div', { class: `px-lane g-${B.grid} px-sm-lane`, 'aria-hidden': 'true' },
       Array.from({ length: 4 }, (_, b) => l('div', { class: 'px-lane-beat' }, Array.from({ length: sub }, (_, k) => {
-        const i = b * sub + k, c = B.cells[i] || '.', hit = c !== '.', up = i % 2 === 1, acc = hit && c !== c.toLowerCase();
-        return l('span', { class: `px-lane-cell${hit ? ' is-hit' : ' is-miss'}${acc ? ' is-acc' : ''}${up ? ' is-up' : ' is-down'}${k === 0 ? ' is-beat' : ''}`, 'data-i': i },
-          l('span', { class: 'px-lane-a' }, up ? '↑' : '↓'), l('span', { class: 'px-lane-c' }, count[i]));
+        const i = b * sub + k, c = B.cells[i] || '.', hit = c !== '.', isChunk = /x/i.test(c), isThumb = /t/i.test(c), isFan = /f/i.test(c), isPick = !!PICK_LABEL[c];
+        const up = isChunk || isThumb || isFan || isPick ? false : hit ? /u/i.test(c) : i % 2 === 1;
+        const acc = hit && !isPick && c !== c.toLowerCase();
+        return l('span', { class: `px-lane-cell${hit ? ' is-hit' : ' is-miss'}${acc ? ' is-acc' : ''}${isChunk ? ' is-chunk' : isThumb ? ' is-thumb' : isFan ? ' is-fan' : isPick ? ' is-pick' : up ? ' is-up' : ' is-down'}${k === 0 ? ' is-beat' : ''}`, 'data-i': i },
+          l('span', { class: 'px-lane-a' }, cellGlyph(c, up)), l('span', { class: 'px-lane-c' }, count[i]));
       }))),
       l('div', { class: 'px-lane-end' }));
   }
@@ -1858,15 +1956,17 @@ window.IVPX = function (h) {
     const setTempo = (v) => { rec.tempo = v; save(); if (st.run && st.run.kind === 'strum') st.run.tempo = v; const b = st.view.querySelector('.px-sm .px-step-v b'); if (b) b.textContent = v; try { st.api.audio.update({ tempo: v }); } catch {} };
     const tempoCtl = stepper('px-sm-tempo', tempo, 'bpm', (v) => { setTempo(v); if (!st.run) renderStrum(); }, { min: 40, max: 200 });
     const verdictQ = l('p', { class: 'px-verdict-q', 'aria-live': 'polite' }, 'After your four bars: how did they go?');
-    const verdict = playing ? l('div', { class: 'px-verdict' }, verdictQ, l('div', { class: 'iv-row' },
-      W({ k: 'px-sm-clean', label: 'Locked in · faster', icon: 'check', kind: 'is-primary is-small', onClick: () => { rec.best = Math.max(rec.best || 0, st.run.tempo); save(); result('play.strum', 1, 1, rec.best); setTempo(clamp(st.run.tempo + 4, 40, 200)); feel('snap'); stat.textContent = smStat(rec); } }),
-      W({ k: 'px-sm-again', label: 'Again', kind: 'is-small', onClick: () => feel('tick') }),
-      W({ k: 'px-sm-slower', label: 'Slower', icon: 'minus', kind: 'is-small', onClick: () => setTempo(clamp(st.run.tempo - 4, 40, 200)) }))) : null;
+    const curTempo = () => (st.run && st.run.kind === 'strum' ? st.run.tempo : rec.tempo || P.tempo);
+    const verdict = (playing || SM.played) ? l('div', { class: 'px-verdict' }, verdictQ, l('div', { class: 'iv-row' },
+      W({ k: 'px-sm-clean', label: 'Locked in · faster', icon: 'check', kind: 'is-primary is-small', onClick: () => { const tp = curTempo(); rec.best = Math.max(rec.best || 0, tp); save(); result('play.strum', 1, 1, rec.best); setTempo(clamp(tp + 4, 40, 200)); feel('snap'); stat.textContent = smStat(rec); if (!playing) renderStrum(); } }),
+      W({ k: 'px-sm-finish', label: 'Locked in · finish round', icon: 'check', kind: 'is-small', onClick: () => { const tp = curTempo(); rec.best = Math.max(rec.best || 0, tp); save(); SM.played = false; stopAll(); result('play.strum', 1, 1, rec.best); feel('snap'); renderStrum(); } }),
+      playing ? W({ k: 'px-sm-again', label: 'Again', kind: 'is-small', onClick: () => feel('tick') }) : null,
+      W({ k: 'px-sm-slower', label: 'Slower', icon: 'minus', kind: 'is-small', onClick: () => { setTempo(clamp(curTempo() - 4, 40, 200)); if (!playing) renderStrum(); } }))) : null;
     const stat = l('p', { class: 'px-statline' }, smStat(rec));
-    const pats = L.pats.length > 1 ? Ne({ k: 'px-sm-pat', label: 'Pattern', size: 'is-small px-sm-pats', value: P.id, options: L.pats.map((p) => ({ value: p.id, label: p.name })), onChange: (v) => { stopAll(); SM.pat = v; mem.strumPat = mem.strumPat || {}; mem.strumPat[SM.level] = v; save(); renderStrum(); } }) : null;
+    const pats = L.pats.length > 1 ? Ne({ k: 'px-sm-pat', label: 'Pattern', size: 'is-small px-sm-pats', value: P.id, options: L.pats.map((p) => ({ value: p.id, label: p.name })), onChange: (v) => { stopAll(); SM.pat = v; SM.played = false; mem.strumPat = mem.strumPat || {}; mem.strumPat[SM.level] = v; save(); renderStrum(); } }) : null;
     be(st.view,
-      head('With your guitar · Time', 'Strumming', null),
-      Ne({ k: 'px-sm-lv', label: 'Level', value: SM.level, size: 'px-levels', options: SM_LEVELS.map((x, i) => ({ value: i, label: x.name })), onChange: (v) => { stopAll(); SM.level = v; SM.pat = null; renderStrum(); } }),
+      head(`With your ${fam(ctx) === 'ukulele' ? 'ukulele' : 'guitar'} · Time`, 'Strumming', null),
+      Ne({ k: 'px-sm-lv', label: 'Level', value: SM.level, size: 'px-levels', options: SM_LEVELS.map((x, i) => ({ value: i, label: x.name })), onChange: (v) => { stopAll(); SM.level = v; SM.pat = null; SM.played = false; renderStrum(); } }),
       pats,
       l('section', { class: `px-card px-sm${playing ? ' is-running' : ''}` },
         l('div', { class: 'px-echo-top' }, pp, status),
@@ -1883,6 +1983,7 @@ window.IVPX = function (h) {
     Clock.unlock();
     const ctx = st.api.context.get(), P = smPat(), rec = smRec(P), chords = smChords(ctx), capo = ctx.capo || 0;
     const run = { kind: 'strum', tempo: rec.tempo || P.tempo, stop() { this.beats && this.beats.stop(); } };
+    SM.played = true;
     st.run = run;
     renderStrum();
     const mode = await Clock.ready();
@@ -1909,10 +2010,9 @@ window.IVPX = function (h) {
         const si = beat * sub + k, c = B.cells[si] || '.', frac = B.grid === 8 && P.swing ? (k ? 2 / 3 : 0) : k / sub, Tk = T + frac * spb;
         marks.push({ T: Tk, bar, beat, si, grid: B.grid, hit: c !== '.', withYou, inBlock, block });
         if (!withYou || c === '.') continue;
-        const up = /u/i.test(c), acc = c !== c.toLowerCase(), push = P.push && si === B.grid - 1;
+        const push = P.push && si === B.grid - 1;
         const m = (push ? nx : ch).midis.map((x) => x + capo);
-        const vel = up ? (acc ? 0.5 : 0.32) : (acc ? 0.64 : 0.46);
-        Clock.strum(up ? upNotes(m) : m, Tk, { vel, gap: Math.min(0.016, (spb / sub) * 0.12), down: !up });
+        playStrokeCell(c, m, Tk, spb, sub, fam(ctx) === 'ukulele');
       }
       if (marks.length > 160) marks.splice(0, marks.length - 160);
       return T + spb;
@@ -2158,6 +2258,12 @@ window.IVPX = function (h) {
       u.ask.hidden = true;
       u.tally.textContent = `${run.got} of ${run.n} returns with it`;
       u.status.textContent = ok ? 'Good. Keep going.' : k === 'early' ? 'Ahead: you rushed in the silence. Most people do. Count the “ands” out loud next time.' : 'Behind: you slowed in the silence. Keep the strumming hand moving even when it isn’t touching.';
+      try {
+        if (window.IVSRS && window.IVSRS.recordHabitTurn) {
+          const ms = ok ? 0 : k === 'early' ? -28 : 28;
+          window.IVSRS.recordHabitTurn({ tempo: timeTempo(st.api.context.get()), timingMs: ok ? 0 : Math.round(ms * 0.5), turnaroundTimingMs: ms });
+        }
+      } catch {}
       feel(ok ? 'snap' : 'tick', 0.5);
       if (run.n >= 4) { const got = run.got, of = run.n; stopAll(); timeSelfDone(got, of); }
       return;
@@ -2249,7 +2355,7 @@ window.IVPX = function (h) {
 /* ---- prepare: the change chart */
 .px-prep, .px-pulse { margin: 12px 0 0; }
 .px-prep-grid { display: grid; gap: 18px; align-items: start; }
-@media (min-width: 720px) { .px-prep-grid { grid-template-columns: minmax(260px, 340px) 1fr; gap: 32px; } }
+@media (min-width: 900px) { .px-prep-grid { grid-template-columns: minmax(260px, 340px) 1fr; gap: 32px; } }
 .px-prep-fig { width: 100%; max-width: 340px; margin: 0 auto; }
 .px-prep .fw-chart.px-cc { width: 100%; box-sizing: border-box; margin: 0; padding: 12px 14px 10px; border-radius: var(--iv-radius); }
 .px-cc figcaption { justify-content: center; align-items: baseline; gap: 10px; min-height: 28px; }
@@ -2336,7 +2442,7 @@ window.IVPX = function (h) {
 .px-tag.is-now { color: var(--iv-ink); font-weight: 600; }
 .px-tag.is-past { opacity: .4; }
 .px-tag.is-next { color: var(--iv-ink-2); font-weight: 600; }
-.px-cell { position: relative; z-index: 1; grid-row: 1; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 9px;
+.px-cell { position: relative; z-index: var(--z-base); grid-row: 1; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 9px;
   background: transparent; transition: background-color 220ms ease-out, box-shadow 220ms ease-out; }
 .px-cell:nth-child(1) { grid-column: 1; } .px-cell:nth-child(2) { grid-column: 2; } .px-cell:nth-child(3) { grid-column: 3; } .px-cell:nth-child(4) { grid-column: 4; } .px-cell:nth-child(5) { grid-column: 5; }
 /* the bar is a sunken tray of keys, the app's segmented control; the next downbeat waits outside it */
@@ -2476,7 +2582,7 @@ window.IVPX = function (h) {
 .px-gc-k { display: flex; gap: 6px; justify-self: end; }
 .px-gc-v { justify-self: end; font-size: 13px; color: var(--iv-ink-3); }
 .px-gc .iv-row { margin: 12px 0 0; flex-wrap: wrap; }
-@media (max-width: 430px) {
+@media (max-width: 640px) {
   .px-gc-top { grid-template-columns: 1fr; }
   .px-gc-top > :first-child { justify-self: center; max-width: 150px; }
   .px-gc-row { grid-template-columns: auto 1fr auto; }
@@ -2520,7 +2626,7 @@ window.IVPX = function (h) {
 .px-prompt .iv-row { flex-wrap: wrap; gap: 4px 12px; align-items: center; }
 @media (prefers-reduced-motion: reduce) { .px-map.is-anim .px-f, .px-now.is-new .px-box, .px-prompt.is-new { transition: none; animation: none; } }
 
-.px-on > * { max-width: 940px; }
+.px-on > * { max-width: 1040px; }
 .px-on > .px-card, .px-on > .px-setbar, .px-on > .px-picker, .px-on > .px-tabs, .px-on > .px-levels { margin-left: 0; }
 
 .px-on > .px-pulse { max-width: 620px; }
@@ -2596,7 +2702,7 @@ a.px-grip-name { text-decoration: underline; text-decoration-color: var(--iv-rul
    The arrow keeps its ink. Nothing is painted amber. */
 .px-lane-beat { position: relative; }
 .px-lane-beat::before { content: ''; position: absolute; left: 0; right: 0; top: 17px; height: 1px; background: color-mix(in srgb, var(--iv-ink) 18%, transparent); pointer-events: none; }
-.px-lane-a, .px-lane-c { position: relative; z-index: 1; }
+.px-lane-a, .px-lane-c { position: relative; z-index: var(--z-base); }
 .px-lane-a { font-size: 19px; line-height: 1; font-weight: 500; }
 .px-lane-c { font-family: var(--fw-mono); font-size: 10.5px; line-height: 1; color: var(--iv-ink-3); }
 .px-lane.g-16 .px-lane-a { font-size: 15px; }
@@ -2605,10 +2711,13 @@ a.px-grip-name { text-decoration: underline; text-decoration-color: var(--iv-rul
 .px-lane.g-12 .px-lane-c { font-size: 9px; }
 .px-lane-cell.is-beat .px-lane-c { color: var(--iv-ink-2); font-weight: 600; }
 .px-lane-cell.is-miss .px-lane-a { color: transparent; }
-.px-lane-cell.is-miss::before { content: ''; position: absolute; left: 50%; top: 17px; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: color-mix(in srgb, var(--iv-ink) 34%, transparent); z-index: 1; }
+.px-lane-cell.is-miss::before { content: ''; position: absolute; left: 50%; top: 17px; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: color-mix(in srgb, var(--iv-ink) 34%, transparent); z-index: var(--z-base); }
 .px-lane-cell.is-miss.is-beat::before { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; background: color-mix(in srgb, var(--iv-ink) 52%, transparent); }
 .px-lane-cell.is-acc .px-lane-a { font-weight: 800; }
-.px-lane-cell.is-acc::before { content: ''; position: absolute; top: 2px; left: 50%; z-index: 1; width: 10px; height: 2px; margin-left: -5px; border-radius: 1px; background: var(--iv-ink); }
+.px-lane-cell.is-acc::before { content: ''; position: absolute; top: 2px; left: 50%; z-index: var(--z-base); width: 10px; height: 2px; margin-left: -5px; border-radius: 1px; background: var(--iv-ink); }
+.px-lane-cell.is-chunk .px-lane-a { color: var(--iv-accent, #a83c2a); font-weight: 800; }
+.px-lane-cell.is-thumb .px-lane-a, .px-lane-cell.is-pick .px-lane-a { font-family: var(--fw-mono); font-size: 13.5px; font-weight: 700; }
+.px-lane-cell.is-fan .px-lane-a { font-weight: 700; letter-spacing: -.04em; }
 .px-lane-cell.is-now { background: color-mix(in srgb, var(--iv-ink) 7%, transparent); }
 .px-lane-cell.is-now .px-lane-c { color: var(--iv-ink); font-weight: 700; }
 .px-lane-cell::after { content: ''; position: absolute; z-index: 0; left: 50%; top: 17px; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; pointer-events: none; opacity: 0;
@@ -2665,7 +2774,7 @@ a.px-grip-name { text-decoration: underline; text-decoration-color: var(--iv-rul
 .px-hr-cell.is-on small { opacity: 1; font-weight: 650; }
 .px-hr > .px-hr-lanes { margin: 12px 0; }
 `;
-  function ensureCss() { if (!document.getElementById('px-style')) { const s = document.createElement('style'); s.id = 'px-style'; s.textContent = CSS; document.head.appendChild(s); } }
+  function ensureCss() { if (!document.getElementById('px-style')) { const s = document.createElement('style'); s.id = 'px-style'; s.textContent = '@layer views{' + CSS + '}'; document.head.appendChild(s); } }
   ensureCss();
   // practice-home v2: the menu (titles, what each is, icons) is the shell's (PX_MENU in 16-module.js); this file
   // answers with each session's status line (pxLine) and draws the sessions themselves.
@@ -2680,6 +2789,14 @@ a.px-grip-name { text-decoration: underline; text-decoration-color: var(--iv-rul
     if (pm && window.IVPartner && window.IVPartner.Screen) { try { const ps = window.IVPartner.Screen.settings(); return `${ps.tune ? ps.tune.name : 'Twelve-bar blues'} · ${window.IVPartner.Brain.PERSONAS[ps.persona].name.toLowerCase()} partner`; } catch {} }
     return 'Twelve-bar blues · a blues partner · nothing graded';
   }
+  function computeLoopSet() {
+    if (!st.api) return null;
+    const ctx = st.api.context.get(), f = fam(ctx), kc = keyChords(ctx).filter((c) => gripOf(c.name, f)), by = Object.fromEntries(kc.map((c) => [c.i, c.name]));
+    const isMin = /minor|dorian|phrygian|aeolian|blues/i.test(ctx.scale || '');
+    const order = isMin && [0, 5, 2, 6].every((i) => by[i]) ? [0, 5, 2, 6] : [0, 4, 5, 3].every((i) => by[i]) ? [0, 4, 5, 3] : null;
+    const four = order ? order.map((i) => by[i]) : kc.slice(0, 4).map((c) => c.name);
+    return four.length >= 3 ? four : null;
+  }
   return {
     pxLine: (id, ctx) => lastLine(id, ctx || st.api.context.get()),
     pxRoute(view, id, q) {
@@ -2690,12 +2807,8 @@ a.px-grip-name { text-decoration: underline; text-decoration-color: var(--iv-rul
       if (id === 'play.changes' && st.api) {
         if (q.mode && ['grip', 'prep', 'pulse', 'omc'].includes(q.mode)) CH.mode = q.mode;
         CH.hide = !!+q.hide;
-        CH.loopSet = null;
-        if (+q.loop) {
-          const ctx = st.api.context.get(), f = fam(ctx), kc = keyChords(ctx).filter((c) => gripOf(c.name, f)), by = Object.fromEntries(kc.map((c) => [c.i, c.name]));
-          const four = [0, 4, 5, 3].every((i) => by[i]) ? [0, 4, 5, 3].map((i) => by[i]) : kc.slice(0, 4).map((c) => c.name);
-          CH.loopSet = four.length >= 3 ? four : null;
-        }
+        CH.loopOn = !!+q.loop;
+        CH.loopSet = CH.loopOn ? computeLoopSet() : null;
         if (CH.mode === 'grip') CH.grip = CH.grip || { ci: 0, marks: {} };
       }
       if (id === 'play.echo' && q.level != null && LEVELS[+q.level]) { EC.level = +q.level; EC.adapt = false; }
@@ -2713,9 +2826,10 @@ a.px-grip-name { text-decoration: underline; text-decoration-color: var(--iv-rul
           }
         }
       } catch (e) {}
-      const changed = st.id !== id || st.view !== view || picked;
+      const qChanged = JSON.stringify(st.q || {}) !== JSON.stringify(q || {});
+      const changed = st.id !== id || st.view !== view || picked || qChanged;
       if (changed) stopAll();
-      st.view = view; st.id = id;
+      st.view = view; st.id = id; st.q = q;
       view.classList.add('px-on');
       if (changed) { const m = document.getElementById('iv-main'); m && (m.scrollTop = 0); }
       rerender = id === 'play.changes' ? renderChanges : id === 'play.echo' ? renderEcho : id === 'play.time' ? renderTime : id === 'play.strum' ? renderStrum : id === 'play.hear' ? renderHear : renderAnswer;
@@ -2748,7 +2862,7 @@ a.px-grip-name { text-decoration: underline; text-decoration-color: var(--iv-rul
     },
     pxStop() { if (CH.lesson) return; stopAll(); try { CH.grip && CH.grip.off && CH.grip.off(); } catch {} st.id = null; st.view && st.view.classList.remove('px-on', 'px-hide-next'); },
     pxOnset: (t, db) => micOnset(t, db),
-    pxContext() { if (st.id && !st.run) rerender(); },
+    pxContext() { if (CH.loopOn) CH.loopSet = computeLoopSet(); if (st.id) { if (st.run) stopAll(); rerender(); } },
     pxTest: { SM_LEVELS, HR_LEVELS, HR_CELLS, hrMake, hrKey, hrRound, smChords, SM, HR, timeSelfAnswer,
       timePlan, timeGrade, timeWords, TM_LEVELS, chord, changes, sayChange, GRIPS, OPEN, QUAL, judge, makePattern, LEVELS, keyChords, Clock, STRUM_PRESETS, strumNow, regrid, upNotes, bookGrips, gripOf, mem: () => mem },
   };

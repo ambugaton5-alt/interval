@@ -23,7 +23,7 @@ A block's "mode" in blocks.json:
     "engine-string"   the file is JS source; the body is  window.__ENGINE_SRC = <JSON string>;
 Edit the block file, run build, commit both. Never hand-edit index.html again.
 """
-import base64, hashlib, json, os, re, subprocess, sys
+import base64, hashlib, json, math, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, "dev", "src", "page")
@@ -114,18 +114,25 @@ def vunits(text):
     return _VU.sub(lambda m: f"calc({m.group(1)}*var(--iv-v{m.group(3)},1{m.group(2)}v{m.group(3)}))", text)
 
 
-BAND_BLOCK, BAND_TEXT = "09-iv-band.js", "bandtext.json"
+BAND_BLOCK, BAND_TEXT, BAND_CAT = "09-iv-band.js", "bandtext.json", "band-catalogue.json"
 _STR = r"'((?:[^'\\]|\\.)*)'"
 
 
+def _read_catalogue_source():
+    p = os.path.join(ROOT, "dev", "src", "band", "progressions.json")
+    return json.load(open(p, encoding="utf-8")) if os.path.isfile(p) else None
+
+
 def band_text(src):
-    """band text v1: the band's prose leaves the page. Each progression's `why` (the seventh argument of a P(...) row)
-    and each groove's `note` (in a one-line G(...) row) are blanked in the page's copy of the band block and written to
-    bandtext.json, which the band fetches after the first tap (ensureBandText in the block) and puts back. The source
-    keeps every row whole: write a row as you always did. Returns (the block for the page, the JSON as text).
-    A P row this cannot read stops the build, so a new row never ships without its text."""
+    """band text v1 + L0b-L2 catalogue JSON: progression prose (`why`) comes from dev/src/band/progressions.json
+    and any inline P(...) rows; groove `note` comes from G(...) rows. Written to bandtext.json."""
     why, note = {}, {}
     un = lambda x: re.sub(r"\\(.)", lambda m: m.group(1), x)
+    cat = _read_catalogue_source()
+    if cat and isinstance(cat.get("progressions"), list):
+        for row in cat["progressions"]:
+            if row.get("id") and row.get("why"):
+                why[row["id"]] = row["why"]
 
     def text(x, where):
         if re.search(r"\\[^'\\]", x):
@@ -133,7 +140,8 @@ def band_text(src):
         return un(x)
 
     def p_row(m):
-        why[m.group(2)] = text(m.group(4), m.group(2))
+        if m.group(4):
+            why[m.group(2)] = text(m.group(4), m.group(2))
         return m.group(1) + "''"
 
     def g_row(m):
@@ -142,7 +150,7 @@ def band_text(src):
 
     out, n = re.subn(r"^(\s*P\('([^']+)', '[^']*', '[^']*', '[^']*', \[[^\]]*\], " + _STR + ", )" + _STR, p_row, src, flags=re.M)
     rows = len(re.findall(r"^\s*P\('", src, flags=re.M))
-    if n != rows or len(why) != n:
+    if n != rows:
         raise SystemExit(f"band text: read {n} of {rows} progression rows ({len(why)} ids): a P(...) row is not on one line in the usual order")
     out = re.sub(r"^(\s*G\('([^']+)',.*?note: )" + _STR, g_row, out, flags=re.M)
     data = {"why": why, "note": note}
@@ -151,6 +159,26 @@ def band_text(src):
         u = json.load(open(use, encoding="utf-8"))
         data["use"] = {"genres": u["genres"], "groups": u["groups"], "styles": u["styles"], "use": {k: v for k, v in u["use"].items() if k in why}, "clear": [k for k in u["clear"] if k in why]}
     return out, json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def build_bandcatalogue(write=True):
+    """L0b-L2: band-catalogue.json from dev/src/band/progressions.json (without why prose). Returns (bytes, unchanged)."""
+    cat = _read_catalogue_source()
+    if not cat:
+        return 0, True
+    slim = {
+        "version": cat.get("version", 1),
+        "genres": cat.get("genres", []),
+        "rarity": cat.get("rarity", {}),
+        "aliases": cat.get("aliases", {}),
+        "progressions": [{**p, "why": ""} for p in cat.get("progressions", [])],
+    }
+    js = json.dumps(slim, ensure_ascii=False, separators=(",", ":"))
+    dst = os.path.join(ROOT, BAND_CAT)
+    same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == js
+    if write and not same:
+        open(dst, "w", encoding="utf-8").write(js)
+    return len(js.encode()), same
 
 
 def build_bandtext(write=True):
@@ -197,10 +225,22 @@ def render():
             src = band_text(src)[0]
         if b["name"] == LIT_BLOCK:
             src = glsl_lean(src)
+        if b["name"] == "08-iv-band-engine.js" and mode == "minify-engine":
+            src = src.replace(
+                "window.__makeBandProcessor = function (sampleRate) {",
+                "window.__makeBandProcessor = function () {",
+            ).replace(
+                "const SR = typeof sampleRate !== 'undefined' ? sampleRate : 48000;",
+                "const SR = typeof arguments !== 'undefined' && arguments.length && arguments[0] != null ? arguments[0] : (typeof sampleRate !== 'undefined' ? sampleRate : 48000);",
+            )
         if mode == "minify-js":
             src = esbuild(src, "js", ["--minify-whitespace", "--charset=utf8"])
+        elif mode == "minify-closure":
+            src = esbuild(src, "js", ["--minify", "--charset=utf8"])
+        elif mode == "minify-engine":
+            src = esbuild(src, "js", ["--minify-whitespace", "--minify-identifiers", "--charset=utf8"])
         elif mode == "minify-css":
-            src = esbuild(src, "css", ["--minify-whitespace", "--charset=utf8"])
+            src = esbuild(src, "css", ["--minify-whitespace", "--charset=utf8"]).replace(";}", "}")
         elif mode == "engine-string":
             src = "window.__ENGINE_SRC = " + json.dumps(src, ensure_ascii=False) + (";" if b.get("semi") else "") + b.get("tail", "")
         if mode != "engine-string" and not b["name"].endswith(".json"):
@@ -243,7 +283,7 @@ def fonts_out(write):
     return ok
 
 
-def build_tuner():
+def build_tuner(write=True):
     """tuner.js = dev/src/tuner/core.js with sheet.js at /* @@SHEET@@ */ and tuner.css inside the sheet's style tag."""
     d = os.path.join(ROOT, "dev", "src", "tuner")
     core = open(os.path.join(d, "core.js"), encoding="utf-8").read()
@@ -254,8 +294,11 @@ def build_tuner():
     sheet = sheet.replace("/*@@CSS@@*/", css)
     js = core.replace("  /* @@SHEET@@ */\n", sheet)
     assert "@@SHEET@@" not in js and "@@CSS@@" not in js
-    open(os.path.join(ROOT, "tuner.js"), "w", encoding="utf-8").write(js)
-    return len(js.encode())
+    dst = os.path.join(ROOT, "tuner.js")
+    same = os.path.exists(dst) and open(dst, encoding="utf-8").read() == js
+    if write:
+        open(dst, "w", encoding="utf-8").write(js)
+    return len(js.encode()), same
 
 
 def build_synth(write=True):
@@ -330,14 +373,251 @@ def build_stand(write=True):
     return len(js.encode()), same
 
 
+def _page_light_spec():
+    return json.load(open(os.path.join(ROOT, "dev", "src", "folio", "page-light.json"), encoding="utf-8"))
+
+
+def _page_light_css(spec):
+    pct = lambda v: f"{round(v * 100)}%"
+    day_stops = ", ".join(f"{s['hex']} {pct(s['at'])}" for s in spec["day"]["stops"])
+    night_stops = ", ".join(f"{s['hex']} {pct(s['at'])}" for s in spec["night"]["stops"])
+    return {
+        "day": f"linear-gradient({spec['day']['angleDeg']}deg, {day_stops})",
+        "night": f"radial-gradient({pct(spec['night']['radii'][0])} {pct(spec['night']['radii'][1])} at {pct(spec['night']['center'][0])} {pct(spec['night']['center'][1])}, {night_stops})",
+    }
+
+
+def _hex_rgb(hx):
+    h = hx.lstrip("#")
+    if len(h) == 3:
+        h = h[0] * 2 + h[1] * 2 + h[2] * 2
+    return [int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)]
+
+
+def _page_light_glsl(spec, night_var):
+    rad = math.radians(spec["day"]["angleDeg"])
+    dx = f"{math.sin(rad):.5f}".rstrip("0").rstrip(".")
+    dy = f"{-math.cos(rad):.6f}".rstrip("0").rstrip(".")
+    d_end = ", ".join(f"{v / 255:.5f}".rstrip("0").rstrip(".") for v in _hex_rgb(spec["day"]["stops"][-1]["hex"]))
+    d_at = spec["day"]["stops"][1]["at"]
+    d_span = round(1 - d_at, 2)
+    ns = spec["night"]["stops"]
+    n_rgb = [", ".join(f"{v}." for v in _hex_rgb(s["hex"])) for s in ns]
+    cx, cy = spec["night"]["center"]
+    rx, ry = spec["night"]["radii"]
+    s1, s2, s3 = ns[1]["at"], ns[2]["at"], ns[3]["at"]
+    d12, d23, d34 = round(s2 - s1, 2), round(s3 - s2, 2), round(1 - s3, 2)
+    fmt = lambda x: re.sub(r"^0\.", ".", f"{x:g}")
+    return "\n".join([
+        "vec3 pageLight(vec2 q){",
+        f"  if ({night_var} > 0.5) {{ float t = length((q - u_vp.zw * vec2({cx}, {cy})) / u_vp.zw / vec2({rx}, {ry}));",
+        f"    vec3 a = vec3({n_rgb[0]}) / 255., b = vec3({n_rgb[1]}) / 255., c = vec3({n_rgb[2]}) / 255., d = vec3({n_rgb[3]}) / 255., e = vec3({n_rgb[4]}) / 255.;",
+        f"    return t < {fmt(s1)} ? mix(a, b, t / {fmt(s1)}) : t < {fmt(s2)} ? mix(b, c, (t - {fmt(s1)}) / {fmt(d12)}) : t < {fmt(s3)} ? mix(c, d, (t - {fmt(s2)}) / {fmt(d23)}) : mix(d, e, min((t - {fmt(s3)}) / {fmt(d34)}, 1.)); }}",
+        f"  vec2 d = vec2({dx}, {dy});",
+        f"  return mix(vec3(1.0), vec3({d_end}), clamp((dot(q - u_vp.zw * 0.5, d) / dot(u_vp.zw, d) + 0.5 - {d_at}) / {d_span}, 0.0, 1.0));",
+        "}",
+    ])
+
+
+def build_split_block(dir_name, block_name, write=True):
+    d = os.path.join(SRC, dir_name)
+    order_p = os.path.join(d, "ORDER.txt")
+    if not os.path.isfile(order_p):
+        return 0, True
+    names = [ln.strip() for ln in open(order_p, encoding="utf-8").read().splitlines() if ln.strip()]
+    body = "".join(open(os.path.join(d, n), encoding="utf-8").read() for n in names)
+    dst = os.path.join(SRC, "blocks", block_name)
+    same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == body
+    if write and not same:
+        open(dst, "w", encoding="utf-8").write(body)
+    return len(body.encode()), same
+
+
+def build_band_engine(write=True):
+    d = os.path.join(ROOT, "dev", "src", "audio")
+    eng_p, room_p = os.path.join(d, "band-engine.js"), os.path.join(d, "room-dsp.js")
+    if not os.path.isfile(eng_p) or not os.path.isfile(room_p):
+        return 0, True
+    eng = open(eng_p, encoding="utf-8").read()
+    room = open(room_p, encoding="utf-8").read().rstrip()
+    assert "/*@@ROOM_DSP@@*/" in eng
+    out = eng.replace("/*@@ROOM_DSP@@*/", room)
+    dst = os.path.join(SRC, "blocks", "08-iv-band-engine.js")
+    same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == out
+    if write and not same:
+        open(dst, "w", encoding="utf-8").write(out)
+    return len(out.encode()), same
+
+
+def build_folio_css(write=True):
+    src_p = os.path.join(ROOT, "dev", "src", "folio", "folio.css")
+    if not os.path.isfile(src_p):
+        return 0, True
+    pl = _page_light_css(_page_light_spec())
+    css = open(src_p, encoding="utf-8").read().replace("/*@@PAGE_LIGHT_DAY@@*/", pl["day"]).replace("/*@@PAGE_LIGHT_NIGHT@@*/", pl["night"])
+    dst = os.path.join(ROOT, "folio.css")
+    same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == css
+    if write and not same:
+        open(dst, "w", encoding="utf-8").write(css)
+    return len(css.encode()), same
+
+
 def build_folio_lit(write=True):
-    """folio-lit v1: folio-lit.js = dev/src/folio/folio-lit.js, whitespace-minified (names kept: the lit paper layer calls
-    window.IntervalFolioLit). blocks/66-iv-folio-hook.js fetches it with folio.css, only with the Folio switch on.
-    Returns (bytes, unchanged)."""
-    # lean shaders v2 (6 Dec 2026): since integrate-1 Folio is the only look and folio-lit.js is on every first load, its
-    # shaders ship without their notes too (glsl_lean, as the page's)
-    js = esbuild(glsl_lean(open(os.path.join(ROOT, "dev", "src", "folio", "folio-lit.js"), encoding="utf-8").read()), "js", ["--minify-whitespace", "--charset=utf8"]) + "\n"
+    """folio-lit v1: folio-lit.js = dev/src/folio/folio-lit.js + page-light.json, minified."""
+    spec = _page_light_spec()
+    raw = open(os.path.join(ROOT, "dev", "src", "folio", "folio-lit.js"), encoding="utf-8").read()
+    raw = raw.replace("/*@@PAGE_LIGHT_GLSL:u_night@@*/", _page_light_glsl(spec, "u_night")).replace("/*@@PAGE_LIGHT_GLSL:u_vnight@@*/", _page_light_glsl(spec, "u_vnight"))
+    js = esbuild(glsl_lean(raw), "js", ["--minify", "--charset=utf8"]) + "\n"
     dst = os.path.join(ROOT, "folio-lit.js")
+    same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == js
+    if write and not same:
+        open(dst, "w", encoding="utf-8").write(js)
+    return len(js.encode()), same
+
+
+def build_fb(write=True):
+    """fb v1 (Slice FB1): fb.js = dev/src/fretboard/fb-state.js + fb-svg-layers.js, lazy-loaded on Fretboard entry."""
+    d = os.path.join(ROOT, "dev", "src", "fretboard")
+    parts = [open(os.path.join(d, f), encoding="utf-8").read() for f in ("fb-state.js", "fb-svg-layers.js")]
+    js = esbuild("\n".join(parts), "js", ["--minify", "--charset=utf8"]) + "\n"
+    dst = os.path.join(ROOT, "fb.js")
+    same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == js
+    if write and not same:
+        open(dst, "w", encoding="utf-8").write(js)
+    return len(js.encode()), same
+
+
+def build_fb_ribbon(write=True):
+    """fb-ribbon v1 (Slice FB3): fb-ribbon.js = dev/src/fretboard/fb-ribbon.js, lazy-loaded on Fretboard demand."""
+    p = os.path.join(ROOT, "dev", "src", "fretboard", "fb-ribbon.js")
+    if not os.path.isfile(p):
+        return 0, True
+    js = esbuild(open(p, encoding="utf-8").read(), "js", ["--minify", "--charset=utf8"]) + "\n"
+    dst = os.path.join(ROOT, "fb-ribbon.js")
+    same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == js
+    if write and not same:
+        open(dst, "w", encoding="utf-8").write(js)
+    return len(js.encode()), same
+
+
+def build_fb_calliper(write=True):
+    """fb-calliper v1 (Slice FB4): fb-calliper.js = dev/src/fretboard/fb-calliper.js, lazy-loaded on Fretboard gesture/toggle."""
+    p = os.path.join(ROOT, "dev", "src", "fretboard", "fb-calliper.js")
+    if not os.path.isfile(p):
+        return 0, True
+    js = esbuild(open(p, encoding="utf-8").read(), "js", ["--minify", "--charset=utf8"]) + "\n"
+    dst = os.path.join(ROOT, "fb-calliper.js")
+    same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == js
+    if write and not same:
+        open(dst, "w", encoding="utf-8").write(js)
+    return len(js.encode()), same
+
+
+def build_fb_export(write=True):
+    """fb-export v1 (Slice FB4): fb-export.js = dev/src/fretboard/fb-export.js, lazy-loaded on Share & Print demand."""
+    p = os.path.join(ROOT, "dev", "src", "fretboard", "fb-export.js")
+    if not os.path.isfile(p):
+        return 0, True
+    js = esbuild(open(p, encoding="utf-8").read(), "js", ["--minify", "--charset=utf8"]) + "\n"
+    dst = os.path.join(ROOT, "fb-export.js")
+    same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == js
+    if write and not same:
+        open(dst, "w", encoding="utf-8").write(js)
+    return len(js.encode()), same
+
+
+def build_rig_ui(write=True):
+    """Brain v2.8 Layer-3 Rig & Tweak Rack UI (lazy-loaded on Jam > Build > Band)."""
+    src = open(os.path.join(ROOT, "dev", "src", "band", "rig-ui.js"), encoding="utf-8").read()
+    js = esbuild(src, "js", ["--minify-whitespace", "--charset=utf8"]) + "\n"
+    dst = os.path.join(ROOT, "rig-ui.js")
+    same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == js
+    if write and not same:
+        open(dst, "w", encoding="utf-8").write(js)
+    return len(js.encode()), same
+
+
+def build_tracks_v2(write=True):
+    """L2 Schema v2 Pilot Six & rebuilt backing tracks (lazy-loaded tracks-v2.json)."""
+    p = os.path.join(ROOT, "dev", "src", "band", "tracks-v2.json")
+    if not os.path.isfile(p):
+        return 0, True
+    data = json.load(open(p, encoding="utf-8"))
+    js = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    dst = os.path.join(ROOT, "tracks-v2.json")
+    same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == js
+    if write and not same:
+        open(dst, "w", encoding="utf-8").write(js)
+    return len(js.encode()), same
+
+
+def build_track_browser(write=True):
+    """L3 Unified Job-First Jam Track Browser (lazy-loaded track-browser.js with inlined CSS)."""
+    d = os.path.join(ROOT, "dev", "src", "band")
+    jp = os.path.join(d, "track-browser.js")
+    if not os.path.isfile(jp):
+        return 0, True
+    css = esbuild(open(os.path.join(d, "track-browser.css"), encoding="utf-8").read(), "css", ["--minify-whitespace", "--charset=utf8"])
+    assert "`" not in css and "${" not in css, "track-browser.css must not contain a backtick or ${"
+    src = open(jp, encoding="utf-8").read()
+    assert "/*@@CSS@@*/" in src
+    js = esbuild(src.replace("/*@@CSS@@*/", css), "js", ["--minify", "--charset=utf8"]) + "\n"
+    dst = os.path.join(ROOT, "track-browser.js")
+    same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == js
+    if write and not same:
+        open(dst, "w", encoding="utf-8").write(js)
+    return len(js.encode()), same
+
+
+def build_sw(write=True):
+    """F-004: Selective-cache offline PWA service worker (precaches shell only; never inst/ or kits/)."""
+    tpl_p = os.path.join(ROOT, "dev", "src", "pwa", "sw.js")
+    if not os.path.isfile(tpl_p):
+        return 0, True
+    root_skip = {"sw.js", "package.json", "package-lock.json"}
+    root_ext = {".html", ".js", ".css", ".json", ".webmanifest", ".svg"}
+    # E02: deduplicate root navigation (./index.html serves both / and /index.html offline)
+    urls = []
+    for name in sorted(os.listdir(ROOT)):
+        if name.startswith(".") or name in root_skip:
+            continue
+        full = os.path.join(ROOT, name)
+        if not os.path.isfile(full):
+            continue
+        if os.path.splitext(name)[1].lower() not in root_ext:
+            continue
+        urls.append("./" + name)
+    for d in ("paper", "rooms", "rig", "fonts"):
+        base = os.path.join(ROOT, d)
+        if not os.path.isdir(base):
+            continue
+        for dp, dns, fns in os.walk(base):
+            dns.sort()
+            for fn in sorted(fns):
+                rel = os.path.relpath(os.path.join(dp, fn), ROOT).replace("\\", "/")
+                urls.append("./" + rel)
+    urls.sort()
+    h = hashlib.sha256()
+    manifest = json.dumps(urls, separators=(",", ":"), ensure_ascii=False)
+    h.update(manifest.encode("utf-8"))
+    for url in urls:
+        with open(os.path.join(ROOT, url), "rb") as asset:
+            h.update(hashlib.sha256(asset.read()).digest())
+    ver = h.hexdigest()[:10]
+    src = open(tpl_p, encoding="utf-8").read().replace("/*@@SHELL_VERSION@@*/", ver).replace("/*@@SHELL_URLS@@*/", manifest)
+    js = esbuild(src, "js", ["--minify-whitespace", "--charset=utf8"]) + "\n"
+    dst = os.path.join(ROOT, "sw.js")
+    same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == js
+    if write and not same:
+        open(dst, "w", encoding="utf-8").write(js)
+    return len(js.encode()), same
+
+
+def build_circle(write=True):
+    """circle v1 (Slice CF1): circle.js = dev/src/fretboard/circle.js, lazy-loaded on Harmony > Circle entry."""
+    src = open(os.path.join(ROOT, "dev", "src", "fretboard", "circle.js"), encoding="utf-8").read()
+    js = esbuild(src, "js", ["--minify-whitespace", "--charset=utf8"]) + "\n"
+    dst = os.path.join(ROOT, "circle.js")
     same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == js
     if write and not same:
         open(dst, "w", encoding="utf-8").write(js)
@@ -349,22 +629,36 @@ if __name__ == "__main__":
     if cmd == "split":
         split()
     elif cmd == "build":
-        print(f"build: tuner.js {build_tuner():,} bytes")
+        print(f"build: 16-module.js {build_split_block('module', '16-module.js')[0]:,} bytes")
+        print(f"build: 09-iv-band.js {build_split_block('band', '09-iv-band.js')[0]:,} bytes")
+        print(f"build: 08-iv-band-engine.js {build_band_engine()[0]:,} bytes")
+        print(f"build: tuner.js {build_tuner()[0]:,} bytes")
         print(f"build: synth.js {build_synth()[0]:,} bytes")
         print(f"build: lib2.js {build_library()[0]:,} bytes")
         print(f"build: stand.js {build_stand()[0]:,} bytes")
+        print(f"build: fb.js {build_fb()[0]:,} bytes")
+        print(f"build: fb-ribbon.js {build_fb_ribbon()[0]:,} bytes")
+        print(f"build: fb-calliper.js {build_fb_calliper()[0]:,} bytes")
+        print(f"build: fb-export.js {build_fb_export()[0]:,} bytes")
+        print(f"build: circle.js {build_circle()[0]:,} bytes")
+        print(f"build: tracks-v2.json {build_tracks_v2()[0]:,} bytes")
+        print(f"build: track-browser.js {build_track_browser()[0]:,} bytes")
+        print(f"build: rig-ui.js {build_rig_ui()[0]:,} bytes")
+        print(f"build: folio.css {build_folio_css()[0]:,} bytes")
         print(f"build: folio-lit.js {build_folio_lit()[0]:,} bytes")
         tj, tt, _ = build_terms()
+        bc = build_bandcatalogue()[0]
         bt = build_bandtext()[0]
         print(f"build: terms.js {tj:,} bytes, terms.json {tt:,} bytes")
-        print(f"build: bandtext.json {bt:,} bytes")
+        print(f"build: band-catalogue.json {bc:,} bytes, bandtext.json {bt:,} bytes")
         html = render()
         open(PAGE, "w", encoding="utf-8").write(html)
         fonts_out(True)
         print(f"build: index.html {len(html.encode()):,} bytes; fonts/ {', '.join(sorted(FONT_FILES)) or 'none'}")
+        print(f"build: sw.js {build_sw()[0]:,} bytes")
     elif cmd == "check":
-        same = render() == open(PAGE, encoding="utf-8").read() and fonts_out(False) and build_synth(False)[1] and build_terms(False)[2] and build_folio_lit(False)[1] and build_library(False)[1] and build_stand(False)[1] and build_bandtext(False)[1]
-        print("check:", "index.html, fonts/, synth.js, terms, lib2.js, stand.js and bandtext.json match their sources" if same else "index.html, fonts/, synth.js, terms, lib2.js, stand.js or bandtext.json DIFFER from their sources (run build)")
+        same = build_split_block("module", "16-module.js", False)[1] and build_split_block("band", "09-iv-band.js", False)[1] and build_band_engine(False)[1] and render() == open(PAGE, encoding="utf-8").read() and fonts_out(False) and build_sw(False)[1] and build_tuner(False)[1] and build_synth(False)[1] and build_terms(False)[2] and build_folio_css(False)[1] and build_folio_lit(False)[1] and build_library(False)[1] and build_stand(False)[1] and build_fb(False)[1] and build_fb_ribbon(False)[1] and build_fb_calliper(False)[1] and build_fb_export(False)[1] and build_circle(False)[1] and build_tracks_v2(False)[1] and build_track_browser(False)[1] and build_rig_ui(False)[1] and build_bandcatalogue(False)[1] and build_bandtext(False)[1]
+        print("check:", "index.html, fonts/, tuner.js, synth.js, terms, lib2.js, stand.js and bandtext.json match their sources" if same else "index.html, fonts/, tuner.js, synth.js, terms, lib2.js, stand.js or bandtext.json DIFFER from their sources (run build)")
         sys.exit(0 if same else 1)
     else:
         raise SystemExit(__doc__)

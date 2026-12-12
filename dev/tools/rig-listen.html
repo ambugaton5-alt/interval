@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Guitar listening</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4efe5;color:#243632;font:17px/1.45 system-ui,sans-serif}
+main{max-width:650px;margin:6vh auto;padding:0 22px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid;padding-bottom:14px;letter-spacing:.1em;font-size:13px}
+h1{font:normal clamp(32px,7vw,54px) Georgia,serif;margin:30px 0 8px}p{margin:8px 0 20px}form{display:flex;flex-wrap:wrap;gap:10px}label{flex:1;min-width:125px;font-size:.85rem}
+select,button,textarea{background:#fffaf2;color:inherit;border:1px solid #a5aaa0;border-radius:7px;padding:12px;font:inherit}
+select,textarea{width:100%;margin-top:5px}fieldset{margin:22px 0;border:0;padding:0;display:flex;gap:8px}
+button{cursor:pointer;font-weight:600;flex:1}button[aria-pressed=true]{background:#17584d;color:white;border-color:#17584d}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #bb5231;outline-offset:3px}
+audio{width:100%;display:block;margin:0 0 22px}small{display:block;margin:8px 0 18px}#download{font-size:15px}textarea{resize:vertical;min-height:95px}
+</style>
+<main>
+<header><b>INTERVAL</b><span>GUITAR STUDY</span></header>
+<h1>C &nbsp; F &nbsp; Fm &nbsp; C</h1>
+<p>Listen for A moving down to A♭. Switch between takes at the same point, then compare the last chord as it fades.</p>
+<form>
+<label>Comparison<select id="pair"><option value="neon">Neon</option><option value="parked">Parked</option></select></label>
+<label>Signal path<select id="path"><option value="studio">Studio</option><option value="standard">Standard</option><option value="modelled">Modelled</option></select></label>
+<label>Guitar<select id="voice"><option value="heavy">Heavy</option><option value="crunch">Crunch</option><option value="clean">Clean</option><option value="saved">Saved preset</option></select></label>
+</form>
+<fieldset aria-label="Take"><button id="a">Play A</button><button id="b">Play B</button></fieldset>
+<audio controls loop preload="metadata" src="neon-studio-heavy-A.wav"></audio>
+<p id="notice" role="status">If the controls stay grey, open listen.html in Chrome or Edge from the folder with the WAV files.</p>
+<div id="recovery" hidden>
+  <label>Select the WAV files from this listening folder to play them locally.
+    <input type="file" multiple accept=".wav" id="clips">
+  </label>
+</div>
+<label>What do you hear?<textarea placeholder="A, B or no preference. Note the time and what changed."></textarea></label>
+<small>Each pair has its own random order. Notes stay in this tab until you close or reload it. Save them before opening the answer key.</small>
+<button id="download">Save notes</button> &nbsp; <a href="key.json">Answer key</a>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const player = document.querySelector('audio'), note = document.querySelector('textarea');
+const notes = new Map();
+const pair = byId('pair'), path = byId('path'), voice = byId('voice');
+const notice = byId('notice'), recovery = byId('recovery');
+const local = new Map();
+let current, side, attempt = 0;
+function problem(message) {
+  notice.textContent = message;
+  notice.hidden = false;
+  recovery.hidden = false;
+}
+function clearProblem() {
+  notice.hidden = true;
+  recovery.hidden = true;
+}
+function missing() {
+  problem('Couldn’t load ' + current + '-' + side + '.wav. Open listen.html in Chrome or Edge from the folder with the WAV files, or select the files below.');
+}
+player.addEventListener('error',missing);
+player.addEventListener('canplay',clearProblem);
+function play(take, reset=false) {
+  const id = ++attempt;
+  if (take !== side || reset || player.error) {
+    const at = reset || player.ended ? 0 : player.currentTime;
+    player.pause();
+    side = take;
+    const name = current + '-' + side + '.wav';
+    const source = local.get(name) || name;
+    if(player.getAttribute('src') !== source || player.error) player.src = source;
+    if (at > 0) player.currentTime = at;
+    for(const id of ['a','b']) byId(id).setAttribute('aria-pressed', String(id.toUpperCase() === side));
+  }
+  if(!reset) player.play().catch(e=>{
+    if(id !== attempt || e.name==='AbortError') return;
+    if(player.error) missing();
+    else problem('Playback was blocked. Open this page in Chrome or Edge and press Play again.');
+  });
+}
+byId('clips').onchange = event => {
+  for (const file of event.target.files) {
+    if (!file.name.endsWith('.wav')) continue;
+    if (local.has(file.name)) URL.revokeObjectURL(local.get(file.name));
+    local.set(file.name,URL.createObjectURL(file));
+  }
+  play(side,true);
+};
+function choose() {
+  voice.lastElementChild.disabled = path.value !== 'studio';
+  if (voice.value==='saved' && path.value!=='studio') voice.value='crunch';
+  current = [pair.value,path.value,voice.value].join('-');
+  note.value = notes.get(current) || '';
+  play('A',true);
+}
+for(const select of [pair,path,voice]) select.onchange=choose;
+byId('a').onclick=()=>play('A');
+byId('b').onclick=()=>play('B');
+note.oninput=()=>notes.set(current,note.value);
+byId('download').onclick=()=>{
+  const file=document.createElement('a');
+  file.href=URL.createObjectURL(new Blob([Array.from(notes,([id,text])=>id+'\n'+text).join('\n\n')],{type:'text/plain'}));
+  file.download='Interval-guitar-notes.txt';
+  file.click();
+  setTimeout(()=>URL.revokeObjectURL(file.href),10000);
+};
+clearProblem();
+choose();
+</script>
+</html>

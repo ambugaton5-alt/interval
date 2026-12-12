@@ -1,3 +1,4 @@
+@layer theme.chrome {
 /* Interval · Jam v2 (30 Nov 2026). Chris: "implement these changes as seamlessly as possible", after a critique of
    Jam on a phone: the neck (the centrepiece) got a third of the screen and lost two strings under the tabs.
    - the bar carries the track: its name sits where the place's title was; the key chip beside it (since jam head 1,
@@ -7,11 +8,11 @@
    - a chord card carries its function in words, its grip (Shapes) and, while it plays, the beat counter (jam head 2,
      6 Dec 2026: two lines, the function also as a band of colour on its leading edge; the mode is named under the neck)
    - the transport is docked at the foot of the screen, over the tabs
-   One selector per part carries the weight (five :not(#j), above the cut-paper and type layers' four); the rules nest
+   One selector per part carries the weight (five , above the cut-paper and type layers' four); the rules nest
    inside it, so the weight is written once. */
 
 /* ---------------------------------------------------------------- the bar: the track's name in the title's place */
-.iv[data-place=jam] .iv-bar:not(#j1):not(#j2):not(#j3):not(#j4):not(#j5) {
+.iv[data-place=jam] .iv-bar {
   flex-wrap: nowrap; column-gap: 8px;
   & .iv-title { display: none; }
   & .iv-localnav { order: 1; flex: 1 1 0; flex-basis: 0; min-width: 0; display: flex; align-items: center; overflow: hidden; }
@@ -29,37 +30,44 @@
 
 /* a receipt on Jam stands above the docked transport, as it stands above the shell's dock elsewhere */
 .iv[data-place=jam] { --ivj-dock-h: 74px; }
-.iv[data-place=jam] .iv-receipt:not(#j1):not(#j2):not(#j3):not(#j4):not(#j5) {
+.iv[data-place=jam] .iv-receipt {
   bottom: calc(var(--iv-nav) + var(--ivj-dock-h) + 8px + env(safe-area-inset-bottom));
-  @media (min-width: 768px) { bottom: calc(var(--ivj-dock-h) + 16px); }
+  @media (min-width: 900px) { bottom: calc(var(--ivj-dock-h) + 16px); }
   @media (orientation: landscape) and (max-height: 520px) { --ivj-dock-h: 60px; bottom: calc(var(--ivj-dock-h) + 10px); }
 }
 
 /* ---------------------------------------------------------------- the page */
-.iv .iv-jam.ivj2:not(#j1):not(#j2):not(#j3):not(#j4):not(#j5) {
+.iv .iv-jam.ivj2 {
   padding-top: 8px; padding-bottom: 0;
 
-  /* one row above the chords: sections, then the chords chip, Undo, Shapes (the same order at every size) */
-  & .ivj-head3 { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; margin: 0 0 8px; padding: 0; position: static; }
+  /* one row above the chords (S3): sections, Reharm Dial, Circle popover, Undo, Shapes, Pin */
+  & .ivj-head3 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; padding: 0; position: static; }
   & .ivj-head3 > .ivj-secnav { order: 1; flex: 1 1 auto; min-width: 0; margin: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
   & .ivj-head3 > .ivj-gap { order: 2; flex: 1 1 0; min-width: 0; }
-  & .ivj-head3 > .ivj-progbtn { order: 3; flex: 0 1 auto; min-width: 0; max-width: 60%; min-height: 40px; padding: 0 9px 0 11px; gap: 5px; }
-  & .ivj-head3 > [data-k=jam-undo] { order: 4; position: static; flex: none; margin: 0; min-height: 40px; }
-  & .ivj-head3 > .ivj-shapesbtn { order: 5; flex: none; min-height: 40px; min-width: 40px; padding: 0 10px; gap: 6px; }
+  & .ivj-head3 > .ivj-spice { order: 3; flex: none; margin: 0; }
+  & .ivj-head3 > .ivj-circlebtn { order: 4; flex: none; min-height: 40px; padding: 0 10px; gap: 5px; }
+  & .ivj-head3 > [data-k=jam-undo] { order: 5; position: static; flex: none; margin: 0; min-height: 40px; }
+  & .ivj-head3 > .ivj-shapesbtn { order: 6; flex: none; min-height: 40px; min-width: 40px; padding: 0 10px; gap: 6px; }
+  & .ivj-head3 > .iv-st-pinbtn { order: 7; flex: none; min-height: 40px; }
   & .ivj-head3:has(.ivj-secnav) > .ivj-gap { display: none; }
-  & .ivj-head3:has(.ivj-secnav) > .ivj-progbtn { flex: 0 0 auto; max-width: 132px; }
   & .ivj-head3 .ivj-secnav::-webkit-scrollbar { display: none; }
   /* a row of sections wider than the screen fades at its edge instead of cutting a name in half */
   & .ivj-head3 .ivj-secnav.is-over { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
   & .ivj-head3 .ivj-secnav.is-over.is-end { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px); mask-image: linear-gradient(90deg, transparent, #000 28px); }
   & .ivj-head3 .ivj-secs { flex-wrap: nowrap; margin: 0; }
   & .ivj-head3 .ivj-secs button { min-height: 40px; padding: 0 10px; font-size: var(--iv-t-k); white-space: nowrap; flex: none; }
-  & .ivj-head3 .ivj-progbtn-t { font-size: var(--iv-t-k); font-weight: 500; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-variant-numeric: lining-nums; }
   & .ivj-head3 .ivj-shapes-t { position: static; width: auto; height: auto; overflow: visible; clip: auto; display: inline; font-size: var(--iv-t-k); }
-  /* with sections and the chords chip on one narrow row, Shapes keeps its icon and gives its word to the chips */
-  @media (max-width: 430px) {
-    & .ivj-head3:has(.ivj-secnav) .ivj-shapes-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  }
+  & .ivj-spice { align-items: center; }
+  & .ivj-spice-ic { display: inline-grid; width: 16px; height: 16px; margin: 0 4px 0 6px; color: var(--c-ink-2, var(--iv-ink-2)); --ico-accent: var(--c-ink, var(--iv-ink)); pointer-events: none; }
+  & .ivj-spice-ic svg { width: 16px; height: 16px; display: block; }
+  & .ivj-spice.is-active .ivj-spice-ic { color: var(--iv-b); --ico-accent: var(--iv-b); }
+  & .ivj-spice.is-active .is-on { color: var(--iv-paper); background: var(--iv-b); }
+
+  /* direct tap-to-edit chord popover: compact card under the rail keeping neck & chart visible */
+  & .ivj-chordpop { position: relative; margin: 2px 0 10px; }
+  & .ivj-chordpop .ivs-palette { padding: 10px 12px; gap: 8px; box-shadow: inset 0 0 0 1.5px var(--c-ink, var(--iv-ink)), var(--cp-laid, 0 8px 24px rgb(0 0 0 / .08)); }
+  & .ivj-chordpop-quals { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  & .ivj-chordpop-quals .iv-btn { min-height: 32px; padding: 0 9px; font-size: var(--iv-t-xs); }
 
   /* chord cards: function, mode, grip, beat */
   & .iv-jam-rail { margin-bottom: 4px; align-items: stretch; }
@@ -115,14 +123,12 @@
      needs to be seen: jam head 1), and the cards take the row's width in even columns, wide enough for chord,
      numeral and function in words */
   @media (min-width: 1100px) {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; column-gap: 12px;
-    /* the page is the window's height, so the transport stands at its foot, not under a short track mid-screen */
-    box-sizing: border-box; min-height: calc(100dvh - var(--iv-bar, 56px));
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: 12px;
+    box-sizing: border-box;
     & > * { grid-column: 1 / -1; min-width: 0; }
-    & > .ivj-dock { grid-row: -2 / -1; align-self: end; }
-    & > .ivj-trackbar { grid-column: 1; grid-row: 1; align-self: center; margin-bottom: 10px; }
-    & > .ivj-head3 { grid-column: 2; grid-row: 1; align-self: center; margin-bottom: 10px; }
-    &:has(> .ivj-head3 .ivj-secnav) { grid-template-columns: minmax(280px, 2fr) minmax(0, 3fr); }
+    & > .ivj-trackbar { grid-column: 1; grid-row: 1; align-self: center; margin-bottom: 8px; }
+    & > .ivj-head3 { grid-column: 2; grid-row: 1; align-self: center; margin-bottom: 8px; }
+    &:has(> .ivj-head3 .ivj-secnav) { grid-template-columns: minmax(260px, 1.5fr) minmax(0, 3fr); }
     & .iv-jam-rail { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
     & .iv-jam-rail:has(.iv-jam-bar.is-half) { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
   }
@@ -131,7 +137,7 @@
   & .ivj-grip .fw-chart { display: block; width: 100%; margin: 0; padding: 0; background: transparent; box-shadow: none; border: 0; border-image: none; transform: none; cursor: inherit; }
   & .ivj-grip .fw-chart-svg { max-width: 64px; margin: 0 auto; }
   & .ivj-grip :is(.ivl-under, .ivl-over) { border-radius: 8px; }
-  @media (min-width: 701px) {
+  @media (min-width: 900px) {
     & .ivj-grip { width: 112px; max-width: 100%; margin: 6px auto 0; }
     & .ivj-grip .fw-chart-svg { max-width: 92px; }
   }
@@ -140,33 +146,11 @@
   & .ivj-beat .ivb { gap: 3px; }
   & .ivj-next { font-family: var(--iv-sans); font-size: var(--iv-t-xs); font-weight: 600; letter-spacing: .06em; line-height: 1; color: var(--c-ink-2, var(--iv-ink-2)); }
 
-  /* the dock: the transport at the foot, over the tabs */
-  & .ivj-dock {
-    position: sticky; bottom: calc(-1 * var(--ivj-mainpad, 8px)); z-index: 6;
-    display: flex; flex-wrap: nowrap; align-items: center; gap: 8px;
-    box-sizing: border-box; width: calc(100% + 2 * var(--iv-pad, 16px)); max-width: none; flex: none;
-    margin: 6px calc(-1 * var(--iv-pad, 16px)) 0; padding: 8px var(--iv-pad, 16px) calc(8px + var(--ivj-mainpad, 8px));
-    background: var(--iv-paper); border-top: 1px solid var(--iv-rule);
-  }
-  & .ivj-dock > .ivj-gap { flex: 1 1 0; min-width: 0; }
-  & .ivj-dock .iv-jam-play { flex: 0 0 56px; width: 56px; min-width: 56px; min-height: 48px; padding: 0; justify-content: center; }
-  & .ivj-dock .iv-jam-play .iv-btn-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  & .ivj-dock .iv-stepper { flex: 0 1 auto; min-width: 0; gap: 2px; }
-  & .ivj-dock .iv-stepper .iv-btn { min-width: 36px; width: 36px; padding: 0; }
-  & .ivj-dock .ivj-bpm { min-width: 4.6ch; padding: 0 4px; }
-  /* Loop is on by default: an icon that cycles (its word stays for screen readers and wide screens) */
-  & .ivj-dock .ivj-loopbtn { min-width: 44px; padding: 0 10px; }
-  & .ivj-dock .ivj-buildbtn { flex: none; min-height: 44px; }
-  @media (max-width: 700px) {
-    & .ivj-dock .ivj-looplbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  }
-
-  /* phones on their side: play mode. The neck takes the height; the chords become a thin rail (name, numeral,
-     function, the beat), the grips and modes step back (the neck shows the notes), the transport is one slim row. */
+  /* phones on their side: play mode. The neck takes the height; the chords become a thin rail */
   @media (orientation: landscape) and (max-height: 520px) {
     padding-top: 6px;
     & .ivj-head3 { margin-bottom: 6px; }
-    & .ivj-head3 :is(.ivj-secs button, .ivj-progbtn, [data-k=jam-undo]) { min-height: 36px; }
+    & .ivj-head3 :is(.ivj-secs button, .ivj-circlebtn, [data-k=jam-undo]) { min-height: 36px; }
     & .ivj-head3 > .ivj-shapesbtn { display: none; }
     & .iv-jam-rail { margin-bottom: 6px; }
     & .iv-jam-bar button { min-height: 0; flex-direction: row; flex-wrap: nowrap; align-items: baseline; gap: 0 10px; padding: 6px 10px 5px; }
@@ -174,11 +158,118 @@
     & .ivj-numrow { margin: 0; flex-wrap: nowrap; }
     & .ivj-grip { display: none; }
     & .ivj-beat { margin: 0 0 0 auto; padding: 0; min-height: 0; align-self: center; }
-    & .ivj-dock { padding-top: 5px; padding-bottom: calc(5px + var(--ivj-mainpad, 8px)); }
-    & .ivj-dock :is(.iv-jam-play, .iv-btn, .ivj-loopbtn) { min-height: 40px; }
-    & .ivj-dock .ivj-looplbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   }
 }
+
+/* S3 · Unified persistent Transport Bar (merges .iv-dock + .ivj-dock; preserves 920px centered desktop console) */
+.iv .iv-dock.is-jam {
+  position: relative; z-index: var(--z-dock);
+  background: var(--iv-paper); border-top: 1px solid var(--iv-rule);
+  & .iv-dock-in { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; padding: 8px var(--iv-pad, 16px); min-height: 60px; }
+  & .ivj-gap { flex: 1 1 0; min-width: 0; }
+  & .iv-jam-play { flex: 0 0 56px; width: 56px; min-width: 56px; min-height: 46px; padding: 0; justify-content: center; }
+  & .iv-jam-play .iv-btn-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  & .iv-stepper { flex: 0 1 auto; min-width: 0; gap: 2px; }
+  & .iv-stepper .iv-btn { min-width: 36px; width: 36px; padding: 0; }
+  & .ivj-bpm { min-width: 4.6ch; padding: 0 4px; }
+  & .ivj-meter-pill { flex: none; font-family: var(--fw-num, var(--fw-mono, monospace)); font-size: var(--iv-t-xs); font-weight: 600; color: var(--c-ink-2, var(--iv-ink-2)); padding: 0 8px; min-height: 36px; border-radius: 999px; border: 1px solid var(--c-line, var(--iv-line)); background: var(--c-surface, var(--iv-surface)); cursor: pointer; white-space: nowrap; }
+  & .ivj-loopbtn { flex: none; min-width: 44px; min-height: 44px; padding: 0 10px; }
+  & .ivj-buildbtn { flex: none; min-height: 44px; }
+  @media (max-width: 899px) {
+    & .ivj-looplbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+  @media (max-width: 640px) {
+    & .iv-dock-in { flex-wrap: wrap; gap: 6px 5px; padding: 6px 10px; }
+    & .ivj-gap { display: none; }
+    & .iv-jam-play { flex: 0 0 46px; width: 46px; min-width: 46px; min-height: 44px; }
+    & .iv-stepper { flex: 0 0 auto; min-width: 0; gap: 2px; }
+    & .iv-stepper .iv-btn { min-width: 32px; width: 32px; min-height: 40px; }
+    & .ivj-bpm { min-width: 3.6ch; font-size: var(--iv-t-s); padding: 0 2px; }
+    & .ivj-bpm small { font-size: var(--iv-t-xs); }
+    & .ivj-meter-pill { padding: 0 7px; min-height: 36px; font-size: var(--iv-t-xs); }
+    & .ivj-loopbtn { min-width: 40px; width: 40px; padding: 0; justify-content: center; }
+    & .iv-dock-listen-btn { flex: 0 0 auto; width: auto; min-width: 44px; padding: 0 10px; white-space: nowrap; }
+    & .ivj-buildbtn { margin-left: auto; padding: 0 10px; font-size: var(--iv-t-s); }
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    & .iv-dock-in { padding-top: 5px; padding-bottom: 5px; min-height: 48px; }
+    & :is(.iv-jam-play, .iv-btn, .ivj-loopbtn, .ivj-buildbtn) { min-height: 40px; }
+    & .ivj-looplbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+  @media (min-width: 1100px) {
+    width: calc(100% - 32px); max-width: 920px; margin: 0 auto;
+    border: 1px solid var(--c-rule, var(--iv-rule)); border-bottom: 0; border-radius: 14px 14px 0 0;
+    background: var(--c-raised, var(--iv-surface)); box-shadow: var(--cp-laid);
+    & .iv-dock-in { padding: 9px 18px; gap: 12px; }
+    & .ivj-gap { flex: 1 1 32px; min-width: 24px; }
+  }
+}
+
+/* S3 · Unified Drums / Pocket Grid tab header ("Customize beat" toggle + Bass Kick-Lock strip) */
+.ivj-brand-h { display: inline-flex; align-items: center; gap: 7px; }
+.ivj-brand-ico { display: inline-grid; width: 18px; height: 18px; flex: none; color: var(--c-ink-2, var(--iv-ink-2)); --ico-accent: var(--iv-accent); }
+.ivj-brand-ico svg { width: 18px; height: 18px; display: block; }
+.ivj-drumhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 12px; margin-bottom: 10px; border-radius: 10px; border: 1px solid var(--c-line, var(--iv-line)); background: var(--c-surface, var(--iv-surface)); }
+.ivj-drumhead-t { display: grid; gap: 2px; min-width: 0; }
+.ivj-drumhead-t strong { font-family: var(--iv-serif); font-size: var(--iv-t-m); font-weight: 550; color: var(--c-ink, var(--iv-ink)); }
+.ivj-drumhead-t small { font-size: var(--iv-t-xs); color: var(--c-ink-3, var(--iv-ink-3)); }
+.ivj-kicklock { display: grid; gap: 6px; padding: 9px 12px; margin-bottom: 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--iv-b) 35%, var(--c-line, var(--iv-line))); background: color-mix(in srgb, var(--iv-b) 6%, var(--c-surface, var(--iv-surface))); }
+.ivj-kicklock-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
+.ivj-kicklock-h strong { font-size: var(--iv-t-s); font-weight: 650; color: var(--c-ink, var(--iv-ink)); }
+.ivj-kicklock-h small { font-size: var(--iv-t-xs); color: var(--c-ink-2, var(--iv-ink-2)); }
+.ivj-kicklock-grid { display: grid; gap: 3px; align-items: end; }
+.ivj-kl-step { display: grid; justify-items: center; gap: 3px; padding: 3px 0 2px; border-radius: 6px; background: color-mix(in srgb, var(--c-ink, var(--iv-ink)) 4%, transparent); }
+.ivj-kl-step.is-beat { background: color-mix(in srgb, var(--c-ink, var(--iv-ink)) 8%, transparent); }
+.ivj-kl-step i { display: block; width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--c-ink, var(--iv-ink)) 22%, transparent); }
+.ivj-kl-step.is-hit { background: color-mix(in srgb, var(--iv-b) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--iv-b) 45%, transparent); }
+.ivj-kl-step.is-hit i { width: 8px; height: 8px; border-radius: 2px; background: var(--iv-b); }
+.ivj-kl-step small { font-family: var(--fw-num, monospace); font-size: var(--iv-t-xs); line-height: 1; color: var(--c-ink-3, var(--iv-ink-3)); }
+.ivj-kl-step.is-hit small { font-weight: 700; color: var(--c-ink, var(--iv-ink)); }
+
+/* Brain v2.8 · 24-Rig 6-Bank Selector, 4 Macros & Progressive Tweak Rack (Build > Band, Layer 3) */
+.iv .ivj-rigbox {
+  display: grid; gap: 10px; padding: 12px; margin-top: 12px; border-radius: 12px;
+  border: 1px solid var(--c-line, var(--iv-line)); background: var(--c-surface, var(--iv-surface));
+  & .ivj-righead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 10px; }
+  & .ivj-righead h3 { margin: 0; font-family: var(--iv-serif); font-size: var(--iv-t-l); font-weight: 550; color: var(--c-ink, var(--iv-ink)); }
+  & .ivj-rigbanks { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0; }
+  & .ivj-rigbanks .ivb-genre { min-height: 32px; padding: 4px 11px; font-size: var(--iv-t-xs); color: var(--c-ink-2, var(--iv-ink-2)); background: var(--c-paper, var(--iv-paper)); }
+  & .ivj-rigbanks .ivb-genre.is-on { color: var(--c-paper, var(--iv-paper)); background: var(--c-ink, var(--iv-ink)); }
+  & .ivj-riggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 6px; }
+  & .ivj-rigcard { display: grid; gap: 2px; text-align: left; padding: 8px 10px; min-height: 50px; border-radius: 9px; border: 1px solid var(--c-line, var(--iv-line)); background: var(--c-paper, var(--iv-paper)); color: var(--c-ink, var(--iv-ink)); cursor: pointer; font: inherit; }
+  & .ivj-rigcard strong { font-size: var(--iv-t-s); font-weight: 600; line-height: 1.2; color: inherit; }
+  & .ivj-rigcard small { font-size: var(--iv-t-xs); color: var(--c-ink-3, var(--iv-ink-3)); line-height: 1.2; }
+  & .ivj-rigcard.is-on { background: var(--c-ink, var(--iv-ink)); color: var(--c-paper, var(--iv-paper)); border-color: transparent; }
+  & .ivj-rigcard.is-on strong { color: var(--c-paper, var(--iv-paper)); }
+  & .ivj-rigcard.is-on small { color: color-mix(in srgb, var(--c-paper, var(--iv-paper)) 76%, transparent); }
+  & .ivj-macros { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px 12px; padding-top: 4px; }
+  & .ivj-macro { display: grid; gap: 3px; font-size: var(--iv-t-xs); color: var(--c-ink-2, var(--iv-ink-2)); min-width: 0; }
+  & .ivj-macro.is-full { grid-column: 1 / -1; }
+  & .ivj-macro-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  & .ivj-macro-top b { font-weight: 600; color: var(--c-ink, var(--iv-ink)); }
+  & .ivj-macro-top output { font-family: var(--fw-num, var(--fw-mono, monospace)); font-variant-numeric: tabular-nums; color: var(--c-ink-3, var(--iv-ink-3)); }
+  & .ivj-macro input[type=range] { width: 100%; accent-color: var(--c-ink, var(--iv-ink)); }
+  & .ivj-rigacts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 2px; }
+  & .ivj-rigsave { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; padding-top: 4px; }
+  & .ivj-rigsave input { flex: 1 1 160px; min-height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--c-line, var(--iv-line)); background: var(--c-paper, var(--iv-paper)); color: var(--c-ink, var(--iv-ink)); font: inherit; font-size: var(--iv-t-s); }
+  & .ivj-rack { display: grid; gap: 10px; padding-top: 8px; border-top: 1px solid var(--c-rule, var(--iv-rule)); }
+  & .ivj-rack-grp { display: grid; gap: 8px; padding: 10px; border-radius: 9px; background: var(--c-paper, var(--iv-paper)); border: 1px solid var(--c-line, var(--iv-line)); }
+  & .ivj-rack-grp h4 { margin: 0; font-size: var(--iv-t-xs); font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--c-ink-3, var(--iv-ink-3)); }
+  & .ivj-rack-ctls { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px 12px; align-items: center; }
+  & .ivj-rack-ctls .iv-seg { justify-self: start; flex-wrap: wrap; }
+}
+
+/* Brain v2.8 · EnergyConductor Arc selector (Build > Arrangement, Layer 3) */
+.ivj-arcbox { display: grid; gap: 6px; padding: 10px 12px; margin: 10px 0; border-radius: 10px; border: 1px solid var(--c-line, var(--iv-line)); background: var(--c-surface, var(--iv-surface)); }
+.ivj-arcbox-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.ivj-arcbox-head small { margin-left: auto; font-size: var(--iv-t-xs); color: var(--c-ink-3, var(--iv-ink-3)); }
+.ivj-arcvis { display: inline-flex; align-items: flex-end; gap: 3px; height: 20px; }
+.ivj-arcvis i { display: block; width: 6px; border-radius: 2px; background: var(--c-ink, var(--iv-ink)); opacity: .75; }
+
+/* CF2 · Jam Circle Popover */
+.ivj-cfpop-barpick { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 8px; }
+.ivj-cfpop-cand { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--c-rule, var(--iv-rule)); }
+.ivj-cfpop-apply { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; margin-top: 8px; border-radius: 9px; background: color-mix(in srgb, var(--iv-b) 9%, var(--c-surface, var(--iv-surface))); border-left: 3px solid var(--iv-b); }
 
 /* pc-uke-3 (6 Dec 2026): a short, wide window (up to 900 tall: a laptop at 768, a 27-inch at 150%, an ultrawide at 200%:
    3440x1440 at 200% is 1720x720) put Jam's neck below the fold, under the chord cards, the reading and the controls.
@@ -189,3 +280,13 @@
 :root[data-short] .iv-jam .iv-jam-pin > .iv-jam-neck { grid-column: 1; grid-row: 1; min-width: 0; }
 :root[data-short] .iv-jam .iv-jam-pin > .iv-jg { grid-column: 2; grid-row: 1; min-width: 0; }
 :root[data-short] .iv-jam .iv-jg .iv-jg-bar { flex-wrap: wrap; row-gap: 8px; }
+/* L2/L3 · 1-line musician invitation derived from live chart pitches */
+.ivj-invite { margin: -2px 0 8px; padding: 5px 10px; border-left: 2.5px solid var(--iv-b); border-radius: 0 6px 6px 0; background: color-mix(in oklab, var(--c-surface, var(--iv-surface)) 75%, transparent); font-size: var(--iv-t-xs); line-height: 1.4; color: var(--c-ink-2, var(--iv-ink-2)); }
+/* The playable cue on a phone (12 Dec 2026): the next change sits in the transport's spare middle, between the listen
+   controls and Build, so it is on screen while the band plays. Wider screens read the same sentence under the neck. */
+.iv .iv-dock.is-jam .ivj-cue { display: none; }
+@media (max-width: 640px) {
+  .iv .iv-dock.is-jam .ivj-cue { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; flex: 1 1 150px; min-width: 0; margin: 0; padding: 0 4px; align-self: center; font-size: var(--iv-t-s); line-height: 1.3; color: var(--c-ink-2, var(--iv-ink-2)); }
+  .iv .iv-dock.is-jam .ivj-cue b { color: var(--c-ink, var(--iv-ink)); font-weight: 650; }
+}
+}

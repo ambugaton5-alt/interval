@@ -1,28 +1,28 @@
-
+@layer base {
 /* =====================================================================
    Set 5 · landmarks: side dots, inlay-led numbers, window tabs, the neck strip
    ===================================================================== */
 .iv .udf-board .udf-inlay { fill: var(--udf-inlay, #72695a); fill-opacity: .72; }
 .iv[data-theme=dark] .udf-board .udf-inlay { fill-opacity: .7; }
 .iv .udf-board .udf-inlay.is-side { fill: var(--udf-ink2); fill-opacity: .95; }
-.iv .udf-board .udf-fretnum.is-minor:not(#x) { fill: var(--udf-ink3); fill-opacity: .8; font-size: var(--iv-t-xs); font-weight: 500; }
-.iv .udf-board .udf-fretnum.is-strong:not(#x) { fill: var(--udf-ink); fill-opacity: 1; font-size: var(--iv-t-s); font-weight: 750; }
-.iv .udf-board .udf-fretnum.is-in:not(#x) { fill: var(--udf-ink); fill-opacity: 1; font-weight: 700; }
-.iv .udf-board .udf-fretnum.is-in:not(.is-strong):not(#x) { font-size: var(--iv-t-s); }
+.iv .udf-board .udf-fretnum.is-minor { fill: var(--udf-ink2); fill-opacity: .74; font-size: var(--iv-t-xs); font-weight: 600; }
+.iv .udf-board .udf-fretnum.is-strong { fill: var(--udf-ink); fill-opacity: 1; font-size: var(--iv-t-s); font-weight: 750; }
+.iv .udf-board .udf-fretnum.is-in { fill: var(--udf-ink); fill-opacity: 1; font-weight: 700; }
+.iv .udf-board .udf-fretnum.is-in:not(.is-strong) { font-size: var(--iv-t-s); }
 .iv .udf-board .udf-tab { fill: var(--udf-ink); fill-opacity: .045; stroke: rgba(66, 48, 26, .58); stroke-width: 1px; }
 .iv[data-theme=dark] .udf-board .udf-tab { fill: #fff; fill-opacity: .035; stroke: rgba(255, 236, 205, .46); }
 .iv .udf-board .udf-tab.t-a { fill: var(--udf-a); fill-opacity: .14; stroke: var(--iv-a-edge, var(--udf-a)); stroke-width: 1.4px; }
 .iv .udf-board .udf-tab.t-b { fill: var(--udf-b); fill-opacity: .12; stroke: var(--udf-b); stroke-width: 1.4px; }
 .iv[data-theme=dark] .udf-board .udf-tab.t-a { stroke: var(--udf-a); fill-opacity: .1; }
 /* with the light on, the printed matter is ink in the paper (drawn by the light layer); the SVG copies rest */
-.iv .udf-board.ivl-lit.fw-printed :is(.udf-l-regions, .udf-l-frets, .udf-l-strings, .udf-l-pills, .udf-l-numbers, .udf-l-inlays) { opacity: 0; }
+.iv .udf-board.ivl-lit.fw-printed :is(.udf-l-bg, .udf-l-regions, .udf-l-frets, .udf-l-strings, .udf-l-pills, .udf-l-numbers, .udf-l-inlays, .udf-l-capo) { opacity: 0; }
 /* ink on lit paper v1: a muted string is reprinted at once, so it does not fade (the print would catch it half way) */
 .iv .udf-board.ivl-lit .udf-string { transition: none; }
 .iv .udf-fret { stroke-width: 1.7; }
 @media (prefers-contrast: more) { .iv .udf-fret { stroke-width: 2; } }
 
 /* the neck strip: the whole neck in miniature under a board that does not fit on screen */
-.fw-neckmap { display: flex; align-items: center; gap: 10px; height: 26px; margin: 2px 0 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.fw-neckmap { display: flex; align-items: center; gap: 10px; height: 26px; margin: 6px 0 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .fw-neckmap[hidden] { display: none; }
 .fw-neckmap-ruler { flex: 1 1 auto; min-width: 0; height: 26px; cursor: pointer; overflow: visible; display: block; }
 .fw-neckmap-label { flex: none; font-family: var(--fw-glyph, var(--udf-font, ui-monospace, monospace)); font-size: var(--iv-t-xs); font-weight: 650; line-height: 1; color: var(--udf-ink, #1f1c17); letter-spacing: .02em; white-space: nowrap; }
@@ -36,5 +36,11 @@
 .fw-nm-dot { fill: var(--udf-ink2, #5b5448); }
 .fw-nm-win { fill: var(--udf-ink, #1f1c17); fill-opacity: .16; }
 .fw-nm-win.t-a { fill: var(--udf-a); fill-opacity: .42; } .fw-nm-win.t-b { fill: var(--udf-b); fill-opacity: .36; }
-.fw-nm-view { fill: var(--udf-ink, #1f1c17); fill-opacity: .04; stroke: var(--udf-ink, #1f1c17); stroke-width: 1.5; }
+.fw-nm-view { fill: var(--udf-ink, #1f1c17); fill-opacity: .05; stroke: var(--udf-ink, #1f1c17); stroke-width: 1.5; cursor: grab; }
+.fw-nm-tether { fill: var(--udf-ink, #1f1c17); fill-opacity: .04; pointer-events: none; }
+.iv[data-theme=dark] .fw-nm-tether { fill: #fff; fill-opacity: .05; }
+.fw-nm-handle { fill: var(--udf-ink, #1f1c17); fill-opacity: .55; cursor: ew-resize; }
+.fw-nm-handle:hover { fill: var(--udf-tonic, #C9452B); fill-opacity: .95; }
+.fw-nm-flash { fill: var(--udf-tonic, #C9452B); pointer-events: none; transition: opacity .35s ease-out; }
 @media (prefers-reduced-motion: no-preference) { .fw-nm-view { transition: none; } }
+}

@@ -49,6 +49,12 @@ SPEC = {  # name: (light L,C,h), (dark L,C,h)
  "char":    ((0.440, 0.125, 258), (0.800, 0.085, 258)),  # characteristic degree (modes)
  # light (focus tier: sounding)
  "lamp":    ((0.760, 0.145, 70), (0.780, 0.135, 72)),
+ # place book-cloth mineral pigments (Archival Chromatic Wayfinding: iso-balanced OKLCH, APCA & CVD verified)
+ "cloth-fretboard": ((0.455, 0.132, 258), (0.765, 0.108, 258)),
+ "cloth-library":   ((0.495, 0.098, 162), (0.795, 0.102, 162)),
+ "cloth-stand":     ((0.530, 0.172, 31),  (0.740, 0.142, 33)),
+ "cloth-practice":  ((0.555, 0.122, 78),  (0.825, 0.125, 84)),
+ "cloth-jam":       ((0.450, 0.135, 338), (0.765, 0.118, 338)),
 }
 TOKENS = {k: (oklch_to_hex(*v[0]), oklch_to_hex(*v[1])) for k, v in SPEC.items()}
 if __name__ == "__main__":

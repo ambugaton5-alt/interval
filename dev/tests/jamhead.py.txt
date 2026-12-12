@@ -77,10 +77,11 @@ with sync_playwright() as p:
     check("jam head 2: a dominant seventh borrowed from another key is tension (City Pop's III7), its rule drawn (chord cards v3: along the foot)", cards["fn"][1] == "III7:tension" and cards["fn"][0] == "IVmaj7:away" and cards["band"] == "2px", json.dumps(cards))
     check("jam head 2: every 'coming next' ring on the neck carries its note's name", cards["empty"] == 0, json.dumps(cards))
 
-    # 2. the chords chip
+    # 2. S3 direct tap-to-edit chord popover & progression sheet
     pg.evaluate(f"()=>{J}.loadPreset('tpl:folk')"); pg.wait_for_timeout(1800)
-    cb = pg.evaluate("()=>{const c=document.querySelector('[data-k=jam-prog]'); return c ? {k:c.querySelector('.ivj-progbtn-k')?.textContent, label:c.getAttribute('aria-label')} : null}")
-    check("the chords chip says whose chords it changes", cb and cb["k"] == "Intro chords" and cb["label"].startswith("Intro chords:"), json.dumps(cb))
+    pg.click("[data-k=jam-bar-0]"); pg.wait_for_timeout(500)
+    cb = pg.evaluate("()=>{const p=document.querySelector('.ivj-chordpop .ivs-palette'), c=document.querySelector('[data-k=jam-prog]'); return p && c ? {h:p.querySelector('h3')?.textContent, prog:c.textContent} : null}")
+    check("tapping a chord card opens the inline chord popover with Progressions…", cb and "Bar 1" in (cb["h"] or "") and "Progressions" in (cb["prog"] or ""), json.dumps(cb))
     pg.click("[data-k=jam-prog]"); pg.wait_for_timeout(1200)
     ph = pg.evaluate("()=>document.querySelector('dialog[data-sheet=ivj-prog] .iv-sheet-head h2')?.textContent")
     check("its sheet says so", ph == "Chords for Intro", ph)

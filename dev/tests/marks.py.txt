@@ -9,7 +9,7 @@ SUM = """()=>{
     const cs=getComputedStyle(g); if (cs.display==='none'||+cs.opacity<0.05) continue;
     const vis = r.right>vr.left && r.left<vr.right;
     const cls=[...g.classList].filter(c=>c!=='udf-n').sort().join(' ');
-    const s=getComputedStyle(sh); const rings=[...g.querySelectorAll('.udf-n-ring circle')].filter(c=>getComputedStyle(c).display!=='none'&&getComputedStyle(c).stroke!=='none'&&+getComputedStyle(c).strokeOpacity>0.05).length;
+    const s=getComputedStyle(sh); const rings=[...g.querySelectorAll('.udf-n-ring > *')].filter(c=>getComputedStyle(c).display!=='none'&&getComputedStyle(c).stroke!=='none'&&+getComputedStyle(c).strokeOpacity>0.05).length;
     const lab=(g.querySelector('.udf-n-label')||{}).textContent||'';
     const key=cls+' | fill '+s.fill+' | stroke '+s.stroke+' dash '+s.strokeDasharray+' | rings '+rings;
     out[key]=out[key]||{n:0,vis:0,ex:[]}; out[key].n++; if(vis) out[key].vis++; if(out[key].ex.length<4) out[key].ex.push(lab+'@'+g.dataset.id);

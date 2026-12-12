@@ -46,7 +46,7 @@ rel: missed-strum; downstroke; chuck; groove
 read: B05F
 read[ukulele]: u11
 read[banjo]: bj01
-practice: Strumming | #/practice/strum
+practice: Strum Lab | #/practice/strum
 s: A repeating rhythm of down and up strums, usually a bar long. The hand swings down on the beats and up between them; the pattern is just which swings touch the strings.
 x: Down, down-up, up-down-up: one bar of eighths with two strokes missed. Count "1, 2 and, and, 4 and".
 
@@ -56,7 +56,7 @@ needs: strumming-pattern
 rel: strumming-pattern; downstroke; rest
 read: B05F
 read[ukulele]: u11
-practice: Strumming: the missed strum | #/practice/strum?level=2
+practice: Strum Lab: the missed strum | #/practice/strum?level=2
 s: A stroke where the hand keeps moving but skips the strings, so the pattern stays in time. A missed stroke isn't a rest: the strings keep ringing and the arm never stops.
 
 @ chuck | Chuck
@@ -191,7 +191,7 @@ aka: anchor finger; anchor fingers; pivot finger; pivot fingers; guide finger; g
 rel: chord-shape; common-tone; open-chord
 read: B03
 read[ukulele]: u04
-practice: Chord changes | #/practice/changes?level=3
+practice: Chord Changes | #/practice/changes?level=3
 s: A finger that stays on the same string and fret through a chord change, holding the hand's place while the others move. Changes with an anchor are the quickest to learn.
 
 @ calluses | Calluses
@@ -253,7 +253,7 @@ read: E04
 read[guitar]: B02
 read[ukulele]: u02
 read[bass]: bs01
-practice: Keep the time | #/practice/keep-time
+practice: Gap Click | #/practice/keep-time
 s: The steady pulse you tap your foot to. Everything else hangs on it: chords change on beats, and the gaps between beats hold the faster notes.
 
 @ tempo | Tempo (BPM)
@@ -266,10 +266,19 @@ s: How fast the beat goes, counted in beats per minute. At 60 BPM a beat lasts o
 @ metronome | Metronome
 aka: metronome; metronomes; click track
 needs: tempo
-rel: tempo; beat
+rel: tempo; beat; gap-click
 read: E28
-practice: Keep the time | #/practice/keep-time
+practice: Gap Click | #/practice/keep-time
 s: A click on every beat at a tempo you set. Practice slowly enough to be clean, then raise the tempo a few BPM at a time.
+
+@ gap-click | Gap click
+aka: gap click; gap-click; silent-bar click
+needs: metronome; bar
+rel: metronome; beat; subdivision
+hear: @92 C:1 c:1 c:1 c:1 . . . . C:1
+read: E04
+practice: Gap Click | #/practice/keep-time
+s: A metronome that plays for a bar or two and then drops silent while you keep playing. When beat 1 returns, you hear at once whether your internal pulse rushed, dragged or held steady.
 
 @ bar | Bar (measure)
 aka: bar {!prev:box,tool,tab,nav,search,status,title,scroll,thick,thin,black,heavy,whammy,tremolo} {!next:chord,chords}; bars {!next:chord,chords} {!prev:whammy,tremolo}; measure {prev:a,the,each,every,one,first,last,this,that,per,next}; measures {!prev:it,that,which,this,numbers,number}; bar line; bar lines; barline; barlines
@@ -361,7 +370,7 @@ hear: @80 C:0.5 c:0.5 C:0.5 c:0.5 C:0.25 c:0.25 c:0.25 c:0.25 C:0.25 c:0.25 c:0.
 read: E04
 read[guitar]: B05
 read[ukulele]: u05
-practice: Strumming: gears | #/practice/strum?level=6
+practice: Strum Lab: gears | #/practice/strum?level=6
 s: Splitting each beat into equal smaller parts: two eighth notes, three triplets or four sixteenths. Counting the subdivision out loud keeps the fast notes even.
 
 @ quarter-note | Quarter note
@@ -388,7 +397,7 @@ hear: @90 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5
 read: B05
 read[ukulele]: u05
 read[bass]: bs03
-practice: Hear the rhythm | #/practice/hear-rhythm?level=1
+practice: Rhythm Dictation | #/practice/hear-rhythm?level=1
 s: Half a beat: two to every quarter note, counted "1 and 2 and". The strumming hand goes down on the numbers and up on the "ands".
 
 @ sixteenth-note | Sixteenth note
@@ -398,7 +407,7 @@ rel: subdivision; eighth-note; groove
 hear: @80 C4:0.25 C4:0.25 C4:0.25 C4:0.25 C4:0.25 C4:0.25 C4:0.25 C4:0.25
 read: E04.sixteenths.1
 read[guitar]: N13
-practice: Strumming: sixteenths | #/practice/strum?level=4
+practice: Strum Lab: sixteenths | #/practice/strum?level=4
 s: A quarter of a beat: four to each beat, counted "1 e and a". Strummed down, up, down, up with a hand that never stops.
 
 @ triplet | Triplet
@@ -407,7 +416,7 @@ needs: subdivision
 rel: swing; shuffle; compound-metre
 hear: @80 C4:0.333 C4:0.333 C4:0.334 C4:0.333 C4:0.333 C4:0.334
 read: E04
-practice: Hear the rhythm: triplets | #/practice/hear-rhythm?level=5
+practice: Rhythm Dictation: triplets | #/practice/hear-rhythm?level=5
 s: Three equal notes in the time of two: a beat split in three instead of two. Count it "1 trip-let, 2 trip-let".
 
 @ dotted-note | Dotted note
@@ -440,7 +449,7 @@ needs: offbeat
 rel: offbeat; anticipation; accent; tresillo
 hear: @100 C4:0.5 C4:1 C4:1 C4:1 C4:0.5
 read: E04
-practice: Hear the rhythm: off the beat | #/practice/hear-rhythm?level=4
+practice: Rhythm Dictation: off the beat | #/practice/hear-rhythm?level=4
 s: Putting the weight where the beat isn't: on an "and", or on a note held across a strong beat. It's what gives a rhythm its push.
 
 @ anticipation | Anticipation (push)
@@ -448,7 +457,7 @@ aka: anticipation; anticipations; anticipated; pushed chord; pushed chords; push
 needs: offbeat
 rel: syncopation; tie; chord-progression
 read: E15
-practice: Strumming: pushes | #/practice/strum?level=3
+practice: Strum Lab: pushes | #/practice/strum?level=3
 s: A chord or note that arrives just before the beat it belongs to, usually on the "and" before, and holds through. It makes a change sound eager.
 
 @ accent | Accent
@@ -464,7 +473,7 @@ rel: shuffle; straight-eighths; triplet; groove
 hear: @120 C4:0.67 C4:0.33 C4:0.67 C4:0.33 C4:0.67 C4:0.33 C4:1
 read: E16
 jam: Swing groove | #/jam?groove=IL-RH-RIDE-SWING-01
-practice: Strumming: shuffle | #/practice/strum?level=5
+practice: Strum Lab: shuffle | #/practice/strum?level=5
 s: Eighth notes played long-short, the first of each pair taking about two thirds of the beat. Jazz and blues swing; most rock and pop is straight.
 
 @ shuffle | Shuffle
@@ -475,7 +484,7 @@ hear: @100 A2+E3:0.67 A2+E3:0.33 A2+F#3:0.67 A2+F#3:0.33 A2+E3:0.67 A2+E3:0.33 A
 read: E04
 read[guitar]: B13B
 jam: Shuffle blues | #/jam/lib:blues12?key=A&mode=major&groove=IL-RH-EIGHTH-SHUFFLE-01
-practice: Strumming: shuffle | #/practice/strum?level=5
+practice: Strum Lab: shuffle | #/practice/strum?level=5
 s: A heavy, rolling swing: each beat a triplet with its middle note left out, long-short, long-short. The default groove of the blues.
 
 @ straight-eighths | Straight eighths

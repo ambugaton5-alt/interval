@@ -6,7 +6,7 @@ rm -rf public
 mkdir public
 for f in * .[!.]*; do
   case "$f" in
-    dev|public|tools|README.md|.github|.git|.gitignore|.[!.]*) ;;
+    dev|public|tools|README.md|CLAUDE.md|AGENTS.md|Interval.exe|*.zip|.github|.git|.gitignore|.[!.]*) ;;
     *) cp -R "$f" public/ ;;
   esac
 done

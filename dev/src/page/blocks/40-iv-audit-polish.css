@@ -1,6 +1,7 @@
+@layer views {
 /* iv-audit-polish v1 */
 .udf.is-present .udf-q{display:none}
-@media (max-width:700px){.iv-fb-nav .iv-fb-read{display:none}}
+@media (max-width: 899px) {.iv-fb-nav .iv-fb-read{display:none}}
 .iv a[data-k^="lib-"]:has(> b + span){min-height:44px;box-sizing:border-box;display:flex;align-items:center}
 .iv li > a[href*="?s="]{align-items:center;min-height:44px}
 .iv .iv-lab-predict,.iv .iv-ln-fig-predict{border-left-color:var(--c-ink)}
@@ -11,3 +12,4 @@
 .ivt-pills li > button::after{content:"";position:absolute;inset:-6px -4px}
 .ivt-pills li:has(> button:active){transform:translateY(1px)}
 .ivt-pills li:has(> button:focus-visible){outline:2px solid var(--c-ink,#1D283B);outline-offset:2px}
+}

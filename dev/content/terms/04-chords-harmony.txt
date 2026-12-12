@@ -47,7 +47,7 @@ aka: chord quality; chord qualities
 needs: chord; third
 rel: major-chord; minor-chord; diminished-chord; augmented-chord; seventh-chord
 read: E03.quality.1
-practice: Hear the chords | #/practice/hear-chords?level=1
+practice: Chord Ear | #/practice/hear-chords?level=1
 s: The kind of chord, set by its intervals above the root: major, minor, diminished, augmented, and the sevenths built on them. The letter names the root; the quality is everything after it.
 
 @ major-chord | Major chord
@@ -59,7 +59,7 @@ read: E03
 read[guitar]: B08
 read[ukulele]: u08
 see: Chord book: C | #/library/chords/C
-practice: Hear the chords | #/practice/hear-chords?only=maj,min
+practice: Chord Ear | #/practice/hear-chords?only=maj,min
 s: A root, a major third and a perfect fifth: C E G. Bright and settled; a plain letter name, C, means a major chord.
 
 @ minor-chord | Minor chord
@@ -71,7 +71,7 @@ read: E03.quality.1
 read[guitar]: B08
 read[ukulele]: u08
 see: Chord book: Cm | #/library/chords/Cm
-practice: Hear the chords | #/practice/hear-chords?only=maj,min
+practice: Chord Ear | #/practice/hear-chords?only=maj,min
 s: A root, a minor third and a perfect fifth: C E♭ G, written Cm. Its third sits one fret lower than a major chord's, and the whole chord turns darker.
 
 @ diminished-chord | Diminished chord
@@ -80,7 +80,7 @@ needs: triad; minor-third; tritone
 rel: diminished-seventh; half-diminished; leading-tone; passing-chord
 hear: B3+D4+F4 C4+E4+G4
 see: Chord book: Cdim | #/library/chords/Cdim
-practice: Hear the chords | #/practice/hear-chords?only=maj,min,dim
+practice: Chord Ear | #/practice/hear-chords?only=maj,min,dim
 s: A root, a minor third and a diminished fifth: B D F, written B° or Bdim. Tense and unstable, it leans toward the chord a semitone above its root.
 
 @ augmented-chord | Augmented chord
@@ -89,7 +89,7 @@ needs: triad; major-third
 rel: whole-tone-scale; diminished-chord; chord-quality
 hear: C4+E4+G#4
 see: Chord book: Caug | #/library/chords/Caug
-practice: Hear the chords | #/practice/hear-chords?only=maj,aug
+practice: Chord Ear | #/practice/hear-chords?only=maj,aug
 jam: Augmented passing chord | #/jam/lib:augmented?key=C&mode=major
 s: A root, a major third and a raised fifth: C E G♯, written C+ or Caug. Every note is four semitones from the next, so it has no clear home and wants to move.
 
@@ -113,7 +113,7 @@ read: B13
 read[guitar]: B13
 read[ukulele]: u11
 see: Chord book: F | #/library/chords/F
-practice: Chord changes: F and G | #/practice/changes?level=3&set=F,G
+practice: Chord Changes: F and G | #/practice/changes?level=3&set=F,G
 s: A chord with one finger barred across the neck in place of the nut, so an open shape can move anywhere. F is usually the first one, and the hardest.
 x[guitar]: If one string buzzes, roll the barring finger slightly toward its bony edge.
 
@@ -134,7 +134,7 @@ rel: dominant-seventh; major-seventh-chord; minor-seventh-chord; half-diminished
 hear: C4+E4+G4+Bb4 | C4+E4+G4+B4 | C4+Eb4+G4+Bb4
 read: E03
 read[guitar]: B13S
-practice: Hear the chords: sevenths | #/practice/hear-chords?only=maj7,dom7,m7
+practice: Chord Ear: sevenths | #/practice/hear-chords?only=maj7,dom7,m7
 s: A triad with a fourth note stacked on top, a seventh above the root. Which seventh, on which triad, gives the common four: maj7, 7, m7 and m7♭5.
 
 @ dominant-seventh | Dominant seventh
@@ -145,7 +145,7 @@ hear: G3+B3+D4+F4 C4+E4+G4
 read: E03.seventh.1
 read[guitar]: B13S
 see: Chord book: C7 | #/library/chords/C7
-practice: Hear the chords: sevenths | #/practice/hear-chords?only=maj7,dom7,m7
+practice: Chord Ear: sevenths | #/practice/hear-chords?only=maj7,dom7,m7
 s: A major triad plus a minor seventh: C E G B♭, written C7. The tritone between its 3rd and 7th makes it lean, usually toward the chord a fifth below.
 
 @ major-seventh-chord | Major seventh chord
@@ -155,7 +155,7 @@ rel: dominant-seventh; minor-seventh-chord; extension
 hear: C4+E4+G4+B4
 read: E03
 see: Chord book: Cmaj7 | #/library/chords/Cmaj7
-practice: Hear the chords: sevenths | #/practice/hear-chords?only=maj7,dom7,m7
+practice: Chord Ear: sevenths | #/practice/hear-chords?only=maj7,dom7,m7
 s: A major triad plus a major seventh: C E G B, written Cmaj7. Soft and unhurried; the 7 sits a semitone under the root's octave.
 
 @ minor-seventh-chord | Minor seventh chord
@@ -166,7 +166,7 @@ hear: C4+Eb4+G4+Bb4
 read: E03
 read[guitar]: N09
 see: Chord book: Cm7 | #/library/chords/Cm7
-practice: Hear the chords: sevenths | #/practice/hear-chords?only=maj7,dom7,m7
+practice: Chord Ear: sevenths | #/practice/hear-chords?only=maj7,dom7,m7
 s: A minor triad plus a minor seventh: C E♭ G B♭, written Cm7. Mellow and open; it's the ii in a ii–V–I.
 
 @ half-diminished | Half-diminished chord
@@ -192,7 +192,7 @@ rel: add9; perfect-fourth; resolution
 hear: C4+F4+G4 C4+E4+G4 | C4+D4+G4
 read: E03
 see: Chord book: Csus4 | #/library/chords/Csus4
-practice: Hear the chords | #/practice/hear-chords?only=maj,sus4
+practice: Chord Ear | #/practice/hear-chords?only=maj,sus4
 s: A chord with its third swapped for the 2nd (sus2) or the 4th (sus4). With no third it's neither major nor minor, and a sus4 usually settles back down onto the third.
 
 @ add9 | Added ninth (add9)
@@ -338,7 +338,7 @@ needs: chord
 rel: roman-numerals; chord-function; cadence; harmonic-rhythm
 read: E08
 read[guitar]: N08
-see: Keys: Circle of fifths | #/fretboard/keys
+see: Harmony: Fifths Compass | #/fretboard/keys
 practice: Name the changes | #/practice/hear-chords?level=5
 jam: Jam | #/jam
 s: A series of chords in order: the harmony a song moves through. Written in Roman numerals, a progression works in any key.
@@ -461,7 +461,7 @@ read: E27
 read[guitar]: B13B
 read[bass]: bs06
 jam: Twelve-bar blues | #/jam/lib:blues12?key=A&mode=major
-practice: Call and answer | #/practice/call-answer
+practice: Call & Answer | #/practice/call-answer
 s: Twelve bars, three chords: four bars of I, two of IV, two of I, then V, IV, I and V to send it round again. Usually every chord is a dominant seventh.
 
 @ turnaround | Turnaround

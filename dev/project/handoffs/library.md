@@ -116,6 +116,25 @@ save and recall, integrated loudness within 1 LU of the target, true peak at or 
 
 ## E. Prompt for the session that starts it
 
+## F. Status Update · 11 December 2026 (Conv 11 Complete & Verified Locally)
+
+- **`L0` Baseline Inventory:** Complete (`dev/content/tools/inventory.mjs` → `dev/content/library/inventory.json`): 61 templates, 169 progressions (+20 aliases), 53 styles, 16 metres, 9 meter grooves, 209 rhythms, 13 kits, 18 Jam quick loops, with dispositions and all 6 brief diagnostic cases verified against live source.
+- **`L1` Coverage Map:** Complete (`dev/content/library/coverage.md`): all 9 priority families + mainstream & regional traditions (Dub, Highlife, Ethio-Jazz, Choro, Desert Blues), honest `[published]` / `[inferred]` / `[heard]` tags, DAW browser workflow comparison, and Conv 12 breadth cap decision.
+- **`L2` Pilot Six Rebuilt (Schema v2):** Complete (`dev/src/band/tracks-v2.json` → lazy `tracks-v2.json`, 23.5 KB): *Four Chords in G* (`v2:four-chords-g`), *Drumless Bluegrass Break* (`v2:bluegrass-break`), *Math Rock 5/8 (3+2)* (`v2:math-rock-58`), *Heavy Riff Metal* (`v2:heavy-riff-pocket`), *Post-Rock 32-Bar Build* (`v2:post-rock-build`), and *Synthwave Outrun* (`v2:synthwave-outrun`) + *Dreamwave Horizon* (`v2:synthwave-dreamwave`), plus minimal engine styles (`math58`, `bluegrass`, `dreamwave`, upgraded 16th `synthwave`, `5/8` 3+2 grouping fix) and `previewTrack()` in `09-iv-band.js`.
+- **`L3` Unified Job-First Track Browser:** Complete (`dev/src/band/track-browser.js` + `.css` → lazy `track-browser.js`, 33.1 KB): Whole Tracks vs Swap One Part (`Beat · Band · Strum · Chords`), Quick Return shelf (`IntervalStore`), synonym/chord/feel search, composable Family/Metre/Feel/Tempo filters, `Keep my key`, non-destructive `Hear it` contrasting-section preview where Stop always wins, explicit diff preview, and 1-step `Undo`.
+- **Verification:** `build_node.mjs check` PASS, `trust_engine` 54/54 PASS, `music_brain_v2` 30/30 PASS, `lib_v2.js.txt` 22/22 PASS, Live Chrome CDP E2E 15/15 PASS (all 5 journeys at `390×844` & `1720×720`, cold-load 0 lazy leaks, live Web Audio PCM peaks `> 0.02` on all 7 Pilot records).
+- **Next Gate & Next Batch:** Chris Gate 11 (Ear Sitting #3, `dev/content/library/gate11-listening-notes.md`) before ear-approving the full Conv 12 expansion below.
+
+## G. Status Update · 11 December 2026 (Conv 12 Full 65-Track Schema v2 Expansion Complete & Verified Locally)
+
+- **Full Schema v2 Catalogue (`dev/src/band/tracks-v2.json` → lazy `tracks-v2.json`, `171,369` bytes):** Expanded from the 7 Pilot records to **65 curated Schema v2 tracks** across **29 explicit families**, replacing all legacy templates & quick loops in the Unified Track Browser (`track-browser.js`, `34,880` bytes):
+  - **All 9 Priority Families:** Math Rock (3), Post-Rock (3), Post-Metal (2), Bluegrass (3), ’90s Alternative Rock (5), Shoegaze (3), Synthwave (4: Outrun, Dreamwave, Darksynth + contrast), Whalecore (2), 1970s British Prog (3).
+  - **Mainstream Play-Along Core:** Pop & Rock (5), Classic Rock (1), Metal (4), Odd Meter (3), Folk & Country (2), Blues (2), Jazz (3), Jazz & Neo-Soul (1), Soul, Funk & Gospel (4), Electronic (1), Hip-Hop & Lo-Fi (1).
+  - **Explicit Regional Traditions:** Dub & Reggae (1), West African Highlife (1), Ethio-Jazz (1), Desert Blues (1), Brazilian Choro (1), Latin & Brazilian (2), Flamenco & Iberian (1), Celtic Traditional (1), Balkan & Eastern (1).
+- **Zero Breaking Legacy Links:** **298 total aliases**, including **64 `tpl:*` aliases** upgrading all 61 legacy templates cleanly to Schema v2 while preserving v1 saved-song round-trips (`v=1`) with zero silent mutation.
+- **Verification:** `build_node.mjs check` PASS, `lib_v2.js.txt` 22/22 PASS (all 65 tracks × 12 keys + `[min, default, max]` tempo bounds + 61/61 legacy template alias upgrades + zero raw `localStorage`/native `<select>` + strict lazy loading), `trust_engine` 54/54 PASS, `music_brain_v2` 30/30 PASS.
+- **Remaining Human Gate (Gates 11–12):** Per-family ear approval by Chris (and optional `dev/content/library/production-record.md` export + offline LUFS/`<= -1 dBTP` listening pack render if Chris requests batch audio clips).
+
 ```text
 You are continuing work on Interval (repo ambugaton5-alt/interval; read dev/project/STATE.md, ROADMAP.md "The order
 of work" and "L", handoffs/library.md, briefs/preset-library-2026-12-06.md). Run L0 with Audit 3: build the inventory

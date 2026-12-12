@@ -5,9 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F4F1EA">
 <meta name="description" content="Interval: learn, explore, practice and make music on guitar, bass, ukulele and banjo.">
-<title>Interval — Fieldwork</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Interval</title>
 <link rel="preload" href="content.json?v=@@HASH:content.json@@" as="fetch" crossorigin>
-<link rel="preload" href="@@FONTFILE:interval-sans-normal-4d357f0851.woff@@" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/folio-instrument-normal-2ee17598a9.woff2" as="font" type="font/woff2" crossorigin>
+<style id="iv-layers">@layer reset, tokens, base, components, views, theme, overrides; @layer theme { @layer paper, chrome, folio; }</style>
+<link rel="stylesheet" id="iv-folio-css" href="folio.css?v=@@HASH:folio.css@@">
 <style>@@BLOCK 01-fonts.css@@</style>
 <style id="fw-ui1">@@BLOCK 02-fw-ui1.css@@</style>
 <style id="fw-markers">@@BLOCK 03-fw-markers.css@@</style>
@@ -21,9 +25,9 @@
 <script id="iv-folio-hook">@@BLOCK 66-iv-folio-hook.js@@</script>
 <script id="iv-rhythm-hook">@@BLOCK 67-iv-rhythm-hook.js@@</script>
 <script id="iv-instruments">@@BLOCK 05-iv-instruments.js@@</script>
-<script src="haptics.js"></script><!-- haptics v2 -->
+<script src="haptics.js?v=@@HASH:haptics.js@@"></script><!-- haptics v2 -->
 <script id="fw-doctrine">@@BLOCK 06-fw-doctrine.js@@</script>
-<script src="feel.js"></script>
+<script src="feel.js?v=@@HASH:feel.js@@"></script>
 <script id="iv-quality">@@BLOCK 07-iv-quality.js@@</script>
 <script id="iv-band-engine">@@BLOCK 08-iv-band-engine.js@@</script>
 <script id="iv-band">@@BLOCK 09-iv-band.js@@</script>
@@ -31,7 +35,7 @@
 <style id="iv-studio-style">@@BLOCK 11-iv-studio-style.css@@</style>
 <script id="iv-studio">@@BLOCK 12-iv-studio.js@@</script>
 <script id="iv-dockmeter">@@BLOCK 13-iv-dockmeter.js@@</script>
-<script id="iv-search">@@BLOCK 61-iv-search.js@@</script><script id="iv-terms-hook">@@BLOCK 63-iv-terms-hook.js@@</script><script id="iv-tour-hook">/* tour on demand v1: tour.js (30 KB) loads only for a first visit or a replay */(function(){var K='interval.tour.v1',t=null;function load(cb){if(!t){t=document.createElement('script');t.src='tour.js';t.onerror=function(){t.remove();t=null};document.head.appendChild(t)}cb&&t.addEventListener('load',cb,{once:true})}var seen;try{seen=localStorage.getItem(K)}catch(e){seen='done'}window.IVTour={start:function(o){load(function(){window.IVTour.start!==stub.start&&window.IVTour.start(o)})},finish:function(){},reset:function(){try{localStorage.removeItem(K)}catch(e){}}};var stub=window.IVTour;seen||load()})()</script><script id="fw-amp">@@BLOCK 14-fw-amp.js@@</script>
+<script id="iv-search">@@BLOCK 61-iv-search.js@@</script><script id="iv-terms-hook">@@BLOCK 63-iv-terms-hook.js@@</script><script id="iv-tour-hook">/* tour on demand v1: tour.js (30 KB) loads only for a first visit or a replay */(function(){var K='interval.tour.v1',t=null;function load(cb){if(!t){t=document.createElement('script');t.src='tour.js?v=@@HASH:tour.js@@';t.onerror=function(){t.remove();t=null};document.head.appendChild(t)}cb&&t.addEventListener('load',cb,{once:true})}var seen;try{seen=localStorage.getItem(K)}catch(e){seen='done'}window.IVTour={start:function(o){load(function(){window.IVTour.start!==stub.start&&window.IVTour.start(o)})},finish:function(){},reset:function(){try{localStorage.removeItem(K)}catch(e){}}};var stub=window.IVTour;seen||load()})()</script><script id="fw-amp">@@BLOCK 14-fw-amp.js@@</script>
 <!-- lab.js and sliderule.js load on demand (lab on demand v1) -->
 <script id="iv-marks">@@BLOCK 56-iv-marks.js@@</script><script id="fw-icons">@@BLOCK 15-fw-icons.js@@</script><script type="module">@@BLOCK 16-module.js@@</script>
 
@@ -44,7 +48,7 @@
 <style id="iv-band-style">@@BLOCK 18-iv-band-style.css@@</style>
 <script src="chords.js?v=@@HASH:chords.js@@"></script><script id="fw-script">@@BLOCK 19-fw-script.js@@</script>
 <script id="fw-touch">@@BLOCK 20-fw-touch.js@@</script>
-<script src="gesture.js"></script>
+<script src="gesture.js?v=@@HASH:gesture.js@@"></script>
 <style id="fw-set1">@@BLOCK 21-fw-set1.css@@</style>
 <style id="fw-spot">@@BLOCK 22-fw-spot.css@@</style>
 <style id="fw-landmarks-css">@@BLOCK 23-fw-landmarks-css.css@@</style>
@@ -52,17 +56,12 @@
 <script id="fw-vellum">@@BLOCK 25-fw-vellum.js@@</script>
 <style id="iv-fixes">@@BLOCK 26-iv-fixes.css@@</style>
 <style id="iv-drums">@@BLOCK 27-iv-drums.css@@</style>
-<script id="fw-ui1-bleed">@@BLOCK 28-fw-ui1-bleed.js@@</script>
 <style id="iv-foundation">@@BLOCK 29-iv-foundation.css@@</style><style id="iv-shell">@@BLOCK 30-iv-shell.css@@</style><style id="iv-views">@@BLOCK 31-iv-views.css@@</style><script>@@BLOCK 32-script.js@@</script><style id="iv-contract">@@BLOCK 33-iv-contract.css@@</style><style id="iv-cut-paper">@@BLOCK 34-iv-cut-paper.css@@</style><style id="iv-paper-baked">@@BLOCK 35-iv-paper-baked.css@@</style>
 <style id="iv-type">@@BLOCK 36-iv-type.css@@</style>
 <script id="fw-lamps">@@BLOCK 38-fw-lamps.js@@</script>
-<script id="iv-demo-fixes">@@BLOCK 39-iv-demo-fixes.js@@</script><!-- iv-demo-fixes v1 --><style id="iv-audit-polish">@@BLOCK 40-iv-audit-polish.css@@</style>
-<script id="iv-audit-polish-js">@@BLOCK 41-iv-audit-polish-js.js@@</script><script id="iv-lens-legible">@@BLOCK 42-iv-lens-legible.js@@</script><style id="iv-lens-legible-css">@@BLOCK 43-iv-lens-legible-css.css@@</style><script id="iv-chords-hook">@@BLOCK 44-iv-chords-hook.js@@</script><style id="iv-chords-hook-css">@@BLOCK 45-iv-chords-hook-css.css@@</style><style id="iv-black-paper">@@BLOCK 46-iv-black-paper.css@@</style>
-<style id="iv-quiet-tooth">@@BLOCK 47-iv-quiet-tooth.css@@</style>
-<style id="iv-fb-reach">@@BLOCK 48-iv-fb-reach.css@@</style>
-<script id="iv-fb-reach-js">@@BLOCK 49-iv-fb-reach-js.js@@</script>
+<style id="iv-audit-polish">@@BLOCK 40-iv-audit-polish.css@@</style>
+<script id="iv-lens-legible">@@BLOCK 42-iv-lens-legible.js@@</script><style id="iv-lens-legible-css">@@BLOCK 43-iv-lens-legible-css.css@@</style><style id="iv-chords-hook-css">@@BLOCK 45-iv-chords-hook-css.css@@</style><style id="iv-black-paper">@@BLOCK 46-iv-black-paper.css@@</style>
 <style id="iv-desk">@@BLOCK 50-iv-desk.css@@</style>
-<script id="iv-desk-js">@@BLOCK 51-iv-desk-js.js@@</script>
 <style id="iv-atlas-tokens">@@BLOCK 52-iv-atlas-tokens.css@@</style>
 <style id="iv-fbnav">@@BLOCK 53-iv-fbnav.css@@</style>
 <style id="iv-neck-grid">@@BLOCK 55-iv-neck-grid.css@@</style><style id="iv-marks-css">@@BLOCK 56-iv-marks.css@@</style><style id="iv-light">@@BLOCK 57-iv-light.css@@</style><style id="iv-jam-v2">@@BLOCK 58-iv-jam-v2.css@@</style><style id="iv-practice-v2">@@BLOCK 59-iv-practice-v2.css@@</style><style id="iv-nav">@@BLOCK 60-iv-nav.css@@</style><style id="iv-neck-v5">@@BLOCK 62-iv-neck-v5.css@@</style><script id="iv-tuner-hook">@@BLOCK 54-iv-tuner-hook.js@@</script><script id="iv-stand-hook">@@BLOCK 64-iv-stand-hook.js@@</script><style id="iv-index-tabs">@@BLOCK 65-iv-index-tabs.css@@</style>

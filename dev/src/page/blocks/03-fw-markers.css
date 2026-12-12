@@ -1,3 +1,4 @@
-
+@layer base {
 /* markers v1: Jam's four roles, and the legend that names them */
-.iv .iv-jam .udf-n.r-octave .udf-n-ring circle:not(#x) { stroke: var(--udf-ink2, var(--c-ink-2)); stroke-dasharray: none; stroke-width: 2.2; stroke-opacity: 1; }
+.iv .iv-jam .udf-n.r-octave .udf-n-ring > * { stroke: var(--udf-ink2, var(--c-ink-2)); stroke-dasharray: none; stroke-width: 2.2; stroke-opacity: 1; }
+}

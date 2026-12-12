@@ -11,7 +11,7 @@ hear: C4 D4 E4 F4 G4 A4 B4 C5
 read: E05
 read[guitar]: B11R
 read[ukulele]: u09
-see: Neck: every note | #/fretboard/map
+see: Neck: every note | #/fretboard/shapes?box=all
 practice: Name the note | #/practice/find-note?level=1
 s: Music uses seven letters, A to G, then starts again at A. Most neighbouring letters are two frets apart; B to C and E to F are only one.
 x: Play string 6 from open to fret 12, naming each natural note. Whatever it is tuned to, its open note comes back at fret 12.
@@ -43,7 +43,7 @@ hear: A3 A4 | A3+A4
 read: E05
 read[guitar]: E05.octave.1
 read[bass]: bs03
-see: Neck: same note elsewhere | #/fretboard/map
+see: Neck: same note elsewhere | #/fretboard/shapes?box=all
 s: The distance from a note to the next one with the same name: twelve semitones, twelve frets on one string. The higher note vibrates twice as fast, which is why the two blend so well they share a name.
 x[guitar]: Two strings over and two frets up gives the same note an octave higher; three frets if you cross the B string.
 x[bass]: Two strings over and two frets up gives the same note an octave higher.
@@ -59,7 +59,7 @@ read[guitar]: B01
 read[ukulele]: u06
 read[banjo]: bj00
 see: Intervals | #/fretboard/intervals?iv=m2
-practice: Hear an interval | #/practice/hear-interval?only=1,2
+practice: Interval Ear | #/practice/hear-interval?only=1,2
 s: The smallest step in most Western music: one fret. Twelve semitones make an octave. As an interval it's called a minor second.
 x: Play any fret, then the fret next to it. That rub is a semitone.
 
@@ -136,7 +136,7 @@ needs: pitch
 rel: octave; pitch-class
 hear: E4 E4 | E4+E4
 read: E05
-see: Neck: same note elsewhere | #/fretboard/map
+see: Neck: same note elsewhere | #/fretboard/shapes?box=all
 s: Two notes at exactly the same pitch. The same E4 lives in several places on the neck, and two of them played together ring in unison.
 x[guitar]: Play fret 5 on string 2 with string 1 open. Same E, two strings.
 
@@ -174,7 +174,7 @@ x: Press right behind the fret, not on top of it or halfway back. The buzz usual
 aka: fretboard; fretboards; fingerboard; fingerboards
 rel: fret; nut; string-numbers; fret-marker
 read: E05
-see: Neck | #/fretboard/map
+see: Neck | #/fretboard/shapes?box=all
 s: The front of the neck, where the fingers press the strings. Interval draws it the way TAB does: high string on top, nut on the left.
 
 @ nut | Nut
@@ -320,7 +320,7 @@ rel: b-string-shift; root; caged
 hear: A2 A3 | A2+A3
 read: E05.octave.1
 read[bass]: bs03
-see: Neck: same note elsewhere | #/fretboard/map
+see: Neck: same note elsewhere | #/fretboard/shapes?box=all
 s: The two-finger grip that finds the same note an octave up: two strings over and two frets up, or three frets when the shape crosses the B string. It's the quickest way to find a root anywhere.
 s[bass]: The grip that finds the same note an octave up: two strings over and two frets up. Root and octave together drive a lot of disco and rock bass lines.
 
@@ -331,7 +331,7 @@ needs: open-chord; root
 rel: scale-shape; barre-chord; arpeggio; octave-shape
 read: LX-CAGED
 see: Neck | #/fretboard/shapes
-practice: Shape memory | #/practice/shapes?level=2
+practice: Scale Shapes | #/practice/shapes?level=2
 s: Five open chord shapes, C, A, G, E and D, that link end to end up the neck as five ways to play one chord. Know where the root sits in each and any chord can be found anywhere.
 
 @ scale-shape | Scale shape (box)
@@ -341,7 +341,7 @@ rel: caged; three-nps; seams; minor-pentatonic
 read: LX-SHAPES
 read[guitar]: N04
 see: Neck | #/fretboard/shapes
-practice: Shape memory | #/practice/shapes?level=2
+practice: Scale Shapes | #/practice/shapes?level=2
 s: A fingering of a scale in one hand position, usually four or five frets wide. Laid end to end, a handful of shapes covers the whole neck and starts again at fret 12.
 
 @ seams | Seams
@@ -358,7 +358,7 @@ only: guitar; bass
 needs: scale-shape
 rel: scale-shape; alternate-picking; caged
 read: LX-SHAPES
-see: Neck: how it's built | #/fretboard/build
+see: Boxes: 3NPS | #/fretboard/boxes
 s: A scale fingering with exactly three notes on every string. The shapes are wider than boxes, but every string's pattern repeats, which suits fast, even picking.
 
 @ intonation | Intonation
@@ -416,6 +416,26 @@ hear: D3 G3 B3 E4
 read: ub00
 see: Instrument and tuning | action:inst
 s: The largest ukulele, tuned D G B E like the top four strings of a guitar. Guitar chord shapes work on it and keep their names.
+
+@ fdcag | FDCAG
+aka: FDCAG {cs}; FDCAG system; FDCAG shapes
+only: ukulele
+needs: open-chord; root
+rel: caged; scale-shape; chord-shape; campanella
+read: u13
+see: Boxes | #/fretboard/boxes
+practice: Scale Shapes | #/practice/shapes?level=2
+s: The ukulele's five linked chord and scale shapes, F, D, C, A and G, marching up the G C E A neck end to end. Because a ukulele's strings sit a fourth above a guitar's top four, guitar's CAGED becomes ukulele's FDCAG.
+
+@ campanella | Campanella
+aka: campanella; campanella style; campanella fingering
+only: ukulele
+needs: reentrant; scale
+rel: high-low-g; fdcag; fingerstyle; arpeggio
+hear: G4 A4 B4 C5 D5 E5 F#5 G5
+read: u13
+see: Neck | #/fretboard/shapes
+s: Italian for "little bell": playing consecutive scale notes across different strings instead of along one string, using the high fourth string so each note rings over the next like a small harp.
 
 @ extended-range | Extended-range instruments
 aka: seven-string; seven-string guitar; seven-string guitars; eight-string; eight-string guitar; 7-string; 8-string; five-string bass; 5-string bass; six-string bass; extended-range; extended range

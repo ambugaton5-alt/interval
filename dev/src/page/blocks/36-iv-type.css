@@ -1,169 +1,170 @@
-
+@layer theme.paper {
 /* iv-type v1: one family for cut paper; see dev/patches/99za_type.py and dev/design/CUT_PAPER.md (Type) */
-.iv:not(#cp):not(#cq):not(#cr), .iv .udf:not(#cp):not(#cq):not(#cr), .iv .ivst:not(#cp):not(#cq):not(#cr), .iv .ivst-sheet:not(#cp):not(#cq):not(#cr), html:has(.iv) .ivt-root:not(#cp):not(#cq):not(#cr){--iv-sans:"UDF Accidentals","Interval Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--iv-serif:var(--iv-sans);--udf-font:var(--iv-sans);--udf-serif:var(--iv-sans);
+.iv, .iv .udf, .iv .ivst, .iv .ivst-sheet, html:has(.iv) .ivt-root{--iv-sans:"UDF Accidentals","Interval Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--iv-serif:var(--iv-sans);--udf-font:var(--iv-sans);--udf-serif:var(--iv-sans);
   --fw-num:"UDF Accidentals","Interval Figures","Interval Sans",system-ui,sans-serif;--fw-mono:var(--fw-num);--fw-glyph:var(--iv-sans)}
-.iv:not(#cp):not(#cq):not(#cr), html:has(.iv) .ivt-root:not(#cp):not(#cq):not(#cr){font-family:var(--iv-sans);font-optical-sizing:auto;font-kerning:normal;font-synthesis-weight:none;
+.iv, html:has(.iv) .ivt-root{font-family:var(--iv-sans);font-optical-sizing:auto;font-kerning:normal;font-synthesis-weight:none;
   -webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 /* titles: 600, tracked in; lines balanced so a title never leaves one word below */
-.iv h1:not(#cp):not(#cq):not(#cr),
-.iv h2:not(#cp):not(#cq):not(#cr),
-.iv .iv-title:not(#cp):not(#cq):not(#cr),
-.iv .iv-h:not(#cp):not(#cq):not(#cr),
-.iv .udf-q-t:not(#cp):not(#cq):not(#cr),
-.iv .iv-article-title:not(#cp):not(#cq):not(#cr),
-.iv .iv-lx-h1:not(#cp):not(#cq):not(#cr),
-.iv .iv-tool-title:not(#cp):not(#cq):not(#cr),
-.iv .ivsr-h:not(#cp):not(#cq):not(#cr),
-.iv .px-prompt-t:not(#cp):not(#cq):not(#cr),
-.iv .iv-pr-prompt:not(#cp):not(#cq):not(#cr),
-.iv .iv-sheet-head h2:not(#cp):not(#cq):not(#cr),
-.iv .iv-panel-title h2:not(#cp):not(#cq):not(#cr),
-.iv .px-setname strong:not(#cp):not(#cq):not(#cr),
-.iv .pa-tunebtn strong:not(#cp):not(#cq):not(#cr),
-.iv .ivdr-name:not(#cp):not(#cq):not(#cr),
-.iv .iv-ln-card-title:not(#cp):not(#cq):not(#cr),
-.iv .iv-prose h2:not(#cp):not(#cq):not(#cr),
-.iv .iv-ig-big strong:not(#cp):not(#cq):not(#cr), .ivt-root .ivt-title:not(#cp):not(#cq):not(#cr){font-family:var(--iv-sans);font-style:normal;font-weight:600;letter-spacing:-.014em;text-wrap:balance}
-.iv h3:not(#cp):not(#cq):not(#cr), .iv .iv-lx-box-h .iv-h:not(#cp):not(#cq):not(#cr), .iv .pa-partner-h .iv-h:not(#cp):not(#cq):not(#cr) {font-family:var(--iv-sans);font-style:normal;font-weight:600;letter-spacing:-.006em;text-wrap:balance}
-.iv .iv-brand-t:not(#cp):not(#cq):not(#cr), .iv .fw-wm:not(#cp):not(#cq):not(#cr), .ivt-root .ivt-word:not(#cp):not(#cq):not(#cr){font-family:var(--iv-sans);font-style:normal;font-weight:600;letter-spacing:-.02em;font-variation-settings:normal}
+.iv h1,
+.iv h2,
+.iv .iv-title,
+.iv .iv-h,
+.iv .udf-q-t,
+.iv .iv-article-title,
+.iv .iv-lx-h1,
+.iv .iv-tool-title,
+.iv .ivsr-h,
+.iv .px-prompt-t,
+.iv .iv-pr-prompt,
+.iv .iv-sheet-head h2,
+.iv .iv-panel-title h2,
+.iv .px-setname strong,
+.iv .pa-tunebtn strong,
+.iv .ivdr-name,
+.iv .iv-ln-card-title,
+.iv .iv-prose h2,
+.iv .iv-ig-big strong, .ivt-root .ivt-title{font-family:var(--iv-sans);font-style:normal;font-weight:600;letter-spacing:-.014em;text-wrap:balance}
+.iv h3, .iv .iv-lx-box-h .iv-h, .iv .pa-partner-h .iv-h {font-family:var(--iv-sans);font-style:normal;font-weight:600;letter-spacing:-.006em;text-wrap:balance}
+.iv .iv-brand-t, .iv .fw-wm, .ivt-root .ivt-word{font-family:var(--iv-sans);font-style:normal;font-weight:600;letter-spacing:-.02em;font-variation-settings:normal}
 
 /* chord names: the heaviest ink on a card */
-.iv .iv-jam-sym:not(#cp):not(#cq):not(#cr),
-.iv .ivst-cn:not(#cp):not(#cq):not(#cr),
-.iv .iv-jg-now > strong:not(#cp):not(#cq):not(#cr),
-.iv .fw-chart figcaption b:not(#cp):not(#cq):not(#cr),
-.iv .udf-chipnote:not(#cp):not(#cq):not(#cr),
-.iv .pa-chart b:not(#cp):not(#cq):not(#cr),
-.iv .ivsr-pick b:not(#cp):not(#cq):not(#cr),
-.iv .ivdr-cchip b:not(#cp):not(#cq):not(#cr),
-.iv .ivst-chip b:not(#cp):not(#cq):not(#cr),
-.iv .iv-chordchip strong:not(#cp):not(#cq):not(#cr),
-.iv .iv-ig-chip strong:not(#cp):not(#cq):not(#cr),
-.iv .px-cc-from:not(#cp):not(#cq):not(#cr),
-.iv .px-cc-to:not(#cp):not(#cq):not(#cr),
-.iv .udf-chip-main:not(#cp):not(#cq):not(#cr),
-.iv .ivsr-key output:not(#cp):not(#cq):not(#cr){font-family:var(--iv-sans);font-style:normal;font-weight:650;letter-spacing:-.008em}
+.iv .iv-jam-sym,
+.iv .ivst-cn,
+.iv .iv-jg-now > strong,
+.iv .fw-chart figcaption b,
+.iv .udf-chipnote,
+.iv .pa-chart b,
+.iv .ivsr-pick b,
+.iv .ivdr-cchip b,
+.iv .ivst-chip b,
+.iv .iv-chordchip strong,
+.iv .iv-ig-chip strong,
+.iv .px-cc-from,
+.iv .px-cc-to,
+.iv .udf-chip-main,
+.iv .ivsr-key output{font-family:var(--iv-sans);font-style:normal;font-weight:650;letter-spacing:-.008em}
 
 /* captions: upright, secondary; italic is for emphasis in prose */
-.iv .udf-tab-q:not(#cp):not(#cq):not(#cr),
-.iv .udf-credit:not(#cp):not(#cq):not(#cr),
-.iv .udf-ribbon.is-shape .udf-ribbon-label:not(#cp):not(#cq):not(#cr),
-.iv .iv-question:not(#cp):not(#cq):not(#cr),
-.iv .iv-jam-form small:not(#cp):not(#cq):not(#cr),
-.iv .iv-coc-sub:not(#cp):not(#cq):not(#cr),
-.iv .fw-chart figcaption i:not(#cp):not(#cq):not(#cr),
-.iv .ivb-prog .iv-jam-form small.ivb-prog-meta:not(#cp):not(#cq):not(#cr),
-.iv .ivs-pal small:not(#cp):not(#cq):not(#cr),
-.iv .ivj-sec-of:not(#cp):not(#cq):not(#cr),
-.iv .ivdr-hint:not(#cp):not(#cq):not(#cr),
-.iv .ivdr-note:not(#cp):not(#cq):not(#cr),
-.iv .ivj-libsum small:not(#cp):not(#cq):not(#cr),
-.iv .ivt-word:not(#cp):not(#cq):not(#cr),
-.iv .pa-said:not(#cp):not(#cq):not(#cr),
-.iv .iv-tool-title:not(#cp):not(#cq):not(#cr){font-family:var(--iv-sans);font-style:normal;font-weight:450;letter-spacing:0}
-.iv .iv-jam-num:not(#cp):not(#cq):not(#cr),
-.iv .ivst-rn:not(#cp):not(#cq):not(#cr),
-.iv .iv-chordchip small:not(#cp):not(#cq):not(#cr),
-.iv .ivsr-lk b:not(#cp):not(#cq):not(#cr){font-family:var(--iv-sans);font-style:normal;font-weight:500;letter-spacing:.02em}
+.iv .udf-tab-q,
+.iv .udf-credit,
+.iv .udf-ribbon.is-shape .udf-ribbon-label,
+.iv .iv-question,
+.iv .iv-jam-form small,
+.iv .iv-coc-sub,
+.iv .fw-chart figcaption i,
+.iv .ivb-prog .iv-jam-form small.ivb-prog-meta,
+.iv .ivs-pal small,
+.iv .ivj-sec-of,
+.iv .ivdr-hint,
+.iv .ivdr-note,
+.iv .ivj-libsum small,
+.iv .ivt-word,
+.iv .pa-said,
+.iv .iv-tool-title{font-family:var(--iv-sans);font-style:normal;font-weight:450;letter-spacing:0}
+.iv .iv-jam-num,
+.iv .ivst-rn,
+.iv .iv-chordchip small,
+.iv .ivsr-lk b{font-family:var(--iv-sans);font-style:normal;font-weight:500;letter-spacing:.02em}
 
 /* overlines: small caps-height labels, tracked out */
-.iv .iv-kicker:not(#cp):not(#cq):not(#cr), .iv .iv-label:not(#cp):not(#cq):not(#cr), .iv .udf-q-sub:not(#cp):not(#cq):not(#cr), .iv .udf-field-label:not(#cp):not(#cq):not(#cr), .iv .iv-field-label:not(#cp):not(#cq):not(#cr), .iv .iv-coc-fnname:not(#cp):not(#cq):not(#cr), .iv .iv-dock-owner:not(#cp):not(#cq):not(#cr), .iv .iv-lx-kind:not(#cp):not(#cq):not(#cr), .iv .iv-kp-label:not(#cp):not(#cq):not(#cr), .iv .iv-sheet-sec h3:not(#cp):not(#cq):not(#cr), .iv caption:not(#cp):not(#cq):not(#cr), .iv .ivsr-gt:not(#cp):not(#cq):not(#cr), .iv .ivsr-facts dt:not(#cp):not(#cq):not(#cr), .iv .ivdr-barslab:not(#cp):not(#cq):not(#cr), .iv .ivb-rar:not(#cp):not(#cq):not(#cr), .iv .iv-fig-diff dt:not(#cp):not(#cq):not(#cr), .iv .iv-lx-go small:not(#cp):not(#cq):not(#cr), .iv .ivdr-cchip small:not(#cp):not(#cq):not(#cr) {font-family:var(--iv-sans);font-size:var(--iv-t-xs);font-weight:650;letter-spacing:.07em;line-height:1.3}
+.iv .iv-kicker, .iv .iv-label, .iv .udf-q-sub, .iv .udf-field-label, .iv .iv-field-label, .iv .iv-coc-fnname, .iv .iv-dock-owner, .iv .iv-lx-kind, .iv .iv-kp-label, .iv .iv-sheet-sec h3, .iv caption, .iv .ivsr-gt, .iv .ivsr-facts dt, .iv .ivdr-barslab, .iv .ivb-rar, .iv .iv-fig-diff dt, .iv .iv-lx-go small, .iv .ivdr-cchip small {font-family:var(--iv-sans);font-size:var(--iv-t-xs);font-weight:650;letter-spacing:.07em;line-height:1.3}
 
 /* keys: one weight for a label (550), one for ink stock and the chosen segment (600), quieter for links (500);
    the app had 400, 550, 650 and 700 side by side, and a segment jumped in width as it was chosen */
-.iv :is(.iv-btn-t, .udf-btn-t, .ivj-progbtn-t, .ivj-shapes-t, .ivj-looplbl, .ivdr-insp-t):not(#cp):not(#cq):not(#cr){font-weight:550}
-.iv :is(.iv-btn.is-primary, .udf-btn.is-primary, .iv-jam-play, .px-go) :is(.iv-btn-t, .udf-btn-t):not(#cp):not(#cq):not(#cr):not(#cs){font-weight:600}
-.iv :is(.iv-btn.is-quiet, .iv-btn.is-link, .udf-btn.is-quiet) :is(.iv-btn-t, .udf-btn-t):not(#cp):not(#cq):not(#cr):not(#cs){font-weight:500}
-.iv :is(.iv-seg, .udf-seg, .ivst-seg) > button:not(#cp):not(#cq):not(#cr){font-weight:500}
-.iv :is(.iv-seg, .udf-seg, .ivst-seg) > button:is(.is-on, [aria-checked=true], [aria-selected=true], [aria-pressed=true]):not(#cp):not(#cq):not(#cr):not(#cs){font-weight:600}
-.iv :is(.iv-chip, .udf-chip, .iv-lx-chip, .iv-ln-chip, .ivb-genre, .px-chip):not(#cp):not(#cq):not(#cr){font-weight:500}
-.iv :is(.iv-chip, .udf-chip, .iv-lx-chip, .iv-ln-chip, .ivb-genre, .px-chip):is(.is-on, [aria-pressed=true], [aria-checked=true]):not(#cp):not(#cq):not(#cr):not(#cs){font-weight:600}
+.iv :is(.iv-btn-t, .udf-btn-t, .ivj-progbtn-t, .ivj-shapes-t, .ivj-looplbl, .ivdr-insp-t){font-weight:550}
+.iv :is(.iv-btn.is-primary, .udf-btn.is-primary, .iv-jam-play, .px-go) :is(.iv-btn-t, .udf-btn-t){font-weight:600}
+.iv :is(.iv-btn.is-quiet, .iv-btn.is-link, .udf-btn.is-quiet) :is(.iv-btn-t, .udf-btn-t){font-weight:500}
+.iv :is(.iv-seg, .udf-seg, .ivst-seg) > button{font-weight:500}
+.iv :is(.iv-seg, .udf-seg, .ivst-seg) > button:is(.is-on, [aria-checked=true], [aria-selected=true], [aria-pressed=true]){font-weight:600}
+.iv :is(.iv-chip, .udf-chip, .iv-lx-chip, .iv-ln-chip, .ivb-genre, .px-chip){font-weight:500}
+.iv :is(.iv-chip, .udf-chip, .iv-lx-chip, .iv-ln-chip, .ivb-genre, .px-chip):is(.is-on, [aria-pressed=true], [aria-checked=true]){font-weight:600}
 
 /* reading */
-.iv :is(.iv-prose, .iv-article) :is(p, li):not(#cp):not(#cq):not(#cr){line-height:1.6;text-wrap:pretty;font-family:var(--iv-read,inherit)}
-.iv :is(p, li, dd, figcaption, .iv-note):not(#cp):not(#cq):not(#cr){text-wrap:pretty}
+.iv :is(.iv-prose, .iv-article) :is(p, li){line-height:1.6;text-wrap:pretty;font-family:var(--iv-read,inherit)}
+.iv :is(p, li, dd, figcaption, .iv-note){text-wrap:pretty}
 
 /* the floor */
-.iv .fw-neckmap-label small:not(#cp):not(#cq):not(#cr){font-size:var(--iv-t-xs)}
-.iv .ivst-bno:not(#cp):not(#cq):not(#cr){font-size:var(--iv-t-xs)}
-.iv .ivst-pc .ivst-rn:not(#cp):not(#cq):not(#cr){font-size:var(--iv-t-xs)}
-.iv .ivdr-thumb-n:not(#cp):not(#cq):not(#cr){font-size:var(--iv-t-xs)}
-.iv .k-ghost i:not(#cp):not(#cq):not(#cr){font-size:var(--iv-t-xs)}
-.iv .pa-chart-n:not(#cp):not(#cq):not(#cr){font-size:var(--iv-t-xs)}
-.iv .ivdr-sbtn span:not(#cp):not(#cq):not(#cr){font-size:var(--iv-t-xs)}
-.iv .ivst-pc kbd:not(#cp):not(#cq):not(#cr){font-size:var(--iv-t-xs)}
-.iv .iv-jam-bar-n:not(#cp):not(#cq):not(#cr){font-size:var(--iv-t-xs)}
+.iv .fw-neckmap-label small{font-size:var(--iv-t-xs)}
+.iv .ivst-bno{font-size:var(--iv-t-xs)}
+.iv .ivst-pc .ivst-rn{font-size:var(--iv-t-xs)}
+.iv .ivdr-thumb-n{font-size:var(--iv-t-xs)}
+.iv .k-ghost i{font-size:var(--iv-t-xs)}
+.iv .pa-chart-n{font-size:var(--iv-t-xs)}
+.iv .ivdr-sbtn span{font-size:var(--iv-t-xs)}
+.iv .ivst-pc kbd{font-size:var(--iv-t-xs)}
+.iv .iv-jam-bar-n{font-size:var(--iv-t-xs)}
 
 /* ================================================================ fit: crowding, stacking, overflow (typo_audit.py) */
 /* The fretboard place was height:100% while its tool ran on below, so the reading bar (links, "Jam in this key")
    printed over the tool's hints and controls. The place now grows with the tool and the bar follows it. */
-.iv .iv-place-fretboard:not(#cp):not(#cq):not(#cr){height:auto;min-height:100%}
-.iv .iv-place-fretboard > .iv-udf:not(#cp):not(#cq):not(#cr){height:auto;flex:1 0 auto}
+.iv .iv-place-fretboard{height:auto;min-height:100%}
+.iv .iv-place-fretboard > .iv-udf{height:auto;flex:1 0 auto}
 /* Lenses: a single grid track sized to its widest child pushed every card 18 px past a 360 px screen */
-.iv .iv-ln:not(#cp):not(#cq):not(#cr){grid-template-columns:minmax(0, 1fr)}
-.iv .iv-ln > *:not(#cp):not(#cq):not(#cr){min-width:0}
+.iv .iv-ln{grid-template-columns:minmax(0, 1fr)}
+.iv .iv-ln > *{min-width:0}
 
 /* Jam's title is a title that opens a sheet, printed on the page, not a key: no paper, room for its caret */
-.iv .ivj-titlebtn:not(#cp):not(#cq):not(#cr):not(#cs):not(#ct), .iv .ivj-titlebtn:hover:not(#cp):not(#cq):not(#cr):not(#cs):not(#ct), .iv .ivj-titlebtn:active:not(#cp):not(#cq):not(#cr):not(#cs):not(#ct){background:none;border-image-source:none;box-shadow:none;
+.iv .ivj-titlebtn, .iv .ivj-titlebtn:hover, .iv .ivj-titlebtn:active{background:none;border-image-source:none;box-shadow:none;
   transform:none;border-radius:8px;padding:2px 6px 2px 0;gap:9px;min-width:0;max-width:100%}
-.iv .ivj-titlebtn:active:not(#cp):not(#cq):not(#cr):not(#cs):not(#ct){opacity:.6}
-.iv .ivj-titlebtn .iv-h:not(#cp):not(#cq):not(#cr):not(#cs){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;line-height:1.2}
+.iv .ivj-titlebtn:active{opacity:.6}
+.iv .ivj-titlebtn .iv-h{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;line-height:1.2}
 
 /* tempo: the number and its unit are one reading, not touching */
-.iv .ivj-bpm:not(#cp):not(#cq):not(#cr){gap:.3em}
-.iv .ivj-bpm small:not(#cp):not(#cq):not(#cr){font-size:var(--iv-t-s);letter-spacing:.01em}
+.iv .ivj-bpm{gap:.3em}
+.iv .ivj-bpm small{font-size:var(--iv-t-s);letter-spacing:.01em}
 /* a chord link inside a paragraph has room inside its highlight */
-.iv .iv-varlink:not(#cp):not(#cq):not(#cr){padding:1px 7px 1px 6px}
+.iv .iv-varlink{padding:1px 7px 1px 6px}
 /* drum strength keys: labels at the floor need a wider key */
-.iv .ivdr-sbtn:not(#cp):not(#cq):not(#cr){min-width:52px;padding:3px 6px 2px}
-.iv .ivdr-sbtn span:not(#cp):not(#cq):not(#cr){letter-spacing:.02em}
+.iv .ivdr-sbtn{min-width:52px;padding:3px 6px 2px}
+.iv .ivdr-sbtn span{letter-spacing:.02em}
 /* the backing-track builder's settings wrap instead of running off the sheet */
-.iv .ivst-settings:not(#cp):not(#cq):not(#cr){flex-wrap:wrap;overflow:visible;row-gap:10px}
+.iv .ivst-settings{flex-wrap:wrap;overflow:visible;row-gap:10px}
 /* the call-and-answer tune: its name and its key line no longer touch */
-.iv .pa-tunebtn strong:not(#cp):not(#cq):not(#cr){line-height:1.2}
-.iv .pa-tunebtn small:not(#cp):not(#cq):not(#cr){margin-top:2px}
+.iv .pa-tunebtn strong{line-height:1.2}
+.iv .pa-tunebtn small{margin-top:2px}
 /* the mode rule's keys: a name and its chord on two clear lines */
-.iv .ivsr-lk b:not(#cp):not(#cq):not(#cr){line-height:1.25}
-.iv .ivsr-lk small:not(#cp):not(#cq):not(#cr){line-height:1.3}
+.iv .ivsr-lk b{line-height:1.25}
+.iv .ivsr-lk small{line-height:1.3}
 /* rows of chips that scroll fade at the edge they continue past, instead of cutting a chip against the next control */
-.iv :is(.iv-lx-chips, .iv-ln-chips, .ivb-genres, .pa-personas, .ivc-entry-chips, .ivc-chips, .ivc-keys, .ivc-row):not(#cp):not(#cq):not(#cr){-webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+.iv :is(.iv-lx-chips, .iv-ln-chips, .ivb-genres, .pa-personas, .ivc-entry-chips, .ivc-chips, .ivc-keys, .ivc-row){-webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 28px), transparent);
   mask-image:linear-gradient(90deg, #000 calc(100% - 28px), transparent)}
 /* reading links in the fretboard header: one line each, giving way with an ellipsis rather than stacking in two
    lines or running into each other; below 1500 px the header has no room for them (the place's own bar keeps its links) */
-.iv .iv-fb-nav .iv-fb-read:not(#cp):not(#cq):not(#cr){display:block;line-height:44px;min-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+.iv .iv-fb-nav .iv-fb-read{display:block;line-height:44px;min-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   max-width:28ch;min-width:0;flex:0 1 auto}
-@media (max-width:1499px){ .iv .iv-fb-nav .iv-fb-read:not(#cp):not(#cq):not(#cr){display:none} }
+@media (max-width: 1099px) { .iv .iv-fb-nav .iv-fb-read{display:none} }
 /* the library's topic chips stop where the view switch begins (their phone edge-bleed ran under it) */
-@media (min-width:600px){ .iv .iv-lx-chips:not(#cp):not(#cq):not(#cr){margin-right:0;padding-right:0} }
+@media (min-width: 641px) { .iv .iv-lx-chips{margin-right:0;padding-right:0} }
 /* small phones: Jam's title steps down a size */
-@media (max-width:380px){
-  .iv .iv-jam .ivj-titlebtn .iv-h:not(#cp):not(#cq):not(#cr):not(#cs):not(#ct){font-size:var(--iv-t-l)}
-  .iv .iv-jam .ivj-titlebtn:not(#cp):not(#cq):not(#cr):not(#cs):not(#ct){gap:7px}
-  .iv .ivj-buildbtn :is(svg, .iv-ico):not(#cp):not(#cq):not(#cr){display:none}
+@media (max-width: 640px) {
+  .iv .iv-jam .ivj-titlebtn .iv-h{font-size:var(--iv-t-l)}
+  .iv .iv-jam .ivj-titlebtn{gap:7px}
+  .iv .ivj-buildbtn :is(svg, .iv-ico){display:none}
 }
 /* landscape phones: one row carries the title and the transport, so Play and Shapes show their marks only and the
    title keeps its name (it was cut to "Fo…") */
-@media (orientation:landscape) and (max-height:520px){
-  .iv .ivj-transport .iv-jam-play:not(#cp):not(#cq):not(#cr){flex:0 0 52px;width:52px;min-width:52px;padding:0;justify-content:center}
-  .iv .ivj-transport .iv-jam-play .iv-btn-t:not(#cp):not(#cq):not(#cr), .iv .ivj-shapesbtn .ivj-shapes-t:not(#cp):not(#cq):not(#cr){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (orientation: landscape) and (max-height: 520px) {
+  .iv .ivj-transport .iv-jam-play{flex:0 0 52px;width:52px;min-width:52px;padding:0;justify-content:center}
+  .iv .ivj-transport .iv-jam-play .iv-btn-t, .iv .ivj-shapesbtn .ivj-shapes-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
 /* Lenses' hand ladder (Fingering, + Neighbour, Bridge, Whole neck) runs off a 360 px screen: two by two there */
-@media (max-width:380px){
-  .iv .iv-ln-field > .iv-seg:not(#cp):not(#cq):not(#cr){display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));overflow:visible;width:100%}
+@media (max-width: 640px) {
+  .iv .iv-ln-field > .iv-seg{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));overflow:visible;width:100%}
 }
 /* Jam's guide: the four views (Key, Chord, Chord tones, Pentatonic) ran 10 px past a 360 px screen */
-@media (max-width:380px){
-  .iv .iv-jg-bar .iv-seg > button:not(#cp):not(#cq):not(#cr):not(#cs){padding-inline:8px}
-  .iv .iv-jg-bar .iv-seg:not(#cp):not(#cq):not(#cr){min-width:0;max-width:100%}
+@media (max-width: 640px) {
+  .iv .iv-jg-bar .iv-seg > button{padding-inline:8px}
+  .iv .iv-jg-bar .iv-seg{min-width:0;max-width:100%}
 }
 /* the Chord book (99s_chords): a chart's name and its note, a chord tone and its degree, the chord and its long name
    sat on each other at line-height 1; an accidental inside a small label fell to 9 px */
-.iv .ivc-chart figcaption :is(b, i):not(#cp):not(#cq):not(#cr){line-height:1.25}
-.iv .ivc-tone :is(b, small):not(#cp):not(#cq):not(#cr){line-height:1.2}
-.iv .ivc-title .iv-h:not(#cp):not(#cq):not(#cr){line-height:1.12;margin-bottom:4px}
-.iv small .fw-c-acc:not(#cp):not(#cq):not(#cr), .iv .ivc-chart figcaption .fw-c-acc:not(#cp):not(#cq):not(#cr){font-size:1em}
+.iv .ivc-chart figcaption :is(b, i){line-height:1.25}
+.iv .ivc-tone :is(b, small){line-height:1.2}
+.iv .ivc-title .iv-h{line-height:1.12;margin-bottom:4px}
+.iv small .fw-c-acc, .iv .ivc-chart figcaption .fw-c-acc{font-size:1em}
 /* Settings: four colour previews do not fit one row on a phone; two by two */
-@media (max-width:520px){
-  .iv .iv-seg[aria-label="Colour preview"]:not(#cp):not(#cq):not(#cr){display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));width:100%}
+@media (max-width: 640px) {
+  .iv .iv-seg[aria-label="Colour-vision preview"]{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));width:100%}
+}
 }

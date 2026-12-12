@@ -4,6 +4,24 @@
 //   { t:"lens", demo:"D01" }                                         a stepped demonstration
 //   { t:"lens", lens:"seam", opts:{}, setup:{tonic,scale,tuning,fg}, scope, anchor:[s,f],
 //     title, lead, predict:{q,a}, practise:"E04", alt }                  one lens, ready to poke
+const LENS_PX_MAP = {
+  E01: ['find-note', 1, 'Note Finder'],
+  E02: ['find-note', 4, 'Note Finder · Same pitch'],
+  E03: ['find-note', 5, 'Note Finder · Octaves'],
+  E04: ['find-note', 5, 'Note Finder · Octaves'],
+  E05: ['shapes', 3, 'Scale Shapes · Play it from memory'],
+  E06: ['shapes', 4, 'Scale Shapes · Find the doorway'],
+  E07: ['shapes', 5, 'Scale Shapes · Cross and return'],
+  E08: ['shapes', 1, 'Scale Shapes · Play along'],
+  E09: ['build', 2, 'Formula Builder · One string'],
+  E10: ['play-back', 2, 'Echo & Play Back'],
+  E11: ['build', 1, 'Formula Builder · Spell a triad', 'target=triad'],
+  E12: ['caged', 4, 'Shape Connections · Grow into the scale'],
+  E13: ['land', 4, 'Target the Chord · What stays'],
+  E14: ['land', 1, 'Target the Chord'],
+  E15: ['hear-degree', 1, 'Tonal Gravity'],
+  E16: ['find-note', 4, 'Note Finder · Same pitch'],
+};
 function openHref(b, d) {
   const su = (d ? d.setup : b.setup) || {};
   const q = new URLSearchParams();
@@ -86,7 +104,14 @@ function block(b, api, reading) {
     panel,
     l('div', { class: 'iv-row iv-ln-fig-foot' },
       l('a', { class: 'iv-textlink', href: openHref(b, d), 'data-k': 'lf-open', onclick: () => stop(api) }, d || !L ? 'Open it on the Fretboard' : `Open ${L.title} on the Fretboard`),
-      ex ? l('a', { class: 'iv-textlink', href: `#/practice/lens.${exId}?fresh=1&from=${encodeURIComponent('library/' + (reading ? reading.id : ''))}`, 'data-k': 'lf-practise', title: ex.objective }, `Practice: ${ex.title}`) : null),
+      ex ? (() => {
+        const mp = LENS_PX_MAP[exId];
+        const pxHref = mp
+          ? `#/practice/${mp[0]}?level=${mp[1]}${mp[3] ? '&' + mp[3] : ''}&from=${encodeURIComponent('library/' + (reading ? reading.id : ''))}`
+          : `#/practice/lens.${exId}?fresh=1&from=${encodeURIComponent('library/' + (reading ? reading.id : ''))}`;
+        const pxTitle = mp ? mp[2] : ex.title;
+        return l('a', { class: 'iv-textlink', href: pxHref, 'data-k': 'lf-practise', title: ex.objective }, `Practice: ${pxTitle}`);
+      })() : null),
     b.caption || b.alt ? l('p', { class: 'iv-ln-alt' }, b.caption || b.alt) : null].filter(Boolean));
   render();
   whenNear(fig, () => { built = true; S.draw({ refit: true }); });

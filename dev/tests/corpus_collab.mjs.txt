@@ -1,0 +1,307 @@
+/**
+ * Interval Corpus Collaboration Suite — End-to-End Verification Test.
+ * Run with: node dev/tests/corpus_collab.mjs.txt
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { ROOT, analyzeVoicing } from '../corpus/theory.mjs';
+import { compileTerms, compileFacts, compileLickbook } from '../corpus/builders.mjs';
+import {
+  getCorpusOverview,
+  getItemAsMarkdown,
+  validateMarkdownText,
+  scaffoldTemplate,
+} from '../corpus/store.mjs';
+import { exportPacket, importPacket } from '../corpus/packets.mjs';
+
+let passed = 0;
+function check(name, fn) {
+  fn();
+  passed++;
+  console.log(`  ok   ${name}`);
+}
+
+console.log('==> 1. Byte-for-byte builder parity with shipped artifacts');
+check('terms.json matches Node terms compiler byte for byte', () => {
+  const t = compileTerms({ root: ROOT, write: false });
+  assert.equal(t.ok, true, t.errors.join('; '));
+  assert.equal(t.matchesDisk, true);
+});
+check('facts.json matches Node facts compiler byte for byte', () => {
+  const f = compileFacts({ root: ROOT, write: false });
+  assert.equal(f.ok, true, f.errors.join('; '));
+  assert.equal(f.matchesDisk, true);
+});
+check('licks.json matches Node lickbook compiler byte for byte', () => {
+  const l = compileLickbook({ root: ROOT, write: false });
+  assert.equal(l.ok, true, l.errors.join('; '));
+  assert.equal(l.matchesDisk, true);
+});
+
+console.log('==> 2. Live corpus round-trip decompile & re-validate');
+check('overview loads all 7 corpus domains', () => {
+  const ov = getCorpusOverview(ROOT);
+  assert.ok(ov.counts.readings >= 180);
+  assert.ok(ov.counts.examples >= 200);
+  assert.ok(ov.counts.terms >= 300);
+  assert.ok(ov.counts.facts >= 130);
+  assert.ok(ov.counts.progressions >= 150);
+  assert.ok(ov.counts.licks >= 150);
+});
+
+for (const [dom, id] of [
+  ['reading', 'B00'],
+  ['reading', 'E07'],
+  ['reading', 'BTS-CREEP'],
+  ['term', 'borrowed-chord'],
+  ['fact', 'b-string'],
+  ['progression', 'axis'],
+  ['lick', 'bl-box'],
+]) {
+  check(`round-trip ${dom}:${id} decompiles and validates cleanly`, () => {
+    const item = getItemAsMarkdown(dom, id, ROOT);
+    assert.ok(item && item.markdown.length > 40);
+    const res = validateMarkdownText(item.markdown, { hintDomain: dom, root: ROOT });
+    assert.equal(res.ok, true, res.errors.join('; '));
+  });
+}
+
+console.log('==> 3. Adversarial voice, music-theory, and route guardrails');
+check('catches Tess Calder banned clichés and UK practise verb', () => {
+  const bad = `---
+domain: reading
+id: BAD-VOICE
+title: "Test"
+kind: lesson
+summary: "Let's dive in to unlock this magical guitar secret while practising!"
+---
+
+Here's the thing: great job on your musical journey.
+`;
+  const res = validateMarkdownText(bad, { root: ROOT });
+  assert.equal(res.ok, false);
+  assert.ok(res.errors.some((e) => e.includes('lets')));
+  assert.ok(res.errors.some((e) => e.includes('magic')));
+  assert.ok(res.errors.some((e) => e.includes('unlock')));
+});
+
+check('catches wrong fret-to-pitch math in interactive examples', () => {
+  const badEx = `---
+domain: example
+id: bad-pitch
+title: "Wrong pitch test"
+instrument: guitar
+tuning: standard
+bpm: 72
+---
+## Variant: v1 | Bad note on B string
+events:
+  - 0.0 | 1.0 | 2:3=E4
+`;
+  const res = validateMarkdownText(badEx, { root: ROOT });
+  assert.equal(res.ok, false);
+  assert.ok(res.errors[0].includes('sounds D4 (MIDI 62), not E4 (MIDI 64)'), res.errors[0]);
+});
+
+check('catches unplayable frets 1..4 on banjo short 5th string', () => {
+  const v = analyzeVoicing({ tuning: 'banjoOpenG', contacts: [[5, 3]] }, ROOT);
+  assert.equal(v.ok, false);
+  assert.ok(v.errors[0].includes('starts at fret 5'), v.errors[0]);
+});
+
+check('catches broken internal practice & reading routes', () => {
+  const badTerm = `---
+domain: term
+id: bad-route-term
+title: "Broken Route"
+topic: harmony
+read: DOES-NOT-EXIST
+practice: Fake Drill | #/practice/not-a-real-drill
+s: "A short sentence in clean reference style."
+---
+`;
+  const res = validateMarkdownText(badTerm, { root: ROOT });
+  assert.equal(res.ok, false);
+  assert.ok(res.errors.some((e) => e.includes('DOES-NOT-EXIST')));
+  assert.ok(res.errors.some((e) => e.includes('not-a-real-drill')));
+});
+
+check('catches partner lick naming a degree the lick never plays', () => {
+  const badLick = `---
+domain: lick
+id: bl-box
+name: "The box bend"
+line:
+  - "Plays {b2} over {chord}."
+about: "A clean sentence about the lick."
+try: "Play it back in time."
+---
+`;
+  const res = validateMarkdownText(badLick, { root: ROOT });
+  assert.equal(res.ok, false);
+  assert.ok(res.errors.some((e) => e.includes('never plays')), res.errors.join('; '));
+});
+
+console.log('==> 4. claude.ai packet export & cross-referenced multi-item import');
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'iv-corpus-test-'));
+try {
+  check('exports compact claude.ai packet with exemplar items', () => {
+    const pktPath = path.join(tmpDir, 'out-packet.md');
+    const pkt = exportPacket({
+      title: 'Test Song Packet',
+      brief: 'Write a new study and term.',
+      items: ['reading:B00', 'term:octave'],
+      search: 'triad',
+      outPath: pktPath,
+      root: ROOT,
+    });
+    assert.ok(fs.existsSync(pkt.path));
+    const text = fs.readFileSync(pkt.path, 'utf8');
+    assert.ok(text.includes('<<<INTERVAL_ITEM>>>'));
+    assert.ok(text.includes('id: B00'));
+    assert.ok(text.includes('id: octave'));
+  });
+
+  check('imports multi-item Claude response with cross-references in dry-run mode', () => {
+    const replyPath = path.join(tmpDir, 'claude-reply.md');
+    const exampleMd = scaffoldTemplate('example', 'tmp-triad-fig', { instrument: 'guitar' });
+    const readingMd = `---
+domain: reading
+id: TMP-LESSON-01
+title: "Three strings carry the chord"
+kind: lesson
+topic: Chords & Harmony
+instrument: guitar
+minutes: 5
+summary: "Hear how strings 4, 3, and 2 hold a complete G major triad without a six-string barre."
+related: [B00, E07]
+---
+
+Start with strings 4, 3, and 2 at frets \`5–4–3\` and pluck them one by one before strumming them together.
+
+[[fig tmp-triad-fig | Compact G triad on strings 4–3–2]]
+
+## Leave the common tone down {#common-tone}
+
+Keep string 4 at fret 5 (\`G3\`) anchored while your ring or little finger bars fret 5 across strings 3 and 2 for \`C/G\`. If string 2 sounds dull, tip your finger slightly so fret 5 makes firm contact with the fret wire.
+
+[[tool chords chords="G:xx543x,C:xx555x" under=strings lead="Tap each compact box to compare their shared bass note."]]
+
+> Two neighbouring triads become one small hand adjustment when you leave their shared note down.
+`;
+    const termMd = `---
+domain: term
+id: tmp-compact-seed
+title: "Compact triad seed"
+topic: harmony
+aka: compact triad seed
+needs: triad
+rel: inversion
+hear: G3+B3+D4 | G3+C4+E4
+read: TMP-LESSON-01
+see: Chord X-Ray | #/fretboard/chords
+s: "A three-string triad on adjacent middle strings that carries the root, third, and fifth without doubled octaves."
+---
+`;
+    const replyText = [
+      'Here are the three corpus items requested:',
+      '',
+      '<<<INTERVAL_ITEM>>>',
+      exampleMd.trim(),
+      '<<<END_INTERVAL_ITEM>>>',
+      '',
+      '<<<INTERVAL_ITEM>>>',
+      readingMd.trim(),
+      '<<<END_INTERVAL_ITEM>>>',
+      '',
+      '<<<INTERVAL_ITEM>>>',
+      termMd.trim(),
+      '<<<END_INTERVAL_ITEM>>>',
+      '',
+    ].join('\n');
+    fs.writeFileSync(replyPath, replyText, 'utf8');
+
+    const imp = importPacket(replyPath, { dryRun: true, root: ROOT });
+    assert.equal(imp.ok, true, imp.errors.join('; '));
+    assert.equal(imp.importedCount, 3);
+  });
+} finally {
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+}
+
+console.log('==> 5. MCP server stdio test (both newline JSON-RPC and Content-Length framing)');
+async function testMcpFraming(contentLengthMode) {
+  return new Promise((resolve, reject) => {
+    const proc = spawn(process.execPath, [path.join(ROOT, 'dev', 'corpus', 'mcp-server.mjs')], {
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    let outBuf = Buffer.alloc(0);
+    const msgs = [];
+
+    proc.stdout.on('data', (chunk) => {
+      outBuf = Buffer.concat([outBuf, chunk]);
+      if (contentLengthMode) {
+        while (true) {
+          const sep = outBuf.indexOf('\r\n\r\n');
+          if (sep < 0) break;
+          const m = /Content-Length:\s*(\d+)/i.exec(outBuf.subarray(0, sep).toString('utf8'));
+          const len = Number(m[1]);
+          if (outBuf.length < sep + 4 + len) break;
+          const body = outBuf.subarray(sep + 4, sep + 4 + len).toString('utf8');
+          outBuf = outBuf.subarray(sep + 4 + len);
+          msgs.push(JSON.parse(body));
+        }
+      } else {
+        while (true) {
+          const nl = outBuf.indexOf(0x0a);
+          if (nl < 0) break;
+          const line = outBuf.subarray(0, nl).toString('utf8').trim();
+          outBuf = outBuf.subarray(nl + 1);
+          if (line) msgs.push(JSON.parse(line));
+        }
+      }
+      if (msgs.length === 3) {
+        proc.kill();
+        resolve(msgs);
+      }
+    });
+    proc.on('error', reject);
+
+    const writeMsg = (obj) => {
+      const s = JSON.stringify(obj);
+      if (contentLengthMode) {
+        proc.stdin.write(`Content-Length: ${Buffer.byteLength(s, 'utf8')}\r\n\r\n${s}`);
+      } else {
+        proc.stdin.write(`${s}\n`);
+      }
+    };
+
+    writeMsg({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05' } });
+    writeMsg({ jsonrpc: '2.0', id: 2, method: 'resources/read', params: { uri: 'interval://design/tess-voice' } });
+    writeMsg({
+      jsonrpc: '2.0',
+      id: 3,
+      method: 'tools/call',
+      params: { name: 'interval_corpus_search', arguments: { query: 'Creep', domain: 'reading', limit: 3 } },
+    });
+  });
+}
+
+const nlMsgs = await testMcpFraming(false);
+check('MCP stdio newline-delimited framing works', () => {
+  assert.equal(nlMsgs[0].result.serverInfo.name, 'interval-corpus');
+  assert.ok(nlMsgs[1].result.contents[0].text.includes('Tess Calder'));
+  const hits = JSON.parse(nlMsgs[2].result.content[0].text);
+  assert.ok(hits.some((h) => h.id === 'BTS-CREEP'));
+});
+
+const clMsgs = await testMcpFraming(true);
+check('MCP stdio Content-Length framing works', () => {
+  assert.equal(clMsgs[0].result.serverInfo.name, 'interval-corpus');
+  assert.ok(clMsgs[1].result.contents[0].text.includes('Tess Calder'));
+});
+
+console.log(`\nALL ${passed} CORPUS COLLABORATION CHECKS PASSED.`);

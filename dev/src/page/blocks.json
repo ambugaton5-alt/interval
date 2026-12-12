@@ -22,47 +22,47 @@
  {
   "name": "00-iv-store.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "68-iv-scale.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "66-iv-folio-hook.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "67-iv-rhythm-hook.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "05-iv-instruments.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "06-fw-doctrine.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "07-iv-quality.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "08-iv-band-engine.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-engine"
  },
  {
   "name": "09-iv-band.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "10-iv-neck-style.css",
@@ -77,27 +77,27 @@
  {
   "name": "12-iv-studio.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "13-iv-dockmeter.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "14-fw-amp.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "15-fw-icons.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "16-module.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "17-fw-style.css",
@@ -112,12 +112,12 @@
  {
   "name": "19-fw-script.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "20-fw-touch.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "21-fw-set1.css",
@@ -137,12 +137,12 @@
  {
   "name": "24-fw-landmarks.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "25-fw-vellum.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "26-iv-fixes.css",
@@ -153,11 +153,6 @@
   "name": "27-iv-drums.css",
   "tag": "style",
   "mode": "minify-css"
- },
- {
-  "name": "28-fw-ui1-bleed.js",
-  "tag": "script",
-  "mode": "minify-js"
  },
  {
   "name": "29-iv-foundation.css",
@@ -177,7 +172,7 @@
  {
   "name": "32-script.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "33-iv-contract.css",
@@ -202,12 +197,7 @@
  {
   "name": "38-fw-lamps.js",
   "tag": "script",
-  "mode": "minify-js"
- },
- {
-  "name": "39-iv-demo-fixes.js",
-  "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "40-iv-audit-polish.css",
@@ -215,24 +205,14 @@
   "mode": "minify-css"
  },
  {
-  "name": "41-iv-audit-polish-js.js",
-  "tag": "script",
-  "mode": "minify-js"
- },
- {
   "name": "42-iv-lens-legible.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "43-iv-lens-legible-css.css",
   "tag": "style",
   "mode": "minify-css"
- },
- {
-  "name": "44-iv-chords-hook.js",
-  "tag": "script",
-  "mode": "minify-js"
  },
  {
   "name": "45-iv-chords-hook-css.css",
@@ -245,29 +225,9 @@
   "mode": "minify-css"
  },
  {
-  "name": "47-iv-quiet-tooth.css",
-  "tag": "style",
-  "mode": "minify-css"
- },
- {
-  "name": "48-iv-fb-reach.css",
-  "tag": "style",
-  "mode": "minify-css"
- },
- {
-  "name": "49-iv-fb-reach-js.js",
-  "tag": "script",
-  "mode": "minify-js"
- },
- {
   "name": "50-iv-desk.css",
   "tag": "style",
   "mode": "minify-css"
- },
- {
-  "name": "51-iv-desk-js.js",
-  "tag": "script",
-  "mode": "minify-js"
  },
  {
   "name": "52-iv-atlas-tokens.css",
@@ -287,12 +247,12 @@
  {
   "name": "54-iv-tuner-hook.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "56-iv-marks.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "56-iv-marks.css",
@@ -322,7 +282,7 @@
  {
   "name": "61-iv-search.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "62-iv-neck-v5.css",
@@ -332,12 +292,12 @@
  {
   "name": "63-iv-terms-hook.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "64-iv-stand-hook.js",
   "tag": "script",
-  "mode": "minify-js"
+  "mode": "minify-closure"
  },
  {
   "name": "65-iv-index-tabs.css",

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "interval-corpus": {
+      "command": "node",
+      "args": ["dev/corpus/mcp-server.mjs"]
+    }
+  }
+}

@@ -1,26 +1,27 @@
-
+@layer base {
 /* ui fixes 1: see apply_ui1.py */
-.iv .iv-seg.is-tabs > button:not(#x) { flex-shrink: 0; }
-.iv .ivsr-tabs:not(#x) {
+.iv .iv-seg.is-tabs > button { flex-shrink: 0; }
+.iv .ivsr-tabs {
   display: grid; grid-template-columns: repeat(4, max-content); gap: 3px;
   overflow: visible; max-width: 100%; width: max-content; margin: 0; padding: 3px;
   border-radius: 16px; background: var(--iv-sunken);
 }
-.iv .ivsr-tabs:not(#x) > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding-inline: 12px; white-space: nowrap; }
-@media (max-width: 560px) {
-  .iv .ivsr-tabs:not(#x) { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
-  .iv .ivsr-tabs:not(#x) > button { padding-inline: 8px; }
+.iv .ivsr-tabs > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding-inline: 12px; white-space: nowrap; }
+@media (max-width: 640px) {
+  .iv .ivsr-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .iv .ivsr-tabs > button { padding-inline: 8px; }
 }
-.iv .is-tabs button small:not(#x), .iv .ivsr-tabs button small:not(#x) {
+.iv .is-tabs button small, .iv .ivsr-tabs button small {
   display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin: 0;
   border-radius: 999px; font-size: var(--iv-t-s); line-height: 1; font-weight: 700; opacity: 1;
   background: color-mix(in srgb, currentColor 13%, transparent);
 }
-.iv .ivsr-bar.is-stuck:not(#x) {
+.iv .ivsr-bar.is-stuck {
   background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-radius: 0;
 }
-.iv .ivsr-bar.is-stuck:not(#x)::before {
+.iv .ivsr-bar.is-stuck::before {
   content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: var(--fw-bleed-l, -6px); right: var(--fw-bleed-r, -6px);
   background: var(--sr-p, var(--iv-paper)); box-shadow: 0 1px 0 var(--sr-ru, rgba(0,0,0,.12)), 0 10px 18px -16px rgba(30, 39, 55, .5);
   pointer-events: none;
+}
 }

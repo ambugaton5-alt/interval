@@ -1,3 +1,4 @@
+@layer theme.chrome {
 /* terms v1: the dotted term link, the card, Library › Terms. Canon: dev/design/TERMS.md and CUT_PAPER.md.
    A term in text is printed matter, so it stays ink: a dotted underline says "there is a short explanation here",
    the convention readers know from <abbr>. Nothing glows. The card is a sheet (it floats, so it takes the sheet sprite). */
@@ -19,14 +20,14 @@ html[data-terms=off] .iv-mk.iv-term > span{text-decoration:none}
 .iv-mk.iv-term[aria-expanded=true]{background:none}
 
 /* the card */
-.iv-term-card{position:fixed;z-index:70;box-sizing:border-box;width:min(380px,calc(100vw - 20px));max-height:72vh;overflow:auto;
+.iv-term-card{position:fixed;z-index: var(--z-toast);box-sizing:border-box;width:min(380px,calc(100vw - 20px));max-height:72vh;overflow:auto;
   overscroll-behavior:contain;padding:10px 16px 6px;border-radius:18px;color:var(--c-ink,var(--iv-ink));
   background:var(--c-surface,var(--iv-surface));text-align:left;
   opacity:0;transform:translateY(4px);transition:opacity .14s ease-out,transform .14s ease-out;touch-action:pan-y}
 .iv-term-card.is-in{opacity:1;transform:none}
 .iv[data-motion=reduce] .iv-term-card{transition:none}
-@media (prefers-reduced-motion:reduce){.iv-term-card{transition:none}}
-.iv .iv-term-card:not(#cp):not(#cq):not(#cr){border:0 solid transparent;background-color:var(--c-surface);background-image:var(--cp-tooth);
+@media (prefers-reduced-motion: reduce) {.iv-term-card{transition:none}}
+.iv .iv-term-card{border:0 solid transparent;background-color:var(--c-surface);background-image:var(--cp-tooth);
   background-blend-mode:soft-light;background-size:240px 240px;box-shadow:var(--cp-edge);--cp-laid:0 0 #0000;--cp-lift:0 0 #0000;
   --cp-float:0 0 #0000;--cp-well:0 0 #0000;border-image-source:var(--cp-bi-sheet);border-image-slice:128;border-image-width:64px;
   border-image-outset:44px;border-image-repeat:stretch}
@@ -64,10 +65,11 @@ html[data-terms=off] .iv-mk.iv-term > span{text-decoration:none}
 .iv-terms-row dt{margin:0;font-size:var(--iv-t-m, 15px);font-weight:600}
 .iv-terms-row dd{margin:0;font-size:var(--iv-t-k, 14px);line-height:1.45;color:var(--c-ink-2,var(--iv-ink-2))}
 .iv-terms-name{display:inline-block;padding:2px 0}
-@media (min-width:760px){
+@media (min-width: 900px) {
   .iv-terms-row{grid-template-columns:minmax(150px,32%) minmax(0,1fr);gap:16px;align-items:baseline}
 }
 
 /* the Library shelf's way in */
 .iv-terms-foot{margin:22px 2px 8px;padding-top:14px;border-top:1px solid var(--iv-rule);font-size:var(--iv-t-m, 15px);color:var(--c-ink-2,var(--iv-ink-2))}
 .iv-terms-foot a{font-weight:600}
+}

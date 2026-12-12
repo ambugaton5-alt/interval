@@ -3,8 +3,22 @@
    Identifiers match the UDF/Interval engine (scale ids, tuning ids, tonic {letter, acc}). */
 (function (IL) {
   'use strict';
-  const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+  // C1 (QC:T02/T03): share canonical pitch-name tables with window.IntervalPitch when present
+  const PITCH = (typeof window !== 'undefined' && window.IntervalPitch)
+    || (typeof globalThis !== 'undefined' && globalThis.IntervalPitch)
+    || null;
+  const LETTERS = (PITCH && Array.isArray(PITCH.LETTERS) && PITCH.LETTERS.length === 7)
+    ? PITCH.LETTERS.slice()
+    : ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
   const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
+  const pcName = (pc, prefer) => {
+    const i = mod(pc, 12);
+    if (PITCH && typeof PITCH.pcName === 'function') return PITCH.pcName(i, prefer);
+    const SH = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+    const FL = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+    const MX = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+    return (prefer === 'sharp' ? SH : prefer === 'flat' ? FL : MX)[i];
+  };
   const MAJOR = [0, 2, 4, 5, 7, 9, 11];
   const mod = (a, n) => ((a % n) + n) % n;
   const ACC = { '-2': '\u{1D12B}', '-1': '♭', '0': '', '1': '♯', '2': '\u{1D12A}' };
@@ -19,7 +33,9 @@
     { id: 'lydian', name: 'Lydian', steps: [0, 2, 4, 6, 7, 9, 11], family: 'diatonic', quality: 'maj' },
     { id: 'phrygian', name: 'Phrygian', steps: [0, 1, 3, 5, 7, 8, 10], family: 'diatonic', quality: 'min' },
     { id: 'harmonicMinor', name: 'Harmonic minor', steps: [0, 2, 3, 5, 7, 8, 11], family: 'minor', quality: 'min' },
+    { id: 'locrian', name: 'Locrian', steps: [0, 1, 3, 5, 6, 8, 10], family: 'diatonic', quality: 'min' },
     { id: 'melodicMinor', name: 'Melodic minor', steps: [0, 2, 3, 5, 7, 9, 11], family: 'minor', quality: 'min' },
+    { id: 'phrygianDominant', name: 'Phrygian dominant', steps: [0, 1, 4, 5, 7, 8, 10], family: 'minor', quality: 'maj' },
   ];
   const SCALE = Object.fromEntries(SCALES.map((s) => [s.id, s]));
 
@@ -31,6 +47,8 @@
     { id: 'allFourths', name: 'All fourths', notes: ['E2', 'A2', 'D3', 'G3', 'C4', 'F4'], family: 'guitar' },
     { id: 'ukuleleHighG', name: 'Ukulele · high G', notes: ['G4', 'C4', 'E4', 'A4'], family: 'ukulele', reentrant: true },
     { id: 'ukuleleLowG', name: 'Ukulele · low G', notes: ['G3', 'C4', 'E4', 'A4'], family: 'ukulele' },
+    { id: 'ukuleleBaritone', name: 'Ukulele · baritone', notes: ['D3', 'G3', 'B3', 'E4'], family: 'ukulele' },
+    { id: 'ukuleleD', name: 'Ukulele · D tuning', notes: ['A4', 'D4', 'F♯4', 'B4'], family: 'ukulele', reentrant: true },
   ];
   const TUNING = Object.fromEntries(TUNINGS.map((t) => [t.id, t]));
 
@@ -80,10 +98,8 @@
     pc = mod(pc, 12);
     const d = key && key.byPc.get(pc);
     if (d) return d.sp;
-    const sharps = [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1], [6, 0]];
-    const flats = [[0, 0], [1, -1], [1, 0], [2, -1], [2, 0], [3, 0], [4, -1], [4, 0], [5, -1], [5, 0], [6, -1], [6, 0]];
-    const [letter, acc] = (key && key.flatKey ? flats : sharps)[pc];
-    return { letter, acc };
+    const nm = pcName(pc, key && key.flatKey ? 'flat' : 'sharp');
+    return parseNote(nm).sp;
   }
   function degreeLabel(key, pc) {
     const d = key.byPc.get(mod(pc, 12));
@@ -140,7 +156,7 @@
     const lo = range ? range[0] : 0, hi = range ? range[1] : tun.frets;
     for (let s = 0; s < tun.n; s++) {
       const f = midi - tun.open[s];
-      if (f >= lo && f <= hi && validFret(tun, f)) out.push({ s, f });
+      if (f >= lo && f <= hi && playable(tun, s, f)) out.push({ s, f });
     }
     return out;
   }
@@ -148,7 +164,7 @@
     const out = [];
     const lo = range ? range[0] : 0, hi = range ? range[1] : tun.frets;
     for (let s = 0; s < tun.n; s++)
-      for (let f = lo; f <= hi; f++) if (validFret(tun, f) && mod(tun.open[s] + f, 12) === mod(pc, 12)) out.push({ s, f });
+      for (let f = Math.max(lo, lowFret(tun, s)); f <= hi; f++) if (playable(tun, s, f) && mod(tun.open[s] + f, 12) === mod(pc, 12)) out.push({ s, f });
     return out;
   }
   function relations(tun, p, range) { // exact unisons, octave copies and pitch-class matches stay distinct
@@ -259,7 +275,7 @@
   }
 
   IL.T = {
-    keyFromApp, tuningFromApp,
+    keyFromApp, tuningFromApp, PITCH, pcName,
     LETTERS, LETTER_PC, MAJOR, SCALES, SCALE, TUNINGS, TUNING, INTERVALS, ROMAN, mod,
     parseNote, spName, pcOf, octaveOf, midiName, sameSp, makeKey, keyName, spellPc, degreeLabel,
     makeTuning, midiAt, posId, parsePos, validFret, lowFret, playable, stringName, stringLabel, placeText,

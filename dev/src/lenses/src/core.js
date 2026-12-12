@@ -19,16 +19,23 @@ function model(api, st = {}, setup = null) {
   let tonic = c.tonic, scale = c.scale, tuning = c.tuning, capo = c.capo || 0;
   if (setup) {
     if (setup.tonic) tonic = typeof setup.tonic === 'string' ? T.parseNote(setup.tonic).sp : setup.tonic;
+    else if (setup.shift) {
+      const curPc = mod(([0, 2, 4, 5, 7, 9, 11][tonic.letter || 0] || 0) + (tonic.acc || 0) + setup.shift, 12);
+      const NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+      tonic = T.parseNote(NAMES[curPc]).sp;
+    }
     if (setup.scale) scale = setup.scale;
-    if (setup.tuning) tuning = setup.tuning;
-    if (setup.tonic || setup.tuning) capo = 0;
+    if (setup.tuning) {
+      if (setup.tuning !== c.tuning) capo = 0;
+      tuning = setup.tuning;
+    }
   }
   let appKey;
   try { appKey = fe(tonic, scale); } catch (e) { appKey = fe(tonic, 'major'); }
   let inst = inst0;
   if (setup && (tuning !== c.tuning || capo !== (c.capo || 0))) { try { inst = gn({ tuningId: tuning, frets: inst0.frets, capo }); } catch (e) { inst = inst0; } }
   const key = T.keyFromApp(appKey), tun = T.tuningFromApp(inst);
-  const labelPref = prefs.labels === 'degrees' ? 'degrees' : prefs.labels === 'blank' ? 'none' : 'notes';
+  const labelPref = prefs.labels === 'degrees' ? 'degrees' : prefs.labels === 'both' ? 'both' : prefs.labels === 'blank' ? 'none' : 'notes';
   const labels = st.fingers ? 'fingers' : st.labels || labelPref;
   const m = {
     key, tun, appKey, inst, labels, fingers: labels === 'fingers', around: !!st.around, routeDir: st.routeDir || 'up',
@@ -93,6 +100,13 @@ function toUdf(m, sc, { label = '', view = null, sounding = null, frets = null }
     const tone = n.shape === 'hex' ? 'b' : n.tone === 'root' ? undefined : n.tone;
     const o = { id, s: n.s, f: n.f, midi, kind: n.kind || 'note', label: n.label == null ? '' : String(n.label), sub: n.sub || '', title: n.title || '', shape, tone, ring: n.ring ? RING[n.ring] || n.ring : undefined, dim: !!n.dim, emph: !!n.emph, small: !!n.small, cls: n.cls || undefined };
     if (o.kind === 'ghost') { o.label = n.label || ''; }
+    else if (m.labels === 'both' && o.label && !o.sub) {
+      const pc = mod(midi, 12), deg = m.key && m.key.byPc && m.key.byPc.get(pc);
+      if (deg && deg.label) {
+        o.label = T.spName(T.spellPc(m.key, pc));
+        o.sub = deg.label;
+      }
+    }
     if (sounding && sounding.has(id)) o.sounding = true;
     if (seen.has(id)) Object.assign(notes[seen.get(id)], o); else { seen.set(id, notes.length); notes.push(o); }
   }

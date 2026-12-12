@@ -9,11 +9,11 @@
   if (window.IntervalMarks) return;
   const f2 = (n) => n.toFixed(2);
 
-  // M is the marker's radius in px, as the neck sizes it
+  // M is the marker's radius in px, as the neck sizes it (Folio v2: crisp die-cut bevel radii synced 1:1 with WebGL sdShape)
   function path(shape, M) {
     if (shape === "diamond") {
-      // the key root's square turned 45 degrees: same area, same corners
-      const h = M * 0.9, r = M * 0.3, c = Math.SQRT1_2, R = f2(r);
+      // the key root's square turned 45 degrees: crisp architectural corners (r = 0.16M)
+      const h = M * 0.89, r = M * 0.16, c = Math.SQRT1_2, R = f2(r);
       const P = (x, y) => f2((x - y) * c) + "," + f2((x + y) * c);
       return "M" + P(-h + r, -h) + "L" + P(h - r, -h) + "A" + R + "," + R + " 0 0 1 " + P(h, -h + r) +
         "L" + P(h, h - r) + "A" + R + "," + R + " 0 0 1 " + P(h - r, h) +
@@ -21,11 +21,13 @@
         "L" + P(-h, -h + r) + "A" + R + "," + R + " 0 0 1 " + P(-h + r, -h) + "Z";
     }
     if (shape === "square") {
-      const A = M * 0.9, P = M * 0.3;
-      return `M${-A + P},${-A} H${A - P} Q${A},${-A} ${A},${-A + P} V${A - P} Q${A},${A} ${A - P},${A} H${-A + P} Q${-A},${A} ${-A},${A - P} V${-A + P} Q${-A},${-A} ${-A + P},${-A} Z`;
+      // true circular-arc corners (r = 0.17M) so SVG outline and WebGL sdBox match to < 0.05 px
+      const A = M * 0.9, r = M * 0.17, R = f2(r);
+      return `M${f2(-A + r)},${f2(-A)} H${f2(A - r)} A${R},${R} 0 0 1 ${f2(A)},${f2(-A + r)} V${f2(A - r)} A${R},${R} 0 0 1 ${f2(A - r)},${f2(A)} H${f2(-A + r)} A${R},${R} 0 0 1 ${f2(-A)},${f2(A - r)} V${f2(-A + r)} A${R},${R} 0 0 1 ${f2(-A + r)},${f2(-A)} Z`;
     }
     if (shape === "hex") {
-      const R = M * 1.1, c = 0.2,
+      // crisp flat-top hexagon (apo = 0.9526M, corner chamfer c = 0.15 -> r = 0.16M, synced with sdShape!)
+      const R = M * 1.1, c = 0.15,
         V = [0, 1, 2, 3, 4, 5].map((i) => [R * Math.cos((Math.PI / 3) * i), R * Math.sin((Math.PI / 3) * i)]),
         lp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
       let d = "";
@@ -36,6 +38,36 @@
       return d + "Z";
     }
     return `M${-M},0 A${M},${M} 0 1,0 ${M},0 A${M},${M} 0 1,0 ${-M},0 Z`;
+  }
+
+  // Exact Euclidean parallel-offset ring path around a marker of radius M at distance off (matches WebGL sdShape iso-contour)
+  function ringPath(shape, M, off) {
+    const o = +off || 0;
+    if (shape === "diamond") {
+      const h = M * 0.89 + o, r = M * 0.16 + o, c = Math.SQRT1_2, R = f2(r);
+      const P = (x, y) => f2((x - y) * c) + "," + f2((x + y) * c);
+      return "M" + P(-h + r, -h) + "L" + P(h - r, -h) + "A" + R + "," + R + " 0 0 1 " + P(h, -h + r) +
+        "L" + P(h, h - r) + "A" + R + "," + R + " 0 0 1 " + P(h - r, h) +
+        "L" + P(-h + r, h) + "A" + R + "," + R + " 0 0 1 " + P(-h, h - r) +
+        "L" + P(-h, -h + r) + "A" + R + "," + R + " 0 0 1 " + P(-h + r, -h) + "Z";
+    }
+    if (shape === "square" || shape === "tonic") {
+      const A = M * 0.9 + o, r = M * 0.17 + o, R = f2(r);
+      return `M${f2(-A + r)},${f2(-A)} H${f2(A - r)} A${R},${R} 0 0 1 ${f2(A)},${f2(-A + r)} V${f2(A - r)} A${R},${R} 0 0 1 ${f2(A - r)},${f2(A)} H${f2(-A + r)} A${R},${R} 0 0 1 ${f2(-A)},${f2(A - r)} V${f2(-A + r)} A${R},${R} 0 0 1 ${f2(-A + r)},${f2(-A)} Z`;
+    }
+    if (shape === "hex") {
+      const R = M * 1.1 + o / 0.8660254, c = Math.min(0.24, (0.15 * M * 1.1 + o * 0.45) / R),
+        V = [0, 1, 2, 3, 4, 5].map((i) => [R * Math.cos((Math.PI / 3) * i), R * Math.sin((Math.PI / 3) * i)]),
+        lp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      let d = "";
+      for (let i = 0; i < 6; i++) {
+        const p = V[i], s0 = lp(p, V[(i + 5) % 6], c), s1 = lp(p, V[(i + 1) % 6], c);
+        d += (i ? "L" : "M") + f2(s0[0]) + "," + f2(s0[1]) + " Q" + f2(p[0]) + "," + f2(p[1]) + " " + f2(s1[0]) + "," + f2(s1[1]) + " ";
+      }
+      return d + "Z";
+    }
+    const R = f2(M + o);
+    return `M-${R},0 A${R},${R} 0 1,0 ${R},0 A${R},${R} 0 1,0 -${R},0 Z`;
   }
 
   // the roles, in the order a legend lists them
@@ -117,5 +149,5 @@
     return out;
   }
 
-  window.IntervalMarks = Object.freeze({ ROLES, ORDER, TERM, path, roleOf, symbol, legend, present });
+  window.IntervalMarks = Object.freeze({ ROLES, ORDER, TERM, path, ringPath, roleOf, symbol, legend, present });
 })();

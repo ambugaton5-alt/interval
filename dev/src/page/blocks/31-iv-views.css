@@ -1,48 +1,49 @@
-
+@layer views {
 /* iv-views v1 */
 /* question, then instrument, then controls */
-.iv-udf .udf-main:not(#x){display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"q" "stage" "body";align-content:start}
-.iv-udf .udf-panel:not(#x){display:contents}
-.iv-udf .udf-q:not(#x){grid-area:q;margin:0;padding:14px 14px 6px}
-.iv-udf .udf-stage:not(#x){grid-area:stage;position:static;padding-top:0}
-.iv-udf .udf-panel-body:not(#x){grid-area:body;padding:4px 14px 18px;border:0}
-@media (min-width:768px){
-  .iv-udf .udf-q:not(#x){padding:18px 28px 8px}
-  .iv-udf .udf-panel-body:not(#x){padding:6px 28px 24px}
+.iv-udf .udf-main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"q" "stage" "body";align-content:start}
+.iv-udf .udf-panel{display:contents}
+.iv-udf .udf-q{grid-area:q;margin:0;padding:14px 14px 6px}
+.iv-udf .udf-stage{grid-area:stage;position:static;padding-top:0}
+.iv-udf .udf-panel-body{grid-area:body;padding:4px 14px 18px;border:0}
+@media (min-width: 900px) {
+  .iv-udf .udf-q{padding:18px 28px 8px}
+  .iv-udf .udf-panel-body{padding:6px 28px 24px}
 }
-.iv-place-fretboard:not([hidden]):not(#x){display:flex;flex-direction:column}
-.iv-place-fretboard > *:not(#x){min-width:0;max-width:100%;width:100%}
-.iv-place-fretboard > .iv-udf:not(#x){order:1;flex:1 0 auto}
-.iv-place-fretboard > .iv-fb-bar:not(#x){order:2;border-top:1px solid var(--c-rule);padding:6px 14px 10px}
-.iv-place-fretboard > .iv-fb-bar .iv-row:not(#x){flex-wrap:wrap;gap:2px 12px}
+.iv-place-fretboard:not([hidden]){display:flex;flex-direction:column}
+.iv-place-fretboard > *{min-width:0;max-width:100%;width:100%}
+.iv-place-fretboard > .iv-udf{order:1;flex:1 0 auto}
+.iv-place-fretboard > .iv-fb-bar{order:2;border-top:1px solid var(--c-rule);padding:6px 14px 10px}
+.iv-place-fretboard > .iv-fb-bar .iv-row{flex-wrap:wrap;gap:2px 12px}
 
-@media (orientation:landscape) and (max-height:520px){
-  .iv-udf .udf-main:not(#x){grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"q foot" "stage stage" "body body"}
-  .iv-udf .udf-q:not(#x){padding:2px 12px 0;flex-direction:row;align-items:baseline;gap:10px}
-  .iv-udf .udf-q .udf-q-t:not(#x){font-size:var(--iv-t-l)}
-  .iv-udf .udf-stage:not(#x){display:contents}
-  .iv-udf .udf-boards:not(#x){grid-area:stage}
-  .iv-udf .udf-stage-foot:not(#x){grid-area:foot;padding:0 8px 0 0;min-height:0}
-  .iv-udf .udf-textview:not(#x){display:none}
+@media (orientation: landscape) and (max-height: 520px) {
+  .iv-udf .udf-main{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"q foot" "stage stage" "body body"}
+  .iv-udf .udf-q{padding:2px 12px 0;flex-direction:row;align-items:baseline;gap:10px}
+  .iv-udf .udf-q .udf-q-t{font-size:var(--iv-t-l)}
+  .iv-udf .udf-stage{display:contents}
+  .iv-udf .udf-boards{grid-area:stage}
+  .iv-udf .udf-stage-foot{grid-area:foot;padding:0 8px 0 0;min-height:0}
+  .iv-udf .udf-textview{display:none}
   /* Jam: transport and chords above the neck; section picker and legend below it */
-  .iv-jam .ivj-centre:not(#x){display:flex;flex-direction:column}
-  .iv-jam .ivj-secnav:not(#x){order:3;margin-top:8px}
-  .iv-jam .iv-jam-rail:not(#x){order:1}
-  .iv-jam .iv-jam-stage:not(#x){order:2;display:flex;flex-direction:column}
-  .iv-jam .iv-jam-head:not(#x){margin-bottom:4px;min-height:0}
-  .iv-jam .iv-jam-rail:not(#x){min-height:0}
-  .iv-jam .iv-jam-rail > *:not(#x){min-height:44px;padding-top:2px;padding-bottom:2px}
+  .iv-jam .ivj-centre{display:flex;flex-direction:column}
+  .iv-jam .ivj-secnav{order:3;margin-top:8px}
+  .iv-jam .iv-jam-rail{order:1}
+  .iv-jam .iv-jam-stage{order:2;display:flex;flex-direction:column}
+  .iv-jam .iv-jam-head{margin-bottom:4px;min-height:0}
+  .iv-jam .iv-jam-rail{min-height:0}
+  .iv-jam .iv-jam-rail > *{min-height:44px;padding-top:2px;padding-bottom:2px}
   /* tools (Intervals and friends): question, neck, then controls */
-  .iv-tools .iv-tool:not(#x){display:flex;flex-direction:column;width:100%;min-width:0}
-  .iv-tools .iv-tool > *:not(#x){min-width:0;max-width:100%}
-  .iv-tools .iv-tool > :not(.iv-tool-head):not([class*=neck]):not(#x){order:2}
-  .iv-tools .iv-tool > .iv-tool-head:not(#x){order:0}
-  .iv-tools .iv-tool > [class*=neck]:not(#x){order:1}
-  .iv-tool-head .iv-kicker:not(#x){display:none}
+  .iv-tools .iv-tool{display:flex;flex-direction:column;width:100%;min-width:0}
+  .iv-tools .iv-tool > *{min-width:0;max-width:100%}
+  .iv-tools .iv-tool > :not(.iv-tool-head):not([class*=neck]){order:2}
+  .iv-tools .iv-tool > .iv-tool-head{order:0}
+  .iv-tools .iv-tool > [class*=neck]{order:1}
+  .iv-tool-head .iv-kicker{display:none}
   /* Lenses: the neck right under the question */
-  .iv-ln .iv-ln-neck:not(#x){order:1}
-  .iv-ln .iv-tool-head:not(#x){order:0}
-  .iv-ln .iv-ln-ladder:not(#x){order:2}
-  .iv-ln .iv-ln-lenses:not(#x){order:3}
-  .iv-ln .iv-ln-card:not(#x){order:4}
+  .iv-ln .iv-ln-neck{order:1}
+  .iv-ln .iv-tool-head{order:0}
+  .iv-ln .iv-ln-ladder{order:2}
+  .iv-ln .iv-ln-lenses{order:3}
+  .iv-ln .iv-ln-card{order:4}
+}
 }

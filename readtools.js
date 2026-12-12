@@ -62,6 +62,16 @@
 
 /* practice: the row Practice draws (iv-pr-drill), the last line of the card */
 .iv .iv-tool-ex{border-bottom:0;padding-bottom:4px}
+/* circle: embedded Circle of Fifths (circle.js) inside Library E07 */
+.iv .iv-tool-circle{margin-top:8px}
+/* official YouTube recording embed + timestamped listening checkpoints */
+.iv .iv-yt-wrap{display:grid;gap:10px;margin-top:12px}
+.iv .iv-yt-stage{position:relative;width:100%;aspect-ratio:16/9;min-height:220px;border-radius:10px;overflow:hidden;background:var(--c-sunken,var(--iv-sunken));box-shadow:0 0 0 1px var(--c-line,var(--iv-line))}
+.iv .iv-yt-frame{display:block;width:100%;height:100%;min-height:220px;border:0}
+.iv .iv-yt-cps{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.iv .iv-yt-note{margin:2px 0 0;font-size:var(--iv-t-s);line-height:1.45;color:var(--c-ink-2,var(--iv-ink-2))}
+.iv .iv-yt-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;font-size:var(--iv-t-xs);color:var(--c-ink-3,var(--iv-ink-3))}
+.iv .iv-cp-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:8px}
 @media (prefers-reduced-motion: reduce){.iv .iv-tool-bar{transition:none}.iv .iv-tool-bar.is-now{transform:none}}`;
     document.head.append(st);
   }
@@ -86,10 +96,13 @@
     play: { kicker: 'Jam · play along', icon: 'jam' },
     practice: { kicker: 'Practice', icon: 'practice' },
     changes: { kicker: 'Practice · Chord changes', icon: 'changes' },
+    circle: { kicker: 'Circle of Fifths', icon: 'fretboard' },
+    video: { kicker: 'Official recording · YouTube', icon: 'behind-song' },
+    checkpoint: { kicker: 'Listening checkpoint', icon: 'ear' },
   };
   function card(b, title, { actions, body, carry, lead } = {}) {
     const K = KIND[b.tool] || { kicker: 'Tool', icon: 'fretboard' };
-    const fig = el('figure', { class: `iv-fig iv-tool is-${b.tool}${b.under || b.size === 'l' ? ' is-big' : ''}`, 'data-tool': b.tool, 'data-noterms': '' });
+    const fig = el('figure', { class: `iv-fig iv-tool is-${b.tool}${b.under || b.size === 'l' ? ' is-big' : ''}`, 'data-tool': b.tool, 'data-tool-id': b.id || null, 'data-noterms': '' });
     fig.append(...[
       el('figcaption', { class: 'iv-fig-head' },
         el('div', { class: 'iv-fig-title' },
@@ -322,19 +335,32 @@
     // content sweep v1: variants. vars="Authentic: I IV V7 I | Half: I IV I V" (other bars, same key) or keys="C,G" (the
     // same bars in other keys): a choice above the bars, as a figure has, and a band that follows it mid-loop.
     const splitBars = (x) => String(x || '').trim().split(/\s+/).filter(Boolean).map((y) => y.replace(/♭/g, 'b').replace(/♯/g, '#'));
-    const VARS = libP ? [] : b.vars ? String(b.vars).split('|').map((x) => x.trim()).filter(Boolean).map((x) => {
+    const VARS = libP ? [] : Array.isArray(b.vars) ? b.vars.map((v, idx) => ({
+      id: v.id || String(idx),
+      label: v.label || `Version ${idx + 1}`,
+      key: v.key || b.key || 'C',
+      bars: Array.isArray(v.bars) ? v.bars : splitBars(v.bars || b.bars),
+      style: v.style || null,
+      tempo: v.tempo ? +v.tempo : null,
+      note: v.note || null,
+      gtrVoice: v.gtrVoice || null,
+      gtrPart: v.gtrPart || null,
+      drumsOn: v.drumsOn,
+      keysOn: v.keysOn,
+    })) : b.vars ? String(b.vars).split('|').map((x) => x.trim()).filter(Boolean).map((x) => {
       const m = /^([^:]+):\s*(.+)$/.exec(x); return m ? { label: m[1].trim(), key: b.key || 'C', bars: splitBars(m[2]) } : null;
     }).filter(Boolean) : b.keys ? list(b.keys).map((x) => ({ label: `In ${pretty(x)}`, key: x, bars: splitBars(b.bars) })) : [];
     let vi = 0;
+    let carryGtrMuted = false;
     const keyOf = () => (VARS[vi] ? VARS[vi].key : b.key || 'C');
     const tonicOf = (x) => { try { return P(String(x).replace(/♭/g, 'b').replace(/♯/g, '#')).sp; } catch (e) { return null; } };
     let tonic = tonicOf(keyOf());
     let bars = VARS.length ? VARS[0].bars : libP ? splitBars(libP.roman) : splitBars(b.bars);
     const [gStyle, gMeter] = GROOVE[b.groove] || [];
-    const style = b.style || gStyle || (libP && libP.style) || 'pop';
+    let style = (VARS[0] && VARS[0].style) || b.style || gStyle || (libP && libP.style) || 'pop';
     const mt = String(b.meter || gMeter || '4/4').split('/');
     const meter = { n: +mt[0] || 4, d: +mt[1] || 4 };
-    let tempo = Math.max(40, Math.min(220, Math.round(+b.tempo || (libP && libP.tempo) || 90)));
+    let tempo = Math.max(40, Math.min(220, Math.round((VARS[0] && VARS[0].tempo) || +b.tempo || (libP && libP.tempo) || 90)));
     const name = b.name || (libP && libP.name) || 'Play along';
     const k = `tool-pl-${(reading && reading.id) || 'r'}-${(b.lib || b.name || bars.join('')).slice(0, 24)}`.replace(/[^\w-]/g, '');
     if (!B || !tonic || !bars.length) {
@@ -359,29 +385,49 @@
       });
       rail = el('ol', { class: 'iv-tool-bars', 'aria-label': `${name}${VARS[vi] ? `, ${VARS[vi].label}` : ''}, ${bars.length} bars` }, chips);
       // grips=no: improvising over a vamp needs the bars, not the shapes; grips=Am@5,D7@5: these grips, in this hand position
-      strip = b.grips === 'no' ? null : chordStrip(b.grips && !VARS.length ? list(b.grips) : uniq, `${k}-${vi}`);
+      strip = b.grips === 'no' ? null : chordStrip((VARS[vi] && VARS[vi].grips ? list(VARS[vi].grips) : b.grips && vi === 0 ? list(b.grips) : uniq), `${k}-${vi}`);
       railBox.replaceChildren(rail); stripBox.replaceChildren(...(strip ? [strip] : []));
     };
     derive();
+    const varNoteEl = el('p', { class: 'iv-note iv-tool-varnote', hidden: !(VARS[0] && VARS[0].note) }, (VARS[0] && VARS[0].note) || '');
     const pick = VARS.length > 1 ? (() => {
       const box = el('div', { class: 'iv-tool-vars' });
       const draw = () => {
         const opts = VARS.map((v, i) => ({ value: String(i), label: v.label }));
         const onChange = (x) => { setVar(+x); draw(); };
-        box.replaceChildren(VARS.length <= 4 && VARS.reduce((n, v) => n + v.label.length, 0) <= 30 && H().segmented
+        box.replaceChildren(VARS.length <= 5 && H().segmented
           ? H().segmented({ k: `${k}-var`, label: 'Variant', size: 'is-small', value: String(vi), options: opts, onChange })
-          : el('select', { class: 'iv-select', 'aria-label': 'Variant', 'data-k': `${k}-var`, onchange: (e) => onChange(e.target.value) },
-            opts.map((o) => el('option', { value: o.value, selected: o.value === String(vi) || null }, o.label))));
+          : H().menu
+          ? H().menu({ k: `${k}-var`, title: 'Variant', value: String(vi), options: opts, onChange })
+          : el('div', { class: 'iv-row' }, opts.map((o) => btn({ k: `${k}-var-${o.value}`, label: o.label, kind: 'is-small', pressed: o.value === String(vi), onClick: () => onChange(o.value) }))));
       };
       draw();
       return box;
     })() : null;
+    function buildPlayers() {
+      const base = B.lineup ? B.lineup(style, B.prefs.players) : undefined;
+      if (!base) return undefined;
+      const p = structuredClone(base);
+      const v = VARS[vi];
+      if (v) {
+        if (v.gtrVoice && p.gtr) p.gtr.voice = v.gtrVoice;
+        if (v.gtrPart && p.gtr) p.gtr.part = v.gtrPart;
+        if (typeof v.drumsOn === 'boolean' && p.drums) p.drums.on = v.drumsOn;
+        if (typeof v.keysOn === 'boolean' && p.keys) p.keys.on = v.keysOn;
+      }
+      if (carryGtrMuted && p.gtr) p.gtr.on = false;
+      return p;
+    }
     function setVar(i) {
       if (i === vi || !VARS[i]) return;
       vi = i; bars = VARS[i].bars; tonic = tonicOf(VARS[i].key) || tonic;
+      if (VARS[i].style) style = VARS[i].style;
+      if (VARS[i].tempo) { tempo = VARS[i].tempo; bpm.textContent = String(tempo); }
+      varNoteEl.hidden = !VARS[i].note;
+      varNoteEl.textContent = VARS[i].note || '';
       S.now = -2; derive();
       // the band follows at once, as Jam's does when its bars or key change mid-loop
-      if (playing === S) try { B.updateLoop({ bars, tonic }); } catch (e) {}
+      if (playing === S) try { B.updateLoop({ bars, tonic, tempo, style, players: buildPlayers() }); } catch (e) {}
     }
     const bpm = el('output', { class: 'iv-tool-bpm', 'aria-live': 'polite' }, `${tempo}`);
     const status = el('p', { class: 'iv-tool-status', role: 'status' }, '');
@@ -442,7 +488,7 @@
       status.textContent = B.isLoading && B.isLoading() ? 'Loading the band…' : '';
       let ok = false;
       try {
-        const players = B.lineup ? B.lineup(style, B.prefs.players) : undefined;
+        const players = buildPlayers();
         ok = await B.playLoop({ tonic, scale, tempo, meter, bars, countIn: true, title: name, style, players });
       } catch (e) { status.textContent = 'The band couldn’t start.'; }
       S.starting = false;
@@ -461,24 +507,87 @@
       if (b.scale && !['major', 'minor'].includes(b.scale)) q.set('scale', b.scale); else q.set('mode', mode);
       if (!libP) { q.set('bars', bars.join(' ')); q.set('name', VARS[vi] ? `${name} · ${VARS[vi].label}` : name); }
       q.set('tempo', String(tempo));
+      if (meter && meter.n && meter.d) q.set('meter', `${meter.n}/${meter.d}`);
+      if (style) q.set('style', style);
+      if (VARS[vi]) q.set('variant', VARS[vi].id || VARS[vi].label || String(vi));
       if (b.groove) q.set('groove', b.groove);
+      if (b.jamParams && typeof b.jamParams === 'object') {
+        for (const [jk, jv] of Object.entries(b.jamParams)) if (jv != null) q.set(jk, String(jv));
+      }
+      if (reading && reading.id) q.set('ret', `${reading.id}${b.id ? `#${b.id}` : k ? `#${k}` : ''}`);
       q.set('from', 'library');
       return `#/jam${libP ? `/lib:${b.lib}` : ''}?${q.toString().replace(/\+/g, '%20')}`;
     }
     function jamKey() {
       const href = jamHref();
-      const a = btn({ k: `${k}-jam`, label: 'Open in Jam', icon: 'jam', kind: 'is-quiet is-small', href, onClick: () => { if (playing === S) stopIt(); } });
+      const a = btn({ k: `${k}-jam`, label: b.jamLabel || 'Open in Jam', icon: 'jam', kind: 'is-quiet is-small', href, onClick: () => { if (playing === S) stopIt(); } });
       // the address follows the variant chosen
       a.addEventListener('pointerdown', () => { const h = jamHref(); a.tagName === 'A' ? a.setAttribute('href', h) : (a.dataset.href = h); }, true);
       return a;
     }
+    const carryGtrBtn = b.carryGuitar ? (() => {
+      const cb = btn({
+        k: `${k}-mutegtr`,
+        label: 'Silence guitar · you carry it',
+        icon: 'guitar',
+        kind: 'is-quiet is-small',
+        pressed: false,
+        onClick: (ev) => {
+          carryGtrMuted = !carryGtrMuted;
+          const elBtn = ev && ev.currentTarget;
+          if (elBtn) {
+            elBtn.setAttribute('aria-pressed', String(carryGtrMuted));
+            elBtn.classList.toggle('is-on', carryGtrMuted);
+          }
+          status.textContent = carryGtrMuted ? 'Band guitar silenced — carry the chords or upper line yourself.' : '';
+          if (playing === S) try { B.updateLoop({ players: buildPlayers() }); } catch (e) {}
+        },
+      });
+      return cb;
+    })() : null;
+    const keepBtn = b.keep ? (() => {
+      const pinTitle = (typeof b.keep === 'object' && b.keep.title) || `${(reading && reading.title) || 'Study'} · ${name}`;
+      const baseLabel = (typeof b.keep === 'object' && b.keep.label) || 'Keep this for my study';
+      const setBtnKept = (elBtn, kept) => {
+        if (!elBtn) return;
+        const t = elBtn.querySelector('.iv-btn-t');
+        if (t) t.textContent = kept ? 'Kept for your study' : baseLabel;
+        elBtn.setAttribute('aria-pressed', String(!!kept));
+        elBtn.classList.toggle('is-on', !!kept);
+      };
+      const kb = btn({
+        k: `${k}-keep`,
+        label: baseLabel,
+        icon: 'pin',
+        kind: 'is-quiet is-small',
+        onClick: (ev) => {
+          const elBtn = ev && ev.currentTarget;
+          const vLabel = VARS[vi] ? ` (${VARS[vi].label})` : '';
+          const h = jamHref();
+          const cueTxt = `${bars.join(' – ')} in ${keyOf()} at ${tempo} bpm${carryGtrMuted ? ' · you carry guitar' : ''}`;
+          const applyPin = (ST) => {
+            if (!ST || !ST.pin) return;
+            const existing = ST.find ? ST.find(h) : null;
+            if (existing && ST.setCue) ST.setCue(h, cueTxt);
+            else ST.pin({ href: h, title: `${pinTitle}${vLabel}`, place: 'jam', cue: cueTxt });
+            setBtnKept(elBtn || kb, true);
+            try { api() && api().receipt && api().receipt({ text: 'Kept on your Stand for your study', detail: `${pinTitle}${vLabel}` }); } catch (e) {}
+          };
+          if (window.IVStand) applyPin(window.IVStand);
+          else if (window.ivStandLoad) window.ivStandLoad().then(applyPin, () => {});
+        },
+      });
+      if (window.IVStand && window.IVStand.find && window.IVStand.find(jamHref())) setBtnKept(kb, true);
+      return kb;
+    })() : null;
     const fig = card(b, name, {
       lead: b.lead || null,
       actions: [go],
-      body: el('div', { class: 'iv-tool-play' }, [pick, railBox, b.grips === 'no' ? null : instLine(b, reading, 'the Chord book'), stripBox, el('div', { class: 'iv-tool-under' }, tempoRow, status)].filter(Boolean)),
+      body: el('div', { class: 'iv-tool-play' }, [pick, varNoteEl, railBox, b.grips === 'no' ? null : instLine(b, reading, 'the Chord book'), stripBox, el('div', { class: 'iv-tool-under' }, tempoRow, carryGtrBtn, status)].filter(Boolean)),
       carry: [
         jamKey(),
         b.practice ? (() => { const X = exOf('changes'), lv = +b.practice, set = b.set ? list(b.set).map(ascii).join(',') : uniq.map(ascii).join(','); return X ? btn({ k: `${k}-pr`, label: `Practice these changes · ${X.lv[lv - 1] || ''}`.replace(/ · $/, ''), icon: 'practice', kind: 'is-quiet is-small', href: practiceHref('changes', lv, { set }, reading) }) : null; })() : null,
+        keepBtn,
       ],
     });
     paint();
@@ -492,7 +601,7 @@
   }
   function record(ex, lv) {
     try {
-      const m = JSON.parse(localStorage.getItem('interval.practice.v3') || '{}') || {};
+      const m = JSON.parse(IntervalStore.get('interval.practice.v3') || '{}') || {};
       const r = m.x && m.x[ex];
       return (r && r.L && r.L[lv]) || null;
     } catch (e) { return null; }
@@ -554,12 +663,202 @@
       carry: [X ? btn({ k: `${k}-pr`, label: `Keep going in Practice · ${name}`, icon: 'practice', kind: 'is-quiet is-small', href: practiceHref('changes', lv, { set: set.join(',') }, reading) }) : null],
     });
     whenNear(fig, () => {
-      if (!window.IVPlay) return host.replaceChildren(el('p', { class: 'iv-note' }, 'Chord changes isn’t in this build. You’ll find it in Practice, under Hands.'));
+      if (!window.IVPlay) return host.replaceChildren(el('p', { class: 'iv-note' }, 'Chord Changes isn’t in this build. You’ll find it in Practice, under Chords & Voice Leading.'));
       window.IVPlay().then((x) => { P = x; draw(); },
         () => host.replaceChildren(el('p', { class: 'iv-note' }, 'Chord changes didn’t load. Check your connection, then open the lesson again.')));
     });
     try { api() && api().context.subscribe(() => host.isConnected && draw()); } catch (e) {}
     return fig;
+  }
+
+  // ---------------------------------------------------------------- circle: the real Circle of Fifths (circle.js) embedded inline in Library E07 (zero duplication)
+  function circle(b, reading) {
+    const host = el('div', { class: 'iv-tool-circle', role: 'group', 'aria-label': b.title || 'Circle of Fifths' },
+      el('p', { class: 'iv-note iv-tool-wait' }, 'Opening the Circle of Fifths…'));
+    const predict = b.predict ? (() => {
+      const det = el('details', { class: 'iv-check' },
+        el('summary', null, b.predictCta || 'Predict first, then reveal'),
+        el('div', null, el('p', { html: b.predict })));
+      det.addEventListener('toggle', () => {
+        if (det.open && reading && reading.id && window.IVSRS && window.IVSRS.recordReadingCheck) window.IVSRS.recordReadingCheck(reading.id, true);
+      });
+      return det;
+    })() : null;
+    const k = `tool-cf-${(reading && reading.id) || 'r'}-${b.scene || b.id || '0'}`.replace(/[^\w-]/g, '');
+    const fig = card(b, b.title || 'Circle of Fifths', {
+      lead: b.lead || b.prompt || null,
+      body: el('div', null, predict, host),
+      carry: [
+        btn({
+          k: `${k}-harmony`, label: 'Keep exploring in Harmony →', icon: 'fretboard', kind: 'is-quiet is-small',
+          href: '#/fretboard/keys',
+          onClick: () => { try { window.IntervalFretboardState && window.IntervalFretboardState.set({ harmonySub: 'circle' }); } catch (e) {} },
+        }),
+      ],
+    });
+    whenNear(fig, () => {
+      const mount = () => {
+        if (!window.IVCircle || !window.IVCircle.embed) {
+          host.replaceChildren(el('p', { class: 'iv-note' }, 'The Circle of Fifths isn’t in this build. Open Fretboard › Harmony to use it.'));
+          return;
+        }
+        window.IVCircle.embed(host, {
+          scene: b.scene ? +b.scene : null,
+          key: b.key || 'G',
+          mode: b.mode || 'major',
+          title: b.title || null,
+          prompt: b.prompt || null,
+          hidePrompt: true,
+          hearLabel: b.hear || null,
+          lockKeyhole: b.lockKeyhole === true || b.lockKeyhole === 'yes',
+          lockPin: b.lockPin === true || b.lockPin === 'yes',
+          harmonicMinor: b.harmonicMinor === true || b.harmonicMinor === 'yes',
+        }, api());
+      };
+      if (window.IVCircle) return mount();
+      if (window.IVCircleLoad) {
+        window.IVCircleLoad().then(mount, () => host.replaceChildren(el('p', { class: 'iv-note' }, 'The Circle of Fifths didn’t load.')));
+      } else mount();
+    });
+    return fig;
+  }
+
+  // ---------------------------------------------------------------- official YouTube recording + listening checkpoints
+  const ytRegistry = new Map();
+  let ytPauseBound = false;
+  function pauseAllYoutube() {
+    for (const [key, entry] of ytRegistry.entries()) {
+      if (entry.fig && !entry.fig.isConnected) { ytRegistry.delete(key); continue; }
+      try {
+        if (entry.iframe && entry.iframe.contentWindow) {
+          entry.iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+        }
+      } catch (e) {}
+    }
+  }
+  function bindYoutubeCourtesy() {
+    if (ytPauseBound) return;
+    ytPauseBound = true;
+    addEventListener('ivl-notes', pauseAllYoutube);
+    try {
+      api() && api().audio && api().audio.onTransport && api().audio.onTransport((t) => {
+        if (t && t.playing) pauseAllYoutube();
+      });
+    } catch (e) {}
+  }
+  function fmtSec(s) {
+    const n = Math.max(0, Math.floor(+s || 0));
+    return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+  }
+  function ytEmbedUrl(vid, sec, autoplay) {
+    const q = new URLSearchParams({ rel: '0', playsinline: '1', enablejsapi: '1' });
+    if (sec > 0) q.set('start', String(Math.floor(sec)));
+    if (autoplay) q.set('autoplay', '1');
+    return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?${q.toString()}`;
+  }
+  window.ivSeekLessonVideo = function (sec, videoId, noteText) {
+    try { api() && api().audio && api().audio.stopAll(); } catch (e) {}
+    let target = videoId ? ytRegistry.get(videoId) : null;
+    if (!target) {
+      for (const entry of ytRegistry.values()) {
+        if (entry.fig && entry.fig.isConnected) { target = entry; break; }
+      }
+    }
+    if (!target || !target.fig || !target.fig.isConnected) return false;
+    target.seek(+sec || 0, true, noteText);
+    try {
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.fig.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    } catch (e) {}
+    return true;
+  };
+  function video(b, reading) {
+    const vid = String(b.youtube || b.videoId || '').trim();
+    if (!/^[A-Za-z0-9_-]{6,20}$/.test(vid)) return null;
+    bindYoutubeCourtesy();
+    const cps = Array.isArray(b.checkpoints) ? b.checkpoints : [];
+    let curSec = Math.max(0, +b.start || 0);
+    const stage = el('div', { class: 'iv-yt-stage' });
+    const noteEl = el('p', { class: 'iv-yt-note', role: 'status', 'aria-live': 'polite' },
+      (cps[0] && cps[0].note) || b.caption || 'Press play on the official YouTube recording, or jump to any listening checkpoint below.');
+    const iframe = el('iframe', {
+      class: 'iv-yt-frame',
+      title: b.title || `${(reading && reading.title) || 'Official recording'} (YouTube)`,
+      loading: 'lazy',
+      referrerpolicy: 'strict-origin-when-cross-origin',
+      allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',
+      allowfullscreen: 'true',
+    });
+    if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+      iframe.src = ytEmbedUrl(vid, curSec, false);
+    }
+    stage.appendChild(iframe);
+    const cpBox = cps.length ? el('div', { class: 'iv-yt-cps', role: 'group', 'aria-label': 'Listening checkpoints' }) : null;
+    let entry;
+    function paintCps(activeSec) {
+      if (!cpBox) return;
+      cpBox.replaceChildren(...cps.map((cp, idx) => {
+        const s = +cp.sec || 0;
+        const on = activeSec === s;
+        return btn({
+          k: `yt-cp-${vid}-${idx}`,
+          label: `${fmtSec(s)} · ${cp.label}`,
+          icon: 'play',
+          kind: on ? 'is-ink is-small' : 'is-small',
+          pressed: on,
+          onClick: () => entry.seek(s, true, cp.note || `${fmtSec(s)} — ${cp.label}`),
+        });
+      }));
+    }
+    const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(vid)}`;
+    const meta = el('div', { class: 'iv-yt-meta' },
+      el('span', null, b.credit || 'Official artist upload via YouTube privacy-enhanced embed (youtube-nocookie.com).'),
+      el('a', { class: 'iv-textlink', href: watchUrl, target: '_blank', rel: 'noopener noreferrer', 'data-k': `yt-ext-${vid}` }, 'Watch on YouTube ↗'));
+    const fig = card(b, b.title || 'Official recording', {
+      lead: b.lead || null,
+      body: el('div', { class: 'iv-yt-wrap' }, stage, cpBox, noteEl, meta),
+    });
+    entry = {
+      vid,
+      fig,
+      iframe,
+      seek(sec, auto, customNote) {
+        curSec = Math.max(0, Math.floor(+sec || 0));
+        try { api() && api().audio && api().audio.stopAll(); } catch (e) {}
+        iframe.src = ytEmbedUrl(vid, curSec, !!auto);
+        const hit = cps.find((c) => (+c.sec || 0) === curSec);
+        if (customNote || (hit && hit.note)) noteEl.textContent = customNote || hit.note;
+        paintCps(curSec);
+      },
+    };
+    paintCps(-1);
+    for (const [key, old] of ytRegistry.entries()) {
+      if (old.fig && !old.fig.isConnected && old.fig !== fig) ytRegistry.delete(key);
+    }
+    ytRegistry.set(vid, entry);
+    if (b.id) ytRegistry.set(b.id, entry);
+    return fig;
+  }
+  function checkpoint(b, reading) {
+    const sec = +b.sec || 0;
+    const vid = b.youtube || b.videoId || null;
+    const timeStr = fmtSec(sec);
+    return card(b, b.title || `Return to the recording (${timeStr})`, {
+      lead: b.lead || b.html || null,
+      body: el('div', { class: 'iv-cp-bar' },
+        b.listen ? el('p', { class: 'iv-yt-note' }, b.listen) : el('span'),
+        btn({
+          k: `cp-jump-${b.id || sec}`,
+          label: b.cta || `Hear ${timeStr} in the recording`,
+          icon: 'play',
+          kind: 'is-small is-ink',
+          onClick: () => {
+            if (reading && reading.id && window.IVSRS && window.IVSRS.recordReadingCheck) window.IVSRS.recordReadingCheck(reading.id, true);
+            const ok = window.ivSeekLessonVideo(sec, vid, b.listen || b.lead || null);
+            if (!ok && vid) window.open(`https://www.youtube.com/watch?v=${encodeURIComponent(vid)}&t=${Math.floor(sec)}s`, '_blank', 'noopener');
+          },
+        })),
+    });
   }
 
   window.ivReadingTool = function (b, api_, reading) {
@@ -570,6 +869,9 @@
         case 'play': return play(b, reading);
         case 'practice': return practice(b, reading);
         case 'changes': return changes(b, reading);
+        case 'circle': return circle(b, reading);
+        case 'video': return video(b, reading);
+        case 'checkpoint': return checkpoint(b, reading);
         default: return null;
       }
     } catch (e) {

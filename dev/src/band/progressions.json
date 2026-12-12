@@ -1,0 +1,2883 @@
+{
+  "version": 1,
+  "description": "Interval Band Progression Catalogue (L0b-L2 structured JSON source of truth).",
+  "genres": [
+    "Pop",
+    "Rock",
+    "Metal",
+    "Prog",
+    "Punk & Indie",
+    "Blues",
+    "Jazz",
+    "Soul & R&B",
+    "Funk",
+    "Gospel",
+    "Folk & Country",
+    "Latin",
+    "Flamenco",
+    "Reggae & Caribbean",
+    "African",
+    "Balkan & Middle East",
+    "Electronic",
+    "Lo-fi & Hip-hop",
+    "Film & Game",
+    "Classical & Early",
+    "J-pop & Anime"
+  ],
+  "rarity": {
+    "common": "Common",
+    "interesting": "Interesting",
+    "exotic": "Exotic"
+  },
+  "aliases": {
+    "punk": "axis",
+    "kpop": "sensitive",
+    "anime": "royal",
+    "ivi": "lift",
+    "mixovamp": "mixorock",
+    "celtic": "celticmix",
+    "dorianjam": "dorianvamp",
+    "afrovamp": "dorianvamp",
+    "punkfast": "threechord",
+    "montuno": "salsamontuno",
+    "bolero": "minorcadence",
+    "countrybasic": "twostep",
+    "synthmin": "epic",
+    "reggaetonloop": "epic",
+    "synthwave": "aeolianvamp",
+    "houseninths": "house",
+    "minoriiVi": "minoriiv",
+    "phrygianvamp": "phrygianmetal",
+    "rhythmA": "rhythm",
+    "chromaticmed": "mediantshift"
+  },
+  "progressions": [
+    {
+      "id": "axis",
+      "roman": "I V vi IV",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Pop",
+        "Rock",
+        "Punk & Indie",
+        "Electronic"
+      ],
+      "mood": "Uplifting",
+      "why": "Home, the strongest pull away, a minor turn, then IV leans back toward home. Most of modern pop is built on these four chords; played fast on downstroked power chords, it is half of pop punk too.",
+      "style": "pop",
+      "tempo": 112,
+      "aka": [
+        "four chords",
+        "pop punk",
+        "let it be"
+      ]
+    },
+    {
+      "id": "blues12",
+      "roman": "I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Blues",
+        "Rock",
+        "Jazz"
+      ],
+      "mood": "Gritty",
+      "why": "Four bars of home, two of IV, two of home, then the V–IV turnaround. Every chord is a dominant seventh, which is why the blues scale fits over all of it, and the last bar's V7 sends you round again.",
+      "style": "shuffle",
+      "tempo": 96,
+      "scale": "blues",
+      "name": "Twelve-bar blues",
+      "aka": [
+        "12 bar",
+        "shuffle"
+      ]
+    },
+    {
+      "id": "mixorock",
+      "roman": "I bVII IV I",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Rock",
+        "Folk & Country",
+        "Pop"
+      ],
+      "mood": "Swagger",
+      "why": "The ♭VII is borrowed from Mixolydian: a major chord a whole step below home. ♭VII to IV to I falls a fourth each time, the \"double plagal\" descent of classic rock and a thousand big outros.",
+      "style": "rock",
+      "tempo": 126,
+      "scale": "mixolydian",
+      "aka": [
+        "double plagal",
+        "hey jude coda",
+        "mixolydian"
+      ]
+    },
+    {
+      "id": "epic",
+      "roman": "i bVI bIII bVII",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Rock",
+        "Film & Game",
+        "Electronic",
+        "Pop",
+        "Latin"
+      ],
+      "mood": "Epic",
+      "why": "Minor tonic, then three major chords in a row. The relative major shines through, which is why it sounds heroic rather than sad. It is the pop four seen from its minor side, and under a dembow riddim it carries a lot of reggaeton.",
+      "style": "rock",
+      "tempo": 120,
+      "aka": [
+        "aeolian",
+        "reggaeton",
+        "synthwave",
+        "night drive"
+      ]
+    },
+    {
+      "id": "andalusian",
+      "roman": "i bVII bVI V",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Flamenco",
+        "Rock",
+        "Latin",
+        "Classical & Early"
+      ],
+      "mood": "Dramatic",
+      "why": "The Andalusian cadence: a bass falling four steps from the tonic to a major V. The V's raised third (from harmonic minor) is the Spanish sting, and heard from that last chord it is the flamenco Phrygian cadence.",
+      "style": "rumba",
+      "tempo": 112,
+      "scale": "harmonicMinor",
+      "aka": [
+        "hit the road jack",
+        "flamenco",
+        "phrygian cadence"
+      ]
+    },
+    {
+      "id": "dorianvamp",
+      "roman": "i7 IV7",
+      "mode": "dorian",
+      "rarity": "common",
+      "genres": [
+        "Funk",
+        "Rock",
+        "Soul & R&B",
+        "Latin",
+        "African"
+      ],
+      "mood": "Cool groove",
+      "why": "Minor tonic and a major IV: that major IV holds the raised sixth that makes Dorian sound hip instead of sad. Two chords are all a funk or afrobeat band needs to stretch out.",
+      "style": "funk",
+      "tempo": 100,
+      "scale": "dorian",
+      "aka": [
+        "oye como va",
+        "afrobeat vamp",
+        "dorian"
+      ]
+    },
+    {
+      "id": "iiVI",
+      "roman": "ii7 V7 Imaj7 Imaj7",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Jazz",
+        "Soul & R&B",
+        "Latin"
+      ],
+      "mood": "Sophisticated",
+      "why": "The jazz cadence: roots falling in fifths, each seventh resolving down a step into the next chord's third. Standards are built from this move, so it is the first thing to learn to hear and to outline.",
+      "style": "jazz",
+      "tempo": 132,
+      "aka": [
+        "two five one",
+        "ii v i",
+        "guide tones"
+      ]
+    },
+    {
+      "id": "doowop",
+      "roman": "I vi IV V",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Pop",
+        "Soul & R&B"
+      ],
+      "mood": "Nostalgic",
+      "why": "The 1950s progression: the minor vi softens the trip round to the V, which hands straight back to I.",
+      "style": "motown",
+      "tempo": 118,
+      "aka": [
+        "50s progression",
+        "stand by me",
+        "ice cream changes"
+      ]
+    },
+    {
+      "id": "lushpair",
+      "roman": "Imaj7 IVmaj7",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Lo-fi & Hip-hop",
+        "Soul & R&B",
+        "Pop"
+      ],
+      "mood": "Dreamy",
+      "why": "Two major sevenths a fourth apart. Lush, nothing tense, endlessly loopable: a good place to practice colour notes, since nearly every note of the scale sounds good.",
+      "style": "lofi",
+      "tempo": 78
+    },
+    {
+      "id": "royal",
+      "roman": "IVmaj7 V7 iii7 vi7",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "J-pop & Anime",
+        "Pop",
+        "Soul & R&B"
+      ],
+      "mood": "Yearning",
+      "why": "The \"royal road\" of Japanese pop: subdominant to dominant, then a deceptive step down into the minor chords instead of home. At anime-opening tempos it soars; slowed down it aches.",
+      "style": "pop",
+      "tempo": 104,
+      "aka": [
+        "royal road",
+        "odo shinko",
+        "anime"
+      ]
+    },
+    {
+      "id": "minorblues",
+      "roman": "i7 i7 i7 i7 iv7 iv7 i7 i7 bVI7 V7 i7 V7",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Blues",
+        "Jazz",
+        "Rock"
+      ],
+      "mood": "Brooding",
+      "why": "The twelve-bar in minor. In bar nine the ♭VI7 slides down a half step into the V for the turnaround.",
+      "style": "shuffle",
+      "tempo": 84,
+      "scale": "minPent",
+      "name": "Minor twelve-bar blues"
+    },
+    {
+      "id": "sensitive",
+      "roman": "vi IV I V",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Pop",
+        "Rock",
+        "Punk & Indie",
+        "Electronic"
+      ],
+      "mood": "Bittersweet",
+      "why": "The pop four started on the minor chord, so the same notes feel wistful instead of bright. At club tempo it is the build-and-drop loop of K-pop and EDM.",
+      "style": "pop",
+      "tempo": 104,
+      "aka": [
+        "sensitive female",
+        "kpop",
+        "edm"
+      ]
+    },
+    {
+      "id": "komuro",
+      "roman": "vi IV V I",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "J-pop & Anime",
+        "Pop",
+        "Electronic"
+      ],
+      "mood": "Driving, emotional",
+      "why": "Minor start, rising through IV and V to land on I each cycle. A J-pop staple, named after the producer Tetsuya Komuro.",
+      "style": "pop",
+      "tempo": 128
+    },
+    {
+      "id": "lift",
+      "roman": "IV I V vi",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Pop",
+        "Rock"
+      ],
+      "mood": "Hopeful",
+      "why": "Starting on IV keeps the tonic from feeling settled, so a chorus written on this seems to lift off.",
+      "style": "pop",
+      "tempo": 116
+    },
+    {
+      "id": "motown",
+      "roman": "I vi ii7 V7",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Soul & R&B",
+        "Pop",
+        "Jazz"
+      ],
+      "mood": "Sweet",
+      "why": "The doo-wop loop with a ii7 in place of IV: more jazz in it, the same pull home.",
+      "style": "motown",
+      "tempo": 118
+    },
+    {
+      "id": "turnaround",
+      "roman": "Imaj7 vi7 ii7 V7",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Jazz",
+        "Soul & R&B",
+        "Pop"
+      ],
+      "mood": "Smooth",
+      "why": "I, then a chain of falling fifths back to I: the turnaround at the end of countless standards, and the A section of rhythm changes in slow motion.",
+      "style": "jazz",
+      "tempo": 140,
+      "aka": [
+        "one six two five",
+        "i vi ii v"
+      ]
+    },
+    {
+      "id": "ascend",
+      "roman": "I iii IV V",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Pop",
+        "Soul & R&B"
+      ],
+      "mood": "Building",
+      "why": "Each chord steps up the scale toward the V, which makes it a natural pre-chorus.",
+      "style": "ballad",
+      "tempo": 76
+    },
+    {
+      "id": "stepdown",
+      "roman": "I V/7 vi IV",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Pop",
+        "Folk & Country",
+        "Rock"
+      ],
+      "mood": "Tender",
+      "why": "The pop four with the V in first inversion, so the bass walks down a scale: 1, 7, 6, 4.",
+      "style": "folk",
+      "tempo": 96
+    },
+    {
+      "id": "descbass",
+      "roman": "I V/7 vi I/5 IV I/3 ii V",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Pop",
+        "Classical & Early",
+        "Soul & R&B"
+      ],
+      "mood": "Stately",
+      "why": "A bass line that falls one scale step per bar under ordinary chords. Baroque composers did it; so did half the ballads of the 60s.",
+      "style": "ballad",
+      "tempo": 72,
+      "name": "Walking-down bass"
+    },
+    {
+      "id": "pachelbel",
+      "roman": "I V vi iii IV I IV V",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Classical & Early",
+        "Pop"
+      ],
+      "mood": "Graceful",
+      "why": "Pachelbel's Canon: the bass falls a fourth and rises a step, over and over, and every chord is a short, satisfying move from the last.",
+      "style": "ballad",
+      "tempo": 70,
+      "name": "Pachelbel's Canon",
+      "aka": [
+        "canon in d",
+        "pachelbel"
+      ]
+    },
+    {
+      "id": "plagal",
+      "roman": "I IV",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Rock",
+        "Gospel",
+        "Folk & Country",
+        "Reggae & Caribbean"
+      ],
+      "mood": "Easy, swaying",
+      "why": "Two chords a fourth apart, the \"amen\" move. Nothing to resolve, so it can groove for as long as you like.",
+      "style": "reggae",
+      "tempo": 76,
+      "aka": [
+        "amen",
+        "two chord"
+      ]
+    },
+    {
+      "id": "threechord",
+      "roman": "I IV V IV",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Rock",
+        "Punk & Indie",
+        "Folk & Country"
+      ],
+      "mood": "Raw",
+      "why": "Three chords and the truth: between them, I, IV and V hold every note of the major scale. Played fast it is punk; played slow it is a campfire song.",
+      "style": "rock",
+      "tempo": 132,
+      "aka": [
+        "three chords",
+        "la bamba",
+        "garage"
+      ]
+    },
+    {
+      "id": "cadence",
+      "roman": "I IV V I",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Folk & Country",
+        "Gospel",
+        "Classical & Early"
+      ],
+      "mood": "Resolved",
+      "why": "The textbook authentic cadence, the shape of every hymn and campfire song.",
+      "style": "folk",
+      "tempo": 100
+    },
+    {
+      "id": "twostep",
+      "roman": "I I IV IV I I V V",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Folk & Country"
+      ],
+      "mood": "Front porch",
+      "why": "Country and bluegrass form: two bars per chord, with the V held long enough to make the return home feel earned.",
+      "style": "twostep",
+      "tempo": 116,
+      "aka": [
+        "bluegrass",
+        "boom chick"
+      ]
+    },
+    {
+      "id": "heartbreak8",
+      "roman": "I I I I IV IV V7 I",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Blues",
+        "Rock",
+        "Folk & Country"
+      ],
+      "mood": "Smouldering",
+      "why": "An eight-bar blues that sits on home for half its length before moving, the shape of early rock-and-roll ballads.",
+      "style": "shuffle",
+      "tempo": 84,
+      "scale": "blues",
+      "name": "Eight-bar blues, long home",
+      "aka": [
+        "heartbreak hotel",
+        "8 bar"
+      ]
+    },
+    {
+      "id": "blues8",
+      "roman": "I7 V7 IV7 IV7 I7 V7 I7 V7",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Blues",
+        "Folk & Country"
+      ],
+      "mood": "Rolling",
+      "why": "The other eight-bar blues: shorter than the twelve, with the V arriving already in bar two.",
+      "style": "shuffle",
+      "tempo": 92,
+      "scale": "blues",
+      "name": "Eight-bar blues",
+      "aka": [
+        "key to the highway",
+        "8 bar"
+      ]
+    },
+    {
+      "id": "quickchange",
+      "roman": "I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Blues"
+      ],
+      "mood": "Restless",
+      "why": "The twelve-bar with a \"quick change\" to IV in bar 2, so the form moves before it settles.",
+      "style": "shuffle",
+      "tempo": 100,
+      "scale": "blues",
+      "name": "Twelve-bar, quick change"
+    },
+    {
+      "id": "slow128",
+      "roman": "I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Blues"
+      ],
+      "mood": "Aching",
+      "why": "The twelve-bar at a crawl in 12/8, quick change included: room for every bend and every held note.",
+      "style": "slowblues",
+      "tempo": 60,
+      "meter": "12/8",
+      "scale": "blues",
+      "name": "Slow twelve-bar in 12/8"
+    },
+    {
+      "id": "minorcadence",
+      "roman": "i iv V7 i",
+      "mode": "harmonicMinor",
+      "rarity": "common",
+      "genres": [
+        "Classical & Early",
+        "Latin",
+        "Folk & Country"
+      ],
+      "mood": "Serious",
+      "why": "Minor key, classical grammar: the V is major (from harmonic minor), so the cadence pulls home hard. It is also the frame of bolero and tango.",
+      "style": "ballad",
+      "tempo": 76,
+      "aka": [
+        "bolero",
+        "tango",
+        "harmonic minor"
+      ]
+    },
+    {
+      "id": "aeolianvamp",
+      "roman": "i bVII bVI bVII",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Rock",
+        "Electronic",
+        "Film & Game"
+      ],
+      "mood": "Brooding drive",
+      "why": "Rocking between the tonic and the major chords below it; nothing pulls hard, so it can loop all night. Under arpeggiated synths it is the night-drive sound of synthwave.",
+      "style": "indie",
+      "tempo": 118,
+      "aka": [
+        "all along the watchtower",
+        "synthwave"
+      ]
+    },
+    {
+      "id": "minoranthem",
+      "roman": "i bVI bVII i",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Rock",
+        "Film & Game",
+        "Metal"
+      ],
+      "mood": "Triumphant minor",
+      "why": "Up through the two major chords and back home: the \"aeolian cadence\" of rock and game soundtracks.",
+      "style": "rock",
+      "tempo": 130
+    },
+    {
+      "id": "heavy",
+      "roman": "i5 bVI5 bVII5 i5",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Metal",
+        "Rock"
+      ],
+      "mood": "Heavy",
+      "why": "Power chords up the aeolian ladder: no thirds, so distortion stays clear.",
+      "style": "metal",
+      "tempo": 150,
+      "scale": "minPent"
+    },
+    {
+      "id": "minorswing",
+      "roman": "i bVII i bVII",
+      "mode": "dorian",
+      "rarity": "common",
+      "genres": [
+        "Folk & Country",
+        "Rock"
+      ],
+      "mood": "Ancient, open",
+      "why": "Two chords a step apart over a minor tonic: the sound of Celtic tunes and modal rock.",
+      "style": "folk",
+      "tempo": 108,
+      "scale": "dorian"
+    },
+    {
+      "id": "celticmix",
+      "roman": "I I bVII I",
+      "mode": "mixolydian",
+      "rarity": "common",
+      "genres": [
+        "Folk & Country"
+      ],
+      "mood": "Lilting",
+      "why": "The Mixolydian session tune: ♭VII instead of V, so it never quite resolves the classical way. The colour of fiddle tunes and pipes.",
+      "style": "celtic",
+      "tempo": 112,
+      "scale": "mixolydian",
+      "aka": [
+        "celtic",
+        "jig",
+        "session"
+      ]
+    },
+    {
+      "id": "onechord",
+      "roman": "I9 I9 I9 I9",
+      "mode": "mixolydian",
+      "rarity": "common",
+      "genres": [
+        "Funk",
+        "Soul & R&B"
+      ],
+      "mood": "Hypnotic",
+      "why": "One dominant ninth for as long as the groove lasts: in funk, harmony gets out of the way of rhythm. Players mix Mixolydian with the minor pentatonic's ♭3 for grit.",
+      "style": "funk",
+      "tempo": 104,
+      "scale": "mixolydian",
+      "aka": [
+        "e9 vamp",
+        "one chord",
+        "james brown"
+      ]
+    },
+    {
+      "id": "autumn",
+      "roman": "ii7 V7 Imaj7 IVmaj7 viiø7 III7 vi7 vi7",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Jazz",
+        "Latin"
+      ],
+      "mood": "Melancholy, flowing",
+      "why": "Every root falls a fifth: a major ii–V–I, then a minor ii–V–i into the relative minor. Learning to hear the switch between the two cadences is half of jazz harmony.",
+      "style": "jazz",
+      "tempo": 126,
+      "name": "Major and minor ii–V–Is",
+      "aka": [
+        "autumn leaves",
+        "circle"
+      ]
+    },
+    {
+      "id": "minoriiv",
+      "roman": "iiø7 V7b9 i7 i7",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Jazz",
+        "Latin"
+      ],
+      "mood": "Smoky",
+      "why": "The minor-key ii–V–i: a half-diminished ii and a dominant with a flat nine to lean on.",
+      "style": "jazz",
+      "tempo": 132,
+      "aka": [
+        "minor two five one"
+      ]
+    },
+    {
+      "id": "bossa",
+      "roman": "Imaj7 II7 ii7 V7",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Latin",
+        "Jazz"
+      ],
+      "mood": "Breezy",
+      "why": "Bossa nova's favourite opening: the II7 is a brighter, borrowed chord that floats before the ii–V brings it home.",
+      "style": "bossa",
+      "tempo": 132,
+      "aka": [
+        "bossa nova"
+      ]
+    },
+    {
+      "id": "sambaturn",
+      "roman": "Imaj7 VI7 ii7 V7",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Latin",
+        "Jazz"
+      ],
+      "mood": "Sunny",
+      "why": "The turnaround with a secondary dominant on VI pulling into ii, at the heart of samba and bossa.",
+      "style": "samba",
+      "tempo": 100
+    },
+    {
+      "id": "neosoul",
+      "roman": "ii9 V7sus4 Imaj9 vi9",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Soul & R&B",
+        "Lo-fi & Hip-hop"
+      ],
+      "mood": "Silky",
+      "why": "A ii–V–I in neo-soul clothes: extensions on every chord and a suspended V that never quite resolves.",
+      "style": "neosoul",
+      "tempo": 84
+    },
+    {
+      "id": "descseven",
+      "roman": "IVmaj7 iii7 ii7 Imaj7",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Lo-fi & Hip-hop",
+        "Soul & R&B",
+        "Jazz"
+      ],
+      "mood": "Mellow",
+      "why": "Seventh chords sliding down the scale one step at a time, landing softly on I.",
+      "style": "lofi",
+      "tempo": 76
+    },
+    {
+      "id": "boombaploop",
+      "roman": "i7 bVImaj7 iv7 V7",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Lo-fi & Hip-hop",
+        "Jazz"
+      ],
+      "mood": "Dusty, nostalgic",
+      "why": "A sampled-jazz loop: minor seventh, a warm major seventh, and a dominant that pulls it round.",
+      "style": "hiphop",
+      "tempo": 88
+    },
+    {
+      "id": "trapdark",
+      "roman": "i i bVI V",
+      "mode": "harmonicMinor",
+      "rarity": "common",
+      "genres": [
+        "Lo-fi & Hip-hop",
+        "Electronic"
+      ],
+      "mood": "Menacing",
+      "why": "Harmonic minor gives the major V that leans back into i; the repeated i makes it heavy.",
+      "style": "trap",
+      "tempo": 140
+    },
+    {
+      "id": "house",
+      "roman": "i9 iv9",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Electronic",
+        "Soul & R&B"
+      ],
+      "mood": "Late night",
+      "why": "Two minor ninths: the stabs of deep house, all colour and no cadence, with a kick on every beat.",
+      "style": "house",
+      "tempo": 122,
+      "aka": [
+        "deep house"
+      ]
+    },
+    {
+      "id": "twominor",
+      "roman": "i bVI",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Lo-fi & Hip-hop",
+        "Electronic",
+        "Film & Game"
+      ],
+      "mood": "Moody",
+      "why": "Two chords a third apart, sharing two notes: a loop that shifts colour without moving far.",
+      "style": "lofi",
+      "tempo": 82
+    },
+    {
+      "id": "epicfilm",
+      "roman": "i bVI bIII bVII i bVI iv V",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Film & Game"
+      ],
+      "mood": "Heroic, tragic",
+      "why": "The minor trailer progression; the borrowed major V at the end gives it a final push.",
+      "style": "ballad",
+      "tempo": 90
+    },
+    {
+      "id": "hymn",
+      "roman": "I IV I V I IV V I",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Gospel",
+        "Folk & Country",
+        "Classical & Early"
+      ],
+      "mood": "Reverent",
+      "why": "The plain hymn: tonic and its two closest neighbours, ending on a full cadence.",
+      "style": "ballad",
+      "tempo": 72
+    },
+    {
+      "id": "gospel1645",
+      "roman": "I vi IV V I/3 IV V I",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Gospel",
+        "Soul & R&B"
+      ],
+      "mood": "Joyful",
+      "why": "The church cadence, with the bass stepping up through I/3 into the last IV–V–I.",
+      "style": "gospel",
+      "tempo": 72
+    },
+    {
+      "id": "reggae",
+      "roman": "I IV V IV",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Reggae & Caribbean"
+      ],
+      "mood": "Laid back",
+      "why": "Three chords on the offbeat skank; the IV after the V keeps it from ever feeling final.",
+      "style": "reggae",
+      "tempo": 76,
+      "name": "I – IV – V – IV, one drop"
+    },
+    {
+      "id": "minorreggae",
+      "roman": "i7 iv7",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Reggae & Caribbean",
+        "Lo-fi & Hip-hop"
+      ],
+      "mood": "Deep",
+      "why": "Minor one-drop: tonic and minor iv, plenty of space for the bass to carry the tune.",
+      "style": "reggae",
+      "tempo": 72
+    },
+    {
+      "id": "ska1625",
+      "roman": "I vi ii V",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Reggae & Caribbean",
+        "Jazz"
+      ],
+      "mood": "Upbeat",
+      "why": "The jazz turnaround at ska speed, the skank on every off-beat and a walking bass underneath.",
+      "style": "ska",
+      "tempo": 160,
+      "name": "I – vi – ii – V, ska"
+    },
+    {
+      "id": "salsamontuno",
+      "roman": "I IV V IV",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Latin"
+      ],
+      "mood": "Festive",
+      "why": "The son and salsa montuno: three chords cycling under the clave, played as a syncopated piano guajeo with the bass anticipating each change.",
+      "style": "salsa",
+      "tempo": 96,
+      "name": "I – IV – V – IV, montuno",
+      "aka": [
+        "montuno",
+        "son",
+        "guajeo"
+      ]
+    },
+    {
+      "id": "cumbia",
+      "roman": "I V7 V7 I",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Latin"
+      ],
+      "mood": "Dancing",
+      "why": "Tonic and dominant, two bars each: the bed of cumbia, where the güiro and the bass carry the excitement.",
+      "style": "cumbia",
+      "tempo": 96
+    },
+    {
+      "id": "cumbiamin",
+      "roman": "i iv V i",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Latin"
+      ],
+      "mood": "Swaying",
+      "why": "Minor tonic, iv and a major V over the güiro: the minor-key frame of a great deal of cumbia.",
+      "style": "cumbia",
+      "tempo": 92,
+      "name": "i – iv – V – i, cumbia"
+    },
+    {
+      "id": "highlife",
+      "roman": "I IV I V",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "African"
+      ],
+      "mood": "Bright, dancing",
+      "why": "The highlife cycle of Ghana and Nigeria: simple chords under interlocking guitar lines that do the real talking.",
+      "style": "afrobeat",
+      "tempo": 112,
+      "aka": [
+        "highlife",
+        "palm wine",
+        "soukous"
+      ]
+    },
+    {
+      "id": "mbaqanga",
+      "roman": "I IV I/5 V",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "African",
+        "Jazz"
+      ],
+      "mood": "Joyful, rolling",
+      "why": "The marabi cycle that became mbaqanga and township jive: I, IV, then the tonic over its fifth before the V. That one inversion, the cadential six-four, is the South African sound.",
+      "style": "afrobeat",
+      "tempo": 120,
+      "aka": [
+        "marabi",
+        "kwela",
+        "township jive",
+        "south africa"
+      ]
+    },
+    {
+      "id": "jazzwaltzlib",
+      "roman": "Imaj7 vi7 ii7 V7",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Jazz"
+      ],
+      "mood": "Lilting",
+      "why": "The turnaround in three, swung, with the ride playing the waltz.",
+      "style": "jazzwaltz",
+      "tempo": 132,
+      "meter": "3/4",
+      "name": "I – vi – ii – V in 3/4"
+    },
+    {
+      "id": "passmoderno",
+      "roman": "I IV I V I IV I,V I",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Classical & Early",
+        "Folk & Country"
+      ],
+      "mood": "Courtly, bright",
+      "why": "The passamezzo moderno, a Renaissance dance ground: two four-bar phrases, the second closing with a V–I. Bluegrass and old-time players still use the shape.",
+      "style": "folk",
+      "tempo": 108,
+      "name": "Passamezzo moderno",
+      "aka": [
+        "renaissance",
+        "ground",
+        "quadran pavan"
+      ]
+    },
+    {
+      "id": "minoriv",
+      "roman": "IV iv I I",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Pop",
+        "Rock",
+        "Soul & R&B"
+      ],
+      "mood": "Heart-tugging",
+      "why": "IV turns minor for a beat: one note drops a half step, borrowed from the parallel minor, and the return to I aches.",
+      "style": "ballad",
+      "tempo": 72,
+      "aka": [
+        "borrowed iv",
+        "modal interchange"
+      ]
+    },
+    {
+      "id": "creep",
+      "roman": "I III IV iv",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Rock",
+        "Punk & Indie",
+        "Pop"
+      ],
+      "mood": "Haunted",
+      "why": "A major III where you expect a minor iii, then IV going minor: two borrowed colours in four chords.",
+      "style": "indie",
+      "tempo": 92,
+      "aka": [
+        "creep"
+      ]
+    },
+    {
+      "id": "mario",
+      "roman": "I bVI bVII I",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Film & Game",
+        "Rock"
+      ],
+      "mood": "Victorious",
+      "why": "The \"Mario cadence\": two major chords borrowed from minor, stepping up into a major home.",
+      "style": "rock",
+      "tempo": 140,
+      "aka": [
+        "mario cadence",
+        "aeolian cadence"
+      ]
+    },
+    {
+      "id": "heroic",
+      "roman": "I bVII IV I bVI bVII I I",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Film & Game",
+        "Rock"
+      ],
+      "mood": "Triumphant",
+      "why": "The double plagal fall, then the Mario climb: two different borrowed routes home in one phrase.",
+      "style": "pop",
+      "tempo": 104
+    },
+    {
+      "id": "bluesrock",
+      "roman": "I bIII IV I",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Rock",
+        "Blues"
+      ],
+      "mood": "Cocky",
+      "why": "A ♭III borrowed from the blues scale gives a major-key riff its attitude.",
+      "style": "rock",
+      "tempo": 128,
+      "scale": "minPent"
+    },
+    {
+      "id": "sharp9",
+      "roman": "I7#9 I7#9 bIII,IV I7#9",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Rock",
+        "Blues",
+        "Funk"
+      ],
+      "mood": "Psychedelic",
+      "why": "The \"Hendrix chord\", a dominant seventh with both a major and a minor third, then a ♭III–IV push.",
+      "style": "rock",
+      "tempo": 110,
+      "scale": "minPent",
+      "aka": [
+        "hendrix chord",
+        "purple haze"
+      ]
+    },
+    {
+      "id": "pedal",
+      "roman": "I IV/1 bVII/1 I",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Rock",
+        "Gospel",
+        "Film & Game",
+        "Prog"
+      ],
+      "mood": "Anthemic",
+      "why": "Chords move above while the bass holds the tonic: tension without leaving home.",
+      "style": "pop",
+      "tempo": 104,
+      "aka": [
+        "pedal point"
+      ]
+    },
+    {
+      "id": "linecliche",
+      "roman": "i imaj7 i7 i6",
+      "mode": "minor",
+      "rarity": "interesting",
+      "genres": [
+        "Jazz",
+        "Film & Game",
+        "Pop"
+      ],
+      "mood": "Noir",
+      "why": "Line cliché: the chord stays, one inner voice falls a half step each bar (root, 7, ♭7, 6). Spy films live here.",
+      "style": "ballad",
+      "tempo": 80,
+      "aka": [
+        "line cliche",
+        "james bond",
+        "spy"
+      ]
+    },
+    {
+      "id": "majcliche",
+      "roman": "I I+ I6 I7",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Pop",
+        "Jazz",
+        "Soul & R&B"
+      ],
+      "mood": "Rising",
+      "why": "One voice climbs (5, ♯5, 6, ♭7) while the chord stays put, pulling toward the IV that follows.",
+      "style": "motown",
+      "tempo": 108,
+      "aka": [
+        "line cliche"
+      ]
+    },
+    {
+      "id": "mindesc",
+      "roman": "i i/b7 bVI V",
+      "mode": "minor",
+      "rarity": "interesting",
+      "genres": [
+        "Rock",
+        "Folk & Country",
+        "Pop",
+        "Classical & Early"
+      ],
+      "mood": "Wistful",
+      "why": "A minor chord over a falling bass (1, ♭7, ♭6, 5): the descending tetrachord that baroque laments were built on, and the folk-rock cousin of the Andalusian cadence.",
+      "style": "folk",
+      "tempo": 92,
+      "scale": "harmonicMinor",
+      "aka": [
+        "lament bass",
+        "descending tetrachord",
+        "stairway"
+      ]
+    },
+    {
+      "id": "lament",
+      "roman": "i V/7 bIII/b7 IV/6 bVI V i V",
+      "mode": "minor",
+      "rarity": "interesting",
+      "genres": [
+        "Classical & Early",
+        "Film & Game",
+        "Rock"
+      ],
+      "mood": "Grieving",
+      "why": "The chromatic lament: the bass sinks a half step at a time from 1 to 5 (A, G♯, G, F♯, F, E in A minor) while the chords bend to fit. Purcell and Bach used it for grief; rock ballads still do.",
+      "style": "ballad",
+      "tempo": 66,
+      "name": "Chromatic lament bass",
+      "aka": [
+        "dido's lament",
+        "passus duriusculus",
+        "chromatic fourth"
+      ]
+    },
+    {
+      "id": "picardy",
+      "roman": "i iv V7 I",
+      "mode": "harmonicMinor",
+      "rarity": "interesting",
+      "genres": [
+        "Classical & Early",
+        "Gospel",
+        "Film & Game"
+      ],
+      "mood": "Light breaking through",
+      "why": "A minor progression that ends on a major tonic: the Picardy third, a surprise of sunlight on the last chord.",
+      "style": "ballad",
+      "tempo": 70
+    },
+    {
+      "id": "deceptive",
+      "roman": "I IV V vi",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Pop",
+        "Classical & Early"
+      ],
+      "mood": "Unresolved",
+      "why": "The V promises home and delivers vi instead: the deceptive cadence, a door that opens onto another room.",
+      "style": "pop",
+      "tempo": 100
+    },
+    {
+      "id": "phrygianhalf",
+      "roman": "i iv/b6 V V",
+      "mode": "harmonicMinor",
+      "rarity": "interesting",
+      "genres": [
+        "Classical & Early",
+        "Film & Game"
+      ],
+      "mood": "Suspended, ancient",
+      "why": "The Phrygian half cadence: iv with its third in the bass slips down a half step onto a major V and stops there, a question left hanging. Baroque slow movements end on it before the next one begins.",
+      "style": "ballad",
+      "tempo": 66,
+      "aka": [
+        "phrygian half cadence",
+        "baroque"
+      ]
+    },
+    {
+      "id": "lydian",
+      "roman": "I II",
+      "mode": "lydian",
+      "rarity": "interesting",
+      "genres": [
+        "Film & Game",
+        "Pop",
+        "Rock",
+        "Prog"
+      ],
+      "mood": "Wonder",
+      "why": "A major chord a whole step up from home: the raised fourth of Lydian, the sound of flying and dreams.",
+      "style": "indie",
+      "tempo": 100,
+      "scale": "lydian"
+    },
+    {
+      "id": "lydianvamp",
+      "roman": "Imaj7 II/1",
+      "mode": "lydian",
+      "rarity": "interesting",
+      "genres": [
+        "Jazz",
+        "Film & Game",
+        "Electronic"
+      ],
+      "mood": "Floating",
+      "why": "The II chord over the tonic bass makes a single Lydian sound, maj7♯11, that hovers and shimmers.",
+      "style": "neosoul",
+      "tempo": 84,
+      "scale": "lydian"
+    },
+    {
+      "id": "mixominor",
+      "roman": "I v7 IV I",
+      "mode": "mixolydian",
+      "rarity": "interesting",
+      "genres": [
+        "Rock",
+        "Folk & Country",
+        "Soul & R&B"
+      ],
+      "mood": "Easygoing",
+      "why": "A minor v (Mixolydian's ♭7 in the chord) makes the turn back to IV feel relaxed rather than urgent.",
+      "style": "folk",
+      "tempo": 104,
+      "scale": "mixolydian"
+    },
+    {
+      "id": "dorianfunk",
+      "roman": "i7 i7 IV9 IV9",
+      "mode": "dorian",
+      "rarity": "interesting",
+      "genres": [
+        "Funk",
+        "Soul & R&B"
+      ],
+      "mood": "Strutting",
+      "why": "Two bars each of the Dorian pair; the IV9 is where the raised sixth sings.",
+      "style": "funk",
+      "tempo": 98,
+      "scale": "dorian"
+    },
+    {
+      "id": "sowhat",
+      "roman": "i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 bii7 bii7 bii7 bii7 bii7 bii7 bii7 bii7 i7 i7 i7 i7 i7 i7 i7 i7",
+      "mode": "dorian",
+      "rarity": "interesting",
+      "genres": [
+        "Jazz"
+      ],
+      "mood": "Cool",
+      "why": "Modal jazz in AABA form: sixteen bars of one Dorian chord, eight bars of the same up a half step, then eight bars home. Thirty-two bars with two chords, so the scale and your phrasing do all the work.",
+      "style": "jazz",
+      "tempo": 136,
+      "scale": "dorian",
+      "name": "Modal AABA (Dorian, up a half step)",
+      "aka": [
+        "so what",
+        "impressions",
+        "modal jazz"
+      ]
+    },
+    {
+      "id": "tritonesub",
+      "roman": "ii7 bII7 Imaj7 Imaj7",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Jazz",
+        "Latin",
+        "Soul & R&B"
+      ],
+      "mood": "Slinky",
+      "why": "The V7 replaced by the dominant a tritone away: the same two tension notes, and a bass line that slides down by half steps.",
+      "style": "jazz",
+      "tempo": 132,
+      "aka": [
+        "tritone substitution"
+      ]
+    },
+    {
+      "id": "backdoor",
+      "roman": "iv7 bVII7 Imaj7 Imaj7",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Jazz",
+        "Soul & R&B",
+        "Pop"
+      ],
+      "mood": "Warm surprise",
+      "why": "The \"backdoor\" ii–V: borrowed from minor, it approaches home from a whole step below instead of from the V.",
+      "style": "motown",
+      "tempo": 104,
+      "aka": [
+        "backdoor two five"
+      ]
+    },
+    {
+      "id": "rhythm",
+      "roman": "I,vi7 ii7,V7 I,vi7 ii7,V7 I,I7 IV,#iv°7 I,V7 I",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Jazz"
+      ],
+      "mood": "Bebop",
+      "why": "The A section of rhythm changes: two chords a bar, fast I–vi–ii–Vs, a detour to IV through a diminished passing chord, and home. The bebop proving ground.",
+      "style": "jazz",
+      "tempo": 180,
+      "name": "Rhythm changes, A section",
+      "aka": [
+        "rhythm changes",
+        "i got rhythm",
+        "bebop"
+      ]
+    },
+    {
+      "id": "jazzblues",
+      "roman": "I7 IV7 I7 v7,I7 IV7 #iv°7 I7 VI7 ii7 V7 I7,VI7 ii7,V7",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Jazz",
+        "Blues"
+      ],
+      "mood": "Swinging",
+      "why": "The twelve-bar as jazz players play it: a ii–V into IV, a passing diminished chord, a secondary dominant into the ii–V, and a turnaround.",
+      "style": "jazz",
+      "tempo": 132,
+      "scale": "blues",
+      "name": "Jazz blues"
+    },
+    {
+      "id": "ragtime",
+      "roman": "III7 VI7 II7 V7 I I",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Jazz",
+        "Folk & Country",
+        "Blues"
+      ],
+      "mood": "Old-time",
+      "why": "A chain of dominants, each falling a fifth into the next: the ragtime and western-swing road home.",
+      "style": "shuffle",
+      "tempo": 120,
+      "aka": [
+        "ragtime",
+        "western swing",
+        "circle of dominants"
+      ]
+    },
+    {
+      "id": "ragcircle",
+      "roman": "I VI7 II7 V7",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Jazz",
+        "Soul & R&B",
+        "Folk & Country"
+      ],
+      "mood": "Bouncy",
+      "why": "The doo-wop loop with every chord made dominant: each one becomes the V of the next.",
+      "style": "shuffle",
+      "tempo": 120
+    },
+    {
+      "id": "marunouchi",
+      "roman": "IVmaj7 III7 vi7 v7,I7",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "J-pop & Anime",
+        "Soul & R&B",
+        "Jazz"
+      ],
+      "mood": "Urban, cool",
+      "why": "IV, then a dominant III7 into vi, then v–I7 as a ii–V to the next IV. Known in Japan as the Marunouchi progression.",
+      "style": "neosoul",
+      "tempo": 96,
+      "aka": [
+        "just the two of us",
+        "marunouchi sadistic",
+        "city pop"
+      ]
+    },
+    {
+      "id": "gospelwalk",
+      "roman": "I I7/3 IV #iv°7 I/5 V7 I I",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Gospel",
+        "Soul & R&B"
+      ],
+      "mood": "Joyful",
+      "why": "A bass line climbing by half steps (1, 3, 4, ♯4, 5) under I, its secondary dominant, IV and a passing diminished seventh.",
+      "style": "gospel",
+      "tempo": 64
+    },
+    {
+      "id": "gospel736",
+      "roman": "iii7 VI7 ii7 V7 Imaj7 Imaj7",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Gospel",
+        "Soul & R&B",
+        "Jazz"
+      ],
+      "mood": "Uplifting",
+      "why": "The \"3–6–2–5–1\": a falling-fifths chain where the VI7 is a secondary dominant pulling into ii.",
+      "style": "gospel",
+      "tempo": 66
+    },
+    {
+      "id": "countrygospel",
+      "roman": "I I7 IV iv I V7 I I",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Folk & Country",
+        "Gospel"
+      ],
+      "mood": "Homespun",
+      "why": "I7 leans into IV, then IV goes minor for a moment: the borrowed iv is the country-gospel tear in the eye.",
+      "style": "country",
+      "tempo": 96
+    },
+    {
+      "id": "gregorywalker",
+      "roman": "I IV,I I V I IV,I I,V I",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Folk & Country",
+        "Classical & Early"
+      ],
+      "mood": "Plain, sturdy",
+      "why": "The \"American Gregory Walker\": the old passamezzo ground with each IV turned straight back to I, as parlour guitarists and old-time bands played it.",
+      "style": "folk",
+      "tempo": 104,
+      "name": "American Gregory Walker",
+      "aka": [
+        "parlour",
+        "old time"
+      ]
+    },
+    {
+      "id": "secdom",
+      "roman": "I II7 IV I",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Pop",
+        "Folk & Country",
+        "Rock"
+      ],
+      "mood": "Bright",
+      "why": "The II7 is a secondary dominant that wants to go to V, but the song sidesteps to IV instead.",
+      "style": "pop",
+      "tempo": 108
+    },
+    {
+      "id": "cadencer",
+      "roman": "I iii7 IV V7/4",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Pop",
+        "Soul & R&B"
+      ],
+      "mood": "Suspended",
+      "why": "The V7 is held over the fourth in the bass, so the last bar hangs between IV and V.",
+      "style": "pop",
+      "tempo": 100
+    },
+    {
+      "id": "neosoullift",
+      "roman": "IVmaj9 iii7 vi9 V7sus4",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Soul & R&B",
+        "Lo-fi & Hip-hop"
+      ],
+      "mood": "Velvet",
+      "why": "A royal-road shape with ninths and a suspended V: colour everywhere, nothing ever fully resolves.",
+      "style": "neosoul",
+      "tempo": 82
+    },
+    {
+      "id": "lofiminor",
+      "roman": "i9 bVImaj7 iv9 V7#9",
+      "mode": "minor",
+      "rarity": "interesting",
+      "genres": [
+        "Lo-fi & Hip-hop",
+        "Jazz"
+      ],
+      "mood": "Hazy",
+      "why": "Minor ninths and a ♯9 dominant: dusty, jazzy colour for a slow beat.",
+      "style": "lofi",
+      "tempo": 80
+    },
+    {
+      "id": "circle",
+      "roman": "I IV viiø iii vi ii V I",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Classical & Early",
+        "Jazz",
+        "Pop"
+      ],
+      "mood": "Inevitable",
+      "why": "Every root a fifth below the last, through all seven scale degrees: the diatonic circle of fifths.",
+      "style": "ballad",
+      "tempo": 84,
+      "aka": [
+        "circle of fifths"
+      ]
+    },
+    {
+      "id": "minorcircle",
+      "roman": "i iv bVII bIII bVI iiø V7 i",
+      "mode": "harmonicMinor",
+      "rarity": "interesting",
+      "genres": [
+        "Jazz",
+        "Classical & Early",
+        "Latin",
+        "Pop"
+      ],
+      "mood": "Bittersweet",
+      "why": "The circle of fifths in minor, ending on a major V: the shape behind many jazz ballads and baroque sequences.",
+      "style": "bossa",
+      "tempo": 120,
+      "aka": [
+        "circle of fifths",
+        "fly me"
+      ]
+    },
+    {
+      "id": "folia",
+      "roman": "i V i bVII bIII bVII i V",
+      "mode": "harmonicMinor",
+      "rarity": "interesting",
+      "genres": [
+        "Classical & Early",
+        "Flamenco"
+      ],
+      "mood": "Courtly",
+      "why": "La Folia, a dance ground in slow three that composers have written variations on for four hundred years.",
+      "style": "ballad",
+      "tempo": 96,
+      "meter": "3/4",
+      "name": "La Folia",
+      "aka": [
+        "folia",
+        "sarabande",
+        "baroque"
+      ]
+    },
+    {
+      "id": "passamezzo",
+      "roman": "i bVII i V bIII bVII i,V i",
+      "mode": "harmonicMinor",
+      "rarity": "interesting",
+      "genres": [
+        "Classical & Early",
+        "Folk & Country"
+      ],
+      "mood": "Ancient, dancing",
+      "why": "The passamezzo antico, the great Renaissance ground: i, ♭VII, i, V, then the relative major and back. The verses of \"Greensleeves\" follow it.",
+      "style": "folk",
+      "tempo": 100,
+      "name": "Passamezzo antico",
+      "aka": [
+        "greensleeves",
+        "renaissance",
+        "ground"
+      ]
+    },
+    {
+      "id": "romanesca",
+      "roman": "bIII bVII i V bIII bVII i,V i",
+      "mode": "harmonicMinor",
+      "rarity": "interesting",
+      "genres": [
+        "Classical & Early",
+        "Folk & Country"
+      ],
+      "mood": "Wistful, ancient",
+      "why": "The romanesca: the passamezzo antico started from the relative major, usually in three. The refrain of \"Greensleeves\" is a romanesca.",
+      "style": "folk",
+      "tempo": 96,
+      "meter": "3/4",
+      "name": "Romanesca",
+      "aka": [
+        "greensleeves",
+        "renaissance",
+        "ground"
+      ]
+    },
+    {
+      "id": "germansixth",
+      "roman": "i bVI7 V7 i",
+      "mode": "harmonicMinor",
+      "rarity": "interesting",
+      "genres": [
+        "Classical & Early",
+        "Film & Game"
+      ],
+      "mood": "Grand",
+      "why": "The ♭VI7 works as a German augmented-sixth chord: its outer voices spread outward by half steps onto the V. (Classically it is spelled with a ♯4, not a ♭7; the sound is the same.)",
+      "style": "ballad",
+      "tempo": 72
+    },
+    {
+      "id": "phrygianmetal",
+      "roman": "i bII i bII",
+      "mode": "phrygian",
+      "rarity": "interesting",
+      "genres": [
+        "Metal",
+        "Film & Game",
+        "Flamenco"
+      ],
+      "mood": "Menacing",
+      "why": "A major chord a half step above the minor tonic: Phrygian's ♭2, the sound of doom and desert.",
+      "style": "metal",
+      "tempo": 140,
+      "scale": "phrygian"
+    },
+    {
+      "id": "neoclassical",
+      "roman": "i bVI iv V",
+      "mode": "harmonicMinor",
+      "rarity": "interesting",
+      "genres": [
+        "Metal",
+        "Classical & Early"
+      ],
+      "mood": "Virtuosic",
+      "why": "Minor with a major V: the harmonic-minor world of neoclassical metal shred.",
+      "style": "metal",
+      "tempo": 150,
+      "scale": "harmonicMinor"
+    },
+    {
+      "id": "rumba",
+      "roman": "iv bIII bII I",
+      "mode": "phrygianDominant",
+      "rarity": "interesting",
+      "genres": [
+        "Flamenco",
+        "Latin"
+      ],
+      "mood": "Fiery",
+      "why": "The Andalusian cadence heard from its last chord: the major I is home, and the ♭II above it is the flamenco cadence.",
+      "style": "rumba",
+      "tempo": 120,
+      "scale": "phrygianDom",
+      "aka": [
+        "rumba flamenca",
+        "flamenco"
+      ]
+    },
+    {
+      "id": "minorbossa",
+      "roman": "i7 iv7 i7 iiø7,V7b9",
+      "mode": "minor",
+      "rarity": "interesting",
+      "genres": [
+        "Latin",
+        "Jazz"
+      ],
+      "mood": "Sultry",
+      "why": "Minor bossa: tonic and iv, with a minor ii–V to bring it round.",
+      "style": "bossa",
+      "tempo": 128
+    },
+    {
+      "id": "minorhouse",
+      "roman": "i bIII bVII iv",
+      "mode": "minor",
+      "rarity": "interesting",
+      "genres": [
+        "Electronic",
+        "Pop"
+      ],
+      "mood": "Euphoric",
+      "why": "Minor with the major chords lifting it, ending on iv so each repeat restarts with a rush.",
+      "style": "house",
+      "tempo": 124
+    },
+    {
+      "id": "filmlift",
+      "roman": "i iv bVI V",
+      "mode": "harmonicMinor",
+      "rarity": "interesting",
+      "genres": [
+        "Film & Game",
+        "Classical & Early"
+      ],
+      "mood": "Cinematic",
+      "why": "Minor, its iv, the warm ♭VI, then a major V that demands to resolve.",
+      "style": "ballad",
+      "tempo": 80
+    },
+    {
+      "id": "mediantshift",
+      "roman": "I bVI I bIII",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Film & Game",
+        "Rock",
+        "Prog"
+      ],
+      "mood": "Awe",
+      "why": "Chromatic mediants: major chords a third away that share a single note with home. The film-score sound of wonder.",
+      "style": "ballad",
+      "tempo": 72,
+      "aka": [
+        "chromatic mediant",
+        "film score"
+      ]
+    },
+    {
+      "id": "majorfour",
+      "roman": "I V vi iii IV I/3 ii V",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Pop",
+        "Soul & R&B"
+      ],
+      "mood": "Lush",
+      "why": "A longer pop phrase: the Canon's first half, then a walking bass from 3 through 2 into V.",
+      "style": "ballad",
+      "tempo": 76
+    },
+    {
+      "id": "borrowedb7",
+      "roman": "I bVII7 IV I",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Rock",
+        "Soul & R&B",
+        "Blues"
+      ],
+      "mood": "Gritty sweet",
+      "why": "The ♭VII as a seventh chord: a backdoor push that lands on IV instead of home.",
+      "style": "motown",
+      "tempo": 112
+    },
+    {
+      "id": "i3iv",
+      "roman": "I bIII bVII IV",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Rock",
+        "Punk & Indie"
+      ],
+      "mood": "Big",
+      "why": "All major chords with roots from the blues scale: the shape of stadium rock.",
+      "style": "rock",
+      "tempo": 132,
+      "scale": "minPent"
+    },
+    {
+      "id": "emoprog",
+      "roman": "vi IV I V/7",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Punk & Indie",
+        "Pop"
+      ],
+      "mood": "Earnest",
+      "why": "The bittersweet four with the V inverted, so the bass falls back toward vi each time.",
+      "style": "indie",
+      "tempo": 140
+    },
+    {
+      "id": "sixeight",
+      "roman": "I iii IV V IV iii ii V",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Soul & R&B",
+        "Gospel"
+      ],
+      "mood": "Slow dance",
+      "why": "Stepwise up and back down the scale: a 6/8 soul ballad's natural rise and fall.",
+      "style": "sixeight",
+      "tempo": 58
+    },
+    {
+      "id": "discomin",
+      "roman": "i7 IV7 bIIImaj7 IV7",
+      "mode": "dorian",
+      "rarity": "interesting",
+      "genres": [
+        "Funk",
+        "Electronic"
+      ],
+      "mood": "Glittering",
+      "why": "Dorian with a major ♭III: the string-section lift of late-70s disco.",
+      "style": "disco",
+      "tempo": 118
+    },
+    {
+      "id": "ladybird",
+      "roman": "Imaj7 bIII7 bVImaj7 bII7",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Jazz"
+      ],
+      "mood": "Gliding",
+      "why": "Tadd Dameron's turnaround from Lady Bird: I–vi–ii–V with a tritone substitute for every chord after the first, so the roots climb by fourths from ♭III and land a half step above home. Half Nelson plays all four as major sevenths.",
+      "style": "jazz",
+      "tempo": 160,
+      "name": "Lady Bird turnaround",
+      "aka": [
+        "lady bird",
+        "dameron",
+        "turnaround"
+      ]
+    },
+    {
+      "id": "wholestep",
+      "roman": "ii7 V7 Imaj7 Imaj7 i7 IV7 bVIImaj7 bVIImaj7 bvii7 bIII7 bVImaj7 bVImaj7 ii7 V7 Imaj7 Imaj7",
+      "mode": "major",
+      "rarity": "interesting",
+      "genres": [
+        "Jazz"
+      ],
+      "mood": "Climbing down",
+      "why": "A ii–V–I, then the same cadence a whole step lower, and again, before coming home: the classic way to practice ii–Vs through moving keys.",
+      "style": "jazz",
+      "tempo": 168,
+      "name": "ii–V–Is down in whole steps",
+      "aka": [
+        "two five one",
+        "moving keys",
+        "practice"
+      ]
+    },
+    {
+      "id": "sevenrock",
+      "roman": "i bVI bIII bVII",
+      "mode": "minor",
+      "rarity": "interesting",
+      "genres": [
+        "Rock",
+        "Metal"
+      ],
+      "mood": "Lopsided, driving",
+      "why": "The minor four in 7/8: the short bar keeps snapping you back to the top.",
+      "style": "prog",
+      "tempo": 120,
+      "meter": "7/8",
+      "name": "i – ♭VI – ♭III – ♭VII in 7/8"
+    },
+    {
+      "id": "fivedorian",
+      "roman": "i7 IV7 i7 IV7",
+      "mode": "dorian",
+      "rarity": "interesting",
+      "genres": [
+        "Jazz",
+        "Funk",
+        "Prog"
+      ],
+      "mood": "Loping",
+      "why": "The Dorian vamp in five: three beats and two, round and round.",
+      "style": "funk",
+      "tempo": 116,
+      "meter": "5/4",
+      "scale": "dorian",
+      "name": "Dorian vamp in 5/4"
+    },
+    {
+      "id": "coltrane",
+      "roman": "Imaj7 bIII7 bVImaj7 VII7 IIImaj7 V7 Imaj7 Imaj7",
+      "mode": "major",
+      "rarity": "exotic",
+      "genres": [
+        "Jazz"
+      ],
+      "mood": "Dizzying",
+      "why": "Coltrane changes: three keys a major third apart, each reached by its own dominant. The octave divided into three.",
+      "style": "jazz",
+      "tempo": 180,
+      "aka": [
+        "giant steps",
+        "coltrane changes"
+      ]
+    },
+    {
+      "id": "birdblues",
+      "roman": "Imaj7 viiø7,III7 vi7,II7 v7,I7 IV7 iv7,bVII7 iii7,VI7 biii7,bVI7 ii7 V7 I7,VI7 ii7,V7",
+      "mode": "major",
+      "rarity": "exotic",
+      "genres": [
+        "Jazz",
+        "Blues"
+      ],
+      "mood": "Fleet, bebop",
+      "why": "The Bird blues: Charlie Parker's twelve-bar, where nearly every bar is a ii–V sliding down toward IV and back. The blues as a ladder of cadences.",
+      "style": "jazz",
+      "tempo": 160,
+      "name": "Bird blues",
+      "aka": [
+        "blues for alice",
+        "parker blues",
+        "bebop blues"
+      ]
+    },
+    {
+      "id": "thirds",
+      "roman": "I III bVI I",
+      "mode": "major",
+      "rarity": "exotic",
+      "genres": [
+        "Film & Game",
+        "Classical & Early"
+      ],
+      "mood": "Otherworldly",
+      "why": "Roots a major third apart, all major: the cycle splits the octave into three equal parts.",
+      "style": "ballad",
+      "tempo": 66
+    },
+    {
+      "id": "octatonic",
+      "roman": "I bIII bV VI",
+      "mode": "major",
+      "rarity": "exotic",
+      "genres": [
+        "Film & Game",
+        "Jazz",
+        "Classical & Early"
+      ],
+      "mood": "Uncanny",
+      "why": "Major chords a minor third apart: the octave in four, the diminished-scale world of horror and sci-fi cues.",
+      "style": "ballad",
+      "tempo": 70,
+      "scale": "dimHW"
+    },
+    {
+      "id": "tritonefilm",
+      "roman": "I #IV I #IV",
+      "mode": "major",
+      "rarity": "exotic",
+      "genres": [
+        "Film & Game",
+        "Metal"
+      ],
+      "mood": "Ominous",
+      "why": "Two major chords a tritone apart: as far apart as two keys can be, sharing no notes at all.",
+      "style": "ballad",
+      "tempo": 64
+    },
+    {
+      "id": "tritonemetal",
+      "roman": "i5 bV5 i5 bV5",
+      "mode": "minor",
+      "rarity": "exotic",
+      "genres": [
+        "Metal"
+      ],
+      "mood": "Evil",
+      "why": "The power-chord tritone, the \"devil's interval\" built into the riff itself.",
+      "style": "metal",
+      "tempo": 120,
+      "scale": "blues"
+    },
+    {
+      "id": "neapolitan",
+      "roman": "i bII/4 V7 i",
+      "mode": "harmonicMinor",
+      "rarity": "exotic",
+      "genres": [
+        "Classical & Early",
+        "Film & Game",
+        "Flamenco"
+      ],
+      "mood": "Tragic",
+      "why": "The Neapolitan sixth: a major chord on ♭2 with its third in the bass, falling into the V.",
+      "style": "ballad",
+      "tempo": 66
+    },
+    {
+      "id": "locrian",
+      "roman": "iø7 bIImaj7",
+      "mode": "locrian",
+      "rarity": "exotic",
+      "genres": [
+        "Metal",
+        "Jazz"
+      ],
+      "mood": "Unstable",
+      "why": "Locrian: the tonic itself is half-diminished, so there is no solid ground. Rare, deliberately uneasy.",
+      "style": "metal",
+      "tempo": 110,
+      "scale": "locrian"
+    },
+    {
+      "id": "doubleharmonic",
+      "roman": "I bII I bII",
+      "mode": "phrygianDominant",
+      "rarity": "exotic",
+      "genres": [
+        "Balkan & Middle East",
+        "Rock",
+        "Film & Game",
+        "Flamenco"
+      ],
+      "mood": "Snaking",
+      "why": "A major tonic and a major chord a half step up, over the double-harmonic scale (close to maqam Hijaz Kar): the surf-rock and Eastern Mediterranean sound.",
+      "style": "rock",
+      "tempo": 150,
+      "scale": "doubleHarmonic",
+      "aka": [
+        "misirlou",
+        "surf",
+        "hijaz"
+      ]
+    },
+    {
+      "id": "karsilama",
+      "roman": "I bII I bII",
+      "mode": "phrygianDominant",
+      "rarity": "exotic",
+      "genres": [
+        "Balkan & Middle East"
+      ],
+      "mood": "Spiralling",
+      "why": "Phrygian dominant in 9/8, two-two-two-three: the major third over a flat two, as in a Turkish karşılama or a Greek wedding tune.",
+      "style": "folk",
+      "tempo": 110,
+      "meter": "9/8",
+      "scale": "phrygianDom",
+      "name": "I – ♭II in 9/8, karşılama",
+      "aka": [
+        "karsilama",
+        "turkish",
+        "hijaz"
+      ]
+    },
+    {
+      "id": "balkan",
+      "roman": "i iv V i",
+      "mode": "harmonicMinor",
+      "rarity": "exotic",
+      "genres": [
+        "Balkan & Middle East",
+        "Folk & Country"
+      ],
+      "mood": "Wild, dancing",
+      "why": "A harmonic-minor dance in 7/8, short-short-long, as in a Bulgarian ruchenitsa.",
+      "style": "folk",
+      "tempo": 140,
+      "meter": "7/8",
+      "name": "i – iv – V – i in 7/8",
+      "aka": [
+        "ruchenitsa",
+        "bulgarian",
+        "balkan"
+      ]
+    },
+    {
+      "id": "porMedio",
+      "roman": "I bII bIII bII",
+      "mode": "phrygianDominant",
+      "rarity": "exotic",
+      "genres": [
+        "Flamenco"
+      ],
+      "mood": "Passionate",
+      "why": "Flamenco in the Phrygian mode with a major tonic: E–F–G–F, the open-position home guitarists call \"por arriba\".",
+      "style": "rumba",
+      "tempo": 120,
+      "scale": "phrygianDom",
+      "aka": [
+        "por arriba",
+        "flamenco"
+      ]
+    },
+    {
+      "id": "hungarian",
+      "roman": "i bVI i V",
+      "mode": "harmonicMinor",
+      "rarity": "exotic",
+      "genres": [
+        "Classical & Early",
+        "Balkan & Middle East",
+        "Film & Game"
+      ],
+      "mood": "Stormy",
+      "why": "A harmonic-minor frame coloured by the Hungarian minor scale's raised fourth: the sound of Central European dance bands and Liszt's rhapsodies.",
+      "style": "ballad",
+      "tempo": 110,
+      "scale": "hungarianMinor"
+    },
+    {
+      "id": "wholetone",
+      "roman": "I+ bVII+ I+ bVII+",
+      "mode": "major",
+      "rarity": "exotic",
+      "genres": [
+        "Film & Game",
+        "Jazz",
+        "Classical & Early"
+      ],
+      "mood": "Dreamlike",
+      "why": "Augmented chords a whole step apart: the whole-tone scale has no tonic, the sound of a dream sequence.",
+      "style": "ballad",
+      "tempo": 70,
+      "scale": "wholeTone"
+    },
+    {
+      "id": "lydiandom",
+      "roman": "I7 II/1 I7 II/1",
+      "mode": "mixolydian",
+      "rarity": "exotic",
+      "genres": [
+        "Jazz",
+        "Funk",
+        "Film & Game"
+      ],
+      "mood": "Bright tension",
+      "why": "A dominant with a raised fourth on top: the Lydian dominant (acoustic) scale, bright and unresolved.",
+      "style": "funk",
+      "tempo": 96,
+      "scale": "lydianDom"
+    },
+    {
+      "id": "altered",
+      "roman": "ii7 V7#9 Imaj7 Imaj7",
+      "mode": "major",
+      "rarity": "exotic",
+      "genres": [
+        "Jazz"
+      ],
+      "mood": "Tense, then sweet",
+      "why": "A ii–V with every tension on the V (play the altered scale over it), released into a plain major seventh.",
+      "style": "jazz",
+      "tempo": 132
+    },
+    {
+      "id": "minormajor",
+      "roman": "imaj7 imaj7 i7 IV7",
+      "mode": "melodicMinor",
+      "rarity": "exotic",
+      "genres": [
+        "Jazz",
+        "Film & Game"
+      ],
+      "mood": "Mysterious",
+      "why": "The minor-major seventh, the tonic of melodic minor: dark, but with a leading tone that won't settle.",
+      "style": "neosoul",
+      "tempo": 80,
+      "scale": "melodicMinor"
+    },
+    {
+      "id": "sus",
+      "roman": "I7sus4 bVII/1 I7sus4 bVII/1",
+      "mode": "mixolydian",
+      "rarity": "exotic",
+      "genres": [
+        "Jazz",
+        "Soul & R&B",
+        "Film & Game"
+      ],
+      "mood": "Open",
+      "why": "Suspended dominants over a pedal: no third, no pull, just colour. Modal jazz's favourite ambiguity.",
+      "style": "neosoul",
+      "tempo": 88,
+      "scale": "mixolydian"
+    },
+    {
+      "id": "chromaticdesc",
+      "roman": "I VII7 bVII7 VI7 bVI7 V7 I I",
+      "mode": "major",
+      "rarity": "exotic",
+      "genres": [
+        "Jazz",
+        "Soul & R&B"
+      ],
+      "mood": "Slippery",
+      "why": "Dominant sevenths sliding down by half steps from VII to V, a chromatic slide into the cadence.",
+      "style": "motown",
+      "tempo": 110
+    },
+    {
+      "id": "minorplagal",
+      "roman": "I iv6 I iv6",
+      "mode": "major",
+      "rarity": "exotic",
+      "genres": [
+        "Film & Game",
+        "Soul & R&B",
+        "Pop"
+      ],
+      "mood": "Nostalgic",
+      "why": "The minor iv with a sixth: a minor-plagal shimmer that sounds like an old film.",
+      "style": "ballad",
+      "tempo": 70
+    },
+    {
+      "id": "augmented",
+      "roman": "I I+ vi IV",
+      "mode": "major",
+      "rarity": "exotic",
+      "genres": [
+        "Pop",
+        "Rock"
+      ],
+      "mood": "Uneasy lift",
+      "why": "The fifth of I rises to ♯5 and then 6, turning I into vi: a little chromatic thread through a familiar loop.",
+      "style": "ballad",
+      "tempo": 84
+    },
+    {
+      "id": "bIIIaug",
+      "roman": "i bIII+ bVI V7",
+      "mode": "harmonicMinor",
+      "rarity": "exotic",
+      "genres": [
+        "Classical & Early",
+        "Film & Game",
+        "Metal"
+      ],
+      "mood": "Sinister",
+      "why": "The augmented ♭III of harmonic minor between the tonic and the ♭VI: a slow, strange descent.",
+      "style": "ballad",
+      "tempo": 70,
+      "scale": "harmonicMinor"
+    },
+    {
+      "id": "dimpassing",
+      "roman": "I #i°7 ii7 #ii°7 iii7 VI7 ii7 V7",
+      "mode": "major",
+      "rarity": "exotic",
+      "genres": [
+        "Jazz",
+        "Gospel"
+      ],
+      "mood": "Climbing",
+      "why": "Diminished sevenths fill every gap so the bass climbs by half steps from 1 to 3.",
+      "style": "gospel",
+      "tempo": 66
+    },
+    {
+      "id": "bVIIsus",
+      "roman": "Imaj7 bVIImaj7 bVImaj7 bVIImaj7",
+      "mode": "major",
+      "rarity": "exotic",
+      "genres": [
+        "Film & Game",
+        "Lo-fi & Hip-hop",
+        "Jazz"
+      ],
+      "mood": "Weightless",
+      "why": "Parallel major sevenths moving in whole steps: planing, as Debussy did it, with no functional pull at all.",
+      "style": "neosoul",
+      "tempo": 76,
+      "aka": [
+        "planing",
+        "debussy"
+      ]
+    },
+    {
+      "id": "dorianprog",
+      "roman": "i7 ii7 bIIImaj7 IV7",
+      "mode": "dorian",
+      "rarity": "exotic",
+      "genres": [
+        "Funk",
+        "Jazz",
+        "Rock",
+        "Prog"
+      ],
+      "mood": "Climbing groove",
+      "why": "Dorian climbing step by step: every chord is from the mode, and the IV7 is its bright peak.",
+      "style": "funk",
+      "tempo": 104,
+      "scale": "dorian"
+    },
+    {
+      "id": "phrygiandom",
+      "roman": "I bII bvii I",
+      "mode": "phrygianDominant",
+      "rarity": "exotic",
+      "genres": [
+        "Metal",
+        "Flamenco",
+        "Film & Game",
+        "Balkan & Middle East"
+      ],
+      "mood": "Ritual",
+      "why": "A major tonic with Phrygian-dominant neighbours: Spanish and Middle-Eastern colour in a metal riff.",
+      "style": "metal",
+      "tempo": 120,
+      "scale": "phrygianDom"
+    },
+    {
+      "id": "gallopride",
+      "roman": "i5 i5 bVI5 bVII5",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Metal"
+      ],
+      "mood": "Charging",
+      "why": "Two bars galloping on the tonic, then ♭VI and ♭VII climb back to it. The classic-metal verse.",
+      "style": "nwobhm",
+      "tempo": 160,
+      "scale": "aeolian",
+      "name": "Gallop: i – i – ♭VI – ♭VII"
+    },
+    {
+      "id": "aeoliancadence",
+      "roman": "bVI5 bVII5 i5 i5",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Metal",
+        "Rock"
+      ],
+      "mood": "Triumphant",
+      "why": "Two whole steps up into the tonic from below. Minor keys have no leading tone to lean on, so metal arrives this way instead.",
+      "style": "nwobhm",
+      "tempo": 152,
+      "scale": "aeolian",
+      "name": "Aeolian cadence: ♭VI – ♭VII – i"
+    },
+    {
+      "id": "thrashchrom",
+      "roman": "i5,bII5 i5 i5,bII5 bV5",
+      "mode": "minor",
+      "rarity": "interesting",
+      "genres": [
+        "Metal"
+      ],
+      "mood": "Vicious",
+      "why": "Chugs on the tonic with the ♭2 one fret above stabbing in, and the tritone to end the phrase. Three notes carry a great deal of thrash.",
+      "style": "thrash",
+      "tempo": 184,
+      "scale": "locrian",
+      "name": "Thrash riff: i, ♭II and the tritone"
+    },
+    {
+      "id": "thrashriff",
+      "roman": "i5 i5,bIII5 i5 bVII5,bVI5",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Metal",
+        "Punk & Indie"
+      ],
+      "mood": "Driving",
+      "why": "Home on the downbeats, with the minor third, ♭VII and ♭VI as quick answers at the ends of bars. All natural minor, all on two strings.",
+      "style": "thrash",
+      "tempo": 176,
+      "scale": "aeolian",
+      "name": "Downpicked minor riff"
+    },
+    {
+      "id": "doomdescent",
+      "roman": "i5 bIII5 bII5 i5",
+      "mode": "phrygian",
+      "rarity": "interesting",
+      "genres": [
+        "Metal"
+      ],
+      "mood": "Crushing",
+      "why": "Up a minor third, then down to the ♭2, which sits a half step over home and leans on it. At 66 bpm every change is an event.",
+      "style": "doom",
+      "tempo": 66,
+      "scale": "phrygian",
+      "name": "Doom descent: i – ♭III – ♭II"
+    },
+    {
+      "id": "bluesriff5",
+      "roman": "i5 bIII5,IV5 i5 bIII5,bV5",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Metal",
+        "Rock",
+        "Blues"
+      ],
+      "mood": "Swaggering",
+      "why": "Root, ♭3 and 4 from the minor pentatonic, then the same climb overshooting to the ♭5. Heavy rock began as blues riffs played louder.",
+      "style": "stoner",
+      "tempo": 104,
+      "scale": "blues",
+      "name": "Blues-scale riff: 1 – ♭3 – 4 – ♭5"
+    },
+    {
+      "id": "desertloop",
+      "roman": "i5 bVII5 IV5 i5",
+      "mode": "dorian",
+      "rarity": "common",
+      "genres": [
+        "Rock",
+        "Metal"
+      ],
+      "mood": "Rolling",
+      "why": "The major IV under a minor tonic is Dorian's raised sixth at work: darker than major, brighter than natural minor.",
+      "style": "stoner",
+      "tempo": 100,
+      "scale": "dorian",
+      "name": "Desert loop: i – ♭VII – IV"
+    },
+    {
+      "id": "deathchrom",
+      "roman": "i5,bII5 i5,bV5 i5,bII5 bIII5,III5",
+      "mode": "phrygian",
+      "rarity": "exotic",
+      "genres": [
+        "Metal"
+      ],
+      "mood": "Feral",
+      "why": "Half steps and the tritone around the tonic, then a chromatic climb to turn it round. Every root is in the half–whole diminished scale.",
+      "style": "death",
+      "tempo": 190,
+      "scale": "dimHW",
+      "name": "Chromatic riff with a climbing tail"
+    },
+    {
+      "id": "breakdownsting",
+      "roman": "i5 i5 i5 bII5,bV5",
+      "mode": "phrygian",
+      "rarity": "interesting",
+      "genres": [
+        "Metal"
+      ],
+      "mood": "Punishing",
+      "why": "Three bars on one chord so the rhythm does all the work, then ♭II and the tritone as a sting before it starts again.",
+      "style": "djent",
+      "tempo": 110,
+      "scale": "locrian",
+      "name": "Breakdown: one chord and a sting"
+    },
+    {
+      "id": "lowstringriff",
+      "roman": "i5 i5 i5,bII5 bVII5,bII5",
+      "mode": "phrygian",
+      "rarity": "interesting",
+      "genres": [
+        "Metal",
+        "Prog"
+      ],
+      "mood": "Coiled",
+      "why": "A pedal on the tonic with the two notes that surround it, ♭II above and ♭VII below, placed where the kick lands.",
+      "style": "djent",
+      "tempo": 120,
+      "scale": "phrygian",
+      "name": "Pedal riff: ♭II above, ♭VII below"
+    },
+    {
+      "id": "blackmediant",
+      "roman": "i bvi i bvi",
+      "mode": "minor",
+      "rarity": "exotic",
+      "genres": [
+        "Metal",
+        "Film & Game"
+      ],
+      "mood": "Glacial",
+      "why": "Two minor chords a major third apart belong to no single key. One note holds while the other two slide a half step in opposite directions.",
+      "style": "blackmetal",
+      "tempo": 150,
+      "scale": "aeolian",
+      "name": "Minor to minor, a major third down"
+    },
+    {
+      "id": "bleakloop",
+      "roman": "i bVI bIII v",
+      "mode": "minor",
+      "rarity": "interesting",
+      "genres": [
+        "Metal",
+        "Rock"
+      ],
+      "mood": "Bleak",
+      "why": "The epic minor loop with a minor v on the end. No leading tone, so it circles without ever brightening.",
+      "style": "blackmetal",
+      "tempo": 144,
+      "scale": "aeolian",
+      "name": "i – ♭VI – ♭III – v"
+    },
+    {
+      "id": "neocircle",
+      "roman": "i iv bVII bIII bVI ii° V i",
+      "mode": "harmonicMinor",
+      "rarity": "interesting",
+      "genres": [
+        "Metal",
+        "Classical & Early"
+      ],
+      "mood": "Baroque",
+      "why": "Roots falling in fifths all the way round a minor key, with the major V at the end. Vivaldi used it; so does neoclassical metal.",
+      "style": "powermetal",
+      "tempo": 150,
+      "scale": "harmonicMinor",
+      "name": "Minor circle of fifths"
+    },
+    {
+      "id": "ramones",
+      "roman": "I I IV V",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Punk & Indie",
+        "Rock"
+      ],
+      "mood": "Breakneck",
+      "why": "Two bars at home, then IV and V in a hurry. Downstrokes only, and no solo.",
+      "style": "punk",
+      "tempo": 176,
+      "name": "I – I – IV – V"
+    },
+    {
+      "id": "terrace",
+      "roman": "I V IV V",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Punk & Indie",
+        "Rock",
+        "Folk & Country"
+      ],
+      "mood": "Chanting",
+      "why": "Home, away, halfway back, away again. V comes round twice a loop, so it never sits down.",
+      "style": "punk",
+      "tempo": 168,
+      "name": "I – V – IV – V"
+    },
+    {
+      "id": "dbeatriff",
+      "roman": "i5 bIII5 i5 bVII5",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Punk & Indie",
+        "Metal"
+      ],
+      "mood": "Relentless",
+      "why": "Power chords a minor third above home and a whole step below it: plain minor-pentatonic moves, played as fast as the drummer can hold the beat.",
+      "style": "hardcore",
+      "tempo": 188,
+      "scale": "minPent",
+      "name": "Hardcore riff: i – ♭III – i – ♭VII"
+    },
+    {
+      "id": "wholetoneclimb",
+      "roman": "I5 II5 #IV5 bVI5",
+      "mode": "major",
+      "rarity": "exotic",
+      "genres": [
+        "Prog",
+        "Metal",
+        "Film & Game"
+      ],
+      "mood": "Angular",
+      "why": "Power chords whose roots all come from one whole-tone scale. With no half step anywhere in the bass, nothing points home.",
+      "style": "prog70s",
+      "tempo": 108,
+      "scale": "wholeTone",
+      "name": "Whole-tone climb"
+    },
+    {
+      "id": "picardyloop",
+      "roman": "i bVI bVII I",
+      "mode": "minor",
+      "rarity": "interesting",
+      "genres": [
+        "Prog",
+        "Rock",
+        "Film & Game"
+      ],
+      "mood": "Victorious",
+      "why": "A minor loop that lands on a major tonic. The raised third at the end is the old Picardy third, at stadium volume.",
+      "style": "prog70s",
+      "tempo": 104,
+      "scale": "aeolian",
+      "name": "Minor loop, major arrival"
+    },
+    {
+      "id": "pedalaeolian",
+      "roman": "i bVII/1 bVI/1 bVII/1",
+      "mode": "minor",
+      "rarity": "interesting",
+      "genres": [
+        "Prog",
+        "Rock",
+        "Film & Game"
+      ],
+      "mood": "Brooding",
+      "why": "The bass stays on the tonic while ♭VII and ♭VI pass over it. Each chord rubs against the pedal and then lets go.",
+      "style": "prog70s",
+      "tempo": 96,
+      "scale": "aeolian",
+      "name": "Aeolian chords over a tonic pedal"
+    },
+    {
+      "id": "sevenriff",
+      "roman": "i5 i5 bVII5 bVI5",
+      "mode": "minor",
+      "rarity": "interesting",
+      "genres": [
+        "Prog",
+        "Metal",
+        "Rock"
+      ],
+      "mood": "Lopsided",
+      "why": "A four-bar minor riff in 7/8, felt 2+2+3. Every bar is an eighth short of 4/4, so the next downbeat arrives early.",
+      "style": "prog",
+      "tempo": 132,
+      "meter": "7/8",
+      "scale": "aeolian",
+      "name": "Seven-eight minor riff"
+    },
+    {
+      "id": "homeandsix",
+      "roman": "I vi",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Pop",
+        "Punk & Indie",
+        "Rock"
+      ],
+      "mood": "Wistful",
+      "why": "Home and its relative minor, back and forth. The two chords share two of their three notes, so the bass is nearly all that moves: one loop that sounds bright from its first chord and sad from its second.",
+      "style": "indie",
+      "tempo": 104
+    },
+    {
+      "id": "minordescent3",
+      "roman": "i bVII bVI",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Rock",
+        "Pop",
+        "Electronic",
+        "Metal"
+      ],
+      "mood": "Brooding",
+      "why": "Down the natural minor scale from home, two steps, and straight back. Without the V that the Andalusian cadence ends on, nothing pushes: it circles.",
+      "style": "rock",
+      "tempo": 108
+    },
+    {
+      "id": "onetwofour",
+      "roman": "I ii IV",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Pop",
+        "Rock",
+        "Folk & Country"
+      ],
+      "mood": "Open",
+      "why": "A climb with no V in it. The ii and the IV share two notes, so the second step is a brightening more than a move, and IV falls home the soft way.",
+      "style": "folk",
+      "tempo": 100
+    },
+    {
+      "id": "sixfivefour",
+      "roman": "I vi V IV",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Pop",
+        "Electronic",
+        "Rock"
+      ],
+      "mood": "Bittersweet",
+      "why": "The four chords of the axis progression in another order: the minor comes second, and the loop walks down vi, V, IV to land on home.",
+      "style": "pop",
+      "tempo": 110
+    },
+    {
+      "id": "fourlate",
+      "roman": "I IV vi V",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Pop",
+        "Rock",
+        "Folk & Country"
+      ],
+      "mood": "Hopeful",
+      "why": "The same four chords again, with the minor held back to third place and V left hanging at the end, so every repeat arrives as an answer.",
+      "style": "pop",
+      "tempo": 116
+    },
+    {
+      "id": "twoforfive",
+      "roman": "I V ii IV",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Pop",
+        "Electronic",
+        "Punk & Indie"
+      ],
+      "mood": "Yearning",
+      "why": "The axis progression with ii where vi would be: a minor chord a fourth under V that shares two notes with the IV after it, so the second half of the loop barely moves.",
+      "style": "indie",
+      "tempo": 112
+    },
+    {
+      "id": "fourtwofive",
+      "roman": "I IV ii V",
+      "mode": "major",
+      "rarity": "common",
+      "genres": [
+        "Pop",
+        "Soul & R&B",
+        "Folk & Country"
+      ],
+      "mood": "Sunny",
+      "why": "IV, then its relative minor, then V. The ii is the jazz player's road to the dominant, here in plain triads.",
+      "style": "motown",
+      "tempo": 112
+    },
+    {
+      "id": "minorthirdriff",
+      "roman": "i5 bIII5",
+      "mode": "minor",
+      "rarity": "common",
+      "genres": [
+        "Metal",
+        "Rock",
+        "Punk & Indie"
+      ],
+      "mood": "Driving",
+      "why": "Two power chords a minor third apart: the first step of the minor pentatonic, played as a riff. Hard rock has leaned on it since it had amplifiers.",
+      "style": "rock",
+      "tempo": 132,
+      "scale": "minPent"
+    }
+  ]
+}

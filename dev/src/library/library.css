@@ -1,3 +1,4 @@
+@layer views {
 /* shelf v2: search, cards, chips (kept from lib2.js) */
 .iv-lx{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,32px) clamp(14px,3vw,32px) 72px;color:var(--iv-ink)}
 .iv-lx-search{position:relative;display:flex;align-items:center;max-width:720px}
@@ -10,7 +11,7 @@
 .iv-lx-clear[hidden]{display:none}
 .iv-lx-clear:hover{color:var(--iv-ink);background:var(--iv-sunken)}
 .iv-lx-kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;border:1px solid var(--iv-line);border-radius:5px;font:12px/1 ui-monospace,monospace;color:var(--iv-ink-3);background:var(--iv-paper)}
-@media (hover:none){.iv-lx-kbd{display:none}.iv-lx-clear{right:4px}.iv-lx-search input{padding-right:48px}}
+@media (hover: none) {.iv-lx-kbd{display:none}.iv-lx-clear{right:4px}.iv-lx-search input{padding-right:48px}}
 .iv-lx-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0;flex:1 1 420px}
 .iv-lx-chips::-webkit-scrollbar{display:none}
 .iv-lx-chip{flex:none;min-height:44px;padding:0 15px;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--iv-line);border-radius:999px;background:var(--iv-surface);color:var(--iv-ink-2);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
@@ -42,7 +43,7 @@
 .iv-lx-empty{padding:20px;border:1px dashed var(--iv-line);border-radius:12px;max-width:620px}
 .iv-lx-empty p{margin:0 0 12px;color:var(--iv-ink-2)}
 .iv-reader-back{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
-@media (prefers-reduced-motion:no-preference){.iv-lx-chip,.iv-lx-q{transition:border-color .15s,background-color .15s,color .15s}}
+@media (prefers-reduced-motion: no-preference) {.iv-lx-chip,.iv-lx-q{transition:border-color .15s,background-color .15s,color .15s}}
 .iv-lx-chips a.iv-lx-chip{text-decoration:none}
 
 /* the Chord book's panels (chords.js) share the shelf's box */
@@ -54,7 +55,7 @@
 .iv .iv-s3{padding-top:0;--s3-gut:clamp(14px,3vw,32px)}
 .iv .iv-s3-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
 /* the search field stays put while the tab scrolls; once something slides under it, it becomes a sheet of its own */
-.iv .iv-s3-dock{position:sticky;top:0;z-index:6;margin:0 calc(-1*var(--s3-gut));padding:12px var(--s3-gut) 10px;transition:background-color .18s,box-shadow .18s}
+.iv .iv-s3-dock{position:sticky;top:0;z-index: var(--z-sticky);margin:0 calc(-1*var(--s3-gut));padding:12px var(--s3-gut) 10px;transition:background-color .18s,box-shadow .18s}
 .iv .iv-s3.is-stuck .iv-s3-dock{background:var(--iv-paper) var(--cp-tooth) 0 0/240px 240px;background-blend-mode:soft-light;box-shadow:0 .6px 0 rgb(var(--cp-sh,31 28 24)/.12),0 4px 10px -6px rgb(var(--cp-sh,31 28 24)/.28)}
 .iv .iv-s3 .iv-lx-search{max-width:760px}
 .iv .iv-s3 .iv-lx-search input{min-height:46px}
@@ -69,7 +70,7 @@
 .iv .iv-s3 .iv-kicker{display:block}
 .iv .iv-s3-key.iv-s3-key{position:relative;display:grid;color:var(--c-ink);text-decoration:none;background-color:var(--c-raised);border:0 solid transparent;border-radius:12px;
   border-image:var(--cp-bi-card) 56/28px/14px stretch;-webkit-tap-highlight-color:transparent;transition:transform .09s ease-out}
-@media (hover:hover) and (pointer:fine){.iv .iv-s3-key.iv-s3-key.iv-s3-key:hover{border-image:var(--cp-bi-key-lift) 76/38px/26px stretch}}
+@media (hover: hover) and (pointer: fine) {.iv .iv-s3-key.iv-s3-key.iv-s3-key:hover{border-image:var(--cp-bi-key-lift) 76/38px/26px stretch}}
 .iv .iv-s3-key.iv-s3-key.iv-s3-key:active{border-image-source:none;box-shadow:var(--cp-edge),var(--cp-press);transform:translate(.5px,.7px)}
 .iv :is(.iv-s3-key,.iv-s3-rail a,.iv-s3-flip,.iv-s3-tb):focus-visible{outline:2px solid var(--c-ink);outline-offset:3px}
 .iv .iv-s3 .iv-s3-meter{display:block;height:3px;border-radius:2px;background:var(--c-sunken);overflow:hidden}
@@ -110,12 +111,16 @@
 .iv .iv-s3-flip{min-height:40px;padding:0;border:0;background:none;font:600 var(--iv-t-s) var(--iv-sans);color:var(--c-ink-2);cursor:pointer;text-decoration:underline 1px var(--c-line);text-underline-offset:3px}
 .iv .iv-s3-flip:hover{color:var(--c-ink)}
 
+/* Slice S2: shared horizontal topic-chip strip on Reference (mobile/compact) and Terms */
+.iv .iv-s3-tchips{margin:0 0 14px;padding:2px 2px 6px}
+.iv .iv-s3-ref.is-wide .iv-s3-tchips{display:none}
+.iv .iv-s3-refmain{min-width:0}
 /* ------------------------------------------------ Reference */
 .iv .iv-s3-cont.iv-s3-cont,.iv .iv-s3-nexttopic.iv-s3-nexttopic{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 16px;min-height:64px}
 .iv .iv-s3-cont.iv-s3-cont{margin:0 0 20px;max-width:760px}
 .iv .iv-s3-cont strong{display:block;font-size:var(--iv-t-m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .iv .iv-s3-tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-@media (min-width:600px){.iv .iv-s3-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}
+@media (min-width: 641px) {.iv .iv-s3-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}
 .iv .iv-s3-tiles li{display:flex;min-width:0}
 .iv .iv-s3-tile.iv-s3-tile{flex:1;grid-template-rows:auto auto 1fr auto auto;gap:4px;padding:14px 14px 12px;min-height:150px}
 .iv .iv-s3-tile-i{display:flex;margin:0 0 4px;color:var(--c-ink-2)}
@@ -169,7 +174,7 @@
 .iv .iv-s3-az:first-child .iv-s3-letter{margin-top:4px}
 .iv .iv-s3-terms dl{margin:0}
 .iv .iv-s3-terms .iv-terms-row{padding:10px 0}
-.iv .iv-s3-scrub{position:fixed;z-index:5;top:var(--s3-top,170px);right:var(--s3-right,4px);width:26px;display:flex;flex-direction:column;justify-content:space-between;height:min(calc(100dvh - var(--s3-top,170px) - var(--s3-bot,90px)),640px);padding:4px 0;border-radius:999px;touch-action:none;user-select:none;-webkit-user-select:none;transition:background-color .15s}
+.iv .iv-s3-scrub{position:fixed;z-index: var(--z-sticky);top:var(--s3-top,170px);right:var(--s3-right,4px);width:26px;display:flex;flex-direction:column;justify-content:space-between;height:min(calc(100dvh - var(--s3-top,170px) - var(--s3-bot,90px)),640px);padding:4px 0;border-radius:999px;touch-action:none;user-select:none;-webkit-user-select:none;transition:background-color .15s}
 .iv .iv-s3-scrub.is-on{background:var(--c-sunken)}
 .iv .iv-s3-scrub button{flex:1 1 0;min-height:0;padding:0;border:0;border-radius:6px;background:none;font:700 11px/1 var(--iv-sans);color:var(--c-ink-2);cursor:pointer}
 .iv .iv-s3-scrub button:disabled{opacity:.28;cursor:default}
@@ -179,9 +184,9 @@
 .iv .iv-s3-bubble.is-on{opacity:1}
 
 /* ------------------------------------------------ a reading: how far through it, and its contents */
-.iv .iv-s3-prog{position:sticky;top:0;z-index:5;height:2.5px;margin:0 calc(-1*clamp(14px,3vw,32px)) -2.5px;pointer-events:none}
+.iv .iv-s3-prog{position:sticky;top:0;z-index: var(--z-sticky);height:2.5px;margin:0 calc(-1*clamp(14px,3vw,32px)) -2.5px;pointer-events:none}
 .iv .iv-s3-prog i{display:block;height:100%;background:var(--c-ink);opacity:.72;transform:scaleX(0);transform-origin:0 50%}
-.iv .iv-s3-tocdock{position:sticky;bottom:14px;z-index:5;height:0;display:flex;justify-content:flex-end;pointer-events:none}
+.iv .iv-s3-tocdock{position:sticky;bottom:14px;z-index: var(--z-sticky);height:0;display:flex;justify-content:flex-end;pointer-events:none}
 .iv .iv-s3-tocbtn.iv-s3-tocbtn{grid-auto-flow:column;align-items:center;gap:9px;min-height:46px;padding:0 18px 0 15px;border-radius:999px;font:650 var(--iv-t-k) var(--iv-sans);cursor:pointer;
   border-image:var(--cp-bi-key-lift) 76/38px/26px stretch;transform:translateY(calc(-100% + 8px));opacity:0;visibility:hidden;transition:opacity .18s,transform .18s,visibility 0s .18s}
 .iv .iv-s3-tocdock.is-on .iv-s3-tocbtn.iv-s3-tocbtn{transform:translateY(-100%);opacity:1;visibility:visible;pointer-events:auto;transition:opacity .18s,transform .18s}
@@ -189,7 +194,7 @@
 .iv .iv-s3-toclist i{height:1.6px;border-radius:1px;background:currentColor}
 .iv .iv-s3-toclist i+i{width:75%}
 .iv dialog.iv-s3-sheet{width:min(560px,calc(100vw - 20px));max-height:min(72vh,640px);margin:auto auto max(12px,env(safe-area-inset-bottom));padding:0;border:0;background:none;color:var(--c-ink);overflow:visible}
-@media (min-width:700px){.iv dialog.iv-s3-sheet{margin:auto}}
+@media (min-width: 900px) {.iv dialog.iv-s3-sheet{margin:auto}}
 .iv dialog.iv-s3-sheet::backdrop{background:rgb(24 22 19/.32)}
 .iv .iv-s3-sheet-in{display:grid;grid-template-rows:auto minmax(0,1fr);max-height:min(72vh,640px);border-radius:16px;background:var(--c-surface) var(--cp-tooth) 0 0/240px 240px;background-blend-mode:soft-light;box-shadow:var(--cp-edge),var(--cp-float);overflow:hidden;animation:iv-s3-up .22s cubic-bezier(.2,.75,.25,1)}
 @keyframes iv-s3-up{from{opacity:0;transform:translateY(18px)}}
@@ -203,7 +208,7 @@
 .iv .iv-s3-sheet-in ol button[aria-current]{color:var(--c-ink);font-weight:650;box-shadow:inset 3px 0 0 var(--c-ink)}
 .iv .iv-s3-sheet-in ol button:focus-visible{outline:2px solid var(--c-ink);outline-offset:-2px}
 /* phones on their side: the search field gives the page its height back */
-@media (orientation:landscape) and (max-height:520px){
+@media (orientation: landscape) and (max-height: 520px) {
   .iv .iv-s3-dock{padding-top:6px;padding-bottom:6px}
   .iv .iv-s3 .iv-lx-search input{min-height:40px}
   .iv .iv-s3-tile.iv-s3-tile{min-height:118px}
@@ -215,7 +220,7 @@
 /* reduced motion: nothing slides, lifts or fades in */
 .iv[data-motion=reduce] .iv-s3-panel.iv-s3-panel,.iv[data-motion=reduce] .iv-s3-sheet-in.iv-s3-sheet-in{animation:none}
 .iv[data-motion=reduce] .iv-s3-key.iv-s3-key.iv-s3-key,.iv[data-motion=reduce] .iv-s3-dock.iv-s3-dock{transition:none}
-@media (prefers-reduced-motion:reduce){
+@media (prefers-reduced-motion: reduce) {
   .iv .iv-s3-panel.iv-s3-panel,.iv .iv-s3-sheet-in.iv-s3-sheet-in{animation:none}
   .iv .iv-s3-key.iv-s3-key.iv-s3-key,.iv .iv-s3-dock.iv-s3-dock{transition:none}
 }
@@ -224,7 +229,7 @@
 /* desktop pass v2: the lesson row's arrow keys, on pointer screens, under its right end (lib2.js s3Track) */
 .iv .iv-s3-tw{position:relative}
 .iv .iv-s3-tb{display:none}
-@media (hover:hover) and (pointer:fine){
+@media (hover: hover) and (pointer: fine) {
   .iv .iv-s3-tb{display:grid;place-items:center;position:absolute;top:100%;right:0;width:36px;height:36px;margin-top:2px;border-radius:50%;border:0;background:var(--c-raised);color:var(--c-ink);box-shadow:0 2px 8px -3px rgb(0 0 0/.4);cursor:pointer}
   .iv .iv-s3-tb+.iv-s3-tb{right:46px}
   .iv .iv-s3-tb+.iv-s3-tb svg{transform:scaleX(-1)}
@@ -232,6 +237,21 @@
 }
 /* desktop pass v2: on a wide screen the paths sit side by side, so the Library fills the same frame as every other
    place and shows twice as much before you scroll */
-@media (min-width:1200px){
+@media (min-width: 1100px) {
   .iv .iv-s3-lessons{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;max-width:none;align-items:start}
+}
+/* Behind the Song interactive song-study showcase on Lessons & Reference */
+.iv .iv-s3-bts{grid-column:1/-1;display:grid;gap:12px;margin:0 0 6px}
+.iv .iv-s3-bts.is-compact{margin:0 0 22px}
+.iv .iv-s3-bts-h{display:grid;gap:4px}
+.iv .iv-s3-bts-h h2{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:var(--iv-t-h3)}
+.iv .iv-s3-bts-h .iv-ico{width:20px;height:20px;color:var(--c-ink-2)}
+.iv .iv-s3-bts-sub{margin:0;max-width:68ch;font-size:var(--iv-t-k);line-height:1.42;color:var(--c-ink-2)}
+.iv .iv-s3-btsgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.iv .iv-s3-btsgrid li{display:flex;min-width:0}
+.iv .iv-s3-btscard.iv-s3-btscard{flex:1;grid-template-rows:auto auto 1fr auto;gap:5px;padding:14px 16px;min-height:124px}
+.iv .iv-s3-btscard strong{font:500 var(--iv-t-l)/1.18 var(--iv-serif);color:var(--c-ink)}
+.iv .iv-s3-btssum{font-size:var(--iv-t-s);line-height:1.42;color:var(--c-ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.iv .iv-s3-bts.is-compact .iv-s3-btssum{-webkit-line-clamp:2}
+.iv .iv-s3-btsmeta{margin-top:4px;font-size:var(--iv-t-xs);color:var(--c-ink-3);font-variant-numeric:tabular-nums}
 }

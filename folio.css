@@ -1,119 +1,222 @@
-/* Interval · folio v1 (5 Dec 2026): the look, and since integrate-1 (6 Dec 2026) the only one. Not built: edit it in place.
-   blocks/66-iv-folio-hook.js sets html[data-folio] and loads this file on every page.
-   Canon: dev/design/FOLIO.md. Papers and cloth: dev/render/folio_bake.py.txt -> paper/folio/. Faces: fonts/folio-*.woff2
-   (SIL OFL 1.1, fonts/FOLIO-LICENSES.txt).
-
-   How it wins. The page's styles are held together by id-shaped bumps (README, "Win the cascade by order"; F-012), six
-   deep at most. Every rule here carries html[data-folio] and one fixed chain of six, so a Folio rule beats the page
-   whatever the order, and nothing else needs to know. When Folio becomes the only look, this file is the first tenant
-   of the cascade layers that audit asked for, and the chain goes.
-
-   What it changes is almost all tokens: the stocks, the papers' tiles, the cut edges, the window's light on the desk,
-   the faces. The page's rules read the same tokens they always did, so every place and every late module (lenses,
-   practice, the Stand, the tuner, terms) changes with them. */
-
-/* ------------------------------------------------------------------ faces */
 @font-face{font-family:"Newsreader";font-style:normal;font-weight:200 800;font-display:swap;src:url("fonts/folio-newsreader-normal-6e4f2958c3.woff2") format("woff2")}
 @font-face{font-family:"Newsreader";font-style:italic;font-weight:200 800;font-display:swap;src:url("fonts/folio-newsreader-italic-5dfcd10d24.woff2") format("woff2")}
 @font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url("fonts/folio-instrument-normal-2ee17598a9.woff2") format("woff2")}
 @font-face{font-family:"Instrument Sans";font-style:italic;font-weight:400 700;font-display:swap;src:url("fonts/folio-instrument-italic-77210cdde0.woff2") format("woff2")}
-/* engraved accidentals (five glyphs of Bravura Text), for these code points only; sized to sit beside a capital */
 @font-face{font-family:"Folio Accidentals";font-display:swap;src:url("fonts/folio-accidentals-normal-edc803650d.woff2") format("woff2");unicode-range:U+266D-266F,U+1D12A-1D12B;size-adjust:86%;ascent-override:92%;descent-override:22%}
+@layer theme.folio {
+/* Interval · folio v1: canonical look (dev/design/FOLIO.md). Built from dev/src/folio/folio.css + page-light.json. */
 
-/* ------------------------------------------------------------------ tokens: by day */
-html[data-folio] .iv:not([data-theme=dark]):not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv:not([data-theme=dark]) .udf:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv:not([data-theme=dark]) .ivst:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv:not([data-theme=dark]) .ivst-sheet:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio]:has(.iv:not([data-theme=dark])) .ivt-root:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){
-  /* a chord's function: the same three papers, a step more chroma at the same lightness */
+
+
+
+
+html[data-folio] .iv:not([data-theme=dark]), html[data-folio] .iv:not([data-theme=dark]) .udf, html[data-folio] .iv:not([data-theme=dark]) .ivst, html[data-folio] .iv:not([data-theme=dark]) .ivst-sheet, html[data-folio]:has(.iv:not([data-theme=dark])) .ivt-root{
   --c-fn-home:#EADCB8;--c-fn-away:#CBDDC6;--c-fn-tension:#C5D6E6;
-  /* one surface v1: the desk is the neck's own stock (paper/folio/sheet-*.webp, baked from the lit neck's paper recipe by
-     dev/render/folio_sheet.py.txt), and the strip under a neck's window is the same sheet, a card's depth down. --c-paper is
-     that sheet's mean, for any flat fill beside it; --udf-board is the colour the recipe starts from. Bristol stays for laid pieces. */
   --cp-tooth:url("paper/folio/bristol-day.webp");--fo-sheet:url("paper/folio/sheet-day.webp");--c-paper:#EAE9E5;--udf-board:#FDFBF6;
-  /* the window's light across the page. blocks/19-fw-script.js pageLight() draws the same on the strip: change both or neither */
+  --c-ink:#1C1A18;--c-ink-2:#4E4A43;--c-ink-3:#68635A;--c-root:#C43B21;--c-char:#23509C;--c-tone:#D19E36;--c-tone-edge:#7A5610;--c-sap:#1F7A4C;
+  --cloth-fretboard:#21559E;--cloth-library:#1B7350;--cloth-stand:#BA3624;--cloth-practice:#996800;--cloth-jam:#82316F;
+  --udf-ink:#1C1A18;--udf-ink2:#4E4A43;--udf-ink3:#68635A;--udf-tonic:#C43B21;--udf-b:#23509C;--udf-a:#D19E36;--udf-a-edge:#7A5610;
+  --udf-string:#35312C;--udf-fret:#6B655B;--udf-inlay:#544E46;
   --cp-window:linear-gradient(141deg, #fff 0%, #fff 18%, #EFECE7 100%);
   --fo-cloth-tile:url("paper/folio/cloth-day.webp");--fo-cloth-ink:#F1ECE2;
 }
-/* ------------------------------------------------------------------ tokens: by night: the same sheet in black stock under a low lamp, dark at
-   rest; its grain shows where a note's light lands. */
-html[data-folio] .iv[data-theme=dark]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv[data-theme=dark] .udf:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv[data-theme=dark] .ivst:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv[data-theme=dark] .ivst-sheet:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio]:has(.iv[data-theme=dark]) .ivt-root:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){
+html[data-folio] .iv[data-theme=dark], html[data-folio] .iv[data-theme=dark] .udf, html[data-folio] .iv[data-theme=dark] .ivst, html[data-folio] .iv[data-theme=dark] .ivst-sheet, html[data-folio]:has(.iv[data-theme=dark]) .ivt-root{
   --c-fn-home:#40361F;--c-fn-away:#283A2B;--c-fn-tension:#263546;
-  /* card night v1: raised surfaces by night (keys, cards, sheets, the chord cards) take a tooth of fine grain and fibres
-     with no blotches (dev/render/folio_card_night.py.txt). The canon's night tooth put a third of its texture in blotches
-     32 px and larger, and on a dark dyed card that mottle read as leather. */
   --cp-tooth:url("paper/folio/card-night.webp");
   --fo-sheet:url("paper/folio/sheet-night.webp");--c-paper:#1E1E1E;--udf-board:#181817;
-  /* night lamp v1: one low warm lamp up and to the left of the neck, its pool falling from about 30 to 11 of 255 across
-     the page, so the whole desk reads as lamp-lit and the cards under it as white in dim light. blocks/19-fw-script.js
-     pageLight() (folio-lit.js) draws the same pool on a neck's strip: change both or neither. */
+  --c-root:#E45E42;--c-char:#5E8EE2;--c-tone:#DFB04A;--c-tone-edge:#C2922E;--c-sap:#7CD1A8;--udf-tonic:#E45E42;--udf-b:#5E8EE2;--udf-a:#DFB04A;--udf-a-edge:#C2922E;
+  --cloth-fretboard:#87B4F7;--cloth-library:#7CD1A8;--cloth-stand:#F7866F;--cloth-practice:#ECBF5F;--cloth-jam:#E395CD;
+  --udf-string:#AAA293;--udf-fret:#6D675D;--udf-inlay:#787165;
   --cp-window:radial-gradient(115% 75% at 24% 16%, #FFF8EC 0%, #F1E8DA 22%, #B9B1A4 50%, #7C766D 78%, #5F5B55 100%);
   --fo-cloth-tile:url("paper/folio/cloth-night.webp");--fo-cloth-ink:#1B1A16;
 }
-/* ------------------------------------------------------------------ tokens: type (two voices, by role)
-   Newsreader for what is read as a line or a passage: titles, questions and prompts, reading text.
-   Instrument Sans for what is operated or scanned: keys, labels, chords, numerals, captions. */
-html[data-folio] .iv:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv .udf:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv .ivst:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv .ivst-sheet:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio]:has(.iv) .ivt-root:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){
+html[data-folio] .iv, html[data-folio] .iv .udf, html[data-folio] .iv .ivst, html[data-folio] .iv .ivst-sheet, html[data-folio]:has(.iv) .ivt-root{
   --iv-sans:"Folio Accidentals","UDF Accidentals","Instrument Sans","Interval Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --iv-title:"Folio Accidentals","Newsreader","Interval Sans",Georgia,serif;--iv-title-w:560;--iv-title-ls:-.012em;
-  --iv-read:"Folio Accidentals","Newsreader","Interval Sans",Georgia,serif;
-  /* a neck's own labels keep the accidentals drawn for them: a marker is no place for a tall engraved sharp */
+  --iv-title:"Folio Accidentals","Newsreader","Instrument Sans","Interval Sans",Georgia,serif;--iv-title-w:560;--iv-title-ls:-.012em;
+  --iv-read:"Folio Accidentals","Newsreader","Instrument Sans","Interval Sans",Georgia,serif;
   --udf-font:"UDF Accidentals","Instrument Sans","Interval Sans",system-ui,sans-serif;
+  --fw-num:"UDF Accidentals","Interval Figures","Instrument Sans","Interval Sans",system-ui,sans-serif;
+  --fw-glyph:var(--udf-font);
 }
-/* titles: place, sheet and section titles, questions and prompts (the canon's Title role, blocks/36-iv-type.css) */
-html[data-folio] .iv :is(h1, h2, .iv-title, .iv-h, .udf-q-t, .iv-article-title, .iv-lx-h1, .iv-tool-title, .ivsr-h, .px-prompt-t, .iv-pr-prompt, .iv-ln-card-title, .ivdr-name):not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo),
-html[data-folio] .iv .iv-s3-next strong:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv :is(.iv-sheet-head, .iv-panel-title) h2:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv :is(.px-setname, .pa-tunebtn, .iv-ig-big) strong:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo),
-html[data-folio] .ivt-root .ivt-title:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){font-family:var(--iv-title);font-weight:var(--iv-title-w);letter-spacing:var(--iv-title-ls);font-optical-sizing:auto}
-/* reading text: the serif reads a size larger than the sans it replaces at the same x-height */
-html[data-folio] .iv :is(.iv-prose, .iv-article) :is(p, li):not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){font-size:1.06em;line-height:1.55;font-weight:400}
-html[data-folio] .iv :is(.iv-prose, .iv-article) :is(p, li) :is(strong, b):not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){font-weight:650}
-
-/* ------------------------------------------------------------------ the places: printed on the desk, the one you are in on cloth */
-/* the desk: one opaque sheet, the window's light multiplied onto it (the page's own rule soft-lights a tooth over a flat colour) */
-html[data-folio] .iv:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){background-color:var(--c-paper);background-image:var(--cp-window), var(--fo-sheet);background-blend-mode:multiply, normal;background-size:100% 100%, 512px 512px}
-/* the rail lies on the desk: nothing of its own but a hairline */
-html[data-folio] .iv .iv-rail:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){background:transparent;box-shadow:inset 0 .75px 0 rgb(var(--cp-sh, 31 28 24) / .12)}
-/* the Fretboard's neck: no card under it. The window is cut in the desk, and the strip is the desk's stock */
-html[data-folio] .iv .iv-ln-neck:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){background:transparent;box-shadow:none;border-image:none;border-color:transparent}
-html[data-folio] .iv .iv-ln-neck:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo)::before, html[data-folio] .iv .iv-ln-neck:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo)::after{display:none}
-html[data-folio] .iv .iv-navitem.is-on:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo), html[data-folio] .iv .iv-navitem[aria-current=page]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){
-  background-color:var(--fo-cloth, #3A3A37);background-image:var(--fo-cloth-tile);background-size:96px 96px;background-blend-mode:soft-light;
-  color:var(--fo-cloth-ink)}
-/* each place has its own book cloth, all of one darkness; none of them is a music colour */
-html[data-folio] .iv .iv-navitem[data-k=nav-fretboard]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#333D47}
-html[data-folio] .iv .iv-navitem[data-k=nav-library]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#4A3331}
-html[data-folio] .iv .iv-navitem[data-k=nav-practice]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#30423A}
-html[data-folio] .iv .iv-navitem[data-k=nav-jam]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#3A3A37}
-html[data-folio] .iv .iv-navitem[data-k=nav-stand]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#3B3530}
-/* by night the cloth is pale linen and its mark is printed dark */
-html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-fretboard]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#C9CFD3}
-html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-library]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#D6C8C0}
-html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-practice]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#C8D2C6}
-html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-jam]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#D4CEC2}
-html[data-folio] .iv[data-theme=dark] .iv-navitem[data-k=nav-stand]:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--fo-cloth:#D8D0C2}
-
-/* ------------------------------------------------------------------ lit objects v2: by night a silent card of plain stock is a card under a low
-   lamp, not a light of its own, so a sounding one (blocks/19-fw-script.js, lit objects v2, which lights the stock undimmed: #8E887E there
-   names #EEEAE1, change both or neither) is three times brighter than its neighbours. Set on the shape itself:
-   the card's stock dims, and the ink of labels, strings and frets (the same token elsewhere) does not. Labels stay 4.5:1 on these.
-   The home note keeps its red by night and by day (v1.1): its light is the transmission it always had. */
-html[data-folio] .iv[data-theme=dark] .udf-board.ivl-lit .udf-n-shape:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){--udf-ink:#8E887E}
-/* night tokens v1: a white card under a low lamp reads as white when everything on it shares the lamp. Its face falls off
-   from the lamp's side, the cut wall facing the lamp catches a thin warm line and the far wall is in shadow (folio-lit.js
-   draws both gradients; the colour after each url is the fallback, and the lit layer reads it); and the octave ring round
-   it is under the same lamp, so it is never brighter than the face (a ring whiter than the card made the card read grey). */
-html[data-folio] .iv[data-theme=dark] .udf-board.ivl-lit .udf-n.k-note:not(.k-tonic):not(.is-dim):not(.k-ghost) > .udf-n-shape:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){fill:url(#fo-n-face) #8E887E;stroke:url(#fo-n-edge) #181817}
-html[data-folio] .iv[data-theme=dark] .udf-board.ivl-lit .udf-n.k-note:not(.k-tonic) > .udf-n-ring circle:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){stroke:#7D776E}
-/* and the legend says what the board shows: its plain swatch and rings are the same card under the same lamp */
-html[data-folio] .iv[data-theme=dark] .mk-sym:not(.is-home):not(.is-root):not(.is-colour):not(.is-other):not(.is-scale):not(.is-rest) .mk-shape:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){fill:url(#fo-n-face) #8E887E;stroke:url(#fo-n-edge) #181817;stroke-width:1.2}
-html[data-folio] .iv[data-theme=dark] .mk-sym .mk-ring:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){stroke:#7D776E}
-
-/* card grain v1: every card on a lit neck has the tooth of card stock, day and night: a mask (folio-lit.js, fo-grain) that lets
-   a hair of the sheet show where the tooth turns from the lamp. Fixed to the card, so it moves and scales with it. */
-html[data-folio] .iv .udf-board.ivl-lit .udf-n > .udf-n-shape:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){mask:url(#fo-grain)}
-/* by day a dark card's cut is a gap in the print: its wall toward the lamp is lit, the far one a step into shadow (fo-d-edge) */
-html[data-folio] .iv:not([data-theme=dark]) .udf-board.ivl-lit .udf-n:not(.is-dim):not(.k-ghost):not(.t-a):not(.t-ab) > .udf-n-shape:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){stroke:url(#fo-d-edge) #FDFBF6}
-/* fret markers v3 (CHANGELOG, 6 Dec): an inlay is the strings' ink, solid, small (Chris: "smaller and the same ink as the lines") */
-html[data-folio] .iv .udf-board .udf-inlay:not(.is-side):not(.udf-peg):not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){fill:var(--udf-string);fill-opacity:1;r:5px}
-/* lit cards v1 (photoreal plan step 1): a card the lit layer draws (`fo-lit`, a solid card on a lit neck) keeps its SVG for
-   taps and measuring, its paint hidden: filter, not opacity or fill-opacity, which the lit layer reads. Rings stay SVG. */
-html[data-folio] .udf-n.fo-lit > :is(.udf-n-shape, .udf-n-label, .udf-n-sub, .udf-n-ring):not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){filter:opacity(0)}
-/* lit cards v1: the card layer is drawn in normal blending (not the light layer's colour dodge) */
-html[data-folio] canvas.ivl-over.fo-cards:not(#cp):not(#cq):not(#cr):not(#bp):not(#qt):not(#fo){mix-blend-mode:normal}
+html[data-folio] .iv :is(h1, h2, .iv-title, .iv-h, .udf-q-t, .iv-article-title, .iv-lx-h1, .iv-tool-title, .ivsr-h, .px-prompt-t, .iv-pr-prompt, .iv-ln-card-title, .ivdr-name),
+html[data-folio] .iv .iv-s3-next strong, html[data-folio] .iv :is(.iv-sheet-head, .iv-panel-title) h2, html[data-folio] .iv :is(.px-setname, .pa-tunebtn, .iv-ig-big) strong,
+html[data-folio] .ivt-root .ivt-title{font-family:var(--iv-title);font-weight:var(--iv-title-w);letter-spacing:var(--iv-title-ls);font-optical-sizing:auto}
+html[data-folio] .iv :is(.iv-prose, .iv-article) :is(p, li){font-size:1.06em;line-height:1.55;font-weight:400}
+html[data-folio] .iv :is(.iv-prose, .iv-article) :is(p, li) :is(strong, b){font-weight:650}
+html[data-folio] .iv{background-color:var(--c-paper);background-image:var(--cp-window), var(--fo-sheet);background-blend-mode:multiply, normal;background-size:100% 100%, 512px 512px}
+html[data-folio] .iv .iv-rail{background:transparent;box-shadow:inset 0 .75px 0 rgb(var(--cp-sh, 31 28 24) / .12)}
+html[data-folio] .iv .iv-ln-neck{background:transparent;box-shadow:none;border-image:none;border-color:transparent}
+html[data-folio] .iv .iv-ln-neck::before, html[data-folio] .iv .iv-ln-neck::after{display:none}
+html[data-folio] .iv .udf-board > .udf-scroller{scrollbar-width:none}
+html[data-folio] .iv .udf-board > .udf-scroller::-webkit-scrollbar{display:none}
+html[data-folio] .iv:not([data-theme=dark]) .udf-board > .udf-gutter{mix-blend-mode:multiply}
+html[data-folio] .iv .udf-board .udf-gutter :not(.is-iso) > text{fill:var(--udf-ink2)}
+html[data-folio] .iv .udf-board .udf-gutter .udf-sname.is-iso > text{fill:var(--udf-ink)}
+html[data-folio] .iv[data-place=fretboard]{--place-cloth:var(--cloth-fretboard)}
+html[data-folio] .iv[data-place=library]{--place-cloth:var(--cloth-library)}
+html[data-folio] .iv[data-place=stand]{--place-cloth:var(--cloth-stand)}
+html[data-folio] .iv[data-place=practice]{--place-cloth:var(--cloth-practice)}
+html[data-folio] .iv[data-place=jam]{--place-cloth:var(--cloth-jam)}
+html[data-folio] .iv .iv-navitem[data-k=nav-fretboard]{--tab-cloth:var(--cloth-fretboard)}
+html[data-folio] .iv .iv-navitem[data-k=nav-library]{--tab-cloth:var(--cloth-library)}
+html[data-folio] .iv .iv-navitem[data-k=nav-stand]{--tab-cloth:var(--cloth-stand)}
+html[data-folio] .iv .iv-navitem[data-k=nav-practice]{--tab-cloth:var(--cloth-practice)}
+html[data-folio] .iv .iv-navitem[data-k=nav-jam]{--tab-cloth:var(--cloth-jam)}
+html[data-folio] .iv .iv-navitem.is-on, html[data-folio] .iv .iv-navitem[aria-current=page]{
+  background-color:color-mix(in oklch,var(--tab-cloth,var(--c-ink)) 6%,var(--c-raised));background-image:none;color:var(--c-ink);font-weight:600;
+  --ico-accent:var(--tab-cloth,var(--c-ink));
+  box-shadow:inset 0 2.5px 0 0 var(--tab-cloth,var(--c-ink)), 0 0 0 1px rgb(var(--cp-sh, 31 28 24) / .10), 1px 3px 8px -4px rgb(var(--cp-sh, 31 28 24) / .28)}
+html[data-folio] .iv[data-theme=dark] .iv-navitem.is-on, html[data-folio] .iv[data-theme=dark] .iv-navitem[aria-current=page]{
+  background-color:color-mix(in oklch,var(--tab-cloth,var(--c-ink)) 7%,var(--c-raised));color:var(--c-ink);
+  --ico-accent:var(--tab-cloth,var(--c-ink));
+  box-shadow:inset 0 2.5px 0 0 var(--tab-cloth,var(--c-ink)), 0 0 0 1px rgb(255 245 230 / .14), 1px 3px 10px -4px rgb(0 0 0 / .6)}
+@media (min-width: 900px), (orientation: landscape) and (max-height: 520px) {
+  html[data-folio] .iv .iv-navitem.is-on, html[data-folio] .iv .iv-navitem[aria-current=page]{
+    box-shadow:inset 2.5px 0 0 0 var(--tab-cloth,var(--c-ink)), 0 0 0 1px rgb(var(--cp-sh, 31 28 24) / .10), 1px 3px 8px -4px rgb(var(--cp-sh, 31 28 24) / .24)}
+  html[data-folio] .iv[data-theme=dark] .iv-navitem.is-on, html[data-folio] .iv[data-theme=dark] .iv-navitem[aria-current=page]{
+    box-shadow:inset 2.5px 0 0 0 var(--tab-cloth,var(--c-ink)), 0 0 0 1px rgb(255 245 230 / .14), 1px 3px 10px -4px rgb(0 0 0 / .58)}
+}
+html[data-folio] .iv .iv-itabs > button.is-on::before{
+  box-shadow:inset 0 2px 0 0 var(--place-cloth,var(--c-ink)), 1.5px 0 1.5px -1px rgb(31 28 24 / .16)}
+html[data-folio] .iv .iv-navitem.is-playing-bg .iv-navitem-pill::before{
+  content:"";position:absolute;inset:-6px -10px;border-radius:999px;background:var(--iv-pool);opacity:.26;pointer-events:none;z-index:-1;transition:opacity 140ms ease-out}
+html[data-folio]:root[data-beat-flash="1"] .iv .iv-navitem.is-playing-bg .iv-navitem-pill::before{opacity:.62}
+html[data-folio] .iv .iv-navitem-live{
+  top:4px;right:calc(50% - 21px);width:7px;height:7px;border-radius:999px;background:var(--lamp,#FEB749);box-shadow:0 0 0 1.5px var(--c-paper)}
+html[data-folio] .iv .iv-ctx-well{display:inline-flex;align-items:center;gap:3px;padding:2px;border-radius:12px;background:var(--c-sunken);
+  box-shadow:inset 1px 1.5px 3px rgb(var(--cp-sh,31 28 24) / .11), 0 .75px 0 rgb(255 255 255 / .7)}
+html[data-folio] .iv[data-theme=dark] .iv-ctx-well{box-shadow:inset 1px 1.5px 4px rgb(0 0 0 / .62), 0 .75px 0 rgb(255 244 224 / .07)}
+html[data-folio] .iv .iv-ctx-well > .iv-ctxchip{
+  min-height:36px;height:36px;border-radius:10px;padding:0 9px 0 10px;display:inline-flex;align-items:center;gap:6px}
+html[data-folio] .iv .iv-ctx-well > .iv-pulsechip{
+  min-height:36px;height:36px;border-radius:10px;padding:0 10px 0 8px;background:transparent}
+html[data-folio] .iv .iv-ctx-well > .iv-pulsechip:is(:hover,.is-live){background:color-mix(in oklch,var(--c-surface) 82%,transparent)}
+html[data-folio] .iv .iv-ctx-well > .iv-pulsechip.is-beat{background:color-mix(in oklch,var(--lamp,#FEB749) 16%,var(--c-surface))}
+html[data-folio] .iv .iv-ctx-well > .iv-pulsechip.is-downbeat.is-beat{background:color-mix(in oklch,var(--c-root) 14%,var(--c-surface))}
+html[data-folio] .iv .iv-ctxchip-mark{width:7px;height:7px;border-radius:1.8px;background:var(--c-root);flex:none;display:inline-block}
+html[data-folio] .iv .iv-ctxchip-mark.is-mode{background:var(--c-char);transform:rotate(45deg);border-radius:1.4px}
+html[data-folio] .iv .iv-ctxchip-capo{display:inline-flex;align-items:center;padding:2px 6px;border-radius:6px;font-size:var(--iv-t-xs);font-weight:650;line-height:1.1;
+  background:color-mix(in oklch,var(--c-tone) 20%,var(--c-raised));color:var(--c-tone-edge)}
+html[data-folio] .iv[data-theme=dark] .iv-ctxchip-capo{background:color-mix(in oklch,var(--c-tone) 18%,var(--c-raised));color:var(--c-tone)}
+@media (max-width: 640px) {
+  html[data-folio] .iv .iv-ctx-well > .iv-ctxchip{padding:0 7px 0 8px;gap:4px}
+  html[data-folio] .iv .iv-ctx-well > .iv-pulsechip{padding:0 7px 0 6px;gap:4px}
+  html[data-folio] .iv .iv-ctx-well > .iv-pulsechip .iv-pulsechip-m{display:none}
+}
+html[data-folio] .iv .iv-bar-tools [data-k=tuner][data-tuned="1"]{
+  color:var(--c-sap);--ico-accent:var(--c-sap);background:color-mix(in oklch,var(--c-sap) 12%,transparent)}
+html[data-folio] .iv .iv-set-pip{position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:999px;background:var(--c-tone);pointer-events:none}
+html[data-folio] .iv .iv-rail-set .iv-set-pip{top:6px;right:calc(50% - 17px)}
+html[data-folio] .iv .iv-bar-set{position:relative}
+html[data-folio] .iv[data-theme=dark] .udf-board.ivl-lit .udf-n-shape{--udf-ink:#C4BEB3}
+html[data-folio] .iv[data-theme=dark] .udf-board.ivl-lit .udf-n.k-note:not(.k-tonic):not(.s-dia):not(.t-b):not(.t-a):not(.t-ab):not(.t-pn):not(.is-bx):not(.is-dim):not(.k-ghost):not(.is-small):not([class*="t-dg"]) > .udf-n-shape{fill:url(#fo-n-face) #C4BEB3;stroke:none}
+html[data-folio] .iv[data-theme=dark] .udf-board.ivl-lit .udf-n.k-note:not(.k-tonic):not(.s-dia):not(.t-b):not(.t-a):not(.t-ab):not(.t-pn):not(.is-bx):not(.is-dim):not(.k-ghost):not(.is-small):not([class*="t-dg"]) > .udf-n-label{fill:#141311}
+html[data-folio] .iv[data-theme=dark] .udf-board.ivl-lit .udf-n.k-note:not(.k-tonic) > .udf-n-ring > *{stroke:#9C968B}
+html[data-folio] .iv:not([data-theme=dark]) .udf-board .udf-n.t-pn:not(.is-dim):not(.k-ghost):not(.is-bx) > .udf-n-shape{fill:#FAF7F0;stroke:#24211D;stroke-width:1.6px}
+html[data-folio] .iv:not([data-theme=dark]) .udf-board .udf-n.t-pn:not(.is-dim):not(.k-ghost):not(.is-bx) > .udf-n-label{fill:#1C1A18}
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-n.t-pn:not(.is-dim):not(.k-ghost):not(.is-bx) > .udf-n-shape{fill:#2E2B27;stroke:#D8D0C0;stroke-width:1.65px}
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-n.t-pn:not(.is-dim):not(.k-ghost):not(.is-bx) > .udf-n-label{fill:#D8D0C0}
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-n:is(.k-tonic,.s-dia):not(.is-dim):not(.k-ghost):not(.is-small) > .udf-n-label,
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-n:is(.k-tonic,.s-dia):not(.is-dim):not(.k-ghost):not(.is-small) > .udf-n-sub{fill:#FFFBF5}
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-n:is(.k-tonic,.s-dia):not(.is-dim):not(.k-ghost):not(.is-small) > .udf-n-shape{stroke:none}
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-n.t-b:not(.is-dim):not(.k-ghost):not(.is-small) > .udf-n-shape{fill:var(--udf-b,#5E8EE2);stroke:none}
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-n.t-b:not(.is-dim):not(.k-ghost):not(.is-small) > .udf-n-label,
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-n.t-b:not(.is-dim):not(.k-ghost):not(.is-small) > .udf-n-sub{fill:#FFFFFF}
+html[data-folio] .iv[data-theme=dark] .udf .udf-n:is(.k-tonic,.s-dia,.t-b,.t-pn,.is-dim,.k-ghost) > .udf-n-label{font-weight:620}
+html[data-folio] .iv[data-theme=dark] .udf .udf-n.k-note:not(.k-tonic):not(.s-dia):not(.t-b):not(.t-pn):not(.is-dim):not(.k-ghost) > .udf-n-label{font-weight:670}
+html[data-folio] .iv .udf-board .udf-n.has-sub > .udf-n-sub{text-anchor:middle;opacity:.88;font-family:var(--fw-glyph);font-weight:650;stroke:none;stroke-width:0;paint-order:normal}
+html[data-folio] .iv .udf-board .udf-n.has-sub:not(.is-dim):not(.k-ghost) > .udf-n-sub{fill:var(--udf-surface,#FAF8F2)}
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-n.has-sub.k-note:not(.k-tonic):not(.s-dia):not(.t-b):not(.t-pn):not(.is-dim):not(.k-ghost) > .udf-n-sub{fill:#141311}
+html[data-folio] .iv .udf-board .udf-n.has-sub:is(.is-dim,.k-ghost,.t-pn) > .udf-n-sub{fill:var(--udf-ink2,#57534C)}
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-n.has-sub.t-pn:not(.is-dim):not(.k-ghost) > .udf-n-sub{fill:#D8D0C0}
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-n.has-sub:is(.k-tonic,.s-dia):is(.is-dim,.k-ghost) > .udf-n-sub{fill:var(--fw-dim-root-ink,#E47B64)}
+html[data-folio] .iv[data-theme=dark] .mk-sym:not(.is-home):not(.is-root):not(.is-colour):not(.is-other):not(.is-scale):not(.is-rest) .mk-shape{fill:url(#fo-n-face) #C4BEB3;stroke:url(#fo-n-edge) #181817;stroke-width:1.2}
+html[data-folio] .iv[data-theme=dark] .mk-sym.is-scale .mk-shape{fill:#2E2B27;stroke:#D8D0C0;stroke-width:1.45}
+html[data-folio] .iv[data-theme=dark] .mk-sym .mk-ring{stroke:#9C968B}
+html[data-folio] .iv .udf-board.ivl-lit .udf-n > .udf-n-shape{mask:url(#fo-grain)}
+html[data-folio] .iv:not([data-theme=dark]) .udf-board.ivl-lit .udf-n:not(.is-dim):not(.k-ghost):not(.t-pn):not(.t-ab):not(.k-chromatic):not(.k-target):not(.is-bx) > .udf-n-shape{stroke:none}
+html[data-folio] .iv .udf-board .udf-n.is-small:not(.s-sq) > .udf-n-shape{fill:var(--udf-ink3);fill-opacity:.46;stroke:none}
+html[data-folio] .iv:not([data-theme=dark]) .udf-board .udf-n.k-ghost.is-mini:not(.is-sounding) > .udf-n-shape{fill:#F5F2EA;stroke:color-mix(in srgb,var(--udf-ink3) 56%,transparent);stroke-width:1px}
+html[data-folio] .iv:not([data-theme=dark]) .udf-board .udf-n.k-ghost.is-mini.s-sq:not(.is-sounding) > .udf-n-shape{fill:#F7F1EB;stroke:color-mix(in srgb,var(--udf-tonic) 65%,transparent);stroke-width:1.05px}
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-n.k-ghost.is-mini:not(.is-sounding) > .udf-n-shape{fill:#2C2925;stroke:#9E9688;stroke-width:1.1px}
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-n.k-ghost.is-mini:not(.s-sq) > .udf-n-label{fill:#D8D0C0}
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-n.k-ghost.is-mini.s-sq:not(.is-sounding) > .udf-n-shape{fill:#322420;stroke:#C46B58;stroke-width:1.15px}
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-n.k-ghost.is-mini.s-sq > .udf-n-label{fill:#F08E78}
+html[data-folio] .iv .udf-board .udf-nutp.is-tone{fill-opacity:0}
+html[data-folio] .iv .udf-board .udf-nutp.is-heavy{fill:var(--udf-string);fill-opacity:.94}
+html[data-folio] .iv .udf-board .udf-nutp.is-hair{fill:var(--udf-string);fill-opacity:.64}
+html[data-folio] .iv .udf-board .udf-fret:not(.is-octave):not(.is-octave-sub){stroke:var(--udf-fret);stroke-width:1.15px;stroke-opacity:.74}
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-fret:not(.is-octave):not(.is-octave-sub){stroke:var(--udf-fret);stroke-width:1.1px;stroke-opacity:.60}
+html[data-folio] .iv .udf-board .udf-inlay:not(.is-side):not(.udf-peg){fill:var(--udf-inlay);fill-opacity:.075;stroke:var(--udf-inlay);stroke-opacity:.42;stroke-width:1.15px;r:4.2px}
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-inlay:not(.is-side):not(.udf-peg){fill:var(--udf-inlay);fill-opacity:.08;stroke:var(--udf-inlay);stroke-opacity:.38;stroke-width:1.15px;r:4.2px}
+html[data-folio] .iv .udf-board .udf-inlay.is-side{fill:var(--udf-ink2);fill-opacity:.76}
+html[data-folio] .iv .udf-board .udf-fret.is-octave{stroke:var(--udf-string);stroke-opacity:.82;stroke-width:1.75px}
+html[data-folio] .iv .udf-board .udf-fret.is-octave-sub{stroke:var(--udf-string);stroke-opacity:.44;stroke-width:.95px}
+html[data-folio] .iv .udf-board .udf-regband{fill-opacity:0;pointer-events:none}
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-regband{fill-opacity:0}
+html[data-folio] .iv .udf-board .udf-open-cradle{fill-opacity:0;pointer-events:none}
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-open-cradle{fill-opacity:0}
+html[data-folio] .iv .udf-board .udf-warp-seam{stroke:var(--c-char,#23509C);stroke-opacity:.22;stroke-width:.95px;stroke-dasharray:2.5 4.5;pointer-events:none}
+html[data-folio] .iv[data-theme=dark] .udf-board .udf-warp-seam{stroke:#8EB2F2;stroke-opacity:.26}
+html[data-fb-warp="0"] .iv .udf-board .udf-warp-seam{display:none}
+html[data-folio] .udf-n.fo-lit > :is(.udf-n-shape, .udf-n-label, .udf-n-sub, .udf-n-ring){filter:opacity(0)}
+html[data-folio] .udf-n.fo-lit.fb-recall-peek > .udf-n-label{filter:none}
+html[data-folio] .fw-visit.fo-lit > .fw-visit-in{filter:opacity(0)}
+html[data-folio] canvas.ivl-over.fo-cards{mix-blend-mode:normal}
+@media (min-width: 900px) {
+  html[data-folio] .iv-sheet[data-sheet=set]{width:clamp(660px,62vw,840px);max-width:calc(100vw - 32px)}
+}
+html[data-folio] .iv-sheet[data-sheet=set] .iv-sheet-in{display:flex;flex-direction:column;max-height:min(86vh,760px);padding:0;overflow:hidden}
+html[data-folio] .iv-sheet[data-sheet=set] .iv-sheet-head{padding:14px 18px;margin:0;border-bottom:1px solid var(--c-rule);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+html[data-folio] .iv-sheet[data-sheet=set] .iv-sheet-head h2{margin:0 auto 0 0}
+html[data-folio] .iv-sheet[data-sheet=set] .iv-sheet-body{padding:0;overflow:hidden;display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+html[data-folio] .iv-set-searchwrap{position:relative;display:flex;align-items:center;flex:1 1 210px;max-width:300px}
+html[data-folio] .iv-set-searchwrap > .iv-ico{position:absolute;left:10px;width:15px;height:15px;color:var(--c-ink-3);pointer-events:none}
+html[data-folio] .iv-set-search{width:100%;min-height:36px;padding:6px 10px 6px 32px;border-radius:10px;border:1px solid var(--c-rule);background:var(--c-sunken);color:var(--c-ink);font:inherit;font-size:var(--iv-t-k);box-shadow:inset 1px 1.5px 3px rgb(var(--cp-sh,31 28 24) / .08)}
+html[data-folio] .iv-set-hub{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
+html[data-folio] .iv-set-tabs{display:flex;gap:6px;padding:8px 14px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--c-rule);background:color-mix(in oklch,var(--c-sunken) 46%,var(--c-surface));flex:none}
+html[data-folio] .iv-set-tabs::-webkit-scrollbar{display:none}
+html[data-folio] .iv-set-tab{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--c-ink-2);font:inherit;text-align:left;cursor:pointer;transition:background-color .14s,color .14s}
+html[data-folio] .iv-set-tab:hover:not(.is-on){background:color-mix(in oklch,var(--c-raised) 55%,transparent);color:var(--c-ink)}
+html[data-folio] .iv-set-tab.is-on{background:var(--c-raised);color:var(--c-ink);border-color:var(--c-rule);box-shadow:1px 2px 6px -2px rgb(var(--cp-sh,31 28 24) / .18)}
+html[data-folio] .iv-set-tab-t{display:grid;gap:1px;min-width:0}
+html[data-folio] .iv-set-tab-t b{font-size:var(--iv-t-k);font-weight:600;white-space:nowrap}
+html[data-folio] .iv-set-tab-t small{display:none;font-size:var(--iv-t-xs);color:var(--c-ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-folio] .iv-set-tab-pip{width:7px;height:7px;border-radius:999px;background:var(--c-tone);flex:none}
+html[data-folio] .iv-set-pane{flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:16px 18px 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start}
+@media (min-width: 900px) {
+  html[data-folio] .iv-set-hub{flex-direction:row}
+  html[data-folio] .iv-set-tabs{flex-direction:column;width:206px;overflow-x:hidden;overflow-y:auto;border-bottom:0;border-right:1px solid var(--c-rule);padding:12px 10px}
+  html[data-folio] .iv-set-tab{width:100%;min-height:48px;padding:7px 11px}
+  html[data-folio] .iv-set-tab-t small{display:block}
+  html[data-folio] .iv-set-pane{padding:18px 22px 28px}
+}
+html[data-folio] .iv-set-card{min-width:0;padding:14px 16px;border-radius:13px;border:1px solid var(--c-rule);background:var(--c-raised);scroll-margin-top:12px}
+html[data-folio] .iv-set-pane .iv-grid2{min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px 16px;align-items:start}
+html[data-folio] .iv-set-pane .iv-field{min-width:0;max-width:100%}
+html[data-folio] .iv-set-pane .iv-seg{flex-wrap:wrap;max-width:100%}
+html[data-folio] .iv-set-pane .iv-seg > button{padding-inline:11px}
+html[data-folio] .iv-set-pane .iv-note{max-width:100%;overflow-wrap:break-word}
+html[data-folio] .iv-set-card > h3{margin:0 0 4px;font-family:var(--iv-title);font-size:var(--iv-t-l);font-weight:560;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+html[data-folio] .iv-set-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-family:var(--iv-sans);font-size:var(--iv-t-xs);font-weight:600;background:var(--c-sunken);color:var(--c-ink-2)}
+html[data-folio] .iv-set-badge.is-ok{background:color-mix(in oklch,var(--c-sap) 15%,var(--c-raised));color:var(--c-sap)}
+html[data-folio] .iv-set-badge.is-warn{background:color-mix(in oklch,var(--c-tone) 18%,var(--c-raised));color:var(--c-tone-edge)}
+html[data-folio] .iv[data-theme=dark] .iv-set-badge.is-warn{color:var(--c-tone)}
+html[data-folio] .iv-set-swatches{display:inline-flex;align-items:center;gap:4px;margin-right:6px;vertical-align:middle}
+html[data-folio] .iv-set-sw{width:14px;height:14px;border-radius:4px;border:1px solid rgb(128 120 108 / .35);display:inline-block;flex:none}
+html[data-folio] .iv-set-sw.is-auto{background:linear-gradient(135deg,#FDFBF6 50%,#181817 50%)}
+html[data-folio] .iv-set-sw.is-day{background:#FDFBF6}
+html[data-folio] .iv-set-sw.is-night{background:#181817}
+html[data-folio] .iv-set-volrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px}
+html[data-folio] .iv-set-volrow > .iv-range{flex:1 1 150px;min-width:120px}
+html[data-folio] .iv-set-bridges{display:grid;gap:8px;margin-top:10px}
+html[data-folio] .iv-set-bridge{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 12px;border-radius:10px;background:var(--c-paper);border:1px solid var(--c-rule)}
+html[data-folio] .iv-set-bridge-t{display:grid;gap:2px;min-width:0}
+html[data-folio] .iv-set-bridge-t b{font-size:var(--iv-t-k);font-weight:600}
+html[data-folio] .iv-set-bridge-t span{font-size:var(--iv-t-s);color:var(--c-ink-2)}
+html[data-folio] .iv-set-fretruler{display:block;width:100%;height:26px;margin-top:8px;border-radius:8px;background:var(--c-paper);border:1px solid var(--c-rule)}
+html[data-folio] .iv-set-credits-grid{display:grid;gap:8px;margin-top:10px}
+html[data-folio] .iv-set-credits-grid > .fw-credit-list{margin:0;padding-left:18px;display:grid;gap:6px}
+html[data-folio] .iv-set-credits-grid > .fw-credit-list li{max-width:62ch;font-size:var(--iv-t-s);line-height:1.45;color:var(--c-ink-2)}
+html[data-folio] .iv-sheet[data-sheet=set] .iv-data-row > .iv-btn{min-height:42px}
+}

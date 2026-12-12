@@ -1,6 +1,6 @@
-
+@layer theme.paper {
 /* iv-cut-paper v1: the identity's tokens, type and materials (dev/patches/99i_cut_paper.py, dev/design/CUT_PAPER.md) */
-.iv:not(#cp):not(#cq), .iv .udf:not(#cp):not(#cq), .iv .ivst:not(#cp):not(#cq), .iv .ivst-sheet:not(#cp):not(#cq), html:has(.iv) .ivt-root:not(#cp):not(#cq){--c-paper:#F4F1EA;--c-surface:#FDFBF6;--c-sunken:#E9E5DC;--c-raised:#FFFFFF;--c-rule:#DDD7CC;--c-line:#B5AEA2;--c-ink:#1F1E1C;--c-ink-2:#57534C;--c-ink-3:#6B665D;--c-root:#CF4326;--c-tone:#E7A630;--c-tone-edge:#8C5E08;--c-char:#2C5DB0;--c-sap:#4E8C57;--c-aim:#B27A0E;--c-lamp:#EB9F37;--udf-board:#FCFAF5;--udf-string:#56524A;--udf-fret:#2E2C29;--udf-inlay:#5C5850;--udf-marker:#ECE7DD;--st-verse:var(--c-ink);--st-chorus:var(--c-ink);--st-bridge:var(--c-ink);--st-intro:var(--c-ink);--st-other:var(--c-ink);--st-home-t:var(--c-surface);--st-away-t:var(--c-surface);--st-tens-t:color-mix(in oklab, var(--c-ink) 6%, var(--c-surface));--st-key:var(--c-surface);--st-key-edge:transparent;
+.iv, .iv .udf, .iv .ivst, .iv .ivst-sheet, html:has(.iv) .ivt-root{--c-paper:#F4F1EA;--c-surface:#FDFBF6;--c-sunken:#E9E5DC;--c-raised:#FFFFFF;--c-rule:#DDD7CC;--c-line:#B5AEA2;--c-ink:#1F1E1C;--c-ink-2:#57534C;--c-ink-3:#6B665D;--c-root:#CF4326;--c-tone:#E7A630;--c-tone-edge:#8C5E08;--c-char:#2C5DB0;--c-sap:#4E8C57;--c-aim:#B27A0E;--c-lamp:#EB9F37;--udf-board:#FCFAF5;--udf-string:#56524A;--udf-fret:#2E2C29;--udf-inlay:#5C5850;--udf-marker:#ECE7DD;--st-verse:var(--c-ink);--st-chorus:var(--c-ink);--st-bridge:var(--c-ink);--st-intro:var(--c-ink);--st-other:var(--c-ink);--st-home-t:var(--c-surface);--st-away-t:var(--c-surface);--st-tens-t:color-mix(in oklab, var(--c-ink) 6%, var(--c-surface));--st-key:var(--c-surface);--st-key-edge:transparent;
   --iv-serif:"UDF Accidentals","Young Serif","Interval Serif",Georgia,serif;--iv-sans:"UDF Accidentals","Instrument Sans","Interval Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fw-num:"UDF Accidentals","Interval Figures","Instrument Sans","Interval Sans",system-ui,sans-serif;--fw-mono:var(--fw-num);--fw-glyph:var(--iv-sans);
   --udf-font:var(--iv-sans);--udf-serif:var(--iv-serif);--udf-a-ink:#1F1E1C;--udf-b-ink:#FFFFFF;
   --cp-sh:31 28 24;
@@ -19,7 +19,7 @@
   --fw-hard:var(--cp-edge), var(--cp-laid); --fw-hard-sm:var(--cp-edge), var(--cp-laid);
   --fw-hard-press:var(--cp-press); --fw-key-press:var(--cp-press); --fw-tray:var(--cp-well);
 }
-.iv[data-theme=dark]:not(#cp):not(#cq), .iv[data-theme=dark] .udf:not(#cp):not(#cq), .iv[data-theme=dark] .ivst:not(#cp):not(#cq), .iv[data-theme=dark] .ivst-sheet:not(#cp):not(#cq), html:has(.iv[data-theme=dark]) .ivt-root:not(#cp):not(#cq){--c-paper:#161513;--c-surface:#201F1C;--c-sunken:#0F0E0D;--c-raised:#282724;--c-rule:#302E2A;--c-line:#4D4A44;--c-ink:#F1EDE4;--c-ink-2:#C5BFB4;--c-ink-3:#A09A8F;--c-root:#F0694A;--c-tone:#F0B544;--c-tone-edge:#F4C866;--c-char:#86A9EC;--c-sap:#7DBB84;--c-aim:#F0B544;--c-lamp:#ECA84A;--udf-board:#1E1D1A;--udf-string:#B1A898;--udf-fret:#C9C0B0;--udf-inlay:#A79E8E;--udf-marker:#2A2926;--st-verse:var(--c-ink);--st-chorus:var(--c-ink);--st-bridge:var(--c-ink);--st-intro:var(--c-ink);--st-other:var(--c-ink);--st-home-t:var(--c-surface);--st-away-t:var(--c-surface);--st-tens-t:color-mix(in oklab, var(--c-ink) 6%, var(--c-surface));--st-key:var(--c-surface);--st-key-edge:transparent;
+.iv[data-theme=dark], .iv[data-theme=dark] .udf, .iv[data-theme=dark] .ivst, .iv[data-theme=dark] .ivst-sheet, html:has(.iv[data-theme=dark]) .ivt-root{--c-paper:#161513;--c-surface:#201F1C;--c-sunken:#0F0E0D;--c-raised:#282724;--c-rule:#302E2A;--c-line:#4D4A44;--c-ink:#F1EDE4;--c-ink-2:#C5BFB4;--c-ink-3:#A09A8F;--c-root:#F0694A;--c-tone:#F0B544;--c-tone-edge:#F4C866;--c-char:#86A9EC;--c-sap:#7DBB84;--c-aim:#F0B544;--c-lamp:#ECA84A;--udf-board:#1E1D1A;--udf-string:#B1A898;--udf-fret:#C9C0B0;--udf-inlay:#A79E8E;--udf-marker:#2A2926;--st-verse:var(--c-ink);--st-chorus:var(--c-ink);--st-bridge:var(--c-ink);--st-intro:var(--c-ink);--st-other:var(--c-ink);--st-home-t:var(--c-surface);--st-away-t:var(--c-surface);--st-tens-t:color-mix(in oklab, var(--c-ink) 6%, var(--c-surface));--st-key:var(--c-surface);--st-key-edge:transparent;
   --udf-a-ink:#161513;--udf-b-ink:#161513;
   --cp-tooth:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='t' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86 .74' numOctaves='4' seed='7' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' surfaceScale='1.4' diffuseConstant='1' lighting-color='white'%3E%3CfeDistantLight azimuth='225' elevation='20'/%3E%3C/feDiffuseLighting%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='0.32' intercept='0.3906'/%3E%3CfeFuncG type='linear' slope='0.32' intercept='0.3906'/%3E%3CfeFuncB type='linear' slope='0.32' intercept='0.3906'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23t)'/%3E%3C/svg%3E");
   --cp-edge:inset .6px .75px 0 rgb(255 236 210 / .1), inset -.5px -.6px 0 rgb(0 0 0 / .4);
@@ -32,360 +32,373 @@
   --cp-window:linear-gradient(141deg, #fff 0%, #F6F4F0 30%, #DCD8D1 100%);
   --cp-cutout:inset 0 0 0 .5px rgb(0 0 0 / .5), inset .6px .75px 0 rgb(0 0 0 / .7), inset 3.6px 4.5px 6px -1px rgb(0 0 0 / .62), inset -.6px -.75px 0 rgb(255 236 210 / .09);
 }
-@media (prefers-reduced-motion:reduce){ .iv:not(#cp):not(#cq){--cp-dur-in:0ms;--cp-dur-out:0ms} }
-.iv[data-motion=reduce]:not(#cp):not(#cq){--cp-dur-in:0ms;--cp-dur-out:0ms}
+@media (prefers-reduced-motion: reduce) { .iv{--cp-dur-in:0ms;--cp-dur-out:0ms} }
+.iv[data-motion=reduce]{--cp-dur-in:0ms;--cp-dur-out:0ms}
 
 /* ---------------------------------------------------------------- the desk sheet: tooth, lit, under the window */
-.iv:not(#cp):not(#cq){background-color:var(--iv-paper);background-image:var(--cp-tooth-desk,var(--cp-tooth)), var(--cp-window);
+.iv{background-color:var(--iv-paper);background-image:var(--cp-tooth-desk,var(--cp-tooth)), var(--cp-window);
   background-blend-mode:soft-light, multiply;background-size:var(--cp-desk-size,240px 240px), 100% 100%}
-.iv .iv-bar:not(#cp):not(#cq), .iv .iv-main:not(#cp):not(#cq), .iv .iv-place:not(#cp):not(#cq), .iv .iv-udf .udf:not(#cp):not(#cq), .iv .udf:not(#cp):not(#cq), .iv .iv-page:not(#cp):not(#cq){background:transparent}
+.iv .iv-bar, .iv .iv-main, .iv .iv-place, .iv .iv-udf .udf, .iv .udf, .iv .iv-page{background:transparent}
 
 /* ---------------------------------------------------------------- type */
-.iv:not(#cp):not(#cq){font-family:var(--iv-sans)}
-.iv .udf-tab-q:not(#cp):not(#cq),
-.iv .udf-credit:not(#cp):not(#cq),
-.iv .udf-ribbon.is-shape .udf-ribbon-label:not(#cp):not(#cq),
-.iv .iv-question:not(#cp):not(#cq),
-.iv .iv-jam-num:not(#cp):not(#cq),
-.iv .iv-jam-form small:not(#cp):not(#cq),
-.iv .iv-chordchip small:not(#cp):not(#cq),
-.iv .iv-coc-sub:not(#cp):not(#cq),
-.iv .ivst-half .ivst-rn:not(#cp):not(#cq),
-.iv .ivst-pc .ivst-rn:not(#cp):not(#cq),
-.iv .fw-chart figcaption i:not(#cp):not(#cq),
-.iv .ivb-prog .iv-jam-form small.ivb-prog-meta:not(#cp):not(#cq),
-.iv .ivs-pal small:not(#cp):not(#cq),
-.iv .ivj-sec-of:not(#cp):not(#cq),
-.iv .ivdr-hint:not(#cp):not(#cq),
-.iv .ivdr-note:not(#cp):not(#cq),
-.iv .ivj-libsum small:not(#cp):not(#cq),
-.iv .ivt-word:not(#cp):not(#cq),
-.iv .pa-said:not(#cp):not(#cq),
-.iv .iv-prose blockquote:not(#cp):not(#cq),
-.iv .iv-article blockquote:not(#cp):not(#cq){font-family:var(--iv-sans);font-weight:400}
-.iv .iv-article-title:not(#cp):not(#cq),
-.iv .udf-q-t:not(#cp):not(#cq),
-.iv .px-pad-t:not(#cp):not(#cq),
-.iv .px-prompt-t:not(#cp):not(#cq),
-.iv .ivt-title:not(#cp):not(#cq),
-.iv .iv-ln-q:not(#cp):not(#cq),
-.iv .iv-brand-t:not(#cp):not(#cq){font-family:var(--iv-serif);font-style:normal;font-weight:400}
-.iv .iv-prose:not(#cp):not(#cq),
-.iv .iv-lib-lede:not(#cp):not(#cq),
-.iv .iv-article-lede:not(#cp):not(#cq),
-.iv .udf-insight:not(#cp):not(#cq),
-.iv .iv-pr-fb:not(#cp):not(#cq),
-.iv .iv-prose-note:not(#cp):not(#cq){font-family:var(--iv-sans)}
-.iv .iv-prose:not(#cp):not(#cq){line-height:1.6}
-.iv .iv-prose h2:not(#cp):not(#cq), .iv .iv-article-title:not(#cp):not(#cq){font-family:var(--iv-serif);font-weight:400;letter-spacing:-.01em}
-.iv .iv-prose em:not(#cp):not(#cq), .iv .iv-article em:not(#cp):not(#cq){font-family:inherit;font-size:1em}
-.iv :is(h1, h2, .iv-title, .iv-h, .iv-jam-sym, .udf-q-t):not(#cp):not(#cq){font-weight:400;letter-spacing:-.008em}
-.iv .iv-brand-t:not(#cp):not(#cq){font-size:var(--iv-t-l);letter-spacing:-.01em}
+.iv{font-family:var(--iv-sans)}
+.iv .udf-tab-q,
+.iv .udf-credit,
+.iv .udf-ribbon.is-shape .udf-ribbon-label,
+.iv .iv-question,
+.iv .iv-jam-num,
+.iv .iv-jam-form small,
+.iv .iv-chordchip small,
+.iv .iv-coc-sub,
+.iv .ivst-half .ivst-rn,
+.iv .ivst-pc .ivst-rn,
+.iv .fw-chart figcaption i,
+.iv .ivb-prog .iv-jam-form small.ivb-prog-meta,
+.iv .ivs-pal small,
+.iv .ivj-sec-of,
+.iv .ivdr-hint,
+.iv .ivdr-note,
+.iv .ivj-libsum small,
+.iv .ivt-word,
+.iv .pa-said,
+.iv .iv-prose blockquote,
+.iv .iv-article blockquote{font-family:var(--iv-sans);font-weight:400}
+.iv .iv-article-title,
+.iv .udf-q-t,
+.iv .px-pad-t,
+.iv .px-prompt-t,
+.iv .ivt-title,
+.iv .iv-ln-q,
+.iv .iv-brand-t{font-family:var(--iv-serif);font-style:normal;font-weight:400}
+.iv .iv-prose,
+.iv .iv-lib-lede,
+.iv .iv-article-lede,
+.iv .udf-insight,
+.iv .iv-pr-fb,
+.iv .iv-prose-note{font-family:var(--iv-sans)}
+.iv .iv-prose{line-height:1.6}
+.iv .iv-prose h2, .iv .iv-article-title{font-family:var(--iv-serif);font-weight:400;letter-spacing:-.01em}
+.iv .iv-prose em, .iv .iv-article em{font-family:inherit;font-size:1em}
+.iv :is(h1, h2, .iv-title, .iv-h, .iv-jam-sym, .udf-q-t){font-weight:400;letter-spacing:-.008em}
+.iv .iv-brand-t{font-size:var(--iv-t-l);letter-spacing:-.01em}
 /* the i's tittle is the root, turned to its diamond */
-.iv .fw-wm-t:not(#cp):not(#cq){background:var(--c-root);transform:rotate(45deg) scale(.84)}
+.iv .fw-wm-t{background:var(--c-root);transform:rotate(45deg) scale(.84)}
 
 /* ---------------------------------------------------------------- paper keys: laid cutouts of white stock */
-.iv .iv-btn:not(.is-quiet):not(.is-link):not(#cp):not(#cq),
-.iv .udf-btn:not(.is-quiet):not(.is-link):not(#cp):not(#cq),
-.iv .iv-ctxchip:not(#cp):not(#cq),
-.iv .udf-keybtn:not(#cp):not(#cq),
-.iv .iv-lx-chip:not(#cp):not(#cq),
-.iv .iv-chip:not(#cp):not(#cq),
-.iv .udf-chip:not(#cp):not(#cq),
-.iv .iv-choice:not(#cp):not(#cq),
-.iv .iv-tonic:not(#cp):not(#cq),
-.iv .udf-tonic:not(#cp):not(#cq),
-.iv .udf-scale:not(#cp):not(#cq),
-.iv .iv-pr-note:not(#cp):not(#cq),
-.iv .iv-chordchip:not(#cp):not(#cq),
-.iv .iv-ig-chip:not(#cp):not(#cq),
-.iv .ivj-loopbtn:not(#cp):not(#cq),
-.iv .ivj-progbtn:not(#cp):not(#cq),
-.iv .ivj-shapesbtn:not(#cp):not(#cq),
-.iv .ivj-titlebtn:not(#cp):not(#cq),
-.iv .ivj-doorbtn:not(#cp):not(#cq),
-.iv .ivj-groove:not(#cp):not(#cq),
-.iv .ivst-btn:not(#cp):not(#cq),
-.iv .ivst-chip:not(#cp):not(#cq),
-.iv .ivst-secchip:not(#cp):not(#cq),
-.iv .ivst-kitkey:not(#cp):not(#cq),
-.iv .ivst-kit:not(#cp):not(#cq),
-.iv .iv-jam-bar button:not(#cp):not(#cq),
-.iv .ivj-bar button:not(#cp):not(#cq),
-.iv .iv-pr-choices .iv-btn:not(#cp):not(#cq),
-.iv .iv-select select:not(#cp):not(#cq),
-.iv .udf-speed select:not(#cp):not(#cq),
-.iv .ivj-field select:not(#cp):not(#cq),
-.iv .ivst-tog:not(#cp):not(#cq),
-.iv .ivst-pill:not(#cp):not(#cq),
-.iv .ivst-round:not(#cp):not(#cq){
+.iv .iv-btn:where(:not(.is-quiet):not(.is-link)),
+.iv .udf-btn:where(:not(.is-quiet):not(.is-link)),
+.iv .iv-ctxchip,
+.iv .udf-keybtn,
+.iv .iv-lx-chip,
+.iv .iv-chip,
+.iv .udf-chip,
+.iv .iv-choice,
+.iv .iv-tonic,
+.iv .udf-tonic,
+.iv .udf-scale,
+.iv .iv-pr-note,
+.iv .iv-chordchip,
+.iv .iv-ig-chip,
+.iv .ivj-loopbtn,
+.iv .ivj-progbtn,
+.iv .ivj-shapesbtn,
+.iv .ivj-titlebtn,
+.iv .ivj-doorbtn,
+.iv .ivj-groove,
+.iv .ivst-btn,
+.iv .ivst-chip,
+.iv .ivst-secchip,
+.iv .ivst-kitkey,
+.iv .ivst-kit,
+.iv .iv-jam-bar button,
+.iv .ivj-bar button,
+.iv .iv-pr-choices .iv-btn,
+.iv .iv-select select,
+.iv .udf-speed select,
+.iv .ivj-field select,
+.iv .ivst-tog,
+.iv .ivst-pill,
+.iv .ivst-round{
   border-color:transparent;background-color:var(--c-surface);background-image:var(--cp-tooth);background-blend-mode:soft-light;
   background-size:240px 240px;box-shadow:var(--cp-e, var(--cp-edge)), var(--cp-laid);
   transition:box-shadow var(--cp-dur-out) var(--fw-settle, ease-out), transform var(--cp-dur-out) var(--fw-settle, ease-out), background-color .14s, color .14s}
-@media (hover:hover) and (pointer:fine){
-.iv .iv-btn:not(.is-quiet):not(.is-link):not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .udf-btn:not(.is-quiet):not(.is-link):not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .iv-ctxchip:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .udf-keybtn:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .iv-lx-chip:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .iv-chip:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .udf-chip:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .iv-choice:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .iv-tonic:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .udf-tonic:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .udf-scale:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .iv-pr-note:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .iv-chordchip:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .iv-ig-chip:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .ivj-loopbtn:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .ivj-progbtn:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .ivj-shapesbtn:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .ivj-titlebtn:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .ivj-doorbtn:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .ivj-groove:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .ivst-btn:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .ivst-chip:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .ivst-secchip:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .ivst-kitkey:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .ivst-kit:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .iv-jam-bar button:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .ivj-bar button:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .iv-pr-choices .iv-btn:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .iv-select select:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .udf-speed select:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .ivj-field select:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .ivst-tog:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .ivst-pill:not(#cp):not(#cq):hover:not(:disabled):not(:active),
-.iv .ivst-round:not(#cp):not(#cq):hover:not(:disabled):not(:active){box-shadow:var(--cp-e, var(--cp-edge)), var(--cp-lift);transform:translate(-.3px,-.4px)}
+@media (hover: hover) and (pointer: fine) {
+.iv .iv-btn:where(:not(.is-quiet):not(.is-link)):hover:not(:disabled):not(:active),
+.iv .udf-btn:where(:not(.is-quiet):not(.is-link)):hover:not(:disabled):not(:active),
+.iv .iv-ctxchip:hover:not(:disabled):not(:active),
+.iv .udf-keybtn:hover:not(:disabled):not(:active),
+.iv .iv-lx-chip:hover:not(:disabled):not(:active),
+.iv .iv-chip:hover:not(:disabled):not(:active),
+.iv .udf-chip:hover:not(:disabled):not(:active),
+.iv .iv-choice:hover:not(:disabled):not(:active),
+.iv .iv-tonic:hover:not(:disabled):not(:active),
+.iv .udf-tonic:hover:not(:disabled):not(:active),
+.iv .udf-scale:hover:not(:disabled):not(:active),
+.iv .iv-pr-note:hover:not(:disabled):not(:active),
+.iv .iv-chordchip:hover:not(:disabled):not(:active),
+.iv .iv-ig-chip:hover:not(:disabled):not(:active),
+.iv .ivj-loopbtn:hover:not(:disabled):not(:active),
+.iv .ivj-progbtn:hover:not(:disabled):not(:active),
+.iv .ivj-shapesbtn:hover:not(:disabled):not(:active),
+.iv .ivj-titlebtn:hover:not(:disabled):not(:active),
+.iv .ivj-doorbtn:hover:not(:disabled):not(:active),
+.iv .ivj-groove:hover:not(:disabled):not(:active),
+.iv .ivst-btn:hover:not(:disabled):not(:active),
+.iv .ivst-chip:hover:not(:disabled):not(:active),
+.iv .ivst-secchip:hover:not(:disabled):not(:active),
+.iv .ivst-kitkey:hover:not(:disabled):not(:active),
+.iv .ivst-kit:hover:not(:disabled):not(:active),
+.iv .iv-jam-bar button:hover:not(:disabled):not(:active),
+.iv .ivj-bar button:hover:not(:disabled):not(:active),
+.iv .iv-pr-choices .iv-btn:hover:not(:disabled):not(:active),
+.iv .iv-select select:hover:not(:disabled):not(:active),
+.iv .udf-speed select:hover:not(:disabled):not(:active),
+.iv .ivj-field select:hover:not(:disabled):not(:active),
+.iv .ivst-tog:hover:not(:disabled):not(:active),
+.iv .ivst-pill:hover:not(:disabled):not(:active),
+.iv .ivst-round:hover:not(:disabled):not(:active){box-shadow:var(--cp-e, var(--cp-edge)), var(--cp-lift);transform:translate(-.3px,-.4px)}
 }
-.iv .iv-btn:not(.is-quiet):not(.is-link):not(#cp):not(#cq):active:not(:disabled),
-.iv .udf-btn:not(.is-quiet):not(.is-link):not(#cp):not(#cq):active:not(:disabled),
-.iv .iv-ctxchip:not(#cp):not(#cq):active:not(:disabled),
-.iv .udf-keybtn:not(#cp):not(#cq):active:not(:disabled),
-.iv .iv-lx-chip:not(#cp):not(#cq):active:not(:disabled),
-.iv .iv-chip:not(#cp):not(#cq):active:not(:disabled),
-.iv .udf-chip:not(#cp):not(#cq):active:not(:disabled),
-.iv .iv-choice:not(#cp):not(#cq):active:not(:disabled),
-.iv .iv-tonic:not(#cp):not(#cq):active:not(:disabled),
-.iv .udf-tonic:not(#cp):not(#cq):active:not(:disabled),
-.iv .udf-scale:not(#cp):not(#cq):active:not(:disabled),
-.iv .iv-pr-note:not(#cp):not(#cq):active:not(:disabled),
-.iv .iv-chordchip:not(#cp):not(#cq):active:not(:disabled),
-.iv .iv-ig-chip:not(#cp):not(#cq):active:not(:disabled),
-.iv .ivj-loopbtn:not(#cp):not(#cq):active:not(:disabled),
-.iv .ivj-progbtn:not(#cp):not(#cq):active:not(:disabled),
-.iv .ivj-shapesbtn:not(#cp):not(#cq):active:not(:disabled),
-.iv .ivj-titlebtn:not(#cp):not(#cq):active:not(:disabled),
-.iv .ivj-doorbtn:not(#cp):not(#cq):active:not(:disabled),
-.iv .ivj-groove:not(#cp):not(#cq):active:not(:disabled),
-.iv .ivst-btn:not(#cp):not(#cq):active:not(:disabled),
-.iv .ivst-chip:not(#cp):not(#cq):active:not(:disabled),
-.iv .ivst-secchip:not(#cp):not(#cq):active:not(:disabled),
-.iv .ivst-kitkey:not(#cp):not(#cq):active:not(:disabled),
-.iv .ivst-kit:not(#cp):not(#cq):active:not(:disabled),
-.iv .iv-jam-bar button:not(#cp):not(#cq):active:not(:disabled),
-.iv .ivj-bar button:not(#cp):not(#cq):active:not(:disabled),
-.iv .iv-pr-choices .iv-btn:not(#cp):not(#cq):active:not(:disabled),
-.iv .iv-select select:not(#cp):not(#cq):active:not(:disabled),
-.iv .udf-speed select:not(#cp):not(#cq):active:not(:disabled),
-.iv .ivj-field select:not(#cp):not(#cq):active:not(:disabled),
-.iv .ivst-tog:not(#cp):not(#cq):active:not(:disabled),
-.iv .ivst-pill:not(#cp):not(#cq):active:not(:disabled),
-.iv .ivst-round:not(#cp):not(#cq):active:not(:disabled){box-shadow:var(--cp-e, var(--cp-edge)), var(--cp-press);transform:translate(.35px,.45px);
+.iv .iv-btn:where(:not(.is-quiet):not(.is-link)):active:not(:disabled),
+.iv .udf-btn:where(:not(.is-quiet):not(.is-link)):active:not(:disabled),
+.iv .iv-ctxchip:active:not(:disabled),
+.iv .udf-keybtn:active:not(:disabled),
+.iv .iv-lx-chip:active:not(:disabled),
+.iv .iv-chip:active:not(:disabled),
+.iv .udf-chip:active:not(:disabled),
+.iv .iv-choice:active:not(:disabled),
+.iv .iv-tonic:active:not(:disabled),
+.iv .udf-tonic:active:not(:disabled),
+.iv .udf-scale:active:not(:disabled),
+.iv .iv-pr-note:active:not(:disabled),
+.iv .iv-chordchip:active:not(:disabled),
+.iv .iv-ig-chip:active:not(:disabled),
+.iv .ivj-loopbtn:active:not(:disabled),
+.iv .ivj-progbtn:active:not(:disabled),
+.iv .ivj-shapesbtn:active:not(:disabled),
+.iv .ivj-titlebtn:active:not(:disabled),
+.iv .ivj-doorbtn:active:not(:disabled),
+.iv .ivj-groove:active:not(:disabled),
+.iv .ivst-btn:active:not(:disabled),
+.iv .ivst-chip:active:not(:disabled),
+.iv .ivst-secchip:active:not(:disabled),
+.iv .ivst-kitkey:active:not(:disabled),
+.iv .ivst-kit:active:not(:disabled),
+.iv .iv-jam-bar button:active:not(:disabled),
+.iv .ivj-bar button:active:not(:disabled),
+.iv .iv-pr-choices .iv-btn:active:not(:disabled),
+.iv .iv-select select:active:not(:disabled),
+.iv .udf-speed select:active:not(:disabled),
+.iv .ivj-field select:active:not(:disabled),
+.iv .ivst-tog:active:not(:disabled),
+.iv .ivst-pill:active:not(:disabled),
+.iv .ivst-round:active:not(:disabled){box-shadow:var(--cp-e, var(--cp-edge)), var(--cp-press);transform:translate(.35px,.45px);
   transition-duration:var(--cp-dur-in)}
-.iv .iv-btn:not(.is-quiet):not(.is-link):not(#cp):not(#cq):disabled,
-.iv .udf-btn:not(.is-quiet):not(.is-link):not(#cp):not(#cq):disabled,
-.iv .iv-ctxchip:not(#cp):not(#cq):disabled,
-.iv .udf-keybtn:not(#cp):not(#cq):disabled,
-.iv .iv-lx-chip:not(#cp):not(#cq):disabled,
-.iv .iv-chip:not(#cp):not(#cq):disabled,
-.iv .udf-chip:not(#cp):not(#cq):disabled,
-.iv .iv-choice:not(#cp):not(#cq):disabled,
-.iv .iv-tonic:not(#cp):not(#cq):disabled,
-.iv .udf-tonic:not(#cp):not(#cq):disabled,
-.iv .udf-scale:not(#cp):not(#cq):disabled,
-.iv .iv-pr-note:not(#cp):not(#cq):disabled,
-.iv .iv-chordchip:not(#cp):not(#cq):disabled,
-.iv .iv-ig-chip:not(#cp):not(#cq):disabled,
-.iv .ivj-loopbtn:not(#cp):not(#cq):disabled,
-.iv .ivj-progbtn:not(#cp):not(#cq):disabled,
-.iv .ivj-shapesbtn:not(#cp):not(#cq):disabled,
-.iv .ivj-titlebtn:not(#cp):not(#cq):disabled,
-.iv .ivj-doorbtn:not(#cp):not(#cq):disabled,
-.iv .ivj-groove:not(#cp):not(#cq):disabled,
-.iv .ivst-btn:not(#cp):not(#cq):disabled,
-.iv .ivst-chip:not(#cp):not(#cq):disabled,
-.iv .ivst-secchip:not(#cp):not(#cq):disabled,
-.iv .ivst-kitkey:not(#cp):not(#cq):disabled,
-.iv .ivst-kit:not(#cp):not(#cq):disabled,
-.iv .iv-jam-bar button:not(#cp):not(#cq):disabled,
-.iv .ivj-bar button:not(#cp):not(#cq):disabled,
-.iv .iv-pr-choices .iv-btn:not(#cp):not(#cq):disabled,
-.iv .iv-select select:not(#cp):not(#cq):disabled,
-.iv .udf-speed select:not(#cp):not(#cq):disabled,
-.iv .ivj-field select:not(#cp):not(#cq):disabled,
-.iv .ivst-tog:not(#cp):not(#cq):disabled,
-.iv .ivst-pill:not(#cp):not(#cq):disabled,
-.iv .ivst-round:not(#cp):not(#cq):disabled{box-shadow:var(--cp-press);opacity:.5}
+.iv .iv-btn:where(:not(.is-quiet):not(.is-link)):disabled,
+.iv .udf-btn:where(:not(.is-quiet):not(.is-link)):disabled,
+.iv .iv-ctxchip:disabled,
+.iv .udf-keybtn:disabled,
+.iv .iv-lx-chip:disabled,
+.iv .iv-chip:disabled,
+.iv .udf-chip:disabled,
+.iv .iv-choice:disabled,
+.iv .iv-tonic:disabled,
+.iv .udf-tonic:disabled,
+.iv .udf-scale:disabled,
+.iv .iv-pr-note:disabled,
+.iv .iv-chordchip:disabled,
+.iv .iv-ig-chip:disabled,
+.iv .ivj-loopbtn:disabled,
+.iv .ivj-progbtn:disabled,
+.iv .ivj-shapesbtn:disabled,
+.iv .ivj-titlebtn:disabled,
+.iv .ivj-doorbtn:disabled,
+.iv .ivj-groove:disabled,
+.iv .ivst-btn:disabled,
+.iv .ivst-chip:disabled,
+.iv .ivst-secchip:disabled,
+.iv .ivst-kitkey:disabled,
+.iv .ivst-kit:disabled,
+.iv .iv-jam-bar button:disabled,
+.iv .ivj-bar button:disabled,
+.iv .iv-pr-choices .iv-btn:disabled,
+.iv .iv-select select:disabled,
+.iv .udf-speed select:disabled,
+.iv .ivj-field select:disabled,
+.iv .ivst-tog:disabled,
+.iv .ivst-pill:disabled,
+.iv .ivst-round:disabled{box-shadow:var(--cp-press);opacity:.5}
 /* ink stock: what is chosen, and the one primary action */
-.iv .iv-btn.is-primary:not(#cp):not(#cq):not(#cr), .iv .iv-btn.is-ink:not(#cp):not(#cq):not(#cr),
-.iv .udf-btn.is-primary:not(#cp):not(#cq):not(#cr),
-.iv .udf-btn[aria-pressed=true]:not(#cp):not(#cq):not(#cr),
-.iv .iv-lx-chip.is-on:not(#cp):not(#cq):not(#cr),
-.iv .iv-lx-chip[aria-pressed=true]:not(#cp):not(#cq):not(#cr),
-.iv .iv-chip[aria-pressed=true]:not(#cp):not(#cq):not(#cr),
-.iv .iv-chip.is-on:not(#cp):not(#cq):not(#cr),
-.iv .udf-chip.is-on:not(#cp):not(#cq):not(#cr),
-.iv .udf-scale.is-on:not(#cp):not(#cq):not(#cr),
-.iv .udf-tonic.is-on:not(#cp):not(#cq):not(#cr),
-.iv .iv-tonic.is-on:not(#cp):not(#cq):not(#cr),
-.iv .iv-pr-note.is-on:not(#cp):not(#cq):not(#cr),
-.iv .iv-ig-chip.is-on:not(#cp):not(#cq):not(#cr),
-.iv .iv-seg.is-tabs button.is-on:not(#cp):not(#cq):not(#cr),
-.iv .iv-jam-form.is-on:not(#cp):not(#cq):not(#cr),
-.iv .ivj-groove.is-on:not(#cp):not(#cq):not(#cr),
-.iv .ivst-btn.is-primary:not(#cp):not(#cq):not(#cr),
-.iv .ivst-secchip.is-on:not(#cp):not(#cq):not(#cr),
-.iv .ivst-tog[aria-pressed=true]:not(#cp):not(#cq):not(#cr){--cp-e:var(--cp-edge-ink);background-color:var(--c-ink);color:var(--c-paper);border-color:transparent;box-shadow:var(--cp-edge-ink), var(--cp-laid)}
-.iv .iv-btn.is-primary:not(#cp):not(#cq):not(#cr):active:not(:disabled), .iv .iv-btn.is-ink:not(#cp):not(#cq):not(#cr):active:not(:disabled),
-.iv .udf-btn.is-primary:not(#cp):not(#cq):not(#cr):active:not(:disabled),
-.iv .udf-btn[aria-pressed=true]:not(#cp):not(#cq):not(#cr):active:not(:disabled),
-.iv .iv-lx-chip.is-on:not(#cp):not(#cq):not(#cr):active:not(:disabled),
-.iv .iv-lx-chip[aria-pressed=true]:not(#cp):not(#cq):not(#cr):active:not(:disabled),
-.iv .iv-chip[aria-pressed=true]:not(#cp):not(#cq):not(#cr):active:not(:disabled),
-.iv .iv-chip.is-on:not(#cp):not(#cq):not(#cr):active:not(:disabled),
-.iv .udf-chip.is-on:not(#cp):not(#cq):not(#cr):active:not(:disabled),
-.iv .udf-scale.is-on:not(#cp):not(#cq):not(#cr):active:not(:disabled),
-.iv .udf-tonic.is-on:not(#cp):not(#cq):not(#cr):active:not(:disabled),
-.iv .iv-tonic.is-on:not(#cp):not(#cq):not(#cr):active:not(:disabled),
-.iv .iv-pr-note.is-on:not(#cp):not(#cq):not(#cr):active:not(:disabled),
-.iv .iv-ig-chip.is-on:not(#cp):not(#cq):not(#cr):active:not(:disabled),
-.iv .iv-seg.is-tabs button.is-on:not(#cp):not(#cq):not(#cr):active:not(:disabled),
-.iv .iv-jam-form.is-on:not(#cp):not(#cq):not(#cr):active:not(:disabled),
-.iv .ivj-groove.is-on:not(#cp):not(#cq):not(#cr):active:not(:disabled),
-.iv .ivst-btn.is-primary:not(#cp):not(#cq):not(#cr):active:not(:disabled),
-.iv .ivst-secchip.is-on:not(#cp):not(#cq):not(#cr):active:not(:disabled),
-.iv .ivst-tog[aria-pressed=true]:not(#cp):not(#cq):not(#cr):active:not(:disabled){box-shadow:var(--cp-edge-ink), var(--cp-press)}
+.iv .iv-btn.is-primary, .iv .iv-btn.is-ink,
+.iv .udf-btn.is-primary,
+.iv .udf-btn[aria-pressed=true],
+.iv .iv-lx-chip.is-on,
+.iv .iv-lx-chip[aria-pressed=true],
+.iv .iv-chip[aria-pressed=true],
+.iv .iv-chip.is-on,
+.iv .udf-chip.is-on,
+.iv .udf-scale.is-on,
+.iv .udf-tonic.is-on,
+.iv .iv-tonic.is-on,
+.iv .iv-pr-note.is-on,
+.iv .iv-ig-chip.is-on,
+.iv .iv-seg.is-tabs button.is-on,
+.iv .iv-jam-form.is-on,
+.iv .ivj-groove.is-on,
+.iv .ivst-btn.is-primary,
+.iv .ivst-secchip.is-on,
+.iv .ivst-tog[aria-pressed=true]{--cp-e:var(--cp-edge-ink);background-color:var(--c-ink);color:var(--c-paper);border-color:transparent;box-shadow:var(--cp-edge-ink), var(--cp-laid)}
+.iv .iv-btn.is-primary:active:not(:disabled), .iv .iv-btn.is-ink:active:not(:disabled),
+.iv .udf-btn.is-primary:active:not(:disabled),
+.iv .udf-btn[aria-pressed=true]:active:not(:disabled),
+.iv .iv-lx-chip.is-on:active:not(:disabled),
+.iv .iv-lx-chip[aria-pressed=true]:active:not(:disabled),
+.iv .iv-chip[aria-pressed=true]:active:not(:disabled),
+.iv .iv-chip.is-on:active:not(:disabled),
+.iv .udf-chip.is-on:active:not(:disabled),
+.iv .udf-scale.is-on:active:not(:disabled),
+.iv .udf-tonic.is-on:active:not(:disabled),
+.iv .iv-tonic.is-on:active:not(:disabled),
+.iv .iv-pr-note.is-on:active:not(:disabled),
+.iv .iv-ig-chip.is-on:active:not(:disabled),
+.iv .iv-seg.is-tabs button.is-on:active:not(:disabled),
+.iv .iv-jam-form.is-on:active:not(:disabled),
+.iv .ivj-groove.is-on:active:not(:disabled),
+.iv .ivst-btn.is-primary:active:not(:disabled),
+.iv .ivst-secchip.is-on:active:not(:disabled),
+.iv .ivst-tog[aria-pressed=true]:active:not(:disabled){box-shadow:var(--cp-edge-ink), var(--cp-press)}
 /* a toggle that is on stays pressed into the sheet */
-.iv .iv-btn[aria-pressed=true]:not(#cp):not(#cq):not(#cr),
-.iv .ivst-btn[aria-pressed=true]:not(#cp):not(#cq):not(#cr),
-.iv .ivj-loopbtn.is-on:not(#cp):not(#cq):not(#cr),
-.iv .ivj-loopbtn[aria-pressed=true]:not(#cp):not(#cq):not(#cr){box-shadow:var(--cp-edge), var(--cp-press);transform:translate(.35px,.45px);background-color:var(--c-sunken)}
+.iv .iv-btn[aria-pressed=true],
+.iv .ivst-btn[aria-pressed=true],
+.iv .ivj-loopbtn.is-on,
+.iv .ivj-loopbtn[aria-pressed=true]{box-shadow:var(--cp-edge), var(--cp-press);transform:translate(.35px,.45px);background-color:var(--c-sunken)}
 /* practice-chords v1: its words stay ink (the paper-coloured words of an older rule vanished on the sunken key) */
-.iv .iv-btn[aria-pressed=true]:not(#cp):not(#cq):not(#cr){color:var(--c-ink,var(--iv-ink))}
+.iv .iv-btn[aria-pressed=true]{color:var(--c-ink,var(--iv-ink))}
 
 /* ---------------------------------------------------------------- cards: laid sheets that carry print */
-.iv .iv-lx-box:not(#cp):not(#cq),
-.iv .iv-lx-go:not(#cp):not(#cq),
-.iv .udf-readout:not(#cp):not(#cq),
-.iv .udf-step-card:not(#cp):not(#cq),
-.iv .udf-boxcard:not(#cp):not(#cq),
-.iv .iv-continue:not(#cp):not(#cq),
-.iv .iv-pathnav a:not(#cp):not(#cq),
-.iv .iv-pr-recent a:not(#cp):not(#cq),
-.iv .iv-jam-mismatch:not(#cp):not(#cq),
-.iv .iv-tool-neck:not(#cp):not(#cq),
-.iv .ivst-panel:not(#cp):not(#cq){border-color:transparent;background-color:var(--c-surface);background-image:var(--cp-tooth);
+.iv .iv-lx-box,
+.iv .iv-lx-go,
+.iv .udf-readout,
+.iv .udf-step-card,
+.iv .udf-boxcard,
+.iv .iv-continue,
+.iv .iv-pathnav a,
+.iv .iv-pr-recent a,
+.iv .iv-jam-mismatch,
+.iv .iv-tool-neck,
+.iv .ivst-panel{border-color:transparent;background-color:var(--c-surface);background-image:var(--cp-tooth);
   background-blend-mode:soft-light;background-size:240px 240px;box-shadow:var(--cp-edge), var(--cp-laid)}
-.iv .iv-lx-box .iv-lx-go:not(#cp):not(#cq){background-color:var(--c-raised)}
-@media (hover:hover) and (pointer:fine){
-.iv .iv-lx-go:not(#cp):not(#cq):hover,
-.iv .iv-continue:not(#cp):not(#cq):hover,
-.iv .iv-pathnav a:not(#cp):not(#cq):hover,
-.iv .iv-pr-recent a:not(#cp):not(#cq):hover{box-shadow:var(--cp-edge), var(--cp-lift);
+.iv .iv-lx-box .iv-lx-go{background-color:var(--c-raised)}
+@media (hover: hover) and (pointer: fine) {
+.iv .iv-lx-go:hover,
+.iv .iv-continue:hover,
+.iv .iv-pathnav a:hover,
+.iv .iv-pr-recent a:hover{box-shadow:var(--cp-edge), var(--cp-lift);
   transform:translate(-.3px,-.4px);transition:box-shadow var(--cp-dur-out) var(--fw-settle, ease-out), transform var(--cp-dur-out) var(--fw-settle, ease-out)}
 }
 
 /* ---------------------------------------------------------------- wells: cut into the sheet */
-.iv .iv-seg:not(.is-tabs):not(#cp):not(#cq), .iv .udf-seg:not(#cp):not(#cq), .iv .ivst-seg:not(#cp):not(#cq) {border-color:transparent;background-color:var(--c-sunken);background-image:none;box-shadow:var(--cp-well)}
-.iv .iv-seg:not(.is-tabs) button:not(#cp):not(#cq):not(#cr).is-on,
-.iv .udf-seg button:not(#cp):not(#cq):not(#cr).is-on,
-.iv .ivst-seg button:not(#cp):not(#cq):not(#cr).is-on,
-.iv .iv-seg:not(.is-tabs) button:not(#cp):not(#cq):not(#cr)[aria-checked=true],
-.iv .udf-seg button:not(#cp):not(#cq):not(#cr)[aria-checked=true],
-.iv .ivst-seg button:not(#cp):not(#cq):not(#cr)[aria-checked=true]{
+.iv .iv-seg:not(.is-tabs), .iv .udf-seg, .iv .ivst-seg {border-color:transparent;background-color:var(--c-sunken);background-image:none;box-shadow:var(--cp-well)}
+.iv .iv-seg:not(.is-tabs) button.is-on,
+.iv .udf-seg button.is-on,
+.iv .ivst-seg button.is-on,
+.iv .iv-seg:not(.is-tabs) button[aria-checked=true],
+.iv .udf-seg button[aria-checked=true],
+.iv .ivst-seg button[aria-checked=true]{
   background-color:var(--c-surface);background-image:var(--cp-tooth);background-blend-mode:soft-light;background-size:240px 240px;
   box-shadow:var(--cp-edge), var(--cp-laid);color:var(--c-ink)}
-.iv input[type=search]:not(#cp):not(#cq),
-.iv input[type=text]:not(#cp):not(#cq),
-.iv input:not([type]):not(#cp):not(#cq),
-.iv .iv-find-field:not(#cp):not(#cq),
-.iv textarea:not(#cp):not(#cq){border-color:transparent;background-color:var(--c-sunken);box-shadow:var(--cp-well)}
-.iv .iv-find-field input:not(#cp):not(#cq){box-shadow:none;background:transparent}
+.iv input[type=search],
+.iv input[type=text],
+.iv input:not([type]),
+.iv .iv-find-field,
+.iv textarea{border-color:transparent;background-color:var(--c-sunken);box-shadow:var(--cp-well)}
+.iv .iv-find-field input{box-shadow:none;background:transparent}
 
 /* ---------------------------------------------------------------- sheets, panels, menus: floating */
-.iv .iv-sheet-in:not(#cp):not(#cq),
-.iv .iv-panel-in:not(#cp):not(#cq),
-.iv .iv-find-in:not(#cp):not(#cq),
-.iv .udf-sheet:not(#cp):not(#cq),
-.iv .ivj-sheet:not(#cp):not(#cq),
-.iv .ivst-sheet-in:not(#cp):not(#cq),
-.iv .ivj-menu:not(#cp):not(#cq),
-.iv .ivj-pop:not(#cp):not(#cq),
-.iv .ivst-menu:not(#cp):not(#cq){border-color:transparent;background-color:var(--c-surface);background-image:var(--cp-tooth);
+.iv .iv-sheet-in,
+.iv .iv-panel-in,
+.iv .iv-find-in,
+.iv .udf-sheet,
+.iv .ivj-sheet,
+.iv .ivst-sheet-in,
+.iv .ivj-menu,
+.iv .ivj-pop,
+.iv .ivst-menu{border-color:transparent;background-color:var(--c-surface);background-image:var(--cp-tooth);
   background-blend-mode:soft-light;background-size:240px 240px;box-shadow:var(--cp-edge), var(--cp-float)}
-.iv .iv-receipt-in:not(#cp):not(#cq){box-shadow:var(--cp-edge-ink), var(--cp-float)}
+.iv .iv-receipt-in{box-shadow:var(--cp-edge-ink), var(--cp-float)}
 
 /* ---------------------------------------------------------------- the tray and the places */
-.iv .iv-rail:not(#cp):not(#cq){border-color:transparent;background-color:var(--c-surface);background-image:var(--cp-tooth);
+.iv .iv-rail{border-color:transparent;background-color:var(--c-surface);background-image:var(--cp-tooth);
   background-blend-mode:soft-light;background-size:240px 240px;
   box-shadow:inset 0 .75px 0 rgb(255 255 255 / .8), 0 -.5px 0 rgb(var(--cp-sh) / .08)}
-.iv[data-theme=dark] .iv-rail:not(#cp):not(#cq){box-shadow:inset 0 .75px 0 rgb(255 236 210 / .08), 0 -.5px 0 rgb(0 0 0 / .5)}
-.iv .iv-dock:not(#cp):not(#cq){border-color:transparent;background-color:var(--c-surface);background-image:var(--cp-tooth);
+.iv[data-theme=dark] .iv-rail{box-shadow:inset 0 .75px 0 rgb(255 236 210 / .08), 0 -.5px 0 rgb(0 0 0 / .5)}
+.iv .iv-dock{border-color:transparent;background-color:var(--c-surface);background-image:var(--cp-tooth);
   background-blend-mode:soft-light;background-size:240px 240px;box-shadow:inset 0 .75px 0 rgb(255 255 255 / .7), 0 -.5px 0 rgb(var(--cp-sh) / .08)}
-.iv[data-theme=dark] .iv-dock:not(#cp):not(#cq){box-shadow:inset 0 .75px 0 rgb(255 236 210 / .07), 0 -.5px 0 rgb(0 0 0 / .5)}
-.iv .iv-navitem:not(#cp):not(#cq){margin:5px 3px 6px;min-height:56px;border-radius:15px;color:var(--c-ink-2);font-weight:550;gap:3px;
-  transition:background-color .16s, color .16s, box-shadow var(--cp-dur-out) var(--fw-settle, ease-out), transform var(--cp-dur-out) var(--fw-settle, ease-out)}
-.iv .iv-navitem .iv-navitem-pill:not(#cp):not(#cq):not(#cr){width:auto;height:auto;background:transparent!important;color:inherit!important;box-shadow:none;border-radius:0;outline:0}
-.iv .iv-navitem .iv-ico:not(#cp):not(#cq){width:24px;height:24px}
-.iv .iv-navitem.is-on:not(#cp):not(#cq):not(#cr), .iv .iv-navitem[aria-current=page]:not(#cp):not(#cq):not(#cr){background-color:var(--c-ink);color:var(--c-paper);font-weight:650;
-  box-shadow:var(--cp-edge-ink), var(--cp-lift);transform:translate(-.4px,-.55px)}
-@media (hover:hover) and (pointer:fine){
-  .iv .iv-navitem:not(.is-on):not([aria-current=page]):hover:not(#cp):not(#cq){background-color:var(--c-surface);color:var(--c-ink);box-shadow:var(--cp-edge), var(--cp-laid)}
+.iv[data-theme=dark] .iv-dock{box-shadow:inset 0 .75px 0 rgb(255 236 210 / .07), 0 -.5px 0 rgb(0 0 0 / .5)}
+.iv .iv-navitem{position:relative;margin:0 2px;min-height:58px;border-radius:0 0 11px 11px;color:var(--c-ink-2);font-weight:500;gap:3px;
+  transition:background-color .14s, color .14s, box-shadow var(--cp-dur-out) var(--fw-settle, ease-out), transform var(--cp-dur-out) var(--fw-settle, ease-out)}
+.iv .iv-navitem .iv-navitem-pill{width:auto;height:auto;background:transparent;color:inherit;box-shadow:none;border-radius:0;outline:0}
+.iv .iv-navitem .iv-ico{width:24px;height:24px}
+/* Archival Chromatic Wayfinding: cut-paper active tab continuous with the page, mineral book-cloth spine + single --ico-accent glyph mark */
+.iv .iv-navitem[data-k="nav-fretboard"]{--tab-cloth:var(--cloth-fretboard,var(--c-char))}
+.iv .iv-navitem[data-k="nav-library"]{--tab-cloth:var(--cloth-library,var(--c-sap))}
+.iv .iv-navitem[data-k="nav-stand"]{--tab-cloth:var(--cloth-stand,var(--c-root))}
+.iv .iv-navitem[data-k="nav-practice"]{--tab-cloth:var(--cloth-practice,var(--c-tone-edge))}
+.iv .iv-navitem[data-k="nav-jam"]{--tab-cloth:var(--cloth-jam,var(--c-root))}
+.iv .iv-navitem.is-on, .iv .iv-navitem[aria-current=page]{background-color:var(--c-raised);color:var(--c-ink);font-weight:600;
+  margin-top:-1px;padding-top:1px;border-radius:0 0 11px 11px;box-shadow:inset 0 2.5px 0 0 var(--tab-cloth,var(--c-ink)), 0 0 0 1px rgb(var(--cp-sh) / .11), 1px 3px 8px -4px rgb(var(--cp-sh) / .28);transform:none;--ico-accent:var(--tab-cloth,var(--c-ink))}
+.iv .iv-navitem.is-on .iv-stand-desk, .iv .iv-navitem[aria-current=page] .iv-stand-desk{fill:var(--tab-cloth,currentColor);stroke:var(--tab-cloth,currentColor)}
+.iv .iv-navitem.is-on .iv-stand-lines, .iv .iv-navitem[aria-current=page] .iv-stand-lines{stroke:var(--c-raised)}
+svg.iv-ico-practice circle.iv-rep-dot, svg.iv-ico-metro rect.iv-metro-tip{fill:var(--ico-accent,currentColor)}
+.iv .iv-navitem:not(.is-on):not([aria-current=page]) svg.iv-ico-practice circle.iv-rep-dot{fill:transparent;stroke:currentColor;stroke-width:1.5;r:1.75px}
+.iv .iv-navitem:not(.is-on):not([aria-current=page]){--ico-accent:currentColor}
+@media (hover: hover) and (pointer: fine) {
+  .iv .iv-navitem:not(.is-on):not([aria-current=page]):hover{background-color:var(--c-surface);color:var(--c-ink);box-shadow:var(--cp-edge), var(--cp-laid)}
 }
-.iv .iv-navitem:active:not(#cp):not(#cq):not(#cr){box-shadow:var(--cp-edge-ink), var(--cp-press);transform:translate(.35px,.45px);transition-duration:var(--cp-dur-in)}
-.iv .iv-navitem:not(.is-on):not([aria-current=page]):active:not(#cp):not(#cq):not(#cr){background-color:var(--c-sunken);box-shadow:var(--cp-well)}
-.iv .iv-navitem:focus-visible:not(#cp):not(#cq){outline:2px solid var(--c-ink);outline-offset:2px}
-.iv .iv-navitem-live:not(#cp):not(#cq){top:5px;right:calc(50% - 22px);background:var(--c-root);box-shadow:none}
-@media (min-width:768px){
-  .iv .iv-rail:not(#cp):not(#cq){box-shadow:inset -.6px 0 0 rgb(var(--cp-sh) / .08), 1px 0 0 rgb(var(--cp-sh) / .06), 3px 0 6px -2px rgb(var(--cp-sh) / .12)}
-  .iv .iv-navitem:not(#cp):not(#cq){margin:3px 8px;min-height:60px}
-  .iv .iv-brand-mark svg:not(#cp):not(#cq){width:44px;height:33px;color:var(--c-ink)}
+.iv .iv-navitem:active{box-shadow:var(--cp-edge), var(--cp-press);transform:translate(.3px,.4px);transition-duration:var(--cp-dur-in)}
+.iv .iv-navitem:not(.is-on):not([aria-current=page]):active{background-color:var(--c-sunken);box-shadow:var(--cp-well)}
+.iv .iv-navitem:focus-visible{outline:2px solid var(--c-ink);outline-offset:2px}
+.iv .iv-navitem-live{top:5px;right:calc(50% - 22px);background:var(--c-root);box-shadow:none}
+@media (min-width: 900px) {
+  .iv .iv-rail{box-shadow:inset -.6px 0 0 rgb(var(--cp-sh) / .08), 1px 0 0 rgb(var(--cp-sh) / .06), 3px 0 6px -2px rgb(var(--cp-sh) / .12)}
+  .iv .iv-navitem{margin:3px 6px;min-height:60px;border-radius:11px}
+  .iv .iv-navitem.is-on, .iv .iv-navitem[aria-current=page]{margin:3px 0 3px 6px;border-radius:11px 0 0 11px;padding-right:6px;box-shadow:inset 2.5px 0 0 0 var(--tab-cloth,var(--c-ink)), inset 0 1px 0 rgb(var(--cp-sh) / .1), inset 0 -1px 0 rgb(var(--cp-sh) / .1)}
+  .iv .iv-brand-mark svg{width:44px;height:33px;color:var(--c-ink)}
 }
-@media (max-height:479px) and (orientation:landscape), (orientation:landscape) and (max-height:520px){
-  .iv .iv-rail:not(#cp):not(#cq){box-shadow:inset -.6px 0 0 rgb(var(--cp-sh) / .08), 1px 0 0 rgb(var(--cp-sh) / .06), 3px 0 6px -2px rgb(var(--cp-sh) / .12)}
-  .iv .iv-navitem:not(#cp):not(#cq){margin:3px 4px;min-height:46px;width:48px;border-radius:13px}
+@media (orientation: landscape) and (max-height: 520px) {
+  .iv .iv-rail{box-shadow:inset -.6px 0 0 rgb(var(--cp-sh) / .08), 1px 0 0 rgb(var(--cp-sh) / .06), 3px 0 6px -2px rgb(var(--cp-sh) / .12)}
+  .iv .iv-navitem{margin:3px 4px;min-height:46px;width:48px;border-radius:13px}
 }
 
 /* ---------------------------------------------------------------- the neck, seen through a window cut in the page
    The neck is a strip of white stock lying just under the page; the page has a clean window cut in it. The window's
    upper-left edges throw a short soft shadow onto the strip, its lower-right cut faces catch the light, and the neck
    slides beneath the window when it moves. The frame never scrolls: it belongs to the page. */
-.iv .udf-board:not(#cp):not(#cq){--cp-win-r:12px}
-.iv .udf-board > .udf-scroller:not(#cp):not(#cq){border-radius:var(--cp-win-r)}
-.iv .udf-board:not(#cp):not(#cq)::after{content:"";position:absolute;top:0;bottom:0;left:var(--udf-gutter, 0px);right:0;z-index:3;
+.iv .udf-board{--cp-win-r:12px}
+.iv .udf-board > .udf-scroller{border-radius:var(--cp-win-r)}
+.iv .udf-board::after{content:"";position:absolute;top:0;bottom:0;left:var(--udf-gutter, 0px);right:0;z-index: calc(var(--z-base) + 2);
   border-radius:var(--cp-win-r);box-shadow:var(--cp-cutout);pointer-events:none}
-.iv .udf-board[data-orient=h][data-lh="1"]:not(#cp):not(#cq)::after{left:0;right:var(--udf-gutter, 0px)}
-.iv .udf-board[data-orient=v]:not(#cp):not(#cq)::after{left:0;right:0;top:var(--udf-gutter, 0px)}
-.iv .udf-board .udf-fade:not(#cp):not(#cq){display:none}
+.iv .udf-board[data-orient=h][data-lh="1"]::after{left:0;right:var(--udf-gutter, 0px)}
+.iv .udf-board[data-orient=v]::after{left:0;right:0;top:var(--udf-gutter, 0px)}
+.iv .udf-board .udf-fade{display:none}
 
 /* ---------------------------------------------------------------- Jam: the chord rail (its markers follow the one marker table) */
-.iv .iv-jam-bar.is-now button:not(#cp):not(#cq):not(#cr), .iv .ivj-bar.is-now button:not(#cp):not(#cq):not(#cr){box-shadow:var(--cp-edge), var(--cp-lift), inset 0 3px 0 var(--c-ink);
+.iv .iv-jam-bar.is-now button, .iv .ivj-bar.is-now button{box-shadow:var(--cp-edge), var(--cp-lift), inset 0 3px 0 var(--c-ink);
   transform:translate(-.5px,-.65px)}
-.iv .iv-jam-bar.is-sel button:not(#cp):not(#cq):not(#cr), .iv .ivj-bar.is-sel button:not(#cp):not(#cq):not(#cr){box-shadow:var(--cp-edge), var(--cp-laid), inset 0 0 0 2px var(--c-ink)}
-.iv[data-theme=dark] .udf-n.k-tonic .udf-n-label:not(#cp):not(#cq){fill:var(--c-paper)}
+.iv .iv-jam-bar.is-sel button, .iv .ivj-bar.is-sel button{box-shadow:var(--cp-edge), var(--cp-laid), inset 0 0 0 2px var(--c-ink)}
+.iv[data-theme=dark] .udf-n.k-tonic .udf-n-label{fill:var(--c-paper)}
 
 /* the studio: sections are ink-stock cutouts */
-.iv .ivst-blk:not(#cp):not(#cq){box-shadow:var(--cp-edge-ink), var(--cp-laid);color:var(--c-paper)}
-.iv .ivst-blk:not(#cp):not(#cq)::after{content:none}
+.iv .ivst-blk{box-shadow:var(--cp-edge-ink), var(--cp-laid);color:var(--c-paper)}
+.iv .ivst-blk::after{content:none}
 /* the welcome tour: a floating sheet with the same keys */
-.ivt-root .ivt-card:not(#cp):not(#cq){border-color:transparent;background-color:var(--c-surface);background-image:var(--cp-tooth);
+.ivt-root .ivt-card{border-color:transparent;background-color:var(--c-surface);background-image:var(--cp-tooth);
   background-blend-mode:soft-light;background-size:240px 240px;box-shadow:var(--cp-edge), var(--cp-float)}
-.ivt-root .ivt-title:not(#cp):not(#cq), .ivt-root .ivt-word:not(#cp):not(#cq){font-family:var(--iv-serif);font-style:normal;font-weight:400}
-.ivt-root .ivt-btn:not(.is-link):not(.is-quiet):not(#cp):not(#cq), .ivt-root .ivt-choice:not(#cp):not(#cq){border-color:transparent;background-color:var(--c-surface);
+.ivt-root .ivt-title, .ivt-root .ivt-word{font-family:var(--iv-serif);font-style:normal;font-weight:400}
+.ivt-root .ivt-btn:not(.is-link):not(.is-quiet), .ivt-root .ivt-choice{border-color:transparent;background-color:var(--c-surface);
   box-shadow:var(--cp-edge), var(--cp-laid)}
-.ivt-root .ivt-btn.is-primary:not(#cp):not(#cq):not(#cr){background-color:var(--c-ink);color:var(--c-paper);box-shadow:var(--cp-edge-ink), var(--cp-laid)}
-.ivt-root .ivt-btn:active:not(#cp):not(#cq):not(#cr), .ivt-root .ivt-choice:active:not(#cp):not(#cq):not(#cr){box-shadow:var(--cp-edge), var(--cp-press);transform:translate(.35px,.45px)}
-.ivt-root .ivt-dots i.is-on:not(#cp):not(#cq){background:var(--c-ink)}
+.ivt-root .ivt-btn.is-primary{background-color:var(--c-ink);color:var(--c-paper);box-shadow:var(--cp-edge-ink), var(--cp-laid)}
+.ivt-root .ivt-btn:active, .ivt-root .ivt-choice:active{box-shadow:var(--cp-edge), var(--cp-press);transform:translate(.35px,.45px)}
+.ivt-root .ivt-dots i.is-on{background:var(--c-ink)}
 /* small labels never take the display face */
-.iv .iv-sheet-sec h3:not(#cp):not(#cq){font-family:var(--iv-sans)}
+.iv .iv-sheet-sec h3{font-family:var(--iv-sans)}
+}

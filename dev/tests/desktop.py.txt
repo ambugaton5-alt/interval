@@ -32,7 +32,7 @@ with sync_playwright() as p:
         gap = page.evaluate("()=>{const a=document.querySelector('[data-k=at-box-prev]').getBoundingClientRect(),b=document.querySelector('[data-k=at-box-next]').getBoundingClientRect();return b.right-a.left}")
         check(gap <= 600, f"{W}: position stepper spans {round(gap)} px (<= 600)")
         # the title bar holds no reading links; the tab's own links do
-        page.click('[data-k="fb-lens:intervals"]'); page.wait_for_timeout(1200)
+        page.evaluate("location.hash='#/fretboard/intervals'"); page.wait_for_timeout(1200)
         vis = page.evaluate("()=>[...document.querySelectorAll('.iv-bar a')].filter(a=>a.offsetParent&&/Read/.test(a.textContent)).length")
         check(vis == 0, f"{W}: no reading links squeezed into the title bar")
         # iv-nav v1: a tool's reading is the Read stop of its handoff strip (NAVIGATION.md rule 6)
@@ -40,8 +40,9 @@ with sync_playwright() as p:
         check("#/library/LX-BSTRING" in has, f"{W}: Intervals keeps its B-string reading in its handoff")
         fill = page.evaluate("()=>{const s=document.querySelector('.iv-tool-neck .udf-scroller'),v=s&&s.querySelector('svg');return v?v.getBoundingClientRect().width/s.clientWidth:0}")
         check(fill > 0.97, f"{W}: Intervals neck fills its frame ({fill:.2f})")
-        # Jam: progression search keeps focus and caret through a word
+        # Jam: progression search keeps focus and caret through a word (S3: tap chord card -> Progressions…)
         page.evaluate("location.hash='#/jam'"); page.wait_for_timeout(1800)
+        page.click('[data-k="jam-bar-0"]'); page.wait_for_timeout(350)
         page.click('[data-k="jam-prog"]'); page.wait_for_timeout(600)
         page.click('[data-k="jam-lib-q"]')
         for ch in "dorian":

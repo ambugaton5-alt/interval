@@ -56,7 +56,11 @@ window.IVLX = function (h) {
   lxForLine(t) {
     try {
       const cur = window.IntervalInstruments.current(this.api.context.get());
-      return t && t.instrument && cur && cur.family !== t.instrument ? l("p", { class: "iv-note iv-article-for" }, `Written for the ${t.instrument}: the strings and frets it names are a ${t.instrument}’s, not your ${cur.instrument.noun}’s.`) : null;
+      if (!t || !cur) return null;
+      if (/^BTS-/.test(t.id) && cur.family !== "guitar") {
+        return l("p", { class: "iv-note iv-article-for" }, `Song study written around the original guitar part — chord diagrams and play-along adapt to your ${cur.instrument.noun}.`);
+      }
+      return t.instrument && cur.family !== t.instrument ? l("p", { class: "iv-note iv-article-for" }, `Written for the ${t.instrument}: the strings and frets it names are a ${t.instrument}’s, not your ${cur.instrument.noun}’s.`) : null;
     } catch (e) { return null; }
   },
   lxForSync() {
@@ -75,6 +79,7 @@ window.IVLX = function (h) {
     let { content: t } = this.api, col = (i) => t.collections.find((c) => c.id === i), paths = t.collections.filter((c) => c.kind === "path" && c.items?.length), inPath = /* @__PURE__ */ new Map();
     for (let p of paths) p.items.forEach((id, i) => inPath.has(id) || inPath.set(id, { p, i }));
     let songs = (col("songs")?.items || []).map((i) => this.byId.get(i)).filter(Boolean), studies = (col("studies")?.items || []).map((i) => this.byId.get(i)).filter(Boolean), side = new Set([...songs, ...studies].map((r) => r.id)), order = col("reference")?.items || [], rank = (r) => {
+      if (/^BTS-/.test(r.id)) return r.id === "BTS-CREEP" ? -25 : -20;
       let i = order.indexOf(r.id);
       if (i >= 0) return i;
       let m = /^E([0-9]+)$/.exec(r.id);
@@ -88,7 +93,7 @@ window.IVLX = function (h) {
       } else if (!inPath.has(r.id) && r.kind !== "lesson") refs.push(r);
     }
     refs.sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title));
-    let tp = (r) => r.topic || "More", found = [...new Set(refs.map(tp))], topics = [...wl.filter((x) => found.includes(x)), ...found.filter((x) => !wl.includes(x))];
+    let tp = (r) => (r.topic === "Harmony" ? "Chords & Harmony" : r.topic || "More"), found = [...new Set(refs.map(tp))], topics = [...wl.filter((x) => found.includes(x)), ...found.filter((x) => !wl.includes(x))];
     return this._shelf = { refs, qs, topics, tp, paths, inPath, songs, studies };
   }, lxN(s) {
     return String(s || "").toLowerCase().normalize("NFD").replace(IVLXDIA, "").replace(/♭/g, "b").replace(/♯/g, "#");
@@ -185,13 +190,14 @@ window.IVLX = function (h) {
     let S = this.lxShelf(), ip = S.inPath.get(r.id);
     if (this.lxIsQ(r)) return "Question";
     if (ip) return `${ip.p.title} · ${ip.i + 1}`;
+    if (/^BTS-/.test(r.id)) return "Behind the Song · " + S.tp(r);
+    if (/^HLS/.test(r.id)) return "How-to · " + S.tp(r);
     if (r.kind === "song" || S.songs.includes(r)) return "Song";
     if (r.kind === "study" || S.studies.includes(r)) return "Study";
-    if (/^HLS/.test(r.id)) return "How-to · " + S.tp(r);
     return S.tp(r);
   }, lxCard(r, { toks, sec, kind } = {}) {
-    let S = this.lxShelf(), seen = !!this.mem.visited[r.id], q = toks ? [] : S.qs.get(r.id) || [];
-    return l("li", { class: "iv-lx-item" }, l("a", { class: "iv-lx-card", href: `#/library/${r.id}`, "data-k": `lib-${r.id}` }, kind ? l("span", { class: "iv-lx-kind" }, this.lxKind(r)) : null, l("strong", { class: "iv-lx-title" }, this.lxMark(r.title, toks)), l("span", { class: "iv-lx-meta" }, r.minutes ? `${r.minutes} min` : null, seen ? l("span", { class: "iv-lx-read", title: "You’ve opened this" }, "· Read") : null), r.summary ? l("span", { class: "iv-lx-sum" }, this.lxMark(r.summary, toks)) : null), sec ? l("a", { class: "iv-lx-sec", href: `#/library/${r.id}?s=${sec.id}` }, "Jump to: ", this.lxMark(sec.title, toks)) : null, q.length ? l("div", { class: "iv-lx-qs" }, q.map((x) => l("a", { class: "iv-lx-q", href: `#/library/${x.id}`, "data-k": `lib-${x.id}` }, `“${x.title}”`))) : null);
+    let S = this.lxShelf(), seen = !!this.mem.visited[r.id], checked = !!(window.IVSRS && window.IVSRS.isReadingChecked && window.IVSRS.isReadingChecked(r.id)), q = toks ? [] : S.qs.get(r.id) || [];
+    return l("li", { class: "iv-lx-item" }, l("a", { class: "iv-lx-card", href: `#/library/${r.id}`, "data-k": `lib-${r.id}` }, kind ? l("span", { class: "iv-lx-kind" }, this.lxKind(r)) : null, l("strong", { class: "iv-lx-title" }, this.lxMark(r.title, toks)), l("span", { class: "iv-lx-meta" }, r.minutes ? `${r.minutes} min` : null, checked ? l("span", { class: "iv-lx-read", title: "You’ve completed a check here" }, "· Checked") : seen ? l("span", { class: "iv-lx-read", title: "You’ve opened this" }, "· Opened") : null), r.summary ? l("span", { class: "iv-lx-sum" }, this.lxMark(r.summary, toks)) : null), sec ? l("a", { class: "iv-lx-sec", href: `#/library/${r.id}?s=${sec.id}` }, "Jump to: ", this.lxMark(sec.title, toks)) : null, q.length ? l("div", { class: "iv-lx-qs" }, q.map((x) => l("a", { class: "iv-lx-q", href: `#/library/${x.id}`, "data-k": `lib-${x.id}` }, `“${x.title}”`))) : null);
   }, lxTopicNote(t) {
     return { Theory: "Intervals, scales, keys, rhythm and notation: the grammar under everything else.", Fretboard: "Where the notes live on the neck, and why shapes move the way they do.", "Chords & Harmony": "What a chord contains, how it’s voiced, and where it wants to go next.", Technique: "What the hands do, how to practice, and how to read charts, TAB and staff.", Improvisation: "Making lines up on the spot: phrasing, arpeggios, double stops.", Songwriting: "Riffs, drones, form and arrangement: building something of your own." }[t] || "";
   }, lxMine() {
@@ -200,16 +206,22 @@ window.IVLX = function (h) {
     return window.ivPathFor ? window.ivPathFor().noun : "guitar";
   }, lxBackHref(t) {
     let S = this.lxShelf(), r = this.lxIsQ(t) ? this.byId.get(this.parentId(t)) || t : t;
-    return S.inPath.has(r.id) || r.kind === "lesson" ? "#/library" : `#/library?topic=${this.lxSlug(S.tp(r))}`;
+    if (/^BTS-/.test(r.id) && this.mem && this.mem.seg === "lessons") return "#/library?tab=lessons";
+    return S.inPath.has(r.id) || r.kind === "lesson" ? "#/library?tab=lessons" : `#/library?topic=${this.lxSlug(S.tp(r))}`;
   }, lxHandoff(t) {
     if (!HO) return null;
-    let own = (this.lxIsQ(t) ? this.byId.get(this.parentId(t)) : t)?.tools || [], see = null, practice = null, jam = null, extra = [], T = { E01: [["Intervals", "#/fretboard/intervals"]], E02: [["Modes", "#/fretboard/modes"]], E03: [["Chords", "#/fretboard/chords"]], E05: [["the whole neck", "#/fretboard/map"]], E07: [["Keys", "#/fretboard/keys"], null], E08: [["Keys", "#/fretboard/keys"], null], E19: [["Chords", "#/fretboard/chords"], null] }[this.lxIsQ(t) ? this.parentId(t) : t.id];
+    let own = (this.lxIsQ(t) ? this.byId.get(this.parentId(t)) : t)?.tools || [], see = null, practice = null, jam = null, extra = [], T = { E01: [["Intervals", "#/fretboard/intervals"]], E02: [["Mode Rule", "#/fretboard/modes"]], E03: [["Chords", "#/fretboard/chords"]], E05: [["the whole neck", "#/fretboard/shapes?box=all"]], E07: [["Harmony", "#/fretboard/keys"], null], E08: [["Harmony", "#/fretboard/keys"], null], E19: [["Chords", "#/fretboard/chords"], null] }[this.lxIsQ(t) ? this.parentId(t) : t.id];
     for (let x of own) {
       let h2 = String(x.href || "");
-      /^#\/jam/.test(h2) ? jam = jam || { href: h2, label: x.label.replace(/^Jam\s*:?\s*/i, "") || "this" } : /^#\/practice/.test(h2) ? practice = practice || { href: h2, label: x.label.replace(/^Practi[cs]e\s*:?\s*/i, "") } : /^#\/(fretboard|library\/chords)/.test(h2) && !see ? see = { href: h2, label: x.label.replace(/^(See|Open)\s+/i, "") } : /^#\/(fretboard|library\/chords)/.test(h2) && extra.push(l("a", { class: "iv-ho-i", href: h2, "data-k": `lib-ho-x${extra.length}` }, Be(x.icon || "fretboard"), l("span", { class: "iv-ho-v" }, "See"), l("span", { class: "iv-ho-t" }, x.label.replace(/^(See|Open)\s+/i, ""))));
+      if (/^#\/jam/.test(h2)) jam = jam || { href: h2, label: x.label.replace(/^Jam\s*:?\s*/i, "") || "this" };
+      else if (/^#\/practice/.test(h2)) practice = practice || { href: h2, label: x.label.replace(/^Practi[cs]e\s*:?\s*/i, "") };
+      else if (/^#\/(fretboard|library\/chords)/.test(h2) && !see) see = { href: h2, label: x.label.replace(/^(See|Open)\s+/i, "") };
+      else if (/^#\/(fretboard|library\/chords)/.test(h2)) extra.push(l("a", { class: "iv-ho-i", href: h2, "data-k": `lib-ho-x${extra.length}` }, Be(x.icon || "fretboard"), l("span", { class: "iv-ho-v" }, "See"), l("span", { class: "iv-ho-t" }, x.label.replace(/^(See|Open)\s+/i, ""))));
+      else if (/^#\/library\//.test(h2)) extra.push(l("a", { class: "iv-ho-i", href: h2, "data-k": `lib-ho-x${extra.length}` }, Be(x.icon || "read"), l("span", { class: "iv-ho-v" }, "Read"), l("span", { class: "iv-ho-t" }, x.label.replace(/^Read\s*:?\s*/i, ""))));
+      else if (/^#\/tuner/.test(h2)) extra.push(l("a", { class: "iv-ho-i", href: h2, "data-k": `lib-ho-x${extra.length}` }, Be(x.icon || "tuner"), l("span", { class: "iv-ho-v" }, "Tune"), l("span", { class: "iv-ho-t" }, x.label.replace(/^(Open|Tune)\s*:?\s*/i, ""))));
     }
-    if (T) see = see || { href: `${T[0][1]}?from=library`, label: T[0][0] };
-    if (PF) {
+    if (T) see = see || { href: `${T[0][1]}${T[0][1].includes("?") ? "&" : "?"}from=library`, label: T[0][0] };
+    if (PF && !practice) {
       let pf = PF(this.lxIsQ(t) ? this.parentId(t) : t.id);
       pf && (practice = pf);
     }
@@ -278,6 +290,7 @@ window.IVLX = function (h) {
     // ------------------------------------------------------------------ where a page belongs
     s3SegOf(r) {
       const S = this.lxShelf();
+      if (/^BTS-/.test(r.id) && this.mem && this.mem.seg === "lessons") return "lessons";
       return S.inPath.has(r.id) || r.kind === "lesson" ? "lessons" : "reference";
     },
     s3Want(t, e) {
@@ -398,7 +411,7 @@ window.IVLX = function (h) {
         const had = !!this.lx.q.trim(), v = inp.value;
         if (!had && v.trim() && this.mem.seg !== "terms") this.s3SaveScroll();
         this.lx.q = v;
-        if (this.mem.seg === "terms" && this.s3panel.querySelector(".iv-s3-azlist")) return this.s3TermsFilter();
+        if (this.mem.seg === "terms" && v.trim() && this.s3panel.querySelector(".iv-s3-azlist")) return this.s3TermsFilter();
         this.s3Draw({ keep: true });
         const b = main();
         if (b && had && !v.trim()) b.scrollTop = this.mem.scroll3[this.s3Key()] || 0;
@@ -455,8 +468,8 @@ window.IVLX = function (h) {
       if (!this.s3live()) return;
       const m = this.mem, seg = m.seg, q = this.lx.q.trim();
       this.s3root.dataset.seg = seg;
-      this.s3inp.placeholder = { lessons: "Search the Library: minor, capo, Am7…", reference: "Search the Library: minor, capo, Am7…", chords: "Find a chord: Am7, F♯m, B♭/D…", terms: "Filter the terms: cadence, swing…" }[seg];
-      this.s3inp.setAttribute("aria-label", seg === "terms" ? "Filter the terms" : "Search the Library");
+      this.s3inp.placeholder = { lessons: "Search lessons & reference: minor, capo, CAGED, Am7…", reference: "Search reference & chords: minor, capo, modes, Am7…", chords: "Filter chords: Am7, F♯m, B♭/D…", terms: "Filter terms: cadence, swing…" }[seg];
+      this.s3inp.setAttribute("aria-label", seg === "terms" ? "Filter terms" : "Filter this tab");
       this.s3drawn = seg;
       this.s3root.querySelector(":scope > .iv-s3-scrub")?.remove();
       this.s3strip = null;
@@ -487,19 +500,53 @@ window.IVLX = function (h) {
     // ------------------------------------------------------------------ search across the shelf
     s3Results(q) {
       const res = this.lxSearch(q), hits = res ? res.out : [];
-      this.s3status.textContent = hits.length ? (res.loose ? `No exact match for “${q}”. Closest on the shelf:` : `${hits.length} result${hits.length === 1 ? "" : "s"} for “${q}”`) : "";
-      this.s3Show(l("div", { class: "iv-lx-results" }, hits.length
+      let chordHit = null;
+      try {
+        const B = window.IntervalChords;
+        const c = B && B.parse && B.parse(q.trim());
+        if (c && c.href) chordHit = l("a", { class: "iv-s3-key iv-s3-cont", href: c.href, "data-k": "lib-q-chord" },
+          l("span", null, l("span", { class: "iv-kicker" }, "Chord Book"), l("strong", null, `${c.sym} · ${c.name}`)), Be("arrow"));
+      } catch (e) {}
+      this.s3status.textContent = hits.length ? (res.loose ? `No exact match for “${q}”. Closest on the shelf:` : `${hits.length} result${hits.length === 1 ? "" : "s"} for “${q}”`) : (chordHit ? `Chord Book match for “${q}”` : "");
+      this.s3Show(l("div", { class: "iv-lx-results" }, chordHit, hits.length
         ? l("ul", { class: "iv-lx-list is-results" }, hits.map((h) => this.lxCard(h.r, { toks: res.toks, sec: h.sec, kind: true })))
-        : l("div", { class: "iv-lx-empty" },
+        : chordHit ? null : l("div", { class: "iv-lx-empty" },
             l("p", null, l("strong", null, `Nothing on the shelf matches “${q}”.`), " Try a shorter word, a note name, or a chord symbol."),
             l("div", { class: "iv-row" }, W({ k: "lib-clr", label: "Clear search", kind: "is-small is-quiet", onClick: () => { this.s3inp.value = ""; this.s3clr.hidden = true; this.lx.q = ""; this.s3Draw({ keep: true }); this.s3inp.focus(); } })))));
     },
-    // ------------------------------------------------------------------ Lessons: your path, the next lesson, every lesson in a strip
+    // ------------------------------------------------------------------ Behind the Song showcase shelf
+    s3BehindSongs(o) {
+      o = o || {};
+      const prefOrder = ["BTS-CREEP", "BTS-EVERLONG", "BTS-MIAB"];
+      const bts = prefOrder.map((id) => this.byId.get(id)).filter(Boolean);
+      for (const r of this.api.content.readings) {
+        if (/^BTS-/.test(r.id) && !bts.includes(r)) bts.push(r);
+      }
+      if (!bts.length) return null;
+      return l("section", { class: `iv-s3-bts${o.compact ? " is-compact" : ""}`, "aria-labelledby": "s3-bts-h" },
+        l("header", { class: "iv-s3-bts-h" },
+          l("h2", { class: "iv-h", id: "s3-bts-h" }, Be("behind-song"), l("span", null, "Behind the Song")),
+          o.compact ? null : l("p", { class: "iv-s3-bts-sub" }, "Interactive song studies: open the chords, follow the moving voices on the neck, and make the ideas your own.")),
+        l("ul", { class: "iv-s3-btsgrid", "aria-label": "Behind the Song interactive studies" }, bts.map((r) => {
+          const seen = !!this.mem.visited[r.id];
+          const chCount = (r.sections && r.sections.length) || r.chapters || 0;
+          return l("li", null,
+            l("a", { class: "iv-s3-key iv-s3-btscard", href: `#/library/${r.id}`, "data-k": `lib-bts-${r.id}` },
+              l("span", { class: "iv-kicker" }, `${r.kicker || "Behind the Song"}${seen ? " · Opened" : ""}`),
+              l("strong", null, r.title),
+              r.summary ? l("span", { class: "iv-s3-btssum" }, r.summary) : null,
+              l("span", { class: "iv-s3-btsmeta" },
+                chCount ? `${chCount} chapters` : null,
+                r.minutes ? `${chCount ? " · " : ""}${r.minutes} min interactive study` : null)));
+        })));
+    },
+    // ------------------------------------------------------------------ Lessons: Behind the Song showcase + your guided paths
     s3Lessons() {
       const ps = this.lxMine();
+      const bts = this.s3BehindSongs();
       if (!ps.length)
-        return l("div", { class: "iv-s3-lessons" }, l("p", { class: "iv-s3-empty" }, `There’s no guided path for the ${this.lxNoun()} yet. The Reference tab has everything on the shelf.`));
-      const st0 = (() => { try { return localStorage.getItem("interval.start.v1"); } catch (e) { return null; } })();
+        return l("div", { class: "iv-s3-lessons" }, bts, l("p", { class: "iv-s3-empty" }, `There’s no guided path for the ${this.lxNoun()} yet. The Reference tab has everything on the shelf.`));
+      const st0 = (() => { try { return IntervalStore.get("interval.start.v1"); } catch (e) { return null; } })();
       const si = st0 === "explore" && ps.length > 1 ? 1 : 0, any = ps.some((c) => c.items.some((i) => this.mem.visited[i]));
       const info = ps.map((c, ci) => {
         const d = c.items.map((i) => this.byId.get(i)).filter(Boolean), v = d.filter((p) => this.mem.visited[p.id]);
@@ -508,7 +555,7 @@ window.IVLX = function (h) {
       });
       // the path you're on comes first; a finished one goes to the end
       const order = info.slice().sort((a, b) => (!a.nx) - (!b.nx) || (b.last > 0) - (a.last > 0) || b.last - a.last || (a.ci === si ? -1 : b.ci === si ? 1 : a.ci - b.ci));
-      return l("div", { class: "iv-s3-lessons" }, order.map((x, k) => this.s3Path(x, { si, any, lead: k === 0 })));
+      return l("div", { class: "iv-s3-lessons" }, bts, order.map((x, k) => this.s3Path(x, { si, any, lead: k === 0 })));
     },
     s3Path({ c, ci, d, v, nx }, { si, any, lead }) {
       const n = d.length, ni = nx ? d.indexOf(nx) : 0, go = nx || d[0], pc = n ? Math.round((v / n) * 100) : 0;
@@ -560,20 +607,37 @@ window.IVLX = function (h) {
       const S = this.lxShelf();
       return S.topics.map((t) => [t, S.refs.filter((r) => S.tp(r) === t)]).filter(([, a]) => a.length);
     },
+    // Slice S2: shared horizontal topic-chip strip for Reference and Terms (A-Z scrubber stays strictly on Terms)
+    s3TopicChips(items, activeId, onPick, ariaLabel) {
+      return l("div", { class: "iv-lx-chips iv-s3-tchips", role: "group", "aria-label": ariaLabel },
+        items.map((it) => l("button", {
+          type: "button",
+          class: "iv-lx-chip",
+          "aria-pressed": String(it.id === activeId),
+          "data-k": it.k,
+          onclick: () => onPick(it.id),
+        }, it.label, it.count != null ? l("small", null, String(it.count)) : null)));
+    },
     s3Reference() {
-      const g = this.s3Groups(), m = this.mem;
-      let t = m.refTopic && g.some(([x]) => x === m.refTopic) ? m.refTopic : null;
-      if (wide()) {
-        t = t || g[0][0];
-        return l("div", { class: "iv-s3-ref is-wide" }, this.s3Rail(g, t), this.s3Topic(t, g));
+      const g = this.s3Groups(), m = this.mem, isW = wide();
+      const picked = m.refTopic && g.some(([x]) => x === m.refTopic) ? m.refTopic : null;
+      const t = picked || (isW ? g[0][0] : null);
+      const chipItems = [{ id: null, label: "All", k: "ref-chip-all" }].concat(
+        g.map(([tp, arr]) => ({ id: tp, label: tp, count: arr.length, k: `ref-chip-${this.lxSlug(tp)}` }))
+      );
+      const chips = this.s3TopicChips(chipItems, picked, (pick) => {
+        location.hash = pick ? `#/library?topic=${this.lxSlug(pick)}` : "#/library?tab=reference";
+      }, "Reference topics");
+      if (isW) {
+        return l("div", { class: "iv-s3-ref is-wide" }, this.s3Rail(g, picked), l("div", { class: "iv-s3-refmain" }, chips, !picked ? this.s3BehindSongs({ compact: true }) : null, this.s3Topic(t, g)));
       }
-      if (t) return l("div", { class: "iv-s3-ref" }, this.s3Topic(t, g));
+      if (t) return l("div", { class: "iv-s3-ref" }, chips, this.s3Topic(t, g));
       const o = m.last && this.byId.get(m.last), S = this.lxShelf();
       const cont = o && !S.inPath.has(o.id) && o.kind !== "lesson"
         ? l("a", { class: "iv-s3-key iv-s3-cont", href: `#/library/${o.id}`, "data-k": "lib-continue" },
             l("span", null, l("span", { class: "iv-kicker" }, `Pick up where you left off · ${this.lxKind(o)}`), l("strong", null, o.title)), Be("arrow"))
         : null;
-      return l("div", { class: "iv-s3-ref" }, cont,
+      return l("div", { class: "iv-s3-ref" }, chips, cont, this.s3BehindSongs({ compact: true }),
         l("ul", { class: "iv-s3-tiles", "aria-label": "Topics" }, g.map(([t, a]) => {
           const read = a.filter((r) => this.mem.visited[r.id]).length;
           return l("li", null, l("a", { class: "iv-s3-key iv-s3-tile", href: `#/library?topic=${this.lxSlug(t)}`, "data-k": `lib-t-${this.lxSlug(t)}` },
@@ -585,9 +649,13 @@ window.IVLX = function (h) {
         })));
     },
     s3Rail(g, cur) {
-      return l("nav", { class: "iv-s3-rail", "aria-label": "Topics" }, g.map(([t, a]) =>
-        l("a", { href: `#/library?topic=${this.lxSlug(t)}`, "data-k": `lib-t-${this.lxSlug(t)}`, "aria-current": t === cur ? "page" : null },
-          Be(TOPIC_ICON[t] || "read"), l("span", null, t), l("small", null, String(a.length)))));
+      const total = g.reduce((n, [, a]) => n + a.length, 0);
+      return l("nav", { class: "iv-s3-rail", "aria-label": "Topics" },
+        l("a", { href: "#/library?tab=reference", "data-k": "lib-t-all", "aria-current": cur === null ? "page" : null },
+          Be("library"), l("span", null, "All topics"), l("small", null, String(total))),
+        g.map(([t, a]) =>
+          l("a", { href: `#/library?topic=${this.lxSlug(t)}`, "data-k": `lib-t-${this.lxSlug(t)}`, "aria-current": t === cur ? "page" : null },
+            Be(TOPIC_ICON[t] || "read"), l("span", null, t), l("small", null, String(a.length)))));
     },
     s3Topic(t, g) {
       const i = g.findIndex(([x]) => x === t), a = g[i][1], nx = g[(i + 1) % g.length][0];
@@ -683,7 +751,20 @@ window.IVLX = function (h) {
             l("h2", { class: "iv-h", id: "s3-terms-h", tabindex: "-1" }, name, l("span", null, `${ids.length} terms`))),
           l("dl", { class: "iv-s3-termlist" }, ids.map(row)));
       }
-      const out = l("div", { class: "iv-s3-terms" }, head, body);
+      const termChipItems = [{ id: null, label: "All", k: "terms-chip-all" }].concat(
+        (D.topics || []).map(([id, name]) => ({ id, label: name, k: `terms-chip-${id}` }))
+      );
+      const termChips = this.s3TopicChips(termChipItems, mode === "topic" ? (m.termsTopic || "__topics__") : null, (pick) => {
+        if (q) (this.lx.q = ""), (this.s3inp.value = ""), (this.s3clr.hidden = true);
+        if (!pick) {
+          m.termsMode = "az"; m.termsTopic = null; this.save();
+          location.hash === "#/library/terms" ? this.s3Draw({ keep: true }) : (location.hash = "#/library/terms");
+        } else {
+          m.termsMode = "topic"; m.termsTopic = pick; this.save();
+          location.hash = `#/library/terms?topic=${pick}`;
+        }
+      }, "Terms topics");
+      const out = l("div", { class: "iv-s3-terms" }, head, termChips, body);
       if (o.term && BY[o.term]) {
         // #/library/terms/<id>: its row, in view, with its card open
         requestAnimationFrame(() => {
@@ -709,7 +790,7 @@ window.IVLX = function (h) {
         sec.hidden = !n;
         shown += n;
       }
-      for (const b of this.s3panel.querySelectorAll(".iv-s3-scrub button")) b.disabled = !!list.querySelector(`.iv-s3-az[data-l="${CSS.escape(b.dataset.l)}"][hidden]`);
+      for (const b of this.s3root.querySelectorAll(".iv-s3-scrub button")) b.disabled = !!list.querySelector(`.iv-s3-az[data-l="${CSS.escape(b.dataset.l)}"][hidden]`);
       this.s3panel.querySelector(".iv-s3-terms")?.classList.toggle("is-filtered", !!v);
       be(this.s3status, v
         ? [shown ? `${shown} term${shown === 1 ? "" : "s"} for “${this.lx.q.trim()}”. ` : `No term matches “${this.lx.q.trim()}”. `,

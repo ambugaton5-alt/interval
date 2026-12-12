@@ -23,11 +23,14 @@
     e.stopPropagation();
     window.IntervalTunerOpen();
   }, true);
+  let prevHash = '#/stand';
+  const track = () => { if (location.hash && !/^#\/tuner\b/.test(location.hash)) prevHash = location.hash; };
   const deep = () => {
-    if (!/^#\/tuner\b/.test(location.hash)) return;
-    history.replaceState(null, '', '#/fretboard');
+    if (!/^#\/tuner\b/.test(location.hash)) { track(); return; }
+    history.replaceState(null, '', prevHash || '#/stand');
     window.IntervalTunerOpen();
   };
+  track();
   addEventListener('hashchange', deep);
   if (document.readyState === 'complete') setTimeout(deep, 300); else addEventListener('load', () => setTimeout(deep, 300));
   addEventListener('keydown', (e) => {
