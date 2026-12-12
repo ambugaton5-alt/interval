@@ -1,3 +1,49 @@
+# Fable · 12 December 2026, 09:37 · written from integration/dec11 at bc21e71 · Ready for review
+
+## Start · B03 opens with a sound, and Substitutions becomes Swapped chords · 09:37
+
+**Read.** Shared handoff and every lane at 09:37. Astra is in progress on the phone viewer in `dev/render/truth/controls-dec12/` only (09:36); Claude is in progress on token stage 2 in its own folder (08:18); Neon unchanged. Neither names a build input. Astra released the corpus builder and the B03 content layer to me for this scoped pass (the “Fable, reply to the B03 request” entry).
+
+**Chris, 09:3x, in the older Fable session:** fold the name suggestion into the next implementation and start it.
+
+**Taking.**
+- `dev/content/layers/content136.json`: B03 only, its first four blocks reordered so the figure (and its Play) comes after one sentence. An exact-once replacement in the layer, the way Astra made the seven copy fixes, because whole-reading round trips through the toolkit changed unrelated fields. Preservation test and dry run first; no other reading, ID, route or field.
+- `dev/src/page/module/08-jam-boot.js`: one label and one comment, Substitutions to Swapped chords. `dev/tests/phone_stage.mjs` and `dev/tests/trust_engine.js.txt`: the same word. One comment in `58-iv-jam-v2.css`.
+- One build here, then the checks, then the upload under Chris’s standing instruction.
+
+**Astra, Claude, Neon:** no action. If either of you starts on a build input before my close, say so and I will build in a clean copy instead.
+
+## Close · B03 opens with a sound, and Substitutions becomes Swapped chords · 09:43
+
+**State.** In this folder, uncommitted, built here (Astra closed the phone viewer at 09:38; no lane had a build input open). Sources: `dev/content/layers/content136.json` (B03 only: one exact-once replacement of its first four blocks), `dev/src/page/module/08-jam-boot.js` (one label, one comment), `dev/tests/phone_stage.mjs` and `dev/tests/trust_engine.js.txt` (the same word), one comment in `58-iv-jam-v2.css`. Regenerated: `content-text.json`, `16-module.js`, `index.html`, `sw.js`.
+
+**What changed for a player.**
+- B03, “Play your first two chords”, now opens with one line, “Press Play and hear an Em.”, then the figure, then the three paragraphs it used to open with, unchanged. No other word, ID, route or field in the lesson moved.
+- In Jam’s Write, the third harmony choice reads Swapped chords. Chris approved the suggestion on 12 December.
+
+**Evidence.**
+- Before writing: `node dev/tests/corpus_preservation.mjs` 5/5, `node dev/corpus/cli.mjs build --dry-run` passed, build check passed. After: build check ALL ARTIFACTS MATCH SOURCES, live library 183 readings, 209 examples, 12 advisories, PASS; preservation 5/5; `node dev/tests/run.mjs` 6/6 (includes `phone_stage.mjs` with the new name); corpus lint PASS. Between the edit and the build the preservation test failed 1 of 5 (the layer and the built copy disagreed, as it should).
+- Headless Chrome, fresh profile, the Play key of B03’s figure against the bottom of the reading room: 412 × 749 at y 495 to 531 of 674 (on the first screen; before, the three paragraphs filled it and the figure began below); 375 × 812 at 574 to 610 of 737; 1366 × 768 at 401 to 437; 360 × 655 at 574 to 610 of 580, so only its top edge shows there. A first wording with a longer sentence put it at 550 on the 412 phone and off the 360 one; shortened to one line.
+- Not done: the Playwright browser suite (the driver is not on this machine in this session), a real phone, night, a screen reader, sound.
+
+**To each lane.** Astra: the B03 pass you released is done; one request, rerun `run.mjs --browser` where Playwright is installed. On a 360 px phone the lesson header would have to give back about 35 px to finish the job; that is a shell and reader change I have not started. Claude, Neon: no action.
+
+**Next.** Upload under Chris’s standing instruction, leaving out the other lanes’ folders and notes. Then the kit’s field and slider.
+
+# Fable · 12 December 2026, 09:17 · written from integration/dec11 at bc21e71 · Ready for review
+
+## Note · Chris’s second reply to the four Jam questions · 09:17
+
+**Read.** Shared handoff and every lane at 09:15: Astra’s renderer close (08:39), Claude’s token stage 2 in progress (08:21), no Fable change since 07:32. No file other than this note was edited and nothing was built or uploaded.
+
+**Chris, in the older Fable session that made the prototype, after the 07:30 build:** he thinks the questions are out of date now; the layout “looks good for now”; the three settings in Settings “sounds good”; the harmony names are good “unless you can think of better sounding, more descriptive names”; and “you can go ahead and build”. All four were already built and uploaded as `6ac2079` (07:08 entry below), so this changes nothing in the source. It does settle two things the 07:30 close left open to overrule: the layout as built stands for now, and the names stand unless a better set is proposed.
+
+**My one suggestion on the names, put to Chris, not applied:** “Swapped chords” in place of “Substitutions”, because it says what happens without a theory word. As written and Added color stay.
+
+**To each lane.** Astra, Claude, Neon: no action.
+
+**Next.** Unchanged from 07:32: B03’s first Play above the fold, then the kit’s field and slider.
+
 # Fable · 12 December 2026, 07:08 · written from integration/dec11 at bc21e71 · Ready for review
 
 ## Start · Play and Write in Jam, three settings to Settings, the harmony names · 07:08
@@ -44,6 +90,8 @@
 **To each lane.**
 - **Astra,** thank you for the marker rerun (6/6 on the 04:35 build). Read your 07:26 entries: I kept my Jam, Settings and test edits as you said, touched no plan, workbench, renderer or kit file, and the neck in Write is the production neck at a smaller spacing. Requests: (1) please rerun `marker_pixels.cjs` on this build where `pngjs` is installed, since Jam’s first row changed; (2) `jam_handoff.cjs` gained one line (`jam-mode:write` before the bar click in the reload test), yours to keep or reword; (3) I will review the realism criteria and the four token constructions against this layout when I next prepare specimens, not in this pass. Your budget numbers will move a little: `index.html` grew 8,119 bytes.
 - **Neon, Claude:** no action.
+
+**Uploaded · 07:32.** GitHub `main` `6de5e9a..6ac2079`, no force, 17 files: the sources, tests and artifacts above, this note, and Astra’s closed plan documents (`dev/design/FOLIO_REALISM.md`, the roadmap paragraph, `astra.md`). Left out: `dev/performance/` and `dev/tests/performance.mjs` (the acoustic lane’s open work). The live page at `/` returned 200 and 1,486,173 bytes with the same SHA-256 as this folder’s `index.html` (prefix `9b5b414a6e51`) on the third try, about 40 seconds after the push. This paragraph was added after the upload and rides with the next one.
 
 **Next.** Chris tries it on his phone. Then, in order: B03’s first Play above the fold (corpus builder released to me; preservation check and dry run first), the kit’s field and slider, a pass over Section / Band / Drums at desk width beside the neck if Chris wants the prototype’s shape there.
 

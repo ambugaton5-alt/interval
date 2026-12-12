@@ -386,7 +386,7 @@
 /* Play and Write (12 Dec 2026, Chris: "yes please to all", to the Jam prototype's four questions). One switch beside
    the track. Play is the instrument. Write is the same screen with a panel docked under the neck: Chords, Section,
    Band, Drums (writing, wtab and inspector in 08-jam-boot.js). Build's sheet and its key in the transport are gone;
-   the harmony control (As written, Added color, Substitutions) and the Circle live on Write's Chords tab. */
+   the harmony control (As written, Added color, Swapped chords) and the Circle live on Write's Chords tab. */
 .iv .iv-jam.ivj2 > .ivj-toprow { display: flex; align-items: stretch; gap: 8px; margin: 0 0 8px; min-width: 0; }
 .iv .iv-jam.ivj2 > .ivj-toprow > .ivj-trackbar { flex: 1 1 auto; width: auto; min-width: 0; margin: 0; }
 .iv .ivj-mode { flex: none; align-self: center; margin: 0; }

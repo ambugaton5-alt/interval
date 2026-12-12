@@ -668,7 +668,7 @@ const root = path.resolve(path.dirname(process.argv[2]), '..', '..', '..', '..')
     && rigUi.includes("label: 'Gain'") && rigUi.includes("label: 'Tone'") && rigUi.includes("label: 'Ambience'") && rigUi.includes("label: 'Level'")
     && amp.includes('ensureRigs()') && amp.includes("activeRigId || DEFAULT_RIG_FOR_VOICE[want] || 'clean_studio_funk'");
   const noCheckboxStudio = !/type:\s*['"]checkbox['"]/.test(studio) && !/type:\s*['"]checkbox['"]/.test(rigUi);
-  const reharmOk = mod.includes('reharmDial()') && mod.includes('label: "As written"') && mod.includes('label: "Added color"') && mod.includes('label: "Substitutions"')
+  const reharmOk = mod.includes('reharmDial()') && mod.includes('label: "As written"') && mod.includes('label: "Added color"') && mod.includes('label: "Swapped chords"')
     && mod.includes('setSpice') && mod.includes('this.spiceUndo');
   const arcOk = studio.includes('energyArcBox(jam)') && studio.includes("'verse-chorus'") && studio.includes("label: 'Live'")
     && studio.includes('ivj-arcvis')

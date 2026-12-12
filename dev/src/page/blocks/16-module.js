@@ -17905,7 +17905,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       ];
     },
     // Brain v2.8: the harmony control (reharmonization, layer 2) with instant Undo. 12 Dec 2026, Chris: the three steps
-    // are named for what they do to the chords: As written (0) · Added color (1) · Substitutions (2)
+    // are named for what they do to the chords: As written (0) · Added color (1) · Swapped chords (2)
     circleButton() {
       return W({
         k: "jam-circle",
@@ -17927,7 +17927,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         options: [
           { value: 0, label: "As written", title: "The chords as the track has them" },
           { value: 1, label: "Added color", title: "The same chords with sevenths, ninths and richer voicings" },
-          { value: 2, label: "Substitutions", title: "Some chords swapped: borrowed from the parallel key, or a tritone away" },
+          { value: 2, label: "Swapped chords", title: "Some chords swapped: borrowed from the parallel key, or a tritone away" },
         ],
         onChange: (v) => {
           if (v === cur) return;

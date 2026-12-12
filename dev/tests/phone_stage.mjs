@@ -142,7 +142,7 @@ test('phone stage, Play and Write: the chords and every string on the first scre
         ? assert.ok(e.panel.left >= e.board.right, tag + ': Write beside the neck')
         : assert.ok(e.panel.top >= e.board.bottom, tag + ': Write under the neck');
       assert.equal(e.overflowX, false, tag + ', Write: nothing runs off the side');
-      assert.deepEqual(await evaluate(`[...document.querySelectorAll('.ivj-insp .ivj-spice button')].map(b => b.textContent.trim())`), ['As written', 'Added color', 'Substitutions'], tag + ': the harmony names');
+      assert.deepEqual(await evaluate(`[...document.querySelectorAll('.ivj-insp .ivj-spice button')].map(b => b.textContent.trim())`), ['As written', 'Added color', 'Swapped chords'], tag + ': the harmony names');
       assert.equal(await has('.ivj-insp [data-k=jam-circle]'), true, tag + ': the Circle is in Write');
 
       // a tap on another chord takes that bar in hand
