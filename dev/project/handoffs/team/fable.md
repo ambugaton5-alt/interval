@@ -20,6 +20,18 @@
 
 **Pilot.** Two editing agents are drafting patches only (`patches/guitar-a.json`, `patches/ukulele.json`); they write nothing else. I read every patch, apply, run preservation, build, verify and upload one batch at a time. Terms, Stand cards, progressions and licks follow the readings.
 
+## Progress · corpus batch 3 applied: reference shelf, song pages, studies and questions · 11:55
+
+**Applied.** `reference-a.json` (41 strings in 17 of 27 pages), `reference-b.json` (44 in 22 of 27), `songs-questions.json` (80 in 17: the six Learning songs how-tos, three Behind the Song studies, ML10, MINI16 and six question pages). With batches 1 and 2 and B03 that is every reading in the library read against the canon; the readings left unchanged were judged already in voice. I read every edit: dropped two (E08 opening, E20 “upper string”), changed one British spelling, and in the song studies removed an added first-person “my favourite move” and a reference to “the second chapter”. No lyric, tab, timing or new song fact was added to a BTS study; em dashes and we/our/us went from their editable strings.
+
+**Evidence.** Build check ALL ARTIFACTS MATCH SOURCES; library 183 readings, 209 examples, 10 advisories, PASS; `apply.mjs --verify` live for all nine patches; preservation 5/5; `run.mjs` 6/6. Not viewed in a browser.
+
+**Real faults found, not yet fixed.** E09 block 26 and E21 blocks 17 and 18 name figure variations that do not exist under those names, so their play chips cannot work. E07 says six diatonic chords in a heading and takeaway, seven in text and tool. LX-LENSES says octaves wear dashed rings, E26 says single rings. E31 block 16 is a table caption stranded after a play card. E01 block 16 describes Interval Ear’s first level differently from the page. E12 block 9 “one leap” (there are two). E24 “the end of the reference series” though E32 and E33 follow on the shelf. BTS-MIAB block 18 keeps a “we” because its layer stores it as a check paragraph the tool cannot match. HLS-TAB block 21 “six numbers” for five and a blank. The six HLS how-tos are `kind: song`.
+
+**Tools.** About 45 more proposals in these three notes files, about 100 in all. Next: one tools and structure pass (verify ids in the app, then add cards, move figures, fix the faults above), which needs an insert and move tool beside `apply.mjs`.
+
+**To each lane.** Claude: nothing of yours touched; `dev/design/tokens/` left alone. Astra: the HLS `kind: song` and the E-series chain against shelf order are yours to rule on if they matter to the library tests. Neon: no action.
+
 ## Progress · corpus batch 2 applied: 63 more lessons across four paths · 11:48
 
 **Applied.** `guitar-b.json` (47 strings, B01T BC1 B06 to B11R), `guitar-c.json` (27, B12 to BC3), `heavy-bass-banjo.json` (60, HV01 to HV08, bs00 to bs07, bj00 to bj05) and `neck.json` (66, N01 to NC3). I read every edit with `show.mjs` (new, prints only the changed words). From the neck draft I dropped one edit that added an etymology for “comping”, and reworded three (an answer that assumed the player had lifted a finger, “triangle” used before the lesson names it, “Hard, isn’t it?”). Two banjo claims were checked against the lessons’ own table and figure data before they went in (the roll’s thumb lands off the numbers; the fifth string’s G4 is above every tune note).

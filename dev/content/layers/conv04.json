@@ -70,7 +70,7 @@
       "blocks": [
         {
           "t": "p",
-          "html": "Before memorizing five or seven isolated patterns, see where all of them come from: <strong>one single 1D step pattern folded onto strings tuned in fourths</strong>, plus one known wrinkle where the G and B strings sit a major third apart."
+          "html": "Both systems come from the same place: <strong>one line of steps, folded onto strings tuned in fourths</strong>, with one known wrinkle where the G and B strings sit a major third apart. Fold it yourself below before you memorize five or seven separate patterns."
         },
         {
           "t": "lab",
@@ -263,7 +263,7 @@
       "blocks": [
         {
           "t": "p",
-          "html": "Put on the official recording of <strong>Everlong</strong> (Dave Grohl / Foo Fighters, 1997) and listen to the opening guitar figure. The energy sounds like a rush of bright, yearning chords — yet your upper fingers barely move at all. The harmonic story happens because <strong>stationary upper notes change their job every time the bass note moves underneath them</strong>."
+          "html": "Put on the official recording of <strong>Everlong</strong> (Dave Grohl / Foo Fighters, 1997) and listen to the opening guitar figure. It sounds like a rush of bright, yearning chords. Here is the odd part: the upper fingers barely move at all. The chords change because <strong>stationary upper notes change their job every time the bass note moves underneath them</strong>."
         },
         {
           "t": "video",
@@ -281,7 +281,7 @@
         },
         {
           "t": "quote",
-          "html": "<strong>Teaching reduction notice:</strong> This study uses an original analytical reduction (isolated voicings, a controlled single-variable comparison, rhythmic pulse analysis, and an open variation prompt) for private study — never a full tablature, score, or lyric transcription."
+          "html": "<strong>Teaching reduction notice:</strong> This study uses an original analytical reduction (isolated voicings, a controlled single-variable comparison, rhythmic pulse analysis, and an open variation prompt) for private study. It is never a full tablature, score, or lyric transcription."
         },
         {
           "t": "h2",
@@ -290,7 +290,7 @@
         },
         {
           "t": "p",
-          "html": "Drop D tuning (<code>D2–A2–D3–G3–B3–E4</code>) lowers string 6 by one whole tone so one finger can bar low fifths on strings 6 and 5 while your upper fingers stay parked around frets 6 and 7. Tune your 6th string down right here if a guitar is in your hands, then find the two held upper pitches: <strong>A3</strong> (string 4, fret 7) and <strong>C♯4</strong> (string 3, fret 6)."
+          "html": "Drop D tuning (<code>D2–A2–D3–G3–B3–E4</code>) lowers string 6 by one whole tone, so that one finger can bar low fifths on strings 6 and 5 while your upper fingers stay parked around frets 6 and 7. If a guitar is in your hands, tune string 6 down right here, then find the two notes that never leave: <strong>A3</strong> (string 4, fret 7) and <strong>C♯4</strong> (string 3, fret 6)."
         },
         {
           "t": "tool",
@@ -380,7 +380,7 @@
         },
         {
           "t": "p",
-          "html": "On paper, <code>Dmaj7</code>, <code>Bm9</code>, and <code>G(♯11)</code> look like advanced jazz symbols. On the fretboard, they are one two-finger ceiling over three bass floors:"
+          "html": "On paper, <code>Dmaj7</code>, <code>Bm9</code> and <code>G(♯11)</code> look like something from a jazz exam. On the neck, they are one two-finger ceiling over three bass floors:"
         },
         {
           "t": "table",
@@ -415,7 +415,7 @@
         },
         {
           "t": "p",
-          "html": "To prove how much weight that one colour voice carries, hold everything else identical (same Drop D bass, same A3 fifth, matched loudness and duration) and swap <strong>only C♯4 → D4</strong>."
+          "html": "How much weight does that one colour note carry? Guess, then test it: hold everything else identical (same Drop D bass, same A3 fifth, matched loudness and duration) and swap <strong>only C♯4 → D4</strong>, one semitone."
         },
         {
           "t": "lab",
@@ -459,7 +459,7 @@
         },
         {
           "t": "p",
-          "html": "Dave Grohl approached the rhythm guitar like a drum kit: low Drop D strings act like kick hits while accented upper-dyad strokes act like snare ghosts inside an unbroken sixteenth-note down-up motion. Compare a flat sixteenth stream against accented <code>3 + 3 + 3 + 3 + 4</code> waves below:"
+          "html": "Dave Grohl approached the rhythm guitar like a drum kit: low Drop D strings act like kick hits while accented upper-dyad strokes act like snare ghosts inside an unbroken sixteenth-note down-up motion. Compare a flat sixteenth stream with the accented <code>3 + 3 + 3 + 3 + 4</code> waves below, and listen for where the accents stop agreeing with the beat:"
         },
         {
           "t": "lab",
@@ -510,7 +510,7 @@
         },
         {
           "t": "p",
-          "html": "How do you make a chorus explode after a dense verse without muddying the mix? Before the chorus hits, the guitar switches to a two-note <strong>octave grip</strong> on strings 5 and 3 (muting strings 6, 4, 2, and 1 with the side of the index finger), climbing up the D major scale one grip at a time before landing on wide one-finger Drop D power chords (<code>B5 → G5 → D5 → A5</code>)."
+          "html": "The verse is dense. So how does the chorus get bigger without turning to mud? By getting thinner first. Before the chorus hits, the guitar switches to a two-note <strong>octave grip</strong> on strings 5 and 3 (the side of the index finger mutes strings 6, 4, 2, and 1, so only the octave sounds), climbing the D major scale one grip at a time before landing on wide one-finger Drop D power chords (<code>B5 → G5 → D5 → A5</code>)."
         },
         {
           "t": "checkpoint",
@@ -580,7 +580,7 @@
         },
         {
           "t": "p",
-          "html": "Now build your own arrangement over the D major frame. Keep <code>A3 + C♯4</code> pinned while walking the low D string through a new bass order (<code>D → G → B → A</code>), silence the band guitar to carry the sixteen-note pulse yourself, or pin the study to your Stand."
+          "html": "Now make it yours over the D major frame. Keep <code>A3 + C♯4</code> pinned while you walk the low D string through a new bass order (<code>D → G → B → A</code>), and listen for the job the two held notes take on each time. Or silence the band guitar and carry the sixteenth-note pulse yourself. Pin the study to your Stand if you mean to come back to it."
         },
         {
           "t": "tool",
@@ -641,7 +641,7 @@
       "blocks": [
         {
           "t": "p",
-          "html": "Listen to the opening guitar arpeggio of <strong>Message in a Bottle</strong> (Sting &amp; Andy Summers / The Police, 1979). What gives it that wide, glassy ring is one harmonic building block: <strong>two perfect fifths stacked one on top of the other</strong> (root → fifth → ninth, an <code>add9</code> shell with no third). On guitar, those exact three pitches live on more than one string set — and choosing your route changes both hand span and string timbre."
+          "html": "Listen to the opening guitar arpeggio of <strong>Message in a Bottle</strong> (Sting &amp; Andy Summers / The Police, 1979). That wide, glassy ring comes from one building block: <strong>two perfect fifths stacked one on top of the other</strong> (root → fifth → ninth, an <code>add9</code> shell with no third). Here is the lucky part for a guitarist: those exact three pitches live on more than one string set, and the route you choose changes both the hand span and the tone of the strings."
         },
         {
           "t": "video",
@@ -658,7 +658,7 @@
         },
         {
           "t": "quote",
-          "html": "<strong>Teaching reduction notice:</strong> This study presents an original analytical reduction of the stacked-fifths <code>1–5–9</code> cell, a controlled multi-route comparison of identical MIDI pitches, an articulation gate study, and a creative variation prompt — never a full tab, score, or lyric copy."
+          "html": "<strong>Teaching reduction notice:</strong> This study presents an original analytical reduction of the stacked-fifths <code>1–5–9</code> cell, a controlled multi-route comparison of identical MIDI pitches, an articulation gate study, and a creative variation prompt. It is never a full tab, score, or lyric copy."
         },
         {
           "t": "h2",
@@ -667,7 +667,7 @@
         },
         {
           "t": "p",
-          "html": "A normal triad stacks thirds (<code>1 – 3 – 5</code> or <code>1 – ♭3 – 5</code>), declaring major or minor right away. Take <code>C♯</code>, jump up a perfect fifth (+7 semitones) to <code>G♯</code>, and jump up a second perfect fifth (+7 semitones more) to <code>D♯</code>. Together they span fourteen semitones — a major ninth — without a single third:"
+          "html": "A normal triad stacks thirds (<code>1 – 3 – 5</code> or <code>1 – ♭3 – 5</code>), which settles major or minor right away. Now stack something wider. Take <code>C♯</code>, jump up a perfect fifth (+7 semitones) to <code>G♯</code>, and jump up a second perfect fifth (+7 semitones more) to <code>D♯</code>. Together they span fourteen semitones, a major ninth, without a single third:"
         },
         {
           "t": "table",
@@ -694,7 +694,7 @@
         },
         {
           "t": "p",
-          "html": "Every route below sounds the <strong>exact same three MIDI pitches</strong>: <strong>C♯3 (49) → G♯3 (56) → D♯4 (63)</strong>. Switch between routes and watch the cross-string voice arrows show how the G–B major-third seam trades a 5-fret stretch for a compact 3-fret string skip."
+          "html": "Every route below sounds the <strong>exact same three MIDI pitches</strong>: <strong>C♯3 (49) → G♯3 (56) → D♯4 (63)</strong>. Guess which route is kindest to the hand before you switch. Then watch the arrows: across the G–B seam, where the two strings sit a major third apart, a 5-fret stretch turns into a compact 3-fret string skip."
         },
         {
           "t": "lab",
@@ -758,7 +758,7 @@
         },
         {
           "t": "p",
-          "html": "Pitches are only half the signature. Compare the exact same <code>4–6–8</code> cell when all three strings are held down so they ring across one another versus when each fretting finger releases right after picking to create a clipped New Wave gate:"
+          "html": "Pitches are only half the signature. The other half is how long each one lasts. Compare the exact same <code>4–6–8</code> cell two ways: with all three strings held down so they ring across one another, and with each fretting finger releasing right after the pick, for a clipped New Wave gate. Which of the two leaves more room for a drummer?"
         },
         {
           "t": "checkpoint",
@@ -818,7 +818,7 @@
         },
         {
           "t": "p",
-          "html": "Slide that exact frozen <code>1–5–9</code> shape across four roots — <code>C♯ → A → B → F♯</code> — and look at the twelve pitches it generates against the seven notes of <strong>C♯ natural minor</strong> (<code>C♯ – D♯ – E – F♯ – G♯ – A – B</code>):"
+          "html": "Slide that exact frozen <code>1–5–9</code> shape across four roots, <code>C♯ → A → B → F♯</code>, and check the twelve pitches it produces against the seven notes of <strong>C♯ natural minor</strong> (<code>C♯ – D♯ – E – F♯ – G♯ – A – B</code>). How many fall outside the scale?"
         },
         {
           "t": "table",
@@ -837,7 +837,7 @@
         },
         {
           "t": "check",
-          "html": "Because major and minor triads differ <strong>only in their third</strong>, and a <code>1–5–9</code> shell omits the third completely. And in C♯ natural minor, <code>i</code> (C♯m), <code>iv</code> (F♯m), <code>♭VI</code> (A), and <code>♭VII</code> (B) all naturally have a <strong>perfect fifth</strong> (+7) and a <strong>major ninth</strong> (+2) inside the scale!"
+          "html": "Because major and minor triads differ <strong>only in their third</strong>, and a <code>1–5–9</code> shell omits the third completely. And in C♯ natural minor, <code>i</code> (C♯m), <code>iv</code> (F♯m), <code>♭VI</code> (A), and <code>♭VII</code> (B) all naturally have a <strong>perfect fifth</strong> (+7) and a <strong>major ninth</strong> (+2) inside the scale."
         },
         {
           "t": "h2",
@@ -846,7 +846,7 @@
         },
         {
           "t": "p",
-          "html": "Withholding thirds for the entire verse sets up a classic arrangement payoff: when the chorus arrives on <code>A – D – E</code> and <code>F♯m – D</code> / <code>C♯m</code>, full strummed chords finally deliver the warm major and minor thirds the ear has been waiting for."
+          "html": "A verse with no thirds in it sets up a classic arrangement payoff. When the chorus arrives on <code>A – D – E</code> and <code>F♯m – D</code> / <code>C♯m</code>, full strummed chords finally supply the warm major and minor thirds the verse held back. The whole payoff is made by leaving something out."
         },
         {
           "t": "checkpoint",
@@ -871,7 +871,7 @@
         },
         {
           "t": "p",
-          "html": "Test your favourite route (<code>4–6–8</code> stretch, <code>4–6–4</code> G–B shortcut, or <code>9–11–13</code> upper neck) over the band below, silence the guitar to carry the arpeggio yourself, or save your variation to the Stand."
+          "html": "Take your favourite route (<code>4–6–8</code> stretch, <code>4–6–4</code> G–B shortcut, or <code>9–11–13</code> upper neck) over the band below. Then silence the guitar and carry the arpeggio yourself, and pin the variation to your Stand if it earns its place."
         },
         {
           "t": "tool",

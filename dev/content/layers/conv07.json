@@ -82,7 +82,7 @@
         },
         {
           "t": "p",
-          "html": "We’ll open up the chords, follow those moving notes, and use them to make choices on the guitar. By the end, you’ll have a way to hear the progression, a nearby route through its chords, and material for a melody or variation of your own."
+          "html": "Open up the chords, follow those moving notes, and use them to make choices on the guitar. By the end you’ll have a way to hear the progression, a nearby route through its chords, and material for a melody or variation of your own. First, press Play below. Two of the four chords don’t belong to the key. See if your ear can pick them out before the study names them."
         },
         {
           "t": "tool",
@@ -117,7 +117,7 @@
         },
         {
           "t": "quote",
-          "html": "<strong>Teaching reduction notice:</strong> The four-chord cycle <code>G – B – C – Cm</code> is an analytical reduction that isolates the song’s harmonic core for study, leaving room for the recording’s expressive embellishments. All interactive passages, picking exercises, and creative variations below are original Interval study arrangements — never a full tablature, score, or lyric transcription."
+          "html": "<strong>Teaching reduction notice:</strong> The four-chord cycle <code>G – B – C – Cm</code> is an analytical reduction that isolates the song’s harmonic core for study, leaving room for the recording’s expressive embellishments. All interactive passages, picking exercises, and creative variations below are original Interval study arrangements. They are never a full tablature, score, or lyric transcription."
         },
 
         {
@@ -131,7 +131,7 @@
         },
         {
           "t": "p",
-          "html": "Start with a familiar six-string <code>G</code> barre chord: <code>3–5–5–4–3–3</code> from low E to high E. Strummed bottom to top, those six strings produce <code>G2 – D3 – G3 – B3 – D4 – G4</code>. Open the chord up and those six pitches gather into just three labelled ingredient families:"
+          "html": "Start with a familiar six-string <code>G</code> barre chord: <code>3–5–5–4–3–3</code> from low E to high E. Strummed bottom to top, those six strings produce <code>G2 – D3 – G3 – B3 – D4 – G4</code>. Open the chord up and those six pitches sort into only three families. The guitar is repeating itself:"
         },
         {
           "t": "table",
@@ -212,7 +212,7 @@
         },
         {
           "t": "p",
-          "html": "The chord’s identity comes from those three relationships — root, third, and fifth. The <strong>voicing</strong> determines how you arrange them across the strings. Compare the full barre, the compact <code>5–4–3</code> triad, and open <code>G</code> side by side in the Chord Book:"
+          "html": "The chord’s identity comes from those three relationships: root, third and fifth. The <strong>voicing</strong> is how you arrange them across the strings. Compare the full barre, the compact <code>5–4–3</code> triad, and open <code>G</code> side by side in the Chord book:"
         },
         {
           "t": "tool",
@@ -235,7 +235,7 @@
         },
         {
           "t": "p",
-          "html": "Keep <code>G</code> as our tonal reference. The G major scale supplies seven notes: <code>G – A – B – C – D – E – F♯</code>. If we build triads on <code>G</code>, <code>B</code>, and <code>C</code> by taking alternate notes strictly from that collection, here is what G major naturally gives us:"
+          "html": "Keep <code>G</code> as home. The G major scale supplies seven notes: <code>G – A – B – C – D – E – F♯</code>. Build triads on <code>G</code>, <code>B</code>, and <code>C</code> by taking alternate notes strictly from that collection, and here is what G major gives you:"
         },
         {
           "t": "table",
@@ -249,7 +249,7 @@
         },
         {
           "t": "p",
-          "html": "Undo and restore those two alterations yourself. Use the two independent switches below — <code>Bm / B</code> for the second chord and <code>C / Cm</code> for the fourth chord — to audition all four combinations with matched timing, register, voicing, and bass support. Notice how each alteration contributes on its own, then how they feel working together, in whatever words make sense to your ear:"
+          "html": "Undo and restore those two alterations yourself. The two switches below work independently, <code>Bm / B</code> for the second chord and <code>C / Cm</code> for the fourth, so you can audition all four combinations with matched timing, register, voicing, and bass support. Listen for what each alteration adds on its own, then for the two together, and describe it in whatever words make sense to your ear:"
         },
         {
           "t": "lab",
@@ -347,7 +347,7 @@
         },
         {
           "t": "p",
-          "html": "Now isolate each single-note change up close. First compare Bar 2’s <code>B major</code> against diatonic <code>B minor</code>:"
+          "html": "Now take each single-note change up close. First compare bar 2’s <code>B major</code> with the diatonic <code>B minor</code>. Only one note differs. Which way does it move?"
         },
         {
           "t": "lab",
@@ -387,7 +387,7 @@
         },
         {
           "t": "p",
-          "html": "Next, give <code>C → Cm</code> room to be heard. Freeze <code>C major</code>: keep <code>C</code> and <code>G</code> sounding where they are while <code>E</code> snaps discretely one fret lower to <code>E♭</code> (a clean chord-tone change, not a pitch bend). Above <code>C</code>, <code>E</code> is a major third and <code>E♭</code> is a minor third; <code>C</code> and <code>G</code> stayed where they were. Changing that one chord tone changed the chord’s quality:"
+          "html": "Next, give <code>C → Cm</code> room to be heard. Freeze <code>C major</code>: keep <code>C</code> and <code>G</code> sounding where they are while <code>E</code> steps one fret lower to <code>E♭</code> (a clean change of chord tone, not a bend). Above <code>C</code>, <code>E</code> is a major third and <code>E♭</code> is a minor third. Two notes stayed put, one sank a fret, and the chord changed its quality:"
         },
         {
           "t": "lab",
@@ -512,7 +512,7 @@
         },
         {
           "t": "p",
-          "html": "This is the lesson’s central reveal. The bass roots travel long distances across the neck — <code>G2 → B2 → C3 → C3 → G2</code> — while the three upper voices on the <code>D</code>, <code>G</code>, and <code>B</code> strings barely move a finger’s width:"
+          "html": "This is the lopsided thing at the centre of the study. The bass roots travel long distances across the neck, <code>G2 → B2 → C3 → C3 → G2</code>, while the three upper voices on the <code>D</code>, <code>G</code>, and <code>B</code> strings barely move a finger’s width:"
         },
         {
           "t": "table",
@@ -705,7 +705,7 @@
         },
         {
           "t": "p",
-          "html": "Keep our compact <code>C/G</code> chord active: <code>G3 – C4 – E4</code>. Those exact three pitches — in the exact same octaves — live in two different places on the neck: frets <code>5–5–5</code> on the <code>D/G/B</code> strings, and frets <code>10–10–9</code> on the <code>A/D/G</code> strings. Lowering <code>E4</code> to <code>E♭4</code> turns <code>5–5–5</code> into <code>5–5–4</code> and <code>10–10–9</code> into <code>10–10–8</code>:"
+          "html": "Keep the compact <code>C/G</code> chord active: <code>G3 – C4 – E4</code>. Those exact three pitches, in the exact same octaves, live in two different places on the neck: frets <code>5–5–5</code> on the <code>D/G/B</code> strings, and frets <code>10–10–9</code> on the <code>A/D/G</code> strings. Lowering <code>E4</code> to <code>E♭4</code> turns <code>5–5–5</code> into <code>5–5–4</code> and <code>10–10–9</code> into <code>10–10–8</code>:"
         },
         {
           "t": "lab",
@@ -778,7 +778,7 @@
         },
         {
           "t": "p",
-          "html": "Expand those two compact cores into their full <strong>CAGED</strong> chord families and CAGED immediately answers a practical question — <em>Where else can I make this sound?</em>"
+          "html": "Expand those two compact cores into their full <strong>CAGED</strong> chord families, and CAGED answers a practical question: <em>Where else can I make this sound?</em>"
         },
         {
           "t": "table",
@@ -800,7 +800,7 @@
         },
         {
           "t": "p",
-          "html": "Now <strong>turn the chord into time</strong>. Sound the compact chord together first, then distribute those exact same notes through a simple original picking pattern (<code>D string → G string → B string → G string</code>):"
+          "html": "Now <strong>turn the chord into time</strong>. Sound the compact chord together first, then spread those exact same notes through a simple original picking pattern (<code>D string → G string → B string → G string</code>):"
         },
         {
           "t": "lab",
@@ -866,7 +866,7 @@
         },
         {
           "t": "p",
-          "html": "An <strong>arpeggio</strong> unfolds the chord through time. Its notes still belong to the chord you were just inspecting. Practice the finger transitions across all four chords right here:"
+          "html": "That was an <strong>arpeggio</strong>: a chord unfolded through time. Its notes still belong to the chord you were just inspecting. Now practice the finger moves across all four chords right here, and look for what stays:"
         },
         {
           "t": "tool",
@@ -889,7 +889,7 @@
         },
         {
           "t": "p",
-          "html": "A chord can arrive as one attack or unfold as an arpeggio. Notes can ring across one another or leave gaps. The guitar can add an accent, lean into the groove, or leave room for another part. The pitches give us one part of the musical identity — listen now to what the performance contributes."
+          "html": "A chord can arrive as one attack or unfold as an arpeggio. Notes can ring across one another or leave gaps. The guitar can add an accent, lean into the groove, or leave room for another part. The pitches are only one part of the musical identity. Listen now for what the performance adds."
         },
         {
           "t": "p",
@@ -982,7 +982,7 @@
         },
         {
           "t": "p",
-          "html": "Now try a revealing rock-arrangement experiment: <strong>remove the thirds</strong>. Strip all four chords down to root-and-fifth power chords (<code>G5 – B5 – C5 – C5</code>). Because both <code>E</code> and <code>E♭</code> have been removed, the <code>C</code>-to-<code>Cm</code> distinction disappears completely from that guitar part! Then add our small upper line (<code>D – D♯ – E – E♭ – D</code>) back on top:"
+          "html": "Now a rock-arrangement experiment: <strong>remove the thirds</strong>. Strip all four chords down to root-and-fifth power chords (<code>G5 – B5 – C5 – C5</code>). Before you press Play, predict what happens to the last two bars. With both <code>E</code> and <code>E♭</code> gone, the <code>C</code>-to-<code>Cm</code> change vanishes from that guitar part. The progression has quietly lost a chord. Then put the small upper line (<code>D – D♯ – E – E♭ – D</code>) back on top:"
         },
         {
           "t": "lab",
@@ -1067,7 +1067,7 @@
         },
         {
           "t": "p",
-          "html": "Place two fingers on adjacent B-string frets: <code>D</code> (fret 3) and <code>D♯</code> (fret 4). Switch the accompaniment underneath between <code>G major</code> and <code>B major</code> while keeping two distinct references in sight — <strong>Home: G</strong> and <strong>Current chord</strong> — so scale degree and chord interval never quietly blur into one another:"
+          "html": "Place two fingers on adjacent B-string frets: <code>D</code> (fret 3) and <code>D♯</code> (fret 4). Switch the accompaniment underneath between <code>G major</code> and <code>B major</code> while keeping two distinct references in sight, <strong>Home: G</strong> and <strong>Current chord</strong>, so that scale degree and chord interval never blur into one another:"
         },
         {
           "t": "table",
@@ -1297,11 +1297,11 @@
         },
         {
           "t": "p",
-          "html": "Now that your ear and hands know what the notes are doing, deeper music-theory names become useful descriptions of sounds you have already heard and manipulated — rather than labels to memorise in the abstract."
+          "html": "The names come last on purpose. Now that your hands and ears have done the work, the theory terms describe sounds you have already made and moved, and stop being labels to memorise in the abstract. Theory, being theory, has several names for these four chords."
         },
         {
           "t": "p",
-          "html": "<strong>1. Borrowed minor <code>iv</code> (parallel mode mixture).</strong> Keep <code>G</code> fixed as home on the real Mode Rule below and compare <strong>G major (Ionian)</strong> with <strong>parallel G minor (Aeolian)</strong>. Notice that parallel <code>G minor</code> shares the same tonic <code>G</code> (distinct from relative <code>E minor</code>, which shares G major’s notes). Parallel G minor differs at three degrees — <code>B/B♭</code>, <code>E/E♭</code>, and <code>F♯/F</code> — making <code>C – E♭ – G</code> (<code>Cm = iv</code>) available to borrow for a single bar before returning home to <code>G major</code>:"
+          "html": "<strong>1. Borrowed minor <code>iv</code> (parallel mode mixture).</strong> Keep <code>G</code> fixed as home on the real Mode Rule below and compare <strong>G major (Ionian)</strong> with <strong>parallel G minor (Aeolian)</strong>. Notice that parallel <code>G minor</code> shares the same tonic <code>G</code> (distinct from relative <code>E minor</code>, which shares G major’s notes). Parallel G minor differs at three degrees, <code>B/B♭</code>, <code>E/E♭</code> and <code>F♯/F</code>, which makes <code>C – E♭ – G</code> (<code>Cm = iv</code>) available to borrow for a single bar before returning home to <code>G major</code>:"
         },
         {
           "t": "lab",
@@ -1392,7 +1392,7 @@
         },
         {
           "t": "p",
-          "html": "<strong>4. Scale-collection experiments over held chords.</strong> What full seven-note collections fit when one chord is held? Replacing <code>D</code> with <code>D♯</code> inside the G-major collection gives <code>G A B C D♯ E F♯</code> — the pitches of <strong>E harmonic minor</strong>, which heard from <code>B</code> is <strong>B Phrygian dominant</strong> (<code>B C D♯ E F♯ G A</code>). Replacing <code>E</code> with <code>E♭</code> while retaining G major’s other pitches gives <strong>G harmonic major</strong> (<code>G A B C D E♭ F♯</code>), which contains <code>Cm</code>. And viewing plain G major from <code>C</code> gives <strong>C Lydian</strong> intervals locally without making <code>C</code> the song’s tonal centre. Audition all three colours below:"
+          "html": "<strong>4. Scale-collection experiments over held chords.</strong> What full seven-note collections fit when one chord is held? Replacing <code>D</code> with <code>D♯</code> inside the G-major collection gives <code>G A B C D♯ E F♯</code>, the pitches of <strong>E harmonic minor</strong>, which heard from <code>B</code> is <strong>B Phrygian dominant</strong> (<code>B C D♯ E F♯ G A</code>). Replacing <code>E</code> with <code>E♭</code> while retaining G major’s other pitches gives <strong>G harmonic major</strong> (<code>G A B C D E♭ F♯</code>), which contains <code>Cm</code>. And viewing plain G major from <code>C</code> gives <strong>C Lydian</strong> intervals locally without making <code>C</code> the song’s tonal centre. Audition all three colours below:"
         },
         {
           "t": "lab",
@@ -1459,7 +1459,7 @@
         },
         {
           "t": "p",
-          "html": "You’ve opened a voicing, chosen a band sound, and shaped the beginning of a phrase — and any moment you marked <em>Keep this for my study</em> sits safely on your Stand without altering this reference lesson or your unrelated saved Jams. Now turn the discovery into music of your own across three directions:"
+          "html": "You’ve opened a voicing, chosen a band sound, and shaped the beginning of a phrase. Any moment you marked <em>Keep this for my study</em> sits safely on your Stand without altering this reference lesson or your unrelated saved Jams. Now turn the discovery into music of your own, in any of three directions:"
         },
         {
           "t": "table",
@@ -1517,7 +1517,7 @@
         },
         {
           "t": "p",
-          "html": "Before finishing, make <strong>transposition</strong> one final revelation. Move our compact <code>D/G/B</code> grips up two frets from <strong>G major</strong> into <strong>A major</strong>:<ul><li>First, <code>G – C – Cm – G</code> maps to <code>A – D – Dm – A</code>, where lowering <code>D major</code>’s third moves <code>F♯ → F♮</code>.</li><li>For the full progression, <code>G – B – C – Cm</code> becomes <code>A – C♯ – D – Dm</code> at frets <code>7–6–5 → 6–6–6 → 7–7–7 → 7–7–6</code>.</li><li>Look at the B-string upper line now: <code>E – E♯ – F♯ – F – E</code> (frets <code>5 – 6 – 7 – 6 – 5</code>). <strong><code>E♯</code> and <code>F</code> share fret 6 all over again!</strong> Every pitch, chord symbol, degree, route, and enharmonic relationship updates together — and even on a 4-string <strong>ukulele</strong> (<code>G C E A</code>), C-string frets <code>2 → 3 → 4 → 3</code> carry the exact same thread.</li></ul>"
+          "html": "Before finishing, try one last move: <strong>transposition</strong>. Shift the compact <code>D/G/B</code> grips up two frets from <strong>G major</strong> into <strong>A major</strong>:<ul><li>First, <code>G – C – Cm – G</code> maps to <code>A – D – Dm – A</code>, where lowering <code>D major</code>’s third moves <code>F♯ → F♮</code>.</li><li>For the full progression, <code>G – B – C – Cm</code> becomes <code>A – C♯ – D – Dm</code> at frets <code>7–6–5 → 6–6–6 → 7–7–7 → 7–7–6</code>.</li><li>Look at the B-string upper line now: <code>E – E♯ – F♯ – F – E</code> (frets <code>5 – 6 – 7 – 6 – 5</code>). <strong><code>E♯</code> and <code>F</code> share fret 6 all over again!</strong> Every pitch, chord symbol, degree, route, and enharmonic relationship updates together. Even on a 4-string <strong>ukulele</strong> (<code>G C E A</code>), C-string frets <code>2 → 3 → 4 → 3</code> carry the exact same thread.</li></ul>"
         },
         {
           "t": "lab",

@@ -77,7 +77,7 @@
       "blocks": [
         {
           "t": "p",
-          "html": "<strong>Short answer:</strong> you do not escape a scale box by abandoning it. Keep your hand in one comfortable four-fret span and read three different layers inside those exact frets: <strong>where pitches repeat</strong>, <strong>which notes belong to the neighbouring box too</strong>, and <strong>which notes belong to the chord sounding right now</strong>."
+          "html": "You don’t get out of a scale box by leaving it. Keep your hand in one comfortable four-fret span and ask three questions of those same frets: <strong>where does this pitch repeat</strong>, <strong>which notes belong to the neighbouring box too</strong>, and <strong>which notes belong to the chord sounding right now</strong>."
         },
         {
           "t": "h2",
@@ -86,7 +86,7 @@
         },
         {
           "t": "p",
-          "html": "A piano has one key for <code>E3</code>. A guitar in standard tuning has three places for that exact pitch: string 4 fret 2, string 5 fret 7, and string 6 fret 12. Same frequency, three string gauges, and three different hand neighbourhoods. Tap any note on the neck below to see its exact unisons (double rings) and octaves (dashed rings):"
+          "html": "A piano has one key for <code>E3</code>. A guitar in standard tuning has three places for it: string 4 fret 2, string 5 fret 7, and string 6 fret 12. Same pitch each time, on a thicker string each time, so the tone rounds off as the hand moves up the neck. Tap any note on the neck below to see its exact unisons (double rings) and octaves (dashed rings)."
         },
         {
           "t": "lens",
@@ -148,7 +148,7 @@
         },
         {
           "t": "p",
-          "html": "When a solo sounds aimless, the hand is treating all seven scale notes as equal. Inside every scale box sits a three-note triad (<code>1–3–5</code>), two extra pentatonic notes, and two sensitive half-step colour notes. Step through the three stages below without moving your hand from frets 7–10:"
+          "html": "When a solo sounds aimless, the hand is usually treating all seven scale notes as equals, and they aren’t. Inside every scale box sits a three-note triad (<code>1–3–5</code>), two more notes that complete the pentatonic, and two colour notes. In major, each colour note sits a half step from a chord tone, which is why it leans. Step through the three stages below without moving your hand from frets 7–10."
         },
         {
           "t": "lens",
@@ -158,7 +158,7 @@
         },
         {
           "t": "p",
-          "html": "When the harmony changes from <code>C</code> to <code>Am</code>, you still do not have to jump up or down the neck: two of the three chord tones stay on the exact same frets while one voice moves a whole step."
+          "html": "When the harmony changes from <code>C</code> to <code>Am</code>, you still don’t have to jump up or down the neck: two of the three chord tones stay on exactly the same frets while one voice moves a whole step."
         },
         {
           "t": "tool",
@@ -176,7 +176,7 @@
         },
         {
           "t": "p",
-          "html": "Every fretboard in Interval — Neck, Boxes, Chords, Harmony, Intervals, Jam, and Practice — uses the same four geometric shapes so your eye reads function before reading text:"
+          "html": "Every neck in Interval (Neck, Boxes, Chords, Harmony, Intervals, Jam and Practice) uses the same four marks, so your eye reads a note’s job before it reads a word:"
         },
         {
           "t": "table",
@@ -307,7 +307,7 @@
       "blocks": [
         {
           "t": "p",
-          "html": "<strong>Short answer:</strong> the circle of fifths arranges all twelve pitch classes so neighbours sit a <strong>perfect fifth</strong> apart instead of a semitone apart. That single ordering does three jobs at once: it counts sharps and flats one note at a time, groups the six main chords of any key into one contiguous arc, and traces the falling-fifths gravity behind progressions like <code>ii–V–I</code>."
+          "html": "The circle of fifths puts the twelve notes in a ring so that neighbours sit a <strong>perfect fifth</strong> apart, not a semitone. That one reordering does three jobs: it counts sharps and flats one note at a time, it gathers the chords of a key into one small arc, and it shows the falling fifths behind progressions like <code>ii–V–I</code>."
         },
         {
           "t": "h2",
@@ -316,7 +316,7 @@
         },
         {
           "t": "p",
-          "html": "Put C at twelve o’clock. Step <strong>clockwise</strong> and each key rises by a perfect fifth: <code>C → G → D → A → E → B → F♯</code>. Step <strong>anticlockwise</strong> and each key falls by a fifth (or rises by a fourth): <code>C → F → B♭ → E♭ → A♭ → D♭ → G♭</code>. Hear that pull directly on the live wheel from <strong>Fretboard › Harmony</strong> before counting any accidentals:"
+          "html": "Put C at twelve o’clock. Step <strong>clockwise</strong> and each key rises by a perfect fifth: <code>C → G → D → A → E → B → F♯</code>. Step <strong>anticlockwise</strong> and each key falls by a fifth (or rises by a fourth): <code>C → F → B♭ → E♭ → A♭ → D♭ → G♭</code>. Hear it on the live wheel below, the same one as in <strong>Fretboard › Harmony</strong>, before you count a single accidental. One thing to listen for: which direction sounds like arriving?"
         },
         {
           "t": "tool",
@@ -338,7 +338,7 @@
         },
         {
           "t": "p",
-          "html": "C major uses the seven natural notes <code>C–D–E–F–G–A–B</code>. Start on G with those same notes and the top step (<code>F → G</code>) is a whole tone instead of a leading-tone semitone. Raising <strong>one note</strong> — <code>F → F♯</code> — restores the major-scale step pattern while keeping the other six notes untouched."
+          "html": "C major uses the seven natural notes <code>C–D–E–F–G–A–B</code>. Start on G with those same notes and the last step up to home (<code>F → G</code>) is a whole tone, where a major scale has a semitone. Raise <strong>one note</strong>, <code>F → F♯</code>, and the major pattern is back, with the other six notes untouched. That is the whole price of one step round the wheel."
         },
         {
           "t": "tool",
@@ -354,7 +354,7 @@
         },
         {
           "t": "p",
-          "html": "Keep stepping clockwise and sharps accumulate in fifths: <strong>F♯, C♯, G♯, D♯, A♯, E♯, B♯</strong>. Step anticlockwise from C and flats accumulate in the exact reverse order: <strong>B♭, E♭, A♭, D♭, G♭, C♭, F♭</strong>."
+          "html": "Keep stepping clockwise and the sharps arrive a fifth apart: <strong>F♯, C♯, G♯, D♯, A♯, E♯, B♯</strong>. Step anticlockwise from C and the flats arrive in exactly the reverse order: <strong>B♭, E♭, A♭, D♭, G♭, C♭, F♭</strong>. Read one list backwards and you have the letters of the other."
         },
         {
           "t": "h2",
@@ -449,7 +449,7 @@
         },
         {
           "t": "p",
-          "html": "At the bottom of the wheel, three spokes carry two enharmonic names each: <strong>B / C♭</strong>, <strong>F♯ / G♭</strong>, and <strong>C♯ / D♭</strong>. Twelve fifths span 84 semitones (exact seven octaves in twelve-tone equal temperament), closing the line of fifths into a circle."
+          "html": "At the bottom of the wheel, three spokes carry two names each: <strong>B / C♭</strong>, <strong>F♯ / G♭</strong> and <strong>C♯ / D♭</strong>. That is where the sharp keys and the flat keys meet. Twelve fifths add up to 84 semitones, which in equal temperament is exactly seven octaves, so the line of fifths comes back to its starting note and closes into a circle."
         },
         {
           "t": "h2",
@@ -458,7 +458,7 @@
         },
         {
           "t": "p",
-          "html": "The middle ring pairs every major key with its <strong>relative minor</strong> on the same spoke (<code>C major ↔ A minor</code>, <code>G major ↔ E minor</code>): identical seven notes, different home. A <strong>parallel minor</strong> keeps the same home note and shifts three spokes anticlockwise (<code>C major → C minor</code>, borrowing E♭ major’s three flats: <code>E♭, A♭, B♭</code>)."
+          "html": "The middle ring pairs every major key with its <strong>relative minor</strong> on the same spoke (<code>C major ↔ A minor</code>, <code>G major ↔ E minor</code>): the same seven notes, a different home. A <strong>parallel minor</strong> keeps the home note and sits three spokes anticlockwise (<code>C major → C minor</code>, which takes E♭ major’s three flats: <code>E♭, A♭, B♭</code>)."
         },
         {
           "t": "table",
@@ -497,7 +497,7 @@
         },
         {
           "t": "p",
-          "html": "Beginners sometimes confuse a spoke (\"D major the key\") with a chord. Look through the seven-note keyhole around any major tonic: its anticlockwise neighbour is <strong>IV</strong>, its clockwise neighbour is <strong>V</strong>, the three relative minors on the middle ring are <strong>ii, vi, iii</strong>, and the inner ring holds <strong>vii°</strong>. All seven diatonic chords sit together in one compact window:"
+          "html": "A spoke names a key, and it also names a chord. Look through the keyhole around any major key’s home spoke: its anticlockwise neighbour is <strong>IV</strong>, its clockwise neighbour is <strong>V</strong>, the three relative minors on the middle ring are <strong>ii, vi, iii</strong>, and the inner ring holds <strong>vii°</strong>. All seven chords of the key sit together in one small window:"
         },
         {
           "t": "tool",
@@ -516,7 +516,7 @@
         },
         {
           "t": "p",
-          "html": "Walk anticlockwise through that keyhole — <code>Dm → G7 → C</code> (<code>ii → V7 → I</code>) — and every root falls by a fifth while the guide tones step smoothly by semitone (<code>F → E</code> and <code>B → C</code>). Press Play along below and switch between C and G to hear how the Roman numerals hold steady while every chord name shifts one spoke clockwise:"
+          "html": "Walk anticlockwise through that keyhole, <code>Dm → G7 → C</code> (<code>ii → V7 → I</code>), and every root falls by a fifth while two inner notes close in by a semitone each (<code>F → E</code> and <code>B → C</code>). Press Play along below, then switch between C and G. The numerals hold steady while every chord name moves one spoke clockwise."
         },
         {
           "t": "tool",
@@ -529,7 +529,7 @@
         },
         {
           "t": "p",
-          "html": "When a song in C major plays <strong>D7 → G</strong>, it borrows one note from one spoke clockwise (<code>F♯</code>) so D becomes a temporary dominant (<code>V7/V</code>) pointing at G. Minor keys do the same thing at cadences, raising their seventh degree (for example <code>D → D♯</code> in E minor so <code>Bm</code> becomes <code>B7 → Em</code>):"
+          "html": "When a song in C major plays <strong>D7 → G</strong>, it borrows one note from one spoke clockwise (<code>F♯</code>), and that turns D into a temporary dominant (<code>V7/V</code>) pointing at G. Minor keys do the same thing at cadences: they raise their seventh degree, <code>D → D♯</code> in E minor, so that <code>Bm</code> becomes <code>B7 → Em</code>. The wheel below plays both fifth chords into home."
         },
         {
           "t": "tool",
@@ -918,7 +918,7 @@
         },
         {
           "t": "p",
-          "html": "<strong>Mental rehearsal</strong> is working through music without playing it: hearing it, picturing the fretboard, feeling the movement. It helps most once you know the music accurately; rehearsing a wrong version in your head just stores the wrong version. Keep it specific: picture bar 12’s D♯4 rising to E4 at bar 13, the chord changing underneath, and your hand moving."
+          "html": "<strong>Mental rehearsal</strong> is working through music without playing it: hearing it, picturing the neck, feeling the movement. It helps most once you know the music accurately; rehearsing a wrong version in your head just stores the wrong version. Keep it specific: picture bar 12’s D♯4 rising to E4 at bar 13, the chord changing underneath, and your hand moving."
         },
         {
           "t": "quote",
@@ -1182,7 +1182,7 @@
         },
         {
           "t": "p",
-          "html": "Hear <strong>C4 to E4 · major third</strong>, then <strong>C4 to E♭4 · minor third</strong>. One note moved by one fret, and the pair went from bright to noticeably darker. Small changes of distance, large changes of character: most of this article is about that."
+          "html": "Hear <strong>C4 to E4 · major third</strong>. Before you press the second one, guess how far a note has to move to darken the pair. Then hear <strong>C4 to E♭4 · minor third</strong>: one fret. Small changes of distance, large changes of character, and most of this page is about that."
         },
         {
           "t": "h2",
@@ -1374,7 +1374,7 @@
         },
         {
           "t": "p",
-          "html": "<strong>Transposition</strong> moves music up or down while keeping every distance the same."
+          "html": "<strong>Transposition</strong> moves music up or down while keeping every distance the same. In the figure, see whether your ear knows the second version before your head does."
         },
         {
           "t": "figure",
@@ -1531,7 +1531,7 @@
         },
         {
           "t": "p",
-          "html": "The same goes for <strong>consonance</strong> and <strong>dissonance</strong>. They describe how settled or tense a combination feels in a style. Neither one means right or wrong. The tritone you heard earlier is exactly the tension a lot of music goes looking for."
+          "html": "The same goes for <strong>consonance</strong> and <strong>dissonance</strong>. They describe how settled or tense a combination feels in a style. Neither one means right or wrong. The tritone in the landmarks figure is exactly the tension a lot of music goes looking for."
         },
         {
           "t": "quote",
@@ -1575,7 +1575,7 @@
         },
         {
           "t": "p",
-          "html": "Hear <strong>C major · framed melody</strong>, then <strong>A natural minor · same melody</strong>. Not one note of the scale is different. What changed is where the music keeps returning, and that changes what every note means."
+          "html": "Hear <strong>C major · framed melody</strong>, then <strong>A natural minor · same melody</strong>, and listen for the note each one keeps coming back to. Not one note of the scale is different. What changed is where the music keeps returning, and that changes what every note means."
         },
         {
           "t": "h2",
@@ -1592,7 +1592,7 @@
         },
         {
           "t": "p",
-          "html": "Don’t confuse the tonic of a key with the root of whatever chord is playing. A G chord in C major has G as its root, but C is still home, and you can feel the G chord leaning towards it."
+          "html": "Don’t confuse the tonic of a key with the root of whatever chord is playing. A G chord in C major has G as its root, but C is still home, and the G chord leans towards it, which is why a song in C that stops on G sounds unfinished."
         },
         {
           "t": "p",
@@ -1725,7 +1725,7 @@
         },
         {
           "t": "p",
-          "html": "These two words name two different relationships, and mixing them up is one of the most common mistakes in theory."
+          "html": "Two words, two relationships, and theory has done its best to make them sound alike."
         },
         {
           "t": "p",
@@ -2125,7 +2125,7 @@
         },
         {
           "t": "p",
-          "html": "Three strings, two pitch classes, no third. Without B or B♭ it’s neither major nor minor, which is exactly why it fits under both, and why distorted guitars love it: thirds can turn muddy under heavy distortion, fifths stay clean. Strictly speaking a two-note sound is a <strong>dyad</strong>, not a triad. “Power chord” is guitarists’ usage, and it isn’t going anywhere."
+          "html": "Three strings, two pitch classes, no third. Without B or B♭ it’s neither major nor minor, which is exactly why it fits under both, and why it suits distortion: thirds can turn muddy under heavy distortion, fifths stay clean. Strictly speaking a two-note sound is a <strong>dyad</strong>, not a triad. “Power chord” is guitarists’ usage, and it isn’t going anywhere."
         },
         {
           "t": "p",
@@ -2338,7 +2338,7 @@
         },
         {
           "t": "p",
-          "html": "Nobody plays every note of a C13 on a guitar. The symbol describes the harmony; an arrangement chooses which notes to sound, and who sounds them. If a bassist covers the root, the guitar can play the third, seventh and one extension. An unaltered fifth is usually the first thing to go. An altered fifth, or the third, is usually doing more to identify the chord, so check before dropping those."
+          "html": "Nobody plays every note of a C13 on a guitar. Spelled out in full it has seven notes, and the guitar has six strings. The symbol describes the harmony; an arrangement chooses which notes to sound, and who sounds them. If a bassist covers the root, the guitar can play the third, seventh and one extension. An unaltered fifth is usually the first thing to go. An altered fifth, or the third, is usually doing more to identify the chord, so check before dropping those."
         },
         {
           "t": "p",
@@ -2494,7 +2494,7 @@
         },
         {
           "t": "p",
-          "html": "Both bars contain six equal eighth notes on open E. Hear <strong>3/4 · three pairs</strong>, counted <strong>1 &amp; · 2 &amp; · 3 &amp;</strong>, then <strong>6/8 · two threes</strong>, counted <strong>1 la li · 2 la li</strong>. The notes don’t change. The grouping does, and you can hear where the weight falls."
+          "html": "Both bars contain six equal eighth notes on open E. Hear <strong>3/4 · three pairs</strong>, counted <strong>1 &amp; · 2 &amp; · 3 &amp;</strong>, then <strong>6/8 · two threes</strong>, counted <strong>1 la li · 2 la li</strong>. The notes don’t change. The grouping does. Count how many times the weight lands in each bar before you read on."
         },
         {
           "t": "img",
@@ -2621,7 +2621,7 @@
         },
         {
           "t": "p",
-          "html": "Hear <strong>Tied across 3 · three attacks</strong>, then <strong>Struck again on 3 · four attacks</strong>. Same pitch, same tempo, same bar length. The only difference is whether beat 3 gets a fresh attack, and it’s a big difference. That brings us to syncopation."
+          "html": "Hear <strong>Tied across 3 · three attacks</strong>, then <strong>Struck again on 3 · four attacks</strong>. Same pitch, same tempo, same bar length. The only difference is whether beat 3 gets a fresh attack, and it’s a big difference. It has a name, too, and that is the next section."
         },
         {
           "t": "img",
@@ -2722,7 +2722,7 @@
       "replaceBlocks": [
         {
           "t": "p",
-          "html": "The fretboard is organised by two rules. Along a string, every fret is a semitone. Across the strings, the tuning sets the starting notes. Almost everything that looks complicated about the neck, repeated notes, movable shapes, the odd bend at the B string, falls out of those two rules."
+          "html": "The neck is organised by two rules. Along a string, every fret is a semitone. Across the strings, the tuning sets the starting notes. Almost everything that looks complicated about the neck, repeated notes, movable shapes, the odd bend at the B string, falls out of those two rules."
         },
         {
           "t": "p",
@@ -2886,7 +2886,7 @@
         },
         {
           "t": "p",
-          "html": "Two notes at exactly the same pitch make a <strong>unison</strong>. Two with the same name twelve semitones apart make an <strong>octave</strong>. Both are landmarks, and they’re easy to confuse on a fretboard."
+          "html": "Two notes at exactly the same pitch make a <strong>unison</strong>. Two with the same name twelve semitones apart make an <strong>octave</strong>. Both are landmarks, and they’re easy to confuse on the neck."
         },
         {
           "t": "figure",
@@ -3095,7 +3095,7 @@
         },
         {
           "t": "p",
-          "html": "The cleanest ear exercise is a comparison where only one thing changes."
+          "html": "The cleanest ear exercise is a comparison where only one thing changes, because then there is only one thing to listen for."
         },
         {
           "t": "figure",
@@ -3104,7 +3104,7 @@
         },
         {
           "t": "p",
-          "html": "Hear <strong>A · C4–D4–E4</strong>, then <strong>B · C4–D4–E♭4</strong>. Same rhythm (short, short, long), same tone, same first two notes. Both rise twice. Only the final step differs: two semitones in A, one in B."
+          "html": "Hear <strong>A · C4–D4–E4</strong>, then <strong>B · C4–D4–E♭4</strong>, and say which note changed before you read on. Same rhythm (short, short, long), same tone, same first two notes. Both rise twice. Only the final step differs: two semitones in A, one in B."
         },
         {
           "t": "table",
@@ -3377,7 +3377,7 @@
         },
         {
           "t": "p",
-          "html": "Hear <strong>Melody alone</strong>. It’s simple, and it works. The rest of this reading is about why."
+          "html": "Hear <strong>Melody alone</strong>, and notice which moment your ear goes to first. It’s simple, and it works. The rest of this reading is about why."
         },
         {
           "t": "h2",
@@ -3635,7 +3635,7 @@
         },
         {
           "t": "p",
-          "html": "We’ll use the traditional round <em>Frère Jacques</em>, in C."
+          "html": "The tune is the traditional round <em>Frère Jacques</em>, in C. It repeats itself shamelessly, which is about to be useful."
         },
         {
           "t": "figure",
@@ -3649,7 +3649,7 @@
         },
         {
           "t": "p",
-          "html": "Hear <strong>Melody on its own</strong> and listen to just the first four notes. They start and end on the same pitch: a handy anchor."
+          "html": "Hear <strong>Melody on its own</strong> and listen to just the first four notes. Do they end where they started? They do: the same pitch at both ends, which makes a handy anchor."
         },
         {
           "t": "p",
@@ -3657,7 +3657,7 @@
         },
         {
           "t": "p",
-          "html": "If you don’t know which string to try, play any note and ask one question: is the melody’s note higher or lower? Then move in that direction. You’ll be within a few frets in seconds."
+          "html": "If you don’t know which string to try, play any note and ask one question: is the melody’s note higher or lower? Then move in that direction. Asked a few times over, that one question closes in on any note."
         },
         {
           "t": "p",
@@ -3754,7 +3754,7 @@
         },
         {
           "t": "p",
-          "html": "On a song you want to learn, choose one part you can hear clearly. Not the whole arrangement: one part. Find its first note using step 1, its shape using step 2, and look for repeats. Write down what you’ve found, with question marks for anything you’re unsure of. Tomorrow, try to play it before you listen again."
+          "html": "On a song you want to learn, choose one part you can hear clearly. Not the whole arrangement: one part. Find its first note using step 1, its shape using step 2, and look for repeats. Write down what you’ve found, with question marks for anything you’re unsure of. Tomorrow, try to play it before you listen again, because that shows what your ear kept overnight."
         },
         {
           "t": "quote",
@@ -5347,7 +5347,7 @@
         },
         {
           "t": "p",
-          "html": "Before memorizing five or seven isolated patterns, see where all of them come from: <strong>one single 1D step pattern folded onto strings tuned in fourths</strong>, plus one known wrinkle where the G and B strings sit a major third apart."
+          "html": "Both systems come from the same place: <strong>one line of steps, folded onto strings tuned in fourths</strong>, with one known wrinkle where the G and B strings sit a major third apart. Fold it yourself below before you memorize five or seven separate patterns."
         },
         {
           "t": "lab",
@@ -7468,7 +7468,7 @@
         },
         {
           "t": "p",
-          "html": "Hear <strong>A, then A7 · one finger lifts</strong>. Lifting one finger uncovers the open G string. Then <strong>E7 to A · the pull home</strong> shows what the added note is for: it makes the chord want to move."
+          "html": "Hear <strong>A, then A7 · one finger lifts</strong>. Lifting one finger uncovers the open G string. Then <strong>E7 to A · the pull home</strong> shows what the added note is for: it makes the chord lean towards the next one."
         },
         {
           "t": "quote",
@@ -7513,7 +7513,7 @@
         },
         {
           "t": "p",
-          "html": "Hear <strong>C against A7, then inside D7</strong>. Over the A7, C sounds sour for a beat and then gives way to C♯, the note the chord was holding. Then the chord changes to D7 and the same C sits there untroubled. One note doing two jobs is most of this article in eight beats."
+          "html": "Hear <strong>C against A7, then inside D7</strong>, and listen for which chord the C fights. Over the A7, C sounds sour for a beat and then gives way to C♯, the note the chord was holding. Then the chord changes to D7 and the same C sits there untroubled. One note doing two jobs is most of this article in eight beats."
         },
         {
           "t": "h2",
@@ -8044,7 +8044,7 @@
         },
         {
           "t": "p",
-          "html": "Hear <strong>By key · C major, straight through</strong>. Nothing in it is wrong. Every note comes from C major, and so do all three chords. Then the line stops on F while the band lands on C, and F sits one semitone above E, the chord’s third. Now hear <strong>By chord · land on each third</strong>. It has fewer notes, and each bar opens on the one that names its chord."
+          "html": "Hear <strong>By key · C major, straight through</strong>, and listen hardest to its last note. Nothing in it is wrong. Every note comes from C major, and so do all three chords. Then the line stops on F while the band lands on C, and F sits one semitone above E, the chord’s third. Now hear <strong>By chord · land on each third</strong>. It has fewer notes, and each bar opens on the one that names its chord."
         },
         {
           "t": "h2",
@@ -8105,7 +8105,7 @@
         },
         {
           "t": "p",
-          "html": "Not all chord tones tell the listener the same amount. The root is usually in the bass already. The fifth is the same in major and minor chords. The <strong>third</strong> says whether the chord is major or minor, and the <strong>seventh</strong> says which kind of seventh chord it is. Those two are called <strong>guide tones</strong>."
+          "html": "Not all chord tones tell the listener the same amount. The root is usually in the bass already. The fifth is the same in major and minor chords. The <strong>third</strong> decides whether the chord is major or minor, and the <strong>seventh</strong> decides which kind of seventh chord it is. Those two are called <strong>guide tones</strong>."
         },
         {
           "t": "table",
@@ -9914,7 +9914,7 @@
       "replaceBlocks": [
         {
           "t": "p",
-          "html": "Usually for three reasons at once: every note is the same length, nothing repeats, and nothing lands anywhere. The notes are right. They just aren’t saying anything yet."
+          "html": "Usually for three reasons at once: every note is the same length, nothing repeats, and nothing lands anywhere. The notes are right. They just don’t add up to a sentence yet."
         },
         {
           "t": "p",
@@ -9991,7 +9991,7 @@
         },
         {
           "t": "quote",
-          "html": "Learn two boxes and the way between them first. Add the rest when the music asks for more neck."
+          "html": "Learn two boxes and the way between them first. Add the rest when the music needs more neck."
         },
         {
           "t": "p",
