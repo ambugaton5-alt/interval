@@ -324,4 +324,40 @@
   .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-stage .iv-pr-prompt { margin: 4px 0; }
   .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-stage .iv-pr-neck { margin-bottom: 6px; }
 }
+/* A drill on an upright phone, answers above the tab bar (12 Dec 2026, Opus). At 412 x 749 Note Finder's twelve keys ran
+   from 650 to 760 under a tab bar at 675: the level's description, the answer switch and the Today line sat above the
+   question. Here the question, the neck and the answers come first; the description and switch follow the round, as
+   they already do on a phone on its side; Today keeps one line. Below 720 px tall the Today line follows the round too
+   and the keys are 46 px; below 660 px the kicker is read aloud but not drawn. Visual order only: the switch still
+   comes before the keys in tab order until the drill's markup moves (practice.js, after the set contract). */
+@media (max-width: 640px) and (orientation: portrait) {
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) { display: flex; flex-direction: column; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > * { min-width: 0; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-stage { order: 1; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-line { order: 2; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--iv-rule); }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-foot { order: 3; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-todaybar { gap: 0 12px; margin-top: 4px; padding: 6px 0; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-todaybar > .iv-kicker { flex: none; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-todaybar ol {
+    flex: 1 1 0; flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; white-space: nowrap;
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 20px), transparent); mask-image: linear-gradient(to right, black calc(100% - 20px), transparent);
+  }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-todaybar ol::-webkit-scrollbar { display: none; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-todaybar li { flex: none; }
+}
+@media (max-width: 640px) and (orientation: portrait) and (max-height: 720px) {
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-todaybar { order: 2; margin-top: 16px; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-line { order: 3; margin-top: 12px; padding-top: 0; border-top: 0; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-foot { order: 4; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-levels .iv-x3-lv.iv-chip { min-height: 40px; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) .iv-pr-prompt { font-size: var(--iv-t-h3); }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) .iv-pr-notes { gap: 6px; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) .iv-pr-note { min-height: 46px; }
+}
+@media (max-width: 640px) and (orientation: portrait) and (max-height: 660px) {
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-head .iv-kicker { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-levels { margin-top: 2px; padding-top: 2px; padding-bottom: 2px; }
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-stage .iv-pr-prompt,
+  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-stage .iv-pr-neck { margin-bottom: 4px; }
+}
 }
