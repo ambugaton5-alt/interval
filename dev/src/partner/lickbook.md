@@ -16,8 +16,8 @@ Every lick in `LEX_SRC` (partner.js) has one entry here, and the build refuses a
 - `try:` what to play back, hands first. No note tokens.
 - `quip:` a dry line, optional. The screen shows one now and then, never two in a row.
 
-Voice: Tess (dev/design/TESS_VOICE.md). The partner is “it”. Humour aims at the instrument, the notation, the genre
-or the partner, never at the player. Curly quotes; ♯ and ♭ in prose.
+Voice: Tess (dev/design/VOICE_CANON.md). The partner is “it”. Humour aims at the instrument, the notation, theory’s habits
+or the partner, never at the player or a kind of music. Curly quotes; ♯ and ♭ in prose.
 
 ## bl-box · The box bend
 line: {5} and {b7}, then {b7} bent up to {1}, back to {b7}, and a long {5}.
@@ -107,7 +107,7 @@ try: Answer from where it ended, low, and climb. A reply in a new register keeps
 line: Two muted strings raked on the way in, then {1}, a half-step bend up into {b3}, back to {1}, and a held {5}.
 about: A rake drags the pick across a couple of muted strings just before the real note: a percussive scrape that makes the note land harder. Albert King and Stevie Ray Vaughan both used it on their biggest notes.
 try: Mute the strings with your fretting hand, rake across two of them toward the target and keep the motion going into the note, so the three sounds land as one gesture.
-quip: Strictly, the first two sounds are mistakes made on purpose. A fair amount of the blues could be described the same way.
+quip: Strictly, the first two sounds are mistakes made on purpose. They are there so the third one lands like it means it.
 
 ## bl-bb · The ninth bent to the third
 line: {1}, then {2} bent up to {3}, back to {1}, {6}, and a long {1}.
@@ -141,7 +141,7 @@ quip: Four times is a lick. Forty times is a guitar solo in 1971.
 line: A quick turn through {5}, {b7}, {+1} and back, then {4} bent up to {5} and down to {b3}.
 about: The first shape of the minor pentatonic, box one, sits under one hand position, so a lick like this can be fast without any shifting. The bend from the 4th to the 5th is the other bend every rock player keeps in the box, next to the ♭7 to the root.
 try: Play box one up and down once, slowly, then answer using only its top three strings.
-quip: Box one is where most guitarists learn to solo, and where a good many of them contentedly stay.
+quip: There are five boxes. Box one gets most of the mail.
 
 ## rk-scream · The scream
 line: A bend straight up to {+1}, down through {b7} to {5}, then {b7} bent and let back down.
@@ -260,7 +260,7 @@ try: Answer by starting on the 3rd it landed on and going up. Arriving on a chor
 line: Over the {from}: {-7}, {2}, {4}, {b6}, the ♭9 arpeggio, then {5}, {4}, {2} and a chromatic {#2} into {3} of the {chord}.
 about: Approaching a target from both sides, above and then below, is an enclosure. Jazz players use it to make an arrival on a chord tone sound aimed: the ear hears the target coming before it lands.
 try: Pick a chord tone of the next chord and play the note a half step above it, then the note a half step below, then the target on the beat.
-quip: Two wrong notes and then a right one, in that order, is a surprisingly respectable career in jazz.
+quip: It misses twice, once on each side, so the landing can’t.
 
 ## jz-b9 · The ♭9 arpeggio
 line: Up from {7}, the third of the {from}: {2}, {4}, {b6}, then down through {5}, {4}, {2} and {-7}, resolving to {1}.
@@ -598,7 +598,7 @@ try: Hold the major 7th for two beats and answer with a phrase that resolves it 
 line: {5}, {5}, {6}, {5}, then {3} and {2}, stopping short of home.
 about: Pop hooks repeat notes and stay in a small range, so they can be sung back after one hearing. Stopping on the 2nd leaves the hook unresolved, which is why a second line follows.
 try: Answer with the same rhythm and end on the root. Pop call and response is usually that simple.
-quip: Most of pop music is this, with production.
+quip: Theory calls it a motif. Everyone else calls it the bit they can’t stop humming.
 
 ## pp-step · Step by step
 line: Over the {chord}: {1}, {2}, {3}, back to {2}, and {1}.
@@ -669,7 +669,7 @@ try: Answer by picking the chord tones of the next chord in the same order.
 
 ## fo-drone · The drone
 line: Back to {1} between every note: {3}, {4}, {5}, with the tonic in between.
-about: Alternating a melody with a repeated drone note is how fiddlers play against an open string, and how pipers spend their entire careers. It keeps the key audible under any melody.
+about: Alternating a melody with a repeated drone note is how fiddlers play against an open string. It keeps the key audible under any melody.
 try: In D, G or A, let the open string of the tonic ring between your melody notes.
 quip: The bagpipe has done this for centuries, which is one more reason the guitar does it in moderation.
 
@@ -784,7 +784,7 @@ about: Moving your idea up or down and playing it again is a sequence. It shows 
 try: Play a three- or four-note idea and then move it yourself, up a step, before it does.
 
 ## dev:mirror · Your shape, upside down
-about: Turning a phrase upside down, so every rise becomes a fall, is inversion. Bach used it in fugues; here it is your last phrase.
+about: Turning a phrase upside down, so every rise becomes a fall, is inversion, and here it is your last phrase.
 try: Play a phrase that climbs, so the inversion falls. Big, clear shapes invert best.
 quip: Bach did this to fugue subjects. It is doing it to whatever you just played.
 

@@ -1,7 +1,7 @@
 // Exact-once text replacements in the plain-text corpus sources (terms, Stand facts, progressions, lick book).
 //   node dev/corpus/polish/textpatch.mjs <patch.json> [--write]
 // patch.json: [{ "file": "dev/content/terms/01-pitch-neck.txt", "old": "...", "new": "...", "why": "" }]
-// "old" is text exactly as it sits in the file (one whole field value or sentence), found exactly once.
+// An entry with "numbers": true may add numbers (each is printed for review). "old" is text exactly as it sits in the file (one whole field value or sentence), found exactly once.
 // Refuses: a file outside the list below, old not found once, any number added or changed, a hard voice word,
 // a changed {token}, #/route or [[...]] in the text, and a Stand card over 240 characters.
 import fs from 'node:fs';
@@ -24,7 +24,7 @@ for (const e of patch) {
   if (n !== 1) { no(`old text found ${n} times`); continue; }
   if (e.old === e.new) { no('no change'); continue; }
   const newNums = (e.new.match(/\d+(\.\d+)?/g) || []), oldNums = (e.old.match(/\d+(\.\d+)?/g) || []);
-  if (newNums.some((x) => !oldNums.includes(x))) { no(`number added: ${newNums.filter((x) => !oldNums.includes(x)).join(' ')}`); continue; }
+  if (!e.numbers && newNums.some((x) => !oldNums.includes(x))) { no(`number added: ${newNums.filter((x) => !oldNums.includes(x)).join(' ')}`); continue; }
   if (toks(e.old) !== toks(e.new)) { no('a {token}, route or [[tool]] changed'); continue; }
   const b = e.new.match(BANNED); if (b && !BANNED.test(e.old)) { no(`voice: ${b[0]}`); continue; }
   if (/\u2014/.test(e.new) && !/\u2014/.test(e.old)) { no('em dash added'); continue; }
@@ -32,6 +32,7 @@ for (const e of patch) {
   if (e.file.endsWith('facts.py.txt') && e.new.length > 240) { no(`card text ${e.new.length} characters`); continue; }
   if (e.file.endsWith('.json') && (/"/.test(e.new) || /\\/.test(e.new))) { no('double quote or backslash in JSON text'); continue; }
   if (e.file.endsWith('facts.py.txt') && /"/.test(e.new) !== /"/.test(e.old)) { no('straight double quote changed in a Python string'); continue; }
+  if (e.numbers && newNums.some((x) => !oldNums.includes(x))) console.log(`  numbers added in ${e.file}: ${newNums.filter((x) => !oldNums.includes(x)).join(' ')} :: ${e.new.slice(0, 80)}`);
   if (nums(e.old) !== nums(e.new)) console.log(`  note ${e.file}: a number was dropped: ${e.old.slice(0, 60)}`);
   text[e.file] = s.replace(e.old, () => e.new); ok++;
 }

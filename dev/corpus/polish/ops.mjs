@@ -7,7 +7,7 @@
 //   { "op": "insert",  "id": "B13", "after": 18, "block": { "t": "tool", "tool": "play", ... }, "why": "" }
 //   { "op": "move",    "id": "B13", "figure": "b13-barre", "after": 0, "why": "" }
 //   { "op": "replace", "id": "B15", "old": "<whole string>", "new": "<whole string>", "why": "" }
-// "after" must name a p, quote, check or figure block. replace has no guard rails: every one is read by a person.
+// "after" must name a p, quote, check, figure, ul or ol block (a list is found by its last item). replace has no guard rails: every one is read by a person.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -26,6 +26,7 @@ const count = (h, n) => h.split(n).length - 1;
 const needles = (b) => {
   if (!b) return null;
   if (['p', 'quote', 'check'].includes(b.t) && b.html) return ['"' + esc(b.html) + '"'];
+  if ((b.t === 'ul' || b.t === 'ol') && b.items && b.items.length) return ['"' + esc(b.items[b.items.length - 1]) + '"'];
   if (b.t === 'figure') return ['"example":"' + b.example + '"', '"example": "' + b.example + '"'];
   return null;
 };
@@ -37,7 +38,7 @@ const objEnd = (s, i) => {
     if (q) { if (c === '\\') i++; else if (c === '"') q = false; continue; }
     if (c === '"') q = true;
     else if (c === '{' || c === '[') d++;
-    else if (c === '}' || c === ']') { if (d === 0) return c === '}' ? i : -1; d--; }
+    else if (c === '}' || c === ']') { if (d === 0) { if (c === '}') return i; continue; } d--; }
   }
   return -1;
 };

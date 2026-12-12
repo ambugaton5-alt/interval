@@ -20,6 +20,20 @@
 
 **Pilot.** Two editing agents are drafting patches only (`patches/guitar-a.json`, `patches/ukulele.json`); they write nothing else. I read every patch, apply, run preservation, build, verify and upload one batch at a time. Terms, Stand cards, progressions and licks follow the readings.
 
+## Progress · Chris’s three answers: blues at 96, genre quips, term cards · 14:12
+
+**Chris:** “1 sounds good 2 do you see any issues with those existing? 3 yes please.”
+
+**1, applied.** Every twelve-bar blues card and link is at 96: B14’s link and its new card (`content136.json`, `tools.ops.json`), BC3’s card (`corpus.json`, where BC3’s body actually lives). Built: no `blues12` block or link at 92 remains.
+
+**2, my reading of the nine flagged quips, and what I changed.** Four had a real problem and were rewritten in `dev/src/partner/lickbook.md`: `pp-hook` (pop as “this, with production”), `jz-encl` (enclosures as “wrong notes”, which also contradicts its own about line), `rk-box` (aimed at guitarists, the player’s own group), `bl-rake` (blues as mistakes). Kept, as affectionate and aimed at form or theory: `bl-hammer`, `rk-page`, `fk-pocket`, `mt-phryg`, `am-wide`, `am-float`. Two doubled jokes taken out of the about line (`fo-drone` pipers, `dev:mirror` Bach). Header now points at `VOICE_CANON.md` and says humour is never aimed at a kind of music. `licks.json` rebuilt with its own builder.
+
+**3, under way.** New `dev/corpus/polish/termadd.mjs` (adds hear, see, practice, jam and x fields to a term card; refuses a duplicate field, a bad note token, a route the app does not already use, or an x naming frets without an instrument) and `BRIEF-TERMS.md`. Four editors drafting: term cards in two halves, thin Jam why notes, tools pass 2 (first sounds for the eight readings with no figure, checkpoint lists, BC2 and E07 card texts). `ops.mjs` can now anchor after a list; `textpatch.mjs` takes `numbers: true` for reviewed additions.
+
+**Evidence.** Build check PASS, library 183 / 209 / 11 advisories PASS, `run.mjs` 6/6, preservation 5/5.
+
+**To each lane.** No action.
+
 ## Progress · tools pass 1: 23 blocks added or moved in 19 readings · 13:49
 
 **Applied** (`tools.ops.json`, through `ops.mjs`). Seven figures moved to sit under the first paragraph (B13 B08 B07 B05S u10 u12 E26). Play cards where the text linked out to Jam or named a loop with no band (B14 twelve-bar in A; B05C Em C G D; E27 eight-bar blues; E31 Dorian vamp; B13 Am G F E; bs02 C G Am F; bs07 A minor loop). Chord cards where grips were only in a table (B13 F and G barre; N01 F and Fm; N09 and N10 shells; E09 shells; B12 C5). Formula Builder cards in E03 and B08; What stays for Em and D in B05S. Ids verified by the editor in `07-library-stand-practice.js`, `practice.js`, `progressions.json`, `chords.js`; hand-written grips through the voicing tool; listed per line in `tools.ops.notes.md`. I held back seven of the thirty drafted (an untested `meter` on a library card, cards that would land out of order, two weak drill matches).
