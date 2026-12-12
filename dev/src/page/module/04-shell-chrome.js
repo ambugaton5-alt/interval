@@ -999,7 +999,7 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
     const fretSvg = `<svg viewBox="0 0 104 20" class="iv-set-fretruler" aria-hidden="true"><line x1="4" y1="3" x2="4" y2="17" stroke="currentColor" stroke-width="1.8"/>${fretTicks.map((xPos) => `<line x1="${xPos}" y1="3" x2="${xPos}" y2="17" stroke="currentColor" stroke-width="0.95" opacity="0.68"/>`).join("")}</svg>`;
     const secPlaying = l(
       "section",
-      { class: "iv-sheet-sec iv-set-card", id: "set-sec-playing", "data-set-cat": "playing", "data-set-kw": "playing input instrument guitar ukulele bass banjo tuning capo left right hand key metronome tempo pulse click fret spacing compressed even true luthier microphone listen" },
+      { class: "iv-sheet-sec iv-set-card", id: "set-sec-playing", "data-set-cat": "playing", "data-set-kw": "playing input instrument guitar ukulele bass banjo tuning capo left right hand key metronome tempo pulse click fret spacing compressed even true luthier microphone listen mic midi input string order player tab hairline b-string" },
       l("h3", null, l("span", null, "Playing & input"), l("span", { class: "iv-set-badge" }, "One owner per setting")),
       l(
         "div",
@@ -1042,6 +1042,56 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
         }),
         l("div", { html: fretSvg }),
       ),
+      // 12 Dec 2026: these three were a key in the transport and two lines of each neck's menu. They are true of the
+      // whole app, so they are set here, once.
+      (() => {
+        const np = ivNeckPrefs(),
+          setNp = (patch) => ivSetNeckPrefs(patch, () => ct());
+        return l(
+          "div",
+          { class: "iv-grid2", "data-k": "set-neck" },
+          at(
+            "Listen through",
+            Ne({
+              k: "set-listen-src",
+              label: "Listen through",
+              value: np.listenSrc === "midi" ? "midi" : "mic",
+              onChange: (A) => setNp({ listenSrc: A }),
+              options: [
+                { value: "mic", label: "Microphone" },
+                { value: "midi", label: "MIDI" },
+              ],
+            }),
+          ),
+          at(
+            "String on top of the neck",
+            Ne({
+              k: "set-strorder",
+              label: "String on top of the neck",
+              value: np.stringOrder === "player" ? "player" : "tab",
+              onChange: (A) => setNp({ stringOrder: A }),
+              options: [
+                { value: "tab", label: "Thinnest", title: "As tablature is written: the thinnest string on top" },
+                { value: "player", label: "Thickest", title: "As you see the neck looking down at it: the thickest string on top" },
+              ],
+            }),
+          ),
+          at(
+            "Hairline at the B string",
+            Ne({
+              k: "set-warp",
+              label: "Hairline at the B string",
+              value: np.warpLine ? "on" : "off",
+              onChange: (A) => setNp({ warpLine: A === "on" }),
+              options: [
+                { value: "on", label: "Shown" },
+                { value: "off", label: "Hidden" },
+              ],
+            }),
+            l("p", { class: "iv-note" }, "A dashed line on a six-string neck where shapes shift by one fret."),
+          ),
+        );
+      })(),
     );
 
     // ── 4. Your Data (Promoted to Top-Level Trust Surface) ──

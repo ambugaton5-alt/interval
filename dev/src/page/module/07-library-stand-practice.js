@@ -904,26 +904,43 @@ function ivTransportListenControls() {
     icon: src === "midi" ? "listen-midi" : "listen",
     kind: "is-quiet is-small iv-dock-listen-btn" + (live ? " is-on" : ""),
     pressed: live,
-    title: live ? `Live ${src.toUpperCase()} listening active — tap to stop` : "Listen to your live instrument (Microphone or Web MIDI)",
+    title: live
+      ? `Listening through ${src === "midi" ? "MIDI" : "the microphone"}. Tap to stop`
+      : `Listen to your instrument through ${src === "midi" ? "MIDI" : "the microphone"}. Settings, Playing & input, changes the input`,
     onClick: () => ivToggleLiveListen(),
   });
-  const srcBtn = W({
-    k: "dock-listen-src",
-    label: src === "midi" ? "MIDI" : "Mic",
-    kind: "is-quiet is-small",
-    title: "Switch live input between Microphone and Web MIDI",
-    onClick: () => {
-      const next = src === "midi" ? "mic" : "midi";
-      __ivListenSrc = next;
-      if (window.IntervalFretboardState) window.IntervalFretboardState.set({ listenSrc: next });
-      if (live) ivToggleLiveListen(next);
-      else try { window.dispatchEvent(new CustomEvent("iv:paint-transport")); } catch {}
-    },
-  });
+  // 12 Dec 2026: Mic or MIDI is true of the whole app, so Settings owns it (Playing & input); the key beside Listen went
   const rd = live
     ? l("span", { class: "iv-dock-listen-readout", "data-k": "dock-listen-status", "aria-live": "polite" }, __ivListenReadout || "Listening…")
     : null;
-  return [btn, srcBtn, rd].filter(Boolean);
+  return [btn, rd].filter(Boolean);
+}
+// the three things Settings owns for every neck and every Listen: which input, which string is drawn on top, the B-string hairline
+function ivNeckPrefs() {
+  let d = { listenSrc: "mic", stringOrder: "tab", warpLine: !0 },
+    s = null;
+  try {
+    s = window.IntervalFretboardState ? window.IntervalFretboardState.get() : IntervalStore.getJSON("interval.fb.v1", null);
+  } catch {}
+  if (s && typeof s === "object") for (let k of Object.keys(d)) s[k] != null && (d[k] = s[k]);
+  window.IntervalFretboardState || (d.listenSrc = __ivListenSrc === "midi" ? "midi" : d.listenSrc);
+  return d;
+}
+function ivSetNeckPrefs(patch, then) {
+  let go = () => {
+    window.IntervalFretboardState.set(patch);
+    if (patch.listenSrc) {
+      __ivListenSrc = patch.listenSrc;
+      if (ivLiveListenActive()) ivToggleLiveListen(patch.listenSrc);
+      else try { window.dispatchEvent(new CustomEvent("iv:paint-transport")); } catch {}
+    }
+    then && then();
+  };
+  if (window.IntervalFretboardState) return go();
+  // the fretboard's state script loads on first use
+  ivEnsureFb();
+  let n = 0,
+    t = setInterval(() => (window.IntervalFretboardState ? (clearInterval(t), go()) : ++n > 120 && clearInterval(t)), 50);
 }
 function ivFbSnapParam() {
   if (window.IntervalFretboardState && window.IntervalFretboardState.encode) {
@@ -1006,8 +1023,7 @@ function ivNeckBar({ k = "nb", view, show, labels, chord, more, extra }) {
     ...(isFb ? [{ value: "fb-listen-mic", label: (ivLiveListenActive() && __ivListenSrc === "mic" ? "✓ " : "") + "Live Listen (Microphone)", action: () => ivToggleLiveListen(ivLiveListenActive() && __ivListenSrc === "mic" ? null : "mic") }] : []),
     ...(isFb ? [{ value: "fb-listen-midi", label: (ivLiveListenActive() && __ivListenSrc === "midi" ? "✓ " : "") + "Live Listen (Web MIDI)", action: () => ivToggleLiveListen(ivLiveListenActive() && __ivListenSrc === "midi" ? null : "midi") }] : []),
     ...(isFb && isPhone ? [{ value: "fb-orient", label: (fbSt.orient === "vertical" ? "✓ " : "") + "Portrait vertical neck", action: () => setFb({ orient: fbSt.orient === "vertical" ? "horizontal" : "vertical" }) }] : []),
-    { value: "fb-strorder", label: (fbSt.stringOrder === "player" ? "✓ " : "") + "Player’s-eye string order", action: () => setFb({ stringOrder: fbSt.stringOrder === "player" ? "tab" : "player" }) },
-    { value: "fb-warp", label: (fbSt.warpLine ? "✓ " : "") + "B-string warp hairline", action: () => setFb({ warpLine: !fbSt.warpLine }) },
+    // 12 Dec 2026: string order and the B-string hairline are true of every neck, so Settings owns them (Playing & input)
     ...(isFb ? [{ value: "fb-zen", label: (fbSt.zen ? "✓ " : "") + "Stand Focus (Zen)", action: () => setFb({ zen: !fbSt.zen }) }] : []),
   );
   if (isFb) {

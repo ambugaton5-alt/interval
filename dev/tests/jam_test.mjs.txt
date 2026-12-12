@@ -48,7 +48,7 @@ await page.locator('[data-k=jam-prog]').tap(); await page.waitForTimeout(500);
 ok(await ev(() => !!document.querySelector('dialog[open]')), 'Chords opens the progression sheet');
 await ev(() => document.querySelector('dialog[open]').close()); await page.waitForTimeout(200);
 // a two-section track shows its section tabs (add one in Build)
-await page.locator('[data-k=jam-build]').tap(); await page.waitForTimeout(600);
+await page.locator('[data-k="jam-mode:write"]').tap(); await page.waitForTimeout(600);
 // room v1: Build is a sheet of trays now; the section map and its add button are in Form
 await page.locator('[data-k="jam-tray:form"]').tap(); await page.waitForTimeout(600);
 await page.locator('.ivst-add').first().tap(); await page.waitForTimeout(400);

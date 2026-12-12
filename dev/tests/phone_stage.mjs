@@ -1,6 +1,8 @@
 // node --test dev/tests/phone_stage.mjs  (Node 22+, installed Chrome or CHROME_PATH)
 // Phone stage (12 Dec 2026): on a phone, upright or on its side, Jam's first screen holds the chords and every string,
-// a bar's editor opens against a neck that is still whole, and a drill on its side shows its question and its neck.
+// and a drill on its side shows its question and its neck.
+// Play and Write (12 Dec 2026): a tap on a chord in Play is a listen; Write docks its panel against a neck that is
+// still whole; Mic or MIDI, string order and the B-string hairline are set in Settings.
 // Sizes are the visible page of Chris's phone (412 x 749 upright, 808 x 325 on its side) and a smaller one.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -37,15 +39,15 @@ const measure = `(() => {
   const frets = [...document.querySelectorAll('.iv-jam-neck .udf-fretnum')].map(t => t.getBoundingClientRect()).filter(r => r.width);
   const beat = document.querySelector('.iv-jam-bar.is-now .ivb'), card = document.querySelector('.iv-jam-bar.is-now button');
   return {
-    mainBottom: Math.round(main.bottom), strings: names.length, stringsOn: names.filter(on).length,
+    mainTop: Math.round(main.top), mainBottom: Math.round(main.bottom), strings: names.length, stringsOn: names.filter(on).length,
     fretNumbers: frets.length, fretNumbersOn: frets.filter(on).length,
-    rail: R('.iv-jam-rail'), board: R('.iv-jam-neck .udf-board'), editor: R('.ivj-chordpop'), play: R('.iv-dock.is-jam .iv-jam-play'),
+    rail: R('.iv-jam-rail'), board: R('.iv-jam-neck .udf-board'), editor: R('.ivj-chordpop'), panel: R('.ivj-insp'), mode: R('.ivj-mode'), play: R('.iv-dock.is-jam .iv-jam-play'),
     beat: beat && card ? [Math.round(beat.getBoundingClientRect().left - card.getBoundingClientRect().left), Math.round(card.getBoundingClientRect().right - beat.getBoundingClientRect().right)] : null,
     overflowX: document.documentElement.scrollWidth > innerWidth + 1,
   };
 })()`;
 
-test('phone stage: the chords and every string on the first screen', { skip: !chrome && 'Chrome not found', timeout: 240000 }, async () => {
+test('phone stage, Play and Write: the chords and every string on the first screen', { skip: !chrome && 'Chrome not found', timeout: 240000 }, async () => {
   const temp = mkdtempSync(join(tmpdir(), 'interval-stage-'));
   const children = [], errors = [];
   const launch = (cmd, args) => { const c = spawn(cmd, args, { cwd: root, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] }); children.push(c); return c; };
@@ -109,20 +111,58 @@ test('phone stage: the chords and every string on the first screen', { skip: !ch
       await pause(1500);
       whole(await evaluate(measure), tag + ', a track with sections');
 
-      // a bar's editor: against the neck, both on screen
-      const p = await evaluate(`(() => { const r = document.querySelector('[data-k=jam-bar-2]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
-      for (const type of ['mousePressed', 'mouseReleased']) await call('Input.dispatchMouseEvent', { type, x: p[0], y: p[1], button: 'left', clickCount: 1 });
-      await until(() => evaluate(`!!document.querySelector('.ivj-chordpop')`), 'the bar editor');
+      const tapAt = async (sel) => {
+        const p = await evaluate(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+        for (const type of ['mousePressed', 'mouseReleased']) await call('Input.dispatchMouseEvent', { type, x: p[0], y: p[1], button: 'left', clickCount: 1 });
+      };
+      const has = (sel) => evaluate('!!document.querySelector(' + JSON.stringify(sel) + ')');
+
+      // Play: a tap on a chord is a listen. No editor, no Build key, no Mic key, no harmony control on this screen.
+      await tapAt('[data-k=jam-bar-2]');
+      await pause(600);
+      assert.equal(await evaluate(`document.querySelector('[data-k="jam-mode:play"]')?.getAttribute('aria-checked')`), 'true', tag + ': Jam opens in Play');
+      for (const [sel, what] of [['.ivj-insp', 'Write\u2019s panel'], ['.ivs-palette', 'a bar\u2019s editor'], ['[data-k=jam-build]', 'the Build key'], ['[data-k=dock-listen-src]', 'the Mic key'], ['.iv-jam .ivj-spice', 'the harmony control']])
+        assert.equal(await has(sel), false, tag + ', Play: ' + what + ' is not on the screen');
+      whole(await evaluate(measure), tag + ', Play after a tap on a chord');
+
+      // Write: the same screen with a panel against the neck
+      await tapAt('[data-k="jam-mode:write"]');
+      await until(() => has('.ivj-insp .ivj-chordpop .ivs-palette'), 'Write, on its Chords tab');
       await pause(900);
       const e = await evaluate(measure);
-      assert.equal(e.stringsOn, 6, tag + ', editing a bar: every string still on screen');
-      assert.ok(e.editor && e.editor.bottom <= e.mainBottom + 2, tag + ', editing a bar: the editor on screen (bottom ' + e.editor?.bottom + ', room to ' + e.mainBottom + ')');
+      const roomy = side || h >= 700;
+      assert.equal(e.stringsOn, 6, tag + ', Write: every string still on screen');
+      assert.ok(e.rail && e.rail.top >= e.mainTop - 1 && e.rail.bottom <= e.board.top + 1, tag + ', Write: the chords stay on screen, above the neck');
+      assert.ok(e.editor && e.editor.top + 90 <= e.mainBottom, tag + ', Write: the bar and its qualities on screen (top ' + e.editor?.top + ', room to ' + e.mainBottom + ')');
+      if (roomy) {
+        assert.ok(e.editor.bottom <= e.mainBottom + 2, tag + ', Write: the bar\u2019s chords on screen (bottom ' + e.editor.bottom + ', room to ' + e.mainBottom + ')');
+        assert.ok(e.mode && e.mode.top >= 0 && (side || e.mode.top >= e.mainTop - 1), tag + ', Write: the switch stays on screen');
+      }
       side
-        ? assert.ok(e.editor.left >= e.board.right, tag + ': the editor beside the neck')
-        : assert.ok(e.editor.top >= e.board.bottom, tag + ': the editor under the neck');
-      await evaluate(`[...document.querySelectorAll('.ivj-chordpop button')].find(b => /^Done$/.test(b.textContent.trim())).click()`);
+        ? assert.ok(e.panel.left >= e.board.right, tag + ': Write beside the neck')
+        : assert.ok(e.panel.top >= e.board.bottom, tag + ': Write under the neck');
+      assert.equal(e.overflowX, false, tag + ', Write: nothing runs off the side');
+      assert.deepEqual(await evaluate(`[...document.querySelectorAll('.ivj-insp .ivj-spice button')].map(b => b.textContent.trim())`), ['As written', 'Added color', 'Substitutions'], tag + ': the harmony names');
+      assert.equal(await has('.ivj-insp [data-k=jam-circle]'), true, tag + ': the Circle is in Write');
+
+      // a tap on another chord takes that bar in hand
+      await tapAt('[data-k=jam-bar-1]');
       await pause(500);
-      whole(await evaluate(measure), tag + ', after the editor closes');
+      assert.match(await evaluate(`document.querySelector('.ivj-insp .ivs-palette h3').textContent`), /^Bar 2/, tag + ', Write: a tapped bar is the one in hand');
+      assert.equal(await evaluate(`document.querySelector('[data-k=jam-bar-1]').getAttribute('aria-pressed')`), 'true', tag + ', Write: its card says so');
+
+      // the band is a tab in the page, not a sheet over it
+      await evaluate(`document.querySelector('[data-k="jam-tray:band"]').click()`);
+      await until(() => has('.ivj-insp .ivb-band'), 'the Band tab');
+      await pause(500);
+      assert.equal(await has('dialog[open]'), false, tag + ', Write, Band: no sheet over the neck');
+      assert.equal((await evaluate(measure)).overflowX, false, tag + ', Write, Band: nothing runs off the side');
+
+      // back to Play: the first screen as it was
+      await evaluate(`document.querySelector('[data-k="jam-mode:play"]').click()`);
+      await pause(700);
+      assert.equal(await has('.ivj-insp'), false, tag + ': Play closes Write');
+      whole(await evaluate(measure), tag + ', back in Play');
 
       // playing: the count stays inside the chord that is sounding (7/8: the widest count)
       await evaluate(`document.querySelector('.iv-dock.is-jam .iv-jam-play').click()`);
@@ -144,6 +184,19 @@ test('phone stage: the chords and every string on the first screen', { skip: !ch
     assert.ok(d.head <= 48, 'drill on its side: the header is one row (' + d.head + ' px)');
     assert.ok(d.prompt >= d.mainTop && d.prompt < d.mainBottom, 'drill on its side: the question on the first screen');
     assert.ok(d.neckBottom <= d.mainBottom + 1, 'drill on its side: the whole neck on the first screen (bottom ' + d.neckBottom + ', room to ' + d.mainBottom + ')');
+
+    // Settings owns Mic or MIDI, the string drawn on top and the B-string hairline
+    await call('Emulation.setDeviceMetricsOverride', { width: 412, height: 749, deviceScaleFactor: 2, mobile: true });
+    await open('jam', '.iv-jam-neck svg.udf-neck', 'Jam for Settings');
+    await evaluate(`document.querySelector('[data-k=settings]').click()`);
+    await until(() => evaluate(`!!document.querySelector('[data-k="set-strorder:player"]')`), 'Settings, Playing & input');
+    for (const [k, key, want, back] of [['set-strorder:player', 'stringOrder', 'player', 'set-strorder:tab'], ['set-listen-src:midi', 'listenSrc', 'midi', 'set-listen-src:mic'], ['set-warp:off', 'warpLine', false, 'set-warp:on']]) {
+      await evaluate(`document.querySelector('[data-k="${k}"]').click()`);
+      await until(() => evaluate(`!!window.IntervalFretboardState && window.IntervalFretboardState.get().${key} === ${JSON.stringify(want)}`), k + ' to take');
+      await until(() => evaluate(`document.querySelector('[data-k="${k}"]')?.getAttribute('aria-checked') === 'true'`), k + ' to show as chosen');
+      await evaluate(`document.querySelector('[data-k="${back}"]').click()`);
+      await until(() => evaluate(`window.IntervalFretboardState.get().${key} !== ${JSON.stringify(want)}`), back + ' to take');
+    }
 
     assert.deepEqual(errors, [], 'no page errors');
   } finally {

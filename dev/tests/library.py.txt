@@ -30,7 +30,7 @@ with sync_playwright() as p:
     shown = page.evaluate("""()=>({progs:document.querySelectorAll('[data-k^="jam-lib-"]').length, grooves:document.querySelectorAll('[data-k^="ivr-lib-"]').length})""")
     print("  on screen:", shown)
     # open Build, then the Drums tray, where "Start from a groove" lives
-    page.click('[data-k="jam-build"]'); page.wait_for_timeout(1200)
+    page.click('[data-k="jam-mode:write"]'); page.wait_for_timeout(1200)
     page.click('[data-k="jam-tray:drums"]'); page.wait_for_timeout(1500)
     # the groove library lives inside the drum machine (99d_drums_v2): open it
     page.evaluate("""()=>{const s=document.querySelector('[data-k="ivr-lib-open"]'); if(s&&s.parentElement&&!s.parentElement.open) s.click()}"""); page.wait_for_timeout(800)

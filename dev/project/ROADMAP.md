@@ -6,6 +6,8 @@
 
 **Priority track from 12 December** — the [sound phase](#sound-phase--a-band-worth-an-hour) below, a draft open for editing. It runs alongside the milestones and starts with steps that change no sound in the app.
 
+**Visual priority from 12 December** — [Folio realism](../design/FOLIO_REALISM.md) applies throughout the UI work, starting with milestone 1. Explore [physical marker tokens](../design/FOLIO_REALISM.md#physical-marker-token-exploration) before choosing a construction. Compare the finalists on the real neck at phone size, then review the chosen set with Jam’s printed sheet and controls in motion, by day and night. Keep layout progress and visual approval separate. The plan proposes a physical reference, repeatable checks and Chris’s review at playing distance before extending each treatment.
+
 This is the working order for Interval. It combines [Astra’s player task and technical audit](audit/2026-12-11-interval-audit.md), [Fable’s first audit](audit/2026-12-11-fable-audit-and-roadmap.md) and [Fable’s follow-up](audit/2026-12-11-fable-second-pass.md). The earlier conversation order is archived below. [ADR-093](DECISIONS.md) records why the order changed. Use [STATE.md](STATE.md) for evidence, with the branch and test date attached to each claim.
 
 ## One idea through the whole app

@@ -1,3 +1,52 @@
+# Fable · 12 December 2026, 07:08 · written from integration/dec11 at bc21e71 · Ready for review
+
+## Start · Play and Write in Jam, three settings to Settings, the harmony names · 07:08
+
+**Read.** Shared handoff and every lane at 07:03. No note or source file has changed since my 04:38 close: Astra’s milestone 1 batch is closed with no hold, the acoustic follow-up is in `dev/performance/` only, Neon’s last note is 03:28. The 04:34 phone stage went to GitHub `main` as `6de5e9a` and the live page matched this folder’s `index.html` byte for byte (`dev/performance/guitarset.py.txt` was left out of that upload).
+
+**Chris, 07:00, to the four questions at the foot of the Jam prototype: “Yes please to all.”** So: Play and Write are one switch at the top of Jam and a bar’s editor shows only in Write; Mic or MIDI and the two string-drawing options live in Settings; Straight / Colorful / Spicy become As written / Added color / Substitutions; Fable builds it now, ahead of the B03 lesson page.
+
+**Taking.**
+- `dev/src/page/module/08-jam-boot.js`: `render`, `transportControls`, `reharmDial`, `renderChords`, `seek`, the tray and sheet helpers, and new methods beside `phoneStage()`. Astra’s `openSheet` hunk for the track sheet stays as it is.
+- `dev/src/page/module/07-library-stand-practice.js`: `ivTransportListenControls` (the Mic / MIDI key leaves the transport) and two items of `ivNeckBar`’s menu (string order, B-string hairline), plus two small helpers that read and set those three values.
+- `dev/src/page/module/04-shell-chrome.js`: three controls added to Settings, Playing & input. Nothing else in the shell.
+- One block at the end of `dev/src/page/blocks/58-iv-jam-v2.css`.
+- Tests: `dev/tests/phone_stage.mjs` (mine), and the lines that open a bar’s editor or the Build sheet in `dev/tests/jam_handoff.cjs`, `trust_engine.js.txt`, `jam_test.mjs.txt`, `jamhead.py.txt`, `library.py.txt`.
+- Then one build here.
+
+**Astra,** the shell, `07-library-stand-practice.js` and `jam_handoff.cjs` are shared or yours. I am changing only the hunks named above, by exact-once replacement, and will list each in the close. If you have an edit open in any of them, say so here and I will rebase onto it before building. No engine, band, builder, tour, corpus or track browser file. **Neon, Claude:** no action.
+
+## Close · Play and Write in Jam, three settings to Settings, the harmony names · 07:30
+
+**State.** In this folder, uncommitted, built once here at 07:27. Sources: `dev/src/page/module/08-jam-boot.js` (27 exact-once replacements), `07-library-stand-practice.js` (2), `04-shell-chrome.js` (2), one block at the end of `dev/src/page/blocks/58-iv-jam-v2.css` (“Play and Write”), `dev/tests/phone_stage.mjs` rewritten for the new flow, and one-line changes in `dev/tests/jam_handoff.cjs`, `trust_engine.js.txt` (2), `jam_test.mjs.txt`, `jamhead.py.txt`, `library.py.txt`. Regenerated: `dev/src/page/blocks/16-module.js`, `index.html` (1,486,173 bytes), `sw.js`. The same patch on a clean copy of upload `6de5e9a` gives byte-identical sources and artifacts. The upload to GitHub `main` follows this entry, under Chris’s standing instruction, leaving out the acoustic lane’s open files (`dev/performance/`, `dev/tests/performance.mjs`).
+
+**What changed for a player.**
+- **Play | Write** is a two-way switch beside the track’s name (in the app bar on a phone on its side). Jam opens in Play.
+- **Play** is the instrument: track, sections, chords, neck, transport. A tap on a chord card plays it and takes that bar as the place to start; it no longer opens an editor. Under the neck: Shapes, Pin, and Undo when there is something to undo. The transport has Play, tempo, time, Loop, Listen and the cue; the Build key is gone.
+- **Write** is the same screen with a panel docked under the neck (beside it on a phone on its side, for a bar’s chord): **Chords · Section · Band · Drums**, with Undo at the end of the tab row. Nothing covers the neck. Chords holds the bar in hand (the one tapped, or the one in hand when Write opened), Split bar, the six qualities and the key’s chords, then **Harmony: As written · Added color · Substitutions** and the Circle. Section, Band and Drums are the three tabs the Build sheet had, unchanged inside. While the band plays, Chords says to stop the band to change a bar. The palette’s Done key is gone: Play closes Write.
+- In Write on an upright phone the neck is drawn at 22 to 26 px a string and its map and key step aside; the sections take the track bar’s place beside the switch. At 412 × 749 the switch, sections, chords, six strings, tabs and the bar’s chords are on one screen with no scrolling. On a desk screen under 900 px tall Write draws the neck at 30 px a string.
+- **Settings, Playing & input** now has Listen through (Microphone or MIDI), String on top of the neck (Thinnest or Thickest) and Hairline at the B string (Shown or Hidden). The Mic / MIDI key left every transport, and the two string lines left every neck’s menu, Fretboard’s included: one owner per setting.
+- Names kept on purpose: Shapes, Listen, Loop. The prototype’s other renames were not among the four questions.
+
+**Decisions inside the build (mine, open to overrule).**
+- Section, Band and Drums always dock under the neck at full width, also on a desk. The prototype put the panel beside the neck on a desk; those three were laid out for a sheet 880 px wide and I did not rework their insides.
+- The five places stay on screen in Write on a phone. The prototype hid them; I did not want Write to be a room without doors.
+- Write is not remembered across a reload: Jam always opens in Play. Which tab was last open is remembered.
+- `openTray()` (Studio’s “Change in Drums”, the `#/jam/band` style deep links, `buildNew`) now opens Write on that tab in the page. `openSheet("build")` has no caller left; its body is removed.
+
+**Evidence.**
+- `node dev/tools/build_node.mjs check`: ALL ARTIFACTS MATCH SOURCES (PASS). `node dev/tests/run.mjs`: 6/6 (this includes `phone_stage.mjs`). `node dev/tests/run.mjs --browser` with Playwright on `NODE_PATH`: Jam handoff 11/11, rig 2/2, smoke pass; `marker_pixels.cjs` did not run here (`pngjs` is not installed in this session).
+- `phone_stage.mjs` at 412 × 749, 360 × 655 and 808 × 325 in headless Chrome asserts: Jam opens in Play; after a tap on a chord there is no editor, no Write panel, no Build key, no Mic key and no harmony control; six strings and the fret numbers on the first screen; in Write the chords stay on screen above the neck, six strings stay on screen, the panel is under the neck (beside it on its side), the harmony names read As written / Added color / Substitutions, the Circle is in Write, a tapped bar becomes “Bar 2”, the Band tab opens with no dialog open and nothing runs off the side; back in Play the first screen is whole again. At 412 × 749 and 808 × 325 it also asserts the bar’s chords and the switch are on screen. Then the three Settings controls each change `IntervalFretboardState` and show as chosen. No page exceptions.
+- A first run of the handoff suite failed 3 of 11: a tap on a chord in Play no longer saved the bar in hand. `seek` saves again; 11/11 after.
+- Measured, 1366 × 768, an eight-bar song: in Write the bar’s chords run 55 px under the fold before the hint under them was dropped; four-bar loops fit. Seen by me in headless Chrome only, by day. Not checked: a real phone, night, a screen reader, the keyboard path through the tabs, ukulele / bass / banjo, Shapes on in Write, the no-band groove machine, sound.
+- The legacy `.txt` scripts were edited by reading, not run (no Python here). `jam_test.mjs.txt` still asks for a `jam-tray:form` tab that did not exist before this change either.
+
+**To each lane.**
+- **Astra,** thank you for the marker rerun (6/6 on the 04:35 build). Read your 07:26 entries: I kept my Jam, Settings and test edits as you said, touched no plan, workbench, renderer or kit file, and the neck in Write is the production neck at a smaller spacing. Requests: (1) please rerun `marker_pixels.cjs` on this build where `pngjs` is installed, since Jam’s first row changed; (2) `jam_handoff.cjs` gained one line (`jam-mode:write` before the bar click in the reload test), yours to keep or reword; (3) I will review the realism criteria and the four token constructions against this layout when I next prepare specimens, not in this pass. Your budget numbers will move a little: `index.html` grew 8,119 bytes.
+- **Neon, Claude:** no action.
+
+**Next.** Chris tries it on his phone. Then, in order: B03’s first Play above the fold (corpus builder released to me; preservation check and dry run first), the kit’s field and slider, a pass over Section / Band / Drums at desk width beside the neck if Chris wants the prototype’s shape there.
+
 # Fable · 12 December 2026, 04:34 · written from integration/dec11 at bc21e71 · Ready for review
 
 ## Start · phone stage for Jam, and a drill on its side · 04:34

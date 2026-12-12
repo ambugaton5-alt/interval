@@ -668,7 +668,7 @@ const root = path.resolve(path.dirname(process.argv[2]), '..', '..', '..', '..')
     && rigUi.includes("label: 'Gain'") && rigUi.includes("label: 'Tone'") && rigUi.includes("label: 'Ambience'") && rigUi.includes("label: 'Level'")
     && amp.includes('ensureRigs()') && amp.includes("activeRigId || DEFAULT_RIG_FOR_VOICE[want] || 'clean_studio_funk'");
   const noCheckboxStudio = !/type:\s*['"]checkbox['"]/.test(studio) && !/type:\s*['"]checkbox['"]/.test(rigUi);
-  const reharmOk = mod.includes('reharmDial()') && mod.includes('label: "Straight"') && mod.includes('label: "Colorful"') && mod.includes('label: "Spicy"')
+  const reharmOk = mod.includes('reharmDial()') && mod.includes('label: "As written"') && mod.includes('label: "Added color"') && mod.includes('label: "Substitutions"')
     && mod.includes('setSpice') && mod.includes('this.spiceUndo');
   const arcOk = studio.includes('energyArcBox(jam)') && studio.includes("'verse-chorus'") && studio.includes("label: 'Live'")
     && studio.includes('ivj-arcvis')
@@ -761,7 +761,7 @@ const root = path.resolve(path.dirname(process.argv[2]), '..', '..', '..', '..')
     && pulseSrc.includes("k: 'pulse-backbeat'") && pulseSrc.includes('Backbeat (2 & 4)') && pulseSrc.includes("'two-four'");
 
   const brandOk = rigUi.includes('Tone Rack') && studio.includes('Tone Rack') && studio.includes('Band Arc')
-    && mod.includes('label: "Spice Dial"') && mod.includes('Pocket Grid · ') && mod.includes('Fifths Compass')
+    && mod.includes('label: "Harmony"') && mod.includes('Pocket Grid · ') && mod.includes('Fifths Compass')
     && cfSrc.includes('Fifths Compass');
 
   const kickLockOk = mod.includes('jam-bass-kicklock') && mod.includes('Bass Kick-Lock')

@@ -145,6 +145,7 @@ test('keep and recover a Circle sketch across sessions without a microphone', as
       return play(notes,options);
     };
   });
+  await p.click('[data-k="jam-mode:write"]');
   await p.click(key('jam-bar-1'));
   await p.click(key('ivs-qual-min'));
   assert.equal((await state(p)).snap.song.sections[0].chords[1][0].q,'min');

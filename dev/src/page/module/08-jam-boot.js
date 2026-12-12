@@ -1484,11 +1484,8 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       }
     },
     paintUndo() {
-      for (let t of [
-        this.view.querySelector("[data-k=jam-undo]"),
-        this.sheets?.build?.el.querySelector("[data-k=jam-undo-b]"),
-      ])
-        t && (t.disabled = !this.canUndo());
+      let t = this.view.querySelector("[data-k=jam-undo]");
+      t && (t.disabled = !this.canUndo());
     },
     // L3 Unified Job-First Jam Track Browser: strictly lazy-loaded from track-browser.js + tracks-v2.json
     ensureTrackBrowser() {
@@ -1635,20 +1632,15 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         p = c ? d.STYLES[d.prefs.style] : null,
         S = this.songMode() ? this.song() : null,
         R = this.repeat(),
-        X = S && !this.playing ? this.cellIndex() : -1,
+        // Play and Write (12 Dec 2026): a bar is changed only in Write, on its Chords tab, with the band stopped
+        writing = this.writing(),
+        wtab = writing ? this.wtab() : "",
+        X = S && wtab === "chords" && !this.playing ? this.barInHand() : -1,
         onPhone = this.phoneStage(),
         // what changes how the track looks or is harmonized: beside the sections on a desk, under the neck on a phone
+        // the harmony control and the Circle change the chords, so they live in Write; Undo is on Write's tab row
         trackOpts = () => [
-          c ? this.reharmDial() : null,
-          W({
-            k: "jam-circle",
-            label: "Circle",
-            icon: "fifths-compass",
-            kind: "is-quiet is-small ivj-circlebtn",
-            title: "Fifths Compass · Project this progression on the Circle of Fifths (borrowed chords & tritone subs)",
-            onClick: () => this.openCirclePopover(),
-          }),
-          c && this.canUndo()
+          c && this.canUndo() && !writing
             ? W({
                 k: "jam-undo",
                 label: "Undo",
@@ -1696,7 +1688,15 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       (be(
         this.view,
         // jam head 1: the track is a full-width bar at the top of Jam, not a squeezed title in the app's bar
-        this.lying() ? null : this.trackBar(S, o),
+        // in Write on an upright phone the sections take the track’s place beside the switch, so the chords and the neck keep the screen
+        this.lying()
+          ? null
+          : l(
+              "div",
+              { class: `ivj-toprow${onPhone && writing && S && S.sections.length > 1 ? " has-secs" : ""}` },
+              onPhone && writing && S && S.sections.length > 1 ? this.sectionNav(S) : this.trackBar(S, o),
+              this.modeSwitch(),
+            ),
         this.pending ? this.previewControls(this.pending) : null,
         !onPhone && S && (S.invitation || S.trackV2Id)
           ? (() => {
@@ -1708,7 +1708,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         // S3 + Brain v2.8 + CF2: sections, Reharm Dial (Straight · Colorful · Spicy), Circle popover, Undo, Shapes, Pin
         // phone stage: upright, the sections keep a row of their own; on its side they share the chords' row
         onPhone
-          ? S && S.sections.length > 1 && !this.lying()
+          ? S && S.sections.length > 1 && !this.lying() && !writing
             ? l("header", { class: "iv-jam-head ivj-head ivj-head3 is-stage" }, this.sectionNav(S))
             : null
           : l(
@@ -1793,7 +1793,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                     type: "button",
                     "data-k": `jam-bar-${w}`,
                     "aria-pressed": S ? String(w === X) : null,
-                    "aria-label": `${h[w] < 1 ? "Half bar" : "Bar"} ${w + 1}: ${y}, ${v}${fn ? `, ${fn}` : ""}${this.readings()?.[w]?.chordMode ? `, ${this.readings()[w].chordMode.name}` : ""}${this.playing ? " — jump here" : S ? " — change this chord" : ""}`,
+                    "aria-label": `${h[w] < 1 ? "Half bar" : "Bar"} ${w + 1}: ${y}, ${v}${fn ? `, ${fn}` : ""}${this.readings()?.[w]?.chordMode ? `, ${this.readings()[w].chordMode.name}` : ""}${this.playing ? " — jump here" : S && writing ? " — change this chord" : " — hear this chord"}`,
                     onpointerdown: (E) => {
                       E.button > 0 || ((this.pressAt = performance.now()), this.seek(w));
                     },
@@ -1817,17 +1817,16 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
               );
             }),
           )),
-          !onPhone && S && X >= 0 ? this.chordsHost : null,
           l(
             "div",
-            { class: `iv-jam-stage${onPhone ? " is-stage" : ""}${onPhone && S && X >= 0 ? " is-editing" : ""}` },
+            { class: `iv-jam-stage${onPhone ? " is-stage" : ""}${onPhone && writing ? " is-editing" : ""}${writing ? ` is-write is-w-${wtab}` : ""}` },
             onPhone
               ? // phone stage: the neck first, the bar's editor against it, then the reading and the options
                 l(
                   "div",
                   { class: "iv-jam-pin" },
                   this.boardHost,
-                  S && X >= 0 ? this.chordsHost : null,
+                  writing ? this.inspector(f, g, s, e) : null,
                   this.guideHost,
                   this.inviteLine(S),
                   l("div", { class: "ivj-opts", role: "group", "aria-label": "Track options" }, ...trackOpts()),
@@ -1835,18 +1834,19 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
               : l("div", { class: "iv-jam-pin" }, this.guideHost, this.boardHost),
             this.legend(),
           ),
+          !onPhone && writing ? this.inspector(f, g, s, e) : null,
         ),
       ),
         this.api.paintTransport?.(),
         this.paintSheets(f, g, s, e),
         S && X >= 0 && this.renderChords(),
-        this.sheetOpen("build") && this.tray() === "arrangement" && S && this.renderSongTab(),
+        wtab === "arrangement" && S && this.renderSongTab(),
         this.sheetOpen("prog") && d && this.renderLibrary(),
-        this.sheetOpen("build") && this.tray() === "band" && c && this.renderBand(),
-        this.sheetOpen("build") && this.tray() === "drums" && c && (this.renderRhythmLib(), this.drumsCustom && this.renderRhythm()),
+        wtab === "band" && c && this.renderBand(),
+        wtab === "drums" && c && (this.renderRhythmLib(), this.drumsCustom && this.renderRhythm()),
         this.renderGuide(),
         this.renderBoard(!this.boardFitted),
-        this.showEditor(onPhone && S && X >= 0 ? `${this.secIdx()}:${X}` : ""),
+        this.showEditor(wtab),
         c || this.tray() !== "band" || this.renderGrid());
     },
     // S3: Unified Transport Bar controls rendered inside the single persistent .iv-dock
@@ -1904,29 +1904,32 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         l("span", { class: "ivj-gap" }),
         ...ivTransportListenControls(),
         l("p", { class: "ivj-cue", "aria-hidden": "true" }, ...this.cueParts()),
-        W({
-          k: "jam-build",
-          label: c ? "Build" : "Sound",
-          icon: "settings",
-          kind: "is-small ivj-buildbtn",
-          title: c ? "Build the backing track: arrangement, band and drums" : "Choose the accompaniment",
-          onClick: () => this.openSheet("build"),
-        }),
       ];
     },
-    // Brain v2.8: Spice Dial (Reharmonization, Layer 2) — Straight (0) · Colorful (1) · Spicy (2) with instant Undo
+    // Brain v2.8: the harmony control (reharmonization, layer 2) with instant Undo. 12 Dec 2026, Chris: the three steps
+    // are named for what they do to the chords: As written (0) · Added color (1) · Substitutions (2)
+    circleButton() {
+      return W({
+        k: "jam-circle",
+        label: "Circle",
+        icon: "fifths-compass",
+        kind: "is-quiet is-small ivj-circlebtn",
+        title: "Fifths Compass · Project this progression on the Circle of Fifths (borrowed chords & tritone subs)",
+        onClick: () => this.openCirclePopover(),
+      });
+    },
     reharmDial() {
       let B = window.IntervalBand;
       let cur = B && B.getSpice ? B.getSpice() : 0;
       let seg = Ne({
         k: "jam-spice",
-        label: "Spice Dial",
+        label: "Harmony",
         size: "is-small",
         value: cur,
         options: [
-          { value: 0, label: "Straight", title: "Spice Dial: Original progression as written" },
-          { value: 1, label: "Colorful", title: "Spice Dial: Add tasteful extensions and colour voicings" },
-          { value: 2, label: "Spicy", title: "Spice Dial: Modal interchange and tritone substitutions" },
+          { value: 0, label: "As written", title: "The chords as the track has them" },
+          { value: 1, label: "Added color", title: "The same chords with sevenths, ninths and richer voicings" },
+          { value: 2, label: "Substitutions", title: "Some chords swapped: borrowed from the parallel key, or a tritone away" },
         ],
         onChange: (v) => {
           if (v === cur) return;
@@ -1938,7 +1941,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
             try { ivLate("music-brain.js").then(() => { this.bandOn() && B && B.updateLoop && B.updateLoop({}); }); } catch {}
           }
           this.bandOn() && B && B.updateLoop && B.updateLoop({});
-          this.api.announce(["Straight harmony", "Colorful reharmonization", "Spicy reharmonization"][v] || "Reharmonization updated");
+          this.api.announce(["Harmony as written", "Harmony with added color", "Harmony with substitutions"][v] || "Harmony updated");
           this.render();
         },
       });
@@ -2202,7 +2205,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     paintBarChip(S, o) {
       if (!this.lying()) return this.api.setLocalNav("jam", null);
       let n = S ? this.songMenu(S) : l("h2", { class: "iv-h" }, o.name);
-      this.api.setLocalNav("jam", l("div", { class: "ivj-barchip" }, n));
+      this.api.setLocalNav("jam", l("div", { class: "ivj-barchip" }, n, this.modeSwitch()));
     },
     lying() {
       return matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
@@ -2211,6 +2214,75 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     // first screen is the instrument: the track, the chords and every string, with the transport under them
     phoneStage() {
       return matchMedia("(max-width: 640px), (orientation: landscape) and (max-height: 520px)").matches;
+    },
+    // ── Play and Write (12 Dec 2026, Chris: "yes" to the Jam prototype's four questions). One switch at the top of Jam.
+    // Play is the instrument: track, chords, neck, transport. Write is the same screen with a panel docked under the
+    // neck (beside it for a bar's chord on a phone on its side): Chords, Section, Band, Drums. Build's sheet is gone.
+    writing() {
+      return this.wmode === "write";
+    },
+    wtab() {
+      return this.winsp === "tray" || !this.songMode() ? this.tray() : "chords";
+    },
+    setMode(m) {
+      if ((m === "write") === this.writing()) return;
+      this.wmode = m === "write" ? "write" : "play";
+      this.writing() || ((this.songCell = null), this.save());
+      this.api.announce(this.writing() ? "Write. Change the chords, the sections, the band and the drums." : "Play");
+      this.render();
+      requestAnimationFrame(() => document.querySelector(`[data-k="jam-mode:${this.wmode}"]`)?.focus({ preventScroll: !0 }));
+    },
+    pickTab(v) {
+      this.wmode = "write";
+      v === "chords" ? ((this.winsp = "chords"), this.render()) : ((this.winsp = "tray"), this.set({ tray: v }));
+      requestAnimationFrame(() => this.inspHost?.querySelector(`[data-k="jam-tray:${v}"]`)?.focus({ preventScroll: !0 }));
+    },
+    // the bar Write's Chords tab is changing: the one tapped, or the one in hand when Write opened
+    barInHand() {
+      this.cellIndex() < 0 && (this.songCell = this.cells()[Math.max(0, this.pos.chord)] || this.cells()[0] || null);
+      return this.cellIndex();
+    },
+    modeSwitch() {
+      let seg = Ne({
+        k: "jam-mode",
+        label: "Play or write",
+        size: "is-small",
+        value: this.writing() ? "write" : "play",
+        options: [
+          { value: "play", label: "Play", title: "Play over the track" },
+          { value: "write", label: "Write", title: "Change the chords, the sections, the band and the drums" },
+        ],
+        onChange: (v) => this.setMode(v),
+      });
+      seg.classList.add("ivj-mode");
+      return seg;
+    },
+    inspector(f, g, s, e) {
+      let c = this.hasBand(),
+        tab = this.wtab(),
+        S = this.songMode() ? this.song() : null,
+        body =
+          tab === "chords"
+            ? [
+                this.playing || !S
+                  ? l("p", { class: "iv-note ivj-insp-wait" }, "Stop the band to change a bar\u2019s chord.")
+                  : this.chordsHost,
+                l(
+                  "div",
+                  { class: "ivj-harm", role: "group", "aria-label": "Harmony for the whole track" },
+                  l("span", { class: "iv-label" }, "Harmony"),
+                  c ? this.reharmDial() : null,
+                  this.circleButton(),
+                ),
+              ]
+            : [
+                l(
+                  "div",
+                  { class: "iv-jam-tray", role: "tabpanel", id: "jam-tray", "aria-label": this.trayName() },
+                  this.trayBody(f, g, s, e),
+                ),
+              ];
+      return (this.inspHost = l("section", { class: `ivj-insp is-${tab}`, "data-k": "jam-insp", "aria-label": "Write" }, this.trayTabs(), ...body));
     },
     chartRow(S, rail) {
       return this.lying() && S && S.sections.length > 1 ? l("div", { class: "ivj-chartrow" }, this.sectionNav(S), rail) : rail;
@@ -2226,9 +2298,20 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     // a bar's editor opens under the neck on an upright phone: bring it on screen once, and put the page back when it closes
     showEditor(key) {
       let main = this.view?.closest(".iv-main");
-      if (key && key !== this._editKey && !this.lying()) {
+      if (key && key !== this._editKey) {
         this._editKey || (this._editTop = main ? main.scrollTop : null);
-        setTimeout(() => this.chordsHost?.isConnected && this.chordsHost.scrollIntoView({ block: "nearest", behavior: "auto" }), 160);
+        // bring on screen a bar’s chords (or the top of a longer tab) and no more; the chords (or the neck) never leave the screen for it
+        setTimeout(() => {
+          let host = this.inspHost;
+          if (!main || !host?.isConnected || !this.boardHost?.isConnected) return;
+          let mr = main.getBoundingClientRect(),
+            hr = host.getBoundingClientRect(),
+            pal = key === "chords" && this.chordsHost.isConnected ? this.chordsHost.getBoundingClientRect() : null,
+            keep = (key === "chords" && this.view.querySelector(".iv-jam-rail")) || this.boardHost,
+            need = (pal ? pal.bottom + 8 : Math.min(hr.bottom, hr.top + 180)) - mr.bottom,
+            most = keep.getBoundingClientRect().top - mr.top - 4;
+          need > 0 && most > 0 && (main.scrollTop += Math.min(need, most));
+        }, 160);
       } else if (!key && this._editKey && main && this._editTop != null) {
         main.scrollTop = this._editTop;
         this._editTop = null;
@@ -2238,7 +2321,8 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     // the string spacing that keeps every string on the first screen: the room left under the chords, shared by the strings
     neckSpacing() {
       let side = innerHeight < 460 && innerWidth > innerHeight;
-      if (!this.phoneStage()) return side ? 25 : void 0;
+      // on a desk screen under 900 px tall, Write draws the strings closer so its panel starts on the first screen
+      if (!this.phoneStage()) return side ? 25 : this.writing() && innerHeight < 900 ? 30 : void 0;
       this.watchStage();
       let main = this.view?.closest(".iv-main"),
         host = this.boardHost;
@@ -2247,11 +2331,13 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       let top = host.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop,
         n = this.api.instrument().strings || 6,
         S = this.songMode() ? this.song() : null,
-        editing = S && !this.playing && this.cellIndex() >= 0 && !this.lying(),
+        editing = this.writing() && !this.lying(),
         room = main.clientHeight - top - 4,
-        fit = Math.floor((room - 41) / n);
+        fit = Math.floor((room - 41) / n),
+        // in Write the neck leaves room under it for the tabs and a bar's chords (about 230 px), down to the smallest spacing
+        most = editing ? Math.min(26, Math.floor((room - 230 - 41) / n)) : 44;
       this.view.style.setProperty("--ivj-room", `${Math.max(120, room)}px`);
-      return (this._ss = Math.max(22, Math.min(44, editing ? 26 : 44, fit)));
+      return (this._ss = Math.max(22, Math.min(44, most, fit)));
     },
     // fit the strings again when the room changes: Jam coming on screen, the transport docking, a rotation
     refitStage() {
@@ -2972,7 +3058,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         this.chordsHost,
         l(
           "div",
-          { class: "ivs-palette", role: "dialog", "aria-label": `Edit chord for ${s.name}, bar ${r.bar + 1}` },
+          { class: "ivs-palette", role: "group", "aria-label": `Chord for ${s.name}, bar ${r.bar + 1}` },
           l(
             "div",
             { class: "ivs-palette-h" },
@@ -2999,12 +3085,6 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
               kind: "is-small is-quiet",
               title: "Browse all 169 progressions",
               onClick: () => this.openSheet("prog"),
-            }),
-            W({
-              k: "ivs-pal-done",
-              label: "Done",
-              kind: "is-small",
-              onClick: () => ((this.songCell = null), this.save(), this.render()),
             }),
           ),
           quals.length
@@ -3062,7 +3142,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
               ),
             ),
           ),
-          l("p", { class: "iv-note" }, "Tap a chord to set this bar and advance. Tap the active chord card again to close."),
+          l("p", { class: "iv-note" }, "Tap a chord to set this bar and move to the next one."),
         ),
       );
     },
@@ -3084,11 +3164,13 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     },
     openTray(t) {
       ((t = { form: "arrangement", song: "arrangement", progressions: "arrangement", chords: "arrangement", neck: "arrangement", rhythm: "drums" }[t] || t),
-        this.set({ tray: t }),
-        this.revealTray());
+        (this.wmode = "write"),
+        (this.winsp = "tray"),
+        this.set({ tray: t }));
     },
+    // a new loop or song opens in Write, on its chords
     revealTray() {
-      requestAnimationFrame(() => this.openSheet("build"));
+      ((this.wmode = "write"), (this.winsp = "chords"), this.render());
     },
     // ── the three sheets. One dialog each, made on first use and kept; render() repaints whichever is open ──
     sheetOpen(id) {
@@ -3154,7 +3236,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     },
     paintSheets(f, g, s, e) {
       let S = this.songMode() ? this.song() : null;
-      for (let id of ["track", "prog", "build"]) {
+      for (let id of ["track", "prog"]) {
         if (!this.sheetOpen(id)) continue;
         let sh = this.sheets[id];
         sh.el.querySelector(".iv-sheet-head h2").textContent = this.sheetTitle(id);
@@ -3174,47 +3256,6 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           }
         }
         id === "prog" && be(sh.body, this.progBody(f, g));
-        id === "build" &&
-          be(
-            sh.body,
-            l(
-              "div",
-              { class: "ivj-sheetbar" },
-              W({
-                k: "jam-play-b",
-                label: this.playing ? "Stop" : "Play",
-                icon: this.playing ? "stop" : "play",
-                kind: "is-small is-primary",
-                onClick: () =>
-                  this.bandStarting
-                    ? window.IntervalBand?.stop()
-                    : this.playing
-                      ? this.api.audio.stopAll()
-                      : ((this.songCell = null), this.start()),
-              }),
-              l(
-                "span",
-                { class: "ivj-sub" },
-                [this.key().name(), S ? this.songLength(S) : null].filter(Boolean).join(" \xB7 "),
-              ),
-              l("span", { class: "ivj-gap" }),
-              this.hasBand()
-                ? W({
-                    k: "jam-undo-b",
-                    label: "Undo",
-                    kind: "is-quiet is-small",
-                    disabled: !this.canUndo() || null,
-                    onClick: () => this.undoAny(),
-                  })
-                : null,
-            ),
-            this.trayTabs(),
-            l(
-              "div",
-              { class: "iv-jam-tray", role: "tabpanel", id: "jam-tray", "aria-label": this.trayName() },
-              this.trayBody(f, g, s, e),
-            ),
-          );
       }
     },
     // the chip that opens the Chords sheet: the progression's first numerals, as the rail shows them
@@ -3244,23 +3285,35 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       );
     },
     trayTabs() {
-      // S3: 3 permanent Build tabs — Arrangement · Band · Drums (never vanish mid-session)
-      let n = [
-        { value: "arrangement", label: "Arrangement", title: "Song form, sections, energy arc and chord progressions" },
-        { value: "band", label: "Band", title: "Style, players, 24-rig tone library and room cohesion" },
-        { value: "drums", label: "Drums", title: "Active band groove and customizable drum machine" },
-      ];
+      // Write's tabs: a bar's chord, the sections, the band, the drums. Undo stands at the end of the row.
+      let song = this.songMode(),
+        n = [
+          song ? { value: "chords", label: "Chords", title: "Change the chord in a bar, and how the whole track is harmonized" } : null,
+          { value: "arrangement", label: song ? "Section" : "Progression", title: "Song form, sections, energy arc and chord progressions" },
+          { value: "band", label: "Band", title: "Style, players, 24-rig tone library and room cohesion" },
+          { value: "drums", label: "Drums", title: "Active band groove and customizable drum machine" },
+        ].filter(Boolean);
       return l(
         "nav",
-        { class: "iv-jam-traytabs", "aria-label": "Build the backing track" },
+        { class: "iv-jam-traytabs", "aria-label": "What to change" },
         Ne({
           k: "jam-tray",
-          label: "Build the backing track",
+          label: "What to change",
           size: "is-tabs",
-          value: this.tray(),
+          value: this.wtab(),
           options: n,
-          onChange: (o) => this.openTray(o),
+          onChange: (o) => this.pickTab(o),
         }),
+        this.hasBand()
+          ? W({
+              k: "jam-undo",
+              label: "Undo",
+              kind: "is-quiet is-small",
+              disabled: !this.canUndo() || null,
+              title: "Undo the last change to the track, the harmony or the beat",
+              onClick: () => this.undoAny(),
+            })
+          : null,
       );
     },
     trayBody(f, g, s, e) {
@@ -3945,8 +3998,8 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       }
       if (this.songMode()) {
         let r = this.cells()[t];
-        let same = r && this.songCell && this.songCell.bar === r.bar && this.songCell.half === r.half;
-        this.songCell = same ? null : r || null;
+        // in Play a tap is a listen; in Write it takes the bar in hand, on the Chords tab
+        this.writing() && ((this.songCell = r || null), (this.winsp = "chords"));
         this.save();
       }
       this.st.follow &&

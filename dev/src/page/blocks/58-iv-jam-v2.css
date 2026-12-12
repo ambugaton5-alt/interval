@@ -383,4 +383,85 @@
   .iv .iv-dock.is-jam .ivj-cue b { color: var(--c-ink, var(--iv-ink)); font-weight: 650; }
   .iv .iv-dock.is-jam .ivj-gap:has(~ .ivj-cue), .iv .iv-dock.is-jam .ivj-cue ~ .ivj-gap { display: none; }
 }
+/* Play and Write (12 Dec 2026, Chris: "yes please to all", to the Jam prototype's four questions). One switch beside
+   the track. Play is the instrument. Write is the same screen with a panel docked under the neck: Chords, Section,
+   Band, Drums (writing, wtab and inspector in 08-jam-boot.js). Build's sheet and its key in the transport are gone;
+   the harmony control (As written, Added color, Substitutions) and the Circle live on Write's Chords tab. */
+.iv .iv-jam.ivj2 > .ivj-toprow { display: flex; align-items: stretch; gap: 8px; margin: 0 0 8px; min-width: 0; }
+.iv .iv-jam.ivj2 > .ivj-toprow > .ivj-trackbar { flex: 1 1 auto; width: auto; min-width: 0; margin: 0; }
+.iv .ivj-mode { flex: none; align-self: center; margin: 0; }
+.iv .ivj-mode > button { min-height: 44px; min-width: 58px; padding: 0 14px; font-weight: 600; }
+.iv[data-place=jam] .iv-bar .ivj-barchip > .ivj-mode { margin-left: 8px; }
+.iv[data-place=jam] .iv-bar .ivj-barchip > .ivj-mode > button { min-height: 36px; min-width: 52px; padding: 0 10px; }
+@media (min-width: 1100px) {
+  .iv .iv-jam.ivj2 > .ivj-toprow { grid-column: 1; grid-row: 1; align-self: center; }
+}
+/* the panel */
+.iv .iv-jam .ivj-insp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; margin: 0 0 20px; padding: 8px 12px 12px; border-radius: 14px; background: var(--c-surface, var(--iv-surface)); box-shadow: inset 0 0 0 1.5px var(--c-ink, var(--iv-ink)), var(--cp-laid, 0 8px 24px rgb(0 0 0 / .08)); scroll-margin-bottom: 8px; }
+.iv .iv-jam .iv-jam-stage.is-write { margin-bottom: 10px; }
+.iv .iv-jam .ivj-insp > .iv-jam-traytabs { display: flex; align-items: center; gap: 6px; margin: 0; min-width: 0; }
+.iv .iv-jam .ivj-insp > .iv-jam-traytabs > .iv-seg { flex: 1 1 auto; min-width: 0; margin: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.iv .iv-jam .ivj-insp > .iv-jam-traytabs > .iv-seg::-webkit-scrollbar { display: none; }
+.iv .iv-jam .ivj-insp > .iv-jam-traytabs > .iv-seg > button { min-height: 44px; padding-inline: 14px; }
+.iv .iv-jam .ivj-insp > .iv-jam-traytabs > .iv-btn { flex: none; min-height: 44px; margin: 0; position: static; }
+.iv .iv-jam .ivj-insp > .iv-jam-tray { min-width: 0; }
+.iv .iv-jam .ivj-insp .ivj-insp-wait { margin: 0; }
+/* a bar's chord: the palette is part of the panel, not a card inside a card */
+.iv .iv-jam.ivj2 .ivj-insp > .ivj-chordpop { margin: 0; }
+.iv .iv-jam.ivj2 .ivj-insp > .ivj-chordpop .ivs-palette { padding: 0; background: transparent; box-shadow: none; }
+.iv .iv-jam .ivj-insp .ivs-palette .iv-btn, .iv .iv-jam .ivj-insp .ivj-chordpop-quals .iv-btn { min-height: 44px; }
+/* how the whole track is harmonized */
+.iv .iv-jam .ivj-harm { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 10px; border-top: 1px solid var(--c-rule, var(--iv-rule)); }
+.iv .iv-jam .ivj-harm > .iv-label { flex: none; margin: 0; }
+.iv .iv-jam .ivj-harm > .ivj-spice { flex: 0 1 auto; min-width: 0; margin: 0; overflow-x: auto; scrollbar-width: none; }
+.iv .iv-jam .ivj-harm > .ivj-spice > button { min-height: 44px; }
+.iv .iv-jam .ivj-harm > .ivj-circlebtn { flex: none; min-height: 44px; margin: 0 0 0 auto; padding: 0 10px; gap: 5px; }
+/* wider than an upright phone: the bar, Split and the six qualities share one line over the chords */
+@media (min-width: 641px) {
+  .iv .iv-jam .ivj-insp .ivs-palette { grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: center; }
+  .iv .iv-jam .ivj-insp .ivs-palette > .ivs-palette-h { grid-column: 1; flex-wrap: nowrap; gap: 6px 12px; }
+  .iv .iv-jam .ivj-insp .ivs-palette > .ivj-chordpop-quals { grid-column: 2; min-width: 0; }
+  .iv .iv-jam .ivj-insp .ivs-palette > :is(.ivs-chords, .iv-note) { grid-column: 1 / -1; }
+}
+/* a short desk screen: in Write the neck's map, its key and "Why these notes" step aside, as they do on a phone */
+:root[data-short] .iv .iv-jam .iv-jam-stage.is-write :is(.fw-neckmap, .iv-mk-legend, .iv-jg-detail) { display: none; }
+@media (max-width: 640px), (orientation: landscape) and (max-height: 520px) {
+  .iv .iv-jam .iv-jam-stage.is-stage > .iv-jam-pin > .ivj-insp { order: 2; margin: 6px 0 0; padding: 6px 10px 10px; gap: 8px; }
+  .iv .iv-jam .ivj-insp > .iv-jam-traytabs > .iv-seg > button { padding-inline: 11px; }
+  /* Harmony and the Circle on one line, the three choices under them */
+  .iv .iv-jam .ivj-harm > .iv-label { order: 0; flex: 1 1 auto; }
+  .iv .iv-jam .ivj-harm > .ivj-circlebtn { order: 1; }
+  .iv .iv-jam .ivj-harm > .ivj-spice { order: 2; flex: 1 1 100%; }
+  .iv .iv-jam .ivj-harm > .ivj-spice > button { flex: 1 1 auto; }
+  .iv .iv-jam .ivj-harm > .ivj-spice > button { padding-inline: 9px; }
+  .iv .iv-jam .ivj-harm > .ivj-spice .ivj-spice-ic { display: none; }
+}
+@media (max-width: 640px) {
+  .iv .iv-jam.ivj2 > .ivj-toprow { gap: 6px; margin: 0 0 6px; }
+  .iv .iv-jam.ivj2 > .ivj-toprow > .ivj-trackbar { min-height: 44px; padding: 4px 10px 5px 14px; gap: 8px; border-radius: 12px; }
+  /* beside the switch there is room for the track's name; its key, tempo and meter are in the bar and the transport */
+  .iv .iv-jam.ivj2 > .ivj-toprow .ivj-trackbar-m { display: none; }
+  .iv .iv-jam.ivj2 > .ivj-toprow .ivj-trackbar-n { flex: 1 1 auto; }
+  .iv .ivj-mode > button { min-width: 54px; padding: 0 11px; }
+  /* in Write the sections stand beside the switch (the track's bar steps aside until Play) */
+  .iv .iv-jam.ivj2 > .ivj-toprow.has-secs > .ivj-secnav { flex: 1 1 auto; min-width: 0; margin: 0; align-self: center; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .iv .iv-jam.ivj2 > .ivj-toprow.has-secs > .ivj-secnav::-webkit-scrollbar { display: none; }
+  .iv .iv-jam.ivj2 > .ivj-toprow.has-secs .ivj-secs { flex-wrap: nowrap; margin: 0; }
+  .iv .iv-jam.ivj2 > .ivj-toprow.has-secs .ivj-secs button { flex: none; min-height: 44px; padding: 0 10px; font-size: var(--iv-t-k); white-space: nowrap; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  /* a bar's chord stands beside the neck; the wider tabs go under it and the page scrolls */
+  .iv .iv-jam .iv-jam-stage.is-stage.is-editing > .iv-jam-pin > .ivj-insp { grid-column: 2; grid-row: 1; margin: 0; max-height: var(--ivj-room, 170px); overflow-y: auto; overscroll-behavior: contain; padding: 4px 8px 8px; gap: 6px; }
+  .iv .iv-jam .iv-jam-stage.is-stage.is-editing:not(.is-w-chords) > .iv-jam-pin { display: flex; flex-direction: column; }
+  .iv .iv-jam .iv-jam-stage.is-stage.is-editing:not(.is-w-chords) > .iv-jam-pin > .ivj-insp { max-height: none; overflow: visible; margin: 6px 0 0; }
+  .iv .iv-jam .ivj-insp > .iv-jam-traytabs > .iv-seg > button, .iv .iv-jam .ivj-insp > .iv-jam-traytabs > .iv-btn { min-height: 40px; }
+  .iv .iv-jam .ivj-insp .ivs-palette .iv-btn, .iv .iv-jam .ivj-insp .ivj-chordpop-quals .iv-btn, .iv .iv-jam .ivj-harm > .ivj-spice > button, .iv .iv-jam .ivj-harm > .ivj-circlebtn { min-height: 40px; }
+  /* beside the neck there is room for three short rows: tabs, the bar with its qualities, the chords */
+  .iv .iv-jam .ivj-insp .ivs-palette-h [data-k=jam-prog] { display: none; }
+  .iv .iv-jam .ivj-insp .ivs-palette { column-gap: 8px; }
+  .iv .iv-jam .iv-jam-stage.is-stage.is-editing .ivj-insp .ivs-palette { padding: 0; gap: 6px; }
+}
+
+/* a short desk screen keeps the chords themselves on the first screen: the hint under them goes */
+:root[data-short] .iv .iv-jam .ivj-insp .ivs-palette > .iv-note { display: none; }
 }
