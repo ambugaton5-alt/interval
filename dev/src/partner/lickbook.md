@@ -27,7 +27,7 @@ quip: It plays no new notes. It just reaches the old ones the long way round.
 
 ## bl-blue5 · The blue five
 line: Up through {1}, {b3} and {4}, a quick hammer to {b5}, and straight back down to {1}.
-about: The ♭5 is the note that turns the minor pentatonic into the blues scale. It works as a passing note between the 4th and the 5th, and almost never as a place to stop.
+about: The ♭5 turns the minor pentatonic into the blues scale. It passes between the 4th and the 5th and is almost never a place to stop, so this answer touches it and heads home.
 try: Play the 4th and hammer onto the ♭5 a fret above without picking again, then pull back off. Keep the ♭5 short: held, it stops sounding blue and starts sounding lost.
 quip: Music theory once nicknamed this interval the devil in music. Here it gets an eighth note, which seems fair.
 
@@ -38,14 +38,14 @@ try: Answer in plain eighth notes over the same notes. The contrast with its tri
 
 ## bl-albert · The Albert King bend
 line: {b3} bent up to {4} and held, then {b3}, {1}, down to {-b7} and back to {1}.
-about: Albert King was known for wide, slow bends, and he made them upside down: he played a right-handed guitar flipped over, left-handed, so he pulled the strings toward the floor. This lick bends the ♭3 up to the 4th, a tension note, and resolves it straight away.
+about: Albert King was known for wide, slow bends, and he made them upside down: he played a right-handed guitar flipped over, left-handed, so he pulled the strings toward the floor. Here the ♭3 bends up to the 4th, a tension note, and the line settles straight back onto the root: an answer.
 try: Bend the ♭3 up a whole step slowly, so the rise takes most of the note, then let it fall back without picking again.
 quip: Albert King called his Flying V Lucy. B.B. King called his guitars Lucille. Blues naming conventions run in a narrow band.
 
 ## bl-hammer · The hammer and back
 line: {b3}, a hammer to {4}, back to {b3} and {1}, twice, in even eighths.
 about: Hammer-ons and pull-offs let one pick stroke sound two notes, which is why a blues line played this way sounds smoother and a little lazier than the same notes picked.
-try: Play the four notes picking every one, then again with the hammer-on and pull-off. Answer in whichever feel suits the moment.
+try: Play the four notes picking every one, then again with the hammer-on and pull-off. Answer picked to push back, or smooth to agree with it.
 quip: Repetition is half of the blues. The other half is also repetition, but over the IV chord.
 
 ## bl-release · Bend and release
@@ -111,7 +111,7 @@ quip: Strictly, the first two sounds are mistakes made on purpose. A fair amount
 
 ## bl-bb · The ninth bent to the third
 line: {1}, then {2} bent up to {3}, back to {1}, {6}, and a long {1}.
-about: Bending the 9th up to the major 3rd over the I chord comes from B.B. King’s corner of the neck, the cluster of notes around the root on the second string. It makes a minor-pentatonic box sound sweeter.
+about: Bending the 9th up to the major 3rd over the I chord comes from B.B. King’s corner of the neck, the cluster of notes around the root on the second string. It answers a minor-pentatonic phrase with something sweeter.
 try: Find the root on the second string and the note two frets above it. Bend that one up two frets and you have the major 3rd.
 
 ## bl-maj6 · Major and minor at once
@@ -128,7 +128,7 @@ quip: Proper slide guitar uses a glass bottleneck. The partner uses arithmetic.
 
 ## bl-hang · The hanging question
 line: {b3}, {4}, {5}, {4}, then up to {b7}, left hanging.
-about: Ending on the ♭7 over the I chord leaves the phrase unresolved: it is a chord tone of the dominant seventh, but it sits a step below the root.
+about: Ending on the ♭7 over the I chord leaves the phrase unresolved: it is a chord tone of the dominant seventh, but it leans up at the root from a step below.
 try: Answer from the ♭7: step up to the root and stop there.
 
 ## rk-page · The repeating triplet
@@ -161,7 +161,7 @@ try: Answer by starting on the ♭3 it left you and moving to the root, or bend 
 
 ## rk-dotted · Long-short
 line: Dotted rhythms between {5} and {b7}, then a bend up to {+1} and a held {b7}.
-about: A dotted eighth and a sixteenth make a long-short limp that sits between straight eighths and swing. It is a common way to make two notes sound like a riff.
+about: A dotted eighth and a sixteenth make a long-short limp that sits between straight eighths and swing. Reach for it when two notes have to pass for a riff.
 try: Answer with the same rhythm on different notes. Rhythm is easier to hear as a reply than pitch is.
 
 ## rk-fours · Fours down the box
@@ -248,7 +248,7 @@ quip: Four notes, all equally far apart, so none of them is in charge. Theory ca
 
 ## mt-sweep · The minor sweep
 line: Up the {chord} and back: {1}, {b3}, {5}, {+1}, {+b3}, and down again to {1}.
-about: A sweep plays one note per string in a single, continuous pick stroke, the way you would strum a chord very slowly, lifting each finger as soon as its note has sounded so the notes stay separate.
+about: A sweep is a chord strummed very slowly: one note per string in a single, continuous pick stroke. Each finger lifts as soon as its note has sounded, so what comes out is a line and never a chord.
 try: Play the arpeggio slowly in one pick motion across the strings, and mute each note as the next one sounds. If it rings like a chord, the fingers are lifting too late.
 
 ## jz-bebop · Down to the third
@@ -426,7 +426,7 @@ try: Answer with an equally short phrase, then leave a gap of the same length.
 ## fk-6 · The sixth, funk style
 line: Over the {chord}: {5}, {6}, {5}, then {b3}, {1}, {b3} and {1}.
 about: The major 6th over a minor chord is the Dorian sound, and in funk it is often the only note that separates a line from the plain minor pentatonic. One note, and the line sounds Dorian rather than minor.
-try: Over a minor chord, add the 6th to the minor pentatonic and use it once per phrase.
+try: Over a minor chord, add the 6th to the minor pentatonic: once a phrase, so it stays a colour.
 
 ## fk-chank · Root and scratch
 line: {1} picked, scratched, scratched, then {b7}, {5}, {b7}, and back to {1}.
@@ -467,7 +467,7 @@ try: Bend the 2nd up to the 3rd slowly, so the bend takes most of a beat. A stee
 
 ## cw-run · The run down
 line: Sixteenths falling from {6} through {5}, {3}, {2}, a quick {b3} to {3}, and down to {1} and {-6}.
-about: Fast descending runs are a staple of country fills, and the ♭3 to 3rd move in the middle keeps this one from sounding like a scale.
+about: Country players fill gaps with fast runs down, and the ♭3 to 3rd move in the middle keeps this one from sounding like a scale.
 try: Answer with a run going the other way, from the 6th below the root up to the 5th.
 
 ## cw-chicken · Chicken pickin’
@@ -702,7 +702,7 @@ quip: Schenker spent decades on this idea. It is five notes long.
 
 ## cl-sigh · The sigh
 line: {6} held, then {5}, {4}, {3}, in falling steps.
-about: Falling pairs of notes with the first one stressed are sighs, a Baroque figure for grief or longing. The stress on the first note of each pair is what makes it a sigh.
+about: Falling pairs of notes with the first one stressed are sighs, a Baroque figure for grief or longing. Play both notes of a pair evenly and it is only a scale going down.
 try: Answer with falling pairs of notes, leaning on the first of each pair and letting the second be quieter.
 
 ## cl-alberti · The Alberti figure
@@ -806,7 +806,7 @@ about: Keeping the start of an idea and giving it a new ending is fragmentation,
 try: Answer with the same beginning and a third ending of your own.
 
 ## dev:displaceOwn · The same idea, shifted
-about: Moving an idea a beat or half a beat later changes which notes land on the beat, so the same notes feel different. Rhythmic displacement is a favourite device in jazz and in progressive rock.
+about: Moving an idea a beat or half a beat later changes which notes land on the beat, so the same notes lean a different way. Rhythmic displacement is a favourite device in jazz and in progressive rock.
 try: Play its idea back starting half a beat earlier than it did.
 
 ## dev:sideslip · Outside and back

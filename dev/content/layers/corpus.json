@@ -516,7 +516,7 @@
         },
         {
           "t": "p",
-          "html": "Walk anticlockwise through that keyhole, <code>Dm → G7 → C</code> (<code>ii → V7 → I</code>), and every root falls by a fifth while two inner notes close in by a semitone each (<code>F → E</code> and <code>B → C</code>). Press Play along below, then switch between C and G. The numerals hold steady while every chord name moves one spoke clockwise."
+          "html": "Walk anticlockwise through that keyhole, <code>Dm → G7 → C</code> (<code>ii → V7 → I</code>), and every root falls by a fifth. At the last step, two inner notes of G7 close in on C by a semitone each (<code>F → E</code> and <code>B → C</code>). Press Play along below, then switch between C and G. The numerals hold steady while every chord name moves one spoke clockwise."
         },
         {
           "t": "tool",
@@ -545,7 +545,7 @@
         },
         {
           "t": "quote",
-          "html": "One step clockwise raises one note; one step anticlockwise resolves a fifth home; six neighbours around your spoke give you the chords of the key."
+          "html": "One step clockwise raises one note; one step anticlockwise resolves a fifth home; six neighbours around your spoke, with the spoke itself, are the seven chords of the key."
         },
         {
           "t": "h2",
@@ -1031,7 +1031,7 @@
         },
         {
           "t": "p",
-          "html": "Every one of those is C, E and G and nothing else. Each is also an open chord you already know, moved up the neck until it sounds C."
+          "html": "Every one of those is C, E and G and nothing else. Each is also an open chord shape, moved up the neck until it sounds C."
         },
         {
           "t": "table",
@@ -1329,7 +1329,7 @@
         },
         {
           "t": "p",
-          "html": "<strong>Interval Ear</strong> drills them by ear, starting with the landmarks: minor third, major third, fifth and octave."
+          "html": "<strong>Interval Ear</strong> drills them by ear. Its first level keeps four of its own: minor third, major third, fifth and octave."
         },
         {
           "t": "tool",
@@ -3390,7 +3390,7 @@
         },
         {
           "t": "p",
-          "html": "Moving to a neighbouring scale note is a <strong>step</strong>; skipping is a <strong>leap</strong>. This phrase is almost all steps, with one leap, D up to G in bar 2. That single leap is the most noticeable moment in the tune, which is exactly where you’d want the high point."
+          "html": "Moving to a neighbouring scale note is a <strong>step</strong>; skipping is a <strong>leap</strong>. This phrase is almost all steps, with two leaps: a small one back down from E to C where bar 2 begins, and a wide one, D up to G, inside bar 2. The wide leap is the most noticeable moment in the tune, which is exactly where you’d want the high point."
         },
         {
           "t": "p",
@@ -5107,7 +5107,7 @@
         },
         {
           "t": "p",
-          "html": "Take Twinkle from your first lesson, C, C, G, G, A, A, G, and lower both As by a semitone to <strong>A♭</strong>, on string 2, fret 4."
+          "html": "Take Twinkle, your first tune, C, C, G, G, A, A, G, and lower both As by a semitone to <strong>A♭</strong>, on string 2, fret 4."
         },
         {
           "t": "check",
@@ -5435,7 +5435,7 @@
         },
         {
           "t": "p",
-          "html": "Play <strong>The call</strong>: C and D quickly, an E, then a held D. All in the box from last time: C at string 3 fret 5, D at string 3 fret 7, E at string 2 fret 5."
+          "html": "Play <strong>The call</strong>: C and D quickly, an E, then a held D. All in the box you’ve been playing in: C at string 3 fret 5, D at string 3 fret 7, E at string 2 fret 5."
         },
         {
           "t": "p",
@@ -5879,7 +5879,7 @@
         },
         {
           "t": "p",
-          "html": "Count <strong>1 and 2 and 3 and 4 and</strong>, evenly. The “and” sits exactly halfway between two numbers. Every bass line you’ve played so far has landed on the numbers. This one doesn’t, quite."
+          "html": "Count <strong>1 and 2 and 3 and 4 and</strong>, evenly. The “and” sits exactly halfway between two numbers. Last time’s high octaves landed there, each one straight after a low note on the number. This time a note lands on an “and” with nothing on the number before it."
         },
         {
           "t": "h2",
@@ -6549,7 +6549,7 @@
         },
         {
           "t": "p",
-          "html": "<strong>Strum Lab</strong> has Old Faithful waiting at Level 2 (<em>The missed strum</em>). Settle the skipped beat-3 swing against the drums there before you add fast changes, because a miss that wobbles alone falls apart mid-change. Or go straight to the four-chord band loop below."
+          "html": "<strong>Strum Lab</strong> has old faithful waiting at Level 2 (<em>The missed strum</em>). Settle the skipped beat-3 swing against the drums there before you add fast changes, because a miss that wobbles alone falls apart mid-change. Or go straight to the four-chord band loop below."
         },
         {
           "t": "tool",
@@ -6702,7 +6702,7 @@
         },
         {
           "t": "p",
-          "html": "From one of those, any note is at most two frets away."
+          "html": "From one of those, any note is at most three frets away."
         },
         {
           "t": "p",
@@ -7164,9 +7164,9 @@
           "items": [
             "<strong>Tell a major third from a minor third.</strong> Ten rounds of <a href=\"#/practice/hear-interval\">Interval Ear</a>. If you get stuck, sing the start of When the Saints, the major third, against the start of Brahms’ Lullaby, the minor, and decide which one you heard.",
             "<strong>Tell a major chord from a minor one.</strong> Ten rounds of <a href=\"#/practice/hear-chords?level=1\">Chord Ear</a>. Listen for the third and ignore everything else, because the root and the fifth are the same in both.",
-            "<strong>Spell a chord.</strong> <a href=\"#/practice/build?level=1&amp;target=triad\">Build a triad</a> until three in a row come without counting on your fingers.",
+            "<strong>Spell a chord.</strong> Triads in <a href=\"#/practice/build?level=1&amp;target=triad\">Formula Builder</a>, until three in a row come without counting on your fingers.",
             "<strong>Play G major from memory</strong>, up and down, in open position. Then say which note is the 3rd and which is the 5th before you check on <a href=\"#/fretboard/shapes?box=all&amp;key=G&amp;scale=major\">the Neck</a>.",
-            "<strong>Find a note’s other addresses.</strong> A few rounds of <a href=\"#/practice/find-note?level=3\">Find every note</a>.",
+            "<strong>Find a note’s other addresses.</strong> A few rounds of <a href=\"#/practice/find-note?level=3\">Note Finder</a>.",
             "<strong>Keep the thumb going.</strong> The alternating thumb through C, G, Am and Em, twice round, without the thumb stopping."
           ]
         },
@@ -9213,7 +9213,7 @@
         },
         {
           "t": "p",
-          "html": "Hear <strong>Ode to Joy, in position</strong>. It’s the tune from early in the first path, and it sits on strings 3 and 2: 3 3 4 5, 5 4 3 2, 1 1 2 3, 3 2 2."
+          "html": "Hear <strong>Ode to Joy, in position</strong>. It’s the tune from early in the first path, and it sits on strings 4, 3 and 2: 3 3 4 5, 5 4 3 2, 1 1 2 3, 3 2 2."
         },
         {
           "t": "p",
@@ -10144,7 +10144,7 @@
         },
         {
           "t": "p",
-          "html": "Count sixteenths as “1 e &amp; a”. The <strong>gallop</strong> plays “1”, skips “e”, and plays “&amp;” and “a”. Say “ONE (and) a-TWO (and) a-THREE” and you have it."
+          "html": "Count sixteenths as “1 e &amp; a”. The <strong>gallop</strong> plays “1”, skips “e”, and plays “&amp;” and “a”. Say “ONE (e) and-a TWO (e) and-a THREE” and you have it."
         },
         {
           "t": "p",

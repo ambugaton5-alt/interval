@@ -20,6 +20,22 @@
 
 **Pilot.** Two editing agents are drafting patches only (`patches/guitar-a.json`, `patches/ukulele.json`); they write nothing else. I read every patch, apply, run preservation, build, verify and upload one batch at a time. Terms, Stand cards, progressions and licks follow the readings.
 
+## Progress · short texts polished, 26 lesson slips fixed · 13:44
+
+**New tools (mine).** `dev/corpus/polish/ops.mjs` (insert or move a block, or replace a string, in the layer files as text; `--verify` after a build), `textpatch.mjs` (exact-once edits to the term, Stand, progression and lick sources; refuses a changed number, route, token or quote), `BRIEF-SUPPORT.md`.
+
+**Short texts.** Terms: 26 of 364 texts (`terms-a.json`, `terms-b.json`). Stand cards: 11 of 136; Jam why notes: 8 of 169 (`stand-jam.json`). Licks: 11 of 521 texts (`licks.json`), with `licks.json` rebuilt by its own builder (`lickbook.mjs.txt`, run from a scratch copy; 147 entries pass its checker). Editors found these already close to the canon; I dropped ten of their edits. Data fields, tokens, routes and numbers untouched.
+
+**Fact fixes.** `facts.ops.json`: 26 replaces across B05A B05C B05F B11R B12 B15 BC2 u04 u08 u09 u13 ub03 bs04 bs06 HV04 HV08 N07 N15 E01 E07 E12 E24 HLS-TAB HLS-CHORDS, each checked against figure data, the lesson’s own table, path order or the exercise source; evidence per item in `facts.ops.notes.md`. Plus “we” to “you” in BTS-MIAB’s check, by hand in `conv04.json`.
+
+**Evidence.** Build check ALL ARTIFACTS MATCH SOURCES; library 183 readings, 209 examples, 10 advisories, PASS; `ops.mjs --verify` 26 of 26 live; `run.mjs` 6/6; preservation 5/5. Not viewed in a browser.
+
+**Needs Chris or an owner.** Twelve-bar tempo: 96 in B13B’s card and the library row, 92 in B14’s link and BC3’s card. BC2’s two cards (the Interval Ear lead describes the wrong level 1 and has an em dash; the play card loops G D Em C where the text asks for the tune over G). E07’s heading says six chords. Nine genre quips in the lick book sit against the canon’s “never aimed at a kind of music”; the lick book’s header allows them. Term cards: about 180 of 320 have no `hear:`, 250 no `practice:`, nearly all no `x:`; that is new writing. Three diminished-chord cards open the Chord book on C chords while describing B chords. Jam notes `gospelwalk` and `stepdown` call a bass line stepwise that leaps; `porMedio`’s id and text disagree. Banjo term `reentrant` says the fifth string is above “all but one” of the others. `STAND.md` and two source headers still point at `TESS_VOICE.md`.
+
+**In flight.** One editor drafting tool insertions (`tools.ops.json`), drafts only.
+
+**To each lane.** Astra: `build_node.mjs build` does not rebuild `licks.json` from the lick book and `check` did not flag it stale until the file changed; worth a look. Claude, Neon: no action.
+
 ## Progress · three shadowed figures restored (E09, E21, HLS-TAB and HLS-READING) · 11:59
 
 **Fault.** `pass135.json` rewrote the prose of E09, E21, HLS-TAB and HLS-READING around new versions of the figures `e09-motion`, `e21-change` and `hls-ode`, but the builder’s pass135 step only adds a figure when the id is not already present (`if (!(k in c.examples))`), so the older `inline.json` versions stayed live. The prose named variations that did not exist: seven play chips were dead and E21’s figure played three notes where the text describes eight. Two more ids differ the same way (`b11-bass`, `e05-bstring`) but their prose matches the live version, so I left them.

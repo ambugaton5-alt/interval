@@ -114,14 +114,14 @@ hear: C4 Bb4 | C4 B4
 read: E01
 read[guitar]: B13S
 see: Intervals | #/fretboard/intervals?iv=m7
-s: Six letter names up. A minor seventh (C to B♭) is a whole tone short of the octave; a major seventh (C to B) only a semitone short. Added to a chord, which one you choose decides C7 or Cmaj7.
+s: Six letter names up. A minor seventh (C to B♭) is a whole tone short of the octave; a major seventh (C to B) only a semitone short. Added to a C chord, the minor one makes C7 and the major one Cmaj7.
 
 @ compound-interval | Compound interval
 aka: compound interval; compound intervals; tenth {!next:fret,frets,string,position}; tenths; major tenth; minor tenth; twelfth {!next:fret,frets,string,position,bar}; ninth interval
 needs: interval; octave
 rel: extension; octave; interval
 read: E01
-s: An interval wider than an octave, named by counting on: a ninth is a second an octave up, a tenth a third. Chords call the top ones extensions: 9, 11 and 13.
+s: An interval wider than an octave, named by counting on: a ninth is a second an octave up, a tenth a third. In chords the top ones are called extensions: 9, 11 and 13.
 
 @ interval-inversion | Inverting an interval
 aka: inverting an interval; inverting intervals; inverted interval; inverted intervals; interval inversion; interval inversions
@@ -189,7 +189,7 @@ rel: natural-minor; melodic-minor; phrygian-dominant; leading-tone
 hear: A3 B3 C4 D4 E4 F4 G#4 A4
 read: E31
 see: Harmony: Mode Rule | #/fretboard/modes
-s: Natural minor with its 7th raised a semitone, so the V chord turns major and pulls hard back home. The wide gap from ♭6 up to 7 gives it its unmistakable sound.
+s: Natural minor with its 7th raised a semitone, so the V chord turns major and pulls hard back home. The wide gap from ♭6 up to 7 is the sound to listen for.
 
 @ melodic-minor | Melodic minor
 aka: melodic minor; melodic minor scale; melodic minor scales; jazz minor

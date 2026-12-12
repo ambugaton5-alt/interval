@@ -24,7 +24,7 @@ aka: economy picking; economy-picked; sweep picking; sweep-picked; sweep picked
 needs: alternate-picking
 rel: alternate-picking; arpeggio
 read: E28
-s: Alternate picking, except that a move to the next string in the same direction is one stroke that carries on. Carried across several strings for an arpeggio, it's sweep picking.
+s: Alternate picking, until the next string lies the way the pick is already moving: then one stroke takes both. Carried across several strings for an arpeggio, it's sweep picking.
 
 @ hybrid-picking | Hybrid picking
 aka: hybrid picking; hybrid-picked; pick and fingers
@@ -71,7 +71,7 @@ aka: fingerstyle; fingerpicking; finger-picking; fingerpicked; finger picking; f
 rel: travis-picking; free-stroke; hybrid-picking
 read: B09F
 read[banjo]: bj01
-s: Plucking with the thumb and fingers instead of a pick. The thumb usually keeps the bass going on the low strings while the fingers take the top ones.
+s: Plucking with the thumb and fingers instead of a pick. The thumb usually keeps the bass going on the low strings while the fingers take the high ones.
 
 @ travis-picking | Travis picking
 aka: Travis picking; Travis-picking; Travis-picked; Travis style
@@ -192,7 +192,7 @@ rel: chord-shape; common-tone; open-chord
 read: B03
 read[ukulele]: u04
 practice: Chord Changes | #/practice/changes?level=3
-s: A finger that stays on the same string and fret through a chord change, holding the hand's place while the others move. Changes with an anchor are the quickest to learn.
+s: A finger that stays on the same string and fret through a chord change, so the hand has something to steer by while the others move. Changes with an anchor are the quickest to learn.
 
 @ calluses | Calluses
 aka: callus; calluses; callouses; callused
@@ -205,7 +205,7 @@ s: The hard skin that forms on fretting fingertips after a few weeks of regular 
 aka: natural harmonic; natural harmonics; harmonics {!prev:the}
 needs: overtone
 rel: overtone; octave; tuning
-s: Bell-like notes made by touching a string very lightly right over the 12th, 7th or 5th fret and plucking, without pressing it down. The 12th-fret harmonic sounds an octave above the open string.
+s: Bell-like notes made by touching a string very lightly right over fret 12, 7 or 5 and plucking, without pressing it down. The harmonic at fret 12 sounds an octave above the open string.
 
 @ dynamics | Dynamics
 aka: dynamics; dynamic range; crescendo; decrescendo; diminuendo
@@ -278,7 +278,7 @@ rel: metronome; beat; subdivision
 hear: @92 C:1 c:1 c:1 c:1 . . . . C:1
 read: E04
 practice: Gap Click | #/practice/keep-time
-s: A metronome that plays for a bar or two and then drops silent while you keep playing. When beat 1 returns, you hear at once whether your internal pulse rushed, dragged or held steady.
+s: A metronome that plays for a bar or two and then drops silent while you keep playing. When beat 1 returns, check it against your own pulse: did you rush, drag or hold steady?
 
 @ bar | Bar (measure)
 aka: bar {!prev:box,tool,tab,nav,search,status,title,scroll,thick,thin,black,heavy,whammy,tremolo} {!next:chord,chords}; bars {!next:chord,chords} {!prev:whammy,tremolo}; measure {prev:a,the,each,every,one,first,last,this,that,per,next}; measures {!prev:it,that,which,this,numbers,number}; bar line; bar lines; barline; barlines
@@ -522,7 +522,7 @@ s: Notes that come before the first full bar and lead into its downbeat. "Happy 
 aka: fill {!next:in,the,a,it,out,up,gaps,space} {!prev:to}; fills {!next:in,the,everything,about,up,out,gaps,space,it,more,them}; drum fill; drum fills
 rel: phrase; turnaround; groove
 read: E15
-s: A short break from the pattern at the end of a phrase, often from the drums, that tells everyone a change is coming.
+s: A short break from the pattern at the end of a phrase, often from the drums, that signals to everyone that a change is coming.
 
 @ half-time | Half-time and double-time
 aka: half-time; half time {!prev:at}; double-time; double time; half-time feel; double-time feel

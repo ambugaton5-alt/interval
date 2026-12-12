@@ -13,7 +13,7 @@ read[guitar]: B11R
 read[ukulele]: u09
 see: Neck: every note | #/fretboard/shapes?box=all
 practice: Name the note | #/practice/find-note?level=1
-s: Music uses seven letters, A to G, then starts again at A. Most neighbouring letters are two frets apart; B to C and E to F are only one.
+s: Music gets by on seven letters, A to G, then starts again at A. Most neighbouring letters are two frets apart; B to C and E to F are only one.
 x: Play string 6 from open to fret 12, naming each natural note. Whatever it is tuned to, its open note comes back at fret 12.
 x[bass]: Play string 4 from open to fret 12, naming each natural note. Whatever it is tuned to, its open note comes back at fret 12.
 x[ukulele]: Play string 3 from open to fret 12, naming each natural note. Whatever it is tuned to, its open note comes back at fret 12.
@@ -251,7 +251,7 @@ rel: alternate-tuning; power-chord; drone
 hear: D2+A2+D3
 read: E26
 see: Instrument and tuning | action:inst
-s: Standard tuning with the low E lowered a whole tone to D. One finger across the bottom three strings then plays a power chord, and the open D rings underneath songs in D.
+s: Standard tuning with the low E lowered a whole tone to D. One finger across the three thickest strings then plays a power chord, and the open D rings underneath songs in D.
 
 @ dadgad | DADGAD
 aka: DADGAD tuning {cs}; DADGAD {cs}
@@ -310,7 +310,7 @@ needs: standard-tuning; perfect-fourth
 rel: octave-shape; caged; scale-shape; major-third
 read: LX-BSTRING
 see: Intervals | #/fretboard/intervals
-s: Every pair of neighbouring guitar strings is five frets apart except G and B, which are four. Any shape that crosses from string 3 to string 2 moves up one fret to stay the same.
+s: Every pair of neighbouring guitar strings is five frets apart. Except G and B, which are four. Any shape that crosses from string 3 to string 2 moves up one fret to stay the same.
 
 @ octave-shape | Octave shape
 aka: octave shape; octave shapes; octave grip
@@ -415,7 +415,7 @@ rel: standard-tuning; high-low-g
 hear: D3 G3 B3 E4
 read: ub00
 see: Instrument and tuning | action:inst
-s: The largest ukulele, tuned D G B E like the top four strings of a guitar. Guitar chord shapes work on it and keep their names.
+s: The largest ukulele, tuned D G B E like the four thinnest strings of a guitar. Guitar chord shapes work on it and keep their names.
 
 @ fdcag | FDCAG
 aka: FDCAG {cs}; FDCAG system; FDCAG shapes
@@ -425,7 +425,7 @@ rel: caged; scale-shape; chord-shape; campanella
 read: u13
 see: Boxes | #/fretboard/boxes
 practice: Scale Shapes | #/practice/shapes?level=2
-s: The ukulele's five linked chord and scale shapes, F, D, C, A and G, marching up the G C E A neck end to end. Because a ukulele's strings sit a fourth above a guitar's top four, guitar's CAGED becomes ukulele's FDCAG.
+s: The ukulele's five linked chord and scale shapes, F, D, C, A and G, marching up the G C E A neck end to end. Because a ukulele's strings sit a fourth above a guitar's thinnest four, guitar's CAGED becomes ukulele's FDCAG.
 
 @ campanella | Campanella
 aka: campanella; campanella style; campanella fingering

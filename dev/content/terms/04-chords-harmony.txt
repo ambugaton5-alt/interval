@@ -40,7 +40,7 @@ read: E12
 read[guitar]: N16
 see: Fretboard: Chords | #/fretboard/chords
 jam: Follow the chords | #/jam?follow=1&fit=1
-s: One of the notes in the chord that's playing: its root, third, fifth and any seventh. Land on a chord tone as the chord arrives and you'll sound in tune with it. On Jam's neck they're the blue circles.
+s: One of the notes in the chord that's playing: its root, third, fifth and any seventh. Land on a chord tone as the chord arrives and your line sits inside it. On Jam's neck they're the blue circles.
 
 @ chord-quality | Chord quality
 aka: chord quality; chord qualities
@@ -60,7 +60,7 @@ read[guitar]: B08
 read[ukulele]: u08
 see: Chord book: C | #/library/chords/C
 practice: Chord Ear | #/practice/hear-chords?only=maj,min
-s: A root, a major third and a perfect fifth: C E G. Bright and settled; a plain letter name, C, means a major chord.
+s: A root, a major third and a perfect fifth: C E G. Bright, settled, and the default: a plain letter name, C, means a major chord.
 
 @ minor-chord | Minor chord
 aka: minor chord; minor chords; minor triad; minor triads
@@ -91,7 +91,7 @@ hear: C4+E4+G#4
 see: Chord book: Caug | #/library/chords/Caug
 practice: Chord Ear | #/practice/hear-chords?only=maj,aug
 jam: Augmented passing chord | #/jam/lib:augmented?key=C&mode=major
-s: A root, a major third and a raised fifth: C E G♯, written C+ or Caug. Every note is four semitones from the next, so it has no clear home and wants to move.
+s: A root, a major third and a raised fifth: C E G♯, written C+ or Caug. Every note is four semitones from the next, so it has no clear home and never quite settles.
 
 @ power-chord | Power chord
 aka: power chord; power chords; 5 chord; 5 chords
@@ -156,7 +156,7 @@ hear: C4+E4+G4+B4
 read: E03
 see: Chord book: Cmaj7 | #/library/chords/Cmaj7
 practice: Chord Ear: sevenths | #/practice/hear-chords?only=maj7,dom7,m7
-s: A major triad plus a major seventh: C E G B, written Cmaj7. Soft and unhurried; the 7 sits a semitone under the root's octave.
+s: A major triad plus a major seventh: C E G B, written Cmaj7. Soft and unhurried, oddly, with the 7 only a semitone under the root's octave.
 
 @ minor-seventh-chord | Minor seventh chord
 aka: minor seventh chord; minor seventh chords; minor 7th chord; minor 7th chords; m7 chord; m7 chords
@@ -183,7 +183,7 @@ needs: diminished-chord
 rel: diminished-chord; diminished-scale; passing-chord
 hear: B3+D4+F4+Ab4
 see: Chord book: Cdim7 | #/library/chords/Cdim7
-s: A diminished triad plus a diminished seventh: B D F A♭, written B°7. Every note is three frets from the next, so one shape slid three frets is the same chord, and it names four.
+s: A diminished triad plus a diminished seventh: B D F A♭, written B°7. Every note is three frets from the next, so one shape slid three frets is the same chord, and it answers to four names.
 
 @ sus-chord | Suspended chord (sus)
 aka: sus chord; sus chords; suspended chord; suspended chords; sus2 {cs}; sus4 {cs}; sus {cs}; suspension; suspensions
@@ -380,7 +380,7 @@ needs: cadence; dominant
 rel: cadence; dominant-seventh; leading-tone
 hear: G2+B2+D3+F3+G3 C3+C4+E4+G4
 read: E08
-s: V going to I, the strongest full stop in music. The V chord's leading tone rises a semitone into home, and it sounds final.
+s: V going to I, the strongest full stop in music. The V chord's leading tone rises a semitone into home, which is why it sounds final.
 
 @ plagal-cadence | Plagal cadence (IV–I)
 aka: plagal cadence; plagal cadences; plagal; amen cadence; IV–I {cs}
@@ -472,7 +472,7 @@ hear: C3+E3+G3+B3 A2+E3+G3+C4 D3+F3+A3+C4 G2+F3+B3+D4
 read: E27
 read[bass]: bs06
 jam: Turnaround | #/jam/lib:turnaround?key=C&mode=major
-s: The last bar or two of a progression that leads back to the top, often I–vi–ii–V, or the V in bar 12 of a blues. It tells the band and the listener: again.
+s: The last bar or two of a progression that leads back to the top, often I–vi–ii–V, or the V in bar 12 of a blues. It is the cue, for the band and the listener: again.
 
 @ vamp | Vamp
 aka: vamp; vamps; vamping; vamped
@@ -490,7 +490,7 @@ hear: C3+E3+G3 D3+F#3+A3+C4 G2+B2+D3+F3 C3+E3+G3
 read: N11
 read[guitar]: N11
 jam: Secondary dominant | #/jam/lib:secdom?key=C&mode=major
-s: The V chord of some chord other than I, used for a moment to point at it: D7 going to G in the key of C is "V7 of V". It's the one note outside the key that makes the move feel inevitable.
+s: The V chord of some chord other than I, used for a moment to point at it: D7 going to G in the key of C is "V7 of V". One note in it sits outside the key, and that note makes the move feel inevitable.
 
 @ tonicisation | Tonicisation
 aka: tonicisation; tonicization; tonicise; tonicize; tonicised; tonicized
@@ -548,7 +548,7 @@ rel: voice-leading; shell-voicing; ii-v-i; target-note
 read: E29
 read[guitar]: E09
 see: Fretboard: Guide tones | #/fretboard/guide
-s: The 3rd and 7th of each chord. They say what the chord is, and they often move by a semitone into the next one, so a line made only of guide tones still traces the changes.
+s: The 3rd and 7th of each chord. They pin down what kind of chord it is, and they often move by a semitone into the next one, so a line made only of guide tones still traces the changes.
 
 @ pedal-point | Pedal point
 aka: pedal point; pedal points; pedal tone; pedal tones; pedal note; pedal notes; inverted pedal; pedal bass

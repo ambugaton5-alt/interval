@@ -233,7 +233,7 @@
         "Pop"
       ],
       "mood": "Dreamy",
-      "why": "Two major sevenths a fourth apart. Lush, nothing tense, endlessly loopable: a good place to practice colour notes, since nearly every note of the scale sounds good.",
+      "why": "Two major sevenths a fourth apart. Nothing in it is tense, so it loops as long as you like: a good place to practice colour notes, since nearly every note of the scale sounds good.",
       "style": "lofi",
       "tempo": 78
     },
@@ -985,7 +985,7 @@
         "African"
       ],
       "mood": "Bright, dancing",
-      "why": "The highlife cycle of Ghana and Nigeria: simple chords under interlocking guitar lines that do the real talking.",
+      "why": "The highlife cycle of Ghana and Nigeria: simple chords under interlocking guitar lines that do the real work.",
       "style": "afrobeat",
       "tempo": 112,
       "aka": [
@@ -1359,7 +1359,7 @@
         "Soul & R&B"
       ],
       "mood": "Strutting",
-      "why": "Two bars each of the Dorian pair; the IV9 is where the raised sixth sings.",
+      "why": "Two bars each of the Dorian pair; the IV9 is where the raised sixth rings out.",
       "style": "funk",
       "tempo": 98,
       "scale": "dorian"
@@ -1583,7 +1583,7 @@
         "Rock"
       ],
       "mood": "Bright",
-      "why": "The II7 is a secondary dominant that wants to go to V, but the song sidesteps to IV instead.",
+      "why": "The II7 is a secondary dominant that leans toward V, but the song sidesteps to IV instead.",
       "style": "pop",
       "tempo": 108
     },
@@ -1831,7 +1831,7 @@
         "Classical & Early"
       ],
       "mood": "Cinematic",
-      "why": "Minor, its iv, the warm ♭VI, then a major V that demands to resolve.",
+      "why": "Minor, its iv, the warm ♭VI, then a major V that pulls hard for home.",
       "style": "ballad",
       "tempo": 80
     },
@@ -2246,7 +2246,7 @@
         "Classical & Early"
       ],
       "mood": "Dreamlike",
-      "why": "Augmented chords a whole step apart: the whole-tone scale has no tonic, the sound of a dream sequence.",
+      "why": "Augmented chords a whole step apart: the whole-tone scale has no tonic, so nothing lands: the dream-sequence sound.",
       "style": "ballad",
       "tempo": 70,
       "scale": "wholeTone"
@@ -2290,7 +2290,7 @@
         "Film & Game"
       ],
       "mood": "Mysterious",
-      "why": "The minor-major seventh, the tonic of melodic minor: dark, but with a leading tone that won't settle.",
+      "why": "The minor-major seventh, the tonic of melodic minor: dark, but with a leading tone that never settles.",
       "style": "neosoul",
       "tempo": 80,
       "scale": "melodicMinor"
@@ -2321,7 +2321,7 @@
         "Soul & R&B"
       ],
       "mood": "Slippery",
-      "why": "Dominant sevenths sliding down by half steps from VII to V, a chromatic slide into the cadence.",
+      "why": "Dominant sevenths sinking by half steps from VII to V: one shape, down a fret at a time, into the cadence.",
       "style": "motown",
       "tempo": 110
     },

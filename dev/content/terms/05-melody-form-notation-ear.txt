@@ -31,14 +31,14 @@ read: B15
 read[guitar]: B15
 read[bass]: bs07
 practice: Call & Answer | #/practice/call-answer
-s: One phrase answered by another: a question, then a reply. In the blues the voice calls and the guitar answers, and it's one of the most natural ways to improvise.
+s: One phrase answered by another: a question, then a reply. In the blues the voice calls and the guitar answers. Improvise the same way: play a question, then reply to it.
 
 @ sequence | Sequence
 aka: melodic sequence; melodic sequences; sequence {next:up,down,upward,downward}
 needs: motif
 rel: motif; variation; circle-progression
 read: E12
-s: A short idea repeated at a new pitch, step by step up or down. It develops a phrase while keeping it recognisable.
+s: A short idea repeated at a new pitch, step by step up or down. Same shape, new place: the phrase grows but stays recognisable.
 
 @ contour | Contour
 aka: contour; contours
@@ -132,7 +132,7 @@ s: Making up music as you play, inside a key, a set of chords and a style. Most 
 aka: hook; hooks
 rel: chorus; motif; riff
 read: E13
-s: The catchiest part of a song, the bit people remember, usually in the chorus or the riff.
+s: The catchiest part of a song, the bit people leave humming, usually in the chorus or the riff.
 
 @ variation | Variation and development
 aka: variation; variations; development {!prev:software}; developing {next:an,the,a,it,ideas}; develop {next:an,the,a,it,ideas}
