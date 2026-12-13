@@ -1429,6 +1429,9 @@ window.IVPR3 = function (h) {
     if (keepX != null && board && S.board.scroller.isConnected) S.board.scroller.scrollLeft = keepX;
     board && requestAnimationFrame(() => drawBoard(q, a));
     a && S.stage.querySelector('[data-k="pr-next"]')?.focus({ preventScroll: true });
+    // 12 Dec 2026 (Opus): on a short phone the explanation and Next can land under the tab bar. Bring that row into
+    // view, only as far as needed, so the keys stay on screen above it.
+    a && S.stage.querySelector('.iv-pr-fb')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   function chooser(q, a) {
     const st = S.R.st;
