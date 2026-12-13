@@ -1,0 +1,16 @@
+[
+ {
+  "op": "replace",
+  "id": "B08",
+  "old": "Next time: where a note lives. Most notes on the guitar have more than one address, and some of those addresses are the exact same pitch.",
+  "new": "Next time, a song from the 1500s that makes this exact move, Em to E, inside its tune.",
+  "why": "B08S now follows B08 on the guitar path; its teaser moves to the end of B08S"
+ },
+ {
+  "op": "replace",
+  "id": "B09F",
+  "old": "Next time you take G, B and D and write something with them: two bars, a question and a reply.",
+  "new": "Next time the pattern gets a song: five chords, one hand shape for the fingers, and a guess to make about string 1.",
+  "why": "B09S now follows B09F; the two-bar tune teaser moves to the end of B09S"
+ }
+]
