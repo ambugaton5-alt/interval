@@ -1,0 +1,25 @@
+Interval · PC prototype
+
+Double-click Interval Prototype.exe to open Fretboard. Open Jam.cmd starts
+the same copy in Jam. Keep the app folder beside the executable. This copy
+includes the instruments, kit samples and lesson library. Chrome or Edge is
+required. The app runs locally and does not need Node to play.
+
+Each launch starts a fresh session. Changes to songs, preferences and
+practice history in this copy are discarded when you close it. Use the
+ordinary installation for work you want to keep.
+
+Allow about 12 seconds for the graphics driver to prepare the traced board
+on this PC. You can play on the ordinary board while you wait. Try
+hovering over E at fret 9 on the third string, then press and release it.
+In Jam, start the four-chord loop with the bottom play button. Stop it,
+choose Write, select the fourth bar (F) and choose Minor. Watch A move to
+A flat. Unsupported diagrams keep the ordinary renderer.
+
+Alt+M    Compare the two renderers
+Alt+L    Reverse the light
+Alt+G    Compare satin and soft glaze
+Alt+F    Compare the extra fill light in the dark theme
+
+Graphics start on High and audio on Studio. Settings inside the app still
+work. The prototype needs WebGL2 for traced graphics.
