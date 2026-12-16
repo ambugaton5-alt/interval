@@ -1,0 +1,378 @@
+{
+  "lit-light": {
+    "octaves": {
+      "pixels": 3497,
+      "coverage": 1,
+      "independentPaint": 0,
+      "rasterMs": 1.7999999970197678,
+      "reopened": [
+        13,
+        0
+      ],
+      "residue": 0,
+      "commandsRestored": true
+    },
+    "triads": {
+      "pixels": 5752,
+      "coverage": 1,
+      "independentPaint": 0,
+      "rasterMs": 2.399999998509884,
+      "residue": 0,
+      "commandsRestored": true
+    },
+    "stack": {
+      "pixels": 162304,
+      "coverage": 1,
+      "independentPaint": 0,
+      "rasterMs": 2.3000000044703484,
+      "residue": 0,
+      "commandsRestored": true
+    },
+    "visibility": {
+      "blank": 0,
+      "revealed": 247,
+      "changed": 169,
+      "arcMove": 1250
+    },
+    "crossing": {
+      "states": [
+        {
+          "count": 97,
+          "peak": 187,
+          "darken": 44
+        },
+        {
+          "count": 0,
+          "peak": 0,
+          "darken": 0
+        },
+        {
+          "count": 99,
+          "peak": 187,
+          "darken": 44
+        }
+      ],
+      "cast": {
+        "count": 1022,
+        "peak": 125,
+        "darken": 120
+      }
+    },
+    "measure": {
+      "faces": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lettering": {
+        "count": 149,
+        "peak": 202,
+        "darken": 197
+      }
+    },
+    "players": {
+      "spoken": "Minor 2nd, F♯2 to G2",
+      "blocked": true,
+      "visit": {
+        "id": "visit:141,277",
+        "baseline": 4.21,
+        "name": "F♯",
+        "copies": 1,
+        "filter": "opacity(0)"
+      },
+      "lockCleared": true
+    }
+  },
+  "lit-dark": {
+    "octaves": {
+      "pixels": 3250,
+      "coverage": 1,
+      "independentPaint": 0,
+      "rasterMs": 3,
+      "reopened": [
+        13,
+        0
+      ],
+      "residue": 0,
+      "commandsRestored": true
+    },
+    "triads": {
+      "pixels": 5691,
+      "coverage": 1,
+      "independentPaint": 0,
+      "rasterMs": 1.8999999985098839,
+      "residue": 0,
+      "commandsRestored": true
+    },
+    "stack": {
+      "pixels": 162273,
+      "coverage": 1,
+      "independentPaint": 0,
+      "rasterMs": 2.100000001490116,
+      "residue": 0,
+      "commandsRestored": true
+    },
+    "crossing": {
+      "states": [
+        {
+          "count": 91,
+          "peak": 149,
+          "darken": 0
+        },
+        {
+          "count": 0,
+          "peak": 0,
+          "darken": 0
+        },
+        {
+          "count": 90,
+          "peak": 149,
+          "darken": 0
+        }
+      ],
+      "cast": {
+        "count": 875,
+        "peak": 116,
+        "darken": 30
+      }
+    },
+    "measure": {
+      "faces": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lettering": {
+        "count": 149,
+        "peak": 159,
+        "darken": 1
+      }
+    }
+  },
+  "flat-light": {
+    "octaves": {
+      "pixels": 1935,
+      "coverage": 1,
+      "unlitCoverage": 1,
+      "reopened": [
+        13,
+        0
+      ],
+      "residue": 0,
+      "commandsRestored": true
+    },
+    "triads": {
+      "pixels": 4685,
+      "coverage": 1,
+      "unlitCoverage": 1,
+      "residue": 0,
+      "commandsRestored": true
+    },
+    "stack": {
+      "pixels": 159358,
+      "coverage": 1,
+      "unlitCoverage": 1,
+      "residue": 0,
+      "commandsRestored": true
+    },
+    "crossing": {
+      "states": [
+        {
+          "count": 77,
+          "peak": 213,
+          "darken": 57
+        },
+        {
+          "count": 0,
+          "peak": 0,
+          "darken": 0
+        },
+        {
+          "count": 77,
+          "peak": 213,
+          "darken": 57
+        }
+      ]
+    },
+    "measure": {
+      "faces": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lettering": {
+        "count": 134,
+        "peak": 225,
+        "darken": 222
+      }
+    }
+  },
+  "flat-dark": {
+    "coldVariation": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      14,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "unstable": true,
+    "octaves": {
+      "pixels": 1959,
+      "coverage": 1,
+      "unlitCoverage": 1,
+      "reopened": [
+        13,
+        0
+      ],
+      "residue": 0,
+      "commandsRestored": true
+    },
+    "triads": {
+      "pixels": 4772,
+      "coverage": 1,
+      "unlitCoverage": 1,
+      "residue": 0,
+      "commandsRestored": true
+    },
+    "stack": {
+      "pixels": 159937,
+      "coverage": 1,
+      "unlitCoverage": 1,
+      "residue": 0,
+      "commandsRestored": true
+    },
+    "crossing": {
+      "states": [
+        {
+          "count": 77,
+          "peak": 204,
+          "darken": 0
+        },
+        {
+          "count": 0,
+          "peak": 0,
+          "darken": 0
+        },
+        {
+          "count": 77,
+          "peak": 204,
+          "darken": 0
+        }
+      ]
+    },
+    "measure": {
+      "faces": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lettering": {
+        "count": 134,
+        "peak": 214,
+        "darken": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,3093 @@
+{
+  "inputs": {
+    "index.html": "895be48f40e274708fcfb86172cfdaec3aae5cc5864de5fcd8bde6b2ff63544a",
+    "folio-lit.js": "bda5483359945e2ad28e4171b96930207c032ca9a74a95e416453451a0f48774",
+    "folio.css": "09790dfc4166ba1580bc4410b807a94ce32629a7e74f8fd13c33726ca12b6f2e"
+  },
+  "results": {
+    "combined-light": {
+      "query": "markers=porcelain&nightFinish=ivory&smoke=1&neutral=2&quiet=1&filter=1&linear=1&directional=1",
+      "info": {
+        "dpr": 3,
+        "unit": 1.3,
+        "spacing": 22,
+        "stats": {
+          "switches": {
+            "nightFinish": "ivory",
+            "smoke": true,
+            "neutral": 2,
+            "quiet": true,
+            "filter": true,
+            "linear": true,
+            "directional": true
+          },
+          "url": "linear-ae471eddfbca.webp",
+          "state": "ready",
+          "uploads": [
+            {
+              "submissionMs": 34.70000000298023,
+              "mipBytes": 2796204
+            }
+          ],
+          "derivatives": false,
+          "bytes": 76562,
+          "requestMs": 512.1000000014901,
+          "sha256": "ae471eddfbca71158db8be95d97371af889fcf80f8277098d2f490c0b88aa1cc",
+          "decodedBytes": 2097152,
+          "readyMs": 548.5
+        },
+        "viewport": [
+          412,
+          749
+        ],
+        "ratio": 2,
+        "zoom": 1,
+        "field": [
+          2652,
+          507
+        ],
+        "page": [
+          -32,
+          192,
+          412,
+          749
+        ],
+        "quality": "high",
+        "camera": [
+          96,
+          48.05815613953681
+        ],
+        "toneLegend": "rgb(31, 25, 22)",
+        "ids": [
+          3,
+          5,
+          15
+        ],
+        "targets": [
+          [
+            "1:3",
+            211.30000400543213,
+            108,
+            31.155232091960976
+          ],
+          [
+            "2:2",
+            148.10000610351562,
+            86,
+            30
+          ],
+          [
+            "5:5",
+            332.5,
+            20,
+            30
+          ]
+        ]
+      },
+      "hierarchy": [
+        {
+          "label": "C",
+          "paint": 6,
+          "bodyPaper": 5.217,
+          "letterBody": 3.959,
+          "body": {
+            "samples": 962,
+            "peak": 0,
+            "mean": 0
+          },
+          "letter": {
+            "samples": 184,
+            "peak": 0,
+            "mean": 0
+          },
+          "shoulder": {
+            "samples": 1145,
+            "peak": 0,
+            "mean": 0
+          },
+          "core": {
+            "samples": 772,
+            "peak": 0,
+            "mean": 0
+          },
+          "gray": {
+            "samples": 1145,
+            "peak": 0,
+            "mean": 0
+          },
+          "left": {
+            "samples": 290,
+            "peak": 0,
+            "mean": 0
+          },
+          "right": {
+            "samples": 292,
+            "peak": 0,
+            "mean": 0
+          },
+          "greenShift": {
+            "samples": 1145,
+            "peak": 0,
+            "mean": 0
+          },
+          "chroma": {
+            "samples": 1145,
+            "peak": 39,
+            "mean": 18.459
+          },
+          "coreRise": {
+            "samples": 772,
+            "peak": 0,
+            "mean": 0
+          }
+        },
+        {
+          "label": "E",
+          "paint": 7,
+          "bodyPaper": 9.857,
+          "letterBody": 5.489,
+          "body": {
+            "samples": 848,
+            "peak": 0,
+            "mean": 0
+          },
+          "letter": {
+            "samples": 170,
+            "peak": 0,
+            "mean": 0
+          },
+          "shoulder": {
+            "samples": 1280,
+            "peak": 0,
+            "mean": 0
+          },
+          "core": {
+            "samples": 716,
+            "peak": 0,
+            "mean": 0
+          },
+          "gray": {
+            "samples": 1280,
+            "peak": 0,
+            "mean": 0
+          },
+          "left": {
+            "samples": 320,
+            "peak": 0,
+            "mean": 0
+          },
+          "right": {
+            "samples": 320,
+            "peak": 0,
+            "mean": 0
+          },
+          "greenShift": {
+            "samples": 1280,
+            "peak": 0,
+            "mean": 0
+          },
+          "chroma": {
+            "samples": 1280,
+            "peak": 27,
+            "mean": 8.963
+          },
+          "coreRise": {
+            "samples": 716,
+            "peak": 0,
+            "mean": 0
+          }
+        },
+        {
+          "label": "A",
+          "paint": 8,
+          "bodyPaper": 1.449,
+          "letterBody": 7.653,
+          "body": {
+            "samples": 920,
+            "peak": 0,
+            "mean": 0
+          },
+          "letter": {
+            "samples": 135,
+            "peak": 0,
+            "mean": 0
+          },
+          "shoulder": {
+            "samples": 1280,
+            "peak": 0,
+            "mean": 0
+          },
+          "core": {
+            "samples": 716,
+            "peak": 0,
+            "mean": 0
+          },
+          "gray": {
+            "samples": 1280,
+            "peak": 0,
+            "mean": 0
+          },
+          "left": {
+            "samples": 320,
+            "peak": 0,
+            "mean": 0
+          },
+          "right": {
+            "samples": 320,
+            "peak": 0,
+            "mean": 0
+          },
+          "greenShift": {
+            "samples": 1280,
+            "peak": 0,
+            "mean": 0
+          },
+          "chroma": {
+            "samples": 1280,
+            "peak": 20,
+            "mean": 6.595
+          },
+          "coreRise": {
+            "samples": 716,
+            "peak": 0,
+            "mean": 0
+          }
+        }
+      ],
+      "plate": {
+        "clip": {
+          "x": 51,
+          "y": 234,
+          "width": 310,
+          "height": 72
+        },
+        "diameter": 20,
+        "distances": {
+          "29": {
+            "jade": {
+              "bodyPaper": 7.978,
+              "letterBody": 5.962,
+              "body": {
+                "samples": 836,
+                "peak": 1,
+                "mean": 0.001
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 53,
+                "mean": 1.796
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 42.065,
+                "mean": 1.206
+              },
+              "left": {
+                "samples": 320,
+                "peak": 53,
+                "mean": 6.65
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 32,
+                "mean": 1.25
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 47,
+                "mean": 8.624
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "cobalt": {
+              "bodyPaper": 8.002,
+              "letterBody": 5.962,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 61,
+                "mean": 2.314
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 26.478,
+                "mean": 0.888
+              },
+              "left": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "right": {
+                "samples": 320,
+                "peak": 61,
+                "mean": 8.6
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 10,
+                "mean": 0.455
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 45,
+                "mean": 8.725
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "both": {
+              "bodyPaper": 8.208,
+              "letterBody": 5.962,
+              "body": {
+                "samples": 836,
+                "peak": 1,
+                "mean": 0.001
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 61,
+                "mean": 4.11
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 42.065,
+                "mean": 2.093
+              },
+              "left": {
+                "samples": 320,
+                "peak": 53,
+                "mean": 6.65
+              },
+              "right": {
+                "samples": 320,
+                "peak": 61,
+                "mean": 8.6
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 32,
+                "mean": 1.705
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 47,
+                "mean": 9.03
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "released": {
+              "bodyPaper": 7.772,
+              "letterBody": 5.962,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "left": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 24,
+                "mean": 8.32
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "quietJade": {
+              "bodyPaper": 7.957,
+              "letterBody": 5.962,
+              "body": {
+                "samples": 836,
+                "peak": 1,
+                "mean": 0.001
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 26,
+                "mean": 1.007
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 22.063,
+                "mean": 0.643
+              },
+              "left": {
+                "samples": 320,
+                "peak": 26,
+                "mean": 3.856
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 13,
+                "mean": 0.459
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 24,
+                "mean": 8.134
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "passive": {
+              "bodyPaper": 7.983,
+              "letterBody": 5.962,
+              "body": {
+                "samples": 836,
+                "peak": 1,
+                "mean": 0.004
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 32,
+                "mean": 1.299
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 30.929,
+                "mean": 1.211
+              },
+              "left": {
+                "samples": 320,
+                "peak": 32,
+                "mean": 5.112
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 5,
+                "mean": 0.25
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 24,
+                "mean": 8.244
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "isolated": {
+              "bodyPaper": 7.772,
+              "letterBody": 5.962,
+              "body": {
+                "samples": 836,
+                "peak": 1,
+                "mean": 0.013
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 32,
+                "mean": 2.69
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 30.929,
+                "mean": 2.118
+              },
+              "left": {
+                "samples": 320,
+                "peak": 32,
+                "mean": 5.112
+              },
+              "right": {
+                "samples": 320,
+                "peak": 32,
+                "mean": 5.444
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 5,
+                "mean": 0.531
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 24,
+                "mean": 8.32
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "silentLift": {
+              "bodyPaper": 7.913,
+              "letterBody": 5.965,
+              "body": {
+                "samples": 836,
+                "peak": 2,
+                "mean": 0.11
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 30,
+                "mean": 1.698
+              },
+              "core": {
+                "samples": 716,
+                "peak": 1,
+                "mean": 0.011
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 29.499,
+                "mean": 1.545
+              },
+              "left": {
+                "samples": 320,
+                "peak": 30,
+                "mean": 5.691
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 4.5,
+                "mean": 0.212
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 24,
+                "mean": 8.084
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "fixedQuiet": {
+              "bodyPaper": 7.957,
+              "letterBody": 5.962,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 25,
+                "mean": 0.749
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 19.958,
+                "mean": 0.582
+              },
+              "left": {
+                "samples": 320,
+                "peak": 25,
+                "mean": 2.825
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 14.5,
+                "mean": 0.452
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 24,
+                "mean": 8.134
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "fixedAttack": {
+              "bodyPaper": 7.978,
+              "letterBody": 5.962,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 62,
+                "mean": 2.13
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 50.07,
+                "mean": 1.689
+              },
+              "left": {
+                "samples": 320,
+                "peak": 62,
+                "mean": 7.987
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 34,
+                "mean": 1.245
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 47,
+                "mean": 8.624
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "reverse": {
+              "bodyPaper": 3.529,
+              "letterBody": 3.892,
+              "body": {
+                "samples": 866,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 170,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1041,
+                "peak": 51,
+                "mean": 2.306
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1041,
+                "peak": 26.295,
+                "mean": 1.037
+              },
+              "left": {
+                "samples": 253,
+                "peak": 0,
+                "mean": 0
+              },
+              "right": {
+                "samples": 260,
+                "peak": 51,
+                "mean": 6.523
+              },
+              "greenShift": {
+                "samples": 1041,
+                "peak": 7.5,
+                "mean": 0.529
+              },
+              "chroma": {
+                "samples": 1041,
+                "peak": 51,
+                "mean": 19.375
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            }
+          },
+          "36": {
+            "jade": {
+              "bodyPaper": 7.981,
+              "letterBody": 5.962,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 33,
+                "mean": 1.095
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 26.253,
+                "mean": 0.842
+              },
+              "left": {
+                "samples": 320,
+                "peak": 33,
+                "mean": 4.034
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 19.5,
+                "mean": 0.695
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 26,
+                "mean": 8.333
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "cobalt": {
+              "bodyPaper": 7.332,
+              "letterBody": 5.962,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 40,
+                "mean": 1.362
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 16.747,
+                "mean": 0.503
+              },
+              "left": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "right": {
+                "samples": 320,
+                "peak": 40,
+                "mean": 5.003
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 7.5,
+                "mean": 0.293
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 26,
+                "mean": 8.285
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "both": {
+              "bodyPaper": 8.347,
+              "letterBody": 5.962,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 40,
+                "mean": 2.457
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 26.253,
+                "mean": 1.345
+              },
+              "left": {
+                "samples": 320,
+                "peak": 33,
+                "mean": 4.034
+              },
+              "right": {
+                "samples": 320,
+                "peak": 40,
+                "mean": 5.003
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 19.5,
+                "mean": 0.987
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 26,
+                "mean": 8.205
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "released": {
+              "bodyPaper": 6.966,
+              "letterBody": 5.962,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "left": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 24,
+                "mean": 8.412
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            }
+          },
+          "60": {
+            "jade": {
+              "bodyPaper": 8.263,
+              "letterBody": 5.962,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 7,
+                "mean": 0.21
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 5.58,
+                "mean": 0.153
+              },
+              "left": {
+                "samples": 320,
+                "peak": 7,
+                "mean": 0.8
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 4.5,
+                "mean": 0.134
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 24,
+                "mean": 8.499
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "cobalt": {
+              "bodyPaper": 8.262,
+              "letterBody": 5.962,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 10,
+                "mean": 0.274
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 3.795,
+                "mean": 0.092
+              },
+              "left": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "right": {
+                "samples": 320,
+                "peak": 10,
+                "mean": 1.031
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 2.5,
+                "mean": 0.092
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 24,
+                "mean": 8.408
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "both": {
+              "bodyPaper": 8.263,
+              "letterBody": 5.962,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 10,
+                "mean": 0.484
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 5.58,
+                "mean": 0.245
+              },
+              "left": {
+                "samples": 320,
+                "peak": 7,
+                "mean": 0.8
+              },
+              "right": {
+                "samples": 320,
+                "peak": 10,
+                "mean": 1.031
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 4.5,
+                "mean": 0.226
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 24,
+                "mean": 8.307
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "released": {
+              "bodyPaper": 8.262,
+              "letterBody": 5.962,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "left": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 24,
+                "mean": 8.6
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "blocked": {
+              "bodyPaper": 7.801,
+              "letterBody": 5.962,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "left": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 24,
+                "mean": 8.383
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "injected": {
+              "bodyPaper": 7.801,
+              "letterBody": 5.962,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 177,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 8,
+                "mean": 0.221
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 6.295,
+                "mean": 0.165
+              },
+              "left": {
+                "samples": 320,
+                "peak": 8,
+                "mean": 0.838
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 5,
+                "mean": 0.141
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 24,
+                "mean": 8.286
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            }
+          }
+        },
+        "pieces": [
+          {
+            "label": "C",
+            "paint": 6,
+            "kind": 2
+          },
+          {
+            "label": "E",
+            "paint": 7,
+            "kind": 1
+          },
+          {
+            "label": "B♭",
+            "paint": 6,
+            "kind": 1.25
+          },
+          {
+            "label": "A",
+            "paint": 8,
+            "kind": 1
+          },
+          {
+            "label": "G",
+            "paint": 7,
+            "kind": 1
+          },
+          {
+            "label": "D♭",
+            "paint": 8,
+            "kind": 0
+          }
+        ],
+        "band": {
+          "bodyPaper": 1.031,
+          "letterBody": 6.989,
+          "body": {
+            "samples": 733,
+            "peak": 0,
+            "mean": 0
+          },
+          "letter": {
+            "samples": 200,
+            "peak": 0,
+            "mean": 0
+          },
+          "shoulder": {
+            "samples": 1188,
+            "peak": 0,
+            "mean": 0
+          },
+          "core": {
+            "samples": 716,
+            "peak": 0,
+            "mean": 0
+          },
+          "gray": {
+            "samples": 1188,
+            "peak": 0,
+            "mean": 0
+          },
+          "left": {
+            "samples": 286,
+            "peak": 0,
+            "mean": 0
+          },
+          "right": {
+            "samples": 296,
+            "peak": 0,
+            "mean": 0
+          },
+          "greenShift": {
+            "samples": 1188,
+            "peak": 0,
+            "mean": 0
+          },
+          "chroma": {
+            "samples": 1188,
+            "peak": 152,
+            "mean": 57.929
+          },
+          "coreRise": {
+            "samples": 716,
+            "peak": 0,
+            "mean": 0
+          }
+        },
+        "pearl": {
+          "bodyPaper": 1.112,
+          "letterBody": 6.434,
+          "body": {
+            "samples": 922,
+            "peak": 24,
+            "mean": 2.375
+          },
+          "letter": {
+            "samples": 136,
+            "peak": 33,
+            "mean": 27.522
+          },
+          "shoulder": {
+            "samples": 1280,
+            "peak": 170,
+            "mean": 28.199
+          },
+          "core": {
+            "samples": 716,
+            "peak": 33,
+            "mean": 7.925
+          },
+          "gray": {
+            "samples": 1280,
+            "peak": 106.744,
+            "mean": 16.898
+          },
+          "left": {
+            "samples": 320,
+            "peak": 147,
+            "mean": 26.728
+          },
+          "right": {
+            "samples": 320,
+            "peak": 170,
+            "mean": 33.5
+          },
+          "greenShift": {
+            "samples": 1280,
+            "peak": 7,
+            "mean": 0.992
+          },
+          "chroma": {
+            "samples": 1280,
+            "peak": 153,
+            "mean": 30.052
+          },
+          "coreRise": {
+            "samples": 716,
+            "peak": 33,
+            "mean": 7.036
+          }
+        }
+      }
+    },
+    "combined-dark": {
+      "query": "markers=porcelain&nightFinish=ivory&smoke=1&neutral=2&quiet=1&filter=1&linear=1&directional=1",
+      "info": {
+        "dpr": 3,
+        "unit": 1.3,
+        "spacing": 22,
+        "stats": {
+          "switches": {
+            "nightFinish": "ivory",
+            "smoke": true,
+            "neutral": 2,
+            "quiet": true,
+            "filter": true,
+            "linear": true,
+            "directional": true
+          },
+          "url": "linear-ae471eddfbca.webp",
+          "state": "ready",
+          "uploads": [
+            {
+              "submissionMs": 27.799999997019768,
+              "mipBytes": 2796204
+            }
+          ],
+          "derivatives": false,
+          "bytes": 76562,
+          "requestMs": 68.90000000596046,
+          "sha256": "ae471eddfbca71158db8be95d97371af889fcf80f8277098d2f490c0b88aa1cc",
+          "decodedBytes": 2097152,
+          "readyMs": 89.5
+        },
+        "viewport": [
+          412,
+          749
+        ],
+        "ratio": 2,
+        "zoom": 1,
+        "field": [
+          2652,
+          507
+        ],
+        "page": [
+          -32,
+          192,
+          412,
+          749
+        ],
+        "quality": "high",
+        "camera": [
+          96,
+          48.05815613953681
+        ],
+        "toneLegend": "rgb(234, 215, 189)",
+        "ids": [
+          3,
+          5,
+          15
+        ],
+        "targets": [
+          [
+            "1:3",
+            211.30000400543213,
+            108,
+            31.155232091960976
+          ],
+          [
+            "2:2",
+            148.10000610351562,
+            86,
+            30
+          ],
+          [
+            "5:5",
+            332.5,
+            20,
+            30
+          ]
+        ]
+      },
+      "hierarchy": [
+        {
+          "label": "C",
+          "paint": 6,
+          "bodyPaper": 1.653,
+          "letterBody": 5.64,
+          "body": {
+            "samples": 962,
+            "peak": 0,
+            "mean": 0
+          },
+          "letter": {
+            "samples": 184,
+            "peak": 0,
+            "mean": 0
+          },
+          "shoulder": {
+            "samples": 1145,
+            "peak": 0,
+            "mean": 0
+          },
+          "core": {
+            "samples": 772,
+            "peak": 0,
+            "mean": 0
+          },
+          "gray": {
+            "samples": 1145,
+            "peak": 0,
+            "mean": 0
+          },
+          "left": {
+            "samples": 290,
+            "peak": 0,
+            "mean": 0
+          },
+          "right": {
+            "samples": 292,
+            "peak": 0,
+            "mean": 0
+          },
+          "greenShift": {
+            "samples": 1145,
+            "peak": 0,
+            "mean": 0
+          },
+          "chroma": {
+            "samples": 1145,
+            "peak": 91,
+            "mean": 22.946
+          },
+          "coreRise": {
+            "samples": 772,
+            "peak": 0,
+            "mean": 0
+          }
+        },
+        {
+          "label": "E",
+          "paint": 6,
+          "bodyPaper": 6.345,
+          "letterBody": 5.768,
+          "body": {
+            "samples": 848,
+            "peak": 0,
+            "mean": 0
+          },
+          "letter": {
+            "samples": 190,
+            "peak": 0,
+            "mean": 0
+          },
+          "shoulder": {
+            "samples": 1280,
+            "peak": 0,
+            "mean": 0
+          },
+          "core": {
+            "samples": 716,
+            "peak": 0,
+            "mean": 0
+          },
+          "gray": {
+            "samples": 1280,
+            "peak": 0,
+            "mean": 0
+          },
+          "left": {
+            "samples": 320,
+            "peak": 0,
+            "mean": 0
+          },
+          "right": {
+            "samples": 320,
+            "peak": 0,
+            "mean": 0
+          },
+          "greenShift": {
+            "samples": 1280,
+            "peak": 0,
+            "mean": 0
+          },
+          "chroma": {
+            "samples": 1280,
+            "peak": 86,
+            "mean": 42.735
+          },
+          "coreRise": {
+            "samples": 716,
+            "peak": 0,
+            "mean": 0
+          }
+        },
+        {
+          "label": "A",
+          "paint": 8,
+          "bodyPaper": 1.076,
+          "letterBody": 4.916,
+          "body": {
+            "samples": 920,
+            "peak": 0,
+            "mean": 0
+          },
+          "letter": {
+            "samples": 135,
+            "peak": 0,
+            "mean": 0
+          },
+          "shoulder": {
+            "samples": 1280,
+            "peak": 0,
+            "mean": 0
+          },
+          "core": {
+            "samples": 716,
+            "peak": 0,
+            "mean": 0
+          },
+          "gray": {
+            "samples": 1280,
+            "peak": 0,
+            "mean": 0
+          },
+          "left": {
+            "samples": 320,
+            "peak": 0,
+            "mean": 0
+          },
+          "right": {
+            "samples": 320,
+            "peak": 0,
+            "mean": 0
+          },
+          "greenShift": {
+            "samples": 1280,
+            "peak": 0,
+            "mean": 0
+          },
+          "chroma": {
+            "samples": 1280,
+            "peak": 85,
+            "mean": 8.316
+          },
+          "coreRise": {
+            "samples": 716,
+            "peak": 0,
+            "mean": 0
+          }
+        }
+      ],
+      "plate": {
+        "clip": {
+          "x": 51,
+          "y": 234,
+          "width": 310,
+          "height": 72
+        },
+        "diameter": 20,
+        "distances": {
+          "29": {
+            "jade": {
+              "bodyPaper": 3.488,
+              "letterBody": 5.564,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 41,
+                "mean": 2.814
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 32.693,
+                "mean": 2.084
+              },
+              "left": {
+                "samples": 320,
+                "peak": 41,
+                "mean": 11.056
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 16,
+                "mean": 0.53
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 87,
+                "mean": 40.738
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "cobalt": {
+              "bodyPaper": 3.538,
+              "letterBody": 5.564,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 32,
+                "mean": 0.959
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 13.599,
+                "mean": 0.343
+              },
+              "left": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "right": {
+                "samples": 320,
+                "peak": 32,
+                "mean": 3.597
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 6,
+                "mean": 0.221
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 87,
+                "mean": 42.295
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "both": {
+              "bodyPaper": 3.429,
+              "letterBody": 5.564,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 41,
+                "mean": 3.773
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 32.693,
+                "mean": 2.426
+              },
+              "left": {
+                "samples": 320,
+                "peak": 41,
+                "mean": 11.056
+              },
+              "right": {
+                "samples": 320,
+                "peak": 32,
+                "mean": 3.597
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 16,
+                "mean": 0.752
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 87,
+                "mean": 41.023
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "released": {
+              "bodyPaper": 3.6,
+              "letterBody": 5.564,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "left": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 87,
+                "mean": 42.01
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "quietJade": {
+              "bodyPaper": 3.538,
+              "letterBody": 5.564,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 41,
+                "mean": 2.611
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 34.268,
+                "mean": 2.123
+              },
+              "left": {
+                "samples": 320,
+                "peak": 41,
+                "mean": 10.384
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 5,
+                "mean": 0.187
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 87,
+                "mean": 41.034
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "passive": {
+              "bodyPaper": 3.549,
+              "letterBody": 5.564,
+              "body": {
+                "samples": 836,
+                "peak": 1,
+                "mean": 0.001
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 6,
+                "mean": 0.305
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 3.928,
+                "mean": 0.182
+              },
+              "left": {
+                "samples": 320,
+                "peak": 6,
+                "mean": 1.2
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 2.5,
+                "mean": 0.123
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 87,
+                "mean": 42.11
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "isolated": {
+              "bodyPaper": 3.6,
+              "letterBody": 5.564,
+              "body": {
+                "samples": 836,
+                "peak": 1,
+                "mean": 0.001
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 18,
+                "mean": 0.915
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 12.221,
+                "mean": 0.523
+              },
+              "left": {
+                "samples": 320,
+                "peak": 6,
+                "mean": 1.2
+              },
+              "right": {
+                "samples": 320,
+                "peak": 18,
+                "mean": 2.406
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 3.5,
+                "mean": 0.278
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 87,
+                "mean": 42.01
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "silentLift": {
+              "bodyPaper": 3.46,
+              "letterBody": 5.433,
+              "body": {
+                "samples": 836,
+                "peak": 34,
+                "mean": 2.238
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 1,
+                "mean": 0.01
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 47,
+                "mean": 7.215
+              },
+              "core": {
+                "samples": 716,
+                "peak": 12,
+                "mean": 0.372
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 40.911,
+                "mean": 6.295
+              },
+              "left": {
+                "samples": 320,
+                "peak": 47,
+                "mean": 22.041
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 2,
+                "mean": 0.159
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 86,
+                "mean": 39.881
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "fixedQuiet": {
+              "bodyPaper": 3.538,
+              "letterBody": 5.564,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 10,
+                "mean": 0.295
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 7.87,
+                "mean": 0.224
+              },
+              "left": {
+                "samples": 320,
+                "peak": 10,
+                "mean": 1.119
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 6,
+                "mean": 0.189
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 87,
+                "mean": 41.034
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "fixedAttack": {
+              "bodyPaper": 3.488,
+              "letterBody": 5.564,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 30,
+                "mean": 0.889
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 23.823,
+                "mean": 0.696
+              },
+              "left": {
+                "samples": 320,
+                "peak": 30,
+                "mean": 3.356
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 17.5,
+                "mean": 0.536
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 87,
+                "mean": 40.738
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "reverse": {
+              "bodyPaper": 1.153,
+              "letterBody": 5.616,
+              "body": {
+                "samples": 866,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 170,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1041,
+                "peak": 30,
+                "mean": 1.633
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1041,
+                "peak": 17.611,
+                "mean": 0.909
+              },
+              "left": {
+                "samples": 253,
+                "peak": 0,
+                "mean": 0
+              },
+              "right": {
+                "samples": 260,
+                "peak": 30,
+                "mean": 4.369
+              },
+              "greenShift": {
+                "samples": 1041,
+                "peak": 4,
+                "mean": 0.321
+              },
+              "chroma": {
+                "samples": 1041,
+                "peak": 91,
+                "mean": 22.02
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            }
+          },
+          "36": {
+            "jade": {
+              "bodyPaper": 2.322,
+              "letterBody": 5.564,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 15,
+                "mean": 0.459
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 12.088,
+                "mean": 0.353
+              },
+              "left": {
+                "samples": 320,
+                "peak": 15,
+                "mean": 1.7
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 9,
+                "mean": 0.284
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 87,
+                "mean": 41.856
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "cobalt": {
+              "bodyPaper": 2.894,
+              "letterBody": 5.564,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 18,
+                "mean": 0.538
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 7.659,
+                "mean": 0.187
+              },
+              "left": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "right": {
+                "samples": 320,
+                "peak": 18,
+                "mean": 2.003
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 4,
+                "mean": 0.134
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 87,
+                "mean": 42.193
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "both": {
+              "bodyPaper": 1.816,
+              "letterBody": 5.564,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 18,
+                "mean": 0.998
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 12.088,
+                "mean": 0.54
+              },
+              "left": {
+                "samples": 320,
+                "peak": 15,
+                "mean": 1.7
+              },
+              "right": {
+                "samples": 320,
+                "peak": 18,
+                "mean": 2.003
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 9,
+                "mean": 0.419
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 87,
+                "mean": 41.974
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "released": {
+              "bodyPaper": 4.432,
+              "letterBody": 5.564,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "left": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 87,
+                "mean": 42.075
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            }
+          },
+          "60": {
+            "jade": {
+              "bodyPaper": 3.457,
+              "letterBody": 5.564,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 3,
+                "mean": 0.083
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 2.503,
+                "mean": 0.056
+              },
+              "left": {
+                "samples": 320,
+                "peak": 3,
+                "mean": 0.303
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 2,
+                "mean": 0.053
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 87,
+                "mean": 42.095
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "cobalt": {
+              "bodyPaper": 3.457,
+              "letterBody": 5.564,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 3,
+                "mean": 0.098
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 1.144,
+                "mean": 0.031
+              },
+              "left": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "right": {
+                "samples": 320,
+                "peak": 3,
+                "mean": 0.381
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 1.5,
+                "mean": 0.039
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 87,
+                "mean": 42.135
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "both": {
+              "bodyPaper": 3.457,
+              "letterBody": 5.564,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 3,
+                "mean": 0.181
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 2.503,
+                "mean": 0.087
+              },
+              "left": {
+                "samples": 320,
+                "peak": 3,
+                "mean": 0.303
+              },
+              "right": {
+                "samples": 320,
+                "peak": 3,
+                "mean": 0.381
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 2,
+                "mean": 0.092
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 87,
+                "mean": 42.107
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "released": {
+              "bodyPaper": 3.457,
+              "letterBody": 5.564,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "left": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 87,
+                "mean": 42.123
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "blocked": {
+              "bodyPaper": 3.47,
+              "letterBody": 5.564,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "left": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 0,
+                "mean": 0
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 87,
+                "mean": 42.163
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            },
+            "injected": {
+              "bodyPaper": 3.47,
+              "letterBody": 5.564,
+              "body": {
+                "samples": 836,
+                "peak": 0,
+                "mean": 0
+              },
+              "letter": {
+                "samples": 198,
+                "peak": 0,
+                "mean": 0
+              },
+              "shoulder": {
+                "samples": 1280,
+                "peak": 3,
+                "mean": 0.087
+              },
+              "core": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              },
+              "gray": {
+                "samples": 1280,
+                "peak": 2.29,
+                "mean": 0.055
+              },
+              "left": {
+                "samples": 320,
+                "peak": 3,
+                "mean": 0.328
+              },
+              "right": {
+                "samples": 320,
+                "peak": 0,
+                "mean": 0
+              },
+              "greenShift": {
+                "samples": 1280,
+                "peak": 2.5,
+                "mean": 0.059
+              },
+              "chroma": {
+                "samples": 1280,
+                "peak": 87,
+                "mean": 42.127
+              },
+              "coreRise": {
+                "samples": 716,
+                "peak": 0,
+                "mean": 0
+              }
+            }
+          }
+        },
+        "pieces": [
+          {
+            "label": "C",
+            "paint": 6,
+            "kind": 2
+          },
+          {
+            "label": "E",
+            "paint": 6,
+            "kind": 1
+          },
+          {
+            "label": "B♭",
+            "paint": 6,
+            "kind": 1.25
+          },
+          {
+            "label": "A",
+            "paint": 8,
+            "kind": 1
+          },
+          {
+            "label": "G",
+            "paint": 6,
+            "kind": 1
+          },
+          {
+            "label": "D♭",
+            "paint": 8,
+            "kind": 0
+          }
+        ],
+        "band": {
+          "bodyPaper": 1.114,
+          "letterBody": 6.267,
+          "body": {
+            "samples": 733,
+            "peak": 0,
+            "mean": 0
+          },
+          "letter": {
+            "samples": 200,
+            "peak": 0,
+            "mean": 0
+          },
+          "shoulder": {
+            "samples": 1188,
+            "peak": 0,
+            "mean": 0
+          },
+          "core": {
+            "samples": 716,
+            "peak": 0,
+            "mean": 0
+          },
+          "gray": {
+            "samples": 1188,
+            "peak": 0,
+            "mean": 0
+          },
+          "left": {
+            "samples": 286,
+            "peak": 0,
+            "mean": 0
+          },
+          "right": {
+            "samples": 296,
+            "peak": 0,
+            "mean": 0
+          },
+          "greenShift": {
+            "samples": 1188,
+            "peak": 0,
+            "mean": 0
+          },
+          "chroma": {
+            "samples": 1188,
+            "peak": 149,
+            "mean": 60.998
+          },
+          "coreRise": {
+            "samples": 716,
+            "peak": 0,
+            "mean": 0
+          }
+        },
+        "pearl": {
+          "bodyPaper": 1.419,
+          "letterBody": 15.216,
+          "body": {
+            "samples": 922,
+            "peak": 3,
+            "mean": 0.562
+          },
+          "letter": {
+            "samples": 136,
+            "peak": 113,
+            "mean": 108.412
+          },
+          "shoulder": {
+            "samples": 1280,
+            "peak": 218,
+            "mean": 41.111
+          },
+          "core": {
+            "samples": 716,
+            "peak": 113,
+            "mean": 27.462
+          },
+          "gray": {
+            "samples": 1280,
+            "peak": 149.078,
+            "mean": 26.858
+          },
+          "left": {
+            "samples": 320,
+            "peak": 209,
+            "mean": 44.831
+          },
+          "right": {
+            "samples": 320,
+            "peak": 217,
+            "mean": 44.378
+          },
+          "greenShift": {
+            "samples": 1280,
+            "peak": 12,
+            "mean": 1.163
+          },
+          "chroma": {
+            "samples": 1280,
+            "peak": 176,
+            "mean": 41.641
+          },
+          "coreRise": {
+            "samples": 716,
+            "peak": 113,
+            "mean": 27.292
+          }
+        }
+      }
+    }
+  },
+  "masks": "WCAG relative luminance of mean linear light. Blue mask > 225 for type, < 20 plus neighbours for clay. Core radius < 0.5, shoulder 0.72 to 0.986. Peak and mean absolute differences are in 8-bit codes. The green shift is G minus mean R and B.",
+  "chrome": "158.0.8127.109"
+}

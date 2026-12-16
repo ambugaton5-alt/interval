@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afterlight · Interval</title>
+<style>
+@font-face{font-family:News;src:url(../../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+@font-face{font-family:Instrument;src:url(../../../../../fonts/folio-instrument-normal-2ee17598a9.woff2)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#eeeae1;color:#28251f;--soft:#6a6156;--paper:#f8f6ef;--line:#cdc5b6;--accent:#883812;--selected:#234b40;--text:#fffdf3;font:16px/1.45 Instrument,system-ui,sans-serif}
+body.dark{background:#1e1d1b;color:#f4eddf;--soft:#bcb3a4;--paper:#2b2927;--line:#544f47;--accent:#ffb781;--selected:#bbe2cd;--text:#132c23;color-scheme:dark}
+main{max-width:916px;margin:auto;padding:24px 30px 52px}header,nav,.row,.foot,figure header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header.top{font-size:13px;letter-spacing:.13em;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:13px}
+b{font-weight:680}h1{font:500 clamp(36px,6vw,54px)/1 News,Georgia,serif;letter-spacing:-.04em;margin:0;color:inherit}
+h2{font:500 26px News,Georgia,serif;margin:0}p{margin:0;color:var(--soft)}.lead{margin:23px 0 19px}
+button,select{font:600 15px Instrument,system-ui,sans-serif;color:inherit;cursor:pointer;min-height:44px;background:var(--paper);border:1px solid var(--line);padding:8px 14px;border-radius:8px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button:hover,select:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:wait}
+button[aria-pressed=true],#go{background:var(--selected);color:var(--text);border-color:var(--selected)}
+.group{display:flex;gap:0}.group>*{border-radius:0;margin-left:-1px}.group>*:first-child{border-radius:8px 0 0 8px;margin-left:0}.group>*:last-child{border-radius:0 8px 8px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:18px 0 12px}
+figure{margin:0;min-width:0;cursor:zoom-in}figcaption{display:flex;align-items:center;gap:9px;color:var(--soft);font-size:14px;min-height:34px;padding-bottom:7px}
+figcaption b{font:600 22px News,serif;color:var(--accent)}
+.crop{width:100%;overflow:hidden;position:relative;border-radius:10px;box-shadow:0 1px 3px #2516032e,0 6px 16px #2516030a}
+img{width:100%;height:auto;display:block}.gray img{filter:grayscale(1)}.macro .pair img{transform:scale(2);transform-origin:var(--origin,48% 56%)}.macro figure{cursor:zoom-out}
+#ink .row{margin:14px 0}#ink img{border-radius:7px}#ink label{display:block;color:var(--soft);margin:12px 0 6px}
+.player{border-top:1px solid var(--line);margin-top:21px;padding-top:15px}
+#go{min-width:96px}time{font:14px ui-monospace,monospace}input{width:100%;accent-color:var(--selected);min-height:26px;margin:7px 0;cursor:pointer}.foot{color:var(--soft);font-size:14px}
+details{border-top:1px solid var(--line);padding:16px 0;margin-top:19px}summary{font-weight:640;cursor:pointer}
+details p{margin-top:9px}#status{color:var(--accent);font-size:14px}a{color:var(--accent)}#notes{margin-top:16px}
+@media(max-width:710px){main{padding:14px 12px}.pair{grid-template-columns:1fr;gap:13px;max-width:412px;margin:auto}.lead{margin:18px 0 14px}
+nav{margin-bottom:12px}button,select{padding:7px 10px}header.top{font-size:11px}figcaption{padding:6px 0 3px}.lead p{font-size:14px}.row{gap:8px}#go{min-width:75px}}
+</style></head>
+<body class="dark"><main>
+<header class="top"><b>Interval &nbsp; / &nbsp; Afterlight</b><span>Jam &nbsp; · &nbsp; 120 bpm</span></header>
+<header class="lead"><h1>Which note moved?</h1><p>Watch the change from F to Fm. Which notes stayed quiet?</p></header>
+<nav aria-label="Comparison">
+<div class="group" id="mode"><button aria-pressed="true">Play</button><button aria-pressed="false">Write</button></div>
+<div class="group" id="light"><button aria-pressed="false">Day</button><button aria-pressed="true">Night</button></div>
+<select id="vs" aria-label="Compare versions">
+<option value="control,candidate">Control and Afterlight</option>
+<option value="control,finish">Control and finish</option>
+<option value="finish,candidate">Finish and Afterlight</option>
+<option value="production,candidate">Current app and Afterlight</option>
+</select><button id="shuffle">Shuffle</button>
+</nav>
+<div class="pair">
+<figure><figcaption><b>A</b> <span></span></figcaption><div class="crop"><img alt="First Jam rendering"></div></figure>
+<figure><figcaption><b>B</b> <span></span></figcaption><div class="crop"><img alt="Second Jam rendering"></div></figure>
+</div>
+<div class="row"><div class="row"><button id="reveal" aria-pressed="false">Reveal</button><button id="gray" aria-pressed="false">Greyscale</button><button id="zoom" aria-pressed="false">Close-up</button></div><span id="status" role="status">Loading the local frames…</span></div>
+<div class="player">
+<div class="row"><div class="row"><button id="go" disabled>Listen</button>
+<div class="group"><button id="prev" aria-label="Previous frame">←</button><button id="next" aria-label="Next frame">→</button></div>
+<button id="change">F → Fm</button></div><time id="clock">0.00 / 10.00</time></div>
+<input type="range" min="0" max="9999" step="1" value="0" aria-label="Playback time">
+<div class="foot"><span>C &nbsp; · &nbsp; F &nbsp; · &nbsp; Fm &nbsp; · &nbsp; C &nbsp; · &nbsp; release</span><span>Space to play &nbsp; / &nbsp; Arrows to step</span></div>
+</div>
+<p id="notes">Listen twice at playing size. Shuffle between takes, then check the letters and the light on the edges up close.</p>
+<details id="ink"><summary>Shapes · Printed guides and marker crossings</summary>
+<div class="row"><select id="example" aria-label="Printed guide">
+<option value="measurement">Calliper · perfect fifth</option>
+<option value="octaves">Octave guides</option>
+<option value="before">Crossing · before</option>
+<option value="covered">Crossing · under G</option>
+<option value="after">Crossing · after</option>
+</select><button id="cross">Step through crossing</button></div>
+<div id="prints"></div>
+<p>Day and Night above also switch these views. Open a print at full size to inspect the letters, the gap in the arc and the red test stroke under G.</p>
+</details>
+<details><summary>About the comparison</summary>
+<p>Both sides share one Studio render and the same measured chart presses. Each bar lasts two seconds. The pictures sample the attacks, holds and releases from the chart auditions. The last two seconds show the settled print.</p>
+<p>Play uses the taller neck. Write keeps the original 22 px string spacing. The finish trial changes the night hierarchy, quiet strikes, passive colour and reflection filtering. Afterlight adds the linear bake, shared exposure and directional light. The regular app and the corrected control are separate references.</p>
+<p>For live motion, bends and keyboard input, run preview.cmd beside this file. <a href="comparison/manifest.json">View the capture record</a>.</p>
+</details>
+<audio id="audio" loop preload="auto" src="comparison/studio.wav"></audio>
+</main><script src="comparison/tracks.js"></script><script>
+'use strict';
+const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
+const audio=$('audio'),slider=$('input'),go=$('#go'),names={production:'Current app',control:'Corrected control',finish:'Finish',candidate:'Afterlight'};
+let mode='play',theme='dark',order=[],reveal=false,index=-1,timeline=[],token=0,round=0,raf;
+function captions(){
+  all('figcaption span').forEach((s,i)=>s.textContent=reveal?names[order[i]]:'');
+  $('#reveal').setAttribute('aria-pressed',reveal);$('#reveal').textContent=reveal?'Conceal':'Reveal';
+}
+function pause(){audio.pause();cancelAnimationFrame(raf);go.textContent='Listen'}
+function draw(t){
+  if(!timeline.length)return;
+  let i=timeline.findLastIndex(f=>f.t<=t);
+  if(i<0)i=0;
+  if(i!==index){
+    all('.pair img').forEach((el,j)=>el.src=timeline[i].urls[j]);
+    document.body.style.setProperty('--origin',(timeline[i].bar===2?'34%':'49%')+' 55%');
+    index=i;
+  }
+  slider.value=t;$('#clock').textContent=(t/1000).toFixed(2)+' / 10.00';
+}
+function seek(t){audio.currentTime=t/1000;draw(t)}
+function tick(){
+  // The exported WAV includes a 4.5 s room tail. Keep two seconds of it.
+  if(audio.currentTime>=10)audio.currentTime%=10;
+  draw(audio.currentTime*1000);if(!audio.paused)raf=requestAnimationFrame(tick)
+}
+async function play(){
+  if(!audio.paused){pause();return}
+  try{await audio.play();go.textContent='Pause';tick()}catch(e){$('#status').textContent=e.message}
+}
+async function load(randomize){
+  pause();const id=++token;go.disabled=true;index=-1;
+  if(randomize){
+    order=$('#vs').value.split(',');
+    if(crypto.getRandomValues(new Uint8Array(1))[0]&1)order.reverse();
+    reveal=false;round++;
+  }
+  captions();timeline=[];
+  $('#status').textContent='Loading frames…';
+  const [a,b]=order.map(v=>tracks[[v,mode,theme].join('-')]);
+  a.forEach((frames,bar)=>frames.forEach(({file,ms},i)=>{
+    if(ms===6500 && bar!==3)return;
+    const t=bar*2000+(ms===6500?2000:Math.max(ms,0));
+    timeline.push({t,bar,urls:[file,b[bar][i].file].map(f=>'comparison/'+f)});
+  }));
+  draw(Number(slider.value));
+  try{
+    await Promise.all(timeline.flatMap(f=>f.urls).map(url=>{const image=new Image;image.src=url;return image.decode()}));
+    if(token!==id)return;
+    $('#status').textContent='Take '+round+'  ·  '+(mode==='write'?'22':'44')+' px spacing';go.disabled=false;
+  }catch(e){$('#status').textContent='A frame could not be opened.'}
+}
+function step(d){
+  pause();if(!timeline.length)return;
+  seek(timeline[(index+d+timeline.length)%timeline.length].t);
+}
+for(const group of ['mode','light']){
+  const buttons=all('#'+group+' button');
+  buttons.forEach((b,i)=>b.onclick=()=>{
+    buttons.forEach(x=>x.setAttribute('aria-pressed',x===b));
+    if(group==='mode')mode=i?'write':'play';
+    else{theme=i?'dark':'light';document.body.classList.toggle('dark',!!i);printGuides()}
+    load(false);
+  });
+}
+function printGuides(){
+  if(!$('#ink').open)return;
+  const example=$('#example').value;
+  const rows=['lit','flat'].map((key,i)=>{
+    const title=i?'Without WebGL':'Lit paper';
+    const prefix=['before','covered','after'].includes(example)?'crossing-':'';
+    const link=document.createElement('a'),img=new Image(),label=document.createElement('label');
+    label.textContent=title;
+    link.target='_blank';link.rel='noopener';
+    link.href=img.src='ink-check/'+prefix+key+'-'+theme+'-'+example+'.png';
+    img.alt=title+' · '+$('#example').selectedOptions[0].textContent;
+    link.append(img);return [label,link];
+  });
+  $('#prints').replaceChildren(...rows.flat());
+}
+$('#example').onchange=$('#ink').ontoggle=printGuides;
+$('#cross').onclick=()=>{
+  const e=$('#example');
+  e.selectedIndex=e.selectedIndex<2||e.selectedIndex===4?2:e.selectedIndex+1;
+  printGuides();
+};
+for(const [button,style] of [['gray','gray'],['zoom','macro']]){
+  const b=$('#'+button);b.onclick=()=>b.setAttribute('aria-pressed',document.body.classList.toggle(style));
+}
+all('figure').forEach(e=>e.onclick=()=>$('#zoom').click());
+$('#shuffle').onclick=$('#vs').onchange=()=>load(true);
+$('#reveal').onclick=()=>{reveal=!reveal;captions()};
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+$('#change').onclick=()=>{seek(3370);if(audio.paused)play()};
+slider.oninput=()=>{pause();seek(+slider.value)};
+go.onclick=play;
+addEventListener('keydown',e=>{
+  if(e.target.matches('input,select')||e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.code==='Space'&&!go.disabled&&!e.target.matches('button')){e.preventDefault();play()}
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
+});
+if(window.tracks)load(true);else $('#status').textContent='The comparison folder is missing.';
+</script></body></html>

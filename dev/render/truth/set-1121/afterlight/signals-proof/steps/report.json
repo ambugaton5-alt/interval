@@ -1,0 +1,266 @@
+{
+  "inputs": {
+    "index.html": "9c43488788b5074e484d38de08304f43572ba0646101da938762e1d362457a22",
+    "gesture.js": "c3527c8e3c7899305b0745010ccd398bfa4f3a353daadd85192e5579b0abb25c",
+    "folio-lit.js": "9c5bead59f5cf76586c507ec68052253f5bee3b56ddf308855e96cf90d0b4888",
+    "folio.css": "09790dfc4166ba1580bc4410b807a94ce32629a7e74f8fd13c33726ca12b6f2e",
+    "fb.js": "23980760bd897c46adf42112d831ea4b56055ea841b3524d940da2ad374810e4"
+  },
+  "query": "markers=porcelain&nightFinish=ivory&smoke=1&neutral=1&quiet=1&filter=1&linear=1&directional=1",
+  "muted": true,
+  "visible": false,
+  "clock": "performance.now in ms, audio frames at sr, due from IntervalFeel.clock.heardAt",
+  "results": {
+    "intervals-light": {
+      "score": [
+        {
+          "expected": {
+            "id": "ref",
+            "label": "C",
+            "s": 1,
+            "f": 3,
+            "midi": 48
+          },
+          "scheduled": {
+            "midi": 48,
+            "frame": 3744,
+            "sr": 48000,
+            "submitted": 12506.20000000298,
+            "due": 12556.43900000149
+          },
+          "event": {
+            "src": "score",
+            "at": 12492.39999999851,
+            "midi": [
+              48
+            ]
+          },
+          "firstPositive": 12581.70000000298,
+          "firstFace": 12582.10000000149,
+          "submittedAfterScheduledMs": 25.661000000000058,
+          "face": {
+            "id": "ref",
+            "label": "C",
+            "s": 1,
+            "f": 3,
+            "I": 0.13265991716436268,
+            "lift": 0.2643377928045727,
+            "painted": true,
+            "visible": true,
+            "onset": 12579.80000000447
+          },
+          "released": 13298.89999999851
+        },
+        {
+          "expected": {
+            "id": "t2:2",
+            "label": "E",
+            "s": 2,
+            "f": 2,
+            "midi": 52
+          },
+          "scheduled": {
+            "midi": 52,
+            "frame": 34194,
+            "sr": 48000,
+            "submitted": 12506.39999999851,
+            "due": 13189.94099999851
+          },
+          "event": {
+            "src": "score",
+            "at": 13151.89999999851,
+            "midi": [
+              52
+            ]
+          },
+          "firstPositive": 13169.70000000298,
+          "firstFace": 13169.89999999851,
+          "submittedAfterScheduledMs": -20.040999999999258,
+          "face": {
+            "id": "t2:2",
+            "label": "E",
+            "s": 2,
+            "f": 2,
+            "I": 0.3940097487346119,
+            "lift": 0.7792773421454552,
+            "painted": true,
+            "visible": true,
+            "onset": 13166.39999999851
+          },
+          "released": 13962.10000000149
+        }
+      ],
+      "audition": [
+        {
+          "expected": {
+            "id": "t2:2",
+            "label": "E",
+            "s": 2,
+            "f": 2,
+            "midi": 52
+          },
+          "scheduled": {
+            "midi": 52,
+            "frame": 212096,
+            "sr": 48000,
+            "submitted": 16841,
+            "due": 16896.102666671137
+          },
+          "event": {
+            "src": "audition",
+            "at": 16841.10000000149,
+            "midi": [
+              52
+            ]
+          },
+          "firstPositive": 16875.70000000298,
+          "firstFace": 16876,
+          "submittedAfterScheduledMs": -20.10266667113683,
+          "face": {
+            "id": "t2:2",
+            "label": "E",
+            "s": 2,
+            "f": 2,
+            "I": 0.8870993991508441,
+            "lift": 1.2594613713820666,
+            "painted": true,
+            "visible": true,
+            "onset": 16868.70000000298
+          },
+          "released": 22354.10000000149
+        }
+      ],
+      "hidden": {
+        "guarded": true,
+        "visits": 0,
+        "unchanged": true
+      }
+    },
+    "intervals-dark": {
+      "score": [
+        {
+          "expected": {
+            "id": "ref",
+            "label": "C",
+            "s": 1,
+            "f": 3,
+            "midi": 48
+          },
+          "scheduled": {
+            "midi": 48,
+            "frame": 12320,
+            "sr": 48000,
+            "submitted": 7732.20000000298,
+            "due": 7784.019666668157
+          },
+          "event": {
+            "src": "score",
+            "at": 7550.30000000447,
+            "midi": [
+              48
+            ]
+          },
+          "firstPositive": 7571.80000000447,
+          "firstFace": 7572,
+          "submittedAfterScheduledMs": -212.0196666681568,
+          "face": {
+            "id": "ref",
+            "label": "C",
+            "s": 1,
+            "f": 3,
+            "I": 0.10623517409670365,
+            "lift": 0.21184115054121286,
+            "painted": true,
+            "visible": true,
+            "onset": 7570.4000000059605
+          },
+          "released": 8361.40000000596
+        },
+        {
+          "expected": {
+            "id": "t2:2",
+            "label": "E",
+            "s": 2,
+            "f": 2,
+            "midi": 52
+          },
+          "scheduled": {
+            "midi": 52,
+            "frame": 35094,
+            "sr": 48000,
+            "submitted": 7732.4000000059605,
+            "due": 8258.47800000149
+          },
+          "event": {
+            "src": "score",
+            "at": 8219,
+            "midi": [
+              52
+            ]
+          },
+          "firstPositive": 8226.30000000447,
+          "firstFace": 8226.5,
+          "submittedAfterScheduledMs": -31.978000001490727,
+          "face": {
+            "id": "t2:2",
+            "label": "E",
+            "s": 2,
+            "f": 2,
+            "I": 0.27704930312018394,
+            "lift": 0.5497938398220954,
+            "painted": true,
+            "visible": true,
+            "onset": 8224
+          },
+          "released": 9046.70000000298
+        }
+      ],
+      "audition": [
+        {
+          "expected": {
+            "id": "t2:2",
+            "label": "E",
+            "s": 2,
+            "f": 2,
+            "midi": 52
+          },
+          "scheduled": {
+            "midi": 52,
+            "frame": 214017,
+            "sr": 48000,
+            "submitted": 11929.30000000447,
+            "due": 11985.85950000596
+          },
+          "event": {
+            "src": "audition",
+            "at": 11929.40000000596,
+            "midi": [
+              52
+            ]
+          },
+          "firstPositive": 11964.10000000149,
+          "firstFace": 11964.20000000298,
+          "submittedAfterScheduledMs": -21.659500002979257,
+          "face": {
+            "id": "t2:2",
+            "label": "E",
+            "s": 2,
+            "f": 2,
+            "I": 1.010437741347366,
+            "lift": 1.4233094596472702,
+            "painted": true,
+            "visible": true,
+            "onset": 11956
+          },
+          "released": 17448.90000000596
+        }
+      ],
+      "hidden": {
+        "guarded": true,
+        "visits": 0,
+        "unchanged": true
+      }
+    }
+  },
+  "browser": "158.0.8127.109"
+}

@@ -1,0 +1,456 @@
+{
+  "inputs": {
+    "index.html": "895be48f40e274708fcfb86172cfdaec3aae5cc5864de5fcd8bde6b2ff63544a",
+    "gesture.js": "c3527c8e3c7899305b0745010ccd398bfa4f3a353daadd85192e5579b0abb25c",
+    "folio-lit.js": "bda5483359945e2ad28e4171b96930207c032ca9a74a95e416453451a0f48774",
+    "folio.css": "09790dfc4166ba1580bc4410b807a94ce32629a7e74f8fd13c33726ca12b6f2e",
+    "fb.js": "23980760bd897c46adf42112d831ea4b56055ea841b3524d940da2ad374810e4"
+  },
+  "query": "markers=porcelain&nightFinish=ivory&smoke=1&neutral=2&quiet=1&filter=1&linear=1&directional=1",
+  "muted": true,
+  "visible": false,
+  "clock": "performance.now in ms, audio frames at sr, due from IntervalFeel.clock.heardAt",
+  "results": {
+    "board-light": {
+      "cold": [
+        {
+          "hash": "02db39dad6f33933f827a1bc98fd059e358742a10529ffe5d66c30a9d2ff5289",
+          "diff": {
+            "count": 0,
+            "peak": 0
+          }
+        },
+        {
+          "hash": "0ce2162bc3e5c632057d0687c5a4faccccee21dc32a92c099d470a253a28d4e9",
+          "diff": {
+            "count": 66,
+            "peak": 1
+          }
+        },
+        {
+          "hash": "0ce2162bc3e5c632057d0687c5a4faccccee21dc32a92c099d470a253a28d4e9",
+          "diff": {
+            "count": 66,
+            "peak": 1
+          }
+        }
+      ],
+      "variants": [
+        {
+          "label": "standard-to-high",
+          "delta": {
+            "count": 66,
+            "peak": 1
+          },
+          "hash": "0ce2162bc3e5c632057d0687c5a4faccccee21dc32a92c099d470a253a28d4e9"
+        },
+        {
+          "label": "pan-and-return",
+          "delta": {
+            "count": 66,
+            "peak": 1
+          },
+          "hash": "0ce2162bc3e5c632057d0687c5a4faccccee21dc32a92c099d470a253a28d4e9"
+        },
+        {
+          "label": "forced-redraw",
+          "delta": {
+            "count": 66,
+            "peak": 1
+          },
+          "hash": "0ce2162bc3e5c632057d0687c5a4faccccee21dc32a92c099d470a253a28d4e9"
+        }
+      ],
+      "reference": {
+        "size": [
+          2352,
+          654
+        ],
+        "dpr": 2,
+        "quality": "high",
+        "origin": [
+          162,
+          131
+        ],
+        "camera": [
+          0,
+          0,
+          1175
+        ],
+        "vp": [
+          160,
+          128,
+          1366,
+          768
+        ],
+        "lamp": 141,
+        "fonts": "loaded",
+        "metrics": [
+          "E",
+          9.421875,
+          "\"UDF Accidentals\", \"Instrument Sans\", \"Interval Sans\", system-ui, sans-serif",
+          "15px",
+          "650"
+        ],
+        "pose": [
+          "0:0",
+          27.999776185399867,
+          276.99909275153163,
+          14.999880099321363
+        ],
+        "glaze": 84
+      },
+      "standard": {
+        "size": [
+          1176,
+          327
+        ],
+        "dpr": 1,
+        "quality": "standard",
+        "origin": [
+          162,
+          131
+        ],
+        "camera": [
+          0,
+          0,
+          1175
+        ],
+        "vp": [
+          160,
+          128,
+          1366,
+          768
+        ],
+        "lamp": 141,
+        "fonts": "loaded",
+        "metrics": [
+          "E",
+          9.421875,
+          "\"UDF Accidentals\", \"Instrument Sans\", \"Interval Sans\", system-ui, sans-serif",
+          "15px",
+          "650"
+        ],
+        "pose": [
+          "0:0",
+          27.999776185399867,
+          276.99909275153163,
+          14.999880099321363
+        ],
+        "glaze": 84
+      },
+      "guide": {
+        "states": [
+          {
+            "step": "before",
+            "region": {
+              "count": 86,
+              "peak": 173
+            },
+            "printed": true
+          },
+          {
+            "step": "covered",
+            "region": {
+              "count": 0,
+              "peak": 0
+            },
+            "printed": true
+          },
+          {
+            "step": "after",
+            "region": {
+              "count": 91,
+              "peak": 174
+            },
+            "printed": true
+          },
+          {
+            "step": "return",
+            "region": {
+              "count": 86,
+              "peak": 173
+            },
+            "printed": true
+          }
+        ],
+        "residue": {
+          "count": 0,
+          "peak": 0
+        },
+        "duplicateRejected": true
+      },
+      "bend": [
+        {
+          "active": {
+            "x": 375.8982849121094,
+            "y": 407.99908447265625,
+            "s": 0,
+            "id": "0:3"
+          },
+          "action": "touchCancel",
+          "during": {
+            "straight": 5,
+            "total": 6,
+            "duplicate": false,
+            "printed": true,
+            "cue": true,
+            "shift": 14.599897679015044,
+            "poseError": 5.684341886080802e-14
+          },
+          "residue": {
+            "count": 0,
+            "peak": 0
+          }
+        },
+        {
+          "active": {
+            "x": 375.8982849121094,
+            "y": 407.99908447265625,
+            "s": 0,
+            "id": "0:3"
+          },
+          "action": "touchEnd",
+          "during": {
+            "straight": 5,
+            "total": 6,
+            "duplicate": false,
+            "printed": true,
+            "cue": true,
+            "shift": 14.599897679015044,
+            "poseError": 5.684341886080802e-14
+          },
+          "residue": {
+            "count": 0,
+            "peak": 0
+          }
+        }
+      ]
+    },
+    "board-dark": {
+      "cold": [
+        {
+          "hash": "360f781afb705e162352ae957cf31c76f45b653d4c5a15d1af819dcff1abd122",
+          "diff": {
+            "count": 0,
+            "peak": 0
+          }
+        },
+        {
+          "hash": "78fbd7ea556cf9f21bcc6ab11802f5443d8a77a8def0d7476454c35e2a2c0275",
+          "diff": {
+            "count": 36,
+            "peak": 1
+          }
+        },
+        {
+          "hash": "360f781afb705e162352ae957cf31c76f45b653d4c5a15d1af819dcff1abd122",
+          "diff": {
+            "count": 0,
+            "peak": 0
+          }
+        }
+      ],
+      "variants": [
+        {
+          "label": "standard-to-high",
+          "delta": {
+            "count": 0,
+            "peak": 0
+          },
+          "hash": "360f781afb705e162352ae957cf31c76f45b653d4c5a15d1af819dcff1abd122"
+        },
+        {
+          "label": "pan-and-return",
+          "delta": {
+            "count": 0,
+            "peak": 0
+          },
+          "hash": "360f781afb705e162352ae957cf31c76f45b653d4c5a15d1af819dcff1abd122"
+        },
+        {
+          "label": "forced-redraw",
+          "delta": {
+            "count": 0,
+            "peak": 0
+          },
+          "hash": "360f781afb705e162352ae957cf31c76f45b653d4c5a15d1af819dcff1abd122"
+        }
+      ],
+      "reference": {
+        "size": [
+          2352,
+          654
+        ],
+        "dpr": 2,
+        "quality": "high",
+        "origin": [
+          162,
+          131
+        ],
+        "camera": [
+          0,
+          0,
+          1175
+        ],
+        "vp": [
+          160,
+          128,
+          1366,
+          768
+        ],
+        "lamp": [
+          167.83999999999997,
+          -5.1200000000000045,
+          150
+        ],
+        "fonts": "loaded",
+        "metrics": [
+          "E",
+          9.390625,
+          "\"UDF Accidentals\", \"Instrument Sans\", \"Interval Sans\", system-ui, sans-serif",
+          "15px",
+          "720"
+        ],
+        "pose": [
+          "0:0",
+          27.999776185399867,
+          276.99909275153163,
+          14.999880099321363
+        ],
+        "glaze": 84
+      },
+      "standard": {
+        "size": [
+          1176,
+          327
+        ],
+        "dpr": 1,
+        "quality": "standard",
+        "origin": [
+          162,
+          131
+        ],
+        "camera": [
+          0,
+          0,
+          1175
+        ],
+        "vp": [
+          160,
+          128,
+          1366,
+          768
+        ],
+        "lamp": [
+          167.83999999999997,
+          -5.1200000000000045,
+          150
+        ],
+        "fonts": "loaded",
+        "metrics": [
+          "E",
+          9.390625,
+          "\"UDF Accidentals\", \"Instrument Sans\", \"Interval Sans\", system-ui, sans-serif",
+          "15px",
+          "720"
+        ],
+        "pose": [
+          "0:0",
+          27.999776185399867,
+          276.99909275153163,
+          14.999880099321363
+        ],
+        "glaze": 84
+      },
+      "guide": {
+        "states": [
+          {
+            "step": "before",
+            "region": {
+              "count": 81,
+              "peak": 146
+            },
+            "printed": true
+          },
+          {
+            "step": "covered",
+            "region": {
+              "count": 0,
+              "peak": 0
+            },
+            "printed": true
+          },
+          {
+            "step": "after",
+            "region": {
+              "count": 80,
+              "peak": 146
+            },
+            "printed": true
+          },
+          {
+            "step": "return",
+            "region": {
+              "count": 81,
+              "peak": 146
+            },
+            "printed": true
+          }
+        ],
+        "residue": {
+          "count": 0,
+          "peak": 0
+        },
+        "duplicateRejected": true
+      },
+      "bend": [
+        {
+          "active": {
+            "x": 375.8982849121094,
+            "y": 407.99908447265625,
+            "s": 0,
+            "id": "0:3"
+          },
+          "action": "touchCancel",
+          "during": {
+            "straight": 5,
+            "total": 6,
+            "duplicate": false,
+            "printed": true,
+            "cue": true,
+            "shift": 14.599897679015044,
+            "poseError": 5.684341886080802e-14
+          },
+          "residue": {
+            "count": 0,
+            "peak": 0
+          }
+        },
+        {
+          "active": {
+            "x": 375.8982849121094,
+            "y": 407.99908447265625,
+            "s": 0,
+            "id": "0:3"
+          },
+          "action": "touchEnd",
+          "during": {
+            "straight": 5,
+            "total": 6,
+            "duplicate": false,
+            "printed": true,
+            "cue": true,
+            "shift": 14.599897679015044,
+            "poseError": 5.684341886080802e-14
+          },
+          "residue": {
+            "count": 36,
+            "peak": 1
+          }
+        }
+      ]
+    }
+  },
+  "browser": "158.0.8127.109"
+}

@@ -1,0 +1,3189 @@
+{
+  "build": {
+    "index.html": "723301e1fd2cde2eaf9d655ba1d8a8bae65bc65c246d46a27329b5d5cafd0c4d",
+    "folio-lit.js": "8d2a081d318ea29056040eff440a0fce84fac722a7b8d1959a72c0ad83a8ba26",
+    "folio.css": "357afd26670c7b60b6212062bfebad27c0d42e8829521f2ecd2f8c56f7add782",
+    "dev/src/folio/page-light.json": "8a19807b2bc4399ec43ce6f2dad2c0e42528dfc8759da5efa4ac2bd1241b15b8"
+  },
+  "chrome": "158.0.8127.109",
+  "cases": {
+    "cases": [
+      {
+        "clip": {
+          "x": 14,
+          "y": 186,
+          "width": 384,
+          "height": 170
+        },
+        "marks": [
+          {
+            "id": "0:3",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 211.3000030517578,
+            "y": 130,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:5",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 332.5,
+            "y": 130,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ],
+            "trial": false
+          },
+          {
+            "id": "1:2",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-ghost fo-lit",
+            "x": 148.10000610351562,
+            "y": 108,
+            "width": 20,
+            "rings": [],
+            "trial": false
+          },
+          {
+            "id": "1:3",
+            "type": 2,
+            "label": "C",
+            "role": "udf-n k-tonic r-octave s-dia fo-lit",
+            "x": 211.30000400543213,
+            "y": 108,
+            "width": 20.770154727973985,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ],
+            "trial": true
+          },
+          {
+            "id": "1:5",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-ghost fo-lit",
+            "x": 332.5,
+            "y": 108,
+            "width": 20,
+            "rings": [],
+            "trial": false
+          },
+          {
+            "id": "2:2",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 148.10000610351562,
+            "y": 86,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:3",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 211.3000030517578,
+            "y": 86,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ],
+            "trial": false
+          },
+          {
+            "id": "2:5",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 332.5,
+            "y": 86,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:2",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 148.10000610351562,
+            "y": 64,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ],
+            "trial": false
+          },
+          {
+            "id": "3:4",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-ghost fo-lit",
+            "x": 272.79998779296875,
+            "y": 64,
+            "width": 20,
+            "rings": [],
+            "trial": false
+          },
+          {
+            "id": "3:5",
+            "type": 2,
+            "label": "C",
+            "role": "udf-n k-tonic r-octave s-dia fo-lit",
+            "x": 332.5000009536743,
+            "y": 64,
+            "width": 20.770154727973985,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ],
+            "trial": true
+          },
+          {
+            "id": "4:3",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-ghost fo-lit",
+            "x": 211.3000030517578,
+            "y": 42,
+            "width": 20,
+            "rings": [],
+            "trial": false
+          },
+          {
+            "id": "4:5",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 332.5,
+            "y": 42,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:6",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 390.5,
+            "y": 42,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ],
+            "trial": false
+          },
+          {
+            "id": "5:3",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 211.3000030517578,
+            "y": 20,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:5",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 332.5,
+            "y": 20,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ],
+            "trial": false
+          }
+        ],
+        "ids": [
+          "2:2",
+          "1:3"
+        ],
+        "surface": [
+          884,
+          169,
+          1768,
+          338
+        ],
+        "v": [
+          -46,
+          186.796875
+        ],
+        "tier": "standard",
+        "prefix": "write-light-phone",
+        "frames": [
+          {
+            "ms": -1,
+            "file": "write-light-phone-rest.png",
+            "hash": "e62a6fa53003af88e56626b9ed99b98e8ecd1910e8e9ed9ed8bdbe5920709b14",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 14,
+              "at": 11521.60000000149,
+              "notes": []
+            }
+          },
+          {
+            "ms": 24,
+            "file": "write-light-phone-24.png",
+            "hash": "efee248afc9145711d9fc635e992de2a6479eed4d833647975b34ea649f8273b",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 14,
+              "at": 11715.800000000745,
+              "notes": [
+                {
+                  "id": "2:2",
+                  "label": "E",
+                  "I": 1.2392522555976275,
+                  "lift": 3.0801200424715236,
+                  "swell": 1
+                },
+                {
+                  "id": "1:3",
+                  "label": "C",
+                  "I": 1.2392522555976275,
+                  "lift": 3.0801200424715236,
+                  "swell": 1
+                }
+              ]
+            }
+          },
+          {
+            "ms": 180,
+            "file": "write-light-phone-180.png",
+            "hash": "bb8759d8566c919a61cad0e977fc8440b3684ba8b8356f6a4643b9f64134c22c",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 14,
+              "at": 11920.199999999255,
+              "notes": [
+                {
+                  "id": "2:2",
+                  "label": "E",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                },
+                {
+                  "id": "1:3",
+                  "label": "C",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                }
+              ]
+            }
+          },
+          {
+            "ms": 640,
+            "file": "write-light-phone-640.png",
+            "hash": "bfd08206cd6700aa087d7f1a38fc820d21c41e4a7947352d2651131e041f62cb",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 14,
+              "at": 12475.900000002235,
+              "notes": [
+                {
+                  "id": "2:2",
+                  "label": "E",
+                  "I": 0.32893006309687683,
+                  "lift": 3.099048835407113,
+                  "swell": 1
+                },
+                {
+                  "id": "1:3",
+                  "label": "C",
+                  "I": 0.32893006309687683,
+                  "lift": 3.099048835407113,
+                  "swell": 1
+                }
+              ]
+            }
+          },
+          {
+            "ms": 6500,
+            "file": "write-light-phone-6500.png",
+            "hash": "e62a6fa53003af88e56626b9ed99b98e8ecd1910e8e9ed9ed8bdbe5920709b14",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 14,
+              "at": 12630.300000000745,
+              "notes": []
+            }
+          }
+        ]
+      },
+      {
+        "clip": {
+          "x": 14,
+          "y": 186,
+          "width": 384,
+          "height": 170
+        },
+        "marks": [
+          {
+            "id": "0:3",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 211.3000030517578,
+            "y": 130,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:5",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 332.5,
+            "y": 130,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ],
+            "trial": false
+          },
+          {
+            "id": "1:2",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-ghost fo-lit",
+            "x": 148.10000610351562,
+            "y": 108,
+            "width": 20,
+            "rings": [],
+            "trial": false
+          },
+          {
+            "id": "1:3",
+            "type": 2,
+            "label": "C",
+            "role": "udf-n k-tonic r-octave s-dia fo-lit",
+            "x": 211.30000400543213,
+            "y": 108,
+            "width": 20.770154727973985,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ],
+            "trial": true
+          },
+          {
+            "id": "1:5",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-ghost fo-lit",
+            "x": 332.5,
+            "y": 108,
+            "width": 20,
+            "rings": [],
+            "trial": false
+          },
+          {
+            "id": "2:2",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 148.10000610351562,
+            "y": 86,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:3",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 211.3000030517578,
+            "y": 86,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ],
+            "trial": false
+          },
+          {
+            "id": "2:5",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 332.5,
+            "y": 86,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:2",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 148.10000610351562,
+            "y": 64,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ],
+            "trial": false
+          },
+          {
+            "id": "3:4",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-ghost fo-lit",
+            "x": 272.79998779296875,
+            "y": 64,
+            "width": 20,
+            "rings": [],
+            "trial": false
+          },
+          {
+            "id": "3:5",
+            "type": 2,
+            "label": "C",
+            "role": "udf-n k-tonic r-octave s-dia fo-lit",
+            "x": 332.5000009536743,
+            "y": 64,
+            "width": 20.770154727973985,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ],
+            "trial": true
+          },
+          {
+            "id": "4:3",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-ghost fo-lit",
+            "x": 211.3000030517578,
+            "y": 42,
+            "width": 20,
+            "rings": [],
+            "trial": false
+          },
+          {
+            "id": "4:5",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 332.5,
+            "y": 42,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:6",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 390.5,
+            "y": 42,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ],
+            "trial": false
+          },
+          {
+            "id": "5:3",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 211.3000030517578,
+            "y": 20,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:5",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 332.5,
+            "y": 20,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ],
+            "trial": false
+          }
+        ],
+        "ids": [
+          "2:2",
+          "1:3"
+        ],
+        "surface": [
+          884,
+          169,
+          1768,
+          338
+        ],
+        "v": [
+          -46,
+          186.796875
+        ],
+        "tier": "standard",
+        "prefix": "write-dark-phone",
+        "frames": [
+          {
+            "ms": -1,
+            "file": "write-dark-phone-rest.png",
+            "hash": "02eb570b7ec71836b1cd9194126a5c0a211ca117f65efce74589b55baa739ba7",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                170.1439971923828,
+                313.50799560546875,
+                195,
+                91
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 16,
+              "at": 8715.699999999255,
+              "notes": []
+            }
+          },
+          {
+            "ms": 24,
+            "file": "write-dark-phone-24.png",
+            "hash": "dc538f5f332a32a4671461eddf30ec4933fa05e1e5e1d1d4b989c28799db445f",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                170.1439971923828,
+                313.50799560546875,
+                195,
+                91
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 16,
+              "at": 8895.300000000745,
+              "notes": [
+                {
+                  "id": "2:2",
+                  "label": "E",
+                  "I": 1.2392522555976275,
+                  "lift": 3.0801200424715236,
+                  "swell": 1
+                },
+                {
+                  "id": "1:3",
+                  "label": "C",
+                  "I": 1.2392522555976275,
+                  "lift": 3.0801200424715236,
+                  "swell": 1
+                }
+              ]
+            }
+          },
+          {
+            "ms": 180,
+            "file": "write-dark-phone-180.png",
+            "hash": "dd1f34709dcacf6d2c627e659536a4398e8111f2d97efb11e7baced3efcfe00d",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                170.1439971923828,
+                313.50799560546875,
+                195,
+                91
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 16,
+              "at": 9052.099999997765,
+              "notes": [
+                {
+                  "id": "2:2",
+                  "label": "E",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                },
+                {
+                  "id": "1:3",
+                  "label": "C",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                }
+              ]
+            }
+          },
+          {
+            "ms": 640,
+            "file": "write-dark-phone-640.png",
+            "hash": "c90f9385731d86cd1afb505d34e2f3d2a2f4c16a17d16ef5d1632fcec3539b3a",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                170.1439971923828,
+                313.50799560546875,
+                195,
+                91
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 16,
+              "at": 9543.599999997765,
+              "notes": [
+                {
+                  "id": "2:2",
+                  "label": "E",
+                  "I": 0.32893006309687683,
+                  "lift": 3.099048835407113,
+                  "swell": 1
+                },
+                {
+                  "id": "1:3",
+                  "label": "C",
+                  "I": 0.32893006309687683,
+                  "lift": 3.099048835407113,
+                  "swell": 1
+                }
+              ]
+            }
+          },
+          {
+            "ms": 6500,
+            "file": "write-dark-phone-6500.png",
+            "hash": "02eb570b7ec71836b1cd9194126a5c0a211ca117f65efce74589b55baa739ba7",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                170.1439971923828,
+                313.50799560546875,
+                195,
+                91
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 16,
+              "at": 9697.300000000745,
+              "notes": []
+            }
+          }
+        ]
+      },
+      {
+        "clip": {
+          "x": 113,
+          "y": 131,
+          "width": 1224,
+          "height": 327
+        },
+        "marks": [
+          {
+            "id": "0:0",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:1",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 74.69999694824219,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:3",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 205,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:5",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:7",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:8",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 499.70001220703125,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:10",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:12",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:13",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 754.9000244140625,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:15",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 847,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:17",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:19",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:20",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 1055.4000244140625,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:22",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 277,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:0",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:2",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 140.8000030517578,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:3",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 205,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:5",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:7",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:8",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 499.70001220703125,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:10",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:12",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:14",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 801.5999755859375,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:15",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 847,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:17",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:19",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:20",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 1055.4000244140625,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:22",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 233,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:0",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:2",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 140.8000030517578,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:3",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 205,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:5",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:7",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:9",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 553.7999877929688,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:10",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 606.2000122070312,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:12",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:14",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 801.5999755859375,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:15",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 847,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:17",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:19",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:21",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 1093.5999755859375,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:22",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 1130.699951171875,
+            "y": 189,
+            "width": 29.622222052680122,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:0",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:2",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 140.8000030517578,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:4",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 267.3999938964844,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:5",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 328,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:7",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:9",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 553.7999877929688,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:10",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:12",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:14",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 801.5999755859375,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:16",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 891.0999755859375,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:17",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 934,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:19",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:21",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 1093.5999755859375,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:22",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 145,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:0",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:1",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 74.69999694824219,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:3",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 205,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:5",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:6",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 386.8999938964844,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:8",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 499.70001220703125,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:10",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:12",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:13",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 754.9000244140625,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:15",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 847,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:17",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:18",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 975.7000122070312,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:20",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 1055.4000244140625,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:22",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 101,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:0",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:1",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 74.69999694824219,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:3",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 205,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:5",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:7",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:8",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 499.70001220703125,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:10",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:12",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:13",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 754.9000244140625,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:15",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 847,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:17",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:19",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:20",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 1055.4000244140625,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:22",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 57,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          }
+        ],
+        "ids": [
+          "0:0",
+          "0:8"
+        ],
+        "surface": [
+          1167,
+          327,
+          2334,
+          654
+        ],
+        "v": [
+          162,
+          131
+        ],
+        "tier": "high",
+        "prefix": "neck-light-phone",
+        "frames": [
+          {
+            "ms": -1,
+            "file": "neck-light-phone-rest.png",
+            "hash": "a698a0c9da3d5c88d2db3737f7c5d8d1e9b27ff4d1dd398c158ce1821ae0a78b",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 2,
+              "at": 7943.800000000745,
+              "notes": []
+            }
+          },
+          {
+            "ms": 24,
+            "file": "neck-light-phone-24.png",
+            "hash": "1dd72951cefd2a427d37853523969de540026e707ec7f5dc48b95c5c49d5973c",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 2,
+              "at": 8139.39999999851,
+              "notes": [
+                {
+                  "id": "0:0",
+                  "label": "E",
+                  "I": 1.2392522555976275,
+                  "lift": 3.0801200424715236,
+                  "swell": 1
+                },
+                {
+                  "id": "0:8",
+                  "label": "C",
+                  "I": 1.2392522555976275,
+                  "lift": 3.0801200424715236,
+                  "swell": 1
+                }
+              ]
+            }
+          },
+          {
+            "ms": 180,
+            "file": "neck-light-phone-180.png",
+            "hash": "e335287420b448e50f203b4f714ccafb49bcef71362152c491fbdd4ef2220c0f",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 2,
+              "at": 8344.300000000745,
+              "notes": [
+                {
+                  "id": "0:0",
+                  "label": "E",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                },
+                {
+                  "id": "0:8",
+                  "label": "C",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                }
+              ]
+            }
+          },
+          {
+            "ms": 640,
+            "file": "neck-light-phone-640.png",
+            "hash": "452911a50b604b8b85a0dabbbc473d1f2dd7ae2bc2dafe8f8ec2bea54cb79f25",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 2,
+              "at": 8748,
+              "notes": [
+                {
+                  "id": "0:0",
+                  "label": "E",
+                  "I": 0.32893006309687683,
+                  "lift": 3.099048835407113,
+                  "swell": 1
+                },
+                {
+                  "id": "0:8",
+                  "label": "C",
+                  "I": 0.32893006309687683,
+                  "lift": 3.099048835407113,
+                  "swell": 1
+                }
+              ]
+            }
+          },
+          {
+            "ms": 6500,
+            "file": "neck-light-phone-6500.png",
+            "hash": "a698a0c9da3d5c88d2db3737f7c5d8d1e9b27ff4d1dd398c158ce1821ae0a78b",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 2,
+              "at": 8964,
+              "notes": []
+            }
+          }
+        ]
+      },
+      {
+        "clip": {
+          "x": 113,
+          "y": 131,
+          "width": 1224,
+          "height": 327
+        },
+        "marks": [
+          {
+            "id": "0:0",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:1",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 74.69999694824219,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:3",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 205,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:5",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:7",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:8",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 499.70001220703125,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:10",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:12",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:13",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 754.9000244140625,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:15",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 847,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:17",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:19",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:20",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 1055.4000244140625,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:22",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 277,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:0",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:2",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 140.8000030517578,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:3",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 205,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:5",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:7",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:8",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 499.70001220703125,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:10",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:12",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:14",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 801.5999755859375,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:15",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 847,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:17",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:19",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:20",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 1055.4000244140625,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:22",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 233,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:0",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:2",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 140.8000030517578,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:3",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 205,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:5",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:7",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:9",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 553.7999877929688,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:10",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 606.2000122070312,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:12",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:14",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 801.5999755859375,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:15",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 847,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:17",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:19",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:21",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 1093.5999755859375,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:22",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 1130.699951171875,
+            "y": 189,
+            "width": 29.622222052680122,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:0",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:2",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 140.8000030517578,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:4",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 267.3999938964844,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:5",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 328,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:7",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:9",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 553.7999877929688,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:10",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:12",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:14",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 801.5999755859375,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:16",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 891.0999755859375,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:17",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 934,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:19",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:21",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 1093.5999755859375,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:22",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 145,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:0",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:1",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 74.69999694824219,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:3",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 205,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:5",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:6",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 386.8999938964844,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:8",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 499.70001220703125,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:10",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:12",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:13",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 754.9000244140625,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:15",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 847,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:17",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:18",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 975.7000122070312,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:20",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 1055.4000244140625,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:22",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 101,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:0",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:1",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 74.69999694824219,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:3",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 205,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:5",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:7",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:8",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 499.70001220703125,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:10",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:12",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:13",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 754.9000244140625,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:15",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 847,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:17",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:19",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:20",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 1055.4000244140625,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:22",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 57,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          }
+        ],
+        "ids": [
+          "0:0",
+          "0:8"
+        ],
+        "surface": [
+          1167,
+          327,
+          2334,
+          654
+        ],
+        "v": [
+          162,
+          131
+        ],
+        "tier": "high",
+        "prefix": "neck-dark-phone",
+        "frames": [
+          {
+            "ms": -1,
+            "file": "neck-dark-phone-rest.png",
+            "hash": "39521a7c2d0745d62528aab5fefacfae9f55185d2633e86f170b0bc0462e53e5",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                145.46133422851562,
+                287.83734130859375,
+                130,
+                60.66666793823242
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 2,
+              "at": 7767.39999999851,
+              "notes": []
+            }
+          },
+          {
+            "ms": 24,
+            "file": "neck-dark-phone-24.png",
+            "hash": "ef8fa804567562fef1aa688aeef4065d4b2706d0a618ae9dffedbb046098d57a",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                145.46133422851562,
+                287.83734130859375,
+                130,
+                60.66666793823242
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 2,
+              "at": 7937.39999999851,
+              "notes": [
+                {
+                  "id": "0:0",
+                  "label": "E",
+                  "I": 1.2392522555976275,
+                  "lift": 3.0801200424715236,
+                  "swell": 1
+                },
+                {
+                  "id": "0:8",
+                  "label": "C",
+                  "I": 1.2392522555976275,
+                  "lift": 3.0801200424715236,
+                  "swell": 1
+                }
+              ]
+            }
+          },
+          {
+            "ms": 180,
+            "file": "neck-dark-phone-180.png",
+            "hash": "f3b354601ba48e502c2502496f4275ea8811cdc3caaf3f053ca383863df36b3a",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                145.46133422851562,
+                287.83734130859375,
+                130,
+                60.66666793823242
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 2,
+              "at": 8108.89999999851,
+              "notes": [
+                {
+                  "id": "0:0",
+                  "label": "E",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                },
+                {
+                  "id": "0:8",
+                  "label": "C",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                }
+              ]
+            }
+          },
+          {
+            "ms": 640,
+            "file": "neck-dark-phone-640.png",
+            "hash": "626c84e040ff67d9f55d1b1b43bc8490977a952897f7f8a96c4e38fb1dd871f2",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                145.46133422851562,
+                287.83734130859375,
+                130,
+                60.66666793823242
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 2,
+              "at": 8450.300000000745,
+              "notes": [
+                {
+                  "id": "0:0",
+                  "label": "E",
+                  "I": 0.32893006309687683,
+                  "lift": 3.099048835407113,
+                  "swell": 1
+                },
+                {
+                  "id": "0:8",
+                  "label": "C",
+                  "I": 0.32893006309687683,
+                  "lift": 3.099048835407113,
+                  "swell": 1
+                }
+              ]
+            }
+          },
+          {
+            "ms": 6500,
+            "file": "neck-dark-phone-6500.png",
+            "hash": "39521a7c2d0745d62528aab5fefacfae9f55185d2633e86f170b0bc0462e53e5",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                145.46133422851562,
+                287.83734130859375,
+                130,
+                60.66666793823242
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 2,
+              "at": 8634.89999999851,
+              "notes": []
+            }
+          }
+        ]
+      }
+    ],
+    "source": "8342d56a794594806a72f27695dc90320dab6f3270b0435652afdaaf90163cc3",
+    "files": {
+      "refine/phone.glsl": "9e89bf90bc99489af3bbb9dacc9ffeb8c13e9dabe8be824a68330abc3247e19b",
+      "variant.cjs": "ce4fc900817b47dd0100a8d4e181b37438b12997e572753f470a81c88b7c9bdf",
+      "capture.cjs": "dbdeb577c9cf8e4f34a6bcbcc7aaf57d93e4df09c32d88766c5c632e34570c46"
+    }
+  }
+}

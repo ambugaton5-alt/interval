@@ -1,0 +1,1040 @@
+{
+  "inputs": {
+    "dev/src/folio/folio-lit.js": "8621aeaa0b943073f33d395dd9f9a4e1f0e0c8bf94ceed3ad4b934874e8038c7",
+    "dev/src/page/blocks/19-fw-script.js": "202d73d1931c8b6183fb58873af29aa94786c14b969ad913cdf7b2ace1e11220",
+    "dev/src/page/blocks/56-iv-marks.css": "bc16269647fce5b81ac4e157a7f6adda4dddbaae7ede0649bd63c4c849dfe1e4",
+    "dev/src/page/blocks/20-fw-touch.js": "5967fd3799a9dd9f130cc70266e3f0a0979d6c4e8483253409a152fee79de3f7",
+    "dev/src/page/blocks/23-fw-landmarks-css.css": "844c0e06a5c06d3f1d495025c0033a79acc6760bbc95a52a7c29517b05b57043",
+    "dev/src/fretboard/fb-svg-layers.js": "20fca568cdab60680a27991544dcb43ad0daaf6ce3d6b05f27d7da3fb292052a",
+    "dev/src/fretboard/fb-calliper.js": "502d276d8b3fa94f4583eaeb4a5ac4f71b20dd5f077435051bc5dbcffc036ec5",
+    "dev/src/folio/porcelain-v1/assemble.cjs": "58bffa38e22245c4e3b9d480039345907c1f60795d86aa9a83e4ae17ae0e5a20",
+    "dev/src/folio/porcelain-v1/edge.glsl": "4d3e55dfed2f6a4aa24ba9fcbe28f3dc06e83e1ae39b38bc5605f53ddeeaf9c9",
+    "dev/src/folio/porcelain-v1/face.glsl": "4cce5aa6f168aef029be7cdf1a2b61eca5df0e73ddc47ebf179d17ae11b20caf",
+    "dev/src/folio/porcelain-v1/material.json": "6cac78a53165889deb0e7ebf654ba5bf43596e93f8245e66ce15900ae643d46d",
+    "dev/src/folio/porcelain-v1/optics.glsl": "7c67be15b045c63f76124d452bd3dfb84f5d7877a41d8e0853a81041c7bb8ae5",
+    "dev/src/folio/porcelain-v1/porcelain.js": "1ab7619f79082595fcdd80ef45315946b0160e54fb6f00e6224b28ad7c36a90b",
+    "dev/src/folio/porcelain-v1/renderer.patch": "bcb5fe5ebc18ff81573a29695bfeb082e1dfe7e0a6917c19cb24c3e4d8fd7b1e",
+    "dev/src/folio/porcelain-v3/assemble.cjs": "5da52c2f98db01b328e284bbba884771b6bbb926171567655de512b4d7a3b705",
+    "dev/src/folio/porcelain-v3/body.glsl": "dc2143fcac180e7d30e12a3e776298c1f337080887ee02a4c7670b8e812ff877",
+    "dev/src/folio/porcelain-v3/family.css": "b0e535c6b28137a1828a93f4b7a58e48a054726a207cc529e902957f11ccf3d5",
+    "dev/src/folio/porcelain-v3/family.js": "4d91caea864ac602fbe3224efe6b4393951fc0b394fdc4aa4ff52c129b041f97",
+    "dev/src/folio/porcelain-v3/glaze.webp": "d89255ffdfa893c1391dab3f81394774fa20fe3df821b079b349fffea4d4f03b",
+    "dev/src/folio/porcelain-v3/reflection.glsl": "418039af6e59df85af759fee4e96535425a8a5e0bbcc7ba71620ee2b42526446",
+    "dev/src/folio/porcelain-v2/assemble.cjs": "530aaa950ef3d45c8e501a5a3545057578ad06a995b9f5387967e92420c517e2",
+    "dev/src/folio/porcelain-v2/face.glsl": "46e2731cb6ece4fd0de0868fea3a2baee2fa209a856fbf85564d3ff518e42ff4",
+    "dev/src/folio/porcelain-v2/finish.js": "52e44300b88bcf32cfcbdae21733f6b01a1416d8d55ff4f52c3bc3858528c11a",
+    "dev/src/folio/porcelain-v2/glaze.webp": "b67a37e02e290362dfbcc3d224c6fec888463c4c1ff386bafc21cede321a2db9",
+    "dev/src/folio/ink-preview/assemble.cjs": "a9b286057f7c68f6c71263b94a6b8a49c894a764342385d42b9ad248e9436ec9",
+    "dev/src/folio/ink-preview/calliper.cjs": "566e48a4775391d6db22d5b685bbfa7433167fe7dd9439874034c7ffe3701090",
+    "dev/src/folio/ink-preview/print.js": "ca6f0b46498cc11ee9fb1fe04ae8e45cdaeea944712a2fef05cc603ebce868bf"
+  },
+  "artifacts": {
+    "index.html": "3b4bb218ac39a53da1ed18f61f543d3de9c1d627dc37fe44ea57a41377f940d7",
+    "folio-lit.js": "06e73c9e9d4af63d0bba4b705e96fbf7adc9670f20c37ba9ed00e27273838990",
+    "folio.css": "f7dc08295eb6e04426dea074149cf8bc5909daf51257aeefba4478e3b02c6d3d",
+    "sw.js": "0f1c210f49b3cd914981971cfeb3ff3ce98dbec8b5947b747ef8833cf045e8a3",
+    "dev/src/folio/page-light.json": "8a19807b2bc4399ec43ce6f2dad2c0e42528dfc8759da5efa4ac2bd1241b15b8"
+  },
+  "light": {
+    "play": {
+      "drawn": 16,
+      "ink": true,
+      "theme": false,
+      "marks": [
+        [
+          "G",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "A",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "B",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "C",
+          2,
+          6,
+          0,
+          0
+        ],
+        [
+          "D",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "E",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "F",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "G",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "A",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "B",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "C",
+          2,
+          6,
+          0,
+          0
+        ],
+        [
+          "D",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "E",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "F",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "G",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "A",
+          1,
+          8,
+          0,
+          0
+        ]
+      ],
+      "unpainted": []
+    },
+    "strike": {
+      "frame": {
+        "lamps": [
+          "3:5",
+          "2:5",
+          "0:5"
+        ],
+        "faces": [
+          [
+            "3:5",
+            0.977451427914156,
+            6.0530815161846885,
+            1
+          ],
+          [
+            "2:5",
+            0.977451427914156,
+            6.0530815161846885,
+            1
+          ],
+          [
+            "0:5",
+            0.35188251404909615,
+            1.5132703790461721,
+            1
+          ]
+        ],
+        "painted": [
+          "3:5",
+          "2:5",
+          "0:5"
+        ]
+      },
+      "ids": [
+        "3:5",
+        "2:5",
+        "0:5"
+      ]
+    },
+    "write": {
+      "drawn": 16,
+      "ink": true,
+      "theme": false,
+      "marks": [
+        [
+          "G",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "A",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "B",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "C",
+          2,
+          6,
+          0,
+          0
+        ],
+        [
+          "D",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "E",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "F",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "G",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "A",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "B",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "C",
+          2,
+          6,
+          0,
+          0
+        ],
+        [
+          "D",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "E",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "F",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "G",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "A",
+          1,
+          8,
+          0,
+          0
+        ]
+      ],
+      "unpainted": []
+    },
+    "chord": {
+      "marks": [
+        [
+          "C",
+          2,
+          6,
+          0,
+          0
+        ],
+        [
+          "G",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "B",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "D",
+          1.25,
+          6,
+          0,
+          0
+        ]
+      ],
+      "hit": [
+        {
+          "max": 119,
+          "changed": 13997
+        },
+        {
+          "max": 220,
+          "changed": 73734
+        },
+        {
+          "max": 112,
+          "changed": 11657
+        },
+        {
+          "max": 1,
+          "changed": 25
+        }
+      ],
+      "release": [
+        {
+          "max": 1,
+          "changed": 15
+        },
+        {
+          "max": 1,
+          "changed": 24
+        },
+        {
+          "max": 1,
+          "changed": 33
+        },
+        {
+          "max": 1,
+          "changed": 25
+        }
+      ]
+    },
+    "silent": {
+      "cast": {
+        "max": 76,
+        "changed": 227475
+      },
+      "rim": {
+        "changed": 16839,
+        "max": 73,
+        "core": 0
+      }
+    },
+    "reflection": {
+      "changed": 10131,
+      "max": 66,
+      "core": 0
+    },
+    "outline": {
+      "marks": [
+        [
+          "1",
+          0,
+          8,
+          0,
+          0
+        ],
+        [
+          "♭3",
+          1.25,
+          8,
+          0,
+          0
+        ],
+        [
+          "5",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "7",
+          1,
+          8,
+          0,
+          0
+        ]
+      ],
+      "hit": [
+        {
+          "max": 142,
+          "changed": 12873
+        },
+        {
+          "max": 255,
+          "changed": 108609
+        },
+        {
+          "max": 143,
+          "changed": 14572
+        },
+        {
+          "max": 0,
+          "changed": 0
+        }
+      ],
+      "release": [
+        {
+          "max": 0,
+          "changed": 0
+        },
+        {
+          "max": 0,
+          "changed": 0
+        },
+        {
+          "max": 0,
+          "changed": 0
+        },
+        {
+          "max": 0,
+          "changed": 0
+        }
+      ]
+    },
+    "palette": {
+      "marks": [
+        [
+          "E",
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          "G",
+          1,
+          10,
+          0,
+          1
+        ],
+        [
+          "A",
+          1,
+          9,
+          0,
+          0
+        ],
+        [
+          "B",
+          1,
+          8,
+          0,
+          0
+        ]
+      ],
+      "hit": [
+        {
+          "max": 87,
+          "changed": 13360
+        },
+        {
+          "max": 255,
+          "changed": 114490
+        },
+        {
+          "max": 90,
+          "changed": 17017
+        },
+        {
+          "max": 0,
+          "changed": 0
+        }
+      ],
+      "release": [
+        {
+          "max": 0,
+          "changed": 0
+        },
+        {
+          "max": 0,
+          "changed": 0
+        },
+        {
+          "max": 0,
+          "changed": 0
+        },
+        {
+          "max": 0,
+          "changed": 0
+        }
+      ]
+    }
+  },
+  "dark": {
+    "play": {
+      "drawn": 16,
+      "ink": true,
+      "theme": true,
+      "marks": [
+        [
+          "G",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "A",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "B",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "C",
+          2,
+          6,
+          0,
+          0
+        ],
+        [
+          "D",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "E",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "F",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "G",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "A",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "B",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "C",
+          2,
+          6,
+          0,
+          0
+        ],
+        [
+          "D",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "E",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "F",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "G",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "A",
+          1,
+          8,
+          0,
+          0
+        ]
+      ],
+      "unpainted": []
+    },
+    "strike": {
+      "frame": {
+        "lamps": [
+          "3:5",
+          "2:5",
+          "0:5"
+        ],
+        "faces": [
+          [
+            "3:5",
+            0.977451427914156,
+            6.0530815161846885,
+            1
+          ],
+          [
+            "2:5",
+            0.977451427914156,
+            6.0530815161846885,
+            1
+          ],
+          [
+            "0:5",
+            0.35188251404909615,
+            1.5132703790461721,
+            1
+          ]
+        ],
+        "painted": [
+          "3:5",
+          "2:5",
+          "0:5"
+        ]
+      },
+      "ids": [
+        "3:5",
+        "2:5",
+        "0:5"
+      ]
+    },
+    "write": {
+      "drawn": 16,
+      "ink": true,
+      "theme": true,
+      "marks": [
+        [
+          "G",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "A",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "B",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "C",
+          2,
+          6,
+          0,
+          0
+        ],
+        [
+          "D",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "E",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "F",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "G",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "A",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "B",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "C",
+          2,
+          6,
+          0,
+          0
+        ],
+        [
+          "D",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "E",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "F",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "G",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "A",
+          1,
+          8,
+          0,
+          0
+        ]
+      ],
+      "unpainted": []
+    },
+    "chord": {
+      "marks": [
+        [
+          "C",
+          2,
+          6,
+          0,
+          0
+        ],
+        [
+          "G",
+          1,
+          7,
+          0,
+          0
+        ],
+        [
+          "B",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "D",
+          1.25,
+          6,
+          0,
+          0
+        ]
+      ],
+      "hit": [
+        {
+          "max": 81,
+          "changed": 13910
+        },
+        {
+          "max": 232,
+          "changed": 63026
+        },
+        {
+          "max": 43,
+          "changed": 9297
+        },
+        {
+          "max": 1,
+          "changed": 23
+        }
+      ],
+      "release": [
+        {
+          "max": 1,
+          "changed": 21
+        },
+        {
+          "max": 1,
+          "changed": 28
+        },
+        {
+          "max": 1,
+          "changed": 19
+        },
+        {
+          "max": 1,
+          "changed": 23
+        }
+      ]
+    },
+    "silent": {
+      "cast": {
+        "max": 80,
+        "changed": 121887
+      },
+      "rim": {
+        "changed": 16149,
+        "max": 52,
+        "core": 0
+      }
+    },
+    "reflection": {
+      "changed": 13144,
+      "max": 72,
+      "core": 0
+    },
+    "outline": {
+      "marks": [
+        [
+          "1",
+          0,
+          8,
+          0,
+          0
+        ],
+        [
+          "♭3",
+          1.25,
+          8,
+          0,
+          0
+        ],
+        [
+          "5",
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          "7",
+          1,
+          8,
+          0,
+          0
+        ]
+      ],
+      "hit": [
+        {
+          "max": 43,
+          "changed": 11921
+        },
+        {
+          "max": 127,
+          "changed": 115234
+        },
+        {
+          "max": 85,
+          "changed": 12879
+        },
+        {
+          "max": 0,
+          "changed": 0
+        }
+      ],
+      "release": [
+        {
+          "max": 0,
+          "changed": 0
+        },
+        {
+          "max": 0,
+          "changed": 0
+        },
+        {
+          "max": 0,
+          "changed": 0
+        },
+        {
+          "max": 0,
+          "changed": 0
+        }
+      ]
+    },
+    "palette": {
+      "marks": [
+        [
+          "E",
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          "G",
+          1,
+          10,
+          0,
+          1
+        ],
+        [
+          "A",
+          1,
+          9,
+          0,
+          0
+        ],
+        [
+          "B",
+          1,
+          8,
+          0,
+          0
+        ]
+      ],
+      "hit": [
+        {
+          "max": 43,
+          "changed": 11496
+        },
+        {
+          "max": 255,
+          "changed": 113913
+        },
+        {
+          "max": 127,
+          "changed": 11776
+        },
+        {
+          "max": 0,
+          "changed": 0
+        }
+      ],
+      "release": [
+        {
+          "max": 0,
+          "changed": 0
+        },
+        {
+          "max": 0,
+          "changed": 0
+        },
+        {
+          "max": 0,
+          "changed": 0
+        },
+        {
+          "max": 0,
+          "changed": 0
+        }
+      ]
+    }
+  }
+}

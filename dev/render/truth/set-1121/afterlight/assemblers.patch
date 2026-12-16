@@ -1,0 +1,1703 @@
+diff --git a/before/dev/src/folio/ink-preview/assemble.cjs b/after/dev/src/folio/ink-preview/assemble.cjs
+index e69de29..c31408a 100644
+--- a/before/dev/src/folio/ink-preview/assemble.cjs
++++ b/after/dev/src/folio/ink-preview/assemble.cjs
+@@ -0,0 +1,52 @@
++// Work only on sources inside the disposable Studio 02 build. Fail if an
++// integration point drifted. The two public builders still own all outputs.
++const fs=require('node:fs');
++const path=require('node:path');
++const assert=require('node:assert/strict');
++const read=file=>fs.readFileSync(file,'utf8').replaceAll('\r\n','\n');
++// Gauge ticks follow the bend axis outside the printed relationship.
++function pitchGauge(p,locked,centsErr){
++  const face=p.node.querySelector('.udf-n-shape')?.getBBox();
++  const rings=[...p.node.querySelectorAll('.udf-n-ring > *')];
++  const r=Math.max((face?.width||30)/2+4,...rings.map(n=>Number(n.getAttribute('r')||n.dataset.r)+4));
++  const x=r+(locked?0:Math.min(9,centsErr*.22)), h=Math.min(8,r*.4);
++  const d=[-1,1].map(sign=>'M'+(-h)+' '+sign*x+' H'+h).join(' ');
++  return el('path',{class:'fb-bend-lock'+(locked?' is-locked':''),d,
++    transform:'translate('+p.cx+' '+p.cy+')','aria-hidden':'true'});
++}
++function change(dir,name,changes) {
++  const file=path.join(dir,'dev/src',name);
++  assert.notEqual(fs.realpathSync(file),fs.realpathSync(path.join(__dirname,'../..',name)));
++  let source=read(file);
++  for(const [from,to] of changes) {
++    assert.equal(source.split(from).length,2,'Check '+name+' at '+from);
++    source=source.replace(from,()=>to);
++  }
++  fs.writeFileSync(file,source);
++}
++
++module.exports=function assemble(dir) {
++  const board='page/blocks/19-fw-script.js';
++  change(dir,board,[
++    // A slightly denser transparent ink film in the fibre valleys, including
++    // under the moving cast and local lamp. Full body colour stays bounded.
++    ['  alb = mix(alb, inkAlb, icov);',[
++      '  vec3 stock = alb;',
++      '  float depth = clamp(.50 + .22*fib + .36*(form-.5),0.,1.);',
++      '  float wash = icov * (1.-icov) * (1. - u_night);',
++      '  vec3 dye = min(inkAlb / max(stock,vec3(.001)),vec3(1.));',
++      '  vec3 scatter = stock * (1. - dye) * (1. - sqrt(dye));',
++      '  alb = max(vec3(0.), mix(stock,inkAlb,icov) - wash * (.32+.24*depth) * scatter);'
++    ].join('\n')]
++  ]);
++  const layers='fretboard/fb-svg-layers.js';
++  const geometry=read(path.join(dir,'dev/src',layers));
++  const ring=geometry.slice(geometry.indexOf('            const rad = locked ?'),geometry.indexOf('            svg.appendChild(ring);'));
++  assert(ring.includes('fb-bend-lock'));
++  change(dir,layers,[
++    ['  function handleLiveListenEvent(ev) {',pitchGauge.toString()+'\n  function handleLiveListenEvent(ev) {'],
++    [ring+'            svg.appendChild(ring);',
++     "            svg.insertBefore(pitchGauge(p,locked,centsErr), svg.querySelector('.udf-l-notes'));"]
++  ]);
++  require('./calliper.cjs')(dir);
++};
+diff --git a/before/dev/src/folio/ink-preview/calliper.cjs b/after/dev/src/folio/ink-preview/calliper.cjs
+index e69de29..8785eb3 100644
+--- a/before/dev/src/folio/ink-preview/calliper.cjs
++++ b/after/dev/src/folio/ink-preview/calliper.cjs
+@@ -0,0 +1,178 @@
++// Applied to the preview snapshot only. Keep interval arithmetic and audition
++// in the authored Calliper. This geometry lives on the neck itself.
++'use strict';
++const assert = require('node:assert/strict');
++const fs = require('node:fs');
++const path = require('node:path');
++
++const styles = [
++  '.fb-calliper-layer{fill:none;pointer-events:none;stroke-linecap:round}',
++  '.fb-calliper-arc{stroke:var(--iv-ink);stroke-width:1.65;stroke-opacity:.92}',
++  '.fb-calliper-chord{stroke:var(--iv-b);stroke-width:1.35;stroke-dasharray:4 3;stroke-opacity:.8}',
++  '.fb-calliper-pin-a{stroke:var(--iv-accent);stroke-width:2.5}',
++  '.fb-calliper-pin-b{stroke:var(--iv-b);stroke-width:2.5}',
++  '.fb-calliper-txt{font:700 13px/1 var(--fw-mono,var(--iv-sans));fill:var(--iv-ink);text-anchor:middle}'
++].join('\n');
++
++// These functions are included inside fb-calliper.js, with its existing elSvg helper.
++function cursorCell(scroller) {
++  const cursor = scroller?.querySelector('.udf-cursor')?.getBBox();
++  if (!cursor) return;
++  // Both are centred on the same board coordinate, including open strings.
++  return Array.from(scroller.querySelectorAll('.udf-cell')).find(cell => {
++    const b = cell.getBBox();
++    return Math.abs(b.x + b.width / 2 - cursor.x - cursor.width / 2) < .5 &&
++           Math.abs(b.y + b.height / 2 - cursor.y - cursor.height / 2) < .5;
++  });
++}
++
++function drawMeasurement(svg, layer, a, b, result) {
++  const notes = svg.querySelector('.udf-l-notes');
++  const marks = [...notes.querySelectorAll('.udf-n[data-s]:not(.m-was)')].filter(n => n.__xy).map(n => {
++    const box = n.querySelector('.udf-n-shape').getBBox();
++    return { x:n.__xy.x, y:n.__xy.y, w:box.width, h:box.height };
++  });
++  function point(ref) {
++    if (!ref) return;
++    const cell = svg.querySelector('.udf-cell[data-s="' + ref.s + '"][data-f="' + ref.f + '"]');
++    if (!cell) return;
++    const box = cell.getBBox();
++    const x = box.x + box.width / 2, y = box.y + box.height / 2;
++    const m = marks.find(m => Math.hypot(m.x - x, m.y - y) < .5);
++    return {x, y, radius:m ? Math.max(m.w, m.h) / 2 + 4.5 : 0};
++  }
++  // Witness ticks lie just beyond a piece, or at the selected open patch.
++  function tick(p, dx, dy, name) {
++    const d = Math.hypot(dx, dy) || 1, u = dx / d, v = dy / d;
++    const x = p.x + p.radius * u, y = p.y + p.radius * v;
++    layer.append(elSvg('line', {class:'fb-calliper-pin-' + name,
++      x1:x + v*5, y1:y - u*5, x2:x - v*5, y2:y + u*5}));
++  }
++  layer.replaceChildren();
++  const A = point(a), B = point(b);
++  if (!A) return;
++  if (!B || !result || (A.x === B.x && A.y === B.y)) {
++    tick(A, 1, 0, 'a');
++    return;
++  }
++  layer.append(elSvg('line', {class:'fb-calliper-chord', x1:A.x, y1:A.y, x2:B.x, y2:B.y}));
++
++  // Find bare paper along either bow. Keep the same route after swapping A/B.
++  const label = result.short, pad = label.length * 4.8 + 3;
++  const dx = B.x - A.x, dy = B.y - A.y, length = Math.hypot(dx, dy);
++  const dir = dx < 0 || (!dx && dy < 0) ? -1 : 1;
++  const nx = dir * dy / length, ny = -dir * dx / length;
++  const {width, height} = svg.viewBox.baseVal;
++  const obstacles = marks.concat(Array.from(svg.querySelectorAll(
++    '.udf-fret,.udf-string,.udf-inlay,.udf-fretnum,.udf-nut,.udf-nutp'), el => {
++    const r = el.getBBox();
++    return {x:r.x + r.width / 2, y:r.y + r.height / 2, w:r.width, h:r.height};
++  }));
++  const clear = p => p.x > pad && p.x < width-pad && p.y > 9 && p.y < height-9 &&
++    !obstacles.some(m => Math.abs(m.x - p.x) < pad + m.w/2 && Math.abs(m.y - p.y) < 9 + m.h/2);
++  function bow(t, rise) {
++    const off = 4*rise*t*(1-t);
++    return {x:A.x + t*dx + nx*off, y:A.y + t*dy + ny*off};
++  }
++  let rise = 22, slot;
++  search: for (const h of [22, -22, 32, -32, 42, -42]) {
++    for (let k = 0; k <= 16; k++) {
++      const t = .5 + dir * (k % 2 ? -1 : 1) * Math.ceil(k / 2) * Math.min(.04, 6/length);
++      const p = bow(t, h);
++      if ([A,B].every(m => Math.hypot(p.x-m.x, p.y-m.y) > m.radius + pad + 3) && clear(p)) {
++        rise = h;
++        slot = {p,t};
++        break search;
++      }
++    }
++  }
++  // Exact quadratic subcurves on both sides of the inscription. No opaque
++  // label backing, no erased patch of paper and no extra presentation layer.
++  function segment(s, t) {
++    const p = bow(s, rise), q = bow(t, rise), ratio = (t-s)/2, slope = 4*rise*(1-2*s);
++    const cx = p.x + ratio*(dx + slope*nx), cy = p.y + ratio*(dy + slope*ny);
++    return 'M'+p.x+' '+p.y+' Q'+cx+' '+cy+' '+q.x+' '+q.y;
++  }
++  let curve = segment(0,1);
++  if (slot) {
++    const {p,t} = slot;
++    function gap(edge) {
++      let outer = edge, inner = t;
++      for (let i = 0; i < 9; i++) {
++        const u = (outer+inner)/2, q = bow(u, rise);
++        if (Math.abs(q.x-p.x) > pad || Math.abs(q.y-p.y) > 10) outer = u;
++        else inner = u;
++      }
++      return outer;
++    }
++    curve = segment(0,gap(0)) + segment(gap(1),1);
++    layer.append(elSvg('text', {class:'fb-calliper-txt', x:p.x, y:p.y + 4.5}, label));
++  }
++  layer.append(elSvg('path', {class:'fb-calliper-arc', d:curve}));
++  tick(A, dx + 4*rise*nx, dy + 4*rise*ny, 'a');
++  tick(B, -dx + 4*rise*nx, -dy + 4*rise*ny, 'b');
++}
++
++function mountMeasurement(svg, a, b, result) {
++  const notes = svg.querySelector('.udf-l-notes'), cells = svg.querySelector('.udf-l-cells');
++  if (!notes || !cells) return;
++  const layer = elSvg('g', {class:'fb-calliper-layer', 'aria-hidden':'true'});
++  svg.insertBefore(layer, notes);
++  const redraw = () => drawMeasurement(svg, layer, a, b, result);
++  redraw();
++  // Pan is free. Track changing geometry on zoom, flip and relayout without
++  // observing our own work or rebuilding the focussed readout during a resize.
++  measurementObserver = new MutationObserver(redraw);
++  const options = {childList:true, subtree:true, attributeFilter:['x','y','width','height','transform','d']};
++  measurementObserver.observe(cells, options);
++  measurementObserver.observe(notes, options);
++}
++
++function removeMeasurement() {
++  measurementObserver?.disconnect();
++  measurementObserver = null;
++  document.querySelectorAll('.fb-calliper-layer, .iv-fb-calliper-card').forEach(n => n.remove());
++}
++
++module.exports = function applyCalliper(root) {
++  const target = path.join(root, 'dev/src/fretboard/fb-calliper.js');
++  const source = path.join(__dirname, '../../fretboard/fb-calliper.js');
++  assert.notEqual(fs.realpathSync(target), fs.realpathSync(source), 'Calliper requires a disposable build');
++  let js = fs.readFileSync(target, 'utf8').replaceAll('\r\n','\n');
++  function change(from, to, replacement) {
++    const start = js.indexOf(from), end = js.indexOf(to, start+from.length);
++    assert(start >= 0 && end > start && start === js.lastIndexOf(from), 'Calliper changed at ' + from);
++    js = js.slice(0,start) + replacement + '\n' + js.slice(end);
++  }
++  const cleanup = "document.querySelectorAll('.fb-calliper-layer, .fb-calliper-overlay, .iv-fb-calliper-card').forEach((n) => n.remove());";
++  assert.equal(js.split(cleanup).length,3);
++  js = js.replaceAll(cleanup,'removeMeasurement();');
++  change('.fb-calliper-overlay{', '.iv-fb-calliper-card{', styles);
++  const helpers = [cursorCell, drawMeasurement, mountMeasurement, removeMeasurement].join('\n\n');
++  change('  function renderOverlay() {', '    injectCss();',
++    '  let measurementObserver;\n' + helpers + '\n\n  function renderOverlay() {\n    if (typeof document === "undefined") return;');
++  change('    if (svg && a && !Number.isNaN(a.cx)', '    if (!board) return;',
++    '    if (svg && a) mountMeasurement(svg, a, b, state.result);');
++  change("        const cell = ev.target && ev.target.closest && ev.target.closest('.iv-place-fretboard .udf-scroller [data-s][data-f]');",
++    '        const pt = resolvePoint(cell, scroller);', [
++      "        const scroller = ev.target.closest?.('.iv-place-fretboard .udf-scroller');",
++      "        const cell = scroller && (ev.target.closest('[data-s][data-f]') || cursorCell(scroller));",
++      "        if (!cell) return;"
++    ].join('\n'));
++  change('          setPair(state.anchor, pt, true);\n        }\n      }', '    }, { capture: true });', [
++    '          setPair(state.anchor, pt, true);',
++    '        }',
++    "        const live = pt.board?.querySelector('.udf-sr');",
++    "        if (live) live.textContent = state.result ? state.result.name + ', ' + noteNameFor(state.anchor.midi) + ' to ' + noteNameFor(pt.midi) : 'Anchor ' + noteNameFor(pt.midi) + '. Choose a second note.';",
++    '      }'
++  ].join('\n'));
++  change("      if ((d.mode === 'drag' || d.moved || d.active) && state.result) {", '      state.drag = null;', [
++    "      if (d.mode === 'drag' || d.moved || d.active) {",
++    "        if (ev.type === 'pointercancel') {",
++    "          clearMeasurement();",
++    "          if (isModeActive()) renderOverlay();",
++    "        } else if (state.result) auditionCalliper('melodic');",
++    "      }"
++  ].join('\n'));
++  fs.writeFileSync(target, js);
++};
+diff --git a/before/dev/src/folio/ink-preview/print.js b/after/dev/src/folio/ink-preview/print.js
+index e69de29..d34cab1 100644
+--- a/before/dev/src/folio/ink-preview/print.js
++++ b/after/dev/src/folio/ink-preview/print.js
+@@ -0,0 +1,161 @@
++// Included inside 19-fw-script, next to Board. Only this surface uses the new
++// records. The SVG remains the geometry used for picking, the page and export.
++const guideInk = [
++  INK_SEL,
++  ':is(.fb-fb2-layer,.fb-calliper-layer,.udf-l-links,.udf-l-barres,.udf-l-hulls,.udf-l-lanes,.udf-l-steps,.udf-l-cursor) :is(line,rect,circle,ellipse,path,polygon,polyline,text)',
++  '.udf-n:not(.m-was) > .udf-n-ring > :is(circle,path)',
++  '.fb-bend-lock'
++].join(',');
++
++function sheetGeometry(el,cs) {
++  const n = attr => +el.getAttribute(attr) || 0;
++  switch(el.localName) {
++    case 'text':
++      if (el.childElementCount || !el.textContent || el.hasAttribute('dy') || el.hasAttribute('dx')) return;
++      return [n('x'),n('y'),el.textContent];
++    case 'path': {
++      const d = el.getAttribute('d');
++      if (d?.trim()) return [d];
++      break;
++    }
++    case 'polygon': case 'polyline':
++      if (el.points.numberOfItems >= 2) return Array.from(el.points,p=>[p.x,p.y]);
++      break;
++    case 'line': return ['x1','y1','x2','y2'].map(n);
++    case 'circle': case 'ellipse': {
++      const r = parseFloat(cs.r) || n('r');
++      const rx = el.localName === 'circle' ? r : n('rx'), ry = el.localName === 'circle' ? r : n('ry');
++      if(rx>0 && ry>0) return [n('cx'),n('cy'),rx,ry];
++      break;
++    }
++    case 'rect': {
++      const w=n('width'), h=n('height');
++      if(w<=0 || h<=0) break;
++      const rx=el.classList.contains('udf-nutp') ? Math.min(w,h)*.44 : n('rx') || n('ry');
++      return [n('x'),n('y'),w,h,Math.min(rx,w/2),Math.min(n('ry')||rx,h/2)];
++    }
++  }
++}
++
++function sheetRecords(s) {
++  const entries = [], nodes = [], parents = new Map();
++  // Skip unsupported masks and complex paints. They keep their vector source
++  // until they have a faithful printer. Never infer visibility from a CTM.
++  function opacity(el) {
++    if(parents.has(el)) return parents.get(el);
++    const cs = getComputedStyle(el);
++    const value = cs.display==='none' || cs.visibility!=='visible' || cs.clipPath!=='none' || cs.maskImage!=='none'
++      ? 0 : Number(cs.opacity) * (el===s.svg ? 1 : opacity(el.parentElement));
++    parents.set(el,value);
++    return value;
++  }
++  const area=s.area.getBoundingClientRect();
++  for (const el of s.svg.querySelectorAll(guideInk)) {
++    const alpha=opacity(el);
++    if(!alpha || el.closest('defs')) continue;
++    const c=getComputedStyle(el);
++    const kind=el.localName;
++    const fill=kind==='line' ? 'none' : c.fill;
++    if([fill,c.stroke].some(p=>p.startsWith('url(')) ||
++       [c.markerStart,c.markerMid,c.markerEnd].some(p=>p && p!=='none')) continue;
++    const fa=fill==='none'?0:alpha*Number(c.fillOpacity);
++    const width=parseFloat(c.strokeWidth);
++    const sa=c.stroke==='none'||!width?0:alpha*Number(c.strokeOpacity);
++    if(!fa && !sa) continue;
++    const shape=sheetGeometry(el,c);
++    if(!shape) continue;
++    // Relationship ink stays on the printed cell while the piece lifts and bends.
++    const card=el.parentNode.classList.contains('udf-n-ring') && el.closest('.udf-n');
++    const m=card?.__xy ? card.parentNode.getScreenCTM()?.translate(card.__xy.x,card.__xy.y) : el.getScreenCTM();
++    if(!m || !(m.a*m.d-m.b*m.c)) continue;
++    const xf=[m.a,m.b,m.c,m.d,m.e-area.left,m.f-area.top];
++    const string=el.classList.contains('udf-string');
++    const item={kind,shape,xf,fill,fa,rule:c.fillRule,string};
++    if(sa) Object.assign(item,{sa,stroke:c.stroke,width,
++      dash:c.strokeDasharray==='none'?[]:c.strokeDasharray.split(/[ ,]+/).map(parseFloat),
++      offset:parseFloat(c.strokeDashoffset)||0,cap:string?'round':c.strokeLinecap,
++      join:c.strokeLinejoin,limit:Number(c.strokeMiterlimit),first:c.paintOrder.startsWith('stroke')});
++    if(kind==='text') for(const k of ['fontStyle','fontWeight','fontSize','fontFamily','textAnchor','letterSpacing','dominantBaseline']) item[k]=c[k];
++    nodes.push(el);
++    entries.push(item);
++  }
++  s.sheetInk={entries,nodes};
++  return JSON.stringify(entries);
++}
++function inkOutline({kind,shape}) {
++  if(kind==='path') return new Path2D(shape[0]);
++  const p=new Path2D();
++  switch(kind) {
++    case 'line': p.moveTo(shape[0],shape[1]); p.lineTo(shape[2],shape[3]); break;
++    case 'circle': case 'ellipse': p.ellipse(...shape,0,0,Math.PI*2); break;
++    case 'rect': {
++      const [x,y,w,h,rx,ry]=shape;
++      p.roundRect(x,y,w,h,{x:rx,y:ry});
++      break;
++    }
++    case 'polyline': case 'polygon':
++      p.moveTo(...shape[0]);
++      for(let i=1;i<shape.length;i++) p.lineTo(...shape[i]);
++      if(kind==='polygon') p.closePath();
++  }
++  return p;
++}
++function layInk(x,dpr,r) {
++  const [a,b,c,d,e,f]=r.xf;
++  x.setTransform(a*dpr,b*dpr,c*dpr,d*dpr,e*dpr,f*dpr);
++  const text=r.kind==='text', p=text?null:inkOutline(r);
++  const [u,v,w,h]=r.shape;
++  if(text){
++    typeOf(x,r);
++    if(['central','middle'].includes(r.dominantBaseline)) x.textBaseline='middle';
++  }
++  function stroke(){
++    if(!r.sa) return;
++    x.globalAlpha=r.sa;
++    x.strokeStyle=r.stroke;
++    x.lineWidth=r.width;
++    x.lineJoin=r.join; x.lineCap=r.cap; x.miterLimit=r.limit;
++    x.setLineDash(r.dash); x.lineDashOffset=r.offset;
++    if(r.string) {
++      const length=Math.hypot(w-u,h-v), rgb=length>28 && parseColor(r.stroke);
++      if(rgb) {
++        const g=x.createLinearGradient(u,v,w,h), t=Math.min(.055,6.5/length);
++        const end='rgba('+rgb.slice(0,3).join(',')+',.10)';
++        g.addColorStop(0,end); g.addColorStop(t,r.stroke);
++        g.addColorStop(1-t,r.stroke); g.addColorStop(1,end);
++        x.strokeStyle=g;
++      }
++    }
++    if(text) x.strokeText(w,u,v); else x.stroke(p);
++  }
++  if(r.first) stroke();
++  if(r.fa) {
++    x.globalAlpha=r.fa;
++    x.fillStyle=r.fill;
++    if(text) x.fillText(w,u,v); else x.fill(p,r.rule);
++  }
++  if(!r.first) stroke();
++}
++
++function printSheet(s,x,dpr) {
++  const start=performance.now();
++  const {entries}=s.sheetInk;
++  const drawn=[];
++  for(let i=0;i<entries.length;i++){
++    x.save();
++    try {layInk(x,dpr,entries[i]); drawn.push(i)}
++    catch(err){console.warn('[interval lit] ink:',entries[i].kind,err.message)}
++    finally{x.restore()}
++  }
++  s.printedIndices=drawn;
++  s.inkMs=performance.now()-start;
++  return drawn.length;
++}
++
++// Only transfer ownership after upload. A fresh SVG with identical paint
++// reuses the same texture but must still acquire the current set of leaves.
++function commitSheet(s) {
++  const current=new Set(s.printedIndices.map(i=>s.sheetInk.nodes[i]));
++  for(const el of s.svg.querySelectorAll('[data-sheet-ink]')) if(!current.has(el)) el.removeAttribute('data-sheet-ink');
++  for(const el of current) if(!el.hasAttribute('data-sheet-ink')) el.setAttribute('data-sheet-ink','');
++}
+diff --git a/before/dev/src/folio/porcelain-v1/assemble.cjs b/after/dev/src/folio/porcelain-v1/assemble.cjs
+index e69de29..8e790de 100644
+--- a/before/dev/src/folio/porcelain-v1/assemble.cjs
++++ b/after/dev/src/folio/porcelain-v1/assemble.cjs
+@@ -0,0 +1,48 @@
++// Assemble only in the disposable trial checkout, before either page builder.
++// renderer.patch contains the integration hunks for the two shared authors' files.
++const assert = require('node:assert/strict');
++const fs = require('node:fs');
++const path = require('node:path');
++const {execFileSync} = require('node:child_process');
++const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8');
++const material = JSON.parse(read('material.json'));
++const glFloat = x => Number.isInteger(x) ? x + '.' : String(x);
++function palette(name) {
++  const lines = Object.values(material.roles).map(({type, [name]: rgb}) =>
++    '  if(kind==' + glFloat(type) + ')return vec3(' + rgb.map(glFloat).join(',') + ');');
++  return ['vec3 ' + name + '(float kind){', ...lines, '  return vec3(0.);', '}'].join('\n');
++}
++function swatches() {
++  return '@layer overrides {\n' + Object.entries(material.roles).map(([role, {pigment}]) => {
++    const rgb = pigment.map(x => Math.round(255 * Math.pow(x, 1/2.2))).join(',');
++    const edge = role === 'tone' ? 'stroke:#8e7962;stroke-width:1' : 'stroke:none';
++    return '.iv-jam-neck[data-porcelain] .mk-sym.is-' + role + ' .mk-shape{fill:rgb(' + rgb + ');' + edge + '}';
++  }).join('\n') + '\n}\n';
++}
++function prepare(root) {
++  const target = path.join(root, 'dev/src/folio/folio-lit.js');
++  assert.notEqual(fs.realpathSync(target), fs.realpathSync(path.join(__dirname,'../folio-lit.js')));
++  execFileSync('git', ['-c','core.autocrlf=false','apply', '--whitespace=error', path.join(__dirname, 'renderer.patch')], {cwd:root, windowsHide:true});
++  // Keep both GLSL compressors on LF, including on Windows.
++  const board = path.join(root, 'dev/src/page/blocks/19-fw-script.js');
++  fs.writeFileSync(board, fs.readFileSync(board,'utf8').replaceAll('\r\n','\n'));
++  return {target, board};
++}
++module.exports = function assemble(root) {
++  const {target} = prepare(root);
++  const glazes = [
++    palette('extinction'), palette('pigment'),
++    'float noteStops(){return ' + glFloat(material.noteStops) + '+' + glFloat(material.nightBoost) + '*u_night;}'
++  ].join('\n');
++  const source = fs.readFileSync(target, 'utf8')
++    .replace('/*@@PORCELAIN@@*/', () => read('porcelain.js').replace('/*@@MATERIAL@@*/null', JSON.stringify(material)))
++    .replaceAll('/*@@EDGE@@*/', () => read('edge.glsl'))
++    .replace('/*@@OPTICS@@*/', () => read('optics.glsl').replace('/*@@GLAZES@@*/', glazes))
++    .replace('/*@@FACE@@*/', () => read('face.glsl'));
++  assert(!/\/\*@@(?!PAGE_LIGHT_)/.test(source), 'unresolved material include');
++  fs.writeFileSync(target, source.replaceAll('\r\n','\n'));
++  fs.appendFileSync(path.join(root, 'dev/src/page/blocks/56-iv-marks.css'), '\n' + swatches());
++};
++// Both local builds share one integration patch, silhouette and light curve.
++module.exports.prepare = prepare;
++module.exports.palette = palette;
+diff --git a/before/dev/src/folio/porcelain-v1/edge.glsl b/after/dev/src/folio/porcelain-v1/edge.glsl
+index e69de29..a7453d0 100644
+--- a/before/dev/src/folio/porcelain-v1/edge.glsl
++++ b/after/dev/src/folio/porcelain-v1/edge.glsl
+@@ -0,0 +1,33 @@
++// Unit radius. The plane of the sheet stays fixed. E is the control.
++float clayEdge(vec2 p,float kind){
++  if(kind==1. || kind>2.5)return length(p)-1.;
++  vec2 a=abs(p);
++  if(kind==1.25){
++    // Rounded regular hexagon, flat on top. Keep the flats long even at 20 px.
++    float r=.305;
++    float apothem=.902;
++    vec2 side=vec2(-.8660254,.5);
++    a.x*=.911;
++    a-=2.*min(dot(side,a),0.)*side;
++    float h=apothem-r;
++    a-=vec2(clamp(a.x,-.57735027*h,.57735027*h),h);
++    return length(a)*sign(a.y)-r;
++  }
++  bool root=kind==2.;
++  float outer=.918;
++  float r=.477;
++  if(root){
++    // Round the four points before easing the sides. Limit the vertical
++    // reach independently so the tips clear notes on the next string.
++    outer=.875;
++    r=.376;
++    float tip=1.41421356*(outer-r)+r;
++    vec2 v=p*tip/vec2(1.115,1.);
++    a=abs(vec2(v.x+v.y,v.x-v.y)*.70710678);
++  }
++  vec2 b=a-vec2(outer-r);
++  float sd=length(max(b,0.))+min(max(b.x,b.y),0.)-r;
++  // A small amount of continuous curvature on the square's four flanks.
++  if(!root)sd=mix(sd,length(p)-outer,.24);
++  return sd;
++}
+diff --git a/before/dev/src/folio/porcelain-v1/face.glsl b/after/dev/src/folio/porcelain-v1/face.glsl
+index e69de29..a38f457 100644
+--- a/before/dev/src/folio/porcelain-v1/face.glsl
++++ b/after/dev/src/folio/porcelain-v1/face.glsl
+@@ -0,0 +1,108 @@
++// 1121. Keep the optical edge on the face, outside the label. Local
++// coordinates keep the satin grain fixed to the piece while it travels.
++if (matId > 5.5) {
++  float kind = v_c.z - 10.;
++  bool darkPigment = kind!=1.;
++  float power = v_i.r;
++  float radius = 13. * s / u_unit;
++  vec2 pos = q / (13. * s);
++  float dist = max(0., -sdp / radius);
++  float shoulder = .27;
++  float t = 1. - smoothstep(.0, shoulder, dist);
++  float slope = t * (1.08 - .29*t);
++  float grit = mnoise(loc * 5.7 + seed) - .5;
++  float crown = .300;
++  // Bend the polished shoulder gradually so the window survives at 20 px.
++  if(kind!=1.)slope+=.14*(1.-smoothstep(.0,.40,dist))*(1.-t);
++  vec3 normal = normalize(vec3(g * slope + pos * crown, sqrt(max(.04,1.-slope*slope))));
++  normal = normalize(mix(normal, vec3(g*.95,.28), isWall));
++  vec3 page = u_vp.z > .5 ? pageLight(pg) : vec3(1);
++  page = max(page,vec3(.82,.79,.76));
++  vec2 size=u_vp.z>.5?u_vp.zw:u_size;
++  float height=max(245.,3.1*max(size.x,size.y));
++  vec2 centre=mix(vec2(-.565,.673),vec2(-.61,.67),u_night)+(.5*size-pg)*vec2(1.,-1.)/height;
++  vec3 lampDir=normalize(vec3(centre,1.));
++  float side = dot(normal.xy,lampDir.xy);
++  float key = clamp(.41 + .59*normal.z + .61*side, .32, 1.28);
++  vec3 base = pigment(kind);
++  base*=exp(-extinction(kind)*(.014+.07*t))*(1.-.08*t);
++  base *= (1.+grit*.036) * (1.-.27*t);
++  // A broad rectangular window reflected in the curved edge, softened by finish.
++  vec3 r = reflect(normalize(vec3(-.057,.153,-1.)),normal);
++  vec2 uvLight=(r.xy/max(.13,r.z)-centre)*vec2(1.,-1.)/
++      mix(vec2(.418,.279),vec2(.46,.353),u_night);
++  float pane=1.-smoothstep(.69,1.16,max(abs(uvLight.x),abs(uvLight.y)));
++  float seam=smoothstep(.018,.22,abs(uvLight.x+.42))*smoothstep(.025,.25,abs(uvLight.y-.32));
++  float view=clamp(dot(normal,normalize(vec3(.057,-.153,1.))),0.,1.);
++  float fresnel=.041+.959*pow(1.-view,5.);
++  float gloss=pane*mix(.51,1.,seam)*(.8-.28*uvLight.y+1.04*exp(-dot(uvLight,uvLight)*3.2))
++             *fresnel*15.*smoothstep(.07,.43,r.z)*(1.-isWall);
++  if(u_night>.5){
++    float radius2=dot(uvLight,uvLight);
++    float disk=(1.-smoothstep(.37,1.18,radius2))*(.48+.84*exp(-2.5*radius2)+1.52*exp(-18.*radius2));
++    gloss=disk*fresnel*15.*smoothstep(.07,.43,r.z)*(1.-isWall);
++    page=max(page,vec3(.956,.942,.925));
++  }
++  gloss+=fresnel*mix(.15,.065,u_night)*smoothstep(.05,.68,-r.z);
++  float coat=1.32*gloss*(1.-.98*lab)*smoothstep(.20,.61,length(pos));
++  vec3 bounce = vec3(0.);
++  for(int j=0;j<6;j++){
++    if(float(j)>=u_nL) break;
++    vec2 v=u_L[j].xy-p;
++    float d=max(length(v),.1);
++    if(distance(u_L[j].xy,v_c.xy) < .55*radius) continue;
++    float lift=max(.01,u_L[j].w/u_unit);
++    // Fast projected side and broad coat plus a narrower reflected streak.
++    float visible=mod(floor(v_i.g/exp2(float(j))),2.);
++    if(visible>.5){
++      float dx=max(.06,d/radius-.93);
++      float dz=(lift-v_i.b)/radius+.16-max(.13,.474-.159*dot(pos,pos)-.14*t);
++      vec3 ray=normalize(vec3(v/d*dx,dz));
++      float gap2=dx*dx+dz*dz;
++      float facing=max(0.,dot(normal,ray));
++      float area=.145*inversesqrt((gap2+.19)*(gap2+1.));
++      float coatCatch=pow(max(0.,dot(ray,r)),16.);
++      float exposed=1.-smoothstep(.04,.51,dist);
++      vec3 response=.68*base+vec3(.11+.19*facing*facing+.21*coatCatch);
++      float amp=noteGain(u_L[j].z,noteStops());
++      bounce+=u_LC[j]*amp*response*area*exposed*facing*(1.-smoothstep(3.4,4.8,d/radius));
++    }
++  }
++  float wall = mix(1.,.46+.15*side,isWall);
++  vec3 faceLight = (base * key * wall + coat*mix(vec3(1.,.98,.96),vec3(1.,.78,.54),u_night) + .014*isWall) *
++    pow(page,vec3(2.2))*mix(1.,.74,u_night);
++  if(u_night>.5){
++    float fill=smoothstep(.75,.93,r.x)*(1.-smoothstep(.25,.63,abs(r.y+.06)));
++    faceLight+=vec3(.75,.94,1.32)*fresnel*fill+base*vec3(.087,.116,.178)*wall;
++  }
++  float body=noteGain(power,noteStops());
++  float patina=mnoise(loc*1.85+seed)-.5;
++  faceLight*=mix((darkPigment?.76:.81)*mix(1.,darkPigment?.76:.81,u_night)*(1.+.09*patina-.13*t),1.,clamp(coat*2.,0.,1.));
++
++  if(power>0.){
++    vec3 viewRay=normalize(vec3(-.057,-.153,-1.));
++    vec3 topN=normal*vec3(1.,-1.,1.);
++    vec3 internalRay=refract(viewRay,topN,1./1.51);
++    float facing=clamp(dot(-viewRay,topN),0.,1.);
++    float thick=max(.08,.315+.159*(1.-dot(pos,pos))-.11*t);
++    vec2 xy=pos*vec2(1.,-1.);
++    vec3 flux=throughClay(kind,xy,internalRay,thick,1.+.11*patina,facing,t,grit);
++    if(darkPigment){
++      float lip=smoothstep(.035,.71,max(max(mL,mR),max(mUp,mDn)));
++      flux*=(1.-.95*lip)*mix(.48,1.,smoothstep(.23,.62,length(pos)));
++    }
++    faceLight+=body*flux*(1.-.74*isWall);
++  }
++  float innerWall=clamp(lab-mUp,0.,1.);
++  float opposite=clamp(mUp-mDn,0.,1.)*(1.-lab);
++  float topShadow=clamp(mDn-mUp,0.,1.)*(1.-lab);
++  vec3 ink=darkPigment?vec3(.971,.875,.746)*mix(.84,.54,u_night):vec3(.007,.004,.003);
++  if(u_night>.5)ink=darkPigment?vec3(.751,.709,.649):ink*.64;
++  if(darkPigment)ink+=body*inlayLight(pos);
++  vec3 rimLight=faceLight*(1.-.41*topShadow)+vec3(.092,.076,.053)*opposite;
++  vec3 surf=mix(rimLight+bounce,ink*(1.-.22*innerWall),darkPigment&&body>0.?smoothstep(.07,.92,lab):lab);
++  vec3 rgb=develop(surf,0.);
++  vec3 printInk = r2 > r1 ? inkOf(v_h.w) : inkOf(v_g.w);
++  gl_FragColor=vec4(mix(rgb, printInk*page, rg/max(max(ac,rg),.001)),a);
++  return;
++}
+diff --git a/before/dev/src/folio/porcelain-v1/material.json b/after/dev/src/folio/porcelain-v1/material.json
+index e69de29..73fbc54 100644
+--- a/before/dev/src/folio/porcelain-v1/material.json
++++ b/after/dev/src/folio/porcelain-v1/material.json
+@@ -0,0 +1,12 @@
++{
++  "version": "1121-transfer-1",
++  "noteStops": 2.25,
++  "nightBoost": 0.32,
++  "paperGain": [0.126, 0.29],
++  "roles": {
++    "home":   { "type": 0,    "shape": "square",  "pigment": [0.517, 0.046, 0.018], "extinction": [2.13, 6.75, 9.21], "lamp": [1, 0.177, 0.053] },
++    "root":   { "type": 2,    "shape": "diamond", "pigment": [0.011, 0.157, 0.099], "extinction": [8.85, 3.63, 5.03], "lamp": [0.125, 0.935, 0.56] },
++    "tone":   { "type": 1,    "shape": "circle",  "pigment": [0.877, 0.719, 0.556], "extinction": [0.76, 2.24, 5.26], "lamp": [1, 0.523, 0.208] },
++    "colour": { "type": 1.25, "shape": "hex",     "pigment": [0.014, 0.061, 0.284], "extinction": [9.37, 6.02, 2.89], "lamp": [0.163, 0.365, 1] }
++  }
++}
+diff --git a/before/dev/src/folio/porcelain-v1/optics.glsl b/after/dev/src/folio/porcelain-v1/optics.glsl
+index e69de29..430b1af 100644
+--- a/before/dev/src/folio/porcelain-v1/optics.glsl
++++ b/after/dev/src/folio/porcelain-v1/optics.glsl
+@@ -0,0 +1,48 @@
++// Linear RGB. Lengths are measured in token radii. Effective extinction
++// includes loss into paths that scatter away from the eye.
++/*@@GLAZES@@*/
++// Fixed scene exposure. A gentle toe retains separation in the printed
++// blacks. Above diffuse white each colour layer develops towards its own
++// shoulder. A shared peak term keeps saturated highlights from hue shifting.
++vec3 develop(vec3 light,float stops){
++  vec3 c=max(light,vec3(0.))*exp2(stops);
++  c*=1.034*(c+.014)/(c+.024);
++  const float knee=.51;
++  vec3 high=max(c-knee,vec3(0.));
++  vec3 channels=min(c,vec3(knee))+high*inversesqrt(1.+high*high/((1.-knee)*(1.-knee)));
++  float peak=max(max(c.r,c.g),max(.0001,c.b));
++  float over=max(0.,peak-knee);
++  float white=min(peak,knee)+over*inversesqrt(1.+over*over/((1.-knee)*(1.-knee)));
++  vec3 ratio=c*white/peak;
++  vec3 positive=mix(ratio,channels,.32+.59*smoothstep(1.1,5.9,peak));
++  return pow(positive,vec3(1./2.2));
++}
++
++// One finite diffuser under the clay. The centre sees the source directly,
++// the shoulder receives a broader scattered component and a grazing return.
++// This runs in linear light, before the fixed film curve.
++vec3 throughClay(float kind,vec2 pos,vec3 ray,float thickness,float rho,
++                 float cosine,float rim,float pigmentGrain){
++  bool ivory=kind==1.;
++  vec2 q=pos+ray.xy*thickness/max(.36,-ray.z)-vec2(-.04,.085);
++  float rr=dot(q,q);
++  float radial=dot(pos,pos);
++  vec3 dye=extinction(kind)*rho;
++  vec3 unscattered=exp(-dye*thickness/max(.36,-ray.z));
++  vec3 scattered=exp(-dye*(.31+.068*radial));
++  float footprint=(1.-smoothstep(.13,1.04,rr));
++  float disk=footprint*(.48+2.87*exp(-6.2*rr));
++  float wrap=(.81+.14*cosine)*(1.-.80*rim);
++  vec3 source=ivory?vec3(1.68,.86,.31):vec3(.60,.62,.68);
++  vec3 light=(unscattered*disk+scattered*.51*exp(-1.96*radial))*source*wrap;
++  float roll=smoothstep(.09,.67,rim)*(1.-smoothstep(.68,1.,rim));
++  light*=mix(vec3(1.),exp(-dye*.12),smoothstep(.18,.96,radial));
++  light+=exp(-dye*.33)*(.059*roll+.013*rim);
++  return light*(1.+.114*pigmentGrain)*(.18+.82*cosine);
++}
++float noteGain(float intensity,float power){
++  return exp2(power)*intensity*(.80+.20*intensity);
++}
++vec3 inlayLight(vec2 pos){
++  return vec3(1.,.832,.62)*(.37+.81*exp(-2.74*dot(pos,pos)));
++}
+diff --git a/before/dev/src/folio/porcelain-v1/porcelain.js b/after/dev/src/folio/porcelain-v1/porcelain.js
+index e69de29..4774eb8 100644
+--- a/before/dev/src/folio/porcelain-v1/porcelain.js
++++ b/after/dev/src/folio/porcelain-v1/porcelain.js
+@@ -0,0 +1,71 @@
++// The Jam trial uses the board's existing notes, timestamps and page coordinates.
++// Each active face gets its own intensity, even if it has no lamp slot.
++const Porcelain = (() => {
++  const material = /*@@MATERIAL@@*/null;
++  const enabled = new URLSearchParams(location.search).get('markers') === 'porcelain';
++  const key = '.iv-jam-neck';
++  const exclude = '.p-b,.t-pn,.is-mini,.is-small,.is-dim,.k-ghost,.k-target,.k-chromatic,[class*="t-dg"]';
++  function glaze(k) {
++    if (!k.glass || !k.fill || !k.el?.__n || k.el.matches(exclude)) return null;
++    const role = IntervalMarks.roleOf(k.el.__n);
++    const paint = material.roles[role];
++    return paint && paint.type === k.type && IntervalMarks.ROLES[role]?.shape === paint.shape ? paint : null;
++  }
++  function begin(s) {
++    if (!enabled || s.clayFailed || !s.host.closest(key)) return null;
++    const selected = new Map();
++    for (const k of s.marks || []) {
++      const paint = glaze(k);
++      if (paint) selected.set(k, paint);
++    }
++    const active = new Map();
++    for (const a of s.faces || []) if (selected.has(a.k)) active.set(a.k, a);
++    return { selected, active };
++  }
++  function legend(s, shown) {
++    const host = s.host.closest(key);
++    if (host && shown !== host.hasAttribute('data-porcelain')) host.toggleAttribute('data-porcelain', shown);
++  }
++  // Pack one visibility bit per lamp into the unused green ink channel.
++  // Positions are CSS pixels. Convert lifts from board units before testing.
++  function visibility(s, marks, lamps, receiver, x, y, lift) {
++    const {selected, active} = s.clay, pose = s.livePrev;
++    let bits = 0;
++    for (let j = 0; j < lamps.length; j++) {
++      const src = lamps[j], k = src.k;
++      if (k === receiver || !selected.has(k)) continue;
++      const dx = k.x - x, dy = k.y - y, d2 = dx * dx + dy * dy;
++      if (d2 < .001 || d2 > 36 * k.M * k.M) continue;
++      const z0 = lift + .19 * receiver.M, z1 = src.lift / s.unit + .16 * k.M;
++      let clear = true;
++      for (let i = 0; i < marks.length; i++) {
++        const q = marks[i], o = i * 10;
++        if (q === k || q === receiver || !q.glass || !q.fill || pose[o + 5] < .1) continue;
++        const u = pose[o] - x, v = pose[o + 1] - y;
++        const t = (u * dx + v * dy) / d2;
++        if (t <= .01 || t >= .99) continue;
++        const r2 = (u - t * dx) ** 2 + (v - t * dy) ** 2;
++        if (r2 > .92 * q.M * q.M) continue;
++        const base = (active.get(q)?.lift || 0) / s.unit, h = z0 + t * (z1 - z0);
++        const height = selected.has(q) ? .474 - .159 * r2 / (q.M * q.M) : .053;
++        if (h >= base && h < base + q.M * height) {
++          clear = false;
++          break;
++        }
++      }
++      if (clear) bits |= 1 << j;
++    }
++    return bits;
++  }
++  function light(s, a, j, T, C, G) {
++    const paint = s.clay.selected.get(a.k);
++    if (!paint) return;
++    T[j * 4 + 3] = -1; // use the disk emitter for this lamp only
++    const gain = material.paperGain[+!!s.night];
++    for (let i = 0; i < 3; i++) {
++      C[j * 3 + i] = paint.lamp[i] * gain;
++      G[j * 4 + i] = paint.lamp[i];
++    }
++  }
++  return { enabled, begin, legend, light, visibility };
++})();
+diff --git a/before/dev/src/folio/porcelain-v1/renderer.patch b/after/dev/src/folio/porcelain-v1/renderer.patch
+index e69de29..c1d308a 100644
+--- a/before/dev/src/folio/porcelain-v1/renderer.patch
++++ b/after/dev/src/folio/porcelain-v1/renderer.patch
+@@ -0,0 +1,344 @@
++diff --git a/dev/src/folio/folio-lit.js b/dev/src/folio/folio-lit.js
++index ad38f63..e9a58b1 100644
++--- a/dev/src/folio/folio-lit.js
+++++ b/dev/src/folio/folio-lit.js
++@@ -17,6 +17,8 @@
++    same shadow the union's distance gave. Off (the default) nothing here runs and the lighting is pixel for pixel
++    what it was (tests/lit_fidelity_hash.py). */
++ (() => {
+++  /*@@PORCELAIN@@*/
+++  let clayReady = false;
++   // night tokens v1: a white card under a low lamp, not a grey one. The lamp is up and to the left (the lit paper's), so
++   // the face falls off a little across the card (gently: a flat card, not a dome), and the die-cut wall facing the lamp catches it while the far one is
++   // in shadow. Used by folio.css (fill and stroke of a plain silent card by night); before this arrives the cards show
++@@ -46,8 +48,11 @@
++   const FS = `precision highp float;
++ varying vec2 v_p; varying vec4 v_c; varying vec4 v_h;
++ uniform float u_mode; uniform vec2 u_ko; uniform vec4 u_lp;
+++uniform vec4 u_panel;
+++/*@@EDGE@@*/
++ float sdBox(vec2 q, vec2 b, float r){ vec2 d = abs(q) - b + vec2(r); return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
++ float sdShape(vec2 q, float t, float s){
+++  if(t>9.)return clayEdge(q/(13.*s),t-10.)*13.*s;
++   q /= s; float d;
++   if (t < 0.5) d = sdBox(q, vec2(11.7), 2.21);
++   else if (t > 1.5) { vec2 r = vec2(q.x - q.y, q.x + q.y) * 0.70710678; d = sdBox(r, vec2(11.57), 2.08); }
++@@ -63,6 +68,11 @@ void main(){
++     vec2 ko = u_ko; float w = 0.32 + h * 0.36;
++     // night shadows v3: broad low lamp softens penumbra naturally with height
++     if (u_lp.w > 0.0) { h *= 1.42; ko = (u_lp.xy - v_c.xy) / u_lp.z; w = 0.40 + 1.65 * h * u_lp.w / u_lp.z; }
+++    if(v_c.z>9.){
+++      ko=(u_panel.xy-v_c.xy)/u_panel.z;
+++      h=floor(v_h.x)/16.;
+++      w=.29+h*u_panel.w;
+++    }
++     float occ = (1.0 - smoothstep(-w, w, sdShape(q + ko * h, v_c.z, v_c.w))) * al;
++     gl_FragColor = vec4(vec3(1.0 - occ), 1.0);
++   } else {
++@@ -88,8 +98,16 @@ varying vec4 v_c; varying vec4 v_r; varying vec4 v_f; varying vec4 v_k; varying
++ uniform vec2 u_res; uniform vec2 u_size; uniform float u_dpr; uniform float u_unit; uniform float u_night; uniform float u_expo; uniform vec4 u_vp;
++ uniform sampler2D u_mask; uniform sampler2D u_paper;
++ uniform vec4 u_L[6]; uniform vec3 u_LC[6]; uniform float u_nL;
+++uniform bool u_clay;
+++#ifdef PORCELAIN
+++/*@@EDGE@@*/
+++/*@@OPTICS@@*/
+++#endif
++ float sdBox(vec2 q, vec2 b, float r){ vec2 d = abs(q) - b + vec2(r); return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
++ float sdShape(vec2 q, float t, float s){
+++#ifdef PORCELAIN
+++  if(t>9.)return clayEdge(q/(13.*s),t-10.)*13.*s;
+++#endif
++   q /= s; float d;
++   if (t < 0.5) d = sdBox(q, vec2(11.7), 2.21);
++   else if (t > 1.5) { vec2 r = vec2(q.x - q.y, q.x + q.y) * 0.70710678; d = sdBox(r, vec2(11.57), 2.08); }
++@@ -178,14 +196,14 @@ void main(){
++   float sdp = sdShape(q, v_c.z, s) / u_unit, hs = v_f.w, aa = 0.5 / u_dpr;
++   // Tactile 2.5D physical side-wall thickness: genuinely legible ~2.0px depth on solid tokens, substantial cotton board on chips, thin vellum wafers
++   float wallScale = matId > 4.5 ? 0.30 : (matId > 1.5 && matId < 2.5) ? 0.68 : 1.0;
++-  vec2 wOff = vec2(1.18, -1.56) * clamp(sc, 0.65, 1.18) * wallScale;
+++  vec2 wOff = (matId > 5.5 ? vec2(.31,-1.05) : vec2(1.18, -1.56)) * clamp(sc, 0.65, 1.18) * wallScale;
++   float sdb = sdShape(q - wOff * u_unit, v_c.z, s) / u_unit;
++   float acTop = clamp(1.0 - (sdp - hs) * u_dpr, 0.0, 1.0);
++   float acBase = clamp(1.0 - (sdb - hs) * u_dpr, 0.0, 1.0);
++   float ac = max(acTop, acBase);
++   float isWall = clamp(acBase - acTop, 0.0, 1.0);
++   vec2 dp = (p - v_c.xy) / sc; float th = atan(dp.y, dp.x) + 3.14159265;
++-  float m0 = 13.0 * (s / sc) / u_unit, dRing = m0 + sdp / sc;
+++  float m0 = 13.0 * (s / sc) / u_unit, dRing = m0 + (matId > 5.5 ? sdShape(q,v_c.z-10.,s)/u_unit : sdp) / sc;
++   float r1 = ringAt(v_g, dRing, th), r2 = ringAt(v_h, dRing, th), rg = max(r1, r2) * (1.0 - ac);
++   float a = max(ac, rg) * v_r.w;
++   if (a < 0.003) discard;
++@@ -225,6 +243,9 @@ void main(){
++   float e = 0.35 * u_unit;
++   vec2 g = vec2(sdShape(q + vec2(e, 0.0), v_c.z, s) - sdShape(q - vec2(e, 0.0), v_c.z, s), sdShape(q + vec2(0.0, e), v_c.z, s) - sdShape(q - vec2(0.0, e), v_c.z, s));
++   g /= max(length(g), 1e-4);
+++#ifdef PORCELAIN
+++/*@@FACE@@*/
+++#endif
++   float dIn = -(sdp - hs * step(0.5, v_k.w));
++   float fMx0 = max(v_f.r, max(v_f.g, v_f.b)), fMn0 = min(v_f.r, min(v_f.g, v_f.b));
++   float fChroma = (fMx0 - fMn0) / (fMx0 + 0.02);
++@@ -440,6 +461,7 @@ void main(){
++       vec2 dirL = toL * invD;
++       float facing = max(dot(g, dirL), 0.0);
++       float att = lp.z / (1.0 + d2 / 3600.0);
+++      if (u_clay) att = lp.z / (1.0 + d2 / 390.0) * (matId > 4.5 ? .14 : .48);
++       rimB += u_LC[j] * att * (rimW * facing * mix(0.66, 1.38, u_night) + 0.08 * mix(0.35, 0.82, u_night) * max(dot(nUse.xy, dirL), 0.0));
++     }
++   }
++@@ -501,13 +523,22 @@ void main(){
++   window.IntervalFolioLit = {
++   VS, FS,
++   // lit cards v1: compile the card pass (called by the page once WebGL is up)
++-  cardsInit(gl, sh) { try { return this.cardsProg(gl, sh); } catch (e) { console.warn('[interval lit] lit cards off:', e && e.message); return null; } },
++-  cardsProg(gl, sh) {
+++  cardsInit(gl, sh) {
+++    clayReady = false;
+++    if (Porcelain.enabled) try {
+++      const cards = this.cardsProg(gl, sh, '#define PORCELAIN 1\n');
+++      clayReady = true;
+++      return cards;
+++    } catch (e) { console.warn('[interval lit] porcelain unavailable:', e.message); }
+++    try { return this.cardsProg(gl, sh); } catch (e) { console.warn('[interval lit] lit cards off:', e && e.message); return null; }
+++  },
+++  cardsProg(gl, sh, prefix = '') {
++     const p = gl.createProgram();
++-    gl.attachShader(p, sh(gl.VERTEX_SHADER, CVS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, CFS));
+++    gl.attachShader(p, sh(gl.VERTEX_SHADER, CVS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, prefix + CFS));
++     ['a_pos', 'a_c', 'a_r', 'a_f', 'a_k', 'a_i', 'a_g', 'a_h'].forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p);
++     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link');
++     const u = {}; ['u_res', 'u_size', 'u_dpr', 'u_unit', 'u_night', 'u_expo', 'u_vp', 'u_mask', 'u_paper', 'u_L', 'u_LC', 'u_nL'].forEach((n) => { u[n] = gl.getUniformLocation(p, n); });
+++    u.u_clay = gl.getUniformLocation(p, 'u_clay');
++     return { p, u, buf: gl.createBuffer() };
++   },
++   // lit cards v1: draw every solid card where it is painted now into its own layer; only when something changed
++@@ -521,12 +552,12 @@ void main(){
++     for (const k of ['left', 'top', 'width', 'height']) if (s.cv.style[k] !== s.glass.style[k]) s.cv.style[k] = s.glass.style[k];
++     if (s.cv.width !== s.cw || s.cv.height !== s.ch) { s.cv.width = s.cw; s.cv.height = s.ch; s.cvSig = ''; }
++     const lSig = lamps.map((a) => Math.round(a.k.x) + ',' + Math.round(a.k.y) + ',' + Math.round(a.I * 40)).join(';');
++-    const sig = [s.geoSig, s.night ? 'n' : 'd', expo, s.vp ? s.vp.join(',') : '', s.W, s.H, lSig, was ? Array.prototype.join.call(was, ',') : ''].join('|');
++-    if (sig === s.cvSig) {
+++    const sig = [s.geoSig, s.night ? 'n' : 'd', expo, s.vp ? s.vp.join(',') : '', s.W, s.H, lSig, s.clay && s.litSig, was ? Array.prototype.join.call(was, ',') : ''].join('|');
+++    if (sig === s.cvSig && (!s.clay || s.clayMarks === s.marks)) {
++       for (const k of marks) if (k.glass && k.fill && k.el && !k.el.classList.contains('fo-lit')) k.el.classList.add('fo-lit');
++-      return;
+++      return s.clayDrawn;
++     }
++-    s.cvSig = sig;
+++    const porcelain = s.clay && new Set();
++     const out = [], drawn = new Set();
++     marks.forEach((k, i) => {
++       if (!k.glass || !k.fill) return;
++@@ -535,6 +566,7 @@ void main(){
++       const x = live ? was[o] : k.x, y = live ? was[o + 1] : k.y, al = live ? was[o + 5] : 1;
++       const sc = live ? was[o + 3] * (s.mMed || k.M) / k.M : 1;
++       if (al < 0.01) return;
+++      const glazed = s.clay?.selected.has(k);
++       // folio.css paints a night silent card of plain stock dimmed (#C4BEB3 / #8E887E for #EEEAE1): here the lamp does that
++       const fillKey = k.fill.map(Math.round).join();
++       const fill = s.night ? (NIGHT_DYE[fillKey] || k.fill) : k.fill;
++@@ -557,7 +589,14 @@ void main(){
++         : 0;
++       const f = lin(fill), kc = lin(st), ic = lin(k.ink || fill);
++       const sx = Math.max(k.M * 1.40 * sc + (k.sw || 0) + 7, ...k.rings.slice(0, 2).map((g) => (g[0] + g[1]) * sc + 2));
++-      const v = [x, s.H - y, k.type, k.M / (s.mMed || k.M) * sc, k.x, s.H - k.y, sc, al, f[0], f[1], f[2], (k.sw || 0) / 2 * sc, kc[0], kc[1], kc[2], k.po ? 1 : 0, ic[0], ic[1], ic[2], matId, ...R2[0], ...R2[1]];
+++      if (glazed) {
+++        const hit = s.clay.active.get(k);
+++        ic[0] = hit?.I || 0;
+++        ic[2] = (hit?.lift || 0) / s.unit;
+++        ic[1] = Porcelain.visibility(s, marks, lamps, k, x, y, ic[2]);
+++        porcelain.add(k);
+++      }
+++      const v = [x, s.H - y, k.type + (glazed ? 10 : 0), k.M / (s.mMed || k.M) * sc, k.x, s.H - k.y, sc, al, f[0], f[1], f[2], (k.sw || 0) / 2 * sc, kc[0], kc[1], kc[2], k.po ? 1 : 0, ic[0], ic[1], ic[2], glazed ? 6 : matId, ...R2[0], ...R2[1]];
++       for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [-1, 1], [1, -1], [1, 1]]) out.push(x + dx * sx, s.H - y + dy * sx, ...v);
++       drawn.add(k.el);
++     });
++@@ -568,6 +607,7 @@ void main(){
++     gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, s.cw, s.ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST);
++     if (n) {
++       gl.useProgram(C.p); const u = C.u;
+++      gl.uniform1i(u.u_clay, s.clay ? 1 : 0);
++       gl.uniform2f(u.u_res, s.cw, s.ch); gl.uniform2f(u.u_size, s.W, s.H); gl.uniform1f(u.u_dpr, s.dpr); gl.uniform1f(u.u_unit, s.unit);
++       gl.uniform1f(u.u_night, s.night ? 1 : 0); gl.uniform1f(u.u_expo, expo);
++       const vp = s.sheet && s.vp; gl.uniform4f(u.u_vp, vp ? vp[0] : 0, vp ? vp[1] : 0, vp ? vp[2] : 0, vp ? vp[3] : 0);
++@@ -581,6 +621,8 @@ void main(){
++         LC[j * 3] = 1.0 * (1 - mixC) + (fc[0] / mx) * mixC;
++         LC[j * 3 + 1] = 0.72 * (1 - mixC) + (fc[1] / mx) * 0.85 * mixC;
++         LC[j * 3 + 2] = 0.42 * (1 - mixC) + (fc[2] / mx) * 0.75 * mixC;
+++        const paint = s.clay?.selected.get(a.k);
+++        if (paint) LC.set(paint.lamp, j * 3);
++       });
++       gl.uniform4fv(u.u_L, LA); gl.uniform3fv(u.u_LC, LC); gl.uniform1f(u.u_nL, lamps.length);
++       gl.bindBuffer(gl.ARRAY_BUFFER, C.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.DYNAMIC_DRAW);
++@@ -591,8 +633,17 @@ void main(){
++       gl.bindBuffer(gl.ARRAY_BUFFER, P.quad); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
++     }
++     s.cvx.clearRect(0, 0, s.cw, s.ch); s.cvx.drawImage(canvas, 0, sy, s.cw, s.ch, 0, 0, s.cw, s.ch);
+++    s.cvSig = sig;
+++    s.clayMarks = s.clay && s.marks;
+++    s.clayDrawn = porcelain;
+++    if (Porcelain.enabled) Porcelain.legend(s, !!porcelain?.size);
+++    return porcelain;
++   },
+++  clayLight: Porcelain.light,
+++  clayEnabled(s) { return clayReady && !s.clayFailed && !!s.host.closest('.iv-jam-neck'); },
++   cardsOff(s) {
+++    s.clay = s.clayDrawn = s.clayMarks = null;
+++    if (Porcelain.enabled) Porcelain.legend(s, false);
++     if (s.svg) for (const el of s.svg.querySelectorAll('.udf-n.fo-lit, .fw-visit.fo-lit')) el.classList.remove('fo-lit');
++     if (s.cv) { s.cv.remove(); s.cv = null; s.cvSig = ''; }
++   },
++@@ -657,7 +708,15 @@ icov = clamp(icov + ie * (.34 * (vnoise(p * 1.9 + 3.7) - .5) + (1. - u_vnight) *
++     // first device pixel past the cut, so the card's anti-aliased edge never shows a hard step under it.
++     // F8: low raking wall light — reveals paper tooth crisply and casts sharp radial cone shadows (never hazy!)
++     `if (ty < 2.5) { float hw = TH + .24 * L.w; l = normalize(vec3(-q / max(length(q), 1e-3) * max(sd, 0.4), hw));
++-  direct = on * phi * vis * FW * hw / (sd * sd + hw * hw) * max(dot(nl, l), 0.) / max(l.z, .08) * mix(.82, 1., u_night) * clamp(sd * u_dpr / u_unit, 0., 1.); }`,
+++  direct = on * phi * vis * FW * hw / (sd * sd + hw * hw) * max(dot(nl, l), 0.) / max(l.z, .08) * mix(.82, 1., u_night) * clamp(sd * u_dpr / u_unit, 0., 1.);
+++  if(u_T[j].w<0.){
+++    float a=13.*u_T[j].y*(ty==1.?.79:ty==2.?.715:.76);
+++    float h2=max(.01,L.w*L.w);
+++    float b=dot(q,q)+h2-a*a;
+++    float inv=inversesqrt(b*b+4.*a*a*h2);
+++    float factor=max(0.,.5*(.5*(1.-b*inv)+a*a*h2*(2.*h2-b)*inv*inv*inv));
+++    direct=on*vis*factor*phi*mix(.052,.053,u_night)*clamp(dot(nl,l)/max(l.z,.08),.4,1.6);
+++  } }`,
++     // F9: bare stock's sheen is weak and broken by its tooth (the warm veil was mostly the paper's gloss), and film has a
++     // toe: light much fainter than the night sheet's own exposure barely registers, so a pool ends instead of fogging
++     `glowS *= mix(.3, 1., ifilm);
++@@ -731,6 +790,13 @@ glowD *= tf; glowS *= tf;`,
++       gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 40, 8);
++       gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 40, 24);
++       gl.uniform2f(L.u.u_wh, s.W * un, s.H * un); gl.uniform2f(L.u.u_ko, ko[0], ko[1]);
+++      if (s.clay) {
+++        const sheet = s.sheet && s.vp || [0, 0, s.W, s.H];
+++        const h = Math.max(245, 3.1 * Math.max(sheet[2], sheet[3]));
+++        gl.uniform4f(L.u.u_panel || (L.u.u_panel = gl.getUniformLocation(L.p, 'u_panel')),
+++          (.5 * sheet[2] - sheet[0] - (night ? .61 : .565) * h) * un,
+++          (s.H - .5 * sheet[3] + sheet[1] + (night ? .67 : .673) * h) * un, h * un, night ? .406 : .354);
+++      }
++       gl.uniform4fv(L.u.u_lp || (L.u.u_lp = gl.getUniformLocation(L.p, 'u_lp')), lp);
++       gl.bindFramebuffer(gl.FRAMEBUFFER, P.fb); gl.disable(gl.SCISSOR_TEST);
++       gl.enable(gl.BLEND); gl.blendEquation(L.min); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(1, 1, 1, 1);
++@@ -750,6 +816,7 @@ glowD *= tf; glowS *= tf;`,
++   // where they were measured. A sounding card is left to its lamp, which lifts it as before. Returns whether
++   // anything is still moving (another frame is wanted).
++   liveStep(Engine, TH_CARD) {
+++      this.clay = clayReady ? Porcelain.begin(this) : null;
++       const marks = this.marks || [], hot = new Map();
++       let busy = false;
++       try {
++@@ -775,12 +842,15 @@ glowD *= tf; glowS *= tf;`,
++         const flat = !!(cl && cl.contains('is-small'));
++         const wafer = !!(cl && (cl.contains('is-mini') || cl.contains('is-dim') || cl.contains('k-ghost')));
++         const chip = !!(cl && cl.contains('t-pn'));
++-        out[o] = x; out[o + 1] = y; out[o + 2] = k.type; out[o + 3] = sc * k.M / (this.mMed || k.M || 1);
+++        const glazed = this.clay?.selected.has(k), hit = this.clay?.active.get(k);
+++        if (hit) sc = hit.swell || 1;
+++        out[o] = x; out[o + 1] = y; out[o + 2] = k.type + (glazed ? 10 : 0); out[o + 3] = sc * k.M / (this.mMed || k.M || 1);
++         out[o + 4] = (flat ? 0.12 : wafer ? TH_CARD * 0.36 : chip ? TH_CARD * 0.76 : TH_CARD) + Math.max(0, sc - 1) * LIVE_LIFT;
++         out[o + 5] = flat ? Math.min(0.14, al * 0.14) : Math.min(1, al);
++         n++;
++       }
++-      const sig = n + '|' + this.W + 'x' + this.H + '|' + (this.night ? 'n' : 'd'), was = this.livePrev;
+++      const sig = n + '|' + this.W + 'x' + this.H + '|' + (this.night ? 'n' : 'd') +
+++        (this.clay ? '|' + [this.unit, this.dpr, this.vpSig].join('|') : ''), was = this.livePrev;
++       let same = sig === this.liveSig && !!was;
++       for (let i = 0; same && i < n * 10; i++) if (out[i] !== was[i]) same = false;
++       if (!same) { this.liveSig = sig; this.livePrev = out; Engine.live(this, out, n); this.valid = null; }
++diff --git a/dev/src/page/blocks/19-fw-script.js b/dev/src/page/blocks/19-fw-script.js
++index 01432ec..3819c88 100644
++--- a/dev/src/page/blocks/19-fw-script.js
+++++ b/dev/src/page/blocks/19-fw-script.js
++@@ -1005,6 +1005,7 @@ if (float(k) < u_n) {
++ `;
++   // Over the neck: warm light landing on ink, strings and cards (screen-blended)
++   const OVER = COMMON + LIGHTING + `
+++uniform bool u_clay;
++ uniform float u_mode;
++ uniform float u_onight;
++ uniform float u_route;
++@@ -1051,6 +1052,7 @@ if (float(j) < u_n) {
++     float E = phi * clamp(dot(n, l), 0.0, 1.0) / r2;
++ #ifdef LIVE
++     float face = mix(0.5, 0.3, m);           // bulb v2 (Folio): the frosted bulb, hung under a lifted card, lights its neighbours' faces
+++    if (u_clay) face = mix(0.41, 0.11, m);
++ #else
++     float face = mix(0.5, 0.09, m);          // strings and ink take the light; printed cards stay matte
++ #endif
++@@ -1089,6 +1091,7 @@ if (float(j) < u_n) {
++   // a neighbour's printed face may warm only faintly: light never repaints another marker
++ #ifdef LIVE
++   float cap = mix(0.8, 0.24, m * (1.0 - rim)); // bulb v2: a neighbour warms as the path-traced bulb warms it; dodge keeps its label's contrast
+++  if (u_clay) cap = mix(0.50, 0.086 + 0.082 * rim, m);
++ #else
++   float cap = mix(0.8, 0.06, m * (1.0 - rim));
++ #endif
++@@ -1690,6 +1693,7 @@ void main(){
++           G[j * 4 + 3] = gl3.pass + (inkL > 0.3 && litL > 0.45 * inkL ? 2 : 0);
++         }
++         F[j * 4 + 3] = a.swell || 1;
+++        if (s.clay) FL.clayLight(s, a, j, T, C, G);
++       });
++       for (let j = act.length; j < NL; j++) F[j * 4 + 3] = 1;
++       for (let j = act.length; j < NL; j++) T[j * 4 + 1] = 1;
++@@ -1785,7 +1789,20 @@ void main(){
++     }
++     function glassPass(s, faces, sy, act) {
++       if (!s.gctx) return;
++-      if (P.cards && s.liveOn) FL.cards(gl, P, s, canvas, sy, SHEET_NIGHT, act); // lit cards v2 (Folio + 1-bounce rim)
+++      let drawn;
+++      if (P.cards && s.liveOn) {
+++        try { drawn = FL.cards(gl, P, s, canvas, sy, SHEET_NIGHT, act); }
+++        catch (error) {
+++          if (!s.clay) throw error;
+++          console.warn('[interval lit] porcelain unavailable:', error.message);
+++          s.clayFailed = true;
+++          FL.cardsOff(s);
+++          s.liveSig = '';
+++          s.liveStep();
+++          FL.cards(gl, P, s, canvas, sy, SHEET_NIGHT, act);
+++          s.schedule(true);
+++        }
+++      }
++       if (s.glassBoxes) for (const b of s.glassBoxes) s.gctx.clearRect(b[0], b[1], b[2], b[3]);
++       s.glassBoxes = [];
++       if (!faces.length || !P.glass) return;
++@@ -1796,6 +1813,7 @@ void main(){
++       gl.enable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0);
++       const W3 = [0.2126, 0.7152, 0.0722];
++       for (const a of faces) {
+++        if (drawn?.has(a.k)) continue;
++         // lit objects v2 (Folio): night plain stock (#C4BEB3 / #8E887E) maps to undimmed cotton #EEEAE1 under its own lamp
++         const k = a.k, sw = a.swell || 1, fKey = k.fill.map(Math.round).join();
++         const isDim = !!(k.el && (k.el.classList.contains('is-dim') || k.el.classList.contains('k-ghost')));
++@@ -1847,6 +1865,9 @@ void main(){
++       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, s.tPaper);
++       if (act.length && s.overPass !== false) {
++         gl.useProgram(P.over.p); uniforms(P.over, s, act);
+++        const over = P.over;
+++        if (!('u_clay' in over.u)) over.u.u_clay = gl.getUniformLocation(over.p, 'u_clay');
+++        gl.uniform1i(over.u.u_clay, s.clay ? 1 : 0);
++         gl.uniform1f(P.over.u.u_mode, s.overMode || 0); gl.uniform1f(P.over.u.u_onight, s.night ? 1 : 0);
++         gl.uniform1i(P.over.u.u_paper, 2); gl.uniform1f(P.over.u.u_route, 0);
++         clip(); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.SCISSOR_TEST);
++@@ -2026,13 +2047,17 @@ void main(){
++         const now = performance.now();
++         this.tick(now);
++         const act = this.lights(now);
+++        const syncSheet = this.sheetWant && this.liveOn && FL.clayEnabled(this);
+++        if (syncSheet) this.sheetStep();
++         const moving = this.liveOn ? this.liveStep() : false; // folio live light v1
++-        if (this.sheetWant) this.sheetStep(); // one surface v1
+++        if (this.sheetWant && !syncSheet) this.sheetStep(); // one surface v1
++         // lit-perf v1: the same lamps (as the GPU sees them) over the same paper need no new pixels; new lamps need only the visible stretch
++         const sig = (this.night ? 'n' : 'd') + act.map((a) => a.k.id + ':' + Math.fround(a.I) + ':' + Math.fround(a.lift) + ':' + (a.swell || 1)).join('|'); // the GPU sees 32-bit floats
++         const sigD = this.dipU ? '|d' + this.dipU.map(Math.fround).join(',') : ''; // press v1
++         if (this.inval) { this.inval = false; this.valid = null; }
++-        if (sig + sigD !== this.litSig) { this.litSig = sig + sigD; this.valid = null; }
+++        // The six visible lamps may stay still while another face is struck or released.
+++        const extra = this.clay ? '|' + this.faces.map(a => [a.k.id, a.I, a.lift, a.swell].join(':')).join('|') : '';
+++        if (sig + sigD + extra !== this.litSig) { this.litSig = sig + sigD + extra; this.valid = null; }
++         const vr = this.visX(), veil = this.veilMs; this.veilMs = 0;
++         if (vr && !(this.valid && this.valid[0] <= vr[0] && this.valid[1] >= vr[1])) {
++           const t1 = performance.now();
+diff --git a/before/dev/src/folio/porcelain-v2/assemble.cjs b/after/dev/src/folio/porcelain-v2/assemble.cjs
+index e69de29..873a449 100644
+--- a/before/dev/src/folio/porcelain-v2/assemble.cjs
++++ b/after/dev/src/folio/porcelain-v2/assemble.cjs
+@@ -0,0 +1,97 @@
++// Compose the opted-in Jam renderer before running either application builder.
++// Fail on a moved source anchor. The historical application remains reproducible.
++const assert = require('node:assert/strict');
++const fs = require('node:fs');
++const path = require('node:path');
++const {createHash} = require('node:crypto');
++const {prepare,palette} = require('../porcelain-v1/assemble.cjs');
++const read = name => fs.readFileSync(path.resolve(__dirname,name),'utf8').replaceAll('\r\n','\n');
++const previous = name => read('../porcelain-v1/'+name);
++
++function replace(text, changes) {
++  for(const [from,to] of changes){
++    assert.equal(text.split(from).length,2,from);
++    text=text.replace(from,()=>to);
++  }
++  return text;
++}
++module.exports=function assemble(root,family){
++  const {target,board}=prepare(root);
++  const texture=fs.readFileSync(path.join(family?.directory || __dirname,'glaze.webp'));
++  const name='glaze-'+createHash('sha256').update(texture).digest('hex').slice(0,12)+'.webp';
++  fs.writeFileSync(path.join(root,name),texture);
++  const material=JSON.parse(previous('material.json'));
++  material.version='studio-02';
++  material.nightBoost=.2;
++  material.paperGain=[.136,.223];
++  material.roles.root.pigment=[.015,.107,.034];
++  if(family) material.version='studio-03';
++  const shared=family ? family.runtime(material) : replace(previous('porcelain.js'),[
++    ['/*@@MATERIAL@@*/null', JSON.stringify(material)],
++    ['? paint : null;', '? Finish.paint(role,paint) : null;'],
++    ['!s.host.closest(key)', '!s.host.closest(key) || !Finish.available(s)'],
++    ["if (host && shown !== host.hasAttribute('data-porcelain')) host.toggleAttribute('data-porcelain', shown);",
++     "if (host && shown && host.dataset.porcelain !== Finish.mode) host.dataset.porcelain=Finish.mode;\n"+
++     "    if (host && !shown) host.removeAttribute('data-porcelain');"]
++  ]);
++  const optics=previous('optics.glsl').replace('/*@@GLAZES@@*/',
++    ['uniform sampler2D u_glaze;',palette('extinction'),
++     'float noteStops(){return '+material.noteStops+'+'+material.nightBoost+'*u_night;}'].join('\n'));
++  let folio=read(target).replaceAll('/*@@EDGE@@*/',()=>previous('edge.glsl'));
++  folio=replace(folio,[
++    ['/*@@PORCELAIN@@*/',read('finish.js').replace('/*@@ATLAS@@*/',name).replace('naturalHeight===512','naturalHeight==='+(family?1024:512))+'\n'+shared],
++    ['/*@@OPTICS@@*/',family ? optics+'\n'+family.optics : optics],
++    ['/*@@FACE@@*/',family ? family.face(read('face.glsl'),replace) : read('face.glsl')],
++    ['glazed ? 6 : matId','glazed ? (s.clay.selected.get(k).black ? 7 : 6) : matId'],
++    ['gl.uniform1i(u.u_clay, s.clay ? 1 : 0);',
++     'gl.uniform1i(u.u_clay, s.clay ? 1 : 0);\n      if (s.clay) Finish.bind(gl,C);'],
++    // The atlas contains the rolled shoulder. Keep the projected foot thin
++    // enough to clear the next string in Write and keep printed paths intact.
++    ['vec2(.31,-1.05)', 'vec2(.01,-.068) * (13.*s/u_unit) / (wallScale*clamp(sc,.65,1.18))'],
++    ['(k.sw || 0) / 2 * sc, kc[0]', 'glazed ? 0 : (k.sw || 0) / 2 * sc, kc[0]'],
++    ['(night ? .61 : .565)', '(night ? .95 : .74)'],
++    ['(night ? .67 : .673)', '(night ? .71 : .83)'],
++    ['night ? .406 : .354','night ? .28 : .39'],
++    ['ty==1.?.79:ty==2.?.715:.76','ty==1.?.85:ty==2.?.74:.78'],
++    ['float h2=max(.01,L.w*L.w);','float h2=max(.01,(L.w-.035)*(L.w-.035));'],
++    ['direct=on*vis*factor*phi*mix(.052,.053,u_night)*clamp(dot(nl,l)/max(l.z,.08),.4,1.6);',
++     'vec3 low=normalize(vec3(-q,sqrt(h2)));\n'+
++     '    float relief=clamp(dot(mix(n,nl,.26),low)/max(low.z,.08),.37,1.63);\n'+
++     '    direct=on*vis*factor*phi*mix(.052,.053,u_night)*relief;'],
++    ['out[o + 4] = (flat ?', 'out[o + 4] = glazed ? 3.68 * k.M / this.mMed + (hit?.lift ?? Math.max(0,sc-1)*LIVE_LIFT) : (flat ?']
++  ]);
++  assert(!/\/\*@@(?!PAGE_LIGHT_)/.test(folio));
++  fs.writeFileSync(target,folio);
++  // The live field already casts the raised glazed piece. Neither the old
++  // raised shadow nor the screen blend should repaint its opaque surface.
++  fs.writeFileSync(board,replace(read(board),[
++    // The old SVG path is wider at the corners. Use one silhouette in the
++    // projected light, lamp self-occlusion, face and shadow passes.
++    ['float matSD(vec2 q){',previous('edge.glsl')+
++      '\nfloat castEdge(vec2 q,float t,float s,float flag){\n'+
++      '  if(flag<0.)return clayEdge(q/(13.*s),t)*13.*s;\n'+
++      '  return sdShape(q,t,s);\n}\nfloat matSD(vec2 q){'],
++    ['float sd = sdOwn(pu, q, ty, sc);',
++     'float sd = u_T[j].w<0. ? castEdge(q,ty,sc,u_T[j].w) : sdOwn(pu,q,ty,sc);'],
++    ['1000.0 : sdShape(Q - L.xy, ty, sc);','1000.0 : castEdge(Q - L.xy, ty, sc,u_T[j].w);'],
++    ['sdShape(Q - L2.xy, u_T[k].x, u_T[k].y)', 'castEdge(Q - L2.xy, u_T[k].x, u_T[k].y,u_T[k].w)'],
++    ['float sd = sdOwn(pu, q, u_T[j].x, u_T[j].y);',
++     'if(u_T[j].w<0.)continue;\n    float sd = sdOwn(pu, q, u_T[j].x, u_T[j].y);'],
++    ['float isMk = (1.0 - step(2.5, ty))', 'if(u_T[j].w<0.)sss=0.;\n    float isMk = step(0.,u_T[j].w) * (1.0 - step(2.5, ty))'],
++    ['s.tooth * (s.night ? 0.46 : 0.58)', 's.tooth * (s.clay ? (s.night ? .84 : 1.32) : (s.night ? .46 : .58))'],
++    ['float hgt = L.w + TH;', 'if(u_T[j].w<0.) on=0.;\n    float hgt = L.w + TH;'],
++    ['if (u_clay) cap = mix(0.50, 0.086 + 0.082 * rim, m);',
++     'if (u_clay) cap = .50 * (1. - m);']
++  ]));
++  if(family) return family.finish({target,board,root,replace,read});
++  const key='.iv-jam-neck[data-porcelain] .mk-sym';
++  const swatches=Object.entries(material.roles).map(([role,paint])=>{
++    const colour=paint.pigment.map(x=>Math.round(255*Math.pow(x,1/2.2))).join(',');
++    return key+'.is-'+role+' .mk-shape{fill:rgb('+colour+');stroke:none}';
++  });
++  swatches.push('.iv-jam-neck[data-porcelain="mixed"] .mk-sym.is-tone .mk-shape,'+
++    '.iv-jam-neck[data-porcelain="black"] .mk-sym .mk-shape{fill:#1f1916;stroke:#836e5c;stroke-width:1}',
++    '.iv-jam-neck[data-porcelain="ivory"] .mk-sym.is-tone .mk-shape{stroke:#8e7962;stroke-width:1}');
++  fs.appendFileSync(path.join(root,'dev/src/page/blocks/56-iv-marks.css'),
++    '\n@layer overrides {\n'+swatches.join('\n')+'\n}\n');
++};
+diff --git a/before/dev/src/folio/porcelain-v2/face.glsl b/after/dev/src/folio/porcelain-v2/face.glsl
+index e69de29..d98acb4 100644
+--- a/before/dev/src/folio/porcelain-v2/face.glsl
++++ b/after/dev/src/folio/porcelain-v2/face.glsl
+@@ -0,0 +1,104 @@
++// Studio 02. The atlas holds the camera's first look at each blank
++// material. The name, exposure change, reflection of other lamps and
++// amber inlay are evaluated at the current pose. Positive y points up.
++if(matId>5.5){
++  float kind=v_c.z-10.;
++  bool black=matId>6.5, ivory=!black&&kind==1.;
++  float radius=13.*s/u_unit;
++  vec2 pos=q/(13.*s);
++  float inset=-sdp/radius;
++  float lip=1.-smoothstep(.02,.27,inset);
++  float roll=1.-smoothstep(0.,.59,inset);
++  float z=.365+.094*(1.-dot(pos,pos))-.052*roll*roll;
++  float slope=.24*roll+1.85*(1.-smoothstep(.0,.134,inset));
++  vec3 normal=normalize(vec3(.188*pos+g*slope,1.));
++  vec3 rd=normalize(vec3(-.036,.296,-1.));
++  float view=clamp(dot(normal,-rd),0.,1.);
++  vec3 r=reflect(rd,normal);
++  float power=noteGain(v_i.r,noteStops());
++  vec2 xy=pos*vec2(1.,-1.);
++  float pxSize=1./(radius*u_dpr);
++  float fired=mnoise(loc*.89+seed)-.5;
++  float grain=mnoise(loc*3.23+seed)-.5;
++  float col=kind==0.?0.:kind==2.?1.:kind==1.?2.:3.;
++  vec2 tile=vec2(col,2.*u_night+(black?1.:0.));
++  // Keep each foot inside its gutter. A small parallax across the page
++  // breaks up repeats of the window without letting it crawl off the lip.
++  vec2 room=(u_vp.z>.5 ? pg/u_vp.zw : pg/u_size)-.5;
++  vec2 offset=(room*.10+vec2(fired,grain)*.021)*(1.-lip);
++  vec2 atlas=(tile+.5+clamp((xy+offset)*(13./32.),vec2(-.472),vec2(.472)))*.25;
++  vec3 coat=texture2D(u_glaze,atlas).rgb;
++  vec3 base=pow(coat,vec3(2.2));
++  base*=1.+(.16*fired+.10*grain)*(1.-smoothstep(.08,.4,base.r));
++  base*=1.-.57*isWall;
++  vec3 bounce=vec3(0.);
++  for(int j=0;j<6;j++){
++    if(float(j)>=u_nL)break;
++    // One bit for every clear path. Lamp slots can reorder independently
++    // of the face clock and a third, unlit piece can occlude this path.
++    if(mod(floor(v_i.g/exp2(float(j))),2.)<.5)continue;
++    vec2 v=u_L[j].xy-p;
++    float d=max(.1,length(v));
++    float dx=max(.06,d/radius-.92);
++    float dz=(u_L[j].w/u_unit-v_i.b)/radius+.16-max(.13,z-.135*lip);
++    vec3 ray=normalize(vec3(v/d*dx,dz));
++    float gap2=dx*dx+dz*dz;
++    float facing=max(0.,dot(normal,ray));
++    float area=.145*inversesqrt((gap2+.19)*(gap2+1.));
++    float reflected=pow(max(0.,dot(ray,r)),16.);
++    // The strongest return is the narrow line on the rolled shoulder.
++    // The dark room has less ambient fill, so less energy reads clearly.
++    float width=max(.014,.64*pxSize);
++    float streak=1.-smoothstep(.0,width,abs(inset-.037));
++    float exposed=(.27*(1.-smoothstep(.012,.17,inset))+.89*streak)*mix(1.,.43,u_night);
++    vec3 response=.68*base+vec3(.11+.19*facing*facing+.21*reflected);
++    bounce+=u_LC[j]*noteGain(u_L[j].z,noteStops())*response*area*exposed*facing*(1.-smoothstep(3.4,4.8,d/radius));
++  }
++  float top=1.-isWall;
++  float slit=0.;
++  vec3 flux=vec3(0.);
++  float density=clamp(.94+.22*fired+.085*grain,.64,1.16);
++  if(black){
++    // A flush opal channel in black clay. Integrate the slit over one
++    // device pixel and give it a one-pixel floor on a small neck.
++    float halfWidth=max(.0105,.55*pxSize);
++    float mid=max(.101,1.48*pxSize);
++    float d=abs(inset-mid+.0035*fired);
++    slit=clamp((halfWidth-d)/pxSize+.5,0.,1.)*top;
++    // Keep the photographed specular reflection on top of the inlay.
++    base+=slit*vec3(.026,.021,.016)*mix(1.,.48,u_night);
++    flux=slit*vec3(1.,.345,.035)*(.48+.32*view)*density;
++  }else if(power>0.){
++    vec3 through=refract(rd,normal,1./1.51)*vec3(1.,-1.,1.);
++    flux=throughClay(kind,xy,through,max(.03,z),1.+.08*fired,view,lip,grain);
++    flux*=exp(-.31*grain)*(1.+.09*fired)*(ivory?.68:.31)*(1.-.91*labSeam)*top;
++  }
++  // Use the real mask, including accidentals, intervals and double digits.
++  // Apply coverage *after* development to avoid filling the counters of B.
++  vec3 letter=ivory?vec3(.018,.012,.009):black?vec3(.53,.475,.38):vec3(.82,.67,.47);
++  letter*=mix(vec3(.85,.81,.76),vec3(.69,.56,.43),u_night)*(1.+.12*grain);
++  vec3 transmitted=ivory?vec3(0.):inlayLight(xy);
++  if(black) transmitted*=vec3(1.,.689,.336)*density;
++  float cut=lab;
++  float groove=clamp(mDn-mUp,0.,1.)*(1.-lab);
++  float glint=clamp(mUp-mDn,0.,1.)*(1.-lab);
++  float ev=mix(.06,-.09,u_night);
++  vec3 inscription=develop((letter+power*transmitted)*(1.-.18*labInSh),ev);
++  // Preserve the baked film shoulder at rest. Only develop the change
++  // from live incident radiance and a fine return on the engraved edge.
++  vec3 substrate=base*(1.-.61*groove-.22*labSeam)+vec3(.165,.146,.123)*glint;
++  vec3 extra=bounce+power*flux;
++  vec3 rgb=pow(max(substrate,vec3(0.)),vec3(1./2.2));
++  rgb+=develop(substrate+extra,ev)-develop(substrate,ev);
++  rgb=mix(rgb,inscription,cut);
++  if(black){
++    // Small lens return, confined to the neighbouring material. No
++    // illumination of the rest of the body from the underside.
++    float penumbra=labSeam*(1.-cut)+.3*exp(-1250.*(inset-.101)*(inset-.101))*(1.-slit);
++    rgb+=vec3(.041,.025,.012)*power*penumbra*top;
++  }
++  vec3 printInk=r2>r1?inkOf(v_h.w):inkOf(v_g.w);
++  vec3 page=u_vp.z>.5?max(pageLight(pg),vec3(.82,.79,.76)):vec3(1.);
++  gl_FragColor=vec4(mix(rgb,printInk*page,rg/max(max(ac,rg),.001)),a);
++  return;
++}
+diff --git a/before/dev/src/folio/porcelain-v2/finish.js b/after/dev/src/folio/porcelain-v2/finish.js
+index e69de29..8f37327 100644
+--- a/before/dev/src/folio/porcelain-v2/finish.js
++++ b/after/dev/src/folio/porcelain-v2/finish.js
+@@ -0,0 +1,50 @@
++// Runtime paint selection and texture lifetime. Each board can fall back
++// independently while the linked card program owns one shared GPU texture.
++const Finish = (() => {
++  const params = new URLSearchParams(location.search);
++  const requested = params.get('finish');
++  const mode = ['black','ivory'].includes(requested) ? requested : 'mixed';
++  const black = {black:true,lamp:[1,.318,.069]};
++  const waiting = new Set();
++  const image = new Image();
++  let ready=false, failed=false;
++  if(params.get('markers')==='porcelain'){
++    image.onload=()=>{
++      ready=image.naturalWidth===512 && image.naturalHeight===512;
++      failed=!ready;
++      for(const s of waiting)if(s.host.isConnected && s.ready)s.schedule(true);
++      waiting.clear();
++    };
++    image.onerror=()=>{failed=true; waiting.clear(); console.warn('[interval lit] glaze texture unavailable');};
++    image.src='/*@@ATLAS@@*/';
++  }
++  function available(s){
++    if(!ready && !failed)waiting.add(s);
++    return ready;
++  }
++  function paint(role,normal){
++    return mode==='black'||(role==='tone' && mode!=='ivory')?black:normal;
++  }
++  function bind(gl,program){
++    const slot=7;
++    gl.activeTexture(gl.TEXTURE0+slot);
++    try{
++      if(!program.glaze){
++        const tex=gl.createTexture();
++        if(!tex)throw Error('glaze texture allocation failed');
++        gl.bindTexture(gl.TEXTURE_2D,tex);
++        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
++        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
++        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
++        gl.generateMipmap(gl.TEXTURE_2D);
++        gl.uniform1i(gl.getUniformLocation(program.p,'u_glaze'),slot);
++        if(gl.getError()!==gl.NO_ERROR){
++          gl.deleteTexture(tex);
++          throw Error('glaze texture upload failed');
++        }
++        program.glaze=tex;
++      }else gl.bindTexture(gl.TEXTURE_2D,program.glaze);
++    }finally{gl.activeTexture(gl.TEXTURE0)}
++  }
++  return {mode,available,paint,bind};
++})();
+diff --git a/before/dev/src/folio/porcelain-v3/assemble.cjs b/after/dev/src/folio/porcelain-v3/assemble.cjs
+index e69de29..95b88ad 100644
+--- a/before/dev/src/folio/porcelain-v3/assemble.cjs
++++ b/after/dev/src/folio/porcelain-v3/assemble.cjs
+@@ -0,0 +1,99 @@
++// Extend the studio renderer in a disposable source snapshot. Keep the
++// original optics, scene clocks, self-light and fallback on the same path.
++const fs=require('node:fs');
++const path=require('node:path');
++const local=f=>fs.readFileSync(path.join(__dirname,f),'utf8').replaceAll('\r\n','\n');
++function face(source,replace){
++  return replace(source,[
++    ['// Studio 02.', '// Studio 03.'],
++    ['bool black=matId>6.5, ivory=!black&&kind==1.;',
++     'bool black=matId==7., pearl=matId==8., custom=matId>=9., split=matId==10., ivory=matId==6.&&kind==1.;'],
++    ['2.*u_night+(black?1.:0.)','2.*u_night+(custom?5.:pearl?4.:black?1.:0.)'],
++    ['vec2(.472)))*.25;', 'vec2(.472)))*vec2(.25,.125);'],
++    ['room*.10+vec2(fired,grain)*.021','room*.10+vec2(.04,-.055)*v_i.b/radius+vec2(fired,grain)*.021'],
++    ['vec3 bounce=vec3(0.);',local('body.glsl')+'\n  vec3 bounce=vec3(0.);'],
++    ['// One bit for every clear path.', '// Soft visibility for each lamp.'],
++    ['if(mod(floor(v_i.g/exp2(float(j))),2.)<.5)continue;',
++     'float visible=mod(floor((v_i.g+.5)/exp2(3.*float(j))),8.)/7.;\n    if(visible<.01)continue;'],
++    ['bounce+=u_LC[j]', 'bounce+=visible*u_LC[j]'],
++    ['}else if(power>0.){',`}else if((pearl||custom)&&power>0.){
++    float center=exp(-2.54*dot(pos,pos));
++    float seam=exp(-133.*(inset-.145)*(inset-.145));
++    vec3 source=custom?(.075+.83*pigment):vec3(1.,.57,.188);
++    flux=source*(.085+.39*center+.30*seam)*density*top*(1.-.84*labSeam);
++    if(pearl)flux*=mix(1.,.106,u_night);
++  }else if(power>0.){`],
++    ['float cut=lab;',`if(pearl){
++    letter=mix(vec3(.012,.014,.018),vec3(.76,.694,.54),u_night);
++    if(v_k.w>.12)letter=mix(letter,v_k.rgb*mix(.23,1.,u_night),.42);
++    transmitted=u_night*inlayLight(xy);
++  }else if(custom){
++    float white=split?1.-step(.255,dot(pigment,vec3(.213,.715,.072))):step(.42,dot(v_k.rgb,vec3(.213,.715,.072)));
++    letter=mix(vec3(.015,.011,.009),vec3(.84,.74,.59),white);
++    transmitted=white*inlayLight(xy);
++  }
++  float cut=lab;`],
++    ['vec3 extra=bounce+power*flux;',`// A fine bevel cuts through the crown where the actual glyph begins.
++  float tooth=clamp(dot(lg,ld),-1.,1.);
++  substrate+=vec3(.29,.25,.21)*max(tooth,0.)*(1.-lab)*mix(.78,.39,u_night);
++  inscription*=1.-.16*labInSh/(1.+power);
++  inscription+=vec3(.102,.094,.082)*max(-tooth,0.)/(1.+power);
++  vec3 extra=bounce+power*flux;`]
++  ]);
++}
++function finish({target,board,root,replace,read}){
++  fs.writeFileSync(target,replace(read(target),[
++    ["!!s.host.closest('.iv-jam-neck')","Porcelain.neck(s)"],
++    ['if (!k.glass || !k.fill) return;', 'if (!(k.glass || s.clay?.selected.has(k)) || !k.fill) return;'],
++    ['if (k.glass && k.fill && k.el &&','if ((k.glass || s.clayDrawn?.has(k)) && k.fill && k.el &&'],
++    ['const f = lin(fill), kc = lin(st), ic = lin(k.ink || fill);',`const paint=s.clay?.selected.get(k);
++      const f=lin(glazed ? k.fill : fill), ic=lin(k.ink || fill);
++      // CSS can replace the authored stroke with a paper cut on a lit neck.
++      // Resolve outlined comparison roles before applying the same glaze.
++      const edgeInk=k.type===0 ? (s.night?[251,113,72]:[188,51,23]) :
++        k.type===1.25 ? (s.night?[114,171,253]:[30,76,165]) :
++        s.night?[200,188,169]:[58,52,49];
++      const kc=lin(paint?.band ? paint.edge || edgeInk : paint?.id===9 ? k.ink || edgeInk : glazed ? k.splitInk || k.skc || st : st);
++      const band=paint?.band ? Math.min(.24, Math.max(.15,(k.sw||0)/k.M)) : .087;`],
++    ['porcelain.add(k);','Porcelain.neighbours(s,marks,k,x,y,k.M*sc,R2);\n        porcelain.add(k);'],
++    ['k.po ? 1 : 0, ic[0]', 'glazed ? k.splitAxis || band : k.po ? 1 : 0, ic[0]'],
++    ['glazed ? (s.clay.selected.get(k).black ? 7 : 6) : matId','glazed ? paint.id : matId'],
++    ['float r1 = ringAt(v_g, dRing, th), r2 = ringAt(v_h, dRing, th)',
++     'float r1 = v_g.z<0. ? 0. : ringAt(v_g, dRing, th), r2 = v_h.z<0. ? 0. : ringAt(v_h, dRing, th)'],
++    ['if (hit) sc = hit.swell || 1;',`if (hit?.swell) sc=hit.swell;
++        if (glazed) {
++          if (cl.contains('fb-custom-off') || cl.contains('fb-live-twin')) al*=k.a0;
++          out.set(this.clay.selected.get(k).dye,o+6);
++        }`],
++    // The field's red channel remains the exact distance field. Its three
++    // spare channels accumulate local absorption with the same MIN blend.
++    ['gl_FragColor = vec4(vec3(clamp((d + 8.0) / 32.0, 0.0, 1.0)), 1.0);',`float gap=max(0.,d)/max(.1,v_c.w);
++    float lift=max(0.,h-3.68*v_c.w);
++    float nearPaper=exp(-.235*gap-.19*lift)*al;
++    gl_FragColor=vec4(clamp((d+8.)/32.,0.,1.),1.-nearPaper*v_h.yzw);`],
++    ['rad *= mix(u_expo, mix(0.84, 0.76, u_vnight), icov);',`rad *= mix(u_expo, mix(0.84, 0.76, u_vnight), icov);
++  if(u_live>.5) rad*=SDFTEX(uv).gba;`]
++  ]));
++  fs.writeFileSync(board,replace(read(board),[
++    ['glass: solidFill && !split, lab,',`glass: solidFill && !split,
++          splitInk: split && solidFill && FL?.clayEnabled(this) ? parseColor(fade(sp,'fill')) : null,
++          splitAxis: split ? (()=>{ const b=sp.getBBox(); return b.width>b.height ? 2 : b.x<-.01 ? -1 : 1; })() : 0, lab,`],
++    ['a.k.glass && a.k.type < 3 && a.I', '(a.k.glass || a.k.splitInk) && a.k.type < 3 && a.I'],
++    ['const top = super.lights(now);\n      this.dipU',`const top = super.lights(now);
++      this.silentPoses=[];
++      this.dipU`],
++    ['if (top.length < NL) top.push(e);\n        }',`if (FL?.clayEnabled(this)) this.silentPoses.push(e);
++          else if (top.length < NL) top.push(e);
++        }`],
++    ['else { const e = { k, I: 0, lift }; if (top.length < NL)',`else if (FL?.clayEnabled(this)) this.silentPoses.push({ k,I:0,lift });
++        else { const e = { k, I: 0, lift }; if (top.length < NL)`],
++    ['if (!lb || !lb.textContent) continue;', "if (!lb || !lb.textContent || k.el?.classList.contains('is-small')) continue;"]
++  ]));
++  fs.appendFileSync(path.join(root,'dev/src/page/blocks/56-iv-marks.css'),'\n'+local('family.css'));
++  require('../ink-preview/assemble.cjs')(root);
++}
++module.exports=root=>require('../porcelain-v2/assemble.cjs')(root,{
++  directory:__dirname,
++  runtime:material=>local('family.js').replace('/*@@MATERIAL@@*/null',JSON.stringify(material)),
++  optics:local('reflection.glsl'),face,finish
++});
+diff --git a/before/dev/src/folio/porcelain-v3/body.glsl b/after/dev/src/folio/porcelain-v3/body.glsl
+index e69de29..8815481 100644
+--- a/before/dev/src/folio/porcelain-v3/body.glsl
++++ b/after/dev/src/folio/porcelain-v3/body.glsl
+@@ -0,0 +1,42 @@
++  // An outline is a strip of darker clay under the same glaze. Preserve
++  // the measured comparison colour and handedness of a two-dye blank.
++  float lum=dot(base,vec3(.213,.715,.072));
++  vec3 pigment=v_f.rgb;
++  if(split){
++    float axis=v_k.w>1.5?-pos.y:pos.x*v_k.w;
++    pigment=mix(v_f.rgb,v_k.rgb,smoothstep(-.57*pxSize,.57*pxSize,axis));
++  }
++  if(custom){
++    float glare=smoothstep(mix(.52,.34,u_night),mix(.77,.64,u_night),lum);
++    vec3 dye=clamp(pigment*1.25,vec3(.022),vec3(1.2));
++    base=mix(base*dye,base,glare);
++  }else if(pearl){
++    float bw=max(1.14*pxSize,v_k.w);
++    float edge=1.-smoothstep(bw-.54*pxSize,bw+.54*pxSize,inset);
++    // Dark graphite foot in daylight, a pale bead under the night lamp.
++    vec3 band=v_k.w>.12?v_k.rgb:mix(vec3(.031,.032,.034),vec3(.39,.34,.27),u_night);
++    float sky=clamp(.5+.5*dot(g,normalize(vec2(-.74,.83))),0.,1.);
++    float crown=clamp(inset/bw,0.,1.);
++    float bevel=4.*crown*(1.-crown);
++    float grainMetal=1.+.17*fired+.064*grain;
++    float strip=exp(-66.*(crown-.61)*(crown-.61));
++    float softbox=pow(sky,9.)*strip+.11*pow(1.-sky,9.)*bevel;
++    vec3 rim=band*grainMetal*(.097+.44*bevel+.51*sky*sky)*mix(1.,.61,u_night);
++    rim+=mix(vec3(.44,.5,.56),vec3(.46,.32,.18),u_night)*softbox;
++    // Continue the HDR window across the inlaid strip, including the
++    // mullion. Avoid clipping it at the pigment boundary.
++    rim+=max(base-mix(vec3(.61),vec3(.13),u_night),vec3(0.))*1.35;
++    float silver=exp(-pow(abs(crown-.20)/max(.075,.33*pxSize/bw),2.));
++    rim+=vec3(.097,.088,.076)*silver*(.18+.82*sky)*grainMetal;
++    rim*=1.-.80*isWall;
++    float shine=smoothstep(mix(.58,.22,u_night),mix(.85,.57,u_night),lum);
++    base=mix(base,rim,edge*(1.-.29*shine)*.96);
++    base*=1.-.34*exp(-1120.*(inset-bw)*(inset-bw))*(1.-shine);
++    base+=vec3(.083,.086,.089)*exp(-580.*(inset-bw-.052)*(inset-bw-.052))*(1.-shine);
++    // Minute pearly shifts follow the fired grain, including in the shadow.
++    float film=(mnoise(loc*.31+seed)-.5)*.19;
++    base*=1.+vec3(film,.12*film,-film)*(1.-shine);
++  }
++  float altitude=z+v_i.b/radius;
++  neighbour(base,v_g,pos,r,lip,altitude,pxSize);
++  neighbour(base,v_h,pos,r,lip,altitude,pxSize);
+diff --git a/before/dev/src/folio/porcelain-v3/family.css b/after/dev/src/folio/porcelain-v3/family.css
+index e69de29..3644e09 100644
+--- a/before/dev/src/folio/porcelain-v3/family.css
++++ b/after/dev/src/folio/porcelain-v3/family.css
+@@ -0,0 +1,10 @@
++@layer overrides {
++  html[data-folio] .udf-board[data-porcelain] .udf-n.fo-lit[data-glaze] > .udf-n-split,
++  html[data-folio] .udf-board[data-porcelain] .udf-n.fb-recall-peek.fo-lit[data-glaze] > .udf-n-label{filter:opacity(0)}
++  :is(.iv-jam-neck[data-porcelain],.udf-board[data-porcelain] + *) .mk-sym.is-root .mk-shape{fill:#265c37;stroke:none}
++  :is(.iv-jam-neck[data-porcelain],.udf-board[data-porcelain] + *) .mk-sym.is-home .mk-shape{fill:#bf3f29;stroke:none}
++  :is(.iv-jam-neck[data-porcelain],.udf-board[data-porcelain] + *) .mk-sym.is-colour .mk-shape{fill:#244889;stroke:none}
++  :is(.iv-jam-neck[data-porcelain],.udf-board[data-porcelain] + *) .mk-sym.is-tone .mk-shape,
++  :is(.iv-jam-neck[data-porcelain="black"],.udf-board[data-porcelain="black"] + *) .mk-sym:is(.is-root,.is-home,.is-colour) .mk-shape{fill:#1f1916;stroke:#836e5c;stroke-width:1}
++  :is(.iv-jam-neck[data-porcelain="ivory"],.udf-board[data-porcelain="ivory"] + *) .mk-sym.is-tone .mk-shape{fill:#ead7bd;stroke:#8e7962;stroke-width:1}
++}
+diff --git a/before/dev/src/folio/porcelain-v3/family.js b/after/dev/src/folio/porcelain-v3/family.js
+index e69de29..b5644d2 100644
+--- a/before/dev/src/folio/porcelain-v3/family.js
++++ b/after/dev/src/folio/porcelain-v3/family.js
+@@ -0,0 +1,123 @@
++// Measured necks only. Leave empty positions, targets and scale dots as ink.
++const Porcelain = (() => {
++  const material = /*@@MATERIAL@@*/null;
++  const enabled = new URLSearchParams(location.search).get('markers') === 'porcelain';
++  const neck = s => s.host.matches('.udf-board') && s.svg?.matches('svg.udf-neck');
++  const pearl = {id:8,lamp:[1,.68,.34],dye:[.022,.019,.014]};
++  const ruled = {id:8,band:true,lamp:pearl.lamp,dye:[.063,.057,.047]};
++  const black = {id:7,black:true,lamp:[1,.318,.069],dye:[.184,.18,.177]};
++  const paints = {};
++  for (const [role,paint] of Object.entries(material.roles)) {
++    const choice = Finish.paint(role, paint);
++    paints[role] = choice.black ? black : {...paint,id:6,
++      dye:role==='tone'?[.015,.034,.054]:paint.lamp.map(c=>.175-.144*c)};
++  }
++  function glaze(k) {
++    const el=k.el;
++    if (!el || !k.fill || !(k.glass || k.splitInk) || k.type>2 ||
++        el.matches('.is-small,.k-target,.m-was')) return null;
++    if (el.matches('.fw-visit')) return pearl;
++    const role=IntervalMarks.roleOf(el.__n);
++    if (!role || role==='rest') return null;
++    if (!k.splitInk && el.matches('.is-bx:is(.t-pn,.is-dim,.k-ghost):not(.k-tonic)'))
++      return {...ruled,edge:k.skc || k.ink};
++    if (!k.splitInk && (role==='scale'||role==='passing'||role==='other')) {
++      return el.matches('.p-b,.is-mini.s-sq') ? ruled : pearl;
++    }
++    if (k.splitInk || (role!=='home' && el.matches('.is-bx,[class*="t-dg"],[style*="--n1:"],[style*="--n2:"]'))) {
++      const rgb=k.fill.map(v=>Math.pow(v/255,2.2)), peak=Math.max(...rgb,.025);
++      return {id:k.splitInk?10:9,lamp:rgb.map(c=>.14+.86*c/peak),dye:rgb.map(c=>.16-.141*c/peak)};
++    }
++    if (el.matches('.p-b,.t-a,.t-pn,.k-chromatic,.is-mini.s-sq')) return ruled;
++    const paint=paints[role];
++    return paint && (paint.black || paint.type===k.type) ? paint : ruled;
++  }
++  function begin(s) {
++    if (!enabled || s.clayFailed || !neck(s) || !Finish.available(s)) return null;
++    const selected = new Map(), active = new Map();
++    for (const k of s.marks || []) {
++      const paint = glaze(k);
++      if (paint) selected.set(k,paint);
++    }
++    if (!selected.size) return null;
++    for (const a of s.silentPoses || []) if (selected.has(a.k)) active.set(a.k,a);
++    for (const a of s.faces || []) if (selected.has(a.k)) active.set(a.k,a);
++    return {selected,active};
++  }
++  function legend(s, shown) {
++    if (!neck(s)) return;
++    for (const el of [s.host,s.host.closest('.iv-jam-neck')]) {
++      if (!el) continue;
++      if (shown && el.dataset.porcelain!==Finish.mode) el.dataset.porcelain=Finish.mode;
++      if (!shown) el.removeAttribute('data-porcelain');
++    }
++    for (const k of s.marks || []) if (k.el) {
++      const visible = shown && !!s.clayDrawn?.has(k);
++      if (visible !== k.el.hasAttribute('data-glaze')) k.el.toggleAttribute('data-glaze',visible);
++    }
++  }
++  // Two strongest nearby reflectors in receiver radii. Reuse the two
++  // outline attributes when the rings have already been printed on paper.
++  // Negative radius marks a reflector. Never interpret a dashed ring as one.
++  function neighbours(s,marks,k,x,y,r,slots) {
++    const pose=s.livePrev, selected=s.clay.selected;
++    if (!pose || k.rings.length) return;
++    let first=Infinity, second=Infinity;
++    for(let i=0;i<marks.length;i++){
++      const q=marks[i], o=i*10, paint=selected.get(q);
++      if (!paint || q===k || pose[o+5]<.025) continue;
++      const dx=(pose[o]-x)/r,dy=(y-pose[o+1])/r;
++      const size=pose[o+3]*s.mMed/r, d2=dx*dx+dy*dy;
++      if(d2>(3.25+size)**2 || d2<.01) continue;
++      const h=(s.clay.active.get(q)?.lift || 0)/s.unit/r;
++      const weight=pose[o+5];
++      const distance=(Math.sqrt(d2)-size-.34*h)/Math.max(.4,Math.sqrt(size)*weight);
++      if(distance>=second) continue;
++      const tag=paint.id===7?0:paint.id===6?(q.type===0?1:q.type===2?2:q.type===1.25?3:4):4;
++      const shape=q.type===1?0:q.type===2?1:q.type===0?2:3;
++      const obj=[dx,dy,-size,(tag+5*shape)*16+Math.min(15.99,h)];
++      if(distance<first){ second=first; slots[1]=slots[0]; first=distance; slots[0]=obj; }
++      else { second=distance; slots[1]=obj; }
++    }
++  }
++  // Three bits per lamp. Integrate partial clearance of a finite emitter
++  // over the side and crown of an intervening piece as the three poses move.
++  const sat = x=>Math.min(1,Math.max(0,x));
++  function visibility(s,marks,lamps,receiver,x,y,lift) {
++    const {selected,active}=s.clay, pose=s.livePrev;
++    let bits=0;
++    for (let j=0;j<lamps.length;j++) {
++      const src=lamps[j],k=src.k;
++      if(k===receiver || !selected.has(k) || !src.I) continue;
++      const dx=k.x-x,dy=k.y-y,d2=dx*dx+dy*dy;
++      if(d2<.001 || d2>36*Math.max(k.M,receiver.M)**2) continue;
++      const z0=lift+.19*receiver.M,z1=src.lift/s.unit+.16*k.M;
++      let vis=1;
++      for(let i=0;i<marks.length && vis>.03;i++){
++        const q=marks[i],o=i*10;
++        if(q===k || q===receiver || !(q.glass || selected.has(q)) || pose[o+5]<.01) continue;
++        const u=pose[o]-x,v=pose[o+1]-y,t=(u*dx+v*dy)/d2;
++        if(t<=.01 || t>=.99) continue;
++        const R=pose[o+3]*s.mMed;
++        const radial=Math.hypot(u-t*dx,v-t*dy)/R;
++        if(radial>1.28) continue;
++        const h=(z0+t*(z1-z0)-(active.get(q)?.lift || 0)/s.unit)/R;
++        const height=selected.has(q)?.475-.14*radial*radial:.053;
++        vis*=1-pose[o+5]*sat((1.25-radial)/.53)*sat((h+.065)/.12)*sat((height-h+.08)/.16);
++      }
++      bits+=Math.round(vis*7)*8**j;
++    }
++    return bits;
++  }
++  function light(s,a,j,T,C,G) {
++    const paint=s.clay.selected.get(a.k);
++    if(!paint)return;
++    T[j*4+3]=-1;
++    const gain=material.paperGain[+!!s.night];
++    for(let i=0;i<3;i++){
++      C[j*3+i]=paint.lamp[i]*gain;
++      G[j*4+i]=paint.lamp[i];
++    }
++  }
++  return {enabled,neck,begin,legend,light,visibility,neighbours};
++})();
+diff --git a/before/dev/src/folio/porcelain-v3/reflection.glsl b/after/dev/src/folio/porcelain-v3/reflection.glsl
+index e69de29..cdd9d05 100644
+--- a/before/dev/src/folio/porcelain-v3/reflection.glsl
++++ b/after/dev/src/folio/porcelain-v3/reflection.glsl
+@@ -0,0 +1,33 @@
++// Finite neighbours replace part of the room visible in the rolled edge.
++// Project higher crowns towards the receiver along the window direction.
++void neighbour(inout vec3 base, vec4 obj,vec2 pos,vec3 refl,float lip,float z,float pxSize){
++  if(obj.z>=0.)return;
++  float code=floor((obj.w+.001)/16.), h=obj.w-code*16., size=-obj.z;
++  float tag=mod(code,5.),shape=floor(code/5.);
++  vec2 delta=obj.xy-pos;
++  float d=max(.001,length(delta));
++  vec2 dir=delta/d;
++  float above=h+.41*size-z;
++  vec2 panel=mix(vec2(-.74,.83),vec2(-.95,.71),u_night);
++  float elevation=clamp(dot(delta,panel)/dot(panel,panel),0.,max(0.,above));
++  float pen=pxSize+.032+elevation*mix(.39,.28,u_night);
++  float kind=shape==0.?1.:shape==1.?2.:shape==2.?0.:1.25;
++  float gap=clayEdge((delta-panel*elevation)/size,kind)*size;
++  float shadow=(1.-smoothstep(-pen,pen,gap))*smoothstep(.0,.14,above);
++  // The closer the surfaces, the more of the hemisphere is occupied
++  // by the neighbouring foot. Use its actual height above the sheet.
++  float dz=h+.205*size-z;
++  float range=length(vec2(max(.0,d-size),dz));
++  float nearField=(1.-smoothstep(.55,2.95,range/size))/(1.+2.2*range*range/(size*size));
++  float side=max(0.,dot(dir,pos));
++  vec3 pigment=tag==0.?vec3(.013,.010,.009):tag==1.?vec3(.62,.054,.018):
++    tag==2.?vec3(.025,.29,.085):tag==3.?vec3(.035,.103,.49):mix(vec3(.72,.69,.65),vec3(.36,.29,.22),u_night);
++  vec3 beam=normalize(vec3(dir*max(.12,d-.72*size),dz));
++  float spec=pow(max(0.,dot(beam,refl)),11.);
++  // The central crown sees the ceiling. The neighbouring tile only
++  // replaces that environment once the shoulder rolls towards it.
++  float aperture=nearField*side*side*smoothstep(.53,.86,length(pos));
++  base*=1.-.49*shadow;
++  base=mix(base,pigment,aperture*(.12*lip+.39*spec));
++  base+=pigment*aperture*(.011+.064*lip)*(1.-shadow);
++}

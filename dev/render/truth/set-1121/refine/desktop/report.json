@@ -1,0 +1,335 @@
+{
+  "build": {
+    "index.html": "b70ffac33a1390abaee4f49a9617726fe3be4dcad82a3ac0d7b09bfce6dbfde2",
+    "folio-lit.js": "8d2a081d318ea29056040eff440a0fce84fac722a7b8d1959a72c0ad83a8ba26",
+    "folio.css": "357afd26670c7b60b6212062bfebad27c0d42e8829521f2ecd2f8c56f7add782",
+    "dev/src/folio/page-light.json": "8a19807b2bc4399ec43ce6f2dad2c0e42528dfc8759da5efa4ac2bd1241b15b8"
+  },
+  "chrome": "158.0.8127.109",
+  "cases": [
+    {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "logical": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "baseline": {
+        "w": 2334,
+        "h": 654,
+        "totals": {
+          "updates": 2,
+          "prints": 2,
+          "labels": 2,
+          "draws": 37
+        },
+        "stats": {
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "done": true,
+          "spp": 96,
+          "firstMs": 0,
+          "elapsedMs": 680
+        },
+        "count": 84
+      },
+      "live": {
+        "draws": [
+          {
+            "t": 13201.699999999255,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13239.10000000149,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13253.300000000745,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13285.699999999255,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13315.900000002235,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13346.5,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13377.400000002235,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13409.300000000745,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13453.5,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13471.300000000745,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13503.300000000745,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13533.300000000745,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13564.400000002235,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13594.800000000745,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13625.699999999255,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13669.800000000745,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13688.5,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13720.400000002235,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13749.699999999255,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13781,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13811.699999999255,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 13843.10000000149,
+            "spp": 4,
+            "visible": true
+          }
+        ],
+        "strikes": [
+          [
+            {
+              "id": "4:1",
+              "midi": 60,
+              "at": 13162.60000000149,
+              "amp": 1,
+              "tau": 0.9
+            }
+          ]
+        ],
+        "totals": {
+          "updates": 25,
+          "prints": 5,
+          "labels": 2,
+          "draws": 83
+        }
+      },
+      "median": 30.900000002235174,
+      "p95": 44.100000001490116
+    },
+    {
+      "viewport": {
+        "width": 3440,
+        "height": 1440
+      },
+      "logical": {
+        "width": 1720,
+        "height": 720,
+        "dpr": 2
+      },
+      "baseline": {
+        "w": 3501,
+        "h": 981,
+        "totals": {
+          "updates": 4,
+          "prints": 3,
+          "labels": 2,
+          "draws": 39
+        },
+        "stats": {
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "done": true,
+          "spp": 96,
+          "firstMs": 2,
+          "elapsedMs": 757
+        },
+        "count": 84
+      },
+      "live": {
+        "draws": [
+          {
+            "t": 8303.89999999851,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8338.60000000149,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8378.5,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8392.199999999255,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8423.10000000149,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8454.699999999255,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8485.300000000745,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8517.199999999255,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8549.300000000745,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8579.800000000745,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8609.39999999851,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8641.10000000149,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8671.800000000745,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8703,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8735.39999999851,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8766,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8797.89999999851,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8828.39999999851,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8859.199999999255,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8889.800000000745,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8920.39999999851,
+            "spp": 4,
+            "visible": true
+          },
+          {
+            "t": 8960.699999999255,
+            "spp": 4,
+            "visible": true
+          }
+        ],
+        "strikes": [
+          [
+            {
+              "id": "4:1",
+              "midi": 60,
+              "at": 8295.5,
+              "amp": 1,
+              "tau": 0.9
+            }
+          ]
+        ],
+        "totals": {
+          "updates": 27,
+          "prints": 6,
+          "labels": 2,
+          "draws": 84
+        }
+      },
+      "median": 30.900000002235174,
+      "p95": 39.899999998509884
+    }
+  ]
+}

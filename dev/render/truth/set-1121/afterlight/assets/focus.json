@@ -1,0 +1,196 @@
+{
+  "samples": 1048576,
+  "seed": 3317,
+  "diameter": 20,
+  "profile": "cos² disk radiance",
+  "heights": [
+    0,
+    3.5191,
+    7.0382,
+    10.5573,
+    14.0764
+  ],
+  "withheld": [
+    3.5191,
+    10.5573
+  ],
+  "width": 64,
+  "limitInDisplayLevels": 1,
+  "geometry": {
+    "index": 1.51,
+    "radius": 13,
+    "rounding": 0.897,
+    "centerInset": 1.209,
+    "emitterOffset": -0.035
+  },
+  "shader": "021ad3df55f64e5aee239e20c2d19ceeb2fb8298ba0782343f26b2410a0de61d",
+  "observations": [
+    {
+      "current": {
+        "shape": "circle",
+        "offset": -0.035,
+        "aperture": 11.049999999999999,
+        "intercepted": 0,
+        "missedPaper": 0,
+        "samples": [
+          {
+            "height": 0,
+            "incident": 0,
+            "received": 0,
+            "normalization": 1,
+            "maxOutside": 0,
+            "meanOutside": 0,
+            "max": 0
+          },
+          {
+            "height": 3.5191,
+            "incident": 1048536,
+            "received": 1048536,
+            "normalization": 1,
+            "maxOutside": 0,
+            "meanOutside": 0,
+            "max": 0
+          },
+          {
+            "height": 7.0382,
+            "incident": 1047880,
+            "received": 1047880,
+            "normalization": 1,
+            "maxOutside": 0,
+            "meanOutside": 0,
+            "max": 0
+          },
+          {
+            "height": 10.5573,
+            "incident": 1045409,
+            "received": 1045409,
+            "normalization": 1,
+            "maxOutside": 0,
+            "meanOutside": 0,
+            "max": 0
+          },
+          {
+            "height": 14.0764,
+            "incident": 1039466,
+            "received": 1039466,
+            "normalization": 1,
+            "maxOutside": 0,
+            "meanOutside": 0,
+            "max": 0
+          }
+        ],
+        "image": {
+          "file": "focus-circle.png",
+          "sha256": "61bcb017aefe28c9252fc8574080e18d855b01de4a9e3c402624192387d56879"
+        }
+      },
+      "diagnostic": {
+        "shape": "circle",
+        "offset": 0.897,
+        "aperture": 11.049999999999999,
+        "intercepted": 44070,
+        "missedPaper": 37879,
+        "samples": [
+          {
+            "height": 14.0764,
+            "incident": 1037151,
+            "received": 996939,
+            "normalization": 1.040335466864071,
+            "maxOutside": 10,
+            "meanOutside": 1.7582359192348564,
+            "max": 10
+          }
+        ],
+        "image": {
+          "file": "focus-circle-recessed.png",
+          "sha256": "b302d8e00696e7e4c0ebf406f4f2ec02469ab8af9aa345bec5f6111032d0ebcc"
+        }
+      }
+    },
+    {
+      "current": {
+        "shape": "diamond",
+        "offset": -0.035,
+        "aperture": 9.62,
+        "intercepted": 0,
+        "missedPaper": 0,
+        "samples": [
+          {
+            "height": 0,
+            "incident": 0,
+            "received": 0,
+            "normalization": 1,
+            "maxOutside": 0,
+            "meanOutside": 0,
+            "max": 0
+          },
+          {
+            "height": 3.5191,
+            "incident": 1048536,
+            "received": 1048536,
+            "normalization": 1,
+            "maxOutside": 0,
+            "meanOutside": 0,
+            "max": 0
+          },
+          {
+            "height": 7.0382,
+            "incident": 1047906,
+            "received": 1047906,
+            "normalization": 1,
+            "maxOutside": 0,
+            "meanOutside": 0,
+            "max": 0
+          },
+          {
+            "height": 10.5573,
+            "incident": 1045527,
+            "received": 1045527,
+            "normalization": 1,
+            "maxOutside": 0,
+            "meanOutside": 0,
+            "max": 0
+          },
+          {
+            "height": 14.0764,
+            "incident": 1039780,
+            "received": 1039780,
+            "normalization": 1,
+            "maxOutside": 0,
+            "meanOutside": 0,
+            "max": 0
+          }
+        ],
+        "image": {
+          "file": "focus-diamond.png",
+          "sha256": "216f7d463dcc6a73a474056bbfa5c9789a44fed2110e6b97fa5a9bc8c5706022"
+        }
+      },
+      "diagnostic": {
+        "shape": "diamond",
+        "offset": 0.897,
+        "aperture": 9.62,
+        "intercepted": 48026,
+        "missedPaper": 31931,
+        "samples": [
+          {
+            "height": 14.0764,
+            "incident": 1037541,
+            "received": 1003497,
+            "normalization": 1.0339253630055696,
+            "maxOutside": 7,
+            "meanOutside": 1.1115506329113924,
+            "max": 7
+          }
+        ],
+        "image": {
+          "file": "focus-diamond-recessed.png",
+          "sha256": "4b7ad9571cf1787032989ce1e3c31f40b665a1a282d86f0c8d03efc678d3ae58"
+        }
+      }
+    }
+  ],
+  "decision": "drop",
+  "reason": "All rays from the baffled source leave below the rounded foot. A clear toe redirects none. Only the recessed positive control produces a change.",
+  "scope": "Direct underside disk only. Side emission, internal scattering and the passive reflected studio remain independent. No fitted runtime texture."
+}

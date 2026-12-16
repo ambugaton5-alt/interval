@@ -1,0 +1,1380 @@
+{
+  "build": {
+    "index.html": "16a1a62e19f7b8434208c6cd0bdbdfb7d1ca8f0749fa6e6f9e36d34df2196103",
+    "folio-lit.js": "8d2a081d318ea29056040eff440a0fce84fac722a7b8d1959a72c0ad83a8ba26",
+    "folio.css": "357afd26670c7b60b6212062bfebad27c0d42e8829521f2ecd2f8c56f7add782",
+    "dev/src/folio/page-light.json": "8a19807b2bc4399ec43ce6f2dad2c0e42528dfc8759da5efa4ac2bd1241b15b8"
+  },
+  "chrome": "158.0.8127.109",
+  "cases": {
+    "porcelain": [
+      "pillow",
+      "jade"
+    ],
+    "cases": [
+      {
+        "data": {
+          "clip": {
+            "x": 14,
+            "y": 186,
+            "width": 384,
+            "height": 170
+          },
+          "marks": [
+            {
+              "id": "0:3",
+              "label": "G",
+              "x": 211.3000030517578,
+              "y": 130,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "0:5",
+              "label": "A",
+              "x": 332.5,
+              "y": 130,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  5130819
+                ]
+              ],
+              "trial": false
+            },
+            {
+              "id": "1:2",
+              "label": "B",
+              "x": 148.10000610351562,
+              "y": 108,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": false
+            },
+            {
+              "id": "1:3",
+              "label": "C",
+              "x": 211.30000400543213,
+              "y": 108,
+              "width": 20.770154727973985,
+              "type": 2,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  5130819
+                ]
+              ],
+              "trial": true
+            },
+            {
+              "id": "1:5",
+              "label": "D",
+              "x": 332.5,
+              "y": 108,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": false
+            },
+            {
+              "id": "2:2",
+              "label": "E",
+              "x": 148.10000610351562,
+              "y": 86,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "2:3",
+              "label": "F",
+              "x": 211.3000030517578,
+              "y": 86,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  5130819
+                ]
+              ],
+              "trial": false
+            },
+            {
+              "id": "2:5",
+              "label": "G",
+              "x": 332.5,
+              "y": 86,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "3:2",
+              "label": "A",
+              "x": 148.10000610351562,
+              "y": 64,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  5130819
+                ]
+              ],
+              "trial": false
+            },
+            {
+              "id": "3:4",
+              "label": "B",
+              "x": 272.79998779296875,
+              "y": 64,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": false
+            },
+            {
+              "id": "3:5",
+              "label": "C",
+              "x": 332.5000009536743,
+              "y": 64,
+              "width": 20.770154727973985,
+              "type": 2,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  5130819
+                ]
+              ],
+              "trial": true
+            },
+            {
+              "id": "4:3",
+              "label": "D",
+              "x": 211.3000030517578,
+              "y": 42,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": false
+            },
+            {
+              "id": "4:5",
+              "label": "E",
+              "x": 332.5,
+              "y": 42,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "4:6",
+              "label": "F",
+              "x": 390.5,
+              "y": 42,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  5130819
+                ]
+              ],
+              "trial": false
+            },
+            {
+              "id": "5:3",
+              "label": "G",
+              "x": 211.3000030517578,
+              "y": 20,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "5:5",
+              "label": "A",
+              "x": 332.5,
+              "y": 20,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  5130819
+                ]
+              ],
+              "trial": false
+            }
+          ],
+          "ids": [
+            "2:2",
+            "1:3"
+          ],
+          "offset": [
+            -46,
+            186.796875
+          ]
+        },
+        "frames": [
+          {
+            "file": "light-phone--1.png",
+            "hash": "09fb8d997f518f6c76fa3efea092792406f3e5d1456b8f38cd1d8212e5ec9c7d",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 17,
+              "at": 11118.20000000298,
+              "notes": []
+            }
+          },
+          {
+            "file": "light-phone-180.png",
+            "hash": "cdf424a972d74c0bfaf96ebae6c93d71e927bf7c1f40c61929b08ac36edc138e",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 17,
+              "at": 11263.900000002235,
+              "notes": [
+                {
+                  "id": "2:2",
+                  "label": "E",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                },
+                {
+                  "id": "1:3",
+                  "label": "C",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                }
+              ]
+            }
+          },
+          {
+            "file": "light-phone-6500.png",
+            "hash": "09fb8d997f518f6c76fa3efea092792406f3e5d1456b8f38cd1d8212e5ec9c7d",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 17,
+              "at": 11452.20000000298,
+              "notes": []
+            }
+          }
+        ]
+      },
+      {
+        "data": {
+          "clip": {
+            "x": 14,
+            "y": 186,
+            "width": 384,
+            "height": 170
+          },
+          "marks": [
+            {
+              "id": "0:3",
+              "label": "G",
+              "x": 211.3000030517578,
+              "y": 130,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "0:5",
+              "label": "A",
+              "x": 332.5,
+              "y": 130,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  5130819
+                ]
+              ],
+              "trial": false
+            },
+            {
+              "id": "1:2",
+              "label": "B",
+              "x": 148.10000610351562,
+              "y": 108,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": false
+            },
+            {
+              "id": "1:3",
+              "label": "C",
+              "x": 211.30000400543213,
+              "y": 108,
+              "width": 20.770154727973985,
+              "type": 2,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  5130819
+                ]
+              ],
+              "trial": true
+            },
+            {
+              "id": "1:5",
+              "label": "D",
+              "x": 332.5,
+              "y": 108,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": false
+            },
+            {
+              "id": "2:2",
+              "label": "E",
+              "x": 148.10000610351562,
+              "y": 86,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "2:3",
+              "label": "F",
+              "x": 211.3000030517578,
+              "y": 86,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  5130819
+                ]
+              ],
+              "trial": false
+            },
+            {
+              "id": "2:5",
+              "label": "G",
+              "x": 332.5,
+              "y": 86,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "3:2",
+              "label": "A",
+              "x": 148.10000610351562,
+              "y": 64,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  5130819
+                ]
+              ],
+              "trial": false
+            },
+            {
+              "id": "3:4",
+              "label": "B",
+              "x": 272.79998779296875,
+              "y": 64,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": false
+            },
+            {
+              "id": "3:5",
+              "label": "C",
+              "x": 332.5000009536743,
+              "y": 64,
+              "width": 20.770154727973985,
+              "type": 2,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  5130819
+                ]
+              ],
+              "trial": true
+            },
+            {
+              "id": "4:3",
+              "label": "D",
+              "x": 211.3000030517578,
+              "y": 42,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": false
+            },
+            {
+              "id": "4:5",
+              "label": "E",
+              "x": 332.5,
+              "y": 42,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "4:6",
+              "label": "F",
+              "x": 390.5,
+              "y": 42,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  5130819
+                ]
+              ],
+              "trial": false
+            },
+            {
+              "id": "5:3",
+              "label": "G",
+              "x": 211.3000030517578,
+              "y": 20,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "5:5",
+              "label": "A",
+              "x": 332.5,
+              "y": 20,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  5130819
+                ]
+              ],
+              "trial": false
+            }
+          ],
+          "ids": [
+            "2:2",
+            "1:3"
+          ],
+          "offset": [
+            -46,
+            186.796875
+          ]
+        },
+        "frames": [
+          {
+            "file": "light-pc--1.png",
+            "hash": "3915cf49b2b10b388fc59671132582edaa2762fe1442d2634268ee0865526210",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 14,
+              "at": 16466.300000000745,
+              "notes": []
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 397
+            }
+          },
+          {
+            "file": "light-pc-180.png",
+            "hash": "5a5a20818e62ed8051d7d1bccc25c32df3b2506e387f363cc58dfeba74e2b4d8",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 14,
+              "at": 16904,
+              "notes": [
+                {
+                  "id": "2:2",
+                  "label": "E",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                },
+                {
+                  "id": "1:3",
+                  "label": "C",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                }
+              ]
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 422
+            }
+          },
+          {
+            "file": "light-pc-6500.png",
+            "hash": "c01550384b205a4fe5180031588c9b71d3498fe5aab49c1ae16b1a6396588d8a",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 14,
+              "at": 17449,
+              "notes": []
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 404
+            }
+          }
+        ]
+      },
+      {
+        "data": {
+          "clip": {
+            "x": 14,
+            "y": 186,
+            "width": 384,
+            "height": 170
+          },
+          "marks": [
+            {
+              "id": "0:3",
+              "label": "G",
+              "x": 211.3000030517578,
+              "y": 130,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "0:5",
+              "label": "A",
+              "x": 332.5,
+              "y": 130,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  12433582
+                ]
+              ],
+              "trial": false
+            },
+            {
+              "id": "1:2",
+              "label": "B",
+              "x": 148.10000610351562,
+              "y": 108,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": false
+            },
+            {
+              "id": "1:3",
+              "label": "C",
+              "x": 211.30000400543213,
+              "y": 108,
+              "width": 20.770154727973985,
+              "type": 2,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  12433582
+                ]
+              ],
+              "trial": true
+            },
+            {
+              "id": "1:5",
+              "label": "D",
+              "x": 332.5,
+              "y": 108,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": false
+            },
+            {
+              "id": "2:2",
+              "label": "E",
+              "x": 148.10000610351562,
+              "y": 86,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "2:3",
+              "label": "F",
+              "x": 211.3000030517578,
+              "y": 86,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  12433582
+                ]
+              ],
+              "trial": false
+            },
+            {
+              "id": "2:5",
+              "label": "G",
+              "x": 332.5,
+              "y": 86,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "3:2",
+              "label": "A",
+              "x": 148.10000610351562,
+              "y": 64,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  12433582
+                ]
+              ],
+              "trial": false
+            },
+            {
+              "id": "3:4",
+              "label": "B",
+              "x": 272.79998779296875,
+              "y": 64,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": false
+            },
+            {
+              "id": "3:5",
+              "label": "C",
+              "x": 332.5000009536743,
+              "y": 64,
+              "width": 20.770154727973985,
+              "type": 2,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  12433582
+                ]
+              ],
+              "trial": true
+            },
+            {
+              "id": "4:3",
+              "label": "D",
+              "x": 211.3000030517578,
+              "y": 42,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": false
+            },
+            {
+              "id": "4:5",
+              "label": "E",
+              "x": 332.5,
+              "y": 42,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "4:6",
+              "label": "F",
+              "x": 390.5,
+              "y": 42,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  12433582
+                ]
+              ],
+              "trial": false
+            },
+            {
+              "id": "5:3",
+              "label": "G",
+              "x": 211.3000030517578,
+              "y": 20,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "5:5",
+              "label": "A",
+              "x": 332.5,
+              "y": 20,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  12433582
+                ]
+              ],
+              "trial": false
+            }
+          ],
+          "ids": [
+            "2:2",
+            "1:3"
+          ],
+          "offset": [
+            -46,
+            186.796875
+          ]
+        },
+        "frames": [
+          {
+            "file": "dark-phone--1.png",
+            "hash": "cb5c612bbdd8ca16172f40132b9759b6a3818dfd98c38a86e14cd6f7411005c9",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                170.1439971923828,
+                313.50799560546875,
+                195,
+                91
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 22,
+              "at": 7986.800000000745,
+              "notes": []
+            }
+          },
+          {
+            "file": "dark-phone-180.png",
+            "hash": "5459bba6299a7e29ab957e0c722d6dcd1657806be3910f391e6253936732d3e2",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                170.1439971923828,
+                313.50799560546875,
+                195,
+                91
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 22,
+              "at": 8129.39999999851,
+              "notes": [
+                {
+                  "id": "2:2",
+                  "label": "E",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                },
+                {
+                  "id": "1:3",
+                  "label": "C",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                }
+              ]
+            }
+          },
+          {
+            "file": "dark-phone-6500.png",
+            "hash": "cb5c612bbdd8ca16172f40132b9759b6a3818dfd98c38a86e14cd6f7411005c9",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                170.1439971923828,
+                313.50799560546875,
+                195,
+                91
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 22,
+              "at": 8234.300000000745,
+              "notes": []
+            }
+          }
+        ]
+      },
+      {
+        "data": {
+          "clip": {
+            "x": 14,
+            "y": 186,
+            "width": 384,
+            "height": 170
+          },
+          "marks": [
+            {
+              "id": "0:3",
+              "label": "G",
+              "x": 211.3000030517578,
+              "y": 130,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "0:5",
+              "label": "A",
+              "x": 332.5,
+              "y": 130,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  12433582
+                ]
+              ],
+              "trial": false
+            },
+            {
+              "id": "1:2",
+              "label": "B",
+              "x": 148.10000610351562,
+              "y": 108,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": false
+            },
+            {
+              "id": "1:3",
+              "label": "C",
+              "x": 211.30000400543213,
+              "y": 108,
+              "width": 20.770154727973985,
+              "type": 2,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  12433582
+                ]
+              ],
+              "trial": true
+            },
+            {
+              "id": "1:5",
+              "label": "D",
+              "x": 332.5,
+              "y": 108,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": false
+            },
+            {
+              "id": "2:2",
+              "label": "E",
+              "x": 148.10000610351562,
+              "y": 86,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "2:3",
+              "label": "F",
+              "x": 211.3000030517578,
+              "y": 86,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  12433582
+                ]
+              ],
+              "trial": false
+            },
+            {
+              "id": "2:5",
+              "label": "G",
+              "x": 332.5,
+              "y": 86,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "3:2",
+              "label": "A",
+              "x": 148.10000610351562,
+              "y": 64,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  12433582
+                ]
+              ],
+              "trial": false
+            },
+            {
+              "id": "3:4",
+              "label": "B",
+              "x": 272.79998779296875,
+              "y": 64,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": false
+            },
+            {
+              "id": "3:5",
+              "label": "C",
+              "x": 332.5000009536743,
+              "y": 64,
+              "width": 20.770154727973985,
+              "type": 2,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  12433582
+                ]
+              ],
+              "trial": true
+            },
+            {
+              "id": "4:3",
+              "label": "D",
+              "x": 211.3000030517578,
+              "y": 42,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": false
+            },
+            {
+              "id": "4:5",
+              "label": "E",
+              "x": 332.5,
+              "y": 42,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "4:6",
+              "label": "F",
+              "x": 390.5,
+              "y": 42,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  12433582
+                ]
+              ],
+              "trial": false
+            },
+            {
+              "id": "5:3",
+              "label": "G",
+              "x": 211.3000030517578,
+              "y": 20,
+              "width": 20,
+              "type": 1,
+              "rings": [],
+              "trial": true
+            },
+            {
+              "id": "5:5",
+              "label": "A",
+              "x": 332.5,
+              "y": 20,
+              "width": 20,
+              "type": 1,
+              "rings": [
+                [
+                  12.6,
+                  2.2,
+                  0,
+                  12433582
+                ]
+              ],
+              "trial": false
+            }
+          ],
+          "ids": [
+            "2:2",
+            "1:3"
+          ],
+          "offset": [
+            -46,
+            186.796875
+          ]
+        },
+        "frames": [
+          {
+            "file": "dark-pc--1.png",
+            "hash": "46c21df65b6a1bba889d956cdf5bd8321859381837c852514f87cd8e5be0138c",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                170.1439971923828,
+                313.50799560546875,
+                195,
+                91
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 15,
+              "at": 8364.70000000298,
+              "notes": []
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 395
+            }
+          },
+          {
+            "file": "dark-pc-180.png",
+            "hash": "31a1d90c3740cf47f1c36d3c45011ff80a600239e946264437325355b1670280",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                170.1439971923828,
+                313.50799560546875,
+                195,
+                91
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 15,
+              "at": 8787.900000002235,
+              "notes": [
+                {
+                  "id": "2:2",
+                  "label": "E",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                },
+                {
+                  "id": "1:3",
+                  "label": "C",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                }
+              ]
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 418
+            }
+          },
+          {
+            "file": "dark-pc-6500.png",
+            "hash": "46c21df65b6a1bba889d956cdf5bd8321859381837c852514f87cd8e5be0138c",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                170.1439971923828,
+                313.50799560546875,
+                195,
+                91
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 15,
+              "at": 9300.10000000149,
+              "notes": []
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 410
+            }
+          }
+        ]
+      }
+    ],
+    "studio": true
+  }
+}

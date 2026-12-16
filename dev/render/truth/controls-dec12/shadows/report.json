@@ -1,0 +1,1641 @@
+{
+  "build": {
+    "index.html": "9b5b414a6e51a3c9ed68806c9b0868a3ae7a0f55ae0ded335b4730a9842accae",
+    "folio-lit.js": "8d2a081d318ea29056040eff440a0fce84fac722a7b8d1959a72c0ad83a8ba26",
+    "folio.css": "357afd26670c7b60b6212062bfebad27c0d42e8829521f2ecd2f8c56f7add782",
+    "dev/src/folio/page-light.json": "8a19807b2bc4399ec43ce6f2dad2c0e42528dfc8759da5efa4ac2bd1241b15b8"
+  },
+  "chrome": "158.0.8127.109",
+  "cases": [
+    {
+      "mode": "current",
+      "theme": "dark",
+      "stages": {
+        "cold": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 2,
+          "at": 9817,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "ae91e8f5d76853b9418935a0e9048f92699e54e9004ee3526b4a43dc3618dd71",
+            "under": "b7f31f678c3a303fc2231bb0ca1d39858dd9677873b8df313199c0c02ada243e",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "6aebcc1339c5f4e1745f17f71a2b9f9a4cef2553bad4273ad166e7bed6c79e48",
+          "mismatches": 1,
+          "frames": 3,
+          "match": true
+        },
+        "redraw": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 3,
+          "at": 10106.60000000149,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "ae91e8f5d76853b9418935a0e9048f92699e54e9004ee3526b4a43dc3618dd71",
+            "under": "b7f31f678c3a303fc2231bb0ca1d39858dd9677873b8df313199c0c02ada243e",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "6aebcc1339c5f4e1745f17f71a2b9f9a4cef2553bad4273ad166e7bed6c79e48",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "cards": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 3,
+          "at": 10404.69999999553,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "05e4f4852bbfad5c2cac2db39c2f1e964299aad8baaf0d6e58107e986d9fc1d7",
+            "under": "b7f31f678c3a303fc2231bb0ca1d39858dd9677873b8df313199c0c02ada243e",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "102e205f32772c2e6c13227ef6118570abbfcfe035b98efea03cdc2cf95cf1d7",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "ink": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 3,
+          "at": 10691.79999999702,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "05e4f4852bbfad5c2cac2db39c2f1e964299aad8baaf0d6e58107e986d9fc1d7",
+            "under": "9c2914e95ea70bacfb6252215444b95590c01b51b6e70ce6c96abd21af4310c4",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "1f4399d7aa3bc278624eb625129fffc98fef7e70896976af3aa50665a108200c",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "move": {
+          "vp": [
+            160,
+            192,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 3,
+          "at": 11133.69999999553,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 195,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "4b75f94d3da7b05ce9bf4a55de6ebcc0d7e00745ca52dd7503841c42792139e7",
+            "under": "507924ab9b667afb9d5b0fa1dc8853b3502ad599d1bad4dc55c8b03e3b83c0e4",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "bbad9c3ea06734603849f42ef1b9b87c06931495ca036925811865e0755768a5",
+          "mismatches": 1,
+          "frames": 1,
+          "match": false
+        },
+        "back": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 3,
+          "at": 11365.19999999553,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "05e4f4852bbfad5c2cac2db39c2f1e964299aad8baaf0d6e58107e986d9fc1d7",
+            "under": "9c2914e95ea70bacfb6252215444b95590c01b51b6e70ce6c96abd21af4310c4",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "1f4399d7aa3bc278624eb625129fffc98fef7e70896976af3aa50665a108200c",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "standard": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 1,
+          "night": true,
+          "shadows": 3,
+          "at": 11642,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "f27bfc9542e0ba67c6973cfc08ac79f2180dd5c269c8666844742b53ce2551ba",
+            "under": "c13d107667caeae2e6a330b7be49880440e7e5ba108441359f2b0ec921d3b5a2",
+            "over": "edc877e4be3534f4161820f4090d7c96ba34c70497f49c54bf86cf39d41a0b89",
+            "glass": "edc877e4be3534f4161820f4090d7c96ba34c70497f49c54bf86cf39d41a0b89"
+          },
+          "sha256": "a631c7cda78809b821288b0ef7294767d3ef23e8f6ac3ed85d67f6f7b41a012a",
+          "mismatches": 0,
+          "frames": 2,
+          "match": true
+        },
+        "high": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 3,
+          "at": 11833.69999999553,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "05e4f4852bbfad5c2cac2db39c2f1e964299aad8baaf0d6e58107e986d9fc1d7",
+            "under": "88718b81039620cf8e56364b6f087584f048b57fa7b70db03e911ab70ad0e437",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "65b844d4b4dd612d3f84d9736a1c8783b055be1f62beea66448bf9053c457227",
+          "mismatches": 0,
+          "frames": 2,
+          "match": true
+        }
+      }
+    },
+    {
+      "mode": "order",
+      "theme": "dark",
+      "stages": {
+        "cold": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 2,
+          "at": 7066.5,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "ae91e8f5d76853b9418935a0e9048f92699e54e9004ee3526b4a43dc3618dd71",
+            "under": "49dad4709af4b582321c120b9c2018a0dd7957dd64e2a05ff8f2b1f78647a737",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "48432e3c021bb764b269aaa7df665f41d238928134ffa1949f6ee18f51a78b5c",
+          "mismatches": 0,
+          "frames": 3,
+          "match": true
+        },
+        "redraw": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 3,
+          "at": 7324.69999999553,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "ae91e8f5d76853b9418935a0e9048f92699e54e9004ee3526b4a43dc3618dd71",
+            "under": "49dad4709af4b582321c120b9c2018a0dd7957dd64e2a05ff8f2b1f78647a737",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "48432e3c021bb764b269aaa7df665f41d238928134ffa1949f6ee18f51a78b5c",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "cards": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 3,
+          "at": 7634.29999999702,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "05e4f4852bbfad5c2cac2db39c2f1e964299aad8baaf0d6e58107e986d9fc1d7",
+            "under": "49dad4709af4b582321c120b9c2018a0dd7957dd64e2a05ff8f2b1f78647a737",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "26f6016385fd97d0b0d388151e4f9d49fd25fa86ac618fb5b74eb5b403ca529c",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "ink": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 3,
+          "at": 7888.89999999851,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "05e4f4852bbfad5c2cac2db39c2f1e964299aad8baaf0d6e58107e986d9fc1d7",
+            "under": "88718b81039620cf8e56364b6f087584f048b57fa7b70db03e911ab70ad0e437",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "65b844d4b4dd612d3f84d9736a1c8783b055be1f62beea66448bf9053c457227",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "move": {
+          "vp": [
+            160,
+            192,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 3,
+          "at": 8098.5,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 195,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "4b75f94d3da7b05ce9bf4a55de6ebcc0d7e00745ca52dd7503841c42792139e7",
+            "under": "4ddd52d0c3673e97488284bd9cbea6cbe82878fd6bcb3243c1c8ad2bf1c8bdba",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "bbad9c3ea06734603849f42ef1b9b87c06931495ca036925811865e0755768a5",
+          "mismatches": 1,
+          "frames": 1,
+          "match": false
+        },
+        "back": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 3,
+          "at": 8354.19999999553,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "05e4f4852bbfad5c2cac2db39c2f1e964299aad8baaf0d6e58107e986d9fc1d7",
+            "under": "88718b81039620cf8e56364b6f087584f048b57fa7b70db03e911ab70ad0e437",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "65b844d4b4dd612d3f84d9736a1c8783b055be1f62beea66448bf9053c457227",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "standard": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 1,
+          "night": true,
+          "shadows": 3,
+          "at": 8651.59999999404,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "f27bfc9542e0ba67c6973cfc08ac79f2180dd5c269c8666844742b53ce2551ba",
+            "under": "c13d107667caeae2e6a330b7be49880440e7e5ba108441359f2b0ec921d3b5a2",
+            "over": "edc877e4be3534f4161820f4090d7c96ba34c70497f49c54bf86cf39d41a0b89",
+            "glass": "edc877e4be3534f4161820f4090d7c96ba34c70497f49c54bf86cf39d41a0b89"
+          },
+          "sha256": "a631c7cda78809b821288b0ef7294767d3ef23e8f6ac3ed85d67f6f7b41a012a",
+          "mismatches": 0,
+          "frames": 2,
+          "match": true
+        },
+        "high": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 3,
+          "at": 8952.5,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "05e4f4852bbfad5c2cac2db39c2f1e964299aad8baaf0d6e58107e986d9fc1d7",
+            "under": "88718b81039620cf8e56364b6f087584f048b57fa7b70db03e911ab70ad0e437",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "65b844d4b4dd612d3f84d9736a1c8783b055be1f62beea66448bf9053c457227",
+          "mismatches": 0,
+          "frames": 2,
+          "match": true
+        }
+      }
+    },
+    {
+      "mode": "key",
+      "theme": "dark",
+      "stages": {
+        "cold": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 2,
+          "at": 6958.10000000149,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "ae91e8f5d76853b9418935a0e9048f92699e54e9004ee3526b4a43dc3618dd71",
+            "under": "c8fbd255d7c6e967d985feed9e6236a64ed6819de49bf970cd8192ce3b45f731",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "596b8d89ea89a41d9a2c3922039016716aa64903b9f528c2f31f64214c542630",
+          "mismatches": 1,
+          "frames": 3,
+          "match": true
+        },
+        "redraw": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 3,
+          "at": 7237.29999999702,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "ae91e8f5d76853b9418935a0e9048f92699e54e9004ee3526b4a43dc3618dd71",
+            "under": "c8fbd255d7c6e967d985feed9e6236a64ed6819de49bf970cd8192ce3b45f731",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "596b8d89ea89a41d9a2c3922039016716aa64903b9f528c2f31f64214c542630",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "cards": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 3,
+          "at": 7528.10000000149,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "05e4f4852bbfad5c2cac2db39c2f1e964299aad8baaf0d6e58107e986d9fc1d7",
+            "under": "c8fbd255d7c6e967d985feed9e6236a64ed6819de49bf970cd8192ce3b45f731",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "a79423a02d34d0e2ebfd15261793ae40953168412d98fd6303b86f6104375297",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "ink": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 3,
+          "at": 7856.60000000149,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "05e4f4852bbfad5c2cac2db39c2f1e964299aad8baaf0d6e58107e986d9fc1d7",
+            "under": "88718b81039620cf8e56364b6f087584f048b57fa7b70db03e911ab70ad0e437",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "65b844d4b4dd612d3f84d9736a1c8783b055be1f62beea66448bf9053c457227",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "move": {
+          "vp": [
+            160,
+            192,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 3,
+          "at": 8071.70000000298,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 195,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "4b75f94d3da7b05ce9bf4a55de6ebcc0d7e00745ca52dd7503841c42792139e7",
+            "under": "4ddd52d0c3673e97488284bd9cbea6cbe82878fd6bcb3243c1c8ad2bf1c8bdba",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "bbad9c3ea06734603849f42ef1b9b87c06931495ca036925811865e0755768a5",
+          "mismatches": 1,
+          "frames": 1,
+          "match": false
+        },
+        "back": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            343.3039855957031,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 4,
+          "at": 8331.60000000149,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "05e4f4852bbfad5c2cac2db39c2f1e964299aad8baaf0d6e58107e986d9fc1d7",
+            "under": "df93b26af0fda7e6322d02bc4dcdcd18213d77fcb68effc6a669f6962744de99",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "242f3c3ce3f4bababce183a0af34af26cbb13f3d7aeca60101077d44ff3a6642",
+          "mismatches": 1,
+          "frames": 1,
+          "match": false
+        },
+        "standard": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 1,
+          "night": true,
+          "shadows": 5,
+          "at": 8648,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "f27bfc9542e0ba67c6973cfc08ac79f2180dd5c269c8666844742b53ce2551ba",
+            "under": "011c79d1aebaf556c2b7fe353f9fdc12deaf84b294d0295706de983527dcab9e",
+            "over": "edc877e4be3534f4161820f4090d7c96ba34c70497f49c54bf86cf39d41a0b89",
+            "glass": "edc877e4be3534f4161820f4090d7c96ba34c70497f49c54bf86cf39d41a0b89"
+          },
+          "sha256": "210370ab1e9655e2451ad14c5fb4b68c02f7e77d831416e1686c3a18faf7b3f1",
+          "mismatches": 0,
+          "frames": 2,
+          "match": true
+        },
+        "high": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 6,
+          "at": 8941.10000000149,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "05e4f4852bbfad5c2cac2db39c2f1e964299aad8baaf0d6e58107e986d9fc1d7",
+            "under": "88718b81039620cf8e56364b6f087584f048b57fa7b70db03e911ab70ad0e437",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "65b844d4b4dd612d3f84d9736a1c8783b055be1f62beea66448bf9053c457227",
+          "mismatches": 0,
+          "frames": 2,
+          "match": true
+        }
+      }
+    },
+    {
+      "mode": "both",
+      "theme": "dark",
+      "stages": {
+        "cold": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 2,
+          "at": 7028.30000000447,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "ae91e8f5d76853b9418935a0e9048f92699e54e9004ee3526b4a43dc3618dd71",
+            "under": "3bebcc3b578b92f7929597db433bbc973f3cb1157be58381b741ef0846fce3dc",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "cca72afcd197fac55f78f370534af17eeb9cbe9ffa485463bd31604bb00aa879",
+          "mismatches": 0,
+          "frames": 3,
+          "match": true
+        },
+        "redraw": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 3,
+          "at": 7302.5,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "ae91e8f5d76853b9418935a0e9048f92699e54e9004ee3526b4a43dc3618dd71",
+            "under": "3bebcc3b578b92f7929597db433bbc973f3cb1157be58381b741ef0846fce3dc",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "cca72afcd197fac55f78f370534af17eeb9cbe9ffa485463bd31604bb00aa879",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "cards": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 3,
+          "at": 7597.60000000149,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "05e4f4852bbfad5c2cac2db39c2f1e964299aad8baaf0d6e58107e986d9fc1d7",
+            "under": "3bebcc3b578b92f7929597db433bbc973f3cb1157be58381b741ef0846fce3dc",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "7f1a5fbdbb4c08009deddbc083b390bd554648d8ad003ddd0c375dd12aeed662",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "ink": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 3,
+          "at": 7901.89999999851,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "05e4f4852bbfad5c2cac2db39c2f1e964299aad8baaf0d6e58107e986d9fc1d7",
+            "under": "88718b81039620cf8e56364b6f087584f048b57fa7b70db03e911ab70ad0e437",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "65b844d4b4dd612d3f84d9736a1c8783b055be1f62beea66448bf9053c457227",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "move": {
+          "vp": [
+            160,
+            192,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            343.3039855957031,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 4,
+          "at": 8135.20000000298,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 195,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "4b75f94d3da7b05ce9bf4a55de6ebcc0d7e00745ca52dd7503841c42792139e7",
+            "under": "0c33353b58206beaf0f0655abcce83c71f4f706d3cb86f6c5760e741d3d58511",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "597f453eb3ae309ad10b379ccfe3b111f3384def7bc4a3dd41ef0b5433964ba4",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "back": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 5,
+          "at": 8378.70000000298,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "05e4f4852bbfad5c2cac2db39c2f1e964299aad8baaf0d6e58107e986d9fc1d7",
+            "under": "88718b81039620cf8e56364b6f087584f048b57fa7b70db03e911ab70ad0e437",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "65b844d4b4dd612d3f84d9736a1c8783b055be1f62beea66448bf9053c457227",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "standard": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 1,
+          "night": true,
+          "shadows": 6,
+          "at": 8777.60000000149,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "f27bfc9542e0ba67c6973cfc08ac79f2180dd5c269c8666844742b53ce2551ba",
+            "under": "011c79d1aebaf556c2b7fe353f9fdc12deaf84b294d0295706de983527dcab9e",
+            "over": "edc877e4be3534f4161820f4090d7c96ba34c70497f49c54bf86cf39d41a0b89",
+            "glass": "edc877e4be3534f4161820f4090d7c96ba34c70497f49c54bf86cf39d41a0b89"
+          },
+          "sha256": "210370ab1e9655e2451ad14c5fb4b68c02f7e77d831416e1686c3a18faf7b3f1",
+          "mismatches": 0,
+          "frames": 2,
+          "match": true
+        },
+        "high": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 7,
+          "at": 9020.5,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "05e4f4852bbfad5c2cac2db39c2f1e964299aad8baaf0d6e58107e986d9fc1d7",
+            "under": "88718b81039620cf8e56364b6f087584f048b57fa7b70db03e911ab70ad0e437",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "65b844d4b4dd612d3f84d9736a1c8783b055be1f62beea66448bf9053c457227",
+          "mismatches": 0,
+          "frames": 2,
+          "match": true
+        }
+      }
+    },
+    {
+      "mode": "both",
+      "theme": "light",
+      "stages": {
+        "cold": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": false,
+          "shadows": 2,
+          "at": 7045.20000000298,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "91e97f4aa33ff17f35a70f8179685ce7b9d63aea59361e60a089b23309e0533c",
+            "under": "4e0d4ef004e12d4a3577b83e8e15723de20a16a5575c0eb452e2295480a18b8b",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "79c97bd5bddf2600cdf2cc7c24ab22a66b09718832cd2baab35275e32ac1d01c",
+          "mismatches": 0,
+          "frames": 3,
+          "match": true
+        },
+        "redraw": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": false,
+          "shadows": 3,
+          "at": 7363.80000000447,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "91e97f4aa33ff17f35a70f8179685ce7b9d63aea59361e60a089b23309e0533c",
+            "under": "4e0d4ef004e12d4a3577b83e8e15723de20a16a5575c0eb452e2295480a18b8b",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "79c97bd5bddf2600cdf2cc7c24ab22a66b09718832cd2baab35275e32ac1d01c",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "cards": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": false,
+          "shadows": 3,
+          "at": 7708.30000000447,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "ed41d9b671771fea0346ad58093766ac5c70fa6763d909d9ebf2024bd03cee55",
+            "under": "4e0d4ef004e12d4a3577b83e8e15723de20a16a5575c0eb452e2295480a18b8b",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "2fe0c389bfcdbf59a05b05f13596c7661229c8a91adc21b699f170d7ac76590d",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "ink": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": false,
+          "shadows": 3,
+          "at": 7957.10000000149,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "ed41d9b671771fea0346ad58093766ac5c70fa6763d909d9ebf2024bd03cee55",
+            "under": "510adc43d8e994b4ea888c0ba419bc3d543093d1a493b8fd59a157afa7aef561",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "91c93c88eea462985b6f4acfea01297dda5c2a00469f7df1dc6b122e793a2f64",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "move": {
+          "vp": [
+            160,
+            192,
+            1366,
+            768
+          ],
+          "lamp": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": false,
+          "shadows": 3,
+          "at": 8301.89999999851,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 195,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "fcc04b9b0843c214e0b1265bdc1c1bb772b15564c495a5758bf984c29d67fb16",
+            "under": "f4ea4b6fc34477c42b3205e3f70859603ee89dc59d80188ecb632b3ef2cc0220",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "6351d0df3ede051222fc7053e083b1b200c3c25333cd082a7049ff2a35bd424e",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "back": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": false,
+          "shadows": 3,
+          "at": 8608.39999999851,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "ed41d9b671771fea0346ad58093766ac5c70fa6763d909d9ebf2024bd03cee55",
+            "under": "510adc43d8e994b4ea888c0ba419bc3d543093d1a493b8fd59a157afa7aef561",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "91c93c88eea462985b6f4acfea01297dda5c2a00469f7df1dc6b122e793a2f64",
+          "mismatches": 0,
+          "frames": 1,
+          "match": true
+        },
+        "standard": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 1,
+          "night": false,
+          "shadows": 4,
+          "at": 8977.30000000447,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "16e38baadd7a518cfe80cd0664c93fcd8f6af3bbea3887b175b9a6a705322f36",
+            "under": "4307b2099b5205638ff3f1c2f9efb9fa216a677b9bedcc3a1e86106d74a641dc",
+            "over": "edc877e4be3534f4161820f4090d7c96ba34c70497f49c54bf86cf39d41a0b89",
+            "glass": "edc877e4be3534f4161820f4090d7c96ba34c70497f49c54bf86cf39d41a0b89"
+          },
+          "sha256": "b9e445736be0a8219b86cabfecc93a8c985546ad70a2f1407602a95e5e2e1944",
+          "mismatches": 0,
+          "frames": 2,
+          "match": true
+        },
+        "high": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": false,
+          "shadows": 5,
+          "at": 9227.80000000447,
+          "notes": [],
+          "clip": {
+            "x": 113,
+            "y": 131,
+            "width": 1224,
+            "height": 327
+          },
+          "layers": {
+            "cv": "ed41d9b671771fea0346ad58093766ac5c70fa6763d909d9ebf2024bd03cee55",
+            "under": "510adc43d8e994b4ea888c0ba419bc3d543093d1a493b8fd59a157afa7aef561",
+            "over": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d",
+            "glass": "167482b629b6399d0432c41922ae951967ae4dd9c8b6b8e9ce575d168201ab3d"
+          },
+          "sha256": "91c93c88eea462985b6f4acfea01297dda5c2a00469f7df1dc6b122e793a2f64",
+          "mismatches": 0,
+          "frames": 2,
+          "match": true
+        }
+      }
+    }
+  ]
+}
