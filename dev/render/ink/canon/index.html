@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interval · The fretboard in ink</title>
+<style>
+@font-face{font-family:Newsreader;src:url(../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2);font-weight:200 800}
+@font-face{font-family:Instrument;src:url(../../../../fonts/folio-instrument-normal-2ee17598a9.woff2);font-weight:400 700}
+:root{--ink:#1c1a18;--soft:#625d53;--stock:#f7f4ed;--hair:#ccc6b9;--root:#b5341d;--blue:#23509c;--wash:#ebe7dd;--type:Instrument,Arial,sans-serif}
+:root.dark{--ink:#eee8dc;--soft:#bbb3a4;--stock:#1b1917;--hair:#504a43;--root:#ff856a;--blue:#90b3f0;--wash:#292622;color-scheme:dark}
+*{box-sizing:border-box}
+body{max-width:1344px;margin:auto;padding:0 clamp(14px,4vw,60px) 32px;background:var(--stock);color:var(--ink);font:16px/1.45 var(--type)}
+header,footer,.row,.nav,.select,.caption,.tools,.mode,.symbol{display:flex;align-items:center;gap:12px}
+header,footer,.row,.caption{justify-content:space-between}
+header{height:72px;border-bottom:1px solid var(--ink)}
+header strong{font:550 30px/1 Newsreader,Georgia,serif;letter-spacing:-.04em;padding-top:6px}
+header strong::before{content:"";display:inline-block;width:.57em;height:.57em;background:var(--root);border-radius:2px;margin-right:9px}
+a{color:inherit;text-underline-offset:4px}
+header a,footer,.nav,.mode,.caption,button,select{font:600 14px/1.35 var(--type);color:var(--ink)}
+h1,h2{font:450 clamp(35px,4.3vw,64px)/1.03 Newsreader,Georgia,serif;margin:0;letter-spacing:-.04em;text-wrap:balance}
+h2{font-size:31px}
+p{margin:0}
+.kicker{font:700 12px/1.4 var(--type);color:var(--root);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+.row{margin:28px 0 23px;align-items:flex-end}
+.nav{gap:6px;flex-shrink:0;flex-wrap:wrap}
+button,select{border:1px solid var(--hair);border-radius:5px;background:none;cursor:pointer;min-height:42px;padding:0 13px}
+button:hover,select:hover{border-color:var(--soft);background:var(--wash)}
+button[aria-pressed=true]{background:var(--ink);color:var(--stock);border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+select{max-width:280px;background:var(--stock);min-width:0}
+option,optgroup{background:var(--stock);color:var(--ink)}
+.nav button{font-size:21px}
+.tools{justify-content:space-between;margin:12px 0;flex-wrap:wrap}
+.mode{gap:5px}
+.mode button{min-height:36px}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+figure{margin:0}
+.stage{background:var(--wash);padding:clamp(6px,1vw,14px);display:grid;place-items:center;min-height:210px;border:1px solid var(--hair);border-radius:6px}
+.stage a{max-width:100%;min-width:0}
+img{display:block;width:100%;height:auto}
+#sheet.compact{width:auto;max-width:100%}
+.caption{align-items:flex-start;border-bottom:1px solid var(--hair);padding:12px 0 22px;gap:16px}
+#read{font-size:16px;line-height:1.5;font-weight:500;max-width:74ch}
+#folio{color:var(--soft);font-weight:500;flex-shrink:0}
+section{margin-top:26px}
+.key{display:grid;grid-template-columns:repeat(4,1fr);margin:12px 0 28px;gap:18px}
+.symbol{font-size:14px;line-height:1.5;color:var(--soft)}
+.symbol b{display:block;font-size:16px;color:var(--ink)}
+.icon{display:grid;place-items:center;background:var(--ink);width:34px;height:34px;flex-shrink:0;color:var(--stock);font-weight:700;font-size:17px}
+.home{border-radius:3px;background:var(--root);width:31px;height:31px}
+.chord{transform:rotate(45deg);border-radius:2px;background:var(--root);width:29px;height:29px;margin:0 5px}
+.chord i{transform:rotate(-45deg);font-style:normal}
+.note{border-radius:50%}
+.diff{background:var(--blue);clip-path:polygon(0 50%,25% 4%,75% 4%,100% 50%,75% 96%,25% 96%);width:39px}
+footer{color:var(--soft);padding:14px 0;border-top:1px solid var(--hair);font-weight:500;flex-wrap:wrap}
+footer a{color:var(--blue)}
+@media(max-width:960px){.row{flex-direction:column;align-items:flex-start;gap:16px}.nav{width:100%;flex-wrap:nowrap}select{flex:1;max-width:none}.key{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){header{height:58px}.row{margin:19px 0 12px}.tools{gap:9px}.mode{flex-wrap:wrap}.mode button{font-size:13px;min-height:40px;padding:0 10px}.caption{flex-direction:column-reverse;gap:7px}#folio{font-size:13px}.key{grid-template-columns:1fr;gap:16px}.stage{min-height:90px}.symbol{gap:16px}.stage:not(.narrow){display:block;overflow:auto}.stage:not(.narrow) img:not(.compact){width:1000px}.nav button{min-width:42px;padding:0 6px}}
+@media print{header a,.tools,.nav,footer{display:none}.stage{min-height:auto}.key{grid-template-columns:1fr 1fr}*{print-color-adjust:exact}}
+</style>
+<header><strong>Interval</strong><a href="../../../design/INK_CANON.md">Read the ink canon ↗</a></header>
+<main>
+<div class="row">
+ <div aria-live="polite"><div class="kicker" id="kicker"></div><h1 id="title">Triads in the scale</h1></div>
+ <nav class="nav" aria-label="Plates"><button id="prev" aria-label="Previous plate">←</button><select id="choice" aria-label="Choose a plate"></select><button id="next" aria-label="Next plate">→</button></nav>
+</div>
+<div class="tools">
+ <div class="mode" aria-label="Display" role="group"><button id="current">New print</button><button id="before">Before</button><button id="phone">Phone</button></div>
+ <div class="mode" aria-label="Light" role="group"><button id="day">Day</button><button id="night">Night</button></div>
+</div>
+<figure>
+ <div class="stage" id="stage"><a id="full" target="_blank" rel="noopener"><img id="sheet" alt=""></a></div>
+ <figcaption class="caption"><p id="read"></p><span id="folio"></span></figcaption>
+</figure>
+<section aria-labelledby="legend">
+<h2 id="legend">Reading the shapes</h2>
+<div class="key">
+ <div class="symbol"><span class="icon home">G</span><div><b>Home</b>Square · key centre</div></div>
+ <div class="symbol"><span class="icon chord"><i>C</i></span><div><b>Chord root</b>Diamond · names the chord</div></div>
+ <div class="symbol"><span class="icon note">E</span><div><b>Note</b>Circle · part of the set</div></div>
+ <div class="symbol"><span class="icon diff">A</span><div><b>Difference</b>Hexagon · added or unique</div></div>
+</div>
+</section>
+</main>
+<footer><span>Interval &nbsp; / &nbsp; Fretboard studies &nbsp; · &nbsp; 13 December 2026</span><a id="open" target="_blank" rel="noopener">Open full-size image ↗</a></footer>
+<script>
+const plates=[
+ ['triads','Triads in the scale','Follow the C, E and G notes. The surrounding scale falls back. Solid, long-dashed and dash-dot ties show root position, first inversion and second inversion.'],
+ ['neck','The whole neck','Trace a string from the nut. Its weight follows the gauge. The small dots sit between strings and the fine dotted seam marks a change in tuning interval.'],
+ ['measure','Measuring a fifth','The P5 sits between the rules. A single end stroke starts the measurement and a pair finishes it. The broken paths behind it connect octaves.'],
+ ['demo1','The same sound moves','Find E on three strings. The double rings identify the same sounding pitch, E3. The G squares still locate home.'],
+ ['demo2','Why the shape bends','Read down the string names. The major third between G and B breaks the run of fourths. The M3 label sits beside the seam, clear of the open G.'],
+ ['demo3','Build it before boxing it','Read W and H from the open G. Each letter belongs to the space between two scale notes. The heavier H calls out the smaller step.'],
+ ['demo4','One fingering opens into another','The solid and dashed windows share fret 5. Look just beneath the number for the two position rules. The route crosses the common notes once.'],
+ ['demo5','A chord grows into a scale','Start with the outlined C grip. Diamonds identify C as the chord root. The blue hexagons complete the scale around the chord.'],
+ ['demo6','Two stay and one moves','C and E hold their places. Follow the arrow from G to A to hear the change from C major to A minor in your head.'],
+ ['demo7','Same collection, different home','The square now marks E, the first degree of E minor. The relative major shares these pitches. The degree numbers describe their new roles.'],
+ ['demo8','A line follows the chords','Here the G chord is in focus. G takes a diamond. B and D stay prominent against the quieter scale as you choose a landing note.'],
+ ['jam','Writing a chord','Changing F to F minor in Jam moves the third down a fret to A♭. The note faces and surrounding grid share the same light.'],
+ ['chords','Three little charts','Read C, F and G7 from left to right. The top row distinguishes muted strings from open ones. The bottom row names tones. Finger numbers live inside the marks.'],
+ ['bend','A half-step bend','The string itself follows the displaced B. The fraction and arrow give the bend amount and direction. There is one sounding position.']
+];
+const el=id=>document.getElementById(id);
+const groups=['Neck and tools','Demonstrations','Playing'];
+const group=i=>i<3?0:i<11?1:2;
+groups.forEach((name,n)=>{
+  const g=document.createElement('optgroup');g.label=name;
+  plates.forEach((p,i)=>{if(group(i)===n)g.append(new Option((i+1).toString().padStart(2,'0')+'   '+p[1],i))});
+  el('choice').append(g);
+});
+let i=Math.max(0,plates.findIndex(p=>p[0]===location.hash.slice(1)));
+let dark=false,mode=matchMedia('(max-width:680px)').matches?'phone':'current';
+function show(){
+ const [id,title,words]=plates[i],compare=i<11,mobile=i<=11,bend=id==='bend';
+ if(mode==='before'&&!compare||mode==='phone'&&!mobile)mode='current';
+ if(bend)dark=false;
+ el('night').disabled=bend;el('before').disabled=!compare;el('phone').disabled=!mobile;
+ for(const m of ['current','before','phone','day','night'])el(m).setAttribute('aria-pressed',String(m===mode||m===(dark?'night':'day')));
+ document.documentElement.classList.toggle('dark',dark);
+ el('choice').value=i;
+ el('title').textContent=title;el('kicker').textContent=group(i)===1?'Demonstration 0'+(i-2):groups[group(i)];
+ el('read').textContent=mode==='before'?'Earlier print. Switch to New print to compare the same view.':words;
+ el('folio').textContent='Plate '+String(i+1).padStart(2,'0')+' / '+plates.length+'  ·  '+(mode==='phone'?'Phone':'Desktop');
+ const src='plates/'+(mode==='before'?'before-':'')+id+(dark?'-dark':'-light')+(mode==='phone'?'-phone':'')+'.png';
+ el('stage').classList.toggle('narrow',mode==='phone'||id==='chords');
+ el('sheet').classList.toggle('compact',mode==='phone'||id==='chords');
+ el('sheet').alt=title+' · '+el('read').textContent;el('sheet').src=el('full').href=el('open').href=src;
+ el('stage').scrollLeft=0;
+}
+function pick(index){i=(index+plates.length)%plates.length;history.replaceState(null,'','#'+plates[i][0]);show()}
+el('choice').onchange=e=>pick(+e.target.value);
+el('prev').onclick=()=>pick(i-1);el('next').onclick=()=>pick(i+1);
+for(const m of ['current','before','phone'])el(m).onclick=()=>{mode=m;show()};
+for(const m of ['day','night'])el(m).onclick=()=>{dark=m==='night';show()};
+show();
+</script>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Fretboard studies</title>
+<style>
+@font-face{font-family:News;src:url(../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+@font-face{font-family:News;src:url(../../../../fonts/folio-newsreader-italic-5dfcd10d24.woff2);font-style:italic}
+@font-face{font-family:Sans;src:url(../../../../fonts/interval-sans-normal-4d357f0851.woff)}
+*{box-sizing:border-box}
+body{--paper:#f7f4ed;--ink:#24201c;--quiet:#6e6559;--line:#c7bfb0;--spot:#ad361e;background:var(--paper);color:var(--ink);margin:0 auto;max-width:1328px;padding:20px clamp(16px,4vw,52px);font:16px/1.45 Sans,system-ui,sans-serif}
+body.night{--paper:#1c1a18;--ink:#f1ebdf;--quiet:#bcb2a4;--line:#504940;--spot:#f08763;color-scheme:dark}
+header,footer,.controls,nav,section{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{border-top:2px solid;padding:14px 0}
+b{font:600 29px/1 News,serif;letter-spacing:-.04em}
+small,.route,footer{color:var(--quiet);font-size:12px;letter-spacing:.045em}
+small,.number{text-transform:uppercase;letter-spacing:.15em;font-size:11px;font-weight:700}
+.controls{border-block:1px solid var(--line);padding:9px 0;gap:8px 16px}
+nav{gap:4px}button,select{background:transparent;border:none;color:inherit;font:600 14px/1.25 Sans,sans-serif;padding:10px 12px;cursor:pointer}
+select{max-width:100%;color:var(--ink);background:var(--paper);padding-left:0}
+button[aria-pressed=true]{color:var(--paper);background:var(--ink);border-radius:2px}
+button:hover,select:hover{box-shadow:inset 0 -2px var(--spot)}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--spot);outline-offset:2px}
+[hidden]{display:none!important}
+h1{font:400 clamp(34px,4.3vw,66px)/1.02 News,serif;letter-spacing:-.04em;margin:12px 0 0}
+.number{color:var(--spot)}
+section{margin:28px 0 16px;align-items:flex-end}
+#pager{flex-wrap:nowrap;margin-bottom:6px}
+#pager button{font-size:22px;padding:4px 12px}
+#pager span{min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+figure{margin:0}
+#plate{display:block;width:100%;margin:auto}
+figure.close #plate{max-width:clamp(340px,55vh,560px)}
+img{display:block;width:100%}
+figcaption{margin:22px 0 24px;display:flex;justify-content:space-between;gap:10px 38px;align-items:baseline;flex-wrap:wrap}
+p{font:400 clamp(19px,1.7vw,24px)/1.3 News,serif;margin:0;max-width:56ch}
+footer{border-top:1px solid var(--line);padding:14px 0;gap:6px}
+a{color:inherit;text-underline-offset:3px}
+@media(max-width:670px){
+body{padding-top:14px}header{padding:10px 0}header small{font-size:10px}
+.controls{gap:4px}.controls nav{gap:0}button,select{padding:11px 8px;font-size:13px}
+section{margin:14px 0;gap:4px}section div{flex:1 0 100%}#pager{margin:0 0 0 auto}h1{margin:5px 0 0}
+figcaption{margin:16px 0}figure.close #plate{max-width:100%}}
+</style>
+<header><b>Interval</b><small>Fretboard studies</small></header>
+<div class="controls">
+<select id="subject" aria-label="Choose a study"></select>
+<nav id="paper" aria-label="Paper"><button data-value="light">Day</button><button data-value="dark">Night</button></nav>
+<nav id="scale" aria-label="Layout"><button data-value="desk">Desktop</button><button data-value="phone">Phone</button></nav>
+<nav id="version" aria-label="Comparison"><button data-value="now">Current</button><button data-value="off">Even light</button><button data-value="old">Earlier</button><button data-value="flat">Flat</button></nav>
+</div>
+<main>
+<section>
+<div aria-live="polite"><span class="number" id="series"></span><h1 id="title"></h1></div>
+<nav id="pager" aria-label="Browse studies"><button id="back" aria-label="Previous study">←</button><span id="count"></span><button id="next" aria-label="Next study">→</button></nav>
+</section>
+<figure>
+<a id="plate" title="Open the full-size image"><img id="proof" alt=""></a>
+<figcaption><p id="caption"></p><span class="route" id="route"></span></figcaption>
+</figure>
+</main>
+<footer><span>Captured in Interval · Select the plate to see it at full size.</span><a id="focus" href="#grip">Compare the study light</a></footer>
+<script>
+const studies=[
+ ['map','Map','Where the boxes meet','Follow the violet C shape into the teal A shape. A note on their boundary carries both colours. The red square still marks the tonic.','Shapes › Boxes › Map'],
+ ['grip','Study light','One grip in a wider scale','Look for C, G and E inside the fine contour. Switch to Even light to see how the shadow draws your eye back to those three notes.','Demonstrations › D05 · Step 2'],
+ ['positions','Positions','Crossing into the next position','Trace the line from the warm wash into the blue. A solid border marks the starting position and dashes mark its neighbour.','Demonstrations › D04 · Step 3'],
+ ['doors','Links','A way out of the C shape','The outline holds the C shape. Teal patches mark notes you can keep under your fingers as you move into the A shape.','Shapes › Boxes › Links'],
+ ['zones','Zones','A place for every note','The washes divide the scale between neighbouring shapes. Follow the boundary across the strings to see where the fingering changes.','Shapes › Boxes › Zones'],
+ ['bands','Bands','Sharing a string','Read the coloured lines along one string. Where two lines run together, either fingering can take you through.','Shapes › Boxes › Bands'],
+ ['colour','Colour notes','Two notes change the pattern','The blue brackets pick out F and B, the two notes that turn C major pentatonic into C major. Arrows show the adjustment for the B string.','Shapes › Rectangle & Stack'],
+ ['chord','Listening','Hearing a chord in the map','The outlines pick out C, E and G across the neck. The red rule follows the root. Both halves of a shared note remain visible.','Shapes › Map · Simulated C major input'],
+ ['string','Study light','Along one string','The same light can follow a single string. The printed band stays in place even when the light is switched off.','Active A string · Study example'],
+ ['portrait','Portrait','The neck, upright','Read from the nut down. The box labels move into the margin and shared notes divide across the direction of travel.','Shapes › Portrait vertical neck']
+];
+const el=id=>document.getElementById(id);
+let i=Math.max(0,studies.findIndex(s=>s[0]===location.hash.slice(1)));
+const state={paper:'light',scale:matchMedia('(max-width:670px)').matches?'phone':'desk',version:'now'};
+const num=n=>String(n).padStart(2,'0');
+studies.forEach(([key,name],j)=>el('subject').add(new Option(num(j+1)+'   '+name,key)));
+function render(){
+ const [key,name,title,text,route]=studies[i],portrait=key==='portrait',phone=portrait||state.scale==='phone';
+ const available={now:true,old:!phone&&i<6,flat:!phone&&i<8,off:key==='grip'};
+ if(!available[state.version])state.version='now';
+ for(const id of Object.keys(state)){
+   el(id).hidden=id==='scale'?portrait:id==='version'&&!Object.entries(available).some(([k,v])=>v&&k!=='now');
+   for(const b of el(id).children){
+     b.hidden=id==='version'&&!available[b.dataset.value];
+     b.setAttribute('aria-pressed',b.dataset.value===state[id]);
+   }
+ }
+ document.body.classList.toggle('night',state.paper==='dark');
+ document.querySelector('figure').classList.toggle('close',phone);
+ el('subject').value=key;
+ el('count').textContent=num(i+1)+' / '+num(studies.length);
+ el('series').textContent='Plate '+num(i+1)+' · '+name;
+ el('title').textContent=title;
+ el('caption').textContent=text;
+ el('route').textContent=route;
+ const v=state.version;
+ const file='plates/'+(v==='old'?'before-':'')+key+(v==='off'?'-off':'')+'-'+state.paper+(phone?'-phone':v==='flat'?'-flat':'')+'.png';
+ el('proof').alt=title+' · '+(phone?'Phone':'Desktop')+' · '+state.paper+' · '+el('version').querySelector('[aria-pressed=true]').textContent;
+ el('plate').href=el('proof').src=file;
+ el('focus').textContent=key==='grip'?'See the box colours':'Compare the study light';
+ el('focus').hash=key==='grip'?'map':'grip';
+}
+for(const k of Object.keys(state))el(k).onclick=e=>{
+ if(e.target.tagName!=='BUTTON')return;
+ state[k]=e.target.dataset.value;
+ render();
+};
+el('subject').onchange=e=>location.hash=e.target.value;
+function step(d){location.hash=studies[(i+d+studies.length)%studies.length][0]}
+el('back').onclick=()=>step(-1);
+el('next').onclick=()=>step(1);
+addEventListener('hashchange',()=>{i=Math.max(0,studies.findIndex(s=>s[0]===location.hash.slice(1)));state.version='now';render()});
+addEventListener('keydown',e=>{
+ if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')step(e.key==='ArrowLeft'?-1:1);
+});
+render();
+</script>
+</html>

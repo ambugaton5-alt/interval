@@ -1,0 +1,360 @@
+{
+  "viewport": {
+    "width": 1366,
+    "height": 768
+  },
+  "scaled": false,
+  "rooms": {
+    "light": {
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "canvas": [
+        2350,
+        684
+      ],
+      "trace": [
+        2350,
+        684
+      ],
+      "spp": 256,
+      "scale": 1.25,
+      "stops": [
+        "3:9",
+        "3:10"
+      ],
+      "observations": [
+        {
+          "offset": null,
+          "mixed": 175,
+          "body": 2661,
+          "paper": 6331,
+          "leak": 0,
+          "residue": 0.058335389930898325,
+          "blueError": 0.007106900215148926,
+          "drift": 0,
+          "crossings": 9,
+          "curveLeak": 0,
+          "motion": 0
+        },
+        {
+          "offset": -0.375,
+          "mixed": 161,
+          "body": 2684,
+          "paper": 6349,
+          "leak": 0,
+          "residue": 0.04935897435897436,
+          "blueError": 0.0007276535034179688,
+          "drift": 0,
+          "crossings": 12,
+          "curveLeak": 0,
+          "motion": 24
+        },
+        {
+          "offset": 0.125,
+          "mixed": 166,
+          "body": 2673,
+          "paper": 6353,
+          "leak": 0,
+          "residue": 0.05721314907872697,
+          "blueError": 0.00069427490234375,
+          "drift": 0,
+          "crossings": 9,
+          "curveLeak": 0,
+          "motion": 24
+        },
+        {
+          "offset": 0.625,
+          "mixed": 161,
+          "body": 2678,
+          "paper": 6344,
+          "leak": 0,
+          "residue": 0.058349609375,
+          "blueError": 0.0006155967712402344,
+          "drift": 0,
+          "crossings": 11,
+          "curveLeak": 0,
+          "motion": 24
+        },
+        {
+          "offset": null,
+          "mixed": 175,
+          "body": 2661,
+          "paper": 6331,
+          "leak": 0,
+          "residue": 0.058335389930898325,
+          "blueError": 0.007106900215148926,
+          "drift": 0,
+          "crossings": 9,
+          "curveLeak": 0,
+          "motion": 0
+        }
+      ]
+    },
+    "lightSix": {
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "canvas": [
+        2350,
+        684
+      ],
+      "trace": [
+        2350,
+        684
+      ],
+      "spp": 256,
+      "scale": 1.25,
+      "stops": [
+        "3:9",
+        "3:10",
+        "0:0",
+        "0:1",
+        "0:3",
+        "0:5"
+      ],
+      "observations": [
+        {
+          "offset": null,
+          "mixed": 175,
+          "body": 2661,
+          "paper": 6331,
+          "leak": 0,
+          "residue": 0.058335389930898325,
+          "blueError": 0.007106900215148926,
+          "drift": 0,
+          "crossings": 9,
+          "curveLeak": 0,
+          "motion": 0
+        },
+        {
+          "offset": -0.375,
+          "mixed": 164,
+          "body": 2679,
+          "paper": 6343,
+          "leak": 0,
+          "residue": 0.058335389930898325,
+          "blueError": 0.006867170333862305,
+          "drift": 0,
+          "crossings": 11,
+          "curveLeak": 0,
+          "motion": 8
+        },
+        {
+          "offset": 0.125,
+          "mixed": 167,
+          "body": 2674,
+          "paper": 6346,
+          "leak": 0,
+          "residue": 0.058335389930898325,
+          "blueError": 0.0047168731689453125,
+          "drift": 0,
+          "crossings": 10,
+          "curveLeak": 0,
+          "motion": 8
+        },
+        {
+          "offset": 0.625,
+          "mixed": 178,
+          "body": 2675,
+          "paper": 6333,
+          "leak": 0,
+          "residue": 0.058349609375,
+          "blueError": 0.006960391998291016,
+          "drift": 0,
+          "crossings": 13,
+          "curveLeak": 0,
+          "motion": 8
+        },
+        {
+          "offset": null,
+          "mixed": 175,
+          "body": 2661,
+          "paper": 6331,
+          "leak": 0,
+          "residue": 0.058335389930898325,
+          "blueError": 0.007106900215148926,
+          "drift": 0,
+          "crossings": 9,
+          "curveLeak": 0,
+          "motion": 0
+        }
+      ]
+    },
+    "dark": {
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "canvas": [
+        2350,
+        684
+      ],
+      "trace": [
+        2350,
+        684
+      ],
+      "spp": 256,
+      "scale": 1.25,
+      "stops": [
+        "3:9",
+        "3:10"
+      ],
+      "observations": [
+        {
+          "offset": null,
+          "mixed": 175,
+          "body": 2661,
+          "paper": 6331,
+          "leak": 0,
+          "residue": 0.07884995064165844,
+          "blueError": 0.007106900215148926,
+          "drift": 0,
+          "crossings": 9,
+          "curveLeak": 0,
+          "motion": 0
+        },
+        {
+          "offset": -0.375,
+          "mixed": 161,
+          "body": 2684,
+          "paper": 6349,
+          "leak": 0,
+          "residue": 0.06675824175824176,
+          "blueError": 0.0006890296936035156,
+          "drift": 0,
+          "crossings": 12,
+          "curveLeak": 0,
+          "motion": 24
+        },
+        {
+          "offset": 0.125,
+          "mixed": 166,
+          "body": 2673,
+          "paper": 6353,
+          "leak": 0,
+          "residue": 0.07741834170854271,
+          "blueError": 0.00070953369140625,
+          "drift": 0,
+          "crossings": 9,
+          "curveLeak": 0,
+          "motion": 24
+        },
+        {
+          "offset": 0.625,
+          "mixed": 161,
+          "body": 2678,
+          "paper": 6344,
+          "leak": 0,
+          "residue": 0.078857421875,
+          "blueError": 0.0006561279296875,
+          "drift": 0,
+          "crossings": 10,
+          "curveLeak": 0,
+          "motion": 24
+        },
+        {
+          "offset": null,
+          "mixed": 175,
+          "body": 2661,
+          "paper": 6331,
+          "leak": 0,
+          "residue": 0.07884995064165844,
+          "blueError": 0.007106900215148926,
+          "drift": 0,
+          "crossings": 9,
+          "curveLeak": 0,
+          "motion": 0
+        }
+      ]
+    },
+    "darkSix": {
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "canvas": [
+        2350,
+        684
+      ],
+      "trace": [
+        2350,
+        684
+      ],
+      "spp": 256,
+      "scale": 1.25,
+      "stops": [
+        "3:9",
+        "3:10",
+        "0:0",
+        "0:1",
+        "0:3",
+        "0:5"
+      ],
+      "observations": [
+        {
+          "offset": null,
+          "mixed": 175,
+          "body": 2661,
+          "paper": 6331,
+          "leak": 0,
+          "residue": 0.07884995064165844,
+          "blueError": 0.007106900215148926,
+          "drift": 0,
+          "crossings": 9,
+          "curveLeak": 0,
+          "motion": 0
+        },
+        {
+          "offset": -0.375,
+          "mixed": 164,
+          "body": 2679,
+          "paper": 6343,
+          "leak": 0,
+          "residue": 0.07884995064165844,
+          "blueError": 0.006867170333862305,
+          "drift": 0,
+          "crossings": 11,
+          "curveLeak": 0,
+          "motion": 8
+        },
+        {
+          "offset": 0.125,
+          "mixed": 167,
+          "body": 2674,
+          "paper": 6346,
+          "leak": 0,
+          "residue": 0.07884995064165844,
+          "blueError": 0.004691004753112793,
+          "drift": 0,
+          "crossings": 10,
+          "curveLeak": 0,
+          "motion": 8
+        },
+        {
+          "offset": 0.625,
+          "mixed": 178,
+          "body": 2675,
+          "paper": 6333,
+          "leak": 0,
+          "residue": 0.078857421875,
+          "blueError": 0.006960391998291016,
+          "drift": 0,
+          "crossings": 12,
+          "curveLeak": 0,
+          "motion": 8
+        },
+        {
+          "offset": null,
+          "mixed": 175,
+          "body": 2661,
+          "paper": 6331,
+          "leak": 0,
+          "residue": 0.07884995064165844,
+          "blueError": 0.007106900215148926,
+          "drift": 0,
+          "crossings": 9,
+          "curveLeak": 0,
+          "motion": 0
+        }
+      ]
+    }
+  },
+  "errors": [],
+  "build": {
+    "index.html": "81c0573a4dda19fec0380b9ea9191af6228ba8da90ceb966cb4423cc106c551b",
+    "optics/folio.js": "f21431885a4abfb78e8cb23018358e730a23a6a00a09b3b45c4ec71d1cc7c853",
+    "optics/crown.bin": "79df10b0321ffbd57320385d51afe2a86e3cc3261727aeeb5724c76bcb13e20f"
+  },
+  "chrome": "158.0.8127.109"
+}

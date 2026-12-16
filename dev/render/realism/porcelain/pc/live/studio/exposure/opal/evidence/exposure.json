@@ -1,0 +1,167 @@
+{
+  "baseline": true,
+  "viewport": {
+    "width": 3440,
+    "height": 1440
+  },
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "results": [
+    {
+      "mode": "notes",
+      "note": {
+        "id": "3:9",
+        "x": 1794,
+        "y": 552,
+        "r": 30,
+        "zoom": 2,
+        "label": "E",
+        "sub": "",
+        "type": 0
+      },
+      "voice": {
+        "lamps": [
+          "3:9"
+        ],
+        "pose": {
+          "id": "3:9",
+          "z": -0.6,
+          "gain": 1.1662439352379514,
+          "dx": 0,
+          "dy": 0,
+          "height": 0.72
+        }
+      },
+      "substrate": {
+        "pixels": 542,
+        "rest": 39.706,
+        "held": 98.281,
+        "gain": 58.503,
+        "p90Gain": 89.503,
+        "over20": 1
+      },
+      "inlay": {
+        "pixels": 218,
+        "held": 254.928,
+        "spread": 1,
+        "contrast": 6.069
+      },
+      "ring": {
+        "peak": 90.14,
+        "floor": 87.068,
+        "radius": null,
+        "widthPx": null,
+        "widthAt30": null,
+        "polarMedian": 89.793,
+        "minimum": 87.377,
+        "below140": 322,
+        "spreadP95": 4,
+        "bezel": 103.14
+      }
+    },
+    {
+      "mode": "degrees",
+      "note": {
+        "id": "3:9",
+        "x": 1794,
+        "y": 552,
+        "r": 30,
+        "zoom": 2,
+        "label": "3",
+        "sub": "",
+        "type": 0
+      },
+      "voice": {
+        "lamps": [
+          "3:9"
+        ],
+        "pose": {
+          "id": "3:9",
+          "z": -0.6,
+          "gain": 1.2752873263181663,
+          "dx": 0,
+          "dy": 0,
+          "height": 0.72
+        }
+      },
+      "substrate": {
+        "pixels": 578,
+        "rest": 39.706,
+        "held": 102.353,
+        "gain": 62.787,
+        "p90Gain": 79.787,
+        "over20": 1
+      },
+      "inlay": {
+        "pixels": 219,
+        "held": 255,
+        "spread": 0,
+        "contrast": 5.711
+      },
+      "ring": {
+        "peak": 94.281,
+        "floor": 93.281,
+        "radius": null,
+        "widthPx": null,
+        "widthAt30": null,
+        "polarMedian": 93.894,
+        "minimum": 91.505,
+        "below140": 322,
+        "spreadP95": 4,
+        "bezel": 105.856
+      }
+    },
+    {
+      "mode": "both",
+      "note": {
+        "id": "3:9",
+        "x": 1794,
+        "y": 552,
+        "r": 30,
+        "zoom": 2,
+        "label": "E",
+        "sub": "3",
+        "type": 0
+      },
+      "voice": {
+        "lamps": [
+          "3:9"
+        ],
+        "pose": {
+          "id": "3:9",
+          "z": -0.6,
+          "gain": 1.2789041385390347,
+          "dx": 0,
+          "dy": 0,
+          "height": 0.72
+        }
+      },
+      "substrate": {
+        "pixels": 625,
+        "rest": 38.706,
+        "held": 95.353,
+        "gain": 56.575,
+        "p90Gain": 91.575,
+        "over20": 1
+      },
+      "inlay": {
+        "pixels": 157,
+        "held": 254.928,
+        "spread": 1,
+        "contrast": 6.347
+      },
+      "ring": {
+        "peak": 92.353,
+        "floor": 89.281,
+        "radius": null,
+        "widthPx": null,
+        "widthAt30": null,
+        "polarMedian": 92.778,
+        "minimum": 90.41,
+        "below140": 322,
+        "spreadP95": 4,
+        "bezel": 105.425
+      }
+    }
+  ],
+  "errors": []
+}

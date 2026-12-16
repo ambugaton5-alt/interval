@@ -1,0 +1,14 @@
+Interval Exposure · PC prototype
+
+Open Interval Prototype.exe for Neck or Open Jam.cmd for Jam.
+Chrome or Edge on Windows. Keep the app folder beside the launcher.
+Each new session has disposable settings.
+
+Use High graphics. Play an ordinary note for neutral white light.
+Try Intervals → Show → Everywhere for the blue E and red C around frets
+7 and 8. Select a single position on Neck to see the additional light.
+Its source is high on the right, opposite the daylight window.
+The Study light setting under Look & display switches Auto and Off.
+
+Alt+L reverses the room light. Alt+G changes the glaze. Alt+F changes
+the night fill. Alt+M switches renderer and may pause during compilation.

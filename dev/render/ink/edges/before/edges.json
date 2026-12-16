@@ -1,0 +1,155 @@
+{
+  "viewport": {
+    "width": 1366,
+    "height": 768
+  },
+  "rooms": {
+    "light": {
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "canvas": [
+        2350,
+        684
+      ],
+      "trace": [
+        2350,
+        684
+      ],
+      "spp": 256,
+      "scale": 1.25,
+      "observations": [
+        {
+          "offset": null,
+          "mixed": 178,
+          "body": 2662,
+          "paper": 6331,
+          "leak": 0.244873046875,
+          "residue": 0.9496664645239539,
+          "blueError": 0.24420166015625,
+          "drift": 0,
+          "motion": 0
+        },
+        {
+          "offset": -0.375,
+          "mixed": 159,
+          "body": 2683,
+          "paper": 6348,
+          "leak": 0.3590087890625,
+          "residue": 1.3128205128205128,
+          "blueError": 0.35894775390625,
+          "drift": 0,
+          "motion": 24
+        },
+        {
+          "offset": 0.125,
+          "mixed": 161,
+          "body": 2674,
+          "paper": 6352,
+          "leak": 0.359130859375,
+          "residue": 1.3128205128205128,
+          "blueError": 0.35894775390625,
+          "drift": 0,
+          "motion": 24
+        },
+        {
+          "offset": 0.625,
+          "mixed": 165,
+          "body": 2679,
+          "paper": 6347,
+          "leak": 0.2880859375,
+          "residue": 1.3135531135531135,
+          "blueError": 0.28765869140625,
+          "drift": 0,
+          "motion": 24
+        },
+        {
+          "offset": null,
+          "mixed": 178,
+          "body": 2662,
+          "paper": 6331,
+          "leak": 0.244873046875,
+          "residue": 0.9496664645239539,
+          "blueError": 0.24420166015625,
+          "drift": 0,
+          "motion": 0
+        }
+      ]
+    },
+    "dark": {
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "canvas": [
+        2350,
+        684
+      ],
+      "trace": [
+        2350,
+        684
+      ],
+      "spp": 256,
+      "scale": 1.25,
+      "observations": [
+        {
+          "offset": null,
+          "mixed": 177,
+          "body": 2662,
+          "paper": 6331,
+          "leak": 0.244384765625,
+          "residue": 0.949605343047966,
+          "blueError": 0.24560546875,
+          "drift": 0,
+          "motion": 0
+        },
+        {
+          "offset": -0.375,
+          "mixed": 164,
+          "body": 2683,
+          "paper": 6345,
+          "leak": 0.325927734375,
+          "residue": 1.3142857142857143,
+          "blueError": 0.3258056640625,
+          "drift": 0,
+          "motion": 24
+        },
+        {
+          "offset": 0.125,
+          "mixed": 160,
+          "body": 2675,
+          "paper": 6350,
+          "leak": 0.325927734375,
+          "residue": 1.3128205128205128,
+          "blueError": 0.325836181640625,
+          "drift": 0,
+          "motion": 24
+        },
+        {
+          "offset": 0.625,
+          "mixed": 166,
+          "body": 2679,
+          "paper": 6347,
+          "leak": 0.32861328125,
+          "residue": 1.3128205128205128,
+          "blueError": 0.328765869140625,
+          "drift": 0,
+          "motion": 24
+        },
+        {
+          "offset": null,
+          "mixed": 177,
+          "body": 2662,
+          "paper": 6331,
+          "leak": 0.244384765625,
+          "residue": 0.949605343047966,
+          "blueError": 0.24560546875,
+          "drift": 0,
+          "motion": 0
+        }
+      ]
+    }
+  },
+  "errors": [],
+  "build": {
+    "index.html": "37b9639c7e6ec4d02d982bfe02a6c00e72c61604230cfd63129ea705cdbf72c9",
+    "optics/folio.js": "e58c78ef9aba25b086d54b117f7dd6283ede5fa92f10798be24daf428d041b44",
+    "optics/crown.bin": "79df10b0321ffbd57320385d51afe2a86e3cc3261727aeeb5724c76bcb13e20f"
+  },
+  "chrome": "158.0.8127.109"
+}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Fretboard ink</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1eee7;color:#292621;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1175px,94vw);margin:3rem auto 6rem}
+header,section{border-top:1px solid #908878;padding:1rem 0 1.8rem}
+header{border-top:4px solid currentColor}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.05;margin:10px 0}
+h1{font-size:clamp(2.8rem,7vw,5rem);letter-spacing:-.04em}
+h2{font-size:clamp(2rem,4vw,2.75rem);letter-spacing:-.025em}
+p{margin:10px 0 18px;max-width:69ch}
+small,figcaption{font:600 13px/1.4 system-ui;letter-spacing:.035em}
+small{color:#a6341e;text-transform:uppercase;letter-spacing:.12em}
+.controls{display:flex;gap:10px 24px;align-items:center;flex-wrap:wrap;margin-block:1.3rem}
+select{font:inherit;border:1px solid #897e6d;background:#fffdf7;color:inherit;padding:.45em;border-radius:4px;margin-left:.35rem}
+figure{margin:0 0 1rem;min-width:0}img{width:100%;height:auto;display:block}
+figcaption{margin:.5rem 0;color:#544b3f}
+.pair,.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,355px),1fr));gap:16px}
+.jam img{max-width:480px} .jam{max-width:976px}
+.stage{overflow:hidden;aspect-ratio:2.1}
+.stage img{width:386%;max-width:none;transform:translate(-2%,-62%)}
+a{color:inherit;text-underline-offset:3px}a:focus-visible,select:focus-visible{outline:3px solid #9c3523}
+</style>
+<main>
+<header><small>Interval &nbsp; / &nbsp; 12 December 2026</small>
+<h1>Fretboard ink</h1>
+<p>Follow the curve between E and B. It breaks for the interval name and disappears under each piece. The two short ticks mark the ends of the measurement.</p>
+<div class="controls">
+<label>Light <select id="theme"><option value="light">Day</option><option value="dark">Night</option></select></label>
+<label>Surface <select id="path"><option value="lit">Lit paper</option><option value="flat">No WebGL</option></select></label>
+</div>
+<figure id="calliper"></figure>
+</header>
+<section><small>01 &nbsp; / &nbsp; Contact</small><h2>Across the line</h2>
+<p>Watch the red stroke as G moves. These three positions come from the running board. The local preview plays the full crossing with Alt+C.</p>
+<div class="stages" id="crossing"></div></section>
+<section><small>02 &nbsp; / &nbsp; Jam Write</small><h2>One fret changes the chord</h2>
+<p>Compare A and A♭ in the two auditions. The playback check uses the notes and timing from the editor. The stills below replay those strikes at a fixed camera position.</p>
+<div class="controls"><label>Moment <select id="phase"><option>rest</option><option>attack</option><option selected>strike</option><option>hold</option><option>release</option></select></label><span id="note"></span></div>
+<div class="pair jam" id="chords"></div>
+<div id="ring-study">
+<h2>Room between strings</h2>
+<p>Look at the B directly below E on the second fret. In this study the same ink stops short of the neighbouring marker. The playable build keeps full rings.</p>
+<div class="pair jam" id="rings"></div></div></section>
+<section><small>03 &nbsp; / &nbsp; Original and trial</small><h2>The missing guides</h2>
+<p>Compare the same Shapes view by day. Switching on each of the three guides left the original lit paper unchanged. The revised triad lines meet the centres of the notes.</p>
+<div class="controls"><label>View <select id="guide"><option value="octaves">Octaves</option><option value="triads">Triads in box</option><option value="stack">Rectangle stack</option><option value="measurement">Calliper</option></select></label></div>
+<div id="controls"></div></section>
+<section><small>04 &nbsp; / &nbsp; Touch and pitch</small><h2>Temporary marks</h2>
+<p>The temporary F♯ sits on the low string. In the next frame, two short strokes close around E as a simulated input reaches pitch.</p>
+<div id="playing"></div></section>
+<footer>Muted Chrome captures. Phone dimensions are emulated. <a href="README.md">Method and limits</a></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+function shot(name,text,crop=false){
+  const f=document.createElement('figure'),c=document.createElement('figcaption'),a=document.createElement('a'),img=new Image();
+  c.textContent=text;img.alt=text;img.src=a.href='frames/'+name+'.png';a.target='_blank';
+  if(crop){a.className='stage';a.style.display='block'}
+  a.append(img);f.append(a,c);return f;
+}
+function paint(){
+  const theme=el('theme').value, mode=el('path').value, lit=mode==='lit', prefix=mode+'-'+theme;
+  el('calliper').replaceChildren(shot(prefix+'-measurement','Shapes  ·  E to B, a perfect fifth'));
+  el('crossing').replaceChildren(...['before','covered','after'].map((v,i)=>shot('crossing-'+prefix+'-'+v,['Approach','Under G','Clear again'][i],true)));
+  el('phase').disabled=!lit;
+  el('note').textContent=lit?'412 × 749  ·  20 px faces on 22 px centres':'The fallback comparison shows rest only.';
+  el('chords').replaceChildren(...['F','Fm'].map((v,i)=>shot(['jam',theme==='light'?'day':'night',mode,v,lit?el('phase').value:'rest'].join('-'),i?'F minor  ·  A♭':'F major  ·  A')));
+  const key='jam-'+(theme==='light'?'day':'night')+'-lit-';
+  el('ring-study').hidden=!lit;
+  el('rings').replaceChildren(shot(key+'Fm-rest','Full rings'),shot(key+'brackets','Side brackets  ·  study only'));
+  el('controls').replaceChildren(...['control','trial','reference','fallback'].map((v,i)=>shot(v+'-'+el('guide').value,['Original  ·  lit','Trial  ·  lit','Original  ·  no WebGL','Trial  ·  no WebGL'][i])));
+  el('playing').replaceChildren(shot('visit','Temporary F♯  ·  second fret'),shot('bend','Pitch lock  ·  E on the D string'));
+}
+document.addEventListener('change',paint);paint();
+</script>
+</html>

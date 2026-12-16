@@ -1,0 +1,106 @@
+{
+  "satin": {
+    "source": "6402d8b60f823d02cdf6a2fa5adb17cb8ade1dc26b7e75be19b27b30fa64ca7e",
+    "launcher": "e6f2e8dd85d700762632d1efbb976cea5758fd0eb6f6e52b8e6503367f277018",
+    "sources": null,
+    "outputs": {
+      "index.html": "fc370228a270697aab35adb0313666d0ab3bbf057cae5a0f7fd948be2a111701",
+      "sw.js": "2d0a440c83fb5e1daef3edc1aab832c84e4693fef47ca026866a320cf9050c35",
+      "folio-lit.js": "6c468582a5748eade30d474b89f689da09cb158114bd2d3a05e66a0721654931",
+      "folio-studio.js": "92f09556bd7191e2c6ded62283536defc6d569269b48603e527e9f1a8f3136ce",
+      "folio.css": "9adead8aaca0ea6f3dd7404fc636f49b076b2eaa7b352c5c3594d13ef1e1496a",
+      "lenses.js": "7293990ec72c1455ad34c590d946677ae549d550705fdfc2ac2a51d95e10ee8e",
+      "fb.js": "ebd49527d0c8d48b166a97872a48b70c6de7a7103070e6bec611929c5e82e8bb"
+    },
+    "light": {
+      "app": true,
+      "quality": "high",
+      "atlas": "6c3f74ff86ca1d10acf204ab2ad3b43000bade80865eefc0c65283241e6c8363",
+      "firstPaint": [
+        [
+          "first-paint",
+          80
+        ],
+        [
+          "first-contentful-paint",
+          432
+        ]
+      ],
+      "changed": 0,
+      "other": 0,
+      "hash": "298bb14532e50c8adfbdb843be89efe36fd75adb60aca424cb57794c40c87da9",
+      "reference": "298bb14532e50c8adfbdb843be89efe36fd75adb60aca424cb57794c40c87da9"
+    },
+    "dark": {
+      "app": true,
+      "quality": "high",
+      "atlas": "7616d5d562b31a47aa381ff281ae475690b415e8094de4b9b80f1f73d3d9d0e1",
+      "firstPaint": [
+        [
+          "first-paint",
+          80
+        ],
+        [
+          "first-contentful-paint",
+          420
+        ]
+      ],
+      "changed": 0,
+      "other": 2,
+      "hash": "542080b46a2c12ba6838399025b9f78737af5dd5638cb2a5654878caad5da22e",
+      "reference": "29ff208860adafa82dbcd67ba3aba5bdab479c52e68ceadd595ea27556f146b1"
+    }
+  },
+  "soft": {
+    "source": "b9d388f29acef7a0f39c00a0dea3a55a7f2789a0f5c58a32a68333c2c37c10a6",
+    "launcher": "e6f2e8dd85d700762632d1efbb976cea5758fd0eb6f6e52b8e6503367f277018",
+    "sources": null,
+    "outputs": {
+      "index.html": "6b7adc4fffbecbdec3ff1a771a824160abe9730e76a215d353f126037f00214c",
+      "sw.js": "121e0e6a3976b99971eb737be039237e0de2945f268f7c682bef8e774d2b4e4d",
+      "folio-lit.js": "6c468582a5748eade30d474b89f689da09cb158114bd2d3a05e66a0721654931",
+      "folio-studio.js": "cc453633917ac0e73f86af3b17e55a633459b7c74e5243102eed6634d45b9ca9",
+      "folio.css": "9adead8aaca0ea6f3dd7404fc636f49b076b2eaa7b352c5c3594d13ef1e1496a",
+      "lenses.js": "7293990ec72c1455ad34c590d946677ae549d550705fdfc2ac2a51d95e10ee8e",
+      "fb.js": "ebd49527d0c8d48b166a97872a48b70c6de7a7103070e6bec611929c5e82e8bb"
+    },
+    "light": {
+      "app": true,
+      "quality": "high",
+      "atlas": "6c3f74ff86ca1d10acf204ab2ad3b43000bade80865eefc0c65283241e6c8363",
+      "firstPaint": [
+        [
+          "first-paint",
+          80
+        ],
+        [
+          "first-contentful-paint",
+          400
+        ]
+      ],
+      "changed": 0,
+      "other": 0,
+      "hash": "e85384181895348636fca638b0bf5637b5a12453e94892d34399d3b652cc02cd",
+      "reference": "e85384181895348636fca638b0bf5637b5a12453e94892d34399d3b652cc02cd"
+    },
+    "dark": {
+      "app": true,
+      "quality": "high",
+      "atlas": "7616d5d562b31a47aa381ff281ae475690b415e8094de4b9b80f1f73d3d9d0e1",
+      "firstPaint": [
+        [
+          "first-paint",
+          84
+        ],
+        [
+          "first-contentful-paint",
+          432
+        ]
+      ],
+      "changed": 0,
+      "other": 0,
+      "hash": "febb1a1848b164360e9425c0d656140b3d22b8fa595c55b31d53d97014ebe37d",
+      "reference": "febb1a1848b164360e9425c0d656140b3d22b8fa595c55b31d53d97014ebe37d"
+    }
+  }
+}

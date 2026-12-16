@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Afterlight</title>
+<style>
+*{box-sizing:border-box}
+body{--paper:#f1ede5;--print:#26211d;--rule:#988a79;--accent:#9b3925;background:var(--paper);color:var(--print);margin:0 auto;max-width:1350px;padding:3vw;font:16px/1.45 Georgia,serif}
+body.dark{--paper:#1e1b17;--print:#efe6d5;--rule:#736555;--accent:#ee9971;color-scheme:dark}
+header,footer,nav,div{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,footer{justify-content:space-between;border-bottom:1px solid var(--rule);padding:10px 0}
+footer{border-top:1px solid var(--rule);border-bottom:none;font-size:15px}
+header strong{font:italic 25px Georgia}
+header span,small{font:600 11px Arial;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+h1{font:normal clamp(40px,6vw,82px)/1 Georgia;margin:28px 0 10px;letter-spacing:-.05em}
+p{margin:0 0 18px;max-width:68ch}
+nav{margin:22px 0;justify-content:space-between}
+div{gap:0;border-bottom:1px solid var(--rule)}
+button{font:500 14px Arial;min-height:44px;padding:9px 14px;color:inherit;background:transparent;border:0;cursor:pointer}
+button[aria-pressed=true]{box-shadow:0 2px var(--accent);color:var(--accent)}
+figure{margin:0;overflow:auto}
+img{display:block;width:100%;min-width:760px}
+a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:4px}
+aside{padding:18px 0}
+@media(max-width:700px){body{padding:4vw}nav{justify-content:start;gap:8px 18px}button{padding:6px 10px}p{font-size:15px}}
+</style>
+<header><strong>Interval</strong><span>Fretboard studies &nbsp; / &nbsp; 02</span></header>
+<h1>Afterlight</h1>
+<p>Follow the row of Ds. Switch between finishes to compare the light on the paper, the edges of the pieces and the lettering inside each cut.</p>
+<nav aria-label="Plate options">
+<div data-key="version"><button value="">Afterlight</button><button value="before-">Earlier</button></div>
+<div data-key="moment"><button value="rest">Rest</button><button value="play">Sounding</button><button value="release">Release</button></div>
+<div data-key="theme"><button value="light">Day</button><button value="dark">Night</button></div>
+</nav>
+<figure><img id="plate" src="plates/play-dark.png" alt="Eight families of markers on six strings with the second row sounding"></figure>
+<aside><small>Reading the plate</small><br>From left to right, tonic, chord root, chord tone, colour, scale, two colours sharing a stop, outlined comparison and miniature. The dashed octave rules stay on the sheet.</aside>
+<footer><span>Matched browser captures · 48 markers · 8 held notes</span><a href="../scene/index.html">Study light, boxes and printed guides →</a></footer>
+<script>
+const state={version:'',moment:'play',theme:'dark'};
+function render(){
+  document.body.classList.toggle('dark',state.theme==='dark');
+  for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',b.value===state[b.parentNode.dataset.key]);
+  const img=document.getElementById('plate');
+  img.src='plates/'+state.version+state.moment+'-'+state.theme+'.png';
+  img.alt=(state.version?'Earlier':'Afterlight')+' · '+state.theme+' · '+state.moment+' · eight columns of markers on six strings';
+}
+for(const b of document.querySelectorAll('button'))b.onclick=()=>{state[b.parentNode.dataset.key]=b.value;render()};
+render();
+</script>
+</html>

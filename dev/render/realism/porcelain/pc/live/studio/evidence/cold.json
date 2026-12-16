@@ -1,0 +1,353 @@
+{
+  "package": "Interval Studio",
+  "errors": [],
+  "units": "ms",
+  "method": "Cold standalone headless Chrome. Deferred input counted from event.timeStamp to first rAF observing the requested state. No display or audio latency measurement.",
+  "serverAndChecks": 46.2,
+  "chrome": "158.0.8127.109",
+  "browserStartup": 183.7,
+  "device": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "visual": "high",
+    "audio": "studio",
+    "standalone": true,
+    "count": 84,
+    "width": 3440,
+    "height": 1440,
+    "dpr": 1,
+    "appZoom": 2
+  },
+  "startup": {
+    "responseEnd": 60.6,
+    "load": 219.9,
+    "fcp": 528,
+    "board": 841.1,
+    "firstReady": 1086.1,
+    "final": 1086.1,
+    "link": 438.6,
+    "tasks": [
+      [
+        220.2,
+        77
+      ],
+      [
+        328.7,
+        77
+      ],
+      [
+        520.8,
+        256
+      ],
+      [
+        841.1,
+        213
+      ]
+    ],
+    "cadence": {
+      "n": 11,
+      "p50": 84.1,
+      "p95": 256.8,
+      "max": 256.8,
+      "over33": 7,
+      "over50": 6,
+      "missing": 10,
+      "lit": 0,
+      "peak": 0
+    }
+  },
+  "hover": {
+    "interval": 32,
+    "requested": 23,
+    "delivered": 22,
+    "update": {
+      "n": 22,
+      "p50": 15.6,
+      "p95": 27.9,
+      "max": 36
+    },
+    "moves": [
+      {
+        "id": "2:0",
+        "dispatch": null,
+        "update": null
+      },
+      {
+        "id": "2:2",
+        "dispatch": 1.6,
+        "update": 27.4
+      },
+      {
+        "id": "2:3",
+        "dispatch": 5.7,
+        "update": 15.6
+      },
+      {
+        "id": "2:5",
+        "dispatch": 4.5,
+        "update": 14.5
+      },
+      {
+        "id": "2:7",
+        "dispatch": 3.3,
+        "update": 13.2
+      },
+      {
+        "id": "2:9",
+        "dispatch": 3.3,
+        "update": 13.2
+      },
+      {
+        "id": "2:10",
+        "dispatch": 2.6,
+        "update": 12.4
+      },
+      {
+        "id": "2:12",
+        "dispatch": 1.1,
+        "update": 11
+      },
+      {
+        "id": "2:14",
+        "dispatch": 13.1,
+        "update": 21.6
+      },
+      {
+        "id": "2:15",
+        "dispatch": 9.3,
+        "update": 18.6
+      },
+      {
+        "id": "2:17",
+        "dispatch": 9.8,
+        "update": 18.2
+      },
+      {
+        "id": "2:19",
+        "dispatch": 2.1,
+        "update": 18.4
+      },
+      {
+        "id": "2:21",
+        "dispatch": 26.6,
+        "update": 36
+      },
+      {
+        "id": "2:22",
+        "dispatch": 1.5,
+        "update": 12.4
+      },
+      {
+        "id": "3:22",
+        "dispatch": 9.7,
+        "update": 18.1
+      },
+      {
+        "id": "3:21",
+        "dispatch": 3.3,
+        "update": 11.8
+      },
+      {
+        "id": "3:19",
+        "dispatch": 1.1,
+        "update": 11.1
+      },
+      {
+        "id": "3:17",
+        "dispatch": 9.5,
+        "update": 19.3
+      },
+      {
+        "id": "3:16",
+        "dispatch": 20.8,
+        "update": 27.9
+      },
+      {
+        "id": "3:14",
+        "dispatch": 2.7,
+        "update": 12.6
+      },
+      {
+        "id": "3:12",
+        "dispatch": 1.1,
+        "update": 10.2
+      },
+      {
+        "id": "3:10",
+        "dispatch": 9.3,
+        "update": 19.2
+      },
+      {
+        "id": "3:9",
+        "dispatch": 9.2,
+        "update": 19.1
+      }
+    ],
+    "cadence": {
+      "n": 70,
+      "p50": 10,
+      "p95": 23.1,
+      "max": 64.2,
+      "over33": 2,
+      "over50": 1,
+      "missing": 0,
+      "lit": 0,
+      "peak": 0
+    }
+  },
+  "press": [
+    {
+      "id": "3:9",
+      "dispatch": 0.3,
+      "lamp": 83.9,
+      "depressed": 83.9
+    }
+  ],
+  "jam": {
+    "routeToFirst": 191.6,
+    "routeToFinal": 191.6,
+    "playToTransport": 714,
+    "playToLight": 3478.3,
+    "switches": [
+      {
+        "at": 6094.4,
+        "key": "0:3 1:2 1:5 2:5 3:4 4:3 5:3"
+      },
+      {
+        "at": 8708.3,
+        "key": "0:5 1:3 2:2 3:2 3:5 4:5 5:5"
+      },
+      {
+        "at": 11315.2,
+        "key": "0:5 1:3 2:3 3:2 3:5 4:6 5:5"
+      },
+      {
+        "at": 13926.3,
+        "key": "0:3 1:3 2:2 2:5 3:5 4:5 5:3"
+      }
+    ],
+    "start": {
+      "n": 37,
+      "p50": 12.5,
+      "p95": 22.9,
+      "max": 41.8,
+      "over33": 1,
+      "over50": 0,
+      "missing": 0,
+      "lit": 0,
+      "peak": 0
+    },
+    "firstSwitch": {
+      "n": 51,
+      "p50": 10,
+      "p95": 10.1,
+      "max": 16,
+      "over33": 0,
+      "over50": 0,
+      "missing": 0,
+      "lit": 51,
+      "peak": 6
+    },
+    "sustained": {
+      "n": 816,
+      "p50": 10,
+      "p95": 10.2,
+      "max": 19.5,
+      "over33": 0,
+      "over50": 0,
+      "missing": 0,
+      "lit": 816,
+      "peak": 6
+    },
+    "all": {
+      "n": 1413,
+      "p50": 10,
+      "p95": 10.4,
+      "max": 169,
+      "over33": 3,
+      "over50": 2,
+      "missing": 0,
+      "lit": 1103,
+      "peak": 6
+    }
+  },
+  "stalls": [
+    {
+      "phase": "sweep",
+      "frames": [
+        [
+          68.4,
+          64.2,
+          256
+        ],
+        [
+          789.7,
+          35.3,
+          256
+        ]
+      ],
+      "tasks": []
+    },
+    {
+      "phase": "inJam",
+      "frames": [
+        [
+          39.2,
+          40.3,
+          256
+        ],
+        [
+          123.7,
+          72.3,
+          256
+        ],
+        [
+          191.6,
+          37.4,
+          256
+        ],
+        [
+          228,
+          36.4,
+          256
+        ],
+        [
+          375.6,
+          38.8,
+          256
+        ]
+      ],
+      "tasks": []
+    },
+    {
+      "phase": "play",
+      "frames": [
+        [
+          41.4,
+          41.8,
+          256
+        ],
+        [
+          714,
+          66.5,
+          256
+        ],
+        [
+          903.3,
+          169,
+          256
+        ]
+      ],
+      "tasks": [
+        [
+          652.5,
+          59
+        ]
+      ]
+    }
+  ],
+  "hashes": [
+    "ab9e751bf899",
+    "e3c4655e93ba",
+    "abc3ab6b80f7"
+  ]
+}

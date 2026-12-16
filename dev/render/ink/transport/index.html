@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Light on the fretboard</title>
+<style>
+@font-face{font-family:Instrument;src:url(../../../../fonts/folio-instrument-normal-2ee17598a9.woff2)}
+@font-face{font-family:Newsreader;src:url(../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+*{box-sizing:border-box}html{color-scheme:dark}
+body{margin:0;background:#151413;color:#f6efe3;font:16px/1.45 Instrument,system-ui,sans-serif;--quiet:#c3bcb1;--rule:#423e38;--blue:#aac8ff}
+main{max-width:2080px;margin:auto;padding:clamp(14px,2vw,42px)}
+header,nav,footer,.bar,.line{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;justify-content:space-between}
+header{border-bottom:1px solid var(--rule);padding-bottom:14px}
+a{color:var(--blue);text-underline-offset:.24em}
+b{letter-spacing:-.03em;font-size:21px}header span{color:var(--quiet)}
+b:before{display:inline-block;content:'';margin:0 .55em .08em .1em;width:.55em;height:.55em;transform:rotate(45deg);background:#eb6848}
+h1,h2{font:500 clamp(32px,3.2vw,56px)/1.05 Newsreader,Georgia,serif;letter-spacing:-.025em;margin:0}
+h2{font-size:clamp(26px,2.2vw,40px)}
+.bar{margin:22px 0 14px}
+nav{gap:6px;justify-content:start}
+button{font:inherit;font-weight:550;cursor:pointer;background:transparent;color:inherit;border:1px solid #514d46;border-radius:7px;padding:9px 15px;min-height:44px}
+button[aria-pressed=true]{color:#191813;background:#f4eddf;border-color:#f4eddf}
+button:hover{border-color:#f4eddf}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+figure{margin:0}.tray{background:#0d0c0b;overflow:auto;display:grid;justify-items:safe center;max-height:72vh;border:1px solid var(--rule);border-radius:9px}
+img,video{display:block;max-width:100%;max-height:71vh;width:auto}
+img{cursor:zoom-in}.native img{max-width:none;max-height:none;cursor:zoom-out}
+[hidden]{display:none!important}
+figcaption{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px 24px;margin:14px 0;color:var(--quiet);min-height:44px}
+figcaption>span{max-width:65ch}.line{justify-content:start}
+article{border-top:1px solid var(--rule);display:grid;grid-template-columns:1fr minmax(340px,1fr);gap:24px;padding:30px 0;margin-top:20px}
+p{max-width:62ch;color:var(--quiet);margin:12px 0}
+table{border-collapse:collapse;align-self:start;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:9px 6px;border-bottom:1px solid var(--rule);font-weight:450}
+td:last-child{color:#9ad8b7}th{color:var(--quiet)}th:first-child,td:first-child{text-align:left}
+footer{padding:20px 0;border-top:1px solid var(--rule);color:var(--quiet)}
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:18px;margin:20px 0 32px}
+.sheet a{color:var(--quiet);text-decoration:none}
+.sheet a:before{display:block;content:"";height:176px;margin-bottom:8px;border-radius:6px;background:var(--plate) calc(50% - 244px) -160px no-repeat}
+.sheet a:hover{color:var(--blue);text-decoration:underline}
+.probe{margin-top:34px;padding-top:24px;border-top:1px solid var(--rule)}
+.probe .sheet{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+.probe .sheet a:before{background-position:calc(50% - 355px) -112px;height:240px}
+.probe .sheet a{--plate:url(original-single.png)}
+.probe .sheet a+a{--plate:url(revised-single.png)}
+.probe.on .sheet a{--plate:url(original-inserted.png)}
+.probe.on .sheet a+a{--plate:url(revised-inserted.png)}
+@media(max-width:840px){article{grid-template-columns:1fr}button{padding:8px 11px}header{font-size:14px}nav{gap:6px}table{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header><span><b>interval</b>　 /　Fretboard studies</span><a href="README.md">Research &amp; test notes</a></header>
+<div class="bar">
+<h1>Light on the fretboard</h1>
+<nav aria-label="Choose a view">
+<button data-view="major" aria-pressed="true">F</button>
+<button data-view="minor" aria-pressed="false">Fm</button>
+<button data-view="movie" aria-pressed="false">▶ Play with sound</button>
+<button data-view="light" aria-pressed="false">Day · C</button>
+<button data-view="dark" aria-pressed="false">Night · C</button>
+</nav>
+</div>
+<figure>
+<div class="tray" tabindex="0" aria-label="Capture, scroll at original size to inspect">
+<img src="major.png" alt="The six sounding notes of F major on the night fretboard">
+<video controls playsinline hidden preload="auto" poster="major.png" src="playback.mp4" aria-label="Guitar comparison of Hold five and Strum both"></video>
+</div>
+<figcaption>
+<span id="caption" aria-live="polite"></span>
+<div class="line">
+<nav id="takes" hidden aria-label="Jump to a take">
+<button data-time="0">Hold five</button>
+<button data-time="7.2">Strum both</button>
+</nav>
+<nav id="states" hidden aria-label="C at fret 13">
+<button data-state="sounding" aria-pressed="true">Held</button>
+<button data-state="released" aria-pressed="false">Released</button>
+</nav>
+<button id="zoom" aria-pressed="false">Actual pixels</button>
+<a href="major.png" id="original">Open original</a>
+</div>
+</figcaption>
+</figure>
+<article>
+<div>
+<h2>Five strings keep ringing</h2>
+<p>Switch between F and Fm. On string 3, A moves down one fret to A♭. The three green F markers and two amber C markers keep their original start times. Play the clip to hear just that one change, then compare it with strumming all six strings again.</p>
+<p>Switch to Day or Night to inspect C on string 2 at fret 13. Toggle Held and Released to follow the coloured light on the paper and the glaze next to it.</p>
+</div>
+<div>
+<table aria-label="Changed red samples near a held C when a distant lamp enters the list">
+<thead><tr><th>Held C</th><th>Earlier build</th><th>Revised</th></tr></thead>
+<tbody><tr><td>Day</td><td>5,417 / 7,692</td><td>0 / 7,692</td></tr>
+<tr><td>Night</td><td>5,458 / 7,692</td><td>0 / 7,692</td></tr></tbody>
+</table>
+<p>Changed red samples near C when a distant light entered the list. The marker pose and brightness stayed fixed. <a href="revised.json">See measurements</a></p>
+</div>
+</article>
+<h2>Fret 13 at original size</h2>
+<div class="sheet">
+<a href="light-sounding.png" style="--plate:url(light-sounding.png)">Day · Held</a>
+<a href="light-released.png" style="--plate:url(light-released.png)">Day · Released</a>
+<a href="dark-sounding.png" style="--plate:url(dark-sounding.png)">Night · Held</a>
+<a href="dark-released.png" style="--plate:url(dark-released.png)">Night · Released</a>
+</div>
+<section class="probe">
+<div class="bar">
+<h2>Does the held C change?</h2>
+<button id="insert" aria-pressed="false">Add distant light</button>
+</div>
+<p>Switch a second light into the calculation at fret 1. Watch the grain near C at fret 13. Both views show the renderer’s pixels at their original scale, before the app fits the board to the window.</p>
+<div class="sheet">
+<a href="original-single.png">Earlier build · Night</a>
+<a href="revised-single.png">Revised · Night</a>
+</div>
+</section>
+<footer><span>14 Dec 2026　·　Desktop High　·　256 samples per pixel at rest, 8 at the moving chord</span><a href="playback.json">Playback record</a></footer>
+</main>
+<script>
+const get=s=>document.querySelector(s), img=get('img'), movie=get('video'), tray=get('.tray'), zoom=get('#zoom');
+let view='major', state='sounding', native=false;
+function center(){
+  if(!native||movie.hidden===false)return;
+  const single=view==='light'||view==='dark';
+  tray.scrollLeft=(single?927:665)-tray.clientWidth/2;
+  tray.scrollTop=(single?248:417)-tray.clientHeight/2;
+}
+function render(){
+  const moving=view==='movie', single=view==='light'||view==='dark';
+  const file=single?view+'-'+state+'.png':view+'.png';
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
+  document.querySelectorAll('[data-state]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.state===state));
+  get('#states').hidden=!single;
+  get('#takes').hidden=!moving;
+  zoom.hidden=moving;
+  zoom.setAttribute('aria-pressed',native);
+  img.hidden=moving;
+  movie.hidden=!moving;
+  tray.classList.toggle('native',native&&!moving);
+  get('#original').href=moving?'playback.mp4':file;
+  const caption=single?'C at fret 13, '+(state==='sounding'?'held':'released')+' · '+(view==='dark'?'Night':'Day')+' · 1366 × 768':
+    (moving?'Hold five, then Strum both · Stereo · 3440 × 1440':
+    (view==='major'?'F major · A on string 3, fret 2':'F minor · A♭ on string 3, fret 1')+' · 3440 × 1440');
+  get('#caption').textContent=caption;
+  if(moving){
+    movie.currentTime=0;
+    movie.play().catch(()=>{ /* Native controls remain available. */ });
+  }else{
+    movie.pause();
+    img.alt=caption;
+    if(img.getAttribute('src')!==file)img.src=file;
+    if(!native)tray.scrollTo(0,0);
+    else center();
+  }
+}
+img.onload=center;
+window.addEventListener('resize',center);
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;render()});
+document.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>{state=b.dataset.state;render()});
+document.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>{
+  movie.currentTime=Number(b.dataset.time);
+  movie.play().catch(()=>{ /* Native controls remain available. */ });
+});
+img.onclick=zoom.onclick=()=>{native=!native;render()};
+const probe=get('.probe');
+const images=['original-inserted.png','revised-inserted.png'].map(file=>{
+  const i=new Image();i.src=file;return i;
+});
+get('#insert').onclick=async e=>{
+  const button=e.currentTarget;
+  await Promise.all(images.map(i=>i.decode()));
+  const on=probe.classList.toggle('on');
+  button.setAttribute('aria-pressed',on);
+  probe.querySelectorAll('a').forEach(a=>a.href=a.getAttribute('href').replace(/(single|inserted)/,on?'inserted':'single'));
+};
+render();
+</script>
+</body>
+</html>

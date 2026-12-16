@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Porcelain on the playing neck</title>
+<style>
+@font-face{font-family:News;src:url(../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+@font-face{font-family:Sans;src:url(../../../../fonts/folio-instrument-normal-2ee17598a9.woff2)}
+*{box-sizing:border-box}
+body{--paper:#f8f6ef;--ink:#201f1b;--rule:#b9b3a9;--cue:#a83b21;background:var(--paper);color:var(--ink);font:17px/1.45 Sans,Arial,sans-serif;margin:auto;width:min(1440px,95%)}
+body.dark{--paper:#1e1b19;--ink:#eeeae3;--rule:#68615b;--cue:#fb986e;color-scheme:dark}
+header,nav,.switch,aside{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+nav,header,aside{justify-content:space-between}
+header{font-size:15px;border-bottom:1px solid var(--rule);padding:16px 0}
+header strong{font-size:23px;letter-spacing:-.055em}
+header strong:before{content:"";display:inline-block;background:var(--cue);width:.5em;height:.5em;transform:rotate(45deg);margin-right:.55em}
+h1{font:500 clamp(30px,4vw,48px)/1.05 News,Georgia,serif;letter-spacing:-.04em;margin:25px 0 15px}
+a{color:inherit;text-decoration-color:var(--cue);text-underline-offset:4px}
+button{cursor:pointer;background:transparent;color:inherit;font:inherit;padding:7px 14px;border-radius:8px;border:1px solid var(--rule)}
+button[aria-pressed=true]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--cue);outline-offset:3px}
+figure{margin:14px 0}
+img,video{display:block;width:100%;height:auto;max-height:74vh;object-fit:contain;background:#110f0d}
+[hidden]{display:none}
+figcaption{margin:13px 0;max-width:93ch}
+aside{border-top:1px solid var(--rule);padding:15px 0;font-size:16px}
+p{max-width:85ch}
+@media(max-width:620px){.switch{gap:5px}button{font-size:15px;padding:8px}body{width:94%}}
+</style>
+<header><strong>interval</strong><span>Fretboard &nbsp; / &nbsp; PC trial</span><a href="../../../design/one-print/realism/review.html">Earlier studies</a></header>
+<main>
+<h1>Porcelain on the playing neck</h1>
+<nav aria-label="Captured scenes">
+<div class="switch" id="lighting"><button data-id="light">Day</button><button data-id="dark">Night</button></div>
+<div class="switch" id="scene"><button data-id="walk">Play the walk</button><button data-id="board">At rest</button><button data-id="hover">Hover</button><button data-id="play">Press E</button><button data-id="reverse">Reverse light</button><button data-id="wide">Ultrawide</button><button data-id="reference">Reference</button></div>
+</nav>
+<figure>
+<video id="clip" controls muted playsinline loop width="1440" height="810" aria-label="Interval playing a scale up the neck"></video>
+<a id="openStill" href="evidence/light-board.png"><img hidden id="still" alt="The C major neck in Interval"></a>
+<figcaption id="caption"></figcaption>
+</figure>
+<aside><a id="full" href="evidence/light.mp4">Open original</a><span>PC · WebGL2 · RTX 4080</span><a href="README.md">How to run the app</a></aside>
+<p>To play it yourself, open <b>Play.cmd</b> or <b>Night.cmd</b> in this folder on the PC. Wait for the paper to settle. Try a silent hover and a press on E at fret 9. Use <b>Alt+L</b> to reverse the light and <b>Alt+M</b> to switch back and forth with the standard board.</p>
+<p>The resting scene converges to 256 samples per pixel. Moving areas use a shorter trace. The night trial adds soft fill to keep the outer frets readable.</p>
+</main>
+<script>
+const get=id=>document.getElementById(id);
+let theme='light',mode='walk';
+const notes={
+  walk:'The 176 bpm walk in Interval, recorded at playing speed without audio. Follow the amber light as each note sounds. The changing outline marks the hand position.',
+  board:'All 84 notes at rest. Look at the contact shadows and the way the fine rules disappear under the pieces.',
+  hover:'The pointer raises E on the third string. Its shadow moves while the inlay stays dark.',
+  play:'The same E under the finger. Look for warm light on the paper just below the piece.',
+  reverse:'The light has crossed to the right. Follow the change in the reflection and the shadow.',
+  wide:'The generated app at 3440 × 1440. Open the original for a full-size view.',
+  reference:'The independent 256-sample satin study at playing size. This is the original offline reference.'
+};
+function select(){
+  document.body.classList.toggle('dark',theme==='dark');
+  document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String([theme,mode].includes(b.dataset.id))));
+  const film=mode==='walk',reference=mode==='reference',video=get('clip');
+  const file=reference?'../study/crown/satin/'+(theme==='light'?'day':'night')+'-rest-size.png':
+    'evidence/'+theme+(film?'.mp4':'-'+mode+'.png');
+  get('full').href=file;
+  video.pause();video.hidden=!film;
+  get('still').hidden=film;
+  if(film){
+    video.poster='evidence/'+theme+'-board.png';
+    video.src=file;
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)video.play().catch(()=>{});
+  }else{
+    get('openStill').href=file;
+    get('still').src=file;
+    get('still').alt=notes[mode];
+  }
+  get('caption').textContent=notes[mode];
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  if(b.parentNode.id==='scene')mode=b.dataset.id;else theme=b.dataset.id;
+  select();
+});
+select();
+</script>
+</html>

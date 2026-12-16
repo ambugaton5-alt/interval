@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Afterlight</title>
+<style>
+*{box-sizing:border-box}
+body{--paper:#f1ede5;--print:#26211d;--rule:#988a79;--accent:#9b3925;background:var(--paper);color:var(--print);margin:0 auto;max-width:1160px;padding:3vw;font:16px/1.45 Georgia,serif}
+body.dark{--paper:#1e1b17;--print:#efe6d5;--rule:#736555;--accent:#ee9971;color-scheme:dark}
+header,footer,nav,nav div{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,footer{justify-content:space-between;border-bottom:1px solid var(--rule);padding:10px 0}
+footer{border-top:1px solid var(--rule);border-bottom:none;font-size:15px}
+header strong{font:italic 25px Georgia}
+header span,small{font:600 11px Arial;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+h1{font:normal clamp(40px,6vw,82px)/1 Georgia;margin:28px 0 10px;letter-spacing:-.05em}
+p{margin:0 0 18px;max-width:68ch}
+nav{margin:22px 0;justify-content:space-between}
+nav div{gap:0;border-bottom:1px solid var(--rule)}
+button{font:500 14px Arial;min-height:44px;padding:9px 14px;color:inherit;background:transparent;border:0;cursor:pointer}
+button[aria-pressed=true]{box-shadow:0 2px var(--accent);color:var(--accent)}
+figure{margin:0;overflow:auto}
+img{display:block;width:100%;height:auto}
+a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:4px}
+aside{padding:18px 0}
+@media(max-width:700px){body{padding:4vw}nav{justify-content:start;gap:8px 18px}button{padding:6px 10px}p{font-size:15px}}
+section{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+figcaption{font:600 12px/1.3 Arial;letter-spacing:.09em;margin-bottom:9px;text-transform:uppercase}
+h2{font:normal 29px Georgia;letter-spacing:-.02em;margin:24px 0 8px}
+nav{position:sticky;top:0;background:var(--paper);padding:7px 0 12px}
+button:focus-visible{outline:2px solid var(--accent)}
+aside{border-top:1px solid var(--rule);margin-top:24px}
+aside img{min-width:775px}
+@media(max-width:680px){section{grid-template-columns:1fr}nav{margin:12px 0}header span{letter-spacing:.08em}}
+</style>
+<header><strong>Interval</strong><span>Fretboard studies &nbsp; / &nbsp; 03</span></header>
+<h1>Afterlight</h1>
+<p>Follow the E on the D string at fret two. By day its fine amber rim and letter light up together. At night the ivory face carries the light around a dark letter.</p>
+<nav aria-label="Compare matching frames">
+<div data-key="moment"><button value="rest">Rest</button><button value="play">Sounding</button><button value="release">Release</button></div>
+<div data-key="theme"><button value="light">Day</button><button value="dark">Night</button></div>
+</nav>
+<section aria-label="The same C chord in Jam">
+<figure><figcaption>Original Afterlight study</figcaption><img width="824" height="768" id="ref" alt="Original C chord"></figure>
+<figure><figcaption>Current fretboard</figcaption><img width="824" height="768" id="now" alt="Current C chord"></figure>
+</section>
+<aside><small>On the fretboard</small>
+<h2>One note, eight treatments</h2>
+<p>Follow the second string across the row of Ds. All eight sound together. The dashed octave marks on the last row stay printed on the paper.</p>
+<figure><img width="1648" height="710" id="family" alt="Eight marker styles side by side"></figure>
+</aside>
+<footer><span>Matched Jam frames · 412 × 749 viewport · 2×</span><a href="../../truth/set-1121/afterlight/compare.html">Original playback study →</a></footer>
+<script>
+const state={moment:'play',theme:'light'};
+function render(){
+  const {moment,theme}=state;
+  document.body.classList.toggle('dark',theme==='dark');
+  for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',b.value===state[b.parentNode.dataset.key]);
+  const ms={rest:-1,play:180,release:6500}[moment];
+  document.getElementById('ref').src='../../truth/set-1121/afterlight/comparison/candidate-play-'+theme+'-0-'+ms+'.webp';
+  document.getElementById('now').src='plates/jam-'+theme+'-'+ms+'.png';
+  document.getElementById('family').src='plates/'+moment+'-'+theme+'.png';
+}
+for(const b of document.querySelectorAll('button'))b.onclick=()=>{state[b.parentNode.dataset.key]=b.value;render()};
+render();
+</script>
+</html>

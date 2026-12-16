@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterlight · Interval</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--page:#f5f2eb;--ink:#201e19;--sub:#605c54;--line:#cbc5b9;--accent:#984425}
+body.night{color-scheme:dark;--page:#1c1a17;--ink:#f7f0df;--line:#5f5850;--sub:#c6bdac;--accent:#fbba77}
+body{background:var(--page);color:var(--ink);font:16px/1.45 system-ui,sans-serif;margin:0;padding:clamp(15px,4vw,51px)}
+main{max-width:1030px;margin:auto}
+header,figcaption,.bar,footer{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:12px}
+.brand{font:700 26px Georgia,serif} small,legend{color:var(--sub);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.1em}
+h1{font:normal clamp(34px,5vw,56px)/1 Georgia,serif;letter-spacing:-.04em;margin:28px 0 10px}
+p{max-width:77ch;color:var(--sub);margin:0 0 23px}
+.bar{align-items:end;margin-bottom:22px;gap:16px}
+fieldset{padding:0;border:none;margin:0;min-width:0}legend{margin-bottom:5px}
+.group{display:flex;flex-wrap:wrap;gap:4px}button{background:transparent;color:inherit;font:600 14px system-ui,sans-serif;border:1px solid var(--line);border-radius:6px;min-height:40px;padding:7px 12px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:0 auto 24px}
+figure{margin:0;min-width:0}figcaption{border-top:1px solid var(--line);padding:12px 0;font-size:14px;font-weight:600}
+figure:last-child figcaption{color:var(--accent)} img{display:block;margin:auto;width:100%;max-width:461px;border-radius:5px}
+body.phone img{max-width:321px}body.phone section{max-width:700px}
+body.family section{grid-template-columns:1fr}body.family img{max-width:860px}
+footer{border-top:1px solid var(--line);padding-block:14px;color:var(--sub);font-size:14px}
+[hidden]{display:none}
+@media(max-width:745px){section{grid-template-columns:1fr;max-width:461px;gap:14px} .bar{justify-content:start}button{padding:7px 9px;font-size:13px}h1{margin-top:20px} figcaption{padding:7px 0}p{font-size:14px;margin-bottom:17px}}
+</style>
+<main>
+<header><span class="brand">Interval</span><small>Afterlight &nbsp; / &nbsp; Jam</small></header>
+<h1>Light on the fretboard</h1>
+<p id="detail"></p>
+<div class="bar" id="controls"></div>
+<section>
+<figure><figcaption>Before <small></small></figcaption><img alt="Previous lighting"></figure>
+<figure><figcaption>Revised <small></small></figcaption><img alt="Revised lighting"></figure>
+</section>
+<footer><span id="notes"></span><span>Chrome captures &nbsp;·&nbsp; 13 December 2026</span></footer>
+</main>
+<script>
+const frames=/*@frames*/null;
+const state={scene:'Bb',theme:'light',screen:'pc',phase:'attack'};
+const options={scene:['Scene',{Bb:'B♭maj7',F:'Fmaj7',family:'Finishes'}],theme:['Room',{light:'Day',dark:'Night'}],screen:['View',{pc:'Desktop',phone:'Phone'}],phase:['Note',{rest:'Rest',attack:'Attack',decay:'Decay',release:'Release'}]};
+for(const [key,[name,values]] of Object.entries(options)){
+ const group=document.createElement('fieldset');
+ group.id=key;
+ group.innerHTML='<legend>'+name+'</legend><div class="group"></div>';
+ for(const [value,label] of Object.entries(values)){
+  const b=document.createElement('button');b.textContent=label;b.value=value;
+  b.onclick=()=>{state[key]=value;paint()};
+  group.lastChild.append(b);
+ }
+ document.getElementById('controls').append(group);
+}
+function paint(){
+ const {scene,theme,screen}=state,family=scene==='family';
+ if(family&&state.phase==='decay')state.phase='attack';
+ const phase=state.phase;
+ document.body.className=[theme==='dark'?'night':'',family?'family':screen].join(' ');
+ document.getElementById('screen').hidden=family;
+ for(const b of document.querySelectorAll('button')){
+  b.setAttribute('aria-pressed',state[b.closest('fieldset').id]===b.value);
+  b.hidden=family&&b.value==='decay';
+ }
+ document.getElementById('detail').textContent=family?
+ 'Follow the D row across eight finishes. Watch the cool light on the fifth marker and the reflection on the paper.':
+ 'Dreamwave Horizon, first position. Watch the green root and the edges of nearby stones. The revised board also prints quiet scale notes directly on the paper.';
+ const time={rest:'At rest',attack:'180 ms',decay:'680 ms',release:'6.5 s'}[phase];
+ document.getElementById('notes').textContent=family?'Controlled lighting test · Eight notes struck together':(screen==='pc'?'High · Desktop':'Standard · Phone emulation after touch')+' · '+time;
+ document.querySelectorAll('figure').forEach((el,i)=>{
+  const key=family?[i,'family',theme,phase==='attack'?'play':phase]:[i,screen,theme,'normal',scene,phase];
+  el.querySelector('small').textContent=options.theme[1][theme]+' · '+options.scene[1][scene];
+  el.querySelector('img').src='data:image/png;base64,'+frames.bank[frames.images[key.join('-')]];
+ });
+}
+paint();
+</script></html>

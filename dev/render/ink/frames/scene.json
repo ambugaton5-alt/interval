@@ -1,0 +1,187 @@
+[
+  {
+    "suffix": "lit-light",
+    "page": "36f47ba41b10",
+    "canaries": {
+      "blank": 0,
+      "revealed": 253,
+      "changed": 184,
+      "arcMove": 1227
+    },
+    "crossing": {
+      "states": [
+        {
+          "count": 98,
+          "peak": 188,
+          "darken": 53
+        },
+        {
+          "count": 0,
+          "peak": 0,
+          "darken": 0
+        },
+        {
+          "count": 98,
+          "peak": 188,
+          "darken": 53
+        }
+      ],
+      "cast": {
+        "count": 504,
+        "peak": 120,
+        "darken": 114
+      }
+    },
+    "measurement": {
+      "faces": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lettering": {
+        "count": 159,
+        "peak": 201,
+        "darken": 197
+      }
+    },
+    "players": {
+      "spoken": "Minor 2nd, F♯2 to G2",
+      "blocked": true,
+      "visit": {
+        "id": "visit:141,277",
+        "baseline": 4.21,
+        "name": "F♯",
+        "copies": 1,
+        "filter": "opacity(0)"
+      },
+      "lockCleared": true
+    }
+  },
+  {
+    "suffix": "lit-dark",
+    "page": "36f47ba41b10",
+    "crossing": {
+      "states": [
+        {
+          "count": 91,
+          "peak": 146,
+          "darken": 0
+        },
+        {
+          "count": 0,
+          "peak": 0,
+          "darken": 0
+        },
+        {
+          "count": 91,
+          "peak": 146,
+          "darken": 0
+        }
+      ],
+      "cast": {
+        "count": 401,
+        "peak": 117,
+        "darken": 33
+      }
+    },
+    "measurement": {
+      "faces": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lettering": {
+        "count": 142,
+        "peak": 157,
+        "darken": 1
+      }
+    }
+  },
+  {
+    "suffix": "phone",
+    "page": "36f47ba41b10",
+    "rasterMs": {
+      "octaves": 2.7000000029802322,
+      "triads": 0.6999999955296516,
+      "stack": 0.5
+    }
+  },
+  {
+    "suffix": "flat-light",
+    "page": "36f47ba41b10",
+    "crossing": {
+      "states": [
+        {
+          "count": 77,
+          "peak": 213,
+          "darken": 57
+        },
+        {
+          "count": 0,
+          "peak": 0,
+          "darken": 0
+        },
+        {
+          "count": 77,
+          "peak": 213,
+          "darken": 57
+        }
+      ]
+    },
+    "measurement": {
+      "faces": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lettering": {
+        "count": 134,
+        "peak": 225,
+        "darken": 222
+      }
+    }
+  },
+  {
+    "suffix": "flat-dark",
+    "page": "36f47ba41b10",
+    "crossing": {
+      "states": [
+        {
+          "count": 77,
+          "peak": 204,
+          "darken": 0
+        },
+        {
+          "count": 0,
+          "peak": 0,
+          "darken": 0
+        },
+        {
+          "count": 77,
+          "peak": 204,
+          "darken": 0
+        }
+      ]
+    },
+    "measurement": {
+      "faces": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lettering": {
+        "count": 134,
+        "peak": 214,
+        "darken": 0
+      }
+    }
+  }
+]

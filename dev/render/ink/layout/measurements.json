@@ -1,0 +1,597 @@
+{
+  "head": "bc21e71 + working changes",
+  "layoutIndex": "3d9ea5b818e0510a",
+  "playbackIndex": "d7153cadbb3ccdc8",
+  "lenses": "35b94d5bb0883a2d",
+  "layout": [
+    {
+      "tag": "grip-1366-768-light-right",
+      "mode": "path-traced",
+      "samples": 256,
+      "device": [
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        1,
+        [
+          4076,
+          642
+        ]
+      ],
+      "fw": 86,
+      "vert": false,
+      "spanCount": 0,
+      "stopCount": 17,
+      "contrast": [
+        6.45
+      ],
+      "gap": 10.980000000000018
+    },
+    {
+      "tag": "map-1366-768-light-right",
+      "mode": "path-traced",
+      "samples": 256,
+      "device": [
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        1,
+        [
+          2350,
+          684
+        ]
+      ],
+      "fw": 48.81160655859723,
+      "vert": false,
+      "spanCount": 9,
+      "stopCount": 84,
+      "contrast": [
+        6.91,
+        7.35,
+        7.61,
+        7.14,
+        7.87,
+        7.1,
+        7.09,
+        7.03,
+        7.81
+      ]
+    },
+    {
+      "tag": "nps-1366-768-light-right",
+      "mode": "path-traced",
+      "samples": 256,
+      "device": [
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        1,
+        [
+          2350,
+          684
+        ]
+      ],
+      "fw": 48.81160655859723,
+      "vert": false,
+      "spanCount": 4,
+      "stopCount": 79,
+      "contrast": [
+        5.55,
+        7.65,
+        5.9,
+        6.91
+      ]
+    },
+    {
+      "tag": "grip-1366-768-dark-right",
+      "mode": "path-traced",
+      "samples": 256,
+      "device": [
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        1,
+        [
+          4076,
+          642
+        ]
+      ],
+      "fw": 86,
+      "vert": false,
+      "spanCount": 0,
+      "stopCount": 17,
+      "contrast": [
+        15.86
+      ],
+      "gap": 10.980000000000018
+    },
+    {
+      "tag": "map-1366-768-dark-right",
+      "mode": "path-traced",
+      "samples": 256,
+      "device": [
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        1,
+        [
+          2350,
+          684
+        ]
+      ],
+      "fw": 48.81160655859723,
+      "vert": false,
+      "spanCount": 9,
+      "stopCount": 84,
+      "contrast": [
+        8.96,
+        11.48,
+        9.26,
+        11.59,
+        9.7,
+        10.06,
+        9.23,
+        9.93,
+        9.07
+      ]
+    },
+    {
+      "tag": "nps-1366-768-dark-right",
+      "mode": "path-traced",
+      "samples": 256,
+      "device": [
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        1,
+        [
+          2350,
+          684
+        ]
+      ],
+      "fw": 48.81160655859723,
+      "vert": false,
+      "spanCount": 4,
+      "stopCount": 79,
+      "contrast": [
+        8.86,
+        11.68,
+        9.05,
+        9.89
+      ]
+    }
+  ],
+  "fallback": [
+    {
+      "tag": "grip-1366-768-light-right",
+      "mode": "svg",
+      "samples": 0,
+      "fw": 86,
+      "vert": false,
+      "spanCount": 0,
+      "stopCount": 17,
+      "contrast": [
+        16.12
+      ],
+      "gap": 10.980000000000018
+    },
+    {
+      "tag": "map-1366-768-light-right",
+      "mode": "svg",
+      "samples": 0,
+      "fw": 48.81160655859723,
+      "vert": false,
+      "spanCount": 9,
+      "stopCount": 84,
+      "contrast": [
+        16.78,
+        16.78,
+        16.78,
+        16.78,
+        16.78,
+        16.43,
+        16.78,
+        16.78,
+        16.78
+      ]
+    },
+    {
+      "tag": "nps-1366-768-light-right",
+      "mode": "svg",
+      "samples": 0,
+      "fw": 48.81160655859723,
+      "vert": false,
+      "spanCount": 4,
+      "stopCount": 79,
+      "contrast": [
+        16.78,
+        16.78,
+        15.33,
+        16.78
+      ]
+    },
+    {
+      "tag": "grip-1366-768-dark-right",
+      "mode": "svg",
+      "samples": 0,
+      "fw": 86,
+      "vert": false,
+      "spanCount": 0,
+      "stopCount": 17,
+      "contrast": [
+        14.68
+      ],
+      "gap": 10.980000000000018
+    },
+    {
+      "tag": "map-1366-768-dark-right",
+      "mode": "svg",
+      "samples": 0,
+      "fw": 48.81160655859723,
+      "vert": false,
+      "spanCount": 9,
+      "stopCount": 84,
+      "contrast": [
+        14.67,
+        15.83,
+        14.8,
+        15.97,
+        14.8,
+        15.09,
+        14.67,
+        15.54,
+        14.8
+      ]
+    },
+    {
+      "tag": "nps-1366-768-dark-right",
+      "mode": "svg",
+      "samples": 0,
+      "fw": 48.81160655859723,
+      "vert": false,
+      "spanCount": 4,
+      "stopCount": 79,
+      "contrast": [
+        14.8,
+        15.83,
+        14.14,
+        15.68
+      ]
+    },
+    {
+      "tag": "grip-412-749-dark-right",
+      "mode": "svg",
+      "fw": 45.2883905166114,
+      "vert": false,
+      "spanCount": 0,
+      "stopCount": 17,
+      "contrast": [
+        15.44
+      ],
+      "gap": 6.007703388150931
+    },
+    {
+      "tag": "grip-zoom-412-749-dark-right",
+      "mode": "svg",
+      "fw": 56.61048814576425,
+      "vert": false,
+      "spanCount": 0,
+      "stopCount": 17,
+      "contrast": [
+        15.44
+      ],
+      "gap": 10.235355391973476
+    },
+    {
+      "tag": "grip-upright-412-749-dark-right",
+      "mode": "svg",
+      "fw": 56.61048814576425,
+      "vert": true,
+      "spanCount": 0,
+      "stopCount": 17,
+      "contrast": [
+        14.63
+      ],
+      "gap": 15.730000000000018
+    },
+    {
+      "tag": "map-412-749-dark-right",
+      "mode": "svg",
+      "fw": 44.04971518761114,
+      "vert": false,
+      "spanCount": 9,
+      "stopCount": 84,
+      "contrast": [
+        14.8,
+        15.71
+      ]
+    },
+    {
+      "tag": "map-zoom-412-749-dark-right",
+      "mode": "svg",
+      "fw": 55.062143984513924,
+      "vert": false,
+      "spanCount": 9,
+      "stopCount": 84,
+      "contrast": [
+        14.8,
+        15.71
+      ]
+    },
+    {
+      "tag": "map-upright-412-749-dark-right",
+      "mode": "svg",
+      "fw": 55.062143984513924,
+      "vert": true,
+      "spanCount": 9,
+      "stopCount": 84,
+      "contrast": [
+        14.8,
+        14.8,
+        14.8
+      ]
+    },
+    {
+      "tag": "nps-412-749-dark-right",
+      "mode": "svg",
+      "fw": 44.04971518761114,
+      "vert": false,
+      "spanCount": 4,
+      "stopCount": 79,
+      "contrast": [
+        14.8
+      ]
+    },
+    {
+      "tag": "nps-zoom-412-749-dark-right",
+      "mode": "svg",
+      "fw": 55.062143984513924,
+      "vert": false,
+      "spanCount": 4,
+      "stopCount": 79,
+      "contrast": [
+        14.8
+      ]
+    },
+    {
+      "tag": "nps-upright-412-749-dark-right",
+      "mode": "svg",
+      "fw": 55.062143984513924,
+      "vert": true,
+      "spanCount": 4,
+      "stopCount": 79,
+      "contrast": [
+        14.8
+      ]
+    },
+    {
+      "tag": "grip-320-600-light-left",
+      "mode": "svg",
+      "fw": 44.04971518761114,
+      "vert": false,
+      "spanCount": 0,
+      "stopCount": 17,
+      "contrast": [
+        16.78
+      ],
+      "gap": 5.77326597343307
+    },
+    {
+      "tag": "grip-zoom-320-600-light-left",
+      "mode": "svg",
+      "fw": 55.062143984513924,
+      "vert": false,
+      "spanCount": 0,
+      "stopCount": 17,
+      "contrast": [
+        16.78
+      ],
+      "gap": 9.491706906557964
+    },
+    {
+      "tag": "grip-upright-320-600-light-left",
+      "mode": "svg",
+      "fw": 55.062143984513924,
+      "vert": true,
+      "spanCount": 0,
+      "stopCount": 17,
+      "contrast": [
+        16.78
+      ],
+      "gap": 17.340000000000003
+    },
+    {
+      "tag": "map-320-600-light-left",
+      "mode": "svg",
+      "fw": 44.04971518761114,
+      "vert": false,
+      "spanCount": 9,
+      "stopCount": 84,
+      "contrast": [
+        16.78,
+        16.78
+      ]
+    },
+    {
+      "tag": "map-zoom-320-600-light-left",
+      "mode": "svg",
+      "fw": 55.062143984513924,
+      "vert": false,
+      "spanCount": 9,
+      "stopCount": 84,
+      "contrast": [
+        16.78,
+        16.78
+      ]
+    },
+    {
+      "tag": "map-upright-320-600-light-left",
+      "mode": "svg",
+      "fw": 55.062143984513924,
+      "vert": true,
+      "spanCount": 9,
+      "stopCount": 84,
+      "contrast": [
+        16.78,
+        16.78
+      ]
+    },
+    {
+      "tag": "nps-320-600-light-left",
+      "mode": "svg",
+      "fw": 37.792793690348184,
+      "vert": false,
+      "spanCount": 4,
+      "stopCount": 79,
+      "contrast": [
+        16.78
+      ]
+    },
+    {
+      "tag": "nps-zoom-320-600-light-left",
+      "mode": "svg",
+      "fw": 47.24099211293523,
+      "vert": false,
+      "spanCount": 4,
+      "stopCount": 79,
+      "contrast": [
+        16.78
+      ]
+    },
+    {
+      "tag": "nps-upright-320-600-light-left",
+      "mode": "svg",
+      "fw": 47.24099211293523,
+      "vert": true,
+      "spanCount": 4,
+      "stopCount": 79,
+      "contrast": [
+        16.78
+      ]
+    },
+    {
+      "tag": "grip-808-325-dark-right",
+      "mode": "svg",
+      "fw": 66,
+      "vert": false,
+      "spanCount": 0,
+      "stopCount": 17,
+      "contrast": [
+        15.44
+      ],
+      "gap": 6.650000000000006
+    },
+    {
+      "tag": "map-808-325-dark-right",
+      "mode": "svg",
+      "fw": 34,
+      "vert": false,
+      "spanCount": 9,
+      "stopCount": 84,
+      "contrast": [
+        14.8,
+        15.82,
+        14.8,
+        15.86,
+        14.8,
+        15.82,
+        14.8
+      ]
+    },
+    {
+      "tag": "nps-808-325-dark-right",
+      "mode": "svg",
+      "fw": 34,
+      "vert": false,
+      "spanCount": 4,
+      "stopCount": 79,
+      "contrast": [
+        14.8,
+        15.97,
+        14.8
+      ]
+    }
+  ],
+  "playback": {
+    "frames": 733,
+    "measurements": 797,
+    "visibleTraced": 797,
+    "motionSpp": [
+      0,
+      12,
+      8
+    ],
+    "states": {
+      "before": {
+        "mode": "path-traced",
+        "spp": 256,
+        "motion": 0,
+        "lamps": [],
+        "starts": {}
+      },
+      "major": {
+        "mode": "path-traced",
+        "spp": 256,
+        "motion": 8,
+        "lamps": [
+          "0:1",
+          "1:3",
+          "2:3",
+          "3:2",
+          "4:1",
+          "5:1"
+        ],
+        "starts": {
+          "0:1": 39505.40000000596,
+          "1:3": 39520.59999999404,
+          "2:3": 39538,
+          "3:2": 39566.5,
+          "4:1": 39583.79999999702,
+          "5:1": 39599.90000000596
+        }
+      },
+      "minor": {
+        "mode": "path-traced",
+        "spp": 256,
+        "motion": 8,
+        "lamps": [
+          "0:1",
+          "1:3",
+          "2:3",
+          "3:1",
+          "4:1",
+          "5:1"
+        ],
+        "starts": {
+          "0:1": 39505.40000000596,
+          "1:3": 39520.59999999404,
+          "2:3": 39538,
+          "3:1": 40892.90000000596,
+          "4:1": 39583.79999999702,
+          "5:1": 39599.90000000596
+        }
+      },
+      "after": {
+        "mode": "path-traced",
+        "spp": 256,
+        "motion": 0,
+        "lamps": [],
+        "starts": {}
+      },
+      "released": {
+        "mode": "path-traced",
+        "spp": 256,
+        "motion": 0,
+        "lamps": [],
+        "starts": {}
+      }
+    }
+  },
+  "sha256": {
+    "before.png": "0e55686877198f4309e4eca778e8577127669d3e086ee2f2f86a107c07edc80c",
+    "comparison.mp4": "5317db8c62f43b073409a9a1436671843b6b0e94bb9a4ace8e48c38d98accee6",
+    "grip-day.png": "af937eafdbf6807ac8ef652c1c1b4a246f829d1f604544a17c861129cd2f0354",
+    "grip-night.png": "fb1c0e6ec33cd968ef38ac52de8cfd8977e2d549474fc9bcbc7797d20609e04e",
+    "major.png": "8c01af5c4e8183e5b87452189f2798ef2407bec238ff94d2238f3ad93d17fe36",
+    "map-day.png": "03ca8ddaa91105ad78819af8b3113841c4b035db02216443c94f0b04934c44e0",
+    "map-night.png": "5078df694004ef2079a5022f86af2c641c5ad9c479043e45f7f08fa035547e78",
+    "minor.png": "5e7ab6b419b6d20483de5a28ca52bdbff845ad75de3a4ec013396a3259c83460",
+    "nps-day.png": "5c96adcf07908f947deb3e391f0364754d9b5056205ab8f6381225b9ecdc5577",
+    "nps-night.png": "a60f36e9deac01fa516b9fbb64dc96e1901c04303771db0ceda1b4305bc712ba",
+    "released.png": "7320100cc075ef59ecb367b008e4a4d967d8a3b08982ddbdaa08f7df9a018736"
+  }
+}

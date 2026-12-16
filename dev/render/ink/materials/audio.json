@@ -1,0 +1,10 @@
+{
+  "sr": 48000,
+  "frames": 674976,
+  "peak": 0.40826722979545593,
+  "channels": 2,
+  "clockSamples": 61,
+  "offsetRangeMs": 0.4482421875,
+  "startTrimFrames": -2685,
+  "endPadFrames": 0
+}

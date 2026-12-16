@@ -1,0 +1,16 @@
+Interval Opal · PC prototype
+
+Open Interval Prototype.exe for Neck or Open Jam.cmd for Jam.
+Use High graphics in Chrome or Edge on Windows. Keep the app folder
+beside the launcher. Each session starts with disposable settings.
+
+Hold an ordinary black note. Look at the lit inscription, its fine opal
+ring and the light on the paper and neighbouring pieces. Try Degrees
+or Both under Labels. In Jam play a chord for several simultaneous lights.
+
+Select one position on Neck or try the lesson A chord grows into a scale.
+The study light comes from upper right, opposite the room window.
+Switch between Auto and Off in Look & display.
+
+Alt+L reverses the room light. Alt+G switches glaze. Alt+F changes the
+night fill. Alt+M switches renderer and may pause during compilation.

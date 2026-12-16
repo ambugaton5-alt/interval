@@ -1,0 +1,157 @@
+{
+  "errors": [],
+  "materials": {
+    "gain": 1,
+    "lift": -0.6
+  },
+  "dark": {
+    "initial": {
+      "route": "#/fretboard/shapes?box=all",
+      "tier": "high",
+      "ready": true,
+      "dark": true,
+      "ink": 75,
+      "study": "off",
+      "marks": 84,
+      "mode": "path-traced",
+      "spp": 256,
+      "motionSpp": 0,
+      "linkMs": 35172.79999999702,
+      "canvases": 1
+    },
+    "requests": [
+      "/optics/folio.js",
+      "/optics/fibre.bin",
+      "/optics/night-light.bin",
+      "/optics/night-shadow.bin",
+      "/optics/night-face.bin",
+      "/optics/night-aux.bin",
+      "/optics/lens.bin",
+      "/optics/field-stop.bin",
+      "/optics/crown.bin"
+    ],
+    "note": {
+      "peak": 0.9734452903984125,
+      "body": 0.29110671167734953,
+      "contrast": 3.000366909714994,
+      "letterWhite": 251,
+      "letterSpread": 1,
+      "shoulderWhite": 53
+    },
+    "degrees": {
+      "peak": 0.9734452903984125,
+      "body": 0.2672551391832686,
+      "contrast": 3.22593762557523,
+      "letterWhite": 251,
+      "letterSpread": 1,
+      "shoulderWhite": 51
+    },
+    "both": {
+      "peak": 0.9728128875296275,
+      "body": 0.2637004427968086,
+      "contrast": 3.2604763908227192,
+      "letterWhite": 251,
+      "letterSpread": 1,
+      "shoulderWhite": 51
+    },
+    "red": {
+      "peak": 0.9734452903984125,
+      "body": 0.2824409860386468,
+      "contrast": 3.07857735170908,
+      "letterWhite": 251,
+      "letterSpread": 1,
+      "shoulderWhite": 150
+    },
+    "jade": {
+      "peak": 0.9734452903984125,
+      "body": 0.3069269474258508,
+      "contrast": 2.867380279856921,
+      "letterWhite": 251,
+      "letterSpread": 1,
+      "shoulderWhite": 85
+    },
+    "cobalt": {
+      "peak": 0.9734452903984125,
+      "body": 0.21199747660714902,
+      "contrast": 3.9063173571439136,
+      "letterWhite": 251,
+      "letterSpread": 1,
+      "shoulderWhite": 59
+    }
+  },
+  "light": {
+    "initial": {
+      "route": "#/fretboard/shapes?box=all",
+      "tier": "high",
+      "ready": true,
+      "dark": false,
+      "ink": 75,
+      "study": "off",
+      "marks": 84,
+      "mode": "path-traced",
+      "spp": 256,
+      "motionSpp": 0,
+      "linkMs": 2170.5,
+      "canvases": 1
+    },
+    "requests": [
+      "/optics/folio.js",
+      "/optics/fibre.bin",
+      "/optics/day-light.bin",
+      "/optics/day-shadow.bin",
+      "/optics/day-face.bin",
+      "/optics/day-aux.bin",
+      "/optics/lens.bin",
+      "/optics/field-stop.bin",
+      "/optics/crown.bin"
+    ],
+    "note": {
+      "peak": 0.9734452903984125,
+      "body": 0.2871997726018375,
+      "contrast": 3.035130428770745,
+      "letterWhite": 251,
+      "letterSpread": 1,
+      "shoulderWhite": 150
+    },
+    "degrees": {
+      "peak": 0.9734452903984125,
+      "body": 0.2659300543398722,
+      "contrast": 3.239467965581418,
+      "letterWhite": 251,
+      "letterSpread": 1,
+      "shoulderWhite": 150
+    },
+    "both": {
+      "peak": 0.9728128875296275,
+      "body": 0.26228277668370137,
+      "contrast": 3.2752779336453557,
+      "letterWhite": 251,
+      "letterSpread": 1,
+      "shoulderWhite": 149
+    },
+    "red": {
+      "peak": 0.9734452903984125,
+      "body": 0.24276417605757095,
+      "contrast": 3.4958009691635086,
+      "letterWhite": 251,
+      "letterSpread": 1,
+      "shoulderWhite": 126
+    },
+    "jade": {
+      "peak": 0.9734452903984125,
+      "body": 0.3069269474258508,
+      "contrast": 2.867380279856921,
+      "letterWhite": 251,
+      "letterSpread": 1,
+      "shoulderWhite": 179
+    },
+    "cobalt": {
+      "peak": 0.9734452903984125,
+      "body": 0.21800936562531897,
+      "contrast": 3.8186922610354004,
+      "letterWhite": 251,
+      "letterSpread": 0,
+      "shoulderWhite": 155
+    }
+  }
+}

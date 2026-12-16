@@ -1,0 +1,322 @@
+{
+  "source": {
+    "rig": {
+      "scene": "6fc5a960c80b0a4f6aaf71996d5eb3df378146f74bbd2c23a99d677d6867f98a",
+      "plate": "502faaeef37999834c6e724c34fec4fa3ce4cdfddb5ab5d43330b3f8c78f5f97",
+      "renderer": "ff34cb327c30cc19b70a5ed4a274ed5f51bbda51898defff4fee67da1982b9d2",
+      "archive": "a69c4449cc0d6a16eeeac61a5b426f188e74a5419507f6303f26ed657e290e64",
+      "room": "dfc8505761018d644997a803f332339328af2b53e82023fb3bec37cefdf43b83",
+      "fonts": {
+        "fonts/folio-instrument-normal-2ee17598a9.woff2": "2ee17598a98d8a59e4df8152d015bec9ab8e4d5672cc0ab42bef806b568e3971",
+        "fonts/folio-accidentals-normal-edc803650d.woff2": "edc803650db9e92292f53c3ebb601f3c350925cc39747dc7d2e0e6f5d1e33498"
+      }
+    },
+    "adaptedPlate": "f7a497e1c34f5b731bb2a942ff8b2043be38cbc404b529b079a26ede9b9365f1",
+    "layout": "b302be328dd72569792436b1a643b50656dd3234b8c3bd8e7e4ea5ee2adbd0f6",
+    "input": "7e5cf58959d372a14b8b957dfffd91852438f9d06a468d5eee9a7d833ca6ac14",
+    "focus": "3:9",
+    "centre": [
+      660,
+      182
+    ],
+    "radius": 15,
+    "width": 1320,
+    "height": 364,
+    "ratio": 2,
+    "projection": "tiltY .296, centred on E, compensate string spacing",
+    "stock": "Procedural paper with six strings, nut and 22 measured fret rules"
+  },
+  "frames": {
+    "day-solo-rest": {
+      "W": 1144,
+      "H": 315.4666666666667,
+      "dpr": 2.3076923076923075,
+      "cw": 2640,
+      "ch": 728,
+      "night": false,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": -1,
+      "exposure1121": 0.06,
+      "faces": [],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 86,
+      "elapsedMs": 985,
+      "fonts": [
+        "Instrument Sans",
+        "Folio Accidentals"
+      ],
+      "visible": 1,
+      "sha256": "6a61194d652b496b7f5536b46869d0df327c3156f33cac4549c1d72a70f38fa0",
+      "sizeSHA": "15869486adc734b94d5fcf60137d9afb1c6be59a23bdd6bc128186c69a16c88c"
+    },
+    "day-solo-lit": {
+      "W": 1144,
+      "H": 315.4666666666667,
+      "dpr": 2.3076923076923075,
+      "cw": 2640,
+      "ch": 728,
+      "night": false,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": -1,
+      "exposure1121": 0.06,
+      "faces": [
+        {
+          "label": "E",
+          "I": 0.82,
+          "lift": 1.91
+        }
+      ],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 46,
+      "elapsedMs": 659,
+      "fonts": [
+        "Instrument Sans",
+        "Folio Accidentals"
+      ],
+      "visible": 1,
+      "sha256": "ecaaeca32bb5983f7841c8f464275f891eb50bdb53a696586bca178b166c0cf6",
+      "sizeSHA": "31ac5c2e7dc6f00b1d124ba781cdc11853179c956f37964cb1c954aebea64737"
+    },
+    "day-dense-rest": {
+      "W": 1144,
+      "H": 315.4666666666667,
+      "dpr": 2.3076923076923075,
+      "cw": 2640,
+      "ch": 728,
+      "night": false,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": -1,
+      "exposure1121": 0.06,
+      "faces": [],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 65,
+      "elapsedMs": 1051,
+      "fonts": [
+        "Instrument Sans",
+        "Folio Accidentals"
+      ],
+      "visible": 84,
+      "sha256": "02dd8ff569cb5f75f678defc26b9cd22ca953a3b97a2f00e55900a591e92589e",
+      "sizeSHA": "b11b85a872f530bdbb632b496a2e440dae16e402699a076d20395d85b895852f"
+    },
+    "day-dense-lit": {
+      "W": 1144,
+      "H": 315.4666666666667,
+      "dpr": 2.3076923076923075,
+      "cw": 2640,
+      "ch": 728,
+      "night": false,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": -1,
+      "exposure1121": 0.06,
+      "faces": [
+        {
+          "label": "E",
+          "I": 0.82,
+          "lift": 1.91
+        }
+      ],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 61,
+      "elapsedMs": 1034,
+      "fonts": [
+        "Instrument Sans",
+        "Folio Accidentals"
+      ],
+      "visible": 84,
+      "sha256": "9296d32481bd7d2d97cfe5fd388e18efa75e58ee2683136ea0348b34a9c60995",
+      "sizeSHA": "07c75d0336e178485de2696e6a0fff152ca3c71a1c416e128cd829e0bf8c0ae5"
+    },
+    "night-solo-rest": {
+      "W": 1144,
+      "H": 315.4666666666667,
+      "dpr": 2.3076923076923075,
+      "cw": 2640,
+      "ch": 728,
+      "night": true,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": -1,
+      "exposure1121": -0.09,
+      "faces": [],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 48,
+      "elapsedMs": 663,
+      "fonts": [
+        "Instrument Sans",
+        "Folio Accidentals"
+      ],
+      "visible": 1,
+      "sha256": "663f199c0e819cb50137e6a2a4c5d8c972013bdfc3be30985fbd225460840dcd",
+      "sizeSHA": "c9c097cc5bffd00766f1921e9fe8c543efa978ed0b71f2bb7ea9cfa3743d097c"
+    },
+    "night-solo-lit": {
+      "W": 1144,
+      "H": 315.4666666666667,
+      "dpr": 2.3076923076923075,
+      "cw": 2640,
+      "ch": 728,
+      "night": true,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": -1,
+      "exposure1121": -0.09,
+      "faces": [
+        {
+          "label": "E",
+          "I": 0.82,
+          "lift": 1.91
+        }
+      ],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 44,
+      "elapsedMs": 663,
+      "fonts": [
+        "Instrument Sans",
+        "Folio Accidentals"
+      ],
+      "visible": 1,
+      "sha256": "e105e79479268e5b32c499b2bfbeca205db2879ac7c2d76fe4f633c583c19997",
+      "sizeSHA": "ebae0f90e157aa24c33e3e754f715ee5df0e48ebfcc1ec608046621250f73157"
+    },
+    "night-dense-rest": {
+      "W": 1144,
+      "H": 315.4666666666667,
+      "dpr": 2.3076923076923075,
+      "cw": 2640,
+      "ch": 728,
+      "night": true,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": -1,
+      "exposure1121": -0.09,
+      "faces": [],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 70,
+      "elapsedMs": 1005,
+      "fonts": [
+        "Instrument Sans",
+        "Folio Accidentals"
+      ],
+      "visible": 84,
+      "sha256": "6d6075d394f762834f75103562793bbcd6157281e9bc0892a3090ce9edff64bc",
+      "sizeSHA": "6fd64a04323ba8dff42761d4b887d08d1590f095451a2128a31f9582ffe5d003"
+    },
+    "night-dense-lit": {
+      "W": 1144,
+      "H": 315.4666666666667,
+      "dpr": 2.3076923076923075,
+      "cw": 2640,
+      "ch": 728,
+      "night": true,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": -1,
+      "exposure1121": -0.09,
+      "faces": [
+        {
+          "label": "E",
+          "I": 0.82,
+          "lift": 1.91
+        }
+      ],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 71,
+      "elapsedMs": 1030,
+      "fonts": [
+        "Instrument Sans",
+        "Folio Accidentals"
+      ],
+      "visible": 84,
+      "sha256": "8f15dbb1f000e6a3027080347c62c5cfad661ec3922a9b7972e19d94e8da2387",
+      "sizeSHA": "9a3db5ebd77d606cf31bf6f18c6b0e63ff013c530d3750b943b6461007f0246c"
+    }
+  },
+  "chrome": "158.0.8127.109",
+  "signals": {
+    "day": {
+      "rest": {
+        "changed": 2821,
+        "peak": 13,
+        "mean": 0.8650925925925926
+      },
+      "lit": {
+        "changed": 2611,
+        "peak": 13,
+        "mean": 0.8091666666666667
+      },
+      "attackSolo": {
+        "changed": 3600,
+        "peak": 216,
+        "mean": 28.98351851851852
+      },
+      "attackDense": {
+        "changed": 3599,
+        "peak": 217,
+        "mean": 29.263148148148147
+      },
+      "maxOtherCentreMAE": 0.05,
+      "smallestRemoteChange": 46.48083333333334
+    },
+    "night": {
+      "rest": {
+        "changed": 598,
+        "peak": 5,
+        "mean": 0.10203703703703704
+      },
+      "lit": {
+        "changed": 519,
+        "peak": 6,
+        "mean": 0.06824074074074074
+      },
+      "attackSolo": {
+        "changed": 3600,
+        "peak": 237,
+        "mean": 30.5475
+      },
+      "attackDense": {
+        "changed": 3600,
+        "peak": 237,
+        "mean": 30.572222222222223
+      },
+      "maxOtherCentreMAE": 0.02,
+      "smallestRemoteChange": 11.206666666666667
+    }
+  }
+}

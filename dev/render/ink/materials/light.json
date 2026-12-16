@@ -1,0 +1,583 @@
+{
+  "viewport": {
+    "width": 1366,
+    "height": 768
+  },
+  "build": {
+    "index.html": "e32096bf7c4e4cecaf469fc61030172f3f306532f0825a7e08cf1d8739658356",
+    "optics/folio.js": "e58c78ef9aba25b086d54b117f7dd6283ede5fa92f10798be24daf428d041b44",
+    "optics/crown.bin": "79df10b0321ffbd57320385d51afe2a86e3cc3261727aeeb5724c76bcb13e20f",
+    "lenses.js": "555ef89e662dee0f0f8f8ccb9cf63c9e176b2f12c79402350a5bd11663195189"
+  },
+  "rooms": {
+    "light": {
+      "precomputed": {
+        "mode": "precomputed",
+        "spp": 0,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "width": 2350,
+        "height": 684,
+        "ids": [
+          "4:13",
+          "4:1"
+        ],
+        "separation": 45.34666849772135,
+        "pixels": [
+          1464,
+          2768
+        ],
+        "samples": [
+          {
+            "I": 0,
+            "projectFar": false,
+            "face": 0.434266304057804,
+            "paper": 0.8325973356390275,
+            "lamps": [],
+            "motion": 0
+          },
+          {
+            "I": 0.1,
+            "projectFar": false,
+            "face": 0.7801046736253415,
+            "paper": 0.8686202881653184,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 0
+          },
+          {
+            "I": 0.25,
+            "projectFar": false,
+            "face": 1.3305083728227458,
+            "paper": 0.9259555077966238,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 0
+          },
+          {
+            "I": 0.5,
+            "projectFar": false,
+            "face": 2.3321339758367485,
+            "paper": 1.0302978140770356,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 0
+          },
+          {
+            "I": 0.75,
+            "projectFar": false,
+            "face": 3.4391689613217213,
+            "paper": 1.14561838359502,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 0
+          },
+          {
+            "I": 1,
+            "projectFar": false,
+            "face": 4.651781426101435,
+            "paper": 1.2719260970981134,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 0
+          },
+          {
+            "I": 1,
+            "projectFar": true,
+            "face": 4.651781426101435,
+            "paper": 1.2719260970981134,
+            "lamps": [
+              "4:13",
+              "4:1"
+            ],
+            "motion": 0
+          },
+          {
+            "I": 1,
+            "projectFar": false,
+            "face": 4.651781426101435,
+            "paper": 1.2719260970981134,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 0
+          },
+          {
+            "I": 0,
+            "projectFar": false,
+            "face": 0.434266304057804,
+            "paper": 0.8325973356390275,
+            "lamps": [],
+            "motion": 0
+          }
+        ],
+        "ratios": {
+          "face": [
+            0.08200050493238274,
+            0.21250476710339822,
+            0.4499966489413125,
+            0.7124817742936432
+          ],
+          "paper": [
+            0.08199543414060251,
+            0.2125018445128379,
+            0.4500057719449348,
+            0.712498418988996
+          ]
+        },
+        "reorder": {
+          "rms": 0,
+          "peak": 0,
+          "changed": 0,
+          "total": 7692
+        },
+        "repeat": {
+          "rms": 0,
+          "peak": 0,
+          "changed": 0,
+          "total": 7692
+        },
+        "release": {
+          "rms": 0,
+          "peak": 0,
+          "changed": 0,
+          "total": 7692
+        }
+      },
+      "path-traced": {
+        "mode": "path-traced",
+        "spp": 256,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "width": 2350,
+        "height": 684,
+        "ids": [
+          "4:13",
+          "4:1"
+        ],
+        "separation": 45.34666849772135,
+        "developedRGB": {
+          "width": 2350,
+          "height": 684,
+          "changed": 0,
+          "total": 7692,
+          "peak": 0,
+          "rms": 0
+        },
+        "pixels": [
+          1464,
+          2768
+        ],
+        "samples": [
+          {
+            "I": 0,
+            "projectFar": false,
+            "face": 0.3666087082826375,
+            "paper": 0.8292934439774883,
+            "lamps": [],
+            "motion": 24
+          },
+          {
+            "I": 0.1,
+            "projectFar": false,
+            "face": 0.7022598349982924,
+            "paper": 0.9010022113777999,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 24
+          },
+          {
+            "I": 0.25,
+            "projectFar": false,
+            "face": 1.2365252385373975,
+            "paper": 1.0151109640308886,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 24
+          },
+          {
+            "I": 0.5,
+            "projectFar": false,
+            "face": 2.2087569106471996,
+            "paper": 1.222833534196622,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 24
+          },
+          {
+            "I": 0.75,
+            "projectFar": false,
+            "face": 3.28320979550888,
+            "paper": 1.4524649030211343,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 24
+          },
+          {
+            "I": 1,
+            "projectFar": false,
+            "face": 4.460250437585382,
+            "paper": 1.7039142233787934,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 24
+          },
+          {
+            "I": 1,
+            "projectFar": true,
+            "face": 4.460250437585382,
+            "paper": 1.7039142233787934,
+            "lamps": [
+              "4:13",
+              "4:1"
+            ],
+            "motion": 24
+          },
+          {
+            "I": 1,
+            "projectFar": false,
+            "face": 4.460250437585382,
+            "paper": 1.7039142233787934,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 24
+          },
+          {
+            "I": 0,
+            "projectFar": false,
+            "face": 0.3666087082826375,
+            "paper": 0.8292934439774883,
+            "lamps": [],
+            "motion": 24
+          }
+        ],
+        "ratios": {
+          "face": [
+            0.08199328346519105,
+            0.21250431468582123,
+            0.4500023021502491,
+            0.7124710172726855
+          ],
+          "paper": [
+            0.08198841039358529,
+            0.21245495697071826,
+            0.4499551113895552,
+            0.7125047491670835
+          ]
+        },
+        "reorder": {
+          "rms": 0,
+          "peak": 0,
+          "changed": 0,
+          "total": 7692
+        },
+        "repeat": {
+          "rms": 0,
+          "peak": 0,
+          "changed": 0,
+          "total": 7692
+        },
+        "release": {
+          "rms": 0,
+          "peak": 0,
+          "changed": 0,
+          "total": 7692
+        }
+      }
+    },
+    "dark": {
+      "precomputed": {
+        "mode": "precomputed",
+        "spp": 0,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "width": 2350,
+        "height": 684,
+        "ids": [
+          "4:13",
+          "4:1"
+        ],
+        "separation": 45.34666849772135,
+        "pixels": [
+          1464,
+          2768
+        ],
+        "samples": [
+          {
+            "I": 0,
+            "projectFar": false,
+            "face": 0.318909024931694,
+            "paper": 0.027412946513622482,
+            "lamps": [],
+            "motion": 0
+          },
+          {
+            "I": 0.1,
+            "projectFar": false,
+            "face": 0.6647685733649249,
+            "paper": 0.03577259372424528,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 0
+          },
+          {
+            "I": 0.25,
+            "projectFar": false,
+            "face": 1.2151332500853824,
+            "paper": 0.04907675285559858,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 0
+          },
+          {
+            "I": 0.5,
+            "projectFar": false,
+            "face": 2.216761854828381,
+            "paper": 0.07328811821909999,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 0
+          },
+          {
+            "I": 0.75,
+            "projectFar": false,
+            "face": 3.323813183060109,
+            "paper": 0.10004955357898866,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 0
+          },
+          {
+            "I": 1,
+            "projectFar": false,
+            "face": 4.536480346012636,
+            "paper": 0.1293600446226969,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 0
+          },
+          {
+            "I": 1,
+            "projectFar": true,
+            "face": 4.536480346012636,
+            "paper": 0.1293600446226969,
+            "lamps": [
+              "4:13",
+              "4:1"
+            ],
+            "motion": 0
+          },
+          {
+            "I": 1,
+            "projectFar": false,
+            "face": 4.536480346012636,
+            "paper": 0.1293600446226969,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 0
+          },
+          {
+            "I": 0,
+            "projectFar": false,
+            "face": 0.318909024931694,
+            "paper": 0.027412946513622482,
+            "lamps": [],
+            "motion": 0
+          }
+        ],
+        "ratios": {
+          "face": [
+            0.0820044338561627,
+            0.21249770470366122,
+            0.4499871336877065,
+            0.7124726363508829
+          ],
+          "paper": [
+            0.08199985449000924,
+            0.21250047077159306,
+            0.4499899708414957,
+            0.712493130384657
+          ]
+        },
+        "reorder": {
+          "rms": 0,
+          "peak": 0,
+          "changed": 0,
+          "total": 7692
+        },
+        "repeat": {
+          "rms": 0,
+          "peak": 0,
+          "changed": 0,
+          "total": 7692
+        },
+        "release": {
+          "rms": 0,
+          "peak": 0,
+          "changed": 0,
+          "total": 7692
+        }
+      },
+      "path-traced": {
+        "mode": "path-traced",
+        "spp": 256,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "width": 2350,
+        "height": 684,
+        "ids": [
+          "4:13",
+          "4:1"
+        ],
+        "separation": 45.34666849772135,
+        "developedRGB": {
+          "width": 2350,
+          "height": 684,
+          "changed": 0,
+          "total": 7692,
+          "peak": 0,
+          "rms": 0
+        },
+        "pixels": [
+          1464,
+          2768
+        ],
+        "samples": [
+          {
+            "I": 0,
+            "projectFar": false,
+            "face": 0.2998865263058188,
+            "paper": 0.0297805394740463,
+            "lamps": [],
+            "motion": 24
+          },
+          {
+            "I": 0.1,
+            "projectFar": false,
+            "face": 0.6355496599374573,
+            "paper": 0.035634366074049406,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 24
+          },
+          {
+            "I": 0.25,
+            "projectFar": false,
+            "face": 1.1697916333141223,
+            "paper": 0.04495291627211378,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 24
+          },
+          {
+            "I": 0.5,
+            "projectFar": false,
+            "face": 2.1420117987961067,
+            "paper": 0.06190957085934678,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 24
+          },
+          {
+            "I": 0.75,
+            "projectFar": false,
+            "face": 3.2164360004696038,
+            "paper": 0.08065059419312229,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 24
+          },
+          {
+            "I": 1,
+            "projectFar": false,
+            "face": 4.393439954747268,
+            "paper": 0.10117678559584424,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 24
+          },
+          {
+            "I": 1,
+            "projectFar": true,
+            "face": 4.393439954747268,
+            "paper": 0.10117678559584424,
+            "lamps": [
+              "4:13",
+              "4:1"
+            ],
+            "motion": 24
+          },
+          {
+            "I": 1,
+            "projectFar": false,
+            "face": 4.393439954747268,
+            "paper": 0.10117678559584424,
+            "lamps": [
+              "4:13"
+            ],
+            "motion": 24
+          },
+          {
+            "I": 0,
+            "projectFar": false,
+            "face": 0.2998865263058188,
+            "paper": 0.0297805394740463,
+            "lamps": [],
+            "motion": 24
+          }
+        ],
+        "ratios": {
+          "face": [
+            0.08199798524663118,
+            0.2125061080098092,
+            0.45000640756059357,
+            0.7124737774032698
+          ],
+          "paper": [
+            0.08199067763334238,
+            0.21250944723598303,
+            0.4500100933946887,
+            0.7125032124559402
+          ]
+        },
+        "reorder": {
+          "rms": 0,
+          "peak": 0,
+          "changed": 0,
+          "total": 7692
+        },
+        "repeat": {
+          "rms": 0,
+          "peak": 0,
+          "changed": 0,
+          "total": 7692
+        },
+        "release": {
+          "rms": 0,
+          "peak": 0,
+          "changed": 0,
+          "total": 7692
+        }
+      }
+    }
+  },
+  "chrome": "158.0.8127.109"
+}

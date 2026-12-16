@@ -1,0 +1,69 @@
+[
+  {
+    "kind": "reference",
+    "sha": "a807e7768aee",
+    "chrome": "158.0.8127.109",
+    "coldDrift": [
+      39501,
+      26050,
+      26050,
+      26050,
+      26050,
+      26050,
+      26050,
+      26050
+    ],
+    "octaves": {
+      "count": 13,
+      "changed": 1935,
+      "residue": 0,
+      "coverage": 1
+    },
+    "offCentre": 161,
+    "triads": {
+      "count": 184,
+      "changed": 15625,
+      "residue": 0,
+      "coverage": 1
+    },
+    "stack": {
+      "count": 12,
+      "changed": 77500,
+      "residue": 0,
+      "coverage": 1
+    },
+    "siblings": 2
+  },
+  {
+    "kind": "control",
+    "sha": "a807e7768aee",
+    "chrome": "158.0.8127.109",
+    "coldDrift": [
+      1076,
+      1076,
+      1076,
+      1076,
+      1076
+    ],
+    "octaves": {
+      "count": 13,
+      "changed": 0,
+      "residue": 0,
+      "coverage": 0
+    },
+    "offCentre": 161,
+    "triads": {
+      "count": 184,
+      "changed": 0,
+      "residue": 0,
+      "coverage": 0
+    },
+    "stack": {
+      "count": 12,
+      "changed": 0,
+      "residue": 0,
+      "coverage": 0
+    },
+    "siblings": 2
+  }
+]

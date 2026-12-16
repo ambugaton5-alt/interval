@@ -1,0 +1,2158 @@
+{
+  "inputs": {
+    "scene": "6fc5a960c80b0a4f6aaf71996d5eb3df378146f74bbd2c23a99d677d6867f98a",
+    "plate": "502faaeef37999834c6e724c34fec4fa3ce4cdfddb5ab5d43330b3f8c78f5f97",
+    "renderer": "ff34cb327c30cc19b70a5ed4a274ed5f51bbda51898defff4fee67da1982b9d2",
+    "archive": "a69c4449cc0d6a16eeeac61a5b426f188e74a5419507f6303f26ed657e290e64",
+    "room": "dfc8505761018d644997a803f332339328af2b53e82023fb3bec37cefdf43b83",
+    "fonts": {
+      "fonts/folio-instrument-normal-2ee17598a9.woff2": "2ee17598a98d8a59e4df8152d015bec9ab8e4d5672cc0ab42bef806b568e3971",
+      "fonts/folio-accidentals-normal-edc803650d.woff2": "edc803650db9e92292f53c3ebb601f3c350925cc39747dc7d2e0e6f5d1e33498"
+    }
+  },
+  "originalChrome": "158.0.8127.109",
+  "passes": [
+    {
+      "session": 1,
+      "pass": "cold",
+      "chrome": "158.0.8127.109",
+      "records": {
+        "day-rest": {
+          "sha256": "ede9454ea9ce79cf34308607cea1b7377520cbff9d2988b086dde23076691442",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 1079,
+          "firstMs": 95,
+          "diff": {
+            "changed": 3254,
+            "peak": 3,
+            "mean": 0.0009765625,
+            "regions": {
+              "letter": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0004166666666666667
+              },
+              "rim": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000641025641025641
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 3,
+                "peak": 1,
+                "mean": 0.0008169934640522876
+              },
+              "jade": {
+                "changed": 4,
+                "peak": 1,
+                "mean": 0.002279202279202279
+              },
+              "cobalt": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0013774104683195593
+              },
+              "silent": {
+                "changed": 4,
+                "peak": 1,
+                "mean": 0.001851851851851852
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": true
+        },
+        "day-lit": {
+          "sha256": "d2364e97c2bebf612e6aa664f25f1bb70991110aa56ba352e7f387be2e1944c8",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 663,
+          "firstMs": 43,
+          "diff": {
+            "changed": 5982,
+            "peak": 7,
+            "mean": 0.0018915681757478632,
+            "regions": {
+              "letter": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "rim": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.001282051282051282
+              },
+              "face": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000744047619047619
+              },
+              "paper": {
+                "changed": 3,
+                "peak": 1,
+                "mean": 0.0008169934640522876
+              },
+              "jade": {
+                "changed": 11,
+                "peak": 1,
+                "mean": 0.007407407407407408
+              },
+              "cobalt": {
+                "changed": 9,
+                "peak": 1,
+                "mean": 0.006887052341597796
+              },
+              "silent": {
+                "changed": 4,
+                "peak": 1,
+                "mean": 0.001851851851851852
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": false
+        },
+        "day-closed": {
+          "sha256": "f981adfb7f64134347dae48cf31795c8c0b5bcaa60caa948322054722205b3f2",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 657,
+          "firstMs": 40,
+          "diff": {
+            "changed": 6906,
+            "peak": 3,
+            "mean": 0.0021310137887286325,
+            "regions": {
+              "letter": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.00020833333333333335
+              },
+              "rim": {
+                "changed": 6,
+                "peak": 1,
+                "mean": 0.004487179487179487
+              },
+              "face": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000744047619047619
+              },
+              "paper": {
+                "changed": 5,
+                "peak": 2,
+                "mean": 0.0027233115468409588
+              },
+              "jade": {
+                "changed": 21,
+                "peak": 1,
+                "mean": 0.014245014245014245
+              },
+              "cobalt": {
+                "changed": 16,
+                "peak": 1,
+                "mean": 0.011019283746556474
+              },
+              "silent": {
+                "changed": 4,
+                "peak": 1,
+                "mean": 0.001851851851851852
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": true
+        },
+        "day-reverse-rest": {
+          "sha256": "324f34ebe1856ad88533562332cee83955ca5eeca16c0b27942ac5030610b58d",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 655,
+          "firstMs": 40,
+          "diff": {
+            "changed": 6030,
+            "peak": 4,
+            "mean": 0.001847748063568376,
+            "regions": {
+              "letter": {
+                "changed": 3,
+                "peak": 1,
+                "mean": 0.000625
+              },
+              "rim": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.001282051282051282
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0005446623093681918
+              },
+              "jade": {
+                "changed": 10,
+                "peak": 1,
+                "mean": 0.005698005698005698
+              },
+              "cobalt": {
+                "changed": 6,
+                "peak": 1,
+                "mean": 0.0048209366391184574
+              },
+              "silent": {
+                "changed": 5,
+                "peak": 1,
+                "mean": 0.0011574074074074073
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": false
+        },
+        "night-rest": {
+          "sha256": "695491525e6ad1387e14ccd5e09b478bd47de02e0f1b20a67630f01107c9a9d0",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 658,
+          "firstMs": 43,
+          "diff": {
+            "changed": 404,
+            "peak": 2,
+            "mean": 0.00011659279847756411,
+            "regions": {
+              "letter": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "rim": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "jade": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "cobalt": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 5,
+          "withinRestPeak": true
+        },
+        "night-lit": {
+          "sha256": "e9d9777ae02dc913a54a9038f95719bc5a2394cb7506dbf410ea4ff8da693092",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 653,
+          "firstMs": 40,
+          "diff": {
+            "changed": 1128,
+            "peak": 5,
+            "mean": 0.0003268250033386752,
+            "regions": {
+              "letter": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "rim": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000641025641025641
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "jade": {
+                "changed": 3,
+                "peak": 1,
+                "mean": 0.002279202279202279
+              },
+              "cobalt": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0006887052341597796
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 5,
+          "withinRestPeak": true
+        },
+        "night-closed": {
+          "sha256": "1fc7522cd41c3b910c8e47f2653d4fe6baa5ebb3adb6fdf0b3287c4fb80d6723",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 650,
+          "firstMs": 33,
+          "diff": {
+            "changed": 1017,
+            "peak": 5,
+            "mean": 0.00029239491519764956,
+            "regions": {
+              "letter": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.00020833333333333335
+              },
+              "rim": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000641025641025641
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002723311546840959
+              },
+              "jade": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0011396011396011395
+              },
+              "cobalt": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 5,
+          "withinRestPeak": true
+        }
+      }
+    },
+    {
+      "session": 1,
+      "pass": "warm",
+      "chrome": "158.0.8127.109",
+      "records": {
+        "day-rest": {
+          "sha256": "184d878b7cd7e9ffc135d4009744124dda3bee1dd4a332bc2604196142a086d7",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 704,
+          "firstMs": 82,
+          "diff": {
+            "changed": 5598,
+            "peak": 3,
+            "mean": 0.001704811030982906,
+            "regions": {
+              "letter": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0004166666666666667
+              },
+              "rim": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 5,
+                "peak": 2,
+                "mean": 0.001906318082788671
+              },
+              "jade": {
+                "changed": 6,
+                "peak": 1,
+                "mean": 0.003418803418803419
+              },
+              "cobalt": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0013774104683195593
+              },
+              "silent": {
+                "changed": 5,
+                "peak": 1,
+                "mean": 0.0020833333333333333
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": true
+        },
+        "day-lit": {
+          "sha256": "b18173ee5f1571d0a84b5dbfbdfb27dba061de54d0c36c473f277f3f0ec6407a",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 648,
+          "firstMs": 34,
+          "diff": {
+            "changed": 6514,
+            "peak": 7,
+            "mean": 0.0020582411024305555,
+            "regions": {
+              "letter": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "rim": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.001282051282051282
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0005446623093681918
+              },
+              "jade": {
+                "changed": 11,
+                "peak": 1,
+                "mean": 0.006837606837606838
+              },
+              "cobalt": {
+                "changed": 9,
+                "peak": 1,
+                "mean": 0.006198347107438017
+              },
+              "silent": {
+                "changed": 4,
+                "peak": 1,
+                "mean": 0.001851851851851852
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": false
+        },
+        "day-closed": {
+          "sha256": "ed39158836b1f3f1e599df7afebfb0f10a48927784b003ddce633bbb7e61f858",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 654,
+          "firstMs": 34,
+          "diff": {
+            "changed": 5338,
+            "peak": 3,
+            "mean": 0.0016510792267628205,
+            "regions": {
+              "letter": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.00020833333333333335
+              },
+              "rim": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000641025641025641
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 6,
+                "peak": 1,
+                "mean": 0.0016339869281045752
+              },
+              "jade": {
+                "changed": 9,
+                "peak": 1,
+                "mean": 0.005698005698005698
+              },
+              "cobalt": {
+                "changed": 7,
+                "peak": 1,
+                "mean": 0.0048209366391184574
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": true
+        },
+        "day-reverse-rest": {
+          "sha256": "974a0549860110eae5b55da89a74f30a4ad3cb9bed0d528120b985d317daf419",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 648,
+          "firstMs": 33,
+          "diff": {
+            "changed": 7342,
+            "peak": 4,
+            "mean": 0.002257779113247863,
+            "regions": {
+              "letter": {
+                "changed": 4,
+                "peak": 1,
+                "mean": 0.0008333333333333334
+              },
+              "rim": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.001282051282051282
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 6,
+                "peak": 1,
+                "mean": 0.002178649237472767
+              },
+              "jade": {
+                "changed": 13,
+                "peak": 1,
+                "mean": 0.007977207977207978
+              },
+              "cobalt": {
+                "changed": 9,
+                "peak": 1,
+                "mean": 0.006887052341597796
+              },
+              "silent": {
+                "changed": 5,
+                "peak": 1,
+                "mean": 0.001388888888888889
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": false
+        },
+        "night-rest": {
+          "sha256": "cf9b3ba8ae2971abecf442724cfbff04f57f6e4f532b9bc28e9a3e7374233217",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 646,
+          "firstMs": 33,
+          "diff": {
+            "changed": 537,
+            "peak": 3,
+            "mean": 0.00015389206063034188,
+            "regions": {
+              "letter": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "rim": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "jade": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "cobalt": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 5,
+          "withinRestPeak": true
+        },
+        "night-lit": {
+          "sha256": "bc3914973ffe63f616120aad67796c7463ba814ff940f2a7e435e1e3515e695e",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 654,
+          "firstMs": 34,
+          "diff": {
+            "changed": 869,
+            "peak": 3,
+            "mean": 0.0002451839610042735,
+            "regions": {
+              "letter": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "rim": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.001282051282051282
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002723311546840959
+              },
+              "jade": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0017094017094017094
+              },
+              "cobalt": {
+                "changed": 3,
+                "peak": 1,
+                "mean": 0.002066115702479339
+              },
+              "silent": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              }
+            }
+          },
+          "referencePeak": 5,
+          "withinRestPeak": true
+        },
+        "night-closed": {
+          "sha256": "0e5aa6492f129eef47fa499a1c7ee8a64609a45cadfa5bec086e0ace0e77c617",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 654,
+          "firstMs": 33,
+          "diff": {
+            "changed": 884,
+            "peak": 5,
+            "mean": 0.00025561732104700856,
+            "regions": {
+              "letter": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.00020833333333333335
+              },
+              "rim": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000641025641025641
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002723311546840959
+              },
+              "jade": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0005698005698005698
+              },
+              "cobalt": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 5,
+          "withinRestPeak": true
+        }
+      }
+    },
+    {
+      "session": 2,
+      "pass": "cold",
+      "chrome": "158.0.8127.109",
+      "records": {
+        "day-rest": {
+          "sha256": "8dd12064e8de247593bb2b45b3bc282ccf37ba0e51d15149a865e99aec35caae",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 1046,
+          "firstMs": 98,
+          "diff": {
+            "changed": 2926,
+            "peak": 3,
+            "mean": 0.0008795322516025641,
+            "regions": {
+              "letter": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0004166666666666667
+              },
+              "rim": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000641025641025641
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0005446623093681918
+              },
+              "jade": {
+                "changed": 3,
+                "peak": 1,
+                "mean": 0.0017094017094017094
+              },
+              "cobalt": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0006887052341597796
+              },
+              "silent": {
+                "changed": 4,
+                "peak": 1,
+                "mean": 0.001851851851851852
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": true
+        },
+        "day-lit": {
+          "sha256": "d2364e97c2bebf612e6aa664f25f1bb70991110aa56ba352e7f387be2e1944c8",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 656,
+          "firstMs": 41,
+          "diff": {
+            "changed": 5982,
+            "peak": 7,
+            "mean": 0.0018915681757478632,
+            "regions": {
+              "letter": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "rim": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.001282051282051282
+              },
+              "face": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000744047619047619
+              },
+              "paper": {
+                "changed": 3,
+                "peak": 1,
+                "mean": 0.0008169934640522876
+              },
+              "jade": {
+                "changed": 11,
+                "peak": 1,
+                "mean": 0.007407407407407408
+              },
+              "cobalt": {
+                "changed": 9,
+                "peak": 1,
+                "mean": 0.006887052341597796
+              },
+              "silent": {
+                "changed": 4,
+                "peak": 1,
+                "mean": 0.001851851851851852
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": false
+        },
+        "day-closed": {
+          "sha256": "95b3e0f539ac0be8e4b92b939ef21a3b06795d284b09c5a598a3fc34ee9caff6",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 653,
+          "firstMs": 35,
+          "diff": {
+            "changed": 6898,
+            "peak": 3,
+            "mean": 0.0021260579427083335,
+            "regions": {
+              "letter": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0004166666666666667
+              },
+              "rim": {
+                "changed": 7,
+                "peak": 1,
+                "mean": 0.005128205128205128
+              },
+              "face": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000744047619047619
+              },
+              "paper": {
+                "changed": 5,
+                "peak": 2,
+                "mean": 0.0027233115468409588
+              },
+              "jade": {
+                "changed": 18,
+                "peak": 1,
+                "mean": 0.012535612535612535
+              },
+              "cobalt": {
+                "changed": 15,
+                "peak": 1,
+                "mean": 0.010330578512396695
+              },
+              "silent": {
+                "changed": 4,
+                "peak": 1,
+                "mean": 0.001851851851851852
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": true
+        },
+        "day-reverse-rest": {
+          "sha256": "324f34ebe1856ad88533562332cee83955ca5eeca16c0b27942ac5030610b58d",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 655,
+          "firstMs": 38,
+          "diff": {
+            "changed": 6030,
+            "peak": 4,
+            "mean": 0.001847748063568376,
+            "regions": {
+              "letter": {
+                "changed": 3,
+                "peak": 1,
+                "mean": 0.000625
+              },
+              "rim": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.001282051282051282
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0005446623093681918
+              },
+              "jade": {
+                "changed": 10,
+                "peak": 1,
+                "mean": 0.005698005698005698
+              },
+              "cobalt": {
+                "changed": 6,
+                "peak": 1,
+                "mean": 0.0048209366391184574
+              },
+              "silent": {
+                "changed": 5,
+                "peak": 1,
+                "mean": 0.0011574074074074073
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": false
+        },
+        "night-rest": {
+          "sha256": "695491525e6ad1387e14ccd5e09b478bd47de02e0f1b20a67630f01107c9a9d0",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 659,
+          "firstMs": 38,
+          "diff": {
+            "changed": 404,
+            "peak": 2,
+            "mean": 0.00011659279847756411,
+            "regions": {
+              "letter": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "rim": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "jade": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "cobalt": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 5,
+          "withinRestPeak": true
+        },
+        "night-lit": {
+          "sha256": "8d5db0c96e73caf7c10c234685ea583374732d3a39365ad3622c843fe37856a7",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 651,
+          "firstMs": 34,
+          "diff": {
+            "changed": 1119,
+            "peak": 5,
+            "mean": 0.0003234341613247863,
+            "regions": {
+              "letter": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "rim": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000641025641025641
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "jade": {
+                "changed": 3,
+                "peak": 1,
+                "mean": 0.002279202279202279
+              },
+              "cobalt": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0013774104683195593
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 5,
+          "withinRestPeak": true
+        },
+        "night-closed": {
+          "sha256": "69895a81012e7c88ed81703a0d2c5aced5bdf2e107a6bad633c558b53bfb3463",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 647,
+          "firstMs": 34,
+          "diff": {
+            "changed": 1048,
+            "peak": 5,
+            "mean": 0.00030152410523504275,
+            "regions": {
+              "letter": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.00020833333333333335
+              },
+              "rim": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000641025641025641
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002723311546840959
+              },
+              "jade": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0005698005698005698
+              },
+              "cobalt": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 5,
+          "withinRestPeak": true
+        }
+      }
+    },
+    {
+      "session": 2,
+      "pass": "warm",
+      "chrome": "158.0.8127.109",
+      "records": {
+        "day-rest": {
+          "sha256": "0311acd0e528b5760f5ac3494cdd85e9913a43a53dbd06297dbff1826395fff9",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 653,
+          "firstMs": 39,
+          "diff": {
+            "changed": 5925,
+            "peak": 3,
+            "mean": 0.0018104488014155983,
+            "regions": {
+              "letter": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0004166666666666667
+              },
+              "rim": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 5,
+                "peak": 2,
+                "mean": 0.001906318082788671
+              },
+              "jade": {
+                "changed": 6,
+                "peak": 1,
+                "mean": 0.003418803418803419
+              },
+              "cobalt": {
+                "changed": 3,
+                "peak": 1,
+                "mean": 0.002066115702479339
+              },
+              "silent": {
+                "changed": 5,
+                "peak": 1,
+                "mean": 0.0020833333333333333
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": true
+        },
+        "day-lit": {
+          "sha256": "aa3390a23d5c3bdcc35e2601d07c85e1ab71bc0fd4a477a371cc3c04e78c6fde",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 646,
+          "firstMs": 33,
+          "diff": {
+            "changed": 5826,
+            "peak": 7,
+            "mean": 0.001832358857505342,
+            "regions": {
+              "letter": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "rim": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.001282051282051282
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0005446623093681918
+              },
+              "jade": {
+                "changed": 10,
+                "peak": 1,
+                "mean": 0.005698005698005698
+              },
+              "cobalt": {
+                "changed": 8,
+                "peak": 1,
+                "mean": 0.005509641873278237
+              },
+              "silent": {
+                "changed": 4,
+                "peak": 1,
+                "mean": 0.001851851851851852
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": false
+        },
+        "day-closed": {
+          "sha256": "ed39158836b1f3f1e599df7afebfb0f10a48927784b003ddce633bbb7e61f858",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 668,
+          "firstMs": 34,
+          "diff": {
+            "changed": 5338,
+            "peak": 3,
+            "mean": 0.0016510792267628205,
+            "regions": {
+              "letter": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.00020833333333333335
+              },
+              "rim": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000641025641025641
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 6,
+                "peak": 1,
+                "mean": 0.0016339869281045752
+              },
+              "jade": {
+                "changed": 9,
+                "peak": 1,
+                "mean": 0.005698005698005698
+              },
+              "cobalt": {
+                "changed": 7,
+                "peak": 1,
+                "mean": 0.0048209366391184574
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": true
+        },
+        "day-reverse-rest": {
+          "sha256": "b3089bbcf38fed6dc05feb07ad0ccdeff77288e833073b8e118745939f408a16",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 646,
+          "firstMs": 33,
+          "diff": {
+            "changed": 7647,
+            "peak": 4,
+            "mean": 0.002356113531650641,
+            "regions": {
+              "letter": {
+                "changed": 4,
+                "peak": 1,
+                "mean": 0.0008333333333333334
+              },
+              "rim": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.001282051282051282
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 6,
+                "peak": 1,
+                "mean": 0.002178649237472767
+              },
+              "jade": {
+                "changed": 13,
+                "peak": 1,
+                "mean": 0.007977207977207978
+              },
+              "cobalt": {
+                "changed": 9,
+                "peak": 1,
+                "mean": 0.006887052341597796
+              },
+              "silent": {
+                "changed": 5,
+                "peak": 1,
+                "mean": 0.001388888888888889
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": false
+        },
+        "night-rest": {
+          "sha256": "a099576b2994e907beed2f8cf4f5f4f0efb60f2f887b0a0d2fe0e366fefca82d",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 657,
+          "firstMs": 37,
+          "diff": {
+            "changed": 519,
+            "peak": 2,
+            "mean": 0.0001481537126068376,
+            "regions": {
+              "letter": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "rim": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "jade": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "cobalt": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 5,
+          "withinRestPeak": true
+        },
+        "night-lit": {
+          "sha256": "f9b9dd60a13f85f081b1fa18363a9821dd9099940cd8db465fde546512906a9a",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 673,
+          "firstMs": 61,
+          "diff": {
+            "changed": 1132,
+            "peak": 5,
+            "mean": 0.0003276075053418803,
+            "regions": {
+              "letter": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "rim": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000641025641025641
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "jade": {
+                "changed": 3,
+                "peak": 1,
+                "mean": 0.002279202279202279
+              },
+              "cobalt": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0013774104683195593
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 5,
+          "withinRestPeak": true
+        },
+        "night-closed": {
+          "sha256": "7ab483295fce139fa560361531aa7f51ebe499f13f21d4de6e60ab2fb00c5df3",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 649,
+          "firstMs": 34,
+          "diff": {
+            "changed": 981,
+            "peak": 5,
+            "mean": 0.00028300489115918806,
+            "regions": {
+              "letter": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.00020833333333333335
+              },
+              "rim": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000641025641025641
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002723311546840959
+              },
+              "jade": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0005698005698005698
+              },
+              "cobalt": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 5,
+          "withinRestPeak": true
+        }
+      }
+    },
+    {
+      "session": 3,
+      "pass": "cold",
+      "chrome": "158.0.8127.109",
+      "records": {
+        "day-rest": {
+          "sha256": "97a8d450b3358319f0059b8a5215bde983eb59fdd4838953011070771b759b33",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 1077,
+          "firstMs": 99,
+          "diff": {
+            "changed": 2577,
+            "peak": 3,
+            "mean": 0.0007715469751602564,
+            "regions": {
+              "letter": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.00020833333333333335
+              },
+              "rim": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 3,
+                "peak": 1,
+                "mean": 0.0008169934640522876
+              },
+              "jade": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0011396011396011395
+              },
+              "cobalt": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0006887052341597796
+              },
+              "silent": {
+                "changed": 4,
+                "peak": 1,
+                "mean": 0.001851851851851852
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": true
+        },
+        "day-lit": {
+          "sha256": "a1812bc377fbe9bea504c9093defb846bd3ea492aa9a12b106c378e396a91914",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 665,
+          "firstMs": 51,
+          "diff": {
+            "changed": 5999,
+            "peak": 7,
+            "mean": 0.0018988715277777778,
+            "regions": {
+              "letter": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "rim": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.001282051282051282
+              },
+              "face": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000744047619047619
+              },
+              "paper": {
+                "changed": 3,
+                "peak": 1,
+                "mean": 0.0008169934640522876
+              },
+              "jade": {
+                "changed": 11,
+                "peak": 1,
+                "mean": 0.007407407407407408
+              },
+              "cobalt": {
+                "changed": 8,
+                "peak": 1,
+                "mean": 0.006198347107438017
+              },
+              "silent": {
+                "changed": 3,
+                "peak": 1,
+                "mean": 0.0016203703703703703
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": false
+        },
+        "day-closed": {
+          "sha256": "8c9dd7291b17c22fe7255746e48d11f7b4206fc19b22cd8106d2e45946c7669b",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 648,
+          "firstMs": 35,
+          "diff": {
+            "changed": 4206,
+            "peak": 3,
+            "mean": 0.0012799124432425213,
+            "regions": {
+              "letter": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0004166666666666667
+              },
+              "rim": {
+                "changed": 3,
+                "peak": 1,
+                "mean": 0.0019230769230769232
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 3,
+                "peak": 2,
+                "mean": 0.001906318082788671
+              },
+              "jade": {
+                "changed": 14,
+                "peak": 1,
+                "mean": 0.008547008547008548
+              },
+              "cobalt": {
+                "changed": 12,
+                "peak": 1,
+                "mean": 0.008264462809917356
+              },
+              "silent": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.000925925925925926
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": true
+        },
+        "day-reverse-rest": {
+          "sha256": "324f34ebe1856ad88533562332cee83955ca5eeca16c0b27942ac5030610b58d",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 651,
+          "firstMs": 34,
+          "diff": {
+            "changed": 6030,
+            "peak": 4,
+            "mean": 0.001847748063568376,
+            "regions": {
+              "letter": {
+                "changed": 3,
+                "peak": 1,
+                "mean": 0.000625
+              },
+              "rim": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.001282051282051282
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0005446623093681918
+              },
+              "jade": {
+                "changed": 10,
+                "peak": 1,
+                "mean": 0.005698005698005698
+              },
+              "cobalt": {
+                "changed": 6,
+                "peak": 1,
+                "mean": 0.0048209366391184574
+              },
+              "silent": {
+                "changed": 5,
+                "peak": 1,
+                "mean": 0.0011574074074074073
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": false
+        },
+        "night-rest": {
+          "sha256": "695491525e6ad1387e14ccd5e09b478bd47de02e0f1b20a67630f01107c9a9d0",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 650,
+          "firstMs": 38,
+          "diff": {
+            "changed": 404,
+            "peak": 2,
+            "mean": 0.00011659279847756411,
+            "regions": {
+              "letter": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "rim": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "jade": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "cobalt": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 5,
+          "withinRestPeak": true
+        },
+        "night-lit": {
+          "sha256": "a350cbd04e950a56302d2d942fe26f2aa4551f6aca6a85a85c694cf5f61e7b4b",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 655,
+          "firstMs": 35,
+          "diff": {
+            "changed": 1094,
+            "peak": 5,
+            "mean": 0.00031665247729700856,
+            "regions": {
+              "letter": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "rim": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000641025641025641
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "jade": {
+                "changed": 3,
+                "peak": 1,
+                "mean": 0.002279202279202279
+              },
+              "cobalt": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0013774104683195593
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 5,
+          "withinRestPeak": true
+        },
+        "night-closed": {
+          "sha256": "30fa64abcbc11bcb70ecbbaa094e18fc4998e56aad5fc8d8cc07a81c16783665",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 668,
+          "firstMs": 54,
+          "diff": {
+            "changed": 1049,
+            "peak": 5,
+            "mean": 0.000301002437232906,
+            "regions": {
+              "letter": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.00020833333333333335
+              },
+              "rim": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000641025641025641
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002723311546840959
+              },
+              "jade": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0011396011396011395
+              },
+              "cobalt": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 5,
+          "withinRestPeak": true
+        }
+      }
+    },
+    {
+      "session": 3,
+      "pass": "warm",
+      "chrome": "158.0.8127.109",
+      "records": {
+        "day-rest": {
+          "sha256": "3216bc4494da535e1928f0661690eb361f81db609dd4202424e1c5e2c207d20e",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 655,
+          "firstMs": 40,
+          "diff": {
+            "changed": 6574,
+            "peak": 3,
+            "mean": 0.002018855168269231,
+            "regions": {
+              "letter": {
+                "changed": 3,
+                "peak": 1,
+                "mean": 0.000625
+              },
+              "rim": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 5,
+                "peak": 2,
+                "mean": 0.001906318082788671
+              },
+              "jade": {
+                "changed": 7,
+                "peak": 1,
+                "mean": 0.003988603988603989
+              },
+              "cobalt": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0013774104683195593
+              },
+              "silent": {
+                "changed": 5,
+                "peak": 1,
+                "mean": 0.0020833333333333333
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": true
+        },
+        "day-lit": {
+          "sha256": "23ce74c5521e2697d3f16199457ec9c1a31019e3d9fb84f5de18306f4a30bf80",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 681,
+          "firstMs": 33,
+          "diff": {
+            "changed": 5971,
+            "peak": 10,
+            "mean": 0.001887916499732906,
+            "regions": {
+              "letter": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "rim": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000641025641025641
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 8,
+                "peak": 1,
+                "mean": 0.002178649237472767
+              },
+              "jade": {
+                "changed": 22,
+                "peak": 1,
+                "mean": 0.013105413105413105
+              },
+              "cobalt": {
+                "changed": 10,
+                "peak": 1,
+                "mean": 0.007575757575757576
+              },
+              "silent": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": false
+        },
+        "day-closed": {
+          "sha256": "ed39158836b1f3f1e599df7afebfb0f10a48927784b003ddce633bbb7e61f858",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 669,
+          "firstMs": 37,
+          "diff": {
+            "changed": 5338,
+            "peak": 3,
+            "mean": 0.0016510792267628205,
+            "regions": {
+              "letter": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.00020833333333333335
+              },
+              "rim": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000641025641025641
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 6,
+                "peak": 1,
+                "mean": 0.0016339869281045752
+              },
+              "jade": {
+                "changed": 9,
+                "peak": 1,
+                "mean": 0.005698005698005698
+              },
+              "cobalt": {
+                "changed": 7,
+                "peak": 1,
+                "mean": 0.0048209366391184574
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": true
+        },
+        "day-reverse-rest": {
+          "sha256": "8f26ffe08ea8c67a091839e967004b3b8f4ad68a2f0d450f6e3dad241048b176",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 644,
+          "firstMs": 33,
+          "diff": {
+            "changed": 7338,
+            "peak": 4,
+            "mean": 0.002261169955261752,
+            "regions": {
+              "letter": {
+                "changed": 4,
+                "peak": 1,
+                "mean": 0.0008333333333333334
+              },
+              "rim": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.001282051282051282
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 5,
+                "peak": 1,
+                "mean": 0.0016339869281045752
+              },
+              "jade": {
+                "changed": 12,
+                "peak": 1,
+                "mean": 0.007407407407407408
+              },
+              "cobalt": {
+                "changed": 9,
+                "peak": 1,
+                "mean": 0.006887052341597796
+              },
+              "silent": {
+                "changed": 5,
+                "peak": 1,
+                "mean": 0.001388888888888889
+              }
+            }
+          },
+          "referencePeak": 3,
+          "withinRestPeak": false
+        },
+        "night-rest": {
+          "sha256": "dfa1e5650adefe4beb9130bce58aa6642eea05212d7c5778e2d280f36781475d",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 655,
+          "firstMs": 34,
+          "diff": {
+            "changed": 490,
+            "peak": 3,
+            "mean": 0.00014111119457799144,
+            "regions": {
+              "letter": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "rim": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "jade": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "cobalt": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 5,
+          "withinRestPeak": true
+        },
+        "night-lit": {
+          "sha256": "a350cbd04e950a56302d2d942fe26f2aa4551f6aca6a85a85c694cf5f61e7b4b",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 655,
+          "firstMs": 34,
+          "diff": {
+            "changed": 1094,
+            "peak": 5,
+            "mean": 0.00031665247729700856,
+            "regions": {
+              "letter": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "rim": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000641025641025641
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "jade": {
+                "changed": 3,
+                "peak": 1,
+                "mean": 0.002279202279202279
+              },
+              "cobalt": {
+                "changed": 2,
+                "peak": 1,
+                "mean": 0.0013774104683195593
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 5,
+          "withinRestPeak": true
+        },
+        "night-closed": {
+          "sha256": "3db956e63f75c3fb3fb676050af384b001f4c879519156c0be59038135e4a618",
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "elapsedMs": 649,
+          "firstMs": 36,
+          "diff": {
+            "changed": 1005,
+            "peak": 5,
+            "mean": 0.0002897865751869658,
+            "regions": {
+              "letter": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.00020833333333333335
+              },
+              "rim": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.000641025641025641
+              },
+              "face": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "paper": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002723311546840959
+              },
+              "jade": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0005698005698005698
+              },
+              "cobalt": {
+                "changed": 0,
+                "peak": 0,
+                "mean": 0
+              },
+              "silent": {
+                "changed": 1,
+                "peak": 1,
+                "mean": 0.0002314814814814815
+              }
+            }
+          },
+          "referencePeak": 5,
+          "withinRestPeak": true
+        }
+      }
+    }
+  ]
+}
