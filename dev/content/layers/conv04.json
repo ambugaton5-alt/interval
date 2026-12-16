@@ -34,7 +34,7 @@
               "scale": "major",
               "contacts": [[2, 8, "n1"], [2, 10, "n2"], [1, 7, "n3"], [1, 10, "n4"]],
               "seq": [[2, 8, 0, 0.5], [2, 10, 0.5, 0.5], [1, 7, 1.0, 0.5], [1, 10, 1.5, 1.0]],
-              "listen": "Four notes in G major: G4–A4–B4–D5 (1–2–3–5). Notice the major-third leap at the top."
+              "listen": "Four notes in G major: G4–A4–B4–D5 (1–2–3–5). Notice the minor-third leap at the top."
             },
             {
               "id": "dia",
@@ -70,13 +70,13 @@
       "blocks": [
         {
           "t": "p",
-          "html": "Both systems come from the same place: <strong>one line of steps, folded onto strings tuned in fourths</strong>, with one known wrinkle where the G and B strings sit a major third apart. Fold it yourself below before you memorize five or seven separate patterns."
+          "html": "Both systems come from the same place: <strong>one line of steps, folded onto strings tuned in fourths</strong>, with one known wrinkle where the G and B strings sit a major third apart. Fold it yourself below before you memorise five or seven separate patterns."
         },
         {
           "t": "lab",
           "kind": "fold",
           "id": "fold",
-          "kicker": "Concept lab · Continuous Scale",
+          "kicker": "Try it",
           "title": "Continuous Scale: fold one step pattern onto the neck",
           "tonic": "G"
         }
@@ -209,7 +209,7 @@
           "key": "G",
           "mode": "minor",
           "harmonicMinor": true,
-          "hear": "Compare v→i vs. V→i",
+          "hear": "Compare v → i with V → i",
           "title": "Scene 8 · Give minor its leading tone",
           "prompt": "In E minor (relative minor of G), natural minor gives a gentle Bm (v) chord. Press Compare v→i vs. V→i to hear how raising D → D♯ breaks the circle arc to create a B major (V) dominant pull."
         },
@@ -237,7 +237,7 @@
       "instrument": "guitar",
       "minutes": 15,
       "chapters": 6,
-      "summary": "Drop your low string to D, lock two upper notes stationary on frets 7 and 6, and hear how a fixed A + C♯ dyad transforms from maj7 to 9th to Lydian ♯11 as the bass walks underneath — then widen into the chorus octave shapes.",
+      "summary": "Drop your low string to D, park two fingers on frets 7 and 6, and let the bass alone turn the same two notes into three different chords. Then climb the octave shapes into the chorus.",
       "keywords": ["everlong", "drop d", "pedal tone", "common tones", "maj7", "bm9", "lydian", "octave chords", "behind the song", "foo fighters", "sixteenth pulse"],
       "asks": [
         "how do the chords in Everlong work",
@@ -263,7 +263,7 @@
       "blocks": [
         {
           "t": "p",
-          "html": "Put on the official recording of <strong>Everlong</strong> (Dave Grohl / Foo Fighters, 1997) and listen to the opening guitar figure. It sounds like a rush of bright, yearning chords. Here is the odd part: the upper fingers barely move at all. The chords change because <strong>stationary upper notes change their job every time the bass note moves underneath them</strong>."
+          "html": "Put on the official recording of <strong>Everlong</strong> (Dave Grohl / Foo Fighters, 1997) and listen to the opening guitar figure: a rush of bright, yearning chords. Guess how many of the upper fingers move to make all that change. Here is the odd part: they barely move at all. The chords change because <strong>stationary upper notes change their job every time the bass note moves underneath them</strong>."
         },
         {
           "t": "video",
@@ -290,7 +290,7 @@
         },
         {
           "t": "p",
-          "html": "Drop D tuning (<code>D2–A2–D3–G3–B3–E4</code>) lowers string 6 by one whole tone, so that one finger can bar low fifths on strings 6 and 5 while your upper fingers stay parked around frets 6 and 7. If a guitar is in your hands, tune string 6 down right here, then find the two notes that never leave: <strong>A3</strong> (string 4, fret 7) and <strong>C♯4</strong> (string 3, fret 6)."
+          "html": "Drop D tuning (<code>D2–A2–D3–G3–B3–E4</code>) lowers string 6 by one whole tone, so that one finger can barre low fifths on strings 6 and 5 while your upper fingers stay parked around frets 6 and 7. If a guitar is in your hands, tune string 6 down right here, then find the two notes that never leave: <strong>A3</strong> (string 4, fret 7) and <strong>C♯4</strong> (string 3, fret 6)."
         },
         {
           "t": "tool",
@@ -298,8 +298,8 @@
           "id": "everlong-tuner",
           "inst": "guitar",
           "tuning": "dropD",
-          "title": "Drop your 6th string from E2 down to D2",
-          "lead": "Match your low 6th string an octave below your open 4th (D) string."
+          "title": "Drop string 6 from E2 down to D2",
+          "lead": "Match string 6 an octave below open string 4 (D)."
         },
         {
           "t": "checkpoint",
@@ -330,7 +330,7 @@
           "predict": {
             "q": "Keep <strong>A3</strong> (string 4, fret 7) and <strong>C♯4</strong> (string 3, fret 6) pinned down. When the bass climbs from open D2 to B2 (fret 9) and then drops to G2 (fret 5), what harmonic degree does C♯4 become over G?",
             "cta": "I’ve guessed. Show me.",
-            "a": "Over D, C♯4 is the <strong>major 7th</strong>. Over B, C♯4 becomes the warm <strong>9th</strong> of Bm9. Over G, that exact same C♯4 turns into the bright Lydian <strong>♯11</strong> — one unmoved note, three distinct harmonic jobs.",
+            "a": "Over D, C♯4 is the <strong>major 7th</strong>. Over B, C♯4 becomes the warm <strong>9th</strong> of Bm9. Over G, that exact same C♯4 turns into the bright Lydian <strong>♯11</strong>: one unmoved note, three different jobs.",
             "state": "gadd9"
           },
           "states": [
@@ -387,7 +387,7 @@
           "caption": "How the stationary upper dyad (<code>A3</code> + <code>C♯4</code>) changes meaning as the Drop D bass moves.",
           "head": ["Drop D grip (6→1)", "Bass floor", "What A3 (fret 7) becomes", "What C♯4 (fret 6) becomes", "Resulting sound"],
           "rows": [
-            ["<code>0–9–7–6–x–x</code>", "<strong>D2</strong> (open 6th)", "Perfect 5th (<code>5</code>)", "Major 7th (<code>7</code>)", "<strong>Dmaj7</strong> (no 3rd or with F♯3)"],
+            ["<code>0–9–7–6–x–x</code>", "<strong>D2</strong> (open 6th)", "Perfect 5th (<code>5</code>)", "Major 7th (<code>7</code>)", "<strong>Dmaj7</strong> (F♯3 is the third)"],
             ["<code>9–9–7–6–x–x</code>", "<strong>B2 + F♯3</strong> (fret 9)", "Minor 7th (<code>♭7</code>)", "Major 9th (<code>9</code>)", "<strong>Bm9</strong> (warm, suspended minor)"],
             ["<code>5–5–7–6–x–x</code>", "<strong>G2 + D3</strong> (fret 5)", "Major 9th (<code>9</code>)", "Raised 11th (<code>♯11</code>)", "<strong>Gadd9(♯11)</strong> (Lydian float)"]
           ]
@@ -438,7 +438,7 @@
               "label": "With C♯4 (maj7)",
               "root": "D",
               "contacts": [[6, 0, "bass"], [4, 7, "u1"], [3, 6, "u2"]],
-              "listen": "C♯4 rubs gently against the D root one semitone below the octave — creating the open, luminous lift."
+              "listen": "C♯4 sits one semitone below the octave D and rubs gently against it, which is where the open, luminous lift comes from."
             },
             {
               "id": "plain-d",
@@ -615,7 +615,7 @@
       "instrument": "guitar",
       "minutes": 15,
       "chapters": 6,
-      "summary": "Stack two perfect fifths (1–5–9) into a wide add9 shell with no third, compare three physical routes for the exact same MIDI pitches across the G–B tuning seam, shape the groove with note release, and hear how the chorus supplies the missing thirds.",
+      "summary": "Build the wide, glassy sound from two fifths stacked with no third, find the same three notes in three places on the neck, clip them short for the groove, then hear the chorus put the missing thirds back.",
       "keywords": ["message in a bottle", "add9", "stacked fifths", "two routes", "voice tracking", "ergonomics", "g-b warp", "b-string shift", "behind the song", "police", "andy summers"],
       "asks": [
         "how to play stacked fifths without stretching",
@@ -626,7 +626,7 @@
       "related": ["BTS-CREEP", "BTS-EVERLONG", "LX-BSTRING", "LX-SHAPES"],
       "sections": [
         { "id": "miab-stacked-shell", "title": "1. Stack two fifths, leave out the third" },
-        { "id": "miab-two-routes", "title": "2. Same three pitches, three fretboard routes" },
+        { "id": "miab-two-routes", "title": "2. Same three pitches, three routes on the neck" },
         { "id": "miab-gate", "title": "3. Articulation: harp-like overlap vs. crisp gate" },
         { "id": "miab-four-roots", "title": "4. Four roots in C♯ minor: one shape, four colours" },
         { "id": "miab-chorus-thirds", "title": "5. When the chorus supplies the missing thirds" },
@@ -641,7 +641,7 @@
       "blocks": [
         {
           "t": "p",
-          "html": "Listen to the opening guitar arpeggio of <strong>Message in a Bottle</strong> (Sting &amp; Andy Summers / The Police, 1979). That wide, glassy ring comes from one building block: <strong>two perfect fifths stacked one on top of the other</strong> (root → fifth → ninth, an <code>add9</code> shell with no third). Here is the lucky part for a guitarist: those exact three pitches live on more than one string set, and the route you choose changes both the hand span and the tone of the strings."
+          "html": "Listen to the opening guitar arpeggio of <strong>Message in a Bottle</strong> (Sting &amp; Andy Summers / The Police, 1979) and count the different notes in each little group. That wide, glassy ring comes from one building block: <strong>two perfect fifths stacked one on top of the other</strong> (root → fifth → ninth, an <code>add9</code> shell with no third). Here is the lucky part for a guitarist: those exact three pitches live on more than one string set, and the route you choose changes both the hand span and the tone of the strings."
         },
         {
           "t": "video",
@@ -674,9 +674,9 @@
           "caption": "Building a <code>1–5–9</code> stacked-fifths shell from <code>C♯3</code>.",
           "head": ["Voice", "Pitch", "Distance from root", "Harmonic role"],
           "rows": [
-            ["<strong>Bottom</strong>", "<code>C♯3</code>", "0 semitones", "<strong>Root (1)</strong> — names the chord"],
-            ["<strong>Middle</strong>", "<code>G♯3</code>", "+7 semitones (perfect 5th)", "<strong>Fifth (5)</strong> — stabilises the root"],
-            ["<strong>Top</strong>", "<code>D♯4</code>", "+14 semitones (two 5ths = major 9th)", "<strong>Ninth (9)</strong> — wide, glassy colour with no major/minor 3rd"]
+            ["<strong>Bottom</strong>", "<code>C♯3</code>", "0 semitones", "<strong>Root (1)</strong>: names the chord"],
+            ["<strong>Middle</strong>", "<code>G♯3</code>", "+7 semitones (perfect 5th)", "<strong>Fifth (5)</strong>: steadies the root"],
+            ["<strong>Top</strong>", "<code>D♯4</code>", "+14 semitones (two 5ths = major 9th)", "<strong>Ninth (9)</strong>: wide, glassy colour with no major or minor third"]
           ]
         },
         {
@@ -685,12 +685,12 @@
           "youtube": "MbXWrmQW-OE",
           "sec": 0,
           "title": "Hear the bare stacked fifths in the intro (0:00)",
-          "listen": "Notice how open and unsentimental each three-note group sounds at 0:00 — because no 3rd is played, your ear hears pure fifths until the four roots sketch C♯ minor."
+          "listen": "At 0:00, listen to how open and unsentimental each three-note group is. No third is played, so nothing settles major or minor until the four roots sketch C♯ minor."
         },
         {
           "t": "h2",
           "id": "miab-two-routes",
-          "text": "2. Same three pitches, three fretboard routes"
+          "text": "2. Same three pitches, three routes on the neck"
         },
         {
           "t": "p",
@@ -744,7 +744,7 @@
               "root": "C#",
               "voiceFromPrev": true,
               "contacts": [[6, 9, "r"], [5, 11, "p5"], [4, 13, "m9"]],
-              "refs": [["Pitches", "C♯3 · G♯3 · D♯4 (identical)"], ["Hand span", "Frets 9–13 (~28% narrower physical spacing)"]],
+              "refs": [["Pitches", "C♯3 · G♯3 · D♯4 (identical)"], ["Hand span", "Frets 9–13 (about 25% narrower physical spacing)"]],
               "changed": "All three voices shift onto wound strings 6–5–4 (frets 9–11–13).",
               "stayed": "Identical MIDI pitches (49, 56, 63) and adjacent-string picking — physically narrower frets higher up the neck.",
               "listen": "Warmer wound-string tone on the exact same notes, and noticeably closer frets than down at fret 4."
@@ -827,7 +827,7 @@
           "rows": [
             ["<strong>C♯</strong> (str 5, fret 4)", "<code>C♯ – G♯ – D♯</code>", "<strong>i(add9)</strong>", "All three notes belong to C♯ natural minor"],
             ["<strong>A</strong> (str 6, fret 5)", "<code>A – E – B</code>", "<strong>♭VI(add9)</strong>", "All three notes belong to C♯ natural minor"],
-            ["<strong>B</strong> (str 6, fret 7)", "<code>B – F♯ – C♯</code>", "<strong>♭VII(add9)</strong>", "All three notes belong to C♯ natural minor (C♯ tonic rings on top!)"],
+            ["<strong>B</strong> (str 6, fret 7)", "<code>B – F♯ – C♯</code>", "<strong>♭VII(add9)</strong>", "All three notes belong to C♯ natural minor (the tonic, C♯, rings on top)"],
             ["<strong>F♯</strong> (str 6, fret 2)", "<code>F♯ – C♯ – G♯</code>", "<strong>iv(add9)</strong>", "All three notes belong to C♯ natural minor (F♯–G♯–A sits right inside the key)"]
           ]
         },
@@ -854,7 +854,7 @@
           "youtube": "MbXWrmQW-OE",
           "sec": 51,
           "title": "Hear full triads arrive in the chorus (0:51)",
-          "listen": "Compare 0:34 (hollow 1–5–9 shells) against 0:51 (full chords with thirds): the harmony instantly feels warmer and wider."
+          "listen": "Compare 0:34 (hollow 1–5–9 shells) against 0:51 (full chords with thirds), and listen for which one is warmer and wider."
         },
         {
           "t": "tool",

@@ -47,17 +47,51 @@ function glslLean(src) {
   let ticks = 0;
   for (let i = 0; i < src.length; i++) if (src[i] === '`') ticks++;
   if (ticks % 2 !== 0) throw new Error('19-fw-script.js: odd number of backticks');
-  return src.replace(/`[^`]*`/g, (t) => {
-    if (!/gl_FragColor|precision highp|uniform /.test(t)) return t;
+  // Pack common shader tokens on disk. Restore the exact GLSL before
+  // compilation, including strings assembled from several source files.
+  const words = 'float vec2 vec3 smoothstep uniform u_night return clamp normalize texture2D sdShape u_unit gl_FragColor pigment vec4 length u_dpr gl_FragCoord u_mask sampler2D vnoise rough varying bounce pbrNeutral transmission u_res sdBox isWall rimWidth u_tooth neutral diffScale facingKey white afterlightDisplay';
+  const table = new Map(words.split(' ').map((word,i) => [word, '~'+i.toString(36)]));
+  const packed = src.replace(/`[^`]*`/g, (t) => {
+    // Include the small shader fragments joined into the main source
+    // before token expansion, including pieces with no uniforms.
+    if (!/gl_FragColor|precision highp|uniform |\b(?:float|vec[234]) /.test(t)) return t;
     t = t.replace(/[ \t]*\/\/(?!@F\d)[^\n]*/g, '');
     t = t.replace(/\n[ \t]+/g, '\n');
-    return t.replace(/\n{2,}/g, '\n');
+    // Preserve preprocessor lines and token boundaries, especially + + and - -.
+    t = t.replace(/^[^#\n][^\n]*/gm, line => line
+      .replace(/[ \t]*([{}()=,;:*\/<>?])[ \t]*/g, '$1')
+      .replace(/(?<=[\w.)]) +([+-]) +(?=[\w.(])/g, '$1'));
+    if(t.includes('~')) throw Error('Reserved GLSL escape');
+    return t.replace(/\n{2,}/g, '\n').replace(/\b\w+\b/g, w => table.get(w) || w);
   });
+  return packed.replace('gl.shaderSource(x, src);',
+    "const tokens='"+words+"'.split(' ');gl.shaderSource(x,src.replace(/~([0-9a-z])/g,(_,c)=>tokens[parseInt(c,36)]));");
 }
 
 function readCatalogueSource() {
   const p = path.join(ROOT, 'dev', 'src', 'band', 'progressions.json');
   return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null;
+}
+
+// Keep the authored step grids readable. In the page, share identical
+// patterns and spell each drum lane as one letter plus a two-digit index.
+function packGrooves(src) {
+  const table = new Map();
+  function id(steps) {
+    if (!table.has(steps)) table.set(steps, table.size);
+    if (table.size > 1296) throw Error('Groove dictionary full');
+    return table.get(steps).toString(36).padStart(2, '0');
+  }
+  const pattern = /'[.xXogR58A3DuUd6bCmKP24]+'/.source;
+  const lanes = '\\{ [A-Z]: '+pattern+'(?:, [A-Z]: '+pattern+')* \\}';
+  const levels = entry => new RegExp('\\{\\s*low: ('+entry+'),\\s*mid: ('+entry+'),\\s*high: ('+entry+'),?\\s*\\}', 'g');
+  const kit = row => row.slice(2,-2).split(', ').map(x => x[0]+id(x.slice(4,-1))).join('');
+  let out = src.replace(levels(lanes), (_,a,b,c) => "ivKit('"+[a,b,c].map(kit).join(' ')+"')");
+  out = out.replace(levels(pattern), (_,a,b,c) => "ivLine('"+[a,b,c].map(x=>id(x.slice(1,-1))).join('')+"')");
+  if (!table.size) return out;
+  const data = [...table.keys()].join(' ').replace(/\.{2,16}/g, s=>'efhijklnpqrstvw'[s.length-2]);
+  const code = fs.readFileSync(path.join(SRC,'grooves.js.txt'),'utf8').replace('@@GRIDS@@',data);
+  return out.replace('const __mods = {};', () => 'const __mods = {};\n'+code);
 }
 
 function bandText(src) {
@@ -179,8 +213,11 @@ function buildLibrary(write = true) {
   const css = esbuild(fs.readFileSync(path.join(d, 'library.css'), 'utf8'), 'css', ['--minify-whitespace', '--charset=utf8']);
   if (css.includes('`') || css.includes('${')) throw new Error('library.css must not contain backtick or ${');
   const src = fs.readFileSync(path.join(d, 'lib2.js'), 'utf8');
-  if (!src.includes('/*@@CSS@@*/')) throw new Error('lib2.js missing /*@@CSS@@*/');
-  const js = esbuild(src.replace('/*@@CSS@@*/', css), 'js', ['--minify', '--charset=utf8']) + '\n';
+  if (!src.includes('/*@@CSS@@*/') || !src.includes('/*@@SONGS@@*/[]')) throw new Error('lib2.js missing CSS or song marker');
+  const songs = JSON.parse(fs.readFileSync(path.join(d, 'songs.json'), 'utf8'))
+    .filter(s => s.reference).map(({id, title, artist, video, start, reference}) => ({id, title, artist, video, start, reference}));
+  const library = src.replace('/*@@CSS@@*/', css).replace('/*@@SONGS@@*/[]', () => JSON.stringify(songs));
+  const js = esbuild(library, 'js', ['--minify', '--charset=utf8']) + '\n';
   return writeIfChanged(path.join(ROOT, 'lib2.js'), js, write);
 }
 
@@ -268,12 +305,21 @@ function buildLenses(write = true) {
 // Build before render() fingerprints the public filenames. Mirror page.py.txt.
 function buildStandaloneScripts(write) {
   let same = true;
-  for (const [rel, flag] of [
+  for (const [rel, flag, output] of [
     ['fretboard/circle.js', '--minify-whitespace'],
     ['fretboard/chords.js', '--minify'],
     ['tour/tour.js', '--minify'],
+    ['library/tess.js', '--minify'],
+    ['library/compare.js', '--minify'],
+    ['library/practice-session.js', '--minify'],
+    ['band/band-response.js', '--minify'],
+    ['interaction/feel.js', '--minify'],
+    ['interaction/gesture.js', '--minify'],
+    ['interaction/haptics.js', '--minify'],
+    ['folio/opal/scene.js', '--minify', 'optics/folio.js'],
   ]) {
-    const name = path.basename(rel);
+    const name = output || path.basename(rel);
+    if (write && output) fs.mkdirSync(path.dirname(path.join(ROOT, output)), {recursive:true});
     const src = fs.readFileSync(path.join(ROOT, 'dev', 'src', rel), 'utf8');
     const js = esbuild(src, 'js', [flag, '--charset=utf8']) + '\n';
     const [size, matches] = writeIfChanged(path.join(ROOT, name), js, write);
@@ -356,7 +402,7 @@ function buildFolioCss(write = true) {
   const css = fs.readFileSync(srcPath, 'utf8')
     .replace('/*@@PAGE_LIGHT_DAY@@*/', pl.day)
     .replace('/*@@PAGE_LIGHT_NIGHT@@*/', pl.night);
-  return writeIfChanged(path.join(ROOT, 'folio.css'), css, write);
+  return writeIfChanged(path.join(ROOT, 'folio.css'), esbuild(css, 'css', ['--minify-whitespace', '--charset=utf8']) + '\n', write);
 }
 
 function buildSw(write = true) {
@@ -405,7 +451,11 @@ function buildFolioLit(write = true) {
     .replace('/*@@PAGE_LIGHT_GLSL:u_vnight@@*/', pageLightGlsl(spec, 'u_vnight'));
   const src = glslLean(raw);
   const js = esbuild(src, 'js', ['--minify', '--charset=utf8']) + '\n';
-  return writeIfChanged(path.join(ROOT, 'folio-lit.js'), js, write);
+  const result = writeIfChanged(path.join(ROOT, 'folio-lit.js'), js, write);
+  const stage = fs.readFileSync(path.join(ROOT, 'dev', 'src', 'folio', 'folio-studio.js'), 'utf8');
+  const studio = esbuild(glslLean(stage), 'js', ['--minify','--charset=utf8']) + '\n';
+  const extra = writeIfChanged(path.join(ROOT, 'folio-studio.js'), studio, write);
+  return [result[0], result[1] && extra[1]];
 }
 
 function buildTerms(write = true) {
@@ -583,7 +633,7 @@ function buildContent(write = true) {
   return [b1, b2, s1 && s2];
 }
 
-function render() {
+function render(write = false) {
   const tpl = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
   const metaList = JSON.parse(fs.readFileSync(path.join(SRC, 'blocks.json'), 'utf8'));
   const meta = Object.fromEntries(metaList.map((b) => [b.name, b]));
@@ -593,7 +643,7 @@ function render() {
     const b = meta[name];
     if (!b) throw new Error(`Unknown block ${name}`);
     let src = fs.readFileSync(path.join(SRC, 'blocks', b.name), 'utf8');
-    if (b.name === '09-iv-band.js') src = bandText(src)[0];
+    if (b.name === '09-iv-band.js') src = packGrooves(bandText(src)[0]);
     if (b.name === '19-fw-script.js') src = glslLean(src);
     if (b.name === '08-iv-band-engine.js' && b.mode === 'minify-engine') {
       src = src
@@ -613,6 +663,11 @@ function render() {
       });
     }
     if (new RegExp(`</${b.tag}`, 'i').test(src)) throw new Error(`${b.name}: body contains closing tag`);
+    if (b.stylesheet) {
+      const [, same] = writeIfChanged(path.join(ROOT, b.stylesheet), src, write);
+      if (!same && !write) throw Error(b.stylesheet + ' needs a rebuild');
+      return b.stylesheet + '?v=' + crypto.createHash('sha256').update(src).digest('hex').slice(0, 10);
+    }
     return src;
   });
 
@@ -656,7 +711,7 @@ if (cmd === 'build') {
   console.log(`build: track-browser.js ${buildTrackBrowser(true)[0].toLocaleString()} bytes`);
   console.log(`build: rig-ui.js ${buildRigUi(true)[0].toLocaleString()} bytes`);
   console.log(`build: bandtext.json ${buildBandtext(true)[0].toLocaleString()} bytes`);
-  const { html, fontFiles } = render();
+  const { html, fontFiles } = render(true);
   fs.writeFileSync(PAGE, html, 'utf8');
   console.log(`build: index.html ${Buffer.byteLength(html, 'utf8').toLocaleString()} bytes; fonts/ ${[...fontFiles].sort().join(', ') || 'none'}`);
   console.log(`build: sw.js ${buildSw(true)[0].toLocaleString()} bytes`);

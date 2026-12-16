@@ -373,13 +373,8 @@ svg.iv-ico-practice circle.iv-rep-dot, svg.iv-ico-metro rect.iv-metro-tip{fill:v
    The neck is a strip of white stock lying just under the page; the page has a clean window cut in it. The window's
    upper-left edges throw a short soft shadow onto the strip, its lower-right cut faces catch the light, and the neck
    slides beneath the window when it moves. The frame never scrolls: it belongs to the page. */
-.iv .udf-board{--cp-win-r:12px}
-.iv .udf-board > .udf-scroller{border-radius:var(--cp-win-r)}
-.iv .udf-board::after{content:"";position:absolute;top:0;bottom:0;left:var(--udf-gutter, 0px);right:0;z-index: calc(var(--z-base) + 2);
-  border-radius:var(--cp-win-r);box-shadow:var(--cp-cutout);pointer-events:none}
-.iv .udf-board[data-orient=h][data-lh="1"]::after{left:0;right:var(--udf-gutter, 0px)}
-.iv .udf-board[data-orient=v]::after{left:0;right:0;top:var(--udf-gutter, 0px)}
-.iv .udf-board .udf-fade{display:none}
+.iv .udf-board::after{content:"";position:absolute;inset:0;z-index:calc(var(--z-base) + 2);
+  border-radius:12px;box-shadow:var(--cp-cutout);pointer-events:none}
 
 /* ---------------------------------------------------------------- Jam: the chord rail (its markers follow the one marker table) */
 .iv .iv-jam-bar.is-now button, .iv .ivj-bar.is-now button{box-shadow:var(--cp-edge), var(--cp-lift), inset 0 3px 0 var(--c-ink);

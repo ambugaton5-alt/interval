@@ -63,9 +63,14 @@
 .iv .iv-st-pinbtn[aria-pressed=true]{color:var(--iv-accent);border-color:var(--iv-accent);background:color-mix(in srgb,var(--iv-accent) 7%,transparent)}
 .iv .iv-st-pinbtn:focus-visible{outline:2px solid var(--c-ink,var(--iv-ink));outline-offset:2px}
 /* Slice S2: Global Find scope chips */
-.iv-find-scopes{display:flex;gap:6px;padding:8px 12px 6px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--iv-rule)}
+.iv-find-field input{min-width:0}
+.iv-find-scopes{display:flex;flex:none;gap:6px;padding:8px 12px 6px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--iv-rule)}
 .iv-find-scopes::-webkit-scrollbar{display:none}
-.iv-find-scope{flex:none;min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--iv-rule);background:transparent;color:var(--c-ink-2,var(--iv-ink-2));font:600 var(--iv-t-s)/1 var(--iv-sans);cursor:pointer;white-space:nowrap}
+.iv-find-scope{flex:none;min-height:44px;padding:0 13px;border-radius:999px;border:1px solid var(--iv-rule);background:transparent;color:var(--c-ink-2,var(--iv-ink-2));font:600 var(--iv-t-s)/1 var(--iv-sans);cursor:pointer;white-space:nowrap}
+@media (max-height:420px) {
+  .iv-find, .iv-find-in { max-height:100dvh; margin-top:0 }
+  .iv-find-hint { display:none }
+}
 .iv-find-scope:hover{border-color:var(--c-ink-3,var(--iv-ink-3));color:var(--c-ink,var(--iv-ink))}
 .iv-find-scope[aria-checked=true],.iv-find-scope[aria-pressed=true]{background:var(--c-ink,var(--iv-ink));border-color:var(--c-ink,var(--iv-ink));color:var(--c-paper,var(--iv-paper))}
 .iv-find-scope:focus-visible{outline:2px solid var(--c-ink,var(--iv-ink));outline-offset:2px}
@@ -142,6 +147,52 @@ select.iv-native-hidden{position:absolute;width:1px;height:1px;padding:0;margin:
 /* a phone on its side: the track name stays in the bar */
 .iv[data-place=jam] .iv-bar .ivj-barchip { gap: 12px; }
 
+/* Reserve the return target before the context controls take their width.
+   The Jam dock still shows the tempo when Pulse uses its metronome icon. */
+.iv .iv-fb-nav [data-k=fb-back] { flex:none; min-width:44px; padding-inline:6px }
+/* A return link shares the row with five tabs. Keep it fixed when the
+   tabs need to scroll, and leave the key control outside their bounds. */
+.iv .iv-localnav .iv-fb-nav:has([data-k=fb-back]) .iv-itabs {
+  min-width:0; overflow-x:auto; scrollbar-width:none;
+  & > button { flex:none; min-width:44px; min-height:44px }
+}
+@media (max-width:899px), (max-height:520px) {
+  .iv .iv-localnav .iv-fb-nav:has([data-k=fb-back]) .iv-itabs > button { padding-inline:6px }
+}
+@media (max-width:425px) {
+  .iv .iv-localnav .iv-fb-nav [data-k=fb-back] .iv-btn-t {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+  }
+  .iv .iv-localnav .iv-fb-nav:has([data-k=fb-back]) .iv-itabs > button { padding-inline:4px }
+}
+.iv[data-place=jam] .iv-bar [data-k=jam-origin] { min-width:44px; min-height:44px; flex:none; margin:0; padding-inline:5px }
+@media (max-width:370px) {
+  .iv .iv-localnav .iv-fb-nav:has([data-k=fb-back]) {
+    width:calc(100% + 16px); margin-inline:-8px; gap:2px;
+    & .iv-itabs { gap:2px }
+    & .iv-itabs > button { padding-inline:2px }
+  }
+}
+@media (max-width:460px) {
+  .iv[data-place=jam] .iv-bar:has([data-k=jam-origin]) {
+    column-gap:4px;
+    & .iv-localnav { min-width:44px }
+    & .iv-bar-tools { min-width:0; flex:0 1 auto }
+    & .iv-bar-tools > .iv-btn { flex:none }
+    & .iv-ctx-well, & .iv-ctxchip { min-width:0 }
+    & .iv-ctxchip-key { min-width:0; overflow:hidden; text-overflow:ellipsis }
+    & .iv-ctxchip-capo { display:none }
+  }
+}
+@media (max-width:385px) {
+  .iv[data-place=jam] .iv-bar:has([data-k=jam-origin]) {
+    & [data-k=jam-origin] { padding:0; justify-content:center }
+    & [data-k=jam-origin] .iv-btn-t, & .iv-ctxchip-chev, & .iv-ctxchip-mark, & .iv-pulsechip-bpm { display:none }
+    & .iv-pulsechip { flex:none; min-width:44px; justify-content:center }
+  }
+}
+.iv :is(a,button)[data-iv-return]:focus { outline:2px solid currentColor; outline-offset:-2px }
+
 /* ── audit set 5: Practice ── */
 /* a practice page's lede runs under its title, the full width (it sat in a narrow column beside it) */
 .iv .iv-pr-head > .px-lede { grid-column: 1 / -1; max-width: 62ch; }
@@ -176,3 +227,17 @@ select.iv-native-hidden{position:absolute;width:1px;height:1px;padding:0;margin:
 .iv .iv-data .iv-data-undo { margin: 10px 0; padding: 4px 0 0 12px; border-left: 3px solid var(--fw-live, var(--iv-accent)); }
 .iv .iv-data .iv-data-said:empty { display: none; }
 }
+
+/* ---- neck tools v1 (13 Dec 2026): the ⋯ is a named menu, Tools; its on/off items carry a tick in the margin;
+   Measure and Compare are keys on a wide bar, and on a narrow one they live in Tools and show on the bar only while on */
+.iv .iv-mpop.is-more.is-named .iv-mbtn{display:inline-flex;align-items:center;gap:6px;min-width:0;padding:0 10px 0 11px}
+.iv-mpop.is-more.is-named .iv-mbtn-l{font-size:var(--iv-t-k);line-height:1.2;font-weight:600;color:inherit}
+.iv-mpop.is-more.is-named .iv-mbtn-c{display:inline-flex}
+.iv-mbtn-i{width:18px;height:18px;flex:none}
+.iv-mbtn-i svg{width:100%;height:100%}
+.iv-menu-i.is-check{position:relative;padding-left:36px}
+.iv-menu-i.is-check::before{content:"";position:absolute;left:13px;top:15px;width:12px;height:12px;border:1.5px solid var(--c-ink-3,var(--iv-ink-3));border-radius:3px;box-sizing:border-box}
+.iv-menu-i.is-checked::before{border-color:var(--c-ink,var(--iv-ink));background:var(--c-ink,var(--iv-ink))}
+.iv-menu-i.is-checked::after{content:"";position:absolute;left:17px;top:16.5px;width:3.5px;height:7px;border:solid var(--c-surface,var(--iv-surface));border-width:0 1.75px 1.75px 0;transform:rotate(45deg)}
+@media (max-width: 899px){.iv .iv-neckbar .iv-nbkey.is-wide:not(.is-on){display:none}.iv-nbkey-x{display:none}}
+@media (min-width: 900px){.iv-menu .iv-menu-h.is-narrow,.iv-menu .iv-menu-i.is-narrow{display:none}}

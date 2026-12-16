@@ -26,6 +26,7 @@
     practice: '<svg class="iv-ico-practice" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.9" y="3.4" width="3.7" height="17.2" rx="1" fill="currentColor"/><rect x="10.4" y="3.4" width="1.8" height="17.2" rx=".9" fill="currentColor"/><circle class="iv-rep-dot" cx="16.9" cy="9" r="2.35" fill="currentColor"/><circle class="iv-rep-dot" cx="16.9" cy="15" r="2.35" fill="currentColor"/></svg>',
     jam: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 21.6c-1.15 0-7.05-7.9-7.75-12.4C3.66 5.4 7.6 2.6 12 2.6s8.34 2.8 7.75 6.6c-.7 4.5-6.6 12.4-7.75 12.4zm0-2.3c.72-.52 5.3-7.02 5.82-10.35.42-2.66-2.55-4.55-5.82-4.55s-6.24 1.89-5.82 4.55c.52 3.33 5.1 9.83 5.82 10.35z"/><circle cx="12" cy="10.1" r="2.55" style="fill:var(--ico-accent,currentColor)"/></svg>',
     gear: svg(`<path d="${gear}"/><circle cx="12" cy="12" r="2.6"/>`, 1.6),
+    home: svg(`<path d="M2.5 11.3 12 3l9.5 8.3M5 10v10h5v-6h4v6h5V10"/>`, 1.9),
     stand: svg(`<path class="iv-stand-desk" d="M5 3.8h14l-1.3 8.4H6.3z"/><path class="iv-stand-lines" d="M8.6 6.9h6.8M8.9 9.3h6.2" stroke-width="1.35"/><path d="M5.6 12.2h12.8"/><path d="M12 12.2v6.4"/><path d="M12 18.6l-4.3 2.4M12 18.6l4.3 2.4M12 18.6v2.6"/>`, 1.75),
     pin: svg(`<path d="M9 4h6l-.8 5 2.8 3.2H7L9.8 9z"/><path d="M12 12.2V20"/>`, 1.75),
     sliders: svg(`<path d="M4 8h8.5M17.5 8H20M4 16h2.5M11.5 16H20"/><circle cx="15" cy="8" r="2.4"/><circle cx="9" cy="16" r="2.4" stroke="none" ${A}/>`),
@@ -128,7 +129,7 @@
   // the module's names (app), the fretboard component's names (udf), the rail's routes
   const app = { ...I, gear: I.gear, settings: I.sliders };
   const udf = { play: I.play, pause: I.pause, stop: I.stop, prev: I.prev, next: I.next, reset: I.reset, sound: I.sound, mute: I.mute, gear: I.sliders, plus: I.plus, minus: I.minus, fit: I.fit, close: I.close, chevron: I.down, download: I.download, present: I.present, eye: I.eye };
-  const rail = { '#/stand': I.stand, '#/fretboard': I.fretboard, '#/library': I.library, '#/practice': I.practice, '#/jam': I.jam, settings: I.gear };
+  const rail = { '#/stand': I.home, '#/fretboard': I.fretboard, '#/library': I.library, '#/practice': I.practice, '#/jam': I.jam, settings: I.gear };
   window.IntervalIcons = { all: I, app, udf, rail };
 })();
 

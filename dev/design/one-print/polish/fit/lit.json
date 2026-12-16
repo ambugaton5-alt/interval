@@ -1,0 +1,40 @@
+[
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "proof",
+    "v": false,
+    "left": false,
+    "name": "E",
+    "scale": 45.2884,
+    "span": 341,
+    "scroll": 347,
+    "limit": 755,
+    "nearest": [
+      "D",
+      5.5
+    ],
+    "d": 5.5,
+    "twelve": 12.2
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "dark",
+    "stage": "proof",
+    "v": false,
+    "left": false,
+    "name": "E",
+    "scale": 45.2884,
+    "span": 341,
+    "scroll": 347,
+    "limit": 755,
+    "nearest": [
+      "D",
+      5.5
+    ],
+    "d": 5.5,
+    "twelve": 12.2
+  }
+]

@@ -880,8 +880,9 @@ function planLayer(root, items) {
     touched: { readings: readings.size, examples: examples.size, collections: collections.size } };
 }
 
-export function buildStagedCorpus({ root = ROOT, runAppBuild = true, dryRun = false } = {}) {
-  const files = listStagedFiles(root);
+export function buildStagedCorpus({ root = ROOT, runAppBuild = true, dryRun = false, only = null } = {}) {
+  const files = listStagedFiles(root).filter(f => !only || path.resolve(f) === path.resolve(root,only));
+  if (only && files.length !== 1) throw new Error('Expected one staged source: ' + only);
   const parsedItems = [];
   const errors = [];
   const warnings = [];

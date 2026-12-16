@@ -2,47 +2,16 @@
    One table for every neck and every legend: the neck (IVHost.neck) draws its markers with path() below, and a
    legend draws the same shapes from the same tokens, so the key can never disagree with the neck it explains.
    Shape carries function (square home, diamond chord root, circle tone, hexagon colour note); fill says "in the
-   selection" (filled) or "available" (outlined); hue only names (red root, blue colour note). Rings are
+   selection" (filled) or "available" (outlined); hue only names (red root, blue home, jade colour note). Rings are
    relationships (next chord, same pitch). Light means sound and is not a marker. Canon: dev/design/MARKERS.md. */
 (function () {
   "use strict";
   if (window.IntervalMarks) return;
   const f2 = (n) => n.toFixed(2);
 
-  // M is the marker's radius in px, as the neck sizes it (Folio v2: crisp die-cut bevel radii synced 1:1 with WebGL sdShape)
-  function path(shape, M) {
-    if (shape === "diamond") {
-      // the key root's square turned 45 degrees: crisp architectural corners (r = 0.16M)
-      const h = M * 0.89, r = M * 0.16, c = Math.SQRT1_2, R = f2(r);
-      const P = (x, y) => f2((x - y) * c) + "," + f2((x + y) * c);
-      return "M" + P(-h + r, -h) + "L" + P(h - r, -h) + "A" + R + "," + R + " 0 0 1 " + P(h, -h + r) +
-        "L" + P(h, h - r) + "A" + R + "," + R + " 0 0 1 " + P(h - r, h) +
-        "L" + P(-h + r, h) + "A" + R + "," + R + " 0 0 1 " + P(-h, h - r) +
-        "L" + P(-h, -h + r) + "A" + R + "," + R + " 0 0 1 " + P(-h + r, -h) + "Z";
-    }
-    if (shape === "square") {
-      // true circular-arc corners (r = 0.17M) so SVG outline and WebGL sdBox match to < 0.05 px
-      const A = M * 0.9, r = M * 0.17, R = f2(r);
-      return `M${f2(-A + r)},${f2(-A)} H${f2(A - r)} A${R},${R} 0 0 1 ${f2(A)},${f2(-A + r)} V${f2(A - r)} A${R},${R} 0 0 1 ${f2(A - r)},${f2(A)} H${f2(-A + r)} A${R},${R} 0 0 1 ${f2(-A)},${f2(A - r)} V${f2(-A + r)} A${R},${R} 0 0 1 ${f2(-A + r)},${f2(-A)} Z`;
-    }
-    if (shape === "hex") {
-      // crisp flat-top hexagon (apo = 0.9526M, corner chamfer c = 0.15 -> r = 0.16M, synced with sdShape!)
-      const R = M * 1.1, c = 0.15,
-        V = [0, 1, 2, 3, 4, 5].map((i) => [R * Math.cos((Math.PI / 3) * i), R * Math.sin((Math.PI / 3) * i)]),
-        lp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-      let d = "";
-      for (let i = 0; i < 6; i++) {
-        const p = V[i], s0 = lp(p, V[(i + 5) % 6], c), s1 = lp(p, V[(i + 1) % 6], c);
-        d += (i ? "L" : "M") + f2(s0[0]) + "," + f2(s0[1]) + " Q" + f2(p[0]) + "," + f2(p[1]) + " " + f2(s1[0]) + "," + f2(s1[1]) + " ";
-      }
-      return d + "Z";
-    }
-    return `M${-M},0 A${M},${M} 0 1,0 ${M},0 A${M},${M} 0 1,0 ${-M},0 Z`;
-  }
-
-  // Exact Euclidean parallel-offset ring path around a marker of radius M at distance off (matches WebGL sdShape iso-contour)
-  function ringPath(shape, M, off) {
-    const o = +off || 0;
+  // One contour for the face and its parallel rules. The WebGL shape has
+  // radius 13 in local units. Offsetting the arcs keeps their centres fixed.
+  function path(shape, M, o = 0) {
     if (shape === "diamond") {
       const h = M * 0.89 + o, r = M * 0.16 + o, c = Math.SQRT1_2, R = f2(r);
       const P = (x, y) => f2((x - y) * c) + "," + f2((x + y) * c);
@@ -56,18 +25,29 @@
       return `M${f2(-A + r)},${f2(-A)} H${f2(A - r)} A${R},${R} 0 0 1 ${f2(A)},${f2(-A + r)} V${f2(A - r)} A${R},${R} 0 0 1 ${f2(A - r)},${f2(A)} H${f2(-A + r)} A${R},${R} 0 0 1 ${f2(-A)},${f2(A - r)} V${f2(-A + r)} A${R},${R} 0 0 1 ${f2(-A + r)},${f2(-A)} Z`;
     }
     if (shape === "hex") {
-      const R = M * 1.1 + o / 0.8660254, c = Math.min(0.24, (0.15 * M * 1.1 + o * 0.45) / R),
-        V = [0, 1, 2, 3, 4, 5].map((i) => [R * Math.cos((Math.PI / 3) * i), R * Math.sin((Math.PI / 3) * i)]),
-        lp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      // Match sdShape's rounded hexagon. The six arc centres lie on
+      // the inner hexagon, with its top edge at y = 10.304 / 13.
+      const R = M * 11.898 / 13, r = M * 0.16 + o, a = f2(r);
       let d = "";
       for (let i = 0; i < 6; i++) {
-        const p = V[i], s0 = lp(p, V[(i + 5) % 6], c), s1 = lp(p, V[(i + 1) % 6], c);
-        d += (i ? "L" : "M") + f2(s0[0]) + "," + f2(s0[1]) + " Q" + f2(p[0]) + "," + f2(p[1]) + " " + f2(s1[0]) + "," + f2(s1[1]) + " ";
+        const u = i * Math.PI / 3;
+        const p = v => f2(R * Math.cos(u) + r * Math.cos(v)) + "," + f2(R * Math.sin(u) + r * Math.sin(v));
+        d += (i ? "L" : "M") + p(u - Math.PI / 6) + "A" + a + "," + a + " 0 0 1 " + p(u + Math.PI / 6);
       }
       return d + "Z";
     }
     const R = f2(M + o);
     return `M-${R},0 A${R},${R} 0 1,0 ${R},0 A${R},${R} 0 1,0 -${R},0 Z`;
+  }
+
+  // The exposed lower corner of the home square, outside the diamond.
+  // Keep the point clear of the string and the ink inside the fret.
+  function homeCue(radius, ring = 0, span = Infinity, upright = false) {
+    const r = radius + ring;
+    const x = Math.min(r, upright ? span : Infinity);
+    const y = Math.min(r, upright ? Infinity : span);
+    const arm = .36 * radius;
+    return 'M'+f2(x-arm)+','+f2(y)+'H'+f2(x)+'V'+f2(y-arm);
   }
 
   // the roles, in the order a legend lists them
@@ -80,40 +60,73 @@
     scale: { shape: "circle", words: "also in the key" },
     rest: { shape: "dot", words: "rest of the scale" },
     passing: { shape: "mini", words: "rest of the scale" }, // pc-uke-2: the rest of the scale behind a chord, named
+    octave: { shape: "ring", words: "another octave" },
     next: { shape: "ring", words: "in the next chord" },
     same: { shape: "ring2", words: "same pitch" },
   };
   const ORDER = Object.keys(ROLES);
 
-  // a scene note (as IVHost.neck takes it) -> its role; rings are reported separately
+  // These figures teach a particular chord or its arpeggio. A scale,
+  // interval, melody or progression can use exactly the same pitches.
+  // Key on stable score IDs, never on the caption or a guessed triad.
+  const chords = new Set([
+    "chord-quality", "chord-inversion", "triad-voicings", "arpeggios", "compact-grips",
+    "b02r-em", "b12-power", "b13-barre", "e03-voicings", "e03-power", "e03-qualities",
+    "e03-sus", "e03-sevenths", "e05-caged", "e05-capo", "e07-ii-v-i", "e07-diatonic",
+    "e08-borrow", "e09-guide", "e15-bass-upper", "e15-strum", "e15-treatments",
+    "e16-groove", "mini16-open", "e17-capo", "e19-melody-first", "e19-move",
+    "e20-chord", "hls-chart", "ml10-bass"
+  ]);
+  const parts = {
+    "connection-landmarks": ["grips"], "b03-together": ["separate", "together", "reduced"],
+    "b03-ballad": ["em", "three", "am"], "b05s-sailor": ["d"], "b05a-three": ["a", "e", "dm"],
+    "b05c-cg": ["c", "g"], "b05w-three": ["g"],
+    "b08-triads": ["g-notes-chord", "minor-arpeggio", "major-arpeggio"],
+    "b13s-sevenths": ["a", "e", "d", "b7"], "e14-compact": ["full", "compact"],
+    "e22-parts": ["v1", "v2"], "e35-four": ["d", "uke", "banjo"],
+    "n02-barre5": ["bm", "c"], "n05-caged": ["c", "a", "g", "e", "d"],
+    "n06-triads": ["c4"], "n07-major": ["chord"], "u03-c-am": ["c", "am"],
+    "uke-u11": ["g-picked", "g-strum"], "ub02-chords": ["g", "c"],
+    "ub03-sailor": ["d"], "ub04-loop": ["g"], "bj00-strings": ["strum"], "bj03-chords": ["c", "d"]
+  };
+  function chordFigure(example, variant) {
+    const id = example.instrument === "ukulele" ? variant.id.replace(/-(high|low|d|baritone)$/, "") : variant.id;
+    return chords.has(example.id) || !!parts[example.id]?.includes(id);
+  }
+
+  function shapeOf(n) {
+    if (n.shape === "diamond") return "diamond";
+    if (n.kind === "tonic" || n.shape === "square") return "square";
+    if (n.shape === "hex" || n.pair === "a" || n.pair === "b" || n.tone === "b") return "hex";
+    return "circle";
+  }
+
+  // A scene note's role. A ring is a separate relationship.
   function roleOf(n) {
     if (!n || n.kind === "route" || n.hidden) return null;
-    const back = n.kind === "ghost" || n.dim; // drawn quietly: available, not in the selection
-    if (back) return n.mini ? "passing" : n.label === "" ? "rest" : "scale";
-    if (n.shape === "diamond") return "root";
-    if (n.kind === "tonic" || n.shape === "square") return "home";
-    // two shapes compared (one light v1): a note in only the first is the filled hexagon, only the second outlined;
-    // a note in both is an ordinary mark (neck first v5: the key read pair "a" as a chord tone)
-    if (n.pair === "a") return "colour";
-    if (n.pair === "b") return "other";
-    if (n.pair === "ab") return "tone";
-    if (n.tone === "b") return "colour";
+    if (n.small) return "rest";
+    if (n.kind === "ghost" || n.dim) return n.mini ? "passing" : n.label === "" ? "rest" : "scale";
+    const shape = shapeOf(n);
+    if (shape === "diamond") return "root";
+    if (shape === "square") return "home";
+    if (shape === "hex") return n.pair === "b" ? "other" : "colour";
     return "tone";
   }
 
-  function symbol(role) {
+  function symbol(role, home = false) {
     const r = ROLES[role] ? role : "tone", s = ROLES[r].shape, M = 6.4;
     let g;
     if (s === "dot") g = `<circle class="mk-shape" r="3"/>`;
     else if (s === "mini") g = `<circle class="mk-shape" r="5.2"/>`;
-    else if (s === "ring") g = `<path class="mk-shape mk-under" d="${path("circle", 5)}"/><circle class="mk-ring" r="7.6"/>`;
-    else if (s === "ring2") g = `<path class="mk-shape mk-under" d="${path("circle", 4.4)}"/><circle class="mk-ring" r="6.4"/><circle class="mk-ring" r="8.6"/>`;
+    else if (s === "ring") g = `<path class="mk-shape mk-under" d="${path("circle", 4.9)}"/><circle class="mk-ring" r="7.9"/>`;
+    else if (s === "ring2") g = `<path class="mk-shape mk-under" d="${path("circle", 3.2)}"/><circle class="mk-ring" r="5.9"/><circle class="mk-ring" r="8.7"/>`;
     else g = `<path class="mk-shape" d="${path(s, M)}"/>`;
+    if (r === "root" && home === true) g += `<path class="fw-c-home" d="${homeCue(M)}"/>`;
     return `<svg viewBox="-9.5 -9.5 19 19" width="17" height="17" aria-hidden="true" focusable="false" class="mk-sym is-${r}">${g}</svg>`;
   }
 
   // terms v1: each role's words open the term that explains it (dev/design/TERMS.md); "only in the other" has none
-  const TERM = { home: "tonic", root: "root", tone: "chord-tone", colour: "colour-note", scale: "diatonic", rest: "scale", passing: "scale", next: "target-note", same: "unison" };
+  const TERM = { home: "tonic", root: "root", tone: "chord-tone", colour: "colour-note", scale: "diatonic", rest: "scale", passing: "scale", octave: "octave", next: "chord-tone", same: "unison" };
 
   // items: [{ role, words }] -> <p class="iv-mk-legend">; words are the view's own, never the role's name alone
   function legend(items, el) {
@@ -124,10 +137,10 @@
     const html = (items || [])
       .filter((x) => x && x.words)
       .map((x) => {
-        const id = TERM[x.role];
+        const id = /^[a-z0-9-]+$/.test(x.term || "") ? x.term : TERM[x.role];
         return id
-          ? `<a class="iv-mk iv-term" href="#/library/terms/${id}" data-term="${id}" aria-haspopup="dialog" aria-expanded="false">${symbol(x.role)}<span>${esc(x.words)}</span></a>`
-          : `<span class="iv-mk">${symbol(x.role)}<span>${esc(x.words)}</span></span>`;
+          ? `<a class="iv-mk iv-term" href="#/library/terms/${id}" data-term="${id}" aria-haspopup="dialog" aria-expanded="false">${symbol(x.role,x.home)}<span>${esc(x.words)}</span></a>`
+          : `<span class="iv-mk">${symbol(x.role,x.home)}<span>${esc(x.words)}</span></span>`;
       })
       .join("");
     if (el.__h !== html) { el.__h = html; el.innerHTML = html; }
@@ -140,14 +153,26 @@
     const seen = new Set();
     for (const n of notes || []) {
       const r = roleOf(n);
-      r && seen.add(r);
-      n && n.ring && seen.add("ring:" + n.ring);
+      if (!r) continue;
+      seen.add(r);
+      if (r === "root" && n.home) seen.add("homeRoot");
+      if (n.ring) seen.add("ring:" + n.ring);
     }
     const out = [];
-    for (const r of ORDER) if (seen.has(r) && words[r]) out.push({ role: r, words: words[r] });
-    for (const k of Object.keys(words)) if (k.startsWith("ring:") && seen.has(k)) out.push({ role: k === "ring:unison" ? "same" : "next", words: words[k] });
+    const add = (k, role) => {
+      if (!seen.has(k) || !words[k]) return;
+      const item = { role, words: words[k] };
+      if (role === "root" && seen.has("homeRoot") && words.homeRoot) {
+        item.words = words.homeRoot;
+        item.home = true;
+      }
+      if (words.terms?.[k]) item.term = words.terms[k];
+      out.push(item);
+    };
+    for (const r of ORDER) add(r, r);
+    for (const k of Object.keys(words)) if (k.startsWith("ring:")) add(k, k === "ring:unison" ? "same" : k === "ring:octave" ? "octave" : "next");
     return out;
   }
 
-  window.IntervalMarks = Object.freeze({ ROLES, ORDER, TERM, path, ringPath, roleOf, symbol, legend, present });
+  window.IntervalMarks = Object.freeze({ ROLES, ORDER, TERM, homeCue, path, ringPath: path, chordFigure, shapeOf, roleOf, symbol, legend, present });
 })();

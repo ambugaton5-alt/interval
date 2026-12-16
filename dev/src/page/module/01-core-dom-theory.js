@@ -32,8 +32,20 @@ const ccBy4 = () => l("a", { href: "https://creativecommons.org/licenses/by/4.0/
 function be(t, ...e) {
   let n = document.activeElement,
     o = n && t.contains(n) ? n.getAttribute("data-k") : null;
-  (t.replaceChildren(...e.flat().filter(Boolean)),
-    o && t.querySelector(`[data-k="${CSS.escape(o)}"]`)?.focus({ preventScroll: !0 }),
+  // Replacing a live Neck resets its scroll offset. Restoring it generates
+  // a scroll event that the gesture handler mistakes for a real fling.
+  // Tool panels can put the live neck after a header, ladder and chooser.
+  // Leave its scroller and canvas mounted when those siblings change.
+  const children = e.flat().filter(Boolean);
+  const index = children.findIndex(child => child.parentNode === t &&
+    (child.classList?.contains("iv-at-neck") || child.classList?.contains("iv-ln-neck")));
+  if (index >= 0) {
+    const neck = children[index];
+    for (const child of [...t.childNodes]) if (child !== neck) child.remove();
+    neck.before(...children.slice(0,index));
+    neck.after(...children.slice(index+1));
+  } else t.replaceChildren(...children);
+  (o && t.querySelector(`[data-k="${CSS.escape(o)}"]`)?.focus({ preventScroll: !0 }),
     aa(t));
 }
 function Be(t, e = "") {

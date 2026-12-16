@@ -7,11 +7,11 @@
    the lesson, and you use it without leaving. A link is for going further, never for doing the step.
    A reading block { t: "tool", tool, ... } (source: [[tool kind key=value ...]], dev/content/tools/build.py.txt):
      tuner                                  the tuner itself (the same tuner as the sheet: tuner.js embed)
-     chords   chords=Em,Am practice=1      the Chord book's grips for the instrument in hand; press one to hear it
-              (under=strings: string names under the box; name=no: a box to read first, its name hidden)
-     play     key= mode=|scale= bars= | lib=  tempo= meter= style= groove= name= grips=no practice=N set=
+     chords   chords=Em,Am      the Chord book's grips for the instrument in hand; press one to hear it
+              (under=strings: string names under the box)
+     play     key= mode=|scale= bars= | lib=  tempo= meter= style= groove= name= grips=no
                                             the band plays the progression here, the Chord book's grips under it
-     practice ex= level= (set= only= target=)   an exercise at the level that fits, with your record
+     changes  set=Em,Am                     the same playable charts grouped for comparison
    Every kind is a figure card (.iv-fig.iv-tool), so it reads like the reading's other figures. Nothing sounds or
    moves until it is touched; the tuner never starts the microphone by itself. */
 (() => {
@@ -60,8 +60,6 @@
 .iv .iv-tool-bpm{min-width:3ch;text-align:center;font-weight:600;font-size:var(--iv-t-m);font-variant-numeric:tabular-nums}
 .iv .iv-tool-status{margin:0;min-height:1.4em;font-size:var(--iv-t-k);color:var(--c-ink-2,var(--iv-ink-2));font-variant-numeric:tabular-nums}
 
-/* practice: the row Practice draws (iv-pr-drill), the last line of the card */
-.iv .iv-tool-ex{border-bottom:0;padding-bottom:4px}
 /* circle: embedded Circle of Fifths (circle.js) inside Library E07 */
 .iv .iv-tool-circle{margin-top:8px}
 /* official YouTube recording embed + timestamped listening checkpoints */
@@ -85,7 +83,6 @@
   const pretty = (s) => String(s || '').replace(/#/g, '♯').replace(/([A-G])b/g, '$1♭');
   const ascii = (s) => String(s || '').trim().replace(/♯/g, '#').replace(/♭/g, 'b');
   const list = (v) => (Array.isArray(v) ? v : String(v || '').split(/[,\s]+/)).map((x) => String(x).trim()).filter(Boolean);
-  const fromOf = (reading) => (reading && reading.id ? `library/${reading.id}` : 'library');
   const inst = () => { try { return window.IntervalInstruments.current(); } catch (e) { return null; } };
   const noun = () => { const I = inst(); try { return I.instrument.noun || I.instrument.name.toLowerCase(); } catch (e) { return 'guitar'; } };
 
@@ -94,11 +91,10 @@
     tuner: { kicker: 'Tuner', icon: 'tuner' },
     chords: { kicker: 'Chord book', icon: 'library' },
     play: { kicker: 'Jam · play along', icon: 'jam' },
-    practice: { kicker: 'Practice', icon: 'practice' },
-    changes: { kicker: 'Practice · Chord changes', icon: 'changes' },
+    changes: { kicker: 'Chord changes', icon: 'changes' },
     circle: { kicker: 'Circle of Fifths', icon: 'fretboard' },
     video: { kicker: 'Official recording · YouTube', icon: 'behind-song' },
-    checkpoint: { kicker: 'Listening checkpoint', icon: 'ear' },
+    checkpoint: { kicker: 'Recording excerpt', icon: 'ear' },
   };
   function card(b, title, { actions, body, carry, lead } = {}) {
     const K = KIND[b.tool] || { kicker: 'Tool', icon: 'fretboard' };
@@ -138,7 +134,7 @@
       try { tn = wantTun && window.IntervalInstruments.tuning(wantTun); } catch (e) {}
       const name = wantTun === 'ukuleleBaritone' ? 'baritone ukulele' : tn ? `${NOUN[want] || want} in ${tn.name}` : NOUN[want] || want;
       box.replaceChildren(
-        `This lesson is for ${/^[aeio]/.test(name) ? 'an' : 'a'} ${name}; ${what} follows the instrument in your hands, set to ${I.instrument.short || I.instrument.name}${I.tuning && I.tuning.name && !/^standard$/i.test(I.tuning.id) ? ' \u00b7 ' + I.tuning.name : ''}. `,
+        `This article is for ${/^[aeio]/.test(name) ? 'an' : 'a'} ${name}; ${what} follows the instrument in your hands, set to ${I.instrument.short || I.instrument.name}${I.tuning && I.tuning.name && !/^standard$/i.test(I.tuning.id) ? ' \u00b7 ' + I.tuning.name : ''}. `,
         btn({ k: `tool-inst-${want}`, label: `Switch to ${name}`, kind: 'is-quiet is-small', onClick: () => {
           // as the key chip does it: the instrument, its first tuning (or the lesson's), no capo
           try {
@@ -178,7 +174,7 @@
   function chartFor(sym, opt = {}) {
     let f = null;
     // drawn here when it needs the book's exact grip (@N), the string names, or no name; else FWChart.element as-is
-    if (opt.at != null || opt.under || opt.hide || opt.grip) try { f = bookChart(sym, opt); } catch (e) { f = null; }
+    if (opt.at != null || opt.under || opt.grip) try { f = bookChart(sym, opt); } catch (e) { f = null; }
     if (!f) try { f = window.FWChart && window.FWChart.element(sym, Object.assign({ size: 's' }, opt.at != null ? { near: [opt.at, opt.at + 3] } : {})); } catch (e) {}
     return f;
   }
@@ -186,8 +182,7 @@
   // barre (or lowest fretted note) is at fret 7. Drawn in FWChart.element's own markup with FWChart.svg, so the lit paper
   // prints, lights and plays it exactly as every other chart.
   //   under: 'strings'  string names under the strings in place of the degrees (the classic chord box, for teaching it)
-  //   hide: true        no chord name, for a box the reader is asked to read first (pressing it still plays it)
-  function bookChart(sym, { at = null, under = null, hide = false, grip = null, fingers = null } = {}) {
+  function bookChart(sym, { at = null, under = null, grip = null, fingers = null } = {}) {
     const B = window.IntervalChords, C = window.FWChart;
     if (!C || !C.svg) return null;
     let vv = null;
@@ -213,22 +208,23 @@
       if (!v) return null;
       vv = Object.assign({}, v, { frets: v.frets.slice(), fingers: v.fingers.slice(), midis: v.midis.slice(), tones: v.tones.slice() });
     }
+    let underLabels;
     if (under === 'strings') {
       const I = inst(), names = I && I.tuning && I.tuning.notes;
       const n = vv.frets.length;
-      vv.tones = Array.from({ length: n }, (_, s) => {
+      underLabels = Array.from({ length: n }, (_, s) => {
         const raw = names && names[names.length - n + s];
         return raw ? String(raw).replace(/-?\d+$/, '').replace(/#/g, '\u266f').replace(/b$/, '\u266d') : '';
       });
     }
     const fig = document.createElement('figure');
-    fig.className = 'fw-chart is-s' + (hide ? ' is-unnamed' : '');
+    fig.className = 'fw-chart is-s';
     fig.dataset.sym = sym;
     fig.dataset.midis = vv.midis.map((m) => (m === null ? '' : m)).join(',');
     fig.dataset.pcs = vv.midis.filter((m) => m !== null).map((m) => ((m % 12) + 12) % 12).join(',');
     fig.setAttribute('role', 'img');
-    fig.setAttribute('aria-label', `${hide ? 'A' : sym} chord chart, low to high strings: ${vv.frets.map((f) => (f === null ? 'x' : f)).join(' ')}${vv.base > 1 ? ', from fret ' + vv.base : ''}`);
-    fig.innerHTML = (hide ? '' : `<figcaption><b>${esc(sym).replace(/([\u266d\u266f])/g, '<span class="fw-c-acc">$1</span>')}</b></figcaption>`) + C.svg(vv, {});
+    fig.setAttribute('aria-label', `${sym} chord chart, low to high strings: ${vv.frets.map((f) => (f === null ? 'x' : f)).join(' ')}${vv.base > 1 ? ', from fret ' + vv.base : ''}`);
+    fig.innerHTML = `<figcaption><b>${esc(sym).replace(/([\u266d\u266f])/g, '<span class="fw-c-acc">$1</span>')}</b></figcaption>` + C.svg(vv, { underLabels });
     return fig;
   }
   const bookHref = (sym) => `#/library/chords/${encodeURIComponent(ascii(sym))}`;
@@ -271,11 +267,11 @@
     const draw = () => {
       row.replaceChildren(...tokens.map((t, i) => {
         const { sym: s, at, grip, fingers } = tok(t);
-        const f = chartFor(s, { at, grip, fingers, under: look.under, hide: look.hide });
+        const f = chartFor(s, { at, grip, fingers, under: look.under });
         return el('div', { class: 'iv-tool-chord', role: 'listitem' },
-          f || el('p', { class: 'iv-note' }, look.hide ? '?' : pretty(s)),
+          f || el('p', { class: 'iv-note' }, pretty(s)),
           // one book link per chord: five Cs in a row get one "Every C grip", under the first
-          look.hide || syms.indexOf(s) !== i ? null : el('a', { class: 'iv-textlink iv-tool-book', href: bookHref(s), 'data-k': `${k}-book-${i}` }, `Every ${pretty(s)} grip`));
+          syms.indexOf(s) !== i ? null : el('a', { class: 'iv-textlink iv-tool-book', href: bookHref(s), 'data-k': `${k}-book-${i}` }, `Every ${pretty(s)} grip`));
       }));
     };
     draw();
@@ -283,26 +279,17 @@
     try { api() && api().context.subscribe(() => row.isConnected && draw()); } catch (e) {}
     return row;
   }
-  function practiceHref(ex, level, extra, reading) {
-    const q = new URLSearchParams();
-    if (level) q.set('level', String(level));
-    for (const [k, v] of Object.entries(extra || {})) if (v != null && v !== '') q.set(k, String(v));
-    q.set('from', fromOf(reading));
-    return `#/practice/${ex}?${q.toString().replace(/%2C/gi, ',')}`;
-  }
   function chords(b, reading) {
     const toks = list(b.chords), syms = toks.map((t) => tok(t).sym);
     if (!syms.length) return null;
     const k = `tool-ch-${(reading && reading.id) || 'r'}-${syms.join('-')}`.replace(/[^\w-]/g, '');
-    const X = exOf('changes');
-    const lv = b.practice ? +b.practice : 0;
-    const look = { under: b.under || null, hide: b.name === 'no' };
-    const lead = b.lead || (look.under ? 'Press the box to hear the chord it describes. The numbers are fingers.' : 'Press a chart to hear it. The diamond is the root; the numbers are fingers.');
-    return card(b, b.title || (look.hide ? 'Read the box' : syms.length === 1 ? `${pretty(syms[0])} on your ${noun()}` : `${syms.map(pretty).join(', ').replace(/, ([^,]*)$/, ' and $1')} on your ${noun()}`), {
+    const look = { under: b.under || null };
+    // Older articles asked readers to guess an unnamed chord before hearing it.
+    const lead = (b.name !== 'no' && b.lead) || (look.under ? 'The letters below the chart name the open strings. Press a chart to hear it.' : 'Press a chart to hear it. The diamond marks the root and the numbers show the fingering.');
+    return card(b, (b.name !== 'no' && b.title) || (syms.length === 1 ? `${pretty(syms[0])} on your ${noun()}` : `${syms.map(pretty).join(', ').replace(/, ([^,]*)$/, ' and $1')} on your ${noun()}`), {
       lead,
       body: el('div', null, instLine(b, reading, 'the Chord book'), chordStrip(toks, k, look)),
       carry: [
-        lv && X ? btn({ k: `${k}-pr`, label: `Practice these changes · ${X.lv[lv - 1] || 'Chord changes'}`, icon: 'practice', kind: 'is-quiet is-small', href: practiceHref('changes', lv, { set: syms.map(ascii).join(',') }, reading) }) : null,
         b.jam ? btn({ k: `${k}-jam`, label: 'Play them in Jam', icon: 'jam', kind: 'is-quiet is-small', href: b.jam }) : null,
       ],
     });
@@ -495,7 +482,7 @@
       if (!ok || !fig.isConnected) { paint(); return; }
       playing = S;
       try {
-        api() && api().audio.adopt({ owner: `Lesson · ${(reading && reading.title) || 'Library'}`, label: name, beats: meter.n, beat: -1, tempo, place: 'library', href: location.hash }, () => { try { B.stop(); } catch (e) {} done(); });
+        api() && api().audio.adopt({ owner: `Library · ${(reading && reading.title) || 'Library'}`, label: name, beats: meter.n, beat: -1, tempo, place: 'library', href: location.hash }, () => { try { B.stop(); } catch (e) {} done(); });
       } catch (e) {}
       paint();
       S.raf = requestAnimationFrame(tick);
@@ -586,7 +573,6 @@
       body: el('div', { class: 'iv-tool-play' }, [pick, varNoteEl, railBox, b.grips === 'no' ? null : instLine(b, reading, 'the Chord book'), stripBox, el('div', { class: 'iv-tool-under' }, tempoRow, carryGtrBtn, status)].filter(Boolean)),
       carry: [
         jamKey(),
-        b.practice ? (() => { const X = exOf('changes'), lv = +b.practice, set = b.set ? list(b.set).map(ascii).join(',') : uniq.map(ascii).join(','); return X ? btn({ k: `${k}-pr`, label: `Practice these changes · ${X.lv[lv - 1] || ''}`.replace(/ · $/, ''), icon: 'practice', kind: 'is-quiet is-small', href: practiceHref('changes', lv, { set }, reading) }) : null; })() : null,
         keepBtn,
       ],
     });
@@ -594,100 +580,21 @@
     return fig;
   }
 
-  // ---------------------------------------------------------------- practice: the exercise, at the level that fits
-  function exOf(id) {
-    const all = H().exercises || [];
-    return all.find((x) => x.id === id) || null;
-  }
-  function record(ex, lv) {
-    try {
-      const m = JSON.parse(IntervalStore.get('interval.practice.v3') || '{}') || {};
-      const r = m.x && m.x[ex];
-      return (r && r.L && r.L[lv]) || null;
-    } catch (e) { return null; }
-  }
-  function practice(b, reading) {
-    const X = exOf(b.ex);
-    if (!X) return null;
-    const lv = Math.max(1, Math.min(X.lv.length, +b.level || 1));
-    const extra = {}; for (const q of ['set', 'only', 'target']) if (b[q]) extra[q] = ascii(b[q]);
-    const href = practiceHref(X.id, lv, extra, reading);
-    const line = el('small', { class: 'iv-tool-rec' });
-    const paintRec = () => {
-      const L = record(X.id, lv);
-      line.textContent = !L || !L.n ? 'Not tried yet' : L.last ? `Last time ${L.last[0]} of ${L.last[1]}` : `Played ${L.n === 1 ? 'once' : `${L.n} times`}`;
-    };
-    paintRec();
-    const onRes = () => (line.isConnected ? paintRec() : removeEventListener('iv-practice-result', onRes));
-    addEventListener('iv-practice-result', onRes);
-    const k = `tool-px-${X.id}-${lv}`;
-    return card(b, b.title || X.purpose || `${X.title} · ${X.lv[lv - 1]}`, {
-      lead: b.lead || null,
-      // the row Practice itself draws for an exercise (iv-pr-drill), so it reads the same in both places
-      body: el('a', { class: 'iv-pr-drill iv-tool-ex', href, 'data-k': k },
-        ico(X.icon || 'practice'),
-        el('span', { class: 'iv-pr-drill-t' },
-          el('strong', null, X.title),
-          el('span', null, `Level ${lv} of ${X.lv.length}: ${X.lv[lv - 1]}`),
-          line),
-        ico('next')),
-    });
-  }
-
-  // ---------------------------------------------------------------- chord changes: the drill's own stage, in the lesson
-  // Practice's Chord changes (play.js, one instance for the app, through window.IVPlay) draws What stays or Strum along
-  // on the lesson's chords, from the Chord book's grips; the carry opens the exercise at that level with the same chords.
-  // One drill sounds at a time: a card that comes into view while another is playing waits for it to stop.
-  const CHG = { prep: 2, pulse: 4 };
+  // Keep the same chord set as a reference without loading an exercise or
+  // starting a metronome. Each chart plays separately and opens its own grips.
   function changes(b, reading) {
-    const set = list(b.set).map((t) => ascii(tok(t).sym));
-    if (set.length < 2) return null;
-    const mode = b.mode === 'prep' ? 'prep' : 'pulse', X = exOf('changes'), lv = CHG[mode];
-    const k = `tool-cg-${mode}-${set.join('-')}`.replace(/[^\w-]/g, '');
-    const host = el('div', { class: 'iv-tool-px', 'data-k': k }, el('p', { class: 'iv-note iv-tool-wait' }, 'Opening Chord changes…'));
-    const q = { set: set.join(','), mode, every: b.every, tempo: b.tempo, strum: b.strum, title: reading && reading.title, href: reading && reading.id ? `#/library/${reading.id}` : location.hash };
-    let P = null, wait = 0;
-    const draw = () => {
-      clearTimeout(wait);
-      if (!P || !host.isConnected) return;
-      const r = P.pxLesson(host, q);
-      if (r === 'busy') {
-        if (!host.querySelector('.px-pulse, .px-prep')) host.replaceChildren(el('p', { class: 'iv-note iv-tool-wait' }, 'Chord changes is playing higher up the page. Stop it there and this one opens.'));
-        wait = setTimeout(draw, 900);
-      } else if (!r) host.replaceChildren(el('p', { class: 'iv-note' }, `The Chord book has no grip for ${set.map(pretty).join(' or ')} on your ${noun()}.`));
-    };
-    const name = X ? X.lv[lv - 1] : mode === 'prep' ? 'What stays' : 'Strum along';
-    const fig = card(b, b.title || `${name}: ${set.map(pretty).join(' ⇄ ')}`, {
-      lead: b.lead || null,
-      body: el('div', null, instLine(b, reading, 'Chord changes'), host),
-      carry: [X ? btn({ k: `${k}-pr`, label: `Keep going in Practice · ${name}`, icon: 'practice', kind: 'is-quiet is-small', href: practiceHref('changes', lv, { set: set.join(',') }, reading) }) : null],
-    });
-    whenNear(fig, () => {
-      if (!window.IVPlay) return host.replaceChildren(el('p', { class: 'iv-note' }, 'Chord Changes isn’t in this build. You’ll find it in Practice, under Chords & Voice Leading.'));
-      window.IVPlay().then((x) => { P = x; draw(); },
-        () => host.replaceChildren(el('p', { class: 'iv-note' }, 'Chord changes didn’t load. Check your connection, then open the lesson again.')));
-    });
-    try { api() && api().context.subscribe(() => host.isConnected && draw()); } catch (e) {}
-    return fig;
+    return chords({ tool: 'changes', id: b.id, chords: b.set, inst: b.inst, tuning: b.tuning }, reading);
   }
 
   // ---------------------------------------------------------------- circle: the real Circle of Fifths (circle.js) embedded inline in Library E07 (zero duplication)
   function circle(b, reading) {
     const host = el('div', { class: 'iv-tool-circle', role: 'group', 'aria-label': b.title || 'Circle of Fifths' },
       el('p', { class: 'iv-note iv-tool-wait' }, 'Opening the Circle of Fifths…'));
-    const predict = b.predict ? (() => {
-      const det = el('details', { class: 'iv-check' },
-        el('summary', null, b.predictCta || 'Predict first, then reveal'),
-        el('div', null, el('p', { html: b.predict })));
-      det.addEventListener('toggle', () => {
-        if (det.open && reading && reading.id && window.IVSRS && window.IVSRS.recordReadingCheck) window.IVSRS.recordReadingCheck(reading.id, true);
-      });
-      return det;
-    })() : null;
+    const explanation = b.predict ? el('p', { class: 'iv-tool-lead', html: b.predict }) : null;
     const k = `tool-cf-${(reading && reading.id) || 'r'}-${b.scene || b.id || '0'}`.replace(/[^\w-]/g, '');
     const fig = card(b, b.title || 'Circle of Fifths', {
       lead: b.lead || b.prompt || null,
-      body: el('div', null, predict, host),
+      body: el('div', null, explanation, host),
       carry: [
         btn({
           k: `${k}-harmony`, label: 'Keep exploring in Harmony →', icon: 'fretboard', kind: 'is-quiet is-small',
@@ -780,7 +687,7 @@
     let curSec = Math.max(0, +b.start || 0);
     const stage = el('div', { class: 'iv-yt-stage' });
     const noteEl = el('p', { class: 'iv-yt-note', role: 'status', 'aria-live': 'polite' },
-      (cps[0] && cps[0].note) || b.caption || 'Press play on the official YouTube recording, or jump to any listening checkpoint below.');
+      (cps[0] && cps[0].note) || b.caption || 'Play the official YouTube recording or jump to a timestamp below.');
     const iframe = el('iframe', {
       class: 'iv-yt-frame',
       title: b.title || `${(reading && reading.title) || 'Official recording'} (YouTube)`,
@@ -793,7 +700,7 @@
       iframe.src = ytEmbedUrl(vid, curSec, false);
     }
     stage.appendChild(iframe);
-    const cpBox = cps.length ? el('div', { class: 'iv-yt-cps', role: 'group', 'aria-label': 'Listening checkpoints' }) : null;
+    const cpBox = cps.length ? el('div', { class: 'iv-yt-cps', role: 'group', 'aria-label': 'Recording timestamps' }) : null;
     let entry;
     function paintCps(activeSec) {
       if (!cpBox) return;
@@ -839,7 +746,7 @@
     if (b.id) ytRegistry.set(b.id, entry);
     return fig;
   }
-  function checkpoint(b, reading) {
+  function checkpoint(b) {
     const sec = +b.sec || 0;
     const vid = b.youtube || b.videoId || null;
     const timeStr = fmtSec(sec);
@@ -853,7 +760,6 @@
           icon: 'play',
           kind: 'is-small is-ink',
           onClick: () => {
-            if (reading && reading.id && window.IVSRS && window.IVSRS.recordReadingCheck) window.IVSRS.recordReadingCheck(reading.id, true);
             const ok = window.ivSeekLessonVideo(sec, vid, b.listen || b.lead || null);
             if (!ok && vid) window.open(`https://www.youtube.com/watch?v=${encodeURIComponent(vid)}&t=${Math.floor(sec)}s`, '_blank', 'noopener');
           },
@@ -867,11 +773,11 @@
         case 'tuner': return tuner(b, reading);
         case 'chords': return chords(b, reading);
         case 'play': return play(b, reading);
-        case 'practice': return practice(b, reading);
+        case 'practice': return null;
         case 'changes': return changes(b, reading);
         case 'circle': return circle(b, reading);
         case 'video': return video(b, reading);
-        case 'checkpoint': return checkpoint(b, reading);
+        case 'checkpoint': return checkpoint(b);
         default: return null;
       }
     } catch (e) {

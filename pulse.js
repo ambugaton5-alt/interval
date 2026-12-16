@@ -80,7 +80,8 @@ async function play() {
   loop(); // pulse fix: the display runs from the press, not from whenever the audio's start resolves
   try { await B.playPlan(planFn, { clickVol: P().vol, tempo: P().bpm }); } catch (e) { if (gen === S.gen) { S.playing = false; paintGo(); } return; }
   // QC:A1: if Stop (or a newer Play) fired while playPlan was awaiting, cancel immediately
-  if (gen !== S.gen) { try { B.stop(); } catch (e) {} return; }
+  // ...but only if the transport is still playing this press's plan: a newer press may already own it (12 Dec audit)
+  if (gen !== S.gen) { try { if (B.transport.opts && B.transport.opts.plan === planFn) B.stop(); } catch (e) {} return; }
   const unsub = B.transport.on(() => { if (!B.transport.playing || !(B.transport.opts && B.transport.opts.plan)) { if (gen === S.gen) { S.playing = false; paintGo(); } unsub(); } });
 }
 function stop() { S.gen++; try { window.IntervalBand.stop(); } catch (e) {} S.playing = false; paintGo(); }

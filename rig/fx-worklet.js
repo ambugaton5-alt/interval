@@ -199,7 +199,7 @@
       this.asym = clamp(c.asym != null ? c.asym : 0.22, -0.6, 0.6);
       this.mix = clamp(c.mix != null ? c.mix : 0.8, 0, 1);
       this.hpf.set('hp', c.hpfHz || 240, this.sr, 0.7071);
-      this.mid.set('peak', c.midHz || 720, this.sr, 1.15, c.midDb || 3.5);
+      this.mid.set('peak', c.midHz || 720, this.sr, 1.15, c.midDb ?? 3.5);
       this.tone.set('lp', c.toneHz || 4200, this.sr, 0.7071);
     }
     tick(x) {
@@ -276,8 +276,8 @@
       const cfg = c || {};
       this.hpf.set('hp', cfg.hpfHz || 80, this.sr, 0.75);
       this.lpf.set('lp', cfg.lpfHz || 6800, this.sr, 0.85);
-      this.thump.set('peak', cfg.thumpHz || 105, this.sr, 1.35, cfg.thumpDb || 1.5);
-      this.pres.set('hs', 4200, this.sr, 0.7, cfg.presenceDb || 1.0);
+      this.thump.set('peak', cfg.thumpHz || 105, this.sr, 1.35, cfg.thumpDb ?? 1.5);
+      this.pres.set('hs', 4200, this.sr, 0.7, cfg.presenceDb ?? 1.0);
       this.sagAmt = clamp(cfg.sag != null ? cfg.sag : 0.15, 0, 0.45);
       this.xfmrDrive = clamp(cfg.xfmrDrive != null ? cfg.xfmrDrive : (1.05 + this.sagAmt * 0.65), 1.0, 2.2);
     }
@@ -311,7 +311,8 @@
       this.chBuf = new Float32Array(this.maxChorus);
       this.chIdx = 0;
       this.lfo = 0;
-      this.maxDel = Math.ceil(2.2 * sr);
+      // A half note at the slowest tempo (40 bpm) takes three seconds.
+      this.maxDel = Math.ceil(3 * sr) + 4;
       this.dL = new Float32Array(this.maxDel);
       this.dR = new Float32Array(this.maxDel);
       this.dIdx = 0;
@@ -337,8 +338,8 @@
     }
     _updateDelaySamples() {
       const spb = 60 / this.bpm;
-      const mult = this.subdiv === '8d' ? 0.75 : this.subdiv === '4' ? 1.0 : this.subdiv === '8' ? 0.5 : 0.25;
-      const sec = clamp(spb * mult, 0.05, 1.8);
+      const mult = this.subdiv === '2' ? 2 : this.subdiv === '4' ? 1 : this.subdiv === '8d' ? 0.75 : this.subdiv === '8' ? 0.5 : 0.25;
+      const sec = clamp(spb * mult, 0.05, 3);
       this.delSampsL = Math.min(this.maxDel - 4, Math.round(sec * this.sr));
       this.delSampsR = Math.min(this.maxDel - 4, Math.round(sec * 0.75 * this.sr));
     }
@@ -353,7 +354,7 @@
       const dl = delay || {};
       this.dlOn = !!dl.on;
       this.subdiv = dl.subdiv || '8d';
-      this.dlFb = clamp(dl.feedback || 0.28, 0, 0.78);
+      this.dlFb = clamp(dl.feedback ?? 0.28, 0, 0.78);
       this.dlDuck = clamp(dl.duck != null ? dl.duck : 0.55, 0, 0.92);
       this.dlMix = clamp(dl.mix || 0, 0, 0.65);
       this.fbLpL.set('lp', dl.lpfHz || 2800, this.sr, 0.7071);

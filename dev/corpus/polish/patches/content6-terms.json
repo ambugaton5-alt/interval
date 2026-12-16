@@ -1,0 +1,100 @@
+[
+ {
+  "file": "dev/content/terms/01-pitch-neck.txt",
+  "old": "s: Italian for \"little bell\": playing consecutive scale notes across different strings instead of along one string, using the high fourth string so each note rings over the next like a small harp.",
+  "new": "s: Italian for \"little bell\": playing consecutive scale notes across different strings instead of along one string, using the high fourth string so each note rings over the next like a small harp. It relies on the high G: in low-G tuning, string 4 drops below the others and falls out of the run.",
+  "why": "CT8: no term is one sentence; the second gives the odd thing or the because",
+  "numbers": true
+ },
+ {
+  "file": "dev/content/terms/02-technique-rhythm.txt",
+  "old": "s: How beats group into bars, in twos, threes or fours, and whether each beat splits in two (simple metre) or in three (compound metre).",
+  "new": "s: How beats group into bars, in twos, threes or fours, and whether each beat splits in two (simple metre) or in three (compound metre). Six eighth notes fill a bar of 3/4 and a bar of 6/8 alike: three beats of two, or two beats of three, and the accents land in different places.",
+  "why": "CT8: no term is one sentence; the second gives the odd thing or the because",
+  "numbers": true
+ },
+ {
+  "file": "dev/content/terms/02-technique-rhythm.txt",
+  "old": "s: A bar counted aloud before the music starts, \"one, two, three, four\", so everyone begins together and at the same tempo.",
+  "new": "s: A bar counted aloud before the music starts, \"one, two, three, four\", so everyone begins together and at the same tempo. The tempo lives in the gaps between the counts, so a rushed count-in makes a rushed song.",
+  "why": "CT8: no term is one sentence; the second gives the odd thing or the because"
+ },
+ {
+  "file": "dev/content/terms/02-technique-rhythm.txt",
+  "old": "s: A short break from the pattern at the end of a phrase, often from the drums, that signals to everyone that a change is coming.",
+  "new": "s: A short break from the pattern at the end of a phrase, often from the drums, that signals to everyone that a change is coming. It usually takes over the last beat or two of a bar, so the next downbeat lands as an arrival.",
+  "why": "CT8: no term is one sentence; the second gives the odd thing or the because"
+ },
+ {
+  "file": "dev/content/terms/02-technique-rhythm.txt",
+  "old": "s: The hardcore punk drum beat named after the band Discharge: snare on two and four, kick on one, the “and” of two and the “and” of three, under a wash of cymbal.",
+  "new": "s: The hardcore punk drum beat named after the band Discharge: snare on two and four, kick on one, the “and” of two and the “and” of three, under a wash of cymbal. Two of those kicks land just ahead of a beat rather than on it, which is where its forward lurch comes from.",
+  "why": "CT8: no term is one sentence; the second gives the odd thing or the because"
+ },
+ {
+  "file": "dev/content/terms/04-chords-harmony.txt",
+  "old": "s: I–V–vi–iii–IV–I–IV–V: the chords of Pachelbel's Canon, a ground that keeps turning up under ballads and wedding marches.",
+  "new": "s: I–V–vi–iii–IV–I–IV–V: the chords of Pachelbel's Canon, a ground that keeps turning up under ballads and wedding marches. In the original the bass plays the same eight notes, D A B F♯ G D G A, from the first bar to the last.",
+  "why": "CT8: no term is one sentence; the second gives the odd thing or the because"
+ },
+ {
+  "file": "dev/content/terms/05-melody-form-notation-ear.txt",
+  "old": "s: The catchiest part of a song, the bit people leave humming, usually in the chorus or the riff.",
+  "new": "s: The catchiest part of a song, the bit people leave humming, usually in the chorus or the riff. It can be a few words or a few notes: whatever you'd hum to tell a friend which song you mean.",
+  "why": "CT8: no term is one sentence; the second gives the odd thing or the because"
+ },
+ {
+  "file": "dev/content/terms/05-melody-form-notation-ear.txt",
+  "old": "s: Playing a tune and its harmony together on one guitar: the melody on top, with a bass note and a few chord tones underneath.",
+  "new": "s: Playing a tune and its harmony together on one guitar: the melody on top, with a bass note and a few chord tones underneath. The tune usually sits on the highest string, because the ear follows the top note of a chord.",
+  "why": "CT8: no term is one sentence; the second gives the odd thing or the because"
+ },
+ {
+  "file": "dev/content/terms/05-melody-form-notation-ear.txt",
+  "old": "s: A second melody played against the main one, with its own shape and rhythm, so the two lines answer each other.",
+  "new": "s: A second melody played against the main one, with its own shape and rhythm, so the two lines answer each other. It tends to move while the main tune holds a note and rest while it moves, so the two don't trip over each other.",
+  "why": "CT8: no term is one sentence; the second gives the odd thing or the because"
+ },
+ {
+  "file": "dev/content/terms/05-melody-form-notation-ear.txt",
+  "old": "s: A contrasting section, usually heard once, before the last chorus or A section: new chords, often a new key centre, so the return feels fresh.",
+  "new": "s: A contrasting section, usually heard once, before the last chorus or A section: new chords, often a new key centre, so the return feels fresh. In British pop it's often called the middle eight, after the number of bars it usually lasts.",
+  "why": "CT8: no term is one sentence; the second gives the odd thing or the because"
+ },
+ {
+  "file": "dev/content/terms/05-melody-form-notation-ear.txt",
+  "old": "s: A short section between verse and chorus that raises the tension, so the chorus lands harder.",
+  "new": "s: A short section between verse and chorus that raises the tension, so the chorus lands harder. It often ends on the V chord or a held note, so the chorus's first chord sounds like the answer.",
+  "why": "CT8: no term is one sentence; the second gives the odd thing or the because"
+ },
+ {
+  "file": "dev/content/terms/05-melody-form-notation-ear.txt",
+  "old": "s: Accompanying with chords, especially in jazz: short, rhythmic chord stabs that leave room for whoever is soloing.",
+  "new": "s: Accompanying with chords, especially in jazz: short, rhythmic chord stabs that leave room for whoever is soloing. The word is short for accompanying, or for complementing, depending on who you ask.",
+  "why": "CT8: no term is one sentence; the second gives the odd thing or the because"
+ },
+ {
+  "file": "dev/content/terms/05-melody-form-notation-ear.txt",
+  "old": "s: A pause sign over a note: hold it longer than written, until whoever is leading moves on.",
+  "new": "s: A pause sign over a note: hold it longer than written, until whoever is leading moves on. The count stops while it lasts, so everyone watches the leader for the cut-off.",
+  "why": "CT8: no term is one sentence; the second gives the odd thing or the because"
+ },
+ {
+  "file": "dev/content/terms/05-melody-form-notation-ear.txt",
+  "old": "s: A picture of a chord on the neck, standing upright: strings are the vertical lines, frets the horizontal ones, dots show fingers, O an open string and X a string you don't play.",
+  "new": "s: A picture of a chord on the neck, standing upright: strings are the vertical lines, frets the horizontal ones, dots show fingers, O an open string and X a string you don't play. On a standard diagram the headstock is at the top and the thickest string is the left-hand line, as if the guitar hung on a wall facing you.",
+  "why": "CT8: no term is one sentence; the second gives the odd thing or the because"
+ },
+ {
+  "file": "dev/content/terms/05-melody-form-notation-ear.txt",
+  "old": "s: The thick line joining eighth and sixteenth notes into groups, usually one beat per group, so you can see where the beats fall.",
+  "new": "s: The thick line joining eighth and sixteenth notes into groups, usually one beat per group, so you can see where the beats fall. Grouped by the beat, a bar of sixteen sixteenths reads as four handfuls instead of one long fence.",
+  "why": "CT8: no term is one sentence; the second gives the odd thing or the because"
+ },
+ {
+  "file": "dev/content/terms/05-melody-form-notation-ear.txt",
+  "old": "s: Slashes on the staff with chord symbols above: play the chord in that rhythm, or in your own style if the slashes just mark the beats.",
+  "new": "s: Slashes on the staff with chord symbols above: play the chord in that rhythm, or in your own style if the slashes just mark the beats. It tells you when to play but not which voicing, so two guitarists reading the same chart can sound quite different.",
+  "why": "CT8: no term is one sentence; the second gives the odd thing or the because"
+ }
+]

@@ -1,0 +1,21 @@
+/* Interval kit · sheet
+   Somewhere to adjust or to read about what is on the stage.
+     .ik-sheet.is-docked   beside the music, in the page's own flow. The default: nothing is covered.
+     .ik-sheet.is-over     above the page with a scrim, for a decision that must be made before going on:
+                           naming a save, confirming a replace. On a phone it rises from the foot.
+   Parts: .ik-sheet-head (title, then a close key), .ik-sheet-body, .ik-sheet-foot (the primary action last). */
+.ik-sheet{
+  box-sizing:border-box;display:flex;flex-direction:column;min-width:0;margin:0;
+  border-radius:var(--ik-r-card);background-color:var(--ik-stock);background-image:var(--ik-tooth);background-blend-mode:soft-light;background-size:240px;
+  color:var(--ik-ink);font:var(--ik-w-text) var(--ik-t-body)/1.45 var(--ik-sans);
+}
+.ik-sheet.is-docked{box-shadow:var(--ik-e-laid);max-height:100%;overflow:auto}
+.ik-sheet.is-over{position:fixed;z-index:var(--ik-z-sheet);inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 2 * var(--ik-4)));max-height:85%;overflow:auto;box-shadow:var(--ik-e-float)}
+.ik-scrim{position:fixed;z-index:calc(var(--ik-z-sheet) - 1);inset:0;background:var(--ik-scrim)}
+.ik-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:var(--ik-3);padding:var(--ik-3) var(--ik-3) var(--ik-2) var(--ik-4)}
+.ik-sheet-body{display:flex;flex-direction:column;gap:var(--ik-3);padding:var(--ik-2) var(--ik-4) var(--ik-4)}
+.ik-sheet-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--ik-2);padding:var(--ik-3) var(--ik-4);box-shadow:inset 0 1px 0 var(--ik-rule)}
+.ik-sheet-alert{color:var(--ik-ink);font-weight:var(--ik-w-control);padding:var(--ik-2) var(--ik-3);border-radius:var(--ik-r-key);box-shadow:inset 3px 0 0 var(--ik-ink),inset 0 0 0 1px var(--ik-rule)}
+@media (max-width:899px){
+  .ik-sheet.is-over{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:85%;border-radius:var(--ik-r-card) var(--ik-r-card) 0 0}
+}

@@ -1,6 +1,7 @@
 function Ro(t, { places: e, content: n, home: homeId, ...o }) {
   let homePlace = e.find((g) => g.id === (homeId || "stand")) || e[0];
   let s = So();
+  window.IntervalRhythm?.bindContext(s);
   (On({ fretSpacing: s.prefs().spacing || "compressed" }),
     s.subscribe((g) => {
       g?.kind === "prefs" && On({ fretSpacing: s.prefs().spacing || "compressed" });
@@ -15,12 +16,10 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
       l("span", { class: "iv-brand-t" }, "Interval"),
     ),
     d = l("nav", { class: "iv-nav", "aria-label": "Places" }),
-    railPip = l("span", { class: "iv-set-pip", "aria-hidden": "true", hidden: !0 }),
-    barPip = l("span", { class: "iv-set-pip", "aria-hidden": "true", hidden: !0 }),
     f = l(
       "button",
-      { type: "button", class: "iv-navitem iv-rail-set", "data-k": "settings-rail", onclick: () => $t() },
-      l("span", { class: "iv-navitem-pill" }, Be("gear"), railPip),
+      { type: "button", class: "iv-navitem iv-rail-set", "aria-label": "Settings", "data-k": "settings-rail", onclick: () => $t() },
+      l("span", { class: "iv-navitem-pill" }, Be("gear")),
       l("span", { class: "iv-navitem-t" }, "Settings"),
     ),
     p = l("aside", { class: "iv-rail" }, c, d, l("div", { class: "iv-rail-foot" }, f)),
@@ -39,12 +38,12 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
     tn = W({ k: "tuner", title: "Tuner (T)", icon: "tuner", kind: "is-quiet", onClick: () => window.IntervalTunerOpen?.() }),
     w = W({ k: "find", title: "Find (/ or Ctrl K)", icon: "search", kind: "is-quiet", onClick: () => wt.open() }),
     y = W({ k: "settings", title: "Settings", icon: "gear", kind: "is-quiet iv-bar-set", onClick: () => $t() }),
-    v = (y.appendChild(barPip), l(
+    v = l(
       "header",
       { class: "iv-bar" },
       l("div", { class: "iv-bar-lead" }, u, m),
       l("div", { class: "iv-bar-tools" }, ctxWell, tn, w, y),
-    )),
+    ),
     $ = l("main", { class: "iv-main", id: "iv-main" }),
     x = l("div", { class: "iv-dock", role: "region", "aria-label": "Playback", hidden: !0 }),
     k = l("div", { class: "iv-receipt", role: "status", "aria-live": "polite", hidden: !0 }),
@@ -68,17 +67,50 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
       l("div", { class: "iv-panel-in" }, L, _),
     ),
     ee = vo({ title: "Settings", id: "set" });
+  // A reversible local layout. Keep one set of live context and clock controls
+  // across widths, including the key panel's anchor and keyboard focus.
+  const placeBar = new URLSearchParams(location.search).get("menu") !== "classic";
+  if (placeBar) {
+    const tools = v.querySelector(".iv-bar-tools");
+    const side = matchMedia("(orientation: landscape) and (max-height: 520px)");
+    const rail = matchMedia("(min-width: 900px)");
+    function layoutPlaces() {
+      const w = innerWidth, h = innerHeight;
+      const mode = side.matches ? "side" : w >= 1100 ? "desk" : rail.matches ? "rail" : "phone";
+      if (mode !== r.dataset.placebar) {
+        r.dataset.placebar = mode;
+        const parent = mode === "desk" ? p : v;
+        if (tools.parentElement !== parent) {
+          const focus = tools.contains(document.activeElement) && document.activeElement;
+          parent.insertBefore(tools, parent === p ? f.parentElement : null);
+          if (focus) focus.focus({preventScroll:true});
+        }
+      }
+      r.toggleAttribute("data-low", h < 900);
+      r.toggleAttribute("data-middle", h >= 900 && h < 1070);
+      r.toggleAttribute("data-shortest", h <= 742);
+      r.toggleAttribute("data-tight", w < 1280);
+      r.toggleAttribute("data-narrow", w < 370);
+    }
+    layoutPlaces();
+    window.addEventListener("resize", layoutPlaces);
+    new MutationObserver(layoutPlaces).observe(document.documentElement,{attributes:true,attributeFilter:["data-scale"]});
+  }
   (r.append(C, p, l("div", { class: "iv-work" }, v, $, x), k, T, q, ee.el),
     t.appendChild(r),
     new ResizeObserver(() => r.style.setProperty("--iv-bar-h", `${v.offsetHeight}px`)).observe(v),
     ($.tabIndex = -1),
     go(r));
+  const libraryReturn = ivLibraryReturn($, n.readings);
   let Q = new Map(),
     TProv = new Map(),
     D = {
       context: s,
       audio: i,
       content: n,
+      libraryOrigin: libraryReturn.origin,
+      restoreLibrary: libraryReturn.restore,
+      visit: libraryReturn,
       instrument: () => Ut(s.get()),
       navigate: (g, { replace: M = !1 } = {}) => (
         M ? history.replaceState(null, "", g) : (location.hash = g.replace(/^#/, "")),
@@ -99,7 +131,7 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
       },
       receipt: Ie,
       carry({ to: g, label: M, apply: A, contextPatch: P, why: G }) {
-        let Y = location.hash || "#/fretboard",
+        let Y = location.hash || "#/stand",
           le = P ? s.set(P, { why: G, silent: !0 }) : null;
         (A?.(), g && (location.hash = g.replace(/^#/, "")));
         let oe = le?.changes ?? [];
@@ -115,7 +147,7 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
           le && J());
       },
       openContext: (g) => Fe(g),
-      openSettings: () => $t(),
+      openSettings: category => { $t(); if (category === "data") requestAnimationFrame(() => jumpSetCat("data")); },
       places: () => e.map((g) => g.id),
     },
     V = new Map(),
@@ -130,12 +162,46 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
       G = A.split("/").filter(Boolean).map(decodeURIComponent);
     return { place: G[0] || homePlace.id, path: G.slice(1), query: Object.fromEntries(new URLSearchParams(P)) };
   }
-  function U() {
-    let g = Ee(location.hash),
-      M = e.find((G) => G.id === g.place) || homePlace,
+  let visitNumber = 0;
+  function U(event, styled = false) {
+    const visit = ++visitNumber;
+    let g;
+    try { g = Ee(location.hash); } catch { g = null; }
+    if (g?.place === "tools" || g?.place === "practice" &&
+        (g.path.length && g.path[0] !== "compare" || g.query.tab || g.path.length > 1)) {
+      const target = ivTools.destination(location.hash);
+      history.replaceState(history.state, "", target.href);
+      g = Ee(target.href);
+    }
+    if (g?.place === "home") {
+      g.place = homePlace.id;
+      history.replaceState(null, "", "#/stand");
+    }
+    if (!g || (!e.some(place => place.id === g.place) && g.place !== "tuner")) {
+      g = Ee("#/stand");
+      history.replaceState(null, "", "#/stand");
+      Ie({ text: "That link couldn’t open", detail: "You’re on Home. Try Find to look it up." });
+    }
+    let M = e.find((G) => G.id === g.place) || homePlace,
       A = Q.get(M.id);
+    const pending = !styled && ivPlaceStyles(M.id);
+    if (pending) {
+      const href = location.hash;
+      return pending.then(ok => {
+        if (visit !== visitNumber || location.hash !== href) return;
+        U(event, true);
+        if (!ok) Ie({text:"Some styles couldn’t load", detail:"Reopen this page to retry."});
+      });
+    }
+    libraryReturn.arrive(event);
     M.__mounted || (M.mount(A, D), (M.__mounted = !0));
     let P = a.place !== M;
+    // Keep the last comparison, including changes made in place.
+    if (P && a.place && event?.oldURL) {
+      const old = new URL(event.oldURL).hash;
+      if (old.startsWith("#/practice/") && a.place.id === "practice") a.routes.practice = old;
+      if (a.place.id === "jam") a.routes.jam = "#/jam";
+    }
     if ((P && a.place && q.open && q.close(), P)) {
       (a.place && (a.scroll[a.place.id] = $.scrollTop), a.place?.deactivate?.());
       for (let [G, Y] of Q) Y.hidden = G !== M.id;
@@ -146,12 +212,15 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
         M.activate?.(),
         ($.scrollTop = a.scroll[M.id] || 0));
     }
+    if (M === homePlace || (M.id === "practice" && !g.path.length && !P)) $.scrollTop = 0;
     (M.route?.(g.path, g.query),
       P && jt(),
       Q.get(M.id).querySelector("h1") ? u.setAttribute("role", "none") : u.removeAttribute("role"),
       (a.routes[M.id] = location.hash || `#/${M.id}`),
       Na(a.routes),
       re());
+    if (M.id === "fretboard" || M.id === "jam") libraryReturn.restore(A);
+    if (event?.oldURL && (document.activeElement === document.body || document.activeElement === w || (P && d.contains(document.activeElement)))) $.focus({preventScroll: true});
   }
   window.addEventListener("hashchange", U);
   function re() {
@@ -159,9 +228,10 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
       d,
       ...e.map((g) => {
         let M = a.place?.id === g.id,
-          A = M ? `#/${g.id}` : a.routes[g.id] || `#/${g.id}`,
+          A = M || g === homePlace ? `#/${g.id}` : a.routes[g.id] || `#/${g.id}`,
           P = i.current(),
           G = !M && P?.playing && P.place === g.id;
+        if (G && P.carryJam) A = "#/jam";
         return l(
           "a",
           {
@@ -185,7 +255,12 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
           l(
             "span",
             { class: "iv-navitem-pill" },
-            Be(g.icon),
+            placeBar && document.getElementById("iv-place-glyph-" + g.id)
+              ? l("span", {
+                  class: "iv-ico", "data-fw": "1", "aria-hidden": "true",
+                  html: `<svg class="iv-place-cut" viewBox="0 0 32 32" focusable="false" aria-hidden="true"><use href="#iv-place-glyph-${g.id}"/></svg>`,
+                })
+              : Be(g.icon),
             G ? l("span", { class: "iv-navitem-live", "aria-hidden": "true" }) : null,
           ),
           l("span", { class: "iv-navitem-t" }, g.title),
@@ -194,16 +269,7 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
       }),
     );
   }
-  function syncBackupPip() {
-    let stale = !1;
-    try {
-      const S = window.IntervalStore,
-        last = S && S.lastBackup(),
-        hasWork = !!(S && (S.get("interval.practice.v3") || S.get("interval.stand.v1")));
-      stale = hasWork && (!last || Date.now() - last.at > 14 * 864e5);
-    } catch {}
-    ((railPip.hidden = !stale), (barPip.hidden = !stale));
-  }
+  // Backup reminders live on Home, where the reason and action can be read.
   function J() {
     let g = s.get(),
       M = et(g),
@@ -224,7 +290,6 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
       (h.title = "Key and instrument (K)"),
       (h.onclick = () => (q.open ? q.close() : Fe())),
       Pe(),
-      syncBackupPip(),
       q.open && (st() === he.sig ? Le() : Ze()));
   }
   function Pe() {
@@ -236,6 +301,8 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
       nextHaptics = g.haptics || "on",
       nextTerms = g.terms || "on";
     if (themeChanged) r.dataset.theme = nextTheme;
+    const study = g.studyLight === "off" ? "off" : "auto";
+    if (r.dataset.studyLight !== study) r.dataset.studyLight = study;
     if (r.dataset.motion !== g.motion) r.dataset.motion = g.motion;
     if (document.documentElement.dataset.check !== nextCheck) document.documentElement.dataset.check = nextCheck;
     if (document.documentElement.dataset.haptics !== nextHaptics) document.documentElement.dataset.haptics = nextHaptics;
@@ -262,7 +329,15 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
   document.getElementById("iv-folio-css")?.addEventListener("load", () => syncThemeChrome(r.dataset.theme === "dark"), { once: true });
   (matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", Pe), s.subscribe(() => J()), window.addEventListener("iv:paint-transport", () => jt()));
   function Ie({ text: g, detail: M, undo: A, action: Act, ms: P = 7e3 }) {
+    // An action can synchronously display the next receipt. Retire this one
+    // before invoking it, including during the dismiss animation.
+    const once = (callback) => (event) => {
+      if (k.inert || !k.contains(event.currentTarget)) return;
+      nt();
+      callback?.();
+    };
     (clearTimeout(a.receiptTimer),
+      (k.inert = false),
       (k.hidden = !1),
       be(
         k,
@@ -278,9 +353,7 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
                 icon: Act.icon || "read",
                 kind: "is-quiet",
                 href: Act.href || null,
-                onClick: () => {
-                  (Act.onClick && Act.onClick(), nt());
-                },
+                onClick: once(Act.onClick),
               })
             : null,
           A
@@ -289,9 +362,7 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
                 label: "Undo",
                 icon: "undo",
                 kind: "is-quiet",
-                onClick: () => {
-                  (A(), nt());
-                },
+                onClick: once(A),
               })
             : null,
           W({ k: "receipt-close", title: "Dismiss", icon: "close", kind: "is-quiet", onClick: nt }),
@@ -301,7 +372,9 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
       (a.receiptTimer = setTimeout(nt, P)));
   }
   function nt() {
-    (k.classList.add("is-out"), setTimeout(() => (k.hidden = !0), 200));
+    clearTimeout(a.receiptTimer);
+    k.inert = true;
+    (k.classList.add("is-out"), setTimeout(() => { if (k.classList.contains("is-out")) k.hidden = !0; }, 200));
   }
   let he = { scales: !1, more: null, taps: [], before: null },
     kt = ["major", "minor"],
@@ -589,34 +662,63 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
     const head = ee.el.querySelector(".iv-sheet-head"),
       closeBtn = head && head.querySelector('[data-k="set-close"]');
     if (!head) return;
+    // Opening Settings should not bring up the phone keyboard.
+    closeBtn?.setAttribute("autofocus", "");
     setSearchIn = l("input", {
       type: "search",
       class: "iv-set-search",
       "data-k": "set-search",
-      placeholder: "Find a setting\u2026",
+      placeholder: "Find…",
       "aria-label": "Find a setting",
       spellcheck: "false",
-      oninput: () => applySetFilter(),
+      oninput: () => applySetFilter(true),
+      onkeydown: ev => {
+        if (ev.key === "Escape" && setSearchIn.value) {
+          ev.preventDefault();
+          setSearchIn.value = "";
+          applySetFilter(true);
+        }
+      },
     });
     const wrap = l("div", { class: "iv-set-searchwrap" }, Be("search"), setSearchIn);
     closeBtn ? head.insertBefore(wrap, closeBtn) : head.appendChild(wrap);
   }
-  function applySetFilter() {
+  function markSetCat(id) {
+    for (const tab of ee.body.querySelectorAll(".iv-set-tab")) {
+      const active = tab.dataset.cat === id;
+      tab.classList.toggle("is-on", active);
+      if (active) tab.setAttribute("aria-current", "location");
+      else tab.removeAttribute("aria-current");
+    }
+  }
+  function applySetFilter(fromInput = false) {
     const qStr = (setSearchIn ? setSearchIn.value : "").trim().toLowerCase(),
       words = qStr ? qStr.split(/\s+/).filter(Boolean) : [],
       cards = [...ee.body.querySelectorAll(".iv-set-card")];
-    let shown = 0;
+    let shown = 0, first;
     for (const card of cards) {
       const hay = ((card.dataset.setKw || "") + " " + (card.textContent || "")).toLowerCase(),
         ok = !words.length || words.every((w) => hay.includes(w));
       card.hidden = !ok;
-      if (ok) shown++;
+      if (ok) { shown++; first ||= card; }
     }
     const emptyEl = ee.body.querySelector(".iv-set-empty");
     if (emptyEl) emptyEl.hidden = shown > 0;
-    for (const tab of ee.body.querySelectorAll(".iv-set-tab")) {
-      tab.classList.toggle("is-on", !words.length && tab.dataset.cat === setCat);
+    const pane = ee.body.querySelector(".iv-set-pane");
+    const status = ee.body.querySelector(".iv-set-status");
+    if (status) status.textContent = !words.length ? "" : shown ? yo.plural(shown, "section") + " found" : "No settings found";
+    if (fromInput && pane) {
+      // Land directly on the named control, even when it sits below the fold.
+      const target = /\b(mic|microphone|midi|input|listen)\b/.test(qStr) ? "set-listen-src" :
+        /\b(motion|effects)\b/.test(qStr) ? "set-motion" :
+        /\b(text|size|scale|zoom)\b/.test(qStr) ? "set-scale" :
+        /\b(lighting|shader)\b/.test(qStr) ? "set-q-visual" : null;
+      const field = target && first?.querySelector('[data-k^="' + target + ':"]')?.closest(".iv-field");
+      const reset = /\breset\b/.test(qStr) && first?.querySelector('[data-k="set-reset"]');
+      const hit = words.length ? reset || field || first : pane.querySelector("#set-sec-" + setCat);
+      pane.scrollTop = hit ? Math.max(0, pane.scrollTop + hit.getBoundingClientRect().top - pane.getBoundingClientRect().top - 12) : 0;
     }
+    markSetCat(words.length ? first?.dataset.setCat : setCat);
   }
   function jumpSetCat(id) {
     setCat = id;
@@ -624,7 +726,7 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
       setSearchIn.value = "";
       applySetFilter();
     }
-    for (const tab of ee.body.querySelectorAll(".iv-set-tab")) tab.classList.toggle("is-on", tab.dataset.cat === id);
+    markSetCat(id);
     const pane = ee.body.querySelector(".iv-set-pane"),
       sec = ee.body.querySelector(`#set-sec-${id}`);
     if (pane && sec) {
@@ -632,14 +734,15 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
     }
   }
   function $t() {
+    setCat = "look";
     (ensureSetHeader(), setSearchIn && (setSearchIn.value = ""), ct(), ee.open());
   }
   function ct() {
     ensureSetHeader();
-    s.prefs().sound === !1 && (s.setPrefs({ sound: !0, volume: 0 }), i.setVolume(0));
-    const prevPane = ee.body.querySelector(".iv-set-pane"),
+    const prevPane = ee.el.open ? ee.body.querySelector(".iv-set-pane") : null,
       prevScroll = prevPane ? prevPane.scrollTop : 0;
-    let g = s.prefs(),
+    // Read old muted profiles without changing them until a volume action.
+    let g = s.prefs().sound === false ? { ...s.prefs(), volume: 0 } : s.prefs(),
       ctxNow = s.get(),
       ctxMeta = et(ctxNow),
       M = (A) => {
@@ -648,7 +751,6 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
     if (g.volume > 0) setLastVol = g.volume;
     const scPref = window.IntervalScale ? IntervalScale.pref() : "auto",
       curScale = scPref === "room" ? "room" : scPref === "seat" ? "seat" : scPref === "desk" ? "compact" : g.text === "large" ? "large" : "normal",
-      curZoom = window.IntervalScale ? IntervalScale.z() : 1,
       S = window.IntervalStore,
       lastBk = S ? S.lastBackup() : null,
       bkStale = !lastBk || Date.now() - lastBk.at > 14 * 864e5,
@@ -666,14 +768,15 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
       spacingVal = g.spacing || "compressed",
       fretTicks = spacingVal === "even" ? [14, 26, 38, 50, 62, 74, 86, 98] : spacingVal === "true" ? [20, 36, 50, 62, 72, 81, 89, 96] : [17, 31, 44, 56, 67, 77, 87, 96],
       rhyInfo = window.IntervalRhythm ? window.IntervalRhythm.tempo() : { bpm: ctxNow.tempo || 90, meter: "4/4" };
-    syncBackupPip();
+
     const cats = [
-      { id: "look", label: "Look & display", sub: `${g.theme === "dark" ? "Black paper" : g.theme === "light" ? "Paper" : "Auto"} \xB7 ${curScale === "room" ? "Room 150%" : curScale === "seat" ? "Stand 115%" : curScale === "compact" ? "Compact" : curScale === "large" ? "Large" : "Standard"}` },
+      { id: "look", label: "Look & display", sub: `${g.theme === "dark" ? "Black paper" : g.theme === "light" ? "Paper" : "Auto"} \xB7 ${curScale === "room" ? "Room 150%" : curScale === "seat" ? "Music stand 115%" : curScale === "compact" ? "Compact" : curScale === "large" ? "Large" : "Standard"}` },
       { id: "sound", label: "Sound & engine", sub: `${g.volume === 0 ? "Silent" : Math.round((g.volume ?? 0.8) * 100) + "%"} \xB7 ${audioVal[0].toUpperCase() + audioVal.slice(1)}` },
       { id: "playing", label: "Playing & input", sub: `${ctxMeta.instrument.split(" \xB7 ")[0]} \xB7 ${spacingVal}` },
-      { id: "data", label: "Your data", sub: lastBk ? "Backed up" : "No backup yet", warn: bkStale },
-      { id: "about", label: "About & credits", sub: "Keys \xB7 Tour \xB7 Licences" },
+      { id: "data", label: "Your data", sub: lastBk ? "Backup verified" : "No verified backup", warn: bkStale },
+      { id: "about", label: "About & credits", sub: "Keys \xB7 Guide \xB7 Licences" },
     ];
+    const sectionNames = { look:"Display", sound:"Sound", playing:"Input", data:"Data", about:"About" };
     const tabBar = l(
       "nav",
       { class: "iv-set-tabs", "aria-label": "Settings sections" },
@@ -684,10 +787,12 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
             type: "button",
             class: `iv-set-tab${setCat === cItem.id ? " is-on" : ""}`,
             "data-cat": cItem.id,
+            "aria-controls": "set-sec-" + cItem.id,
+            title: cItem.label,
             "data-k": `set-cat-${cItem.id}`,
             onclick: () => jumpSetCat(cItem.id),
           },
-          l("span", { class: "iv-set-tab-t" }, l("b", null, cItem.label), l("small", null, cItem.sub)),
+          l("span", { class: "iv-set-tab-t" }, l("b", null, sectionNames[cItem.id]), l("small", null, cItem.sub)),
           cItem.warn ? l("span", { class: "iv-set-tab-pip", "aria-hidden": "true" }) : null,
         ),
       ),
@@ -696,18 +801,19 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
     // ── 1. Look & Display ──
     const secLook = l(
       "section",
-      { class: "iv-sheet-sec iv-set-card", id: "set-sec-look", "data-set-cat": "look", "data-set-kw": "appearance theme dark light black paper display size zoom scale stand room lighting shader motion terms colorblind cvd vision" },
+      { class: "iv-sheet-sec iv-set-card", id: "set-sec-look", "data-set-cat": "look", "data-set-kw": "appearance theme dark light black paper display text size zoom scale stand room lighting shader motion effects terms colorblind cvd vision" },
       l(
         "h3",
         null,
         l("span", null, "Look & display"),
-        l("span", { class: "iv-set-badge" }, l("span", { class: "iv-set-swatches", "aria-hidden": "true" }, l("i", { class: "iv-set-sw is-day" }), l("i", { class: "iv-set-sw is-night" })), `${curZoom}x active`),
+        l("span", { class: "iv-set-badge" }, l("span", { class: "iv-set-swatches", "aria-hidden": "true" }, l("i", { class: "iv-set-sw is-day" }), l("i", { class: "iv-set-sw is-night" })), g.theme === "dark" ? "Black paper" : g.theme === "light" ? "Paper" : "Auto"),
       ),
+      l("p", { class: "iv-note" }, "Display changes apply across Interval on this device. Try a size here to see how it fits."),
       l(
         "div",
         { class: "iv-grid2" },
         at(
-          "Paper stock (theme)",
+          "Theme",
           Ne({
             k: "set-theme",
             label: "Theme",
@@ -721,10 +827,10 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
           }),
         ),
         at(
-          "Size on screen",
+          "Text & screen size",
           Ne({
             k: "set-scale",
-            label: "Size on screen",
+            label: "Text & screen size",
             value: curScale,
             onChange: (A) => {
               if (A === "normal") { window.IntervalScale && IntervalScale.set("auto"); M({ text: "normal" }); }
@@ -737,7 +843,7 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
               { value: "normal", label: "Standard", title: "Adaptive window sizing" },
               { value: "compact", label: "Compact", title: "Denser desktop layout" },
               { value: "large", label: "Large", title: "Larger reading type" },
-              { value: "seat", label: "Stand 115%", title: "Music stand distance" },
+              { value: "seat", label: "Music stand 115%", title: "Music stand distance" },
               { value: "room", label: "Room 150%", title: "Floor stand across room" },
             ],
           }),
@@ -772,12 +878,25 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
             }),
           ),
         ),
-        l(
-          "p",
-          { class: "iv-note", "data-k": "set-q-note-visual" },
-          "Live paper lighting casts per-frame card shadows and sounding lantern pools. High renders at up to 2x screen density; switching Off reloads the app." +
-            (!ivLitOff() && Q && Q.note("visual") ? " " + Q.note("visual") : ""),
+        at(
+          "Study light",
+          Ne({
+            k: "set-study-light",
+            label: "Study light",
+            value: g.studyLight || "auto",
+            onChange: (A) => M({ studyLight: A }),
+            options: [
+              { value: "auto", label: "Auto" },
+              { value: "off", label: "Off" },
+            ],
+          }),
         ),
+      ),
+      l(
+        "p",
+        { class: "iv-note", "data-k": "set-q-note-visual" },
+        "Study light highlights a grip, position or string. Jam and whole-neck views stay evenly lit. Switching Lighting off or back on reloads the app and keeps the printed guides." +
+          (!ivLitOff() && Q && Q.note("visual") ? " " + Q.note("visual") : ""),
       ),
       l(
         "div",
@@ -831,14 +950,14 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
     );
 
     // ── 2. Sound & Engine ──
-    const volPct = Math.round((g.volume ?? 0.8) * 100);
+    let volPct = Math.round((g.volume ?? 0.8) * 100);
     const volReadout = l("span", { class: "iv-set-badge", "data-k": "set-vol-pct" }, volPct === 0 ? "Silent (0%)" : `${volPct}%`);
     const secSound = l(
       "section",
       { class: "iv-sheet-sec iv-set-card", id: "set-sec-sound", "data-set-cat": "sound", "data-set-kw": "sound audio volume mute speaker test chord strum quality studio 48khz nam amp capture improv partner haptics vibration" },
       l("h3", null, l("span", null, "Sound & engine"), volReadout),
       at(
-        "Volume (0 is silent)",
+        "Listening volume",
         l(
           "div",
           { class: "iv-set-volrow" },
@@ -848,7 +967,7 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
             icon: volPct === 0 ? "mute" : "sound",
             kind: "is-small",
             onClick: () => {
-              const nv = (g.volume ?? 0.8) > 0 ? 0 : setLastVol || 0.75;
+              const nv = volPct > 0 ? 0 : setLastVol || 0.75;
               (s.setPrefs({ volume: nv, sound: !0 }), i.setVolume(nv), nv || i.stopAll(), ct());
             },
           }),
@@ -867,6 +986,13 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
               (s.setPrefs({ volume: vVal, sound: !0 }), i.setVolume(vVal), vVal || i.stopAll());
               const p = Math.round(vVal * 100);
               volReadout.textContent = p === 0 ? "Silent (0%)" : `${p}%`;
+              const mute = secSound.querySelector('[data-k="set-vol-mute"]');
+              if ((p === 0) !== (volPct === 0)) {
+                mute.querySelector(".iv-btn-t").textContent = p === 0 ? "Unmute" : "Mute";
+                mute.querySelector(".iv-ico").replaceWith(Be(p === 0 ? "mute" : "sound"));
+              }
+              volPct = p;
+              tabBar.querySelector('[data-cat="sound"] small').textContent = volReadout.textContent + " · " + audioVal;
             },
           }),
           W({
@@ -875,7 +1001,7 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
             icon: "play",
             kind: "is-small",
             onClick: () => {
-              if ((s.prefs().volume ?? 0.8) <= 0) {
+              if (s.prefs().sound === false || (s.prefs().volume ?? 0.8) <= 0) {
                 Ie({ text: "Volume is at 0% (silent)", detail: "Raise Volume to audition sound." });
                 return;
               }
@@ -885,6 +1011,7 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
             },
           }),
         ),
+        l("p", {class:"iv-note"}, "Volume changes what you hear. The song mix sets the level in exported WAV files."),
       ),
       Q
         ? (() => {
@@ -920,10 +1047,21 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
               l(
                 "p",
                 { class: "iv-note", "data-k": "set-q-note-audio" },
-                "Studio plays full 48 kHz amp captures, per-fret acoustic & nylon recordings, sympathetic strings, recorded rooms and WAV export (+10\u201325 MB/guitar; reloads on change). Light uses modelled amps for older phones." +
+                "Sound quality applies on this device. Studio adds 48 kHz amp captures, per-fret acoustic and nylon recordings, sympathetic strings and recorded rooms for playback and WAV export. Allow 10–25 MB more per guitar. Light uses modelled amps. Changing quality may reload the app." +
                   (!isAmpLight() && Q.note("audio") ? " " + Q.note("audio") : "") +
                   ampNote(),
               ),
+              at("Jam recordings", Ne({
+                k:"set-samples", label:"Jam recordings",
+                value:IntervalStore.get("interval.quality.samples","demand"),
+                options:[{value:"demand",label:"On play"},{value:"model",label:"Low data"},{value:"preload",label:"Preload"}],
+                onChange:value=>{
+                  if (IntervalStore.set("interval.quality.samples",value)) location.reload();
+                  else document.querySelector('[data-k="set-samples-note"]').textContent = "Couldn’t save this setting. Storage is full or blocked.";
+                }
+              })),
+              l("p",{class:"iv-note", "data-k":"set-samples-note", role:"status"},
+                "On play loads recordings when you play. Low data uses built-in sounds for Jam and WAV export. Preload starts downloads when you open Jam or the neck. Changing this reloads the app."),
               at(
                 "Improv partner",
                 Ne({
@@ -997,10 +1135,25 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
 
     // ── 3. Playing & Input (Rule-4 Owner Bridges + Fret Spacing Ruler) ──
     const fretSvg = `<svg viewBox="0 0 104 20" class="iv-set-fretruler" aria-hidden="true"><line x1="4" y1="3" x2="4" y2="17" stroke="currentColor" stroke-width="1.8"/>${fretTicks.map((xPos) => `<line x1="${xPos}" y1="3" x2="${xPos}" y2="17" stroke="currentColor" stroke-width="0.95" opacity="0.68"/>`).join("")}</svg>`;
+    const np = ivNeckPrefs(), setNp = patch => ivSetNeckPrefs(patch, ct);
     const secPlaying = l(
       "section",
-      { class: "iv-sheet-sec iv-set-card", id: "set-sec-playing", "data-set-cat": "playing", "data-set-kw": "playing input instrument guitar ukulele bass banjo tuning capo left right hand key metronome tempo pulse click fret spacing compressed even true luthier microphone listen mic midi input string order player tab hairline b-string" },
-      l("h3", null, l("span", null, "Playing & input"), l("span", { class: "iv-set-badge" }, "One owner per setting")),
+      { class: "iv-sheet-sec iv-set-card", id: "set-sec-playing", "data-set-cat": "playing", "data-set-kw": "playing input source instrument guitar ukulele bass banjo tuning capo left right hand key metronome tempo pulse click fret spacing compressed even true luthier microphone listen mic midi input string order player tab hairline b-string" },
+      l("h3", null, l("span", null, "Playing & input"), l("span", { class: "iv-set-badge" }, "Across Interval")),
+      at(
+        "Input source",
+        Ne({
+          k: "set-listen-src",
+          label: "Input source",
+          value: np.listenSrc === "midi" ? "midi" : "mic",
+          onChange: (A) => setNp({ listenSrc: A }),
+          options: [
+            { value: "mic", label: "Microphone" },
+            { value: "midi", label: "MIDI" },
+          ],
+        }),
+        l("p", { class:"iv-note" }, "Choose what Listen uses. Start and stop listening in the exercise or on the neck."),
+      ),
       l(
         "div",
         { class: "iv-set-bridges" },
@@ -1011,9 +1164,10 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
             "div",
             { class: "iv-set-bridge-t" },
             l("b", null, "Key, instrument, tuning, capo & hand"),
+            l("span", null, "These choices carry across the Library, Fretboard and Tools."),
             l("span", null, `${ctxMeta.key} \xB7 ${ctxMeta.instrument}${ctxNow.capo > 0 ? ` \xB7 Capo ${ctxNow.capo}` : ""} \xB7 ${ctxNow.hand === "left" ? "Left-handed" : "Right-handed"}`),
           ),
-          W({ k: "set-ctx-link", label: "Open Key chip \u2192", kind: "is-small", onClick: () => (ee.close(), Fe()) }),
+          W({ k: "set-ctx-link", label: "Key & tuning \u2192", kind: "is-small", onClick: () => (ee.close(), Fe()) }),
         ),
         l(
           "div",
@@ -1021,7 +1175,8 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
           l(
             "div",
             { class: "iv-set-bridge-t" },
-            l("b", null, "Pulse, tempo & metronome click"),
+            l("b", null, rhyInfo.song ? "Backing track tempo" : "Tempo & click"),
+            l("span", null, rhyInfo.song ? "Your metronome tempo stays separate." : "A backing track keeps its own tempo."),
             l("span", null, `${rhyInfo.bpm} bpm \xB7 ${rhyInfo.meter}`),
           ),
           W({ k: "set-pulse-link", label: "Open Pulse \u2192", kind: "is-small", onClick: () => (ee.close(), window.IntervalRhythm?.open()) }),
@@ -1042,91 +1197,52 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
         }),
         l("div", { html: fretSvg }),
       ),
-      // 12 Dec 2026: these three were a key in the transport and two lines of each neck's menu. They are true of the
-      // whole app, so they are set here, once.
-      (() => {
-        const np = ivNeckPrefs(),
-          setNp = (patch) => ivSetNeckPrefs(patch, () => ct());
-        return l(
-          "div",
-          { class: "iv-grid2", "data-k": "set-neck" },
-          at(
-            "Listen through",
-            Ne({
-              k: "set-listen-src",
-              label: "Listen through",
-              value: np.listenSrc === "midi" ? "midi" : "mic",
-              onChange: (A) => setNp({ listenSrc: A }),
-              options: [
-                { value: "mic", label: "Microphone" },
-                { value: "midi", label: "MIDI" },
-              ],
-            }),
-          ),
-          at(
-            "String on top of the neck",
-            Ne({
-              k: "set-strorder",
-              label: "String on top of the neck",
-              value: np.stringOrder === "player" ? "player" : "tab",
-              onChange: (A) => setNp({ stringOrder: A }),
-              options: [
-                { value: "tab", label: "Thinnest", title: "As tablature is written: the thinnest string on top" },
-                { value: "player", label: "Thickest", title: "As you see the neck looking down at it: the thickest string on top" },
-              ],
-            }),
-          ),
-          at(
-            "Hairline at the B string",
-            Ne({
-              k: "set-warp",
-              label: "Hairline at the B string",
-              value: np.warpLine ? "on" : "off",
-              onChange: (A) => setNp({ warpLine: A === "on" }),
-              options: [
-                { value: "on", label: "Shown" },
-                { value: "off", label: "Hidden" },
-              ],
-            }),
-            l("p", { class: "iv-note" }, "A dashed line on a six-string neck where shapes shift by one fret."),
-          ),
-        );
-      })(),
+      l(
+        "div",
+        { class: "iv-grid2", "data-k": "set-neck" },
+        at(
+          "String on top of the neck",
+          Ne({
+            k: "set-strorder",
+            label: "String on top of the neck",
+            value: np.stringOrder === "player" ? "player" : "tab",
+            onChange: (A) => setNp({ stringOrder: A }),
+            options: [
+              { value: "tab", label: "Thinnest", title: "As tablature is written: the thinnest string on top" },
+              { value: "player", label: "Thickest", title: "As you see the neck looking down at it: the thickest string on top" },
+            ],
+          }),
+        ),
+        at(
+          "Hairline at the B string",
+          Ne({
+            k: "set-warp",
+            label: "Hairline at the B string",
+            value: np.warpLine ? "on" : "off",
+            onChange: (A) => setNp({ warpLine: A === "on" }),
+            options: [
+              { value: "on", label: "Shown" },
+              { value: "off", label: "Hidden" },
+            ],
+          }),
+          l("p", { class: "iv-note" }, "A dashed line on a six-string neck where shapes shift by one fret."),
+        ),
+      ),
     );
 
     // ── 4. Your Data (Promoted to Top-Level Trust Surface) ──
-    const secData = ivDataSection(
-      l(
-        "div",
-        { class: "iv-data-row", style: "margin-top:12px;padding-top:10px;border-top:1px solid var(--c-rule)" },
-        W({
-          k: "set-reset",
-          label: "Restore defaults",
-          onClick: () => {
-            let A = s.reset();
-            (ct(),
-              Ie({
-                text: "Defaults restored",
-                detail: "Key, instrument, tempo and appearance. Reading places and practice history are untouched.",
-                undo: () => {
-                  (A(), ct());
-                },
-              }));
-          },
-        }),
-      ),
-      l("p", { class: "iv-note" }, "Resets key, instrument, tempo and display preferences only. Practice history and Stand pins stay untouched."),
-    );
+    // Keep the same data form during preference redraws, including pending verification.
+    const secData = prevPane?.querySelector("#set-sec-data") || ivDataSection(ivResetPreference());
     secData.classList.add("iv-set-card");
     secData.id = "set-sec-data";
     secData.dataset.setCat = "data";
-    secData.dataset.setKw = "your data backup restore export file copy json local storage undo persistence reset defaults";
+    secData.dataset.setKw = "your data backup restore export file copy json local storage undo persistence reset defaults offline downloads";
 
     // ── 5. About, Shortcuts & Credits (set-about preserved for store.py contract) ──
     const secAbout = l(
       "details",
       { class: "iv-about iv-set-card", id: "set-sec-about", "data-k": "set-about", "data-set-cat": "about", "data-set-kw": "about tour keyboard shortcuts keys credits licences cc-by samples version", open: !0 },
-      l("summary", null, l("span", null, "About Interval"), l("small", null, `v${ja} \xB7 tour, shortcuts & credits`)),
+      l("summary", null, l("span", null, "About Interval"), l("small", null, `v${ja} \xB7 guide, shortcuts & credits`)),
       ivKeyboard()
         ? l(
             "section",
@@ -1150,13 +1266,13 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
       l(
         "section",
         { class: "iv-sheet-sec" },
-        l("h3", null, "Welcome tour"),
+        l("h3", null, "Getting around"),
         l(
           "div",
           { class: "iv-data-row" },
           W({
             k: "set-tour",
-            label: "Take the tour again",
+            label: "Quick guide",
             icon: "play",
             kind: "is-small",
             onClick: () => {
@@ -1252,7 +1368,8 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
       ),
     );
 
-    const emptyMsg = l("p", { class: "iv-note iv-set-empty", hidden: !0 }, "No setting matched your search. Try theme, studio, capo, left hand, spacing, or backup.");
+    const emptyMsg = l("p", { class: "iv-note iv-set-empty", hidden: !0 }, "No match. Try text size, input source, motion or backup.");
+    const status = l("span", { class:"iv-sr iv-set-status",role:"status" });
     const pane = l("div", { class: "iv-set-pane" }, secLook, secSound, secPlaying, secData, secAbout, emptyMsg);
     pane.addEventListener(
       "scroll",
@@ -1264,20 +1381,78 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
           const elSec = pane.querySelector(`#set-sec-${cItem.id}`);
           if (elSec && elSec.offsetTop - pane.offsetTop <= top) cur = cItem.id;
         }
+        if (pane.scrollTop > 0 && pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 1) cur = cats.at(-1).id;
         if (cur !== setCat) {
           setCat = cur;
-          for (const tab of tabBar.querySelectorAll(".iv-set-tab")) tab.classList.toggle("is-on", tab.dataset.cat === cur);
+          markSetCat(cur);
         }
       },
       { passive: !0 },
     );
-    be(ee.body, l("div", { class: "iv-set-hub" }, tabBar, pane));
-    if (prevScroll > 0) pane.scrollTop = prevScroll;
+    be(ee.body, l("div", { class: "iv-set-hub" }, tabBar, status, pane));
     applySetFilter();
+    if (prevScroll > 0) pane.scrollTop = prevScroll;
   }
   // a keyboard to use shortcuts with: a fine pointer that hovers (a phone has neither)
   function ivKeyboard() {
     return matchMedia("(hover: hover) and (pointer: fine)").matches;
+  }
+  // A context reset also changes the key and can transpose the open Jam song.
+  // Offer only settings with one preference owner and no reload or audio change.
+  function ivResetPreference() {
+    const choices = [
+      ["theme", "Theme", xo.theme, "Auto"],
+      ["motion", "Motion", xo.motion, "Follow system"],
+      ["studyLight", "Study light", "auto", "Auto"],
+      ["terms", "Term cards", "on", "On"],
+      ["spacing", "Fret spacing", xo.spacing, "Compressed"],
+    ];
+    const title = l("summary", { "data-k":"set-reset" }, "Reset one setting");
+    const status = l("p", { class:"iv-note iv-data-said", "data-k":"set-reset-status", role:"status" });
+    const consequence = l("p", {class:"iv-note",id:"set-reset-scope"});
+    const choice = l("select", {
+      "data-k":"set-reset-choice", "data-iv-native":true, "aria-label":"Setting to reset",
+      "aria-describedby":"set-reset-scope", class:"iv-select",
+      style:"min-height:44px;width:100%;max-width:100%;font:inherit", onchange:preview,
+    }, choices.map(([key,name]) => l("option", {value:key}, name)));
+    const confirm = W({ k:"set-reset-confirm", onClick:apply, label:"Reset" });
+    const panel = l("details", {class:"iv-data-restore"}, title,
+      choice, consequence,
+      l("div", {class:"iv-data-row"}, confirm, W({k:"set-reset-cancel",label:"Cancel",kind:"is-quiet",onClick:()=>{
+        panel.open=false;
+        title.focus();
+      }})),
+      status,
+    );
+    // Toggle is deferred and may run after a quick keyboard confirmation.
+    // Opening must never erase the announcement from the completed action.
+    panel.addEventListener("toggle", () => {
+      if (panel.open) reveal();
+      else { choice.selectedIndex=0; preview(); }
+    });
+    function reveal() {
+      panel.scrollIntoView({block:"start",behavior:"instant"});
+    }
+    function preview() {
+      const [,name,,label] = choices[choice.selectedIndex];
+      confirm.setAttribute("aria-label", "Reset " + name.toLowerCase() + " to " + label);
+      consequence.textContent = name + " returns to " + label + ". Your instrument, volume, songs and saved history stay as they are.";
+      status.textContent = "";
+      if (panel.open) reveal();
+    }
+    function apply() {
+      const [key,name,value,label] = choices[choice.selectedIndex];
+      if (!s.setPrefs({ [key]:value }, {requireSave:true})) {
+        status.textContent = "Nothing changed. Storage is full or blocked. Free some space or allow storage and try again.";
+      } else {
+        ct();
+        confirm.focus({preventScroll:true});
+        status.textContent = name + " is set to " + label + ".";
+      }
+      status.scrollIntoView({block:"nearest"});
+    }
+    preview();
+    return panel;
   }
   /* store v1 (3 Dec 2026): Settings > About > Your data. A backup is one file (or one copied text) holding every
      interval.* key; restoring one replaces the player's keys at the top of the next page load. The section keeps its
@@ -1298,7 +1473,7 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
     ];
     if (!S) return l("section", { class: "iv-sheet-sec" }, head, tail);
     const last = S.lastBackup();
-    const status = l("p", { class: "iv-note iv-data-status", "data-k": "data-status", role: "status" }, last ? `Last backup: ${day(last.at)}.` : "No backup yet.");
+    const status = l("p", { class: "iv-note iv-data-status", "data-k": "data-status", role: "status" }, last ? `Last verified backup: ${day(last.at)}.` : "No verified backup yet.");
     const keepNote = l("span", { class: "iv-data-keep" });
     status.append(" ", keepNote);
     const tell = (ok) => {
@@ -1318,21 +1493,45 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
     const show = (t) => {
       ((out.value = t), (out.hidden = !1), out.focus(), out.select());
     };
-    const backup = async () => {
-      const t = S.exportText();
+    const devices = l("input", { type:"checkbox", checked:true, "data-k":"data-device" });
+    const verify = l("input", {
+      type:"file", accept:".json,application/json,text/plain", hidden:true, "data-k":"data-verify-in",
+      onchange: async () => {
+        const f = verify.files?.[0];
+        verify.value = "";
+        if (!f) return;
+        try {
+          const result = f.size > 8388608 ? "mismatch" : S.verifyBackup(await f.text());
+          if (result === "verified") {
+            status.firstChild.textContent = `Last verified backup: ${day(Date.now())}.`;
+            window.IVStand?.refresh?.();
+            say("Backup verified. Keep a copy away from this device.");
+          } else say(result === "unrecorded" ? "File matches. Storage is full or blocked, so the date could not be recorded." :
+            "Choose the exact file you just downloaded in this tab. Nothing was restored.");
+        } catch { say("Couldn’t read the file. Choose it again."); }
+      },
+    });
+    const verifyButton = W({k:"data-verify",label:"Verify downloaded file",kind:"is-small",onClick:()=>verify.click()});
+    const backup = async (ev) => {
+      const button = ev?.currentTarget;
+      if (button) button.disabled = true;
+      await window.IntervalBand?.settled?.();
+      const t = S.exportText(devices.checked);
       S.requestPersist().then((ok) => ok != null && tell(ok));
-      const r = await S.save(t, S.fileName());
-      if (r === "saved") {
-        (S.markBackedUp("file"), (status.firstChild.textContent = `Last backup: ${day(Date.now())}.`), syncBackupPip());
-        say("Backup saved. Keep the file somewhere other than this device.");
+      say("Waiting for download…");
+      const r = await S.saveBackup(t);
+      if (button) button.disabled = false;
+      if (r === "requested" || r === "confirmed") {
+        say((r === "confirmed" ? "File saved." : "Download started.") + " Reopen it with Verify downloaded file to check it without restoring.");
       } else if (r === "unavailable") {
         (await S.copy(t))
           ? say("This view cannot save files, so the backup was copied instead. Paste it somewhere safe, or into Interval at its own address under Restore from a backup.")
           : (show(t), say("This view cannot save files. Copy the text below and paste it somewhere safe."));
-      } else say("The backup was not saved.");
+      } else say(r === "cancelled" ? "Save cancelled." : "Save failed. Retry or copy your backup.");
     };
     const copy = async () => {
-      const t = S.exportText();
+      await window.IntervalBand?.settled?.();
+      const t = S.exportText(devices.checked);
       (await S.copy(t))
         ? say("Copied. It is only a backup once you have pasted it somewhere: a note, an email to yourself, or Interval at another address.")
         : (show(t), say("Copying was blocked. Select the text below and copy it."));
@@ -1386,15 +1585,31 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
         ((paste.value = ""), look(t), (file.value = ""));
       },
     });
+    const offline = l("p",{class:"iv-note",role:"status","data-k":"data-offline-report"});
+    const checkOffline = async () => {
+      offline.textContent = "Checking this device…";
+      const report = await window.IntervalOffline?.inventory().catch(()=>null);
+      offline.textContent = !report ? "Can’t verify this browser’s offline cache. Stay connected for downloads." :
+        (report.bytes/1048576).toFixed(1)+" MiB of recordings cached. " +
+        (report.missing.length ? "Missing files or packs for readings, tools or the current band: "+report.missing.join(", ")+
+          ". Connect and play once, or choose Low data for built-in sounds." :
+          "App files and current band packs found. Online videos and other voices may still need a connection.");
+    };
     const undoInfo = S.undoInfo();
     return l(
       "section",
       { class: "iv-sheet-sec iv-data" },
       head,
       status,
+      l("p", {class:"iv-note"}, "Backups include saved songs, rigs, practice history, reading places and preferences. Download unsaved drafts separately in Jam. Clearing site data erases local work. Resetting settings leaves your music in place."),
+      l("label", {class:"iv-note"}, devices, " Include device settings such as lighting and quality. Restore skips these settings."),
+      W({k:"data-offline",label:"Check offline files",kind:"is-small",onClick:checkOffline}),
+      offline,
+      verify,
       l(
         "div",
         { class: "iv-data-row" },
+        verifyButton,
         W({ k: "data-backup", label: "Back up to a file", kind: "is-small", onClick: backup }),
         W({ k: "data-copy", label: "Copy backup", kind: "is-small is-quiet", onClick: copy }),
       ),
@@ -1454,12 +1669,37 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
       }, 900);
   }
   i.onTransport((g) => {
-    (jt(g), !!g?.playing != !!a.navLive && ((a.navLive = !!g?.playing), re()));
+    // Jam paints its beat and next chord in place. Replacing the transport
+    // between pointerdown and pointerup would drop a press on Stop. State
+    // changes still call paintTransport, and away views need the new chord.
+    const tick = g?.playing && g.carryJam && a.navLive && a.place?.id === "jam" && a.place.playing;
+    if (!tick) jt(g);
+    if (!!g?.playing !== !!a.navLive) { a.navLive = !!g?.playing; re(); }
   });
   let ye = { key: null };
   function jt(g = i.current()) {
     // S3: unified persistent bottom Transport Bar — merges .iv-dock and .ivj-dock into one bar across all rooms
     let prov = a.place && TProv.get(a.place.id);
+    const away = !!(g?.playing && g.carryJam && a.place?.id !== "jam");
+    x.classList.toggle("is-away", away);
+    if (away) {
+      // Keep Stop and Return stable under the thumb while the chord changes.
+      if (ye.key !== "jam-away") {
+        ye.key = "jam-away";
+        x.hidden = false;
+        x.classList.remove("is-jam", "ivj-dock");
+        r.classList.add("has-dock");
+        ye.chord = l("strong", { class: "iv-away-chord", "data-k": "away-chord" });
+        be(x, l("div", { class: "iv-dock-in iv-away-row" },
+          W({ k: "dock-stop", label: "Stop", icon: "stop", kind: "is-primary", onClick: () => i.stopAll(90) }),
+          ye.chord,
+          W({ k: "dock-go", label: "Back to Jam", icon: "arrow", href: "#/jam" })));
+      }
+      const chord = g.label || "Jam";
+      if (ye.chord.textContent !== chord) ye.chord.textContent = chord;
+      ye.chord.title = g.owner;
+      return;
+    }
     if (prov) {
       let nodes = prov(g);
       if (nodes) {
@@ -1527,8 +1767,8 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
           "div",
           { class: "iv-dock-in" },
           W({ k: "dock-stop", label: "Stop", icon: "stop", kind: "is-primary", onClick: () => i.stopAll() }),
-          ye.meter.el,
-          ye.tmenu,
+          g.owner === "Intervals" ? null : ye.meter.el,
+          g.owner === "Intervals" ? null : ye.tmenu,
           l("div", { class: "iv-dock-what" }, l("span", { class: "iv-dock-owner" }, g.owner), ye.label),
           ...ivTransportListenControls(),
           M ? W({ k: "dock-go", label: "Return", icon: "arrow", kind: "is-quiet", href: g.href }) : null,
@@ -1540,12 +1780,20 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
   }
   let wt = Ao(r, D);
   document.addEventListener("keydown", (g) => {
+    if (typeof g.key !== "string" || !g.key) return;
     let M = /input|textarea|select/i.test(g.target.tagName) || g.target.isContentEditable,
       A = document.querySelector("dialog[open]:not(.iv-panel)");
     if ((g.key === "k" && (g.metaKey || g.ctrlKey)) || (g.key === "/" && !M)) (g.preventDefault(), wt.open());
     else if (g.key.toLowerCase() === "k" && !M && !A && !g.metaKey && !g.ctrlKey && !g.altKey)
       (g.preventDefault(), q.open ? q.close() : Fe());
     else if (g.key === "Escape" && q.open && !A) q.close();
+    else if (g.key === "Escape" && !g.repeat && !g.defaultPrevented && !M && !A &&
+        a.place?.id === "jam" && a.place.pending?.guided) {
+      g.preventDefault();
+      const back = $.querySelector('[data-k="jam-return"]');
+      if (back && back.hash === libraryReturn.origin()?.href) back.click();
+      else a.place.cancelPreview();
+    }
     else if (g.key === "Escape" && !M && i.isPlaying() && !A) i.stopAll();
     else if (g.key === " " && !g.repeat && !g.defaultPrevented && !A) {
       let P = g.target;

@@ -1,0 +1,107 @@
+{
+  "page": "4cb3c66baf71",
+  "light": "c2fad56100c8",
+  "chrome": "158.0.8127.109",
+  "standard": {
+    "d": 1,
+    "cases": [
+      {
+        "gap": 32.5,
+        "core": 120,
+        "partial": 202,
+        "overlap": 121.9549,
+        "total": 1758.601,
+        "rayGain": 0.1912,
+        "paperLoss": 68.2703,
+        "maxError": 0,
+        "reverse": 0
+      },
+      {
+        "gap": 40.5,
+        "core": 0,
+        "partial": 34,
+        "overlap": 5.102,
+        "total": 1877.6529,
+        "rayGain": 0.6431,
+        "paperLoss": 69.0488,
+        "maxError": 0,
+        "reverse": 0
+      },
+      {
+        "gap": 41,
+        "core": 0,
+        "partial": 26,
+        "overlap": 3.2422,
+        "total": 1879.1373,
+        "rayGain": 0.448,
+        "paperLoss": 68.0239,
+        "maxError": 0,
+        "reverse": 0
+      },
+      {
+        "gap": 52,
+        "core": 0,
+        "partial": 0,
+        "overlap": 0,
+        "total": 1885.8598,
+        "rayGain": 0,
+        "paperLoss": 66.0872,
+        "maxError": 0,
+        "reverse": 0
+      }
+    ],
+    "away": 0,
+    "reset": 0
+  },
+  "high": {
+    "d": 2,
+    "cases": [
+      {
+        "gap": 32.5,
+        "core": 120,
+        "partial": 202.75,
+        "overlap": 121.839,
+        "total": 1758.5576,
+        "rayGain": 0.2787,
+        "paperLoss": 68.7164,
+        "maxError": 0,
+        "reverse": 0
+      },
+      {
+        "gap": 40.5,
+        "core": 0.25,
+        "partial": 35.25,
+        "overlap": 5.151,
+        "total": 1877.5404,
+        "rayGain": 0.5404,
+        "paperLoss": 68.8688,
+        "maxError": 0,
+        "reverse": 0
+      },
+      {
+        "gap": 41,
+        "core": 0,
+        "partial": 28.25,
+        "overlap": 3.1902,
+        "total": 1879.6218,
+        "rayGain": 0.4294,
+        "paperLoss": 68.5657,
+        "maxError": 0,
+        "reverse": 0
+      },
+      {
+        "gap": 52,
+        "core": 0,
+        "partial": 0,
+        "overlap": 0,
+        "total": 1885.8059,
+        "rayGain": 0,
+        "paperLoss": 66.2147,
+        "maxError": 0,
+        "reverse": 0
+      }
+    ],
+    "away": 0,
+    "reset": 0
+  }
+}

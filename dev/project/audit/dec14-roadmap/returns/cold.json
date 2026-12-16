@@ -1,0 +1,972 @@
+{
+  "start": "779b2583904d67ca",
+  "sizes": [
+    {
+      "route": "stand",
+      "dark": false,
+      "raw": 2171508,
+      "audio": 0,
+      "rows": [
+        [
+          "index.html",
+          1529403
+        ],
+        [
+          "content.json",
+          67084
+        ],
+        [
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          30092
+        ],
+        [
+          "folio.css",
+          32787
+        ],
+        [
+          "haptics.js",
+          10171
+        ],
+        [
+          "feel.js",
+          20656
+        ],
+        [
+          "chords.js",
+          54997
+        ],
+        [
+          "gesture.js",
+          17839
+        ],
+        [
+          "folio-lit.js",
+          37924
+        ],
+        [
+          "folio-studio.js",
+          15138
+        ],
+        [
+          "paper/folio/sheet-day.webp",
+          95818
+        ],
+        [
+          "paper/key-day.png",
+          2335
+        ],
+        [
+          "paper/folio/bristol-day.webp",
+          31656
+        ],
+        [
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          132000
+        ],
+        [
+          "stand.js",
+          49576
+        ],
+        [
+          "icon.svg",
+          973
+        ],
+        [
+          "facts.json",
+          38019
+        ],
+        [
+          "fonts/folio-accidentals-normal-edc803650d.woff2",
+          5040
+        ]
+      ]
+    },
+    {
+      "route": "library",
+      "dark": false,
+      "raw": 2152746,
+      "audio": 0,
+      "rows": [
+        [
+          "index.html",
+          1529403
+        ],
+        [
+          "content.json",
+          67084
+        ],
+        [
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          30092
+        ],
+        [
+          "folio.css",
+          32787
+        ],
+        [
+          "haptics.js",
+          10171
+        ],
+        [
+          "feel.js",
+          20656
+        ],
+        [
+          "chords.js",
+          54997
+        ],
+        [
+          "gesture.js",
+          17839
+        ],
+        [
+          "folio-lit.js",
+          37924
+        ],
+        [
+          "folio-studio.js",
+          15138
+        ],
+        [
+          "paper/folio/sheet-day.webp",
+          95818
+        ],
+        [
+          "paper/key-day.png",
+          2335
+        ],
+        [
+          "paper/folio/bristol-day.webp",
+          31656
+        ],
+        [
+          "lib2.js",
+          65995
+        ],
+        [
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          132000
+        ],
+        [
+          "paper/well-day.png",
+          1286
+        ],
+        [
+          "paper/card-day.png",
+          2525
+        ],
+        [
+          "fonts/folio-accidentals-normal-edc803650d.woff2",
+          5040
+        ]
+      ]
+    },
+    {
+      "route": "fretboard",
+      "dark": false,
+      "raw": 2419008,
+      "audio": 0,
+      "rows": [
+        [
+          "index.html",
+          1529403
+        ],
+        [
+          "content.json",
+          67084
+        ],
+        [
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          30092
+        ],
+        [
+          "folio.css",
+          32787
+        ],
+        [
+          "haptics.js",
+          10171
+        ],
+        [
+          "feel.js",
+          20656
+        ],
+        [
+          "chords.js",
+          54997
+        ],
+        [
+          "gesture.js",
+          17839
+        ],
+        [
+          "folio-lit.js",
+          37924
+        ],
+        [
+          "folio-studio.js",
+          15138
+        ],
+        [
+          "paper/folio/sheet-day.webp",
+          95818
+        ],
+        [
+          "paper/key-day.png",
+          2335
+        ],
+        [
+          "paper/folio/bristol-day.webp",
+          31656
+        ],
+        [
+          "paper/window-day.png",
+          2213
+        ],
+        [
+          "paper/well-day.png",
+          1286
+        ],
+        [
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          132000
+        ],
+        [
+          "lenses.js",
+          307662
+        ],
+        [
+          "fb.js",
+          29947
+        ]
+      ]
+    },
+    {
+      "route": "practice",
+      "dark": false,
+      "raw": 2298902,
+      "audio": 0,
+      "rows": [
+        [
+          "index.html",
+          1529403
+        ],
+        [
+          "content.json",
+          67084
+        ],
+        [
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          30092
+        ],
+        [
+          "folio.css",
+          32787
+        ],
+        [
+          "haptics.js",
+          10171
+        ],
+        [
+          "feel.js",
+          20656
+        ],
+        [
+          "chords.js",
+          54997
+        ],
+        [
+          "gesture.js",
+          17839
+        ],
+        [
+          "folio-lit.js",
+          37924
+        ],
+        [
+          "folio-studio.js",
+          15138
+        ],
+        [
+          "paper/folio/sheet-day.webp",
+          95818
+        ],
+        [
+          "paper/key-day.png",
+          2335
+        ],
+        [
+          "paper/folio/bristol-day.webp",
+          31656
+        ],
+        [
+          "play.js",
+          221002
+        ],
+        [
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          132000
+        ]
+      ]
+    },
+    {
+      "route": "jam",
+      "dark": false,
+      "raw": 2081399,
+      "audio": 0,
+      "rows": [
+        [
+          "index.html",
+          1529403
+        ],
+        [
+          "content.json",
+          67084
+        ],
+        [
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          30092
+        ],
+        [
+          "folio.css",
+          32787
+        ],
+        [
+          "haptics.js",
+          10171
+        ],
+        [
+          "feel.js",
+          20656
+        ],
+        [
+          "chords.js",
+          54997
+        ],
+        [
+          "gesture.js",
+          17839
+        ],
+        [
+          "folio-lit.js",
+          37924
+        ],
+        [
+          "folio-studio.js",
+          15138
+        ],
+        [
+          "paper/folio/sheet-day.webp",
+          95818
+        ],
+        [
+          "paper/key-day.png",
+          2335
+        ],
+        [
+          "paper/folio/bristol-day.webp",
+          31656
+        ],
+        [
+          "paper/well-day.png",
+          1286
+        ],
+        [
+          "paper/window-day.png",
+          2213
+        ],
+        [
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          132000
+        ]
+      ]
+    },
+    {
+      "route": "stand",
+      "dark": true,
+      "raw": 2068673,
+      "audio": 0,
+      "rows": [
+        [
+          "index.html",
+          1529403
+        ],
+        [
+          "content.json",
+          67084
+        ],
+        [
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          30092
+        ],
+        [
+          "folio.css",
+          32787
+        ],
+        [
+          "haptics.js",
+          10171
+        ],
+        [
+          "feel.js",
+          20656
+        ],
+        [
+          "chords.js",
+          54997
+        ],
+        [
+          "gesture.js",
+          17839
+        ],
+        [
+          "folio-lit.js",
+          37924
+        ],
+        [
+          "folio-studio.js",
+          15138
+        ],
+        [
+          "paper/folio/card-night.webp",
+          22302
+        ],
+        [
+          "paper/bp-key-night.png",
+          5645
+        ],
+        [
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          132000
+        ],
+        [
+          "stand.js",
+          49576
+        ],
+        [
+          "facts.json",
+          38019
+        ],
+        [
+          "fonts/folio-accidentals-normal-edc803650d.woff2",
+          5040
+        ]
+      ]
+    },
+    {
+      "route": "library",
+      "dark": true,
+      "raw": 2057566,
+      "audio": 0,
+      "rows": [
+        [
+          "index.html",
+          1529403
+        ],
+        [
+          "content.json",
+          67084
+        ],
+        [
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          30092
+        ],
+        [
+          "folio.css",
+          32787
+        ],
+        [
+          "haptics.js",
+          10171
+        ],
+        [
+          "feel.js",
+          20656
+        ],
+        [
+          "chords.js",
+          54997
+        ],
+        [
+          "gesture.js",
+          17839
+        ],
+        [
+          "folio-lit.js",
+          37924
+        ],
+        [
+          "folio-studio.js",
+          15138
+        ],
+        [
+          "paper/folio/card-night.webp",
+          22302
+        ],
+        [
+          "paper/bp-key-night.png",
+          5645
+        ],
+        [
+          "lib2.js",
+          65995
+        ],
+        [
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          132000
+        ],
+        [
+          "paper/bp-well-night.png",
+          4321
+        ],
+        [
+          "paper/bp-card-night.png",
+          6172
+        ],
+        [
+          "fonts/folio-accidentals-normal-edc803650d.woff2",
+          5040
+        ]
+      ]
+    },
+    {
+      "route": "fretboard",
+      "dark": true,
+      "raw": 2325316,
+      "audio": 0,
+      "rows": [
+        [
+          "index.html",
+          1529403
+        ],
+        [
+          "content.json",
+          67084
+        ],
+        [
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          30092
+        ],
+        [
+          "folio.css",
+          32787
+        ],
+        [
+          "haptics.js",
+          10171
+        ],
+        [
+          "feel.js",
+          20656
+        ],
+        [
+          "chords.js",
+          54997
+        ],
+        [
+          "gesture.js",
+          17839
+        ],
+        [
+          "folio-lit.js",
+          37924
+        ],
+        [
+          "folio-studio.js",
+          15138
+        ],
+        [
+          "paper/folio/card-night.webp",
+          22302
+        ],
+        [
+          "paper/bp-key-night.png",
+          5645
+        ],
+        [
+          "paper/bp-window-night.png",
+          7348
+        ],
+        [
+          "paper/bp-well-night.png",
+          4321
+        ],
+        [
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          132000
+        ],
+        [
+          "lenses.js",
+          307662
+        ],
+        [
+          "fb.js",
+          29947
+        ]
+      ]
+    },
+    {
+      "route": "practice",
+      "dark": true,
+      "raw": 2197040,
+      "audio": 0,
+      "rows": [
+        [
+          "index.html",
+          1529403
+        ],
+        [
+          "content.json",
+          67084
+        ],
+        [
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          30092
+        ],
+        [
+          "folio.css",
+          32787
+        ],
+        [
+          "haptics.js",
+          10171
+        ],
+        [
+          "feel.js",
+          20656
+        ],
+        [
+          "chords.js",
+          54997
+        ],
+        [
+          "gesture.js",
+          17839
+        ],
+        [
+          "folio-lit.js",
+          37924
+        ],
+        [
+          "folio-studio.js",
+          15138
+        ],
+        [
+          "paper/folio/card-night.webp",
+          22302
+        ],
+        [
+          "paper/bp-key-night.png",
+          5645
+        ],
+        [
+          "play.js",
+          221002
+        ],
+        [
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          132000
+        ]
+      ]
+    },
+    {
+      "route": "jam",
+      "dark": true,
+      "raw": 1987707,
+      "audio": 0,
+      "rows": [
+        [
+          "index.html",
+          1529403
+        ],
+        [
+          "content.json",
+          67084
+        ],
+        [
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          30092
+        ],
+        [
+          "folio.css",
+          32787
+        ],
+        [
+          "haptics.js",
+          10171
+        ],
+        [
+          "feel.js",
+          20656
+        ],
+        [
+          "chords.js",
+          54997
+        ],
+        [
+          "gesture.js",
+          17839
+        ],
+        [
+          "folio-lit.js",
+          37924
+        ],
+        [
+          "folio-studio.js",
+          15138
+        ],
+        [
+          "paper/folio/card-night.webp",
+          22302
+        ],
+        [
+          "paper/bp-key-night.png",
+          5645
+        ],
+        [
+          "paper/bp-well-night.png",
+          4321
+        ],
+        [
+          "paper/bp-window-night.png",
+          7348
+        ],
+        [
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          132000
+        ]
+      ]
+    }
+  ],
+  "starts": [
+    {
+      "instrument": "guitar",
+      "choice": "NEW TO GUITAR\nTune up, then your first notes\nLesson 1 of the first steps\n→",
+      "dest": "#/library/B00",
+      "set": [
+        [
+          "find-note",
+          1
+        ],
+        [
+          "hear-rhythm",
+          1
+        ],
+        [
+          "play-back",
+          1
+        ]
+      ]
+    },
+    {
+      "instrument": "guitar",
+      "choice": "I CAN PLAY A BIT\nExplore the fretboard\nScales, chords and keys on the neck\n→",
+      "dest": "#/fretboard",
+      "set": [
+        [
+          "build",
+          1
+        ],
+        [
+          "hear-interval",
+          1
+        ],
+        [
+          "play-back",
+          1
+        ]
+      ]
+    },
+    {
+      "instrument": "guitar",
+      "choice": "JUST LET ME PLAY\nJam with the band\nPick a style and press Play\n→",
+      "dest": "#/jam",
+      "set": [
+        [
+          "find-note",
+          1
+        ],
+        [
+          "hear-chords",
+          1
+        ],
+        [
+          "land",
+          2
+        ]
+      ]
+    },
+    {
+      "instrument": "ukulele",
+      "choice": "NEW TO UKULELE\nTune up, then your first notes\nLesson 1 of the first steps\n→",
+      "dest": "#/library/u00",
+      "set": [
+        [
+          "find-note",
+          1
+        ],
+        [
+          "hear-rhythm",
+          1
+        ],
+        [
+          "play-back",
+          1
+        ]
+      ]
+    },
+    {
+      "instrument": "ukulele",
+      "choice": "I CAN PLAY A BIT\nExplore the fretboard\nScales, chords and keys on the neck\n→",
+      "dest": "#/fretboard",
+      "set": [
+        [
+          "build",
+          1
+        ],
+        [
+          "hear-interval",
+          1
+        ],
+        [
+          "play-back",
+          1
+        ]
+      ]
+    },
+    {
+      "instrument": "ukulele",
+      "choice": "JUST LET ME PLAY\nJam with the band\nPick a style and press Play\n→",
+      "dest": "#/jam",
+      "set": [
+        [
+          "find-note",
+          1
+        ],
+        [
+          "hear-chords",
+          1
+        ],
+        [
+          "land",
+          2
+        ]
+      ]
+    },
+    {
+      "instrument": "bass",
+      "choice": "NEW TO BASS\nTune up, then your first notes\nLesson 1 of the first steps\n→",
+      "dest": "#/library/bs00",
+      "set": [
+        [
+          "find-note",
+          1
+        ],
+        [
+          "hear-rhythm",
+          1
+        ],
+        [
+          "play-back",
+          1
+        ]
+      ]
+    },
+    {
+      "instrument": "bass",
+      "choice": "I CAN PLAY A BIT\nExplore the fretboard\nScales, chords and keys on the neck\n→",
+      "dest": "#/fretboard",
+      "set": [
+        [
+          "build",
+          1
+        ],
+        [
+          "hear-interval",
+          1
+        ],
+        [
+          "play-back",
+          1
+        ]
+      ]
+    },
+    {
+      "instrument": "bass",
+      "choice": "JUST LET ME PLAY\nJam with the band\nPick a style and press Play\n→",
+      "dest": "#/jam",
+      "set": [
+        [
+          "find-note",
+          1
+        ],
+        [
+          "hear-chords",
+          1
+        ],
+        [
+          "land",
+          2
+        ]
+      ]
+    },
+    {
+      "instrument": "banjo",
+      "choice": "NEW TO BANJO\nTune up, then your first notes\nLesson 1 of the first steps\n→",
+      "dest": "#/library/bj00",
+      "set": [
+        [
+          "find-note",
+          1
+        ],
+        [
+          "hear-rhythm",
+          1
+        ],
+        [
+          "play-back",
+          1
+        ]
+      ]
+    },
+    {
+      "instrument": "banjo",
+      "choice": "I CAN PLAY A BIT\nExplore the fretboard\nScales, chords and keys on the neck\n→",
+      "dest": "#/fretboard",
+      "set": [
+        [
+          "build",
+          1
+        ],
+        [
+          "hear-interval",
+          1
+        ],
+        [
+          "play-back",
+          1
+        ]
+      ]
+    },
+    {
+      "instrument": "banjo",
+      "choice": "JUST LET ME PLAY\nJam with the band\nPick a style and press Play\n→",
+      "dest": "#/jam",
+      "set": [
+        [
+          "find-note",
+          1
+        ],
+        [
+          "hear-chords",
+          1
+        ],
+        [
+          "land",
+          2
+        ]
+      ]
+    }
+  ],
+  "end": "779b2583904d67ca"
+}

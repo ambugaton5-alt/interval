@@ -5,11 +5,16 @@ const { chromium } = require('playwright');
 const { spawn } = require('node:child_process');
 const { once } = require('node:events');
 let browser, server, base;
+// Optional cold-start measurements. Run the recover test alone with
+// IV_RECOVERY=normal, linking, traced (let the first PC scene finish) or fallback.
+const measure = process.env.IV_RECOVERY;
 before(async () => {
   server = spawn(process.execPath, ['dev/tools/serve.mjs','0'], { windowsHide:true });
   const [msg] = await once(server.stdout,'data');
   base = msg.toString().match(/http:\/\/127.0.0.1:\d+\//)[0];
-  browser = await chromium.launch({ channel:'chrome', args:['--autoplay-policy=no-user-gesture-required'] });
+  const args = ['--mute-audio','--autoplay-policy=no-user-gesture-required'];
+  if (measure === 'fallback') args.push('--disable-webgl');
+  browser = await chromium.launch({ channel:'chrome', args });
 });
 after(async () => { await browser?.close(); server?.kill(); });
 const key = k => '[data-k="' + k + '"]';
@@ -19,6 +24,44 @@ async function fresh(t) {
   t.after(() => context.close());
   const p = await context.newPage();
   p.setDefaultTimeout(20000);
+  if (measure) await p.addInitScript(mode => {
+    let last = performance.now(), analyser, gate;
+    const stats = window.recoveryStats = {firstScript:Math.round(last),maxFrameGap:0};
+    if (mode === 'linking') {
+      const gl = WebGL2RenderingContext.prototype, source = gl.shaderSource;
+      gl.shaderSource = function(shader,code) {
+        if (code.includes('marchSteps')) stats.traceStarted = Math.round(performance.now());
+        return source.call(this,shader,code);
+      };
+    }
+    const samples = new Float32Array(2048);
+    document.addEventListener('click',e=>{
+      const k = e.target.closest('[data-k]')?.dataset.k;
+      stats.firstClick ??= Math.round(performance.now());
+      if (k === 'jam-audition') stats.audition ??= performance.now();
+    },true);
+    function frame(now) {
+      stats.maxFrameGap = Math.max(stats.maxFrameGap,Math.round(now-last));
+      last = now;
+      if (stats.audition && !stats.output) {
+        const t = window.IntervalBand?.transport;
+        if (t?.outputGate && t.outputGate !== gate) {
+          gate = t.outputGate;
+          analyser = t.ctx.createAnalyser();
+          gate.connect(analyser);
+        }
+        if (analyser) {
+          analyser.getFloatTimeDomainData(samples);
+          if (samples.some(x=>Math.abs(x)>0.0001)) {
+            stats.output = Math.round(performance.now()-stats.audition);
+            gate.disconnect(analyser);
+          }
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  },measure);
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));
   t.after(() => assert.deepEqual(errors,[]));
@@ -72,7 +115,12 @@ async function reject(p, store) {
   },store);
 }
 async function reload(p) {
-  await p.reload({waitUntil:'domcontentloaded'});
+  await p.evaluate(()=>IntervalBand.settled());
+  if (measure) console.log(measure,await p.evaluate(()=>({
+    ...recoveryStats,elapsed:Math.round(performance.now()),mode:window.porcelain?.mode,
+    link:window.porcelain?.traceLinkMs
+  })));
+  await p.reload({waitUntil:'domcontentloaded',timeout:45000});
   await ready(p);
 }
 test('rig save keeps the name and tweak on rejection, retries, restores and undoes', async t => {
@@ -118,19 +166,28 @@ test('rig save keeps the name and tweak on rejection, retries, restores and undo
 });
 test('keep and recover a Circle sketch across sessions without a microphone', async t => {
   const p = await fresh(t);
+  if (measure === 'linking') await p.waitForFunction(()=>recoveryStats.traceStarted);
+  if (measure === 'traced') await p.waitForFunction(()=>{
+    const t = window.porcelain;
+    if (t?.error || t?.traceError) throw Error(t.error || t.traceError);
+    return t?.mode==='path-traced' && t.spp>=8;
+  },null,{timeout:90000});
   await seed(p,true);
   const original = await state(p);
   await circle(p);
   assert.match(await p.innerText(key('jam-preview')),/C – F – G – C/);
   await p.click(key('jam-audition'));
   await p.waitForFunction(() => IntervalBand.previewing === 'handoff');
+  if (measure) await p.waitForFunction(()=>recoveryStats.output>0);
   await p.click(key('jam-audition'));
   assert.equal(await p.evaluate(() => IntervalBand.playing), false);
   await reject(p,'interval.band.v1');
   await p.click(key('jam-keep'));
+  await p.getByText('Couldn’t save this song',{exact:true}).first().waitFor();
   assert.deepEqual(await state(p),original);
   await p.evaluate(() => allowWrites());
   await p.click(key('jam-keep'));
+  await p.waitForSelector(key('jam-keep'),{state:'detached'});
   const kept = await state(p);
   assert.notEqual(kept.snap.songId,original.snap.songId);
   assert.deepEqual(kept.snap.song.sections[0].chords.map(x=>x[0].root),[0,5,7,0]);
@@ -161,6 +218,43 @@ test('keep and recover a Circle sketch across sessions without a microphone', as
   await ready(next);
   await next.evaluate(id => document.querySelector('.iv-jam').__jam.openSong(id),kept.snap.songId);
   assert.deepEqual((await state(next)).snap.song,variation.snap.song);
+});
+test('a third change leaves a slash-bass preview, active song and older saved original intact', async t => {
+  const p = await fresh(t);
+  await seed(p,true);
+  const before = await state(p);
+  await p.evaluate(() => location.hash = '#/jam?bars=' + encodeURIComponent('I V/7,vi'));
+  await p.waitForSelector(key('jam-preview'));
+  const preview = () => p.evaluate(() => document.querySelector('.iv-jam').__jam.pending.song);
+  const draft = await preview();
+  assert.deepEqual(draft.sections[0].chords[1].map(c => [c.root,c.bass ?? null]), [[7,11],[9,null]]);
+  await p.evaluate(() => location.hash = '#/jam?bars=' + encodeURIComponent('I V/7,vi,IV'));
+  await p.getByText(/Section 1, bar 2 has more/).first().waitFor();
+  assert.deepEqual(await preview(), draft);
+  const invalid = structuredClone(before.snap);
+  invalid.song.sections[1].chords[2] = draft.sections[0].chords.flat();
+  assert.deepEqual(await p.evaluate(snap => {
+    const j = document.querySelector('.iv-jam').__jam;
+    const n = j.undoLog.length;
+    const edit = j.editSong(s => { s.sections = snap.song.sections; });
+    return [edit, IVJam.restore(snap), j.undoLog.length - n];
+  }, invalid), [false,false,0]);
+  assert.deepEqual(await state(p),before);
+  await p.evaluate(snap => {
+    const saved = IntervalStore.getJSON('interval.band.v1');
+    saved.songs[snap.songId] = snap.song;
+    IntervalStore.setJSON('interval.band.v1',saved);
+    history.replaceState(null,'','#/jam');
+  }, invalid);
+  await reload(p);
+  await p.click(key('jam-recover-loop'));
+  assert.notEqual((await state(p)).snap.songId,invalid.songId);
+  assert.deepEqual(await p.evaluate(id => IntervalStore.getJSON('interval.band.v1').songs[id], invalid.songId),invalid.song);
+  await p.click(key('ivs-song'));
+  const row = p.locator(key('ivj-pre-song-' + invalid.songId));
+  await row.waitFor({ state: 'attached' });
+  assert.equal(await row.isDisabled(),true);
+  assert.match(await row.textContent(),/Section 2, bar 3/);
 });
 test('chord loops use the selected section, current band and exact changes through preview, Apply and Undo', async t => {
   const p = await fresh(t);
@@ -352,7 +446,7 @@ test('failed version retains exact draft, retry and backup restore', async t => 
   });
   assert.deepEqual(history,[true,16,'Version 2']);
 });
-test('Library and deep links leave no changes when interrupted, two B03 reveals give no credit', async t => {
+test('Library and deep links leave the song intact, B03 sounds leave review history intact', async t => {
   const p = await fresh(t);
   await seed(p,true);
   const original = await state(p);
@@ -370,14 +464,24 @@ test('Library and deep links leave no changes when interrupted, two B03 reveals 
   await p.waitForFunction(() => !IntervalBand.isLoading() && !IntervalBand.playing);
   await reload(p);
   assert.deepEqual(await state(p),original);
-  await p.evaluate(() => location.hash = '#/library/B03');
-  const check = p.locator('details.iv-check summary').first();
-  await check.click();
-  await p.waitForFunction(() => IVSRS.read().items['reading:B03']?.revealCount === 1);
-  await check.click();
-  await check.click();
-  await p.waitForFunction(() => IVSRS.read().items['reading:B03']?.revealCount === 2);
-  assert.equal(await p.evaluate(() => IVSRS.read().items['reading:B03'].right),0);
+  const history = await p.evaluate(() => {
+    const value = JSON.stringify({items:{'reading:B03':{right:1,revealCount:2}}});
+    localStorage.setItem('interval.srs.v1',value);
+    location.hash = '#/library/B03';
+    return value;
+  });
+  await p.waitForSelector(key('listen-am'));
+  assert.equal(await p.locator('details.iv-check').count(),0);
+  await p.locator('.iv-prose p').filter({hasText:'Em and Am share a single note name'}).waitFor();
+  for (const id of ['am','em']) {
+    await p.click(key('listen-'+id));
+    await p.waitForFunction(() => interval.audio.current()?.owner === 'Example');
+  }
+  await p.evaluate(() => interval.audio.stopAll());
+  assert.equal(await p.evaluate(() => localStorage.getItem('interval.srs.v1')),history);
+  await p.evaluate(() => location.hash = '#/jam');
+  await p.waitForSelector(key('jam-play'));
+  assert.deepEqual(await state(p),original);
 });
 for (const control of ['receipt-undo','jam-undo']) {
   test('Circle → ' + control + ' → reload preserves selected song, section, bar and mix', async t => {

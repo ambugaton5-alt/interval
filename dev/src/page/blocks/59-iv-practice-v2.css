@@ -1,400 +1,111 @@
-@layer theme.chrome {
-/* Practice v4 (10 Dec 2026): 1-screen 6 Theory/Skill Area Hub Grid, Guided Courses, Today bar, and tool ladders. */
-
-.iv .iv-practice > .iv-pr-sec { margin: 0 0 var(--iv-6); }
-.iv .iv-practice > .iv-pr-sec:last-child { margin-bottom: var(--iv-4); }
-.iv .iv-pr-sec-head { padding-bottom: 10px; border-bottom: 1px solid var(--iv-ink); }
-.iv .iv-pr-sec-head .iv-h { margin: 0; font-size: var(--iv-t-h2); }
-.iv .iv-pr-sec-head .iv-note { margin: 6px 0 0; max-width: 64ch; }
-.iv .iv-practice > .iv-pr-wait { margin: 20px 0 12px; }
-.iv .iv-pr-wait-k { gap: 8px; flex-wrap: wrap; }
-.iv .iv-pr-drill-t > span { max-width: 62ch; }
-
-/* ---------------------------------------------------------------- Practice v5: Frictionless Hero + Quick Drills + Guided Courses */
-.iv .iv-pr5-hero {
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 0 0 var(--iv-5);
+/* Tools use the same paper, pigment, note dies and light as the neck. */
+.iv .iv-tools {
+  display:grid; align-items:start; grid-template-columns:minmax(0,1.7fr) minmax(255px,1fr);
+  gap:clamp(24px,5vw,72px); max-width:1140px; margin-inline:auto;
 }
-@media (min-width: 900px) {
-  .iv .iv-pr5-hero { grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr); gap: 16px; align-items: stretch; }
+.iv-tools .iv-cmp, .iv-tools .iv-tool-list { min-width:0; }
+.iv-tools .iv-cmp header, .iv-tools .iv-tool-list h2 {
+  display:flex; align-items:center; justify-content:space-between; min-height:48px;
+  border-bottom:1px solid var(--iv-ink); margin:0 0 16px; padding-bottom:8px;
 }
-.iv .iv-pr5-today, .iv .iv-pr5-spot {
-  display: flex; flex-direction: column; gap: 12px; padding: 18px 20px;
-  border-radius: 16px; border: 1px solid var(--c-rule, var(--iv-rule));
-  background: var(--c-raised, var(--iv-surface)); color: var(--iv-ink);
-  box-shadow: 0 2px 0 var(--iv-rule);
+.iv-tools .iv-cmp header h1, .iv-tools h2.iv-h { margin:0; font:550 var(--iv-t-h1)/1.12 var(--iv-title,var(--iv-serif)); }
+.iv-tools .iv-tool-list h2.iv-h { font-size:var(--iv-t-h2); }
+.iv-tools .iv-cmp-pick { display:grid; grid-template-columns:.8fr 1fr 44px 1fr; align-items:center; gap:8px; }
+.iv .iv-tools .iv-cmp-pick .iv-mpop { min-width:0; width:100%; }
+.iv .iv-tools .iv-cmp-pick .iv-mbtn { width:100%; justify-content:center; min-height:44px; }
+.iv-tools .iv-cmp-pick > button {
+  font-size:23px; color:var(--iv-ink); background:none; min-height:44px; border:none; cursor:pointer;
 }
-.iv .iv-pr5-today-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
-.iv .iv-pr5-today-head .iv-h, .iv .iv-pr5-spot .iv-h { margin: 2px 0 0; font-size: var(--iv-t-h2); line-height: 1.18; }
-.iv .iv-pr5-rounds { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.iv .iv-pr5-round {
-  display: grid; grid-template-columns: 26px minmax(0, 1fr) 16px; align-items: center; gap: 10px;
-  padding: 9px 12px; border-radius: 10px; border: 1px solid var(--iv-rule);
-  background: var(--iv-paper); color: var(--iv-ink); text-decoration: none;
-  transition: border-color .14s, background-color .14s, transform .12s;
+.iv-tools .iv-cmp-sounds {
+  display:grid; grid-template-columns:3fr 4fr 3fr; align-items:center; justify-items:center;
+  margin:12px 0 8px; text-align:center;
 }
-.iv .iv-pr5-round:hover { border-color: var(--iv-ink-3); transform: translateY(-1px); }
-.iv .iv-pr5-round > .iv-ico { width: 15px; height: 15px; color: var(--iv-ink-3); }
-.iv .iv-pr5-rounds li.is-next .iv-pr5-round { border-color: var(--iv-accent); background: color-mix(in srgb, var(--iv-accent) 6%, var(--iv-paper)); }
-.iv .iv-pr5-rounds li.is-done .iv-pr5-round { opacity: .68; }
-.iv .iv-pr5-rnum {
-  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
-  font: 700 12px/1 var(--fw-mono); background: var(--iv-surface); border: 1px solid var(--iv-line); color: var(--iv-ink-2);
+.iv-tools .iv-cmp-sounds [data-side] { min-width:0; width:100%; }
+.iv-tools .iv-cmp-grip { min-height:100px; display:grid; justify-items:center; align-content:center; color:var(--iv-ink-2); }
+.iv .iv-cmp-grip .fw-chart { margin:0 auto 6px; padding:6px; width:min(100%,152px); cursor:pointer; }
+.iv .iv-cmp-grip .fw-chart-svg { display:block; width:100%; max-width:146px; max-height:142px; }
+.iv .iv-cmp-grip .fw-chart:focus-visible { outline:2px solid var(--iv-accent); outline-offset:2px; }
+.iv-tools .iv-cmp-sounds .iv-btn { padding-inline:10px; min-height:44px; }
+.iv-tools .iv-cmp-sounds [data-side] .iv-btn { font:600 var(--iv-t-h2)/1.1 var(--iv-title,var(--iv-serif)); }
+.iv-tools .iv-cmp-sounds small { display:block; font:500 var(--iv-t-s)/1.5 var(--iv-sans); color:var(--iv-ink-2); }
+.iv-tools .iv-cmp-sounds .is-playing .iv-btn { color:var(--iv-accent); text-decoration:underline; text-underline-offset:4px; }
+.iv-tools .iv-cmp-diagram { position:relative; isolation:isolate; }
+.iv .iv-diagram-sheet.udf-board, .iv .iv-diagram-sheet .udf-scroller, .iv .iv-diagram-sheet svg.udf-neck {
+  width:100%; height:202px; min-width:0; display:block; margin:0; border:none;
+  padding:0; overflow:hidden; box-shadow:none; border-radius:0; pointer-events:none;
 }
-.iv .iv-pr5-rounds li.is-next .iv-pr5-rnum { background: var(--iv-accent); border-color: var(--iv-accent); color: #fff; }
-.iv .iv-pr5-rounds li.is-done .iv-pr5-rnum { background: var(--iv-ink); border-color: var(--iv-ink); color: var(--iv-paper); }
-.iv .iv-pr5-rt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
-.iv .iv-pr5-rt strong { font-size: var(--iv-t-m); font-weight: 650; }
-.iv .iv-pr5-rt small { font-size: var(--iv-t-xs); color: var(--iv-ink-3); }
-.iv .iv-pr5-spot .iv-note { margin: 0; font-size: var(--iv-t-s); color: var(--iv-ink-2); line-height: 1.45; }
-.iv .iv-pr5-spot-prog { display: grid; gap: 6px; margin-top: auto; }
-.iv .iv-pr5-spot-prog small { font-family: var(--fw-mono); font-size: var(--iv-t-xs); color: var(--iv-ink-3); }
-.iv .iv-pr5-spot-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.iv .iv-pr5-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 14px; }
-.iv .iv-pr5-bar > .iv-x3-find { flex: 1 1 280px; max-width: 460px; margin: 0; }
-.iv .iv-pr5-panel[hidden] { display: none; }
-.iv .iv-pr5-cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
-.iv .iv-pr5-cats[hidden] { display: none; }
-.iv .iv-pr5-cat {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 13px;
-  border-radius: 999px; border: 1px solid var(--iv-line); background: var(--iv-surface);
-  color: var(--iv-ink-2); font: 600 var(--iv-t-s)/1 var(--iv-sans); cursor: pointer;
-  transition: background-color .14s, color .14s, border-color .14s;
+.iv .iv-diagram-sheet .udf-l-links path { fill:none; stroke:var(--iv-ink-2); stroke-width:1.15; }
+.iv .iv-diagram-sheet .udf-l-links path.is-move { stroke:var(--iv-accent); stroke-width:2.3; }
+.iv-tools .iv-cmp-voices {
+  position:absolute; inset:8px 0; z-index:1; display:grid; grid-template-rows:repeat(3,1fr);
 }
-.iv .iv-pr5-cat:hover { border-color: var(--iv-ink-3); color: var(--iv-ink); }
-.iv .iv-pr5-cat.is-on { background: var(--iv-ink); border-color: var(--iv-ink); color: var(--iv-paper); }
-.iv .iv-pr5-cat .iv-ico { width: 15px; height: 15px; }
-.iv .iv-pr5-cat small { opacity: .72; font-family: var(--fw-mono); font-size: var(--iv-t-xs); }
-.iv .iv-pr5-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0 0 var(--iv-6); }
-@media (min-width: 640px) { .iv .iv-pr5-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { .iv .iv-pr5-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } }
-.iv .iv-pr5-drill {
-  display: flex; flex-direction: column; gap: 8px; padding: 15px 16px;
-  border-radius: 14px; border: 1px solid var(--c-rule, var(--iv-rule));
-  background: var(--c-raised, var(--iv-surface)); color: var(--iv-ink);
-  text-decoration: none; box-shadow: 0 1px 0 var(--iv-rule);
-  transition: border-color .14s, transform .12s, box-shadow .14s;
+.iv-tools .iv-cmp-voices button {
+  min-width:0; background:none; color:var(--iv-ink-2); border:none; display:flex;
+  align-items:center; justify-content:center; gap:6px; cursor:pointer;
+  font:500 var(--iv-t-s)/1.15 var(--iv-sans);
 }
-.iv .iv-pr5-drill[hidden] { display: none; }
-.iv .iv-pr5-drill:hover { border-color: var(--iv-ink-3); transform: translateY(-2px); box-shadow: 0 4px 12px rgb(0 0 0 / .06); }
-.iv .iv-pr5-drill-top { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
-.iv .iv-pr5-ico {
-  width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
-  background: var(--iv-paper); border: 1px solid var(--iv-rule); color: var(--iv-ink);
+.iv-tools .iv-cmp-voices button.is-move { color:var(--iv-accent); font-weight:650; }
+.iv-tools .iv-cmp-voices .iv-ico { width:14px; height:14px; }
+.iv-tools .iv-cmp-summary {
+  text-align:center; text-wrap:balance; margin:14px 0; color:var(--iv-ink);
+  font:540 var(--iv-t-h2)/1.35 var(--iv-title,var(--iv-serif));
 }
-.iv .iv-pr5-ico .iv-ico { width: 20px; height: 20px; }
-.iv .iv-pr5-drill-h { display: grid; gap: 1px; min-width: 0; }
-.iv .iv-pr5-drill-h strong { font-size: var(--iv-t-m); font-weight: 650; line-height: 1.2; color: var(--iv-ink); }
-.iv .iv-pr5-secbadge { font-size: var(--iv-t-xs); color: var(--iv-ink-3); }
-.iv .iv-pr5-stat {
-  font-family: var(--fw-mono); font-size: var(--iv-t-xs); font-weight: 600;
-  padding: 3px 8px; border-radius: 999px; background: var(--iv-paper);
-  border: 1px solid var(--iv-rule); color: var(--iv-ink-2); white-space: nowrap;
+.iv-tools .iv-cmp-links { display:flex; flex-wrap:wrap; justify-content:center; column-gap:20px; }
+.iv-tools .iv-cmp-links a { display:inline-flex; align-items:center; min-height:44px; }
+.iv-tools .iv-tool-list :is(a,button) {
+  display:grid; width:100%; grid-template-columns:25px minmax(0,1fr) auto; gap:12px; align-items:center;
+  min-height:54px; padding:11px 0; border:0; border-bottom:1px solid var(--iv-rule);
+  color:var(--iv-ink); font:inherit; text-decoration:none; cursor:pointer; text-align:left; background:none;
 }
-.iv .iv-pr5-purpose { margin: 0; font-size: var(--iv-t-s); color: var(--iv-ink-2); line-height: 1.42; }
-.iv .iv-pr5-go {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  margin-top: auto; padding-top: 8px; border-top: 1px solid var(--iv-rule);
-  font-size: var(--iv-t-xs); font-weight: 600; color: var(--iv-ink-3);
+.iv-tools .iv-tool-list strong, .iv-tools .iv-tool-list small { display:block; line-height:1.35; }
+.iv-tools .iv-tool-list strong { font:600 var(--iv-t-m)/1.3 var(--iv-sans); }
+.iv-tools .iv-tool-list small { color:var(--iv-ink-2); font-size:var(--iv-t-s); }
+.iv-tools .iv-tool-list :is(a,button)>span:last-child { font-size:23px; }
+.iv-tools .iv-tool-list .iv-ico { color:var(--iv-accent); }
+.iv-tools :is(a,button,select):focus-visible { outline:2px solid var(--iv-accent); outline-offset:1px; }
+@media (hover:hover) {
+  .iv-tools .iv-tool-list :is(a,button):hover, .iv-tools .iv-cmp-pick button:hover { color:var(--iv-accent); }
+  .iv-tools .iv-cmp-voices button:hover { text-decoration:underline; text-underline-offset:4px; }
 }
-.iv .iv-pr5-drill:hover .iv-pr5-go { color: var(--iv-ink); }
-.iv .iv-pr5-go .iv-ico { width: 15px; height: 15px; }
-.iv .iv-pr5-courses { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 0 0 var(--iv-6); }
-@media (min-width: 900px) { .iv .iv-pr5-courses { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
-.iv .iv-pr5-course {
-  display: flex; flex-direction: column; gap: 10px; padding: 18px 20px;
-  border-radius: 14px; border: 1px solid var(--c-rule, var(--iv-rule));
-  background: var(--c-raised, var(--iv-surface)); color: var(--iv-ink);
-  box-shadow: 0 1px 0 var(--iv-rule);
+@media (max-width:860px) {
+  .iv .iv-tools { grid-template-columns:minmax(0,1fr); max-width:650px; }
+  .iv-tools .iv-tool-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:24px; }
+  .iv-tools .iv-tool-list h2 { grid-column:1/-1; }
 }
-.iv .iv-pr5-course-top { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: start; gap: 12px; }
-.iv .iv-pr5-course-h { display: grid; gap: 2px; min-width: 0; }
-.iv .iv-pr5-course-h .iv-h { margin: 0; font-size: var(--iv-t-h3); line-height: 1.22; }
-.iv .iv-pr5-course .iv-note { margin: 0; font-size: var(--iv-t-s); color: var(--iv-ink-2); line-height: 1.45; }
-.iv .iv-pr5-course-inc { margin: 0; font-size: var(--iv-t-xs); color: var(--iv-ink-3); line-height: 1.4; }
-.iv .iv-pr5-course-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
-
-/* ---------------------------------------------------------------- Practice v4 pips & shared styles */
-.iv .iv-x4-pips { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; height: 5px; }
-.iv .iv-x4-pips i { display: block; border-radius: 3px; background: var(--iv-rule); }
-.iv .iv-x4-pips i.is-done { background: var(--iv-ink); }
-.iv .iv-x4-pips i.is-now { background: var(--iv-accent); }
-
-/* ---------------------------------------------------------------- practice v3 */
-/* ---------------------------------------------------------------- home: Today */
-.iv .iv-x3-todaycard {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 14px 24px;
-  margin: 0 0 var(--iv-6); padding: 18px clamp(16px, 3vw, 24px);
-  background: var(--c-raised, var(--iv-surface)); color: var(--iv-ink);
-  border: 0 solid transparent; border-radius: 12px;
-  border-image-source: var(--cp-bi-card); border-image-slice: 56; border-image-width: 28px; border-image-outset: 14px; border-image-repeat: stretch;
-}
-.iv .iv-x3-todaycard .iv-h { margin: 4px 0 0; font-size: var(--iv-t-h2); }
-.iv .iv-x3-todaycard .iv-note { margin: 6px 0 0; max-width: 56ch; }
-.iv .iv-x3-todaycard > .iv-btn { min-width: 132px; justify-content: center; }
-.iv .iv-x3-today-ctx { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin: 2px 0 0; color: var(--iv-ink-2); font-size: var(--iv-t-s); }
-/* done for the day: nothing left to press, so it lies flat */
-.iv .iv-x3-todaycard.is-done { border-image-source: none; border-width: 0 0 1px; border-style: solid; border-color: var(--iv-rule); border-radius: 0; background: none; padding-inline: 0; }
-.iv .iv-x3-today-q { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; counter-reset: x3; }
-.iv .iv-x3-today-q li { counter-increment: x3; display: flex; gap: 10px; align-items: baseline; color: var(--iv-ink-2); }
-.iv .iv-x3-today-q li::before { content: counter(x3); min-width: 1.2em; font-family: var(--fw-mono); font-size: var(--iv-t-xs); color: var(--iv-ink-3); }
-.iv .iv-x3-today-q li.is-done { color: var(--iv-ink-3); }
-.iv .iv-x3-today-q li.is-done::before { content: '✓'; color: var(--iv-ink); }
-@media (max-width: 640px) {
-  .iv .iv-x3-todaycard { grid-template-columns: 1fr; }
-  .iv .iv-x3-todaycard > .iv-btn { width: 100%; }
-}
-
-/* ---------------------------------------------------------------- home: the five sections */
-.iv .iv-x3-secs { margin: 0 0 var(--iv-6); }
-.iv .iv-x3-sec { margin: 0 0 var(--iv-5); }
-.iv .iv-x3-sec > ul { list-style: none; margin: 0; padding: 0; }
-.iv .iv-x3-sec > ul > li:last-child .iv-pr-drill { border-bottom: 0; }
-.iv .iv-x3-sec .iv-pr-sec-head .iv-h { font-size: var(--iv-t-h3); }
-/* wide: two columns of sections, balanced; a section never breaks across them */
-@media (min-width: 900px) {
-  .iv .iv-x3-secs { columns: 2; column-gap: var(--iv-7); }
-  .iv .iv-x3-sec { break-inside: avoid; display: inline-block; width: 100%; }
-}
-
-/* ---------------------------------------------------------------- an exercise */
-.iv .iv-practice.iv-x3 > .iv-x3-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 16px; }
-.iv .iv-x3-head > .iv-btn { grid-column: 1 / -1; justify-self: start; margin-left: -10px; }
-.iv .iv-x3-head > .iv-x3-title { grid-column: 1; min-width: 0; }
-.iv .iv-x3-head > .iv-st-pinbtn { grid-column: 2; justify-self: end; align-self: center; }
-.iv .iv-x3-title .iv-h { margin: 2px 0 0; font-size: var(--iv-t-h1); }
-
-/* PC desktop workstation header (1080px+): compact single-row title bar + crisp level ladder so the full instrument stage fits above the fold even on 720px-tall DPI-scaled ultrawide monitors */
-@media (min-width: 1100px) {
-  .iv .iv-practice.iv-x3 { padding-top: 10px; }
-  .iv .iv-practice.iv-x3 > .iv-x3-head {
-    display: flex; flex-wrap: nowrap; align-items: center; gap: 12px;
-    padding-bottom: 8px; border-bottom: 1px solid var(--iv-rule);
+@media (min-width:600px) and (orientation:landscape) and (max-height:520px) {
+  .iv .iv-tools { grid-template-columns:minmax(0,1fr); max-width:920px; padding-top:4px; }
+  .iv-tools .iv-cmp {
+    display:grid; grid-template-columns:minmax(215px,1fr) minmax(310px,1.35fr);
+    gap:4px 12px; align-items:center;
   }
-  .iv .iv-x3-head > .iv-btn { grid-column: auto; margin-left: -6px; min-height: 36px; flex: none; }
-  .iv .iv-x3-head > .iv-x3-title {
-    display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px;
-    padding-left: 12px; border-left: 1px solid var(--iv-rule); flex: 1 1 auto; min-width: 0;
-  }
-  .iv .iv-x3-title .iv-h { order: 1; margin: 0; font-size: var(--iv-t-h2); line-height: 1.15; }
-  .iv .iv-x3-title .iv-kicker { order: 2; margin: 0; color: var(--iv-ink-3); }
-  .iv .iv-x3-head > .iv-st-pinbtn { margin-left: auto; min-height: 34px; }
-  .iv .iv-x3-levels { margin: 8px -2px 0; padding: 2px 2px 4px; gap: 6px; }
-  .iv .iv-x3-lv.iv-chip { min-height: 36px; padding: 0 12px 0 5px; font-size: var(--iv-t-s); }
-  .iv .iv-x3-lv b { width: 24px; height: 24px; font-size: var(--iv-t-xs); }
-  .iv .iv-x3-line { margin: 4px 0 0; gap: 6px 14px; }
-  .iv .iv-x3-d { font-size: var(--iv-t-s); line-height: 1.38; }
-  .iv .iv-x3-stage { margin: 10px 0 0; }
+  .iv-tools .iv-cmp > [data-k=pr-back] { grid-column:1/-1; justify-self:start; }
+  .iv-tools .iv-cmp header { grid-column:1; min-height:36px; margin:0; padding:0; }
+  .iv-tools .iv-cmp header h1 { font-size:var(--iv-t-h2); }
+  .iv-tools .iv-cmp-pick { grid-column:1; gap:3px; }
+  .iv .iv-tools .iv-cmp-pick .iv-mbtn { flex-wrap:wrap; gap:2px; padding:4px 2px; font-size:var(--iv-t-s); }
+  .iv .iv-tools .iv-cmp-pick .iv-mbtn-l { width:100%; font-size:12px; text-align:center; }
+  .iv-tools .iv-cmp-sounds { grid-column:2; grid-row:1/span 3; margin:0; }
+  .iv-tools .iv-cmp:has(> [data-k=pr-back]) .iv-cmp-sounds { grid-row:2/span 3; }
+  .iv-tools .iv-cmp-grip { min-height:0; }
+  .iv .iv-cmp-grip .fw-chart-svg { max-height:clamp(80px,28vh,126px); }
+  .iv-tools .iv-cmp-sounds .iv-btn { padding-inline:6px; font-size:var(--iv-t-s); }
+  .iv-tools .iv-cmp-summary { grid-column:1; margin:0; font-size:var(--iv-t-l); }
+  .iv-tools .iv-cmp-diagram { grid-column:1/-1; grid-row:4; }
+  .iv-tools .iv-cmp:has(> [data-k=pr-back]) .iv-cmp-diagram { grid-row:5; }
+  .iv-tools .iv-cmp-links { grid-column:1/-1; }
 }
-
-/* the ladder: every level open, the one you're on in ink, the ones you've passed ticked */
-.iv .iv-x3-levels {
-  list-style: none; display: flex; gap: 8px; margin: 14px -2px 0; padding: 6px 2px 10px;
-  overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain;
+@media (max-width:540px) {
+  .iv .iv-cmp-grip .fw-chart { padding:2px; }
+  .iv-tools .iv-tool-list { display:block; }
+  .iv-tools .iv-cmp header h1 { font-size:var(--iv-t-h2); }
+  .iv-tools .iv-cmp-sounds .iv-btn { padding-inline:6px; gap:4px; font-size:var(--iv-t-s); white-space:nowrap; }
+  .iv-tools .iv-cmp-sounds [data-side] .iv-btn { font-size:var(--iv-t-l); }
+  .iv-tools .iv-cmp-pick { gap:4px; }
+  .iv .iv-tools .iv-cmp-pick .iv-mbtn { padding:4px 2px; gap:3px; flex-wrap:wrap; font-size:var(--iv-t-s); }
+  .iv .iv-tools .iv-cmp-pick .iv-mbtn-l { display:block; width:100%; font-size:12px; text-align:center; }
+  .iv-tools .iv-cmp-voices button { font-size:13px; }
 }
-.iv .iv-x3-levels::-webkit-scrollbar { display: none; }
-/* the ladder runs off the edge: the last chip fades into the page so the rest reads as more to scroll to */
-@media (max-width: 899px) { .iv .iv-x3-levels { -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent); mask-image: linear-gradient(to right, black calc(100% - 28px), transparent); } }
-.iv .iv-x3-levels > li { flex: 0 0 auto; scroll-snap-align: start; }
-.iv .iv-x3-lv.iv-chip { display: inline-flex; align-items: center; gap: 8px; min-height: var(--iv-target); padding: 0 14px 0 6px; font-weight: 500; white-space: nowrap; }
-.iv .iv-x3-lv b {
-  display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
-  font-family: var(--fw-mono); font-size: var(--iv-t-s); font-weight: 600; box-shadow: inset 0 0 0 1.4px currentColor;
-}
-.iv .iv-x3-lv.is-done:not(.is-on) b { background: var(--iv-ink); color: var(--iv-paper); box-shadow: none; }
-.iv .iv-x3-lv.is-on b { box-shadow: inset 0 0 0 1.4px var(--iv-paper); }
-
-/* this level, in one line, and the controls that shape it */
-.iv .iv-x3-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 4px 0 0; }
-.iv .iv-x3-d { flex: 1 1 320px; margin: 0; max-width: 62ch; color: var(--iv-ink); font-size: var(--iv-t-m); line-height: 1.45; }
-.iv .iv-x3-d small { color: var(--iv-ink-3); font-size: var(--iv-t-s); }
-.iv .iv-x3-answer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.iv .iv-x3-listen { color: var(--iv-ink-3); font-size: var(--iv-t-s); }
-.iv .iv-x3-listen.is-note { flex: 1 1 100%; margin: 0; max-width: 62ch; }
-
-/* Today, while you're in it: where you are in the three (also compact 1-line bar on Practice Home) */
-.iv .iv-x3-todaybar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; margin: 14px 0 0; padding: 10px 0; border-top: 1px solid var(--iv-rule); border-bottom: 1px solid var(--iv-rule); }
-.iv section.iv-x3-todaybar { margin: 0 0 var(--iv-4); padding: 12px 16px; border: 1px solid var(--c-rule, var(--iv-rule)); border-radius: 12px; background: var(--c-raised, var(--iv-surface)); }
-.iv section.iv-x3-todaybar.is-done { background: transparent; border-color: var(--iv-rule); }
-.iv .iv-x3-todaybar-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; color: var(--iv-ink-2); font-size: var(--iv-t-m); }
-.iv .iv-x3-todaybar-t strong { color: var(--iv-ink); font-weight: 650; }
-.iv .iv-x3-todaybar[hidden] { display: none; }
-.iv .iv-x3-todaybar ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; flex: 1 1 auto; font-size: var(--iv-t-s); color: var(--iv-ink-3); }
-.iv .iv-x3-todaybar li.is-now { color: var(--iv-ink); font-weight: 600; }
-.iv .iv-x3-todaybar li.is-done::before { content: '✓ '; color: var(--iv-ink); }
-.iv .iv-x3-today-done { font-family: var(--iv-serif); font-style: italic; color: var(--iv-ink-2); }
-
-/* the stage: the round itself */
-.iv .iv-x3-stage { margin: 16px 0 0; min-height: 180px; }
-.iv .iv-x3-stage > .iv-pr-wait { margin: 20px 0 12px; }
-.iv .iv-x3-stage .px-head, .iv .iv-x3-stage .px-tabs, .iv .iv-x3-stage .px-levels { display: none; }
-.iv .iv-x3-stage.is-px > .px-card:first-of-type, .iv .iv-x3-stage.is-px > .px-setbar:first-child { margin-top: 0; }
-.iv .iv-x3-stage .iv-pr-q { margin: 0; }
-/* the time trail reads at phone size; on a wide page it stays that size instead of scaling its words up */
-.iv .iv-x3-stage .px-trail { max-width: 460px; }
-.iv .iv-x3-playhint { margin: 4px 0 8px; color: var(--iv-ink-3); font-size: var(--iv-t-s); }
-.iv .iv-x3-goal { margin: 16px 0 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--iv-ink); }
-.iv .iv-x3-goal p { margin: 4px 0 0; font-family: var(--iv-serif); font-size: var(--iv-t-l); line-height: 1.35; max-width: 52ch; }
-
-/* the one-minute clock */
-.iv .iv-x3-clock { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; margin: 0 0 6px; }
-.iv .iv-x3-clock .iv-num { font-family: var(--iv-serif); font-size: var(--iv-t-h1); line-height: 1; font-variant-numeric: tabular-nums; min-width: 2ch; }
-.iv .iv-x3-clock small { color: var(--iv-ink-3); }
-.iv .iv-x3-clock-n { margin-left: auto; font-weight: 600; }
-.iv .iv-x3-clock-b { color: var(--iv-ink-3); }
-
-/* the summary at the end of a round */
-.iv .iv-x3-stage .iv-pr-summary { margin: 0; }
-
-/* what to see, read and jam once you've practised it */
-.iv .iv-x3-foot { margin: var(--iv-6) 0 var(--iv-4); }
-@media (prefers-reduced-motion: reduce) { .iv .iv-x3-levels { scroll-behavior: auto; } }
-
-/* practice fixes v1, answered keys: the right one inked, a wrong pick struck through, the rest back (not :disabled) */
-.iv .iv-x3-stage :is(.iv-pr-notes, .iv-pr-choices).is-answered > :not(.is-right):not(.is-wrong) { opacity: .42; }
-.iv .iv-x3-stage :is(.iv-pr-notes, .iv-pr-choices) > .is-wrong { text-decoration: line-through 2px var(--c-root); }
-
-/* the home's find field: an exercise by its name, a teacher's word, or the problem in your hands */
-.iv .iv-x3-find { position: relative; display: flex; align-items: center; max-width: 720px; margin: 0 0 var(--iv-4); }
-.iv .iv-x3-find > :first-child { position: absolute; left: 14px; z-index: var(--z-base); display: flex; width: 18px; height: 18px; color: var(--iv-ink-3); pointer-events: none; }
-.iv .iv-x3-find > :first-child svg { width: 100%; height: 100%; }
-.iv .iv-x3-find input { width: 100%; min-height: 44px; padding: 0 14px 0 42px; text-align: left; border: 1px solid var(--iv-line); border-radius: 12px; background: var(--iv-surface); color: var(--iv-ink); font: inherit; font-size: var(--iv-t-m); -webkit-appearance: none; appearance: none; box-shadow: 0 1px 0 var(--iv-rule); }
-.iv .iv-x3-find input::placeholder { color: var(--iv-ink-3); }
-.iv .iv-x3-find input:focus-visible { outline: 2px solid var(--iv-b); outline-offset: 1px; border-color: var(--iv-b); }
-.iv .iv-x3-find-none { margin: 0 0 var(--iv-5); }
-.iv .iv-x3-sec[hidden], .iv .iv-x3-sec li[hidden] { display: none; }
-@media (max-width: 899px) { .iv .iv-x3-secs .iv-pr-drill-t > span { display: none; } }
-
-/* Adaptive Coach SRS contextual auto-remediation row (max 1 shown, token-pure, zero glow) */
-.iv .iv-srs-remedy {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
-  margin: 0 0 var(--iv-4); padding: 11px 14px;
-  border-radius: 12px; border: 1px solid var(--c-rule, var(--iv-rule));
-  border-left: 3px solid var(--iv-accent);
-  background: var(--c-raised, var(--iv-surface)); color: var(--iv-ink);
-}
-.iv .iv-srs-remedy-t { display: grid; gap: 2px; flex: 1 1 320px; min-width: 0; }
-.iv .iv-srs-remedy-t strong { font-size: var(--iv-t-m); font-weight: 650; color: var(--iv-ink); }
-.iv .iv-srs-remedy-t > span:last-child { font-size: var(--iv-t-s); color: var(--iv-ink-2); line-height: 1.4; max-width: 68ch; }
-.iv .iv-srs-remedy-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-
-/* Hear both, your set and Arpeggios style themselves: practice.js carries their rules (practice next v1), so the
-   first load of every other place does not. */
-/* A drill on a phone (12 Dec 2026): the question, the neck and the answer keys on one screen. Measured at 375 x 812,
-   Note Finder's answers began 3 px below the fold. The drill names itself, so the place title is read aloud but not
-   drawn; the back key is its arrow, beside the title; the gaps close up. Wider screens are untouched. */
-@media (max-width: 640px) {
-  .iv[data-place="practice"]:has(.iv-practice.iv-x3) .iv-bar .iv-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .iv .iv-practice.iv-x3 { padding-top: 6px; }
-  .iv .iv-practice.iv-x3 > .iv-x3-head { grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 0 4px; }
-  .iv .iv-x3-head > .iv-btn { grid-column: 1; grid-row: 1 / span 2; align-self: center; width: 44px; min-width: 44px; padding: 0; margin-left: -8px; justify-content: center; }
-  .iv .iv-x3-head > .iv-btn .iv-btn-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .iv .iv-x3-head > .iv-x3-title { display: contents; }
-  .iv .iv-x3-title .iv-kicker { grid-column: 2 / -1; grid-row: 1; align-self: end; }
-  .iv .iv-x3-title .iv-h { grid-column: 2; grid-row: 2; margin: 0; font-size: var(--iv-t-h2); line-height: 1.15; }
-  .iv .iv-x3-head > .iv-st-pinbtn { grid-column: 3; grid-row: 2; align-self: center; min-height: 34px; }
-  .iv .iv-x3-levels { margin-top: 4px; padding-top: 4px; padding-bottom: 6px; }
-  .iv .iv-x3-line { margin-top: 2px; gap: 4px 12px; }
-  .iv .iv-x3-d { font-size: var(--iv-t-s); line-height: 1.38; }
-  .iv .iv-x3-stage { margin-top: 8px; }
-  .iv .iv-x3-stage .iv-pr-prompt { margin-bottom: 8px; }
-  .iv .iv-x3-stage .iv-pr-neck { margin-bottom: 8px; }
-}
-/* A drill on a phone on its side (12 Dec 2026, Chris's picture: the header filled the screen and no drill showed).
-   One row carries the way back, the drill's name, the levels and the answer switch; the question and the neck come
-   straight under it; the level's description follows the drill. */
-@media (orientation: landscape) and (max-height: 520px) {
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 8px; align-items: center; padding-top: 2px; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > * { grid-column: 1 / -1; min-width: 0; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-head { grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: 2px; max-width: 40vw; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-head > .iv-btn { flex: none; width: 40px; min-width: 40px; min-height: 40px; padding: 0; margin-left: -8px; justify-content: center; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-head > .iv-btn .iv-btn-t,
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-head .iv-kicker { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-head > .iv-x3-title { flex: 0 1 auto; min-width: 0; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-head .iv-h { margin: 0; font-size: var(--iv-t-h3); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-head > .iv-st-pinbtn { flex: none; min-height: 36px; margin-left: 6px; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-levels { grid-column: 2; grid-row: 1; margin: 0; padding: 0 2px; gap: 6px; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-levels .iv-x3-lv.iv-chip { min-height: 40px; padding: 0 12px 0 5px; font-size: var(--iv-t-s); }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-levels .iv-x3-lv b { width: 24px; height: 24px; font-size: var(--iv-t-xs); }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-line { display: contents; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) .iv-x3-answer { grid-column: 3; grid-row: 1; justify-content: flex-end; gap: 4px 6px; max-width: 250px; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) .iv-x3-answer .iv-btn { min-height: 40px; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) .iv-x3-listen.is-note { font-size: var(--iv-t-xs); line-height: 1.25; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) .iv-x3-d { grid-column: 1 / -1; grid-row: 3; margin: 10px 0 0; font-size: var(--iv-t-s); line-height: 1.38; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-stage { grid-row: 2; margin: 2px 0 0; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-stage .iv-pr-prompt { margin: 4px 0; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-stage .iv-pr-neck { margin-bottom: 6px; }
-}
-/* A drill on an upright phone, answers above the tab bar (12 Dec 2026, Opus). At 412 x 749 Note Finder's twelve keys ran
-   from 650 to 760 under a tab bar at 675: the level's description, the answer switch and the Today line sat above the
-   question. Here the question, the neck and the answers come first; the description and switch follow the round, as
-   they already do on a phone on its side; Today keeps one line. Below 720 px tall the Today line follows the round too
-   and the keys are 46 px; below 660 px the kicker is read aloud but not drawn. Visual order only: the switch still
-   comes before the keys in tab order until the drill's markup moves (practice.js, after the set contract). */
-@media (max-width: 640px) and (orientation: portrait) {
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) { display: flex; flex-direction: column; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > * { min-width: 0; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-stage { order: 1; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-line { order: 2; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--iv-rule); }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-foot { order: 3; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-todaybar { gap: 0 12px; margin-top: 4px; padding: 6px 0; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-todaybar > .iv-kicker { flex: none; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-todaybar ol {
-    flex: 1 1 0; flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; white-space: nowrap;
-    -webkit-mask-image: linear-gradient(to right, black calc(100% - 20px), transparent); mask-image: linear-gradient(to right, black calc(100% - 20px), transparent);
-  }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-todaybar ol::-webkit-scrollbar { display: none; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-todaybar li { flex: none; }
-}
-@media (max-width: 640px) and (orientation: portrait) and (max-height: 760px) {
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-todaybar { order: 2; margin-top: 16px; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-line { order: 3; margin-top: 12px; padding-top: 0; border-top: 0; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-foot { order: 4; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-levels .iv-x3-lv.iv-chip { min-height: 40px; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) .iv-pr-prompt { font-size: var(--iv-t-h3); }
-}
-@media (max-width: 640px) and (orientation: portrait) and (max-height: 660px) {
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-head .iv-kicker { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-levels { margin-top: 2px; padding-top: 2px; padding-bottom: 2px; }
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-stage .iv-pr-prompt,
-  .iv .iv-practice.iv-x3:has(> .iv-x3-stage) > .iv-x3-stage .iv-pr-neck { margin-bottom: 4px; }
-}
-
-/* The note keys as a keyboard: naturals along the bottom, sharps and flats above between them, a short row each
-   (12 Dec 2026, Opus). Two rows of six chromatic keys took 108 px of a phone and pushed the answer and Next under
-   the tab bar. From 600 px wide the twelve sit in one row. All twelve stay after an answer: the right one inked,
-   a wrong pick struck through, the rest faded. */
-.iv .iv-x3-stage .iv-pr-notes { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; max-width: 520px; }
-.iv .iv-x3-stage .iv-pr-notes > .iv-pr-note { grid-row: 2; min-height: 46px; min-width: 0; padding: 0; }
-.iv .iv-x3-stage .iv-pr-notes > :nth-child(2),
-.iv .iv-x3-stage .iv-pr-notes > :nth-child(4),
-.iv .iv-x3-stage .iv-pr-notes > :nth-child(7),
-.iv .iv-x3-stage .iv-pr-notes > :nth-child(9),
-.iv .iv-x3-stage .iv-pr-notes > :nth-child(11) { grid-row: 1; min-height: 40px; }
-.iv .iv-x3-stage .iv-pr-notes > :nth-child(1) { grid-column: 1 / 3; }
-.iv .iv-x3-stage .iv-pr-notes > :nth-child(2) { grid-column: 2 / 4; }
-.iv .iv-x3-stage .iv-pr-notes > :nth-child(3) { grid-column: 3 / 5; }
-.iv .iv-x3-stage .iv-pr-notes > :nth-child(4) { grid-column: 4 / 6; }
-.iv .iv-x3-stage .iv-pr-notes > :nth-child(5) { grid-column: 5 / 7; }
-.iv .iv-x3-stage .iv-pr-notes > :nth-child(6) { grid-column: 7 / 9; }
-.iv .iv-x3-stage .iv-pr-notes > :nth-child(7) { grid-column: 8 / 10; }
-.iv .iv-x3-stage .iv-pr-notes > :nth-child(8) { grid-column: 9 / 11; }
-.iv .iv-x3-stage .iv-pr-notes > :nth-child(9) { grid-column: 10 / 12; }
-.iv .iv-x3-stage .iv-pr-notes > :nth-child(10) { grid-column: 11 / 13; }
-.iv .iv-x3-stage .iv-pr-notes > :nth-child(11) { grid-column: 12 / 14; }
-.iv .iv-x3-stage .iv-pr-notes > :nth-child(12) { grid-column: 13 / 15; }
-@media (min-width: 600px) {
-  .iv .iv-x3-stage .iv-pr-notes { grid-template-columns: repeat(12, minmax(0, 1fr)); max-width: 760px; }
-  .iv .iv-x3-stage .iv-pr-notes > .iv-pr-note:nth-child(n) { grid-row: 1; grid-column: auto; min-height: 44px; }
-}
-@media (min-width: 600px) and (max-height: 500px) { .iv .iv-x3-stage .iv-pr-notes > .iv-pr-note:nth-child(n) { min-height: 38px; } }
-
-/* The answer and Next on one row, under the keys: Next sits beside the explanation instead of below it, and the
-   page brings that row into view after an answer (practice.js). The question is one grid before and after the
-   answer, so nothing jumps. */
-.iv .iv-x3-stage .iv-pr-q { display: grid; grid-template-columns: minmax(0, 720px) auto minmax(0, 1fr); grid-auto-flow: row dense; column-gap: 10px; align-items: start; }
-.iv .iv-x3-stage .iv-pr-q > * { grid-column: 1 / -1; min-width: 0; }
-.iv .iv-x3-stage .iv-pr-q > .iv-pr-fb { grid-column: 1; max-width: none; margin-top: 8px; padding: 8px 12px; gap: 10px; line-height: 1.35; align-items: center; scroll-margin-bottom: 12px; }
-.iv .iv-x3-stage .iv-pr-q:has(> .iv-pr-fb) > .iv-pr-foot { grid-column: 2; margin: 8px 0 0; align-self: center; animation: iv-next-arm .4s; }
-/* a second tap on a key must not skip the answer: Next takes taps after a moment */
-@keyframes iv-next-arm { from, to { pointer-events: none; } }
+@media (max-width:359px) {
+  .iv-tools .iv-cmp-voices .iv-ico { display:none; }
+  .iv-tools .iv-cmp-voices button { font-size:12px; }
 }

@@ -88,7 +88,7 @@
       res.view = viewOf(A.notes, 1, m);
       res.caption = `${A.name} · ${span(A.frame)}. ${A.root ? `Root on ${T.placeText(m.tun, A.root)}${A.root.finger ? `, finger ${A.root.finger}` : ''}.` : ''}`;
       res.hear.push({ id: 'route-up', label: 'Hear the route', events: routeEvents(m, A, 'up') });
-      if (A.shifts && A.shifts.some((x) => !x.extend)) legend.push({ k: 'lane', text: 'Dashed ring: a reach outside the four-fret frame' });
+      if (A.shifts && A.shifts.some((x) => !x.extend)) legend.push({ k: 'lane', text: 'Ring for a reach outside the four-fret frame' });
       res.hear[0].events = routeEvents(m, A, m.routeDir === 'down' ? 'down' : 'up');
     } else {
       if (!B) {
@@ -127,7 +127,8 @@
           scene.links.push({ id: 'bridge', kind: 'route', points: asc.map((e) => ({ s: e.s, f: e.f })), arrow: true });
           scene.axis = [{ f: T.parsePos(br.entry).f, text: 'start' }, { f: T.parsePos(br.target).f, text: m.bridgeKind === 'cross' ? 'land' : 'turn' }];
           for (const sid of br.overlap || []) { const p = T.parsePos(sid); upsert(scene, { s: p.s, f: p.f, ring: 'shared', emph: true }); }
-          legend.unshift({ k: 'route', text: 'The line with an arrow is a playing order, not a chord shape' });
+          legend.unshift({ k: 'route', text: 'Play in arrow order' });
+          if(scene.notes.some(n=>n.tone==='b' && n.kind==='tonic')) legend.push({ k:'otherTick', text:'Home in the second position' });
           const pitches = br.events.map((e) => T.midiName(e.midi, e.sp)).join('–');
           res.caption = m.bridgeKind === 'cross'
             ? `Across the strings: ${br.text}. ${pitches}, degrees ${br.events.map((e) => e.deg).join('-')}.${br.seam ? ' It crosses the G–B seam.' : ''}`
@@ -219,31 +220,37 @@
   }
 
   // L04 one string
+  // The selected string may belong to an instrument with more strings.
+  // Use the same playable row for the scale, the score and the selector.
+  function stringIndex(m, opts = {}) {
+    const s = opts.string ?? m.anchor?.s;
+    return Number.isInteger(s) && s >= 0 && s < m.tun.n ? s : 0;
+  }
   def({
     id: 'string', plan: 'L04', q: 'where', title: 'One string', short: 'The scale laid out along a single string',
-    blurb: 'Before the box, the distances. Whole, whole, half, and the scale builds itself.',
+    blurb: 'Play the notes in order. Count how many frets you move each time.',
     controls: [{ id: 'string', type: 'string' }, { id: 'fold', type: 'toggle', label: 'Fold into the fingering' }], demo: 'D03', exercises: ['E09', 'E01'],
     eligible: () => true,
     compile(m, r, o) {
-      const s = o.string != null ? o.string : (m.anchor ? m.anchor.s : 0);
+      const s = stringIndex(m, o), fold = o.fold && m.fg;
       const startF = mod(m.key.tpc - m.tun.open[s], 12);
       const notes = F.oneString(m, s, startF);
-      dimAll(r.scene);
-      r.scene.notes = r.scene.notes.filter((n) => o.fold);
+      if (fold) dimAll(r.scene);
+      else r.scene.notes = [];
       for (const n of notes) upsert(r.scene, token(m, n, { dim: false }));
       for (let i = 1; i < notes.length; i++) { const st = notes[i].f - notes[i - 1].f; r.scene.steps.push({ s, f1: notes[i - 1].f, f2: notes[i].f, text: st === 1 ? 'H' : st === 2 ? 'W' : `${st}`, tone: st === 1 ? 'half' : '' }); }
       r.scene.isolate = new Set([s]);
       // neck first v5: one string has no hand position in it unless it is folded into one (its frame named "Frets 1–4"
       // beside a neck showing frets 7–14)
-      if (!o.fold) r.scene.regions = [];
-      if (o.fold && m.fg) {
+      if (!fold) r.scene.regions = [];
+      if (fold) {
         const byMidi = new Map(m.fg.notes.map((n) => [n.midi, n]));
         notes.forEach((n) => { const q = byMidi.get(n.midi); if (q && q.s !== s) r.scene.links.push({ id: 'fold' + id(n), kind: 'unison', a: n, b: q, dim: true }); });
       }
-      r.view = viewOf(notes.concat(o.fold && m.fg ? m.fg.notes : []), 0, m);
-      const pattern = notes.slice(1).map((n, i) => (n.f - notes[i].f === 1 ? 'H' : n.f - notes[i].f === 2 ? 'W' : n.f - notes[i].f + '')).join(' ');
-      r.caption = `${T.keyName(m.key)} on the ${T.stringLabel(m.tun, s)}: ${pattern}. Same notes as the box, laid end to end.`;
-      r.legend = [{ k: 'steps', text: 'W = two frets, H = one fret' }];
+      r.view = viewOf(notes.concat(fold ? m.fg.notes : []), 0, m);
+      const pattern = r.scene.steps.map(step => step.text).join(' ');
+      r.caption = `${T.keyName(m.key)} on the ${T.stringLabel(m.tun, s)}. ${pattern}`;
+      r.legend = [{ k: 'steps', text: 'W = two frets, H = one fret' + (/\d/.test(pattern) ? '. Numbers count frets.' : '') }];
       r.hear = [{ id: 'string', label: 'Hear it up the string', events: notes.map((n, i) => ({ beat: i, dur: 1, midi: n.midi, pos: { s: n.s, f: n.f } })) }];
       return r;
     },
@@ -351,7 +358,7 @@
       r.caption = want === 5
         ? `Climbing a fourth string by string: the same fret, until ${seamPair >= 0 ? `the ${T.stringName(tun, seamPair)}–${T.stringName(tun, seamPair + 1)} pair, which is ${tun.open[seamPair + 1] - tun.open[seamPair]} semitones apart. The shape moves ${5 - (tun.open[seamPair + 1] - tun.open[seamPair])} fret${Math.abs(5 - (tun.open[seamPair + 1] - tun.open[seamPair])) === 1 ? '' : 's'} to make up the difference` : 'the top: every pair here is a fourth'}.`
         : `Octaves two strings apart: the jump in frets depends on which pair you cross. Count it from the tuning, not from a rule of thumb.`;
-      r.legend = [{ k: 'seam', text: 'Gutter tags: the distance between neighbouring open strings' }];
+      r.legend = [{ k: 'seam', text: 'Intervals between open strings' }];
       r.hear = [{ id: 'seam', label: 'Hear the chain', events: chain.map((p, i) => ({ beat: i, dur: 1, midi: T.midiAt(tun, p.s, p.f), pos: p })) }];
       return r;
     },
@@ -474,15 +481,15 @@
       const added = [];
       for (const n of pool) {
         const role = chordPcs.get(n.pc);
-        if (role) upsert(r.scene, token(m, n, { kind: 'note', shape: role === 'R' ? 'diamond' : undefined, tone: role === 'R' ? 'root' : undefined, label: m.labels === 'notes' ? label(m, n) : m.labels === 'none' ? '' : role }));
-        else if (stage >= 2 && pentaAdd.includes(n.pc)) { upsert(r.scene, token(m, n, { kind: 'note', tone: 'b', emph: stage === 2, label: m.labels === 'notes' ? label(m, n) : m.labels === 'none' ? '' : T.degreeLabel({ ...m.key, tpc: ch.root.pc, byPc: new Map() }, n.midi) })); added.push(n); }
-        else if (stage >= 3) { upsert(r.scene, token(m, n, { kind: 'note', tone: 'b', emph: true, label: m.labels === 'notes' ? label(m, n) : m.labels === 'none' ? '' : T.degreeLabel({ ...m.key, tpc: ch.root.pc, byPc: new Map() }, n.midi) })); added.push(n); }
+        if (role) upsert(r.scene, token(m, n, { kind: 'note', home:n.pc===m.key.tpc, shape: role === 'R' ? 'diamond' : undefined, tone: role === 'R' ? 'root' : undefined, label: m.labels === 'notes' ? label(m, n) : m.labels === 'none' ? '' : role }));
+        else if (stage >= 2 && pentaAdd.includes(n.pc)) { upsert(r.scene, token(m, n, { kind: 'note', tone: 'b', available: true, emph: stage === 2, label: m.labels === 'notes' ? label(m, n) : m.labels === 'none' ? '' : T.degreeLabel({ ...m.key, tpc: ch.root.pc, byPc: new Map() }, n.midi) })); added.push(n); }
+        else if (stage >= 3) { upsert(r.scene, token(m, n, { kind: 'note', tone: 'b', available: true, emph: true, label: m.labels === 'notes' ? label(m, n) : m.labels === 'none' ? '' : T.degreeLabel({ ...m.key, tpc: ch.root.pc, byPc: new Map() }, n.midi) })); added.push(n); }
       }
       // a playable triad grip inside the region (three adjacent strings)
       const grip = findGrip(m, ch, range);
       if (grip) {
         // the grip's own notes are shown, so its outline never circles empty frets
-        for (const p of grip) { const n = full(m, p.s, p.f), role = chordPcs.get(n.pc != null ? n.pc : mod(n.midi, 12)); if (role) upsert(r.scene, token(m, n, { kind: 'note', dim: false, shape: role === 'R' ? 'diamond' : undefined, tone: role === 'R' ? 'root' : undefined, label: m.labels === 'notes' ? label(m, n) : m.labels === 'none' ? '' : role })); }
+        for (const p of grip) { const n = full(m, p.s, p.f), role = chordPcs.get(n.pc != null ? n.pc : mod(n.midi, 12)); if (role) upsert(r.scene, token(m, n, { kind: 'note', dim: false, home:mod(n.midi,12)===m.key.tpc, shape: role === 'R' ? 'diamond' : undefined, tone: role === 'R' ? 'root' : undefined, label: m.labels === 'notes' ? label(m, n) : m.labels === 'none' ? '' : role })); }
         r.scene.hulls.push({ id: 'grip', points: grip, tone: 'chord', label: `${ch.symbol} grip` });
       }
       if (m.fg) r.scene.regions.push({ id: 'A', from: m.fg.frame.from, to: m.fg.frame.to, tone: 'sel' });
@@ -491,13 +498,14 @@
       r.caption = stage === 1 ? `${names[1]}. Diamonds are the chord's root, circles its other tones. These are your landing notes.`
         : stage === 2 ? `Add two neighbours and ${ch.symbol} becomes a pentatonic: still mostly chord, with two passing notes (hexagons).`
           : `The full ${T.keyName(m.key)} scale, grown around ${ch.symbol}. The chord tones never moved.`;
-      r.legend = [{ k: 'dia', text: 'Chord root' }, { k: 'dot', text: 'Chord tone' }, { k: 'hex', text: 'A note added around the chord' }];
+      r.legend = [{ k: 'dia', text: 'Chord root' }, { k: 'dot', text: 'Chord tone' }];
+      if (r.scene.notes.some(n=>n.home)) r.legend.push({ k:'homeTick', text:'Home in the key' });
+      if (added.length) r.legend.push({ k: 'openHex', text: 'A note added around the chord' });
       const arp = pool.filter((n) => chordPcs.has(n.pc)).sort((a, b) => a.midi - b.midi);
       r.hear = [];
       if (grip) r.hear.push({ id: 'grip', label: `Hear ${ch.symbol}`, events: (grip.map((p, i) => ({ beat: i * 0.06, dur: 2.4, midi: T.midiAt(m.tun, p.s, p.f), pos: p }))) });
       r.hear.push({ id: 'arp', label: 'Hear the chord tones', events: arp.map((n, i) => ({ beat: i * 0.75, dur: 0.75, midi: n.midi, pos: { s: n.s, f: n.f } })) });
       r.chord = ch;
-      void added;
       return r;
     },
   });
@@ -569,14 +577,53 @@
   });
 
   // L15 common tones
+  // One E shape, with the same low root on both sides of the change.
+  // Read the actual tuning and fret limit before offering a six-string example.
+  function parallelGrip(m) {
+    if (m.key.scale.id !== 'major' || !F.isStd6Gaps(m.tun) || m.tun.capo) return;
+    return F.cagedForms(m, m.key.tpc).find(x => x.form === 'E');
+  }
+  function parallelChange(m, r, grip) {
+    const minor = T.makeKey(m.key.tonic, 'minor');
+    const from = grip.positions, to = F.cagedForms(m, m.key.tpc, 'min').find(x => x.id === grip.id).positions;
+    const name = T.spName(m.key.tonic), third = from.find(p => p.role === '3');
+    const target = to[third.s];
+    // This example has its own hand frame. Do not bring across the player's
+    // range washes, route or any fingers from a different scale position.
+    const mark = (p, key) => {
+      const n = F.noteAt({ ...m, key }, p.s, p.f);
+      n.finger = p.f ? (grip.rootFret ? [1, 3, 4, 2, 1, 1][p.s] : [0, 2, 3, 1, 0, 0][p.s]) : 0;
+      if (p === target && p.f) n.finger = 1;
+      return token(m, n, { sp: n.sp, kind: 'note', shape: p.role === 'R' ? 'diamond' : undefined,
+        ring: p === third || p === target ? undefined : 'held', tone: p === target ? 'b' : undefined,
+        sub: p === target && m.labels === 'both' ? n.deg : '' });
+    };
+    r.scene = { notes: [...from.map(p => mark(p, m.key)), mark(target, minor)],
+      links: [{ id: 'third', kind: 'route', a: third, b: target, arrow: true }] };
+    r.view = viewOf(from, 1, m);
+    r.parallel = true;
+    r.legend = [{ k: 'held', text: 'Same pitch and place' }, { k: 'dia', text: name + ' root' }, { k: 'hex', text: 'Minor third' }];
+    r.caption = `${name} → ${name}m. Let five strings ring. On string 3, lower ${T.spName(m.key.degrees[2].sp)} to ${T.spName(minor.degrees[2].sp)}.`;
+    const note = (pos, beat, end) => ({ pos, beat, dur: end - beat, midi: T.midiAt(m.tun, pos.s, pos.f) });
+    const start = from.map(p => note(p, p.s * .03, p === third ? 2 : 4));
+    r.hear = [
+      { id: 'tie', label: 'Hold five', exact: true, events: [...start, note(target, 2, 4)] },
+      { id: 'strum', label: 'Strum both', exact: true, events: [
+        ...from.map(p => note(p, p.s * .03, 1.8)), ...to.map(p => note(p, 2 + p.s * .03, 4))] },
+    ];
+    return r;
+  }
   def({
     id: 'common', plan: 'L15', q: 'harmony', title: 'Common tones', short: 'What stays still when the chord changes',
     blurb: 'Two stay, one moves. Your fingers can do less work than the chord names suggest.',
     controls: [{ id: 'to', type: 'chord', label: 'Change to' }], demo: 'D06', exercises: ['E13'],
+    parallelGrip,
     eligible: (m) => (need7(m) === true ? (m.tun.n >= 3 ? true : 'Needs at least three strings') : need7(m)),
     compile(m, r, o) {
       const I = T.diatonicChord(m.key, 0);
-      const to = T.diatonicChord(m.key, o.to != null ? +o.to : 5);
+      const grip = o.to === 'minor' && parallelGrip(m);
+      if (grip) return parallelChange(m, r, grip);
+      const to = T.diatonicChord(m.key, o.to != null && o.to !== 'minor' ? +o.to : 5);
       const range = m.fg ? [m.fg.frame.from - 1, m.fg.frame.to + 2] : [2, 8];
       const g1 = (o.voicing && o.voicing.map((p) => ({ s: p.s, f: p.f }))) || findGrip(m, I, range) || findGrip(m, I, [0, 12]);
       if (!g1) { r.caption = 'No three-string grip found here.'; return r; }
@@ -591,7 +638,10 @@
       r.scene.notes = r.scene.notes.map((n) => Object.assign(n, { dim: true }));
       g2.forEach((p) => {
         const n = full(m, p.s, p.f);
-        upsert(r.scene, token(m, n, { dim: false, kind: 'note', ring: p.held ? 'held' : undefined, tone: p.moved ? 'b' : undefined, emph: p.moved }));
+        const root = mod(n.midi,12) === to.root.pc;
+        upsert(r.scene, token(m, n, { dim:false, kind:'note', shape:root ? 'diamond' : undefined,
+          home:mod(n.midi,12) === m.key.tpc, ring:p.held ? 'held' : undefined,
+          tone:p.moved ? 'b' : undefined, emph:p.moved }));
         if (p.moved) { upsert(r.scene, token(m, full(m, p.from.s, p.from.f), { dim: true, kind: 'ghost' })); r.scene.links.push({ id: 'mv' + id(p), kind: 'route', a: p.from, b: p, arrow: true }); }
       });
       const heldN = g2.filter((p) => p.held).length;
@@ -600,7 +650,9 @@
       const inv = mod(T.midiAt(m.tun, bass.s, bass.f), 12) !== to.root.pc ? `${to.symbol}/${T.spName(bassSp)}` : to.symbol;
       r.view = viewOf(g1.concat(g2), 2, m);
       r.caption = `${I.symbol} to ${inv}: ${heldN} note${heldN === 1 ? '' : 's'} hold their exact pitch and position, ${3 - heldN} move${3 - heldN === 1 ? 's' : ''}.${missing.length ? ` (${missing.map((pc) => T.spName(T.spellPc(m.key, pc))).join(', ')} is left out of this voicing.)` : ''}`;
-      r.legend = [{ k: 'held', text: 'Held: same pitch and place' }, { k: 'hex', text: 'The note that moves' }];
+      r.legend = [{ k:'held', text:'Same pitch and place' }, { k:'route', text:'Moving voice' }];
+      if (g2.some(p => mod(T.midiAt(m.tun,p.s,p.f),12) === to.root.pc)) r.legend.push({ k:'dia', text:to.symbol+' root' });
+      if (r.scene.notes.some(n=>n.home)) r.legend.push({ k:'homeTick', text:'Home in the key' });
       const c1 = g1.map((p) => T.midiAt(m.tun, p.s, p.f)), c2 = g2.map((p) => T.midiAt(m.tun, p.s, p.f));
       r.hear = [{ id: 'change', label: `Hear ${I.symbol} → ${inv}`, events: g1.map((p, i) => ({ beat: i * 0.05, dur: 1.8, midi: c1[i], pos: p })).concat(g2.map((p, i) => ({ beat: 2 + i * 0.05, dur: 1.8, midi: c2[i], pos: { s: p.s, f: p.f } }))) }];
       return r;
@@ -632,7 +684,7 @@
         if (o.next && nxtPc.has(pc) && role) n.ring = 'next';
       });
       r.caption = `Now ${cur.symbol}${nxt ? `, next ${nxt.symbol}` : ''}. ${o.thirds ? 'Hexagons are its thirds: land on one at the change.' : 'Bright notes belong to the chord. Land on one when it changes.'}`;
-      r.legend = [{ k: 'dia', text: 'Chord root' }, { k: 'dim', text: 'Scale notes to travel through' }].concat(o.next ? [{ k: 'next', text: 'Dashed ring: in the next chord' }] : []);
+      r.legend = [{ k: 'dia', text: 'Chord root' }, { k: 'dim', text: 'Scale notes to travel through' }].concat(o.next ? [{ k: 'next', text: 'In the next chord' }] : []);
       return r;
     },
   });
@@ -656,7 +708,9 @@
       const isMinorCad = (scId === 'minor' || scId === 'harmonicMinor') && modeKind === 'cadence';
       const brainBars = chords.map((ch, idx) => {
         const rootSemi = mod(ch.root.pc - m.key.tpc, 12);
-        const q = (isMinorCad && degSeq[idx] === 4) ? '7' : ch.quality === 'min' ? 'm7' : ch.quality === 'dim' ? 'm7b5' : (degSeq[idx] === 4 && scId === 'major' ? '7' : 'maj7');
+        // ch.quality is { sym, name } from CHORD_Q; map its symbol to the brain's quality names
+        const sq = ch.quality && ch.quality.sym;
+        const q = (isMinorCad && degSeq[idx] === 4) ? '7' : sq === 'm7' ? 'm7' : sq === 'ø7' ? 'm7b5' : sq === '°7' ? 'dim7' : sq === 'm(maj7)' ? 'mmaj7' : sq === '7' ? '7' : 'maj7';
         return { segs: [{ root: rootSemi, q }] };
       });
       let brainThreads = null;
@@ -698,7 +752,7 @@
       }));
       r.view = viewOf(P.flat(), 2, m);
       const nm = (mm) => T.spName(T.spellPc(m.key, mm));
-      r.caption = `${chords.map((c, idx) => (isMinorCad && degSeq[idx] === 4 ? T.spName(c.root) + '7' : c.symbol)).join(' → ')}: ${lines[0].map(nm).join('→')} and ${lines[1].map(nm).join('→')}. A voice path is a sound path; your fingers may take another way.`;
+      r.caption = `${chords.map((c, idx) => (isMinorCad && degSeq[idx] === 4 ? T.spName(c.root.sp) + '7' : c.symbol)).join(' → ')}: ${lines[0].map(nm).join('→')} and ${lines[1].map(nm).join('→')}. A voice path is a sound path; your fingers may take another way.`;
       r.legend = [{ k: 'route', text: 'Arrow: the voice steps' }, { k: 'spine', text: 'Arc: the voice holds' }];
       r.hear = [{ id: 'lines', label: 'Hear the two lines', events: chords.flatMap((_, i) => [{ beat: i * 2, dur: 2, midi: lines[0][i], pos: P[0][i] }, { beat: i * 2, dur: 2, midi: lines[1][i], pos: P[1][i] }]) }];
       return r;
@@ -779,7 +833,9 @@
 
   const byId = Object.fromEntries(L.map((l) => [l.id, l]));
   function apply(m) {
-    const base = compose(m);
+    // A folded run uses one hand position. A previous bridge must not
+    // leave its arrows or labels on this string.
+    const base = compose(m.lens?.id === 'string' ? { ...m, scope: 'fingering' } : m);
     if (!m.lens || !byId[m.lens.id]) return base;
     const lens = byId[m.lens.id];
     const ok = lens.eligible(m);
@@ -790,6 +846,6 @@
     return out;
   }
 
-  IL.Lenses = { compose, apply, list: L, byId, Q, routeEvents, token, label, scaleNotesIn, findGrip, triadSets, viewOf };
+  IL.Lenses = { compose, apply, list: L, byId, Q, routeEvents, token, label, scaleNotesIn, findGrip, triadSets, viewOf, stringIndex };
 })(IL);
 

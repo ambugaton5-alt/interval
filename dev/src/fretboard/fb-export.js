@@ -126,38 +126,52 @@
         vbW = parseFloat(clone.getAttribute('width') || '920') || 920;
         vbH = parseFloat(clone.getAttribute('height') || '240') || 240;
       }
-      // Inline computed fill/stroke/opacity on key vector primitives so standalone SVG viewers render every marker faithfully
+      // Freeze the same visible geometry in day ink, even when the room is dark.
+      // Remove hidden content from the file itself, including hidden ancestors.
       if (typeof getComputedStyle === 'function') {
-        const srcNodes = svgEl.querySelectorAll('line, circle, rect, path, polygon, polyline, text');
-        const dstNodes = clone.querySelectorAll('line, circle, rect, path, polygon, polyline, text');
-        const count = Math.min(srcNodes.length, dstNodes.length);
-        for (let i = 0; i < count; i++) {
-          const cs = getComputedStyle(srcNodes[i]);
-          const d = dstNodes[i];
-          if (cs.display === 'none' || cs.visibility === 'hidden') { d.setAttribute('display', 'none'); continue; }
-          const tag = d.tagName.toLowerCase();
-          if (cs.fill && cs.fill !== 'rgba(0, 0, 0, 0)') d.setAttribute('fill', cs.fill);
-          else if (tag !== 'text') d.setAttribute('fill', 'none');
-          if (cs.stroke && cs.stroke !== 'none' && cs.stroke !== 'rgba(0, 0, 0, 0)') {
-            d.setAttribute('stroke', cs.stroke);
-            if (cs.strokeWidth && parseFloat(cs.strokeWidth) > 0) d.setAttribute('stroke-width', cs.strokeWidth);
-            if (cs.strokeDasharray && cs.strokeDasharray !== 'none') d.setAttribute('stroke-dasharray', cs.strokeDasharray);
-          }
-          if (cs.opacity && cs.opacity !== '1') d.setAttribute('opacity', cs.opacity);
-          if (tag === 'text') {
-            d.setAttribute('font-family', '"Instrument Sans", "Helvetica Neue", Arial, sans-serif');
-            if (cs.fontSize) d.setAttribute('font-size', cs.fontSize);
-            if (cs.fontWeight) d.setAttribute('font-weight', cs.fontWeight);
-            if (cs.textAnchor) d.setAttribute('text-anchor', cs.textAnchor);
-          }
+        const temporary = '[data-blot],.udf-l-cells,.udf-l-cursor,.udf-l-marks,.udf-n-pulse,.udf-ribbon-hit,.m-was,.m-lab,.fw-visit,.fb-bend-lock,.fw-bend-ink,.fb-calliper-layer';
+        const src = svgEl.querySelectorAll('*'), dst = clone.querySelectorAll('*');
+        for (let i=0; i<src.length; i++) {
+          const a=src[i], b=dst[i];
+          if (!clone.contains(b)) continue;
+          const css=getComputedStyle(a);
+          const bent=a.matches('.udf-string') && svgEl.querySelector('.fw-bend-ink');
+          if (a.matches(temporary) || css.display==='none' || !Number(css.opacity) ||
+              (css.visibility!=='visible' && !bent)) { b.remove(); continue; }
+          if (bent) b.style.removeProperty('visibility');
+          b.classList.remove('is-hover','fo-lit','is-sounding','is-air','fw-spring','fb-recall-peek');
+          b.removeAttribute('data-fw-hit');
+          b.removeAttribute('data-press');
+          b.removeAttribute('data-sheet-ink');
         }
+        const mount=document.createElement('div');
+        mount.className='iv';
+        mount.dataset.theme='light';
+        mount.style.cssText='position:fixed;left:-200vw;top:0;pointer-events:none;opacity:0';
+        mount.innerHTML='<div class="udf iv-at-neck"><div class="udf-board"></div></div>';
+        mount.firstChild.firstChild.append(clone);
+        document.body.append(mount);
+        try {
+          const props='fill stroke opacity fill-opacity stroke-opacity stroke-width stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin fill-rule paint-order'.split(' ');
+          const type='font-size font-weight text-anchor letter-spacing dominant-baseline'.split(' ');
+          const nodes=[...clone.querySelectorAll('g,line,circle,ellipse,rect,path,polygon,polyline,text,tspan')];
+          const styles=nodes.map(el=>{
+            const cs=getComputedStyle(el);
+            if (el.localName==='g') return [['opacity',cs.opacity]];
+            return (el.matches('text,tspan') ? props.concat(type) : props).map(name=>[name,cs.getPropertyValue(name).replace(/^url\(.*?\)\s*/, '') || 'none'])
+              .concat(el.localName==='circle' ? [['r',cs.r]] : el.localName==='rect'
+                ? ['rx','ry'].filter(k=>cs[k] && cs[k]!=='auto').map(k=>[k,cs[k]]) : []);
+          });
+          nodes.forEach((el,i)=>{
+            for (const k of el.getAttributeNames()) if (/^(data-|aria-|tabindex|role$)/.test(k)) el.removeAttribute(k);
+            el.removeAttribute('style');
+            for (const [name,val] of styles[i]) el.setAttribute(name,val);
+            if (el.localName==='text') el.setAttribute('font-family','"Instrument Sans","Helvetica Neue",Arial,sans-serif');
+          });
+        } finally { mount.remove(); }
       }
       innerBody = clone.innerHTML;
-      for (const [k, v] of Object.entries(ARCHIVAL_TOKENS)) {
-        innerBody = innerBody.split(`var(${k})`).join(v);
-      }
-      // Rewrite Day-safe archival ink if captured while Night theme was active
-      innerBody = innerBody.replace(/rgb\(24[0-9],\s*23[5-9],\s*22[5-9]\)/g, '#1C1A17');
+      for (const [k, v] of Object.entries(ARCHIVAL_TOKENS)) innerBody = innerBody.split(`var(${k})`).join(v);
     }
 
     const pad = 28;
@@ -183,13 +197,24 @@
     ].join('\n');
   }
 
-  function findActiveNeckSvg() {
+  function findActiveNeckSvg(api = globalThis.interval) {
     if (typeof document === 'undefined') return null;
-    return document.querySelector('.iv-place-fretboard svg.udf-neck, .iv-place:not([hidden]) svg.udf-neck, svg.udf-neck');
+    // The previous tool stays mounted before Shapes. Only the displayed
+    // neck belongs in Share, even when its scroller is outside the viewport.
+    const place = document.querySelector('.iv-place-fretboard:not([hidden])') ||
+      document.querySelector('.iv-place:not([hidden])') || document;
+    for (const svg of place.querySelectorAll('svg.udf-neck')) {
+      if (svg.closest('[hidden]') || getComputedStyle(svg).visibility !== 'visible') continue;
+      const box = svg.getBoundingClientRect();
+      if (box.width && box.height) return svg;
+    }
+    api?.receipt?.({ text: 'Open a neck to save or print it.' });
+    return null;
   }
 
   function exportFolioSvg(api) {
-    const svgEl = findActiveNeckSvg();
+    const svgEl = findActiveNeckSvg(api);
+    if (!svgEl) return null;
     const meta = describeSnapshotMeta();
     const svgText = buildStandaloneSvg(svgEl, meta);
     const filename = `interval-folio-${meta.slug}-${meta.date}.svg`;
@@ -207,20 +232,37 @@
     return { filename, svgText };
   }
 
-  function printFolioSheet() {
-    const svgEl = findActiveNeckSvg();
+  function printFolioSheet(api = globalThis.interval) {
+    const svgEl = findActiveNeckSvg(api);
+    if (!svgEl) return false;
     const meta = describeSnapshotMeta();
     const svgText = buildStandaloneSvg(svgEl, meta);
+    let w;
+    const unavailable = () => {
+      try { w?.close(); } catch (_) {}
+      api?.receipt?.({ text: 'Print preview unavailable. Try Save as a picture.' });
+      return false;
+    };
     try {
-      const w = window.open('', '_blank', 'noopener,noreferrer,width=980,height=560');
-      if (w && w.document) {
-        w.document.open();
-        w.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escXml(meta.title)} · Interval Folio</title><style>@page{margin:12mm}body{margin:0;padding:16px;background:#F4F1EA;display:grid;place-items:center}svg{max-width:100%;height:auto}</style></head><body>${svgText}<script>window.onload=()=>setTimeout(()=>window.print(),120);<\/script></body></html>`);
-        w.document.close();
-        return true;
-      }
-    } catch (_) {}
-    try { window.print(); return true; } catch (_) { return false; }
+      // noopener makes open() return null even on success. Detach the
+      // fresh blank window before giving it any content instead.
+      w = window.open('', '_blank', 'width=980,height=560');
+      if (!w) return unavailable();
+      w.opener = null;
+      const doc = w.document;
+      doc.open();
+      doc.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escXml(meta.title)} · Interval Folio</title><style>@page{margin:12mm}body{margin:0;background:#F4F1EA}svg{display:block;margin:auto;max-width:100%;height:auto}@media print{svg{width:100%;max-height:95vh}}</style></head><body>${svgText}</body></html>`);
+      doc.close();
+      const origin = document.activeElement;
+      w.addEventListener('afterprint', () => {
+        w.close();
+        if (origin?.isConnected) origin.focus({preventScroll:true});
+      }, {once:true});
+      doc.fonts.ready.then(() => {
+        if (!w.closed && w.document === doc) w.print();
+      }).catch(unavailable);
+      return true;
+    } catch (_) { return unavailable(); }
   }
 
   const api = {

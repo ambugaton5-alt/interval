@@ -1840,7 +1840,7 @@
       "family": "metal",
       "voice": "heavy",
       "namModel": "riffsmith-distorted.json",
-      "namIn": 1.48,
+      "namIn": 1.24,
       "makeupDb": 0.5,
       "pre": {
         "gate": {
@@ -1863,11 +1863,11 @@
         },
         "drive": {
           "on": true,
-          "hpfHz": 380,
-          "midHz": 800,
-          "midDb": 5.2,
-          "gain": 1.55,
-          "toneHz": 5200,
+          "hpfHz": 350,
+          "midHz": 920,
+          "midDb": 2.1,
+          "gain": 1.35,
+          "toneHz": 5000,
           "asym": 0.16,
           "mix": 0.95
         },
@@ -1882,26 +1882,26 @@
       "post": {
         "cab": {
           "voicing": "v30",
-          "hpfHz": 100,
-          "lpfHz": 7200,
-          "thumpDb": 2.6,
-          "thumpHz": 92,
-          "presenceDb": 3,
+          "hpfHz": 83,
+          "lpfHz": 6550,
+          "thumpDb": 2.2,
+          "thumpHz": 128,
+          "presenceDb": 1.4,
           "sag": 0.08
         },
         "eq9": [
-          -2.5,
-          1.2,
-          -3.4,
-          -2.2,
-          2.4,
-          3,
-          -1.5,
-          1.2,
-          -3.2
+          -1,
+          1.7,
+          -0.6,
+          -1.6,
+          0.35,
+          1.3,
+          0.4,
+          -0.9,
+          -3.8
         ],
         "chorus": {
-          "on": true,
+          "on": false,
           "rateHz": 0.2,
           "depthMs": 0.8,
           "mix": 0.14,

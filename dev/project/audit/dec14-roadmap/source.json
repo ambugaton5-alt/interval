@@ -1,0 +1,719 @@
+{
+  "counts": {
+    "readings": 183,
+    "collections": 10,
+    "examples": 209,
+    "terms": 320,
+    "facts": 136,
+    "licks": 147,
+    "tracks": 66,
+    "progressions": 169
+  },
+  "contacts": {
+    "events": 15625,
+    "positioned": 15611,
+    "mismatches": [],
+    "variants": 872,
+    "timed": 729,
+    "legacy": 118,
+    "unspecified": 25
+  },
+  "figures": 172,
+  "broken": [],
+  "late": [
+    {
+      "id": "E03",
+      "kind": "reference",
+      "first": 6,
+      "figures": [
+        "e03-voicings",
+        "e03-qualities",
+        "chord-quality",
+        "e03-power",
+        "chord-inversion",
+        "e03-sevenths",
+        "e03-sus"
+      ]
+    },
+    {
+      "id": "E04",
+      "kind": "reference",
+      "first": 8,
+      "figures": [
+        "metre-grouping",
+        "e04-tie",
+        "e04-swing"
+      ]
+    },
+    {
+      "id": "E05",
+      "kind": "reference",
+      "first": 13,
+      "figures": [
+        "e05-bstring",
+        "octave-routes",
+        "connection-landmarks"
+      ]
+    },
+    {
+      "id": "E08",
+      "kind": "reference",
+      "first": 7,
+      "figures": [
+        "voice-leading",
+        "e08-mixture"
+      ]
+    },
+    {
+      "id": "E09",
+      "kind": "reference",
+      "first": 7,
+      "figures": [
+        "voice-leading",
+        "e09-motion",
+        "e09-guide-tones"
+      ]
+    },
+    {
+      "id": "E10",
+      "kind": "reference",
+      "first": 8,
+      "figures": [
+        "e10-melody"
+      ]
+    },
+    {
+      "id": "E11",
+      "kind": "reference",
+      "first": 7,
+      "figures": [
+        "ear-comparison"
+      ]
+    },
+    {
+      "id": "E13",
+      "kind": "reference",
+      "first": 13,
+      "figures": [
+        "mini16"
+      ]
+    },
+    {
+      "id": "E15",
+      "kind": "reference",
+      "first": 11,
+      "figures": [
+        "e15-treatments",
+        "e15-anticipation"
+      ]
+    },
+    {
+      "id": "E16",
+      "kind": "reference",
+      "first": 8,
+      "figures": [
+        "e16-groove",
+        "e16-332"
+      ]
+    },
+    {
+      "id": "E17",
+      "kind": "reference",
+      "first": 14,
+      "figures": [
+        "e17-ending"
+      ]
+    },
+    {
+      "id": "E18",
+      "kind": "reference",
+      "first": 19,
+      "figures": []
+    },
+    {
+      "id": "E23",
+      "kind": "reference",
+      "first": 7,
+      "figures": [
+        "riff-cycle"
+      ]
+    },
+    {
+      "id": "HLS-TAB",
+      "kind": "song",
+      "first": 10,
+      "figures": [
+        "hls-ode"
+      ]
+    },
+    {
+      "id": "HLS-CHORDS",
+      "kind": "song",
+      "first": 8,
+      "figures": [
+        "hls-frere"
+      ]
+    },
+    {
+      "id": "E30",
+      "kind": "reference",
+      "first": 22,
+      "figures": [
+        "e30-twelve"
+      ]
+    },
+    {
+      "id": "E32",
+      "kind": "reference",
+      "first": 23,
+      "figures": []
+    },
+    {
+      "id": "E33",
+      "kind": "reference",
+      "first": 8,
+      "figures": []
+    },
+    {
+      "id": "E12.scale-sound.1",
+      "kind": "question",
+      "first": 8,
+      "figures": []
+    },
+    {
+      "id": "LX-PENTA.boxes.1",
+      "kind": "question",
+      "first": 7,
+      "figures": []
+    },
+    {
+      "id": "HX-STYLES",
+      "kind": "reference",
+      "first": 8,
+      "figures": []
+    },
+    {
+      "id": "HX-RIFF",
+      "kind": "reference",
+      "first": 9,
+      "figures": []
+    },
+    {
+      "id": "BTS-MIAB",
+      "kind": "song",
+      "first": 9,
+      "figures": []
+    }
+  ],
+  "none": [
+    {
+      "id": "E07.sharps.1",
+      "kind": "question",
+      "first": -1,
+      "figures": []
+    },
+    {
+      "id": "E28.pressure.1",
+      "kind": "question",
+      "first": -1,
+      "figures": []
+    },
+    {
+      "id": "E30.strings.1",
+      "kind": "question",
+      "first": -1,
+      "figures": []
+    },
+    {
+      "id": "LX-CAGED.use.1",
+      "kind": "question",
+      "first": -1,
+      "figures": []
+    }
+  ],
+  "units": {
+    "module/01-core-dom-theory.js": {
+      "lines": 556,
+      "bytes": 17566
+    },
+    "module/02-context-audio.js": {
+      "lines": 1219,
+      "bytes": 45915
+    },
+    "module/03-neck-board.js": {
+      "lines": 2093,
+      "bytes": 80756
+    },
+    "module/04-shell-chrome.js": {
+      "lines": 1614,
+      "bytes": 67044
+    },
+    "module/05-udf-studio.js": {
+      "lines": 6105,
+      "bytes": 211219
+    },
+    "module/06-fretboard-place.js": {
+      "lines": 2206,
+      "bytes": 84798
+    },
+    "module/07-library-stand-practice.js": {
+      "lines": 2377,
+      "bytes": 116980
+    },
+    "module/07a-change-cue.js": {
+      "lines": 82,
+      "bytes": 4428
+    },
+    "module/08-jam-boot.js": {
+      "lines": 5065,
+      "bytes": 216419
+    },
+    "band/01-harmony-voicings.js": {
+      "lines": 514,
+      "bytes": 26499
+    },
+    "band/02-styles-grooves.js": {
+      "lines": 1114,
+      "bytes": 68712
+    },
+    "band/03-arranger.js": {
+      "lines": 1544,
+      "bytes": 103945
+    },
+    "band/04-catalogue-templates.js": {
+      "lines": 1522,
+      "bytes": 93539
+    },
+    "band/05-transport-io.js": {
+      "lines": 1160,
+      "bytes": 101835
+    },
+    "band/06-public-api.js": {
+      "lines": 958,
+      "bytes": 60610
+    },
+    "blocks/00-iv-store.js": {
+      "lines": 383,
+      "bytes": 16556
+    },
+    "blocks/01-fonts.css": {
+      "lines": 5246,
+      "bytes": 103392
+    },
+    "blocks/02-fw-ui1.css": {
+      "lines": 28,
+      "bytes": 1448
+    },
+    "blocks/03-fw-markers.css": {
+      "lines": 5,
+      "bytes": 234
+    },
+    "blocks/04-fw-ux1.css": {
+      "lines": 16,
+      "bytes": 976
+    },
+    "blocks/05-iv-instruments.js": {
+      "lines": 174,
+      "bytes": 15039
+    },
+    "blocks/06-fw-doctrine.js": {
+      "lines": 74,
+      "bytes": 4298
+    },
+    "blocks/07-iv-quality.js": {
+      "lines": 141,
+      "bytes": 7950
+    },
+    "blocks/10-iv-neck-style.css": {
+      "lines": 8,
+      "bytes": 343
+    },
+    "blocks/11-iv-studio-style.css": {
+      "lines": 213,
+      "bytes": 23480
+    },
+    "blocks/12-iv-studio.js": {
+      "lines": 754,
+      "bytes": 52881
+    },
+    "blocks/13-iv-dockmeter.js": {
+      "lines": 94,
+      "bytes": 5683
+    },
+    "blocks/14-fw-amp.js": {
+      "lines": 335,
+      "bytes": 15986
+    },
+    "blocks/15-fw-icons.js": {
+      "lines": 136,
+      "bytes": 18816
+    },
+    "blocks/17-fw-style.css": {
+      "lines": 1370,
+      "bytes": 82395
+    },
+    "blocks/18-iv-band-style.css": {
+      "lines": 227,
+      "bytes": 17749
+    },
+    "blocks/19-fw-script.js": {
+      "lines": 3497,
+      "bytes": 213867
+    },
+    "blocks/20-fw-touch.js": {
+      "lines": 201,
+      "bytes": 12154
+    },
+    "blocks/21-fw-set1.css": {
+      "lines": 126,
+      "bytes": 12870
+    },
+    "blocks/22-fw-spot.css": {
+      "lines": 62,
+      "bytes": 3058
+    },
+    "blocks/23-fw-landmarks-css.css": {
+      "lines": 49,
+      "bytes": 3975
+    },
+    "blocks/24-fw-landmarks.js": {
+      "lines": 201,
+      "bytes": 12663
+    },
+    "blocks/25-fw-vellum.js": {
+      "lines": 22,
+      "bytes": 1700
+    },
+    "blocks/26-iv-fixes.css": {
+      "lines": 11,
+      "bytes": 676
+    },
+    "blocks/27-iv-drums.css": {
+      "lines": 47,
+      "bytes": 3747
+    },
+    "blocks/29-iv-foundation.css": {
+      "lines": 60,
+      "bytes": 5341
+    },
+    "blocks/30-iv-shell.css": {
+      "lines": 49,
+      "bytes": 2318
+    },
+    "blocks/31-iv-views.css": {
+      "lines": 50,
+      "bytes": 2492
+    },
+    "blocks/32-script.js": {
+      "lines": 5,
+      "bytes": 470
+    },
+    "blocks/33-iv-contract.css": {
+      "lines": 75,
+      "bytes": 5740
+    },
+    "blocks/34-iv-cut-paper.css": {
+      "lines": 405,
+      "bytes": 25572
+    },
+    "blocks/35-iv-paper-baked.css": {
+      "lines": 284,
+      "bytes": 16550
+    },
+    "blocks/36-iv-type.css": {
+      "lines": 171,
+      "bytes": 9667
+    },
+    "blocks/38-fw-lamps.js": {
+      "lines": 42,
+      "bytes": 3200
+    },
+    "blocks/40-iv-audit-polish.css": {
+      "lines": 16,
+      "bytes": 1017
+    },
+    "blocks/42-iv-lens-legible.js": {
+      "lines": 46,
+      "bytes": 4049
+    },
+    "blocks/43-iv-lens-legible-css.css": {
+      "lines": 23,
+      "bytes": 1940
+    },
+    "blocks/45-iv-chords-hook-css.css": {
+      "lines": 6,
+      "bytes": 496
+    },
+    "blocks/46-iv-black-paper.css": {
+      "lines": 30,
+      "bytes": 2720
+    },
+    "blocks/50-iv-desk.css": {
+      "lines": 89,
+      "bytes": 6359
+    },
+    "blocks/52-iv-atlas-tokens.css": {
+      "lines": 10,
+      "bytes": 710
+    },
+    "blocks/53-iv-fbnav.css": {
+      "lines": 15,
+      "bytes": 1064
+    },
+    "blocks/54-iv-tuner-hook.js": {
+      "lines": 45,
+      "bytes": 2162
+    },
+    "blocks/55-iv-neck-grid.css": {
+      "lines": 13,
+      "bytes": 829
+    },
+    "blocks/56-iv-marks.css": {
+      "lines": 42,
+      "bytes": 3896
+    },
+    "blocks/56-iv-marks.js": {
+      "lines": 163,
+      "bytes": 8768
+    },
+    "blocks/57-iv-light.css": {
+      "lines": 22,
+      "bytes": 2073
+    },
+    "blocks/58-iv-jam-v2.css": {
+      "lines": 482,
+      "bytes": 44380
+    },
+    "blocks/59-iv-practice-v2.css": {
+      "lines": 463,
+      "bytes": 37781
+    },
+    "blocks/60-iv-nav.css": {
+      "lines": 193,
+      "bytes": 17320
+    },
+    "blocks/61-iv-search.js": {
+      "lines": 115,
+      "bytes": 6069
+    },
+    "blocks/62-iv-neck-v5.css": {
+      "lines": 156,
+      "bytes": 11937
+    },
+    "blocks/63-iv-terms-hook.js": {
+      "lines": 61,
+      "bytes": 3904
+    },
+    "blocks/64-iv-stand-hook.js": {
+      "lines": 37,
+      "bytes": 2219
+    },
+    "blocks/65-iv-index-tabs.css": {
+      "lines": 47,
+      "bytes": 3931
+    },
+    "blocks/66-iv-folio-hook.js": {
+      "lines": 29,
+      "bytes": 1734
+    },
+    "blocks/67-iv-rhythm-hook.js": {
+      "lines": 210,
+      "bytes": 12750
+    },
+    "blocks/68-iv-scale.js": {
+      "lines": 103,
+      "bytes": 7121
+    }
+  },
+  "icons": {
+    "all": {
+      "fretboard": "9e6a9fb7dabe",
+      "library": "ea9d184cc4c4",
+      "practice": "8f7a9d9b41c1",
+      "jam": "2b24749416c7",
+      "gear": "a2701a8a9699",
+      "home": "2e70e86c5f17",
+      "stand": "2d1bd4e14e9b",
+      "pin": "f24441361013",
+      "sliders": "38200915af67",
+      "search": "5f3cf10aaa11",
+      "play": "c96222f99171",
+      "pause": "2337e9589578",
+      "stop": "5692637cfb4a",
+      "loop": "949b24189901",
+      "hold": "8a05a71fca1c",
+      "metronome": "fe091cac0993",
+      "tuner": "c5de9da84fa2",
+      "sound": "8a443d205287",
+      "mute": "57fe7e1baa6f",
+      "back": "2f5dab53f2fc",
+      "arrow": "4aaa5715704f",
+      "prev": "209fc026725b",
+      "next": "f9a86ad01b33",
+      "down": "dae756927307",
+      "close": "1f22b7d90106",
+      "carry": "65881eea5e38",
+      "undo": "4c134a285780",
+      "reset": "244a107c6c16",
+      "check": "c0c0fa3ae9b9",
+      "plus": "50a82154b869",
+      "minus": "4430f7d43e58",
+      "fit": "ad82a22d7b2c",
+      "download": "4fd0f94e3644",
+      "present": "ef1709285b18",
+      "eye": "21c43c819789",
+      "read": "229f20b57ae1",
+      "info": "29e9b5513dec",
+      "ear": "6914f24f857b",
+      "key": "15f509946ea2",
+      "changes": "d179989076c7",
+      "strum": "c15795618969",
+      "echo": "b0acfc9fc3c3",
+      "answer": "fc7b6176a043",
+      "spot": "9ad073d17e05",
+      "build": "37fec74c5dfb",
+      "arpeggio": "a014d943e952",
+      "triad": "e07c90944cb1",
+      "caged": "3edbeeee7573",
+      "shape": "6255be23a212",
+      "interval": "073b03f853b0",
+      "chords": "c50d138b1ef6",
+      "phrase": "f75cef6db622",
+      "target": "8aaeb75f5ec2",
+      "tone-rack": "f81d13287008",
+      "spice-dial": "a284e697c3d5",
+      "band-arc": "5231af505538",
+      "pocket-grid": "74b75cf26f7e",
+      "fifths-compass": "3706a9b8de1f",
+      "area-geo": "c6189c7c13be",
+      "area-scales": "937d5ba5bc01",
+      "area-chords": "99f6f0109584",
+      "area-rhythm": "4d3f313150fa",
+      "area-ears": "850f15962352",
+      "area-improv": "327e7b5ef1c5",
+      "chord-xray": "2b5cc997c7c0",
+      "mode-rule": "a6e0ad33963d",
+      "formula-ribbon": "a79993104310",
+      "fade-carry": "92a5019bf67c",
+      "picking": "1b8e68f2468c",
+      "gravity": "be541c54044e",
+      "campanella": "f57d7049fd67",
+      "behind-song": "454dc890ecf7",
+      "unfold": "747fc00e4cb3",
+      "prog-xray": "60460f5ae649",
+      "calliper": "37ae87be02c5",
+      "listen": "dd0a2ad664ce",
+      "listen-midi": "61c564794a62",
+      "settings": "38200915af67",
+      "chevron": "dae756927307"
+    },
+    "app": {
+      "fretboard": "9e6a9fb7dabe",
+      "library": "ea9d184cc4c4",
+      "practice": "8f7a9d9b41c1",
+      "jam": "2b24749416c7",
+      "gear": "a2701a8a9699",
+      "home": "2e70e86c5f17",
+      "stand": "2d1bd4e14e9b",
+      "pin": "f24441361013",
+      "sliders": "38200915af67",
+      "search": "5f3cf10aaa11",
+      "play": "c96222f99171",
+      "pause": "2337e9589578",
+      "stop": "5692637cfb4a",
+      "loop": "949b24189901",
+      "hold": "8a05a71fca1c",
+      "metronome": "fe091cac0993",
+      "tuner": "c5de9da84fa2",
+      "sound": "8a443d205287",
+      "mute": "57fe7e1baa6f",
+      "back": "2f5dab53f2fc",
+      "arrow": "4aaa5715704f",
+      "prev": "209fc026725b",
+      "next": "f9a86ad01b33",
+      "down": "dae756927307",
+      "close": "1f22b7d90106",
+      "carry": "65881eea5e38",
+      "undo": "4c134a285780",
+      "reset": "244a107c6c16",
+      "check": "c0c0fa3ae9b9",
+      "plus": "50a82154b869",
+      "minus": "4430f7d43e58",
+      "fit": "ad82a22d7b2c",
+      "download": "4fd0f94e3644",
+      "present": "ef1709285b18",
+      "eye": "21c43c819789",
+      "read": "229f20b57ae1",
+      "info": "29e9b5513dec",
+      "ear": "6914f24f857b",
+      "key": "15f509946ea2",
+      "changes": "d179989076c7",
+      "strum": "c15795618969",
+      "echo": "b0acfc9fc3c3",
+      "answer": "fc7b6176a043",
+      "spot": "9ad073d17e05",
+      "build": "37fec74c5dfb",
+      "arpeggio": "a014d943e952",
+      "triad": "e07c90944cb1",
+      "caged": "3edbeeee7573",
+      "shape": "6255be23a212",
+      "interval": "073b03f853b0",
+      "chords": "c50d138b1ef6",
+      "phrase": "f75cef6db622",
+      "target": "8aaeb75f5ec2",
+      "tone-rack": "f81d13287008",
+      "spice-dial": "a284e697c3d5",
+      "band-arc": "5231af505538",
+      "pocket-grid": "74b75cf26f7e",
+      "fifths-compass": "3706a9b8de1f",
+      "area-geo": "c6189c7c13be",
+      "area-scales": "937d5ba5bc01",
+      "area-chords": "99f6f0109584",
+      "area-rhythm": "4d3f313150fa",
+      "area-ears": "850f15962352",
+      "area-improv": "327e7b5ef1c5",
+      "chord-xray": "2b5cc997c7c0",
+      "mode-rule": "a6e0ad33963d",
+      "formula-ribbon": "a79993104310",
+      "fade-carry": "92a5019bf67c",
+      "picking": "1b8e68f2468c",
+      "gravity": "be541c54044e",
+      "campanella": "f57d7049fd67",
+      "behind-song": "454dc890ecf7",
+      "unfold": "747fc00e4cb3",
+      "prog-xray": "60460f5ae649",
+      "calliper": "37ae87be02c5",
+      "listen": "dd0a2ad664ce",
+      "listen-midi": "61c564794a62",
+      "settings": "38200915af67",
+      "chevron": "dae756927307"
+    },
+    "udf": {
+      "play": "c96222f99171",
+      "pause": "2337e9589578",
+      "stop": "5692637cfb4a",
+      "prev": "209fc026725b",
+      "next": "f9a86ad01b33",
+      "reset": "244a107c6c16",
+      "sound": "8a443d205287",
+      "mute": "57fe7e1baa6f",
+      "gear": "38200915af67",
+      "plus": "50a82154b869",
+      "minus": "4430f7d43e58",
+      "fit": "ad82a22d7b2c",
+      "close": "1f22b7d90106",
+      "chevron": "dae756927307",
+      "download": "4fd0f94e3644",
+      "present": "ef1709285b18",
+      "eye": "21c43c819789"
+    },
+    "rail": {
+      "#/stand": "2e70e86c5f17",
+      "#/fretboard": "9e6a9fb7dabe",
+      "#/library": "ea9d184cc4c4",
+      "#/practice": "8f7a9d9b41c1",
+      "#/jam": "2b24749416c7",
+      "settings": "a2701a8a9699"
+    }
+  }
+}

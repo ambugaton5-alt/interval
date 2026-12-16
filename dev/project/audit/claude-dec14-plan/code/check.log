@@ -1,0 +1,8 @@
+check: ARTIFACTS DIFFER FROM SOURCES (run build)
+Live library: 183 readings, 209 examples, 11 advisories, PASS
+Staged files: 12
+
+real	0m0.913s
+user	0m0.000s
+sys	0m0.000s
+exit 1

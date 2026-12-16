@@ -1,0 +1,17 @@
+desc:Interval Monitor Guard
+// Linked instantaneous stereo soft knee. No lookahead. No boost.
+// Preserve stereo balance. The monitor fader after this is normally -6 dB.
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+@sample
+p = max(abs(spl0),abs(spl1));
+!(p < 10000) || spl0 != spl0 || spl1 != spl1 ? (
+  spl0 = spl1 = 0;
+) : p > 0.60 ? (
+  x = (p-0.60)/0.09;
+  g = (0.60+0.09*x/(1+x))/p;
+  spl0 *= g;
+  spl1 *= g;
+);

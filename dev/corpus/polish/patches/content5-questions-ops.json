@@ -1,0 +1,11 @@
+[
+ { "op": "insert", "id": "E07.sharps.1", "after": 0, "why": "CT7: the question page had nothing to play; the wheel shows the one new sharp at each step",
+   "block": { "t": "tool", "tool": "circle", "id": "e07q-sharps-step", "scene": 3, "key": "C", "mode": "major",
+     "title": "One step clockwise, one new sharp",
+     "predictCta": "Predict first: stepping C → G changes which single note?",
+     "predict": "Stepping clockwise from <strong>C</strong> to <strong>G</strong> keeps six notes and raises one, <code>F → F♯</code>: the seventh note of G major and its only sharp.",
+     "prompt": "Press CW › to step one fifth at a time and hear the one note that changes at each step. ‹ CCW goes the other way, into the flat keys." } },
+ { "op": "insert", "id": "E28.pressure.1", "after": 5, "why": "CT7: the question page had nothing to play; the tuner shows a squeeze pulling the note sharp",
+   "block": { "t": "tool", "tool": "tuner", "title": "Squeeze and watch",
+     "lead": "Fret any note with the lightest touch that sounds clean and pluck it. Pluck it again while you squeeze hard. If the pointer drifts sharp of the notch, that drift is the squeeze." } }
+]

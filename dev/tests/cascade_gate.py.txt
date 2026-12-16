@@ -11,6 +11,8 @@ import os, re, sys
 app = sys.argv[1] if len(sys.argv) > 1 else "."
 s = open(os.path.join(app, "index.html"), encoding="utf-8").read()
 css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", s, re.S))
+for sheet in re.findall(r'data-sheet="([\w-]+\.css)\?v=', s):
+    css += "\n" + open(os.path.join(app, sheet), encoding="utf-8").read()
 INJECTED = ["lenses.js", "tuner.js", "terms.js", "partner.js", "sliderule.js", "tour.js", "lib2.js", "practice.js", "play.js", "rhythm.js"]
 js = "\n".join(open(os.path.join(app, f), encoding="utf-8").read() for f in INJECTED if os.path.exists(os.path.join(app, f)))
 count = {

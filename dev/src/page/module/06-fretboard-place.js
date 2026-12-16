@@ -1130,11 +1130,12 @@ function _i(t) {
                   icon: "key",
                   kind: "is-small",
                   onClick: () => {
+                    let was = t.context.get();
                     (t.context.set({ tonic: y.tonic, scale: e.minor ? "minor" : "major" }, { silent: !0 }) &&
                       t.receipt({
                         text: `Key: ${F(y.tonic)} ${e.minor ? "minor" : "major"}`,
                         detail: "Every place follows; Jam\u2019s progression moves with it.",
-                        undo: () => t.context.undo(),
+                        undo: () => t.context.set({ tonic: was.tonic, scale: was.scale }),
                       }),
                       w());
                   },
@@ -1204,7 +1205,7 @@ function _i(t) {
     lenses: ["Fretboard", null],
     jam: ["Jam", "#/jam"],
     library: ["Library", null],
-    practice: ["Practice", "#/practice"],
+    practice: ["Tools", "#/practice"],
     modes: ["Modes", "#/fretboard/modes"],
     keys: ["Keys", "#/fretboard/keys"],
     intervals: ["Intervals", "#/fretboard/intervals"],
@@ -1321,19 +1322,22 @@ function _i(t) {
       );
       let n = {
           play: (s) => e.audio.audition(s),
-          sequence: (s, { onStep: i, onDone: a }) =>
-            e.audio.playScore(
+          sequence: (s, { onStep: i, onDone: a }) => {
+            const boards = this.udfWrap.querySelectorAll(".udf-scroller");
+            return e.audio.playScore(
               s.map((r) => ({ ...r, at: r.t, len: r.dur ?? 0.4 })),
               {
                 tempo: 60,
                 owner: "Fretboard",
                 label: "Playing from the neck",
+                inkBoard: boards.length === 1 ? boards[0] : undefined,
                 onStep: i,
                 onDone: a,
                 place: "fretboard",
                 href: location.hash,
               },
-            ),
+            );
+          },
           stop: () => e.audio.stopAll(),
           unlock: () => e.audio.unlock(),
           available: !0,
@@ -1356,7 +1360,7 @@ function _i(t) {
               e.receipt({
                 text: "Key changed from the fretboard",
                 detail: `${a.changes.join(", ")}. Every place follows.`,
-                undo: () => e.context.undo(),
+                undo: () => e.context.set({ tonic: i.tonic, scale: i.scale }),
               });
           }
           if (s.mode === "compare" && s.compare?.kind === "modes") {
@@ -1427,7 +1431,8 @@ function _i(t) {
     },
     renderNav() {
       let g = this.groupOf(this.mode, this.q),
-        e = this.from && yl[this.from];
+        origin = this.api.libraryOrigin?.(),
+        e = origin ? [origin.label,origin.href] : this.from && yl[this.from];
       (this.api.setLocalNav(
         "fretboard",
         l(
@@ -1439,7 +1444,7 @@ function _i(t) {
                 label: e[0],
                 icon: "back",
                 kind: "is-quiet is-small iv-backchip",
-                title: `Back to ${e[0]}`,
+                title: `Back to ${origin?.title || e[0]}`,
                 href: e[1] || void 0,
                 onClick: e[1] ? void 0 : () => history.back(),
               })
@@ -1633,14 +1638,17 @@ function _i(t) {
           },
           show: {
             value: null,
-            show: fbSt.ghostScale ? "Ghost scale" : fbSt.ribbon ? "Ribbon" : fbSt.triadsInBox ? "Triads" : "Layers",
-            title: "Scale & chord X-ray overlays",
+            // neck tools v1: the value names what is on (or Chord, the plain view), never the word Layers
+            show: [fbSt.ghostScale && "Scale", fbSt.triadsInBox && "Triads", fbSt.octaves && "Octaves", fbSt.ribbon && "Ribbon", fbSt.campanella && "Campanella"].filter(Boolean).join(" + ") || "Chord",
+            title: "What is drawn around the chord",
             options: [
-              { value: "sh-ghost", label: `${fbSt.ghostScale ? "✓ " : ""}Ghost scale`, hint: "Hollow dashed parent-scale rings beneath chord tones", action: () => fbSet({ ghostScale: !fbSt.ghostScale }) },
-              { value: "sh-ribbon", label: `${fbSt.ribbon ? "✓ " : ""}Formula ribbon`, hint: "12-semitone degree strip above the neck", action: () => fbSet({ ribbon: !fbSt.ribbon }) },
-              { value: "sh-triads", label: `${fbSt.triadsInBox ? "✓ " : ""}Show Triads Inside This Box`, hint: "Outline playable 3-string triads in view", action: () => fbSet({ triadsInBox: !fbSt.triadsInBox }) },
-              { value: "sh-oct", label: `${fbSt.octaves ? "✓ " : ""}Octaves`, hint: "Connect matching pitch classes across octaves", action: () => fbSet({ octaves: !fbSt.octaves }) },
-              isReent ? { value: "sh-camp", label: `${fbSt.campanella ? "✓ " : ""}Campanella View`, hint: "Cross-string re-entrant harp arcs & sustain tails", action: () => fbSet({ campanella: !fbSt.campanella }) } : null,
+              { sep: "Around the chord" },
+              { value: "sh-ghost", label: "The scale behind it", checked: !!fbSt.ghostScale, hint: "The rest of the key as hollow rings, so each chord tone sits in its scale", action: () => fbSet({ ghostScale: !fbSt.ghostScale }) },
+              { value: "sh-triads", label: "Triads in this box", checked: !!fbSt.triadsInBox, hint: "Three-string triads you can play here", action: () => fbSet({ triadsInBox: !fbSt.triadsInBox }) },
+              { value: "sh-oct", label: "Octaves", checked: !!fbSt.octaves, hint: "Join each note to its octaves", action: () => fbSet({ octaves: !fbSt.octaves }) },
+              { sep: "Guides" },
+              { value: "sh-ribbon", label: "Formula ribbon", checked: !!fbSt.ribbon, hint: "All twelve steps in a strip above the neck", action: () => fbSet({ ribbon: !fbSt.ribbon }) },
+              isReent ? { value: "sh-camp", label: "Campanella", checked: !!fbSt.campanella, hint: "Arcs that hand a line across the strings so the notes ring together", action: () => fbSet({ campanella: !fbSt.campanella }) } : null,
             ].filter(Boolean),
           },
           labels: {
@@ -1653,10 +1661,11 @@ function _i(t) {
               ? [ivVoicesFocus("voices")]
               : null,
           more: [
+            { sep: "This view" },
             { id: "zin", label: "Zoom in", onClick: z("z-in") },
             { id: "zout", label: "Zoom out", onClick: z("z-out") },
             { id: "zfit", label: "Fit the neck to the view", onClick: z("z-fit") },
-            { id: "desc", label: "Describe this diagram", hint: "The diagram in words", onClick: desc },
+            { id: "desc", label: "Describe it in words", hint: "Every note on the neck, for a screen reader or a second look", onClick: desc },
           ],
         }),
       );
@@ -1667,7 +1676,7 @@ function _i(t) {
           k: "fb-ho",
           see: md === "chords" ? { label: "These chords inside the scale", href: "#/fretboard/shapes?grips=1" } : md === "map" ? null : { label: "The whole scale", href: "#/fretboard/shapes" },
           read: rd ? { label: rd.title, href: `#/library/${rd.id}` } : null,
-          practice: md === "chords" ? { label: "Formula Builder", href: "#/practice/build?level=1&target=triad" } : md === "map" ? { label: "Note Finder", href: "#/practice/find-note?level=3" } : null,
+          practice: md === "chords" || md === "map" ? ivTools.compareHere(A) : null,
           jam: { label: "Jam in this key", onClick: carry },
         }),
       );
@@ -1794,6 +1803,27 @@ function rs(t, e) {
   let h = t.variants.filter((s) => s.register === "high");
   return h.length ? h : t.variants; /* 99zv registers v1 */
 }
+// The event builders (ex.py and corpus markdown) bake the beat length
+// into both timestamps and durations. Older parent-bpm scores use beats.
+// Normalize only at this boundary. playScore always consumes beats.
+function lessonScore(example, variant) {
+  const tempo = variant.bpm || variant.tempo || example.bpm || 72;
+  const unit = variant.timeUnit ?? example.timeUnit ??
+    (variant.duration != null && (variant.tempo || variant.bpm) ? "seconds" : "beats");
+  const beatsPerUnit = unit === "seconds" ? tempo / 60 : 1;
+  const strings = (variant.setup?.tuning || example.setup?.tuning)?.length || 6;
+  const notes = variant.score.map(({ midi, at, length, contact }) => ({
+    midi, at: at * beatsPerUnit,
+    len: length == null ? 0.8 : length * beatsPerUnit,
+    id: contact ? `${strings - contact.string}:${contact.fret}` : null,
+    str: contact ? Math.max(0, Math.min(5, strings - contact.string)) : null,
+  }));
+  return { tempo, notes };
+}
+function ivFigureVariantIndex(example, api, id) {
+  const target = ivU10Scene(example.id, id) || id;
+  return rs(example, api).findIndex(v => v.id === target || v.id.startsWith(`${target}-`));
+}
 function co(t, e, { title: n } = {}) {
   let o = l("figure", { class: "iv-fig", "data-example": t.id }),
     s = l("figcaption", { class: "iv-fig-head" }),
@@ -1820,27 +1850,32 @@ function co(t, e, { title: n } = {}) {
       Q = q <= 3 ? 0 : q - 1,
       D = Math.max(ee + 1, Q + 4),
       V = e.context.prefs(),
-      ce = new Map();
+      ce = new Map(),
+      root = $.root && window.IntervalMarks.chordFigure(t, $) ? Se(pt($.root).sp) : null;
     for (let U of $.score) {
       if (!U.contact) continue;
       let re = T - U.contact.string,
         J = `${re}:${U.contact.fret}`;
       if (ce.has(J)) continue;
       let Pe = $.tones?.find((nt) => nt.pc === ((U.midi % 12) + 12) % 12),
-        Ie = $.root && In(U.midi, $.tones).startsWith($.root) && Pe?.degree === "1";
+        chordRoot = root === B(U.midi, 12),
+        Ie = chordRoot || (root === null && $.root && Pe?.degree === "1");
       ce.set(J, {
         id: J,
         s: re,
         f: U.contact.fret,
         midi: U.midi,
         kind: Ie ? "tonic" : "note",
+        shape: chordRoot ? "diamond" : undefined,
         label: V.labels === "blank" ? "" : V.labels === "degrees" && Pe ? Pe.degree : `${In(U.midi, $.tones)}`,
         sub: V.labels === "both" && Pe ? Pe.degree : V.labels === "notes" ? String(lo(U.midi)) : "",
-        title: `${In(U.midi, $.tones)}${lo(U.midi)}, string ${U.contact.string}, ${U.contact.fret ? `fret ${U.contact.fret}` : "open"}`,
+        title: `${In(U.midi, $.tones)}${lo(U.midi)}${chordRoot ? ", chord root" : ""}, string ${U.contact.string}, ${U.contact.fret ? `fret ${U.contact.fret}` : "open"}`,
         sounding: c.has(J),
       });
     }
     let Ee = k.map((U) => In(U, null));
+    // The banjo's open fifth is already at fret 5. Board offsets count from the nut.
+    const offsets = window.IntervalInstruments?.TUNINGS.find(row => row.open.length === T && row.open.every((m,s) => m === k[s]))?.midi || k;
     // Conv 10 U2: automatic unison ("same") & octave ("8ve") ties on ukulele diagrams updating live across High-G / Low-G / Baritone / D
     const figLinks = [], figBadges = [];
     if (t.instrument === "ukulele" && T === 4) {
@@ -1872,7 +1907,7 @@ function co(t, e, { title: n } = {}) {
     }
     return {
       label: `${t.title}: ${$.label}`,
-      inst: { strings: T, tuning: k, frets: Math.max(D, 12), capo: C },
+      inst: { strings: T, tuning: offsets, frets: Math.max(D, 12), capo: C },
       neck: { from: Q, to: D },
       orientation: "h",
       leftHanded: e.context.get().hand === "left",
@@ -1889,40 +1924,34 @@ function co(t, e, { title: n } = {}) {
       rail: null,
       isolate: null,
       activeString: null,
-      describe: (U, re) => `String ${T - U}, ${re ? `fret ${re}` : "open"}: ${In(k[U] + re, $.tones)}${lo(k[U] + re)}`,
+      describe: (U, re) => `String ${T - U}, ${re ? `fret ${re}` : "open"}: ${In(offsets[U] + re, $.tones)}${lo(offsets[U] + re)}${ce.get(`${U}:${re}`)?.shape === "diamond" ? ", chord root" : ""}`,
     };
   }
   function u() {
     let $ = f(),
-      x = ($.setup?.tuning || t.setup?.tuning || [0, 0, 0, 0, 0, 0]).length,
-      k = $.bpm || t.bpm || 72,
-      T = $.score.map((C) => ({
-        midi: C.midi,
-        at: C.at,
-        len: C.length ?? 0.8,
-        id: C.contact ? `${x - C.contact.string}:${C.contact.fret}` : null,
-        str: C.contact ? Math.max(0, Math.min(5, x - C.contact.string)) : null,
-      }));
+      { tempo: k, notes: T } = lessonScore(t, $);
     ((pl = !0),
       e.audio.playScore(T, {
       tempo: k,
       owner: "Example",
+      inkBoard: d?.scroller,
       label: `${t.title} \xB7 ${$.label}`,
       place: "library",
       href: location.hash,
       // A note stays lit for as long as it rings, and joins the notes already ringing: a strum lights every string
       // it plays (12 Dec 2026). A note struck again restarts its own clock.
-      onStep: (C) => {
+      onStep: (C, duration) => {
         if (!C.id) return;
-        const turn = (figTurns.get(C.id) || 0) + 1;
+        const turn = Symbol();
         figTurns.set(C.id, turn);
         c = new Set([...c, C.id]);
         d?.update(p());
         setTimeout(() => {
           if (figTurns.get(C.id) !== turn || !c.has(C.id)) return;
+          figTurns.delete(C.id);
           c.delete(C.id);
           d?.update(p());
-        }, Math.max(320, Math.min(4000, (C.len || 0.8) * (60 / k) * 1000 * 0.92)));
+        }, (duration ?? (C.len ?? 1) * 60 / k) * 1000);
       },
       onDone: () => {
         (figTurns.clear(), (pl = !1), (c = new Set()), d?.update(p()), m());
@@ -2045,10 +2074,10 @@ function co(t, e, { title: n } = {}) {
         x.push(
           W({
             k: `fig-pr-${t.id}`,
-            label: "Practice hearing these",
+            label: "Intervals on the neck",
             icon: "practice",
             kind: "is-quiet is-small",
-            href: `#/practice/hear-interval?only=${T.join(",")}&from=${encodeURIComponent(n || t.title)}`,
+            href: "#/fretboard/intervals",
           }),
         ),
       x.length ? l("div", { class: "iv-fig-carry" }, x) : null
@@ -2099,7 +2128,7 @@ function co(t, e, { title: n } = {}) {
     w(),
     e.context.subscribe(() => o.isConnected && y()),
     (o.selectVariant = ($) => {
-      let x = rs(t, e).findIndex((k) => k.id === $ || k.id.startsWith(`${$}-`));
+      let x = ivFigureVariantIndex(t, e, $);
       return x < 0 ? !1 : ((r = x), y(), !0);
     }),
     (o.play = () => u()),

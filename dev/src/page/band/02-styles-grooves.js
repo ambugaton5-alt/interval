@@ -566,7 +566,7 @@ const STYLES_MORE = {
 // every acoustic style plays a recorded kit; only machine genres keep the drum machine
 const KIT_MORE = {
   rock: 'rock', punk: 'rock', prog: 'rock', indie: 'rock', shuffle: 'rock',
-  metal: 'tight', funk: 'tight', disco: 'tight', ska: 'tight', reggae: 'tight', afrobeat: 'tight', salsa: 'tight', cumbia: 'tight',
+  metal: 'punch', funk: 'tight', disco: 'tight', ska: 'tight', reggae: 'tight', afrobeat: 'tight', salsa: 'tight', cumbia: 'tight',
   motown: 'vintage', neosoul: 'vintage', hiphop: 'vintage', slowblues: 'vintage',
   jazz: 'jazz', jazzwaltz: 'jazz', bossa: 'jazz', folk: 'jazz',
   // band polish v1: the two kits added in quality v5. Lo-fi hip-hop on the kit recorded through one old microphone;
@@ -575,8 +575,8 @@ const KIT_MORE = {
   // the drum machines (synth engine v1): each machine genre on the machine that made it
   house: 'e909', synthwave: 'e80s', dreamwave: 'e80s', trap: 'e808', dembow: 'e808', synthpop: 'e80s', italo: 'e808', gfunk: 'e808', trance: 'e909', acid: 'e909',
   chiptune: 'chip', electropop: 'e909', citypop: 'tight', math58: 'tight', bluegrass: 'vintage',
-  // heavy library v1: the Metal kit (MuldjordKit: two kick drums, recorded for a death metal album) for the metal bands
-  thrash: 'metal', nwobhm: 'metal', powermetal: 'metal', doom: 'metal', death: 'metal', blackmetal: 'metal', djent: 'metal', thall: 'metal',
+  // Punch is the heavy default. Metal remains available for older saves.
+  thrash: 'punch', nwobhm: 'punch', powermetal: 'punch', doom: 'punch', death: 'punch', blackmetal: 'punch', djent: 'punch', thall: 'punch',
   stoner: 'rock', hardcore: 'rock', prog70s: 'rock',
 };
 const BASS_MORE = { thrash: 'pick', nwobhm: 'pick', powermetal: 'pick', doom: 'pick', stoner: 'pick', death: 'pick', blackmetal: 'pick', djent: 'pick', thall: 'pick', hardcore: 'pick', prog70s: 'pick', math58: 'pick', bluegrass: 'upright', dreamwave: 'b_round', jazz: 'upright', jazzwaltz: 'upright', slowblues: 'finger', samba: 'upright', salsa: 'upright', rumba: 'upright', house: 'b_house', synthwave: 'b_outrun', trap: 'b_808', dembow: 'b_808', hiphop: 'b_sub', synthpop: 'b_pulse', italo: 'b_outrun', citypop: 'b_fm', gfunk: 'b_round', trance: 'b_round', acid: 'b_acid', chiptune: 'b_chip', electropop: 'b_sub', punk: 'pick', prog: 'pick', disco: 'finger', celtic: 'upright', cumbia: 'finger', gospel: 'finger', ska: 'finger', afrobeat: 'finger', twostep: 'finger' };
@@ -1081,7 +1081,7 @@ const MACHINES = {
 };
 /** How each player's sounds are grouped in a menu. */
 const VOICE_GROUPS = {
-  drums: [['Recorded kits', ['drs', 'rock', 'tight', 'metal', 'virtuosity', 'vintage', 'lofi', 'jazz']], ['Drum machines', ['e808', 'e909', 'e80s', 'rbox', 'chip']]],
+  drums: [['Recorded kits', ['drs', 'rock', 'tight', 'punch', 'metal', 'virtuosity', 'vintage', 'lofi', 'jazz']], ['Drum machines', ['e808', 'e909', 'e80s', 'rbox', 'chip']]],
   bass: [['Recorded', ['finger', 'pick', 'upright']], ['Synth bass', ['b_round', 'b_acid', 'b_808', 'b_fm', 'b_pulse', 'b_outrun', 'b_reese', 'b_house', 'b_organ', 'b_sub', 'b_chip']]],
   keys: [['Recorded', ['piano', 'ep', 'strings']], ['Organs', ['o_jazz', 'o_gospel', 'o_rock', 'o_soft', 'o_bubble', 'o_combo']], ['Synth keys', ['k_fmep', 'k_bell', 'k_mallet', 'k_dusty', 'k_clav', 'k_poly', 'k_stab', 'k_super', 'k_future', 'k_rave', 'k_brass', 'k_hits']], ['Pads', ['p_warm', 'p_strings', 'p_phase', 'p_air', 'p_dark', 'p_glass', 'p_choir', 'p_sweep', 'p_tape']], ['8-bit', ['c_wave', 'c_square']]],
   synth: [['Recorded', ['strings']], ['Leads', ['l_saw', 'l_square', 'l_sine', 'l_hoover', 'l_super', 'l_fat', 'l_soft']], ['Arps and plucks', ['k_pluck', 'a_pulse', 'a_trance', 'a_bell', 'a_glass', 'a_seq']], ['Chords and brass', ['k_fmep', 'k_bell', 'k_mallet', 'k_poly', 'k_stab', 'k_super', 'k_future', 'k_dusty', 'k_clav', 'k_rave', 'k_brass', 'k_hits']], ['Pads', ['p_warm', 'p_strings', 'p_phase', 'p_air', 'p_dark', 'p_glass', 'p_choir', 'p_sweep', 'p_tape']], ['8-bit', ['l_chip', 'l_chip12', 'c_wave', 'c_square', 'c_tri']], ['Organs', ['o_jazz', 'o_gospel', 'o_rock', 'o_soft', 'o_bubble', 'o_combo']]],
@@ -1102,7 +1102,7 @@ const VOICE_ALIAS = { organ: 'o_jazz', pad: 'p_warm', synth: 'b_round' };
 /** A synth preset's role (bass, organ, pad, keys, brass, arp, lead, chip), or null for a recorded sound. */
 const synthRole = (id) => (SYNTHS[id] ? SYNTHS[id][1] : null);
 const KEYS_PARTS = { pad: 'Sustained', block: 'Block chords', ballad: 'Ballad (broken left hand)', pulse: 'Eighth-note pulse', comp: 'Rhythmic comp', arp: 'Arpeggio', bubble: 'Organ bubble (reggae)', none: 'Off' };
-const KITS = { drs: 'Studio kit', rock: 'Rock room kit', tight: 'Tight kit', metal: 'Metal kit', virtuosity: 'Virtuosity kit', vintage: 'Vintage kit', lofi: 'Lo-fi kit', jazz: 'Brush kit', ...MACHINES };
+const KITS = { drs: 'Studio kit', rock: 'Rock room kit', tight: 'Tight kit', punch: 'Punch kit', metal: 'Metal kit', virtuosity: 'Virtuosity kit', vintage: 'Vintage kit', lofi: 'Lo-fi kit', jazz: 'Brush kit', ...MACHINES };
 /** Kit ids from older saves (the electronic kit is the 808 now). */
 const KIT_ALIAS = { studio: 'drs', electronic: 'e808' };
 const BUSY = { '-1': 'Simpler', '0': 'As written', '1': 'Busier' };

@@ -1,0 +1,115 @@
+/* Same layout, with the materials of Interval's own Play / Write switch.
+   The trough and face use Folio's day and night edge sprites at 2x. */
+.iv:is([data-menu=revised],[data-menu=tonic])[data-octave] {
+  --label:var(--c-ink-2,var(--iv-ink-2));
+  --active:var(--c-ink,var(--iv-ink));
+  &[data-menu=revised]{--accent:#ba482e}
+  --bed:color-mix(in srgb, var(--c-sunken) 85%, #c8bca6);
+  --key-ink:var(--bed);
+  --stock:color-mix(in srgb,var(--c-raised) 85%,#fff3de);
+  --matte:linear-gradient(150deg,#fff9ee66,transparent 62%,#9555210a);
+  --seam:rgb(64 46 26 / .12);
+  --ledge:linear-gradient(160deg,rgba(255,255,255,.45),rgba(255,252,240,.12));
+  &[data-theme=dark] {
+    &[data-menu=revised]{--accent:#f19171}
+    --bed:color-mix(in srgb, var(--c-sunken) 92%, #655849);
+    --stock:color-mix(in srgb,var(--c-raised) 87%,#76664c);
+    --matte:linear-gradient(150deg,#fff3cd0e,transparent 68%,#0001);
+    --seam:rgb(255 239 215 / .13);
+    --ledge:linear-gradient(165deg,#ffdda20c,#221f1b21);
+  }
+  & .iv-rail{
+    border:0;box-shadow:none;background:var(--ledge);
+    background-color:color-mix(in srgb,var(--c-paper) 45%,transparent);
+  }
+  & .iv-nav{
+    border-radius:12px;
+    background-color:var(--bed);
+    background-image:var(--cp-tooth);
+    background-blend-mode:soft-light;background-size:240px;
+    border:0 solid transparent;border-image:var(--cp-bi-well) 22 / 11px / 0 stretch;
+    padding:3px;gap:0;
+  }
+  & .iv-rail .iv-navitem{
+    color:var(--label);border:0 solid transparent;border-radius:9px;min-height:0;
+    background:none;box-shadow:none;transform:none;
+    transition:color 120ms ease,transform 95ms ease-out;
+  }
+  & .iv-nav .iv-navitem::before,& .iv-nav .iv-navitem::after{content:none;display:none}
+  & .iv-nav .iv-navitem .cut{
+    stroke:none;fill:currentColor;stroke-width:0;
+    height:100%;width:100%;display:block;
+  }
+  & .iv-navitem .iv-navitem-t{
+    font:550 14px/1.16 var(--iv-sans);letter-spacing:-.008em;padding:0;text-shadow:none;
+  }
+  & .iv-rail .iv-navitem.is-on{
+    --key-ink:var(--stock);
+    color:var(--active);background-color:var(--stock);
+    background-image:var(--matte),var(--cp-tooth);background-size:100% 100%,240px;
+    background-blend-mode:normal,soft-light;
+    border-image:var(--cp-bi-key) 52 / 26px / 14px stretch;
+    border-radius:8px;
+  }
+  & .iv-nav .iv-navitem.is-on .iv-navitem-pill{color:var(--accent)}
+  & .iv-nav .iv-navitem.is-on .iv-navitem-t{font-weight:675}
+  & .iv-nav .iv-navitem:active .iv-navitem-pill{transform:none}
+  & .iv-rail .iv-navitem:active{
+    transform:translate(.3px,.6px);
+    box-shadow:var(--cp-edge),var(--cp-press);border-image:none;
+    color:var(--active);
+  }
+  & .iv-rail .iv-navitem:focus-visible{outline:2px solid var(--active);outline-offset:-3px}
+  & .iv-brand{border:none;box-shadow:none}
+  & .iv-brand-mark{width:31px;height:30px}
+  & .iv-ctx-well{border-color:var(--seam)}
+}
+@media (hover:hover) and (pointer:fine){
+  .iv:is([data-menu=revised],[data-menu=tonic])[data-octave] .iv-rail .iv-navitem:not(.is-on):hover{
+    color:var(--active);background-color:color-mix(in srgb,var(--stock) 38%,transparent);
+  }
+}
+.iv:is([data-menu=revised],[data-menu=tonic])[data-octave=desk] {
+  & .iv-rail{border-bottom:1px solid var(--seam)}
+  & .iv-nav{align-self:center;height:50px;max-width:690px}
+  & .iv-nav .iv-navitem{padding:0;gap:8px;height:44px;min-height:44px}
+  & .iv-nav .iv-navitem-pill{width:22px;height:22px}
+  & .iv-nav .iv-navitem-t{font-size:16px}
+  & .iv-jam.ivj2 .ivj-toprow .ivj-trackbar-t .ivj-trackbar-n{font:640 23px/1.18 var(--iv-sans);letter-spacing:-.028em}
+  & .iv-jam.ivj2 .ivj-toprow .ivj-trackbar-go .ivj-caret{width:13px;height:13px;color:var(--label)}
+  &[data-tight] .iv-nav .iv-navitem{gap:5px}
+  &[data-tight] .iv-nav .iv-navitem-t{font-size:14px}
+  &[data-tight] .iv-nav .iv-navitem-pill{width:20px;height:20px}
+  &[data-tight] .iv-jam.ivj2 .ivj-toprow .ivj-trackbar-t .ivj-trackbar-n{font-size:19px}
+  &[data-tight] .iv-brand{gap:11px}
+  &[data-tight] .iv-brand-mark{width:26px}
+  &[data-tight] .iv-brand-t{font-size:20px}
+  &[data-tight] .iv-rail{grid-template-columns:130px minmax(468px,1fr) auto 44px}
+  & .iv-rail-set{min-height:44px}
+}
+.iv:is([data-menu=revised],[data-menu=tonic])[data-octave=phone] {
+  & .iv-rail{border-top:1px solid var(--seam);padding:3px 5px calc(4px + env(safe-area-inset-bottom));min-height:calc(64px + env(safe-area-inset-bottom))}
+  & .iv-nav{align-self:center;height:56px}
+  & .iv-nav .iv-navitem{height:50px;min-height:50px;padding:0;gap:2px}
+  & .iv-nav .iv-navitem-pill{width:22px;height:22px}
+  & .iv-nav .iv-navitem-t{font-size:clamp(12px,3.42vw,14px);letter-spacing:-.018em}
+  &[data-narrow] .iv-rail{padding-inline:1px}
+  &[data-narrow] .iv-nav .iv-navitem-t{font-size:12px;letter-spacing:-.025em}
+}
+.iv:is([data-menu=revised],[data-menu=tonic]):is([data-octave=side],[data-octave=rail]){
+  & .iv-rail{border-right:1px solid var(--seam)}
+  & .iv-nav{width:calc(100% - 4px);margin-inline:auto}
+  & .iv-nav .iv-navitem-t{font-size:13px;letter-spacing:-.016em}
+  & .iv-nav .iv-navitem{min-height:44px;margin:0;padding-inline:0}
+  & .iv-rail-foot{width:100%;display:grid;justify-items:center}
+  & .iv-rail-foot .iv-rail-set{width:100%;min-height:44px}
+  & .iv-rail-foot .iv-navitem-pill{display:grid;place-items:center;width:20px;height:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  .iv:is([data-menu=revised],[data-menu=tonic])[data-octave] .iv-rail .iv-navitem{transition:none;transform:none}
+}
+@media (forced-colors:active){
+  .iv:is([data-menu=revised],[data-menu=tonic])[data-octave] .iv-rail .iv-navitem{border-image:none;box-shadow:none}
+  .iv:is([data-menu=revised],[data-menu=tonic])[data-octave] .iv-nav .iv-navitem.is-on{outline:2px solid Highlight;outline-offset:-2px}
+  .iv:is([data-menu=revised],[data-menu=tonic])[data-octave] .iv-nav .iv-navitem:focus-visible{outline:2px dashed ButtonText;outline-offset:-4px}
+}

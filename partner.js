@@ -1925,13 +1925,135 @@
       const wV = ref && ref === user ? (role === 'answer' ? 2.4 : 1.8) : 0.5;
       return wV * V + 1 * H + 1.2 * C + 0.8 * E + 0.8 * M + 0.6 * Bth;
     }
+    // An opt-in, beat-clock session. The host owns the clock and only
+    // supplies input at the current instant. A proposed answer is private
+    // until its individual attacks are due. Note-offs have unique owners.
+    function openFloor(cfg, room, shared, options) {
+      const { chart, tempo, per, inst, set } = cfg;
+      const { from=0, until, returning=false, book=shared.themeMemory() } = options;
+      const unit = chart.compound ? 1/3 : .25;
+      const breath = options.breath ?? Math.max(unit, .112*tempo/60);
+      if (!Number.isFinite(from) || !Number.isFinite(until) || from<0 || until<=from ||
+          !Number.isFinite(breath) || breath<0) throw RangeError('Exchange window');
+      const spb = 60/tempo, held = new Map();
+      let now = -Infinity, ready = Infinity, serial=0, turns=0, current=null;
+      let phrase=[], queue=[], lastEnd=null, previousRelease=-Infinity;
+      function propose(start) {
+        const beats=until-start;
+        ready=Infinity;
+        if (beats<.55) return;
+        // Quantise only the remembered contour. A projected note-off
+        // never participates in the decision to give the floor back.
+        const input=[];
+        for (const n of phrase.sort((a,b)=>a.b-b.b || b.vel-a.vel)) {
+          if (!input.length || n.b-input[input.length-1].b>.07) input.push(n);
+        }
+        const line=input.slice(-5);
+        if (!line.length) return;
+        const part=inst.fam;
+        const heard=line.length>=2 ? book.remember(line,start,'call') : null;
+        // An ordinary answer quotes the current player, even if an older
+        // theme ranks higher. Credit the source we actually use.
+        let theme=returning || heard===null ? book.choose(start,{returning,part}) : heard;
+        let shape=line;
+        if (theme && (returning || line.length<2)) {
+          shape=book.voice(theme,{root:line[0].midi});
+          // On a reprise, keep the recognisable opening, but take the
+          // last pitch and articulation from the person playing now.
+          const tail=line[line.length-1], i=shape.length-1;
+          shape[i]={...shape[i],midi:tail.midi,vel:tail.vel,d:tail.d};
+        }
+        const call=shape[shape.length-1];
+        const isolated=[call,{...call,b:call.b+unit*2,midi:call.midi-2,vel:call.vel*.8}];
+        const turn={start,beats}, role='answer';
+        const cue={wait:0,touch:line.reduce((s,n)=>s+n.vel,0)/line.length};
+        const rng=RNG(((cfg.seed||1)+turns*16807)>>>0);
+        const fit=cell=>{
+          const user={n:cell.length,pitches:cell.map(n=>n.midi),vels:cell.map(n=>n.vel),
+            touch:cell.map(n=>n.d),rhythm:cell.map(n=>({b:quant(n.b-cell[0].b),d:n.d}))};
+          return shared.answerCell({chart,inst,user,role,turn,cue,room,settings:set,
+            memory:{turns,lastEnd}});
+        };
+        let answer=fit(shape);
+        if (!answer) { answer=fit(isolated); theme=null; }
+        if (!answer) return;
+        const {notes}=answer;
+        perform(notes,{ per,inst,set,tempo,rng,pink:Pink(rng),chart,startBeat:start,role,
+          swingInfo:swingFor(set.swing,cfg.bandStyle,tempo,per.g.soloSwing),intensity:.46+.33*cue.touch });
+        shared.phraseReply(notes,{chart,room,cue,inst,turn,settings:set,tempo});
+        for (const n of notes) {
+          const b=start+n.warpB+n.dt/spb, id=++serial;
+          if (b<start || b>=until || n.len<=0) continue;
+          queue.push({b,k:'on',id,midi:n.midi,vel:n.vel,theme,orn:n.orn},
+            {b:Math.min(until,b+n.len),k:'off',id,midi:n.midi});
+        }
+        turns++;
+      }
+      // At the same beat: finish an owned note, receive the new player,
+      // then make any remaining attack. No stale off can kill a reattack.
+      function advance(beat, input=[]) {
+        if (!Number.isFinite(beat) || beat<0 || beat<now || beat>until) throw RangeError('Exchange clock');
+        for (const e of input) if (!e || e.id==null || !['on','off'].includes(e.k) ||
+            (e.k==='on' && (!Number.isInteger(e.midi) || e.midi<0 || e.midi>127)))
+          throw TypeError('Expected identified note edges');
+        const out=[];
+        function flush(inclusive) {
+          if (ready<beat || (inclusive && ready===beat)) propose(ready);
+          while (queue.length) {
+            const e=queue[0];
+            if (e.b>beat || (!inclusive && e.b===beat && e.k==='on')) break;
+            queue.shift();
+            if (e.k==='on') {
+              if (e.theme!=null) book.played(e.theme,e.b);
+              current=e; lastEnd=e.midi;
+            } else {
+              if (current?.id!==e.id) continue;
+              current=null;
+            }
+            out.push({...e});
+          }
+        }
+        flush(false);
+        for (const e of input) {
+          if (e.k==='on') {
+            if (held.has(e.id)) continue;
+            if (current) {
+              out.push({b:beat,k:'off',id:current.id,midi:current.midi,interrupted:true});
+              current=null;
+            }
+            if (queue.length || beat-previousRelease>chart.bpb) phrase=[];
+            queue=[]; ready=Infinity;
+            held.set(e.id,{b:beat,midi:e.midi,vel:Number.isFinite(e.vel)?clamp(e.vel,.05,1):.65});
+          } else if (held.has(e.id)) {
+            const n=held.get(e.id);
+            held.delete(e.id);
+            if (beat>n.b) {
+              phrase.push({...n,d:beat-n.b});
+              if (phrase.length>16) phrase.shift();
+              previousRelease=beat;
+            }
+            if (!held.size && phrase.length)
+              ready=Math.max(from,Math.ceil((beat+breath)/unit)*unit);
+          }
+        }
+        flush(true);
+        now=beat;
+        if (beat===until) { held.clear(); queue=[]; phrase=[]; ready=Infinity; }
+        return out;
+      }
+      return {advance,book};
+    }
+
     function Partner(cfg) {
       const rng = RNG(cfg.seed || (Date.now() & 0xffffff));
       const pink = Pink(rng);
       const mem = { turns: 0, lastOwn: null, lastEnd: null, home: null, lineA: null };
       const state = { intensity: 0.38, built: 0 };
+      const shared = cfg.conversation === true && root.IntervalBrain;
+      const room = shared?.conversationChart?.(cfg.chart, cfg.style || cfg.per.id);
       const self = {
         cfg, mem, rng,
+        ...(room && shared.themeMemory ? {openFloor:options=>openFloor(cfg,room,shared,options)} : {}),
         /** The turn order: who plays when, in beats from the first downbeat after the count-in. */
         turnAt(beat) {
           const { chart } = cfg;
@@ -1958,6 +2080,16 @@
           const { chart, per, inst, set, tempo } = cfg;
           const role = cfg.roles === 'ask' ? 'ask' : cfg.roles === 'answer' ? 'answer' : atCadence(chart, turn.start + turn.beats) ? 'answer' : rng.chance(0.5) ? 'ask' : 'say';
           if (turn.tihai) return self.tihai(turn);
+          // Durations are measured beats, not guesses from the next tap.
+          // A hold may cover this entire response. Remember only phrases
+          // actually played, including when a subsequent turn is empty.
+          const wait = room && Number.isFinite(user?.release) ? Math.max(0, user.release - turn.start) : 0;
+          const strength = room && user?.vels?.filter(Number.isFinite);
+          const cue = { wait, touch: strength?.length ? clamp(strength.reduce((a,b)=>a+b,0)/strength.length,0,1) : .65 };
+          if (room && wait >= turn.beats - .4) {
+            mem.turns++;
+            return { notes: [], role, meta: { role, rel: 'listen', wait, caption: '' } };
+          }
           // band director v1: what the band does under this turn, and how hard it is playing
           const band = cfg.director ? cfg.director.forTurn(turn) : null;
           const intensity = band ? lerp(state.intensity, band.intensity, 0.6) : state.intensity;
@@ -1975,13 +2107,16 @@
             }
             return r;
           };
-          let { notes, meta } = once();
+          const cell = room && (wait || mem.turns % 2 === 0) && !band?.stops?.length && !band?.fillEnd
+            && shared.answerCell({ chart, inst, user, role, turn, cue, room, settings:set, memory:mem });
+          let { notes, meta } = cell || once();
+          if (cell) { mem.lastEnd = notes[notes.length-1].midi; mem.devChain = 0; }
           // quality v1 (deep): weigh many answers and play the one a listener would pick (judge, above). Each is planned
           // from the same memory; the memory the chosen one leaves is the memory kept. Quick (one answer) is unchanged.
           const K = cfg.candidates != null ? cfg.candidates : root.IntervalQuality && root.IntervalQuality.partnerCandidates ? root.IntervalQuality.partnerCandidates() : 1;
           // The planner's own decisions stand: what kind of turn this is (a new idea, a development, a recall) and whether it
           // quotes a lick from the book. A quoted lick is played as written; otherwise only turns of the same kind compete.
-          if (K > 1 && notes.length && !meta.lex) {
+          if (!cell && K > 1 && notes.length && !meta.lex) {
             const after = () => ({ devChain: mem.devChain, lastEnd: mem.lastEnd, lexRecent: (mem.lexRecent || []).slice() });
             const jc = { chart, start: turn.start, beats: turn.beats, role, user, own: mem.lastOwn };
             let best = { notes, meta, mem: after(), enter: spec.enterOnOne, score: judge(notes, meta, jc) };
@@ -1998,8 +2133,14 @@
             Object.assign(mem, best.mem); spec.enterOnOne = best.enter;
             meta.weighed = K; meta.judged = +best.score.toFixed(2); meta.judgedFirst = +first.toFixed(2);
           }
-          if (notes.length >= 5) { mem.opens = [...(mem.opens || []), openOf(notes)].slice(-2); }
+          if (!room && notes.length >= 5) { mem.opens = [...(mem.opens || []), openOf(notes)].slice(-2); }
           if (band) bandFit(notes, band, turn, spec);
+          if (room) {
+            notes = notes.filter(n => n.b >= wait - 1e-6 && n.b < turn.beats - .05);
+            meta.wait = wait;
+            if (wait && notes.length && notes[0].lexOrn?.legato)
+              notes[0].lexOrn = { ...notes[0].lexOrn, legato:false };
+          }
           // partner v3: a development of one of its licks keeps the lick's name (for the lick book on the screen)
           meta.devLex = /Own$|^sideslip$/.test(meta.rel) ? ownLex : meta.rel === 'recall' ? mem.homeLex || null : meta.rel === 'aab' ? mem.lineALex || null : null;
           const lexNow = meta.lex ? meta.lex.id : meta.devLex;
@@ -2008,6 +2149,19 @@
             // entering with the band's crash, or hitting with the band in stop-time: those notes lean in
             for (const nn of notes) if ((spec.enterOnOne && nn.b < 0.01) || nn.withBand) nn.vel = clamp(nn.vel + 0.1, 0, 1);
             meta.band = band.tacet.length ? 'break' : band.stops.length ? 'stop' : band.moment ? band.moment : band.drumsOnly ? 'drums' : band.thin > 0.5 ? 'thin' : band.fillEnd ? 'fill' : spec.enterOnOne ? 'in' : null;
+          }
+          if (room) {
+            shared.phraseReply(notes, { chart, room, cue, inst, turn, settings:set, tempo });
+            if (notes.length >= 5) mem.opens = [...(mem.opens || []), openOf(notes)].slice(-2);
+            if (notes.length) {
+              const last = notes[notes.length-1];
+              meta.endPc = mod(last.midi-chart.tonicPc,12);
+              meta.endChord = chart.at(turn.start+last.b);
+              mem.lastEnd = last.midi;
+            } else {
+              Object.assign(mem, keep);
+              meta.rel = 'listen';
+            }
           }
           const ph = phraseOf(notes, turn.start);
           if (notes.length) {
@@ -2041,14 +2195,27 @@
         /** Your phrase, from taps on the neck: [{ beat (from your turn's start), midi }] → a phrase the partner can answer. */
         hear(taps, turn) {
           if (!taps || !taps.length) return null;
-          const q = taps.map((t) => ({ b: quant(t.beat), midi: t.midi, vel: t.vel, bendSemis: t.bendSemis })).filter((t) => t.b >= -0.25 && t.b < turn.beats);
+          const q = taps.map(t => {
+            let b = quant(t.beat);
+            if (room && t.beat < turn.beats && b >= turn.beats) b = t.beat;
+            return { b, midi:t.midi, vel:t.vel, bendSemis:t.bendSemis, tap:t };
+          }).filter(t => t.b >= -.25 && t.b < turn.beats && (!room || t.tap.beat < turn.beats));
           if (!q.length) return null;
           q.sort((a, b) => a.b - b.b);
           const ded = q.filter((t, i) => i === 0 || t.b - q[i - 1].b > 0.05);
           const rhythm = ded.map((t, i) => ({ b: Math.max(0, t.b), d: Math.min(1.5, (ded[i + 1] ? ded[i + 1].b : turn.beats) - t.b), strong: Math.abs(t.b - Math.round(t.b)) < 0.01 }));
           const vels = ded.map((t) => (t.vel != null ? t.vel : 0.72));
           const bends = ded.map((t) => (t.bendSemis != null ? t.bendSemis : 0));
-          return { rhythm, pitches: ded.map((t) => t.midi), vels, bends, startBeat: turn.start, n: ded.length };
+          const phrase = { rhythm, pitches: ded.map((t) => t.midi), vels, bends, startBeat: turn.start, n: ded.length };
+          if (room) {
+            const duration = t => Number.isFinite(t.d) && t.d > 0 ? t.d : null;
+            if (ded.some(t=>duration(t.tap))) phrase.touch = ded.map(t=>duration(t.tap));
+            // Duplicate onsets may contain a longer sustained voice. Use
+            // its unrounded release, including a late attack near the seam.
+            for (const t of taps) if (Number.isFinite(t.beat) && t.beat >= -.25 && t.beat < turn.beats && duration(t))
+              phrase.release = Math.max(phrase.release ?? -Infinity, turn.start+t.beat+t.d);
+          }
+          return phrase;
         },
         resetArc() { state.intensity = 0.38; },
         get intensity() { return state.intensity; },
@@ -3514,6 +3681,8 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       const key = id + ':' + (opts.tone || '');
       if (A.voices[key]) {
         const V0 = A.voices[key];
+        // still loading for an earlier caller: wait for it (a failed load throws here too) rather than hand back a silent voice
+        if (!V0.ready && V0.pending) await V0.pending;
         clearTimeout(V0.idleT);
         if (V0.gtr) { if (opts.dstyle && GS_DRIVEN[V0.amp ? V0.amp.toneId : '']) gsUse(V0, opts.dstyle, 'gsd'); else { V0.gsStyle = undefined; V0.gsL = null; V0.gsReady = null; } } // the electric's real phrases, for the personas they suit
         else if (V0.gsStyle !== undefined && opts.style) gsUse(V0, opts.style); // real phrases v1: another style's library
@@ -3523,6 +3692,9 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       const { ctx } = A;
       const out = ctx.createGain(); out.gain.value = 1; out.connect(A.input);
       const V = { id, out, level: 1, ready: false };
+      let settle, fail;
+      V.pending = new Promise((a, b) => { settle = a; fail = b; });
+      V.pending.catch(() => {});
       A.voices[key] = V;
       const I = Brain.INSTRUMENTS[id];
       try {
@@ -3532,7 +3704,8 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
         else if (id === 'organ') { V.drawbars = opts.drawbars || 'jazz'; V.level = TRIM.organ; organSetup(V); }
         else if (I.sy) { V.level = TRIM.synth; synthSetup(V); } // the Web Audio lead stands in for every synth
         V.ready = true;
-      } catch (e) { V.error = e; V.ready = false; delete A.voices[key]; throw e; }
+        settle(V);
+      } catch (e) { V.error = e; V.ready = false; delete A.voices[key]; fail(e); throw e; }
       return V;
     }
 
@@ -4015,7 +4188,11 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
     function chartOf(B, c) {
       if (!c || !c.song) return null;
       const s = c.song, sp = c.spec || {}, song = c.mode === 'song';
-      const sections = song ? s.sections.map((x) => ({ name: x.name, tokens: B.sectionTokens(x) })) : [{ name: 'Loop', tokens: (sp.bars || []).map(String) }];
+      // Preserve split bars and the same substitutions as Jam. Short loops
+      // may be repeated by the transport to fill its four-bar minimum.
+      const heard = B.soundingSections?.(s);
+      const sections = song ? s.sections.map((x, i) => ({ name: x.name, tokens: heard?.[i] || B.sectionTokens(x) }))
+        : [{ name: 'Loop', tokens: heard?.[0]?.slice(0, sp.bars?.length) || (sp.bars || []).map(String) }];
       return { title: song ? s.title : sp.title || s.title, song, tonic: sp.tonic || null, mode: s.key.mode, style: s.style, tempo: s.tempo, ...meterOf(B, s.meter), sections, tokens: sections.flatMap((x) => x.tokens) };
     }
     /** What Jam would play now (Jam registers its setup with the band); else what Jam last played. */
@@ -4943,6 +5120,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       const bandVol = prefsNow.volume ?? 0.8;
       const run = { kind: 'answer', s, heard: new Map(), drawn: [], plans: new Map(), stop() { clearInterval(this.poll); this.dead = true; try { Voices.stop(); } catch {} try { const B2 = window.IntervalBand; if (B2) B2.stop(); } catch {} setTimeout(() => { if (!S.run || S.run.dead) try { Voices.unrouteBand(); } catch {} }, 120); } };
       S.run = run; H.st.run = run;
+      const current = () => !run.dead && S.run === run;
       render(H);
       const u = S.ui; run.ui = u;
       setTimeout(() => { if (S.ui === u) { fitNeck(u); revealStage(u); } }, 90);
@@ -4963,6 +5141,7 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       try {
         B.unlock && B.unlock();
         await B.transport.ensure();
+        if (!current()) return;
         const ctx = B.transport.ctx;
         Voices.attach(ctx);
         Voices.resume();
@@ -4970,18 +5149,24 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
         const P = Brain.PERSONAS[s.persona];
         Voices.setFx({ reverb: { ambient: 0.36, classical: 0.25, latin: 0.22, soul: 0.22 }[s.persona] ?? 0.18, delay: P.delay || 0, tempo: s.tempo });
         run.voice = await Voices.voice(s.inst, { tone: s.tone, style: Brain.GS_STYLE[s.persona], dstyle: Brain.GSD_STYLE[s.persona] });
+        if (!current()) return;
         // real phrases v1: the phrase library, before the count-in ends (never held up for long)
         if (run.voice.gsReady) await Promise.race([run.voice.gsReady.catch(() => false), new Promise((r) => setTimeout(r, 4500))]);
+        if (!current()) return;
         Voices.fader(s.tone || s.inst);
         // lead guitar v4: the recordings for this hand position, before the count-in ends (never held up for long)
         try { const U0 = S.ui; if (U0 && U0.box) await Promise.race([Voices.aim(run.voice, U0.box.lo, U0.box.hi), new Promise((r) => setTimeout(r, 3500))]); } catch (e) {}
-        Voices.routeBand(B.transport.node, 0.9);
+        // stopped while the voice loaded: Stop has already unrouted the band, so never route it afterwards (12 Dec audit)
+        if (!current()) return;
+        Voices.routeBand(B.transport.outputGate || B.transport.node, 0.9);
         if (s.inst === 'organ') Voices.organSpeed(run.voice, false, ctx.currentTime);
       } catch (e) {
-        if (S.run === run) { H.stopAll(); render(H); S.ui.status.textContent = `The partner couldn’t start: ${e && e.message ? e.message : e}`; }
+        console.warn('Interval: the partner could not start', e);
+        if (current()) { H.stopAll(); render(H); S.ui.status.textContent = 'The partner couldn’t start. Check your connection, then press Start again.'; }
         return;
       }
-      if (run.dead) return;
+      // unroute only when no newer run owns the band (the same guard Stop uses)
+      if (run.dead) { if (!S.run || S.run.dead) try { Voices.unrouteBand(); } catch {} return; }
       // the partner and the band's director, made before the band starts: the band reads the director's plan pass by
       // pass, the partner reads it turn by turn
       const per = Brain.PERSONAS[s.persona];
@@ -4991,9 +5176,12 @@ const LEAD_OUT = { clean: 1.6, twang: 0.5, bright: 2.7, crunch: -2.9, lead: -3.2
       partner.cfg.director = director;
       run.partner = partner; run.director = director; run.tempo = s.tempo;
       try {
-        await B.playLoop({ tonic: s.tonic, scale: s.p.mode === 'phrygianDominant' ? s.p.mode : SCALE_FROM_MODE[s.p.mode] || 'major', /* trust 2 A2: the band plays the mode itself */ tempo: s.tempo, meter: { n: +s.meter.split('/')[0], d: +s.meter.split('/')[1] }, bars: tokensOf(s.p), countIn: true, title: 'Call and answer', style, players, beatId: null, director: (k) => director.cycle(k) });
-      } catch (e) { if (S.run === run) { H.stopAll(); render(H); S.ui.status.textContent = `The band couldn’t start: ${e && e.message ? e.message : e}`; } return; }
-      if (run.dead || S.run !== run) { try { B.stop(); } catch {} return; }
+        // The partner has already planned its response to these exact chords.
+        await B.playLoop({ tonic: s.tonic, scale: s.p.mode === 'phrygianDominant' ? s.p.mode : SCALE_FROM_MODE[s.p.mode] || 'major', /* trust 2 A2: the band plays the mode itself */ tempo: s.tempo, meter: { n: +s.meter.split('/')[0], d: +s.meter.split('/')[1] }, bars: tokensOf(s.p), spice: 0, countIn: true, title: 'Call and answer', style, players, beatId: null, director: (k) => director.cycle(k) });
+      } catch (e) { console.warn('Interval: the band could not start', e); if (current()) { H.stopAll(); render(H); S.ui.status.textContent = 'The band couldn’t start. Check your connection, then press Start again.'; } return; }
+      // Stop already cancelled this run's play token and scheduled unroute.
+      // The shared transport may now belong to a new run or to Jam.
+      if (!current()) return;
       // one room v1: the lead plays in the room this band is in
       try { const sg = B.transport.song; if (sg) Voices.setRoom(sg.reverb, sg.room); } catch (e) {}
       H.Clock.mode = 'band';

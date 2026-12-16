@@ -1,0 +1,18 @@
+"""Make transparent equipment selector portraits from the approved camera."""
+import bpy
+from pathlib import Path
+folder=Path(__file__).resolve().parent/'build'/'studio'
+for name in ('alder','regent','strata'):
+    bpy.ops.wm.open_mainfile(filepath=str(folder/(name+'.blend')),load_ui=False)
+    scene=bpy.context.scene
+    for o in scene.objects:
+        if o.type=='MESH' and o.name.startswith(('Bench','Wall','Shadow gap','Acoustic diffuser')):
+            o.visible_camera=False
+        if o.name.startswith(('Instrument lead','Plug •','Strain relief')):o.hide_render=True
+    scene.render.resolution_percentage=18
+    scene.render.film_transparent=True
+    scene.cycles.samples=12
+    scene.render.image_settings.color_mode='RGBA'
+    scene.render.filepath=str(folder/(name+'-portrait.png'))
+    bpy.ops.render.render(write_still=True)
+

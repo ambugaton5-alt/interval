@@ -347,6 +347,7 @@ s: A metronome that plays for a bar or two and then drops silent while you keep 
 aka: bar {!prev:box,tool,tab,nav,search,status,title,scroll,thick,thin,black,heavy,whammy,tremolo} {!next:chord,chords}; bars {!next:chord,chords} {!prev:whammy,tremolo}; measure {prev:a,the,each,every,one,first,last,this,that,per,next}; measures {!prev:it,that,which,this,numbers,number}; bar line; bar lines; barline; barlines
 needs: beat
 rel: time-signature; beat; downbeat; harmonic-rhythm
+hear: @100 C3+E3+G3+C4 c c c F3+A3+C4 c c c G2+B2+D3+G3 c c c C3+E3+G3+C4:2
 read: E04
 read[guitar]: B02
 s: A group of beats, usually four, marked off by bar lines. Counting 1 2 3 4 tells you where you are in the bar; most chord changes land on its first beat.
@@ -364,8 +365,9 @@ s: The two stacked numbers at the start of a piece. The top says how many beats 
 aka: metre; metres; meter {!prev:tuner,level}; meters {!prev:level}; duple; triple metre; triple meter; quadruple metre; simple metre; simple time
 needs: beat; bar
 rel: time-signature; compound-metre; odd-metre
+hear: @132 C:0.5 c:0.5 C:0.5 c:0.5 C:0.5 c:0.5 C:0.5 c:0.5 C:0.5 c:0.5 C:0.5 c:0.5 | C:0.5 c:0.5 c:0.5 C:0.5 c:0.5 c:0.5 C:0.5 c:0.5 c:0.5 C:0.5 c:0.5 c:0.5
 read: E04
-s: How beats group into bars, in twos, threes or fours, and whether each beat splits in two (simple metre) or in three (compound metre).
+s: How beats group into bars, in twos, threes or fours, and whether each beat splits in two (simple metre) or in three (compound metre). Six eighth notes fill a bar of 3/4 and a bar of 6/8 alike: three beats of two, or two beats of three, and the accents land in different places.
 
 @ four-four | 4/4 (common time)
 aka: 4/4; common time; four-four; four four
@@ -411,6 +413,7 @@ x: Count 1-2, 1-2, 1-2-3 over and over, clapping on each 1. That is seven, felt 
 aka: downbeat; downbeats; down beat; down beats
 needs: beat; bar
 rel: offbeat; backbeat; pickup
+hear: @100 C3+C c c c C3+C c c c C3+C c c c
 read: E04
 s: The first beat of a bar, where the weight falls and most chord changes land. It also means any beat itself, as against the "ands" between beats.
 
@@ -508,6 +511,7 @@ s: A dot after a note adds half its length again. A dotted quarter lasts a beat 
 aka: tie {!next:in,up,together,it,each,them,into} {!prev:to}; ties {!next:them,it,the,together,into,in}; tied note; tied notes
 needs: note-value
 rel: dotted-note; syncopation; anticipation
+hear: @90 G4 G4 G4 G4 | G4 G4:2 G4
 read: E04
 s: A curved line joining two notes of the same pitch into one longer note. Play the first and hold it through the second.
 
@@ -515,6 +519,7 @@ s: A curved line joining two notes of the same pitch into one longer note. Play 
 aka: rest {!next:of,the,your,it,on,against,lightly,stroke,strokes,is,are,shifts,can,stays,follows,will,moves,over,gently,and} {!prev:the,at,to,forearm,hand,hands,thumb,finger,fingers,palm,wrist,it,that,which,they,can,will,notes}; rests {!next:on,against,the,its,in} {!prev:singer,player,band,hand,thumb,finger,it,that,which,who,never,song,chord,always,where}; quarter rest; eighth rest; half rest; whole rest
 needs: beat
 rel: missed-strum; note-value; staccato
+hear: @90 C4+c E4+c G4+c c C4+c E4+c G4+c c
 read: E04
 read[guitar]: B02
 read[ukulele]: u02
@@ -534,6 +539,7 @@ s: Putting the weight where the beat isn't: on an "and", or on a note held acros
 aka: anticipation; anticipations; anticipated; pushed chord; pushed chords; push {prev:a,the}
 needs: offbeat
 rel: syncopation; tie; chord-progression
+hear: @100 C3+E3+G3 c c c F3+A3+C4 c c c | C3+E3+G3 c c c:0.5 F3+A3+C4:1.5 c c c
 read: E15
 practice: Strum Lab: pushes | #/practice/strum?level=3
 s: A chord or note that arrives just before the beat it belongs to, usually on the "and" before, and holds through. It makes a change sound eager.
@@ -541,6 +547,7 @@ s: A chord or note that arrives just before the beat it belongs to, usually on t
 @ accent | Accent
 aka: accent; accents; accented; accenting
 rel: dynamics; syncopation; backbeat
+hear: @100 C:0.5 c:0.5 c:0.5 C:0.5 c:0.5 c:0.5 C:0.5 c:0.5 C:0.5 c:0.5 c:0.5 C:0.5 c:0.5 c:0.5 C:0.5 c:0.5
 read: E04
 s: A note played louder than those around it. Move the accents and the feel changes, even though every note is the same.
 x: Strum eight even eighth notes, then again with strums 1, 4 and 7 louder. Same strums, a different groove.
@@ -579,6 +586,7 @@ s: Eighth notes split exactly in half, both the same length. Most rock, pop and 
 @ groove | Groove
 aka: groove {!next:library,builder}; grooves; pocket; in the pocket
 rel: backbeat; swing; subdivision; ghost-note
+hear: @96 k+h+E2:0.5 h:0.5 s+h:0.5 h+E2:0.5 k+h+G2:0.5 k+h+A2:0.5 s+h:0.5 h:0.5 k+h+E2:0.5 h:0.5 s+h:0.5 h+E2:0.5 k+h+G2:0.5 k+h+A2:0.5 s+h:0.5 h:0.5
 read: E16
 jam: Jam | #/jam
 s: The feel a band locks into: the pattern, plus the small choices of timing and weight that make people move. Two players can hit the same notes and not share a groove.
@@ -589,7 +597,7 @@ needs: tempo
 rel: tempo; bar; pickup
 hear: @100 C c c c C3+E3+G3+C4+E4:2 C3+E3+G3+C4+E4:2
 read: E17
-s: A bar counted aloud before the music starts, "one, two, three, four", so everyone begins together and at the same tempo.
+s: A bar counted aloud before the music starts, "one, two, three, four", so everyone begins together and at the same tempo. The tempo lives in the gaps between the counts, so a rushed count-in makes a rushed song.
 
 @ pickup | Pickup (anacrusis)
 aka: pickup {prev:a,two-note,one-note,three-note} {!next:selector,switch}; pickup notes; pickup bar; pick-up bar; anacrusis
@@ -606,7 +614,7 @@ aka: fill {!next:in,the,a,it,out,up,gaps,space} {!prev:to}; fills {!next:in,the,
 rel: phrase; turnaround; groove
 hear: @100 k+h:0.5 h:0.5 s+h:0.5 h:0.5 k+h:0.5 h:0.5 s+h:0.5 h:0.5 k+h:0.5 h:0.5 s+h:0.5 h:0.5 s:0.25 s:0.25 s:0.25 s:0.25 s:0.25 s:0.25 k:0.25 k:0.25 k:1
 read: E15
-s: A short break from the pattern at the end of a phrase, often from the drums, that signals to everyone that a change is coming.
+s: A short break from the pattern at the end of a phrase, often from the drums, that signals to everyone that a change is coming. It usually takes over the last beat or two of a bar, so the next downbeat lands as an arrival.
 
 @ half-time | Half-time and double-time
 aka: half-time; half time {!prev:at}; double-time; double time; half-time feel; double-time feel
@@ -636,6 +644,7 @@ s: Two loops of different lengths running over the same pulse, like a three-beat
 aka: harmonic rhythm; harmonic rhythms
 needs: chord-progression
 rel: chord-progression; bar; song-form
+hear: @120 C3+E3+G3:4 F3+A3+C4:4 | C3+E3+G3:2 F3+A3+C4:2 G2+B2+D3:2 C3+E3+G3:2
 read: E04
 s: How often the chords change: once a bar, twice a bar, every two bars. Changing it is one of the easiest ways to make a section feel different.
 
@@ -647,7 +656,7 @@ hear: @100 C3:1.5 C3:1.5 C3:1
 read: B05
 read[ukulele]: u05
 read[bass]: bs04
-s: A bar of eight eighth notes grouped 3 + 3 + 2, with hits on 1, the "and" of 2, and 4. It sits under a great deal of pop, Latin and rock, and under many kick-drum and bass patterns.
+s: A bar of eight eighth notes grouped 3 + 3 + 2, with hits on 1, the "and" of 2, and 4. It sits under plenty of pop, Latin and rock, and under many kick-drum and bass patterns.
 x: Count eight eighths, "1 and 2 and 3 and 4 and", and clap only on 1, the "and" of 2, and 4. Loop it.
 
 @ skank-beat | Skank beat
@@ -664,7 +673,7 @@ needs: backbeat
 rel: skank-beat; blast-beat
 hear: @160 k+h:0.5 h:0.5 s+h:0.5 k+h:0.5 h:0.5 k+h:0.5 s+h:0.5 h:0.5 k+h:0.5 h:0.5 s+h:0.5 k+h:0.5 h:0.5 k+h:0.5 s+h:0.5 h:0.5
 read: HX-DRUMS
-s: The hardcore punk drum beat named after the band Discharge: snare on two and four, kick on one, the “and” of two and the “and” of three, under a wash of cymbal.
+s: The hardcore punk drum beat named after the band Discharge: snare on two and four, kick on one, the “and” of two and the “and” of three, under a wash of cymbal. Two of those kicks land just ahead of a beat rather than on it, which is where its forward lurch comes from.
 
 @ blast-beat | Blast beat
 aka: blast beat; blast beats; blastbeat; blastbeats

@@ -42,12 +42,13 @@ x[ukulele]: Strum C (fret 3 on string 1), then pick string 3 alone. That open C 
 aka: chord tone; chord tones; chord note; chord notes
 needs: chord
 rel: target-note; arpeggio; colour-note; guide-tones
+hear: @100 C4 D4 C3+G3+E4:2 | C4 D4 C3+G3+F4:2
 read: E12
 read[guitar]: N16
 see: Fretboard: Chords | #/fretboard/chords
 practice: Target the Chord | #/practice/land?level=1
 jam: Follow the chords | #/jam?follow=1&fit=1
-s: One of the notes in the chord that's playing: its root, third, fifth and any seventh. Land on a chord tone as the chord arrives and your line sits inside it. On Jam's neck they're the blue circles.
+s: One of the notes in the chord that's playing: its root, third, fifth and any seventh. Land on a chord tone as the chord arrives and your line sits inside it. On Jam's neck, look for the diamond at the root and the filled circles on the other chord tones.
 
 @ chord-quality | Chord quality
 aka: chord quality; chord qualities
@@ -89,7 +90,7 @@ aka: diminished chord; diminished chords; diminished triad; diminished triads; d
 needs: triad; minor-third; tritone
 rel: diminished-seventh; half-diminished; leading-tone; passing-chord
 hear: B3+D4+F4 C4+E4+G4
-see: Chord book: Cdim | #/library/chords/Cdim
+see: Chord book: Bdim | #/library/chords/Bdim
 practice: Chord Ear | #/practice/hear-chords?only=maj,min,dim
 s: A root, a minor third and a diminished fifth: B D F, written B° or Bdim. Tense and unstable, it leans toward the chord a semitone above its root.
 x[guitar]: Play Bdim at frets 2, 3, 4, 3 on strings 5 to 2, then C. String 5 climbs from fret 2 to fret 3: B leaning up into C.
@@ -199,7 +200,7 @@ aka: half-diminished; half diminished; half-diminished chord; half-diminished ch
 needs: diminished-chord; seventh
 rel: diminished-seventh; locrian; ii-v-i
 hear: B3+D4+F4+A4
-see: Chord book: Cm7♭5 | #/library/chords/Cm7b5
+see: Chord book: Bm7♭5 | #/library/chords/Bm7b5
 jam: Major and minor ii–V–Is | #/jam/lib:autumn?key=G&mode=major
 s: A diminished triad plus a minor seventh: B D F A, written Bm7♭5 or Bø. It's the ii chord on the way to a minor key's home.
 x[guitar]: Play Bm7♭5 at frets 2, 3, 2, 3 on strings 5 to 2, then open E7, then Am. That's a minor key's ii, V and home.
@@ -209,7 +210,7 @@ aka: diminished seventh; diminished sevenths; diminished 7th; diminished seventh
 needs: diminished-chord
 rel: diminished-chord; diminished-scale; passing-chord
 hear: B3+D4+F4+Ab4
-see: Chord book: Cdim7 | #/library/chords/Cdim7
+see: Chord book: Bdim7 | #/library/chords/Bdim7
 jam: Diminished passing chords | #/jam/lib:dimpassing?key=C&mode=major
 s: A diminished triad plus a diminished seventh: B D F A♭, written B°7. Every note is three frets from the next, so one shape slid three frets is the same chord, and it answers to four names.
 x[guitar]: Play frets 3, 4, 3, 4 on strings 4 to 1, then slide the grip up three frets. Same four notes in a new order: one chord, another name.
@@ -361,7 +362,7 @@ rel: dyad; sixth; third; hybrid-picking
 hear: E4+G4 F4+A4 G4+B4 A4+C5
 read: E20
 read[guitar]: N14
-s: Two notes played at once on neighbouring strings, often from the scale in thirds or sixths. Somewhere between a melody and a chord, and a quick way to make a line sound fuller.
+s: Two notes played together on different strings. Try a third on adjacent strings or a sixth with a string in between. Both can make a melody sound fuller.
 x[guitar]: Pick strings 2 and 1 together at frets 5 and 3, then 6 and 5, then 8 and 7: thirds climbing the C major scale.
 x[ukulele]: Pick strings 3 and 2 together open, then at frets 2 and 1, then 4 and 3: thirds climbing the C major scale.
 
@@ -406,6 +407,7 @@ s: A series of chords in order: the harmony a song moves through. Written in Rom
 aka: Roman numeral; Roman numerals; roman numeral; roman numerals; numerals {prev:the,these}; chord numbers
 needs: scale-degree; chord
 rel: nashville; diatonic; chord-function
+hear: C3+E3+G3 A2+C3+E3 F2+A2+C3 G2+B2+D3 | D3+F#3+A3 B2+D3+F#3 G2+B2+D3 A2+C#3+E3
 read: E08
 read[guitar]: N08
 practice: Name the changes | #/practice/hear-chords?level=5
@@ -416,6 +418,7 @@ x: Play G, C and D, then A, D and E. Different chords, the same I–IV–V: list
 aka: Nashville number system; Nashville numbers; number system; Nashville system
 needs: roman-numerals
 rel: roman-numerals; transposition
+hear: G2+B2+D3 C3+E3+G3 D3+F#3+A3 G2+B2+D3 | A2+C#3+E3 D3+F#3+A3 E3+G#3+B3 A2+C#3+E3
 read: E08.number-system.1
 s: Chords written as plain numbers (1, 4, 5, 6m) instead of Roman numerals. Session players use it to change key on the spot: the chart doesn't change, only the 1.
 
@@ -502,7 +505,7 @@ hear: G2+B2+D3+G3 C3+E3+G3+C4 D3+A3+D4+F#4 G2+B2+D3+G3
 read: E08.number-system.1
 practice: Chord Changes: G, C and D | #/practice/changes?level=3&set=G,C,D
 jam: Three chords in G | #/jam/lib:threechord?key=G&mode=major
-s: The I, IV and V chords of a key, enough for countless folk, rock and blues songs. In G they're G, C and D.
+s: The I, IV and V chords of a key, enough for whole songbooks of folk, rock and blues. In G they're G, C and D.
 
 @ four-chord-loop | The four-chord loop (I–V–vi–IV)
 aka: four-chord loop; four-chord loops; four-chord song; four chord song; I–V–vi–IV {cs}; I-V-vi-IV {cs}; axis progression; vi–IV–I–V {cs}
@@ -529,7 +532,7 @@ x: Play C, Am, F, G round twice, then swap F for Dm: C, Am, Dm, G. One chord cha
 aka: twelve-bar blues; 12-bar blues; twelve bar blues; 12 bar blues; twelve-bar; twelve-bars; 12-bar; blues form; blues progression; blues changes
 needs: three-chord-trick; dominant-seventh
 rel: blues-scale; shuffle; turnaround; boogie; aab
-hear: @140 A2+E3+G3:4 D3+A3+C4:2 A2+E3+G3:2 E3+B3+D4:1 D3+A3+C4:1 A2+E3+G3:1 E3+B3+D4:1
+hear: @140 A2+E3+G3+C#4:4 D3+A3+C4+F#4:2 A2+E3+G3+C#4:2 E3+B3+D4+G#4:1 D3+A3+C4+F#4:1 A2+E3+G3+C#4:1 E3+B3+D4+G#4:1
 read: E27
 read[guitar]: B13B
 read[bass]: bs06
@@ -611,13 +614,14 @@ rel: common-tone; guide-tones; inversion; shell-voicing
 hear: C4+E4+G4 C4+E4+A4 C4+F4+A4
 read: E09
 see: Fretboard: Common tones | #/fretboard/common
-s: Moving each note of a chord to the nearest note of the next one. Smooth voice leading is why some changes sound effortless, and it's why shared notes stay where they are.
-x[guitar]: On strings 3, 2, 1 play frets 5, 5, 3 (C), then 5, 5, 5 (Am), then 5, 6, 5 (F). One note moves each time, to its nearest neighbour.
+s: The path each voice takes as chords change. Follow one note through the example. A voice can stay put, move by step or leap while the other voices take different paths.
+x[guitar]: On strings 3, 2, 1 play 5–5–3 (C), then 5–5–5 (Am), then 5–6–5 (F). Which voice moves each time?
 
 @ common-tone | Common tone
 aka: common tone; common tones; shared note; shared notes; shared tone; shared tones
 needs: chord
 rel: voice-leading; anchor-finger; guide-tones
+hear: C4+E4+G4:2 C4+E4+A4:2 C4+E4+G4:2 C4+E4+A4:2
 read: E09
 see: Fretboard: Common tones | #/fretboard/common
 practice: Target the Chord | #/practice/land?level=4
@@ -658,6 +662,7 @@ x[banjo]: Play a slow tune on string 1 and pick open string 5 after every note. 
 @ ostinato | Ostinato
 aka: ostinato; ostinatos; ostinati
 rel: riff; pedal-point; polymetre
+hear: @112 A2+A3:0.5 C4:0.5 E4:0.5 C4:0.5 F2+A3:0.5 C4:0.5 E4:0.5 C4:0.5 A2+A3:0.5 C4:0.5 E4:0.5 C4:0.5 F2+A3:0.5 C4:0.5 E4:0.5 C4:0.5
 read: E23
 s: A short pattern repeated over and over, in any part. A riff is a rock ostinato; so is a bass line that never changes.
 
@@ -703,6 +708,7 @@ x[bass]: Play open string 3, then string 4 at frets 3, 1 and open: A, G, F, E, f
 aka: ground {!prev:the,common,middle,new,cover,covered}; ground bass; grounds; passamezzo; romanesca; la folia; folia
 needs: bass-note
 rel: ostinato; lament-bass; pachelbel
+hear: D3+F3+A3 A2+C#3+E3 D3+F3+A3 C3+E3+G3 F2+A2+C3+F3 C3+E3+G3 D3+F3+A3 A2+C#3+E3 | D3+F3+A3 A2+C#3+E3 D3+F3+A3 C3+E3+G3 F2+A2+C3+F3 C3+E3+G3 D3+F3+A3 A2+C#3+E3
 read: E34
 jam: Passamezzo moderno | #/jam/lib:passmoderno?key=G&mode=major
 s: A bass line and its chords repeated all the way through a piece while new melodies are made over the top. Old dances like the passamezzo and the folia, and the twelve-bar blues, work the same way.
@@ -714,7 +720,7 @@ rel: ground; four-chord-loop
 hear: D3+F#3+A3 A2+C#3+E3 B2+D3+F#3 F#2+A2+C#3 G2+B2+D3 D3+F#3+A3 G2+B2+D3 A2+C#3+E3
 read: E34
 jam: Canon | #/jam/lib:pachelbel?key=D&mode=major
-s: I–V–vi–iii–IV–I–IV–V: the chords of Pachelbel's Canon, a ground that keeps turning up under ballads and wedding marches.
+s: I–V–vi–iii–IV–I–IV–V: the chords of Pachelbel's Canon, a ground that keeps turning up under ballads and wedding marches. In the original the bass plays the same eight notes, D A B F♯ G D G A, from the first bar to the last.
 
 @ circle-progression | Circle progression
 aka: circle progression; circle progressions; descending fifths; diatonic descending-fifths sequence; circle-of-fifths progression; fifths sequence

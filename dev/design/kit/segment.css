@@ -1,0 +1,38 @@
+/* Interval kit · segment
+   One of several, always visible: a view, a mode, a place.
+     .ik-seg            leaves in a well. The chosen leaf lies on top with cloth along its foot.
+     .ik-seg.is-tabs    the same choice as a row of tabs on a rule, for the tools inside a place.
+     .ik-seg.is-rail    the five places: icon over name, cloth on the side that faces the page.
+   Mark the group role="radiogroup" (or a nav landmark) and the chosen item aria-checked or aria-current. */
+.ik-seg{box-sizing:border-box;display:inline-flex;gap:2px;padding:3px;margin:0;border-radius:var(--ik-r-key);background-color:var(--ik-well);box-shadow:var(--ik-e-well)}
+.ik-seg > *{
+  appearance:none;position:relative;box-sizing:border-box;flex:1 1 auto;
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--ik-2);
+  min-height:38px;min-width:var(--ik-target);padding:0 var(--ik-3);margin:0;
+  border:0;border-radius:calc(var(--ik-r-key) - 3px);background:none;
+  color:var(--ik-ink-2);font:var(--ik-w-control) var(--ik-t-small)/1.2 var(--ik-sans);text-decoration:none;white-space:nowrap;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.ik-seg > *::after{content:"";position:absolute;inset:-3px 0}
+.ik-seg > * svg{width:20px;height:20px;flex:none}
+.ik-seg > :hover,.ik-seg > .is-hover{color:var(--ik-ink)}
+.ik-seg > :is([aria-checked=true],[aria-pressed=true],[aria-current],[aria-selected=true]){
+  background-color:var(--ik-stock);background-image:var(--ik-tooth);background-blend-mode:soft-light;background-size:240px;
+  color:var(--ik-ink);font-weight:var(--ik-w-strong);
+  box-shadow:var(--ik-e-laid),inset 0 -3px 0 var(--ik-here);
+}
+
+.ik-seg.is-tabs{display:flex;gap:var(--ik-1);padding:0;border-radius:0;background:none;box-shadow:inset 0 -1px 0 var(--ik-rule)}
+.ik-seg.is-tabs > *{flex:0 0 auto;min-height:var(--ik-target);border-radius:0;font-size:var(--ik-t-body)}
+.ik-seg.is-tabs > *::after{inset:0}
+.ik-seg.is-tabs > :is([aria-checked=true],[aria-pressed=true],[aria-current],[aria-selected=true]){background:none;box-shadow:inset 0 -3px 0 var(--ik-here)}
+
+.ik-seg.is-rail{flex-direction:column;gap:var(--ik-1);padding:var(--ik-1);background:none;box-shadow:none}
+.ik-seg.is-rail > *{flex:0 0 auto;flex-direction:column;gap:var(--ik-1);min-height:60px;min-width:72px;padding:var(--ik-2) var(--ik-1);border-radius:var(--ik-r-key)}
+.ik-seg.is-rail > * svg{width:24px;height:24px}
+.ik-seg.is-rail > :is([aria-current],[aria-checked=true]){box-shadow:var(--ik-e-laid),inset 3px 0 0 var(--ik-here)}
+@media (max-width:899px){
+  .ik-seg.is-rail{flex-direction:row;justify-content:space-around}
+  .ik-seg.is-rail > *{flex:1 1 0;min-width:var(--ik-target)}
+  .ik-seg.is-rail > :is([aria-current],[aria-checked=true]){box-shadow:var(--ik-e-laid),inset 0 3px 0 var(--ik-here)}
+}

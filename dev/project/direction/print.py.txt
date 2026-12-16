@@ -1,0 +1,466 @@
+"""Build the private phone edition from the eight maintained Markdown chapters.
+
+Run with Python, reportlab and pypdf. Set INTERVAL_BOOK_FONTS to a folder
+with Georgia, Segoe UI and Segoe UI Symbol when using a different font path.
+"""
+import os
+import io
+from reportlab import rl_config
+from reportlab.lib.utils import ImageReader
+rl_config.useA85=False
+import re
+from pathlib import Path
+from xml.sax.saxutils import escape
+from reportlab.pdfgen.canvas import Canvas
+from reportlab.pdfbase import pdfmetrics as fonts
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.lib.colors import HexColor
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.platypus import Paragraph
+from pypdf import PdfReader
+
+here = Path(__file__).resolve().parent
+out = here / "output/pdf/Interval.pdf"
+# Reproduce this from dev/design/jam-paper/README.md before building the book.
+proof = PdfReader(here/"../../design/jam-paper/output/pdf/Jam.pdf")
+assert len(proof.pages)==20
+def sample(page,x,t,w):
+    shot=proof.pages[page-1].images[0]
+    im=ImageReader(io.BytesIO(shot.data))
+    width,height=im.getSize()
+    h=w*height/width
+    c.drawImage(im,x,H-t-h,w,h)
+    return h
+out.parent.mkdir(parents=True, exist_ok=True)
+font_dir = Path(os.getenv("INTERVAL_BOOK_FONTS", os.getenv("WINDIR", "C:/Windows") + "/Fonts"))
+for name, fname in (("Sans","segoeui"), ("Strong","segoeuib"), ("Book","georgia"),
+                    ("Italic","georgiai"), ("SymbolUI","seguisym")):
+    fonts.registerFont(TTFont(name, str(font_dir / (fname + ".ttf"))))
+fonts.registerFontFamily("Sans", normal="Sans", bold="Strong", italic="Sans", boldItalic="Strong")
+W, H, M = 360, 694, 23
+A = W - 2*M
+ink, ash, paper, rule = "#25221F", "#58534C", "#FAF8F3", "#CCC7BC"
+red, blue, dark = "#CB2616", "#264E94", "#262521"
+rust, moss, sand = "#A52C19", "#32635A", "#EAE6DC"
+chapters = [
+    ("Direction", "The 25 choices and a five-minute demo", here/"README.md", rust),
+    ("Design guide", "Navigation, note colours and layouts", here/"../../design/GUIDE.md", blue),
+    ("Names and feel", "Labels, sound and reviews with Chris", here/"NAMES.md", moss),
+    ("Practice", "Four sessions, from 5 to 40 minutes", here/"ROUTINES.md", rust),
+    ("Band and Studio", "Improvisation, sound and live playing", here/"MUSIC.md", moss),
+    ("Repertoire", "Loops, open jams, studies and songs", here/"REPERTOIRE.md", rust),
+    ("Implementation", "Current build, migration and tests", here/"IMPLEMENTATION.md", blue),
+    ("Roadmap", "Sequence, dependencies and reviews", here/"../ROADMAP.md", moss),
+]
+pages = []
+starts = []
+for n, (_, _, path, _) in enumerate(chapters):
+    raw = path.read_text("utf-8").split("<!-- end current roadmap -->")[0]
+    starts.append(3 + len(pages))
+    for sec in re.split(r"^## ", raw, flags=re.M)[1:]:
+        title, body = sec.strip().split("\n",1)
+        pages.append((n,title,body.strip()))
+c = Canvas(str(out),pagesize=(W,H),invariant=1,pageCompression=1)
+c.setTitle("Interval  /  Learn through playing")
+c.setAuthor("Interval")
+c.setSubject("Product direction from the December 2026 design interview")
+c.setViewerPreference("DisplayDocTitle","true")
+
+def fill(col):
+    c.setFillColor(HexColor(col))
+
+def box(x,y,w,h,col=paper,r=0):
+    fill(col)
+    c.roundRect(x, H-y-h,w,h,r,fill=1,stroke=0)
+
+def line(x,y,x1,y1,col=rule,width=.6):
+    c.setStrokeColor(HexColor(col))
+    c.setLineWidth(width)
+    c.line(x,H-y,x1,H-y1)
+
+def dot(x,y,r,col):
+    fill(col)
+    c.circle(x,H-y,r,fill=1,stroke=0)
+
+def label(x,y,s,size=12,font="Sans",col=ink,align="left"):
+    fill(col)
+    c.setFont(font,size)
+    length=fonts.stringWidth(s,font,size)
+    start=x-(length if align=="right" else length/2 if align=="center" else 0)
+    assert start>=0 and start+length<=W and y<=H, (s,x,y)
+    c.drawString(start,H-y,s)
+
+def mid(x,y,s,size=11,font="Strong",col=ink):
+    label(x,y,s,size,font,col,"center")
+
+def link(dest,x,y,w,h):
+    c.linkRect("",dest,(x,H-y-h,x+w,H-y),relative=0,thickness=0)
+
+def marker(x,y,letter,kind,r=15):
+    col=[blue,red,ink,"#00695E"][kind]
+    if kind==0:
+        box(x-r*.91,y-r*.91,r*1.82,r*1.82,col,r*.37)
+    elif kind==1:
+        c.saveState()
+        c.translate(x,H-y)
+        c.rotate(45)
+        fill(col)
+        c.roundRect(-.82*r,-.82*r,1.64*r,1.64*r,.24*r,fill=1,stroke=0)
+        c.restoreState()
+    elif kind==2:
+        dot(x,y,r,col)
+    else:
+        p=c.beginPath()
+        p.moveTo(x-r,H-y)
+        for u,v in [(-.5,-.87),(.5,-.87),(1,0),(.5,.87),(-.5,.87)]:
+            p.lineTo(x+u*r,H-y+v*r)
+        p.close()
+        fill(col)
+        c.drawPath(p,stroke=0,fill=1)
+    mid(x,y+.32*r,letter,r*.92,"Strong",paper)
+
+def neck(x,y,w,dy,rad):
+    # Excerpt from the standard-tuning F map in C major.
+    for i in range(5):
+        line(x+w*i/4,y-4,x+w*i/4,y+5*dy+4,"#B6AC9C",.7)
+    for j in range(6):
+        line(x,y+dy*j,x+w,y+dy*j,"#8D867B",.48+.11*j)
+    notes=[(5,3,"C",0),(3,4,"F",1),(5,1,"A",2),(2,3,"A",2),(3,5,"C",0)]
+    for fret,string,key,role in notes:
+        marker(x+w*(fret-1.5)/4,y+dy*(string-1),key,role,rad)
+
+def jump(match,x,y,w,h):
+    p=next(j+3 for j,(_,title,_) in enumerate(pages) if title.startswith(match))
+    link("p"+str(p),x,y,w,h)
+
+def plate(name,t):
+    if name=="journey":
+        for i,(word,desc,col,dest) in enumerate([
+            ("Library","Compare chords   /   F and Fm",blue,"Hear exactly"),
+            ("Practice","Minor iv   /   10 min",moss,"Ten minutes"),
+            ("Jam","Trade   /   Two bars each",rust,"A musical cue")]):
+            y=t+44*i
+            box(M,y,A,40,sand,5)
+            box(M,y,76,40,col,5)
+            mid(M+38,y+25,word,12,"Strong",paper)
+            label(M+86,y+25,desc,11.4)
+            label(W-M-11,y+26,"›",17,"Strong",col,"right")
+            jump(dest,M,y,A,40)
+        return 128
+    if name=="review":
+        for i,(a,b,d) in enumerate([
+            ("A","Hear change","Action and result   /   one tap"),
+            ("B","Play F – Fm","Named chords   /   one tap"),
+            ("C","Audition","Compact   /   one tap")]):
+            y=t+45*i
+            box(M,y,A,42,sand,5)
+            dot(M+22,y+21,12,[blue,ink,moss][i])
+            mid(M+22,y+25,a,11,"Strong",paper)
+            label(M+44,y+17,b,12.2,"Strong")
+            label(M+44,y+33,d,11,"Sans",ash)
+        return 132
+    if name=="practice":
+        box(M,t,A,163,sand,8)
+        label(36,t+23,"Practice",16,"Book")
+        label(322,t+22,"Choose a session",11,"Strong",moss,"right")
+        for i,(dur,task,dest) in enumerate([("5 min","Change from Am to F","First chords"),("10 min","Hear the falling third","Ten minutes"),("20 min","Trade over a ii–V–I","Twenty minutes"),("40 min","Shape the groove","Forty minutes")]):
+            y=t+31+32*i
+            line(36,y,322,y)
+            label(36,y+20,dur,11,"Strong",moss)
+            label(99,y+20,task,12,"Sans")
+            label(320,y+21,"›",16,"Strong",moss,"right")
+            jump(dest,M,y,A,32)
+        return 163
+    if name=="actions":
+        box(M,t,A,112,sand,8)
+        label(37,t+25,"F major to F minor",16,"Book")
+        label(37,t+49,"Keep F and C. Lower A one semitone.",12.4)
+        for i,(x,w,word,dest) in enumerate([(36,55,"Hear","Hear exactly"),(97,101,"Practise","Ten minutes"),(204,120,"Play with band","A musical cue")]):
+            box(x,t+64,w,33,ink if i==1 else paper,6)
+            mid(x+w/2,t+85,word,11.3,"Strong",paper if i==1 else ink)
+            jump(dest,x,t+64,w,33)
+        return 112
+    if name in ("minor","turns"):
+        box(M,t,A,113,sand,6)
+        turns=name=="turns"
+        label(35,t+19,"TRADE    /    2 BARS EACH" if turns else "MAJOR TO MINOR    /    IN C",10.7,"Strong",ash)
+        label(324,t+19,"4/4    76 bpm",10.6,"Strong",ash,"right")
+        for i,chord in enumerate(["C","Am","F","Fm"]):
+            x=35+i*73
+            if i: line(x,t+29,x,t+70)
+            mid(x+36,t+49,chord,16,"Book")
+            mid(x+36,t+67,["1","2","3","4"][i],10.7,"Strong",ash)
+        if turns:
+            for x,word,col in [(35,"Keys",ash),(182,"Player",ink)]:
+                box(x,t+77,143,26,col,4)
+                mid(x+71.5,t+94,word,11.6,"Strong",paper)
+        else:
+            line(36,t+76,324,t+76)
+            label(36,t+98,"Upper voice",11,"Strong",ash)
+            label(319,t+98,"A    →    A♭    →    G on the return",12,"SymbolUI",ink,"right")
+        return 113
+    if name=="now":
+        box(M,t,A,138,sand,8)
+        for i,ch in enumerate(["C","G","Am","F"]):
+            x=M+A*(i+.5)/4
+            mid(x,t+20,ch,12,"Strong",ink if i==3 else ash)
+        line(261,t+27,328,t+27,ink,2)
+        for x,title,chord in [(35,"NOW","F"),(188,"NEXT","C")]:
+            label(x,t+48,title,10,"Strong",ash)
+            label(x,t+87,chord,26,"Book")
+            for i in range(6):
+                line(x+46+i*16,t+51,x+46+i*16,t+100,ash,.6)
+            for j in range(4):
+                line(x+46,t+51+j*16,x+126,t+51+j*16,ash,1 if j else 1.8)
+            for i,a in enumerate("xx3211" if chord=="F" else "x32010"):
+                xp=x+46+i*16
+                if a in "x0":
+                    mid(xp,t+46,"×" if a=="x" else "o",11,"Strong",ash)
+                else:
+                    yp=t+43+int(a)*16
+                    if i==4 and chord=="F":
+                        line(xp,yp,xp,yp-9,ink,1.2)
+                        line(xp,yp-9,xp+16,yp-9,ink,1.2)
+                        line(xp+16,yp-9,xp+16,yp,ink,1.2)
+                    root=i in ([2,5] if chord=="F" else [1,4])
+                    marker(xp,yp,a,1 if root else (0 if chord=="F" and i==4 else 2),7.4)
+                    if root and chord=="C": line(xp-4,yp+8,xp+4,yp+8,blue,1.5)
+        label(35,t+126,"4 / 4",11,"Strong",ash)
+        for i in range(4):dot(90+i*13,t+122,3.5,ink if i==0 else "#BCB6AC")
+        label(167,t+126,"92 bpm",11,"Strong",ash)
+        box(258,t+107,66,25,ink,4)
+        mid(291,t+124,"Stop",11.8,"Strong",paper)
+        return 138
+    if name=="roles":
+        box(M,t,A,93,"#E7E4DF",7)
+        line(38,t+34,322,t+34,"#A69C8E",1)
+        for i,(note,role) in enumerate(zip("CFAE",["Tonic","Root","Tone","Colour"])):
+            x=M+(i+.5)*A/4
+            marker(x,t+34,note,i,16)
+            mid(x,t+72,role,11.2)
+        return 93
+    if name=="nav":
+        box(M,t,A,98,sand,7)
+        for x,txt in zip([61,126,182,237,296],["Fretboard","Library","Home","Tools","Jam"]):
+            mid(x,t+21,txt,11,"Strong",ink)
+        for x,y,words,targets,col in [(126,34,["Reference","Practice"],["Library, routines","Choose a session"],blue),(296,66,["Play","Write","Studio"],["Three decisions","Jam on a wide","Make room for"],moss)]:
+            for i,(word,dest) in enumerate(zip(words,targets)):
+                a=(33+i*87) if y==34 else (130+i*66)
+                w=82 if y==34 else 62
+                box(a,t+y,w,24,col,4)
+                mid(a+w/2,t+y+16,word,11,"Strong",paper)
+                jump(dest,a,t+y,w,24)
+            line(x,t+25,x,t+y,col)
+        return 98
+    if name=="home":
+        box(M,t,A,164,sand,8)
+        box(33,t+9,294,29,ink,5)
+        label(42,t+28,"Return to Jam    /    Clear Morning",11,"Strong",paper)
+        label(318,t+28,"Stop",11,"Strong",paper,"right")
+        for i,(a,b) in enumerate([("Pins","Dorian  /  bass"),("Recent music","Side Street"),("Saved setups","Guitar  /  clean")]):
+            y=t+62+i*29
+            label(41,y,a,11,"Strong",ash)
+            label(173,y,b,11.5,"Sans")
+            label(316,y,"›",16,"Sans",blue,"right")
+            if i!=2:
+                line(41,y+8,317,y+8)
+        box(33,t+127,294,29,moss,5)
+        mid(180,t+146,"Practice    ›    Choose a routine",11.8,"Strong",paper)
+        jump("Choose a session",33,t+127,294,29)
+        return 164
+    if name=="desk":
+        return sample(17,M,t,A)
+    if name=="phone":
+        w=(A-8)/2
+        sample(1,M,t,w)
+        return sample(3,M+w+8,t,w)
+    if name=="events":
+        box(M,t,A,89,sand,6)
+        for i,(x,w,s) in enumerate([(35,65,"Chart"),(117,124,"Performance"),(259,66,"Clock")]):
+            box(x,t+9,w,27,moss if i==1 else paper,4)
+            mid(x+w/2,t+27,s,11.5,"Strong",paper if i==1 else ink)
+        line(100,t+22,117,t+22,moss)
+        line(241,t+22,259,t+22,moss)
+        line(179,t+36,179,t+48,moss)
+        line(72,t+48,288,t+48,moss)
+        for x,s in zip([72,179,288],["Sound","Fretboard","Export"]):
+            line(x,t+48,x,t+56,moss)
+            mid(x,t+73,s,12)
+        return 89
+    if name=="road":
+        box(M,t,A,92,sand,6)
+        for x,y,x2,y2 in [(55,46,146,46),(146,46,201,23),(146,46,201,69),(201,23,255,46),(201,69,255,46),(255,46,305,46)]:
+            line(x,t+y,x2,t+y2,moss,1)
+        for x,y,s in [(51,46,"R0"),(98,46,"R1"),(146,46,"R2"),(201,23,"R3a"),(201,69,"R3b"),(255,46,"R4"),(306,46,"R5")]:
+            dot(x,t+y,17,moss if y!=46 else ink)
+            mid(x,t+y+4,s,11,"Strong",paper)
+        return 92
+    raise ValueError(name)
+
+def cover():
+    c.bookmarkPage("start")
+    c.addOutlineEntry("Interval","start")
+    box(0,0,W,H)
+    label(M,40,"INTERVAL     /     DESIGN EDITION",10.4,"Strong",rust)
+    label(W-M,40,"16 DEC 2026",10.4,"Strong",ash,"right")
+    line(M,53,W-M,53)
+    label(M-2,131,"Interval",62,"Book")
+    label(M,171,"Learn through playing",24,"Italic",rust)
+    label(M,214,"Design guide, implementation",17,"Sans")
+    label(M,237,"and product roadmap",17,"Sans")
+    box(0,276,W,225,"#E7E4DF")
+    label(M,302,"C MAJOR",11,"Strong",ash)
+    label(W-M,302,"C     G     Am     F",12,"Strong",ink,"right")
+    neck(M,328,A,26,11)
+    for i in range(4):
+        mid(M+(i+.5)*A/4,486,str(i+2),11,"Strong",ash)
+    label(M,533,"F major in the key of C",16,"Book")
+    label(M,555,"Lapis square for C. Red diamond for F.",13,"Sans",ash)
+    box(M,586,A,53,ink,8)
+    label(40,619,"Open contents",16,"Strong",paper)
+    label(317,621,"›",24,"Sans",paper,"right")
+    label(M,669,"Private working plan    /    Practice and improvisation",11,"Sans",ash)
+    link("contents",M,586,A,53)
+    c.showPage()
+
+def contents():
+    c.bookmarkPage("contents")
+    c.addOutlineEntry("Contents","contents")
+    box(0,0,W,H)
+    label(M,37,"INTERVAL    /    READING GUIDE",10.5,"Strong",rust)
+    label(M,89,"Contents",34,"Book")
+    label(M,116,"Tap a chapter or follow the example from p. 3.",13.6,"Sans",ash)
+    for i,(name,sub,_,color) in enumerate(chapters):
+        t=134+i*57
+        line(M,t,W-M,t)
+        label(M,t+24,"0"+str(i+1),12.5,"Strong",color)
+        label(55,t+24,name,18.3,"Book")
+        label(55,t+44,sub,12.2,"Sans",ash)
+        label(W-M,t+24,str(starts[i]),13,"Strong",color,"right")
+        link("p"+str(starts[i]),M,t,A,56)
+    line(M,590,W-M,590)
+    label(M,610,"QUICK LINKS",10.5,"Strong",rust)
+    for i,(sub,match) in enumerate([("Voice","Two voices"),("Try 10 min","Ten minutes"),("Jam","The playing")]):
+        p=next(j+3 for j,(_,title,_) in enumerate(pages) if title.startswith(match))
+        x=M+i*107
+        box(x,623,100,43,sand,6)
+        mid(x+50,650,sub,13)
+        link("p"+str(p),x,623,100,43)
+    c.showPage()
+
+def inline(s):
+    s=re.sub(r"\[([^\]]+)\]\([^)]+\)",r"\1",s)
+    s=escape(s).replace(chr(96),"")
+    s=re.sub(r"\*\*(.+?)\*\*",r"<b>\1</b>",s)
+    s=s.replace("♯",'<font name="SymbolUI">♯</font>')
+    return s.replace("♭",'<font name="SymbolUI">♭</font>')
+
+def textblock(txt,sz,leading,indent=0):
+    sty=ParagraphStyle("body",fontName="Sans",fontSize=sz,leading=sz*leading,
+                       textColor=HexColor(ink),leftIndent=indent,splitLongWords=1,
+                       allowWidows=1,allowOrphans=1)
+    p=Paragraph(inline(txt),sty)
+    return p,p.wrap(A,1000)[1]
+
+def layout(body,sz,lead,gap):
+    units=[]
+    y=0
+    for block in body.split("\n\n"):
+        if not block.strip():
+            continue
+        ls=block.splitlines()
+        lst=bool(re.match(r"^(- |\d+\. )",block))
+        for row in (ls if lst else [block]):
+            key=re.match(r"^(-|\d+\.) (.*)",row) if lst else None
+            flag=key[1] if key else ""
+            inner=key[2] if key else row
+            p,height=textblock(inner,sz,lead,21 if key else 0)
+            units.append((y,p,flag))
+            y+=height+(1.3 if lst else gap)
+        if lst:
+            y+=gap-1.3
+    return units,y-gap
+
+# Related pages provide a short path across the book for the worked example.
+related = {
+    "Learn through playing": ("See the route", "One idea, three"),
+    "One idea, three ways in": ("Compare", "Hear exactly"),
+    "Hear exactly one note move": ("Practice", "Ten minutes"),
+    "Ten minutes with a minor iv": ("Play with band", "A musical cue"),
+    "A musical cue for each role": ("Read the article", "A page from"),
+    "A page from the Library": ("Names", "Two voices"),
+    "Two voices, one instrument": ("Review options", "Explore the feel"),
+    "Explore the feel with Chris": ("Roadmap", "The order of"),
+    "A small review in every build": ("Review options", "Explore the feel"),
+}
+def bodypage(num,n,title,body):
+    name,_,_,col=chapters[n]
+    dest="p"+str(num)
+    c.bookmarkPage(dest)
+    if num==starts[n]:
+        c.addOutlineEntry(name,dest,level=0,closed=True)
+    c.addOutlineEntry(title,dest,level=1)
+    box(0,0,W,H)
+    label(M,30,"0"+str(n+1)+"    /    "+name.upper(),10.7,"Strong",col)
+    label(W-M,30,"INTERVAL",10.7,"Strong",ash,"right")
+    line(M,42,W-M,42)
+    ts=24.5
+    while ts>20 and fonts.stringWidth(title,"Book",ts)>A:
+        ts-=.25
+    style=ParagraphStyle("title",fontName="Book",fontSize=ts,leading=ts*1.14,textColor=HexColor(ink))
+    heading=Paragraph(escape(title),style)
+    height=heading.wrap(A,130)[1]
+    heading.drawOn(c,M,H-53-height)
+    top=53+height+14
+    graphic=re.search(r"<!-- plate:(\w+) -->",body)
+    if graphic:
+        top+=plate(graphic[1],top)+13
+        body=body.replace(graphic[0],"").strip()
+    budget=634-top
+    for k in range(29):
+        sz=14.6-.1*k
+        lead=1.33-min(1,k/16)*.06
+        gap=11-min(1,k/16)*3
+        items,used=layout(body,sz,lead,gap)
+        if used<=budget:
+            break
+    else:
+        raise ValueError((title,used,budget))
+    for offset,para,flag in items:
+        y=top+offset
+        if flag=="-":
+            dot(M+6,y+sz*.68,2.1,col)
+        elif flag:
+            label(M,y+sz*lead-sz*.22,flag,sz*.89,"Strong",col)
+        para.drawOn(c,M,H-y-para.height)
+    line(M,649,W-M,649)
+    label(M,675,"‹   Contents",12,"Strong",col)
+    label(W-M,675,f"{num}   /   {len(pages)+2}",11.4,"Strong",ash,"right")
+    if title in related:
+        action,match=related[title]
+        mid(187,675,action+"   ›",11.5,"Strong",col)
+        jump(match,127,649,120,45)
+    link("contents",0,649,126,45)
+    c.showPage()
+    return round(sz,1),round(budget-used),num
+
+cover()
+contents()
+stats=[bodypage(num,*entry) for num,entry in enumerate(pages,3)]
+c.save()
+book=PdfReader(out)
+assert len(book.pages)==len(pages)+2
+for i,page in enumerate(book.pages):
+    assert len(page.get("/Annots",[]))>=(11 if i==1 else 1)
+    for ref in page["/Annots"]:
+        assert ref.get_object()["/Dest"][0].get_object().get("/Type")=="/Page"
+    txt=page.extract_text()
+    assert "\ufffd" not in txt and "\x00" not in txt
+    if i>=2:
+        title=pages[i-2][1]
+        assert "Contents" in txt and len(txt)>(490 if title=="One sheet in both rooms" else 600)
+        if title in ("One sheet in both rooms","Jam on a wide screen"):
+            assert len(page.images)==(2 if title=="One sheet in both rooms" else 1)
+assert "A♭" in book.pages[2].extract_text()
+print("Pages",len(book.pages),"chapter starts",starts,"bytes",out.stat().st_size)
+print("Body points, spare height, page",sorted(stats)[:8])

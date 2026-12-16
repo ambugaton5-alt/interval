@@ -208,7 +208,6 @@
   }
 
   // ------------------------------------------------------------------ links out of a card
-  const SCALE_NAME = { major: 'major', minor: 'minor', dorian: 'Dorian', phrygian: 'Phrygian', lydian: 'Lydian', mixolydian: 'Mixolydian', locrian: 'Locrian', harmonicMinor: 'harmonic minor', melodicMinor: 'melodic minor', majorPentatonic: 'major pentatonic', minorPentatonic: 'minor pentatonic' };
   function goTo(x) {
     const a = api();
     const [label, href, ctx] = x;
@@ -216,16 +215,18 @@
     if (/^action:/.test(href)) {
       item.href = null;
       item.onClick = (e) => {
-        e && e.preventDefault(); close();
+        e && e.preventDefault();
+        // The modal becomes the top layer. Its Back must not race a pending
+        // history.back() from the card underneath it.
+        if (!state?.point) close();
         if (href === 'action:tuner') window.IntervalTunerOpen && window.IntervalTunerOpen();
         else if (a) a.openContext(href === 'action:inst' ? { expand: 'inst' } : undefined);
       };
-    } else if (ctx && a && a.carry) {
-      item.onClick = (e) => {
-        e && e.preventDefault(); close();
-        const acc = ctx[1] > 0 ? '♯' : ctx[1] < 0 ? '♭' : '';
-        a.carry({ to: href, label: `${ctx[0]}${acc} ${SCALE_NAME[ctx[2]] || ctx[2]} is now the key`, contextPatch: { tonic: { letter: 'CDEFGAB'.indexOf(ctx[0]), acc: ctx[1] }, scale: ctx[2] }, why: 'from a term card' });
-      };
+    } else if (ctx && href === '#/fretboard/shapes') {
+      // A definition is an example. Changing shared context here would also
+      // transpose the player's open song, even while Jam is hidden.
+      const tonic = ctx[0] + (ctx[1] > 0 ? '#' : ctx[1] < 0 ? 'b' : '');
+      item.href += '?' + new URLSearchParams({example:tonic,exampleScale:ctx[2]});
     }
     return item;
   }
@@ -309,8 +310,9 @@
     const vw = innerWidth, gap = 8, pad = 10, S = safe(), vh = S.bot;
     const w = Math.min(380, vw - pad * 2);
     card.style.width = w + 'px';
-    card.style.maxHeight = '';
     const a = anchorOf(state && state.anchor);
+    // scrollHeight includes clipped content. Clearing maxHeight here would
+    // reset the card's own scroll position when the reader scrolls on Back.
     const ch = Math.min(card.scrollHeight, vh * 0.72);
     let top, left;
     if (!a) {
@@ -332,12 +334,63 @@
 
   function mark(a, on) { if (a && a.setAttribute) a.setAttribute('aria-expanded', on ? 'true' : 'false'); }
 
+  // One explicit definition is one history layer. Related definitions have
+  // their own Back within the card. Hover and cold deep links add no entries.
+  function track() {
+    const visit = api()?.visit;
+    if (!visit || !state?.anchor?.closest('.iv-place-library') || state.peek) return;
+    const ids = stack.map(x=>x.id);
+    const title = BY[ids.at(-1)].n;
+    const point = visit.here();
+    if (point?.term && point === state.point) {
+      point.term = ids;
+      point.title = title;
+      point.control = null;
+      state.point = point;
+    } else {
+      state.point = visit.remember(state.anchor,null,'Term',title,{term:ids});
+    }
+  }
+  function leaveCard(e) {
+    const a = e.target.closest('a[href^="#/"]');
+    if (!a || a.hasAttribute('data-term') || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.hash === location.hash) return;
+    if (!state?.point && state?.peek) { state.peek = false; track(); }
+    const point = state?.point;
+    if (!point) return;
+    point.control = a.dataset.k;
+    point.scroll = card.scrollTop;
+    api().visit.depart(point,a.hash);
+  }
+  function restore(point,anchor) {
+    if (!point.term.every(id=>BY[id])) return;
+    open(point.term[0],anchor,{keyboard:true});
+    for (const id of point.term.slice(1)) open(id,anchor,{push:true});
+    state.point = point;
+    const a = point.control && card.querySelector('[data-k="'+CSS.escape(point.control)+'"]');
+    if (!a) return;
+    card.scrollTop = point.scroll;
+    a.dataset.ivReturn = '';
+    a.addEventListener('blur',()=>delete a.dataset.ivReturn,{once:true});
+    a.focus({preventScroll:true});
+    a.scrollIntoView({block:'nearest',behavior:'instant'});
+  }
+  addEventListener('popstate',()=>{
+    const visit=api()?.visit;
+    if (!visit) return;
+    if (state?.point && state.point.href === location.hash && !history.state?.ivSheet && state.point !== visit.here()) close(true);
+    // Same-hash Forward has no router event. Cross-place returns wait for
+    // the reading or shelf to rebuild, then use the normal restore callback.
+    const view=document.querySelector('.iv-place-library:not([hidden])');
+    if (view && !state && visit.here()?.term) visit.restore(view);
+  });
+
   function open(id, anchor, o = {}) {
     if (!BY[id]) return false;
     const fam = family() || (anchor && anchor.dataset && FAM[anchor.dataset.fam]) || 'guitar';
     if (!card) {
       card = el('div', { class: 'iv-term-card', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'iv-term-title', 'data-k': 'term-card' });
       card.addEventListener('pointerdown', swipeStart);
+      card.addEventListener('click', leaveCard, true);
     }
     const inCard = anchor && card.contains(anchor);
     if (inCard || o.push) stack.push({ id, anchor: state ? state.anchor : null });
@@ -364,13 +417,15 @@
     if (stack.length < 2) return;
     stack.pop();
     const cur = stack[stack.length - 1];
+    if (state.point) track();
     render(cur.id, state.fam); place();
     card.querySelector('#iv-term-title').focus({ preventScroll: true });
   }
 
   function close(byKey) {
-    if (!card || !card.isConnected) return;
+    if (!card || !card.isConnected || !state) return;
     const a = state && state.anchor;
+    const pop = state.point && state.point === api()?.visit?.here();
     mark(a, false);
     listen(false);
     const c = card;
@@ -379,12 +434,13 @@
     reduce() ? gone() : (closing = setTimeout(gone, 130));
     if ((byKey || (state && state.keyboard)) && a && a.isConnected) a.focus({ preventScroll: true });
     state = null; stack.length = 0;
+    if (pop) history.back();
   }
 
   function toggle(id, anchor, o = {}) {
-    if (state && state.peek && state.anchor === anchor && card && card.dataset.cardTerm === id) { state.peek = false; return; } // a click keeps a preview
+    if (state && state.peek && state.anchor === anchor && card && card.dataset.cardTerm === id) { state.peek = false; track(); return; }
     if (card && card.isConnected && state && state.anchor === anchor && card.dataset.cardTerm === id && !card.contains(anchor)) return close(o.keyboard);
-    open(id, anchor, o);
+    if (open(id, anchor, o)) track();
   }
 
   // dismissal: outside press, Esc, scrolling the word away, leaving the place, a swipe down on the card
@@ -392,10 +448,14 @@
     if (!card || !card.isConnected) return;
     const t = e.target;
     if (card.contains(t)) return;
-    if (t.closest && t.closest('[data-term]')) return; // another term: the click opens it
+    if (t.closest?.('[data-term], dialog[open]')) return;
+    if (state?.point && t.closest?.('a[href^="#/"]')) return; // close on route, not before navigation
     close();
   }
-  function onKey(e) { if (e.key === 'Escape' && card && card.isConnected) { e.preventDefault(); e.stopPropagation(); close(true); } }
+  function onKey(e) {
+    if (e.key !== 'Escape' || !state || document.querySelector('dialog[open]:modal')) return;
+    e.preventDefault(); e.stopPropagation(); close(true);
+  }
   let raf = 0;
   function onScroll(e) {
     if (!card || (e.target instanceof Node && card.contains(e.target))) return;
@@ -492,7 +552,7 @@
         el('header', { class: 'iv-article-head' },
           el('div', { class: 'iv-article-meta' }, el('span', { class: 'iv-kicker' }, `Reference · ${total} terms`)),
           el('h1', { class: 'iv-h iv-article-title', id: 'iv-terms-h1' }, 'Terms'),
-          el('p', { class: 'iv-article-lede' }, 'Every term Interval uses, in a sentence or two. A dotted word anywhere in the app opens the same card, with a sound to hear and a way to go deeper.')),
+          el('p', { class: 'iv-article-lede' }, 'Tap a dotted word anywhere in Interval to open its definition. Cards with a sound example have a Hear it button.')),
         el('div', { class: 'iv-terms-filter', role: 'search' }, filter),
         status,
         el('nav', { class: 'iv-lx-chips iv-lx-jumpbar iv-terms-jump', 'aria-label': 'Jump to a topic' }, D.topics.map(([tid, name]) => el('a', { class: 'iv-lx-chip', href: '#/library/terms?topic=' + tid, 'data-k': 'terms-t-' + tid, onclick: (e) => { e.preventDefault(); const s = place.view.querySelector('#terms-' + tid); s && s.scrollIntoView({ block: 'start', behavior: reduce() ? 'auto' : 'smooth' }); } }, name))),
@@ -541,9 +601,12 @@
 
   // ------------------------------------------------------------------ boot
   const style = document.createElement('style'); style.id = 'iv-terms-css'; style.textContent = STYLE; document.head.appendChild(style);
-  const ready = fetch(window.__ivTermsData || 'terms.json').then((r) => { if (!r.ok) throw new Error('terms.json ' + r.status); return r.json(); }).then((d) => { compile(d); return window.IVTerms; });
+  // A failed fetch is forgotten, so the next ask (a tap, a reading, Library search) tries again instead of reusing the rejection.
+  let readyP = null;
+  const fetchData = () => (readyP = fetch(window.__ivTermsData || 'terms.json').then((r) => { if (!r.ok) throw new Error('terms.json ' + r.status); return r.json(); }).then((d) => { compile(d); return window.IVTerms; }, (e) => { readyP = null; throw e; }));
+  fetchData();
   window.IVTerms = {
-    ready, scan, open, close, toggle, index, findEntries, libSearch,
+    get ready() { return readyP || fetchData(); }, scan, open, close, toggle, restore, index, findEntries, libSearch,
     get data() { return D; },
     matchText: (s) => (IDX ? matches(s) : []),
   };

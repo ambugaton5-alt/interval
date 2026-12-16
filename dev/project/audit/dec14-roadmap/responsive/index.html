@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Playing and reading</title>
+<style>
+@font-face{font-family:Instrument;src:url(../../../../../fonts/folio-instrument-normal-2ee17598a9.woff2)}
+@font-face{font-family:Newsreader;src:url(../../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+:root{--paper:#f8f7f2;--ink:#201f1d;--rule:#d4d2c9;--green:#1e624c;--muted:#605f57;color:var(--ink);background:var(--paper);font:16px/1.45 Instrument,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px clamp(14px,3.5vw,70px) 32px;max-width:1920px}
+header,nav,.row,.choices,footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,nav,.row,footer{justify-content:space-between}
+header{padding-bottom:16px;border-bottom:1px solid var(--rule)}
+h1{font:normal clamp(26px,3.4vw,44px)/1 Newsreader,Georgia,serif;letter-spacing:-.025em;margin:8px 0 0}
+small,.stamp{font-size:13px;letter-spacing:.075em;font-weight:600;text-transform:uppercase}
+small{color:var(--green)}
+.stamp{display:flex;align-items:center;gap:9px}
+.stamp:before{content:"";width:10px;height:10px;transform:rotate(45deg);background:var(--green)}
+nav{margin:14px 0}
+.choices{gap:3px}
+button,select{color:inherit;background:transparent;border:1px solid transparent;min-height:44px;cursor:pointer;padding:7px 14px;font:inherit;font-weight:560;border-radius:8px}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+button:not([aria-pressed=true]):hover,select:hover{background:#edece6}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #297bb8;outline-offset:2px}
+button:disabled{display:none}
+select{border-color:var(--rule);max-width:100%;padding-right:6px}
+#editions{border:1px solid var(--rule);border-radius:10px;padding:2px}
+#editions button[aria-pressed=true]{background:var(--green)}
+#scene{display:block;max-width:100%;max-height:69vh;margin:auto;box-shadow:0 3px 16px #21221b14}
+figure{padding:0;margin:0}
+#window{background:#deddd64d;border:1px solid var(--rule);border-radius:12px;overflow:auto;max-height:78vh;padding:clamp(6px,1.3vw,20px)}
+#window[data-full] #scene{max-width:none;max-height:none}
+figcaption{padding-top:14px}
+p{margin:0;max-width:76ch}
+#stats,footer{font-size:14px;color:var(--muted)}
+#stats{font-variant-numeric:tabular-nums;margin:6px 0}
+footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--rule)}
+a{color:var(--green);text-underline-offset:3px}
+details{margin-top:20px;border-top:1px solid var(--rule)}
+summary{padding:16px 0;cursor:pointer;font-size:18px;font-weight:600;color:var(--green)}
+details p{max-width:82ch}
+.evidence{overflow:auto;margin-top:18px}
+table{border-collapse:collapse;width:100%;text-align:left}
+td,th{border-bottom:1px solid var(--rule);padding:8px 14px 8px 0;font-weight:normal}
+th{font-weight:600}
+td:first-child,th:first-child{padding-left:2px}
+td img{display:block;max-width:none}
+td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums}
+thead{color:var(--muted);font-size:14px}
+tbody td:last-child{max-width:40ch}
+[hidden]{display:none!important}
+@media(max-width:740px){
+  body{padding-top:16px}header{align-items:flex-start}.stamp{font-size:11px}nav{justify-content:flex-start;gap:8px}
+  button,select{font-size:14px;padding-inline:9px}
+  #editions{width:100%}#editions button{flex:1}#window{padding:6px}#scene{max-height:60vh}
+  #places{width:100%;justify-content:space-between}#size{width:100%}
+}
+@media(forced-colors:active){button[aria-pressed=true]{outline:3px solid ButtonText}}
+</style>
+</head>
+<body>
+<header>
+  <div><small>Interval &nbsp; / &nbsp; Layout review</small><h1>Playing and reading</h1></div>
+  <span class="stamp" id="status"></span>
+</header>
+<nav aria-label="Compare layouts">
+  <div class="choices" id="places" role="group" aria-label="Activity">
+    <button value="play">Jam Play</button><button value="write">Jam Write</button><button value="read">Lesson B03</button>
+  </div>
+  <select id="size" aria-label="Screen size">
+    <option value="laptop">Laptop · 1366 × 768</option>
+    <option value="desktop">Desktop · 1920 × 1080</option>
+    <option value="wide">Ultrawide · 3440 × 1440</option>
+    <option value="side">Landscape · 808 × 325</option>
+    <option value="small">Small phone · 320 × 600</option>
+  </select>
+  <div class="choices" id="editions" role="group" aria-label="Version">
+    <button value="current">Current</button><button value="study">Proposal</button>
+  </div>
+</nav>
+<figure>
+  <div id="window" tabindex="0" role="region" aria-label="Screen capture"><img id="scene" alt=""></div>
+  <figcaption class="row">
+    <div aria-live="polite" aria-atomic="true"><p id="prompt"></p><p id="stats"></p></div>
+    <button id="zoom" aria-pressed="false">Actual size</button>
+  </figcaption>
+</figure>
+<details id="controls">
+<summary>Compare the Folio controls in three themes</summary>
+<p>These are captures at 1366 × 768. Play, Cancel and Stop share one position. The square means the sound can be stopped, including while the band is starting. The accessible name tells you which state is active.</p>
+<div class="evidence" role="region" tabindex="0" aria-label="Control states">
+<table>
+<thead><tr><th scope="col">Action</th><th scope="col">Size in px</th><th scope="col">Day</th><th scope="col">Night</th><th scope="col">Forced colours</th><th scope="col">What to check</th></tr></thead>
+<tbody id="states"></tbody>
+</table>
+</div>
+</details>
+<footer><p>Local Chrome captures with Auto sizing and fallback lighting. Use the left and right arrow keys to switch versions.</p>
+<a href="../screen-review/index.html">All first views</a></footer>
+<script src="frames/measurements.js"></script>
+<script src="controls/states.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+const views=window.measurements.views;
+const prompts={
+  play:'Follow C to G. Can you keep the cue, the notes and Play in sight together?',
+  write:'Find Fm for bar four. Would you trade some neck width to keep the chord choices beside it?',
+  read:'Count the different notes in Em. Can you follow the figure while keeping the answer covered?',
+  side:'Find the fourth bar, F, without swiping. Check the cue and the six strings above the transport.',
+  small:'Check the space around F and the tempo controls. Try the same passage after turning the phone.'
+};
+function show(){
+  let [id,mode,version]=location.hash.slice(1).split('/');
+  const row=views.find(x=>x.id===id && x.mode===mode) || views.find(x=>x.id===id) || views[0];
+  ({id,mode}=row);
+  const phone=!row.study, proposal=version!=='current', selected=proposal?'study':'current';
+  const v=phone?row.current:row[selected];
+  el('size').value=id;
+  el('status').textContent=phone?'Local phone fix':'Desktop concept';
+  for(const b of el('places').children){
+    b.disabled=phone && b.value!=='play';
+    b.setAttribute('aria-pressed',b.value===mode);
+  }
+  for(const b of el('editions').children){
+    b.textContent=phone?(b.value==='current'?'Earlier audit':'Local build'):(b.value==='current'?'Current':'Proposal');
+    b.setAttribute('aria-pressed',b.value===selected);
+  }
+  el('window').scrollTo(0,0);
+  const shot=phone&&!proposal?'../screen-review/'+id+'-jam.jpg':'frames/'+id+'-'+mode+'-'+(phone?'current':selected)+'.jpg';
+  const image=el('scene');
+  const label=el('editions').querySelector('[aria-pressed=true]').textContent;
+  image.src=shot;
+  image.alt=label+' · '+el('size').selectedOptions[0].textContent+' · '+el('places').querySelector('[aria-pressed=true]').textContent;
+  el('prompt').textContent=prompts[phone?id:mode];
+  const [x,y,w,h]=v.board;
+  const clipped=Math.max(0,y+h-v.layout[1]);
+  const details=phone ? (proposal?'All four bars and six transport keys are reachable.':id==='side'?'Three whole bars fit.':'The last card touches the edge.') :
+    'Neck '+w+' × '+h+' CSS px · '+(clipped?clipped+' px below the screen':'Whole neck in view')+' · Auto '+v.zoom+'×';
+  el('stats').textContent=label+' · '+details;
+}
+const go=(id,mode,version)=>{location.hash=[id,mode,version].join('/')};
+const chosen=group=>el(group).querySelector('[aria-pressed=true]').value;
+el('size').onchange=()=>go(el('size').value,chosen('places'),chosen('editions'));
+for(const b of el('places').children)b.onclick=()=>go(el('size').value,b.value,chosen('editions'));
+for(const b of el('editions').children)b.onclick=()=>go(el('size').value,chosen('places'),b.value);
+el('zoom').onclick=()=>el('zoom').setAttribute('aria-pressed',el('window').toggleAttribute('data-full'));
+addEventListener('keydown',e=>{
+  if(e.target===el('size') || e.target===el('window') || e.target.closest('details') || e.altKey || e.ctrlKey || e.metaKey)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();
+    go(el('size').value,chosen('places'),e.key==='ArrowLeft'?'current':'study');
+  }
+});
+addEventListener('hashchange',show);
+show();
+for(const [id,title,description] of [
+  ['play','Play band','Start with a tap, Enter or Space.'],
+  ['cancel','Cancel band start','Cancel before the first note. Check that the button keeps focus.'],
+  ['stop','Stop band','Press as the beat changes. The band should stop on release.'],
+  ['hold','Hold this chord','The next press returns this four-bar progression to Loop.'],
+  ['keep','Keep as new','Save a copy of the Circle sketch.'],
+  ['saving','Saving','A second press cannot start another save.'],
+  ['retry','Retry a refused save','The preview stays available. Choose Keep as new again.'],
+  ['undo','Undo a save','Return to the previous song and bar. Both songs remain in Songs.'],
+  ['unavailable','Undo before editing','The key is disabled until an edit is available.'],
+  ['settings','Settings','The gear opens settings for the whole app.'],
+  ['options','Options','The sliders change this neck view.']
+]){
+  const tr=document.createElement('tr');
+  const head=document.createElement('th');head.scope='row';head.textContent=title;tr.append(head);
+  const rows=window.specimen.rows.filter(r=>r.id===id);
+  tr.insertCell().textContent=rows[0].width+' × '+rows[0].height;
+  for(const row of rows){
+    const image=new Image();
+    image.src='controls/'+row.file;
+    image.alt=row.aria.split('\n')[0].replace(/^- (button |text: )?/,'');
+    tr.insertCell().append(image);
+  }
+  tr.insertCell().textContent=description;
+  el('states').append(tr);
+}
+if(location.hash==='#controls'){el('controls').open=true;el('controls').scrollIntoView()}
+</script>
+</body>
+</html>

@@ -76,7 +76,7 @@ with sync_playwright() as p:
     page.route("**/groove.js*", late_score)
     page.goto(H.BASE + "index.html#/fretboard/map", wait_until="load"); page.wait_for_timeout(3000)
     chip = page.evaluate("()=>{const c=document.querySelector('.iv-bar-tools .iv-pulsechip'), k=document.querySelector('.iv-bar-tools [data-k=ctx-chip]'); return c ? {next: k && k.nextElementSibling===c, bpm: c.querySelector('.iv-pulsechip-bpm').textContent, m: c.querySelector('.iv-pulsechip-m').textContent} : null}")
-    check("on: the pulse chip sits beside the key chip and shows the tempo and metre", chip and chip["next"] and chip["bpm"] == "90" and chip["m"] == "4/4", json.dumps(chip))
+    check("on: the pulse chip sits beside the key chip and shows the shared tempo and metre", chip and chip["next"] and chip["bpm"] == "92" and chip["m"] == "4/4", json.dumps(chip))
     # the metronome's file is served before the score's, as a slow network may: it must still wait for the score
     page.click(".iv-pulsechip"); page.wait_for_selector("[data-k=pulse-go]", timeout=20000); page.wait_for_timeout(500)
     page.unroute("**/groove.js*")
@@ -93,17 +93,17 @@ with sync_playwright() as p:
       return {plan: !!(tr.opts&&tr.opts.plan), playing: B.playing, n: ev.length, voices:[...new Set(ev.map(e=>e.voice))], f: ev.map(e=>e.f), acc: ev.map(e=>!!e.accent), sr: tr.sr, kit: B.kitState.click}}""")
     check("on: Start plays a plan on the band's transport", run["plan"] and run["playing"], json.dumps({k: run[k] for k in ("plan", "playing")}))
     check("on: the clicks are recorded (voice W) and kits/click loads", run["voices"] == ["W"] and run["kit"] in ("ready", "loading"), json.dumps({"v": run["voices"], "kit": run["kit"]}))
-    spb = 60 / 90 * run["sr"]
+    spb = 60 / 92 * run["sr"]
     d = [run["f"][i] - run["f"][0] for i in range(len(run["f"]))]
     whole = all(abs(x / spb - round(x / spb)) * spb <= 1 for x in d)
-    check("clock_one: every click a whole number of beats from the first, to the sample (90 bpm)", run["n"] >= 5 and whole, json.dumps(d[:8]))
+    check("clock_one: every click a whole number of beats from the first, to the sample (92 bpm)", run["n"] >= 5 and whole, json.dumps(d[:8]))
     check("on: the one is accented, the other beats are not", run["acc"][:4] == [True, False, False, False], json.dumps(run["acc"][:8]))
     # a tempo change lands at the next bar
     page.evaluate("()=>{window.__ev=[]; window.IntervalRhythm.setPulse({bpm:120})}")
     page.wait_for_timeout(3600)
     f2 = page.evaluate("()=>window.__ev.filter(e=>e.inst==='click').map(e=>e.f)")
     gaps = sorted(set(round((f2[i + 1] - f2[i]) / run["sr"], 3) for i in range(len(f2) - 1)))
-    check("on: a tempo change lands at the next bar (beats 0.667 s, then 0.5 s)", 0.5 in gaps and len(f2) >= 4, json.dumps(gaps))
+    check("on: a tempo change lands at the next bar (beats 0.652 s, then 0.5 s)", 0.5 in gaps and len(f2) >= 4, json.dumps(gaps))
     chip2 = page.evaluate("()=>document.querySelector('.iv-pulsechip-bpm').textContent")
     check("on: the chip follows the tempo", chip2 == "120", chip2)
     # thinning: two bars on, two off

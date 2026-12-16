@@ -1,0 +1,210 @@
+{
+  "page": "2725d84b4ec52d204194583c718450bda88aa811722c3f9b1ca90563d79580bf",
+  "counts": {
+    "Reading": 185,
+    "Collection": 10,
+    "Example": 213,
+    "Variation": 914,
+    "Term": 320,
+    "Home card": 134,
+    "Practice level": 99,
+    "Lens exercise": 16,
+    "Lens": 13,
+    "Demonstration": 8,
+    "Program": 5,
+    "Phrase": 147,
+    "Development": 12,
+    "Instrument note": 3,
+    "Progression": 169,
+    "Jam track": 66,
+    "Template": 61,
+    "Rhythm": 209,
+    "Style": 57,
+    "Kit": 13,
+    "Guitar voice": 7,
+    "Bass voice": 14,
+    "Keyboard voice": 32,
+    "Guitar part": 12,
+    "Keyboard part": 8,
+    "Rig": 24,
+    "Bass mix": 15
+  },
+  "events": 17729,
+  "blocks": 4359,
+  "countsByKind": {
+    "p": 2252,
+    "figure": 175,
+    "h2": 844,
+    "check": 174,
+    "table": 206,
+    "tool": 281,
+    "lens": 18,
+    "img": 14,
+    "quote": 183,
+    "lab": 53,
+    "ul": 88,
+    "h3": 3,
+    "ol": 56,
+    "video": 3,
+    "checkpoint": 9
+  },
+  "practiceSteps": 18,
+  "bars": 2095,
+  "sections": 267,
+  "analysisFiles": {
+    "content-text.json": "0d7e8a5ef81b7b392d0128102a107ae1f0f3d334dccf4749fce5ae20afd034c5",
+    "terms.json": "76491744f72032f83673eabe2cdf5ef2e452928c5c9391a8b6d06b9e264a2ecb",
+    "facts.json": "50a1b3ab9eaf6cf988ac7d2badace1539466f6b90990633dbce9408380facf93",
+    "licks.json": "0ea8c0bf9115e232120809651809840bfb6f82fd94b1ff0e55d0adf4dd918a44",
+    "tracks-v2.json": "795d700e65e3eaf99187a7bf14b92b81348dc6f44e69efecaa7c18faefc175b7",
+    "bandtext.json": "8c4b2aa2671341fd9422ee38ac8bc9a3a2474ffb12644874ff88a61229a990b2",
+    "band-catalogue.json": "6247733cf31931ef5a6cc2afd3e76928631fb7e0ef50811cd1a703eae2c980d4",
+    "rig/rigs.json": "2549e27a76c4b093c5254dd8fc25ce90f223d4decd7f00e8530e28474e0c7edc",
+    "bassrigs.json": "30c29c826ab590283c796699b32717a030dccbf51549cd74bd20c01d1c1675e1",
+    "tour.js": "0601f3ba9bf6edaa1c5302bc0a641cd04bafb5ad2344b31f257f743929b7a38e"
+  },
+  "withoutDirectPlacement": [
+    "uke-u01",
+    "uke-u02",
+    "uke-u03",
+    "uke-u04",
+    "uke-u05",
+    "uke-u06",
+    "uke-u07",
+    "uke-u08",
+    "uke-u09",
+    "b01-first-sound",
+    "b02-pulse",
+    "b03-together",
+    "b04-arrival",
+    "b05-subdivision",
+    "e05-addresses",
+    "e05-open",
+    "e05-string2",
+    "e05-caged",
+    "e05-capo",
+    "e05-dropd",
+    "e06-legato",
+    "e06-bend",
+    "e07-ii-v-i",
+    "e07-diatonic",
+    "e08-borrow",
+    "e09-guide",
+    "e09-common",
+    "e10-tab",
+    "e12-route",
+    "compact-grips",
+    "e14-counter",
+    "e15-bass-upper",
+    "e15-strum",
+    "mini16-roots",
+    "mini16-melody",
+    "mini16-open",
+    "e17-capo",
+    "e18-error",
+    "e19-melody-first",
+    "e20-hold",
+    "e20-thirds",
+    "e20-chord",
+    "e22-parts",
+    "e24-inside",
+    "hls-tab-first",
+    "hls-techniques",
+    "hls-first-note",
+    "hls-phrase",
+    "hls-repeats",
+    "hls-g7-c",
+    "hls-chart",
+    "hls-hold",
+    "hls-six",
+    "hls-staff",
+    "ml10-new-start",
+    "ml10-bass",
+    "e07-cadence",
+    "e08-cadences",
+    "e13-blues"
+  ],
+  "sharedHarmony": [
+    [
+      [
+        "epic",
+        "rock",
+        "4/4"
+      ],
+      [
+        "sevenrock",
+        "prog",
+        "7/8"
+      ]
+    ],
+    [
+      [
+        "turnaround",
+        "jazz",
+        "4/4"
+      ],
+      [
+        "jazzwaltzlib",
+        "jazzwaltz",
+        "3/4"
+      ]
+    ],
+    [
+      [
+        "threechord",
+        "rock",
+        "4/4"
+      ],
+      [
+        "reggae",
+        "reggae",
+        "4/4"
+      ],
+      [
+        "salsamontuno",
+        "salsa",
+        "4/4"
+      ]
+    ],
+    [
+      [
+        "quickchange",
+        "shuffle",
+        "4/4"
+      ],
+      [
+        "slow128",
+        "slowblues",
+        "12/8"
+      ]
+    ],
+    [
+      [
+        "doubleharmonic",
+        "rock",
+        "4/4"
+      ],
+      [
+        "karsilama",
+        "folk",
+        "9/8"
+      ]
+    ]
+  ],
+  "localHashes": {
+    "index.html": "2725d84b4ec52d204194583c718450bda88aa811722c3f9b1ca90563d79580bf",
+    "lenses.js": "a3dbd9c310d6314470b274a2e4c41a4e2e8e26cdcb0a1936a520357a4605b47e",
+    "practice.js": "7bf48d27083d96db7511d6743af63358804e47bad99920cb833d857b6935359c",
+    "partner.js": "82cd50e00baea56100086e939bd4bd510d9eac605f8af20f3acd26b16dc7e06b",
+    "play.js": "0f5197aa36158bd9321384ae4c3e0f087a35c10dd0b73e4381b022415c611130",
+    "content.json": "da072f352786dffd495cb82e91301ab6a51c309f0b5704f050cc4f3e1de2ae1f"
+  },
+  "differsFromRelease": [
+    "index.html",
+    "lenses.js",
+    "practice.js",
+    "partner.js",
+    "play.js",
+    "content.json"
+  ]
+}

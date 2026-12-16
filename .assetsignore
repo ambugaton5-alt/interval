@@ -14,3 +14,5 @@ Interval.exe
 *.zip
 .gitignore
 .assetsignore
+# every other root dotfile too (a stray .env must never deploy); tools/site.sh already skips them
+.*

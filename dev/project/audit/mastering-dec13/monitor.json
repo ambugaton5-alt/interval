@@ -1,0 +1,875 @@
+{
+  "inputs": {
+    "audio/band-engine.js": {
+      "before": "ac22dfbacbc2c223d8b7bb084d5ac4ff0f603a13c105a73af287a9815bf45894",
+      "after": "fe608666dd1d7d39bc52ce4a94e8095cd86729e57e0501f10446a7d43082589c"
+    },
+    "page/module/02-context-audio.js": {
+      "before": "ce5230848db96b8c2fbcd2f6571a341e62c951e0757b1951b733b545f9a57475",
+      "after": "56280cb597476efaa19ff34f41ed6269bbcd7f81a5b3aa860952aa45d4b527bc"
+    },
+    "page/band/04-catalogue-templates.js": {
+      "before": "c68a7765898a4819e0b52b02e3643e35690ca938d0ca7619a5fe94a170657fd3",
+      "after": "f2665e78b808f2e4eb99ec25e3c5c958dc9e127600d33c3d2ed4e1fc85aa1e7b"
+    },
+    "page/band/05-transport-io.js": {
+      "before": "d9603aefe2e60b6d9466f09bf38b787fa616c7c689f05c86e7abf9bd5278b906",
+      "after": "3c81468254f9eead7c331924ff303ac74319832a9ef9be8a0d65c97691e644b3"
+    },
+    "page/band/06-public-api.js": {
+      "before": "bb0042c4231843080005a4c325b5223bddb2b87e329f195026c3ba9db6cf467b",
+      "after": "e317685edead5d62a141e541b985ea7628c2529fef16a608e2a59f69dc8bd634"
+    }
+  },
+  "head": "bc21e71080cc9377e64055f2537d4c4176171e8c",
+  "diff": "e41ebccdf28e05f357effaed65e8a2689a7d5507c209a5317ab43406fd59c086",
+  "stockPage": "d7dbf05137b37334a0d9fc10df9b3d582cb9ff5c4803f2562a6bc73555bf67d9",
+  "trialPage": "d448a008608286f294038f82dde26a5e67b9820a23f54880eff5b35dd9ee1eb0",
+  "trialEngine": "e6f7895f52c76b89f4fbe0a09d0bfba9df0a8b73816722ee2685e78edbb92453",
+  "files": {
+    "dev/tools/monitor_trial.cjs": "74ba9fec13a5ca89f3e93246e71499fbd6283267d73b9afe8dd9b5a948fee822",
+    "dev/tools/master_controls.cjs": "322791a5331445264002c332bc53b1937b7a52fcdf243c2611c730d9183aee06",
+    "dev/tools/sound_study.cjs": "ecbd6b14bd71e8fa515fc1e3afeae4f84b067963fcdddc18eab79066237f94ee",
+    "dev/tests/rig_audio.cjs": "e68c9af6a0522619b8051f470a035dc8537ea53939099bcddfcceb1825c6a048",
+    "dev/tools/loudness.mjs": "94614af0fcefc6b861c863ab612ad0348cf6da2823bd53593690fc4db4db36a2",
+    "dev/tests/monitor_trial.cjs": "8f156c9e6212b5aa0802506953c8e95ffad552c0e733b2303b65bcb865efe453",
+    "studio-export.js": "859a687474bf49852f603b4f5975a78b1ac7695e69eec2c181c09efe0f4c5a27",
+    "studio-room.js": "7406b0beea5797d396fa1ab01938ed4d88004a7cc9cc5ed41e8cb05477c3cd3b",
+    "rig/rigs.json": "2549e27a76c4b093c5254dd8fc25ce90f223d4decd7f00e8530e28474e0c7edc",
+    "rig/riffsmith-distorted.json": "ec52e16296f96fdd1d07d1aaa699e33e17df253f026f785f135080e1eb5db007",
+    "rig/fx-worklet.js": "51cec40d0241a89d7c51983f77a7c2219a804e7dbcdc61e0706593100ab83251"
+  },
+  "chrome": "158.0.8127.109",
+  "acoustic": [
+    {
+      "volume": 0.8,
+      "clickOn": false,
+      "studio": {
+        "seed": 21,
+        "tempo": 92,
+        "frames": 775424,
+        "sr": 48000,
+        "room": true,
+        "style": "pop",
+        "rig": null,
+        "drive": 1.6,
+        "click": 0,
+        "events": "be489a19eaf8b4579ef87c62ed5c02816fb8472fc96f93915ed9fc54d2a9ca16",
+        "banks": {
+          "drs": "63af85fc86f670b99b470883a843c9790f9d68bc75d9f9aff3c21c6fda23ab65",
+          "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+          "acoustic": "96f34801a0b07e46b5575588aba4b45402e5b5498aedb6aa5fc56c846832e0b8"
+        },
+        "floatHash": "22ae9139ea310daa73ac5ea16523239145bfa4559c8d297832a9e53ea8cb1784",
+        "wavHash": "1a64070b4d56432b28898e8764ba64502080637201fb9d5cd9ef3abe760ab247",
+        "residual": -96.32432135026087,
+        "ticks": 0
+      },
+      "worker": {
+        "frames": 775424,
+        "peak": 0.40630972385406494,
+        "drive": 1.6,
+        "click": 0,
+        "ticks": 0,
+        "residual": -96.32943298450938,
+        "floatHash": "be0272637f4abf61e024e272b30a1c8e4c2cd2e75fb4dda0574d87352bd56a86"
+      },
+      "music": {
+        "hash": "22ae9139ea310daa73ac5ea16523239145bfa4559c8d297832a9e53ea8cb1784",
+        "dbtp": -7.569643091845267,
+        "reversed": "22ae9139ea310daa73ac5ea16523239145bfa4559c8d297832a9e53ea8cb1784"
+      },
+      "withClick": {
+        "hash": "6f849aef8036d9760eabd4725cc2e649789d358e8f522c68143ce961bed56e26",
+        "dbtp": -1.3794086810130533,
+        "reversed": "6f849aef8036d9760eabd4725cc2e649789d358e8f522c68143ce961bed56e26"
+      }
+    },
+    {
+      "volume": 0.4,
+      "clickOn": false,
+      "studio": {
+        "seed": 21,
+        "tempo": 92,
+        "frames": 775424,
+        "sr": 48000,
+        "room": true,
+        "style": "pop",
+        "rig": null,
+        "drive": 1.6,
+        "click": 0,
+        "events": "be489a19eaf8b4579ef87c62ed5c02816fb8472fc96f93915ed9fc54d2a9ca16",
+        "banks": {
+          "drs": "63af85fc86f670b99b470883a843c9790f9d68bc75d9f9aff3c21c6fda23ab65",
+          "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+          "acoustic": "96f34801a0b07e46b5575588aba4b45402e5b5498aedb6aa5fc56c846832e0b8"
+        },
+        "floatHash": "22ae9139ea310daa73ac5ea16523239145bfa4559c8d297832a9e53ea8cb1784",
+        "wavHash": "69568ad1f4a32042d54eee48327ab22b27a0d25f03b29f9d06528b9f6cc3d97e",
+        "residual": -96.32886820123045,
+        "ticks": 0
+      },
+      "worker": {
+        "frames": 775424,
+        "peak": 0.40630972385406494,
+        "drive": 1.6,
+        "click": 0,
+        "ticks": 0,
+        "residual": -96.32626885629071,
+        "floatHash": "be0272637f4abf61e024e272b30a1c8e4c2cd2e75fb4dda0574d87352bd56a86"
+      },
+      "music": {
+        "hash": "267ce1484e413f6c78d109406cc01639879344a0c6e4a6cd8a64b2f5ccec3c8e",
+        "dbtp": -13.59024300512489,
+        "reversed": "22ae9139ea310daa73ac5ea16523239145bfa4559c8d297832a9e53ea8cb1784"
+      },
+      "withClick": {
+        "hash": "4a03a99b9d0e68bf59e2ceb85a26293b884c5e119db594f947681263b7b926df",
+        "dbtp": -7.400008594292677,
+        "reversed": "6f849aef8036d9760eabd4725cc2e649789d358e8f522c68143ce961bed56e26"
+      }
+    },
+    {
+      "volume": 0.4,
+      "clickOn": true,
+      "studio": {
+        "seed": 21,
+        "tempo": 92,
+        "frames": 775424,
+        "sr": 48000,
+        "room": true,
+        "style": "pop",
+        "rig": null,
+        "drive": 1.6,
+        "click": 0,
+        "events": "a7200b15c90cfc673fd554b104fd47f8033f6961ebf69d796742e4512de79172",
+        "banks": {
+          "drs": "63af85fc86f670b99b470883a843c9790f9d68bc75d9f9aff3c21c6fda23ab65",
+          "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+          "acoustic": "96f34801a0b07e46b5575588aba4b45402e5b5498aedb6aa5fc56c846832e0b8"
+        },
+        "floatHash": "22ae9139ea310daa73ac5ea16523239145bfa4559c8d297832a9e53ea8cb1784",
+        "wavHash": "1f7f70f2f88ee3df4d978d583173423f218e704a9efb163d8a150491679666fd",
+        "residual": -96.3309177311814,
+        "ticks": 16
+      },
+      "worker": {
+        "frames": 775424,
+        "peak": 0.40630972385406494,
+        "drive": 1.6,
+        "click": 0,
+        "ticks": 16,
+        "residual": -96.3356288658474,
+        "floatHash": "be0272637f4abf61e024e272b30a1c8e4c2cd2e75fb4dda0574d87352bd56a86"
+      }
+    },
+    {
+      "volume": 0,
+      "clickOn": true,
+      "studio": {
+        "seed": 21,
+        "tempo": 92,
+        "frames": 775424,
+        "sr": 48000,
+        "room": true,
+        "style": "pop",
+        "rig": null,
+        "drive": 1.6,
+        "click": 0,
+        "events": "a7200b15c90cfc673fd554b104fd47f8033f6961ebf69d796742e4512de79172",
+        "banks": {
+          "drs": "63af85fc86f670b99b470883a843c9790f9d68bc75d9f9aff3c21c6fda23ab65",
+          "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+          "acoustic": "96f34801a0b07e46b5575588aba4b45402e5b5498aedb6aa5fc56c846832e0b8"
+        },
+        "floatHash": "22ae9139ea310daa73ac5ea16523239145bfa4559c8d297832a9e53ea8cb1784",
+        "wavHash": "5defc98e8fc2d38920e05fd99be14c45c2f6598f1ebe03b3c536901060d4226e",
+        "residual": -96.32410838233056,
+        "ticks": 16
+      },
+      "worker": {
+        "frames": 775424,
+        "peak": 0.40630972385406494,
+        "drive": 1.6,
+        "click": 0,
+        "ticks": 16,
+        "residual": -96.32991367660554,
+        "floatHash": "be0272637f4abf61e024e272b30a1c8e4c2cd2e75fb4dda0574d87352bd56a86"
+      }
+    }
+  ],
+  "heavy": [
+    {
+      "volume": 0.8,
+      "clickOn": false,
+      "studio": {
+        "seed": 21,
+        "tempo": 122,
+        "frames": 590592,
+        "sr": 48000,
+        "room": true,
+        "style": "djent",
+        "rig": "djent_8string",
+        "model": "riffsmith-distorted.json",
+        "drive": 1.6,
+        "click": 0,
+        "events": "f8b4e8843fba51923e238df7605ca4430c7e01a2636ab628abb2af7267435f52",
+        "banks": {
+          "metal": "f0365800ff2edc8c80611bd6762d18835657636dfff0e004b68151e82fe1a4db",
+          "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+          "electric": "f0af6d50132d7935e6e290252c273c128c43deace8193282a41f538a42e08305",
+          "bass": "165904ed2dbd8e8a87ec27e9a6bf10f6b0f85bfe202a0e6049a10e214203d540",
+          "pick": "ba070cf9f5f2f5e3752a608d4738781e1688595796817c6f28c5a2898a5c87ba",
+          "chug": "ba61ba564346456f3f8c546e39b25693acc007759dd64a618630216d10519a39"
+        },
+        "floatHash": "06057333fe0852672ab50246f6eb5136a755fc047eb10d6ab578b8bdf287f953",
+        "wavHash": "9aa5e72a5171f26a2fae78a1a9bc2d7c08d2bb9ab8c76633ede215afb2479497",
+        "residual": -96.32788555139074,
+        "ticks": 0
+      },
+      "worker": {
+        "frames": 590592,
+        "peak": 0.8609938025474548,
+        "drive": 1.6,
+        "click": 0,
+        "ticks": 0,
+        "residual": -96.32821527720975,
+        "floatHash": "59d589726d8555b48178e6588107e0aba4e7d237ab59e065f29b0788c297a98e"
+      },
+      "music": {
+        "hash": "06057333fe0852672ab50246f6eb5136a755fc047eb10d6ab578b8bdf287f953",
+        "dbtp": -1.28051683415602,
+        "reversed": "06057333fe0852672ab50246f6eb5136a755fc047eb10d6ab578b8bdf287f953"
+      },
+      "withClick": {
+        "hash": "b2a0b087cbb715ab6d7712635f22c64c7ef59b00a37d467b342d41168bcff6f2",
+        "dbtp": -1.28051683415602,
+        "reversed": "b2a0b087cbb715ab6d7712635f22c64c7ef59b00a37d467b342d41168bcff6f2"
+      }
+    },
+    {
+      "volume": 0.4,
+      "clickOn": false,
+      "studio": {
+        "seed": 21,
+        "tempo": 122,
+        "frames": 590592,
+        "sr": 48000,
+        "room": true,
+        "style": "djent",
+        "rig": "djent_8string",
+        "model": "riffsmith-distorted.json",
+        "drive": 1.6,
+        "click": 0,
+        "events": "f8b4e8843fba51923e238df7605ca4430c7e01a2636ab628abb2af7267435f52",
+        "banks": {
+          "metal": "f0365800ff2edc8c80611bd6762d18835657636dfff0e004b68151e82fe1a4db",
+          "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+          "electric": "f0af6d50132d7935e6e290252c273c128c43deace8193282a41f538a42e08305",
+          "bass": "165904ed2dbd8e8a87ec27e9a6bf10f6b0f85bfe202a0e6049a10e214203d540",
+          "pick": "ba070cf9f5f2f5e3752a608d4738781e1688595796817c6f28c5a2898a5c87ba",
+          "chug": "ba61ba564346456f3f8c546e39b25693acc007759dd64a618630216d10519a39"
+        },
+        "floatHash": "06057333fe0852672ab50246f6eb5136a755fc047eb10d6ab578b8bdf287f953",
+        "wavHash": "3105097d870c4523c8e4f589893eb71b1c17bc7d4b1d607bff07bf27d13006cb",
+        "residual": -96.33613562234835,
+        "ticks": 0
+      },
+      "worker": {
+        "frames": 590592,
+        "peak": 0.8609938025474548,
+        "drive": 1.6,
+        "click": 0,
+        "ticks": 0,
+        "residual": -96.32574520352874,
+        "floatHash": "59d589726d8555b48178e6588107e0aba4e7d237ab59e065f29b0788c297a98e"
+      },
+      "music": {
+        "hash": "8573ffb6555ab1102be1284b2ad441a7602a36f2e08eca15f1ca99f7547dbbdb",
+        "dbtp": -7.301116747435644,
+        "reversed": "06057333fe0852672ab50246f6eb5136a755fc047eb10d6ab578b8bdf287f953"
+      },
+      "withClick": {
+        "hash": "160eece0d385fc53c55152323b4dbe44513d75130eddab4629b137d66380f69a",
+        "dbtp": -7.301116747435644,
+        "reversed": "b2a0b087cbb715ab6d7712635f22c64c7ef59b00a37d467b342d41168bcff6f2"
+      }
+    },
+    {
+      "volume": 0.4,
+      "clickOn": true,
+      "studio": {
+        "seed": 21,
+        "tempo": 122,
+        "frames": 590592,
+        "sr": 48000,
+        "room": true,
+        "style": "djent",
+        "rig": "djent_8string",
+        "model": "riffsmith-distorted.json",
+        "drive": 1.6,
+        "click": 0,
+        "events": "efe3732a6089dfe71060ff784d0c19e513422a9a3189f8b48b0a6b195cc064d0",
+        "banks": {
+          "metal": "f0365800ff2edc8c80611bd6762d18835657636dfff0e004b68151e82fe1a4db",
+          "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+          "electric": "f0af6d50132d7935e6e290252c273c128c43deace8193282a41f538a42e08305",
+          "bass": "165904ed2dbd8e8a87ec27e9a6bf10f6b0f85bfe202a0e6049a10e214203d540",
+          "pick": "ba070cf9f5f2f5e3752a608d4738781e1688595796817c6f28c5a2898a5c87ba",
+          "chug": "ba61ba564346456f3f8c546e39b25693acc007759dd64a618630216d10519a39"
+        },
+        "floatHash": "06057333fe0852672ab50246f6eb5136a755fc047eb10d6ab578b8bdf287f953",
+        "wavHash": "b883d7281f3853774c60dd364e9426fe60645a3ae279f659219fbd8f74bf210a",
+        "residual": -96.33295504627176,
+        "ticks": 16
+      },
+      "worker": {
+        "frames": 590592,
+        "peak": 0.8609938025474548,
+        "drive": 1.6,
+        "click": 0,
+        "ticks": 16,
+        "residual": -96.33070887958637,
+        "floatHash": "59d589726d8555b48178e6588107e0aba4e7d237ab59e065f29b0788c297a98e"
+      }
+    },
+    {
+      "volume": 0,
+      "clickOn": true,
+      "studio": {
+        "seed": 21,
+        "tempo": 122,
+        "frames": 590592,
+        "sr": 48000,
+        "room": true,
+        "style": "djent",
+        "rig": "djent_8string",
+        "model": "riffsmith-distorted.json",
+        "drive": 1.6,
+        "click": 0,
+        "events": "efe3732a6089dfe71060ff784d0c19e513422a9a3189f8b48b0a6b195cc064d0",
+        "banks": {
+          "metal": "f0365800ff2edc8c80611bd6762d18835657636dfff0e004b68151e82fe1a4db",
+          "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+          "electric": "f0af6d50132d7935e6e290252c273c128c43deace8193282a41f538a42e08305",
+          "bass": "165904ed2dbd8e8a87ec27e9a6bf10f6b0f85bfe202a0e6049a10e214203d540",
+          "pick": "ba070cf9f5f2f5e3752a608d4738781e1688595796817c6f28c5a2898a5c87ba",
+          "chug": "ba61ba564346456f3f8c546e39b25693acc007759dd64a618630216d10519a39"
+        },
+        "floatHash": "06057333fe0852672ab50246f6eb5136a755fc047eb10d6ab578b8bdf287f953",
+        "wavHash": "d5b00459f34ab273ba80230891621448d5822be433bfe9c7328dbd6456beca2b",
+        "residual": -96.32610160271638,
+        "ticks": 16
+      },
+      "worker": {
+        "frames": 590592,
+        "peak": 0.8609938025474548,
+        "drive": 1.6,
+        "click": 0,
+        "ticks": 16,
+        "residual": -96.33175588605845,
+        "floatHash": "59d589726d8555b48178e6588107e0aba4e7d237ab59e065f29b0788c297a98e"
+      }
+    }
+  ],
+  "liveRunner": "0c9bcd572c6da7c2e4ca918e31ea6a2bdec754c7edf9c29976215edadec20ec9",
+  "stock": {
+    "saved": 0,
+    "sr": 48000,
+    "fallback": false,
+    "silent": {
+      "peak": 0.3409467935562134,
+      "engine": 0.41813895106315613
+    },
+    "audible": {
+      "peak": 0.09568339586257935,
+      "engine": 0.097953662276268
+    },
+    "levels": {}
+  },
+  "live": [
+    {
+      "saved": 0,
+      "sr": 44100,
+      "fallback": false,
+      "silent": {
+        "peak": 0,
+        "engine": 0.39269062876701355
+      },
+      "audible": {
+        "peak": 0.09502270817756653,
+        "engine": 0.10024622827768326
+      },
+      "levels": {
+        "jam": [
+          1.6,
+          1.6,
+          1.6
+        ],
+        "single": [
+          1.5,
+          1.5,
+          1.5
+        ],
+        "preview": [
+          1.45,
+          1.45,
+          1.45
+        ],
+        "restart": {
+          "peak": 0,
+          "engine": 0.3184891939163208
+        }
+      }
+    },
+    {
+      "saved": 0,
+      "sr": 44100,
+      "fallback": true,
+      "silent": {
+        "peak": 0,
+        "engine": 0.30519843101501465
+      },
+      "audible": {
+        "peak": 0.09865489602088928,
+        "engine": 0.09655347466468811
+      },
+      "levels": {
+        "jam": [
+          1.6,
+          1.6,
+          1.6
+        ],
+        "single": [
+          1.5,
+          1.5,
+          1.5
+        ],
+        "preview": [
+          1.45,
+          1.45,
+          1.45
+        ],
+        "restart": {
+          "peak": 0,
+          "engine": 0.2890453338623047
+        }
+      }
+    },
+    {
+      "saved": 0,
+      "sr": 48000,
+      "fallback": false,
+      "silent": {
+        "peak": 0,
+        "engine": 0.4181390106678009
+      },
+      "audible": {
+        "peak": 0.09568339586257935,
+        "engine": 0.09545787423849106
+      },
+      "levels": {
+        "jam": [
+          1.6,
+          1.6,
+          1.6
+        ],
+        "single": [
+          1.5,
+          1.5,
+          1.5
+        ],
+        "preview": [
+          1.45,
+          1.45,
+          1.45
+        ],
+        "restart": {
+          "peak": 0,
+          "engine": 0.3130677044391632
+        }
+      }
+    },
+    {
+      "saved": 0,
+      "sr": 48000,
+      "fallback": true,
+      "silent": {
+        "peak": 0,
+        "engine": 0.34402039647102356
+      },
+      "audible": {
+        "peak": 0.10029527544975281,
+        "engine": 0.23082658648490906
+      },
+      "levels": {
+        "jam": [
+          1.6,
+          1.6,
+          1.6
+        ],
+        "single": [
+          1.5,
+          1.5,
+          1.5
+        ],
+        "preview": [
+          1.45,
+          1.45,
+          1.45
+        ],
+        "restart": {
+          "peak": 0,
+          "engine": 0.28782978653907776
+        }
+      }
+    }
+  ],
+  "rig": [
+    {
+      "status": {
+        "state": "on",
+        "why": "",
+        "model": "riffsmith-distorted.json",
+        "voice": "crunch",
+        "rig": "user_quiet_mid",
+        "fxChain": true,
+        "slim": 0,
+        "full": false
+      },
+      "retained": -7,
+      "amped": true,
+      "match": {
+        "rms": -27.168702818157943,
+        "residual": -96.33252386758255
+      },
+      "control": {
+        "rms": -27.168702818157943,
+        "residual": -31.901554385287323
+      },
+      "volume": 0.8
+    },
+    {
+      "status": {
+        "state": "on",
+        "why": "",
+        "model": "riffsmith-distorted.json",
+        "voice": "crunch",
+        "rig": "user_quiet_mid",
+        "fxChain": true,
+        "slim": -1,
+        "full": true
+      },
+      "retained": -7,
+      "amped": true,
+      "match": {
+        "rms": -27.170410572332994,
+        "residual": -96.32369852254055
+      },
+      "control": {
+        "rms": -27.170410572332994,
+        "residual": -32.32938900043149
+      },
+      "hd": "ready",
+      "volume": 0.8
+    },
+    {
+      "status": {
+        "state": "on",
+        "why": "",
+        "model": "riffsmith-distorted.json",
+        "voice": "crunch",
+        "rig": "user_quiet_mid",
+        "fxChain": true,
+        "slim": 0,
+        "full": false
+      },
+      "retained": -7,
+      "amped": true,
+      "match": {
+        "rms": -33.189302731437564,
+        "residual": -96.33012838011837
+      },
+      "control": {
+        "rms": -33.189302731437564,
+        "residual": -31.90155113640284
+      },
+      "volume": 0.4
+    },
+    {
+      "status": {
+        "state": "on",
+        "why": "",
+        "model": "riffsmith-distorted.json",
+        "voice": "crunch",
+        "rig": "user_quiet_mid",
+        "fxChain": true,
+        "slim": -1,
+        "full": true
+      },
+      "retained": -7,
+      "amped": true,
+      "match": {
+        "rms": -33.191010485612615,
+        "residual": -96.32775027759399
+      },
+      "control": {
+        "rms": -33.191010485612615,
+        "residual": -32.329399235120874
+      },
+      "hd": "ready",
+      "volume": 0.4
+    }
+  ],
+  "stereoCheck": {
+    "inputs": {
+      "audio/band-engine.js": {
+        "before": "ac22dfbacbc2c223d8b7bb084d5ac4ff0f603a13c105a73af287a9815bf45894",
+        "after": "fe608666dd1d7d39bc52ce4a94e8095cd86729e57e0501f10446a7d43082589c"
+      },
+      "page/module/02-context-audio.js": {
+        "before": "aa55b42b119b69355c6a0aff1f162b98c3482d1d53a0731387ff11f3ad3b83a4",
+        "after": "9ff1ab2f2cb56962989beab33013829e4a83740d95d3d2d0ca00e1a7c0a08041"
+      },
+      "page/band/04-catalogue-templates.js": {
+        "before": "c68a7765898a4819e0b52b02e3643e35690ca938d0ca7619a5fe94a170657fd3",
+        "after": "f2665e78b808f2e4eb99ec25e3c5c958dc9e127600d33c3d2ed4e1fc85aa1e7b"
+      },
+      "page/band/05-transport-io.js": {
+        "before": "d9603aefe2e60b6d9466f09bf38b787fa616c7c689f05c86e7abf9bd5278b906",
+        "after": "3c81468254f9eead7c331924ff303ac74319832a9ef9be8a0d65c97691e644b3"
+      },
+      "page/band/06-public-api.js": {
+        "before": "bb0042c4231843080005a4c325b5223bddb2b87e329f195026c3ba9db6cf467b",
+        "after": "e317685edead5d62a141e541b985ea7628c2529fef16a608e2a59f69dc8bd634"
+      }
+    },
+    "head": "bc21e71080cc9377e64055f2537d4c4176171e8c",
+    "diff": "2d984c67ba156ad14dcbcb80abdb49d87a2e1d9c26a753ae5588ece897e1b03e",
+    "stockPage": "790126f9a8726e0614cab3ebfc1df73448b00d81250be94854d58727f8b6787f",
+    "trialPage": "dcc04ad8d3c79347e1aba9598b926b34476bb7d0fbf0c5d74d63e449ac1d01f7",
+    "trialEngine": "e6f7895f52c76b89f4fbe0a09d0bfba9df0a8b73816722ee2685e78edbb92453",
+    "files": {
+      "dev/tools/monitor_trial.cjs": "a177dc00f30060a200de2e97f3c15169d1358498e2059875f70d5e5d0777cd2f",
+      "dev/tools/master_controls.cjs": "322791a5331445264002c332bc53b1937b7a52fcdf243c2611c730d9183aee06",
+      "dev/tools/sound_study.cjs": "ecbd6b14bd71e8fa515fc1e3afeae4f84b067963fcdddc18eab79066237f94ee",
+      "dev/tests/rig_audio.cjs": "e68c9af6a0522619b8051f470a035dc8537ea53939099bcddfcceb1825c6a048",
+      "dev/tools/loudness.mjs": "94614af0fcefc6b861c863ab612ad0348cf6da2823bd53593690fc4db4db36a2",
+      "dev/tests/monitor_trial.cjs": "4aa6691b7b6f5954fe3afd93577810f848bc3c8988cd70bc217278c04fb9d5fb",
+      "studio-export.js": "859a687474bf49852f603b4f5975a78b1ac7695e69eec2c181c09efe0f4c5a27",
+      "studio-room.js": "7406b0beea5797d396fa1ab01938ed4d88004a7cc9cc5ed41e8cb05477c3cd3b",
+      "rig/rigs.json": "2549e27a76c4b093c5254dd8fc25ce90f223d4decd7f00e8530e28474e0c7edc",
+      "rig/riffsmith-distorted.json": "ec52e16296f96fdd1d07d1aaa699e33e17df253f026f785f135080e1eb5db007",
+      "rig/fx-worklet.js": "51cec40d0241a89d7c51983f77a7c2219a804e7dbcdc61e0706593100ab83251"
+    },
+    "chrome": "158.0.8127.109",
+    "stock": {
+      "saved": 0,
+      "sr": 48000,
+      "fallback": false,
+      "silent": {
+        "peak": 0.41813895106315613,
+        "peaks": [
+          0.41813895106315613,
+          0.2652446925640106
+        ],
+        "engine": 0.38797545433044434
+      },
+      "audible": {
+        "peak": 0.12095446139574051,
+        "peaks": [
+          0.12095446139574051,
+          0.07516542077064514
+        ],
+        "engine": 0.09545787423849106
+      },
+      "levels": {}
+    },
+    "live": [
+      {
+        "saved": 0,
+        "sr": 44100,
+        "fallback": false,
+        "silent": {
+          "peak": 0,
+          "peaks": [
+            0,
+            0
+          ],
+          "engine": 0.42377883195877075
+        },
+        "audible": {
+          "peak": 0.14499631524085999,
+          "peaks": [
+            0.14499631524085999,
+            0.09043504297733307
+          ],
+          "engine": 0.1102464497089386
+        },
+        "levels": {
+          "jam": [
+            1.6,
+            1.6,
+            1.6
+          ],
+          "single": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "preview": [
+            1.45,
+            1.45,
+            1.45
+          ],
+          "restart": {
+            "peak": 0,
+            "peaks": [
+              0,
+              0
+            ],
+            "engine": 0.3184891939163208
+          }
+        }
+      },
+      {
+        "saved": 0,
+        "sr": 44100,
+        "fallback": true,
+        "silent": {
+          "peak": 0,
+          "peaks": [
+            0,
+            0
+          ],
+          "engine": 0.30520176887512207
+        },
+        "audible": {
+          "peak": 0.11918704211711884,
+          "peaks": [
+            0.11918704211711884,
+            0.08055464178323746
+          ],
+          "engine": 0.09654945880174637
+        },
+        "levels": {
+          "jam": [
+            1.6,
+            1.6,
+            1.6
+          ],
+          "single": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "preview": [
+            1.45,
+            1.45,
+            1.45
+          ],
+          "restart": {
+            "peak": 0,
+            "peaks": [
+              0,
+              0
+            ],
+            "engine": 0.2895905673503876
+          }
+        }
+      },
+      {
+        "saved": 0,
+        "sr": 48000,
+        "fallback": false,
+        "silent": {
+          "peak": 0,
+          "peaks": [
+            0,
+            0
+          ],
+          "engine": 0.38797542452812195
+        },
+        "audible": {
+          "peak": 0.12095446139574051,
+          "peaks": [
+            0.12095446139574051,
+            0.07516542077064514
+          ],
+          "engine": 0.09545788168907166
+        },
+        "levels": {
+          "jam": [
+            1.6,
+            1.6,
+            1.6
+          ],
+          "single": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "preview": [
+            1.45,
+            1.45,
+            1.45
+          ],
+          "restart": {
+            "peak": 0,
+            "peaks": [
+              0,
+              0
+            ],
+            "engine": 0.3091854453086853
+          }
+        }
+      },
+      {
+        "saved": 0,
+        "sr": 48000,
+        "fallback": true,
+        "silent": {
+          "peak": 0,
+          "peaks": [
+            0,
+            0
+          ],
+          "engine": 0.301322340965271
+        },
+        "audible": {
+          "peak": 0.11988391727209091,
+          "peaks": [
+            0.11988391727209091,
+            0.08086363971233368
+          ],
+          "engine": 0.0908237025141716
+        },
+        "levels": {
+          "jam": [
+            1.6,
+            1.6,
+            1.6
+          ],
+          "single": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "preview": [
+            1.45,
+            1.45,
+            1.45
+          ],
+          "restart": {
+            "peak": 0,
+            "peaks": [
+              0,
+              0
+            ],
+            "engine": 0.28901466727256775
+          }
+        }
+      }
+    ]
+  }
+}

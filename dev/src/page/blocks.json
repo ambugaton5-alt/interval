@@ -71,6 +71,7 @@
  },
  {
   "name": "11-iv-studio-style.css",
+  "stylesheet": "studio.css",
   "tag": "style",
   "mode": "minify-css"
  },
@@ -106,6 +107,7 @@
  },
  {
   "name": "18-iv-band-style.css",
+  "stylesheet": "band.css",
   "tag": "style",
   "mode": "minify-css"
  },
@@ -266,11 +268,13 @@
  },
  {
   "name": "58-iv-jam-v2.css",
+  "stylesheet": "jam.css",
   "tag": "style",
   "mode": "minify-css"
  },
  {
   "name": "59-iv-practice-v2.css",
+  "stylesheet": "practice.css",
   "tag": "style",
   "mode": "minify-css"
  },
@@ -301,6 +305,11 @@
  },
  {
   "name": "65-iv-index-tabs.css",
+  "tag": "style",
+  "mode": "minify-css"
+ },
+ {
+  "name": "68-iv-places.css",
   "tag": "style",
   "mode": "minify-css"
  }

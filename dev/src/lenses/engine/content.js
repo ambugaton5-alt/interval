@@ -13,83 +13,83 @@
       id: 'D01', title: 'The same sound moves', question: 'Why can one pitch live in several places?', follow: 'E02',
       setup: { tonic: 'G', scale: 'major', tuning: 'standard', fg: { kind: 'compact', from: 2 } },
       steps: [
-        { say: 'This is E3, one exact pitch. Here it is on the D string, fret 2.', state: { lens: { id: 'same', opts: {} }, anchor: P(2, 2) }, play: (m) => ev(m, [P(2, 2)], 1, 1.6) },
-        { say: 'Same pitch on the A string, fret 7. Different string, same note.', state: { lens: { id: 'same', opts: {} }, anchor: P(2, 2) }, play: (m) => ev(m, [P(1, 7)], 1, 1.6) },
-        { say: 'And on the low E string, fret 12. That one sounds a little rounder; that’s the thicker string, not a different pitch.', state: { lens: { id: 'same', opts: {} }, anchor: P(2, 2) }, play: (m) => ev(m, [P(0, 12)], 1, 1.6) },
-        { say: 'Is there a fourth E3 anywhere on this neck?', predict: { choices: [['yes', 'Yes'], ['no', 'No']], answer: 'no', after: 'No. The G string starts at G3, which is already higher than E3. Three places, one pitch.' }, state: { lens: { id: 'same', opts: {} }, anchor: P(2, 2) }, play: (m) => ev(m, [P(2, 2), P(1, 7), P(0, 12)], 1.3, 1.2) },
-        { say: 'E2 and E4 share the letter, not the pitch. Here they are next to E3, so you can hear the difference.', state: { lens: { id: 'same', opts: { octaves: true } }, anchor: P(2, 2) }, play: (m) => ev(m, [P(0, 0), P(2, 2), P(5, 0)], 1.2, 1.1) },
-        { say: 'Now move the phrase, not just the dot: E to F♯ on the D string, then the same two pitches on the A string.', state: { lens: { id: 'same', opts: {} }, anchor: P(2, 2) }, play: (m) => ev(m, [P(2, 2), P(2, 4)], 1, 1).concat(ev(m, [P(1, 7), P(1, 9)], 1, 1).map((e) => ({ ...e, beat: e.beat + 3 }))) },
+        { title: 'D string', say: 'E3 on the D string sits at fret 2.', state: { lens: { id: 'same', opts: {} }, anchor: P(2, 2) }, play: (m) => ev(m, [P(2, 2)], 1, 1.6) },
+        { title: 'A string', say: 'Fret 7 on the A string sounds the same E3 as fret 2 on the D string.', state: { lens: { id: 'same', opts: {} }, anchor: P(1, 7) }, play: (m) => ev(m, [P(1, 7)], 1, 1.6) },
+        { title: 'Low E string', say: 'Fret 12 on the thicker low E string gives E3 a rounder sound.', state: { lens: { id: 'same', opts: {} }, anchor: P(0, 12) }, play: (m) => ev(m, [P(0, 12)], 1, 1.6) },
+        { title: 'Three unisons', say: 'E3 occurs in three places. The open G string already sounds higher than E3.', state: { lens: { id: 'same', opts: {} }, anchor: P(2, 2) }, play: (m) => ev(m, [P(2, 2), P(1, 7), P(0, 12)], 1.3, 1.2) },
+        { title: 'Octaves', say: 'E2, E3 and E4 are an octave apart on either side of E3.', state: { lens: { id: 'same', opts: { octaves: true } }, anchor: P(2, 2) }, play: (m) => ev(m, [P(0, 0), P(2, 2), P(5, 0)], 1.2, 1.1) },
+        { title: 'Two-note phrase', say: 'E to F♯ sounds at frets 2 and 4 on the D string and frets 7 and 9 on the A string.', state: { lens: { id: 'same', opts: {} }, anchor: P(2, 2) }, play: (m) => ev(m, [P(2, 2), P(2, 4)], 1, 1).concat(ev(m, [P(1, 7), P(1, 9)], 1, 1).map((e) => ({ ...e, beat: e.beat + 3 }))) },
       ],
     },
     {
       id: 'D02', title: 'Why the shape bends', question: 'Why does a shape change between the G and B strings?', follow: 'E04',
       setup: { tonic: 'G', scale: 'major', tuning: 'standard', fg: { kind: 'compact', from: 2 } },
       steps: [
-        { say: 'Open D to open G: a perfect fourth, five semitones.', state: { lens: { id: 'seam', opts: { shape: 'P4' } }, anchor: P(2, 0) }, play: (m) => ev(m, [P(2, 0), P(3, 0)], 1.2, 1.2) },
-        { say: 'Open G to open B: only four semitones. A major third.', state: { lens: { id: 'seam', opts: { shape: 'P4' } }, anchor: P(3, 0) }, play: (m) => ev(m, [P(3, 0), P(4, 0)], 1.2, 1.2) },
-        { say: 'Where is the perfect fourth above G3, on the B string?', predict: { choices: [['0', 'Fret 0'], ['1', 'Fret 1'], ['2', 'Fret 2']], answer: '1', after: 'Fret 1, C4. G to B is one semitone closer than the other pairs. That’s where the extra fret comes from.' }, state: { lens: { id: 'seam', opts: { shape: 'P4' } }, anchor: P(3, 0) }, play: (m) => ev(m, [P(3, 0), P(4, 1)], 1.2, 1.4) },
-        { say: 'Climb in fourths from the low E string. The chain stays on one fret until it crosses G to B, then steps over by one.', state: { lens: { id: 'seam', opts: { shape: 'P4' } }, anchor: P(0, 3) }, play: (m) => { const out = []; let p = P(0, 3); out.push(p); for (let s = 1; s < 6; s++) { const mm = T.midiAt(m.tun, p.s, p.f) + 5; p = P(s, mm - m.tun.open[s]); out.push(p); } return ev(m, out, 0.8, 0.8); } },
-        { say: 'Octaves bend too. Two strings up is two frets along, or three when the jump crosses G to B. Count it from the tuning, not from a rule.', state: { lens: { id: 'seam', opts: { shape: 'P8' } }, anchor: P(1, 3) }, play: (m) => ev(m, [P(1, 3), P(3, 5), P(5, 8)], 1, 1) },
-        { say: 'In all-fourths tuning there is no seam, and the chain never bends. Standard tuning trades that for easier chords.', state: { tuning: 'allFourths', lens: { id: 'seam', opts: { shape: 'P4' } }, anchor: P(0, 3) }, play: (m) => ev(m, [0, 1, 2, 3, 4, 5].map((s) => P(s, 3)), 0.8, 0.8) },
+        { title: 'D to G', say: 'Open D to open G: a perfect fourth, five semitones.', state: { lens: { id: 'seam', opts: { shape: 'P4' } }, anchor: P(2, 0) }, play: (m) => ev(m, [P(2, 0), P(3, 0)], 1.2, 1.2) },
+        { title: 'G to B', say: 'Open G to open B: only four semitones. A major third.', state: { lens: { id: 'seam', opts: { shape: 'P4' } }, anchor: P(3, 0) }, play: (m) => ev(m, [P(3, 0), P(4, 0)], 1.2, 1.2) },
+        { title: 'G to C', say: 'C4 at fret 1 on the B string is a perfect fourth above open G. The G and B strings are one semitone closer than the other pairs.', state: { lens: { id: 'seam', opts: { shape: 'P4' } }, anchor: P(3, 0) }, play: (m) => ev(m, [P(3, 0), P(4, 1)], 1.2, 1.4) },
+        { title: 'Fourths', say: 'A chain of fourths from the low E string stays on the same fret until it crosses G to B, then moves up one fret.', state: { lens: { id: 'seam', opts: { shape: 'P4' } }, anchor: P(0, 3) }, play: (m) => { const out = []; let p = P(0, 3); out.push(p); for (let s = 1; s < 6; s++) { const mm = T.midiAt(m.tun, p.s, p.f) + 5; p = P(s, mm - m.tun.open[s]); out.push(p); } return ev(m, out, 0.8, 0.8); } },
+        { title: 'Octaves', say: 'An octave spans two strings and two frets. Across G to B it spans three frets.', state: { lens: { id: 'seam', opts: { shape: 'P8' } }, anchor: P(1, 3) }, play: (m) => ev(m, [P(1, 3), P(3, 5), P(5, 8)], 1, 1) },
+        { title: 'All fourths tuning', say: 'In all-fourths tuning there is no seam, and the chain never bends. Standard tuning trades that for easier chords.', state: { tuning: 'allFourths', lens: { id: 'seam', opts: { shape: 'P4' } }, anchor: P(0, 3) }, play: (m) => ev(m, [0, 1, 2, 3, 4, 5].map((s) => P(s, 3)), 0.8, 0.8) },
       ],
     },
     {
       id: 'D03', title: 'Build it before boxing it', question: 'Where do the notes of G major come from?', follow: 'E09',
       setup: { tonic: 'G', scale: 'major', tuning: 'standard', fg: { kind: 'compact', from: 2 } },
       steps: [
-        { say: 'One string, from the open G: whole, whole, half, whole, whole, whole, half. Listen to it climb.', state: { lens: { id: 'string', opts: { string: 3 } } }, play: (m) => ev(m, [0, 2, 4, 5, 7, 9, 11, 12].map((f) => P(3, f)), 0.8, 0.8) },
-        { say: 'Where does the first half step fall?', predict: { choices: [['23', 'Between 2 and 3'], ['34', 'Between 3 and 4'], ['45', 'Between 4 and 5']], answer: '34', after: 'Between 3 and 4: B to C, frets 4 and 5. The other half step is 7 to 1, F♯ to G at frets 11 and 12.' }, state: { lens: { id: 'string', opts: { string: 3 } } }, play: (m) => ev(m, [P(3, 4), P(3, 5)], 1, 1.2) },
-        { say: 'Now fold those same pitches into the fingering. Same sounds, new addresses: the hand stays put while the notes change strings.', state: { lens: { id: 'string', opts: { string: 3, fold: true } } }, play: (m) => ev(m, [P(3, 0), P(3, 2), P(3, 4), P(3, 5), P(4, 3), P(4, 5), P(5, 2), P(5, 3)], 0.8, 0.8) },
-        { say: 'Your turn next: build it on another string, in another key, with no box to lean on.', state: { lens: { id: 'string', opts: { string: 0 } } } },
+        { title: 'G string', say: 'The G major scale climbs from open G in whole, whole, half, whole, whole, whole and half steps.', state: { lens: { id: 'string', opts: { string: 3 } } }, play: (m) => ev(m, [0, 2, 4, 5, 7, 9, 11, 12].map((f) => P(3, f)), 0.8, 0.8) },
+        { title: 'Half steps', say: 'G major has two half steps. B to C spans frets 4 and 5, and F♯ to G spans frets 11 and 12.', state: { lens: { id: 'string', opts: { string: 3 } } }, play: (m) => ev(m, [P(3, 4), P(3, 5)], 1, 1.2) },
+        { title: 'Across strings', say: 'G major fits across three strings in one hand position. The pitches match the scale on the G string.', state: { lens: { id: 'string', opts: { string: 3, fold: true } } }, play: (m) => ev(m, [P(3, 0), P(3, 2), P(3, 4), P(3, 5), P(4, 3), P(4, 5), P(5, 2), P(5, 3)], 0.8, 0.8) },
+        { title: 'Low E string', say: 'The low E string holds the same G major scale. G falls at fret 3.', state: { lens: { id: 'string', opts: { string: 0 } } } },
       ],
     },
     {
       id: 'D04', title: 'One fingering opens into another', question: 'How does one box lead to the next?', follow: 'E07',
       setup: { tonic: 'G', scale: 'major', tuning: 'standard', fg: { kind: 'compact', from: 2 } },
       steps: [
-        { say: 'Home: G major, frets 2 to 5. A short route inside it first.', state: { scope: 'fingering', lens: null }, play: (m) => IL.Lenses.routeEvents(m, m.fg, 'up').slice(1, 7).map((e, i) => ({ ...e, beat: i })) },
-        { say: 'Reveal the neighbour toward the bridge, frets 5 to 8. The shared notes on fret 5 don’t move an inch.', state: { scope: 'neighbour', dir: 1, lens: null } },
-        { say: 'The horizontal move first: high E string, frets 3-5-7-8-7-5-3. A phrase that walks through the doorway and back.', state: { scope: 'bridge', bridgeKind: 'horizontal', dir: 1, lens: null }, play: (m) => (m.br.horizontal ? m.br.horizontal.events.map((e, i) => ({ beat: i, dur: 1, midi: e.midi, pos: { s: e.s, f: e.f } })) : []) },
-        { say: 'Then across the strings: G string 4-5-7, B string 5-7-8. Degrees 3 to 1, and it crosses the G–B seam on the way.', state: { scope: 'bridge', bridgeKind: 'cross', dir: 1, lens: null }, play: (m) => (m.br.cross ? m.br.cross.events.map((e, i) => ({ beat: i, dur: i === 5 ? 2 : 1, midi: e.midi, pos: { s: e.s, f: e.f } })) : []) },
-        { say: 'Now the whole neck. Your fingering is still right where you left it. Next time, start from degree 3 instead of the root.', state: { scope: 'neck', lens: null } },
+        { title: 'Frets 2–5', say: 'G major at frets 2 to 5.', state: { scope: 'fingering', lens: null }, play: (m) => IL.Lenses.routeEvents(m, m.fg, 'up').slice(1, 7).map((e, i) => ({ ...e, beat: i })) },
+        { title: 'Frets 5–8', say: 'The next position toward the bridge spans frets 5 to 8. Both positions share the notes at fret 5.', state: { scope: 'neighbour', dir: 1, lens: null } },
+        { title: 'High E string', say: 'The phrase crosses both positions on the high E string at frets 3, 5, 7, 8, 7, 5 and 3.', state: { scope: 'bridge', bridgeKind: 'horizontal', dir: 1, lens: null }, play: (m) => (m.br.horizontal ? m.br.horizontal.events.map((e, i) => ({ beat: i, dur: 1, midi: e.midi, pos: { s: e.s, f: e.f } })) : []) },
+        { title: 'G and B strings', say: 'Frets 4, 5 and 7 on the G string and 5, 7 and 8 on the B string carry the phrase from degree 3 up to the root.', state: { scope: 'bridge', bridgeKind: 'cross', dir: 1, lens: null }, play: (m) => (m.br.cross ? m.br.cross.events.map((e, i) => ({ beat: i, dur: i === 5 ? 2 : 1, midi: e.midi, pos: { s: e.s, f: e.f } })) : []) },
+        { title: 'Whole neck', say: 'The same G major notes extend across the whole neck.', state: { scope: 'neck', lens: null } },
       ],
     },
     {
       id: 'D05', title: 'A chord grows into a scale', question: 'How does a chord turn into a scale?', follow: 'E12',
       setup: { tonic: 'C', scale: 'major', tuning: 'standard', fg: { kind: 'compact', from: 7 } },
       steps: [
-        { say: 'A C major triad: C, E, G. Three landing notes.', state: { lens: { id: 'grow', opts: { stage: '1' } } }, play: 'hear:grip' },
-        { say: 'Add D and A, and the chord becomes C major pentatonic. Mostly chord, two passing notes.', state: { lens: { id: 'grow', opts: { stage: '2' } } }, play: (m) => IL.Lenses.routeEvents(m, m.fg, 'up').filter((e) => [0, 2, 4, 7, 9].includes(T.mod(e.midi - 0, 12))).slice(0, 8).map((e, i) => ({ ...e, beat: i * 0.7, dur: 0.7 })) },
-        { say: 'Add F and B: the full C major scale. The chord tones never moved.', state: { lens: { id: 'grow', opts: { stage: '3' } } }, play: (m) => IL.Lenses.routeEvents(m, m.fg, 'up').slice(0, 8).map((e, i) => ({ ...e, beat: i * 0.7, dur: 0.7 })) },
-        { say: 'The chord gives you landing notes. The scale gives you ways to travel between them. The shape outline is a group, not a picking order.', state: { lens: { id: 'grow', opts: { stage: '3' } } } },
+        { title: 'C major triad', say: 'A C major triad: C, E, G. Three landing notes.', state: { lens: { id: 'grow', opts: { stage: '1' } } }, play: 'hear:grip' },
+        { title: 'Pentatonic', say: 'Add D and A, and the chord becomes C major pentatonic. Mostly chord, two passing notes.', state: { lens: { id: 'grow', opts: { stage: '2' } } }, play: (m) => IL.Lenses.routeEvents(m, m.fg, 'up').filter((e) => [0, 2, 4, 7, 9].includes(T.mod(e.midi - 0, 12))).slice(0, 8).map((e, i) => ({ ...e, beat: i * 0.7, dur: 0.7 })) },
+        { title: 'C major scale', say: 'Add F and B: the full C major scale. The chord tones never moved.', state: { lens: { id: 'grow', opts: { stage: '3' } } }, play: (m) => IL.Lenses.routeEvents(m, m.fg, 'up').slice(0, 8).map((e, i) => ({ ...e, beat: i * 0.7, dur: 0.7 })) },
+        { title: 'Chord tones', say: 'The chord gives you landing notes. The scale gives you ways to travel between them. The shape outline is a group, not a picking order.', state: { lens: { id: 'grow', opts: { stage: '3' } } } },
       ],
     },
     {
       id: 'D06', title: 'Two stay and one moves', question: 'What changes when C becomes Am?', follow: 'E13',
       setup: { tonic: 'C', scale: 'major', tuning: 'standard', fg: { kind: 'compact', from: 2 } },
       steps: [
-        { say: 'C major on three strings: G string fret 5 is C4, B string fret 5 is E4, high E fret 3 is G4.', state: { lens: { id: 'common', opts: { voicing: [P(3, 5), P(4, 5), P(5, 3)], to: 5 } } }, play: (m) => ev(m, [P(3, 5), P(4, 5), P(5, 3)], 0.05, 2.2) },
-        { say: 'Change to A minor. Which note has to move?', predict: { choices: [['c', 'C'], ['e', 'E'], ['g', 'G']], answer: 'g', after: 'Only G moves: up two frets on the high E string, to A4. C4 and E4 stay exactly where they are.' }, state: { lens: { id: 'common', opts: { voicing: [P(3, 5), P(4, 5), P(5, 3)], to: 5 } } } },
-        { say: 'Hear C become Am with C in the bass, Am/C. It’s an inversion, not the usual root-position Am grip.', state: { lens: { id: 'common', opts: { voicing: [P(3, 5), P(4, 5), P(5, 3)], to: 5 } } }, play: 'hear:change' },
+        { title: 'C major', say: 'C major on three strings: G string fret 5 is C4, B string fret 5 is E4, high E fret 3 is G4.', state: { lens: { id: 'common', opts: { voicing: [P(3, 5), P(4, 5), P(5, 3)], to: 5 } } }, play: (m) => ev(m, [P(3, 5), P(4, 5), P(5, 3)], 0.05, 2.2) },
+        { title: 'Moving note', say: 'As C becomes Am, G moves two frets up the high E string to A4. C4 and E4 stay in place.', state: { lens: { id: 'common', opts: { voicing: [P(3, 5), P(4, 5), P(5, 3)], to: 5 } } }, play: 'hear:change' },
+        { title: 'Am/C', say: 'Hear C become Am with C in the bass, Am/C. It’s an inversion, not the usual root-position Am grip.', state: { lens: { id: 'common', opts: { voicing: [P(3, 5), P(4, 5), P(5, 3)], to: 5 } } }, play: 'hear:change' },
       ],
     },
     {
       id: 'D07', title: 'Same collection, different home', question: 'How can the same notes feel like two keys?', follow: 'E15',
       setup: { tonic: 'G', scale: 'major', tuning: 'standard', fg: { kind: 'compact', from: 2 } },
       steps: [
-        { say: 'This phrase over a held G. Listen for where it wants to rest.', state: { lens: { id: 'home', opts: { kind: 'relative' } } }, play: 'hear:home' },
-        { say: 'The very same notes over a held E. Now it’s E minor. The harmony underneath changed on purpose; that’s the experiment.', state: { lens: { id: 'home', opts: { kind: 'relative', flip: true } } }, play: 'hear:home' },
-        { say: 'Look at the board: the squares (home) moved and the degree numbers changed. Not one note moved.', state: { labels: 'degrees', lens: { id: 'home', opts: { kind: 'relative', flip: true } } } },
-        { say: 'E stays home. Listen for C becoming C♯, one note a semitone higher, everything else where it was. That’s the ♭6 of E Aeolian turning into the 6 of E Dorian.', state: { key: { tonic: 'E', scale: 'minor' }, labels: 'notes', lens: { id: 'home', opts: { kind: 'parallel', flip: true } } }, play: 'hear:home' },
+        { title: 'G major', say: 'This phrase over a held G. Listen for where it wants to rest.', state: { lens: { id: 'home', opts: { kind: 'relative' } } }, play: 'hear:home' },
+        { title: 'E minor', say: 'The very same notes over a held E. Now it’s E minor. The harmony underneath changed on purpose; that’s the experiment.', state: { lens: { id: 'home', opts: { kind: 'relative', flip: true } } }, play: 'hear:home' },
+        { title: 'Degrees', say: 'Look at the board: the squares (home) moved and the degree numbers changed. Not one note moved.', state: { labels: 'degrees', lens: { id: 'home', opts: { kind: 'relative', flip: true } } } },
+        { title: 'E Dorian', say: 'E stays home. Listen for C becoming C♯, one note a semitone higher, everything else where it was. That’s the ♭6 of E Aeolian turning into the 6 of E Dorian.', state: { key: { tonic: 'E', scale: 'minor' }, labels: 'notes', lens: { id: 'home', opts: { kind: 'parallel', flip: true } } }, play: 'hear:home' },
       ],
     },
     {
       id: 'D08', title: 'A line follows the chords', question: 'How do you make a line that follows the changes?', follow: 'E14',
       setup: { tonic: 'G', scale: 'major', tuning: 'standard', fg: { kind: 'compact', from: 2 } },
       steps: [
-        { say: 'Two chords, G then C, one bar each. One target per change: B over G, C over C. Hear the target line alone.', state: { lens: { id: 'follow', opts: { next: true } }, chord: 'G', nextChord: 'C' }, play: (m) => ev(m, [P(3, 4), P(3, 5), P(3, 4), P(3, 5)], 4, 3.6) },
-        { say: 'The same line with the harmony underneath. Notice how each target is part of its chord.', state: { lens: { id: 'follow', opts: { next: true } }, chord: 'C', nextChord: 'G' }, play: (m) => [{ beat: 0, dur: 4, chord: [55, 59, 62] }, { beat: 4, dur: 4, chord: [55, 60, 64] }, { beat: 8, dur: 4, chord: [55, 59, 62] }, { beat: 12, dur: 4, chord: [55, 60, 64] }].concat(ev(m, [P(3, 4), P(3, 5), P(3, 4), P(3, 5)], 4, 3.6)) },
-        { say: 'Now the targets go away. In the exercise, you choose your own landing note at each change.', state: { lens: { id: 'follow', opts: {} }, chord: 'G', nextChord: 'C' } },
+        { title: 'Melody', say: 'Two chords, G then C, one bar each. One target per change: B over G, C over C. Hear the target line alone.', state: { lens: { id: 'follow', opts: { next: true } }, chord: 'G', nextChord: 'C' }, play: (m) => ev(m, [P(3, 4), P(3, 5), P(3, 4), P(3, 5)], 4, 3.6) },
+        { title: 'With chords', say: 'The same line with the harmony underneath. Notice how each target is part of its chord.', state: { lens: { id: 'follow', opts: { next: true } }, chord: 'C', nextChord: 'G' }, play: (m) => [{ beat: 0, dur: 4, chord: [55, 59, 62] }, { beat: 4, dur: 4, chord: [55, 60, 64] }, { beat: 8, dur: 4, chord: [55, 59, 62] }, { beat: 12, dur: 4, chord: [55, 60, 64] }].concat(ev(m, [P(3, 4), P(3, 5), P(3, 4), P(3, 5)], 4, 3.6)) },
+        { title: 'G chord tones', say: 'The G major chord contains G, B and D. G is also in the C major chord.', state: { lens: { id: 'follow', opts: {} }, chord: 'G', nextChord: 'C' } },
       ],
     },
   ];
@@ -148,7 +148,8 @@
   // ---------------------------------------------------------------- store: local-first, versioned
   const KEY = 'interval.lenses.v1';
   const fresh = () => ({ v: 1, studies: [], attempts: [], review: [], programs: {}, reviewed: {}, prefs: {}, last: null });
-  let mem = null;
+  let mem = null, revision;
+  const stored = () => typeof IntervalStore !== 'undefined' ? IntervalStore.get(KEY) : localStorage.getItem(KEY);
   function migrate(raw) {
     if (!raw || typeof raw !== 'object') return fresh();
     const d = Object.assign(fresh(), raw);
@@ -158,11 +159,31 @@
     return d;
   }
   function load() {
-    if (mem) return mem;
-    try { mem = migrate(JSON.parse((typeof IntervalStore!=="undefined"?IntervalStore.get(KEY):localStorage.getItem(KEY)) || 'null')); } catch (e) { mem = fresh(); }
+    try {
+      const raw = stored();
+      if (mem && raw === revision) return mem;
+      revision = raw;
+      mem = migrate(JSON.parse(raw || 'null'));
+    } catch (e) { mem ||= fresh(); }
     return mem;
   }
-  function save() { try { (typeof IntervalStore!=="undefined"?IntervalStore.set(KEY, JSON.stringify(mem)):localStorage.setItem(KEY, JSON.stringify(mem))); } catch (e) {} }
+  function save() {
+    try {
+      // A retained tool view can be older than a review added in another tab.
+      // Merge fields that this view left untouched against that newer revision.
+      const raw = stored();
+      if (raw !== revision && revision !== undefined) {
+        const base = migrate(JSON.parse(revision || 'null')), latest = migrate(JSON.parse(raw || 'null'));
+        for (const k of Object.keys(latest)) {
+          if (JSON.stringify(mem[k]) === JSON.stringify(base[k])) mem[k] = latest[k];
+        }
+      }
+      const data = JSON.stringify(mem);
+      if ((typeof IntervalStore !== 'undefined' ? IntervalStore.set(KEY,data) : localStorage.setItem(KEY,data)) === false) return false;
+      revision = data;
+      return true;
+    } catch { return false; }
+  }
   const uid = (p) => p + Math.random().toString(36).slice(2, 9);
   const Store = {
     load, save,
@@ -178,12 +199,13 @@
       d.attempts.unshift(rec);
       d.attempts = d.attempts.slice(0, 400);
       // offer a small delayed-recall task next visit; the player controls it
-      if (a.independent && !a.review) {
+      if (a.independent && !a.review && !a.hosted) {
         const ex = d.review.find((r) => r.exId === a.exId && JSON.stringify(r.conditions) === JSON.stringify(a.conditions));
         const step = ex ? Math.min(3, ex.step + 1) : 0;
         const gaps = [8, 48, 6 * 24, 14 * 24]; // hours: next visit, two days, about a week, two weeks
         const due = Date.now() + gaps[step] * 3600e3;
-        if (ex) Object.assign(ex, { step, due, last: rec.id }); else d.review.push({ id: uid('rv'), exId: a.exId, conditions: a.conditions, context: a.context, step, due, last: rec.id, title: a.title });
+        const prompt = {step,due,last:rec.id,seed:a.seed,vary:a.vary,support:a.support,context:a.context};
+        if (ex) Object.assign(ex, prompt); else d.review.push({ id: uid('rv'), exId: a.exId, conditions: a.conditions, ...prompt, title: a.title });
       }
       save();
       return rec;
@@ -193,7 +215,7 @@
     dropReview(id) { const d = load(); d.review = d.review.filter((x) => x.id !== id); save(); },
     markSession(pid, idx, done = true) { const d = load(); const p = (d.programs[pid] = d.programs[pid] || { done: [] }); p.done = done ? [...new Set(p.done.concat(idx))] : p.done.filter((x) => x !== idx); save(); },
     review(fgId, note) { const d = load(); if (note === null) delete d.reviewed[fgId]; else d.reviewed[fgId] = { at: Date.now(), by: 'you', note: note || '' }; save(); },
-    reset() { mem = fresh(); save(); },
+    reset() { revision = undefined; mem = fresh(); save(); },
   };
 
   IL.Content = { DEMOS, PROGRAMS, demo: (id) => DEMOS.find((d) => d.id === id), program: (id) => PROGRAMS.find((p) => p.id === id) };

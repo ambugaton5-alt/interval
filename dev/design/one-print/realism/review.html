@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · The whole neck in light</title>
+<style>
+@font-face{font-family:News;src:url(../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+@font-face{font-family:Sans;src:url(../../../../fonts/folio-instrument-normal-2ee17598a9.woff2)}
+*{box-sizing:border-box}
+body{--red:#a1311c;--rule:#c6bfb3;--ink:#201f1b;--muted:#625e55;color:var(--ink);background:#f8f6ef;font:17px/1.46 Sans,Arial,sans-serif;margin:auto;width:min(1440px,94%)}
+a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--red)}
+a:hover,button:hover{color:var(--red)}
+header,footer,nav,.tools,.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+header,footer{padding:17px 0;border-bottom:1px solid var(--ink);font-size:15px}
+header strong{font-size:23px;letter-spacing:-.055em}
+header strong:before{content:"";display:inline-block;background:var(--red);width:.5em;height:.5em;transform:rotate(45deg);margin-right:.55em}
+h1,h2,.lead{font-family:News,Georgia,serif;line-height:1.1;font-weight:450;letter-spacing:-.025em}
+h1{font-size:clamp(38px,4.6vw,71px);margin:.48em 0 .16em}
+.lead{font-size:clamp(20px,2.1vw,29px);margin:0 0 1em;letter-spacing:-.01em}
+h2{font-size:clamp(27px,2.6vw,39px);margin:.25em 0 .35em}
+p{margin:.5em 0 1em}
+nav{justify-content:flex-start;gap:0 24px;border-bottom:1px solid var(--rule)}
+button,select{font:600 16px Sans,Arial,sans-serif;color:var(--ink);cursor:pointer;background:transparent;border:1px solid var(--rule);padding:9px 13px;min-height:42px;border-radius:4px;max-width:100%}
+select{background:#fffdf9}
+nav button{padding:9px 1px;border:none;border-bottom:3px solid transparent;border-radius:0}
+nav button[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+:focus-visible{outline:3px solid #2877a5;outline-offset:2px}
+.tools{margin:14px 0;justify-content:flex-start}
+label{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;max-width:100%;font-size:14px;color:var(--muted)}
+figure{margin:0}
+.bar{margin:12px 0;font-size:15px;font-weight:600}
+.bar span:last-child{text-align:right}
+.bar input{flex:1;min-width:100px;accent-color:var(--red);height:27px;margin:0}
+#plate{position:relative;isolation:isolate;overflow:hidden;background:#e7e3db}
+img,video{display:block;width:100%;height:auto}
+#b{position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut))}
+#plate:after{content:'';position:absolute;background:#fcfaf4;box-shadow:0 0 2px #1e1d18;top:0;bottom:0;left:var(--cut);width:2px;pointer-events:none}
+#plate.end:after{display:none}
+/* Both images use the same camera. Convert the split to source coordinates
+   when clipping the 1,298 px board or the 240 px crop around D, E and F. */
+#plate.zoom{aspect-ratio:2.45;--width:240;--x:611;--y:276}
+#plate.neck{aspect-ratio:1298/327;--width:1298;--x:113;--y:294.5}
+#plate:is(.zoom,.neck) img{width:calc(144000% / var(--width));position:absolute;left:calc(-100% * var(--x) / var(--width));top:50%;transform:translateY(calc(-100% * var(--y) / 810))}
+#plate:is(.zoom,.neck) #b{clip-path:inset(0 0 0 calc((100% * var(--x) + var(--cut) * var(--width)) / 1440))}
+.row{margin-top:12px;color:var(--muted);font-size:15px}
+#caption{max-width:900px}
+#links{display:flex;gap:14px;flex-wrap:wrap}
+[hidden]{display:none!important}
+section{border-top:1px solid var(--ink);margin-top:30px;padding:24px 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:3%}
+small{font-size:13px;letter-spacing:.09em;color:var(--red);text-transform:uppercase;font-weight:bold}
+footer{border-top:1px solid var(--ink);border-bottom:0;margin:8px 0 32px}
+@media(max-width:800px){section{display:block}article+article{margin-top:22px}.tools,nav{gap:7px 12px}button,select{font-size:15px;padding:8px}nav button{padding:7px 0}.bar{display:grid;grid-template-columns:1fr 1fr}.bar input{grid-area:2/1/3/3;width:100%}.bar span:last-child{grid-area:1/2}.row{display:block}#links{margin-top:12px}}
+</style>
+<header><strong>interval</strong><span>One print &nbsp; / &nbsp; Neck study &nbsp; / &nbsp; 13 December</span><a href="index.html">Rendering plan</a></header>
+<main>
+<h1>The whole neck in light</h1>
+<p><a href="../../../render/realism/porcelain/index.html">Watch the new path-traced PC trial in motion</a></p>
+<p class="lead">Follow E at fret 9. Watch the window on its shoulder and the paper beneath it.</p>
+<nav aria-label="Comparison" id="nav"></nav>
+<div class="tools" id="controls"></div>
+<figure>
+<div id="still">
+<div class="bar"><span id="left"></span><input id="slider" type="range" value="47" aria-label="Amount of left image visible"><span id="right"></span></div>
+<div id="plate"><img id="a" alt=""><img id="b" alt=""></div>
+</div>
+<video controls muted playsinline preload="metadata" hidden></video>
+<figcaption class="row"><div id="caption" aria-live="polite"></div><div id="links"></div></figcaption>
+</figure>
+<section>
+<article><small>01 &nbsp; / &nbsp; Study</small><h2>Where detail breaks</h2>
+<p>Adding 83 pieces changed the central E by less than one RGB level on average at rest. Elsewhere the original window washed across letters. The new reference still leaves the outer notes too dark under one lamp.</p>
+<p>All seven probe regions repeated within two levels. Twelve of 42 full frames exceeded the earlier resting limits. Duplicate offline strikes alone varied by up to ten levels.</p>
+<a href="../../../render/realism/study/README.md">Read the optical checks</a></article>
+<article><small>02 &nbsp; / &nbsp; Renderer</small><h2>A moving reflection</h2>
+<p>On the original black circles the brightest part of the shoulder stayed 0.62 radii left of centre when the window moved. With satin it crossed from 0.75 radii left to 0.76 right. Both finishes keep the note and its light on the same clock.</p>
+<p>Both trials are local. The current finish stays in Interval while the two rooms, small lettering and movement await review.</p>
+<a href="../../../render/realism/material/README.md">Inspect the finish tests</a></article>
+<article><small>03 &nbsp; / &nbsp; Desktop</small><h2>Fit on maximize</h2>
+<p>The old neck kept the launch spacing after the window grew. The largest position error fell from 716.4 device pixels to zero. The app keeps a zoom or scroll you set by hand.</p>
+<p>The generated board matched the launcher's local server in isolated Chrome app mode. Actual window chrome, physical glare and sustained performance still need a device test.</p>
+<a href="../../../render/realism/desktop/README.md">See the launcher method</a></article>
+</section>
+</main>
+<footer><a href="trial/report.json">Build and clock record</a><a href="../../../render/realism/README.md">Reproduce this comparison</a><a href="../../ONE_PRINT.md">One print</a></footer>
+<script>
+const $=id=>document.getElementById(id),plate=$('plate'),video=document.querySelector('video');
+const base='../../../render/realism/',study=base+'study/',desk=base+'desktop/candidate/';
+const modes={surface:'Finish',motion:'Play the walk',fit:'Resize',desktop:'Desktop launch',density:'One note to 84',crown:'Optical reference',archive:'Archived study'};
+const finishes={control:'Current',satin:'Satin centre',soft:'Soft glaze'};
+const state={mode:'surface',room:'light',pose:'rest',first:'control',second:'satin',show:'neck',size:'3440',compare:'after',test:'rest',film:'control',fit:'maximized'};
+let shuffle=null;
+function select(key,title,items){
+  const l=document.createElement('label'),s=document.createElement('select');
+  l.append(title,s);
+  for(const [v,t] of Object.entries(items))s.add(new Option(t,v));
+  if(!(state[key] in items))state[key]=s.options[0].value;
+  s.value=state[key];
+  s.id=key;
+  s.onchange=()=>{state[key]=s.value;render();$(key)?.focus({preventScroll:true})};
+  $('controls').append(l);
+}
+function button(text,click,parent=$('controls')){
+  const b=document.createElement('button');
+  b.textContent=text;b.onclick=click;parent.append(b);return b;
+}
+const cut=()=>{
+  const v=$('slider').value;
+  plate.style.setProperty('--cut',v+'%');
+  plate.classList.toggle('end',v==='0'||v==='100');
+};
+$('slider').oninput=cut;
+function link(name,path){
+  const a=document.createElement('a');a.textContent=name;a.href=path;a.target='_blank';a.rel='noopener';$('links').append(a);
+}
+for(const [key,title] of Object.entries(modes)){
+  button(title,()=>{state.mode=key;shuffle=null;$('slider').value=key==='surface'?47:50;render()},$('nav')).dataset.mode=key;
+}
+function render(){
+  const {mode,room}=state,day=room==='light'?'day':'night';
+  for(const b of $('nav').children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+  $('controls').replaceChildren();$('links').replaceChildren();plate.className='';
+  video.pause();video.hidden=mode!=='motion';$('still').hidden=!video.hidden;
+  let l,r,caption;
+  if(mode!=='fit')select('room','Room',{light:'Day',dark:'Night'});
+  if(mode==='surface'){
+    const picks=shuffle?Object.fromEntries(shuffle.map((f,i)=>[f,'Sample '+('ABC'[i])])):finishes;
+    select('first','Left',picks);select('second','Right',picks);
+    select('pose','Light',{rest:'At rest',lit:'Sound E','reverse-rest':'Reverse key'});
+    select('show','View',{neck:'Full neck',zoom:'Three notes',page:'Whole page'});
+    button(shuffle?'Reveal names':'Shuffle blind',()=>{
+      if(shuffle)shuffle=null;
+      else{
+        shuffle=Object.keys(finishes);
+        for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffle[i],shuffle[j]]=[shuffle[j],shuffle[i]]}
+        [state.first,state.second]=shuffle;
+      }
+      render();
+    });
+    const side=k=>[picks[k],'trial/'+room+'-'+k+'-'+state.pose+'.png'];
+    l=side(state.first);r=side(state.second);
+    plate.className=state.show;
+    caption='Drag the divider or use the arrow keys. '+(state.pose==='lit'?'E is 36 ms into a single strike.':state.pose==='rest'?'Compare the glints along the upper left edge of the pieces.':'The key and shadows are mirrored. Follow the glints across the dark circles.');
+  }else if(mode==='motion'){
+    select('film','Finish',finishes);
+    const path='walk/'+room+'-'+state.film;
+    video.src=path+'.mp4';
+    caption='The 176 bpm box walk at recorded speed, muted. Each pass starts independently and includes capture overhead. Use Finish for clock-matched stills.';
+    link('Open video',video.src);link('Frame times',path+'.json');
+  }else if(mode==='fit'){
+    select('fit','Window',{maximized:'Maximize to 3440',restored:'Restore to 1280'});
+    select('compare','Right side',state.fit==='restored'?{after:'Corrected'}:{after:'Corrected',fresh:'Fresh launch'});
+    l=['Old layout','fit/before-'+state.fit+'.png'];
+    r=state.compare==='after'?['Corrected layout','fit/after-'+state.fit+'.png']:['Fresh at 3440','fit/before-fresh.png'];
+    caption='The window starts at 1280 × 860. At 3440 × 1440 the old view kept 45.14 px between reference frets. The corrected view reaches 60.68 px, matching a fresh start.';
+  }else if(mode==='desktop'){
+    select('size','Client width',{3440:'3440 px',1280:'1280 px'});
+    l=['Browser',desk+room+'-'+state.size+'-browser.png'];r=['App mode',desk+room+'-'+state.size+'-desktop.png'];
+    caption='The same generated files through two servers. Both views have 84 glazed pieces and 12 home squares. The measured board pixels match.';
+  }else{
+    const poses={rest:'At rest',lit:'Sound E'};
+    if(mode==='archive')poses.closed='Lift only';
+    if(mode!=='density'&&day==='day')poses['reverse-rest']='Reverse window';
+    select('test','Pose',poses);
+    if(mode==='archive'){
+      const file=day+'-'+state.test+'.png';
+      l=['Original','../../../render/truth/set-1121/porcelain-02/frames/'+file];r=['Replay',study+'reproduction/'+file];
+      caption='The earlier three-piece study and its 256-sample replay. This camera and geometry belong to the offline experiment.';
+    }else if(mode==='density'){
+      const file=n=>study+'density/'+day+'-'+n+'-'+state.test+'-size.png';
+      l=['E alone',file('solo')];r=['All 84',file('dense')];
+      caption='Playing size in the earlier optical rig. Move the divider across the central E. The camera, finish and light stay fixed while 83 neighbours enter.';
+    }else{
+      const file=n=>study+'crown/'+n+'/'+day+'-'+state.test+'-size.png';
+      l=['Satin centre',file('satin')];r=['Soft glaze',file('soft')];
+      caption='Independent 256-sample path trace. Compare the shoulder and inlay under the same light. The circles are charcoal by day and ivory at night.';
+    }
+  }
+  if(l){
+    $('left').textContent=l[0];$('right').textContent=r[0];
+    $('a').src=l[1];$('a').alt=l[0]+' · '+modes[mode];
+    $('b').src=r[1];$('b').alt=r[0]+' · '+modes[mode];
+    if(!shuffle){link('Left original',l[1]);link('Right original',r[1])}
+    cut();
+  }
+  $('caption').textContent=caption;
+}
+render();
+function splitAt(e){
+  const box=plate.getBoundingClientRect();
+  $('slider').value=100*(e.clientX-box.left)/box.width;
+  cut();
+}
+plate.style.touchAction='pan-y';
+plate.style.cursor='ew-resize';
+plate.ondragstart=()=>false;
+plate.onpointerdown=e=>{plate.setPointerCapture(e.pointerId);splitAt(e)};
+plate.onpointermove=e=>{if(plate.hasPointerCapture(e.pointerId))splitAt(e)};
+</script>
+</html>

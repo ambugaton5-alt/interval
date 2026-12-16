@@ -6,15 +6,18 @@ const { chromium } = require('playwright');
 const { spawn } = require('node:child_process');
 const { once } = require('node:events');
 let browser, server, base;
+// The MX3 runner invokes this test in its private source build only.
+const monitorTrial=true;
 before(async () => {
   server = spawn(process.execPath, ['dev/tools/serve.mjs','0'], { windowsHide:true });
   const [msg] = await once(server.stdout,'data');
   base = msg.toString().match(/http:\/\/127.0.0.1:\d+\//)[0];
-  browser = await chromium.launch({ channel:'chrome' });
+  browser = await chromium.launch({ channel:'chrome', args:['--mute-audio'] });
 });
 after(async () => { await browser?.close(); server?.kill(); });
 
-for (const tier of ['standard', 'studio']) test(tier + ' saves the selected user rig and keeps edits through playback', async t => {
+for (const volume of [0.8,0.4])
+for (const tier of ['standard', 'studio']) test(tier + ' keeps edited rig through playback at '+volume*100+'%', async t => {
   const page = await browser.newPage({serviceWorkers:'block'});
   t.after(() => page.close());
   page.on('console', msg => { if (msg.type() === 'warning') t.diagnostic(msg.text()); });
@@ -24,7 +27,7 @@ for (const tier of ['standard', 'studio']) test(tier + ' saves the selected user
   },tier);
   await page.goto(base + '#/jam',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(() => window.IVJam?.snapshot()?.song);
-  const result = await page.evaluate(async () => {
+  const result = await page.evaluate(async ({volume,monitorTrial}) => {
     const B = IntervalBand, A = IntervalAmp, T = B.transport;
     const sr = 48000;
     await B.ensureRigs();
@@ -41,7 +44,10 @@ for (const tier of ['standard', 'studio']) test(tier + ' saves the selected user
     B.tweakRig('namIn',0.13);
     const saved = B.saveUserRig('Quiet mid');
     B.setRig(saved.id);
+    B.setVolume(volume);
     const song = B.buildSong(src,spec);
+    const gain=monitorTrial ? volume/0.8 : 1;
+    if (song.master !== (monitorTrial ? 1.6 : 1.6*(volume/0.8))) throw Error('Wrong volume control');
     await B.ensureSounds(song.band);
     for (let n=0; B.instHd.electric === 'loading' && n<300; n++) await new Promise(r=>setTimeout(r,50));
     const arr = B.mods.arranger.arrange(song,{ending:true});
@@ -55,6 +61,7 @@ for (const tier of ['standard', 'studio']) test(tier + ' saves the selected user
     // Route through the actual transport without opening the device.
     T.ctx = ctx;
     T.node = node;
+    if (monitorTrial) node.port.postMessage({type:'monitor',volume:T.volume,initial:true});
     A.attach(T,node);
     T.configure({...song,clickVol:0});
     await A.prepare('crunch',saved.id);
@@ -85,7 +92,7 @@ for (const tier of ['standard', 'studio']) test(tier + ' saves the selected user
         const x=live.getChannelData(c);
         for(let i=0;i<frames;i++) {
           energy+=x[i]**2;
-          diff+=(x[i]-bytes[2*i+c]/32767)**2;
+          diff+=(x[i]/gain-bytes[2*i+c]/32767)**2;
         }
       }
       return {rms:10*Math.log10(energy/(2*frames)), residual:10*Math.log10(diff/(2*frames))};
@@ -94,7 +101,7 @@ for (const tier of ['standard', 'studio']) test(tier + ' saves the selected user
     B.setRig('british_crunch');
     const control = await compare((await B.renderSong(src,spec)).blob);
     return {status,retained,amped:wav.amped,match,control,hd:B.instHd.electric};
-  });
+  },{volume,monitorTrial});
   t.diagnostic(JSON.stringify(result));
   assert.equal(result.status.rig,'user_quiet_mid');
   assert.equal(result.status.slim,tier==='studio'?-1:0);

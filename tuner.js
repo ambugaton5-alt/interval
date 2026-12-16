@@ -650,7 +650,7 @@
     u.body.dataset.mode = M();
     // the notice: why Listen is not listening
     const why = {
-      blocked: 'The microphone isn’t available here. Interval is running inside Claude, which doesn’t pass the microphone (or an audio interface) to pages. Tune by ear for now; Listen works when Interval runs as its own web app.',
+      blocked: 'The microphone isn’t available here: Interval is running inside another page, which doesn’t pass the microphone (or an audio interface) through. Tune by ear for now; Listen works when Interval runs as its own web app.',
       denied: 'Microphone access was declined. To use Listen, allow the microphone for this site in your browser’s settings, then tap Start listening.',
       nomic: 'No microphone or audio interface was found. Connect one, then tap Start listening.',
       busy: 'Another app is using the microphone or interface. Close it, then tap Start listening.',
@@ -805,7 +805,9 @@
     cancelAnimationFrame(S.raf); S.raf = 0;
     // reading tools v1: back to the lesson it came from, if the lesson is still open
     if (E.host && E.host.isConnected) { E.host.append(S.ui.body); renderAll(); if (E.vis) inline(true); return; }
-    try { const b = document.querySelector('[data-k="tuner"]'); b && b.focus(); } catch (e) {}
+    // Native dialog close restores the opener. Only fall back to the fork
+    // if that control vanished and nothing else took focus in the meantime.
+    if (document.activeElement === document.body) document.querySelector('[data-k="tuner"]')?.focus();
   }
 
   // ------------------------------------------------------------------ in a lesson (reading tools v1, dev/design/READING_TOOLS.md)

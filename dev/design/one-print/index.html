@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One print • Interval proof book</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f3eb;color:#27251f;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1024px;margin:auto;padding:32px 28px}
+header,nav,.controls,footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+header,footer{border-block:1px solid #b9b5a8;padding:12px 0}
+small,header,footer,.label{font:600 12px/1.45 system-ui;letter-spacing:.11em;text-transform:uppercase}
+header,.label{color:#963823}
+h1,h2{font:normal clamp(46px,6vw,76px)/1.06 Georgia,serif;letter-spacing:-.045em;margin:24px 0 10px}
+h2{font-size:32px;margin:0 0 12px;letter-spacing:-.025em}
+p{margin:8px 0 20px;max-width:70ch}
+a{color:#265048;text-underline-offset:4px}
+button{border:1px solid #a8a699;background:transparent;color:inherit;font:600 14px system-ui;border-radius:5px;padding:9px 13px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{color:#fff;background:#234b42;border-color:#234b42}
+button:focus-visible,input:focus-visible{outline:3px solid #c25432;outline-offset:2px}
+nav{justify-content:flex-start;gap:5px}
+.controls{padding:12px 0;border-block:1px solid #c7c3b7}
+section{display:grid;grid-template-columns:minmax(0,382px) minmax(0,1fr);gap:36px;align-items:start;margin:28px 0}
+figure{margin:0}img{max-width:100%;height:auto;display:block}
+figcaption,aside,details{font-size:14px;color:#514f46;margin:12px 0}
+aside{border-left:2px solid #9a4025;padding-left:16px}
+summary{cursor:pointer}
+.detail{width:100%;aspect-ratio:3.25;overflow:hidden;position:relative;background:#ddd9ce;margin-bottom:12px}
+.detail img{max-width:none;width:255%;position:absolute;left:var(--x);top:var(--y)}
+input{width:100%;accent-color:#234b42;margin:16px 0 4px}
+[hidden]{display:none!important}
+footer{margin-top:24px}output{font-variant-numeric:tabular-nums}
+@media(max-width:760px){section{grid-template-columns:1fr;gap:20px;margin:18px 0}main{padding:18px 14px}figure{max-width:382px;margin:auto}button{padding:8px 9px}h2{font-size:26px}}
+</style>
+<main>
+<header><span>Interval &nbsp; / &nbsp; Design studies</span><span>Shapes &nbsp; · &nbsp; 13 December 2026</span></header>
+<h1>One print</h1>
+<p>Follow the octave from the low E string through the diamond on the D string to the high E. Switch the guides, then examine what happens as the middle diamond sounds.</p>
+<div class="controls">
+<nav aria-label="View" id="views"><button>Position</button><button>Octaves</button><button>Triads</button><button>Combined</button><button>Strike</button></nav>
+<nav aria-label="Room" id="rooms"><button>Day</button><button>Night</button></nav>
+</div>
+<section>
+<figure>
+<img id="plate" width="764" height="654" alt="Shapes with octave arches and triad ties" src="light-both.png">
+<figcaption id="caption"></figcaption>
+<div id="time" hidden>
+<label for="frame">Inspect a moment &nbsp; <output for="frame" id="clock"></output></label>
+<input id="frame" type="range" min="0" max="7" value="2">
+<small>Eight samples &nbsp; / &nbsp; Uneven time intervals</small>
+</div>
+</figure>
+<div>
+<div class="label" id="folio"></div>
+<h2 id="headline"></h2>
+<div class="detail"><img id="crop" alt="" src="light-both.png"></div>
+<p id="observe"></p>
+<aside id="test"></aside>
+</div>
+</section>
+<details>
+<summary>How to read the proofs</summary>
+<p>These are captures of the current app. The larger detail enlarges the same pixels. Position, Octaves, Triads and Combined keep the camera fixed. In Strike, use the arrow keys on the slider to inspect a simulated 600 ms note on string 4, fret 10. The slider steps through selected moments at the renderer clock. It has no audio and makes no claim about display latency.</p>
+<p>Local build f405d4bae27d · Chrome 158 · 412 × 749 at 2× · High · fresh profile. The two strike endpoints matched exactly within that run. This viewer reuses the first image for the last sample. Small pixel differences exist between independent runs. Review the resting print within each sequence.</p>
+</details>
+<footer><a href="../ONE_PRINT.md">Design plan</a><a href="../../render/ink/motion/index.html">Earlier ink replay</a><a href="../../render/ink/study/index.html">Study light comparison</a></footer>
+</main>
+<script>
+const get=id=>document.getElementById(id);
+const cases=[
+['base','Find the position','The heavier contour bounds the fingering. Look at the green and rose fields behind it. How much of that colour do you still need once you know the position?','Trial a quieter surrounding wash. Keep the selected outline, string gauges and position names easy to recover.',420,298],
+['arcs','Trace two octaves','Read from fret 8 on low E to fret 10 on D and back to fret 8 on high E. Follow the lower arch past finger 3 on the D string.','Test a slightly different curvature. The arch should arrive at D10 without suggesting a stop at fret 9.',488,404],
+['triads','Read the shared edge','Follow the red and blue paths from the second string. Look for the tiny stroke across the blue line and the two ticks below the diamond.','Judge the inversion without colour. Carry both voices through their shared segment and keep the ticks clear of the rim.',474,307],
+['both','Separate the two signs','At fret 8 on the high E string the short vermilion mark says the chord root is also home. The first octave dash comes close enough to read as part of that mark.','First trial — protect the red stroke, adjust the start of the dash pattern, then compare the same stop with and without octaves. Keep the diamond fixed.',409,133],
+['strike','Watch the contact edge','Follow the shadow beneath the diamond as the piece seats. Compare the bright rim, the 4 and the inversion ticks just below. Return to rest and check the printed lines.','Check the movement at normal speed on a device too. A steady numeral, a continuous shadow and a readable next note matter more than peak brightness.',568,393]
+];
+const times=[0,18,36,250,600,690,780,6500];
+const phase=['Onset','Descending','Seated','Sustain','Release begins','Returning','At rest, light fading','Fully quiet'];
+let mode=3,night=0;
+function draw(){
+ const [file,title,note,test,x,y]=cases[mode],t=+get('frame').value,room=night?'dark':'light';
+ const src=mode===4?'seat-'+room+'-'+(t===7?0:times[t])+'.png':room+'-'+file+'.png';
+ for(const [id,choice] of [['views',mode],['rooms',night]])Array.from(get(id).children).forEach((b,i)=>b.setAttribute('aria-pressed',i===choice));
+ get('plate').src=get('crop').src=src;
+ get('plate').alt=(night?'Night':'Day')+' Shapes, '+get('views').children[mode].textContent+(mode===4?' — '+phase[t]:'');
+ get('crop').style.setProperty('--x',(50-255*x/764)+'%');
+ get('crop').style.setProperty('--y',(50-255*3.25*y/764)+'%');
+ get('caption').textContent=mode===4?phase[t]+' · D string, fret 10':['17 raised pieces','17 raised pieces · two arches','Five raised pieces · six ties','Five raised pieces · six ties · two arches'][mode];
+ get('folio').textContent='0'+(mode+1)+' / '+(night?'Night':'Day')+' · Detail';
+ get('headline').textContent=title;
+ get('observe').textContent=note;
+ get('test').textContent=test;
+ get('time').hidden=mode!==4;
+ get('clock').textContent=times[t]+' ms';
+ get('frame').setAttribute('aria-valuetext',times[t]+' milliseconds, '+phase[t]);
+}
+for(const id of ['views','rooms'])Array.from(get(id).children).forEach((b,i)=>b.onclick=()=>{if(id==='views')mode=i;else night=i;draw()});
+get('frame').oninput=draw;
+draw();
+</script>
+</html>

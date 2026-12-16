@@ -380,7 +380,15 @@
   // Browser main-thread convenience bridge (mic + Web MIDI + shared FB4/Practice/SlideRule event bus)
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     let micStream = null, micSource = null, micNode = null, midiAccess = null, ownedCtx = null;
+    // every stop() moves this on, so a start still waiting on the permission prompt knows it was cancelled
+    let micGen = 0;
     const heldMidi = new Map();
+    const boundInputs = new Set();
+    function releaseInputs() {
+      for (const input of boundInputs) input.onmidimessage = null;
+      boundInputs.clear();
+      heldMidi.clear();
+    }
     const subs = new Set();
     const state = {
       active: false,
@@ -415,6 +423,7 @@
     };
 
     const stop = () => {
+      micGen++;
       try { if (micNode) micNode.disconnect(); } catch (_) {}
       try { if (micSource) micSource.disconnect(); } catch (_) {}
       try { if (micStream) micStream.getTracks().forEach((tr) => tr.stop()); } catch (_) {}
@@ -423,14 +432,17 @@
         try { ownedCtx.close && ownedCtx.close(); } catch (_) {}
         ownedCtx = null;
       }
-      heldMidi.clear();
+      releaseInputs();
       if (midiAccess) {
-        try { for (const inp of midiAccess.inputs.values()) inp.onmidimessage = null; } catch (_) {}
+        midiAccess.onstatechange = null;
+        midiAccess = null;
       }
       const wasActive = state.active || state.status !== 'off';
       state.active = false;
       state.status = 'off';
       state.poly = false;
+      state.lastNote = null;
+      state.chroma.fill(0);
       if (wasActive) emit({ type: 'state', active: false, mode: state.mode, status: 'off' });
     };
 
@@ -446,6 +458,7 @@
 
     async function startMic(ctx, onEvent, workletUrl = 'listen-worklet.js') {
       stop();
+      const my = micGen;
       state.mode = 'mic';
       state.status = 'starting';
       emit({ type: 'state', active: false, mode: 'mic', status: 'starting' });
@@ -459,13 +472,17 @@
       try {
         if (ac.state === 'suspended') await ac.resume();
         // Disable browser voice-call DSP that destroys sustained guitar/bass overtones
-        micStream = await navigator.mediaDevices.getUserMedia({
+        const stream = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
         });
+        if (my !== micGen) { try { stream.getTracks().forEach((tr) => tr.stop()); } catch (_) {} return false; }
+        micStream = stream;
         await ac.audioWorklet.addModule(workletUrl);
+        if (my !== micGen) { try { stream.getTracks().forEach((tr) => tr.stop()); } catch (_) {} return false; }
         micSource = ac.createMediaStreamSource(micStream);
         micNode = new AudioWorkletNode(ac, 'interval-listen');
         micNode.port.onmessage = (e) => {
+          if (my !== micGen) return;
           const ev = e.data;
           if (typeof onEvent === 'function') onEvent(ev);
           emit(ev);
@@ -477,6 +494,7 @@
         emit({ type: 'state', active: true, mode: 'mic', status: 'live' });
         return true;
       } catch (err) {
+        if (my !== micGen) return false; // cancelled while waiting: the newer stop() or start() owns the state
         stop();
         state.status = (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) ? 'denied' : 'error';
         state.error = (err && err.message) || String(err || 'mic error');
@@ -487,6 +505,7 @@
 
     async function startMidi(onEvent) {
       stop();
+      const my = micGen;
       state.mode = 'midi';
       state.status = 'starting';
       emit({ type: 'state', active: false, mode: 'midi', status: 'starting' });
@@ -497,7 +516,9 @@
         return false;
       }
       try {
-        midiAccess = await navigator.requestMIDIAccess();
+        const access = await navigator.requestMIDIAccess();
+        if (my !== micGen) return false;
+        midiAccess = access;
         const emitMidiChordIfPoly = (tSec) => {
           if (heldMidi.size >= 3) {
             const chroma = new Array(12).fill(0);
@@ -512,8 +533,18 @@
           }
         };
         const bindInputs = () => {
+          if (my !== micGen) return;
+          releaseInputs();
+          if (!midiAccess.inputs.size) {
+            stop();
+            state.status = 'disconnected';
+            emit({ type:'state', active:false, mode:'midi', status:'disconnected', inputs:0 });
+            return;
+          }
           for (const inp of midiAccess.inputs.values()) {
+            boundInputs.add(inp);
             inp.onmidimessage = (msg) => {
+              if (my !== micGen || access.inputs.get(inp.id) !== inp) return;
               const [st, d1, d2] = msg.data || [];
               const cmd = st & 0xf0;
               const ch = st & 0x0f;
@@ -535,6 +566,7 @@
           }
         };
         bindInputs();
+        if (my !== micGen) return false;
         midiAccess.onstatechange = bindInputs;
         state.active = true;
         state.status = 'live';
@@ -542,6 +574,7 @@
         emit({ type: 'state', active: true, mode: 'midi', status: 'live', inputs: midiAccess.inputs.size });
         return true;
       } catch (err) {
+        if (my !== micGen) return false;
         stop();
         state.status = 'denied';
         state.error = (err && err.message) || 'MIDI access refused';

@@ -282,7 +282,7 @@ function diatonicBridge(pcs) {
   return best;
 }
 
-/* ---------- SR2: stacked-thirds spine arcs & avoid notes, parallel borrowed chords, reverse PC filter, Recall SRS ---------- */
+/* ---------- SR2: stacked-thirds spine arcs & avoid notes, parallel borrowed chords, reverse PC filter ---------- */
 function stackedThirdsArcs(sc, degIdx = 0, stack = 4) {
   if (!sc || !Array.isArray(sc.p) || sc.p.length < 5) return { chord: null, arcs: [], avoid: [] };
   const d = mod(degIdx, sc.p.length);
@@ -371,47 +371,6 @@ function reverseFilterModes(selectedPcs, tonicPc = 0, famId = 'diatonic') {
     return { modeIndex: i, modeName: m.n, fullName: sc.name, pcs, matches, opacity: matches ? 1 : 0.28 };
   });
 }
-
-function logRecallResult(itemKey, ok) {
-  const key = 'modes:' + String(itemKey || 'mode');
-  let data = null;
-  if (typeof window !== 'undefined' && window.IVSRS && typeof window.IVSRS.recordOutcome === 'function') {
-    window.IVSRS.recordOutcome(key, 1, ok ? 1 : 0, { source: 'modes', kind: 'verified' });
-    data = window.IVSRS.read ? window.IVSRS.read() : null;
-  } else {
-    const now = Date.now();
-    const store = (typeof window !== 'undefined' && window.IntervalStore) || (typeof IntervalStore !== 'undefined' ? IntervalStore : null);
-    data = { v: 1, right: 0, wrong: 0, items: {} };
-    if (store) {
-      try {
-        if (store.getJSON) data = store.getJSON('interval.srs.v1', null) || data;
-        else data = JSON.parse(store.get('interval.srs.v1') || 'null') || data;
-      } catch (e) {}
-    }
-    if (!data.items || typeof data.items !== 'object') data.items = {};
-    const prev = data.items[key] || { streak: 0, right: 0, wrong: 0, lastAt: 0, dueAt: 0 };
-    const streak = ok ? (prev.streak || 0) + 1 : 0;
-    const gapMs = ok ? Math.min(21, Math.pow(2, Math.max(0, streak - 1))) * 86400000 : 21600000;
-    data.right = (data.right || 0) + (ok ? 1 : 0);
-    data.wrong = (data.wrong || 0) + (ok ? 0 : 1);
-    data.items[key] = {
-      streak,
-      right: (prev.right || 0) + (ok ? 1 : 0),
-      wrong: (prev.wrong || 0) + (ok ? 0 : 1),
-      lastAt: now,
-      dueAt: now + gapMs,
-    };
-    if (store) {
-      try {
-        if (store.setJSON) store.setJSON('interval.srs.v1', data);
-        else store.set('interval.srs.v1', JSON.stringify(data));
-      } catch (e) {}
-    }
-  }
-  try { window.IntervalFeel && window.IntervalFeel.haptic && window.IntervalFeel.haptic(ok ? 'snap' : 'detent'); } catch (e) {}
-  return data;
-}
-
 
 /* ---------- icons ---------- */
 const I = {
@@ -713,10 +672,7 @@ const CSS = `
 .ivsr.is-embed .ivsr-say{margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--sr-i2)}
 .ivsr.is-embed .ivsr-say b{color:var(--sr-i1)}
 .ivsr.is-embed .ivsr-name b{font-size:18px}
-.ivsr .iv-lab-predict{margin:10px 0 0;padding:10px 14px;border:1px solid var(--sr-ru);border-left:3px solid var(--sr-lv);border-radius:10px;background:var(--sr-sf)}
-.ivsr .iv-lab-predict p{margin:0;font-size:15px;line-height:1.45;color:var(--sr-i1)}
-.ivsr .iv-lab-predict summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin-top:4px;font-size:14px;font-weight:600;color:var(--sr-b);cursor:pointer}
-.ivsr .iv-lab-predict .iv-lab-reveal{margin-top:2px;font-size:14.5px;color:var(--sr-i2)}
+.ivsr .iv-lab-reference{margin:10px 0 0;padding:10px 14px;border:1px solid var(--sr-ru);border-left:3px solid var(--sr-lv);border-radius:10px;background:var(--sr-sf)}
 .ivsr .iv-lab-listen{margin:8px 0 0;font-size:14.5px;line-height:1.5;color:var(--sr-i2)}
 @media (max-width: 899px) {body:has(.iv-tools:not([hidden]) .ivsr.is-tool) .iv-fb-nav .iv-fb-read{display:none}}
 /* PC desktop workbench (1240px+): Slide Rule on left, live Mode Inspector side-by-side on right so all 7 modes + mode details fit above the fold */
@@ -729,8 +685,8 @@ const CSS = `
 }
 @media (prefers-reduced-motion: reduce) {.ivsr-svg .sr-wf,.ivsr-svg .sr-lamp,.ivsr-svg .sr-sh,.ivsr-chip::before,.ivsr-lk,.ivsr-pick{transition:none}}
 @media (orientation: landscape) and (max-height: 520px) {.ivsr.is-tool .ivsr-bar{position:static}.ivsr.is-tool .ivsr-head .iv-tool-lead{display:none}}
-/* SR1 + SR2: drone, pentatonic+2, diatonic bridge, row vamp button, spine arcs, avoid ring, borrowed chords, PC filter & Recall quiz */
-.ivsr-drone[aria-pressed=true],.ivsr-p2btn[aria-pressed=true],.ivsr-fltbtn[aria-pressed=true],.ivsr-recbtn[aria-pressed=true]{background:var(--sr-i1);color:var(--sr-p);box-shadow:none}
+/* SR1 + SR2: drone, pentatonic+2, diatonic bridge, row vamp button, spine arcs, avoid ring, borrowed chords, PC filter */
+.ivsr-drone[aria-pressed=true],.ivsr-p2btn[aria-pressed=true],.ivsr-fltbtn[aria-pressed=true]{background:var(--sr-i1);color:var(--sr-p);box-shadow:none}
 .ivsr-bridge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font:600 13px/1.3 var(--sr-lab);color:var(--sr-b);background:color-mix(in srgb,var(--sr-b) 10%,transparent);border:1px solid color-mix(in srgb,var(--sr-b) 28%,transparent);margin:4px 0 6px}
 .ivsr-lk-wrap{display:flex;align-items:stretch;gap:3px;transition:opacity .18s}
 .ivsr-lk-wrap.is-dim{opacity:.28}
@@ -741,16 +697,13 @@ const CSS = `
 .ivsr-svg .sr-row-dim{opacity:.28;transition:opacity .18s}
 .ivsr-svg .sr-spine{fill:none;stroke:var(--sr-ac);stroke-width:1.8;stroke-dasharray:4 2.5;opacity:.85;pointer-events:none}
 .ivsr-svg .sr-avoid{fill:none;stroke:var(--sr-ac);stroke-width:1.8;stroke-dasharray:2 2.2;pointer-events:none}
-.ivsr-degbar,.ivsr-pcbar,.ivsr-borrow,.ivsr-quiz{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 10px;border-radius:12px;background:var(--sr-sf);box-shadow:0 0 0 1px var(--sr-ru)}
+.ivsr-degbar,.ivsr-pcbar,.ivsr-borrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 10px;border-radius:12px;background:var(--sr-sf);box-shadow:0 0 0 1px var(--sr-ru)}
 .ivsr-degbar-l{font:600 11.5px/1 var(--sr-lab);letter-spacing:.08em;text-transform:uppercase;color:var(--sr-i3);margin-right:4px}
 .ivsr-degbtn,.ivsr-pcbtn{min-height:34px;min-width:38px;padding:3px 8px;border:0;border-radius:8px;background:var(--sr-ky);color:var(--sr-i1);font:600 13.5px/1.1 var(--sr-lab);cursor:pointer;box-shadow:inset 0 0 0 1px var(--sr-ln)}
 .ivsr-degbtn[aria-pressed=true],.ivsr-pcbtn[aria-pressed=true]{background:var(--sr-i1);color:var(--sr-p);box-shadow:none}
 .ivsr-bcard{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:9px;background:var(--sr-ky);box-shadow:inset 0 0 0 1px var(--sr-ln);font-size:13.5px}
 .ivsr-bcard.is-home{box-shadow:inset 0 0 0 1.5px var(--sr-ac)}
 .ivsr-bcard small{color:var(--sr-i3);font-family:var(--sr-lab)}
-.ivsr-quiz{justify-content:space-between;gap:8px 12px;border-left:3px solid var(--sr-b)}
-.ivsr-quiz-q{font-size:14.5px;color:var(--sr-i1);margin:0;flex:1 1 220px}
-.ivsr-quiz-opts{display:flex;flex-wrap:wrap;gap:6px}
 `;
 function injectCss() {
   if (document.getElementById('ivsr-css')) return;
@@ -795,8 +748,8 @@ function make(kind, api, h, cfg) {
   // defaults v1 (1 Dec 2026): the tool opens on Same root, the view the Library teaches modes by ("Modes are a colour, not
   // a starting fret": one home, the notes that change). Figures in readings name their own view and keep Same notes as
   // theirs. A store from before (v < 2) saved whatever view was showing, chosen or not, so it moves to Same root once.
-  const st = { tonic: 7, L: null, fam: 'diatonic', mode: 0, view: TOOL ? 'parallel' : 'relative', stack: 4, chord: 0, run: null, snd: 1, tab: 'scale', penta2: false, degFocus: null, filterOn: false, filterPcs: [], recallOn: false, v: 2 };
-  let droneOn = false, droneNodes = null, quizState = null;
+  const st = { tonic: 7, L: null, fam: 'diatonic', mode: 0, view: TOOL ? 'parallel' : 'relative', stack: 4, chord: 0, run: null, snd: 1, tab: 'scale', penta2: false, degFocus: null, filterOn: false, filterPcs: [], v: 2 };
+  let droneOn = false, droneNodes = null;
   const RON = () => st.run != null;
   // keep the work v1 (4 Dec 2026): the tool's setup lives under interval.modes.v1, so a backup carries it (the store
   // backs up every interval.* key). It used to live under 'iv-modal-slide-rule', outside that namespace, and a backup
@@ -833,9 +786,19 @@ function make(kind, api, h, cfg) {
   if (EMB) { root.setAttribute('role', 'group'); root.setAttribute('aria-label', cfg.title || 'Slide rule'); }
   const allowViews = EMB ? (cfg.views || []) : VIEWS.map(v => v[0]);
   const viewSeg = allowViews.length > 1 ? `<div class="iv-seg ivsr-views" role="radiogroup" aria-label="View" data-r="views">${VIEWS.filter(v => allowViews.includes(v[0])).map(v => `<button type="button" role="radio" data-view="${v[0]}" title="${esc(v[2])}">${v[1]}</button>`).join('')}</div>` : '';
+  // Older figures stored their musical point as an answer to a prompt.
+  // Keep the comparison available while the tape moves independently.
+  const reference = EMB && (cfg.explanation || (cfg.predict?.a && ({
+    'rule-chords': 'C major has three minor triads, Dm, Em and Am. Each stacks three semitones and then four. B° stacks three and three.',
+    'rule-b07': 'A major scale follows 2–2–1–2–2–2–1. In G major the seventh note is F♯, the only sharp in the key signature.',
+    'rule-ladder': 'Changing key changes the letters behind the windows. The blue marks stay in the same columns. From brightest to darkest the changes are ♯4 to 4, 7 to ♭7, 3 to ♭3, 6 to ♭6, 2 to ♭2 and 5 to ♭5.',
+    'rule-one-e': 'E belongs to four seventh chords in C major. It’s the third of Cmaj7, the root of Em7, the seventh of Fmaj7 and the fifth of Am7. It also gives Dm9 its ninth.',
+    'rule-names-spanish': 'E Phrygian dominant has E7 for its home chord. E, G♯, B and D give it a major third and a minor seventh. The F just above E is the flat second.',
+    'rule-names-read': 'C Lydian dominant differs from C major at F♯ and B♭. F♯ is the raised fourth, or ♯11 over C7. B♭ is the flat seventh.',
+  }[cfg.id] || cfg.predict.a)));
   const head = EMB
-    ? `<figcaption class="iv-fig-head"><div class="iv-fig-title"><span class="iv-kicker">${esc(cfg.kicker || 'Try it')}</span><strong>${esc(cfg.title || 'Slide rule')}</strong></div><div class="iv-fig-actions" data-r="figact"></div></figcaption>`
-      + (cfg.predict ? `<div class="iv-lab-predict"><p><b class="iv-kicker" style="display:block;margin-bottom:2px">Predict first</b><span>${cfg.predict.q || ''}</span></p><details><summary>${esc(cfg.predict.cta || 'I’ve guessed. Show me.')}</summary><div class="iv-lab-reveal">${cfg.predict.a || ''}</div></details></div>` : '')
+    ? `<figcaption class="iv-fig-head"><div class="iv-fig-title"><span class="iv-kicker">${esc(cfg.kicker || 'Modes')}</span><strong>${esc(cfg.title || 'Slide rule')}</strong></div><div class="iv-fig-actions" data-r="figact"></div></figcaption>`
+      + (reference ? `<div class="iv-lab-reference">${reference}</div>` : '')
     /* app audit v1 (NAVIGATION.md rule 8): one line, the question and a "?", like every other tool. The kicker is for
        screen readers only; the paragraph and the reading link sit behind the "?" */
     : `<header class="iv-th iv-tool-head ivsr-head"><div class="iv-th-row">${PAGE ? '<h1 class="iv-h iv-th-title iv-tool-title">How do modes relate?</h1>' : '<h2 class="iv-h iv-th-title iv-tool-title">How do modes relate?</h2>'}<button type="button" class="iv-th-q" aria-expanded="false" aria-controls="ivsr-help" title="What is this?" data-k="ivsr-q" data-act="help">?</button></div><span class="iv-sr" data-r="kick">Modes</span><div class="iv-th-help" id="ivsr-help" data-r="help" hidden><p class="iv-tool-lead" data-r="lead"></p><div class="iv-row iv-tool-links" data-r="links"></div></div>${tipSeen() ? '' : '<p class="iv-hint" data-k="hint-modes" data-r="tip"><span>Each row is a mode. <b>Same root</b> keeps the home and changes the notes; <b>Same notes</b> keeps the notes and moves the home.</span><button type="button" class="iv-hint-x" aria-label="Got it: hide this tip" title="Got it" data-act="tip-x">×</button></p>'}</header>`;
@@ -846,14 +809,12 @@ function make(kind, api, h, cfg) {
     + (EMB && !cfg.stacks ? '' : `<div class="iv-seg ivsr-stack" role="radiogroup" aria-label="How many notes to stack" data-r="stack" hidden></div>`)
     + (TOOL ? `<button type="button" class="iv-btn is-quiet ivsr-p2btn" data-act="penta2" data-r="penta2" aria-pressed="false" title="Show 5-note pentatonic skeleton + 2 colour notes">Penta + 2</button>` : '')
     + (TOOL ? `<button type="button" class="iv-btn is-quiet ivsr-fltbtn" data-act="filter" data-r="filterBtn" aria-pressed="false" title="Reverse pitch-class filter: dim modes missing chosen notes">Filter notes</button>` : '')
-    + (TOOL ? `<button type="button" class="iv-btn is-quiet ivsr-recbtn" data-act="recall" data-r="recallBtn" aria-pressed="false" title="In-place Recall micro-quiz (spaced repetition)">Recall</button>` : '')
     + `<button type="button" class="iv-btn is-quiet ivsr-drone" data-act="drone" data-r="drone" aria-pressed="false" title="Sustained 1+5 tonic pedal drone">Tonic Drone</button>`
     + `<button type="button" class="iv-btn is-primary ivsr-hear" data-act="hear" data-r="hear">${ic('play')}<span class="ivsr-hl">Hear</span></button>`
     + (PAGE ? `<button type="button" class="iv-btn is-quiet ivsr-snd" data-act="snd" data-r="snd" aria-pressed="true" aria-label="Sound">${I.spk}</button>` : '')
     + `</div>`;
   const sr2Strips = TOOL
     ? `<div class="ivsr-pcbar" data-r="pcbar" hidden aria-label="Filter modes by pitch class"></div>`
-      + `<div class="ivsr-quiz" data-r="quiz" hidden aria-live="polite"></div>`
       + `<div class="ivsr-degbar" data-r="degbar" aria-label="Degree chord stack and borrowed chords"></div>`
       + `<div class="ivsr-borrow" data-r="borrow" hidden aria-label="Parallel borrowed chords"></div>`
     : '';
@@ -1060,7 +1021,7 @@ function make(kind, api, h, cfg) {
   function drawGutter() {
     const narrow = ruleEl.classList.contains('narrow');
     gut.innerHTML = `<div class="ivsr-gt" style="height:${G.TH}px;margin-bottom:${G.GT}px">${narrow ? '<b>Tape</b>key' : '<b>Tape</b>drag for key'}</div>`
-      + M.lanes.map((ln, l) => { const vp = (!narrow && st.view !== 'chords') ? vampFor(ln.sc) : null; const hideName = !!(TOOL && st.recallOn && quizState && quizState.laneIdx === l && !quizState.done); const titleTxt = hideName ? '??? Mode' : (narrow ? (ln.n1 || ln.l1) : ln.title); const subTxt = hideName ? 'Name this row' : (narrow ? ln.l2 : ln.sub); const btnHtml = `<button type="button" class="ivsr-lk" data-l="${l}" aria-pressed="${st.view === 'chords' ? ln.mi === st.chord : ln.sel}" style="height:${G.BH}px" title="${esc(titleTxt + (subTxt ? ' · ' + subTxt : ''))}"><b>${esc(titleTxt)}</b>${subTxt ? `<small>${esc(subTxt)}</small>` : ''}</button>`; return `<div class="ivsr-lk-wrap${ln.matchFilter === false ? ' is-dim' : ''}" style="height:${G.BH}px;margin-bottom:${G.LH - G.BH}px">${btnHtml}${vp ? `<button type="button" class="ivsr-vamp" data-vamp="${l}" aria-label="Play ${esc(ln.sc.m.n)} vamp (${esc(vp.label)})" title="Play ${esc(vp.label)} vamp">${I.play}</button>` : ''}</div>`; }).join('')
+      + M.lanes.map((ln, l) => { const vp = (!narrow && st.view !== 'chords') ? vampFor(ln.sc) : null; const titleTxt = narrow ? (ln.n1 || ln.l1) : ln.title; const subTxt = narrow ? ln.l2 : ln.sub; const btnHtml = `<button type="button" class="ivsr-lk" data-l="${l}" aria-pressed="${st.view === 'chords' ? ln.mi === st.chord : ln.sel}" style="height:${G.BH}px" title="${esc(titleTxt + (subTxt ? ' · ' + subTxt : ''))}"><b>${esc(titleTxt)}</b>${subTxt ? `<small>${esc(subTxt)}</small>` : ''}</button>`; return `<div class="ivsr-lk-wrap${ln.matchFilter === false ? ' is-dim' : ''}" style="height:${G.BH}px;margin-bottom:${G.LH - G.BH}px">${btnHtml}${vp ? `<button type="button" class="ivsr-vamp" data-vamp="${l}" aria-label="Play ${esc(ln.sc.m.n)} vamp (${esc(vp.label)})" title="Play ${esc(vp.label)} vamp">${I.play}</button>` : ''}</div>`; }).join('')
       + `<div class="ivsr-gt" style="height:${G.RUN - G.LH + G.BH}px">${RON() ? (narrow ? '<b>Note</b>' : '<b>Reading</b>drag the tab') : (narrow ? 'Tap a note' : '<b>Read a note</b>tap any window')}</div>`;
   }
   function applyOff() { const t = `translate(${r1(OFF)} 0)`; svg.querySelectorAll('.mv').forEach(g => g.setAttribute('transform', t)); }
@@ -1277,7 +1238,7 @@ function make(kind, api, h, cfg) {
     const inst = api.instrument(), c = ctx() || {}, to = Math.min(inst.frets, 12), chords = st.view === 'chords';
     const ln = selLane(), sc = ln.sc, runPc = RON() ? mod(M.base + st.run) : -1, notes = [];
     const cn = charNotes(sc), blue = new Set(cn && !chords ? cn.ks : []);
-    for (let s = 0; s < inst.strings; s++) for (let f = inst.minFret || 0; f <= to; f++) {
+    for (let s = 0; s < inst.strings; s++) for (let f = inst.lowFret(s); f <= to; f++) {
       const midi = inst.midiAt(s, f), pc = mod(midi);
       let n = null;
       if (chords) {
@@ -1291,10 +1252,15 @@ function make(kind, api, h, cfg) {
       if (!n) continue;
       notes.push({ id: `${s}:${f}`, s, f, midi, kind: n.kind, tone: n.tone, shape: n.shape, label: n.label, sub: '', ring: pc === runPc && n.kind !== 'ghost' ? 'selected' : undefined, title: `${n.name}${n.label ? ' (' + n.label + ')' : ''}, string ${inst.strings - s}, ${f ? 'fret ' + f : 'open'}` });
     }
-    return { label: chords ? `${ln.C.name} in ${sc.name}` : sc.name, inst: { strings: inst.strings, tuning: inst.tuning, frets: to, capo: inst.capo }, neck: { from: 0, to }, orientation: 'h', leftHanded: c.hand === 'left', fretNumbers: 'physical', stringNames: (inst.openSpellings || []).map(spName), notes, regions: [], links: [], steps: [], ribbons: [], badges: [], marks: [], annotations: [], rail: null, isolate: null, activeString: null, describe: (s, f) => `String ${inst.strings - s}, ${f ? `fret ${f}` : 'open'}`, stringSpacing: innerHeight < 480 && innerWidth > innerHeight ? 26 : undefined };
+    return { label: chords ? `${ln.C.name} in ${sc.name}` : sc.name, inst: { strings: inst.strings, tuning: inst.tuning, starts: inst.starts, frets: to, capo: inst.capo }, neck: { from: 0, to }, orientation: 'h', leftHanded: c.hand === 'left', fretNumbers: 'physical', stringNames: (inst.openSpellings || []).map(spName), notes, regions: [], links: [], steps: [], ribbons: [], badges: [], marks: [], annotations: [], rail: null, isolate: null, activeString: null, describe: (s, f) => `String ${inst.strings - s}, ${f ? `fret ${f}` : 'open'}`, stringSpacing: innerHeight < 480 && innerWidth > innerHeight ? 26 : undefined };
   }
   function neckTap(s, f) {
-    const midi = api.instrument().midiAt(s, f), pc = mod(midi); AU.unlock(); AU.note(midi);
+    const inst = api.instrument();
+    if (!inst.playable(s, f)) return;
+    const midi = inst.midiAt(s, f);
+    if (!Number.isFinite(midi)) return;
+    // The shared board supplies the exact string and fret during this call.
+    const pc = mod(midi); AU.unlock(); AU.note(midi);
     const at = st.run == null ? selLane().cells[0].s : st.run; let best = at, bd = 99; for (let c = 0; c < M.span; c++) if (mod(M.base + c) === pc && Math.abs(c - at) < bd) { bd = Math.abs(c - at); best = c; }
     if (best !== st.run) { st.run = best; runTouched = true; refresh(); }
   }
@@ -1329,31 +1295,9 @@ function make(kind, api, h, cfg) {
 
   /* ---------- controls ---------- */
   const LG = (kd, txt) => { const s = { home: '<rect x="2" y="2" width="16" height="12" rx="2" fill="var(--sr-ac)"/>', ct: '<rect x="1" y="2" width="18" height="12" rx="6" fill="var(--sr-i1)"/>', blue: '<path d="M5 2h10l4 6-4 6H5L1 8z" fill="var(--sr-b)"/>', root: '<path d="M10 1l7 7-7 7-7-7z" fill="var(--sr-ac)"/>', lit: '<defs><radialGradient id="ivsrLgLamp" cx=".5" cy=".5" r=".72" fx=".5" fy=".4"><stop offset="0" class="sr-l0"/><stop offset=".35" class="sr-l1"/><stop offset=".7" class="sr-l2"/><stop offset="1" class="sr-l3"/></radialGradient><radialGradient id="ivsrLgPool"><stop offset="0" class="sr-p0" stop-opacity=".9"/><stop offset=".33" class="sr-p0" stop-opacity=".3"/><stop offset=".67" class="sr-p0" stop-opacity=".06"/><stop offset="1" class="sr-p0" stop-opacity="0"/></radialGradient></defs><circle cx="10" cy="8" r="10" fill="url(#ivsrLgPool)" style="mix-blend-mode:multiply;opacity:.55"/><rect x="4" y="3" width="12" height="10" rx="2.5" fill="url(#ivsrLgLamp)" stroke="var(--sr-ln)" stroke-width=".8"/>', run: '<rect x="5" y="0" width="10" height="16" rx="2" fill="var(--sr-i1)" opacity=".08"/><path d="M10 0v16" stroke="var(--sr-i1)" stroke-width="1.4"/>', ghost: '<rect x="2" y="2" width="16" height="12" rx="2" fill="none" stroke="var(--sr-i3)" stroke-dasharray="3 2"/>', avoid: '<rect x="2" y="2" width="16" height="12" rx="3" fill="none" stroke="var(--sr-ac)" stroke-width="1.6" stroke-dasharray="2 2.2"/>' }[kd]; return `<span><svg viewBox="0 0 20 16" aria-hidden="true">${s}</svg>${txt}</span>`; };
-  function nextQuizQuestion() {
-    if (!M || !M.lanes || !M.lanes.length) return;
-    const pool = M.lanes.map((ln, idx) => ({ ln, idx })).filter(x => x.ln.sc && x.ln.sc.p.length === 7);
-    if (!pool.length) return;
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    const cn = charNotes(pick.ln.sc);
-    const charTxt = cn && cn.text.length ? cn.text.join(' ') : '1 3 5';
-    const others = pool.filter(x => x.idx !== pick.idx).sort(() => Math.random() - 0.5).slice(0, 3);
-    const opts = [pick, ...others].sort((a, b) => a.idx - b.idx);
-    quizState = {
-      laneIdx: pick.idx,
-      modeName: pick.ln.sc.m.n,
-      fullName: pick.ln.sc.name,
-      itemKey: `${F().id}:${pick.ln.mi}`,
-      prompt: `Row hidden: which mode of ${pick.ln.sc.nm[0]} carries characteristic degree ${charTxt}?`,
-      options: opts.map(o => ({ idx: o.idx, label: o.ln.sc.m.n })),
-      done: false,
-      ok: false,
-      chosen: null,
-    };
-  }
   function renderSr2Strips() {
     if (!TOOL) return;
     if (R.filterBtn) R.filterBtn.setAttribute('aria-pressed', String(!!st.filterOn));
-    if (R.recallBtn) R.recallBtn.setAttribute('aria-pressed', String(!!st.recallOn));
     // 1. Reverse Pitch-Class Filter bar
     if (R.pcbar) {
       R.pcbar.hidden = !(st.filterOn && st.view !== 'chords');
@@ -1371,22 +1315,7 @@ function make(kind, api, h, cfg) {
           + (set.size ? `<button type="button" class="iv-btn is-quiet is-small" data-act="fpc-clear">Clear</button>` : '');
       }
     }
-    // 2. In-place Recall SRS micro-quiz
-    if (R.quiz) {
-      R.quiz.hidden = !st.recallOn;
-      if (st.recallOn) {
-        if (!quizState) nextQuizQuestion();
-        if (quizState) {
-          R.quiz.innerHTML = `<p class="ivsr-quiz-q"><b>Recall:</b> ${esc(quizState.done ? (quizState.ok ? `Right — ${quizState.fullName}!` : `It’s ${quizState.fullName}.`) : quizState.prompt)}</p>`
-            + `<div class="ivsr-quiz-opts">`
-            + (quizState.done
-              ? `<button type="button" class="iv-btn is-quiet is-small" data-act="quiz-hear">${ic('play')}<span>Hear</span></button><button type="button" class="iv-btn is-primary is-small" data-act="quiz-next">Next</button>`
-              : quizState.options.map(o => `<button type="button" class="iv-btn is-quiet is-small" data-qans="${o.idx}">${esc(o.label)}</button>`).join(''))
-            + `</div>`;
-        }
-      }
-    }
-    // 3. Degree column bar (stacked-thirds spine arcs + avoid ring + parallel borrowed chords)
+    // 2. Degree column bar (stacked-thirds spine arcs + avoid ring + parallel borrowed chords)
     if (R.degbar) {
       const sc = selLane().sc;
       R.degbar.hidden = !(sc && sc.p.length === 7 && st.view !== 'chords');
@@ -1574,15 +1503,14 @@ function make(kind, api, h, cfg) {
   function useKey() {
     const f = F(), sc = selLane().sc, id = appId(f.id, sc.i); if (!id) return;
     const ok = api.context.set({ tonic: { letter: sc.L, acc: sc.acc }, scale: id }, { silent: true });
-    if (ok) { ctxSig = sig(ctx()); api.receipt({ text: `${sc.name} is now the key`, detail: 'The fretboard, readings, practice and Jam all follow.', undo: () => api.context.undo() }); }
+    if (ok) { ctxSig = sig(ctx()); api.receipt({ text: `${sc.name} is now the key`, detail: 'The fretboard, readings, tools and Jam all follow.', undo: () => api.context.undo() }); }
     inspector();
   }
   root.addEventListener('click', e => {
-    const t = e.target.closest('[data-act],[data-go],[data-m],[data-ch],[data-view],[data-stack],[data-tab],[data-deg],[data-fpc],[data-bhear],[data-qans]'); if (!t || !root.contains(t)) return;
+    const t = e.target.closest('[data-act],[data-go],[data-m],[data-ch],[data-view],[data-stack],[data-tab],[data-deg],[data-fpc],[data-bhear]'); if (!t || !root.contains(t)) return;
     if (t.dataset.deg != null) { const d = +t.dataset.deg; st.degFocus = st.degFocus === d ? null : d; refresh(); if (st.degFocus != null) { AU.unlock(); const C = chordOf(selLane().sc, d, st.stack || 4); const base = 48 + mod(st.tonic); play([{ midis: C.t.map(x => base + x.s), at: 0, len: 3 }], C.name); } return; }
     if (t.dataset.fpc != null) { const pc = +t.dataset.fpc; const set = new Set(st.filterPcs || []); if (set.has(pc)) set.delete(pc); else set.add(pc); st.filterPcs = [...set]; AU.unlock(); note(60 + pc, null); refresh(); return; }
     if (t.dataset.bhear != null) { AU.unlock(); playBorrowedCadence(+t.dataset.bhear); return; }
-    if (t.dataset.qans != null && quizState && !quizState.done) { const ans = +t.dataset.qans; quizState.chosen = ans; quizState.ok = ans === quizState.laneIdx; quizState.done = true; logRecallResult(quizState.itemKey, quizState.ok); AU.unlock(); playLane(quizState.laneIdx); refresh(); return; }
     if (t.dataset.view) { if (t.dataset.view === st.view) return; if (RON()) pendingRun = mod(M.base + st.run); st.view = t.dataset.view; OFF = 0; if (PAGE) try { history.replaceState(null, '', '#' + st.view); } catch (x) { } refresh(); scr.scrollLeft = 0; if (R.sr) R.sr.textContent = VIEWS.find(v => v[0] === st.view)[1]; return; }
     if (t.dataset.stack) { st.stack = +t.dataset.stack; refresh(); AU.unlock(); playLane(M.lanes.indexOf(selLane())); return; }
     if (t.dataset.tab) { st.tab = t.dataset.tab; inspector(); save(); return; }
@@ -1617,9 +1545,6 @@ function make(kind, api, h, cfg) {
       refresh();
     }
     else if (a === 'fpc-clear') { st.filterPcs = []; refresh(); }
-    else if (a === 'recall') { st.recallOn = !st.recallOn; quizState = null; refresh(); }
-    else if (a === 'quiz-next') { nextQuizQuestion(); refresh(); }
-    else if (a === 'quiz-hear') { if (quizState) { AU.unlock(); playLane(quizState.laneIdx); } }
     else if (a === 'hear-vamp') { stopAll(); playVamp(M.lanes.indexOf(selLane())); }
     else if (a === 'open-neck') {
       const f = F(), sc = selLane().sc, id = appId(f.id, sc.i);
@@ -1734,7 +1659,7 @@ const IVSR_API = {
   embed,
   page(host) { injectCss(); const x = make('page', null, null); host.appendChild(x.el); requestAnimationFrame(() => x.refit()); return x; },
   content,
-  data: { FAM, LIB, PLACE, labels, rot, lt, chordOf, SR1_CORE_FAMILIES, SR1_VAMPS, pentatonicPlusTwo, diatonicBridge, vampFor, scaleObj, stackedThirdsArcs, parallelBorrowedChords, reverseFilterModes, logRecallResult },
+  data: { FAM, LIB, PLACE, labels, rot, lt, chordOf, SR1_CORE_FAMILIES, SR1_VAMPS, pentatonicPlusTwo, diatonicBridge, vampFor, scaleObj, stackedThirdsArcs, parallelBorrowedChords, reverseFilterModes },
 };
 if (typeof window !== 'undefined') window.IVSR = IVSR_API;
 if (typeof module !== 'undefined' && module.exports) module.exports = IVSR_API;

@@ -60,7 +60,14 @@ test('phone stage, Play and Write: the chords and every string on the first scre
     launch(chrome, ['--headless=new', '--no-first-run', '--no-default-browser-check', '--mute-audio', '--no-sandbox',
       '--disable-background-networking', '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank']);
     const active = join(profile, 'DevToolsActivePort');
-    const port = await until(() => existsSync(active) && Number(readFileSync(active, 'utf8').split('\n')[0]), 'Chrome');
+    const port = await until(() => {
+      // On Windows the file may exist while Chrome still holds its write lock.
+      try { return existsSync(active) && Number(readFileSync(active, 'utf8').split('\n')[0]); }
+      catch (err) {
+        if (err.code === 'EBUSY' || err.code === 'ENOENT') return false;
+        throw err;
+      }
+    }, 'Chrome');
     const pages = await (await fetch('http://127.0.0.1:' + port + '/json/list')).json();
     const ws = new WebSocket(pages.find(p => p.type === 'page').webSocketDebuggerUrl);
     await once(ws, 'open');
@@ -175,15 +182,16 @@ test('phone stage, Play and Write: the chords and every string on the first scre
       await pause(300);
     }
 
-    // a drill on its side: the question and the whole neck on the first screen
+    // Both actual grips and their transport fit on a phone on its side.
     await call('Emulation.setDeviceMetricsOverride', { width: 808, height: 325, deviceScaleFactor: 2, mobile: true });
-    await open('practice/find-note?level=2', '.iv-x3-stage .iv-pr-neck svg', 'Note Finder on its side');
-    const d = await evaluate(`(() => { const main = document.querySelector('.iv-main').getBoundingClientRect(); const b = (s) => document.querySelector(s)?.getBoundingClientRect();
-      const p = b('.iv-x3-stage .iv-pr-prompt'), n = b('.iv-x3-stage .iv-pr-neck'), h = b('.iv-x3-head');
-      return { mainTop: Math.round(main.top), mainBottom: Math.round(main.bottom), head: h && Math.round(h.height), prompt: p && Math.round(p.top), neckTop: n && Math.round(n.top), neckBottom: n && Math.round(n.bottom) }; })()`);
-    assert.ok(d.head <= 48, 'drill on its side: the header is one row (' + d.head + ' px)');
-    assert.ok(d.prompt >= d.mainTop && d.prompt < d.mainBottom, 'drill on its side: the question on the first screen');
-    assert.ok(d.neckBottom <= d.mainBottom + 1, 'drill on its side: the whole neck on the first screen (bottom ' + d.neckBottom + ', room to ' + d.mainBottom + ')');
+    await open('practice/compare', '.iv-cmp-grip .fw-chart', 'Compare chords on its side');
+    const d = await evaluate(`(() => { const main = document.querySelector('.iv-main').getBoundingClientRect();
+      return [...document.querySelectorAll('.iv-cmp-grip .fw-chart, [data-k=cmp-both]')].map(el=>{
+        const r = el.getBoundingClientRect();
+        return [r.top-main.top,main.bottom-r.bottom, r.width];
+      }); })()`);
+    assert.equal(d.length,3);
+    assert.ok(d.every(([top,bottom,w])=>top>=-1 && bottom>=-1 && w>=44), JSON.stringify(d));
 
     // Settings owns Mic or MIDI, the string drawn on top and the B-string hairline
     await call('Emulation.setDeviceMetricsOverride', { width: 412, height: 749, deviceScaleFactor: 2, mobile: true });

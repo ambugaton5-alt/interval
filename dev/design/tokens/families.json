@@ -1,0 +1,520 @@
+{
+  "version": "0.3-draft",
+  "date": "2026-12-12",
+  "status": "Stage 2 form study done: one profile kept for each construction. Nothing is chosen between constructions. Every material value is still a proposal.",
+  "units": "Lengths are fractions of W, the face width: the diameter of a tone circle (26 board units). Heights are measured up from the sheet.",
+  "sizes": {
+    "desk": {
+      "W": 30,
+      "dpr": 1,
+      "note": "CSS px. The 27 px home square dev/tests/marker_pixels.cjs holds spans 23.4 board units and a tone circle 26 (Astra, controls-dec12)."
+    },
+    "phoneWrite": {
+      "W": 20,
+      "dpr": 2.625,
+      "note": "CSS px, circles in Jam Write at 412 x 749 with strings 22 px apart (Astra, 12 Dec 2026). The pixel ratio is a typical value for a 412 px wide phone, not measured on Chris’s."
+    }
+  },
+  "pixelFloor": 0.05,
+  "common": {
+    "roles": {
+      "home": {
+        "shape": "square",
+        "dye": "--udf-tonic"
+      },
+      "root": {
+        "shape": "diamond",
+        "dye": "--udf-tonic"
+      },
+      "tone": {
+        "shape": "circle",
+        "dye": "--udf-ink"
+      },
+      "colour": {
+        "shape": "hexagon",
+        "dye": "--udf-b"
+      }
+    },
+    "chipScale": 0.64,
+    "rings": "Single and double relationship rings stay printed on the sheet in ink in every family. A token is an object; a ring is print.",
+    "sounding": {
+      "liftAt180ms": 0.247,
+      "liftNote": "6.42 board units at 180 ms for a Jam note, 6.70 for a Fretboard tap, over a 26-unit circle (Astra, controls-dec12/motion). The older 14.08 belongs to a held class.",
+      "bulb": {
+        "kind": "frosted",
+        "radius": 0.55,
+        "centreHeightOverLift": 0.78,
+        "source": "dev/render/truth/scene.py.txt, FROST_R and CLOSE_AT"
+      }
+    },
+    "rest": "Nothing emits or transmits at rest. A reflection of the window or lamp is allowed.",
+    "shapes": {
+      "source": "dev/src/page/blocks/56-iv-marks.js, M = W / 2",
+      "square": {
+        "halfSide": 0.9,
+        "corner": 0.17
+      },
+      "diamond": {
+        "halfSide": 0.89,
+        "corner": 0.16
+      },
+      "circle": {
+        "radius": 1
+      },
+      "hexagon": {
+        "circumradius": 1.1,
+        "corner": 0.16
+      }
+    },
+    "label": {
+      "font": "Instrument Sans 620 with Folio Accidentals",
+      "size1": 0.5,
+      "size2": 0.43,
+      "size3": 0.35,
+      "baseline": 0.36,
+      "source": "03-neck-board.js: font-size Y, 0.86 Y, 0.7 Y; y = 0.36 font-size"
+    },
+    "ringGeometry": {
+      "single": 0.135,
+      "double": [
+        0.115,
+        0.231
+      ],
+      "stroke": 0.058,
+      "source": "03-neck-board.js mkRing 3.5, 3 and 6 board units; stroke 1.5"
+    },
+    "stringSpacing": 1.1,
+    "projection": {
+      "wallShearCssPxPerUnit": [
+        0.375,
+        0.495
+      ],
+      "unitsPerW": 26,
+      "productionThickness": 0.121,
+      "note": "Astra confirmed (reply to Claude 08:18): the shader offsets a resting solid’s base 0.375 right and 0.495 down in CSS px per board unit of thickness, at every size. As a ratio of height that is (0.325, 0.429) on a desk and (0.487, 0.644) in Jam Write, so the wall is a fixed 1.56 px down for today’s thickness and takes a larger share of a small marker. The face stays centred during lift."
+    },
+    "heightCap": {
+      "value": 0.121,
+      "rule": "No profile may stand taller at its edge than today’s markers. The wall is drawn a fixed 1.56 CSS px down for today’s 0.121 W; with strings 22 px apart and a 20 px face that already leaves 0.44 px before the next string’s marker."
+    }
+  },
+  "families": {
+    "board": {
+      "name": "Die-cut bookbinder's board",
+      "lightPath": "letter",
+      "body": {
+        "thickness": 0.1,
+        "edge": "square",
+        "shoulderRadius": 0.03,
+        "plies": 3
+      },
+      "layers": [
+        {
+          "name": "face paper",
+          "thickness": 0.012,
+          "material": "dyed cotton paper, matte",
+          "roughness": 0.7,
+          "f0": 0.03
+        },
+        {
+          "name": "insert",
+          "thickness": 0.008,
+          "material": "thin cream paper under the face, seen through the cut letter",
+          "transmission": 0.35
+        },
+        {
+          "name": "core",
+          "thickness": 0.08,
+          "material": "grey-cream cotton board, three plies, cut letter forms a light well",
+          "roughness": 0.8,
+          "f0": 0.03
+        }
+      ],
+      "inscription": {
+        "method": "letter die-cut through face and core, backed by the insert",
+        "depth": 0.012,
+        "restLook": "pale letter sunk one paper's thickness into the dyed face"
+      },
+      "sounding": {
+        "transmits": [
+          "letter"
+        ],
+        "blocks": [
+          "core"
+        ],
+        "pool": "escapes at the edge under the lifted piece; cut fibres of the core catch bounce from the sheet"
+      },
+      "chip": {
+        "thickness": 0.04,
+        "note": "one ply of the same board, no face paper, printed letter"
+      },
+      "outline": "a die-cut ring of one ply",
+      "identifiers": [
+        {
+          "feature": "pale core seen at the cut edge",
+          "size": 0.1
+        },
+        {
+          "feature": "dyed face against undyed core",
+          "size": 0.1
+        },
+        {
+          "feature": "compressed shoulder",
+          "size": 0.03
+        },
+        {
+          "feature": "letter recess",
+          "size": 0.012
+        }
+      ],
+      "standardTier": "Drop paper tooth and ply lines. Keep the pale edge band and the lit letter.",
+      "risks": [
+        "Passing chips are the same material one ply thick; they differ from a home square by size, thickness and dye only.",
+        "No gloss anywhere, so it may read as flat print at phone size."
+      ],
+      "references": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "variants": [
+        {
+          "id": "b",
+          "label": "thicker, 0.14 W",
+          "body": {
+            "thickness": 0.14
+          }
+        },
+        {
+          "id": "c",
+          "label": "soft shoulder, 0.06 W",
+          "body": {
+            "shoulderRadius": 0.06
+          }
+        }
+      ],
+      "stage2": {
+        "kept": "a",
+        "why": "A cut board has a crisp edge; the soft shoulder (C) reads as moulded. B stands taller than today’s markers and leaves 0.2 px before the next string’s marker. The pale cut edge is drawn 1.29 px down and 0.98 px right at every size."
+      }
+    },
+    "inlay": {
+      "name": "Inlaid instrument keys",
+      "lightPath": "letter",
+      "body": {
+        "thickness": 0.12,
+        "edge": "chamfer",
+        "chamfer": 0.06,
+        "arris": 0.015
+      },
+      "layers": [
+        {
+          "name": "body",
+          "thickness": 0.12,
+          "material": "ebony for tones by day, pale bone by night, stained bone for vermilion and blue roles; satin",
+          "roughness": 0.35,
+          "f0": 0.045
+        },
+        {
+          "name": "letter inlay",
+          "thickness": 0.12,
+          "material": "translucent bone or horn seated in a through-cut, lapped flush",
+          "transmission": 0.3,
+          "roughness": 0.35
+        }
+      ],
+      "inscription": {
+        "method": "through-cut letter filled flush",
+        "depth": 0.12,
+        "restLook": "pale letter level with the face, sharing its satin sheen"
+      },
+      "sounding": {
+        "transmits": [
+          "letter"
+        ],
+        "blocks": [
+          "body"
+        ],
+        "pool": "the opaque body throws a firm shadow across the pool; the lower chamfer picks up warm bounce"
+      },
+      "chip": {
+        "thickness": 0.05,
+        "note": "a thin slip of pale bone with eased edges and an engraved, inked letter"
+      },
+      "outline": "a turned bone ring",
+      "identifiers": [
+        {
+          "feature": "chamfer catching the window on two edges",
+          "size": 0.09
+        },
+        {
+          "feature": "wall below the chamfer",
+          "size": 0.03
+        },
+        {
+          "feature": "satin streak across the face",
+          "size": 0.3
+        },
+        {
+          "feature": "inlay seam",
+          "size": 0.005
+        }
+      ],
+      "standardTier": "Drop grain and the inlay seam. Keep the chamfer highlight and its dark opposite edge.",
+      "risks": [
+        "An ebony body loses its outline on the dark night sheet.",
+        "Vermilion and blue have no natural ebony or bone; stained bone must still read as bone.",
+        "Sounding, it shares the lit-letter look with the board family."
+      ],
+      "references": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "variants": [
+        {
+          "id": "b",
+          "label": "wide chamfer, 0.09 W",
+          "body": {
+            "chamfer": 0.09
+          }
+        },
+        {
+          "id": "c",
+          "label": "thick, 0.16 W",
+          "body": {
+            "thickness": 0.16,
+            "chamfer": 0.07
+          }
+        }
+      ],
+      "stage2": {
+        "kept": "b",
+        "why": "The 0.09 W chamfer is the clearest form in the study at both sizes and still leaves 0.10 W around C♯. C stands taller than today’s markers and its wall reaches the next string’s marker on the phone."
+      }
+    },
+    "ceramic": {
+      "name": "Kiln-glazed ceramic",
+      "lightPath": "body",
+      "body": {
+        "thickness": 0.14,
+        "edge": "rolled",
+        "lipRadius": 0.06,
+        "crown": 0.04,
+        "foot": {
+          "inset": 0.08,
+          "width": 0.08,
+          "recess": 0.02
+        }
+      },
+      "layers": [
+        {
+          "name": "glaze",
+          "thickness": 0.012,
+          "material": "clear gloss glaze, continuous over face and lip, stopping at the foot",
+          "roughness": 0.08,
+          "f0": 0.045
+        },
+        {
+          "name": "underglaze",
+          "thickness": 0.004,
+          "material": "role pigment and the letter, painted on the body under the glaze"
+        },
+        {
+          "name": "body",
+          "thickness": 0.12,
+          "material": "porcelain, thinnest at the lip",
+          "transmission": 0.12,
+          "roughness": 0.55
+        }
+      ],
+      "inscription": {
+        "method": "underglaze letter",
+        "depth": 0,
+        "restLook": "flat letter under an unbroken reflection"
+      },
+      "sounding": {
+        "transmits": [
+          "lip",
+          "body, faintly"
+        ],
+        "blocks": [
+          "foot ring"
+        ],
+        "pool": "the foot ring cuts a darker ring into the pool; the lip glows warm; the window's reflection stays on the glaze"
+      },
+      "chip": {
+        "thickness": 0.06,
+        "note": "an unglazed bisque disc with a painted letter: matte beside the glazed pieces"
+      },
+      "outline": "an unglazed bisque ring",
+      "identifiers": [
+        {
+          "feature": "broad soft reflection on the crown",
+          "size": 0.35
+        },
+        {
+          "feature": "rolled lip",
+          "size": 0.05
+        },
+        {
+          "feature": "pale line where glaze thins over the lip",
+          "size": 0.05
+        },
+        {
+          "feature": "crown height",
+          "size": 0.04
+        },
+        {
+          "feature": "foot recess",
+          "size": 0.02
+        }
+      ],
+      "standardTier": "Drop glaze pooling and the faint body glow. Keep one broad reflection per piece, placed off the letter, and the lit lip.",
+      "risks": [
+        "The reflection can sit on the letter or repeat as the same stripe on every piece.",
+        "The pale lip line runs all the way round and must not read as a ring.",
+        "The letter is a dark shape on a glowing body: check it at the brightest instant."
+      ],
+      "references": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "variants": [
+        {
+          "id": "b",
+          "label": "flat top, no crown",
+          "body": {
+            "crown": 0
+          }
+        },
+        {
+          "id": "c",
+          "label": "low: lip 0.045 W, crown 0.03 W",
+          "body": {
+            "lipRadius": 0.045,
+            "crown": 0.03
+          }
+        },
+        {
+          "id": "d",
+          "label": "capped at today’s height: lip 0.05 W",
+          "body": {
+            "lipRadius": 0.05
+          }
+        }
+      ],
+      "stage2": {
+        "kept": "d",
+        "why": "A and B stand taller than today’s markers and leave 0.2 px before the next string’s marker. D keeps the crown and brings the lip to exactly one phone pixel. C’s lip is under a pixel."
+      }
+    },
+    "enamel": {
+      "name": "Enamel and frosted glass",
+      "lightPath": "face",
+      "body": {
+        "thickness": 0.11,
+        "edge": "bezel",
+        "bezelWidth": 0.07,
+        "seatHeight": 0.055,
+        "dome": 0.02
+      },
+      "layers": [
+        {
+          "name": "bezel",
+          "thickness": 0.11,
+          "material": "machined brass ring, open at the back",
+          "roughness": 0.25,
+          "metal": true
+        },
+        {
+          "name": "face",
+          "thickness": 0.045,
+          "material": "translucent vitreous enamel or coloured frosted glass in the role's dye, seated in the bezel",
+          "transmission": 0.4,
+          "roughness": 0.06,
+          "f0": 0.05
+        },
+        {
+          "name": "letter",
+          "thickness": 0.004,
+          "material": "opaque enamel fired onto the face"
+        }
+      ],
+      "inscription": {
+        "method": "opaque fired letter",
+        "depth": 0,
+        "restLook": "crisp letter on a deep, slightly cloudy coloured face"
+      },
+      "sounding": {
+        "transmits": [
+          "face"
+        ],
+        "blocks": [
+          "bezel",
+          "letter"
+        ],
+        "pool": "the bezel wall throws a thin sharp shadow; light leaves through the face in the role's colour and the letter stays opaque"
+      },
+      "chip": {
+        "thickness": 0.05,
+        "note": "a plain frosted glass disc with no bezel and a fired letter"
+      },
+      "outline": "open question: an empty brass ring would be a ring",
+      "identifiers": [
+        {
+          "feature": "brass bezel",
+          "size": 0.07
+        },
+        {
+          "feature": "sharp metal reflection on the bezel",
+          "size": 0.07
+        },
+        {
+          "feature": "face set below the bezel lip",
+          "size": 0.01
+        },
+        {
+          "feature": "dome height",
+          "size": 0.02
+        }
+      ],
+      "standardTier": "Drop refraction and the dome. Keep the bezel, one hard glint on it and the coloured glow.",
+      "risks": [
+        "The bezel is a ring attached to every piece: the hardest case for rule 3.",
+        "The plan's first form, an opaque enamel face with a central glass aperture, leaves a band of colour about 0.13 W wide: see README.md.",
+        "Refraction is the costliest layer on a phone."
+      ],
+      "references": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "variants": [
+        {
+          "id": "b",
+          "label": "flat lens, no dome",
+          "body": {
+            "dome": 0
+          }
+        },
+        {
+          "id": "c",
+          "label": "narrow bezel, 0.05 W",
+          "body": {
+            "bezelWidth": 0.05
+          }
+        }
+      ],
+      "stage2": {
+        "kept": "a",
+        "alsoCarry": "b",
+        "why": "In plain matte the dome (A) and the flat lens (B) differ by 0.63 on a 0 to 255 scale: only gloss can separate them, so both go to stage 3. The narrow bezel (C) is the fallback if the rim fails rule 3."
+      }
+    }
+  }
+}

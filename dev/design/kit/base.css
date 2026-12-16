@@ -1,0 +1,13 @@
+/* Interval kit · base
+   Text roles, links and the one focus ring every kit control shares. */
+.ik-kicker{font:var(--ik-w-strong) var(--ik-t-label)/1.3 var(--ik-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ik-ink-2)}
+.ik-title{font:var(--ik-w-title) var(--ik-t-title)/1.2 var(--ik-serif);letter-spacing:var(--ik-title-ls);color:var(--ik-ink);margin:0}
+.ik-figure{font:var(--ik-w-title) var(--ik-t-figure)/1.1 var(--ik-serif);color:var(--ik-ink)}
+.ik-text{font:var(--ik-w-text) var(--ik-t-body)/1.45 var(--ik-sans);color:var(--ik-ink);margin:0}
+.ik-note{font:var(--ik-w-text) var(--ik-t-small)/1.4 var(--ik-sans);color:var(--ik-ink-2);margin:0}
+
+.ik-link{color:var(--ik-ink);font-weight:var(--ik-w-control);text-decoration:underline;text-decoration-color:var(--ik-line);text-decoration-thickness:1px;text-underline-offset:.2em;border-radius:var(--ik-r-tick)}
+.ik-link:hover,.ik-link.is-hover{text-decoration-color:var(--ik-ink)}
+
+:is(.ik-btn,.ik-seg > *,.ik-chip,.ik-card,.ik-link):focus-visible,
+:is(.ik-btn,.ik-seg > *,.ik-chip,.ik-card,.ik-link).is-focus{outline:2px solid var(--ik-focus);outline-offset:2px}

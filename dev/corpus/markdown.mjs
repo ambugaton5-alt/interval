@@ -530,6 +530,7 @@ export function parseReadingMarkdown(markdownText, { root = ROOT } = {}) {
   if (meta.minutes !== undefined) reading.minutes = Number(meta.minutes);
   if (meta.chapters !== undefined) reading.chapters = Number(meta.chapters);
   if (meta.edition) reading.edition = String(meta.edition);
+  if (meta.originalEdition) reading.originalEdition = String(meta.originalEdition);
   reading.edited = meta.edited !== undefined ? Boolean(meta.edited) : true;
   if (meta.fresh !== undefined) reading.fresh = Boolean(meta.fresh);
   if (meta.summary) reading.summary = smartTermQuotes(String(meta.summary));
@@ -600,6 +601,7 @@ export function readingToMarkdown(reading) {
     minutes: reading.minutes,
     chapters: reading.chapters,
     edition: reading.edition,
+    originalEdition: reading.originalEdition,
     fresh: reading.fresh,
     summary: reading.summary,
     objective: reading.objective,
@@ -821,6 +823,12 @@ export function parseExampleMarkdown(markdownText, { root = ROOT } = {}) {
 
   // If raw JSON variants provided in meta.variants, keep directly
   if (Array.isArray(meta.variants)) {
+    for (const v of meta.variants) {
+      // Previously staged duration+tempo scores were written in seconds.
+      const unit = v.timeUnit ?? meta.timeUnit ?? (v.duration != null && (v.bpm || v.tempo) ? 'seconds' : null);
+      if (!['beats','seconds'].includes(unit)) throw Error(id + '/' + v.id + ' needs timeUnit beats or seconds');
+      v.timeUnit = unit;
+    }
     return {
       domain: 'example',
       embedFigure: meta.embedFigure,
@@ -831,6 +839,7 @@ export function parseExampleMarkdown(markdownText, { root = ROOT } = {}) {
         description: smartTermQuotes(meta.description || ''),
         instrument: instrument === 'baritone' ? 'ukulele' : instrument,
         source: meta.source || '',
+        ...(meta.bpm != null ? { bpm:defaultBpm } : {}),
         variants: meta.variants,
       },
     };
@@ -887,6 +896,7 @@ export function parseExampleMarkdown(markdownText, { root = ROOT } = {}) {
       score,
       contacts,
       duration,
+      timeUnit: 'seconds',
       bpm: v.bpm,
       tempo: v.bpm,
     };
@@ -990,7 +1000,12 @@ export function exampleToMarkdown(ex) {
     bpm: ex.bpm || ex.variants?.[0]?.bpm || 72,
     source: ex.source || undefined,
     description: ex.description || undefined,
-    variants: ex.variants,
+    // Preserve the player's legacy interpretation when checking out existing material.
+    variants: ex.variants?.map(v => ({
+      ...v,
+      timeUnit: v.timeUnit ?? ex.timeUnit ??
+        (v.duration != null && (v.tempo || v.bpm) ? 'seconds' : 'beats'),
+    })),
   };
   return `${serializeFrontmatter(meta)}\n`;
 }

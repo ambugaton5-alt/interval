@@ -326,6 +326,7 @@ s: A scale heard from one of its own notes as home. The modes of the major scale
 aka: parent scale; parent scales; parent key; parent major
 needs: mode
 rel: mode; relative-key; dorian
+hear: C3+C4 D4 E4 F4 G4 A4 B4 C5 | D3+D4 E4 F4 G4 A4 B4 C5 D5
 read: LX-MODES
 see: Harmony: Mode Rule | #/fretboard/modes
 s: The scale a mode takes its notes from. D Dorian's parent is C major: the same seven notes, with D heard as home.
@@ -512,6 +513,7 @@ s: A scale or chord written as degrees of the major scale: natural minor is 1 2 
 aka: key {prev:the,a,any,this,that,same,new,home,major,minor,each,every,another,different,its,your,which,relative,parallel,original,whole,two,neighbouring,closely} {!next:chip,signature,signatures,idea,ideas,point,points,thing,things,question,questions,part,word,words,moment,moments,difference,detail,details,factor,lesson,role,feature,skill,signal,cue,cues,landmark,landmarks,note,notes,centre,center}; key {next:of,change,changes}; keys {prev:the,all,twelve,major,minor,sharp,flat,related,neighbouring,other,both,two,these,different,many} {!next:tab}
 needs: scale; tonic
 rel: key-signature; tonic; scale; relative-key; modulation
+hear: G3 A3 B3 C4 D4 E4 F#4 G4 | G2+B2+D3+G3:2
 read: E02
 skipin: E06
 see: Harmony: Fifths Compass | #/fretboard/keys
@@ -551,6 +553,7 @@ s: A major and a minor key on the same home note, like C major and C minor. Same
 aka: circle of fifths; circle of fourths; cycle of fifths; cycle of fourths
 needs: key-signature; perfect-fifth
 rel: key-signature; relative-key; circle-progression; secondary-dominant
+hear: E3+G#3+B3 A2+C#3+E3 D3+F#3+A3 G2+B2+D3 C3+E3+G3:2
 read: E07
 see: Harmony: Fifths Compass | #/fretboard/keys
 jam: Circle progression | #/jam/lib:circle?key=C&mode=major

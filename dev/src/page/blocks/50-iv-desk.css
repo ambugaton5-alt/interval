@@ -33,6 +33,7 @@
   :root, .iv:not([data-text="large"]){--iv-t-xs:12px;--iv-t-s:13.5px}
   /* one frame for every place, the title bar aligned to it */
   .iv .iv-page, .iv .iv-lx, .iv .iv-place-fretboard .iv-udf > .udf{max-width:var(--iv-frame);margin-inline:auto;padding-inline:28px;box-sizing:border-box;width:100%}
+  .iv .iv-lx.iv-s3{--s3-gut:28px}
   .iv .iv-place-fretboard .iv-fb-bar > .iv-row, .iv .iv-fb-subwrap{max-width:var(--iv-frame);margin-inline:auto;padding-inline:28px;box-sizing:border-box;width:100%}
   .iv .iv-bar{padding-inline:max(28px, calc((100% - var(--iv-frame)) / 2 + 28px))}
   /* desktop Fretboard toolbar: never clip Show/Labels values into ellipses when room is plentiful */

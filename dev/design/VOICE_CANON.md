@@ -1,6 +1,6 @@
 # Interval · the voice canon
 
-**Status: proposed 12 December 2026, at Chris’s request. Chris’s ear approves it; until he does, treat it as the working standard.**
+**Status: proposed 12 December 2026, at Chris’s request. Strength B (warm) approved by Chris for lessons, 14 December 2026. Lessons have no length limit (Chris, 14 December): see section 4.**
 It replaces the house style in `TESS_VOICE.md` (pass 136) wherever the two differ. The accuracy rules and the reading shapes from that document carry over and are restated here, so this is the one file to read.
 
 Why it exists: the earlier guide was mostly a list of things not to write, with personality held to “about 15%”. Writers obeyed it and the result was correct and flat. Chris, 12 December: “the voice is quite boring and clinical.” A rulebook can forbid bad lines. It cannot produce good ones. This canon says what the voice *does*, on every surface of the app, and keeps a short list of exclusions only as a backstop.
@@ -44,7 +44,7 @@ Tess does not get louder everywhere. She turns up where the player is reading an
 
 | Volume | Where | How much Tess | Length |
 |---|---|---|---|
-| **5 · Teaching** | Lessons, Behind the Song studies, the welcome tour | All seven habits. Questions, reasons, pictures, the one smile. | Lessons 400 to 650 words |
+| **5 · Teaching** | Lessons, Behind the Song studies, the welcome tour | All seven habits. Questions, reasons, pictures, the one smile. | No limit. As long as an engaging, interesting, highly informative lesson on the topic needs to be (Chris, 14 Dec). Every section earns its place, and something to play, hear or answer comes at least every 250 to 300 words |
 | **4 · Telling** | Reference pages, how-tos, term cards, Stand cards, the “why” of a Jam progression, Partner licks | The fact first, then the odd thing about it. A smile where one fits. | A term: two to four sentences. A Stand card: 240 characters. |
 | **3 · Coaching** | Drill questions and feedback, the cue line in Jam, hints, empty screens, first-time notes | Short, warm, specific. This is where she is most like a person in the room. | One or two sentences |
 | **2 · Labelling** | Keys, tabs, menu items, settings and their one-line descriptions | Plain words a player would use. Cohesion comes from naming, not from charm. | One to three words; a description is one sentence |
@@ -238,7 +238,7 @@ Standard tuning E2 A2 D3 G3 B3 E4; **string 1 is the thinnest**. Ukulele G4 C4 E
 
 ## 11. Setting the level, and rolling it out
 
-**Chris picks the strength.** The same opening at three strengths; the one he picks becomes the reference for volume 5, and the “after” lines in section 7 are the reference for the other volumes until he changes them.
+**Chris picked B, 14 December 2026.** The same opening at three strengths; the one he picks becomes the reference for volume 5, and the “after” lines in section 7 are the reference for the other volumes until he changes them.
 
 | Strength | B03, “Play your first two chords”, opening |
 |---|---|

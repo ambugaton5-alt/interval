@@ -121,7 +121,7 @@
       window.IntervalFretboardState.set({ calliper: !!on });
     }
     if (!on) clearMeasurement();
-    else renderOverlay();
+    else renderMeasurement();
   }
 
   function openMidisForScroller(scroller) {
@@ -214,7 +214,7 @@
     state.target = null;
     state.result = null;
     if (typeof document !== 'undefined') {
-      document.querySelectorAll('.fb-calliper-layer, .fb-calliper-overlay, .iv-fb-calliper-card').forEach((n) => n.remove());
+      removeMeasurement();
     }
   }
 
@@ -223,13 +223,12 @@
     const st = document.createElement('style');
     st.id = 'iv-fb-calliper-css';
     st.textContent = `@layer theme.chrome {
-.fb-calliper-overlay{position:absolute;pointer-events:none;z-index:6;overflow:visible}
-.fb-calliper-arc{fill:none;stroke:var(--iv-ink);stroke-width:1.9;stroke-linecap:round}
-.fb-calliper-chord{fill:none;stroke:var(--iv-b);stroke-width:1.35;stroke-dasharray:4 3;opacity:.75}
-.fb-calliper-pin-a{fill:none;stroke:var(--iv-accent);stroke-width:2.5}
-.fb-calliper-pin-b{fill:none;stroke:var(--iv-b);stroke-width:2.5}
-.fb-calliper-pill{fill:var(--iv-surface,var(--c-surface));stroke:var(--iv-ink);stroke-width:1.3}
-.fb-calliper-txt{font:700 12px/1 var(--fw-mono,var(--iv-sans));fill:var(--iv-ink);text-anchor:middle;dominant-baseline:central}
+.fb-calliper-layer{fill:none;pointer-events:none;stroke-linecap:round}
+.fb-calliper-arc{stroke:var(--udf-ink);stroke-width:1.85}
+.fb-calliper-chord{stroke:var(--udf-ink2);stroke-width:1.25;stroke-dasharray:1 4;stroke-opacity:.7}
+.fb-calliper-pin-a{stroke:var(--udf-tonic);stroke-width:2.6}
+.fb-calliper-pin-b{stroke:var(--udf-b);stroke-width:2.6}
+.fb-calliper-txt{font:700 13px/1 var(--fw-mono,var(--iv-sans));fill:var(--iv-ink);text-anchor:middle}
 .iv-fb-calliper-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:8px 0 4px;padding:8px 12px;border-radius:var(--iv-radius,12px);border:1px solid var(--iv-line);border-left:3px solid var(--iv-accent);background:var(--iv-surface);color:var(--iv-ink);font-family:var(--iv-sans);font-size:var(--iv-t-s,.875rem)}
 .iv-fb-calliper-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .iv-fb-calliper-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--iv-ink);color:var(--iv-paper);font:700 12.5px/1.3 var(--fw-mono,var(--iv-sans))}
@@ -240,55 +239,165 @@
     document.head.appendChild(st);
   }
 
-  function renderOverlay() {
-    if (typeof document === 'undefined') return;
+  let measurementObserver;
+  function cursorCell(scroller) {
+    const cursor = scroller?.querySelector('.udf-cursor')?.getBBox();
+    if (!cursor) return;
+    // Both are centred on the same board coordinate, including open strings.
+    return Array.from(scroller.querySelectorAll('.udf-cell')).find(cell => {
+      const b = cell.getBBox();
+      return Math.abs(b.x + b.width / 2 - cursor.x - cursor.width / 2) < .5 &&
+             Math.abs(b.y + b.height / 2 - cursor.y - cursor.height / 2) < .5;
+    });
+  }
+
+  function drawMeasurement(svg, layer, a, b, result) {
+    const notes = svg.querySelector('.udf-l-notes');
+    const marks = [...notes.querySelectorAll('.udf-n[data-s]:not(.m-was)')].filter(n => n.__xy).map(n => {
+      const box = n.querySelector('.udf-n-shape').getBBox();
+      return { x:n.__xy.x, y:n.__xy.y, w:box.width, h:box.height };
+    });
+    function point(ref) {
+      if (!ref) return;
+      const cell = svg.querySelector('.udf-cell[data-s="' + ref.s + '"][data-f="' + ref.f + '"]');
+      if (!cell) return;
+      const box = cell.getBBox();
+      const x = box.x + box.width / 2, y = box.y + box.height / 2;
+      const m = marks.find(m => Math.hypot(m.x - x, m.y - y) < .5);
+      return {x, y, radius:m ? Math.max(m.w, m.h) / 2 + 4.5 : 0};
+    }
+    // The initial station has one cap and the destination a pair, even in monochrome.
+    // Witness ticks lie just beyond a piece, or at the selected open patch.
+    function cap(p, dx, dy, name, offset = 0) {
+      const d = Math.hypot(dx, dy) || 1, u = dx / d, v = dy / d;
+      const x = p.x + offset * u, y = p.y + offset * v;
+      layer.append(elSvg('line', {class:'fb-calliper-pin-' + name,
+        x1:x + v*5, y1:y - u*5, x2:x - v*5, y2:y + u*5}));
+    }
+    function tick(p, dx, dy, name) {
+      for (const n of name==='a' ? [0] : [0,4]) cap(p,dx,dy,name,p.radius+n);
+    }
+    layer.replaceChildren();
+    const A = point(a), B = point(b);
+    if (!A) return;
+    if (!B || !result || (A.x === B.x && A.y === B.y)) {
+      tick(A, 1, 0, 'a');
+      return;
+    }
+    // When the measured octave is already printed, put the witness marks
+    // on that route. Leave the interval name in the readout. A second bow
+    // and diagonal can cross both the inversion ticks and the home stroke.
+    if (result.absSemitones === 12) {
+      const near = (p,q) => Math.hypot(q.x-p.x,q.y-p.y) < .5;
+      for (const arc of svg.querySelectorAll('.fb-octave-arc')) {
+        const length = arc.getTotalLength(), at = t => arc.getPointAtLength(t);
+        const start = at(0), end = at(length);
+        const forward = near(A,start) && near(B,end);
+        if (!forward && !(near(A,end) && near(B,start))) continue;
+        // Clear the corners of the diamond before turning across the guide.
+        const inset = Math.max(A.radius+6,B.radius+6,Math.min(34,length*.205));
+        if (length < 2*inset+12) break;
+        for (const [name,offset] of [['a',0],['b',0],['b',4]]) {
+          const t = (name==='a') === forward ? inset+offset : length-inset-offset;
+          const p = at(t-1), q = at(t+1);
+          cap(at(t),q.x-p.x,q.y-p.y,name);
+        }
+        return;
+      }
+    }
+    if (Math.abs(A.y-B.y) > .5 && Math.abs(A.x-B.x) > .5) layer.append(elSvg('line', {class:'fb-calliper-chord', x1:A.x, y1:A.y, x2:B.x, y2:B.y}));
+
+    // Find bare paper along either bow. Keep the same route after swapping A/B.
+    const label = result.short, pad = label.length * 4.8 + 3;
+    const dx = B.x - A.x, dy = B.y - A.y, length = Math.hypot(dx, dy);
+    const dir = dx < 0 || (!dx && dy < 0) ? -1 : 1;
+    const nx = dir * dy / length, ny = -dir * dx / length;
+    const {width, height} = svg.viewBox.baseVal;
+    const obstacles = marks.concat(Array.from(svg.querySelectorAll(
+      '.udf-fret,.udf-string,.udf-inlay,.udf-fretnum,.udf-nut,.udf-nutp,.udf-hull-t,.udf-step,.udf-badge,.udf-anno,.udf-ribbon-label'), el => {
+      const r = el.getBBox();
+      return {x:r.x + r.width / 2, y:r.y + r.height / 2, w:r.width, h:r.height};
+    }));
+    const clear = p => p.x > pad && p.x < width-pad && p.y > 9 && p.y < height-9 &&
+      !obstacles.some(m => Math.abs(m.x - p.x) < pad + m.w/2 && Math.abs(m.y - p.y) < 9 + m.h/2);
+    function bow(t, rise) {
+      const off = 4*rise*t*(1-t);
+      return {x:A.x + t*dx + nx*off, y:A.y + t*dy + ny*off};
+    }
+    let rise = 22, slot;
+    search: for (const h of [22, -22, 32, -32, 42, -42]) {
+      for (let k = 0; k <= 16; k++) {
+        const t = .5 + dir * (k % 2 ? -1 : 1) * Math.ceil(k / 2) * Math.min(.04, 6/length);
+        const p = bow(t, h);
+        if ([A,B].every(m => Math.hypot(p.x-m.x, p.y-m.y) > m.radius + pad + 3) && clear(p)) {
+          rise = h;
+          slot = {p,t};
+          break search;
+        }
+      }
+    }
+    // Exact quadratic subcurves on both sides of the inscription. No opaque
+    // label backing, no erased patch of paper and no extra presentation layer.
+    function segment(s, t) {
+      const p = bow(s, rise), q = bow(t, rise), ratio = (t-s)/2, slope = 4*rise*(1-2*s);
+      const cx = p.x + ratio*(dx + slope*nx), cy = p.y + ratio*(dy + slope*ny);
+      return 'M'+p.x+' '+p.y+' Q'+cx+' '+cy+' '+q.x+' '+q.y;
+    }
+    let curve = segment(0,1);
+    if (slot) {
+      const {p,t} = slot;
+      function gap(edge) {
+        let outer = edge, inner = t;
+        for (let i = 0; i < 9; i++) {
+          const u = (outer+inner)/2, q = bow(u, rise);
+          if (Math.abs(q.x-p.x) > pad || Math.abs(q.y-p.y) > 10) outer = u;
+          else inner = u;
+        }
+        return outer;
+      }
+      curve = segment(0,gap(0)) + segment(gap(1),1);
+      layer.append(elSvg('text', {class:'fb-calliper-txt', x:p.x, y:p.y + 4.5}, label));
+    }
+    layer.append(elSvg('path', {class:'fb-calliper-arc', d:curve}));
+    tick(A, dx + 4*rise*nx, dy + 4*rise*ny, 'a');
+    tick(B, -dx + 4*rise*nx, -dy + 4*rise*ny, 'b');
+  }
+
+  function mountMeasurement(svg, a, b, result) {
+    const notes = svg.querySelector('.udf-l-notes'), cells = svg.querySelector('.udf-l-cells');
+    if (!notes || !cells) return;
+    const layer = elSvg('g', {class:'fb-calliper-layer', 'aria-hidden':'true'});
+    svg.insertBefore(layer, notes);
+    const redraw = () => drawMeasurement(svg, layer, a, b, result);
+    redraw();
+    // Pan is free. Track changing geometry on zoom, flip and relayout without
+    // observing our own work or rebuilding the focussed readout during a resize.
+    measurementObserver = new MutationObserver(redraw);
+    const options = {childList:true, subtree:true, attributeFilter:['x','y','width','height','transform','d']};
+    measurementObserver.observe(cells, options);
+    measurementObserver.observe(notes, options);
+    // Guide toggles can replace a layer after the state event, without
+    // moving any cell. Our own pins are descendants, never direct children.
+    if (result?.absSemitones === 12) measurementObserver.observe(svg,{childList:true});
+  }
+
+  function removeMeasurement() {
+    measurementObserver?.disconnect();
+    measurementObserver = null;
+    document.querySelectorAll('.fb-calliper-layer, .iv-fb-calliper-card').forEach(n => n.remove());
+  }
+
+  function renderMeasurement() {
+    if (typeof document === "undefined") return;
     injectCss();
-    document.querySelectorAll('.fb-calliper-layer, .fb-calliper-overlay, .iv-fb-calliper-card').forEach((n) => n.remove());
+    removeMeasurement();
     const a = state.anchor, b = state.target;
     if (!a && !isModeActive()) return;
 
     const board = (a && a.board && a.board.isConnected ? a.board : document.querySelector('.iv-place-fretboard .udf-board')) || null;
     const svg = (a && a.svg && a.svg.isConnected ? a.svg : (board && board.querySelector('svg.udf-neck'))) || null;
 
-    if (svg && a && !Number.isNaN(a.cx) && !Number.isNaN(a.cy)) {
-      const host = svg.parentElement;
-      const overlay = elSvg('svg', {
-        class: 'fb-calliper-overlay',
-        'aria-hidden': 'true',
-        viewBox: svg.getAttribute('viewBox') || '',
-        preserveAspectRatio: svg.getAttribute('preserveAspectRatio') || 'xMidYMid meet',
-      });
-      const layer = elSvg('g', { class: 'fb-calliper-layer', 'aria-hidden': 'true' });
-      layer.appendChild(elSvg('circle', { class: 'fb-calliper-pin-a', cx: a.cx.toFixed(1), cy: a.cy.toFixed(1), r: '15.5' }));
-      if (b && !Number.isNaN(b.cx) && !Number.isNaN(b.cy) && state.result) {
-        const r = state.result;
-        const dx = b.cx - a.cx, dy = b.cy - a.cy;
-        const dist = Math.hypot(dx, dy);
-        const mx = (a.cx + b.cx) * 0.5;
-        const lift = Math.min(44, Math.max(18, dist * 0.24));
-        const my = Math.min(a.cy, b.cy) - lift;
-        layer.appendChild(elSvg('line', { class: 'fb-calliper-chord', x1: a.cx.toFixed(1), y1: a.cy.toFixed(1), x2: b.cx.toFixed(1), y2: b.cy.toFixed(1) }));
-        layer.appendChild(elSvg('path', { class: 'fb-calliper-arc', d: `M${a.cx.toFixed(1)} ${a.cy.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${b.cx.toFixed(1)} ${b.cy.toFixed(1)}` }));
-        layer.appendChild(elSvg('circle', { class: 'fb-calliper-pin-b', cx: b.cx.toFixed(1), cy: b.cy.toFixed(1), r: '15.5' }));
-        const label = `${r.short}${r.bWarp ? ' · B-warp' : ''}`;
-        const pw = Math.max(38, label.length * 7.6 + 14);
-        const py = Math.max(14, my + lift * 0.36);
-        layer.appendChild(elSvg('rect', { class: 'fb-calliper-pill', x: (mx - pw * 0.5).toFixed(1), y: (py - 11).toFixed(1), width: pw.toFixed(1), height: '22', rx: '11' }));
-        layer.appendChild(elSvg('text', { class: 'fb-calliper-txt', x: mx.toFixed(1), y: py.toFixed(1) }, label));
-      }
-      overlay.appendChild(layer);
-      if (host) {
-        const sr = svg.getBoundingClientRect(), hr = host.getBoundingClientRect();
-        overlay.style.left = (sr.left - hr.left + host.scrollLeft - host.clientLeft) + 'px';
-        overlay.style.top = (sr.top - hr.top + host.scrollTop - host.clientTop) + 'px';
-        overlay.style.width = sr.width + 'px';
-        overlay.style.height = sr.height + 'px';
-        host.appendChild(overlay);
-      } else {
-        svg.appendChild(layer);
-      }
-    }
-
+    if (svg && a) mountMeasurement(svg, a, b, state.result);
     if (!board) return;
     const card = document.createElement('div');
     card.className = 'iv-fb-calliper-card';
@@ -349,7 +458,7 @@
         state.anchor = state.target;
         state.target = prevA;
         state.result = measureInterval(state.anchor, state.target, state.anchor.opens);
-        renderOverlay();
+        renderMeasurement();
         auditionCalliper('melodic');
       }));
     }
@@ -367,7 +476,7 @@
     state.anchor = ptA;
     state.target = ptB;
     state.result = measureInterval(ptA, ptB, ptA.opens);
-    renderOverlay();
+    renderMeasurement();
     if (audition) auditionCalliper('melodic');
     return state.result;
   }
@@ -401,7 +510,7 @@
           state.anchor = pt;
           state.target = null;
           state.result = null;
-          renderOverlay();
+          renderMeasurement();
         } else if (active && state.anchor && !state.target) {
           setPair(state.anchor, pt, true);
           state.drag.completedTap = true;
@@ -433,7 +542,9 @@
         if (d.armed) {
           const cell = cellFromPoint(ev.clientX, ev.clientY);
           const pt = cell ? resolvePoint(cell, d.scroller) : null;
-          if (pt && pt.s !== d.start.s && pt.f !== d.start.f) {
+          // A held one-axis move belongs to the slide or bend. Explicit
+          // Calliper mode and modifier drag can measure along either axis.
+          if (pt && (d.active || (pt.s !== d.start.s && pt.f !== d.start.f))) {
             d.active = true;
             setPair(d.start, pt, false);
           }
@@ -454,8 +565,11 @@
       const d = state.drag;
       if (!d || (ev && ev.pointerId != null && d.id !== ev.pointerId)) return;
       clearTimeout(d.timer);
-      if ((d.mode === 'drag' || d.moved || d.active) && state.result) {
-        auditionCalliper('melodic');
+      if (d.mode === 'drag' || d.moved || d.active) {
+        if (ev.type === 'pointercancel') {
+          clearMeasurement();
+          if (isModeActive()) renderMeasurement();
+        } else if (state.result) auditionCalliper('melodic');
       }
       state.drag = null;
     };
@@ -467,30 +581,32 @@
       if (ev.key === 'Escape' && (state.anchor || isModeActive())) {
         if (state.anchor) {
           clearMeasurement();
-          if (isModeActive()) renderOverlay();
+          if (isModeActive()) renderMeasurement();
         } else {
           setModeActive(false);
         }
         return;
       }
       if (ev.key === 'Enter' && isModeActive()) {
-        const cell = ev.target && ev.target.closest && ev.target.closest('.iv-place-fretboard .udf-scroller [data-s][data-f]');
+        const scroller = ev.target.closest?.('.iv-place-fretboard .udf-scroller');
+        const cell = scroller && (ev.target.closest('[data-s][data-f]') || cursorCell(scroller));
         if (!cell) return;
-        const scroller = cell.closest('.udf-scroller');
         const pt = resolvePoint(cell, scroller);
         if (!pt) return;
         ev.preventDefault();
         ev.stopPropagation();
         if (!state.anchor || (state.anchor && state.target)) {
-          state.anchor = pt; state.target = null; state.result = null; renderOverlay();
+          state.anchor = pt; state.target = null; state.result = null; renderMeasurement();
         } else {
           setPair(state.anchor, pt, true);
         }
+        const live = pt.board?.querySelector('.udf-sr');
+        if (live) live.textContent = state.result ? state.result.name + ', ' + noteNameFor(state.anchor.midi) + ' to ' + noteNameFor(pt.midi) : 'Anchor ' + noteNameFor(pt.midi) + '. Choose a second note.';
       }
     }, { capture: true });
 
     window.addEventListener('iv:fb-state', () => {
-      if (isModeActive()) renderOverlay();
+      if (isModeActive()) renderMeasurement();
       else if (!state.anchor) clearMeasurement();
     });
     window.addEventListener('hashchange', () => {
@@ -537,7 +653,7 @@
   if (typeof window !== 'undefined') {
     window.IVFbCalliper = api;
     bindEvents();
-    if (isModeActive()) renderOverlay();
+    if (isModeActive()) renderMeasurement();
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

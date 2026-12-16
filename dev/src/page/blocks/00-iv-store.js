@@ -10,7 +10,7 @@
                                     next page load, before anything has read a key (so no module can write stale state back)
      IntervalStore.result()         what the last restore did, once (the shell shows it as a receipt)
      IntervalStore.undoInfo() / undo() / keep()   the state from before the last restore is kept until the player says so
-     IntervalStore.lastBackup() / markBackedUp()  when the last backup left this device
+     IntervalStore.lastBackup()  most recent file verified by reopening it
      IntervalStore.persisted() / requestPersist() ask the browser not to clear this site's storage
      IntervalStore.save(text, name) / copy(text)  hand a backup to the person: a file, or the clipboard
 
@@ -79,8 +79,8 @@
     }
   };
 
-  function exportAll() {
-    const all = snapshot(true);
+  function exportAll(withDevice = true) {
+    const all = snapshot(withDevice);
     return {
       app: "interval",
       format: FORMAT,
@@ -90,7 +90,7 @@
       keys: all,
     };
   }
-  const exportText = () => JSON.stringify(exportAll());
+  const exportText = (withDevice = true) => JSON.stringify(exportAll(withDevice));
 
   function summary(b) {
     const ks = Object.keys(b.keys).filter((k) => !isDevice(k));
@@ -101,9 +101,20 @@
     }
     return { exportedAt: b.exportedAt || null, from: typeof b.from === "string" ? b.from.slice(0, 80) : null, count: ks.length, holds };
   }
-  function checkKnown(k, v) {
+  // Runs before the arranger loads. Keep both encodings in step with barIssue.
+  function checkChart(song) {
+    if (!Array.isArray(song?.sections)) return true;
+    for (const [i, sec] of song.sections.entries()) {
+      const j = Array.isArray(sec?.chords)
+        ? sec.chords.findIndex(cell => Array.isArray(cell) && cell.length > 2)
+        : typeof sec?.roman === "string" ? sec.roman.trim().split(/\s+/).findIndex(bar => bar.split(",").length > 2) : -1;
+      if (j >= 0) return `bar:${i + 1}:${j + 1}`;
+    }
+    return true;
+  }
+  function checkKnown(k, v, undo = false) {
     const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
-    if (k !== RIGS && !/^interval\.(stand|band|jam|practice|lenses|library|context|prefs|fb|srs|pulse|hints)\.v\d+$/.test(k)) return true;
+    if (k !== RIGS && !/^interval\.(stand|band|jam|trackBrowser|practice|lenses|library|context|prefs|fb|srs|pulse|hints)\.v\d+$/.test(k)) return true;
     let d;
     try { d = JSON.parse(v); } catch (e) { return false; }
     if (!isObj(d)) return false;
@@ -120,6 +131,21 @@
       if (d.songs !== undefined && !isObj(d.songs)) return false;
       if (d.beats !== undefined && !isObj(d.beats)) return false;
       if (d.players !== undefined && !isObj(d.players)) return false;
+    }
+    if (!undo && k === "interval.practice.v3" && d.x !== undefined) {
+      if (!isObj(d.x) || Object.values(d.x).some(r => !isObj(r?.L) || !Object.values(r.L).every(isObj))) return false;
+    }
+    if (!undo && k === "interval.trackBrowser.v1" && d.versions !== undefined && !Array.isArray(d.versions)) return false;
+    // Undo must recover the original verbatim, even for legacy chart formats.
+    if (!undo) {
+      const charts = k === "interval.band.v1" ? Object.values(d.songs || {}) :
+        k === "interval.trackBrowser.v1" ? (d.versions || []).map(v => v?.snap?.song) :
+        k === "interval.stand.v1" ? [...(d.pins || []), ...(d.recent || []), ...(d.lately || []), d.checkpoint].map(p => p?.jam?.song) :
+        k === "interval.jam.v1" ? [d.keptFrom?.snap?.song, d.song, d.draft?.song] : [];
+      for (const song of charts) {
+        const valid = checkChart(song);
+        if (valid !== true) return valid;
+      }
     }
     if (k === "interval.lenses.v1") {
       if (d.studies !== undefined && !Array.isArray(d.studies)) return false;
@@ -145,7 +171,8 @@
     if (!b.keys || typeof b.keys !== "object" || Array.isArray(b.keys)) return bad("no-keys");
     for (const [k, v] of Object.entries(b.keys)) {
       if (!isUser(k) || typeof v !== "string") return bad("bad-key");
-      if (!checkKnown(k, v)) return bad("bad-record");
+      const valid = checkKnown(k, v);
+      if (valid !== true) return { ...bad(valid || "bad-record"), record: k };
     }
     for (let f = b.format; f < FORMAT; f++) {
       if (typeof UPGRADE[f] !== "function") return bad("no-upgrade");
@@ -173,7 +200,10 @@
     const s = ls();
     if (!s || !backup || !backup.keys) return false;
     const mine = {};
-    for (const [k, v] of Object.entries(backup.keys)) if (isUser(k) && !isDevice(k) && typeof v === "string") mine[k] = v;
+    for (const [k, v] of Object.entries(backup.keys)) {
+      if (!isUser(k) || typeof v !== "string" || checkKnown(k, v) !== true) return false;
+      if (!isDevice(k)) mine[k] = v;
+    }
     try {
       s.setItem(PENDING, JSON.stringify({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), exportedAt: backup.exportedAt || null, keys: mine }));
       return true;
@@ -205,7 +235,7 @@
     };
     if (!p || !p.keys || typeof p.keys !== "object" || Array.isArray(p.keys)) return fail("damaged");
     for (const [k, v] of Object.entries(p.keys)) {
-      if (!isUser(k) || typeof v !== "string" || !checkKnown(k, v)) return fail("bad-record");
+      if (!isUser(k) || typeof v !== "string" || checkKnown(k, v, p.undo) !== true) return fail("bad-record");
     }
     // the state from before, kept for undo; a load that died half-way keeps the snapshot it already took
     const prev = readJSON(UNDO);
@@ -267,11 +297,24 @@
       ls().removeItem(UNDO);
     } catch (e) {}
   }
-  const lastBackup = () => readJSON(META);
-  function markBackedUp(how) {
-    try {
-      ls().setItem(META, JSON.stringify({ at: Date.now(), how: how || "file" }));
-    } catch (e) {}
+  const lastBackup = () => {
+    const last = readJSON(META);
+    return last?.how === "verified" ? last : null;
+  };
+  // Compare with this session's latest export, never an arbitrary valid import.
+  let pendingBackup = null, backupSequence = 0;
+  async function saveBackup(text) {
+    const sequence = ++backupSequence;
+    pendingBackup = null;
+    const state = await save(text, fileName());
+    if (sequence === backupSequence && ["requested","confirmed"].includes(state)) pendingBackup = text;
+    return state;
+  }
+  function verifyBackup(text) {
+    if (!pendingBackup || pendingBackup !== text || !read(text).ok) return "mismatch";
+    if (!setJSON(META, { at: Date.now(), how: "verified" })) return "unrecorded";
+    pendingBackup = null;
+    return "verified";
   }
   async function persisted() {
     try {
@@ -294,36 +337,41 @@
       return true;
     }
   };
-  /** Hand the person a file. "saved", "declined" or "unavailable" (a host frame that blocks downloads: offer copy). */
-  async function save(text, name) {
-    const blob = new Blob([text], { type: "application/json" });
-    if (framed()) {
-      let d = null;
-      try {
-        d = window.claude && window.claude.use ? await Promise.race([window.claude.use("downloads"), new Promise((r) => setTimeout(() => r(null), 1500))]) : null;
-      } catch (e) {}
-      if (!d) return "unavailable";
-      try {
-        const r = await d.save({ filename: name, data: blob });
-        return r && r.status && r.status !== "saved" && r.status !== "ok" ? "declined" : "saved";
-      } catch (e) {
-        return "declined";
-      }
-    }
+  let saveSequence = 0;
+  async function saveBlob(blob, name, host) {
+    const id = Date.now().toString(36) + "-" + ++saveSequence;
+    const report = state => {
+      if (typeof CustomEvent === "function") window.dispatchEvent(new CustomEvent("interval-save-state", {detail:{id,state}}));
+      return state;
+    };
+    report("requested");
     try {
+      if (host) {
+        report("writing");
+        const r = await host.save({ filename:name, data:blob });
+        return report(["saved","ok"].includes(r?.status) ? "confirmed" :
+          ["declined","cancelled","canceled"].includes(r?.status) ? "cancelled" :
+          r?.status === "delivered" ? "requested" : "failed");
+      }
+      if (window.IntervalNativeSave) return report(await window.IntervalNativeSave({id,blob,name,report}));
+      if (framed()) return report("unavailable");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = name;
       document.body.appendChild(a);
-      a.click();
-      setTimeout(() => {
-        URL.revokeObjectURL(a.href);
-        a.remove();
-      }, 2000);
-      return "saved";
-    } catch (e) {
-      return "unavailable";
-    }
+      try { a.click(); } finally {
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+      }
+      return "requested";
+    } catch { return report("failed"); }
+  }
+  async function save(text, name) {
+    let host;
+    try {
+      if (framed() && window.claude?.use)
+        host = await Promise.race([window.claude.use("downloads"),new Promise(r=>setTimeout(r,1500))]);
+    } catch {}
+    return saveBlob(new Blob([text], {type:"application/json"}), name, host);
   }
   async function copy(text) {
     try {
@@ -356,10 +404,25 @@
     try { return set(k, JSON.stringify(obj)); } catch (e) { return false; }
   }
 
+  // Crash recovery has its own namespace. A restore must never import or erase it.
+  function recoveryKeys() {
+    const s = ls(), keys = [];
+    try {
+      for (let i = 0; i < s.length; i++) {
+        const k = s.key(i);
+        if (k?.startsWith("iv.songDraft.v1.")) keys.push(k);
+      }
+    } catch {}
+    return keys;
+  }
+
   applyPending();
   window.IntervalStore = Object.freeze({
-    FORMAT, keys, isDevice, get, set, remove, getJSON, setJSON,
-    exportAll, exportText, read, why: (e) => WHY[e] || WHY["not-interval"], stage, result, undoInfo, undo, keep,
-    lastBackup, markBackedUp, persisted, requestPersist, save, copy, fileName, framed,
+    FORMAT, keys, isDevice, get, set, remove, getJSON, setJSON, recoveryKeys,
+    exportAll, exportText, read, why(e) {
+      const bar = /^bar:(\d+):(\d+)$/.exec(e);
+      return bar ? `Section ${bar[1]}, bar ${bar[2]} has more than two chords. Keep this backup. Nothing was restored.` : WHY[e] || WHY["not-interval"];
+    }, stage, result, undoInfo, undo, keep,
+    lastBackup, saveBackup, verifyBackup, saveBlob, persisted, requestPersist, save, copy, fileName, framed,
   });
 })();

@@ -297,6 +297,12 @@
         t.lastStroke = g;
       }
       g.midis.push(e.n);
+      // Keep the chart pulse grouped, but retain the played order and sample
+      // of each string for the neck. Queue replacement invalidates both.
+      if (e.inst === 'gtr') {
+        g.gen = t.gen;
+        (g.frames ||= []).push(e.f);
+      }
       g.vel = Math.max(g.vel, e.v);
     }
     if (g) go(g);

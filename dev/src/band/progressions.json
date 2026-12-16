@@ -64,7 +64,7 @@
         "Electronic"
       ],
       "mood": "Uplifting",
-      "why": "Home, the strongest pull away, a minor turn, then IV leans back toward home. Most of modern pop is built on these four chords; played fast on downstroked power chords, it is half of pop punk too.",
+      "why": "Play one stroke on each of I, V, vi and IV. Listen for the step from V up to vi. On the next pass keep the same chords and play steady downstrokes. Which change still stands out?",
       "style": "pop",
       "tempo": 112,
       "aka": [
@@ -84,7 +84,7 @@
         "Jazz"
       ],
       "mood": "Gritty",
-      "why": "Four bars of home, two of IV, two of home, then the V–IV turnaround. Every chord is a dominant seventh, which is why the blues scale fits over all of it, and the last bar's V7 sends you round again.",
+      "why": "Count four bars on I7, two on IV7 and two back on I7. In the last four bars, follow the bass through V7, IV7, I7 and V7. Try ending the same short phrase on the root of each new chord.",
       "style": "shuffle",
       "tempo": 96,
       "scale": "blues",
@@ -350,7 +350,7 @@
         "Pop"
       ],
       "mood": "Smooth",
-      "why": "I, then a chain of falling fifths back to I: the turnaround at the end of countless standards, and the A section of rhythm changes in slow motion.",
+      "why": "I, then a chain of falling fifths back to I: the turnaround at the end of standard after standard, and the A section of rhythm changes in slow motion.",
       "style": "jazz",
       "tempo": 140,
       "aka": [
@@ -413,7 +413,7 @@
         "Pop"
       ],
       "mood": "Graceful",
-      "why": "Pachelbel's Canon: the bass falls a fourth and rises a step, over and over, and every chord is a short, satisfying move from the last.",
+      "why": "Follow the bass through I–V, vi–iii and IV–I. Each pair falls a fourth. Now listen for IV–V in the last two bars. That step up sets up the return to I.",
       "style": "ballad",
       "tempo": 70,
       "name": "Pachelbel's Canon",
@@ -699,7 +699,7 @@
         "Latin"
       ],
       "mood": "Melancholy, flowing",
-      "why": "Every root falls a fifth: a major ii–V–I, then a minor ii–V–i into the relative minor. Learning to hear the switch between the two cadences is half of jazz harmony.",
+      "why": "Listen for two landings. The first ii–V resolves to Imaj7. After IVmaj7 the next ii–V points toward the relative minor. Hold its root through the last two bars.",
       "style": "jazz",
       "tempo": 126,
       "name": "Major and minor ii–V–Is",
@@ -971,7 +971,7 @@
         "Latin"
       ],
       "mood": "Swaying",
-      "why": "Minor tonic, iv, then a major V a step above it, carrying the one note from outside natural minor: a raised third a half step under home, which climbs back into i. The minor-key frame of a great deal of cumbia, over the güiro.",
+      "why": "Minor tonic, iv, then a major V a step above it, carrying the one note from outside natural minor: a raised third a half step under home, which climbs back into i. The minor-key frame of plenty of cumbia, with the güiro scraping on top.",
       "style": "cumbia",
       "tempo": 92,
       "name": "i – iv – V – i, cumbia"
@@ -1060,7 +1060,7 @@
         "Soul & R&B"
       ],
       "mood": "Heart-tugging",
-      "why": "IV turns minor for a beat: one note drops a half step, borrowed from the parallel minor, and the return to I aches.",
+      "why": "IV turns minor for a bar: one note drops a half step, borrowed from the parallel minor, and the return to I aches.",
       "style": "ballad",
       "tempo": 72,
       "aka": [
@@ -1203,7 +1203,7 @@
         "Soul & R&B"
       ],
       "mood": "Rising",
-      "why": "One voice climbs (5, ♯5, 6, ♭7) while the chord stays put, pulling toward the IV that follows.",
+      "why": "One voice climbs (5, ♯5, 6, ♭7) while the chord stays put. By the ♭7 it leans hard toward IV, where this cliché usually goes next; here it loops back home instead.",
       "style": "motown",
       "tempo": 108,
       "aka": [
@@ -1328,7 +1328,7 @@
         "Electronic"
       ],
       "mood": "Floating",
-      "why": "The II chord over the tonic bass makes a single Lydian sound, maj7♯11, that hovers and shimmers.",
+      "why": "Keep C in the bass. Move from Cmaj7 to a D major triad above that C. The F♯ in the new chord is the raised fourth. Sing it against the bass to hear the Lydian colour.",
       "style": "neosoul",
       "tempo": 84,
       "scale": "lydian"
@@ -1486,7 +1486,7 @@
         "Folk & Country"
       ],
       "mood": "Bouncy",
-      "why": "The doo-wop loop with every chord made dominant: each one becomes the V of the next.",
+      "why": "The I–vi–ii–V turnaround with VI and II made dominant, so every chord after the first is the V of the next, all the way home.",
       "style": "shuffle",
       "tempo": 120
     },
@@ -1640,7 +1640,7 @@
         "Pop"
       ],
       "mood": "Inevitable",
-      "why": "Every root a fifth below the last, through all seven scale degrees: the diatonic circle of fifths.",
+      "why": "Play the roots in C major. C, F, B, E, A, D, G, C. The F to B move spans a tritone. Sing that link separately, then hear how the last four roots lead you back to C.",
       "style": "ballad",
       "tempo": 84,
       "aka": [
@@ -2089,7 +2089,7 @@
         "Metal"
       ],
       "mood": "Ominous",
-      "why": "Two major chords a tritone apart: as far apart as two keys can be, sharing no notes at all.",
+      "why": "Play C major, then F♯ major. Their roots are six semitones apart and the two triads share no notes. Alternate them slowly and listen for each voice to change.",
       "style": "ballad",
       "tempo": 64
     },
@@ -2149,7 +2149,7 @@
         "Flamenco"
       ],
       "mood": "Snaking",
-      "why": "A major tonic and a major chord a half step up, over the double-harmonic scale (close to maqam Hijaz Kar): the surf-rock and Eastern Mediterranean sound.",
+      "why": "A major tonic and a major chord a half step up, over Phrygian dominant (close to maqam Hijaz). Raise the scale’s seventh a half step in your own lines and it turns double harmonic, close to Hijaz Kar: the surf-rock and Eastern Mediterranean sound.",
       "style": "rock",
       "tempo": 150,
       "scale": "doubleHarmonic",
@@ -2230,7 +2230,7 @@
         "Film & Game"
       ],
       "mood": "Stormy",
-      "why": "A harmonic-minor frame coloured by the Hungarian minor scale's raised fourth: the sound of Central European dance bands and Liszt's rhapsodies.",
+      "why": "A harmonic-minor frame: i and ♭VI, then the major V pulling home. Raise the fourth of the scale in your own lines and it turns Hungarian minor, the sound of Central European dance bands and Liszt’s rhapsodies.",
       "style": "ballad",
       "tempo": 110,
       "scale": "hungarianMinor"
@@ -2462,7 +2462,7 @@
         "Rock"
       ],
       "mood": "Triumphant",
-      "why": "Two whole steps up into the tonic from below. Minor keys have no leading tone to lean on, so metal arrives this way instead.",
+      "why": "Play the roots of ♭VI, ♭VII and i. Each move rises a whole step. Now sing the last approach again, starting a semitone below home. That closer pull is the leading tone missing from this loop.",
       "style": "nwobhm",
       "tempo": 152,
       "scale": "aeolian",
@@ -2477,7 +2477,7 @@
         "Metal"
       ],
       "mood": "Vicious",
-      "why": "Chugs on the tonic with the ♭2 one fret above stabbing in, and the tritone to end the phrase. Three notes carry a great deal of thrash.",
+      "why": "Chugs on the tonic with the ♭2 one fret above stabbing in, and the tritone to end the phrase. Three notes carry a surprising amount of thrash.",
       "style": "thrash",
       "tempo": 184,
       "scale": "locrian",
@@ -2667,7 +2667,7 @@
         "Folk & Country"
       ],
       "mood": "Chanting",
-      "why": "Home, away, halfway back, away again. V comes round twice a loop, so it never sits down.",
+      "why": "Play I–V–IV–V. Let the first V step down to IV and the second V lead back to I. Sing the same note over both V chords. Where does it want to go each time?",
       "style": "punk",
       "tempo": 168,
       "name": "I – V – IV – V"

@@ -40,6 +40,14 @@
     activeRigId = id || null;
     if (liveRig && liveRig._baseId !== activeRigId) liveRig = null;
   }
+  // The rack can open before the first voice or graph is attached. Read
+  // and edit the same preset without activating audio just to inspect it.
+  function editRigId(all) {
+    const saved = !activeRigId && window.IntervalBand?.prefs?.rig;
+    if (saved && all[saved]) return saved;
+    const id = activeRigId || DEFAULT_RIG_FOR_VOICE[want] || 'clean_studio_funk';
+    return all[id] ? id : Object.keys(all)[0];
+  }
   let state = 'idle', why = '', busy = null, idleT = 0, dead = false;
   const json = new Map();
   const forced = () => { try { return IntervalStore.get('interval.amp') === 'modelled'; } catch (e) { return false; } };
@@ -51,7 +59,9 @@
       rigsPromise = fetch(url('rigs.json'))
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => { if (d && d.rigs) { rigsData = d.rigs; rigSchema = d.schema || null; rigBanks = d.banks || null; } return rigsData; })
-        .catch(() => null);
+        .catch(() => null)
+        // a failed load is forgotten, so the next ask fetches again instead of reusing the empty answer
+        .then((v) => { if (!v) rigsPromise = null; return v; });
     }
     return rigsPromise;
   }
@@ -66,16 +76,17 @@
     const fbRig = fbId && all[fbId] ? all[fbId] : null;
     return fb ? { model: fb.model, namIn: fb.namIn, rig: fbRig, rigId: fbRig ? fbId : v } : null;
   }
-  function engine() {
-    if (!eng) {
-      eng = (async () => {
+  function engine(context = ctx) {
+    if (!eng || eng.context !== context) {
+      const task = (async () => {
         if (typeof WebAssembly === 'undefined') throw new Error('no WebAssembly');
         const m = await import(url('index.js'));
-        return m.NamEngine.attach(ctx, { assetBaseUrl: url('') });
+        return m.NamEngine.attach(context, { assetBaseUrl: url('') });
       })();
-      eng.catch(() => { eng = null; });
+      eng = { context, task };
+      task.catch(() => { if (eng?.task === task) eng = null; });
     }
-    return eng;
+    return eng.task;
   }
   function modelText(file) {
     if (!json.has(file)) {
@@ -243,8 +254,8 @@
       if (node && want) apply();
     },
     tweakRig(pathStr, value) {
-      const rid = activeRigId || DEFAULT_RIG_FOR_VOICE[want] || 'british_crunch';
       const all = _allRigs();
+      const rid = editRigId(all);
       if (!liveRig || liveRig._baseId !== rid) {
         if (!all[rid]) return null;
         liveRig = _clone(all[rid]);
@@ -259,24 +270,29 @@
       }
       const leaf = parts[parts.length - 1];
       cur[Array.isArray(cur) ? Number(leaf) : leaf] = value;
-      if (graph) pushRigToGraph(liveRig);
-      if (pathStr === 'namIn' && state === 'on') send(true, Number(value));
+      if (liveRig.voice !== 'bass') {
+        if (graph) pushRigToGraph(liveRig);
+        if (pathStr === 'namIn' && state === 'on') send(true, Number(value));
+      }
       return liveRig;
     },
     resetRig() {
       liveRig = null;
+      const rig = api.getRigState();
+      if (rig?.voice === 'bass') return rig;
       const spec = resolveSpec(want);
       if (spec && spec.rig && graph) pushRigToGraph(spec.rig);
       if (spec && state === 'on') send(true, spec.namIn);
-      return spec ? spec.rig : null;
+      return rig;
+    },
+    getRigDefaults() {
+      const all = _allRigs();
+      return _clone(all[editRigId(all)] || null);
     },
     getRigState() {
-      const spec = resolveSpec(want);
-      if (liveRig) return liveRig;
-      if (spec && spec.rig) return spec.rig;
       const all = _allRigs();
-      const rid = activeRigId || DEFAULT_RIG_FOR_VOICE[want] || 'clean_studio_funk';
-      return all[rid] || Object.values(all)[0] || null;
+      const rid = editRigId(all);
+      return liveRig && liveRig._baseId === rid ? liveRig : all[rid] || null;
     },
     getRigSchema() { return { banks: rigBanks || [], schema: rigSchema || [] }; },
     saveUserRig(name) {
@@ -312,6 +328,19 @@
     },
     getRigs() { const all = _allRigs(); return Object.keys(all).map((id) => ({ id, name: all[id].name, family: all[id].family, bank: all[id].bank || 'Other', era: all[id].era || '', tags: all[id].tags || [], voice: all[id].voice, userPreset: !!all[id].userPreset })); },
     ensureRigs() { return loadRigs(); },
+    // A Play gesture has opened this context, but the band node may
+    // still be loading. Share the module and model downloads with build()
+    // without selecting a rig, connecting nodes or touching another voice.
+    async prefetch(context, voice, rigId) {
+      if (!context?.audioWorklet || typeof AudioWorkletNode === 'undefined' || typeof WebAssembly === 'undefined' ||
+          dead || forced() || !DEFAULT_RIG_FOR_VOICE[voice]) return;
+      try {
+        await Promise.all([engine(context), loadRigs().then(() => {
+          const spec = resolveSpec(voice, rigId);
+          if (spec) return modelText(spec.model);
+        })]);
+      } catch {} // The normal preparation can retry or use its existing fallback.
+    },
     needsLoad(v, rigId) {
       if (!node || dead || forced()) return false;
       const spec = resolveSpec(v, rigId);

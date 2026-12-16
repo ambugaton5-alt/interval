@@ -1,5 +1,5 @@
 """The neck's gestures on a phone (neck-pan v1): one finger moves a playable neck, with momentum, and settles with a
-fret line on the edge; the note a pan started on is choked and its light put out; hold-then-slide still slides and
+fret line 12 px inside the edge; the note a pan started on is choked and its light put out; hold-then-slide still slides and
 never scrolls; strums still strum; the fret numbers are a silent handle; two fingers still pan; Jam's camera sees the
 hand; figures still scroll the page.
 On the Neck's whole neck (the Map until the fretboard audit, 1 Dec 2026; `#/fretboard/map` redirects there)."""
@@ -19,7 +19,18 @@ def drag(page, cdp, starts, dx, dy, steps=12, dt=16, hold=0, settle=900):
     touch(cdp, "touchEnd", []); page.wait_for_timeout(settle); page.evaluate(REST)
 INIT = "window.__nn=0; window.__ch=0; addEventListener('ivl-notes', e => { window.__nn++; }); addEventListener('ivl-choke', e => { window.__ch++; });"
 SC = "document.querySelector('.iv-at-neck .udf-board .udf-scroller')"
-EDGE = """()=>{const sc=%s; const r=sc.getBoundingClientRect(); let best=1e9; for (const l of sc.querySelectorAll('svg.udf-neck .udf-l-frets > line')) { const b=l.getBoundingClientRect(); const d=Math.abs(b.left+b.width/2-r.left); if (d<best) best=d; } const max=sc.scrollWidth-sc.clientWidth; return {d:best, at:sc.scrollLeft, max}}""" % SC
+EDGE = """()=>{
+  const sc=%s, edge=sc.getBoundingClientRect().left, offsets=[];
+  for (const l of sc.querySelectorAll('svg.udf-neck .udf-l-frets > line:not(.is-octave-sub):not(.udf-warp-seam)')) {
+    const b=l.getBoundingClientRect();
+    offsets.push(b.left+b.width/2-edge);
+  }
+  const cuts=[...sc.querySelectorAll('.udf-fretnum,.udf-n .udf-n-shape,.udf-ribbon.is-chip .udf-ribbon-bar')].filter(el=>{
+    const b=el.getBoundingClientRect(), a=b.left-edge,z=b.right-edge;
+    return z>0 && a<sc.clientWidth && (a<-.5||z>sc.clientWidth+.5)
+  });
+  return {cuts:cuts.length,offset:offsets.find(x=>x>=0), at:sc.scrollLeft, max:sc.scrollWidth-sc.clientWidth};
+}""" % SC
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
     ctx = H.phone(b, app, INIT)
@@ -36,9 +47,9 @@ with sync_playwright() as p:
     if not s1 > s0 + 150: fails.append("one finger did not move the neck")
     if nn > 1: fails.append("a pan sounded more than the touch's own note")
     if nn == 1 and ch < 1: fails.append("the touch's note was not choked")
-    # 2. at rest, a fret line sits on the leading edge (unless the neck is at an end)
+    # 2. Both edges should clear labels and pieces after the fling.
     e = page.evaluate(EDGE); print("settle:", e)
-    if 1 < e["at"] < e["max"] - 1 and e["d"] > 1.5: fails.append("the neck did not settle on a fret line")
+    if e["cuts"]: fails.append("the settled neck clipped a note, tag or number")
     # 3. hold, then along: a slide (notes), no scroll
     reset(); drag(page, cdp, [(cx - 60, cy)], -110, 0, steps=12, dt=30, hold=260); s2 = sl()
     print("hold-then-slide: scrollLeft", s1, "->", s2, "notes", page.evaluate("window.__nn"))

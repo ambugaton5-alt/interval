@@ -91,6 +91,54 @@
   }
 
   const MAX_VERSIONS = 16;
+  const PAGE_SIZE = 8;
+  // A short mix of practice, song and odd-time choices before browsing by genre.
+  const STARTERS = ['two-chord-warmup', 'four-chords-g', 'bluegrass-break', 'heavy-riff-pocket',
+    'synthwave-dreamwave', 'prog-78'].map(id => 'v2:' + id);
+
+  // One tab stop per group. Arrow keys move within it, Enter or Space picks.
+  function groupKeys(group) {
+    const choices = [...group.querySelectorAll('button:not(:disabled)')];
+    const current = choices.find(b=>b.getAttribute('aria-pressed') === 'true') || choices[0];
+    const select = target => choices.forEach(b => b.tabIndex = b === target ? 0 : -1);
+    select(current);
+    group.addEventListener('focusin',e=>select(e.target));
+    group.addEventListener('keydown',e=>{
+      const i = choices.indexOf(e.target);
+      if (i < 0 || e.altKey || e.ctrlKey || e.metaKey) return;
+      const next = {ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:choices.length-1}[e.key];
+      if (next == null) return;
+      e.preventDefault();
+      choices[(next+choices.length)%choices.length].focus();
+    });
+  }
+
+  // Tab visits the actions on one result. Move to another row without
+  // loading it, keeping the same action (especially Hear) where available.
+  function resultKeys(list, st, search) {
+    const rows = [...list.children].map(card=>[...card.querySelectorAll('button:enabled')]).filter(row=>row.length);
+    if (!rows.length) return;
+    const select = row => {
+      st.resultKey = row[0].dataset.k;
+      for (const r of rows) for (const b of r) b.tabIndex = r === row ? 0 : -1;
+    };
+    select(rows.find(r=>r[0].dataset.k === st.resultKey) || rows[0]);
+    list.addEventListener('focusin',e=>{
+      const row = rows.find(r=>r.includes(e.target));
+      if (row && row[0].dataset.k !== st.resultKey) select(row);
+    });
+    list.addEventListener('keydown',e=>{
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
+      const i = rows.findIndex(r=>r.includes(e.target));
+      const next = {ArrowDown:i+1,ArrowUp:i-1,Home:0,End:rows.length-1}[e.key];
+      if (i < 0 || next == null) return;
+      e.preventDefault();
+      if (next < 0) return search.focus();
+      const row = rows[Math.min(next,rows.length-1)];
+      const target = row.find(b=>b.classList.contains(e.target.classList[0])) || row[0];
+      target.focus();
+    });
+  }
 
   function writeStore(data) {
     try {
@@ -102,21 +150,41 @@
     }
   }
 
-  function downloadDraftJson(ver) {
+  async function downloadDraftJson(ver) {
     try {
-      const blob = new Blob([JSON.stringify({ app: 'interval', kind: 'jam-version-draft', version: 1, savedAt: new Date().toISOString(), draft: ver }, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${String(ver.name || 'interval-draft').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'interval-draft'}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      return true;
+      const json = JSON.stringify({ app: 'interval', kind: 'jam-version-draft', version: 1, savedAt: new Date().toISOString(), draft: ver }, null, 2);
+      const name = String(ver.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'interval-draft';
+      return await window.IntervalStore.save(json, name + '.json');
     } catch {
-      return false;
+      return 'failed';
     }
+  }
+
+  // A draft is one snapshot. It never enters Settings' whole-library restore.
+  async function importDraft(file, B) {
+    if (file.size > 4 * 1024 * 1024) throw Error('This file is too large for a single draft.');
+    let data;
+    try { data = JSON.parse(await file.text()); } catch {}
+    const snap = data?.draft?.snap, song = snap?.song;
+    const invalid = () => { throw Error('Choose an Interval Jam version draft (.json).'); };
+    if (data?.app !== 'interval' || data.kind !== 'jam-version-draft' || data.version !== 1 ||
+        !song || typeof song.title !== 'string' || !song.title.trim() || typeof song.key?.tonic !== 'string' ||
+        typeof song.key.mode !== 'string' || !Number.isFinite(song.tempo) || !Object.hasOwn(B.METERS, song.meter) ||
+        !Array.isArray(song.sections) || !song.sections.length || !snap.mix?.players || !snap.ctx?.tonic) invalid();
+    const issue = B.barIssue(song);
+    if (issue) throw Error(issue);
+    for (const sec of song.sections) {
+      if (!Number.isInteger(sec?.bars) || sec.bars < 1 || sec.bars > 32 || !Array.isArray(sec.chords) ||
+          !sec.chords.every(cell => Array.isArray(cell) && cell.length &&
+            cell.every(c => c === null || (Number.isFinite(c?.root) && Object.hasOwn(B.mods.theory.QUALITIES, c.q))))) invalid();
+    }
+    for (const part of Object.keys(B.prefs.players)) if (typeof snap.mix.players[part] !== 'object' || !snap.mix.players[part]) invalid();
+    if (readStore().versions.length >= MAX_VERSIONS) throw Error('Versions is full. Make room before importing. Your draft file is safe.');
+    // Never trust identifiers from a different library, even for an exact match.
+    snap.songId = null;
+    const result = saveVersionSnapshot({ snapshot: () => snap }, song.title.trim() + ' (imported)');
+    if (!result.ok) throw Error('Couldn’t save this draft. Keep the file and try again.');
+    return result.ver;
   }
 
   function normText(s) {
@@ -143,30 +211,6 @@
       else groups.push([w]);
     }
     return groups;
-  }
-
-  function inferTplMeta(r) {
-    const f = (r.desc || '').split('.')[0];
-    const m = /(\d+)\s*bpm/i.exec(r.desc || '');
-    const tempo = m ? Number(m[1]) : 110;
-    const k = f.split(',')[0].trim();
-    const mt = /\b(\d{1,2}\/\d{1,2})\b/.exec(r.desc || '')?.[1] || '4/4';
-    const feels = [];
-    const low = `${r.name} ${r.desc} ${r.genre}`.toLowerCase();
-    if (/swung|shuffle|jazz|blues|swing|bop/.test(low)) feels.push('Swung');
-    else feels.push('Straight');
-    if (/acoustic|folk|country|nylon|fingerpick|bluegrass/.test(low)) feels.push('Acoustic');
-    if (/metal|djent|doom|thrash|heavy|punk|hardcore|stoner/.test(low)) feels.push('Heavy');
-    if (/ambient|pad|ballad|lofi|shimmer|drift|post-rock/.test(low)) feels.push('Ambient');
-    if (/synth|house|trance|trap|disco|acid|chip|electro|italo|techno|808|909/.test(low)) feels.push('Electronic');
-    if (mt !== '4/4' && mt !== '3/4' && mt !== '6/8' && mt !== '12/8') feels.push('Odd-Meter');
-    return {
-      tempo,
-      metre: mt,
-      keyLabel: k.length < 18 ? k : null,
-      feels,
-      meta: [k.length < 18 ? k : null, tempo ? `${tempo} bpm` : null, mt !== '4/4' ? mt : null].filter(Boolean).join(' \u00B7 '),
-    };
   }
 
   // Editorial routes into the existing library. The same mood can cross genres.
@@ -221,10 +265,12 @@
         id: 'ver-' + crypto.randomUUID(),
         name: (label || snap.song.title || 'Saved version').trim(),
         at: Date.now(),
-        meta: `${snap.song.key?.tonic || 'C'} ${snap.song.key?.mode || 'major'} \u00B7 ${snap.tempo || snap.song.tempo} bpm \u00B7 ${snap.song.meter || '4/4'}`,
+        meta: `${snap.song.key?.tonic || 'C'} ${snap.song.key?.mode || 'major'} \u00B7 ${snap.tempo || snap.song.tempo} bpm \u00B7 ${snap.song.meter || '4/4'}` + responseSuffix(snap.response),
         snap,
       };
     }
+    const issue = window.IntervalBand?.barIssue(ver.snap?.song);
+    if (issue) return { ok: false, ver, evicted: null, error: issue };
     const st = readStore();
     const withoutDup = st.versions.filter((v) => v.id !== ver.id);
     const evicted = withoutDup.length >= MAX_VERSIONS ? withoutDup[withoutDup.length - 1] : null;
@@ -244,25 +290,34 @@
     const B = window.IntervalBand;
     if (!B) return;
     const st = (jam._tb = jam._tb || createState());
+    // A preview can repaint this sheet several times while its samples arrive.
+    // Capture focus before moving the persistent search input into its new row.
+    const active = host.contains(document.activeElement) ? document.activeElement : null;
+    const focusKey = active?.dataset.k;
+    const selection = active && active === jam.trkQ ? [active.selectionStart, active.selectionEnd] : null;
+    const scrolled = [...host.querySelectorAll('.ivtb-frow, .ivj-tl-chips')].map(row=>row.scrollLeft);
+    if (st.restoring) return;
     if (!st.unsub && typeof B.subscribe === 'function') {
       st.unsub = B.subscribe(() => {
-        if (jam.sheetOpen && jam.sheetOpen('track')) jam.render();
+        if (!st.restoring && jam.sheetOpen && jam.sheetOpen('track')) jam.render();
       });
     }
     const store = readStore();
     const v2 = B.tracksV2 ? B.tracksV2() : null;
     const v2Tracks = (v2 && Array.isArray(v2.tracks)) ? v2.tracks : [];
-    const replacedTpls = new Set(v2Tracks.map((tr) => tr.replacesTemplate).filter(Boolean));
     const curSong = jam.song();
     const retention = store.versions.length >= MAX_VERSIONS
       ? `Next save replaces “${store.versions.at(-1).name}”, the oldest of ${MAX_VERSIONS} snapshots`
       : `${store.versions.length}/${MAX_VERSIONS} snapshots · oldest replaced when full`;
     function saveVersion(label, retry = false) {
+      if (st.savingDraft) return;
       st.quickTab = 'versions';
+      st.draftStatus = '';
       // Never replace the only recoverable copy with a different draft.
       if (!st.failedDraft || retry) {
         const res = saveVersionSnapshot(jam, label, st.failedDraft);
         st.failedDraft = res.ok ? null : res.ver;
+        st.focus = res.ok ? 'ivtb-ver-' + res.ver.id : 'ivtb-retry-save';
         jam.api.announce(res.ok
           ? `Saved version ${res.ver.name}` + (res.evicted ? `. Replaced “${res.evicted.name}”.` : '')
           : 'Couldn’t save this version. Retry or export the draft before closing this tab.');
@@ -280,6 +335,12 @@
         st.pendingPreview = null;
         B.stop();
       }
+    }
+    function refreshFilter() {
+      // Never leave a preview playing behind a filter that hides its Stop.
+      stopPreview();
+      st.pendingSwap = null;
+      jam.render();
     }
 
     async function togglePreview(id, start) {
@@ -302,26 +363,36 @@
       }
     }
 
-    // 1. Build your own top bar (preserves .ivj-tl-build contract for jamhead.py)
+    // Rename replaces the sheet body with an input until Enter or Escape.
+    // Return to the open disclosure and the same control when editing ends.
+    const finishedRename = !!host.querySelector('[data-k=ivs-title]');
+    const previousActions = host.querySelector('.ivtb-song-actions');
+    const actionsOpen = finishedRename || (previousActions?.open && previousActions.dataset.songId === B.songId);
     const buildTop = el(
       'div',
       { class: 'ivj-tl-build' },
-      el('p', { class: 'ivj-tl-bh' }, 'Build your own'),
       el(
         'div',
         { class: 'ivj-tl-brow' },
         el('button', { type: 'button', class: 'ivj-tl-b', 'data-k': 'ivs-new-loop', onclick: () => jam.buildNew('loop') },
-          el('span', { class: 'ivj-tl-bn' }, 'A loop'), el('span', { class: 'ivj-tl-bm' }, 'One section to play over')),
+          el('span', { class: 'ivj-tl-bn' }, 'New loop')),
         el('button', { type: 'button', class: 'ivj-tl-b', 'data-k': 'ivs-new-blank', onclick: () => jam.buildNew('blank') },
-          el('span', { class: 'ivj-tl-bn' }, 'A song'), el('span', { class: 'ivj-tl-bm' }, 'Verse and chorus to build on')),
+          el('span', { class: 'ivj-tl-bn' }, 'New song')),
         el('button', { type: 'button', class: 'ivj-tl-b', 'data-k': 'ivs-edit', onclick: () => { jam.closeSheet('track'); jam.revealTray(); } },
-          el('span', { class: 'ivj-tl-bn' }, 'Edit this one'), el('span', { class: 'ivj-tl-bm' }, 'Parts, sound and form')),
+          el('span', { class: 'ivj-tl-bn' }, 'Edit track')),
       ),
     );
 
-    // Unified catalog of Whole Tracks: Saved songs + Full Curated Schema v2 Library (legacy templates/loops retired from browser; fallback only if v2 offline)
+    const songActions = el('details', {
+      class:'ivtb-song-actions', open:actionsOpen, 'data-song-id':B.songId,
+    },
+      el('summary', {'data-k':'ivtb-track-actions'},
+        el('strong', null, curSong?.title || 'Current track'),
+        el('span', null, 'New, edit & export')),
+      songMenuNode, buildTop);
+
+    // Only saved work and the current catalogue. Short lists never revive retired templates.
     const mine = Object.entries(B.songs || {}).sort((x, y) => (x[0] < y[0] ? 1 : -1));
-    const hasFullV2 = v2Tracks.length >= 20;
     const wholeItems = [
       ...mine.map(([id, S]) => ({
         id: `song:${id}`,
@@ -334,7 +405,7 @@
         tempo: S.tempo || 100,
         feels: [],
         meta: `${S.sections.length} section${S.sections.length > 1 ? 's' : ''} \u00B7 ${S.tempo || 100} bpm \u00B7 ${S.meter || '4/4'}`,
-        hay: normText(`${S.title} yours saved ${S.style || ''} ${S.meter || ''}`),
+        hay: normText(`${S.title} yours saved ${S.style || ''} ${S.meter || ''} ${S.key?.tonic || ''} ${S.key?.mode || ''}`),
       })),
       ...v2Tracks.map((tr) => {
         const keyTxt = `${tr.key.tonic} ${tr.key.mode}`;
@@ -348,7 +419,7 @@
           subtitle: tr.subtitle,
           invite,
           genre: tr.genreGroup || tr.family,
-          genres: [tr.genreGroup || tr.family, tr.family, ...(tr.secondaryGenres || [])],
+          genres: [tr.genreGroup || tr.family, tr.family, ...(tr.tags?.includes('beginner') && tr.tags.includes('modes') ? ['Beginner'] : []), ...(tr.secondaryGenres || [])],
           family: tr.family,
           metre: tr.metre || '4/4',
           groupingLabel: tr.groupingLabel || '',
@@ -361,26 +432,10 @@
           hay: normText(`${mood} ${tr.title} ${tr.subtitle} ${tr.family} ${tr.genreGroup} ${(tr.secondaryGenres || []).join(' ')} ${(tr.tags || []).join(' ')} ${(tr.aliases || []).join(' ')} ${tr.metre} ${tr.groupingLabel} ${keyTxt} ${(tr.feel || []).join(' ')}`),
         };
       }),
-      ...(hasFullV2 ? [] : B.TEMPLATES.filter((r) => !replacedTpls.has(r.id)).map((r) => {
-        const m = inferTplMeta(r);
-        return {
-          id: `tpl:${r.id}`,
-          tpl: r,
-          kind: 'tpl',
-          name: r.name,
-          genre: r.genre,
-          genres: [r.genre],
-          metre: m.metre,
-          tempo: m.tempo,
-          feels: m.feels,
-          title: r.desc,
-          meta: m.meta,
-          hay: normText(`${r.name} ${r.genre} ${r.desc} ${m.metre} ${m.feels.join(' ')}`),
-        };
-      })),
     ];
 
     const applyWhole = (it) => {
+      if (jam.refuseBar(it.song ? B.songs[it.song] : it.v2)) return;
       stopPreview();
       if (it.song) {
         remember({ id: it.id, name: it.name, kind: 'song' });
@@ -416,9 +471,12 @@
           const roleId = st.selectedRole[it.id] || it.v2.playerRole?.default || null;
           return B.previewTrack(it.v2, { sectionIndex: secIdx, keepKey: st.keepKey, tonic: ctx.tonic, scale: ctx.scale, roleId });
         }
-        if (it.tpl) return B.previewTrack({ kind: 'tpl', template: it.tpl, id: it.id });
         if (it.prog) return B.preview(it.prog, ctx.tonic);
-        if (it.song && B.songs[it.song]) return B.previewTrack({ song: B.songs[it.song], id: it.id });
+        if (it.song && B.songs[it.song]) {
+          const song = B.songs[it.song], record = song.jamResponse;
+          const responseState = record?.v===1 ? jam.responseRecord(record) : undefined;
+          return B.previewTrack({song,id:it.id},{responseState});
+        }
       });
     };
 
@@ -430,20 +488,15 @@
       el(
         'div',
         { class: 'ivtb-quick-head' },
-        el('p', { class: 'ivtb-quick-h' }, 'Quick return'),
         el(
           'div',
-          { class: 'ivtb-subtabs', role: 'tablist', 'aria-label': 'Quick return views' },
+          { class: 'ivtb-subtabs', role: 'group', 'aria-label': 'Quick return views' },
           [
-            ['start', 'Quick start'],
-            ['recents', `Recents${store.recents.length ? ` (${store.recents.length})` : ''}`],
-            ['favs', `Favourites${store.favs.length ? ` (${store.favs.length})` : ''}`],
-            ['versions', `Saved versions${store.versions.length ? ` (${store.versions.length})` : ''}`],
+            ['start', 'Quick start'], ['recents', 'Recent'], ['favs', 'Favourites'], ['versions', 'Versions'],
           ].map(([k, lbl]) =>
             el('button', {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(st.quickTab === k),
+              'aria-pressed': String(st.quickTab === k),
               'data-k': `ivtb-qtab-${k}`,
               class: `ivtb-fchip${st.quickTab === k ? ' is-on' : ''}`,
               onclick: () => { st.quickTab = k; jam.render(); },
@@ -464,7 +517,8 @@
                     const it = wholeItems.find((x) => x.id === quickStartTrack.id);
                     if (it) applyWhole(it);
                   },
-                }, 'Four Chords in G', el('small', null, 'Em\u2013C\u2013G\u2013D \u00B7 92 bpm \u00B7 1-tap start'))
+                  title: 'Load ' + quickStartTrack.title,
+                }, quickStartTrack.title)
               : null,
             curSong
               ? el('button', {
@@ -472,7 +526,8 @@
                   class: 'ivtb-qbtn',
                   'data-k': 'ivtb-save-ver',
                   onclick: () => saveVersion(`${curSong.title} (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`),
-                }, st.failedDraft ? 'Recover draft' : 'Save version snapshot', el('small', null, retention))
+                  title: retention,
+                }, st.failedDraft ? 'Recover draft' : 'Save version', store.versions.length >= MAX_VERSIONS ? el('small', null, retention) : null)
               : null,
           )
         : st.quickTab === 'recents'
@@ -499,30 +554,47 @@
                 st.failedDraft
                   ? el('div', { class: 'ivtb-note', 'data-k': 'ivtb-save-error', role: 'alert', style: 'width:100%;padding:8px 10px;border:1px solid var(--iv-accent);border-radius:8px;background:color-mix(in srgb,var(--iv-accent) 8%,var(--iv-surface))' },
                       el('strong', null, 'Save failed: '),
-                      'Your draft is in this tab. Retry or export it before reloading. ' + retention + '.',
+                      'Retry or export before reloading. Reopen the file in Track → Versions → Import draft. ' + retention + '.',
                       ' ',
                       el('span', { class: 'ivtb-actrow', style: 'margin-top:6px;display:inline-flex;gap:6px;flex-wrap:wrap' },
                         el('button', {
                           type: 'button',
                           class: 'ivtb-qbtn is-primary',
                           'data-k': 'ivtb-retry-save',
+                          disabled: !!st.savingDraft,
                           onclick: () => saveVersion(st.failedDraft.name, true),
                         }, 'Retry save'),
                         el('button', {
                           type: 'button',
                           class: 'ivtb-qbtn',
                           'data-k': 'ivtb-export-draft',
-                          onclick: () => {
-                            const ok = downloadDraftJson(st.failedDraft);
-                            jam.api.announce(ok ? `Exported ${st.failedDraft.name} as JSON` : 'Could not export draft file');
+                          disabled: !!st.savingDraft,
+                          onclick: async () => {
+                            if (st.savingDraft) return;
+                            const draft = st.failedDraft;
+                            st.savingDraft = true;
+                            st.draftStatus = 'Waiting for download…';
+                            const pending = downloadDraftJson(draft);
+                            jam.render();
+                            const result = await pending;
+                            st.savingDraft = false;
+                            st.draftStatus = st.failedDraft === draft ? ({
+                              requested: 'Download started. Check the JSON file before closing this tab.',
+                              confirmed: 'Draft file saved.',
+                              cancelled: 'Save cancelled. The draft is still here.',
+                              unavailable: 'Downloads are unavailable here. Keep this tab open.',
+                            }[result] || 'Save failed. Keep this tab open and try again.') : '';
+                            jam.render();
                           },
                         }, 'Export draft (.json)'),
                         el('button', {
                           type: 'button',
                           class: 'ivtb-qbtn',
-                          onclick: () => { st.failedDraft = null; jam.render(); },
+                          disabled: !!st.savingDraft,
+                          onclick: () => { st.failedDraft = null; st.draftStatus = ''; jam.render(); },
                         }, 'Discard draft'),
                       ),
+                      el('p', {role:'status', 'data-k':'ivtb-export-status'}, st.draftStatus || ''),
                     )
                   : null,
                 curSong && !st.failedDraft
@@ -533,21 +605,43 @@
                       onclick: () => saveVersion(`${curSong.title} snapshot`),
                     }, '+ Snapshot current song', el('small', null, retention))
                   : null,
+                el('label', { class: 'ivtb-qbtn' }, 'Import draft (.json)',
+                  el('input', { type: 'file', accept: '.json,application/json', 'data-k': 'ivtb-import',
+                    style: 'display:block;max-width:13em;font-size:inherit',
+                    onchange: async e => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      try {
+                        const ver = await importDraft(file, B);
+                        st.focus = 'ivtb-ver-' + ver.id;
+                        st.importStatus = 'Imported ' + ver.name + '. Open it to save a new song.';
+                      } catch (err) { st.importStatus = err.message; st.focus = 'ivtb-import'; }
+                      jam.api.announce(st.importStatus);
+                      jam.render();
+                    } })),
+                st.importStatus && el('p', { role: 'status', 'data-k': 'ivtb-import-status' }, st.importStatus),
                 store.versions.length
-                  ? store.versions.map((ver) =>
-                      el('span', { class: 'ivtb-actrow' },
+                  ? store.versions.map((ver) => {
+                      const issue = B.barIssue(ver.snap?.song) || B.barIssue(B.songs[ver.snap?.songId]);
+                      return el('span', { class: 'ivtb-actrow' },
                         el('button', {
                           type: 'button',
+                          disabled: !!issue,
                           class: 'ivtb-qbtn',
                           'data-k': `ivtb-ver-${ver.id}`,
-                          onclick: () => {
+                          onclick: async () => {
+                            if (st.restoring) return;
                             stopPreview();
-                            if (jam.pushBrowserUndo) jam.pushBrowserUndo(`Restored ${ver.name}`);
-                            jam.restoreSnapshot(ver.snap);
+                            // Applying a version emits several band and mix changes.
+                            // Keep this sheet intact until the whole snapshot lands.
+                            st.restoring = true;
+                            try {
+                              if (!await jam.openVersion(ver.snap, { current: () => jam.sheetOpen('track') })) return;
+                            } finally { st.restoring = false; }
                             jam.closeSheet('track');
                             jam.api.announce(`Restored ${ver.name}`);
                           },
-                        }, ver.name, el('small', null, ver.meta)),
+                        }, ver.name, el('small', null, issue || ver.meta + ' · Opens a copy if changed')),
                         el('button', {
                           type: 'button',
                           class: 'ivtb-star',
@@ -559,8 +653,8 @@
                             jam.render();
                           },
                         }, '\u00D7'),
-                      ),
-                    )
+                      );
+                    })
                   : el('p', { class: 'ivtb-note' }, `No saved versions yet. Up to ${MAX_VERSIONS} named snapshots are kept locally so you can return to an exact mix and edit later.`),
               ),
     );
@@ -573,21 +667,35 @@
         'data-k': 'ivj-tl-q',
         placeholder: 'Search: style, feel, metre, chords (e.g. "math rock", "shoe gaze", "Em C G D")',
         'aria-label': 'Search the backing tracks',
+        'aria-description': 'Enter goes to Hear it. Use the up and down arrows to move through the results.',
+        'aria-keyshortcuts': 'Enter ArrowDown ArrowUp',
         enterkeyhint: 'search',
         autocomplete: 'off',
-        oninput: (ev) => { jam.trkTerm = ev.target.value; jam.render(); },
+        oninput: (ev) => {
+          jam.trkTerm = ev.target.value;
+          refreshFilter();
+        },
+        onkeydown: (ev) => {
+          if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.isComposing) return;
+          if (!['ArrowDown','ArrowUp','Enter'].includes(ev.key)) return;
+          ev.preventDefault();
+          const buttons = host.querySelectorAll('.ivtb-cardwrap .ivtb-act:enabled');
+          const target = buttons[ev.key === 'ArrowUp' ? buttons.length-1 : 0];
+          // A search submission must never replace the current song.
+          (target || host.querySelector('.ivtb-clear'))?.focus();
+        },
       });
     }
     if (jam.trkQ.value !== (jam.trkTerm || '')) jam.trkQ.value = jam.trkTerm || '';
     const chordJob = st.job === 'swap' && st.swapKind === 'chords';
-    jam.trkQ.placeholder = chordJob ? 'Try “two chords”, “wistful” or “ii V I”' : 'Search by name, style, mood or metre';
+    jam.trkQ.placeholder = chordJob ? 'Try “two chords” or “ii V I”' : 'Search name, style or mood';
     jam.trkQ.setAttribute('aria-label', chordJob ? 'Search chord loops' : 'Search the backing tracks');
     const moodRow = el('div', {class:'ivtb-frow', role:'group', 'aria-label':'Search suggestions'},
       [...(chordJob ? ['Two chords'] : []), ...Object.keys(moods)].map(label => {
         const on = normText(jam.trkTerm) === normText(label);
         return el('button', {type:'button', class:`ivtb-fchip${on ? ' is-on' : ''}`,
           'data-k':'ivtb-mood-'+normText(label).replace(' ','-'), 'aria-pressed':String(on),
-          onclick:()=>{ jam.trkTerm = on ? '' : label; st.pendingSwap = null; jam.render(); }
+          onclick:()=>{ jam.trkTerm = on ? '' : label; refreshFilter(); }
         },label);
       }));
 
@@ -597,23 +705,21 @@
       { class: 'ivtb-jobbar' },
       el(
         'div',
-        { class: 'ivtb-subtabs', role: 'tablist', 'aria-label': 'Choose a job' },
+        { class: 'ivtb-subtabs', role: 'group', 'aria-label': 'Choose a job' },
         el('button', {
           type: 'button',
-          role: 'tab',
-          'aria-selected': String(st.job === 'whole'),
+          'aria-pressed': String(st.job === 'whole'),
           'data-k': 'ivtb-job-whole',
           class: `ivtb-tab${st.job === 'whole' ? ' is-on' : ''}`,
           onclick: () => { stopPreview(); st.job = 'whole'; st.pendingSwap = null; jam.render(); },
-        }, 'Whole tracks', el('span', { class: 'ivtb-cnt' }, String(wholeItems.length))),
+        }, 'Whole tracks'),
         el('button', {
           type: 'button',
-          role: 'tab',
-          'aria-selected': String(st.job === 'swap'),
+          'aria-pressed': String(st.job === 'swap'),
           'data-k': 'ivtb-job-swap',
           class: `ivtb-tab${st.job === 'swap' ? ' is-on' : ''}`,
           onclick: () => { stopPreview(); st.job = 'swap'; st.pendingSwap = null; jam.render(); },
-        }, 'Swap one part', el('span', { class: 'ivtb-cnt' }, 'Beat \u00B7 Band \u00B7 Strum \u00B7 Chords')),
+        }, 'Swap one part'),
       ),
       st.job === 'whole'
         ? el(
@@ -629,7 +735,7 @@
             }, st.keepKey ? `Keep my key (${B.tonicName(ctx.tonic)})` : 'Keep my key'),
             el('button', {
               type: 'button',
-              'aria-pressed': String(st.showFilters || !!(st.metre || st.feel || st.tempo)),
+              'aria-expanded': String(st.showFilters),
               'data-k': 'ivtb-more-filters',
               class: `ivtb-fchip${st.showFilters || st.metre || st.feel || st.tempo ? ' is-on' : ''}`,
               onclick: () => { st.showFilters = !st.showFilters; jam.render(); },
@@ -651,8 +757,7 @@
         onclick: () => {
           jam.st.pgenre = g === x ? '' : x;
           jam.save();
-          jam.render();
-          document.querySelector('dialog[data-sheet=ivj-track] .iv-sheet-body')?.scrollTo({ top: 0 });
+          refreshFilter();
         },
       },
       label,
@@ -660,7 +765,7 @@
     );
 
     // Composable Metre / Feel / Tempo filters
-    const extraFilters = (st.showFilters || st.metre || st.feel || st.tempo)
+    const extraFilters = st.showFilters
       ? el(
           'div',
           { class: 'ivtb-filters', 'data-k': 'ivtb-filters' },
@@ -672,7 +777,7 @@
               'aria-pressed': String(st.metre === m),
               'data-k': `ivtb-f-metre-${m.replace('/', '-')}`,
               class: `ivtb-fchip${st.metre === m ? ' is-on' : ''}`,
-              onclick: () => { st.metre = st.metre === m ? '' : m; jam.render(); },
+              onclick: () => { st.metre = st.metre === m ? '' : m; refreshFilter(); },
             }, m)),
           ),
           el('div', { class: 'ivtb-frow', role: 'group', 'aria-label': 'Feel filter' },
@@ -682,7 +787,7 @@
               'aria-pressed': String(st.feel === fl),
               'data-k': `ivtb-f-feel-${fl.toLowerCase()}`,
               class: `ivtb-fchip${st.feel === fl ? ' is-on' : ''}`,
-              onclick: () => { st.feel = st.feel === fl ? '' : fl; jam.render(); },
+              onclick: () => { st.feel = st.feel === fl ? '' : fl; refreshFilter(); },
             }, fl)),
           ),
           el('div', { class: 'ivtb-frow', role: 'group', 'aria-label': 'Tempo filter' },
@@ -692,37 +797,49 @@
               'aria-pressed': String(st.tempo === tf.id),
               'data-k': `ivtb-f-tempo-${tf.id}`,
               class: `ivtb-fchip${st.tempo === tf.id ? ' is-on' : ''}`,
-              onclick: () => { st.tempo = st.tempo === tf.id ? '' : tf.id; jam.render(); },
+              onclick: () => { st.tempo = st.tempo === tf.id ? '' : tf.id; refreshFilter(); },
             }, tf.label)),
           ),
         )
       : null;
 
-    const hasActiveFilter = !!(g || st.metre || st.feel || st.tempo || (jam.trkTerm || '').trim());
+    const hasWholeFilters = st.job === 'whole' && !!(g || st.metre || st.feel || st.tempo);
+    const hasActiveFilter = hasWholeFilters || !!(jam.trkTerm || '').trim();
     const clearAllFilters = () => {
-      jam.st.pgenre = '';
       jam.trkTerm = '';
-      st.metre = '';
-      st.feel = '';
-      st.tempo = '';
-      jam.save();
-      jam.render();
+      if (hasWholeFilters) {
+        jam.st.pgenre = '';
+        st.metre = '';
+        st.feel = '';
+        st.tempo = '';
+        jam.save();
+      }
+      st.focus = 'ivj-tl-q';
+      refreshFilter();
     };
 
+    const matches = el('span',{ role:'status', 'data-k':'ivtb-match-count' });
+    const showMatches = n => { matches.textContent = n === 1 ? '1 match' : n + ' matches'; };
+    const removeFilter = (label, clear) => label ? el('button', {
+      type:'button', class:'ivtb-fchip is-on', 'aria-label':'Remove ' + label,
+      onclick:()=>{ clear(); st.focus = 'ivj-tl-q'; refreshFilter(); },
+    }, label + ' ×') : null;
     const activeBar = hasActiveFilter
       ? el(
           'div',
           { class: 'ivtb-activebar', 'data-k': 'ivtb-activebar' },
-          el('span', null, 'Active:'),
-          g ? el('button', { type: 'button', class: 'ivtb-fchip is-on', onclick: () => { jam.st.pgenre = ''; jam.save(); jam.render(); } }, `${SHORT_GENRE[g] || g} \u00D7`) : null,
-          st.metre ? el('button', { type: 'button', class: 'ivtb-fchip is-on', onclick: () => { st.metre = ''; jam.render(); } }, `${st.metre} \u00D7`) : null,
-          st.feel ? el('button', { type: 'button', class: 'ivtb-fchip is-on', onclick: () => { st.feel = ''; jam.render(); } }, `${st.feel} \u00D7`) : null,
-          st.tempo ? el('button', { type: 'button', class: 'ivtb-fchip is-on', onclick: () => { st.tempo = ''; jam.render(); } }, `${TEMPO_FILTERS.find((x) => x.id === st.tempo)?.label || st.tempo} \u00D7`) : null,
-          el('button', { type: 'button', class: 'ivtb-clear', 'data-k': 'ivtb-clear-all', onclick: clearAllFilters }, 'Clear all'),
+          matches,
+          hasWholeFilters ? [
+            removeFilter(SHORT_GENRE[g] || g, ()=>{ jam.st.pgenre = ''; jam.save(); }),
+            removeFilter(st.metre, ()=>{ st.metre = ''; }),
+            removeFilter(st.feel, ()=>{ st.feel = ''; }),
+            removeFilter(TEMPO_FILTERS.find(x=>x.id===st.tempo)?.label || st.tempo, ()=>{ st.tempo = ''; }),
+          ] : null,
+          el('button', { type: 'button', class: 'ivtb-clear', 'data-k': 'ivtb-clear-all', onclick: clearAllFilters }, hasWholeFilters ? 'Clear all' : 'Clear'),
         )
       : null;
 
-    // 2. Find & Filter Block (preserves .ivj-tl-find contract; Quick Return sits above so sticky header stays compact!)
+    // 2. Search and filters scroll away with the sheet on short screens.
     const findBlock = el(
       'div',
       { class: 'ivj-tl-find' },
@@ -731,10 +848,16 @@
       st.job === 'whole'
         ? el(
             'div',
-            { class: 'ivj-tl-chips', role: 'group', 'aria-label': 'Genres' },
-            genreChip('', 'All'),
-            mine.length ? genreChip('Yours', 'Yours') : null,
-            GENRES.map((x) => genreChip(x, SHORT_GENRE[x] || x)),
+            { class: 'ivtb-browse' },
+            el('div',{class:'ivj-tl-chips',role:'group','aria-label':'Track collection'},
+              genreChip('', 'All'), countGenre('Beginner') ? genreChip('Beginner', 'Beginner') : null,
+              mine.length ? genreChip('Yours', 'Yours') : null),
+            el('button',{type:'button',class:'ivtb-qbtn','data-k':'ivtb-genres',
+              'aria-expanded':String(!!st.showGenres),
+              onclick:()=>{ st.showGenres = !st.showGenres; jam.render(); }},
+              'Genres', el('span',{'aria-hidden':'true'},st.showGenres ? '▴' : '▾')),
+            st.showGenres ? el('div',{class:'ivj-tl-chips ivtb-genres', role:'group','aria-label':'Genres'},
+              GENRES.map(x=>genreChip(x, SHORT_GENRE[x] || x))) : null,
           )
         : null,
       st.job === 'whole' ? extraFilters : null,
@@ -743,25 +866,31 @@
 
     // 3. Main Results Section (.ivj-presets.ivj-tl)
     let resultsSection;
+    const topic = window.ivTopicMatcher?.(jam.trkTerm || '');
+    const matchesQuery = (it, groups) => topic ? topic(it.hay) :
+      groups.every(alts=>alts.some(word=>it.hay.includes(word)));
     if (st.job === 'whole') {
       const qGroups = expandQueryGroups(jam.trkTerm || '', v2 && v2.searchSynonyms);
       const tempoSpec = TEMPO_FILTERS.find((x) => x.id === st.tempo) || null;
-      const matchesQuery = (it) => !qGroups.length || qGroups.every((alts) => alts.some((w) => it.hay.includes(w)));
       const matchesGenre = (it) => !g || it.genre === g || (it.genres && it.genres.includes(g) && g !== 'Metal');
       const matchesMetre = (it) => !st.metre || it.metre === st.metre;
       const matchesFeel = (it) => !st.feel || (it.feels && it.feels.includes(st.feel));
       const matchesTempo = (it) => !tempoSpec || (it.tempo >= tempoSpec.min && it.tempo <= tempoSpec.max);
 
-      const shown = wholeItems.filter((it) => matchesGenre(it) && matchesMetre(it) && matchesFeel(it) && matchesTempo(it) && matchesQuery(it));
+      const shown = wholeItems.filter((it) => matchesGenre(it) && matchesMetre(it) && matchesFeel(it) && matchesTempo(it) && matchesQuery(it, qGroups));
+      showMatches(shown.length);
       const isCur = (it) => (it.song ? it.song === B.songId : curSong && (curSong.preset === it.id || curSong.trackV2Id === it.id));
 
       const renderCard = (it) => {
         const on = !!isCur(it);
+        const issue = B.barIssue(it.song ? B.songs[it.song] : it.v2);
         const fav = store.favs.includes(it.id);
         const isPrev = previewingId === it.id;
         const alt = !!st.altSec[it.id];
         const roleOpts = it.v2 && it.v2.playerRole && Array.isArray(it.v2.playerRole.options) ? it.v2.playerRole.options : null;
         const activeRole = roleOpts ? (st.selectedRole[it.id] || it.v2.playerRole.default) : null;
+        const role = roleOpts?.find(r => r.id === activeRole);
+        const cue = role?.mutePart && role.desc || it.invite;
 
         const hearAndStar = el(
           'div',
@@ -770,6 +899,7 @@
             type: 'button',
             class: `ivtb-act${isPrev ? ' is-playing' : ''}`,
             'data-k': `ivtb-hear-${it.id.replace(/:/g, '-')}`,
+            disabled: !!issue,
             'aria-pressed': String(isPrev),
             'aria-label': `${isPrev ? 'Stop preview of' : 'Hear preview of'} ${it.name}`,
             onclick: (ev) => hearWhole(it, ev),
@@ -794,6 +924,7 @@
             type: 'button',
             class: `ivj-tl-row${on ? ' is-on' : ''}`,
             'data-k': `ivj-pre-${it.id.replace(/:/g, '-')}`,
+            disabled: !!issue,
             'aria-current': on ? 'true' : null,
             title: it.title || null,
             onclick: () => applyWhole(it),
@@ -807,9 +938,9 @@
             it.oddMeter ? el('span', { class: 'ivtb-badge' }, it.metre) : null,
             on ? el('span', { class: 'ivj-tl-on' }, 'Loaded') : null,
           ),
-          el('span', { class: 'ivj-tl-m' }, it.meta),
+          el('span', { class: 'ivj-tl-m' }, issue || it.meta),
           it.subtitle ? el('span', { class: 'ivtb-subline' }, it.subtitle) : null,
-          it.invite ? el('span', { class: 'ivtb-invite' }, it.invite) : null,
+          cue ? el('span', { class: 'ivtb-invite' }, cue) : null,
         );
 
         if (it.v2) {
@@ -829,13 +960,19 @@
             : null;
           const rolesNode = roleOpts
             ? el('div', { class: 'ivtb-roles', role: 'group', 'aria-label': `Player role for ${it.name}` },
-                roleOpts.slice(0, 2).map((ro) => el('button', {
+                roleOpts.map((ro) => el('button', {
                   type: 'button',
                   class: `ivtb-role${activeRole === ro.id ? ' is-on' : ''}`,
                   'aria-pressed': String(activeRole === ro.id),
                   'data-k': `ivtb-role-${it.id.replace(/:/g, '-')}-${ro.id}`,
                   title: ro.desc,
-                  onclick: (ev) => { ev.stopPropagation(); st.selectedRole[it.id] = ro.id; jam.render(); },
+                  onclick: (ev) => {
+                    ev.stopPropagation();
+                    if (activeRole === ro.id) return;
+                    st.selectedRole[it.id] = ro.id;
+                    if (isPrev) { stopPreview(); return hearWhole(it, ev); }
+                    jam.render();
+                  },
                 }, ro.label.split('(')[0].trim())),
               )
             : null;
@@ -855,10 +992,33 @@
         );
       };
 
-      const filteredMode = !!(g || st.metre || st.feel || st.tempo || (jam.trkTerm || '').trim());
-      const groups = filteredMode
-        ? [[g || null, shown]]
-        : ['Yours', ...GENRES].map((x) => [x, shown.filter((it) => it.genre === x)]);
+      const filterKey = JSON.stringify([g,st.metre,st.feel,st.tempo,jam.trkTerm || '']);
+      if (st.filterKey !== filterKey) { st.filterKey = filterKey; st.page = 0; }
+      const pages = Math.ceil(shown.length / PAGE_SIZE);
+      st.page = Math.max(0,Math.min(st.page, pages - 1));
+      const start = st.page * PAGE_SIZE;
+      let ordered = shown;
+      if (!hasActiveFilter) {
+        const mine = shown.filter(it=>it.song).sort((a,b)=>Number(!!isCur(b))-Number(!!isCur(a)));
+        const starters = STARTERS.map(id=>shown.find(it=>it.id===id)).filter(Boolean);
+        const rest = shown.filter(it=>!it.song && !starters.includes(it));
+        rest.sort((a,b)=>GENRES.indexOf(a.genre)-GENRES.indexOf(b.genre));
+        ordered = [...mine.slice(0,2), ...starters, ...mine.slice(2), ...rest];
+      }
+      const page = ordered.slice(start,start+PAGE_SIZE);
+      const turn = delta => {
+        if (st.page + delta < 0 || st.page + delta >= pages) return;
+        stopPreview();
+        st.page += delta;
+        st.focus = 'ivtb-page';
+        jam.render();
+      };
+      const pager = () => pages <= 1 ? null : el('div',{class:'ivtb-pager'},
+        el('button',{type:'button',class:'ivtb-qbtn',disabled:!st.page,onclick:()=>turn(-1),
+          'data-k':'ivtb-prev','aria-keyshortcuts':'PageUp'},'Previous'),
+        el('span',{role:'status','data-k':'ivtb-page',tabindex:'-1'},`${start+1}–${start+page.length} of ${shown.length}`),
+        el('button',{type:'button',class:'ivtb-qbtn',disabled:st.page+1>=pages,onclick:()=>turn(1),
+          'data-k':'ivtb-next','aria-keyshortcuts':'PageDown'},'Next'));
 
       const reasons = [];
       if ((jam.trkTerm || '').trim()) reasons.push(`\u201C${jam.trkTerm.trim()}\u201D`);
@@ -869,12 +1029,18 @@
 
       resultsSection = el(
         'section',
-        { class: 'ivj-presets ivj-tl', 'aria-label': g || 'All backing tracks' },
+        { class: 'ivj-presets ivj-tl', 'aria-label': g || 'All backing tracks',
+          onkeydown: ev=>{
+            if (ev.key !== 'PageDown' && ev.key !== 'PageUp' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+            const delta = ev.key==='PageDown' ? 1 : -1;
+            if (st.page+delta < 0 || st.page+delta >= pages) return;
+            ev.preventDefault();
+            turn(delta);
+          } },
         shown.length
-          ? groups.filter(([, xs]) => xs.length).map(([heading, xs]) => [
-              heading && !g ? el('h3', { class: 'ivj-tl-h' }, heading === 'Yours' ? 'Your tracks' : heading) : null,
-              el('div', { class: 'ivj-tl-list ivtb-listgrid', role: 'list', 'aria-label': heading || 'Results' }, xs.map(renderCard)),
-            ])
+          ? [pager(), el('div', { class: 'ivj-tl-list ivtb-listgrid', role: 'list', 'aria-label': g || 'Results' }, page.map(renderCard)),
+             st.page+1 < pages ? el('div',{class:'ivtb-morewrap'},
+               el('button',{type:'button',class:'ivtb-qbtn','data-k':'ivtb-more',onclick:()=>turn(1)},'Next tracks')) : null]
           : el(
               'p',
               { class: 'ivj-tl-none' },
@@ -896,7 +1062,7 @@
 
       const swapTabs = el(
         'div',
-        { class: 'ivtb-swapbar', role: 'tablist', 'aria-label': 'Part to swap' },
+        { class: 'ivtb-swapbar', role: 'group', 'aria-label': 'Part to swap' },
         [
           ['beat', 'Just the beat (Groove)'],
           ['band', 'Just the band (Style & Mix)'],
@@ -904,8 +1070,7 @@
           ['chords', 'Just the chords'],
         ].map(([k, lbl]) => el('button', {
           type: 'button',
-          role: 'tab',
-          'aria-selected': String(st.swapKind === k),
+          'aria-pressed': String(st.swapKind === k),
           'data-k': `ivtb-swap-${k}`,
           class: `ivtb-fchip${st.swapKind === k ? ' is-on' : ''}`,
           onclick: () => { stopPreview(); st.swapKind = k; st.pendingSwap = null; jam.render(); },
@@ -965,7 +1130,8 @@
         });
       }
 
-      const filteredSwap = swapItems.filter(it => (!twoChords || it.count === 2) && qGroups.every(alts => alts.some(w => it.hay.includes(w))));
+      const filteredSwap = swapItems.filter(it => (!twoChords || it.count === 2) && matchesQuery(it, qGroups));
+      showMatches(filteredSwap.length);
 
       const commitSwap = (swap) => {
         if (!curSong) return;
@@ -1031,7 +1197,12 @@
                 type: 'button',
                 class: 'ivtb-qbtn',
                 'data-k': 'ivtb-diff-cancel',
-                onclick: () => { stopPreview(); st.pendingSwap = null; jam.render(); },
+                onclick: () => {
+                  stopPreview();
+                  st.focus = 'ivtb-swapitem-' + st.pendingSwap.item.id.replace(/:/g,'-');
+                  st.pendingSwap = null;
+                  jam.render();
+                },
               }, 'Cancel'),
             ),
           )
@@ -1081,8 +1252,8 @@
                         chords: `Your band, groove, key (${songKeyTxt}), and tempo (${ctx.tempo} bpm)`,
                       };
                       st.pendingSwap = { kind: st.swapKind, item: it, changes: changesMap[st.swapKind], keeps: keepsMap[st.swapKind] };
+                      st.focus = 'ivtb-diff-apply';
                       jam.render();
-                      requestAnimationFrame(() => document.querySelector('[data-k=ivtb-diff]')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
                     },
                   },
                     el('span', { class: 'ivj-tl-n' }, it.name),
@@ -1131,10 +1302,275 @@
       );
     }
 
-    host.replaceChildren(buildTop, quickShelf, findBlock, resultsSection, ...(songMenuNode ? [songMenuNode] : []));
+    // Keep the two landscape scroll positions when the audio clock repaints.
+    let controls = host.querySelector('.ivtb-controls'), results = host.querySelector('.ivtb-results');
+    if (!controls || !results) {
+      controls = el('div',{class:'ivtb-controls'});
+      results = el('div',{class:'ivtb-results'});
+      host.replaceChildren(controls,results);
+    }
+    controls.replaceChildren(songActions, quickShelf, findBlock);
+    results.replaceChildren(resultsSection);
+    const view = JSON.stringify([st.job, st.swapKind, st.filterKey, jam.trkTerm, st.page]);
+    if (view !== st.resultsView) {
+      st.resultsView = view;
+      st.resultKey = null;
+      results.scrollTop = 0;
+    }
+    host.querySelectorAll('.ivtb-subtabs, .ivtb-swapbar, .ivj-tl-chips, .ivtb-frow').forEach(groupKeys);
+    host.querySelectorAll('.ivtb-listgrid').forEach(list=>resultKeys(list, st, jam.trkQ));
+    host.querySelectorAll('.ivtb-frow, .ivj-tl-chips').forEach((row,i)=>row.scrollLeft=scrolled[i] || 0);
+    const requested = finishedRename ? 'ivs-rename' : st.focus;
+    st.focus = null;
+    const key = requested || focusKey;
+    if (key && host.closest('dialog[open]')) {
+      const target = [...host.querySelectorAll('[data-k]')].find(b=>b.dataset.k===key);
+      target?.focus({preventScroll:true});
+      if (requested && target) (target.closest('.ivtb-diff') || target).scrollIntoView({block:'center',behavior:'instant'});
+      if (selection && target===jam.trkQ) target.setSelectionRange(...selection);
+    }
+  }
+
+  function responseSuffix(value) {
+    const c = value?.v===1 && value.choice;
+    if (c?.mode==='trade') return ' · Trade · '+(c.turn===4 ? 4:2)+' bars';
+    if (c?.mode==='responsive') return ' · Responsive';
+    if (c?.mode==='steady') return c.guide ? ' · Piano guide' : ' · Steady';
+    return '';
+  }
+
+  // The active chart is still the source of truth. A finite loop export
+  // starts at its section boundary, including a complete Trade by default.
+  function exportControls(jam,song,W) {
+    const B = window.IntervalBand, ctx = jam.api.context.get();
+    const section = jam.secIdx(), current = song.sections[section];
+    const options = [1,2,4,8];
+    const response = jam.responseRecord(jam.responseState());
+    const choice = response?.choice, trade = choice?.mode === 'trade';
+    const id = B.songId;
+    const key = JSON.stringify([id,section,current.bars,choice?.mode,choice?.turn]);
+    const min = trade ? 2*choice.turn : 1;
+    // Keep the player's explicit count through a preview or sheet repaint.
+    if (jam.exportChoice?.key !== key) {
+      jam.exportChoice = {key,loop:!!choice && jam.repeat()==='section',
+        passes:options.find(n=>n*current.bars >= min) || 8};
+    }
+    const pick = jam.exportChoice;
+    const group = (title,...buttons) => el('div',{class:'ivtb-export-options',role:'group','aria-label':title},buttons);
+    const box = el('section',{class:'ivtb-export','aria-label':'Export'});
+    const detail = el('p',{'data-k':'ivs-export-info',role:'status'});
+    const {players,style} = B.prefs, keys = players.keys;
+    const straight = !choice || (song.meter==='4/4' && B.gridFor(style,song.meter).sub===4);
+    const piano = keys.on && keys.vol!==0 && ['ep','piano','p_warm'].includes(keys.voice);
+    const audible = s => !s.mute?.keys && (s.parts?.keys || keys.part || B.STYLES[style]?.keys?.part)!=='none';
+    const mode = trade ? 'Trade · '+choice.turn+' bars each' :
+      choice?.guide && jam.guideShape(current) ? 'Piano guide' : choice?.mode==='responsive' ? 'Responsive' :
+      choice?.mode==='steady' ? 'Steady' : '';
+    const button = (id,label,fn) => W({k:'ivs-export-'+id, label, kind:'is-small is-quiet',
+      onClick:()=>{fn();paint();}});
+    const all = button('song','Whole song',()=>pick.loop=false);
+    const loop = button('loop',jam.vamp() ? 'Current section':'Current loop',()=>pick.loop=true);
+    const buttons = options.map(n=>button(n,String(n),()=>pick.passes=n));
+    const length = group('Number of passes',buttons);
+    const count = el('div',{class:'ivtb-export-count'},el('span',null,'Passes'),length);
+    const audio = W({k:'ivs-wav',label:jam.exporting!=null ? 'Rendering '+Math.round(jam.exporting*100)+'%' : 'WAV + MIDI',
+      title:'Save the band as WAV and MIDI',kind:'is-small',onClick:()=>save(true)});
+    const midi = W({k:'ivs-midi',label:'MIDI only',kind:'is-small',onClick:()=>save(false)});
+    const row = group('Save as',audio,midi);
+    const lengthWarning = el('p',{class:'ivtb-export-warning'});
+    box.append(el('h3',null,'Export'),group('Export range',all,loop),count,detail,lengthWarning,row);
+
+    function paint() {
+      all.setAttribute('aria-pressed',String(!pick.loop));
+      loop.setAttribute('aria-pressed',String(pick.loop));
+      count.hidden = !pick.loop;
+      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(options[i]===pick.passes)));
+      const bars = pick.loop ? current.bars*pick.passes : song.sections.reduce((n,s)=>n+s.bars,0);
+      const seconds = pick.loop ? B.loopTempos(song,pick.passes,ctx.tempo)
+        .reduce((sum,tempo)=>sum+current.bars*B.barSeconds(song.meter,tempo),0) : 0;
+      const duration = Math.round(seconds);
+      const time = Math.floor(duration/60)+':'+String(duration%60).padStart(2,'0');
+      const original = choice && (!straight || !piano || !(pick.loop ? audible(current) : song.sections.some(audible)));
+      const short = trade && !original && bars<=choice.turn ? 'No player turn' : '';
+      const name = pick.loop && song.sections.length>1 ? current.name : '';
+      const part = !pick.loop && song.sections.length>1 && choice?.guide ? 'Steady' : mode;
+      detail.textContent = [name,original ? 'Original arrangement' : part,short,bars+(bars===1?' bar':' bars'),pick.loop ? time : 'With ending'].filter(Boolean).join(' · ');
+      const tooLong = pick.loop && seconds>B.loopExportLimit+pick.passes/48000;
+      audio.disabled = tooLong || jam.exporting!=null;
+      lengthWarning.hidden = !tooLong;
+      lengthWarning.textContent = tooLong ? 'For audio, choose fewer passes or a shorter section. MIDI is available.' : '';
+    }
+    function progress(value) {
+      jam.exporting = value;
+      const live = jam.sheets.track.body.querySelector('[data-k=ivs-wav]');
+      if (!live) return;
+      // The player may have reopened the sheet or switched tracks.
+      if (value==null) {
+        if (jam.sheetOpen('track')) jam.render();
+      } else {
+        live.disabled = true;
+        live.querySelector('.iv-btn-t').textContent = 'Rendering '+Math.round(value*100)+'%';
+      }
+    }
+    async function save(wav) {
+      if ((wav && audio.disabled) || B.songId!==id) return;
+      const spec = {tonic:ctx.tonic,scale:ctx.scale,tempo:ctx.tempo,responseState:{choice}};
+      if (pick.loop) spec.loopExport = {section,passes:pick.passes};
+      jam.closeSheet('track');
+      try {
+        if (wav) {
+          progress(0);
+          jam.api.announce('Rendering '+song.title);
+        }
+        let last = 0;
+        const result = wav ? await B.exportWav(song,spec,value=>{
+          if (performance.now()-last>150) { last=performance.now();progress(value); }
+        }) : await B.exportMidi(song,spec);
+        jam.exportReceipt(result,wav?'WAV and MIDI':'MIDI');
+      } catch (error) {
+        if (error?.code!=='declined') jam.api.receipt({
+          text:wav?'Audio export didn’t finish':'MIDI wasn’t saved',
+          detail:error?.code==='unavailable' ? 'Saving files isn’t switched on for this app yet.' : String(error?.message || error)
+        });
+      } finally {
+        if (wav) progress(null);
+      }
+    }
+    paint();
+    return box;
+  }
+
+  // Loaded with the track browser. The title and Play stay on the cold path.
+  async function openVersion(jam, snap, { copy = false, current = () => true } = {}) {
+    const B = window.IntervalBand, before = jam.snapshot();
+    if (!snap?.song || jam.refuseBar(snap.song)) return false;
+    const disk = IntervalStore.getJSON("interval.band.v1"), saved = disk?.songs?.[snap.songId];
+    const mix = snap.mix && structuredClone(snap.mix);
+    const song = structuredClone(snap.song);
+    // A version can have a newer performance than its original song.
+    // Persist it on the detached copy so it survives a cold reopen.
+    if (snap.response?.v === 1) song.jamResponse = jam.responseRecord(snap.response);
+    const priorId = mix?.beatId;
+    const newBeat = mix?.beat && JSON.stringify(disk?.beats?.[priorId]) !== JSON.stringify(mix.beat);
+    if (priorId && !mix.beat && !disk?.beats?.[priorId] && !song.patterns?.[priorId]) {
+      jam.api.receipt({ text: "The beat for this version is missing", detail: "Restore the original beat from a backup first." });
+      return false;
+    }
+    if (newBeat) {
+      mix.beatId = "beat-" + crypto.randomUUID();
+      if (priorId) {
+        for (const sec of song.sections) if (sec.beat === priorId) sec.beat = mix.beatId;
+        if (song.patterns?.[priorId]) {
+          delete song.patterns[priorId];
+          song.patterns[mix.beatId] = structuredClone(mix.beat);
+        }
+      }
+    }
+    if (mix && (mix.beatId || song.beatId)) song.beatId = mix.beatId || null;
+    let id = snap.songId;
+    if (copy || newBeat || JSON.stringify(saved) !== JSON.stringify(song) || JSON.stringify(B.songs[id]) !== JSON.stringify(song)) {
+      try { id = await B.commitPreview(song, current, newBeat ? mix.beat : null); } catch { id = null; }
+      if (!id) {
+        jam.api.receipt({ text: "Couldn’t save a copy", detail: "The original is unchanged. Try again." });
+        return false;
+      }
+    }
+    jam.browserUndo.push({ snap: before, selectOnly: true });
+    if (jam.browserUndo.length > 20) jam.browserUndo.shift();
+    jam.undoLog.push("browser");
+    jam.pinCopy = null;
+    return jam.restoreSnapshot({ ...snap, song, songId: id, mix,
+      selection: snap.selection && { ...snap.selection, id } }, { selectOnly: true });
+  }
+
+  function songMenu(t,{l,W}) {
+    const e = window.IntervalBand;
+    const s = fn => { this.closeSheet('track'); fn(); };
+    if (this.renamingSong)
+      return l(
+        "label",
+        { class: "ivj-rename" },
+        l("span", { class: "iv-sr" }, "Song title"),
+        l("input", {
+          type: "text",
+          class: "iv-input",
+          "data-k": "ivs-title",
+          value: t.title,
+          maxlength: 60,
+          autocomplete: "off",
+          onkeydown: (a) => {
+            a.key === "Enter"
+              ? (a.preventDefault(), a.target.blur())
+              : a.key === "Escape" &&
+                (a.preventDefault(), a.stopPropagation(), (this.renamingSong = !1), this.render());
+          },
+          onblur: (a) => {
+            if (!this.renamingSong) return;
+            this.renamingSong = !1;
+            let r = a.target.value.trim() || "Untitled song";
+            r !== t.title ? this.editSong((c) => (c.title = r), `Renamed ${r}`) : this.render();
+          },
+        }),
+      );
+    return l(
+      "div",
+      { class: "ivj-trackbody" },
+      l("h3", { class: "ivj-tl-h" }, `This track: ${t.title}`),
+      l(
+        "div",
+        { class: "ivj-menu ivj-songmenu" },
+        l(
+          "div",
+          { class: "ivj-menu-row" },
+          W({
+            k: "ivs-rename",
+            label: "Rename",
+            kind: "is-small is-quiet",
+            onClick: () => {
+              this.renamingSong = true;
+              this.render();
+              const field = this.sheets.track.body.querySelector("[data-k=ivs-title]");
+              field?.focus();
+              field?.select();
+            },
+          }),
+          W({
+            k: "ivs-copy",
+            label: "Duplicate",
+            kind: "is-small is-quiet",
+            onClick: () =>
+              s(() => {
+                let a = "song" + Date.now().toString(36);
+                (e.saveSong(a, { ...structuredClone(t), jamResponse: this.responseRecord(this.responseState()), title: `${t.title} copy` }), this.openSong(a));
+              }),
+          }),
+          W({
+            k: "ivs-delete",
+            label: "Delete",
+            kind: "is-small is-quiet",
+            onClick: () =>
+              s(async () => {
+                let a = e.songId,
+                  r = structuredClone(t);
+                if (!await e.commitDelete(a).catch(()=>false)) return this.api.receipt({ text: "Song kept", detail: "Couldn’t delete this version. Check for unsaved edits." });
+                if (this.playing) this.api.audio.stopAll();
+                let c = Object.keys(e.songs).sort().pop();
+                (c ? this.openSong(c, { quiet: !0 }) : this.render(),
+                  this.api.receipt({
+                    text: `Deleted “${r.title}”`,
+                    undo: () => (e.saveSong(a, r), this.openSong(a, { quiet: !0 })),
+                  }));
+              }),
+          }),
+        ),
+      ),
+      exportControls(this,t,W),
+    );
   }
 
   window.IntervalTrackBrowser = {
+    songMenu,
+    openVersion,
     version: 'v1',
     render,
     readStore,

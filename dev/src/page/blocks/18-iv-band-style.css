@@ -155,10 +155,7 @@
 .ivj-sec { display: grid; gap: 12px; padding: 0 0 18px; margin-bottom: 18px; border-bottom: 1px solid var(--iv-rule); }
 .ivj-sec-top { display: flex; align-items: baseline; gap: 10px; }
 .ivj-secname { position: relative; display: inline-flex; align-items: center; margin: 0; }
-.ivj-secname select { field-sizing: content; max-width: 100%; appearance: none; -webkit-appearance: none; min-height: 40px; padding: 0 26px 0 2px; border: 0; border-radius: 6px; background: transparent; color: var(--iv-ink); font-family: var(--iv-serif); font-weight: 500; font-size: 24px; letter-spacing: -.01em; cursor: pointer; }
 .ivj-secname::after { content: ""; position: absolute; right: 8px; top: 50%; width: 7px; height: 7px; margin-top: -6px; border-right: 1.75px solid var(--iv-ink-3); border-bottom: 1.75px solid var(--iv-ink-3); transform: rotate(45deg); pointer-events: none; }
-.ivj-secname select:hover { background: color-mix(in srgb, var(--iv-ink) 5%, transparent); }
-.ivj-secname select:focus-visible { outline: 2px solid var(--iv-focus); outline-offset: 2px; }
 .ivj-sec-of { font-family: var(--iv-serif); font-style: italic; font-size: var(--iv-t-k); color: var(--iv-ink-3); }
 .ivj-fields { display: flex; flex-wrap: wrap; gap: 12px 24px; }
 .ivj-field { display: grid; gap: 6px; }
@@ -205,8 +202,10 @@
   .ivj-secnav { margin-bottom: 6px; }
   .ivj-secs button { min-height: 36px; padding: 0 12px; font-size: var(--iv-t-k); }
   .iv-jam .iv-jam-rail { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-snap-type: x proximity; margin: 0 calc(-1 * var(--iv-pad, 16px)) 6px; padding: 2px var(--iv-pad, 16px) 4px; scroll-padding-inline: var(--iv-pad, 16px); }
-  .iv-jam .iv-jam-rail > li { flex: 0 0 auto; width: calc((100vw - 2 * var(--iv-pad, 16px) - 18px) / 4); min-width: 72px; scroll-snap-align: start; }
-  .iv-jam .iv-jam-rail > li.is-half { width: calc((100vw - 2 * var(--iv-pad, 16px) - 30px) / 6); min-width: 56px; }
+  /* The navigation column is outside the rail in landscape. Only divide the
+     rail's content width, leaving three (or five) gaps between the cards. */
+  .iv-jam .iv-jam-rail > li { flex: 0 0 auto; width: calc((100% - 18px) / 4); min-width: 68px; scroll-snap-align: start; }
+  .iv-jam .iv-jam-rail > li.is-half { width: calc((100% - 30px) / 6); min-width: 56px; }
   .iv-jam .iv-jam-bar button { min-height: 64px; padding: 5px 8px; }
   .iv-jam .iv-jam-bar-n { display: none; }
   .iv-jam .iv-jam-sym { font-size: var(--iv-t-l); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

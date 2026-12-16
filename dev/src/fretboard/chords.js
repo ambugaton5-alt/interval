@@ -11,7 +11,7 @@
      arp     bass: the chord laid out a string at a time (root, fifth, seventh, tenth)
      double  bass: two-note grips (root and tenth, root and seventh)
    Charts are the app's own (window.FWChart.svg in a figure.fw-chart), so the lit paper prints, lights and plays
-   them, and the root is the vermilion diamond it is everywhere. Loaded on demand by iv-chords-hook (index.html). */
+   them, and the root uses the neck's diamond. Loaded on demand by iv-chords-hook (index.html). */
 (function (root) {
   'use strict';
   const mod = (a, n) => ((a % n) + n) % n;
@@ -426,6 +426,20 @@
     return out;
   }
   const rel = (v) => { const s = [...v].sort((a, b) => a - b); return { offs: s.map((x) => x - s[0]), bass: mod(s[0], 12) }; };
+  // Keep the written accidental, but name the interval in its played octave.
+  // Nine semitones, for instance, can be a sixth or a diminished seventh.
+  function bassGroup(c, offsets) {
+    const labels = offsets.map(x => {
+      if (x === 0) return 'Root';
+      if (x === 12) return 'octave';
+      const degree = degOf(c, x % 12);
+      const number = 1 + stepOf(degree) + 7 * Math.floor(x / 12);
+      return degree.replace(/\d+$/, number + 'th');
+    });
+    if (labels.length === 2) return labels.join(' and ');
+    const missing = c.tones.filter(t => !offsets.some(x => x % 12 === t.semi));
+    return labels.join(', ') + (missing.length ? ' · omits ' + missing.map(t => t.deg).join(', ') : '');
+  }
   function family(I, c, fam) {
     const q = c.q, out = [];
     const add = (vs, pat, gname) => { for (const ss of setsOf(I, pat)) for (const v of vs) { const r = rel(v); out.push(...place(I, c, r.offs, ss, { fam, bass: r.bass, group: gname ? gname(ss) : setName(I, ss) })); } };
@@ -438,12 +452,14 @@
     }
     if (fam === 'power' && q.id === '5') { add([[0, 7]], [0, 1]); add([[0, 7, 12]], [0, 1, 2]); }
     if (fam === 'arp') {
-      const t3 = q.semis.find((x) => [3, 4, 2, 5].includes(x)), t5 = q.semis.find((x) => [6, 7, 8].includes(x)) ?? 7;
+      // A suspended voice or an eleventh can take the third's place.
+      // On C11 the required F takes precedence over the optional D.
+      const t3 = q.reqS.find((x) => [3, 4, 2, 5].includes(x)), t5 = q.semis.find((x) => [6, 7, 8].includes(x)) ?? 7;
       const t7 = q.semis.find((x) => [9, 10, 11].includes(x) && !(x === 9 && q.semis.includes(10)));
       if (c.bass) {
         // F-071: slash-chord bass arpeggios start on the written bass note and stack chord tones above it
         const bOff = mod(c.bass.pc - c.root.pc, 12);
-        const need = [0].concat(t3 !== undefined && bOff !== t3 ? [] : []);
+        const need = [0];
         const tones = [...new Set([0, t3, t5, t7].filter((x) => x !== undefined && x !== bOff))];
         const above = (x) => mod(x - bOff, 12) || 12;
         const tri = tones.slice(0, 2).map(above).sort((a, b) => a - b);
@@ -461,9 +477,12 @@
       } else {
         const need = [0].concat(t3 !== undefined ? [t3] : [], t7 !== undefined && q.semis.length >= 4 ? [t7] : []);
         const spread = [0, t5, t7 !== undefined ? t7 : 12, (t3 !== undefined ? t3 : t5) + 12].sort((a, b) => a - b);
-        const four = t7 !== undefined ? 'Root, 5th, 7th, 10th' : 'Root, 5th, octave, 10th';
-        for (const ss of setsOf(I, [0, 1, 2, 3])) out.push(...place(I, c, spread, ss, { fam, bass: 0, need, group: four, label: () => setName(I, ss) }));
-        for (const ss of setsOf(I, [0, 1, 2])) out.push(...place(I, c, [0, t5, 12], ss, { fam, bass: 0, need: [0], group: 'Root, 5th, octave', label: () => setName(I, ss) }));
+        for (const offsets of [spread, [0, t5, 12]]) {
+          const group = bassGroup(c, offsets);
+          for (const ss of setsOf(I, offsets.map((_, i) => i))) {
+            out.push(...place(I, c, offsets, ss, { fam, bass: 0, need: offsets === spread ? need : [0], group, label: () => setName(I, ss) }));
+          }
+        }
       }
     }
     if (fam === 'double') {
@@ -474,11 +493,14 @@
         const pairs = [[[0, toRoot], 'Bass and root', [0]], [[0, toRoot + 12], 'Bass and high root', [0]]];
         for (const [v, lab, need] of pairs) for (let gap = 1; gap <= 3; gap++) for (const ss of setsOf(I, [0, gap])) out.push(...place(I, c, v, ss, { fam, bass: bOff, need, group: lab, label: () => setName(I, ss) }));
       } else {
-        const pairs = [];
-        if (t3 !== undefined) pairs.push([[0, t3 + 12], 'Root and 10th', [0, t3]]);
-        if (t7 !== undefined) pairs.push([[0, t7], 'Root and 7th', [0, t7]]);
-        pairs.push([[0, q.semis.find((x) => [6, 7, 8].includes(x)) ?? 7], 'Root and 5th', [0]]);
-        for (const [v, lab, need] of pairs) for (let gap = 1; gap <= 3; gap++) for (const ss of setsOf(I, [0, gap])) out.push(...place(I, c, v, ss, { fam, bass: 0, need, group: lab, label: () => setName(I, ss) }));
+        const fifth = q.semis.find((x) => [6, 7, 8].includes(x)) ?? 7;
+        for (const top of [t3 === undefined ? undefined : t3 + 12, t7, fifth]) {
+          if (top === undefined) continue;
+          const pair = [0, top], group = bassGroup(c, pair);
+          for (let gap = 1; gap <= 3; gap++) for (const ss of setsOf(I, [0, gap])) {
+            out.push(...place(I, c, pair, ss, { fam, bass: 0, need: [0, top % 12], group, label: () => setName(I, ss) }));
+          }
+        }
       }
     }
     return out;
@@ -758,7 +780,7 @@
     // F-072: a capo shifts string s by max(0, capo - starts[s]) so a banjo's short 5th string (starts=5) stays G4 under capo 2, matching the neck model's lowFret rule
     const capoShift = (I, s, cp) => Math.max(0, (cp || 0) - ((I && I.starts && I.starts[s]) || 0));
     const capoMidis = (g, I, cp) => g.midis.map((m, s) => (m === null ? null : m + capoShift(I, s, cp)));
-    function chart(g, { caption = '', sub = '', sym = '', I = null } = {}) {
+    function chart(g, { caption = '', sub = '', sym = '', I = null, rowBase } = {}) {
       const FW = root.FWChart;
       const fig = document.createElement('figure');
       fig.className = 'fw-chart ivc-chart';
@@ -769,11 +791,44 @@
       const cp = capoNow(), instRef = I || ctxInst(), ms = capoMidis(g, instRef, cp);
       fig.dataset.midis = ms.map((m) => (m === null ? '' : m)).join(',');
       fig.dataset.pcs = ms.filter((m) => m !== null).map((m) => mod(m, 12)).join(',');
-      fig.setAttribute('role', 'img');
-      fig.setAttribute('aria-label', `${sym}${caption ? ' · ' + caption : ''}${sub ? ', ' + sub : ''}: low to high strings ${g.frets.map((f) => (f === null ? 'x' : f)).join(' ')}. Press to hear it.`);
-      fig.innerHTML = (caption || sub ? `<figcaption><b>${sup(caption)}</b>${sub ? `<i>${esc(sub)}</i>` : ''}</figcaption>` : '') + FW.svg(v, {});
-      if (!root.IntervalLight) fig.addEventListener('click', () => hear(fig));
+      fig.setAttribute('role', 'button');
+      fig.tabIndex = 0;
+      const fingers = g.fingers.map((f,s) => f > 0 ? `string ${g.frets.length-s}, finger ${f}` : '').filter(Boolean);
+      const roots = g.tones.flatMap((t,s) => t === 'R' ? [g.frets.length-s] : []);
+      fig.setAttribute('aria-label', `Hear ${sym}${caption && caption !== sym ? ' · ' + caption : ''}${sub ? ', ' + sub : ''} · strings ${g.frets.map((f) => (f === null ? 'x' : f)).join(' ')}.` +
+        (roots.length ? ' Root on ' + (roots.length === 1 ? 'string ' : 'strings ') + roots.join(', ') + '. ' : ' ') + fingers.join('. '));
+      const speaker = '<svg class="ivc-listen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4.5 4.5 0 0 1 0 6m3-9a8.5 8.5 0 0 1 0 12"/></svg>';
+      fig.innerHTML = (caption || sub ? `<figcaption title="Hear the chord"><b>${sup(caption)}</b>${sub ? `<i>${esc(sub)}</i>` : ''}${speaker}</figcaption>` : '') + FW.svg(v, { pitches: ms, rowBase });
+      fig.addEventListener('click', e => { if (!root.IntervalLight || e.detail === 0) hear(fig); });
+      fig.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault(); e.stopPropagation();
+        if (!e.repeat) hear(fig);
+      });
       return fig;
+    }
+    function describeGrip(c,g,family) {
+      const caption = g.label || invName(c,g);
+      if (family === 'open') {
+        if (caption === 'Open') return { caption:c.sym, sub:'Open position' };
+        // Preserve shape names on transposed instruments. Only a literal
+        // slash chord labels the bass by its written pitch.
+        const slash = g.slash && caption.includes('/') && parse(caption);
+        const bass = slash?.bass ? nm(slash.bass) : g.bass === '1' ? 'Root' : g.bass;
+        return { caption, sub:g.slash ? bass + ' in the bass' : '' };
+      }
+      const sub = [g.nopos ? '' : posText(g), g.stretch ? 'stretch' : ''].filter(Boolean).join(' · ');
+      return { caption, sub };
+    }
+    function chartKey() {
+      const enlarge = l('input', { type:'checkbox', 'data-k':'ch-large' });
+      enlarge.checked = !!mem.largeCharts;
+      enlarge.addEventListener('change', () => { mem.largeCharts = enlarge.checked; save(); });
+      return l('div', { class:'ivc-chart-key' },
+        l('span', { html: (root.IntervalMarks?.symbol('root') || '') + 'R · Root' }),
+        l('span', { class:'ivc-key-open' }, 'Open'), l('span', { class:'ivc-key-mute' }, 'Mute'),
+        l('label', null, enlarge, 'Large charts'),
+        l('span', { class:'ivc-key-note' }, 'Finger numbers inside · intervals below'));
     }
     function hear(fig) {
       if (!fig) return;
@@ -848,7 +903,7 @@
             l('div', { class: 'ivc-search', role: 'search' }, field, hint)),
           l('section', { class: 'ivc-sec', 'aria-labelledby': 'ivc-common-h' },
             l('header', { class: 'ivc-sec-h' }, l('h2', { class: 'iv-h', id: 'ivc-common-h' }, fam === 'bass' ? 'Chords you’ll meet most' : 'The chords you’ll use most'), l('span', { class: 'ivc-note' }, fam === 'bass' ? 'Shown as the chord laid out on the strings' : 'Open grips first')),
-            common),
+            chartKey(), common),
           keyRow,
           l('section', { class: 'ivc-sec', 'aria-labelledby': 'ivc-any-h' },
             l('header', { class: 'ivc-sec-h' }, l('h2', { class: 'iv-h', id: 'ivc-any-h' }, 'Any chord'), l('span', { class: 'ivc-note' }, `${QUALS.length} types on all twelve roots`)),
@@ -874,16 +929,25 @@
         }));
         const tabs = fams.length > 1 ? l('div', { class: 'ivc-tabs', role: 'tablist', 'aria-label': 'Kinds of grip' }, fams.map((f) => l('button', {
           type: 'button', role: 'tab', class: 'iv-lx-chip ivc-tab', 'aria-selected': String(f === cur), 'aria-pressed': String(f === cur), 'data-k': `ch-fam-${f.id}`,
-          onclick: () => { mem.fam = f.id; save(); this.chWant = Object.assign({}, this.chWant, { v: f.id }); history.replaceState(null, '', `${c.href}?v=${f.id}`); this.chRender(); const b = this.view.querySelector(`[data-k="ch-fam-${f.id}"]`); b && b.focus({ preventScroll: true }); },
+          onclick: () => { mem.fam = f.id; save(); this.chWant = Object.assign({}, this.chWant, { v: f.id }); history.replaceState(history.state, '', `${c.href}?v=${f.id}`); this.chRender(); const b = this.view.querySelector(`[data-k="ch-fam-${f.id}"]`); b && b.focus({ preventScroll: true }); },
         }, f.title, l('small', null, String(f.count))))) : null;
         const body = cur ? l('section', { class: 'ivc-fam', role: 'tabpanel', 'aria-label': cur.title },
           l('p', { class: 'ivc-blurb' }, cur.blurb),
-          cur.rows.map((r) => l('div', { class: 'ivc-rowwrap' },
-            r.title ? l('h3', { class: 'iv-label ivc-row-h' }, r.title) : null,
-            l('div', { class: 'ivc-row', role: 'list' }, r.grips.map((g) => l('div', { class: 'ivc-slot', role: 'listitem' }, card(g, c, { caption: g.label || invName(c, g), sub: cur.id === 'open' ? (g.slash ? `${g.bass === '1' ? 'root' : g.bass} in the bass` : '') : g.nopos ? (g.stretch ? 'stretch' : '') : posText(g) + (g.stretch ? ' · stretch' : ''), sym: c.sym }))))))) : l('p', { class: 'ivc-none' }, `No playable grip for ${c.sym} turned up on this tuning. Try another tuning, or the chord without its extension.`);
+          cur.rows.map((r) => {
+            const rowBase = Math.max(...r.grips.map(g => g.base));
+            return l('div', { class: 'ivc-rowwrap' },
+              r.title ? l('h3', { class: 'iv-label ivc-row-h' }, r.title) : null,
+              l('div', { class: 'ivc-row', role: 'list' }, r.grips.map((g) => l('div', { class: 'ivc-slot', role: 'listitem' },
+                card(g, c, { ...describeGrip(c,g,cur.id), sym:c.sym, rowBase })))));
+          })) : l('p', { class: 'ivc-none' }, `No playable grip for ${c.sym} turned up on this tuning. Try another tuning, or the chord without its extension.`);
         const capo = (() => { try { return +this.api.context.get().capo || 0; } catch (e) { return 0; } })();
+        const from = this.api.libraryOrigin?.();
+        const back = from && from.label !== 'Library' && from.label !== 'Chord' &&
+          W({ k:'ch-origin', label:from.label, icon:'back', kind:'is-quiet is-small', href:from.href });
+        if (back) back.setAttribute('aria-label', from.label + ' · Back to ' + from.title);
         return l('div', { class: 'ivc ivc-page' },
-          l('nav', { class: 'ivc-crumb' }, W({ k: 'ch-back', label: 'Chord book', icon: 'back', kind: 'is-quiet is-small', href: '#/library/chords' })),
+          l('nav', { class: 'ivc-crumb', 'aria-label':'Return or browse chords' }, back || null,
+            W({ k: 'ch-back', label: 'Chord book', icon: back ? 'library' : 'back', kind: 'is-quiet is-small', href: '#/library/chords' })),
           l('header', { class: 'ivc-head' },
             l('div', { class: 'ivc-title' },
               l('h1', { class: 'iv-h ivc-h1', html: sup(c.sym) }),
@@ -892,16 +956,16 @@
             l('div', { class: 'ivc-acts' }, hearBtn, l('span', { class: 'ivc-count' }, V ? `${V.count} grips on ${instLine(I)}` : ''))),
           c.bass ? l('p', { class: 'ivc-note ivc-slash' }, `${nm(c.bass)} in the bass under ${nm(c.root)}${c.q.sfx}. `, l('a', { href: make(c.root, c.q).href }, `All ${make(c.root, c.q).sym} grips`), ' · ', l('a', { href: '#/library/E03.first-inversion.1' }, 'Why is G/B still a G chord?')) : null,
           capo ? l('p', { class: 'ivc-note' }, `Capo ${capo}: the shapes keep their names; full strings sound ${capo} fret${capo > 1 ? 's' : ''} higher.` + (I.starts.some((st) => st > 0 && capo <= st) ? ' The short 5th string stays open unless spiked or capoed.' : '')) : null,
-          l('section', { class: 'ivc-famwrap' }, tabs, body),
+          l('section', { class: 'ivc-famwrap' }, tabs, chartKey(), body),
           l('section', { class: 'ivc-sec ivc-nav' },
             l('h2', { class: 'iv-label' }, `More on ${nm(c.root)}`), sameRoot,
             l('h2', { class: 'iv-label' }, `More ${c.q.name} chords`), sameType),
           this.chMore(c, I, cur));
       },
-      // -------------------------------------------------------------- practise it, read about it
+      // -------------------------------------------------------------- related chords, tools and reading
       chMore(c, I, cur) {
         const fam = I.family, gtr = fam === 'guitar', uke = fam === 'ukulele';
-        const read = [], prac = [];
+        const read = [], tools = [];
         const R = (id, why) => { if (this.byId && this.byId.has(id) && !read.some((x) => x[0] === id)) read.push([id, why]); };
         R('E03', 'What a chord is made of, and how to read its name');
         if (c && c.q.minor) R('E03.quality.1', 'One note turns major into minor');
@@ -912,15 +976,12 @@
         if (gtr && c && c.q.id === '5') R('B12', 'Play a power chord');
         if (gtr && cur && cur.id === 'full') R('B13', 'Play your first barre chord');
         if (fam === 'bass' || (cur && cur.id === 'arp')) R('E21', 'The notes of the chord, one at a time');
-        if (gtr && !c) R('B03', 'Play your first two chords');
+        if (gtr && !c) R('B03', 'The shared E in Em and Am');
         if (uke && !c) R('u03', 'Play C and Am chords');
         R('HLS-CHORDS', 'Turn a chord chart into a part');
         R('E08', 'Where chords want to go next');
-        // the chord-change drill knows the common open grips; pair this chord with a neighbour it knows
-        // Chord changes takes its grips from this book, so any chord can be practiced against the chord it leads to
         const dk = fam !== 'bass';
         const NB = { C: 'G', G: 'D', D: 'A', A: 'E', E: 'B7', Am: 'E', Em: 'C', Dm: 'Am', F: 'C', Fmaj7: 'C', E7: 'A', A7: 'D', D7: 'G', G7: 'C', C7: 'F', B7: 'E', Am7: 'D7', Em7: 'A7', Bm: 'G', 'F#m': 'D', Bb: 'F' };
-        // practice-chords v1: changes with the chords this one meets most, and the sets you have practised that use it
         let chg = null;
         if (c && dk && !c.bass) {
           const me = c.ascii, id = c.q.id;
@@ -931,30 +992,21 @@
           meet(NB[me] ? parse(NB[me]) : at(5, toQ));
           // the chord a fifth below and a fifth above, and the relative minor or major
           if (c.q.minor) { meet(at(3, '')); meet(at(7, '')); meet(at(5, 'm')); } else { meet(at(7, '')); meet(at(5, '')); meet(at(9, 'm')); }
-          const href = (s) => `#/practice/changes?level=3&set=${encodeURIComponent(s.join(','))}`;
-          let done = [];
-          try {
-            const pm = JSON.parse((typeof IntervalStore!=="undefined"?IntervalStore.get('interval.play.v1'):localStorage.getItem('interval.play.v1')) || '{}'), fk = fam === 'ukulele' ? 'ukulele' : 'guitar';
-            done = Object.entries(pm.ch || {}).filter(([k]) => k.startsWith(fk + ':') && k.slice(fk.length + 1).split('-').includes(me)).map(([k, r]) => {
-              const s = k.slice(fk.length + 1).split('-'), o = r.omc && r.omc.length ? r.omc[r.omc.length - 1] : null;
-              return { s, text: o ? `last minute ${o.n}` : r.best ? `clean at ${r.best} bpm` : '', at: o ? o.at : 0 };
-            }).filter((d) => d.text).sort((a, b) => b.at - a.at).slice(0, 4);
-          } catch (e) { done = []; }
-          const symOf = (n) => { const x = parse(n); return x ? sup(x.sym) : esc(n); };
           chg = l('section', { class: 'iv-lx-box ivc-box ivc-chg', 'aria-labelledby': 'ivc-chg-h' },
-            l('h2', { class: 'iv-h', id: 'ivc-chg-h' }, 'Chord Changes'),
-            l('span', { class: 'ivc-note' }, `Practise getting to and from ${c.sym}, in the grip you choose.`),
-            l('div', { class: 'ivc-chips ivc-chg-pairs' }, cands.slice(0, 3).map((x) => l('a', { class: 'iv-lx-chip ivc-chip', href: href([me, x.ascii]), 'data-k': `ch-chg-${x.ascii}`, html: `<span>${sup(c.sym)} ⇄ ${sup(x.sym)}</span>` }))),
-            done.length ? l('ul', { class: 'ivc-done', 'aria-label': 'Your changes with this chord' }, done.map((d) => l('li', null,
-              l('a', { href: href(d.s), 'data-k': `ch-done-${d.s.join('-')}` }, l('strong', { html: d.s.map(symOf).join(d.s.length === 2 ? ' ⇄ ' : ' → ') }), l('span', null, d.text))))) : null);
+            l('h2', { class: 'iv-h', id: 'ivc-chg-h' }, 'Related chords'),
+            l('div', { class: 'ivc-chips ivc-chg-pairs' }, cands.slice(0, 3).map((x) => l('a', { class: 'iv-lx-chip ivc-chip', href: x.href, 'data-k': `ch-chg-${x.ascii}`, html: `<span>${sup(x.sym)}</span>` }))));
         }
-        if (!c && dk) prac.push(W({ k: 'ch-prac', label: 'Chord Changes', icon: 'practice', kind: 'is-small', href: '#/practice/changes' }));
-        if (!c || ['', 'm'].includes(c.q.id)) prac.push(W({ k: 'ch-ear', label: 'Chord Ear · Major or minor', icon: 'practice', kind: 'is-small is-quiet', href: '#/practice/hear-chords?level=1' }));
-        if (!c || c.q.c3) prac.push(W({ k: 'ch-build', label: 'Formula Builder · Spell a triad', icon: 'practice', kind: 'is-small is-quiet', href: '#/practice/build?level=1&target=triad' }));
-        if (c) prac.push(W({ k: 'ch-jam', label: 'Jam over chords', icon: 'jam', kind: 'is-small is-quiet', href: '#/jam' }));
+        // Only compare a chord that can be named and played as written.
+        const root = c && nm(c.root, true);
+        const from = c && ({ '': 'maj', m: 'min', sus2: 'sus2', sus4: 'sus4', aug: 'aug', dim: 'dim' })[c.q.id];
+        const pair = from && !c.bass && window.IVTools?.roots.includes(root)
+          ? window.IVTools.compare({ root, from, to: from === 'maj' || from === 'dim' ? 'min' : 'maj' }) : null;
+        if (pair || !c) tools.push(W({ k: 'ch-compare', label: pair ? pair.label : 'Compare chords', icon: 'changes', kind: 'is-small', href: pair ? pair.href : '#/practice/compare' }));
+        tools.push(W({ k: 'ch-common', label: 'Common tones on the neck', icon: 'fretboard', kind: 'is-small is-quiet', href: '#/fretboard/common' }));
+        if (c) tools.push(W({ k: 'ch-jam', label: 'Jam over chords', icon: 'jam', kind: 'is-small is-quiet', href: '#/jam' }));
         return l('div', { class: 'ivc-more' },
           chg,
-          prac.length ? l('section', { class: 'iv-lx-box ivc-box', 'aria-labelledby': 'ivc-prac-h' }, l('h2', { class: 'iv-h', id: 'ivc-prac-h' }, 'Practice'), l('div', { class: 'ivc-acts' }, prac)) : null,
+          l('section', { class: 'iv-lx-box ivc-box', 'aria-labelledby': 'ivc-tools-h' }, l('h2', { class: 'iv-h', id: 'ivc-tools-h' }, 'Tools'), l('div', { class: 'ivc-acts' }, tools)),
           read.length ? l('section', { class: 'iv-lx-box ivc-box', 'aria-labelledby': 'ivc-read-h' }, l('h2', { class: 'iv-h', id: 'ivc-read-h' }, 'Read'),
             l('ul', { class: 'ivc-read' }, read.slice(0, 5).map(([id, why]) => l('li', null, l('a', { href: `#/library/${id}`, 'data-k': `ch-read-${id}` }, l('strong', null, this.byId.get(id).title), l('span', null, why)))))) : null);
       },
@@ -1013,7 +1065,18 @@
 .iv .ivc-tone{display:grid;justify-items:center;min-width:46px;padding:6px 8px 5px;border-radius:10px;background:var(--c-raised,var(--iv-surface));box-shadow:var(--cp-edge,inset 0 0 0 1px var(--iv-line)),var(--cp-laid,0 1px 0 var(--iv-rule))}
 .iv .ivc-tone b{font-family:var(--iv-serif);font-weight:400;font-size:20px;line-height:1.1}
 .iv .ivc-tone small{font-size:12px;color:var(--c-ink-3,var(--iv-ink-3));font-variant-numeric:tabular-nums}
-.iv .ivc-tone.is-root small{color:var(--c-root,var(--udf-tonic))}
+.iv .ivc-tone.is-root small{color:var(--mark-degree,var(--udf-tonic));font-weight:700}
+.iv .ivc-chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;margin:4px 0 14px;padding-block:2px;border-block:1px solid var(--iv-rule);font-size:14px;line-height:1.4;color:var(--iv-ink)}
+.iv .ivc-chart-key span{display:inline-flex;align-items:center;gap:5px;font-weight:550}
+.iv .ivc-key-open::before{content:'';box-sizing:border-box;width:12px;height:12px;border:2px solid;border-radius:50%}
+.iv .ivc-key-mute::before{content:'×';font:700 19px/1 var(--iv-sans)}
+.iv .ivc-chart-key label{order:1;display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-left:auto;cursor:pointer;font-weight:600}
+.iv .ivc-chart-key input{width:17px;height:17px;margin:0;accent-color:var(--iv-ink)}
+.iv .ivc-chart-key .ivc-key-note{font-weight:400;color:var(--iv-ink-2)}
+@media(max-width:750px){
+  .iv .ivc-chart-key{column-gap:10px;font-size:13px}
+  .iv .ivc-chart-key .ivc-key-note{order:2;width:100%;padding-bottom:8px}
+}
 .iv .ivc-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .iv .ivc-count{font-size:13px;color:var(--c-ink-3,var(--iv-ink-3))}
 .iv .ivc-slash{margin:-6px 0 14px}
@@ -1025,10 +1088,13 @@
 .iv .ivc-rowwrap{margin:0 0 18px}
 .iv .ivc-row-h{margin:0 0 6px}
 .iv .ivc-row{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 2px 10px;scroll-snap-type:x proximity;scrollbar-width:thin}
-.iv .ivc-slot{flex:none;scroll-snap-align:start}
-.iv .ivc-slot .ivc-card{min-height:176px}
-.iv .ivc-slot .fw-chart figcaption{flex-direction:column;align-items:center;gap:2px;min-height:34px}
-.iv .ivc-slot .fw-chart figcaption b{font-family:var(--iv-sans);font-size:12.5px;font-weight:600;letter-spacing:.01em}
+.iv .ivc-slot{flex:none;display:grid;scroll-snap-align:start}
+.iv .ivc-slot .ivc-card{min-height:176px;align-items:stretch}
+.iv .ivc-slot .fw-chart{grid-template-rows:auto 1fr;align-items:center}
+.iv .ivc-slot .fw-chart figcaption{position:relative;width:100%;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:40px;padding:0 24px 0 4px;box-sizing:border-box;text-align:left}
+.iv .ivc-slot .fw-chart figcaption b{font-family:var(--iv-sans);font-size:15px;font-weight:650;letter-spacing:0}
+.iv .ivc-listen{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--iv-ink-2)}
+.iv .ivc-chart:is(:hover,:focus-visible) .ivc-listen{color:var(--press-chord)}
 .iv .ivc-slot .fw-chart figcaption i{font-family:var(--iv-sans);font-style:normal;font-size:12px}
 .iv .ivc-card.is-stretch .fw-chart figcaption i{color:var(--c-ink-2,var(--iv-ink-2))}
 .iv .ivc-none{color:var(--c-ink-2,var(--iv-ink-2))}
@@ -1039,10 +1105,6 @@
 .iv .ivc-chip{flex:none;text-decoration:none;font-family:var(--iv-serif);font-size:16px}
 .iv .ivc-chg-pairs{flex-wrap:wrap;overflow:visible;margin:0}
 .iv .ivc-chg .ivc-note{display:block;margin:-4px 0 10px}
-.iv .ivc-done{list-style:none;margin:12px 0 0;padding:0;display:grid}
-.iv .ivc-done a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:6px 0;color:var(--c-ink,var(--iv-ink));text-decoration:none;border-top:1px solid var(--iv-rule)}
-.iv .ivc-done strong{font-family:var(--iv-serif);font-weight:400;font-size:17px}
-.iv .ivc-done span{font-family:var(--fw-mono);font-size:12px;color:var(--c-ink-3,var(--iv-ink-3));font-variant-numeric:tabular-nums}
 .iv .ivc-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:10px}
 .iv .ivc-box h2{font-size:20px;margin:0 0 10px}
 .iv .ivc-read{list-style:none;margin:0;padding:0;display:grid;gap:2px}

@@ -1,0 +1,702 @@
+"""Interval / PC hardware. Run with Blender -b --factory-startup -P heads.py.txt -- [all|alder|regent|strata] [draft|final]."""
+import bpy, bmesh, math, os, sys, json, random
+from pathlib import Path
+from math import sin, cos, radians, pi, atan2, sqrt
+from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view
+
+args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+which=args[0] if args else 'all'
+draft='draft' in args
+folder=Path(__file__).resolve().parent/'build'
+production='studio' in args
+if production: folder=folder/'studio'
+if draft: folder=folder/'proof'
+folder.mkdir(parents=True,exist_ok=True)
+Y=pi/2
+I=(Y,0,0)
+faces={}
+def rgb(c):
+    if not isinstance(c,str): return c
+    a=[int(c[i:i+2],16)/255 for i in (0,2,4)]
+    return tuple(s/12.92 if s<.04045 else ((s+.055)/1.055)**2.4 for s in a)+(1,)
+
+def group(name):
+    global col
+    col=bpy.data.collections.new(name)
+    scene.collection.children.link(col)
+def link(obj):
+    col.objects.link(obj)
+    return obj
+def shader(name,c,metal=0,rough=.43,coat=0,glow=0):
+    m=bpy.data.materials.new(name)
+    m.diffuse_color=rgb(c)
+    m.use_nodes=True
+    p=m.node_tree.nodes.get('Principled BSDF')
+    p.inputs['Base Color'].default_value=rgb(c)
+    p.inputs['Roughness'].default_value=rough
+    p.inputs['Metallic'].default_value=metal
+    p.inputs['Coat Weight'].default_value=coat
+    p.inputs['Coat Roughness'].default_value=.23
+    if glow:
+        p.inputs['Emission Color'].default_value=rgb(c)
+        p.inputs['Emission Strength'].default_value=glow
+    return m
+
+def texture(name,colors,stretch,amount,scale=1,metal=0,rough=.44,coat=0,distort=.17,leather=False):
+    m=shader(name,colors[0],metal,rough,coat)
+    tree=m.node_tree
+    p=tree.nodes.get('Principled BSDF')
+    def node(t,x,y=0):
+        n=tree.nodes.new('ShaderNode'+t)
+        n.location=(x,y)
+        return n
+    def wire(a,b): tree.links.new(a,b)
+    coord=node('TexCoord',-1200)
+    vec=node('VectorMath',-1000)
+    vec.operation='MULTIPLY'
+    vec.inputs[1].default_value=stretch
+    wire(coord.outputs['Object'],vec.inputs[0])
+    noise=node('TexNoise',-785)
+    wire(vec.outputs[0],noise.inputs[0])
+    for k,v in dict(Scale=scale,Detail=5.5,Distortion=distort,Roughness=.64).items():
+        noise.inputs[k].default_value=v
+    ramp=node('ValToRGB',-555)
+    r=ramp.color_ramp
+    r.elements.remove(r.elements[1])
+    for i,c in enumerate(colors):
+        f=.27+.46*i/(len(colors)-1)
+        el=r.elements.new(f) if i else r.elements[0]
+        el.position=f
+        el.color=rgb(c)
+    wire(noise.outputs['Fac'],ramp.inputs[0])
+    wire(ramp.outputs[0],p.inputs['Base Color'])
+    bump=node('Bump',-350,-335)
+    bump.inputs['Distance'].default_value=amount
+    bump.inputs['Strength'].default_value=.67
+    height=noise.outputs['Fac']
+    if leather:
+        cell=node('TexVoronoi',-770,-370)
+        cell.feature='DISTANCE_TO_EDGE'
+        cell.inputs['Scale'].default_value=scale
+        wire(vec.outputs[0],cell.inputs[0])
+        mix=node('Math',-530,-370)
+        mix.operation='MULTIPLY'
+        wire(cell.outputs[0],mix.inputs[0])
+        wire(height,mix.inputs[1])
+        height=mix.outputs[0]
+    wire(height,bump.inputs['Height'])
+    wire(bump.outputs[0],p.inputs['Normal'])
+    return m
+
+def materials():
+    global black,void,chrome,gold,brass,ivory,ink,white,red,blue,orange,bulb,feet,case,grip,face,letter,cloth,walnut,steel,graphite,liner,trim
+    black=shader('Phenolic • polished black','191817',.09,.26,.34)
+    void=shader('Interior • flock','070608',0,.89)
+    chrome=shader('Bright nickel','DBDBDA',.95,.2)
+    gold=shader('Polished brass','FAC377',.94,.203,.18)
+    brass=shader('Antique brass','A67539',.85,.31)
+    ivory=shader('Bakelite • warm porcelain','F2E3C9',.02,.28,.4)
+    ink=shader('Lamp black ink','1A1715',.02,.56)
+    white=shader('Screen print • bone','F1E8DB',0,.54)
+    red=shader('Enamel • root','C33519',.14,.3,.4)
+    blue=shader('Enamel • note','25559E',.14,.29,.4)
+    orange=shader('Amber filament','FF6723',.02,.23,.15,6)
+    bulb=shader('Jewel • on','EC1206' if B else 'FF6711' if A else 'FF2607',.18,.17,.55,2.1)
+    feet=texture('Moulded rubber',['0F0E0C','262321'],(1,1,1),.07,3,rough=.68)
+    grip=texture('Saddle leather',['160D09','412215'] if A else ['0D0907','272120'],(1,1,1.6),.45,.85,rough=.48,leather=True)
+    walnut=texture('Oiled walnut • long grain',['180A04','381909','653517','552410','985128','B98453'],(.013,.098,.39),.22,1,.03,.33,.245,.88)
+    steel=texture('Milled gunmetal',['35363B','52545A'],(.035,.16,5),.04,metal=.79,rough=.36)
+    graphite=texture('Black anodised alloy',['151618','2A2B2C'],(.12,.2,5),.035,metal=.68,rough=.32)
+    liner=shader('Piping • parchment','E8D6B2',.06,.39)
+    if A:
+        case=walnut
+        face=texture('Champagne lacquer',['CBBFA8','E9E0C8'],(.045,.125,2.85),.035,metal=.37,rough=.37,coat=.11)
+        cloth=['75583B','B49A70','EFE0C2','D1B994','FCEBC8']
+    else:
+        case=texture('Oxblood hide' if B else 'Textured vinyl',['370806','842414'] if B else ['0E0D0E','272526'],(.9,1.05,1.36),.63,.76,rough=.45,leather=True)
+        face=texture('Brushed gold',['905225','DEAC64','FFD182'],(.026,.25,4.9),.06,metal=.78,rough=.34,coat=.13) if B else graphite
+        cloth=['140E0A','261E17','624631','372720','AE8D59']
+    letter=white if C else ink
+    trim=chrome if C else gold
+
+def finish(obj,mat,bev=0,n=4,smooth=False):
+    if mat: obj.data.materials.append(mat)
+    if smooth or bev:
+        for f in obj.data.polygons: f.use_smooth=True
+    if bev:
+        b=obj.modifiers.new('Roundover','BEVEL')
+        b.width=bev
+        b.segments=n
+        b.harden_normals=True
+        b.limit_method='ANGLE'
+        b.angle_limit=radians(30)
+        w=obj.modifiers.new('Face normals','WEIGHTED_NORMAL')
+        w.keep_sharp=True
+    return obj
+def mesh(name,vs,fs,mat,bev=0,n=4,smooth=False):
+    d=bpy.data.meshes.new(name)
+    d.from_pydata(vs,[],fs)
+    d.update()
+    return finish(link(bpy.data.objects.new(name,d)),mat,bev,n,smooth)
+def box(name,p,d,mat,b=0,rot=None,n=4):
+    x,y,z=[v/2 for v in d]
+    vs=[(a*x,u*y,v*z) for v in (-1,1) for u in (-1,1) for a in (-1,1)]
+    o=mesh(name,vs,[(0,2,3,1),(4,5,7,6),(0,1,5,4),(2,6,7,3),(0,4,6,2),(1,3,7,5)],mat,b,n)
+    o.location=p
+    if rot:o.rotation_euler=rot
+    return o
+def outline(w,h,r,steps=10):
+    return [(sx*(w/2-r)+r*cos(a),sz*(h/2-r)+r*sin(a))
+      for j,(sx,sz) in enumerate([(1,1),(-1,1),(-1,-1),(1,-1)])
+      for i in range(steps+1) for a in [(j+i/steps)*pi/2]]
+def plate(name,x,y,z,w,d,h,r,m,b=0,inner=None):
+    loop=outline(w,h,r)
+    l=len(loop)
+    vs=[(u,o,v) for o in (-d/2,d/2) for u,v in loop]
+    fs=[]
+    for i in range(l):
+        j=(i+1)%l
+        fs.append((i,l+i,l+j,j))
+    if inner:
+        iw,ih,ir,*offset=inner
+        vs.extend((u,o,v+(offset[0] if offset else 0)) for o in (-d/2,d/2) for u,v in outline(iw,ih,ir))
+        for i in range(l):
+            j=(i+1)%l
+            fs.extend([(i,j,j+2*l,i+2*l),(l+j,l+i,i+3*l,j+3*l),(i+2*l,j+2*l,j+3*l,i+3*l)])
+    else: fs.extend([tuple(range(l)),tuple(range(2*l-1,l-1,-1))])
+    o=mesh(name,vs,fs,m,b,5)
+    o.location=(x,y,z)
+    return o
+def wire(name,pts,r,m,closed=False):
+    c=bpy.data.curves.new(name,'CURVE')
+    c.dimensions='3D'
+    c.bevel_depth=r
+    c.bevel_resolution=3
+    c.use_fill_caps=True
+    s=c.splines.new('POLY')
+    s.points.add(len(pts)-1)
+    for p,a in zip(s.points,pts): p.co=(*a,1)
+    s.use_cyclic_u=closed
+    o=link(bpy.data.objects.new(name,c))
+    c.materials.append(m)
+    return o
+def rim(name,x,y,z,w,h,r,t,m):
+    return wire(name,[(x+a,y,z+c) for a,c in outline(w,h,r,18)],t,m,True)
+def cyl(name,x,y,z,r,d,m,b=0,n=64,rot=I):
+    key=(name,r,d,m,b,n)
+    if key in faces:
+        o=link(faces[key].copy())
+    else:
+        pts=[(r*cos(i*2*pi/n),r*sin(i*2*pi/n),v) for v in (-d/2,d/2) for i in range(n)]
+        fs=[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]+[tuple(range(n-1,-1,-1)),tuple(range(n,2*n))]
+        o=mesh(name,pts,fs,m,b,3)
+        faces[key]=o
+    o.location=(x,y,z)
+    o.rotation_euler=rot
+    return o
+def ring(x,y,z,r,t,m):
+    return wire('Turned bead',[(x+r*sin(i*pi/60),y,z+r*cos(i*pi/60)) for i in range(120)],t,m,True)
+def text(s,x,y,z,h,m,font='arialbd',track=1.12,depth=.085,bevel=.009,tilt=0,width=None):
+    if font not in fonts:
+        path=Path(os.environ.get('WINDIR','C:/Windows'))/'Fonts'/(font+'.ttf')
+        fonts[font]=bpy.data.fonts.load(str(path)) if path.exists() else bpy.data.fonts[0]
+    c=bpy.data.curves.new(s,'FONT')
+    c.body=s
+    c.font=fonts[font]
+    c.align_x='CENTER'
+    c.align_y='CENTER'
+    c.space_character=track
+    c.size=h*1.42
+    c.resolution_u=12
+    c.extrude=depth
+    c.bevel_depth=bevel
+    c.bevel_resolution=3
+    c.materials.append(m)
+    o=link(bpy.data.objects.new(s,c))
+    o.rotation_euler=(Y,-tilt,0)
+    o.location=(x,y,z)
+    if width:
+        bpy.context.view_layer.update()
+        o.scale.x=width/max(.1,o.dimensions.x)
+    return o
+def screw(x,y,z,r=3.3,mat=None,top=False):
+    m=mat or chrome
+    u=random.uniform(.05,1.5)
+    cyl('Countersunk fastener',x,y,z,r,1.5,m,.48,32,(0,0,0) if top else I)
+    for a in (u,u+Y):
+        if top: box('Cross slot',(x,y,z+.755),(r*1.38,r*.24,.04),ink,rot=(0,0,a))
+        else: box('Cross slot',(x,y-.76,z),(r*1.38,.04,r*.24),ink,rot=(0,a,0))
+def patch_lead(x,z):
+    cable=texture('Braided cotton',['100E0D','41382E','171615'],(1.6,.91,1.85),.19,1.56,rough=.59)
+    cyl('Plug • sleeve',x,-22,z,6.63,16,chrome,1.1)
+    cyl('Plug • barrel',x,-38,z,7.53,27,chrome,.72)
+    for v in (-27,-29,-45,-47):ring(x,v,z,7.52,.31,graphite)
+    for i in range(23):ring(x,-32-.45*i,z,7.51,.178,steel)
+    cyl('Strain relief',x,-56,z,5.82,13,feet,1.6)
+    for v in range(5):ring(x,-53-2*v,z,5.83,.36,grip)
+    def bend(a,b,c,d):
+        return [tuple((1-t)**3*p+3*t*(1-t)**2*q+3*t*t*(1-t)*r+t**3*s for p,q,r,s in zip(a,b,c,d)) for t in [i/56 for i in range(56)]]
+    pts=bend((x,-60,z),(x,-113,z),(x-43,-142,4.1),(x-121,-156,4.1))
+    pts+=bend((x-121,-156,4.1),(x-233,-179,4.1),(x-162,-239,4.1),(x-366,-310,4.1))
+    wire('Instrument lead',pts,4.08,cable)
+def pilot(x,z):
+    cyl('Recess',x,-5.4,z,13.1,3,ink,1)
+    cyl('Solid ferrule',x,-7.7,z,12.36,4.5,trim,.64,12)
+    ring(x,-10.2,z,10.74,1.14,trim)
+    cyl('Gasket',x,-10.8,z,9.9,2,graphite,.48)
+    cyl('Lamp backing',x,-11.8,z,8.62,.92,red,.35,32)
+    cyl('Lamp filament',x,-12.5,z,4.1,1.42,orange,.55,24)
+    ring(x,-11.83,z,7.22,.7,bulb)
+    glass=shader('Pilot glass','9D1705' if not A else 'DA620D',.06,.105,.61,.14)
+    p=glass.node_tree.nodes.get('Principled BSDF')
+    p.inputs['Transmission Weight'].default_value=.84
+    v=[(x+8.86*sin(j*pi/16)*cos(i*pi/10),-11.8-6.1*cos(j*pi/16),z+8.86*sin(j*pi/16)*sin(i*pi/10)) for j in range(9) for i in range(20)]
+    fs=[(q*20+i,(q+1)*20+i,(q+1)*20+(i+1)%20,q*20+(i+1)%20) for q in range(8) for i in range(20)]
+    mesh('Faceted pilot',v,fs,glass)
+    light('Pilot spill',(x,-22,z),(x,-5,z),2450,17,(1,.12,.017))
+    for s in (-1,1):screw(x,-5.4,z+23*s,2.74,trim)
+def weave():
+    # A warp and a weft, lifted alternately. The highlights belong to the yarn.
+    box('Shadow backing',(0,4,157),(598,4,110),void)
+    mats=[texture('Woven thread '+str(i),[c,'8F785F' if A else '302014'],(1,1,1),.16,2,rough=.71) for i,c in enumerate(cloth)]
+    for vertical in (True,False):
+        vs=[];fs=[];mi=[]
+        side=1.92 if A else 2.45
+        n=int(296/side)
+        for j in range(-n if vertical else -20,n+1 if vertical else 21):
+            start=len(vs)
+            line=[3,2,3,2,4,3,2,2][j%8] if A else [1,2,1,0,1,4,1,2,1,0][j%10]
+            if not vertical: line=2 if A and j%3 else 1 if A else 1 if j%6 else 3
+            thick=(.77 if A else .92) if vertical else (.57 if A else .68)
+            for i in range(-22 if vertical else -n-1,23 if vertical else n+2):
+                u,v=(j,i) if vertical else (i,j)
+                dy=(.39 if A else .52)*(-1)**(i+j)*(1 if vertical else -1)
+                for q in range(6):
+                    dx=cos(pi*q/3)*thick
+                    vs.append((u*side+(dx if vertical else 0),dy+thick*sin(pi*q/3),161+v*side+(0 if vertical else dx)))
+                k=len(vs)-6
+                if k>start:
+                    for q in range(6):
+                        a=k+q; b=k+(q+1)%6
+                        fs.append((a-6,b-6,b,a) if vertical else (a,b,b-6,a-6))
+                        mi.append(line)
+        o=mesh('Warp' if vertical else 'Weft',vs,fs,None,smooth=True)
+        for m in mats:o.data.materials.append(m)
+        o.data.polygons.foreach_set('material_index',mi)
+def vents():
+    box('Interior',(0,57,155),(599,9,115),void)
+    for x in (-212,-147,147,212):
+        cyl('Tube base',x,29,125,20,18,graphite,2,rot=(0,0,0))
+        cyl('Anode',x,29,156,14,47,graphite,1,rot=(0,0,0))
+        for v in (133,177):
+            cyl('Cathode glow',x,29,v,12,3,orange,1,rot=(0,0,0))
+            cyl('Mica plate',x,29,v+3,16,2,brass,.5,rot=(0,0,0))
+        for j in (-6,6):
+            cyl('Filament',x+j,17,156,.88,44,orange,0,rot=(0,0,0))
+        for j in (-14,14): cyl('Support',x+j,21,155,1,60,chrome,0,rot=(0,0,0))
+        for a in (-1,1):
+            wire('Tube outline',[(x+a*18,22,123),(x+a*18,22,181),(x+a*16,22,186),(x+a*10,22,190),(x,22,191)],1.3,chrome)
+        light('Filament bounce',(x,9,153),(x,32,153),11800,27,(1,.155,.022),50)
+    # A pressed steel screen with real six-sided openings and light leaking through.
+    vs=[];fs=[]
+    d=4.75
+    for i in range(-7,8):
+        for j in range(-36,37):
+            x=(j+.5*(i%2))*d*sqrt(3)
+            z=160+i*1.5*d
+            k=len(vs)
+            for rad,y in [(d+.018,0),(d-.84,0),(d-1.13,.48),(d-1.13,1.7)]:
+                vs.extend((x+rad*sin(q*pi/3),y,z+rad*cos(q*pi/3)) for q in range(6))
+            for t in range(3):
+                for q in range(6):
+                    a=k+t*6+q;b=k+t*6+(q+1)%6
+                    fs.append((a,a+6,b+6,b))
+    mesh('Honeycomb • punched steel',vs,fs,graphite)
+    for x in (-267,267):
+        plate('Reinforcement',x,-4,158,22,7,99,3,graphite,1.5)
+        for z in (129,188):screw(x,-8,z,3.4,steel)
+def cabinet_detail():
+    # A moulded lip, frame and edge binding leave a real pocket for the grille.
+    if A:
+        # The end stiles use vertical grain. Three narrow maple keys cross each joint.
+        wood=texture('Walnut • end stiles',['371807','693217','8A4722','5C2810','B36A39'],(.41,.076,.012),.155,rough=.34,coat=.19,distort=.52)
+        for s in (-1,1):
+            plate('Stile',s*309,-14,119,22,5,166,7,wood,1.4)
+            for z in (53,185):
+                for k in (-5,0,5):
+                    plate('Maple key',s*309,-16.53,z+k,18,1.1,1.65,.64,liner,.2)
+            for z in (73,165):screw(s*309,-16.78,z,2.95,brass)
+        rim('Baffle bead',0,-8,159,586,78,8,1.94,brass)
+        rim('Ivory binding',0,-7,159,580,72,7,1,liner)
+        # Broad rounded walnut baffle framing surrounds a contrasting inner reveal.
+        plate('Rebate',0,-3,159,595,7,86,10,walnut,1,(577,69,7))
+    elif B:
+        # Diagonal tracer yarn, inlaid over the dark striped warp.
+        for slope,m in [(.73,brass),(-.73,brass)]:
+            for k in range(-12,13):
+                xx=29*k
+                lo=max(-39,(-294-xx)/abs(slope))
+                hi=min(39,(294-xx)/abs(slope))
+                if hi<=lo:continue
+                wire('Tracer yarn',[(xx+abs(slope)*u,-1.55,159+(u if slope>0 else -u)) for u in (lo,hi)],.34,m)
+        for x in range(-261,262,58):
+            if abs(x)>100:box('Jacquard dot',(x,-2,159),(2.9,1.8,2.9),liner,.7,(0,.785,0))
+        rim('Baffle bead',0,-9,158.5,590,82,9,1.4,brass)
+        for s in (-1,1):
+            for z in (37,202):
+                plate('Leather corner',s*303,-16,z,32,7,30,9,grip,2.7)
+                plate('Edge protector',s*303,-19,z,26,4,24,7,brass,1.76)
+                rim('Edge roll',s*303,-21,z,22,20,6,.7,gold)
+                cyl('Recess',s*303,-21,z,6.1,.84,ink,.34)
+                screw(s*303,-21.63,z,4.75,gold)
+    else:
+        for s in (-1,1):
+            for j in range(4):
+                x=s*(272-12*j)
+                box('Side fin',(x,-7,159),(5,9,80),graphite,1.7,(0,.24*s,0))
+                box('Side chamfer',(x,-11.5,159),(1.2,1,72),steel,.3,(0,.24*s,0))
+            for z in (132,186):
+                screw(s*268,-13,z,3.5,chrome)
+            for j in range(3):
+                box('Striped vent',(s*(247+j*8),-17,209),(3.8,2.8,10),red if j==0 else steel,.68,(0,.52*s,0))
+def handle():
+    for x in (-93,93):
+        box('Leather anchor',(x,68,224),(52,35,6),feet,2.6)
+        box('Strap end',(x,68,229),(42,32,9),trim,3.7)
+        box('Ferrule',(x,68,233),(23,34,8),trim,3.6)
+        for y in (59,77):
+            screw(x*1.142,y,233.6,3,chrome,True)
+    path=[(-87,232),(-76,232),(-71,233),(-65,237),(-59,242),(-53,245),(-46,246),(46,246),(53,245),(59,242),(65,237),(71,233),(76,232),(87,232)]
+    vs=[]
+    for x,z in path:
+        vs.extend([(x,68+a,z+b) for a,b in [(-14,-6),(14,-6),(14,6),(-14,6)]])
+    fs=[(i+j,i+(j+1)%4,i+4+(j+1)%4,i+4+j) for i in range(0,len(vs)-4,4) for j in range(4)]
+    mesh('Padded carrying strap',vs,fs,grip,2.3,6)
+    for y in (54.1,81.9):
+        for z in (-2.7,2.7):wire('Welt',[(x,y,v+z) for x,v in path],.6,grip)
+    for x in range(-45,46,4): box('Lockstitch',(x,53.84,243.5),(2.45,.43,.46),brass if A else feet,.18)
+def cabinet():
+    group('01  /  Sleeve & hardware')
+    for x in (-258,258):
+        for y in (16,162):
+            cyl('Isolating foot',x,y,9,20,18,feet,2.5,rot=(0,0,0))
+            cyl('Cupped washer',x,y,14,20.5,4,trim if A else graphite,1,rot=(0,0,0))
+    plate('Shell • bent roundover',0,91,119,644,210,204,24 if not C else 13,case,5.4,(592,164,12 if not C else 6))
+    box('Back panel',(0,186,119),(611,18,180),feet,4)
+    rim('Rear seam',0,179,119,644,204,24 if not C else 13,1.3,brass if A else feet)
+    if A:
+        rim('Maple inlay',0,-14,119,611,182,16,.96,liner)
+        rim('Inner fillet',0,-12.5,119,594,166,11,1.87,gold)
+    elif B:
+        for w,h,t in [(610,180,1.65),(616,186,.66)]:rim('Gold piping',0,-14,119,w,h,19,t,gold)
+        rim('Rolled edge',0,-10.5,119,594,166,12,2.24,liner)
+        for x in (() if production else (-310,310)):
+            for z in (56,182): screw(x,-15,z,3.8,brass)
+    else:
+        for x in (-305,305):
+            plate('Armor',x,-16,119,25,10,200,6,steel,2)
+            plate('Recess',x,-21.1,119,6,1,113,3,void,.25)
+            for z in (39,199):
+                cyl('Socket',x,-21,z,6,3,graphite,.85)
+                cyl('Hex recess',x,-22.51,z,3,.16,void,0,6)
+            for z in range(76,167,8):
+                box('Milled ribs',(x,-22,z),(8,2.6,2.4),graphite,.65)
+        for z in (27.5,210):
+            plate('Cross rail',0,-13,z,590,5,12,3,graphite,1.8)
+            for x in (-276,-172,172,276):screw(x,-16,z,2.7,steel)
+    handle()
+    group('02  /  Baffle & emblem')
+    if C: vents()
+    else: weave()
+    if production: cabinet_detail()
+    plate('Divider',0,-3,114,594,12,11,2,case if not B else black,1.2)
+    plate('Lip',0,-9,113,590,4,3.65,1,trim if not C else steel,.75)
+    plate('Control panel',0,0,74.5,594,9,79,5,face,1.6)
+    if A:
+        text('Alder',0,-6,161,42,brass,'georgiaz',.975,3,.48,width=141)
+        text('Alder',0,-9.3,161,42,ivory,'georgiaz',.975,.45,.24,width=141)
+        for s in (-1,1):
+            for j in (-1,1):plate('Wings',s*117,-4.3,158+j*2.4,63 if j>0 else 48,3,2.1,.94,gold,.48)
+    elif B:
+        for y,m,d in [(-5,brass,2.7),(-8,ivory,.88)]:
+            text('Regent',0,y,161,44,m,'segoescb',.95,d,.61,.066,201)
+        wire('Swash',[(-103,-8,130),(-45,-8,134),(49,-8,139),(81,-8,139),(91,-8,138)],1.38,ivory)
+    else:
+        plate('Signature • badge',0,-4.6,160,204,9,53,4,graphite,2.2)
+        rim('Nickel keyline',0,-9,160,199,48,3,.74,steel)
+        text('STRATA',0,-11.1,160,24,chrome,'arialbd',1.34,1.56,.22,width=162)
+        for x in (-91,91):screw(x,-9.3,160,2.3,steel)
+        for s in (-1,1):
+            plate('Channel stripe',s*184,-12,114,147,2,2.3,.83,bulb,.28)
+
+def meter(x):
+    z=76
+    plate('VU surround',x,-7,z,77,9,49,5,black,2.2)
+    rim('Bezel',x,-11.5,z,72,44,4,1.4,gold)
+    plate('Backlit vellum',x,-11.56,z,68,.8,39,2,shader('Illuminated scale','FFCB75',0,.58,0,1.34),.22)
+    for j in range(41):
+        a=radians(-39+78*j/40)
+        r=44
+        m=red if j>29 else ink
+        box('Scale tick',(x+r*sin(a),-12.13,z-31+r*cos(a)),(.58,.2,4.1 if j%5==0 else 2.2),m,rot=(0,a,0))
+        if j%5==0:
+            text(['20','10','7','5','3','1','0','1','3'][j//5],x+38*sin(a),-12.3,z-31+38*cos(a),3.5,m,track=.96,tilt=-a)
+    text('VU',x,-12.4,z-8,6.8,ink)
+    pointers.append(wire('Needle',[(x,-12.59,z-17),(x+11,-12.59,z+11)],.54,ink))
+    plate('Movement',x,-13,z-16,23,2,6,2,black,.68)
+def jack(x,z,legend):
+    cyl('Insulator',x,-6,z,12,3,black,1.1)
+    cyl('Washer',x,-7.95,z,10,1.8,chrome,.4)
+    cyl('Hex nut',x,-10,z,9.5,4,chrome,.54,6)
+    cyl('Input sleeve',x,-12,z,6.56,4,steel,.44)
+    ring(x,-14,z,5.6,.9,chrome)
+    cyl('Socket',x,-14,z,4.65,.4,void)
+    text(legend,x,-4.68,z+21,6.4,letter)
+def switch(x,z,legend):
+    cyl('Disc',x,-6,z,10,2,chrome,.5)
+    cyl('Thread nut',x,-8.7,z,8.9,4.2,chrome,.58,6)
+    cyl('Collar',x,-11,z,6.9,2.6,steel,.52)
+    cyl('Boot',x,-12.2,z,5.28,1.3,black,.5)
+    arm=cyl('Lever',x,-22,z+6,2.4,22,chrome,.5,rot=(1.01,0,0))
+    tip=cyl('Lever tip',x,-30.5,z+11.4,3.29,12,chrome,1.08,rot=(1.01,0,0))
+    levers[legend]=(arm,tip,x,z)
+    text(legend,x,-4.68,z-23,6.23,letter)
+def jewel(x,z):
+    cyl('Lamp housing',x,-6.4,z,9,4,black,1)
+    cyl('Lens ring',x,-9,z,8,4,chrome,.86)
+    cyl('Lens',x,-12,z,6.4,4,bulb,1.88,14)
+    ring(x,-12,z,6,.28,orange)
+    cyl('Light',x,-14.1,z,2.17,.62,orange,.3)
+    light('Pilot spill',(x,-23,z),(x,-5,z),1850,12,(1,.19,.035))
+def dial(i,x,z,label):
+    r=(19 if A else 19.85) if production else 17.1 if A else 19.4 if B else 19
+    for j in range(21):
+        a=radians(-134+268*j/20)
+        t=3.3 if j%2==0 else 1.72
+        box('Index',(x+23.3*sin(a),-4.68,z+23.3*cos(a)),(1.32 if j%2==0 else .65,.23,t),letter,.06,rot=(0,a,0))
+        if production and j in (0,10,20):
+            cyl('Reference dot',x+27.25*sin(a),-4.9,z+27.25*cos(a),1.22,.65,letter)
+        if not production and j in (0,10,20):
+            text(str(j//2),x+28.3*sin(a),-4.7,z+28.3*cos(a),4.65,letter,track=.96)
+    text(label,x,-4.7,z-26.75,8.55 if production else 7.28,letter,track=1.05 if not production else 1.014)
+    cyl('Shaft ferrule',x,-7,z,r-3,5,steel,.66)
+    cyl('Skirt',x,-10,z,r,6.4,brass if A else black if B else steel,1.63)
+    ring(x,-12,z,r-1,.69,trim if not C else steel)
+    cyl('Grip core',x,-17,z,r-2,13,ivory if A else black if B else graphite,1.64)
+    for j in range(48 if C else 32):
+        a=j*2*pi/(48 if C else 32)
+        cyl('Flute',x+(r-2.22)*sin(a),-17,z+(r-2.22)*cos(a),.78 if C else 1.18,10.8,graphite if C else ivory if A else black,.36,10)
+    if B:
+        spun=shader("Lathed brass","EABA73",.86,.30)
+        tree=spun.node_tree
+        p=tree.nodes.get('Principled BSDF')
+        p.inputs['Anisotropic'].default_value=.85
+        tan=tree.nodes.new('ShaderNodeTangent')
+        tan.direction_type='RADIAL'
+        tan.axis='Z'
+        tan.location=(-360,-215)
+        tree.links.new(tan.outputs[0],p.inputs['Tangent'])
+        cyl('Recessed cap',x,-23.42,z,r-5,.87,gold,.35)
+        cyl('Reflector',x,-24,z,r-6,1.03,spun,.45)
+        ring(x,-24,z,r-6.5,.44,gold)
+        if production:
+            for j in range(5):ring(x,-24.53,z,9+j*.81,.108,brass)
+    elif A:
+        cyl('Porcelain cap',x,-23.22,z,r-3.26,2.8,ivory,1.3)
+        ring(x,-24.51,z,r-5,.28,gold)
+    else:
+        cyl('Cut cap',x,-23.4,z,r-3.1,2.4,steel,1.12)
+        cyl('Inner',x,-24.6,z,r-4.46,1.1,graphite,.54)
+        ring(x,-24.96,z,r-5.5,.23,steel)
+    y=-25.44
+    # The editable scene contains the reference stripe. Its screen equivalent tracks a browser control.
+    a=radians((presets[i]-5)*26.8)
+    idx=box('Pointer / '+label,(x+(r-7.1)*sin(a),y,z+(r-7.1)*cos(a)),(2.3,.75,9.2),ink if A or B else bulb,.26,rot=(0,a,0))
+    pointers.append(idx)
+    controls.append((x,y,z,r))
+def panel():
+    group('03  /  Input & controls')
+    if production:
+        jack(-252,76,'INPUT')
+        patch_lead(-252,76)
+        pilot(248,76)
+        for x in (-217,211):
+            plate('Divider line',x,-4.77,75,1,.46,51,.42,brass if not C else steel,.12)
+        xs=[-180,-108,-36,36,108,180]
+    elif A:
+        jack(-256,76,'INPUT')
+        patch_lead(-256,76)
+        meter(190)
+        switch(256,76,'POWER')
+        jewel(256,98)
+        xs=[-198,-141,-84,-27,30,87]
+    elif B:
+        for x,s in [(-264,'HIGH'),(-230,'LOW')]:jack(x,76,s)
+        switch(222,76,'STANDBY')
+        switch(262,76,'POWER')
+        jewel(181,76)
+        patch_lead(-264,76)
+        xs=[-182,-120,-58,4,66,128]
+    else:
+        jack(-256,76,'INPUT')
+        patch_lead(-256,76)
+        switch(255,76,'POWER')
+        jewel(212,76)
+        text('ON',212,-4.68,53,5.4,letter)
+        xs=[-191,-121,-51,19,89,159]
+    for x in (-284,284):
+        for z in (49,100): screw(x,-5.37,z,3.24,steel if C else chrome)
+    for i,(x,s) in enumerate(zip(xs,['GAIN','BASS','MIDDLE','TREBLE','PRESENCE','MASTER'])):
+        dial(i,x,76,s)
+
+def light(name,p,target,w,size,tint=(1,1,1),height=0):
+    d=bpy.data.lights.new(name,'AREA')
+    o=link(bpy.data.objects.new(name,d))
+    o.location=p
+    o.rotation_euler=(Vector(target)-Vector(p)).to_track_quat('-Z','Y').to_euler()
+    d.energy=w
+    d.shape='RECTANGLE' if height else 'DISK'
+    d.size=size
+    if height:d.size_y=height
+    d.color=tint
+    return o
+def studio():
+    group('04  /  Studio')
+    floor=texture('Smoked oak desk',['1C130E','37271E','6E4E3C','3F2C22','584031'],(.011,.45,.3),.23,distort=.62,rough=.42,coat=.11)
+    box('Bench',(0,-135,-19),(5000,1600,38),floor,3)
+    wall=texture('Plaster',['302B27','5B5046'],(.006,.006,.006),.74,rough=.8)
+    box('Wall',(0,550,390),(4000,18,1900),wall,4)
+    light('Window',(-476,-298,462),(0,0,94),4790000,246,(1,.937,.84),345)
+    if production:
+        light('Bench light',(-401,204,211),(-190,-25,195),829000,245,(1,.61,.327),32)
+        light('Strip • right',(240,-536,227),(60,0,138),574000,35,(.92,.95,1),290)
+        light('Strip • centre',(-70,-320,197),(-26,0,125),167000,14,(1,.947,.83),246)
+    light('Bounce',(460,-498,325),(60,0,85),863000,346,(.763,.857,1),395)
+    light('Top strip',(-18,158,456),(0,97,182),1540000,510,(1,.82,.634),116)
+    light('Right glint',(477,14,268),(197,4,142),970000,78,(1,.852,.705),332)
+    light('Overhead silk',(-280,-62,534),(0,0,134),1200000,118,(1,.98,.958),369)
+    light('Front reflector',(-125,-749,41),(10,0,94),365000,620,(1,.91,.833),114)
+    light("Tall softbox",(-235,-580,66),(-60,0,115),590000 if not C else 1060000,92,(1,.96,.88),518)
+    light("High edge",(345,-430,163),(85,0,94),515000,44,(.85,.91,1),412)
+    light("Wall wash",(-324,305,289),(-123,538,120),1130000,294,(1,.867,.74),287)
+    d=bpy.data.cameras.new('Product lens')
+    o=link(bpy.data.objects.new('Desk',d))
+    scene.camera=o
+    # Face the fascia directly. No yaw, pitch, roll or decentring.
+    o.location=(0,-2110,121)
+    target=(0,0,121)
+    o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
+    d.lens=72
+    d.clip_end=9000
+    d.clip_start=1
+    d.dof.use_dof=True
+    d.dof.focus_distance=2095
+    d.dof.aperture_fstop=2.85 if production else 1.48
+    d.dof.aperture_blades=9
+    batten=texture('Studio • oak slats',['1A110C','462E20','704936'],(.45,.23,.005),.18,rough=.49)
+    for side in (-1,1):
+        for j in range(10):
+            x=side*((390 if production else 511)+37*j)
+            box('Acoustic diffuser',(x,493,326),(20,48,808),batten,2)
+    box('Shadow gap',(0,530,8),(2140,32,15),feet,3)
+
+def setup():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    global scene
+    scene=bpy.context.scene
+    scene.name='Interval • '+model.title()
+    scene.world=bpy.data.worlds.new('Studio ambient')
+    scene.world.color=(.22,.20,.18)
+    scene.unit_settings.system='METRIC'
+    scene.unit_settings.scale_length=.001
+    scene.render.engine='CYCLES'
+    scene.cycles.samples=6 if draft else (96 if production else 48)
+    scene.cycles.max_bounces=5
+    scene.cycles.use_denoising=True
+    scene.cycles.adaptive_threshold=.08 if draft else .01
+    scene.render.resolution_x=1600 if draft else 3600
+    scene.render.resolution_y=460 if draft else 1035
+    scene.render.resolution_percentage=100
+    scene.render.image_settings.file_format='PNG'
+    scene.render.image_settings.color_mode='RGB'
+    scene.render.filepath=str(folder/(model+'.png'))
+    scene.render.film_transparent=False
+    scene.view_settings.view_transform='AgX'
+    scene.view_settings.look='AgX - Medium High Contrast'
+    scene.view_settings.exposure=-.48 if C else -.69
+    bpy.context.preferences.filepaths.save_version=0
+    prefs=bpy.context.preferences.addons['cycles'].preferences
+    try:
+        prefs.compute_device_type='OPTIX'
+        prefs.refresh_devices()
+        for dev in prefs.devices:dev.use=dev.type=='OPTIX'
+        if any(d.use for d in prefs.devices): scene.cycles.device='GPU'
+    except TypeError: pass
+
+for model in ['alder','regent','strata']:
+    if which not in [model,'all']:continue
+    A=model=='alder';B=model=='regent';C=model=='strata'
+    random.seed(127)
+    controls=[];pointers=[];faces={};fonts={};levers={}
+    presets=[2.9,5.8,4.3,6.4,4.2,5.7] if A else [6.35,4.4,6.3,5.9,5.3,4.5] if B else [7.1,5.9,3.65,6.1,5.6,4.2]
+    if production:
+        bank=json.loads((Path(__file__).resolve().parents[3]/'rig'/'rigs.json').read_text(encoding='utf8'))
+        rig=bank['rigs']['clean_studio_funk' if A else 'british_crunch' if B else 'modern_high_gain']
+        eq=rig['post']['eq9']
+        values=[rig['namIn'],eq[1],eq[4],eq[6],rig['post']['cab']['presenceDb'],rig['makeupDb']]
+        presets=[10*(v-lo)/(hi-lo) for v,lo,hi in zip(values,[.1,-6,-6,-6,-3,-6],[2,6,6,6,5,6])]
+    setup()
+    materials()
+    cabinet()
+    panel()
+    studio()
+    bpy.context.view_layer.update()
+    def project(x,y,z):
+        p=world_to_camera_view(scene,scene.camera,Vector((x,y,z)))
+        return [round(p.x,7),round(1-p.y,7)]
+    points=[]
+    for x,y,z,r in controls:
+        a,b=project(x,y,z)
+        points.append([a,b,round(project(x+r,y,z)[0]-a,7)])
+    switches={s:project(x,-25,z) for s,(_,_,x,z) in levers.items()}
+    scale=project(190,-12.6,60) if A and not production else None
+    (folder/(model+'.json')).write_text(json.dumps(dict(dials=points,defaults=presets,switches=switches,meter=scale),indent=2))
+    if not draft:
+        scene.render.filepath='//'+model+'-with-pointers.png'
+        for area in bpy.context.screen.areas:
+            if area.type=='VIEW_3D':
+                v=area.spaces.active
+                v.region_3d.view_perspective='CAMERA'
+                v.clip_end=9000
+                v.overlay.show_overlays=False
+                v.shading.color_type='MATERIAL'
+        bpy.ops.wm.save_as_mainfile(filepath=str(folder/(model+'.blend')),compress=True,relative_remap=False)
+    scene.render.filepath=str(folder/(model+'.png'))
+    for p in pointers:p.hide_render=True
+    bpy.ops.render.render(write_still=True)
+    if production:continue
+    # Render the real lever travel and reflections for the two listening states.
+    def lower(key):
+        arm,tip,x,z=levers[key]
+        for o in (arm,tip):
+            o.location.z=2*z-o.location.z
+            o.rotation_euler.x=pi-1.01
+    if B:
+        lower('STANDBY')
+        scene.render.filepath=str(folder/'regent-standby.png')
+        bpy.ops.render.render(write_still=True)
+    lower('POWER')
+    for mat in (bulb,orange):
+        p=mat.node_tree.nodes.get('Principled BSDF')
+        p.inputs['Emission Strength'].default_value=0
+        p.inputs['Base Color'].default_value=rgb('3F120B' if mat==bulb else '331909')
+    for o in scene.objects:
+        if o.type=='LIGHT' and o.name.startswith(('Pilot spill','Filament bounce')):o.hide_render=True
+    if A:
+        p=bpy.data.materials['Illuminated scale'].node_tree.nodes.get('Principled BSDF')
+        p.inputs['Emission Strength'].default_value=0
+        p.inputs['Base Color'].default_value=rgb('B9AA92')
+    scene.render.filepath=str(folder/(model+'-off.png'))
+    bpy.ops.render.render(write_still=True)
+

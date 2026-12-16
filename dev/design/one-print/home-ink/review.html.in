@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home and root · Interval</title>
+<style>
+*{box-sizing:border-box}body{--paper:#f5f2ea;--ink:#25221f;--blue:#264e94;--red:#cb2616;--muted:#625d54;background:var(--paper);color:var(--ink);margin:0;font:16px/1.4 system-ui,sans-serif}
+main{max-width:430px;margin:auto;padding:22px 15px}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between}
+header{font:700 12px system-ui;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+h1{font:normal 36px/1.12 Georgia,serif;letter-spacing:-1px;margin:20px 0 12px}
+button{font:600 15px system-ui;min-height:44px;border:0;border-radius:7px;color:inherit;background:transparent;cursor:pointer}
+button:focus-visible{outline:2px solid var(--blue)}
+nav{border-block:1px solid #958b7966;padding:10px 0;gap:2px}
+.grip{min-width:0;flex:1;padding:6px 2px}
+.grip[aria-pressed=true]{background:#84724a15;box-shadow:inset 0 -2px var(--blue)}
+strong{font:600 21px Georgia,serif}
+svg{width:100%;display:block;margin:auto;overflow:visible}
+.fw-c-nut{fill:currentColor}.fw-c-str,.fw-c-fret,.fw-c-mute{stroke:var(--muted);stroke-linecap:round}
+.fw-c-fret{stroke-width:.85}.fw-c-mute{stroke-width:1.6}
+.fw-c-barre{fill:var(--muted)}
+.udf-n-shape,.fw-c-tone{fill:currentColor}
+.fw-c-fg{font:700 11.6px system-ui;fill:var(--paper)}.fw-c-tone{font:600 11.5px system-ui}
+.s-dia{color:var(--red)}.s-sq{color:var(--blue)}
+.fw-c-open{fill:var(--paper);stroke:currentColor;stroke-width:1.6}
+.fw-c-home{fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[data-style=Plain] .fw-c-home{display:none}
+[data-style=Line] .fw-c-home{d:path("M3.9 7.3H7.1")}
+#detail{width:53%;max-width:195px;margin:16px auto 8px}
+footer{padding:3px;border:1px solid #958b7980;border-radius:10px}
+footer button{flex:1}footer [aria-pressed=true]{background:var(--blue);color:var(--paper)}
+p{margin:10px 0}#note{min-height:4.3em}b{color:var(--blue)}
+body.dark{--paper:#1b1917;--ink:#ebe5d8;--muted:#bbb4a9;--blue:#90b9fc;--red:#ff6245}
+body.dark .s-dia .fw-c-fg,body.dark .s-sq .fw-c-fg{fill:#141310}
+</style>
+<main data-style="Corner">
+<header>Interval · C major<button id="light">Night</button></header>
+<h1>Home and root</h1>
+<nav aria-label="Chord"><!-- grips --></nav>
+<p>The G string tells the story. Follow <b>A → A♭ → G</b> while both Cs stay under your fingers.</p>
+<div id="detail" aria-hidden="true"></div>
+<div aria-live="polite" id="note"></div>
+<footer aria-label="Home and root indication">
+<button aria-pressed="true">Corner</button><button aria-pressed="false">Line</button><button aria-pressed="false">Plain</button>
+</footer>
+</main>
+<script>
+const board=document.querySelector('main'),detail=document.querySelector('#detail'),note=document.querySelector('#note');
+const grips=[...document.querySelectorAll('.grip')],styles=[...document.querySelectorAll('footer button')];
+const info={
+ Corner:'The blue corner is what remains of the home square when C becomes the chord root.',
+ Line:'A short blue stroke beside the diamond marks C as home.',
+ Plain:'The diamond shows the chord root alone. Both Cs are still home in this key.'
+};
+function show(i){
+ grips.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+ detail.replaceChildren(grips[i].querySelector('svg').cloneNode(true));
+ note.textContent=['F major. The third is A, at fret 2 on the G string. The blue squares mark C.','F minor. Lift your middle finger to hear A♭ on the first fret. The two Cs stay put.',info[board.dataset.style]][i];
+}
+grips.forEach((b,i)=>b.onclick=()=>show(i));
+styles.forEach(b=>b.onclick=()=>{
+ board.dataset.style=b.textContent;
+ styles.forEach(k=>k.setAttribute('aria-pressed',k===b));
+ show(2);
+});
+document.querySelector('#light').onclick=function(){this.textContent=document.body.classList.toggle('dark')?'Day':'Night'};
+show(2);
+</script></html>

@@ -1,0 +1,97 @@
+"""Produce Jam's native low picked bass from CC0 Babyblue. Run after pick-sources.mjs --fetch."""
+import sys,os,pathlib,subprocess,json
+import numpy as np
+base=pathlib.Path('dev/sound-lab/strings-modes')
+root=pathlib.Path('dev/sound-lab/out/strings-modes/pick')
+inst=pathlib.Path('inst')
+dest=pathlib.Path(sys.argv[1])/'inst' if len(sys.argv)>1 else inst
+sr=32000
+subprocess.run(['node',str(base/'pick-sources.mjs')],check=True)
+def ff(args,data=None):
+    return subprocess.run([os.environ.get('FFMPEG','ffmpeg'),'-loglevel','error',*args],input=data,
+                          stdout=subprocess.PIPE,check=True).stdout
+def decode(path):
+    return np.frombuffer(ff(['-i',str(path),'-ar',str(sr),'-ac','1','-f','f32le','-']),'<f4').astype(float)
+def db(x): return float(10*np.log10(np.mean(x*x)+1e-12))
+def level(x): return db(x[640:6400])
+def pitch(x,n):
+    # Confirm the actual pitch, including the source's octave naming.
+    p=sr/(440*2**((n-69)/12))
+    # FFT autocorrelation with a broad tapered window after the pick.
+    y=x[3200:22400].copy()
+    y-=np.mean(y)
+    c=np.fft.irfft(abs(np.fft.rfft(y*np.hanning(len(y)),65536))**2)
+    a,b=int(p*.93),int(p*1.07)
+    j=int(np.argmax(c[a:b])+a)
+    assert a<j<b-1 and c[j]>.61*c[0],(n,j,p,c[j]/c[0])
+    shift=.5*(c[j+1]-c[j-1])/(2*c[j]-c[j-1]-c[j+1])
+    return round(float(1200*np.log2((j+shift)/p)),2)
+# Compare preamp input at the same touch, correcting for each layer's reference velocity.
+old=json.loads((inst/'pick-hd.json').read_text())
+ref=decode(inst/old['parts'][0]['file'])
+shift=int(np.argmax(abs(ref[:7200])))-old['mark']
+levels={}
+for z in old['zones']:
+    if z['part'] or z['root']>34 or z['v'] not in (.7479,.896):continue
+    levels.setdefault(z['v']>.8,[]).append(level(ref[z['start']+shift:][:6400]))
+targets={h:round(float(np.median(v)),2) for h,v in levels.items()}
+print('Old pick reference by layer',targets)
+names={'b1':23,'c2':24,'d2':26,'e2':28,'gb2':30,'ab2':32,'bb2':34}
+header=np.zeros(8192)
+header[4096]=.9
+pcm=[header]
+zones=[]
+for path in sorted(root.glob('babyblue_*_rr*.wav')):
+    _,key,dyn,rr=path.stem.split('_')
+    n=names[key]
+    hard=dyn=='ff'
+    x=decode(path)
+    # Find the first two adjacent milliseconds of contact, preserving the initial pick.
+    env=np.max(abs(x[:6400].reshape(200,32)),axis=1)
+    hot=env>max(env)*.065
+    attack=np.where(hot[:-1]&hot[1:])[0]
+    assert len(attack)>0
+    offset=max(0,int(attack[0])-1)
+    y=x[offset*32:offset*32+57600].copy()
+    y*=np.minimum(1,np.arange(len(y))/19)
+    y[-6400:]*=np.linspace(1,0,6400)
+    # Keep the low note steady. Bring forward the recorded pick, with a
+    # short emphasis on the harder contact before it settles into the amp.
+    t=np.arange(len(y))/sr
+    def bright(x):
+        z=0.
+        for sample in x:
+            z+=.135*(sample-z)
+            yield sample-z
+    y+=np.fromiter(bright(y),float,len(y))*(.92+(2.3 if hard else 1.65)*np.exp(-t/.046))
+    tune=pitch(y,n)
+    y*=10**((targets[hard]-level(y)-6)/20)
+    assert np.max(abs(y))<.98,(path,np.max(abs(y)))
+    zones.append(dict(lo=n,hi=min(34,n+(n!=23)),root=n,part=0,start=sum(map(len,pcm)),
+                      len=len(y),v=.896 if hard else .7479,vlo=.785 if hard else 0,
+                      vhi=1.01 if hard else .785,rr=int(rr[-1])-1,tune=tune))
+    pcm.extend([y,np.zeros(2048)])
+    print(path.stem,offset,tune,round(level(y),1))
+assert len(zones)==42
+for n in range(23,35):
+    assert sum(z['lo']<=n<=z['hi'] for z in zones)==6
+pcm=np.concatenate(pcm)
+file='lowpick-0.mp3'
+ff(['-y','-f','f32le','-ar',str(sr),'-ac','1','-i','-','-c:a','libmp3lame',
+     '-b:a','160k','-map_metadata','-1',str(dest/file)],pcm.astype('<f4').tobytes())
+out=decode(dest/file)
+assert len(out)==len(pcm) and np.argmax(abs(out[:7000]))==4096
+offsets = [level(out[z['start']:z['start']+z['len']])+6-targets[z['v']>.8] for z in zones]
+print('Encoder gain', min(offsets),max(offsets))
+gain = round(9-float(np.median(offsets)),2)
+for z in zones:
+    y=out[z['start']:z['start']+z['len']]
+    assert abs(level(y)+gain-3-targets[z['v']>.8])<.3
+    assert abs(pitch(y,z['root'])-z['tune'])<2,z
+meta=dict(format='interval-band-inst',version=1,name='lowpick',sr=sr,mark=4096,channels=1,layers=2,
+          gainDb=gain,rel=old['rel'],license='CC0-1.0',
+          attribution='Karoryfer Samples, Black And Blue Basses, picked solidbody Babyblue. CC0. Original WAVs, attacks and levels aligned, tuned and shortened for Jam.',
+          source='https://github.com/sfzinstruments/karoryfer.black-and-blue-basses/tree/6e7d674cdb41be7a54dbccb15472401ad01099b9',
+          parts=[dict(file=file,frames=len(pcm))],zones=zones)
+(dest/'lowpick.json').write_text(json.dumps(meta,indent=2)+'\n',encoding='utf8')
+print('Verified',file,(dest/file).stat().st_size)

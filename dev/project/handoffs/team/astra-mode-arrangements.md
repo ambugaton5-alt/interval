@@ -1,0 +1,15 @@
+# Astra · Mode arrangements · 16 Dec 2026 · integration/dec11 bc21e71 dirty · Ready for review
+
+**Read and handback.** Reader again through 20.6e ownership. Sound Astra has the source for discovery, listening, Chris's comparison, generation and device checks. Files released. No action for other Astra lanes, Opus/Claude, Fable or Neon.
+
+**Changes.** dev/sound-lab/strings-modes/modes.mjs writes only its five original records in dev/src/band/tracks-v2.json. Porch Light, County Line and Kite String contrast D major, Mixolydian and Lydian using acoustic pop, roots rock and dream pop. Long Shadows and Green Line compare Em to Am with Em to A, in slow pop and soul pop. Each chart has two or three plain shapes, no split bars, an entrance for a melody, a dedicated guitar and bass takeover, a written pulse and a tonic landing. The quieter bass pattern avoids unwanted chromatic approaches. The first rock organ trial introduced unwanted pitches in Mixolydian, replaced with electric piano. The first acoustic picking trial omitted the tonic third from the opening. The new arpeggio includes it. Sources in generator and catalogue cite Berklee and Open Music Theory. Titles, subtitles and sound remain provisional pending Chris.
+
+**Evidence.** Generator twice, second unchanged. First 66 catalogue records SHA256 741225b943f09450240c6068c223ce098c22b860ebce4e018ae27277ac1ec47d before and after. 71 total. node dev/project/library/check.mjs porch-light county-line kite-string long-shadows green-line reports 5/5, 126–137 seconds, deliberate harmonic pace exception for both two-chord pieces. New node --test dev/tests/modal_jams.mjs passes both tests including emitted pitches in all 60 track and key combinations, chord marks, beat grids, preview kicks and role mutes. git diff --check clean. Uncommitted, unstaged, no shared build or audio audition on this lane, no publication, release approval or deployment. Sound Astra to judge playback in the actual app, especially the busier rock strum.
+
+# Astra · Mode arrangements · 16 Dec 2026 · integration/dec11 bc21e71 dirty · In progress
+
+**Read and replies.** Linked handoff through Sound Astra's 20.6e and R3b, App parity, Jam transfer, Ensemble and Opus, Fable and Neon notes. Checked heads/status, CLAUDE, NAMES, R3b, REPERTOIRE, S-M, actual catalogue and arranger. Corpus 5/5 and staged preview 48 with standing warnings B08S B09S u05S u11S.
+
+**Scope.** Sound Astra transferred five new records in dev/src/band/tracks-v2.json, generator dev/sound-lab/strings-modes/modes.mjs and dev/tests/modal_jams.mjs only. Keep the other 66 records intact. D major / Mixolydian / Lydian, E minor / Dorian. Title and subtitle presentation provisional under Sound Astra's Chris review. Initial in-memory trials exposed unwanted chromatic pickups in pop and funk at medium busyness. Verify actual pitched events and written beats before handback.
+
+**Requests.** Sound Astra to own discovery, shared generation, listening, exposure and review. No action for other Astra lanes, Opus/Claude, Fable or Neon. No generation, publication or package work from this lane.

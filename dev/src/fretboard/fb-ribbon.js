@@ -266,6 +266,7 @@
   let currentChordRootPc = null;
 
   function stopProg(api) {
+    if (!playingProg && !activeTimer) return;
     playingProg = false;
     clearInterval(activeTimer);
     activeTimer = 0;

@@ -13,7 +13,7 @@
       "edition": "BTS-CREEP.2",
       "edited": true,
       "fresh": true,
-      "summary": "Open the four chords into individual voices: trace D → D♯ → E → E♭ across G – B – C – Cm, hear why B major and C minor belong, find the same music in new shapes and band arrangements, and build a variation of your own.",
+      "summary": "Follow one note as it climbs D, D♯, E and sinks to E♭ under G, B, C and Cm, find out why two chords from outside the key sound right, then build a variation of your own.",
       "keywords": [
         "creep",
         "radiohead",
@@ -46,7 +46,7 @@
         { "id": "ch2-two-changes", "title": "2. Two small changes in a major key" },
         { "id": "ch3-voices-stay-close", "title": "3. The roots travel; the voices stay close" },
         { "id": "ch4-another-shape", "title": "4. The same music in another shape" },
-        { "id": "ch5-band-speaks", "title": "5. The band changes how the chords speak" },
+        { "id": "ch5-band-speaks", "title": "5. The band changes how the chords sound" },
         { "id": "ch6-note-job", "title": "6. A note changes its job" },
         { "id": "ch7-explanations", "title": "7. Several explanations, each useful" },
         { "id": "ch8-keep-the-idea", "title": "8. Keep the idea; make your own music" }
@@ -74,7 +74,7 @@
       "blocks": [
         {
           "t": "p",
-          "html": "<strong>You can already play the four chords. Now listen inside them.</strong>"
+          "html": "<strong>Four chords, and you may already play them. Now listen inside them.</strong>"
         },
         {
           "t": "p",
@@ -221,7 +221,7 @@
           "title": "Three voicings of G major: same three note names, three weights",
           "chords": "G:355433,G:xx543x,G:320003",
           "under": "strings",
-          "lead": "Tap each chart to hear it. Every one is built exclusively from <code>G</code>, <code>B</code>, and <code>D</code>. Now compare those chord ingredients with the notes the key of G major would normally give us."
+          "lead": "Tap each chart to hear it. Every one is built only from <code>G</code>, <code>B</code>, and <code>D</code>. Now compare those chord ingredients with the notes the key of G major would normally give you."
         },
 
         {
@@ -426,7 +426,7 @@
                   "voiceFromPrev": true,
                   "contacts": [[5, 3, "bass"], [4, 5, "mid1"], [3, 5, "mid2"], [2, 4, "thread"]],
                   "refs": [["Held chord tones", "C3 · G3 · C4 (unchanged)"], ["Active third", "E♭4 (minor 3rd above C)"]],
-                  "changed": "E4 snaps discretely one fret lower to E♭4 on B-string fret 4.",
+                  "changed": "E4 drops one fret to E♭4, on B-string fret 4.",
                   "stayed": "C3, G3, and C4 stayed where they were.",
                   "listen": "Changing that single chord tone changed the chord’s quality from major to minor — and set up B-string frets 5 → 4 → 3 (E → E♭ → D) back to G."
                 }
@@ -498,7 +498,7 @@
           "sec": 19,
           "title": "Listening checkpoint · Hear C → Cm in the recording (0:19)",
           "cta": "Jump to 0:19 in recording",
-          "listen": "Listen at 0:19 as C major’s third (E) drops one fret to E♭ on Cm and glides back into G. Notice how clearly that single moving note stands out now."
+          "listen": "Listen at 0:19 as C major’s third (E) drops one fret to E♭ on Cm and glides back into G. Can you follow that one moving note now?"
         },
 
         {
@@ -793,7 +793,7 @@
           "t": "tool",
           "tool": "chords",
           "id": "creep-ch4-caged-chords",
-          "title": "A-family and E-family C → Cm in the Chord Book",
+          "title": "A-family and E-family C → Cm in the Chord book",
           "chords": "C:x35553,Cm:x35543,C:8.10.10.9.8.8,Cm:8.10.10.8.8.8",
           "under": "strings",
           "lead": "Tap <code>C</code> then <code>Cm</code> in the A-family pair, then in the E-family pair at fret 8. Watch the single moving finger in each shape."
@@ -881,7 +881,7 @@
         {
           "t": "h2",
           "id": "ch5-band-speaks",
-          "text": "5. The band changes how the chords speak"
+          "text": "5. The band changes how the chords sound"
         },
         {
           "t": "p",
@@ -893,7 +893,7 @@
         },
         {
           "t": "p",
-          "html": "Switch between three authored band arrangements below while the four chords stay fixed. When you are ready, press <strong>Silence guitar · you carry it</strong> to mute the study’s guitar part and carry the compact <code>5–4–3 → 4–4–4 → 5–5–5 → 5–5–4</code> chords or the <code>3–4–5–4–3</code> upper line yourself with the rhythm section:"
+          "html": "Switch between three band arrangements below while the four chords stay fixed. When you are ready, press <strong>Silence guitar · you carry it</strong> to mute the study’s guitar part and carry the compact <code>5–4–3 → 4–4–4 → 5–5–5 → 5–5–4</code> chords or the <code>3–4–5–4–3</code> upper line yourself with the rhythm section:"
         },
         {
           "t": "tool",
@@ -982,7 +982,7 @@
         },
         {
           "t": "p",
-          "html": "Now a rock-arrangement experiment: <strong>remove the thirds</strong>. Strip all four chords down to root-and-fifth power chords (<code>G5 – B5 – C5 – C5</code>). Before you press Play, predict what happens to the last two bars. With both <code>E</code> and <code>E♭</code> gone, the <code>C</code>-to-<code>Cm</code> change vanishes from that guitar part. The progression has quietly lost a chord. Then put the small upper line (<code>D – D♯ – E – E♭ – D</code>) back on top:"
+          "html": "Now a rock-arrangement experiment: <strong>remove the thirds</strong>. Strip all four chords down to root-and-fifth power chords (<code>G5 – B5 – C5 – C5</code>). Before you press Play, predict what happens to the last two bars. Then play it: with both <code>E</code> and <code>E♭</code> gone, the <code>C</code>-to-<code>Cm</code> change vanishes from that guitar part. The progression has quietly lost a chord. Then put the small upper line (<code>D – D♯ – E – E♭ – D</code>) back on top:"
         },
         {
           "t": "lab",
@@ -1074,7 +1074,7 @@
           "caption": "Same two B-string frets (<code>D</code> and <code>D♯</code>), two harmonic jobs depending on the sounding chord.",
           "head": ["Pitch (B string)", "Over G major (Home: G · Chord: G)", "Over B major (Home: G · Chord: B)"],
           "rows": [
-            ["<strong>D</strong> (fret 3 · in G major scale)", "<strong>Fifth of the chord</strong> — settled, consonant", "<strong>Chromatic minor 3rd against a major-3rd chord</strong> — tense rub wanting to move"],
+            ["<strong>D</strong> (fret 3 · in G major scale)", "<strong>Fifth of the chord</strong> — settled, consonant", "<strong>Chromatic minor 3rd against a major-3rd chord</strong>: a tense, restless rub"],
             ["<strong>D♯</strong> (fret 4 · outside G major scale)", "<strong>Chromatic raised fifth</strong> — pulls upward", "<strong>Major third of the chord</strong> — settled, chord-forming destination"]
           ]
         },
@@ -1323,7 +1323,7 @@
         },
         {
           "t": "p",
-          "html": "<strong>2. Chromatic mediant</strong> and <strong>3. Applied dominant (<code>V/vi</code>) with two destinations.</strong> Look back at <code>G → B</code>: two major triads whose roots sit a major third apart, sharing <code>B</code> while the other two voices move by semitone. <em>Chromatic mediant</em> names that vibrant direct relationship. At the same time, <code>B major</code> is also the dominant of <code>E minor</code> (<code>V/vi</code>). Compare where <code>B/F♯</code> (<code>F♯3–B3–D♯4</code>) expects to resolve (<code>Em/G</code>) against where <em>Creep</em> takes it instead (<code>C/G</code>):"
+          "html": "<strong>2. Chromatic mediant</strong> and <strong>3. Applied dominant (<code>V/vi</code>) with two destinations.</strong> Look back at <code>G → B</code>: two major triads whose roots sit a major third apart, sharing <code>B</code> while the other two voices move by semitone. <em>Chromatic mediant</em> is the name for that jump. At the same time, <code>B major</code> is also the dominant of <code>E minor</code> (<code>V/vi</code>). Compare where <code>B/F♯</code> (<code>F♯3–B3–D♯4</code>) would normally resolve (<code>Em/G</code>) against where <em>Creep</em> takes it instead (<code>C/G</code>):"
         },
         {
           "t": "table",
@@ -1459,7 +1459,7 @@
         },
         {
           "t": "p",
-          "html": "You’ve opened a voicing, chosen a band sound, and shaped the beginning of a phrase. Any moment you marked <em>Keep this for my study</em> sits safely on your Stand without altering this reference lesson or your unrelated saved Jams. Now turn the discovery into music of your own, in any of three directions:"
+          "html": "You’ve opened a voicing, chosen a band sound, and shaped the beginning of a phrase. Pin this page to your Stand if you want to come back to it. Now turn the discovery into music of your own, in any of three directions:"
         },
         {
           "t": "table",
@@ -1467,7 +1467,7 @@
           "head": ["Invitation", "What stays", "What you can change"],
           "rows": [
             ["<strong>Use the borrowed chord</strong>", "<code>IV – iv – I</code> major-to-minor turn home", "Key, opening chords (e.g. <code>G – Em – C – Cm</code>), harmonic rhythm, and voicing"],
-            ["<strong>Follow a small line</strong>", "Semitone &amp; passing connections between target notes", "Rhythm, breathing space, octave register, or fretboard route"],
+            ["<strong>Follow a small line</strong>", "Semitone &amp; passing connections between target notes", "Rhythm, breathing space, octave register, or route on the neck"],
             ["<strong>Give the band another character</strong>", "A chosen harmonic relationship", "Arrangement parts, articulation, groove, tempo, and guitar mute"]
           ]
         },

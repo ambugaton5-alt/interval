@@ -1,0 +1,127 @@
+[
+ {
+  "id": "u01",
+  "where": "summary",
+  "old": "Play a tune you already know with long notes, then short ones. Same notes, a different character, and a semitone you’ll recognise.",
+  "new": "Play a tune you already know with long notes, then short ones, and hear how much the end of a note decides. Then one semitone that sounds like trouble.",
+  "why": "voice: no claim; says what the player gets"
+ },
+ {
+  "id": "u01",
+  "where": "figure caption",
+  "old": "The same seven notes played two ways, then a semitone that everyone recognises.",
+  "new": "The same seven notes played two ways, then a semitone that sounds like trouble.",
+  "why": "voice: no claim about the listener",
+  "variation": "(example description)"
+ },
+ {
+  "id": "u02",
+  "where": "figure caption",
+  "old": "Two bits arrives a beat early. Same notes, and the joke falls flat.",
+  "new": "“Two bits” arrives a beat early. Same notes, and the joke falls flat.",
+  "why": "QC: quote marks, as in the lesson",
+  "variation": "Without the rest"
+ },
+ {
+  "id": "u02",
+  "where": "figure caption",
+  "old": "The rest is gone, so \"two bits\" comes a beat early.",
+  "new": "The rest is gone, so “two bits” comes a beat early.",
+  "why": "typography: curly quotes",
+  "variation": "Without the rest (changed line)"
+ },
+ {
+  "id": "u03",
+  "where": "figure caption",
+  "old": "Pick 4-3-2-1-2-3 on each chord, two bars each. Only one note really changes: G becomes A.",
+  "new": "Pick 4-3-2-1-2-3 twice on each chord. Only one note really changes: G becomes A.",
+  "why": "QC: six beats a chord, not two bars of four",
+  "variation": "C, Am · a slow ballad"
+ },
+ {
+  "id": "u04",
+  "where": "figure caption",
+  "old": "One bar each of Am, F and C, then again: a loop with a lot of pop songs underneath it.",
+  "new": "One bar of Am, one of F, two of C, then again: the kind of loop a lot of pop songs sit on.",
+  "why": "QC: the figure gives C two bars",
+  "variation": "Am–F–C · round and round"
+ },
+ {
+  "id": "u05",
+  "where": "figure caption",
+  "old": "The same three strums moved: 1, the \"and\" of 2, and 4. Long, long, short.",
+  "new": "The same three strums moved: 1, the “and” of 2, and 4. Long, long, short.",
+  "why": "typography: curly quotes",
+  "variation": "The 3-3-2 · 1, 2-and, 4"
+ },
+ {
+  "id": "u09",
+  "where": "figure caption",
+  "old": "The tune from the first lesson, open string 3 to open string 1.",
+  "new": "The first tune you played, open string 3 to open string 1.",
+  "why": "QC: Twinkle is u01; u00 is the first lesson",
+  "variation": "Twinkle · starting on C4"
+ },
+ {
+  "id": "u10",
+  "where": "figure caption",
+  "old": "Play the notes in the order shown.",
+  "new": "C on 1, silence on 2, E on 3, G on 4.",
+  "why": "utility: says what to play, not “the order shown”",
+  "variation": "C, rest, E, G"
+ },
+ {
+  "id": "u10",
+  "where": "figure caption",
+  "old": "Play the notes in the order shown.",
+  "new": "C, rest, E, then A where the G was. Which ending sounds finished?",
+  "why": "engagement: the lesson’s question on the figure",
+  "variation": "Change the ending to A"
+ },
+ {
+  "id": "ub00",
+  "where": "summary",
+  "old": "D, G, B and E: the guitar’s top four strings on a ukulele. Name them, tune them, and find out why your chord shapes have guitar names.",
+  "new": "D, G, B and E: the guitar’s four thinnest strings on a ukulele. Name them, tune them, and find out why your chord shapes have guitar names.",
+  "why": "voice: “top” strings named by end"
+ },
+ {
+  "id": "ub00",
+  "where": "figure caption",
+  "old": "D, G, B and E: the guitar’s top four strings, on a ukulele.",
+  "new": "D, G, B and E: the guitar’s four thinnest strings, on a ukulele.",
+  "why": "voice: “top” strings named by end",
+  "variation": "(example description)"
+ },
+ {
+  "id": "ub02",
+  "where": "summary",
+  "old": "One finger makes G. Three make C. Two chords that share a note, picked as a slow ballad.",
+  "new": "One finger makes G. Two make C. Two chords that share a note, picked as a slow ballad.",
+  "why": "QC: C is 2–0–1–0, two fingers"
+ },
+ {
+  "id": "ub02",
+  "where": "figure caption",
+  "old": "One finger for G, three for C, and a slow ballad between them.",
+  "new": "One finger for G, two for C, and a slow ballad between them.",
+  "why": "QC: C is 2–0–1–0, two fingers",
+  "variation": "(example description)"
+ },
+ {
+  "id": "ub02",
+  "where": "figure caption",
+  "old": "Pick 4-3-2-1-2-3 on each chord, two bars each, then back to G.",
+  "new": "Pick 4-3-2-1-2-3 twice on each chord, then back to G.",
+  "why": "QC: six beats a chord, not two bars of four",
+  "variation": "G, C · a slow ballad"
+ },
+ {
+  "id": "ub03",
+  "where": "figure caption",
+  "old": "B for seven notes, then E, G, B; A, then D, F♯, A; B, then C♯, D, E; D, B, A, F♯, E.",
+  "new": "B for seven notes, then E, G, B; A for seven, then D, F♯, A; B for seven, then C♯, D, E; D, B, A, F♯, E, E.",
+  "why": "QC: matches the notes the figure plays",
+  "variation": "The tune · picked"
+ }
+]

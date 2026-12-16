@@ -1,0 +1,20 @@
+/* Interval kit · chip
+   A chip is small, round and about the thing beside it.
+     span.ik-chip      a fact: "Ukulele · 6 min". Not pressable, so it has no stock and no shadow.
+     button.ik-chip    a filter that is on or off (aria-pressed). On, it wears a cloth ring.
+   A chip never starts anything. If pressing it plays, saves or opens, it is a button. */
+.ik-chip{
+  box-sizing:border-box;display:inline-flex;align-items:center;gap:var(--ik-1);
+  min-height:24px;padding:0 var(--ik-2);margin:0;border:0;border-radius:var(--ik-r-round);
+  background-color:var(--ik-well);color:var(--ik-ink-2);
+  font:var(--ik-w-strong) var(--ik-t-label)/1.2 var(--ik-sans);white-space:nowrap;text-decoration:none;
+}
+button.ik-chip,a.ik-chip{
+  appearance:none;position:relative;min-height:36px;min-width:var(--ik-target);justify-content:center;padding:0 var(--ik-3);
+  background-color:var(--ik-stock);box-shadow:inset 0 0 0 1px var(--ik-line);
+  font-weight:var(--ik-w-control);font-size:var(--ik-t-small);cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+button.ik-chip::after,a.ik-chip::after{content:"";position:absolute;inset:-4px 0}
+button.ik-chip:hover,button.ik-chip.is-hover,a.ik-chip:hover{color:var(--ik-ink);box-shadow:inset 0 0 0 1px var(--ik-ink-3)}
+button.ik-chip[aria-pressed=true]{color:var(--ik-ink);font-weight:var(--ik-w-strong);box-shadow:inset 0 0 0 2px var(--ik-here)}
+button.ik-chip:disabled{background:none;color:var(--ik-ink-3);box-shadow:inset 0 0 0 1px var(--ik-rule);cursor:default}

@@ -4,17 +4,25 @@
    Shelf v2 (reference-first search, cards, hand-offs) plus shelf v3 (1 Dec 2026): four tabs, each keeping its place. */
 window.IVLX = function (h) {
   "use strict";
-  var l = h.el || h.l, be = h.setChildren || h.be, W = h.button || h.W, Ne = h.segmented || h.Ne, Be = h.icon || h.Be, wl = h.libraryTopics || h.wl, ls = h.drills || h.ls, HO = h.handoff, PF = h.practiceFor; /* IVHost v1 */
+  var l = h.el || h.l, be = h.setChildren || h.be, W = h.button || h.W, Ne = h.segmented || h.Ne, Be = h.icon || h.Be, wl = h.libraryTopics || h.wl, HO = h.handoff; /* IVHost v1 */
   var IVLXDIA = new RegExp("[" + String.fromCharCode(768) + "-" + String.fromCharCode(879) + "]", "g"),
     IVLXS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
     IVLXX = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     STYLE = `/*@@CSS@@*/`;
+  // These come from songs.json at build time. Opening an article never fetches a player or thumbnail.
+  const recordings = /*@@SONGS@@*/[];
   // shelf v3
   var SEGS = [
-      { id: "lessons", label: "Lessons", title: "Your guided path, one lesson at a time" },
-      { id: "reference", label: "Reference", title: "Six topics to come back to" },
+      { id: "reference", label: "Reference", title: "Music by topic" },
+      { id: "lessons", label: "Guides", title: "Instrument guides and songs" },
       { id: "chords", label: "Chords", title: "Every grip for every chord" },
       { id: "terms", label: "Terms", title: "Every word Interval uses" },
+    ],
+    STUDIES = [
+      ["finger", "Major and minor", "B08 E03 E03.quality.1 HV01"],
+      ["match", "One pitch on two strings", "B01T B09 E05 LX-BSTRING"],
+      ["anchor", "A common tone across chords", "B04 E09 E19 LX-ONENOTE LX-LENSES"],
+      ["time", "A beat through silence", "B02 B05 B05F E04 E04.sixteenths.1"]
     ],
     SEG_IDS = SEGS.map((s) => s.id),
     TOPIC_ICON = { Theory: "interval", Fretboard: "fretboard", "Chords & Harmony": "chords", Technique: "hold", Improvisation: "phrase", Songwriting: "answer" },
@@ -105,8 +113,10 @@ window.IVLX = function (h) {
     this._ix.set(r, x);
     return x;
   }, lxSearch(q) {
+    const match = window.ivTopicMatcher?.(q);
     let STOP = new Set("a an the is are am do does did why what whats how when where which who i im my me you your it its this that these those of to in on at for with and or but so can could should would will be been get got there than then just really about over into from like vs versus".split(" ")), raw = this.lxN(q).split(/[^a-z0-9#]+/).filter((w) => w.length > 1 || /[0-9#]/.test(w)), toks = raw.filter((w) => !STOP.has(w));
     toks.length || (toks = raw);
+    if (match) toks = [this.lxN(q)];
     if (!toks.length) return null;
     let out = [];
     for (let r of this.api.content.readings) {
@@ -114,11 +124,12 @@ window.IVLX = function (h) {
       let x = this.lxIdx(r), sc = 0, ok = true;
       for (let w of toks) {
         let s = 0;
-        x.t.includes(w) && (s += 8, (" " + x.t).includes(" " + w) && (s += 4));
-        x.k.includes(w) && (s += 5);
-        x.sec.some((c) => c.n.includes(w)) && (s += 4);
-        x.s.includes(w) && (s += 3);
-        s || x.b.includes(w) && (s = 1);
+        const has = match || (text => text.includes(w));
+        has(x.t) && (s += 8, (" " + x.t).includes(" " + w) && (s += 4));
+        has(x.k) && (s += 5);
+        x.sec.some((c) => has(c.n)) && (s += 4);
+        has(x.s) && (s += 3);
+        s || has(x.b) && (s = 1);
         if (!s) {
           ok = false;
           break;
@@ -130,7 +141,7 @@ window.IVLX = function (h) {
       ["lesson"].includes(r.kind) && (sc -= 2);
       let sec = null, best = 0;
       for (let c of x.sec) {
-        let h2 = toks.filter((w) => c.n.includes(w)).length;
+        let h2 = match ? Number(match(c.n)) : toks.filter((w) => c.n.includes(w)).length;
         h2 > best && (best = h2, sec = c);
       }
       out.push({ r, sc, sec });
@@ -169,7 +180,11 @@ window.IVLX = function (h) {
     let hits = [];
     for (let w of toks) {
       let i = 0;
-      for (; (i = low.indexOf(w, i)) >= 0; i += w.length) hits.push([i, i + w.length]);
+      const music = window.ivMusicMatcher?.(w);
+      for (; (i = low.indexOf(w, i)) >= 0; i += w.length) {
+        if (music && (/[a-z0-9#]/.test(low[i - 1] || "") || /[a-z0-9#]/.test(low[i + w.length] || ""))) continue;
+        hits.push([i, i + w.length]);
+      }
     }
     if (!hits.length) return text;
     hits.sort((a, b) => a[0] - b[0]);
@@ -189,15 +204,15 @@ window.IVLX = function (h) {
   }, lxKind(r) {
     let S = this.lxShelf(), ip = S.inPath.get(r.id);
     if (this.lxIsQ(r)) return "Question";
-    if (ip) return `${ip.p.title} · ${ip.i + 1}`;
+    if (ip) return ip.p.title;
     if (/^BTS-/.test(r.id)) return "Behind the Song · " + S.tp(r);
     if (/^HLS/.test(r.id)) return "How-to · " + S.tp(r);
     if (r.kind === "song" || S.songs.includes(r)) return "Song";
     if (r.kind === "study" || S.studies.includes(r)) return "Study";
     return S.tp(r);
   }, lxCard(r, { toks, sec, kind } = {}) {
-    let S = this.lxShelf(), seen = !!this.mem.visited[r.id], checked = !!(window.IVSRS && window.IVSRS.isReadingChecked && window.IVSRS.isReadingChecked(r.id)), q = toks ? [] : S.qs.get(r.id) || [];
-    return l("li", { class: "iv-lx-item" }, l("a", { class: "iv-lx-card", href: `#/library/${r.id}`, "data-k": `lib-${r.id}` }, kind ? l("span", { class: "iv-lx-kind" }, this.lxKind(r)) : null, l("strong", { class: "iv-lx-title" }, this.lxMark(r.title, toks)), l("span", { class: "iv-lx-meta" }, r.minutes ? `${r.minutes} min` : null, checked ? l("span", { class: "iv-lx-read", title: "You’ve completed a check here" }, "· Checked") : seen ? l("span", { class: "iv-lx-read", title: "You’ve opened this" }, "· Opened") : null), r.summary ? l("span", { class: "iv-lx-sum" }, this.lxMark(r.summary, toks)) : null), sec ? l("a", { class: "iv-lx-sec", href: `#/library/${r.id}?s=${sec.id}` }, "Jump to: ", this.lxMark(sec.title, toks)) : null, q.length ? l("div", { class: "iv-lx-qs" }, q.map((x) => l("a", { class: "iv-lx-q", href: `#/library/${x.id}`, "data-k": `lib-${x.id}` }, `“${x.title}”`))) : null);
+    let S = this.lxShelf(), q = toks ? [] : S.qs.get(r.id) || [];
+    return l("li", { class: "iv-lx-item" }, l("a", { class: "iv-lx-card", href: `#/library/${r.id}`, "data-k": `lib-${r.id}` }, kind ? l("span", { class: "iv-lx-kind" }, this.lxKind(r)) : null, l("strong", { class: "iv-lx-title" }, this.lxMark(r.title, toks)), l("span", { class: "iv-lx-meta" }, r.minutes ? `${r.minutes} min` : null), r.summary ? l("span", { class: "iv-lx-sum" }, this.lxMark(r.summary, toks)) : null), sec ? l("a", { class: "iv-lx-sec", href: `#/library/${r.id}?s=${sec.id}` }, "Jump to: ", this.lxMark(sec.title, toks)) : null, q.length ? l("div", { class: "iv-lx-qs" }, q.map((x) => l("a", { class: "iv-lx-q", href: `#/library/${x.id}`, "data-k": `lib-${x.id}` }, `“${x.title}”`))) : null);
   }, lxTopicNote(t) {
     return { Theory: "Intervals, scales, keys, rhythm and notation: the grammar under everything else.", Fretboard: "Where the notes live on the neck, and why shapes move the way they do.", "Chords & Harmony": "What a chord contains, how it’s voiced, and where it wants to go next.", Technique: "What the hands do, how to practice, and how to read charts, TAB and staff.", Improvisation: "Making lines up on the spot: phrasing, arpeggios, double stops.", Songwriting: "Riffs, drones, form and arrangement: building something of your own." }[t] || "";
   }, lxMine() {
@@ -210,24 +225,22 @@ window.IVLX = function (h) {
     return S.inPath.has(r.id) || r.kind === "lesson" ? "#/library?tab=lessons" : `#/library?topic=${this.lxSlug(S.tp(r))}`;
   }, lxHandoff(t) {
     if (!HO) return null;
-    let own = (this.lxIsQ(t) ? this.byId.get(this.parentId(t)) : t)?.tools || [], see = null, practice = null, jam = null, extra = [], T = { E01: [["Intervals", "#/fretboard/intervals"]], E02: [["Mode Rule", "#/fretboard/modes"]], E03: [["Chords", "#/fretboard/chords"]], E05: [["the whole neck", "#/fretboard/shapes?box=all"]], E07: [["Harmony", "#/fretboard/keys"], null], E08: [["Harmony", "#/fretboard/keys"], null], E19: [["Chords", "#/fretboard/chords"], null] }[this.lxIsQ(t) ? this.parentId(t) : t.id];
+    let own = (this.lxIsQ(t) ? this.byId.get(this.parentId(t)) : t)?.tools || [], see = null, jam = null, extra = [], T = { E01: [["Intervals", "#/fretboard/intervals"]], E02: [["Mode Rule", "#/fretboard/modes"]], E03: [["Chords", "#/fretboard/chords"]], E05: [["the whole neck", "#/fretboard/shapes?box=all"]], E07: [["Harmony", "#/fretboard/keys"], null], E08: [["Harmony", "#/fretboard/keys"], null], E19: [["Chords", "#/fretboard/chords"], null] }[this.lxIsQ(t) ? this.parentId(t) : t.id];
     for (let x of own) {
       let h2 = String(x.href || "");
       if (/^#\/jam/.test(h2)) jam = jam || { href: h2, label: x.label.replace(/^Jam\s*:?\s*/i, "") || "this" };
-      else if (/^#\/practice/.test(h2)) practice = practice || { href: h2, label: x.label.replace(/^Practi[cs]e\s*:?\s*/i, "") };
       else if (/^#\/(fretboard|library\/chords)/.test(h2) && !see) see = { href: h2, label: x.label.replace(/^(See|Open)\s+/i, "") };
       else if (/^#\/(fretboard|library\/chords)/.test(h2)) extra.push(l("a", { class: "iv-ho-i", href: h2, "data-k": `lib-ho-x${extra.length}` }, Be(x.icon || "fretboard"), l("span", { class: "iv-ho-v" }, "See"), l("span", { class: "iv-ho-t" }, x.label.replace(/^(See|Open)\s+/i, ""))));
       else if (/^#\/library\//.test(h2)) extra.push(l("a", { class: "iv-ho-i", href: h2, "data-k": `lib-ho-x${extra.length}` }, Be(x.icon || "read"), l("span", { class: "iv-ho-v" }, "Read"), l("span", { class: "iv-ho-t" }, x.label.replace(/^Read\s*:?\s*/i, ""))));
       else if (/^#\/tuner/.test(h2)) extra.push(l("a", { class: "iv-ho-i", href: h2, "data-k": `lib-ho-x${extra.length}` }, Be(x.icon || "tuner"), l("span", { class: "iv-ho-v" }, "Tune"), l("span", { class: "iv-ho-t" }, x.label.replace(/^(Open|Tune)\s*:?\s*/i, ""))));
     }
     if (T) see = see || { href: `${T[0][1]}${T[0][1].includes("?") ? "&" : "?"}from=library`, label: T[0][0] };
-    if (PF && !practice) {
-      let pf = PF(this.lxIsQ(t) ? this.parentId(t) : t.id);
-      pf && (practice = pf);
+    if (["B08","E03","E03.quality.1"].includes(t.id)) {
+      const root = t.id === "E03" ? "C" : "E";
+      extra.push(l("a", { class: "iv-ho-i", href: `#/practice/compare?root=${root}&from=maj&to=min`, "data-k": "lib-ho-compare" },
+        Be("chords"), l("span", { class: "iv-ho-v" }, "Compare"), l("span", { class: "iv-ho-t" }, `${root} and ${root}m`)));
     }
-    // reading tools v1: an exercise the reading already holds as a card isn't offered again in the strip under it
-    if (practice && (t.blocks || []).some((b) => b.t === "tool" && b.tool === "practice" && String(practice.href).startsWith(`#/practice/${b.ex}`))) practice = null;
-    return HO({ k: "lib-ho", see, practice, jam, extra });
+    return HO({ k: "lib-ho", see, jam, extra });
   }, lxShelfNav(t) {
     let S = this.lxShelf(), g = null, lab = "";
     if (this.lxIsQ(t)) {
@@ -242,17 +255,17 @@ window.IVLX = function (h) {
     let i = g.indexOf(t);
     if (i < 0 || g.length < 2) return null;
     let pv = g[i - 1], nx = g[i + 1];
-    return l("nav", { class: "iv-pathnav", "aria-label": `More in ${lab}` }, pv ? l("a", { class: "iv-pathnav-prev", href: `#/library/${pv.id}` }, l("span", { class: "iv-kicker" }, `Previous in ${lab}`), l("strong", null, pv.title)) : l("span"), nx ? l("a", { class: "iv-pathnav-next", href: `#/library/${nx.id}`, "data-k": "lib-next" }, l("span", { class: "iv-kicker" }, `Next in ${lab} · ${i + 2} of ${g.length}`), l("strong", null, nx.title)) : l("a", { class: "iv-pathnav-next", href: `#/library?topic=${this.lxSlug(lab)}` }, l("span", { class: "iv-kicker" }, `End of ${lab}`), l("strong", null, "Back to the shelf")));
+    return l("nav", { class: "iv-pathnav", "aria-label": `More in ${lab}` }, pv ? l("a", { class: "iv-pathnav-prev", href: `#/library/${pv.id}` }, l("span", { class: "iv-kicker" }, `Previous in ${lab}`), l("strong", null, pv.title)) : l("span"), nx ? l("a", { class: "iv-pathnav-next", href: `#/library/${nx.id}`, "data-k": "lib-next" }, l("span", { class: "iv-kicker" }, `Next in ${lab}`), l("strong", null, nx.title)) : l("a", { class: "iv-pathnav-next", href: `#/library?topic=${this.lxSlug(lab)}` }, l("span", { class: "iv-kicker" }, lab), l("strong", null, "Back to the shelf")));
   },
 
     /* ================================================================================================ shelf v3
-       The Library is four tabs in the header, Lessons · Reference · Chords · Terms, and every tab keeps its own place.
+       The Library is four tabs in the header, Reference · Guides · Chords · Terms, and every tab keeps its own place.
        Canon: dev/design/NAVIGATION.md (rule 9) and dev/design/LIBRARY.md. Chris, 1 Dec 2026: "The library page needs a lot
        of organization and ui work. It currently involves far too much scrolling between sections", then "I want it as
        enjoyable to repeatedly use and navigate as possible".
        - The header holds the tabs (the Fretboard's grammar). The search field stays at the top of the page while it scrolls.
        - No screen is deeper than about one screenful: Reference is six topic cards, then a topic; Terms is A to Z with a
-         letter strip on the edge, or fourteen topics; Lessons is your path's next lesson and a strip of every lesson.
+         letter strip on the edge, or fourteen topics; Guides lists the articles and songs for the selected instrument.
        - Each tab, and each topic inside one, remembers how far down you were. A swipe across the page changes tab.
        - A reading carries a line showing how far through it you are and, when it is long, a Contents key. */
     s3Init() {
@@ -273,6 +286,18 @@ window.IVLX = function (h) {
       }, { passive: true });
       // what changes with the instrument: the path, the chords, the terms' wording
       this.api.context.subscribe(() => {
+        const ctx = this.api.context.get();
+        const tuning = [ctx.instrument,ctx.tuning,ctx.capo].join("/");
+        if (this.tessSlot && this.tessSlot.dataset.tuning !== tuning) {
+          this.tessSlot.stop?.();
+          const old = this.tessSlot;
+          this.tessSlot = null;
+          if (old.isConnected) {
+            const fresh = this.s3Tess(this.current);
+            if (fresh) old.replaceWith(fresh);
+            else old.remove();
+          }
+        }
         if (this.current === null && this.s3live() && !this.host.hidden && m.seg !== "reference") this.s3Draw({ keep: true });
       });
       const mq = matchMedia(WIDE);
@@ -311,7 +336,7 @@ window.IVLX = function (h) {
         w.seg = e.tab;
         if (e.tab === "reference") w.refTopic = null;
       }
-      if (!w.seg) w.seg = m.seg || (this.lxMine().length ? "lessons" : "reference");
+      if (!w.seg) w.seg = m.seg || "reference";
       if (e.q != null) w.q = String(e.q);
       return w;
     },
@@ -324,17 +349,21 @@ window.IVLX = function (h) {
     },
     s3Key() {
       const m = this.mem;
-      return m.seg === "reference" ? `reference:${wide() ? "" : m.refTopic || ""}` : m.seg === "terms" ? `terms:${m.termsMode === "topic" ? m.termsTopic || "topics" : "az"}` : m.seg;
+      return m.seg === "reference" ? `reference:${m.refTopic || ""}` : m.seg === "terms" ? `terms:${m.termsMode === "topic" ? m.termsTopic || "topics" : "az"}` : m.seg;
     },
     s3SaveScroll() {
       const b = main();
       if (b && this.mem.seg) (this.mem.scroll3[this.s3Key()] = Math.round(b.scrollTop)), this.save();
     },
     s3Leave() {
+      this.stopRecording?.();
+      this.tessSlot?.stop?.();
       this.current === null && this.s3live() && !this.lx.q.trim() && this.s3SaveScroll();
     },
     // ------------------------------------------------------------------ the tabs, in the header
     s3Nav(t, e) {
+      if (this.current !== t?.[0]) this.stopRecording?.();
+      this.tessSlot?.stop?.();
       this.s3Init();
       // leaving the shelf for a page: remember how far down it was
       if (this.current === null && this.s3live() && !this.lx.q.trim()) this.s3SaveScroll();
@@ -402,12 +431,56 @@ window.IVLX = function (h) {
     lxRoute() {
       return false;
     },
+    // Keep the actual controls when a shelf redraws or a player comes back
+    // from another tool. A sound comparison creates no learning record.
+    s3Tess(reading) {
+      const ctx = this.api.context.get();
+      const standard = family() === "guitar" && ctx.tuning === "standard" && !ctx.capo;
+      const direct = !reading && new URLSearchParams(location.hash.split("?")[1]).get("tess");
+      const pick = reading ? STUDIES.find(row => row[2].split(" ").includes(reading)) :
+        STUDIES.find(row => row[0] === direct) || STUDIES[0];
+      if (!pick) return null;
+      if (!standard && reading && pick[0] !== "time") return null;
+      const [id, title] = standard ? pick : STUDIES[3];
+      const key = [reading || "shelf", standard, id].join("-");
+      if (this.tessSlot?.dataset.key === key) return this.tessSlot;
+      const slot = this.tessSlot = l("section", {class:"iv-tess", "data-key":key, "data-noswipe":true, "aria-label":"Sound comparisons"});
+      slot.dataset.tuning = [ctx.instrument,ctx.tuning,ctx.capo].join("/");
+      const close = (focus = true) => {
+        slot.stop?.();
+        slot.stop = null;
+        slot.replaceChildren(launch);
+        if (focus) launch.focus({preventScroll:true});
+      };
+      const open = async (pressed) => {
+        const at = location.hash;
+        launch.setAttribute("aria-busy","true");
+        try {
+          await this.loadTess();
+          if (!slot.isConnected || this.host.hidden || location.hash !== at) return;
+          slot.stop = window.IVTess({slot, l, api:this.api, id, standard, close, reading});
+          if (pressed) slot.querySelector('[data-k="tess-play"]')?.focus({preventScroll:true});
+          slot.scrollIntoView({block:slot.clientWidth<761?"start":"nearest",behavior:"instant"});
+        } catch (err) {
+          close(false);
+          launch.querySelector("span").textContent = "The players couldn’t load. Tap to try again.";
+        } finally { launch.removeAttribute("aria-busy"); }
+      };
+      const launch = l("button", {type:"button",class:"ts-launch","data-k":"tess-open",onclick:()=>open(true)},
+        l("i",{"aria-hidden":"true"},[6,14,22,11,18,9,5].map(n=>l("i",{style:{height:n+"px"}}))),
+        l("strong",null,"Compare sounds"),l("span",null,title),Be("arrow"));
+      close(false);
+      if (direct === id) open(false);
+      return slot;
+    },
     // ------------------------------------------------------------------ the page: search on top, the tab under it
     s3Build() {
       const inp = l("input", { type: "search", value: this.lx.q, placeholder: "", "aria-label": "Search the Library", autocomplete: "off", spellcheck: "false", enterkeyhint: "search", "data-k": "lib-q" });
       const clr = l("button", { type: "button", class: "iv-lx-clear", "aria-label": "Clear search", hidden: this.lx.q ? null : true, html: IVLXX });
       let tmr = null;
       const run = () => {
+        clearTimeout(tmr);
+        tmr = null;
         const had = !!this.lx.q.trim(), v = inp.value;
         if (!had && v.trim() && this.mem.seg !== "terms") this.s3SaveScroll();
         this.lx.q = v;
@@ -417,16 +490,22 @@ window.IVLX = function (h) {
         if (b && had && !v.trim()) b.scrollTop = this.mem.scroll3[this.s3Key()] || 0;
         else if (b && !had && v.trim() && this.mem.seg !== "terms") b.scrollTop = 0;
       };
-      inp.addEventListener("input", () => { clearTimeout(tmr); clr.hidden = !inp.value; tmr = setTimeout(run, 90); });
+      inp.addEventListener("input", () => {
+        clearTimeout(tmr);
+        clr.hidden = !inp.value;
+        // The Terms recovery link carries the query. Keep it in step on every keystroke.
+        if (this.mem.seg === "terms") run();
+        else tmr = setTimeout(run, 90);
+      });
       inp.addEventListener("keydown", (k) => {
         if (k.key === "Escape" && inp.value) (k.preventDefault(), (inp.value = ""), (clr.hidden = true), run());
-        else if (k.key === "Enter") (k.preventDefault(), this.s3panel.querySelector("a[href]")?.focus());
       });
       clr.addEventListener("click", () => { inp.value = ""; clr.hidden = true; run(); inp.focus(); });
       this.s3inp = inp;
       this.s3clr = clr;
       this.s3status = l("p", { class: "iv-lx-status iv-s3-status", role: "status", "aria-live": "polite" });
       this.s3panel = l("div", { class: "iv-s3-panel" });
+      window.ivFilterKeys?.(inp, this.s3panel, ".iv-lx-results a[href], [data-k=lib-q-tune], .iv-terms-row:not([hidden]) .iv-terms-name", () => tmr && run());
       this.s3dock = l("div", { class: "iv-s3-dock" }, l("div", { class: "iv-lx-search", role: "search" }, l("span", { class: "iv-lx-sico", "aria-hidden": "true", html: IVLXS }), inp, clr, l("kbd", { class: "iv-lx-kbd", "aria-hidden": "true" }, "/")));
       this.s3root = l("div", { class: "iv-lx iv-s3" },
         l("h1", { class: "iv-s3-sr" }, "Library"),
@@ -451,7 +530,16 @@ window.IVLX = function (h) {
       st.setProperty("--s3-bot", `${Math.round(innerHeight - r.bottom + 10)}px`);
       st.setProperty("--s3-right", `${Math.round(Math.max(2, innerWidth - o.right + 3))}px`);
       const sp = this.s3strip;
-      sp && requestAnimationFrame(() => sp.classList.toggle("is-tight", sp.clientHeight / Math.max(1, sp.querySelectorAll("button").length) < 15));
+      if (sp) requestAnimationFrame(()=>{
+        const buttons = sp.querySelectorAll("button");
+        const size = sp.clientHeight / Math.max(1,buttons.length);
+        sp.classList.toggle("is-tight",size < 15);
+        // On short screens this is one continuous scrub surface. Keyboard and
+        // assistive users have the same letters in the full-size jump dialog.
+        sp.classList.toggle("is-slider",size < 24);
+        sp.setAttribute("aria-hidden",String(size < 24));
+        for (const b of buttons) b.tabIndex = size < 24 ? -1 : 0;
+      });
     },
     // the common chords' charts are drawn at once, so flicking along the strip never waits for one
     s3Charts() {
@@ -468,23 +556,29 @@ window.IVLX = function (h) {
       if (!this.s3live()) return;
       const m = this.mem, seg = m.seg, q = this.lx.q.trim();
       this.s3root.dataset.seg = seg;
-      this.s3inp.placeholder = { lessons: "Search lessons & reference: minor, capo, CAGED, Am7…", reference: "Search reference & chords: minor, capo, modes, Am7…", chords: "Filter chords: Am7, F♯m, B♭/D…", terms: "Filter terms: cadence, swing…" }[seg];
-      this.s3inp.setAttribute("aria-label", seg === "terms" ? "Filter terms" : "Filter this tab");
+      this.s3inp.placeholder = { lessons: "Search the Library", reference: "Search the Library", chords: "Filter chords", terms: "Filter terms" }[seg];
+      this.s3inp.setAttribute("aria-label", this.s3inp.placeholder);
       this.s3drawn = seg;
       this.s3root.querySelector(":scope > .iv-s3-scrub")?.remove();
       this.s3strip = null;
-      if (q && seg !== "terms") return this.s3Results(q, o);
+      if (q && seg !== "terms") {
+        this.tessSlot?.stop?.();
+        return this.s3Results(q, o);
+      }
       this.s3status.textContent = "";
       const body = seg === "lessons" ? this.s3Lessons() : seg === "chords" ? this.s3Chords() : seg === "terms" ? this.s3Terms(o) : this.s3Reference();
       this.s3Show(body, o.dir);
-      // stand v1 (dev/design/STAND.md): the Library's own pins, as a strip of keys above Lessons and Reference
+      if (seg === "lessons" || seg === "reference") this.s3panel.prepend(
+        l("a", {class:"iv-study-link", href:"#/library/practice", "data-k":"shelf-practice"},
+          Be("practice"), l("strong", null, "Practice"), l("span",null,"Major to minor · 10 min"), Be("arrow")),
+        this.s3Tess());
+      // The Library’s own pins remain available in Guides and Reference.
       if ((seg === "lessons" || seg === "reference") && window.ivStandSlot) {
         const st = l("div", { class: "iv-stand-slot", "data-stand": "library" });
         this.s3panel.prepend(st);
         window.ivStandSlot(st);
       }
       this.s3strip && (this.s3root.appendChild(this.s3strip), this.s3Measure());
-      seg === "lessons" && this.s3Center();
       seg === "chords" && this.s3Charts();
       seg === "terms" && q && this.s3TermsFilter();
     },
@@ -508,9 +602,11 @@ window.IVLX = function (h) {
           l("span", null, l("span", { class: "iv-kicker" }, "Chord Book"), l("strong", null, `${c.sym} · ${c.name}`)), Be("arrow"));
       } catch (e) {}
       this.s3status.textContent = hits.length ? (res.loose ? `No exact match for “${q}”. Closest on the shelf:` : `${hits.length} result${hits.length === 1 ? "" : "s"} for “${q}”`) : (chordHit ? `Chord Book match for “${q}”` : "");
-      this.s3Show(l("div", { class: "iv-lx-results" }, chordHit, hits.length
+      const task = window.ivSearchTask?.(q);
+      const tune = task?.run && W({k:"lib-q-tune", label:task.title + " · Tuner", icon:task.icon, onClick:task.run});
+      this.s3Show(l("div", { class: "iv-lx-results" }, chordHit, tune, hits.length
         ? l("ul", { class: "iv-lx-list is-results" }, hits.map((h) => this.lxCard(h.r, { toks: res.toks, sec: h.sec, kind: true })))
-        : chordHit ? null : l("div", { class: "iv-lx-empty" },
+        : chordHit || tune ? null : l("div", { class: "iv-lx-empty" },
             l("p", null, l("strong", null, `Nothing on the shelf matches “${q}”.`), " Try a shorter word, a note name, or a chord symbol."),
             l("div", { class: "iv-row" }, W({ k: "lib-clr", label: "Clear search", kind: "is-small is-quiet", onClick: () => { this.s3inp.value = ""; this.s3clr.hidden = true; this.lx.q = ""; this.s3Draw({ keep: true }); this.s3inp.focus(); } })))));
     },
@@ -526,13 +622,12 @@ window.IVLX = function (h) {
       return l("section", { class: `iv-s3-bts${o.compact ? " is-compact" : ""}`, "aria-labelledby": "s3-bts-h" },
         l("header", { class: "iv-s3-bts-h" },
           l("h2", { class: "iv-h", id: "s3-bts-h" }, Be("behind-song"), l("span", null, "Behind the Song")),
-          o.compact ? null : l("p", { class: "iv-s3-bts-sub" }, "Interactive song studies: open the chords, follow the moving voices on the neck, and make the ideas your own.")),
+          o.compact ? null : l("p", { class: "iv-s3-bts-sub" }, "Chord charts, recordings and moving voices on the neck.")),
         l("ul", { class: "iv-s3-btsgrid", "aria-label": "Behind the Song interactive studies" }, bts.map((r) => {
-          const seen = !!this.mem.visited[r.id];
           const chCount = (r.sections && r.sections.length) || r.chapters || 0;
           return l("li", null,
             l("a", { class: "iv-s3-key iv-s3-btscard", href: `#/library/${r.id}`, "data-k": `lib-bts-${r.id}` },
-              l("span", { class: "iv-kicker" }, `${r.kicker || "Behind the Song"}${seen ? " · Opened" : ""}`),
+              l("span", { class: "iv-kicker" }, r.kicker || "Behind the Song"),
               l("strong", null, r.title),
               r.summary ? l("span", { class: "iv-s3-btssum" }, r.summary) : null,
               l("span", { class: "iv-s3-btsmeta" },
@@ -540,67 +635,43 @@ window.IVLX = function (h) {
                 r.minutes ? `${chCount ? " · " : ""}${r.minutes} min interactive study` : null)));
         })));
     },
-    // ------------------------------------------------------------------ Lessons: Behind the Song showcase + your guided paths
+    // Keep the old lessons URL and list preferences. Guides have no first or required article.
     s3Lessons() {
       const ps = this.lxMine();
-      const bts = this.s3BehindSongs();
-      if (!ps.length)
-        return l("div", { class: "iv-s3-lessons" }, bts, l("p", { class: "iv-s3-empty" }, `There’s no guided path for the ${this.lxNoun()} yet. The Reference tab has everything on the shelf.`));
-      const st0 = (() => { try { return IntervalStore.get("interval.start.v1"); } catch (e) { return null; } })();
-      const si = st0 === "explore" && ps.length > 1 ? 1 : 0, any = ps.some((c) => c.items.some((i) => this.mem.visited[i]));
-      const info = ps.map((c, ci) => {
-        const d = c.items.map((i) => this.byId.get(i)).filter(Boolean), v = d.filter((p) => this.mem.visited[p.id]);
-        const last = Math.max(0, ...v.map((p) => this.mem.visited[p.id] || 0));
-        return { c, ci, d, v: v.length, last, nx: d.find((p) => !this.mem.visited[p.id]) || null };
-      });
-      // the path you're on comes first; a finished one goes to the end
-      const order = info.slice().sort((a, b) => (!a.nx) - (!b.nx) || (b.last > 0) - (a.last > 0) || b.last - a.last || (a.ci === si ? -1 : b.ci === si ? 1 : a.ci - b.ci));
-      return l("div", { class: "iv-s3-lessons" }, bts, order.map((x, k) => this.s3Path(x, { si, any, lead: k === 0 })));
+      const studies = this.s3BehindSongs();
+      const bts = studies && l("details", {class:"iv-s3-studies", open:this.studiesOpen || null,
+          ontoggle: ev => { this.studiesOpen = ev.currentTarget.open; } },
+        l("summary", {class:"iv-s3-studies-toggle", "data-k":"lib-studies"}, "Behind the Song · " + studies.querySelectorAll("li").length + " studies"), studies);
+      return l("div", { class: "iv-s3-lessons" }, bts,
+        ps.length ? ps.map(c => this.s3Path(c)) :
+          l("p", { class: "iv-s3-empty" }, `No guides yet for the ${this.lxNoun()}. Reference has articles for all instruments.`));
     },
-    s3Path({ c, ci, d, v, nx }, { si, any, lead }) {
-      const n = d.length, ni = nx ? d.indexOf(nx) : 0, go = nx || d[0], pc = n ? Math.round((v / n) * 100) : 0;
-      const state = v === 0 ? (ci === si && !any ? "Start here" : ci < si ? "From the very beginning" : "After the first steps") : nx ? `Lesson ${ni + 1} of ${n}` : "Done · go again from lesson 1";
+    s3Path(c) {
+      const articles = c.items.map(id => this.byId.get(id)).filter(Boolean);
       const asList = !!this.mem.list3[c.id];
-      const steps = d.map((p, i) => {
-        const seen = !!this.mem.visited[p.id], now = p === nx;
-        return l("li", { class: `iv-s3-step${seen ? " is-seen" : ""}${now ? " is-next" : ""}` },
-          l("a", { class: asList ? null : "iv-s3-key", href: `#/library/${p.id}`, "data-k": `lib-${p.id}`, "aria-current": now ? "step" : null, "aria-label": `${i + 1}. ${p.title}${seen ? ", opened" : ""}` },
-            l("b", { "aria-hidden": "true" }, seen ? Be("check") : String(i + 1)), l("span", null, p.title)));
-      });
-      const flip = l("button", { type: "button", class: "iv-s3-flip", "data-k": `lib-flip-${c.id}`, "aria-pressed": String(asList), onclick: () => { this.mem.list3[c.id] = !asList; this.save(); this.s3Draw({ keep: true }); } }, asList ? "Show as a strip" : `All ${n} as a list`);
-      return l("section", { class: `iv-s3-path${lead ? " is-lead" : ""}`, "aria-labelledby": `s3p-${c.id}` },
+      const items = articles.map(p =>
+        l("li", { class: "iv-s3-step" },
+          l("a", { class: asList ? null : "iv-s3-key", href: `#/library/${p.id}`, "data-k": `lib-${p.id}` },
+            l("b", { "aria-hidden": "true" }, Be("read")), l("span", null, p.title))));
+      const flip = l("button", { type: "button", class: "iv-s3-flip", "data-k": `lib-flip-${c.id}`, "aria-pressed": String(asList), onclick: () => { this.mem.list3[c.id] = !asList; this.save(); this.s3Draw({ keep: true }); } }, asList ? "Show as a strip" : "Show as a list");
+      return l("section", { class: "iv-s3-path", "aria-labelledby": `s3p-${c.id}` },
         l("header", { class: "iv-s3-path-h" },
           l("h2", { class: "iv-h", id: `s3p-${c.id}` }, c.title),
-          l("span", { class: "iv-s3-count" }, `${v} of ${n} opened`),   // trust 2 (F-047): a visit is a visit
-          l("span", { class: "iv-s3-meter", role: "progressbar", "aria-label": `${c.title}: ${v} of ${n} opened`, "aria-valuemin": 0, "aria-valuemax": n, "aria-valuenow": v }, l("i", { style: `width:${pc}%` }))),
-        l("a", { class: "iv-s3-key iv-s3-next", href: `#/library/${go.id}`, "data-k": `lib-go-${c.id}` },
-          l("span", { class: "iv-kicker" }, `${state}${go.minutes ? ` · ${go.minutes} min` : ""}`),
-          l("strong", null, go.title),
-          go.summary ? l("span", { class: "iv-s3-next-s" }, go.summary) : null,
-          l("span", { class: "iv-s3-go", "aria-hidden": "true" }, Be("arrow"))),
-        asList ? l("ol", { class: "iv-s3-steplist", "aria-label": `Every lesson in ${c.title}` }, steps) : this.s3Track(c, steps),
+          l("span", { class: "iv-s3-count" }, `${articles.length} articles`)),
+        asList ? l("ul", { class: "iv-s3-steplist", "aria-label": c.title }, items) : this.s3Track(c, items),
         flip);
     },
     // desktop pass v2: a row a mouse can move along. Two arrow keys under its right end, level with "All as a list"
     // (shown on pointer screens only, by CSS), move it most of its width; each is dimmed at its end. They never lie
     // over a lesson. Trackpad, touch and keyboard move it as before.
     s3Track(c, steps) {
-      const ol = l("ol", { class: "iv-s3-track", "aria-label": `Every lesson in ${c.title}` }, steps);
+      const ol = l("ul", { class: "iv-s3-track", "aria-label": c.title }, steps);
       const key = (d, t) => l("button", { type: "button", class: "iv-s3-tb", "aria-label": t, onclick: () => ol.scrollBy({ left: d * ol.clientWidth * 0.8, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector('.iv[data-motion="reduce"]') ? "auto" : "smooth" }) }, Be("arrow"));
-      const next = key(1, "Later lessons"), prev = key(-1, "Earlier lessons");
+      const next = key(1, "More articles"), prev = key(-1, "Previous articles");
       const ends = () => { prev.disabled = ol.scrollLeft < 4; next.disabled = ol.scrollLeft + ol.clientWidth > ol.scrollWidth - 4; };
       ol.addEventListener("scroll", ends, { passive: true });
       setTimeout(ends, 99);
       return l("div", { class: "iv-s3-tw" }, ol, next, prev);
-    },
-    // the strip opens on the next lesson
-    s3Center() {
-      requestAnimationFrame(() => {
-        for (const tr of this.s3panel.querySelectorAll(".iv-s3-track")) {
-          const s = tr.querySelector(".is-next") || tr.querySelector(".is-seen:last-child");
-          if (s) tr.scrollLeft = Math.max(0, s.offsetLeft - (tr.clientWidth - s.offsetWidth) / 2);
-        }
-      });
     },
     // ------------------------------------------------------------------ Reference: six topics, then a topic
     s3Groups() {
@@ -621,31 +692,29 @@ window.IVLX = function (h) {
     s3Reference() {
       const g = this.s3Groups(), m = this.mem, isW = wide();
       const picked = m.refTopic && g.some(([x]) => x === m.refTopic) ? m.refTopic : null;
-      const t = picked || (isW ? g[0][0] : null);
+      const t = picked;
       const chipItems = [{ id: null, label: "All", k: "ref-chip-all" }].concat(
         g.map(([tp, arr]) => ({ id: tp, label: tp, count: arr.length, k: `ref-chip-${this.lxSlug(tp)}` }))
       );
       const chips = this.s3TopicChips(chipItems, picked, (pick) => {
         location.hash = pick ? `#/library?topic=${this.lxSlug(pick)}` : "#/library?tab=reference";
       }, "Reference topics");
-      if (isW) {
-        return l("div", { class: "iv-s3-ref is-wide" }, this.s3Rail(g, picked), l("div", { class: "iv-s3-refmain" }, chips, !picked ? this.s3BehindSongs({ compact: true }) : null, this.s3Topic(t, g)));
+      if (isW && t) {
+        return l("div", { class: "iv-s3-ref is-wide" }, this.s3Rail(g, picked), l("div", { class: "iv-s3-refmain" }, chips, this.s3Topic(t, g)));
       }
       if (t) return l("div", { class: "iv-s3-ref" }, chips, this.s3Topic(t, g));
       const o = m.last && this.byId.get(m.last), S = this.lxShelf();
       const cont = o && !S.inPath.has(o.id) && o.kind !== "lesson"
         ? l("a", { class: "iv-s3-key iv-s3-cont", href: `#/library/${o.id}`, "data-k": "lib-continue" },
-            l("span", null, l("span", { class: "iv-kicker" }, `Pick up where you left off · ${this.lxKind(o)}`), l("strong", null, o.title)), Be("arrow"))
+            l("span", null, l("span", { class: "iv-kicker" }, `Recently opened · ${this.lxKind(o)}`), l("strong", null, o.title)), Be("arrow"))
         : null;
-      return l("div", { class: "iv-s3-ref" }, chips, cont, this.s3BehindSongs({ compact: true }),
+      return l("div", { class: "iv-s3-ref" }, chips, cont,
         l("ul", { class: "iv-s3-tiles", "aria-label": "Topics" }, g.map(([t, a]) => {
-          const read = a.filter((r) => this.mem.visited[r.id]).length;
           return l("li", null, l("a", { class: "iv-s3-key iv-s3-tile", href: `#/library?topic=${this.lxSlug(t)}`, "data-k": `lib-t-${this.lxSlug(t)}` },
             l("span", { class: "iv-s3-tile-i", "aria-hidden": "true" }, Be(TOPIC_ICON[t] || "read")),
             l("strong", null, t),
             l("span", { class: "iv-s3-tile-d" }, this.lxTopicNote(t)),
-            l("span", { class: "iv-s3-tile-f" }, l("span", null, `${a.length} pages`), read ? l("span", { class: "iv-s3-tile-r" }, `${read} opened`) : null),
-            l("span", { class: "iv-s3-meter", "aria-hidden": "true" }, l("i", { style: `width:${Math.round((read / a.length) * 100)}%` }))));
+            l("span", { class: "iv-s3-tile-f" }, `${a.length} pages`)));
         })));
     },
     s3Rail(g, cur) {
@@ -659,11 +728,10 @@ window.IVLX = function (h) {
     },
     s3Topic(t, g) {
       const i = g.findIndex(([x]) => x === t), a = g[i][1], nx = g[(i + 1) % g.length][0];
-      const read = a.filter((r) => this.mem.visited[r.id]).length;
       return l("section", { class: "iv-s3-topic", "aria-labelledby": "s3-topic-h" },
         l("header", { class: "iv-s3-topic-h" },
           wide() ? null : W({ k: "lib-topics", label: "Topics", icon: "back", kind: "is-quiet is-small", href: "#/library?tab=reference" }),
-          l("h2", { class: "iv-h", id: "s3-topic-h", tabindex: "-1" }, t, l("span", null, read ? `${read} of ${a.length} opened` : `${a.length} pages`)),
+          l("h2", { class: "iv-h", id: "s3-topic-h", tabindex: "-1" }, t, l("span", null, `${a.length} pages`)),
           this.lxTopicNote(t) ? l("p", { class: "iv-lx-topic-d" }, this.lxTopicNote(t)) : null),
         l("ul", { class: "iv-lx-list iv-s3-list" }, a.map((r) => this.lxCard(r))),
         g.length > 1 ? l("a", { class: "iv-s3-key iv-s3-nexttopic", href: `#/library?topic=${this.lxSlug(nx)}`, "data-k": "lib-topic-next" },
@@ -730,12 +798,31 @@ window.IVLX = function (h) {
         const keys = [...groups.keys()].sort((a, b) => (a === "#" ? 1 : b === "#" ? -1 : a.localeCompare(b)));
         const list = l("div", { class: "iv-s3-azlist iv-terms-index" }, keys.map((L) =>
           l("section", { class: "iv-s3-az", id: `az-${L === "#" ? "num" : L}`, "data-l": L, "aria-label": L === "#" ? "Numbers and signs" : L },
-            l("h3", { class: "iv-s3-letter", "aria-hidden": "true" }, L), l("dl", null, groups.get(L).map(row)))));
+            l("h3", { class: "iv-s3-letter", tabindex:"-1" }, L === "#" ? "Numbers and signs" : L), l("dl", null, groups.get(L).map(row)))));
         const strip = l("nav", { class: "iv-s3-scrub", "aria-label": "Jump to a letter" }, keys.map((L) =>
           l("button", { type: "button", "data-l": L, "data-k": `terms-az-${L === "#" ? "num" : L}`, "aria-label": L === "#" ? "Numbers and signs" : `Terms starting with ${L}` }, L)));
         const bubble = l("div", { class: "iv-s3-bubble", "aria-hidden": "true" });
         strip.appendChild(bubble);
-        this.s3Scrub(strip, list, bubble);
+        const jump = this.s3Scrub(strip, list, bubble);
+        const grid = l("dialog", {class:"iv-s3-jump", "aria-label":"Jump to letter"},
+          l("div", {class:"iv-s3-jump-head"}, l("strong", null, "Jump to letter"),
+            W({k:"terms-jump-close",label:"Close",onClick:()=>grid.close()})),
+          l("div", {class:"iv-s3-letters"}, keys.map(L=>l("button", {
+            type:"button", "data-l":L, "aria-label":L === "#" ? "Numbers and signs" : L,
+            onclick:()=>{
+              grid.close();
+              jump(L);
+              list.querySelector(`[data-l="${L}"] h3`)?.focus({preventScroll:true});
+            }
+          },L))));
+        head.append(W({k:"terms-jump",label:"Jump to letter",onClick:()=>{
+          const top = main().getBoundingClientRect().top + this.s3dock.offsetHeight;
+          const first = [...list.children].find(s=>!s.hidden && s.getBoundingClientRect().bottom > top);
+          for (const b of grid.querySelectorAll("[data-l]"))
+            b.setAttribute("aria-current",String(b.dataset.l === first?.dataset.l));
+          grid.showModal();
+          grid.querySelector('[aria-current="true"]')?.focus();
+        }}),grid);
         this.s3strip = strip;
         body = l("div", { class: "iv-s3-azwrap" }, list);
       } else if (!m.termsTopic || !D.topics.some(([id]) => id === m.termsTopic)) {
@@ -778,19 +865,20 @@ window.IVLX = function (h) {
     },
     s3TermsFilter() {
       const v = this.lx.q.trim().toLowerCase(), list = this.s3panel.querySelector(".iv-s3-azlist");
-      if (!list) return this.s3Draw({ keep: true });
+      if (!list) return; // The terms loader will draw again when its rows arrive.
+      const matches = window.ivTopicMatcher?.(v) || (text => text.includes(v));
       let shown = 0;
       for (const sec of list.querySelectorAll(".iv-s3-az")) {
         let n = 0;
         for (const r of sec.querySelectorAll(".iv-terms-row")) {
-          const on = !v || r.__hay.includes(v);
+          const on = !v || matches(r.__hay);
           r.hidden = !on;
           n += on;
         }
         sec.hidden = !n;
         shown += n;
       }
-      for (const b of this.s3root.querySelectorAll(".iv-s3-scrub button")) b.disabled = !!list.querySelector(`.iv-s3-az[data-l="${CSS.escape(b.dataset.l)}"][hidden]`);
+      for (const b of this.s3root.querySelectorAll(".iv-s3-scrub button,.iv-s3-letters button")) b.disabled = !!list.querySelector(`.iv-s3-az[data-l="${CSS.escape(b.dataset.l)}"][hidden]`);
       this.s3panel.querySelector(".iv-s3-terms")?.classList.toggle("is-filtered", !!v);
       be(this.s3status, v
         ? [shown ? `${shown} term${shown === 1 ? "" : "s"} for “${this.lx.q.trim()}”. ` : `No term matches “${this.lx.q.trim()}”. `,
@@ -808,13 +896,20 @@ window.IVLX = function (h) {
         return true;
       };
       const at = (y) => {
-        const bs = [...strip.querySelectorAll("button:not(:disabled)")];
-        if (!bs.length) return;
-        const r = strip.getBoundingClientRect(), i = Math.max(0, Math.min(bs.length - 1, Math.floor(((y - r.top) / r.height) * bs.length)));
-        const btn = bs[i], L = btn.dataset.l;
+        // Filtered letters still occupy their rows. Never remap a disabled
+        // row to a different, enabled letter under the same finger.
+        const bs = [...strip.querySelectorAll("button")];
+        const btn = bs.find(b => b.getBoundingClientRect().bottom > y) || bs.at(-1);
+        if (!btn || btn.disabled) {
+          bubble.classList.remove("is-on");
+          last = null;
+          return;
+        }
+        const L = btn.dataset.l;
         if (L === last) return;
         last = L;
         jump(L) && feel("detent");
+        bubble.classList.add("is-on");
         bubble.textContent = L;
         bubble.style.transform = `translateY(${btn.offsetTop + btn.offsetHeight / 2}px)`;
       };
@@ -823,14 +918,19 @@ window.IVLX = function (h) {
         e.preventDefault();
         on = true; last = null;
         try { strip.setPointerCapture(e.pointerId); } catch (x) {}
-        strip.classList.add("is-on"); bubble.classList.add("is-on");
+        strip.classList.add("is-on");
         at(e.clientY);
       });
       strip.addEventListener("pointermove", (e) => on && at(e.clientY));
       const up = () => { if (!on) return; on = false; strip.classList.remove("is-on"); bubble.classList.remove("is-on"); };
       strip.addEventListener("pointerup", up);
       strip.addEventListener("pointercancel", up);
-      strip.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && e.detail === 0) jump(b.dataset.l) && list.querySelector(`.iv-s3-az[data-l="${CSS.escape(b.dataset.l)}"] a`)?.focus({ preventScroll: true }); });
+      strip.addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (b && e.detail === 0 && jump(b.dataset.l))
+          list.querySelector(`.iv-s3-az[data-l="${CSS.escape(b.dataset.l)}"] h3`)?.focus({ preventScroll: true });
+      });
+      return jump;
     },
     // ------------------------------------------------------------------ a swipe across the page changes tab
     s3Swipe(panel) {
@@ -881,12 +981,99 @@ window.IVLX = function (h) {
       }, { passive: true });
       panel.addEventListener("touchcancel", () => { x0 = null; reset(true); }, { passive: true });
     },
+    // A section is the stable anchor. Some explanations end before the next heading.
+    s3Recording(rd, t) {
+      if (t.kind !== "reference") return;
+      const song = recordings.find(s => s.reference.reading === t.id);
+      if (!song) return;
+      const {id, title, artist, video, start, reference} = song;
+      const section = rd.querySelector(".iv-prose > #s-" + CSS.escape(reference.section));
+      if (!section) return;
+      let anchor = section;
+      for (let n = section.nextElementSibling; n && n.tagName !== "H2"; n = n.nextElementSibling) {
+        if (!reference.after) anchor = n;
+        else if (n.tagName === "P" && n.textContent.includes(reference.after)) { anchor = n; break; }
+      }
+      if (anchor === section) return;
+      const stage = l("div", {id:"recording-" + id, class:"iv-song-stage", hidden:true});
+      const label = title + " by " + artist;
+      const time = start ? " · " + Math.floor(start / 60) + ":" + String(start % 60).padStart(2,"0") : "";
+      const disc = l("span", {class:"iv-song-disc", "aria-hidden":"true"});
+      const toggle = l("button", {type:"button", class:"iv-song-toggle", "data-k":"song-" + id,
+        "aria-controls":stage.id}, disc,
+        l("span", {class:"iv-song-byline"},
+          l("span", {class:"iv-song-label"}, "A song to learn · YouTube" + time),
+          l("span", {class:"iv-song-title"}, l("strong", null, title), l("span", null, artist))));
+      const note = l("aside", {class:"iv-song", "aria-label":"A song to learn", "data-noterms":true, "data-noswipe":true},
+        toggle, l("p", null, reference.tip), stage);
+      const paint = open => {
+        stage.hidden = !open;
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute("aria-label", open ? "Close " + label : "Play " + label + " on YouTube" + time);
+        disc.replaceChildren(Be(open ? "close" : "play"));
+      };
+      paint(false);
+      toggle.addEventListener("click", () => {
+        if (!stage.hidden) return this.stopRecording();
+        this.tessSlot?.stop?.();
+        this.api.audio.stopAll();
+        const watch = l("a", {class:"iv-textlink", target:"_blank", rel:"noopener noreferrer",
+          href:"https://www.youtube.com/watch?v=" + video + (start ? "&t=" + start + "s" : "")}, "Open on YouTube ↗");
+        if (navigator.onLine === false) {
+          stage.append(l("span", {role:"status"}, "Connect to the internet to hear the recording."));
+        } else {
+          // Only the desktop player needs a hostname. Keep the app and its storage on their original origin.
+          const desktop = location.protocol === "http:" && location.hostname === "127.0.0.1" && location.port;
+          const url = desktop ? new URL("recording.html", location.href) :
+            new URL("https://www.youtube-nocookie.com/embed/" + video);
+          if (desktop) {
+            url.hostname = "localhost";
+            url.hash = new URLSearchParams({video,start});
+          } else {
+            url.search = new URLSearchParams({origin:location.origin, playsinline:1, rel:0, autoplay:1});
+            if (start) url.searchParams.set("start", start);
+          }
+          stage.append(l("iframe", {title:label + " on YouTube", allow:"autoplay; encrypted-media; picture-in-picture",
+            allowfullscreen:true, referrerpolicy:"strict-origin-when-cross-origin", src:url.href}));
+        }
+        stage.append(watch);
+        paint(true);
+        // The Library stays mounted between visits. Remove even a still-loading frame on leave or audition.
+        const stop = () => {
+          this.stopRecording = null;
+          off();
+          window.removeEventListener("ivl-notes", stop);
+          window.removeEventListener("pagehide", stop);
+          document.removeEventListener("keydown", escape);
+          stage.replaceChildren();
+          paint(false);
+          this.s3ReadScroll();
+        };
+        const escape = e => {
+          if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
+            stop();
+            toggle.focus({preventScroll:true});
+          }
+        };
+        const off = this.api.audio.onTransport(state => { if (state?.playing) stop(); });
+        this.stopRecording = stop;
+        window.addEventListener("ivl-notes", stop);
+        window.addEventListener("pagehide", stop);
+        document.addEventListener("keydown", escape);
+        this.s3ReadScroll();
+        note.scrollIntoView({block:note.offsetHeight > main().clientHeight ? "start" : "nearest", behavior:reduced() ? "instant" : "smooth"});
+      });
+      anchor.after(note);
+    },
     // ------------------------------------------------------------------ a reading: how far through, and its contents
     s3Reading(t) {
       this.s3Init();
       this.s3NavDraw(this.s3SegOf(t));
       const rd = this.view.querySelector(".iv-reader");
       if (!rd || rd.querySelector(".iv-s3-prog")) return;
+      this.s3Recording(rd, t);
+      const study = this.s3Tess(t.id);
+      if (study) rd.querySelector(".iv-article-head")?.after(study);
       rd.prepend(l("div", { class: "iv-s3-prog", "aria-hidden": "true" }, l("i")));
       const secs = (t.sections || []).map((s) => ({ s, el: document.getElementById(`s-${s.id}`) })).filter((x) => x.el);
       this.s3secs = secs;
@@ -907,7 +1094,11 @@ window.IVLX = function (h) {
         const bar = rd.querySelector(".iv-s3-prog i");
         bar && (bar.style.transform = `scaleX(${f.toFixed(4)})`);
         const dock = rd.querySelector(".iv-s3-tocdock"), head = rd.querySelector(".iv-article-head");
-        dock && dock.classList.toggle("is-on", !!head && head.getBoundingClientRect().bottom < b.getBoundingClientRect().top);
+        // Keep the floating Contents button off the chord columns and the video controls.
+        const chart = rd.querySelector(".iv-key-chart, .iv-song")?.getBoundingClientRect();
+        const edge = dock?.getBoundingClientRect().top;
+        const overlap = chart && chart.top < edge && chart.bottom > edge - 56;
+        dock && dock.classList.toggle("is-on", !overlap && !!head && head.getBoundingClientRect().bottom < b.getBoundingClientRect().top);
       });
     },
     s3Toc(t, btn) {
@@ -915,16 +1106,33 @@ window.IVLX = function (h) {
       let cur = 0;
       (this.s3secs || []).forEach((x, i) => { if (x.el.getBoundingClientRect().top <= top) cur = i; });
       const dlg = l("dialog", { class: "iv-s3-sheet", "aria-labelledby": "s3-toc-h" });
+      let destination;
       const close = () => { dlg.close(); };
-      dlg.addEventListener("close", () => { dlg.remove(); btn.focus({ preventScroll: true }); });
+      dlg.addEventListener("close", () => {
+        dlg.remove();
+        if (!destination) btn.focus({ preventScroll: true });
+      });
       dlg.addEventListener("click", (e) => e.target === dlg && close());
       be(dlg, l("div", { class: "iv-s3-sheet-in" },
         l("header", null, l("span", { class: "iv-kicker" }, "On this page"), l("h2", { class: "iv-h", id: "s3-toc-h" }, t.title),
           W({ k: "lib-toc-x", title: "Close", icon: "close", kind: "is-quiet is-small", onClick: close })),
         l("ol", null, (this.s3secs || []).map((x, i) => l("li", null, l("button", { type: "button", "data-k": `lib-toc-${x.s.id}`, "aria-current": i === cur ? "location" : null, onclick: () => {
+          // The dialog owns a temporary history entry. Change the reading
+          // only once that entry has been removed by the shared close hook.
+          const here = location.hash;
+          destination = x.el;
+          function selectSection() {
+            if (location.hash !== here || !destination.isConnected) return;
+            const {ivPoint, ...state} = history.state || {};
+            history.replaceState(state, "", "#/library/" + t.id + "?s=" + encodeURIComponent(x.s.id));
+            destination.tabIndex = -1;
+            destination.focus({preventScroll:true});
+            destination.scrollIntoView({block:"start",behavior:reduced() ? "auto" : "smooth"});
+          }
+          const tracked = history.state?.ivSheet;
+          if (tracked) addEventListener("popstate",selectSection,{once:true});
           close();
-          x.el.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
-          history.replaceState(null, "", `#/library/${t.id}?s=${x.s.id}`);
+          if (!tracked) selectSection();
         } }, l("b", null, String(i + 1)), l("span", null, x.s.title)))))));
       (this.view.closest(".iv") || document.body).appendChild(dlg);
       dlg.showModal();

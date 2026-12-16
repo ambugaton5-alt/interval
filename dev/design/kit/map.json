@@ -1,0 +1,2647 @@
+{
+ "source": "dev/design/specimen/before-2026-12-11/data.json",
+ "harvested": "2026-12-12T02:29:09.296Z",
+ "treatments": 210,
+ "elements": 2534,
+ "families": [
+  {
+   "family": "button",
+   "treatments": 89,
+   "elements": 1020
+  },
+  {
+   "family": "card",
+   "treatments": 43,
+   "elements": 268
+  },
+  {
+   "family": "chip",
+   "treatments": 15,
+   "elements": 41
+  },
+  {
+   "family": "link",
+   "treatments": 14,
+   "elements": 470
+  },
+  {
+   "family": "next pass",
+   "treatments": 7,
+   "elements": 10
+  },
+  {
+   "family": "outside",
+   "treatments": 7,
+   "elements": 189
+  },
+  {
+   "family": "segment",
+   "treatments": 33,
+   "elements": 531
+  },
+  {
+   "family": "sheet",
+   "treatments": 2,
+   "elements": 5
+  }
+ ],
+ "summary": [
+  {
+   "target": "button",
+   "treatments": 18,
+   "elements": 102
+  },
+  {
+   "target": "button · primary",
+   "treatments": 7,
+   "elements": 20
+  },
+  {
+   "target": "button · quiet",
+   "treatments": 12,
+   "elements": 164
+  },
+  {
+   "target": "button · quiet small",
+   "treatments": 22,
+   "elements": 228
+  },
+  {
+   "target": "button · toggle, on",
+   "treatments": 2,
+   "elements": 69
+  },
+  {
+   "target": "button small",
+   "treatments": 28,
+   "elements": 437
+  },
+  {
+   "target": "card",
+   "treatments": 13,
+   "elements": 19
+  },
+  {
+   "target": "card · empty",
+   "treatments": 1,
+   "elements": 6
+  },
+  {
+   "target": "card · panel",
+   "treatments": 11,
+   "elements": 96
+  },
+  {
+   "target": "card · pressable",
+   "treatments": 18,
+   "elements": 147
+  },
+  {
+   "target": "chip · fact",
+   "treatments": 4,
+   "elements": 9
+  },
+  {
+   "target": "chip · filter",
+   "treatments": 7,
+   "elements": 27
+  },
+  {
+   "target": "chip · filter, on",
+   "treatments": 4,
+   "elements": 5
+  },
+  {
+   "target": "link",
+   "treatments": 14,
+   "elements": 470
+  },
+  {
+   "target": "next pass · field",
+   "treatments": 6,
+   "elements": 9
+  },
+  {
+   "target": "next pass · slider",
+   "treatments": 1,
+   "elements": 1
+  },
+  {
+   "target": "outside",
+   "treatments": 7,
+   "elements": 189
+  },
+  {
+   "target": "segment",
+   "treatments": 14,
+   "elements": 178
+  },
+  {
+   "target": "segment · chosen",
+   "treatments": 9,
+   "elements": 65
+  },
+  {
+   "target": "segment · rail",
+   "treatments": 1,
+   "elements": 116
+  },
+  {
+   "target": "segment · rail, chosen",
+   "treatments": 5,
+   "elements": 29
+  },
+  {
+   "target": "segment · tabs",
+   "treatments": 1,
+   "elements": 67
+  },
+  {
+   "target": "segment · tabs, chosen",
+   "treatments": 1,
+   "elements": 18
+  },
+  {
+   "target": "segment · well",
+   "treatments": 2,
+   "elements": 58
+  },
+  {
+   "target": "sheet",
+   "treatments": 2,
+   "elements": 5
+  }
+ ],
+ "notes": [
+  {
+   "note": "Neck furniture: string names and position dots belong to the instrument, not the kit.",
+   "treatments": 4,
+   "elements": 169,
+   "examples": [
+    "E string (6)",
+    "E string (6)",
+    "Introduction"
+   ]
+  },
+  {
+   "note": "Was filled ink, the same look as a primary action.",
+   "treatments": 3,
+   "elements": 70,
+   "examples": [
+    "Play melody or double rhythm",
+    "Arrangement",
+    "Energy 1: Sparse"
+   ]
+  },
+  {
+   "note": "Opens or changes something, so it is a button.",
+   "treatments": 4,
+   "elements": 64,
+   "examples": [
+    "C major Guitar",
+    "90 4/4",
+    "4/4"
+   ]
+  },
+  {
+   "note": "A chord name that plays or opens the chord.",
+   "treatments": 4,
+   "elements": 54,
+   "examples": [
+    "C",
+    "C",
+    "Cmaj7"
+   ]
+  },
+  {
+   "note": "An answer or a choice of note: a key, not a chip.",
+   "treatments": 7,
+   "elements": 37,
+   "examples": [
+    "1 C",
+    "2 D",
+    "4 F"
+   ]
+  },
+  {
+   "note": "Had no shape of its own.",
+   "treatments": 9,
+   "elements": 36,
+   "examples": [
+    "Change",
+    "Describe this diagram",
+    "All 21 as a list"
+   ]
+  },
+  {
+   "note": "Was a pill. Pills are kept for chips.",
+   "treatments": 2,
+   "elements": 32,
+   "examples": [
+    "Guitar · Standard",
+    "Pin"
+   ]
+  },
+  {
+   "note": "Was a tint of the place colour. The kit uses a cloth edge.",
+   "treatments": 5,
+   "elements": 29,
+   "examples": [
+    "Stand",
+    "Fretboard",
+    "Library"
+   ]
+  },
+  {
+   "note": "The stage the instrument sits on.",
+   "treatments": 2,
+   "elements": 11,
+   "examples": []
+  },
+  {
+   "note": "A position label on the neck.",
+   "treatments": 1,
+   "elements": 9,
+   "examples": [
+    "C shape, frets 0–3"
+   ]
+  },
+  {
+   "note": "Was blue, the colour of the changing note.",
+   "treatments": 1,
+   "elements": 1,
+   "examples": [
+    "E · 3 of C"
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "id": "g1",
+   "kind": "button",
+   "elements": 33,
+   "target": "link",
+   "note": "",
+   "classes": [
+    "iv-brand",
+    "<a>"
+   ],
+   "text": "ı nterval"
+  },
+  {
+   "id": "g2",
+   "kind": "nav",
+   "elements": 116,
+   "target": "segment · rail",
+   "note": "",
+   "classes": [
+    "iv-navitem"
+   ],
+   "text": "Fretboard"
+  },
+  {
+   "id": "g3",
+   "kind": "nav",
+   "elements": 6,
+   "target": "segment · rail, chosen",
+   "note": "Was a tint of the place colour. The kit uses a cloth edge.",
+   "classes": [
+    "iv-navitem is-on"
+   ],
+   "text": "Stand"
+  },
+  {
+   "id": "g4",
+   "kind": "button",
+   "elements": 29,
+   "target": "card · pressable",
+   "note": "",
+   "classes": [
+    "iv-navitem iv-rail-set"
+   ],
+   "text": "Settings"
+  },
+  {
+   "id": "g5",
+   "kind": "chip",
+   "elements": 29,
+   "target": "button small",
+   "note": "Opens or changes something, so it is a button.",
+   "classes": [
+    "iv-ctxchip"
+   ],
+   "text": "C major Guitar"
+  },
+  {
+   "id": "g6",
+   "kind": "chip",
+   "elements": 29,
+   "target": "button · quiet small",
+   "note": "Opens or changes something, so it is a button.",
+   "classes": [
+    "iv-pulsechip",
+    "iv-pulsechip is-song"
+   ],
+   "text": "90 4/4"
+  },
+  {
+   "id": "g7",
+   "kind": "button",
+   "elements": 110,
+   "target": "button · quiet",
+   "note": "",
+   "classes": [
+    "iv-btn is-quiet",
+    "iv-btn is-quiet iv-bar-set",
+    "iv-btn is-quiet ivsr-p2btn",
+    "iv-btn is-quiet ivsr-fltbtn"
+   ],
+   "text": "Tuner (T)"
+  },
+  {
+   "id": "g8",
+   "kind": "button",
+   "elements": 6,
+   "target": "button · quiet small",
+   "note": "",
+   "classes": [
+    "iv-sth-weekbtn"
+   ],
+   "text": "no playing time yet this week"
+  },
+  {
+   "id": "g9",
+   "kind": "button",
+   "elements": 18,
+   "target": "button · quiet small",
+   "note": "Was a pill. Pills are kept for chips.",
+   "classes": [
+    "iv-sth-setbtn"
+   ],
+   "text": "Guitar · Standard"
+  },
+  {
+   "id": "g10",
+   "kind": "button",
+   "elements": 6,
+   "target": "button",
+   "note": "",
+   "classes": [
+    "iv-btn is-primary iv-sth-fill"
+   ],
+   "text": "Start today’s set"
+  },
+  {
+   "id": "g11",
+   "kind": "button",
+   "elements": 6,
+   "target": "button",
+   "note": "",
+   "classes": [
+    "iv-btn iv-sth-hear"
+   ],
+   "text": "Hear it"
+  },
+  {
+   "id": "g12",
+   "kind": "button",
+   "elements": 51,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "iv-btn is-small iv-sth-quiet",
+    "iv-btn iv-mbtn is-small",
+    "iv-btn is-small"
+   ],
+   "text": "Start set"
+  },
+  {
+   "id": "g13",
+   "kind": "link",
+   "elements": 19,
+   "target": "link",
+   "note": "",
+   "classes": [
+    "iv-sth-setlink",
+    "<a>"
+   ],
+   "text": "Note Finder Name the note · for the "
+  },
+  {
+   "id": "g14",
+   "kind": "button",
+   "elements": 18,
+   "target": "button · quiet small",
+   "note": "Had no shape of its own.",
+   "classes": [
+    "iv-sth-chg"
+   ],
+   "text": "Change"
+  },
+  {
+   "id": "g15",
+   "kind": "button",
+   "elements": 18,
+   "target": "card · pressable",
+   "note": "",
+   "classes": [
+    "iv-sth-hear iv-st-card-hear",
+    "iv-st-card-go",
+    "iv-st-next"
+   ],
+   "text": "Hear it"
+  },
+  {
+   "id": "g16",
+   "kind": "button",
+   "elements": 6,
+   "target": "button · quiet small",
+   "note": "",
+   "classes": [
+    "iv-st-hide"
+   ],
+   "text": "Hide"
+  },
+  {
+   "id": "g17",
+   "kind": "surface",
+   "elements": 6,
+   "target": "card · empty",
+   "note": "",
+   "classes": [
+    "iv-sth-now is-empty"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g18",
+   "kind": "nav",
+   "elements": 13,
+   "target": "segment · rail, chosen",
+   "note": "Was a tint of the place colour. The kit uses a cloth edge.",
+   "classes": [
+    "iv-navitem is-on"
+   ],
+   "text": "Fretboard"
+  },
+  {
+   "id": "g19",
+   "kind": "segment",
+   "elements": 18,
+   "target": "segment · tabs, chosen",
+   "note": "",
+   "classes": [
+    "is-on"
+   ],
+   "text": "Neck"
+  },
+  {
+   "id": "g20",
+   "kind": "segment",
+   "elements": 67,
+   "target": "segment · tabs",
+   "note": "",
+   "classes": [
+    "<button>"
+   ],
+   "text": "Boxes"
+  },
+  {
+   "id": "g21",
+   "kind": "segment",
+   "elements": 3,
+   "target": "segment · chosen",
+   "note": "",
+   "classes": [
+    "iv-at-tab is-all is-on"
+   ],
+   "text": "All"
+  },
+  {
+   "id": "g22",
+   "kind": "button",
+   "elements": 34,
+   "target": "button",
+   "note": "",
+   "classes": [
+    "iv-btn iv-at-stepb",
+    "iv-btn",
+    "udf-btn",
+    "<button>"
+   ],
+   "text": "Bring the C shape, open position, fr"
+  },
+  {
+   "id": "g23",
+   "kind": "segment",
+   "elements": 3,
+   "target": "segment",
+   "note": "",
+   "classes": [
+    "iv-at-tab is-C"
+   ],
+   "text": "C open"
+  },
+  {
+   "id": "g24",
+   "kind": "segment",
+   "elements": 3,
+   "target": "segment",
+   "note": "",
+   "classes": [
+    "iv-at-tab is-A"
+   ],
+   "text": "A fr 2"
+  },
+  {
+   "id": "g25",
+   "kind": "segment",
+   "elements": 3,
+   "target": "segment",
+   "note": "",
+   "classes": [
+    "iv-at-tab is-G"
+   ],
+   "text": "G fr 5"
+  },
+  {
+   "id": "g26",
+   "kind": "segment",
+   "elements": 3,
+   "target": "segment",
+   "note": "",
+   "classes": [
+    "iv-at-tab is-E"
+   ],
+   "text": "E fr 7"
+  },
+  {
+   "id": "g27",
+   "kind": "segment",
+   "elements": 3,
+   "target": "segment",
+   "note": "",
+   "classes": [
+    "iv-at-tab is-D"
+   ],
+   "text": "D fr 10"
+  },
+  {
+   "id": "g28",
+   "kind": "button",
+   "elements": 54,
+   "target": "outside",
+   "note": "Neck furniture: string names and position dots belong to the instrument, not the kit.",
+   "classes": [
+    "udf-sname",
+    "udf-sname is-iso"
+   ],
+   "text": "E string (6)"
+  },
+  {
+   "id": "g29",
+   "kind": "button",
+   "elements": 10,
+   "target": "button · primary",
+   "note": "",
+   "classes": [
+    "iv-btn is-primary iv-at-hearbtn",
+    "iv-btn is-primary ivsr-hear",
+    "iv-btn is-primary",
+    "iv-btn is-primary iv-jam-play"
+   ],
+   "text": "Walk up the neck, box to box"
+  },
+  {
+   "id": "g30",
+   "kind": "segment",
+   "elements": 52,
+   "target": "segment · chosen",
+   "note": "",
+   "classes": [
+    "is-on"
+   ],
+   "text": "Whole neck"
+  },
+  {
+   "id": "g31",
+   "kind": "segment",
+   "elements": 110,
+   "target": "segment",
+   "note": "",
+   "classes": [
+    "<button>"
+   ],
+   "text": "One string"
+  },
+  {
+   "id": "g32",
+   "kind": "button",
+   "elements": 48,
+   "target": "button · quiet small",
+   "note": "",
+   "classes": [
+    "iv-btn is-quiet is-small",
+    "iv-btn is-small is-quiet"
+   ],
+   "text": "Compare"
+  },
+  {
+   "id": "g33",
+   "kind": "button",
+   "elements": 10,
+   "target": "button · quiet small",
+   "note": "",
+   "classes": [
+    "iv-th-q"
+   ],
+   "text": "?"
+  },
+  {
+   "id": "g34",
+   "kind": "button",
+   "elements": 14,
+   "target": "button · quiet small",
+   "note": "Was a pill. Pills are kept for chips.",
+   "classes": [
+    "iv-st-pinbtn"
+   ],
+   "text": "Pin"
+  },
+  {
+   "id": "g35",
+   "kind": "button",
+   "elements": 5,
+   "target": "button · quiet small",
+   "note": "",
+   "classes": [
+    "iv-hint-x"
+   ],
+   "text": "×"
+  },
+  {
+   "id": "g36",
+   "kind": "button",
+   "elements": 22,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "iv-btn is-small",
+    "iv-btn is-small iv-toggle",
+    "iv-btn is-small ivj-buildbtn",
+    "iv-btn is-small ivp-backbeat"
+   ],
+   "text": "Hear the C chord"
+  },
+  {
+   "id": "g37",
+   "kind": "link",
+   "elements": 43,
+   "target": "link",
+   "note": "",
+   "classes": [
+    "iv-ho-i",
+    "ivc-rolink"
+   ],
+   "text": "See Chord shapes in this key"
+  },
+  {
+   "id": "g38",
+   "kind": "surface",
+   "elements": 7,
+   "target": "outside",
+   "note": "The stage the instrument sits on.",
+   "classes": [
+    "iv-ln-neck iv-at-neck has-map",
+    "iv-ln-neck"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g39",
+   "kind": "surface",
+   "elements": 54,
+   "target": "segment · well",
+   "note": "",
+   "classes": [
+    "iv-seg is-small",
+    "iv-seg",
+    "udf-seg",
+    "iv-seg ivsr-views"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g40",
+   "kind": "surface",
+   "elements": 5,
+   "target": "card · panel",
+   "note": "",
+   "classes": [
+    "iv-hint"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g41",
+   "kind": "surface",
+   "elements": 8,
+   "target": "card · panel",
+   "note": "",
+   "classes": [
+    "iv-ln-card",
+    "iv-fbx-panel"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g42",
+   "kind": "button",
+   "elements": 1,
+   "target": "button · quiet small",
+   "note": "",
+   "classes": [
+    "ivt-x"
+   ],
+   "text": "×"
+  },
+  {
+   "id": "g43",
+   "kind": "button",
+   "elements": 3,
+   "target": "card · pressable",
+   "note": "",
+   "classes": [
+    "ivt-choice"
+   ],
+   "text": "NEW TO GUITAR Tune up, then your fir"
+  },
+  {
+   "id": "g44",
+   "kind": "button",
+   "elements": 1,
+   "target": "button · quiet",
+   "note": "",
+   "classes": [
+    "ivt-btn is-quiet"
+   ],
+   "text": "Show me around first (about a minute"
+  },
+  {
+   "id": "g45",
+   "kind": "surface",
+   "elements": 2,
+   "target": "card",
+   "note": "",
+   "classes": [
+    "ivt-card is-welcome is-finale",
+    "iv-find-in"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g46",
+   "kind": "button",
+   "elements": 4,
+   "target": "button · quiet",
+   "note": "",
+   "classes": [
+    "iv-btn is-quiet"
+   ],
+   "text": "Position nearer the nut"
+  },
+  {
+   "id": "g47",
+   "kind": "surface",
+   "elements": 4,
+   "target": "segment · well",
+   "note": "",
+   "classes": [
+    "iv-stepper iv-ln-stepper"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g48",
+   "kind": "button",
+   "elements": 1,
+   "target": "card · pressable",
+   "note": "",
+   "classes": [
+    "iv-at-mini is-strip"
+   ],
+   "text": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 1"
+  },
+  {
+   "id": "g49",
+   "kind": "button",
+   "elements": 1,
+   "target": "card · pressable",
+   "note": "",
+   "classes": [
+    "iv-at-mini is-strip"
+   ],
+   "text": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 1"
+  },
+  {
+   "id": "g50",
+   "kind": "button",
+   "elements": 1,
+   "target": "card · pressable",
+   "note": "",
+   "classes": [
+    "iv-at-mini is-strip"
+   ],
+   "text": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 1"
+  },
+  {
+   "id": "g51",
+   "kind": "button",
+   "elements": 1,
+   "target": "card · pressable",
+   "note": "",
+   "classes": [
+    "iv-at-mini is-strip"
+   ],
+   "text": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 1"
+  },
+  {
+   "id": "g52",
+   "kind": "button",
+   "elements": 1,
+   "target": "card · pressable",
+   "note": "",
+   "classes": [
+    "iv-at-mini is-strip"
+   ],
+   "text": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 1"
+  },
+  {
+   "id": "g53",
+   "kind": "button",
+   "elements": 30,
+   "target": "outside",
+   "note": "Neck furniture: string names and position dots belong to the instrument, not the kit.",
+   "classes": [
+    "udf-sname"
+   ],
+   "text": "E string (6)"
+  },
+  {
+   "id": "g54",
+   "kind": "chip",
+   "elements": 9,
+   "target": "outside",
+   "note": "A position label on the neck.",
+   "classes": [
+    "udf-ribbon t-none is-chip"
+   ],
+   "text": "C shape, frets 0–3"
+  },
+  {
+   "id": "g55",
+   "kind": "link",
+   "elements": 15,
+   "target": "link",
+   "note": "",
+   "classes": [
+    "iv-mk iv-term"
+   ],
+   "text": "chord root"
+  },
+  {
+   "id": "g56",
+   "kind": "button",
+   "elements": 2,
+   "target": "button · quiet",
+   "note": "Had no shape of its own.",
+   "classes": [
+    "<summary>"
+   ],
+   "text": "Describe this diagram"
+  },
+  {
+   "id": "g57",
+   "kind": "button",
+   "elements": 3,
+   "target": "button · primary",
+   "note": "",
+   "classes": [
+    "udf-btn is-primary",
+    "udf-btn"
+   ],
+   "text": "Arpeggio"
+  },
+  {
+   "id": "g58",
+   "kind": "segment",
+   "elements": 3,
+   "target": "segment · chosen",
+   "note": "",
+   "classes": [
+    "is-on"
+   ],
+   "text": "Triads"
+  },
+  {
+   "id": "g59",
+   "kind": "segment",
+   "elements": 2,
+   "target": "segment",
+   "note": "",
+   "classes": [
+    "<button>"
+   ],
+   "text": "Sevenths"
+  },
+  {
+   "id": "g60",
+   "kind": "segment",
+   "elements": 2,
+   "target": "segment · chosen",
+   "note": "",
+   "classes": [
+    "udf-chip is-on",
+    "udf-chip is-on is-tonic"
+   ],
+   "text": "I C"
+  },
+  {
+   "id": "g61",
+   "kind": "segment",
+   "elements": 23,
+   "target": "segment",
+   "note": "",
+   "classes": [
+    "udf-chip",
+    "iv-tonic"
+   ],
+   "text": "ii Dm"
+  },
+  {
+   "id": "g62",
+   "kind": "label",
+   "elements": 1,
+   "target": "chip · fact",
+   "note": "Was blue, the colour of the changing note.",
+   "classes": [
+    "iv-fbx-badge"
+   ],
+   "text": "E · 3 of C"
+  },
+  {
+   "id": "g63",
+   "kind": "surface",
+   "elements": 4,
+   "target": "outside",
+   "note": "The stage the instrument sits on.",
+   "classes": [
+    "udf-readout fw-has-chart",
+    "iv-tool-neck",
+    "iv-lx-box ivc-box"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g64",
+   "kind": "segment",
+   "elements": 12,
+   "target": "segment",
+   "note": "",
+   "classes": [
+    "iv-ig-chip"
+   ],
+   "text": "m2 1"
+  },
+  {
+   "id": "g65",
+   "kind": "segment",
+   "elements": 1,
+   "target": "segment · chosen",
+   "note": "",
+   "classes": [
+    "iv-ig-chip is-on"
+   ],
+   "text": "M3 4"
+  },
+  {
+   "id": "g66",
+   "kind": "button",
+   "elements": 2,
+   "target": "button · quiet",
+   "note": "",
+   "classes": [
+    "iv-btn is-quiet"
+   ],
+   "text": "Key down a semitone"
+  },
+  {
+   "id": "g67",
+   "kind": "button",
+   "elements": 4,
+   "target": "button",
+   "note": "",
+   "classes": [
+    "ivsr-pick",
+    "ivj-tl-b"
+   ],
+   "text": "C Ionian C D E F G A B"
+  },
+  {
+   "id": "g68",
+   "kind": "button",
+   "elements": 7,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "ivsr-degbtn"
+   ],
+   "text": "I"
+  },
+  {
+   "id": "g69",
+   "kind": "button",
+   "elements": 6,
+   "target": "button",
+   "note": "",
+   "classes": [
+    "ivsr-lk"
+   ],
+   "text": "C Lydian notes of G major"
+  },
+  {
+   "id": "g70",
+   "kind": "button",
+   "elements": 7,
+   "target": "button · quiet",
+   "note": "",
+   "classes": [
+    "ivsr-vamp"
+   ],
+   "text": "Play Lydian vamp (I → II)"
+  },
+  {
+   "id": "g71",
+   "kind": "button",
+   "elements": 1,
+   "target": "button · primary",
+   "note": "",
+   "classes": [
+    "ivsr-lk"
+   ],
+   "text": "C Ionian notes of C major"
+  },
+  {
+   "id": "g72",
+   "kind": "segment",
+   "elements": 1,
+   "target": "chip · filter, on",
+   "note": "",
+   "classes": [
+    "is-on"
+   ],
+   "text": "Scale"
+  },
+  {
+   "id": "g73",
+   "kind": "segment",
+   "elements": 3,
+   "target": "chip · filter",
+   "note": "",
+   "classes": [
+    "<button>"
+   ],
+   "text": "On the neck"
+  },
+  {
+   "id": "g74",
+   "kind": "chip",
+   "elements": 2,
+   "target": "button",
+   "note": "An answer or a choice of note: a key, not a chip.",
+   "classes": [
+    "ivsr-chip hm"
+   ],
+   "text": "1 C"
+  },
+  {
+   "id": "g75",
+   "kind": "chip",
+   "elements": 5,
+   "target": "button",
+   "note": "An answer or a choice of note: a key, not a chip.",
+   "classes": [
+    "ivsr-chip",
+    "ivsr-chip ct"
+   ],
+   "text": "2 D"
+  },
+  {
+   "id": "g76",
+   "kind": "chip",
+   "elements": 1,
+   "target": "button",
+   "note": "An answer or a choice of note: a key, not a chip.",
+   "classes": [
+    "ivsr-chip bl"
+   ],
+   "text": "4 F"
+  },
+  {
+   "id": "g77",
+   "kind": "button",
+   "elements": 1,
+   "target": "button · quiet",
+   "note": "",
+   "classes": [
+    "iv-btn is-quiet"
+   ],
+   "text": "The 7 in Intervals"
+  },
+  {
+   "id": "g78",
+   "kind": "surface",
+   "elements": 1,
+   "target": "card · panel",
+   "note": "",
+   "classes": [
+    "ivsr-bar"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g79",
+   "kind": "surface",
+   "elements": 1,
+   "target": "card",
+   "note": "",
+   "classes": [
+    "ivsr-key"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g80",
+   "kind": "surface",
+   "elements": 1,
+   "target": "card",
+   "note": "",
+   "classes": [
+    "ivsr-degbar"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g81",
+   "kind": "surface",
+   "elements": 1,
+   "target": "card",
+   "note": "",
+   "classes": [
+    "ivsr-rule"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g82",
+   "kind": "surface",
+   "elements": 1,
+   "target": "card",
+   "note": "",
+   "classes": [
+    "ivsr-insp"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g83",
+   "kind": "button",
+   "elements": 3,
+   "target": "button · primary",
+   "note": "",
+   "classes": [
+    "iv-btn is-ink is-small",
+    "iv-btn is-small is-primary"
+   ],
+   "text": "Hear"
+  },
+  {
+   "id": "g84",
+   "kind": "button",
+   "elements": 1,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "<summary>"
+   ],
+   "text": "⋯"
+  },
+  {
+   "id": "g85",
+   "kind": "button",
+   "elements": 6,
+   "target": "button · quiet small",
+   "note": "",
+   "classes": [
+    "iv-btn is-small is-quiet"
+   ],
+   "text": "Lydian"
+  },
+  {
+   "id": "g86",
+   "kind": "button",
+   "elements": 1,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "iv-btn is-small is-ink"
+   ],
+   "text": "Ionian"
+  },
+  {
+   "id": "g87",
+   "kind": "button",
+   "elements": 2,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "iv-cf-ch"
+   ],
+   "text": "F IV"
+  },
+  {
+   "id": "g88",
+   "kind": "button",
+   "elements": 1,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "iv-cf-ch is-home"
+   ],
+   "text": "C I"
+  },
+  {
+   "id": "g89",
+   "kind": "button",
+   "elements": 2,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "iv-cf-ch"
+   ],
+   "text": "G V"
+  },
+  {
+   "id": "g90",
+   "kind": "button",
+   "elements": 2,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "iv-cf-ch"
+   ],
+   "text": "Am vi"
+  },
+  {
+   "id": "g91",
+   "kind": "surface",
+   "elements": 1,
+   "target": "card",
+   "note": "",
+   "classes": [
+    "iv-cf-card"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g92",
+   "kind": "surface",
+   "elements": 1,
+   "target": "card · panel",
+   "note": "",
+   "classes": [
+    "iv-cf-sketch"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g93",
+   "kind": "segment",
+   "elements": 4,
+   "target": "segment",
+   "note": "",
+   "classes": [
+    "iv-chip iv-ln-chip"
+   ],
+   "text": "Dm"
+  },
+  {
+   "id": "g94",
+   "kind": "segment",
+   "elements": 1,
+   "target": "segment · chosen",
+   "note": "",
+   "classes": [
+    "iv-chip iv-ln-chip is-on"
+   ],
+   "text": "Am"
+  },
+  {
+   "id": "g95",
+   "kind": "button",
+   "elements": 1,
+   "target": "button",
+   "note": "",
+   "classes": [
+    "udf-btn"
+   ],
+   "text": "Previous step"
+  },
+  {
+   "id": "g96",
+   "kind": "button",
+   "elements": 79,
+   "target": "outside",
+   "note": "Neck furniture: string names and position dots belong to the instrument, not the kit.",
+   "classes": [
+    "udf-dot is-on",
+    "udf-dot",
+    "<summary>",
+    "ivj-tl-row is-on"
+   ],
+   "text": "Introduction"
+  },
+  {
+   "id": "g97",
+   "kind": "segment",
+   "elements": 1,
+   "target": "segment",
+   "note": "",
+   "classes": [
+    "<button>"
+   ],
+   "text": "CAGED"
+  },
+  {
+   "id": "g98",
+   "kind": "surface",
+   "elements": 1,
+   "target": "card",
+   "note": "",
+   "classes": [
+    "udf-step-card"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g99",
+   "kind": "surface",
+   "elements": 3,
+   "target": "card · panel",
+   "note": "",
+   "classes": [
+    "udf-frag"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g100",
+   "kind": "nav",
+   "elements": 5,
+   "target": "segment · rail, chosen",
+   "note": "Was a tint of the place colour. The kit uses a cloth edge.",
+   "classes": [
+    "iv-navitem is-on"
+   ],
+   "text": "Library"
+  },
+  {
+   "id": "g101",
+   "kind": "field",
+   "elements": 4,
+   "target": "next pass · field",
+   "note": "",
+   "classes": [
+    "<input>"
+   ],
+   "text": "Filter this tab"
+  },
+  {
+   "id": "g102",
+   "kind": "button",
+   "elements": 10,
+   "target": "card · pressable",
+   "note": "",
+   "classes": [
+    "iv-s3-key iv-s3-btscard",
+    "iv-s3-key iv-s3-next",
+    "iv-s3-key iv-s3-nexttopic"
+   ],
+   "text": "BEHIND THE SONG · RADIOHEAD · 18 MIN"
+  },
+  {
+   "id": "g103",
+   "kind": "button",
+   "elements": 3,
+   "target": "card · pressable",
+   "note": "",
+   "classes": [
+    "iv-s3-key"
+   ],
+   "text": "1 Turn the barre minor"
+  },
+  {
+   "id": "g104",
+   "kind": "button",
+   "elements": 19,
+   "target": "card · pressable",
+   "note": "",
+   "classes": [
+    "iv-s3-key"
+   ],
+   "text": "2 Barre chords from string 5"
+  },
+  {
+   "id": "g105",
+   "kind": "button",
+   "elements": 3,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "iv-s3-tb"
+   ],
+   "text": "Later lessons"
+  },
+  {
+   "id": "g106",
+   "kind": "button",
+   "elements": 3,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "iv-s3-tb"
+   ],
+   "text": "Earlier lessons"
+  },
+  {
+   "id": "g107",
+   "kind": "button",
+   "elements": 3,
+   "target": "button · quiet small",
+   "note": "Had no shape of its own.",
+   "classes": [
+    "iv-s3-flip"
+   ],
+   "text": "All 21 as a list"
+  },
+  {
+   "id": "g108",
+   "kind": "button",
+   "elements": 1,
+   "target": "link",
+   "note": "",
+   "classes": [
+    "<a>"
+   ],
+   "text": "All topics 65"
+  },
+  {
+   "id": "g109",
+   "kind": "link",
+   "elements": 6,
+   "target": "link",
+   "note": "",
+   "classes": [
+    "<a>"
+   ],
+   "text": "Theory 17"
+  },
+  {
+   "id": "g110",
+   "kind": "link",
+   "elements": 17,
+   "target": "card · pressable",
+   "note": "",
+   "classes": [
+    "iv-lx-card"
+   ],
+   "text": "Intervals 9 min Every melody and eve"
+  },
+  {
+   "id": "g111",
+   "kind": "link",
+   "elements": 5,
+   "target": "link",
+   "note": "",
+   "classes": [
+    "iv-lx-q"
+   ],
+   "text": "“Can the same third use different st"
+  },
+  {
+   "id": "g112",
+   "kind": "link",
+   "elements": 12,
+   "target": "button · quiet small",
+   "note": "A chord name that plays or opens the chord.",
+   "classes": [
+    "ivc-name"
+   ],
+   "text": "C"
+  },
+  {
+   "id": "g113",
+   "kind": "link",
+   "elements": 7,
+   "target": "button · quiet small",
+   "note": "A chord name that plays or opens the chord.",
+   "classes": [
+    "ivc-name"
+   ],
+   "text": "C"
+  },
+  {
+   "id": "g114",
+   "kind": "link",
+   "elements": 7,
+   "target": "button · quiet small",
+   "note": "A chord name that plays or opens the chord.",
+   "classes": [
+    "ivc-name"
+   ],
+   "text": "Cmaj7"
+  },
+  {
+   "id": "g115",
+   "kind": "chip",
+   "elements": 2,
+   "target": "button",
+   "note": "An answer or a choice of note: a key, not a chip.",
+   "classes": [
+    "iv-lx-chip ivc-root",
+    "iv-lx-chip"
+   ],
+   "text": "C"
+  },
+  {
+   "id": "g116",
+   "kind": "chip",
+   "elements": 21,
+   "target": "button",
+   "note": "An answer or a choice of note: a key, not a chip.",
+   "classes": [
+    "iv-lx-chip ivc-root",
+    "iv-lx-chip"
+   ],
+   "text": "D♭C♯"
+  },
+  {
+   "id": "g117",
+   "kind": "link",
+   "elements": 28,
+   "target": "button · quiet",
+   "note": "A chord name that plays or opens the chord.",
+   "classes": [
+    "ivc-type"
+   ],
+   "text": "C major"
+  },
+  {
+   "id": "g118",
+   "kind": "button",
+   "elements": 6,
+   "target": "button · quiet small",
+   "note": "",
+   "classes": [
+    "iv-btn is-small is-quiet",
+    "iv-btn is-quiet is-small"
+   ],
+   "text": "Chord Ear · Major or minor"
+  },
+  {
+   "id": "g119",
+   "kind": "link",
+   "elements": 320,
+   "target": "link",
+   "note": "",
+   "classes": [
+    "iv-term iv-terms-name"
+   ],
+   "text": "AAB (blues lyric form)"
+  },
+  {
+   "id": "g120",
+   "kind": "button",
+   "elements": 23,
+   "target": "button · quiet small",
+   "note": "",
+   "classes": [
+    "<button>"
+   ],
+   "text": "A"
+  },
+  {
+   "id": "g121",
+   "kind": "link",
+   "elements": 7,
+   "target": "link",
+   "note": "",
+   "classes": [
+    "iv-term"
+   ],
+   "text": "chord box"
+  },
+  {
+   "id": "g122",
+   "kind": "button",
+   "elements": 6,
+   "target": "outside",
+   "note": "Neck furniture: string names and position dots belong to the instrument, not the kit.",
+   "classes": [
+    "udf-sname"
+   ],
+   "text": "E string (6)"
+  },
+  {
+   "id": "g123",
+   "kind": "button",
+   "elements": 4,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "iv-varlink"
+   ],
+   "text": "Em · string by string, then together"
+  },
+  {
+   "id": "g124",
+   "kind": "link",
+   "elements": 2,
+   "target": "link",
+   "note": "",
+   "classes": [
+    "iv-textlink iv-tool-book"
+   ],
+   "text": "Every Em grip"
+  },
+  {
+   "id": "g125",
+   "kind": "button",
+   "elements": 1,
+   "target": "button · quiet",
+   "note": "Had no shape of its own.",
+   "classes": [
+    "<summary>"
+   ],
+   "text": "Check your answer"
+  },
+  {
+   "id": "g126",
+   "kind": "link",
+   "elements": 1,
+   "target": "link",
+   "note": "",
+   "classes": [
+    "<a>"
+   ],
+   "text": "the Chord book"
+  },
+  {
+   "id": "g127",
+   "kind": "link",
+   "elements": 2,
+   "target": "link",
+   "note": "",
+   "classes": [
+    "<a>"
+   ],
+   "text": "JustinGuitar · E minor chord"
+  },
+  {
+   "id": "g128",
+   "kind": "button",
+   "elements": 2,
+   "target": "card · pressable",
+   "note": "",
+   "classes": [
+    "iv-pathnav-prev",
+    "iv-pathnav-next"
+   ],
+   "text": "PREVIOUS Keep a beat through a rest"
+  },
+  {
+   "id": "g129",
+   "kind": "button",
+   "elements": 2,
+   "target": "link",
+   "note": "",
+   "classes": [
+    "<a>"
+   ],
+   "text": "Chords and chord symbols Read a chor"
+  },
+  {
+   "id": "g130",
+   "kind": "surface",
+   "elements": 68,
+   "target": "card · panel",
+   "note": "",
+   "classes": [
+    "iv-check",
+    "ivtb-quick",
+    "ivtb-cardwrap is-v2"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g131",
+   "kind": "nav",
+   "elements": 2,
+   "target": "segment · rail, chosen",
+   "note": "Was a tint of the place colour. The kit uses a cloth edge.",
+   "classes": [
+    "iv-navitem is-on"
+   ],
+   "text": "Practice"
+  },
+  {
+   "id": "g132",
+   "kind": "button",
+   "elements": 1,
+   "target": "button · primary",
+   "note": "",
+   "classes": [
+    "iv-btn is-primary"
+   ],
+   "text": "Start session"
+  },
+  {
+   "id": "g133",
+   "kind": "button",
+   "elements": 1,
+   "target": "button",
+   "note": "",
+   "classes": [
+    "iv-pr5-round"
+   ],
+   "text": "1 Note Finder Name the note"
+  },
+  {
+   "id": "g134",
+   "kind": "button",
+   "elements": 2,
+   "target": "button",
+   "note": "",
+   "classes": [
+    "iv-pr5-round"
+   ],
+   "text": "2 Tonal Gravity 1–2–3 gravity"
+  },
+  {
+   "id": "g135",
+   "kind": "field",
+   "elements": 1,
+   "target": "next pass · field",
+   "note": "",
+   "classes": [
+    "<input>"
+   ],
+   "text": "Search practice drills and courses"
+  },
+  {
+   "id": "g136",
+   "kind": "segment",
+   "elements": 2,
+   "target": "chip · filter, on",
+   "note": "",
+   "classes": [
+    "iv-pr5-cat is-on",
+    "iv-find-scope"
+   ],
+   "text": "All (18)"
+  },
+  {
+   "id": "g137",
+   "kind": "segment",
+   "elements": 6,
+   "target": "chip · filter",
+   "note": "",
+   "classes": [
+    "iv-pr5-cat"
+   ],
+   "text": "Fretboard 2"
+  },
+  {
+   "id": "g138",
+   "kind": "button",
+   "elements": 18,
+   "target": "card · pressable",
+   "note": "",
+   "classes": [
+    "iv-pr5-drill is-geo",
+    "iv-pr5-drill is-scales",
+    "iv-pr5-drill is-chords",
+    "iv-pr5-drill is-rhythm"
+   ],
+   "text": "Note Finder Fretboard 6 levels Name "
+  },
+  {
+   "id": "g139",
+   "kind": "surface",
+   "elements": 2,
+   "target": "card",
+   "note": "",
+   "classes": [
+    "iv-pr5-today",
+    "iv-pr5-spot"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g140",
+   "kind": "chip",
+   "elements": 1,
+   "target": "button small",
+   "note": "An answer or a choice of note: a key, not a chip.",
+   "classes": [
+    "iv-chip iv-x3-lv is-on"
+   ],
+   "text": "1 Name the note"
+  },
+  {
+   "id": "g141",
+   "kind": "chip",
+   "elements": 5,
+   "target": "button small",
+   "note": "An answer or a choice of note: a key, not a chip.",
+   "classes": [
+    "iv-chip iv-x3-lv"
+   ],
+   "text": "2 One string"
+  },
+  {
+   "id": "g142",
+   "kind": "button",
+   "elements": 12,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "iv-pr-note"
+   ],
+   "text": "C"
+  },
+  {
+   "id": "g143",
+   "kind": "nav",
+   "elements": 3,
+   "target": "segment · rail, chosen",
+   "note": "Was a tint of the place colour. The kit uses a cloth edge.",
+   "classes": [
+    "iv-navitem is-on"
+   ],
+   "text": "Jam"
+  },
+  {
+   "id": "g144",
+   "kind": "button",
+   "elements": 3,
+   "target": "card · pressable",
+   "note": "",
+   "classes": [
+    "ivj-trackbar"
+   ],
+   "text": "Four-chord loop Loop · C major · 92 "
+  },
+  {
+   "id": "g145",
+   "kind": "button",
+   "elements": 3,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "ivj-shapesbtn"
+   ],
+   "text": "Shapes"
+  },
+  {
+   "id": "g146",
+   "kind": "button",
+   "elements": 3,
+   "target": "card · pressable",
+   "note": "",
+   "classes": [
+    "<button>"
+   ],
+   "text": "1 C I home"
+  },
+  {
+   "id": "g147",
+   "kind": "chip",
+   "elements": 3,
+   "target": "button small",
+   "note": "Opens or changes something, so it is a button.",
+   "classes": [
+    "ivj-meter-pill"
+   ],
+   "text": "4/4"
+  },
+  {
+   "id": "g148",
+   "kind": "button",
+   "elements": 3,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "ivj-loopbtn is-section"
+   ],
+   "text": "Loop"
+  },
+  {
+   "id": "g149",
+   "kind": "button",
+   "elements": 6,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "iv-btn is-quiet is-small"
+   ],
+   "text": "Listen"
+  },
+  {
+   "id": "g150",
+   "kind": "surface",
+   "elements": 3,
+   "target": "card",
+   "note": "",
+   "classes": [
+    "iv-dock is-jam ivj-dock"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g151",
+   "kind": "button",
+   "elements": 3,
+   "target": "button · quiet",
+   "note": "",
+   "classes": [
+    "iv-btn is-quiet"
+   ],
+   "text": "Close"
+  },
+  {
+   "id": "g152",
+   "kind": "segment",
+   "elements": 1,
+   "target": "chip · filter, on",
+   "note": "",
+   "classes": [
+    "ivtb-fchip is-on"
+   ],
+   "text": "Quick start"
+  },
+  {
+   "id": "g153",
+   "kind": "segment",
+   "elements": 3,
+   "target": "chip · filter",
+   "note": "",
+   "classes": [
+    "ivtb-fchip"
+   ],
+   "text": "Recents"
+  },
+  {
+   "id": "g154",
+   "kind": "button",
+   "elements": 1,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "ivtb-qbtn is-primary"
+   ],
+   "text": "Four Chords in G Em–C–G–D · 92 bpm ·"
+  },
+  {
+   "id": "g155",
+   "kind": "button",
+   "elements": 1,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "ivtb-qbtn"
+   ],
+   "text": "Save version snapshot Keep this exac"
+  },
+  {
+   "id": "g156",
+   "kind": "segment",
+   "elements": 1,
+   "target": "chip · filter, on",
+   "note": "",
+   "classes": [
+    "ivtb-tab is-on"
+   ],
+   "text": "Whole tracks 67"
+  },
+  {
+   "id": "g157",
+   "kind": "segment",
+   "elements": 1,
+   "target": "chip · filter",
+   "note": "",
+   "classes": [
+    "ivtb-tab"
+   ],
+   "text": "Swap one part Beat · Band · Strum · "
+  },
+  {
+   "id": "g158",
+   "kind": "chip",
+   "elements": 2,
+   "target": "chip · fact",
+   "note": "",
+   "classes": [
+    "ivtb-fchip"
+   ],
+   "text": "Keep my key"
+  },
+  {
+   "id": "g159",
+   "kind": "field",
+   "elements": 1,
+   "target": "next pass · field",
+   "note": "",
+   "classes": [
+    "ivj-tl-q"
+   ],
+   "text": "Search the backing tracks"
+  },
+  {
+   "id": "g160",
+   "kind": "chip",
+   "elements": 1,
+   "target": "chip · filter",
+   "note": "",
+   "classes": [
+    "ivj-tl-chip is-on"
+   ],
+   "text": "All 67"
+  },
+  {
+   "id": "g161",
+   "kind": "chip",
+   "elements": 7,
+   "target": "chip · filter",
+   "note": "",
+   "classes": [
+    "ivj-tl-chip"
+   ],
+   "text": "Yours 1"
+  },
+  {
+   "id": "g162",
+   "kind": "button",
+   "elements": 67,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "ivtb-act"
+   ],
+   "text": "Hear it"
+  },
+  {
+   "id": "g163",
+   "kind": "button",
+   "elements": 67,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "ivtb-star"
+   ],
+   "text": "☆"
+  },
+  {
+   "id": "g164",
+   "kind": "button",
+   "elements": 132,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "ivtb-role"
+   ],
+   "text": "Hear: Chorus"
+  },
+  {
+   "id": "g165",
+   "kind": "button",
+   "elements": 66,
+   "target": "button · toggle, on",
+   "note": "Was filled ink, the same look as a primary action.",
+   "classes": [
+    "ivtb-role is-on"
+   ],
+   "text": "Play melody or double rhythm"
+  },
+  {
+   "id": "g166",
+   "kind": "surface",
+   "elements": 3,
+   "target": "card",
+   "note": "",
+   "classes": [
+    "iv-sheet ivj-sheet ivj-sheet-track",
+    "iv-sheet ivj-sheet ivj-sheet-build",
+    "iv-panel-in"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g167",
+   "kind": "surface",
+   "elements": 4,
+   "target": "sheet",
+   "note": "",
+   "classes": [
+    "iv-sheet-in"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g168",
+   "kind": "surface",
+   "elements": 1,
+   "target": "card · panel",
+   "note": "",
+   "classes": [
+    "ivtb-cardwrap is-on"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g169",
+   "kind": "button",
+   "elements": 1,
+   "target": "button · quiet small",
+   "note": "",
+   "classes": [
+    "iv-btn is-quiet is-small"
+   ],
+   "text": "Undo"
+  },
+  {
+   "id": "g170",
+   "kind": "nav",
+   "elements": 1,
+   "target": "segment · chosen",
+   "note": "Was filled ink, the same look as a primary action.",
+   "classes": [
+    "is-on"
+   ],
+   "text": "Arrangement"
+  },
+  {
+   "id": "g171",
+   "kind": "nav",
+   "elements": 2,
+   "target": "segment",
+   "note": "",
+   "classes": [
+    "<button>"
+   ],
+   "text": "Band"
+  },
+  {
+   "id": "g172",
+   "kind": "chip",
+   "elements": 3,
+   "target": "chip · fact",
+   "note": "",
+   "classes": [
+    "ivst-chip"
+   ],
+   "text": "Pop Rock style"
+  },
+  {
+   "id": "g173",
+   "kind": "button",
+   "elements": 1,
+   "target": "button · primary",
+   "note": "",
+   "classes": [
+    "ivst-blk t-verse is-sel"
+   ],
+   "text": "Verse 4 bars"
+  },
+  {
+   "id": "g174",
+   "kind": "button",
+   "elements": 1,
+   "target": "button · quiet",
+   "note": "",
+   "classes": [
+    "ivst-add"
+   ],
+   "text": "Add a section"
+  },
+  {
+   "id": "g175",
+   "kind": "field",
+   "elements": 1,
+   "target": "next pass · field",
+   "note": "",
+   "classes": [
+    "ivst-secname"
+   ],
+   "text": "Verse"
+  },
+  {
+   "id": "g176",
+   "kind": "chip",
+   "elements": 3,
+   "target": "button small",
+   "note": "Opens or changes something, so it is a button.",
+   "classes": [
+    "ivst-pill",
+    "ivst-pill ivst-hide-xs"
+   ],
+   "text": "Loop"
+  },
+  {
+   "id": "g177",
+   "kind": "button",
+   "elements": 2,
+   "target": "button · quiet small",
+   "note": "Had no shape of its own.",
+   "classes": [
+    "<button>"
+   ],
+   "text": "−"
+  },
+  {
+   "id": "g178",
+   "kind": "button",
+   "elements": 3,
+   "target": "button · toggle, on",
+   "note": "Was filled ink, the same look as a primary action.",
+   "classes": [
+    "is-on"
+   ],
+   "text": "Energy 1: Sparse"
+  },
+  {
+   "id": "g179",
+   "kind": "button",
+   "elements": 2,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "<button>"
+   ],
+   "text": "Energy 4: Big"
+  },
+  {
+   "id": "g180",
+   "kind": "button",
+   "elements": 1,
+   "target": "button · quiet small",
+   "note": "Had no shape of its own.",
+   "classes": [
+    "ivst-link"
+   ],
+   "text": "Verse’s chords: C G Am F"
+  },
+  {
+   "id": "g181",
+   "kind": "segment",
+   "elements": 5,
+   "target": "segment",
+   "note": "",
+   "classes": [
+    "<button>"
+   ],
+   "text": "Live"
+  },
+  {
+   "id": "g182",
+   "kind": "button",
+   "elements": 1,
+   "target": "button · quiet small",
+   "note": "Had no shape of its own.",
+   "classes": [
+    "iv-label"
+   ],
+   "text": "SECTION CHORD CHART & VOICINGS"
+  },
+  {
+   "id": "g183",
+   "kind": "surface",
+   "elements": 1,
+   "target": "card",
+   "note": "",
+   "classes": [
+    "ivst-panel ivst-sec t-verse"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g184",
+   "kind": "surface",
+   "elements": 1,
+   "target": "card · panel",
+   "note": "",
+   "classes": [
+    "ivj-arcbox"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g185",
+   "kind": "segment",
+   "elements": 1,
+   "target": "segment · chosen",
+   "note": "",
+   "classes": [
+    "iv-tonic is-on"
+   ],
+   "text": "C"
+  },
+  {
+   "id": "g186",
+   "kind": "button",
+   "elements": 2,
+   "target": "button",
+   "note": "",
+   "classes": [
+    "ivp-step"
+   ],
+   "text": "−"
+  },
+  {
+   "id": "g187",
+   "kind": "button",
+   "elements": 1,
+   "target": "button",
+   "note": "",
+   "classes": [
+    "ivp-tap"
+   ],
+   "text": "Tap"
+  },
+  {
+   "id": "g188",
+   "kind": "button",
+   "elements": 1,
+   "target": "button · primary",
+   "note": "",
+   "classes": [
+    "ivp-beat-s is-accent"
+   ],
+   "text": "1"
+  },
+  {
+   "id": "g189",
+   "kind": "button",
+   "elements": 4,
+   "target": "button · quiet small",
+   "note": "Had no shape of its own.",
+   "classes": [
+    "ivp-beat-sub"
+   ],
+   "text": "·"
+  },
+  {
+   "id": "g190",
+   "kind": "button",
+   "elements": 3,
+   "target": "button small",
+   "note": "",
+   "classes": [
+    "ivp-beat-s is-click"
+   ],
+   "text": "2"
+  },
+  {
+   "id": "g191",
+   "kind": "surface",
+   "elements": 1,
+   "target": "sheet",
+   "note": "",
+   "classes": [
+    "iv-sheet-in"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g192",
+   "kind": "surface",
+   "elements": 1,
+   "target": "card",
+   "note": "",
+   "classes": [
+    "ivp-dial"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g193",
+   "kind": "surface",
+   "elements": 1,
+   "target": "card · panel",
+   "note": "",
+   "classes": [
+    "ivp-dial-face"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g194",
+   "kind": "button",
+   "elements": 1,
+   "target": "button",
+   "note": "",
+   "classes": [
+    "iv-btn ivtn-tuning"
+   ],
+   "text": "Guitar · Standard"
+  },
+  {
+   "id": "g195",
+   "kind": "button",
+   "elements": 6,
+   "target": "button",
+   "note": "",
+   "classes": [
+    "iv-btn ivtn-key"
+   ],
+   "text": "E 2"
+  },
+  {
+   "id": "g196",
+   "kind": "button",
+   "elements": 1,
+   "target": "button",
+   "note": "",
+   "classes": [
+    "iv-btn ivtn-auto is-target"
+   ],
+   "text": "Auto"
+  },
+  {
+   "id": "g197",
+   "kind": "button",
+   "elements": 4,
+   "target": "button · quiet",
+   "note": "Had no shape of its own.",
+   "classes": [
+    "<summary>"
+   ],
+   "text": "Options"
+  },
+  {
+   "id": "g198",
+   "kind": "field",
+   "elements": 1,
+   "target": "next pass · field",
+   "note": "",
+   "classes": [
+    "<input>"
+   ],
+   "text": "Find"
+  },
+  {
+   "id": "g199",
+   "kind": "segment",
+   "elements": 6,
+   "target": "chip · filter",
+   "note": "",
+   "classes": [
+    "iv-find-scope"
+   ],
+   "text": "Fretboard"
+  },
+  {
+   "id": "g200",
+   "kind": "button",
+   "elements": 1,
+   "target": "card · pressable",
+   "note": "",
+   "classes": [
+    "iv-find-item"
+   ],
+   "text": "Tune up and meet the strings Guitar,"
+  },
+  {
+   "id": "g201",
+   "kind": "button",
+   "elements": 16,
+   "target": "card · pressable",
+   "note": "",
+   "classes": [
+    "iv-find-item"
+   ],
+   "text": "Practice · Today Three short rounds,"
+  },
+  {
+   "id": "g202",
+   "kind": "surface",
+   "elements": 1,
+   "target": "card",
+   "note": "",
+   "classes": [
+    "iv-find-field"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g203",
+   "kind": "field",
+   "elements": 1,
+   "target": "next pass · field",
+   "note": "",
+   "classes": [
+    "iv-set-search"
+   ],
+   "text": "Find a setting"
+  },
+  {
+   "id": "g204",
+   "kind": "nav",
+   "elements": 1,
+   "target": "segment · chosen",
+   "note": "",
+   "classes": [
+    "iv-set-tab is-on"
+   ],
+   "text": "Look & display Paper · Standard"
+  },
+  {
+   "id": "g205",
+   "kind": "nav",
+   "elements": 4,
+   "target": "segment",
+   "note": "",
+   "classes": [
+    "iv-set-tab"
+   ],
+   "text": "Sound & engine 80% · Auto"
+  },
+  {
+   "id": "g206",
+   "kind": "slider",
+   "elements": 1,
+   "target": "next pass · slider",
+   "note": "",
+   "classes": [
+    "iv-range"
+   ],
+   "text": "0.8"
+  },
+  {
+   "id": "g207",
+   "kind": "link",
+   "elements": 14,
+   "target": "link",
+   "note": "",
+   "classes": [
+    "<a>"
+   ],
+   "text": "CC BY 3.0"
+  },
+  {
+   "id": "g208",
+   "kind": "label",
+   "elements": 3,
+   "target": "chip · fact",
+   "note": "",
+   "classes": [
+    "iv-set-badge"
+   ],
+   "text": "1X ACTIVE"
+  },
+  {
+   "id": "g209",
+   "kind": "surface",
+   "elements": 5,
+   "target": "card · panel",
+   "note": "",
+   "classes": [
+    "iv-sheet-sec iv-set-card",
+    "iv-sheet-sec iv-data iv-set-card",
+    "iv-about iv-set-card"
+   ],
+   "text": ""
+  },
+  {
+   "id": "g210",
+   "kind": "surface",
+   "elements": 2,
+   "target": "card · panel",
+   "note": "",
+   "classes": [
+    "iv-set-bridge"
+   ],
+   "text": ""
+  }
+ ]
+}

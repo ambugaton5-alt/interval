@@ -597,7 +597,6 @@
           oninput: (e) => {
             const val = Number(e.target.value);
             const cur = songOf(jam);
-            if (cur) cur.room = val;
             try { b0.setRoom && b0.setRoom(cur ? cur.reverb || 'room' : 'room', val); } catch (err) {}
           },
           onchange: (e) => commit(jam, (s) => (s.room = Number(e.target.value)), 'Space set'),
@@ -606,7 +605,7 @@
           h('button', { type: 'button', class: 'ivst-tog is-plain', 'data-k': 'band-bleed', 'aria-pressed': ((b0.getBleed ? b0.getBleed() : 0.075) > 0.001) ? 'true' : 'false', title: 'Subtle 2 ms high-passed drum and amp room cross-bleed for live studio cohesion', onclick: () => { const on = !((b0.getBleed ? b0.getBleed() : 0.075) > 0.001); b0.setBleed && b0.setBleed(on ? 0.075 : 0); jam.render(); } }, 'Studio Bleed'),
           h('button', { type: 'button', class: 'ivst-tog is-plain', 'aria-pressed': song.phoneBass ? 'true' : 'false', title: 'Adds harmonics so bass lines are audible on small speakers', onclick: () => commit(jam, (s) => (s.phoneBass = !s.phoneBass)) }, 'Phone speaker bass'),
           h('button', { type: 'button', class: 'ivst-tog is-plain', 'aria-pressed': 'false', title: 'Same parts, new human variations', onclick: () => commit(jam, (s) => (s.seed = 1 + Math.floor(Math.random() * 1e6)), 'A new take') }, 'New take'))),
-      rigSection(jam));
+      jam.wmode === 'studio' ? null : rigSection(jam));
   }
 
   // ------------------------------------------------------------------ Brain v2.8 · EnergyConductor Arc (Build > Arrangement)
@@ -667,15 +666,19 @@
     }
     return rigUiWait;
   }
-  function rigSection(jam) {
+  function rigSection(jam, studio) {
     const b0 = B();
     if (!b0 || !b0.getRigs) return null;
     const host = h('div', { class: 'ivj-rigbox', 'data-k': 'jam-rig-section' });
+    const mount = ui => ui.mount(host, jam, studio && (() => ready(jam) && songOf(jam)?.band
+      ? h('div', { class: 'ivst' }, bandPanel(jam, songOf(jam))) : null));
     if (window.IVRigUI) {
-      window.IVRigUI.mount(host, jam);
+      mount(window.IVRigUI);
     } else {
-      host.replaceChildren(h('div', { class: 'ivj-righead' }, h('h3', { class: 'ivj-brand-h' }, brandSpan('tone-rack'), 'Tone Rack'), h('span', { class: 'iv-note' }, 'Loading 24 tone rigs…')));
-      loadRigUi().then((ui) => { if (host.isConnected) ui.mount(host, jam); }, () => { if (host.isConnected) host.replaceChildren(h('p', { class: 'iv-note' }, 'Tone rigs didn’t load.')); });
+      host.textContent = studio ? 'Loading…' : 'Tone Rack';
+      loadRigUi().then(ui => { if (host.isConnected) mount(ui); }, () => {
+        if (host.isConnected) host.replaceChildren(h('button', { type: 'button', class: 'iv-btn', onclick: () => jam.render() }, 'Retry'));
+      });
     }
     return host;
   }
@@ -741,7 +744,7 @@
       return true;
     },
     energyArcPanel(jam) { return energyArcBox(jam); },
-    rigPanel(jam) { return rigSection(jam); },
+    rigPanel: rigSection,
     band(jam) {
       if (!ready(jam)) return false;
       const song = songOf(jam);

@@ -1,3 +1,84 @@
+# Interval · evidence and release status
+
+**12 December 2026 · Local working copy** · [Roadmap](ROADMAP.md) · [Player review](CHRIS.md) · [Coordination](HANDOFF.md)
+
+**Release held.** The integration checkout is on `integration/dec11` at `bc21e71` with substantial local changes. A clean checkout of that commit alone will not reproduce this work. Fable reports separate uploads to GitHub `main`. No hosted build was checked or published in this planning pass. The Android preview is older and has its own storage.
+
+## Audio quality · 13 December
+
+On the local working copy with page SHA-256 prefix `f405d4bae27d`, the [focused checks](SOUND_ROADMAP.md#reproduce-the-first-checks) passed 55/55, Music Brain 32/32 and disposable browser tests 3/3. The builder matched sources with 11 library advisories. The 66-track audit repeated the seed-21 loop and finite fingerprint `0edabec41dea` with input fingerprint `e241a596489a`. Nine electric pairings still need review. Standard and Studio matched the edited crunch render within the −85 dBFS residual limit. Both factory controls differed as expected.
+
+The [five WAV measurements](audit/mastering-dec13/README.md) and [PC timing comparison](../performance/pc/sync.md) belong to their recorded builds. The saved PC results passed verification. Frame pacing, physical output and listening remain open. See [next experiments](SOUND_ROADMAP.md#next-experiments) for the volume and placement checks.
+
+## What was checked
+
+The table below records the 12 December checkpoint.
+
+| Check | Result during consolidation | Limits |
+| --- | --- | --- |
+| Node builder and live lint | Passed. 183 readings, 209 examples, two staged files. After the third reported editorial batch the builder showed 10 advisories. | Warnings moved during editing. At that check the SHA-256 prefixes were `a4237c1f10ae` for index.html, `6eb5dadc45a3` for content-text.json and `3c7d931fad5f` for content.json. |
+| Default runner | 6/6 suites, including 43 focused tests. Matched 66 seeded arrangements and exercised 37 keyboard styles. | The catalogue in this tree has 66 tracks across 30 families. The older 65-track package and its 29-family report are historical. |
+| Chrome runner | 4/4 groups passed with Playwright and pngjs in disposable profiles. Jam, rig, desktop marker pixels and 16-route smoke including reload. | These runs overlapped editorial work. They do not certify the final corpus, a physical device, microphone, sound or accessibility. |
+| Size check | **Failed.** Raw KB before interaction, measured / cap. Fretboard 2,468 / 2,450, Library 2,203 / 2,186, Jam 2,159 / 2,143. Practice 2,354 without a cap. | Separate recordings. The Python script printed `BUDGET_BYTES FAIL` and exited 0. Gate on the printed result until the runner propagates failure. |
+| Release check | **Failed.** Stale hashes for index.html, lenses.js, practice.js, partner.js, play.js and content.json. | No metadata was rewritten. Recheck on a named, reproducible candidate. |
+
+Earlier measurements and captures belong to their own builds. See [the first integration review](audit/2026-12-11-integration-review.md), [the pre-pilot checkpoint](audit/2026-12-12-app-review.md), [the independent review](audit/2026-12-12-claude-review.md) and [the team record](HANDOFF.md). The checks above were separate runs against a changing worktree.
+
+### What the size limits measure
+
+The [size test](../tests/budget_bytes.py.txt) opens each route in a fresh phone-sized browser, waits six seconds after load and counts the local files requested before interaction. It compares raw file sizes with a separate budget for each route so growth in one place cannot hide behind savings in another. MP3 recordings are tracked separately. The 1.5 MB goal is longer term.
+
+These are project performance targets. They do not limit the full library, recording quality, storage for songs or hosting capacity. Jam requested 2,159 KB before recordings, about 932 KB with estimated compression, plus 15,358 KB of MP3s. Check time to first usable screen and first sound on a real phone before deciding what to defer. A 16 KB overrun alone cannot tell us what a player felt.
+
+## Desktop and phone comparison
+
+On page `723301e1fd2c`, fresh muted Chrome contexts loaded Fretboard through local file interception, tour dismissed, worker blocked, no taps. Wait six seconds after load. Force the two preferences independently. Count unique file bytes and inspect the visible card and glass canvases. At 3440 × 1440 with browser pixel ratio 1 the [app’s scaling](../src/page/blocks/68-iv-scale.js) exposed 1720 × 720 at ratio 2.
+
+| View and settings | Files excluding MP3 | MP3 | Each visible neck canvas |
+| --- | ---: | ---: | ---: |
+| Phone 390 × 844, Standard | 2.467 MB | 5.909 MB | 2,136 × 654 |
+| Desktop, Standard | 2.467 MB | 5.909 MB | 2,890 × 654 |
+| Desktop, High graphics and Standard audio | 2.467 MB | 5.909 MB | 4,335 × 981 |
+| Desktop, High graphics and Studio audio | 2.515 MB | 33.401 MB | 4,335 × 981 |
+
+The first desktop Standard run requested about 1 KB more. Numbers above use the repeat for desktop. On this view High drew 4.25 million pixels per layer versus 1.89 million. A proposed 4× scale on the same 1,445 × 327 surface would draw 7.56 million, about 78% more than High. The [renderer](../src/page/blocks/19-fw-script.js) already allows 16 million on High, but the quality selector caps scale at 3×. Raising the pixel ceiling alone would do nothing here. No hardware frame-rate or perceptual gain has been measured.
+
+The acoustic maps contain 75 Standard and 375 HD zones. Studio requested both banks. The HD bank adds 27.49 MB in MP3s. All 114 current MP3 files in inst and kits total 248.8 MiB. A 320 MiB disk budget would fit those files once by size, subject to browser quota, [worker limits](../src/pwa/sw.js) and other entries. Storage cannot create missing performances, improve a poor recording or guarantee glitch-free real-time playback.
+
+## Outstanding verification
+
+| Owner | Before closure |
+| --- | --- |
+| Astra · first fixes | Reproduce cold timing with saved and default values. Check accessible labels, actual beat interval and first paint. Prove the injected three-chord case fails safely at every boundary. Add small-screen answer visibility and negative controls for the cue, figure and lesson caption. |
+| Opus · editorial and interaction | Verify each patch in context, especially examples, variations, locked check blocks, tuning and path order. Check the restored E09, E21 and HLS chips by ear. Preserve HLS membership while checking labels. Review each tool proposal against its sentence. Recheck Tap, Wait, unavailable input and direct entry. |
+| Astra · legacy checks | Reproduce rhythm’s 90/92 assumptions, press scale and armed/down timing, gesture distance, intercepted Python smoke and Call & Answer, retired Jam tray selectors and any flaky delayed preview, amp or entry animation. Rerun trust, store, quality, library, Jam, typography, tokens, cascade, icons, route, feel and browser checks against the same source. Do not relax a limit to get green. |
+| Both · compatibility | Test 360 × 655, 375 × 667 and 812 high, 390 × 844, 412 × 749, 808 × 325 and 707 × 284, tablet, 1366 × 768, 1440 × 900, 1720 × 720, 2560, ultrawide and 4K. Check short-screen fallback, both themes, Standard and High, touch, keyboard, focus, contrast, large text, greyscale, reduced motion and a real screen reader. Aim for one tab stop and spoken pitches on the neck. |
+| Astra · systems | Compare both builders, hashed lazy modules, launcher and site exclusions from a clean base. Exercise two tabs, old and malformed backups, refused storage, rollback, interrupted service worker upgrade, revisioned sample caching, pruning, missing packs, offline restart and an uncached choice. Verify the effective update and rollback paths. |
+| Astra · sound and device | Follow the [audio plan](SOUND_ROADMAP.md). Check eight-cycle parity, source coverage, legacy rigs, first usable view and note, audio alignment, CPU, memory, lost audio focus, quality changes, zoom, frame times and long play. Verify real WebView, orientation, files, packs, mic and MIDI separately. No private recordings. |
+| Opus and Chris · human review | Use [the playtests](CHRIS.md) when a comparison is ready. Record the build, device and observation. Keep pass, heard, played, approved and deployed separate. |
+
+## Repeat from the integration root
+
+```sh
+node dev/tools/handoff.mjs
+git status -sb
+git worktree list
+node dev/tools/build_node.mjs check
+node dev/tests/run.mjs
+node dev/tests/run.mjs --browser
+node dev/corpus/cli.mjs lint --live
+node dev/corpus/cli.mjs lint
+node dev/tests/corpus_preservation.mjs
+node dev/corpus/cli.mjs build --dry-run
+node dev/project/handoffs/u13-correction/verify.mjs --builder
+python tools/release.py check
+```
+
+The browser runner needs Chrome, Playwright and pngjs. The default runner can also exercise Chrome in its phone stage test. Inspect skips. For sizes use `python dev/tests/budget_bytes.py.txt <harness-directory> . --detail` with the [harness](../tests/harness.py.txt), Python Playwright and CHROME set to the installed browser. The [corpus guide](../corpus/README.md) explains the advisory list and write checks. These are reproduction instructions, not a claim that every listed command ran in this pass.
+
+<details>
+<summary>Historical status through 11 December · superseded as a work order</summary>
+
 # Interval: state of the project
 
 **Conversation 10 handoff update.** [Claude’s revised brief](handoffs/conv10-claude-content-outline.md) includes a private u14 pilot with an isolated build check. The live library remains at 183 readings. The historical engineering results below do not establish release readiness. Verify the existing layer survives staging before any writing corpus build. See the brief for the u13 corrections and the separate song backlog.
@@ -12,7 +93,7 @@ whenever production changes. Last verified: 11 December 2026 (unified implementa
 3. **Planning & Research Pillars (Synced 11 Dec 2026):**
    - `research/sentiment-aha-moments.md`: Reddit, YouTube, forum, and app-review breakthrough ("holy shit it finally clicked") research & competitor gap analysis, mapped directly into Conv 06–10.
    - `../design/LEXICON.md`: Memorable names, Folio branding, and unique 24 px bespoke icon specifications for every Place, Practice Skill Area, and tool (`N2`/`N3`).
-   - `interval-unified-implementation-packages-2026-12-11-v11-synced-conv09-11-12.zip` (also in `dev/packages/`): Fully synced, self-contained per-conversation specs, status logs & execution prompts (`conv-01`–`conv-12`), synced after Convs 01–09 + 11–12 + Practice v5 polish (**`conv-10` is the sole remaining implementation conversation**).
+   - `dev/packages/interval-unified-implementation-packages-2026-12-11-v11-synced-conv09-11-12.zip`: Fully synced, self-contained per-conversation specs, status logs & execution prompts (`conv-01`–`conv-12`), synced after Convs 01–09 + 11–12 + Practice v5 polish (**`conv-10` is the sole remaining implementation conversation**).
 4. **`handoffs/`**: where each lane stopped and what comes next — updated 11 Dec 2026: `r-phase.md` (§8 Marker Realism completed, §9 `R2b` Dark Mode brighter legible markers completed), `practice-next.md` (§D Practice v4 Skill-Area hubs, 6 Guided Courses, 5-tool No-Clock Wait Mode & Unified Adaptive Coach SRS implemented & verified locally in Convs 07–08), `pc-uke.md` (§E Ukulele `U1` `FDCAG`/Practice/Campanella implemented & verified locally in Conv 07; `U2` curriculum & strokes in Conv 10), plus `trust-2.md`, `library.md`, `folio.md`, `rhythm.md`, `phase-1.md`, `phase-3.md`.
 5. **`DECISIONS.md`**: what has been decided since the move to git, and why.
 6. **`../README.md`**: how the build is made, the rules for changing it, the standing design decisions.
@@ -95,3 +176,5 @@ The audit of 3 December 2026 is a Claude Doc (https://claude.ai/artifact/RAzV6t5
 - A new origin (preview, custom domain) is a new, empty app as far as the browser is concerned.
 - Do not weaken a check to get a pass. If a ceiling must move, move it once, with the reason beside it.
 - "Implemented", "committed", "tested", "deployed" and "confirmed by Chris" are five different words.
+
+</details>

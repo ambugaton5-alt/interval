@@ -1,0 +1,252 @@
+
+node --test dev/tests/bar_guard.mjs dev/tests/brain_start.mjs dev/tests/corpus_preservation.mjs dev/tests/download_status.mjs dev/tests/edit_release.mjs dev/tests/harmony_cues.mjs dev/tests/input_lifecycle.mjs dev/tests/jam_sync.mjs dev/tests/lesson_evidence.mjs dev/tests/live_library.mjs dev/tests/loudness.mjs dev/tests/master_meter.mjs dev/tests/music_pilot.mjs dev/tests/performance.mjs dev/tests/phone_stage.mjs dev/tests/runtime_safety.mjs dev/tests/score_release.mjs dev/tests/sound_audit.mjs dev/tests/sounding_segments.mjs dev/tests/worker_accounting.mjs
+✔ a second tab cannot retarget edits or overwrite a newer version (42.7242ms)
+✔ refused song writes survive mixer changes and retry without polluting a backup (9.3969ms)
+✔ concurrent commits serialize and the losing edit survives restart outside backups (19.6582ms)
+✔ a new loop inherits Space and retains its own edits after the default changes (24.608ms)
+✔ replacing an untouched preset cannot prune a newer edit from another tab (27.9641ms)
+✔ all starting templates and Library progressions fit the editor (18.5262ms)
+ℹ 61 templates and 169 progressions
+✔ a third change cannot be truncated on any arrangement or playback path (26.1025ms)
+✔ a rejected live edit cannot poison the next tempo change (6.2562ms)
+✔ rejected edits leave the active song, stored data and new draft intact (5.2574ms)
+✔ restore refuses a destructive import and an older local original remains exportable (22.1602ms)
+✔ live and offline guitar routing agree on style, chosen rig and tempo (23.2495ms)
+✔ arrangement waits past the optional sounds deadline and matches a warm session (7146.7664ms)
+ℹ 66 seeded full event lists match
+✔ empty staging never rewrites or unlinks the layer (355.6141ms)
+✔ a partial lesson edit is idempotent and preserves patches, paths and other lessons (854.3084ms)
+✔ a shrinking path is refused before writing, including in preview (347.6622ms)
+✔ a reproducible build with broken live copy fails check even with empty staging (3734.0565ms)
+✔ the linked ukulele pilot compiles without displacing existing library content (3814.8947ms)
+✔ only reopening the exact, valid backup updates the verified date (6.2653ms)
+✔ the native queue distinguishes cancellation, failed writes and close confirmation (2.211ms)
+✔ an edit keeps a held key until release and cancels future attacks, even across another edit (151.0221ms)
+✔ edits beyond the scheduling horizon and at the seam release keys in every active style (35749.7608ms)
+ℹ 37 active keys styles
+✔ the anchors a guitarist would write by hand (1.9246ms)
+✔ every change in the 30 progressions has an agreed sentence, and no other (3.5184ms)
+✔ every cue is true of the two chords (3.0583ms)
+✔ a cue fits two lines on a phone and keeps the house voice (0.475ms)
+✔ MIDI grants, unplugged ports and replacement devices cannot resume stopped input (3.8207ms)
+✔ The playable page requests the matching stroke dispatcher (2.7003ms)
+✔ Upstroke, unisons and repeated positions at 44100 (3.7958ms)
+✔ Upstroke, unisons and repeated positions at 48000 (2.7964ms)
+✔ A newly measured chord starts at its actual attack on the first eligible draw (0.7559ms)
+✔ If the exact octave is outside the diagram, use the played pitch class (0.7809ms)
+✔ Stop or tempo replacement cancels queued, waiting and half-played strokes (0.8665ms)
+✔ A stale draw cannot relight the neck after a long pause (0.6637ms)
+✔ Keys retain the existing diagram sweep and a tap retains its own lamp (0.8085ms)
+✔ score checkout preserves onsets, lengths and tempo at two speeds for every variant (146.2362ms)
+✔ lesson player applies tempo once to both authored seconds and legacy beats (22.723ms)
+✔ finishing Wait after a correction on each chord records no first-try hits (1.3036ms)
+✔ two B03 reveals and an interrupted check leave the schedule alone, one answer counts once (2.354ms)
+✔ a late duplicate does not replace the latest input evidence or award another review (1.1184ms)
+✔ a demo or self-rating cannot pass a linked reading or grade a practice level (3.0758ms)
+✔ Lenses keeps 0/0, guided attempts and self reports outside verified evidence (2.1141ms)
+✔ live CLI reports the shipped reading and example counts separately from staging (519.7926ms)
+✔ a broken live item fails without any staged input (207.7586ms)
+✔ grips and labs respect the instrument, short strings and MIDI order (479.6064ms)
+✔ 44100 Hz · 3341 #1–5 integrated, absolute gate, relative gate and energy averaging (849.6011ms)
+✔ 44100 Hz · 3341 #9,10,12,13 momentary and short-term windows including offset bursts (485.9366ms)
+✔ 44100 Hz · 3342 #1–4 long-form range and relative gate (402.2368ms)
+✔ 44100 Hz · 3341 #15–19 true peak including above-full-scale reconstruction (30.2083ms)
+✔ 44100 Hz · complete boundaries, gated silence, right only, cancellation and DC (49.3721ms)
+✔ 48000 Hz · 3341 #1–5 integrated, absolute gate, relative gate and energy averaging (619.9372ms)
+✔ 48000 Hz · 3341 #9,10,12,13 momentary and short-term windows including offset bursts (196.0467ms)
+✔ 48000 Hz · 3342 #1–4 long-form range and relative gate (310.2305ms)
+✔ 48000 Hz · 3341 #15–19 true peak including above-full-scale reconstruction (25.4593ms)
+✔ 48000 Hz · complete boundaries, gated silence, right only, cancellation and DC (43.6714ms)
+✔ PCM16, PCM24, PCM32 and float32 WAVs preserve polarity, channel order and full scale (2.1294ms)
+✔ refuse malformed, missing, non-finite, and unsupported input (0.57ms)
+✔ reported peak follows actual stereo samples at pan -1, 44100 (61.0102ms)
+✔ reported peak follows actual stereo samples at pan 1, 44100 (48.955ms)
+✔ reported peak follows actual stereo samples at pan -1, 48000 (43.5383ms)
+✔ reported peak follows actual stereo samples at pan 1, 48000 (43.9033ms)
+✔ meter holds both extrema across all six blocks and clears them after reporting (38.6859ms)
+✔ the current Four Chords arrangement reopens with its written piano and form (301.7635ms)
+✔ Four Chords reopens at seed 21 and both arcs retain the chart (0.5975ms)
+ℹ Factory seeds varied across eight loads: true
+✔ flat isolates the double and opens beat two of bar four with sustained piano (0.2291ms)
+✔ verse-chorus isolates the double and opens beat two of bar four with sustained piano (0.1117ms)
+✔ the acoustic turn moves one finger and leaves the other strings ringing (16.132ms)
+✔ a loop carries open G through the walk up to C, the finite ending rings (2.109ms)
+✔ editable sweeps use real positions and track every string through all chord pairs (667.0888ms)
+✔ note preparation removes long lead-ins while keeping the tail, and hand contact fades smoothly (2.7221ms)
+✔ one native phrase replaces every brush and carries the common C across its entrance (10.5472ms)
+✔ the mic edit keeps the first three bars together and excludes the Em attack (82.4729ms)
+✔ the four brushes have distinct rhythms and low strings clear before the next bass movement (1.9307ms)
+✔ attack preparation leaves the low strings and sustained sound untouched, even on repeated choices (5.3927ms)
+✔ S1 uses the editable twelve bars and keeps the finite C out of the loop (27.7347ms)
+✔ acousticStudy transport queue and export agree at every sample over eight passes (88.0645ms)
+✔ editableStudy transport queue and export agree at every sample over eight passes (87.3599ms)
+✔ heavy score exposes missing doubles instead of accepting retuned substitutes (9.0716ms)
+✔ an independent sketch can answer on the second pass without moving the chart (5.2081ms)
+✔ phone stage, Play and Write: the chords and every string on the first screen (40717.5478ms)
+✔ a refused preset restore rolls back songs, preserves the original bank and rejects unrelated keys (6.7395ms)
+✔ exact score chords use the playing context clock (2.6981ms)
+✔ invalid frames cannot block later worklet events (23.7158ms)
+✔ worker registration defaults off on loopback and on for secure sites (6.8526ms)
+✔ every precached file contributes its bytes to the built cache version (33.8552ms)
+✔ private attachments stay outside the site and Git (1.2328ms)
+✔ old score end leaves a replacement sounding (same pitch, 44100 Hz) (144.0417ms)
+✔ old score end leaves a replacement sounding (new pitch, 44100 Hz) (135.2487ms)
+✔ old score end leaves a replacement sounding (untagged note, 44100 Hz) (122.6502ms)
+✔ matching score end releases a guitar recording mid-block (44100 Hz) (18.3473ms)
+✔ expired guitar recording recycled by a piano ignores the old damp (44100 Hz) (32.7044ms)
+✔ manual damp and Stop override named holds (44100 Hz) (26.0825ms)
+✔ old score end leaves a replacement sounding (same pitch, 48000 Hz) (134.1205ms)
+✔ old score end leaves a replacement sounding (new pitch, 48000 Hz) (103.9671ms)
+✔ old score end leaves a replacement sounding (untagged note, 48000 Hz) (114.8978ms)
+✔ matching score end releases a guitar recording mid-block (48000 Hz) (17.6075ms)
+✔ expired guitar recording recycled by a piano ignores the old damp (48000 Hz) (29.7435ms)
+✔ manual damp and Stop override named holds (48000 Hz) (24.4539ms)
+✔ a finite hit honours the last segment, including slash bass zero and transposition (69.2186ms)
+✔ explicit, preferred, style, missing and bypassed rigs remain distinguishable (19.0414ms)
+✔ seeded full catalogue repeats across fresh sessions with valid endings and factory references (8747.977ms)
+ℹ 66 tracks, 24 rigs, {"bypass":14,"match":38,"off":6,"review":8}
+✔ split chords, guide tones and explanations follow every catalogue mark (2564.6308ms)
+ℹ 66 tracks · 2148 chord marks in 2095 bars
+✔ finite endings, repeating vamps and a borrowed iv have distinct evidence (24.368ms)
+✔ concurrent cold fills obey the entry limit and survive a worker restart (121.4874ms)
+✔ requested audio revisions are separate and counted after restart (1.6923ms)
+✔ a lost metadata write triggers reconciliation on the next mutation (2.1291ms)
+✔ restart prunes the oldest sample when byte budget is exceeded (0.8233ms)
+ℹ tests 106
+ℹ suites 0
+ℹ pass 106
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40928.1269
+
+node dev/tests/harmony_truth.mjs --strict
+Harmony truth set · 30 progressions, 132 chords; fixture self-check passed
+analyser: music-brain.js analyzeProgression (v2.8.0)
+
+diagnostic (no form, all loops)
+  progressions read cleanly   15 of 30 (50%)
+  chord functions agreed      132 of 132 (100%)
+  expected cadences found     18 of 33 (55%)
+  cadences that aren't there  0
+  forbidden cadences reported 0
+
+with the form passed
+  progressions read cleanly   30 of 30 (100%)
+  chord functions agreed      132 of 132 (100%)
+  expected cadences found     33 of 33 (100%)
+  cadences that aren't there  0
+  forbidden cadences reported 0
+
+Details, with the form passed:
+
+node dev/project/handoffs/u13-correction/verify.mjs
+u13-bells 
+u13 776
+PASS · 2 linked files, 5 C major grips, 5 open parents, 2 transfer grips, 2 negative controls, 16 events
+
+node dev/tests/music_brain_v2.js.txt
+Running Music Brain v2 & Neural-DSP-Class Rig verification...
+  PASS  Harmonic syntax: Creep (I - III - IV - iv) detects chromatic III, borrowed iv, and plagal resolution
+  PASS  Harmonic syntax: Jazz ii-V-I detects predominant -> authentic dominant -> tonic cadence
+  PASS  Viterbi multi-bar voice leading produces smooth, crossing-free voicings on Creep & ii-V-I
+  PASS  Viterbi bass solver produces stepwise/fourth motion with valid approach notes
+  PASS  CoupledPocketClock is 100% deterministic and locks bass & comping to drummer offsets
+  PASS  Rational-fraction moments work cleanly in 4/4, 3/4, 5/4, 6/8, 7/8, and 12/8
+  PASS  HysteresisGate suppresses -70 dB noise floor while passing -12 dB signal cleanly
+  PASS  TubeBoost tightens sub-bass (<100 Hz) relative to classic 720 Hz midrange hump
+  PASS  ParallaxBass preserves clean sub-bass (<120 Hz) while saturating mids/highs
+  PASS  All rigs.json genre presets (24) render stereo audio with zero NaNs, finite peaks, and clean dynamics
+  PASS  08-iv-band-engine.js compiles cleanly and exposes Hand v2 relMs, round-robin, and kickDuck
+  PASS  09-iv-band.js & 14-fw-amp.js wire IntervalBrain, fx-worklet.js, and rigs.json cleanly
+  PASS  rigForStyle, explainBar, and partnerHarmonicCue produce musically accurate outputs
+  PASS  09-iv-band.js & partner.js wire brainBass, CoupledPocketClock, Hand v2 relMs, auto-rig, and partner cues
+  PASS  fx-worklet.js implements ADAA1 waveshaping, Parallax cab isolation, xfmrDrive, and 8-line Hadamard FDN
+  PASS  ADR-063 tight-genre lock, coupled-oscillator phase correction, and zero first-load byte impact hold
+  PASS  ListenDSP YIN accurately detects A2 (110 Hz), E4 (329.63 Hz), and a +2 semitone bend
+  PASS  MotifOracle performs strictly in-key diatonic sequencing, tonal inversion, and session motif recall
+  PASS  applyInstrumentErgonomics enforces wind breath gaps & guitar hand-span, and coachFeedback works
+  PASS  partner.js cleanly wires MotifOracle, applyInstrumentErgonomics, coachFeedback, and listen-worklet.js
+  PASS  08-iv-band-engine.js implements 2-band dynamic soloist unmasking & 2 ms Studio Bleed Matrix
+  PASS  09-iv-band.js & partner.js wire setSoloist, setBleed, and live mic/lead pocket triggers
+  PASS  reharmonizeProgression applies color extensions, modal interchange, and tritone sub (V7 -> bII7)
+  PASS  guideToneThreads detects half-step resolutions & common tones on ii7-V7-Imaj7, wired in 09-iv-band.js
+  PASS  HabitTracker diagnoses turnaround-rush, missed-guide-tones, narrow-register & overplaying with JSON persistence
+  PASS  generateRemediationDrill builds playable tempo-scaled micro-drills wired into partner.js & 09-iv-band.js
+  PASS  EnergyConductor lifts into climax on intense playing, drops to breakdown on sparse playing, and emits fills/crashes
+  PASS  EnergyConductor named arcs shape multi-bar dynamics & wire into 09-iv-band.js and partner.js
+  PASS  rig/rigs.json provides 24 genre presets across 6 banks (incl. 70s prog & 8-string djent) + 9-group tweak schema
+  PASS  B02 harmonic syntax: plain I-IV-V-I stays tonic (no false SecD/half cadence), while I7->IV is SecD
+  PASS  B02 moment meter adapter: rescales 16-step moment bar objects cleanly to 10-step (5/8) and 12-step (6/8) bars
+  PASS  a rig edit can be reset, saved, reopened and deleted through the band API
+
+ALL 32 MUSIC BRAIN v2 & NEURAL-DSP RIG CHECKS PASSED
+
+node dev/tests/feel_map.js.txt feel.json groove.js dev/src/page/blocks/09-iv-band.js index.html
+  ok   styles: the band has 57 styles, 27 with a drummer and 30 quantised
+  ok   styles: each of the 27 takes the drummer the plan names
+  ok   styles: the 30 others stay quantised (Ska, Salsa, metal, drumless, machine styles, every style outside 4/4)
+  ok   styles: every style is mapped or marked quantised, and every mapped name is a style
+  ok   styles: every mapped style plays in 4/4
+  ok   genres: all 18 library genres are mapped or marked quantised
+  ok   genres: Practice, Odd time and Polyrhythm stay quantised on purpose
+  ok   grooves: every groove named on its own line exists in the library
+  ok   grooves: all 209 grooves resolve to a drummer in feel.json or to none
+  ok   grooves: none outside 4/4 takes a drummer
+  ok   grooves (slice 3): the Afro-Cuban claves and the two ska grooves take no drummer
+       95 of 209 grooves take a drummer; 114 stay quantised
+  ok   drummers: every dataset style the band names (12) has a pick, and its Natural and Loose drummers are in feel.json
+  ok   ear: every dataset style the band names has an ear default (his A/B; unheard Tight) and a loudness strength of 0, 50 or 100
+  ok   ear: a song that never set its timing plays its style’s default (Natural for the five he picked and their sharers, Tight for the rest; no drummer, steady)
+  ok   trial (slice 3 step 5): Funk, Boom Bap and Bossa each have a next drummer in feel.json and a tighter kick-and-snare cap
+  ok   Chris's blind A/B applied (ADR-083): Funk keeps its drummer, held tighter, with no Loose of its own; Latin plays the next drummer; Boom Bap as it was
+  ok   comp (slice 3 step 2): every comping style names a GuitarSet player in feel.json, credited CC BY 4.0
+  ok   comp: no cell under 40 strokes holds an offset; every player’s stroke on the beat is his zero
+  ok   drummers: every mapped style's drummers are binned on its grid (triplets for Jazz Swing and Blues Shuffle)
+  ok   the data: CC BY 4.0, with the attribution the credits carry
+  ok   the data: all 48 entries name their source takes; no cell under 40 hits holds an offset
+  ok   the data: every drummer's kick on the beat is his zero
+  ok   the data: under 30 KB, loaded only with the switch on
+  ok   credits: Settings › Credits names the Groove MIDI Dataset by Google Magenta, CC BY 4.0
+FEEL_MAP PASS
+
+node dev/tests/band_moments.js.txt dev/src/page/blocks/09-iv-band.js moments.js
+  ok   the table: every figure is a sixteen-step bar on lanes a kit has, with strokes the arranger knows
+  ok   every band and family the table names exists
+  ok   every kind of moment is one the director lays out
+  ok   every family has stop-time hits
+  ok   the opening is as written: no plan touches the first two choruses of a loop
+  ok   a pass the director leaves alone arranges exactly as it would with no director
+  ok   no two units running have a moment
+  ok   the same moment never comes twice running
+  ok   a band only plays moments the table allows it
+  ok   the same press of Play gives the same plan
+  57 bands, 8208 choruses, 1596 moments (19.4% of choruses): {"double":14,"stop":284,"up":283,"break":249,"alone":155,"halftime":96,"down":214,"drums":105,"gallop":19,"mosh":43,"riser":120,"blast":14}
+  ok   how often: between one chorus in twelve and one in four
+  ok   every band has at least one moment of its own
+  ok   thrash plays its mosh
+  ok   djent plays its mosh
+  ok   hardcore plays its mosh
+  ok   death plays its blast
+  ok   nwobhm plays its gallop
+  ok   house plays its riser
+  ok   funk plays its drums
+  ok   shuffle plays its stop
+  ok   jazz plays its break
+  ok   reggae plays its down
+  ok   a moment's bar plays the table's kick
+  ok   a breakdown's chugs fall on its kicks
+  ok   the guitar plays only notes of the bar's chord, on the neck, each named fret the note
+  ok   "alone" leaves one player
+  ok   a break is silence after its hit
+  ok   nothing is NaN
+  ok   a song: its first pass is always as written, later passes have moments
+BAND_MOMENTS PASS
+6/6 suites passed
+Browser tests run separately with --browser. Other legacy .txt scripts are outside this suite.
+
+real	0m43.836s
+user	0m0.015s
+sys	0m0.000s
+exit 0

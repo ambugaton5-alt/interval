@@ -1,0 +1,22 @@
+/* Interval kit · card
+   A piece of stock holding one thing.
+     .ik-card              laid on the desk: a lesson, a drill, a song.
+     a.ik-card, button.ik-card   the whole card is the target. It lifts under the pointer.
+     .ik-card.is-panel     a ruled area that groups controls. It is part of the page, so no shadow.
+     .ik-card.is-selected  cloth down the leading edge.
+     .ik-card.is-empty     a well, a sentence saying what would be here, and one way to fill it. */
+.ik-card{
+  box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:var(--ik-2);
+  padding:var(--ik-4);margin:0;border:0;border-radius:var(--ik-r-card);
+  background-color:var(--ik-stock);background-image:var(--ik-tooth);background-blend-mode:soft-light;background-size:240px;
+  color:var(--ik-ink);font:var(--ik-w-text) var(--ik-t-body)/1.45 var(--ik-sans);text-align:left;text-decoration:none;
+  box-shadow:var(--ik-e-laid);
+}
+a.ik-card,button.ik-card{appearance:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:box-shadow var(--ik-fast) var(--ik-ease)}
+a.ik-card:hover,button.ik-card:hover,.ik-card.is-hover{box-shadow:var(--ik-e-lift)}
+a.ik-card:active,button.ik-card:active,.ik-card.is-active{box-shadow:var(--ik-e-press)}
+.ik-card.is-panel{background-image:none;box-shadow:inset 0 0 0 1px var(--ik-rule)}
+.ik-card.is-selected,.ik-card[aria-pressed=true],.ik-card[aria-current]{box-shadow:var(--ik-e-laid),inset 4px 0 0 var(--ik-here)}
+.ik-card.is-empty{background-color:var(--ik-well);background-image:none;box-shadow:var(--ik-e-well);color:var(--ik-ink-2);align-items:flex-start}
+.ik-card-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ik-2)}
+.ik-card-foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ik-2);margin-top:var(--ik-2)}

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interval · Six ways to light a note</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f7f3eb;color:#241f1b;margin:0;font:16px/1.52 "Segoe UI",Arial,sans-serif}
+main{width:min(94%,1440px);margin:auto;padding:22px 0 60px}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{border-bottom:1px solid #918779;padding-bottom:12px;font-size:13px}
+nav strong,b{color:#93391f;font-size:12px;letter-spacing:.13em}
+nav strong{margin-right:auto}
+a{color:inherit;text-underline-offset:4px}
+a:hover{color:#93391f}
+h1,h2,h3{font-family:Georgia,serif;font-weight:normal;margin:0;line-height:1.1}
+h1{font-size:clamp(34px,5.4vw,78px);letter-spacing:-.045em;margin-top:30px}
+h2{font-size:clamp(26px,3vw,42px);letter-spacing:-.03em}
+h3{font-size:clamp(23px,2.1vw,32px)}
+b{vertical-align:middle;margin-right:5px}
+p{margin:10px 0 16px;color:#544c43;max-width:75ch}
+section,footer{margin-top:26px;border-top:1px solid #c3b9aa;padding:18px 0 0}
+input{position:absolute;opacity:0;width:1px;height:1px}
+input:focus-visible+label,a:focus-visible{outline:3px solid #1b6890;outline-offset:3px}
+.switch{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.switch h2{margin-right:auto}
+.switch label{border:1px solid #a79b8c;padding:10px 13px;border-radius:4px;cursor:pointer;font-size:14px}
+input:checked+label:not(.plate){background:#302a26;border-color:#302a26;color:white}
+.index{--size:20px;display:grid;grid-template-columns:repeat(6,1fr);gap:18px 5px;margin:20px 0}
+#scale:has(#desktop:checked) .index{--size:30px}
+.index a{display:grid;text-align:center;justify-items:center;gap:6px;font-size:14px;text-decoration:none}
+.index a:hover{text-decoration:underline}
+.plate{display:block;aspect-ratio:3/2;background-size:100% 100%}
+.index .plate{width:calc(var(--size) * var(--ratio))}
+small,summary,article a{font-size:14px}
+small{display:block;color:#665a4e}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:3%;row-gap:10px}
+article{scroll-margin-top:10px}
+article header{margin:16px 0 12px}
+article .plate{cursor:zoom-in}
+article:has(input:checked){grid-column:1/-1}
+article input:checked+label{cursor:zoom-out}
+.controls{overflow:auto;max-width:100%;margin:12px 0}
+.controls img{display:block}
+.phone{display:flex;gap:6px;flex-wrap:wrap;width:fit-content;min-width:384px}
+summary{cursor:pointer;padding:12px 0}
+@media(max-width:1160px){.index{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){
+ .gallery{grid-template-columns:minmax(0,1fr)}
+ .switch h2{width:100%;margin-bottom:8px}
+ .index{grid-template-columns:repeat(2,1fr)}
+ .index a{font-size:13px}
+ .index b{font-size:10px;margin:0}
+ article:has(input:checked) .plate{width:200%;cursor:zoom-out}
+ article{overflow:auto}
+ article p,article header{position:sticky;left:0}
+}
+@media(max-width:359px){#scale:has(#desktop:checked) .index{grid-template-columns:1fr}}
+<!--rules-->
+</style>
+<main>
+<nav><strong>INTERVAL</strong><a href="#gallery">Close-ups</a><a href="#current">Current markers</a></nav>
+<h1>Six ways to light a note</h1>
+<p>Daylight above, night below. All four notes are silent by day. At night, only the round E sounds. Can you tell where the light comes from?</p>
+<section id="scale">
+<div class="switch" role="group" aria-label="Approximate diameter of E">
+<h2>At playing size</h2>
+<input id="mobile" type="radio" name="scale" checked><label for="mobile">Phone · 20 px</label>
+<input id="desktop" type="radio" name="scale"><label for="desktop">Desktop · 30 px</label>
+</div>
+<div class="index"><!--index--></div>
+<small>Select a study to see the surface. The scale follows the width of E in CSS pixels. Each study keeps its own spacing and camera angle.</small>
+</section>
+<section id="gallery">
+<h2>Under the light</h2>
+<p>Which piece would you reach for? Select an image to enlarge it, then select it again to return.</p>
+<div class="gallery"><!--gallery--></div>
+</section>
+<section id="current">
+<header><h2>Current markers</h2><a href="#scale">Scale ↑</a></header>
+<p>Interval captures from 12 December. Jam Write is shown at its original 384 px width. Scroll sideways on narrow screens.</p>
+<div class="controls" tabindex="0"><div class="phone"><!--phone--></div></div>
+<details><summary>Show the desktop neck at 1,224 px</summary><div class="controls" tabindex="0"><!--desk--></div></details>
+</section>
+<footer>
+<strong>What would you keep?</strong>
+<p>Pick a whole design, borrow a feature from another, or pass on all six. Consider which feels most at home on the paper and which you could follow while playing.</p>
+<small>The six studies are AI-generated stills. Lighting and activity change together. A live comparison will need to hold the light steady as notes start and stop.</small>
+</footer>
+</main>
+</html>

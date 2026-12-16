@@ -8,18 +8,42 @@
     function begin() {
       current = queue.shift();
       offset = 0;
-      if (current) port.postMessage('save:' + current.name);
+      if (current) {
+        try { port.postMessage('save:' + current.name); }
+        catch { finish('failed'); }
+      }
     }
+    function finish(state) {
+      current?.resolve?.(state);
+      begin();
+    }
+    window.IntervalNativeSave = request => new Promise(resolve => {
+      queue.push({...request,resolve});
+      if (!current) begin();
+    });
+    addEventListener('pagehide', () => {
+      for (const job of queue.splice(0)) job.resolve?.('failed');
+      if (current) {
+        current.resolve?.('failed');
+        current = null;
+        port.close();
+        delete window.IntervalNativeSave;
+      }
+    });
     port.onmessage = async ({data}) => {
-      if (data === 'done') return begin();
+      if (['confirmed','cancelled','failed'].includes(data)) return finish(data);
+      if (data === 'done') return finish('requested'); // older host, unknown outcome
       if (data !== 'next' || !current) return;
+      const job = current;
       try {
-        const blob = await current.blob;
+        if (!offset) job.report?.('writing');
+        const blob = await job.blob;
+        if (job !== current) return;
         if (!blob) throw new Error('Missing export');
         if (offset >= blob.size) return port.postMessage('end');
         const reader = new FileReader();
-        reader.onerror = () => port.postMessage('error');
-        reader.onload = () => port.postMessage('data:' + reader.result.split(',')[1]);
+        reader.onerror = reader.onabort = () => job === current && port.postMessage('error');
+        reader.onload = () => job === current && port.postMessage('data:' + reader.result.split(',')[1]);
         reader.readAsDataURL(blob.slice(offset, offset + 98304));
         offset += 98304;
       } catch {

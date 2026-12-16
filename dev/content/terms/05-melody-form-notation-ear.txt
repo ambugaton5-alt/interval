@@ -3,6 +3,7 @@
 @ melody | Melody
 aka: melody {!next:note,notes}; melodies; melodic line; melodic lines; tune {prev:the,a,your,this} {!next:up,your,it,the,each,by,to,in}
 rel: phrase; contour; motif; chord-melody
+hear: @100 E4 G4 A4 G4 E4 D4 C4:2
 read: E12
 s: A line of single notes heard as one idea: the part you'd hum. Its shape, its rhythm and where it lands are what make it stick.
 
@@ -10,6 +11,7 @@ s: A line of single notes heard as one idea: the part you'd hum. Its shape, its 
 aka: phrase {!next:of}; phrases; phrasing; phrased
 needs: melody
 rel: motif; call-and-response; cadence; pickup
+hear: @100 C4 D4 E4 G4 A4:2 G4:2 | A4 G4 E4 D4 C4:4
 read: E12
 read[guitar]: B14
 read[ukulele]: u12
@@ -28,6 +30,7 @@ s: A short, recognisable idea, a few notes and a rhythm, that a piece repeats an
 aka: call and response; call-and-response; call and answer; call-and-answer; question and answer; question-and-answer; question and answer phrases
 needs: phrase
 rel: phrase; half-cadence; improvisation; aab
+hear: @110 E4:0.5 G4:0.5 A4 G4:2 | G3:0.5 E3:0.5 D3 C3:2
 read: B15
 read[guitar]: B15
 read[bass]: bs07
@@ -63,11 +66,12 @@ s: A step moves to the next note of the scale; a leap skips over at least one. M
 aka: target note; target notes; targeting; targeted; target {prev:the,a,each,your,next,new}; targets {prev:the,its,these,your,three}
 needs: chord-tone
 rel: chord-tone; approach-note; guide-tones; playing-over-changes
+hear: @100 C3+G3+C4:0.5 D4:0.5 E4:0.5 G4:0.5 F3+C4+A4:2
 read: E29.target.1
 read[guitar]: N16
 practice: Target the Chord | #/practice/land?level=1
 jam: Follow the chords | #/jam?follow=1&fit=1
-s: The note you aim a line at, usually a chord tone landing on a strong beat as the chord arrives. Choose the target first and the notes leading to it follow. On Jam's neck the next target is ringed in ochre.
+s: The note you aim a line at, usually a chord tone landing on a strong beat as the chord arrives. Choose the target first and the notes leading to it follow. In Jam, a ring marks a note in the next chord. Pick one to aim for.
 
 @ passing-tone | Passing tone
 aka: passing tone; passing tones; passing note; passing notes
@@ -113,6 +117,7 @@ s: Surrounding a target note from above and below before landing on it: D, B, th
 @ lick | Lick
 aka: lick {!next:the}; licks
 rel: riff; phrase; improvisation; motif
+hear: @100 A4:0.5 C5:0.5 A4:0.5 G4:0.5 E4:0.5 G4:0.5 A4
 read: bj05
 read[guitar]: B14B
 practice: Call & Answer | #/practice/call-answer
@@ -121,6 +126,7 @@ s: A short, ready-made phrase you've learned and can drop into a solo. Licks are
 @ riff | Riff
 aka: riff; riffs; riffing
 rel: lick; ostinato; motif; power-chord
+hear: @120 E2:0.5 E2:0.5 G2:0.5 E2:0.5 A2:0.5 E2:0.5 G2:0.5 F#2:0.5 E2:0.5 E2:0.5 G2:0.5 E2:0.5 A2:0.5 E2:0.5 B2:0.5 A2:0.5
 read: E23
 read[guitar]: HLS-RIFF
 jam: Downpicked minor riff | #/jam?band=lib:thrashriff&key=E
@@ -141,7 +147,7 @@ s: Making up music as you play, inside a key, a set of chords and a style. Most 
 aka: hook; hooks
 rel: chorus; motif; riff
 read: E13
-s: The catchiest part of a song, the bit people leave humming, usually in the chorus or the riff.
+s: The catchiest part of a song, the bit people leave humming, usually in the chorus or the riff. It can be a few words or a few notes: whatever you'd hum to tell a friend which song you mean.
 
 @ variation | Variation and development
 aka: variation; variations; development {!prev:software}; developing {next:an,the,a,it,ideas}; develop {next:an,the,a,it,ideas}
@@ -157,16 +163,17 @@ s: Changing one thing about an idea, its rhythm, its ending or its register, whi
 aka: chord melody; chord-melody; chord melodies; chord-melody arrangement
 needs: melody; voicing
 rel: voicing; arrangement; harmonising
+hear: C3+G3+E4 G2+B3+D4 A2+E3+C4 F2+C3+A3 G2+D3+B3 C3+G3+C4:2
 read: E24
 read[guitar]: N18
-s: Playing a tune and its harmony together on one guitar: the melody on top, with a bass note and a few chord tones underneath.
+s: Playing a tune and its harmony together on one guitar: the melody on top, with a bass note and a few chord tones underneath. The tune usually sits on the highest string, because the ear follows the top note of a chord.
 
 @ counter-melody | Counter-melody
 aka: counter-melody; counter-melodies; countermelody; countermelodies; counter-line; counter-lines; counterline; counterlines
 needs: melody
 rel: harmonising; texture; arrangement
 read: E14
-s: A second melody played against the main one, with its own shape and rhythm, so the two lines answer each other.
+s: A second melody played against the main one, with its own shape and rhythm, so the two lines answer each other. It tends to move while the main tune holds a note and rest while it moves, so the two don't trip over each other.
 
 @ harmonising | Harmonising a melody
 aka: harmonise; harmonised; harmonising; harmonize; harmonized; harmonizing; harmony line; harmony lines; harmony part; harmony parts
@@ -214,14 +221,14 @@ needs: song-form
 rel: verse; chorus; aaba; modulation
 read: E13
 onlyin: E13
-s: A contrasting section, usually heard once, before the last chorus or A section: new chords, often a new key centre, so the return feels fresh.
+s: A contrasting section, usually heard once, before the last chorus or A section: new chords, often a new key centre, so the return feels fresh. In British pop it's often called the middle eight, after the number of bars it usually lasts.
 
 @ pre-chorus | Pre-chorus
 aka: pre-chorus; pre-choruses; prechorus; prechoruses; build-up
 needs: verse; chorus
 rel: verse; chorus; song-form
 read: E13
-s: A short section between verse and chorus that raises the tension, so the chorus lands harder.
+s: A short section between verse and chorus that raises the tension, so the chorus lands harder. It often ends on the V chord or a held note, so the chorus's first chord sounds like the answer.
 
 @ intro-outro | Intro and outro
 aka: intro; intros; outro; outros; introduction {prev:the,an,song's}
@@ -260,8 +267,9 @@ s: How many parts are sounding and how they fit together: one line alone, a melo
 aka: comping; comp {prev:to,and,you,then,we}; comped
 needs: accompaniment
 rel: accompaniment; shell-voicing; syncopation
+hear: @120 .:0.5 D3+F3+A3+C4:0.5 .:1.5 D3+F3+A3+C4:0.5 .:1 .:0.5 G2+F3+B3+D4:0.5 .:1 G2+F3+B3+D4:0.5 .:1.5 C3+E3+G3+B3:2
 read: E15
-s: Accompanying with chords, especially in jazz: short, rhythmic chord stabs that leave room for whoever is soloing.
+s: Accompanying with chords, especially in jazz: short, rhythmic chord stabs that leave room for whoever is soloing. The word is short for accompanying, or for complementing, depending on who you ask.
 
 @ accompaniment | Accompaniment
 aka: accompaniment; accompaniments; accompany; accompanying; accompanied
@@ -285,8 +293,9 @@ s: Signs that tell you where to go next: D.C. (back to the start), D.S. (back to
 @ fermata | Fermata
 aka: fermata; fermatas; fermate
 rel: ritardando; count-in
+hear: @100 C4 E4 G4 E4 C4:2 | C4 E4 G4:5 E4 C4:2
 read: E17
-s: A pause sign over a note: hold it longer than written, until whoever is leading moves on.
+s: A pause sign over a note: hold it longer than written, until whoever is leading moves on. The count stops while it lasts, so everyone watches the leader for the cut-off.
 
 @ ritardando | Ritardando
 aka: ritardando; rit. {cs}; rall. {cs}; rallentando; slowing down {prev:gradual}
@@ -313,7 +322,7 @@ rel: tab; chord-shape; string-numbers
 read: B02R
 read[ukulele]: u03
 see: Chord book | #/library/chords
-s: A picture of a chord on the neck, standing upright: strings are the vertical lines, frets the horizontal ones, dots show fingers, O an open string and X a string you don't play.
+s: A picture of a chord on the neck, standing upright: strings are the vertical lines, frets the horizontal ones, dots show fingers, O an open string and X a string you don't play. On a standard diagram the headstock is at the top and the thickest string is the left-hand line, as if the guitar hung on a wall facing you.
 
 @ chord-symbol | Chord symbol
 aka: chord symbol; chord symbols; chord name; chord names
@@ -371,7 +380,7 @@ aka: beam; beams; beamed
 needs: eighth-note
 rel: eighth-note; sixteenth-note; note-value
 read: HLS-READING
-s: The thick line joining eighth and sixteenth notes into groups, usually one beat per group, so you can see where the beats fall.
+s: The thick line joining eighth and sixteenth notes into groups, usually one beat per group, so you can see where the beats fall. Grouped by the beat, a bar of sixteen sixteenths reads as four handfuls instead of one long fence.
 
 @ repeat-sign | Repeat sign
 aka: repeat sign; repeat signs; repeat bar; repeat bars; repeat barline; first ending; second ending; first and second endings; volta; voltas
@@ -384,7 +393,7 @@ aka: slash notation; rhythm slashes; rhythm notation
 needs: chord-chart
 rel: chord-chart; strumming-pattern; comping
 read: HLS-CHORDS
-s: Slashes on the staff with chord symbols above: play the chord in that rhythm, or in your own style if the slashes just mark the beats.
+s: Slashes on the staff with chord symbols above: play the chord in that rhythm, or in your own style if the slashes just mark the beats. It tells you when to play but not which voicing, so two guitarists reading the same chart can sound quite different.
 
 # topic ear | Ear and practice
 
@@ -449,13 +458,13 @@ s: Pulling something from memory without looking, which strengthens it far more 
 aka: spaced practice; spaced repetition; spaced out practice
 rel: retrieval; interleaving
 read: E18
-s: Spreading practice of one thing over several days instead of cramming it into one. It feels slower and it lasts much longer.
+s: Returning to the same material after a gap. Learn a phrase today, try it again tomorrow, then test it from memory a few days later.
 
 @ interleaving | Interleaving
 aka: interleaving; interleaved; interleave
 rel: spaced-practice; retrieval
 read: E18
-s: Mixing different skills in one session instead of drilling one at a time. Harder in the moment, better for keeping what you learn and using it in real music.
+s: Alternating skills or examples within a practice session. Try a chord change, play a short rhythm, then come back to the chord change. Notice what you need to recall when you switch.
 
 @ mental-rehearsal | Mental rehearsal
 aka: mental rehearsal; mental practice; mentally rehearse

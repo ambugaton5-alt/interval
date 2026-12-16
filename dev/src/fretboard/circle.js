@@ -86,6 +86,15 @@
   }
 
   /** Computes the exact 1-note pitch-class difference when stepping CW (+1) or CCW (-1) from fifths index k. */
+  // Spell a pitch class as the key writes it (F♯ major's leading note is E♯, D♭ major's fourth is G♭), not by the wedge it sits in.
+  function spellInKey(key, pc) {
+    const MAJ = [0, 2, 4, 5, 7, 9, 11], L = 'CDEFGAB';
+    for (let i = 0; i < 7; i++) if (mod(key.pc + MAJ[i], 12) === pc) {
+      const li = (key.sp.letter + i) % 7, acc = mod(pc - MAJ[li] + 6, 12) - 6;
+      return L[li] + (acc > 0 ? '♯'.repeat(acc) : acc < 0 ? '♭'.repeat(-acc) : '');
+    }
+    return null;
+  }
   function stepDiff(k, dir) {
     const fromIdx = mod(k, 12);
     const step = dir >= 0 ? 1 : -1;
@@ -102,8 +111,8 @@
       toIdx,
       enteringPc,
       departingPc,
-      enteringName: entering ? entering.maj : '',
-      departingName: departing ? departing.maj : '',
+      enteringName: entering ? (spellInKey(FIFTHS[toIdx], enteringPc) || entering.maj) : '',
+      departingName: departing ? (spellInKey(FIFTHS[fromIdx], departingPc) || departing.maj) : '',
       enteringIdx: entering ? entering.idx : 0,
       departingIdx: departing ? departing.idx : 0,
     };
@@ -222,38 +231,6 @@
     return `#/jam?${q.toString().replace(/\+/g, '%20')}`;
   }
 
-  /** CF2 / A03: Log in-place Recall quiz result through unified IVSRS (with dueAt fallback). */
-  function logRecallResult(topic, ok) {
-    try {
-      const key = `circle:${topic || 'step-diff'}`;
-      if (typeof window !== 'undefined' && window.IVSRS && typeof window.IVSRS.recordOutcome === 'function') {
-        return window.IVSRS.recordOutcome(key, 1, ok ? 1 : 0, { source: 'circle', kind: 'verified' });
-      }
-      const store = typeof window !== 'undefined' ? window.IntervalStore : null;
-      if (!store || !store.getJSON || !store.setJSON) return null;
-      const rec = store.getJSON('interval.srs.v1', { items: {} }) || { items: {} };
-      rec.items = rec.items || {};
-      const cur = rec.items[key] || { seen: 0, right: 0, wrong: 0, streak: 0, intervalDays: 1, dueAt: 0 };
-      cur.seen = (cur.seen || 0) + 1;
-      if (ok) {
-        cur.right = (cur.right || 0) + 1;
-        cur.streak = (cur.streak || 0) + 1;
-        cur.intervalDays = Math.min(21, cur.streak <= 1 ? 1 : Math.round((cur.intervalDays || 1) * 2.1));
-      } else {
-        cur.wrong = (cur.wrong || 0) + 1;
-        cur.streak = 0;
-        cur.intervalDays = 0.25;
-      }
-      cur.lastAt = Date.now();
-      cur.dueAt = cur.lastAt + cur.intervalDays * 86400000;
-      rec.items[key] = cur;
-      store.setJSON('interval.srs.v1', rec);
-      return cur;
-    } catch (e) {
-      return null;
-    }
-  }
-
   // ------------------------------------------------------------------ Interactive Folio SVG Widget
   const CSS = `
 .iv-cf{display:grid;gap:16px;max-width:1080px;margin:0 auto;padding:10px 0 36px;font-family:var(--iv-sans)}
@@ -276,6 +253,17 @@
 @media (max-width: 899px) {.iv-cf-stage,.iv-cf.is-embed .iv-cf-stage{grid-template-columns:1fr}}
 .iv-cf-wheel{width:100%;max-width:460px;margin:0 auto;display:block;touch-action:none;user-select:none}
 .iv-cf.is-embed .iv-cf-wheel{max-width:290px}
+.iv .iv-cf .iv-cf-paper.udf-board{display:block;position:relative;min-width:0;width:100%;max-width:460px;height:auto;margin:auto;aspect-ratio:1}
+.iv .iv-cf.is-embed .iv-cf-paper.udf-board{max-width:290px}
+.iv .iv-cf-paper .udf-scroller,.iv .iv-cf-paper svg.iv-cf-wheel{display:block;width:100%;height:100%;min-width:0;overflow:hidden;touch-action:none}
+.iv .iv-cf-paper .udf-l-annos{pointer-events:auto}
+.iv .iv-cf-paper .iv-cf-wedge{fill:transparent;pointer-events:all;stroke:var(--iv-ink-3);stroke-width:.7}
+.iv .iv-cf-paper .iv-cf-wedge.is-enter{stroke:var(--iv-b);stroke-width:1.65}
+.iv .iv-cf-paper .iv-cf-wedge.is-capo-open{fill:color-mix(in srgb,var(--iv-accent) 10%,transparent)}
+.iv .iv-cf-paper .iv-cf-keyhole{stroke:var(--iv-accent);stroke-width:2;fill:color-mix(in srgb,var(--iv-accent) 10%,transparent)}
+.iv .iv-cf-paper .iv-cf-hub{fill:transparent}
+.iv .iv-cf-paper .iv-cf-home-pin{pointer-events:all}
+.iv .iv-cf-paper .iv-cf-lbl-dim{fill:var(--iv-ink-2)}
 .iv-cf-wedge{fill:var(--c-surface,var(--iv-surface));stroke:var(--c-line,var(--iv-line));stroke-width:1;cursor:pointer;transition:fill .15s}
 .iv-cf-wedge:hover{fill:var(--fb-wash-whisper,color-mix(in srgb,var(--c-ink,var(--iv-ink)) 7%,var(--c-surface,var(--iv-surface))))}
 .iv-cf-keyhole{fill:var(--fb-wash-primary,color-mix(in srgb,var(--c-ink,var(--iv-ink)) 8%,transparent));stroke:var(--c-ink,var(--iv-ink));stroke-width:1.6;pointer-events:none}
@@ -300,7 +288,16 @@
 .iv-cf-sec-l{font-family:var(--iv-sans);font-size:var(--iv-t-xs,11px);font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--c-ink-3,var(--iv-ink-3));margin:0 0 6px}
 .iv-cf-modes{display:flex;flex-wrap:wrap;gap:4px}
 .iv-cf-modes .iv-btn{min-height:34px;padding:0 9px;font-size:var(--iv-t-xs,12px)}
-.iv-cf-chords{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.iv-cf-chords{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,90px),1fr));gap:12px 6px;align-items:end}
+.iv-cf-grip{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;justify-items:center}
+.iv .iv-cf-grip .fw-chart{box-sizing:border-box;width:min(100%,128px);min-width:0;margin:0;padding:5px;cursor:pointer}
+.iv .iv-cf-grip .fw-chart-svg{width:100%;min-width:0;max-width:118px;max-height:128px;display:block}
+.iv .iv-cf-card{background:none;box-shadow:none;border:0;border-radius:0;padding:0;min-width:0}
+.iv .iv-cf-stage{align-items:start}
+.iv .iv-cf-chords{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px}
+@media(max-width:500px){.iv .iv-cf-chords{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.iv .iv-cf-grip .fw-chart:focus-visible{outline:2px solid var(--iv-accent);outline-offset:2px}
+.iv-cf-grip .iv-cf-ch{width:100%;flex-direction:row;gap:6px}
 .iv-cf-ch{min-height:46px;border-radius:8px;border:1px solid var(--c-line,var(--iv-line));background:var(--c-paper,var(--iv-paper));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;cursor:pointer;font-family:var(--iv-sans);font-size:var(--iv-t-s,12.5px);font-weight:650;line-height:1.1;color:var(--c-ink,var(--iv-ink));transition:transform .12s,box-shadow .12s}
 .iv-cf-ch[data-fn=home]{background:var(--c-fn-home,var(--c-paper))}
 .iv-cf-ch[data-fn=away]{background:var(--c-fn-away,var(--c-paper))}
@@ -311,8 +308,6 @@
 .iv-cf-sketch{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;background:var(--c-paper,var(--iv-paper));border:1px solid var(--c-line,var(--iv-line))}
 .iv-cf-chip{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 9px;border-radius:999px;border:1px solid var(--c-line,var(--iv-line));background:var(--c-surface,var(--iv-surface));font-size:var(--iv-t-xs,12px);font-weight:600;color:var(--c-ink,var(--iv-ink));cursor:pointer}
 .iv-cf-chip.is-borrowed{border-color:var(--iv-b,#2E5BAA);color:var(--iv-b,#2E5BAA)}
-.iv-cf-quiz{display:grid;gap:8px;padding:10px;border-radius:8px;border:1px solid var(--iv-b,#2E5BAA);background:color-mix(in srgb,var(--iv-b,#2E5BAA) 7%,var(--c-paper,var(--iv-paper)))}
-.iv-cf-quiz p{margin:0;font-size:var(--iv-t-s,13px);line-height:1.4}
 .iv-cf-capo-note{font-size:var(--iv-t-xs,12px);color:var(--c-ink-2,var(--iv-ink-2));line-height:1.4}
 @media (prefers-reduced-motion: reduce) {.iv-cf-wedge,.iv-cf-ch{transition:none}.iv-cf-ch:hover{transform:none}}
 `;
@@ -392,9 +387,6 @@
       pulls: false,
       capoRing: false,
       guideAxis: false,
-      recallOpen: false,
-      recallQ: null,
-      recallMsg: '',
       sketch: hasJamChart ? embedOpts.jamChart.slice() : [],
     };
     if (embedOpts && embedOpts.key && KEY_TO_IDX[embedOpts.key] != null) state.keyIdx = KEY_TO_IDX[embedOpts.key];
@@ -501,20 +493,6 @@
       auditionNotes([60 + info.tonicPc, 60 + pcs[0], 60 + pcs[2], 60 + info.tonicPc], { exact: true });
     }
 
-    function nextRecallQuestion() {
-      const kh = keyholeChords(state.keyIdx);
-      const cw = stepDiff(state.keyIdx, 1);
-      const ccw = stepDiff(state.keyIdx, -1);
-      const tri = tritoneOpposite(mod(state.keyIdx + 1, 12)); // tritone sub of V7
-      const pool = [
-        { topic: 'cw-enter', prompt: `Tap the 1 new sharp note that enters when stepping CW from ${kh.key.maj} to ${FIFTHS[cw.toIdx].maj}.`, answerIdx: cw.enteringIdx, answerLabel: cw.enteringName },
-        { topic: 'ccw-enter', prompt: `Tap the 1 new flat note that enters when stepping CCW from ${kh.key.maj} to ${FIFTHS[ccw.toIdx].maj}.`, answerIdx: ccw.enteringIdx, answerLabel: ccw.enteringName },
-        { topic: 'tritone-sub', prompt: `Tap the 180° tritone substitute for ${FIFTHS[mod(state.keyIdx + 1, 12)].maj}7 (V7 of ${kh.key.maj}).`, answerIdx: tri.idx, answerLabel: tri.maj + '7' },
-      ];
-      state.recallQ = pool[Math.floor(Math.random() * pool.length)];
-      state.recallMsg = '';
-    }
-
     function stepKey(dir) {
       if (embedOpts && embedOpts.lockKeyhole) return;
       const diff = stepDiff(state.keyIdx, dir);
@@ -526,18 +504,6 @@
     }
 
     function handleWedgeTap(idx, ring = 'outer') {
-      // Recall quiz interception
-      if (state.recallOpen && state.recallQ) {
-        const hit = mod(idx, 12) === state.recallQ.answerIdx;
-        logRecallResult(state.recallQ.topic, hit);
-        state.recallMsg = hit
-          ? `Correct — ${state.recallQ.answerLabel}! Logged to SRS review.`
-          : `That was ${FIFTHS[mod(idx, 12)].maj}. Look for ${state.recallQ.answerLabel} — try another!`;
-        auditionNotes(triadMidis(FIFTHS[mod(idx, 12)].pc, hit ? 'maj' : 'min'), { chord: true, dur: 0.8, vel: 0.76 });
-        if (hit) setTimeout(() => { if (state.recallOpen) { nextRecallQuestion(); render(); } }, 1400);
-        render();
-        return;
-      }
       // Jam Circle popover candidate callback
       if (hasJamChart && embedOpts && typeof embedOpts.onCandidate === 'function') {
         const tok = tokenForWedge(idx, ring, state.keyIdx, state.pinSlot);
@@ -599,6 +565,9 @@
       if (typeof location !== 'undefined') location.hash = href.replace(/^#/, '');
     }
 
+    // Keep one paper surface through key changes. The outer SVG owns drag
+    // events. A fresh impression replaces only the marks and hit regions.
+    let paper;
     function render() {
       const kh = keyholeChords(state.keyIdx);
       const info = modeAtPin(state.keyIdx, state.pinSlot);
@@ -675,7 +644,7 @@
         ...kh.inner.map((c) => ({ ...c, q: 'dim', fn: ROLE_FN[c.role] || 'tension' })),
       ];
       const diffHtml = state.lastDiff
-        ? `<div class="iv-cf-diff">1-note shift (${state.lastDiff.dir > 0 ? 'CW +1♯' : 'CCW +1♭'}): <strong>+${state.lastDiff.enteringName}</strong> replaces <span style="text-decoration:line-through;opacity:.7">${state.lastDiff.departingName}</span></div>`
+        ? `<div class="iv-cf-diff">1-note shift (${state.lastDiff.dir > 0 ? 'one step clockwise' : 'one step counter-clockwise'}): <strong>+${state.lastDiff.enteringName}</strong> replaces <span style="text-decoration:line-through;opacity:.7">${state.lastDiff.departingName}</span></div>`
         : `<div class="iv-cf-diff">Keyhole: <strong>${kh.key.maj} major</strong> (${kh.key.sig}) · Home pin: <strong>${info.tonicName} ${info.modeName}</strong> (${info.roman})</div>`;
       const showStep = !(embedOpts && embedOpts.lockKeyhole);
       const showModes = !(embedOpts && embedOpts.lockPin) && !hasJamChart;
@@ -683,23 +652,11 @@
       const compassSvg = (typeof window !== 'undefined' && window.IntervalIcons && window.IntervalIcons.all && window.IntervalIcons.all['fifths-compass']) || '';
       const compassIco = compassSvg ? `<span class="iv-cf-ico" aria-hidden="true">${compassSvg}</span>` : '';
       const sceneTitle = embedOpts && embedOpts.title ? embedOpts.title : `Fifths Compass · ${info.tonicName} ${info.modeName}`;
-      const sceneSub = embedOpts && embedOpts.prompt ? embedOpts.prompt : 'Circle of Fifths · Drag or tap the 7-wedge keyhole to transpose, or switch to Sketch progression to map chord routes';
+      const sceneSub = embedOpts && embedOpts.prompt ? embedOpts.prompt : 'Each step around the circle changes one note in the key.';
       const hearLabel = (embedOpts && embedOpts.hearLabel) || 'Hear';
 
       const capoReadout = state.capoRing && capos.length
         ? `<div class="iv-cf-capo-note"><strong>${kh.key.maj} Capo shapes:</strong> ${capos.slice(0, 4).map((c) => `Capo ${c.capo} → ${c.shape}`).join(' · ')}</div>`
-        : '';
-
-      const recallHtml = state.recallOpen && state.recallQ
-        ? `<div class="iv-cf-quiz" data-cf-quiz="1">
-             <div class="iv-cf-sec-l">Recall quiz (F-013 SRS)</div>
-             <p>${state.recallQ.prompt}</p>
-             ${state.recallMsg ? `<p><strong>${state.recallMsg}</strong></p>` : ''}
-             <div class="iv-cf-actions">
-               <button type="button" class="iv-btn is-small is-quiet" data-cf-recall-next="1">Next question</button>
-               <button type="button" class="iv-btn is-small is-quiet" data-cf-recall-close="1">Close quiz</button>
-             </div>
-           </div>`
         : '';
 
       const sketchHtml = !isEmbed || hasJamChart
@@ -708,7 +665,7 @@
              <div class="iv-cf-sketch">
                ${routes.nodes.length
                  ? routes.nodes.map((n, i) => `<button type="button" class="iv-cf-chip${n.borrowed ? ' is-borrowed' : ''}" data-cf-sk-idx="${i}" title="${hasJamChart ? 'Tap to audition' : 'Tap to remove'}">${n.symbol} <small>${n.token.replace(/b/g, '♭').replace(/#/g, '♯')}</small></button>`).join('')
-                 : '<span class="iv-cf-capo-note">Tap any diatonic chord below or switch to <strong>Sketch progression</strong> to build a progression on the wheel.</span>'}
+                 : '<span class="iv-cf-capo-note">The diagrams play each grip. In <strong>Sketch progression</strong>, the chord names add them to the wheel.</span>'}
                ${routes.nodes.length && !hasJamChart ? `<button type="button" class="iv-btn is-small is-ink" data-cf-send-jam="1">Send to Jam</button><button type="button" class="iv-btn is-small is-quiet" data-cf-hear-sk="1">Hear</button><button type="button" class="iv-btn is-small is-quiet" data-cf-clear-sk="1">Clear</button>` : ''}
              </div>
            </div>`
@@ -738,20 +695,21 @@
             <div class="iv-cf-more-pop">
               <button type="button" class="iv-btn is-small is-quiet" aria-pressed="${state.capoRing}" data-cf-capo="1">Capo ring</button>
               <button type="button" class="iv-btn is-small is-quiet" aria-pressed="${state.guideAxis}" data-cf-guide="1">Guide-tone axis (3↔7)</button>
-              <button type="button" class="iv-btn is-small is-quiet" aria-pressed="${state.recallOpen}" data-cf-recall="1">Recall quiz (SRS)</button>
-              <button type="button" class="iv-btn is-small is-quiet" data-cf-tour="1">Guided tour (E07)</button>
+              <button type="button" class="iv-btn is-small is-quiet" data-cf-tour="1">Circle of fifths guide</button>
             </div>
           </details>` : `
           <button type="button" class="iv-btn is-small is-quiet" aria-pressed="${state.guideAxis}" data-cf-guide="1">Guide tones</button>
           <button type="button" class="iv-btn is-small is-quiet" aria-pressed="${state.capoRing}" data-cf-capo="1">Capo</button>`}
         </div>` : ''}
         <div class="iv-cf-stage">
-          <svg class="iv-cf-wheel" viewBox="0 0 360 360" role="img" aria-label="Circle of Fifths wheel showing ${kh.key.maj} major keyhole">
+          <div class="udf-board iv-cf-paper" data-diagram="fifths"><div class="udf-scroller">
+          <svg class="udf-neck iv-cf-wheel" viewBox="0 0 360 360" role="img" aria-label="Circle of fifths in ${kh.key.maj} major">
             <defs>
               <marker id="iv-cf-arr-ink" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L7 4 L0 7 z" fill="currentColor" /></marker>
               <marker id="iv-cf-arr-red" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L7 4 L0 7 z" fill="var(--udf-tonic, #C8402A)" /></marker>
               <marker id="iv-cf-arr-blue" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L7 4 L0 7 z" fill="var(--iv-b, #2E5BAA)" /></marker>
             </defs>
+            <g class="udf-l-annos">
             ${capoRingSvg}
             <path class="iv-cf-keyhole" d="${khPath}" />
             ${wedges}
@@ -762,11 +720,12 @@
             <circle class="iv-cf-home-pin" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" />
             <text class="iv-cf-lbl" x="${cx}" y="${cy - 6}">${kh.key.maj}</text>
             <text class="iv-cf-lbl-min" x="${cx}" y="${cy + 10}">${kh.key.sig}</text>
-          </svg>
+            </g>
+          </svg></div></div>
           <div class="iv-cf-card">
             ${diffHtml}
             ${capoReadout}
-            ${recallHtml}
+            ${state.guideAxis ? `<div class="iv-cf-capo-note" data-cf-guide-note>In ${kh.key.maj} major, <strong>${FIFTHS[mod(state.keyIdx + 1, 12)].maj}7</strong> pulls toward ${kh.key.maj}. Its tritone substitute is <strong>${tritoneOpposite(state.keyIdx + 1).maj}7</strong>, directly opposite it on the wheel.</div>` : ''}
             ${sketchHtml}
             ${showModes ? `<div>
               <div class="iv-cf-sec-l">Home pin · brightness order</div>
@@ -775,7 +734,7 @@
               </div>
             </div>` : ''}
             <div>
-              <div class="iv-cf-sec-l">7 diatonic chords in keyhole</div>
+              <div class="iv-cf-sec-l">Chords in ${kh.key.maj} major</div>
               <div class="iv-cf-chords">
                 ${allChords.map((c, i) => `<button type="button" class="iv-cf-ch${i === state.pinSlot ? ' is-home' : ''}" data-fn="${c.fn}" data-cf-ch="${c.pc}" data-cf-q="${c.q}" data-cf-role="${c.role}"><span>${c.symbol}</span><small>${c.role}</small></button>`).join('')}
               </div>
@@ -784,15 +743,41 @@
         </div>
       `;
 
+      const next = el.querySelector('.iv-cf-paper');
+      const reuse = !!paper;
+      if (reuse) {
+        const svg = paper.querySelector('svg.iv-cf-wheel'), incoming = next.querySelector('svg.iv-cf-wheel');
+        svg.setAttribute('aria-label', incoming.getAttribute('aria-label'));
+        svg.replaceChildren(...incoming.childNodes);
+        next.replaceWith(paper);
+      } else paper = next;
       el.querySelectorAll('[data-cf-idx]').forEach((n) => n.addEventListener('click', () => handleWedgeTap(+n.dataset.cfIdx, n.dataset.cfRing || 'outer')));
       el.querySelectorAll('[data-cf-step]').forEach((n) => n.addEventListener('click', () => stepKey(+n.dataset.cfStep)));
       el.querySelectorAll('[data-cf-pin]').forEach((n) => n.addEventListener('click', () => selectPin(+n.dataset.cfPin)));
       el.querySelectorAll('[data-cf-lock]').forEach((n) => n.addEventListener('click', () => { state.lockNotes = n.dataset.cfLock === '1'; render(); }));
+      const grid = el.querySelector('.iv-cf-chords');
+      const drawGrips = () => {
+        if (!grid || !el.contains(grid) || !window.IVTools?.grip) return;
+        grid.querySelectorAll('[data-cf-ch]').forEach((button,i) => {
+          const chord = allChords[i];
+          const box = document.createElement('div');
+          box.className = 'iv-cf-grip';
+          button.replaceWith(box);
+          const grip = window.IVTools.grip(chord.symbol, info.tonicPc);
+          if (grip) box.append(grip);
+          box.append(button);
+          button.title = (state.lockNotes && !hasJamChart ? 'Add ' : 'Hear ') + chord.symbol;
+        });
+      };
+      if (window.IntervalChords && window.interval) drawGrips();
+      else if (grid) window.IVChordsLoad?.().then(drawGrips, () => {});
       el.querySelectorAll('[data-cf-ch]').forEach((n) => n.addEventListener('click', () => {
         const pc = +n.dataset.cfCh;
         const q = n.dataset.cfQ || 'maj';
         const role = n.dataset.cfRole || 'I';
-        auditionNotes(triadMidis(pc, q), { chord: true, dur: 1.0, vel: 0.78 });
+        const grip = n.closest('.iv-cf-grip')?.querySelector('.fw-chart');
+        if (grip) grip.click();
+        else auditionNotes(triadMidis(pc, q), { chord: true, dur: 1.0, vel: 0.78 });
         if (!hasJamChart && state.lockNotes && state.sketch.length < 12) {
           state.sketch.push(role);
           render();
@@ -814,12 +799,6 @@
       if (capoBtn) capoBtn.addEventListener('click', () => { state.capoRing = !state.capoRing; render(); });
       const guideBtn = el.querySelector('[data-cf-guide]');
       if (guideBtn) guideBtn.addEventListener('click', () => { state.guideAxis = !state.guideAxis; render(); });
-      const recallBtn = el.querySelector('[data-cf-recall]');
-      if (recallBtn) recallBtn.addEventListener('click', () => { state.recallOpen = !state.recallOpen; if (state.recallOpen && !state.recallQ) nextRecallQuestion(); render(); });
-      const recallNext = el.querySelector('[data-cf-recall-next]');
-      if (recallNext) recallNext.addEventListener('click', () => { nextRecallQuestion(); render(); });
-      const recallClose = el.querySelector('[data-cf-recall-close]');
-      if (recallClose) recallClose.addEventListener('click', () => { state.recallOpen = false; render(); });
       const tourBtn = el.querySelector('[data-cf-tour]');
       if (tourBtn) tourBtn.addEventListener('click', () => { if (typeof location !== 'undefined') location.hash = '/library/E07'; });
       const sendBtn = el.querySelector('[data-cf-send-jam]');
@@ -835,12 +814,11 @@
       const harmBtn = el.querySelector('[data-cf-harmony]');
       if (harmBtn) harmBtn.addEventListener('click', openInHarmony);
 
-      // Drag keyhole rotation on pointer drag around wheel center (only when not locked/quizzing)
+      // Drag keyhole rotation on pointer drag around wheel center
       const svg = el.querySelector('svg.iv-cf-wheel');
-      if (svg && !hasJamChart) {
+      if (svg && !hasJamChart && !reuse) {
         let dragging = false;
         svg.addEventListener('pointerdown', (ev) => {
-          if (state.recallOpen) return;
           if (ev.target && ev.target.classList && ev.target.classList.contains('iv-cf-home-pin')) {
             dragging = 'pin';
           } else if (!state.lockNotes) {
@@ -868,6 +846,7 @@
         });
         svg.addEventListener('pointerup', () => { dragging = false; });
         svg.addEventListener('pointercancel', () => { dragging = false; });
+        svg.addEventListener('lostpointercapture', () => { dragging = false; });
       }
     }
 
@@ -897,7 +876,165 @@
     return inst;
   }
 
+  // Jam uses the same lazy wheel as Tools. Keep its editor off the Play path.
+  function jamPopover(sh, { be, l, W, normJamRoman }) {
+    let body = sh.body;
+    if (!sh.el.open) return;
+    let C = window.IVCircle,
+      B = window.IntervalBand,
+      S = this.songMode() ? this.song() : null,
+      ctx = this.api.context.get(),
+      o = this.form(),
+      tokens = o.full || o.bars || [];
+    if (!C) {
+      be(body, l("p", { class: "iv-note" }, "Circle of Fifths didn’t load."));
+      return;
+    }
+    const section = this.secIdx(), songId = B?.songId;
+    const targets = S ? this.cells() : tokens.map((_, bar) => ({ bar, half: 0 }));
+    const label = ({ bar, half }) => String(bar + 1) +
+      (S?.sections[section].chords[bar]?.length > 1 ? (half ? "b" : "a") : "");
+    let target = this.songCell ? this.cellIndex() : this.pos.chord;
+    if (!targets[target]) target = 0;
+    let barPinned = !!this.songCell;
+    let domBarIdx = tokens.findIndex((tk) => /^V(7|9|13|sus)?\b/.test(String(tk).trim()));
+    let candidate = null;
+    let wrap = l("div", { class: "ivj-cfpop" });
+    let wheelHost = l("div", { class: "ivj-cfpop-wheel" });
+    let barHost = l("div", { class: "ivj-cfpop-barpick" });
+    let applySlot = l("div", { class: "ivj-cfpop-slot" });
+    let modeIsMin = /minor|dorian|phrygian|locrian/i.test(ctx.scale || "");
+    let subs = modeIsMin
+      ? [
+          { token: "bII7", label: "♭II7", hint: "Tritone sub for V7" },
+          { token: "V7", label: "V7", hint: "Harmonic minor dominant pull" },
+          { token: "IV", label: "IV", hint: "Dorian bright major IV" },
+          { token: "bVI", label: "♭VI", hint: "Warm relative-major lift" },
+          { token: "I", label: "I", hint: "Picardy major arrival" },
+        ]
+      : [
+          { token: "bII7", label: "♭II7", hint: "180° tritone sub for V7" },
+          { token: "iv", label: "iv", hint: "Borrowed minor subdominant" },
+          { token: "bVI", label: "♭VI", hint: "CCW borrowed mediant" },
+          { token: "bVII", label: "♭VII", hint: "CCW Mixolydian flat-seven" },
+          { token: "bIII", label: "♭III", hint: "CCW chromatic mediant" },
+          { token: "III7", label: "III7", hint: "Secondary dominant V7/vi" },
+        ];
+    let renderBars = () => {
+      be(
+        barHost,
+        l("span", { class: "iv-label" }, "Target bar:"),
+        targets.map((cell, bi) =>
+          W({
+            k: `jam-cf-bar-${cell.bar}${cell.half ? "-1" : ""}`,
+            label: `${label(cell)}${tokens[bi] ? ` · ${String(tokens[bi]).replace(/b/g, "♭").replace(/#/g, "♯")}` : ""}`,
+            pressed: bi === target,
+            kind: "is-small is-quiet",
+            onClick: () => {
+              target = bi;
+              barPinned = !0;
+              renderBars();
+              barHost.querySelector('[aria-pressed="true"]')?.focus();
+              renderApply();
+            },
+          }),
+        ),
+      );
+    };
+    let renderApply = () => {
+      if (!candidate) return be(applySlot);
+      let cname = "";
+      try { cname = B?.changeNames?.([candidate.token], ctx.tonic, ctx.scale)?.[0] || candidate.token; } catch { cname = candidate.token; }
+      be(
+        applySlot,
+        l(
+          "div",
+          { class: "ivj-cfpop-apply" },
+          l("span", null, l("strong", null, `${cname} (${candidate.label})`), ` → Bar ${label(targets[target])} · ${candidate.hint}`),
+          l(
+            "div",
+            { class: "iv-row" },
+            W({
+              k: "jam-circle-apply",
+              label: "Apply",
+              kind: "is-small is-primary",
+              onClick: () => {
+                const { bar: targetBar, half } = targets[target];
+                if (S && B?.chordOf) {
+                  if (songId !== B.songId || JSON.stringify(S.sections[section]) !== JSON.stringify(this.song()?.sections[section])) {
+                    sh.close();
+                    return this.api.receipt({ text: "The chart changed. Choose the bar again." });
+                  }
+                  this.editSong((s) => {
+                    let chs = s.sections[section].chords;
+                    while (chs.length <= targetBar) chs.push([null]);
+                    chs[targetBar][half] = B.chordOf(candidate.token);
+                  }, `Bar ${label(targets[target])}: ${cname} (${candidate.label})`);
+                } else if (tokens.length) {
+                  let nextBars = tokens.map((tk) => normJamRoman(tk) || "I");
+                  while (nextBars.length <= targetBar) nextBars.push(nextBars[nextBars.length - 1] || "I");
+                  nextBars[targetBar] = normJamRoman(candidate.token) || "I";
+                  this.st.custom = { id: "custom", name: o.name || "Your progression", mode: modeIsMin ? "minor" : "major", bars: nextBars };
+                  this.st.form = "custom";
+                  this.save();
+                  this.bandOn() && B?.updateLoop?.({ bars: nextBars });
+                  this.api.announce(`Bar ${targetBar + 1}: ${cname} (${candidate.label})`);
+                }
+                candidate = null;
+                sh.close();
+                this.render();
+              },
+            }),
+            W({ k: "jam-circle-cancel", label: "Cancel", kind: "is-small is-quiet", onClick: () => { candidate = null; renderApply(); } }),
+          ),
+        ),
+      );
+    };
+    let inst = C.tool(this.api, {
+      embed: !0,
+      hidePrompt: !0,
+      jamChart: tokens,
+      onCandidate: (cand) => {
+        candidate = cand;
+        this.hearToken(cand.token);
+        renderApply();
+      },
+    });
+    wheelHost.replaceChildren(inst.el);
+    renderBars();
+    be(
+      wrap,
+      wheelHost,
+      barHost,
+      l(
+        "div",
+        { class: "ivj-cfpop-cand" },
+        l("span", { class: "iv-label" }, "Audition:"),
+        subs.map((sb) =>
+          W({
+            k: `jam-cf-sub-${sb.token}`,
+            label: sb.label,
+            kind: "is-small is-quiet",
+            title: `${sb.hint} — tap to Hear, then Apply`,
+            onClick: () => {
+              if (!barPinned && sb.token === "bII7" && domBarIdx >= 0) {
+                target = domBarIdx;
+                renderBars();
+              }
+              candidate = sb;
+              this.hearToken(sb.token);
+              renderApply();
+            },
+          }),
+        ),
+      ),
+      applySlot,
+    );
+    be(body, wrap);
+  }
+
   const api = {
+    jamPopover,
     VERSION: 'cf.2',
     FIFTHS,
     BRIGHTNESS_ORDER,
@@ -912,7 +1049,6 @@
     secondaryDominants,
     capoTranspositions,
     buildJamHref,
-    logRecallResult,
     tool,
     embed,
   };

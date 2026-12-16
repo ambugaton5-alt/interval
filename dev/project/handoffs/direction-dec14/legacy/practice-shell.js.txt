@@ -1,0 +1,1183 @@
+/* practice v3 (1 Dec 2026; canon dev/design/NAVIGATION.md, Practice). The menu lives here, in the shell, so it shows before any
+   script arrives: each exercise a ladder of levels (names here; what each level does is in practice.js, LV). Old drill
+   addresses still open: PX3_OLD redirects them to their exercise and level. The record is interval.practice.v3 (written
+   by practice.js; the home only reads it).
+   practice next v1 (6 Dec 2026, Chris's "What should I practise on the guitar today?" review and its design doc): six
+   sections named the way a player says what they want to work on, from knowing the neck to playing with the band.
+   Scales and chords get homes of their own; Hear the rhythm joins the other listening exercises; From memory retires
+   into Shape memory's recall levels (its address lands on level 3); Shape memory is Scale shapes; Arpeggios is new.
+   `kw` carries the names a teacher would search for and the words a player would use for the problem. */
+var PX3_SECS = [
+    { id: "geo", icon: "area-geo", title: "Fretboard Geography", lede: "Map every note, landmark, and interval across the neck.", course: "The Unmapped Neck \u2192 Instant Landmarks", steps: 8, bridges: [["Unfolding Scale", "#/library/LX-SHAPES?lab=fold"], ["Message in a Bottle", "#/library/BTS-MIAB"], ["Interval Calliper", "#/fretboard/intervals?calliper=1"]] },
+    { id: "scales", icon: "area-scales", title: "Scales, Shapes & Modes", lede: "Connect boxes, 3NPS lanes, arpeggios, and modal colours.", course: "Breaking Out of Box 1", steps: 10, bridges: [["Mode Rule", "#/fretboard/modes"]] },
+    { id: "chords", icon: "area-chords", title: "Chords & Voice Leading", lede: "Clean open grips, 3-string triads, and progressive chart memory.", course: "Open Grips to Effortless Voice Leading", steps: 10, bridges: [["Creep: Inside 4 Chords", "#/library/BTS-CREEP"], ["Chord X-Ray", "#/fretboard/chords"]] },
+    { id: "rhythm", icon: "area-rhythm", title: "Rhythm, Groove & Picking", lede: "Lock your right hand to the backbeat, gap click, and clean picking.", course: "Internalizing the Pocket", steps: 9, bridges: [["Everlong (Drop D)", "#/library/BTS-EVERLONG"], ["Pocket Grid", "#/jam"]] },
+    { id: "ears", icon: "area-ears", title: "Functional Ear Training", lede: "Feel tonal gravity toward home, recognise chords, and echo phrases.", course: "From Guessing to Hearing Home", steps: 10, bridges: [["Creep: Two Small Changes", "#/library/BTS-CREEP?s=ch2-two-changes"]] },
+    { id: "improv", icon: "area-improv", title: "Improvisation & Changes", lede: "Target chord tones on the beat and trade phrases with the band.", course: "Playing the Changes Like a Musician", steps: 8, bridges: [["Creep: Target Notes", "#/library/BTS-CREEP?s=ch6-note-job"], ["Progression X-Ray", "#/fretboard/chords"], ["Jam Studio", "#/jam"]] },
+  ],
+  PX3_AREA_ALIAS = { neck: "geo", time: "rhythm", lang: "improv" },
+  PX3 = [
+    { id: "find-note", sec: "geo", title: "Note Finder", icon: "spot", read: "B11R", see: ["the whole neck", "#/fretboard/shapes?box=all"],
+      purpose: "Name and find any note from landmarks you already know.",
+      kw: "find the note fretboard notes memorise memorize unison landmarks i don't know on neck lost above fret 5",
+      lv: ["Name the note", "One string", "Find every note", "Same pitch", "Octaves", "Against the clock"] },
+    { id: "build", sec: "geo", title: "Formula Builder", icon: "build", read: "N07", see: ["the scale on the Neck", "#/fretboard"],
+      purpose: "Build scales and chords from their formulas, then play them anywhere.",
+      kw: "build it scale triad seventh pentatonic formula theory which notes are in",
+      lv: ["Spell it", "One string", "One position", "From any note", "Find a degree", "Anywhere"] },
+    { id: "shapes", sec: "scales", title: "Scale Shapes", icon: "shape", read: "LX-SHAPES", see: ["every box, in Boxes", "#/fretboard/boxes"],
+      purpose: "Play scale shapes at your tempo, rebuild them from memory, then find the doors between them.",
+      kw: "play along tempo sequences threes fours shape boxes caged fdcag positions 3 per string connect neighbour bridge recall i forget stuck in one scales",
+      lv: ["Play along", "Rebuild the box", "Play it from memory", "The doorway", "Out and back", "Out and back, blank", "Another key"] },
+    { id: "caged", sec: "scales", title: "Shape Connections", icon: "caged", read: "LX-CAGED", see: ["the shapes on the Neck", "#/fretboard/shapes?view=shape&grips=1"],
+      purpose: "One chord in five places, the scale grown out of each shape, and the doors between them.",
+      kw: "caged fdcag connections system chord shapes five shapes map fretboard connect positions octave roots barre e shape a shape c shape g shape d shape f shape grow the scale position playing progression",
+      lv: ["Five places", "Roots", "Grow the scale", "The join", "Name it anywhere", "One area"] },
+    { id: "arpeggios", sec: "scales", title: "Arpeggio Outlines", icon: "arpeggio", read: "E21", see: ["the chord tones on the Neck", "#/fretboard"], jam: ["a progression", "#/jam"],
+      purpose: "One chord, note by note, in one position: hear which note gives it its colour.",
+      kw: "arpeggios arpeggio chord tones broken seventh maj7 dominant 7 minor sweep caged position outline root third fifth which note makes a",
+      lv: ["Hear it", "With the route", "Landmarks", "From memory", "By ear", "Carry it"] },
+    { id: "changes", sec: "chords", title: "Chord Changes", icon: "changes", read: "B04", see: ["the Chord book", "#/library/chords"], jam: ["a progression", "#/jam"],
+      purpose: "Any chords from the chord book: clean grips, then clean changes in time.",
+      kw: "chord changes switching anchor pivot finger transition my are slow",
+      lv: ["Grip check", "What stays", "One minute", "Strum along", "A loop of four", "Next chord hidden"] },
+    { id: "triads", sec: "chords", title: "Triad Chains", icon: "triad", read: "E19", see: ["the Chord book", "#/library/chords"], jam: ["a progression", "#/jam"],
+      purpose: "Play the changes on three strings, moving as little as you can.",
+      kw: "triads triad inversions voice leading three strings string set small shapes upper voices first inversion second inversion held notes common tones up the neck",
+      lv: ["Hear it", "With the grips", "Held notes", "From memory", "A new loop", "New strings"] },
+    { id: "fade-carry", sec: "chords", title: "Fade & Carry", icon: "fade-carry", read: "N02", see: ["Chord X-Ray", "#/fretboard/chords"], jam: ["Jam chart", "#/jam"],
+      purpose: "Internalise any progression in four stages until you carry the changes when harmony drops out.",
+      kw: "learn this progression fade and carry chart memory remember chords forget changes backing drops out",
+      lv: ["With the chart", "Names only", "Chart hidden", "You carry it"] },
+    { id: "strum", sec: "rhythm", title: "Strum Lab", icon: "strum", read: "B05", jam: ["a groove", "#/jam"],
+      purpose: "Strum a pattern with the band, then carry it with only the drums.",
+      kw: "strumming pattern rhythm old faithful anticipation funk swing subdivision echo patterns my is stiff ukulele chunk split formby fan triplet tima fingerpick",
+      lv: ["Down and up", "The missed strum", "Pushes", "Sixteenths", "Shuffle", "Gears", "Ukulele strokes"] },
+    { id: "keep-time", sec: "rhythm", title: "Gap Click", icon: "hold", read: "B02", jam: ["a groove", "#/jam"],
+      purpose: "Keep strumming while the click drops out, then say where you were when it comes back.",
+      kw: "keep the time internal pulse metronome gap 2 4 backbeat steady tempo rushing dragging i rush speed up slow down timing",
+      lv: ["With the click", "Two and four", "One bar silent", "Two bars silent", "Four bars silent", "Eight bars silent"] },
+    { id: "picking", sec: "rhythm", title: "Clean Picking", icon: "picking", read: "E28", jam: ["a groove", "#/jam"],
+      purpose: "Diagnose string crossing, two-hand synchronisation, gallop patterns, and clean barre fretting.",
+      kw: "picking alternate string crossing synchronisation sync gallop reverse gallop barre buzzes buzzing dead string mute clean fretting",
+      lv: ["String crossing", "Two-hand sync", "Gallop & reverse", "Clean fretting & barre"] },
+    { id: "hear-degree", sec: "ears", title: "Tonal Gravity", icon: "gravity", read: "E11", see: ["Keys", "#/fretboard/keys"],
+      purpose: "Feel each degree\u2019s pull home to 1 after a cadence sets the key.",
+      kw: "hear the degree benbassat gravity ear training scale functional hearing tonic cadence solfege by which note of key",
+      lv: ["1\u20132\u20133 gravity", "Where\u2019s home", "Root, third or fifth", "Any degree", "In or out", "Two notes"] },
+    { id: "hear-interval", sec: "ears", title: "Interval Ear", icon: "interval", read: "E01", see: ["Intervals", "#/fretboard/intervals"],
+      purpose: "Two notes: name the distance between them.",
+      kw: "hear an interval ear training third fifth sixth octave distance i mix intervals",
+      lv: ["Four landmarks", "Thirds and sixths", "Every interval", "Up or down", "Together"] },
+    { id: "hear-chords", sec: "ears", title: "Chord Ear", icon: "chords", read: "E03", see: ["Chords", "#/fretboard/chords"],
+      purpose: "Major or minor, the sevenths, then whole progressions by number.",
+      kw: "hear the chords chord quality seventh diminished augmented progression numbers ear i can't tell major from minor",
+      lv: ["Major or minor", "Four triads", "Sevenths", "Any of eight", "Name the changes"] },
+    { id: "hear-rhythm", sec: "ears", title: "Rhythm Dictation", icon: "echo", read: "E04", jam: ["a groove", "#/jam"],
+      purpose: "A bar is strummed; pick it from three written rhythms.",
+      kw: "hear the rhythm dictation reading counting syncopation ear",
+      lv: ["Quarters and eighths", "Rests", "Sixteenths", "Off the beat", "Triplets", "Two bars"] },
+    { id: "play-back", sec: "ears", title: "Echo & Play Back", icon: "phrase", read: "E11", jam: ["a groove", "#/jam"],
+      purpose: "A few notes go by; find them and play them back.",
+      kw: "play it back by ear transcribe find the melody echo learn songs",
+      lv: ["Two notes", "Three with a start", "Three notes", "Four notes", "Five notes"] },
+    { id: "land", sec: "improv", title: "Target the Chord", icon: "target", read: "N16", see: ["Chords", "#/fretboard/chords"], jam: ["a progression", "#/jam"],
+      purpose: "Over a loop, land on a note of each chord as it arrives.",
+      kw: "land on the chord target notes guide changes follow chords my solos ignore improvise",
+      lv: ["Chord tones lit", "Nothing lit", "Aim for the third", "What stays"] },
+    { id: "call-answer", sec: "improv", title: "Call & Answer", icon: "answer", read: "B15", jam: ["the band", "#/jam"],
+      purpose: "An improvising partner plays a phrase and you answer it. Any tune, any style.",
+      kw: "call and answer improvise improvisation response question partner phrase trade jam solo i run out of ideas",
+      lv: ["Free", "Two notes only", "Copy the rhythm", "Land on the root"] },
+  ],
+  PX3_BY = Object.fromEntries(PX3.map((x) => [x.id, x])),
+  // old address: [exercise, level, extra query]
+  PX3_OLD = {
+    name: ["find-note", 1], all: ["find-note", 3], "ps.degree-find": ["build", 5], "ps.chord-anatomy": ["build", 1, "target=triad"],
+    "ps.ear-interval": ["hear-interval", 0], "ps.ear-chord": ["hear-chords", 0], "ps.ear-changes": ["hear-chords", 5],
+    "play.changes": ["changes", 3], "play.echo": ["strum", 1], echo: ["strum", 1], "play.answer": ["call-answer", 0],
+    "play.time": ["keep-time", 1], "play.strum": ["strum", 1], "play.hear": ["hear-rhythm", 1],
+    "lens.atlas": ["shapes", 2],
+    "lens.E01": ["find-note", 1], "lens.E02": ["find-note", 4], "lens.E03": ["find-note", 5], "lens.E04": ["find-note", 5],
+    "lens.E05": ["shapes", 3], "lens.E06": ["shapes", 4], "lens.E07": ["shapes", 5], "lens.E08": ["shapes", 1],
+    "lens.E09": ["build", 2], "lens.E10": ["play-back", 2], "lens.E11": ["build", 1, "target=triad"],
+    "lens.E12": ["caged", 4], "lens.E13": ["land", 4], "lens.E14": ["land", 1], "lens.E15": ["hear-degree", 1], "lens.E16": ["find-note", 4],
+    // practice next v1: From memory retired; its recall lives on as Scale shapes, Play it from memory
+    "from-memory": ["shapes", 3],
+  },
+  // reading -> the exercise (and level) that practises it; each reading's first practice link, then chosen by hand (practice v3)
+  PX3_READ = Object.fromEntries("B02:keep-time.3|B04:changes.3|B05:strum.2|B05A:changes.3|B05C:changes.3|B05F:strum.2|B05W:strum.1|B06:hear-interval.1|B08:hear-chords.1|B09:find-note.4|B11R:find-note.1|B13:changes.3|B13B:strum.5|B13S:changes.3|B14B:call-answer|B14L:call-answer|B15:call-answer|BC1:changes.3|BC2:hear-interval|BC3:find-note.1|E01:hear-interval.1|E02:build.5|E03:hear-chords.1|E04:hear-rhythm.1|E05:find-note.1|E08:hear-chords.5|E09:build.3|E11:play-back.1|E12:call-answer|E15:changes.4|E18:shapes.2|E21:arpeggios.2|E19:triads.2|LX-CAGED.use.1:caged.1|E27:call-answer|E28:picking.2|E29:land.1|E31:hear-chords|E32:build.1|E33:fade-carry.1|E34:fade-carry.1|E35:find-note.1|HV04:picking.3|LX-CAGED:caged.1|LX-HOME:hear-degree.1|LX-LENSES:shapes.4|LX-ODDMETER:hear-rhythm.1|LX-PENTA:shapes.3|LX-SHAPES:shapes.2|N01:changes.1|N02:picking.4|N03:shapes.2|N04:shapes.2|N05:caged.1|N06:triads.2|N07:build.3|N08:hear-chords.5|N09:hear-chords|N10:hear-chords.5|N11:hear-chords.5|N12:hear-chords.1|N13:strum.4|N15:arpeggios.2|N16:land.3|NC1:find-note.3|NC2:hear-chords.5|NC3:land.1|bj01:keep-time.1|bj05:call-answer|bs02:hear-interval|bs04:hear-rhythm.2|bs07:call-answer|u02:keep-time.3|u04:changes.2|u05:strum.2|u06:hear-interval|u08:hear-chords.1|u11:changes.3|u12:call-answer|u13:shapes.2|ub01:hear-rhythm.1|ub04:changes.3|ub05:call-answer".split("|").map((x) => x.split(":"))),
+  // IVHost.drills: what the Library and older scripts read as "drills"
+  ls = PX3.map((x) => ({ id: x.id, family: (PX3_SECS.find((s) => s.id === x.sec) || {}).title, title: x.title, purpose: x.purpose, read: x.read, icon: x.icon, evidence: `${x.lv.length} levels` }));
+// Stand and the two Practice surfaces share the record, even after the
+// late runner loads. Keep a session copy if the browser refuses a write.
+const ivDaily = (() => {
+  const key = "interval.practice.v3";
+  let cached, raw, unsaved = false;
+  function memory() {
+    const stored = IntervalStore.get(key);
+    if (cached && stored === raw) return cached;
+    let m;
+    try { m = JSON.parse(stored); } catch {}
+    if (!m || typeof m !== "object" || Array.isArray(m)) m = {};
+    for (const field of ["x", "listen", "courses"]) {
+      if (!m[field] || typeof m[field] !== "object" || Array.isArray(m[field])) m[field] = {};
+    }
+    for (const id of Object.keys(m.x)) {
+      const r = m.x[id];
+      if (!r || typeof r !== "object" || Array.isArray(r)) delete m.x[id];
+      else if (!r.L || typeof r.L !== "object" || Array.isArray(r.L)) r.L = {};
+      else for (const [lv,L] of Object.entries(r.L)) if (!L || typeof L !== "object" || Array.isArray(L)) delete r.L[lv];
+    }
+    if (!Array.isArray(m.pending)) m.pending = [];
+    // Migrate the level history and its matching daily row together, once.
+    for (const [v, id] of [[2, "shapes"], [3, "hear-degree"]]) {
+      if (m.v >= v) continue;
+      const r = m.x[id];
+      if (r) {
+        r.L = Object.fromEntries(Object.entries(r.L || {}).map(([k,x]) => [+k + 1,x]));
+        if (r.lv) r.lv++;
+      }
+      if (Array.isArray(m.today?.q)) for (const row of m.today.q)
+        if (row?.ex === id && row.lv) row.lv++;
+      m.v = v;
+    }
+    raw = stored;
+    unsaved = false;
+    return cached = m;
+  }
+  function save(m) {
+    // A stale drill in a second tab cannot replace a newer plan.
+    if (memory() !== m) return false;
+    const data = JSON.stringify(m);
+    try { unsaved = !IntervalStore.set(key, data); } catch { unsaved = true; }
+    if (!unsaved) raw = data;
+    return !unsaved;
+  }
+  // Commit the score, course and set together with a replayable review receipt.
+  // A failed projection leaves that receipt on disk. A failed first write keeps
+  // it in memory, with a retry in both the exercise and the set.
+  function retry(m = memory()) {
+    if (!save(m)) return false;
+    if (!m.pending.length) return true;
+    for (const p of m.pending) {
+      const {id, lv, sc, reading, meta} = p;
+      try {
+        if (!window.IVSRS.recordOutcome("practice:"+id, lv, sc, meta)) return false;
+        if (reading && objective(reading,id,lv) && !window.IVSRS.recordReadingCheck(reading, true, {...meta, ratio:sc, projection:true})) return false;
+      } catch { return false; }
+    }
+    m.pending = [];
+    return save(m);
+  }
+  function submit(m, p) {
+    m.pending.push(JSON.parse(JSON.stringify(p)));
+    return retry(m);
+  }
+  function warning() {
+    if (!unsaved && !memory().pending.length) return null;
+    const message = l("p",{role:"status"},unsaved
+      ? "Practice changes haven’t been saved. Keep this page open."
+      : "Your score is saved. The review still needs to be saved.");
+    const button = l("button",{type:"button","data-k":"practice-save-retry", onclick:() => {
+      if (retry()) { message.textContent = "Saved."; button.remove(); notify(); }
+      else message.textContent = "Still unable to save. Keep this page open and try again.";
+    }},"Try saving again");
+    message.append(" ", button);
+    return message;
+  }
+  function objective(reading, id, lv) {
+    return Object.hasOwn(PX3_READ,reading) && [id+"."+lv, ...(lv === 1 ? [id] : [])].includes(PX3_READ[reading]);
+  }
+  function instrumentKey() {
+    const inst = window.IntervalInstruments?.current();
+    return inst ? inst.id+"/"+inst.tuning.id : "";
+  }
+  function dayKey() {
+    const d = new Date();
+    return [d.getFullYear(), d.getMonth()+1, d.getDate()].join("-");
+  }
+  function suggested(id) {
+    const r = memory().x[id], max = PX3_BY[id].lv.length;
+    const lv = Math.min(max, Math.max(1, Number(r?.lv) || 1));
+    const last = r?.L?.[lv]?.last;
+    // The timed Note Finder challenge is opt-in.
+    return lv < max && !(id === "find-note" && lv === 5) && last?.[1] && last[0]/last[1] >= .85 ? lv+1 : lv;
+  }
+  // A daily round must have a checked answer without a microphone.
+  // Free play, listen-only and self-rated drills stay on the full ladder.
+  const pools = [
+    ["find-note", "build", "shapes"],
+    ["hear-degree", "hear-interval", "hear-chords", "hear-rhythm"],
+    ["play-back", "land"],
+  ];
+  function eligible(ex, lv) {
+    if (!Number.isInteger(lv) || lv < 1 || lv > PX3_BY[ex]?.lv.length) return false;
+    if (ex === "shapes") return [3,4,6,7].includes(lv);
+    if (ex === "land") return lv === 2 || lv === 3;
+    return ex !== "find-note" || lv < 6;
+  }
+  function options(i) {
+    return pools[i].map(ex => {
+      const lv = suggested(ex);
+      return {ex, lv: ex === "land" && !eligible(ex,lv) ? 2 : lv};
+    }).filter(b => eligible(b.ex,b.lv));
+  }
+  function reviews() {
+    const items = window.IVSRS.read().items, ctx = instrumentKey(), due = [];
+    for (const [i,pool] of pools.entries()) for (const ex of pool) {
+      const it = items["practice:"+ex];
+      if (!it) continue;
+      const levels = it.contexts ? it.contexts[ctx] : it.levels || { [it.lv]:it };
+      for (const [level,r] of Object.entries(levels || {})) {
+        const lv = +level;
+        if (eligible(ex,lv) && r?.dueAt && r.dueAt <= Date.now()) due.push({i,ex,lv,due:r.dueAt});
+      }
+    }
+    return due.sort((a,b) => a.due-b.due);
+  }
+  function choose(i, previous, due) {
+    if (!previous && due) return {ex:due.ex,lv:due.lv,why:"Due review · new questions",done:false};
+    const pool = options(i), m = memory();
+    const score = b => window.IVSRS.needScore(b.ex,b.lv,m.x[b.ex]);
+    const next = previous ? pool[(pool.findIndex(b => b.ex === previous)+1) % pool.length]
+      : i === 2 ? pool[new Date().getDate() % pool.length]
+      : pool.sort((a,b) => score(b)-score(a))[0];
+    const {ex,lv} = next;
+    const why = previous ? "Swapped in" : i === 2 ? "To end on music" : window.IVSRS.needReason(ex,lv,m.x[ex]);
+    return {ex,lv,why,done:false};
+  }
+  function plan(fresh = false) {
+    const m = memory(), d = dayKey();
+    const old = !fresh && m.today?.d === d && Array.isArray(m.today.q) ? m.today.q : [];
+    // The tour can finish after Home has already prepared an untouched set.
+    // Never replace a player's swap, started round or level history.
+    const intent = IntervalStore.get("interval.start.v1");
+    const starter = {
+      new:["find-note","hear-rhythm","play-back"],
+      explore:["build","hear-interval","play-back"],
+      play:["find-note","hear-chords","land"]
+    };
+    const due = reviews();
+    if (!fresh && !due.length && !m.firstSet && Object.hasOwn(starter,intent) && !Object.keys(m.x).length &&
+        !old.some(b=>b?.done || b?.started || b?.why === "Swapped in")) {
+      const instrument = window.IntervalInstruments.current();
+      m.firstSet = {intent, instrument:instrument.id, tuning:instrument.tuning.id, d};
+      const q = starter[intent].map((ex,i)=>({
+        ex, lv:ex === "land" ? 2 : 1, done:false,
+        why:i === 0 ? "On your " + window.ivPathFor().noun : i === 1 ? "Listen and compare" : "Try it in time"
+      }));
+      m.today = {d,q,starter:true};
+      save(m);
+      return m.today;
+    }
+    const q = pools.map((pool,i) => {
+      const b = old[i];
+      const target = due.find(r=>r.i===i);
+      if (b && Object.hasOwn(PX3_BY,b.ex) && Number.isInteger(b.lv) && b.lv >= 1 && b.lv <= PX3_BY[b.ex].lv.length) {
+        if (b.done || b.started) return b;
+        if (pool.includes(b.ex) && eligible(b.ex,b.lv) &&
+            (b.why === "Swapped in" || (!target && b.why !== "Due review · new questions") ||
+             (target?.ex===b.ex && target.lv===b.lv && b.why === "Due review · new questions"))) return b;
+      }
+      return choose(i, null, target);
+    });
+    if (q.length !== old.length || q.some((b,i) => b !== old[i])) {
+      m.today = {d,q};
+      save(m);
+    }
+    return m.today;
+  }
+  function todaySet() {
+    const t = plan();
+    const rows = t.q.map(b => ({
+      ex:b.ex, lv:b.lv, title:PX3_BY[b.ex].title, level:PX3_BY[b.ex].lv[b.lv-1],
+      why:b.done ? "Done" : /^On your /.test(b.why) ? "On your "+window.ivPathFor().noun : b.why || "", done:!!b.done, started:!!b.started,
+      href:"#/practice/"+b.ex+"?level="+b.lv+"&today=1"
+    }));
+    const done = rows.filter(b => b.done).length, total = rows.length;
+    const next = rows.find(b => !b.done)?.href || null;
+    const left = t.q.reduce((sum,b) => {
+      if (b.done) return sum;
+      const p = b.progress;
+      return sum + (p?.count > 0 ? 1 - Math.min(1,(p.answers?.length || 0) / p.count) : 1);
+    },0);
+    const minutes = next ? Math.max(1,Math.round(left*8/3)) : 0;
+    const tempo = window.IntervalRhythm?.tempo()?.bpm || window.interval.context.get().tempo;
+    const label = !next ? "Again" : done || rows.some(b => b.started) ? "Resume" : "Start";
+    const summary = (!next ? "Done. Well played." : done ? done+" of "+total+" done · about "+minutes+" min left"
+      : "Three short rounds · about "+minutes+" min") + " · "+tempo+" bpm";
+    const first = memory().firstSet;
+    const start = t.starter && first?.d === t.d && first.instrument === window.IntervalInstruments.current().id && label === "Start" ? first.intent : null;
+    const remaining = reviews().filter(r=>!rows.some(b=>b.ex===r.ex && b.lv===r.lv));
+    const dirty = unsaved || memory().pending.length > 0;
+    const state = dirty ? "unsaved" : !next ? "complete" : label === "Start" ? "new" :
+      document.hidden || !location.hash.includes("today") ? "paused" : "active";
+    return {day:t.d, rows, done, total, next, minutes, tempo, label, summary, unsaved:dirty,start,state,remaining};
+  }
+  function changeRound(i) {
+    const t = plan(), b = t.q[i];
+    if (!b || b.done) return;
+    t.q[i] = choose(i,b.ex);
+    save(memory());
+    notify();
+  }
+  function notify() { window.dispatchEvent(new Event("iv:today")); }
+  // A second tab can finish a round while this one shows the list.
+  window.addEventListener("storage", e => {
+    if ((e.key === key || e.key === null) && e.newValue !== raw) notify();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && cached?.today && cached.today.d !== dayKey()) notify();
+  });
+  window.IntervalRhythm?.subscribe(() => {
+    const bpm = window.IntervalRhythm.tempo().bpm;
+    const clip = document.querySelector("[data-live-tempo] b");
+    if (clip) clip.textContent = bpm;
+    const meta = document.querySelector(".iv-place:not([hidden]) .iv-daily-meta");
+    if (meta) {
+      const set = todaySet();
+      meta.textContent = set.summary;
+      meta.parentElement.querySelector("ol").setAttribute("aria-label", "Today’s set · "+set.summary);
+    }
+  });
+  function again() { if (!todaySet().next) { plan(true); notify(); } }
+  function action(set, prefix, quiet = false) {
+    return W({k:prefix+"-today", label:set.label, icon:set.next ? "play" : null,
+      kind:quiet || !set.next ? "is-quiet iv-daily-action" : "is-primary iv-daily-action",
+      href:set.next ? "#/practice/today" : null, onClick:set.next ? null : again});
+  }
+  function card(set,prefix,lead = false) {
+    const id = prefix+"-today-title";
+    return l("section",{class:"iv-daily", "aria-labelledby":id},
+      l("header",null,l("h2",{class:"iv-h",id},"Today’s set"),lead ? null : action(set,prefix,prefix === "stand")),
+      l("p",{class:"iv-daily-meta"},set.summary),
+      set.unsaved ? warning() : null,
+      l("ol",{"aria-label":"Today’s set · "+set.summary},set.rows.map((b,i) => {
+        const k = prefix+"-chg-"+i, next = b.href === set.next;
+        return l("li",{class:next ? "is-next" : b.done ? "is-done" : ""},
+          l("a",{href:b.href,"data-k":prefix+"-today-row-"+i,"aria-current":next ? "step" : null},
+            l("span",{"aria-hidden":"true"},b.done ? "✓" : String(i+1)),
+            l("div",null,l("strong",null,b.title),l("small",null,b.level+(b.why ? " · "+b.why : "")))),
+          b.done ? null : l("button",{type:"button","data-k":k,"aria-label":"Change "+b.title, onclick:() => {
+            if (b.started && b.ex !== "keep-time" && b.progress && !confirm("Replace this round and clear its unfinished answers?")) return;
+            changeRound(i);
+            document.querySelector('[data-k="'+k+'"]')?.focus({preventScroll:true});
+          }},"Change"));
+      })),
+      set.remaining?.length ? l("details",null,l("summary",null,"More reviews due · "+set.remaining.length),
+        set.remaining.map(r=>l("p",null,l("a",{href:"#/practice/"+r.ex+"?level="+r.lv},PX3_BY[r.ex].title+" · "+PX3_BY[r.ex].lv[r.lv-1])))) : null);
+  }
+  return { memory, save, submit, retry, warning, objective, instrumentKey, dayKey, suggested, plan, todaySet, changeRound, again, card, action };
+})();
+/** The exercise a reading points to, as a handoff: { href, label }. */
+function ivPracticeFor(rid) {
+  let v = PX3_READ[rid];
+  if (!v) return null;
+  let [ex, lv] = v.split("."),
+    x = PX3_BY[ex];
+  return x ? { href: `#/practice/${ex}${lv ? `?level=${lv}` : ""}`, label: lv ? `${x.title} \xB7 ${x.lv[lv - 1]}` : x.title } : null;
+}
+/** The new address of an old one (#/practice/ps.ear-chord?only=maj,min), or null. */
+function ivPx3Old(id, q) {
+  let o = PX3_OLD[id];
+  if (!o) return null;
+  // practice next v1: From memory's levels were its own; the one it lands on stands in for all of them
+  let keep = Object.entries(q || {}).filter(([k]) => k !== "fresh" && !((o[0] === "strum" || id === "from-memory") && k === "level")),
+    lv = o[1];
+  if (id === "ps.ear-chord" && !q.only) lv = 1;
+  // Echo's levels on Strumming's ladder
+  if (o[0] === "strum") lv = [1, 1, 1, 4, 3, 5][+(q || {}).level || 0] || 1;
+  let parts = (lv ? [`level=${lv}`] : []).concat(o[2] ? [o[2]] : [], keep.map(([k, v]) => `${k}=${encodeURIComponent(v).replace(/%2C/gi, ",")}`));
+  return { id: o[0], href: `#/practice/${o[0]}${parts.length ? `?${parts.join("&")}` : ""}` };
+}
+
+/* Conv 08 · Adaptive Coach SRS (F-013, F-047): unified spaced-retrieval + interleaved scheduler + HabitTracker
+   auto-remediation loop persisted under interval.srs.v1 via IntervalStore (zero raw localStorage, zero new keys). */
+var ivSrsEngine = (() => {
+  const SRS_KEY = "interval.srs.v1";
+  const LENS_KEY = "interval.lenses.v1";
+  const LEGACY_HABITS_KEY = "iv.habits.v1";
+  const LENS_TO_EX = { E14: "land", E13: "land", E09: "build", E02: "find-note", E04: "find-note", E15: "hear-degree" };
+  const HABIT_AREA = {
+    "turnaround-rush": "rhythm",
+    rushing: "rhythm",
+    dragging: "rhythm",
+    "missed-guide-tones": "improv",
+    "narrow-register": "scales",
+    overplaying: "improv",
+  };
+  let activeHabitPlaying = null;
+  const dayStr = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  };
+  const meanOf = (arr) => (arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : 0);
+  const medianOf = (arr) => {
+    if (!arr.length) return 0;
+    const s = arr.slice().sort((a, b) => a - b), m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  };
+  function read() {
+    let d = null;
+    try {
+      d = IntervalStore.getJSON ? IntervalStore.getJSON(SRS_KEY, null) : JSON.parse(IntervalStore.get(SRS_KEY) || "null");
+    } catch {}
+    if (!d || typeof d !== "object") d = { v: 1, right: 0, wrong: 0, items: {} };
+    if (!d.items || typeof d.items !== "object") d.items = {};
+    if (!d.habits || typeof d.habits !== "object") d.habits = { v: 1, turns: [] };
+    if (!Array.isArray(d.habits.turns)) d.habits.turns = [];
+    if (!d.remedy || typeof d.remedy !== "object") d.remedy = { stepUps: {}, dismissed: {} };
+    if (!d.remedy.stepUps || typeof d.remedy.stepUps !== "object") d.remedy.stepUps = {};
+    if (!d.remedy.dismissed || typeof d.remedy.dismissed !== "object") d.remedy.dismissed = {};
+    if (!d.habits.turns.length) {
+      try {
+        const leg = IntervalStore.getJSON ? IntervalStore.getJSON(LEGACY_HABITS_KEY, null) : JSON.parse(IntervalStore.get(LEGACY_HABITS_KEY) || "null");
+        if (leg && Array.isArray(leg.turns) && leg.turns.length) d.habits.turns = leg.turns.slice(-32);
+      } catch {}
+    }
+    return d;
+  }
+  function write(d) {
+    try {
+      const ok = IntervalStore.setJSON ? IntervalStore.setJSON(SRS_KEY, d) : IntervalStore.set(SRS_KEY, JSON.stringify(d));
+      return ok === false ? null : d;
+    } catch { return null; }
+  }
+  function emitChange() {
+    try { dispatchEvent(new CustomEvent("iv:srs-change")); } catch {}
+  }
+  const PASS_RATIO = 0.75;
+  const canGrade = (kind) => ["verified", "tap", "mic", "midi", "mixed", "independent", "recall", "transfer"].includes(kind);
+  function recordOutcome(itemKey, lv = 1, sc = null, meta = {}) {
+    const key = String(itemKey || "practice:unknown");
+    const lvl = Math.max(1, +lv || 1);
+    const now = meta.at || Date.now();
+    const d = read();
+    const prev = d.items[key] || { streak: 0, right: 0, wrong: 0, ef: 2.3, intervalDays: 0, lastAt: 0, dueAt: 0, levels: {} };
+    const kind = meta.kind || "verified";
+    if (meta.attemptId && (prev.lastAttemptId === meta.attemptId || prev.recentAttempts?.includes(meta.attemptId))) return prev;
+    // A03: reveals, opens, and ungraded 0/0 sessions never alter mastery, streak, or review dueAt
+    if (!canGrade(kind) || (meta.of != null && !(meta.of > 0)) || sc == null || !Number.isFinite(+sc)) {
+      const nextItem = Object.assign({}, prev, {
+        source: meta.source || prev.source || "practice",
+        lastSeenAt: now,
+        lastActivity: canGrade(kind) ? "ungraded" : kind,
+      });
+      if (kind === "reveal") {
+        nextItem.revealed = !0;
+        nextItem.revealCount = (prev.revealCount || 0) + 1;
+        nextItem.lastRevealedAt = now;
+      } else if (kind === "opened") {
+        nextItem.opened = !0;
+        nextItem.openCount = (prev.openCount || 0) + 1;
+      }
+      d.items[key] = nextItem;
+      if (meta.attemptId) nextItem.lastAttemptId = meta.attemptId;
+      if (!write(d)) return null;
+      emitChange();
+      return d.items[key];
+    }
+    const ratio = Math.max(0, Math.min(1, +sc));
+    const ok = ratio >= PASS_RATIO;
+    const levels = Object.assign({}, prev.levels || {});
+    const ctx = meta.instrument;
+    const contexts = {...prev.contexts};
+    if (ctx && !prev.contexts) contexts[ctx] = {...levels};
+    const prevLv = (ctx ? contexts[ctx]?.[lvl] : levels[lvl]) || ((!ctx || !prev.contexts) && prev.lv === lvl ? {
+      streak: prev.streak || 0, right: prev.right || 0, wrong: prev.wrong || 0,
+      ef: prev.ef || 2.3, intervalDays: prev.intervalDays || 0, lastAt: prev.lastAt || 0, dueAt: prev.dueAt || 0,
+    } : { streak: 0, right: 0, wrong: 0, ef: 2.3, intervalDays: 0, lastAt: 0, dueAt: 0 });
+    const q = Math.round(ratio * 5);
+    const ef = Math.max(1.3, Math.min(2.8, (prevLv.ef || 2.3) + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))));
+    const streak = ok ? (prevLv.streak || 0) + 1 : 0;
+    const intervalDays = !ok ? 0.25 : streak === 1 ? 1 : streak === 2 ? 2.5 : Math.min(21, Math.round((prevLv.intervalDays || 2.5) * ef * 10) / 10);
+    const lvRec = {
+      lv: lvl,
+      streak,
+      ef: Math.round(ef * 100) / 100,
+      intervalDays,
+      lastRatio: Math.round(ratio * 1000) / 1000,
+      right: (prevLv.right || 0) + (ok ? 1 : 0),
+      wrong: (prevLv.wrong || 0) + (ok ? 0 : 1),
+      lastAt: now,
+      dueAt: now + intervalDays * 864e5,
+      evidence: kind,
+      ...(meta.attemptId ? {attemptId:meta.attemptId, attempt:meta.attempt} : {}),
+    };
+    levels[lvl] = lvRec;
+    if (ctx) contexts[ctx] = {...contexts[ctx], [lvl]:lvRec};
+    // A lesson may reference the same attempt as its exercise. Count the
+    // answer once, while keeping the two objective histories inspectable.
+    if (!Array.isArray(d.recentAttempts)) d.recentAttempts = [];
+    if (!meta.projection && (!meta.attemptId || !d.recentAttempts.includes(meta.attemptId))) {
+      d.right = (d.right || 0) + (ok ? 1 : 0);
+      d.wrong = (d.wrong || 0) + (ok ? 0 : 1);
+      if (meta.attemptId) d.recentAttempts = d.recentAttempts.concat(meta.attemptId).slice(-128);
+    }
+    d.items[key] = Object.assign({}, prev, lvRec, {
+      right: (prev.right || 0) + (ok ? 1 : 0),
+      wrong: (prev.wrong || 0) + (ok ? 0 : 1),
+      source: meta.source || prev.source || "practice",
+      lastActivity: kind,
+      levels,
+      ...(ctx ? {contexts} : {}),
+    });
+    if (meta.attemptId) {
+      d.items[key].lastAttemptId = meta.attemptId;
+      d.items[key].recentAttempts = [...(Array.isArray(prev.recentAttempts) ? prev.recentAttempts : []), meta.attemptId].slice(-16);
+    }
+    if (meta.attempt) d.items[key].lastAttempt = meta.attempt;
+    if (meta.checked && ok) d.items[key].checked = !0;
+    if (!write(d)) return null;
+    emitChange();
+    return d.items[key];
+  }
+  function recordReadingReveal(readingId) {
+    if (!readingId) return null;
+    return recordOutcome(`reading:${readingId}`, 1, null, { source: "library", kind: "reveal" });
+  }
+  function recordReadingCheck(readingId, ok = !0, meta = {}) {
+    if (!readingId) return null;
+    return recordOutcome(`reading:${readingId}`, 1, meta.ratio ?? (ok ? 1 : 0.4), Object.assign({ source: "library", checked: !!ok, kind: "verified" }, meta));
+  }
+  function isReadingChecked(readingId) {
+    if (!readingId) return !1;
+    const it = read().items[`reading:${readingId}`];
+    return !!(it && it.checked);
+  }
+  function isReadingRevealed(readingId) {
+    if (!readingId) return !1;
+    const it = read().items[`reading:${readingId}`];
+    return !!(it && (it.revealed || it.checked));
+  }
+  function lensDueCount(exId) {
+    try {
+      const ld = IntervalStore.getJSON ? IntervalStore.getJSON(LENS_KEY, null) : JSON.parse(IntervalStore.get(LENS_KEY) || "null");
+      if (!ld || typeof ld !== "object") return 0;
+      const now = Date.now();
+      let n = 0;
+      if (Array.isArray(ld.review)) {
+        for (const r of ld.review) {
+          if (r && !r.snoozed && r.due <= now && LENS_TO_EX[r.exId] === exId) n++;
+        }
+      }
+      if (exId === "shapes" && ld.atlas && typeof ld.atlas === "object") {
+        const sys = ld.atlas.sys === "nps" ? "nps" : "caged", g = ld.atlas[sys] || {};
+        for (const k of Object.keys(g)) if (g[k] && g[k].seen && g[k].due <= now) n++;
+      }
+      return n;
+    } catch {
+      return 0;
+    }
+  }
+  function levelHistory(raw, lv) {
+    if (raw?.contexts && typeof ivDaily !== "undefined") return raw.contexts[ivDaily.instrumentKey()]?.[lv];
+    return raw?.levels?.[lv] || (raw?.lv === lv ? raw : null);
+  }
+  function needScore(exId, lv = 1, fallbackRec = null) {
+    const d = read(), raw = d.items[`practice:${exId}`];
+    const it = levelHistory(raw,lv);
+    const now = Date.now();
+    const L = fallbackRec && fallbackRec.L ? fallbackRec.L[lv] : null;
+    const fbRatio = L && L.last && L.last[1] ? L.last[0] / L.last[1] : null;
+    const sc = it && it.lastRatio != null ? it.lastRatio : fbRatio;
+    const lastAt = it?.lastAt || L?.at || 0;
+    const age = lastAt ? Math.min((now - lastAt) / 864e5, 7) : 4.5;
+    const miss = sc != null ? (1 - sc) * 8.5 : 2.5;
+    const overdue = it && it.dueAt && it.dueAt <= now ? Math.min(4.5, 1.5 + (now - it.dueAt) / 864e5) : 0;
+    const lensBoost = Math.min(4, lensDueCount(exId) * 2.2);
+    return age + miss + overdue + lensBoost;
+  }
+  function needReason(exId, lv = 1, fallbackRec = null, isMusic = !1) {
+    if (isMusic) return "Musical finish";
+    const lensDue = lensDueCount(exId);
+    const d = read(), raw = d.items[`practice:${exId}`], now = Date.now();
+    const it = levelHistory(raw,lv);
+    const L = fallbackRec && fallbackRec.L ? fallbackRec.L[lv] : null;
+    const fbRatio = L && L.last && L.last[1] ? L.last[0] / L.last[1] : null;
+    const sc = it && it.lastRatio != null ? it.lastRatio : fbRatio;
+    const lastAt = it?.lastAt || L?.at || 0;
+    if (lensDue > 0) return `Due review \xB7 ${lensDue === 1 ? "1 item ready" : `${lensDue} items ready`}`;
+    if (!lastAt) return "Not tried yet";
+    if (sc != null && sc < PASS_RATIO) return `Weakest recent score (${Math.round(sc * 100)}%)`;
+    if (it && it.dueAt && it.dueAt <= now) {
+      const days = Math.max(1, Math.round((now - lastAt) / 864e5));
+      return `Due review \xB7 ${days}d spacing`;
+    }
+    const days = Math.floor((now - lastAt) / 864e5);
+    return days >= 2 ? `Due \xB7 ${days} days since last` : "Next up in rotation";
+  }
+  function normalizeTurn(turn = {}) {
+    const ts = Number(turn.ts) || Date.now();
+    const tempo = Math.max(40, Math.min(260, Number(turn.tempo) || 104));
+    const beatErrMs = Number.isFinite(turn.beatErrMs) ? turn.beatErrMs : Number.isFinite(turn.timingMs) ? turn.timingMs : null;
+    const spanSemis = Number.isFinite(turn.spanSemis) ? turn.spanSemis : Number.isFinite(turn.spanSemitones) ? turn.spanSemitones : 7;
+    const noteCount = Number.isFinite(turn.noteCount) ? turn.noteCount : 4;
+    const notesPerBeat = Number.isFinite(turn.notesPerBeat)
+      ? turn.notesPerBeat
+      : Number.isFinite(turn.restRatio)
+        ? Math.max(0.4, (1 - Math.max(0, Math.min(0.95, turn.restRatio))) * 3.4)
+        : noteCount / 4;
+    let gtHits = Number.isFinite(turn.gtHits) ? turn.gtHits : 0;
+    let gtOpps = Number.isFinite(turn.gtOpps) ? turn.gtOpps : 0;
+    if (!gtOpps && Number.isFinite(turn.guideToneRate)) {
+      gtOpps = 1;
+      gtHits = turn.guideToneRate >= 0.5 ? 1 : 0;
+    }
+    const base = {
+      ts,
+      tempo,
+      beatErrMs,
+      isTurnaround: !!turn.isTurnaround,
+      gtHits,
+      gtOpps,
+      spanSemis,
+      notesPerBeat,
+      noteCount,
+      key: turn.key || null,
+      style: turn.style || null,
+    };
+    if (Number.isFinite(turn.turnaroundTimingMs) && !turn.isTurnaround) {
+      return [base, Object.assign({}, base, { isTurnaround: !0, beatErrMs: turn.turnaroundTimingMs })];
+    }
+    return [base];
+  }
+  function recordHabitTurn(turn) {
+    if (!turn || typeof turn !== "object") return null;
+    const d = read();
+    const entries = normalizeTurn(turn);
+    for (const e of entries) d.habits.turns.push(e);
+    if (d.habits.turns.length > 32) d.habits.turns = d.habits.turns.slice(-32);
+    write(d);
+    try {
+      if (IntervalStore.setJSON) IntervalStore.setJSON(LEGACY_HABITS_KEY, { v: 1, turns: d.habits.turns });
+      else IntervalStore.set(LEGACY_HABITS_KEY, JSON.stringify({ v: 1, turns: d.habits.turns }));
+    } catch {}
+    emitChange();
+    return entries[entries.length - 1];
+  }
+  function diagnoseHabits() {
+    const d = read(), turns = d.habits.turns;
+    if (!turns.length) return { turnsAnalyzed: 0, avgTempo: 104, topHabits: [], primaryHabit: null };
+    if (window.IntervalBrain && window.IntervalBrain.HabitTracker) {
+      try {
+        const ht = new window.IntervalBrain.HabitTracker({ maxTurns: 32 });
+        ht.turns = turns.slice(-32);
+        return ht.diagnose();
+      } catch {}
+    }
+    const errs = turns.map((t) => t.beatErrMs).filter(Number.isFinite);
+    const turnErrs = turns.filter((t) => t.isTurnaround && Number.isFinite(t.beatErrMs)).map((t) => t.beatErrMs);
+    const bodyErrs = turns.filter((t) => !t.isTurnaround && Number.isFinite(t.beatErrMs)).map((t) => t.beatErrMs);
+    const meanErr = meanOf(errs);
+    const turnDelta = turnErrs.length >= 2 && bodyErrs.length >= 2 ? meanOf(turnErrs) - meanOf(bodyErrs) : 0;
+    let gtHits = 0, gtOpps = 0;
+    for (const t of turns) { gtHits += t.gtHits || 0; gtOpps += t.gtOpps || 0; }
+    const gtRate = gtOpps > 0 ? gtHits / gtOpps : null;
+    const spans = turns.filter((t) => (t.noteCount || 0) >= 2).map((t) => t.spanSemis);
+    const medSpan = medianOf(spans);
+    const meanDens = meanOf(turns.map((t) => t.notesPerBeat || 0));
+    const avgTempo = Math.round(meanOf(turns.map((t) => t.tempo || 104)) || 104);
+    const habits = [];
+    if (turnErrs.length >= 2 && bodyErrs.length >= 2 && turnDelta <= -10) {
+      habits.push({ id: "turnaround-rush", severity: Math.min(1, Math.abs(turnDelta) / 28), deltaMs: Math.round(Math.abs(turnDelta)) });
+    }
+    if (errs.length >= 3 && Math.abs(meanErr) >= 14) {
+      habits.push({ id: meanErr < 0 ? "rushing" : "dragging", severity: Math.min(1, Math.abs(meanErr) / 35), driftMs: Math.round(Math.abs(meanErr)) });
+    }
+    if (gtOpps >= 3 && gtRate !== null && gtRate < 0.45) {
+      habits.push({ id: "missed-guide-tones", severity: Math.min(1, (0.65 - gtRate) / 0.65), gtPct: Math.round(gtRate * 100) });
+    }
+    if (spans.length >= 3 && medSpan < 6) {
+      habits.push({ id: "narrow-register", severity: Math.min(1, (7 - medSpan) / 7), spanSemis: Math.round(medSpan) });
+    }
+    if (turns.length >= 3 && meanDens > 2.6) {
+      habits.push({ id: "overplaying", severity: Math.min(1, (meanDens - 2.2) / 2), dens: Number(meanDens.toFixed(1)) });
+    }
+    habits.sort((a, b) => b.severity - a.severity);
+    return { turnsAnalyzed: turns.length, avgTempo, topHabits: habits, primaryHabit: habits[0] || null };
+  }
+  function describeHabit(h, tempo, baseTempo, stepUps) {
+    const pctTag = stepUps > 0 ? `75% + ${stepUps * 4} bpm` : `75% of ${baseTempo} bpm`;
+    switch (h.id) {
+      case "turnaround-rush":
+        return {
+          title: "Turnaround pocket \xB7 4-bar fix",
+          bars: ["I", "vi", "ii", "V"],
+          line: `Recent turnarounds arrived early. Play four bars at ${tempo} bpm (${pctTag}) and wait for beat 4 before bar 1.`,
+        };
+      case "rushing":
+        return {
+          title: "Pocket lay-back \xB7 4-bar fix",
+          bars: ["I", "IV", "I", "V"],
+          line: `Recent attacks sat ahead of the beat. Play four bars at ${tempo} bpm (${pctTag}), hearing the kick on beat 1 before you pick.`,
+        };
+      case "dragging":
+        return {
+          title: "Subdivision lock \xB7 4-bar fix",
+          bars: ["I", "IV", "V", "I"],
+          line: `Recent attacks lagged behind the pulse. Count eighth notes at ${tempo} bpm (${pctTag}) and aim at the front of each beat.`,
+        };
+      case "missed-guide-tones":
+        return {
+          title: "3rd & 7th landings \xB7 4-bar fix",
+          bars: ["ii", "V", "I", "vi"],
+          line: `Recent changes missed the 3rd or 7th. Land a half note on the 3rd of each chord on beat 1 at ${tempo} bpm (${pctTag}).`,
+        };
+      case "narrow-register":
+        return {
+          title: "Position shift \xB7 4-bar fix",
+          bars: ["I", "V", "vi", "IV"],
+          line: `Recent phrases stayed inside one box. Play a 3-note phrase in bar 1 at ${tempo} bpm (${pctTag}), then answer it up one position in bar 3.`,
+        };
+      default:
+        return {
+          title: "Breathing room \xB7 4-bar fix",
+          bars: ["I", "V", "vi", "IV"],
+          line: `Recent phrases left little silence. Play two bars at ${tempo} bpm (${pctTag}), then leave two full beats open for the band.`,
+        };
+    }
+  }
+  function activeRemediation(ctx = {}) {
+    const rep = diagnoseHabits(), h = rep && rep.primaryHabit;
+    if (!h || !h.id) return null;
+    if (ctx.area && HABIT_AREA[h.id] && HABIT_AREA[h.id] !== ctx.area) return null;
+    const d = read(), today = dayStr();
+    if (d.remedy.dismissed[h.id] === today) return null;
+    const baseTempo = Math.max(64, Math.min(200, Math.round(Number(ctx.tempo || rep.avgTempo || 104))));
+    const stepUps = Math.max(0, Math.min(16, Number(d.remedy.stepUps[h.id] || 0)));
+    const tempo = Math.max(52, Math.min(188, Math.round(baseTempo * 0.75) + stepUps * 4));
+    let tonic = ctx.tonic || null;
+    if (!tonic) {
+      try {
+        const c = window.interval && window.interval.api && window.interval.api.context.get();
+        if (c && c.tonic) tonic = fe(c.tonic, c.scale || "major").tonic;
+        tonic = tonic ? F(tonic).replace("\u266F", "#").replace("\u266D", "b") : "C";
+      } catch {
+        tonic = "C";
+      }
+    }
+    const copy = describeHabit(h, tempo, baseTempo, stepUps);
+    return {
+      habitId: h.id,
+      area: HABIT_AREA[h.id] || "rhythm",
+      title: copy.title,
+      line: copy.line,
+      bars: copy.bars,
+      baseTempo,
+      tempo,
+      stepUps,
+      tonic: tonic || "C",
+      style: ctx.style || (h.id === "missed-guide-tones" ? "jazz" : "rock"),
+      playing: isRemediationPlaying(h.id),
+    };
+  }
+  function isRemediationPlaying(habitId) {
+    const bOn = !!(window.IntervalBand && window.IntervalBand.playing);
+    if (!bOn) activeHabitPlaying = null;
+    return !!(bOn && (!habitId || activeHabitPlaying === habitId));
+  }
+  function stopRemediationLoop() {
+    activeHabitPlaying = null;
+    try { window.IntervalBand && window.IntervalBand.stop && window.IntervalBand.stop(); } catch {}
+    emitChange();
+  }
+  async function runRemediationLoop(specOrCtx) {
+    const spec = specOrCtx && specOrCtx.habitId ? specOrCtx : activeRemediation(specOrCtx || {});
+    if (!spec) return null;
+    if (isRemediationPlaying(spec.habitId)) {
+      stopRemediationLoop();
+      return null;
+    }
+    try {
+      await ivLate("music-brain.js", () => !!window.IntervalBrain);
+    } catch {}
+    const B = window.IntervalBrain;
+    const baseDrill = B && B.generateRemediationDrill
+      ? B.generateRemediationDrill(spec.habitId, { tempo: spec.baseTempo, tonic: spec.tonic, style: spec.style })
+      : null;
+    const drill = Object.assign(
+      {
+        id: `drill:${spec.habitId}`,
+        habitId: spec.habitId,
+        title: spec.title,
+        bars: spec.bars,
+        tonic: spec.tonic,
+        style: spec.style,
+        spice: spec.habitId === "missed-guide-tones" ? 1 : 0,
+      },
+      baseDrill || {},
+      {
+        tempo: spec.tempo,
+        bars: ((baseDrill && Array.isArray(baseDrill.bars) && baseDrill.bars.slice(0, 4)) || spec.bars).slice(0, 4),
+      },
+    );
+    activeHabitPlaying = spec.habitId;
+    try {
+      if (window.IntervalBand && window.IntervalBand.unlock) window.IntervalBand.unlock();
+      if (window.IntervalBand && window.IntervalBand.practiceDrill) window.IntervalBand.practiceDrill(drill);
+    } catch {}
+    emitChange();
+    return drill;
+  }
+  function bumpRemediationBpm(habitId, delta = 4) {
+    const d = read();
+    const id = habitId || (activeRemediation() || {}).habitId;
+    if (!id) return null;
+    const stepDelta = Math.round(delta / 4) || 1;
+    d.remedy.stepUps[id] = Math.max(0, Math.min(16, (Number(d.remedy.stepUps[id]) || 0) + stepDelta));
+    write(d);
+    const next = activeRemediation();
+    if (next && isRemediationPlaying(id)) {
+      activeHabitPlaying = null;
+      runRemediationLoop(next);
+    } else emitChange();
+    return next;
+  }
+  function dismissRemediation(habitId) {
+    const d = read();
+    const id = habitId || (activeRemediation() || {}).habitId;
+    if (!id) return;
+    if (isRemediationPlaying(id)) stopRemediationLoop();
+    d.remedy.dismissed[id] = dayStr();
+    write(d);
+    emitChange();
+  }
+  return {
+    PASS_RATIO,
+    canGrade,
+    read,
+    recordOutcome,
+    recordReadingReveal,
+    recordReadingCheck,
+    isReadingChecked,
+    isReadingRevealed,
+    lensDueCount,
+    needScore,
+    needReason,
+    recordHabitTurn,
+    diagnoseHabits,
+    activeRemediation,
+    isRemediationPlaying,
+    runRemediationLoop,
+    stopRemediationLoop,
+    bumpRemediationBpm,
+    dismissRemediation,
+  };
+})();
+window.IVSRS = ivSrsEngine;
+if (typeof ivDaily !== "undefined" && ivDaily.memory().pending.length) ivDaily.retry();
+function ivRenderRemediationRow(opts = {}) {
+  const rem = ivSrsEngine.activeRemediation(opts);
+  if (!rem) return null;
+  const k = opts.k || "today-remedy";
+  return l(
+    "aside",
+    { class: "iv-srs-remedy", "data-k": k, "data-habit": rem.habitId, "aria-label": "Coach focus" },
+    l(
+      "div",
+      { class: "iv-srs-remedy-t" },
+      l("span", { class: "iv-kicker" }, "Coach focus \xB7 4 bars"),
+      l("strong", null, rem.title),
+      l("span", null, rem.line),
+    ),
+    l(
+      "div",
+      { class: "iv-srs-remedy-acts" },
+      W({
+        k: `${k}-run`,
+        label: rem.playing ? "Stop loop" : `Run 4-bar fix (${rem.tempo} bpm)`,
+        icon: rem.playing ? "stop" : "play",
+        kind: "is-quiet is-small",
+        pressed: rem.playing,
+        onClick: () => ivSrsEngine.runRemediationLoop(rem).then(() => opts.onUpdate && opts.onUpdate()),
+      }),
+      W({
+        k: `${k}-step`,
+        label: "+4 bpm",
+        kind: "is-quiet is-small",
+        title: "Step the 4-bar loop up by 4 bpm once clean",
+        onClick: () => {
+          ivSrsEngine.bumpRemediationBpm(rem.habitId, 4);
+          opts.onUpdate && opts.onUpdate();
+        },
+      }),
+      W({
+        k: `${k}-hide`,
+        label: "Not today",
+        kind: "is-quiet is-small",
+        onClick: () => {
+          ivSrsEngine.dismissRemediation(rem.habitId);
+          opts.onUpdate && opts.onUpdate();
+        },
+      }),
+    ),
+  );
+}
+window.ivRenderRemediationRow = ivRenderRemediationRow;
+
+var Qi = {
+  id: "practice",
+  title: "Practice",
+  icon: "practice",
+  deactivate() {
+    (this.pxStop && this.pxStop(), this.lnWant && window.IVLENS?.__i?.stop(this.api), this.p3 && this.p3.close());
+  },
+  pxBoot() {
+    this.pxFail = !1;
+    ivPX(this.api).then(
+      (X) => {
+        if (this.pxOn) return;
+        Object.assign(this, X);
+        this.pxOn = !0;
+      },
+      (e) => (console.warn("Interval practice: play.js did not load or start", e), this.pxFailed()),
+    );
+  },
+  pxFailed() {
+    this.pxFail = !0;
+  },
+  // an exercise or a guided path asked for before its script has arrived: say so, and offer a way on if it never does
+  pxWaiting(id, failed, retry) {
+    const from = this.api.libraryOrigin?.();
+    const back = W({ k:"pr-back", label:from?.label || "Practice", icon:"back", kind:"is-quiet is-small", href:from?.href || "#/practice" });
+    if (from) back.setAttribute("aria-label", from.label + " · Back to " + from.title);
+    let areaSec = id && id.startsWith("area:") ? PX3_SECS.find((s) => s.id === id.slice(5)) : null,
+      x = PX3_BY[id],
+      lens = /^lens\./.test(id),
+      title = areaSec ? areaSec.title : x ? x.title : (lens && window.IVLENS?.__i?.title?.(id)) || (lens ? "Guided paths" : "Practice"),
+      sec = areaSec || (x && PX3_SECS.find((s) => s.id === x.sec));
+    be(
+      this.view,
+      l(
+        "header",
+        { class: x || areaSec ? "iv-x3-head" : "iv-pr-head" },
+        back,
+        l("div", { class: x || areaSec ? "iv-x3-title" : "iv-pr-title" }, l("span", { class: "iv-kicker" }, areaSec ? "Skill Area" : sec ? sec.title : "Guided paths"), l("h2", { class: "iv-h" }, title)),
+      ),
+      l("p", { class: "iv-note iv-pr-wait", role: "status" }, failed ? "This didn\u2019t load. Check the connection and try again." : "Opening\u2026"),
+      failed
+        ? l(
+            "div",
+            { class: "iv-row iv-pr-wait-k" },
+            W({ k: "pr-retry", label: "Try again", kind: "is-primary", onClick: retry || (() => (this.pxWaiting(id, !1), lens ? this.lnGo(id, {}) : this.p3Go(id, {}))) }),
+            W({ k: "pr-reload", label: "Reload Interval", kind: "is-quiet", onClick: () => location.reload() }),
+          )
+        : null,
+    );
+  },
+  lnGo(n, e) {
+    this.lnQ = e || {};
+    ivLens(
+      (i) => {
+        this.lnWant === n && i.route(this.view, n, e, this.api);
+      },
+      () => {
+        this.lnWant === n && this.pxWaiting(n, !0, () => this.lnGo(n, e));
+      },
+    );
+  },
+  // practice v3: an exercise opens in practice.js (late), which hosts play.js and lenses.js inside it
+  p3Go(id, e) {
+    let go = () => {
+      if (this.p3Want !== id) return;
+      try {
+        this.p3 ||
+          (this.p3 = window.IVPR3(
+            Object.assign({}, window.IVHost, { l, be, W, Ne, Be, tt, fe, Ut, et, F, api: this.api, place: this, REG: { list: PX3, byId: PX3_BY, secs: PX3_SECS }, B, Je, ivLens, ivLate, handoff: ivHandoff }),
+          ));
+      } catch (x) {
+        return (console.warn("Interval practice v3 failed to start", x), this.pxWaiting(id, !0, () => this.p3Go(id, e)));
+      }
+      id === "today" ? this.p3.today() : id.startsWith("area:") ? this.p3.openArea(this.view, id.slice(5), e) : this.p3.open(this.view, id, e);
+    };
+    window.IVPR3 ? go() : (this.pxWaiting(id === "today" ? "" : id, !1), ivLate("practice.js?v=@@HASH:practice.js@@", () => !!window.IVPR3).then(go, () => this.p3Want === id && this.pxWaiting(id, !0, () => this.p3Go(id, e))));
+  },
+  mount(t, e) {
+    ((this.api = e),
+      (this.view = l("div", { class: "iv-page iv-practice" })),
+      t.appendChild(this.view),
+      (this.host = t),
+      window.addEventListener("iv:today", () => {
+        if (!this.host.hidden && !this.p3Want && !this.lnWant) this.renderHome();
+      }),
+      e.context.subscribe((ev) => {
+        if (ev?.kind === "prefs" && ev.keys && !ev.keys.some((k) => k === "spacing" || k === "text")) return;
+        this.host.hidden ||
+          (this.lnWant
+            ? ivLens((i) => {
+                this.lnWant && i.route(this.view, this.lnWant, Object.assign({}, this.lnQ, { fresh: 1 }), this.api);
+              })
+            : this.p3Want
+              ? this.p3 && this.p3.context()
+              : this.renderHome());
+      }),
+      this.pxBoot());
+  },
+  route(t, e) {
+    let n = t[0];
+    this.api.setLocalNav("practice", null);
+    if (!n) {
+      const tab = ["courses", "paths"].includes(e.tab) ? "courses" : "drills";
+      if (tab !== this.prTab) this.prQuery = "";
+      this.prTab = tab;
+    }
+    if (n === "area" && t[1]) {
+      let aid = PX3_AREA_ALIAS[t[1]] || t[1],
+        sec = PX3_SECS.find((s) => s.id === aid);
+      if (sec) {
+        this.lnWant && ((this.lnWant = null), window.IVLENS?.__i?.stop(this.api), this.view.classList.remove("px-on"));
+        this.p3Want = "area:" + sec.id;
+        this.p3Go(this.p3Want, e);
+        return;
+      }
+    }
+    // old drill addresses (readings, bookmarks, other code) open their exercise and level
+    let old = n && ivPx3Old(n, e);
+    old && (history.replaceState(null, "", old.href), (e = Object.fromEntries(new URLSearchParams(old.href.split("?")[1] || ""))), (n = old.id));
+    // Shape memory's reps are its first level
+    n === "lens.atlas.go" && ((n = "shapes"), (e = Object.assign({}, e, { level: 2, sub: "go" })), history.replaceState(null, "", "#/practice/shapes?level=2&sub=go"));
+    if (n && /^lens\./.test(n)) {
+      this.p3Want && ((this.p3Want = null), this.p3 && this.p3.close());
+      this.lnWant = n;
+      window.IVLENS?.__i || this.pxWaiting(n, !1);
+      this.lnGo(n, e);
+      return;
+    }
+    this.lnWant && ((this.lnWant = null), window.IVLENS?.__i?.stop(this.api), this.view.classList.remove("px-on"));
+    if (n && (PX3_BY[n] || n === "today")) {
+      if (PX3_BY[n] && !this.prQuery && !e.course && !e.today && !e.from) this.prSec = PX3_BY[n].sec;
+      this.p3Want = n;
+      this.p3Go(n, e);
+      return;
+    }
+    this.p3Want && ((this.p3Want = null), this.p3 && this.p3.close());
+    this.view.classList.remove("px-on", "iv-x3");
+    this.renderHome();
+  },
+  // one row of the menu: icon, title, what it is, and a small line (the level you're on, how it went last time)
+  prRow(href, k, icon, title, purpose, small, line) {
+    return l(
+      "li",
+      null,
+      l(
+        "a",
+        { class: "iv-pr-drill", href, "data-k": k },
+        Be(icon),
+        l("span", { class: "iv-pr-drill-t" }, l("strong", null, title), l("span", null, purpose), small ? l("small", line ? { "data-px-line": line } : null, small) : null),
+        Be("arrow"),
+      ),
+    );
+  },
+  renderHome() {
+    const m = ivDaily.memory(), set = ivDaily.todaySet(), courses = this.prTab === "courses";
+    const names = { geo:"Fretboard", scales:"Scales", chords:"Chords", rhythm:"Rhythm", ears:"Ear training", improv:"Improv" };
+    // Start with the last exercise the player worked on. Browsing never changes their record.
+    if (!this.prSec) {
+      const latest = PX3.reduce((a, x) => (m.x[x.id]?.at || 0) > (m.x[a.id]?.at || 0) ? x : a);
+      this.prSec = latest.sec;
+    }
+    this.api.setLocalNav("practice", ivIndexTabs({
+      k: "pr-mode-seg", label: "Practice view", value: courses ? "courses" : "drills",
+      options: [{ value:"drills", label:"Exercises" }, { value:"courses", label:"Courses" }],
+      onChange: v => { location.hash = v === "courses" ? "#/practice?tab=courses" : "#/practice"; }
+    }));
+
+    const find = l("input", {
+      type: "search", value: this.prQuery || "", placeholder: set.label === "Resume" ? "Search" : "Search practice",
+      "aria-label": "Search exercises and courses", autocomplete: "off", spellcheck: "false",
+      enterkeyhint: "search", "data-k": "pr-find"
+    });
+    const skills = Ne({
+      k:"pr-category", label:"Choose a skill", value:this.prSec,
+      options:PX3_SECS.map(s => ({ value:s.id, label:names[s.id], icon:s.icon })),
+      onChange: id => {
+        this.prSec = id;
+        for (const button of skills.children) {
+          const active = button.dataset.k === "pr-category:" + id;
+          button.classList.toggle("is-on", active);
+          button.setAttribute("aria-checked", String(active));
+          button.tabIndex = active ? 0 : -1;
+        }
+        show();
+      }
+    });
+    skills.className = "iv-pr-skills";
+    const resume = set.label === "Resume" ? W({ k: "pr-today", kind: "is-quiet is-small", icon: "play",
+      label: "Resume today’s set · " + set.done + " of " + set.total, href: "#/practice/today", title: set.summary }) : null;
+    const bar = l("div", { class:"iv-pr5-bar" }, l("div", { class:"iv-x3-find" }, Be("search"), find), resume, skills);
+    const results = l("div", { class:"iv-pr-results" });
+    const status = l("span", { class:"iv-sr", role:"status" });
+    const body = l("div", { class:"iv-pr-index" }, bar, set.unsaved ? ivDaily.warning() : null, results, status);
+    const remedy = ivRenderRemediationRow({ k:"today-remedy", onUpdate: () => !this.host.hidden && !this.p3Want && !this.lnWant && this.renderHome() });
+
+    function exercise(x, task) {
+      const href = "#/practice/" + x.id;
+      const target = task?.href?.startsWith(href + "?") ? task.href : href;
+      const lv = target === href ? ivDaily.suggested(x.id) : Number(new URLSearchParams(target.split("?")[1]).get("level"));
+      const record = m.x[x.id];
+      const last = record?.L?.[target === href ? record.lv : lv]?.last;
+      const score = last?.[1] ? " · Last " + last[0] + "/" + last[1] : "";
+      return l("a", { class:"iv-pr5-drill", href:target, "data-k":"pr-" + x.id, title:x.purpose },
+        Be(x.icon), l("span", null, l("strong", null, x.title),
+          l("small", null, "Level " + lv + " of " + x.lv.length + " · " + x.lv[lv-1] + score),
+          l("span", {class:"iv-pr-why"}, x.purpose)), Be("arrow"));
+    }
+    function course(s) {
+      const record = m.courses[s.id];
+      const done = new Set(Array.isArray(record?.done) ? record.done : []).size;
+      const progress = done >= s.steps ? "Complete" : done || record?.step > 1
+        ? "Step " + (record.step || 1) + " of " + s.steps : s.steps + " steps";
+      return l("a", { class:"iv-pr5-course", href:"#/practice/area/" + s.id, "data-k":"pr-area-" + s.id },
+        Be(s.icon), l("span", null, l("small", null, names[s.id] + " · " + progress),
+          l("strong", null, s.course), l("span", {class:"iv-pr-why"}, s.lede)), Be("arrow"));
+    }
+
+    const clean = s => s.toLowerCase().replace(/[\u2018\u2019']/g, "").trim();
+    const show = () => {
+      const q = clean(find.value), searching = !!q;
+      skills.hidden = searching || courses;
+      if (resume) resume.hidden = searching;
+      body.classList.toggle("is-list", skills.hidden);
+      if (!searching) {
+        const rows = courses ? PX3_SECS.map(course) : PX3.filter(x => x.sec === this.prSec).map(x => exercise(x));
+        const title = courses ? "Courses" : names[this.prSec];
+        status.textContent = courses ? rows.length + " courses" : title + " · " + rows.length + " exercises";
+        be(results, l("section", { "aria-label":title }, rows));
+        return;
+      }
+      const terms = q.split(/\s+/).filter(w => !/^(i|my|the|a|an|to|and|of|on|in|is|it|me|can|cant|how|do|get|with)$/.test(w));
+      const matches = window.ivTopicMatcher?.(find.value) || (value => {
+        const hay = clean(value);
+        return terms.length ? terms.every(w => hay.includes(w) || (w.endsWith("s") && w.length > 4 && hay.includes(w.slice(0,-1)))) : hay.includes(q);
+      });
+      const drills = PX3.filter(x => matches([x.title, names[x.sec], PX3_SECS.find(s => s.id === x.sec).title, x.purpose, x.kw, ...x.lv].join(" ")));
+      const paths = PX3_SECS.filter(s => matches([s.title, s.course, s.lede, ...PX3.filter(x => x.sec === s.id).map(x => x.title)].join(" ")));
+      // A name match should be ahead of incidental words in a description or related course.
+      const rank = title => clean(title) === q ? 3 : clean(title).startsWith(q) ? 2 : Number(matches(title));
+      drills.sort((a,b) => rank(b.title) - rank(a.title));
+      paths.sort((a,b) => rank(b.course) - rank(a.course));
+      const group = (title, rows) => rows.length ? l("section", null, l("h2", {class:"iv-kicker"}, title), rows) : null;
+      const task = window.ivSearchTask?.(q);
+      const groups = [group("Exercises", drills.map(x => exercise(x, task))), group("Courses", paths.map(course))];
+      const chord = window.ivFindChords?.(find.value).find(hit => hit.exact);
+      const tool = chord ? W({ k:"pr-chord", label:chord.title + " · Chord book", href:chord.href, icon:chord.icon }) :
+        task?.run ? W({ k:"pr-tune", label:task.title, icon:task.icon, onClick:task.run }) : null;
+      const count = drills.length + paths.length + Number(!!tool);
+      status.textContent = count + (count === 1 ? " result" : " results");
+      const preferCourses = courses ? rank(drills[0]?.title || "") !== 3 : rank(paths[0]?.course || "") === 3;
+      be(results, tool, preferCourses ? groups.reverse() : groups,
+        !count ? l("p", { class:"iv-note" }, "No matches. Try a skill like rhythm or a problem like rushing. ",
+          W({ k:"pr-clear", label:"Clear search", kind:"is-small is-quiet", onClick:() => {
+            find.value = this.prQuery = "";
+            show();
+            find.focus();
+          }})) : null);
+    };
+    find.addEventListener("input", () => { this.prQuery = find.value; show(); });
+    window.ivFilterKeys?.(find, results, "a[href], [data-k=pr-tune]");
+    be(this.view, body, remedy);
+    show();
+  },
+};

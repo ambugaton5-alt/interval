@@ -277,6 +277,7 @@ function blankSong() {
 
 /** Validate/repair a loaded song (old or hand-edited files). Never throws. */
 function normalizeSong(s) {
+  checkBars(s);
   const base = blankSong();
   if (!s || typeof s !== 'object') return base;
   const out = { ...base, ...s };
@@ -836,6 +837,10 @@ function guitarRigFor(msg) {
 }
 function configMessage(song) {
   const b = song.band;
+  // Printed at authoring time. Mutes, user faders and rests cannot
+  // trigger automatic gain changes. The click bypasses this master.
+  const offset = song.mixChain?.performanceDb;
+  const level = Number.isFinite(offset) ? Math.max(-2, Math.min(3.5, offset)) : 0;
   // a style can play its clean guitar into the amp more gently (soul: Chris, 6 Dec, "too much guitar distortion")
   const cd = b.gtr && b.gtr.voice === 'clean' && STYLES[song.style] && STYLES[song.style].cleanDrive;
   const pg = (k) => Math.pow(10, (((PART_GAIN_DB[k] || {})[(b[k] || {}).part] || 0)) / 20);
@@ -851,7 +856,7 @@ function configMessage(song) {
     bleed: typeof prefs !== 'undefined' && prefs && typeof prefs.bleed === 'number' ? prefs.bleed : 0.075,
     mix: {
       drums: ch('drums'), bass: ch('bass'), gtr: ch('gtr'), gtr2: ch('gtr'), keys: ch('keys'), synth: ch('synth'), click: { vol: song.clickVol ?? 0.6 },
-      master: (song.master ?? 1.6) * Math.pow(10, (STYLE_TRIM_DB[song.style] || 0) / 20), room: song.room, phoneBass: !!song.phoneBass, glue: song.glue ?? 1, tone: song.tone ?? 0,
+      master: (song.master ?? 1.6) * Math.pow(10, ((STYLE_TRIM_DB[song.style] || 0) + level) / 20), room: song.room, phoneBass: !!song.phoneBass, glue: song.glue ?? 1, tone: song.tone ?? 0,
     },
   };
 }
@@ -957,7 +962,15 @@ class Transport {
     if (this.node && this.node.disconnect) try { this.node.disconnect(); } catch {}
     this.node = node;
     this.fallback = !!node._sp;
-    node.connect(this.ctx.destination);
+    node.port.postMessage({ type: 'monitor', volume: this.volume ?? 0.8, initial: true });
+    // A silent master still has a smoothing tail. Gate the final live output,
+    // including a replacement engine after compatibility fallback.
+    if (!this.outputGate || this.outputGate.context !== this.ctx) {
+      this.outputGate = this.ctx.createGain();
+      this.outputGate.gain.value = this.muted ? 0 : 1;
+      this.outputGate.connect(this.ctx.destination);
+    }
+    node.connect(this.outputGate);
     // the captured amp (fw-amp) wires itself between the engine's second output and its input
     try { if (window.IntervalAmp) { if (node._sp) window.IntervalAmp.detach(); else window.IntervalAmp.attach(this, node); } } catch (e) {}
     this.roomHook();
@@ -972,7 +985,7 @@ class Transport {
     // hears (postInst); this copy must not surface as an unhandled error
     for (const it of this.instLog || []) this.sendInst(it, node).catch(() => {});
     const q = this.queue || []; this.queue = [];
-    for (const m of q) node.port.postMessage(m.msg, m.transfer || []);
+    for (const m of q) this.send(m.msg, m.transfer, m.contact);
     this.refreshStatus();
   }
 
@@ -1105,7 +1118,7 @@ class Transport {
 
   get sr() { return this.ctx ? this.ctx.sampleRate : 48000; }
 
-  post(msg, transfer) {
+  post(msg, transfer, contact) {
     if (msg.type === 'config' && msg.voices && msg.voices.gtr && window.IntervalAmp) {
       try {
         const gtrActive = msg.gtrOn !== false && (!msg.mix || !msg.mix.gtr || msg.mix.gtr.vol > 0);
@@ -1126,10 +1139,20 @@ class Transport {
     if (msg.type === 'zones') { this.zoneLog = (this.zoneLog || []).filter((z) => z.msg.inst !== msg.inst); this.zoneLog.push({ msg }); transfer = []; }
     if (msg.type === 'kit') { this.zoneLog = (this.zoneLog || []).filter((z) => !(z.msg.type === 'kit' && z.msg.id === msg.id)); this.zoneLog.push({ msg }); transfer = []; }
     if (!this.node) {
-      if (msg.type !== 'config' && msg.type !== 'zones' && msg.type !== 'kit') (this.queue = this.queue || []).push({ msg, transfer });
+      if (msg.type !== 'config' && msg.type !== 'zones' && msg.type !== 'kit') (this.queue = this.queue || []).push({ msg, transfer, contact });
       return;
     }
+    this.send(msg, transfer, contact);
+  }
+
+  // Board references stay on the main thread, including during cold starts.
+  // Observe the actual frames and velocities, independent of grouped chord lamps.
+  send(msg, transfer, contact) {
     this.node.port.postMessage(msg, transfer || []);
+    try {
+      if (msg.type === 'events' && msg.gen === this.gen) window.IntervalNib?.events?.(this, msg.list, contact);
+      else if (msg.type === 'retire' || msg.type === 'drop') window.IntervalNib?.stop?.(this);
+    } catch {} // An unavailable renderer must never interrupt the audio queue.
   }
 
   /** A recorded instrument: `make` decodes a fresh engine message (its PCM is transferred, not copied,
@@ -1179,6 +1202,7 @@ class Transport {
    * Looping plays only `from`; otherwise plays from `from` to the end with an ending.
    */
   async play(song, opts = {}) {
+    checkBars(song);
     this.iosMediaChannel(true); // still inside the gesture here
     this.tempoBoost = 0;
     await this.ensure();
@@ -1214,6 +1238,23 @@ class Transport {
       this.arr = a; this.offsetSec = 0; this.countIn = []; this.events = a.events; this.ei = 0;
       return;
     }
+    // Lookahead can build the next pass before it is heard. Latch at
+    // scheduling time, including rebuilds for live tempo/mix changes.
+    const state = song[__mods.arranger.rehearsal]?.jam;
+    if (state && o.response?.cycle !== this.cycle) {
+      // Entering Trade always begins with the call, even if the previous
+      // mode ran for an odd number of passes. A mix edit keeps the turn.
+      const prior = o.response?.jam.choice, choice = state.choice;
+      const resume = prior && prior.mode === choice?.mode && (prior.turn || 2) === (choice.turn || 2);
+      o.response = {jam:{choice},cycle:this.cycle,pass:resume ? o.response.pass+1 : 0};
+    }
+    const ensemble = state ? o.response : undefined;
+    // The selected response owns its whole scheduled pass. An optional
+    // Jam moment must not take the player's turn. Written directs still run.
+    const directed = typeof song.direct === 'function' &&
+      !(song.direct.autoJam && ensemble?.jam?.choice);
+    const entry = this.cycle === 0 && (o.jump || (!o.loop && o.from))
+      ? { si: o.from || 0, bi: o.jump?.bar ?? 0, seg: o.jump?.half ?? 0 } : null;
     if (o.loop) {
       // practice: gaps where the band drops out, and a tempo that climbs every few loops
       const pr = song.practice || {};
@@ -1221,29 +1262,48 @@ class Transport {
       const tempo = Math.min(240, song.tempo + (this.tempoBoost || 0));
       // band director v1: a loop can be directed pass by pass (Call and answer); the plan for this pass is asked for here
       let direct = null;
-      if (typeof song.direct === 'function') { try { direct = song.direct(this.cycle, { only: o.from || 0 }); } catch (e) { direct = null; } }
-      this.arr = arrange(tempo === song.tempo ? song : { ...song, tempo }, { only: o.from || 0, countIn: this.cycle === 0 ? o.countIn || 0 : 0, gap: pr.gaps ? pr.gapSpec : null, barOffset: this.cycle * (sec ? sec.bars : 0), direct });
+      if (directed) { try { direct = song.direct(this.cycle, { only: o.from || 0 }); } catch (e) { direct = null; } }
+      this.arr = arrange(tempo === song.tempo ? song : { ...song, tempo }, { ensemble, only: o.from || 0, countIn: this.cycle === 0 ? o.countIn || 0 : 0, gap: pr.gaps ? pr.gapSpec : null, barOffset: this.cycle * (sec ? sec.bars : 0), direct, entry });
       this.offsetSec = 0;
       this.countIn = [];
     } else {
       // band moments v1: a looping song may be directed pass by pass too (Jam's director; the first pass is as written)
       let direct = null;
-      if (o.loopSong && typeof song.direct === 'function') { try { direct = song.direct(this.cycle, {}); } catch (e) { direct = null; } }
-      this.arr = arrange(song, { countIn: 0, ending: !o.loopSong, direct });
+      if (o.loopSong && directed) { try { direct = song.direct(this.cycle, {}); } catch (e) { direct = null; } }
+      this.arr = arrange(song, { ensemble, countIn: 0, ending: !o.loopSong, direct, entry });
       const first = this.arr.marks.find((m) => m.si === (o.from || 0));
       this.offsetSec = first ? first.t : 0;
-      if (o.countIn) {
-        // count-in clicks before the first played bar
-        this.countIn = [];
-        for (let b = 0; b < o.countIn; b++) for (let i = 0; i < this.arr.beatsPerBar; i++) this.countIn.push({ t: this.offsetSec - (o.countIn - b) * this.arr.barSec + i * this.arr.secPerBeat, inst: 'click', k: 'tick', accent: i === 0, v: 0.9 });
-      } else this.countIn = [];
+      this.countIn = [];
     }
-    this.events = this.arr.events;
+    if (this.cycle === 0 && o.jump) {
+      const target = this.arr.marks.find((mark) => mark.si === (o.from || 0) &&
+        mark.bi === o.jump.bar && mark.seg === o.jump.half);
+      if (target) this.offsetSec = target.t;
+    }
+    // Place the count after resolving the actual start, even when that
+    // start is the second harmony of a bar. Ordinary section loops
+    // already carry their clicks and any written drum pickup in the score.
+    if (this.cycle === 0 && o.countIn) {
+      if (!o.loop) {
+        for (let b = 0; b < o.countIn; b++) for (let i = 0; i < this.arr.beatsPerBar; i++) {
+          this.countIn.push({ t: this.offsetSec - (o.countIn - b) * this.arr.barSec + i * this.arr.secPerBeat,
+            inst: 'click', k: 'tick', accent: i === 0, v: .9 });
+        }
+      } else if (this.offsetSec > this.arr.countIn) {
+        this.countIn = this.arr.events.filter(e => e.inst === 'click' && e.t < this.arr.countIn)
+          .map(e => ({ ...e, t: e.t + this.offsetSec - this.arr.countIn }));
+      } else if (this.offsetSec === this.arr.countIn) this.offsetSec = 0;
+    }
+    // The scheduler looks back one count-in from the requested mark.
+    // Previous sections are not part of that count-in.
+    this.events = this.countIn.length && this.offsetSec > 0
+      ? this.arr.events.filter(e => e.t >= this.offsetSec) : this.arr.events;
     this.ei = 0;
   }
 
   /** Re-arrange after an edit while playing; tempo changes keep the same bar position. */
   update(song) {
+    checkBars(song);
     this.configure(song);
     if (!this.playing) { this.song = song; return; }
     const oldBar = this.arr.barSec;
@@ -1352,6 +1412,9 @@ class Transport {
     let arr = this.arr;
     // the scheduler runs ahead: at a loop seam the audio is still in the previous cycle
     if (sec < 0 && this.prevArr && (this.opts.loop || this.opts.loopSong)) { arr = this.prevArr; sec = (this.nowFrame() - this.prevStart) / this.sr; }
+    if (arr === this.arr && this.cycle === 0 && this.countIn?.length && sec < this.offsetSec - 1e-6) {
+      return { sec, mark: null, arr, inCountIn: true, countInElapsed: sec - this.countIn[0].t, frac: 0 };
+    }
     const marks = arr.marks;
     let m = null;
     for (let i = 0; i < marks.length; i++) { if (marks[i].t <= sec + 1e-6) m = marks[i]; else break; }
@@ -1433,6 +1496,7 @@ const pcmTurn = (() => { let tail = Promise.resolve(); return (fn) => { const ru
 
 const RECORDED_KITS = {
   drs: { file: 'kits/drs', name: 'Studio kit', note: 'DRSKit by the DrumGizmo team and DRSDrums, CC-BY-4.0' },
+  punch: { file: 'kits/punch', name: 'Punch kit', note: 'DRSKit by the DrumGizmo team and DRSDrums, CC-BY-4.0 (Interval mix)' },
   rock: { file: 'kits/rock', name: 'Rock room kit', note: 'DRSKit by the DrumGizmo team and DRSDrums, CC-BY-4.0 (room mix)' },
   tight: { file: 'kits/tight', name: 'Tight kit', note: 'DRSKit by the DrumGizmo team and DRSDrums, CC-BY-4.0 (close-mic mix)' },
   // heavy library v1: MuldjordKit (a Tama Superstar with two kick drums), from dev/tools/make_kit_muldjord.py.txt

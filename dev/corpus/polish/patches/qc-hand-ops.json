@@ -1,0 +1,9 @@
+[
+ {
+  "op": "replace",
+  "id": "B02R",
+  "old": "<strong>TAB</strong> draws six lines with <strong>string 1 on top</strong>, like Interval’s neck. Here is the catch: in a chord box a number is a finger, and in TAB each number is a fret, with 0 for open. Same digits, different job. Notation is like that. Numbers stacked in a column sound together; reading left to right gives the order in time. Read the TAB above aloud, string and fret, left to right, then play the string-by-string Em at the top and follow along: it should match number for number. Plain TAB doesn’t show rhythm, which is why hearing the music still matters.",
+  "new": "<strong>TAB</strong> draws six lines with <strong>string 1 on top</strong>, like Interval’s neck. Here is the catch: in a chord box a number is a finger, and in TAB each number is a fret, with 0 for open. Same digits, different job. Notation is like that. Numbers stacked in a column sound together; reading left to right gives the order in time. Read the TAB above aloud, string and fret, left to right, then play <strong>Em · string by string</strong> at the top and follow along: it should match number for number. Plain TAB doesn’t show rhythm, which is why hearing the music still matters.",
+  "why": "names the figure the way every other lesson does"
+ }
+]

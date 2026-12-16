@@ -1,0 +1,635 @@
+{
+  "date": "2026-12-13",
+  "base": "integration/dec11@bc21e71 + local changes",
+  "heard": false,
+  "shared": {
+    "browser": "158.0.8127.109",
+    "engineHash": "4f9677e16f1e29e4f94afa3c4488f6d6c61b3c98f27dc42359c6c249a355c93d",
+    "inputs": {
+      "index.html": "bf55650ba3326f5d028a06cbfe23cd00519db04232989226793a6dc85d950f60",
+      "studio-export.js": "859a687474bf49852f603b4f5975a78b1ac7695e69eec2c181c09efe0f4c5a27",
+      "studio-room.js": "7406b0beea5797d396fa1ab01938ed4d88004a7cc9cc5ed41e8cb05477c3cd3b",
+      "rig/rigs.json": "2549e27a76c4b093c5254dd8fc25ce90f223d4decd7f00e8530e28474e0c7edc",
+      "rig/fx-worklet.js": "51cec40d0241a89d7c51983f77a7c2219a804e7dbcdc61e0706593100ab83251",
+      "dev/tools/sound_trace.cjs": "8311f0f4fb99b74506028b1410ea854d29a1501b821b229b8517ee6437006303",
+      "rig/riffsmith-distorted.json": "ec52e16296f96fdd1d07d1aaa699e33e17df253f026f785f135080e1eb5db007",
+      "dev/tools/loudness.mjs": "94614af0fcefc6b861c863ab612ad0348cf6da2823bd53593690fc4db4db36a2",
+      "dev/tools/master_controls.cjs": "418538a1ee361cf4a348c236d671f05f5fc4fc99c8e990349e2a18a5a004ed22"
+    },
+    "results": {
+      "acoustic": {
+        "residualDBFS": -96.32731800863732,
+        "floats": "22ae9139ea310daa73ac5ea16523239145bfa4559c8d297832a9e53ea8cb1784",
+        "track": "v2:four-chords-g",
+        "seed": 21,
+        "bpm": 92,
+        "key": {
+          "tonic": "G",
+          "mode": "major"
+        },
+        "frames": 775424,
+        "sr": 48000,
+        "assetHashes": {
+          "drs": "63af85fc86f670b99b470883a843c9790f9d68bc75d9f9aff3c21c6fda23ab65",
+          "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+          "acoustic": "96f34801a0b07e46b5575588aba4b45402e5b5498aedb6aa5fc56c846832e0b8"
+        },
+        "eventHash": "be489a19eaf8b4579ef87c62ed5c02816fb8472fc96f93915ed9fc54d2a9ca16",
+        "tier": "studio",
+        "voices": {
+          "gtr": "acoustic",
+          "bass": "finger",
+          "keys": "piano",
+          "kit": "drs",
+          "synth": null,
+          "gtrSample": false,
+          "bassSample": false,
+          "keysSample": false,
+          "drumsSample": false
+        },
+        "drive": 1.6,
+        "pan": 0,
+        "room": true,
+        "amp": false,
+        "rig": null,
+        "banks": {
+          "acoustic": 70
+        },
+        "recordedMutes": 0,
+        "attacks": 70,
+        "second": 0,
+        "mutes": 0,
+        "placement": {
+          "current": {
+            "pan": 0,
+            "dryDB": 2.498774733484911,
+            "busDB": 4.206785714600226,
+            "masterDB": 4.13439168905744
+          },
+          "noOffset": {
+            "pan": 0,
+            "dryDB": 0,
+            "busDB": 1.713376430277573,
+            "masterDB": 1.654599068043288
+          },
+          "noEq": {
+            "pan": 0,
+            "dryDB": 2.498774733484911,
+            "busDB": 2.4953578075255436,
+            "masterDB": 2.493756563805269
+          },
+          "neither": {
+            "pan": 0,
+            "dryDB": 0,
+            "busDB": 0.001989146568504638,
+            "masterDB": 0.011419096505331195
+          },
+          "written": {
+            "pan": -0.24,
+            "dryDB": 2.498774733484911,
+            "busDB": 6.590513870438884,
+            "masterDB": 6.487026632285121
+          }
+        },
+        "wavHash": "58bf746388d8e91f286c512e898429a0a92ac623aa11a54ac7da3c80bfe38b06",
+        "metrics": {
+          "rate": 48000,
+          "frames": 775424,
+          "integratedLUFS": -24.08011083872482,
+          "maxMomentaryLUFS": -17.690031438859133,
+          "maxShortTermLUFS": -22.51966595486523,
+          "rangeLU": null,
+          "blocks": 158,
+          "accepted": 121,
+          "channels": [
+            {
+              "samplePeakDBFS": -7.573953372661098,
+              "truePeakDBTP": -7.56963943088339,
+              "rmsDBFS": -25.79917530408567,
+              "dc": -2.1567081767523318e-8
+            },
+            {
+              "samplePeakDBFS": -11.52660434622462,
+              "truePeakDBTP": -11.491419134419294,
+              "rmsDBFS": -29.933561300502383,
+              "dc": -1.4955275678209598e-9
+            }
+          ],
+          "truePeakDBTP": -7.56963943088339,
+          "dualMonoLUFS": -24.424428050684593,
+          "monoDeltaLU": -0.3443172119597726
+        },
+        "master": {
+          "prePeakDBFS": -7.573643604062578,
+          "aboveKneeFrames": 0,
+          "reducedFrames": 0,
+          "maxReductionDB": 0,
+          "seconds": [
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0}
+          ]
+        }
+      },
+      "intro": {
+        "residualDBFS": -96.3395954671983,
+        "floats": "d4fedec8c88a35e0170ce5a539010c9c47b1cfd1e8cc186d9e854fe546728df7",
+        "track": "v2:four-chords-g",
+        "seed": 21,
+        "bpm": 92,
+        "key": {
+          "tonic": "G",
+          "mode": "major"
+        },
+        "frames": 775424,
+        "sr": 48000,
+        "assetHashes": {
+          "drs": "63af85fc86f670b99b470883a843c9790f9d68bc75d9f9aff3c21c6fda23ab65",
+          "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+          "piano": "ca7756d382e4b49c98d3cab46ec442d07e8cda729204e011718f22758679312b",
+          "acoustic": "96f34801a0b07e46b5575588aba4b45402e5b5498aedb6aa5fc56c846832e0b8",
+          "bass": "165904ed2dbd8e8a87ec27e9a6bf10f6b0f85bfe202a0e6049a10e214203d540"
+        },
+        "eventHash": "c5458673e71d6b443ca4a07638f5f0c12f81e5ae01e474491dedc8813f5ce238",
+        "tier": "studio",
+        "voices": {
+          "gtr": "acoustic",
+          "bass": "finger",
+          "keys": "piano",
+          "kit": "drs",
+          "synth": null,
+          "gtrSample": false,
+          "bassSample": false,
+          "keysSample": false,
+          "drumsSample": false
+        },
+        "drive": 1.6,
+        "pan": -0.24,
+        "room": true,
+        "amp": false,
+        "rig": null,
+        "banks": {
+          "acoustic": 70
+        },
+        "recordedMutes": 0,
+        "attacks": 70,
+        "second": 0,
+        "mutes": 0,
+        "wavHash": "b1a6f31b5ba065143a049727c11de0f1f64f558260f79004c58d5e1833aa1bce",
+        "metrics": {
+          "rate": 48000,
+          "frames": 775424,
+          "integratedLUFS": -19.616635125176675,
+          "maxMomentaryLUFS": -15.04942545014199,
+          "maxShortTermLUFS": -18.49946047658658,
+          "rangeLU": null,
+          "blocks": 158,
+          "accepted": 133,
+          "channels": [
+            {
+              "samplePeakDBFS": -1.3003211957430747,
+              "truePeakDBTP": -1.3003211957430747,
+              "rmsDBFS": -21.63694387899647,
+              "dc": 0.0000032712304186765885
+            },
+            {
+              "samplePeakDBFS": -1.3314727961119437,
+              "truePeakDBTP": -1.3009727873276589,
+              "rmsDBFS": -22.231142179392403,
+              "dc": 0.0000026679818250039655
+            }
+          ],
+          "truePeakDBTP": -1.3003211957430747,
+          "dualMonoLUFS": -20.213242247801805,
+          "monoDeltaLU": -0.5966071226251302
+        },
+        "master": {
+          "prePeakDBFS": 1.2458187302527444,
+          "aboveKneeFrames": 348,
+          "reducedFrames": 18957,
+          "maxReductionDB": 0.6877740421505806,
+          "seconds": [
+            {"knee": 34, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 18, "limited": 0, "maxReductionDB": 0},
+            {"knee": 4, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 10, "limited": 0, "maxReductionDB": 0},
+            {"knee": 4, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 278, "limited": 18957, "maxReductionDB": 0.6877740421505806},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0.0014420417853351763},
+            {
+              "knee": 0,
+              "limited": 0,
+              "maxReductionDB": 2.1550010108345597e-8
+            },
+            {
+              "knee": 0,
+              "limited": 0,
+              "maxReductionDB": 2.08294732775535e-12
+            },
+            {
+              "knee": 0,
+              "limited": 0,
+              "maxReductionDB": 2.08294732775535e-12
+            },
+            {
+              "knee": 0,
+              "limited": 0,
+              "maxReductionDB": 2.08294732775535e-12
+            },
+            {
+              "knee": 0,
+              "limited": 0,
+              "maxReductionDB": 2.08294732775535e-12
+            }
+          ]
+        }
+      },
+      "crunch": {
+        "residualDBFS": -96.3332343410812,
+        "floats": "4f3236d04b72147221f7dbfc33324e60dc98950176bc5c851c067b91bcb8f5b2",
+        "track": null,
+        "seed": 21,
+        "bpm": 120,
+        "key": {
+          "tonic": "C",
+          "mode": "major"
+        },
+        "frames": 600064,
+        "sr": 48000,
+        "assetHashes": {
+          "drs": "63af85fc86f670b99b470883a843c9790f9d68bc75d9f9aff3c21c6fda23ab65",
+          "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+          "electric": "f0af6d50132d7935e6e290252c273c128c43deace8193282a41f538a42e08305",
+          "chug": "ba61ba564346456f3f8c546e39b25693acc007759dd64a618630216d10519a39"
+        },
+        "eventHash": "d1f9c975a2bb8b435b3fcafc2930832c3cad81737fd4857ac184098bd60fb585",
+        "tier": "studio",
+        "voices": {
+          "gtr": "crunch",
+          "bass": "finger",
+          "keys": "p_warm",
+          "kit": "drs",
+          "synth": null,
+          "gtrSample": false,
+          "bassSample": false,
+          "keysSample": false,
+          "drumsSample": false
+        },
+        "drive": 1.6,
+        "pan": 0,
+        "room": false,
+        "amp": true,
+        "rig": "user_quiet_mid",
+        "model": "riffsmith-distorted.json",
+        "slim": -1,
+        "inputGain": 0.13,
+        "mid": -7,
+        "banks": {
+          "electric": 309
+        },
+        "recordedMutes": 0,
+        "attacks": 309,
+        "second": 0,
+        "mutes": 0,
+        "wavHash": "f6bc0058cf6ba97e50a695242bc36ef9917a76af55e06b3fa32aefbbd8c36e72",
+        "metrics": {
+          "rate": 48000,
+          "frames": 600064,
+          "integratedLUFS": -22.58574457422724,
+          "maxMomentaryLUFS": -21.971879197596788,
+          "maxShortTermLUFS": -22.39137806840501,
+          "rangeLU": null,
+          "blocks": 122,
+          "accepted": 113,
+          "channels": [
+            {
+              "samplePeakDBFS": -12.145734698083402,
+              "truePeakDBTP": -12.145734698083402,
+              "rmsDBFS": -25.81086010061176,
+              "dc": 1.693544941143778e-8
+            },
+            {
+              "samplePeakDBFS": -15.661123502734988,
+              "truePeakDBTP": -15.65336002731488,
+              "rmsDBFS": -29.161256604521142,
+              "dc": -8.645724924758025e-9
+            }
+          ],
+          "truePeakDBTP": -12.145734698083402,
+          "dualMonoLUFS": -22.77485349169052,
+          "monoDeltaLU": -0.18910891746328318
+        },
+        "master": {
+          "prePeakDBFS": -12.144251644188671,
+          "aboveKneeFrames": 0,
+          "reducedFrames": 0,
+          "maxReductionDB": 0,
+          "seconds": [
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0}
+          ]
+        }
+      },
+      "standard": {
+        "residualDBFS": -96.33531928752815,
+        "floats": "552a538cd8806bffd5cd8c7045fa8017ff3c9ce8a1abf9dc0a7d494b78ac62b3",
+        "track": null,
+        "seed": 21,
+        "bpm": 120,
+        "key": {
+          "tonic": "C",
+          "mode": "major"
+        },
+        "frames": 600064,
+        "sr": 48000,
+        "assetHashes": {
+          "drs": "63af85fc86f670b99b470883a843c9790f9d68bc75d9f9aff3c21c6fda23ab65",
+          "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+          "electric": "44f928fb044328b26d445238181eb194d5026a8b4a68d9f0cc03f971d58b2a1f",
+          "chug": "ba61ba564346456f3f8c546e39b25693acc007759dd64a618630216d10519a39"
+        },
+        "eventHash": "d1f9c975a2bb8b435b3fcafc2930832c3cad81737fd4857ac184098bd60fb585",
+        "tier": "standard",
+        "voices": {
+          "gtr": "crunch",
+          "bass": "finger",
+          "keys": "p_warm",
+          "kit": "drs",
+          "synth": null,
+          "gtrSample": false,
+          "bassSample": false,
+          "keysSample": false,
+          "drumsSample": false
+        },
+        "drive": 1.6,
+        "pan": 0,
+        "room": false,
+        "amp": true,
+        "rig": "user_quiet_mid",
+        "model": "riffsmith-distorted.json",
+        "slim": 0,
+        "inputGain": 0.13,
+        "mid": -7,
+        "banks": {
+          "electric": 309
+        },
+        "recordedMutes": 0,
+        "attacks": 309,
+        "second": 0,
+        "mutes": 0,
+        "wavHash": "4bc16f03502b7a7b02cd1e9b860f7036029ae2248462219be8e52b89caedfe7b",
+        "metrics": {
+          "rate": 48000,
+          "frames": 600064,
+          "integratedLUFS": -22.60077414848136,
+          "maxMomentaryLUFS": -22.09284239081469,
+          "maxShortTermLUFS": -22.436884967890368,
+          "rangeLU": null,
+          "blocks": 122,
+          "accepted": 110,
+          "channels": [
+            {
+              "samplePeakDBFS": -12.457090242616395,
+              "truePeakDBTP": -12.427893086812794,
+              "rmsDBFS": -25.81830118079422,
+              "dc": -7.476009199643705e-9
+            },
+            {
+              "samplePeakDBFS": -16.402868250558306,
+              "truePeakDBTP": -16.396623170345382,
+              "rmsDBFS": -29.139807714726338,
+              "dc": 5.08572054397531e-9
+            }
+          ],
+          "truePeakDBTP": -12.427893086812794,
+          "dualMonoLUFS": -22.789985372982027,
+          "monoDeltaLU": -0.18921122450066719
+        },
+        "master": {
+          "prePeakDBFS": -12.456228293094746,
+          "aboveKneeFrames": 0,
+          "reducedFrames": 0,
+          "maxReductionDB": 0,
+          "seconds": [
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0}
+          ]
+        }
+      },
+      "heavy": {
+        "residualDBFS": -96.32911073795988,
+        "floats": "06057333fe0852672ab50246f6eb5136a755fc047eb10d6ab578b8bdf287f953",
+        "track": "v2:heavy-riff-pocket",
+        "seed": 21,
+        "bpm": 122,
+        "key": {
+          "tonic": "E",
+          "mode": "phrygian"
+        },
+        "frames": 590592,
+        "sr": 48000,
+        "assetHashes": {
+          "metal": "f0365800ff2edc8c80611bd6762d18835657636dfff0e004b68151e82fe1a4db",
+          "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+          "electric": "f0af6d50132d7935e6e290252c273c128c43deace8193282a41f538a42e08305",
+          "bass": "165904ed2dbd8e8a87ec27e9a6bf10f6b0f85bfe202a0e6049a10e214203d540",
+          "pick": "ba070cf9f5f2f5e3752a608d4738781e1688595796817c6f28c5a2898a5c87ba",
+          "chug": "ba61ba564346456f3f8c546e39b25693acc007759dd64a618630216d10519a39"
+        },
+        "eventHash": "f8b4e8843fba51923e238df7605ca4430c7e01a2636ab628abb2af7267435f52",
+        "tier": "studio",
+        "voices": {
+          "gtr": "heavy",
+          "bass": "pick",
+          "keys": "p_dark",
+          "kit": "metal",
+          "synth": null,
+          "gtrSample": false,
+          "bassSample": false,
+          "keysSample": false,
+          "drumsSample": false
+        },
+        "drive": 1.6,
+        "pan": -0.22,
+        "room": true,
+        "amp": true,
+        "rig": "djent_8string",
+        "model": "riffsmith-distorted.json",
+        "slim": -1,
+        "inputGain": 1.48,
+        "mid": 2.4,
+        "banks": {
+          "chug": 136,
+          "electric": 3
+        },
+        "recordedMutes": 88,
+        "attacks": 139,
+        "second": 68,
+        "mutes": 88,
+        "wavHash": "a25b6a47e5c681324018bdebbb95289db554a3ce645bdcc3eaca56d03f2db389",
+        "metrics": {
+          "rate": 48000,
+          "frames": 590592,
+          "integratedLUFS": -14.462566862274587,
+          "maxMomentaryLUFS": -11.436795907663699,
+          "maxShortTermLUFS": -13.2059458034157,
+          "rangeLU": null,
+          "blocks": 120,
+          "accepted": 111,
+          "channels": [
+            {
+              "samplePeakDBFS": -1.3000133219410728,
+              "truePeakDBTP": -1.295854251040727,
+              "rmsDBFS": -16.518776869337348,
+              "dc": 0.0008355814706829651
+            },
+            {
+              "samplePeakDBFS": -1.3003211957430747,
+              "truePeakDBTP": -1.2807331079279032,
+              "rmsDBFS": -16.989852836932023,
+              "dc": 0.0008011116938101145
+            }
+          ],
+          "truePeakDBTP": -1.2807331079279032,
+          "dualMonoLUFS": -15.329824089481024,
+          "monoDeltaLU": -0.8672572272064372
+        },
+        "master": {
+          "prePeakDBFS": 4.342674872312849,
+          "aboveKneeFrames": 16280,
+          "reducedFrames": 398484,
+          "maxReductionDB": 1.2174079886472255,
+          "seconds": [
+            {"knee": 2185, "limited": 47466, "maxReductionDB": 1.1930113926988877},
+            {"knee": 2023, "limited": 48000, "maxReductionDB": 1.2126658144617435},
+            {"knee": 1877, "limited": 48000, "maxReductionDB": 1.2174079886472255},
+            {"knee": 1923, "limited": 48000, "maxReductionDB": 1.024392416491973},
+            {"knee": 1820, "limited": 48000, "maxReductionDB": 1.1766500137773077},
+            {"knee": 1942, "limited": 48000, "maxReductionDB": 1.020750073441322},
+            {"knee": 1813, "limited": 48000, "maxReductionDB": 1.106779191329234},
+            {"knee": 2697, "limited": 48000, "maxReductionDB": 1.0974402759157507},
+            {"knee": 0, "limited": 15018, "maxReductionDB": 0.2855673109465296},
+            {"knee": 0, "limited": 0, "maxReductionDB": 0.000004198505552987402},
+            {
+              "knee": 0,
+              "limited": 0,
+              "maxReductionDB": 6.277096778057993e-11
+            },
+            {
+              "knee": 0,
+              "limited": 0,
+              "maxReductionDB": 2.08294732775535e-12
+            },
+            {
+              "knee": 0,
+              "limited": 0,
+              "maxReductionDB": 2.08294732775535e-12
+            }
+          ]
+        }
+      }
+    }
+  },
+  "firstPass": {
+    "inputs": {
+      "index.html": "51150ac1a1de18a45a3e63cefab7094841be9b00701abbf237b7feb93b01f9a6",
+      "studio-export.js": "859a687474bf49852f603b4f5975a78b1ac7695e69eec2c181c09efe0f4c5a27",
+      "studio-room.js": "7406b0beea5797d396fa1ab01938ed4d88004a7cc9cc5ed41e8cb05477c3cd3b",
+      "rig/rigs.json": "2549e27a76c4b093c5254dd8fc25ce90f223d4decd7f00e8530e28474e0c7edc",
+      "rig/fx-worklet.js": "51cec40d0241a89d7c51983f77a7c2219a804e7dbcdc61e0706593100ab83251",
+      "rig/riffsmith-distorted.json": "ec52e16296f96fdd1d07d1aaa699e33e17df253f026f785f135080e1eb5db007",
+      "dev/tools/loudness.mjs": "94614af0fcefc6b861c863ab612ad0348cf6da2823bd53593690fc4db4db36a2",
+      "dev/tools/master_controls.cjs": "9bb591661cb50c6eb383297d8be7f2afee05fbb67f99d563aec253fcca1581a2"
+    },
+    "engineHash": "4f9677e16f1e29e4f94afa3c4488f6d6c61b3c98f27dc42359c6c249a355c93d",
+    "browser": "158.0.8127.109",
+    "results": {
+      "acoustic": {
+        "wavHash": "2c79d324f6cb87611bf379eef75423292118c0a1b8399b0a7f2e6d57f229718a",
+        "eventHash": "be489a19eaf8b4579ef87c62ed5c02816fb8472fc96f93915ed9fc54d2a9ca16",
+        "floats": "22ae9139ea310daa73ac5ea16523239145bfa4559c8d297832a9e53ea8cb1784",
+        "measuredLUFS": -24.080109130334158,
+        "measuredDBTP": -7.569713534177204,
+        "ffmpeg71LUFS": -24.1,
+        "ffmpeg71DBTP": -7.6
+      },
+      "intro": {
+        "wavHash": "15dc28c1b42255327eff12dc7d0ce22b3c26ed076923efd1942e05a6610b6cda",
+        "eventHash": "c5458673e71d6b443ca4a07638f5f0c12f81e5ae01e474491dedc8813f5ce238",
+        "floats": "d4fedec8c88a35e0170ce5a539010c9c47b1cfd1e8cc186d9e854fe546728df7",
+        "measuredLUFS": -19.61663647285132,
+        "measuredDBTP": -1.3003211957430747,
+        "ffmpeg71LUFS": -19.6,
+        "ffmpeg71DBTP": -1.3
+      },
+      "crunch": {
+        "wavHash": "50b251044915a48113ab24f81082f1ced17b398bb119254f728ebaa192b1c80a",
+        "eventHash": "d1f9c975a2bb8b435b3fcafc2930832c3cad81737fd4857ac184098bd60fb585",
+        "floats": "4f3236d04b72147221f7dbfc33324e60dc98950176bc5c851c067b91bcb8f5b2",
+        "measuredLUFS": -22.585745686597065,
+        "measuredDBTP": -12.144661637406509,
+        "ffmpeg71LUFS": -22.6,
+        "ffmpeg71DBTP": -12.1
+      },
+      "standard": {
+        "wavHash": "5caa004d4c7a6ab723d9b19bb920a2310f7b02f6dc9fffd75aa51d23aede919b",
+        "eventHash": "d1f9c975a2bb8b435b3fcafc2930832c3cad81737fd4857ac184098bd60fb585",
+        "floats": "552a538cd8806bffd5cd8c7045fa8017ff3c9ce8a1abf9dc0a7d494b78ac62b3",
+        "measuredLUFS": -22.60077613734049,
+        "measuredDBTP": -12.427584928136586,
+        "ffmpeg71LUFS": -22.6,
+        "ffmpeg71DBTP": -12.4
+      },
+      "heavy": {
+        "wavHash": "4143ca3371ddc6ad914bfd0270a0c0fbbc9db6cc9aeb6f23582823da7b47b7d6",
+        "eventHash": "f8b4e8843fba51923e238df7605ca4430c7e01a2636ab628abb2af7267435f52",
+        "floats": "06057333fe0852672ab50246f6eb5136a755fc047eb10d6ab578b8bdf287f953",
+        "measuredLUFS": -14.462569329134647,
+        "measuredDBTP": -1.280969488059788,
+        "ffmpeg71LUFS": -14.5,
+        "ffmpeg71DBTP": -1.3
+      }
+    }
+  }
+}

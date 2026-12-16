@@ -960,7 +960,7 @@ class InstVoice {
     const t = clamp((midi - 36) / 60, 0, 1);
     this.relSec = inst.rel[0] + (inst.rel[1] - inst.rel[0]) * t;
     // a bowed note can swell in (opts.atk, seconds); everything else starts in 2 ms
-    this.env = 0; this.up = false; this.atk = 1 / Math.max(1, ((opts && opts.atk) || 0.002) * SR); this.relMul = 1; this.rel = false; this.fade = 1; this.fadeStep = 0;
+    this.env = 0; this.up = false; this.atk = 1 / Math.max(1, ((opts && opts.atk) || 0.002) * SR); this.relHold = 0; this.relMul = 1; this.rel = false; this.fade = 1; this.fadeStep = 0;
     this.pan = (opts && opts.pan) || 0; this.n = midi; this.age = 0; this.active = true;
   }
   release(ms) {
@@ -1000,7 +1000,7 @@ class InstVoice {
       // muted strokes v1: the 2 ms attack always completes. A note released as it started (every muted stroke: a
       // palm mute, a muted strum, a Travis thumb, a boogie riff) used to fade from nothing, which is silence.
       if (!this.up) { env += this.atk; if (env >= 1) { env = 1; this.up = true; } }
-      else if (this.rel) { env *= this.relMul; if (env < 0.0005) { this.active = false; break; } }
+      else if (this.rel && this.relHold-- <= 0) { env *= this.relMul; if (env < 0.0005) { this.active = false; break; } }
       if (fstep) { fade -= fstep; if (fade <= 0) { this.active = false; break; } }
       const g = this.gain * env * fade;
       if (L === R) L[i] += (l + r) * 0.5 * g;
@@ -1250,6 +1250,7 @@ class Compressor {
   }
 }
 
+const EP_STEP = 4.6 / SR;
 /** Stereo modulated-delay chorus / tremolo for the keys. */
 class KeysFx {
   constructor() {
@@ -1278,7 +1279,7 @@ class KeysFx {
       let l = L[i], r = R[i];
       // (the organ's rotary that lived here went with organ v2: every organ is the synth's, with its own Leslie)
       if (mode === 'ep') {
-        this.ph += 4.6 / SR;
+        this.ph += EP_STEP;
         const s = Math.sin(TAU * this.ph);
         l = L[i] * (1 + 0.3 * s); r = R[i] * (1 - 0.3 * s);
       } else {
@@ -1478,7 +1479,11 @@ const CHUG_FADE = 180; // heavy guitar v1: see the pluck handler. Unheard when c
 //             accent over a palm mute is about 2.7 dB; a quiet verse sits under its chorus)
 //   the level VOICE_TRIM heavy and nam_heavy, below
 // All of these were chosen from measurements and general knowledge of how these records are mixed. Unheard when chosen.
-const GTR_BODY = { heavy: [['peak', 100, 1.0, 2], ['peak', 380, 0.8, -2.5], ['peak', 850, 0.9, 3], ['peak', 1700, 1.2, -2], ['high', 3600, 0.8, 8], ['peak', 6500, 1.0, 2]] };
+// Heavy Jam. Keep the low mids of the recorded palm. The modern cabs
+// already have a presence rise, so ease off their upper shelf.
+const GTR_CAPTURE = { heavy: [['peak', 136, 1, 2.8], ['peak', 390, .9, -2.3], ['peak', 925, 1, 1.45], ['peak', 1660, 1.4, -1.65], ['high', 3230, .76, 5.8], ['peak', 6100, 1.7, -1.5]] };
+// The built-in amp rolls off sooner. Keep its original presence curve.
+const GTR_BODY = { heavy: [['peak', 100, 1, 2], ['peak', 380, .8, -2.5], ['peak', 850, .9, 3], ['peak', 1700, 1.2, -2], ['high', 3600, .8, 8], ['peak', 6500, 1, 2]] };
 // heavy guitar v3 (4 Dec 2026; Chris, on v2: "sounding better, but the guitar still sounds very arcade-y"). Measured
 // on a bench that runs the amp captures in Node (dev/tools/amp_bench): the same Thrash riff through the capture
 // Interval ships and through two captures of real metal rigs (a Bugera 6262 and a 333, lead channel, with their
@@ -1486,12 +1491,13 @@ const GTR_BODY = { heavy: [['peak', 100, 1.0, 2], ['peak', 380, 0.8, -2.5], ['pe
 // octave is 2.5 to 5 kHz; the shipped capture is 10 dB down there and 14 dB down from 5 to 10 kHz, scooped at 1 kHz,
 // and flatter in level and timbre: a muffled fuzz, which is what "arcade" is. Three changes, high-gain voice only:
 //   GTR_BODY  (above) now takes the shipped capture about two thirds of the way to the real rigs' balance
-//   GTR_PRE   a boost pedal's job, before the captured amp: lows cut ahead of the distortion ([corner Hz, gain]), so
-//             the amp distorts the string's harmonics and its pick, not its fundamental
+//   GTR_PRE   shelf ahead of the captured amp [corner Hz, gain, low cut fraction].
+//             Retain some fundamental before the rig's own high-pass and drive.
 //   GTR_HARD  a double track is panned hard, as on a metal record (the pair was at +-0.8, which with this pan law
 //             leaves each guitar only 9.5 dB down in the other speaker: left and right correlated 0.63)
 // The real fix is a real metal amp's capture (F-033). All chosen from those measurements; unheard when chosen.
-const GTR_PRE = { heavy: [720, 1] }, GTR_HARD = { heavy: 0.2 };
+// Leave room for the rig's own pre-drive filter. Preserve independent sides.
+const GTR_PRE = { heavy: [310, .82, .72] }, GTR_HARD = { heavy: 0.2 };
 // ---------------------------------------------------------------------------------------------------------------
 // bass rigs v1 (5 Dec 2026): a whole bass rig per style, the way the best bass simulations and producers chain one
 // (research: dev/project/research/bass-tone.md). Neural DSP's Parallax and Darkglass's plugins split the bass: the
@@ -1571,7 +1577,7 @@ Object.assign(VOICE_TRIM, { k_virtuosity: 3.5, k_lofi: 6.0 });
 // band glue v1: the Metal kit (MuldjordKit) on the same two grooves sat 3.43 and 3.44 dB under the studio kit. The drum
 // bus gives back about two thirds of a trim, so it takes 5.2 dB to close that: now -0.09 and -0.07 dB, its peaks 2.7 dB
 // over the studio kit's (tests/kits_level.py)
-Object.assign(VOICE_TRIM, { k_metal: 5.2 });
+Object.assign(VOICE_TRIM, { k_metal: 5.2, k_punch: 1.35 });
 // band glue v1: the studio pick bass (Growlybass, insts.pick). Its map gain (3 dB) brings it into the bass compressor and the
 // pick stage where the standard set arrives; what those two take back is returned here, after them, so an eighth-note
 // riff at playing strength lands within half a dB of the standard pick voice (dev/tests/pick_bass.py)
@@ -1617,6 +1623,9 @@ class BandProcessor extends BaseProcessor {
     this.qi = 0;
     this.gen = 0;
     this.frame = 0;
+    // A render without a live transport (including both WAV paths) stays at unity.
+    this.monitor = this.targetGain = 1;
+    this.rampLeft = 0;
     this.blocks = 0;
     this.strings = Array.from({ length: 40 }, () => new StringVoice());
     this.drumVoices = Array.from({ length: 40 }, () => new DrumVoice());
@@ -1654,7 +1663,8 @@ class BandProcessor extends BaseProcessor {
     this.gBody = { gtr: null, gtr2: null }; this.gBodyFor = null; this.gDyn = { gtr: { v: GTR_DYN_REF, at: -1e9 }, gtr2: { v: GTR_DYN_REF, at: -1e9 } }; // heavy guitar v2
     this.bassHp = bq('hp', 42, 0.8); this.bassLow = bq('low', 70, 0.7, -3); this.bassGrowl = bq('peak', 850, 0.9, 4); this.bassLp = bq('lp', 4200, 0.7); this.bassBody = bq('peak', 160, 1.2, 0);
     this.bassComp = new Compressor(-20, 4, 8, 140, 6);
-    this.kickDuck = 0; this.kickDuckRel = Math.exp(-1 / (0.045 * SR));
+    this.lastKick = -Infinity; this.kickDuck = 0; this.kickDuckRel = Math.exp(-1 / (0.045 * SR));
+    this.kickLow = 0; this.kickPole = 1 - Math.exp(-TAU * 122 / SR);
     // Step 1 (Acoustic Cohesion & Live Mix Pocket): 2-band dynamic soloist unmasking + 2 ms Studio Bleed Matrix
     this.soloEnv = 0; this.soloTarget = 0; this.soloLastDb = 0;
     this.soloAtt = Math.exp(-BLOCK / (0.014 * SR)); this.soloRel = Math.exp(-BLOCK / (0.18 * SR));
@@ -1670,6 +1680,7 @@ class BandProcessor extends BaseProcessor {
     this.drumEq = [bq('hp', 32, 0.7), bq('peak', 380, 1, -2.5), bq('peak', 3500, 0.9, 2), bq('high', 8000, 0.7, 1.5)];
     this.drumEqR = [bq('hp', 32, 0.7), bq('peak', 380, 1, -2.5), bq('peak', 3500, 0.9, 2), bq('high', 8000, 0.7, 1.5)];
     this.keysFx = new KeysFx();
+    this.epFrame = null;
     this.fdn = new Fdn();
     this.limiter = new Limiter(-1.3);
     this.busComp = new BusComp();
@@ -1700,6 +1711,12 @@ class BandProcessor extends BaseProcessor {
 
   onMessage(m) {
     switch (m.type) {
+      case 'monitor':
+        if (!Number.isFinite(m.volume)) break;
+        this.targetGain = clamp(m.volume, 0, 1) / 0.8;
+        this.rampLeft = m.initial || this.asleep ? 0 : Math.round(0.012 * SR);
+        if (!this.rampLeft) this.monitor = this.targetGain;
+        break;
       case 'ping': this.port.postMessage({ type: 'pong', id: m.id }); break; // quality v3: everything sent before this has arrived
       case 'events': {
         if (m.gen < this.gen) return;
@@ -1720,6 +1737,7 @@ class BandProcessor extends BaseProcessor {
         this.queue = this.queue.slice(this.qi).filter((e) => e.gen >= this.gen);
         this.qi = 0;
         this.silence(m.fade || 30);
+        this.epFrame = null;
         break;
       case 'drop':
         // Preserve only releases belonging to keys already sounding. A
@@ -1737,6 +1755,9 @@ class BandProcessor extends BaseProcessor {
         this.qi = 0;
         break;
       case 'config':
+        // A silent, empty transport has no prior performance to fade out.
+        // Start from this mix, including zeroes, just as a fresh export does.
+        if (m.mix && this.quiet > 0) this.cur = {};
         if (m.voices) this.setVoices(m.voices);
         if (m.tempo) { this.tempo = +m.tempo; if (this.sy) for (const k in this.sy) this.sy[k].setTempo(this.tempo); }
         if (m.mix) for (const k in m.mix) this.mix[k] = typeof m.mix[k] === 'object' ? { ...this.mix[k], ...m.mix[k] } : m.mix[k];
@@ -1787,6 +1808,7 @@ class BandProcessor extends BaseProcessor {
   }
 
   setVoices(v) {
+    if (v.kit && v.kit !== this.voices.kit && (v.kit === 'punch' || this.voices.kit === 'punch')) { this.kickLow = this.kickDuck = 0; this.lastKick = -Infinity; }
     Object.assign(this.voices, v);
     if (v.gtr) { this.g1.setVoice(v.gtr); this.g2.setVoice(v.gtr); }
     if (v.kit) { this.kit = KITS[v.kit] || KITS.studio; const dk = dmKit(v.kit); this.dmOn = !!dk && this.ensureSy(); if (this.dmOn) this.dm.setKit(dk); }
@@ -1817,6 +1839,7 @@ class BandProcessor extends BaseProcessor {
   duck() { if (this.sy) { this.sy.keys.duck(); this.sy.bass.duck(); this.sy.synth.duck(); } }
 
   silence(ms) {
+    if (this.voices.kit === 'punch') { this.kickLow = this.kickDuck = 0; this.lastKick = -Infinity; }
     for (const s of this.strings) if (s.active) s.kill(ms);
     if (this.sy) for (const k in this.sy) this.sy[k].allOff(ms);
     if (this.dm) this.dm.silence();
@@ -1835,11 +1858,28 @@ class BandProcessor extends BaseProcessor {
   }
 
   alloc(pool) {
-    for (const v of pool) if (!v.active) return v;
-    // steal the oldest
-    let best = pool[0];
-    for (const v of pool) if ((v.age || v.t || 0) > (best.age || best.t || 0)) best = v;
+    let best;
+    for (const v of pool) {
+      if (!v.active) { best = v; break; }
+      if (!best || (v.age || v.t || 0) > (best.age || best.t || 0)) best = v;
+    }
+    if (best && (pool === this.instVoices || pool === this.strings ||
+        pool === this.sampleVoices || pool === this.pianoVoices)) this.detachOwner(best);
     return best;
+  }
+
+  // Natural sample ends and voice stealing both recycle the same object.
+  // Its old note must no longer be able to bend, damp or release it. A
+  // later attack can already own that key, so compare the actual reference
+  // and leave the newly assigned keyboard generation alone.
+  detachOwner(v) {
+    const slots = this.slots[v.target];
+    if (slots) {
+      if (slots[v.scoreString] === v) slots[v.scoreString] = null;
+      v.scoreAttack = null;
+    } else if (v === this.bassVoice) this.bassVoice = null;
+    else if (v.target === 'keys' && this.keysNotes.get(v.heldKey) === v) this.keysNotes.delete(v.heldKey);
+    else if (v.target === 'sy' && this.synNotes.get(v.heldKey) === v) this.synNotes.delete(v.heldKey);
   }
 
   /** Play a lane from a recorded kit: the hit nearest in loudness (one of the two nearest, never the same twice). */
@@ -1858,6 +1898,14 @@ class BandProcessor extends BaseProcessor {
     let pick = best;
     const alt = best + 1 < list.length && Math.abs(list[best + 1].v - v) < Math.abs((best > 0 ? list[best - 1].v : 9) - v) ? best + 1 : best > 0 ? best - 1 : best + 1;
     if (alt >= 0 && alt < list.length && (this.rng.next() < 0.5 || this.lastKitZone[key] === list[best])) pick = alt;
+    // Alternate nearby strokes on fast runs. The old two-choice draw
+    // could choose the alternate twice. Don't advance the player's RNG.
+    if (this.voices.kit === 'punch' && list.length > 1 && (p === 'K' || p === 'S')) {
+      const lo = Math.max(0, best - 2), hi = Math.min(list.length - 1, best + 2);
+      const turn = this.rr[key] = ((this.rr[key] || 0) + 1) % 5;
+      if (v > .6 && (turn === 1 || turn === 3)) pick = turn === 1 ? lo : hi;
+      if (list[pick] === this.lastKitZone[key]) pick = pick === best ? alt : best;
+    }
     const z = list[pick];
     this.lastKitZone[key] = z;
     const gain = clamp(Math.pow(v / Math.max(0.02, z.v), 1.35), 0.4, 2.2) * ((rk.lanes || KIT_LANE_GAIN)[p] || 1) * borrow;
@@ -1918,6 +1966,8 @@ class BandProcessor extends BaseProcessor {
   chugZone(e) {
     const pos = this.insts.chug.pos, k = (e.mute || 0) >= 0.7 ? 'm' : 'n', f = e.fr, s = e.s;
     const at = (d) => pos[k + s + ':' + (f + d)];
+    // Arranged attacks come from nearby takes on this string, still pitched to e.n.
+    if (e.take != null && at(e.take - f)) return at(e.take - f);
     if (!at(0)) return null;
     const pool = (e.inst === 'gtr2' ? [at(1), at(2)] : [at(0), at(-1)]).filter(Boolean);
     if (!pool.length) return at(0);
@@ -1966,7 +2016,16 @@ class BandProcessor extends BaseProcessor {
       let i = Math.floor(this.rng.next() * win.length); if (i === prev) i = (i + 1) % win.length;
       this.rr[rk] = i; z = win[i];
     } else if (win.length) z = win[0];
-    if (!z) { let d = 9; for (const c of list) { const x = Math.abs(c.v - lvv); if (x < d) { d = x; z = c; } } }
+    if (!z) {
+      // Some upper Rhodes keys lack a recorded dynamic. Their gain reference
+      // is always 1, so compare the actual playing ranges for a missing layer.
+      let best = Infinity;
+      for (const c of list) {
+        const d = inst.id === 'ep' && c.vlo != null && c.vhi != null
+          ? Math.max(0, c.vlo - lvv, lvv - c.vhi) : Math.abs(c.v - lvv);
+        if (d < best) { best = d; z = c; }
+      }
+    }
     const v = this.alloc(this.instVoices);
     if (v.active) v.kill(4);
     v.start(inst, z, midi, vel, opts);
@@ -1981,23 +2040,33 @@ class BandProcessor extends BaseProcessor {
         if (e.k === 'pluck') {
           const old = slots[e.s];
           if (old && old.active) old.kill(old instanceof StringVoice ? 4 : 10);
+          slots[e.s] = null;
           const zone = this.voices.gtrSample ? this.pickZone('gtr', e.n, e.v, e.s) : null;
           const ri = !zone ? this.insts[GTR_REC[this.voices.gtr]] : null;
           if (e.inst === 'gtr2') this.gtr2At = this.frame;
           // heavy guitar v2: the stroke's strength, for its level after the amp (the strongest string of one stroke)
           if (GTR_DYN[this.voices.gtr]) { const d = this.gDyn[e.inst]; d.v = this.frame - d.at < 0.03 * SR ? Math.max(d.v, e.v) : e.v; d.at = this.frame; }
-          const cz = ri && e.fr != null && AMPS[this.voices.gtr] && this.insts.chug ? this.chugZone(e) : null;
+          // A scored low stroke can use an eight-string take. Each note has
+          // its natural and damped versions, in that order, at the same velocity.
+          const low = ri && e.low != null && this.insts.lowgtr;
+          const lz = low && low.byKey[e.low]?.[+(e.mute >= .7)];
+          const cz = lz || (ri && e.fr != null && AMPS[this.voices.gtr] && this.insts.chug ? this.chugZone(e) : null);
           if (cz) {
             // heavy guitar v1: a power chord or a chug plays the recording of its own string and fret, and a
             // palm-muted stroke plays the recorded palm mute: no early release, no darkening, the hand did both
             const v = this.alloc(this.instVoices);
             if (v.active) v.kill(4);
-            v.start(this.insts.chug, cz, e.n, e.v * (0.97 + rng.next() * 0.06), { pan: 0 });
+            v.start(lz ? low : this.insts.chug, cz, e.n, e.v * (0.97 + rng.next() * 0.06), { pan: 0 });
             v.target = e.inst; v.mono = true; slots[e.s] = v;
             // the recorded mutes are loose ones (they ring 0.2 to 0.9 s, to silence in a second or two). A firm palm is
             // the same stroke dying sooner, so a muted stroke also fades to silence: over CHUG_FADE ms for a chug
             // (mute 0.88), twice as long for each 0.11 looser (a power chord's P, 0.75, about 0.4 s)
-            if (cz.pm) v.release(CHUG_FADE * Math.pow(2, (0.88 - e.mute) / 0.11));
+            if (cz.pm) {
+              const palm = this.voices.gtr === 'heavy' ? clamp(.81 + .5 * e.v, .96, 1.32) : 1;
+              // Keep the contact and the first low cycle of the recorded mute before tightening its tail.
+              if (e.take != null) v.relHold = SR * (.012 + .12 * (.96 - e.mute));
+              v.release(CHUG_FADE * palm * Math.pow(2, (0.88 - e.mute) / 0.11));
+            }
           } else if (ri) {
             const amped = !!AMPS[this.voices.gtr]; // a DI recording: the amp and cabinet do the rest
             const dbl = e.inst === 'gtr2' || this.frame - (this.gtr2At ?? -1e9) < 4 * SR;
@@ -2023,6 +2092,10 @@ class BandProcessor extends BaseProcessor {
             v.target = e.inst;
             slots[e.s] = v;
           }
+          if (slots[e.s]) {
+            slots[e.s].scoreAttack = e.scoreAttack ?? null;
+            slots[e.s].scoreString = e.s;
+          }
         } else if (e.k === 'chunk') {
           // Conv 10 U2: percussive palm-muted dead-note chunk — damps ringing strings as the hand lands
           for (let s = 0; s < slots.length; s++) {
@@ -2045,6 +2118,7 @@ class BandProcessor extends BaseProcessor {
           const list = e.s < 0 ? slots.map((_, i) => i) : [e.s];
           for (const s of list) {
             const v = slots[s];
+            if (e.scoreAttack != null && v?.scoreAttack !== e.scoreAttack) continue;
             if (v && v.active) { if (v instanceof StringVoice) v.damp(e.fast); else v.release(e.relMs != null ? e.relMs : (e.fast ? 30 : 110)); }
             slots[s] = null;
           }
@@ -2065,7 +2139,7 @@ class BandProcessor extends BaseProcessor {
           }
           const zone = this.voices.bassSample ? this.pickZone('bass', e.n, e.v) : null;
           // quality v5 (studio sound): the upright voice plays a real double bass where one is loaded (insts.upright)
-          const ri = !zone && (this.voices.bass === 'finger' || this.voices.bass === 'pick' || this.voices.bass === 'upright') ? (this.voices.bass === 'upright' && this.insts.upright) || (this.voices.bass === 'pick' && this.insts.pick) || this.insts.bass : null; // band glue v1: the pick voice's own bass (insts.pick, Growlybass)
+          const ri = !zone && (this.voices.bass === 'finger' || this.voices.bass === 'pick' || this.voices.bass === 'upright') ? (this.voices.bass === 'upright' && this.insts.upright) || (this.voices.bass === 'pick' && ((e.low && this.insts.lowpick) || this.insts.pick)) || this.insts.bass : null; // band glue v1: the pick voice's own bass (insts.pick, Growlybass)
           let v;
           if (ri) {
             const ghost = e.art === 'ghost';
@@ -2079,6 +2153,9 @@ class BandProcessor extends BaseProcessor {
             v.start(e.n, e.v, e.art === 'ghost' ? 1 : 0, prof, rng);
             v.target = 'bass';
           }
+          // The low picked set is available at both quality settings.
+          // Trim the bank that actually played, even when another is loaded.
+          this.bassBank = ri && v instanceof InstVoice ? ri.id : null;
           v.note = e.n;
           this.bassVoice = v;
         } else if (e.k === 'off') {
@@ -2103,6 +2180,7 @@ class BandProcessor extends BaseProcessor {
         // a short bow (spiccato, pizzicato) is its own note: the same pitch held in the chord underneath keeps sounding
         const nk = e.art === 'spic' || e.art === 'pizz' ? e.art + e.n : e.n;
         if (e.k === 'on') {
+          if (this.voices.keys === 'ep' && this.epFrame == null) this.epFrame = Math.max(this.frame, e.f);
           this.keysGeneration.set(nk, e.gen);
           const old = this.keysNotes.get(nk);
           if (old && old.active && old !== SY_NOTE) old.release(e.art ? 250 : 30); // a bow change overlaps; a key re-strike does not
@@ -2113,7 +2191,7 @@ class BandProcessor extends BaseProcessor {
           if (v) { /* recorded instrument */ } else if (zone) { v = this.alloc(this.sampleVoices); v.start(zone, e.n, e.v); v.target = 'keys'; }
           else if (this.voices.keys === 'piano') { v = this.alloc(this.pianoVoices); v.start('piano', e.n, e.v, rng); v.target = 'keys'; }
           else if (this.syOn.keys) { if (old === SY_NOTE) this.sy.keys.noteOff(e.n); this.sy.keys.noteOn(e.n, e.v); this.syKeysAt[e.n] = this.frame; this.keysNotes.set(e.n, SY_NOTE); break; }
-          if (v) v.onAt = this.frame;
+          if (v) { v.onAt = this.frame; v.heldKey = nk; }
           this.keysNotes.set(nk, v);
         } else if (e.k === 'off') {
           const v = this.keysNotes.get(nk);
@@ -2132,7 +2210,16 @@ class BandProcessor extends BaseProcessor {
         break;
       }
       case 'drums': {
-        if (e.p === 'K') { this.duck(); this.kickDuck = Math.min(1, Math.max(this.kickDuck, e.v || 0.8)); }
+        if (e.p === 'K' && (this.voices.kit !== 'punch' || this.mix.drums.vol > 0)) {
+          this.duck();
+          this.kickDuck = Math.min(1, Math.max(this.kickDuck, e.v || 0.8));
+          // On close doubles recover the low band between strokes. Keep
+          // the original 45 ms decay on isolated hits and other kits.
+          if (this.voices.kit === 'punch') {
+            this.punchRel = Math.exp(-1 / clamp((this.frame - this.lastKick) * .24, .014 * SR, .045 * SR));
+            this.lastKick = this.frame;
+          }
+        }
         const kit = this.kit;
         const rk = this.kits[this.voices.kit];
         if (rk && this.playKitHit(rk, e)) break;
@@ -2162,7 +2249,7 @@ class BandProcessor extends BaseProcessor {
           if (e.k === 'on') {
             const old = sn.get(nk); if (old && old.active) old.release(250);
             const v = this.playInst(sr, e.n, e.v, { art: e.art, atk: e.atk, sk: e.sk, lv: e.lv, gain: e.g });
-            if (v) { v.target = 'sy'; v.onAt = this.frame; }
+            if (v) { v.target = 'sy'; v.onAt = this.frame; v.heldKey = nk; }
             sn.set(nk, v);
           } else if (e.k === 'off') {
             if (e.n === -1) { for (const v of sn.values()) if (v && v.active) v.release(); sn.clear(); break; }
@@ -2189,6 +2276,12 @@ class BandProcessor extends BaseProcessor {
     }
   }
 
+  renderClicks(a, b) {
+    const bus = this.bus;
+    for (const c of this.clicks) if (c.active) c.render(bus.click, a, b);
+    for (const c of this.clickKit) if (c.active) c.render(bus.cL, bus.cR, a, b);
+  }
+
   renderVoices(a, b) {
     const bus = this.bus, rng = this.rng;
     for (const s of this.strings) if (s.active) s.render(s.target === 'bass' ? bus.bass : s.target === 'gtr2' ? bus.gtr2 : bus.gtr, a, b, rng);
@@ -2203,8 +2296,7 @@ class BandProcessor extends BaseProcessor {
       else if (s.mono) s.render(s.target === 'gtr2' ? bus.gtr2 : bus.gtr, s.target === 'gtr2' ? bus.gtr2 : bus.gtr, a, b);
       else s.render(bus.sgL, bus.sgR, a, b);
     }
-    for (const c of this.clicks) if (c.active) c.render(bus.click, a, b);
-    for (const c of this.clickKit) if (c.active) c.render(bus.cL, bus.cR, a, b);
+
     for (const q of this.squeaks) if (q.active) q.render(q.target === 'gtr2' ? bus.gtr2 : bus.gtr, a, b, rng);
     for (const c of this.chunks) if (c.active) {
       if (c.rec) c.render(bus.igL, bus.igR, a, b, rng);
@@ -2221,16 +2313,16 @@ class BandProcessor extends BaseProcessor {
   }
 
   /** Place a guitar bus's (stereo or mono) output at a pan position, with its reverb send. */
-  guitarOut(gb, key, trim, pan, stereo) {
+  guitarOut(gb, key, trim, pan, stereo, captured = false) {
     const n = gb.outL.length, ch = this.mix[key === 'gtr2' ? 'gtr' : 'gtr'];
     const vol = this.smooth(SK[key].v, ch.vol * dbToGain(trim));
     const p = this.smooth(SK[key].p, pan);
     const rs = ch.rev || 0;
     const L = gb.outL, R = gb.outR;
     // heavy guitar v2: the high-gain voice's body and its dynamics, after the amp (see GTR_BODY)
-    const gv = this.voices.gtr, body = GTR_BODY[gv];
+    const gv = this.voices.gtr, body = (captured ? GTR_CAPTURE : GTR_BODY)[gv];
     if (body) {
-      if (this.gBodyFor !== gv) { this.gBodyFor = gv; this.gBody.gtr = body.map((b) => bq(b[0], b[1], b[2], b[3])); this.gBody.gtr2 = body.map((b) => bq(b[0], b[1], b[2], b[3])); }
+      if (this.gBodyFor !== body) { this.gBodyFor = body; this.gBody.gtr = body.map((b) => bq(b[0], b[1], b[2], b[3])); this.gBody.gtr2 = body.map((b) => bq(b[0], b[1], b[2], b[3])); }
       const fs = this.gBody[key], d = this.gDyn[key];
       const dg = this.cur[SK[key].d] = (this.cur[SK[key].d] ?? 1) + (dbToGain(clamp(GTR_DYN[gv] * (d.v - GTR_DYN_REF), GTR_DYN_LO, GTR_DYN_HI)) - (this.cur[SK[key].d] ?? 1)) * 0.3;
       for (let i = 0; i < n; i++) { let x = L[i]; for (let k = 0; k < fs.length; k++) x = fs[k].run(x); L[i] = R[i] = x * dg; }
@@ -2272,7 +2364,7 @@ class BandProcessor extends BaseProcessor {
     this.mL.fill(0, 0, n); this.mR.fill(0, 0, n); this.revL.fill(0, 0, n); this.revR.fill(0, 0, n);
     if (typeof currentFrame === 'number') this.frame = currentFrame; // stay locked to the context clock
     const start = this.frame, end = start + n;
-    let pos = 0;
+    let pos = 0, tick = 0;
     const q = this.queue;
     // audio-lean v1: after 2 s below -114 dBFS with nothing queued, the engine sleeps until its next event is due
     if (this.asleep) {
@@ -2283,6 +2375,8 @@ class BandProcessor extends BaseProcessor {
         this.slept = 0;
       } else {
         for (let o = 0; o < outputs.length; o++) for (let c = 0; c < outputs[o].length; c++) outputs[o][c].fill(0);
+        this.monitor = this.targetGain;
+        this.rampLeft = 0;
         this.slept = (this.slept || 0) + n;
         this.frame = end;
         if (++this.blocks % 6 === 0) this.port.postMessage({ type: 'pos', frame: this.frame, gr: 1, peak: 0 });
@@ -2292,10 +2386,13 @@ class BandProcessor extends BaseProcessor {
     while (this.qi < q.length && q[this.qi].f < end) {
       const e = q[this.qi++];
       const off = Math.max(pos, Math.min(n, e.f - start));
-      if (off > pos) { this.renderVoices(pos, off); pos = off; }
+      if (e.inst === 'click') {
+        if (off > tick) { this.renderClicks(tick, off); tick = off; }
+      } else if (off > pos) { this.renderVoices(pos, off); pos = off; }
       if (e.gen >= this.gen) this.trigger(e);
     }
     if (pos < n) this.renderVoices(pos, n);
+    if (tick < n) this.renderClicks(tick, n);
     if (this.qi > 512) { this.queue = q.slice(this.qi); this.qi = 0; }
 
     const mix = this.mix, V = this.voices;
@@ -2330,10 +2427,10 @@ class BandProcessor extends BaseProcessor {
       // a style's gentler drive into the amp (ampDrive), its level given back after it
       const dv = this.ampDrive || 1, k = this.namIn * dv, s0 = amp[0], s1 = amp[1] || null, gtr = bus.gtr, gtr2 = bus.gtr2;
       const pre = GTR_PRE[V.gtr];
-      if (pre) { // heavy guitar v3: the boost before the amp (a one-pole high-pass and its gain), each guitar its own
+      if (pre) { // heavy guitar v3: the boost before the amp (a one-pole low shelf and its gain), each guitar its own
         const c = Math.exp(-TAU * pre[0] / SR), kg = k * pre[1]; let a1 = this.preLp1 || 0, a2 = this.preLp2 || 0;
-        for (let i = 0; i < n; i++) { const x = gtr[i]; a1 = x + (a1 - x) * c; s0[i] = (x - a1) * kg; }
-        if (s1) for (let i = 0; i < n; i++) { const x = gtr2[i]; a2 = x + (a2 - x) * c; s1[i] = (x - a2) * kg; }
+        for (let i = 0; i < n; i++) { const x = gtr[i]; a1 = x + (a1 - x) * c; s0[i] = (x - pre[2] * a1) * kg; }
+        if (s1) for (let i = 0; i < n; i++) { const x = gtr2[i]; a2 = x + (a2 - x) * c; s1[i] = (x - pre[2] * a2) * kg; }
         this.preLp1 = Math.abs(a1) < 1e-20 ? 0 : a1; this.preLp2 = Math.abs(a2) < 1e-20 ? 0 : a2;
       } else {
       for (let i = 0; i < n; i++) s0[i] = gtr[i] * k;
@@ -2343,8 +2440,8 @@ class BandProcessor extends BaseProcessor {
       // (the capture compresses as it is driven: 5.2 dB less in comes out 1 to 3 dB quieter, so 40% of it is given back)
       const nTrim = (VOICE_TRIM['nam_' + V.gtr] ?? gTrim) - 8 * Math.log10(dv);
       const r0 = ret ? ret[0] : null, r1 = ret ? ret[1] || null : null;
-      if (r0 && !this.idle('n1', r0, gtr)) { this.g1.outL.set(r0); this.g1.outR.set(r0); this.guitarOut(this.g1, 'gtr', nTrim, clamp(userPan - 0.32 - 0.48 * wide - hard, -1, 1), false); }
-      if (r1 && !this.idle('n2', r1, gtr2)) { this.g2.outL.set(r1); this.g2.outR.set(r1); this.guitarOut(this.g2, 'gtr2', nTrim, clamp(-userPan + 0.8 + hard, -1, 1), false); }
+      if (r0 && !this.idle('n1', r0, gtr)) { this.g1.outL.set(r0); this.g1.outR.set(r0); this.guitarOut(this.g1, 'gtr', nTrim, clamp(userPan - 0.32 - 0.48 * wide - hard, -1, 1), false, true); }
+      if (r1 && !this.idle('n2', r1, gtr2)) { this.g2.outL.set(r1); this.g2.outR.set(r1); this.guitarOut(this.g2, 'gtr2', nTrim, clamp(-userPan + 0.8 + hard, -1, 1), false, true); }
     } else {
       if (!this.idle('g1', bus.gtr)) {
         const st = this.g1.process(bus.gtr, n);
@@ -2385,7 +2482,14 @@ class BandProcessor extends BaseProcessor {
       bb[i] = x;
     }
     if (!bassIdle) {
-      if (this.kickDuck > 0.001 && mix.autoUnmask !== false) {
+      if (V.kit === 'punch' && mix.autoUnmask !== false) {
+        // Keep the picked edge. Only the bottom gives way on the downstroke.
+        for (let i = 0; i < n; i++) {
+          this.kickLow += this.kickPole * (bb[i] - this.kickLow);
+          this.kickDuck *= this.punchRel || this.kickDuckRel;
+          bb[i] -= .39 * this.kickDuck * this.kickLow;
+        }
+      } else if (this.kickDuck > 0.001 && mix.autoUnmask !== false) {
         const kdRel = this.kickDuckRel;
         for (let i = 0; i < n; i++) {
           this.kickDuck *= kdRel;
@@ -2393,8 +2497,11 @@ class BandProcessor extends BaseProcessor {
         }
       }
       this.tilt.bass.mono(bb, n);
+    } else if (V.kit === 'punch') {
+      this.kickLow = 0;
+      this.kickDuck *= Math.pow(this.punchRel || this.kickDuckRel,n);
     }
-    if (!bassIdle) add(bb, 'bass', V.bassSample ? VOICE_TRIM.sampleBass : (V.bass === 'finger' || V.bass === 'pick' || V.bass === 'upright') && this.insts.bass ? VOICE_TRIM.r_bass + (V.bass === 'pick' && this.insts.pick ? VOICE_TRIM.pick_studio : 0) : VOICE_TRIM[V.bass] || 0, 0);
+    if (!bassIdle) add(bb, 'bass', V.bassSample ? VOICE_TRIM.sampleBass : this.bassBank ? VOICE_TRIM.r_bass + (this.bassBank === 'pick' || this.bassBank === 'lowpick' ? VOICE_TRIM.pick_studio : 0) : VOICE_TRIM[V.bass] || 0, 0);
     // a synth bass: its own effects, then straight to the mix (the bass guitar's chain would dull it); phone bass
     // adds the same harmonics
     if (S && S.bass.busy()) {
@@ -2434,6 +2541,9 @@ class BandProcessor extends BaseProcessor {
     // keys
     if (!this.idle('keys', bus.kL, bus.kR)) {
       const rec = !V.keysSample && this.insts[V.keys];
+      // Anchor stereo tremolo to the first key, independent of Play and WAV
+      // preroll. Keep time across idle bars, edits and loop boundaries.
+      if (V.keys === 'ep' && this.epFrame != null) this.keysFx.ph = (start - this.epFrame) * EP_STEP % 1;
       this.keysFx.process(bus.kL, bus.kR, n, rec ? REC_KEYS_FX[V.keys] || 'rec' : V.keys);
       this.tilt.keys.stereo(bus.kL, bus.kR, n);
       addSt(bus.kL, bus.kR, 'keys', V.keysSample ? VOICE_TRIM.sampleKeys : rec ? VOICE_TRIM[REC_TRIM[V.keys]] || 0 : VOICE_TRIM[V.keys] || 0);
@@ -2471,11 +2581,13 @@ class BandProcessor extends BaseProcessor {
     // Step 1: Studio Bleed Matrix (subtle 2 ms delayed HPF acoustic drum/amp cross-bleed into shared room)
     if (this.bleedAmt > 0.001) {
       const ba = this.bleedAmt * 0.45, bLen = this.bleedLen;
+      // Bleed is pre-fader, but a silent part must also leave the room.
+      const drums = mix.drums.vol > 0 ? 0.7 : 0, guitar = mix.gtr.vol > 0 ? 0.35 : 0;
       let bi = this.bleedIdx;
       for (let i = 0; i < n; i++) {
         const dL = this.bleedL[bi], dR = this.bleedR[bi];
-        this.bleedL[bi] = this.bleedHpL.run(bus.drL[i] * 0.7 + bus.gtr[i] * 0.35);
-        this.bleedR[bi] = this.bleedHpR.run(bus.drR[i] * 0.7 + bus.gtr2[i] * 0.35);
+        this.bleedL[bi] = this.bleedHpL.run(bus.drL[i] * drums + bus.gtr[i] * guitar);
+        this.bleedR[bi] = this.bleedHpR.run(bus.drR[i] * drums + bus.gtr2[i] * guitar);
         this.revL[i] += (dL * 0.75 + dR * 0.25) * ba;
         this.revR[i] += (dR * 0.75 + dL * 0.25) * ba;
         bi = (bi + 1) % bLen;
@@ -2500,9 +2612,7 @@ class BandProcessor extends BaseProcessor {
     if (ret) { const r0 = ret[0], r1 = ret[1] || ret[0]; for (let i = 0; i < n; i++) { this.wL[i] += r0[i]; this.wR[i] += r1[i]; } }
     for (let i = 0; i < n; i++) { this.mL[i] += this.wL[i]; this.mR[i] += this.wR[i]; }
 
-    // click stays dry and is added after the room
-    const cv = this.smooth('click', mix.click.vol);
-    for (let i = 0; i < n; i++) { this.mL[i] += (bus.click[i] + bus.cL[i]) * cv; this.mR[i] += (bus.click[i] + bus.cR[i]) * cv; }
+
 
     // master: glue, tone tilt, tape saturation, then the limiter
     this.busComp.process(this.mL, this.mR, n, mix.glue ?? 1);
@@ -2517,20 +2627,42 @@ class BandProcessor extends BaseProcessor {
       const dr = r - this.dcXR + 0.9995 * this.dcYR; this.dcXR = r; this.dcYR = dr;
       this.mL[i] = sat(dl); this.mR[i] = sat(dr);
     }
+    // Dry tick (including recorded kit lanes) skips glue, tilt and music drive.
+    // Reuse the spent mono click buffer for the per-sample monitor envelope.
+    const cv = this.smooth('click', mix.click.vol) * 1.6;
+    for (let i = 0; i < n; i++) {
+      if (this.rampLeft) {
+        this.monitor += (this.targetGain - this.monitor) / this.rampLeft;
+        if (!--this.rampLeft) this.monitor = this.targetGain;
+      }
+      const boost = Math.max(1, this.monitor);
+      this.mL[i] = (this.mL[i] + sat((bus.click[i] + bus.cL[i]) * cv)) * boost;
+      this.mR[i] = (this.mR[i] + sat((bus.click[i] + bus.cR[i]) * cv)) * boost;
+      bus.click[i] = Math.min(1, this.monitor);
+    }
     this.limiter.process(this.mL, this.mR, n);
-    let pk = this.peak || 0;
+    // Sleep uses this block's peak. The UI holds both channels and the lowest
+    // limiter gain over the entire six-block reporting interval.
+    let pq = 0;
     for (let i = 0; i < n; i++) {
       const l = this.mL[i], r = this.mR[i];
       L[i] = l === l ? l : 0;
       if (R !== L) R[i] = r === r ? r : 0;
-      const a = l < 0 ? -l : l; if (a > pk) pk = a;
+      const a = Math.abs(L[i]), b = Math.abs(R[i]);
+      if (a > pq) pq = a;
+      if (b > pq) pq = b;
+      // Meter and sleep follow the signal even during a long monitor mute.
+      L[i] *= bus.click[i];
+      if (R !== L) R[i] *= bus.click[i];
     }
-    this.peak = pk;
+    this.peak = Math.max(this.peak || 0, pq);
     this.frame = end;
-    if (++this.blocks % 6 === 0) { this.port.postMessage({ type: 'pos', frame: this.frame, gr: this.limiter.minG, peak: this.peak }); this.peak = 0; }
-    this.limiter.minG = 1;
+    if (++this.blocks % 6 === 0) {
+      this.port.postMessage({ type: 'pos', frame: this.frame, gr: this.limiter.minG, peak: this.peak });
+      this.peak = 0;
+      this.limiter.minG = 1;
+    }
     // audio-lean v1: count silent blocks (output and queue); asleep, a block costs a fill and a compare
-    let pq = 0; for (let i = 0; i < n; i++) { const a = L[i] < 0 ? -L[i] : L[i], b = R[i] < 0 ? -R[i] : R[i]; if (a > pq) pq = a; if (b > pq) pq = b; }
     if (pq < 2e-6 && !(this.qi < this.queue.length)) { this.quiet = (this.quiet || 0) + n; if (this.quiet > SR * 2) this.asleep = true; } else this.quiet = 0;
     return true;
   }

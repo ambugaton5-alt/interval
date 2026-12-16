@@ -21,26 +21,24 @@ or the partner, never at the player or a kind of music. Curly quotes; ♯ and �
 
 ## bl-box · The box bend
 line: {5} and {b7}, then {b7} bent up to {1}, back to {b7}, and a long {5}.
-about: Bending the ♭7 up a whole step to the root is one of the first bends blues players learn. The target is the root, so the ear knows exactly where the bend should stop, which makes it the easiest bend to hear in tune.
-try: Answer with the same bend and hold the top for a full beat before you let it down. If the top sounds sour, the bend is short: push a little further rather than harder.
-quip: It plays no new notes. It just reaches the old ones the long way round.
+about: Bend the ♭7 up a whole step and you reach the root. Play the root first so you have a pitch to aim for.
+try: Hold the bend for a beat and compare it with the root. If the bend is flat, raise it a little. If it’s sharp, ease it back.
 
 ## bl-blue5 · The blue five
 line: Up through {1}, {b3} and {4}, a quick hammer to {b5}, and straight back down to {1}.
 about: The ♭5 turns the minor pentatonic into the blues scale. It passes between the 4th and the 5th and is almost never a place to stop, so this answer touches it and heads home.
-try: Play the 4th and hammer onto the ♭5 a fret above without picking again, then pull back off. Keep the ♭5 short: held, it stops sounding blue and starts sounding lost.
+try: Play the 4th and hammer onto the ♭5 without picking again, then pull back off. Try holding the ♭5 a little longer. How does that change the pull back to the 4th?
 quip: Music theory once nicknamed this interval the devil in music. Here it gets an eighth note, which seems fair.
 
 ## bl-trip · Down the box in threes
 line: Triplets from {+1} down the box, {b7} and {5} twice over, then {4}, {b3} and home to {1}.
-about: A shuffle is already built on triplets: its long-short eighths are two thirds and one third of a beat. Playing all three parts of the beat lines up with the drummer exactly and makes the line sound like it is rolling downhill.
+about: Count three equal parts to each beat. A triplet shuffle plays the first and last of those parts, and this line fills in the middle one too.
 try: Answer in plain eighth notes over the same notes. The contrast with its triplets is the point, and keeping the two rhythms apart is good practice on its own.
 
 ## bl-albert · The Albert King bend
 line: {b3} bent up to {4} and held, then {b3}, {1}, down to {-b7} and back to {1}.
 about: Albert King was known for wide, slow bends, and he made them upside down: he played a right-handed guitar flipped over, left-handed, so he pulled the strings toward the floor. Here the ♭3 bends up to the 4th, a tension note, and the line settles straight back onto the root: an answer.
 try: Bend the ♭3 up a whole step slowly, so the rise takes most of the note, then let it fall back without picking again.
-quip: Albert King called his Flying V Lucy. B.B. King called his guitars Lucille. Blues naming conventions run in a narrow band.
 
 ## bl-hammer · The hammer and back
 line: {b3}, a hammer to {4}, back to {b3} and {1}, twice, in even eighths.
@@ -49,14 +47,13 @@ try: Play the four notes picking every one, then again with the hammer-on and pu
 quip: Repetition is half of the blues. The other half is also repetition, but over the IV chord.
 
 ## bl-release · Bend and release
-line: {4}, {5} and {b7}, then a bend from {b7} up to {1}, let back down, and a long {5}.
+line: {4}, {5} and {b7}, then a bend from {b7} up to {1}, back to {b7}, and a final {5}.
 about: Letting a bend back down without picking again is a release: one pick stroke, two pitches, and a smooth fall between them. Played slowly it sounds like a sigh, which suits a question.
 try: Answer from the 5th it stopped on, or start your reply with a release of your own: bend first, pick, then let it down slowly.
-quip: The note goes up, the note comes down. Physics, mostly.
 
 ## bl-ask5 · The question on the five
 line: {1}, {b3}, {4}, then {4} bent up to {5} and left there.
-about: Stopping on the 5th leaves a phrase open: it belongs to the tonic chord, but it is the chord tone furthest from the root. Blues singers end the first line of a verse the same way.
+about: The 5th sits inside the tonic chord, so you can hold it there. Compare that ending with the root and listen for which leaves more room for a reply.
 try: Answer by finishing on the root. Starting your reply on the note it stopped on makes the two phrases sound like one sentence.
 
 ## bl-curl · The curl
@@ -80,7 +77,6 @@ quip: Three identical bends: in a lesson that is a drill, on a stage it is a cli
 line: Over the {chord}: {+1}, {6}, {5}, then {b3} hammered up to {3}, landing on {1}.
 about: T-Bone Walker, one of the first players to put electric lead guitar at the front of a blues band in the 1940s, leaned on the 6th and on the move from the minor to the major third. Both are here, and both point toward the swing bands of his era.
 try: Over the I chord, play the ♭3 and hammer onto the 3rd a fret above. Then try the same move over the IV chord and hear how much less it fits.
-quip: T-Bone Walker also played the guitar behind his head and did the splits on stage, a decade or two before rock guitarists turned that into a career.
 
 ## bl-ninth · The ninth climb
 line: Up the {chord}: {3}, {5}, {b7}, reaching {+2}, the ninth, and stepping down to {+1}.
@@ -124,7 +120,6 @@ quip: Theory offers major or minor. The blues took both.
 line: A slide up into the high {+1}, a triplet of {b7}, {+1} and {b7}, and down to {5}.
 about: Sliding into a note from a fret or two below is the fretted cousin of slide guitar, the bottleneck sound of Elmore James and Muddy Waters. The slide makes the note arrive instead of just starting.
 try: Start a fret or two below the target and slide into it on the beat without picking again.
-quip: Proper slide guitar uses a glass bottleneck. The partner uses arithmetic.
 
 ## bl-hang · The hanging question
 line: {b3}, {4}, {5}, {4}, then up to {b7}, left hanging.
@@ -135,7 +130,6 @@ try: Answer from the ♭7: step up to the root and stop there.
 line: {+1}, {b7}, {5} as a triplet, four times round without a break.
 about: A short figure repeated against the beat is how a rock solo builds heat, and Jimmy Page leaned on this one: a pull-off triplet from the root down the box, played until the band has to do something about it.
 try: Answer with a repeated figure of your own, in eighth notes instead of triplets, so the two rhythms rub against each other.
-quip: Four times is a lick. Forty times is a guitar solo in 1971.
 
 ## rk-box · Box one, quickly
 line: A quick turn through {5}, {b7}, {+1} and back, then {4} bent up to {5} and down to {b3}.
@@ -152,7 +146,6 @@ try: Answer without bends. A plain line after a screaming one makes both sound m
 line: Straight up the box in eighths, {1}, {b3}, {4}, {5}, {b7}, {+1}, then back to {b7} and {5}.
 about: Walking up the pentatonic box in order is a scale, and it only becomes a lick when it turns around and stops somewhere on purpose. Here it stops on the 5th, which keeps the phrase open.
 try: Answer by coming back down the same notes and ending on the root, so the two phrases make one arc.
-quip: A scale exercise with a better haircut.
 
 ## rk-bendask · The question bend
 line: {4}, {5}, {b7}, then {4} bent up to {5} and dropped to {b3}.
@@ -161,7 +154,7 @@ try: Answer by starting on the ♭3 it left you and moving to the root, or bend 
 
 ## rk-dotted · Long-short
 line: Dotted rhythms between {5} and {b7}, then a bend up to {+1} and a held {b7}.
-about: A dotted eighth and a sixteenth make a long-short limp that sits between straight eighths and swing. Reach for it when two notes have to pass for a riff.
+about: The dotted eighth takes three sixteenths and the short note takes one. Count “one e and a” and play on “one” and “a” to feel how late that second note lands.
 try: Answer with the same rhythm on different notes. Rhythm is easier to hear as a reply than pitch is.
 
 ## rk-fours · Fours down the box
@@ -174,7 +167,7 @@ quip: Fours, threes, sixes: the arithmetic changes, the box stays exactly where 
 line: {5} reached with a bend, then the same {5} fretted, then a bend into {4} let back down.
 about: A unison bend matches a bent note on one string to the same pitch fretted on the next string up. Played together the two notes beat against each other until the bend is in tune, and that wobble is a large part of the sound. The partner plays them one after the other.
 try: Fret the 5th on the higher string, bend the 4th on the lower string up to meet it, and stop when the wobble between them disappears.
-quip: The only part of guitar playing with a built-in tuning meter: if it wobbles, the bend is not there yet.
+quip: Two strings, one pitch, and a built-in tuning check. Listen for the wobble to slow down.
 
 ## rk-climb · The climb to the octave
 line: Up the box with a step back each time, {1} {b3} {4} {b3} {4} {5} {b7}, and a bend up to the high {+1}.
@@ -216,7 +209,6 @@ try: Answer with the same notes in a different order. The step and a half betwee
 line: Sextuplets falling from {+1} through {b7} and {b6}, round and down to {5} and a held {4}.
 about: Six notes to a beat is the speed where single notes blur into a texture. What matters is that they keep falling, and the held note at the end gives the ear something to hold on to.
 try: Answer with one long note. After a flurry, a single held pitch with wide vibrato is a strong reply.
-quip: Six notes a beat: the speed at which the audience stops counting and starts nodding.
 
 ## mt-pedal · The pedal point
 line: {5} on every other sixteenth, with {+1}, {+b3}, {b7} and {b6} moving above it.
@@ -231,17 +223,16 @@ try: Answer with the gallop on a single palm-muted note and change pitch only on
 
 ## mt-wide · The wide bend
 line: A high bend up to {+b3}, then {+2}, {+1} and a long {7} with wide vibrato.
-about: Metal vibrato is wider than blues vibrato, often close to a half step either side, and a long note at the end of a phrase is where it shows. Ending a step or a half step below the tonic leaves the phrase leaning on it.
-try: Answer with vibrato as wide as you can keep in time: let it pulse with the beat, not faster.
+about: Listen to the last note, a half step below the tonic. Wide vibrato draws attention to the gap before the line comes home.
+try: Hold one note steady, then rock the pitch gently in time with the beat. Keep the pulse even as you change the width.
 
 ## mt-phryg · The Phrygian gallop
 line: {1}, {1}, {b2}, {1}, then {b3} and {b2} back down to {1}, and a low {-5}.
-about: The ♭2, a half step above the tonic, is the sound of the Phrygian mode and a good deal of heavy metal: it gives the key a darker lean than the natural minor has. Kept on the weak sixteenths, it sounds menacing without sounding wrong.
+about: The ♭2 sits a half step above the tonic and gives Phrygian its dark edge. Listen for it twice, first as a quick touch and then as a longer note on the way home.
 try: Palm-mute the tonic and hammer onto the ♭2 a fret above it. Answer with the same rhythm and a ♭2 of your own.
-quip: One fret of difference between a pop song and a metal album.
 
 ## mt-dim · The diminished sweep
-line: Over the {chord}: {3}, {5}, {b7}, up to {+b2}, then back down the same notes to {3}.
+line: Over the {chord}: {3}, {5}, {b7}, {+b2}, up to {+3}, then back down to {3}.
 about: The 3rd, 5th, ♭7 and ♭9 of a dominant chord make a diminished seventh arpeggio, built entirely of minor thirds. Because of that symmetry the same shape repeats every three frets, which is why neoclassical players love to sweep it up the neck.
 try: Learn one shape of the arpeggio, then move it up three frets: the same four notes, in a new order.
 quip: Four notes, all equally far apart, so none of them is in charge. Theory calls this ambiguous. Guitarists call it convenient.
@@ -271,24 +262,22 @@ quip: The same four notes make the diminished seventh chord that silent-film pia
 ## jz-iiVI · Through the ii–V
 line: Two bars of eighths through the ii and the {from}: up an arpeggio from {4}, down the scale, round the ♭9, onto {5} as the {chord} arrives.
 about: The ii–V–I is the commonest progression in jazz standards, so a line that runs the whole way through it is vocabulary players keep ready in every key. The first bar outlines the ii chord; the second turns the V into a V7♭9.
-try: Learn the line in one key, then move it through all twelve, a fourth at a time. That is how jazz players have always learned lines.
-quip: Somewhere, right now, a jazz student is playing this in G♭. Spare a thought.
+try: Learn the line in one key, then move it up a fourth. Compare the note you land on in each key before you try the next one.
 
 ## jz-short · The short ii–V line
 line: Into the {chord}: {2}, a chromatic step to {b2}, down to {-7}, up through {2} and {4}, and {#2} into {3}.
-about: Chromatic passing notes between chord tones are the glue of bebop lines. Each sits off the beat and moves on by a half step, so the ear hears it as on the way somewhere, never as a wrong note.
+about: The last two notes before the target surround the 3rd. The first sits a half step above it, the next a half step below. Listen for that squeeze into the last note.
 try: Add one chromatic passing note to a line you already know: off the beat, between two chord tones a whole step apart.
 
 ## jz-thelick · The Lick
 line: Over the {chord}: {1}, {2}, {b3}, {4}, {2}, down to {-b7} and back to {1}.
 about: This seven-note phrase turns up in so many jazz solos that it became a running joke among musicians, known simply as the Lick. Its moves are pure vocabulary: up the scale, a skip back, a dip below the root and home.
 try: Answer with it. If the partner plays the Lick, quoting it straight back is the expected response.
-quip: There are video compilations of this phrase. Several. They are long.
 
 ## jz-dom · Up to the ♭9
 line: Over the {chord}: {3}, {5}, {b7}, up to the ♭9, {+b2}, then down through {+1} and {b7} to {5}.
 about: Adding the ♭9 to a dominant chord turns up the tension just before a resolution. Played from the 3rd, the 3rd, 5th, ♭7 and ♭9 outline a diminished seventh chord sitting on top of the dominant.
-try: Over a dominant chord, start on its 3rd and climb in minor thirds, three frets at a time. Four notes later you are on the ♭9.
+try: Start on the 3rd of a dominant chord. Climb in minor thirds. The fourth note you play is the ♭9.
 
 ## jz-maj · The major-ninth climb
 line: Over the {chord}: {3}, {5}, {7}, up to {+2}, back through {+1} and {7}, and a hanging {6}.
@@ -298,7 +287,7 @@ try: Over a major chord, play the minor seventh arpeggio that starts on its 3rd.
 ## jz-dorian · The Dorian sixth
 line: Over the {chord}: {1}, {2}, {b3}, {5}, {b7}, then {6}, {5} and {4}.
 about: The Dorian mode is the natural minor with a raised 6th, and that one note is the colour of a minor ii chord in jazz and of a lot of funk. The line saves it for late, so it stands out.
-try: Answer with a minor line that leans on the 6th. If it sounds sour, it is the ♭6: raise it a fret.
+try: Over the same minor chord, play the ♭6 and then the natural 6th. Which matches the call? Try holding that note in your reply.
 
 ## jz-minask · The minor arch
 line: Over the {chord}: {4}, {5}, {b7}, up to {+2}, the ninth, and down to {+1}.
@@ -309,7 +298,6 @@ try: Answer by starting on the 9th and coming down the other side of the chord, 
 line: Over the {chord}: {1}, {2}, {3}, {5} up, then {b7}, {5}, {3}, {2} back down.
 about: Short four-note cells like 1–2–3–5 were a favourite building block of John Coltrane, who moved them through fast chord changes. Because the cell is short, it can move to a new chord every two beats.
 try: Play the 1–2–3–5 cell over each chord of a progression in turn, starting on each new root.
-quip: Four notes. In the right hands, enough for an album.
 
 ## jz-enc3 · The chromatic enclosure
 line: Over the {chord}: {4}, a half step above the third, then {#2}, a half step below, and onto {3}.
@@ -329,9 +317,8 @@ try: Answer with the same shape upward: start on the 3rd and run up to the 3rd a
 
 ## jz-guide · Guide tones
 line: Three notes: {2}, then {4}, the ♭7 of the {from}, falling a half step to {3}, the third of the {chord}.
-about: The 3rd and 7th of each chord are its guide tones: they decide its quality, and in a ii–V–I they move by step from one chord to the next. A line made only of guide tones already sounds like the changes.
-try: Over a ii–V–I, play only the 7th of each chord, then only the 3rd, holding each for the whole bar. The line you get moves by step.
-quip: Three notes. Jazz has longer solos, but few that explain more.
+about: The 3rd and 7th of a chord are its guide tones. Listen for the 7th of the dominant falling a half step to the 3rd of the next major chord.
+try: Over Dm7, G7 and Cmaj7, hold F through the first two chords, then drop to E. Try C, B, B against the same changes. Each line moves just once.
 
 ## jz-bebop8 · The bebop scale
 line: Down from {5} over the {from}, with {#4} slipped in between {5} and {4} so the chord tones fall on the beats, landing on {-5} as the {chord} arrives.
@@ -345,7 +332,7 @@ try: Play a minor seventh arpeggio downward from the 9th, then answer upward fro
 
 ## jz-appr · Approach notes
 line: Over the {chord}: {#4} slips up to {5}, {#2} slips up to {3}, then {5} and {b7}.
-about: An approach note sits a half step below a chord tone and moves straight to it. It is the simplest chromatic device in jazz, and it works on any chord tone as long as the approach is off the beat and the target is on it.
+about: This chromatic approach comes from a half step below the target. Play the approach on the offbeat and let the chord tone land on the beat.
 try: Choose two chord tones and approach each from a fret below, with the approach on the off-beat.
 
 
@@ -353,7 +340,6 @@ try: Choose two chord tones and approach each from a fret below, with the approa
 line: Over the {from}: {b7}, {b6}, {5} and {4}, then a half step down into {3}, the third of the {chord}.
 about: Over a dominant chord these four notes are its ♯9, its ♭9, its root and its ♭7: the two altered notes first, then two plain chord tones before the landing. Sixteen of the 78 players transcribed in the Weimar Jazz Database play it note for note, Charlie Parker, Dizzy Gillespie and Sonny Rollins among them.
 try: From the root of a dominant chord, play three frets above it, one fret above it, the root, then two frets below it. One more fret down is the 3rd of the chord it resolves to, and that note belongs on the beat.
-quip: A chart writes this chord as V7alt, which is notation for “you know what to do”.
 
 ## jz-hmaj · Third, ♭9, home
 line: From {7}, the third of the {from}, down to {b6}, then {5} and {4}, and a half step into {3} of the {chord}.
@@ -404,7 +390,7 @@ quip: Funk is mostly an argument about where the notes are not.
 
 ## fk-push · The push
 line: Off-beat sixteenths around {1}: {b7}, {1}, {b3}, {1}, {4}, {b3}, {1}, and a {5} that lands late.
-about: Starting a line on the last sixteenth before a beat pushes it forward, and funk players use that to make a line feel urgent without speeding up.
+about: The line starts a sixteenth after the beat. Clap four even pulses to a beat and skip the first clap. That little delay leaves the downbeat to the band.
 try: Start your answer on the “a” before a beat, the last sixteenth, and resolve onto the beat.
 
 ## fk-dom · The Mixolydian pocket
@@ -413,7 +399,7 @@ about: Funk often sits on one dominant chord for bars at a time, and the Mixolyd
 try: Answer using only the 3rd, 5th, 6th and ♭7 of the chord. In funk, four notes are plenty.
 
 ## fk-ghost · Ghost notes
-line: {1}, {b3}, {4} and {b3}, with a muted ghost note on every other sixteenth.
+line: {1}, {b3}, {4} and {b3}, with a ghost between each pair, then a final {1}.
 about: A ghost note is a muted, percussive hit with almost no pitch. Funk guitarists fill the sixteenth grid with them so the hand never stops moving, and the pitched notes pop out of the scratch.
 try: Keep your picking hand moving in constant sixteenths and let the fretting hand choose which strokes sound: ease the pressure for a ghost, press down for a note.
 quip: The notes with no pitch are the busiest ones in the bar.
@@ -425,18 +411,17 @@ try: Answer with an equally short phrase, then leave a gap of the same length.
 
 ## fk-6 · The sixth, funk style
 line: Over the {chord}: {5}, {6}, {5}, then {b3}, {1}, {b3} and {1}.
-about: The major 6th over a minor chord is the Dorian sound, and in funk it is often the only note that separates a line from the plain minor pentatonic. One note, and the line sounds Dorian rather than minor.
+about: Over a minor chord, the major 6th is a clue to Dorian. Listen for it between the two 5ths, then try the same line without it.
 try: Over a minor chord, add the 6th to the minor pentatonic: once a phrase, so it stays a colour.
 
 ## fk-chank · Root and scratch
 line: {1} picked, scratched, scratched, then {b7}, {5}, {b7}, and back to {1}.
 about: Funk rhythm guitar is often one note and a lot of muted strokes. The muted strokes keep the time, and the few pitched ones are the part.
 try: Play sixteenths on the root with your picking hand and let only every third or fourth stroke ring.
-quip: Most of these notes have no pitch. The bar would fall apart without them.
 
 ## fk-oct · The octave pop
 line: {1} and the octave above it, back to {1}, then {b7}, {5}, {b3}, and home.
-about: Jumping between a note and its octave is a bass player’s move that funk guitarists borrowed. It makes a line sound busier without adding a new pitch.
+about: Jumping between a note and its octave is a bass player’s move that funk guitarists borrowed. It changes the pitch while keeping the note name.
 try: Play the root, then the same note two strings higher and two frets up (three frets if the jump crosses the second string). Answer using the octave jump at least twice.
 
 ## fk-ninth · The ninth on top
@@ -463,7 +448,7 @@ quip: Same two notes as the blues. Different hat.
 ## cw-steel · The pedal-steel bend
 line: Over the {chord}: {2} bent up to {3} and held, then {2}, {1}, down to {-6} and back to {1}.
 about: A pedal steel guitar bends notes inside chords with pedals and knee levers, and country guitarists imitate it by bending one note while others ring. The bend from the 2nd to the 3rd is the classic, because it turns a suspended sound into a major chord.
-try: Bend the 2nd up to the 3rd slowly, so the bend takes most of a beat. A steel player’s bends are smooth, never snapped.
+try: Bend the 2nd up to the 3rd slowly, so the rise takes most of a beat. Hold the target steady for the rest of the beat.
 
 ## cw-run · The run down
 line: Sixteenths falling from {6} through {5}, {3}, {2}, a quick {b3} to {3}, and down to {1} and {-6}.
@@ -492,10 +477,9 @@ about: This shape is close kin to the bluegrass “G run”, the phrase Lester F
 try: Play it in G with open strings, where it was born, then take it to other keys with a capo.
 
 ## cw-roll · The banjo roll
-line: Over the {chord}: {5}, {3}, {1}, round and round three times, rising to {+1}.
+line: Over the {chord}: {5}, {3}, {1} twice, then {5}, {3} and the high {+1}.
 about: Bluegrass banjo plays rolls, fixed patterns of three fingers across the strings, and guitarists borrow the sound by picking across neighbouring strings in the same repeating shape. Three notes in a grid of four also make the accent roll over the beat.
 try: Pick the three notes on three neighbouring strings with a fixed finger pattern and let them ring into each other.
-quip: The banjo’s idea, on an instrument with one more string and far fewer jokes made about it.
 
 ## cw-snap · The snap
 line: {5}, a muted pop, then {6}, {5}, another pop, {2} and {1}.
@@ -516,7 +500,6 @@ try: Sing your answer before you play it, then play what you sang.
 line: Sextuplets falling from {+3}, through {+2}, {+1}, {6}, {5}, {3} and {2}, home to {1}.
 about: Gospel singers and organists decorate the end of a phrase with a fast run down the major pentatonic, and soul players carried the habit from church into the studio.
 try: Answer with the same run, slowly, and speed it up only as far as every note stays even.
-quip: Fast enough to impress, short enough not to annoy the choir.
 
 ## sl-curl · The slipped third
 line: {b3} slipped up to {3}, then {1}, down to {-6}, back to {1} and a held {3}.
@@ -540,7 +523,7 @@ try: Play 3rd, ♭3, 2nd as a smooth descent with every note the same length, th
 
 ## sl-crush · The crushed third
 line: {5}, then {b3} crushed into {3}, {1}, down to {-6}, and home to {1}.
-about: A keyboard cannot bend a note, so blues and soul pianists play the ♭3 and the 3rd almost together: a crushed grace note. Guitarists answer with a quick hammer-on that does the same job.
+about: An acoustic piano gives each key a fixed pitch. To suggest a bend, play the ♭3 just before the 3rd. Guitarists can get a similar lift with a quick hammer-on.
 try: Hammer from the ♭3 to the 3rd so fast that the ♭3 barely registers. It is a smudge, not a note.
 
 ## sl-nine · Up to the ninth
@@ -622,12 +605,12 @@ try: Answer by coming down from the 6th through the 5th to the 3rd.
 
 ## pp-leap · The octave leap
 line: Over the {chord}: {1}, a leap up an octave to {+1}, then {7} and a long {5}.
-about: An octave leap followed by a step back down is one of the most recognisable melodic shapes in song: “Somewhere Over the Rainbow” opens with it. The leap draws attention, and the step back settles it.
+about: An octave leap followed by a step back down is a melodic shape the ear knows at once: “Somewhere Over the Rainbow” opens with it. The leap draws attention, and the step back settles it.
 try: Answer with a leap of your own, a fifth or an octave, and step back down after it.
 
 ## pp-stutter · The stutter
 line: {5}, {5}, {5}, then {3}, {2} and home to {1}.
-about: Repeating one note three times is a staple of pop hooks. Nothing changes until the line falls, so the fall is the event.
+about: The pitch stays put for three notes. There’s a short rest before the third one. Try singing it with and without that gap.
 try: Answer with a repeated note of your own, and change only the last two.
 quip: Three identical notes: the pop songwriter’s idea of suspense.
 
@@ -671,12 +654,11 @@ try: Answer by picking the chord tones of the next chord in the same order.
 line: Back to {1} between every note: {3}, {4}, {5}, with the tonic in between.
 about: Alternating a melody with a repeated drone note is how fiddlers play against an open string. It keeps the key audible under any melody.
 try: In D, G or A, let the open string of the tonic ring between your melody notes.
-quip: The bagpipe has done this for centuries, which is one more reason the guitar does it in moderation.
 
 ## fo-walk · The walk-up
-line: Four steps up in quarter notes: {5}, {6}, {7}, landing on {+1}.
+line: Four quarter notes climbing by step: {5}, {6}, {7}, landing on {+1}.
 about: A walk-up from the 5th to the tonic is a folk and country way to mark the end of a line, the same move a bass player makes into the next chorus.
-try: Answer with the walk-down: from the root, four steps down in quarter notes.
+try: Start at the high root and come back down to the 5th, one note per beat.
 
 ## cl-turn · The turn
 line: Around the tonic: {3}, {2}, {1}, {-7}, {1}, then up the scale to {5}.
@@ -691,7 +673,7 @@ try: Answer with the arpeggio of the next chord in the same rhythm.
 
 ## cl-arpm · The minor arpeggio
 line: Up the {chord} and down: {1}, {b3}, {5}, {+1}, back down, and up again to {5}.
-about: The minor arpeggio played evenly in sixteenths is the sound of a great deal of Baroque writing for keyboard and lute.
+about: The minor arpeggio played evenly in sixteenths is the sound of much Baroque writing for keyboard and lute.
 try: Play the arpeggio with alternating fingers, i and m, and keep every note the same volume.
 
 ## cl-cad · Five to one
@@ -719,20 +701,18 @@ quip: For about two hundred years, a cadence without a trill was considered unde
 
 ## cl-tirata · The tirata
 line: A rushing scale up an octave from {1}, overshooting to {+3}.
-about: A tirata is a rapid scale run, a Baroque flourish used to sweep up to a high note. Every note is a step, so it sounds fast even at a moderate tempo.
+about: A tirata is a rapid scale run, a Baroque flourish that sweeps up to a high note. This one climbs by step to the octave, then leaps a third.
 try: Answer with a slower scale coming back down, one note per beat, so the two make a contrast.
 
 ## am-wide · Wide fifths
 line: Over the {chord}: {5}, then {+2} a fifth above it, then {+5}, an octave above where it started.
-about: Wide intervals and long notes make a melody sound spacious, which is most of what ambient music needs from one. Fifths add no tension at all, so they can stack without clashing.
+about: The first leap is a fifth and the second is a fourth. Together they cover an octave. The long notes give you time to hear how each pitch sits over the chord.
 try: Answer with one long note and let it ring for the whole turn.
-quip: Three notes in two bars. In ambient music, that counts as busy.
 
 ## am-float · The float
 line: Over the {chord}: {+2}, down to {5}, {7}, and back up to {+2}.
-about: The 9th and the major 7th are soft dissonances over a major chord, and ambient players hold them until they stop sounding like dissonances at all.
+about: The 9th and the major 7th both sit close to the root. Hold each one over the major chord and listen for the one that pulls hardest toward home.
 try: Answer with the same notes in a new order, each held at least two beats.
-quip: Hold a dissonance long enough and it stops being one. Ambient music runs on this, and on patience.
 
 ## am-fall · The slow fall
 line: Over the {chord}: {+2} falling to {+1}, then {5}, and back up to {+2}.
@@ -745,8 +725,8 @@ about: Stacked fifths make a chord-like sound with no third, so it is neither ma
 try: Play the root, the 5th and the 9th and let all three ring together.
 
 ## am-low · The descent
-line: Over the {chord}: {+5}, {+2}, {5}, falling by fifths.
-about: Falling by fifths keeps every note consonant with the one before, so the line settles without ever resolving.
+line: Over the {chord}: {+5}, {+2}, {5}, falling a fourth, then a fifth.
+about: Falling by a fourth and then a fifth keeps every note consonant with the one before, so the line settles without ever resolving.
 try: Answer from where it ended, low, with a single held note.
 
 ## am-lyd · The raised fourth
@@ -794,7 +774,7 @@ try: Try the opposite of whatever you played last: if you filled the turn, leave
 
 ## dev:repeatOwn · The same idea again
 about: Saying the same thing twice over a new chord is how a motif becomes a motif: the second time, the ear starts to recognise it. The notes are refitted to the chord, so the shape stays and the harmony moves.
-try: Answer with your own version of its idea, so the motif has three owners.
+try: Keep the rhythm of its idea and change the ending. Listen for how much of the first phrase you can still recognise.
 
 ## dev:sequenceOwn · Its idea, moved
 about: An idea moved up or down and played again is a sequence. Solos built from sequences sound planned even when they are improvised, because the ear hears the plan.
@@ -812,7 +792,6 @@ try: Play its idea back starting half a beat earlier than it did.
 ## dev:sideslip · Outside and back
 about: Side-slipping moves a phrase a half step outside the key and back again. The return is the point: after the outside notes, the inside ones sound like home.
 try: Answer inside the key, plainly. After a sideslip, the simplest notes sound the best they ever will.
-quip: Wrong on purpose for exactly one beat. Jazz has several names for this, all of them more flattering.
 
 ## dev:recall · Its first idea, back
 about: Bringing back an idea from earlier in a solo ties the solo together, the way a chorus comes back in a song.
@@ -821,7 +800,6 @@ try: Remember your own first phrase and bring it back too, changed only a little
 ## tihai · Tihai
 about: A tihai comes from Indian classical music: a phrase played three times, spaced so that the last note of the third lands exactly on the first beat of the cycle, with everyone arriving together.
 try: Count the gap between the three repeats. It is the same each time, which is how the last note finds the one.
-quip: Three times, so that nobody can say they missed it.
 
 # Notes on other instruments
 
@@ -832,11 +810,11 @@ about: On keys the bends come out as crushed grace notes, a half step or a step 
 about: On strings the bends become slides into the note, the way a violinist would play them.
 
 ## note:nylon-bend · On nylon strings
-about: Nylon strings barely bend, so on the nylon guitar the bends come out as crushed grace notes, the way classical and bossa players get the same lift.
+about: Here the nylon guitar plays a quick grace note below the target. Listen for the two separate pitches where the electric guitar would bend up to the second one.
 
 ## mt-locrian · Up to the tritone
 line: {1}, {b2}, {b3}, {4}, up to {b5}, and the same way back down to {1}.
-about: Five notes of the Locrian mode, the only mode with a flat fifth. The line climbs by half step and whole step to the tritone, the note exactly halfway round the octave, and turns back without ever reaching a stable fifth.
+about: Of the seven modes of the major scale, Locrian alone has a flat fifth. This line climbs to that tritone, halfway round the octave, then turns back.
 try: Play it on one string from an open root: frets 0, 1, 3, 5, 6 and back. Answer by stopping on the top note and letting it hang.
 
 ## mt-phrygdom · The Phrygian dominant turn
@@ -855,8 +833,8 @@ about: Classic metal melodies are often plain natural minor in even eighth notes
 try: Play it, then play it again starting two scale notes higher and listen for the harmony. Answer with a stepwise line that ends on the tonic.
 
 ## mt-chrom · The chromatic fall
-line: From {+1} down every fret: {7}, {b7}, {6}, {b6}, {5}, {b5}, {4}, to rest on {b3}.
-about: A run that takes every half step ignores the scale completely, so it belongs to no key until it stops. What makes it work is the landing: here the ♭3, a note of the tonic chord.
+line: Down a fret at a time from {+1} through {7}, {b7}, {6}, {b6}, {5}, {b5} and {4}, then a whole step to {b3}.
+about: The line falls by half steps until the last move. Listen for the wider gap from the 4th to the ♭3, where the run settles on a note of the minor chord.
 try: One finger per fret, pulling off as you go. Choose your landing note before you start, and make sure it is in the chord.
 
 ## mt-add9 · The wide arpeggio
@@ -866,6 +844,6 @@ try: Let every note ring into the next. Answer with the same shape from a differ
 
 ## mt-fives · Fives across the beat
 line: {1}, {b3}, {4}, {5}, {b7}, three times round, finishing on {+1}.
-about: The minor pentatonic has five notes, and sixteenth notes come in fours. Run the scale straight up in sixteenths and its starting note lands on a different part of the beat each time round, which is a small polymetre of five against four.
+about: The minor pentatonic has five notes, and each beat here holds four sixteenths. The same five notes go round three times. Listen for the root to shift one sixteenth later on each pass.
 try: Tap your foot on the beat and notice where each return to the tonic falls. Answer with a four-note pattern so the two of you disagree about the grouping.
 

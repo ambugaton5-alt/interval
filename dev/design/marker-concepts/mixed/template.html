@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · A material for each shape</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f5ef;color:#241f1a;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+main{width:min(93%,1280px);margin:auto;padding:20px 0 48px}
+nav,header,.line,.switch{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+nav{font-size:14px;border-bottom:1px solid #948b7d;padding-bottom:14px}
+b,nav strong{color:#97361e;font-size:12px;letter-spacing:.12em}
+nav strong,.switch h2{margin-right:auto}
+a{color:inherit;text-underline-offset:4px}
+a:hover{color:#97361e}
+h1,h2,h3{font-family:Georgia,serif;font-weight:normal;line-height:1.12;letter-spacing:-.03em;margin:0}
+h1{font-size:clamp(35px,5vw,70px);margin-top:26px}
+h2{font-size:clamp(27px,3vw,40px)}
+h3{font-size:clamp(22px,2vw,31px)}
+p{max-width:79ch;color:#574e43;margin:10px 0 15px}
+small,.line,header a,.key,label,summary{font-size:14px}
+small{color:#61594e;display:block}
+section,footer{border-top:1px solid #c5bbae;padding-top:21px;margin-top:28px}
+section,article{scroll-margin-top:12px}
+main{--diameter:20px}
+main:has(#large:checked){--diameter:30px}
+.switch{gap:6px}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch label,button,select{background:transparent;border:1px solid #a99c8a;border-radius:4px;cursor:pointer;color:inherit;padding:10px 13px;font:14px/1.5 "Segoe UI",Arial,sans-serif}
+input:checked+label,button:hover{color:white;background:#2d2823;border-color:#2d2823}
+input:focus-visible+label,a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #1e668e;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}
+.sample{aspect-ratio:3/2;background-size:100% 100%;display:block}
+.lead{margin:20px 0}
+.lead .sample{margin:11px 0 7px}
+.index{display:grid;grid-template-columns:repeat(5,1fr);gap:18px 6px;margin:20px 0}
+.index a{text-decoration:none;display:grid;justify-items:center;gap:6px;font-size:14px}
+.index a:hover{text-decoration:underline}
+.index .sample{width:calc(var(--diameter) * var(--w))}
+.index b,h3 b{margin-right:4px;vertical-align:middle}
+#board .grid{align-items:start}
+img{display:block;width:100%;height:auto;margin-bottom:10px}
+#board img{max-width:100%}
+#board:has(#compact:checked) img{width:384px;max-width:none}
+#board .grid>div{overflow:auto}
+#board .switch{margin-bottom:14px}
+summary{cursor:pointer}
+#gallery .grid{margin-top:20px;row-gap:34px}
+article{display:flex;flex-direction:column}
+article .sample{margin:12px 0}
+article .line{margin-top:auto}
+.key,.choices,.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.key strong{display:block;font-size:18px}
+.key{border-bottom:1px solid #d6cbb9;padding-bottom:10px}
+.choices{gap:10px;margin:20px 0}
+select{display:block;width:100%;margin-top:5px;background:#fffcf7;padding:10px 4px}
+.mixed{width:min(100%,680px);margin:0 auto 14px}
+.row{gap:3px}
+.piece{aspect-ratio:3/4;background-size:400% 200%;display:block}
+#mini{width:calc(var(--diameter) * 5.3);gap:1px;margin:0 auto}
+#mix .preview{display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:center;text-align:center}
+#mix small{margin:8px 0}
+#mix .line{justify-content:start}
+#recipe{font-variant-numeric:tabular-nums}
+[hidden],.load{display:none}
+.ready .load{display:inline}
+@media(max-width:1020px){.index{grid-template-columns:repeat(3,1fr)}.key{grid-template-columns:repeat(2,minmax(0,1fr))}.key strong{display:inline}}
+@media(max-width:760px){
+ .grid,#mix .preview{grid-template-columns:minmax(0,1fr);gap:16px}
+ .index,.choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .index a{font-size:13px}
+ .switch h2{width:100%;margin-bottom:6px}
+ nav{gap:9px;font-size:13px}
+ .mixed{margin-bottom:0}
+ select{font-size:16px}
+}
+@media(max-width:370px){main:has(#large:checked) .index{grid-template-columns:1fr}}
+<!--css-->
+</style>
+<main id="top">
+<nav><strong>INTERVAL</strong><a href="#scale">Scale</a><a href="#board">On paper</a><a class="load" href="#mix">Mix</a><a href="#gallery">All sets</a></nav>
+<h1>A material for each shape</h1>
+<p>Start with two simple sets. Look at the letters first, then the edges and shadows. The top row is silent. In the lower row, one note sounds.</p>
+<div class="grid lead">
+ <div><h3><b>01</b> Ebony &amp; lacquer</h3><div class="sample ink" role="img" aria-label="Dark markers with bright white letters. At night the E inlay emits light."></div><small>The E lights through its inlay. The ebony stays dark.</small></div>
+ <div><h3><b>02</b> Warm porcelain</h3><div class="sample quiet" role="img" aria-label="Dark E on pale porcelain, flanked by lacquer, wood and stone."></div><small>Light passes through the porcelain around a black E.</small></div>
+</div>
+<section id="scale">
+<div class="switch" role="group" aria-label="Estimated width of the circle">
+<h2>At a glance</h2>
+<input id="small" name="size" type="radio" checked><label for="small">Phone · 20 px</label>
+<input id="large" name="size" type="radio"><label for="large">Desktop · 30 px</label>
+</div>
+<p>Which shapes can you pick out before reading a letter? Find the flat sign next. Select a sample for a closer look.</p>
+<div class="index"><!--index--></div>
+<small>Estimated size from each E in CSS pixels. Sets 08 and 09 are the earlier single-material studies.</small>
+</section>
+<section id="board">
+<div class="switch" role="group" aria-label="Diagram width"><h2>On the same passage</h2>
+<input id="fit" name="board" type="radio" checked><label for="fit">Fit</label>
+<input id="compact" name="board" type="radio"><label for="compact">384 px</label></div>
+<div class="grid"><div><img src="<!--board-->" alt="Daylight mockups of the same fret positions with pale porcelain above and dark ebony below."><small>Generated studies · porcelain above, ebony below</small></div>
+<div><img src="<!--control-->" alt="Original daylight capture of Jam Write"><small>Interval · Jam Write capture</small>
+<p>Find the five selected G and E circles in each view. How quickly can you separate them from the paper outlines?</p>
+<small>The generated scenes keep the note positions but omit the G rings and crowd some neighbours. Compare contrast here. Spacing and relationship rings need a live test.</small></div></div>
+</section>
+<section id="mix" hidden>
+<h2>Build a set</h2>
+<p>Choose a piece for each role. The four digits below record the source sets in order, from home to colour note.</p>
+<div class="choices"><!--controls--></div>
+<div class="preview">
+<div class="mixed"><div class="row" id="day"></div><div class="row" id="night"></div></div>
+<div><div class="row" id="mini"></div><small>Daylight · approximate playing size</small><strong id="recipe" aria-live="polite"></strong><small id="lit"></small></div>
+</div>
+<div class="line"><button id="target">1121 · Selected</button><button id="first">Ebony set</button><button id="second">Porcelain set</button><button id="blend">Try a blend</button></div>
+<small>These are separate samples from the source images. Each keeps its original lighting, so a night mix can have several lit pieces or none.</small>
+</section>
+<section id="gallery">
+<h2>All nine sets</h2>
+<div class="grid"><!--gallery--></div>
+</section>
+<footer><small>The seven new sets and the two earlier sets are AI-generated material studies. Each uses C for home, G for chord root, E for a selected note and B♭ for colour as label examples. The musical role determines the shape. Any pitch can take a different role.</small><p><a href="#top">Back to the first pair ↑</a></p></footer>
+</main>
+<script>
+const sets=<!--data-->;
+const get=id=>document.getElementById(id);
+const picks=Array.from(document.querySelectorAll('select'));
+const notes=['C','G','E','B♭'];
+function draw(){
+  const chosen=picks.map(p=>sets.find(s=>s.id===p.value));
+  for(const row of ['day','night','mini']){
+    get(row).replaceChildren(...chosen.map((s,i)=>{
+      const part=document.createElement('span');
+      part.className='piece '+s.id;
+      part.style.backgroundPosition=(s.x[i]-192)/1152*100+'% '+(row==='night'?100:0)+'%';
+      part.setAttribute('role','img');
+      part.setAttribute('aria-label',notes[i]+' · '+s.materials[i]);
+      return part;
+    }));
+  }
+  get('recipe').textContent='Mix '+chosen.map(s=>Number(s.number)).join('');
+  const lit=notes.filter((_,i)=>chosen[i].lit===i);
+  get('lit').textContent=lit.length?'Lit at night · '+lit.join(', '):'All four are silent at night';
+}
+function choose(code){
+  picks.forEach((p,i)=>p.selectedIndex=Number(code[i])-1);
+  draw();
+}
+picks.forEach(p=>p.addEventListener('change',draw));
+get('target').onclick=()=>choose('1121');
+get('first').onclick=()=>choose('1111');
+get('second').onclick=()=>choose('2222');
+get('blend').onclick=()=>choose('1122');
+document.querySelectorAll('[data-id]').forEach(a=>a.onclick=()=>{
+  picks.forEach(p=>p.value=a.dataset.id);
+  draw();
+});
+choose('1121');
+get('mix').hidden=false;
+document.body.classList.add('ready');
+</script>
+</html>

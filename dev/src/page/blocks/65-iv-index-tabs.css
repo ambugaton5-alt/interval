@@ -28,3 +28,19 @@
 /* the Fretboard's five fit a 360 px phone, and a 390 px one in Large text */
 @media (max-width: 640px) { .iv .iv-fb-nav .iv-itabs > button { padding-inline: 10px; } .iv[data-text=large] .iv-fb-nav .iv-itabs > button { padding-inline: 7px; } }
 }
+@layer theme.chrome {
+  /* Leave room for the controls when titles would wrap on a narrow phone. */
+  @media(max-width:399px) {
+    .iv .iv-bar .iv-title { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  }
+  @media(max-width:640px) {
+    .iv .iv-bar .iv-bar-tools { margin-inline-start:auto; }
+  }
+  @media(max-width:360px) {
+    .iv .iv-bar .iv-fb-nav .iv-itabs > button { padding-inline:5px; font-size:13px; }
+  }
+  @media(min-width:900px) { .iv .iv-bar .iv-bar-tools .iv-bar-set { display:none; } }
+  .iv .iv-dock.is-away .iv-away-row { display:flex; align-items:center; justify-content:center; gap:12px; }
+  .iv .iv-away-row .iv-btn { min-height:44px; flex:none; }
+  .iv .iv-away-chord { min-width:0; max-width:22em; flex:1; text-align:center; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font:600 var(--iv-t-h3)/1.2 var(--iv-title); }
+}
