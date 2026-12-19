@@ -4,7 +4,9 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import {acousticStudy} from './studies.mjs';
+import {createHash} from 'node:crypto';
+import {acousticStudy,performedStudy} from './studies.mjs';
+import {withPhraseVoice} from './phrase.mjs';
 import {performance,coverage,frames} from './plan.mjs';
 
 const require=createRequire(import.meta.url);
@@ -14,11 +16,28 @@ const {chromium}=require('playwright');
 const source=require('../tools/sound_trace.cjs').engine();
 const pan='dbl ? -0.72 : -0.28';
 assert.equal(source.split(pan).length,2);
-const engineSource=source.replace(pan,'dbl ? -0.72 : 0');
+const centered=source.replace(pan,'dbl ? -0.72 : 0');
+const legacy=process.argv[2]==='--legacy';
+const study=legacy?acousticStudy:performedStudy;
+const engineSource=legacy?centered:withPhraseVoice(centered);
 const sr=48000, offset=256;
-const plans=[false,false,true].map((ending,cycle)=>performance(acousticStudy({ending}),{cycle,sr}));
+const plans=[false,false,true].map((ending,cycle)=>performance(study({ending}),{cycle,sr}));
+const take=plans[0].events.find(e=>e.k==='phrase')?.name;
+const credit=`GuitarSet, Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello.
+https://zenodo.org/records/3371780 • CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+${take}.wav, bars 1–3 and 13. Edited, crossfaded, level adjusted and mixed
+with Interval's acoustic study at the original 98 bpm. No endorsement implied.
+`;
+let mic;
+if (take) {
+  const dir=process.argv[2] || 'dev/project/audit/rig-listening/acoustic-source';
+  const wav=fs.readFileSync(dir+'/'+take+'.wav');
+  const hash=createHash('sha256').update(wav).digest('hex');
+  assert.equal(hash,'541e936a3a2375572e325684dd448bc69f609518ba667f40cac14def634c2aff','Wrong GuitarSet take');
+  mic=wav.toString('base64');
+}
 const bank=require('../../inst/acoustic-hd.json');
-const selections=plans.map(plan=>coverage(plan,{gtr:bank}));
+const selections=plans.map(plan=>coverage(plan,{gtr:bank,phrases:mic?[take]:[]}));
 assert.ok(selections.every(s=>s.ready));
 const schedule=frames(plans,sr,offset);
 const server=spawn(process.execPath,['dev/tools/serve.mjs','0'],{windowsHide:true});
@@ -41,10 +60,10 @@ try {
     Object.assign(band.gtr,{on:true,voice:'acoustic',part:'strum',pan:0,vol:.78,rev:.16});
     await B.ensureSounds(band,30000,null,{offline:true});
     B.transport.configure({band,tempo,style:'folk',room:.24,reverb:'room',clickVol:0});
-  },acousticStudy().tempo);
+  },study().tempo);
   await page.waitForFunction(()=>IntervalBand.instHd.acoustic==='ready',null,{timeout:60000});
-  const prep=fs.readFileSync(new URL('./recordings.mjs',import.meta.url),'utf8');
-  const evidence=await page.evaluate(async ({schedule,sr,plans,offset,choices,prep,engineSource})=>{
+  const prep=['recordings','phrase'].map(name=>fs.readFileSync(new URL('./'+name+'.mjs',import.meta.url),'utf8')).join('\n');
+  const evidence=await page.evaluate(async ({schedule,sr,plans,offset,choices,prep,engineSource,mic})=>{
     const T=IntervalBand.transport;
     const acoustic=await T.instLog.find(x=>x.id==='acoustic').make();
     if (acoustic.sr!==sr || acoustic.zones.length!==375) throw Error('Missing Studio recordings');
@@ -54,9 +73,17 @@ try {
       if(z.str!==e.s || z.root!==e.n || !(z.vlo<=e.lv && e.lv<z.vhi)) throw Error('Unexpected take');
     }
     const url=URL.createObjectURL(new Blob([prep],{type:'text/javascript'}));
-    const {prepareAttacks}=await import(url);
+    const {prepareAttacks,strumPhrase}=await import(url);
     URL.revokeObjectURL(url);
     const treated=prepareAttacks(acoustic,choices);
+    if(mic) {
+      const ctx=new OfflineAudioContext(1,1,sr);
+      const audio=await ctx.decodeAudioData(Uint8Array.from(atob(mic),c=>c.charCodeAt(0)).buffer);
+      const pcm=strumPhrase(audio.getChannelData(0),sr);
+      // One fixed input trim preserves the player's relative dynamics.
+      for(let i=0;i<pcm.length;i++) pcm[i]*=2.6;
+      for(const e of schedule.list) if(e.k==='phrase') e.pcm=pcm;
+    }
     const exporter=await import('/studio-export.js');
     const room={mod:await import('/studio-room.js'),type:'room',amount:.24};
     const result=await exporter.render({engineSource,config:T.pendingConfig,
@@ -95,10 +122,11 @@ try {
       files[name]=new Blob([buf],{type:'audio/wav'});
     }
     return {peak,gain,stats,treated};
-  },{schedule,sr,plans,offset,prep,engineSource,choices:selections.flatMap(x=>x.notes.map(n=>n.zone))});
+  },{schedule,sr,plans,offset,prep,engineSource,mic,choices:selections.flatMap(x=>x.notes.map(n=>n.zone))});
   console.log(evidence);
   assert.ok(evidence.stats.loop.seam<.02 && evidence.stats.study.tail<.001);
   const out=fs.mkdtempSync('dev/project/audit/rig-listening/acoustic-');
+  if(take) fs.writeFileSync(out+'/CREDITS.txt',credit);
   for(const name of ['loop','study']) {
     const encoded=await page.evaluate(name=>new Promise((resolve,reject)=>{
       const reader=new FileReader();

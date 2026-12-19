@@ -2,6 +2,7 @@
 02-context-audio.js
 03-neck-board.js
 04-shell-chrome.js
+04a-library-return.js
 05-udf-studio.js
 06-fretboard-place.js
 07-library-stand-practice.js

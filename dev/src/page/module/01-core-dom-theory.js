@@ -32,8 +32,20 @@ const ccBy4 = () => l("a", { href: "https://creativecommons.org/licenses/by/4.0/
 function be(t, ...e) {
   let n = document.activeElement,
     o = n && t.contains(n) ? n.getAttribute("data-k") : null;
-  (t.replaceChildren(...e.flat().filter(Boolean)),
-    o && t.querySelector(`[data-k="${CSS.escape(o)}"]`)?.focus({ preventScroll: !0 }),
+  // Replacing a live Neck resets its scroll offset. Restoring it generates
+  // a scroll event that the gesture handler mistakes for a real fling.
+  // Tool panels can put the live neck after a header, ladder and chooser.
+  // Leave its scroller and canvas mounted when those siblings change.
+  const children = e.flat().filter(Boolean);
+  const index = children.findIndex(child => child.parentNode === t &&
+    (child.classList?.contains("iv-at-neck") || child.classList?.contains("iv-ln-neck")));
+  if (index >= 0) {
+    const neck = children[index];
+    for (const child of [...t.childNodes]) if (child !== neck) child.remove();
+    neck.before(...children.slice(0,index));
+    neck.after(...children.slice(index+1));
+  } else t.replaceChildren(...children);
+  (o && t.querySelector(`[data-k="${CSS.escape(o)}"]`)?.focus({ preventScroll: !0 }),
     aa(t));
 }
 function Be(t, e = "") {
@@ -546,3 +558,143 @@ var ba = () => {
     return null;
   }
 };
+/* Portable Musical Scene v1: versioned URL-serializable contract shared by Library, Fretboard, Slide Rule, and Jam.
+   Carries musical setup only (never playhead, mic/MIDI state, or open sheets). Display choices live inside optional `hint`. */
+(function (root) {
+  if (!root || root.IntervalScene) return;
+  const normKey = (s) => {
+    const m = /^([A-Ga-g])(##|bb|#|b|♯|♭)?$/.exec(String(s || "").trim());
+    if (!m) return null;
+    const acc = (m[2] || "").replace(/♯/g, "#").replace(/♭/g, "b");
+    return m[1].toUpperCase() + acc;
+  };
+  const normRegion = (r) => {
+    if (!r) return null;
+    if (typeof r === "string") {
+      const m = /^(\d{1,2})\s*[-:,]\s*(\d{1,2})$/.exec(r.trim());
+      if (!m) return null;
+      const from = Math.min(+m[1], +m[2]), to = Math.max(+m[1], +m[2]);
+      return to <= 24 ? { from, to } : null;
+    }
+    if (typeof r === "object" && Number.isFinite(+r.from) && Number.isFinite(+r.to)) {
+      const from = Math.max(0, Math.min(24, Math.round(+r.from)));
+      const to = Math.max(from, Math.min(24, Math.round(+r.to)));
+      return { from, to };
+    }
+    return null;
+  };
+  const normTargets = (t) => {
+    if (!t) return null;
+    const arr = Array.isArray(t) ? t : String(t).split(/[,\s]+/);
+    const out = arr.map((x) => {
+      if (typeof x === "number" && Number.isFinite(x)) return ((x % 12) + 12) % 12;
+      const k = normKey(x);
+      if (k) return k;
+      if (/^\d{1,2}$/.test(String(x).trim())) return ((+x % 12) + 12) % 12;
+      return null;
+    }).filter((x) => x !== null);
+    return out.length ? [...new Set(out)] : null;
+  };
+  function normalize(raw) {
+    if (!raw || typeof raw !== "object") return { v: 1 };
+    const out = { v: 1 };
+    const tonic = normKey(raw.tonic || raw.key);
+    if (tonic) out.tonic = tonic;
+    const scale = raw.scale || raw.mode;
+    if (typeof scale === "string" && /^[a-zA-Z0-9_-]+$/.test(scale.trim())) out.scale = scale.trim();
+    if (typeof raw.chord === "string" && raw.chord.trim()) out.chord = raw.chord.trim().slice(0, 24);
+    if (Array.isArray(raw.bars)) {
+      const b = raw.bars.map((x) => String(x || "").trim()).filter(Boolean).slice(0, 32);
+      if (b.length) out.bars = b;
+    } else if (typeof raw.bars === "string" && raw.bars.trim()) {
+      const b = raw.bars.trim().split(/\s+/).filter(Boolean).slice(0, 32);
+      if (b.length) out.bars = b;
+    }
+    const tempo = +raw.tempo;
+    if (Number.isFinite(tempo) && tempo >= 30 && tempo <= 260) out.tempo = Math.round(tempo);
+    if (typeof raw.meter === "string" && /^\d{1,2}\/\d{1,2}$/.test(raw.meter.trim())) out.meter = raw.meter.trim();
+    const region = normRegion(raw.region);
+    if (region) out.region = region;
+    const targets = normTargets(raw.targets);
+    if (targets) out.targets = targets;
+    if (typeof raw.name === "string" && raw.name.trim()) out.name = raw.name.trim().slice(0, 64);
+    if (raw.hint && typeof raw.hint === "object") {
+      const h = {};
+      for (const [k, v] of Object.entries(raw.hint)) {
+        if (/^(?:view|lens|tier|box|from|study)$/.test(k) && v != null && String(v).trim() !== "") h[k] = String(v).trim().slice(0, 32);
+      }
+      if (Object.keys(h).length) out.hint = h;
+    }
+    return out;
+  }
+  function toParams(input) {
+    const s = normalize(input), p = new URLSearchParams();
+    if (s.tonic) p.set("key", s.tonic);
+    if (s.scale) p.set("scale", s.scale);
+    if (s.chord) p.set("chord", s.chord);
+    if (s.bars) p.set("bars", s.bars.join(" "));
+    if (s.tempo) p.set("tempo", String(s.tempo));
+    if (s.meter) p.set("meter", s.meter);
+    if (s.region) p.set("region", `${s.region.from}-${s.region.to}`);
+    if (s.targets) p.set("targets", s.targets.join(","));
+    if (s.name) p.set("name", s.name);
+    if (s.hint) {
+      const hs = Object.entries(s.hint).map(([k, v]) => `${k}:${v}`).join(",");
+      if (hs) p.set("hint", hs);
+    }
+    return p;
+  }
+  function fromParams(searchOrHash) {
+    if (!searchOrHash) return { v: 1 };
+    let qs = "";
+    if (typeof searchOrHash === "string") {
+      const qIdx = searchOrHash.indexOf("?");
+      qs = qIdx >= 0 ? searchOrHash.slice(qIdx + 1) : searchOrHash;
+    } else if (searchOrHash instanceof URLSearchParams) {
+      qs = searchOrHash.toString();
+    }
+    const p = new URLSearchParams(qs);
+    const hint = {};
+    const rawHint = p.get("hint");
+    if (rawHint) {
+      for (const pair of rawHint.split(",")) {
+        const [k, v] = pair.split(":");
+        if (k && v) hint[k.trim()] = v.trim();
+      }
+    }
+    if (p.get("from") && !hint.from) hint.from = p.get("from");
+    return normalize({
+      key: p.get("key") || p.get("tonic"),
+      scale: p.get("scale") || p.get("mode"),
+      chord: p.get("chord"),
+      bars: p.get("bars"),
+      tempo: p.get("tempo"),
+      meter: p.get("meter"),
+      region: p.get("region"),
+      targets: p.get("targets"),
+      name: p.get("name"),
+      hint: Object.keys(hint).length ? hint : null,
+    });
+  }
+  function href(route, input) {
+    const clean = String(route || "fretboard/shapes").replace(/^#?\/?/, "");
+    const qs = toParams(input).toString();
+    return `#/${clean}${qs ? "?" + qs : ""}`;
+  }
+  function applyContext(api, input) {
+    if (!api?.context?.set) return null;
+    const s = normalize(input), patch = {};
+    if (s.tonic && typeof pt === "function") {
+      try { patch.tonic = pt(s.tonic).sp; } catch {}
+    }
+    if (s.scale && typeof ve !== "undefined" && ve[s.scale]) patch.scale = s.scale;
+    if (s.tempo) patch.tempo = s.tempo;
+    if (s.meter) {
+      const [n, d] = s.meter.split("/").map(Number);
+      if (n >= 1 && d >= 1) patch.meter = { n, d };
+    }
+    if (Object.keys(patch).length) api.context.set(patch, { silent: !1 });
+    return s;
+  }
+  root.IntervalScene = Object.freeze({ VERSION: 1, normalize, toParams, fromParams, href, applyContext });
+})(typeof window !== "undefined" ? window : globalThis);

@@ -1,7 +1,6 @@
-/* Interval · the Stand v2 (Slice S2, 10 Dec 2026; canon dev/design/STAND.md, ADR-069).
-   Source: dev/src/stand/ (stand.js and stand.css); built to stand.js at the app root with CSS inlined.
-   In one sentence: the Stand shows the one thing to play next, starts it with a sound, and keeps your own cue
-   for it beside it; everything else waits its turn below.
+/* Interval · Home (dev/design/STAND.md). The legacy name is retained for links and saved data.
+   Source: dev/src/stand/ (stand.js and stand.css), built to stand.js at the app root.
+   Home opens music silently. Only a direct tap sounds a reference note.
    All persistence routes strictly through window.IntervalStore (C2 / F-075 — zero raw localStorage). */
 (function () {
   'use strict';
@@ -13,14 +12,8 @@
   var KEY = 'interval.stand.v1', CAP = 8, DAY = 864e5, HALF = 10 * DAY;
   var INST = ['guitar', 'bass', 'ukulele', 'banjo'];
   var GENRES = ['blues', 'jazz', 'rock', 'metal', 'funk', 'soul', 'latin', 'folk', 'country', 'pop', 'classical', 'ambient'];
-  var PLACE = { fretboard: 'Fretboard', library: 'Library', practice: 'Practice', jam: 'Jam' };
-  var TODAY_A = ['find-note', 'build', 'shapes', 'arpeggios', 'caged', 'changes', 'triads', 'fade-carry'];
-  var TODAY_B = ['hear-degree', 'hear-interval', 'hear-chords', 'play-back', 'strum', 'keep-time', 'picking', 'hear-rhythm'];
-  var TODAY_C = ['land', 'call-answer'];
-  // what each exercise, neck view and reading is about, in the cards' own tags (dev/content/facts/facts.py.txt)
-  var EX = { 'find-note': ['neck'], build: ['scales', 'chords'], shapes: ['scales', 'caged', 'neck'], changes: ['chords', 'technique'], arpeggios: ['chords', 'scales', 'caged', 'neck'], triads: ['chords', 'harmony', 'neck'], caged: ['caged', 'chords', 'scales', 'neck'], picking: ['technique', 'rhythm'],
-    strum: ['rhythm', 'technique'], 'keep-time': ['rhythm'], 'hear-rhythm': ['rhythm', 'ear', 'notation'], 'fade-carry': ['rhythm', 'chords', 'improv'], 'hear-degree': ['ear', 'keys'], 'hear-interval': ['ear', 'intervals'], 'hear-chords': ['ear', 'chords', 'harmony'],
-    'play-back': ['ear', 'improv'], land: ['improv', 'harmony', 'chords'], 'call-answer': ['improv'] };
+  var PLACE = { fretboard: 'Fretboard', library: 'Library', practice: 'Tools', jam: 'Jam' };
+  // Topics determine which reference cards appear near a player's own work.
   var VIEW = { map: ['neck', 'scales'], shapes: ['neck', 'scales', 'caged'], boxes: ['scales', 'caged', 'pentatonic'], chords: ['chords', 'caged'], intervals: ['intervals'],
     keys: ['keys', 'harmony'], modes: ['modes', 'keys'], string: ['neck', 'scales'], compare: ['scales', 'modes'], build: ['scales', 'chords'], patterns: ['scales', 'technique'],
     common: ['chords'], guide: ['harmony', 'chords'] };
@@ -54,6 +47,8 @@
       seen: d.seen || {},
       lately: Array.isArray(d.lately) ? d.lately : [],
       checkpoint: d.checkpoint || null,
+      firstWork: d.firstWork || 0,
+      remindAfter: d.remindAfter || 0,
       card: d.card || null,
       hideCard: !!d.hideCard,
       week: d.week || {},
@@ -61,9 +56,17 @@
       cues: (d.cues && typeof d.cues === 'object') ? d.cues : {},
       drafts: (d.drafts && typeof d.drafts === 'object') ? d.drafts : {},
       draft: d.draft || null,
+      setups: Array.isArray(d.setups) ? d.setups.slice(0, CAP) : [],
     };
   }
-  function save() { try { IntervalStore.set(KEY, JSON.stringify(S)); } catch (e) { /* private mode: lasts the visit */ } }
+  function save() { return IntervalStore.setJSON(KEY, S); }
+  function savePins() {
+    if (save()) { refresh(); return true; }
+    read();
+    refresh();
+    I.api.receipt({text:'Couldn’t save pins', detail:'Your previous pins are unchanged.'});
+    return false;
+  }
   read();
   addEventListener('storage', function (ev) { if (ev.key === KEY || ev.key === null) { read(); try { refresh(); } catch (e) { /* not drawn yet */ } } });
   var now = function () { return Date.now(); };
@@ -73,7 +76,7 @@
   // ---------------------------------------------------------------- where the player is, and what it is about
   function parse(hash) {
     var s = String(hash || '').replace(/^#\/?/, ''), q = {}, i = s.indexOf('?');
-    if (i >= 0) { s.slice(i + 1).split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ''); }); s = s.slice(0, i); }
+    if (i >= 0) { q = Object.fromEntries(new URLSearchParams(s.slice(i + 1))); s = s.slice(0, i); }
     var parts = s.split('/').filter(Boolean);
     return { place: parts[0] || 'stand', id: parts[1] || '', rest: parts.slice(2), q: q };
   }
@@ -88,7 +91,7 @@
   }
   function tagsFor(hash) {
     var r = parse(hash), t = [];
-    if (r.place === 'practice' && r.id) t = (EX[r.id] || (/^lens\./.test(r.id) ? ['scales', 'neck'] : [])).slice();
+    if (r.place === 'practice') t = ['chords', 'harmony'];
     else if (r.place === 'fretboard') t = (VIEW[r.id || 'shapes'] || ['neck']).slice();
     else if (r.place === 'jam') t = ['improv', 'rhythm', 'harmony'];
     else if (r.place === 'library') {
@@ -106,28 +109,34 @@
     if (r.place !== 'library') scaleTags(ctxNow().scale).forEach(function (x) { t.indexOf(x) < 0 && t.push(x); });
     return t;
   }
-  // F-078: deep includes playable rooms (practice, jam, fretboard) as well as readings; playable() separates active checkpoints from passive reading dwells
-  var deep = function (r) { return (r.place === 'practice' && r.id && r.id !== 'today') || r.place === 'jam' || r.place === 'fretboard' || (r.place === 'library' && r.id && !(r.id === 'terms' && !r.rest[0]) && r.id !== 'chords') || (r.place === 'library' && r.id === 'chords' && r.rest[0]); };
-  var playable = function (r) { return (r.place === 'practice' && r.id && r.id !== 'today') || r.place === 'jam' || r.place === 'fretboard'; };
-  // F-079: keepToday preserves today= for checkpoints while pins strip it
-  function cleanHref(hash, keepToday) {
-    var r = parse(hash), q = Object.keys(r.q).filter(function (k) { return (keepToday || k !== 'today') && k !== 'from' && k !== 'fb'; }).map(function (k) { return k + '=' + encodeURIComponent(r.q[k]); });
+  // Keep old links intact in storage. Only the visible destination and label change.
+  function toolFor(href) {
+    return window.IVTools?.destination(href) || { label: 'Tools', href: '#/practice' };
+  }
+  function displayItem(p) {
+    if (p.place !== 'practice') return p;
+    const tool = toolFor(p.href);
+    return { ...p, title: tool.label, sub: '', instr: '', destination: tool.href };
+  }
+  // The first chord quality is part of a comparison. Elsewhere "from" is the return path.
+  const keepParam = (r, k) => k === 'from' ? r.place === 'practice' && r.id === 'compare' : k !== 'today' && k !== 'fb';
+  var playable = r => ['fretboard', 'jam', 'practice'].includes(r.place);
+  var deep = r => playable(r) || (r.place === 'library' && r.id && (!['terms', 'chords'].includes(r.id) || r.rest[0]));
+  function cleanHref(hash) {
+    var r = parse(hash), q = Object.keys(r.q).filter(k => keepParam(r, k)).map(k => k + '=' + encodeURIComponent(r.q[k]));
     return '#/' + [r.place, r.id].concat(r.rest).filter(Boolean).join('/') + (q.length ? '?' + q.join('&') : '');
   }
   var txt = function (sel) { var e = document.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
 
   function buildInstr(r, title, sub, key, snap, fbSnap) {
-    if (r.place === 'practice' && r.id) {
-      var line = txt('.iv-x3-line') || txt('.iv-x3-goal p');
-      return line || (sub ? sub + (key && sub.indexOf(key) < 0 ? ' in ' + key : '') : 'Pick up right where your round left off.');
-    }
+    if (r.place === 'practice') return '';
     if (r.place === 'jam') {
       if (snap && snap.song && snap.song.sections && snap.song.sections.length) {
         var sec = snap.song.sections[snap.songSec || 0] || snap.song.sections[0];
         return (sec.name || 'Section') + ' · ' + (sec.bars || 4) + ' bars' + (key ? ' in ' + key : '');
       }
       var chords = Array.from(document.querySelectorAll('.iv-jam-rail .iv-jam-bar button strong')).slice(0, 4).map(function (e) { return e.textContent.trim(); }).filter(Boolean);
-      return chords.length ? 'Loop: ' + chords.join(' · ') : (key ? 'Backing track in ' + key : 'Backing track loop');
+      return chords.length ? chords.join(' · ') : (key ? 'Backing track in ' + key : 'Backing track loop');
     }
     if (r.place === 'fretboard') {
       var parts = [];
@@ -137,40 +146,24 @@
       else parts.push(title || 'Whole neck');
       return parts.join(' · ');
     }
-    if (r.place === 'library' && r.id) {
-      var rd = reading(r.id);
-      return (rd && rd.summary) || txt('.iv-article-lede') || sub || 'Continue reading';
-    }
+    if (r.place === 'library') return sub || '';
     return sub || '';
-  }
-
-  function buildIncipit(r, snap, fbSnap) {
-    if (r.place === 'jam') {
-      var barEls = Array.from(document.querySelectorAll('.iv-jam-rail .iv-jam-bar button strong')).slice(0, 4).map(function (e) { return e.textContent.trim(); }).filter(Boolean);
-      return { kind: 'jam', chords: barEls.length ? barEls : ['I', 'IV', 'V', 'I'] };
-    }
-    if (r.place === 'practice' && r.id) {
-      if (r.id === 'call-answer') return { kind: 'call', beats: 4 };
-      return { kind: 'pulse', beats: 4 };
-    }
-    if (r.place === 'fretboard') {
-      return { kind: 'neck', from: (fbSnap && fbSnap.posWindow && fbSnap.posWindow.from) || 0 };
-    }
-    return null;
   }
 
   /** What this page is, read from the page itself: a title, instruction, setup, and lossless state snapshot. */
   function here() {
-    var hash = location.hash || '#/fretboard', r = parse(hash), c = ctxNow(), d = {}, key = '';
+    var hash = location.hash || '#/stand', r = parse(hash), c = ctxNow(), d = {}, key = '';
     try { d = H.describeContext(c); key = d.key || ''; } catch (e) { key = ''; }
     var title = '', sub = '', keep = false;
-    if (r.place === 'practice' && r.id) {
-      title = txt('.iv-practice .iv-x3-head h2') || txt('.iv-main h2.iv-h') || exName(r.id);
-      var lv = txt('.iv-x3-levels .iv-x3-lv.is-on').match(/^(\d+)\s*(.*)$/);
-      sub = lv ? 'Level ' + lv[1] + ' · ' + lv[2] : (r.q.level ? 'Level ' + r.q.level + ' · ' + lvName(r.id, +r.q.level) : txt('.iv-practice .iv-x3-head .iv-kicker'));
+    if (r.place === 'practice') {
+      title = toolFor(hash).label;
+      sub = key;
       keep = true;
+    } else if (r.place === 'library' && r.id === 'practice') {
+      title = 'Major to minor';
+      sub = 'Practice · 10 min';
     } else if (r.place === 'library' && r.id) {
-      title = txt('#iv-article-title') || txt('.iv-main h2.iv-h') || txt('.iv-main h1');
+      title = reading(r.id)?.title || txt('.iv-place-library h1') || sub;
       sub = r.id === 'chords' ? 'Chord book' : r.id === 'terms' ? 'Term' : (txt('.iv-article-meta .iv-kicker') || 'Reading');
     } else if (r.place === 'fretboard') {
       title = txt('.iv-fb-nav .iv-itabs .is-on') || txt('.iv-fb-nav .iv-seg.is-tabs .is-on') || txt('.iv-place-fretboard .iv-th-title') || 'Neck';
@@ -178,10 +171,9 @@
     } else if (r.place === 'jam') {
       title = 'Jam'; sub = key; keep = true;
     } else { title = PLACE[r.place] || 'Interval'; sub = r.q.tab ? r.q.tab.charAt(0).toUpperCase() + r.q.tab.slice(1) : ''; }
-    if (keep && key && sub.indexOf(key) < 0 && r.place === 'practice') sub = sub ? sub + ' · ' + key : key;
     var pin = { href: cleanHref(hash, false), title: title || PLACE[r.place] || 'Interval', sub: sub, place: r.place, tags: tagsFor(hash), tempo: c.tempo || null };
     if (keep) pin.ctx = { tonic: c.tonic, scale: c.scale, instrument: c.instrument, tuning: c.tuning, capo: c.capo || 0, hand: c.hand || 'right' };
-    if (r.q.today) { pin.today = r.q.today; pin.todayDate = dayKey(); }
+    if (r.place === 'practice' && /^library\/[\w.-]+$/.test(r.q.from || '')) pin.origin = r.q.from;
     // F-064: capture exact Jam snapshot
     var jamSnap = null;
     if (r.place === 'jam' && window.IVJam && window.IVJam.snapshot) {
@@ -203,15 +195,31 @@
       } catch (e) { /* fallback cleanly */ }
     }
     pin.instr = buildInstr(r, pin.title, pin.sub, key, jamSnap, fbSnap);
-    pin.incipit = buildIncipit(r, jamSnap, fbSnap);
     pin.inst = family(c.instrument);
     return pin;
   }
 
   // ---------------------------------------------------------------- counting what gets used (a dwell, never a glance)
-  var dwell = 0;
+  var dwell = 0, engaged = false;
+  function markUse(ev) {
+    if (ev.target.closest?.('.iv-study.is-band') || document.querySelector('.iv[data-place=jam] .iv-study.is-band')) return;
+    if (!ev.target.closest?.('.iv-place-jam, .iv-place-fretboard, .iv-place-practice')) return;
+    engaged = true;
+    const hash = location.hash;
+    // Swap and the chord menus replace the URL in place after click capture.
+    // Save their final pair. A real navigation cancels the timer in visit().
+    const changingPair = !!ev.target.closest('.iv-cmp-pick');
+    clearTimeout(markUse.timer);
+    markUse.timer = setTimeout(() => {
+      const sameView = hash === location.hash || (changingPair && location.hash.startsWith('#/practice/compare?'));
+      if (sameView && !document.hidden) recordCheckpoint();
+    }, 220);
+  }
+  document.addEventListener('click', markUse, true);
   function visit() {
     clearTimeout(dwell);
+    clearTimeout(markUse.timer);
+    engaged = false;
     var hash = location.hash;
     dwell = setTimeout(function () {
       if (location.hash !== hash || document.hidden) return;
@@ -219,16 +227,21 @@
       tagsFor(hash).forEach(function (t) { bump(t, 1); });
       bump(family(ctxNow().instrument), 0.5);
       var r = parse(hash);
+      if (r.place === 'jam' && document.querySelector('.iv-study.is-band')) return;
       if (deep(r)) {
         var h = here();
-        var rec = { href: h.href, title: h.title, sub: h.sub, instr: h.instr, incipit: h.incipit, place: h.place, ctx: h.ctx, tempo: h.tempo, at: now() };
-        if (h.today) { rec.today = h.today; rec.todayDate = h.todayDate; }
+        var rec = { href: h.href, title: h.title, sub: h.sub, instr: h.instr, place: h.place, ctx: h.ctx, tempo: h.tempo, at: now() };
+        if (h.origin) rec.origin = h.origin;
         if (h.jam) rec.jam = h.jam;
         if (h.fb) rec.fb = h.fb;
         if (h.fbv1) rec.fbv1 = h.fbv1;
         S.lately = [rec].concat(S.lately.filter(function (x) { return !same(x.href, h.href); })).slice(0, 6);
-        if (playable(r)) S.checkpoint = rec;
-        var p = S.pins.find(function (x) { return same(x.href, h.href); });
+        if (playable(r) || (r.place === 'library' && (reading(r.id) || r.id === 'practice'))) {
+          if (!S.firstWork) S.firstWork = rec.at;
+          // A visit to the neck or Jam shouldn't displace a task until the player uses it.
+          if (r.place === 'library' || r.place === 'practice' || engaged) S.checkpoint = rec;
+        }
+        var p = find(h);
         p && (p.last = now());
       }
       save(); strips(); mountPagePin();
@@ -245,54 +258,52 @@
   // ---------------------------------------------------------------- pins & activity keys
   var ident = function (href) {
     var r = parse(href), path = [r.place, r.id].concat(r.rest).filter(Boolean).join('/');
-    var q = Object.keys(r.q).filter(function (k) { return k !== 'today' && k !== 'from' && k !== 'fb' && k !== 'fresh'; }).sort().map(function (k) { return k + '=' + r.q[k]; });
+    var q = Object.keys(r.q).filter(k => k !== 'fresh' && keepParam(r, k)).sort().map(function (k) { return k + '=' + r.q[k]; });
     return path + (q.length ? '?' + q.join('&') : '');
   };
   var same = function (a, b) { return ident(a) === ident(b); };
-  function find(href) { return S.pins.find(function (p) { return same(p.href, href); }) || null; }
+  // Jam songs share one URL. A cursor move or a new edit still belongs
+  // to the same song. Older snapshots already carry the stable song ID.
+  function find(item) {
+    if (typeof item === 'string') item = {href:item, jam:parse(item).place === 'jam' ? {songId:window.IntervalBand?.songId} : null};
+    return S.pins.find(p => same(p.href,item.href) && (p.jam?.songId || null) === (item.jam?.songId || null)) || null;
+  }
   function tick(kind) { try { window.IntervalHaptics && window.IntervalHaptics.play(kind || 'tick'); } catch (e) {} }
   function pin(p) {
     p = p || here();
     read();
-    var old = find(p.href);
-    if (old) { Object.assign(old, p, { id: old.id, at: old.at }); save(); refresh(); return old; }
+    var old = find(p);
+    if (old) {
+      Object.assign(old, p, { id: old.id, at: old.at });
+      return savePins() ? old : null;
+    }
     if (S.pins.length >= CAP) {
-      try { I.api.receipt({ text: 'Your stand is full (8 pins)', detail: 'Take one down on the Stand to make room.' }); } catch (e) {}
+      try { I.api.receipt({ text: 'Home has eight pins', detail: 'Unpin one on Home to make room.' }); } catch (e) {}
       return null;
     }
     p.id = 'p' + now().toString(36) + Math.floor(Math.random() * 1e3).toString(36); p.at = now(); p.last = p.at;
     S.pins.push(p); (p.tags || []).forEach(function (t) { bump(t, 2); });
-    save(); tick('tick'); refresh(); return p;
+    if (!savePins()) return null;
+    tick('tick'); return p;
   }
-  function unpin(id) { read(); S.pins = S.pins.filter(function (p) { return p.id !== id; }); save(); refresh(); }
+  function unpin(id) { read(); S.pins = S.pins.filter(function (p) { return p.id !== id; }); savePins(); }
   function earlier(id) { read(); var i = S.pins.findIndex(function (p) { return p.id === id; }); if (i > 0) { var p = S.pins.splice(i, 1)[0]; S.pins.splice(i - 1, 0, p); save(); refresh(); } }
   function ago(t) {
     var d = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / DAY);
     return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d < 14 ? d + ' days ago' : d < 60 ? Math.round(d / 7) + ' weeks ago' : Math.round(d / 30) + ' months ago';
   }
-  function live(p) {
-    var r = parse(p.href);
-    if (r.place === 'practice' && EX[r.id]) {
-      try {
-        var m = JSON.parse(IntervalStore.get('interval.practice.v3') || '{}'), x = (m.x || {})[r.id], lv = +(r.q.level || (x && x.lv) || 0), L = x && x.L && x.L[lv];
-        if (L && L.last) return 'last time ' + L.last[0] + ' of ' + L.last[1];
-        if (L && L.best >= 1) return 'best ' + L.best;
-      } catch (e) {}
-    }
-    return ago(p.last || p.at);
-  }
   function targetHref(p) {
-    var href = p.href;
-    if (!p.id && p.today && p.todayDate === dayKey() && !/[?&]today=/.test(href)) {
-      href += (href.indexOf('?') >= 0 ? '&' : '?') + 'today=' + encodeURIComponent(p.today);
-    }
+    var href = p.place === 'practice' ? toolFor(p.href).href : p.href;
+    if (!p.id && p.origin && parse(href).id !== 'compare' && !/[?&]from=/.test(href)) href += (href.includes('?') ? '&' : '?') + 'from=' + encodeURIComponent(p.origin);
     return href;
   }
+  var jamVisit = 0;
   function applyJamSnap(p) {
     if (!p || !p.jam) return;
-    var tries = 0;
+    var tries = 0, visit = jamVisit;
     var run = function () {
-      if (window.IVJam && window.IVJam.restore && window.IVJam.restore(p.jam)) return;
+      if (visit !== jamVisit || parse(location.hash).place !== 'jam') return;
+      if (window.IVJam?.openPin) { window.IVJam.openPin(p.jam, p.ctx); return; }
       if (++tries < 20) setTimeout(run, 80);
     };
     setTimeout(run, 40);
@@ -321,20 +332,27 @@
   }
   /** Resume / Open a checkpoint or pin. Strictly SILENT (STAND.md): puts you back, never auto-plays. */
   function open(p, ev) {
+    jamVisit++;
     ev && ev.preventDefault();
-    stopHear();
-    var c = ctxNow(), patch = null, to = targetHref(p);
+    p = displayItem(p);
+    // Jam already owns the live song and draft. Never replay a stale checkpoint over it.
+    if (!p.id && p.place === 'jam') { location.hash = '#/jam'; return; }
+    var c = ctxNow(), patch = null, to = p.jam?.song ? '#/jam' : targetHref(p);
+    if (p.id && ev?.currentTarget?.closest('.iv-sth-pins') && location.hash !== to)
+      I.api.visit?.remember(ev.currentTarget,to,'Home','Pinned on Home');
     p.ctx && ['tonic', 'scale', 'instrument', 'tuning', 'capo', 'hand'].forEach(function (k) {
       if (p.ctx[k] !== undefined && JSON.stringify(p.ctx[k]) !== JSON.stringify(c[k])) (patch = patch || {})[k] = p.ctx[k];
     });
     if (p.tempo && p.place === 'jam' && p.tempo !== c.tempo) (patch = patch || {}).tempo = p.tempo;
+    // Resolve the live song before changing key or tempo. A pin can predate edits.
+    if (p.jam?.song) patch = null;
     read();
     var kept = p.id ? S.pins.find(function (x) { return x.id === p.id; }) : null;
     if (kept) { kept.last = now(); kept.used = (kept.used || 0) + 1; save(); }
     var d = document.querySelector('dialog.iv-find'); d && d.open && d.close();
     if (patch) {
       try {
-        I.api.carry({ to: to, label: (p.id ? 'Opened ' : 'Picked up ') + p.title + ' from your stand', contextPatch: patch, why: p.id ? 'a pin keeps the setup it was made in' : 'picked up where you left off' });
+        I.api.carry({ to: to, label: (p.id ? 'Opened ' : 'Picked up ') + p.title + ' from Home', contextPatch: patch, why: p.id ? 'a pin keeps the setup it was made in' : 'picked up where you left off' });
         applyJamSnap(p);
         applyFbSnap(p);
         return;
@@ -345,9 +363,10 @@
     applyFbSnap(p);
   }
   function key(p, cls) {
+    p = displayItem(p);
     var cue = getCue(p.href);
-    var sub = [p.sub, cls === 'is-lately' ? '' : live(p)].filter(Boolean).join(' · ');
-    return el('a', { class: 'iv-st-key' + (cls ? ' ' + cls : ''), href: p.href, 'data-pin': p.id || '', title: p.title + (sub ? ' · ' + sub : ''), onclick: function (ev) { open(p, ev); } },
+    var sub = [p.sub, p.at && cls !== 'is-lately' ? ago(p.last || p.at) : ''].filter(Boolean).join(' · ');
+    return el('a', { class: 'iv-st-key' + (cls ? ' ' + cls : ''), href: p.destination || p.href, 'data-pin': p.id || '', title: p.title + (sub ? ' · ' + sub : ''), onclick: function (ev) { open(p, ev); } },
       el('small', { class: 'iv-st-place' }, PLACE[p.place] || ''),
       el('strong', null, p.title),
       sub ? el('small', null, sub) : null,
@@ -359,7 +378,7 @@
     var k = ident(href || location.hash || '');
     // Strip ?level= from practice keys so a cue stays attached to the exercise, or keep exact for non-practice
     var r = parse(href || location.hash || '');
-    if (r.place === 'practice' && r.id) return 'practice/' + r.id;
+    if (r.place === 'practice' && r.id && r.id !== 'compare') return 'practice/' + r.id;
     return k || 'general';
   }
   function getCue(href) {
@@ -401,7 +420,7 @@
     return (k in noteDraft ? noteDraft[k] : ((S.drafts && S.drafts[k] && S.drafts[k].t) || ''));
   }
 
-  /** Post-round / post-Jam lightweight cue prompt: "Anything for next time?" (STAND.md). */
+  /** A personal note kept with the player's music. */
   function cuePrompt(opts) {
     opts = opts || {};
     var href = opts.href || location.hash || '#/practice';
@@ -417,7 +436,7 @@
       class: 'iv-st-cue-in',
       maxlength: 180,
       value: initVal,
-      placeholder: opts.placeholder || 'e.g. Slow the change to Am; land the third.',
+      placeholder: opts.placeholder || 'e.g. Intro in Am, 88 bpm',
       'data-k': 'stand-cue-input',
       autocomplete: 'off',
     });
@@ -428,7 +447,7 @@
       setCue(href, val, title);
       tick('tick');
       savedMsg.hidden = false;
-      savedMsg.textContent = val ? 'Kept for next time on your stand.' : 'Cue cleared.';
+      savedMsg.textContent = val ? 'Kept for next time on Home.' : 'Cue cleared.';
       box.classList.add('is-kept');
       if (opts.onDone) opts.onDone(val);
     };
@@ -442,9 +461,9 @@
       else if (ev.key === 'Escape') { ev.preventDefault(); skip(); }
     });
     box.append(
-      el('label', { class: 'iv-st-cue-lbl', for: id }, 'Anything for next time?'),
+      el('label', { class: 'iv-st-cue-lbl', for: id }, 'My note'),
       inp,
-      el('p', { class: 'iv-st-cue-hint' }, 'One line, in your words. It waits beside this activity on your stand.'),
+      el('p', { class: 'iv-st-cue-hint' }, 'One line, in your words. It waits beside this activity on Home.'),
       el('div', { class: 'iv-st-cue-acts' },
         el('button', { type: 'button', class: 'iv-btn is-small is-primary', 'data-k': 'stand-cue-keep', onclick: keep }, 'Keep'),
         el('button', { type: 'button', class: 'iv-btn is-small is-quiet', 'data-k': 'stand-cue-skip', onclick: skip }, 'Skip')),
@@ -452,102 +471,22 @@
     return box;
   }
 
-  // ---------------------------------------------------------------- in-place "Hear it" (lead sheet & fact card)
-  var hearTimer = 0, hearingId = null;
-  function stopHear() {
-    clearTimeout(hearTimer);
-    hearTimer = 0;
-    if (hearingId) {
-      hearingId = null;
-      try { I.audio && I.audio.stopAll && I.audio.stopAll(); } catch (e) {}
-      try { window.IntervalBand && window.IntervalBand.stopNotes && window.IntervalBand.stopNotes(); } catch (e) {}
-      document.querySelectorAll('.iv-sth-hear[aria-pressed="true"]').forEach(function (b) {
-        b.setAttribute('aria-pressed', 'false');
-        var lbl = b.querySelector('.iv-btn-t'); if (lbl) lbl.textContent = 'Hear it';
-      });
-    }
-  }
-  function midiForTonic(ctx) {
-    var t = (ctx && ctx.tonic) || { letter: 0, acc: 0 };
-    var pc = [0, 2, 4, 5, 7, 9, 11][t.letter || 0] + (t.acc || 0);
-    pc = ((pc % 12) + 12) % 12;
-    var base = family(ctx && ctx.instrument) === 'bass' ? 36 : 48;
-    return base + pc;
-  }
-  function scaleSemis(scale) {
-    var s = String(scale || 'major').toLowerCase();
-    if (/minor_pent|pentatonic_minor/.test(s)) return [0, 3, 5, 7, 10, 12];
-    if (/major_pent|pentatonic/.test(s)) return [0, 2, 4, 7, 9, 12];
-    if (/blues/.test(s)) return [0, 3, 5, 6, 7, 10, 12];
-    if (/dorian/.test(s)) return [0, 2, 3, 5, 7, 9, 10, 12];
-    if (/phrygian/.test(s)) return [0, 1, 3, 5, 7, 8, 10, 12];
-    if (/lydian/.test(s)) return [0, 2, 4, 6, 7, 9, 11, 12];
-    if (/mixolydian/.test(s)) return [0, 2, 4, 5, 7, 9, 10, 12];
-    if (/minor|aeolian/.test(s)) return [0, 2, 3, 5, 7, 8, 10, 12];
-    return [0, 2, 4, 5, 7, 9, 11, 12];
-  }
-  function hearModel(id, spec, btn) {
-    if (hearingId === id) { stopHear(); return; }
-    stopHear();
-    if (!I.audio || !I.audio.playScore) return;
-    hearingId = id;
-    if (btn) {
-      btn.setAttribute('aria-pressed', 'true');
-      var lbl = btn.querySelector('.iv-btn-t'); if (lbl) lbl.textContent = 'Stop';
-    }
-    var ctx = Object.assign({}, ctxNow(), (spec && spec.ctx) || {});
-    var root = midiForTonic(ctx);
-    var semis = scaleSemis(ctx.scale);
-    var bpm = Math.max(60, Math.min(140, (spec && spec.tempo) || ctx.tempo || 92));
-    var events = [];
-    if (spec && spec.kind === 'jam') {
-      // Short 2-chord harmonic incipit (I -> IV or i -> iv -> V -> I)
-      var isMin = /minor|dorian|phrygian|aeolian/i.test(ctx.scale || '');
-      var c1 = isMin ? [root, root + 3, root + 7, root + 12] : [root, root + 4, root + 7, root + 12];
-      var c2 = isMin ? [root + 5, root + 8, root + 12] : [root + 5, root + 9, root + 12];
-      var c3 = [root + 7, root + 11, root + 14];
-      events = [
-        { at: 0, midis: c1, len: 1.5, vel: 0.78 },
-        { at: 1.6, midis: c2, len: 1.2, vel: 0.75 },
-        { at: 2.9, midis: c3, len: 0.9, vel: 0.78 },
-        { at: 3.9, midis: c1, len: 1.8, vel: 0.82 },
-      ];
-    } else if (spec && spec.kind === 'fact') {
-      var tags = (spec.tags || []).join(' ');
-      if (/rhythm|blues|funk|jazz/.test(tags)) {
-        events = [0, 3, 5, 6, 7, 10, 12].map(function (st, idx) { return { at: idx * 0.45, midis: [root + st], len: 0.42, vel: 0.75 }; });
-      } else if (/chord|harmony|caged/.test(tags)) {
-        events = [
-          { at: 0, midis: [root, root + 4, root + 7], len: 1.3, vel: 0.78 },
-          { at: 1.4, midis: [root, root + 3, root + 7], len: 1.3, vel: 0.78 },
-          { at: 2.8, midis: [root, root + 4, root + 7, root + 11], len: 1.6, vel: 0.8 },
-        ];
-      } else if (/interval/.test(tags)) {
-        events = [
-          { at: 0, midis: [root], len: 0.8, vel: 0.78 },
-          { at: 0.85, midis: [root + 7], len: 0.8, vel: 0.78 },
-          { at: 1.75, midis: [root, root + 7], len: 1.4, vel: 0.82 },
-        ];
-      } else {
-        events = semis.slice(0, 6).map(function (st, idx) { return { at: idx * 0.45, midis: [root + st], len: 0.45, vel: 0.76 }; });
-      }
-    } else {
-      // Fretboard / Practice: tonic + scale incipit
-      events = semis.map(function (st, idx) { return { at: idx * 0.45, midis: [root + st], len: 0.45, vel: 0.76 }; });
-    }
-    var lastEv = events[events.length - 1];
-    var durMs = Math.max(1800, Math.round(((lastEv.at + lastEv.len) * 60000) / bpm) + 350);
-    try {
-      I.audio.playScore(events, { owner: 'Stand · Hear it', tempo: bpm, place: 'stand', href: '#/stand', exact: false, onDone: stopHear });
-    } catch (e) { stopHear(); return; }
-    hearTimer = setTimeout(stopHear, durMs);
-  }
-
-  // ---------------------------------------------------------------- the fact card (STAND.md §4: Hear it · Another · Hide)
+  // Only reference material in this selection. Practice prompts in older
+  // copies of the facts deck stay out of Home, even offline.
+  const referenceFacts = new Set([
+    'b-string', 'fret-ratio', 'five-e', 'octave-lower', 'low-e-hz', 'beats', 'drop-d', 'capo-word',
+    'seventh-harmonic', 'comma', 'octave-eight', 'major-one-string', 'relative-three', 'blue-note',
+    'lydian-fourth', 'power-chord', 'tritone-sub', 'hendrix-chord', 'dominant-pull', 'swing-ratio',
+    'one-drop', 'silence-counts', 'bass-octave', 'root-fifth', 'walking', 'low-b', 'baritone', 'campanella-uke',
+    'banjo-drum', 'fifth-string', 'phrygian-fret-one', 'fifth-difference', 'twin-thirds'
+  ]);
   var deck = null, deckP = null, shown = [], current = null;
   function cards() {
     return deckP || (deckP = fetch(window.__ivFactsData || 'facts.json').then(function (r) { if (!r.ok) throw new Error('facts ' + r.status); return r.json(); })
-      .then(function (j) { deck = j.cards || []; return deck; }, function (e) { deckP = null; throw e; }));
+      .then(function (j) {
+        deck = (j.cards || []).filter(c => c.k === 'history' || referenceFacts.has(c.id));
+        return deck;
+      }, function (e) { deckP = null; throw e; }));
   }
   function jitter(id) { var h = Math.floor(now() / DAY) * 31 + 7; for (var i = 0; i < id.length; i++) h = (h * 33 + id.charCodeAt(i)) >>> 0; return (h % 1000) / 1000; }
   function rank() {
@@ -580,40 +519,38 @@
   function label(tag) { return NAME[tag] || tag; }
   function cardEl(x, landed) {
     var c = x.c, topic = c.tags.find(function (g) { return GENRES.indexOf(g) >= 0; }) || c.tags.find(function (g) { return INST.indexOf(g) >= 0; }) || c.tags[0] || '';
-    var go = c.go ? (/^run:/.test(c.go[1])
-      ? el('button', { type: 'button', class: 'iv-st-card-go', onclick: function () { var b = document.querySelector('[data-k="' + (window.CSS && CSS.escape ? CSS.escape(c.go[1].slice(4)) : c.go[1].slice(4)) + '"]'); b && b.click(); } }, c.go[0])
-      : el('a', { class: 'iv-st-card-go', href: c.go[1] }, c.go[0])) : null;
-    var hearBtn = el('button', {
-      type: 'button',
-      class: 'iv-sth-hear iv-st-card-hear',
-      'data-k': 'stand-card-hear',
-      'aria-pressed': String(hearingId === 'card:' + c.id),
-      onclick: function (ev) { hearModel('card:' + c.id, { kind: 'fact', tags: c.tags }, ev.currentTarget); },
-    }, icon('hear'), el('span', { class: 'iv-btn-t' }, hearingId === 'card:' + c.id ? 'Stop' : 'Hear it'));
-    return el('article', { class: 'iv-st-card' + (landed ? ' is-in' : ''), 'aria-label': 'From the stand', 'data-card': c.id },
+    let go = null;
+    if (c.go) {
+      const [name, href] = c.go;
+      if (href === 'run:tuner') go = el('button', { type: 'button', onclick: () => window.IntervalTunerOpen?.() }, 'Tuner');
+      else if (href.startsWith('#/')) {
+        const dest = href.startsWith('#/practice') ? toolFor(href) : { label: name, href };
+        go = el('a', { class: 'iv-st-card-go', href: dest.href }, dest.label);
+      }
+    }
+    return el('article', { class: 'iv-st-card' + (landed ? ' is-in' : ''), 'aria-label': 'Musical discovery', 'data-card': c.id },
       el('div', { class: 'iv-st-card-top' }, el('span', null, KIND[c.k] + (topic ? ' · ' + label(topic) : '')), el('b', null, 'No. ' + x.no)),
       el('p', { class: 'iv-st-fact' }, c.t),
-      x.hit ? el('p', { class: 'iv-st-why' }, 'Picked for ' + label(x.hit) + ', which you’ve had open lately.') : null,
       el('div', { class: 'iv-st-card-foot' },
-        hearBtn,
         go,
-        el('button', { type: 'button', class: 'iv-st-next', 'data-k': 'stand-next', onclick: function () { stopHear(); nextCard(); drawCard(true); tick('tick'); } }, 'Another'),
-        el('button', { type: 'button', class: 'iv-st-hide', 'data-k': 'stand-card-hide', onclick: function () { stopHear(); read(); S.hideCard = true; save(); homeDraw(); } }, 'Hide')));
+        el('button', { type: 'button', class: 'iv-st-next', 'data-k': 'stand-next', onclick: function () { nextCard(); drawCard(true); tick('tick'); } }, 'Another'),
+        el('button', { type: 'button', class: 'iv-st-hide', 'data-k': 'stand-card-hide', onclick: function () { read(); S.hideCard = true; save(); drawCard(false); cardHost.querySelector('button')?.focus(); } }, 'Hide')));
   }
   var cardHost = null;
   function drawCard(landed) {
     if (!cardHost) return;
     if (S.hideCard) {
-      cardHost.replaceChildren(el('p', { class: 'iv-st-note iv-st-hidden-card' }, 'Daily card hidden. ',
-        el('button', { type: 'button', class: 'iv-textlink', 'data-k': 'stand-card-show', onclick: function () { read(); S.hideCard = false; save(); homeDraw(); } }, 'Show card')));
+      cardHost.replaceChildren(el('button', { type: 'button', class: 'iv-textlink', 'data-k': 'stand-card-show', onclick: function () { read(); S.hideCard = false; save(); drawCard(true); } }, 'Show musical discoveries'));
       return;
     }
     if (!deck) {
       cardHost.replaceChildren();
-      return void cards().then(function () { current || nextCard(true); drawCard(false); }, function () { cardHost && cardHost.replaceChildren(el('p', { class: 'iv-st-note' }, 'The cards couldn’t load. They’ll be here next time.')); });
+      return void cards().then(() => drawCard(landed), () => cardHost?.replaceChildren());
     }
+    if (!deck.length) { cardHost.replaceChildren(); return; }
     current || nextCard(true);
     cardHost.replaceChildren(cardEl(current, landed));
+    if (landed) cardHost.querySelector('.iv-st-next')?.focus({ preventScroll: true });
   }
 
   // ---------------------------------------------------------------- strips & universal .iv-st-pinbtn (Slice S2)
@@ -624,22 +561,22 @@
     var lately = mine.length ? [] : S.lately.filter(function (x) { return x.place === place; }).slice(0, 3);
     host.setAttribute('data-filled', '');
     if (!mine.length && !lately.length) return void host.replaceChildren();
-    host.replaceChildren(el('div', { class: 'iv-st-strip', role: 'group', 'aria-label': 'Your stand' },
-      el('button', { type: 'button', class: 'iv-st-key is-stand', 'data-k': 'stand-open', 'aria-label': 'Open your stand', onclick: function () { location.hash = '#/stand'; } }, icon('stand'), el('strong', null, 'Stand')),
+    host.replaceChildren(el('div', { class: 'iv-st-strip', role: 'group', 'aria-label': 'Pinned and recent' },
+      el('button', { type: 'button', class: 'iv-st-key is-stand', 'data-k': 'stand-open', 'aria-label': 'Open Home', onclick: function () { location.hash = '#/stand'; } }, el('strong', null, 'Home')),
       mine.map(function (p) { return key(p); }), lately.map(function (p) { return key(p, 'is-lately'); })));
   }
   function strips() { document.querySelectorAll('.iv-stand-slot').forEach(fill); }
 
   function syncPinBtn(btn) {
     if (!btn) return;
-    var cur = here(), pinned = find(cur.href);
+    var pinned = find(here());
     btn.setAttribute('aria-pressed', String(!!pinned));
-    btn.setAttribute('title', pinned ? 'Take down from your stand' : 'Pin this setup to your stand');
+    btn.setAttribute('title', pinned ? 'Unpin from Home' : 'Pin to Home');
     btn.replaceChildren(icon('pin'), el('span', null, pinned ? 'Pinned' : 'Pin'));
     if (!btn.dataset.ivPinBound) {
       btn.dataset.ivPinBound = '1';
       btn.onclick = function () {
-        var h = here(), nowPin = find(h.href);
+        var h = here(), nowPin = find(h);
         if (nowPin) unpin(nowPin.id); else pin(h);
         syncAllPinBtns();
       };
@@ -669,288 +606,239 @@
     else host.appendChild(btn);
     syncPinBtn(btn);
   }
-  addEventListener('hashchange', function () { stopHear(); setTimeout(mountPagePin, 120); });
+  addEventListener('hashchange', function () { setTimeout(mountPagePin, 120); });
   addEventListener('iv:fb-state', function () { setTimeout(syncAllPinBtns, 60); });
 
-  // ---------------------------------------------------------------- time at the stand (honest active timer)
-  var homeHost = null, weekOpen = false;
-  var dayOf = function (t) { var d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  var DAYS_S = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  function mins(s) { var m = Math.round((s || 0) / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); }
-  var act = 0;
-  addEventListener('pointerdown', function () { act = now(); }, true); addEventListener('keydown', function () { act = now(); }, true);
-  setInterval(function () {
-    if (document.hidden) return;
-    var playing = false; try { var c = I.audio && I.audio.current && I.audio.current(); var b = window.IntervalBand && window.IntervalBand.transport; var p = window.IntervalPulse; playing = !!((c && c.playing) || (b && b.playing) || (p && p.playing)); } catch (e) { playing = false; }
-    if (!playing && (now() - act > 90e3 || parse(location.hash).place === 'stand')) return;
-    read(); var k = dayKey(), keep = {}; S.week[k] = (S.week[k] || 0) + 15;
-    for (var i = 0; i < 14; i++) { var dk = dayOf(now() - i * DAY); if (S.week[dk]) keep[dk] = S.week[dk]; }
-    S.week = keep; save();
-  }, 15e3);
-
-  function practiceMem() { try { return JSON.parse(IntervalStore.get('interval.practice.v3') || '{}') || {}; } catch (e) { return {}; } }
-  function savePracticeMem(m) { try { IntervalStore.set('interval.practice.v3', JSON.stringify(m)); } catch (e) {} }
-  function exName(id) { var x = (H.exercises || []).find(function (e) { return e.id === id; }); return x ? x.title : id; }
-  function lvName(id, lv) { var x = (H.exercises || []).find(function (e) { return e.id === id; }); return x && x.lv && x.lv[lv - 1] ? x.lv[lv - 1] : 'Level ' + (lv || 1); }
-
+  var homeHost = null;
   function sec(k, title, aside, body) {
     return el('section', { class: 'iv-sth-sec is-' + k, 'aria-labelledby': 'iv-sth-' + k },
       el('header', { class: 'iv-sth-sh' }, el('h2', { class: 'iv-h', id: 'iv-sth-' + k }, title), aside || null), body);
   }
 
-  // ---------------------------------------------------------------- date line + expandable week (STAND.md §0)
-  function dateLine() {
-    var d = new Date();
-    var dateTxt = DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + d.toLocaleString(undefined, { month: 'long' });
-    var days = [], tot = 0, top = 1, played = 0;
-    for (var i = 6; i >= 0; i--) {
-      var t = now() - i * DAY, s = S.week[dayOf(t)] || 0;
-      days.push({ s: s, d: DAYS_S[new Date(t).getDay()], today: i === 0 });
-      tot += s; if (s > top) top = s; if (s >= 60) played++;
-    }
-    var summaryTxt = tot ? ('about ' + mins(tot) + ' on ' + played + (played === 1 ? ' day' : ' days') + ' this week') : 'no playing time yet this week';
-    var drop = weekOpen ? el('div', { class: 'iv-sth-weekdrop', id: 'iv-sth-weekdrop' },
-      el('div', { class: 'iv-sth-bars', role: 'img', 'aria-label': days.map(function (x) { return x.d + ' ' + mins(x.s); }).join(', ') },
-        days.map(function (x) { return el('span', { class: 'iv-sth-bar' + (x.today ? ' is-today' : '') }, el('i', { style: 'height:' + (x.s ? Math.max(8, Math.round(100 * x.s / top)) : 0) + '%' }), el('b', null, x.d.charAt(0))); })),
-      el('p', { class: 'iv-st-note' }, 'Time with the app in front of you while sounding or touched in the last 90 s (Stand excluded). No streaks.')) : null;
-    return el('div', { class: 'iv-sth-dateline' },
-      el('p', { class: 'iv-sth-date' },
-        el('b', null, dateTxt),
-        ' · ',
-        el('button', {
-          type: 'button',
-          class: 'iv-sth-weekbtn',
-          'data-k': 'stand-week-toggle',
-          'aria-expanded': String(weekOpen),
-          'aria-controls': 'iv-sth-weekdrop',
-          onclick: function () { weekOpen = !weekOpen; homeDraw(); },
-        }, summaryTxt)),
-      drop);
-  }
-
-  // ---------------------------------------------------------------- setup line folded into lead sheet (STAND.md §1)
-  function setupLine(ctxOverride, tempoOverride) {
-    var c = Object.assign({}, ctxNow(), ctxOverride || {}), d = {};
-    try { d = H.describeContext(c); } catch (e) { d = {}; }
-    var R = window.IntervalRhythm, P = R ? R.pulse : null;
-    var tunName = (function () { try { return H.tuningOf(c).name; } catch (e) { return 'Standard'; } })();
-    var bpm = tempoOverride || (P && P.bpm) || c.tempo || 90;
-    return el('div', { class: 'iv-sth-setup', role: 'group', 'aria-label': 'Current setup' },
-      el('button', { type: 'button', class: 'iv-sth-setbtn', 'data-k': 'stand-clip-tuner', onclick: function () { window.IntervalTunerOpen && window.IntervalTunerOpen(); } },
-        el('b', null, d.instrument || 'Guitar'), ' · ' + tunName),
-      el('button', { type: 'button', class: 'iv-sth-setbtn', 'data-k': 'stand-clip-key', onclick: function () { try { I.api.openContext(); } catch (e) {} } },
-        el('b', null, d.keyShort || d.key || 'Key')),
-      el('button', { type: 'button', class: 'iv-sth-setbtn', 'data-k': 'stand-clip-tempo', onclick: function () { try { R && R.open ? R.open() : I.api.openContext(); } catch (e) {} } },
-        el('b', null, String(bpm)), ' bpm'));
-  }
-
-  // ---------------------------------------------------------------- printed incipit (decorative, aria-hidden)
-  function incipitEl(L) {
-    var inc = L && L.incipit;
-    if (!inc) {
-      if (L && L.place === 'jam') inc = { kind: 'jam', chords: ['I', 'IV', 'V', 'I'] };
-      else if (L && L.place === 'practice') inc = { kind: parse(L.href).id === 'call-answer' ? 'call' : 'pulse', beats: 4 };
-      else if (L && L.place === 'fretboard') inc = { kind: 'neck', from: 0 };
-    }
-    if (!inc) return null;
-    if (inc.kind === 'jam') {
-      return el('div', { class: 'iv-sth-incipit is-jam', 'aria-hidden': 'true' },
-        (inc.chords || ['I', 'IV', 'V', 'I']).slice(0, 4).map(function (ch, idx) {
-          return el('div', { class: 'iv-sth-ibar' }, el('small', null, 'Bar ' + (idx + 1)), el('strong', null, ch));
-        }));
-    }
-    if (inc.kind === 'call') {
-      return el('div', { class: 'iv-sth-incipit is-call', 'aria-hidden': 'true' },
-        el('div', null, el('small', null, 'It plays'), el('div', { class: 'iv-sth-ticks' }, el('i'), el('i'), el('i'), el('i'))),
-        el('div', null, el('small', null, 'You answer'), el('div', { class: 'iv-sth-ticks is-you' }, el('i'), el('i'), el('i'), el('i'))));
-    }
-    if (inc.kind === 'pulse') {
-      return el('div', { class: 'iv-sth-incipit is-pulse', 'aria-hidden': 'true' },
-        el('div', null, el('small', null, 'Pulse'), el('div', { class: 'iv-sth-ticks' }, el('i'), el('i'), el('i'), el('i'))),
-        el('div', null, el('small', null, 'Your turn'), el('div', { class: 'iv-sth-ticks is-you' }, el('i'), el('i'), el('i'), el('i'))));
-    }
-    if (inc.kind === 'neck') {
-      return el('div', { class: 'iv-sth-incipit is-neck', 'aria-hidden': 'true' },
-        el('svg', { viewBox: '0 0 180 42', class: 'iv-sth-minineck' },
-          el('path', { d: 'M8 7h164M8 15h164M8 23h164M8 31h164', stroke: 'currentColor', 'stroke-width': '1', opacity: '0.35' }),
-          el('path', { d: 'M8 5v28M49 5v28M90 5v28M131 5v28M172 5v28', stroke: 'currentColor', 'stroke-width': '1', opacity: '0.25' }),
-          el('rect', { x: '24', y: '27', width: '9', height: '9', rx: '2', fill: 'var(--iv-accent, currentColor)' }),
-          el('circle', { cx: '70', cy: '23', r: '4', fill: 'currentColor' }),
-          el('circle', { cx: '111', cy: '15', r: '4', fill: 'currentColor' }),
-          el('circle', { cx: '152', cy: '7', r: '4', fill: 'var(--iv-b, currentColor)' })));
-    }
-    return null;
-  }
-
-  // ---------------------------------------------------------------- lead sheet (STAND.md §1)
-  function leadSheet(todayNextRound) {
-    var c = ctxNow();
-    var L = S.checkpoint || S.lately[0] || null;
-    var leadIsToday = false;
-    if (!L && todayNextRound) {
-      leadIsToday = true;
-      L = {
-        href: '#/practice/' + todayNextRound.ex + '?level=' + todayNextRound.lv + '&today=1',
-        title: exName(todayNextRound.ex),
-        sub: lvName(todayNextRound.ex, todayNextRound.lv),
-        instr: lvName(todayNextRound.ex, todayNextRound.lv) + (todayNextRound.why ? ' · ' + todayNextRound.why : ''),
-        place: 'practice',
-        ctx: { tonic: c.tonic, scale: c.scale, instrument: c.instrument, tuning: c.tuning, capo: c.capo || 0 },
-        tempo: c.tempo || 90,
-        at: now(),
-        isCheckpoint: true,
-      };
-    }
-    if (!L) {
-      return {
-        isToday: false,
-        el: el('div', { class: 'iv-sth-now is-empty' },
-          el('div', { class: 'iv-sth-kick' }, 'On the stand ', el('i', null, '· ready to play')),
-          el('h2', { class: 'iv-h' }, 'Start today’s set'),
-          el('p', { class: 'iv-sth-instr' }, 'Three short rounds — neck, ears, and music — or open any room and your last setup waits here.'),
-          setupLine(),
-          el('div', { class: 'iv-sth-acts' },
-            H.button({ k: 'stand-today', label: 'Start today’s set', icon: 'play', kind: 'is-primary iv-sth-fill', href: '#/practice/today' }),
-            el('button', { type: 'button', class: 'iv-btn iv-sth-hear', 'data-k': 'stand-hear', 'aria-pressed': String(hearingId === 'lead'), onclick: function (ev) { hearModel('lead', { kind: 'practice' }, ev.currentTarget); } }, icon('hear'), el('span', { class: 'iv-btn-t' }, hearingId === 'lead' ? 'Stop' : 'Hear it')))),
-      };
-    }
-    var hasFullCheckpoint = !!(L.ctx || L.jam || L.fb || L.instr || L.isCheckpoint);
-    var cue = getCue(L.href);
-    var instrText = L.instr || [L.sub, ago(L.at)].filter(Boolean).join(' · ');
-    var canHear = L.place === 'practice' || L.place === 'jam' || L.place === 'fretboard';
-    var hearBtn = canHear ? el('button', {
-      type: 'button',
-      class: 'iv-btn iv-sth-hear',
-      'data-k': 'stand-hear',
-      'aria-pressed': String(hearingId === 'lead'),
-      onclick: function (ev) { hearModel('lead', { kind: L.place, ctx: L.ctx, tempo: L.tempo }, ev.currentTarget); },
-    }, icon('hear'), el('span', { class: 'iv-btn-t' }, hearingId === 'lead' ? 'Stop' : 'Hear it')) : null;
-    return {
-      isToday: leadIsToday,
-      el: el('div', { class: 'iv-sth-now' },
-        el('div', { class: 'iv-sth-kick' }, (PLACE[L.place] || 'Interval') + ' ', el('i', null, leadIsToday ? '· next in today’s set' : '· where you left off')),
-        el('h2', { class: 'iv-h' }, L.title),
-        instrText ? el('p', { class: 'iv-sth-instr' }, instrText) : null,
-        setupLine(L.ctx, L.tempo),
-        cue ? el('p', { class: 'iv-sth-cue', 'data-k': 'stand-lead-cue' }, cue.t) : null,
-        el('div', { class: 'iv-sth-acts' },
-          H.button({ k: 'stand-resume', label: hasFullCheckpoint ? 'Resume' : 'Open again', kind: 'is-primary iv-sth-fill', onClick: function () { open(L); } }),
-          hearBtn),
-        incipitEl(L)),
-    };
-  }
-
-  // ---------------------------------------------------------------- Today's set with per-row Change (STAND.md §2)
-  function swapTodayRow(idx) {
-    var m = practiceMem();
-    var T = m.today && m.today.d === dayKey() ? m.today : null;
-    var pool = idx === 0 ? TODAY_A : idx === 1 ? TODAY_B : TODAY_C;
-    if (!T) {
-      T = {
-        d: dayKey(),
-        q: [
-          { ex: TODAY_A[0], lv: 1, done: false, why: 'For the neck' },
-          { ex: TODAY_B[0], lv: 1, done: false, why: 'For the ears' },
-          { ex: TODAY_C[new Date().getDate() % 2], lv: 1, done: false, why: 'To end on music' },
-        ],
-      };
-      m.today = T;
-    }
-    var cur = T.q[idx];
-    if (!cur) return;
-    var ci = pool.indexOf(cur.ex);
-    var nextEx = pool[(ci + 1) % pool.length];
-    var exRec = (m.x && m.x[nextEx]) || null;
-    var nextLv = (exRec && exRec.lv) || 1;
-    T.q[idx] = { ex: nextEx, lv: nextLv, done: false, why: 'Swapped in' };
-    savePracticeMem(m);
-    tick('tick');
-    homeDraw();
-  }
-
-  function setSheet(hideAction) {
-    var m = practiceMem(), T = m.today && m.today.d === dayKey() ? m.today : null;
-    var done = T ? T.q.filter(function (b) { return b.done; }).length : 0;
-    var all = T && done === T.q.length;
-    var previewRows = T ? T.q : [
-      { ex: TODAY_A[0], lv: 1, done: false, why: 'for the neck or hands', preview: true },
-      { ex: TODAY_B[0], lv: 1, done: false, why: 'for the ears or time', preview: true },
-      { ex: TODAY_C[new Date().getDate() % 2], lv: 1, done: false, why: 'to end on music', preview: true },
-    ];
-    var rows = previewRows.map(function (b, i) {
-      var nxt = !b.done && previewRows.slice(0, i).every(function (x) { return x.done; });
-      var href = '#/practice/' + b.ex + '?level=' + (b.lv || 1) + '&today=1';
-      return el('li', { class: b.done ? 'is-done' : nxt ? 'is-next' : '' },
-        el('span', { class: 'iv-sth-n', 'aria-hidden': 'true' }, b.done ? '✓' : String(i + 1)),
-        el('a', { class: 'iv-sth-setlink', href: href, 'data-k': 'stand-today-row-' + i, onclick: function () {
-          if (!T) {
-            m.today = { d: dayKey(), q: previewRows.map(function (r) { return { ex: r.ex, lv: r.lv || 1, done: false, why: r.why || '' }; }) };
-            savePracticeMem(m);
-          }
-        } },
-          el('strong', null, exName(b.ex)),
-          el('small', null, lvName(b.ex, b.lv) + (b.why ? ' · ' : ''), b.why ? el('em', null, b.why) : null)),
-        b.done
-          ? el('em', { class: 'iv-sth-done-lbl' }, 'Done')
-          : el('button', { type: 'button', class: 'iv-sth-chg', 'data-k': 'stand-chg-' + i, onclick: function () { swapTodayRow(i); } }, 'Change'));
+  function setup() {
+    const context = ctxNow(), instrument = window.IntervalInstruments.current(context);
+    const d = H.describeContext(context);
+    const bpm = window.IntervalRhythm?.tempo().bpm || context.tempo;
+    const tuning = instrument.tuning.name.replace(/^Ukulele · /, '');
+    const title = instrument.instrument.name + ' · ' + tuning + (instrument.capo ? ' · Capo ' + instrument.capo : '');
+    const strings = instrument.midi.map((_, i) => {
+      // On banjo the short string starts partway along the neck.
+      const number = instrument.strings - i;
+      const pitch = instrument.pitch(i, Math.max(instrument.starts[i], instrument.capo));
+      const note = pitch === instrument.open[i]
+        ? instrument.tuning.notes[i].replace('#', '♯').replace('b', '♭')
+        : window.IntervalPitch.pcName(pitch) + (Math.floor(pitch / 12) - 1);
+      return el('button', {
+        type: 'button', class: 'iv-sth-string', 'data-k': 'stand-string-' + number,
+        'aria-label': 'Hear string ' + number + ', ' + note,
+        onclick: () => I.audio.audition(pitch, { src: 'home' })
+      }, el('small', null, String(number)), el('b', null, note));
     });
-    var rem = window.IVSRS && window.IVSRS.activeRemediation ? window.IVSRS.activeRemediation() : null;
-    var remEl = rem ? el('div', { class: 'iv-sth-remedy', 'data-k': 'stand-remedy', 'data-habit': rem.habitId },
-      el('div', { class: 'iv-sth-remedy-t' },
-        el('span', { class: 'iv-sth-kick' }, 'Coach focus · 4 bars'),
-        el('strong', null, rem.title),
-        el('small', null, rem.line)),
-      el('div', { class: 'iv-sth-remedy-acts' },
-        H.button({ k: 'stand-remedy-run', label: rem.playing ? 'Stop loop' : 'Run 4-bar fix (' + rem.tempo + ' bpm)', icon: rem.playing ? 'stop' : 'play', kind: 'is-quiet is-small', pressed: rem.playing, onClick: function () { window.IVSRS.runRemediationLoop(rem).then(function () { homeDraw(); }); } }),
-        H.button({ k: 'stand-remedy-step', label: '+4 bpm', kind: 'is-quiet is-small', onClick: function () { window.IVSRS.bumpRemediationBpm(rem.habitId, 4); homeDraw(); } }),
-        H.button({ k: 'stand-remedy-hide', label: 'Not today', kind: 'is-quiet is-small', onClick: function () { window.IVSRS.dismissRemediation(rem.habitId); homeDraw(); } }))) : null;
-    var go = (all || hideAction) ? null : H.button({ k: 'stand-set', label: T && done > 0 ? 'Carry on' : 'Start set', kind: 'is-small iv-sth-quiet', href: '#/practice/today' });
-    return sec('set', 'Today’s set', go, el('div', { class: 'iv-sth-flat' },
-      all ? el('p', { class: 'iv-sth-done' }, 'That’s today. Well played.') : null,
-      el('ol', { class: 'iv-sth-set', 'aria-label': T ? done + ' of ' + T.q.length + ' done' : 'Three short rounds, about ten minutes' }, rows),
-      remEl));
+    const control = (id, glyph, text, title, onclick) => el('button', {
+      type: 'button', class:'iv-sth-setbtn', 'data-k': 'stand-clip-' + id, title, onclick,
+      'data-live-tempo': id === 'tempo', 'aria-label': title + (text !== title ? ', ' + text : '')
+    }, H.icon(glyph), text);
+    return el('section', { class:'iv-sth-now', 'aria-label':'Current setup' },
+      el('div', {class:'iv-sth-kick'}, H.icon('sound'), 'Open strings'),
+      el('button', { type:'button', class:'iv-sth-instrument', 'data-k':'stand-instrument',
+        title:'Instrument, tuning and capo', 'aria-label':'Instrument and tuning, ' + title,
+        onclick: () => I.api.openContext({ expand: 'inst' }) }, title, H.icon('down')),
+      el('div', {class:'iv-sth-strings', role:'group', 'aria-label':'Reference pitches'}, strings),
+      el('div', {class:'iv-sth-setup'},
+        control('tuner', 'tuner', 'Tuner', 'Tuner', () => window.IntervalTunerOpen?.()),
+        control('key', 'key', d.keyShort, 'Key and scale', () => I.api.openContext()),
+        control('tempo', 'metronome', bpm + ' bpm', 'Metronome', () => window.IntervalRhythm?.open()),
+        control('save', 'pin', 'Save setup', 'Save current instrument, tuning, capo, key, tempo and Jam setup', () => saveCurrentSetup())));
+  }
+
+  function captureSetup(customName) {
+    read();
+    const ctx = ctxNow();
+    const inst = window.IntervalInstruments.current(ctx);
+    const d = H.describeContext(ctx);
+    const bpm = Math.round(window.IntervalRhythm?.tempo().bpm || ctx.tempo || 100);
+    const B = window.IntervalBand;
+    const songId = B?.songId || null;
+    const style = B?.prefs?.style || null;
+    const rigId = B?.getRig?.() || null;
+    const tuningName = inst.tuning.name.replace(/^Ukulele · /, '');
+    const name = customName || [inst.instrument.name + (tuningName !== 'Standard' ? ' (' + tuningName + ')' : ''), d.keyShort, bpm + ' bpm', style].filter(Boolean).join(' · ');
+    const sig = [ctx.instrument, ctx.tuning, ctx.capo || 0, ctx.tonic?.letter, ctx.tonic?.acc, ctx.scale, bpm, songId || ''].join('|');
+    const item = {
+      id: 'st-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5),
+      sig,
+      name,
+      at: now(),
+      ctx: {
+        instrument: ctx.instrument,
+        tuning: ctx.tuning,
+        capo: ctx.capo || 0,
+        hand: ctx.hand || 'right',
+        tonic: ctx.tonic ? { ...ctx.tonic } : { letter: 0, acc: 0 },
+        scale: ctx.scale || 'major',
+        tempo: bpm,
+      },
+      songId,
+      style,
+      rigId,
+    };
+    S.setups = [item, ...S.setups.filter(x => x.sig !== sig)].slice(0, CAP);
+    save();
+    return item;
+  }
+
+  function saveCurrentSetup(customName) {
+    const item = captureSetup(customName);
+    I.api.receipt?.({ text: 'Saved setup', detail: item.name });
+    I.api.announce?.('Saved setup: ' + item.name);
+    homeDraw();
+    return item;
+  }
+
+  function applySetup(idOrItem) {
+    read();
+    const item = typeof idOrItem === 'string' ? S.setups.find(x => x.id === idOrItem) : idOrItem;
+    if (!item || !item.ctx) return false;
+    I.context.set(item.ctx);
+    try {
+      if (window.IntervalRhythm?.setPulse && Number.isFinite(item.ctx.tempo)) {
+        window.IntervalRhythm.setPulse({ bpm: item.ctx.tempo });
+      }
+      const B = window.IntervalBand;
+      if (B) {
+        if (item.songId && B.songs?.[item.songId]) B.useSong(item.songId);
+        if (item.rigId && B.setRig) B.setRig(item.rigId);
+      }
+    } catch {}
+    I.api.announce?.('Loaded setup: ' + item.name);
+    location.hash = item.songId && window.IntervalBand?.songs?.[item.songId] ? '#/jam' : '#/fretboard';
+    return true;
+  }
+
+  function removeSetup(id) {
+    read();
+    const n = S.setups.length;
+    S.setups = S.setups.filter(x => x.id !== id);
+    if (S.setups.length !== n) { save(); homeDraw(); return true; }
+    return false;
+  }
+
+  function savedSetups() {
+    if (!S.setups.length) return null;
+    return sec('setups', 'Saved setups', null,
+      el('ul', { class: 'iv-st-keys iv-sth-pins' }, S.setups.map(function (st) {
+        const sub = [st.ctx?.capo ? 'Capo ' + st.ctx.capo : '', st.style || '', st.rigId ? 'Rig: ' + st.rigId : ''].filter(Boolean).join(' · ') || 'Context & setup';
+        return el('li', { class: 'iv-sth-setup-row' },
+          el('button', {
+            type: 'button', class: 'iv-st-key iv-sth-setup-go', 'data-k': 'stand-setup:' + st.id,
+            onclick: function () { applySetup(st); },
+          }, el('strong', { class: 'iv-st-t' }, st.name), el('span', { class: 'iv-st-s' }, sub)),
+          el('button', {
+            type: 'button', class: 'iv-st-editbtn iv-sth-setup-del', 'data-k': 'stand-setup-del:' + st.id,
+            title: 'Remove saved setup', 'aria-label': 'Remove ' + st.name,
+            onclick: function () { removeSetup(st.id); },
+          }, 'Remove'));
+      })));
+  }
+
+  function shortcuts() {
+    const links = [
+      ['library/chords', 'chord-xray', 'Chord book'],
+      ['practice/compare', 'changes', 'Compare chords'],
+      ['fretboard/shapes?box=all', 'fretboard', 'Scale map'],
+      ['fretboard/keys', 'fifths-compass', 'Circle of fifths'],
+      ['library/terms', 'read', 'Musical terms'],
+      ['jam', 'jam', 'Jam']
+    ];
+    return sec('tools', 'Quick access',
+      el('button', { type: 'button', class: 'iv-sth-guide', 'data-k':'stand-guide', 'aria-haspopup':'dialog',
+        title:'Quick guide · Interactive tour', onclick: () => window.IVTour?.start() }, H.icon('play'), 'Quick guide'),
+      el('div', { class: 'iv-sth-shortcuts' }, links.map(([path, glyph, name]) =>
+        el('a', { href:'#/' + path }, H.icon(glyph), name))));
+  }
+
+  function lastMusic() {
+    const item = S.checkpoint && displayItem(S.checkpoint);
+    if (!item || item.today || item.href?.startsWith('#/library/practice') || item.place === 'practice' && !['', 'compare'].includes(parse(item.href).id)) return null;
+    if (item.place === 'jam' && I.audio.current()?.carryJam) return null;
+    const cue = getCue(item.href);
+    const label = { library:'Continue reading', jam:'Return to Jam', fretboard:'Reopen fretboard', practice:'Open tool' }[item.place];
+    if (!label) return null;
+    return el('section', { class:'iv-sth-last', 'aria-label':'Last open' },
+      el('button', { type:'button', 'data-k':'stand-resume', onclick:() => open(item) },
+        el('span', null, el('small', null, label), el('strong', null, item.title)), H.icon('arrow')),
+      cue ? el('p', { class:'iv-sth-cue', 'data-k':'stand-lead-cue' }, cue.t) : null);
   }
 
   // ---------------------------------------------------------------- Pinned (STAND.md §3)
   var homeArrange = false;
   function pinned() {
+    if (!S.pins.length) return null;
     var keys = S.pins.map(function (p) {
       return el('li', null, key(p), homeArrange ? el('div', { class: 'iv-st-edit' },
         H.button({ k: 'stand-up:' + p.id, label: 'Earlier', kind: 'is-small', onClick: function () { earlier(p.id); } }),
-        H.button({ k: 'stand-off:' + p.id, label: 'Take down', kind: 'is-small', onClick: function () { unpin(p.id); } })) : null);
+        H.button({ k: 'stand-off:' + p.id, label: 'Unpin', kind: 'is-small', onClick: function () { unpin(p.id); } })) : null);
     });
-    return sec('pins', 'Pinned', S.pins.length ? H.button({ k: 'stand-edit', label: homeArrange ? 'Done' : 'Arrange', kind: 'is-quiet is-small', pressed: homeArrange, onClick: function () { homeArrange = !homeArrange; homeDraw(); } }) : el('small', null, '0 of ' + CAP),
-      el('div', { class: 'iv-sth-flat' },
-        S.pins.length ? el('ul', { class: 'iv-st-keys iv-sth-pins' }, keys) : null,
-        S.pins.length ? null : el('p', { class: 'iv-st-note' }, 'Pin anything from its own page: the pin is beside its title.')));
+    return sec('pins', 'Pinned', H.button({ k: 'stand-edit', label: homeArrange ? 'Done' : 'Arrange', kind: 'is-quiet is-small', pressed: homeArrange, onClick: function () { homeArrange = !homeArrange; homeDraw(); } }),
+      el('ul', { class: 'iv-st-keys iv-sth-pins' }, keys));
   }
-
+  function recent() {
+    const items = S.lately.filter(p => !p.today && !find(p) && (!S.checkpoint || !same(p.href, S.checkpoint.href))).slice(0, 4);
+    return items.length ? sec('recent', 'Recent', null,
+      el('ul', { class: 'iv-st-keys iv-sth-pins' }, items.map(p => el('li', null, key(p, 'is-lately'))))) : null;
+  }
+  function backupReminder() {
+    const last = IntervalStore.lastBackup?.()?.at || S.firstWork;
+    if (!last || now() < Math.max(S.remindAfter, last + 14 * DAY)) return null;
+    return sec('backup', 'Back up your music', null, el('div', { class: 'iv-sth-flat' },
+      el('p', { class: 'iv-st-note' }, 'A local backup keeps a copy of your songs, pins and settings.'),
+      H.button({ label:'Your data', k:'home-data', onClick: () => I.api.openSettings('data') }),
+      H.button({ label:'Not now', k:'home-later', kind:'is-quiet', onClick: () => { read(); S.remindAfter = now() + 7 * DAY; save(); homeDraw(); } })));
+  }
   function homeDraw() {
     if (!homeHost || !homeHost.isConnected) return;
     read();
-    var m = practiceMem(), T = m.today && m.today.d === dayKey() ? m.today : null;
-    var todayNextRound = T ? (T.q.find(function (b) { return !b.done; }) || null) : null;
-    var lead = leadSheet(todayNextRound);
-    cardHost = el('div', { class: 'iv-st-cardhost', 'aria-live': 'polite' });
+    const afterPins = S.pins.length && matchMedia('(max-width: 899px)').matches;
+    cardHost = el('section', { class: 'iv-st-cardhost', 'aria-live': 'polite', 'aria-label': 'Discoveries' });
     homeHost.replaceChildren(
-      dateLine(),
       el('div', { class: 'iv-sth-grid' },
-        el('div', { class: 'iv-sth-col is-lead' }, lead.el, setSheet(lead.isToday)),
-        el('div', { class: 'iv-sth-col is-side' }, pinned(), el('section', { class: 'iv-sth-sec is-fact', 'aria-label': 'The day’s card' }, cardHost))));
+        el('div', { class: 'iv-sth-col is-lead' }, setup(),
+          el('section', {class:'iv-sth-last', 'aria-label':'Practice'},
+            el('button', {type:'button', 'data-k':'stand-practice', onclick:()=>{
+              const href = S.checkpoint?.href || '';
+              location.hash = href.startsWith('#/library/practice?') ? href : '/library/practice';
+            }},
+              el('span',null,el('small',null,'Practice · 10 min'),el('strong',null,'Major to minor')), H.icon('arrow'))),
+          afterPins ? null : shortcuts()),
+        el('div', { class: 'iv-sth-col is-side' }, lastMusic(), savedSetups(), pinned(), afterPins ? shortcuts() : null, recent(), cardHost, backupReminder())));
     drawCard(false);
   }
   function home(host) { homeHost = host; homeArrange = false; homeDraw(); }
   function refresh() { strips(); homeDraw(); syncAllPinBtns(); }
 
-  function recordCheckpoint(cp) { read(); S.checkpoint = cp || Object.assign(here(), { at: now() }); save(); refresh(); return S.checkpoint; }
+  function recordCheckpoint(cp) {
+    read();
+    const item = cp || Object.assign(here(), { at: now() });
+    if (!PLACE[item.place]) return;
+    if (!S.firstWork) S.firstWork = now();
+    S.checkpoint = item;
+    S.lately = [item, ...S.lately.filter(x => !same(x.href, item.href))].slice(0, 6);
+    save();
+    if (!homeHost?.closest('[hidden]')) homeDraw();
+    return item;
+  }
   window.IVStand = {
     version: 3,
     home: home,
+    refresh: refresh,
     fill: fill,
     pin: pin,
     unpin: unpin,
     pins: function () { return S.pins.slice(); },
+    setups: function () { return S.setups.slice(); },
+    saveSetup: saveCurrentSetup,
+    applySetup: applySetup,
+    removeSetup: removeSetup,
     here: here,
     find: find,
     isPinned: function (h) { return !!find(h); },
@@ -972,7 +860,24 @@
     cards: cards,
     reset: function () { IntervalStore.remove(KEY); read(); current = null; shown = []; refresh(); },
   };
+  let liveJam = !!I.audio.current()?.carryJam;
+  I.audio.onTransport(function (state) {
+    if (liveJam === !!state?.carryJam) return;
+    liveJam = !!state?.carryJam;
+    if (homeHost && !homeHost.closest('[hidden]')) homeDraw();
+  });
   strips();
   mountPagePin();
-  addEventListener('iv:srs-change', function () { if (homeHost && homeHost.isConnected && !homeHost.closest('[hidden]')) homeDraw(); });
+  I.context.subscribe(({ kind }) => {
+    if (kind !== 'prefs' && homeHost?.isConnected && !homeHost.closest('[hidden]')) {
+      homeHost.querySelector('.iv-sth-now')?.replaceWith(setup());
+    }
+  });
+  try {
+    window.IntervalRhythm?.subscribe?.(() => {
+      if (homeHost?.isConnected && !homeHost.closest('[hidden]')) {
+        homeHost.querySelector('.iv-sth-now')?.replaceWith(setup());
+      }
+    });
+  } catch (e) {}
 })();

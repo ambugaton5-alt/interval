@@ -10,9 +10,8 @@
   const on = true;
   try { IntervalStore.remove('interval.rhythm'); } catch (e) {} // the old switch's record
   const KEY = 'interval.pulse.v1';
-  const DEF = { bpm: 90, meter: '4/4', groups: null, accents: null, sub: 1, voice: 'W', vol: 0.7, thin: { kind: 'none' }, trainer: null, haptic: false, view: 'rail' };
-  let pulse = { ...DEF };
-  try { pulse = { ...DEF, ...(JSON.parse(IntervalStore.get(KEY) || '{}') || {}) }; } catch (e) {}
+  const DEF = { meter: '4/4', groups: null, accents: null, sub: 1, voice: 'W', vol: 0.7, thin: { kind: 'none' }, trainer: null, haptic: false, view: 'rail' };
+  let pulse = { ...DEF, ...IntervalStore.getJSON(KEY) };
   const subs = new Set();
   const emit = () => { for (const f of subs) { try { f(pulse); } catch (e) {} } };
   const loads = {};
@@ -28,9 +27,35 @@
   window.IntervalRhythm = {
     on,
     get pulse() { return pulse; },
+    // Bind before the first route runs. The context owns the default and older
+    // context-only saves. A saved metronome tempo takes precedence at startup.
+    bindContext(ctx) {
+      const bpm = Number.isFinite(pulse.bpm) ? Math.round(pulse.bpm) : null;
+      if (bpm >= 30 && bpm <= 300) {
+        pulse.bpm = bpm;
+        if (ctx.get().tempo !== bpm) ctx.set({ tempo: bpm }, { silent: true });
+      } else {
+        pulse.bpm = ctx.get().tempo;
+      }
+      let lastTempo = ctx.get().tempo;
+      ctx.subscribe(() => {
+        const tp = Math.round(ctx.get().tempo);
+        if (tp === lastTempo) return;
+        lastTempo = tp;
+        // The metronome reaches 300. Neither a clamp in the shared context
+        // nor a lower Jam limit should erase a metronome-only setting.
+        if (pulse.bpm > 260 && (tp === 260 || /^#\/jam(?:$|[/?])/.test(location.hash))) return;
+        if (tp >= 30 && tp <= 260 && tp !== pulse.bpm && !songPlaying()) {
+          pulse = { ...pulse, bpm: tp };
+          IntervalStore.setJSON(KEY, pulse);
+          emit();
+        }
+      });
+      emit();
+    },
     setPulse(patch) {
       pulse = { ...pulse, ...patch };
-      try { IntervalStore.set(KEY, JSON.stringify(pulse)); } catch (e) {}
+      IntervalStore.setJSON(KEY, pulse);
       if (patch && typeof patch.bpm === 'number' && !songPlaying()) {
         try {
           const ctx = window.interval && window.interval.context;
@@ -90,7 +115,7 @@
     el.classList.add('is-live');
     let pos = null; try { pos = B.clock && B.clock.position && B.clock.position(); } catch (e) {}
     const t = window.IntervalRhythm.tempo();
-    const spb = (pos && pos.arr && pos.arr.secPerBeat > 0) ? pos.arr.secPerBeat : (60 / Math.max(30, t.bpm || 90));
+    const spb = (pos && pos.arr && pos.arr.secPerBeat > 0) ? pos.arr.secPerBeat : (60 / Math.max(30, t.bpm));
     let key = '', beatInBar = -1;
     if (pos && pos.arr && Number.isFinite(pos.sec)) {
       beatInBar = Math.floor(Math.max(0, pos.sec) / spb);
@@ -129,12 +154,14 @@
     if (!el) return;
     const ico = el.querySelector('.iv-pulsechip-ico');
     if (ico && !ico.firstChild) ico.innerHTML = metroSvg();
-    const t = window.IntervalRhythm.tempo();
+    const t = window.IntervalRhythm.tempo(), th = pulse.thin && pulse.thin.kind;
+    const thTag = { 'two-four': ' · 2 & 4', bars: ' · Silent bars', one: ' · One a bar', off: ' · Off-beats', ramp: ' · Fade out' }[th] || '';
+    const trTag = pulse.trainer && pulse.trainer.on ? ' · Trainer' : '';
     el.querySelector('.iv-pulsechip-bpm').textContent = String(t.bpm);
     el.querySelector('.iv-pulsechip-m').textContent = t.meter;
     el.classList.toggle('is-song', !!t.song);
-    el.setAttribute('aria-label', `Pulse: ${t.bpm} bpm, ${t.meter}${t.owner ? ', the backing track' : t.song ? ', the song playing' : ''}. Open the metronome`);
-    el.title = t.owner ? 'Pulse · The backing track’s tempo' : t.song ? 'Pulse · The song’s tempo while it plays' : 'Pulse · Tempo and metre: open the metronome';
+    el.setAttribute('aria-label', `Pulse: ${t.bpm} bpm, ${t.meter}${thTag}${trTag}${t.owner ? ', the backing track' : t.song ? ', the song playing' : ''}. Open the metronome`);
+    el.title = t.owner ? 'Pulse · The backing track’s tempo' : t.song ? 'Pulse · The song’s tempo while it plays' : `Pulse · Tempo and metre${thTag}${trTag}`;
     syncSwing();
   };
   const mount = () => {
@@ -153,27 +180,39 @@
   watch();
   // the chip may be rebuilt with the bar (a place change): put it back
   addEventListener('hashchange', () => setTimeout(mount, 60));
-  // sync context.tempo -> pulse.bpm whenever context changes outside a song
-  const syncCtx = () => {
-    const ctx = window.interval && window.interval.context;
-    if (!ctx || !ctx.subscribe) { setTimeout(syncCtx, 400); return; }
-    if (ctx.get && ctx.get().tempo && !IntervalStore.get(KEY)) {
-      pulse = { ...pulse, bpm: Math.round(ctx.get().tempo) };
-    } else if (ctx.get && ctx.set && pulse.bpm && Math.round(ctx.get().tempo || 0) !== Math.round(pulse.bpm)) {
-      try { ctx.set({ tempo: Math.round(pulse.bpm) }, { silent: true }); } catch (e) {}
-    }
-    ctx.subscribe(() => {
-      try {
-        const tp = Math.round((ctx.get() && ctx.get().tempo) || 0);
-        if (tp >= 30 && tp <= 280 && tp !== Math.round(pulse.bpm) && !songPlaying()) {
-          pulse = { ...pulse, bpm: tp };
-          try { IntervalStore.set(KEY, JSON.stringify(pulse)); } catch (e) {}
-          emit();
-        }
-      } catch (e) {}
-    });
+  // #/pulse?... deep links open the metronome sheet cleanly without losing the room underneath
+  const parseP = (h) => {
+    const q = String(h || '').split('?')[1];
+    if (!q) return;
+    const sp = new URLSearchParams(q), o = {};
+    if (sp.has('bpm')) o.bpm = +sp.get('bpm');
+    if (sp.has('meter')) o.meter = sp.get('meter');
+    if (sp.has('view')) o.view = sp.get('view');
+    if (sp.has('swing')) o.swing = +sp.get('swing');
+    return Object.keys(o).length ? o : undefined;
   };
-  syncCtx();
+  document.addEventListener('click', (e) => {
+    const a = e.target?.closest?.('a[href^="#/pulse"]');
+    if (!a) return;
+    e.preventDefault(); e.stopPropagation();
+    window.IntervalRhythm.open(parseP(a.getAttribute('href')));
+  }, true);
+  let prevH = '#/stand';
+  const openWhenReady = (o) => {
+    if (window.IVHost && document.querySelector('.iv')) {
+      window.IntervalRhythm.open(o);
+      return;
+    }
+    setTimeout(() => openWhenReady(o), 60);
+  };
+  const deepP = () => {
+    if (!/^#\/pulse\b/.test(location.hash)) { if (location.hash) prevH = location.hash; return; }
+    const o = parseP(location.hash);
+    history.replaceState(null, '', prevH || '#/stand');
+    openWhenReady(o);
+  };
+  deepP();
+  addEventListener('hashchange', deepP);
   // keyboard shortcut M: open the Pulse metronome from any room
   addEventListener('keydown', (e) => {
     if ((e.key !== 'm' && e.key !== 'M') || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;

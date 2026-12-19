@@ -124,11 +124,15 @@
     partnerCandidates: () => (tier('partner') === 'deep' ? 64 : 1),
   };
   document.documentElement.dataset.qAudio = tier('audio');
-  window.addEventListener('iv-quality', (e) => { if (e.detail && e.detail.kind === 'audio') document.documentElement.dataset.qAudio = e.detail.tier; });
+  document.documentElement.dataset.qVisual = tier('visual');
+  window.addEventListener('iv-quality', ({ detail }) => {
+    if (detail?.kind === 'audio') document.documentElement.dataset.qAudio = detail.tier;
+    if (detail?.kind === 'visual') document.documentElement.dataset.qVisual = detail.tier;
+  });
   try {
     if (navigator.getBattery) navigator.getBattery().then((b) => {
-      battery = b;
       const was = tier('visual');
+      battery = b;
       b.addEventListener('chargingchange', () => fire('visual'));
       if (tier('visual') !== was) fire('visual');
     }).catch(() => {});

@@ -1,5 +1,17 @@
+﻿# Derived build/test/research artifacts
+out/
 public/
-__pycache__/
-*.pyc
-.DS_Store
+tmp/
+output/
+node_modules/
+*.f32
+*.apk
+*.zip
+*.wav
+!rooms/*.wav
+optix7cache.db
+Userschris*
+dev/sandbox/
 .codex-attachments/
+!fs.existsSync*
+.7

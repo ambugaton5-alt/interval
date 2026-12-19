@@ -1,0 +1,710 @@
+[
+  {
+    "id": "horse",
+    "title": "A Horse with No Name",
+    "artist": "America",
+    "skill": "Two chords",
+    "instrument": "guitar",
+    "cue": "Listen for the two chords rocking back and forth while the strum keeps moving.",
+    "video": "na47wMFfQCo",
+    "start": 0,
+    "uploader": "RHINO",
+    "reference": {
+      "reading": "E15",
+      "section": "the-chart-leaves-decisions-open",
+      "tip": "Learn the two chords first. Then mute the strings and see how much of the song you can play with just the strum."
+    }
+  },
+  {
+    "id": "birds",
+    "title": "Three Little Birds",
+    "artist": "Bob Marley & The Wailers",
+    "skill": "Three chords in one key",
+    "instrument": "guitar",
+    "cue": "Listen between the strong beats for the short chord strokes that give the groove its lift.",
+    "video": "HNBCVM4KbUM",
+    "start": 0,
+    "uploader": "BobMarleyVEVO",
+    "reference": {
+      "reading": "E16",
+      "section": "same-attacks-different-lengths",
+      "tip": "Copy the short chords between the beats. Let one ring a little longer and listen to what happens to the bounce."
+    }
+  },
+  {
+    "id": "heaven",
+    "title": "Knockin’ on Heaven’s Door",
+    "artist": "Bob Dylan",
+    "skill": "Open chord changes",
+    "instrument": "guitar",
+    "cue": "The first two chords come back in the same order, then the ending changes.",
+    "video": "rm9coqlk8fY",
+    "start": 0,
+    "uploader": "BobDylanVEVO",
+    "source": "https://www.fender.com/articles/chords/learn-to-play-knockin-on-heavens-door",
+    "reference": {
+      "reading": "E18",
+      "section": "similar-passages-need-different-labels",
+      "tip": "Try a simple version of the two phrases. Both start on G, then D. Land on Am the first time and C the next."
+    }
+  },
+  {
+    "id": "zombie",
+    "title": "Zombie",
+    "artist": "The Cranberries",
+    "skill": "Four-chord loop",
+    "instrument": "guitar",
+    "cue": "Follow the same four chords as the guitar moves from a quiet verse to a much louder chorus.",
+    "video": "6Ejga4kJUts",
+    "start": 0,
+    "uploader": "TheCranberriesVEVO",
+    "reference": {
+      "reading": "E13",
+      "section": "form-can-change-while-the-chords-dont",
+      "after": "Em–C–G–D",
+      "tip": "Try the four chords above for both verse and chorus. Can you make the chorus arrive with just a change in your strum?"
+    }
+  },
+  {
+    "id": "rising-sun",
+    "title": "House of the Rising Sun",
+    "artist": "The Animals",
+    "skill": "Strumming in six",
+    "instrument": "guitar",
+    "cue": "Count two groups of three as the guitar sweeps up through each chord and comes back down.",
+    "video": "MJkr0DWbhTk",
+    "start": 0,
+    "uploader": "The Animals - Topic",
+    "reference": {
+      "reading": "E04",
+      "section": "metre-how-beats-are-grouped",
+      "after": "a bass note on each beat",
+      "tip": "Count “one la li, two la li” over the opening. Pick through Am with your foot tapping just the one and the two."
+    }
+  },
+  {
+    "id": "creep",
+    "title": "Creep",
+    "artist": "Radiohead",
+    "skill": "Major to minor",
+    "instrument": "guitar",
+    "cue": "Listen for C turning to Cm as one note slips down a fret.",
+    "video": "XFkzRNyygfk",
+    "start": 12,
+    "uploader": "Radiohead",
+    "source": "https://www.studybass.com/lessons/harmony/borrowed-chords/",
+    "reference": {
+      "reading": "E08",
+      "section": "borrowed-chords",
+      "after": "A sinks one fret",
+      "tip": "Hear C turn to Cm? Play C, Cm, then G. Sing E–E♭–D as you change chords."
+    }
+  },
+  {
+    "id": "seven-nation",
+    "title": "Seven Nation Army",
+    "artist": "The White Stripes",
+    "skill": "One-string riffs",
+    "instrument": "guitar",
+    "cue": "Hum the opening riff and notice where the long notes leave space before the next climb.",
+    "video": "0J2QdDbelmY",
+    "start": 0,
+    "uploader": "The White Stripes"
+  },
+  {
+    "id": "blitzkrieg",
+    "title": "Blitzkrieg Bop",
+    "artist": "Ramones",
+    "skill": "Power chords",
+    "instrument": "guitar",
+    "cue": "Hear how the chords move in short bursts while the picking keeps its fast, steady pulse.",
+    "video": "268C3N2dDYk",
+    "start": 0,
+    "uploader": "Ramones"
+  },
+  {
+    "id": "everlong",
+    "title": "Everlong",
+    "artist": "Foo Fighters",
+    "skill": "Drop D",
+    "instrument": "guitar",
+    "cue": "Listen for the low note moving under the ringing higher notes of the opening riff.",
+    "video": "eBG7P-K-r1Y",
+    "start": 0,
+    "uploader": "foofightersVEVO",
+    "reference": {
+      "reading": "E26",
+      "section": "drop-d",
+      "tip": "Tune to drop D and learn the low notes of the intro first. Listen for what stays ringing above them."
+    }
+  },
+  {
+    "id": "pride",
+    "title": "Pride and Joy",
+    "artist": "Stevie Ray Vaughan & Double Trouble",
+    "skill": "Twelve-bar blues",
+    "instrument": "guitar",
+    "cue": "Follow the bass through a verse and hear the little turn that leads back to the start.",
+    "video": "I3MTGhRC82s",
+    "start": 0,
+    "uploader": "stevierayvaughnVEVO",
+    "reference": {
+      "reading": "E27",
+      "section": "the-form-and-its-variations",
+      "tip": "Count twelve bars from the first vocal line. Learn the bass movement into the last two bars and back to the top."
+    }
+  },
+  {
+    "id": "dust",
+    "title": "Dust in the Wind",
+    "artist": "Kansas",
+    "skill": "Fingerpicking",
+    "instrument": "guitar",
+    "cue": "Follow the thumb’s steady bass notes while a second tune moves above them.",
+    "video": "tH2w6Oxx0kQ",
+    "start": 0,
+    "uploader": "kansasVEVO"
+  },
+  {
+    "id": "riptide",
+    "title": "Riptide",
+    "artist": "Vance Joy",
+    "skill": "Three-chord strumming",
+    "instrument": "uke",
+    "cue": "Listen for two quick changes, then the extra time on the third chord.",
+    "video": "uJ_1HMAGb4k",
+    "start": 0,
+    "uploader": "Mushroom",
+    "source": "https://liveukulele.com/songs/riptide-vance-joy/",
+    "reference": {
+      "reading": "E05",
+      "section": "what-a-capo-changes-and-what-it-doesnt",
+      "tip": "Learn the Am, G and C shapes. Put the capo at the first fret to play along. That Am shape now sounds B♭ minor."
+    }
+  },
+  {
+    "id": "yours",
+    "title": "I’m Yours",
+    "artist": "Jason Mraz",
+    "skill": "Four-chord loop",
+    "instrument": "uke",
+    "cue": "Hear the little gaps between the chords that make the rhythm bounce.",
+    "video": "EkHTsc9PU2A",
+    "start": 0,
+    "uploader": "Jason Mraz"
+  },
+  {
+    "id": "rainbow",
+    "title": "Over the Rainbow",
+    "artist": "Israel Kamakawiwoʻole",
+    "skill": "Island strumming",
+    "instrument": "uke",
+    "cue": "Follow the light, even strum as the chords change underneath the voice.",
+    "video": "V1bFr2SWP1I",
+    "start": 0,
+    "uploader": "Mountain Apple Company Inc"
+  },
+  {
+    "id": "with-or-without",
+    "title": "With or Without You",
+    "artist": "U2",
+    "skill": "Steady bass roots",
+    "instrument": "bass",
+    "cue": "Hear the stream of short, even bass notes carrying on as the pitch changes.",
+    "video": "ujNeHIo7oTE",
+    "start": 0,
+    "uploader": "U2VEVO",
+    "reference": {
+      "reading": "E11",
+      "section": "hearing-a-part-inside-a-band",
+      "after": "In a full recording",
+      "tip": "Follow the bass through one turn of the opening. Sing the four notes, then find them on your instrument."
+    }
+  },
+  {
+    "id": "foggy",
+    "title": "Foggy Mountain Breakdown",
+    "artist": "Flatt & Scruggs",
+    "skill": "Banjo rolls",
+    "instrument": "banjo",
+    "cue": "Listen for the high notes that keep coming back between the moving melody notes.",
+    "video": "QUvBAj7IncI",
+    "start": 0,
+    "uploader": "Lester Flatt - Topic",
+    "reference": {
+      "reading": "E35",
+      "section": "banjo",
+      "after": "a short, high G",
+      "tip": "Listen for the high fifth string between the melody notes. Learn one turn of the opening roll slowly. Where does your thumb bring that high note back?"
+    }
+  },
+  {
+    "id": "octave",
+    "title": "Over the Rainbow",
+    "artist": "Judy Garland",
+    "skill": "An octave by ear",
+    "instrument": "guitar",
+    "cue": "Sing the first leap of the tune.",
+    "video": "XW5nIlIfR5s",
+    "start": 0,
+    "uploader": "Judy Garland - Topic",
+    "source": "https://static.pbslearningmedia.org/media/media_files/Best_Music_Lesson_Ever_-_What_makes_%E2%80%9COver_the_Rainbow%E2%80%9D_work_-_Informational_Text.pdf#page=1",
+    "reference": {
+      "reading": "E01",
+      "section": "one-after-the-other-or-together",
+      "tip": "Sing the first leap of the tune. Play the low note, then try to land an octave higher without sliding up to it."
+    }
+  },
+  {
+    "id": "joy",
+    "title": "Joy to the World",
+    "artist": "Nat King Cole",
+    "skill": "Descending major scale",
+    "instrument": "guitar",
+    "cue": "Play a major scale from the top down in even notes.",
+    "video": "vIBNSvLYtIE",
+    "start": 0,
+    "uploader": "Nat King Cole Trio - Topic",
+    "source": "https://www.guitarland.com/Music10/FGA/Lecture11.html",
+    "reference": {
+      "reading": "E02",
+      "section": "what-makes-major-major",
+      "tip": "Play a major scale from the top down in even notes. Give it the rhythm of the opening line. When did it turn into a tune?"
+    }
+  },
+  {
+    "id": "teen-spirit",
+    "title": "Smells Like Teen Spirit",
+    "artist": "Nirvana",
+    "skill": "Movable power chords",
+    "instrument": "guitar",
+    "cue": "Play the four opening power chords once each.",
+    "video": "hTWKbfoikeg",
+    "start": 0,
+    "uploader": "NirvanaVEVO",
+    "source": "https://www.guitarclub.io/blog/smells-like-teen-spirit-guitar-lesson-nirvana",
+    "reference": {
+      "reading": "E03",
+      "section": "a-power-chord-leaves-the-third-out",
+      "tip": "Play the four opening power chords once each. Now put the muted strokes back in. How much of the riff was in your strumming hand?"
+    }
+  },
+  {
+    "id": "thrill",
+    "title": "The Thrill Is Gone",
+    "artist": "B.B. King",
+    "skill": "Vibrato",
+    "instrument": "guitar",
+    "cue": "Copy just the first long guitar note.",
+    "video": "kpC69qIe02E",
+    "start": 0,
+    "uploader": "B.B. King - Topic",
+    "source": "https://www.guitarworld.com/lessons/artist-lessons/how-to-play-bb-king-the-thrill-is-gone"
+  },
+  {
+    "id": "survive",
+    "title": "I Will Survive",
+    "artist": "Gloria Gaynor",
+    "skill": "Moving round the circle",
+    "instrument": "guitar",
+    "cue": "When the voice comes in, play just the roots A, D, G, C, F.",
+    "video": "E0Yz1s2rwPE",
+    "start": 0,
+    "uploader": "Gloria Gaynor - Topic",
+    "source": "https://musictheory.pugetsound.edu/hw/MusicTheory.pdf#page=77",
+    "reference": {
+      "reading": "E07",
+      "section": "fifths-in-a-progression",
+      "after": "Walk anticlockwise",
+      "tip": "When the voice comes in, play just the roots A, D, G, C, F. Trace those five stops on the circle."
+    }
+  },
+  {
+    "id": "something",
+    "title": "Something",
+    "artist": "The Beatles",
+    "skill": "A line inside the chords",
+    "instrument": "guitar",
+    "cue": "Try C, Cmaj7, C7 and F over the start of the verse.",
+    "video": "VWO3nEuWo4k",
+    "start": 0,
+    "uploader": "The Beatles - Topic",
+    "source": "https://www.recmusicbeatles.com/public/files/awp/s.html",
+    "reference": {
+      "reading": "E09",
+      "section": "from-the-line-to-the-fretboard",
+      "after": "A one-semitone move",
+      "tip": "Try C, Cmaj7, C7 and F over the start of the verse. Find C–B–B♭–A on one string. Can you still hear that line when you strum?"
+    }
+  },
+  {
+    "id": "fifth",
+    "title": "Symphony No. 5 in C Minor",
+    "artist": "Beethoven · Berliner Philharmoniker",
+    "skill": "Repeating a motif",
+    "instrument": "guitar",
+    "cue": "Tap the first four sounds.",
+    "video": "TPDW4tCILXE",
+    "start": 0,
+    "uploader": "Berliner Philharmoniker - Topic",
+    "source": "https://www.dallassymphony.org/wp-content/uploads/2020/12/Beethoven-at-250-TG.pdf#page=21",
+    "reference": {
+      "reading": "E12",
+      "section": "motifs-a-small-idea-worth-repeating",
+      "tip": "Tap the first four sounds. Play them on one string, then answer a little lower. What tells you it’s the same idea?"
+    }
+  },
+  {
+    "id": "billie",
+    "title": "Billie Jean",
+    "artist": "Michael Jackson",
+    "skill": "Layers in an arrangement",
+    "instrument": "guitar",
+    "cue": "Tap the drum beat.",
+    "video": "Kr4EQDVETuA",
+    "start": 0,
+    "uploader": "Michael Jackson - Topic",
+    "source": "https://theartofrockmusic.voices.wooster.edu/wp-content/uploads/sites/180/2015/01/Billie-Jean-Michael-Jackson-1983-1.pdf#page=2",
+    "reference": {
+      "reading": "E14",
+      "section": "texture",
+      "after": "Density is how much",
+      "tip": "Tap the drum beat. Add the bass riff with your voice. Keep both going while the keyboard slips in."
+    }
+  },
+  {
+    "id": "standing",
+    "title": "I Saw Her Standing There",
+    "artist": "The Beatles",
+    "skill": "Counting in",
+    "instrument": "guitar",
+    "cue": "Take your tempo from Paul’s count.",
+    "video": "oxwAB3SECtc",
+    "start": 0,
+    "uploader": "The Beatles - Topic",
+    "source": "https://www.beatlesbible.com/songs/i-saw-her-standing-there/"
+  },
+  {
+    "id": "jack-diane",
+    "title": "Jack & Diane",
+    "artist": "John Mellencamp",
+    "skill": "Triads on the top strings",
+    "instrument": "guitar",
+    "cue": "Wait for the big opening chords to give way to the verse.",
+    "video": "qcca2DzOlOc",
+    "start": 0,
+    "uploader": "John Mellencamp - Topic",
+    "source": "https://guitarlessons365.com/jack-and-diane-guitar-chords-lesson-john-cougar-mellencamp/",
+    "reference": {
+      "reading": "E19",
+      "section": "take-the-shape-to-other-chords",
+      "tip": "Wait for the big opening chords to give way to the verse. Learn the small chords on the three thinnest strings. Can you sing the top note of each?"
+    }
+  },
+  {
+    "id": "brown-eyed",
+    "title": "Brown Eyed Girl",
+    "artist": "Van Morrison",
+    "skill": "Harmonising in thirds",
+    "instrument": "guitar",
+    "cue": "Pick out the upper tune of the intro.",
+    "video": "UfmkgQRmmeE",
+    "start": 0,
+    "uploader": "VanMorrisonVEVO",
+    "source": "https://guitarlessons365.com/brown-eyed-girl-guitar-lesson-van-morrison/"
+  },
+  {
+    "id": "everybody",
+    "title": "Everybody Hurts",
+    "artist": "R.E.M.",
+    "skill": "Letting an arpeggio ring",
+    "instrument": "guitar",
+    "cue": "Pick through D and G with the opening guitar.",
+    "video": "tKRznjaIIyw",
+    "start": 0,
+    "uploader": "R.E.M. - Topic",
+    "source": "https://static1.squarespace.com/static/5d354739752cf40001dccc1d/t/5e86b738c806bd1197527d64/1585887033106/Everybody%2BHurts.pdf#page=1",
+    "reference": {
+      "reading": "E21",
+      "section": "whats-still-sounding-on-beat-3",
+      "tip": "Pick through D and G with the opening guitar. Let the strings ring together, then stop each note as the next begins. Which sounds closer?"
+    }
+  },
+  {
+    "id": "thunder",
+    "title": "Thunderstruck",
+    "artist": "AC/DC",
+    "skill": "Open-string pedal",
+    "instrument": "guitar",
+    "cue": "There’s another way to keep a note present.",
+    "video": "v2AC41dglnM",
+    "start": 0,
+    "uploader": "acdcVEVO",
+    "source": "https://www.guitareo.com/riff/how-to-play-thunderstruck/"
+  },
+  {
+    "id": "sandman",
+    "title": "Mister Sandman",
+    "artist": "Chet Atkins",
+    "skill": "Melody over a moving bass",
+    "instrument": "guitar",
+    "cue": "Hum the melody.",
+    "video": "dfsG1ukihl4",
+    "start": 0,
+    "uploader": "Chet Atkins - Topic",
+    "source": "https://www.fundamental-changes.com/chet-atkins-mr-sandman-guitar-lesson-2/"
+  },
+  {
+    "id": "all-the-things",
+    "title": "All the Things You Are",
+    "artist": "Ella Fitzgerald",
+    "skill": "Thirds in the melody",
+    "instrument": "guitar",
+    "cue": "Listen for the long notes in the main tune.",
+    "video": "ASNSS_G62zw",
+    "start": 0,
+    "uploader": "Ella Fitzgerald - Topic",
+    "source": "https://www.voicelidjazzguitar.com/jazz-guitar-blog/jazz-guitar-basics-framework-line-melody-thirds",
+    "reference": {
+      "reading": "E29",
+      "section": "thirds-and-sevenths",
+      "tip": "Listen for the long notes in the main tune. Try the first four in the usual chart key. Play the third of each chord in turn, Fm7, B♭m7, E♭7 and A♭maj7."
+    }
+  },
+  {
+    "id": "sunshine",
+    "title": "Sunshine of Your Love",
+    "artist": "Cream",
+    "skill": "Tone control",
+    "instrument": "guitar",
+    "cue": "Listen to the attack of the opening riff, then the rounder guitar sound in the solo.",
+    "video": "f3y8jf01UY8",
+    "start": 0,
+    "uploader": "Cream - Topic",
+    "source": "https://www.guitarworld.com/features/eric-clapton-cream-sunshine-of-your-love-tone"
+  },
+  {
+    "id": "sultans",
+    "title": "Sultans of Swing",
+    "artist": "Dire Straits",
+    "skill": "Major V in minor",
+    "instrument": "guitar",
+    "cue": "Follow Dm, C, B♭ and A through the opening of the verse.",
+    "video": "h0ffIJ7ZO4U",
+    "start": 0,
+    "uploader": "DireStraitsVEVO",
+    "source": "https://musicscene.com.au/lessons/songs/song-analysis/sultans-of-swing/",
+    "reference": {
+      "reading": "E31",
+      "section": "four-progressions",
+      "after": "The Andalusian cadence",
+      "tip": "Follow Dm, C, B♭ and A through the opening of the verse. Swap A for Am once. What happened to the pull back to Dm?"
+    }
+  },
+  {
+    "id": "hit-the-road",
+    "title": "Hit the Road Jack",
+    "artist": "Ray Charles",
+    "skill": "Descending bass",
+    "instrument": "bass",
+    "cue": "Follow the four bass notes downhill.",
+    "video": "SKrw_MWNHIQ",
+    "start": 0,
+    "uploader": "Ray Charles - Topic",
+    "source": "https://www.fachords.com/chord-progression/andalusian-cadence/",
+    "reference": {
+      "reading": "E34",
+      "section": "the-descending-four",
+      "after": "Hit the Road Jack",
+      "tip": "Follow the four bass notes downhill. Sing them back, then play the same descent starting on A."
+    }
+  },
+  {
+    "id": "take-five",
+    "title": "Take Five",
+    "artist": "The Dave Brubeck Quartet",
+    "skill": "Grouping five beats",
+    "instrument": "guitar",
+    "cue": "Count three, then two with the piano.",
+    "video": "-DHuW1h1wHw",
+    "start": 0,
+    "uploader": "DaveBrubeckVEVO",
+    "source": "https://timesignaturemusic.com/en/blog/take-five-time-signature/",
+    "reference": {
+      "reading": "LX-ODDMETER",
+      "section": "reading-the-signature",
+      "after": "Take Five",
+      "tip": "Count three, then two with the piano. Strum once at the start of each group. Can you keep that going when the sax comes in?"
+    }
+  },
+  {
+    "id": "oye",
+    "title": "Oye Como Va",
+    "artist": "Santana",
+    "skill": "The Dorian sixth",
+    "instrument": "guitar",
+    "cue": "Try Am7 and D7 over the opening vamp.",
+    "video": "edDQFmK7HHg",
+    "start": 0,
+    "uploader": "Santana - Topic",
+    "source": "https://musicscene.com.au/lessons/songs/song-analysis/oye-como-va/",
+    "reference": {
+      "reading": "LX-MODES",
+      "section": "where-relative-still-helps",
+      "after": "A Dorian vamp",
+      "tip": "Try Am7 and D7 over the opening vamp. Sing F♯ over D7. It’s the third of that chord and the sixth that gives A Dorian away."
+    }
+  },
+  {
+    "id": "my-girl",
+    "title": "My Girl",
+    "artist": "The Temptations",
+    "skill": "Major pentatonic",
+    "instrument": "guitar",
+    "cue": "Wait for the guitar after the bass.",
+    "video": "eN2LuYD5mm0",
+    "start": 0,
+    "uploader": "The Temptations - Topic",
+    "source": "https://www.guitarclub.io/blog/my-girl-temptations-guitar-lesson-chords",
+    "reference": {
+      "reading": "LX-PENTA",
+      "section": "the-major-side",
+      "tip": "Wait for the guitar after the bass. Find the climb in C major pentatonic. Which note do you hear at both ends?"
+    }
+  },
+  {
+    "id": "wonderwall",
+    "title": "Wonderwall",
+    "artist": "Oasis",
+    "skill": "Common tones",
+    "instrument": "guitar",
+    "cue": "Keep your ring and little fingers on the two thinnest strings through the intro.",
+    "video": "6hzrDeceEKc",
+    "start": 0,
+    "uploader": "Oasis",
+    "source": "https://www.fender.com/play/lessons/wonderwall-intro-verse",
+    "reference": {
+      "reading": "LX-ONENOTE",
+      "section": "making-it-useful",
+      "after": "Pick a note and keep it",
+      "tip": "Keep your ring and little fingers on the two thinnest strings through the intro. Pick just the top note after each change. What changes underneath it?"
+    }
+  },
+  {
+    "id": "money",
+    "title": "Money",
+    "artist": "Pink Floyd",
+    "skill": "Counting seven",
+    "instrument": "bass",
+    "cue": "Count seven with the cash register.",
+    "video": "2aW7HweAf3o",
+    "start": 0,
+    "uploader": "Pink Floyd",
+    "source": "https://pfco.neptunepinkfloyd.co.uk/band/interviews/art-rev/art-mojo98.html",
+    "reference": {
+      "reading": "HX-PROG",
+      "section": "bars-that-arent-four",
+      "after": "Pink Floyd",
+      "tip": "Count seven with the cash register. Keep counting as the bass comes in, then learn one turn of the riff."
+    }
+  },
+  {
+    "id": "barracuda",
+    "title": "Barracuda",
+    "artist": "Heart",
+    "skill": "The gallop",
+    "instrument": "guitar",
+    "cue": "Copy the opening gallop on one low string.",
+    "video": "VdOkQ6THDVw",
+    "start": 0,
+    "uploader": "HeartVEVO",
+    "source": "https://www.ubisoft.com/en-gb/game/rocksmith/plus/news-updates/2TxQTgbcJoVVTTgFYOUaEZ/break-it-down-barracuda-by-heart",
+    "reference": {
+      "reading": "HX-RIFF",
+      "section": "choose-the-right-hand",
+      "after": "A gallop makes it",
+      "tip": "Copy the opening gallop on one low string. Fit one long note and two short ones into each beat."
+    }
+  },
+  {
+    "id": "trooper",
+    "title": "The Trooper",
+    "artist": "Iron Maiden",
+    "skill": "Twin guitar harmony",
+    "instrument": "guitar",
+    "cue": "When the guitars split, follow the lower tune.",
+    "video": "X4bgXH3sJ2Q",
+    "start": 0,
+    "uploader": "Iron Maiden",
+    "source": "https://www2.jmro.org.au/index.php/main/article/download/36/33#page=8",
+    "reference": {
+      "reading": "HX-TWIN",
+      "section": "the-gap-that-keeps-changing",
+      "tip": "When the guitars split, follow the lower tune. Learn that line, then sing the upper one as you play."
+    }
+  },
+  {
+    "id": "rational",
+    "title": "Rational Gaze",
+    "artist": "Meshuggah",
+    "skill": "A riff against a steady beat",
+    "instrument": "guitar",
+    "cue": "Tap four with the cymbal.",
+    "video": "9IiP-Vdx_F8",
+    "start": 0,
+    "uploader": "Meshuggah",
+    "source": "https://www.jonathanpieslak.com/meshuggah.html",
+    "reference": {
+      "reading": "HX-POLY",
+      "section": "the-long-version",
+      "tip": "Tap four with the cymbal. Keep your foot there as you pick out just the first hit of each guitar loop. Where does that hit land next?"
+    }
+  },
+  {
+    "id": "sabbath",
+    "title": "Black Sabbath",
+    "artist": "Black Sabbath",
+    "skill": "The tritone",
+    "instrument": "guitar",
+    "cue": "Hear where the opening riff turns uneasy?",
+    "video": "zBj4HtEWFGY",
+    "start": 31,
+    "uploader": "Black Sabbath - Topic",
+    "source": "https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/20/71/81/47/2020718147/2020718147.pdf#page=58",
+    "reference": {
+      "reading": "HX-SCALES",
+      "section": "riffs-borrow-solos-choose",
+      "after": "a tritone there",
+      "tip": "Hear where the opening riff turns uneasy? Try a tritone above the low note. Move that note one fret higher to a fifth and compare."
+    }
+  },
+  {
+    "id": "outshined",
+    "title": "Outshined",
+    "artist": "Soundgarden",
+    "skill": "Drop D power chords",
+    "instrument": "guitar",
+    "cue": "Tune to drop D.",
+    "video": "n5FA1ReVRN0",
+    "start": 0,
+    "uploader": "Soundgarden - Topic",
+    "source": "https://www.fender.com/play/lessons/song-outshined"
+  },
+  {
+    "id": "levee",
+    "title": "When the Levee Breaks",
+    "artist": "Led Zeppelin",
+    "skill": "Following the backbeat",
+    "instrument": "guitar",
+    "cue": "Count four over the opening drums.",
+    "video": "JM3fodiK9rY",
+    "start": 0,
+    "uploader": "Led Zeppelin",
+    "source": "https://articles.roland.com/behind-the-beat-when-the-levee-breaks-by-led-zeppelin/",
+    "reference": {
+      "reading": "HX-DRUMS",
+      "section": "follow-the-snare",
+      "tip": "Count four over the opening drums. Catch the snare on two and four with a muted strum. Keep it going when the other instruments come in."
+    }
+  }
+]

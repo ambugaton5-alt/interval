@@ -19,7 +19,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         (this.lookahead = !1),
         (this.view = l("div", { class: "iv-page iv-jam" })),
         (this.view.__jam = this),
-        (window.IVJam = { snapshot: () => this.snapshot(), restore: (s) => this.restoreSnapshot(s) }),
+        (window.IVJam = { snapshot: () => this.snapshot(), restore: (s) => this.restoreSnapshot(s), openPin: (s,c) => this.openPin(s,c) }),
         t.appendChild(this.view),
         (this.boardHost = l("div", { class: "iv-jam-neck" })),
         (this.gridHost = l("div", { class: "iv-jam-grid" })),
@@ -42,7 +42,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
             this.boardFitted = !1;
           }
           let o = e.context.get();
-          if (n?.kind !== "prefs" && this.songMode()) {
+          if (this.jamShown() && !this.selectingSong && n?.kind !== "prefs" && this.songMode() && !window.IntervalBand.barIssue(this.song())) {
             let S = this.song(),
               id = window.IntervalBand.songId,
               m = this.modeOf(o.scale),
@@ -97,19 +97,27 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           !n.playing &&
             this.playing &&
             ((this.playing = !1),
+            !this.bandStarting && this.jamShown() && this.api.announce("Band stopped"),
             (this.lookahead = !1),
             (this.pos = { bar: -1, step: -1, chord: this.pos.chord }),
             this.render());
         }),
         matchMedia("(max-width: 700px)").addEventListener?.("change", () => ((this.boardFitted = !1), this.render())),
         matchMedia("(max-width: 640px)").addEventListener?.("change", () => this.view?.isConnected && ((this.boardFitted = !1), this.render())),
+        ["(forced-colors: active)", "(max-height: 705px)"].forEach(q =>
+          matchMedia(q).addEventListener?.("change", () => this.view?.isConnected && this.phoneStage() && this.render())),
         matchMedia("(orientation: landscape) and (max-height: 520px)").addEventListener?.("change", () => this.view?.isConnected && this.render()),
-        addEventListener("resize", () => this.fitDeck()),
+        // A link can open over Jam itself. Back may restore the same hash,
+        // so distinguish the preview entry from a dialog above it.
+        addEventListener("popstate", event => {
+          if (this.pending?.entry && event.state?.ivPreset !== this.pending.entry) this.cancelPreview();
+        }),
         addEventListener("hashchange", () => {
           if (this.pending?.listening && !/^#\/jam(?:$|[/?])/.test(location.hash)) {
             this.pending.listening = false;
             window.IntervalBand.stop();
           }
+          if (this.pending?.guided && !/^#\/jam(?:$|[/?])/.test(location.hash)) this.cancelPreview();
         }),
         document.addEventListener("pointerdown", (n) => {
           this.view
@@ -125,8 +133,25 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         }),
         window.IntervalBand?.subscribe(() => {
           let n = window.IntervalBand;
-          (this.playing && this.st.engine === "band" && !n.looping && e.audio.isExternal?.() && e.audio.stopAll(),
-            this.bandStarting ? this.render() : this.bandHost.isConnected && this.renderBand());
+          if (n.writeConflict !== this.lastConflict) {
+            this.lastConflict = n.writeConflict;
+            if (this.jamShown()) this.render();
+          }
+          if (n.unsavedSong && !this.view.querySelector(".ivj-unsaved") && this.jamShown()) this.render();
+          if (this.playing && this.st.engine === "band" && !n.looping && e.audio.isExternal?.()) e.audio.stopAll();
+          // Sample loading, the first scheduled batch and adoption all emit.
+          // Keep Cancel under the pointer while the status changes.
+          if (this.bandStarting) {
+            const button = this.startButton, label = this.startLabel();
+            if (button?.isConnected && button.getAttribute("aria-description") !== label) {
+              button.querySelector(".iv-btn-t").textContent = label;
+              button.setAttribute("aria-description", label);
+            }
+          }
+          if (this.bandHost.isConnected) this.renderBand();
+        }),
+        window.IntervalBand?.recorder?.subscribe(() => {
+          this.api.paintTransport?.();
         }),
         this.render());
     },
@@ -234,34 +259,61 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         o
       );
     },
-    editSong(t, e) {
+    refuseBar(song, target) {
+      const B = window.IntervalBand;
+      const issue = B?.barIssue(song) || (target && B?.barIssue(B.songs[target]));
+      if (!issue) return false;
+      this.api.receipt({ text: "Your song is unchanged", detail: issue });
+      return true;
+    },
+    editSong(t, e, nextPass = false) {
       let n = window.IntervalBand,
         o = n.songId,
         s = this.song();
       if (!s) return;
-      (this.songUndo.push(JSON.stringify({ s, sec: this.songSec })),
-        this.songUndo.length > 60 && this.songUndo.shift());
       let i = structuredClone(s);
+      t(i);
+      if (this.refuseBar(i, o)) return false;
+      // Only reverse the fields touched by this edit. Key, tempo, mixer and
+      // meter can move independently while a chord edit waits on the stack.
+      const fields = [...new Set([...Object.keys(s), ...Object.keys(i)])]
+        .filter(k => JSON.stringify(s[k]) !== JSON.stringify(i[k]));
+      const before = JSON.stringify({ id: o, s, fields, sec: this.songSec, nextPass });
+      (this.songUndo.push(before),
+        this.songUndo.length > 60 && this.songUndo.shift());
       (this.undoLog.push("song"),
         this.undoLog.length > 120 && this.undoLog.shift(),
-        t(i),
         (i.edited = !0),
         n.saveSong(o, i),
         this.save(),
         (this._sfSig = null),
-        this.songPlaying() && n.updateLoop({ song: i }),
+        this.songPlaying() && n.updateLoop({ song: i }, nextPass),
         e && this.api.announce(e),
         this.render());
     },
     undoSong() {
       let t = this.songUndo.pop();
       if (!t) return;
-      let { s: e, sec: n } = JSON.parse(t);
-      (window.IntervalBand.saveSong(window.IntervalBand.songId, e),
+      let { id, s: prior, fields, sec: n, nextPass } = JSON.parse(t);
+      if (id !== window.IntervalBand.songId) return;
+      const e = structuredClone(this.song());
+      for (const k of [...fields, "edited"]) {
+        if (k in prior) e[k] = prior[k];
+        else delete e[k];
+      }
+      if (fields.includes("meter") || fields.includes("key") || fields.includes("tempo")) {
+        const [num, den] = e.meter.split("/").map(Number);
+        this.selectingSong = true;
+        try {
+          this.api.context.set({ tonic: window.IntervalBand.ivTonic(e.key.tonic), scale: this.scaleOf(e.key.mode),
+            meter: { n: num, d: den }, tempo: e.tempo }, { why: "undo", silent: true });
+        } finally { this.selectingSong = false; }
+      }
+      (window.IntervalBand.saveSong(id, e),
         (this._sfSig = null),
         (this.songSec = this.st.songSec = Math.min(n | 0, e.sections.length - 1)),
         (this.songCell = null),
-        this.songPlaying() && window.IntervalBand.updateLoop({ song: e }),
+        this.songPlaying() && window.IntervalBand.updateLoop({ song: e }, nextPass),
         this.api.announce("Undone"),
         this.render());
     },
@@ -269,12 +321,17 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       return this.playing && !!window.IntervalBand?.songPlaying;
     },
     openSong(t, { quiet: e = !1, restoring = false } = {}) {
+      if (this.refuseBar(IntervalStore.getJSON("interval.band.v1")?.songs?.[t], t)) return false;
       this.cancelPreview();
       let n = window.IntervalBand,
         P = this.song();
-      (!restoring && P && n.songId !== t && n.saveSong(n.songId, { ...P, beatId: n.prefs.beatId || null }),
-        this.playing && this.api.audio.stopAll(),
-        n.useSong(t),
+      if (!restoring && P && n.songId !== t && !n.barIssue(P) && (P.beatId || null) !== (n.prefs.beatId || null))
+        n.saveSong(n.songId, { ...P, beatId: n.prefs.beatId || null });
+      if (!n.useSong(t)) {
+        this.api.receipt({ text: "Track unavailable", detail: "It may have been removed in another tab." });
+        return false;
+      }
+      (this.playing && this.api.audio.stopAll(),
         (this.songUndo = []),
         (this._sfSig = null),
         (this.songSec = 0),
@@ -288,22 +345,29 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         a = this.scaleOf(o.key.mode);
       (this.st.repeat !== "chord" && (this.st.repeat = o.sections.length > 1 ? "song" : "section"), this.save());
       let M = (o.meter || "4/4").split("/").map(Number);
-      (o.style && o.style !== n.prefs.style && n.applyStyle(o.style),
-        n.usePlayers(o.band),
-        n.useBeat(o.beatId && n.prefs.beats[o.beatId] ? o.beatId : null),
-        this.rhythm?.update(),
-        i.letter !== s.tonic.letter ||
+      o.style && o.style !== n.prefs.style && n.applyStyle(o.style);
+      n.usePlayers(o.band);
+      n.useBeat(o.beatId && n.prefs.beats[o.beatId] ? o.beatId : null);
+      this.rhythm?.update();
+      if (i.letter !== s.tonic.letter ||
         (i.acc || 0) !== (s.tonic.acc || 0) ||
         a !== s.scale ||
         o.tempo !== s.tempo ||
         M[0] !== s.meter.n ||
-        M[1] !== s.meter.d
-          ? this.api.context.set(
-              { tonic: i, scale: a, tempo: o.tempo, meter: { n: M[0], d: M[1] } },
-              { why: `${o.title} is in ${o.key.tonic} ${a === "major" || a === "minor" ? a : ve[a].name}` },
-            )
-          : this.render(),
-        e || this.api.announce(`${o.title}: ${o.sections.length} sections`));
+        M[1] !== s.meter.d) {
+        this.selectingSong = true;
+        try {
+          this.api.context.set(
+            { tonic: i, scale: a, tempo: o.tempo, meter: { n: M[0], d: M[1] } },
+            { why: `${o.title} is in ${o.key.tonic} ${a === "major" || a === "minor" ? a : ve[a].name}` },
+          );
+        } finally {
+          this.selectingSong = false;
+        }
+      } else {
+        this.render();
+      }
+      e || this.api.announce(`${o.title}: ${o.sections.length} sections`);
     },
     selectSection(t) {
       ((this.songSec = t),
@@ -336,14 +400,14 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         changes = this.sectionChanges(e, t, opts.completeLoops);
       let c = e.sections.length === 1,
         u = c && this.prevFormName && e.title === this.prevFormName;
-      this.editSong(
+      if (this.editSong(
         (a) => {
           let r = a.sections[n];
           Object.assign(r, changes);
           if (u) a.title = t.name;
         },
         opts.quiet ? null : c ? `Playing ${t.name}` : `${o.name} now plays ${t.name}`,
-      );
+      ) === false) return;
       ((this.songCell = null), (this.pos.chord = 0), (this.startAt = 0));
       if (!opts.quiet) {
         this.api.receipt({
@@ -364,11 +428,13 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         groove: this.st.groove || null,
         songId: n && n.songId ? n.songId : null,
         song: s ? JSON.parse(JSON.stringify(s)) : null,
+        response: this.responseRecord(this.responseState(true)),
         songSec: this.songSec || 0,
         songCell: this.songCell ? JSON.parse(JSON.stringify(this.songCell)) : null,
         selection: this.selection(),
         mix: n?.prefs ? structuredClone({ players: n.prefs.players, room: n.prefs.room,
-          energy: n.prefs.energy, bleed: n.prefs.bleed, beatId: n.prefs.beatId }) : null,
+          energy: n.prefs.energy, bleed: n.prefs.bleed, beatId: n.prefs.beatId,
+          beat: n.prefs.beats?.[n.prefs.beatId] || null }) : null,
         style: n && n.prefs ? n.prefs.style : null,
         rig: n && n.prefs ? n.prefs.rig || null : null,
         arc: n && typeof n.getArc === "function" ? n.getArc() : null,
@@ -385,9 +451,63 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         repeatTouched: !!this.st.repeatTouched,
       };
     },
-    restoreSnapshot(snap, { selectOnly = false } = {}) {
+    openPin(snap, setup) {
+      if (!this.jamShown() || this.pending) return;
+      if (!snap?.song) return this.restoreSnapshot(snap);
+      const B = window.IntervalBand, id = snap.songId;
+      const disk = IntervalStore.getJSON("interval.band.v1"), saved = disk?.songs?.[id];
+      const current = B.unsavedSong?.id === id ? B.unsavedSong.song : saved;
+      if (this.refuseBar(current)) return;
+      const same = id === B.songId && JSON.stringify(current) === JSON.stringify(this.song());
+      const changed = JSON.stringify(current) !== JSON.stringify(snap.song) ||
+        (snap.mix?.beat && JSON.stringify(disk?.beats?.[snap.mix.beatId]) !== JSON.stringify(snap.mix.beat));
+      this.pinCopy = changed ? snap : null;
+      if (!current) return this.render();
+      if (!same) {
+        if (!this.restoreSnapshot(snap, { selectOnly: true })) return;
+      } else {
+        // A pin is navigation. Keep the live session and its edit history.
+        if (!this.playing && !changed) {
+          if (snap.response) this.restoreResponse(snap.response);
+          this.songSec = this.st.songSec = snap.songSec || 0;
+          this.restoreSelection(snap.selection);
+          this.save();
+        }
+        this.render();
+      }
+      // The live song owns its key and tempo. Restore only the instrument
+      // from the pin, and never treat that navigation as a song edit.
+      if (!this.playing && setup?.instrument) {
+        const {instrument,tuning,capo,hand} = setup;
+        this.selectingSong = true;
+        try { this.api.context.set({instrument,tuning,capo,hand}, {silent:true}); }
+        finally { this.selectingSong = false; }
+      }
+    },
+    loadTrackBrowser() {
+      return ivLate("track-browser.js?v=@@HASH:track-browser.js@@", () => !!window.IntervalTrackBrowser);
+    },
+    async openVersion(snap, options) {
+      if (!window.IntervalTrackBrowser) {
+        try { await this.loadTrackBrowser(); }
+        catch {
+          this.api.receipt({text:"Versions unavailable. Try again."});
+          return false;
+        }
+      }
+      if (options?.current && !options.current()) return false;
+      return window.IntervalTrackBrowser.openVersion(this, snap, options);
+    },
+    restoreSnapshot(snap, opts = {}) {
+      this.selectingSong = true;
+      try { return this.applySnapshot(snap, opts); }
+      finally { this.selectingSong = false; }
+    },
+    applySnapshot(snap, { selectOnly = false } = {}) {
       if (!snap || !this.api) return false;
+      if (this.refuseBar(snap.song, snap.songId)) return false;
       let n = window.IntervalBand;
+      if (selectOnly && snap.song && !n.songs[snap.songId]) return false;
       this.playing && this.api.audio.stopAll();
       if (snap.form) this.st.form = snap.form;
       if (snap.custom !== undefined) this.st.custom = snap.custom ? JSON.parse(JSON.stringify(snap.custom)) : null;
@@ -403,7 +523,12 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         let sid = snap.songId || "pinned-" + Date.now().toString(36);
         let cloned = JSON.parse(JSON.stringify(snap.song));
         if (!selectOnly) n.saveSong(sid, cloned);
-        this.openSong(sid, { quiet: !0, restoring: true });
+        if (this.openSong(sid, { quiet: !0, restoring: true }) === false) return false;
+        if (selectOnly && JSON.stringify(n.songs[sid]) !== JSON.stringify(cloned)) {
+          // The original was changed elsewhere. Its live setup wins too.
+          this.render();
+          return true;
+        }
         if (typeof snap.songSec === "number" && snap.songSec >= 0 && snap.songSec < (cloned.sections?.length || 1)) {
           this.songSec = this.st.songSec = snap.songSec;
         }
@@ -417,7 +542,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       if (snap.repeat !== undefined) this.st.repeat = snap.repeat;
       if (snap.mix && n) {
         const { players, room, energy, bleed, beatId } = snap.mix;
-        n.setPrefs({ players: structuredClone(players), room, energy, bleed, beatId });
+        n.setPrefs({ players: structuredClone(players), room, energy, bleed, beatId }, { restoring: true });
       }
       if (snap.rig !== undefined && n && typeof n.setRig === "function") {
         try { n.setRig(snap.rig); } catch {}
@@ -428,11 +553,14 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       if (snap.spice != null && n && typeof n.setSpice === "function") {
         try { n.setSpice(snap.spice); } catch {}
       }
+      this.restoreResponse(snap.response ?? snap.song?.jamResponse);
       this.pos.chord = 0;
       this.startAt = 0;
       this.restoreSelection(snap.selection);
       this.save();
-      if (snap.ctx) {
+      // openSong already synchronized a selected song's key, meter and tempo.
+      const restoreContext = !selectOnly || !snap.song;
+      if (restoreContext && snap.ctx) {
         this.linkKey = !0;
         try {
           this.api.context.set(
@@ -441,7 +569,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           );
         } catch {}
         this.linkKey = !1;
-      } else if (snap.tempo && this.api.context.get().tempo !== snap.tempo) {
+      } else if (restoreContext && snap.tempo && this.api.context.get().tempo !== snap.tempo) {
         this.api.context.set({ tempo: snap.tempo }, { why: "undo", silent: !0 });
       }
       this.render();
@@ -454,9 +582,54 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       let t = this.api.context.get();
       return fe(t.tonic, t.scale);
     },
+    // Keep the simplified numeral for the scale reader. The neck and the
+    // audition need the same full chord as the arranger, including slash bass.
+    readChord(token, numeral, ctx) {
+      const base = as(numeral, ctx.tonic), band = window.IntervalBand;
+      if (!token || !band) return base;
+      const theory = band.mods.theory, chord = band.chordOf(token);
+      if (!chord || !theory.QUALITIES[chord.q]) return base;
+      const key = { tonic: band.tonicName(ctx.tonic), mode: this.modeOf(ctx.scale) };
+      const pcs = theory.chordPcs(chord, key), symbol = theory.chordName(chord, key);
+      const roles = { 0: "R", 2: "2", 3: "3", 4: "3", 5: "4", 6: "5", 7: "5", 8: "♯5",
+        9: chord.q === "dim7" ? "7" : "6", 10: "7", 11: "7", 13: "9", 14: "9", 15: "9", 17: "11", 18: "11", 21: "13" };
+      const tones = theory.QUALITIES[chord.q].iv.map((d, i) => ({ pc: pcs[i], fn: roles[d], semis: d % 12, interval: d }));
+      return { numeral, symbol, root: band.ivTonic(symbol.match(/^[A-G][♯♭#b]?/)[0]), rootPc: pcs[0],
+        quality: ({ 7: "dom7", m7: "min7", m7b5: "hdim7" })[chord.q] || chord.q,
+        bassPc: chord.bass == null ? null : theory.mod12(theory.tonicPc(key) + chord.bass),
+        tones, byPc: new Map(tones.map((tone) => [tone.pc, tone])) };
+    },
+    // The editor keeps its written cells. Names, notes, auditions and cues
+    // follow the same section neighbours and substitutions as the arranger.
+    performedForm() {
+      const B = window.IntervalBand, form = this.form();
+      if (!this.songMode() || !B?.soundingSections || !form.full) return form;
+      const song = this.song(), si = this.secIdx(), only = this.repeat() === "section" ? si : undefined;
+      const marks = this.songPlaying() && B.soundingMarks();
+      const keys = [song, si, only, form, marks, B.getSpice(), window.IntervalBrain, this.repeat()];
+      if (this._performed?.keys.every((x,i) => x === keys[i])) return this._performed.form;
+      let sections;
+      if (marks?.length) {
+        sections = song.sections.map(() => []);
+        for (const m of marks) sections[m.si]?.push(B.romanOf(m.chord));
+      } else {
+        sections = B.soundingSections(song, only).map(bars => bars.flatMap(bar => bar.split(",")));
+      }
+      const full = sections[si];
+      if (full?.length !== form.full.length) return form;
+      const mode = this.modeOf(this.api.context.get().scale);
+      const result = { ...form, full, bars: full.map(token => B.ivNumeral(token, mode)) };
+      this._performed = { keys, form: result, sections };
+      return result;
+    },
     chords() {
-      let t = this.api.context.get();
-      return this.form().bars.map((e) => as(e, t.tonic));
+      const ctx = this.api.context.get(), form = this.performedForm();
+      const sig = JSON.stringify([ctx.tonic, ctx.scale, form.bars, form.full]);
+      if (sig !== this._chordSig) {
+        this._chords = form.bars.map((num, i) => this.readChord(form.full?.[i], num, ctx));
+        this._chordSig = sig;
+      }
+      return this._chords;
     },
     // what each change lasts, in bars (library forms can change twice in a bar)
     durs() {
@@ -470,26 +643,20 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       let t = this.api.context.get();
       if (this.songMode()) {
         let s = this.song();
+        if (window.IntervalBand.barIssue(s)) return null;
         return { song: s, tonic: t.tonic, scale: t.scale, tempo: t.tempo, meter: t.meter, title: s.title };
       }
       return this.hasBand() ? { tonic: t.tonic, scale: t.scale, tempo: t.tempo, meter: t.meter, bars: this.bandBars().bars, title: this.form().name } : null;
     },
     bandBars() {
-      let t = this.form(),
-        e = t.full || t.bars.map((r) => window.IntervalBand.rnToken(r)),
-        n = this.durs(),
-        o = [],
-        s = [],
-        i = 0;
-      e.forEach((r, c) => {
-        (s.push(r), (i += n[c]), i >= 0.999 && (o.push(s.join(",")), (s = []), (i = 0)));
-      });
-      if ((s.length && o.push(s.join(",")), this.vamp())) {
+      const t = this.form();
+      if (this.vamp()) {
+        const e = t.full || t.bars.map((r) => window.IntervalBand.rnToken(r));
         let r = e[Math.max(0, this.pos.chord)] || e[0];
         return { bars: [r], first: Math.max(0, this.pos.chord) };
       }
       // start the loop at the bar holding the chosen chord
-      let a = this.changeBar(this.startAt || 0);
+      let o = this.formBars(t), a = this.changeBar(this.startAt || 0);
       return { bars: o.slice(a.bar).concat(o.slice(0, a.bar)), first: a.first };
     },
     changeBar(t) {
@@ -502,27 +669,36 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       return { bar: s, first: Math.max(0, i) };
     },
     names() {
-      let t = this.form(),
+      let t = this.performedForm(),
         e = this.api.context.get();
       return t.full && window.IntervalBand
         ? window.IntervalBand.changeNames(t.full, e.tonic, t.lib?.mode || e.scale)
         : null;
     },
     readings() {
-      let t = this.api.context.get(),
-        e = JSON.stringify([t.tonic, t.scale, this.form().bars]);
+      let t = this.api.context.get(), form = this.performedForm(),
+        e = JSON.stringify([t.tonic, t.scale, form.bars, form.full]);
       return (this._rsig !== e && ((this._rsig = e), (this._r = Ni(this.key(), this.chords()))), this._r);
     },
     previewBars(e) {
       const B = window.IntervalBand, ctx = this.api.context.get();
-      history.replaceState(null, "", "#/jam");
-      this.cancelPreview();
-      if (this.playing || this.bandStarting) this.api.audio.stopAll();
+      // Validate before normalising individual tokens. A slash bass must never
+      // hide the rest of a split bar or silently discard a pending sketch.
+      if (this.refuseBar({ sections: [{ roman: e.bars }] })) return;
       let song, names;
       try {
-        const bars = e.bars.trim().split(/\s+/).map(normJamRoman);
+        const bars = e.bars.trim().split(/\s+/).map(bar => bar.split(",").map(raw => {
+          const token = B.rnToken(raw);
+          try {
+            const chord = B.chordOf(token);
+            if (Number.isFinite(chord.root) && (chord.bass == null || Number.isFinite(chord.bass))) return token;
+          } catch {}
+          if (token.includes("/")) throw new Error();
+          const simple = normJamRoman(token);
+          no(simple);
+          return simple;
+        }).join(","));
         if (bars.length > 32) throw new Error();
-        bars.forEach(bar => no(bar));
         const tonic = e.key ? pt(e.key).sp : ctx.tonic;
         const scale = ve[e.scale] ? e.scale : e.mode === "minor" ? "minor" : e.key ? "major" : ctx.scale;
         const style = B.STYLES[e.style] ? e.style : B.prefs.style;
@@ -530,24 +706,58 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         const [n, d] = String(e.meter).split("/").map(Number);
         const meter = B.METERS[e.meter] ? { n, d } : groove ? oo(groove) : ctx.meter;
         const tempo = +e.tempo >= 40 && +e.tempo <= 240 ? Math.round(+e.tempo) : ctx.tempo;
-        names = B.changeNames(bars, tonic, scale);
+        names = B.changeNames(bars.flatMap(bar => bar.split(",")), tonic, scale);
         song = B.loopSong({ tonic, scale, tempo, meter, bars, style,
-          players: style !== B.prefs.style && B.prefs.followStyle ? B.lineup(style, B.prefs.players) : B.prefs.players,
+          players: e.routine === true || e.band ? B.defaultBand(style) :
+            style !== B.prefs.style && B.prefs.followStyle ? B.lineup(style, B.prefs.players) : B.prefs.players,
+          preview: e.routine === true || !!e.band,
           title: e.name || (e.from === "circle" ? "Circle progression" : "Your progression") });
         song.sections[0].bars = bars.length;
         song.sections[0].chords = song.sections[0].chords.slice(0, bars.length);
         song.edited = true;
-        song.beatId = B.prefs.beatId;
+        if (e.routine === true) {
+          song.sections[0].energy = 2;
+          // Both practice charts use the same piano for the written guide.
+          Object.assign(song.band.keys,{on:true,voice:"piano",part:"comp"});
+          song.spice = 0;
+          // Leave the guitar part open when the player takes a chorus.
+          if (e.step === "improvise") song.band.gtr.on = false;
+        } else if (!e.band) song.beatId = B.prefs.beatId;
         delete song.master;
+        if (e.region && window.IntervalScene) {
+          const sc = window.IntervalScene.normalize({ region: e.region });
+          if (sc.region) { this.st.posLo = sc.region.from; this.save(); }
+        }
       } catch {
         this.api.receipt({ text: "Couldn’t read this progression", detail: "Your song is unchanged." });
         return;
       }
-      const source = e.from === "circle" ? "Circle" : e.ret || e.from === "library" ? "Library" : "Link";
-      const draft = this.pending = { song, names, source, params: e };
+      this.offerSong(e, song, names);
+    },
+    offerSong(e, song, names) {
+      const entry = e.band && performance.now();
+      history.replaceState(entry ? {...history.state, ivPreset:entry} : history.state, "", "#/jam");
+      this.cancelPreview();
+      // A suggested preset leaves the active transport running until a
+      // deliberate Stop, Audition or successful Keep.
+      if (!e.band) {
+        if (this.bandStarting) this.cancelStart();
+        if (this.playing) this.api.audio.stopAll();
+      }
+      const source = e.from === "circle" ? "Circle" : e.from === "shapes" && !e.ret ? "Neck" : e.ret || e.from === "library" ? "Library" : "Link";
+      const draft = this.pending = { song, names, source, params:e, entry, guided:!!e.ret || source === "Neck" || e.routine === true };
+      if (e.routine === true) draft.response = {study:true,
+        choice:e.step === "improvise" ? {mode:"responsive"} : {mode:"steady",guide:true}};
       this.render();
+      if (draft.guided) {
+        // Forward can rebuild a silent preview after we clean the URL.
+        // Remember only its input on the originating visit, never playback.
+        const from = this.api.libraryOrigin?.();
+        if (from) from.preview = e;
+        this.api.announce((e.routine === true ? "Practice" : e.ret ? "Lesson" : "Neck") + " preview. " + song.title + ". Your song is unchanged.");
+        return;
+      }
       this.api.receipt({ text: source + " preview", detail: "Your song is unchanged. Undo closes the preview.",
-        action: e.ret ? { label: "Back to lesson", href: "#/library/" + encodeURIComponent(e.ret.split("#")[0]) } : null,
         undo: () => { if (this.pending === draft) this.undoAny(); } });
     },
     async auditionPreview() {
@@ -557,41 +767,108 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         draft.listening = false;
         B.stop();
         this.render();
+        this.api.announce("Preview stopped");
         return;
       }
+      if (this.bandStarting) this.cancelStart();
       this.api.audio.stopAll();
-      draft.listening = true;
+      const attempt = draft.listening = {};
       this.render();
+      let started = false;
       try {
-        if (await B.previewTrack({ id: "handoff", song: draft.song })) return;
-      } catch {
-        if (this.pending === draft) this.api.announce("Couldn’t play this preview. Try again.");
+        started = await B.previewTrack({ id: "handoff", song: draft.song }, {responseState:draft.response});
+      } catch {}
+      if (this.pending !== draft || draft.listening !== attempt) return;
+      if (started) return this.api.announce("Preview playing");
+      draft.listening = false;
+      this.render();
+      this.api.receipt({ text: "Couldn’t play this preview", detail: "Choose Play preview to try again." });
+    },
+    focusBar() {
+      if (!this.jamShown()) return;
+      const bar = this.view.querySelector(".iv-jam-bar:is(.is-edit,.is-sel,.is-now) button");
+      bar?.focus({ preventScroll: true });
+      bar?.scrollIntoView({block:"nearest",inline:"nearest"});
+    },
+    saveButton(options, busy) {
+      const button = W(options);
+      // Keep the keyboard position through a repaint. The action guards
+      // against repeat activation until the pending write settles.
+      if (busy) {
+        button.setAttribute("aria-busy", "true");
+        button.setAttribute("aria-disabled", "true");
+        button.querySelector(".iv-btn-t").textContent = "Saving…";
       }
-      if (this.pending === draft) {
-        draft.listening = false;
-        this.render();
-      }
+      return button;
     },
     previewControls(draft) {
+      const keep = this.saveButton({k:"jam-keep",label:"Keep as new",kind:draft.guided ? "" : "is-primary",
+        onClick:()=>this.keepPreview()}, draft.saving);
+      if (draft.guided) {
+        const {song, names, params} = draft;
+        if (params.routine === true) return params.showBand(draft, keep, () => this.cancelPreview());
+        const neck = draft.source === "Neck";
+        const [id, block] = (params.ret || "").split("#");
+        const from = this.api.libraryOrigin?.();
+        const path = "#/library/" + encodeURIComponent(id);
+        const href = neck ? (from?.atlas ? from.href : "#/fretboard/shapes") : from?.href.split("?")[0] === path ? from.href :
+          path + (block ? "?ret=" + encodeURIComponent(block) : "");
+        // Keep split chords together in their original measure. The saved
+        // chart is unrelated to this audition and returns on Discard.
+        let i = 0;
+        const measures = params.bars.trim().split(/\s+/).map((bar,n) =>
+          l("li",null,l("small",null,"Bar " + (n+1)),
+            l("strong",null,bar.split(",").map(()=>names[i++]).join(" · "))));
+        return l("section", {class:"ivj-lesson-preview","data-k":"jam-preview","aria-labelledby":"jam-preview-title"},
+          W({k:"jam-return",label:neck ? "Back to neck" : from?.label === "Reference" ? "Back to reference" : "Back to lesson",
+            icon:"back",kind:"is-quiet",href}),
+          l("div",{class:"iv-kicker"},neck ? "Neck preview" : "Lesson preview"),
+          l("h1",{class:"iv-h",id:"jam-preview-title"},song.title),
+          l("p",null,song.key.tonic + " " + song.key.mode + " · " + song.tempo + " bpm · " + song.meter + " · " + measures.length + (measures.length === 1 ? " bar" : " bars")),
+          l("ol",{"aria-label":"Preview chords"},measures),
+          l("p",null,"Your song is unchanged. Keep this as a new song to edit or loop it."),
+          l("div",{class:"iv-row"},
+            keep,
+            W({k:"jam-discard",label:"Discard",kind:"is-quiet",onClick:()=>this.cancelPreview()})));
+      }
       return l("div", { class: "iv-jam-head ivj-head", "data-k": "jam-preview" },
         l("strong", null, draft.source + " · " + draft.names.join(" – ")),
         W({ k: "jam-audition", label: draft.listening ? "Stop preview" : "Audition", onClick: () => this.auditionPreview() }),
-        W({ k: "jam-keep", label: "Keep as new", kind: "is-primary", onClick: () => this.keepPreview() }),
+        keep,
         W({ k: "jam-discard", label: "Discard", kind: "is-quiet", onClick: () => this.cancelPreview() }));
     },
-    keepPreview() {
+    async keepPreview() {
       const draft = this.pending, B = window.IntervalBand;
-      if (!draft) return;
+      if (!draft || draft.saving || this.refuseBar(draft.song)) return;
       const snap = this.snapshot();
-      const id = B.keepNewSong(draft.song);
+      const request = draft.saving = {};
+      const current = () => this.pending === draft && draft.saving === request;
+      this.render();
+      let id;
+      const copy = {...draft.song};
+      if (draft.response) {
+        // The isolated audition always uses the written harmony. A kept
+        // song follows Jam's Harmony control just like any editable copy.
+        delete copy.spice;
+        copy.jamResponse = this.responseRecord(draft.response);
+      }
+      try { id = await B.commitPreview(copy, current); } catch {}
+      if (!current()) return;
+      draft.saving = null;
       if (!id) {
-        this.api.receipt({ text: "Couldn’t save this song", detail: "The preview is still here. Free some space and choose Keep as new again." });
+        this.render();
+        this.api.receipt({ text: "Couldn’t save this song", detail: "The preview is still here. Try Keep as new again." });
         return;
       }
+      const returnFocus = document.activeElement?.dataset.k === "jam-keep";
       const e = draft.params;
+      if (this.bandStarting) this.cancelStart();
+      if (draft.response) B.setSpice(0);
       this.cancelPreview();
       this.st.engine = "band";
       this.openSong(id, { quiet: true, restoring: true });
+      if (draft.response) this.responseState().cueMode = draft.response.nextNote === false ? "off" : "note";
+      if (draft.five) this.responseState().five = draft.five;
       this.st.returnTo = e.ret || null;
       this.st.returnVariant = e.variant || null;
       if (e.groove && An.some(g => g.id === e.groove)) this.st.groove = e.groove;
@@ -600,7 +877,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       if (e.adjust != null) this.st.adjust = e.adjust !== "0";
       if (e.follow != null) this.st.follow = e.follow !== "0";
       this.st.hold = e.hold === "1";
-      this.st.repeat = this.st.hold ? "chord" : "section";
+      this.st.repeat = this.st.hold ? "chord" : draft.song.sections.length > 1 ? "song" : "section";
       this.pos.chord = this.startAt = Math.max(0, Math.min(draft.names.length - 1, +e.chord | 0));
       // Persist a pointer, never another copy that could overwrite newer edits.
       delete snap.song;
@@ -608,9 +885,10 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       const token = this.restoreHandoffUndo();
       this.save();
       this.render();
+      if (returnFocus) this.focusBar();
       this.api.receipt({ text: "Kept “" + draft.song.title + "” as a new song",
         detail: "Undo brings back the song you had before. Both are kept in Songs.",
-        undo: () => { if (token && this.browserUndo.at(-1) === token && B.songId === id) this.undoAny(); } });
+        undo: () => { if (token && this.browserUndo.at(-1) === token && B.songId === id) this.undoFromControl(); } });
     },
     restoreHandoffUndo() {
       const token = this.st.keptFrom, B = window.IntervalBand;
@@ -621,30 +899,81 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     },
     cancelPreview() {
       if (!this.pending) return;
+      // Discard and Keep resolve this visit. Back has already changed visits.
+      const from = this.api.libraryOrigin?.();
+      if (from?.preview && from.preview === this.pending.params) delete from.preview;
       if (this.pending.listening) window.IntervalBand.stop();
       this.pending = null;
       this.render();
     },
     route(t, e = {}) {
-      if (e.bars && window.IntervalBand) return this.previewBars(e);
+      if (window.IntervalBand?.barIssue(this.song())) return;
+      const visitId = this.studyVisit = {};
+      if (e.study === "major-minor") {
+        const hash = location.hash;
+        const current = () => location.hash === hash && this.studyVisit === visitId && this.jamShown();
+        return ivStudyLoad().then(study => {
+          if (current()) {
+            this.studyTools = study;
+            this.previewBars(study.preview(e));
+          }
+        }, () => {
+          if (current()) this.api.receipt({text:"Practice couldn’t load", detail:"Return to Practice and try again."});
+        });
+      }
+      const visit = this.api.visit, point = visit?.here();
+      const preview = visit?.origin()?.preview;
+      if (preview && !this.pending && !this.playing && location.hash === "#/jam")
+        return this.previewBars(preview);
+      // Restore only a cursor in the same stopped song. Never restore an
+      // old song snapshot, seek a live band, or trigger a chord audition.
+      if (point?.selection && !this.playing && !this.pending &&
+          point.selection.id === window.IntervalBand?.songId && point.section === this.secIdx()) {
+        this.restoreSelection(point.selection);
+        this.render();
+        return;
+      }
+      if (e.from === "shapes" && e.fit === "1" && visit?.origin()?.atlas) {
+        // The neck and Jam already share the key. This visit is navigation,
+        // not an edit to push onto the song's Undo stack.
+        history.replaceState(history.state, "", "#/jam");
+        if (this.mismatch()) this.fitForm();
+        this.render();
+        return;
+      }
+      if (e.bars) return window.IntervalBand && this.previewBars(e);
       const form = t[0] && window.IntervalBand && this.findForm(t[0]);
+      const preset = e.band?.startsWith("lib:") && window.IntervalBand?.progById(e.band.slice(4));
+      if ((preset || form?.lib) && this.refuseBar({ sections: [preset || form.lib] })) return;
       if (form && (e.from || e.key) && !e.band)
-        return this.previewBars({ name: form.name, mode: form.mode, scale: form.scale, ...e, bars: form.bars.join(" ") });
+        return this.previewBars({ name: form.name, mode: form.mode, scale: form.scale, ...e, bars: this.formBars(form).join(" ") });
       if (t[0] === "neck") return history.replaceState(null, "", "#/jam");
-      // heavy library v1: #/jam?band=lib:<progression> or ?band=tpl:<track> opens it the way a tap on a preset does:
-      // a new track with the band that plays that style, in the key the link names. The player's own tracks are kept
-      // (an untouched preset is swapped in place, an edited one stays in Songs).
-      if (e.band && /^(tpl|lib):[\w-]+$/.test(e.band) && window.IntervalBand) {
-        this.pushBrowserUndo && this.pushBrowserUndo("Loaded from link");
-        if (e.key)
-          try {
-            this.api.context.set({ tonic: pt(e.key).sp }, { why: "from the Library", silent: !0 });
-          } catch {}
-        return (history.replaceState(null, "", "#/jam"), this.loadPreset(e.band));
+      // Legacy links describe a new arrangement. Writing the key to the
+      // shared context here transposes and saves the *current* song.
+      if (e.band) {
+        const B = window.IntervalBand;
+        if (preset) {
+          const d = this.findForm(e.band), scale = this.api.context.get().scale;
+          return this.previewBars({...e, bars:this.formBars(d).join(" "),
+            scale:fo(d,scale) ? scale : Cn(d), tempo:preset.tempo, meter:preset.meter || "4/4",
+            style:preset.style, name:(preset.genres?.[0] || "Loop").replace(/ &.*/, "") + " loop"});
+        }
+        const match = e.band.startsWith("tpl:") && B?.resolveTrack(e.band);
+        const song = match?.track ? B.buildTrackV2Song(match.track) : match?.template?.make();
+        if (song && !this.refuseBar(song)) {
+          if (match.template) song.title = match.template.name;
+          this.offerSong(e,song,[song.title]);
+        }
+        return;
+      }
+      if (t[0] === "studio") {
+        history.replaceState(null, "", "#/jam");
+        this.studioRig = t[1] === "rig";
+        return this.setMode("studio", true);
       }
       if (["song", "band", "rhythm", "progressions", "chords", "drums"].includes(t[0]))
         return (history.replaceState(null, "", "#/jam"), this.openTray(t[0]));
-      let ivPrev = e.from || e.bars ? this.snapshot() : null;
+      let ivPrev = e.from ? this.snapshot() : null;
       let handoffUndoToken = null;
       if (ivPrev) {
         handoffUndoToken = { snap: ivPrev, label: e.from === "circle" ? "Circle handoff" : "Library handoff", rig: ivPrev.rig, arc: ivPrev.arc };
@@ -654,7 +983,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         this.undoLog.push("browser");
       }
       if (e.key) {
-        this.linkKey = !!(e.bars || (t[0] && this.findForm(t[0])));
+        this.linkKey = !!form;
         try {
           this.api.context.set(
             { tonic: pt(e.key).sp, scale: ve[e.scale] ? e.scale : e.mode === "minor" ? "minor" : "major" },
@@ -679,51 +1008,10 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       if (e.style && window.IntervalBand?.applyStyle) {
         try { window.IntervalBand.applyStyle(e.style); } catch {}
       }
-      if (
-        (t[0] && this.findForm(t[0]) && t[0] !== this.st.form && this.pickForm(t[0], { quiet: !!e.quiet || !!e.from }),
-        e.quiet && history.replaceState(null, "", `#/jam${t[0] ? `/${t[0]}` : ""}`),
-        e.bars)
-      ) {
-        let n = e.bars
-          .split(" ")
-          .map((o) => normJamRoman(o))
-          .filter((o) => {
-            try {
-              return (no(o), !0);
-            } catch {
-              return !1;
-            }
-          })
-          .slice(0, 32);
-        let leadParam = e.lead === "penta" ? "pent" : e.lead;
-        (n.length &&
-          ((this.st.custom = {
-            id: "custom",
-            name: e.name || (e.from === "circle" ? "Circle progression" : "Your progression"),
-            mode: e.mode === "minor" ? "minor" : "major",
-            bars: n,
-          }),
-          (this.st.form = "custom"),
-          this.song && this.song() && ((this.prevFormName = this.song().title), this.fillSection(this.st.custom, { quiet: !!ivPrev })),
-          (this.st.hold = e.hold === "1"),
-          leadParam && ["tones", "pent", "key", "chord"].includes(leadParam) && (this.st.lead = leadParam),
-          e.adjust != null && (this.st.adjust = e.adjust !== "0"),
-          e.follow != null && (this.st.follow = e.follow !== "0"),
-          e.hold === "1" && ((this.st.repeat = "chord"), (this.st.repeatTouched = !0)),
-          (this.pos.chord = e.chord != null ? Math.max(0, Math.min(n.length - 1, +e.chord || 0)) : 0),
-          (this.startAt = this.pos.chord),
-          this.save(),
-          this.playing && this.start()),
-          history.replaceState(null, "", "#/jam"),
-          this.render());
-      }
+      if (form && t[0] !== this.st.form) this.pickForm(t[0], { quiet: !!e.quiet || !!e.from });
+      if (e.quiet) history.replaceState(null, "", `#/jam${t[0] ? `/${t[0]}` : ""}`);
       e.fit && (history.replaceState(null, "", "#/jam"), this.mismatch() && this.fitForm());
       if (ivPrev) {
-        // Deduplicate: fillSection pushed a songUndo for the same handoff; drop it so toolbar Undo pops the full browserUndo snapshot cleanly
-        if (e.bars && this.songUndo.length && this.undoLog[this.undoLog.length - 1] === "song") {
-          this.songUndo.pop();
-          this.undoLog.pop();
-        }
         history.replaceState(null, "", "#/jam");
         this.playing && this.start();
         this.render();
@@ -773,11 +1061,31 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         this.render());
     },
     primary() {
-      if (this.pending) return this.auditionPreview();
-      this.playing ? this.api.audio.stopAll() : this.start();
+      if (this.pending && !this.playing && !this.bandStarting) return this.auditionPreview();
+      if (this.bandStarting) return this.cancelStart(true);
+      if (this.playing) return this.api.audio.stopAll();
+      this.songCell = null;
+      this.start();
+    },
+    cancelStart(announce = false) {
+      this.bandStarting = null;
+      window.IntervalBand?.stop();
+      this.render();
+      if (announce) this.api.announce("Band start cancelled");
+    },
+    deactivate() {
+      this.studyVisit = null;
+      // A request still fetching samples has no transport outside Jam yet.
+      if (this.bandStarting) this.cancelStart();
+      if (this.pending?.saving) this.pending.saving = null;
     },
     activate() {
-      if (this.songMode()) {
+      if (window.IntervalBand?.barIssue(this.song())) return;
+      // A direct Jam visit needs the Stand for the first Play checkpoint.
+      // Its stylesheet can reload all the print fonts. Start it with the
+      // room, outside the first downbeat, without holding up playback.
+      window.ivStandLoad?.().catch(() => {});
+      if (this.songMode() && new URLSearchParams(location.hash.split("?")[1]).get("study") !== "major-minor") {
         let id = window.IntervalBand.songId,
           S = this.healKey(this.song(), id),
           x = this.api.context.get(),
@@ -786,12 +1094,13 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           this.modeOf(x.scale) !== S.key.mode &&
           this.api.context.set({ scale: a }, { why: `${S.title} is in ${S.key.mode}`, silent: !0 });
       }
+      this.paintBarChip(this.song(), this.form());
       requestAnimationFrame(() => this.fitBoard(!0));
     },
     pickForm(t, { quiet: e = !1 } = {}) {
       let n = this.findForm(t),
         o = this.api.context.get();
-      if (!n) return;
+      if (!n || (n.lib && this.refuseBar({ sections: [n.lib] }))) return;
       if (this.songMode())
         return (
           (this.prevFormName = this.findForm(this.st.form)?.name),
@@ -835,24 +1144,55 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         this.render());
     },
     start() {
+      if (this.refuseBar(this.song())) return;
       this.songMode() && !this.vamp()
         ? this.startSong(this.secIdx())
         : this.hasBand()
           ? this.startBand()
           : this.startGroove();
     },
-    startSong(t) {
+    startLabel() {
+      return window.IntervalBand?.isLoading?.() ? "Loading sounds…" : "Starting…";
+    },
+    // Replacing the rail also detaches every glazed chord and the neck.
+    // Keep their exposures when Play starts on the bar already in view.
+    startRail(t, change) {
+      if (change != null || this.pos.chord !== 0 || t !== this.songSec || this.song().sections.length !== 1 ||
+          this.playing || this.pending || this.writing() || this._jamCue || !this.boardFitted ||
+          !this.jamShown() || Object.values(this.sheets || {}).some(sh => sh.el.open) ||
+          this._shownSong !== window.IntervalBand.songId || !this._shownTokens ||
+          this._shownTokens !== this.performedForm().full?.join(" ")) return null;
+      return this.view.querySelector(".iv-jam-rail");
+    },
+    showPlaying(rail) {
+      const form = this.performedForm();
+      if (!rail?.isConnected || !this.view.contains(rail) || this.writing() || this.pending ||
+          this._shownTokens !== form.full?.join(" ")) return this.render();
+      this._shownForm = form;
+      this.view.classList.add("is-playing");
+      for (const button of rail.querySelectorAll(".iv-jam-bar > button")) {
+        button.setAttribute("aria-label", button.getAttribute("aria-label").replace(/ — hear this chord$/, " — jump here"));
+      }
+      this.paintRail();
+      this.paintReadout();
+      this.renderBoard();
+      if (this.st.largeCharts && this.shapes()) this.railFollow();
+    },
+    startSong(t, change = null) {
+      this._chartPos = null;
+      const attempt = {};
       let e = window.IntervalBand,
         n = this.api,
         o = n.context.get(),
         s = this.song();
+      const rail = this.startRail(t, change);
       ((this.songSec = t),
         (this.st.songSec = t),
         (this.lookahead = !1),
         (this.bandFirst = 0),
-        (this.pos.chord = 0),
-        (this.bandStarting = !0),
-        this.render(),
+        (this.pos.chord = change ?? 0),
+        (this.bandStarting = attempt),
+        rail ? n.paintTransport() : this.render(),
         e
           .playSong({
             song: s,
@@ -863,12 +1203,16 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
             from: t,
             loop: this.repeat() === "section",
             loopSong: this.repeat() === "song",
-            countIn: this.st.countIn,
+            jump: change == null ? null : this.cells()[change],
+            countIn: change == null && this.st.countIn,
             source: "jam",
+            responseState: this.responseState(),
           })
           .then(
             (ok) => {
+              if (this.bandStarting !== attempt) return;
               if (ok === !1) return ((this.bandStarting = !1), this.render());
+              if (!this.playing) n.announce("Band playing");
               ((this.bandStarting = !1),
                 (this.playing = !0),
                 (this._playStartedAt = Date.now()),
@@ -876,6 +1220,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                 window.IVStand && window.IVStand.checkpoint && window.IVStand.checkpoint(),
                 n.audio.adopt(
                   {
+                    carryJam: true,
                     owner: `Backing track · ${s.title}`,
                     label: "",
                     beats: o.meter.n,
@@ -883,7 +1228,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                     beat: -1,
                     tempo: o.tempo,
                     place: "jam",
-                    href: "#/jam/song",
+                    href: "#/jam",
                   },
                   () => {
                     if (this._playStartedAt && Date.now() - this._playStartedAt >= 8000) this._jamCue = !0;
@@ -891,11 +1236,13 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                     e.stop();
                   },
                 ),
-                this.render(),
+                this.showPlaying(rail),
                 this.rhythm?.tick(),
-                this.bandTick());
+                this.bandTick(),
+                window.IntervalLight?.afterJamTick?.(this.board?.el));
             },
             (i) => {
+              if (this.bandStarting !== attempt) return;
               ((this.bandStarting = !1),
                 this.render(),
                 n.receipt({ text: "The band couldn’t start", detail: String(i?.message || i) }));
@@ -904,6 +1251,8 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     },
     // ── the recorded band plays the progression ──
     startBand() {
+      this._chartPos = null;
+      const attempt = {};
       let t = window.IntervalBand,
         e = this.api,
         n = e.context.get(),
@@ -911,7 +1260,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         s = this.bandBars();
       ((this.lookahead = !1),
         (this.bandFirst = s.first),
-        (this.bandStarting = !0),
+        (this.bandStarting = attempt),
         this.render(),
         t
           .playLoop({
@@ -923,10 +1272,13 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
             countIn: this.st.countIn,
             title: o.name,
             source: "jam",
+            responseState: this.responseState(),
           })
           .then(
             (ok) => {
+              if (this.bandStarting !== attempt) return;
               if (ok === !1) return ((this.bandStarting = !1), this.render());
+              if (!this.playing) e.announce("Band playing");
               ((this.bandStarting = !1),
                 (this.playing = !0),
                 (this._playStartedAt = Date.now()),
@@ -934,6 +1286,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                 window.IVStand && window.IVStand.checkpoint && window.IVStand.checkpoint(),
                 e.audio.adopt(
                   {
+                    carryJam: true,
                     owner: `Jam \xB7 ${o.name}`,
                     label: this.st.countIn ? "Count-in" : "",
                     beats: n.meter.n,
@@ -955,6 +1308,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                 this.bandTick());
             },
             (i) => {
+              if (this.bandStarting !== attempt) return;
               ((this.bandStarting = !1),
                 this.render(),
                 e.receipt({ text: "The band couldn’t start", detail: String(i?.message || i) }));
@@ -974,6 +1328,10 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         (this.lastBeat = null),
         this.render());
       if (t) {
+        if (this.songPlaying() && this._shownForm !== this.performedForm()) {
+          this._shownForm = this.performedForm();
+          if (this._shownTokens !== this._shownForm.full?.join(" ")) this.render();
+        }
         let e = this.chords(),
           n = this.vamp() ? this.pos.chord : t.counting ? -1 : (t.change + (this.bandFirst || 0)) % e.length,
           o = n >= 0 && n !== this.pos.chord,
@@ -982,19 +1340,24 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           (s !== this.lastBeat || o) &&
           ((this.lastBeat = s),
           (this.pos = { bar: t.bar ?? -1, step: s, chord: n < 0 ? this.pos.chord : n, counting: t.counting }),
+          this.response?.paint?.(t),
           this.paintBeat(),
           o)
         )
           ((this.lookahead = !1), this.onChordChange());
         else if (!t.counting) {
           let i = this.nextChange(this.pos.chord),
-            c = Math.max(1, Math.round(1 / (this.durs()[this.pos.chord] || 1))),
-            d = Math.ceil(((t.half % c) + 1) * (t.beats / c)) - 1,
-            a = !this.vamp() && this.st.preview && i !== null && t.beat === d;
+            d = this.durs()[this.pos.chord] < 1 && !t.half ? Math.round(t.beats / 2) - 1 : t.beats - 1,
+            a = !this.vamp() && (this.st.preview || this.response?.study) && i !== null && t.beat === d;
           !this.vamp() && i !== null && t.beat === d && this.preRoll(i);
           a !== this.lookahead && ((this.lookahead = a), this.renderBoard());
         }
-        // jam light v2: the neck and the chart light with the band's own strokes (moments.js `heard`)
+        // Read the audible bar after mounting Now, including a repeated
+        // chord. A tempo edit can replace the mark in the middle of a bar.
+        const prev = this._chartPos;
+        this._chartPos = t;
+        if (!t.counting && t.mark && (!prev?.mark || prev.counting || t.mark.bar !== prev.mark.bar ||
+            t.half !== prev.half || t.inBar + .5 < prev.inBar)) this.lightGrip(t);
         let i = t.counting
           ? "Count-in"
           : (this.names()?.[this.pos.chord] || e[this.pos.chord]?.symbol || "") +
@@ -1004,7 +1367,8 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           (this.lastDockBeat = s),
           this.api.audio.update?.({ label: i, beat: Math.max(-1, s), beats: t.beats, tempo: t.tempo }));
       }
-      requestAnimationFrame(() => this.bandTick());
+      if (this._bandFrame) cancelAnimationFrame(this._bandFrame);
+      this._bandFrame = requestAnimationFrame(() => this.bandTick());
     },
     // ── Interval's own drum machine (odd metres, the groove grid) ──
     startGroove() {
@@ -1012,11 +1376,12 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         e = this.groove(),
         n = this.chords(),
         o = t.instrument(),
-        s = n.map((r) => Tn(r, o, 1).map((c) => c.midi)),
+        s = n.map((r) => this.auditionChord(r)),
         i = this.st.countIn ? 1 : 0,
         a = e.beats * e.sub;
       ((this.lookahead = !1),
         (this.playing = t.audio.startTransport({
+          carryJam: true,
           owner: `Jam \xB7 ${this.form().name}`,
           place: "jam",
           href: "#/jam",
@@ -1049,8 +1414,10 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
               f && d >= 0)
             ) {
               ((this.lookahead = !1), this.onChordChange());
+              if (!c) this.lightGrip(null,e.beats);
               return;
             }
+            if (!c && d >= 0) this.lightGrip(null,e.beats);
             let p = Math.floor(c / e.sub),
               u = this.chordAt(r + 1, i),
               m =
@@ -1080,9 +1447,27 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     },
     nextChange(t) {
       let e = this.chords();
+      if (!e[t] || this.vamp()) return null;
+      const through = this.songMode() && this.repeat() !== "section" &&
+        (this.song().sections.length > 1 || this.repeat() === "off");
       for (let n = 1; n < e.length; n++) {
+        if (through && t + n >= e.length) break;
         let o = (t + n) % e.length;
         if (e[o].symbol !== e[t].symbol) return o;
+      }
+      return null;
+    },
+    nextReading(t, next) {
+      if (next !== null) return this.readings()[next];
+      if (this.vamp() || this.repeat() === "section" || !this.songMode()) return null;
+      const sections = this._performed?.sections;
+      if (!sections) return null;
+      const si = this.secIdx(), ctx = this.api.context.get(), now = this.chords()[t];
+      for (let n = si + 1; n < (this.repeat() === "song" ? si + sections.length + 1 : sections.length); n++) {
+        for (const token of sections[n % sections.length]) {
+          const chord = this.readChord(token, window.IntervalBand.ivNumeral(token, this.modeOf(ctx.scale)), ctx);
+          if (chord.symbol !== now?.symbol) return Ni(this.key(), [chord])[0];
+        }
       }
       return null;
     },
@@ -1111,8 +1496,9 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           nx = w === r && this.playing && !this.vamp();
         (li.classList.toggle("is-now", now), li.classList.toggle("is-next", nx), li.classList.toggle("is-sel", w === a && !this.playing));
         let slot = li.querySelector(".ivj-beat");
-        slot && slot.replaceWith(this.beatSlot(w, a, nx));
+        if (slot && (now || nx || slot.firstChild)) slot.replaceWith(this.beatSlot(w, a, nx));
       });
+      this.paintPair();
     },
     positions() {
       let t = this.api.instrument(),
@@ -1122,20 +1508,21 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       if (this._psig !== o) {
         this._psig = o;
         let s = os(e, t, n);
-        (!s.length && n === "nps" && (s = os(e, t, "caged")), s.length || (s = os(e, t, "neck")), (this._p = s));
+        (!s.length && n === "nps" && (s = os(e, t, "caged")), s.length || (s = os(e, t, "win5")), s.length || (s = os(e, t, "neck")), (this._p = s));
       }
       return this._p;
     },
     position() {
       let t = this.positions(),
-        e = t.find((n) => n.lo === this.st.posLo) || null;
+        e = this.studyTools?.view(this)?.hand || t.find((n) => n.lo === this.st.posLo) || null;
       return (e || ((e = Fi(t, this.st.posLo ?? 5)), e && !e.whole && ((this.st.posLo = e.lo), this.save())), e);
     },
     stepPosition(t) {
       let e = this.positions(),
         n = this.position(),
-        o = Math.max(0, e.indexOf(n)),
+        o = Math.max(0, e.indexOf(n.base || n)),
         s = e[(o + t + e.length) % e.length];
+      if (this.response?.study) this.response.manualPosition = true;
       ((this.st.posLo = s.lo), this.save(), this.renderGuide(), this.renderBoard(!0), this.paintGrips());
     },
     followChord() {
@@ -1163,13 +1550,22 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           : [];
       if (!o.length || o.includes(e)) return;
       let s = o.reduce((x, a) => (Math.abs(n(a) - n(e)) < Math.abs(n(x) - n(e)) ? a : x)),
-        a = this.rangeOf(e),
         b = this.rangeOf(s);
       // camera-calm v1: one move, straight to where the hand is going (framing both, then settling, read as a rubber band)
       this.board.frame(b);
     },
     rangeOf(e) {
       let n = this.api.instrument();
+      // Include open strings and twelve complete stops. Follow a higher hand
+      // position with the same span, without overriding a player's manual pan.
+      if (this.view?.closest('[data-placebar="desk"]') && n.frets >= 12) {
+        const end = e.whole || e.hi <= 12 ? 12 : Math.min(n.frets, e.hi + 1);
+        return end === 12 ? {from:0, to:12, center:0, fill:true} : {from:end-11, to:end, wires:true};
+      }
+      // In landscape Write the editor shares the screen with the neck.
+      // Use the actual playing window, including on the very first fit.
+      if ((this.board?.scroller.clientWidth || innerWidth) <= 520)
+        return { from: e.whole ? 0 : e.lo, to: e.whole ? 5 : Math.min(n.frets, Math.max(e.hi, e.lo + 4)), wires: true };
       return e.whole
         ? { from: 0, to: 12 }
         : window.ivLand({ from: Math.max(0, e.lo - 2), to: Math.min(n.frets, Math.max(e.hi + 2, e.lo + 7)) }, n.frets);
@@ -1223,17 +1619,26 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         o = Math.round(n * window.IntervalBand.barSeconds(t.meter || "4/4", e.tempo));
       return `${t.meter || "4/4"} \xB7 ${n} bars, ${Math.floor(o / 60)}:${String(o % 60).padStart(2, "0")}`;
     },
+    scrollBehavior() {
+      return this.view.closest('[data-motion="reduce"]') || matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    },
     railFollow() {
-      let t = this.view.querySelector(".iv-jam-rail"),
-        e = t?.querySelector(".iv-jam-bar.is-now") || t?.children[Math.max(0, this.pos.chord)];
-      !t ||
-        !e ||
-        t.scrollWidth <= t.clientWidth + 2 ||
-        ((e.offsetLeft < t.scrollLeft + 4 || e.offsetLeft + e.offsetWidth > t.scrollLeft + t.clientWidth - 4) &&
-          t.scrollTo({
-            left: Math.max(0, e.offsetLeft - 12),
-            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-          }));
+      if (this._rfPending) return;
+      this._rfPending = !0;
+      const run = () => {
+        this._rfPending = !1;
+        let t = this.view?.querySelector(".iv-jam-rail"),
+          e = t?.querySelector(".iv-jam-bar.is-now") || t?.children[Math.max(0, this.pos.chord)];
+        !t ||
+          !e ||
+          t.scrollWidth <= t.clientWidth + 2 ||
+          ((e.offsetLeft < t.scrollLeft + 4 || e.offsetLeft + e.offsetWidth > t.scrollLeft + t.clientWidth - 4) &&
+            t.scrollTo({
+              left: Math.max(0, e.offsetLeft - 12),
+              behavior: this.scrollBehavior(),
+            }));
+      };
+      typeof requestAnimationFrame === "function" ? requestAnimationFrame(run) : run();
     },
     // does the beat the drums play fit a metre? (null: the style's own groove, which always fits)
     beatFits(t) {
@@ -1447,16 +1852,23 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     undoBrowser() {
       if (!this.browserUndo?.length) return;
       let prev = this.browserUndo.pop();
-      if (prev.id) {
+      if (prev.id || prev.selectOnly) {
         const song = window.IntervalBand.songs[prev.snap.songId];
         if (!song) return this.api.announce("The previous song is no longer in Songs.");
-        delete this.st.keptFrom;
-        this.restoreSnapshot({ ...prev.snap, song }, { selectOnly: true });
-      } else this.restoreSnapshot(prev.snap);
+        if (prev.id) delete this.st.keptFrom;
+        if (!this.restoreSnapshot({ ...prev.snap, song: prev.snap.song || song }, { selectOnly: true })) return;
+        return this.api.announce("Previous track restored");
+      } else if (!this.restoreSnapshot(prev.snap)) return;
       if (prev.rig) window.IntervalBand?.setRig?.(prev.rig);
       if (prev.arc) window.IntervalBand?.setArc?.(prev.arc);
       this.api.announce("Previous track restored");
       this.render();
+    },
+    undoFromControl() {
+      this.undoAny();
+      // After the last change the key disappears in Play or disables in
+      // Write. Stay on Undo while there are still changes to undo.
+      if (document.activeElement?.dataset.k !== "jam-undo") this.focusBar();
     },
     undoAny() {
       if (this.pending) return this.cancelPreview();
@@ -1490,7 +1902,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     // L3 Unified Job-First Jam Track Browser: strictly lazy-loaded from track-browser.js + tracks-v2.json
     ensureTrackBrowser() {
       let B = window.IntervalBand;
-      let p1 = ivLate("track-browser.js?v=@@HASH:track-browser.js@@", () => !!window.IntervalTrackBrowser);
+      let p1 = this.loadTrackBrowser();
       let p2 = B?.ensureTracksV2 ? B.ensureTracksV2() : Promise.resolve(null);
       let p3 = B?.ensureBandText ? B.ensureBandText() : Promise.resolve(null);
       return Promise.all([p1, p2, p3]);
@@ -1501,9 +1913,9 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         o = this.song(),
         s = B.songId,
         wasPlaying = !!this.playing;
-      if (!entry || !B) return;
+      if (!entry || !B || this.refuseBar(entry)) return;
       let sid = B.newSong(entry.id, { keepKey, tonic: n.tonic, scale: n.scale, roleId });
-      if (o && o.preset && !o.edited && s && s !== sid) B.deleteSong(s);
+      if (o && o.preset && !o.edited && s && s !== sid && !B.unsavedSong) B.deleteSong(s, { unusedPreset: true });
       if (entry.rigId) B.setRig?.(entry.rigId);
       if (entry.arc) B.setArc?.(entry.arc);
       if (entry.mixChain && typeof entry.mixChain.bleed === "number") B.setBleed?.(entry.mixChain.bleed);
@@ -1514,7 +1926,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       this.api.receipt({
         text: `${entry.title} loaded`,
         detail: entry.subtitle || null,
-        undo: () => this.undoAny(),
+        undo: () => this.undoFromControl(),
       });
     },
     // a new track from scratch, straight into the builder (Chris: "easy access to the custom track builder")
@@ -1584,7 +1996,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       else {
         let c = e.progById(t.slice(4)),
           d = this.findForm(t);
-        if (!c || !d) return;
+        if (!c || !d || this.refuseBar({ sections: [c] })) return;
         e.applyStyle(c.style);
         let u = fo(d, n.scale) ? n.scale : Cn(d),
           h = u === n.scale ? n.tonic : Je(Se(n.tonic), u);
@@ -1603,7 +2015,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         e.saveSong(a, { ...e.songs[a], band: e.defaultBand(c.style), style: c.style });
       }
       (e.saveSong(a, { ...e.songs[a], preset: t }),
-        o && o.preset && !o.edited && s && s !== a && e.deleteSong(s),
+        o && o.preset && !o.edited && s && s !== a && !e.unsavedSong && e.deleteSong(s, { unusedPreset: true }),
         (this.songCell = null),
         this.openSong(a, { quiet: !0 }),
         i && this.start(),
@@ -1611,17 +2023,77 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       requestAnimationFrame(() =>
         this.view
           .querySelector(".ivj-preset.is-on")
-          ?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" }),
+          ?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: this.scrollBehavior() }),
       );
     },
+    exportReceipt(state, label) {
+      const message = { requested:"Download started", confirmed:label+" saved", cancelled:"Save cancelled" };
+      this.api.receipt({text:message[state] || "Save failed", detail:label});
+    },
+    draftNotice(band) {
+      const draft = band?.unsavedSong;
+      if (!draft) return null;
+      const { id, song, conflict } = draft;
+      return l("div", { class: "iv-row ivj-unsaved", role: "alert" },
+        l("span", null, draft.recovered ? `Recovered “${song.title}”. The saved song is unchanged.` :
+          `“${song.title}” ${conflict ? "changed in another tab" : "isn’t saved"}. ${draft.recoverable ? "A recovery copy is on this device." : "Only in memory. Keep this tab open."}`),
+        this.saveButton({ k: "jam-retry", label: conflict ? "Save as copy" : "Retry", kind: "is-small",
+          onClick: async () => {
+            if (this.savingDraft) return;
+            this.savingDraft = true;
+            this.render();
+            let result;
+            try { result = await band.commitDraft(draft); } catch {}
+            this.savingDraft = false;
+            const returnFocus = document.activeElement?.dataset.k === "jam-retry";
+            if (result) {
+              if (conflict) this.openSong(result, { restoring: true });
+              else this.render();
+              if (returnFocus) this.focusBar();
+              this.api.receipt({ text: "Song saved" });
+              return;
+            }
+            this.render();
+            this.api.receipt({ text: "Still unsaved", detail: "Keep this tab open or download the draft." });
+          } }, this.savingDraft),
+        W({ k: "jam-draft", label: "Download draft", kind: "is-small is-quiet", onClick: async () => {
+          // A separate restore file keeps both the last saved version and this edit.
+          const backup = IntervalStore.exportAll();
+          const library = JSON.parse(backup.keys["interval.band.v1"] || "{}");
+          const copy = band.newSongId();
+          library.songs = { ...library.songs, [copy]: { ...song, title: song.title + " draft" } };
+          library.songId = copy;
+          backup.keys["interval.band.v1"] = JSON.stringify(library);
+          const result = await IntervalStore.save(JSON.stringify(backup), "interval-with-draft.json");
+          this.exportReceipt(result, "Draft backup");
+        } }));
+    },
     render() {
+      const studio = this.wmode === "studio";
+      if ((studio || this.writing()) && !this.studioStyles) {
+        this.studioStyles = true;
+        ivPlaceStyles("studio")?.then(ok => {
+          if (!ok) {
+            this.studioStyles = false;
+            this.api.receipt({text:"Some editor styles couldn’t load", detail:"Reopen Write to retry."});
+          } else if (this.writing() && this.jamShown() && this.board && this._boardWidth !== this.board.scroller.clientWidth) this.fitBoard(true);
+        });
+      }
       window.IntervalBand?.jamFrom?.(() => this.chartSpec());
+      // Reparenting boardHost during Play / Write resets native scroll.
+      // Preserve the player's view when the aperture is unchanged.
+      const left = this.board?.scroller.scrollLeft;
       let { api: t } = this,
         e = t.context.get(),
         c = this.hasBand();
+      const issue = window.IntervalBand?.barIssue(this.song());
+      if (issue) return be(this.view,
+        l("h2", { class: "iv-h" }, this.song().title),
+        l("p", { role: "alert" }, issue + " Your original is in Songs. Back it up in Settings."),
+        W({ k: "jam-recover-loop", label: "Start a new loop", kind: "is-primary", onClick: () => this.buildNew("loop") }));
       if (c && !this.song() && this.ensureSong()) return;
       let n = this.key(),
-        o = this.form(),
+        o = this.performedForm(),
         s = this.groove(),
         i = this.chords(),
         a = Math.max(0, this.pos.chord),
@@ -1631,12 +2103,14 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         h = this.durs(),
         p = c ? d.STYLES[d.prefs.style] : null,
         S = this.songMode() ? this.song() : null,
+        cells = S ? this.cells() : null,
         R = this.repeat(),
         // Play and Write (12 Dec 2026): a bar is changed only in Write, on its Chords tab, with the band stopped
         writing = this.writing(),
         wtab = writing ? this.wtab() : "",
         X = S && wtab === "chords" && !this.playing ? this.barInHand() : -1,
         onPhone = this.phoneStage(),
+        pair = this.phonePair() && !this.st.largeCharts,
         // what changes how the track looks or is harmonized: beside the sections on a desk, under the neck on a phone
         // the harmony control and the Circle change the chords, so they live in Write; Undo is on Write's tab row
         trackOpts = () => [
@@ -1646,18 +2120,25 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                 label: "Undo",
                 kind: "is-quiet is-small",
                 title: "Undo the last change to the track, reharmonization, or beat",
-                onClick: () => this.undoAny(),
+                onClick: () => this.undoFromControl(),
               })
             : null,
-          this.shapesButton(),
+          c && !onPhone && !writing && !studio && !this.pending ? this.responseButton() : null,
+          studio ? null : this.shapesButton(),
+          this.shapes() ? this.chartSizeButton() : null,
           ivPinButton(),
         ];
+      const inviteEl = !onPhone ? this.inviteLine(S) : null;
+      const deskGrid = !onPhone && !studio && !this.pending && !(S && S.sections.length > 1) && !inviteEl && (!this.shapes() || !this.st.largeCharts);
       ((this.guideHost = this.guideHost || l("div", { class: "iv-jg" })),
         (this.songHost = this.songHost || l("div", { class: "ivj-songtab" })),
         this.view.classList.remove("is-deck", "show-neck", "show-tool"),
         this.view.classList.toggle("is-playing", !!this.playing),
         this.view.classList.toggle("has-band", c),
-        this.view.classList.toggle("no-shapes", !this.shapes()));
+        this.view.classList.toggle("no-shapes", !this.shapes()),
+        (this.view.dataset.jamDesk = deskGrid ? "1" : "0"),
+        (this.view.dataset.jamShapes = this.shapes() ? (this.st.largeCharts ? "large" : "on") : "off"),
+        (this.view.dataset.jamWrite = writing ? (wtab || "1") : "0"));
       let f = (m) =>
           l(
             "button",
@@ -1683,10 +2164,26 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           set: (v) => this.api.context.set({ tempo: Math.max(30, Math.min(260, Math.round(v))) }),
         }),
         window.IntervalRhythm.repaint?.());
+      this._shownForm = o;
+      this._shownSong = d?.songId;
+      this._shownTokens = o.full?.join(" ");
       this.paintBarChip(S, o);
       this._tProvBound || ((this._tProvBound = !0), this.api.setTransportProvider?.("jam", () => this.transportControls()));
       (be(
         this.view,
+        this.draftNotice(d),
+        d?.writeConflict && l("div", { class: "iv-row", role: "alert" }, d.writeConflict,
+          W({ k: "jam-conflict-close", label: "Dismiss", kind: "is-small", onClick: () => { d.clearWriteConflict(); this.render(); } })),
+        this.pinCopy && l("div", { class: "iv-row", role: "status" },
+          `“${this.pinCopy.song.title}” has changed or was removed.${d.songId === this.pinCopy.songId ? " Showing the current song." : ""}`,
+          W({ k: "jam-pin-copy", label: "Keep pinned version as a new song", kind: "is-small", onClick: async () => {
+            const pin = this.pinCopy;
+            if (!pin || this.copyingPin) return;
+            this.copyingPin = true;
+            try { await this.openVersion(pin, { copy: true, current: () => this.pinCopy === pin && this.jamShown() }); }
+            finally { this.copyingPin = false; }
+          } }),
+          W({ k: "jam-pin-close", label: "Dismiss", kind: "is-small is-quiet", onClick: () => { this.pinCopy = null; this.render(); } })),
         // jam head 1: the track is a full-width bar at the top of Jam, not a squeezed title in the app's bar
         // in Write on an upright phone the sections take the track’s place beside the switch, so the chords and the neck keep the screen
         this.lying()
@@ -1698,17 +2195,11 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
               this.modeSwitch(),
             ),
         this.pending ? this.previewControls(this.pending) : null,
-        !onPhone && S && (S.invitation || S.trackV2Id)
-          ? (() => {
-              let tr = S.trackV2Id && d?.resolveTrack?.(S.trackV2Id)?.track;
-              let txt = tr && d.formatInvitation ? d.formatInvitation(tr, e.tonic, e.scale) : S.invitation;
-              return txt ? l("p", { class: "ivj-invite", "data-k": "jam-invite" }, txt) : null;
-            })()
-          : null,
+        inviteEl,
         // S3 + Brain v2.8 + CF2: sections, Reharm Dial (Straight · Colorful · Spicy), Circle popover, Undo, Shapes, Pin
         // phone stage: upright, the sections keep a row of their own; on its side they share the chords' row
         onPhone
-          ? S && S.sections.length > 1 && !this.lying() && !writing
+          ? S && S.sections.length > 1 && !this.lying() && !writing && !pair
             ? l("header", { class: "iv-jam-head ivj-head ivj-head3 is-stage" }, this.sectionNav(S))
             : null
           : l(
@@ -1740,7 +2231,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           : null,
         l(
           "div",
-          { class: "ivj-centre" },
+          { class: this.responseState().study && !writing && !this.pending ? "ivj-centre is-study" : "ivj-centre" },
           this.mismatch()
             ? l(
                 "div",
@@ -1775,49 +2266,52 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
             : null,
           this.chartRow(S, l(
             "ol",
-            { class: `iv-jam-rail${this.shapes() ? " ivj-gripped" : ""}`, "aria-label": S ? `${o.name} chords` : "Progression" },
-            i.map((m, w) => {
-              let y = u?.[w] || m.symbol,
-                v = o.full ? o.full[w].replace(/b(?=[IViv])/g, "♭").replace(/#(?=[IViv])/g, "♯") : o.bars[w],
-                fn = this.fnOf(v),
-                isNext = w === r && this.playing && !this.vamp();
-              return l(
-                "li",
-                {
-                  class: `iv-jam-bar${h[w] < 1 ? " is-half" : ""}${w === a && this.playing ? " is-now" : ""}${isNext ? " is-next" : ""}${w === a && !this.playing ? " is-sel" : ""}${w === X ? " is-edit" : ""}`,
-                  "data-fn": fn || null,
-                },
-                l(
-                  "button",
+            { class: `iv-jam-rail${pair ? " ivj-index" : this.shapes() ? " ivj-gripped" : ""}${this.st.largeCharts ? " is-large" : ""}`, "aria-label": S ? `${o.name} chords` : "Progression" },
+            (() => {
+              const optSeq = !pair && this.shapes() ? this.gripSeq(i.map((m, w) => u?.[w] || m.symbol)) : null;
+              return i.map((m, w) => {
+                let y = u?.[w] || m.symbol,
+                  cell = cells?.[w],
+                  number = cell ? String(cell.bar + 1) + (h[w] < 1 ? (cell.half ? "b" : "a") : "") : String(w + 1),
+                  v = o.full ? o.full[w].replace(/b(?=[IViv])/g, "♭").replace(/#(?=[IViv])/g, "♯") : o.bars[w],
+                  fn = this.fnOf(v),
+                  isNext = w === r && this.playing && !this.vamp();
+                return l(
+                  "li",
                   {
-                    type: "button",
-                    "data-k": `jam-bar-${w}`,
-                    "aria-pressed": S ? String(w === X) : null,
-                    "aria-label": `${h[w] < 1 ? "Half bar" : "Bar"} ${w + 1}: ${y}, ${v}${fn ? `, ${fn}` : ""}${this.readings()?.[w]?.chordMode ? `, ${this.readings()[w].chordMode.name}` : ""}${this.playing ? " — jump here" : S && writing ? " — change this chord" : " — hear this chord"}`,
-                    onpointerdown: (E) => {
-                      E.button > 0 || ((this.pressAt = performance.now()), this.seek(w));
-                    },
-                    onclick: () => {
-                      performance.now() - (this.pressAt || 0) > 700 && this.seek(w);
-                    },
+                    class: `iv-jam-bar${h[w] < 1 ? " is-half" : ""}${w === a && this.playing ? " is-now" : ""}${isNext ? " is-next" : ""}${w === a && !this.playing ? " is-sel" : ""}${w === X ? " is-edit" : ""}`,
+                    "data-fn": fn || null,
                   },
-                  l("span", { class: "iv-jam-bar-n" }, String(w + 1)),
-                  l("strong", { class: "iv-jam-sym" }, y),
-                  // jam head 2: two lines, chord over numeral and function; the chord's mode is named once, under
-                  // the neck, for the chord in hand (it was a third and fourth line on every card)
                   l(
-                    "span",
-                    { class: "ivj-numrow" },
-                    l("span", { class: "iv-jam-num" }, v),
-                    fn ? l("span", { class: "ivj-fn" }, fn) : null,
+                    "button",
+                    {
+                      type: "button",
+                      "data-k": `jam-bar-${w}`,
+                      "aria-pressed": S ? String(w === X) : null,
+                      "aria-label": `${h[w] < 1 ? "Half bar" : "Bar"} ${number}: ${y}, ${v}${fn ? `, ${fn}` : ""}${this.readings()?.[w]?.chordMode ? `, ${this.readings()[w].chordMode.name}` : ""}${this.playing ? " — jump here" : S && writing ? " — change this chord" : " — hear this chord"}`,
+                      // A native click commits a completed tap or key activation.
+                      // A swipe along a long chart must not audition a chord.
+                      onclick: () => this.seek(w),
+                    },
+                    l("span", { class: "iv-jam-bar-n" }, number),
+                    l("strong", { class: "iv-jam-sym" }, y),
+                    // jam head 2: two lines, chord over numeral and function; the chord's mode is named once, under
+                    // the neck, for the chord in hand (it was a third and fourth line on every card)
+                    l(
+                      "span",
+                      { class: "ivj-numrow" },
+                      l("span", { class: "iv-jam-num" }, v),
+                      fn ? l("span", { class: "ivj-fn" }, fn) : null,
+                    ),
+                    !pair && this.shapes() ? this.gripFor(y, v, w, optSeq ? optSeq[w] : null) : null,
+                    this.beatSlot(w, a, isNext),
                   ),
-                  this.shapes() ? this.gripFor(y, v, w) : null,
-                  this.beatSlot(w, a, isNext),
-                ),
-              );
-            }),
+                );
+              });
+            })(),
           )),
-          l(
+          pair ? l("div",{class:"ivj-pair"}) : null,
+          studio ? window.IntervalStudio?.rigPanel(this, true) : l(
             "div",
             { class: `iv-jam-stage${onPhone ? " is-stage" : ""}${onPhone && writing ? " is-editing" : ""}${writing ? ` is-write is-w-${wtab}` : ""}` },
             onPhone
@@ -1844,15 +2338,91 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         this.sheetOpen("prog") && d && this.renderLibrary(),
         wtab === "band" && c && this.renderBand(),
         wtab === "drums" && c && (this.renderRhythmLib(), this.drumsCustom && this.renderRhythm()),
-        this.renderGuide(),
-        this.renderBoard(!this.boardFitted),
+        pair && this.paintPair(),
+        !studio && this.renderGuide(),
+        !studio && this.renderBoard(!this.boardFitted),
+        left && (this.board.scroller.scrollLeft = left),
         this.showEditor(wtab),
         c || this.tray() !== "band" || this.renderGrid());
+      if (this.st.largeCharts && this.shapes()) this.railFollow();
+      const state = this.responseState();
+      if (state.study && !writing && !studio && (!this.pending || this.pending.response)) {
+        if (!this.pending && !this.studyTools) ivStudyLoad().then(study=>{
+          this.studyTools = study;
+          if (state === this.responseState() && this.jamShown() && !this.writing() && this.wmode !== "studio") {
+            this.renderGuide();
+            this.renderBoard(true);
+          }
+        },()=>{});
+        const attach = () => {
+          if (state === this.responseState() && this.jamShown())
+            window.IVBandResponse.ending(this,state,l);
+        };
+        if (window.IVBandResponse) attach();
+        else this.loadResponse().then(attach,()=>{});
+      }
+    },
+    // Only explicit keeps and snapshots own a response. The live object
+    // includes callbacks, a DOM button and transport revisions.
+    responseRecord(state) {
+      const c = state?.choice, study = state?.study === true;
+      const sound = ["moonlight","meta","ep","piano"].includes(state?.voice) ? {voice:state.voice} : {};
+      if (!["steady","responsive","trade"].includes(c?.mode))
+        return study || sound.voice ? {v:1,study,choice:null,...sound} : undefined;
+      const level = x => [0,1,2].includes(x) ? x : 1;
+      const choice = {mode:c.mode,space:level(c.space),variation:level(c.variation),turn:c.turn === 4 ? 4:2};
+      if (study && c.mode === "steady") choice.guide = c.guide === true;
+      return {v:1,study,choice,...sound};
+    },
+    restoreResponse(record) {
+      const value = record?.v === 1 ? this.responseRecord(record) : null;
+      this.response = {id:window.IntervalBand.songId,...value};
+    },
+    responseState(underlying = false) {
+      if (!underlying && this.pending?.response) return this.pending.response;
+      if (!this.response || this.response.id !== window.IntervalBand.songId)
+        this.restoreResponse(this.song()?.jamResponse);
+      return this.response;
+    },
+    loadResponse() {
+      return ivLate("band-response.js?v=@@HASH:band-response.js@@",()=>!!window.IVBandResponse);
+    },
+    guideShape(sec) {
+      return sec && /^I (vi IV|V vi) (IV|iv)$/.test(window.IntervalBand.sectionTokens(sec).join(" "));
+    },
+    responseButton() {
+      const state = this.responseState();
+      if (state.study) state.canGuide = !!this.guideShape(this.pending?.song?.sections[0] || this.song()?.sections[this.secIdx()]);
+      const button = W({k:"jam-response",label:state.study && state.choice?.guide ? "Guide" :
+        state.study && state.choice?.mode === "responsive" ? "Responsive" : "Improvise",
+        kind:"is-small is-quiet",onClick:async () => {
+          if (button.disabled) return;
+          button.disabled = true;
+          try {
+            await this.loadResponse();
+            if (this.jamShown() && state === this.responseState() && button.isConnected)
+              window.IVBandResponse(this,state,{W,l});
+          } catch { this.api.receipt({text:"Band response unavailable. Try again."}); }
+          finally { button.disabled = false; }
+        }});
+      button.setAttribute("aria-haspopup","dialog");
+      button.setAttribute("aria-label","Improvise · Band response");
+      state.button = button;
+      if (this.pending?.saving) button.disabled = true;
+      if ((state.choice || state.study) && !state.paint) {
+        const bind = () => {
+          if (state.button === button && state === this.responseState()) window.IVBandResponse.bindState(this,state);
+        };
+        if (window.IVBandResponse) bind();
+        else this.loadResponse().then(bind,()=>{});
+      } else state.paint?.((this.playing || this.pending?.listening) && window.IntervalBand.position());
+      return button;
     },
     // S3: Unified Transport Bar controls rendered inside the single persistent .iv-dock
     transportControls() {
-      if (this.pending) return [W({ k: "jam-play", label: this.pending.listening ? "Stop preview" : "Play preview",
-        kind: "is-primary", onClick: () => this.auditionPreview() })];
+      if (this.pending && !this.playing && !this.bandStarting) return [W({ k: "jam-play", label: this.pending.params?.routine === true ?
+        (this.pending.listening ? "Stop" : "Play") : this.pending.listening ? "Stop preview" : "Play preview",
+        kind: "is-primary", onClick: () => this.auditionPreview() }), this.pending.response ? this.responseButton() : null].filter(Boolean);
       let t = this.api,
         e = t.context.get(),
         c = this.hasBand(),
@@ -1860,33 +2430,29 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         o = this.form(),
         R = this.repeat(),
         meter = S?.meter || `${e.meter?.n || 4}/${e.meter?.d || 4}`;
-      return [
-        W({
+      const playButton = W({
           k: "jam-play",
           label: this.bandStarting
-            ? window.IntervalBand?.isLoading?.()
-              ? "Loading sounds…"
-              : "Starting…"
+            ? this.startLabel()
             : this.playing
               ? "Stop"
               : "Play",
-          icon: this.playing || (this.bandStarting && window.IntervalBand?.isLoading?.()) ? "stop" : "play",
+          icon: this.playing || this.bandStarting ? "stop" : "play",
           kind: "is-primary iv-jam-play",
-          disabled: (this.bandStarting && !window.IntervalBand?.isLoading?.()) || null,
           title: this.bandStarting
-            ? "Cancel"
+            ? "Cancel band start (Space)"
             : this.playing
               ? "Stop (Space)"
               : S && S.sections.length > 1
                 ? `Play from ${o.name} (Space)`
                 : "Play (Space)",
-          onClick: () =>
-            this.bandStarting
-              ? window.IntervalBand?.stop()
-              : this.playing
-                ? t.audio.stopAll()
-                : ((this.songCell = null), this.start()),
-        }),
+          onClick: () => this.primary(),
+        });
+      playButton.setAttribute("aria-label", this.bandStarting ? "Cancel band start" : this.playing ? "Stop band" : "Play band");
+      this.startButton = this.bandStarting ? playButton : null;
+      if (this.bandStarting) playButton.setAttribute("aria-description",playButton.textContent.trim());
+      return [
+        playButton,
         this.tempoKnob(e),
         l(
           "button",
@@ -1896,14 +2462,47 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
             "data-k": "jam-meter-pill",
             title: `Time signature: ${meter}. Tap to change`,
             "aria-label": `Time signature ${meter}. Change`,
-            onclick: () => (window.IntervalStudio?.openMeter ? window.IntervalStudio.openMeter(this) : this.openTray("arrangement")),
+            onclick: () => this.showMeter(),
           },
           meter,
         ),
         this.loopButton(R, S),
         l("span", { class: "ivj-gap" }),
         ...ivTransportListenControls(),
-        l("p", { class: "ivj-cue", "aria-hidden": "true" }, ...this.cueParts()),
+        ...(() => {
+          const rec = window.IntervalBand?.recorder;
+          if (!rec) return [];
+          const rst = rec.state();
+          if (this.phoneStage() && !rst.recording && !rst.hasTake) return [];
+          const out = [
+            W({
+              k: "jam-rec",
+              label: rst.recording
+                ? `Stop Rec (${Math.floor(rst.seconds / 60)}:${String(Math.floor(rst.seconds % 60)).padStart(2, "0")})`
+                : "Rec",
+              pressed: rst.recording,
+              kind: rst.recording ? "is-small is-primary" : "is-small is-quiet",
+              title: rst.recording ? "Stop recording and finish WAV take" : "Record band mix + mic/interface to WAV",
+              onClick: () => (rst.recording ? rec.stop() : rec.start()),
+            }),
+          ];
+          if (!rst.recording && rst.hasTake) {
+            out.push(
+              W({
+                k: "jam-rec-save",
+                label: "Save WAV",
+                kind: "is-small is-quiet",
+                title: `Download recorded WAV (${rst.seconds}s)`,
+                onClick: () => rec.download(),
+              }),
+            );
+          }
+          return out;
+        })(),
+        l("div", { class: "ivj-dock-cue" },
+          window.IVBandResponse?.ending(this, this.responseState(), l, true),
+          l("p", { class: "ivj-cue", "aria-hidden": "true" }, ...this.cueParts()),
+          c && this.phoneStage() && this.wmode !== "studio" && !this.writing() ? this.responseButton() : null),
       ];
     },
     // Brain v2.8: the harmony control (reharmonization, layer 2) with instant Undo. 12 Dec 2026, Chris: the three steps
@@ -1914,7 +2513,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         label: "Circle",
         icon: "fifths-compass",
         kind: "is-quiet is-small ivj-circlebtn",
-        title: "Fifths Compass · Project this progression on the Circle of Fifths (borrowed chords & tritone subs)",
+        title: "Show this song on the circle of fifths",
         onClick: () => this.openCirclePopover(),
       });
     },
@@ -1938,7 +2537,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           this.undoLog.push("spice");
           B && B.setSpice && B.setSpice(v);
           if (v > 0 && typeof ivLate === "function" && !window.IntervalBrain) {
-            try { ivLate("music-brain.js").then(() => { this.bandOn() && B && B.updateLoop && B.updateLoop({}); }); } catch {}
+            try { ivLate("music-brain.js").then(() => { this.bandOn() && B && B.updateLoop && B.updateLoop({}); this.render(); }); } catch {}
           }
           this.bandOn() && B && B.updateLoop && B.updateLoop({});
           this.api.announce(["Harmony as written", "Harmony with added color", "Harmony with substitutions"][v] || "Harmony updated");
@@ -1956,7 +2555,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       let sh = this.sheets.circle;
       if (!sh) {
         sh = this.sheets.circle = vo({
-          title: "Fifths Compass · Live Chart",
+          title: "Circle of fifths",
           id: "ivj-circle",
           onClose: () => {
             requestAnimationFrame(() => this.view.querySelector("[data-k=jam-circle]")?.focus({ preventScroll: !0 }));
@@ -1970,151 +2569,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     },
     paintCirclePopover(sh) {
       let body = sh.body;
-      let mount = () => {
-        if (!sh.el.open) return;
-        let C = window.IVCircle,
-          B = window.IntervalBand,
-          S = this.songMode() ? this.song() : null,
-          ctx = this.api.context.get(),
-          o = this.form(),
-          tokens = (o.full || o.bars || []).slice(0, 16);
-        if (!C) {
-          be(body, l("p", { class: "iv-note" }, "Circle of Fifths didn’t load."));
-          return;
-        }
-        let secBars = S?.sections?.[this.secIdx()]?.bars || Math.max(1, tokens.length || 4);
-        let targetBar = this.songCell ? this.songCell.bar : Math.max(0, Math.min(secBars - 1, this.pos.chord || 0));
-        let barPinned = !!this.songCell;
-        let domBarIdx = tokens.findIndex((tk) => /^V(7|9|13|sus)?\b/.test(String(tk).trim()));
-        let candidate = null;
-        let wrap = l("div", { class: "ivj-cfpop" });
-        let wheelHost = l("div", { class: "ivj-cfpop-wheel" });
-        let barHost = l("div", { class: "ivj-cfpop-barpick" });
-        let applySlot = l("div", { class: "ivj-cfpop-slot" });
-        let modeIsMin = /minor|dorian|phrygian|locrian/i.test(ctx.scale || "");
-        let subs = modeIsMin
-          ? [
-              { token: "bII7", label: "♭II7", hint: "Tritone sub for V7" },
-              { token: "V7", label: "V7", hint: "Harmonic minor dominant pull" },
-              { token: "IV", label: "IV", hint: "Dorian bright major IV" },
-              { token: "bVI", label: "♭VI", hint: "Warm relative-major lift" },
-              { token: "I", label: "I", hint: "Picardy major arrival" },
-            ]
-          : [
-              { token: "bII7", label: "♭II7", hint: "180° tritone sub for V7" },
-              { token: "iv", label: "iv", hint: "Borrowed minor subdominant" },
-              { token: "bVI", label: "♭VI", hint: "CCW borrowed mediant" },
-              { token: "bVII", label: "♭VII", hint: "CCW Mixolydian flat-seven" },
-              { token: "bIII", label: "♭III", hint: "CCW chromatic mediant" },
-              { token: "III7", label: "III7", hint: "Secondary dominant V7/vi" },
-            ];
-        let renderBars = () => {
-          be(
-            barHost,
-            l("span", { class: "iv-label" }, "Target bar:"),
-            Array.from({ length: Math.min(secBars, 8) }, (_, bi) =>
-              W({
-                k: `jam-cf-bar-${bi}`,
-                label: `${bi + 1}${tokens[bi] ? ` · ${String(tokens[bi]).replace(/b/g, "♭").replace(/#/g, "♯")}` : ""}`,
-                pressed: bi === targetBar,
-                kind: "is-small is-quiet",
-                onClick: () => {
-                  targetBar = bi;
-                  barPinned = !0;
-                  renderBars();
-                  renderApply();
-                },
-              }),
-            ),
-          );
-        };
-        let renderApply = () => {
-          if (!candidate) return be(applySlot);
-          let cname = "";
-          try { cname = B?.changeNames?.([candidate.token], ctx.tonic, ctx.scale)?.[0] || candidate.token; } catch { cname = candidate.token; }
-          be(
-            applySlot,
-            l(
-              "div",
-              { class: "ivj-cfpop-apply" },
-              l("span", null, l("strong", null, `${cname} (${candidate.label})`), ` → Bar ${targetBar + 1} · ${candidate.hint}`),
-              l(
-                "div",
-                { class: "iv-row" },
-                W({
-                  k: "jam-circle-apply",
-                  label: "Apply",
-                  kind: "is-small is-primary",
-                  onClick: () => {
-                    if (S && B?.chordOf) {
-                      let si = this.secIdx();
-                      this.editSong((s) => {
-                        let chs = s.sections[si].chords;
-                        while (chs.length <= targetBar) chs.push([null]);
-                        chs[targetBar] = [B.chordOf(candidate.token)];
-                      }, `Bar ${targetBar + 1}: ${cname} (${candidate.label})`);
-                    } else if (tokens.length) {
-                      let nextBars = tokens.map((tk) => normJamRoman(tk) || "I");
-                      while (nextBars.length <= targetBar) nextBars.push(nextBars[nextBars.length - 1] || "I");
-                      nextBars[targetBar] = normJamRoman(candidate.token) || "I";
-                      this.st.custom = { id: "custom", name: o.name || "Your progression", mode: modeIsMin ? "minor" : "major", bars: nextBars };
-                      this.st.form = "custom";
-                      this.save();
-                      this.bandOn() && B?.updateLoop?.({ bars: nextBars });
-                      this.api.announce(`Bar ${targetBar + 1}: ${cname} (${candidate.label})`);
-                    }
-                    candidate = null;
-                    sh.close();
-                    this.render();
-                  },
-                }),
-                W({ k: "jam-circle-cancel", label: "Cancel", kind: "is-small is-quiet", onClick: () => { candidate = null; renderApply(); } }),
-              ),
-            ),
-          );
-        };
-        let inst = C.tool(this.api, {
-          embed: !0,
-          hidePrompt: !0,
-          jamChart: tokens,
-          onCandidate: (cand) => {
-            candidate = cand;
-            this.hearToken(cand.token);
-            renderApply();
-          },
-        });
-        wheelHost.replaceChildren(inst.el);
-        renderBars();
-        be(
-          wrap,
-          wheelHost,
-          barHost,
-          l(
-            "div",
-            { class: "ivj-cfpop-cand" },
-            l("span", { class: "iv-label" }, "Audition:"),
-            subs.map((sb) =>
-              W({
-                k: `jam-cf-sub-${sb.token}`,
-                label: sb.label,
-                kind: "is-small is-quiet",
-                title: `${sb.hint} — tap to Hear, then Apply`,
-                onClick: () => {
-                  if (!barPinned && sb.token === "bII7" && domBarIdx >= 0) {
-                    targetBar = domBarIdx;
-                    renderBars();
-                  }
-                  candidate = sb;
-                  this.hearToken(sb.token);
-                  renderApply();
-                },
-              }),
-            ),
-          ),
-          applySlot,
-        );
-        be(body, wrap);
-      };
+      let mount = () => window.IVCircle.jamPopover.call(this, sh, { be, l, W, normJamRoman });
       if (window.IVCircle) mount();
       else {
         be(body, l("p", { class: "iv-note", role: "status" }, "Opening Circle of Fifths…"));
@@ -2136,20 +2591,68 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       if (/^(II|III|VI|VII)$/.test(m[2]) && /^(7|9|11|13)(?!\d)/.test(String(v).trim().slice(m[0].length))) return "tension";
       return { I: "home", III: "home", VI: "home", II: "away", IV: "away", V: "tension", VII: "tension" }[b] || null;
     },
+    gripSeq(syms) {
+      let C = window.FWChart, CH = window.IntervalChords;
+      if (!C) return null;
+      let p = this.position(),
+        near = p && !p.whole ? [p.lo, p.hi] : null,
+        x = this.api.context.get(),
+        sk = [syms.join(","), near ? near.join("-") : "", x.tuning, x.capo, x.instrument, x.frets].join("|");
+      this._gripSeq = this._gripSeq || new Map();
+      let cached = this._gripSeq.get(sk);
+      if (cached) return cached;
+      let vs = syms.map((s) => {
+        try {
+          if (!s) return null;
+          let shape = s;
+          if (x.capo && CH) {
+            const chord = CH.parse(s);
+            if (!chord) return null;
+            const shift = n => CH.rootFor(n.pc - x.capo, chord.q);
+            shape = CH.make(shift(chord.root), chord.q, chord.bass && shift(chord.bass)).ascii;
+          }
+          return C.voice(shape, near);
+        } catch { return null; }
+      });
+      if (CH && CH.optimizeFingering) {
+        try { vs = CH.optimizeFingering(vs, { loop: true }); } catch {}
+      }
+      this._gripSeq.set(sk, vs);
+      if (this._gripSeq.size > 24) this._gripSeq.delete(this._gripSeq.keys().next().value);
+      return vs;
+    },
     // the grip for a card: the chord book's grip that sits in the hand position the neck shows, so grip and scale meet
-    gripFor(y, v, w) {
+    gripFor(y, v, w, optVoice) {
       let C = window.FWChart;
       if (!C) return null;
       let p = this.position(),
         near = p && !p.whole ? [p.lo, p.hi] : null,
         x = this.api.context.get(),
-        k = [w, y, v, near ? near.join("-") : "", x.tuning, x.capo, x.instrument, x.frets].join("|");
+        homePc = this.key().tonicPc,
+        matched = y === "Fm" && !x.capo && x.tuning === "standard" &&
+          (this.responseState().study || this.chords().some(c => c.symbol === "F")),
+        fsig = !matched && optVoice && optVoice.fingers ? optVoice.fingers.join("") : "",
+        k = [w, y, v, fsig, near ? near.join("-") : "", x.tuning, x.capo, x.instrument, x.frets, x.hand, homePc, matched].join("|");
       this._grips = this._grips || new Map();
       let g = this._grips.get(k);
       if (!g) {
         let f = null;
         try {
-          f = C.element(y, { num: v, caption: !1, near });
+          let shape = y;
+          if (x.capo) {
+            const book = window.IntervalChords, chord = book?.parse(y);
+            if (!chord) return null;
+            const shift = n => book.rootFor(n.pc - x.capo, chord.q);
+            shape = book.make(shift(chord.root), chord.q, chord.bass && shift(chord.bass)).ascii;
+          }
+          // Keep Practice's four-string F → Fm change, including the
+          // pitches heard on tap. Other positions use their own book grip.
+          if (matched) f = ivTools.grip(y,homePc,true,{near,compact:true,passive:true});
+          f ||= C.element(shape, { num: v, caption: !1, near, homePc, compact: true, voice: optVoice || null, interactive: !1 });
+          if (f && x.capo) {
+            const pc = window.IntervalChords.parse(y).pcs;
+            if (f.dataset.pcs.split(",").some(n => !pc.has(+n))) return null;
+          }
         } catch {}
         if (!f) return null;
         g = l("span", { class: "ivj-grip" }, f);
@@ -2157,18 +2660,82 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       }
       return g;
     },
+    // Two large grips on the phone. Use the same cached chart for the
+    // printed shape, its audition and the light. The rail keeps every jump.
+    phonePair() {
+      return this.phoneStage() && !this.lying() && !this.writing() && this.shapes() &&
+        !matchMedia("(forced-colors: active)").matches;
+    },
+    pairGrip(i, chord) {
+      if (!chord) return null;
+      const name = i == null ? chord.symbol : this.names()?.[i] || chord.symbol;
+      return this.gripFor(name, chord.numeral, i ?? "next");
+    },
+    paintPair() {
+      const pair = this.view.querySelector(".ivj-pair");
+      if (!pair) return;
+      const a = Math.max(0,this.pos.chord), r = this.nextChange(a);
+      const now = this.chords()[a], next = this.nextReading(a,r)?.chord;
+      const cell = (label,i,chord) => {
+        const name = i == null ? chord?.symbol : this.names()?.[i] || chord?.symbol;
+        const head = l("span",{class:"ivj-caption"},l("small",null,label),name && l("strong",null,name));
+        const grip = this.pairGrip(i,chord);
+        if (i == null) return l("div",null,head,grip);
+        return l("button",{type:"button","data-bar":i,onclick:()=>this.seek(i)},head,grip);
+      };
+      const hold = this.vamp() || this.repeat() !== "off";
+      pair.replaceChildren(cell("Now",a,now),cell(next ? "Next" : hold ? "Hold" : "End",r,next));
+    },
+    lightGrip(t, beats) {
+      if (!this.jamShown()) return;
+      const f = this.view.querySelector(".ivj-pair > :first-child figure.fw-chart, .iv-jam-bar.is-now figure.fw-chart");
+      if (!f) return;
+      if (!t) return window.IntervalLight?.strumChart(f,false,.62,57*beats/this.api.context.get().tempo,14);
+      // One impression per chord. Follow the accompaniment at the audible
+      // change, never the transport's next loop or an unrelated fill.
+      const p=window.IntervalBand.transport?.position?.(), m=t.mark;
+      const arr=p?.mark===m && p.arr, events=arr?.events;
+      const end=arr?.marks.find(x=>x.t>m.t)?.t ?? m.t+60*t.beats/t.tempo;
+      let vel=.62, dur=end-m.t, delay=0;
+      if (events) {
+        for (let i=0;i<events.length;i++) {
+          const a=events[i];
+          if (a.t>m.t+.08 || a.t>=end) break;
+          if (a.t<m.t-.035 || !(a.inst==='keys'&&a.k==='on' || a.inst==='gtr'&&a.k==='pluck')) continue;
+          vel=a.v;
+          delay=1000*(a.t-p.sec);
+          let release=end;
+          for (let j=i+1;j<events.length&&events[j].t<end;j++) {
+            const b=events[j];
+            if (b.inst===a.inst && (a.inst==='keys' ? b.k==='off'&&b.n===a.n :
+              (b.k==='damp'||b.k==='pluck')&&(b.s===a.s||b.s===-1))) { release=b.t; break; }
+          }
+          dur=Math.max(.03,release-a.t);
+          break;
+        }
+      }
+      window.IntervalLight?.strumChart(f,false,vel,dur,16,delay);
+    },
+    railFigure(i) {
+      const pair = this.view.querySelector(".ivj-pair");
+      if (pair) return this.pairGrip(i,this.chords()[i])?.querySelector("figure.fw-chart");
+      return this.view.querySelectorAll(".iv-jam-rail > li")[i]?.querySelector("figure.fw-chart");
+    },
     // a new hand position, chosen by hand: each card's grip moves into it (a position the band's follow picks does not)
     paintGrips() {
+      if (this.view.querySelector(".ivj-pair")) return this.paintPair();
       let rail = this.view.querySelector(".iv-jam-rail.ivj-gripped");
       if (!rail) return;
       let u = this.names(),
-        o = this.form(),
-        ch = this.chords();
+        o = this.performedForm(),
+        ch = this.chords(),
+        syms = [...rail.children].map((_, w) => u?.[w] || ch[w]?.symbol),
+        seq = this.gripSeq(syms);
       [...rail.children].forEach((li, w) => {
         let old = li.querySelector(".ivj-grip"),
-          y = u?.[w] || ch[w]?.symbol,
+          y = syms[w],
           v = o.full ? o.full[w].replace(/b(?=[IViv])/g, "\u266D").replace(/#(?=[IViv])/g, "\u266F") : o.bars[w],
-          g = y ? this.gripFor(y, v, w) : null;
+          g = y ? this.gripFor(y, v, w, seq ? seq[w] : null) : null;
         g && old && g !== old && old.replaceWith(g);
       });
     },
@@ -2183,15 +2750,20 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       }
       return el;
     },
+    barBeats() {
+      const meter = this.api.context.get().meter;
+      return window.IntervalBand?.METERS?.[meter?.n + "/" + meter?.d]?.beats || meter?.n || 4;
+    },
     beatsPer(w) {
-      let n = this.api.context.get().meter?.n || 4;
+      let n = this.barBeats();
+      if (this.durs()[w] < 1 && this.cells()[w]?.half) return Math.max(1, Math.floor(n / 2));
       return Math.max(1, Math.round(n * (this.durs()[w] || 1)));
     },
     beatIn(w) {
       let s = this.pos.step;
       if (!Number.isInteger(s) || s < 0 || this.pos.counting) return -1;
       let per = this.beatsPer(w);
-      return per >= (this.api.context.get().meter?.n || 4) ? s : s % per;
+      return this.durs()[w] < 1 && this.cells()[w]?.half ? Math.max(0, s - Math.round(this.barBeats() / 2)) : s % per;
     },
     paintBeat() {
       let b = this._beatBar,
@@ -2203,9 +2775,13 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     // audit set 4: a phone on its side gives the neck the height, so the chords chip moves up into the bar and the
     // sections get the whole row above the chords
     paintBarChip(S, o) {
-      if (!this.lying()) return this.api.setLocalNav("jam", null);
+      const from = this.jamShown() && !this.pending?.guided && this.api.libraryOrigin?.();
+      const back = from && W({k:"jam-origin",label:from.label,icon:"back",href:from.href,
+        title:"Back to "+from.title,kind:"is-quiet iv-backchip"});
+      if (back) back.setAttribute("aria-label",from.label+" · Back to "+from.title);
+      if (this.pending?.guided || !this.lying()) return this.api.setLocalNav("jam", back || null);
       let n = S ? this.songMenu(S) : l("h2", { class: "iv-h" }, o.name);
-      this.api.setLocalNav("jam", l("div", { class: "ivj-barchip" }, n, this.modeSwitch()));
+      this.api.setLocalNav("jam", l("div", { class: "ivj-barchip" }, back || null, n, this.modeSwitch()));
     },
     lying() {
       return matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
@@ -2221,14 +2797,19 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     writing() {
       return this.wmode === "write";
     },
+    async showMeter() {
+      await ivPlaceStyles("studio");
+      if (this.jamShown()) window.IntervalStudio?.openMeter ? window.IntervalStudio.openMeter(this) : this.openTray("arrangement");
+    },
     wtab() {
       return this.winsp === "tray" || !this.songMode() ? this.tray() : "chords";
     },
-    setMode(m) {
-      if ((m === "write") === this.writing()) return;
-      this.wmode = m === "write" ? "write" : "play";
-      this.writing() || ((this.songCell = null), this.save());
-      this.api.announce(this.writing() ? "Write. Change the chords, the sections, the band and the drums." : "Play");
+    setMode(m, direct = false) {
+      if (!direct && m === (this.wmode || "play")) return;
+      if (m === "studio" && !direct) this.studioRig = false;
+      this.wmode = m;
+      if (m === "play") { this.songCell = null; this.save(); }
+      this.api.announce(m === "studio" ? "Studio" : this.writing() ? "Write. Change the chords, the sections, the band and the drums." : "Play");
       this.render();
       requestAnimationFrame(() => document.querySelector(`[data-k="jam-mode:${this.wmode}"]`)?.focus({ preventScroll: !0 }));
     },
@@ -2245,12 +2826,13 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     modeSwitch() {
       let seg = Ne({
         k: "jam-mode",
-        label: "Play or write",
+        label: "Jam view",
         size: "is-small",
-        value: this.writing() ? "write" : "play",
+        value: this.wmode || "play",
         options: [
           { value: "play", label: "Play", title: "Play over the track" },
           { value: "write", label: "Write", title: "Change the chords, the sections, the band and the drums" },
+          { value: "studio", label: "Studio", title: "Band mix and rig" },
         ],
         onChange: (v) => this.setMode(v),
       });
@@ -2285,15 +2867,32 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       return (this.inspHost = l("section", { class: `ivj-insp is-${tab}`, "data-k": "jam-insp", "aria-label": "Write" }, this.trayTabs(), ...body));
     },
     chartRow(S, rail) {
+      if (S?.sections.length > 1 && rail.classList.contains("ivj-index"))
+        return l("div",{class:"ivj-indexrow"},l("header",{class:"iv-jam-head ivj-head ivj-head3 is-stage"},this.sectionNav(S)),rail);
       return this.lying() && S && S.sections.length > 1 ? l("div", { class: "ivj-chartrow" }, this.sectionNav(S), rail) : rail;
     },
     inviteLine(S) {
-      if (!S || !(S.invitation || S.trackV2Id)) return null;
+      if (!S || S.edited || !(S.invitation || S.trackV2Id)) return null;
       let d = window.IntervalBand,
         e = this.api.context.get(),
         tr = S.trackV2Id && d?.resolveTrack?.(S.trackV2Id)?.track,
         txt = tr && d.formatInvitation ? d.formatInvitation(tr, e.tonic, e.scale) : S.invitation;
-      return txt ? l("p", { class: "ivj-invite", "data-k": "jam-invite" }, txt) : null;
+      if (!txt) return null;
+      // Never show an invitation that names a chord progression absent from the displayed section.
+      let rs = [];
+      try { rs = this.readings() || []; } catch {}
+      if (rs.length) {
+        let norm = (c) => String(c || "").trim().replace(/♭/g, "b").replace(/♯/g, "#"),
+          syms = new Set(rs.map((r) => norm(r?.chord?.symbol)).filter(Boolean)),
+          roots = new Set([...syms].map((c) => c.split("/")[0])),
+          seqRe = /([A-G][#b]?(?:m|maj|min|dim|aug|sus|add)?\d?(?:\/[A-G][#b]?)?(?:\s*[–—-]\s*[A-G][#b]?(?:m|maj|min|dim|aug|sus|add)?\d?(?:\/[A-G][#b]?)?){1,7})/g,
+          m;
+        while ((m = seqRe.exec(txt)) !== null) {
+          let toks = m[1].split(/\s*[–—-]\s*/).map(norm).filter(Boolean);
+          if (toks.some((tk) => !syms.has(tk) && !roots.has(tk.split("/")[0]))) return null;
+        }
+      }
+      return l("p", { class: "ivj-invite", "data-k": "jam-invite" }, txt);
     },
     // a bar's editor opens under the neck on an upright phone: bring it on screen once, and put the page back when it closes
     showEditor(key) {
@@ -2307,9 +2906,9 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           let mr = main.getBoundingClientRect(),
             hr = host.getBoundingClientRect(),
             pal = key === "chords" && this.chordsHost.isConnected ? this.chordsHost.getBoundingClientRect() : null,
-            keep = (key === "chords" && this.view.querySelector(".iv-jam-rail")) || this.boardHost,
+            keep = this.view.querySelector(".ivj-toprow") || this.boardHost,
             need = (pal ? pal.bottom + 8 : Math.min(hr.bottom, hr.top + 180)) - mr.bottom,
-            most = keep.getBoundingClientRect().top - mr.top - 4;
+            most = keep.getBoundingClientRect().top - mr.top - 10;
           need > 0 && most > 0 && (main.scrollTop += Math.min(need, most));
         }, 160);
       } else if (!key && this._editKey && main && this._editTop != null) {
@@ -2321,8 +2920,26 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     // the string spacing that keeps every string on the first screen: the room left under the chords, shared by the strings
     neckSpacing() {
       let side = innerHeight < 460 && innerWidth > innerHeight;
+      if (this.view?.closest("[data-placebar]")) {
+        this.watchStage();
+        if (this.writing() && this.view.closest('[data-placebar="desk"][data-middle]'))
+          return Math.max(32, Math.min(50, Math.floor((innerHeight - 725) / this.api.instrument().strings)));
+        if (!this.phoneStage() && !this.writing() && (document.documentElement.hasAttribute("data-short") || this.view.closest('[data-placebar="desk"][data-low]'))) {
+          let main = this.view?.closest(".iv-main"),
+            host = this.boardHost;
+          if (main && host?.isConnected && host.getClientRects().length) {
+            let top = host.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop,
+              n = this.api.instrument().strings || 6,
+              room = main.clientHeight - top - 8,
+              fit = Math.floor((room - 52) / n);
+            if (fit < 44) return (this._ss = Math.max(30, Math.min(44, fit)));
+            return void 0;
+          }
+          return this._ss;
+        }
+      }
       // on a desk screen under 900 px tall, Write draws the strings closer so its panel starts on the first screen
-      if (!this.phoneStage()) return side ? 25 : this.writing() && innerHeight < 900 ? 30 : void 0;
+      if (!this.phoneStage() && !this.view?.querySelector(".ivj-centre.is-study")) return side ? 25 : this.writing() && innerHeight < 900 ? 30 : void 0;
       this.watchStage();
       let main = this.view?.closest(".iv-main"),
         host = this.boardHost;
@@ -2334,16 +2951,19 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         editing = this.writing() && !this.lying(),
         room = main.clientHeight - top - 4,
         fit = Math.floor((room - 41) / n),
-        // in Write the neck leaves room under it for the tabs and a bar's chords (about 230 px), down to the smallest spacing
-        most = editing ? Math.min(26, Math.floor((room - 230 - 41) / n)) : 44;
+        // Short phones use the Play spacing floor so the controls above
+        // the neck and the first editor rows can stay on screen together.
+        most = editing ? Math.min(32, Math.floor((room - 198 - 41) / n)) : 44;
       this.view.style.setProperty("--ivj-room", `${Math.max(120, room)}px`);
-      return (this._ss = Math.max(22, Math.min(44, most, fit)));
+      return (this._ss = Math.max(editing && !side && n <= 6 && innerHeight >= 700 ? 28 : 22, Math.min(44, most, fit)));
     },
     // fit the strings again when the room changes: Jam coming on screen, the transport docking, a rotation
     refitStage() {
-      if (!this.board || !this.phoneStage() || !this.view?.isConnected || !this.boardHost?.getClientRects().length) return;
+      if (!this.board || !this.view?.isConnected || !this.boardHost?.getClientRects().length) return;
+      if (!this.phoneStage() && !this.view.closest("[data-placebar]")) return;
       let was = this._ssDrawn;
       this.neckSpacing() !== was && this.renderBoard();
+      if (this._boardWidth !== this.board.scroller.clientWidth && !this.board.parked) this.fitBoard(true);
     },
     watchStage() {
       if (this._stageRO || typeof ResizeObserver === "undefined") return;
@@ -2473,7 +3093,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         order = multi ? ["song", "section", "chord", "off"] : ["section", "chord"],
         cur = order.includes(R) ? R : multi ? "song" : "section",
         next = order[(order.indexOf(cur) + 1) % order.length],
-        name = { song: "Loop", section: multi ? "Section" : "Loop", chord: "Hold", off: "Once" },
+        name = { song: "Loop", section: multi ? "Section" : "Loop", chord: "Loop chord", off: "Play once" },
         long = {
           song: "Loop the song",
           section: multi ? "Loop this section" : "Loop",
@@ -2507,6 +3127,23 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         l("span", { class: "ivj-looplbl" }, name[cur]),
       );
     },
+    chartSizeButton() {
+      return l("button", {
+        type: "button", class: "ivj-shapesbtn", "data-k": "jam-large",
+        "aria-pressed": String(!!this.st.largeCharts),
+        onclick: e => {
+          // Keep the current bar, focus and playback intact during resize.
+          this.st.largeCharts = !this.st.largeCharts;
+          this.save();
+          e.currentTarget.setAttribute("aria-pressed", String(this.st.largeCharts));
+          if (this.phonePair()) {
+            this.render();
+            this.view.querySelector('[data-k="jam-large"]')?.focus({preventScroll:true});
+          } else this.view.querySelector(".iv-jam-rail")?.classList.toggle("is-large", this.st.largeCharts);
+          this.railFollow();
+        },
+      }, l("span", { class: "ivj-shapes-t" }, "Large charts"));
+    },
     shapesButton() {
       let on = this.shapes();
       return l(
@@ -2527,16 +3164,32 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         l("span", { class: "ivj-shapes-t" }, "Shapes"),
       );
     },
+    auditionChord(chord) {
+      const grip = Tn(chord, this.api.instrument(), 1).map((note) => note.midi);
+      const pcs = new Set(grip.map((midi) => midi % 12));
+      if (chord.tones.every((tone) => pcs.has(tone.pc)) &&
+          (chord.bassPc == null || Math.min(...grip) % 12 === chord.bassPc)) return grip;
+      // No complete grip in this tuning. Voice the actual chord in root position.
+      const start = 45 + B(chord.rootPc - 9, 12);
+      const notes = chord.tones.map((tone) => start + (tone.interval ?? tone.semis)).sort((a, b) => a - b);
+      if (chord.bassPc != null && chord.bassPc !== chord.rootPc)
+        notes.unshift(start - 12 + B(chord.bassPc - chord.rootPc, 12));
+      return notes;
+    },
+    gripPitches(chord, fig) {
+      fig ||= this.pairGrip(null,chord)?.querySelector("figure.fw-chart");
+      const pitches = (fig?.dataset.midis || "").split(",").filter(Boolean).map(Number);
+      const pcs = new Set(pitches.map(n => n % 12));
+      const match = pitches.length && chord.tones.every(n => pcs.has(n.pc)) &&
+        pitches.every(m => chord.tones.some(n => n.pc === m%12) || m%12 === chord.bassPc) &&
+        (chord.bassPc == null || Math.min(...pitches)%12 === chord.bassPc);
+      return match ? pitches : this.auditionChord(chord);
+    },
     hearToken(t) {
-      try {
-        let e = as(
-            window.IntervalBand.ivNumeral(t, this.modeOf(this.api.context.get().scale)),
-            this.api.context.get().tonic,
-          ),
-          n = Tn(e, this.api.instrument(), 1).map((o) => o.midi);
-        (n.length || (n = e.tones.map((o) => 52 + B(o.pc - 4, 12))),
-          this.songPlaying() || this.api.audio.audition(n, { src: "chord" }));
-      } catch {}
+      if (this.songPlaying()) return;
+      const ctx = this.api.context.get();
+      const numeral = window.IntervalBand.ivNumeral(t, this.modeOf(ctx.scale));
+      this.api.audio.audition(this.gripPitches(this.readChord(t, numeral, ctx)), { src: "chord" });
     },
     palette() {
       let t = this.api.context.get().scale,
@@ -2801,6 +3454,52 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                   this.editSong((a) => (a.sections[e].energy = i), `${n.name}: ${s[i - 1].toLowerCase()}`),
               }),
             ),
+            l(
+              "div",
+              { class: "ivj-field" },
+              l("span", { class: "iv-label" }, "Tempo"),
+              bo({
+                k: "ivs-sec-tempo",
+                label: "Section tempo",
+                value: Number.isFinite(n.tempo) ? `${n.tempo} bpm` : `Same (${t.tempo})`,
+                prevTitle: "Slower section tempo",
+                nextTitle: "Faster section tempo",
+                onPrev: () =>
+                  this.editSong((i) => {
+                    const base = Number.isFinite(i.sections[e].tempo) ? i.sections[e].tempo : i.tempo;
+                    const next = Math.max(40, base - 4);
+                    if (next === i.tempo) delete i.sections[e].tempo;
+                    else i.sections[e].tempo = next;
+                  }),
+                onNext: () =>
+                  this.editSong((i) => {
+                    const base = Number.isFinite(i.sections[e].tempo) ? i.sections[e].tempo : i.tempo;
+                    const next = Math.min(240, base + 4);
+                    if (next === i.tempo) delete i.sections[e].tempo;
+                    else i.sections[e].tempo = next;
+                  }),
+              }),
+            ),
+            l(
+              "div",
+              { class: "ivj-field" },
+              l("span", { class: "iv-label" }, "Meter"),
+              Ne({
+                k: "ivs-sec-meter",
+                label: "Section meter",
+                size: "is-small",
+                value: n.meter || "",
+                options: [
+                  { value: "", label: `Same (${t.meter || "4/4"})` },
+                  ...["4/4", "3/4", "6/8", "5/4", "7/8"].map((m) => ({ value: m, label: m })),
+                ],
+                onChange: (m) =>
+                  this.editSong((a) => {
+                    if (!m) delete a.sections[e].meter;
+                    else a.sections[e].meter = m;
+                  }),
+              }),
+            ),
           ),
           l(
             "div",
@@ -2851,173 +3550,19 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       );
     },
     songMenu(t) {
-      let e = window.IntervalBand,
-        n = this.api.context.get(),
-        s = (a) => {
-          (this.closeSheet("track"), a());
-        };
-      if (this.renamingSong)
-        return l(
-          "label",
-          { class: "ivj-rename" },
-          l("span", { class: "iv-sr" }, "Song title"),
-          l("input", {
-            type: "text",
-            class: "iv-input",
-            "data-k": "ivs-title",
-            value: t.title,
-            maxlength: 60,
-            autocomplete: "off",
-            onkeydown: (a) => {
-              a.key === "Enter"
-                ? (a.preventDefault(), a.target.blur())
-                : a.key === "Escape" &&
-                  (a.preventDefault(), a.stopPropagation(), (this.renamingSong = !1), this.render());
-            },
-            onblur: (a) => {
-              if (!this.renamingSong) return;
-              this.renamingSong = !1;
-              let r = a.target.value.trim() || "Untitled song";
-              r !== t.title ? this.editSong((c) => (c.title = r), `Renamed ${r}`) : this.render();
-            },
-          }),
-        );
-      if (!this.trackPaint)
-        return l(
-          "button",
-          {
-            type: "button",
-            class: "ivj-song ivj-titlebtn",
-            "data-k": "ivs-song",
-            "aria-haspopup": "dialog",
-            title: "Presets, your backing tracks, rename, export",
-            onclick: () => this.openSheet("track"),
-          },
-          l("h2", { class: "iv-h" }, t.title),
-          l("span", { class: "ivj-caret", "aria-hidden": "true" }),
-        );
+      if (this.trackPaint) return window.IntervalTrackBrowser?.songMenu.call(this, t, {l,W});
       return l(
-        "div",
-        { class: "ivj-trackbody" },
-        l("h3", { class: "ivj-tl-h" }, `This track: ${t.title}`),
-        l(
-          "div",
-          { class: "ivj-menu ivj-songmenu" },
-          l(
-            "div",
-            { class: "ivj-menu-row" },
-            W({
-              k: "ivs-rename",
-              label: "Rename",
-              kind: "is-small is-quiet",
-              onClick: () =>
-                s(
-                  () => (
-                    (this.renamingSong = !0),
-                    this.render(),
-                    document.querySelector("[data-k=ivs-title]")?.select()
-                  ),
-                ),
-            }),
-            W({
-              k: "ivs-copy",
-              label: "Duplicate",
-              kind: "is-small is-quiet",
-              onClick: () =>
-                s(() => {
-                  let a = "song" + Date.now().toString(36);
-                  (e.saveSong(a, { ...structuredClone(t), title: `${t.title} copy` }), this.openSong(a));
-                }),
-            }),
-            W({
-              k: "ivs-delete",
-              label: "Delete",
-              kind: "is-small is-quiet",
-              onClick: () =>
-                s(() => {
-                  let a = e.songId,
-                    r = structuredClone(t);
-                  (this.playing && this.api.audio.stopAll(), e.deleteSong(a));
-                  let c = Object.keys(e.songs).sort().pop();
-                  (c ? this.openSong(c, { quiet: !0 }) : this.render(),
-                    this.api.receipt({
-                      text: `Deleted “${r.title}”`,
-                      undo: () => (e.saveSong(a, r), this.openSong(a, { quiet: !0 })),
-                    }));
-                }),
-            }),
-          ),
-          l(
-            "div",
-            { class: "ivj-menu-row" },
-            W({
-              k: "ivs-midi",
-              label: "Export MIDI",
-              kind: "is-small",
-              title: "A Standard MIDI file: one track per player, ready for any DAW",
-              onClick: () =>
-                s(() =>
-                  e.exportMidi(t, { tonic: n.tonic, scale: n.scale, tempo: n.tempo }).then(
-                    (a) => this.api.announce(a === "delivered" ? "MIDI sent" : "MIDI saved"),
-                    (a) =>
-                      a?.code !== "declined" &&
-                      this.api.receipt({
-                        text: "MIDI wasn’t saved",
-                        detail:
-                          a?.code === "unavailable"
-                            ? "Saving files isn’t switched on for this app yet."
-                            : String(a?.message || a),
-                      }),
-                  ),
-                ),
-            }),
-            W({
-              k: "ivs-wav",
-              label: this.exporting != null ? `Rendering ${Math.round(this.exporting * 100)}%` : "Export audio",
-              kind: "is-small",
-              disabled: this.exporting != null || null,
-              title: "The whole song with the recorded instruments: a WAV, plus a MIDI file of every part",
-              onClick: () =>
-                s(() => {
-                  this.exporting = 0;
-                  let a = (c) => {
-                      let d = this.view.querySelector("[data-k=ivs-wav]");
-                      d &&
-                        ((d.disabled = c != null),
-                        (d.textContent = c != null ? `Rendering ${Math.round(c * 100)}%` : "Export audio"));
-                    },
-                    r = 0;
-                  (this.api.announce(`Rendering ${t.title}`),
-                    e
-                      .exportWav(t, { tonic: n.tonic, scale: n.scale, tempo: n.tempo }, (c) => {
-                        ((this.exporting = c), performance.now() - r > 150 && ((r = performance.now()), a(c)));
-                      })
-                      .then(
-                        () => (
-                          (this.exporting = null),
-                          a(null),
-                          this.api.receipt({
-                            text: `${t.title} saved`,
-                            detail: "The mix as a WAV, and a MIDI file of every part",
-                          })
-                        ),
-                        (c) => (
-                          (this.exporting = null),
-                          a(null),
-                          c?.code !== "declined" &&
-                            this.api.receipt({
-                              text: "Audio export didn’t finish",
-                              detail:
-                                c?.code === "unavailable"
-                                  ? "Saving files isn’t switched on for this app yet."
-                                  : String(c?.message || c),
-                            })
-                        ),
-                      ));
-                }),
-            }),
-          ),
-        ),
+        "button",
+        {
+          type: "button",
+          class: "ivj-song ivj-titlebtn",
+          "data-k": "ivs-song",
+          "aria-haspopup": "dialog",
+          title: "Presets, your backing tracks, rename, export",
+          onclick: () => this.openSheet("track"),
+        },
+        l("h2", { class: "iv-h" }, t.title),
+        l("span", { class: "ivj-caret", "aria-hidden": "true" }),
       );
     },
     // S3: direct tap-to-edit inline chord popover (keeps neck & chart visible; replaces .ivj-progbtn crowding)
@@ -3042,18 +3587,28 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       let c = this.palette(),
         d = a(c),
         u = (v) => v.replace(/b(?=[IViv])/g, "♭").replace(/#(?=[IViv])/g, "♯"),
-        h = i[r.bar].includes(","),
+        barCount = (s.chords[r.bar] && s.chords[r.bar].length) || 1,
+        h = barCount > 1,
         curCell = (s.chords[r.bar] && s.chords[r.bar][r.half]) || (s.chords[r.bar] && s.chords[r.bar][0]) || null,
-        quals = curCell
+        baseQuals = curCell
           ? [
               { q: "maj", label: "Major" },
               { q: "min", label: "Minor" },
               { q: curCell.q === "min" || /^m(?!aj)/.test(curCell.q) ? "m7" : "7", label: curCell.q === "min" || /^m(?!aj)/.test(curCell.q) ? "m7" : "7" },
               { q: "maj7", label: "maj7" },
               { q: "sus4", label: "sus4" },
-              { q: "add9", label: "add9" },
             ]
-          : [];
+          : [],
+        extraQuals = [
+          { q: "add9", label: "add9" },
+          { q: curCell?.q === "min" || /^m(?!aj)/.test(curCell?.q || "") ? "7" : "m7", label: curCell?.q === "min" || /^m(?!aj)/.test(curCell?.q || "") ? "7" : "m7" },
+          { q: "m9", label: "m9" },
+          { q: "9", label: "9" },
+          { q: "13", label: "13" },
+          { q: "m7b5", label: "m7♭5" },
+          { q: "dim7", label: "dim7" },
+        ],
+        quals = curCell ? (this.moreQuals ? [...baseQuals, ...extraQuals] : baseQuals) : [];
       be(
         this.chordsHost,
         l(
@@ -3066,19 +3621,52 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
               "h3",
               { class: "ivj-h3" },
               `Bar ${r.bar + 1}`,
-              h ? l("small", null, r.half ? " second half" : " first half") : null,
+              h ? l("small", null, ` ${r.half + 1}/${barCount}`) : null,
             ),
-            W({
-              k: "ivs-split",
-              label: h ? "One chord" : "Split bar",
-              kind: "is-small is-quiet",
-              title: h ? "One chord for the whole bar" : "Two chords in this bar",
-              onClick: () =>
-                this.editSong((v) => {
-                  let x = v.sections[o].chords[r.bar] || [null];
-                  ((v.sections[o].chords[r.bar] = x.length > 1 ? [x[0]] : [x[0], structuredClone(x[0])]), (r.half = 0));
+            barCount < 4
+              ? W({
+                  k: "ivs-split",
+                  label: h ? "Add chord" : "Split bar",
+                  kind: "is-small is-quiet",
+                  title: h ? "Add another chord in this bar (up to 4)" : "Split bar to add chord changes",
+                  onClick: () =>
+                    this.editSong((v) => {
+                      let x = v.sections[o].chords[r.bar] || [null];
+                      if (x.length < 4) {
+                        x.splice(r.half + 1, 0, structuredClone(x[r.half] || x[0]));
+                        v.sections[o].chords[r.bar] = x;
+                        r.half = r.half + 1;
+                      }
+                    }),
+                })
+              : W({
+                  k: "ivs-split",
+                  label: "One chord",
+                  kind: "is-small is-quiet",
+                  title: "One chord for the whole bar",
+                  onClick: () =>
+                    this.editSong((v) => {
+                      let x = v.sections[o].chords[r.bar] || [null];
+                      ((v.sections[o].chords[r.bar] = [x[0]]), (r.half = 0));
+                    }),
                 }),
-            }),
+            h
+              ? W({
+                  k: "ivs-unsplit",
+                  label: "Remove chord",
+                  kind: "is-small is-quiet",
+                  title: "Remove the selected chord from this bar",
+                  onClick: () =>
+                    this.editSong((v) => {
+                      let x = v.sections[o].chords[r.bar] || [null];
+                      if (x.length > 1) {
+                        x.splice(r.half, 1);
+                        v.sections[o].chords[r.bar] = x;
+                        r.half = Math.max(0, Math.min(r.half, x.length - 1));
+                      }
+                    }),
+                })
+              : null,
             W({
               k: "jam-prog",
               label: "Progressions…",
@@ -3091,22 +3679,49 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
             ? l(
                 "div",
                 { class: "ivj-chordpop-quals", role: "group", "aria-label": "Chord quality" },
-                quals.map((qopt) =>
+                [
+                  ...quals.map((qopt) =>
+                    W({
+                      k: `ivs-qual-${qopt.q}`,
+                      label: qopt.label,
+                      pressed: curCell.q === qopt.q,
+                      kind: "is-small is-quiet",
+                      onClick: () => {
+                        const changed = { ...curCell, q: qopt.q };
+                        if (this.editSong((z) => {
+                          let U = z.sections[o].chords;
+                          U[r.bar] = U[r.bar] || [null];
+                          U[r.bar][r.half] = changed;
+                        }) === false) return;
+                        this.hearToken(t.romanOf(changed));
+                        if (curCell.q !== changed.q) {
+                          const key = this.key(), pair = [curCell, changed].map(c => {
+                            const token = t.romanOf(c);
+                            return this.readChord(token, t.ivNumeral(token, this.modeOf(e.scale)), e);
+                          });
+                          const [from, to] = Ni(key, pair).map(x => x.chord.tones.map(({pc}) =>
+                            ({ pc, sp: F(x.notes.find(n => n.pc === pc)?.sp || key.spell(pc).sp) })));
+                          // Use the freshly rendered editor's own caption. The next
+                          // render (including Undo) replaces it with the current cue.
+                          const cue = `${pair[0].symbol} → ${pair[1].symbol}. ${ivChangeCueText(ivChangeCue(from, to))}`;
+                          const line = [document.querySelector(".ivj-dock .ivj-cue"),
+                            this.chordsHost.querySelector(".ivs-palette > .iv-note"),
+                            this.guideHost.querySelector(".iv-jg-next")].find(node=>node?.offsetWidth);
+                          if (line) line.textContent = cue;
+                          this.api.announce(cue);
+                        }
+                      },
+                    }),
+                  ),
                   W({
-                    k: `ivs-qual-${qopt.q}`,
-                    label: qopt.label,
-                    pressed: curCell.q === qopt.q,
+                    k: "ivs-more-quals",
+                    label: this.moreQuals ? "−" : "+",
+                    pressed: !!this.moreQuals,
                     kind: "is-small is-quiet",
-                    onClick: () => {
-                      this.editSong((z) => {
-                        let U = z.sections[o].chords;
-                        U[r.bar] = U[r.bar] || [null];
-                        U[r.bar][r.half] = { ...curCell, q: qopt.q };
-                      });
-                      this.hearToken(t.romanOf({ ...curCell, q: qopt.q }));
-                    },
+                    title: this.moreQuals ? "Show common chord qualities" : "More chord qualities (add9, 9, m9, 13, m7♭5, dim7)",
+                    onClick: () => ((this.moreQuals = !this.moreQuals), this.renderChords()),
                   }),
-                ),
+                ],
               )
             : null,
           l(
@@ -3124,7 +3739,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                       I = r.half;
                     (this.hearToken(v),
                       (this.songCell =
-                        I + 1 < (i[k].includes(",") ? 2 : 1)
+                        I + 1 < i[k].split(",").length
                           ? { bar: k, half: I + 1 }
                           : k + 1 < s.bars
                             ? { bar: k + 1, half: 0 }
@@ -3203,9 +3818,14 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           id: `ivj-${id}`,
           onClose: () => {
             if (sh.el.open) return;
+            if (id === "track") this.renamingSong = false;
             stopTrackPreview();
-            (this.render(),
-              requestAnimationFrame(() => this.view.querySelector(`[data-k=${k}]`)?.focus({ preventScroll: !0 })));
+            this.render();
+            requestAnimationFrame(() => {
+              // A sideways phone puts the song trigger in the shell's local nav.
+              if (!this.jamShown() || document.querySelector("dialog[open]:modal")) return;
+              this.view.closest(".iv")?.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({preventScroll:true});
+            });
           },
         });
         sh.el.classList.add("ivj-sheet", `ivj-sheet-${id}`);
@@ -3241,14 +3861,18 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         let sh = this.sheets[id];
         sh.el.querySelector(".iv-sheet-head h2").textContent = this.sheetTitle(id);
         if (id === "track") {
-          if (!S || this.renamingSong) {
+          if (!S) {
             this.closeSheet("track");
             continue;
           }
+          // Keep the focused input, selection and unfinished text across repaints.
+          if (this.renamingSong && sh.body.querySelector("[data-k=ivs-title]")) continue;
           this.trackPaint = !0;
           let m = this.songMenu(S);
           this.trackPaint = !1;
-          if (window.IntervalTrackBrowser) {
+          if (this.renamingSong) {
+            be(sh.body, m);
+          } else if (window.IntervalTrackBrowser) {
             window.IntervalTrackBrowser.render(this, sh.body, m);
           } else {
             be(sh.body, l("p", { class: "iv-note" }, "Loading backing tracks\u2026"));
@@ -3272,7 +3896,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           class: "ivj-trackbar",
           "data-k": "ivs-song",
           "aria-haspopup": "dialog",
-          "aria-label": `Backing track: ${S ? S.title : o.name}, ${kind.toLowerCase()} in ${key}, ${c.tempo} bpm, ${meter}. Change the track`,
+          "aria-label": `Change track, ${S ? S.title : o.name}, ${kind.toLowerCase()} in ${key}, ${c.tempo} bpm, ${meter}`,
           onclick: () => this.openSheet(S ? "track" : "prog"),
         },
         l(
@@ -3289,8 +3913,8 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       let song = this.songMode(),
         n = [
           song ? { value: "chords", label: "Chords", title: "Change the chord in a bar, and how the whole track is harmonized" } : null,
-          { value: "arrangement", label: song ? "Section" : "Progression", title: "Song form, sections, energy arc and chord progressions" },
-          { value: "band", label: "Band", title: "Style, players, 24-rig tone library and room cohesion" },
+          { value: "arrangement", label: song ? "Section" : "Progression", title: "Sections, energy and chords" },
+          { value: "band", label: "Band", title: "Style, players, rigs and room" },
           { value: "drums", label: "Drums", title: "Active band groove and customizable drum machine" },
         ].filter(Boolean);
       return l(
@@ -3310,8 +3934,8 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
               label: "Undo",
               kind: "is-quiet is-small",
               disabled: !this.canUndo() || null,
-              title: "Undo the last change to the track, the harmony or the beat",
-              onClick: () => this.undoAny(),
+              title: this.canUndo() ? "Undo the last change to the track, the harmony or the beat" : "Change a chord, the track or the beat first",
+              onClick: () => this.undoFromControl(),
             })
           : null,
       );
@@ -3341,8 +3965,8 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
             let ks = String(fit?.lanes?.K?.s || "").padEnd(gr.steps, ".").slice(0, gr.steps);
             kickStrip = l(
               "div",
-              { class: "ivj-kicklock", "data-k": "jam-bass-kicklock", role: "region", "aria-label": "Bass Kick-Lock alignment guide" },
-              l("div", { class: "ivj-kicklock-h" }, l("strong", null, "Bass Kick-Lock"), l("small", null, "Lock bass attacks & note releases to the highlighted kick steps")),
+              { class: "ivj-kicklock", "data-k": "jam-bass-kicklock", role: "region", "aria-label": "Bass and kick drum" },
+              l("div", { class: "ivj-kicklock-h" }, l("strong", null, "Bass and kick"), l("small", null, "The lit steps show where the kick lands.")),
               l(
                 "div",
                 { class: "ivj-kicklock-grid", style: `grid-template-columns:repeat(${gr.steps},minmax(0,1fr))` },
@@ -3363,11 +3987,11 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
             "div",
             { class: "ivj-drumhead-t" },
             l("strong", { class: "ivj-brand-h" }, Be("pocket-grid", "ivj-brand-ico"), `Pocket Grid · ${beatName}`),
-            l("small", null, this.drumsCustom ? "Step grid & groove humanizer active" : "Following the active band groove"),
+            l("small", null, this.drumsCustom ? "Tap a step to change the beat" : "Following the band"),
           ),
           W({
             k: "jam-drums-custom",
-            label: "Customize beat",
+            label: "Edit beat",
             pressed: !!this.drumsCustom,
             kind: "is-small",
             onClick: () => {
@@ -3386,15 +4010,15 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
             ? (this.drumsCustom
                 ? [this.rhythmHost]
                 : [
-                    l("p", { class: "iv-note" }, "Drums follow the band’s style and section energy automatically. Toggle Customize beat above to open the Pocket Grid drum sequencer."),
+                    l("p", { class: "iv-note" }, "The drums follow each section. Choose Edit beat to write your own."),
                   ])
             : l(
                 "p",
                 { class: "iv-note" },
-                "Using the standalone groove machine. ",
+                "Drum machine only. ",
                 W({
                   k: "jam-use-band",
-                  label: "Switch to full Band drums",
+                  label: "Use band drums",
                   kind: "is-link",
                   onClick: () => { this.drumsCustom = !0; this.set({ engine: "band" }); },
                 }),
@@ -3479,7 +4103,9 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       ];
     },
     shapes() {
-      return this.st.shapes ?? !1;
+      // Leave the neck and chord editor reachable on short screens.
+      // An explicit Shapes choice always takes precedence.
+      return this.wmode !== "studio" && (this.st.shapes ?? !(this.phoneStage() && (this.writing() || this.lying())));
     },
     stage() {
       return "neck";
@@ -3515,7 +4141,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         live: () => this.bandOn(),
         isPlaying: () => !!this.playing && this.st.engine === "band",
         starting: () => !!this.bandStarting,
-        togglePlay: () => (this.playing ? this.api.audio.stopAll() : this.start()),
+        togglePlay: () => this.primary(),
         embedded: !0,
         groups: () => this.song()?.groups || null,
         setMeter: (m, g) => this.setMeter(m, g),
@@ -3525,7 +4151,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         },
         setSwing: (v) => this.editSong((s) => (s.swing = v), v ? "Swung" : "Straight"),
         // iv-nav v1 (audit set 3): the kit is chosen in Band and the time in the song's head; Drums keeps swing and the count
-        openMeter: () => window.IntervalStudio?.openMeter?.(this),
+        openMeter: () => this.showMeter(),
         useGroove: (r) => this.applyRhythm(r),
         play: () => {
           this.playing || this.start();
@@ -3771,6 +4397,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
               }),
             ),
         at("Players", l("div", { class: "ivb-players" }, ["drums", "bass", "gtr", "keys", "synth"].filter((m) => e.players[m]).map(d))),
+        window.IntervalStudio?.enginePanel ? window.IntervalStudio.enginePanel(this) : null,
         at(
           "Room cohesion",
           l(
@@ -3791,6 +4418,32 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           ),
         ),
         window.IntervalStudio?.rigPanel ? window.IntervalStudio.rigPanel(this) : null,
+        t.recorder
+          ? (() => {
+              const rst = t.recorder.state();
+              return l(
+                "div",
+                { class: "iv-row", style: "margin-top:8px" },
+                W({
+                  k: "band-rec",
+                  label: rst.recording
+                    ? `Stop Rec (${Math.floor(rst.seconds / 60)}:${String(Math.floor(rst.seconds % 60)).padStart(2, "0")})`
+                    : "Record Take (WAV)",
+                  pressed: rst.recording,
+                  kind: rst.recording ? "is-small is-primary" : "is-small",
+                  onClick: () => (rst.recording ? t.recorder.stop() : t.recorder.start()).then(() => this.renderBand()),
+                }),
+                !rst.recording && rst.hasTake
+                  ? W({
+                      k: "band-rec-save",
+                      label: `Save WAV (${rst.seconds}s)`,
+                      kind: "is-small is-quiet",
+                      onClick: () => t.recorder.download(),
+                    })
+                  : null,
+              );
+            })()
+          : null,
         t.mountRhythm || t.loadRhythm
           ? l(
               "p",
@@ -3808,7 +4461,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         ),
       );
     },
-    // ── the library: 118 progressions, searchable, each one playable here ──
+    // ── the library: 169 progressions, searchable, each one playable here ──
     renderLibrary() {
       let t = window.IntervalBand,
         e = this.lib,
@@ -3854,7 +4507,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                 title: r.why,
               },
               l("span", null, r.name, l("i", { class: `ivb-rar r-${r.rarity}` }, t.RARITY[r.rarity])),
-              l("small", null, t.chordsIn(r, n.tonic)),
+              l("small", null, r.roman.replace(/b/g, "♭").replace(/#/g, "♯"), " · ", t.chordsIn(r, n.tonic)),
               l("small", { class: "ivb-prog-meta" }, `${r.mood} \xB7 ${r.genres.slice(0, 3).join(", ")}${t.useText && t.useText(r, sty) ? ` \xB7 ${t.useText(r, sty)}` : ""}${rank(r) === 2 ? ` \xB7 moves the key to ${(ve[Cn(r)] || {}).name || Cn(r)}` : ""}`),
             ),
             W({
@@ -3958,7 +4611,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         l(
           "p",
           { class: "iv-note" },
-          `${t.library.length} progressions, shown in ${F(n.tonic)}. Pick one to jam over it with the guide; the play button lets you hear it first in its own style.`,
+          `${t.library.length} progressions, shown in ${F(n.tonic)}. Choose a progression to play with the band. Use Play to hear it first.`,
         ),
       );
       if (qf && this.libQ.isConnected && document.activeElement !== this.libQ) {
@@ -3993,7 +4646,9 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     },
     seek(t) {
       if (((this.pos.chord = t), (this.startAt = t), this.playing)) {
-        this.start();
+        if (this.songMode() && !this.vamp()) {
+          if (!this.refuseBar(this.song())) this.startSong(this.secIdx(), t);
+        } else this.start();
         return;
       }
       if (this.songMode()) {
@@ -4004,16 +4659,14 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       }
       this.st.follow &&
         (this.followChord(), this.fitNext && ((this.fitNext = !1), (this.fitAuto = !1), (this.boardFitted = !1)));
-      let e = this.chords()[t],
-        n = Tn(e, this.api.instrument(), 1).map((o) => o.midi);
-      (n.length || (n = e.tones.map((o) => 52 + B(o.pc - 4, 12))),
-        this.api.audio.audition(n, { src: "chord" }),
-        this.render());
+      const chord = this.chords()[t];
+      this.api.audio.audition(this.gripPitches(chord,this.railFigure(t)), { src: "chord" });
+      this.render();
       // its chart lights with the sound, the way the neck does
       setTimeout(
         () => {
-          let f = this.view.querySelectorAll(".iv-jam-rail > li")[t]?.querySelector("figure.fw-chart");
-          f && window.IntervalLight?.strumChart(f, !1);
+          let f = this.railFigure(t);
+          f && window.IntervalLight?.strumChart(f, !1,.7,1.2,12);
         },
         (window.IntervalFeel?.lastLatency || 0) * 1e3 + 20,
       );
@@ -4024,6 +4677,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
     renderGuide() {
       let t = this.positions(),
         e = this.position(),
+        preview = this.studyTools?.view(this)?.control,
         n = eo.find((o) => o.id === this.st.system);
       (be(
         this.guideHost,
@@ -4050,6 +4704,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
               onChange: (o) => (o === "fingers" ? this.set({ fingers: !0 }) : (this.st.fingers && this.set({ fingers: !1 }), this.api.context.setPrefs({ labels: o }))),
             },
             more: [
+              preview,
               {
                 id: "sys",
                 label: "Fingering system",
@@ -4060,7 +4715,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
                 },
               },
               { id: "follow", label: "Follow chords", hint: "Move the hand position to each chord\u2019s root", pressed: this.st.follow, onClick: () => this.set({ follow: !this.st.follow }) },
-              { id: "preview", label: "Show the next chord", pressed: this.st.preview, onClick: () => this.set({ preview: !this.st.preview }) },
+              !preview && { id: "preview", label: "Show the next chord", pressed: this.st.preview, onClick: () => this.set({ preview: !this.st.preview }) },
               { id: "adjust", label: "Adjust for chords outside the key", pressed: this.st.adjust, onClick: () => this.set({ adjust: !this.st.adjust }) },
               { id: "count", label: "Count-in", pressed: this.st.countIn, onClick: () => this.set({ countIn: !this.st.countIn }) },
               // band moments v1: the setting is the band's (its prefs); Jam shows it beside Count-in
@@ -4142,7 +4797,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         o = Math.max(0, this.pos.chord),
         s = n[o],
         i = this.nextChange(o),
-        a = i === null ? null : n[i],
+        a = this.nextReading(o, i),
         r = (w) => F(s.notes.find((y) => y.pc === w)?.sp || e.spell(w).sp),
         c = this.st.lead,
         d =
@@ -4165,7 +4820,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
             : c === "key" && s.chordMode
               ? ` \u2014 ${s.chordMode.name} from the chord\u2019s root`
               : "",
-        aimText = `Aim for ${s.guide.map(r).join(" and ")}.`,
+        aimText = `Guide tones · ${s.guide.map(r).join(" and ")}.`,
         // The playable cue (07a-change-cue.js): what the hand keeps and moves to reach the next chord.
         cueText = a
           ? ivChangeCueText(
@@ -4177,6 +4832,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           : "";
       this.cueNow = a && cueText ? { symbol: a.chord.symbol, text: cueText } : { symbol: "", text: aimText };
       this.paintCue();
+      let gear = window.IntervalJamGear && s.chord ? window.IntervalJamGear.classify(s.chord.rootPc, e.tonicPc, e.scale.id, this.api.instrument()) : null;
       be(
         t,
         l(
@@ -4184,7 +4840,8 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           { class: "iv-jg-now" },
           l("strong", null, s.chord.symbol),
           " ",
-          l("span", { class: "iv-jam-num" }, this.form().bars[o]),
+          l("span", { class: "iv-jam-num" }, this.performedForm().full?.[o] || this.form().bars[o]),
+          gear ? l("span", { class: `iv-jg-gear is-${gear.lane}`, "data-k": "jg-gear", title: gear.detail }, gear.short) : null,
           " \xB7 ",
           l("span", { class: "iv-jg-persp" }, f),
           l("span", { class: "iv-jg-sub" }, p),
@@ -4206,7 +4863,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           l(
             "p",
             { class: "iv-note" },
-            `${s.chord.symbol} is ${Di[s.chord.quality]}: ${s.tones.map(($) => F($.sp)).join(", ")}. `,
+            `${s.chord.symbol} contains ${s.tones.map(($) => F($.sp)).join(", ")}. `,
             s.why,
             s.ambiguous ? " Two readings are equally close here \u2014 choose by ear." : "",
           ),
@@ -4361,8 +5018,9 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         c = Math.max(0, this.pos.chord),
         d = r[c],
         f = this.nextChange(c),
-        p = f === null ? null : r[f],
-        u = this.st.preview && p && (!this.playing || this.lookahead),
+        p = this.nextReading(c, f),
+        study = this.studyTools?.view(this),
+        u = (study ? study.mode === "chord" : this.st.preview) && p && (!this.playing || this.lookahead),
         m = this.st.lead,
         h = this.position(),
         w = ss(i),
@@ -4370,7 +5028,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           m === "pent" ? new Set(w.notes.map((D) => D.pc)) : this.st.adjust ? d.pcs : new Set(a.notes.map((D) => D.pc)),
         v = m !== "pent" && this.st.adjust ? d.changed : [],
         $ = to(h, s, y, v).filter((D) => D.f <= Math.min(s.frets, h.whole ? 12 : 24)),
-        x = m === "chord" ? d.character?.pc : m === "key" ? qt(i)?.pc : null,
+        x = m === "chord" ? d.character?.pc : m === "key" && i.scale.id !== "major" && i.scale.id !== "minor" ? qt(i)?.pc : null,
         k = new Set(
           m === "chord"
             ? d.tensions.filter((D) => D.rub).map((D) => D.pc)
@@ -4378,8 +5036,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
               ? [...y].filter((D) => !d.chord.byPc.has(D) && d.chord.tones.some((V) => B(D - V.pc, 12) === 1))
               : [],
         ),
-        T = u ? new Set(p.guide) : new Set(),
-        C = u ? new Set(p.chord.tones.map((D) => D.pc).filter((D) => d.chord.byPc.has(D))) : new Set(),
+        nextPitches = new Set(u ? p.chord.tones.map(tone => tone.pc) : []),
         L = (D) => d.notes.find((V) => V.pc === D)?.sp || d.tones.find((V) => V.pc === D)?.sp || i.spell(D).sp,
         _ = (D) => {
           if (m === "key" || m === "pent") return a.spell(D).degree;
@@ -4391,7 +5048,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       for (let D of $) {
         let V = B(D.midi, 12),
           ce = d.chord.byPc.get(V);
-        if (m === "tones" && !ce) {
+        if (m === "tones" && !ce && !nextPitches.has(V)) {
           q.push({ id: `${D.s}:${D.f}`, s: D.s, f: D.f, kind: "ghost", label: "" });
           continue;
         }
@@ -4405,31 +5062,97 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
             s: D.s,
             f: D.f,
             midi: D.midi,
-            // markers v1: four roles at most: root, chord tone, scale, and blue for where to aim
-            kind: ce ? (ce.fn === "R" ? "tonic" : "note") : "ghost",
-            shape: ce?.fn === "R" ? "diamond" : void 0,
-            tone: !u && (D.moved || V === x) ? "b" : void 0,
+            // A chord can include the home note without being the home chord.
+            // Keep the grip's diamond when both roles belong to the same note.
+            kind: ce ? (V === a.tonicPc ? "tonic" : "note") : "ghost",
+            home: ce?.fn === "R" && V === a.tonicPc,
+            shape: ce?.fn === "R" ? "diamond" : V === a.tonicPc ? "square" : void 0,
+            tone: !u && (D.moved || (V === x && !(ce && ["R", "3", "b3", "5"].includes(ce.fn)))) ? "b" : void 0,
             dim: void 0,
             label: ce || this.st.fingers ? re : o.labels === "blank" ? "" : re,
             sub: J,
-            ring: C.has(V) || T.has(V) ? "octave" : void 0, // markers v1: one ring: in the next chord
-            title: `${Ee} \u2014 ${ce ? (ce.fn === "R" ? `root of ${d.chord.symbol}` : `the ${ce.fn} of ${d.chord.symbol}`) : `${U} in ${m === "chord" && d.chordMode ? d.chordMode.name : a.name()}`}${D.moved ? ` (moved ${D.moved > 0 ? "up" : "down"} for this chord)` : ""}${k.has(V) ? " \xB7 rubs against the chord" : ""}`,
+            ring: nextPitches.has(V) ? "next" : void 0,
+            title: `${Ee} \u2014 ${ce ? (ce.fn === "R" ? `${V === a.tonicPc ? "home and " : ""}root of ${d.chord.symbol}` : `the ${ce.fn} of ${d.chord.symbol}`) : `${U} in ${m === "chord" && d.chordMode ? d.chordMode.name : a.name()}`}${D.moved ? ` (moved ${D.moved > 0 ? "up" : "down"} for this chord)` : ""}${k.has(V) ? " \xB7 rubs against the chord" : ""}`,
           }));
       }
       if (u)
-        for (let D of to(h, s, T, p.changed))
-          q.some((V) => V.s === D.s && V.f === D.f) ||
+        for (let D of to(h, s, nextPitches, p.changed))
+          if (D.f <= Math.min(s.frets, h.whole ? 12 : 24) && !q.some((V) => V.s === D.s && V.f === D.f))
             q.push({
               id: `${D.s}:${D.f}`,
               s: D.s,
               f: D.f,
               kind: "ghost",
-              ring: "octave",
+              ring: "next",
               // jam head 2: a note coming in the next chord that the neck doesn't show yet carries its name (Chris's
               // screenshot: empty rings on C and D before D7)
               label: o.labels === "blank" ? "" : F(p.chord.byPc?.get(B(D.midi, 12))?.sp || L(B(D.midi, 12))),
               title: `${F(L(B(D.midi, 12)))} \u2014 coming in ${p.chord.symbol}`,
             });
+      if (study && this.playing && !this.pos.counting) study.mark(q,c,this.lookahead ? f : null,r,o.labels,F);
+      let pullLinks = [];
+      if (u && p && p.chord && p.chord.symbol !== d.chord.symbol && !study) {
+        let cue = ivChangeCue(
+            d.chord.tones.map((V) => ({ pc: V.pc, sp: "" })),
+            p.chord.tones.map((V) => ({ pc: V.pc, sp: "" })),
+          ),
+          moves = (cue.moves || []).filter((mv) => Math.abs(mv.semis) >= 1 && Math.abs(mv.semis) <= 2);
+        if (moves.length) {
+          let byPos = new Map(q.map((V) => [V.id, V])),
+            winLo = h.whole || h.lo <= 1 ? 0 : h.lo,
+            winHi = h.whole ? 12 : h.hi,
+            inBox = (V) => V.f >= winLo && V.f <= winHi,
+            usedSrc = new Set(),
+            usedDst = new Set(),
+            bowFor = (str, semis) => (str === s.strings - 1 ? 1 : str === 0 ? -1 : semis > 0 ? -1 : 1);
+          for (let mv of moves) {
+            let matched = 0;
+            for (let src of q) {
+              if (src.kind === "ghost" || !inBox(src) || B(src.midi, 12) !== mv.from.pc || usedSrc.has(src.id)) continue;
+              let dst = byPos.get(`${src.s}:${src.f + mv.semis}`);
+              if (!dst || dst.ring !== "next" || usedDst.has(dst.id)) continue;
+              if (!h.whole && (dst.f < Math.max(0, winLo - 1) || dst.f > winHi + 1)) continue;
+              usedSrc.add(src.id);
+              usedDst.add(dst.id);
+              matched++;
+              pullLinks.push({
+                id: `pull:${src.id}-${dst.id}`,
+                kind: "pull",
+                tone: Math.abs(mv.semis) === 1 ? "half" : "whole",
+                a: { s: src.s, f: src.f },
+                b: { s: dst.s, f: dst.f },
+                bow: bowFor(src.s, mv.semis),
+              });
+            }
+            if (!matched && !h.whole) {
+              let best = null;
+              for (let src of q) {
+                if (src.kind === "ghost" || !inBox(src) || B(src.midi, 12) !== mv.from.pc || usedSrc.has(src.id)) continue;
+                for (let dst of q) {
+                  if (dst.ring !== "next" || !inBox(dst) || usedDst.has(dst.id)) continue;
+                  let dstPc = dst.midi != null ? B(dst.midi, 12) : B(s.midiAt(dst.s, dst.f), 12);
+                  if (dstPc !== mv.to.pc || Math.abs(dst.s - src.s) !== 1) continue;
+                  let df = Math.abs(dst.f - src.f);
+                  if (df > 3) continue;
+                  if (!best || df < best.df) best = { src, dst, df };
+                }
+              }
+              if (best) {
+                usedSrc.add(best.src.id);
+                usedDst.add(best.dst.id);
+                pullLinks.push({
+                  id: `pull:${best.src.id}-${best.dst.id}`,
+                  kind: "pull",
+                  tone: Math.abs(mv.semis) === 1 ? "half" : "whole",
+                  a: { s: best.src.s, f: best.src.f },
+                  b: { s: best.dst.s, f: best.dst.f },
+                  bow: bowFor(best.src.s, mv.semis),
+                });
+              }
+            }
+          }
+        }
+      }
       let ee = Math.min(s.frets, Math.max(15, h.hi + 2)),
         Q = {
           label: `${d.chord.symbol}: ${m === "chord" && d.chordMode ? d.chordMode.name : m === "tones" ? "chord tones" : m === "pent" ? w.name() : a.name()}${h.whole ? "" : `, position ${h.name}`}`,
@@ -4443,7 +5166,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           regions: h.whole
             ? []
             : [{ id: "pos", s: 0, s2: s.strings - 1, from: Math.max(s.minFret, h.lo), to: h.hi, tone: "win-cur" }],
-          links: [],
+          links: pullLinks,
           steps: [],
           ribbons: [],
           badges: [],
@@ -4456,11 +5179,14 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
           stringSpacing: (this._ssDrawn = this.neckSpacing()),
           // marker table v1: the neck's own key, in Jam's words
           legend: {
+            home: `${F(a.tonic)} home`,
+            homeRoot: `${F(a.tonic)} home and root`,
             root: `${d.chord.symbol} root`,
             tone: `${d.chord.symbol} tone`,
-            colour: "its colour note",
+            colour: "colour note",
             scale: "also fits",
-            "ring:octave": p && p.chord ? `in ${p.chord.symbol}, coming next` : "in the next chord",
+            terms: { scale: "scale" },
+            "ring:next": p && p.chord ? `in ${p.chord.symbol}, coming next` : "in the next chord",
           },
         };
       (this.board || (this.board = tt(this.boardHost, { onCell: (D, V) => e.audio.audition(s.midiAt(D, V)) })),
@@ -4472,16 +5198,8 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
 
     fitBoard(t) {
       if (!this.board || !t) return;
-      let e = this.position(),
-        n = this.api.instrument(),
-        // F-069: on narrow phone viewports, frame tightly around the active hand window (e.g. frets 2-6) so the hand fits on entry
-        pad = typeof window !== "undefined" && window.innerWidth <= 520 ? 0 : 2,
-        o = e.whole
-          ? { from: 0, to: pad ? 12 : 5 }
-          : window.ivLand(
-              { from: Math.max(0, e.lo - pad), to: Math.min(n.frets, pad ? Math.max(e.hi + pad, e.lo + 7) : Math.max(e.hi, e.lo + 4)) },
-              n.frets,
-            );
+      this._boardWidth = this.board.scroller.clientWidth;
+      let o = this.rangeOf(this.position());
       let au = this.fitAuto;
       // neck-pan v1: the camera follows the chords, but a hand on the neck wins for a few seconds
       if (au && window.IntervalTouch?.handHeld?.(this.boardHost)) {
@@ -4695,9 +5413,7 @@ function ivIndexTabs(o) {
   midiOf: hs,
   tuning: gn,
   libraryTopics: wl,
-  drills: ls,
-  practiceFor: ivPracticeFor,
-  exercises: PX3, // reading tools v1: the practice card names the exercise and its level as Practice does
+  tools: ivTools,
   menu: ivMenu,
   neckBar: ivNeckBar,
   labelOpts: ivLabelOpts,
@@ -4728,7 +5444,9 @@ function ivIndexTabs(o) {
   const trackOpen = (d) => {
     if (!isModalDlg(d) || openDlgs.has(d)) return;
     openDlgs.add(d);
-    try { history.pushState({ ivSheet: ((history.state && history.state.ivSheet) || 0) + 1 }, "", location.href); } catch (e) {}
+    // The track sheet repaints Jam while open. Retain the visit's return
+    // link through that repaint, including after saving a MIDI or WAV.
+    try { history.pushState({ ...history.state, ivSheet: (history.state?.ivSheet || 0) + 1 }, "", location.href); } catch (e) {}
   };
   const trackClose = (d) => {
     if (!openDlgs.has(d)) return;
@@ -4761,7 +5479,7 @@ function ivIndexTabs(o) {
     if (d && openDlgs.has(d)) { popping = true; try { closeDlg(d); } finally { openDlgs.delete(d); popping = false; } }
   });
 
-  // 2. Music fades smoothly when navigating to a different place (leave release v1)
+  // 2. Only deliberately started Jam playback follows the player. Auditions stay local.
   const placeKey = (h) => {
     const p = String(h || "").replace(/^[^#]*#/, "").replace(/^\/+/, "").split(/[?&]/)[0].split("/");
     return p[0] === "fretboard" || p[0] === "library" ? p[0] + "/" + (p[1] || "") : p[0];
@@ -4779,6 +5497,7 @@ function ivIndexTabs(o) {
     lastHash = now;
     if (placeKey(was) === placeKey(now)) return;
     const a = window.interval && window.interval.audio;
+    if (a?.current?.()?.carryJam) return;
     try { if (a) a.stopAll(beatMs(a)); } catch (e) {}
   };
   addEventListener("popstate", onNavLeave, { capture: true });
@@ -4802,12 +5521,15 @@ function ivIndexTabs(o) {
   window.IVCHHook = (place, t, e) => {
     if (!t || t[0] !== "chords") return false;
     if (!t[1] && place.s3Route) return false;
+    const request = place._loadGen;
     const go = () => {
+      if (request !== place._loadGen || place.host.hidden) return;
       if (!place.chOn) {
         Object.assign(place, window.IVCH(Object.assign({}, window.IVHost, { api: place.api })));
         place.chOn = true;
       }
       place.chRoute(t, e || {});
+      place.api.restoreLibrary(place.view);
     };
     if (window.IVCH) { go(); return true; }
     place.current = "chords";
@@ -4860,6 +5582,7 @@ function ivIndexTabs(o) {
   const markUser = () => { guard.user = performance.now(); };
   document.addEventListener("pointerdown", markUser, true);
   document.addEventListener("keydown", (ev) => {
+    if (typeof ev.key !== "string" || !ev.key) return;
     if (ev.key === "Tab" || ev.key === "Escape" || ev.key === "Enter" || ev.key.startsWith("Arrow")) markUser();
   }, true);
   document.addEventListener("focusout", (ev) => {
@@ -4885,9 +5608,48 @@ function ivIndexTabs(o) {
     });
   }, true);
 })();
-var Pl = await Fl();
+// Activate links in their original cascade positions. Share in-flight loads.
+// A failed link can be requested again on the next visit.
+function ivPlaceStyles(place) {
+  const loads = [];
+  for (const link of document.querySelectorAll("link[data-places]")) {
+    if (!link.dataset.places.split(" ").includes(place) || link.sheet) continue;
+    if (!link.loadingSheet) link.loadingSheet = new Promise(resolve => {
+      link.onload = link.onerror = event => {
+        const ok = event.type === "load";
+        link.onload = link.onerror = link.loadingSheet = null;
+        if (!ok) link.removeAttribute("href");
+        resolve(ok);
+      };
+      link.href = link.dataset.sheet;
+    });
+    loads.push(link.loadingSheet);
+  }
+  return loads.length ? Promise.all(loads).then(results => results.every(Boolean)) : null;
+}
+var [Pl] = await Promise.all([Fl(), ivPlaceStyles(location.hash.split(/[/?]/)[1] || "stand")]);
 window.__ivPathsAll = Pl.collections;
 window.interval = Ro(document.getElementById("app"), { places: [Vi, qi, ivStandPlace, Qi, na], home: "stand", content: Pl });
+
+// Inspect the current owners without starting a set, requesting input or changing a transport.
+window.interval.snapshot = () => {
+  const {context,audio} = window.interval, band = window.IntervalBand;
+  const current = audio.current(), rhythm = window.IntervalRhythm;
+  const freeze = value => {
+    if (value && typeof value === "object" && !Object.isFrozen(value)) {
+      Object.freeze(value);
+      Object.values(value).forEach(freeze);
+    }
+    return value;
+  };
+  return freeze(structuredClone({
+    context:context.get(), preferences:context.prefs(),
+    pulse:rhythm?.pulse, tempo:rhythm?.tempo() || {bpm:context.get().tempo,song:false},
+    song:{id:band?.songId, tempo:band?.songs?.[band.songId]?.tempo, playing:!!band?.playing},
+    owner:current?.playing ? current.owner : band?.playing ? "Jam" : null,
+    comparison:context && document.querySelector(".iv[data-place=practice]") ? Qi.pair?.state : null,
+  }));
+};
 
 /* F-004: Selective-Cache Offline PWA registration, storage persistence, and explicit offline sample feedback */
 (() => {
@@ -4903,16 +5665,33 @@ window.interval = Ro(document.getElementById("app"), { places: [Vi, qi, ivStandP
       return persisted;
     } catch (e) { return false; }
   };
-  const swStatus = () => new Promise((resolve) => {
+  const swStatus = (inventory=false) => new Promise((resolve) => {
     const base = { online: navigator.onLine !== false, swReady: !!swReg, persisted };
     const ctrl = navigator.serviceWorker && navigator.serviceWorker.controller;
     if (!ctrl || typeof MessageChannel === "undefined") return resolve(base);
     const ch = new MessageChannel();
     const t = setTimeout(() => resolve(base), 800);
     ch.port1.onmessage = (ev) => { clearTimeout(t); resolve(Object.assign(base, ev.data || {})); };
-    try { ctrl.postMessage({ type: "iv-sw-status" }, [ch.port2]); } catch (e) { clearTimeout(t); resolve(base); }
+    try { ctrl.postMessage({ type: "iv-sw-status",inventory }, [ch.port2]); } catch (e) { clearTimeout(t); resolve(base); }
   });
-  window.IntervalOffline = { requestPersist, status: swStatus };
+  async function inventory() {
+    const state = await swStatus(true);
+    if (!state.recordings || !state.missing) return null;
+    const available = new Set(state.recordings);
+    const audio = await caches.open("interval-audio-v1");
+    const missing = new Set(state.missing);
+    for (const pack of window.IntervalBand.offlinePacks()) {
+      const file = pack + ".json";
+      const key = new URL(file,document.baseURI).pathname;
+      const map = available.has(key) && await audio.match(key);
+      if (!map) { missing.add(file); continue; }
+      const files = pack.startsWith("kits/") ? [pack+".mp3"] :
+        (await map.json()).parts.map(part=>"inst/"+part.file);
+      for (const path of files) if (!available.has(new URL(path,document.baseURI).pathname)) missing.add(path);
+    }
+    return {missing:[...missing],bytes:state.audioBytes};
+  }
+  window.IntervalOffline = { requestPersist, status: swStatus, inventory };
   const local = /^(?:(?:.*\.)?localhost\.?|127(?:\.\d+){3}|\[::1\])$/i.test(location.hostname);
   const enableWorker = local ? new URLSearchParams(location.search).get("sw") === "1" : location.protocol === "https:";
   if (local && !enableWorker && navigator.serviceWorker?.getRegistration) {
@@ -4939,5 +5718,5 @@ window.interval = Ro(document.getElementById("app"), { places: [Vi, qi, ivStandP
     });
   }
   addEventListener("appinstalled", () => { requestPersist(); });
-  addEventListener("offline", () => { notify("You’re offline", "The app shell and previously played sounds stay ready."); });
+  addEventListener("offline", () => { notify("You’re offline", "Check cached files in Settings under Your data."); });
 })();

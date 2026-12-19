@@ -27,6 +27,9 @@
       this.yinThresh = opts.yinThresh || 0.14;
       this.onsetRms = opts.onsetRms || 0.014;
       this.offsetRms = opts.offsetRms || 0.007;
+      this.sensitivity = clamp(Number(opts.sensitivity) || 1.0, 0.4, 2.5);
+      this.noiseFloor = clamp(Number(opts.noiseFloor) || 0.0025, 0.0005, 0.02);
+      this.lastOnsetSec = -99;
 
       this.ring = new Float32Array(this.frameSize);
       this.ringPos = 0;
@@ -68,9 +71,16 @@
 
       // Active note state for onset/bend/vibrato tracking
       this.prevRms = 0;
+      this.prevHfc = 0;
       this.active = null;
       this.silenceFrames = 0;
       this.events = [];
+    }
+
+    setSensitivity(val) {
+      const s = Number(val);
+      if (Number.isFinite(s)) this.sensitivity = clamp(s, 0.4, 2.5);
+      return this.sensitivity;
     }
 
     /** Push a block of mono samples (e.g., 128 samples in AudioWorklet); returns emitted events. */
@@ -234,14 +244,43 @@
       }
       const rms = Math.sqrt(sumSq / N);
       const nowSec = this.sampleClock / this.sr;
-      const pitch = rms > this.offsetRms ? this.estimatePitch(this.win) : { hz: 0, midi: -1, conf: 0 };
+      const sens = this.sensitivity || 1.0;
+      const effOnset = Math.max(this.onsetRms / sens, this.noiseFloor * 2.4);
+      const effOffset = Math.max(this.offsetRms / sens, this.noiseFloor * 1.45);
+      const pitch = rms > effOffset ? this.estimatePitch(this.win) : { hz: 0, midi: -1, conf: 0 };
       this._updateChroma(pitch.midi, pitch.conf, rms, this.win);
 
+      // Slowly track idle noise floor only when below onset gate and unpitched
+      if (rms < effOnset && (!this.active) && pitch.conf < 0.5) {
+        const targetFloor = clamp(rms, 0.0008, 0.018);
+        this.noiseFloor = this.noiseFloor * 0.96 + targetFloor * 0.04;
+      }
+
       const flux = Math.max(0, rms - this.prevRms);
-      const isOnset = rms >= this.onsetRms && (flux > this.onsetRms * 0.45 || !this.active);
+      // HFC + RMS flux fusion: catches crisp pick transients, palm mutes & chord strums cleanly
+      const hfc = rms * this.lastBright;
+      const hfcFlux = Math.max(0, hfc - this.prevHfc);
+      this.prevHfc = hfc;
+      const isOnset = rms >= effOnset && (flux > effOnset * 0.40 || hfcFlux > effOnset * 0.28 || (!this.active && this.silenceFrames >= 1));
       this.prevRms = rms;
 
-      if (rms < this.offsetRms) {
+      // Fast guitar-proof onset/strum stream: fires on chords, double-stops, palm-mutes, and single notes
+      if (isOnset && (nowSec - this.lastOnsetSec) >= 0.080) {
+        this.lastOnsetSec = nowSec;
+        this.events.push({
+          type: 'onset',
+          t: nowSec,
+          rms,
+          vel: clamp(Math.sqrt(rms) * 1.9, 0.12, 1.0),
+          poly: this.isPoly,
+          bright: +this.lastBright.toFixed(3),
+          hfc: +hfc.toFixed(5),
+          conf: pitch.conf,
+          midi: pitch.midi > 0 && pitch.conf >= 0.55 ? Math.round(pitch.midi) : -1,
+        });
+      }
+
+      if (rms < effOffset) {
         this.silenceFrames++;
         if (this.active && this.silenceFrames >= 2) {
           this._closeActive(nowSec);
@@ -251,11 +290,11 @@
         if (pitch.midi > 0 && pitch.conf >= 0.65) {
           const rounded = Math.round(pitch.midi);
           if (!this.active) {
-            this._openActive(nowSec, pitch.midi, rms);
+            if (rms >= effOnset) this._openActive(nowSec, pitch.midi, rms);
           } else {
             const semidiff = pitch.midi - this.active.startMidi;
             // Distinguish a smooth bend (< 2.6 semis, no sharp flux) from a new note attack
-            if (isOnset && Math.abs(rounded - Math.round(this.active.lastMidi)) >= 1 && flux > this.onsetRms * 0.65) {
+            if (isOnset && Math.abs(rounded - Math.round(this.active.lastMidi)) >= 1 && flux > effOnset * 0.65) {
               this._closeActive(nowSec);
               this._openActive(nowSec, pitch.midi, rms);
             } else if (Math.abs(semidiff) >= 2.8) {
@@ -296,6 +335,7 @@
         poly: this.isPoly,
         chroma: chromaOut,
         conf: pitch.conf,
+        noiseFloor: +this.noiseFloor.toFixed(5),
         silenceSec,
       });
     }
@@ -359,6 +399,7 @@
         this.port.onmessage = (e) => {
           const d = e.data || {};
           if (d.type === 'reset') this.dsp = new ListenDSP(sampleRate, opts);
+          else if (d.type === 'config' && d.sensitivity != null) this.dsp.setSensitivity(d.sensitivity);
         };
       }
       process(inputs) {
@@ -380,8 +421,18 @@
   // Browser main-thread convenience bridge (mic + Web MIDI + shared FB4/Practice/SlideRule event bus)
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     let micStream = null, micSource = null, micNode = null, midiAccess = null, ownedCtx = null;
+    // every stop() moves this on, so a start still waiting on the permission prompt knows it was cancelled
+    let micGen = 0;
     const heldMidi = new Map();
+    const boundInputs = new Set();
+    function releaseInputs() {
+      for (const input of boundInputs) input.onmidimessage = null;
+      boundInputs.clear();
+      heldMidi.clear();
+    }
     const subs = new Set();
+    const NOTE_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+    const midiName = (m) => Number.isFinite(m) && m >= 0 ? NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1) : '';
     const state = {
       active: false,
       mode: 'mic',
@@ -390,15 +441,34 @@
       lastNote: null,
       chroma: new Array(12).fill(0),
       poly: false,
+      notesHeard: 0,
+      onsetsHeard: 0,
+      missedCues: 0,
+      rms: 0,
+      noiseFloor: 0.0025,
+      sensitivity: 1.0,
+      deviceId: '',
+      deviceLabel: '',
     };
 
     const emit = (ev) => {
       if (!ev) return;
       if (ev.type === 'noteOn') {
+        state.notesHeard++;
         state.lastNote = { midi: ev.midi, exactMidi: ev.exactMidi != null ? ev.exactMidi : ev.midi, cents: ev.cents || 0, bright: ev.bright, source: ev.source || state.mode, t: ev.t || (performance.now() / 1000) };
-      } else if (ev.type === 'frame' && Array.isArray(ev.chroma)) {
-        state.chroma = ev.chroma;
-        state.poly = !!ev.poly;
+      } else if (ev.type === 'onset') {
+        state.onsetsHeard++;
+        if (Number.isFinite(ev.rms)) state.rms = ev.rms;
+      } else if (ev.type === 'frame') {
+        if (Number.isFinite(ev.rms)) {
+          state.rms = ev.rms;
+          if (ev.rms >= 0.025 && ev.midi > 0 && ev.conf != null && ev.conf < 0.45) state.missedCues++;
+        }
+        if (Number.isFinite(ev.noiseFloor)) state.noiseFloor = ev.noiseFloor;
+        if (Array.isArray(ev.chroma)) {
+          state.chroma = ev.chroma;
+          state.poly = !!ev.poly;
+        }
       }
       for (const fn of subs) {
         try { fn(ev); } catch (_) {}
@@ -415,6 +485,7 @@
     };
 
     const stop = () => {
+      micGen++;
       try { if (micNode) micNode.disconnect(); } catch (_) {}
       try { if (micSource) micSource.disconnect(); } catch (_) {}
       try { if (micStream) micStream.getTracks().forEach((tr) => tr.stop()); } catch (_) {}
@@ -423,14 +494,23 @@
         try { ownedCtx.close && ownedCtx.close(); } catch (_) {}
         ownedCtx = null;
       }
-      heldMidi.clear();
+      releaseInputs();
       if (midiAccess) {
-        try { for (const inp of midiAccess.inputs.values()) inp.onmidimessage = null; } catch (_) {}
+        midiAccess.onstatechange = null;
+        midiAccess = null;
       }
       const wasActive = state.active || state.status !== 'off';
       state.active = false;
       state.status = 'off';
       state.poly = false;
+      state.lastNote = null;
+      state.notesHeard = 0;
+      state.onsetsHeard = 0;
+      state.missedCues = 0;
+      state.rms = 0;
+      state.noiseFloor = 0.0025;
+      state.deviceLabel = '';
+      state.chroma.fill(0);
       if (wasActive) emit({ type: 'state', active: false, mode: state.mode, status: 'off' });
     };
 
@@ -444,10 +524,24 @@
       return ownedCtx;
     }
 
-    async function startMic(ctx, onEvent, workletUrl = 'listen-worklet.js') {
+    async function listAudioInputs() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return [];
+      try {
+        const list = await navigator.mediaDevices.enumerateDevices();
+        return list
+          .filter((d) => d && d.kind === 'audioinput')
+          .map((d, i) => ({ deviceId: d.deviceId || '', label: d.label || ('Input ' + (i + 1)) }));
+      } catch (_) {
+        return [];
+      }
+    }
+
+    async function startMic(ctx, onEvent, workletUrl = 'listen-worklet.js', opts = {}) {
       stop();
+      const my = micGen;
       state.mode = 'mic';
       state.status = 'starting';
+      state.deviceId = (opts && opts.deviceId) || '';
       emit({ type: 'state', active: false, mode: 'mic', status: 'starting' });
       const ac = resolveAudioContext(ctx);
       if (!ac || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -459,13 +553,37 @@
       try {
         if (ac.state === 'suspended') await ac.resume();
         // Disable browser voice-call DSP that destroys sustained guitar/bass overtones
-        micStream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-        });
+        const baseAudio = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+        let stream;
+        if (opts && opts.deviceId) {
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({ audio: Object.assign({}, baseAudio, { deviceId: { exact: opts.deviceId } }) });
+          } catch (dErr) {
+            if (dErr && dErr.name === 'OverconstrainedError') {
+              state.deviceId = '';
+              stream = await navigator.mediaDevices.getUserMedia({ audio: baseAudio });
+            } else {
+              throw dErr;
+            }
+          }
+        } else {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: baseAudio });
+        }
+        if (my !== micGen) { try { stream.getTracks().forEach((tr) => tr.stop()); } catch (_) {} return false; }
+        micStream = stream;
+        try {
+          const track = stream.getAudioTracks && stream.getAudioTracks()[0];
+          state.deviceLabel = (track && track.label) || '';
+        } catch (_) {}
         await ac.audioWorklet.addModule(workletUrl);
+        if (my !== micGen) { try { stream.getTracks().forEach((tr) => tr.stop()); } catch (_) {} return false; }
         micSource = ac.createMediaStreamSource(micStream);
-        micNode = new AudioWorkletNode(ac, 'interval-listen');
+        if (opts && Number.isFinite(Number(opts.sensitivity))) {
+          state.sensitivity = clamp(Number(opts.sensitivity), 0.4, 2.5);
+        }
+        micNode = new AudioWorkletNode(ac, 'interval-listen', { processorOptions: { sensitivity: state.sensitivity } });
         micNode.port.onmessage = (e) => {
+          if (my !== micGen) return;
           const ev = e.data;
           if (typeof onEvent === 'function') onEvent(ev);
           emit(ev);
@@ -474,9 +592,10 @@
         state.active = true;
         state.status = 'live';
         state.error = '';
-        emit({ type: 'state', active: true, mode: 'mic', status: 'live' });
+        emit({ type: 'state', active: true, mode: 'mic', status: 'live', deviceLabel: state.deviceLabel });
         return true;
       } catch (err) {
+        if (my !== micGen) return false; // cancelled while waiting: the newer stop() or start() owns the state
         stop();
         state.status = (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) ? 'denied' : 'error';
         state.error = (err && err.message) || String(err || 'mic error');
@@ -487,6 +606,7 @@
 
     async function startMidi(onEvent) {
       stop();
+      const my = micGen;
       state.mode = 'midi';
       state.status = 'starting';
       emit({ type: 'state', active: false, mode: 'midi', status: 'starting' });
@@ -497,12 +617,15 @@
         return false;
       }
       try {
-        midiAccess = await navigator.requestMIDIAccess();
+        const access = await navigator.requestMIDIAccess();
+        if (my !== micGen) return false;
+        midiAccess = access;
         const emitMidiChordIfPoly = (tSec) => {
           if (heldMidi.size >= 3) {
             const chroma = new Array(12).fill(0);
             const midis = [...heldMidi.keys()].sort((a, b) => a - b);
-            for (const [m, v] of heldMidi.entries()) {
+            for (const [m, info] of heldMidi.entries()) {
+              const v = typeof info === 'number' ? info : (info && info.vel) || 0.7;
               const pc = ((m % 12) + 12) % 12;
               chroma[pc] = Math.max(chroma[pc], +v.toFixed(3));
             }
@@ -512,22 +635,35 @@
           }
         };
         const bindInputs = () => {
+          if (my !== micGen) return;
+          releaseInputs();
+          if (!midiAccess.inputs.size) {
+            stop();
+            state.status = 'disconnected';
+            emit({ type:'state', active:false, mode:'midi', status:'disconnected', inputs:0 });
+            return;
+          }
           for (const inp of midiAccess.inputs.values()) {
+            boundInputs.add(inp);
             inp.onmidimessage = (msg) => {
+              if (my !== micGen || access.inputs.get(inp.id) !== inp) return;
               const [st, d1, d2] = msg.data || [];
               const cmd = st & 0xf0;
               const ch = st & 0x0f;
               const tSec = performance.now() / 1000;
               if (cmd === 0x90 && d2 > 0) {
                 const vel = d2 / 127;
-                heldMidi.set(d1, vel);
+                heldMidi.set(d1, { vel, t: tSec });
                 const ev = { type: 'noteOn', t: tSec, midi: d1, exactMidi: d1, cents: 0, vel, channel: ch, source: 'midi' };
                 if (typeof onEvent === 'function') onEvent(ev);
                 emit(ev);
                 emitMidiChordIfPoly(tSec);
               } else if (cmd === 0x80 || (cmd === 0x90 && d2 === 0)) {
+                const prev = heldMidi.get(d1);
                 heldMidi.delete(d1);
-                const ev = { type: 'noteOff', t: tSec, midi: d1, dur: 0.25, bendSemis: 0, vibHz: 0, vel: 0.7, channel: ch, source: 'midi' };
+                const prevT = prev && typeof prev === 'object' ? prev.t : null;
+                const realDur = prevT != null ? Math.max(0.03, +(tSec - prevT).toFixed(4)) : 0.25;
+                const ev = { type: 'noteOff', t: tSec, midi: d1, dur: realDur, bendSemis: 0, vibHz: 0, vel: (prev && typeof prev === 'object' ? prev.vel : 0.7) || 0.7, channel: ch, source: 'midi' };
                 if (typeof onEvent === 'function') onEvent(ev);
                 emit(ev);
               }
@@ -535,6 +671,7 @@
           }
         };
         bindInputs();
+        if (my !== micGen) return false;
         midiAccess.onstatechange = bindInputs;
         state.active = true;
         state.status = 'live';
@@ -542,6 +679,7 @@
         emit({ type: 'state', active: true, mode: 'midi', status: 'live', inputs: midiAccess.inputs.size });
         return true;
       } catch (err) {
+        if (my !== micGen) return false;
         stop();
         state.status = 'denied';
         state.error = (err && err.message) || 'MIDI access refused';
@@ -550,10 +688,39 @@
       }
     }
 
-    async function connect(mode = 'mic', ctx = null, onEvent = null) {
+    async function connect(mode = 'mic', ctx = null, onEvent = null, opts = {}) {
       const m = mode === 'midi' ? 'midi' : 'mic';
       if (m === 'midi') return startMidi(onEvent);
-      return startMic(ctx, onEvent, new URL('listen-worklet.js', document.baseURI).href);
+      return startMic(ctx, onEvent, new URL('listen-worklet.js', document.baseURI).href, opts);
+    }
+
+    function setSensitivity(val) {
+      const s = Number(val);
+      if (!Number.isFinite(s)) return state.sensitivity;
+      state.sensitivity = clamp(s, 0.4, 2.5);
+      try {
+        if (micNode && micNode.port) micNode.port.postMessage({ type: 'config', sensitivity: state.sensitivity });
+      } catch (_) {}
+      return state.sensitivity;
+    }
+
+    function getDiagnostics() {
+      return {
+        active: state.active,
+        mode: state.mode,
+        status: state.status,
+        error: state.error,
+        notesHeard: state.notesHeard,
+        onsetsHeard: state.onsetsHeard,
+        missedCues: state.missedCues,
+        lastMidi: state.lastNote ? state.lastNote.midi : null,
+        lastNoteName: state.lastNote ? midiName(state.lastNote.midi) : '',
+        rms: +state.rms.toFixed(4),
+        noiseFloor: +state.noiseFloor.toFixed(5),
+        sensitivity: +state.sensitivity.toFixed(2),
+        deviceId: state.deviceId,
+        deviceLabel: state.deviceLabel,
+      };
     }
 
     function injectEvent(ev) {
@@ -569,6 +736,9 @@
 
     window.IntervalListen = {
       ListenDSP,
+      listAudioInputs,
+      setSensitivity,
+      getDiagnostics,
       startMic,
       startMidi,
       connect,

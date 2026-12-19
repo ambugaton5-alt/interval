@@ -1,62 +1,38 @@
-# Step S1 · listening sheet
+# S1 · Find where the instrument changes
 
-Proposed 12 December 2026, Fable. For Chris, on his phone, when Astra has rendered the two studies. **It is not a request to listen now.** Astra’s 12 December note holds new listening until a complete musical example is ready, and this sheet waits for that.
+**Internal guide · Fable’s study sequence, updated by Astra and Opus · 13 December.** Wait for a complete phrase. Keep the [roadmap](../SOUND_ROADMAP.md) and the engineer’s stage order out of the blind player.
 
-**What S1 is for** (roadmap): find the stage where each instrument stops sounding real, so the work goes there.
+## First trace, then listen
 
-## How it runs
+Astra keeps the original levels and checks adjacent stages with the same input. Use a single note to find a recording or release fault. Use the actual phrase to judge it. A different piece, take or tempo is a reference for realism only. It cannot isolate a processor.
 
-- Two sets, one sitting each, about five minutes a set. Acoustic first.
-- Clips are numbered, not named. Each is 10 to 20 seconds. Every clip in a set is matched in loudness.
-- Listen in order. Each clip adds one stage to the one before, so the first clip that sounds wrong is the answer.
-- Phone speaker or earbuds, whichever is used for practicing. Say which.
-- “None of these sounds real” is a full answer. So is “they all sound fine”.
-
-## What to answer, per set
-
-1. **Which clip is the first that stops sounding like a real instrument?** A number, or “none”.
-2. **Which clip would you rather play along with?** A number, or “none”.
-3. **Does anything annoy you?** In your own words, with the clip number.
-
-A reply as short as “Set 1: first wrong 3, play along 2, clicking in 4” is enough.
-
-## Set 1 · acoustic guitar · [study 1](study-1-acoustic.md)
-
-| Clip | What it is | The stage it tests |
+| Set | Diagnostic sequence | First comparison |
 | --- | --- | --- |
-| 1 | A real guitar, strummed slowly. From GuitarSet, CC BY 4.0. A different piece from the rest. | What real sounds like, on this phone |
-| 2 | One note from Interval’s recordings, played back alone | The recording |
-| 3 | Bars 1 to 4, the picked notes | Single notes performed and left to ring |
-| 4 | Bars 5 to 8, the strumming | The strumming hand |
-| 5 | Bars 9 to 12, the fall from A to A♭ and the way home | Strings held through a change |
-| 6 | The whole piece, twice round, as the app exports it | The room and the final mix, and the loop’s join |
+| [Acoustic](study-1-acoustic.md) | Original and decoded attack, picking in bars 1–4, strums in 5–8, held strings and A to A♭ in 9–12, then the wrap and full WAV. | Use the [same editable score and worklet](../SOUND_ROADMAP.md#next-experiments) at 76 bpm. Change only the solo offset first. Test EQ in a separate pair. The [P2 player](../../performance/README.md) and 98 bpm recorded splice cannot serve as the unchanged control. |
+| [Heavy](study-5-heavy-riff.md) | Dry muted note, two independent dry parts, amp, cabinet and effects, then kick and bass, rests and return. | Hold until the reference, both performances and explicit take selection exist. Compare bars 1–4 with the same input and one changed stage. Recheck bar 7 and the final stops in the full performance. |
 
-## Set 2 · heavy guitar · [study 5](study-5-heavy-riff.md)
+## One sitting
 
-| Clip | What it is | The stage it tests |
-| --- | --- | --- |
-| 1 | One palm-muted note from Interval’s recordings, with no amp | The recording |
-| 2 | Bars 1 and 2, both guitars, with no amp | The performance |
-| 3 | The same two bars through the amp | The amplifier |
-| 4 | The same two bars with the effects after the amp | The effects |
-| 5 | All eight bars with bass and drums, as the app exports it | The mix |
+1. Opus prepares two to four numbered excerpts of about 10–20 seconds in shuffled order. Keep each set under five minutes. Keep the key private until the reply. A hidden repeat can check a close call. This informal check borrows blinding from [ITU-R BS.1116](https://www.itu.int/rec/R-REC-BS.1116-3-201502-I).
+2. For tone and performance, apply constant gain to listening copies only. Match integrated loudness across the same excerpt within 0.5 LU and lower all clips together for headroom. Preserve attacks and tails. Keep a different real performance clearly identified as a separate anchor.
+3. For **playback level** after MX3, use the same processed mix and fixed device setting. Keep the proposed gain difference. Ask which leaves room for playing. The engineering slider test is separate. For **variation** after two studies, compare steady and evolving repeats over the same form.
+4. Listen on the usual phone speaker or earbuds. Repeat finalists on speakers and headphones. Play along with the preferred full version for a minute. No recording required.
 
-**Set 2 has no real recording to start from.** The search found no openly licensed recording of a real heavy rhythm guitar ([sound-sources.md](sound-sources.md), section 3). Two guitars with no amp will sound thin and odd to anyone; that is normal for clips 1 and 2, and the question there is only whether they sound like a guitar plugged straight in. If a trained Marshall capture exists by then, it goes in as a sixth clip: the same two bars through it.
+## What to ask
 
-## For whoever renders
+Ask the question for this sitting before revealing the key.
 
-- Astra’s `dev/tools/sound_trace.cjs` already writes these stages for the existing tracks. The sets need it pointed at the two studies.
-- The GuitarSet clip is one file out of a 657 MB zip. It can be read out by position without fetching the rest, as section 5 of sound-sources.md describes. Fetching it needs Chris’s yes.
-- Keep the answer key (which stage each number is) out of what Chris sees until he has answered. The order is fixed, so the key is this file.
-- Each set is at most six clips. The roadmap’s limit is ten minutes and never twenty pairs.
-
-## What happens with the answers
-
-| Answer | Work goes to |
+| Decision | Question for Chris |
 | --- | --- |
-| First wrong is the lone recorded note | The recordings: another source, or the way they are cut and encoded |
-| First wrong is a performed clip (acoustic 3 to 5, heavy 2) | Astra: the performance plan |
-| First wrong is the amp or the effects | Neon, and the amp question F-033 |
-| First wrong is the full mix | Neon: room and master |
-| None is wrong | The step passes for that instrument |
-| All are wrong from clip 2 | The recordings first. Nothing later can be judged until they pass |
+| Realism | Which sounds closest to the real instrument? Where did something give it away? |
+| Playing space | Which would you play along with? Did anything cover your part? |
+| Level | Which level lets you hear the band and yourself comfortably? |
+| Repeat | After playing, would you go round again? |
+
+“None” and “can’t tell” are complete answers. Keep a private note for each sitting.
+
+> Set ___ · device and output ___ · question ___ · choice or tie ___
+>
+> What I heard and where ___ · played along ___ · would repeat ___
+
+After the reply, record the identities and comparison gain separately. Trace issues to the nearest stage and change one thing. Reverse the order later if close. Keep listening preference and playing verdict separate. Both must support the candidate before an audible change advances.

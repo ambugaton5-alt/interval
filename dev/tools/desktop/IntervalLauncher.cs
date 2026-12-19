@@ -76,7 +76,7 @@ namespace IntervalDesktop
                 // If another Interval.exe is already serving on PreferredPort, just open a window to it
                 if (!createdNew)
                 {
-                    LaunchAppWindow("http://127.0.0.1:" + PreferredPort + "/", 1280, 860, false);
+                    LaunchAppWindow("http://127.0.0.1:" + PreferredPort + "/?desktop=1", 1280, 860, false);
                     return;
                 }
 
@@ -88,7 +88,7 @@ namespace IntervalDesktop
                         "Interval", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
-                _baseUrl = "http://127.0.0.1:" + port + "/";
+                _baseUrl = "http://127.0.0.1:" + port + "/?desktop=1";
 
                 bool phoneMode = false;
                 foreach (var a in args)
@@ -145,6 +145,122 @@ namespace IntervalDesktop
             return -1;
         }
 
+        private static readonly string LiveToken = Guid.NewGuid().ToString("N");
+        private static int _liveBusy;
+
+        private static void LiveReply(NetworkStream ns, string status, string json)
+        {
+            byte[] body = Encoding.UTF8.GetBytes(json);
+            byte[] headers = Encoding.ASCII.GetBytes("HTTP/1.1 " + status +
+                "\r\nContent-Type: application/json; charset=utf-8\r\nCache-Control: no-store" +
+                "\r\nCross-Origin-Resource-Policy: same-origin\r\nX-Content-Type-Options: nosniff" +
+                "\r\nConnection: close\r\nContent-Length: " + body.Length + "\r\n\r\n");
+            ns.Write(headers, 0, headers.Length);
+            ns.Write(body, 0, body.Length);
+        }
+
+        // The desktop app supplies the host, port and helper. A page can send
+        // a bounded song, never an executable, argument, path or device name.
+        private static void LiveSong(string method, Dictionary<string,string> headers,
+            int port, NetworkStream ns, StreamReader reader)
+        {
+            const string error = "{\"ok\":false}";
+            Func<string,string> get = key => headers.ContainsKey(key) ? headers[key] : "";
+            string host = "127.0.0.1:" + port;
+            if (get("Host") != host || get("Sec-Fetch-Site") != "same-origin" ||
+                (method == "GET" && get("X-Interval-Live") != "1") ||
+                (method == "POST" && (get("Origin") != "http://" + host || get("X-Interval-Live") != LiveToken)))
+            {
+                LiveReply(ns, "403 Forbidden", error);
+                return;
+            }
+            if (method != "GET" && method != "POST")
+            {
+                LiveReply(ns, "405 Method Not Allowed", error);
+                return;
+            }
+            string node = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                "nodejs", "node.exe");
+            const string helper = "dev/sound-lab/live-guitar/from-jam.mjs";
+            if (!File.Exists(node) || !File.Exists(Path.Combine(_rootDir, helper)))
+            {
+                LiveReply(ns, "503 Service Unavailable", error);
+                return;
+            }
+            if (method == "GET")
+            {
+                LiveReply(ns, "200 OK", "{\"version\":1,\"token\":\"" + LiveToken + "\"}");
+                return;
+            }
+            long length;
+            if (get("Content-Type") != "application/octet-stream" || headers.ContainsKey("Transfer-Encoding") ||
+                !long.TryParse(get("Content-Length"), System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture, out length) || length < 1)
+            {
+                LiveReply(ns, "400 Bad Request", error);
+                return;
+            }
+            if (length > 256L * 1024 * 1024)
+            {
+                LiveReply(ns, "413 Payload Too Large", error);
+                return;
+            }
+            if (Interlocked.CompareExchange(ref _liveBusy, 1, 0) != 0)
+            {
+                LiveReply(ns, "409 Conflict", error);
+                return;
+            }
+            string result = error, status = "500 Internal Server Error";
+            try
+            {
+                var options = new ProcessStartInfo(node, helper) {
+                    WorkingDirectory = _rootDir, UseShellExecute = false,
+                    RedirectStandardInput = true, RedirectStandardOutput = true,
+                    WindowStyle = ProcessWindowStyle.Hidden, CreateNoWindow = true
+                };
+                using (var process = Process.Start(options))
+                {
+                    try
+                    {
+                        // Read from the SAME single-byte reader as the headers.
+                        // It may have buffered part of the first WAV already.
+                        var chars = new char[32768];
+                        var bytes = new byte[chars.Length];
+                        var input = process.StandardInput.BaseStream;
+                        while (length > 0)
+                        {
+                            int n = reader.Read(chars, 0, (int)Math.Min(length, chars.Length));
+                            if (n == 0) throw new EndOfStreamException();
+                            reader.CurrentEncoding.GetBytes(chars, 0, n, bytes, 0);
+                            input.Write(bytes, 0, n);
+                            length -= n;
+                        }
+                        input.Close();
+                        if (process.WaitForExit(80000))
+                        {
+                            string reply = process.StandardOutput.ReadToEnd().Trim();
+                            if (process.ExitCode == 0 && reply.Length <= 1024 && reply.StartsWith("{") && reply.EndsWith("}"))
+                            {
+                                status = "200 OK";
+                                result = reply;
+                            }
+                            else if (process.ExitCode == 2) status = "422 Unprocessable Entity";
+                            else if (process.ExitCode == 3) status = "409 Conflict";
+                            else if (process.ExitCode == 4) status = "503 Service Unavailable";
+                        }
+                    }
+                    finally
+                    {
+                        if (!process.HasExited) process.Kill();
+                    }
+                }
+            }
+            catch (IOException) { }
+            catch (System.ComponentModel.Win32Exception) { status = "503 Service Unavailable"; }
+            finally { Interlocked.Exchange(ref _liveBusy, 0); }
+            LiveReply(ns, status, result);
+        }
+
         private static void AcceptLoop()
         {
             while (_running)
@@ -170,7 +286,7 @@ namespace IntervalDesktop
                     client.ReceiveTimeout = 10000;
                     client.SendTimeout = 15000;
                     using (NetworkStream ns = client.GetStream())
-                    using (var reader = new StreamReader(ns, Encoding.ASCII, false, 4096, true))
+                    using (var reader = new StreamReader(ns, Encoding.GetEncoding(28591), false, 4096, true))
                     {
                         string reqLine = reader.ReadLine();
                         if (string.IsNullOrEmpty(reqLine)) return;
@@ -180,14 +296,31 @@ namespace IntervalDesktop
                         string method = parts[0].ToUpperInvariant();
                         string rawTarget = parts[1];
 
+                        var request = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
                         string rangeHeader = null;
                         string line;
                         while (!string.IsNullOrEmpty(line = reader.ReadLine()))
                         {
+                            if (rawTarget == "/__interval/live")
+                            {
+                                int colon = line.IndexOf(':');
+                                string key = colon < 1 ? "" : line.Substring(0,colon).Trim();
+                                if (key == "" || request.Count > 100 || request.ContainsKey(key))
+                                {
+                                    SendSimple(ns, "400 Bad Request", "Invalid headers");
+                                    return;
+                                }
+                                request.Add(key,line.Substring(colon+1).Trim());
+                            }
                             if (line.StartsWith("Range:", StringComparison.OrdinalIgnoreCase))
                                 rangeHeader = line.Substring(6).Trim();
                         }
 
+                        if (rawTarget == "/__interval/live")
+                        {
+                            LiveSong(method, request, ((IPEndPoint)client.Client.LocalEndPoint).Port, ns, reader);
+                            return;
+                        }
                         if (method != "GET" && method != "HEAD")
                         {
                             SendSimple(ns, "405 Method Not Allowed", "Method not allowed");
@@ -202,8 +335,11 @@ namespace IntervalDesktop
                         string relPath = urlPath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
                         string fullPath = Path.GetFullPath(Path.Combine(_rootDir, relPath));
 
-                        // Path traversal guard
-                        if (!fullPath.StartsWith(_rootDir, StringComparison.OrdinalIgnoreCase))
+                        // Path traversal guard (enforce directory boundary with trailing separator)
+                        string rootNorm = Path.GetFullPath(_rootDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                        string rootPrefix = rootNorm + Path.DirectorySeparatorChar;
+                        if (!fullPath.Equals(rootNorm, StringComparison.OrdinalIgnoreCase) &&
+                            !fullPath.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase))
                         {
                             SendSimple(ns, "403 Forbidden", "Forbidden");
                             return;

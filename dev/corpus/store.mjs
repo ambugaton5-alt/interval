@@ -470,6 +470,28 @@ export function validateParsedItem(parsed, { root = ROOT, extraReadings = [], ex
             }
           }
         }
+        if (b.tool === 'routine') {
+          const validRoutines = new Set([
+            'interleaved-20',
+            'fretscience-4drills',
+            'cappelletto-12day',
+            'aug-ear-modes',
+            'triad-changes-15',
+            'spaced-review-15',
+          ]);
+          if (!b.id || !validRoutines.has(b.id)) {
+            errors.push(`Reading ${r.id} ${loc}: unknown routine id "${b.id || ''}" (expected one of: ${[...validRoutines].join(', ')})`);
+          }
+        }
+        if (b.tool === 'sliderule') {
+          const validModes = new Set(['lydian', 'major', 'ionian', 'mixolydian', 'dorian', 'minor', 'aeolian', 'phrygian', 'locrian']);
+          if (b.mode && !validModes.has(String(b.mode).toLowerCase())) {
+            errors.push(`Reading ${r.id} ${loc}: unknown sliderule mode "${b.mode}"`);
+          }
+          if (b.key && !/^[A-G][#b♯♭]?$/.test(String(b.key).trim())) {
+            errors.push(`Reading ${r.id} ${loc}: invalid sliderule key "${b.key}"`);
+          }
+        }
       }
 
       if (b.t === 'lab' && b.kind === 'neck') {
@@ -530,7 +552,7 @@ export function validateParsedItem(parsed, { root = ROOT, extraReadings = [], ex
     for (const [k, v] of Object.entries(m)) {
       if (k === 's' || k.startsWith('s[') || k === 'x' || k.startsWith('x[')) {
         const isS = k === 's' || k.startsWith('s[');
-        const voice = lintTessVoice(String(v), { domain: 'term', kind: 'reference', checkAccidentals: true, strictExclaim: true });
+        const voice = lintTessVoice(String(v), { domain: 'term', kind: 'reference', checkAccidentals: true });
         for (const e of voice.errors) errors.push(`Term ${parsed.id} ${k}: ${e.message}`);
         const wc = String(v).trim().split(/\s+/).length;
         const cap = isS ? 52 : 26;
@@ -579,7 +601,7 @@ export function validateParsedItem(parsed, { root = ROOT, extraReadings = [], ex
       const hr = validateHref(card.go[1], registry);
       if (!hr.ok) errors.push(`Fact ${card.id} go link: ${hr.error}`);
     }
-    const voice = lintTessVoice(card.t, { domain: 'fact', kind: 'reference', strictExclaim: true });
+    const voice = lintTessVoice(card.t, { domain: 'fact', kind: 'reference' });
     for (const e of voice.errors) errors.push(`Fact ${card.id}: ${e.message}`);
     return { ok: errors.length === 0, domain: 'fact', id: card.id, errors, warnings };
   }
@@ -597,7 +619,7 @@ export function validateParsedItem(parsed, { root = ROOT, extraReadings = [], ex
         errors.push(`Progression ${p.id}: unknown genre "${g}" (valid: ${[...validGenres].join(', ')})`);
       }
     }
-    const voice = lintTessVoice(p.why, { domain: 'progression', kind: 'reference', strictExclaim: true });
+    const voice = lintTessVoice(p.why, { domain: 'progression', kind: 'reference' });
     for (const e of voice.errors) errors.push(`Progression ${p.id}: ${e.message}`);
     return { ok: errors.length === 0, domain: 'progression', id: p.id, errors, warnings };
   }
@@ -619,7 +641,7 @@ export function validateParsedItem(parsed, { root = ROOT, extraReadings = [], ex
       if (e[k]) {
         if (e[k].length > CAP[k]) errors.push(`Lick ${e.id} ${k}: ${e[k].length} chars exceeds cap ${CAP[k]}`);
         if (/\{/.test(e[k])) errors.push(`Lick ${e.id} ${k}: degree tokens {…} belong in "line" only`);
-        if (!/[.?:)”’]$/.test(e[k])) errors.push(`Lick ${e.id} ${k}: must end with sentence punctuation`);
+        if (!/[.?!:)”’]$/.test(e[k])) errors.push(`Lick ${e.id} ${k}: must end with sentence punctuation`);
       }
     }
     const SEMI = { 1: 0, b2: 1, 2: 2, '#2': 3, b3: 3, 3: 4, 4: 5, '#4': 6, b5: 6, 5: 7, '#5': 8, b6: 8, 6: 9, b7: 10, 7: 11 };
@@ -645,7 +667,6 @@ export function validateParsedItem(parsed, { root = ROOT, extraReadings = [], ex
     const voice = lintTessVoice([e.about, e.try, ...(e.line || []), ...(e.quip || [])].join('\n'), {
       domain: 'lick',
       kind: 'reference',
-      strictExclaim: true,
     });
     for (const ve of voice.errors) errors.push(`Lick ${e.id}: ${ve.message}`);
     return { ok: errors.length === 0, domain: 'lick', id: e.id, errors, warnings };
@@ -880,8 +901,9 @@ function planLayer(root, items) {
     touched: { readings: readings.size, examples: examples.size, collections: collections.size } };
 }
 
-export function buildStagedCorpus({ root = ROOT, runAppBuild = true, dryRun = false } = {}) {
-  const files = listStagedFiles(root);
+export function buildStagedCorpus({ root = ROOT, runAppBuild = true, dryRun = false, only = null } = {}) {
+  const files = listStagedFiles(root).filter(f => !only || path.resolve(f) === path.resolve(root,only));
+  if (only && files.length !== 1) throw new Error('Expected one staged source: ' + only);
   const parsedItems = [];
   const errors = [];
   const warnings = [];
@@ -947,7 +969,7 @@ export function buildStagedCorpus({ root = ROOT, runAppBuild = true, dryRun = fa
   }
 
   if (touchedTerms) {
-    const tRes = compileTerms({ root, write: true });
+    const tRes = compileTerms({ root, write: true, extraReadings });
     if (!tRes.ok) return { ok: false, stagedCount: files.length, errors: tRes.errors, warnings };
   }
   if (touchedFacts) {

@@ -150,10 +150,39 @@ public final class IntervalActivity extends Activity {
 
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        chooseSounds(intent);
+        shortcut(intent);
     }
 
-    private void chooseSounds(Intent intent) {
+    private boolean porcelain() {
+        return "app.interval.mobile.porcelain".equals(getPackageName());
+    }
+
+    private String startUrl() {
+        if (PackHashes.OPAL) return ORIGIN + "/index.html#/jam";
+        if (!porcelain()) return ORIGIN + "/index.html";
+        String[] modes = {"?markers=porcelain", "?markers=porcelain&finish=black",
+            "?markers=porcelain&finish=ivory", ""};
+        int finish = getPreferences(MODE_PRIVATE).getInt("finish", 0);
+        return ORIGIN + "/index.html" + modes[finish] + "#/jam";
+    }
+
+    private void shortcut(Intent intent) {
+        if (PackHashes.OPAL && PackHashes.VALUES.length == 0) return;
+        if (!PackHashes.OPAL && porcelain() && "app.interval.mobile.porcelain.FINISH".equals(intent.getAction())) {
+            String[] labels = {"Mixed porcelain", "Black selected notes", "Ivory tones", "Original markers"};
+            int current = getPreferences(MODE_PRIVATE).getInt("finish", 0);
+            new android.app.AlertDialog.Builder(this)
+                .setTitle("Fretboard marker finish")
+                .setSingleChoiceItems(labels, current, null)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Reload Jam", (dialog, which) -> {
+                    int choice = ((android.app.AlertDialog) dialog).getListView().getCheckedItemPosition();
+                    if (choice < 0 || choice >= labels.length || choice == current) return;
+                    getPreferences(MODE_PRIVATE).edit().putInt("finish", choice).apply();
+                    page.loadUrl(startUrl());
+                }).show();
+            return;
+        }
         if (!"app.interval.mobile.preview.ADD_SOUNDS".equals(intent.getAction())) return;
         try {
             startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
@@ -190,8 +219,8 @@ public final class IntervalActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         page.setWebViewClient(new LocalPages());
         page.setWebChromeClient(new Controls());
-        page.loadUrl(ORIGIN + "/index.html");
-        if (state == null) chooseSounds(getIntent());
+        page.loadUrl(startUrl());
+        if (state == null) shortcut(getIntent());
     }
 
     void notice(String message) {

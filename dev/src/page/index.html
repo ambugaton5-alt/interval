@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F4F1EA">
-<meta name="description" content="Interval: learn, explore, practice and make music on guitar, bass, ukulele and banjo.">
+<meta name="theme-color" content="#EAE9E5">
+<meta name="description" content="Interval brings together a fretboard, musical reference, interactive tools and a backing band for guitar, bass, ukulele and banjo.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Interval</title>
@@ -19,6 +19,39 @@
 <!-- 99zw practice v1 --></head>
 <body>
 <div id="app"></div>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none">
+  <defs>
+    <!-- Unified 24x24 dual-state monoline glyphs for phone and rail places. -->
+    <g id="iv-place-glyph-fretboard" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="18" height="14" rx="2.2" fill="var(--g-fill,none)" stroke-width="1.75"/>
+      <path d="M7.2 5.4v13.2" stroke="var(--g-cut,currentColor)" stroke-width="1.75"/>
+      <path d="M14 5.4v13.2" stroke="var(--g-cut,currentColor)" stroke-width="1.25" opacity=".5"/>
+      <path d="M7.2 9.6H20.3M7.2 14.4H20.3" stroke="var(--g-cut,currentColor)" stroke-width="1.25" opacity=".68"/>
+      <circle cx="10.6" cy="9.6" r="1.9" fill="var(--g-cut,currentColor)" stroke="none"/>
+    </g>
+    <g id="iv-place-glyph-library" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 6.5C10.2 5.2 7.2 4.8 3.5 5.3v12.9c3.7-.5 6.7-.1 8.5 1.3 1.8-1.4 4.8-1.8 8.5-1.3V5.3c-3.7-.5-6.7-.1-8.5 1.2Z" fill="var(--g-fill,none)" stroke-width="1.75"/>
+      <path d="M12 6.5v13" stroke="var(--g-cut,currentColor)" stroke-width="1.65"/>
+    </g>
+    <g id="iv-place-glyph-stand" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 10.6L12 4l8 6.6v8.2a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 18.8Z" fill="var(--g-fill,none)" stroke-width="1.75"/>
+      <path d="M9.8 20.2v-5.2a2.2 2.2 0 0 1 4.4 0v5.2" fill="var(--g-door,none)" stroke="var(--g-cut,currentColor)" stroke-width="1.65"/>
+      <rect x="8.95" y="19.3" width="6.1" height="2" fill="var(--g-door,none)" stroke="none"/>
+    </g>
+    <g id="iv-place-glyph-practice" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.6" fill="var(--g-fill,none)"/>
+      <circle cx="16.75" cy="7.25" r="3.45" fill="var(--g-fill,none)"/>
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" fill="var(--g-fill,none)"/>
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" fill="var(--g-fill,none)"/>
+    </g>
+    <g id="iv-place-glyph-jam" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9.5 16.6V6.2l9.5-1.8v10.3" stroke-width="1.75"/>
+      <path d="M9.5 6.2l9.5-1.8v2.5l-9.5 1.8Z" fill="var(--g-beam,none)" stroke="none"/>
+      <ellipse cx="6.8" cy="17.2" rx="2.9" ry="2.3" transform="rotate(-14 6.8 17.2)" fill="var(--g-fill,none)" stroke-width="1.75"/>
+      <ellipse cx="16.3" cy="15.3" rx="2.9" ry="2.3" transform="rotate(-14 16.3 15.3)" fill="var(--g-fill,none)" stroke-width="1.75"/>
+    </g>
+  </defs>
+</svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="fw-cvd-deutan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0 0.280085 0.672501 0.047413 0 0 -0.011820 0.042940 0.968881 0 0 0 0 0 1 0"/></filter><filter id="fw-cvd-protan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0 0.114503 0.786281 0.099216 0 0 -0.003882 -0.048116 1.051998 0 0 0 0 0 1 0"/></filter></defs></svg>
 <script id="iv-store">@@BLOCK 00-iv-store.js@@</script>
 <script id="iv-scale">@@BLOCK 68-iv-scale.js@@</script>
@@ -32,10 +65,10 @@
 <script id="iv-band-engine">@@BLOCK 08-iv-band-engine.js@@</script>
 <script id="iv-band">@@BLOCK 09-iv-band.js@@</script>
 <style id="iv-neck-style">@@BLOCK 10-iv-neck-style.css@@</style>
-<style id="iv-studio-style">@@BLOCK 11-iv-studio-style.css@@</style>
+<link rel="stylesheet" id="iv-studio-style" data-places="studio" data-sheet="@@BLOCK 11-iv-studio-style.css@@">
 <script id="iv-studio">@@BLOCK 12-iv-studio.js@@</script>
 <script id="iv-dockmeter">@@BLOCK 13-iv-dockmeter.js@@</script>
-<script id="iv-search">@@BLOCK 61-iv-search.js@@</script><script id="iv-terms-hook">@@BLOCK 63-iv-terms-hook.js@@</script><script id="iv-tour-hook">/* tour on demand v1: tour.js (30 KB) loads only for a first visit or a replay */(function(){var K='interval.tour.v1',t=null;function load(cb){if(!t){t=document.createElement('script');t.src='tour.js?v=@@HASH:tour.js@@';t.onerror=function(){t.remove();t=null};document.head.appendChild(t)}cb&&t.addEventListener('load',cb,{once:true})}var seen;try{seen=localStorage.getItem(K)}catch(e){seen='done'}window.IVTour={start:function(o){load(function(){window.IVTour.start!==stub.start&&window.IVTour.start(o)})},finish:function(){},reset:function(){try{localStorage.removeItem(K)}catch(e){}}};var stub=window.IVTour;seen||load()})()</script><script id="fw-amp">@@BLOCK 14-fw-amp.js@@</script>
+<script id="iv-search">@@BLOCK 61-iv-search.js@@</script><script id="iv-terms-hook">@@BLOCK 63-iv-terms-hook.js@@</script><script id="iv-tour-hook">/* Quick guide opens only on request. */(function(){var K='interval.tour.v1',t=null;function load(cb){if(!t){t=document.createElement('script');t.src='tour.js?v=@@HASH:tour.js@@';t.onerror=function(){t.remove();t=null};document.head.appendChild(t)}cb&&t.addEventListener('load',cb,{once:true})}window.IVTour={start:function(o){load(function(){window.IVTour.start!==stub.start&&window.IVTour.start(o)})},finish:function(){},reset:function(){try{localStorage.removeItem(K)}catch(e){}}};var stub=window.IVTour;})()</script><script id="fw-amp">@@BLOCK 14-fw-amp.js@@</script>
 <!-- lab.js and sliderule.js load on demand (lab on demand v1) -->
 <script id="iv-marks">@@BLOCK 56-iv-marks.js@@</script><script id="fw-icons">@@BLOCK 15-fw-icons.js@@</script><script type="module">@@BLOCK 16-module.js@@</script>
 
@@ -45,7 +78,7 @@
 
 
 <style id="fw-style">@@BLOCK 17-fw-style.css@@</style>
-<style id="iv-band-style">@@BLOCK 18-iv-band-style.css@@</style>
+<link rel="stylesheet" id="iv-band-style" data-places="jam" data-sheet="@@BLOCK 18-iv-band-style.css@@">
 <script src="chords.js?v=@@HASH:chords.js@@"></script><script id="fw-script">@@BLOCK 19-fw-script.js@@</script>
 <script id="fw-touch">@@BLOCK 20-fw-touch.js@@</script>
 <script src="gesture.js?v=@@HASH:gesture.js@@"></script>
@@ -64,6 +97,11 @@
 <style id="iv-desk">@@BLOCK 50-iv-desk.css@@</style>
 <style id="iv-atlas-tokens">@@BLOCK 52-iv-atlas-tokens.css@@</style>
 <style id="iv-fbnav">@@BLOCK 53-iv-fbnav.css@@</style>
-<style id="iv-neck-grid">@@BLOCK 55-iv-neck-grid.css@@</style><style id="iv-marks-css">@@BLOCK 56-iv-marks.css@@</style><style id="iv-light">@@BLOCK 57-iv-light.css@@</style><style id="iv-jam-v2">@@BLOCK 58-iv-jam-v2.css@@</style><style id="iv-practice-v2">@@BLOCK 59-iv-practice-v2.css@@</style><style id="iv-nav">@@BLOCK 60-iv-nav.css@@</style><style id="iv-neck-v5">@@BLOCK 62-iv-neck-v5.css@@</style><script id="iv-tuner-hook">@@BLOCK 54-iv-tuner-hook.js@@</script><script id="iv-stand-hook">@@BLOCK 64-iv-stand-hook.js@@</script><style id="iv-index-tabs">@@BLOCK 65-iv-index-tabs.css@@</style>
+<style id="iv-neck-grid">@@BLOCK 55-iv-neck-grid.css@@</style><style id="iv-marks-css">@@BLOCK 56-iv-marks.css@@</style><style id="iv-light">@@BLOCK 57-iv-light.css@@</style>
+<link rel="stylesheet" id="iv-jam-v2" data-places="jam" data-sheet="@@BLOCK 58-iv-jam-v2.css@@">
+<style>@layer theme.chrome{.iv .iv-pr-drill-t>span{max-width:62ch}}</style>
+<link rel="stylesheet" id="iv-practice-v2" data-places="stand practice" data-sheet="@@BLOCK 59-iv-practice-v2.css@@">
+<style id="iv-nav">@@BLOCK 60-iv-nav.css@@</style><style id="iv-neck-v5">@@BLOCK 62-iv-neck-v5.css@@</style><script id="iv-tuner-hook">@@BLOCK 54-iv-tuner-hook.js@@</script><script id="iv-stand-hook">@@BLOCK 64-iv-stand-hook.js@@</script><style id="iv-index-tabs">@@BLOCK 65-iv-index-tabs.css@@</style>
+<style id="iv-places">@@BLOCK 68-iv-places.css@@</style>
 </body>
 </html>

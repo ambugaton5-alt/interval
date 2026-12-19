@@ -1447,7 +1447,195 @@ function hostProcessor(Base) {
   };
 }
 
-return { SR, Part, Drums, DKITS, PRESETS, LABELS, ALIAS, ROLE_ORDER, compile, wavetable, hostProcessor, sat, Rng };
+// Bridge humbucker, full guitar harness and cable. Trapezoidal companion
+// models for the winding R + L, self-capacitance, tone branch and cable.
+// Two nodes (pickup and volume wiper). U = 0 joins them without a singularity.
+// Resistance in ohms, capacitance in farads, inductance in henries.
+class BridgeCircuit {
+  constructor(hot = false, cable = 390e-12, volume = 1, tone = 1) {
+    const k = 2 * SR, z = k * (hot ? 7.5 : 4.25);
+    this.g = 1 / ((hot ? 14800 : 8500) + z);
+    this.kl = 2 * z * this.g;
+    this.turns = hot ? 1.32 : 1;
+    this.p = k * (hot ? 125 : 103) * 1e-12;
+    this.c = k * (cable + 32e-12); // includes jack and input
+    this.kt = 1 / (1 + k * 22e-9 * 500000 * tone);
+    this.t = k * 22e-9 * this.kt;
+    const u = 500000 * (1 - volume);
+    const a = this.g + this.p + this.t + 1 / 560000; // effective core loss
+    const b = this.c + 1 / 1e6 + 1 / Math.max(.01, 500000 * volume);
+    this.ab = 1 / (a + b + u * a * b);
+    this.aa = (1 + u * b) * this.ab;
+    this.bb = (1 + u * a) * this.ab;
+    this.clear();
+  }
+  clear() { this.il = this.ip = this.it = this.ic = 0; }
+  run(emf) {
+    const i = this.g * this.turns * emf + this.il;
+    const j = i - this.ip - this.it;
+    const a = this.aa * j - this.ab * this.ic;
+    const b = this.ab * j - this.bb * this.ic;
+    this.il = this.kl * (i - this.g * a) - this.il;
+    this.ip = -2 * this.p * a - this.ip;
+    this.it -= 2 * this.kt * (this.t * a + this.it);
+    this.ic = -2 * this.c * b - this.ic;
+    return b;
+  }
+}
+
+// One continuous lowest string per player. Modal state (omega*q,v) in
+// m/s. Local pick, palm and fret impulses act on the vibrating string.
+// Each contact reads and excites with the same spatial weights.
+class LowString {
+  constructor(right = false, hot = false) {
+    this.right = right;
+    this.target = right ? 'gtr2' : 'gtr';
+    this.circuit = new BridgeCircuit(hot, right ? 430e-12 : 370e-12);
+    this.m = new Float64Array(116 * 11);
+    this.active = false;
+  }
+  start(e) {
+    const m = this.m, right = this.right;
+    const f = mtof(e.n), open = e.n - e.fr, low = open < 38;
+    const L = (low ? .6731 : .6477) * 2 ** (-e.fr / 12);
+    const mu = low ? .012625 : .0072, T = mu * (2 * L * f) ** 2;
+    const mass = .5 * mu * L;
+    const B = Math.PI ** 2 * (low ? .00031 : .00019) / (T * L * L);
+    const moving = this.active && this.open === open && !this.cut;
+    if (!moving) { m.fill(0); this.circuit.clear(); }
+    const residual = moving ? (this.note === e.n ? 1 : .26) : 0; // fretting hand takes energy
+    this.open = open; this.note = e.n;
+    const rnd = new Rng((e.wire | 0) + (right ? 15401 : 811));
+    const up = e.wire & 1, velocity = clamp(e.v, .05, 1);
+    const mute = e.mute >= .7 ? clamp(.32 + (e.mute - .7) * 2.7, .32, 1) : 0;
+    // A quick return meets a heel that is still on the string. The pick
+    // can move under the hand without re-opening the entire contact.
+    const pressure = mute ? clamp((e.mute - .735) / .15, 0, 1) : 0;
+    this.heel = moving && this.palm ? 1 : .26;
+    this.hold = e.touch?.hold ?? .027;
+    this.seat = mute ? INV * (7 + (low ? 25 : 16) * pressure ** 3) : 0;
+    const x = (right ? .125 : .11) + rnd.bi() * .012 + up * .004;
+    const hand = .010 + .010 * mute + .0018 * rnd.bi();
+    const centre = right ? .049 : .045;
+    const metal = .220 + .006 * rnd.bi();
+    // Keep both planes of vibration for low partials. The pick crosses
+    // them at an angle, while only the normal motion can strike a fret.
+    const angle = (up ? .72 : .55) + .14 * rnd.bi();
+    let cp = 0, ch = 0, cf = 0;
+    let j = 0;
+    for (let mode = -20; mode < 96; ++mode, j += 11) {
+      const lateral = mode < 0, n = lateral ? -mode : mode + 1;
+      const hz = f * n * Math.sqrt((1 + B*n*n) / (1+B)) * (lateral ? .9968 : 1);
+      if (hz > Math.min(9800, .4 * SR)) {
+        if (!lateral) break;
+        m.fill(0, j, j + 11);
+        continue;
+      }
+      const w = TAU * hz, k = n * Math.PI / L;
+      const width = k * .005;
+      const coil = (lateral ? .29 : 1) * Math.sin(k * centre) * Math.cos(k * .009) * Math.exp(-.5 * width * width);
+      const palm = (lateral ? .32 : 1) * Math.sin(k * hand) * Math.exp(-.5 * (k * .006) ** 2);
+      const pick = (lateral ? Math.sin(angle) : Math.cos(angle)) * Math.sin(k * x) * Math.exp(-.5 * (k * .0011) ** 2);
+      const fret = lateral ? 0 : Math.sin(n * Math.PI * (1 - metal));
+      const loss = 1.05 + hz * .00078 + hz * hz * .0000019;
+      // Ease the high-mode losses as the broad seated palm takes over.
+      const r = Math.exp(-(loss + mute * ((low ? 25 : 16) + 10 * n*n / (26 + n*n) + (145 - 97 * pressure) * hz*hz / (4.2e6 + hz*hz))) * INV);
+      const carry = j < this.end ? residual : 0;
+      m[j] *= carry; m[j+1] *= carry;
+      m[j+2] = r * Math.cos(w * INV);
+      m[j+3] = r * Math.sin(w * INV);
+      m[j+4] = coil; m[j+5] = coil / w;
+      m[j+6] = palm; m[j+7] = pick;
+      m[j+8] = fret; m[j+9] = fret / w;
+      m[j+10] = TAU * f * n / w;
+      cp += pick*pick; ch += palm*palm; cf += fret*fret;
+    }
+    this.end = j;
+    this.sign = up ? -1 : 1;
+    this.speed = (.28 + .30 * velocity) * (1 + .16 * rnd.bi());
+    this.limit = (.56 + 1.07 * velocity ** 1.8) * (low ? 1.08 : .86) * (up ? .86 : 1) * (1 + .085 * rnd.bi());
+    this.gap = .00108 + .0002 * rnd.bi() + (low ? .0001 : 0);
+    this.palm = mute * ((1 - pressure) * .72 / mass + pressure * 48) * INV;
+    this.palm /= 1 + this.palm * ch;
+    this.bounce = 1.12 / cf;
+    this.load = INV / mass;
+    this.mobility = cp;
+    this.edge = (.13 + .23 * rnd.next()) * (up ? .7 : 1);
+    this.compression = this.age = this.press = 0;
+    this.drag = true; this.cut = false;
+    this.active = true;
+    this.left = Math.ceil(SR * (mute ? .85 : 5));
+    this.decay = 1;
+  }
+  release(ms) {
+    const time = Math.max(1, Math.round(.001 * ms * SR));
+    this.left = Math.min(this.left, time);
+    this.decay = Math.min(this.decay, Math.exp(-7 / time));
+    this.drag = false;
+  }
+  kill(ms) { this.release(ms); this.cut = true; }
+  render(bus, a, b) {
+    const out = bus[this.target], m = this.m, end = this.end;
+    for (let i = a; i < b; i++) {
+      let emf = 0, travel = 0, palm = 0, velocity = 0, fret = 0, height = 0;
+      // Loss acts on both modal state variables. Keep the attack until
+      // the scored contact time. Seat over 9 ms without an output gate.
+      const seated = this.seat * clamp((this.age * INV - this.hold) / .009, 0, 1);
+      const bend = this.press, decay = this.decay * (1 - seated);
+      for (let j = 0; j < end; j += 11) {
+        const q = m[j] * decay, v = m[j+1] * decay, c = m[j+2], s = m[j+3];
+        // A small, energy-dependent change in wave speed under tension.
+        const d = s * bend * m[j+10];
+        const t = 1 - .5 * d*d, co = c*t - d*s, si = s*t + d*c;
+        const p = co*q + si*v, u = co*v - si*q;
+        m[j] = p; m[j+1] = u;
+        emf += u * m[j+4]; travel += p * m[j+5];
+        palm += u * m[j+6]; velocity += u * m[j+7];
+        fret += u * m[j+8]; height += p * m[j+9];
+      }
+      // Dissipative impulse on approach only. The palm sees the corrected velocity.
+      if (height < -this.gap && fret < 0) {
+        const impulse = -this.bounce * fret;
+        for (let j = 0; j < end; j += 11) {
+          const dv = impulse * m[j+8];
+          m[j+1] += dv;
+          palm += dv * m[j+6]; velocity += dv * m[j+7];
+        }
+      }
+      if (this.drag) {
+        // Compliant pick with a moving tip. Small ridges slip against the
+        // winding as force builds, coupling scrape through the same modes.
+        const speed = this.speed * Math.min(1, this.age * INV * 3900) - velocity * this.sign;
+        const k = 5300, z = .96 + k * INV;
+        const slip = this.compression * 52000;
+        const grip = 1 + this.edge * Math.sin(slip) * Math.cos(slip * .76);
+        const force = Math.max(0, (k * this.compression * grip + z * speed) /
+          (1 + this.load * this.mobility * z));
+        this.compression = Math.max(0, this.compression + INV * (speed - this.load * this.mobility * force));
+        const impulse = Math.min(force, this.limit) * this.load * this.sign;
+        for (let j = 0; j < end; j += 11) {
+          const dv = impulse * m[j+7];
+          m[j+1] += dv; palm += dv * m[j+6];
+        }
+        if (this.compression * k >= this.limit || this.age >= .0085 * SR) this.drag = false;
+      }
+      if (this.palm) {
+        const impulse = -this.palm * palm * Math.min(1, this.heel + this.age * INV * 33);
+        for (let j = 0; j < end; j += 11) m[j+1] += impulse * m[j+6];
+      }
+      if (!(this.age++ & 31)) {
+        let energy = 0;
+        for (let j = 0; j < end; j += 11) energy += m[j]**2 + m[j+1]**2;
+        this.press = Math.min(.008, energy * .009);
+      }
+      const field = clamp(travel * 310, -.48, .48);
+      out[i] += this.circuit.run((this.open < 38 ? .74 : .7) * emf * (1 + field));
+      if (--this.left <= 0) { this.active = false; return; }
+    }
+  }
+}
+
+return { SR, LowString, BridgeCircuit, Part, Drums, DKITS, PRESETS, LABELS, ALIAS, ROLE_ORDER, compile, wavetable, hostProcessor, sat, Rng };
 })();
 /* IVSYNTH:END */
 return IVSynth;

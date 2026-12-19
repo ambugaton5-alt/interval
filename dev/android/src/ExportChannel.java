@@ -53,7 +53,7 @@ final class ExportChannel extends WebMessagePort.WebMessageCallback {
                     .setType(type == null ? "application/octet-stream" : type), saveCode);
             } catch (ActivityNotFoundException e) {
                 selecting = false;
-                reply("done", "No file picker available");
+                reply("failed", "No file picker available");
             }
         } else {
             writer.execute(() -> {
@@ -62,7 +62,7 @@ final class ExportChannel extends WebMessagePort.WebMessageCallback {
                     if (data.equals("end")) {
                         file.close();
                         file = null;
-                        reply("done", "File saved");
+                        reply("confirmed", "File saved");
                     } else if (data.startsWith("data:") && data.length() <= 131077) {
                         file.write(Base64.decode(data.substring(5), Base64.DEFAULT));
                         reply("next", null);
@@ -75,7 +75,7 @@ final class ExportChannel extends WebMessagePort.WebMessageCallback {
     void destination(Uri uri) {
         if (!selecting || closed) return;
         selecting = false;
-        if (uri == null) { reply("done", "Save canceled"); return; }
+        if (uri == null) { reply("cancelled", "Save canceled"); return; }
         writer.execute(() -> {
             try {
                 file = activity.getContentResolver().openOutputStream(uri, "wt");
@@ -100,7 +100,7 @@ final class ExportChannel extends WebMessagePort.WebMessageCallback {
 
     private void fail() {
         finishFile();
-        reply("done", "Could not save file");
+        reply("failed", "Could not save file");
     }
 
     void close() {

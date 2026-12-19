@@ -5,17 +5,13 @@
 .iv .udf-board .udf-inlay { fill: var(--udf-inlay, #72695a); fill-opacity: .72; }
 .iv[data-theme=dark] .udf-board .udf-inlay { fill-opacity: .7; }
 .iv .udf-board .udf-inlay.is-side { fill: var(--udf-ink2); fill-opacity: .95; }
-.iv .udf-board .udf-fretnum.is-minor { fill: var(--udf-ink2); fill-opacity: .74; font-size: var(--iv-t-xs); font-weight: 600; }
+.iv .udf-board .udf-fretnum.is-minor { fill: var(--udf-ink2); fill-opacity: .94; font-size: var(--iv-t-xs); font-weight: 600; }
 .iv .udf-board .udf-fretnum.is-strong { fill: var(--udf-ink); fill-opacity: 1; font-size: var(--iv-t-s); font-weight: 750; }
 .iv .udf-board .udf-fretnum.is-in { fill: var(--udf-ink); fill-opacity: 1; font-weight: 700; }
 .iv .udf-board .udf-fretnum.is-in:not(.is-strong) { font-size: var(--iv-t-s); }
-.iv .udf-board .udf-tab { fill: var(--udf-ink); fill-opacity: .045; stroke: rgba(66, 48, 26, .58); stroke-width: 1px; }
-.iv[data-theme=dark] .udf-board .udf-tab { fill: #fff; fill-opacity: .035; stroke: rgba(255, 236, 205, .46); }
-.iv .udf-board .udf-tab.t-a { fill: var(--udf-a); fill-opacity: .14; stroke: var(--iv-a-edge, var(--udf-a)); stroke-width: 1.4px; }
-.iv .udf-board .udf-tab.t-b { fill: var(--udf-b); fill-opacity: .12; stroke: var(--udf-b); stroke-width: 1.4px; }
-.iv[data-theme=dark] .udf-board .udf-tab.t-a { stroke: var(--udf-a); fill-opacity: .1; }
-/* with the light on, the printed matter is ink in the paper (drawn by the light layer); the SVG copies rest */
-.iv .udf-board.ivl-lit.fw-printed :is(.udf-l-bg, .udf-l-regions, .udf-l-frets, .udf-l-strings, .udf-l-pills, .udf-l-numbers, .udf-l-inlays, .udf-l-capo) { opacity: 0; }
+.iv .udf-board .udf-tab { fill:var(--udf-ink2); fill-opacity:.68; stroke:none; }
+.iv .udf-board .udf-tab.t-a { fill:var(--udf-a-edge); fill-opacity:.92; }
+.iv .udf-board .udf-tab.t-b { fill:var(--udf-b); fill-opacity:.92; }
 /* ink on lit paper v1: a muted string is reprinted at once, so it does not fade (the print would catch it half way) */
 .iv .udf-board.ivl-lit .udf-string { transition: none; }
 .iv .udf-fret { stroke-width: 1.7; }
@@ -41,6 +37,14 @@
 .iv[data-theme=dark] .fw-nm-tether { fill: #fff; fill-opacity: .05; }
 .fw-nm-handle { fill: var(--udf-ink, #1f1c17); fill-opacity: .55; cursor: ew-resize; }
 .fw-nm-handle:hover { fill: var(--udf-tonic, #C9452B); fill-opacity: .95; }
-.fw-nm-flash { fill: var(--udf-tonic, #C9452B); pointer-events: none; transition: opacity .35s ease-out; }
+.fw-nm-flash { fill: var(--udf-tonic, #C9452B); pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) { .fw-nm-view { transition: none; } }
+}
+/* Once the printer owns a stroke, keep its SVG for geometry and interaction.
+   This follows theme paints. The fallback keeps the original SVG visible. */
+@layer overrides {
+  :is(.fw-chart,.udf-board).ivl-lit.fw-printed [data-sheet-ink]:not([data-live="1"], [data-live="1"] *) { filter:opacity(0); }
+  .iv .udf-board:not(.ivl-lit) .udf-n[data-fw-hit] > .udf-n-shape {
+    stroke:#fff4cf; stroke-width:2px; filter:brightness(1.28);
+  }
 }

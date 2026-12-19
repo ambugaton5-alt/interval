@@ -1,429 +1,532 @@
-/* Interval · welcome tour
-   A first-run walk through the four places, with two things to actually do on the way.
-   Starts by itself once, on a first visit to the front door; replay from Settings or Find.
-   No dependencies; reads the app through window.interval and plain DOM. */
+/* Interval · Quick guide. The picker is modal, the tour is not. Each path
+   runs in the actual place, using its controls, score, lighting and Stop. */
 (function () {
   'use strict';
-  var KEY = 'interval.tour.v1';
-  var reduce = function () { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; };
-  var $ = function (sel, root) { return (root || document).querySelector(sel); };
-  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
-  var visible = function (el) { if (!el) return false; var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-  var store = { get: function () { try { return IntervalStore.get(KEY); } catch (e) { return 'done'; } },
-                set: function (v) { try { IntervalStore.set(KEY, v); } catch (e) {} } };
-  var api = function () { return window.interval && window.interval.api; };
-
-  function h(tag, attrs, kids) {
-    var el = document.createElement(tag);
-    for (var k in attrs || {}) {
-      if (k === 'html') el.innerHTML = attrs[k];
-      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), attrs[k]);
-      else if (attrs[k] != null) el.setAttribute(k, attrs[k]);
-    }
-    (kids || []).forEach(function (c) { if (c != null) el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
-    return el;
-  }
-
-  // ------------------------------------------------------------------ sound
-  function play(midis, gap) {
-    try {
-      var a = window.interval && window.interval.audio;
-      var prefs = api() && api().context.prefs();
-      if (!a || (prefs && prefs.sound === false)) return;
-      a.unlock && a.unlock();
-      midis.forEach(function (m, i) { setTimeout(function () { try { a.audition(m); } catch (e) {} }, i * (gap || 0)); });
-    } catch (e) {}
-  }
-  var EM = [40, 47, 52, 55, 59, 64];
-
-  // ------------------------------------------------------------------ the little lit neck on the welcome card
-  function neckSVG() {
-    var NUT = 48, FW = 60, Y = function (s) { return 20 + (s - 1) * 22; };
-    var X = function (f) { return f === 0 ? 27 : NUT + (f - 0.5) * FW; };
-    var o = '<svg class="ivt-neck" viewBox="0 0 300 150" aria-hidden="true"><defs><radialGradient id="ivt-lamp"><stop offset="0" class="ivt-pool-s" stop-opacity="1.0"/><stop offset="0.125" class="ivt-pool-s" stop-opacity="0.879"/><stop offset="0.25" class="ivt-pool-s" stop-opacity="0.625"/><stop offset="0.375" class="ivt-pool-s" stop-opacity="0.393"/><stop offset="0.5" class="ivt-pool-s" stop-opacity="0.233"/><stop offset="0.625" class="ivt-pool-s" stop-opacity="0.131"/><stop offset="0.75" class="ivt-pool-s" stop-opacity="0.067"/><stop offset="0.875" class="ivt-pool-s" stop-opacity="0.027"/><stop offset="1" class="ivt-pool-s" stop-opacity="0"/></radialGradient><clipPath id="ivt-lit"><rect x="6" y="6" width="288" height="138" rx="12"/></clipPath></defs>';
-    o += '<rect x="6" y="6" width="288" height="138" rx="12" class="ivt-board"/>';
-    for (var f = 1; f <= 4; f++) o += '<line x1="' + (NUT + f * FW) + '" y1="14" x2="' + (NUT + f * FW) + '" y2="136" class="ivt-fret"/>';
-    o += '<line x1="' + NUT + '" y1="12" x2="' + NUT + '" y2="138" class="ivt-nut"/>';
-    o += '<circle cx="' + (NUT + 2.5 * FW) + '" cy="75" r="3.4" class="ivt-inlay"/>';
-    for (var s = 1; s <= 6; s++) o += '<line x1="12" y1="' + Y(s) + '" x2="290" y2="' + Y(s) + '" class="ivt-str" style="stroke-width:' + (0.9 + s * 0.32).toFixed(2) + 'px;--d:' + (s * 40) + 'ms"/>';
-    [[6, 0, 'E'], [5, 2, 'B'], [4, 2, 'E'], [3, 0, 'G'], [2, 0, 'B'], [1, 0, 'E']].forEach(function (n, i) {
-      var cx = X(n[1]), cy = Y(n[0]), root = n[2] === 'E';
-      o += '<g class="ivt-n' + (root ? ' is-root' : '') + '" style="--i:' + i + '">' +
-        '<circle class="ivt-glow" cx="' + cx + '" cy="' + cy + '" r="36" fill="url(#ivt-lamp)" clip-path="url(#ivt-lit)"/>' +
-        (root ? '<rect class="ivt-mark" x="' + (cx - 9.5) + '" y="' + (cy - 9.5) + '" width="19" height="19" rx="4"/>'
-              : '<circle class="ivt-mark" cx="' + cx + '" cy="' + cy + '" r="10"/>') +
-        '<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle">' + n[2] + '</text></g>';
-    });
-    return o + '</svg>';
-  }
-
-  // ------------------------------------------------------------------ steps
-  var tabsRect = function () {
-    var names = ['Map', 'Intervals', 'Modes', 'Keys', 'Chords', 'Lenses'];
-    var els = $$('header.iv-bar button').filter(function (b) { return names.indexOf((b.textContent || '').trim()) >= 0 && visible(b); });
-    if (!els.length) return null;
-    var r = els.map(function (e) { return e.getBoundingClientRect(); });
-    var L = Math.min.apply(null, r.map(function (x) { return x.left; })), T = Math.min.apply(null, r.map(function (x) { return x.top; }));
-    var R = Math.max.apply(null, r.map(function (x) { return x.right; })), B = Math.max.apply(null, r.map(function (x) { return x.bottom; }));
-    var vw = document.documentElement.clientWidth;
-    return { left: Math.max(4, L), top: T, right: Math.min(vw - 4, R), bottom: B };
+  const paths = {
+    jam: ['Jam', 'Play with the band', '#/jam'],
+    neck: ['Fretboard', 'Follow a scale up the neck', '#/fretboard/shapes'],
+    compare: ['Compare chords', 'Turn major into minor', '#/practice/compare?root=F&from=maj&to=min'],
+    circle: ['Circle of fifths', 'Hear a phrase change key', '#/fretboard/keys']
   };
-
-  var STEPS = [
-    { id: 'places', place: '#/fretboard/map', target: function () { return $('nav.iv-nav'); },
-      title: 'Four places',
-      body: 'Everything in Interval lives in four places. <b>Fretboard</b> to explore, <b>Library</b> to learn, <b>Practice</b> to drill and <b>Jam</b> to play with a band.' },
-    { id: 'neck', place: '#/fretboard/map', target: function () { return $('.udf-board'); }, interactive: 'neck',
-      title: 'The neck',
-      body: 'Your guitar, drawn the way TAB draws it: string 1 at the top, frets along the bottom.',
-      hint: 'Tap any note on the neck. Two fingers move you along it.',
-      done: 'Hear it? Every other place that note lives is marked now. Most notes have several addresses on a guitar, and seeing them all at once is how the neck starts to make sense.' },
-    { id: 'key', place: '#/fretboard/map', target: function () { return $('[data-k="ctx-chip"]'); },
-      title: 'Your key',
-      body: 'Everything is set to this key. Change it here and the whole app follows: the neck, the examples in lessons, practice and the band. Undo is always one tap away.' },
-    { id: 'learn', place: '#/library', target: function () { return $('.iv-lx-paths') || $('.iv-lx-main'); },
-      title: 'Start here',
-      body: 'New to guitar? These five-minute lessons go in order, from tuning up to your first song. Every example plays out loud and lights up on the neck.' },
-    { id: 'practice', place: '#/practice', target: function () { return $('[data-k="pr-play.changes"]') || $('.iv-pr-drill'); },
-      title: 'Short sessions',
-      body: 'Practice is for a few focused minutes. <b>Chord changes</b> coaches your fingers through a switch, and the quick quizzes pull notes out of memory, which is what makes them stick.' },
-    { id: 'jam', place: '#/jam', target: function () { return $('[data-k="jam-play"]'); }, interactive: 'jam', pad: 10,
-      title: 'A band on call',
-      body: 'Pick a style, press Play and improvise. The neck shows which notes fit the chord you&#8217;re on, and where to aim next.',
-      hint: 'Press Play, or just carry on.',
-      done: 'That&#8217;s the band. Watch the neck: notes light as they&#8217;re played, and the ringed ones are where the next chord wants you to go.' },
+  const places = [
+    ['Home', 'stand', 'stand', 'Tap an open string to tune by ear. Pins bring you back to a favourite song or page.'],
+    ['Fretboard', 'fretboard', 'fretboard', 'Tap a note to hear it. Try the Circle of fifths to hear how a new key changes a phrase.'],
+    ['Library', 'library', 'library', 'Look up a fingering in Chord book, explore a song or take a phrase into Practice.'],
+    ['Tools', 'practice', 'practice', 'Compare chords, measure the distance between notes or set a beat with Pulse.'],
+    ['Jam', 'jam', 'jam', 'Start a backing track in Play. Change the chords in Write and shape the sound in Studio.']
   ];
 
-  // ------------------------------------------------------------------ state
-  var S = null;
-
-  function waitFor(fn, ms) {
-    return new Promise(function (res) {
-      var t0 = performance.now();
-      (function poll() {
-        var v = null; try { v = fn(); } catch (e) {}
-        var ok = v && (v.getBoundingClientRect ? visible(v) : true);
-        if (ok || performance.now() - t0 > (ms || 2500)) return res(ok ? v : null);
-        setTimeout(poll, 60);
-      })();
-    });
+  // A small printed trio on the cover. All sounds come from the tools.
+  const trio = `<svg aria-hidden="true" viewBox="0 0 356 132" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <g opacity=".2"><path d="M0 36H356M0 49H356M0 62H356M0 75H356M0 88H356"/></g>
+    <g class="ivt-kit" stroke-width="1.8">
+      <path d="M52 46v63m-18 14 18-14 18 14M52 109v15M87 83v30l-14 10m14-10 16 10"/>
+      <g transform="rotate(-10 52 46)"><path d="M10 47Q15 44 42 40Q46 33 52 33T62 40Q88 44 94 47Q54 52 10 47Z" fill="var(--iv-accent)"/>
+        <path d="M52 35V29M22 46Q52 48 80 46" stroke-width="1.3"/></g>
+      <path d="M52 70l68 4-1 19-68-4z" fill="var(--iv-a)"/><path d="M51 74l69 4M51 85l68 4M56 74l7 11 9-10 7 11 10-10 7 11 11-10 7 11" stroke-width="1"/>
+      <path d="M85 68l24-30M91 68l34-17" stroke-width="2.5"/>
+    </g>
+    <g class="ivt-keys" transform="rotate(-13 289 96)" stroke-width="1.5">
+      <path d="M217 60H369V112H217Z" fill="var(--c-raised)"/>
+      <path d="M230 60v52m13-52v52m13-52v52m13-52v52m13-52v52m13-52v52m13-52v52m13-52v52m13-52v52m13-52v52"/>
+      <path d="M226 60h8v31h-8zM239 60h8v31h-8zM265 60h8v31h-8zM278 60h8v31h-8zM291 60h8v31h-8zM317 60h8v31h-8zM330 60h8v31h-8z" fill="currentColor"/>
+      <path d="M211 53H370V60H217V112H370V119H211Z" fill="var(--iv-b)"/>
+    </g>
+    <g class="ivt-bass" transform="rotate(14 165 106)" stroke-width="1.7">
+      <path d="M165 115v15M147 56q-10 8-4 16q6 9-4 15c-22 15-2 37 26 37s48-22 26-37q-10-6-4-15q6-8-4-16l-13-9h-10Z" fill="var(--ivt-jade)"/>
+      <path d="M161 13q-8-12 4-12t4 12l2 67h-12Z" fill="var(--c-ink)"/>
+      <path d="M157 10h16m-16 6h16M151 93h28m-19 32-4-20h18l-4 20" fill="currentColor"/>
+      <g stroke="var(--c-raised)" stroke-width="1.1"><path d="M164 12l-2 94m4-94 2 94M153 75q-6-3-3 9t-4 10m31-19q6-3 3 9t4 10"/></g>
+    </g>
+    <g class="ivt-music" stroke-width="2.7">
+      <path d="M232 36V17l21-6v19"/><g fill="currentColor"><ellipse cx="227" cy="37" rx="5" ry="3"/><ellipse cx="248" cy="31" rx="5" ry="3"/></g>
+      <path d="M310 27l5-6m-2 11 10-1m-11 7 7 4" stroke="var(--iv-accent)"/>
+    </g>
+  </svg>`;
+  const svg = (box, content) => `<svg aria-hidden="true" focusable="false" viewBox="${box}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${content}</svg>`;
+  function sketch(id) {
+    const mark = (x,y,r,s,c) => `<path transform="translate(${x} ${y})" d="${window.IntervalMarks.path(s,r)}" fill="var(--${c})" stroke="none"/>`;
+    const art = {
+      compare: '<path d="M10 8H40M10 20L40 26M10 36H40"/>' +
+        [10,40].map(x => mark(x,8,4.4,'square','iv-b') + mark(x,x===10?20:26,5,'hex','ivt-jade') + mark(x,36,4,'diamond','iv-accent')).join(''),
+      neck: '<path opacity=".42" d="M3 8H47M3 32H47M16 5V35M33 5V35"/><path d="M3 20H47"/>' +
+        mark(8,20,4,'circle','iv-ink') + mark(25,20,5,'hex','ivt-jade') + mark(42,20,5,'hex','ivt-jade'),
+      circle: '<circle cx="25" cy="21" r="17"/><circle cx="25" cy="21" r="10" opacity=".6"/>' +
+        '<path d="M25 21V4A17 17 0 0 1 40 13Z" fill="var(--iv-b)" stroke="none"/>' + mark(25,21,4,'circle','iv-accent')
+    };
+    return svg('0 0 50 42', art[id]);
   }
 
-  function go(hash) {
-    if (!hash) return;
-    if (location.hash.replace(/\?.*$/, '') !== hash) location.hash = hash;
-  }
+  const key = id => '[data-k="' + id + '"]';
+  const tracks = 'dialog.ivj-sheet-track[open]';
+  const visible = (selector, root = document) => [...root.querySelectorAll(selector)]
+    .find(n => n.getClientRects().length && n.getBoundingClientRect().width > 0 && !n.disabled);
+  const pressed = el => el?.getAttribute('aria-pressed') === 'true';
+  const pathOf = hash => hash.split('?')[0];
+  let session;
+  function finish() { session?.end(); }
+  function start() {
+    if (session) return;
+    const {el,icon} = window.IVHost;
+    const {api,audio,context} = window.interval;
+    const app = document.querySelector('.iv');
+    const work = app.querySelector('.iv-work');
+    const main = app.querySelector('#iv-main');
+    const btn = (id, cls, fn, ...parts) => el('button', {type:'button',class:cls,'data-k':'guide-'+id,onclick:fn},parts);
+    const visited = new Set();
+    const abort = new AbortController();
+    const on = (node,name,fn,capture=false) => node.addEventListener(name,fn,{capture,signal:abort.signal});
+    const picker = el('dialog', {class:'ivt-guide','aria-labelledby':'ivt-title'});
+    const warning = el('div', {class:'ivt-status',role:'status'});
+    const summary = el('p',{class:'ivt-tip','aria-live':'polite','aria-atomic':'true'});
+    const index = btn('back','ivt-index',()=>menu(false,active.id),icon('back'),'Quick guide');
+    const next = btn('next','ivt-next',()=>nextId() ? enter(nextId()) : finish());
+    const exit = btn('end','ivt-close',finish,icon('close'));
+    exit.setAttribute('aria-label','End tour');
+    const strip = el('aside',{class:'ivt-strip','aria-label':'Quick guide'},
+      el('div',{class:'ivt-strip-in'},el('div',{class:'ivt-actions'},index,next,exit),summary));
+    let active, frame, marked, lastMessage, sheet;
+    const nextId = () => Object.keys(paths).find(k=>!visited.has(k));
+    const busy = () => audio.isPlaying() || window.IntervalBand?.playing || window.IntervalBand?.isLoading?.();
 
-  function rectOf(t) {
-    if (!t) return null;
-    var r = t.getBoundingClientRect ? t.getBoundingClientRect() : t;
-    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.right - r.left, height: r.bottom - r.top };
-  }
-
-  function closeDialogs() {
-    $$('dialog[open]').forEach(function (d) { try { d.close(); } catch (e) {} });
-  }
-
-  function build() {
-    // The welcome card is centered from its first layout. Adding this class
-    // after focus can slide half the card off a phone during the fade.
-    var root = h('div', { class: 'ivt-root is-center', 'data-ivt': '1' });
-    // the theme's colours live on the app's .iv element, not on <html>; carry them over
-    var themed = $('#app > .iv') || $('.iv');
-    if (themed) {
-      var cs = getComputedStyle(themed);
-      ['--iv-sans', '--iv-serif', '--iv-raised', '--iv-ink', '--iv-ink-2', '--iv-ink-3', '--iv-line', '--iv-shadow', '--iv-shadow-lg',
-       '--iv-accent', '--iv-a', '--iv-focus', '--iv-surface', '--iv-sunken', '--udf-board', '--udf-fret', '--udf-inlay', '--udf-string']
-        .forEach(function (v) { var x = cs.getPropertyValue(v); if (x) root.style.setProperty(v, x.trim()); });
-    }
-    var hole = h('div', { class: 'ivt-hole' });
-    var blocks = [0, 1, 2, 3].map(function () { return h('div', { class: 'ivt-block' }); });
-    var cover = h('div', { class: 'ivt-cover' });
-    var card = h('div', { class: 'ivt-card', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ivt-title' });
-    blocks.forEach(function (b) { root.appendChild(b); });
-    root.appendChild(cover); root.appendChild(hole); root.appendChild(card);
-    document.body.appendChild(root);
-    root.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { e.preventDefault(); finish('skipped'); }
-      else if (e.key === 'ArrowRight' && S && S.i >= 0) { e.preventDefault(); next(); }
-      else if (e.key === 'ArrowLeft' && S && S.i > 0) { e.preventDefault(); back(); }
-      else if (e.key === 'Tab') {
-        var f = $$('button, a[href]', card).filter(visible);
-        if (!f.length) return;
-        var first = f[0], last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    function menu(map=false, focus) {
+      leave();
+      const heading = el('h2',{id:'ivt-title',tabindex:'-1'},map ? 'App map' : 'Play with the band');
+      const close = btn('close','ivt-close',finish,icon('close'));
+      close.setAttribute('aria-label','Close');
+      const header = el('header',{class:'ivt-head'},
+        map ? btn('back','ivt-back',()=>menu(false,'map'),icon('back'),'Quick guide') :
+          el('span',{class:'ivt-sign'},el('i',{'aria-hidden':'true'}),el('b',null,'interval'),'Quick guide'),
+        !map && btn('map','ivt-map',()=>menu(true),'App map'),close);
+      const nav = el('nav',{class:map?'ivt-directory':'ivt-places','aria-label':'Places in Interval'},
+        places.map(([name,route,glyph,tip])=>el('a',{href:'#/'+route,class:'ivt-place',onclick:finish,
+          title:map?null:tip,'aria-description':map?null:tip},
+          icon(glyph),map ? [el('span',null,el('b',null,name),el('small',null,tip)),icon('arrow')] : name)));
+      if (map) {
+        picker.replaceChildren(header,el('div',{class:'ivt-overview'},heading,
+          el('p',null,'Set your instrument, tuning and capo in the key menu. Use Find to go straight to a chord, song or tool.'),nav));
+      } else {
+        const hero = el('section',{class:'ivt-demo'},
+          el('div',{class:'ivt-art',html:trio}),heading,
+          el('p',null,'Try a swing trio in Jam. Switch to the bridge, then take the bass part yourself.'),
+          btn('jam','ivt-open',()=>enter('jam'),'Open backing tracks',icon('arrow')));
+        const list = el('section',{class:'ivt-aside','aria-label':'More tours'},
+          el('div',{class:'ivt-kicker'},'More to try'),
+          Object.entries(paths).filter(([id])=>id!=='jam').map(([id,[name,sub]])=>
+            btn(id,'ivt-path'+(visited.has(id)?' ivt-seen':''),()=>enter(id),
+              el('span',{class:'ivt-sketch',html:sketch(id)}),el('span',null,el('b',null,name),el('small',null,sub)),icon('next'))));
+        picker.replaceChildren(header,el('div',{class:'ivt-page'},hero,list),warning,nav);
       }
-    });
-    return { root: root, hole: hole, blocks: blocks, cover: cover, card: card };
-  }
+      warning.textContent = '';
+      if (!picker.open) { app.append(picker); picker.showModal(); }
+      picker.scrollTop = 0;
+      (focus && picker.querySelector(key('guide-'+focus)) || heading).focus({preventScroll:!focus});
+    }
 
-  function place() {
-    if (!S || !S.el) return;
-    var el = S.el, step = S.i >= 0 ? STEPS[S.i] : null;
-    var vw = document.documentElement.clientWidth, vh = window.innerHeight;
-    var r = step && S.target ? rectOf(typeof S.target === 'function' ? S.target() : S.target) : null;
-    if (r) {
-      var pad = step.pad != null ? step.pad : 8;
-      r = { left: Math.max(2, r.left - pad), top: Math.max(2, r.top - pad), right: Math.min(vw - 2, r.right + pad), bottom: Math.min(vh - 2, r.bottom + pad) };
-      r.width = r.right - r.left; r.height = r.bottom - r.top;
-      el.hole.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;opacity:1';
-      var bl = el.blocks;
-      bl[0].style.cssText = 'left:0;top:0;width:100%;height:' + r.top + 'px';
-      bl[1].style.cssText = 'left:0;top:' + r.bottom + 'px;width:100%;bottom:0';
-      bl[2].style.cssText = 'left:0;top:' + r.top + 'px;width:' + r.left + 'px;height:' + r.height + 'px';
-      bl[3].style.cssText = 'left:' + r.right + 'px;top:' + r.top + 'px;right:0;height:' + r.height + 'px';
-      el.cover.style.cssText = step.interactive && !S.didIt ? 'display:none' : 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
-      // card: below if it fits, else above, else whichever side has more room
-      var c = el.card, cw = Math.min(380, vw - 24), ch = c.offsetHeight || 220, gap = 14;
-      c.style.width = cw + 'px';
-      var below = vh - r.bottom - gap, above = r.top - gap, top;
-      if (below >= ch + 12) top = r.bottom + gap;
-      else if (above >= ch + 12) top = r.top - gap - ch;
-      else top = below > above ? Math.max(12, vh - ch - 12) : 12;
-      var left = Math.min(Math.max(12, r.left + r.width / 2 - cw / 2), vw - cw - 12);
-      if (vw >= 900 && r.height > vh * 0.55) { // tall target on a wide screen: sit beside it
-        left = r.right + gap + cw < vw - 12 ? r.right + gap : Math.max(12, r.left - gap - cw);
-        top = Math.min(Math.max(12, r.top), vh - ch - 12);
+    // Only target the active, visible copy. Jam also puts the song button in
+    // the top bar on a sideways phone. A tool can repaint after every tap.
+    const find = name => visible(key(name),app);
+    const step = (target, label, copy) => ({target,label,copy});
+    function jamTip(s) {
+      if (!sheet) {
+        const song = find('ivs-song');
+        if (song && s.openTracks) {
+          s.openTracks = false;
+          song.click();
+          schedule();
+          return;
+        }
+        return song ? step(song,'Backing tracks','Tap the song title to hear another band without loading a song.') :
+          step(find('jam-mode:play'),'Play','Switch to Play to see the song title.');
       }
-      c.style.left = left + 'px'; c.style.top = top + 'px';
-      el.root.classList.remove('is-center');
-    } else {
-      el.hole.style.cssText = 'left:50%;top:50%;width:0;height:0;opacity:1';
-      el.blocks.forEach(function (b, i) { b.style.cssText = i ? 'display:none' : 'inset:0'; });
-      el.cover.style.cssText = 'display:none';
-      el.card.style.width = ''; el.card.style.left = ''; el.card.style.top = '';
-      el.root.classList.add('is-center');
+      const whole = find('ivtb-job-whole');
+      if (whole && !pressed(whole)) return step(whole,'Tracks','Switch to Tracks to hear a whole arrangement.');
+      const exchange = find('ivtb-exchange');
+      if (!exchange) return step(null,'Backing tracks','Browse a track with Hear it. Tapping the title loads it into Jam.');
+      if (!pressed(exchange)) return step(exchange,'Exchange','Choose Exchange to hear the players answer each other.');
+      // Pick from what the player can see. Never clear their search or load a track.
+      const cards = [...sheet.querySelectorAll('[data-track-id]')].filter(c=>visible('.ivtb-act',c));
+      const card = cards.find(c=>pressed(c.querySelector('.ivtb-act'))) || cards[0];
+      if (!card) return step(visible('.ivtb-clear',sheet) || find('ivj-tl-q'),'Track filters','Clear the filters, then choose Exchange to see the full set.');
+      const title = card.querySelector('.ivj-tl-n').textContent;
+      const hear = visible('.ivtb-act',card);
+      if (!pressed(hear)) {
+        s.switched = false;
+        return step(hear,title,'Tap Hear it to preview the band. Your song stays in place.');
+      }
+      const options = visible('.ivtb-info',card);
+      if (options?.getAttribute('aria-expanded') === 'false')
+        return step(options,'Inside the track','Open the arrow beside the star to switch sections or take a part.');
+      const part = visible('[data-k^="ivtb-sec-"]',card);
+      if (part && !s.switched) return step(part,part.textContent,'Switch sections while the band plays. Listen for the change in harmony.');
+      const bass = visible('[data-k$="-own-bass"]',card) || visible('[data-k$="-own-keys"]',card);
+      if (bass && !pressed(bass)) return step(bass,bass.textContent,'Take this part out of the mix and play it yourself. The other players carry on.');
+      if (pressed(bass) && bass.dataset.k.endsWith('own-bass'))
+        return step(hear,'Your turn','The bass is yours. Try a note on beats 1 and 3 with the kick. Tap Stop when you’re done.');
+      return step(hear,'Stop','Try another role or stop the preview. Tap the track title to load it into Jam.');
     }
-  }
 
-  function loop() {
-    if (!S) return;
-    place();
-    S.raf = requestAnimationFrame(loop);
-  }
-
-  function dots(i) {
-    return h('div', { class: 'ivt-dots', 'aria-hidden': 'true' }, STEPS.map(function (_, k) { return h('i', { class: k === i ? 'is-on' : k < i ? 'is-past' : '' }); }));
-  }
-
-  function render() {
-    var el = S.el, i = S.i;
-    if (i === -1) return renderWelcome();
-    if (i === STEPS.length) return renderFinale();
-    var st = STEPS[i];
-    var body = h('p', { class: 'ivt-body', 'aria-live': 'polite', html: S.didIt && st.done ? st.done : st.body });
-    var hint = st.interactive && !S.didIt ? h('p', { class: 'ivt-hint' }, [h('span', { class: 'ivt-ping', 'aria-hidden': 'true' }), st.hint]) : null;
-    var nextB = h('button', { type: 'button', class: 'ivt-btn is-primary' + (S.didIt ? ' is-nudge' : ''), onclick: next }, [i === STEPS.length - 1 ? 'Finish' : 'Next']);
-    var backB = h('button', { type: 'button', class: 'ivt-btn is-quiet', onclick: back }, ['Back']);
-    var card = el.card;
-    card.className = 'ivt-card is-swap';
-    card.replaceChildren(
-      h('button', { type: 'button', class: 'ivt-x', 'aria-label': 'Close the tour', onclick: function () { finish('skipped'); } }, ['×']),
-      h('div', { class: 'ivt-kick' }, ['Tour · ' + (i + 1) + ' of ' + STEPS.length]),
-      h('h2', { class: 'ivt-title', id: 'ivt-title' }, [st.title]),
-      body, hint || document.createTextNode(''),
-      h('div', { class: 'ivt-foot' }, [dots(i), h('div', { class: 'ivt-btns' }, [backB, nextB])]));
-    requestAnimationFrame(function () { card.classList.remove('is-swap'); });
-    if (S.lastI !== i || S.didIt) setTimeout(function () { if (S) nextB.focus({ preventScroll: true }); }, 30);
-    S.lastI = i;
-  }
-
-  function renderWelcome() {
-    var el = S.el, card = el.card;
-    card.className = 'ivt-card is-welcome is-swap';
-    var I = window.IntervalInstruments, A = api();
-    var list = I ? I.forModule.instruments().filter(function (x) { return ['guitar', 'bass', 'ukulele', 'banjo'].indexOf(x.id) >= 0; }) : [];
-    var cur = I ? I.current().id : 'guitar';
-    var pick = function (x) {
-      try { if (A && x.id !== cur) A.context.set({ instrument: x.id, tuning: x.tunings[0], capo: 0 }, { silent: true }); } catch (e) {}
-      play(EM, 70);
-      el.card.classList.add('is-ring');
-      setTimeout(function () { if (S) renderFinale(true); }, reduce() ? 0 : 350);
-    };
-    var first = null;
-    card.replaceChildren(
-      h('div', { class: 'ivt-hero', html: neckSVG() }),
-      h('div', { class: 'ivt-mark-row' }, [h('span', { class: 'ivt-word' }, ['interval'])]),
-      h('h2', { class: 'ivt-title is-big', id: 'ivt-title' }, ['See inside the music you play']),
-      h('p', { class: 'ivt-body' }, ['What do you play? The neck, the chord shapes and the lessons all follow it.']),
-      h('div', { class: 'ivt-choices is-inst', role: 'group', 'aria-label': 'Your instrument' }, list.map(function (x, k) {
-        var b = h('button', { type: 'button', class: 'ivt-choice is-inst' + (x.id === cur ? ' is-cur' : ''), style: '--k:' + k, 'data-k': 'tour-inst-' + x.id, onclick: function () { pick(x); } }, [h('strong', null, [x.name])]);
-        if (x.id === cur) first = b;
-        return b;
-      })),
-      h('p', { class: 'ivt-note' }, ['Seven- and eight-string guitars, other tunings and a capo are in the key panel later.']),
-      h('div', { class: 'ivt-btns is-stack' }, [h('button', { type: 'button', class: 'ivt-btn is-link', onclick: function () { finish('skipped'); } }, ['Skip, I’ll explore'])]));
-    requestAnimationFrame(function () { card.classList.remove('is-swap'); });
-    setTimeout(function () { (first || card.querySelector('.ivt-choice')) && (first || card.querySelector('.ivt-choice')).focus({ preventScroll: true }); }, 50);
-  }
-
-  function renderFinale(opening) {
-    var el = S.el, card = el.card;
-    card.className = 'ivt-card is-welcome is-finale is-swap';
-    if (opening) { card.className = 'ivt-card is-welcome is-finale is-opening is-swap'; }
-    var choice = function (kick, title, sub, hash, k) {
-      return h('button', { type: 'button', class: 'ivt-choice', style: '--k:' + k, onclick: function () {
-        // app audit v1: the answer picks the Library's "start here" path (I can play a bit: the second path)
-        try { IntervalStore.set('interval.start.v1', ['new', 'explore', 'play'][k] || 'new'); } catch (e) {}
-        finish('done'); go(hash); } },
-        [h('small', null, [kick]), h('strong', null, [title]), h('span', null, [sub]), h('i', { class: 'ivt-arrow', 'aria-hidden': 'true' }, ['→'])]);
-    };
-    var fl = window.ivFirstLesson && window.ivFirstLesson(), fn = window.ivPathFor ? window.ivPathFor().noun : 'guitar';
-    var first = fl ? choice('New to ' + fn, 'Tune up, then your first notes', 'Lesson 1 of the first steps', fl, 0)
-      : choice('Here to learn', 'Read and listen in the Library', 'Lessons and reference, with sound', '#/library', 0);
-    card.replaceChildren(
-      h('button', { type: 'button', class: 'ivt-x', 'aria-label': 'Close the tour', onclick: function () { finish('done'); } }, ['×']),
-      h('div', { class: 'ivt-hero is-small', html: neckSVG() }),
-      h('h2', { class: 'ivt-title is-big', id: 'ivt-title' }, ['Where would you like to start?']),
-      h('div', { class: 'ivt-choices' }, [first,
-        choice('I can play a bit', 'Explore the fretboard', 'Scales, chords and keys on the neck', '#/fretboard', 1),
-        choice('Just let me play', 'Jam with the band', 'Pick a style and press Play', '#/jam', 2)]),
-      opening
-        ? h('div', { class: 'ivt-btns is-stack' }, [h('button', { type: 'button', class: 'ivt-btn is-quiet', 'data-k': 'tour-show', onclick: function () { next(); } }, ['Show me around first (about a minute)'])])
-        : null,
-      h('p', { class: 'ivt-note' }, [opening ? 'Settings › About has the tour any time.' : 'Search anything with the magnifier. The tour is in Settings › About if you want it again.']));
-    requestAnimationFrame(function () { card.classList.remove('is-swap'); });
-    setTimeout(function () { first.focus({ preventScroll: true }); }, 50);
-    play([52, 56, 59, 64], 90);
-  }
-
-  function armInteraction(st) {
-    disarm();
-    if (!st.interactive) return;
-    var handler = function (e) {
-      var ok = st.interactive === 'neck' ? e.target.closest && e.target.closest('.udf-board')
-        : st.interactive === 'jam' ? e.target.closest && e.target.closest('[data-k="jam-play"]') : false;
-      if (!ok || S.didIt) return;
-      setTimeout(function () { if (!S) return; S.didIt = true; render(); }, st.interactive === 'neck' ? 250 : 700);
-    };
-    document.addEventListener('pointerup', handler, true);
-    document.addEventListener('click', handler, true);
-    S.disarm = function () { document.removeEventListener('pointerup', handler, true); document.removeEventListener('click', handler, true); };
-  }
-  function disarm() { if (S && S.disarm) { S.disarm(); S.disarm = null; } }
-
-  function show(i) {
-    if (!S) return;
-    var prev = S.i;
-    if (prev >= 0 && prev < STEPS.length && STEPS[prev].interactive === 'jam' && i !== prev) {
-      try { window.interval.audio.stopAll(); } catch (e) {}
+    function tip(s) {
+      if (s.id==='jam') return jamTip(s);
+      if (s.id==='compare') {
+        if (s.practice) {
+          if (s.phase===0 && find('study-line')) return step(find('study-line'),'Hear line','Follow the three notes on one string. Try singing them before you play.');
+          return step(find('study-band'),'Play with band','Take the line into a Jam preview. Aim for G as the band comes back to C.');
+        }
+        const movement = visible('.iv-cmp-voices .is-move',main);
+        if (!s.phase || !movement) return step(find('cmp-both'),'Hear change','Listen to both chords. Watch which notes stay put as the shapes light up.');
+        if (s.phase===1) return step(movement,movement.textContent.trim(),'Play just the moving note. That tiny shift changes the whole chord.');
+        return find('cmp-practice') ? step(find('cmp-practice'),'Practice','Open Practice to follow A, A♭ and G on your instrument.') :
+          step(find('cmp-root'),'Root','Choose a new root and listen for the same change in another key.');
+      }
+      if (s.id==='neck') {
+        const play = find('at-hear'), tab = find('at-tab-2') || find('at-tab-0');
+        if (!play) return step(visible('.iv-at-neck .udf-board',main),'Fretboard','Tap a string to hear a note. Try finding it again on a different string.');
+        if (s.phase===1 && tab) return step(tab,'Hand position','Pick a position above the neck. The scale fits under your fingers in a different place.');
+        if (s.phase>=2) return step(play,'Play this position','Hear the shorter run. Tap three marked notes in any order to make your own riff.');
+        return step(play,'Play','Follow the sounding notes along the neck. The little map shows where your hand is.');
+      }
+      const practice = visible('[data-cf-practice]',main);
+      if (practice?.getAttribute('aria-checked') !== 'true')
+        return step(practice,'Practice','Open Practice under the wheel to hear a new key without changing your setup.');
+      const select = visible('[data-cf-study]',main);
+      const listen = visible('[data-cf-play="listen"]',main);
+      const along = visible('[data-cf-play="along"]',main);
+      if (listen?.textContent==='Stop') return step(null,'Listen',select?.value==='1' ?
+        'The same last note can sound settled or leave you hanging. Which ending feels like home?' :
+        'Follow the two rows. Listen for the note that goes up one fret in the second line.');
+      if (along?.textContent==='Stop') return step(null,'Your turn','Play the top row, then the bottom one. Let the lower strings ring.');
+      if (!s.phase) return step(listen,'Listen','Watch the wheel as the phrase plays. Follow the highlighted notes in the two rows.');
+      if (s.phase===1 && select && select.value!=='1') return step(select,'Study','Choose “What feels like home?” to hear the same line over two different chords.');
+      if (s.phase<3) return step(listen,'Listen',select?.value==='1' ?
+        'The melody stays the same. Notice how the last note feels when the chord beneath it changes.' :
+        'Hear the new study. You can tap any beat to repeat it.');
+      return step(along,'Play along','After two clicks, sing or play the missing top part. The fret numbers use standard guitar tuning.');
     }
-    S.i = i; S.didIt = false; S.token = (S.token || 0) + 1;
-    var tok = S.token;
-    disarm();
-    if (i < 0 || i >= STEPS.length) { S.target = null; render(); return; }
-    var st = STEPS[i];
-    S.el.root.classList.add('is-moving');
-    go(st.place);
-    waitFor(st.target, 3000).then(function (t) {
-      if (!S || S.token !== tok) return;
-      if (t && t.scrollIntoView) { try { t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {} }
-      S.target = t ? (t.getBoundingClientRect ? t : st.target) : null;
-      render();
-      armInteraction(st);
-      setTimeout(function () { S && S.el.root.classList.remove('is-moving'); }, 60);
+
+    function advance(ev) {
+      if (!active || strip.contains(ev.target)) return;
+      const t = ev.target.closest('button,a,select');
+      if (!t) return;
+      const k = t.dataset.k;
+      const s = active;
+      if (ev.type==='change' && t.matches('[data-cf-study]')) s.phase=2;
+      if (ev.type==='click') {
+        if (s.id==='jam' && k?.startsWith('ivtb-sec-')) s.switched=true;
+        if (s.id==='compare') {
+          if (k==='cmp-both') s.phase=1;
+          if (k?.startsWith('cmp-voice-')) s.phase=2;
+          if (k==='cmp-practice') {
+            s.practice=true;
+            s.route='#/library/practice';
+            s.phase=0;
+          }
+          if (k==='study-line') s.phase=1;
+          if (k==='study-band') { finish(); return; }
+        }
+        if (s.id==='neck') {
+          if (k==='at-hear') s.phase=find('at-box-all') && !pressed(find('at-box-all')) ? 2 : 1;
+          if (k?.startsWith('at-tab-')) s.phase=2;
+          if (k==='at-box-all') s.phase=0;
+        }
+        if (s.id==='circle') {
+          if (t.matches('[data-cf-practice]')) s.phase=0;
+          if (t.matches('[data-cf-play="listen"]') && t.textContent!=='Stop')
+            s.phase=visible('[data-cf-study]',main)?.value==='1' || s.phase===2 ? 3 : 1;
+        }
+      }
+      schedule();
+    }
+
+    function mark(target) {
+      if (marked===target) return;
+      marked?.removeAttribute('data-ivt-target');
+      marked = target;
+      if (target) target.setAttribute('data-ivt-target','');
+    }
+    function reveal(target) {
+      // Only reveal a new cue. Leave the wheel and neck in view during playback.
+      target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    }
+    const observer = new MutationObserver(records=>{
+      if (records.some(r=>!strip.contains(r.target))) schedule();
     });
+    function schedule() {
+      if (!active || frame) return;
+      frame=requestAnimationFrame(refresh);
+    }
+    function refresh() {
+      frame=0;
+      if (!active) return;
+      const modal=active.id==='jam' && app.querySelector(tracks) || null;
+      if (modal!==sheet) {
+        sheet?.classList.remove('ivt-guided');
+        sheet=modal;
+        sheet?.classList.add('ivt-guided');
+        (sheet || work).append(strip);
+        lastMessage=null;
+      }
+      const entry=tip(active);
+      if (!entry) return;
+      const {target,label,copy}=entry;
+      const text = context.prefs().sound && context.prefs().volume !== 0 ? copy :
+        'Sound is off. Check the volume in Settings to hear the example.';
+      const message=label+' '+text;
+      const changed=lastMessage!==message;
+      if (changed) {
+        lastMessage=message;
+        summary.replaceChildren(el('b',null,label), ' ', text);
+        strip.dataset.path=active.id;
+      }
+      const firstHit=target && !marked;
+      mark(target);
+      if (target && (changed || firstHit)) {
+        reveal(target);
+        if (active.keyboard) target.focus({preventScroll:true});
+      }
+    }
+
+    function silence() {
+      if (!active) return;
+      if (sheet?.open) {
+        // The native Stop also cancels a preview still fetching its sounds.
+        visible('.ivtb-act[aria-pressed="true"]',sheet)?.click();
+      } else {
+        const owned = {compare:['Compare chords','Major to minor'],neck:['Shapes'],circle:['Circle practice']};
+        if (active.id==='circle') {
+          // Stop is available even while the nylon recording is loading.
+          const stop = [...main.querySelectorAll('[data-cf-play]')].find(b=>b.textContent==='Stop' && b.offsetWidth);
+          if (stop) { stop.click(); return; }
+        }
+        if (owned[active.id]?.includes(audio.current()?.owner)) audio.stopAll();
+      }
+    }
+    function leave(stay=false) {
+      if (!active) return;
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      frame=0;
+      mark(null);
+      silence();
+      active=null;
+      strip.remove();
+      if (sheet) {
+        sheet.classList.remove('ivt-guided');
+        if (!stay && sheet.open) sheet.close();
+        sheet=null;
+      }
+    }
+    function enter(id) {
+      if (!active && busy()) {
+        warning.textContent='Your music is playing. Stop it first to try a guided demo.';
+        warning.scrollIntoView({block:'nearest'});
+        return;
+      }
+      leave();
+      const href=paths[id][2];
+      active={id,route:pathOf(href),phase:0,openTracks:id==='jam',
+        keyboard:document.activeElement?.matches('button:focus-visible')};
+      visited.add(id);
+      if (picker.open) picker.close();
+      picker.remove();
+      lastMessage=null;
+      next.replaceChildren(nextId() ? 'Next tool' : 'Finish',icon('next'));
+      next.title=nextId() ? paths[nextId()][0] : 'Finish';
+      summary.textContent=paths[id][0];
+      work.append(strip);
+      observer.observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden','aria-pressed','aria-expanded']});
+      api.navigate(href);
+      schedule();
+    }
+
+    on(document,'click',advance,true);
+    on(document,'change',advance,true);
+    on(document,'pointerdown',()=>{ if (active) active.keyboard=false; },true);
+    on(document,'keydown',ev=>{
+      if (active && (ev.key==='Enter' || ev.key===' ')) active.keyboard=true;
+      if (ev.key!=='Escape' || !active || ev.defaultPrevented || app.querySelector('dialog[open], [aria-haspopup][aria-expanded=true]')) return;
+      ev.preventDefault();
+      finish();
+    });
+    on(window,'hashchange',ev=>{
+      if (!active) return;
+      if (pathOf(new URL(ev.newURL).hash)!==active.route) finish();
+      else schedule();
+    });
+    on(document,'visibilitychange',()=>{ if (document.hidden) silence(); });
+    on(window,'pagehide',finish);
+    on(window,'resize',()=>{ lastMessage=null; schedule(); });
+    on(picker,'cancel',finish);
+    on(picker,'close',()=>{ if (!active && !picker.open) finish(); });
+    session={end(){
+      const refocus=strip.contains(document.activeElement);
+      abort.abort();
+      leave(true);
+      if (picker.open) picker.close();
+      picker.remove();
+      session=null;
+      if (refocus) (visible('[data-k="ivj-track-close"]') || main).focus({preventScroll:true});
+    }};
+    menu();
   }
-
-  function next() { if (S) show(S.i + 1 > STEPS.length ? STEPS.length : S.i + 1); }
-  function back() { if (S) show(Math.max(-1, S.i - 1)); }
-
-  function finish(how) {
-    if (!S) return;
-    disarm();
-    cancelAnimationFrame(S.raf);
-    store.set(how || 'done');
-    var root = S.el.root;
-    root.classList.add('is-leaving');
-    S = null;
-    setTimeout(function () { root.remove(); }, reduce() ? 0 : 260);
-    try { api() && api().announce && api().announce('Tour closed'); } catch (e) {}
-  }
-
-  function start(opt) {
-    if (S) return;
-    closeDialogs();
-    S = { i: -1, el: build(), opt: opt || {} };
-    requestAnimationFrame(function () { S && S.el.root.classList.add('is-in'); });
-    render();
-    loop();
-  }
-
-  function auto() {
-    if (store.get()) return;
-    var hsh = location.hash.replace(/\?.*$/, '');
-    if (hsh && !/^#\/?(fretboard(\/map)?)?$/.test(hsh)) return;          // arrived by a link: don't ambush
-    waitFor(function () { return window.interval && $('nav.iv-nav'); }, 8000).then(function (ok) { if (ok && !store.get()) setTimeout(function () { start({ from: 'first-run' }); }, 500); });
-  }
-
-  // ------------------------------------------------------------------ styles
-  var css = '' +
-  '.ivt-root{position:fixed;inset:0;z-index: var(--z-sheet);pointer-events:none;font-family:var(--iv-sans,system-ui,sans-serif);--ivt-scrim:rgba(24,28,36,.58);opacity:0;transition:opacity .28s ease}' +
-  '.ivt-root.is-in{opacity:1}.ivt-root.is-leaving{opacity:0}' +
-  '.ivt-block,.ivt-cover{position:fixed;pointer-events:auto;background:transparent}' +
-  '.ivt-hole{position:fixed;border-radius:14px;box-shadow:0 0 0 200vmax var(--ivt-scrim);pointer-events:none;transition:left .5s cubic-bezier(.2,.8,.2,1),top .5s cubic-bezier(.2,.8,.2,1),width .5s cubic-bezier(.2,.8,.2,1),height .5s cubic-bezier(.2,.8,.2,1),opacity .3s}' +
-  '.ivt-hole::after{content:"";position:absolute;inset:-3px;border-radius:16px;border:2px solid var(--iv-a,#E9B42A);opacity:.95;animation:ivt-ring 1.8s ease-out infinite}' +
-  '.ivt-root.is-center .ivt-hole::after{display:none}' +
-  '.ivt-root.is-center .ivt-block:first-child{background:transparent}' +
-  '@keyframes ivt-ring{0%{transform:scale(1);opacity:.95}70%{transform:scale(1.045);opacity:0}100%{opacity:0}}' +
-  '.ivt-card{position:fixed;pointer-events:auto;box-sizing:border-box;width:min(380px,calc(100vw - 24px));background:var(--iv-raised,#FDFDFB);color:var(--iv-ink,#1F2A3A);border:1px solid var(--iv-line,#CDC9BF);border-radius:16px;box-shadow:var(--iv-shadow-lg,0 28px 60px -26px rgba(40,38,32,.42));padding:18px 18px 14px;transition:left .45s cubic-bezier(.2,.8,.2,1),top .45s cubic-bezier(.2,.8,.2,1),opacity .25s,transform .25s}' +
-  '.ivt-card.is-swap{opacity:0;transform:translateY(6px)}' +
-  '.ivt-root.is-moving .ivt-card{opacity:.0}' +
-  '.ivt-root.is-center .ivt-card{left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}' +
-  '.ivt-root.is-center .ivt-card.is-swap{transform:translate(-50%,calc(-50% + 8px))}' +
-  '.ivt-kick{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--iv-ink-3,#5A5955);font-weight:700;margin:0 28px 6px 0}' +
-  '.ivt-title{font-family:var(--iv-serif,Georgia,serif);font-style:italic;font-weight:500;font-size:1.45rem;line-height:1.15;margin:0 28px 8px 0;color:var(--iv-ink,#1F2A3A)}' +
-  '.ivt-title.is-big{font-size:1.75rem;margin:6px 0 8px;text-align:center}' +
-  '.ivt-body{margin:0 0 10px;font-size:1rem;line-height:1.5;color:var(--iv-ink-2,#44494F)}.ivt-body b{color:var(--iv-ink,#1F2A3A)}' +
-  '.is-welcome .ivt-body{text-align:center}' +
-  '.ivt-hint{display:flex;align-items:center;gap:10px;margin:2px 0 10px;font-weight:700;color:var(--iv-ink,#1F2A3A)}' +
-  '.ivt-ping{width:10px;height:10px;border-radius:50%;background:var(--iv-accent,#C8402A);box-shadow:0 0 0 0 var(--iv-accent,#C8402A);animation:ivt-ping 1.4s infinite;flex:none}' +
-  '@keyframes ivt-ping{0%{box-shadow:0 0 0 0 rgba(200,64,42,.55)}80%{box-shadow:0 0 0 12px rgba(200,64,42,0)}100%{box-shadow:0 0 0 0 rgba(200,64,42,0)}}' +
-  '.ivt-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}' +
-  '.ivt-dots{display:flex;gap:6px}.ivt-dots i{width:7px;height:7px;border-radius:50%;background:var(--iv-line,#CDC9BF);transition:transform .3s,background .3s}' +
-  '.ivt-dots i.is-past{background:var(--iv-ink-3,#5A5955)}.ivt-dots i.is-on{background:var(--iv-accent,#C8402A);transform:scale(1.35)}' +
-  '.ivt-btns{display:flex;gap:8px;align-items:center}.ivt-btns.is-stack{flex-direction:column;align-items:stretch;margin-top:6px}' +
-  '.ivt-btn{font:inherit;font-weight:700;font-size:.95rem;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--iv-line,#CDC9BF);background:var(--iv-surface,#FAF9F6);color:var(--iv-ink,#1F2A3A);cursor:pointer;transition:transform .12s,box-shadow .2s,background .2s}' +
-  '.ivt-btn:active{transform:translateY(1px)}.ivt-btn:focus-visible,.ivt-choice:focus-visible,.ivt-x:focus-visible{outline:3px solid var(--iv-focus,#3B6EA8);outline-offset:2px}' +
-  '.ivt-btn.is-primary{background:var(--iv-ink,#1F2A3A);color:var(--iv-raised,#FDFDFB);border-color:transparent;box-shadow:0 2px 0 rgba(0,0,0,.18)}' +
-  '.ivt-btn.is-big{min-height:52px;font-size:1.05rem}' +
-  '.ivt-btn.is-quiet{background:transparent}' +
-  '.ivt-btn.is-link{background:none;border:none;color:var(--iv-ink-2,#44494F);font-weight:600;text-decoration:underline;text-underline-offset:3px}' +
-  '.ivt-btn.is-nudge{animation:ivt-nudge 1.6s ease-in-out infinite}' +
-  '@keyframes ivt-nudge{0%,100%{box-shadow:0 0 0 0 rgba(233,180,42,0)}50%{box-shadow:0 0 0 6px rgba(233,180,42,.45)}}' +
-  '.ivt-x{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:10px;border:none;background:transparent;color:var(--iv-ink-3,#5A5955);font-size:1.5rem;line-height:1;cursor:pointer}' +
-  '.ivt-hero{display:flex;justify-content:center;margin:2px 0 4px}.ivt-hero.is-small .ivt-neck{width:200px}' +
-  '.ivt-neck{width:min(300px,100%);height:auto;overflow:visible}' +
-  '.ivt-board{fill:var(--udf-board,var(--iv-surface,#F4F1E8));stroke:var(--iv-line,#CDC9BF)}' +
-  '.ivt-fret{stroke:var(--udf-fret,#8E8A80);stroke-width:1.4}.ivt-nut{stroke:var(--iv-ink,#1F2A3A);stroke-width:5;stroke-linecap:round}' +
-  '.ivt-inlay{fill:var(--udf-inlay,#B8B3A6)}' +
-  '.ivt-str{stroke:var(--udf-string,#6F6A60);transform-origin:center;transform-box:fill-box}' +
-  '.is-ring .ivt-str{animation:ivt-buzz .5s ease-out var(--d) 1}' +
-  '@keyframes ivt-buzz{0%{transform:scaleY(1)}25%{transform:scaleY(3)}50%{transform:scaleY(.6)}75%{transform:scaleY(1.8)}100%{transform:scaleY(1)}}' +
-  '.ivt-n{opacity:0;transform-origin:center;transform-box:fill-box;animation:ivt-pop .5s cubic-bezier(.2,1.4,.4,1) calc(.25s + var(--i) * .12s) forwards}' +
-  '.ivt-n .ivt-mark{fill:var(--iv-ink,#1F2A3A)}.ivt-n.is-root .ivt-mark{fill:var(--iv-accent,#C8402A)}' +
-  '.ivt-n text{fill:var(--iv-raised,#FDFDFB);font-size:11px;font-weight:700;font-family:var(--iv-sans,sans-serif)}' +
-  '.ivt-glow{opacity:0;mix-blend-mode:screen;pointer-events:none}.ivt-pool-s{stop-color:var(--fw-live,#EB9F37)}' +
-  '.is-ring .ivt-glow{animation:ivt-glow 1.1s cubic-bezier(.12,.62,.3,1) calc(var(--i) * .07s) 1}' +
-  '@keyframes ivt-pop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}' +
-  '@keyframes ivt-glow{0%{opacity:1}100%{opacity:0}}' +
-  '.ivt-mark-row{text-align:center}.ivt-word{font-family:var(--iv-serif,Georgia,serif);font-style:italic;font-size:1rem;color:var(--iv-ink-3,#5A5955);letter-spacing:.02em}' +
-  '.ivt-pills{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:2px 0 12px;padding:0}' +
-  '.ivt-pills li{font-size:.82rem;font-weight:700;padding:6px 10px;border-radius:999px;background:var(--iv-sunken,#E5E3DC);color:var(--iv-ink-2,#44494F);opacity:0;animation:ivt-rise .45s ease-out calc(1s + var(--k) * .1s) forwards}' +
-  '@keyframes ivt-rise{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}' +
-  '.ivt-choices{display:grid;gap:10px;margin:8px 0 10px}' +
-  '.ivt-choices.is-inst{grid-template-columns:repeat(2,minmax(0,1fr))}.ivt-choice.is-inst{padding:14px 16px;text-align:center}.ivt-choice.is-inst.is-cur{border-color:var(--iv-ink,#1F2A3A)}' +
-  '.ivt-choice{position:relative;display:grid;gap:2px;text-align:left;font:inherit;padding:14px 44px 14px 16px;border-radius:14px;border:1px solid var(--iv-line,#CDC9BF);background:var(--iv-surface,#FAF9F6);color:var(--iv-ink,#1F2A3A);cursor:pointer;opacity:0;animation:ivt-rise .45s ease-out calc(.2s + var(--k) * .1s) forwards;transition:border-color .2s,box-shadow .2s,transform .12s}' +
-  '.ivt-choice:hover{border-color:var(--iv-ink-3,#5A5955);box-shadow:var(--iv-shadow,0 10px 22px -14px rgba(40,38,32,.32))}.ivt-choice:active{transform:translateY(1px)}' +
-  '.ivt-choice small{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--iv-ink-3,#5A5955);font-weight:700}' +
-  '.ivt-choice strong{font-size:1.05rem}.ivt-choice span{font-size:.88rem;color:var(--iv-ink-2,#44494F)}' +
-  '.ivt-arrow{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-style:normal;font-size:1.2rem;color:var(--iv-accent,#C8402A)}' +
-  '.ivt-note{font-size:.82rem;color:var(--iv-ink-3,#5A5955);text-align:center;margin:4px 0 0}' +
-  '@media (max-height: 640px) {.ivt-hero{display:none}}' +
-  '@media (prefers-reduced-motion: reduce) {.ivt-root *,.ivt-root{animation:none;transition:none}.ivt-n,.ivt-pills li,.ivt-choice{opacity:1}}';
-  var st = document.createElement('style'); st.id = 'ivt-style'; st.textContent = '@layer components{' + css + '}@layer overrides{.ivt-root.is-center .ivt-card{left:50%;top:50%}}'; document.head.appendChild(st);
-
-  window.IVTour = { start: start, finish: finish, reset: function () { try { IntervalStore.remove(KEY); } catch (e) {} } };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto); else auto();
+  const css = `@layer theme.chrome {
+    .iv dialog.ivt-guide {
+      --ivt-jade: #147463; --ivt-pad: clamp(16px,3.5vw,32px);
+      --ivt-type: var(--iv-title,var(--iv-serif));
+      position:fixed; inset:0; box-sizing:border-box; margin:auto; padding:0;
+      width:min(52rem,calc(100vw - 24px)); max-width:none;
+      max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px);
+      border:1px solid var(--c-line); border-radius:16px;
+      font:500 var(--iv-t-m)/1.45 var(--iv-sans);
+      background:var(--c-raised); color:var(--c-ink); box-shadow:0 22px 88px #0004;
+      overflow-y:auto; overscroll-behavior:contain; isolation:isolate;
+    }
+    .iv[data-theme=dark] .ivt-guide { --ivt-jade:#76d2b3; }
+    .iv .ivt-guide::backdrop { background:#100e0b70; backdrop-filter:blur(5px); }
+    .iv .ivt-guide * { box-sizing:border-box; }
+    .iv .ivt-guide :is(button,a) {
+      display:flex; align-items:center; justify-content:center; gap:7px; min-height:44px;
+      cursor:pointer; color:inherit; text-decoration:none; font:580 var(--iv-t-k)/1.25 var(--iv-sans);
+      background:none; border:0; margin:0; padding:0; touch-action:manipulation;
+    }
+    .iv .ivt-guide :is(button,a):focus-visible { outline:2px solid var(--iv-focus); outline-offset:2px; border-radius:6px; }
+    .iv .ivt-guide .iv-ico { flex:none; width:18px; height:18px; }
+    .iv .ivt-guide .iv-ico svg { display:block; width:100%; height:100%; }
+    .iv .ivt-head {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      position:sticky; top:0; z-index:2; padding:5px var(--ivt-pad);
+      border-bottom:1px solid var(--c-rule); background:var(--c-raised);
+    }
+    .iv .ivt-sign { display:flex; align-items:center; gap:8px; font-size:var(--iv-t-s); color:var(--c-ink-2); }
+    .iv .ivt-sign b { font:650 var(--iv-t-l)/1 var(--iv-sans); color:var(--c-ink); letter-spacing:-.03em; }
+    .iv .ivt-sign b::after { content:""; display:inline-block; height:13px; width:1px; background:var(--c-line); margin-left:11px; }
+    .iv .ivt-sign i { position:relative; width:29px; height:13px; border-bottom:2px solid var(--c-ink); }
+    .iv .ivt-sign i::before, .iv .ivt-sign i::after { content:""; position:absolute; }
+    .iv .ivt-sign i::before { background:var(--iv-accent); width:9px; height:9px; border-radius:2px; left:3px; top:7px; transform:rotate(45deg); }
+    .iv .ivt-sign i::after { background:var(--iv-b); width:11px; height:11px; border-radius:50%; right:3px; top:-3px; }
+    .iv .ivt-guide .ivt-map { margin-left:auto; color:var(--iv-b); font-size:var(--iv-t-s); }
+    .iv .ivt-guide .ivt-close { color:var(--c-ink-2); width:44px; margin-right:-10px; flex:none; }
+    .iv .ivt-page { display:grid; grid-template-columns:minmax(0,1.24fr) minmax(0,1fr); align-items:center; }
+    .iv .ivt-demo { padding:var(--ivt-pad); border-right:1px solid var(--c-rule); }
+    .iv .ivt-guide h2 { margin:0; font:560 var(--iv-t-h1)/1.08 var(--ivt-type); letter-spacing:-.025em; outline:none; }
+    .iv .ivt-guide p { font:450 var(--iv-t-m)/1.42 var(--iv-sans); margin:10px 0 16px; color:var(--c-ink-2); text-wrap:pretty; }
+    .iv .ivt-status:not(:empty) { padding:12px var(--ivt-pad); border-top:1px solid var(--c-rule); font-size:var(--iv-t-k); color:var(--c-ink); }
+    .iv .ivt-aside { padding:var(--ivt-pad); min-width:0; }
+    .iv .ivt-kicker { font:650 var(--iv-t-xs)/1.35 var(--iv-sans); text-transform:uppercase; letter-spacing:.09em; color:var(--c-ink-2); }
+    .iv .ivt-guide .ivt-path {
+      position:relative; width:100%; min-height:80px; padding:14px 0; gap:16px;
+      text-align:left; justify-content:start; border-bottom:1px solid var(--c-rule);
+    }
+    .iv .ivt-path:last-child { border-bottom:0; }
+    .iv .ivt-sketch { width:50px; flex:none; }
+    .iv .ivt-sketch svg { display:block; width:100%; }
+    .iv .ivt-path .iv-ico { margin-left:auto; }
+    .iv .ivt-path b { font:560 var(--iv-t-l)/1.15 var(--ivt-type); }
+    .iv .ivt-path small { display:block; font:450 var(--iv-t-s)/1.35 var(--iv-sans); margin-top:4px; color:var(--c-ink-2); }
+    .iv .ivt-seen b::after { content:"✓"; color:var(--ivt-jade); font:600 var(--iv-t-s)/1 var(--iv-sans); margin-left:6px; }
+    .iv .ivt-places { display:grid; grid-template-columns:repeat(5,1fr); border-top:1px solid var(--c-rule); padding:5px var(--ivt-pad); }
+    .iv .ivt-guide .ivt-place { color:var(--c-ink-2); font-size:var(--iv-t-s); }
+    .iv .ivt-overview { max-width:39rem; margin:auto; padding:var(--ivt-pad); }
+    .iv .ivt-directory .ivt-place { padding:12px 0; gap:16px; justify-content:start; border-top:1px solid var(--c-rule); }
+    .iv .ivt-directory .ivt-place b { color:var(--c-ink); font:560 var(--iv-t-l)/1.25 var(--ivt-type); }
+    .iv .ivt-directory .ivt-place small { display:block; font:450 var(--iv-t-k)/1.35 var(--iv-sans); margin-top:3px; }
+    .iv .ivt-directory .iv-ico:last-child { margin-left:auto; }
+    .iv .ivt-directory .iv-ico:first-child { width:22px; height:22px; color:var(--iv-b); }
+    @media (max-width:740px) {
+      .iv dialog.ivt-guide { width:min(440px,calc(100vw - 16px)); max-height:calc(100dvh - 16px); }
+      .iv .ivt-head { padding-block:1px; gap:6px; }
+      .iv .ivt-page { display:block; }
+      .iv .ivt-demo { border-right:none; }
+      .iv .ivt-aside { border-top:1px solid var(--c-rule); padding-block:16px 6px; }
+      .iv .ivt-guide .ivt-path { min-height:64px; gap:12px; padding-block:10px; }
+      .iv .ivt-path small { margin-top:2px; }
+      .iv .ivt-places { padding-inline:4px; grid-template-columns:1fr 1.35fr 1fr 1fr 1fr; }
+      .iv .ivt-places .ivt-place { font-size:var(--iv-t-xs); flex-direction:column; gap:3px; min-height:50px; }
+      .iv .ivt-directory .ivt-place { gap:10px; }
+    }
+    @media (max-width:359px) {
+      .iv dialog.ivt-guide { --ivt-pad:12px; }
+      .iv .ivt-sign { gap:6px; }
+      .iv .ivt-sign i { display:none; }
+      .iv .ivt-guide .ivt-path { gap:8px; }
+      .iv .ivt-sketch { width:40px; }
+      .iv .ivt-places { display:flex; justify-content:space-evenly; flex-wrap:wrap; gap:5px; }
+      .iv .ivt-places .ivt-place { min-width:44px; }
+    }
+    .iv .ivt-guide .ivt-open {
+      width:100%; border-radius:8px; background:var(--c-ink); color:var(--c-raised); min-height:50px;
+    }
+    .iv .ivt-art { margin:0 auto 20px; max-width:25rem; background:var(--c-paper); border-radius:10px; overflow:hidden; }
+    .iv .ivt-art svg { width:100%; display:block; padding-block:8px; }
+    .iv .ivt-strip {
+      grid-row:4; grid-column:1; z-index:2; min-width:0; box-sizing:border-box;
+      background:var(--c-raised); border-top:2px solid var(--iv-b); color:var(--c-ink);
+      font:470 var(--iv-t-k)/1.35 var(--iv-sans); text-align:left; letter-spacing:normal;
+    }
+    .iv .ivt-strip-in { max-width:68rem; padding:0 14px 10px; margin:auto; }
+    .iv .ivt-actions { display:flex; align-items:center; gap:5px; }
+    .iv .ivt-strip button {
+      display:flex; justify-content:center; align-items:center; gap:6px; min-height:44px; min-width:44px;
+      color:var(--iv-b); font:620 var(--iv-t-k)/1.2 var(--iv-sans); background:none; padding:0;
+      border:none; cursor:pointer; touch-action:manipulation;
+    }
+    .iv .ivt-strip button:focus-visible { outline:2px solid var(--iv-focus); outline-offset:-2px; border-radius:6px; }
+    .iv .ivt-strip .ivt-next { margin-left:auto; padding-inline:6px; }
+    .iv .ivt-strip .ivt-close { margin-right:-10px; color:var(--c-ink-2); }
+    .iv .ivt-strip .iv-ico { width:17px; height:17px; display:flex; }
+    .iv .ivt-strip p.ivt-tip { margin:0; font:inherit; color:inherit; min-width:0; text-align:left; text-wrap:pretty; }
+    .iv .ivt-tip b { margin-right:5px; font-weight:700; }
+    .iv .iv-sheet.ivt-guided[open] { display:flex; flex-direction:column; overflow:hidden; }
+    .iv .iv-sheet.ivt-guided > .iv-sheet-in { min-height:0; flex:1 1 auto; overflow:auto; }
+    .iv .iv-sheet.ivt-guided > .ivt-strip { flex:none; padding-bottom:env(safe-area-inset-bottom); }
+    .iv [data-ivt-target] {
+      outline:2px solid var(--iv-b); outline-offset:2px; scroll-margin-block:8px;
+      box-shadow:0 0 0 3px var(--c-raised),0 0 0 7px color-mix(in srgb,var(--iv-b) 15%,transparent);
+    }
+    .iv .ivt-guided [data-ivt-target] { scroll-margin-block-start:60px; }
+    .iv .iv-work:has(> .ivt-strip[data-path=circle]) .cf-play { scroll-margin-bottom:6px; }
+    @media (max-width:740px) and (min-height:650px) {
+      .iv .iv-work:has(> .ivt-strip[data-path=circle]) .iv-cf.is-practice .iv-cf-paper.udf-board {
+        max-width:clamp(204px,calc(100dvh - 608px),320px);
+      }
+    }
+    @media (min-width:900px),(min-width:600px) and (max-height:480px) {
+      .iv .iv-work > .ivt-strip .ivt-strip-in { display:grid; align-items:center; grid-template-columns:auto 1fr auto auto; gap:14px; padding-block:6px; }
+      .iv .iv-work > .ivt-strip .ivt-actions { display:contents; }
+      .iv .iv-work > .ivt-strip .ivt-tip { grid-row:1; grid-column:2; padding-left:14px; border-left:1px solid var(--c-line); }
+    }
+    @media (max-height:480px) {
+      .iv .ivt-strip-in { padding-bottom:4px; }
+      .iv .ivt-strip, .iv .ivt-strip button { font-size:var(--iv-t-s); }
+      .iv dialog.ivt-guide { --ivt-pad:14px; width:min(52rem,calc(100vw - 16px)); max-height:calc(100dvh - 12px); }
+      .iv .ivt-head { padding-block:0; }
+      .iv .ivt-page { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); }
+      .iv .ivt-art { max-width:160px; margin:0 auto 6px; }
+      .iv .ivt-guide h2 { font-size:var(--iv-t-xl); }
+      .iv .ivt-guide p { margin:6px 0; font-size:var(--iv-t-k); }
+      .iv .ivt-guide .ivt-path { min-height:54px; gap:10px; padding-block:8px; }
+    }
+    @media (hover:hover) {
+      .iv .ivt-guide :is(a,button):hover,.iv .ivt-strip button:hover { color:var(--iv-accent); }
+      .iv .ivt-guide button.ivt-open:hover { background:var(--iv-b); color:var(--c-raised); }
+    }
+    @media (prefers-reduced-motion:no-preference) {
+      .iv:not([data-motion=reduce]) :is(.ivt-guide,.ivt-strip,.ivt-overview,.ivt-demo) { animation:ivt-enter .3s var(--iv-ease); }
+      .iv:not([data-motion=reduce]) .ivt-path { animation:ivt-enter .38s .1s both var(--iv-ease); }
+      .iv:not([data-motion=reduce]) .ivt-path:nth-child(3) { animation-delay:.17s; }
+      .iv:not([data-motion=reduce]) .ivt-path:nth-child(4) { animation-delay:.24s; }
+      .iv:not([data-motion=reduce]) .ivt-art g { animation:ivt-enter .5s var(--iv-ease) both; }
+      .iv:not([data-motion=reduce]) .ivt-art .ivt-bass { animation-delay:.08s; }
+      .iv:not([data-motion=reduce]) .ivt-art .ivt-keys { animation-delay:.16s; }
+      .iv:not([data-motion=reduce]) .ivt-art .ivt-music { animation-delay:.28s; }
+      .iv:not([data-motion=reduce]) [data-ivt-target] { animation:ivt-signal .85s var(--iv-ease); }
+      .iv:not([data-motion=reduce]) .ivt-tip b { display:inline-block; animation:ivt-enter .26s var(--iv-ease); }
+      .iv:not([data-motion=reduce]) .ivt-path .iv-ico { transition:translate .18s var(--iv-ease); }
+      .iv:not([data-motion=reduce]) .ivt-path:hover .iv-ico { translate:3px; }
+    }
+    @keyframes ivt-enter { from { opacity:0; translate:0 9px; } }
+    @keyframes ivt-signal { from { outline-offset:8px; outline-color:transparent; } 50% { outline-offset:1px; } }
+  }`;
+  document.head.appendChild(Object.assign(document.createElement('style'), {id:'ivt-style', textContent:css}));
+  window.IVTour = {start, finish, reset:finish};
 })();

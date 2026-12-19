@@ -36,7 +36,7 @@ Go through each reading paragraph by paragraph and ask the canon's questions. Ch
 - Keep every `<strong>` figure name exactly (they match the buttons on the figure; the dump lists them under `figures.variantLabels`). Keep every link (`<a href=...>`) with the same href. Keep `<strong>`/`<em>` HTML valid.
 - Typography: curly quotes ’ “ ”, ♯ and ♭ for accidentals, no straight quotes, no em dashes (use a full stop, a comma or a colon). House spelling stays (colour, organise) and it is always "practice / practicing".
 - Never use: "Let's", "Great job", "magic", "journey", "unlock", "dive in", "secret", "superpower", "game-changer", "Here's the thing", "The real trick", "It turns out", "the most famous". No "we". Notes and instruments do not want, say or talk; they may climb, sink, lean, pull, ring, clash, settle.
-- Length: keep each reading within about 15% of its current word count. A lesson is 400 to 650 words where it already is.
+- Length: there is no word limit for lessons (Chris, 14 December 2026). A lesson is as long as an engaging, interesting, highly informative lesson on its topic needs. Cut repetition and anything off-topic; never pad. Something to play, hear or answer comes at least every 250 to 300 words.
 - String 1 is always the thinnest string. Do not restate tunings from memory; if the text does not say it, you do not add it.
 
 ## Deliver

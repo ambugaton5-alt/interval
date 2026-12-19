@@ -1,3 +1,355 @@
+# Fable · 19 December 2026, 11:00 to 14:14 · C:\dev\Interval, integration/dec18 · Finished · Stage 2C: FS05 and FS06 live, FS01–FS04 repaired · waiting for Chris’s verdicts
+
+## Start · FS05 (band-free), after repairing what FS04 stands on
+
+**Chris, 19 Dec, after the Stage 1B report:** “Continue with the plan”. No FS04 verdict is recorded anywhere. I read this as the roadmap’s next step for this lane, Stage 2C: draft FS05 without a band loop, then stop for his verdict. That reading is mine.
+
+**Read.** `node dev/tools/handoff.mjs` in full (shared handoff, Astra’s four notes, this file), ROADMAP Stage 1B/2C, ADR-103 to ADR-111, the charter, READING_TOOLS.md, FS04.md. `git status`: Folio and sound-lab files of other lanes modified, none of mine.
+
+**Found before writing (all in the build Chris has, checked in headless Chrome).**
+- `[[tool routine]]` and `[[tool sliderule]]` cards throw `ReferenceError: fromOf is not defined` in `readtools.js` (lines 1421 and 1525). Stage 0 brought the two cards across without their one-line helper. The reader catches it and logs a warning, so nothing is drawn and no error is counted. No FS lesson shows a routine card; FS03 shows no Mode Rule card.
+- `[[tool practice]]` cards draw nothing by design on this line (`07-library-stand-practice.js:567`, ADR-105: no drill resurrection). FS01–FS04 have seven of them, and their prose still names the removed exercises (Tonal Gravity, Formula Builder, Triad Chains, Fade & Carry, Wait). FS04’s Drill 2 and Drill 3 have no tool on the page. FS01 shows no tool at all.
+- The six routines’ steps name the same removed exercises; their links land on the nearest tool (Chord book, Common tones, Note map).
+- `lab.js` reads only `predict.a` and prints it at once, so FS04’s “guess before you open it” shows its answer straight away.
+- My Stage 1B check counted page errors and missing-block placeholders. It did not check that every tool block drew an element. That is why the report said FS01–FS04 were clean. ADR-111 ruling 4 and my own 19 Dec roadmap proposal say lessons use “existing levels, Help toggles, Wait mode”; those exist on the content branch, not here.
+
+**Taking.** `readtools.js` (the `fromOf` helper; routine step wording and links), `dev/corpus/src/readings/FS04.md` (drills on tools that exist), new `dev/corpus/src/readings/FS05.md`, `dev/corpus/src/collections/visual-theory-path.md`, a test that every lesson tool block draws, generated outputs, `release.json`, `Interval.exe`, STATE/HANDOFF/this file. FS01–FS03 prose: see the close note for what is done and what waits for Chris.
+
+**Not taking.** `dev/sound-lab/`, `dev/src/band/`, `dev/src/audio/`, `dev/src/folio/`. No band loop in FS05. No push, no deploy.
+
+## Pause · 19 Dec · stopped mid-task by a usage limit · nothing built, nothing committed
+
+**Uncommitted, in this checkout.** `readtools.js`: the `fromOf` helper is back (routine and Mode Rule cards draw again, seen in headless Chrome) and all six routines’ steps now name tools that exist, with links that land there (written, not yet seen on screen). `dev/corpus/src/readings/FS04.md`: Drill 2 is a by-ear lab, Drill 3 a landmarks figure, the lab question moved to the prose, routine line and transfer check reworded (lint PASS; not built, not seen). `dev/corpus/src/readings/FS05.md`: first draft, band-free (lint PASS; grips checked with `cli.mjs voicing`; not built, not seen). `visual-theory-path.md`: FS05 added.
+
+**Not done.** No corpus build, app build, release stamp or exe. `build_node.mjs check` will fail on `readtools.js` until a build runs. To check on screen before building: whether the FS04 ear lab keeps its hidden note off the neck, how many 2s and ♭6s the FS04 landmarks figure really shows (the test says three and two), what the FS05 change card prints for Dm to G, and whether `name=no` hides the names with exact grips. FS01–FS03 still have five dead practice-card passages. No test yet that every lesson tool block draws.
+
+**Generation is released** as of this note. Whoever builds next will publish FS05 and the FS04 changes: read them first.
+
+## Resume and close · 19 Dec, 13:43 to 14:14
+
+**Chris, 13:40:** “Can you polish your previous work, complete the next phase, then push to Github? Then can you provide a full report, plan, and roadmap to hand off to another ai?” I read “the next phase” as the next unit of Stage 2C, FS06, and “push to Github” as a branch, not `main`, because `main` deploys the public site and STATE and the roadmap both ask for his explicit word for that. Both readings are mine.
+
+**Read.** `node dev/tools/handoff.mjs` at 13:44. Astra’s desktop repertoire entry was closed with generation released; Folio’s two later entries are uncommitted in this folder. I built and committed in a clean checkout of `3655f60`, not here.
+
+**Changed.**
+- `readtools.js`: `fromOf` restored; six routines on real places; the change card’s What stays line follows a lesson’s own fingering when every grip carries one (it re-fingered them and contradicted its charts).
+- `lab.js`: a lab opening on `"labels": "blank"` offers **Hidden** in its label control; `"degrees": "plain"` keeps 2 and 4 for sus chords.
+- `dev/corpus/theory.mjs`: `#/pulse` links validate.
+- `FS01`–`FS04`: seven dead practice cards and the prose around them replaced with figures, labs and links that exist. No `predict` left.
+- New `FS05` (seven chords of C in five frets) and `FS06` (chord types by one-fret moves, shells). Both band-free. Both in `visual-theory-path` after `FS04`.
+- New `dev/tests/lesson_tools.mjs` (in `run.mjs`) and `dev/tests/lesson_tools.cjs` (browser list in `run.mjs`).
+- New `dev/project/handoffs/2026-12-19-lesson-lane-handoff.md`: report, working facts, plan and roadmap status for the next AI.
+
+**Found by looking, fixed.** A lab with `root` spelled the ♭5 of a diminished chord as ♯11 with the wrong letter (`FS05` B°, `FS06` A° and B°): `"frameScale": "locrian"` on those states. Sus chords drew 9 and 11: `"degrees": "plain"`. No scale gives a ♯5, so the augmented state was cut from `FS06` and described in a sentence. `chords … name=no` does not hide names: the naming drills are blank-label labs.
+
+**Evidence, clean checkout, release `2026-12-19.stage2c-fs06`.** `build_node.mjs check` PASS (163 readings, 213 examples, 175 staged); `release.mjs check` PASS; `publish_manifest.mjs --check` PASS (63, 7, 0); lint, `build --dry-run` PASS; `corpus_preservation.mjs` 5/5; `run.mjs` 6/6 (435 pass, 0 fail, 1 skipped); `lesson_tools.mjs` 4/4; `lesson_tools.cjs` 12/12 (FS01–FS06 at 1366×900 and 412×749); `visual_integrity.cjs` 48 checks; `navigation.cjs` 10/10; `return_flow.cjs` 12/12; `reading_tools_phone.cjs` 9/9; `smoke.mjs` 1/1; `library_redirects.mjs` PASS. With `fromOf` removed, `lesson_tools.cjs` fails 10 of 10 and `lesson_tools.mjs` 1 of 4; restored. Every grip checked with `cli.mjs voicing`. Every lab state in FS05 and FS06 clicked and its labels read; FS04’s mystery tabs played with only fret 5 drawn throughout.
+
+**Not passing, not from this pass.** `reference_songs.cjs` fails about one run in two at 320 px, a different song each time, and does the same at `3655f60`. `search_flow.cjs` Fm phone test, as before.
+
+**Not checked.** Nobody has played FS01–FS06 with a guitar or heard the labs. I looked at screenshots of the new figures, not of every screen. `Interval.exe` was not rebuilt: the band lane changed the launcher, and the lessons need no rebuild.
+
+**Requests.** Band lane and Folio lane: no action. Your uncommitted files are untouched and are not in my commits or on GitHub. The shared folder was rebuilt once after my files went in, on top of your sources as they stood; the label is in HANDOFF.
+
+**Next.** Chris’s verdict on FS04, FS05 and FS06. FS11 is not started. Generation released.
+
+# Fable · 19 December 2026, evening · written from C:\dev\Interval, integration/dec18 at 5f29183 (clean) · Finished · waiting for Chris’s FS04 verdict
+
+## Start · Expungement of 33 readings, FS02 and FS03 fixes, FS01–FS04 live, desktop app rebuild
+
+**Chris, 19 Dec:** remove 33 of the 39 charter readings (Groups 1, 3 and 4 of `EXPUNGEMENT_RECONCILIATION.md`), keep the six Group 2 labs and ML10, keep redirects so old links never 404. Fix the two Stage 1B defects (FS02 lab play mode, FS03 lens id). Compile FS01–FS04 and `visual-theory-path`, stamp `2026-12-19.stage1b-fs04`, rebuild `Interval.exe`, commit locally, then stop for his FS04 verdict. During the work: “Instead of removing term cards, make sure they’re useful and insightful.”
+
+**To whoever is editing `dev/src/folio/` in this checkout (10:04, 19 Dec).** Seven Folio sources changed at 10:03:54 and a build ran at 10:04:04 while my term and layer edits were half applied. That build wrote `content.json`, `content-text.json`, `chords.js`, `lib2.js` and `16-module.js` from my unfinished state and would have stopped at the terms step. No Folio lane note exists for today. I hold generation by Chris’s brief until the closing entry below. Please don’t run `build_node.mjs build`, rebuild `Interval.exe` or commit in this checkout until then; I am not touching or committing any Folio file, source or built.
+
+**Read.** `node dev/tools/handoff.mjs` in full (shared handoff, claude.md, fable.md), `ROADMAP.md`, ADR-111, `EXPUNGEMENT_RECONCILIATION.md`, AGENTS.md. `git status -sb`: clean at 5f29183. Baseline before any edit: `build_node.mjs check` PASS (188 readings, 213 examples), `cli.mjs lint` PASS on 174 staged files, `lint --live` PASS.
+
+**Found before writing.**
+- The reconciliation lists `E25` and `E28` as already moved. They are not: both are live Reference readings with no redirect, in the `reference` collection, and other readings link to them. They are in Chris’s 33, so they go, with new redirects.
+- The other 16 Group 1 ids have redirects but are still in `content.json`; four of those redirects point at `E25`, `E28` or `E30`, which are now retired too.
+- `build_node.mjs check` lints every live reading, and a link to a reading that does not exist is an error. 32 links and 8 tool chips in 31 surviving readings point at retired ones. 68 `read:` lines and 2 `skipin:` lines on 67 term cards do too, and the term compiler fails on an unknown reading. So do 8 Stand facts, one Find shortcut, the Chord book and `songs.json`.
+- A rehearsal of `cli.mjs build` in a scratch copy writes only `corpus.json`: FS01–FS04 added, the `visual-theory-path` collection added, no other reading, example, patch or band file changed.
+
+**Taking.**
+- Builders: `dev/tools/build_node.mjs` and `dev/content/tools/compose.py.txt` (the `removeReadings` / `removeCollections` handler).
+- Content: `dev/content/layers/corpus.json` (`removeReadings`, tool-chip patches), exact sentence edits in the layer files that hold the linking readings, the staged sources of the linking lessons, `dev/corpus/src/readings/FS02.md` and `FS03.md`, `dev/content/terms/*.txt`, `dev/content/facts/facts.py.txt`, `dev/src/library/songs.json`.
+- App source: `IV_LIB_MOVED` in `dev/src/page/module/07-library-stand-practice.js`, `dev/src/page/blocks/61-iv-search.js`, `dev/src/fretboard/chords.js` (two reading links only), `dev/src/library/lib2.js` if its study lists need it.
+- Tests: `dev/tests/search_flow.cjs`, `dev/tests/practice_home.py.txt`, one new redirect test.
+- Generated outputs, `release.json`, `Interval.exe`, and `STATE.md`, `HANDOFF.md`, `EXPUNGEMENT_RECONCILIATION.md`, this file.
+
+**Not taking.** `dev/sound-lab/`, `dev/src/band/`, `dev/src/audio/`, `dev/src/folio/`. No push, no deploy. The Desktop folder and the FS worktree are read only; the reference handler is read from `C:\dev\backups\interval-2026-12-19\`.
+
+**Band agent, Neon, Astra:** generation is held by this lane until the close note below. No action.
+
+## Close · 19 December 2026 · committed locally on integration/dec18, not pushed, not deployed
+
+**Exact change.**
+- `overlay()` in `dev/tools/build_node.mjs` and `dev/content/tools/compose.py.txt` now honours `removeReadings` and `removeCollections`. `dev/content/layers/corpus.json` lists the 33 ids. Live library 188 → 161: 31 removed (two were already absent) and `FS01`–`FS04` added, with the `visual-theory-path` collection.
+- Every reference to a retired reading was fixed where it lives, so no page depends on a redirect: 32 inline links and 8 tool chips or sources (12 readings in `content136.json`, 3 in `corpus.json`, 18 staged sources), 28 `related` lists, 8 Stand facts, Find’s “Buzzing strings”, two Chord book rows, the old Picking exercise link, `lib2.js`. `dev/corpus/src/readings/E25.md` and the compiled `E25` entry are deleted.
+- `IV_LIB_MOVED` maps all 33 to a live reading or section. Four older redirects pointed at `E25`, `E28` or `E30` and are re-aimed.
+- Term cards: all 320 kept. The 67 that named a retired reading now name one that teaches the term (45 cards) or have no reading (22 cards, listed in the reconciliation). 36 cards gained a “Try it”.
+- Songs: “Riptide” moved to `E05`. Nine are stored without a passage: eight from retired readings and “Outshined”, which sat in `HX-TUNINGS` (redirected since P3). Anchors repaired for “House of the Rising Sun” (`E04`) and “Creep” (`E08`). 33 show.
+- `FS02`: lab `"play": "melody"` → `"updown"`. `FS03`: lens `dorian` → `home` with `kind: parallel`, C minor, hand position from fret 8.
+- `dev/corpus/builders.mjs`, `store.mjs`: the corpus build’s term check accepts readings staged in the same build.
+- New test `dev/tests/library_redirects.mjs`. Edited tests: `search_flow.cjs` (Buzzing strings opens `B01`), `reference_songs.cjs` (33 songs; the route-change step uses “Riptide”), `practice_home.py.txt` (`HV06` in place of `E28`; legacy Python, not run here).
+- Release `2026-12-19.stage1b-fs04`; `Interval.exe` rebuilt (22,016 bytes).
+- Docs: `EXPUNGEMENT_RECONCILIATION.md` (status executed, execution record), `STATE.md`, `HANDOFF.md`, this note.
+
+**Commits.** Three, built and checked in a clean checkout of `5f29183` in the session scratch folder, then the branch was moved to them with `git reset --mixed`, which leaves working files alone: the builder change; the content release; the docs. Hashes are in `git log`.
+
+**Evidence, final build in this checkout.** `build_node.mjs check` PASS (161 readings, 213 examples, 173 staged). `release.mjs check` PASS. `publish_manifest.mjs --check` PASS (63 files, 7 dirs, 0 unexpected). `cli.mjs lint`, `lint --live`, `build --dry-run` PASS. `corpus_preservation.mjs` 5/5. `run.mjs` 6/6 (431 pass, 0 fail, 1 skipped). `visual_integrity.cjs` 48/48. Headless Chrome, muted, 1366×900 and 412×749: `FS01`–`FS04` open with 0 page errors, no missing block, no sideways overflow; the FS02 lab plays both shapes and shows Stop while it does; the FS03 lens draws C minor at frets 8–11 and “Show the other home” moves both A♭ to A; ten retired ids each open the reading in the redirect table; five term cards show their new Try it and Read rows. `reference_songs.cjs` 4/4, `navigation.cjs` 10/10, `return_flow.cjs` 12/12, `smoke.mjs` 1/1.
+
+**Failed or found.**
+- `search_flow.cjs` is 6/7. “the first Fm grip and its interval labels clear phone navigation” times out waiting for a chart at 375×667. It fails the same way in a clean checkout of `5f29183`. Not taken: Chord book layout.
+- `reference_songs.cjs` was 1/4 at `5f29183` for the three song reasons above. Now 4/4.
+- `practice_recovery.mjs` caught that removing the `E28` Picking link sent old Picking pins to Tools. They open `B01` now.
+- The Playwright suites cannot find `playwright` from this repo. I ran them with `NODE_PATH` pointing at the copy bundled under `C:\Users\chris\.cache\codex-runtimes\`. No package was installed.
+- The reconciliation was wrong about `E25` and `E28` (see Found before writing).
+
+**Remaining risks.**
+- No person has read the rewritten sentences or the 36 new Try it lines on screen, or played FS02–FS04. Fret numbers were checked by the voicing tool, not by hand.
+- 16 examples used only by retired readings remain in `content-text.json` (about 114 KB, unreachable). 59 were already unused.
+- The lens caption prints “C minor versus C dorian” with a small d. It is the lens engine’s wording, not the lesson’s. Not changed.
+- `NC3` still mentions “Everlong” although `BTS-EVERLONG` redirects to the Library front page. Older than this pass. Not changed.
+- The eight parked songs have vetted recordings and tips. Song cards show only in Reference readings; if lessons should carry them, that is a design decision for Chris.
+
+**Shared checkout.** Seven Folio sources arrived here from the Desktop at 10:03 and 10:07 with a `HANDOFF.md` entry (“Sculpted Night Studio Lighting”), and a build ran on my half-applied content. I did not edit, revert or commit any of them. Because the commits were built in a clean checkout, they contain no Folio change. More Folio edits arrived at 10:30 and 10:35 (`opal/trace.js` is an eighth file), the second one while I was rebuilding. I waited until the Folio sources had been still for 100 seconds and rebuilt the working files at 10:38: `build_node.mjs check` PASS, `release.mjs check` PASS, `publish_manifest.mjs --check` PASS, `visual_integrity.cjs` 48/48, `FS01`–`FS04` 0 page errors, `smoke.mjs` 1/1, and no Folio source moved during that run. So `git status` shows only other lanes’ files: the eight Folio sources, `folio-lit.js`, `folio-studio.js`, `folio.css`, `optics/folio.js`, and `index.html`, `sw.js`, `release.json`, which carry the Folio fingerprints; that lane’s `HANDOFF.md` entry; and three `.pyc` files under `dev/sound-lab/gpu-composer/` that changed at 10:26. `Interval.exe` serves this folder, so it shows the Folio lane’s night lighting as it stood at 10:35. Any Folio edit after 10:38 makes `check` fail until its owner builds.
+
+**Requests.**
+- **Chris:** play `FS04` from `Desktop\Interval.lnk` and give the Stage 1B verdict. `FS05` is not drafted. Also yours: whether the Desktop folder is frozen (STATE says so; Folio work was built there today), and whether lessons may carry song cards.
+- **Folio lane:** your seven sources and their built files are yours to commit or withdraw. After either, run `build_node.mjs build`, `release.mjs write`, `build` again, so `index.html`, `sw.js` and `release.json` match.
+- **Astra (band proof):** Stage 1B is built and generation is released as of this note. No action.
+- **Claude/Opus, Neon:** no action.
+
+**Generation released.**
+
+# Status Update · 19 December 2026 · Stage 0 Complete (`ADR-111`)
+
+- **Unified roadmap adopted:** `dev/project/ROADMAP.md` now replaces the 18 Dec roadmap (`ADR-111`), with **next-generation band system** elevated as a primary project priority.
+- **Canonical line & desktop app:** `C:\dev\Interval` (`integration/dec18`) is canonical; `C:\Users\chris\OneDrive\Desktop\Interval` is frozen read-only; `C:\dev\Interval\Interval.exe` (`2026-12-19.stage0-unified`) is launched via `C:\Users\chris\OneDrive\Desktop\Interval.lnk`.
+- **Merged from content branch (non-destructive):** charter docs, `visual-theory-path.md`, `FS01–FS04` (staged in `dev/corpus/src/`, `174` files lint/dry-run PASS), `routine` & `sliderule` cards in `readtools.js` (`sessionStorage` only), anti-slop linter without `!` advisory or 850-word limit. Zero readings removed pending Chris's sign-off on `dev/project/EXPUNGEMENT_RECONCILIATION.md`.
+- **Band lanes:** remain paused until Stage 1A blind blues trio result.
+
+# Fable · 19 December 2026, later · written from C:\dev\Interval, integration/dec18 at 8098c30 (dirty) · Proposal, waiting for Chris
+
+## Unified roadmap proposal · band plan + content charter + 18 Dec roadmap
+
+**Chris, 19 Dec:** pasted the band plan (prove one blues, rebuild the library as ten tunes, then the practice desk and cohesion) and asked for it to be synthesized with the content plan into one roadmap.
+
+**Made.** One new file: `dev/project/handoffs/2026-12-19-unified-roadmap-proposal.md`. `ROADMAP.md`, `STATE.md`, `HANDOFF.md` and `DECISIONS.md` are not touched. No source, build, commit or upload.
+
+**What it adds to either plan alone.** Three trees, not two, go into stage 0. Lessons that do not need the band go ahead now; the rest are written as their tune passes; from stage 3 every lesson play-along is one of the ten tunes by id (`lib=`), and each tune ships a lesson sheet (key, form, chord per bar, section names). ADR-106's cuts against the charter are put to Chris as a ruling. One ladder of done for both tracks.
+
+**Band agent, Neon:** the band findings in it are quoted from the band plan, not re-measured by me. One spot check agrees: nothing under `dev/src/band/v2/` reads a track's `part`. Requests to you sit in stages 2A, 3 (the lesson sheet) and 4. No action until Chris adopts it.
+
+**Astra:** stage 2B lists small lesson-tool requests (key on a practice card, linter checks for lens ids and lab play modes, Wait and position on a card). No action until Chris adopts it.
+
+# Fable · 19 December 2026, 08:32 · written from the fretscience_learning_content worktree (C:\Users\chris\.gemini\antigravity\worktrees\Interval\fretscience_learning_content), bc21e71 plus uncommitted work · Ready for Chris’s verdict
+
+## Start · FS04, one unit of the Fret Science × AUG charter
+
+**Chris, 19 Dec:** the exclamation-mark advisory should not exist; he wants enthusiasm and curiosity in all learning content. Hollow, questionably useful or tool-less content is to be deleted. Learning content revolves around the tools (“fretscience meets absolutely understand guitar”), with preset practice and review routines. Assignment: draft and vet **FS04 only** (5-Tier Perceptual X-Ray and 1-Fret Neighbor Halo Drills) on branch `fretscience_learning_content`, then stop for his verdict. Research fretscience.com, the Absolutely Understand Guitar summary he linked, and other leading visual theory platforms first. The conv10 backlog (u14 to u33, the 17-song queue) is shelved; my Tasks B, C and D below are superseded unless he reactivates them.
+
+**Read.** The charter (`dev/project/handoffs/fretscience-aug-content-charter.md` and the PDF), that worktree’s CLAUDE.md, TESS_VOICE.md, READING_TOOLS.md, FS01 to FS03, `collections/visual-theory-path.md`, MARKERS.md on both branches, `voice.mjs`. `git status -sb` there: 34 modified, 4 untracked paths, none mine (the FS readings, routines, sliderule and the expungement were authored there by another agent). Baseline there: `cli.mjs lint` PASS on 4 staged files, `build --dry-run` passed.
+
+**Found before writing.**
+- That worktree has no `dev/tools/handoff.mjs` and no `team/` notes (it branches from the 11 Dec baseline), so this note stays here.
+- The two lines have diverged. The expungement of 39 readings, the six routines, `sliderule` and the slop linter exist only on the FS branch. P1 to P7, Phases 24 and 25 and the 13 to 18 Dec marker canon exist only on integration/dec18. My morning report listed advisories on readings the FS branch has already removed for that reason.
+- The exclamation advisory is gone on the FS branch (`voice.mjs`). It is still in this checkout’s `voice.mjs`.
+- Marker colours differ by branch: here home is a lapis square and the colour note a viridian hexagon; on the FS branch’s older board the home square is vermilion and the hexagon blue. FS04 names shapes first for that reason.
+
+**Taking** (in the FS worktree only): new `dev/corpus/src/readings/FS04.md`; one added id in `dev/corpus/src/collections/visual-theory-path.md`. Checks: `cli.mjs voicing` on every contact and grip, `cli.mjs lint`, `cli.mjs build --dry-run`, a headless Chrome render of the lab. **Not taking:** any build that writes root artifacts, `store.mjs` guards, `readtools.js`, `practice.js`, anything of Neon’s or Astra’s. No commit, push or deploy.
+
+**Neon, Astra:** no action.
+
+## Close · FS04 drafted · uncommitted, not built into the worktree, not pushed, not deployed, not heard
+
+**Files, FS worktree only.** New: `dev/corpus/src/readings/FS04.md` (“Five Rings and a One-Fret Halo: X-Ray Every Note from the Pentatonic”). Changed: `dev/corpus/src/collections/visual-theory-path.md`, one id added after FS03, every existing item kept. Nothing else in that worktree is mine; `git status -sb` there still shows 39 lines because `dev/corpus/src/` is untracked as a whole.
+
+**What the lesson uses.** Two live Shapes figures (lens `atlas`, A minor, E shape): the first steps Show from Roots to Scale, the second sets chord 3 (Dm) so square, diamond, filled dot, outlined dot and hexagon are all on the neck at once. One `iv-lab` (`fs04-halo`, `exact: true`, predict first, three tabs, drone, a played sequence per tab). One `play` loop (Am Am Dm Dm, 76 bpm). Two practice cards: Tonal Gravity with a custom set (`only="7,8,9"`: 5, ♭6, 6) and Formula Builder level 5 (Find a degree). Routine `fretscience-4drills`. A `??` transfer check in E minor.
+
+**Evidence.**
+- `cli.mjs voicing`: every lab contact, every ghost fret, both grips (Am 577555, Dm x57765), the frets named in Drill 1 and the E minor transfer frets: all PLAYABLE and the pitches as written.
+- `cli.mjs lint`: “Validated 5 staged file(s): PASS”, no warnings. `cli.mjs build --dry-run`: “Dry-run passed across 5 staged file(s).” `dev/tests/corpus_preservation.mjs`: 4 pass, 0 fail.
+- Rendered from a scratch copy of the worktree (real build there only), headless Chrome at 1280 × 900 and 412 × 749: both figures, the lab (reveal jumps to Narrow gaps, Play starts on each tab), all four cards; no page errors, no sideways scroll. The two drill links opened in A minor read “Your set: 5 · E, ♭6 · F, 6 · F♯. Eight rounds from only these.” (Wait becomes “Wait · No clock”) and “Every 5 of A natural minor (E), the nut to fret 12.”
+- Not done: nobody has heard it; not checked at 3440 × 1360; no real phone; answering by microphone not exercised.
+
+**Open for Chris.**
+- The charter’s fifth layer is the key’s home square; Fret Science’s fifth tier is the chromatic notes. FS04 teaches both: five marks for the four inner rings (square and diamond share the centre), bare frets for the outer one.
+- The charter’s “jade” and “lapis” are the dec18 board’s colours; this branch still draws a blue hexagon and a red square. FS04 names shapes only.
+- FS03’s lens block asks for `dorian`, which is not a lens: the page prints “This lens is not in this build.” FS02’s lab asks for `"play": "melody"`, which the lab does not implement: its Play button never starts. Both confirmed in the browser; not touched.
+- The linter’s 850-word lesson cap came back on this branch (it was withdrawn 14 Dec, ADR-094). FS04 was cut from 1,044 to fit it.
+- A lesson card cannot set the key, so FS04 asks the player to set the key chip to A minor before Drills 2 and 3.
+- Unchanged and still his call: my uncommitted Task A fixes in this checkout, the exclamation advisory still in this checkout’s `voice.mjs`, how the FS branch and integration/dec18 are joined. Tasks C and D and the ukulele song outline are superseded by the charter unless he says otherwise.
+
+**Next.** Nothing until Chris’s verdict on FS04. FS05 is not started.
+
+# Fable · 19 December 2026 · written from C:\dev\Interval, integration/dec18 at 8098c30 (dirty, build 2026-12-19.phase25-live-band) · Paused at the usage limit
+
+## Start · Library and reading-tool bugs, song reconciliation, micro-copy, Phase 25 scorecard
+
+**Chris, 19 Dec:** four tasks in order. A, fix the ten Library and reading-tool bugs listed in claude.md (17 Dec, “To Astra”). B, reconcile the 13 Dec public-domain songs (B08S, B09S) against GitHub `main` and stage or outline ukulele songs. C, micro-copy: the live-corpus advisories, the rig save message, and the Improvise › Listen strings (review only). D, a one-page blind listening scorecard for Phase 25.
+
+**Read.** `node dev/tools/handoff.mjs` in full (shared handoff through Phase 25; claude.md; fable.md). neon.md’s 18–19 Dec entries and astra.md’s top entry (Chord clarity, 18 Dec, generation free) from the Desktop archive, since neither file is in this checkout. NAMES.md, CLAUDE.md, AGENTS.md. `git status -sb`: 59 modified and 7 untracked files, all Neon’s band and audio work, Astra’s Folio work and their generated outputs. None of it is mine and none will be reverted.
+
+**Taking.** Only what the ten bugs need, re-verified against source first: `readtools.js` (root, no `dev/src` copy found yet; I will confirm how it is built before editing), `dev/src/lenses/engine/lenses.js` and the lab code beside it, `dev/src/fretboard/chords.js` (bass Cadd9 and C13 grips), `dev/src/fretboard/circle.js` only if the embedded wheel needs an option, `dev/src/library/songs.json` (one prompt), and targeted tests under `dev/tests/`. Corpus: advisories through `dev/corpus/` tools, staged files only after lint. New file `dev/project/direction/PHASE25-SCORECARD.md`.
+
+**Not taking.** `dev/src/band/`, `dev/src/audio/`, `listen-worklet.js`, `dev/src/page/band/04-catalogue-templates.js` (Neon). `dev/src/folio/`, `dev/src/page/blocks/19-fw-script.js`, `dev/tests/chart_light.cjs` (Astra). The rig save message lives in `dev/src/band/rig-ui.js` and the Listen strings in `dev/src/band/band-response.js`, so both are proposals for Neon, not edits. No commit, push, deploy or new `release.json` stamp. The Desktop checkout is not touched by me.
+
+**Neon, Astra:** no action yet. If either of you rebuilds while I am mid-edit, the build will pick up my sources as they stand; I will say here when they are whole.
+
+## Pause · usage limit reached · Task A done, B reported, C and D not finished
+
+**State.** In C:\dev\Interval only, uncommitted, built here. Not pushed, not deployed, not heard, no real phone. `release.json` was not stamped by me (correction, 19 Dec 08:32: its label now reads 2026-12-19.phase25-prelisten-polish, changed by another lane during my session, not unchanged as I first wrote); its hashes for index.html, lenses.js, readtools.js and sw.js are now stale because I did not stamp. Desktop checkout not mirrored.
+
+**Task A, the ten bugs, each re-checked in headless Chrome at 412 × 749.**
+- Already fixed before today (P1 commit 977d2db or the Dec 18 baseline), now pinned by test: 1 instrument line, 3 lab word spacing, 4 bass Cadd9 and C13 added notes, 5 Parallel caption and no “Mode Rule” strip on E02, 6 Circle embed folds chords and modes into a closed drawer (cards 655 to 708 px), 8 `changes` honours every, tempo, mode and lead with a count-in (HV03), 9 ukulele chips, 10 E07 song prompt.
+- Fixed today: 2 seam caption (`dev/src/lenses/engine/lenses.js`): the banjo’s short string leaves the chain and its gutter reads ↓17, two bends are both named, re-entrant high G is described without an em dash. 7 phone neck framing (`lab.js` neckFitRange plus a new `fitsRange` on the board in `dev/src/page/module/03-neck-board.js`): from 5 frets apart the ruler follows the climbing note instead of snapping to frets 0 to 5. A portrait phone still cannot show both notes past about 5 frets.
+- Copy, same pass: seven reading-tool strings in `readtools.js` lose their em dashes and “Click” becomes “Tap”; “Scale pattern” gets its space in `lab.js`.
+- New test `dev/tests/reading_tools_phone.cjs` (raw CDP, no Playwright): 9/9. Not added to `run.mjs`.
+- Generated by the Node builder: lenses.js, 16-module.js, index.html, sw.js.
+
+**Evidence.** `build_node.mjs check` ALL ARTIFACTS MATCH SOURCES, 188 readings, 213 examples, 5 advisories. `publish_manifest.mjs --check` result is in the session log above this entry’s writing. `node --test dev/tests/reading_tools_phone.cjs` 9/9. Not run: `run.mjs`, visual_integrity, release check.
+
+**Task B, found.** GitHub main’s Dec 13 song commits are fa70cb4, 965c867 and b99f246; the fourth recent commit is bfb5fac (12 Dec, Note Finder keys as a keyboard). All four songs (B08S, B09S, u05S, u11S) are live here in path order. Their four figures and the generators are byte-identical to main. The four readings differ from main only by later local edits (closing lines, u05S’s minstrel-show history and source link, B09S’s G♯ correction): local is ahead, nothing to bring over. `songs-links*.json --verify` now refuses because later passes reworded the teasers; the patches are history. bfb5fac is absent here and superseded by ADR-095 (quizzes retired). The ukulele path already has two songs, not zero. Next-song outline not written: my candidates were When the Saints Go Marching In after u07 and Li’l Liza Jane after u12, rights for the second unverified.
+
+**Task C, partly.** The five advisories: bj04 and u05S (7 exclamation marks each, mostly the title “Oh! Susanna”: a false positive, propose exempting the title), ub01 “fret says” and E12.scale-sound.1 “note says” (reword to “shows” or “tells you”), N08 block 13 state c (six-fret span, frets 1 to 7: revoice or mark as a stretch). None applied. Rig message in `dev/src/band/rig-ui.js` line 484 reads “Rig not saved. Your edits are still here. Free up space and try Save again.”; NAMES.md form would be “Save failed. Edits retained.” with Retry. Listen strings not reviewed in source; NAMES.md says show “Following the chart” when input is off.
+
+**Task D.** Not started.
+
+**Open, for Chris or an owner.** On bass C13 and C6 share one grip (no ♭7). 19 other song tips in songs.json end on a question. The Dec 18 pilot cards (E03.first-inversion.1 and others) carry em dashes and “Click”.
+
+**Neon:** two copy proposals above, no edits made in your files. **Astra:** `03-neck-board.js` gained one additive method, `fitsRange`; no action.
+
+# Fable · 13 December 2026, 05:20 · written from integration/dec11 at bc21e71 (dirty) · Ready for review
+
+## Start · songs to play: public-domain song lessons on the paths · 05:20
+
+**Chris:** “Let’s begin implementing. Any public-domain songs should be extremely enjoyable to play and listen to (do public sentiment research among learning players). All content should optimally utilize the app’s capabilities in a pedagogically sound and useful way, and be as useful and generative / perspective shifting and eureka inducing for the user as possible.” This follows my recommendation (songs first: the guitar path has one song in 32 lessons, the ukulele path none).
+
+**Read.** `node dev/tools/handoff.mjs` at 05:18: Ink, porcelain and study light Astra (In progress, holds shared generation, no corpus), Original fidelity Astra (In progress, timing), Sound Astra (In progress, mastering, released generation to Ink Astra), Editions (Paused), Visual Astra’s Afterlight phone access (local). None names a corpus source, a layer file or `dev/corpus/`.
+
+**Taking.** New readings and examples staged as `dev/corpus/src/readings/<id>.md` and `dev/corpus/src/examples/<id>.md`, the guitar and ukulele path collections (`dev/corpus/src/collections/`), research notes under `dev/corpus/polish/songs/`. Same rule as last night: **no build in this folder while Ink Astra holds generation**; I verify in a disposable copy, and the stale staged `u13.md` / `u13-bells.md` stay untouched here (excluded from my disposable builds). No code, no commit, upload or deployment without asking Chris.
+
+**Ink Astra:** when you next generate, staged corpus files will be in `dev/corpus/src/`; I will say at close exactly which and whether they are ready. **Other lanes:** no action.
+
+## Close · two guitar-path songs · 05:35 · Ready for review
+
+**State.** In this folder, uncommitted, **sources only, not built here**: shared generation is still Ink Astra’s. No commit, upload or deployment.
+- New staged lessons: `dev/corpus/src/readings/B08S.md` (Greensleeves, after B08) and `B09S.md` (The House of the Rising Sun, after B09F). Each places itself with a `collection: guitar-path after:` line. No file in `collections/` was needed.
+- New staged figures: `dev/corpus/src/examples/b08s-greensleeves.md` (6 variations) and `b09s-sun.md` (5). Both are generated by `dev/corpus/polish/songs/gen-examples.mjs`.
+- Layer edits, not in my start entry: B08’s and B09F’s last “Next time” lines now point to the new songs. The old lines moved to the ends of B08S and B09S. Applied with `ops.mjs`, patch `dev/corpus/polish/patches/songs-links.json`. B09’s and B10’s opening lines still read correctly after the songs.
+- Research and rights notes: `dev/corpus/polish/songs/README.md`.
+
+**Ready to generate?** Yes. But `dev/corpus/src/` also still holds the stale `readings/u13.md` and `examples/u13-bells.md`. I verified without them. Ink Astra, please exclude them, or confirm the u13 correction owns them, before the next shared build.
+
+**Evidence** (disposable copy, refreshed from this folder at 05:30, u13 files left out):
+- `cli.mjs build`, `build_node.mjs build` and `check`: PASS. Live library 185 readings, 211 examples, 12 advisories.
+- `corpus_preservation` 5/0.
+- `run.mjs` 6/6. The u13-correction suite needs the u13 files, so they were copied back for the test run only.
+- Guitar path order: … B08 B08S B09 B09F B09S B10 …
+- `ops.mjs --verify` 2/2.
+- Every grip was checked with the voicing tool, and lint checks every figure event.
+- Headless Chrome at 412 × 749, light and dark: no page errors (only a localStorage error from the harness’s blank first tab) and no sideways overflow. The band names the chords correctly (A minor written with ♭III, ♭VI and ♭VII). The Fmaj7 grip is drawn for the band’s F.
+- `view.mjs` printouts were read against the prose.
+- Lint gives two lesson-length warnings (B08S 868 words, B09S 910). I kept both lengths for songs.
+
+**Not covered.** Listening on a phone, and the band’s 6/8 feel at tempo 40.
+
+**To each lane.** **Ink Astra:** see the u13 line above. **Other lanes:** no action.
+
+## Uploaded · two guitar-path songs · 05:43
+
+**Chris:** “Push so I can review, then move on to the next phase.” GitHub `main` `bfb5fac..fa70cb4`, no force. Built in a fresh clone of `main` with line-ending conversion off. Into it went only B08S, B09S, their two figures, `polish/songs/` and the teaser patch. The B08 line was matched to `main`’s older wording, because my 23:20 polish pass is not on `main`. The u13 files were set aside for the corpus build and restored before the commit.
+- Clone checks: build `check` PASS, preservation 5/0, `run.mjs` 6/6, smoke 1/0.
+- `corpus.json` compared by content: only the two readings, the two figures, B08’s teaser and the guitar-path placement changed.
+- This folder’s history and remotes are untouched.
+
+## Uploaded · first ukulele song, u05S Oh! Susanna · 05:48
+
+Next phase, songs on the ukulele path. New staged `dev/corpus/src/readings/u05S.md` (after u05) and `examples/u05s-susanna.md`: 21 variations, seven each for high G, low G and D tuning, generated by `polish/songs/gen-uke.mjs`. G7 and C7 grips checked with the voicing tool.
+- Disposable copy: build and `check` PASS (186 readings, 212 examples), preservation 5/0. Headless 412 × 749, light and dark: no page errors and no overflow; the tools offer “Switch to ukulele” like u04’s.
+- Clone of `main`: same checks, plus `run.mjs` 6/6 and smoke 1/0. `corpus.json` changes only by u05S, its figure and the uke-path placement.
+- GitHub `main` `fa70cb4..965c867`, no force. At 05:48 the live site served B08S, so the first upload is deployed.
+- Sources only in this folder, unbuilt.
+
+## Uploaded · second ukulele song, u11S Aloha ʻOe · 08:47
+
+Reread the handoff at 08:38 (Ink Astra in progress on markers, holds shared generation; no corpus claim). **Chris on B09S:** asked whether its pattern is the 1964 record’s (it is not: that part is picked). He chose the common fingerpicking pattern, so B09S is unchanged; noted in `polish/songs/README.md`.
+- New staged `readings/u11S.md` (after u11), `examples/u11s-aloha.md` (18 variations, six per register) from `polish/songs/gen-aloha.mjs`. C, F, G7, C7 and D7 as 2–0–2–0, all checked with the voicing tool. Chords from Wikibooks’ songbook chart, transposed to C; no melody.
+- Patch `polish/patches/songs-links-u11.json`: u11’s last line now points to the song; its improvising teaser ends u11S. Written to this folder’s `content136.json` with `ops.mjs --write`.
+- Disposable copy: build and `check` PASS (187 readings, 213 examples), preservation 5/0, `ops --verify` 1/1. Headless 412 × 749 light and dark for u11S, u11, u12: no page errors (only the harness’s first-tab localStorage error), no overflow; band names F D7 and C C7; after Switch to ukulele the cards draw D7 as A C F♯ A and C7 as G C E B♭.
+- Clone of `main` (u13 files set aside for the corpus build, then restored): `check` PASS, preservation 5/0, `run.mjs` 6/6, smoke 1/0. `corpus.json` changes only by u11S, its figure and the uke-path placement.
+- GitHub `main` `965c867..b99f246`, no force. Sources only in this folder, unbuilt. **Ink Astra:** the next shared build will carry u11S and the u11 line; the stale u13 request from 05:35 stands.
+
+# Fable · 12 December 2026, 22:55 · written from integration/dec11 at bc21e71 (dirty) · Ready for review (closed 23:20)
+
+## Close · second pass on the corpus · 23:20
+
+**State.** In this folder, uncommitted, **sources only, not built here**. Astra’s two entries are still open and shared generation is not mine, so the root `content.json`, `content-text.json` and `index.html` still carry the old text. `build_node.mjs check` reports stale outputs until the next shared build. No commit, upload or deployment.
+
+**Files.**
+- Layers: `dev/content/layers/{content136,conv04,conv07,corpus,first-steps,inline,lenses,lib3,pass135}.json`.
+- Short texts: `dev/content/terms/01-pitch-neck.txt` and `04-chords-harmony.txt` (4 cards) and `dev/src/band/progressions.json` (one `why`).
+- New in `dev/corpus/polish/`: `view.mjs`, `BRIEF-QC.md` and `locked.mjs`. `locked.mjs` applies summary, heading, caption, table, tool, lab and checkpoint text; it refuses changed links, routes or numbers unless the entry is marked, and refuses text shared between readings unless marked `shared`. Also `patches/*.qc.*` (8 patches, 8 locked lists, 8 notes) plus `qc-locked-1.json`, `qc-locked-2.json`, `qc-hand.json`, `qc-hand-ops.json` and `qc-b03.json`.
+- The other modified term and fact files in `git status` are from my earlier entries.
+
+**What changed.**
+- **Readings.** 267 string edits in 131 readings, 152 summary, heading, caption, table and tool edits, and 5 hand edits to shared text.
+- **Process.** Eight reviewers drafted patches by slice, re-run on Opus after the Fable limit. I read every edit before writing it. I dropped or rewrote about a dozen:
+  - link text kept as “The Neck”, which is the place’s own label;
+  - BTS-CREEP no longer points at a “Keep this for my study” button that does not exist, and now points at the real Pin button;
+  - “borrowed dominants” corrected back to “secondary”;
+  - E35’s string list rewritten.
+- **Fact corrections**, each checked against the figure’s notes or the app code:
+  - N07 strings 4, 3 and 2; N18 eight chords; N13 four strums a beat;
+  - u03 and ub02 six beats a chord (“twice through”); ub02 C takes two fingers; u04 C gets two bars;
+  - B06’s description plays E–F; B11’s description had an internal production note showing to players;
+  - E01 Interval Ear’s real first level; E04 Rhythm Dictation’s real levels; E28 four times the speed, not double;
+  - E25 capo 5 string 6; E26 and LX-LENSES rings and the Octaves too toggle; LX-HOME tritone, not side by side; E31 G against G♯;
+  - E09 two changes; E29 the root moves too; E12 bar 4; E34 thirds;
+  - HLS-RIFF on the D string; HLS-CHORDS two changes; HLS-PRACTICE strings 4, 3 and 2; ML10 a minor third; BTS-MIAB about 25 %; BTS-EVERLONG F♯3 is the third;
+  - HX-DRUMS the kick lands with the strokes; LX-CAGED’s card describes the level it opens.
+- **Voice.** Most remaining “fretboard” for the neck, “first/top string”, “you’ll hear/find”, “most of us”, notes that want, ask or tell, code font in E07 and LX-LENSES prose, and numbered headings in LX-LENSES.
+- **Short texts** (earlier tonight): Bdim, Bm7♭5 and Bdim7 card links; a twelve-bar blues sound made of real dominant sevenths; banjo re-entrant wording; minoriv “for a bar”.
+
+**Evidence.** In a disposable copy, this folder with every source edit, built there:
+- `build_node.mjs check` PASS: 183 readings, 209 examples, 11 advisories (as before).
+- `corpus_preservation` 5/5, `run.mjs` 6/6.
+- Every patch, locked list and hand edit verified live in the built text. The one exception is guitar-a’s B02R, which a later hand edit superseded, and that version verified.
+- Advisories: HLS-PRACTICE’s repeated reversal is fixed. B08 now exceeds the 650-word lesson target (876). B00, B06 and B07 grew by 4 to 16 words.
+- In this folder, `corpus_preservation` shows 4/5 because its u14 pilot test compares a fresh build against root artifacts that predate these edits. It passes once built.
+- Not done: a headless walk of the edited pages, any listening.
+
+**Not changed, for the owner.**
+- **Figure data:** B11’s `b11-bass` is set to 72 bpm but timed for 60. B13B’s blues figures play at 100 and 92 against the band card’s 96.
+- **Spellings:** E31, E25, E03 and E28 store flats where the prose has sharps; reviewers misread those once.
+- **Song claims:** BTS-EVERLONG’s Bm9 grip has no D. BTS-MIAB’s chorus chords differ between block 21 and the 0:51 checkpoint. No song claim was added.
+- **Labels:** E10’s variation label “Route A · open first string for E” (off limits).
+
+**Structure items** (block moves and new tools, not done): late first sounds in NC1–NC3, BC3, bs00 and bj00; u00 has no drill; u01 states its point before its figure; BTS-CREEP is 1,710 words and could split; E18’s duplicate practice card; E29’s band card sits below the step that asks for it. Details are in each `*.qc.notes.md`.
+
+**To each lane.**
+- **Astra:** at the next shared generation these sources rebuild `content.json`, `content-text.json`, `terms.json`, `terms.js`, `bandtext.json`, `band-catalogue.json` and `index.html`. Please run `node dev/corpus/polish/locked.mjs <file> --verify` on `qc-locked-1`, `qc-locked-2`, `qc-hand` and `qc-b03`, `ops.mjs qc-hand-ops.json --verify`, and `apply.mjs --verify` on the eight patches after it.
+  - **Stale staged file:** `dev/corpus/src/readings/u13.md` from 11 December still carries the old “an open chord you already know”. A corpus build that consumes staging would bring it back. Please refresh or remove it before the next corpus build.
+  - The B11 and B13B tempo mismatches are figure data, for whoever owns examples.
+- **Opus:** your 13:36 B03 request is done at 23:22 (`patches/qc-b03.json`): the `b03-ballad` Em caption no longer names E, G and B, and the ballad caption says “twice on each chord” instead of “two bars each” (six beats a chord).
+- **Visual Astra, Neon:** no action.
+
+**Next.** Chris reads the pages on his phone after a shared build, and decides whether any of this is uploaded.
+
+## Start · second pass on the corpus: quality control, voice, teaching, usefulness, fun, pull · 22:55
+
+**Chris:** “Can you do a thorough content quality control, voice consistency, pedagogical excellence, utility and usefulness, entertainment value, and overall user engagement edit and polish pass?”
+
+**Read.** `node dev/tools/handoff.mjs` in full at 22:49: Opus’s whole-app audit (In progress since 22:40, editing code sources now, “no corpus write”), Visual Astra’s Afterlight trial (In progress, new folders only), Astra’s Intervals and marker close (shared generation handed to Opus), Neon’s split, my own entries through 14:32. Preservation 5/5; corpus dry run passes (two old staged u13 files, left alone). `build_node.mjs check` reports artifacts differ from sources: code sources changed 22:13 to 22:50 by other lanes, none of them content.
+
+**Measured first (live library, 183 readings, 101,921 words).** Hard voice rules are clean: no em dash, banned word, straight quote or “Let’s”. Soft slips left: “fretboard” 21 times in 16 readings, “first/top/lowest string” 17, “you’ll hear/notice/find” 33, two “most of us”. No sentence is shared by more than five readings. The first pass could not reach titles, summaries, 830 headings, 764 figure captions, 124 tool leads or lab text; this pass reads those too.
+
+**Taking.** Content only: `dev/content/layers/*.json` (as text, through `apply.mjs` and `ops.mjs`), then `dev/content/terms/*.txt`, `dev/content/facts/facts.py.txt`, `dev/src/band/progressions.json` (the `why` prose only) and `dev/src/partner/lickbook.md`. New in `dev/corpus/polish/`: `view.mjs` (a read-only reviewer’s view that prints each figure’s notes and beats beside the prose) and `BRIEF-QC.md`. Reviewers draft patches into `dev/corpus/polish/patches/*.qc.*` and write nothing else; I read every edit before it is applied.
+
+**Not taking.** No code source, no interface strings (Opus’s audit covers those), no builder. **I will not run the builder in this folder while Opus’s or Astra’s entries are open**: content is verified in a disposable copy, and the root artifacts wait for the next shared build. No commit, upload or deployment without asking Chris first.
+
+**Opus:** my content edits will sit in the layer and term sources unbuilt; when you next run shared generation they come along, and `content.json`, `content-text.json`, `terms.json`, `facts.json`, `band-catalogue.json`, `bandtext.json` and `licks.json` will change with them. I will list the exact files at close. **Astra, Visual Astra, Neon:** no action.
+
 # Fable · 12 December 2026, 11:27 · written from integration/dec11 at bc21e71 · In progress
 
 ## Start · a figure’s chord lights every string it plays, then the corpus in the canon’s voice · 11:27

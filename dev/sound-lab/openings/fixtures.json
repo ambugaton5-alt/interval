@@ -1,0 +1,70 @@
+[
+  {
+    "id": "motown-soul",
+    "count": 372,
+    "frames": 781017,
+    "chords": [
+      "C",
+      "Dm7",
+      "Em7",
+      "F",
+      "C",
+      "Dm7",
+      "G7",
+      "C"
+    ],
+    "eventHash": "bd7ad418049086c9cb19edb049635ca8642055fd8629336d57c26f03f485fd29",
+    "legacyHash": "1bc1a2b921bcc4226dc1dcc7a7f9df387f27d1370e5d4d8ea1ade8ea03d56ca0"
+  },
+  {
+    "id": "funk-pocket",
+    "count": 397,
+    "frames": 869434,
+    "chords": [
+      "Em7",
+      "A7",
+      "Em7",
+      "A7",
+      "Em7",
+      "A7",
+      "Em7",
+      "A7"
+    ],
+    "eventHash": "cbe4359056bb8155e0c132601c24fc59d65d7591ee634670eb4f0d44de79f1f8",
+    "legacyHash": "18e89e13b59dc81e2322bb511eccd706742983fc2d2fbb572d2af61023408e2a"
+  },
+  {
+    "id": "modern-pop",
+    "count": 296,
+    "frames": 794483,
+    "chords": [
+      "A",
+      "E",
+      "F♯m",
+      "D",
+      "A",
+      "E",
+      "F♯m",
+      "D"
+    ],
+    "eventHash": "f1b1394674736399f79c956e28b4b84ac740ed9b678990aa77e5f37718b1f867",
+    "legacyHash": "e66890cd48fd14cfd55b677a5fa7c5d0bf18f5bfa69a6519f1b691c9fa803826"
+  },
+  {
+    "id": "soul-68",
+    "count": 100,
+    "frames": 720000,
+    "chords": [
+      "G",
+      "Bm7",
+      "C",
+      "D",
+      "G",
+      "Bm7",
+      "C",
+      "D"
+    ],
+    "eventHash": "46f53093d9f7adeb835065ebfa99defb86620e7fd4ee2a9147c0b5b764230d3f",
+    "legacyHash": "efe050f54cee473e52fa1fc963e94171253a5a0fee66291f25e73d8330b18105"
+  }
+]

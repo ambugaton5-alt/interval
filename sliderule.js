@@ -5,7 +5,7 @@
    VIEWS  Same root (parallel), Same notes (relative), Chords (stacked thirds)
    SHAPES square = home · diamond = chord root · filled pill = chord tone ·
           hexagon = the note that matters now (characteristic or moved)
-   COLOUR red = home, blue = the note that matters now; chrome (runner, chosen row) is ink
+   COLOUR blue (lapis) = home, jade = the note that matters now, red (vermilion) = chord root; chrome (runner, chosen row) is ink
    LIGHT  a sounding window is a lit paper face with the lamp's pool around it (one light v1)
    ONE FILE: theory, drawing, the tool, article demos, the library overlay.
    Inside the app it is window.IVSR.tool(api, helpers, fallback); in articles
@@ -282,7 +282,7 @@ function diatonicBridge(pcs) {
   return best;
 }
 
-/* ---------- SR2: stacked-thirds spine arcs & avoid notes, parallel borrowed chords, reverse PC filter, Recall SRS ---------- */
+/* ---------- SR2: stacked-thirds spine arcs & avoid notes, parallel borrowed chords, reverse PC filter ---------- */
 function stackedThirdsArcs(sc, degIdx = 0, stack = 4) {
   if (!sc || !Array.isArray(sc.p) || sc.p.length < 5) return { chord: null, arcs: [], avoid: [] };
   const d = mod(degIdx, sc.p.length);
@@ -372,47 +372,6 @@ function reverseFilterModes(selectedPcs, tonicPc = 0, famId = 'diatonic') {
   });
 }
 
-function logRecallResult(itemKey, ok) {
-  const key = 'modes:' + String(itemKey || 'mode');
-  let data = null;
-  if (typeof window !== 'undefined' && window.IVSRS && typeof window.IVSRS.recordOutcome === 'function') {
-    window.IVSRS.recordOutcome(key, 1, ok ? 1 : 0, { source: 'modes', kind: 'verified' });
-    data = window.IVSRS.read ? window.IVSRS.read() : null;
-  } else {
-    const now = Date.now();
-    const store = (typeof window !== 'undefined' && window.IntervalStore) || (typeof IntervalStore !== 'undefined' ? IntervalStore : null);
-    data = { v: 1, right: 0, wrong: 0, items: {} };
-    if (store) {
-      try {
-        if (store.getJSON) data = store.getJSON('interval.srs.v1', null) || data;
-        else data = JSON.parse(store.get('interval.srs.v1') || 'null') || data;
-      } catch (e) {}
-    }
-    if (!data.items || typeof data.items !== 'object') data.items = {};
-    const prev = data.items[key] || { streak: 0, right: 0, wrong: 0, lastAt: 0, dueAt: 0 };
-    const streak = ok ? (prev.streak || 0) + 1 : 0;
-    const gapMs = ok ? Math.min(21, Math.pow(2, Math.max(0, streak - 1))) * 86400000 : 21600000;
-    data.right = (data.right || 0) + (ok ? 1 : 0);
-    data.wrong = (data.wrong || 0) + (ok ? 0 : 1);
-    data.items[key] = {
-      streak,
-      right: (prev.right || 0) + (ok ? 1 : 0),
-      wrong: (prev.wrong || 0) + (ok ? 0 : 1),
-      lastAt: now,
-      dueAt: now + gapMs,
-    };
-    if (store) {
-      try {
-        if (store.setJSON) store.setJSON('interval.srs.v1', data);
-        else store.set('interval.srs.v1', JSON.stringify(data));
-      } catch (e) {}
-    }
-  }
-  try { window.IntervalFeel && window.IntervalFeel.haptic && window.IntervalFeel.haptic(ok ? 'snap' : 'detent'); } catch (e) {}
-  return data;
-}
-
-
 /* ---------- icons ---------- */
 const I = {
   play: '<svg class="ivsr-i" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.8v12.4L16 10z" fill="currentColor"/></svg>',
@@ -497,11 +456,80 @@ function appAudio(api, owner, placeName) {
   };
 }
 
+/* Numbered positions stay put when the tape moves. Use the same preference
+   as Parallel modes for a whole octave on a single real string. */
+function rulerString(inst, pc) {
+  if (!inst) return null;
+  const bed = pc + (inst.voice === 'bass' ? 24 : inst.family === 'ukulele' ? 48 : 36);
+  let best = null, cost = Infinity;
+  for (let s = 0; s < inst.strings; s++) {
+    for (let f = Math.max(inst.capo, inst.starts[s]); f + 12 <= inst.frets; f++) {
+      if (!inst.playable(s, f) || !inst.playable(s, f + 12)) continue;
+      const midi = inst.pitch(s, f);
+      if (mod(midi) !== pc || midi + 12 > 96 || inst.pitch(s, f + 12) !== midi + 12) continue;
+      const price = 2 * Math.abs(midi - bed - 12) + f;
+      if (price < cost) { best = { s, f, midi, number: inst.strings - s }; cost = price; }
+    }
+  }
+  return best;
+}
+
+// A home on the ruler, a neighbouring row and a pair of short takes.
+// All pitches, spellings and sounding window keys come from those rows.
+function rulerLesson(m, contact, change, penta, omit) {
+  const lanes = m.lanes, a = lanes.findIndex(x => x.sel), sc = m.sel;
+  if (sc.f.id !== 'diatonic' || a < 0) return null;
+  const rel = !!m.parent, start = contact?.midi ?? 52 + mod(m.base - 4);
+  const notes = [], lines = [];
+  function take(l, cells, bass, offset, part) {
+    const ln = lanes[l];
+    const voice = contact && contact.s < 6 ? contact.s : 1;
+    const duration = .5 * cells.length + .48;
+    notes.push({at:offset, len:duration, end:offset+duration, midi:bass, str:voice === 0 ? 1 : 0, vel:.46, part});
+    const words = [];
+    cells.forEach((c,j) => {
+      words.push(ln.sc.nm[c.k]);
+      const last = j === cells.length - 1;
+      const at = offset + .08 + j * .5, len = last ? .78 : .46;
+      notes.push({at,len,end:at+len, midi:c.midi ?? start + c.s,
+        vel:last ? .62 : .7, str:voice, key:`${l}:${c.s}`, part, ...(contact ? {pos:{s:contact.s,f:contact.f+c.s}} : {})});
+    });
+    lines.push({l, words, title:ln.sc.name});
+  }
+  if (penta) {
+    const core = pentatonicPlusTwo(sc.p);
+    if (!core.supported) return {kind:'missing',sc};
+    const cells = lanes[a].cells.filter(c => !omit.includes(c.k));
+    take(a, cells, start + lanes[a].off - 12, 0, 0);
+    return {kind:'build',sc,core,notes,lines};
+  }
+  if (rel) {
+    const b = a === 0 ? 5 : 0;
+    // Play the identical melody twice, even when it wraps around the end
+    // of a row. Only its harmonic function and the bass change.
+    const tones = [4, 3, 1, 4].map(i => m.parent.p[i]);
+    for (const [part,l] of [b,a].entries()) {
+      const ln = lanes[l];
+      const cells = tones.map(s => ({...ln.cells.find(c => mod(c.s) === s),midi:start+s}));
+      take(l,cells,36 + ln.sc.pc,part * 3,part);
+    }
+    const roles = lines.map(x => lt(lanes[x.l].sc.lb[lanes[x.l].cells.find(c => mod(c.s) === tones[0]).k]));
+    return {kind:'bass',sc,notes,lines,roles};
+  }
+  const b = a + change >= 0 && a + change < lanes.length ? a + change : a - change;
+  const peer = lanes[b].sc, k = sc.p.findIndex((s,j) => s !== peer.p[j]);
+  for (const [part,l] of [a,b].entries()) {
+    const cells = lanes[l].cells;
+    take(l,[cells[k-1],cells[k],cells[k+1],cells[k],cells[0]],start-12,part*3.5,part);
+  }
+  return {kind:'step',sc,peer,k,notes,lines,first:Math.min(a,b)};
+}
+
 /* ---------- css (once per page) ---------- */
 const CSS = `
-.ivsr{--sr-p:var(--iv-paper,#F2F1EC);--sr-sf:var(--iv-surface,#FBFAF7);--sr-sk:var(--iv-sunken,#E5E3DC);--sr-rz:var(--iv-raised,#FDFDFB);--sr-i1:var(--iv-ink,#1E2737);--sr-i2:var(--iv-ink-2,#44494F);--sr-i3:var(--iv-ink-3,#5A5955);--sr-ru:var(--iv-rule,#DEDBD3);--sr-ln:var(--iv-line,#CDC9BF);--sr-ac:var(--iv-accent,#C8402A);--sr-aci:var(--iv-accent-ink,#fff);--sr-b:var(--iv-b,#2E5BAA);--sr-lv:var(--fw-live,#D9922E);--sr-ky:var(--fw-key,#FBFAF7);--sr-ke:var(--fw-key-edge,#CBC7BC);--sr-lab:var(--fw-mono,"Jost","Atkinson Hyperlegible Next",system-ui,sans-serif);--sr-ser:var(--iv-serif,"Fraunces",Georgia,serif);
+.ivsr{--sr-p:var(--iv-paper,#F2F1EC);--sr-sf:var(--iv-surface,#FBFAF7);--sr-sk:var(--iv-sunken,#E5E3DC);--sr-rz:var(--iv-raised,#FDFDFB);--sr-i1:var(--iv-ink,#1E2737);--sr-i2:var(--iv-ink-2,#44494F);--sr-i3:var(--iv-ink-3,#5A5955);--sr-ru:var(--iv-rule,#DEDBD3);--sr-ln:var(--iv-line,#CDC9BF);--sr-home:var(--iv-home,#2E5BAA);--sr-root:var(--iv-accent,#C43B21);--sr-colour:var(--iv-colour,#106246);--sr-ac:var(--sr-home);--sr-aci:var(--iv-accent-ink,#fff);--sr-b:var(--sr-colour);--sr-lv:var(--fw-live,#D9922E);--sr-ky:var(--fw-key,#FBFAF7);--sr-ke:var(--fw-key-edge,#CBC7BC);--sr-lab:var(--fw-mono,"Jost","Atkinson Hyperlegible Next",system-ui,sans-serif);--sr-ser:var(--iv-serif,"Fraunces",Georgia,serif);
  --sr-frame:color-mix(in srgb,var(--sr-sk) 72%,var(--sr-sf));--sr-fe:color-mix(in srgb,var(--sr-ln) 55%,var(--sr-sk));--sr-win:var(--sr-rz);--sr-shade:color-mix(in srgb,var(--sr-ln) 55%,var(--sr-sk));--sr-rail:color-mix(in srgb,var(--sr-sk) 55%,var(--sr-sf));--sr-lamp0:#FFF9EC;--sr-lamp1:#FFF1D6;--sr-lamp2:#FFE6BE;--sr-lamp3:#FFDCA6;--sr-pool:var(--lamp,#FEB749);min-width:0}
-.iv[data-theme=dark] .ivsr{--sr-lamp0:#FFEBB8;--sr-lamp1:#FAD48A;--sr-lamp2:#F0BF6C;--sr-lamp3:#E9B258;--sr-pool:var(--lamp,#F59E3E)}
+.iv[data-theme=dark] .ivsr{--sr-home:#6D9CF8;--sr-root:#EC7158;--sr-colour:#72D2AB;--sr-lamp0:#FFEBB8;--sr-lamp1:#FAD48A;--sr-lamp2:#F0BF6C;--sr-lamp3:#E9B258;--sr-pool:var(--lamp,#F59E3E)}
 .ivsr *{box-sizing:border-box;min-width:0}
 .ivsr [hidden]{display:none}
 .ivsr .ivsr-i{width:18px;height:18px;flex:none}
@@ -615,17 +643,17 @@ const CSS = `
 .ivsr-svg .sr-lr text{fill:var(--sr-ac);font-weight:600;text-anchor:middle}
 .iv[data-theme=dark] .ivsr-svg :is(.sr-ln,.sr-lr) text{transition:fill .6s cubic-bezier(.12,.62,.3,1)}
 .iv[data-theme=dark] .ivsr-svg .sr-ln text.lit{fill:#2B1B08;transition:none}
-.iv[data-theme=dark] .ivsr-svg .sr-lr text.lit{fill:#8A2410;transition:none}
+.iv[data-theme=dark] .ivsr-svg .sr-lr text.lit{fill:#1B366B;transition:none}
 .iv[data-theme=dark] .ivsr-chip :is(b,span){transition:color .6s cubic-bezier(.12,.62,.3,1)}
 .iv[data-theme=dark] .ivsr-chip.lit:not(.ct) b,.iv[data-theme=dark] .ivsr-chip.lit span{color:#2B1B08;transition:none}
-.iv[data-theme=dark] .ivsr-chip.hm.lit b{color:#8A2410}
+.iv[data-theme=dark] .ivsr-chip.hm.lit b{color:#1B366B}
 .ivsr-svg .sr-tg{text-anchor:middle;font-weight:600}
 .ivsr-svg .sr-tg.pl{fill:var(--sr-i1)}
 .ivsr-svg .sr-tg.inv{fill:var(--sr-p)}
 .ivsr-svg .sr-tg.rd{fill:var(--sr-aci)}
 .ivsr-svg .sr-tg.bt{fill:var(--sr-p)}
 .ivsr-svg .sr-tg.mu{fill:var(--sr-i3);font-weight:500}
-.ivsr-svg .f-ink{fill:var(--sr-i1)}.ivsr-svg .f-red{fill:var(--sr-ac)}.ivsr-svg .f-blue{fill:var(--sr-b)}.ivsr-svg .s-ink{fill:none;stroke:var(--sr-i3);stroke-width:1.2}
+.ivsr-svg .f-ink{fill:var(--sr-i1)}.ivsr-svg .f-red{fill:var(--sr-root)}.ivsr-svg .f-blue{fill:var(--sr-colour)}.ivsr-svg .s-ink{fill:none;stroke:var(--sr-i3);stroke-width:1.2}
 .ivsr-svg .sr-ghost{fill:none;stroke:var(--sr-i3);stroke-dasharray:2 3;opacity:.55}
 .ivsr-svg .sr-strike{stroke:var(--sr-i3);stroke-width:1.2}
 .ivsr-svg .sr-cn{stroke:var(--sr-i1);stroke-width:2}
@@ -662,7 +690,7 @@ const CSS = `
 .ivsr-chip.hm{box-shadow:inset 0 0 0 2px var(--sr-ac),0 2px 0 var(--sr-ke)}.ivsr-chip.hm b{color:var(--sr-ac)}
 .ivsr-chip.ct b{background:var(--sr-i1);color:var(--sr-p);border-radius:8px;padding:0 5px}
 .ivsr-chip.bl{box-shadow:inset 0 0 0 2px var(--sr-b),0 2px 0 var(--sr-ke)}.ivsr-chip.bl b{color:var(--sr-b)}
-/* a sounding chip glows from inside its rim (its own home/blue rim stays); no halo on the panel */
+/* a sounding chip glows from inside its rim (its own home/jade rim stays); no halo on the panel */
 .ivsr-chip{position:relative;isolation:isolate}
 .ivsr-chip::before{content:"";position:absolute;inset:2px;z-index:-1;border-radius:8px;pointer-events:none;opacity:0;background:radial-gradient(72% 72% at 50% 44%,var(--sr-lamp0),var(--sr-lamp1) 35%,var(--sr-lamp2) 70%,var(--sr-lamp3));transition:opacity .6s cubic-bezier(.12,.62,.3,1)}
 .ivsr-chip.lit::before{opacity:1;transition:none}
@@ -713,10 +741,7 @@ const CSS = `
 .ivsr.is-embed .ivsr-say{margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--sr-i2)}
 .ivsr.is-embed .ivsr-say b{color:var(--sr-i1)}
 .ivsr.is-embed .ivsr-name b{font-size:18px}
-.ivsr .iv-lab-predict{margin:10px 0 0;padding:10px 14px;border:1px solid var(--sr-ru);border-left:3px solid var(--sr-lv);border-radius:10px;background:var(--sr-sf)}
-.ivsr .iv-lab-predict p{margin:0;font-size:15px;line-height:1.45;color:var(--sr-i1)}
-.ivsr .iv-lab-predict summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin-top:4px;font-size:14px;font-weight:600;color:var(--sr-b);cursor:pointer}
-.ivsr .iv-lab-predict .iv-lab-reveal{margin-top:2px;font-size:14.5px;color:var(--sr-i2)}
+.ivsr .iv-lab-reference{margin:10px 0 0;padding:10px 14px;border:1px solid var(--sr-ru);border-left:3px solid var(--sr-lv);border-radius:10px;background:var(--sr-sf)}
 .ivsr .iv-lab-listen{margin:8px 0 0;font-size:14.5px;line-height:1.5;color:var(--sr-i2)}
 @media (max-width: 899px) {body:has(.iv-tools:not([hidden]) .ivsr.is-tool) .iv-fb-nav .iv-fb-read{display:none}}
 /* PC desktop workbench (1240px+): Slide Rule on left, live Mode Inspector side-by-side on right so all 7 modes + mode details fit above the fold */
@@ -729,8 +754,8 @@ const CSS = `
 }
 @media (prefers-reduced-motion: reduce) {.ivsr-svg .sr-wf,.ivsr-svg .sr-lamp,.ivsr-svg .sr-sh,.ivsr-chip::before,.ivsr-lk,.ivsr-pick{transition:none}}
 @media (orientation: landscape) and (max-height: 520px) {.ivsr.is-tool .ivsr-bar{position:static}.ivsr.is-tool .ivsr-head .iv-tool-lead{display:none}}
-/* SR1 + SR2: drone, pentatonic+2, diatonic bridge, row vamp button, spine arcs, avoid ring, borrowed chords, PC filter & Recall quiz */
-.ivsr-drone[aria-pressed=true],.ivsr-p2btn[aria-pressed=true],.ivsr-fltbtn[aria-pressed=true],.ivsr-recbtn[aria-pressed=true]{background:var(--sr-i1);color:var(--sr-p);box-shadow:none}
+/* SR1 + SR2: drone, pentatonic+2, diatonic bridge, row vamp button, spine arcs, avoid ring, borrowed chords, PC filter */
+.ivsr-drone[aria-pressed=true],.ivsr-p2btn[aria-pressed=true],.ivsr-fltbtn[aria-pressed=true]{background:var(--sr-i1);color:var(--sr-p);box-shadow:none}
 .ivsr-bridge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font:600 13px/1.3 var(--sr-lab);color:var(--sr-b);background:color-mix(in srgb,var(--sr-b) 10%,transparent);border:1px solid color-mix(in srgb,var(--sr-b) 28%,transparent);margin:4px 0 6px}
 .ivsr-lk-wrap{display:flex;align-items:stretch;gap:3px;transition:opacity .18s}
 .ivsr-lk-wrap.is-dim{opacity:.28}
@@ -741,20 +766,444 @@ const CSS = `
 .ivsr-svg .sr-row-dim{opacity:.28;transition:opacity .18s}
 .ivsr-svg .sr-spine{fill:none;stroke:var(--sr-ac);stroke-width:1.8;stroke-dasharray:4 2.5;opacity:.85;pointer-events:none}
 .ivsr-svg .sr-avoid{fill:none;stroke:var(--sr-ac);stroke-width:1.8;stroke-dasharray:2 2.2;pointer-events:none}
-.ivsr-degbar,.ivsr-pcbar,.ivsr-borrow,.ivsr-quiz{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 10px;border-radius:12px;background:var(--sr-sf);box-shadow:0 0 0 1px var(--sr-ru)}
+.ivsr-degbar,.ivsr-pcbar,.ivsr-borrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 10px;border-radius:12px;background:var(--sr-sf);box-shadow:0 0 0 1px var(--sr-ru)}
 .ivsr-degbar-l{font:600 11.5px/1 var(--sr-lab);letter-spacing:.08em;text-transform:uppercase;color:var(--sr-i3);margin-right:4px}
 .ivsr-degbtn,.ivsr-pcbtn{min-height:34px;min-width:38px;padding:3px 8px;border:0;border-radius:8px;background:var(--sr-ky);color:var(--sr-i1);font:600 13.5px/1.1 var(--sr-lab);cursor:pointer;box-shadow:inset 0 0 0 1px var(--sr-ln)}
 .ivsr-degbtn[aria-pressed=true],.ivsr-pcbtn[aria-pressed=true]{background:var(--sr-i1);color:var(--sr-p);box-shadow:none}
 .ivsr-bcard{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:9px;background:var(--sr-ky);box-shadow:inset 0 0 0 1px var(--sr-ln);font-size:13.5px}
 .ivsr-bcard.is-home{box-shadow:inset 0 0 0 1.5px var(--sr-ac)}
 .ivsr-bcard small{color:var(--sr-i3);font-family:var(--sr-lab)}
-.ivsr-quiz{justify-content:space-between;gap:8px 12px;border-left:3px solid var(--sr-b)}
-.ivsr-quiz-q{font-size:14.5px;color:var(--sr-i1);margin:0;flex:1 1 220px}
-.ivsr-quiz-opts{display:flex;flex-wrap:wrap;gap:6px}
+.iv[data-theme=dark] .ivsr.sr-stock{--sr-home:#6D9CF8;--sr-colour:#72D2AB;--sr-root:#EC7158}
+.ivsr.sr-stock {
+  --sr-graphite:color-mix(in srgb,var(--press-ink) 43%,var(--press-grey));
+  --sr-home:#2E5BAA;--sr-colour:#106246;--sr-root:#C43B21;
+  --sr-frame:var(--udf-board);--sr-lab:var(--iv-sans,system-ui);--sr-ser:Newsreader,Georgia,serif;
+  --sr-b:var(--sr-colour);--sr-ac:var(--sr-home);
+  --sr-hair:color-mix(in srgb,var(--sr-i1) 19%,transparent);
+  & .ivsr-head {margin:0}
+  & .ivsr-head .iv-th-row {display:flex;gap:8px}
+  & .ivsr-head h2 {font:560 28px/1 var(--sr-ser);letter-spacing:-.035em}
+  & .ivsr-bar {border-radius:4px;gap:8px;padding:4px 6px;margin:0 -6px}
+  & .ivsr-bar .ivsr-views {order:3}
+  & .ivsr-bar .ivsr-hear {order:6}
+  & .ivsr-bar .ivsr-drone {order:5}
+  & .ivsr-pick,.ivsr-key {border-radius:8px}
+  & .ivsr-pick b {font:600 20px/1.2 var(--sr-ser)}
+  /* Folio owns the sheet, the controls sit alongside it. */
+  & .ivsr-rule {
+    background:var(--press-stock) var(--cp-tooth) 0 0/512px;background-blend-mode:soft-light;
+    box-shadow:var(--cp-edge);border-radius:12px;isolation:isolate
+  }
+  & .ivsr-insp {background:none;box-shadow:none;border-radius:0;padding:0 2px 12px}
+  & .ivsr-insp .sr-study {padding:8px 2px 20px}
+  & .ivsr-insp .sr-study [data-study=play] {min-width:50%}
+  & .sr-study [data-k=sr-parallel] svg {transform:rotate(-90deg)}
+  & .sr-parallel {
+    position:relative;
+    & .ivsr-sc {grid-area:1/1/2/-1;min-width:0}
+    & .ivsr-rbox > :is(canvas,.ivsr-svg) {border-radius:12px}
+    & .ivsr-gut {grid-area:1/1;border:0;padding:0 2px 0 32px;background:none}
+    & .ivsr-gut > * {opacity:0;border:0}
+    & .ivsr-gut small {display:none}
+    & .ivsr-lk-wrap:focus-within {opacity:1}
+    & .ivsr-lk-wrap:focus-within button {background:none;box-shadow:none;transform:none}
+    & .ivsr-lk-wrap button > * {opacity:0}
+    & .ivsr-lk-wrap:has(:focus-visible) :focus {outline:2px solid var(--iv-focus);outline-offset:-3px}
+    & .ivsr-lk-wrap:hover {opacity:1;background:color-mix(in srgb,var(--sr-i1) 5%,transparent)}
+    & .ivsr-lk-wrap:hover button {background:none;box-shadow:none}
+    & .sr-rail {position:absolute;left:0;width:32px;z-index:calc(var(--z-base) + 2);
+      touch-action:none;cursor:ns-resize;outline-offset:-2px}
+    & .sr-rail:focus-visible {outline:2px solid var(--iv-focus)}
+    &.narrow .ivsr-gut {padding:0 0 0 22px}
+    &.narrow .sr-rail {width:24px}
+  }
+  /* Keep accidentals in one printed impression. Folio sets the raised
+     piece separately, including its own optical spacing on attack. */
+  & .sr-guide:not(.is-sounding) > :is(.udf-n-shape,.udf-n-label),
+  & .sr-guide.is-sounding .sr-interval {display:none}
+  & .ivsr-rbox {overflow:clip;isolation:isolate}
+  /* Keep both drag handles reachable after Folio positions the SVG. */
+  & .ivsr-rbox :is(.ivsr-grab,.ivsr-runh) {z-index:calc(var(--z-base) + 2)}
+  & .ivsr-rbox > :is(canvas,.ivsr-svg) {border-radius:0 12px 12px 0}
+  & .ivsr-bar .ivsr-pick small {display:none}
+  & .ivsr-bar:not(.is-stuck) {background:none}
+  & .ivsr-bar .ivsr-pick {min-height:48px}
+  & .ivsr-gut .ivsr-gt {justify-content:center}
+  & .ivsr-gut .ivsr-gt:first-child {text-transform:none}
+  & .ivsr-rule:not(.narrow) .ivsr-gut .ivsr-gt {align-items:center;flex-direction:row;justify-content:start;gap:8px;text-transform:none}
+  & .ivsr-insp {min-width:0;gap:12px;align-items:start}
+  & .ivsr-left {overflow:visible}
+  & .ivsr-gut {background:none;border-right:1px solid var(--sr-hair);padding:0 6px}
+  & .ivsr-gt {padding-left:5px;color:var(--sr-i2);font-size:11px;letter-spacing:.06em}
+  & .ivsr-lk {border-radius:4px;box-shadow:none;background:transparent;padding:0 6px}
+  & .ivsr-lk:hover {background:color-mix(in srgb,var(--sr-i1) 6%,transparent)}
+  & .ivsr-lk b {font:600 18px/1.18 var(--sr-ser);letter-spacing:-.02em}
+  & .ivsr-lk small {font:500 13px/1.28 var(--sr-lab)}
+  & .ivsr-lk-wrap {border-bottom:1px solid var(--sr-hair)}
+  & .ivsr-vamp {box-shadow:none;width:29px}
+  & .ivsr-vamp svg {width:15px}
+  & .ivsr-rule.narrow .ivsr-lk b {font:650 14px var(--sr-lab);letter-spacing:0}
+  & .ivsr-rule.narrow .ivsr-gt {font-size:10px;padding:0}
+  & .ivsr-rule.narrow .ivsr-gut {padding:0 3px}
+  & .ivsr-sc.udf-board {display:block;min-width:0;margin:0;border:0;padding:0;background:none;box-shadow:none}
+  & .ivsr-scr.udf-scroller {border-radius:0 12px 12px 0;max-height:none;padding:0}
+  & .ivsr-svg.udf-neck {overflow:hidden}
+  & .ivsr-svg .sr-piece:focus-visible {outline:2px solid var(--iv-focus);outline-offset:1px}
+  & .sr-ticks {stroke:var(--press-ink);stroke-width:1;opacity:.58;stroke-linecap:round}
+  & .sr-sel-row {fill:var(--press-red);opacity:.055}
+  & .sr-divider {stroke:var(--sr-hair);stroke-width:.75}
+  & .sr-piece {--pigment:var(--sr-i1);--letter:var(--udf-board);text-anchor:middle}
+  & .sr-piece.sr-root {--pigment:var(--sr-root);--letter:#fffefa}
+  & .sr-piece.sr-home {--pigment:var(--sr-home);--letter:#fffefa}
+  & .sr-piece.sr-colour {--pigment:var(--sr-colour);--letter:#fffefa}
+  & .sr-piece.sr-plain {--pigment:var(--udf-board);--letter:var(--sr-i1)}
+  & .sr-face {fill:var(--pigment);stroke:color-mix(in srgb,var(--pigment),#16110c 30%);stroke-width:.6}
+  & .sr-letter {fill:var(--letter);font-weight:640;letter-spacing:.005em}
+  & .udf-board:not(.ivl-lit) .sr-piece.is-sounding > .sr-face {stroke:var(--sr-lamp3);stroke-width:3}
+  & .sr-ghost {stroke:var(--sr-colour);stroke-width:1.25;opacity:.8;fill:none}
+  & .sr-runG {fill:var(--sr-home);opacity:.085}
+  & .sr-runH {stroke:var(--sr-home)}
+  & .ivsr-tabs {display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;margin:0;overflow:visible}
+  & .ivsr-tabs button {padding:0 5px;justify-content:center;min-height:42px}
+  & .ivsr-tabs small {display:none}
+  & .ivsr-pcbar,& .ivsr-degbar {background:none;border-radius:0;box-shadow:none;border-top:1px solid var(--sr-hair);padding:8px 0}
+  & .ivsr-degbtn,& .ivsr-pcbtn {min-height:42px}
+  & .ivsr-insp .ivsr-chips {flex-wrap:wrap}
+  & .ivsr-under {margin-block:3px}
+  & .ivsr-legend {font-size:13px}
+  & .sr-aux {display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:4px 0}
+  & .sr-aux .iv-btn {padding-inline:9px;font-size:15px}
+  & .sr-aux .ivsr-drone {margin-left:auto}
+  & .sr-study {padding:7px 0 12px;border-bottom:1px solid var(--sr-hair);font:510 16px/1.4 var(--sr-lab)}
+  & .sr-study-h {font:570 clamp(25px,2.1vw,34px)/1.15 var(--sr-ser);letter-spacing:-.025em}
+  & .sr-study-h strong {font-weight:inherit}
+  & .sr-delta {margin:8px 0}
+  & .sr-delta b {color:var(--sr-colour)}
+  & .sr-study p {margin:6px 0 10px;color:var(--sr-i2)}
+  & .sr-study .iv-btn {min-height:44px;font-size:15px}
+  & .sr-study>.iv-btn {margin:12px 4px 0 0;padding-inline:12px}
+  & .sr-choices {display:flex;gap:6px;margin:10px 0 14px}
+  & .sr-choices button {flex:1}
+  & .sr-take {display:flex;align-items:center;border-top:1px solid var(--sr-hair);padding:7px 0;gap:6px;font-size:15px}
+  & .sr-take.is-heard {background:color-mix(in srgb,var(--sr-lv) 23%,transparent)}
+  & .sr-take>span {display:flex;flex:1;justify-content:space-evenly;font-variant-numeric:tabular-nums}
+  & .sr-take>b {min-width:92px}
+  & .sr-tint {color:var(--sr-colour);font-weight:740}
+  & .ivsr-p2 .ivsr-h {font:600 26px var(--sr-ser)}
+  & .ivsr-chip {min-width:32px}
+}
+.iv[data-theme=dark] .ivsr.sr-stock {
+  --sr-home:#90b9fc;--sr-colour:#7ddbc3;--sr-root:#ff6245;
+  & .sr-piece:not(.sr-plain) {--letter:#151615}
+  & .sr-sel-row {opacity:.032}
+}
+@media(min-width:1100px){
+  .ivsr.sr-stock.is-tool {grid-template-columns:minmax(0,1fr) clamp(320px,23vw,380px);gap:10px 28px}
+}
+@media(max-width:1099px){
+  .ivsr.sr-stock {
+    & .ivsr-insp {margin-top:10px}
+    & .ivsr-left {display:flex;flex-direction:column}
+    & .ivsr-degbar,& .ivsr-borrow {order:8}
+    & .ivsr-head h2 {font-size:22px}
+    & .ivsr-insp .ivsr-tabs {grid-template-columns:repeat(2,minmax(0,1fr))}
+    & .ivsr-rule {margin:0}
+    & .ivsr-bar {margin-bottom:6px}
+  }
+}
+@media(max-width:610px){
+  .ivsr.sr-stock {
+    & .ivsr-head .iv-th-row {display:none}
+    & .ivsr-head {margin:0}
+    & .ivsr-bar {gap:5px;padding-bottom:0}
+    & .ivsr-bar .ivsr-key {gap:0}
+    & .ivsr-bar .ivsr-key output {min-width:30px;font-size:18px}
+    & .ivsr-bar .ivsr-key .iv-btn {min-width:40px}
+    & .ivsr-bar .ivsr-pick {flex:1 1 42%;padding-inline:7px;min-width:0}
+    & .ivsr-pick b {font-size:18px}
+    & .ivsr-pick small {display:none}
+    & .ivsr-bar .ivsr-views {flex:1 1 calc(100% - 61px)}
+    & .ivsr-views button {font-size:14px}
+    & .ivsr-bar .ivsr-hear {min-width:46px;padding-inline:6px}
+    & .ivsr-insp {padding:10px}
+  }
+}
+.iv .ivsr.sr-stock {
+  & .ivsr-head .iv-th-row {display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+  & .sr-aux {margin:0 0 0 auto}
+  & .ivsr-insp {align-content:start}
+  & .ivsr-tabs {width:100%;justify-self:stretch}
+  & .ivsr-insp .ivsr-acts {gap:6px}
+  & .ivsr-pane {min-width:0}
+  & .ivsr-pick {max-width:315px}
+  & .ivsr-hear {min-height:50px}
+  & .ivsr-bar .ivsr-views {flex:1;max-width:520px}
+  & .ivsr-bar .ivsr-views button {flex:1;justify-content:center}
+  & .ivsr-bar .ivsr-drone {margin-left:auto}
+  & .ivsr-bar .ivsr-hear {margin-left:0}
+  & .ivsr-svg .sr-piece:focus-visible .sr-face {stroke:var(--iv-focus);stroke-width:3}
+  & .sr-quick {display:none}
+  & .sr-take.is-heard {box-shadow:inset 3px 0 var(--sr-colour)}
+  & .sr-take>b {padding-left:6px}
+  & .ivsr-degbar {display:flex;gap:6px}
+  & .ivsr-degbar[hidden] {display:none}
+  & .ivsr-under {margin:8px 0}
+  & .ivsr-legend span > svg {width:18px;height:18px}
+  & .ivsr-legend .is-home .mk-shape {fill:var(--sr-home)}
+  & .ivsr-legend.is-parallel .is-home .mk-shape {fill:none;stroke:var(--sr-home);stroke-width:1.35}
+  & .ivsr-legend .is-root .mk-shape {fill:var(--sr-root)}
+  & .ivsr-legend .is-tone .mk-shape {fill:var(--sr-i1)}
+  & .ivsr-legend .is-colour .mk-shape {fill:var(--sr-colour)}
+  & .ivsr-gut .ivsr-gt {font-variant-numeric:tabular-nums}
+  & .ivsr-gut .ivsr-gt b {letter-spacing:.04em}
+}
+@media(min-width:1100px){
+  .iv .ivsr.sr-stock {
+    & .ivsr-head {margin:0}
+    & .ivsr-head h2 {font:600 27px/1 var(--sr-ser)}
+    & .ivsr-left {display:flex;flex-direction:column;gap:7px}
+    & .ivsr-insp {overflow:visible;position:static;max-height:none}
+    & .ivsr-bar {gap:12px}
+    & .ivsr-pick {flex:1}
+    & .ivsr-bar .ivsr-views {flex:1 0 285px}
+    & .ivsr-bar .ivsr-drone {display:inline-flex}
+    & .sr-study {padding-inline:2px}
+  }
+  :root[data-short] .iv .ivsr.sr-stock.is-tool {gap:6px 24px}
+  :root[data-short] .iv .ivsr.sr-stock {
+    & .ivsr-head h2 {font-size:22px}
+    & .ivsr-bar {gap:8px}
+    & .ivsr-hear {min-height:40px}
+    & .ivsr-left {gap:4px}
+    & .ivsr-under {margin:2px 0}
+    & .ivsr-rule svg.ivsr-svg {max-height:calc(100dvh - 270px)}
+    & .sr-study {padding:4px 0 8px}
+    & .sr-study-h {font-size:clamp(22px,1.8vw,28px)}
+  }
+}
+@media(max-width:1099px){
+  .iv .ivsr.sr-stock {
+    & .ivsr-head {margin:0}
+    & .ivsr-bar .ivsr-views {flex:1 1 calc(100% - 63px);max-width:none}
+    & .ivsr-bar .ivsr-hear {margin:0}
+    & .sr-quick:not([hidden]) {display:inline-flex;margin-left:auto;font-size:14px;padding:0 8px;gap:6px}
+    & .sr-study {margin:8px 0 0}
+    & .ivsr-insp {margin-top:8px}
+    & .sr-aux {margin:0;order:6}
+    & .ivsr-pcbar {order:7}
+    & .ivsr-degbar {order:8}
+    & .ivsr-under {order:5}
+    & .ivsr-degbtn {min-width:32px;flex:1}
+    & .ivsr-degbar-l {width:100%}
+    & .sr-study {scroll-margin-top:235px}
+  }
+}
+@media(max-width:610px){
+  .iv .ivsr.sr-stock {
+    & .ivsr-head h2 {font:600 20px/1 var(--sr-ser)}
+    & .ivsr-head .iv-th-row {gap:3px}
+    & .ivsr-head .sr-quick {gap:6px}
+    row-gap:4px;
+    & .ivsr-head.iv-tool-head {margin:0}
+    & .ivsr-head .iv-th-row {gap:5px}
+    & .ivsr-head .iv-hint {margin:0}
+    & .ivsr-bar {margin-top:0;margin-bottom:2px;padding-block:1px}
+    & .ivsr-views button {padding:0 3px}
+    & .ivsr-rule.narrow .ivsr-gt:first-child {font-size:10px}
+    & .ivsr-key {flex:0 0 123px}
+    & .ivsr-bar .ivsr-key .iv-btn {min-width:42px}
+    & .ivsr-pick {max-width:none}
+    & .ivsr-degbar {gap:3px}
+    & .ivsr-degbtn {padding-inline:2px}
+  }
+}
+@media(max-width:359px){
+  .iv .ivsr.sr-stock .ivsr-views button {font-size:13px}
+  .iv .ivsr.sr-stock .ivsr-rule.narrow .ivsr-gt {font-size:9px}
+  .iv .ivsr.sr-stock .sr-delta :is(small,strong) {font-size:13px}
+  .iv .ivsr.sr-stock .sr-delta>span {gap:4px}
+  .iv .ivsr.sr-stock .sr-delta b {font-size:24px}
+  .iv .ivsr.sr-stock .sr-change {display:none}
+  .iv .ivsr.sr-stock .ivsr-rule.narrow .ivsr-gt:last-child b {white-space:nowrap;font-size:10px}
+  .iv .ivsr.sr-stock .ivsr-rule.narrow .ivsr-lk b {font-size:13px}
+}
+.iv .ivsr.sr-stock {
+  & .sr-measure {display:block;margin-bottom:4px;font-size:17px;color:var(--sr-i1)}
+  & .ivsr-read {flex-wrap:wrap}
+  & .ivsr-read p {flex:1 1 250px}
+  & .sr-study .sr-choices .sr-key {border:1px solid var(--sr-ln);padding:4px;min-height:44px;cursor:pointer;
+    border-radius:7px;background:var(--sr-ky);font:600 15px/1.1 var(--sr-lab);color:var(--sr-i1);
+    box-shadow:inset 0 1px 1px #ffffff3b,0 1.5px var(--sr-ke),.2px 2.5px 2px #00000015}
+  & .sr-study .sr-choices .sr-key[aria-pressed=true] {background:var(--sr-i1);color:var(--sr-p);box-shadow:inset 0 1.5px 2px #0005}
+  & .sr-key:disabled {opacity:.43;cursor:default}
+  & .sr-study .sr-choices .sr-key:active {transform:translateY(1px)}
+  & .sr-study>.iv-btn {margin-top:10px}
+  & .sr-piece.is-omitted .sr-face {fill:var(--udf-board);stroke:var(--sr-colour);stroke-width:1.4;stroke-dasharray:3 2}
+  & .sr-piece.is-omitted .sr-letter {fill:var(--sr-colour)}
+  & .ivsr-lk[aria-pressed=true] {
+    transform:none;color:var(--mark-letter);background:var(--mark-root);
+    box-shadow:inset 0 1px 1px #fff3,inset 0 0 0 1px #35110033,0 1px 2px #16080030;
+  }
+  & .ivsr-lk[aria-pressed=true] :is(b,small) {color:inherit}
+  & .ivsr-lk.is-peer {box-shadow:inset 3px 0 var(--sr-colour);color:var(--sr-colour)}
+  & .sr-back.sr-plain:not(:focus-visible) .sr-face {stroke:transparent}
+  & .sr-step {font:650 28px/1.1 var(--fw-glyph);color:var(--sr-colour);white-space:nowrap}
+  & .sr-pair .sr-study-h {font-size:clamp(22px,1.8vw,29px)}
+  & .sr-pair .sr-instruction {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+  & .sr-instruction span:last-child {font-size:15px}
+  & .sr-pair .sr-delta {margin-top:9px}
+  & .sr-pair .sr-choices {margin:12px 0}
+  & .sr-study .sr-delta b {font-weight:650}
+  & .sr-study .sr-delta small:first-letter {text-transform:uppercase}
+  & .ivsr-rule .ivsr-gt:first-child {letter-spacing:.03em}
+  & .ivsr-lk[aria-pressed=true] small {font-weight:595}
+  & .ivsr-rule.narrow .ivsr-lk.is-peer {padding:0;box-shadow:inset 2px 0 var(--sr-colour)}
+  & .sr-home-cue,& .ivsr-legend .fw-c-home {stroke:var(--sr-home);stroke-width:2;stroke-linecap:square;fill:none}
+  & .sr-print .sr-face {fill:var(--udf-board);fill-opacity:.88;stroke:var(--press-grey);stroke-width:1}
+  & .sr-print .sr-letter {fill:var(--sr-i1);font-weight:590}
+  & .sr-back .sr-face {stroke:color-mix(in srgb,var(--sr-i1) 32%,transparent);stroke-width:.9}
+  & .sr-back .sr-letter {fill:var(--sr-i2);font-weight:550}
+  & .sr-back.sr-home .sr-face {stroke:var(--sr-home)}
+  & .sr-back.sr-home .sr-letter {fill:var(--sr-home)}
+  & .sr-back.sr-root .sr-face {stroke:var(--press-red)}
+  & .ivsr-svg .sr-idx {fill:var(--sr-root)}
+  & .sr-target {stroke:var(--sr-colour);stroke-width:2.5;stroke-linecap:round}
+  & .ivsr-legend .sr-drag-hint {white-space:normal}
+  & .ivsr-legend .sr-ghost {fill:none;stroke-dasharray:3 2}
+  & .ivsr-legend {line-height:1.35;font-size:14px;gap:6px 16px}
+  & .sr-study {padding:4px 0 17px}
+  & .sr-study p {margin-block:10px 12px}
+  & .sr-study .sr-delta {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;
+      border-block:1px solid var(--sr-hair);padding:11px 0;margin-top:12px}
+  & .sr-delta>span {display:flex;align-items:center;gap:9px}
+  & .sr-delta>span:last-child {justify-content:end}
+  & .sr-delta b {font-size:clamp(27px,2.5vw,40px);margin:0;line-height:1.1;letter-spacing:.02em}
+  & .sr-delta small {font-size:14px;display:block;line-height:1.2;color:var(--sr-i2)}
+  & .sr-delta strong {font-size:17px;font-variant-numeric:tabular-nums}
+  & .sr-take {font-size:16px;padding-block:8px}
+  & .sr-quick:not([hidden]),& .sr-study [data-study=play] {
+    background:linear-gradient(158deg,#ffffff16,transparent 45%,#2a0b0017),var(--sr-root);
+    color:var(--mark-letter);font-weight:660;border-radius:7px;box-shadow:inset 0 0 0 1px #4708004a,inset 0 1.5px .5px #fff5,0 1.5px 0 #470800c7,0 2.5px 3px #16080038;
+  }
+  & :is(.sr-quick,[data-study=play]):active {transform:translateY(1px);box-shadow:inset 0 1px 3px #21040056}
+  & .ivsr-head .sr-quick {min-height:44px;font-size:14px;line-height:1.2}
+  & .ivsr-head .iv-th-row {min-height:44px}
+  & .sr-quick .sr-change {white-space:nowrap;letter-spacing:.035em;border-right:1px solid currentColor;padding-right:8px}
+  & .ivsr-tabs button {font-size:15px}
+  & .ivsr-tabs[role=group] button:not(.is-on) {color:var(--sr-i2);background:none;box-shadow:none}
+  & .ivsr-tabs[role=group] button::after {content:'+';margin-left:5px}
+  & .ivsr-tabs[role=group] button.is-on::after {content:'−'}
+  & .ivsr-gut .ivsr-vamp {color:var(--sr-i2)}
+  & .ivsr-bar .ivsr-hear {min-height:48px}
+  & .ivsr-pick b {font:600 21px/1.1 var(--sr-ser)}
+  & .sr-take {line-height:1.4}
+  & .sr-take span {font-variant-numeric:tabular-nums}
+  & .ivsr-tabs {width:100%}
+  & .sr-delta {font-size:16px}
+  & .ivsr-pick small {font-weight:530}
+  & .ivsr-gut .ivsr-gt {font-size:12px;letter-spacing:.03em}
+  & .ivsr-gut .ivsr-gt b {text-transform:none;letter-spacing:0;font-size:14px}
+  & .ivsr-lk-wrap:last-of-type {border-bottom:0}
+  & .ivsr-insp .ivsr-chips {gap:5px}
+}
+@media(max-width:1099px){
+  .iv .ivsr.sr-stock {
+    & .ivsr-head {margin:0}
+    & .ivsr-head .iv-th-row {flex-wrap:nowrap}
+    & .ivsr-head .iv-th-row:has(.iv-st-pinbtn):has(.sr-quick:not([hidden])) h2 {
+      position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;
+    }
+    & .ivsr-rule .ivsr-gt {letter-spacing:0}
+    & .ivsr-head .sr-quick {white-space:normal}
+    & .ivsr-head h2 {white-space:nowrap}
+    & .ivsr-rule.narrow .ivsr-gt {font-size:10px}
+    & .ivsr-rule.narrow .ivsr-gt b {font-size:12px}
+    & .ivsr-lk-wrap {border-bottom:none}
+  }
+}
+@media(min-width:1100px) and (max-height:850px) {
+  .iv .ivsr.sr-stock {
+    margin-top:-20px;row-gap:5px;
+    & .ivsr-head.iv-tool-head {margin:0}
+    & .ivsr-head .iv-th-row {min-height:36px}
+    & .ivsr-head .sr-aux .iv-btn {min-height:36px;padding-block:0}
+    & .ivsr-bar .ivsr-hear {min-height:48px}
+    & .ivsr-gt:last-child {line-height:1.05}
+    & .ivsr-gut .ivsr-gt:last-child {flex-direction:row;align-items:center;justify-content:start;gap:6px}
+    & .ivsr-bar {padding-block:1px}
+    & .sr-study {padding-block:0 10px}
+    & .sr-study .sr-delta {margin-block:8px;padding-block:7px}
+    & .sr-study p {margin-block:6px}
+    & .sr-take {padding-block:6px}
+    & .sr-choices {margin:7px 0 10px}
+    & .ivsr-lk b {font-size:17px}
+    & .ivsr-lk small {font-size:13px}
+  }
+}
+:root[data-short] .iv .ivsr.sr-stock {
+  margin-top:-12px;row-gap:5px;
+  & .ivsr-head.iv-tool-head {margin:0}
+  & .ivsr-head .iv-th-row {min-height:36px}
+  & .ivsr-head .sr-aux .iv-btn {min-height:36px;padding-block:0}
+  & .ivsr-bar .ivsr-hear {min-height:44px}
+  & .ivsr-gt:last-child {line-height:1.05}
+  & .ivsr-gut .ivsr-gt:last-child {flex-direction:row;align-items:center;justify-content:start;gap:6px}
+  & .ivsr-bar {padding-block:1px}
+  & .sr-study {padding-block:0 10px}
+  & .sr-study .sr-delta {margin-block:6px;padding-block:6px}
+  & .sr-study p {margin-block:5px}
+  & .sr-take {padding-block:5px}
+  & .sr-choices {margin:6px 0 8px}
+  & .ivsr-lk b {font-size:17px}
+  & .ivsr-lk small {font-size:13px}
+}
+`;
+// The fretboard prints captions at 12px. Use the same type, relief and
+// pigments at the size of this ruler, including when Folio loads late.
+const rulerInk = `
+.iv .ivsr.sr-stock .ivsr-rule svg.ivsr-svg {
+  & .sr-index {text-anchor:start;fill:var(--press-ink);font:610 18px var(--sr-ser);letter-spacing:0}
+  & .sr-index.is-home {fill:var(--mark-degree);font-weight:760}
+  & .sr-index.is-peer {fill:var(--mark-colour);font-weight:700}
+  & .sr-index.is-small {font:640 13px var(--fw-glyph)}
+  & .sr-caption {font:590 13px var(--fw-glyph);text-anchor:start;letter-spacing:0;fill:var(--sr-graphite)}
+  & .sr-caption.is-small {font-size:11px;text-anchor:middle}
+  & .sr-trail {fill:none;stroke:var(--mark-colour);stroke-width:2.5;stroke-linecap:round}
+  & .sr-slot {stroke:var(--press-mid);stroke-width:1.2;fill:none}
+  & .sr-notch {fill:var(--sr-graphite)}
+  & .sr-handle .udf-n-shape {fill:var(--mark-degree)}
+  & .sr-shared:not(.is-sounding) .sr-letter {font-weight:660;fill:var(--press-ink)}
+  & .sr-shared:not(.is-sounding) .sr-face {stroke:var(--press-mid);stroke-width:1.2;fill:var(--udf-board);fill-opacity:1}
+  & .sr-wire {stroke:var(--udf-string);stroke-width:1.2;opacity:.75}
+  & .sr-fret-rule {stroke:var(--press-mid);stroke-width:1;opacity:.42}
+  & .sr-fret {font-size:15px;font-weight:620;fill:var(--press-ink);text-anchor:middle}
+  & .sr-number {font-size:var(--rt);font-weight:640;fill:var(--press-ink)}
+  & .sr-home .sr-number {fill:var(--mark-home)}
+  & .sr-root .sr-number {fill:var(--mark-degree)}
+  & .sr-colour .sr-number {fill:var(--mark-colour)}
+  & .sr-interval {font-size:var(--ri);font-weight:620;fill:var(--sr-graphite)}
+  & .sr-home .sr-interval {fill:var(--mark-degree);font-weight:740}
+  & :is(.sr-fret,.sr-interval,.sr-number,.sr-tt) {
+    font-family:var(--fw-glyph);font-variant-numeric:tabular-nums;letter-spacing:.01em;text-anchor:middle
+  }
+  & .sr-tt {font-size:var(--rt);font-weight:600;fill:var(--sr-graphite)}
+  & .sr-tt.ts {font-size:var(--ri);font-weight:660;fill:var(--press-ink)}
+  & .sr-tt.th {font-size:var(--ri);font-weight:780;fill:var(--mark-degree)}
+  & .sr-piece.is-pivot .sr-number {font-weight:780}
+  & .sr-fret.is-pivot {font-weight:780;fill:var(--mark-colour);font-size:17px}
+  & .sr-ghost {stroke:var(--mark-colour);stroke-dasharray:3 3;stroke-linecap:round;stroke-width:1.5;opacity:.9}
+  & .mv:not(.in-motion) .sr-extra {display:none}
+  @media(max-width:800px) {
+    & .sr-fret {font-size:13px}
+    & .sr-fret.is-pivot {font-size:14px}
+    & .sr-fret-rule {opacity:.28}
+    & .sr-ghost {stroke-width:1.2;stroke-dasharray:2 2.8}
+  }
+}
 `;
 function injectCss() {
   if (document.getElementById('ivsr-css')) return;
-  const s = document.createElement('style'); s.id = 'ivsr-css'; s.textContent = '@layer views{' + CSS + '}'; document.head.appendChild(s);
+  const s = document.createElement('style'); s.id = 'ivsr-css'; s.textContent = '@layer views{' + CSS + '}@layer theme.folio{' + rulerInk + '}'; document.head.appendChild(s);
 }
 
 /* ---------- views ---------- */
@@ -789,14 +1238,15 @@ function make(kind, api, h, cfg) {
   const EMB = kind === 'embed', PAGE = kind === 'page', APP = !!api, TOOL = !EMB, PLAIN = EMB && !!cfg.plain;
   /* lessons say 'C major', not 'C Ionian' */
   const nameOf = sc => PLAIN && sc.i === 0 ? sc.nm[0] + ' ' + sc.f.m1 : sc.name;
+  const SHEET = kind === 'tool' && !!window.IntervalMarks;
   const uid = 'ivsr' + (++UID);
   const AU = APP ? appAudio(api, EMB ? 'Library' : 'Modes', EMB ? 'library' : 'fretboard') : ksAudio();
   const motionOff = () => RM() || (APP && (() => { try { return api.context.prefs().motion === 'reduce'; } catch (e) { return false; } })());
   // defaults v1 (1 Dec 2026): the tool opens on Same root, the view the Library teaches modes by ("Modes are a colour, not
   // a starting fret": one home, the notes that change). Figures in readings name their own view and keep Same notes as
   // theirs. A store from before (v < 2) saved whatever view was showing, chosen or not, so it moves to Same root once.
-  const st = { tonic: 7, L: null, fam: 'diatonic', mode: 0, view: TOOL ? 'parallel' : 'relative', stack: 4, chord: 0, run: null, snd: 1, tab: 'scale', penta2: false, degFocus: null, filterOn: false, filterPcs: [], recallOn: false, v: 2 };
-  let droneOn = false, droneNodes = null, quizState = null;
+  const st = { tonic: 7, L: null, fam: 'diatonic', mode: 0, view: TOOL ? 'parallel' : 'relative', stack: 4, chord: 0, run: null, snd: 1, tab: 'scale', penta2: false, degFocus: null, filterOn: false, filterPcs: [], v: 2 };
+  let droneOn = false, droneNodes = null;
   const RON = () => st.run != null;
   // keep the work v1 (4 Dec 2026): the tool's setup lives under interval.modes.v1, so a backup carries it (the store
   // backs up every interval.* key). It used to live under 'iv-modal-slide-rule', outside that namespace, and a backup
@@ -804,6 +1254,14 @@ function make(kind, api, h, cfg) {
   const STORE = 'interval.modes.v1', STORE_WAS = 'iv-modal-slide-rule';
   if (TOOL) { try { if (IntervalStore.get(STORE) == null && IntervalStore.get(STORE_WAS) != null) { IntervalStore.set(STORE, IntervalStore.get(STORE_WAS)); IntervalStore.remove(STORE_WAS); } } catch (e) { } }
   if (TOOL) { try { const s = JSON.parse(IntervalStore.get(STORE) || '{}'); if (s.lens && !s.view) s.view = s.lens; delete s.lens; delete s.run; if (!(s.v >= 2)) { s.view = 'parallel'; s.v = 2; } Object.assign(st, s); } catch (e) { } }
+  if (TOOL && typeof window !== 'undefined' && window.IntervalScene) {
+    try {
+      const scUrl = window.IntervalScene.fromParams(location.hash);
+      if (scUrl.tonic) { const pn = parseNote(scUrl.tonic); if (pn) { st.tonic = pn.pc; st.L = pn.letter; } }
+      if (scUrl.scale) { const hit = fromName(scUrl.scale); if (hit) { st.fam = hit[0]; st.mode = hit[1]; } }
+      if (scUrl.hint && ['parallel', 'relative', 'chords'].includes(scUrl.hint.view)) st.view = scUrl.hint.view;
+    } catch (e) { }
+  }
   let pendingRun = null, runTouched = false;
   if (EMB) applyCfg(cfg);
   let ctxSig = '';
@@ -833,9 +1291,19 @@ function make(kind, api, h, cfg) {
   if (EMB) { root.setAttribute('role', 'group'); root.setAttribute('aria-label', cfg.title || 'Slide rule'); }
   const allowViews = EMB ? (cfg.views || []) : VIEWS.map(v => v[0]);
   const viewSeg = allowViews.length > 1 ? `<div class="iv-seg ivsr-views" role="radiogroup" aria-label="View" data-r="views">${VIEWS.filter(v => allowViews.includes(v[0])).map(v => `<button type="button" role="radio" data-view="${v[0]}" title="${esc(v[2])}">${v[1]}</button>`).join('')}</div>` : '';
+  // Older figures stored their musical point as an answer to a prompt.
+  // Keep the comparison available while the tape moves independently.
+  const reference = EMB && (cfg.explanation || (cfg.predict?.a && ({
+    'rule-chords': 'C major has three minor triads, Dm, Em and Am. Each stacks three semitones and then four. B° stacks three and three.',
+    'rule-b07': 'A major scale follows 2–2–1–2–2–2–1. In G major the seventh note is F♯, the only sharp in the key signature.',
+    'rule-ladder': 'Changing key changes the letters behind the windows. The blue marks stay in the same columns. From brightest to darkest the changes are ♯4 to 4, 7 to ♭7, 3 to ♭3, 6 to ♭6, 2 to ♭2 and 5 to ♭5.',
+    'rule-one-e': 'E belongs to four seventh chords in C major. It’s the third of Cmaj7, the root of Em7, the seventh of Fmaj7 and the fifth of Am7. It also gives Dm9 its ninth.',
+    'rule-names-spanish': 'E Phrygian dominant has E7 for its home chord. E, G♯, B and D give it a major third and a minor seventh. The F just above E is the flat second.',
+    'rule-names-read': 'C Lydian dominant differs from C major at F♯ and B♭. F♯ is the raised fourth, or ♯11 over C7. B♭ is the flat seventh.',
+  }[cfg.id] || cfg.predict.a)));
   const head = EMB
-    ? `<figcaption class="iv-fig-head"><div class="iv-fig-title"><span class="iv-kicker">${esc(cfg.kicker || 'Try it')}</span><strong>${esc(cfg.title || 'Slide rule')}</strong></div><div class="iv-fig-actions" data-r="figact"></div></figcaption>`
-      + (cfg.predict ? `<div class="iv-lab-predict"><p><b class="iv-kicker" style="display:block;margin-bottom:2px">Predict first</b><span>${cfg.predict.q || ''}</span></p><details><summary>${esc(cfg.predict.cta || 'I’ve guessed. Show me.')}</summary><div class="iv-lab-reveal">${cfg.predict.a || ''}</div></details></div>` : '')
+    ? `<figcaption class="iv-fig-head"><div class="iv-fig-title"><span class="iv-kicker">${esc(cfg.kicker || 'Modes')}</span><strong>${esc(cfg.title || 'Slide rule')}</strong></div><div class="iv-fig-actions" data-r="figact"></div></figcaption>`
+      + (reference ? `<div class="iv-lab-reference">${reference}</div>` : '')
     /* app audit v1 (NAVIGATION.md rule 8): one line, the question and a "?", like every other tool. The kicker is for
        screen readers only; the paragraph and the reading link sit behind the "?" */
     : `<header class="iv-th iv-tool-head ivsr-head"><div class="iv-th-row">${PAGE ? '<h1 class="iv-h iv-th-title iv-tool-title">How do modes relate?</h1>' : '<h2 class="iv-h iv-th-title iv-tool-title">How do modes relate?</h2>'}<button type="button" class="iv-th-q" aria-expanded="false" aria-controls="ivsr-help" title="What is this?" data-k="ivsr-q" data-act="help">?</button></div><span class="iv-sr" data-r="kick">Modes</span><div class="iv-th-help" id="ivsr-help" data-r="help" hidden><p class="iv-tool-lead" data-r="lead"></p><div class="iv-row iv-tool-links" data-r="links"></div></div>${tipSeen() ? '' : '<p class="iv-hint" data-k="hint-modes" data-r="tip"><span>Each row is a mode. <b>Same root</b> keeps the home and changes the notes; <b>Same notes</b> keeps the notes and moves the home.</span><button type="button" class="iv-hint-x" aria-label="Got it: hide this tip" title="Got it" data-act="tip-x">×</button></p>'}</header>`;
@@ -844,29 +1312,73 @@ function make(kind, api, h, cfg) {
     + (TOOL ? `<button type="button" class="ivsr-pick" data-act="pick" aria-haspopup="dialog" data-r="pick"><span><b data-r="pickT"></b><small data-r="pickS"></small></span>${ic('chev')}</button>` : `<div class="ivsr-name"><b data-r="pickT"></b><small data-r="pickS"></small></div>`)
     + viewSeg
     + (EMB && !cfg.stacks ? '' : `<div class="iv-seg ivsr-stack" role="radiogroup" aria-label="How many notes to stack" data-r="stack" hidden></div>`)
-    + (TOOL ? `<button type="button" class="iv-btn is-quiet ivsr-p2btn" data-act="penta2" data-r="penta2" aria-pressed="false" title="Show 5-note pentatonic skeleton + 2 colour notes">Penta + 2</button>` : '')
-    + (TOOL ? `<button type="button" class="iv-btn is-quiet ivsr-fltbtn" data-act="filter" data-r="filterBtn" aria-pressed="false" title="Reverse pitch-class filter: dim modes missing chosen notes">Filter notes</button>` : '')
-    + (TOOL ? `<button type="button" class="iv-btn is-quiet ivsr-recbtn" data-act="recall" data-r="recallBtn" aria-pressed="false" title="In-place Recall micro-quiz (spaced repetition)">Recall</button>` : '')
-    + `<button type="button" class="iv-btn is-quiet ivsr-drone" data-act="drone" data-r="drone" aria-pressed="false" title="Sustained 1+5 tonic pedal drone">Tonic Drone</button>`
+    + (TOOL ? `<button type="button" class="iv-btn is-quiet ivsr-p2btn" data-act="penta2" data-r="penta2" aria-pressed="false" title="Show the five core notes and two colour notes">Penta + 2</button>` : '')
+    + (TOOL ? `<button type="button" class="iv-btn is-quiet ivsr-fltbtn" data-act="filter" data-r="filterBtn" aria-pressed="false" title="Show modes that contain the selected notes">Filter notes</button>` : '')
+    + `<button type="button" class="iv-btn is-quiet ivsr-drone" data-act="drone" data-r="drone" aria-pressed="false" title="Hold the home note">Tonic Drone</button>`
     + `<button type="button" class="iv-btn is-primary ivsr-hear" data-act="hear" data-r="hear">${ic('play')}<span class="ivsr-hl">Hear</span></button>`
     + (PAGE ? `<button type="button" class="iv-btn is-quiet ivsr-snd" data-act="snd" data-r="snd" aria-pressed="true" aria-label="Sound">${I.spk}</button>` : '')
     + `</div>`;
   const sr2Strips = TOOL
     ? `<div class="ivsr-pcbar" data-r="pcbar" hidden aria-label="Filter modes by pitch class"></div>`
-      + `<div class="ivsr-quiz" data-r="quiz" hidden aria-live="polite"></div>`
       + `<div class="ivsr-degbar" data-r="degbar" aria-label="Degree chord stack and borrowed chords"></div>`
       + `<div class="ivsr-borrow" data-r="borrow" hidden aria-label="Parallel borrowed chords"></div>`
     : '';
   const band = `<div class="ivsr-left">${sr2Strips}<div class="ivsr-band"><div class="ivsr-rule" data-r="rule"><div class="ivsr-gut" data-r="gut"></div><div class="ivsr-sc"><div class="ivsr-scr" data-r="scr"><div class="ivsr-rbox"><svg class="ivsr-svg" data-r="svg" role="img" aria-label="Mode Rule"></svg><div class="ivsr-grab" data-r="grab" tabindex="0" role="slider" aria-label="Note tape: slide to change key" aria-valuemin="0" aria-valuemax="11"></div><div class="ivsr-runh" data-r="runh" tabindex="0" role="slider" aria-label="Runner: slide to read one column"></div></div></div><div class="ivsr-fade l" data-r="fl"></div><div class="ivsr-fade r" data-r="fr"></div></div></div><div class="ivsr-mini" data-r="mini" hidden aria-hidden="true"><svg data-r="ms"></svg></div></div>`
     + `<div class="ivsr-read" data-r="read" hidden aria-live="polite"><p data-r="readT"></p><button type="button" class="iv-btn is-quiet is-small" data-act="runoff">${ic('x')}<span class="iv-btn-t">Clear</span></button></div><div class="ivsr-under"><div class="ivsr-legend" data-r="legend"></div>${EMB ? '' : `<div class="ivsr-hint" data-r="hint" hidden><span>Turn sideways to see the whole rule.</span><button type="button" class="iv-btn is-small" data-act="fs" data-r="fs" hidden>Full screen</button></div>`}</div></div>`;
   const tail = EMB
-    ? `<p class="ivsr-say" data-r="say" aria-live="polite"></p><div class="iv-fig-text">${cfg.listen ? `<p class="iv-lab-listen"><b>${esc(cfg.listenWord || 'Listen for')}</b><span>${cfg.listen}</span></p>` : ''}</div>${cfg.alt ? `<p class="iv-sr">${esc(cfg.alt)}</p>` : ''}`
+    ? `<p class="ivsr-say" data-r="say" aria-live="polite"></p><div class="iv-fig-text">${cfg.listen ? `<p class="iv-lab-listen"><b>${esc(cfg.listenWord || 'Listen for')}</b> <span>${cfg.listen}</span></p>` : ''}</div>${cfg.alt ? `<p class="iv-sr">${esc(cfg.alt)}</p>` : ''}`
     : `<section class="ivsr-insp" aria-label="Details"><div class="iv-seg is-tabs ivsr-tabs" role="tablist" aria-label="Details" data-r="tabs"></div><div class="ivsr-pane" role="tabpanel" data-r="pane"></div></section><p class="iv-sr" aria-live="polite" data-r="sr"></p>`
       + `<dialog class="iv-sheet ivsr-sheet" data-r="dlg" aria-labelledby="${uid}-t"><div class="iv-sheet-in"><header class="iv-sheet-head"><h2 id="${uid}-t">Choose a scale</h2><button type="button" class="iv-btn is-quiet" data-act="close" aria-label="Close">${ic('x')}</button></header><div class="ivsr-search"><label>${ic('find')}<input type="search" data-r="q" placeholder="Search scales" aria-label="Search scale names" autocomplete="off" spellcheck="false" enterkeyhint="search"></label></div><div class="ivsr-list" data-r="list"></div></div></dialog>`;
   root.innerHTML = head + bar + band + tail;
   const R = {}; root.querySelectorAll('[data-r]').forEach(e => R[e.dataset.r] = e);
   const svg = R.svg, scr = R.scr, grab = R.grab, runh = R.runh, gut = R.gut, ruleEl = R.rule;
 
+  if (SHEET) {
+    root.classList.add('sr-stock');
+    // One stable Folio surface. This is a diagram of parallel rows, not
+    // a set of simultaneous instrument contacts. Only the score has s/f.
+    // Prefix the marker IDs too. Board decodes bare "3:9" as string:fret.
+    const board = scr.parentElement;
+    board.classList.add('udf-board');
+    board.dataset.diagram = 'ruler';
+    scr.classList.add('udf-scroller');
+    svg.classList.add('udf-neck');
+    const header = root.querySelector('.ivsr-head');
+    header.querySelector('h2').textContent = 'Scale ruler';
+    if (R.tip) R.help.append(R.tip);
+    R.rail = document.createElement('div');
+    R.rail.className = 'sr-rail';
+    R.rail.tabIndex = 0;
+    R.rail.setAttribute('role','slider');
+    R.rail.setAttribute('aria-label','Mode brightness');
+    R.rail.setAttribute('aria-orientation','vertical');
+    R.rail.setAttribute('aria-valuemin','0');
+    R.rail.title = 'Drag to hear each change over the root';
+    ruleEl.append(R.rail);
+    R.study = document.createElement('section');
+    R.study.className = 'sr-study';
+    R.study.setAttribute('aria-label','Listen and compare');
+    root.querySelector('.ivsr-insp').prepend(R.study);
+    const aux = document.createElement('div');
+    aux.className = 'sr-aux';
+    R.penta2.textContent = 'Pentatonic + 2';
+    R.drone.textContent = 'Drone';
+    R.quick = document.createElement('button');
+    R.quick.type = 'button';
+    R.quick.className = 'sr-quick iv-btn is-quiet';
+    R.quick.onclick = () => R.study.querySelector('[data-study=play]')?.click();
+    header.querySelector('.iv-th-row').append(R.quick);
+    R.interval = document.createElement('button');
+    R.interval.type = 'button';
+    R.interval.className = 'iv-btn is-primary';
+    R.interval.textContent = 'Hear interval';
+    R.interval.hidden = true;
+    R.readT.after(R.interval);
+    R.aux = aux;
+    aux.append(R.penta2,R.filterBtn);
+    const under = root.querySelector('.ivsr-under');
+    under.after(aux, R.pcbar, R.degbar, R.borrow);
+  }
   /* ---------- state ---------- */
   const F = () => FAM.find(f => f.id === st.fam) || FAM[0];
   function fixState() {
@@ -887,12 +1399,13 @@ function make(kind, api, h, cfg) {
     const hh = homeTri(sc).ix, cn = col ? charNotes(sc) : null;
     const p2 = (!PLAIN && st.penta2 && st.view !== 'chords') ? pentatonicPlusTwo(sc.p) : null;
     const p2Ok = !!(p2 && p2.supported);
+    const unpaired = SHEET && p2 && !p2Ok;
     const p2Sk = p2Ok ? new Set(p2.skeleton) : null;
     const p2Col = p2Ok ? new Set(p2.colourIndices) : null;
     const c = sc.p.map((s, k) => ({
       s: off + s, lab: lt(sc.lb[k]), pc: mod(sc.pc + s), home: k === 0,
-      ct: !PLAIN && k > 0 && (p2Ok ? p2Sk.has(s) : hh.includes(k)),
-      bl: !PLAIN && (p2Ok ? p2Col.has(k) : !!(cn && cn.ks.includes(k))),
+      ct: !PLAIN && !unpaired && k > 0 && (p2Ok ? p2Sk.has(s) : hh.includes(k)),
+      bl: !PLAIN && !unpaired && (p2Ok ? p2Col.has(k) : !!(cn && cn.ks.includes(k))),
       k,
     }));
     c.push({ s: off + 12, lab: '8', pc: sc.pc, home: true, k: 0 }); return c;
@@ -917,7 +1430,7 @@ function make(kind, api, h, cfg) {
       let prev = null;
       let lanes = order.map(i => {
         const sc = i === st.mode ? sel : scaleObj(f, i, st.tonic, sel.L), cells = cellsFor(sc, 0, false);
-        if (prev) cells.forEach(c => { if (c.s < 12 && prev.p[c.k] !== sc.p[c.k]) { c.bl = 1; c.from = prev.p[c.k]; c.was = lt(prev.lb[c.k]); } });
+        if (prev && !(SHEET && st.penta2)) cells.forEach(c => { if (c.s < 12 && prev.p[c.k] !== sc.p[c.k]) { c.bl = 1; c.from = prev.p[c.k]; c.was = lt(prev.lb[c.k]); } });
         const pv = prev; prev = sc; const parent = sc.nm[mod(n - i, n)];
         return { mi: i, sc, prev: pv, off: 0, cells, title: sc.name, sub: `notes of ${parent} ${f.m1}`, l1: sc.m.ab, l2: '', sel: i === st.mode, act: { mode: i, tonic: st.tonic, L: sel.L }, map: sc.map, flat: sc.flat };
       });
@@ -938,23 +1451,320 @@ function make(kind, api, h, cfg) {
   }
   const selLane = () => { const L = M.lanes; return st.view === 'chords' ? (L.find(x => x.mi === st.chord) || L[0]) : (L.find(x => x.sel) || L[0]); };
 
+  // Local listening choices. Never change a saved setup or start music on entry.
+  let string = null, lesson = null, direction = 0, omit = [], takeJob = null, priorScale = '';
+  const lessonLink = first => `<a class="iv-btn is-quiet" data-k="sr-parallel" href="#/library/practice?step=modes&amp;home=${encodeURIComponent(M.sel.nm[0])}&amp;pair=${first}&amp;from=modes" aria-label="Practise parallel modes">Practise ${ic('chev')}</a>`;
+  function teach() {
+    if (!SHEET) return;
+    R.rail.hidden = lesson?.kind !== 'step';
+    if (!R.bar.classList.contains('is-playing')) {
+      const label = st.view === 'chords' ? 'Hear chord' : 'Hear scale';
+      R.hear.querySelector('.ivsr-hl').textContent = label;
+      R.hear.setAttribute('aria-label',label);
+    }
+    if (!R.rail.hidden) {
+      const last = M.lanes.length - 1;
+      Object.assign(R.rail.style,{top:G.top(0)+'px',height:(last*G.LH+G.BH)+'px'});
+      R.rail.setAttribute('aria-valuemax',last);
+      R.rail.setAttribute('aria-valuenow',last-lesson.lines[0].l);
+      R.rail.setAttribute('aria-valuetext',M.sel.name);
+    }
+    R.study.hidden = !lesson;
+    R.quick.hidden = !lesson || lesson.kind === 'missing';
+    if (!lesson) return;
+    const {kind, sc, peer, k, lines, roles, core, first} = lesson;
+    const pair = kind === 'step';
+    const inlay = id => R.study.querySelector('[data-study="'+id+'"]');
+    const focus = R.study.contains(document.activeElement) && document.activeElement.dataset.study;
+    const l = M.lanes.indexOf(selLane());
+    const button = (id, name, state) => `<button class="sr-key" type="button" data-study="${id}" ${state}>${name}</button>`;
+    let title, sentence, actions = '', playTitle;
+    if (pair) {
+      title = `${sc.name} → ${peer.m.n}`;
+      const down = sc.p[k] > peer.p[k];
+      actions = button('up','‹ Brighter',l === 0 ? 'disabled' : `aria-pressed="${!down}"`)
+        + button('down','Darker ›',l === M.lanes.length - 1 ? 'disabled' : `aria-pressed="${down}"`);
+      playTitle = 'Hear change';
+    } else if (kind === 'bass') {
+      title = `${lines[0].title} → ${sc.name}`;
+      sentence = `Keep the tune. Change the bass from ${M.lanes[lines[0].l].sc.nm[0]} to ${sc.nm[0]}. The first note, ${lines[0].words[0]}, goes from ${roles[0]} to ${roles[1]}.`;
+      playTitle = 'Hear both homes';
+    } else if (kind === 'build') {
+      title = `${sc.nm[0]} ${core.quality} pentatonic`;
+      sentence = `Play the five notes. Add ${sc.nm[core.colourIndices[0]]} or ${sc.nm[core.colourIndices[1]]}. With both you have ${sc.name}.`;
+      actions = button('five','Five notes',`aria-pressed="${omit.length === 2}"`)
+        + core.colourIndices.map((j,t) => button('add'+j,`${core.colourLabels[t]} · ${sc.nm[j]}`,`aria-pressed="${!omit.includes(j)}"`)).join('');
+      playTitle = `Hear ${7-omit.length} notes`;
+    } else {
+      title = sc.name;
+      sentence = `The fifth is ${sc.nm[4]} (♭5). Minor pentatonic needs a perfect fifth. Keep all seven notes in view here.`;
+    }
+    R.quick.innerHTML = playTitle ? ic('play') + (pair ? '<span class="sr-change">'+sc.nm[k]+' → '+peer.nm[k]+'</span>' : '') + playTitle : '';
+    const line = lines?.map((x,i) => `<div class="sr-take" data-take="${i}"><b>${kind === 'bass' ? 'Bass '+M.lanes[x.l].sc.nm[0] : pair ? M.lanes[x.l].sc.m.n : 7-omit.length+' notes'}</b><span>${x.words.map((n,j) => `<span${pair && (j===1 || j===3) || kind==='bass' && j===0 ? ' class="sr-tint"' : ''}>${n}</span>`).join('')}</span></div>`).join('') || '';
+    const delta = pair ? `<div class="sr-delta">${[sc,peer].map(s => {
+      const distance = string ? 'Fret '+(string.f+s.p[k]) : s.p[k]+' semitones';
+      return `<span><b>${s.nm[k]}</b><span><small>${intervalName(s.p[k],lt(s.lb[k]))}</small><strong>${distance}</strong></span></span>`;
+    }).join(' → ')}</div>` : '';
+    R.study.classList.toggle('sr-pair',pair);
+    const instruction = pair ? `<div class="sr-instruction"><span class="sr-step">${lt(sc.lb[k])} → ${lt(peer.lb[k])}</span><span>${string ? 'String '+string.number+' · ' : ''}${sc.p[k] > peer.p[k] ? 'Down' : 'Up'} one fret</span></div>` : '';
+    R.study.innerHTML = `<div class="sr-study-h"><strong>${title}</strong></div>${instruction}${delta}${pair ? '' : '<p>'+sentence+'</p>'}
+      ${actions ? `<div class="sr-choices">${actions}</div>` : ''}${line}
+      ${playTitle ? `<button type="button" class="iv-btn is-quiet" data-study="play">${ic('play')}<span>${playTitle}</span></button>` : ''}
+      ${st.view === 'parallel' ? lessonLink(first ?? [1,3,4,0,1,3,5][sc.i]) : ''}`;
+    R.study.querySelectorAll('[data-study]').forEach(b => b.onclick = () => {
+      const id = b.dataset.study;
+      if (id === 'play') { if (takeJob) stopAll(); else playLesson(b); return; }
+      if (takeJob) stopAll();
+      if (id === 'up' || id === 'down') direction = id === 'up' ? -1 : 1;
+      else if (id === 'five') omit = [...core.colourIndices];
+      else {
+        const j = +id.slice(3);
+        omit = omit.includes(j) ? omit.filter(v=>v!==j) : [...omit,j];
+      }
+      draw();
+      R.study.querySelector('[data-study="'+id+'"]')?.focus({preventScroll:true});
+    });
+    if (focus) inlay(focus)?.focus({preventScroll:true});
+    if (takeJob && inlay('play')) {
+      R.quick.innerHTML = inlay('play').innerHTML = ic('stop') + 'Stop';
+    }
+    const active = lines ? lines.map(x => x.l) : [l];
+    gut.querySelectorAll('.ivsr-lk').forEach(el=>el.classList.toggle('is-peer',active.includes(+el.dataset.l) && l!==+el.dataset.l));
+    svg.querySelectorAll('[data-site]').forEach(el=>{
+      const [lane,j] = el.dataset.site.split(':').map(Number);
+      el.classList.toggle('is-omitted',kind === 'build' && lane === l && omit.includes(j));
+      el.classList.toggle('is-pivot',pair && active.includes(lane) && j === k);
+    });
+  }
+  // The second bass attack gives us .58 beats before the altered note.
+  // Move one real die in five exposures. Its printed interval stays put.
+  // The score owns the landing and can interrupt a move at any point.
+  function movePivot(task, bass, tempo) {
+    const {sc,peer,k,lines,notes} = lesson;
+    const from = sc.p[k], to = peer.p[k], l = lines[1].l;
+    const key = l+':'+to, arrival = notes.find(n=>n.key===key);
+    const die = svg.querySelector(`[data-key="${key}"]`);
+    if (!die || !arrival || motionOff()) return;
+    const span = (arrival.at-bass.at)*60000/tempo;
+    if (!(span > 0)) return;
+    const label = die.querySelector('.sr-letter'), degree = die.querySelector('.udf-l-steps');
+    const at = die.getAttribute('transform'), text = label.textContent;
+    const dx = G.tc(from).x-G.tc(to).x;
+    const y = G.top(l)+G.WY+G.WH/2, x = G.tc(to).x;
+    const trail = document.createElementNS(svg.namespaceURI,'path');
+    trail.setAttribute('class','sr-trail');
+    trail.setAttribute('d',`M${x+dx} ${y}h${-dx}`);
+    svg.querySelector('.udf-l-annos').append(trail);
+    task.trail = trail;
+    let timer;
+    task.land = () => {
+      clearTimeout(timer);
+      die.setAttribute('transform',at);
+      degree.removeAttribute('transform');
+      label.textContent = die.dataset.label = text;
+      die.classList.remove('sr-moving');
+      task.land = null;
+    };
+    die.classList.add('sr-moving');
+    label.textContent = die.dataset.label = '';
+    const start = performance.now();
+    function expose() {
+      const t = Math.min(5,Math.floor((performance.now()-start)*5/span));
+      if (t === 5 || !die.isConnected) return task.land();
+      const offset = dx * (1-t/5);
+      die.setAttribute('transform',`translate(${r1(x+offset)},${y})`);
+      degree.setAttribute('transform',`translate(${r1(-offset)},0)`);
+      timer = setTimeout(expose,Math.max(1,start+(t+1)*span/5-performance.now()));
+    }
+    expose();
+  }
+  function playLesson(button) {
+    if (!AU.soundOn()) { api.receipt({text:'Sound is off',detail:'Turn sound on in the volume controls.'}); return; }
+    stopDrone();
+    AU.unlock();
+    const tempo = 86;
+    const task = takeJob = {}, label = button.innerHTML, quick = R.quick.innerHTML;
+    const end = () => {
+      if (takeJob !== task) return;
+      task.land?.();
+      task.trail?.remove();
+      takeJob = null;
+      const current = R.study.querySelector('[data-study=play]');
+      if (current) current.innerHTML = label;
+      R.quick.innerHTML = quick;
+      setBusy(false);
+      R.study.querySelectorAll('[data-take]').forEach(el=>el.classList.remove('is-heard'));
+    };
+    try {
+      api.audio.playScore(lesson.notes,{tempo,owner:'Modes',place:'fretboard',href:location.hash,exact:true,
+        label:lesson.lines.map(x=>x.title).join(' · '),
+        onStep:e=>{
+          if (takeJob !== task) return;
+          if (lesson.kind === 'step' && e.part === 1) {
+            if (!e.key) movePivot(task,e,tempo);
+            else if (e.key === lesson.lines[1].l+':'+lesson.peer.p[lesson.k]) task.land?.();
+          }
+          if (e.key) light(e.key);
+          R.study.querySelectorAll('[data-take]').forEach(el=>el.classList.toggle('is-heard',e.part===+el.dataset.take));
+        },onDone:end});
+      if (takeJob === task) { R.quick.innerHTML = button.innerHTML = ic('stop')+'Stop'; setBusy(true); }
+    } catch (e) { end(); }
+  }
+
+  // The parent key stays put as the bass moves in Same notes.
+  function focusCell(l,c) {
+    if (st.view === 'chords') return c;
+    const ln = M.lanes[l], kind = lesson?.kind;
+    const home = M.parent ? c.pc === M.parent.pc : c.home;
+    const featured = ln.sel || lesson?.lines?.some(line => line.l === l);
+    const role = {home, root:c.home && (featured || !!M.parent), back:!featured};
+    if (kind === 'step') {
+      const moved = featured && c.k === lesson.k;
+      const partner = ln.sel ? lesson.peer : lesson.sc;
+      return {...c, ...role, bl:moved, from:moved ? partner.p[c.k] : null};
+    }
+    return {...c, ...role};
+  }
+  function printedCell(ln, l, c, dim) {
+    const key = l + ':' + c.s, w = G.win(l,c.s), t = G.tag(l,c.s);
+    const r = Math.min(G.WH/(c.root ? 2.17 : 2), (G.cw-1.8)/(c.root ? 2.48 : c.bl ? 2.16 : 2));
+    const guide = c.back && lesson?.kind === 'step';
+    const shape = guide ? 'circle' : c.root ? 'diamond' : c.home ? 'square' : c.bl ? 'hex' : 'circle';
+    const ink = c.root ? 'root' : c.home ? 'home' : c.bl ? 'colour' : c.ct ? 'tone' : 'plain';
+    const label = ln.map[c.pc] || (ln.flat ? FL : SH)[c.pc];
+    const y = guide ? G.top(l) + G.BH/2 : w.y + w.h / 2;
+    const role = c.root ? (c.home ? 'root and home' : 'root') : c.home ? 'home' : '';
+    const name = [ln.title,label,c.lab,role,string && 'string '+string.number+', fret '+(string.f+c.s)]
+      .filter(Boolean).join(', ').replaceAll('♭',' flat ').replaceAll('♯',' sharp ');
+    const die = guide ? 'sr-guide' : {diamond:'s-dia',square:'s-sq',hex:'s-hex',circle:c.ct ? 'k-note' : 't-pn'}[shape];
+    const shared = lesson?.kind === 'step' && !guide && !c.root && !c.bl;
+    const quiet = shared || c.back || !!dim || lesson?.kind === 'build' && ln.sel && omit.includes(c.k);
+    const type = (shared ? ' sr-shared' : '') + (c.back ? ' sr-back' : '') + (quiet ? ' sr-print is-available' : '');
+    const size = Math.min(G.fs, r * (c.root ? 1.32 : 1.56) / Math.max(.8,tw(label,1)));
+    const cue = c.root && c.home ? `<g class="udf-n-ring"><path class="home-cue sr-home-cue" d="${window.IntervalMarks.homeCue(r)}"/></g>` : '';
+    const degree = guide
+      ? tx(0,G.fs*.35,c.lab,'udf-step sr-interval')
+      : tx(0,t.y-y+G.tf*.34,c.lab,'udf-step sr-number');
+    return `<g class="udf-n sr-piece sr-${ink} ${die}${dim}${type}" data-site="${l}:${c.k}" data-key="${key}" data-id="ruler-${key}" data-label="${esc(label)}" data-shape="${shape}" role="button" aria-label="${esc(name)}" tabindex="${ln===selLane() && c.s===ln.cells[0].s ? 0 : -1}" transform="translate(${r1(t.x)},${r1(y)})">
+      <title>${esc(name)}</title>
+      <g class="udf-l-steps">${degree}</g>${cue}
+      <path class="udf-n-shape sr-face" data-radius="${r}" d="${window.IntervalMarks.path(shape,r)}"/>
+      <text class="udf-n-label sr-letter" x="0" y="${r1(size*.35)}" font-size="${r1(size)}" text-anchor="middle">${esc(label)}</text>
+    </g>`;
+  }
+  // Keep the lettering, rail and fret scale in the same print pass.
+  function railY(l) { return G.top(l) + G.BH/2; }
+  function modeIndex(end) {
+    const short = G.inset < 100, x = short ? 12 : 17, left = short ? 25 : 36;
+    const caption = 'udf-anno sr-caption' + (short ? ' is-small' : '');
+    const label = string ? 'String '+string.number+(short ? '' : ' · Frets') : (short ? 'Steps' : 'Semitones');
+    let index = tx(short ? G.inset/2 : left,G.TH/2+5,short ? 'Key' : 'Key · Drag to shift',caption)
+      + tx(short ? G.inset/2+2 : left,end+22,RON() ? 'Reading' : label,caption)
+      + `<path class="sr-slot" d="M${x} ${railY(0)}V${railY(M.lanes.length-1)}"/>`;
+    M.lanes.forEach((ln,l)=>{
+      const y = railY(l), peer = lesson.lines[1].l === l;
+      const cls = 'udf-anno sr-index' + (ln.matchFilter === false ? ' sr-row-dim' : '') + (ln.sel ? ' is-home' : peer ? ' is-peer' : '') + (short ? ' is-small' : '');
+      index += `<circle class="sr-notch" cx="${x}" cy="${y}" r="2.4"/>`;
+      const featured = !short && (ln.sel || peer);
+      index += tx(left,y+(featured ? -2 : short ? 4.5 : 6),short ? ln.l1 : ln.sc.m.n,cls);
+      if (!short) {
+        if (featured) index += tx(left,y+15,lt(ln.sc.lb[lesson.k])+' · '+ln.sc.nm[lesson.k],caption);
+        if (vampFor(ln.sc)) index += `<path class="sr-notch" d="M${G.inset-22} ${y-5}v10l8 -5Z"/>`;
+      }
+    });
+    return index;
+  }
+  function railPiece() {
+    const small = G.inset < 100, r = small ? 7 : 10;
+    return `<g class="udf-n s-dia sr-handle" data-shape="diamond" data-id="mode-selector" transform="translate(${small?12:17},${railY(lesson.lines[0].l)})">
+      <path class="udf-n-shape" data-radius="${r}" d="${window.IntervalMarks.path('diamond',r)}"/></g>`;
+  }
+  // High prints open circles directly over the paper. Reserve the inside
+  // of each one in the string itself so a wire never bisects a letter.
+  // Dash lengths follow the pitch order even when fret zero is on the right.
+  function stringGaps(ln) {
+    if (!G.inset) return '';
+    const radius = Math.min(G.WH,G.cw-1.8)/2, lengths = [];
+    let cursor = 0;
+    for (const c of ln.cells) {
+      if (c.home || c.k === lesson.k) continue;
+      const offset = c.s * G.cw;
+      lengths.push(r1(offset-radius-cursor), r1(2*radius));
+      cursor = offset+radius;
+    }
+    lengths.push(r1(12*G.cw-cursor)+1,0);
+    return ` stroke-dasharray="${lengths.join(' ')}"`;
+  }
+  function engraving() {
+    const lines = [], strings = [], frets = [], ticks = [], top = G.top(0)-4, end = G.H-G.RUN+2;
+    const x = s => r1(G.tc(s).x);
+    for(let s=0;s<M.span;s++) {
+      if (mod(M.base+s) !== M.sel.pc) ticks.push(`M${x(s)} ${G.TH-9}v4`);
+    }
+    if (st.view === 'parallel') {
+      for(let s=0;s<13;s++){
+        const label = String((string?.f || 0) + s);
+        const pivot = lesson?.kind === 'step' && (lesson.sc.p[lesson.k] === s || lesson.peer.p[lesson.k] === s);
+        lines.push(tx(x(s),end+22,label,pivot?'udf-anno sr-fret is-pivot':'udf-fretnum sr-fret'));
+        if (pivot) lines.push(`<path class="sr-target" d="M${x(s)-4} ${end+26}h8"/>`);
+        if (s<12) {
+          const at=r1((G.tc(s).x+G.tc(s+1).x)/2);
+          frets.push(`<line class="udf-fret sr-fret-rule" x1="${at}" y1="${top}" x2="${at}" y2="${end}"/>`);
+        }
+      }
+    }
+    if (G.inset) lines.push(modeIndex(end));
+    M.lanes.forEach((ln,l)=>{
+      const y = G.top(l) + G.WY + G.WH/2;
+      if (ln.C ? ln.mi === st.chord : ln.sel) lines.push(rr(G.lane(l),'udf-lane sr-sel-row','',2));
+      const guide = lesson?.kind === 'step' && !lesson.lines.some(line=>line.l===l);
+      if (!ln.C && !guide) strings.push(`<line class="udf-string sr-wire"${stringGaps(ln)} x1="${x(ln.off)}" y1="${y}" x2="${x(ln.off+12)}" y2="${y}"/>`);
+      if (l && lesson?.kind !== 'step') lines.push(`<path class="sr-divider" d="M1 ${G.top(l)-3}H${G.W-1}"/>`);
+    });
+    return `<path class="sr-ticks" d="${ticks.join('')}"/><g class="udf-l-frets">${frets.join('')}</g>
+      <g class="udf-l-strings">${strings.join('')}</g>${lines.join('')}`;
+  }
+  function strike(piece) {
+    if (!piece) return;
+    // Folio promotes a printed position on attack and returns it to ink.
+    // A repeated attack restarts the lamp without an intermediate release.
+    clearTimeout(piece.release);
+    if (!piece.classList.contains('is-sounding')) piece.classList.add('is-sounding');
+    else piece.dispatchEvent(new CustomEvent('fw-press',{bubbles:true,detail:{state:'strike'}}));
+    piece.release = setTimeout(()=>piece.classList.remove('is-sounding'),260);
+  }
+
   /* ---------- geometry ---------- */
   let M, G, OFF = 0;
   function geom(Mm) {
     const w = ruleEl.clientWidth || 360, short = innerHeight < 520 && innerWidth > innerHeight;
-    const D = short ? DENS.S : (EMB || w < 720) ? DENS.M : DENS.L;
-    const vw = scr.clientWidth || Math.max(200, w - 62), sp = Mm.span, nL = Mm.lanes.length;
+    const D = !SHEET ? (short ? DENS.S : (EMB || w < 720) ? DENS.M : DENS.L)
+      : w < 720 ? { ...DENS.M,TH:39,GT:5,LH:44,BH:44,WH:22,TY:9,WY:17,tf:13,fs:14 }
+      : { ...DENS.L,TH:52,GT:5,LH:63,BH:60,WH:36,TY:10,WY:21,tf:16,fs:18 };
+    const inset = lesson?.kind === 'step' ? gut.offsetWidth : 0, x0 = inset + PAD;
+    const vw = (scr.clientWidth || Math.max(200, w - 62)) - inset, sp = Mm.span, nL = Mm.lanes.length;
     const fit = Math.floor((vw - 2 * PAD) / sp);
-    const scroll = fit < 22, cw = scroll ? 30 : Math.min(64, fit);
-    const W = scroll ? 2 * PAD + sp * cw : vw, H = D.TH + D.GT + nL * D.LH - (D.LH - D.BH) + D.RUN;
+    const scroll = fit < (SHEET && st.view === 'parallel' ? 15 : 22);
+    const cw = scroll ? 30 : SHEET ? (vw - 2 * PAD) / sp : Math.min(64, fit);
+    // Fit the full octave and physical fret scale on a short desktop.
+    // Preserve fixed-size phone targets and the unmodified article grid.
+    if (SHEET && w >= 720 && innerWidth >= 1100 && innerHeight <= 850 && nL <= 7) {
+      const row = Math.min(62, Math.max(48, Math.floor((innerHeight-388)/7)));
+      Object.assign(D,{TH:44,GT:6,LH:row,BH:row-3,RUN:34,TY:9,WY:19,
+        WH:Math.min(33,row-24),fs:row<53?15:16,tf:row<53?13:14});
+    }
+    if (SHEET && cw < 22) { D.fs=12.5; D.tf=12; }
+    const W = inset + (scroll ? 2 * PAD + sp * cw : vw), H = D.TH + D.GT + nL * D.LH - (D.LH - D.BH) + D.RUN;
+    const flip = SHEET && !!string && ctx()?.hand === 'left';
+    const column = s => flip ? sp - 1 - s : s;
     const top = l => D.TH + D.GT + l * D.LH;
     return {
-      ...D, cw, scroll, W, H, x0: PAD, top,
-      lane: l => ({ x: PAD - 4, y: top(l), w: sp * cw + 8, h: D.BH }),
-      win: (l, s) => ({ x: PAD + s * cw + 2, y: top(l) + D.WY, w: cw - 4, h: D.WH }),
-      tag: (l, s) => ({ x: PAD + s * cw + cw / 2, y: top(l) + D.TY }),
-      cell: (l, s) => ({ x: PAD + s * cw, y: top(l), w: cw, h: D.BH }),
-      tape: { x: PAD - 4, y: 5, w: sp * cw + 8, h: D.TH - 10 }, tc: s => ({ x: PAD + s * cw + cw / 2, y: D.TH / 2 }),
+      ...D, cw, scroll, W, H, x0, inset, top, column, dir:flip ? -1 : 1,
+      lane: l => ({ x: x0 - 4, y: top(l), w: sp * cw + 8, h: D.BH }),
+      win: (l, s) => ({ x: x0 + column(s) * cw + 2, y: top(l) + D.WY, w: cw - 4, h: D.WH }),
+      tag: (l, s) => ({ x: x0 + column(s) * cw + cw / 2, y: top(l) + D.TY }),
+      cell: (l, s) => ({ x: x0 + column(s) * cw, y: top(l), w: cw, h: D.BH }),
+      tape: { x: x0 - 4, y: 5, w: sp * cw + 8, h: D.TH - 10 }, tc: s => ({ x: x0 + column(s) * cw + cw / 2, y: D.TH / 2 }),
     };
   }
   function tw(s, fs) { return [...String(s)].reduce((a, ch) => a + (/[iIl1jtfr ·()\.]/.test(ch) ? .32 : /[mwMW]/.test(ch) ? .82 : /[♭♯♮]/.test(ch) ? .5 : .55), 0) * fs; }
@@ -975,13 +1785,24 @@ function make(kind, api, h, cfg) {
   function draw() {
     const rw = ruleEl.clientWidth;
     const narrow = rw < 720; ruleEl.classList.toggle('narrow', narrow);
-    ruleEl.style.setProperty('--gw', narrow ? '62px' : (rw >= 1000 ? '188px' : '164px'));
+    ruleEl.style.setProperty('--gw', SHEET ? (narrow ? (rw < 355 ? '47px' : '55px') : rw < 850 ? '165px' : '195px') : narrow ? '62px' : (rw >= 1000 ? '188px' : '164px'));
     M = model();
+    const scale = st.view + M.sel.name + st.penta2;
+    if (SHEET && scale !== priorScale) {
+      direction = M.sel.i === 5 ? -1 : 1; omit = []; priorScale = scale;
+    }
     M.lanes.forEach(ln => { ln.full = ln.cells; });
-    if (narrow && st.view === 'parallel') { M.span = 12; M.lanes.forEach(ln => { ln.cells = ln.cells.filter(c => c.s < 12); }); }
+    if (SHEET) string = st.view === 'parallel' ? rulerString(window.IntervalInstruments?.current(ctx()),M.base) : null;
+    if (!SHEET && narrow && st.view === 'parallel') { M.span = 12; M.lanes.forEach(ln => { ln.cells = ln.cells.filter(c => c.s < 12); }); }
+    if (SHEET) lesson = st.view === 'chords' ? null : rulerLesson(M, string, direction, st.penta2, omit);
+    if (SHEET) {
+      ruleEl.classList.toggle('sr-parallel',lesson?.kind==='step');
+      if (lesson?.kind==='step' && narrow) ruleEl.style.setProperty('--gw',rw < 325 ? '49px' : '60px');
+    }
     G = geom(M);
     if (pendingRun != null) { st.run = 0; const sl = selLane(), s0 = sl.cells[0].s; let best = 0, bd = 99; for (let s = 0; s < M.span; s++) if (mod(M.base + s) === pendingRun) { const d = Math.abs(s - s0 - 3); if (d < bd) { bd = d; best = s; } } st.run = best; pendingRun = null; }
     const L = M.lanes, sp = M.span, T = G.tape, cw = G.cw;
+    let pieces = '';
     let lanes = '', clipN = '', clipH = '', fills = '', lamps = '', pools = '', tags = '', outl = '', marks = '', hits = '';
     const filterSet = (TOOL && st.filterOn && Array.isArray(st.filterPcs) && st.filterPcs.length && st.view !== 'chords') ? new Set(st.filterPcs.map(x => mod(x))) : null;
     const laneMatches = ln => {
@@ -996,6 +1817,15 @@ function make(kind, api, h, cfg) {
       const isSelRow = st.view === 'chords' ? ln.mi === st.chord : ln.sel;
       const b = G.lane(l); lanes += rr(b, 'sr-lane' + (isSelRow ? ' sel' : '') + dimCls, '', 9) + `<path class="sr-laneE${dimCls}" d="M${r1(b.x + 8)} ${r1(b.y + .5)}H${r1(b.x + b.w - 8)}"/>`;
       ln.cells.forEach(c => {
+        if (SHEET) {
+          const face = focusCell(l,c);
+          pieces += printedCell(ln,l,face,dimCls);
+          if(face.from != null && !G.inset) {
+            const p = G.win(l,face.from);
+            marks += `<path transform="translate(${p.x+p.w/2} ${p.y+p.h/2})" class="sr-ghost${dimCls}" d="${window.IntervalMarks.path('hex',Math.min(G.WH*.46,G.cw*.42))}"/>`;
+          }
+          return;
+        }
         const w = G.win(l, c.s); (c.home ? (clipH += rr(w)) : (clipN += rr(w)));
         fills += rr(w, 'sr-wf' + dimCls, ` data-k="${l}:${c.s}"`);
         lamps += rr(w, 'sr-lamp', ` data-g="${l}:${c.s}" fill="url(#${uid}L)"`);
@@ -1034,36 +1864,67 @@ function make(kind, api, h, cfg) {
       for (let s = 0; s < sp; s++) hits += rr(G.cell(l, s), 'sr-hit', ` data-l="${l}" data-s="${s}"`, 0);
     });
     if (RON() && st.run >= sp) st.run = st.run % 12;
-    const rx = G.x0 + (st.run || 0) * cw, yTop = 2, yBot = G.H - G.RUN + 6;
+    const rx = G.x0 + G.column(st.run || 0) * cw, yTop = 2, yBot = G.H - G.RUN + 6;
     const busyAt = (l, s) => L[l].cells.some(c => c.s === s || c.from === s) || (L[l].ghosts || []).includes(s);
-    const hair = (s, cls) => { const x = r1(G.x0 + s * cw + cw / 2); let d = `M${x} ${r1(T.y + T.h)}V${r1(G.top(0))}`; L.forEach((_, l) => { const t = G.top(l), nx = l < L.length - 1 ? G.top(l + 1) : yBot; if (!busyAt(l, s)) d += `M${x} ${r1(t)}V${r1(t + G.BH)}`; d += `M${x} ${r1(t + G.BH)}V${r1(nx)}`; }); return `<path class="${cls}" d="${d}"/>`; };
+    const hair = (s, cls) => { const x = r1(G.x0 + G.column(s) * cw + cw / 2); let d = `M${x} ${r1(T.y + T.h)}V${r1(G.top(0))}`; L.forEach((_, l) => { const t = G.top(l), nx = l < L.length - 1 ? G.top(l + 1) : yBot; if (!busyAt(l, s)) d += `M${x} ${r1(t)}V${r1(t + G.BH)}`; d += `M${x} ${r1(t + G.BH)}V${r1(nx)}`; }); return `<path class="${cls}" d="${d}"/>`; };
     let run = !RON() ? '' : `<rect class="sr-runG" x="${r1(rx)}" y="${yTop}" width="${cw}" height="${r1(yBot - yTop)}" rx="4"/><path class="sr-runE" d="M${r1(rx + .5)} ${yTop}V${r1(yBot)}M${r1(rx + cw - .5)} ${yTop}V${r1(yBot)}"/>` + hair(st.run, 'sr-runH');
     if (RON()) [st.run - 12, st.run + 12, st.run + 24].forEach(s => { if (s >= 0 && s < sp) run += hair(s, 'sr-runO'); });
-    const lets = L.map((ln, l) => { let t = ''; for (let s = -13; s <= sp + 12; s++) { const w = G.win(l, s), pc = mod(M.base + s), nm = ln.map[pc] || (ln.flat ? FL : SH)[pc]; t += tx(w.x + w.w / 2, w.y + w.h / 2 + 5, nm, 'sr-t' + l + '_' + s, w.w - 3, G.fs); } return t; }).join('');
-    let tl = ''; for (let s = -13; s <= sp + 12; s++) { const p = G.tc(s), pc = mod(M.base + s), inS = M.ctx.map[pc]; tl += tx(p.x, p.y + 5, inS || (M.ctx.flat ? FL : SH)[pc], 'sr-tt' + (inS ? (pc === M.sel.pc ? ' th' : ' ts') : ''), cw - 3, 15); }
-    const z = G.tc(0);
-    const ridges = Array.from({ length: Math.ceil(T.w / 6) }, (_, i) => `M${r1(T.x + 3 + i * 6)} ${T.y + T.h - 3}v2`).join('');
+    const lets = SHEET ? '': L.map((ln, l) => { let t = ''; for (let s = -13; s <= sp + 12; s++) { const w = G.win(l, s), pc = mod(M.base + s), nm = ln.map[pc] || (ln.flat ? FL : SH)[pc]; t += tx(w.x + w.w / 2, w.y + w.h / 2 + 5, nm, 'sr-t' + l + '_' + s, w.w - 3, G.fs); } return t; }).join('');
+    const peer = SHEET && lesson?.kind === 'step' ? lesson.peer : null;
+    const headFlat = M.ctx.flat || !!peer?.flat;
+    let tl = '';
+    for (let s = SHEET ? -1 : -13; s <= (SHEET ? sp : sp + 12); s++) {
+      const p = G.tc(s), pc = mod(M.base + s), inS = M.ctx.map[pc];
+      const name = inS || peer?.map?.[pc] || (headFlat ? FL : SH)[pc];
+      const stamp = SHEET ? 'udf-anno sr-tt' + (s<0 || s>=sp ? ' sr-extra' : '') : 'sr-tt';
+      tl += tx(p.x,p.y+5,name,stamp + (inS ? (pc===M.sel.pc ? ' th' : ' ts') : ''),cw-3,15);
+    }
+    const z = G.tc(SHEET && M.parent ? selLane().off : 0);
+    const ridges = SHEET ? null : Array.from({ length: Math.ceil(T.w / 6) }, (_, i) => `M${r1(T.x + 3 + i * 6)} ${T.y + T.h - 3}v2`).join('');
     svg.setAttribute('width', G.W); svg.setAttribute('height', G.H); svg.setAttribute('viewBox', `0 0 ${G.W} ${G.H}`);
     svg.style.fontSize = G.fs + 'px'; svg.classList.toggle('m', !!G.m);
-    svg.innerHTML = `<defs><radialGradient id="${uid}L" cx=".5" cy=".5" r=".72" fx=".5" fy=".44"><stop offset="0" class="sr-l0"/><stop offset=".35" class="sr-l1"/><stop offset=".7" class="sr-l2"/><stop offset="1" class="sr-l3"/></radialGradient><radialGradient id="${uid}P">${[[0, 1], [.167, 1], [.333, .82], [.5, .37], [.667, .16], [.833, .06], [1, 0]].map(([o, a]) => `<stop offset="${o}" class="sr-p0" stop-opacity="${a}"/>`).join('')}</radialGradient><clipPath id="${uid}N">${clipN}</clipPath><clipPath id="${uid}H">${clipH}</clipPath><clipPath id="${uid}T">${rr(T, '', '', 8)}</clipPath></defs>`
-      + rr(T, 'sr-tape', '', 8) + `<g clip-path="url(#${uid}T)"><g class="mv">${tl}</g><path class="sr-tapeE" d="${ridges}"/></g><path class="sr-idx" d="M${r1(z.x - 6)} ${r1(T.y + T.h + 2)}l6 7l6 -7z"/>`
-      + lanes + pools + fills + lamps + `<g clip-path="url(#${uid}N)"><g class="mv sr-ln" style="font-size:${G.fs}px">${lets}</g></g><g clip-path="url(#${uid}H)"><g class="mv sr-lr" style="font-size:${G.fs}px">${lets}</g></g>` + outl + run + `<g style="font-size:${G.tf}px">` + tags + marks + '</g>' + hits;
+    const index = `<path class="sr-idx" d="M${r1(z.x - 6)} ${r1(T.y + T.h + 2)}l6 7l6 -7z"/>`;
+    if (SHEET) {
+      // Folio measures these print layers and physical pieces together.
+      // The same SVG is the readable Flat version and owns all interaction.
+      svg.style.setProperty('--rt',G.tf+'px');
+      svg.style.setProperty('--ri',G.fs+'px');
+      svg.innerHTML = `<g class="udf-l-annos">
+        <g class="mv">${tl}</g>${index}
+        ${engraving()}${marks}${run}</g><g class="udf-l-notes">${G.inset ? railPiece() : ''}${pieces}</g>${hits}`;
+      for (const g of svg.querySelectorAll('.udf-n')) g.__n = {kind:'note',shape:g.dataset.shape};
+    } else svg.innerHTML = `<defs><radialGradient id="${uid}L" cx=".5" cy=".5" r=".72" fx=".5" fy=".44"><stop offset="0" class="sr-l0"/><stop offset=".35" class="sr-l1"/><stop offset=".7" class="sr-l2"/><stop offset="1" class="sr-l3"/></radialGradient><radialGradient id="${uid}P">${[[0, 1], [.167, 1], [.333, .82], [.5, .37], [.667, .16], [.833, .06], [1, 0]].map(([o, a]) => `<stop offset="${o}" class="sr-p0" stop-opacity="${a}"/>`).join('')}</radialGradient><clipPath id="${uid}N">${clipN}</clipPath><clipPath id="${uid}H">${clipH}</clipPath><clipPath id="${uid}T">${rr(T, '', '', 8)}</clipPath></defs>`
+      + rr(T, 'sr-tape', '', 8) + `<g clip-path="url(#${uid}T)"><g class="mv">${tl}</g><path class="sr-tapeE" d="${ridges}"/></g>${index}`
+      + (lanes + pools + fills + lamps + `<g clip-path="url(#${uid}N)"><g class="mv sr-ln" style="font-size:${G.fs}px">${lets}</g></g><g clip-path="url(#${uid}H)"><g class="mv sr-lr" style="font-size:${G.fs}px">${lets}</g></g>` + outl + run + `<g style="font-size:${G.tf}px">` + tags + marks + '</g>') + hits;
     Object.assign(grab.style, { left: T.x + 'px', top: T.y + 'px', width: T.w + 'px', height: T.h + 'px' });
-    Object.assign(runh.style, { left: r1(rx + cw / 2 - 23) + 'px', top: (G.H - G.RUN + 6) + 'px', height: (G.RUN - 8) + 'px' });
+    Object.assign(runh.style, { left: r1(Math.max(0,Math.min(G.W-46,rx + cw / 2 - 23))) + 'px', top: (G.H - G.RUN + 6) + 'px', height: (G.RUN - 8) + 'px' });
     runh.hidden = !RON();
     const rpc = mod(M.base + (st.run || 0)); runh.textContent = M.ctx.map[rpc] || (M.ctx.flat ? FL : SH)[rpc];
     runh.setAttribute('aria-valuenow', st.run); runh.setAttribute('aria-valuetext', 'Reading ' + runh.textContent);
     grab.setAttribute('aria-valuenow', st.tonic); grab.setAttribute('aria-valuetext', 'Key ' + M.sel.name);
+    if (SHEET) svg.setAttribute('role','group');
     svg.setAttribute('aria-label', `Slide rule: ${M.sel.name}, ${VIEWS.find(v => v[0] === st.view)[1].toLowerCase()} view`);
     drawGutter(); applyOff(); drawMini();
+    if (SHEET) {
+      if (st.view === 'parallel') gut.lastElementChild.innerHTML = RON() ? 'Reading' :
+        string ? '<b>String '+string.number+'</b>'+(narrow ? '' : ' · Frets') : (narrow ? 'Steps' : 'Semitones');
+      teach();
+    }
   }
   function drawGutter() {
     const narrow = ruleEl.classList.contains('narrow');
-    gut.innerHTML = `<div class="ivsr-gt" style="height:${G.TH}px;margin-bottom:${G.GT}px">${narrow ? '<b>Tape</b>key' : '<b>Tape</b>drag for key'}</div>`
-      + M.lanes.map((ln, l) => { const vp = (!narrow && st.view !== 'chords') ? vampFor(ln.sc) : null; const hideName = !!(TOOL && st.recallOn && quizState && quizState.laneIdx === l && !quizState.done); const titleTxt = hideName ? '??? Mode' : (narrow ? (ln.n1 || ln.l1) : ln.title); const subTxt = hideName ? 'Name this row' : (narrow ? ln.l2 : ln.sub); const btnHtml = `<button type="button" class="ivsr-lk" data-l="${l}" aria-pressed="${st.view === 'chords' ? ln.mi === st.chord : ln.sel}" style="height:${G.BH}px" title="${esc(titleTxt + (subTxt ? ' · ' + subTxt : ''))}"><b>${esc(titleTxt)}</b>${subTxt ? `<small>${esc(subTxt)}</small>` : ''}</button>`; return `<div class="ivsr-lk-wrap${ln.matchFilter === false ? ' is-dim' : ''}" style="height:${G.BH}px;margin-bottom:${G.LH - G.BH}px">${btnHtml}${vp ? `<button type="button" class="ivsr-vamp" data-vamp="${l}" aria-label="Play ${esc(ln.sc.m.n)} vamp (${esc(vp.label)})" title="Play ${esc(vp.label)} vamp">${I.play}</button>` : ''}</div>`; }).join('')
+    const tape = SHEET ? (narrow ? '<b>Key</b>' : '<b>Key</b> · Drag to shift') : (narrow ? '<b>Tape</b>key' : '<b>Tape</b>drag for key');
+    gut.innerHTML = `<div class="ivsr-gt" style="height:${G.TH}px;margin-bottom:${G.GT}px">${tape}</div>`
+      + M.lanes.map((ln, l) => { const vp = (!narrow && st.view !== 'chords') ? vampFor(ln.sc) : null; const titleTxt = narrow ? (ln.n1 || ln.l1) : ln.title; const subTxt = narrow ? ln.l2 : ln.sub; const btnHtml = `<button type="button" class="ivsr-lk" data-l="${l}" ${G.inset ? `aria-label="${esc(ln.title)}"` : ''} aria-pressed="${st.view === 'chords' ? ln.mi === st.chord : ln.sel}" style="height:${G.BH}px" title="${esc(titleTxt + (subTxt ? ' · ' + subTxt : ''))}"><b>${esc(titleTxt)}</b>${subTxt ? `<small>${esc(subTxt)}</small>` : ''}</button>`; return `<div class="ivsr-lk-wrap${ln.matchFilter === false ? ' is-dim' : ''}" style="height:${G.BH}px;margin-bottom:${G.LH - G.BH}px">${btnHtml}${vp ? `<button type="button" class="ivsr-vamp" data-vamp="${l}" aria-label="Play ${esc(ln.sc.m.n)} vamp (${esc(vp.label)})" title="Play ${esc(vp.label)} vamp">${I.play}</button>` : ''}</div>`; }).join('')
       + `<div class="ivsr-gt" style="height:${G.RUN - G.LH + G.BH}px">${RON() ? (narrow ? '<b>Note</b>' : '<b>Reading</b>drag the tab') : (narrow ? 'Tap a note' : '<b>Read a note</b>tap any window')}</div>`;
   }
-  function applyOff() { const t = `translate(${r1(OFF)} 0)`; svg.querySelectorAll('.mv').forEach(g => g.setAttribute('transform', t)); }
+  function applyOff() {
+    const x = r1(G.dir*OFF);
+    svg.querySelectorAll('.mv').forEach(g => {
+      if (SHEET) g.classList.toggle('in-motion',!!x);
+      g.setAttribute('transform',`translate(${x} 0)`);
+    });
+  }
 
   /* ---------- overview strip and edge fades (only when the rule pans) ---------- */
   const mini = R.mini, ms = R.ms;
@@ -1088,15 +1949,17 @@ function make(kind, api, h, cfg) {
   function panTo(l) { if (!G || !G.scroll) return; const ln = M.lanes[l]; if (!ln) return; const x = G.x0 + ln.off * G.cw - 24; scr.scrollTo({ left: Math.max(0, x), behavior: motionOff() ? 'auto' : 'smooth' }); }
 
   /* ---------- sound ---------- */
-  const midiOf = s => 52 + mod(M.base - 4) + s;
+  const midiOf = s => (string?.midi ?? 52 + mod(M.base - 4)) + s;
   let busyT = 0;
-  function setBusy(on) { R.bar.classList.toggle('is-playing', !!on); R.hear.classList.toggle('is-on', !!on); R.hear.innerHTML = (on ? ic('stop') : ic('play')) + `<span class="ivsr-hl">${on ? 'Stop' : 'Hear'}</span>`; }
+  function setBusy(on) { if(SHEET) R.hear.setAttribute('aria-label',on?'Stop':st.view==='chords'?'Hear chord':'Hear scale'); R.bar.classList.toggle('is-playing', !!on); R.hear.classList.toggle('is-on', !!on); R.hear.innerHTML = (on ? ic('stop') : ic('play')) + `<span class="ivsr-hl">${on ? 'Stop' : !SHEET ? 'Hear' : st.view === 'chords' ? 'Hear chord' : 'Hear scale'}</span>`; }
   function light(key) {
     if (!key) return;
+    if (SHEET) strike(svg.querySelector(`[data-key="${key}"]`));
     [svg.querySelector(`[data-k="${key}"]`), svg.querySelector(`[data-g="${key}"]`), svg.querySelector(`[data-p="${key}"]`), svg.querySelector(`[data-h="${key}"]`), root.querySelector(`.ivsr-chip[data-k="${key}"]`), ...svg.querySelectorAll('.sr-t' + key.replace(':', '_'))].forEach(x => { if (x) { x.classList.add('lit'); setTimeout(() => x.classList.remove('lit'), 200); } });
   }
   function note(m, key) { AU.unlock(); AU.note(m); light(key); }
   function play(ev, label) {
+    if (takeJob) stopAll();
     AU.unlock(); setBusy(true); clearTimeout(busyT);
     AU.score(ev, { tempo: 300, label: label || M.sel.name, onStep: e => (e.keys || [e.key]).forEach(light), onDone: () => setBusy(false) });
   }
@@ -1142,16 +2005,13 @@ function make(kind, api, h, cfg) {
       if (ac.state === 'suspended') ac.resume();
       const rootMidi = 40 + mod(st.tonic - 4); // E2..D#3 range
       const f1 = 440 * Math.pow(2, (rootMidi - 69) / 12);
-      const f5 = 440 * Math.pow(2, (rootMidi + 7 - 69) / 12);
       const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
       const gain = ac.createGain(); gain.gain.setValueAtTime(0.0001, ac.currentTime);
       gain.gain.linearRampToValueAtTime(Math.max(0.005, 0.14 * volScale), ac.currentTime + 0.14);
       const o1 = ac.createOscillator(); o1.type = 'triangle'; o1.frequency.value = f1;
-      const o5 = ac.createOscillator(); o5.type = 'sine'; o5.frequency.value = f5;
-      const g5 = ac.createGain(); g5.gain.value = 0.65;
-      o1.connect(lp); o5.connect(g5).connect(lp); lp.connect(gain).connect(ac.destination);
-      o1.start(); o5.start();
-      droneNodes = { ctx: ac, gain, oscs: [o1, o5] };
+      o1.connect(lp); lp.connect(gain).connect(ac.destination);
+      o1.start();
+      droneNodes = { ctx: ac, gain, oscs: [o1] };
       droneOn = true;
       if (R.drone) R.drone.setAttribute('aria-pressed', 'true');
     } catch (e) { droneOn = false; }
@@ -1161,10 +2021,8 @@ function make(kind, api, h, cfg) {
     try {
       const rootMidi = 40 + mod(st.tonic - 4);
       const f1 = 440 * Math.pow(2, (rootMidi - 69) / 12);
-      const f5 = 440 * Math.pow(2, (rootMidi + 7 - 69) / 12);
       const now = droneNodes.ctx.currentTime;
       droneNodes.oscs[0].frequency.setTargetAtTime(f1, now, 0.04);
-      droneNodes.oscs[1].frequency.setTargetAtTime(f5, now, 0.04);
     } catch (e) {}
   }
   function playVamp(l) {
@@ -1196,12 +2054,23 @@ function make(kind, api, h, cfg) {
     if (map[st.tab]) st.tab = map[st.tab];
     if (!tabsFor().some(t => t[0] === st.tab)) st.tab = tabsFor()[0][0];
   }
+  let expanded = false;
   function inspector() {
     fixTab();
+    const fold = lesson?.kind === 'step';
+    if (SHEET) {
+      R.tabs.setAttribute('role',fold ? 'group' : 'tablist');
+      R.pane.setAttribute('role',fold ? 'region' : 'tabpanel');
+      R.pane.id = uid+'-detail';
+      R.pane.hidden = fold && !expanded;
+    }
     const pc = mod(M.base + (st.run || 0)), rn = RON() ? (M.ctx.map[pc] || (M.ctx.flat ? FL : SH)[pc]) : '';
     const nb = st.view !== 'chords' ? neighbours(selLane().sc).length : 0;
-    R.tabs.innerHTML = tabsFor().map(([id, lab]) => `<button type="button" role="tab" id="${uid}-${id}" data-tab="${id}" aria-selected="${st.tab === id}" tabindex="${st.tab === id ? 0 : -1}" class="${st.tab === id ? 'is-on' : ''}">${lab}${id === 'run' && rn ? `<small>${esc(rn)}</small>` : id === 'near' && nb ? `<small>${nb}</small>` : ''}</button>`).join('');
+    R.tabs.innerHTML = tabsFor().map(([id, lab]) => fold
+      ? `<button type="button" id="${uid}-${id}" data-tab="${id}" aria-controls="${uid}-detail" aria-expanded="${expanded && st.tab === id}" class="${expanded && st.tab === id ? 'is-on' : ''}">${lab}</button>`
+      : `<button type="button" role="tab" id="${uid}-${id}" data-tab="${id}" aria-selected="${st.tab === id}" tabindex="${st.tab === id ? 0 : -1}" class="${st.tab === id ? 'is-on' : ''}">${lab}${id === 'run' && rn ? `<small>${esc(rn)}</small>` : id === 'near' && nb ? `<small>${nb}</small>` : ''}</button>`).join('');
     R.pane.setAttribute('aria-labelledby', `${uid}-${st.tab}`);
+    if (fold && !expanded) return;
     if (st.tab === 'neck') { paneNeck(); return; }
     R.pane.innerHTML = ({ scale: paneScale, near: paneNear, run: paneRun, chord: paneChord, row: paneRow }[st.tab] || paneScale)();
   }
@@ -1213,6 +2082,11 @@ function make(kind, api, h, cfg) {
     const vp = vampFor(sc);
     const brg = diatonicBridge(sc.p);
     const acts = [btn('Hear scale', 'hear-scale', ic('play'), 'is-primary')];
+    if (!SHEET && APP && TOOL && st.view === 'parallel' && f.id === 'diatonic') {
+      // Start with the selected mode and its closest neighbour in brightness.
+      const first = [1,3,4,0,1,3,5][sc.i];
+      acts.push(`<a class="iv-btn is-quiet" data-k="sr-parallel" href="#/library/practice?step=modes&amp;home=${encodeURIComponent(sc.nm[0])}&amp;pair=${first}&amp;from=modes">Practise parallel modes</a>`);
+    }
     if (vp) acts.push(btn(`Vamp (${vp.label})`, 'hear-vamp', ic('play'), 'is-quiet'));
     acts.push(btn('Hear home chord', 'hear-home', '', 'is-quiet'));
     if (APP) acts.push(btn('Open on Neck', 'open-neck', '', 'is-quiet'));
@@ -1241,6 +2115,7 @@ function make(kind, api, h, cfg) {
     return `<p class="ivsr-note">Change one note of <b>${esc(sc.name)}</b> and you land on these. Tap one to go there.</p><div class="ivsr-nbs">${nb.length ? nb.map(x => `<button type="button" class="ivsr-nb" data-go="${x.f.id},${x.i}"><b>${esc(x.from)}→${esc(x.to)}</b>${esc(sc.nm[0] + ' ' + x.name)}</button>`).join('') : '<span class="ivsr-note">Nothing in the library is a single note away.</span>'}</div>${extra}`;
   }
   function paneRun() {
+    if (SHEET && !RON()) return '<h3 class="ivsr-h3">Read one note across every row</h3><p class="ivsr-note">Tap a marker. Follow its column to see how the same pitch can be a third in one scale and a sixth in another. Drag the tab below the ruler to try another pitch.</p>';
     if (!RON()) return `<h3 class="ivsr-h3">Read one note across every row</h3><p class="ivsr-note">Tap any window on the rule. A blue column marks that note in every row, and this tab lists the job it does in each one: the same pitch can be a 3 from one home and a 6 from another. Drag the blue tab under the rule to slide along; tap <b>Clear</b> to put it away.</p>`;
     const L = M.lanes, pc = mod(M.base + st.run), nm = M.ctx.map[pc] || (M.ctx.flat ? FL : SH)[pc];
     const hit = L.map(ln => (ln.full || ln.cells).find(c => c.pc === pc && c.lab !== '8'));
@@ -1264,7 +2139,9 @@ function make(kind, api, h, cfg) {
   let neckHost = null, board = null;
   function paneNeck() {
     if (!neckHost) neckHost = Object.assign(document.createElement('div'), { className: 'iv-tool-neck ivsr-neck' });
-    const cap = st.view === 'chords' ? 'Diamonds are the chord root; red is home; faint dots are the rest of the scale. Tap a note to hear it and read it across the rule.' : 'Red is home; blue marks the characteristic notes. Tap a note to hear it and read it across the rule.';
+    const cap = st.view === 'chords'
+      ? 'Diamonds mark chord roots. The faint dots fill in the scale. Tap a note to hear where it falls on the ruler.'
+      : 'Squares mark home. Tap a note to hear it and trace it across the ruler.';
     if (neckHost.parentNode !== R.pane) { R.pane.replaceChildren(neckHost, Object.assign(document.createElement('p'), { className: 'ivsr-neckcap', textContent: cap })); }
     else R.pane.lastChild.textContent = cap;
     try {
@@ -1277,7 +2154,7 @@ function make(kind, api, h, cfg) {
     const inst = api.instrument(), c = ctx() || {}, to = Math.min(inst.frets, 12), chords = st.view === 'chords';
     const ln = selLane(), sc = ln.sc, runPc = RON() ? mod(M.base + st.run) : -1, notes = [];
     const cn = charNotes(sc), blue = new Set(cn && !chords ? cn.ks : []);
-    for (let s = 0; s < inst.strings; s++) for (let f = inst.minFret || 0; f <= to; f++) {
+    for (let s = 0; s < inst.strings; s++) for (let f = inst.lowFret(s); f <= to; f++) {
       const midi = inst.midiAt(s, f), pc = mod(midi);
       let n = null;
       if (chords) {
@@ -1291,15 +2168,50 @@ function make(kind, api, h, cfg) {
       if (!n) continue;
       notes.push({ id: `${s}:${f}`, s, f, midi, kind: n.kind, tone: n.tone, shape: n.shape, label: n.label, sub: '', ring: pc === runPc && n.kind !== 'ghost' ? 'selected' : undefined, title: `${n.name}${n.label ? ' (' + n.label + ')' : ''}, string ${inst.strings - s}, ${f ? 'fret ' + f : 'open'}` });
     }
-    return { label: chords ? `${ln.C.name} in ${sc.name}` : sc.name, inst: { strings: inst.strings, tuning: inst.tuning, frets: to, capo: inst.capo }, neck: { from: 0, to }, orientation: 'h', leftHanded: c.hand === 'left', fretNumbers: 'physical', stringNames: (inst.openSpellings || []).map(spName), notes, regions: [], links: [], steps: [], ribbons: [], badges: [], marks: [], annotations: [], rail: null, isolate: null, activeString: null, describe: (s, f) => `String ${inst.strings - s}, ${f ? `fret ${f}` : 'open'}`, stringSpacing: innerHeight < 480 && innerWidth > innerHeight ? 26 : undefined };
+    return { label: chords ? `${ln.C.name} in ${sc.name}` : sc.name, inst: { strings: inst.strings, tuning: inst.tuning, starts: inst.starts, frets: to, capo: inst.capo }, neck: { from: 0, to }, orientation: 'h', leftHanded: c.hand === 'left', fretNumbers: 'physical', stringNames: (inst.openSpellings || []).map(spName), notes, regions: [], links: [], steps: [], ribbons: [], badges: [], marks: [], annotations: [], rail: null, isolate: null, activeString: null, describe: (s, f) => `String ${inst.strings - s}, ${f ? `fret ${f}` : 'open'}`, stringSpacing: innerHeight < 480 && innerWidth > innerHeight ? 26 : undefined };
   }
   function neckTap(s, f) {
-    const midi = api.instrument().midiAt(s, f), pc = mod(midi); AU.unlock(); AU.note(midi);
+    const inst = api.instrument();
+    if (!inst.playable(s, f)) return;
+    const midi = inst.midiAt(s, f);
+    if (!Number.isFinite(midi)) return;
+    // The shared board supplies the exact string and fret during this call.
+    const pc = mod(midi); AU.unlock(); AU.note(midi);
     const at = st.run == null ? selLane().cells[0].s : st.run; let best = at, bd = 99; for (let c = 0; c < M.span; c++) if (mod(M.base + c) === pc && Math.abs(c - at) < bd) { bd = Math.abs(c - at); best = c; }
     if (best !== st.run) { st.run = best; runTouched = true; refresh(); }
   }
 
   /* ---------- reading one note across every row ---------- */
+  // A tap singles out a window. The runner measures the same column
+  // against home, independent of how many other rows contain the pitch.
+  function intervalName(gap, degree) {
+    return ['unison','minor second','major second','minor third','major third','perfect fourth',
+      degree==='♯4'?'augmented fourth':degree==='♭5'?'diminished fifth':'tritone','perfect fifth','minor sixth','major sixth',
+      'minor seventh','major seventh','octave'][gap];
+  }
+  function readInterval(){
+    if (!SHEET) return;
+    const button = R.interval;
+    button.hidden = !RON() || st.view !== 'parallel';
+    if (button.hidden) return;
+    const gap = st.run;
+    const lane = M.lanes.find(ln=>ln.sel && ln.cells.some(c=>c.s===gap)) || M.lanes.find(ln=>ln.cells.some(c=>c.s===gap));
+    const c = lane?.cells.find(n=>n.s===gap);
+    const name = intervalName(gap,c?.lab);
+    const letter = M.ctx.map[mod(M.base+gap)] || (M.ctx.flat ? FL : SH)[mod(M.base+gap)];
+    const at = string ? `String ${string.number} · ${string.f+gap ? 'Fret '+(string.f+gap) : 'Open'}` : `${gap} semitone${gap===1?'':'s'}`;
+    const intro = document.createElement('strong');
+    intro.className = 'sr-measure';
+    intro.textContent = `${at} · ${M.sel.nm[0]} → ${letter} · ${name}`;
+    R.readT.prepend(intro);
+    button.onclick = () => {
+      const l = M.lanes.indexOf(lane || selLane());
+      const a = midiOf(0), b = midiOf(gap), home = l+':0', end = c ? l+':'+gap : null;
+      stopAll();
+      play([{midi:a,at:0,len:2.4,key:home},{midi:b,at:2.5,len:2.4,key:end},
+        {midis:gap?[a,b]:[a],at:5.5,len:4,keys:[home,end]}], intro.textContent);
+    };
+  }
   function readLine() {
     if (!RON()) return '';
     const pc = mod(M.base + st.run), nm = esc(M.ctx.map[pc] || (M.ctx.flat ? FL : SH)[pc]);
@@ -1329,31 +2241,19 @@ function make(kind, api, h, cfg) {
 
   /* ---------- controls ---------- */
   const LG = (kd, txt) => { const s = { home: '<rect x="2" y="2" width="16" height="12" rx="2" fill="var(--sr-ac)"/>', ct: '<rect x="1" y="2" width="18" height="12" rx="6" fill="var(--sr-i1)"/>', blue: '<path d="M5 2h10l4 6-4 6H5L1 8z" fill="var(--sr-b)"/>', root: '<path d="M10 1l7 7-7 7-7-7z" fill="var(--sr-ac)"/>', lit: '<defs><radialGradient id="ivsrLgLamp" cx=".5" cy=".5" r=".72" fx=".5" fy=".4"><stop offset="0" class="sr-l0"/><stop offset=".35" class="sr-l1"/><stop offset=".7" class="sr-l2"/><stop offset="1" class="sr-l3"/></radialGradient><radialGradient id="ivsrLgPool"><stop offset="0" class="sr-p0" stop-opacity=".9"/><stop offset=".33" class="sr-p0" stop-opacity=".3"/><stop offset=".67" class="sr-p0" stop-opacity=".06"/><stop offset="1" class="sr-p0" stop-opacity="0"/></radialGradient></defs><circle cx="10" cy="8" r="10" fill="url(#ivsrLgPool)" style="mix-blend-mode:multiply;opacity:.55"/><rect x="4" y="3" width="12" height="10" rx="2.5" fill="url(#ivsrLgLamp)" stroke="var(--sr-ln)" stroke-width=".8"/>', run: '<rect x="5" y="0" width="10" height="16" rx="2" fill="var(--sr-i1)" opacity=".08"/><path d="M10 0v16" stroke="var(--sr-i1)" stroke-width="1.4"/>', ghost: '<rect x="2" y="2" width="16" height="12" rx="2" fill="none" stroke="var(--sr-i3)" stroke-dasharray="3 2"/>', avoid: '<rect x="2" y="2" width="16" height="12" rx="3" fill="none" stroke="var(--sr-ac)" stroke-width="1.6" stroke-dasharray="2 2.2"/>' }[kd]; return `<span><svg viewBox="0 0 20 16" aria-hidden="true">${s}</svg>${txt}</span>`; };
-  function nextQuizQuestion() {
-    if (!M || !M.lanes || !M.lanes.length) return;
-    const pool = M.lanes.map((ln, idx) => ({ ln, idx })).filter(x => x.ln.sc && x.ln.sc.p.length === 7);
-    if (!pool.length) return;
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    const cn = charNotes(pick.ln.sc);
-    const charTxt = cn && cn.text.length ? cn.text.join(' ') : '1 3 5';
-    const others = pool.filter(x => x.idx !== pick.idx).sort(() => Math.random() - 0.5).slice(0, 3);
-    const opts = [pick, ...others].sort((a, b) => a.idx - b.idx);
-    quizState = {
-      laneIdx: pick.idx,
-      modeName: pick.ln.sc.m.n,
-      fullName: pick.ln.sc.name,
-      itemKey: `${F().id}:${pick.ln.mi}`,
-      prompt: `Row hidden: which mode of ${pick.ln.sc.nm[0]} carries characteristic degree ${charTxt}?`,
-      options: opts.map(o => ({ idx: o.idx, label: o.ln.sc.m.n })),
-      done: false,
-      ok: false,
-      chosen: null,
-    };
+  function rulerKey() {
+    const chords = st.view === 'chords', p = st.penta2 && !chords, parallel = st.view === 'parallel';
+    const items = [{role:'root',home:parallel,words:chords ? 'Chord root' : parallel ? 'Root + home' : 'Mode root'}];
+    if (lesson?.kind !== 'step') items.push({role:'home',words:M.parent ? 'Parent key' : 'Home'});
+    if (lesson?.kind !== 'step') items.push({role:'tone',words:p ? 'Pentatonic' : 'Chord tone'});
+    if (!chords) items.push({role:'colour',words:p ? 'Added note' : parallel ? 'Moved note' : 'Colour note'});
+    const ghost = parallel && !p && !G.inset ? `<span><svg viewBox="-10 -10 20 20" aria-hidden="true"><path class="sr-ghost" d="${window.IntervalMarks.path('hex',8)}"/></svg>Other position</span>` : '';
+    const hint = lesson?.kind === 'step' ? `<span class="sr-drag-hint">Drag the red diamond up or down to hear each change over ${M.sel.nm[0]}.</span>` : '';
+    return items.map(x=>'<span>'+window.IntervalMarks.symbol(x.role,x.home)+x.words+'</span>').join('') + ghost + hint;
   }
   function renderSr2Strips() {
     if (!TOOL) return;
     if (R.filterBtn) R.filterBtn.setAttribute('aria-pressed', String(!!st.filterOn));
-    if (R.recallBtn) R.recallBtn.setAttribute('aria-pressed', String(!!st.recallOn));
     // 1. Reverse Pitch-Class Filter bar
     if (R.pcbar) {
       R.pcbar.hidden = !(st.filterOn && st.view !== 'chords');
@@ -1367,26 +2267,11 @@ function make(kind, api, h, cfg) {
             const on = set.has(pc);
             return `<button type="button" class="ivsr-pcbtn" data-fpc="${pc}" aria-pressed="${on}">${esc(M.ctx.map[pc] || names[pc])}</button>`;
           }).join('')
-          + `<button type="button" class="ivsr-pcbtn" data-act="fpc-live" aria-pressed="${!!st.filterLive}" title="Feed live Listen chromagram into note filter">Live</button>`
+          + `<button type="button" class="ivsr-pcbtn" data-act="fpc-live" aria-pressed="${!!st.filterLive}" title="Filter by the notes you play">Live</button>`
           + (set.size ? `<button type="button" class="iv-btn is-quiet is-small" data-act="fpc-clear">Clear</button>` : '');
       }
     }
-    // 2. In-place Recall SRS micro-quiz
-    if (R.quiz) {
-      R.quiz.hidden = !st.recallOn;
-      if (st.recallOn) {
-        if (!quizState) nextQuizQuestion();
-        if (quizState) {
-          R.quiz.innerHTML = `<p class="ivsr-quiz-q"><b>Recall:</b> ${esc(quizState.done ? (quizState.ok ? `Right — ${quizState.fullName}!` : `It’s ${quizState.fullName}.`) : quizState.prompt)}</p>`
-            + `<div class="ivsr-quiz-opts">`
-            + (quizState.done
-              ? `<button type="button" class="iv-btn is-quiet is-small" data-act="quiz-hear">${ic('play')}<span>Hear</span></button><button type="button" class="iv-btn is-primary is-small" data-act="quiz-next">Next</button>`
-              : quizState.options.map(o => `<button type="button" class="iv-btn is-quiet is-small" data-qans="${o.idx}">${esc(o.label)}</button>`).join(''))
-            + `</div>`;
-        }
-      }
-    }
-    // 3. Degree column bar (stacked-thirds spine arcs + avoid ring + parallel borrowed chords)
+    // 2. Degree column bar (stacked-thirds spine arcs + avoid ring + parallel borrowed chords)
     if (R.degbar) {
       const sc = selLane().sc;
       R.degbar.hidden = !(sc && sc.p.length === 7 && st.view !== 'chords');
@@ -1441,6 +2326,15 @@ function make(kind, api, h, cfg) {
     else if (PLAIN) R.legend.innerHTML = LG('home', 'Home') + LG('lit', 'Sounding') + (RON() ? LG('run', 'Note you’re reading') : '');
     else R.legend.innerHTML = st.view === 'chords' ? LG('root', 'Chord root') + LG('home', 'Home') + LG('ct', 'Chord tone') + LG('avoid', 'Avoid (½-step rub)') + LG('lit', 'Sounding') + (RON() ? LG('run', 'Note you’re reading') : '')
       : LG('home', 'Home') + LG('ct', 'Home-chord tone') + LG('blue', st.view === 'parallel' ? 'Moved note' : 'Characteristic') + (st.view === 'parallel' ? LG('ghost', 'Where it was') : '') + (st.degFocus != null ? LG('avoid', 'Avoid (½-step rub)') : '') + LG('lit', 'Sounding') + (RON() ? LG('run', 'Note you’re reading') : '');
+    if (SHEET) {
+      R.legend.classList.toggle('is-parallel',st.view==='parallel');
+      R.legend.innerHTML = rulerKey();
+    }
+    if (SHEET) {
+      R.hear.setAttribute('aria-label',R.hear.classList.contains('is-on') ? 'Stop' : st.view === 'chords' ? 'Hear chord' : 'Hear scale');
+      R.filterBtn.hidden = st.view==='chords';
+      if(st.view==='chords' || st.fam!=='diatonic') R.quick.hidden=true;
+    }
     if (R.snd) R.snd.setAttribute('aria-pressed', String(!!st.snd));
     if (R.penta2) { R.penta2.hidden = st.view === 'chords'; R.penta2.setAttribute('aria-pressed', String(!!st.penta2)); }
     if (R.drone) R.drone.setAttribute('aria-pressed', String(!!droneOn));
@@ -1448,7 +2342,9 @@ function make(kind, api, h, cfg) {
     syncDronePitch();
     if (R.lead) {
       R.kick.textContent = `Modes · ${M.sel.nm[0]}`;
-      R.lead.textContent = LEAD[st.view];
+      R.lead.textContent = SHEET && st.view === 'parallel'
+        ? 'Each column is one semitone. Drag the tape to change key. Tap a note to read its column. The two comparison rows mark the changing degree in jade.'
+        : LEAD[st.view];
       const rd = READ[st.view], r = APP ? reading(rd[0]) : null;
       R.links.innerHTML = r ? `<a class="iv-textlink" href="#/library/${r.id}${rd[1] ? '?s=' + rd[1] : ''}" data-k="tool-read">Read: ${esc(r.title)}</a>` : '';
     }
@@ -1458,7 +2354,14 @@ function make(kind, api, h, cfg) {
       R.figact.firstChild.setAttribute('href', `#/fretboard/modes?${q}`);
     }
   }
-  function refresh() { fixState(); draw(); controls(); R.read.hidden = EMB || !RON(); if (!EMB && RON()) R.readT.innerHTML = readLine(); if (EMB) say(); else inspector(); save(); }
+  function refresh() {
+    if (takeJob) stopAll();
+    fixState(); draw(); controls();
+    R.read.hidden = EMB || !RON();
+    if (!EMB && RON()) { R.readT.innerHTML = readLine(); readInterval(); }
+    if (EMB) say(); else inspector();
+    save();
+  }
 
   /* ---------- the scale picker ---------- */
   function openPicker() {
@@ -1495,6 +2398,62 @@ function make(kind, api, h, cfg) {
     if (l >= 0) { playLane(l); panTo(l); }
     if (R.sr) R.sr.textContent = M.sel.name;
   }
+  // The selector sounds only the degree that changed. Remember which
+  // side we came from, including on the way back up through the modes.
+  if (SHEET) {
+    const rail = R.rail;
+    let pointer = null, borrowedDrone = null;
+    function finish(e) {
+      if (pointer == null || (e?.pointerId != null && pointer !== e.pointerId)) return;
+      const id = pointer;
+      pointer = null;
+      if (rail.hasPointerCapture(id)) rail.releasePointerCapture(id);
+      if (borrowedDrone && borrowedDrone === droneNodes) stopDrone();
+      borrowedDrone = null;
+    }
+    function choose(l) {
+      if (lesson?.kind !== 'step') return finish();
+      const old = lesson.lines[0].l;
+      if (!M.lanes[l] || old === l) return;
+      const act = M.lanes[l].act;
+      st.mode = act.mode;
+      st.L = act.L;
+      direction = Math.sign(old-l);
+      priorScale = st.view + M.lanes[l].sc.name + st.penta2;
+      refresh();
+      const semitone = lesson.sc.p[lesson.k];
+      note(midiOf(semitone),l+':'+semitone);
+    }
+    function move(e) {
+      if (pointer !== e.pointerId) return;
+      const y = e.clientY - rail.getBoundingClientRect().top;
+      choose(Math.max(0,Math.min(M.lanes.length-1,Math.round((y-G.BH/2)/G.LH))));
+    }
+    rail.onpointerdown = e => {
+      if (pointer != null || e.button !== 0 || lesson?.kind !== 'step') return;
+      pointer = e.pointerId;
+      rail.setPointerCapture(pointer);
+      AU.unlock();
+      if (takeJob || R.bar.classList.contains('is-playing')) AU.stop();
+      if (!droneOn && AU.soundOn()) { startDrone(); borrowedDrone = droneNodes; }
+      move(e);
+    };
+    rail.onpointermove = move;
+    rail.onlostpointercapture = rail.onpointerup = rail.onpointercancel = finish;
+    rail.onkeydown = e => {
+      if (lesson?.kind !== 'step') return;
+      const l = lesson.lines[0].l;
+      const steps = {Home:M.lanes.length-1,End:0,ArrowUp:l-1,ArrowRight:l-1,ArrowDown:l+1,ArrowLeft:l+1};
+      if (!Object.hasOwn(steps,e.key)) return;
+      e.preventDefault();
+      if (R.bar.classList.contains('is-playing')) AU.stop();
+      choose(steps[e.key]);
+    };
+    rail.onblur = finish;
+    addEventListener('blur',finish);
+    addEventListener('hashchange',finish);
+    addEventListener('keydown',e=>{ if (e.key === 'Escape') finish(); });
+  }
   function selectLane(l) {
     const ln = M.lanes[l]; if (!ln) return; AU.unlock();
     if (ln.act.chord != null) st.chord = ln.act.chord; else { st.mode = ln.act.mode; st.tonic = ln.act.tonic; st.L = ln.act.L; }
@@ -1502,7 +2461,22 @@ function make(kind, api, h, cfg) {
     if (R.sr) R.sr.textContent = st.view === 'chords' ? selLane().C.name : M.sel.name;
   }
   gut.addEventListener('click', e => { const v = e.target.closest('[data-vamp]'); if (v) { AU.unlock(); playVamp(+v.dataset.vamp); return; } const b = e.target.closest('.ivsr-lk'); if (b) selectLane(+b.dataset.l); });
-  function cellAct(t) { AU.unlock(); const l = +t.dataset.l, s = +t.dataset.s, ln = M.lanes[l]; if (!ln) return; const c = ln.cells.find(c => c.s === s); runTouched = true; if (st.run !== s) { st.run = s; refresh(); } if (c) note(midiOf(s), `${l}:${s}`); }
+  function cellAct(t) { if(takeJob) stopAll(); AU.unlock(); const l = +t.dataset.l, s = +t.dataset.s, ln = M.lanes[l]; if (!ln) return; const c = ln.cells.find(c => c.s === s); runTouched = true; if (st.run !== s) { st.run = s; refresh(); } if (c) note(midiOf(s), `${l}:${s}`); }
+  if (SHEET) svg.addEventListener('keydown', e => {
+    const key = e.target.dataset.key;
+    if(!key) return;
+    const [lane,s] = key.split(':').map(Number);
+    const cells = M.lanes[lane].cells;
+    const index = cells.findIndex(c=>c.s===s);
+    const shift = {ArrowLeft:-G.dir,ArrowRight:G.dir,Home:-index,End:cells.length-1-index}[e.key];
+    if(e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault(); e.stopPropagation();
+      cellAct({dataset:{l:lane,s}});
+    } else if(shift == null) return;
+    else { e.preventDefault(); e.stopPropagation(); }
+    const dst = cells[index+(shift || 0)] || cells[index];
+    svg.querySelector('[data-key="'+lane+':'+dst.s+'"]')?.focus();
+  });
   svg.addEventListener('pointerdown', e => { lastPT = e.pointerType; if (e.pointerType === 'touch') return; const t = e.target.closest('[data-s]'); if (t) cellAct(t); });
   svg.addEventListener('click', e => { if (lastPT !== 'touch') return; const t = e.target.closest('[data-s]'); if (t) cellAct(t); });
   const tick = () => tickSound(PAGE ? !!st.snd : AU.soundOn());
@@ -1534,24 +2508,24 @@ function make(kind, api, h, cfg) {
   grab.addEventListener('pointermove', e => {
     if (!drag) return; const px = e.clientX - drag.x; if (Math.abs(px) > 6) drag.mv = 1; if (!drag.mv) return;
     drag.hist.push([performance.now(), e.clientX]); if (drag.hist.length > 6) drag.hist.shift();
-    const d = px / G.cw, sh = Math.round(d); OFF = (d - sh) * G.cw;
+    const d = G.dir * px / G.cw, sh = Math.round(d); OFF = (d - sh) * G.cw;
     if (sh !== drag.sh) { drag.sh = sh; st.L = null; st.tonic = mod(drag.t0 - sh); refresh(); tick(); } else applyOff();
   });
   const endDrag = e => {
     if (!drag) return; const dd = drag; drag = null; grab.classList.remove('on');
-    if (!dd.mv && e.type === 'pointerup') { const r = svg.getBoundingClientRect(); const s = Math.floor((e.clientX - r.left - G.x0) / G.cw); shiftBy(mod(s + 6) - 6); return; }
+    if (!dd.mv && e.type === 'pointerup') { const r = svg.getBoundingClientRect(); const s = G.column(Math.floor((e.clientX - r.left - G.x0) / G.cw)); shiftBy(mod(s + 6) - 6); return; }
     const hh = dd.hist, a = hh[0], b = hh[hh.length - 1], dt = b[0] - a[0]; const v = dt > 10 && performance.now() - b[0] < 90 ? (b[1] - a[1]) / dt / G.cw : 0;
-    settle(v);
+    settle(G.dir * v);
   };
   grab.addEventListener('pointerup', endDrag); grab.addEventListener('pointercancel', endDrag);
   grab.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (k) { e.preventDefault(); AU.unlock(); shiftBy(k); } });
   /* the runner: drag along the rule, it clicks into each column */
   function runTo(s) { s = Math.max(0, Math.min(M.span - 1, s)); runTouched = true; if (s !== st.run) { st.run = s; refresh(); tick(); } }
   runh.addEventListener('pointerdown', e => { AU.unlock(); try { runh.setPointerCapture(e.pointerId); } catch (x) { } rdrag = { x: e.clientX, s0: st.run }; runh.classList.add('on'); e.preventDefault(); });
-  runh.addEventListener('pointermove', e => { if (!rdrag) return; runTo(rdrag.s0 + Math.round((e.clientX - rdrag.x) / G.cw)); const r = runh.getBoundingClientRect(), sr = scr.getBoundingClientRect(); if (r.right > sr.right - 8) scr.scrollLeft += 8; if (r.left < sr.left + 8) scr.scrollLeft -= 8; });
+  runh.addEventListener('pointermove', e => { if (!rdrag) return; runTo(rdrag.s0 + G.dir * Math.round((e.clientX - rdrag.x) / G.cw)); const r = runh.getBoundingClientRect(), sr = scr.getBoundingClientRect(); if (r.right > sr.right - 8) scr.scrollLeft += 8; if (r.left < sr.left + 8) scr.scrollLeft -= 8; });
   const endRun = () => { if (!rdrag) return; rdrag = null; runh.classList.remove('on'); const l = M.lanes.findIndex(ln => ln.cells.some(c => c.s === st.run)); note(midiOf(st.run), l >= 0 ? `${l}:${st.run}` : null); };
   runh.addEventListener('pointerup', endRun); runh.addEventListener('pointercancel', endRun);
-  runh.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); AU.unlock(); runTo(st.run + k); } });
+  runh.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); AU.unlock(); runTo(st.run + G.dir * k); } });
   /* radio groups and tabs: arrow keys move and select */
   root.addEventListener('keydown', e => {
     const t = e.target, grp = t.closest && t.closest('[role=radiogroup],[role=tablist]'); if (!grp || !root.contains(grp)) return;
@@ -1561,6 +2535,7 @@ function make(kind, api, h, cfg) {
   });
   function hearMain() {
     if (R.hear.classList.contains('is-on')) { stopAll(); return; }
+    if (SHEET && lesson?.kind === 'build') return R.study.querySelector('[data-study=play]').click();
     AU.unlock(); playLane(M.lanes.indexOf(selLane()));
   }
   function carryJam(parent) {
@@ -1569,23 +2544,35 @@ function make(kind, api, h, cfg) {
     if (parent) { id = appId(f.id, 0); const par = scaleObj(f, 0, mod(sc.pc - sc.p[0] - f.pcs[sc.i]), mod(sc.L - (labels(f.pcs)[sc.i].num - 1), 7)); L = par.L; acc = par.acc; name = par.name; }
     if (!id) return; stopAll();
     const vamp = VAMP[id];
-    api.carry({ to: vamp ? `#/jam/${vamp}?quiet=1` : '#/jam?fit=1', label: `Jam: ${name}`, contextPatch: { tonic: { letter: L, acc }, scale: id }, why: parent ? `same notes as ${sc.name}` : 'you asked to play in this mode' });
+    const target = !vamp && window.IntervalScene ? window.IntervalScene.href('jam', { key: spName({ letter: L, acc }).replace('♯', '#').replace('♭', 'b'), scale: id, hint: { from: 'modes' } }) : (vamp ? `#/jam/${vamp}?quiet=1` : '#/jam?fit=1');
+    api.carry({ to: target, label: `Jam: ${name}`, contextPatch: { tonic: { letter: L, acc }, scale: id }, why: parent ? `same notes as ${sc.name}` : 'you asked to play in this mode' });
   }
   function useKey() {
     const f = F(), sc = selLane().sc, id = appId(f.id, sc.i); if (!id) return;
     const ok = api.context.set({ tonic: { letter: sc.L, acc: sc.acc }, scale: id }, { silent: true });
-    if (ok) { ctxSig = sig(ctx()); api.receipt({ text: `${sc.name} is now the key`, detail: 'The fretboard, readings, practice and Jam all follow.', undo: () => api.context.undo() }); }
+    if (ok) { ctxSig = sig(ctx()); api.receipt({ text: `${sc.name} is now the key`, detail: 'The fretboard, readings, tools and Jam all follow.', undo: () => api.context.undo() }); }
     inspector();
   }
   root.addEventListener('click', e => {
-    const t = e.target.closest('[data-act],[data-go],[data-m],[data-ch],[data-view],[data-stack],[data-tab],[data-deg],[data-fpc],[data-bhear],[data-qans]'); if (!t || !root.contains(t)) return;
+    const t = e.target.closest('[data-act],[data-go],[data-m],[data-ch],[data-view],[data-stack],[data-tab],[data-deg],[data-fpc],[data-bhear]'); if (!t || !root.contains(t)) return;
     if (t.dataset.deg != null) { const d = +t.dataset.deg; st.degFocus = st.degFocus === d ? null : d; refresh(); if (st.degFocus != null) { AU.unlock(); const C = chordOf(selLane().sc, d, st.stack || 4); const base = 48 + mod(st.tonic); play([{ midis: C.t.map(x => base + x.s), at: 0, len: 3 }], C.name); } return; }
     if (t.dataset.fpc != null) { const pc = +t.dataset.fpc; const set = new Set(st.filterPcs || []); if (set.has(pc)) set.delete(pc); else set.add(pc); st.filterPcs = [...set]; AU.unlock(); note(60 + pc, null); refresh(); return; }
     if (t.dataset.bhear != null) { AU.unlock(); playBorrowedCadence(+t.dataset.bhear); return; }
-    if (t.dataset.qans != null && quizState && !quizState.done) { const ans = +t.dataset.qans; quizState.chosen = ans; quizState.ok = ans === quizState.laneIdx; quizState.done = true; logRecallResult(quizState.itemKey, quizState.ok); AU.unlock(); playLane(quizState.laneIdx); refresh(); return; }
-    if (t.dataset.view) { if (t.dataset.view === st.view) return; if (RON()) pendingRun = mod(M.base + st.run); st.view = t.dataset.view; OFF = 0; if (PAGE) try { history.replaceState(null, '', '#' + st.view); } catch (x) { } refresh(); scr.scrollLeft = 0; if (R.sr) R.sr.textContent = VIEWS.find(v => v[0] === st.view)[1]; return; }
+    if (t.dataset.view) { if (t.dataset.view === st.view) return; if (RON()) pendingRun = mod(M.base + st.run); st.view = t.dataset.view; if (SHEET) st.penta2 = false; OFF = 0; if (PAGE) try { history.replaceState(null, '', '#' + st.view); } catch (x) { } refresh(); scr.scrollLeft = 0; if (R.sr) R.sr.textContent = VIEWS.find(v => v[0] === st.view)[1]; return; }
     if (t.dataset.stack) { st.stack = +t.dataset.stack; refresh(); AU.unlock(); playLane(M.lanes.indexOf(selLane())); return; }
-    if (t.dataset.tab) { st.tab = t.dataset.tab; inspector(); save(); return; }
+    if (t.dataset.tab) {
+      if (SHEET) expanded = lesson?.kind !== 'step' || st.tab !== t.dataset.tab || !expanded;
+      st.tab = t.dataset.tab;
+      inspector();
+      if (SHEET) {
+        R.tabs.querySelector(`[data-tab="${st.tab}"]`)?.focus({preventScroll:true});
+        // Reveal the new instrument even on short screens, without scrolling
+        // the player away from the ruler on unrelated redraws.
+        if (expanded && st.tab === 'neck') neckHost?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+      }
+      save();
+      return;
+    }
     if (t.dataset.go) { const [fid, i] = t.dataset.go.split(','); AU.unlock(); if (t.classList.contains('ivsr-opt')) closePicker(); go(fid, i); return; }
     if (t.dataset.m) { note(+t.dataset.m, t.dataset.k); return; }
     if (t.dataset.ch != null) { st.chord = +t.dataset.ch; refresh(); AU.unlock(); playLane(M.lanes.indexOf(selLane())); return; }
@@ -1606,8 +2593,12 @@ function make(kind, api, h, cfg) {
     else if (a === 'jam') carryJam(false);
     else if (a === 'jam-parent') carryJam(true);
     else if (a === 'use') useKey();
-    else if (a === 'drone') { AU.unlock(); if (droneOn) stopDrone(); else startDrone(); }
-    else if (a === 'penta2') { st.penta2 = !st.penta2; refresh(); }
+    else if (a === 'drone') { if(takeJob) stopAll(); AU.unlock(); if (droneOn) stopDrone(); else startDrone(); }
+    else if (a === 'penta2') {
+      st.penta2 = !st.penta2;
+      refresh();
+      if (SHEET && st.penta2 && lesson?.kind === 'build') { omit = [...lesson.core.colourIndices]; draw(); }
+    }
     else if (a === 'filter') { st.filterOn = !st.filterOn; if (!st.filterOn) { st.filterPcs = []; st.filterLive = false; } refresh(); }
     else if (a === 'fpc-live') {
       st.filterLive = !st.filterLive;
@@ -1617,9 +2608,6 @@ function make(kind, api, h, cfg) {
       refresh();
     }
     else if (a === 'fpc-clear') { st.filterPcs = []; refresh(); }
-    else if (a === 'recall') { st.recallOn = !st.recallOn; quizState = null; refresh(); }
-    else if (a === 'quiz-next') { nextQuizQuestion(); refresh(); }
-    else if (a === 'quiz-hear') { if (quizState) { AU.unlock(); playLane(quizState.laneIdx); } }
     else if (a === 'hear-vamp') { stopAll(); playVamp(M.lanes.indexOf(selLane())); }
     else if (a === 'open-neck') {
       const f = F(), sc = selLane().sc, id = appId(f.id, sc.i);
@@ -1638,6 +2626,7 @@ function make(kind, api, h, cfg) {
   }
   if (PAGE) addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VIEWS.some(x => x[0] === v) && v !== st.view) { st.view = v; refresh(); } });
   else if (typeof addEventListener === 'function') {
+    addEventListener('hashchange', () => { if (takeJob && !/^#\/fretboard\/modes\b/.test(location.hash)) stopAll(); });
     addEventListener('hashchange', () => { if (droneOn && !/^#\/fretboard\/modes\b/.test(location.hash || '')) stopDrone(); });
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && droneOn) stopDrone(); });
     addEventListener('iv:listen', (e) => {
@@ -1659,7 +2648,7 @@ function make(kind, api, h, cfg) {
     new IntersectionObserver(([en]) => R.bar.classList.toggle('is-stuck', !en.isIntersecting && en.boundingClientRect.bottom < 120), { threshold: 0 }).observe(hd);
   }
   /* width classes, pinned-bar bleed, and redraws */
-  let rq = 0, lastW = -1;
+  let rq = 0, lastW = -1, lastH = -1;
   new ResizeObserver(() => {
     cancelAnimationFrame(rq);
     rq = requestAnimationFrame(() => {
@@ -1673,7 +2662,19 @@ function make(kind, api, h, cfg) {
         }
       }
       root.classList.toggle('w-s', w < 560); root.classList.toggle('w-m', w >= 560 && w < 860); root.classList.toggle('w-l', w >= 860);
-      if (!drag && !rdrag && Math.abs(w - lastW) > 0.5) { lastW = w; draw(); }
+      if (SHEET) {
+        const wide = window.matchMedia('(min-width:1100px)').matches;
+        if (wide && (R.study.parentElement !== R.tabs.parentElement || R.aux.parentElement !== root.querySelector('.iv-th-row'))) {
+          R.tabs.before(R.study);
+          root.querySelector('.iv-th-row').append(R.aux);
+          R.bar.insertBefore(R.drone,R.hear);
+        } else if (!wide && R.study.parentElement !== R.read.parentElement) {
+          R.read.after(R.study);
+          root.querySelector('.ivsr-under').after(R.aux);
+          R.aux.append(R.drone);
+        }
+      }
+      if (!drag && !rdrag && (Math.abs(w - lastW) > 0.5 || (SHEET && lastH !== innerHeight))) { lastW = w; lastH = innerHeight; draw(); }
     });
   }).observe(root);
 
@@ -1681,6 +2682,7 @@ function make(kind, api, h, cfg) {
   function route(p) {
     p = p || {};
     const before = JSON.stringify(st);
+    if (p.tab) expanded = true;
     applyCfg({ tonic: p.tonic || p.key, mode: p.mode, scale: p.scale, fam: p.fam, m: p.m, view: p.view, stack: p.stack, deg: p.deg, run: p.run, tab: p.tab });
     if (JSON.stringify(st) !== before) OFF = 0;
   }
@@ -1734,7 +2736,7 @@ const IVSR_API = {
   embed,
   page(host) { injectCss(); const x = make('page', null, null); host.appendChild(x.el); requestAnimationFrame(() => x.refit()); return x; },
   content,
-  data: { FAM, LIB, PLACE, labels, rot, lt, chordOf, SR1_CORE_FAMILIES, SR1_VAMPS, pentatonicPlusTwo, diatonicBridge, vampFor, scaleObj, stackedThirdsArcs, parallelBorrowedChords, reverseFilterModes, logRecallResult },
+  data: { FAM, LIB, PLACE, labels, rot, lt, chordOf, SR1_CORE_FAMILIES, SR1_VAMPS, pentatonicPlusTwo, diatonicBridge, vampFor, scaleObj, rulerString, rulerLesson, stackedThirdsArcs, parallelBorrowedChords, reverseFilterModes },
 };
 if (typeof window !== 'undefined') window.IVSR = IVSR_API;
 if (typeof module !== 'undefined' && module.exports) module.exports = IVSR_API;

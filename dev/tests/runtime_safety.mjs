@@ -88,7 +88,10 @@ test('worker registration defaults off on loopback and on for secure sites', () 
 test('every precached file contributes its bytes to the built cache version', () => {
   const sw = source('sw.js');
   const urls = JSON.parse(sw.match(/SHELL_URLS=(\[.*?\])/)[1]);
-  assert.ok(urls.includes('./partner.js') && urls.includes('./release.json'));
+  assert.ok(urls.includes('./music-brain.js') && urls.includes('./release.json'));
+  for (const dead of ['./practice.js', './play.js', './partner.js', './stretch.js']) {
+    assert.ok(!urls.includes(dead), dead + ' should not be precached');
+  }
   assert.deepEqual(urls, [...new Set(urls)].sort());
   const digest = createHash('sha256').update(JSON.stringify(urls));
   for (const url of urls) digest.update(createHash('sha256').update(bytes(url)).digest());

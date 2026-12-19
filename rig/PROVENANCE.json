@@ -91,6 +91,42 @@
       "source": "npm:neural-amp-modeler-wasm@3.0.7",
       "bytes": 1065,
       "sha256": "bbb84aa0a04089376ba052ea319fa025dbde1dfe01f25d4f209b8eb8f412f1b9"
+    },
+    {
+      "file": "LICENSE",
+      "source": "https://api.github.com/repos/guitarlum/VoLum/git/blobs/ffcdf45877799c727226c6698cb736cb43da3112",
+      "path": "LICENSE",
+      "bytes": 1167,
+      "sha256": "c6cbc47bb4ccb43771b97c4c1dba1fd35d4f50cbde3ef92fd32d0b13a6b33534",
+      "blob": "ffcdf45877799c727226c6698cb736cb43da3112",
+      "servedAs": "VOLUM-LICENSE.txt"
+    },
+    {
+      "file": "V30-Herb-4.nam",
+      "source": "https://api.github.com/repos/guitarlum/VoLum/git/blobs/f0682089b7b5347c95d67d8028d09d90bbe04fed",
+      "path": "rigs/Diezel Herbert Mk1/V30-Herb-4.nam",
+      "bytes": 309494,
+      "sha256": "3c66f7f1b69ba59f70a7058861888e07855d407855c506182346846fb21c611c",
+      "blob": "f0682089b7b5347c95d67d8028d09d90bbe04fed",
+      "servedAs": "volum-herbert.json"
+    },
+    {
+      "file": "V30-2203-4.nam",
+      "source": "https://api.github.com/repos/guitarlum/VoLum/git/blobs/576297513372f670dd3d070371a75fbf19942dee",
+      "path": "rigs/Marshall JMP 2203 1976/V30-2203-4.nam",
+      "bytes": 310120,
+      "sha256": "1f33e8291e703754cc85494eb005fa71435d38ed65d90dfe3e63c2fbdeda1506",
+      "blob": "576297513372f670dd3d070371a75fbf19942dee",
+      "servedAs": "volum-2203.json"
+    },
+    {
+      "file": "V30-SLO1-3.nam",
+      "source": "https://api.github.com/repos/guitarlum/VoLum/git/blobs/cac8b36b1d0c9bb1b2039af0f66bf03ffc10c389",
+      "path": "rigs/Soldano SLO100/V30-SLO1-3.nam",
+      "bytes": 309180,
+      "sha256": "c45cacae142e82b9ae20e4a3671b2dfcdf0fd903acda17a961c229aafd0f0852",
+      "blob": "cac8b36b1d0c9bb1b2039af0f66bf03ffc10c389",
+      "servedAs": "volum-slo.json"
     }
   ],
   "dependencyLicenses": [
@@ -120,5 +156,32 @@
       "sha256": "86b998c792894ccb911a1cb7994f7a9652894e7a094c0b5e45be2f553f45cf14",
       "servedAs": "NLOHMANN-LICENSE.txt"
     }
-  ]
+  ],
+  "volum": {
+    "author": "Lum",
+    "sourceRepository": "https://github.com/guitarlum/VoLum",
+    "tree": "79c19374ca3399151144505ce28155772c9b3445",
+    "license": "MIT",
+    "notice": "VOLUM-LICENSE.txt",
+    "captureKind": "amp_cab",
+    "sampleRate": 48000,
+    "documentation": [
+      {
+        "file": "README.md",
+        "source": "https://api.github.com/repos/guitarlum/VoLum/git/blobs/27c4bc366832663d36f77618eac91e0a9dbfab89",
+        "path": "README.md",
+        "bytes": 7127,
+        "sha256": "8e720a8553cfae29ba5eb183be561f4f5c4501c17d122ce8c8a8b99ef1005ba6",
+        "blob": "27c4bc366832663d36f77618eac91e0a9dbfab89"
+      },
+      {
+        "file": "THIRD_PARTY_LICENSES.md",
+        "source": "https://api.github.com/repos/guitarlum/VoLum/git/blobs/80f6cca04478a0d4ac5b1b092bbe50b95de6ab2f",
+        "path": "THIRD_PARTY_LICENSES.md",
+        "bytes": 2585,
+        "sha256": "3784332cce5b3ccbdc74e3a8f836a92e360b53cfcfbacc7291a6fc2df6c517ba",
+        "blob": "80f6cca04478a0d4ac5b1b092bbe50b95de6ab2f"
+      }
+    ]
+  }
 }

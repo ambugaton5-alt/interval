@@ -2,7 +2,7 @@
  * Lightweight progressive enhancement over rendered .udf-neck SVGs:
  *  FB1: Graduated string-gauge weights, B-string warp hairline, Blank (Recall) tap-to-reveal
  *  FB2: Fret Science Rectangle & Stack dual-theme Folio washes (+2 Colour Notes, B-String Warp shear preview),
- *       Pillitiere 3NPS 3-Chunk Outlines (W+W X, W+H Y, H+W Z + +1 tritone / +1 B-warp margin tags).
+ *       Pillitiere 3NPS 3-Chunk Outlines (W+W X, H+W Y, W+H Z + +1 tritone / +1 B-warp margin tags).
  */
 (() => {
   'use strict';
@@ -17,11 +17,12 @@
 
   const mod12 = (n) => ((n % 12) + 12) % 12;
 
+  const figureFor = node => node.closest?.('.udf-board')?.__udf?.instrument || window.IntervalInstruments?.current();
+
   function noteCoords(svg) {
     const list = [];
-    const curInst = (typeof window !== 'undefined' && window.IntervalInstruments && window.IntervalInstruments.current)
-      ? window.IntervalInstruments.current() : null;
-    svg.querySelectorAll('.udf-n, .udf-note, [data-s][data-f]').forEach((node) => {
+    const curInst = figureFor(svg);
+    svg.querySelectorAll(svg.querySelector('.udf-l-notes') ? '.udf-l-notes .udf-n:not(.m-was)' : '.udf-n, .udf-note, [data-s][data-f]').forEach((node) => {
       const mObj = node.__n || null;
       const s = mObj && mObj.s != null ? +mObj.s : (node.dataset.s != null ? +node.dataset.s : null);
       const f = mObj && mObj.f != null ? +mObj.f : (node.dataset.f != null ? +node.dataset.f : null);
@@ -220,203 +221,267 @@
     return found;
   }
 
-  function renderRectStack(svg, strings, notes, st) {
-    if (!notes.length || strings.length < 4) return;
-    const layer = el('g', { class: 'fb-fb2-layer fb-rs-layer', 'aria-hidden': 'true' });
+  // A redraw puts keyed lines first inside the strings group. Keep the
+  // guides outside it so a second layout cannot reverse the overprint.
+  function underStrings(layer, strings) {
+    const first = strings[0];
+    (first.closest('.udf-l-strings') || first).before(layer);
+  }
 
-    // Group notes by horizontal string y-band
-    const yBands = Array.from(strings).map((l, idx) => ({ idx, y: parseFloat(l.getAttribute('y1') || '0') }));
-    const byBand = yBands.map(() => []);
+  const inPosition = n => !n.dim && n.kind !== 'ghost' && !n.node.__n?.hidden && !n.node.classList.contains('fb-custom-off');
+
+  function renderRectStack(svg, strings, notes, st, boxes) {
+    const board = svg.closest('.udf-board')?.__udf, g = board?.geometry;
+    if (!g || !notes.length) return;
+    const layer = el('g', { class: 'fb-fb2-layer fb-rs-layer', 'aria-hidden': 'true', 'pointer-events': 'none' });
+    const point = (x,y) => {
+      const p = g.P(x,y);
+      return p.x.toFixed(1) + ',' + p.y.toFixed(1);
+    };
+    const rows = Array.from(strings, () => new Map());
+    const blocks = boxes && board.scene?.rectStack;
+    const colours = st.rectColour && blocks?.twoColours ? blocks.colourNotes.map(d => d.pc) : [];
+    const inst = board.instrument;
+    const offsets = st.warpShear && board.scene?.warpOffsets;
+    const sign = Math.sign(g.lane(1) - g.lane(0));
     for (const n of notes) {
-      let best = 0, bestD = Infinity;
-      for (let i = 0; i < yBands.length; i++) {
-        const d = Math.abs(n.cy - yBands[i].y);
-        if (d < bestD) { bestD = d; best = i; }
-      }
-      if (bestD < 14) byBand[best].push(n);
-    }
-    byBand.forEach((row) => row.sort((a, b) => a.cx - b.cx));
-
-    // Estimate average fret spacing
-    const xs = notes.map((n) => n.cx).sort((a, b) => a - b);
-    let fretDx = 34;
-    for (let i = 1; i < xs.length; i++) {
-      const d = xs[i] - xs[i - 1];
-      if (d > 14 && d < 90) { fretDx = d; break; }
-    }
-
-    // Identify 2-note pairs per string: ~2 frets (Stack M2) vs ~3 frets (Rectangle m3)
-    const pairs = byBand.map((row, bIdx) => {
-      const out = [];
-      for (let i = 0; i < row.length - 1; i++) {
-        const df = (row[i + 1].f != null && row[i].f != null)
-          ? (row[i + 1].f - row[i].f)
-          : Math.round((row[i + 1].cx - row[i].cx) / fretDx);
-        if (df === 2 || df === 3) out.push({ bIdx, a: row[i], b: row[i + 1], df });
-      }
-      return out;
-    });
-
-    const padX = 11, padY = 9;
-    // Draw Rectangle polygons (2 adjacent strings with 3-fret m3 spans)
-    for (let b = 0; b < pairs.length - 1; b++) {
-      for (const p1 of pairs[b]) {
-        if (p1.df !== 3) continue;
-        const p2 = pairs[b + 1].find((q) => q.df === 3 && Math.abs(q.a.cx - p1.a.cx) <= fretDx * 1.6);
-        if (!p2) continue;
-        const pts = [
-          `${(p1.a.cx - padX).toFixed(1)},${(p1.a.cy - padY).toFixed(1)}`,
-          `${(p1.b.cx + padX).toFixed(1)},${(p1.b.cy - padY).toFixed(1)}`,
-          `${(p2.b.cx + padX).toFixed(1)},${(p2.b.cy + padY).toFixed(1)}`,
-          `${(p2.a.cx - padX).toFixed(1)},${(p2.a.cy + padY).toFixed(1)}`,
-        ].join(' ');
-        layer.appendChild(el('polygon', { class: 'fb-rs-rect', points: pts }));
+      if (!inPosition(n)) continue;
+      const x = g.vert ? n.cy : g.lh ? g.length - n.cx : n.cx, y = g.vert ? n.cx : n.cy;
+      const r = +n.node.querySelector('.udf-n-shape')?.dataset.radius || g.r;
+      if (colours.includes(n.pc)) {
+        // Short paired brackets leave the string and all ring counts intact.
+        const d = [-1,1].map(k => {
+          const u = x + k*(r+3);
+          return 'M'+point(u-k*2,y-r*.55)+' Q'+point(u+k*3,y)+' '+point(u-k*2,y+r*.55);
+        }).join(' ');
+        layer.appendChild(el('path', { class:'fb-colour-note', d }));
+      } else if (blocks) rows[n.s].set(n.f, { x, y });
+      // The comparison moves towards the nut. The playable cell stays put.
+      const shift = offsets?.[n.s];
+      if (shift && n.f - shift >= Math.max(g.from, inst.capo || 0, inst.starts[n.s] || 0)) {
+        const u = g.center(n.f - shift), v = y + sign * Math.min(g.ss*.42, r+4);
+        const d = 'M'+point(x,y)+' Q'+point(x,v)+' '+point(u,v)+' M'+point(u+4,v-3)+' L'+point(u,v)+' '+point(u+4,v+3);
+        layer.appendChild(el('path', { class:'fb-warp-sheared', d }));
       }
     }
-
-    // Draw Stack polygons (3 adjacent strings with 2-fret M2 spans; 2 on 4-string instruments)
-    const need = strings.length >= 5 ? 3 : 2;
-    for (let b = 0; b <= pairs.length - need; b++) {
-      for (const p1 of pairs[b]) {
-        if (p1.df !== 2) continue;
-        const chain = [p1];
-        let prev = p1;
-        for (let k = 1; k < need; k++) {
-          const nxt = pairs[b + k].find((q) => q.df === 2 && Math.abs(q.a.cx - prev.a.cx) <= fretDx * 1.6);
-          if (!nxt) break;
-          chain.push(nxt);
-          prev = nxt;
-        }
-        if (chain.length === need) {
-          const left = chain.map((p) => `${(p.a.cx - padX).toFixed(1)},${(p.a.cy).toFixed(1)}`);
-          const right = chain.slice().reverse().map((p) => `${(p.b.cx + padX).toFixed(1)},${(p.b.cy).toFixed(1)}`);
-          layer.appendChild(el('polygon', { class: 'fb-rs-stack', points: left.concat(right).join(' ') }));
-        }
+    // The selected notes only mask a full group. No shape is inferred
+    // from the visible crop, enharmonic spelling or hidden finger labels.
+    function polygon(group, rect) {
+      const points = [];
+      for (const {s, f} of group.cells) {
+        const at = rows[s]?.get(f);
+        if (!at) return;
+        const side = points.length < group.strings.length ? -1 : 1;
+        const offset = rect ? sign * (s === group.strings[0] ? -9 : 9) : 0;
+        points.push(point(at.x + 11 * side, at.y + offset));
       }
+      layer.prepend(el('polygon', {
+        class:rect ? 'fb-rs-rect' : 'fb-rs-stack', points:points.join(' ')
+      }));
     }
-
-    // +2 Colour Notes -> Mode highlight (non-pentatonic degrees 2/b2, 4/#4, 6/b6, 7/b7 when toggled)
-    notes.forEach((n) => n.node.classList.remove('fb-colour-note'));
-    if (st.rectColour) {
-      const colourDegs = new Set(['2', '♭2', '4', '♯4', '6', '♭6', '7', '♭7']);
-      for (const n of notes) {
-        const txt = (n.deg || (n.node.textContent || '').trim());
-        if (colourDegs.has(txt)) n.node.classList.add('fb-colour-note');
-      }
+    if (blocks) {
+      blocks.rectangles.forEach(group => polygon(group, true));
+      blocks.stacks.forEach(group => polygon(group, false));
     }
-
-    // Toggle B-String Warp (All-Fourths <-> Standard) shear preview
-    if (st.warpShear && strings.length === 6) {
-      for (let b = 0; b < 2; b++) {
-        for (const n of byBand[b]) {
-          n.node.classList.add('fb-warp-sheared');
-          n.node.style.setProperty('--fb-shear-dx', `${(-fretDx).toFixed(1)}px`);
-        }
-      }
-    } else {
-      notes.forEach((n) => { n.node.classList.remove('fb-warp-sheared'); n.node.style.removeProperty('--fb-shear-dx'); });
-    }
-
-    strings[0].parentNode.insertBefore(layer, strings[0]);
+    if (layer.childElementCount) underStrings(layer, strings);
   }
 
   function render3npsChunks(svg, strings, notes) {
-    if (!notes.length || strings.length < 4) return;
-    const layer = el('g', { class: 'fb-fb2-layer fb-chunks-layer', 'aria-hidden': 'true' });
-    const yBands = Array.from(strings).map((l, idx) => ({ idx, y: parseFloat(l.getAttribute('y1') || '0'), x2: parseFloat(l.getAttribute('x2') || '0') }));
-    const byBand = yBands.map(() => []);
-    for (const n of notes) {
-      let best = 0, bestD = Infinity;
-      for (let i = 0; i < yBands.length; i++) {
-        const d = Math.abs(n.cy - yBands[i].y);
-        if (d < bestD) { bestD = d; best = i; }
-      }
-      if (bestD < 14) byBand[best].push(n);
-    }
-    const chunks = [];
-    byBand.forEach((row, bIdx) => {
-      row.sort((a, b) => (a.f != null && b.f != null ? a.f - b.f : a.cx - b.cx));
-      if (row.length !== 3) return;
-      const g1 = row[1].f != null && row[0].f != null ? row[1].f - row[0].f : Math.round(Math.abs(row[1].cx - row[0].cx) / 30);
-      const g2 = row[2].f != null && row[1].f != null ? row[2].f - row[1].f : Math.round(Math.abs(row[2].cx - row[1].cx) / 30);
-      const code = (g1 === 2 && g2 === 2) ? 'X' : (g1 === 2 && g2 === 1) ? 'Y' : (g1 === 1 && g2 === 2) ? 'Z' : '';
-      if (!code) return;
-      const minX = Math.min(row[0].cx, row[2].cx), maxX = Math.max(row[0].cx, row[2].cx);
-      const x = minX - 13, w = (maxX - minX) + 26, y = yBands[bIdx].y - 11;
-      const lh = row[2].cx < row[0].cx;
-      const tagX = lh ? (x - 14) : (x + w + 5);
-      layer.appendChild(el('rect', { class: `fb-chunk-cap is-${code.toLowerCase()} fb-chunk-${code.toLowerCase()}`, x: x.toFixed(1), y: y.toFixed(1), width: w.toFixed(1), height: '22', rx: '11' }));
-      layer.appendChild(el('text', { class: 'fb-chunk-tag', x: tagX.toFixed(1), y: (yBands[bIdx].y + 3.5).toFixed(1) }, `${code}`));
-      chunks.push({ bIdx, s: row[0].s, code, row, minX, maxX, lh });
+    const board = svg.closest('.udf-board')?.__udf, g = board?.geometry, chunks = board?.scene?.chunkRows;
+    if (!g || !chunks) return;
+    // The other scale notes remain on the sheet as context. Only the selected
+    // hand position supplies fingers, even when a name or a digit is hidden.
+    const selected = new Set(notes.filter(inPosition).map(n => n.s+':'+n.f));
+    const layer = el('g', { class:'fb-fb2-layer fb-chunks-layer', 'aria-hidden':'true', 'pointer-events':'none' });
+    const captions = el('g', { class:'fb-chunk-labels', 'aria-hidden':'true', 'pointer-events':'none' });
+    const tag = (cls, u, v, text) => {
+      const p = g.P(u, v);
+      captions.appendChild(el('text', { class:cls, x:p.x.toFixed(1), y:(p.y + 4).toFixed(1), 'text-anchor':'middle' }, text));
+    };
+    const above = Math.sign(g.lane(1) - g.lane(0)) * Math.min(9, g.ss * .24);
+    let previous;
+    chunks.forEach(({ s, chunk: code, frets, notes: row, shift, warp, tritone }) => {
+      if (code === '?' || !frets.every(f => selected.has(s+':'+f))) return;
+      const [a,b,c] = row, e = c.f-b.f;
+      const y = g.lane(s), from = g.center(a.f), to = g.center(c.f);
+      const r = Math.min(g.ss*.42, g.r+2.5);
+      const p = g.P(from-r, y-r), q = g.P(to+r, y+r);
+      const dye = code.toLowerCase();
+      layer.appendChild(el('rect', {
+        class:'fb-chunk-cap is-'+dye+' fb-chunk-'+dye, rx:r.toFixed(1),
+        x:Math.min(p.x,q.x).toFixed(1), y:Math.min(p.y,q.y).toFixed(1),
+        width:Math.abs(p.x-q.x).toFixed(1), height:Math.abs(p.y-q.y).toFixed(1)
+      }));
+      // Every group has a whole step. Its empty fret keeps the letter
+      // inside the row and away from the outline, in either hand.
+      tag('fb-chunk-tag', g.center(e === 2 ? c.f-1 : a.f+1), y+above, code);
+
+      // The two causes of a forward shift can coincide. Changing the
+      // printed letter alone says nothing about the distance moved.
+      const prev = previous;
+      previous = a;
+      if (!shift || prev?.s !== s-1) return;
+      const cls = 'fb-shift-tag' + (warp ? ' is-bwarp fb-shift-bwarp' : '') + (tritone ? ' is-tritone fb-shift-tritone' : '');
+      tag(cls, (from+g.center(prev.f))/2, (y+g.lane(s-1))/2, '+'+shift);
     });
-    // Tag +1 B-warp (between physical strings B [4] and G [3], or 0-based s 4/3 or 1/2) and +1 tritone (X -> Z/Y shift)
-    for (let i = 0; i < chunks.length - 1; i++) {
-      const hi = chunks[i], lo = chunks[i + 1];
-      const midY = (yBands[hi.bIdx].y + yBands[lo.bIdx].y) / 2 + 3;
-      const lh = hi.lh || lo.lh;
-      const tagX = lh ? Math.min(hi.minX, lo.minX) - 58 : Math.max(hi.maxX, lo.maxX) + 22;
-      const sPair = hi.s != null && lo.s != null ? [hi.s, lo.s].sort((a, b) => a - b).join(',') : `${hi.bIdx},${lo.bIdx}`;
-      const isBG = strings.length === 6 && (sPair === '3,4' || (hi.s == null && hi.bIdx === 1 && lo.bIdx === 2));
-      if (isBG) {
-        layer.appendChild(el('text', { class: 'fb-shift-tag is-bwarp fb-shift-bwarp', x: tagX.toFixed(1), y: midY.toFixed(1) }, '+1 B-warp'));
-      } else if ((lo.code === 'X' && (hi.code === 'Z' || hi.code === 'Y')) || (hi.code === 'X' && (lo.code === 'Z' || lo.code === 'Y'))) {
-        layer.appendChild(el('text', { class: 'fb-shift-tag is-tritone fb-shift-tritone', x: tagX.toFixed(1), y: midY.toFixed(1) }, '+1 tritone'));
-      }
-    }
-    strings[0].parentNode.insertBefore(layer, strings[0]);
+    if (!layer.childElementCount) return;
+    underStrings(layer, strings);
+    // Print the inscriptions after the hull so its diagonal cannot cross a letter.
+    (svg.querySelector('.udf-l-annos') || layer).appendChild(captions);
   }
 
   function renderCampanella(svg, strings, notes) {
-    const arcs = computeCampanellaPaths(notes, 15);
+    const g = svg.closest('.udf-board')?.__udf?.geometry;
+    if (!g) return;
+    // Lay out the same route in every reading direction. Distance along
+    // the string increases from the nut, across from the first lane.
+    const stops = notes.map(n => ({ ...n, cx:g.center(n.f), cy:n.s*g.ss }));
+    const arcs = computeCampanellaPaths(stops, 15);
     if (!arcs.length) return;
-    const layer = el('g', { class: 'fb-fb2-layer fb-campanella-layer', 'aria-hidden': 'true' });
-    const maxX = Math.max(...Array.from(strings).map((l) => parseFloat(l.getAttribute('x2') || '0')), 320);
+    const layer = el('g', { class: 'fb-fb2-layer fb-campanella-layer', 'aria-hidden': 'true', 'pointer-events':'none' });
+    const project = (u,v) => g.P(u, g.lane(v/g.ss));
+    // A same-fret handoff can cross two unrelated stops. Bow around
+    // them before projecting the endpoints and controls together.
+    const reserves = stops.map(note => ({
+      note, x:note.cx, right:note.cx, y:note.cy,
+      radius:(+note.node.querySelector('.udf-n-shape')?.dataset.radius || g.r)+.75
+    }));
     const bellNodes = new Set();
     for (const arc of arcs) {
       const { from: a, to: b, openBell } = arc;
       bellNodes.add(a); bellNodes.add(b);
-      const mx = (a.cx + b.cx) * 0.5;
-      const bend = (a.cy < b.cy ? -1 : 1) * Math.min(22, 10 + Math.abs(b.cx - a.cx) * 0.16);
-      const my = (a.cy + b.cy) * 0.5 + bend;
       layer.appendChild(el('path', {
         class: `fb-camp-arc${openBell ? ' is-open-bell' : ''}`,
-        d: `M${a.cx.toFixed(1)} ${a.cy.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${b.cx.toFixed(1)} ${b.cy.toFixed(1)}`,
+        d: guidePath(a,b,reserves,project),
       }));
     }
-    // Cascading harp sustain tails showing overlapping resonance across strings
+    // Stop the ringing stroke just inside the final wire, independent of pan.
+    const limit = g.wire(g.to)-2;
     for (const n of bellNodes) {
-      const tailEnd = Math.min(maxX - 8, n.cx + (n.f === 0 ? 110 : 72));
+      const tailEnd = Math.min(limit, n.cx + (n.f === 0 ? 110 : 72));
       if (tailEnd > n.cx + 14) {
+        const p=project(n.cx+10,n.cy), q=project(tailEnd,n.cy);
         layer.appendChild(el('line', {
           class: 'fb-camp-ring',
-          x1: (n.cx + 10).toFixed(1),
-          y1: n.cy.toFixed(1),
-          x2: tailEnd.toFixed(1),
-          y2: n.cy.toFixed(1),
+          x1:p.x.toFixed(1), y1:p.y.toFixed(1),
+          x2:q.x.toFixed(1), y2:q.y.toFixed(1),
         }));
       }
     }
-    strings[0].parentNode.insertBefore(layer, strings[0]);
+    underStrings(layer, strings);
+  }
+
+  // Work in sheet coordinates. Keep the usual quadratic if there is paper
+  // around it. A shallower bow clears nearby stops, an asymmetric shoulder
+  // lets one end turn clear of home without pushing the other into a finger.
+  function guidePath(a, b, reserves, project) {
+    const dx=b.cx-a.cx, dy=b.cy-a.cy, len=Math.hypot(dx,dy) || 1;
+    const side=dx<0 ? -1 : 1;
+    const point=(t,offset)=>[a.cx+t*dx+side*dy*offset, a.cy+t*dy-side*dx*offset];
+    const xy=([x,y])=>{
+      if(project) ({x,y}=project(x,y));
+      return x.toFixed(1)+' '+y.toFixed(1);
+    };
+    const start='M'+xy([a.cx,a.cy]), end=' '+xy([b.cx,b.cy]);
+    const bow=Math.min(40/len,.28);
+    const original=start+' Q'+xy(point(.5,bow))+end;
+    if (!reserves) return original;
+
+    // Every control point stays within 48 sheet units of the segment.
+    // Exclude distant stops once, before scoring the possible bows.
+    const left=Math.min(a.cx,b.cx)-48, right=Math.max(a.cx,b.cx)+48;
+    const top=Math.min(a.cy,b.cy)-48, bottom=Math.max(a.cy,b.cy)+48;
+    const avoid=reserves.filter(r=>r.note!==a && r.note!==b &&
+      r.right+r.radius+4>=left && r.x-r.radius-4<=right &&
+      r.y+r.radius+4>=top && r.y-r.radius-4<=bottom);
+    // Evaluate only at layout time. Check the continuous stroke, including
+    // gaps in the 5/4 dash sequence, so the rule holds during exposure.
+    function clearance([x1,y1],[x2,y2]) {
+      let gap=Infinity;
+      for (let i=1;i<48;i++) {
+        const t=i/48, u=1-t, p=3*u*u*t, q=3*u*t*t;
+        const x=u**3*a.cx+p*x1+q*x2+t**3*b.cx, y=u**3*a.cy+p*y1+q*y2+t**3*b.cy;
+        for (const r of avoid) {
+          const sx=Math.max(r.x-x,0,x-r.right), sy=y-r.y;
+          const d=Math.sqrt(sx*sx+sy*sy)-r.radius-.9;
+          if (d<=best) return d;
+          gap=Math.min(gap,d);
+        }
+      }
+      return gap;
+    }
+    // Degree elevation lets both quadratic and cubic paths use one check.
+    const score=h=>clearance(point(1/3,2*h/3),point(2/3,2*h/3));
+    let best=-Infinity, path=original;
+    const scale=Math.min(1,180/len);
+    // Upright and mirrored diagrams can put the open side of a grip on
+    // the opposite flank. Change sides only if the original is crowded.
+    for (const flank of [1,-1]) {
+      for (const h of [bow, bow*.72, bow*.55]) {
+        const gap=score(flank*h);
+        if (gap>best) {best=gap; path=start+' Q'+xy(point(.5,flank*h))+end;}
+        if (best>=2.5) return path;
+      }
+      for (const reverse of [false,true]) {
+        const shoulder=(t,h)=>point(reverse?1-t:t,flank*h*scale);
+        const pair=[shoulder(.36,.07),shoulder(.86,.185)];
+        if (reverse) pair.reverse();
+        const g=clearance(...pair);
+        if (g>best) {best=g; path=start+' C'+pair.map(xy).join(' ')+end;}
+      }
+      if (best>=2) break;
+    }
+    // Two intervening strings can put stops on both sides of the chord.
+    // Try a late or early turn through the gap, then a wider arch around
+    // both stops. Cap the control offsets at a third of the span and 48px.
+    if (best<2) {
+      const unit=Math.min(4/len,1/36);
+      const turns=[[8,4],[4,8],[10,-1],[-1,10],[12,12],[11,12],[12,11]];
+      // A long Campanella handoff can face stops on opposite sides at
+      // either end. Try an S turn and a narrower same-fret arch as well.
+      if (project) turns.push([11,-11],[9,9]);
+      for (const [h,k] of turns) {
+        for (const flank of [1,-1]) {
+          const pair=[point(.45,flank*h*unit),point(.55,flank*k*unit)];
+          const gap=clearance(...pair);
+          if (gap>best) {best=gap; path=start+' C'+pair.map(xy).join(' ')+end;}
+          if (best>=2.5) return path;
+        }
+      }
+    }
+    return path;
   }
 
   function renderOctaves(svg, strings, notes) {
     const roots = notes.filter((n) => !n.dim && n.midi != null && (n.kind === 'tonic' || n.node.classList.contains('k-tonic') || n.node.classList.contains('s-dia')));
     if (roots.length < 2) return;
     const layer = el('g', { class: 'fb-fb2-layer fb-octaves-layer', 'aria-hidden': 'true' });
+    // Protect stops and home strokes on the full map as well as a position.
+    // Read each sign once in sheet coordinates, before choosing the routes.
+    const reserves=svg.closest('.iv-at-neck') ? [] : null;
+    if (reserves) for (const note of notes) {
+      const {node,cx:x,cy:y}=note;
+      const radius=+node.querySelector('.udf-n-shape')?.dataset.radius || 13;
+      reserves.push({x,y,right:x,radius:radius+.75,note});
+      const home=node.querySelector('.home-cue');
+      if (home) {
+        const p=home.getPointAtLength(0), q=home.getPointAtLength(home.getTotalLength());
+        reserves.push({x:x+p.x,y:y+p.y,right:x+q.x,radius:1.2});
+      }
+    }
     const sorted = roots.slice().sort((a, b) => a.midi - b.midi || a.s - b.s || (a.f || 0) - (b.f || 0));
     for (let i = 0; i < sorted.length; i++) {
       for (let j = i + 1; j < sorted.length; j++) {
         const a = sorted[i], b = sorted[j];
         if (b.midi - a.midi === 12 && a.s !== b.s && Math.abs((b.f || 0) - (a.f || 0)) <= 5) {
-          const mx = (a.cx + b.cx) * 0.5, my = (a.cy + b.cy) * 0.5 - 10;
           layer.appendChild(el('path', {
             class: 'fb-octave-arc',
-            d: `M${a.cx.toFixed(1)} ${a.cy.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${b.cx.toFixed(1)} ${b.cy.toFixed(1)}`,
+            d: guidePath(a,b,reserves),
           }));
         }
       }
     }
-    strings[0].parentNode.insertBefore(layer, strings[0]);
+    underStrings(layer, strings);
   }
 
   function renderTriadsInBox(svg, strings, notes, st) {
@@ -432,7 +497,16 @@
     const triadSet = new Set([rootPc, thirdPc, fifthPc]);
     const layer = el('g', { class: 'fb-fb2-layer fb-triadsbox-layer', 'aria-hidden': 'true' });
 
-    // Highlight every 3-adjacent-string close triad grip inside the visible box/window
+    // Count the shared edges first. Always walk in string order so both
+    // neighbours use the same normal, even on a mirrored or vertical neck.
+    const grips = [], edges = new Map(), participants = new Set();
+    function edge(a, b) {
+      const key = [a.s, a.f, b.f].join(':');
+      if (!edges.has(key)) edges.set(key, []);
+      const lane = {a, b, lanes:edges.get(key)};
+      lane.lanes.push(lane);
+      return lane;
+    }
     const strCount = strings.length;
     for (let s0 = 0; s0 <= strCount - 3; s0++) {
       const g0 = active.filter((n) => n.s === s0 && triadSet.has(n.pc));
@@ -442,19 +516,47 @@
         if (new Set([a.pc, b.pc, c.pc]).size !== 3) continue;
         const fs = [a.f || 0, b.f || 0, c.f || 0];
         if (Math.max(...fs) - Math.min(...fs) > 4) continue;
-        const inv = a.pc === rootPc ? 'root' : a.pc === thirdPc ? '1st' : '2nd';
+        const bass = [a,b,c].reduce((x,y) => x.midi <= y.midi ? x : y);
+        const inv = bass.pc === rootPc ? 'root' : bass.pc === thirdPc ? '1st' : '2nd';
         if (st.inversion && st.inversion !== 'all' && st.inversion !== inv) continue;
-        layer.appendChild(el('polyline', {
-          class: `fb-triad-tie is-inv-${inv}`,
-          points: `${a.cx.toFixed(1)},${a.cy.toFixed(1)} ${b.cx.toFixed(1)},${b.cy.toFixed(1)} ${c.cx.toFixed(1)},${c.cy.toFixed(1)}`,
+        grips.push({ inv, spans:[edge(a,b), edge(b,c)] });
+        for (const note of [a,b,c]) participants.add(note);
+      }
+    }
+    // One complete sign per exposed span. Short spans cannot hold two
+    // repeats of a broken rule, so cut one or two cross-strokes instead.
+    const pt = (x,y) => x.toFixed(2) + ',' + y.toFixed(2);
+    for (const {inv, spans} of grips) {
+      for (const span of spans) {
+        const {a,b,lanes} = span;
+        const dx=b.cx-a.cx, dy=b.cy-a.cy, len=Math.hypot(dx,dy);
+        if (!len) continue;
+        const shift = (lanes.indexOf(span) - (lanes.length-1)/2) * 5;
+        const p = (d, across=0) => pt(a.cx+(dx*d-dy*(shift+across))/len, a.cy+(dy*d+dx*(shift+across))/len);
+        const radius = n => +n.node.querySelector('.udf-n-shape')?.dataset.radius || 13;
+        const ra=radius(a), rb=radius(b), gap=len-ra-rb;
+        const short = inv !== 'root' && gap < (inv === '1st' ? 30 : 42);
+        const cls = ' is-inv-' + inv + (short ? ' is-short' : '');
+        layer.append(el('polyline', {
+          class:'fb-triad-tie'+cls, points:p(0)+' '+p(len),
+          'data-edge':[a.s,a.f,b.f].join(':'), 'data-offset':shift
         }));
+        if (short) {
+          const mid = ra+gap/2;
+          const ticks = inv === '1st' ? [mid] : [mid-2,mid+2];
+          // Leave paper between the tick and a parallel voice. Preserve
+          // the tick length and the 5 px spacing of the two centre lines.
+          const out=lanes.length===2 ? Math.sign(shift) : 0;
+          layer.append(el('path', {class:'fb-inversion'+cls,
+            d:ticks.map(t=>'M'+p(t,out-2.6)+'L'+p(t,out+2.6)).join(' ')}));
+        }
       }
     }
     active.forEach((n) => {
-      if (triadSet.has(n.pc)) n.node.classList.add('fb-in-triad');
+      if (participants.has(n)) n.node.classList.add('fb-in-triad');
       else n.node.classList.add('fb-ghost-under-triad');
     });
-    strings[0].parentNode.insertBefore(layer, strings[0]);
+    underStrings(layer, strings);
   }
 
   function enhanceNeck(svg) {
@@ -465,12 +567,8 @@
     const strings = svg.querySelectorAll('line.udf-string, line.udf-str, line[data-str]');
     if (strings.length >= 4) {
       const n = strings.length;
-      const playerOrd = st && st.stringOrder === 'player';
-      strings.forEach((line, idx) => {
-        const wound = n >= 6 && (playerOrd ? idx >= n - 3 : idx < 3);
-        if (wound) line.classList.add('fb-str-wound');
-        else line.classList.remove('fb-str-wound');
-      });
+      // String indices stay fixed when the displayed order reverses.
+      strings.forEach((line, idx) => line.classList.toggle('fb-str-wound', n >= 6 && idx < n - 3));
     }
     // Keep overlays live whenever notes redraw inside this SVG
     if (!svg.__fbLayerMo && typeof MutationObserver !== 'undefined') {
@@ -480,30 +578,34 @@
         svg.__fbLayerMo = new MutationObserver(() => {
           if (!q) q = requestAnimationFrame(() => { q = 0; if (svg.isConnected) enhanceNeck(svg); });
         });
-        svg.__fbLayerMo.observe(notesG, { childList: true });
+        svg.__fbLayerMo.observe(notesG, { childList:true,subtree:true,attributeFilter:['data-id','data-s','data-f','data-label','transform'] });
+        svg.__fbLayerMo.observe(svg, { attributeFilter:['data-question'] });
       }
     }
 
     // 2. Clean previous FB2/FB3/U1 overlay layers only if state or notes changed (avoids MutationObserver thrash)
-    const noteSig = svg.querySelector('g.udf-l-notes')?.childElementCount || 0;
+    const notes = noteCoords(svg);
+    const boxes = st?.boxSys === 'rectstack' || st?.boxSys === 'rectStack';
+    const study = !!svg.closest('.iv-place-fretboard') && !svg.closest('[data-question],.iv-ln:not(.iv-at),.iv-ln-demo') &&
+      !svg.closest('.iv-practice,[data-place="practice"]') &&
+      !svg.closest('.iv-tool,.udf,.iv-page')?.querySelector('[data-k$="guess"][aria-pressed="true"],.udf-predict');
+    const guides = study && (boxes || st?.warpShear);
+    const chunks = study && st?.boxSys === '3nps' && st.chunks3nps && !!svg.closest('.iv-at[data-zoom="box"]');
+    const noteSig = JSON.stringify([
+      study, guides, chunks, guides && figureFor(svg)?.midi,
+      guides && svg.closest('.udf-board')?.__udf?.scene?.rectStack?.pentaPcs,
+      chunks && !!svg.closest('.udf-board')?.__udf?.scene?.chunkRows,
+      notes.map(n=>[n.s,n.f,n.midi,n.kind,n.deg,n.cx,n.cy,n.dim,n.node.__n?.hidden,n.node.classList.contains("s-dia")]),
+      Array.from(strings,l=>[l.getAttribute("y1"),l.getAttribute("x2")])
+    ]);
     const stateSig = st ? [st.boxSys, st.rectColour, st.warpShear, st.chunks3nps, st.octaves, st.triadsInBox, st.inversion, st.campanella, st.stringOrder, Array.isArray(st.customDegrees) ? st.customDegrees.join(',') : '', noteSig].join('|') : `none|${noteSig}`;
     if (svg.__fbEnhSig === stateSig) return;
     svg.__fbEnhSig = stateSig;
-    svg.querySelectorAll('.fb-warp-seam, .fb-fb2-layer').forEach((n) => n.remove());
+    svg.querySelectorAll('.fb-warp-seam, .fb-fb2-layer, .fb-chunk-labels').forEach((n) => n.remove());
 
     // 3. Slice FB2 + FB3 + Ukulele U1 geometry overlays
-    if (st && strings.length >= 4) {
-      const notes = noteCoords(svg);
-      notes.forEach((n) => n.node.classList.remove('fb-in-triad', 'fb-ghost-under-triad', 'fb-custom-off'));
-
-      if (st.boxSys === 'rectstack' || st.boxSys === 'rectStack') renderRectStack(svg, strings, notes, st);
-      else {
-        notes.forEach((n) => {
-          n.node.classList.remove('fb-colour-note', 'fb-warp-sheared');
-          n.node.style.removeProperty('--fb-shear-dx');
-        });
-        if (st.boxSys === '3nps' && st.chunks3nps) render3npsChunks(svg, strings, notes);
-      }
+    notes.forEach((n) => n.node.classList.remove('fb-in-triad', 'fb-ghost-under-triad', 'fb-custom-off'));
+    if (st && study && strings.length >= 4) {
 
       // FB3: Custom Formula Ribbon degree mask
       if (Array.isArray(st.customDegrees) && st.customDegrees.length) {
@@ -516,6 +618,9 @@
         }
       }
 
+      if (guides) renderRectStack(svg, strings, notes, st, boxes);
+      if (chunks) render3npsChunks(svg, strings, notes);
+
       // FB3: Show > Octaves
       if (st.octaves) renderOctaves(svg, strings, notes);
 
@@ -523,7 +628,7 @@
       if (st.triadsInBox) renderTriadsInBox(svg, strings, notes, st);
 
       // Ukulele U1: Campanella View (when toggled on re-entrant ukulele or 4-string uke)
-      const curInst = window.IntervalInstruments && window.IntervalInstruments.current ? window.IntervalInstruments.current() : null;
+      const curInst = figureFor(svg);
       if (st.campanella && (!curInst || curInst.reentrant || curInst.family === 'ukulele')) {
         renderCampanella(svg, strings, notes);
       }
@@ -606,9 +711,9 @@
       btn.type = 'button';
       btn.className = 'iv-btn is-quiet is-small iv-fb-drone-btn' + (fbDrone ? ' is-on' : '');
       btn.setAttribute('aria-pressed', String(!!fbDrone));
-      btn.title = 'Sustained 1+5 tonic pedal drone for Compare modal flips';
+      btn.title = 'Hold the home note and its fifth under both scales, so you hear what changes';
       btn.dataset.k = 'fb-compare-drone';
-      btn.textContent = 'Tonic Drone';
+      btn.textContent = 'Drone';
       btn.onclick = () => (fbDrone ? stopFbDrone() : startFbDrone());
       cmp.insertAdjacentElement('afterend', btn);
     });
@@ -631,7 +736,7 @@
       if (!svg) return;
       svg.querySelectorAll('.fb-unison-twin').forEach((n) => n.classList.remove('fb-unison-twin'));
       const mObj = dot.__n;
-      const curInst = window.IntervalInstruments && window.IntervalInstruments.current ? window.IntervalInstruments.current() : null;
+      const curInst = figureFor(dot);
       const s = mObj && mObj.s != null ? +mObj.s : (dot.dataset.s != null ? +dot.dataset.s : null);
       const f = mObj && mObj.f != null ? +mObj.f : (dot.dataset.f != null ? +dot.dataset.f : null);
       const midi = mObj && mObj.midi != null ? +mObj.midi : (curInst && s != null && f != null && curInst.pitch ? curInst.pitch(s, f) : null);
@@ -651,7 +756,7 @@
       const wasEmpty = labEl && !labEl.textContent.trim();
       if (wasEmpty) {
         const mObj = dot.__n || null;
-        const curInst = window.IntervalInstruments && window.IntervalInstruments.current ? window.IntervalInstruments.current() : null;
+        const curInst = figureFor(dot);
         const s = mObj && mObj.s != null ? +mObj.s : (dot.dataset.s != null ? +dot.dataset.s : null);
         const f = mObj && mObj.f != null ? +mObj.f : (dot.dataset.f != null ? +dot.dataset.f : null);
         const midi = mObj && mObj.midi != null ? +mObj.midi : (curInst && s != null && f != null && curInst.pitch ? curInst.pitch(s, f) : null);
@@ -706,6 +811,15 @@
     } catch (_) {}
   }
 
+  function pitchGauge(p,locked,centsErr){
+    const face=p.node.querySelector('.udf-n-shape')?.getBBox();
+    const rings=[...p.node.querySelectorAll('.udf-n-ring > *')];
+    const r=Math.max((face?.width||30)/2+4,...rings.map(n=>Number(n.getAttribute('r')||n.dataset.r||0)+4));
+    const x=r+(locked?0:Math.min(9,centsErr*.22)), h=Math.min(8,r*.4);
+    const d=[-1,1].map(sign=>'M'+(-h)+' '+sign*x+' H'+h).join(' ');
+    return el('path',{class:'fb-bend-lock'+(locked?' is-locked':''),d,
+      transform:'translate('+p.cx+' '+p.cy+')'+(p.node.closest('.udf-board')?.dataset.orient==='v'?' rotate(90)':''),'aria-hidden':'true'});
+  }
   function handleLiveListenEvent(ev) {
     if (!ev || typeof document === 'undefined') return;
     if (ev.type === 'state' && (!ev.active || ev.status === 'off')) {
@@ -781,7 +895,7 @@
       return;
     }
 
-    // Tightening bend-target intonation lock ring during sustained pitch bend / vibrato frames
+    // Tightening bend-target intonation gauge during sustained pitch bend / vibrato frames
     if (ev.type === 'frame' && !ev.poly && ev.midi > 0 && ev.conf >= 0.65) {
       const targetMidi = Math.round(ev.midi);
       const centsErr = Math.abs((ev.midi - targetMidi) * 100);
@@ -800,15 +914,7 @@
           if (res.primary.length) {
             const p = res.primary[0];
             const locked = centsErr <= 8;
-            const rad = locked ? 15.5 : 15.5 + Math.min(10, centsErr * 0.24);
-            const ring = el('circle', {
-              class: `fb-bend-lock${locked ? ' is-locked' : ''}`,
-              cx: p.cx.toFixed(1),
-              cy: p.cy.toFixed(1),
-              r: rad.toFixed(1),
-              'aria-hidden': 'true',
-            });
-            svg.appendChild(ring);
+            svg.insertBefore(pitchGauge(p,locked,centsErr), svg.querySelector('.udf-l-notes'));
           }
         }
       }

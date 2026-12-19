@@ -57,7 +57,7 @@
     // five-string banjo: the 5th string is short and starts at the 5th fret
     T('banjoOpenG', 'Open G · g D G B D', ['G4', 'D3', 'G3', 'B3', 'D4'], { starts: [5, 0, 0, 0, 0], reentrant: true, blurb: 'Bluegrass and Scruggs: the strings ring a G chord.' }),
     T('banjoDoubleC', 'Double C · g C G C D', ['G4', 'C3', 'G3', 'C4', 'D4'], { starts: [5, 0, 0, 0, 0], reentrant: true, blurb: 'Old-time clawhammer in C and F.' }),
-    T('banjoOpenD', 'Open D · f♯ D F♯ A D', ['F♯4', 'D3', 'F♯3', 'A3', 'D4'], { starts: [5, 0, 0, 0, 0], reentrant: true, blurb: 'Open G a third higher, capo-free tunes in D.' }),
+    T('banjoOpenD', 'Open D · f♯ D F♯ A D', ['F♯4', 'D3', 'F♯3', 'A3', 'D4'], { starts: [5, 0, 0, 0, 0], reentrant: true, blurb: 'Open G with three strings let down to ring D: tunes in D, no capo.' }),
     T('banjoGModal', 'G modal · g D G C D', ['G4', 'D3', 'G3', 'C4', 'D4'], { starts: [5, 0, 0, 0, 0], reentrant: true, blurb: '“Sawmill”: neither major nor minor, haunting old-time modal tunes.' }),
   ];
 

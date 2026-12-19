@@ -5,7 +5,7 @@
 Production serves it at /release.json. To verify a deploy, fetch it and compare with the repository's copy."""
 import hashlib, json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = ["index.html", "lenses.js", "practice.js", "partner.js", "play.js", "content.json"]
+FILES = ["index.html", "lenses.js", "practice.js", "partner.js", "play.js", "content.json", "lib2.js", "readtools.js", "sliderule.js", "band-v2.js", "fb.js", "compare.js", "chords.js"]
 def sha(p): return hashlib.sha256(open(os.path.join(ROOT, p), "rb").read()).hexdigest()
 def now(): return {f: sha(f) for f in FILES}
 path = os.path.join(ROOT, "release.json")

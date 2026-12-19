@@ -523,13 +523,15 @@ function metronome(o = {}) {
   const starts = new Set(); { let a = 0; for (const g of groups) { starts.add(a); a += g; } }
   const acc = o.accents || Array.from({ length: M.beats }, (_, i) => (i === 0 ? 1 : starts.has(i) ? 0.5 : 0));
   const subs = Array.isArray(o.sub) ? o.sub : Array.from({ length: M.beats }, () => o.sub || 1);
+  const swingAmt = Math.max(0, Math.min(1, Number(o.swing) || 0));
   const hits = [];
   for (let b = 0; b < M.beats; b++) {
     const a = acc[b] ?? 0; const n = Math.max(1, Math.min(6, subs[b] || 1));
     if (a >= 0) hits.push({ at: formatAt(F(b, 1), M.beats), v: a >= 1 ? 0.95 : a >= 0.5 ? 0.85 : 0.7, marks: a >= 1 ? ['accent'] : a >= 0.5 ? ['medium'] : null });
     for (let k = 1; k < n; k++) hits.push({ at: formatAt(fadd(F(b, 1), F(k, n)), M.beats), v: 0.45, marks: ['sub'] });
   }
-  return make({ name: 'Metronome', meter: M, bars: 1, lanes: [{ voice: 'click', div: Math.max(...subs), hits }], src: { kind: 'metronome', accents: acc, sub: subs, groups } });
+  const feel = swingAmt > 0 ? { swing: { unit: 8, amount: swingAmt, curve: 'ride' }, amount: 1 } : null;
+  return make({ name: 'Metronome', meter: M, bars: 1, feel, lanes: [{ voice: 'click', div: Math.max(...subs), hits }], src: { kind: 'metronome', accents: acc, sub: subs, groups } });
 }
 /** Is this bar's click thinned away, and which beats remain? (pass counts bars from the first after the count-in) */
 function thinBar(thin, pass, M) {
@@ -560,14 +562,22 @@ function trainer(o = {}) {
 }
 /** One pass of the metronome as a plan, thinned for that bar. */
 function metronomePlan(doc, o = {}) {
-  const M = meterOf(doc.meter), pass = o.pass || 0, counting = o.countIn && pass < o.countIn;
-  const th = counting ? { silent: false, keep: null } : thinBar(o.thin, pass - (o.countIn || 0), M);
-  const p = plan(doc, { bpm: o.bpm, pass, amount: 0, click: (h) => ({ accent: (h.marks || []).includes('accent'), v: h.v, voice: o.voice || undefined }) });
+  const M = meterOf(doc.meter), pass = o.pass || 0, countIn = o.countIn == null ? 0 : o.countIn, counting = countIn && pass < countIn;
+  const th = counting ? { silent: false, keep: null } : thinBar(o.thin, pass - countIn, M);
+  const swingAmt = Math.max(0, Math.min(1, Number(o.swing != null ? o.swing : (doc.feel && doc.feel.swing ? doc.feel.swing.amount : 0)) || 0));
+  const activeDoc = swingAmt > 0 ? { ...doc, feel: { swing: { unit: 8, amount: swingAmt, curve: 'ride' }, amount: 1 } } : doc;
+  const p = plan(activeDoc, { bpm: o.bpm, pass, amount: swingAmt > 0 ? 1 : 0, click: (h) => ({ accent: (h.marks || []).includes('accent'), v: h.v, voice: o.voice || undefined }) });
   if (th.silent) p.events = [];
   else if (th.keep) {
     const keep = new Set(th.keep);
     p.events = p.events.filter((e) => { const b = e.t / p.secPerBeat, w = Math.round(b); return Math.abs(b - w) < 1e-6 && keep.has(w); });
-    if (th.offbeats) for (let b = 0; b < M.beats; b++) p.events.push({ t: (b + 0.5) * p.secPerBeat, inst: 'click', k: 'tick', v: 0.75, accent: false, voice: o.voice || undefined });
+    if (th.offbeats) {
+      const ratio = swingAmt > 0 ? swingRatio(o.bpm || doc.tempo || 120, 'ride', swingAmt) : 1;
+      for (let b = 0; b < M.beats; b++) {
+        const beatPos = swingAmt > 0 ? swingBeat(b + 0.5, ratio, 8) : (b + 0.5);
+        p.events.push({ t: beatPos * p.secPerBeat, inst: 'click', k: 'tick', v: 0.75, accent: false, voice: o.voice || undefined });
+      }
+    }
     p.events.sort((a, b) => a.t - b.t);
   }
   p.thin = th; p.counting = !!counting;

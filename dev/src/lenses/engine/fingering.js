@@ -429,108 +429,102 @@
 
 
   // ---------------------------------------------------------------- Slice FB2: Pillitiere 3NPS 3-Chunk Outlines
-  // Groups each 3NPS string into W+W (X), W+H (Y), or H+W (Z) chunks cycling 1->4->7->3->6->2->5
-  // and tags the two shift causes: +1 tritone (X->Y) and +1 B-warp (G->B seam, 4-semitone string gap).
-  function chunks3nps(ctx, fg) {
-    if (!fg || !fg.notes || !fg.notes.length) return { strings: [], tags: [], cycle: '1→4→7→3→6→2→5' };
-    const { tun } = ctx;
+  // The letter names match the printed Atlas key. Only the successive
+  // pitches and tuning, never a change of letter, can establish a shift.
+  function chunks3nps({ tun }, fg) {
     const byStr = new Map();
-    for (const n of fg.notes) {
+    for (const n of fg?.notes || []) {
       if (!byStr.has(n.s)) byStr.set(n.s, []);
       byStr.get(n.s).push(n);
     }
-    const strings = [];
-    const sIds = [...byStr.keys()].sort((a, b) => a - b);
-    for (const s of sIds) {
-      const row = byStr.get(s).slice().sort((a, b) => a.f - b.f);
-      if (row.length < 3) continue;
-      const g1 = row[1].f - row[0].f, g2 = row[2].f - row[1].f;
-      const chunk = (g1 === 2 && g2 === 2) ? 'X' : (g1 === 2 && g2 === 1) ? 'Y' : (g1 === 1 && g2 === 2) ? 'Z' : '?';
-      const pattern = chunk === 'X' ? 'W+W' : chunk === 'Y' ? 'W+H' : chunk === 'Z' ? 'H+W' : `${g1}+${g2}`;
-      strings.push({ s, chunk, pattern, frets: row.map((r) => r.f), notes: row });
-    }
-    const tags = [];
-    for (let k = 0; k < strings.length - 1; k++) {
-      const a = strings[k], b = strings[k + 1];
-      const shift = b.frets[0] - a.frets[0];
-      if ((b.notes[0].midi - a.notes[0].midi) === 6 || (a.chunk === 'X' && b.chunk === 'Y')) {
-        tags.push({ fromS: a.s, toS: b.s, kind: 'tritone', label: '+1 tritone', shift });
-      }
-      if (b.s === a.s + 1 && tun.open[b.s] - tun.open[a.s] === 4) {
-        tags.push({ fromS: a.s, toS: b.s, kind: 'bwarp', label: '+1 B-warp', shift });
-      }
+    const strings = [], tags = [];
+    for (const s of [...byStr.keys()].sort((a, b) => a - b)) {
+      const row = byStr.get(s).sort((a, b) => a.f - b.f);
+      if (row.length !== 3) continue;
+      const frets = row.map(n => n.f);
+      const d = frets[1] - frets[0], e = frets[2] - frets[1];
+      const chunk = d === 2 && e === 2 ? 'X' : d === 1 && e === 2 ? 'Y' : d === 2 && e === 1 ? 'Z' : '?';
+      const pattern = ({ X: 'W+W', Y: 'H+W', Z: 'W+H' })[chunk] || `${d}+${e}`;
+      const prev = strings[strings.length - 1];
+      const next = { s, chunk, pattern, frets, notes: row };
+      strings.push(next);
+      if (!prev || prev.s !== s - 1 || chunk === '?' || prev.chunk === '?') continue;
+      const shift = frets[0] - prev.frets[0], gap = tun.open[s] - tun.open[prev.s], step = gap + shift;
+      if (shift <= 0 || (gap !== 4 && gap !== 5) || (step !== 5 && step !== 6)) continue;
+      next.shift = shift;
+      next.tritone = step === 6;
+      next.warp = gap === 4;
+      if (next.tritone) tags.push({ fromS: prev.s, toS: s, kind: 'tritone', label: '+1 tritone', shift });
+      if (next.warp) tags.push({ fromS: prev.s, toS: s, kind: 'bwarp', label: '+1 B-warp', shift });
     }
     return { strings, tags, cycle: '1→4→7→3→6→2→5' };
   }
 
-  // ---------------------------------------------------------------- Slice FB2: Fret Science Rectangle & Stack
-  // Computes the 5-note pentatonic skeleton + 2 mode-defining colour notes for any 7-note non-Locrian mode,
-  // plus 2-string Rectangle (m3/3-fret pairs) and 3-string Stack (M2/2-fret triples) polygons across the neck.
-  function rectStack(ctx, opts = {}) {
-    const { tun, key } = ctx;
-    const isMin = key.scale.quality === 'min';
-    const pentaSteps = isMin ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9];
-    const pentaPcs = new Set(pentaSteps.map((st) => mod(key.tpc + st, 12)));
-    const colourNotes = key.degrees.filter((d) => !pentaPcs.has(d.pc)).map((d) => ({ pc: d.pc, label: d.label, sp: d.sp, step: d.step }));
-    const unwarp = !!opts.unwarp; // All-Fourths shear preview (removes +1 fret shift above 4-semitone seam)
-    const warpStr = tun.open.findIndex((m, s) => s < tun.n - 1 && tun.open[s + 1] - m === 4);
-    const shearOf = (s) => (unwarp && warpStr >= 0 && s > warpStr ? -1 : 0);
+  // A lowered fifth or a raised seventh can replace a member of the core.
+  // Count actual pitch classes before promising a five-note subset.
+  function pentatonic(key) {
+    const quality = key.scale.quality === 'min' ? 'min' : 'maj';
+    const steps = T.SCALE[quality === 'min' ? 'minorPentatonic' : 'majorPentatonic'].steps;
+    const pentaPcs = steps.map(d => mod(key.tpc + d, 12));
+    const missing = pentaPcs.filter(p => !key.byPc.has(p));
+    const colourNotes = key.degrees.filter(d => !pentaPcs.includes(d.pc));
+    const twoColours = !missing.length && colourNotes.length === 2;
+    return { quality, pentaPcs, missing, colourNotes, twoColours };
+  }
 
-    // Collect 2-note pentatonic pairs per string inside [lo, hi]
-    const lo = opts.from != null ? opts.from : (tun.capo || 0);
-    const hi = opts.to != null ? opts.to : Math.min(tun.frets, lo + 12);
-    const pairsByStr = Array.from({ length: tun.n }, (_, s) => {
-      const frets = [];
-      for (let f = Math.max(lo, T.lowFret(tun, s)); f <= hi; f++) {
-        if (T.playable(tun, s, f) && pentaPcs.has(mod(tun.open[s] + f, 12))) frets.push(f);
-      }
-      const pairs = [];
-      for (let k = 0; k < frets.length - 1; k++) {
-        const span = frets[k + 1] - frets[k];
-        if (span === 2 || span === 3) {
-          const sh = shearOf(s);
-          pairs.push({ s, f1: frets[k] + sh, f2: frets[k + 1] + sh, rawF1: frets[k], rawF2: frets[k + 1], span });
-        }
-      }
-      return pairs;
-    });
+  // Registration marks compare consecutive fourths and major thirds.
+  // Start a new run after any other interval, including re-entry.
+  function warpOffsets(tun) {
+    const result = [0];
+    for (let s = 1; s < tun.n; s++) {
+      const gap = tun.open[s] - tun.open[s - 1];
+      result.push(gap === 4 || gap === 5 ? result[s - 1] + 5 - gap : 0);
+    }
+    return result;
+  }
 
-    const rectangles = [];
-    const stacks = [];
-    // Rectangle: 2 adjacent strings each carrying a 3-fret (m3) pair aligned within 2 frets
+  // Build complete pairs before selecting a box. A fourth on the next
+  // string needs 5 − gap frets. A re-entrant crossing breaks the ascent.
+  function rectStack({ tun, key }, opts = {}) {
+    const core = pentatonic(key);
+    const lo = opts.from ?? tun.capo ?? 0;
+    const hi = Math.min(opts.to ?? lo + 12, tun.frets);
+    const gaps = tun.open.slice(1).map((p, s) => p - tun.open[s]);
+    const offsets = [0];
+    for (const gap of gaps) offsets.push(gap > 0 ? offsets[offsets.length - 1] + 5 - gap : 0);
+    const rectangles = [], stacks = [], unwarp = !!opts.unwarp;
+    const result = { ...core, rectangles, stacks, offsets, warpStr: gaps.indexOf(4), unwarp };
+    if (core.missing.length) return result;
+    const inCore = (s, f) => f >= lo && f <= hi && T.playable(tun, s, f) &&
+      core.pentaPcs.includes(mod(T.midiAt(tun, s, f), 12));
     for (let s = 0; s < tun.n - 1; s++) {
-      for (const a of pairsByStr[s]) {
-        if (a.span !== 3) continue;
-        const b = pairsByStr[s + 1].find((p) => p.span === 3 && Math.abs(p.f1 - a.f1) <= 2);
-        if (b) rectangles.push({ strings: [s, s + 1], points: [{ s, f: a.f1 }, { s, f: a.f2 }, { s: s + 1, f: b.f2 }, { s: s + 1, f: b.f1 }], warped: warpStr === s && !unwarp });
+      for (let f = Math.max(lo, T.lowFret(tun, s)); f <= hi; f++) {
+        if (!inCore(s, f)) continue;
+        const span = inCore(s, f + 3) ? 3 : inCore(s, f + 2) ? 2 : 0;
+        if (!span) continue;
+        const rows = span === 3 ? 2 : 3;
+        const left = [], right = [];
+        for (let t = s; t < Math.min(s + rows, tun.n); t++) {
+          if (t > s && gaps[t - 1] <= 0) break;
+          const at = f + offsets[t] - offsets[s];
+          if (!inCore(t, at) || !inCore(t, at + span)) break;
+          left.push({ s: t, f: at });
+          right.unshift({ s: t, f: at + span });
+        }
+        if (left.length !== rows) continue;
+        const cells = left.concat(right);
+        // Only the comparison moves. Always retain real, playable contacts.
+        const points = unwarp ? cells.map(p => ({ s: p.s, f: p.f - offsets[p.s] })) : cells;
+        const warped = !unwarp && left.some(p => p.f !== f);
+        (span === 3 ? rectangles : stacks).push({ strings: left.map(p => p.s), cells, points, warped });
       }
     }
-    // Stack: 3 adjacent strings (or 2 on 4-string instruments) carrying 2-fret (M2) pairs aligned within 2 frets
-    const stackLen = tun.n >= 5 ? 3 : 2;
-    for (let s = 0; s <= tun.n - stackLen; s++) {
-      for (const a of pairsByStr[s]) {
-        if (a.span !== 2) continue;
-        const chain = [a];
-        let prev = a;
-        for (let k = 1; k < stackLen; k++) {
-          const nxt = pairsByStr[s + k].find((p) => p.span === 2 && Math.abs(p.f1 - prev.f1) <= 2);
-          if (!nxt) break;
-          chain.push(nxt);
-          prev = nxt;
-        }
-        if (chain.length === stackLen) {
-          const top = chain.map((p) => ({ s: p.s, f: p.f1 }));
-          const bot = chain.slice().reverse().map((p) => ({ s: p.s, f: p.f2 }));
-          stacks.push({ strings: chain.map((p) => p.s), points: top.concat(bot), warped: warpStr >= s && warpStr < s + stackLen - 1 && !unwarp });
-        }
-      }
-    }
-    return { quality: isMin ? 'min' : 'maj', pentaPcs: [...pentaPcs], colourNotes, rectangles, stacks, warpStr, unwarp };
+    return result;
   }
 
   IL.F = {
     noteAt, inScale, nextScaleMidi, supported, isStd6Gaps, isUke4Gaps, isBaritoneUke, shapeSystemFor, shapeOrderFor,
-    compact, nps, chunks3nps, rectStack, cagedForms, CAGED_ORDER, FDCAG_ORDER, atlas, nearest, neighbour,
+    compact, nps, chunks3nps, pentatonic, warpOffsets, rectStack, cagedForms, CAGED_ORDER, FDCAG_ORDER, atlas, nearest, neighbour,
     sharedPositions, horizontalBridge, crossBridge, bridges, FIXTURES, oneString,
   };
 })(IL);

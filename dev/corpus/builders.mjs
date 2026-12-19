@@ -205,7 +205,7 @@ export function readTermSources(root = ROOT) {
   return { terms, topics, errs, order };
 }
 
-export function compileTerms({ root = ROOT, write = false } = {}) {
+export function compileTerms({ root = ROOT, write = false, extraReadings = [] } = {}) {
   const { terms, topics, errs, order } = readTermSources(root);
   const warns = [];
   const cp = path.join(root, 'content.json');
@@ -213,6 +213,8 @@ export function compileTerms({ root = ROOT, write = false } = {}) {
   if (fs.existsSync(cp)) {
     const c = JSON.parse(fs.readFileSync(cp, 'utf8'));
     readings = new Set((c.readings || []).map((r) => r.id));
+    // Readings staged in the same corpus build are not in content.json until the app build that follows.
+    for (const id of extraReadings) readings.add(id);
   } else {
     warns.push('content.json not found: reading ids not checked');
   }

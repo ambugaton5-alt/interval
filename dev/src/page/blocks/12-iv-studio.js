@@ -53,9 +53,74 @@
   const ROLE_LABEL = { home: 'Home', away: 'Away', tension: 'Tension' };
   const REVERB_NAMES = { room: 'Room', plate: 'Plate', hall: 'Hall' };
 
+  const ENDING_NAMES = { hold: 'Hold', button: 'Button', tag: 'Tag' };
+  const TRANS_OPTS = [
+    ['', 'Auto'],
+    ['fill', 'Fill'],
+    ['push', 'Push'],
+    ['break', 'Break'],
+    ['none', 'No fill'],
+  ];
+  const RIFF_DEGREES = [
+    { f: 0, lbl: 'R' },
+    { f: 1, lbl: '♭2' },
+    { f: 3, lbl: '♭3' },
+    { f: 5, lbl: '4' },
+    { f: 6, lbl: '♭5' },
+    { f: 7, lbl: '5' },
+    { f: 8, lbl: '♭6' },
+    { f: -1, lbl: '·' },
+  ];
+  const RIFF_PRESETS = [
+    {
+      id: 'djent7', label: 'Djent 7/16', len: 7,
+      steps: [
+        { f: 0, m: 0, power: true }, { f: 0, m: 1, power: false }, { f: 0, m: 1, power: false },
+        { f: 1, m: 0, power: true }, { f: 0, m: 1, power: false }, { f: 3, m: 0, power: true },
+        { f: 0, m: 1, power: false },
+      ],
+    },
+    {
+      id: 'thrash5', label: 'Thrash 5/16', len: 5,
+      steps: [
+        { f: 0, m: 0, power: true }, { f: 0, m: 1, power: false }, { f: 0, m: 1, power: false },
+        { f: 1, m: 0, power: true }, { f: -1, m: 0, power: false },
+      ],
+    },
+    {
+      id: 'gallop8', label: 'Gallop 8/16', len: 8,
+      steps: [
+        { f: 0, m: 0, power: true }, { f: -1, m: 0, power: false }, { f: 0, m: 1, power: false },
+        { f: 0, m: 1, power: false }, { f: 3, m: 0, power: true }, { f: -1, m: 0, power: false },
+        { f: 1, m: 1, power: false }, { f: 0, m: 1, power: false },
+      ],
+    },
+    {
+      id: 'prog9', label: 'Prog 9/16', len: 9,
+      steps: [
+        { f: 0, m: 0, power: true }, { f: 0, m: 1, power: false }, { f: 0, m: 1, power: false },
+        { f: -1, m: 0, power: false }, { f: 1, m: 0, power: true }, { f: 0, m: 1, power: false },
+        { f: 6, m: 0, power: true }, { f: 0, m: 1, power: false }, { f: -1, m: 0, power: false },
+      ],
+    },
+    {
+      id: 'break16', label: 'Breakdown 16/16', len: 16,
+      steps: [
+        { f: 0, m: 0, power: true }, { f: -1, m: 0, power: false }, { f: 0, m: 1, power: false }, { f: 0, m: 1, power: false },
+        { f: -1, m: 0, power: false }, { f: -1, m: 0, power: false }, { f: 1, m: 0, power: true }, { f: -1, m: 0, power: false },
+        { f: 0, m: 0, power: true }, { f: 0, m: 1, power: false }, { f: -1, m: 0, power: false }, { f: 0, m: 1, power: false },
+        { f: 3, m: 0, power: true }, { f: -1, m: 0, power: false }, { f: 1, m: 0, power: true }, { f: -1, m: 0, power: false },
+      ],
+    },
+  ];
+  const riffDegLabel = (f) => {
+    const hit = RIFF_DEGREES.find((d) => d.f === f);
+    return hit ? hit.lbl : (f < 0 ? '·' : `+${f}`);
+  };
+
   // ------------------------------------------------------------------ the bridge to Jam
   // ui state lives on the Jam view, so it survives its re-renders
-  const U = (jam) => jam.__studio || (jam.__studio = { bar: 0, half: 0, sevenths: false, more: false, drag: { justDragged: false } });
+  const U = (jam) => jam.__studio || (jam.__studio = { bar: 0, half: 0, sevenths: false, more: false, riffOpen: false, coWriteOpen: false, drag: { justDragged: false } });
   const songOf = (jam) => jam.song && jam.song();
   const selOf = (jam, song) => Math.max(0, Math.min((song.sections.length || 1) - 1, jam.songSec | 0));
   function commit(jam, fn, msg) {
@@ -123,11 +188,13 @@
   function settings(jam, song) {
     const st = B().STYLES[song.style] || B().STYLES.pop;
     const timing = { tight: 'Tight', natural: 'Natural', loose: 'Loose' }[timingOpts(song).on || song.feel] || 'Natural'; // slice 3: the default it resolves to
+    const ending = ENDING_NAMES[song.endingStyle] || 'Hold';
     // iv-nav v1 (audit set 3): the song's own settings only. The key is the key chip's and the tempo the transport's.
     return h('div', { class: 'ivst-settings', role: 'group', 'aria-label': 'Song settings' },
       h('button', { type: 'button', class: 'ivst-chip', 'data-k': 'ivst-style', onclick: () => openStyle(jam) }, h('b', null, st.name), h('span', null, 'style')),
       h('button', { type: 'button', class: 'ivst-chip', 'data-k': 'ivst-meter', onclick: () => openMeter(jam) }, h('b', null, song.meter), h('span', null, 'time')),
-      h('button', { type: 'button', class: 'ivst-chip', 'data-k': 'ivst-timing', onclick: () => openTiming(jam) }, h('b', null, timing), h('span', null, 'timing')));
+      h('button', { type: 'button', class: 'ivst-chip', 'data-k': 'ivst-timing', onclick: () => openTiming(jam) }, h('b', null, timing), h('span', null, 'timing')),
+      h('button', { type: 'button', class: 'ivst-chip', 'data-k': 'ivst-ending', onclick: () => openEnding(jam) }, h('b', null, ending), h('span', null, 'ending')));
   }
   function songMap(jam, song) {
     const u = U(jam), sel = selOf(jam, song);
@@ -234,7 +301,32 @@
         h('div', { class: 'ivst-energywrap', role: 'group', 'aria-label': 'Energy' },
           h('div', { class: 'ivst-energy' }, [1, 2, 3, 4, 5].map((e) => h('button', { type: 'button', class: e <= sec.energy ? 'is-on' : '', style: `height:${10 + e * 4.8}px`, 'aria-label': `Energy ${e}: ${ENERGY[e]}`, 'aria-pressed': e === sec.energy ? 'true' : 'false',
             onclick: () => commit(jam, (s) => (s.sections[i].energy = e), `${sec.name}: ${ENERGY[e].toLowerCase()}`) }))),
-          h('span', { class: 'ivst-energylabel' }, ENERGY[sec.energy]))),
+          h('span', { class: 'ivst-energylabel' }, ENERGY[sec.energy])),
+        h('div', { class: 'ivst-stepper', role: 'group', 'aria-label': 'Section tempo' },
+          h('button', { type: 'button', 'data-k': 'ivs-sec-tempo-prev', 'aria-label': 'Slower section tempo', onclick: () => commit(jam, (s) => { const x = s.sections[i]; const next = Math.max(40, (Number.isFinite(x.tempo) ? x.tempo : s.tempo) - 4); if (next === s.tempo) delete x.tempo; else x.tempo = next; }) }, '−'),
+          h('output', null, Number.isFinite(sec.tempo) ? `${sec.tempo} bpm` : `${song.tempo} bpm`),
+          h('button', { type: 'button', 'data-k': 'ivs-sec-tempo-next', 'aria-label': 'Faster section tempo', onclick: () => commit(jam, (s) => { const x = s.sections[i]; const next = Math.min(240, (Number.isFinite(x.tempo) ? x.tempo : s.tempo) + 4); if (next === s.tempo) delete x.tempo; else x.tempo = next; }) }, '+')),
+        h('select', {
+          class: 'ivst-pill',
+          'data-k': 'ivs-sec-meter',
+          'aria-label': 'Section meter',
+          onchange: (ev) => { const m = ev.target.value; commit(jam, (s) => { if (!m) delete s.sections[i].meter; else s.sections[i].meter = m; }); },
+        }, [
+          h('option', { value: '', selected: !sec.meter }, `Same (${song.meter || '4/4'})`),
+          ...['4/4', '3/4', '6/8', '5/4', '7/8'].map((m) => h('option', { value: m, selected: sec.meter === m }, m)),
+        ]),
+        h('select', {
+          class: 'ivst-pill',
+          'data-k': 'ivs-sec-trans',
+          'aria-label': 'Section transition',
+          onchange: (ev) => {
+            const tr = ev.target.value;
+            commit(jam, (s) => {
+              if (!tr) delete s.sections[i].transition;
+              else s.sections[i].transition = tr;
+            }, tr ? `Transition: ${tr}` : 'Transition: auto');
+          },
+        }, TRANS_OPTS.map(([val, lbl]) => h('option', { value: val, selected: (sec.transition || '') === val }, lbl)))),
       beatRow(jam, song),
       sitsOut(jam, song, sec, i),
       h('p', { class: 'ivst-tochords' }, h('button', { type: 'button', class: 'ivst-link', 'data-k': 'ivst-tochords', onclick: () => { const d = jam.songHost && jam.songHost.querySelector('.ivst-chords-fold'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } } }, `${sec.name}’s chords: ${chordLine(song, sec)}`)));
@@ -397,6 +489,9 @@
     if (out.length) bits.push(`${out.map((k, j) => (j ? INST_NAMES[k].toLowerCase() : INST_NAMES[k])).join(out.length > 2 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1')} sit${out.length > 1 ? '' : 's'} out`);
     if (parts.length) bits.push(`${parts.length === 1 ? 'one part' : `${parts.length} parts`} changed here`);
     if (sec.fill === false) bits.push('no fill');
+    if (sec.transition) bits.push(`${sec.transition} transition`);
+    if (sec.riff?.steps?.length) bits.push(`${sec.riff.len || sec.riff.steps.length}/16 riff`);
+    if (sec.neural?.notes?.length) bits.push(`Co-Write: ${(sec.neural.parts || ['keys']).join(', ')}`);
     if (!bits.length) return null;
     return h('p', { class: 'ivst-overrides' }, h('button', { type: 'button', class: 'ivst-link', onclick: () => openSectionMenu(jam, i) }, bits.join(' · ').replace(/^./, (c) => c.toUpperCase())));
   }
@@ -517,6 +612,29 @@
     const d = sheet('Timing', body());
     const refresh = () => { const inner = d.querySelector('.ivst-sheet-in'); inner.replaceChild(body(), inner.children[1]); };
   }
+  function openEnding(jam) {
+    const song = songOf(jam);
+    const cur = song.endingStyle || 'hold';
+    const opts = [
+      ['hold', 'Hold', 'Final chord rings out'],
+      ['button', 'Button', 'Short, tight band stop'],
+      ['tag', 'Tag', 'Cadence pickup into tonic ring'],
+    ];
+    const d = sheet('Ending', h('div', { class: 'ivst-opts' }, opts.map(([k, n, desc]) =>
+      h('button', {
+        type: 'button',
+        class: 'ivst-opt',
+        'data-k': `ivst-ending-${k}`,
+        'aria-pressed': cur === k ? 'true' : 'false',
+        onclick: () => {
+          commit(jam, (s) => {
+            if (k === 'hold') delete s.endingStyle;
+            else s.endingStyle = k;
+          }, `Ending: ${n}`);
+          d.close();
+        },
+      }, h('b', null, n), h('span', null, desc)))));
+  }
 
   // ------------------------------------------------------------------ the band
   function voiceLabel(inst, k, v) {
@@ -583,6 +701,7 @@
     return h('section', { class: 'ivst-panel ivst-band', 'aria-label': 'The band' },
       h('div', { class: 'ivst-spread' }, h('h2', null, 'The band'),
         yours && b[yours] && b[yours].on ? h('button', { type: 'button', class: 'ivst-link', onclick: () => setBand((x) => (x[yours].on = false), `${INST_NAMES[yours]} out: the part is yours`) }, `Switch off the ${INST_NAMES[yours].toLowerCase()}: you play it`) : h('span', { class: 'ivst-muted' }, 'Switch off the part you play')),
+      enginePanel(jam),
       row('drums', b0.kitIcon ? kitKey(jam, b0, b.drums.kit, setBand) : soundSel('drums', b0.KITS, b.drums.kit)),
       row('bass', soundSel('bass', b0.BASS_VOICES, b.bass.voice)),
       row('gtr', [soundSel('gtr', b0.GTR_VOICES, b.gtr.voice), partSel('gtr', ST.GTR_PARTS)]),
@@ -597,25 +716,56 @@
           oninput: (e) => {
             const val = Number(e.target.value);
             const cur = songOf(jam);
-            if (cur) cur.room = val;
             try { b0.setRoom && b0.setRoom(cur ? cur.reverb || 'room' : 'room', val); } catch (err) {}
           },
           onchange: (e) => commit(jam, (s) => (s.room = Number(e.target.value)), 'Space set'),
         })),
         h('div', { class: 'ivst-ctl' },
-          h('button', { type: 'button', class: 'ivst-tog is-plain', 'data-k': 'band-bleed', 'aria-pressed': ((b0.getBleed ? b0.getBleed() : 0.075) > 0.001) ? 'true' : 'false', title: 'Subtle 2 ms high-passed drum and amp room cross-bleed for live studio cohesion', onclick: () => { const on = !((b0.getBleed ? b0.getBleed() : 0.075) > 0.001); b0.setBleed && b0.setBleed(on ? 0.075 : 0); jam.render(); } }, 'Studio Bleed'),
+          h('button', { type: 'button', class: 'ivst-tog is-plain', 'data-k': 'band-bleed', 'aria-pressed': ((b0.getBleed ? b0.getBleed() : 0.075) > 0.001) ? 'true' : 'false', title: 'Let the drums and amps share a little room sound', onclick: () => { const on = !((b0.getBleed ? b0.getBleed() : 0.075) > 0.001); b0.setBleed && b0.setBleed(on ? 0.075 : 0); jam.render(); } }, 'Studio Bleed'),
           h('button', { type: 'button', class: 'ivst-tog is-plain', 'aria-pressed': song.phoneBass ? 'true' : 'false', title: 'Adds harmonics so bass lines are audible on small speakers', onclick: () => commit(jam, (s) => (s.phoneBass = !s.phoneBass)) }, 'Phone speaker bass'),
           h('button', { type: 'button', class: 'ivst-tog is-plain', 'aria-pressed': 'false', title: 'Same parts, new human variations', onclick: () => commit(jam, (s) => (s.seed = 1 + Math.floor(Math.random() * 1e6)), 'A new take') }, 'New take'))),
-      rigSection(jam));
+      jam.wmode === 'studio' ? null : rigSection(jam));
+  }
+
+  // ------------------------------------------------------------------ Reversible Band Engine Toggle (Classic | Vocab v2)
+  function enginePanel(jam) {
+    const b0 = B();
+    const cur = (b0 && b0.getEngine ? b0.getEngine() : 'classic') || 'classic';
+    const readyV2 = !!(window.IntervalBandV2 && window.IntervalBandV2.arrange);
+    const hint = cur === 'v2'
+      ? (readyV2 ? 'Viterbi voicing, pocket clock & Partner v2' : 'Loading Vocab v2…')
+      : 'Standard arranger';
+    const opts = [
+      { value: 'classic', label: 'Classic' },
+      { value: 'v2', label: 'Vocab v2' },
+    ];
+    return h('div', { class: 'ivj-arcbox', role: 'group', 'aria-label': 'Band engine' },
+      h('div', { class: 'ivj-arcbox-head' },
+        h('span', { class: 'iv-label' }, 'Band engine'),
+        h('small', null, hint)),
+      h('div', { class: 'iv-seg is-small', style: 'width:fit-content', role: 'radiogroup', 'aria-label': 'Band engine', 'data-k': 'jam-band-engine' },
+        opts.map((opt) => h('button', {
+          type: 'button',
+          role: 'radio',
+          class: opt.value === cur ? 'is-on' : '',
+          'aria-checked': String(opt.value === cur),
+          'data-k': `jam-engine-${opt.value}`,
+          onclick: () => {
+            if (!b0 || !b0.setEngine) return;
+            const p = b0.setEngine(opt.value);
+            jam && jam.api && jam.api.announce && jam.api.announce(`Band engine: ${opt.label}`);
+            jam && jam.render && jam.render();
+            if (p && p.then) p.then(() => { jam && jam.render && jam.render(); });
+          },
+        }, opt.label))));
   }
 
   // ------------------------------------------------------------------ Brain v2.8 · EnergyConductor Arc (Build > Arrangement)
   const ARC_OPTS = [
     { value: 'flat', label: 'Off', hint: 'Steady arrangement energy', bars: [2, 2, 2, 2] },
-    { value: 'live', label: 'Live', hint: 'Band responds to your playing dynamics', bars: [2, 3, 2, 4] },
-    { value: 'swell', label: 'Swell', hint: 'Gradual build from simmer to peak', bars: [1, 2, 3, 4] },
-    { value: 'verse-chorus', label: 'Verse-Chorus', hint: 'Dynamic contrast lift across passes', bars: [1, 1, 3, 4] },
-    { value: 'breakdown', label: 'Breakdown', hint: 'Strips back then slams into a heavy drop', bars: [3, 1, 1, 4] },
+    { value: 'swell', label: 'Swell', hint: 'Builds from quiet to loud', bars: [1, 2, 3, 4] },
+    { value: 'verse-chorus', label: 'Verse-Chorus', hint: 'Quieter verses, bigger choruses', bars: [1, 1, 3, 4] },
+    { value: 'breakdown', label: 'Breakdown', hint: 'Pulls back before a heavy drop', bars: [3, 1, 1, 4] },
     { value: 'peak-release', label: 'Peak-Release', hint: 'Rises to a climax then eases back down', bars: [1, 3, 4, 2] },
   ];
   function brandSpan(iconId) {
@@ -635,7 +785,7 @@
         h('div', { class: 'ivj-arcvis', 'aria-hidden': 'true', title: meta.hint },
           (meta.bars || [2, 2, 2, 2]).map((lvl) => h('i', { style: `height:${5 + lvl * 3.5}px` }))),
         h('small', null, meta.hint)),
-      h('div', { class: 'iv-seg is-small', role: 'radiogroup', 'aria-label': 'EnergyConductor arc', 'data-k': 'jam-energy-arc' },
+      h('div', { class: 'iv-seg is-small', role: 'radiogroup', 'aria-label': 'Song energy', 'data-k': 'jam-energy-arc' },
         ARC_OPTS.map((opt) => h('button', {
           type: 'button',
           role: 'radio',
@@ -650,6 +800,169 @@
             jam && jam.render && jam.render();
           },
         }, opt.label))));
+  }
+
+  // ------------------------------------------------------------------ Stage 5 · Interactive Polymetric Riff Grid (Jam → Write → Arrangement)
+  function riffGridFold(jam, song) {
+    const u = U(jam), i = selOf(jam, song), sec = song.sections[i];
+    const b0 = B();
+    const curEngine = (b0 && b0.getEngine ? b0.getEngine() : 'classic') || 'classic';
+    const riff = sec.riff && Array.isArray(sec.riff.steps) && sec.riff.steps.length ? sec.riff : null;
+    const len = riff ? (riff.len || riff.steps.length) : 0;
+    const summaryText = riff ? `Polymetric riff grid · ${len}/16` : 'Polymetric riff grid';
+
+    const applyPreset = (p) => {
+      u.riffOpen = true;
+      commit(jam, (s) => {
+        s.sections[i].riff = { name: p.label, len: p.len, steps: p.steps.map((x) => ({ ...x })) };
+      }, `${sec.name}: ${p.label}`);
+    };
+    const clearRiff = () => {
+      u.riffOpen = true;
+      commit(jam, (s) => { delete s.sections[i].riff; }, `${sec.name}: riff cleared`);
+    };
+    const resizeRiff = (nextLen) => {
+      u.riffOpen = true;
+      commit(jam, (s) => {
+        const cur = s.sections[i].riff?.steps || RIFF_PRESETS[0].steps;
+        const steps = Array.from({ length: nextLen }, (_, k) => cur[k] ? { ...cur[k] } : { f: k % 2 ? 0 : -1, m: k % 2 ? 1 : 0, power: false });
+        s.sections[i].riff = { len: nextLen, steps };
+      }, `Riff cycle: ${nextLen}/16`);
+    };
+    const cycleStepPitch = (stepIdx) => {
+      u.riffOpen = true;
+      commit(jam, (s) => {
+        const cur = s.sections[i].riff;
+        if (!cur || !cur.steps[stepIdx]) return;
+        const st = cur.steps[stepIdx];
+        const idx = RIFF_DEGREES.findIndex((d) => d.f === st.f);
+        const next = RIFF_DEGREES[(idx + 1) % RIFF_DEGREES.length];
+        st.f = next.f;
+        if (next.f < 0) { st.m = 0; st.power = false; }
+      });
+    };
+    const toggleStepArt = (stepIdx) => {
+      u.riffOpen = true;
+      commit(jam, (s) => {
+        const cur = s.sections[i].riff;
+        if (!cur || !cur.steps[stepIdx] || cur.steps[stepIdx].f < 0) return;
+        const st = cur.steps[stepIdx];
+        if (st.m) { st.m = 0; st.power = true; }
+        else { st.m = 1; st.power = false; }
+      });
+    };
+
+    const meterStr = sec.meter || song.meter || '4/4';
+    const alignText = riff
+      ? (len === 16 ? `16/16 over ${meterStr} · 1-bar groove` : `${len}/16 over ${meterStr} · resets bar 4`)
+      : 'Choose a preset or cycle length to author a locked dual-guitar & kick riff for this section.';
+
+    const body = h('div', { class: 'ivst-riffbox' },
+      h('div', { class: 'ivst-riff-row', 'data-k': 'ivs-riff-presets' },
+        RIFF_PRESETS.map((p) => h('button', {
+          type: 'button',
+          class: 'ivst-tog is-plain is-small',
+          'data-k': `ivs-riff-preset-${p.id}`,
+          'aria-pressed': String(riff && riff.name === p.label),
+          onclick: () => applyPreset(p),
+        }, p.label)),
+        riff ? h('button', {
+          type: 'button',
+          class: 'ivst-tog is-plain is-small',
+          'data-k': 'ivs-riff-clear',
+          onclick: clearRiff,
+        }, 'Off') : null),
+      riff ? h('div', { class: 'ivst-riff-row' },
+        h('span', { class: 'ivcw-lbl' }, 'Cycle'),
+        h('div', { class: 'iv-seg is-small', role: 'radiogroup', 'aria-label': 'Riff cycle length' },
+          [5, 7, 8, 9, 16].map((n) => h('button', {
+            type: 'button',
+            role: 'radio',
+            class: len === n ? 'is-on' : '',
+            'aria-checked': String(len === n),
+            onclick: () => resizeRiff(n),
+          }, `${n}/16`)))) : null,
+      riff ? h('div', { class: 'ivst-riff-steps', 'data-k': 'ivs-riff-grid', style: `--riff-cols:${Math.min(len, 8)}` },
+        riff.steps.slice(0, len).map((st, idx) => {
+          const isRest = st.f < 0;
+          const isPm = !isRest && !!st.m;
+          return h('div', { class: `ivst-riff-cell${isRest ? ' is-rest' : (isPm ? ' is-pm' : ' is-open')}` },
+            h('button', {
+              type: 'button',
+              class: 'ivst-riff-hit',
+              'data-k': `ivs-riff-step-${idx}`,
+              'aria-label': `Step ${idx + 1}: ${isRest ? 'rest' : riffDegLabel(st.f)}`,
+              onclick: () => cycleStepPitch(idx),
+            }, h('small', null, String(idx + 1)), h('b', null, riffDegLabel(st.f))),
+            h('button', {
+              type: 'button',
+              class: 'ivst-riff-art',
+              disabled: isRest,
+              'aria-label': `Step ${idx + 1} articulation: ${isPm ? 'palm mute' : 'power chord'}`,
+              onclick: () => toggleStepArt(idx),
+            }, isRest ? '–' : (isPm ? 'PM' : '5')));
+        })) : null,
+      h('div', { class: 'ivst-riff-foot' },
+        h('span', { class: 'ivst-muted' }, alignText),
+        curEngine !== 'v2' ? h('button', {
+          type: 'button',
+          class: 'ivst-link',
+          'data-k': 'ivs-riff-enable-v2',
+          onclick: () => {
+            if (!b0 || !b0.setEngine) return;
+            const p = b0.setEngine('v2');
+            jam && jam.render && jam.render();
+            if (p && p.then) p.then(() => { jam && jam.render && jam.render(); });
+          },
+        }, 'Use Vocab v2 to hear riff') : null));
+
+    const fold = h('details', { class: 'iv-jam-formgroup ivb-studies ivst-riff-fold', 'data-k': 'ivs-riff-fold', open: u.riffOpen || null },
+      h('summary', { class: 'iv-label' }, summaryText),
+      body);
+    fold.addEventListener('toggle', () => { u.riffOpen = fold.open; });
+    return fold;
+  }
+
+  // ------------------------------------------------------------------ Stage 5 · Lazy Local GPU Co-Composer (Co-Write)
+  let coCompWait = null;
+  function loadCoComposer() {
+    if (window.IVCoComposer) return Promise.resolve(window.IVCoComposer);
+    if (!coCompWait) {
+      coCompWait = new Promise((res, rej) => {
+        const sc = document.createElement('script');
+        sc.src = new URL('co-composer.js?v=@@HASH:co-composer.js@@', document.baseURI).href;
+        sc.onload = () => (window.IVCoComposer ? res(window.IVCoComposer) : rej(new Error('co-composer')));
+        sc.onerror = rej;
+        document.head.appendChild(sc);
+      }).catch((e) => { coCompWait = null; throw e; });
+    }
+    return coCompWait;
+  }
+  function coWriteFold(jam, song) {
+    const u = U(jam), i = selOf(jam, song), sec = song.sections[i];
+    const hasNeural = !!(sec?.neural?.notes?.length);
+    const body = h('div', { class: 'ivcw-host', 'data-k': 'ivcw-host' });
+    const mountNow = () => {
+      if (window.IVCoComposer) {
+        window.IVCoComposer.mount(body, jam);
+      } else {
+        body.textContent = 'Loading Co-Write…';
+        loadCoComposer().then((cc) => {
+          if (body.isConnected) cc.mount(body, jam);
+        }, () => {
+          if (body.isConnected) body.textContent = 'Could not load co-composer.js';
+        });
+      }
+    };
+    const fold = h('details', { class: 'iv-jam-formgroup ivb-studies ivst-cowrite-fold', 'data-k': 'ivs-cowrite-fold', open: u.coWriteOpen || null },
+      h('summary', { class: 'iv-label' }, hasNeural ? `Co-Write · Local GPU · active (${sec.neural.parts.join(', ')})` : 'Co-Write · Local GPU'),
+      body);
+    fold.addEventListener('toggle', () => {
+      u.coWriteOpen = fold.open;
+      if (fold.open) mountNow();
+    });
+    if (u.coWriteOpen) mountNow();
+    return fold;
   }
 
   // ------------------------------------------------------------------ Brain v2.8 · 24-Rig 6-Bank Selector & Progressive Tweak Rack (Lazy-loaded rig-ui.js)
@@ -667,15 +980,19 @@
     }
     return rigUiWait;
   }
-  function rigSection(jam) {
+  function rigSection(jam, studio) {
     const b0 = B();
     if (!b0 || !b0.getRigs) return null;
     const host = h('div', { class: 'ivj-rigbox', 'data-k': 'jam-rig-section' });
+    const mount = ui => ui.mount(host, jam, studio && (() => ready(jam) && songOf(jam)?.band
+      ? h('div', { class: 'ivst' }, bandPanel(jam, songOf(jam))) : null));
     if (window.IVRigUI) {
-      window.IVRigUI.mount(host, jam);
+      mount(window.IVRigUI);
     } else {
-      host.replaceChildren(h('div', { class: 'ivj-righead' }, h('h3', { class: 'ivj-brand-h' }, brandSpan('tone-rack'), 'Tone Rack'), h('span', { class: 'iv-note' }, 'Loading 24 tone rigs…')));
-      loadRigUi().then((ui) => { if (host.isConnected) ui.mount(host, jam); }, () => { if (host.isConnected) host.replaceChildren(h('p', { class: 'iv-note' }, 'Tone rigs didn’t load.')); });
+      host.textContent = studio ? 'Loading…' : 'Tone Rack';
+      loadRigUi().then(ui => { if (host.isConnected) mount(ui); }, () => {
+        if (host.isConnected) host.replaceChildren(h('button', { type: 'button', class: 'iv-btn', onclick: () => jam.render() }, 'Retry'));
+      });
     }
     return host;
   }
@@ -736,12 +1053,13 @@
         h('summary', { class: 'iv-label' }, 'Section chord chart & voicings'),
         sectionChords(jam, song));
       jam.songHost.replaceChildren(
-        h('div', { class: 'ivst' }, settings(jam, song), songMap(jam, song), sectionPanel(jam, song), energyArcBox(jam), fold),
+        h('div', { class: 'ivst' }, settings(jam, song), songMap(jam, song), sectionPanel(jam, song), energyArcBox(jam), fold, riffGridFold(jam, song), coWriteFold(jam, song)),
       );
       return true;
     },
     energyArcPanel(jam) { return energyArcBox(jam); },
-    rigPanel(jam) { return rigSection(jam); },
+    enginePanel(jam) { return enginePanel(jam); },
+    rigPanel: rigSection,
     band(jam) {
       if (!ready(jam)) return false;
       const song = songOf(jam);

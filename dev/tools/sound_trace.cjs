@@ -27,7 +27,15 @@ function engine() {
   return window.__ENGINE_SRC;
 }
 
-function tapEngine(source) {
+function tapEngine(source, {releases=false}={}) {
+  if (releases) {
+    const release = 'v.release(e.relMs != null ? e.relMs : (e.fast ? 30 : 110)); }';
+    source = replaceOnce(source,release,release+`
+      if (v instanceof InstVoice) this.port.postMessage({type:'release',event:e,
+        string:s,start:v.z.start,multiplier:v.relMul,active:v.active,ended:!v.active && v.pos>=v.len,
+        owner:v.traceOwner});
+    `);
+  }
   // Observe actual allocated voices, including fallback and neighbouring takes.
   source = replaceOnce(source,'if (e.gen >= this.gen) this.trigger(e);',`
     if (e.gen >= this.gen) {
@@ -35,6 +43,7 @@ function tapEngine(source) {
       if ((e.inst === 'gtr' || e.inst === 'gtr2') && e.k === 'pluck') {
         const v = this.slots[e.inst][e.s];
         if (!(v instanceof InstVoice) || !v.active || v.age) throw Error('Unrecorded guitar attack');
+        v.traceOwner = [e.f,e.s];
         const bank = Object.values(this.insts).find(i => i.pcm === v.pcm);
         const selected = !this.traceNote && e.inst === 'gtr' &&
           (this.voices.gtr !== 'heavy' || e.fr == null || !!v.z.pm);
@@ -43,7 +52,7 @@ function tapEngine(source) {
           this.traceOffset = off;
         }
         this.port.postMessage({type:'attack',event:e,bank:bank.id,zone:v.z,selected,
-          rate:v.rate, gain:v.gain*32768, release:v.relMul});
+          rate:v.rate, pan:v.pan, gain:v.gain*32768, release:v.relMul});
       }
     }`);
   // The isolated voice starts with the real triggering parameters, then rings
@@ -95,6 +104,7 @@ function tapExport(source) {
     stereo(node,5,6);
     node.port.addEventListener('message', ({data}) => {
       if (data.type === 'attack') window.attacks.push(data);
+      if (data.type === 'release') window.releases.push(data);
     });`);
   return replaceOnce(source,'const buf = await octx.startRendering();',
     'const buf = window.stems = await octx.startRendering();');
@@ -350,7 +360,7 @@ async function run(names,output) {
   } finally { await browser?.close(); server.kill(); }
 }
 
-module.exports={engine,tapEngine,tapExport,validate,match,recordingUse,run};
+module.exports={engine,tapEngine,tapExport,validate,match,recordingUse,run,replaceOnce};
 if (require.main===module) {
   const names=process.argv.slice(2);
   if (!names.length) names.push(...Object.keys(cases));

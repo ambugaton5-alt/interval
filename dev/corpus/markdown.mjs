@@ -213,9 +213,9 @@ function parseKvPairs(attrStr) {
   return out;
 }
 
-const VALID_TOOLS = new Set(['tuner', 'chords', 'play', 'practice', 'changes', 'circle']);
+const VALID_TOOLS = new Set(['tuner', 'chords', 'play', 'practice', 'changes', 'circle', 'scene', 'whatchord', 'routine', 'sliderule']);
 const NUMERIC_TOOL_ATTRS = new Set(['tempo', 'level', 'practice', 'every', 'scene']);
-const BOOL_TOOL_ATTRS = new Set(['lockKeyhole', 'lockPin']);
+const BOOL_TOOL_ATTRS = new Set(['lockKeyhole', 'lockPin', 'drone']);
 
 function normalizeToolBlock(kind, rawAttrs) {
   if (!VALID_TOOLS.has(kind)) {
@@ -463,13 +463,23 @@ export function parseReadingMarkdown(markdownText, { root = ROOT } = {}) {
       continue;
     }
 
-    // Takeaway box: > ...
+    // Takeaway box: > ... (absorb lazy wrapped continuation lines so a line-wrapped "1. Choose" never splits into an <ol>)
     if (s.startsWith('> ')) {
       flush();
+      const isQuoteStop = (line) => {
+        const t = String(line || '').trim();
+        return !t || /^#{1,6}\s/.test(t) || /^-\s/.test(t) || /^\|/.test(t) || /^```/.test(t) || /^\[\[/.test(t) || /^\?\?\s/.test(t) || /^<!--/.test(t) || /^---$/.test(t);
+      };
       const quoteLines = [s.slice(2)];
-      while (i + 1 < lines.length && lines[i + 1].startsWith('> ')) {
-        i++;
-        quoteLines.push(lines[i].replace(/\s+$/, '').slice(2));
+      while (i + 1 < lines.length) {
+        const nxt = lines[i + 1];
+        if (nxt.startsWith('> ')) {
+          i++;
+          quoteLines.push(nxt.replace(/\s+$/, '').slice(2));
+        } else if (!isQuoteStop(nxt)) {
+          i++;
+          quoteLines.push(nxt.trim());
+        } else break;
       }
       blocks.push({ t: 'quote', html: inlineMarkdownToHtml(quoteLines.join(' ')) });
       i++;
@@ -495,9 +505,9 @@ export function parseReadingMarkdown(markdownText, { root = ROOT } = {}) {
       continue;
     }
 
-    // Ordered list: 1. ...
+    // Ordered list: 1. ... (only at block boundary, never mid-paragraph wrap)
     const olMatch = /^\d+\.\s+(.*)$/.exec(s);
-    if (olMatch) {
+    if (olMatch && para.length === 0) {
       if (!listBlock || listBlock.t !== 'ol') {
         flush();
         listBlock = { t: 'ol', items: [] };
@@ -523,13 +533,14 @@ export function parseReadingMarkdown(markdownText, { root = ROOT } = {}) {
     title,
     kind: meta.kind || 'lesson',
     topic: meta.topic || 'Chords & Harmony',
-    instrument: meta.instrument || 'guitar',
+    instrument: meta.instrument ? String(meta.instrument).trim() : null,
   };
 
   if (meta.kicker) reading.kicker = smartTermQuotes(String(meta.kicker));
   if (meta.minutes !== undefined) reading.minutes = Number(meta.minutes);
   if (meta.chapters !== undefined) reading.chapters = Number(meta.chapters);
   if (meta.edition) reading.edition = String(meta.edition);
+  if (meta.originalEdition) reading.originalEdition = String(meta.originalEdition);
   reading.edited = meta.edited !== undefined ? Boolean(meta.edited) : true;
   if (meta.fresh !== undefined) reading.fresh = Boolean(meta.fresh);
   if (meta.summary) reading.summary = smartTermQuotes(String(meta.summary));
@@ -600,6 +611,7 @@ export function readingToMarkdown(reading) {
     minutes: reading.minutes,
     chapters: reading.chapters,
     edition: reading.edition,
+    originalEdition: reading.originalEdition,
     fresh: reading.fresh,
     summary: reading.summary,
     objective: reading.objective,
@@ -821,6 +833,12 @@ export function parseExampleMarkdown(markdownText, { root = ROOT } = {}) {
 
   // If raw JSON variants provided in meta.variants, keep directly
   if (Array.isArray(meta.variants)) {
+    for (const v of meta.variants) {
+      // Previously staged duration+tempo scores were written in seconds.
+      const unit = v.timeUnit ?? meta.timeUnit ?? (v.duration != null && (v.bpm || v.tempo) ? 'seconds' : null);
+      if (!['beats','seconds'].includes(unit)) throw Error(id + '/' + v.id + ' needs timeUnit beats or seconds');
+      v.timeUnit = unit;
+    }
     return {
       domain: 'example',
       embedFigure: meta.embedFigure,
@@ -831,6 +849,7 @@ export function parseExampleMarkdown(markdownText, { root = ROOT } = {}) {
         description: smartTermQuotes(meta.description || ''),
         instrument: instrument === 'baritone' ? 'ukulele' : instrument,
         source: meta.source || '',
+        ...(meta.bpm != null ? { bpm:defaultBpm } : {}),
         variants: meta.variants,
       },
     };
@@ -887,6 +906,7 @@ export function parseExampleMarkdown(markdownText, { root = ROOT } = {}) {
       score,
       contacts,
       duration,
+      timeUnit: 'seconds',
       bpm: v.bpm,
       tempo: v.bpm,
     };
@@ -990,7 +1010,12 @@ export function exampleToMarkdown(ex) {
     bpm: ex.bpm || ex.variants?.[0]?.bpm || 72,
     source: ex.source || undefined,
     description: ex.description || undefined,
-    variants: ex.variants,
+    // Preserve the player's legacy interpretation when checking out existing material.
+    variants: ex.variants?.map(v => ({
+      ...v,
+      timeUnit: v.timeUnit ?? ex.timeUnit ??
+        (v.duration != null && (v.tempo || v.bpm) ? 'seconds' : 'beats'),
+    })),
   };
   return `${serializeFrontmatter(meta)}\n`;
 }
@@ -1113,7 +1138,7 @@ export function parseProgressionMarkdown(markdownText) {
     tempo: Number(meta.tempo || 100),
     aka: Array.isArray(meta.aka) ? meta.aka.map(String) : meta.aka ? String(meta.aka).split(',').map((s) => s.trim()).filter(Boolean) : [],
   };
-  for (const extraKey of ['meter', 'groove', 'tags', 'bars', 'voicing', 'era']) {
+  for (const extraKey of ['name', 'meter', 'groove', 'tags', 'bars', 'voicing', 'era', 'countVariant']) {
     if (meta[extraKey] !== undefined) prog[extraKey] = meta[extraKey];
   }
   return { domain: 'progression', progression: prog };

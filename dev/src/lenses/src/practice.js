@@ -6,16 +6,8 @@
 const PR = { view: null, id: null, round: null, jam: null };
 const toolSt = () => Object.assign({ scope: 'fingering', fg: null, dir: 1 }, (Store.data.last && Store.data.last.tool) || {});
 const sessionSetup = (su) => (su ? { tonic: su.tonic, shift: su.shift, scale: su.scale, tuning: su.tuning, fg: su.fg } : null);
-function recent(api, rec, ex, m) {
-  // the Practice home's "Recently" list reads interval.practice.v1; lens rounds join it with their title
-  try {
-    const k = 'interval.practice.v1', all = JSON.parse(IntervalStore.get(k) || '{}');
-    const id = `lens.${ex.id}`;
-    const r = rec.result;
-    all[id] = [{ score: r ? r.got : rec.rating === 'Nailed it' ? 1 : 0, total: r ? r.of : 1, key: keyText(m), at: Date.now(), title: ex.title }].concat(all[id] || []).slice(0, 8);
-    IntervalStore.set(k, JSON.stringify(all));
-  } catch (e) {}
-}
+// Lens rounds used to copy each result into interval.practice.v1 for a "Recently" list that no screen reads any more
+// (Practice reads interval.practice.v3); the write was removed in the 12 Dec audit. Old saved copies stay untouched.
 function due() { return Store.due().slice(0, 4); }
 // audit set 5: a path is a row like every other on the Practice home: icon, title, one line, status, its dashes
 const PATH_ICON = { P01: 'fretboard', P02: 'practice', P03: 'jam', P04: 'ear', P05: 'tuner' };
@@ -52,6 +44,7 @@ function route(view, id, q = {}, api) {
   const changed = PR.id !== id || PR.view !== view || q.fresh || PR.ctxKey !== ctxKey;
   if (changed) { stopRound(api); const mn = document.getElementById('iv-main'); mn && (mn.scrollTop = 0); }
   PR.view = view; PR.id = id; PR.ctxKey = ctxKey; PR.api = api; PR.back = q.back || null;
+  PR.host = typeof q.checkpoint === 'function' ? q : null;
   view.classList.add('px-on');
   if (/^lens\.atlas(\.go)?$/.test(id)) return atRoute(view, id, q, api); // iv-atlas v1: Shape memory
   const [, a, b] = /^lens\.([A-Z]\d\d)(?:\.(\d+))?$/.exec(id) || [];
@@ -119,16 +112,51 @@ function startRound(api, exId, { support, vary, seed, review = null, setup = nul
   const su = setup || (rv && rv.context && rv.context.setup) || (prev && prev.setup) || null;
   const m = model(api, lst, su);
   const ok = EX.available(ex, m);
-  const sup = support != null ? support : prev ? prev.support : rv ? 3 : ex.evidence === 'self-report' ? 0 : 1;
-  const v = vary != null ? vary : prev ? prev.vary : 0;
-  const sd = seed != null ? seed : keepSeed && prev ? prev.seed : 1 + Math.floor(Math.random() * 99999);
+  const sup = support != null ? support : prev ? prev.support : rv ? rv.support ?? 3 : ex.evidence === 'self-report' ? 0 : 1;
+  const v = vary != null ? vary : prev ? prev.vary : rv?.vary ?? 0;
+  const pending = !prev && PR.host?.resume;
+  const resume = pending && pending.exId === exId && pending.support === sup && pending.vary === v && pending.ctx === PR.ctxKey ? pending : null;
+  const sd = seed != null ? seed : keepSeed && prev ? prev.seed : resume?.seed ?? rv?.seed ?? 1 + Math.floor(Math.random() * 99999);
   let task = null;
   if (ok === true) { try { task = ex.make(m, { support: sup, vary: v, seed: sd }); } catch (e) { console.warn('Lenses: exercise failed', e); } }
   const S = stage(api, { setup: su, st: lst, onPress: (s, f) => { pressRound(api, s, f); return false; } });
   PR.round = { exId, ex, task, ok, m, S, support: sup, vary: v, seed: sd, setup: su, lst, review: rv ? rv.id : null, session: session || (prev && prev.session) || null, from: from || (prev && prev.from) || null, n: prev ? prev.n + 1 : 1, parent: prev ? prev.attemptId : null, heardModel: false, st: { picked: [], checked: false, revealed: false, choice: null, stage: 0, rating: null, result: null } };
+  PR.round.host = PR.host;
+  if (resume && task && JSON.stringify(resume.conditions) === JSON.stringify(task.conditions)) {
+    PR.round.st.resume = resume.jam;
+    PR.round.st.picked = resume.picked || [];
+    PR.round.st.stage = resume.stage || 0;
+    PR.round.st.revealed = !!resume.revealed;
+    PR.round.heardModel = !!resume.heardModel;
+  }
   drawRound(api, { refit: true });
 }
-function stopRound(api, keep) { stop(api); if (PR.jam) { try { api.audio.stopAll(); } catch (e) {} PR.jam = null; } if (!keep) PR.round = null; }
+function checkpointRound(r, J) {
+  if (!r?.host || r.attemptId || !r.task) return;
+  const jam = J && {
+    wait:!!J.wait, bar:Math.max(0,J.bar < 0 ? J.offset || 0 : J.bar), landed:[...J.landed],
+    taps:J.taps.map(({bar,good})=>({bar,good})),
+  };
+  if (jam) r.st.resume = jam;
+  const count = r.task.bars || r.task.tapOrder?.length || 1;
+  r.host.checkpoint({exId:r.exId,seed:r.seed,ctx:PR.ctxKey,support:r.support,vary:r.vary,
+    conditions:r.task.conditions,jam:r.st.resume,heardModel:r.heardModel,revealed:r.st.revealed,
+    picked:r.st.picked.slice(),stage:r.st.stage,count,answers:jam?.landed || []});
+}
+function stopRound(api, keep) {
+  stop(api);
+  const J = PR.jam;
+  if (J) {
+    checkpointRound(PR.round, J);
+    // drop the jam's listeners and step timer too, or the next jam is judged twice (12 Dec audit)
+    clearTimeout(J.stepTimer);
+    if (J.offListen) { try { J.offListen(); } catch (e) {} }
+    if (J.ownMic && window.IVListen) { try { window.IVListen.stop(); } catch (e) {} }
+    try { api.audio.stopAll(); } catch (e) {}
+    PR.jam = null;
+  }
+  if (!keep) PR.round = null;
+}
 function pressRound(api, s, f) {
   const r = PR.round;
   if (!r || !r.task) return;
@@ -139,6 +167,7 @@ function pressRound(api, s, f) {
   if (t.response === 'tap' && i >= 0) st.picked.splice(i, 1);
   else if (!t.maxPicks || st.picked.length < t.maxPicks) st.picked.push(p);
   else { st.picked.shift(); st.picked.push(p); }
+  checkpointRound(r);
   drawRound(api);
 }
 function sceneOfRound(r) {
@@ -167,8 +196,11 @@ function drawRound(api, { refit = false } = {}) {
   const doCheck = () => {
     const res = t.check(st);
     if (!res) return;
-    if (res.advance) { st.stage = (st.stage || 0) + 1; st.picked = []; api.announce && api.announce(res.text); drawRound(api); return; }
-    st.checked = true; st.result = res; st.revealed = st.revealed || !res.ok;
+    if (res.advance) { st.stage = (st.stage || 0) + 1; st.picked = []; checkpointRound(r); api.announce && api.announce(res.text); drawRound(api); return; }
+    st.checked = true; st.result = res;
+    if (r.exId === 'E05') st.checkedTaps = true;
+    if (st.checkedTaps || (r.ex.evidence !== 'self-report' && !(t.then === 'play' && res.ok && !r.host))) record(api,r,res);
+    st.revealed = st.revealed || !res.ok;
     if (res.ok) haptic('snap'); // haptics v2: a right answer lands; a wrong one is told by sound and ink, not a buzz
     // the reveal: the answers light with their own sound, from where you touched
     if (t.answers && t.answers.length) S.hear({ events: t.answers.slice(0, 6).map((p, i) => ({ beat: i * 0.5, dur: 0.9, midi: m.inst.midiAt(p.s, p.f), pos: p, vel: 0.6 })) }, { bpm: 100, label: 'Answer' });
@@ -179,27 +211,27 @@ function drawRound(api, { refit = false } = {}) {
       resp.append(l('div', { class: 'iv-ln-choices', role: 'group', 'aria-label': 'Answers' }, t.choices.map((c) => W({ k: `ch-${c.id}`, label: c.label, kind: `iv-ln-choice${st.choice === c.id ? ' is-picked' : ''}`, pressed: st.choice === c.id, onClick: () => { st.choice = c.id; haptic('snap'); drawRound(api); } }))),
         l('div', { class: 'iv-row' }, W({ k: 'check', label: 'Check', icon: icon('check'), kind: 'is-primary', disabled: !st.choice, onClick: doCheck })));
     } else if (t.response === 'play') {
-      resp.append(l('p', { class: 'iv-note' }, 'Play it on your guitar. Tapping it on the neck checks the order too.'),
-        l('div', { class: 'iv-row' }, W({ k: 'played', label: 'I played it', kind: 'is-primary', onClick: () => { st.checked = true; st.result = t.check(st); drawRound(api); } }),
+      resp.append(l('p', { class: 'iv-note' }, 'Tap the notes in order to check your answer, or play on your instrument and rate yourself.'),
+        l('div', { class: 'iv-row' }, W({ k: 'played', label: 'I played it', kind: 'is-primary', onClick: () => { st.checked = true; st.result = null; drawRound(api); } }),
           st.picked.length ? W({ k: 'check', label: 'Check my taps', onClick: doCheck }) : null,
-          st.picked.length ? W({ k: 'clear', label: 'Clear', kind: 'is-quiet', onClick: () => { st.picked = []; drawRound(api); } }) : null));
+          st.picked.length ? W({ k: 'clear', label: 'Clear', kind: 'is-quiet', onClick: () => { st.picked = []; checkpointRound(r); drawRound(api); } }) : null));
     } else if (t.response === 'jam') {
       resp.append(jamControls(api));
     } else {
       resp.append(l('p', { class: 'iv-note', 'aria-live': 'polite' }, t.response === 'tapseq' ? `Tap them in order. ${st.picked.length} tapped.` : `Tap on the neck. ${st.picked.length} picked; tap one again to take it back.`),
         l('div', { class: 'iv-row' }, W({ k: 'check', label: 'Check', kind: 'is-primary', disabled: !st.picked.length, onClick: doCheck }),
-          st.picked.length ? W({ k: 'undo', label: 'Undo', kind: 'is-quiet', onClick: () => { st.picked.pop(); drawRound(api); } }) : null,
-          W({ k: 'reveal', label: 'Show me', kind: 'is-quiet', onClick: () => { st.revealed = true; drawRound(api); } })));
+          st.picked.length ? W({ k: 'undo', label: 'Undo', kind: 'is-quiet', onClick: () => { st.picked.pop(); checkpointRound(r); drawRound(api); } }) : null,
+          W({ k: 'reveal', label: 'Show me', kind: 'is-quiet', onClick: () => { st.revealed = true; checkpointRound(r); drawRound(api); } })));
     }
   } else {
     const res = st.result;
     if (res) resp.append(l('p', { class: `iv-ln-result ${res.ok ? 'is-ok' : res.unsure ? 'is-unsure' : 'is-other'}`, role: 'status' }, res.text));
     if (t.hearAfter) resp.append(l('div', { class: 'iv-row' }, W({ k: 'hear-after', label: 'Hear it', icon: 'play', onClick: () => S.hear({ events: t.hearAfter() }) })));
-    if ((r.ex.evidence === 'self-report' || (t.then === 'play' && res && res.ok)) && !st.rating) {
+    if ((r.ex.evidence === 'self-report' || (t.then === 'play' && res && res.ok)) && !st.rating && !r.attemptId) {
       resp.append(l('p', { class: 'iv-note' }, t.then === 'play' ? 'Hear or play the bridge on your instrument, then rate how it went:' : 'How did it feel?'),
         t.then === 'play' && t.model ? l('div', { class: 'iv-row' }, W({ k: 'model-bridge', label: t.modelLabel || 'Hear the bridge', icon: 'play', kind: 'is-small', onClick: () => { r.heardModel = true; S.hear({ events: t.model() }, { bpm: api.context.get().tempo || 84, label: r.ex.title }); } })) : null,
         l('div', { class: 'iv-ln-choices', role: 'group', 'aria-label': 'How it went' }, ['Nailed it', 'Shaky', 'Needs work'].map((x) => W({ k: `rate-${x}`, label: x, kind: 'iv-ln-choice', onClick: () => { st.rating = x; haptic('snap'); record(api, r, st.result && st.result.of ? st.result : null, { rating: x }); drawRound(api); } }))));
-    } else if (!r.attemptId && st.result) record(api, r, st.result);
+    }
     if (st.result && !st.result.ok && !st.revealed && t.response !== 'choose' && t.response !== 'play') resp.append(W({ k: 'reveal2', label: 'Show the rest', kind: 'is-quiet', onClick: () => { st.revealed = true; drawRound(api); } }));
     if (r.attemptId || st.rating) {
       const nextSes = r.session && (() => { const p = C.program(r.session.pid); const i = p.sessions.findIndex((_, k) => !(Store.data.programs[p.id] || { done: [] }).done.includes(k)); return i >= 0 ? i : null; })();
@@ -211,29 +243,41 @@ function drawRound(api, { refit = false } = {}) {
         W({ k: 'done', label: 'Done', kind: 'is-quiet', href: back, onClick: () => { resolve(api, m); } })));
     }
   }
+  const prompt = t.response === 'jam' && (PR.jam?.wait ?? isWaitPrefOn())
+    ? `Find ${t.thirds ? 'the third' : 'a chord tone'} for each chord in ${t.prog.map(c => c.symbol).join(' – ')}. Only your first try on each chord counts toward the score.`
+    : t.prompt;
   be(PR.view,
     head(kicker, r.ex.title, null, back, backLabel),
-    l('p', { class: 'iv-ln-prompt' }, t.prompt),
+    l('p', { class: 'iv-ln-prompt' }, prompt),
     r.session ? l('p', { class: 'iv-note' }, `${C.program(r.session.pid).title} · ${r.session.s.t}`) : null,
     l('div', { class: 'iv-row iv-ln-help' }, l('span', { class: 'iv-label' }, 'Help'),
       Ne({ k: 'ln-support', label: 'How much help', size: 'is-small', value: r.support, options: EX.SUPPORT.map((s, i) => ({ value: i, label: s })), onChange: (v) => startRound(api, r.exId, { support: v, keepSeed: true, setup: r.setup, st: r.lst }) }),
-      t.model ? W({ k: 'model', label: t.modelLabel || 'Hear it', icon: 'play', onClick: () => { r.heardModel = true; S.hear({ events: t.model() }, { bpm: api.context.get().tempo || 84, countIn: t.countIn ? 4 : 0, label: r.ex.title }); } }) : null,
+      t.model ? W({ k: 'model', label: t.modelLabel || 'Hear it', icon: 'play', onClick: () => { r.heardModel = true; checkpointRound(r); S.hear({ events: t.model() }, { bpm: api.context.get().tempo || 84, countIn: t.countIn ? 4 : 0, label: r.ex.title }); } }) : null,
       (t.models || []).map((x) => W({ k: `model-${x.id}`, label: x.label, icon: 'play', kind: 'is-quiet', onClick: () => { r.heardModel = true; S.hear({ events: x.events }, { bpm: (api.context.get().tempo || 84) + 10 }); } }))),
     S.nk.host,
     resp);
   const sc = sceneOfRound(r);
   const view = t.view || (m.fg ? LN.viewOf(m.fg.notes, 1, m) : { from: 0, to: 12 });
-  S.nk.show((sounding) => toUdf(m, sc, { label: plain(t.prompt), sounding }), view, { refit });
+  // Name always hides the marked note. Find and Keep what stays can also
+  // be studied with the labelled map before switching to a recall round.
+  const question = !st.checked && !st.revealed && (
+    (r.exId === 'E01' && (t.response === 'choose' || r.support >= 2)) ||
+    (['E05','E06','E07','E13','E14'].includes(r.exId) && r.support >= 2));
+  S.nk.show((sounding) => toUdf(m, sc, { label: plain(prompt), sounding, question }), view, { refit });
 }
 function record(api, r, result, extra = {}) {
+  if (r.attemptId) return;
   const m = r.m;
-  const selfRated = r.ex.evidence === 'self-report' || (extra.rating && !result?.of);
+  const selfRated = (r.ex.evidence === 'self-report' && !r.st.checkedTaps) || (extra.rating && !result?.of);
+  const sameTask = !r.host || (r.support >= (r.host.support ?? 0) &&
+    (r.exId !== 'E14' || !!r.task.thirds === !!(r.host.vary % 2)));
   const independent = !!(result?.of > 0 && Number.isFinite(result.got) && r.support >= 2
-    && !selfRated && !r.st.revealed && !r.heardModel);
+    && sameTask && !selfRated && !r.st.revealed && !r.heardModel);
   const kind = !independent ? 'guided' : r.review ? 'recall' : r.session?.transfer ? 'transfer' : 'independent';
   const rec = Store.addAttempt({
     exId: r.exId, title: r.ex.title, support: r.support, supportName: EX.SUPPORT[r.support], vary: r.vary, seed: r.seed, n: r.n, parent: r.parent,
-    evidence: selfRated ? 'self-report' : r.ex.evidence,
+    evidence: selfRated ? 'self-report' : r.st.checkedTaps ? 'measured' : r.ex.evidence,
+    hosted:!!r.host,
     kind, independent, revealed: r.st.revealed, heardModel: r.heardModel, result: result ? { got: result.got, of: result.of, ok: result.ok, wrong: result.wrong || 0 } : null,
     rating: extra.rating || null, choice: r.st.choice || null, conditions: r.task.conditions, context: { fg: r.lst.fg, setup: r.setup }, key: keyText(m),
     session: r.session ? `${r.session.pid}:${r.session.idx}` : null, review: r.review,
@@ -241,17 +285,18 @@ function record(api, r, result, extra = {}) {
   r.attemptId = rec.id;
   if (r.review && independent) Store.dropReview(r.review);
   if (r.session) { Store.markSession(r.session.pid, r.session.idx, true); const p = C.program(r.session.pid); if ((Store.data.programs[p.id] || { done: [] }).done.length === p.sessions.length) resolve(api, m); }
-  recent(api, rec, r.ex, m);
   // F-013 unified SRS sync: write lens attempt outcome into interval.srs.v1 alongside Practice v4
   try {
     const res = rec.result;
     const got = res?.got || 0, of = res?.of || 0;
     const evidence = rec.revealed ? 'reveal' : selfRated ? 'self' : kind;
-    const meta = { kind: evidence, source: 'lens', attemptId: rec.id, of };
-    if (typeof window !== 'undefined' && window.IVSRS && window.IVSRS.recordOutcome) {
+    const meta = { kind: evidence, source: 'lens', attemptId: rec.id, of, wait:!!result?.wait,
+      attempt:{seed:r.seed,support:r.support,vary:r.vary,conditions:r.task.conditions,heardModel:!!r.heardModel,revealed:!!rec.revealed} };
+    if (!r.host && typeof window !== 'undefined' && window.IVSRS && window.IVSRS.recordOutcome) {
       window.IVSRS.recordOutcome(`lens.${r.exId}`, 1, of > 0 ? got / of : null, meta);
     }
     dispatchEvent(new CustomEvent('iv-practice-result', { detail: { engine: 'lens', id: `lens.${r.exId}`, got, ...meta } }));
+    r.host?.checkpoint(null);
   } catch (e) {}
   return rec;
 }
@@ -282,12 +327,13 @@ function jamControls(api) {
   const r = PR.round, t = r.task, J = PR.jam;
   const waitOn = J ? !!J.wait : isWaitPrefOn();
   if (!J) {
+    const resume = r.st.resume?.wait === waitOn;
     return l('div', null,
       l('p', { class: 'iv-note' }, waitOn
-        ? `Wait mode · ${t.bars} chords, no clock. Play each target chord tone on your instrument (or tap) to hear the live backing chord resolve.`
+        ? `Wait mode · ${t.bars} chords, no clock. Tap the neck or use an instrument. Try again until you hear the chord.`
         : `${t.bars} bars, one chord a bar. A bar of count-in first.`),
       l('div', { class: 'iv-row' },
-        W({ k: 'jam-go', label: waitOn ? 'Start Wait mode' : 'Start the loop', icon: 'jam', kind: 'is-primary', onClick: () => (waitOn ? startWaitJam(api) : startJam(api)) }),
+        W({ k: 'jam-go', label: resume ? 'Resume' : waitOn ? 'Start Wait mode' : 'Start the loop', icon: 'jam', kind: 'is-primary', onClick: () => (waitOn ? startWaitJam(api) : startJam(api)) }),
         W({ k: 'jam-wait-toggle', label: 'Wait (no clock)', kind: `is-quiet is-small${waitOn ? ' is-on' : ''}`, pressed: waitOn, onClick: () => {
           const nxt = !waitOn;
           if (typeof window !== 'undefined') {
@@ -300,10 +346,26 @@ function jamControls(api) {
   if (J.wait) {
     return l('div', null,
       l('p', { class: 'iv-ln-jamnow', 'aria-live': 'polite' },
-        `Wait mode · Chord ${J.bar + 1} of ${t.bars}: ${J.chord ? J.chord.symbol : ''}${J.next ? ` · next ${J.next.symbol}` : ''} — play a target tone to resolve`,
+        `Chord ${J.bar + 1} of ${t.bars} · ${J.chord.symbol}${J.next ? ` · next ${J.next.symbol}` : ''}`,
+        J.retry && !J.landed.has(J.bar) ? ` · Try again on ${J.chord.symbol}.` : '',
         l('span', { class: 'iv-ln-score' }, ` · resolved ${J.hits} of ${t.bars}`)),
       l('div', { class: 'iv-row' },
         W({ k: 'jam-hear-chord', label: `Hear ${J.chord ? J.chord.symbol : 'chord'}`, icon: 'play', kind: 'is-quiet is-small', onClick: () => fireLiveBackingChord(api, J.chord) }),
+        window.IVListen && !['starting','live'].includes(window.IVListen.state) ? W({ k: 'jam-wait-listen', label: 'Use microphone', kind: 'is-quiet is-small',
+          onClick: async () => {
+            J.ownMic = true;
+            const pending = window.IVListen.start();
+            drawRound(api);
+            const state = await pending;
+            if (PR.jam !== J) return;
+            if (state !== 'live') api.announce('Tap a note to continue without the microphone.');
+            drawRound(api);
+          } }) : J.ownMic && ['live','starting'].includes(window.IVListen?.state)
+          ? W({k:'jam-wait-stop-listen',label:'Stop listening',kind:'is-small',onClick:()=>{
+              window.IVListen.stop();
+              J.ownMic=false;
+              drawRound(api);
+            }}) : null,
         W({ k: 'jam-stop', label: 'Stop', icon: 'stop', kind: 'is-quiet', onClick: () => endJam(api, true) })));
   }
   return l('div', null,
@@ -322,7 +384,10 @@ function bindJamLiveListeners(api, m) {
     if (cand) judgeJam(api, { s: cand.s, f: cand.f });
   };
   if (typeof window !== 'undefined' && window.IVListen && window.IVListen.on) {
-    offs.push(window.IVListen.on((ev) => { if (ev && ev.type === 'note') onMidi(ev.midi); }));
+    offs.push(window.IVListen.on((ev) => {
+      if (ev?.type === 'note') onMidi(ev.midi);
+      if (ev?.type === 'state' && PR.jam?.ownMic && PR.jam.wait) drawRound(api);
+    }));
   }
   if (typeof window !== 'undefined' && window.addEventListener) {
     const fn = (e) => { if (e && e.detail && e.detail.type === 'noteOn') onMidi(e.detail.midi); };
@@ -333,24 +398,26 @@ function bindJamLiveListeners(api, m) {
 }
 function startWaitJam(api) {
   const r = PR.round, t = r.task, m = r.m, prog = t.prog;
-  PR.jam = { wait: true, bar: 0, step: 0, barAt: performance.now(), hits: 0, landed: new Set(), chord: prog[0], next: prog[1 % prog.length] || null, taps: [], offListen: null, stepTimer: 0 };
+  const prev = r.st.resume?.wait ? r.st.resume : null, landed = new Set(prev?.landed || []);
+  const bar = landed.size;
+  PR.jam = { wait: true, bar, step: 0, barAt: performance.now(), hits:landed.size, landed, chord:prog[bar % prog.length], next:bar+1<t.bars ? prog[(bar+1) % prog.length] : null, taps:prev?.taps || [], offListen: null, stepTimer: 0 };
+  if (bar === t.bars) return endJam(api,false);
   PR.jam.offListen = bindJamLiveListeners(api, m);
-  if (typeof window !== 'undefined' && window.IVListen && window.IVListen.state === 'off') {
-    try { window.IVListen.start(); } catch (_) {}
-  }
   drawRound(api);
 }
 function startJam(api) {
   const r = PR.round, t = r.task, m = r.m;
   const prog = t.prog;
   const voice = voiceChordMidis;
-  PR.jam = { wait: false, bar: -1, step: 0, barAt: 0, hits: 0, landed: new Set(), chord: null, next: null, taps: [], offListen: null };
+  const prev = r.st.resume?.wait === false ? r.st.resume : null, landed = new Set(prev?.landed || []);
+  const offset = prev ? prev.bar + Number(landed.has(prev.bar)) : 0;
+  const owner = PR.jam = { wait: false, offset, bar: -1, step: 0, barAt: 0, hits:landed.size, landed, chord: null, next: null, taps:prev?.taps || [], offListen: null };
   PR.jam.offListen = bindJamLiveListeners(api, m);
   const ok = api.audio.startTransport({
     owner: 'Practice', label: () => 'Target the Chord', beatsPerBar: 4, stepsPerBeat: 1, place: 'practice', href: location.hash,
-    tempo: () => Math.min(100, api.context.get().tempo || 84), followsTempo: true,
+    tempo: () => api.context.get().tempo || 84, followsTempo: true,
     steps(bar, step) {
-      const b = bar - 1; // one bar of count-in
+      const b = bar ? bar - 1 + offset : -1; // one bar of count-in
       if (b < 0) return [{ drum: step === 0 ? 'accent' : 'click', vel: 0.6 }];
       if (b >= t.bars) return step === 0 && b === t.bars ? [{ midis: voice(prog[0]), dur: 2.6, vel: 0.5 }] : [];
       const c = prog[b % prog.length], out = [{ drum: step % 2 ? 'hat' : 'kick', vel: 0.45 }];
@@ -358,12 +425,12 @@ function startJam(api) {
       return out;
     },
     onStep(bar, step) {
-      const J = PR.jam; if (!J) return;
-      const b = bar - 1;
+      const J = PR.jam; if (J !== owner) return;
+      const b = bar ? bar - 1 + offset : -1;
       if (b >= t.bars) { if (step === 3) endJam(api, false); return; }
       J.step = step;
-      if (b === -1 && step === 3) { J.next = prog[0]; J.barAt = performance.now(); }
-      if (step === 0 && b >= 0) { J.bar = b; J.barAt = performance.now(); J.chord = prog[b % prog.length]; J.next = prog[(b + 1) % prog.length]; if (J.landed.has(b)) J.hits = J.landed.size; drawRound(api); }
+      if (b === -1 && step === 3) { J.next = prog[offset % prog.length]; J.barAt = performance.now(); }
+      if (step === 0 && b >= 0) { J.bar = b; J.barAt = performance.now(); J.chord = prog[b % prog.length]; J.next = prog[(b + 1) % prog.length]; if (J.landed.has(b)) J.hits = J.landed.size; checkpointRound(r,J); drawRound(api); }
     },
   });
   if (!ok) { if (PR.jam && PR.jam.offListen) PR.jam.offListen(); PR.jam = null; api.receipt && api.receipt({ text: 'Sound is off', detail: 'Turn sound on in Settings to play the loop.' }); }
@@ -378,6 +445,7 @@ function judgeJam(api, p) {
       J.landed.add(J.bar);
       J.hits = J.landed.size;
       J.taps.push({ bar: J.bar, p, good: true });
+      checkpointRound(r,J);
       fireLiveBackingChord(api, J.chord);
       haptic('snap');
       drawRound(api);
@@ -388,6 +456,7 @@ function judgeJam(api, p) {
         if (nb >= r.task.bars) { endJam(api, false); return; }
         const prog = r.task.prog;
         J.bar = nb;
+        J.retry = false;
         J.barAt = performance.now();
         J.chord = prog[nb % prog.length];
         J.next = nb + 1 < r.task.bars ? prog[(nb + 1) % prog.length] : null;
@@ -395,21 +464,23 @@ function judgeJam(api, p) {
       }, 650);
     } else {
       J.taps.push({ bar: J.bar, p, good: false });
+      checkpointRound(r,J);
+      if (!J.retry) { J.retry = true; drawRound(api); }
     }
     return;
   }
-  const bpm = Math.min(100, api.context.get().tempo || 84);
+  const bpm = api.context.get().tempo || 84;
   const beatMs = 60000 / bpm;
   const elapsedBeats = J.barAt ? (performance.now() - J.barAt) / beatMs : 0;
   // Allow 0.45-beat anticipation before the next bar line
   if (J.bar >= 0 && !J.landed.has(J.bar) && r.task.judge(p, J.chord)) {
-    J.landed.add(J.bar); J.hits = J.landed.size; J.taps.push({ bar: J.bar, p, good: true }); drawRound(api);
+    J.landed.add(J.bar); J.hits = J.landed.size; J.taps.push({ bar: J.bar, p, good: true }); checkpointRound(r,J); drawRound(api);
     return;
   }
-  const nextBar = J.bar + 1;
+  const nextBar = J.bar < 0 ? J.offset || 0 : J.bar + 1;
   const nearBarLine = J.bar < 0 ? (J.step === 3 && elapsedBeats >= 0.55) : (elapsedBeats >= 3.55);
   if (nearBarLine && nextBar >= 0 && nextBar < r.task.bars && !J.landed.has(nextBar) && J.next && r.task.judge(p, J.next)) {
-    J.landed.add(nextBar); J.hits = J.landed.size; J.taps.push({ bar: nextBar, p, good: true }); drawRound(api);
+    J.landed.add(nextBar); J.hits = J.landed.size; J.taps.push({ bar: nextBar, p, good: true }); checkpointRound(r,J); drawRound(api);
     return;
   }
   if (J.bar >= 0) J.taps.push({ bar: J.bar, p, good: false });
@@ -419,18 +490,25 @@ function endJam(api, early) {
   if (!J || !r) return;
   clearTimeout(J.stepTimer);
   if (J.offListen) { try { J.offListen(); } catch (e) {} }
+  if (J.ownMic && window.IVListen) { try { window.IVListen.stop(); } catch (e) {} }
   const wasWait = !!J.wait;
   PR.jam = null;
   if (!wasWait) { try { api.audio.stopAll(); } catch (e) {} }
-  const of = early ? Math.max(1, J.bar + 1) : r.task.bars;
+  if (early) {
+    checkpointRound(r,J);
+    drawRound(api);
+    return;
+  }
+  const of = r.task.bars;
   r.st.checked = true;
-  r.st.result = { got: J.hits, of, ok: J.hits >= Math.ceil(of * 0.75), text: early ? `Stopped after ${of} bars. Chord tone in ${J.hits}.` : `Chord tone in ${J.hits} of ${of} ${wasWait ? 'chords (Wait mode)' : 'bars'}.${J.hits < of ? ' Watch the chord sounding now and tap one of its notes.' : ''}` };
-  try {
-    if (typeof window !== 'undefined' && window.IVSRS && window.IVSRS.recordHabitTurn) {
-      window.IVSRS.recordHabitTurn({ guideToneHits: J.hits, guideToneOpportunities: of, noteCount: Math.max(1, J.taps.length), phraseBeats: of * 4 });
-    }
-  } catch (_) {}
-  if (!early) resolve(api, r.m);
+  const misses = new Set(J.taps.filter(t => !t.good).map(t => t.bar));
+  const got = wasWait ? [...J.landed].filter(bar => !misses.has(bar)).length : J.hits;
+  const text = wasWait ? `Resolved ${J.hits} of ${of} chords. First try on ${got}.` :
+      `Chord tone in ${J.hits} of ${of} bars.${J.hits < of ? ' Watch the chord sounding now and tap one of its notes.' : ''}`;
+  r.st.result = { got, of, ok: got >= Math.ceil(of * 0.75), text, wait:wasWait };
+  record(api,r,r.st.result);
+  // Wait is untimed. A target tap is not an improvised phrase or a guide-tone test.
+  resolve(api, r.m);
   drawRound(api);
 }
 

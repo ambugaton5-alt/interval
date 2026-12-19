@@ -123,6 +123,36 @@ def _read_catalogue_source():
     return json.load(open(p, encoding="utf-8")) if os.path.isfile(p) else None
 
 
+def pack_grooves(src):
+    """Match build_node.mjs packGrooves. Unrecognized grids stay literal."""
+    table = {}
+    digits = '0123456789abcdefghijklmnopqrstuvwxyz'
+
+    def index(steps):
+        i = table.setdefault(steps, len(table))
+        if i >= 1296:
+            raise ValueError('Groove dictionary full')
+        return digits[i // 36] + digits[i % 36]
+
+    pattern = r"'[.xXogR58A3DuUd6bCmKP24]+'"
+    lanes = r'\{ [A-Z]: '+pattern+'(?:, [A-Z]: '+pattern+r')* \}'
+
+    def levels(entry):
+        return r'\{\s*low: ('+entry+r'),\s*mid: ('+entry+r'),\s*high: ('+entry+r'),?\s*\}'
+
+    def kit(row):
+        return ''.join(x[0]+index(x[4:-1]) for x in row[2:-2].split(', '))
+
+    out = re.sub(levels(lanes), lambda m: "ivKit('"+" ".join(map(kit, m.groups()))+"')", src)
+    out = re.sub(levels(pattern), lambda m: "ivLine('"+"".join(index(x[1:-1]) for x in m.groups())+"')", out)
+    if not table:
+        return out
+    data = re.sub(r'\.{2,16}', lambda m: 'efhijklnpqrstvw'[len(m[0])-2], ' '.join(table))
+    with open(os.path.join(SRC, 'grooves.js.txt'), encoding='utf-8') as f:
+        code = f.read().replace('@@GRIDS@@', data)
+    return out.replace('const __mods = {};', 'const __mods = {};\n'+code, 1)
+
+
 def band_text(src):
     """band text v1 + L0b-L2 catalogue JSON: progression prose (`why`) comes from dev/src/band/progressions.json
     and any inline P(...) rows; groove `note` comes from G(...) rows. Written to bandtext.json."""
@@ -199,17 +229,26 @@ def glsl_lean(src):
     plus indentation), which every player downloaded inside the shader strings. The page ships each shader without them.
     The GLSL is unchanged (comments, indentation and blank lines mean nothing to the compiler); //@Fn markers stay, since
     folio-lit.js fills them at run time. Only template literals that are GLSL are touched."""
+    words = 'float vec2 vec3 smoothstep uniform u_night return clamp normalize texture2D sdShape u_unit gl_FragColor pigment vec4 length u_dpr gl_FragCoord u_mask sampler2D vnoise rough varying bounce pbrNeutral transmission u_res sdBox isWall rimWidth u_tooth neutral diffScale facingKey white afterlightDisplay'
+    table = {w:'~'+c for w,c in zip(words.split(), '0123456789abcdefghijklmnopqrstuvwxyz')}
     def lit(m):
         t = m.group(0)
-        if not re.search(r"gl_FragColor|precision highp|uniform ", t): return t
+        if not re.search(r"gl_FragColor|precision highp|uniform |\b(?:float|vec[234]) ", t): return t
         t = re.sub(r"[ \t]*//(?!@F\d)[^\n]*", "", t)
         t = re.sub(r"\n[ \t]+", "\n", t)
-        return re.sub(r"\n{2,}", "\n", t)
+        def compact(line):
+            code = re.sub(r"[ \t]*([{}()=,;:*/<>?])[ \t]*", r"\1", line.group(0))
+            return re.sub(r"(?<=[\w.)]) +([+-]) +(?=[\w.(])", r"\1", code, flags=re.ASCII)
+        t = re.sub(r"^[^#\n][^\n]*", compact, t, flags=re.M)
+        if '~' in t: raise SystemExit('Reserved GLSL escape')
+        return re.sub(r"\b\w+\b", lambda m: table.get(m[0],m[0]), re.sub(r"\n{2,}", "\n", t), flags=re.ASCII)
     if src.count("`") % 2: raise SystemExit(LIT_BLOCK + ": odd number of backticks, cannot find the shaders")
-    return re.sub(r"`[^`]*`", lit, src)
+    packed = re.sub(r"`[^`]*`", lit, src)
+    return packed.replace('gl.shaderSource(x, src);',
+        "const tokens='"+words+"'.split(' ');gl.shaderSource(x,src.replace(/~([0-9a-z])/g,(_,c)=>tokens[parseInt(c,36)]));")
 
 
-def render():
+def render(write=False):
     tpl = open(os.path.join(SRC, "index.html"), encoding="utf-8").read()
     meta = {b["name"]: b for b in json.load(open(os.path.join(SRC, "blocks.json")))}
 
@@ -222,7 +261,7 @@ def render():
         src = open(os.path.join(SRC, "blocks", b["name"]), encoding="utf-8").read()
         mode = b["mode"]
         if b["name"] == BAND_BLOCK:
-            src = band_text(src)[0]
+            src = pack_grooves(band_text(src)[0])
         if b["name"] == LIT_BLOCK:
             src = glsl_lean(src)
         if b["name"] == "08-iv-band-engine.js" and mode == "minify-engine":
@@ -249,6 +288,15 @@ def render():
             src = re.sub(r"url\(@@FONT:([^@]+)@@\)", font_in, src)  # small faces, inline; big ones use @@FONTFILE@@
         if re.search("</" + b["tag"], src, re.I):
             raise SystemExit(f"{b['name']}: body contains a closing tag")
+        if b.get("stylesheet"):
+            name = b["stylesheet"]
+            dst = os.path.join(ROOT, name)
+            data = src.encode("utf-8")
+            if not os.path.isfile(dst) or open(dst, "rb").read() != data:
+                if not write:
+                    raise SystemExit(name + " needs a rebuild")
+                open(dst, "wb").write(data)
+            return name + "?v=" + hashlib.sha256(data).hexdigest()[:10]
         return src
 
     def hash_in(m):
@@ -347,8 +395,12 @@ def build_library(write=True):
     css = esbuild(open(os.path.join(d, "library.css"), encoding="utf-8").read(), "css", ["--minify-whitespace", "--charset=utf8"])
     assert "`" not in css and "${" not in css, "library.css must not contain a backtick or ${"
     src = open(os.path.join(d, "lib2.js"), encoding="utf-8").read()
-    assert "/*@@CSS@@*/" in src
-    js = esbuild(src.replace("/*@@CSS@@*/", css), "js", ["--minify", "--charset=utf8"]) + "\n"
+    assert "/*@@CSS@@*/" in src and "/*@@SONGS@@*/[]" in src
+    with open(os.path.join(d, "songs.json"), encoding="utf-8") as f:
+        songs = [{k: s[k] for k in ("id", "title", "artist", "video", "start", "reference")}
+                 for s in json.load(f) if s.get("reference")]
+    library = src.replace("/*@@CSS@@*/", css).replace("/*@@SONGS@@*/[]", json.dumps(songs, ensure_ascii=False))
+    js = esbuild(library, "js", ["--minify", "--charset=utf8"]) + "\n"
     dst = os.path.join(ROOT, "lib2.js")
     same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == js
     if write and not same:
@@ -455,6 +507,7 @@ def build_folio_css(write=True):
         return 0, True
     pl = _page_light_css(_page_light_spec())
     css = open(src_p, encoding="utf-8").read().replace("/*@@PAGE_LIGHT_DAY@@*/", pl["day"]).replace("/*@@PAGE_LIGHT_NIGHT@@*/", pl["night"])
+    css = esbuild(css, "css", ["--minify-whitespace", "--charset=utf8"]) + "\n"
     dst = os.path.join(ROOT, "folio.css")
     same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == css
     if write and not same:
@@ -468,11 +521,17 @@ def build_folio_lit(write=True):
     raw = open(os.path.join(ROOT, "dev", "src", "folio", "folio-lit.js"), encoding="utf-8").read()
     raw = raw.replace("/*@@PAGE_LIGHT_GLSL:u_night@@*/", _page_light_glsl(spec, "u_night")).replace("/*@@PAGE_LIGHT_GLSL:u_vnight@@*/", _page_light_glsl(spec, "u_vnight"))
     js = esbuild(glsl_lean(raw), "js", ["--minify", "--charset=utf8"]) + "\n"
+    stage = open(os.path.join(ROOT, "dev", "src", "folio", "folio-studio.js"), encoding="utf-8").read()
+    studio = esbuild(glsl_lean(stage), "js", ["--minify", "--charset=utf8"]) + "\n"
+    extra = os.path.join(ROOT, "folio-studio.js")
+    stage_same = os.path.isfile(extra) and open(extra, encoding="utf-8").read() == studio
+    if write and not stage_same:
+        open(extra, "w", encoding="utf-8").write(studio)
     dst = os.path.join(ROOT, "folio-lit.js")
     same = os.path.isfile(dst) and open(dst, encoding="utf-8").read() == js
     if write and not same:
         open(dst, "w", encoding="utf-8").write(js)
-    return len(js.encode()), same
+    return len(js.encode()), same and stage_same
 
 
 def build_fb(write=True):
@@ -616,18 +675,27 @@ def build_sw(write=True):
 def build_standalone_scripts(write):
     """Mirror buildStandaloneScripts in build_node.mjs before hashing the page."""
     same = True
-    for rel, flag in [
+    for rel, flag, *output in [
         ("fretboard/circle.js", "--minify-whitespace"),
         ("fretboard/chords.js", "--minify"),
         ("tour/tour.js", "--minify"),
+        ("library/tess.js", "--minify"),
+        ("library/compare.js", "--minify"),
+        ("library/practice-session.js", "--minify"),
+        ("band/band-response.js", "--minify"),
+        ("interaction/feel.js", "--minify"),
+        ("interaction/gesture.js", "--minify"),
+        ("interaction/haptics.js", "--minify"),
+        ("folio/opal/scene.js", "--minify", "optics/folio.js"),
     ]:
-        name = os.path.basename(rel)
+        name = output[0] if output else os.path.basename(rel)
         src = open(os.path.join(ROOT, "dev", "src", rel), encoding="utf-8").read()
         js = esbuild(src, "js", [flag, "--charset=utf8"]) + "\n"
         dst = os.path.join(ROOT, name)
         if not os.path.isfile(dst) or open(dst, "rb").read() != js.encode():
             same = False
             if write:
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
                 open(dst, "wb").write(js.encode())
         if write:
             print(f"build: {name} {len(js.encode()):,} bytes")
@@ -661,7 +729,7 @@ if __name__ == "__main__":
         bt = build_bandtext()[0]
         print(f"build: terms.js {tj:,} bytes, terms.json {tt:,} bytes")
         print(f"build: band-catalogue.json {bc:,} bytes, bandtext.json {bt:,} bytes")
-        html = render()
+        html = render(True)
         open(PAGE, "w", encoding="utf-8").write(html)
         fonts_out(True)
         print(f"build: index.html {len(html.encode()):,} bytes; fonts/ {', '.join(sorted(FONT_FILES)) or 'none'}")

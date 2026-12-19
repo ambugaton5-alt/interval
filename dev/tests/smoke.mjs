@@ -113,30 +113,28 @@ test('phone smoke: all five places, lessons, Jam and Call & Answer', { timeout: 
   const host = await evaluate('Object.values(IVHost).map(value => typeof value)');
   assert.ok(host.length && !host.includes('undefined'));
 
-  // On an existing profile the tour is fetched only on replay.
+  // Quick guide is opt-in and has five direct destinations.
   assert.equal(await evaluate("!!document.querySelector('script[src*=\"tour.js\"]')"), false);
   await evaluate('IVTour.start()');
-  await until(() => evaluate("document.querySelectorAll('.ivt-root.is-in [data-k^=tour-inst-]').length === 4"), 'tour choices');
-  const measureChoices = () => evaluate(`[...document.querySelectorAll('.ivt-choice')].map(el => {
+  await until(() => evaluate("document.querySelectorAll('.ivt-guide[open] nav a').length === 5"), 'guide links');
+  const measureChoices = () => evaluate(`[...document.querySelectorAll('.ivt-guide nav a')].map(el => {
     const r = el.getBoundingClientRect();
     return [r.left, r.right, r.height, innerWidth];
   })`);
   const assertFit = choices => {
-    assert.equal(choices.length, 4);
+    assert.equal(choices.length, 5);
     assert.ok(choices.every(([left,right,height,width]) => left >= 0 && right <= width && right > left && height >= 44), JSON.stringify(choices));
   };
   assertFit(await measureChoices());
-  await evaluate("Promise.all(document.querySelector('.ivt-card').getAnimations().map(a => a.finished)).then(() => true)");
-  assertFit(await measureChoices());
-  await evaluate("document.querySelector('.ivt-root .ivt-btn.is-link').click()");
-  await until(() => evaluate("!document.querySelector('.ivt-root')"), 'tour dismissal');
-  assert.equal(await evaluate("localStorage.getItem('interval.tour.v1')"), 'skipped');
-  t.diagnostic('Welcome tour loaded on demand and remembered dismissal');
+  await evaluate("document.querySelector('[data-k=guide-close]').click()");
+  await until(() => evaluate("!document.querySelector('.ivt-guide')"), 'guide dismissal');
+  assert.equal(await evaluate("localStorage.getItem('interval.tour.v1')"), 'done');
+  t.diagnostic('Quick guide loaded on demand and preserved the existing profile');
 
   const lessons = JSON.parse(readFileSync(join(root, 'content.json'))).readings;
   const routes = ['stand', 'fretboard', 'fretboard/intervals', 'fretboard/modes', 'fretboard/keys',
     'fretboard/chords', 'fretboard/lenses', 'library', 'library/B00', 'library/B03', 'library/E07',
-    'library/LX-PENTA', 'library/LX-LENSES', 'practice', 'jam', 'practice/call-answer'];
+    'library/LX-PENTA', 'library/LX-LENSES', 'practice', 'jam', 'practice/compare'];
   for (const route of routes) {
     const [place, sub] = route.split('/');
     const title = place === 'library' && sub ? lessons.find(r => r.id === sub).title : '';
@@ -146,12 +144,12 @@ test('phone smoke: all five places, lessons, Jam and Call & Answer', { timeout: 
       const view = await evaluate(`(() => {
         const el = document.querySelector('.iv-place:not([hidden])');
         if (!el) return null;
-        return { place: el.dataset.place, text: el.innerText, partner: !!el.querySelector('.pa-stage .px-status'),
+        return { place: el.dataset.place, text: el.innerText, grips: el.querySelectorAll('.iv-cmp-grip .fw-chart').length,
           tool: el.querySelector('.iv-cf-title')?.getClientRects().length ? 'keys' : el.querySelector('[data-tool]')?.dataset.tool,
           hash: location.hash, heading: [...el.querySelectorAll('h1,h2')].find(h => h.getClientRects().length)?.textContent };
       })()`);
       if (!view || view.place !== place || view.text.length < 15 || !view.text.includes(title)) return false;
-      if (sub === 'call-answer' && !view.partner) return false;
+      if (sub === 'compare' && view.grips !== 2) return false;
       if (['intervals', 'keys', 'modes'].includes(sub) && view.tool !== sub) return false;
       if (sub === 'lenses' && !view.hash.startsWith('#/fretboard/shapes')) return false;
       return view;
@@ -174,13 +172,13 @@ test('phone smoke: all five places, lessons, Jam and Call & Answer', { timeout: 
   await until(() => evaluate('location.origin === ' + JSON.stringify(origin) +
     ' && !!window.IVHost && document.readyState === "complete"'), 'temporary site');
   await pause(1600); // allow the deferred worker registration to run if it regresses
-  const probe = 'fetch("partner.js").then(r => r.text()).then(s => s.endsWith("// smoke revision"))';
+  const probe = 'fetch("music-brain.js").then(r => r.text()).then(s => s.endsWith("// smoke revision"))';
   assert.equal(await evaluate(probe), false);
   await evaluate('window.beforeReload = true');
-  appendFileSync(join(site, 'partner.js'), '\n// smoke revision');
+  appendFileSync(join(site, 'music-brain.js'), '\n// smoke revision');
   await call('Page.reload');
   await until(() => evaluate('!window.beforeReload && !!window.IVHost && document.readyState === "complete"'), 'reload');
   assert.equal(await evaluate(probe), true);
   assert.deepEqual(errors, []);
-  t.diagnostic('Reload picked up the changed partner.js');
+  t.diagnostic('Reload picked up the changed music-brain.js');
 });

@@ -8,7 +8,7 @@
 .iv .iv-jam .iv-stepper .iv-btn { position: relative; }
 .iv .iv-jam .iv-stepper .iv-btn::after { content: ''; position: absolute; inset: -2px -5px; }
 .iv .iv-jam .iv-jg-detail > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
-.iv .udf-ribbon.is-chip .udf-ribbon-hit { y: 1px; height: 36px; }
+.iv .udf-ribbon.is-chip:not([class*=" t-bx-"]) .udf-ribbon-hit { y: 1px; height: 36px; }
 .fw-credit-list { margin: 6px 0 0; padding-left: 18px; font-size: var(--iv-t-k); line-height: 1.45; color: var(--iv-ink-2, #585950); }
 .fw-credit-list li + li { margin-top: 4px; }
 .fw-credit-list a { color: inherit; }

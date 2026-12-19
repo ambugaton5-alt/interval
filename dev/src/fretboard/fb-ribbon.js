@@ -105,7 +105,8 @@
    * and inversion ('all' | 'root' | '1st' | '2nd') on any 4..8-string tuning.
    */
   function solveVoicingFamily(rootPc, quality = 'maj', family = 'triads', inversion = 'all', inst = null) {
-    const open = (inst && (inst.open || inst.tuning)) || [40, 45, 50, 55, 59, 64];
+    const open = (inst && (inst.midi || inst.open || inst.tuning)) || [40, 45, 50, 55, 59, 64];
+    const starts = (inst && Array.isArray(inst.starts) && inst.starts.length === open.length) ? inst.starts : open.map(() => 0);
     const frets = (inst && inst.frets) || 15;
     const minFret = (inst && (inst.capo || inst.minFret)) || 0;
     const n = open.length;
@@ -135,17 +136,19 @@
       const strIdxs = Array.from({ length: needLen }, (_, k) => s0 + k);
       const cands = strIdxs.map((s) => {
         const list = [];
-        for (let f = minFret; f <= Math.min(frets, 14); f++) {
+        const fStart = Math.max(minFret, starts[s] || 0);
+        for (let f = fStart; f <= Math.min(frets, 14); f++) {
           const m = open[s] + f, pc = mod12(m);
-          if (roleMap.has(pc)) list.push({ s, f, midi: m, pc, role: roleMap.get(pc) });
+          if (roleMap.has(pc)) list.push({ s, f, midi: m, pc, role: roleMap.get(pc), open: f === (starts[s] || 0) });
         }
         return list;
       });
       const walk = (k, acc) => {
         if (k === needLen) {
           if (new Set(acc.map((x) => x.pc)).size !== needLen) return;
-          const fs = acc.map((x) => x.f);
-          const lo = Math.min(...fs), hi = Math.max(...fs);
+          const fretted = acc.filter((x) => !x.open).map((x) => x.f);
+          const lo = fretted.length ? Math.min(...fretted) : Math.min(...acc.map((x) => x.f));
+          const hi = fretted.length ? Math.max(...fretted) : Math.max(...acc.map((x) => x.f));
           if (hi - lo > 4) return;
           const bassNote = acc.slice().sort((a, b) => a.midi - b.midi)[0];
           const inv = bassNote.role === 'R' ? 'root' : bassNote.role === '3' ? '1st' : bassNote.role === '5' ? '2nd' : '3rd';
@@ -155,9 +158,10 @@
         }
         for (const c of cands[k]) {
           if (acc.some((x) => x.pc === c.pc)) continue;
-          const fs = acc.map((x) => x.f).concat(c.f);
-          if (Math.max(...fs) - Math.min(...fs) > 4) continue;
-          walk(k + 1, acc.concat(c));
+          const nextAcc = acc.concat(c);
+          const fretted = nextAcc.filter((x) => !x.open).map((x) => x.f);
+          if (fretted.length > 1 && Math.max(...fretted) - Math.min(...fretted) > 4) continue;
+          walk(k + 1, nextAcc);
         }
       };
       walk(0, []);
@@ -266,6 +270,7 @@
   let currentChordRootPc = null;
 
   function stopProg(api) {
+    if (!playingProg && !activeTimer) return;
     playingProg = false;
     clearInterval(activeTimer);
     activeTimer = 0;
@@ -420,7 +425,7 @@
 
     const panel = document.createElement('section');
     panel.className = 'iv-fbx-panel';
-    panel.setAttribute('aria-label', 'Chord X-Ray controls');
+    panel.setAttribute('aria-label', 'Chord controls');
 
     // Row 1: Ghost Scale + Show Triads Inside This Box + Voicing Family + Inversion + Dual-Role Badge
     const row1 = document.createElement('div');
@@ -440,13 +445,13 @@
       return b;
     };
 
-    row1.appendChild(mkToggle('fbx-ghost', 'Ghost scale', st.ghostScale, () => {
+    row1.appendChild(mkToggle('fbx-ghost', 'Scale behind the chord', st.ghostScale, () => {
       const next = !st.ghostScale;
       window.IntervalFretboardState && window.IntervalFretboardState.set({ ghostScale: next });
       opts.onGhostToggle && opts.onGhostToggle(next);
     }));
 
-    row1.appendChild(mkToggle('fbx-triads-box', 'Show Triads Inside This Box', st.triadsInBox, () => {
+    row1.appendChild(mkToggle('fbx-triads-box', 'Triads in this box', st.triadsInBox, () => {
       window.IntervalFretboardState && window.IntervalFretboardState.set({ triadsInBox: !st.triadsInBox });
     }));
 
@@ -565,7 +570,7 @@
       row2.appendChild(mSpan);
     }
 
-    row2.appendChild(mkToggle('fbx-prog-toggle', 'Progression X-Ray', st.progXray, () => {
+    row2.appendChild(mkToggle('fbx-prog-toggle', 'Follow a progression', st.progXray, () => {
       if (st.progXray) stopProg(api);
       window.IntervalFretboardState && window.IntervalFretboardState.set({ progXray: !st.progXray, ghostScale: true });
       opts.onGhostToggle && opts.onGhostToggle(true);
@@ -624,7 +629,7 @@
       playBtn.type = 'button';
       playBtn.className = 'iv-btn is-primary is-small';
       playBtn.dataset.k = 'fbx-prog-play';
-      playBtn.textContent = playingProg ? 'Stop' : 'Play X-Ray';
+      playBtn.textContent = playingProg ? 'Stop' : 'Play';
       playBtn.onclick = () => {
         if (playingProg) {
           stopProg(api);

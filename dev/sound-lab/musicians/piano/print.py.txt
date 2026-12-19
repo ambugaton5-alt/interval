@@ -1,0 +1,80 @@
+"""Matched phone files and 24-bit masters. No raw instrument files leave the lab."""
+from pathlib import Path
+import runpy, subprocess
+globals().update(runpy.run_path(str(Path(__file__).with_name('mix.py.txt'))))
+out=D/'finished'
+out.mkdir(exist_ok=True)
+ff=Path('dev/sound-lab/out/relay/ffmpeg.exe')
+by4=' CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. '
+by3=' CC BY 3.0 https://creativecommons.org/licenses/by/3.0/. '
+credits={
+ 'moon':'Moonlight-Salamander 6.3 by Chisato Yamauchi, Accurate-Salamander Project, https://www.ir.isas.jaxa.jp/~cyamauch/AccurateSalamander/ . Retuned by Hiroharu Narikawa. Derived from Salamander Grand Piano V3 by Alexander Holm, https://github.com/sfzinstruments/SalamanderGrandPiano .'+by3,
+ 'headroom':'Headroom Piano by Bengt Nilsson, SFZ mapping by kinwie. https://github.com/sfzinstruments/BengtNilsson.HeadroomPiano/ .'+by4,
+ 'meta':'Meta Piano upright by Meta Creative Audio. https://github.com/facebookincubator/Meta-open-sound . CC0. ',
+ 'rhodes':'1977 Mark I Stage 73 samples based on jRhodes3d by Jeff Learman, https://github.com/sfzinstruments/jlearman.jRhodes3d .'+by4}
+room='Dixon Studio Theatre by Ben Lavin, Darren Robinson and Ya-Hsin Chou, Audiolab, University of York via OpenAIR. https://www.openair.hosted.york.ac.uk/?page_id=452 .'+by4
+kit='DRSKit by the DrumGizmo team (Lars Muldjord, Bent Bisballe Nyeng) and Jes Eiler of DRSDrums, https://github.com/sfzinstruments/DrumGizmo.DRSKit .'+by4+'D. Smolken double bass and Black And Blue Basses by Karoryfer Samples, CC0. '
+clair='Claude Debussy (1862–1918), Suite bergamasque, III. Clair de lune. Noctave CC0 edition after Keith OHara, Mutopia, E. Fromont (1905). https://noctavepiano.com/en/sheet-music/debussy-clair-de-lune/ . New computer performance by Interval. Jack Lyons Concert Hall by Alex Duffell, Aishwarya Sridhar and Zhong Li, Audiolab, University of York via OpenAIR, https://www.openair.hosted.york.ac.uk/?p=571 .'+by4
+changes='Changes by Interval include selection, velocity interpolation, microphone balance, damping, pedal, tuning, spatial processing and mixing.'
+def checksum(path):
+    with path.open('rb') as stream: return hashlib.file_digest(stream,'sha256').hexdigest()
+def tp(x):
+    # Overlap at chunk boundaries so the true-peak filter sees adjacent frames.
+    best=0
+    for j in range(0,len(x),R*8):
+        a=max(j-64,0)
+        part=signal.resample_poly(x[a:j+8*R+64],4,1,axis=0,window=('kaiser',9))
+        best=max(best,float(np.abs(part[4*(j-a):4*(j-a+8*R)]).max()))
+    return db(best)
+def encode(title,pcm,banks,solo=False,hd=False):
+    text=(clair if solo else 'Original music and performance by Interval. '+room+kit)+''.join(credits[b] for b in banks)+changes
+    # One fixed gain for the whole performance. No compressor on the recital.
+    assert np.isfinite(pcm).all() and pcm.shape[1]==2
+    p=power(pcm)
+    peak=tp(pcm)
+    pcm*=F(gain(min(-1.8-peak,(-23.9 if solo else -20.4 if hd else -21)-lu(p))))
+    tmp=D/(title+'.wav')
+    sf.write(str(tmp),pcm,R,subtype='PCM_24')
+    result=[]
+    for ext,codec in [('mp3',['-c:a','libmp3lame','-b:a','320k','-id3v2_version','3']),('flac',['-c:a','flac','-compression_level','8'])][:2 if hd else 1]:
+        f=out/(title+'.'+ext)
+        subprocess.run([str(ff),'-v','error','-y','-i',str(tmp),'-map_metadata','-1',
+          '-metadata','title='+title,'-metadata','album=Interval Sessions 21.4',
+          '-metadata','comment='+text,'-metadata','artist=Interval',
+          '-metadata','composer='+('Claude Debussy' if solo else 'Interval'),*codec,str(f)],check=True)
+        z=read48(f)
+        assert z.shape==pcm.shape,(title,z.shape,pcm.shape)
+        if ext=='flac':
+            assert sf.info(f).subtype=='PCM_24'
+            assert np.max(abs(z-pcm))<1.3e-7
+        p=power(z)
+        corr=[float(np.mean(z[:,i]*pcm[:,i],dtype=np.float64)/rms(z[:,i])/rms(pcm[:,i])) for i in range(2)]
+        left,right=lu(p[:,:1]),lu(p[:,1:])
+        mono=z.mean(axis=1)
+        ml=lu(power(np.column_stack((mono,mono))))-lu(p)
+        truepeak=tp(z)
+        d=dict(file=f.name,sha256=checksum(f),bytes=f.stat().st_size,duration=len(z)/R,LUFS=lu(p),
+               peak=truepeak,mono=ml,left=left,right=right,correlation=corr)
+        print(f.name,round(d['duration'],2),*[round(q,3) for q in (lu(p),truepeak,ml,left-right,min(corr))],flush=True)
+        assert truepeak<-1 and abs(ml)<1.6 and abs(left-right)<1.25 and min(corr)>.997
+        data=f.read_bytes()
+        assert text.encode() in data or text.encode("utf-16-le") in data
+        del data
+        result.append(d)
+        del z
+    (D/(title+'.json')).write_text(json.dumps(result,indent=2))
+def wav(name): return read48(D/(name+'.wav'))
+encode('01 Clair de lune',wav('solo-moon'),['moon'],solo=True,hd=True)
+encode('02 Window Seat - Play Along',wav('backing'),['moon','rhodes'],hd=True)
+encode('03 Window Seat - Stage 73',wav('desk-neosoul-rhodes'),['rhodes'])
+series=[('moon','Moonlight'),('headroom','Headroom'),('meta','Meta Upright')]
+excerpts=[]
+for i,(st,song,bpm,bars) in enumerate([('jazz','Late Lunch',144,4),('funk','Crosswalk',101,2),('neosoul','Window Seat',86,2)]):
+    for j,(bank,label) in enumerate(series):
+        x=wav('desk-'+st+'-'+bank)
+        encode(str(i+1)+chr(j+65)+' '+song+' - '+label,x,[bank])
+        clip=fade(x[:frames(bars*4*60/bpm)].copy(),frames(.07))
+        clip[:64]*=np.linspace(0,1,64)[:,None]
+        excerpts.append(match(clip,-21))
+        excerpts.append(np.zeros((frames(.85 if j==2 else .42),2),dtype=F))
+encode('04 Three pianos',np.concatenate(excerpts),[s for s,_ in series])

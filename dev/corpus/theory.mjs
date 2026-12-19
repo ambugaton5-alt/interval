@@ -349,6 +349,11 @@ export function validateHref(href, registry) {
   }
   if (top === 'library') {
     if (!segs[1]) return { ok: true };
+    if (segs[1] === 'practice') {
+      const valid = segs.length === 2 && (!params.has('step') || ['compare','repeat','improvise','transfer'].includes(params.get('step'))) &&
+        (!params.has('ending') || params.get('step') === 'transfer' && ['major','minor'].includes(params.get('ending')));
+      return valid ? {ok:true} : {ok:false, error:'Unknown practice step or ending in ' + href};
+    }
     if (segs[1] === 'terms') {
       if (segs[2] && !registry.terms.has(segs[2])) {
         return { ok: false, error: `Unknown term id "${segs[2]}" in "${href}"` };
@@ -363,6 +368,14 @@ export function validateHref(href, registry) {
     return { ok: true };
   }
   if (top === 'practice') {
+    if (segs[1] === 'compare') {
+      const q = new URLSearchParams((queryPart || '').replaceAll('&amp;', '&'));
+      const valid = segs.length === 2 &&
+        (!q.has('root') || /^(?:C#?|Db?|Eb?|F#?|Gb?|Ab?|Bb?)$/.test(q.get('root'))) &&
+        ['from', 'to'].every(k => !q.has(k) || ['maj','min','sus2','sus4','dim','aug'].includes(q.get(k))) &&
+        (!q.has('from') || q.get('from') !== q.get('to'));
+      return valid ? {ok:true} : {ok:false, error:`Invalid chord comparison "${href}"`};
+    }
     if (!segs[1] || segs[1] === 'courses' || segs[1] === 'area') return { ok: true };
     if (!registry.drills.has(segs[1])) {
       return { ok: false, error: `Unknown practice exercise "${segs[1]}" in "${href}"` };
@@ -377,6 +390,14 @@ export function validateHref(href, registry) {
       return { ok: false, error: `Unknown Jam groove "${params.get('groove')}" in "${href}"` };
     }
     return { ok: true };
+  }
+  if (top === 'pulse') {
+    // Pulse opens over the room in view (67-iv-rhythm-hook.js), and reads bpm, meter, view and swing.
+    const q = new URLSearchParams((queryPart || '').replaceAll('&amp;', '&'));
+    const valid = segs.length === 1 && [...q.keys()].every(k => ['bpm', 'meter', 'view', 'swing'].includes(k)) &&
+      (!q.has('bpm') || (+q.get('bpm') >= 30 && +q.get('bpm') <= 260)) &&
+      (!q.has('meter') || ['2/4', '3/4', '4/4', '5/4', '6/8', '7/8', '9/8', '12/8'].includes(q.get('meter')));
+    return valid ? { ok: true } : { ok: false, error: `Invalid Pulse link "${href}"` };
   }
   return { ok: false, error: `Unrecognized top-level route "#/${top}" in "${href}"` };
 }

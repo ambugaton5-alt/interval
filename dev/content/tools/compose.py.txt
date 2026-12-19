@@ -80,6 +80,18 @@ def overlay(c, p):
             if a['id'] in o['items']: continue
             at = o['items'].index(a['after']) + 1 if a.get('after') in o['items'] else 0
             o['items'].insert(at if at > 0 else len(o['items']), a['id'])
+    if p.get('removeReadings'):
+        rm = set(p['removeReadings'])
+        c['readings'] = [r for r in c['readings'] if r['id'] not in rm]
+        for r in c['readings']:
+            if r.get('related'):
+                r['related'] = [x for x in r['related'] if x not in rm]
+        for col in c.get('collections', []):
+            if col.get('items'):
+                col['items'] = [x for x in col['items'] if x not in rm]
+    if p.get('removeCollections'):
+        rm_col = set(p['removeCollections'])
+        c['collections'] = [col for col in c.get('collections', []) if col['id'] not in rm_col]
     return c
 
 def checks(c):

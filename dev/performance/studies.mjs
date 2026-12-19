@@ -1,7 +1,7 @@
 // Independent development scores in 4/4. Offsets are quarter notes.
 // Grips read low to high. A stroke lists the strings in playing order, 1 = high E.
 const grips = {
-  G:'320003', Am:'x02210', F:'xx3211',
+  G:'320003', Am:'x02210', F:'xx3211', Em:'022000', D:'xx0232', Dm:'xx0231', A:'x02220', E:'022100',
   C:'x32010', 'Em7/B':'x20000', Am7:'x02010', Fmaj7:'xx3210', Dm7:'xx0211',
   Fm:'xx3111', 'C/E':'032010', G7sus4:'3x0011', G7:'3x0001',
   E5:'022xxx', G5:'355xxx', A5:'x022xx', C5:'x355xx', D5:'x577xx'
@@ -64,6 +64,67 @@ export function acousticStudy({ending=false}={}) {
     {...stroke(47,'5',.38),fret:0},{...stroke(47.5,'5',.43),fret:2});
   if (ending) actions.push(shape(48,'C'),stroke(48,'54321',.51,45));
   return {title:'A to A♭',bars:12,tempo:76,kind:'acoustic',ending,actions,returnGrip:grips.C,carry:[3]};
+}
+
+// The performance has its own pulse and voicings. Do not stretch or
+// rearticulate individual strokes. Keep the chart marks for the four bars.
+export function performedStudy(options) {
+  const study=acousticStudy(options);
+  const actions=study.actions.filter(a=>!a.brush);
+  const start=actions.findIndex(a=>a.beat===16);
+  // The B string's C stays fretted while the recorded thumb starts the bar.
+  // Release that last common tone as the player brushes it again.
+  actions.splice(start+1,0,{beat:16,phrase:'03_SS3-98-C_comp_mic'},rest(16.5));
+  return {...study,tempo:98,actions};
+}
+
+// Gesture transcription from GuitarSet 03_SS3-98-C_comp, bars 1–3 and 13.
+// Quarter position, direction/register, contact intervals from the first
+// string (ms), and written accent. Ambiguous/reversed detections are resolved
+// into playable sweeps. Leave the last part of bar four for the return.
+const gestures=[
+  [[0,'bass',[0],.42],[.47,'bass',[0,20,37,57,72],.51],
+   [1.25,'up',[0,11,16],.35],[1.45,'bass',[0,24,40],.44],
+   [1.96,'bass',[0,25,39,48],.56],[2.77,'up',[0,9,15],.39],
+   [3,'high',[0,11],.33],[3.32,'inside',[0,14],.30],[3.51,'up',[0,9],.29]],
+  [[0,'bass',[0,13],.49],[.49,'high',[0,12,30,40,48],.55],
+   [1.32,'up',[0,11,15],.34],[1.50,'bass',[0,25,43],.44],
+   [2.02,'inside',[0,13,26,32],.56],[2.82,'up',[0,13,22],.36],
+   [3.31,'back',[0,26,43],.42],[3.58,'high',[0,12],.36]],
+  [[.03,'bass',[0,22,46],.51],[.51,'high',[0,11,23,31],.59],
+   [1.27,'up',[0,23],.36],[1.52,'bass',[0],.42],
+   [2.02,'high',[0,28,40,50],.53],[2.80,'up',[0,12,16],.32],
+   [3.30,'back',[0,19],.39],[3.48,'high',[0,15,28],.43],[3.75,'back',[0,18],.30]],
+  [[.04,'bass',[0,12],.46],[.50,'high',[0,29,37,49],.50],
+   [1.26,'up',[0,19,24],.35],[1.99,'bass',[0,18,47,62],.46],
+   [2.77,'up',[0,17,33],.32],[3.28,'back',[0,19,27],.29]]
+];
+export const chordChoices=['C','G','Am','F','Em','D','Dm','A','E','Am7','Fmaj7','Dm7','Fm','G7','G7sus4','C/E','Em7/B'];
+
+export function editableStudy({chords=['C','G','Am','F'],tempo=76,loopOnly=false,ending=false}={}) {
+  if (chords.length!==4 || !chords.every(c=>chordChoices.includes(c))) throw Error('Expected four playable chords');
+  const score=acousticStudy({ending});
+  const actions=loopOnly?[]:score.actions.filter(a=>a.beat<16);
+  for(const [bar,name] of chords.entries()) {
+    const start=(loopOnly?0:16)+4*bar;
+    actions.push(shape(start,name));
+    const strings=[...'654321'].filter((s,i)=>grips[name][i]!=='x');
+    for(const [offset,kind,times,v] of gestures[bar]) {
+      const group=kind==='bass'?strings:kind==='up'?strings.slice().reverse():
+        kind==='back'?strings.slice(0,-1).reverse():
+        kind==='inside'?strings.slice(1):strings.slice(-times.length);
+      const order=group.slice(0,times.length).join('');
+      const travel=times.slice(0,order.length);
+      actions.push({...stroke(start+offset,order,v),travel,layer:v>=.46 ? .56 : .36});
+    }
+  }
+  if (!loopOnly) {
+    actions.push(...score.actions.filter(a=>a.beat>=32));
+    return {...score,tempo,actions};
+  }
+  const returnGrip=grips[chords[0]];
+  const carry=[0,1,2,3,4,5].filter(s=>returnGrip[s]!=='x' && returnGrip[s]===grips[chords[3]][s]);
+  return {...score,tempo,actions,bars:4,ending:false,returnGrip,carry};
 }
 
 // A descending thumb line under a high E, a borrowed minor iv, and a suspended

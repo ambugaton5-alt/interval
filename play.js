@@ -25,8 +25,8 @@ window.IVPX = function (h) {
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';
   const feel = (k, v) => { try { window.IntervalFeel && window.IntervalFeel.haptic(k, v); } catch {} };
   // practice v3: the exercise page hosting a drill takes its results (practice.js listens)
-  const result = (id, got, of, best, kind = id === 'play.changes' || id === 'play.strum' ? 'self' : 'verified') => {
-    try { dispatchEvent(new CustomEvent('iv-practice-result', { detail: { engine: 'px', id, got, of, best, kind } })); } catch {}
+  const result = (id, got, of, best, kind = id === 'play.changes' || id === 'play.strum' ? 'self' : 'verified', extra = {}) => {
+    try { dispatchEvent(new CustomEvent('iv-practice-result', { detail: { engine: 'px', id, got, of, best, kind, ...extra } })); } catch {}
   };
   // answering by playing: practice.js's Listen is live (it hears onsets and notes); else taps
   const micLive = () => { try { return !!(window.IVListen && window.IVListen.state === 'live'); } catch { return false; } };
@@ -311,16 +311,16 @@ window.IVPX = function (h) {
     if (from) {
       // anchors ringed; moving fingers get a ring that shows on the last beat before the change
       const svg = fig.querySelector('svg'), kinds = Object.fromEntries(changes(from, c).map((k) => [k.finger, k.kind]));
-      const X0 = 15, SX = 14, Y0 = 24, FH = 17, R = 6.1, nStr = c.strings || 6;
-      const isLeft = (() => { try { return st.api && st.api.context.get().hand === 'left'; } catch { return false; } })();
       const seen = new Set();
       c.notes.forEach((p) => {
         if (p.f <= 0 || !p.finger || !kinds[p.finger]) return;
         const k = kinds[p.finger] === 'stay' ? 'pin' : 'ready', key = `${p.finger}:${p.f}`;
         if (barre && p.finger === 1 && p.f === barre.fret) { if (seen.has(key)) return; seen.add(key); }
-        const cx = X0 + (isLeft ? nStr - 1 - p.s : p.s) * SX, cy = Y0 + (p.f - base + 0.5) * FH;
+        const stop = svg.querySelector(`.fw-c-dot[data-s="${p.s}"]`);
+        if (!stop) return;
         const ring = document.createElementNS(NS, 'circle');
-        ring.setAttribute('cx', cx); ring.setAttribute('cy', cy); ring.setAttribute('r', R + 2.5);
+        ring.setAttribute('transform', stop.parentNode.getAttribute('transform'));
+        ring.setAttribute('r', +stop.dataset.radius + 2.5);
         ring.setAttribute('class', `px-fc-ring is-${k}${p.root ? ' is-root' : ''}`);
         svg.appendChild(ring);
       });
@@ -499,12 +499,14 @@ window.IVPX = function (h) {
       }
       if (this.own && this.own.state !== 'running') try { this.own.resume(); } catch {}
     },
-    async ready() {
+    async ready(active = () => true) {
       for (let i = 0; i < 45; i++) {
+        if (!active()) return null;
         const B = this.band();
         if (B) { let ok = false; try { ok = B.drum('click', 0.05, 0.0001); } catch {} if (ok) { this.mode = 'band'; calibMove(); return 'band'; } }
         await sleep(60);
       }
+      if (!active()) return null;
       this.mode = this.own ? 'own' : null;
       return this.mode;
     },
@@ -532,22 +534,22 @@ window.IVPX = function (h) {
       if (this.mode === 'band') { try { const B = this.exact(); if (B ? B.drum(name, 0, vel, T) : this.band().drum(name, this.delay(T), vel)) return; } catch {} }
       this.noise(T, name, vel);
     },
-    pluck(midi, T, vel = 0.7, dur = 1.2, str = null) {
+    pluck(midi, T, vel = 0.7, dur = 1.2, str = null, active) {
       if (this.mode === 'band') {
         const put = () => { const B = this.exact(); return B ? B.note(midi, 0, { vel, dur, str, at: T }) : this.band().note(midi, Math.max(0, this.delay(T)), { vel, dur, str }); };
         try { if (put()) return; } catch {}
         // audio-rule v1: the recorded guitar is getting ready: try again shortly rather than play a synthesized note
-        let tries = 0; const again = () => { let ok = false; try { ok = put(); } catch {} if (!ok && ++tries < 20) setTimeout(again, 50); };
+        let tries = 0; const again = () => { if (active && !active()) return; let ok = false; try { ok = put(); } catch {} if (!ok && ++tries < 20) setTimeout(again, 50); };
         setTimeout(again, 50); return;
       }
       this.synth(T, 440 * Math.pow(2, (midi - 69) / 12), dur, vel * 0.35, 'triangle'); // only when the band engine cannot run at all
     },
-    strum(midis, T, { vel = 0.6, gap = 0.018, down = true, strings = null } = {}) {
+    strum(midis, T, { vel = 0.6, gap = 0.018, down = true, strings = null, active } = {}) {
       // the hand v1: the band's guitarist's hand strums it when the recorded guitar is ready
       if (this.mode === 'band' && midis.length > 1) { try { const B = this.band(), X = this.exact(); if (B && B.strum && (X ? B.strum(midis, 0, { vel, down, roll: gap, strings, at: T }) : B.strum(midis, Math.max(0, this.delay(T)), { vel, down, roll: gap, strings }))) return; } catch {} }
       const m = strings ? [...midis] : [...midis].sort((x, y) => (down ? x - y : y - x));
       if (strings && !down) m.reverse();
-      m.forEach((n, i) => this.pluck(n, T + i * gap, vel * (1 - i * 0.04), 1.2, strings ? (down ? strings[i] : strings[strings.length - 1 - i]) : null));
+      m.forEach((n, i) => this.pluck(n, T + i * gap, vel * (1 - i * 0.04), 1.2, strings ? (down ? strings[i] : strings[strings.length - 1 - i]) : null, active));
     },
     /** Conv 10 U2: percussive palm-muted ukulele dead-note "chunk" backbeat. */
     chunk(midis, T, { vel = 0.74 } = {}) {
@@ -688,6 +690,17 @@ window.IVPX = function (h) {
 
   function renderChanges() {
     const ctx = st.api.context.get(), f = fam(ctx), set = curSet(ctx), chords = set.map((n) => chord(n, f));
+    if (mem.optFinger !== false && chords.length >= 2 && chords.every(Boolean) && window.IntervalChords && window.IntervalChords.optimizeFingering) {
+      try {
+        const opt = window.IntervalChords.optimizeFingering(chords, { loop: true });
+        chords.forEach((c, i) => {
+          if (!opt[i] || !opt[i].fingers) return;
+          c.fingers = opt[i].fingers.slice();
+          for (const n of c.notes) n.finger = c.fingers[n.s];
+          c.opt = opt[i].opt;
+        });
+      } catch (e) {}
+    }
     const rec = chRec(ctx);
     const view = st.view;
     const tabs = Ne({ k: 'px-ch-mode', label: 'Way to practice', value: CH.mode, size: 'px-tabs', options: [{ value: 'prep', label: 'Prepare' }, { value: 'pulse', label: 'Strum along' }, { value: 'omc', label: 'One minute' }], onChange: (v) => { stopAll(); CH.mode = v; renderChanges(); } });
@@ -904,7 +917,7 @@ window.IVPX = function (h) {
           l('div', { class: 'px-prep-btns' },
             W({ k: 'px-flip', label: 'Make the change', icon: 'carry', kind: 'is-primary', onClick: go }),
             loopBtn,
-            CH.lesson ? null : W({ k: 'px-prep-done', label: CH.prepDone ? 'Practised' : 'I’ve practised this change', icon: 'check', kind: CH.prepDone ? 'is-quiet' : '', onClick: () => { if (looping) { clearInterval(looping); looping = null; } CH.prepDone = true; result('play.changes', 1, 1); feel('snap'); doneNote.textContent = 'Change logged. Move to Strum along when your fingers land together.'; renderChanges(); } })),
+            CH.lesson ? null : W({ k: 'px-prep-done', label: CH.prepDone ? 'Practiced' : 'I’ve practiced this change', icon: 'check', kind: CH.prepDone ? 'is-quiet' : '', onClick: () => { if (looping) { clearInterval(looping); looping = null; } CH.prepDone = true; result('play.changes', 1, 1); feel('snap'); doneNote.textContent = 'Change logged. Move to Strum along when your fingers land together.'; renderChanges(); } })),
           doneNote,
           steps,
           l('p', { class: 'px-hint' }, 'Air changes: the moving fingers make the next shape just above the strings and land together. Tap the chart to hear the chord you’re holding.'))),
@@ -941,7 +954,10 @@ window.IVPX = function (h) {
     }).filter(Boolean);
     if (!items.length) return null;
     return l('section', { class: 'px-grips', 'aria-labelledby': 'px-grips-h' },
-      l('header', { class: 'px-grips-h' }, l('h3', { class: 'iv-label', id: 'px-grips-h' }, 'Grips'), l('span', { class: 'px-note' }, 'From the chord book. Pick the one you’re learning: open, barre, or a shape up the neck.')),
+      l('header', { class: 'px-grips-h' },
+        l('h3', { class: 'iv-label', id: 'px-grips-h' }, 'Grips'),
+        l('span', { class: 'px-note' }, 'From the chord book. Pick the one you’re learning: open, barre, or a shape up the neck.'),
+        W({ k: 'px-opt-finger', label: mem.optFinger === false ? 'Flow fingerings: Off' : 'Flow fingerings: On', kind: 'is-quiet is-small', pressed: mem.optFinger !== false, onClick: () => { mem.optFinger = mem.optFinger === false ? true : false; save(); renderChanges(); } })),
       l('div', { class: 'px-grips-row' }, items));
   }
   // ---- strum along (practice-chords v1: preset and custom strum patterns)
@@ -1306,7 +1322,7 @@ window.IVPX = function (h) {
           W({ k: 'px-p1', title: 'One more', icon: 'plus', onClick: () => setN(st0.n + 1) }),
           W({ k: 'px-p5', label: '+5', kind: 'is-small', onClick: () => setN(st0.n + 5) })),
         l('div', { class: 'iv-row' },
-          W({ k: 'px-omc-save', label: 'Save', icon: 'check', kind: 'is-primary', onClick: () => { rec.omc = [...(rec.omc || []), { n: st0.n, at: Date.now() }].slice(-60); save(); st0.phase = 'idle'; feel('snap'); result('play.changes', st0.n, 0, st0.n); renderChanges(); } }),
+          W({ k: 'px-omc-save', label: 'Save', icon: 'check', kind: 'is-primary', onClick: () => { rec.omc = [...(rec.omc || []), { n: st0.n, at: Date.now() }].slice(-60); save(); st0.phase = 'idle'; feel('snap'); result('play.changes', st0.n, 0, st0.n, 'exposure'); renderChanges(); } }),
           W({ k: 'px-omc-skip', label: 'Don’t save', kind: 'is-quiet', onClick: () => { st0.phase = 'idle'; renderChanges(); } })));
     } else {
       panel = l('div', { class: 'px-gorow' }, goKey('px-omc-go', st0.phase === 'count' || st0.phase === 'run', () => {
@@ -2103,34 +2119,66 @@ window.IVPX = function (h) {
     return on.length ? on.join(' ') : 'rest';
   }).join(', ');
   async function hrPlay(bar, L, opt = {}) {
+    if (!st.run || st.run.kind !== 'hear' || document.hidden) return;
+    const run = st.run;
+    run.stop();
+    const prompt = run.prompt = {};
+    const active = () => st.run === run && run.prompt === prompt && !document.hidden;
     Clock.unlock();
-    const mode = await Clock.ready();
-    if (!mode) return;
-    try { window.IntervalBand && window.IntervalBand.stop(); } catch {}
+    const mode = await Clock.ready(active);
+    if (!mode || !active()) return;
     const ctx = st.api.context.get(), chs = smChords(ctx), c = chs[0], capo = ctx.capo || 0;
     const m = c ? upNotes(c.midis.map((x) => x + capo)) : [52, 59, 64];
-    const spb = 60 / L.tempo, t0 = Clock.now() + 0.15, start = t0 + 4 * spb;
-    for (let i = 0; i < 4; i++) Clock.tick(t0 + i * spb, i === 0, 0.8);
+    const spb = 60 / (window.IntervalRhythm?.tempo()?.bpm || ctx.tempo || L.tempo), t0 = Clock.now() + 0.15, start = t0 + 4 * spb;
+    // Keep upcoming attacks owned by this prompt. Stopping never cuts the
+    // release of an earlier note or calls stop on unrelated band playback.
+    const queue = [];
+    for (let i = 0; i < 4; i++) queue.push([t0+i*spb, T=>Clock.tick(T, i===0, 0.8)]);
     bar.forEach((cell, b) => {
       const v = HR_CELLS[cell], T = start + b * spb;
-      Clock.tick(T, b % 4 === 0, 0.32);
-      v.forEach((on, k) => { if (on) Clock.strum(m, T + (k / v.length) * spb, { vel: k ? 0.42 : 0.5, gap: 0.006, down: true }); });
+      queue.push([T, at=>Clock.tick(at, b % 4 === 0, 0.32)]);
+      v.forEach((on, k) => { if (on) queue.push([T + (k / v.length) * spb, at=>Clock.strum(m, at, { vel: k ? 0.42 : 0.5, gap: 0.006, down: true, active })]); });
     });
-    const run = st.run;
-    if (run && run.kind === 'hear') { run.until = start + bar.length * spb; }
+    run.until = start + bar.length * spb;
+    const schedule = () => {
+      if (!active()) return;
+      const now = Clock.now();
+      while (queue.length && queue[0][0] <= now + 0.035) {
+        const [at,play] = queue.shift();
+        if (at >= now - 0.03) play(at);
+      }
+      if (queue.length) run.timer = setTimeout(schedule, Math.min(100,Math.max(8,(queue[0][0]-now)*1000-24)));
+    };
+    schedule();
     return start;
   }
+  function hrStart(prior) {
+    stopAll();
+    HR.R = hrRound(prior);
+    st.run = { kind:'hear', stop() { this.prompt = null; clearTimeout(this.timer); } };
+    hrCheckpoint(HR.R);
+    renderHear();
+    hrAsk();
+  }
+  function hrCheckpoint(R) {
+    if (typeof st.q?.checkpoint === 'function') st.q.checkpoint({
+      level: R.level, seed: R.seed, answers:R.ans.slice(), count:R.qs.length,
+    });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && st.run?.kind === 'hear') st.run.stop();
+  });
   function renderHear() {
     const L = HR_LEVELS[HR.level];
     const R = HR.R && HR.R.level === HR.level ? HR.R : null;
-    const lv = Ne({ k: 'px-hr-lv', label: 'Level', value: HR.level, size: 'px-levels', options: HR_LEVELS.map((x, i) => ({ value: i, label: x.name })), onChange: (v) => { stopAll(); HR.level = v; HR.R = null; renderHear(); } });
+    const lv = st.q?.hosted ? null : Ne({ k: 'px-hr-lv', label: 'Level', value: HR.level, size: 'px-levels', options: HR_LEVELS.map((x, i) => ({ value: i, label: x.name })), onChange: (v) => { stopAll(); HR.level = v; HR.R = null; renderHear(); } });
     if (!R) {
       be(st.view, head('By ear · Time', 'Hear the rhythm', null), lv,
         l('section', { class: 'px-card px-hr' },
           l('p', { class: 'px-status' }, `Eight rhythms, ${L.bars === 2 ? 'two bars' : 'one bar'} each, strummed after a bar of clicks. For each, pick the one you heard from three written rhythms.`),
           hrLane(['q', 'ee', 'q', 'ee']),
           l('p', { class: 'px-hint' }, 'A stroke is where a strum starts. Count along out loud: “1 & 2 &”.'),
-          l('div', { class: 'px-gorow' }, goKey('px-hr-go', false, () => { HR.R = hrRound(); st.run = { kind: 'hear', stop() {} }; renderHear(); hrAsk(); }, 'Start'))));
+          l('div', { class: 'px-gorow' }, goKey('px-hr-go', false, () => hrStart(st.q?.resume), st.q?.resume?.answers?.length ? 'Resume' : 'Start'))));
       return;
     }
     if (R.i >= R.qs.length) {
@@ -2139,7 +2187,7 @@ window.IVPX = function (h) {
         l('section', { class: 'px-card px-hr' },
           l('p', { class: 'px-verdictline' }, `${got} of ${R.qs.length}.`),
           l('p', { class: 'px-status' }, got >= 7 ? 'That level is yours. Try the next one, or this one faster at a slower count.' : got >= 5 ? 'Close. The misses are usually one beat: listen to where the strums sit against the clicks.' : 'Count out loud while it plays, then go through the choices beat by beat.'),
-          l('div', { class: 'px-gorow' }, goKey('px-hr-again', false, () => { HR.R = hrRound(); st.run = { kind: 'hear', stop() {} }; renderHear(); hrAsk(); }, 'Again'))));
+          l('div', { class: 'px-gorow' }, goKey('px-hr-again', false, () => hrStart(), 'Again'))));
       return;
     }
     const q = R.qs[R.i], a = R.fb;
@@ -2148,31 +2196,45 @@ window.IVPX = function (h) {
     const choices = l('div', { class: `px-hr-choices${a ? ' is-answered' : ''}`, role: 'group', 'aria-label': 'Rhythms' }, q.choices.map((c, ci) => {
       const key = hrKey(c), right = a && key === q.want, wrong = a && key === a.pick && !a.ok;
       return l('button', { type: 'button', class: `iv-btn px-hr-choice${right ? ' is-right is-ink' : ''}${wrong ? ' is-wrong' : ''}`, 'data-k': `px-hr-${ci}`, 'aria-label': `Rhythm ${ci + 1}: ${hrSay(c)}`,
-        onclick: () => { if (a) { hrPlay(c, L); return; } R.fb = { ok: key === q.want, pick: key }; R.ans.push(R.fb.ok); if (R.fb.ok) feel('snap', 0.6); else feel('miss', 0.3); if (R.i === R.qs.length - 1) hrFinish(R); renderHear(); } },
+        onclick: () => {
+          if (a) { hrPlay(c, L); return; }
+          if (R !== HR.R || R.fb || !st.run) return;
+          st.run.stop();
+          R.fb = { ok: key === q.want, pick: key };
+          R.ans.push(R.fb.ok);
+          if (R.fb.ok) feel('snap', 0.6); else feel('miss', 0.3);
+          if (R.i === R.qs.length - 1) hrFinish(R); else hrCheckpoint(R);
+          renderHear();
+        } },
         l('span', { class: 'px-hr-n' }, String(ci + 1)), hrLane(c));
     }));
     be(st.view, head('By ear · Time', 'Hear the rhythm', null), lv,
       l('section', { class: 'px-card px-hr' },
         pp,
         l('p', { class: 'iv-pr-prompt', 'aria-live': 'polite' }, a ? (a.ok ? 'Yes.' : 'Not that one.') : 'Which rhythm did you hear?'),
-        l('div', { class: 'iv-row' }, W({ k: 'px-hr-hear', label: 'Hear it again', icon: 'ear', onClick: () => hrPlay(q.bar, L) })),
+        l('div', { class: 'iv-row' }, W({ k: 'px-hr-hear', label: 'Hear it again', icon: 'ear', onClick: () => hrPlay(q.bar, L) }),
+          W({ k:'px-hr-stop', label:'Stop', icon:'stop', onClick:() => st.run?.stop() })),
         choices,
         a ? l('p', { class: 'px-status' }, a.ok ? `It was ${hrSay(q.bar)}.` : `It was the inked one: ${hrSay(q.bar)}. Press any rhythm to hear it.`) : null,
         a ? l('div', { class: 'px-gorow' }, W({ k: 'px-hr-next', label: R.i === R.qs.length - 1 ? 'See how it went' : 'Next', icon: 'next', kind: 'is-primary', onClick: () => { R.i++; R.fb = null; renderHear(); if (R.i < R.qs.length) hrAsk(); } })) : null));
     a && st.view.querySelector('[data-k="px-hr-next"]')?.focus({ preventScroll: true });
   }
-  function hrRound() {
-    const L = HR_LEVELS[HR.level], seed = (Date.now() >>> 0) || 7;
+  function hrRound(prior) {
+    const resume = prior?.level === HR.level && Number.isInteger(prior.seed) && Array.isArray(prior.answers) &&
+      prior.answers.every(v=>typeof v === 'boolean') && prior.answers.length < 8;
+    const L = HR_LEVELS[HR.level], seed = resume ? prior.seed : (Date.now() >>> 0) || 7;
     let e = seed; const rnd = () => (e = (e * 1664525 + 1013904223) >>> 0) / 4294967296;
     const qs = [], seen = new Set();
     for (let t = 0; qs.length < 8 && t < 200; t++) { const q = hrMake(L, rnd); if (q && !seen.has(q.want)) { seen.add(q.want); qs.push(q); } }
-    return { level: HR.level, qs, i: 0, ans: [], fb: null };
+    const ans = resume && prior.answers.length < qs.length ? prior.answers.slice() : [];
+    return { level: HR.level, seed, qs, i:ans.length, ans, fb: null };
   }
   function hrAsk() { const R = HR.R; if (R && R.qs[R.i]) hrPlay(R.qs[R.i].bar, HR_LEVELS[R.level]); }
   function hrFinish(R) {
     const got = R.ans.filter(Boolean).length;
     mem.hear = mem.hear || {}; mem.hear[R.level] = { got, of: R.qs.length, at: Date.now() }; save();
-    result('play.hear', got, R.qs.length);
+    result('play.hear', got, R.qs.length, null, 'tap', {attemptId:'hear-rhythm/'+R.level+'/'+R.seed, attempt:{seed:R.seed}});
+    if (typeof st.q?.checkpoint === 'function') st.q.checkpoint(null);
   }
 
   // ---- keep the time, on the guitar: the gap click, judged by the player when the click comes back
@@ -2274,7 +2336,8 @@ window.IVPX = function (h) {
   }
   function timeSelfDone(got, of, k) {
     mem.time.self = mem.time.self || {}; mem.time.self[TM.level] = { got, of, at: Date.now() }; save();
-    result('play.time', got, of);
+    // judged by the player's own ear (no microphone): self, never verified (12 Dec audit)
+    result('play.time', got, of, undefined, 'self');
     renderTime();
     const u = st.ui;
     if (u) u.status.textContent = of === 1 ? (got ? 'Locked to it. Try it a little faster, or move to the next level.' : k === 'mostly' ? 'Nearly. Slow down 8 bpm and try to make it vanish for all eight bars.' : 'Slow down until the click hides under your strum, then build back up.')
@@ -2829,6 +2892,7 @@ a.px-grip-name { text-decoration: underline; text-decoration-color: var(--iv-rul
       const qChanged = JSON.stringify(st.q || {}) !== JSON.stringify(q || {});
       const changed = st.id !== id || st.view !== view || picked || qChanged;
       if (changed) stopAll();
+      if (changed && id === 'play.hear') HR.R = null;
       st.view = view; st.id = id; st.q = q;
       view.classList.add('px-on');
       if (changed) { const m = document.getElementById('iv-main'); m && (m.scrollTop = 0); }

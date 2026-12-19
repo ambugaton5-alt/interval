@@ -184,10 +184,11 @@ check('ParallaxBass preserves clean sub-bass (<120 Hz) while saturating mids/hig
   assert.ok(rms > 0.12 && rms < 1.2, `ParallaxBass output out of expected RMS range: ${rms}`);
 });
 
-check('All rigs.json genre presets (24) render stereo audio with zero NaNs, finite peaks, and clean dynamics', () => {
+check('All rigs.json genre presets (27) render stereo audio with zero NaNs, finite peaks, and clean dynamics', () => {
   const sr = 48000;
   const rigIds = Object.keys(rigsFile.rigs);
-  assert.strictEqual(rigIds.length, 24);
+  assert.ok(rigIds.length >= 27, `Expected >=27 genre presets, got ${rigIds.length}`);
+  for (const id of ['open_crunch','sustain_drive','tight_low']) assert(rigIds.includes(id), id);
   for (const id of rigIds) {
     const dsp = new RigDSP(sr, 'full');
     dsp.loadRig(rigsFile.rigs[id]);
@@ -510,10 +511,10 @@ check('EnergyConductor named arcs shape multi-bar dynamics & wire into 09-iv-ban
 
 
 // 29. v2.8: 24-preset Genre Tone Library across 6 banks + 9-group tweakable pedalboard/rack schema
-check('rig/rigs.json provides 24 genre presets across 6 banks (incl. 70s prog & 8-string djent) + 9-group tweak schema', () => {
+check('rig/rigs.json provides 27 genre presets across 6 banks (incl. 70s prog & 8-string djent) + 9-group tweak schema', () => {
   const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'rig/rigs.json'), 'utf8'));
   const ids = Object.keys(raw.rigs);
-  assert(ids.length >= 24, `Expected >=24 genre presets, got ${ids.length}`);
+  assert(ids.length >= 27, `Expected >=27 genre presets, got ${ids.length}`);
   assert(raw.rigs.prog_70s_wall && raw.rigs.prog_70s_wall.pre.mod.on === true, 'prog_70s_wall must enable pre-amp phaser');
   assert(raw.rigs.djent_8string && raw.rigs.djent_8string.pre.drive.hpfHz >= 350 && raw.rigs.djent_8string.post.cab.sag <= 0.1, 'djent_8string must have tight >=350Hz pre-HPF and stiff sag');
   assert(Array.isArray(raw.banks) && raw.banks.length === 6, 'Expected 6 curated tone banks');

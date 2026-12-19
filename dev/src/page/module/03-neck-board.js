@@ -63,10 +63,9 @@ function tt(t, e = {}) {
   i.appendChild(a);
   let r = document.createElement("div");
   ((r.className = "udf-sr"), r.setAttribute("aria-live", "polite"));
-  let c = document.createElement("div");
-  c.className = "udf-fade udf-fade-start";
-  let d = document.createElement("div");
-  ((d.className = "udf-fade udf-fade-end"), s.appendChild(i), n.append(o, s, c, d, r), t.appendChild(n));
+  s.appendChild(i);
+  n.append(o, s, r);
+  t.appendChild(n);
   let f = {};
   for (let g of [
     "bg",
@@ -103,16 +102,30 @@ function tt(t, e = {}) {
     y = null,
     v = null,
     $ = !1,
-    x = null,
     k = new Set(),
     T = !1;
+  // Freeze each diagram's own pitch and gauge table for this scene. A
+  // standard example stays standard when the player changes instruments.
+  let figure;
+  function instrumentFor(inst) {
+    const reg = window.IntervalInstruments, t = inst?.tuning;
+    if (!reg || !t) return reg?.current();
+    if (typeof t === "string") return reg.tuning(t) ? reg.current({tuning:t, capo:inst.capo}) : reg.current();
+    const midi = Array.isArray(t) ? t.map(v => v?.midi ?? v) : t.midi;
+    if (!midi?.every(Number.isFinite)) return reg.current();
+    const named = reg.TUNINGS.find(row => row.midi.length === midi.length && (row.midi.every((m,s) => midi[s] === m) || row.open.every((m,s) => midi[s] === m)));
+    if (named) return reg.current({tuning:named.id, capo:inst.capo});
+    const starts = inst.starts || [];
+    return { ...inst, midi, starts, reentrant:midi.some((m,s) => s && m < midi[s-1]),
+      pitch:(s,f) => f >= (starts[s] || 0) && midi[s] != null ? midi[s] + f : null };
+  }
   function C() {
     let g = window.innerWidth,
       M = window.innerHeight,
       A = window.matchMedia?.("(pointer: coarse)").matches,
       P = g < 560 || M < 460,
       G = h?.inst?.strings || 6,
-      instId = window.IntervalInstruments?.current()?.id || "",
+      instId = figure?.id || "",
       Y = M < 480 ? Math.max(28, Math.min(44, Math.floor((M - 172) / G))) : 44,
       uw = g >= 1680 && M >= 800,
       baseSs = P
@@ -132,7 +145,7 @@ function tt(t, e = {}) {
                 : G >= 7
                   ? 40
                   : 44,
-      le = h?.stringSpacing || baseSs;
+      le = h?.stringSpacing || (!P && !h?.present && g >= 1100 && M <= 760 ? Math.max(33, Math.min(baseSs, Math.floor((M - 448) / Math.max(4, G)))) : baseSs);
     return h?.present
       ? { ss: le, minFw: 44, maxFw: 200, fitMax: Math.min(180, Math.max(90, g / 11)), compact: P, rMax: 28 }
       : {
@@ -145,31 +158,39 @@ function tt(t, e = {}) {
           land: M < 480 && g > M,
         };
   }
-  function L() {
+  const phone = matchMedia("(max-width: 640px)");
+  function vertical() {
+    return h?.orientation === "v" || (phone.matches && document.documentElement.dataset.fbOrient === "vertical" && !!n.closest(".iv-place-fretboard"));
+  }
+  function L(fw=w) {
     let g = h.inst.strings,
       { from: M, to: A } = h.neck,
       P = C(),
-      G = P.ss,
-      Y = h.orientation === "v",
+      Y = vertical(),
       le = !!h.leftHanded,
       pl = document.documentElement?.dataset?.fbStrorder === "player",
-      oe = M === 0 ? Math.max(P.minFw >= 44 ? 44 : 32, w * 0.72) : 0,
+      oe = M === 0 ? Math.max(P.minFw >= 44 ? 44 : 32, fw * 0.72) : 0,
       we = M === 0 ? 6 : 14,
       ge = 18,
       ke = M === 0 ? 0 : M - 1,
       xe = we + oe,
       I = Fo(h),
       R = Yt(I, ke),
-      S = xe + (Yt(I, A) - R) * w + ge,
+      S = xe + (Yt(I, A) - R) * fw + ge,
       j = h.ribbons?.length ? Math.max(...h.ribbons.map(($e) => $e.row || 0)) + 1 : 0,
-      H = G / 2 - 6,
       X = h.rail ? 30 : 0,
       ie = h.links?.some(($e) => $e.curve) ? 38 : 0,
-      me = Math.max(j ? 26 + (j - 1) * 9 + 6 : Y ? 6 : 15, X, ie),
-      Me = Math.max(34, X),
-      Te = Math.max(10, Math.min(P.rMax, 15 * Math.pow(Math.min(w, G) / 44, 0.7), w * 0.46)),
-      ot = ($e) => xe + (Yt(I, $e) - R) * w,
-      xt = ($e) => ($e <= 0 ? oe : w * Aa(I, $e)),
+      atlas = h.ribbons?.some(r => /^(bx-|pad)/.test(r.tone)),
+      gripCaption = !j && h.hulls?.length === 1 && h.hulls[0].id === "grip" && h.hulls[0].label,
+      // Two 24px targets plus the outer string cell's 6px overhang.
+      me = Math.max(atlas ? (Y ? 62 : 56) + Math.max(0,j-2)*(Y ? 26 : 24)
+        : j ? 32 + (j - 1) * 9 : gripCaption ? Y ? 24+gripCaption.length*8 : 35 : Y ? 6 : 15, X, ie),
+      Me = Math.max(38, X),
+      G = Y ? Math.min(P.ss, Math.max(28, ((n.clientWidth || innerWidth) - Math.max(66,me+Me-12)) / g)) : P.ss,
+      H = G / 2 - 6,
+      Te = Math.max(10, Math.min(P.rMax, 15 * Math.pow(Math.min(fw, G) / 44, 0.7), fw * 0.46)),
+      ot = ($e) => xe + (Yt(I, $e) - R) * fw,
+      xt = ($e) => ($e <= 0 ? oe : fw * Aa(I, $e)),
       Ot = ($e) => ($e === 0 ? we + oe / 2 : ot($e) - xt($e) / 2),
       it,
       Ke,
@@ -178,6 +199,14 @@ function tt(t, e = {}) {
       Dt,
       un,
       fn;
+    // Centre the printed span, including the open strings. The projection
+    // is shared by the ink, hit cells, shadows and faces in either hand.
+    if (e.managesState && !Y && !M && innerWidth >= 1100 && S <= s.clientWidth) {
+      const margin = (s.clientWidth - S + we + ge) / 2;
+      xe += margin - we;
+      we = ge = margin;
+      S = s.clientWidth;
+    }
     Y
       ? ((Ke = H + Me),
         (it = H + me),
@@ -199,7 +228,7 @@ function tt(t, e = {}) {
       from: M,
       to: A,
       ss: G,
-      fw: w,
+      fw,
       fwAt: xt,
       sp: I,
       C0: R,
@@ -220,6 +249,7 @@ function tt(t, e = {}) {
       lane: Bt,
       P: ($e, pn) => (Y ? { x: pn, y: $e } : { x: le ? S - $e : $e, y: pn }),
       ribbonRows: j,
+      gripCaption,
       boardMin: qe,
       boardMax: Dt,
       ribbonC: un,
@@ -239,13 +269,13 @@ function tt(t, e = {}) {
     return Math.max(A.minFw, fwMa(h, A), Math.min(g.fill ? Math.max(A.fitMax, Math.min(150, we)) : A.fitMax, we));
   }
   function q() {
-    return h?.orientation === "v" ? s.clientHeight || 480 : s.clientWidth || 600;
+    return y?.vert ? s.clientHeight || 480 : s.clientWidth || 600;
   }
   function ee() {
-    return h?.orientation === "v" ? s.scrollTop : s.scrollLeft;
+    return y?.vert ? s.scrollTop : s.scrollLeft;
   }
   function Q(g) {
-    h?.orientation === "v" ? (s.scrollTop = g) : (s.scrollLeft = g);
+    y?.vert ? (s.scrollTop = g) : (s.scrollLeft = g);
   }
   function D(g, M) {
     let A = M <= 0 ? g.padStart + g.openW / 2 : g.originAlong + (Yt(g.sp, M - 0.5) - g.C0) * g.fw;
@@ -255,8 +285,41 @@ function tt(t, e = {}) {
     let A = g.lh && !g.vert ? g.length - M : M;
     return Ia(g.sp, (A - g.originAlong) / g.fw + g.C0) + 0.5;
   }
+  // Pick a quiet gap at BOTH edges in the actual projection. A constant
+  // margin slices a row of stops as the frets get closer together. Preserve
+  // hand zoom. At awkward widths balance the two clearances locally.
+  function landing(pos,g=y,first) {
+    const width=q(), max=Math.max(0,Math.round(g.length)-width);
+    pos=Math.max(0,Math.min(max,pos));
+    if (!max) return 0;
+    const edge=[], radii=new Map();
+    for(const a of h.notes) radii.set(a.f,Math.max(radii.get(a.f)||0,a.dim?7:g.r));
+    for(const a of h.ribbons||[]) if(a.chip) radii.set(a.from,Math.max(15,radii.get(a.from)||0));
+    const reach=Math.ceil(Math.min(85,g.fw*1.32));
+    for(let f=g.from;f<=g.to;f++){
+      const x=g.center(f), p=g.lh&&!g.vert?g.length-x:x;
+      for(const d of [p,p-width]) if(Math.abs(d-pos)<reach+32) edge.push([d,Math.max(9,radii.get(f)||0)]);
+    }
+    let best=pos, cost=Infinity;
+    // On arrival the first note of a run must stay on this side of the
+    // edge. An ordinary drag is free to move beyond that first note.
+    const keep=first==null?null:g.lh&&!g.vert?g.length-g.center(first):g.center(first);
+    for(let i=Math.max(0,Math.round(pos)-reach);i<=Math.min(max,pos+reach);i++){
+      if(keep!=null && (keep-i<g.r+2 || i+width-keep<g.r+2))continue;
+      let gap=4;
+      for(const [x,r] of edge) gap=Math.min(gap,Math.abs(i-x)-r);
+      const score=Math.abs(pos-i)+Math.max(0,2-gap)*100+(4-gap)*3;
+      if(score<cost){cost=score;best=i}
+    }
+    return best;
+  }
   function ce() {
     if (!h) return;
+    // Switching the scroll axis clears the browser's old scroll position.
+    // Carry the musical centre across, except on hidden questions and boards
+    // whose host already chooses a frame for each orientation.
+    const centre = y && y.vert !== vertical() && !h.question && !e.managesState ? camNow() : NaN;
+    const previous = y;
     y = L();
     let g = y,
       { P: M, lane: A, center: P, wire: G, r: Y, n: le } = g,
@@ -264,6 +327,7 @@ function tt(t, e = {}) {
       we = g.vert ? g.length : g.across;
     (ue(i, { width: O(oe), height: O(we), viewBox: `0 0 ${O(oe)} ${O(we)}` }),
       (n.dataset.orient = g.vert ? "v" : "h"),
+      (n.toggleAttribute("data-close", g.ss < 34)),
       (n.dataset.lh = g.lh ? "1" : "0"),
       s.setAttribute("aria-label", h.label || "Fretboard"),
       (a.textContent = h.label || "Fretboard"));
@@ -304,10 +368,9 @@ function tt(t, e = {}) {
         ue(E, N.rect);
       },
     );
+    const solo = h.activeString ?? (h.isolate?.size === 1 ? [...h.isolate][0] : null);
     let j = [];
-    (h.activeString !== null &&
-      h.activeString !== void 0 &&
-      j.push({ id: `a${h.activeString}`, s: h.activeString, cls: "udf-lane is-active" }),
+    (solo != null && j.push({ id: `a${solo}`, s: solo, cls: "udf-lane is-active" }),
       je(
         f.lanes,
         j,
@@ -316,7 +379,8 @@ function tt(t, e = {}) {
         (E, N) => {
           E.setAttribute("class", N.cls);
           let z = A(N.s);
-          ue(E, { ...S(G(Math.max(ke, ge)), G(xe), z - g.ss / 2 + 3, z + g.ss / 2 - 3), rx: 6 });
+          const start = Math.max(ke, ge, figure?.starts?.[N.s] || 0);
+          ue(E, { ...S(!start && !g.from ? g.padStart+2 : G(Math.min(start,xe)), G(xe), z - g.ss / 2 + 3, z + g.ss / 2 - 3), rx: 6 });
         },
       ));
     let H = [];
@@ -346,15 +410,18 @@ function tt(t, e = {}) {
           fl.appendChild(ne("line", { x1: O(Z.x), y1: O(Z.y), x2: O(te.x), y2: O(te.y) }, "udf-fret is-octave-sub"));
         }
       }
-      let curInst = window.IntervalInstruments?.current?.(),
+      g.seams = [];
+      let curInst = figure,
         midi = curInst?.midi,
         reent = curInst?.reentrant;
+      const seams = g.seams;
       if (midi && midi.length === le && le >= 5 && !reent && document.documentElement?.dataset?.fbWarp !== "0") {
         let x0 = G(Math.max(ke, ge)),
           x1 = G(xe);
         for (let s0 = 0; s0 < le - 1; s0++) {
           let gap = midi[s0 + 1] - midi[s0];
           if (gap > 0 && gap !== 5) {
+            seams.push({ id: "seam"+s0, s:s0, tone:"seam", text: ["","m2","M2","m3","M3","P4","TT","P5","m6","M6","m7","M7","P8"][gap] || gap+" st" });
             let ym = (A(s0) + A(s0 + 1)) / 2,
               Z = M(x0, ym),
               te = M(x1, ym);
@@ -402,6 +469,7 @@ function tt(t, e = {}) {
         nl && nl.style.setProperty("stroke-width", a1 - a4 + "px");
       } else nb && nb.remove();
     }
+    const No = new Set(figure?.inlays?.single || [3,5,7,9,15,17,19,21]), ws = new Set(figure?.inlays?.double || [12,24]);
     let X = Array.from({ length: le }, (E, N) => N),
       ie = h.isolate && h.isolate.size ? h.isolate : null;
     je(
@@ -411,7 +479,7 @@ function tt(t, e = {}) {
       () => ne("line"),
       (E, N) => {
         let z = g.from === 0 ? g.padStart + 2 : G(ke) - 8,
-          N2 = (window.IntervalInstruments?.current()?.starts || [])[N] || 0;
+          N2 = (figure?.starts || [])[N] || 0;
         N2 > 0 && (z = Math.max(z, G(N2)));
         let Z = M(z, A(N)),
           te = M(G(xe) + 6, A(N));
@@ -423,7 +491,7 @@ function tt(t, e = {}) {
             y2: O(te.y),
             "stroke-width": O(
               (() => {
-                let w = window.IntervalInstruments?.current()?.widths;
+                let w = figure?.widths;
                 return w && w.length === le ? w[N] : 0.8 + (le - 1 - N) * (1.1 / Math.max(1, le - 1));
               })(),
             ),
@@ -435,7 +503,8 @@ function tt(t, e = {}) {
       // strings' full ink, which a broad disc turned into a blot: back to the small dot, pc-uke-3)
       Me = O(Math.max(4.6, Math.min(6.2, g.ss * 0.13))),
       Te = [],
-      sd0 = g.vert ? g.boardMin - 6 : g.boardMin - 8;
+      sd0 = g.vert ? g.boardMin - 6 : g.boardMin - 8,
+      tagged = new Set(g.vert ? [] : (h.ribbons || []).filter(r => r.chip && !r.row).map(r => r.from));
     for (let E = Math.max(1, g.from); E <= g.to; E++) {
       if (
         (No.has(E) &&
@@ -445,11 +514,17 @@ function tt(t, e = {}) {
         let N = le >= 5 ? g.ss : g.ss / 2;
         (Te.push({ id: `${E}a`, f: E, c: me - N }), Te.push({ id: `${E}b`, f: E, c: me + N }));
       }
+      // Omit the duplicate side dot directly under a printed tag.
+      if (tagged.has(E)) continue;
       ws.has(E)
         ? Te.push({ id: `s${E}a`, f: E, side: 1, o: -3.6 }, { id: `s${E}b`, f: E, side: 1, o: 3.6 })
         : No.has(E) && Te.push({ id: `s${E}`, f: E, side: 1, o: 0 });
     }
-    (window.IntervalInstruments?.current()?.starts || []).forEach(
+    // Keep the side landmarks when a step row occupies the space between strings.
+    if (h.steps?.length && solo != null) {
+      for (let i = Te.length - 1; i >= 0; --i) if (!Te[i].side) Te.splice(i, 1);
+    }
+    (figure?.starts || []).forEach(
       (st, s) => st > 0 && st >= g.from && st <= g.to && Te.push({ id: `peg${s}`, f: st, peg: 1, s }),
     );
     je(
@@ -463,7 +538,10 @@ function tt(t, e = {}) {
           ue(E, { cx: O(z.x), cy: O(z.y), r: N.peg ? Math.max(3.2, g.ss * 0.09) : N.side ? 2.6 : Me }));
       },
     );
-    let rw = (h.regions || []).map((R) => [Math.max(R.from, 0), R.to]),
+    // The Atlas already identifies each tile and doorway with its own ink.
+    // A single long rule under their union would imply one hand position.
+    let windows = (h.regions || []).filter(R => !/^(tile|door)/.test(R.tone)),
+      rw = windows.map((R) => [Math.max(R.from, 0), R.to]),
       ot = [];
     for (let E = Math.max(g.from, 0); E <= g.to; E++) {
       if (E === 0 && !ge && g.from !== 0) continue;
@@ -498,8 +576,8 @@ function tt(t, e = {}) {
     ),
       (() => {
         let gp = {},
-          hasB = (h.regions || []).some((R) => /(^|-)b$/.test(R.tone || ""));
-        for (let R of h.regions || []) {
+          hasB = windows.some((R) => /(^|-)b$/.test(R.tone || ""));
+        for (let R of windows) {
           let t = R.tone || "focus",
             k = /(^|-)b$/.test(t) ? "b" : /(^|-)a$/.test(t) || hasB ? "a" : "n";
           gp[k]
@@ -507,6 +585,7 @@ function tt(t, e = {}) {
             : (gp[k] = { id: k, from: R.from, to: R.to });
         }
         let sharedBoundary = gp.a && gp.b && gp.a.to === gp.b.from ? gp.a.to : null;
+        const overlap = gp.a && gp.b && sharedBoundary == null && gp.a.to >= gp.b.from && gp.b.to >= gp.a.from;
         je(
           f.pills,
           Object.values(gp),
@@ -515,9 +594,9 @@ function tt(t, e = {}) {
           (E, N) => {
             let de = N.id === "b" && sharedBoundary === N.from ? P(N.from) + 1.5 : N.from <= 0 ? g.padStart + 1 : G(N.from - 1) + 1.5,
               pe = N.id === "a" && sharedBoundary === N.to ? P(N.to) - 1.5 : G(N.to) - 1.5,
-              a0 = g.vert ? g.boardMin - 31 : g.boardMax + 12,
-              a1 = g.vert ? g.boardMin - 9 : g.boardMax + 30;
-            (E.setAttribute("class", `udf-tab t-${N.id}`), ue(E, { ...S(de, pe, a0, a1), rx: 6 }));
+              a0 = (g.vert ? g.boardMin - 30 : g.boardMax + 29) + (overlap && N.id === "a" ? (g.vert ? 3 : -3) : 0),
+              a1 = a0 + 2;
+            (E.setAttribute("class", `udf-tab t-${N.id}`), ue(E, { ...S(de, pe, a0, a1), rx: 1 }));
           },
         );
       })());
@@ -534,6 +613,7 @@ function tt(t, e = {}) {
       },
     );
     let it = h.ribbons || [];
+    i.setAttribute("role", e.onRibbon && it.some(r=>r.chip) ? "group" : "img");
     je(
       f.ribbons,
       it,
@@ -547,8 +627,6 @@ function tt(t, e = {}) {
             ne("text", {}, "udf-ribbon-label"),
           ),
           (N.dataset.ribbon = E.id),
-          N.setAttribute("role", "button"),
-          N.setAttribute("tabindex", "0"),
           N.addEventListener("keydown", (z) => {
             (z.key === "Enter" || z.key === " ") && (z.preventDefault(), z.stopPropagation(), e.onRibbon?.(E.id));
           }),
@@ -560,21 +638,52 @@ function tt(t, e = {}) {
           "class",
           `udf-ribbon t-${N.tone || "none"}${N.active ? " is-active" : ""}${N.chip ? " is-chip" : ""}${N.shapeChip ? " is-shape" : ""}`,
         );
-        let z = N.row || 0,
-          Z = g.ribbonC(z);
+        const selectable = e.onRibbon && N.chip;
+        if (selectable) {
+          E.removeAttribute("aria-hidden");
+          ue(E,{role:"button",tabindex:0,"aria-pressed":String(!!N.active)});
+        } else E.setAttribute("aria-hidden","true");
+        let z = N.row || 0, Z = g.ribbonC(z);
+        if (/^(bx|sp)-/.test(N.tone)) {
+          const offset = g.ribbonRows < 2 ? 27 : N.span ? 19 + (g.vert ? 26 : 24)*z : g.vert ? 16 + 29*z : 16 + 21*z;
+          Z = g.vert ? g.boardMax + offset : g.boardMin - offset;
+        }
         if (N.chip) {
+          // A fret index cannot describe the centre of a span with an even
+          // number of frets, or with changing widths along the neck.
+          const a = N.span && (N.span[0] ? G(N.span[0]-1) : g.padStart);
+          const b = N.span && G(N.span[1]);
           let te = g.fwAt(N.from),
-            ae = Math.min(te - 4, 30),
-            de = P(N.from);
-          (ue(E.children[0], S(de - te / 2, de + te / 2, Z - 12, Z + 12)),
-            ue(E.children[1], { ...S(de - ae / 2, de + ae / 2, Z - 9, Z + 9), rx: 9 }));
+            ae = Math.min(te - 4, g.vert && N.tone!=="route" ? 20 : 28),
+            de = N.span ? (a+b)/2 : P(N.from);
+          const reach = g.ribbonRows > 1 ? 10.5 : 20;
+          (ue(E.children[0], S(de - te / 2, de + te / 2, Z - reach, Z + reach)),
+            ue(E.children[1], N.tone === "route"
+              ? S(de - .8, de + .8, Z + 7, Z + 14)
+              : { ...S(de - ae / 2, de + ae / 2, Z - 9, Z + 9), rx: 4 }));
           let pe = M(de, Z);
           ue(E.children[2], { x: O(pe.x), y: O(pe.y + 4), "text-anchor": "middle" });
+          // One span, tag and hit area share the projection, even at the nut.
+          // Break the rule at the tag so no ink can show through its lettering.
+          if (N.span) {
+            const half = g.ribbonRows < 2 ? 20 : 12;
+            ue(E.children[0], S(a+1, b-1, Z-half, Z+half));
+            const rule = E.children[3] || E.appendChild(ne("path", {}, "udf-ribbon-bar udf-span"));
+            const point = (p,c=Z) => { const {x,y}=M(p,c); return O(x)+","+O(y); };
+            const end = (x,dir) => {
+              const edge = de - dir*(ae/2+2);
+              if ((edge-x)*dir < 2) return "";
+              return "M"+point(x,Z+(g.vert?-4:4))+"L"+point(x)+"M"+point(x)+"L"+point(edge);
+            };
+            rule.setAttribute("d",end(a+4,1)+end(b-4,-1));
+          } else E.children[3]?.remove();
         } else {
           let te = P(N.from) - g.fwAt(N.from) * 0.42,
             ae = P(N.to) + g.fwAt(N.to) * 0.42;
           (ue(E.children[0], S(te, ae, Z - 6, Z + 6)),
-            ue(E.children[1], { ...S(te, ae, Z - 2.5, Z + 2.5), rx: 2.5 }),
+            ue(E.children[1], N.tone === "route"
+              ? S(P(N.from),P(N.to),Z-.65,Z+.65)
+              : { ...S(te, ae, Z - 1.4, Z + 1.4), rx: 1.4 }),
             ue(E.children[2], { x: 0, y: 0 }));
         }
         (E.children[2].textContent !== (N.label || "") && (E.children[2].textContent = N.label || ""),
@@ -593,8 +702,8 @@ function tt(t, e = {}) {
           let fl = N.flush ? 0 : 1,
             de = N.from <= 0 ? g.padStart + fl : G(N.from - 1) + 1.5 * fl,
             pe = G(N.to) - 1.5 * fl,
-            ze = Math.min(A(N.s), A(N.s2)) - g.ss * (fl ? 0.42 : 0.5),
-            Xe = Math.max(A(N.s), A(N.s2)) + g.ss * (fl ? 0.42 : 0.5);
+            ze = Math.min(A(N.s), A(N.s2)) - g.ss * (fl ? 0.48 : 0.5),
+            Xe = Math.max(A(N.s), A(N.s2)) + g.ss * (fl ? 0.48 : 0.5);
           ue(E, { ...S(de, pe, ze, Xe), rx: fl ? 10 : 0 });
           return;
         }
@@ -625,19 +734,22 @@ function tt(t, e = {}) {
           );
           let lb = N.label || "",
             tx = E.children[1];
+          tx.setAttribute("text-anchor", g.gripCaption ? "middle" : "start");
           tx.textContent !== lb && (tx.textContent = lb);
           if (lb && z.length) {
             let x0 = Math.min(...z.map((p) => p.x)) - Y - 4,
               y0 = Math.min(...z.map((p) => p.y)) - Y - 8,
               y1 = Math.max(...z.map((p) => p.y)) + Y + 17,
               q = { x: x0, y: y0 > 14 ? y0 : y1 };
-            if (window.ivHullLabel && !g.vert && g.n > 1) {
-              let sy = [];
-              for (let s = 1; s <= g.n; s++) sy.push(A(s));
-              let mid = (A(1) + A(g.n)) / 2,
-                dt = [3, 5, 7, 9, 15, 17, 19, 21].map((f) => M(P(f), mid));
-              if (g.n >= 4)
-                for (const s of [2, g.n - 2]) dt.push(M(P(12), (A(s) + A(s + 1)) / 2), M(P(24), (A(s) + A(s + 1)) / 2));
+            if (g.gripCaption) {
+              // Keep the single grip's name above the hand-position rule,
+              // out of the playing cells and the row of side inlays.
+              const along = z.map(p=>g.vert ? p.y : p.x);
+              const mid = (Math.min(...along)+Math.max(...along))/2;
+              q = g.vert ? { x:(g.boardMax+g.across)/2+5, y:mid+4 } : { x:mid, y:16 };
+            } else if (window.ivHullLabel && !g.vert && g.n > 1) {
+              const sy = Array.from({length:g.n}, (_, s) => A(s)),
+                dt = Te.map(p => p.peg ? M(G(p.f), A(p.s)) : M(P(p.f) + (p.o || 0), p.side ? sd0 : p.c));
               q =
                 window.ivHullLabel(
                   tx,
@@ -665,8 +777,10 @@ function tt(t, e = {}) {
       () => ne("text", {}, "udf-step"),
       (E, N) => {
         let z = (P(N.f1) + P(N.f2)) / 2,
-          Z = g.vert ? (g.lh ? 1 : -1) * 0 : -(Y + 5),
-          te = g.vert ? M(z, A(N.s) + (g.lh ? -1 : 1) * (Y * 0) - Y - 6) : M(z, A(N.s) + Z);
+          side = A(N.s) > (I + R) / 2 ? -1 : 1,
+          across = A(N.s) + side * Math.min(g.ss / 2, Y + 7),
+          te = M(z, across);
+        if (!g.vert) te.y += 4;
         (ue(E, { x: O(te.x), y: O(te.y) }),
           E.setAttribute("class", `udf-step${N.tone ? ` t-${N.tone}` : ""}`),
           E.textContent !== N.text && (E.textContent = N.text));
@@ -690,6 +804,54 @@ function tt(t, e = {}) {
         let z,
           Z = null,
           te = null;
+        E.__inkSpan = null;
+        if (N.kind === "pull" && N.a && N.b) {
+          let ae = qe(N.a),
+            de = qe(N.b),
+            vx = de.x - ae.x,
+            vy = de.y - ae.y,
+            dist = Math.hypot(vx, vy) || 1,
+            p0 = M(0, 0),
+            pBow = M(0, N.bow || -1),
+            bnx = pBow.x - p0.x,
+            bny = pBow.y - p0.y,
+            bnl = Math.hypot(bnx, bny) || 1;
+          bnx /= bnl;
+          bny /= bnl;
+          let sameStr = N.a.s === N.b.s,
+            lift = sameStr
+              ? Math.min(Y * 0.9, Math.max(Y * 0.56, dist * 0.17))
+              : Math.min(Y * 0.52, dist * 0.14);
+          if (!sameStr) {
+            let px = -vy / dist, py = vx / dist;
+            if (px * bnx + py * bny < 0) ((px = -px), (py = -py));
+            ((bnx = px), (bny = py));
+          }
+          let cp = { x: (ae.x + de.x) / 2 + bnx * lift, y: (ae.y + de.y) / 2 + bny * lift },
+            sdx = cp.x - ae.x,
+            sdy = cp.y - ae.y,
+            slen = Math.hypot(sdx, sdy) || 1,
+            st = { x: ae.x + (sdx / slen) * (Y + 3.2), y: ae.y + (sdy / slen) * (Y + 3.2) },
+            edx = de.x - cp.x,
+            edy = de.y - cp.y,
+            elen = Math.hypot(edx, edy) || 1,
+            en = { x: de.x - (edx / elen) * (Y + 5.2), y: de.y - (edy / elen) * (Y + 5.2) };
+          z = `M${O(st.x)},${O(st.y)} Q${O(cp.x)},${O(cp.y)} ${O(en.x)},${O(en.y)}`;
+          E.children[0].removeAttribute("d");
+          E.children[1].setAttribute("d", z);
+          let tx = en.x - cp.x,
+            ty = en.y - cp.y,
+            tlen = Math.hypot(tx, ty) || 1,
+            ax = tx / tlen,
+            ay = ty / tlen,
+            sz = Math.min(5.2, Math.max(3.6, dist * 0.11)),
+            sp = sz * 0.62;
+          E.children[2].setAttribute(
+            "d",
+            `M${O(en.x - ax * sz - ay * sp)},${O(en.y - ay * sz + ax * sp)} L${O(en.x)},${O(en.y)} L${O(en.x - ax * sz + ay * sp)},${O(en.y - ay * sz - ax * sp)}`,
+          );
+          return;
+        }
         if (N.curve && !N.points) {
           let ae = qe(N.a),
             de = qe(N.b),
@@ -703,48 +865,67 @@ function tt(t, e = {}) {
             fs = ut / mo,
             jn = { x: ae.x + us * (Y * 0.75), y: ae.y + fs * (Y * 0.75) },
             Ht = { x: de.x + us * (Y * 0.95), y: de.y + fs * (Y * 0.95) },
-            En = { x: (jn.x + Ht.x) / 2 + us * pe, y: (jn.y + Ht.y) / 2 + fs * pe };
+            held = ae.x === de.x && ae.y === de.y;
+          if (held) {
+            // A stationary voice spans the shoulders of one note.
+            jn = { x: ae.x + (us - fs) * Y, y: ae.y + (fs + us) * Y };
+            Ht = { x: ae.x + (us + fs) * Y, y: ae.y + (fs - us) * Y };
+          }
+          const En = { x: (jn.x + Ht.x) / 2 + us * pe, y: (jn.y + Ht.y) / 2 + fs * pe };
           ((z = `M${O(jn.x)},${O(jn.y)} Q${O(En.x)},${O(En.y)} ${O(Ht.x)},${O(Ht.y)}`),
             (Z = Ht),
             (te = { x: Ht.x - En.x, y: Ht.y - En.y }));
         } else {
           let ae;
-          if (N.points) ae = N.points.map(qe);
+          if (N.points) {
+            ae = N.points.map(qe);
+            if (ae.length === 2) E.__inkSpan = ae;
+          }
           else {
             let de = qe(N.a),
               pe = qe(N.b),
               ze = pe.x - de.x,
               Xe = pe.y - de.y,
               dt = Math.hypot(ze, Xe) || 1,
-              ut = N.kind === "spine" ? 0 : Y + 3;
+              ut = N.kind === "spine" ? 0 : Math.min(1.2 * Y + 4, dt * .42);
+            E.__inkSpan = [de,pe];
             ae = [
               { x: de.x + (ze / dt) * ut, y: de.y + (Xe / dt) * ut },
               { x: pe.x - (ze / dt) * ut, y: pe.y - (Xe / dt) * ut },
             ];
           }
           if (N.arrow && N.points && ae.length > 1) {
-            let de = ae[ae.length - 1],
-              pe = ae[ae.length - 2],
-              ze = Math.hypot(de.x - pe.x, de.y - pe.y) || 1;
-            ae[ae.length - 1] = { x: de.x - ((de.x - pe.x) / ze) * (Y + 3), y: de.y - ((de.y - pe.y) / ze) * (Y + 3) };
+            // Put one arrow in each playable gap. Leave enough line
+            // visible between the preceding rim and the arrow's shoulders.
+            const arrows=[];
+            for (let k=1;k<ae.length;k++) {
+              const a=ae[k-1],b=ae[k],len=Math.hypot(b.x-a.x,b.y-a.y);
+              const size=Math.min(8,(len-2*Y-10)*.66);
+              if(size<3)continue;
+              const x=(b.x-a.x)/len, y=(b.y-a.y)/len;
+              const tip={x:b.x-x*(Y+9),y:b.y-y*(Y+9)};
+              const wing=s=>O(tip.x-size*(x+s*y*.48))+","+O(tip.y-size*(y-s*x*.48));
+              arrows.push("M"+O(tip.x)+","+O(tip.y)+"L"+wing(1)+"L"+wing(-1)+"Z");
+            }
+            E.children[2].setAttribute("d",arrows.join(""));
           }
           ((z = ae.map((de, pe) => `${pe ? "L" : "M"}${O(de.x)},${O(de.y)}`).join(" ")),
             (Z = ae[ae.length - 1]),
             (te = { x: Z.x - ae[ae.length - 2].x, y: Z.y - ae[ae.length - 2].y }));
         }
-        if ((E.children[0].setAttribute("d", z), E.children[1].setAttribute("d", z), N.arrow && Z && te)) {
+        if ((E.children[0].setAttribute("d", z), E.children[1].setAttribute("d", z), N.arrow && !N.points && Z && te)) {
           let ae = Math.hypot(te.x, te.y) || 1,
             de = te.x / ae,
             pe = te.y / ae,
-            ze = 8,
-            Xe = 4.5,
+            ze = Math.min(8, Math.max(4, ae * .8)),
+            Xe = ze * .5,
             dt = Z.x - de * ze,
             ut = Z.y - pe * ze;
           E.children[2].setAttribute(
             "d",
             `M${O(Z.x)},${O(Z.y)} L${O(dt - pe * Xe)},${O(ut + de * Xe)} L${O(dt + pe * Xe)},${O(ut - de * Xe)} Z`,
           );
-        } else E.children[2].removeAttribute("d");
+        } else if (!N.points || !N.arrow) E.children[2].removeAttribute("d");
       },
     ),
       je(
@@ -759,9 +940,23 @@ function tt(t, e = {}) {
           ue(E, { ...S(P(N.f) - z, P(N.f) + z, Z - z, te + z), rx: O(z) });
         },
       ));
-    let un = (h.notes || []).filter((n) => !(n.f < ((window.IntervalInstruments?.current()?.starts || [])[n.s] || 0)));
-    morph(f.notes, un, g); // morph v1
-    let fn = h.badges || [];
+    let un = (h.notes || []).filter((n) => !(n.f < ((figure?.starts || [])[n.s] || 0)));
+    // A selected triad is a chord reading. Reassign the die before
+    // drawing, so picking, engraving, motion and export agree.
+    if (n.closest(".iv-at-neck") && window.IntervalFretboardState?.get().triadsInBox) {
+      un = un.map(note => note.kind === "tonic" && !note.dim
+        ? { ...note, shape:"diamond", home:true } : note);
+    }
+    // Reserve the shoulder of a neighbouring rule on a close staff.
+    g.ringStops = new Set(un.filter(n=>n.ring).map(n=>n.s+":"+n.f));
+    morph(f.notes, un, g);
+    // Tuning intervals belong halfway between string names, including
+    // when an open string is occupied or the nut scrolls out of sight.
+    const gaps = [], fn = [];
+    for (const b of h.badges || []) {
+      if (b.at?.f === 0 && b.at.s % 1 === .5) gaps.push({ ...b, s: Math.floor(b.at.s) });
+      else fn.push(b);
+    }
     je(
       f.badges,
       fn,
@@ -796,7 +991,7 @@ function tt(t, e = {}) {
             pe = Y + 6 + (g.vert ? 9 : ae / 2);
           z = { x: z.x + de.x * pe, y: z.y + de.y * pe };
         }
-        (ue(E.children[0], { x: O(z.x - ae / 2), y: O(z.y - 9), width: ae, height: 18, rx: 9 }),
+        (ue(E.children[0], { x: O(z.x - ae / 2), y: O(z.y - 8), width: ae, height: 16, rx: 4 }),
           ue(te, { x: O(z.x), y: O(z.y + 4) }));
       },
     );
@@ -834,6 +1029,7 @@ function tt(t, e = {}) {
           E.textContent !== N.text && (E.textContent = N.text));
       },
     );
+    if (v || $) ct();
     let $e = $ && v ? [v] : [];
     je(
       f.cursor,
@@ -855,7 +1051,7 @@ function tt(t, e = {}) {
     let pn = [],
       sa = Math.max(g.from, ge);
     {
-      let st0 = window.IntervalInstruments?.current()?.starts || [];
+      let st0 = figure?.starts || [];
       for (let E = 0; E < le; E++) for (let N = Math.max(sa, st0[E] || 0); N <= g.to; N++) pn.push({ s: E, f: N });
     }
     (je(
@@ -878,32 +1074,33 @@ function tt(t, e = {}) {
         );
       },
     ),
-      Pe(g),
-      Ie());
+      i.querySelectorAll(".fw-visit").forEach(mark => mark.__place?.()),
+      Pe(g, gaps));
+    // A Jam change can replace every note without moving any fret numbers.
+    // Reading scrollLeft here would lay out the whole neck just before the
+    // legend and beat strip change. Scroll and resize still trim directly.
+    if (!previous || g.vert || !n.closest(".iv-jam.is-playing") ||
+        previous.vert !== g.vert || previous.lh !== g.lh ||
+        previous.from !== g.from || previous.to !== g.to ||
+        previous.sp !== g.sp || previous.fw !== g.fw ||
+        previous.C0 !== g.C0 || previous.openW !== g.openW || previous.padStart !== g.padStart ||
+        previous.originAlong !== g.originAlong || previous.length !== g.length) Ie();
+    if (Number.isFinite(centre)) Q(D(y, centre) - q() / 2);
   }
   function Ee(g) {
     let M = ne("g", {}, "udf-n");
     return (
       (M.dataset.id = g.id),
       M.append(
-        ne("circle", {}, "udf-n-pulse"),
+        ne("path", {}, "udf-n-pulse"),
         ne("g", {}, "udf-n-ring"),
         ne("path", {}, "udf-n-shape"),
         ne("path", {}, "udf-n-split"),
         ne("text", {}, "udf-n-label"),
         ne("text", {}, "udf-n-sub"),
       ),
-      M.classList.add("udf-enter"),
-      M.addEventListener("animationend", (A) => {
-        A.animationName === "udf-pop" && M.classList.remove("udf-enter");
-      }),
       M
     );
-  }
-  function U(g, M) {
-    // marker table v1: one geometry for every neck and legend (56-iv-marks.js); the diamond is drawn right first
-    // time, so fw-script no longer rewrites it after the fact
-    return window.IntervalMarks.path(g === "tonic" ? "square" : g, M);
   }
   function re(g, M, A) {
     let P = A.lh && !A.vert ? -1 : 1;
@@ -921,17 +1118,13 @@ function tt(t, e = {}) {
         ? `M0,${-M} A${M},${M} 0 0,1 0,${M} Z`
         : `M0,${-M} A${M},${M} 0 0,0 0,${M} Z`;
   }
-  function J(g, M, A) {
+  // A chord preview can repeat one interrupted outline along every string.
+  // Cache only the path data, never a positioned node or its live ink.
+  const shoulderPaths = new Map();
+  function J(g, M, A, jam) {
     let P = M.kind || "note",
-      sh =
-        M.shape === "diamond"
-          ? "diamond"
-          : P === "tonic" || M.shape === "square"
-            ? "tonic"
-            : M.tone === "b" || M.pair === "a" || M.pair === "b"
-              ? "hex"
-              : "circle",
-      shW = sh === "diamond" ? 1.15 : sh === "hex" ? 1.1 : 1,
+      sh = window.IntervalMarks.shapeOf(M),
+      shW = sh === "diamond" ? 1.19 : sh === "hex" ? 1.08 : 1,
       me = M.sub ?? "",
       G = A.sp !== "even" && M.f > 0 ? Math.max(7.2, Math.min(A.r, (A.fwAt(M.f) * 0.405) / shW)) : A.r,
       /* neck first v5: a small mark is the rest of the scale around the shape in front (marker table: rest) */
@@ -947,89 +1140,122 @@ function tt(t, e = {}) {
       M.small && oe.push("is-small"),
       M.mini && oe.push("is-mini"),
       me && oe.push("has-sub"),
-      M.shape === "diamond" && oe.push("s-dia"),
-      // one light v1: in two shapes compared, a note in only one of them is the note that differs (a hexagon)
       M.pair && oe.push(`p-${M.pair}`),
-      M.shape !== "diamond" && (P === "tonic" || M.shape === "square")
-        ? oe.push("s-sq")
-        : M.shape !== "diamond" && (M.tone === "b" || M.pair === "a" || M.pair === "b") && oe.push("s-hex"),
+      sh === "diamond" && oe.push("s-dia"),
+      sh === "square" && oe.push("s-sq"),
+      sh === "hex" && oe.push("s-hex"),
       M.emph && oe.push("is-emph"),
+      M.available && oe.push("is-available"),
+      M.home && oe.push("is-home"),
       M.cls && oe.push(M.cls));
     // morph v1: a card arriving, travelling or about to land keeps saying so (and Folio lit cards keep fo-lit so SVG+WebGL never double-draw)
-    for (let c of ["udf-enter", "is-air", "m-in", "is-hover", "fo-lit"]) g.classList.contains(c) && oe.push(c);
+    // The guide pass owns its selection until it recomputes the notes.
+    for (let c of ["udf-enter", "is-air", "m-in", "is-hover", "fo-lit", "fb-in-triad", "fb-ghost-under-triad", "fb-custom-off"])
+      g.classList.contains(c) && oe.push(c);
     ((g.__xy = le), (g.__n = M));
     let we = oe.join(" ");
     g.getAttribute("class") !== we && g.setAttribute("class", we);
     let [ge, ke, xe, I, R, S] = g.children;
-    (ue(ge, { r: O(Y + 3) }),
-      xe.setAttribute("d", U(sh, P === "target" ? Y * 0.86 : Y)),
-      M.tone === "ab" ? I.setAttribute("d", re(P === "tonic" ? "tonic" : "circle", Y, A)) : I.removeAttribute("d"));
-    let j = M.ring || "",
-      scR = Math.min(1, Y / 13.5),
-      mkRing = (off) =>
-        sh === "circle"
-          ? ne("circle", { r: O(Y + off) })
-          : ne("path", { d: window.IntervalMarks.ringPath(sh === "tonic" ? "square" : sh, P === "target" ? Y * 0.86 : Y, off), "data-r": O((P === "target" ? Y * 0.86 : Y) + off) });
-    ke.__k !== `${j}:${sh}:${P === "target" ? 1 : 0}:${O(Y)}` &&
-      ((ke.__k = `${j}:${sh}:${P === "target" ? 1 : 0}:${O(Y)}`),
-      (ke.textContent = ""),
-      j === "unison"
-        ? ke.append(mkRing(3 * scR), mkRing(6 * scR))
-        : j && ke.append(mkRing(3.5 * scR)));
+    // Pass the design radius to the lighting pass. A diamond's bounding
+    // circle includes the rounded tips and is not the radius of the die.
+    const radius = P === "target" ? Y * 0.86 : Y;
+    ue(xe, { "data-radius": O(radius) });
+    (ue(ge, { d: window.IntervalMarks.ringPath(sh, radius, Math.min(4, Y * .28)) }),
+      ue(xe, { d: window.IntervalMarks.path(sh, radius) }),
+      ue(I, { d: M.tone === "ab" ? re(P === "tonic" ? "tonic" : "circle", Y, A) : null }));
+    // Paper clearance is absolute at small sizes. Interrupt the upper and
+    // lower shoulders on a close staff rather than joining adjacent rings.
+    let j = M.ring || "";
+    if (M.dim && j === "lane") j = "";
+    const tight = A.ss < 42 || A.ringStops.has((M.s+1)+":"+M.f) || A.ringStops.has((M.s-1)+":"+M.f);
+    const forecast = P === "ghost" && j === "next" && !M.sounding;
+    const ringKey = [j,sh,O(radius),A.ss,A.vert,M.home,M.tone,tight,forecast].join(":");
+    if (ke.__k !== ringKey) {
+      ke.__k = ringKey;
+      ke.replaceChildren();
+      const rule = off => {
+        const r = radius + off;
+        if (tight && r * 2 + 2 > A.ss && sh === "circle") {
+          const y = A.ss / 2 - 1.5, x = Math.sqrt(r*r-y*y);
+          const point = (u,v) => A.vert ? O(-v)+","+O(u) : O(u)+","+O(v);
+          const d = [-1,1].map(s => `M${point(s*x,-y)}A${O(r)},${O(r)} 0 0 ${s>0?1:0} ${point(s*x,y)}`).join("");
+          return ne("path", { d, "data-r":O(r) });
+        }
+        if (sh==="circle") return ne("circle",{r:O(r)});
+        // Break the shoulders symmetrically for a close polygon pair.
+        // The two side arcs remain concentric at the same clearance.
+        const d=window.IntervalMarks.ringPath(sh,radius,off);
+        const path=ne("path",{d,"data-r":O(r)});
+        const limit=A.ss/2-1.8;
+        if(tight && radius*1.2+off>limit){
+          const key = [d, limit, A.vert].join("|");
+          if (shoulderPaths.has(key)) {
+            path.setAttribute("d", shoulderPaths.get(key));
+            return path;
+          }
+          const len=path.getTotalLength(), pts=[];
+          for(let i=0;i<100;i++) pts.push(path.getPointAtLength(len*i/100));
+          const outside=p=>Math.abs(A.vert?p.x:p.y)>limit;
+          const start=pts.findIndex(outside);
+          if(start>=0) {
+            let cmd="M",open="";
+            for(const p of pts.slice(start).concat(pts.slice(0,start))) {
+              if(outside(p)) cmd="M";
+              else { open+=cmd+O(p.x)+","+O(p.y); cmd="L"; }
+            }
+            path.setAttribute("d",open);
+          }
+          // Bound the working set across continuous zoom and resizes.
+          if (shoulderPaths.size >= 64) shoulderPaths.clear();
+          shoulderPaths.set(key, path.getAttribute("d"));
+        }
+        return path;
+      };
+      if (j) ke.append(rule(forecast ? 1.2 : 4.25));
+      if (j === "unison") ke.append(rule(8.25));
+      if (M.home || sh === "square" && M.tone === "b") {
+        const d = M.home
+          ? window.IntervalMarks.homeCue(radius, j ? (j === "unison" ? 9 : 5) : 0, A.ss / 2 - 1.8, A.vert)
+          : `M${O(radius*.85)},${O(radius*.88+(j ? 5 : 0))}h7`;
+        const cue = ne("path", { d }, M.home ? "home-cue" : "other-cue");
+        ke.append(cue);
+      }
+    }
     let H = M.label ?? "",
       X = [...H].length,
-      ie = (X <= 1 ? Y * 1 : X === 2 ? Y * 0.86 : Y * 0.7) * (P === "ghost" ? 0.94 : 1);
+      ie = (X <= 1 ? Y * 1.06 : X === 2 ? Y * .96 : Y * .78);
+    if (!M.small && !me && A.ss <= 32) ie = Math.max(ie, Math.min(Y * 1.23, X === 1 ? 13.2 : X === 2 ? 12 : 10));
     R.textContent !== H && (R.textContent = H);
     if (me) {
-      let isDia = M.shape === "diamond",
-        mFs = ie * (isDia ? 0.50 : 0.56),
-        sFs = Math.max(5.8, Y * (isDia ? 0.36 : 0.40));
-      ue(R, { "font-size": O(mFs), y: O(-Y * (isDia ? 0.14 : 0.15)) });
+      let isDia = sh === "diamond",
+        mFs = ie * (isDia ? (X === 1 ? 0.70 : 0.61) : 0.73),
+        sFs = Math.max(5.8, Y * (isDia ? 0.50 : 0.53));
+      ue(R, { "font-size": O(mFs), y: O(-Y * 0.08) });
       S.textContent !== me && (S.textContent = me);
-      ue(S, { x: 0, y: O(Y * (isDia ? 0.49 : 0.52)), "font-size": O(sFs) });
+      ue(S, { x: 0, y: O(Y * (isDia ? 0.57 : 0.60)), "font-size": O(sFs) });
     } else {
       ue(R, { "font-size": O(ie), y: O(ie * 0.36) });
       S.textContent !== "" && (S.textContent = "");
     }
-    (M.title && g.setAttribute("aria-label", M.title),
-      (g.dataset.label = H),
-      (g.dataset.s = String(M.s)),
-      (g.dataset.f = String(M.f)));
+    ue(g, { "aria-label": M.title || null, "data-s": M.s, "data-f": M.f });
+    // The study overlay observes label writes even when a new grouping
+    // leaves every note in place. Only Jam can skip that notification.
+    if (!jam || g.getAttribute("data-label") !== H) g.setAttribute("data-label", H);
   }
-  // morph v1 (30 Nov 2026): when a scene changes the notes on a neck that has not itself moved, cards go where they
-  // are going instead of blinking there.
-  //  - A note that stays put stays put. If its role changes (a chord tone becomes a passing dot, a circle becomes the
-  //    home square) the old card dissolves off the top of the new one; if only its label changes, the label dissolves.
-  //  - A note that changes by a fret or two along its string (a third flattened, a target a step further away) slides
-  //    there, as does a lone note of the same role on that string, or a group that all shifts by the same amount.
-  //    Only like is paired with like: a chord tone never slides into being a passing note.
-  //  - Everything that slides starts together and lands together (common fate; no stagger), one duration for the
-  //    whole move, 210 ms for a fret and up to 300 ms for longer moves, slow in and slow out, lifted a hair mid-way.
-  //  - What leaves shrinks away (170 ms); what arrives pops in just after (50 ms late, 260 ms).
-  //  - A card that travels is in the air (is-air): the lit paper drops its shadow when it lifts and draws it again
-  //    once everything has landed, dissolving between the two (fw-air), so one extra shadow build per change.
-  //  - No morph while anything sounds or the band plays (sound and sight land together), on a zoom, resize or new
-  //    range (the neck itself moved), with nothing on the neck before, or for a change the hand made on the neck itself
-  //    (a tap, a key on the focused neck: direct manipulation answers at once). Reduced motion: dissolves, nothing
-  //    travels.
-  //  - A change mid-morph starts from where each card is painted now.
-  let mw = { geo: "", t: 0, n: 0, hand: -1e9, ls: null };
+  // A piece can travel along its string. At a change of role replace the
+  // whole piece at once. Never tween the size or opacity of an inscription.
+  // Live attacks, direct manipulation and reduced motion land immediately.
+  let mw = { geo: "", t: 0, n: 0, hand: -1e9 };
   for (let ev of ["pointerdown", "pointerup", "keydown"]) s.addEventListener(ev, () => (mw.hand = performance.now()), { passive: !0, capture: !0 });
   function mlook(M) {
     let P = M.kind || "note";
     return (
       (P === "ghost" ? "g" : P === "target" ? "t" : P === "tonic" ? "k" : "c") +
-      (M.shape === "diamond"
-        ? "d"
-        : P === "tonic" || M.shape === "square"
-          ? "s"
-          : M.tone === "b" || M.pair === "a" || M.pair === "b"
-            ? "h"
-            : "o")
+      window.IntervalMarks.shapeOf(M)
     );
   }
   function mrole(M) {
-    return `${mlook(M)}|${M.tone || ""}|${M.pair || ""}|${M.small ? "s" : ""}`;
+    return [mlook(M),M.tone,M.pair,!!M.small,!!M.mini,!!M.dim,!!M.available].join("|");
   }
   function mpos(E) {
     let p = E.__xy || { x: 0, y: 0 };
@@ -1042,45 +1268,19 @@ function tt(t, e = {}) {
   function mstop(E) {
     for (let a of E.__mv || []) a.cancel();
     E.__mv = null;
-    for (let w of E.querySelectorAll(":scope > .m-lab")) w.remove();
   }
   function mland(now) {
     clearTimeout(mw.t);
     ((mw.t = 0), mw.n++);
     let any = !1;
     for (let E of [...f.notes.children]) {
-      if (now) {
-        if (E.classList.contains("m-was")) {
-          (mstop(E), E.remove());
-          continue;
-        }
-        mstop(E);
-      } else if (E.classList.contains("m-was")) {
-        E.remove();
-        continue;
-      } else {
-        E.__mv = null;
-        for (let w of E.querySelectorAll(":scope > .m-lab")) w.remove();
-      }
-      (E.classList.contains("is-air") || E.classList.contains("m-in")) && (E.classList.remove("is-air", "m-in"), (any = !0));
-      E.style.transformOrigin && (E.style.transformOrigin = "");
+      if (now) mstop(E);
+      else E.__mv = null;
+      if (E.classList.contains("is-air")) { E.classList.remove("is-air"); any=true; }
     }
     any && i.dispatchEvent(new CustomEvent("fw-air", { detail: { phase: "land", ms: now ? 0 : 180 } }));
   }
-  // what is drawn between and around the cards (arrows, interval badges, outlines) is drawn where they land, so when
-  // it changes in a morph it waits, hidden, until the cards are nearly there and then fades in
-  function mlay(ms) {
-    let L = [f.links, f.badges, f.hulls, f.steps, f.barres, f.annos, f.marks],
-      now = L.map((x) => x.innerHTML),
-      was = mw.ls;
-    mw.ls = now;
-    if (ms > 0 && was)
-      L.forEach((x, j) => {
-        now[j] !== was[j] &&
-          now[j] &&
-          x.animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], { duration: ms + 60, easing: "cubic-bezier(.4, 0, .2, 1)" });
-      });
-  }
+  // The sheet printer owns connector changes. Only stones travel with the morph.
   function morph(t, items, g) {
     let geo = [O(g.fw), g.from, g.to, g.vert, g.lh, g.n, O(g.ss), O(g.r), O(g.length), g.sp].join(),
       old = t.__keyed || new Map(),
@@ -1089,21 +1289,18 @@ function tt(t, e = {}) {
         mw.geo === geo &&
         old.size > 0 &&
         typeof i.animate == "function" &&
-        !document.hidden &&
+        !h.question && !he() && !document.hidden &&
         !items.some((N) => N.sounding) &&
         !(jam && jam.classList.contains("is-playing")) &&
         performance.now() - mw.hand > 450 &&
         document.documentElement.dataset.morph !== "off"; // tests compare a settled morph with a snap
     mw.geo = geo;
     if (!ok) {
-      (mw.t || t.querySelector(":scope > .m-was")) && mland(!0);
-      je(t, items, (N) => N.id, Ee, (E, N) => J(E, N, g));
-      // the connector layers are read once things are still, not on every snap (a zoom draws every frame)
-      ((mw.ls = null), clearTimeout(mw.lt), (mw.lt = setTimeout(() => mw.ls || mlay(0), 300)));
+      if (mw.t) mland(true);
+      je(t, items, (N) => N.id, Ee, (E, N) => J(E, N, g, jam));
       return;
     }
-    let red = he(),
-      nm = new Map();
+    let nm = new Map();
     for (let N of items) nm.has(N.id) || nm.set(N.id, N);
     // who becomes whom. A transposition (one shift along the strings explains nearly the whole new picture, and
     // almost nothing that stays put keeps its role and label, as when a key moves and degrees are shown) moves the
@@ -1183,200 +1380,48 @@ function tt(t, e = {}) {
             !(Math.abs(q.d) <= 2 || q.u || (q.d === dm && dk >= 3)) ||
             (take.set(q.N.id, q.E), used.add(q.E));
       }
-      // a card with nowhere to slide to dissolves in place into what its cell becomes (deflates to a dot, or swells)
+      // A new role reuses the cell, without moving the previous inscription.
       for (let [k, E] of cross) used.has(E) || take.has(k) || (take.set(k, E), used.add(E));
     }
-    // what each card has to do, then every read (painted positions, sizes) before any write: no layout thrash, and a
-    // redraw that changes nothing reads nothing
-    let plan = [],
-      need = new Set(),
-      kept = new Set(take.values()),
-      outs = [...old.values()].filter((E) => !kept.has(E));
-    for (let [k, N] of nm) {
-      let E = take.get(k);
-      if (!E) {
-        plan.push({ k, N });
-        continue;
-      }
-      let o = E.__n || N,
-        q = g.P(g.center(N.f), g.lane(N.s)),
-        f0 = E.__xy || q,
-        lk = mlook(o) !== mlook(N),
-        lt = [N.label ?? "", N.sub ?? ""],
-        lb = [E.children[4]?.textContent ?? "", E.children[5]?.textContent ?? ""],
-        lc = lt[0] !== lb[0] || lt[1] !== lb[1],
-        same = !lk && !lc && Math.abs(q.x - f0.x) + Math.abs(q.y - f0.y) <= 0.5 && E.dataset.id === k;
-      (plan.push({ k, N, E, o, q, f0, lk, lt, lb, lc, same }), same || need.add(E));
+    // Read all positions before writing to avoid a layout per moving note.
+    const plan = [], kept = new Set(take.values()), wait = [];
+    let far = Math.abs(tr);
+    for (const [k,N] of nm) {
+      const E = take.get(k), q = g.P(g.center(N.f), g.lane(N.s));
+      const same = E && !N.dim && !N.small && !N.available && N.kind !== "ghost" &&
+        !E.matches(".fb-ghost-under-triad,.fb-live-twin,.fb-custom-off") && mrole(E.__n) === mrole(N);
+      const p = same ? mpos(E) : q;
+      const dx = p.x-q.x, dy = p.y-q.y;
+      if (same && Math.abs(dx)+Math.abs(dy) > .5) far = Math.max(far,Math.abs(N.f-E.__n.f));
+      plan.push({k,N,E,q,dx,dy});
     }
-    for (let E of outs) need.add(E);
-    let at = new Map(),
-      msz = (E) => {
-        let b = E.children[2].getBoundingClientRect();
-        return Math.max(b.width, b.height);
-      };
-    for (let E of need) at.set(E, mpos(E));
-    // a card's drawn size over its radius, per look, read from cards already on the neck (so the new size of a card
-    // that changes look is known before anything is written; only a look not on the neck yet is read afterwards)
-    let Yof = (M) => (g.sp !== "even" && M.f > 0 ? Math.max(9, Math.min(g.r, g.fwAt(M.f) * 0.46)) : g.r),
-      fl = new Map(),
-      fac = (E, M) => fl.has(mlook(M)) || fl.set(mlook(M), msz(E) / (2 * Yof(M)));
-    if (!red)
-      for (let m of plan)
-        if (m.lk) {
-          fac(m.E, m.o);
-          if (!fl.has(mlook(m.N))) for (let X of old.values()) if (X.__n && mlook(X.__n) === mlook(m.N)) { fac(X, X.__n); break; }
-          if (!fl.has(mlook(m.N))) {
-            // a look not on the neck yet: measured on a hidden stand-in now, while the page's layout is still clean
-            let X = Ee(m.N);
-            (J(X, m.N, g), X.classList.remove("udf-enter"), (X.style.visibility = "hidden"), t.append(X), fac(X, m.N), X.remove());
-          }
-        }
-    let a = new Map(),
-      wait = [],
-      mv = [],
-      dis = [],
-      labs = [],
-      ins = [],
-      far = Math.abs(tr);
-    for (let { k, N, E, o, q, f0, lk, lt, lb, lc, same } of plan) {
-      if (!E) {
-        ((E = Ee(N)), (E.__fresh = !0), J(E, N, g), ins.push(E), a.set(k, E));
-        continue;
-      }
-      if (same) {
-        // nothing new for this card: one still travelling keeps going, and this morph lands when it has
-        (J(E, N, g), a.set(k, E), E.__mv && wait.push(...E.__mv));
-        continue;
-      }
-      let p = at.get(E) || f0,
-        moved = Math.abs(q.x - p.x) + Math.abs(q.y - p.y) > 0.5;
-      mstop(E);
-      let was = null,
-        lw = null;
-      if (lk || (red && moved)) {
-        ((was = E.cloneNode(!0)), was.classList.remove("udf-enter", "is-sounding", "m-in"), was.classList.add("m-was", "is-air"));
-        (was.removeAttribute("data-id"), was.removeAttribute("data-press"), was.setAttribute("aria-hidden", "true"));
-        (red ? ue(was, { transform: `translate(${O(p.x)},${O(p.y)})` }) : ue(was, { transform: `translate(${O(q.x)},${O(q.y)})` }),
-          (was.__xy = red ? p : q), (was.__n = o));
-      } else if (lc) lw = [0, 1].map((j) => (lt[j] === lb[j] ? void 0 : lb[j] ? E.children[4 + j].cloneNode(!0) : null));
-      (E.dataset.id !== k && (E.dataset.id = k), J(E, N, g), a.set(k, E));
-      moved && ((far = Math.max(far, Math.abs(N.f - o.f) || 1)), mv.push({ E, was, dx: p.x - q.x, dy: p.y - q.y, q }));
-      was && (!moved || red) && dis.push({ E, was });
-      lw && labs.push({ E, lw });
+    for (const E of old.values()) if (!kept.has(E)) { mstop(E); E.remove(); }
+    const end = Math.min(195,140+18*Math.max(0,far-1)), ordered = new Map();
+    let before = t.firstChild;
+    for (const {k,N,E=Ee(N),q,dx,dy} of plan) {
+      if (E.dataset.id !== k) E.dataset.id = k;
+      const travel = Math.abs(dx)+Math.abs(dy) > .5;
+      const unchanged = E.__xy && E.__xy.x === q.x && E.__xy.y === q.y && mrole(E.__n) === mrole(N);
+      if (!unchanged) mstop(E);
+      J(E,N,g,jam);
+      if (E !== before) t.insertBefore(E,before);
+      else before = before.nextSibling;
+      ordered.set(k,E);
+      if (unchanged && E.__mv) wait.push(...E.__mv);
+      else if (travel) {
+        E.classList.add("is-air");
+        const move = E.animate([{translate:`${O(dx)}px ${O(dy)}px`},{translate:"0px 0px"}],
+          {duration:end,easing:"cubic-bezier(.18,.72,.25,1)"});
+        E.__mv = [move];
+        wait.push(move);
+      } else E.classList.remove("is-air");
     }
-    // the cards in their new order (as je does); what is leaving stays behind them until it has gone
-    let r = t.firstChild;
-    for (let E of a.values()) E !== r ? t.insertBefore(E, r) : (r = r.nextSibling);
-    t.__keyed = a;
-    // an old face sits on top of its card while it dissolves (the card under it is whole from the start)
-    for (let m of [...mv, ...dis]) m.was && !m.was.isConnected && m.E.after(m.was);
-    let run = (E, kf, op) => {
-        let A = E.animate(kf, op);
-        return ((E.__mv ||= []).push(A), wait.push(A), A);
-      },
-      gone = (E, A, ms) => {
-        let x = () => E.isConnected && E.remove();
-        ((A.onfinish = x), setTimeout(function chk() { A.playState === "running" ? setTimeout(chk, 250) : x(); }, ms + 700));
-      },
-      IN = "cubic-bezier(0, 0, .2, 1)",
-      OUT = "cubic-bezier(.4, 0, 1, 1)",
-      D = red ? 150 : Math.min(300, 210 + 30 * Math.max(0, far - 1)),
-      air = !1,
-      end = 0;
-    // travel: one duration and one curve for every card that moves, lifted a hair at 40%
-    for (let m of mv)
-      for (let X of [m.E, m.was]) {
-        if (!X) continue;
-        (X.classList.add("is-air"), (air = !0));
-        if (red) continue;
-        X.style.transformOrigin = `${O(m.q.x)}px ${O(m.q.y)}px`;
-        run(X, [{ translate: `${O(m.dx)}px ${O(m.dy)}px` }, { translate: "0px 0px" }], { duration: D, easing: "cubic-bezier(.4, 0, .2, 1)" });
-        run(X, [{ scale: "1" }, { scale: "1.04", offset: 0.4 }, { scale: "1" }], { duration: D, easing: "ease-in-out" });
-        end = Math.max(end, D);
-      }
-    // dissolves. A card that becomes a passing dot deflates into it; a dot that becomes a card swells out of it (with
-    // the arrival's pop); a card that only changes outline or colour comes up fast under the old face, which goes
-    // late, so the two never thin out together
-    for (let m of [...dis, ...mv.filter((m) => m.was && !red)]) {
-      let lo = m.was.__n && fl.get(mlook(m.was.__n)),
-        k = !red && lo && m.dx === undefined ? fl.get(mlook(m.E.__n)) / lo : 1,
-        c = m.E.__xy,
-        tw = red ? 150 : m.dx !== undefined ? D : k < 0.85 || k > 1.18 ? 240 : 220;
-      if (k < 0.85) {
-        ((m.was.style.transformOrigin = `${O(c.x)}px ${O(c.y)}px`), (m.E.classList.add("is-air"), (air = !0)));
-        run(m.E, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: tw, easing: "linear" });
-        gone(m.was, run(m.was, [{ scale: "1", opacity: 1 }, { opacity: 0.9, offset: 0.55 }, { scale: `${Math.max(0.2, k).toFixed(3)}`, opacity: 0 }], { duration: tw, easing: "cubic-bezier(.4, 0, .2, 1)", fill: "forwards" }), tw);
-      } else if (k > 1.18) {
-        ((m.E.style.transformOrigin = `${O(c.x)}px ${O(c.y)}px`), m.E.classList.add("is-air"), (air = !0));
-        run(m.E, [{ scale: `${Math.max(0.2, 1 / k).toFixed(3)}` }, { scale: "1" }], { duration: tw, easing: "cubic-bezier(.2, .9, .3, 1.2)" });
-        run(m.E, [{ opacity: 0, offset: 0 }, { opacity: 1, offset: 0.45 }, { opacity: 1 }], { duration: tw, easing: "linear" });
-        gone(m.was, run(m.was, [{ opacity: 0, offset: 1 }], { duration: 90, easing: OUT, fill: "forwards" }), 90);
-      } else if (!red && m.dx === undefined) {
-        // same size, new face (a note becomes the home square, a circle the odd one out): two colours never blend;
-        // the card dips as if pressed and springs back changed, as a pressed card does
-        ((m.E.style.transformOrigin = m.was.style.transformOrigin = `${O(c.x)}px ${O(c.y)}px`), (tw = 230));
-        gone(m.was, run(m.was, [{ scale: "1", opacity: 1, easing: OUT }, { scale: "0.88", opacity: 1, offset: 0.38 }, { scale: "0.88", opacity: 0, offset: 0.39 }, { scale: "0.88", opacity: 0 }], { duration: tw, fill: "forwards" }), tw);
-        run(m.E, [{ scale: "0.88", opacity: 0, offset: 0 }, { scale: "0.88", opacity: 0, offset: 0.38 }, { scale: "0.88", opacity: 1, offset: 0.39, easing: "cubic-bezier(.2, .9, .3, 1.25)" }, { scale: "1", opacity: 1 }], { duration: tw });
-      } else {
-        run(m.E, [{ opacity: 0, offset: 0 }], { duration: red ? 150 : Math.round(tw * 0.7), easing: IN });
-        gone(m.was, run(m.was, [{ opacity: 0, offset: 1 }], { duration: tw, easing: OUT, fill: "forwards" }), tw);
-      }
-      (m.was.classList.add("is-air"), (air = !0), (end = Math.max(end, tw)));
-    }
-    // labels: the old word fades as the new one comes up just behind it
-    for (let { E, lw } of labs)
-      lw.forEach((w, j) => {
-        let R = E.children[4 + j];
-        if (w) {
-          (w.classList.add("m-lab"), w.setAttribute("aria-hidden", "true"), E.append(w)); // last: J reads children 0-5
-          run(w, [{ opacity: 0, offset: 1 }], { duration: red ? 150 : 110, easing: IN, fill: "forwards" }).onfinish = () => w.remove();
-        }
-        w !== void 0 && run(R, [{ opacity: 0, offset: 0 }], { duration: red ? 150 : 160, delay: red || !w ? 0 : 40, easing: IN, fill: "backwards" });
-        end = Math.max(end, red ? 150 : 220);
-      });
-    // what a transposition brings in slides in with the rest from where its note was a shift ago; what it pushes
-    // out slides on with the rest and fades (common fate: the pattern moves as one)
-    let from = (N, d) => (N.f + d >= 0 && N.f + d <= g.to + 1 ? g.P(g.center(N.f + d), g.lane(N.s)) : null);
-    for (let E of ins) {
-      let N = E.__n,
-        q0 = tr && !red ? from(N, -tr) : null;
-      if (q0) {
-        let q = E.__xy;
-        (E.classList.remove("udf-enter"), E.classList.add("is-air"), (air = !0));
-        run(E, [{ translate: `${O(q0.x - q.x)}px ${O(q0.y - q.y)}px` }, { translate: "0px 0px" }], { duration: D, easing: "cubic-bezier(.4, 0, .2, 1)" });
-        run(E, [{ opacity: 0, offset: 0 }], { duration: Math.round(D * 0.8), easing: IN });
-        end = Math.max(end, D);
-        continue;
-      }
-      (E.classList.add("is-air", "m-in"), (air = !0));
-      red && run(E, [{ opacity: 0, offset: 0 }], { duration: 150, easing: "ease-out" });
-      end = Math.max(end, red ? 150 : 310);
-    }
-    for (let E of outs) {
-      let p = at.get(E) || E.__xy || { x: 0, y: 0 },
-        ms = red ? 150 : 170;
-      (mstop(E), E.classList.remove("udf-enter", "is-sounding", "m-in"), E.classList.add("m-was", "is-air"));
-      (E.removeAttribute("data-id"), E.removeAttribute("data-press"), E.setAttribute("aria-hidden", "true"));
-      (ue(E, { transform: `translate(${O(p.x)},${O(p.y)})` }), (E.style.transformOrigin = `${O(p.x)}px ${O(p.y)}px`), (air = !0));
-      let q1 = tr && !red && E.__n ? from(E.__n, tr) : null;
-      if (q1) {
-        run(E, [{ translate: "0px 0px" }, { translate: `${O(q1.x - p.x)}px ${O(q1.y - p.y)}px` }], { duration: D, easing: "cubic-bezier(.4, 0, .2, 1)", fill: "forwards" });
-        gone(E, run(E, [{ opacity: 0, offset: 1 }], { duration: D, easing: OUT, fill: "forwards" }), D);
-        end = Math.max(end, D);
-        continue;
-      }
-      gone(E, run(E, [{ opacity: 0, scale: red ? "1" : "0.8", offset: 1 }], { duration: ms, easing: OUT, fill: "forwards" }), ms);
-      end = Math.max(end, ms);
-    }
-    if (!air && !end) {
-      mw.ls || queueMicrotask(() => mlay(0));
+    t.__keyed = ordered;
+    if (!wait.length) {
+      if (mw.t) mland(true);
       return;
     }
-    queueMicrotask(() => mlay(air || mv.length ? end : 0)); // after the rest of this draw (badges come after the cards)
-    air && i.dispatchEvent(new CustomEvent("fw-air", { detail: { phase: "lift", ms: 160 } }));
-    // land when every animation of this morph (and the arrivals' pops) has finished, all at once; a newer morph or a
-    // snap retires this one. The timer only catches a morph whose animations never finish (a hidden page).
-    for (let E of ins) wait.push(...E.getAnimations({ subtree: !0 }).filter((A) => A.animationName === "udf-pop"));
+    i.dispatchEvent(new CustomEvent("fw-air", {detail:{phase:"lift",ms:160}}));
     let tok = ++mw.n,
       done = () => tok === mw.n && mland(!1);
     Promise.allSettled(wait.map((A) => A.finished)).then(done);
@@ -1385,7 +1430,7 @@ function tt(t, e = {}) {
       wait.some((A) => A.playState === "running") ? (mw.t = setTimeout(chk, 250)) : done();
     }, end + 600);
   }
-  function Pe(g) {
+  function Pe(g, gaps) {
     let M = h.rail || null,
       A = h.stringNames || [],
       P = M ? (g.m.compact ? 38 : 46) : 0,
@@ -1396,9 +1441,11 @@ function tt(t, e = {}) {
     (g.vert
       ? ue(o, { width: O(g.across), height: oe, viewBox: `0 0 ${O(g.across)} ${oe}` })
       : ue(o, { width: oe, height: O(g.across), viewBox: `0 0 ${oe} ${O(g.across)}` }),
-      n.style.setProperty("--udf-gutter", `${oe}px`));
+      n.style.setProperty("--udf-gutter", `${oe}px`),
+      n.style.setProperty("--udf-across", O(g.across)+"px"));
     let we = (S, j) => (g.vert ? { x: j, y: oe - S } : g.lh ? { x: S, y: j } : { x: oe - S, y: j }),
       ge = h.isolate && h.isolate.size ? h.isolate : null;
+    p.names.classList.toggle("has-iso", !!ge && A.some((_, s) => ge.has(s)));
     (je(
       p.names,
       A.map((S, j) => ({ s: j, t: S })),
@@ -1408,26 +1455,25 @@ function tt(t, e = {}) {
         return (
           j.append(ne("rect", {}, "udf-sname-hit"), ne("text")),
           (j.dataset.string = S.s),
-          j.setAttribute("role", "button"),
-          j.setAttribute("tabindex", "0"),
           j.addEventListener("keydown", (H) => {
-            (H.key === "Enter" || H.key === " ") && (H.preventDefault(), e.onString?.(S.s));
+            h.selectString !== false && (H.key === "Enter" || H.key === " ") && (H.preventDefault(), e.onString?.(S.s));
           }),
           j
         );
       },
       (S, j) => {
-        let H = we(Y + G / 2 + 2, g.lane(j.s)),
-          hh = Math.min(24, Math.max(18, g.ss - 6)),
-          hw = Math.max(18, G - 2);
+        let H = we(Y + G / 2 + 4, g.lane(j.s)),
+          hh = h.selectString ? g.ss : Math.min(24, Math.max(18, g.ss - 6)),
+          hw = h.selectString ? oe : Math.max(18, G - 2);
+        if(e.onString && h.selectString !== false) ue(S,{role:"button",tabindex:0,"aria-pressed":String(!!ge?.has(j.s))});
+        else for(const k of ["role","tabindex","aria-pressed"]) S.removeAttribute(k);
         (S.setAttribute("class", `udf-sname${ge && ge.has(j.s) ? " is-iso" : ""}`),
           S.setAttribute("aria-label", `${j.t} string (${g.n - j.s})`),
-          S.setAttribute("aria-pressed", String(!!(ge && ge.has(j.s)))),
           ue(
             S.children[0],
             g.vert
-              ? { x: O(H.x - hh / 2), y: O(H.y - hw / 2 + 1), width: O(hh), height: O(hw) }
-              : { x: O(H.x - hw / 2), y: O(H.y - hh / 2 + 1), width: O(hw), height: O(hh) },
+              ? { x: O(H.x - hh / 2), y: h.selectString ? 0 : O(H.y - hw / 2 + 1), width: O(hh), height: O(hw) }
+              : { x: h.selectString ? 0 : O(H.x - hw / 2), y: O(H.y - hh / 2), width: O(hw), height: O(hh) },
           ),
           ue(S.children[1], { x: O(H.x), y: O(H.y + 5) }),
           S.children[1].textContent !== j.t && (S.children[1].textContent = j.t));
@@ -1439,7 +1485,7 @@ function tt(t, e = {}) {
         (S) => S.s,
         () => ne("text", {}, "udf-snum"),
         (S, j) => {
-          let H = we(Y + G + le / 2, g.lane(j.s));
+          let H = we(Y + G + le / 2 - 3, g.lane(j.s));
           ue(S, { x: O(H.x), y: O(H.y + 4), "aria-hidden": "true" });
           let X = String(g.n - j.s);
           S.textContent !== X && (S.textContent = X);
@@ -1500,6 +1546,7 @@ function tt(t, e = {}) {
           X = g.lane(0) + H * I,
           ie = we(xe, X),
           me = j.pos < 0 || j.pos >= g.n;
+        const previous = S.style.transform;
         ((S.style.transform = `translate(${O(ie.x)}px, ${O(ie.y)}px) scale(${me ? 0.78 : 1})`),
           S.setAttribute(
             "class",
@@ -1508,6 +1555,10 @@ function tt(t, e = {}) {
           S.__fresh &&
             ((S.__fresh = !1),
             requestAnimationFrame(() => requestAnimationFrame(() => S.classList.remove("is-fresh")))));
+        if (previous && previous !== S.style.transform) {
+          S.__railMotion?.cancel();
+          S.__railMotion = window.IntervalNib?.animate(S, [{transform:previous},{transform:S.style.transform}], 4);
+        }
         let [Me, Te] = S.children,
           ot = j.state === "hidden" ? "?" : j.text || "";
         (Te.textContent !== ot && (Te.textContent = ot), ue(Te, { x: 0, y: j.glyph && j.state !== "hidden" ? -2 : 5 }));
@@ -1524,7 +1575,8 @@ function tt(t, e = {}) {
     ),
       je(
         p.gbadges,
-        h.gutterBadges || [],
+        (h.gutterBadges || []).concat(gaps,g.seams.filter(t =>
+          !gaps.some(b => b.s === t.s) && !h.gutterBadges?.some(b => b.s === t.s))),
         (S) => S.id,
         () => {
           let S = ne("g", {}, "udf-badge");
@@ -1537,23 +1589,36 @@ function tt(t, e = {}) {
           let ie = S.children[1];
           ie.textContent !== j.text && (ie.textContent = j.text);
           let me = Math.max(22, [...j.text].length * 7 + 10);
-          (ue(S.children[0], { x: O(X.x - me / 2), y: O(X.y - 9), width: me, height: 18, rx: 9 }),
+          (ue(S.children[0], { x: O(X.x - me / 2), y: O(X.y - 7), width: me, height: 14, rx: 3 }),
             ue(ie, { x: O(X.x), y: O(X.y + 4) }),
             S.setAttribute("aria-label", j.title || j.text));
         },
       ));
   }
   function Ie() {
-    let g = ee(),
-      M = (h?.orientation === "v" ? s.scrollHeight - s.clientHeight : s.scrollWidth - s.clientWidth) || 0;
-    (n.classList.toggle("can-back", g > 2), n.classList.toggle("can-fwd", g < M - 2));
-  }
-  function nt() {
-    (x && cancelAnimationFrame(x.raf), (x = null));
+    if (!y) return;
+    const scroll = ee(), span = q();
+    // Fret numbers are printed into the lit canvas. Trim only the corners
+    // of the number strip, using the same projection as the ink. No glyph
+    // measurements or new light pass on scroll.
+    let start = 0, end = 0;
+    if (y.length > span) {
+      for (let fret = y.from; fret <= y.to; fret++) {
+        const p = y.P(y.center(fret), 0);
+        const pos = (y.vert ? p.y : p.x) - scroll;
+        const pad = y.vert || fret >= 10 ? 12 : 7;
+        if (Math.abs(pos) < pad) start = Math.ceil(pos + pad);
+        if (Math.abs(span - pos) < pad) end = Math.ceil(span - pos + pad);
+      }
+    }
+    const a = start + "px", b = `calc(100% - ${end}px)`, c = "calc(100% - 27px)";
+    s.style.setProperty("--number-clip", !start && !end ? "" : y.vert
+      ? `polygon(0 ${a},31px ${a},31px 0,100% 0,100% 100%,31px 100%,31px ${b},0 ${b})`
+      : `polygon(0 0,100% 0,100% ${c},${b} ${c},${b} 100%,${a} 100%,${a} ${c},0 ${c})`);
   }
   function he() {
     return (
-      n.closest(".udf")?.classList.contains("udf-reduced") ||
+      n.closest('.udf-reduced,[data-motion="reduce"]') ||
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
     );
   }
@@ -1567,10 +1632,9 @@ function tt(t, e = {}) {
     tl: 0,
     tU: 0,
     sp: "even",
-    lmin: 0,
+    following: false,
     park: 0,
     own: -1e9,
-    at: -1e9,
     upAt: -1e9,
     dn: null,
   };
@@ -1583,6 +1647,7 @@ function tt(t, e = {}) {
   }
   function camStop() {
     (cam.raf && cancelAnimationFrame(cam.raf), (cam.raf = 0));
+    window.IntervalTouch?.stopGlide?.(s);
   }
   function camPut(fw, F) {
     (Math.abs(fw - w) > 0.01 && ((w = fw), ce()), y || ce(), (cam.own = performance.now()), Q(D(y, F) - q() / 2));
@@ -1592,32 +1657,43 @@ function tt(t, e = {}) {
   function camNow() {
     return y ? V(y, ee() + q() / 2) : NaN;
   }
-  function camGo(P, G) {
+  function camGo(P, G, following = false) {
     let sp = Fo(h),
       c0 = camNow();
-    if (!isFinite(c0)) {
+    if (!isFinite(c0) || he()) {
       (camStop(), camPut(P, G));
       return;
     }
-    if (!cam.raf) {
+    // Aim within the actual scroll range. A spring targeting a point past
+    // the nut otherwise spends several frames pushing against the edge.
+    if (P === w) {
+      const half = q()/2, limit = Math.max(0, y.length - half*2);
+      const to = Math.max(0, Math.min(limit, D(y,G) - half));
+      if (Math.abs(to - ee()) < .6) { camStop(); return; }
+      G = V(y, to + half);
+    }
+    window.IntervalTouch?.stopGlide?.(s);
+    if (!cam.raf || cam.sp !== sp) {
       ((cam.lw = Math.log(w)), (cam.U = Yt(sp, c0 - 0.5)), (cam.vl = 0), (cam.vu = 0), (cam.t = performance.now()));
     }
-    let A0 = C();
     ((cam.sp = sp),
       (cam.tl = Math.log(P)),
       (cam.tU = Yt(sp, G - 0.5)),
-      (cam.lmin = Math.log(Math.max(A0.minFw, fwMa(h, A0)))),
-      (cam.at = performance.now()),
+      (cam.following = following),
       cam.raf || (cam.raf = requestAnimationFrame(camStep)));
   }
   function camStep(t1) {
-    if (((cam.raf = 0), !h)) return;
-    let dt = Math.min(0.05, Math.max(0.001, (t1 - cam.t) / 1e3));
-    cam.t = t1;
-    let Wt = q() / Math.exp(cam.tl),
-      d0 = Math.abs(cam.tU - cam.U),
-      ld = cam.tl;
-    (([cam.lw, cam.vl] = sd(cam.lw, cam.vl, ld, 0.1, dt)), ([cam.U, cam.vu] = sd(cam.U, cam.vu, cam.tU, 0.12, dt)));
+    cam.raf = 0;
+    if (!h || !n.isConnected) return;
+    if (he() || document.hidden) {
+      camPut(Math.exp(cam.tl), Ia(cam.sp, cam.tU) + .5);
+      return;
+    }
+    const dt = Math.max(0, (t1 - cam.t) / 1e3);
+    cam.t = Math.max(cam.t, t1);
+    // The closed-form spring can advance straight through a dropped frame.
+    [cam.lw, cam.vl] = sd(cam.lw, cam.vl, cam.tl, 0.1, dt);
+    [cam.U, cam.vu] = sd(cam.U, cam.vu, cam.tU, cam.following ? .065 : .12, dt);
     let fin =
         Math.abs(cam.U - cam.tU) * w < 0.6 &&
         Math.abs(cam.lw - cam.tl) < 0.004 &&
@@ -1634,27 +1710,47 @@ function tt(t, e = {}) {
     cam.park = Math.max(cam.park, performance.now() + ms);
   }
   function nudge(f) {
-    /* camera-calm v1 */ if (!h || !y || h.fixedFw || cam.raf || camParked() || !isFinite(f)) return;
-    let sp = Fo(h),
-      Uv = q() / w,
-      c0 = camNow();
-    if (!isFinite(c0)) return;
-    let Uc = Yt(sp, c0 - 0.5),
-      uf = Yt(sp, f - 0.5),
-      m = 0.55,
-      lo = Uc - Uv / 2 + m,
-      hi = Uc + Uv / 2 - m,
-      nU = uf < lo ? Uc - (lo - uf) : uf > hi ? Uc + (uf - hi) : Uc;
-    if (Math.abs(nU - Uc) < 0.05) return;
-    let G = Ia(sp, nU) + 0.5;
-    he() ? (camStop(), camPut(w, G)) : camGo(w, G);
+    if (!h || !y || h.fixedFw || (cam.raf && !cam.following) || camParked() ||
+        !Number.isFinite(f) || f<y.from || f>y.to) return;
+    // Retarget only a previous follow. Keep its destination when the new
+    // stop already fits there, including on mirrored and upright necks.
+    const half = q()/2, x = stopPosition(f), margin = Math.min(half, Math.max(y.r+5, y.fwAt(f)*.55));
+    const center = cam.raf ? D(y, Ia(cam.sp,cam.tU)+.5) : ee()+half;
+    const target = Math.max(x-half+margin, Math.min(center, x+half-margin));
+    if (Math.abs(target-center) < .6) return;
+    camGo(w, V(y,Math.max(half,Math.min(y.length-half,target))), true);
+  }
+  function stopPosition(f) {
+    const x = y.center(f);
+    return y.lh && !y.vert ? y.length - x : x;
   }
   function kt(g, { animate: M = !0, center: A, auto: au = !1, lead: L0 } = {}) {
     if (!h || h.fixedFw) return;
-    (x && cancelAnimationFrame(x.raf), (x = null));
     let P = _(g),
       G = A ?? g.center ?? (g.from + g.to) / 2;
-    if (A === void 0 && g.center === void 0 && P <= Math.max(C().minFw, fwMa(h, C())) + 0.01) {
+    if(g.pattern && !y?.vert){
+      // The two context frets can be wider than the entire spare space
+      // on a phone. Fit every stop of this fingering before adding them.
+      const [a,b]=g.pattern, sp=Fo(h), span=q();
+      const lo=Yt(sp,Math.max(0,a-1)),hi=Yt(sp,b);
+      const open=a?0:6+Math.max(C().minFw>=44?44:32,.72*P);
+      P=Math.min(P,(span-open-4)/(hi-lo));
+      G=a?Ia(sp,(lo+hi)/2)+.5:0;
+    } else if (g.wires) {
+      // Jam's narrow window closes on the outer wires. In compressed
+      // spacing the midpoint in fret numbers misses the physical centre.
+      const sp = Fo(h), width = q(), start = Yt(sp, Math.max(0, g.from - 1));
+      let end = g.to;
+      for (;;) {
+        const right = Yt(sp, end), span = right - start;
+        P = g.from ? width / span : Math.min((width - 6 - (C().minFw >= 44 ? 44 : 32)) / span, (width - 6) / (span + 0.72));
+        if (P * Aa(sp, end) >= 34 || end <= g.from + 1) {
+          G = Ia(sp, right - width / (2 * P)) + 0.5;
+          break;
+        }
+        end--;
+      }
+    } else if (A === void 0 && g.center === void 0 && P <= Math.max(C().minFw, fwMa(h, C())) + 0.01) {
       let I = q() / P;
       G =
         g.from === 0 && Fo(h) !== "even"
@@ -1675,11 +1771,11 @@ function tt(t, e = {}) {
           m0 = Yt(sp, c0 - 0.5),
           m1 = Yt(sp, (L0.from + L0.to) / 2 - 0.5);
         G = Ia(sp, (m0 + m1) / 2) + 0.5;
-        he() ? (camStop(), camPut(w, G)) : camGo(w, G);
+        camGo(w, G);
         return;
       }
     }
-    if (au && y && M) {
+    if (!g.wires && au && y && M) {
       let sp = Fo(h),
         u = (f) => Yt(sp, f),
         lo = Math.max(g.from, h.neck.from),
@@ -1698,8 +1794,28 @@ function tt(t, e = {}) {
         }
       }
     }
+    if (window.IntervalQuality?.tier('visual')==='high' && h.study==='lane' && !g.from && !h.neck.from && !g.wires) {
+      const nut=6+Math.max(C().minFw>=44?44:32,.72*P);
+      G=Math.min(G,Ia(Fo(h),Math.max(0,(q()/2-nut)/P))+.5);
+    }
+    // With the nut in view there is no room to pan towards the headstock.
+    // If the far edge bisects a stop, fit to the closest full fret once.
+    if (!au && !h.neck.from && !g.wires && !y?.vert && q()<525 &&
+        ((e.managesState && !h.study) || (h.selectString && h.study==='lane'))) {
+      const sp=Fo(h), run=q()-6-Math.max(C().minFw>=44?44:32,.72*P);
+      if (!g.from && run>130 && P*Yt(sp,G-.5)<run-q()/2+20 && run<Yt(sp,h.neck.to)*P) {
+        const f=Ia(sp,run/P), stop=Math.floor(f)+.5;
+        if (Math.abs(Yt(sp,stop)*P-run)<18) {
+          P=run/Yt(sp,Math.max(1,Math.round(f),Math.floor(Ia(sp,run/37))));
+        }
+        G=0;
+      } else if (run<Yt(sp,h.neck.to)*P) {
+        const next=L(P), half=q()/2;
+        G=V(next,landing(D(next,G)-half,next,h.selectString?g.from:null)+half);
+      }
+    }
     au || (cam.park = 0);
-    if (!M || he() || !y) {
+    if (!M || !y) {
       (camStop(), camPut(P, G));
       return;
     }
@@ -1707,7 +1823,7 @@ function tt(t, e = {}) {
   }
   function lt(g, M) {
     if (!h || h.fixedFw) return;
-    (nt(), camStop(), camPark());
+    (camStop(), camPark());
     let A = C(),
       P = L(),
       G = M ?? q() / 2,
@@ -1720,6 +1836,7 @@ function tt(t, e = {}) {
     st = null,
     Le = null;
   (s.addEventListener("pointerdown", (g) => {
+    if (cam.raf && g.button<=0) { camStop(); camPark(); }
     if (
       ((cam.dn = { x: g.clientX, y: g.clientY }),
       ($ = !1),
@@ -1728,7 +1845,7 @@ function tt(t, e = {}) {
     ) {
       let [A, P] = [...Fe.values()],
         G = s.getBoundingClientRect(),
-        Y = h.orientation === "v" ? (A.y + P.y) / 2 - G.top : (A.x + P.x) / 2 - G.left;
+        Y = y?.vert ? (A.y + P.y) / 2 - G.top : (A.x + P.x) / 2 - G.left;
       ((st = { d0: Math.hypot(A.x - P.x, A.y - P.y), fw0: w, mid: Y }), (Le = null));
       return;
     }
@@ -1754,6 +1871,13 @@ function tt(t, e = {}) {
             (Math.hypot(g.clientX - Le.x, g.clientY - Le.y) > 10 || window.IntervalTouch?.mode === "pan") &&
             (Le = null);
     }));
+  // Only a synchronous audition of this cell can use its physical address.
+  function selectCell(string, fret, input) {
+    const previous = keyContact;
+    keyContact = { board:s, s:string, f:fret };
+    try { e.onCell?.(string, fret, input); }
+    finally { keyContact = previous; }
+  }
   let Ze = (g) => {
     if (
       ((cam.upAt = performance.now()),
@@ -1772,7 +1896,7 @@ function tt(t, e = {}) {
     let A = Number(M.target.dataset.s),
       P = Number(M.target.dataset.f);
     ((v = { s: A, f: P }),
-      e.onCell?.(A, P, { pointer: g.pointerType }),
+      selectCell(A, P, { pointer: g.pointerType }),
       camParked() && camPark(),
       requestAnimationFrame(() => nudge(P)));
   };
@@ -1783,6 +1907,7 @@ function tt(t, e = {}) {
     }),
     (() => {
       let hm = null;
+      const hover = matchMedia("(any-hover: hover) and (any-pointer: fine)");
       const setH = (m) => {
         if (m === hm) return;
         if (hm) {
@@ -1795,39 +1920,40 @@ function tt(t, e = {}) {
           hm.dispatchEvent(new CustomEvent("fw-press", { bubbles: !0, detail: { mark: hm, state: "hover" } }));
         }
       };
+      s.addEventListener("pointerdown", g => { if (g.pointerType !== "mouse") setH(null); });
       s.addEventListener(
         "pointermove",
         (g) => {
-          if (g.pointerType !== "mouse" || g.buttons) {
+          if (g.pointerType !== "mouse" || !hover.matches || g.buttons) {
             hm && setH(null);
             return;
           }
           let cell = g.target.closest?.("[data-s][data-f]"),
             mk = cell
-              ? i.querySelector(`.udf-n[data-s="${cell.dataset.s}"][data-f="${cell.dataset.f}"]`)
+              ? i.querySelector(`.udf-n:not(.m-was)[data-s="${cell.dataset.s}"][data-f="${cell.dataset.f}"]`)
               : g.target.closest?.(".udf-n");
           setH(mk || null);
         },
         { passive: !0 },
       );
       s.addEventListener("pointerleave", () => setH(null), { passive: !0 });
-      window.addEventListener("iv:fb-state", () => {
-        if (!h || !n.isConnected) return;
-        ce();
-      });
+      s.addEventListener("scroll", () => setH(null), { passive: true });
+      s.addEventListener("pointercancel", () => setH(null));
+      // The atlas already rebuilds its own scene on this event.
+      if (!e.managesState) window.addEventListener("iv:fb-state", redrawState);
     })(),
     s.addEventListener(
       "wheel",
       (g) => {
         if (
-          ((Math.abs(g.deltaX) > Math.abs(g.deltaY) || g.shiftKey || g.ctrlKey || g.metaKey) &&
-            ((cam.upAt = performance.now()), camStop()),
+          (((y?.vert ? Math.abs(g.deltaY) >= Math.abs(g.deltaX) : Math.abs(g.deltaX) > Math.abs(g.deltaY)) || g.shiftKey || g.ctrlKey || g.metaKey) &&
+            ((cam.upAt = performance.now()), camStop(), camPark()),
           !(g.ctrlKey || g.metaKey))
         )
           return;
         g.preventDefault();
         let M = s.getBoundingClientRect(),
-          A = h.orientation === "v" ? g.clientY - M.top : g.clientX - M.left;
+          A = y?.vert ? g.clientY - M.top : g.clientX - M.left;
         lt(Math.exp(-g.deltaY * 0.004), A);
       },
       { passive: !1 },
@@ -1841,40 +1967,59 @@ function tt(t, e = {}) {
     }),
     o.addEventListener("click", (g) => {
       let M = g.target.closest?.("[data-string]");
-      M && e.onString?.(Number(M.dataset.string));
+      M && h.selectString !== false && e.onString?.(Number(M.dataset.string));
     }));
+  let announcement = 0;
   function $t(g) {
-    ((r.textContent = ""), requestAnimationFrame(() => (r.textContent = g)));
+    const seq = ++announcement;
+    r.textContent = "";
+    requestAnimationFrame(() => {
+      if (announcement === seq && !r.textContent) r.textContent = g;
+    });
   }
   function ct() {
-    if (!v && h) {
-      let g = (h.notes || []).find((M) => M.kind !== "ghost");
-      v = g ? { s: g.s, f: g.f } : { s: 0, f: Math.max(h.neck.from, h.inst.capo || 0, (window.IntervalInstruments?.current()?.starts || [])[0] || 0) };
-    }
+    if (!h) return;
+    const first = s => Math.max(h.neck.from, h.inst.capo || 0, figure?.starts?.[s] || 0);
+    const valid = p => p && p.s >= 0 && p.s < h.inst.strings && p.f >= first(p.s) && p.f <= h.neck.to;
+    if (valid(v)) return;
+    // A shorter example, capo or different instrument can retire the old cell.
+    const note = h.notes?.find(p => !p.hidden && !p.dim && p.kind !== "ghost" && valid(p));
+    v = note ? { s:note.s, f:note.f } : null;
+    for (let s=0; !v && s<h.inst.strings; s++)
+      if (first(s)<=h.neck.to) v = { s, f:first(s) };
   }
   function ye(g, M) {
+    camStop();
+    camPark();
     ct();
-    // trust v1: the keyboard cursor obeys the pointer's rule. A short string (the banjo's fifth) has no frets below
-    // its start, so the cursor cannot stand there; moving onto that string lands on its first real fret.
-    let A = h.inst.strings,
-      S2 = Math.max(0, Math.min(A - 1, v.s + g)),
-      P = Math.max(h.neck.from, h.inst.capo || 0, (window.IntervalInstruments?.current()?.starts || [])[S2] || 0);
-    ((v = { s: S2, f: Math.max(P, Math.min(h.neck.to, v.f + M)) }),
-      ce(),
-      jt(),
-      $t(h.describe ? h.describe(v.s, v.f) : `String ${A - v.s}, fret ${v.f}`));
+    if (!v) return;
+    const A = h.inst.strings;
+    let s = v.s;
+    do {
+      s += g;
+      if (s < 0 || s >= A) return;
+    } while ((figure?.starts?.[s] || 0) > h.neck.to);
+    const low = Math.max(h.neck.from, h.inst.capo || 0, figure?.starts?.[s] || 0);
+    v = { s, f: Math.max(low, Math.min(h.neck.to, v.f + M)) };
+    ce();
+    jt();
+    $t(h.describe ? h.describe(v.s, v.f) : `String ${A - v.s}, fret ${v.f}`);
   }
   function jt() {
-    let g = D(y, v.f),
+    camStop();
+    let g = stopPosition(v.f),
       M = ee(),
-      A = q();
-    g < M + y.fw ? Q(g - y.fw * 1.5) : g > M + A - y.fw && Q(g - A + y.fw * 1.5);
+      A = q(),
+      margin = Math.min(A/2, Math.max(y.r+5, y.fwAt(v.f)));
+    if (g < M + margin) Q(g - margin);
+    else if (g > M + A - margin) Q(g - A + margin);
   }
   (s.addEventListener("keydown", (g) => {
     if (!h) return;
-    let M = h.orientation === "v",
+    let M = y?.vert,
       A = h.leftHanded,
       P = !0,
+      down = y.lane(1) > y.lane(0) ? 1 : -1,
       G = A && !M ? -1 : 1;
     switch ((($ = !0), g.key)) {
       case "ArrowRight":
@@ -1884,10 +2029,10 @@ function tt(t, e = {}) {
         M ? ye(A ? 1 : -1, 0) : ye(0, -G);
         break;
       case "ArrowUp":
-        M ? ye(0, -1) : ye(1, 0);
+        M ? ye(0, -1) : ye(-down, 0);
         break;
       case "ArrowDown":
-        M ? ye(0, 1) : ye(-1, 0);
+        M ? ye(0, 1) : ye(down, 0);
         break;
       case "Home":
         ye(0, -99);
@@ -1898,12 +2043,15 @@ function tt(t, e = {}) {
       case "Enter":
       case " ":
         // F-011 / F-068: keep keyboard focus on the neck after selecting a cell and confirm via live region
-        (ct(),
-          e.onCell?.(v.s, v.f, { keyboard: !0 }),
-          $t((h.describe ? h.describe(v.s, v.f) : `String ${h.inst.strings - v.s}, fret ${v.f}`) + ", selected"),
-          requestAnimationFrame(() => {
-            s.isConnected && (!document.activeElement || document.activeElement === document.body) && s.focus({ preventScroll: !0 });
-          }));
+        ct();
+        if (!v) break;
+        s.closest(".iv-jam") && i.querySelector(`.udf-cell[data-s="${v.s}"][data-f="${v.f}"]`)?.dispatchEvent(
+          new CustomEvent("fw-press", { bubbles: true, detail: { state: "key" } }));
+        selectCell(v.s, v.f, { keyboard: !0 });
+        $t((h.describe ? h.describe(v.s, v.f) : `String ${h.inst.strings - v.s}, fret ${v.f}`) + ", selected");
+        requestAnimationFrame(() => {
+          s.isConnected && (!document.activeElement || document.activeElement === document.body) && s.focus({ preventScroll: !0 });
+        });
         break;
       case "+":
       case "=":
@@ -1923,12 +2071,28 @@ function tt(t, e = {}) {
   }),
     s.addEventListener("focus", () => {
       ($ || s.matches(":focus-visible")) &&
-        (($ = !0), ct(), ce(), $t(`${h?.label || "Fretboard"}. Arrow keys move, Enter selects.`));
+        (($ = !0), ct(), ce(), v && jt(), $t(`${h?.label || "Fretboard"}. Arrow keys move, Enter selects.`));
     }),
     s.addEventListener("blur", () => {
       (($ = !1), ce());
     }));
+  function redrawState() { if (h && n.isConnected) ce(); }
+  // The app's own zoom can settle after the window resize. Watch the
+  // measured scroller too. A manual camera stays manual past its park timer.
+  let span;
+  function resizeMap() {
+    if (!y || cam.park || y.vert || innerWidth < 1100 || !s.clientWidth) return;
+    const spacing = C().ss;
+    if (span === s.clientWidth && y.ss === spacing) return;
+    span = s.clientWidth;
+    if (y.ss !== spacing || y.length < span) ce();
+    e.resizeMap();
+  }
+  if (e.resizeMap) window.addEventListener("resize", resizeMap);
   let wt = new ResizeObserver(() => {
+    if (h && n.isConnected && (y?.vert || vertical())) ce();
+    else Ie();
+    if (e.resizeMap) resizeMap();
     h && e.onResize?.();
   });
   wt.observe(s);
@@ -1937,6 +2101,25 @@ function tt(t, e = {}) {
     scroller: s,
     update(g) {
       let M = h && g.orientation !== h.orientation;
+      if (h && (M || g.leftHanded !== h.leftHanded || g.fixedFw || g.question ||
+          Fo(g) !== Fo(h) || g.neck.from !== h.neck.from || g.neck.to !== h.neck.to)) camStop();
+      // The same printed box can become an overview without a path change.
+      if (!!h?.question !== !!g.question) {
+        n.toggleAttribute("data-question", !!g.question);
+        i.toggleAttribute("data-question", !!g.question);
+        if (g.question) {
+          i.querySelectorAll(".fw-visit").forEach(mark => mark.remove());
+          i.querySelectorAll("[data-fw-hit]").forEach(mark => mark.removeAttribute("data-fw-hit"));
+          v = null;
+          ++announcement;
+          r.textContent = "";
+        }
+      }
+      if (h?.study!==g.study) {
+        if (g.study) i.dataset.studyCue=g.study;
+        else i.removeAttribute("data-study-cue");
+      }
+      figure = instrumentFor(g.inst);
       ((h = g), h.fixedFw && (w = h.fixedFw), ce(), M && e.onResize?.());
       // marker table v1: a scene that names its roles gets a one-line key under the neck, of what is on screen now
       if (g.legend || Et.legendEl) {
@@ -1948,10 +2131,19 @@ function tt(t, e = {}) {
     fitRange: (g, o) =>
       kt(window.ivDeskRange && !(o && (o.auto || o.center != null)) ? window.ivDeskRange(Et, g) : g, o),
     fitFw: (g) => (h ? _(g) : 0),
+    // Would these frets fit the stage without going under the narrowest fret the board allows? A reading lab on a
+    // phone asks before it frames a wide interval, so it can follow the note that moved instead of snapping to the nut.
+    fitsRange: (g) => {
+      if (!h || h.fixedFw) return !0;
+      let M = q(), A = C(), P = Math.max(g.from, h.neck.from), G = Math.min(g.to, h.neck.to), Y = Fo(h),
+        le = Yt(Y, G) - Yt(Y, Math.max(P, 1) - 1);
+      return (P === 0 ? (M - 32) / (le + 0.72) : (M - 40) / le) >= Math.max(A.minFw, fwMa(h, A)) - 0.01;
+    },
     zoomBy: lt,
     get fw() {
       return w;
     },
+    get instrument() { return figure; },
     get scene() {
       return h;
     },
@@ -1988,7 +2180,14 @@ function tt(t, e = {}) {
         I = M.vert ? Math.max(A, ke) : A + ke,
         R = M.vert ? P + xe : Math.max(P, xe),
         S = i.cloneNode(!0);
-      (S.querySelector(".udf-l-cells")?.remove(), S.querySelector(".udf-l-cursor")?.remove());
+      S.querySelectorAll("[data-blot],.udf-l-cells,.udf-l-cursor,.udf-l-marks,.udf-n-pulse,.fw-bend-ink,.fb-bend-lock,.fw-visit,.m-was,.m-lab,.fb-calliper-layer").forEach(n => n.remove());
+      S.querySelectorAll("[data-sheet-ink]").forEach(n => n.removeAttribute("data-sheet-ink"));
+      S.querySelectorAll(".udf-n").forEach(mark => {
+        mark.classList.remove("fo-lit","is-sounding","is-air","is-hover","fw-spring");
+        mark.removeAttribute("data-fw-hit");
+        mark.removeAttribute("data-press");
+      });
+      S.querySelectorAll(".udf-string").forEach(n => n.style.removeProperty("visibility"));
       let j = o.cloneNode(!0),
         H = M.vert ? 0 : M.lh ? ke : 0,
         X = M.vert || M.lh ? 0 : A,
@@ -1998,16 +2197,20 @@ function tt(t, e = {}) {
       return `<svg xmlns="${Po}" width="${Me(I)}" height="${Me(R)}" viewBox="0 0 ${Me(I)} ${Me(R)}" class="${me}"><style>${g}</style><rect width="100%" height="100%" class="udf-export-bg"/><g transform="translate(${H},0)">${j.innerHTML}</g><svg x="${X}" y="${ie}" width="${Me(ke)}" height="${Me(xe)}" viewBox="${Me(we)} ${Me(ge)} ${Me(ke)} ${Me(xe)}">${S.innerHTML}</svg></svg>`;
     },
     destroy() {
-      (wt.disconnect(), nt(), camStop(), n.remove(), Et.legendEl?.remove());
+      window.removeEventListener("iv:fb-state", redrawState);
+      window.removeEventListener("resize", resizeMap);
+      (wt.disconnect(), camStop(), n.remove(), Et.legendEl?.remove());
     },
     frame(g, M) {
       kt(g, { ...M, auto: !0 });
     },
     nudge,
-    glide(f) {
+    landing,
+    glide(f,settle=true) {
       if (!h || !y || h.fixedFw || !isFinite(f)) return;
       f = Math.max(h.neck.from, Math.min(h.neck.to, f));
-      he() ? (camStop(), camPut(w, f)) : camGo(w, f);
+      if(settle && (e.managesState || h.selectString)) f=V(y,landing(D(y,f)-q()/2)+q()/2);
+      camGo(w, f);
       camPark();
     },
     park: camPark,

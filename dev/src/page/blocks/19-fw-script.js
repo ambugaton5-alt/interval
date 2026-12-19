@@ -3,7 +3,7 @@
    One chart language for the whole app, drawn from the same tokens as the neck:
    nut at the top (or a fret number when the shape moves up), low E on the left,
    × muted, ○ open, ink dots with the finger inside, a rounded bar for a barre,
-   and the chord root as the red diamond it is everywhere else. Under each string,
+   and the chord root as the same diamond as on the neck. Under each string,
    the chord tone it sounds (R, 3, 5, ♭7…), because this is a theory app. */
 (function (root) {
   const TUNING = [40, 45, 50, 55, 59, 64]; // E2 A2 D3 G3 B3 E4
@@ -190,8 +190,10 @@
     if (voiceMemo.size > 400) voiceMemo.delete(voiceMemo.keys().next().value);
     return v;
   }
-  // string weights for a chart: the neck's curve (thickness toward 1/frequency, part of the way), scaled down
+  // Use the neck's gauges, including re-entrant tunings. Standalone
+  // voicing callers can still supply just an array of open pitches.
   function gaugeOf(I) {
+    if (I.widths?.length === I.open.length) return I.widths;
     const op = I.open, hi = Math.max(...op), b = I.family === 'bass' ? 1.15 : I.family === 'ukulele' ? 1.0 : 0.8;
     const k = I.family === 'ukulele' ? 0.35 : 0.6;
     return op.map((m) => Math.max(b * 0.85, Math.min(2.1, b * Math.pow(2, (k * (hi - m)) / 12))));
@@ -350,89 +352,142 @@
   }
 
   // ---------------------------------------------------------------- drawing
-  const SX = 14, X0 = 15, Y0 = 24, FH = 17, R = 6.1;
+  // The rounded diamond projects 1.19 radii along each axis. Keep a
+  // strip of paper beside its neighbour and above the first fret.
+  const SX = 19, Y0 = 22, FH = 19.5, R = 7.45;
+  // Jam may draw the first grip while the app is still mounting.
+  function chartHand() {
+    try {
+      return root.interval?.api?.context.get().hand ??
+        JSON.parse(IntervalStore.get('interval.context.v1') || '{}').hand;
+    } catch { return 'right'; }
+  }
   const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-  // one light v1: the chord root is the marker table's diamond (the key's square turned 45 degrees, same corners).
-  // This used to scale without turning, so every chord chart drew its root as the key's home square.
-  function diamond(cx, cy, side, cls, extra) {
-    const h = side / 2, r = side * 0.17, c = Math.SQRT1_2;
-    const P = (x, y) => (cx + (x - y) * c * 0.9).toFixed(2) + ',' + (cy + (x + y) * c * 0.9).toFixed(2);
-    const a = r.toFixed(2);
-    return '<path class="' + cls + '"' + (extra || '') + ' d="M' + P(-h + r, -h) + 'L' + P(h - r, -h) + 'A' + a + ',' + a + ' 0 0 1 ' + P(h, -h + r) +
-      'L' + P(h, h - r) + 'A' + a + ',' + a + ' 0 0 1 ' + P(h - r, h) + 'L' + P(-h + r, h) + 'A' + a + ',' + a + ' 0 0 1 ' + P(-h, h - r) +
-      'L' + P(-h, -h + r) + 'A' + a + ',' + a + ' 0 0 1 ' + P(-h + r, -h) + 'Z"/>';
+  // The neck's contours in ink. Numbers share the same paper as the grid.
+  // The open string is a smaller outline above the nut.
+  function gripMark(s, x, y, radius, shape, open, finger, home, compact) {
+    const isRoot = shape === 'diamond';
+    const kind = open ? 'fw-c-open' : 'fw-c-dot';
+    const role = isRoot ? ' s-dia' : shape === 'square' ? ' s-sq' : '';
+    // Centre the visible strokes. Keep the full cap height inside a diamond.
+    const dx = [0,-.28,.09,.06,-.1][finger] || 0;
+    const label = finger ? '<text class="udf-n-label fw-c-fg" text-anchor="middle" font-size="12" transform="translate(' + dx + ' ' +
+      (isRoot ? 4.16 : 4.45) + ')' + (isRoot && !compact ? ' scale(.89 1)' : '') + '">' + esc(finger) + '</text>' : '';
+    const cue = isRoot && home ? '<path class="fw-c-home" d="' + root.IntervalMarks.homeCue(radius) + '"/>' : '';
+    return '<g class="udf-n k-note' + role + (open ? ' is-open' : '') + '" data-id="s' + s + '" transform="translate(' + x + ',' + y + ')">' +
+      '<path class="udf-n-shape ' + kind + (isRoot ? ' is-root' : '') + '" data-radius="' + radius +
+      '" data-s="' + s + '" d="' + root.IntervalMarks.path(shape, radius) + '"/>' + label + cue + '</g>';
   }
   function svg(v, opt) {
     opt = opt || {};
-    const NS = v.frets.length, rows = v.rows, W = X0 * 2 + SX * (NS - 1);
+    // Only a chart in a named key can identify the home note. Use the
+    // sounding pitches, including the capo and any short drone string.
+    const atHome = s => opt.homePc != null && (opt.pitches || v.midis)[s] != null && mod((opt.pitches || v.midis)[s],12) === opt.homePc;
+    const shapeAt = s => v.tones[s] === 'R' ? 'diamond' :
+      atHome(s) ? 'square' : 'circle';
+    const NS = v.frets.length, inst = IR();
+    const gauges = v.gauge || (inst?.strings === NS ? gaugeOf(inst) : null);
+    // Only trim unused rows in the Jam rail. Keep the full hand span.
+    const rows = opt.compact ? Math.max(3, Math.max(...v.frets) - v.base + 1) : v.rows;
+    // Reserve one position gutter across a row of grips, including the
+    // open shape. A two-digit fret should never shrink just one grid.
+    const position = opt.rowBase || v.base;
+    const X0 = position === 1 ? 10.5 : 14 + String(position).length * 7;
+    const W = X0 + SX * (NS - 1) + 10.5;
     // pc-uke-1 (6 Dec 2026): doubled notes are tied under the tone row. Two strings that sound exactly the same pitch
     // are tied "same" (a high-G uke's Am: string 4's A is the open A string's note again); on a ukulele an octave is
     // tied "8ve" too (low G's Am: the same grip, an octave apart), so the two tunings read differently on one grip.
     // Guitar octaves are everywhere and stay untied.
     const links = [];
     if (opt.tones !== false && v.midis) {
-      const fam = (IR() && IR().family) || '';
+      const fam = inst?.family || '';
       for (let a = 0; a < NS; a++) for (let b = a + 1; b < NS; b++) {
-        const x = v.midis[a], y = v.midis[b];
+        const x = (opt.pitches || v.midis)[a], y = (opt.pitches || v.midis)[b];
         if (x == null || y == null) continue;
         if (x === y) links.push({ a, b, k: 'same' });
         else if (fam === 'ukulele' && Math.abs(x - y) === 12) links.push({ a, b, k: '8ve' });
       }
     }
-    const H = Y0 + rows * FH + (opt.tones === false ? 8 : 22) + links.length * 12;
-    const lh = (() => { try { return !!(root.interval && root.interval.api && root.interval.api.context.get().hand === 'left'); } catch (e) { return false; } })();
+    const H = Y0 + rows * FH + (opt.tones === false ? 8 : 23) + links.length * 17;
+    const lh = chartHand() === 'left';
     const sx = (s) => X0 + (lh ? NS - 1 - s : s) * SX, fy = (f) => Y0 + (f - v.base + 0.5) * FH;
     const xLeft = Math.min(sx(0), sx(NS - 1)), xRight = Math.max(sx(0), sx(NS - 1));
     let o = '<svg class="fw-chart-svg" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">';
-    // frets and strings
-    for (let i = 0; i <= rows; i++) o += '<line class="fw-c-fret" x1="' + xLeft + '" x2="' + xRight + '" y1="' + (Y0 + i * FH) + '" y2="' + (Y0 + i * FH) + '"/>';
-    for (let s = 0; s < NS; s++) o += '<line class="fw-c-str" style="stroke-width:' + (v.gauge ? v.gauge[s] : (IR() && IR().strings === NS ? gaugeOf(IR())[s] : 1.5 - s * (0.7 / Math.max(1, NS - 1)))).toFixed(2) + '" x1="' + sx(s) + '" x2="' + sx(s) + '" y1="' + Y0 + '" y2="' + (Y0 + rows * FH) + '"/>';
-    if (v.base === 1) o += '<rect class="fw-c-nut" x="' + (xLeft - 0.8) + '" y="' + (Y0 - 3.6) + '" width="' + (SX * (NS - 1) + 1.6) + '" height="3.6" rx="1"/>';
-    else o += '<text class="fw-c-pos" x="' + (xLeft - 7) + '" y="' + (fy(v.base) + 3.2) + '" text-anchor="end">' + v.base + '</text>';
+    // Same dies as the neck. Let the pen run past the outside wires.
+    // The nut replaces the first rule, never a third stroke under it.
+    const left = xLeft - 2.5, right = xRight + 2.5;
+    if (v.base === 1) {
+      const span = ' x="' + left + '" width="' + (right - left) + '"';
+      o += '<rect class="fw-c-nut udf-nutp is-hair"' + span + ' y="' + (Y0 - 2.45) + '" height=".62"/>';
+      o += '<rect class="fw-c-nut udf-nutp is-heavy"' + span + ' y="' + (Y0 - .65) + '" height="1.3"/>';
+    } else o += '<text class="fw-c-pos" x="' + (xLeft - 11.5) + '" y="' + (fy(v.base) + 4) + '" text-anchor="end">' + v.base + '</text>';
+    for (let i = v.base === 1 ? 1 : 0; i <= rows; i++) {
+      const y = Y0 + i * FH;
+      o += '<line class="fw-c-fret udf-fret" x1="' + left + '" x2="' + right + '" y1="' + y + '" y2="' + y + '"/>';
+    }
+    for (let s = 0; s < NS; s++) {
+      const width = gauges ? gauges[s] : 1.5 - s * (.7 / Math.max(1, NS - 1));
+      o += '<line class="fw-c-str udf-string" data-s="' + s + '" style="stroke-width:' + width.toFixed(1) +
+        '" x1="' + sx(s) + '" x2="' + sx(s) + '" y1="' + (v.base === 1 ? Y0 : Y0 - 3.6) + '" y2="' + (Y0 + rows * FH + 3.5) + '"/>';
+    }
     // above the nut: open and muted
     v.frets.forEach((f, s) => {
-      const y = Y0 - 10.5;
-      if (f === null) o += '<path class="fw-c-mute" d="M' + (sx(s) - 3) + ' ' + (y - 3) + 'l6 6m0 -6l-6 6"/>';
-      else if (f === 0) o += v.tones[s] === 'R' ? diamond(sx(s), y, 7.4, 'fw-c-open is-root', ' data-s="' + s + '"') : '<circle class="fw-c-open" data-s="' + s + '" cx="' + sx(s) + '" cy="' + y + '" r="3.7"/>';
+      const y = 9;
+      if (f === null) o += '<path class="fw-c-mute" data-s="' + s + '" d="M' + (sx(s) - 3.7) + ' ' + (y - 3.7) + 'l7.4 7.4m0 -7.4l-7.4 7.4"/>';
+      else if (f === 0) o += gripMark(s, sx(s), y, 5.2, shapeAt(s), true, '', atHome(s));
     });
     // barre
     if (v.barre) {
       const b = v.barre;
-      const bh = R * 1.62;
+      const mini = Math.abs(b.to - b.from) === 1;
+      const bh = R * (mini ? .68 : .56);
       const bx0 = Math.min(sx(b.from), sx(b.to)), bx1 = Math.max(sx(b.from), sx(b.to));
-      o += '<rect class="fw-c-barre" x="' + (bx0 - R) + '" y="' + (fy(b.fret) - bh / 2) + '" width="' + (bx1 - bx0 + R * 2) + '" height="' + bh + '" rx="' + (bh / 2) + '"/>';
+      const by = fy(b.fret);
+      o += '<rect class="fw-c-barre" x="' + bx0 + '" y="' + (by - bh / 2) + '" width="' + (bx1 - bx0) + '" height="' + bh + '" rx="' + (bh / 2) + '"/>';
+      if (mini) {
+        const mx = (bx0 + bx1) / 2, lift = R * 1.18;
+        o += '<path class="fw-c-barre-arc" d="M' + (bx0 + 1.2) + ' ' + (by - R * .62) + ' Q' + mx + ' ' + (by - lift - 2.6) + ' ' + (bx1 - 1.2) + ' ' + (by - R * .62) + '"/>';
+      }
     }
     // fretted notes
+    const ancSet = opt.anchors ? new Set(opt.anchors) : null;
+    const slSet = opt.slides ? new Set(opt.slides) : null;
     v.frets.forEach((f, s) => {
       if (f === null || f === 0) return;
       const onBarre = v.barre && f === v.barre.fret && s >= v.barre.from && s <= v.barre.to;
-      const root = v.tones[s] === 'R';
       const cx = sx(s), cy = fy(f), fg = v.fingers[s] > 0 ? v.fingers[s] : '';
-      // strings held by the barre keep an invisible card, so each can carry its own light
-      if (onBarre && !root && s !== v.barre.from) { o += '<circle class="fw-c-dot is-under" data-s="' + s + '" cx="' + cx + '" cy="' + cy + '" r="' + R + '"/>'; return; }
-      if (root) o += diamond(cx, cy, R * 2 * 0.886 * 1.13, 'fw-c-dot is-root', ' data-s="' + s + '"');
-      else o += '<circle class="fw-c-dot" data-s="' + s + '" cx="' + cx + '" cy="' + cy + '" r="' + R + '"/>';
-      if (opt.labels !== 'none' && fg !== '') o += '<text class="fw-c-fg' + (root ? ' is-root' : '') + '" x="' + cx + '" y="' + (cy + 3.1) + '" text-anchor="middle">' + fg + '</text>';
+      // Every held string is individually playable. The line links the
+      // stops of a barre, with the finger number only at its leading end.
+      const label = opt.labels === 'none' || (onBarre && s !== v.barre.from) ? '' : fg;
+      const shape = shapeAt(s), rad = shape === 'diamond' ? 6.8 : R;
+      if (ancSet && ancSet.has(s)) o += '<circle class="fw-c-anchor" data-s="' + s + '" cx="' + cx + '" cy="' + cy + '" r="' + (rad + 2.3).toFixed(2) + '"/>';
+      else if (slSet && slSet.has(s)) o += '<circle class="fw-c-slide" data-s="' + s + '" cx="' + cx + '" cy="' + cy + '" r="' + (rad + 2.3).toFixed(2) + '"/>';
+      o += gripMark(s, cx, cy, rad, shape, false, label, atHome(s), opt.compact);
     });
     // tones under the strings
-    if (opt.tones !== false) v.tones.forEach((t, s) => {
+    if (opt.tones !== false) (opt.underLabels || v.tones).forEach((t, s) => {
       if (!t) return;
-      o += '<text class="fw-c-tone' + (t === 'R' ? ' is-root' : '') + '" x="' + sx(s) + '" y="' + (Y0 + rows * FH + 14) + '" text-anchor="middle">' + esc(t) + '</text>';
+      // A string name describes the tuning, not the stopped note above it.
+      const role = opt.underLabels ? '' : shapeAt(s) === 'diamond' ? ' is-root' : shapeAt(s) === 'square' ? ' is-home' : '';
+      const cls = t.length > 2 ? ' is-long' : /[\u266d\u266f\ud834\udd2b\ud834\udd2a]/.test(t) ? ' is-acc' : '';
+      o += '<text class="fw-c-tone' + role + cls + '" data-s="' + s + '" x="' + sx(s) + '" y="' + (Y0 + rows * FH + 17) + '" text-anchor="middle">' + esc(t) + '</text>';
     });
     links.forEach((k, i) => {
-      const y = Y0 + rows * FH + 21 + i * 12, xa = sx(k.a), xb = sx(k.b), x1 = Math.min(xa, xb), x2 = Math.max(xa, xb), m = (x1 + x2) / 2, gap = k.k === 'same' ? 11 : 9;
+      const y = Y0 + rows * FH + 25 + i * 17, xa = sx(k.a), xb = sx(k.b), x1 = Math.min(xa, xb), x2 = Math.max(xa, xb), m = (x1 + x2) / 2;
+      // Adjacent strings cannot fit the word between the two ticks.
+      const short = x2 - x1 < 30, gap = short ? 0 : k.k === 'same' ? 13 : 10;
       // a tie: two ticks up to the strings, a line between them broken by its word
       const tie = (yy) => 'M' + x1 + ' ' + (yy - 3.5) + 'V' + yy + 'H' + (m - gap) + 'M' + (m + gap) + ' ' + yy + 'H' + x2 + 'V' + (yy - 3.5);
       o += '<g class="fw-c-link is-' + (k.k === 'same' ? 'same' : 'oct') + '" data-a="' + k.a + '" data-b="' + k.b + '"><title>' + (k.k === 'same' ? 'The same note' : 'The same note, an octave apart') + '</title>' +
         // same pitch is the marker table's double line (a double ring on the neck); an octave a single one
         '<path d="' + tie(y) + (k.k === 'same' ? 'M' + x1 + ' ' + (y + 1.8) + 'H' + (m - gap) + 'M' + (m + gap) + ' ' + (y + 1.8) + 'H' + x2 : '') + '"/>' +
-        '<text x="' + m + '" y="' + (y + 2.4) + '" font-size="6.6" text-anchor="middle">' + (k.k === 'same' ? 'same' : '8ve') + '</text></g>';
+        '<text x="' + m + '" y="' + (y + (short ? 10 : 3.3)) + '" font-size="8.6" text-anchor="middle">' + (k.k === 'same' ? 'same' : '8ve') + '</text></g>';
     });
     return o + '</svg>';
   }
   function element(sym, opt) {
     opt = opt || {};
-    const v = voice(sym, opt.near);
+    const v = opt.voice || voice(sym, opt.near);
     if (!v) return null;
     const fig = document.createElement('figure');
     fig.className = 'fw-chart' + (opt.size ? ' is-' + opt.size : '');
@@ -447,16 +502,19 @@
     } catch (e) {}
     // F-044 + F-072: apply capo to chart playback pitches, respecting short strings (banjo 5th string)
     const ms = v.midis.map((m, s) => (m === null ? null : m + Math.max(0, capo - (starts[s] || 0))));
+    opt = { ...opt, pitches:ms };
     fig.dataset.midis = ms.map((m) => (m === null ? '' : m)).join(',');
     fig.dataset.pcs = ms.filter((m) => m !== null).map((m) => mod(m, 12)).join(',');
     const names = v.frets.map((f) => (f === null ? 'x' : f)).join(' ');
-    fig.setAttribute('role', 'img');
+    fig.setAttribute('role', opt.interactive ? 'button' : 'img');
+    if (opt.interactive) fig.tabIndex = 0;
     const simp = v.simplified ? (v.chord.q ? v.chord.letter + (v.chord.acc > 0 ? '♯' : v.chord.acc < 0 ? '♭' : '') + v.chord.q : v.chord.letter + (v.chord.acc > 0 ? '♯' : v.chord.acc < 0 ? '♭' : '')) : '';
     fig.setAttribute('aria-label', sym + ' chord chart, low to high strings: ' + names + (v.base > 1 ? ', from fret ' + v.base : '') + (capo ? ', capo ' + capo : '') + (simp ? ', simplified to ' + simp : '') + (notStd ? ', shown in standard tuning' : ''));
     fig.innerHTML = (opt.caption === false ? '' : '<figcaption><b>' + esc(sym).replace(/([♭♯])/g, '<span class="fw-c-acc">$1</span>') + '</b>' + (opt.num ? '<i>' + esc(opt.num) + '</i>' : '') + (capo ? '<small class="fw-c-note" title="Capo ' + capo + ': shape sounds ' + capo + ' fret' + (capo > 1 ? 's' : '') + ' higher">capo ' + capo + '</small>' : '') + (simp ? '<small class="fw-c-note" title="This chart leaves out the extension; the band still plays the full chord">as ' + esc(simp) + '</small>' : '') + (notStd ? '<small class="fw-c-note" title="Chord shapes are drawn for standard tuning">std tuning</small>' : '') + '</figcaption>') + svg(v, opt);
+    if (fig.querySelector('.fw-c-home')) fig.setAttribute('aria-label', fig.getAttribute('aria-label') + ', home and root');
     return fig;
   }
-  const api = { parse, voice, svg, element, TUNING };
+  const api = { parse, voice, svg, element, TUNING, GEOM: { SX, Y0, FH, R } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FWChart = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -548,23 +606,23 @@
   const ACC = /([\u266D\u266E\u266F]|\uD834[\uDD2A\uDD2B])/u;
   function label(t) {
     const s = t.textContent || '';
-    if (t.__fwS === s) return;
+    const size = t.getAttribute('font-size');
+    if (t.__fwS === s && t.__fwSize === size) return;
+    t.__fwSize = size;
     const chars = [...s];
     const n = chars.length;
     if (t.getAttribute('data-fw-n') !== String(n)) t.setAttribute('data-fw-n', String(n));
-    if (!ACC.test(s)) { t.__fwS = s; return; }
+    if (!ACC.test(s)) { t.removeAttribute('dx'); t.__fwS = s; return; }
     const fs = parseFloat(t.getAttribute('font-size')) || parseFloat(getComputedStyle(t).fontSize) || 14;
-    const lift = (fs * 0.16).toFixed(2);
+    const lift = (fs * 0.11).toFixed(2);
     const NS = 'http://www.w3.org/2000/svg';
     while (t.firstChild) t.removeChild(t.firstChild);
     let raised = false;
-    const accFirst = ACC.test(chars[0] || '');
-    const accLast = ACC.test(chars[chars.length - 1] || '');
-    const optDx = accFirst && !accLast ? (-fs * 0.045).toFixed(2) : (!accFirst && accLast ? (fs * 0.055).toFixed(2) : '');
-    if (optDx) t.setAttribute('dx', optDx); else t.removeAttribute('dx');
+    t.removeAttribute('dx');
     for (const ch of chars) {
       const sp = document.createElementNS(NS, 'tspan');
       sp.textContent = ch;
+      if (t.firstChild && (raised || ACC.test(ch))) sp.setAttribute('dx', (fs * .085).toFixed(2));
       if (ACC.test(ch)) { sp.setAttribute('class', 'fw-acc'); sp.setAttribute('font-size', '0.72em'); if (!raised) { sp.setAttribute('dy', '-' + lift); raised = true; } }
       else if (raised) { sp.setAttribute('dy', lift); raised = false; }
       t.appendChild(sp);
@@ -607,13 +665,14 @@
   const C = window.FWChart;
   const txt = (el) => (el ? el.textContent.trim() : '');
   function strip(host, items, place) {
-    const cpNow = (() => { try { return Math.max(0, +(window.interval && window.interval.api && window.interval.api.context.get().capo) || 0); } catch (e) { return 0; } })();
-    const sig = cpNow + '::' + items.map((i) => i.sym + '|' + (i.num || '')).join(';');
+    const ctx = window.interval?.api?.context?.get?.() || {};
+    const homePc = host.dataset.homePc == null ? undefined : +host.dataset.homePc;
+    const sig = [ctx.capo,ctx.tuning,ctx.hand,ctx.instrument,homePc].join('|') + '::' + items.map((i) => i.sym + '|' + (i.num || '')).join(';');
     let s = host.__fwStrip;
     if (!s || !s.isConnected) { s = document.createElement('div'); s.className = 'fw-chartstrip'; s.setAttribute('role', 'list'); s.setAttribute('aria-label', 'Chord charts'); place(s); host.__fwStrip = s; s.__sig = ''; }
     if (s.__sig !== sig) {
       s.__sig = sig;
-      s.replaceChildren(...items.map((i, k) => { const e = C && C.element(i.sym, { num: i.num, caption: i.caption }); if (e) { e.setAttribute('role', 'listitem'); e.dataset.i = String(k); } return e; }).filter(Boolean));
+      s.replaceChildren(...items.map((i, k) => { const e = C && C.element(i.sym, { num: i.num, caption: i.caption, homePc }); if (e) { e.setAttribute('role', 'listitem'); e.dataset.i = String(k); } return e; }).filter(Boolean));
     }
     return s;
   }
@@ -670,22 +729,71 @@
     if (q === 'on') IntervalStore.remove('interval.lit');
     off = IntervalStore.get('interval.lit') === 'off';
   } catch (e) {}
+  // Jam auditions can originate at a keyboard cursor without a pointer.
+  // Wait for the note event before giving an empty fret a visiting stone.
+  let keyCell;
+  addEventListener('fw-press', e => {
+    if (e.detail?.state === 'key') {
+      keyCell=e.target;
+      queueMicrotask(()=>keyCell=null);
+    }
+  });
+  addEventListener('ivl-notes', ({detail:d})=>{
+    if (!d?.midis?.length) return;
+    if (d.src==='audition') {
+      const cell=keyCell;
+      if (cell) {
+        const {s,f}=cell.dataset;
+        setTimeout(()=>{
+          if (!cell.isConnected) return;
+          const g=window.__fwTouch?.visit(cell.closest('.udf-scroller'),+s,+f,d.midis[0],{hit:true,delay:0});
+          if (!g?.matches('.udf-n')) return;
+          if (!cell.closest('.ivl-lit')) flatNote(g,d.dur);
+          else g.dispatchEvent(new CustomEvent('fw-press',{bubbles:true,detail:{state:'strike'}}));
+        },(window.IntervalFeel?.lastLatency||0)*1000);
+      }
+      return;
+    }
+    // No renderer on flat boards. Preserve Jam's played pitches and sample order.
+    const board=document.querySelector('.iv-jam-neck .udf-board:not(.ivl-lit)');
+    if (!board) return;
+    const t=window.IntervalBand?.transport;
+    function play() {
+      if (!board.isConnected || board.matches('.ivl-lit') || d.frames && d.gen!==t?.gen) return;
+      const tuning=board.__udf?.instrument?.midi;
+      if (!tuning) return;
+      const marks=Array.from(board.querySelectorAll('.udf-n[data-id]:not(.k-ghost,.is-dim,.k-target,.k-chromatic)'));
+      const pitch=k=>tuning[k.dataset.s]+Number(k.dataset.f);
+      const exact=marks.some(k=>d.midis.includes(pitch(k)));
+      for(const k of marks) {
+        const j=d.midis.findIndex(m=>exact ? m===pitch(k) : (m-pitch(k))%12===0);
+        if(j<0)continue;
+        const wait=d.frames ? 1000*(d.frames[j]-t.nowFrame())/t.sr : 0;
+        if(wait>0)setTimeout(()=>{if(d.gen===t.gen)flatNote(k,d.dur)},wait);
+        else flatNote(k,d.dur);
+      }
+    }
+    requestAnimationFrame(play);
+  });
+  function flatNote(el,dur=1.2) {
+    const id=el.dataset.fwHit=String(performance.now());
+    setTimeout(()=>{if(el.dataset.fwHit===id)delete el.dataset.fwHit},dur*1000);
+  }
   const status = (state, reason) => {
     window.IntervalLit = { state, reason: reason || '', label: state === 'on' ? 'On' : state === 'lite' ? 'On (simplified for this device)' : 'Off \u2014 ' + (reason || 'unavailable'),
       // diagnostics and tests: measure every surface again and rebuild its shadow field from nothing (no incremental reuse)
       rebuild: () => { for (const s of surfaces.values()) if (s && s.ready) { s.sdPrev = null; s.geoSig = ''; s.schedule(true); } } };
     try { document.documentElement.dataset.lit = state === 'lite' ? 'on' : state; } catch (e) {}
   };
-  if (off) { status('off', 'switched off on this device'); return; }
-  if (typeof window === 'undefined' || !window.WebGLRenderingContext) { status('off', 'this browser has no WebGL'); return; }
-  status('starting');
+  if (off) status('off', 'switched off on this device');
+  else if (!window.WebGLRenderingContext) { off=true; status('off', 'this browser has no WebGL'); }
+  else status('starting');
 
   const MAX_ACTIVE = 6;
   const RMQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   const NL = 6; // lamps per board
   const SHEET_NIGHT = 0.8649; // one surface v1: the bare sheet's exposure by night (dev/render/folio_sheet.py.txt solves it; paper/folio/sheet.json)
   const TH_CARD = 3.15; // a card's thickness in board units (the shaders' TH)
-  const CARRY_LIFT = 7; // press v1: how far above the paper a card carried by a slide rides (a sounding tap peaks near 9)
   const LAMP = [0.846, 0.352, 0.078]; // #EDA04F, linear (stencil light v1: a touch less warm than #E8953A)
   const INK_SEL = '.udf-l-bg rect.udf-regband, .udf-l-bg rect.udf-open-cradle, .udf-l-regions rect.udf-region, .udf-l-frets line.udf-fret, .udf-l-frets line.udf-warp-seam, .udf-l-frets line.udf-nut, .udf-l-frets rect.udf-nutp, .udf-l-strings line.udf-string, .udf-l-pills rect.udf-tab, .udf-l-inlays circle.udf-inlay, .udf-l-numbers text.udf-fretnum, .udf-l-capo rect.udf-capozone, .udf-l-capo rect.udf-capo'; // ink on lit paper v3: entire fretboard plate including engraved inlays is printed in archival ink directly into the lit cotton rag sheet
   const TINT = { tonic: '#E2725B', a: '#E8C25A', b: '#8FB0CF', note: '#ECE4D6' };
@@ -741,7 +849,7 @@ uniform vec4 u_L[NL];
 uniform vec4 u_T[NL];
 uniform vec3 u_C[NL];
 uniform vec4 u_G[NL];   // marker glass v1: colour light takes crossing this card (max 1); w: how much its dye passes (0 = do not repaint)
-uniform vec4 u_F[NL];   // the card's own fill (linear); w: its swell now over its swell when measured
+uniform vec4 u_F[NL];   // Card fill and swell. Negative w encodes the split stone's second lamp and axis.
 uniform float u_n;
 uniform float u_glow;
 uniform float u_amb;
@@ -801,21 +909,50 @@ uniform sampler2D u_ink;
 uniform vec3 u_base;
 uniform float u_tooth;
 uniform float u_night;
-uniform vec4 u_R[8];
-uniform vec4 u_RC[8];
-uniform float u_rn;
-uniform vec4 u_IN[16]; // Folio v2: 3D physically inset fret inlays (x, y, r in board units)
-uniform float u_inN;
 uniform vec4 u_D;    // press v1: the card a finger is pressing (x, y, shape, size)
 #ifdef LIVE
 //@F0
 #endif
 uniform float u_Dd;  // and how far it is pressed into the paper (0 to 1)
-float matSD(vec2 q){
-  float d = 100000.0;
-  for (int i = 0; i < 8; i++) { if (float(i) < u_rn) { vec4 R = u_R[i]; d = min(d, sdBox(q - R.xy, R.zw, min(u_RC[i].a, min(R.z, R.w)))); } }
-  return d;
+// Unit radius. The plane of the sheet stays fixed. E is the control.
+float clayEdge(vec2 p,float kind){
+  if(kind==1. || kind>2.5)return length(p)-1.;
+  vec2 a=abs(p);
+  if(kind==1.25){
+    // Rounded regular hexagon, flat on top. Keep the flats long even at 20 px.
+    float r=.305;
+    float apothem=.902;
+    vec2 side=vec2(-.8660254,.5);
+    a.x*=.911;
+    a-=2.*min(dot(side,a),0.)*side;
+    float h=apothem-r;
+    a-=vec2(clamp(a.x,-.57735027*h,.57735027*h),h);
+    return length(a)*sign(a.y)-r;
+  }
+  bool root=kind==2.;
+  float outer=.918;
+  float r=.477;
+  if(root){
+    // Round the four points before easing the sides. Limit the vertical
+    // reach independently so the tips clear notes on the next string.
+    outer=.875;
+    r=.376;
+    float tip=1.41421356*(outer-r)+r;
+    vec2 v=p*tip/vec2(1.115,1.);
+    a=abs(vec2(v.x+v.y,v.x-v.y)*.70710678);
+  }
+  vec2 b=a-vec2(outer-r);
+  float sd=length(max(b,0.))+min(max(b.x,b.y),0.)-r;
+  // A small amount of continuous curvature on the square's four flanks.
+  if(!root)sd=mix(sd,length(p)-outer,.24);
+  return sd;
 }
+
+float castEdge(vec2 q,float t,float s,float flag){
+  if(flag<0.)return clayEdge(q/(13.*s),t)*13.*s;
+  return sdShape(q,t,s);
+}
+
 void main(){
   vec2 p = gl_FragCoord.xy / u_dpr;
   vec2 pu = p * u_unit;
@@ -835,15 +972,19 @@ void main(){
   vec2 ko = Lk.xy / Lk.z;
   // printed matter (strings, frets, nut, capo, inlays, side dots, numbers, tabs) is expensive archival ink pressed into the cotton tooth
   vec4 ik = texture2D(u_ink, uv);
-  float icov = ik.a * clamp(1.0 - 0.28 * (form - 0.5) * u_tooth - 0.042 * fib * u_tooth, 0.0, 1.0);
+  float glift = smoothstep(-0.18, 0.36, (form - 0.5) * 2.2 + fib * 0.22) * (1.0 - ik.a) * smoothstep(0.02, 0.30, ik.a) * 0.24 * min(u_tooth, 1.0);
+  float icov = max(0.0, ik.a * clamp(1.0 - 0.28 * (form - 0.5) * u_tooth - 0.042 * fib * u_tooth, 0.0, 1.0) - glift);
 #ifdef LIVE
 //@F7
 #endif
   vec3 inkAlb = toLin(ik.rgb);
-  // subtle letterpress ink-meniscus density boost at stroke edges on day paper
-  float edgePool = ik.a * (1.0 - ik.a) * 4.0 * (1.0 - u_night);
-  inkAlb *= 1.0 - edgePool * 0.08;
-  alb = mix(alb, inkAlb, icov);
+  // One ink film follows the fibre field across rules, letters and washes.
+  // Extra absorption in porous half-tones vanishes at full coverage and at night.
+  float depth = clamp(.50 + .22*fib + .36*(form-.5),0.,1.);
+  float wash = icov * (1.-icov) * (1. - u_night);
+  vec3 dye = min(inkAlb / max(alb,vec3(.001)),vec3(1.));
+  vec3 scatter = alb * (1. - dye) * (1. - sqrt(dye));
+  alb = max(vec3(0.), mix(alb,inkAlb,icov) - wash * (.32+.24*depth) * scatter);
   // expensive archival ink absorbed into the cotton tooth: follows the paper grain with a whisper-subtle letterpress deboss (never embossed like a 3D rod!)
   vec2 ipx = vec2(u_dpr) / u_res;
   vec2 ig = vec2(texture2D(u_ink, uv + vec2(ipx.x, 0.0)).a - texture2D(u_ink, uv - vec2(ipx.x, 0.0)).a,
@@ -870,6 +1011,7 @@ if (float(j) < u_n) {
     vec2 q = pu - L.xy;
     float sdo = sdShape(q, u_T[j].x, u_T[j].y);
     float on = step(0.03, L.w) * step(0.0, sdo) * (1.0 - step(4.5, u_T[j].x));
+    if(u_T[j].w<0.) on=0.;
     float hgt = L.w + TH;
     float w = 0.5 + hgt * 0.5;
     Vk *= 1.0 - on * (1.0 - smoothstep(-w, w, sdShape(q + ko * hgt, u_T[j].x, u_T[j].y))) * 0.80 * clamp(L.w / 2.5, 0.0, 1.0);
@@ -905,13 +1047,6 @@ if (float(j) < u_n) {
   vec3 aCol = mix(vec3(0.981, 0.996, 1.023), vec3(1.0), u_night);
   vec3 rad = alb * (kCol * Ik * ndk * Vk * win + aCol * mix(0.49, 0.55, u_night) * ao * mix(1.0, win, 0.5)) + kCol * ggx(n, Ls, rgh, f0) * Ks * Vk * ns * mix(mix(0.34, 0.54, u_night), 0.44, ifilm);
 
-  // the mat: a window cut in a lifted sheet over the page
-  if (u_rn > 0.5) {
-    float dW = matSD(pu);
-    float pen = mix(1.6, 2.6, u_night);
-    float inW = 1.0 - smoothstep(-pen, pen, dW);
-    rad *= mix(mix(0.78, 0.50, u_night), 1.0, inW);
-  }
   // day: the room is exposed a little below paper-white, as a camera would with a lamp in shot,
   // so a lamp has headroom to brighten the sheet instead of only tinting it
 #ifdef LIVE
@@ -920,6 +1055,7 @@ if (float(j) < u_n) {
   rad *= mix(0.84, 1.0, u_night);
 #endif
   float Kphi = KPHI / u_amb * u_glow;
+  float sheetAlpha = 1., sheetSpill = 0.;
   vec3 glowD = vec3(0.0); vec3 glowS = vec3(0.0);
   for (int j = 0; j < NL; j++) {
 if (float(j) < u_n) {
@@ -927,8 +1063,9 @@ if (float(j) < u_n) {
     float ty = u_T[j].x; float sc = u_T[j].y;
     float phi = L.z * Kphi * sizeGain(sc, u_T[j].z, 0.8 + 0.8 * L.w, ty);
     vec2 q = pu - L.xy;
-    float sd = sdOwn(pu, q, ty, sc);
+    float sd = u_T[j].w<0. ? castEdge(q,ty,sc,u_T[j].w) : sdOwn(pu,q,ty,sc);
 #ifdef LIVE
+//@F12
     float on = step(0.002, L.z) * clamp(0.5 + sd * u_dpr / u_unit, 0.0, 1.0); // edge aa v1: over one device px
 #else
     float on = step(0.002, L.z) * step(0.0, sd);
@@ -949,13 +1086,13 @@ if (float(j) < u_n) {
     if (alive > 0.0 && u_occl > 0.0) {
     for (int s = 0; s < 22; s++) {
       float t = (float(s) + 0.5) / 22.0;
-      float hw = smoothstep(TH + 0.5, TH - 0.5, hlOcc * t);
+      float hw = 1.0 - smoothstep(TH - 0.5, TH + 0.5, hlOcc * t);
       if (hw <= 0.0) break;
       vec2 Q = pu - q * t;
       float dq = sdfAt(Q);
       float cone = 0.35 + RE * 0.65 * t;
       if (dq >= cone) continue;          // nothing close enough to shade; inside this lamp's card dq < 0
-      float sdj = (ty > 5.5) ? sdShape(Q - L.xy, 1.0, sc) : (ty > 2.5) ? 1000.0 : sdShape(Q - L.xy, ty, sc); // a cutout never shades its own lamp
+      float sdj = (ty > 5.5) ? sdShape(Q - L.xy, 1.0, sc) : (ty > 2.5) ? 1000.0 : castEdge(Q - L.xy, ty, sc,u_T[j].w); // a cutout never shades its own lamp
       alive *= step(0.0, sdj);
       if (alive <= 0.0) break;           // inside the lamp's own card: nothing further shades
       float use = step(dq + 1.0, sdj) * u_occl;
@@ -965,7 +1102,7 @@ if (float(k) < u_n) {
         vec4 L2 = u_L[k];
         float other = (k == j) ? 0.0 : 1.0;
         float lifted = step(1.5, L2.w);
-        float under = 1.0 - step(dq + 1.0, sdShape(Q - L2.xy, u_T[k].x, u_T[k].y));
+        float under = 1.0 - step(dq + 1.0, castEdge(Q - L2.xy, u_T[k].x, u_T[k].y,u_T[k].w));
         use *= 1.0 - other * lifted * under;
 }
       }
@@ -975,17 +1112,19 @@ if (float(k) < u_n) {
     }
 #endif
     float direct = on * phi * ndl / r2 * vis * mix(0.82, 1.0, u_night);
+    vec3 castDye=u_C[j];
 #ifdef LIVE
 //@F8
 #endif
     // Crisp, shadowed edge transmission (tightened so paper tooth & radial cone shadows stay razor-clear!)
     float sss = on * phi * vis * 0.0075 * exp(-sd / 1.7) / (hl * hl + RE * RE) * (1.0 - m) * mix(0.58, 0.92, u_night);
     sss *= (ty > 2.5) ? clamp(RE * RE * 6.0 / r2, 0.0, 1.0) : 1.0;
-    float isMk = (1.0 - step(2.5, ty)) * step(0.001, u_G[j].w);
+    if(u_T[j].w<0.)sss=0.;
+    float isMk = step(0.,u_T[j].w) * (1.0 - step(2.5, ty)) * step(0.001, u_G[j].w);
     vec3 gC = u_G[j].rgb * max(u_C[j].r, max(u_C[j].g, u_C[j].b));
     float em = on * vis * L.z * Kphi * 0.009 / (RE * RE) * GLASS_EM * gPass(u_G[j].w) * (0.38 * exp(-sd / 1.35)) * (0.55 + 0.45 * ndl) * (1.0 - m) * isMk;
-    glowD += u_C[j] * direct + mix(u_C[j], gC, GLASS_WALL * isMk) * sss + gC * em;
-    glowS += u_C[j] * (ggx(nl, l, rgh, f0) * direct * mix(1.0, 1.65, ifilm));
+    glowD += castDye * direct + mix(castDye, gC, GLASS_WALL * isMk) * sss + gC * em;
+    glowS += castDye * (ggx(nl, l, rgh, f0) * direct * mix(1.0, 1.65, ifilm));
 }
   }
 #ifdef LIVE
@@ -995,16 +1134,21 @@ if (float(k) < u_n) {
   // Photographic per-channel filmic shoulder on the paper sheet (preserves crisp shadow grain and natural amber->gold->white pools!)
   vec3 kn = vec3(0.86);
   vec3 col = mix(rad, kn + (1.0 - kn) * (1.0 - exp(-(rad - kn) / (1.0 - kn))), step(kn, rad));
+#ifdef LIVE
+  if(u_room.x>.5) col=afterlightDisplay(rad,u_vnight);
+  else
+#endif
   col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
 #ifdef LIVE
 //@F5
 #endif
   col += (hash(gl_FragCoord.xy + 0.5) - 0.5) / 255.0;
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(col, sheetAlpha);
 }
 `;
   // Over the neck: warm light landing on ink, strings and cards (screen-blended)
   const OVER = COMMON + LIGHTING + `
+uniform bool u_clay;
 uniform float u_mode;
 uniform float u_onight;
 uniform float u_route;
@@ -1031,6 +1175,7 @@ if (float(j) < u_n) {
     float hl = 0.8 + 0.8 * L.w;
     float phi = L.z * Kphi * step(0.002, L.z) * sizeGain(u_T[j].y, u_T[j].z, hl, u_T[j].x);
     vec2 q = pu - L.xy;
+    if(u_T[j].w<0.)continue;
     float sd = sdOwn(pu, q, u_T[j].x, u_T[j].y);
 #ifdef LIVE
     float inside = clamp(0.5 - (sd + 0.8 * step(5.5, u_T[j].x)) * u_dpr / u_unit, 0.0, 1.0); // edge aa v1
@@ -1051,6 +1196,7 @@ if (float(j) < u_n) {
     float E = phi * clamp(dot(n, l), 0.0, 1.0) / r2;
 #ifdef LIVE
     float face = mix(0.5, 0.3, m);           // bulb v2 (Folio): the frosted bulb, hung under a lifted card, lights its neighbours' faces
+    if (u_clay) face = mix(0.41, 0.11, m);
 #else
     float face = mix(0.5, 0.09, m);          // strings and ink take the light; printed cards stay matte
 #endif
@@ -1089,6 +1235,7 @@ if (float(j) < u_n) {
   // a neighbour's printed face may warm only faintly: light never repaints another marker
 #ifdef LIVE
   float cap = mix(0.8, 0.24, m * (1.0 - rim)); // bulb v2: a neighbour warms as the path-traced bulb warms it; dodge keeps its label's contrast
+  if (u_clay) cap = .50 * (1. - m);
 #else
   float cap = mix(0.8, 0.06, m * (1.0 - rim));
 #endif
@@ -1118,7 +1265,7 @@ uniform sampler2D u_mask;
 uniform sampler2D u_paper;
 uniform vec4 u_P;   // centre x, y (units, y up), lamp intensity, the card's swell now over its swell when measured
 uniform vec4 u_S;   // shape type, size against the median card, dilation (css px), 1 = light label
-uniform vec4 u_Gc;  // the lamp's colour after crossing this dye (max 1); w: how much the dye passes
+uniform vec4 u_Gc;  // second glaze on a shared stop, w = direction toward the bridge
 uniform vec4 u_Fc;  // the card's own fill (linear)
 uniform vec4 u_Ic;  // the label's ink (linear); w: the face's luminance limit (light label) or floor (dark label)
 uniform vec4 u_K;   // stencil light v1: x half the outline stroke (css px), y 1 = a light outline, z 1 = dark card lit through its cuts, w 1 = outline painted under the fill
@@ -1195,7 +1342,10 @@ void main(){
   thick += TR_CRUSH * exp(-inCut / 0.75);
   // 3. Beer-Lambert per channel. The fill's reflectance stands in for its dye; a dark neutral stock (carbon and
   //    mixed dyes) loses blue first and red last, so black paper over a lamp glows ember, never grey or tan.
-  vec3 fl = clamp(u_Fc.rgb, 0.003, 1.0);
+  float seam = u_Gc.w > 1.5 ? -q.y : q.x * u_Gc.w;
+  float feather = .55 * u_unit / (u_dpr * sw);
+  vec3 pigment = u_Gc.w == 0. ? u_Fc.rgb : mix(u_Fc.rgb,u_Gc.rgb,smoothstep(-feather,feather,seam));
+  vec3 fl = clamp(pigment, 0.003, 1.0);
   vec3 tau = -log(fl);
   float mxF = max(fl.r, max(fl.g, fl.b)), mnF = min(fl.r, min(fl.g, fl.b));
   float neutral = 1.0 - smoothstep(0.22, 0.40, (mxF - mnF) / (mxF + 0.02));   // a warm black or a cream is still plain stock
@@ -1227,7 +1377,7 @@ void main(){
   //    The front is also lit by the pool round the card, so what it reflects is warmed by the lamp: as a note dies the
   //    card cools through amber back to its own colour instead of passing through grey
   float dom = 1.0 - exp(-6.0 * E);   // exposure is set for the whole card, not per pixel: the rim stays dimmer
-  vec3 refl = u_Fc.rgb * mix(vec3(1.0), lampC, dom * mix(0.35, 0.22, u_night)); // iv-black-paper v1: the front faces the room, not the pool
+  vec3 refl = pigment * mix(vec3(1.0), lampC, dom * mix(0.35, 0.22, u_night)); // the front faces the room
   vec3 x = refl * mix(1.0, mix(mix(0.85, 0.55, neutral), mix(0.8, 0.97, neutral), u_night), dom) + trans; // iv-black-paper v1: a lit white card is a lantern, not a brown disc
   // the label is the point: keep it at 3:1 or better against the lit face (below, after the film)
   float lum = dot(x, vec3(0.2126, 0.7152, 0.0722));
@@ -1284,7 +1434,7 @@ void main(){
   vec3 ink = (u_S.w > 0.5) ? u_Ic.rgb + trans * 0.10 : u_Ic.rgb * 0.8 + trans * 0.015;
   vec3 lit = mix(x, ink, lab);
   // as the light dies the face returns to the card's own colours, then hands back to the drawing
-  vec3 rest = mix(u_Fc.rgb, u_Ic.rgb, lab);
+  vec3 rest = mix(pigment, u_Ic.rgb, lab);
 #ifdef LIVE
 //@F11
 #endif
@@ -1318,12 +1468,12 @@ void main(){
     // what the cut shows: the page under the card, lit by the lamp right there (and by the room)
     vec3 seen = u_Ic.rgb * mix(1.0, 0.3, dom) + lampC * E * mix(0.7, 1.0, lobe) * 1.7 * mix(0.75, 1.0, heart); // stencil light v1.1
     seen = mix(seen, kn + (1.0 - kn) * (1.0 - exp(-(seen - kn) / (1.0 - kn))), step(kn, seen));
-    vec3 body = u_Fc.rgb + vec3(1.0, 0.36, 0.08) * lampC.r * E * mix(0.7, 1.0, lobe) * 1.4 * fr;
+    vec3 body = pigment + vec3(1.0, 0.36, 0.08) * lampC.r * E * mix(0.7, 1.0, lobe) * 1.4 * fr;
 #ifdef LIVE
 //@F6
 #endif
     lit = mix(body, seen, cut);
-    rest = mix(u_Fc.rgb, u_Ic.rgb, cut);
+    rest = mix(pigment, u_Ic.rgb, cut);
   }
   // marker states v1: the face fades with its light, so the drawn card (its rim, its current state) shows through as it dies
   float hand = smoothstep(0.0, 0.12, E);
@@ -1387,10 +1537,12 @@ void main(){
     } catch (e) { return false; }
   }
   const NO_ANIMS = [];
+  function animationsOf(el, idx) {
+    return idx && el.getRootNode()===document ? idx.get(el)||NO_ANIMS : el.getAnimations?.()||NO_ANIMS;
+  }
   function fadeTo(el, prop, idx) {
     try {
-      const list = idx && el.getRootNode() === document ? idx.get(el) || NO_ANIMS : el.getAnimations ? el.getAnimations() : NO_ANIMS;
-      for (const a of list) {
+      for (const a of animationsOf(el,idx)) {
         if (a.transitionProperty !== prop || a.playState === 'finished' || !a.effect) continue;
         const kf = a.effect.getKeyframes(), last = kf[kf.length - 1];
         const key = prop.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
@@ -1495,7 +1647,7 @@ void main(){
   const ctxJSON = (k) => { try { return JSON.parse(IntervalStore.get(k) || '{}'); } catch (e) { return {}; } };
   // room v1: the tuning comes from the instruments registry (05-iv-instruments.js, on the page before this script); the
   // nine-tuning table kept here for a page without it is gone
-  const tuning = () => window.IntervalInstruments.current().midi;
+  const tuning = svg => svg.closest(".udf-board")?.__udf?.instrument?.midi || window.IntervalInstruments.current().midi;
   const capo = () => +ctxJSON('interval.context.v1').capo || 0;
   // room v1: a canvas set to print as an SVG <text> is styled (face, anchor, tracking), once for the two passes that redraw labels
   function typeOf(x, cs) {
@@ -1558,7 +1710,7 @@ void main(){
   })();
 
   let lastAppSound = -1e9, lastAud = null;
-  window.addEventListener('ivl-notes', () => { lastAppSound = performance.now(); }, true);
+  if (!off) window.addEventListener('ivl-notes', () => { lastAppSound = performance.now(); }, true);
 
   // ------------------------------------------------------------------ the one renderer every diagram shares
   const Engine = (() => {
@@ -1579,7 +1731,8 @@ void main(){
         canvas.width = 2; canvas.height = 2;
         gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: false });
         if (!gl) throw new Error('WebGL unavailable');
-        canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); failed = true; gl = null; lost = true; status('off', 'the graphics context was lost; it comes back when you return'); for (const s of surfaces.values()) if (s) s.drop(); });
+        canvas.addEventListener('webglcontextrestored', retry);
+        canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); failed = true; gl = null; lost = true; status('off', 'the graphics context was lost; it comes back when you return'); for (const s of surfaces.values()) if (s && !s.pcTrace) s.drop(); });
         const sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x) || 'compile'); return x; };
         lod = !!gl.getExtension('EXT_shader_texture_lod');
         const head = (l) => (lod ? '#extension GL_EXT_shader_texture_lod : enable\n#define HAS_LOD 1\n#define SDFTEX(uv) texture2DLodEXT(u_sdf, uv, 0.0)\n' : '#define SDFTEX(uv) texture2D(u_sdf, uv)\n') + '#define NL ' + NL + '\n' + (l ? '#define LITE 1\n' : '') + (FL ? '#define LIVE 1\n' : '');
@@ -1592,7 +1745,7 @@ void main(){
         };
         const prog = (fs, names) => { try { return prog1(head(lite) + fs, names); } catch (e) { if (lite) throw e; console.warn('[interval lit] full shader failed, using lite:', e && e.message); lite = true; return prog1(head(true) + fs, names); } };
         const shared = ['u_res', 'u_dpr', 'u_size', 'u_unit', 'u_mask', 'u_sdf', 'u_L', 'u_T', 'u_C', 'u_G', 'u_F', 'u_glow', 'u_amb', 'u_n', 'u_occl', 'u_nlift'];
-        P = { glass: (() => { try { return prog1(head(false) + fl(GLASS), ['u_res', 'u_dpr', 'u_unit', 'u_mask', 'u_paper', 'u_P', 'u_S', 'u_Gc', 'u_Fc', 'u_Ic', 'u_K', 'u_night']); } catch (e) { console.warn('[interval lit] glass off:', e && e.message); return null; } })(), pre: prog1(PRE, ['u_dpr']), under: prog(fl(UNDER), shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_R', 'u_RC', 'u_rn', 'u_IN', 'u_inN', 'u_ink', 'u_D', 'u_Dd', 'u_sun', 'u_live', 'u_vp', 'u_expo', 'u_vnight'])), over: prog(OVER, shared.concat(['u_mode', 'u_onight', 'u_route', 'u_paper'])) };
+        P = { glass: (() => { try { return prog1(head(false) + fl(GLASS), ['u_res', 'u_dpr', 'u_unit', 'u_mask', 'u_paper', 'u_P', 'u_S', 'u_Gc', 'u_Fc', 'u_Ic', 'u_K', 'u_night']); } catch (e) { console.warn('[interval lit] glass off:', e && e.message); return null; } })(), pre: prog1(PRE, ['u_dpr']), under: prog(fl(UNDER), shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_ink', 'u_D', 'u_Dd', 'u_sun', 'u_live', 'u_vp', 'u_expo', 'u_vnight'])), over: prog(OVER, shared.concat(['u_mode', 'u_onight', 'u_route', 'u_paper'])) };
         const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
         gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -1614,7 +1767,7 @@ void main(){
         relite = () => {
           if (lite) return false;
           lite = true;
-          P.under = prog(fl(UNDER), shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_R', 'u_RC', 'u_rn', 'u_IN', 'u_inN', 'u_ink', 'u_D', 'u_Dd', 'u_sun', 'u_live', 'u_vp', 'u_expo', 'u_vnight']));
+          P.under = prog(fl(UNDER), shared.concat(['u_paper', 'u_base', 'u_tooth', 'u_night', 'u_ink', 'u_D', 'u_Dd', 'u_sun', 'u_live', 'u_vp', 'u_expo', 'u_vnight']));
           P.over = prog(OVER, shared.concat(['u_mode', 'u_onight', 'u_route', 'u_paper']));
           return true;
         };
@@ -1648,23 +1801,32 @@ void main(){
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, maskCanvas); setp();
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, s.tSdf);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, s.W, s.H, 0, gl.RGBA, gl.UNSIGNED_BYTE, sdf); setp();
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, sdf.length===4 ? 1 : s.W, sdf.length===4 ? 1 : s.H, 0, gl.RGBA, gl.UNSIGNED_BYTE, sdf); setp();
       if (inkCanvas !== false) inkTex(s, inkCanvas); // lit-rebuild v1: false keeps the ink already uploaded
     }
     // the ink layer: a canvas the size of the surface, or nothing printed
-    function inkTex(s, inkCanvas) {
+    function inkTex(s, inkCanvas, rects) {
       if (!s.tInk) s.tInk = tex();
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, s.tInk);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      if (inkCanvas) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, inkCanvas);
+      if(rects) {
+        const ctx=inkCanvas.getContext('2d');
+        for(const [x,y,w,h] of rects)
+          gl.texSubImage2D(gl.TEXTURE_2D,0,x,s.ch-y-h,gl.RGBA,gl.UNSIGNED_BYTE,ctx.getImageData(x,y,w,h));
+      }
+      else if (inkCanvas) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, inkCanvas);
       else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
       setp(); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     }
-    function release(s) { if (!gl) return; for (const k of ['tPaper', 'tMask', 'tSdf', 'tInk', 'tSun', 'tField']) if (s[k]) { gl.deleteTexture(s[k]); s[k] = null; } s.liveSig = ''; }
+    function release(s) { for (const k of ['tPaper', 'tMask', 'tSdf', 'tInk', 'tSun', 'tField']) if (s[k]) { gl?.deleteTexture(s[k]); s[k] = null; } s.liveSig = ''; }
     // folio live light v1: the cards' own pass (folio-lit.js, fetched with the look)
     function live(s, cards, n) { FL.live(gl, P, tex, setp, s, cards, n); }
     function uniforms(p, s, act) {
       const u = p.u, unit = s.unit;
+      if (FL && p===P.under) FL.bindPrint(gl,s,name=>{
+        if(!(name in u))u[name]=gl.getUniformLocation(p.p,name);
+        return u[name];
+      });
       gl.uniform2f(u.u_res, s.cw, s.ch); gl.uniform1f(u.u_dpr, s.dpr); gl.uniform2f(u.u_size, s.W, s.H); gl.uniform1f(u.u_unit, unit);
       gl.uniform1i(u.u_mask, 0); gl.uniform1i(u.u_sdf, 1);
       gl.uniform1f(u.u_glow, (s.night ? 0.94 : 0.86) * (s.night ? s.gainNight : s.gainDay) * (s.sheetWant && !s.night ? 0.62 : 1)); // crisp shadowed daylight pools revealing cotton rag tooth!
@@ -1675,9 +1837,9 @@ void main(){
       act.forEach((a, j) => {
         L[j * 4] = a.k.x * unit; L[j * 4 + 1] = (s.H - a.k.y) * unit; L[j * 4 + 2] = a.I; L[j * 4 + 3] = a.lift;
         T[j * 4] = a.k.type; T[j * 4 + 1] = a.k.M / s.mMed; T[j * 4 + 2] = (a.k.pad || 0) * unit;
-        const C3 = lampThrough(a.k.fill || parseColor(TINT[a.k.tone] || TINT.note), s.night);
+        const C3 = s.grip ? FL.chartDye(a.k,s.night) : lampThrough(a.k.fill || parseColor(TINT[a.k.tone] || TINT.note), s.night);
         for (let q = 0; q < 3; q++) C[j * 3 + q] = C3[q];
-        T[j * 4 + 3] = C3.hue;
+        T[j * 4 + 3] = s.grip ? +a.k.id.slice(1) : C3.hue;
         // a solid, single-colour card on a board is repainted lit; anything else keeps the flat tint
         const gl3 = a.k.glass && a.k.type < 3 ? glassOf(a.k.fill, s.night) : null;
         if (gl3) {
@@ -1690,102 +1852,33 @@ void main(){
           G[j * 4 + 3] = gl3.pass + (inkL > 0.3 && litL > 0.45 * inkL ? 2 : 0);
         }
         F[j * 4 + 3] = a.swell || 1;
+        if (s.clay || (P.cards && s.liveOn && (s.grip || s.svg?.matches('svg.udf-neck'))))
+          FL?.clayLight?.(s, a, j, T, C, G, L, F);
+        // Charts have no glass. Reuse the face channels for the strike
+        // clock and actual radius, including compact diagrams.
+        if (s.grip) { F[j*4]=a.phase; F[j*4+1]=a.k.M*unit; }
       });
       for (let j = act.length; j < NL; j++) F[j * 4 + 3] = 1;
       for (let j = act.length; j < NL; j++) T[j * 4 + 1] = 1;
       gl.uniform4fv(u.u_L, L); gl.uniform4fv(u.u_T, T); gl.uniform3fv(u.u_C, C); gl.uniform4fv(u.u_G, G); gl.uniform4fv(u.u_F, F);
     }
-    // marker glass v2 + Folio v2 speaking-length acoustic string vibration
-    function drawVibration(s, act) {
-      if (!s.gctx || !s.vibMeta || RMQ.matches) return;
-      const ctx = s.gctx, d = s.dpr, now = performance.now() / 1000;
-      const { strings, frets, vert, lh } = s.vibMeta;
-      if (!strings || !strings.length) return;
-      ctx.save();
-      ctx.scale(d, d);
-      ctx.lineCap = 'round';
-      for (const a of act) {
-        if (a.I < 0.03) continue;
-        const m = /^(\d+):(\d+)$/.exec(a.k.id || '');
-        const sIdx = m ? +m[1] : (a.k.el && a.k.el.dataset && a.k.el.dataset.s != null ? +a.k.el.dataset.s : -1);
-        const fIdx = m ? +m[2] : (a.k.el && a.k.el.dataset && a.k.el.dataset.f != null ? +a.k.el.dataset.f : -1);
-        if (sIdx < 0 || fIdx < 0 || !strings[sIdx]) continue;
-        const str = strings[sIdx];
-        const fWire = frets.get(fIdx);
-        if (vert) continue;
-        // Speaking length: strictly from fretted wire (anchor = 0 amp) toward bridge (never nut-ward of fretted fret!)
-        const x0 = fWire != null ? fWire : (lh ? a.k.x - a.k.M * 0.5 : a.k.x + a.k.M * 0.5);
-        const x1 = lh ? Math.min(str.x1, str.x2) : Math.max(str.x1, str.x2);
-        const span = Math.abs(x1 - x0);
-        if (span < 18) continue;
-        const y0 = str.y;
-        const gauge = Math.max(0.8, Math.min(2.4, str.sw || 1.2));
-        const maxAmp = Math.min(3.6, (1.1 + gauge * 0.95) * Math.pow(a.I, 0.85));
-        const freq = 34 + (sIdx * 7) + (fIdx * 1.4);
-        const ph = Math.sin(now * freq);
-        const env = maxAmp * (0.45 + 0.55 * Math.abs(ph));
-        const midX = (x0 + x1) * 0.5;
-        // Clip speaking-length vibration cleanly behind every cut-paper marker along this string
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(0, 0, s.W, s.H);
-        for (const mk of s.marks || []) {
-          if (mk.type <= 2 && Math.abs(mk.y - y0) < mk.M + 6) {
-            const rr = mk.M * (mk.type === 2 ? 1.08 : 1.02) + 0.8;
-            ctx.moveTo(mk.x + rr, mk.y);
-            ctx.arc(mk.x, mk.y, rr, 0, Math.PI * 2, true);
-          }
-        }
-        ctx.clip('evenodd');
-        // Two crisp standing-wave envelope arcs (+env, -env) anchored at x0 & x1, softly tapering in luminance toward the bridge
-        const al = Math.min(0.56, a.I * (s.night ? 0.52 : 0.32));
-        const gEnv = ctx.createLinearGradient(x0, y0, x1, y0);
-        if (s.night) {
-          gEnv.addColorStop(0, `rgba(255, 224, 174, ${(al * 0.95).toFixed(3)})`);
-          gEnv.addColorStop(0.45, `rgba(255, 214, 158, ${(al * 0.65).toFixed(3)})`);
-          gEnv.addColorStop(1, `rgba(220, 198, 166, ${(al * 0.25).toFixed(3)})`);
-        } else {
-          gEnv.addColorStop(0, `rgba(116, 86, 56, ${(al * 0.92).toFixed(3)})`);
-          gEnv.addColorStop(0.5, `rgba(82, 68, 54, ${(al * 0.58).toFixed(3)})`);
-          gEnv.addColorStop(1, `rgba(60, 52, 44, ${(al * 0.22).toFixed(3)})`);
-        }
-        ctx.strokeStyle = gEnv;
-        ctx.lineWidth = Math.max(0.85, gauge * 0.62);
-        for (const sgn of [-1, 1]) {
-          ctx.beginPath();
-          ctx.moveTo(x0, y0);
-          ctx.quadraticCurveTo(midX, y0 + sgn * env * 1.4, x1, y0);
-          ctx.stroke();
-        }
-        // Bright instantaneous travelling core wave
-        const gCore = ctx.createLinearGradient(x0, y0, x1, y0);
-        if (s.night) {
-          gCore.addColorStop(0, `rgba(255, 246, 224, ${(al * 1.1).toFixed(3)})`);
-          gCore.addColorStop(0.55, `rgba(248, 232, 198, ${(al * 0.72).toFixed(3)})`);
-          gCore.addColorStop(1, `rgba(216, 206, 188, ${(al * 0.3).toFixed(3)})`);
-        } else {
-          gCore.addColorStop(0, `rgba(52, 42, 32, ${(al * 0.88).toFixed(3)})`);
-          gCore.addColorStop(0.6, `rgba(48, 42, 36, ${(al * 0.52).toFixed(3)})`);
-          gCore.addColorStop(1, `rgba(48, 44, 38, ${(al * 0.24).toFixed(3)})`);
-        }
-        ctx.strokeStyle = gCore;
-        ctx.lineWidth = Math.max(0.7, gauge * 0.48);
-        ctx.beginPath();
-        ctx.moveTo(x0, y0);
-        ctx.quadraticCurveTo(midX, y0 + ph * env * 1.3, x1, y0);
-        ctx.stroke();
-        ctx.restore();
-        const bx = Math.max(0, Math.floor((Math.min(x0, x1) - 4) * d));
-        const by = Math.max(0, Math.floor((y0 - maxAmp * 2 - 4) * d));
-        const bw = Math.min(s.cw, Math.ceil((Math.max(x0, x1) + 4) * d)) - bx;
-        const bh = Math.min(s.ch, Math.ceil((y0 + maxAmp * 2 + 4) * d)) - by;
-        if (bw > 0 && bh > 0) s.glassBoxes.push([bx, by, bw, bh]);
-      }
-      ctx.restore();
-    }
     function glassPass(s, faces, sy, act) {
       if (!s.gctx) return;
-      if (P.cards && s.liveOn) FL.cards(gl, P, s, canvas, sy, SHEET_NIGHT, act); // lit cards v2 (Folio + 1-bounce rim)
+      let drawn;
+      if (P.cards && s.liveOn) {
+        try { drawn = FL.cards(gl, P, s, canvas, sy, SHEET_NIGHT, act); }
+        catch (error) {
+          if (!s.clay) throw error;
+          console.warn('[interval lit] porcelain unavailable:', error.message);
+          s.clayFailed = true;
+          FL.cardsOff(s);
+          s.liveSig = '';
+          s.liveStep();
+          FL.cards(gl, P, s, canvas, sy, SHEET_NIGHT, act);
+          s.schedule(true);
+        }
+      }
+      if (P.cards && s.liveOn && s.unified) return;
       if (s.glassBoxes) for (const b of s.glassBoxes) s.gctx.clearRect(b[0], b[1], b[2], b[3]);
       s.glassBoxes = [];
       if (!faces.length || !P.glass) return;
@@ -1817,7 +1910,7 @@ void main(){
         let lim = light ? Math.max(0.12, (inkL + 0.05) / 3.0 - 0.05) : Math.min(0.6, (inkL + 0.05) * 3.4 - 0.05);
         gl.uniform4f(u.u_P, k.x * s.unit, (s.H - k.y) * s.unit, isDim ? a.I * 0.45 : a.I, sw);
         gl.uniform4f(u.u_S, k.type, k.M / s.mMed, (k.sw || 0) / 2 + 0.6, light || isDim ? 1 : 0);
-        gl.uniform4f(u.u_Gc, gc.c[0], gc.c[1], gc.c[2], gc.pass);
+        gl.uniform4f(u.u_Gc, ...(k.splitInk ? lin(k.splitInk) : gc.lin), k.splitAxis || 0);
         gl.uniform4f(u.u_Fc, gc.lin[0], gc.lin[1], gc.lin[2], 0);
         gl.uniform4f(u.u_Ic, ink[0], ink[1], ink[2], light ? lim : Math.min(0.6, (inkL + 0.05) * 3.4 - 0.05));
         // stencil light v1: a dark plain card (or dimmed hollow outline card) stays hollow/dark and lights only through its cuts/rim
@@ -1847,6 +1940,9 @@ void main(){
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, s.tPaper);
       if (act.length && s.overPass !== false) {
         gl.useProgram(P.over.p); uniforms(P.over, s, act);
+        const over = P.over;
+        if (!('u_clay' in over.u)) over.u.u_clay = gl.getUniformLocation(over.p, 'u_clay');
+        gl.uniform1i(over.u.u_clay, s.clay ? 1 : 0);
         gl.uniform1f(P.over.u.u_mode, s.overMode || 0); gl.uniform1f(P.over.u.u_onight, s.night ? 1 : 0);
         gl.uniform1i(P.over.u.u_paper, 2); gl.uniform1f(P.over.u.u_route, 0);
         clip(); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.SCISSOR_TEST);
@@ -1861,37 +1957,24 @@ void main(){
       if (!s.tInk) inkTex(s, null);
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, s.tInk); gl.uniform1i(P.under.u.u_ink, 3);
       gl.uniform3f(P.under.u.u_base, s.base[0], s.base[1], s.base[2]);
-      gl.uniform1f(P.under.u.u_tooth, s.tooth * (s.night ? 0.46 : 0.58)); // matches sheet-day/night.webp grain amplitude seamlessly inside the window frame
+      gl.uniform1f(P.under.u.u_tooth, s.tooth * (s.clay ? (s.night ? .84 : 1.32) : (s.night ? .46 : .58))); // matches sheet-day/night.webp grain amplitude seamlessly inside the window frame
       gl.uniform1f(P.under.u.u_night, s.night ? 1 : 0);
-      if (P.under.u.u_inN) gl.uniform1f(P.under.u.u_inN, 0);
       if (FL) {
         // folio live light v1: the cards' light of this frame; and Folio's night is lit by the low lamp it was drawn
+        FL.studyLight(gl,P.under,s);
         // for (the line above lost u_night to its comment on 29 Nov; the default look keeps that, see CHANGELOG)
         gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, lv ? s.tSun : (P.live ? P.live.white : null));
         gl.uniform1i(P.under.u.u_sun, 4); gl.uniform1f(P.under.u.u_live, lv ? 1 : 0);
         // one surface v1: a strip of the desk's own stock, under the page's light
         const vp = s.sheet && s.vp; gl.uniform4f(P.under.u.u_vp, vp ? vp[0] : 0, vp ? vp[1] : 0, vp ? vp[2] : 0, vp ? vp[3] : 0);
+        FL.room?.(gl,P.under,s);
         gl.uniform1f(P.under.u.u_expo, vp && s.night ? SHEET_NIGHT : 0.84); gl.uniform1f(P.under.u.u_vnight, s.night ? 1 : 0);
       }
       { const D = s.dipU; gl.uniform4f(P.under.u.u_D, D ? D[0] : 0, D ? D[1] : 0, D ? D[2] : 1, D ? D[3] : 1); gl.uniform1f(P.under.u.u_Dd, D ? D[4] : 0); } // press v1
-      {
-        const R = new Float32Array(32), RC = new Float32Array(32), rg = (s.regions || []).slice(0, 8), un = s.unit;
-        rg.forEach((r, i) => {
-          R[i * 4] = (r.x0 + r.x1) / 2 * un; R[i * 4 + 1] = (s.H - (r.y0 + r.y1) / 2) * un; R[i * 4 + 2] = (r.x1 - r.x0) / 2 * un; R[i * 4 + 3] = (r.y1 - r.y0) / 2 * un;
-          // the window is lit by a warm white lamp, tinted a little by the window's own colour (a pair
-          // of compared windows stays gold and blue)
-          const f = (r.fill || [236, 228, 214]).map((v) => Math.pow(v / 255, 2.2)), fm = Math.max(f[0], f[1], f[2], 1e-3);
-          const sr = (r.fill || [0, 0, 0]).map((v) => v / 255), chroma = Math.max(...sr) - Math.min(...sr);
-          const W = [1.0, 0.80, 0.58], k = Math.min(1, chroma / 0.5) * 0.4;
-          const c = W.map((w, q) => w * (1 - k) + (f[q] / fm) * k), mx = Math.max(c[0], c[1], c[2]);
-          RC[i * 4] = c[0] / mx; RC[i * 4 + 1] = c[1] / mx; RC[i * 4 + 2] = c[2] / mx; RC[i * 4 + 3] = r.r * un;
-        });
-        gl.uniform4fv(P.under.u.u_R, R); gl.uniform4fv(P.under.u.u_RC, RC); gl.uniform1f(P.under.u.u_rn, rg.length);
-      }
       clip(); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.SCISSOR_TEST);
       s.uctx.clearRect(rx, ry, rw, rh); s.uctx.drawImage(canvas, rx, sy + ry, rw, rh, rx, ry, rw, rh);
     }
-    return { init, render, bakePaper, upload, release, live, get canLive() { return !!(gl && P && P.live); }, ink: (s, c) => { if (gl) inkTex(s, c); }, goLite: () => { try { return !!(gl && relite && relite()); } catch (e) { return false; } }, get ok() { return !!gl; } };
+    return { init, render, bakePaper, upload, release, live, get canLive() { return !!(gl && P && P.live); }, ink: (s, c, rects) => { if (gl) inkTex(s, c, rects); }, goLite: () => { try { return !!(gl && relite && relite()); } catch (e) { return false; } }, get ok() { return !!gl; } };
   })();
 
   // ------------------------------------------------------------------ lit-meter v1: what a lit frame costs on this device
@@ -1925,7 +2008,85 @@ void main(){
 
   // ------------------------------------------------------------------ a surface: any diagram that sits on lit paper
   const surfaces = new Map();
+  // Only a visible desktop neck or grip requests the optical fields. While loading
+  // the vector proof remains usable, with the original hit targets.
+  let pc = window.porcelain, requested = !!pc, loading = false;
+  const contrast = matchMedia('(forced-colors: active), (prefers-contrast: more)');
+  function refreshNecks() {
+    for (const s of surfaces.values()) if (s?.grip || s?.svg.matches('svg.udf-neck')) {
+      // Graphics may rebuild twice, first for the vector fallback and then
+      // for High. Carry the same clock, queued contacts and held drawing
+      // across both. A detached neck or a different tuning starts clean.
+      const {nib,nibPoses}=s;
+      if (s.ready || s.flat) s.drop();
+      if (s.visible && s.host.isConnected) s.activate();
+      const board=s.host.__udf;
+      if(nib && printable(s) && board?.geometry && nib.gen===nib.clock.gen && nib.key===instrumentKey(board)){
+        s.nib=nib;
+        s.nibPoses=nibPoses;
+        if(s.flat)wet(s);
+        else s.schedule(false);
+      }
+    }
+  }
+  function requestOptics() {
+    requested=loading=true;
+    const script=document.createElement('script');
+    script.onload=script.onerror=()=>{
+      loading=false;
+      pc=window.porcelain;
+      if(pc) pc.refreshSurfaces=refreshNecks;
+      refreshNecks();
+    };
+    script.src='optics/folio.js?v=@@HASH:optics/folio.js@@';
+    document.head.append(script);
+  }
+  if(pc) pc.refreshSurfaces=refreshNecks;
+  addEventListener('iv-quality',e=>{if(e.detail?.kind==='visual') refreshNecks()});
+  contrast.addEventListener?.('change',refreshNecks);
   document.addEventListener('close', (e) => { if (e.target && e.target.tagName === 'DIALOG') for (const sf of surfaces.values()) if (sf && sf.covered && sf.schedule) sf.schedule(); }, true);
+  function noteLight(now,k,start,off,amp,tau) {
+    if (now<=start || off<=start) return 0;
+    const released=off<=now, t=released ? Math.max((off-start)/1000,.025) : (now-start)/1000;
+    const body=amp===undefined ? .78+.22*Math.exp(-t/.35) : Math.exp(-t/(tau||.6));
+    return Math.min(1,t/.012)*(amp??1)*(body+.6*Math.exp(-t/.08))*
+      (released ? Math.exp((off-now)/1000/(k.rel||.7)) : 1);
+  }
+
+  // Desktop porcelain. Sample the drive at the actual release, including
+  // inside the attack. A pluck has a finite gate, a tied voice waits for off.
+  const riseMs=32;
+  function porcelainLight(now,k,start,off,amp,tau,duration,previous,drive) {
+    while (now<start && previous) {
+      ({start,off,amp,tau,duration,previous,drive}=previous);
+    }
+    if (now<start || off<=start || amp===0) return 0;
+    const end=Math.min(off??Infinity,amp===undefined ? Infinity : start+duration);
+    const age=Math.min(now,end)-start, tail=Math.max(0,now-end);
+    const cooling=drive?.cooling??1650, rise=drive?.rise??riseMs;
+    if (tail>=cooling) return 0;
+    // Reach the calibrated 12 ms peak over the downstroke. Rejoin the
+    // original plucked or sustained curve without a corner at the peak.
+    const d=Math.max(0,age+(drive?.elapsed||0)-riseMs);
+    const t=(riseMs+d-(20+4*d/3)*Math.exp(-d/60))/1000;
+    const body=amp===undefined ? .78+.22*Math.exp(-t/.35) : Math.exp(-t/(tau||.6));
+    // The ink settles into the note after the pick passes. The quiet
+    // component lasts to the sounding gate, including a long held chord.
+    let power=(amp??1)*(drive?.ink ? .12+.83*body+.34*Math.exp(-t/.115) : body+.6*Math.exp(-t/.08));
+    if (age<rise) {
+      // Cross from the light already on this stop. Never sum two emitters
+      // in one piece, even when several attacks arrive between frames.
+      const v=previous;
+      const from=v ? porcelainLight(start,k,v.start,v.off,v.amp,v.tau,v.duration,v.previous,v.drive) : 0;
+      const u=age/rise;
+      power+=(from-power)*(drive?.elapsed ? (1-u)**2*(1+2*u) : (1-u)**3*(1+3*u));
+    }
+    if (!tail) return power;
+    const u=tail/cooling;
+    const fall=drive?.transfer ? 1 : Math.exp(-tail/(1000*(k.rel||.55)));
+    return power*fall*(1-u)**2*(1+2*u);
+  }
+
   class Surface {
     constructor(host, svg, area) {
       this.host = host; this.svg = svg; this.area = area || svg;
@@ -1936,6 +2097,8 @@ void main(){
         if (this._mutSkip) return;
         let real = false;
         for (const r of recs) {
+          if (this.flat && r.type==='childList' && [...r.addedNodes,...r.removedNodes].every(n=>n.hasAttribute?.('data-blot'))) continue;
+          if (r.attributeName === 'style' && r.target.closest('.udf-n') && !r.target.closest('.udf-n-ring')) continue;
           if (r.type !== 'attributes' || r.attributeName !== 'class') { real = true; break; }
           const el = r.target;
           if (!el || !el.classList || (!el.classList.contains('udf-n') && !el.classList.contains('fw-visit'))) { real = true; break; }
@@ -1945,7 +2108,7 @@ void main(){
         }
         if (real) this.schedule(true);
       });
-      this.mo.observe(this.svg, { subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'transform', 'd', 'width', 'height', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'x', 'y', 'rx'], characterData: true });
+      this.mo.observe(this.svg, { subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ['data-question','data-study-cue','class', 'transform', 'd', 'width', 'height', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'x', 'y', 'rx', 'ry','points','viewBox','opacity','fill','fill-opacity','fill-rule','display','visibility','stroke','stroke-width','stroke-opacity','stroke-linecap','stroke-linejoin','stroke-dasharray','stroke-dashoffset','font-size','font-family','font-weight','text-anchor','style'], characterData: true });
       this.onFontDone = () => { this.inkKey = null; if (this.schedule) this.schedule(true); };
       if (document.fonts) {
         if (document.fonts.ready) document.fonts.ready.then(this.onFontDone);
@@ -1955,7 +2118,7 @@ void main(){
       this.io = new IntersectionObserver((es) => { for (const e of es) this.visible = e.isIntersecting; if (this.visible) this.activate(); else this.idleOff(); }, { rootMargin: '200px' });
       this.io.observe(this.area);
       this.onDown = (ev) => this.down(ev);
-      this.area.addEventListener('pointerdown', this.onDown, { passive: true });
+      if (!off) this.area.addEventListener('pointerdown', this.onDown, { passive: true });
       this.onMoved = () => this.schedule(true); this.svg.addEventListener('fw-moved', this.onMoved); // a bent note: light and shadow follow it
       // morph v1: cards that travel are in the air (no shadow); when they lift and when they land the paper's last
       // frame stays on top a moment and dissolves into the new one, so shadows leave and arrive instead of blinking
@@ -1963,6 +2126,8 @@ void main(){
       // lit fade colours v1: when a marker's colour or opacity fade ends, measure again (nothing stays at a mid-fade value)
       this.onFaded = (ev) => { const p = ev.propertyName; if (p === 'fill' || p === 'opacity' || p === 'fill-opacity') this.schedule(true); };
       this.svg.addEventListener('transitionend', this.onFaded);
+      this.onMarkEnd = e => { if (e.target.closest('.udf-l-marks')) this.schedule(true); };
+      this.svg.addEventListener('animationend', this.onMarkEnd);
     }
     activate() {
       clearTimeout(this.offT);
@@ -1970,7 +2135,21 @@ void main(){
         if (!this.valid || this.geoDirty || this.sizeDirty) this.schedule(false);
         return;
       }
-      if (!Engine.init()) return;
+      // This listener can run before the quality listener updates the html attribute.
+      const tier = window.IntervalQuality?.tier('visual') ?? document.documentElement.dataset.qVisual;
+      const high = !off && tier==='high' && !contrast.matches &&
+        (this.grip ? this.sheetWant && !pc?.gripError : this.liveWant && this.svg.matches('svg.udf-neck') && this.host.matches('.udf-board')) &&
+        window.IntervalFolio?.afterlight && window.IntervalQuality?.probe().desk &&
+        !this.host.closest('[data-question],.iv-ln-fig-predict') &&
+        !this.host.__udf?.scene?.question && new URLSearchParams(location.search).get('afterlight')!=='off';
+      if(high && !requested) requestOptics();
+      this.pcTrace=!!(high && pc?.enabled && !pc.lost && !pc.error);
+      if (off || (this.grip && (contrast.matches || !FL)) || (high && loading) || (!this.pcTrace && !Engine.init())) {
+        this.flat=this.svg.matches('.udf-neck,.fw-chart-svg');
+        this.schedule(true);
+        return;
+      }
+      if(this.flat) { resetInk(this); this.flat=false; }
       if (getComputedStyle(this.box).position === 'static') this.box.classList.toggle('ivl-box', true);
       this.under = document.createElement('canvas'); this.over = document.createElement('canvas');
       this.under.className = 'ivl-under'; this.over.className = 'ivl-over' + (this.overMode ? ' is-trans' : '');
@@ -1980,33 +2159,73 @@ void main(){
       this.area.classList.toggle('ivl-area', true);
       this.uctx = this.under.getContext('2d'); this.octx = this.over.getContext('2d');
       this.ready = true; this.sizeSig = '';
-      this.liveOn = !!(this.liveWant && Engine.canLive); this.liveSig = '';
+      if (this.pcTrace) {
+        this.readTheme();
+        this.cv = document.createElement('canvas');
+        this.cv.className = 'ivl-over fo-cards';
+        this.cv.setAttribute('aria-hidden', 'true');
+        this.over.before(this.cv);
+      }
+      // The browser's 300px default canvas would widen small grips until the first measurement.
+      if (this.grip) for (const c of [this.under, this.over, this.glass, this.cv]) if (c) c.style.width = '0px';
+      this.liveOn = !!(this.liveWant && (this.pcTrace || Engine.canLive)); this.liveSig = '';
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(this.onFontDone);
       this.schedule(true, true);
     }
     idleOff() { clearTimeout(this.offT); this.offT = setTimeout(() => this.drop(), 4000); }
     drop() {
       if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0;
+      resetInk(this);
+      this.study=this.studyWindow=this.studySheet=this.studyTarget=this.studyMove=null;
+      this.host.removeAttribute('data-study');
+      FL?.syncStudyGutter?.(this);
+      if (this.pcTrace) {
+        pc.leave(this);
+        this.pcShown(false);
+        this.pcTrace = false;
+      }
       Engine.release(this); this.inkKey = null; this.sdPrev = null; // lit-rebuild v1
       if (this.veilEl) { this.veilEl.remove(); this.veilEl = null; }
       if (this.under) this.under.remove(); if (this.over) this.over.remove(); if (this.glass) this.glass.remove();
       if (FL) FL.cardsOff(this); // lit cards v1
       this.under = this.over = this.glass = this.gctx = this.glassBox = this.glassBoxes = null; this.ready = false;
+      (this.printHost || this.svg.closest('.udf-board'))?.classList.remove('fw-printed');
       this.host.classList.remove('ivl-lit'); this.area.classList.remove('ivl-area');
     }
-    destroy() { this.drop(); this.mo.disconnect(); this.ro.disconnect(); this.io.disconnect(); if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener('loadingdone', this.onFontDone); this.area.removeEventListener('pointerdown', this.onDown); this.svg.removeEventListener('fw-moved', this.onMoved); this.svg.removeEventListener('fw-air', this.onAir); this.svg.removeEventListener('transitionend', this.onFaded); }
+    destroy() { this.drop(); this.svg.removeEventListener('animationend',this.onMarkEnd); this.mo.disconnect(); this.ro.disconnect(); this.io.disconnect(); if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener('loadingdone', this.onFontDone); this.area.removeEventListener('pointerdown', this.onDown); this.svg.removeEventListener('fw-moved', this.onMoved); this.svg.removeEventListener('fw-air', this.onAir); this.svg.removeEventListener('transitionend', this.onFaded); }
     schedule(geo, size) {
       if (geo) this.geoDirty = true; if (size) this.sizeDirty = true;
+      if (this.flat && this.visible && geo && !this.raf && !stillInk(this)) {
+        this.raf=requestAnimationFrame(()=>{
+          this.raf=0;
+          if(!this.flat || !this.visible || !this.svg.isConnected)return;
+          clearProof(this);
+          sheetRecords(this);
+          proofSVG(this);
+        });
+        return;
+      }
       if (!this.ready || this.raf) return;
       this.raf = requestAnimationFrame(() => this.frame());
     }
     frame() {
       this.raf = 0;
-      if (!this.ready || !Engine.ok) return;
+      if (!this.ready || (!this.pcTrace && !Engine.ok)) return;
       try {
         if (this.sizeDirty) { this.sizeDirty = false; this.resize(); }
         if (this.geoDirty) { this.geoDirty = false; this.measureAll(); }
         if (!this.marks) return;
+        const nowMs=inkNow();
+        if(this.inkMotion && advanceSheet(this,nowMs))this.inkDirty=true;
+        if(this.nib || this.nibPoses?.size)stepStrings(this,nowMs);
+        if (this.inkDirty || this.nibDirty) {
+          this.reink(this.pendingInk,null,null,!this.inkDirty);
+          if (this.pendingInk!==undefined) {
+            this.pendingInk=undefined;
+            if (this.sheetInk && this.printedIndices) commitSheet(this);
+          }
+          this.valid=null;
+        }
         // under a modal sheet that actually covers the surface nobody sees it; side drawers on desktop leave the neck visible
         if (!this.host.closest('dialog')) {
           const dlgs = document.querySelectorAll('dialog[open]');
@@ -2025,33 +2244,44 @@ void main(){
         this.covered = false;
         const now = performance.now();
         this.tick(now);
+        this.silentPoses=[];
         const act = this.lights(now);
-        const moving = this.liveOn ? this.liveStep() : false; // folio live light v1
-        if (this.sheetWant) this.sheetStep(); // one surface v1
+        for(const a of act) if(!a.I && a.lift) this.silentPoses.push(a);
+        if (this.sheetWant) this.sheetStep(); // Project this frame's cast from the current page position.
+        const moving = this.liveOn ? this.liveStep() : false;
         // lit-perf v1: the same lamps (as the GPU sees them) over the same paper need no new pixels; new lamps need only the visible stretch
         const sig = (this.night ? 'n' : 'd') + act.map((a) => a.k.id + ':' + Math.fround(a.I) + ':' + Math.fround(a.lift) + ':' + (a.swell || 1)).join('|'); // the GPU sees 32-bit floats
-        const sigD = this.dipU ? '|d' + this.dipU.map(Math.fround).join(',') : ''; // press v1
+        const sigD = this.grip ? '|ink'+act.map(a=>a.phase).join(',') : this.dipU ? '|d' + this.dipU.map(Math.fround).join(',') : ''; // press v1
         if (this.inval) { this.inval = false; this.valid = null; }
-        if (sig + sigD !== this.litSig) { this.litSig = sig + sigD; this.valid = null; }
+        const frame = sig + sigD + (this.printHits?.map(a=>[a.k.id,a.I,a.phase].join(':')).join('|')||'') + this.faces.filter(a=>!act.includes(a)).map(a=>[a.k.id,a.I,a.swell].join(':')).join('|');
+        if (frame !== this.litSig) { this.litSig = frame; this.valid = null; }
         const vr = this.visX(), veil = this.veilMs; this.veilMs = 0;
         if (vr && !(this.valid && this.valid[0] <= vr[0] && this.valid[1] >= vr[1])) {
           const t1 = performance.now();
-          if (veil) this.veil(veil); // morph v1
-          Engine.render(this, act, [vr[0], 0, vr[1] - vr[0], this.ch]);
+          if (!this.pcTrace && veil && !this.clay && !stillInk(this) && !this.host.hasAttribute("data-question")) this.veil(veil);
+          if (this.pcTrace) this.pcShown(pc.frame(this,act) === true);
+          else Engine.render(this, act, [vr[0], 0, vr[1] - vr[0], this.ch]);
           LitMeter.add(performance.now() - t1, (vr[1] - vr[0]) * this.ch, act.length); // lit-meter v1
-          this.valid = this.valid && vr[0] <= this.valid[1] && vr[1] >= this.valid[0] ? [Math.min(this.valid[0], vr[0]), Math.max(this.valid[1], vr[1])] : vr;
+          if (!this.pcTrace || this.host.classList.contains('ivl-lit'))
+            this.valid = this.valid && vr[0] <= this.valid[1] && vr[1] >= this.valid[0] ? [Math.min(this.valid[0], vr[0]), Math.max(this.valid[1], vr[1])] : vr;
         }
-        if (!this.host.classList.contains('ivl-lit')) this.host.classList.add('ivl-lit');
+        if (!this.pcTrace && !this.host.classList.contains('ivl-lit')) this.host.classList.add('ivl-lit');
         // steady light needs one frame; only changing light keeps the loop running
         // one-frame-loop v1: lights() may already have asked for the next frame (schedule); never start a second loop
-        if ((this.t0.size || this.tOff.size || this.bare.size || this.handLive || moving) && !this.raf) this.raf = requestAnimationFrame(() => this.frame());
+        if ((this.t0.size || this.tOff.size || this.bare.size || this.handLive || moving || this.inkMotion || this.nib) && !this.raf) this.raf = requestAnimationFrame(() => this.frame());
       } catch (e) { console.warn('[interval lit] surface off:', e && e.message ? e.message : e); this.drop(); this.failed = true; }
     }
-    // folio live light v1: where every card is painted this frame. A card with an animation on it or on its parts
-    // (a morph's travel, an arrival's pop, a leaving card's shrink, a dissolve) is read from the page; the rest are
-    // where they were measured. A sounding card is left to its lamp, which lifts it as before. Returns whether
-    // anything is still moving (another frame is wanted).
+    // Sample travel with the current finger and voice heights before painting the sheet.
     liveStep() { return FL.liveStep.call(this, Engine, TH_CARD); }
+    // A loading renderer, an unsupported diagram or a lost context must
+    // leave the original glyphs and printed rules readable immediately.
+    pcShown(shown) {
+      if (!this.pcTrace) return;
+      if (shown && window.IntervalLit.state === 'starting') status('on');
+      if (!shown) this.valid = null;
+      this.host.classList.toggle('ivl-lit', shown);
+      if(!this.grip)pc.legend(this,shown);
+    }
     // morph v1: a still copy of the paper as it was, on top of the paper, fading out while the new frame shows through
     veil(ms) {
       if (!this.under || !this.cw) return;
@@ -2080,11 +2310,15 @@ void main(){
     }
     resize() {
       const r = this.area.getBoundingClientRect(), br = this.box.getBoundingClientRect();
-      const W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
+      // A fitted fret range can end a few pixels before the lip of the
+      // window. Extend the stock without changing fret or pointer geometry.
+      const W = Math.max(1, Math.round(r.width), this.liveWant && this.svg.matches('.udf-neck') ? this.box.clientWidth : 0), H = Math.max(1, Math.round(r.height));
       // quality v1: High lighting draws the paper at 1.5x the screen's own pixels (2x at least, 3x at most; Settings › Quality)
       const IQ = window.IntervalQuality, cap = IQ ? IQ.litCap() : 6e6;
       let dpr = IQ ? IQ.litDpr(window.devicePixelRatio || 1) : Math.min(2, window.devicePixelRatio || 1);
       if (FL) dpr = Math.max(dpr, Math.min(3, window.devicePixelRatio || 1)); // film light v1: Folio is drawn at the screen's own pixels
+      // Supersample the tiny finger inlays on low-density displays.
+      if (this.grip && W <= 180) dpr = Math.max(dpr, 2);
       if (W * H * dpr * dpr > cap) dpr = Math.max(1, Math.sqrt(cap / (W * H)));
       let tx = 0, ty = 0;
       if (this.ownT) { try { const t = new DOMMatrixReadOnly(getComputedStyle(this.area).transform); tx = t.m41; ty = t.m42; } catch (e) {} }
@@ -2095,10 +2329,14 @@ void main(){
       if (sig === this.sizeSig) return;
       this.sizeSig = sig; this.dpr = dpr;
       this.cw = Math.round(W * dpr); this.ch = Math.round(H * dpr);
-      for (const c of [this.under, this.over, this.glass, this.cv]) if (c) { c.width = this.cw; c.height = this.ch; }
+      for (const c of [this.under, this.over, this.glass, this.cv]) if (c) { c.width = this.pcTrace ? 1 : this.cw; c.height = this.pcTrace ? 1 : this.ch; }
+      // A never-drawn canvas can defer the colour-dodge blend until the
+      // first sounding note. Initialise the transparent Jam overlay with
+      // the paper, before the first strum. No ink or light is deposited.
+      if (this.jam && !this.pcTrace) this.octx.clearRect(0, 0, 1, 1);
       this.cvSig = '';
       this.glassBox = null; this.glassBoxes = null;
-      Engine.bakePaper(this);
+      if (!this.pcTrace) Engine.bakePaper(this);
       this.geoSig = ''; this.geoDirty = true;
     }
     // map an element's user space into this surface's CSS px
@@ -2111,16 +2349,21 @@ void main(){
       if (!this.W) return;
       const g = this.measure(); // { marks, lines, cards }
       const now = performance.now(), seen = new Map();
-      for (const k of g.marks) {
+      const contacts=this.printMarks ? g.marks.concat(Array.from(this.printMarks.values())) : g.marks;
+      for (const k of contacts) {
         const was = this.prevSounding.get(k.id);
-        if (k.sounding && !was) { this.t0.set(k.id, now); this.tOff.delete(k.id); this.amp.delete(k.id); this.tau.delete(k.id); }
-        if (!k.sounding && was && this.t0.has(k.id)) this.tOff.set(k.id, now);
+        const claimed=this.nib && this.contactOwns(k);
+        if (k.sounding && !was && !claimed) {
+          this.drives?.delete(k.id);
+          if (this.pcTrace) this.remember(k.id,now);
+          else this.repeats?.delete(k.id);
+          this.t0.set(k.id, now); this.tOff.delete(k.id); this.amp.delete(k.id); this.tau.delete(k.id);
+        }
+        if (!k.sounding && was && !claimed && !this.drives?.has(k.id) && this.t0.has(k.id)) this.tOff.set(k.id, now);
         seen.set(k.id, k.sounding);
       }
       this.prevSounding = seen;
       this.marks = g.marks;
-      this.regions = g.regions || [];
-      this.inlays = g.inlays || [];
       const Ms = g.marks.filter((k) => k.type < 3).map((k) => k.M).sort((a, b) => a - b);
       this.mMed = Ms.length ? Ms[Ms.length >> 1] : (this.defaultM || 14);
       this.unit = 13 / Math.max(4, this.mMed);
@@ -2130,9 +2373,19 @@ void main(){
       const sig = g.marks.map((k) => Math.round(k.x) + ',' + Math.round(k.y) + ',' + k.type + ',' + Math.round(k.M) + (split ? '' : ',' + Math.round(k.pad || 0))).join(';') + '|' + g.cards.map((c) => (c.trans ? 1 : 0)).join('') + '|' + g.lines.length + '|' + g.cards.length + '|' + this.W + 'x' + this.H + '|' + (split ? g.sigMask : (g.sig || ''));
       const ink = split ? (g.sig || '') : undefined;
       if (sig !== this.geoSig) { this.geoSig = sig; this.build(g, ink); }
-      else if (split && ink + '|' + this.cw + 'x' + this.ch !== this.inkKey) this.reink(ink);
+      else if (split && ink + '|' + this.cw + 'x' + this.ch !== this.inkKey) this.printMeasured(ink);
+      if (this.pendingInk===undefined && this.sheetInk && this.printedIndices) commitSheet(this);
       this.readTheme();
-      this.inval = true; // lit-perf v1: marks, regions or theme may have changed: redraw what is visible
+      this.inval = true;
+    }
+    printMeasured(ink) {
+      // On the traced Jam neck a chord and the vibrating strings share a
+      // single texture. Print once with this frame's poses, before exposing
+      // the newly measured marks. Standard still uploads its mask with ink.
+      if (ink!==undefined && this.pcTrace && this.jam && this.nib) {
+        this.pendingInk=ink;
+        this.inkDirty=true;
+      } else this.reink(ink);
     }
     // one surface v1 (Folio): a neck with nothing painted between it and the desk is a strip of the desk's own stock.
     // Where it lies on the page (in steps of 48 px: the page's light changes by a level or less over that) decides its light.
@@ -2145,47 +2398,103 @@ void main(){
     }
     build(g, ink) {
       const W = this.W, H = this.H, dpr = this.dpr, unit = this.unit;
-      const mc = document.createElement('canvas'); mc.width = this.cw; mc.height = this.ch;
+      this._maskPool ??= [document.createElement('canvas'), document.createElement('canvas')];
+      this._maskIdx = ((this._maskIdx || 0) + 1) & 1;
+      const mc = this._maskPool[this._maskIdx];
+      if (mc.width !== this.cw || mc.height !== this.ch) { mc.width = this.cw; mc.height = this.ch; }
       const x = mc.getContext('2d');
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.clearRect(0, 0, this.cw, this.ch);
       x.scale(dpr, dpr); x.lineCap = 'butt';
+      // Blue identifies the string, green the opaque numeral. Record the
+      // actual glyph coverage so its edge can screen the light on both tiers.
+      if(this.grip)this.sheetInk.entries.forEach((r,i)=>{
+        const el=this.sheetInk.nodes[i];
+        if(el.matches('.fw-c-dot,.fw-c-open,.fw-c-fg')){
+          const digit=r.kind==='text';
+          const lane=digit?el.parentNode.dataset.id.slice(1):el.dataset.s;
+          const dye='rgb(0 '+(digit?255:0)+' '+(16*lane||0)+')';
+          x.save();
+          layInk(x,dpr,{...r,fill:dye,stroke:dye});
+          x.restore();
+        }
+      });
       for (const l of g.lines) { x.strokeStyle = 'rgba(0,255,0,' + l.a + ')'; x.lineWidth = Math.max(1, l.w); x.beginPath(); x.moveTo(l.x1, l.y1); x.lineTo(l.x2, l.y2); x.stroke(); }
       x.fillStyle = 'rgb(255,255,0)';
-      const solid = g.marks.filter((k) => k.path);
+      const solid = this.grip ? [] : g.marks.filter((k) => k.path);
       for (const k of solid) { x.save(); x.setTransform(k.m.a * dpr, k.m.b * dpr, k.m.c * dpr, k.m.d * dpr, k.m.e * dpr, k.m.f * dpr); x.fill(k.path); x.restore(); }
       // marker glass v1 / A04: paint labels with the marker's stable board-local matrix (k.m) rather than lb.getScreenCTM(),
       // so CSS entrance animations (.udf-enter > * udf-pop) never bake half-size glyphs into the cached glass mask.
-      if (this.glassPass) for (const k of solid) for (const lb of [k.lab, k.sub]) {
-        if (!lb || !lb.textContent) continue;
-        try {
-          let lm = k.m;
-          if (!lm) continue;
-          if (lb.transform && lb.transform.baseVal && lb.transform.baseVal.numberOfItems) {
-            const c = lb.transform.baseVal.consolidate();
-            if (c && c.matrix) lm = lm.multiply(new DOMMatrix([c.matrix.a, c.matrix.b, c.matrix.c, c.matrix.d, c.matrix.e, c.matrix.f]));
-          }
-          const cs = getComputedStyle(lb);
-          x.save();
+      const styleCache = new Map();
+      const readStyle = (node, key) => {
+        let v = styleCache.get(key);
+        if (!v) {
+          const s = getComputedStyle(node);
+          v = {
+            display: s.display, visibility: s.visibility,
+            fontStyle: s.fontStyle, fontWeight: s.fontWeight,
+            fontSize: s.fontSize, fontFamily: s.fontFamily,
+            textAnchor: s.textAnchor, letterSpacing: s.letterSpacing
+          };
+          styleCache.set(key, v);
+        }
+        return v;
+      };
+      if (this.glassPass) for (const k of solid) {
+        const markCls = k.el?.getAttribute?.('class') || '';
+        for (const lb of [k.lab, k.sub]) {
+          if (!lb || !lb.textContent) continue;
           try {
-            x.setTransform(lm.a * dpr, lm.b * dpr, lm.c * dpr, lm.d * dpr, lm.e * dpr, lm.f * dpr);
-            typeOf(x, cs);
-            x.fillStyle = 'rgb(255,255,255)';
-            // glass accidentals v1: cut each tspan glyph where the page placed it, falling back cleanly to whole text if layout isn't committed
-            let drewPieces = false;
-            if (lb.firstElementChild && lb.getStartPositionOfChar) {
-              try {
-                x.textAlign = 'left'; let i = 0;
-                const pieces = [];
-                for (const part of lb.childNodes) {
-                  const pcs = part.nodeType === 1 ? getComputedStyle(part) : cs;
-                  const font = pcs.fontStyle + ' ' + pcs.fontWeight + ' ' + pcs.fontSize + ' ' + pcs.fontFamily;
-                  for (const ch of part.textContent || '') {
-                    const p = lb.getStartPositionOfChar(i);
-                    pieces.push([ch, p.x, p.y, font]);
-                    i += ch.length;
+            let lm = k.m;
+            if (!lm) continue;
+            if (lb.transform && lb.transform.baseVal && lb.transform.baseVal.numberOfItems) {
+              const c = lb.transform.baseVal.consolidate();
+              if (c && c.matrix) lm = lm.multiply(new DOMMatrix([c.matrix.a, c.matrix.b, c.matrix.c, c.matrix.d, c.matrix.e, c.matrix.f]));
+            }
+            const lbKey = markCls + '|' + (lb.getAttribute?.('class') || '') + '|' + (lb.getAttribute?.('style') || '') + '|' + (lb === k.sub ? 's' : 'm');
+            const cs = readStyle(lb, lbKey);
+            if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+            x.save();
+            try {
+              x.setTransform(lm.a * dpr, lm.b * dpr, lm.c * dpr, lm.d * dpr, lm.e * dpr, lm.f * dpr);
+              typeOf(x, cs);
+              x.fillStyle = 'rgb(255,255,255)';
+              // glass accidentals v1: cut each tspan glyph where the page placed it, falling back cleanly to whole text if layout isn't committed
+              let drewPieces = false;
+              if (lb.firstElementChild && lb.getStartPositionOfChar) {
+                try {
+                  x.textAlign = 'left'; let i = 0;
+                  const pieces = [];
+                  for (const part of lb.childNodes) {
+                    const pcs = part.nodeType === 1
+                      ? readStyle(part, lbKey + '|c|' + (part.getAttribute?.('class') || '') + '|' + (part.getAttribute?.('style') || ''))
+                      : cs;
+                    const font = pcs.fontStyle + ' ' + pcs.fontWeight + ' ' + pcs.fontSize + ' ' + pcs.fontFamily;
+                    for (const ch of part.textContent || '') {
+                      const p = lb.getStartPositionOfChar(i);
+                      pieces.push([ch, p.x, p.y, font]);
+                      i += ch.length;
+                    }
                   }
-                }
                 if (pieces.length) {
-                  for (const [ch, px, py, font] of pieces) { x.font = font; x.fillText(ch, px, py); }
+                  for (const [ch, origin, py, font] of pieces) {
+                    let px=origin;
+                    x.font = font;
+                    // Preserve the narrow stem through the ivory recess,
+                    // optical spread and final downsampling on small dies.
+                    if ((ch === '♭' || ch === '♯') && this.pcTrace && pc?.film && k.M < 20) {
+                      x.strokeStyle = x.fillStyle;
+                      // Leave the gap between the two sharp stems open.
+                      const scale=Math.max(.01,Math.hypot(lm.a,lm.b));
+                      x.lineWidth = (ch === '♯' ? .26 : .48) / scale;
+                      // A quarter-pixel of tracking keeps the fine flat stem
+                      // distinct in the night exposure without closing its bowl.
+                      if (this.night && ch === '♭') px+=.24/scale;
+                      x.lineJoin = 'round';
+                      x.strokeText(ch, px, py);
+                    }
+                    x.fillText(ch, px, py);
+                  }
                   drewPieces = true;
                 }
               } catch (e) {}
@@ -2196,8 +2505,22 @@ void main(){
             }
           } finally { x.restore(); }
         } catch (e) {}
+        }
       }
       for (const c of g.cards) { x.save(); x.fillStyle = x.strokeStyle = c.trans ? 'rgb(255,255,255)' : 'rgb(255,255,0)'; x.globalAlpha = c.alpha ?? 1; x.setTransform(c.m.a * dpr, c.m.b * dpr, c.m.c * dpr, c.m.d * dpr, c.m.e * dpr, c.m.f * dpr); if (c.paint) c.paint(x); else x.fill(c.path); x.restore(); }
+      if (this.pcTrace) {
+        pc.mask(this,mc);
+        if (ink === undefined || this.inkKey !== ink + '|' + this.cw + 'x' + this.ch) this.printMeasured(ink);
+        return;
+      }
+      // Live marker distances already come from the GPU. With no other
+      // cards every fallback texel is +24, including at the two edges.
+      const sdf = (this.grip || this.liveOn) && !g.cards.length ? new Uint8Array([255,255,255,255]) : this.distances(g);
+      if (ink !== undefined && this.tInk && this.inkKey === ink + '|' + this.cw + 'x' + this.ch) { Engine.upload(this, mc, sdf, false); return; }
+      this.reink(ink, mc, sdf);
+    }
+    distances(g) {
+      const {W,H,unit}=this;
       // signed distance to the nearest card, in board units
       const reach = Math.ceil(40 / unit);
       // lit-rebuild v1: the field is the minimum over each marker's box; when only some markers changed, only the
@@ -2245,100 +2568,79 @@ void main(){
       }
       const sdf = new Uint8Array(W * H * 4);
       for (let y = 0; y < H; y++) { const src = (H - 1 - y) * W, dst = y * W * 4; for (let xx = 0; xx < W; xx++) { const v = Math.round(Math.min(1, Math.max(0, (dist[src + xx] + 8) / 32)) * 255); const q = dst + xx * 4; sdf[q] = v; sdf[q + 1] = v; sdf[q + 2] = v; sdf[q + 3] = 255; } }
-      // lit-rebuild v1: printed ink that has not changed since it was printed at this size is not printed again
-      if (ink !== undefined && this.tInk && this.inkKey === ink + '|' + this.cw + 'x' + this.ch) { Engine.upload(this, mc, sdf, false); return; }
-      const ic = document.createElement('canvas'); ic.width = this.cw; ic.height = this.ch;
-      const printed = this.printInk(ic.getContext('2d'), dpr);
-      Engine.upload(this, mc, sdf, ic);
-      if (ink !== undefined) this.inkKey = ink + '|' + this.cw + 'x' + this.ch;
+      return sdf;
+    }
+    reink(ink, mask, sdf, partial=false) {
+      // Keep the registered plate for the next stroke. A resize, changed
+      // guide or fresh mask always issues a complete impression.
+      const ic = this.wetPlate || document.createElement('canvas');
+      this.wetPlate = this.pcTrace || this.inkMotion || this instanceof Board ? ic : null;
+      const x=ic.getContext('2d',{willReadFrequently:!this.pcTrace});
+      if(ic.width!==this.cw || ic.height!==this.ch) { ic.width=this.cw; ic.height=this.ch; partial=false; }
+      else if(!partial)x.clearRect(0,0,this.cw,this.ch);
+      if(!partial)this.nibRects=null;
+      this.nibDirty=false;
+      const printed = this.pcTrace
+        ? pc.print(this,ic,printSheet,partial) : this.printInk(x, this.dpr);
+      if (!this.pcTrace) {
+        if(mask) Engine.upload(this,mask,sdf,ic);
+        else Engine.ink(this,ic,this.nibPoses?.size ? this.nibRects : null);
+        this.nibRects=null;
+      }
+      if (ink!==undefined) this.inkKey = ink + '|' + this.cw + 'x' + this.ch;
       const bdp = this.printHost || this.svg.closest('.udf-board'); if (bdp) bdp.classList.toggle('fw-printed', printed > 0);
     }
-    reink(ink) {
-      const ic = document.createElement('canvas'); ic.width = this.cw; ic.height = this.ch;
-      const printed = this.printInk(ic.getContext('2d'), this.dpr);
-      Engine.ink(this, ic);
-      this.inkKey = ink + '|' + this.cw + 'x' + this.ch;
-      const bdp = this.printHost || this.svg.closest('.udf-board'); if (bdp) bdp.classList.toggle('fw-printed', printed > 0);
-    }
-    // print the board's printed matter into the ink canvas, in this surface's CSS px (x already scaled by dpr)
     printInk(x, dpr) {
-      const bdp = this.printHost || this.svg.closest('.udf-board');
-      const wasPrinted = !!(bdp && bdp.classList.contains('fw-printed'));
-      if (wasPrinted) bdp.classList.remove('fw-printed');
-      let n = 0;
-      try {
-        for (const el of this.svg.querySelectorAll(this.inkSel || INK_SEL)) {
-          const cs = getComputedStyle(el);
-          if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-          const m = this.xf(el); if (!m) continue;
-          const op = parseFloat(cs.opacity || '1');
-          const fo = parseFloat(cs.fillOpacity || '1') * op, so = parseFloat(cs.strokeOpacity || '1') * op, sw = parseFloat(cs.strokeWidth) || 0;
-          const okc = (c) => c && c !== 'none' && !/^url/.test(c);
-          const hasF = okc(cs.fill) && fo > 0.004, hasS = okc(cs.stroke) && so > 0.004 && sw > 0;
-          if (!hasF && !hasS) continue;
-          x.save(); x.setTransform(m.a * dpr, m.b * dpr, m.c * dpr, m.d * dpr, m.e * dpr, m.f * dpr);
-          if (el.tagName === 'text') {
-            if (hasF) {
-              typeOf(x, cs);
-              x.globalAlpha = Math.min(1, fo); x.fillStyle = cs.fill;
-              x.fillText(el.textContent, parseFloat(el.getAttribute('x')) || 0, parseFloat(el.getAttribute('y')) || 0);
-            }
-          } else {
-            const p = new Path2D();
-            let linePts = null;
-            if (el.tagName === 'circle') p.arc(+el.getAttribute('cx') || 0, +el.getAttribute('cy') || 0, parseFloat(cs.r) || +el.getAttribute('r'), 0, Math.PI * 2); // fret markers v3: a stylesheet may size it
-            else if (el.tagName === 'line') {
-              const x1 = +el.getAttribute('x1') || 0, y1 = +el.getAttribute('y1') || 0, x2 = +el.getAttribute('x2') || 0, y2 = +el.getAttribute('y2') || 0;
-              p.moveTo(x1, y1); p.lineTo(x2, y2); linePts = [x1, y1, x2, y2];
-            } else {
-              const X = +el.getAttribute('x') || 0, Y = +el.getAttribute('y') || 0, w = +el.getAttribute('width') || 0, h = +el.getAttribute('height') || 0;
-              const isNut = el.classList.contains('udf-nutp');
-              const r = isNut ? Math.min(w, h) * 0.44 : Math.max(0, Math.min(+el.getAttribute('rx') || 0, w / 2, h / 2));
-              if (p.roundRect) p.roundRect(X, Y, w, h, r); else p.rect(X, Y, w, h);
-            }
-            if (hasF && el.tagName !== 'line') { x.globalAlpha = Math.min(1, fo); x.fillStyle = cs.fill; x.fill(p); }
-            if (hasS) {
-              x.globalAlpha = Math.min(1, so); x.strokeStyle = cs.stroke; x.lineWidth = sw;
-              // printed lines end with a natural liquid-ink meniscus rather than a razor-flat digital chop
-              x.lineCap = el.tagName === 'line' ? 'round' : (cs.strokeLinecap || 'butt');
-              if (linePts && el.classList.contains('udf-string')) {
-                const len = Math.hypot(linePts[2] - linePts[0], linePts[3] - linePts[1]);
-                const rgb = len > 28 ? parseColor(cs.stroke) : null;
-                if (rgb) {
-                  const t = Math.min(0.055, 6.5 / len);
-                  const g = x.createLinearGradient(linePts[0], linePts[1], linePts[2], linePts[3]);
-                  const c0 = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.10)`, c1 = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},1)`;
-                  g.addColorStop(0, c0); g.addColorStop(t, c1); g.addColorStop(1 - t, c1); g.addColorStop(1, c0);
-                  x.strokeStyle = g;
-                }
-              }
-              const da = cs.strokeDasharray; x.setLineDash(da && da !== 'none' ? da.split(/[ ,]+/).map(parseFloat).filter((v) => v >= 0) : []);
-              x.stroke(p);
-            }
-          }
-          x.restore(); n++;
-        }
-      } catch (e) { console.warn('[interval lit] ink:', e && e.message); return -1; }
-      finally { if (wasPrinted) bdp.classList.add('fw-printed'); }
-      return n;
+      this.inkDirty=false;
+      return this.sheetInk ? printSheet(this, x, dpr) : 0;
     }
     // lamps: steady ones the diagram asks for, plus sounding/struck/touched ones
     lights(now) {
       const out = [];
+      this.printChanged=!!this.printHits?.length;
+      this.printHits=null;
       const byId = new Map((this.marks || []).map((k) => [k.id, k]));
       for (const [id, t0] of this.t0) {
-        const dt = (now - t0) / 1000, k = byId.get(id), off = this.tOff.get(id);
+        const dt = (now - t0) / 1000, k = byId.get(id) || this.printMarks?.get(id), off = this.tOff.get(id);
         const dOff = off === undefined ? 0 : (now - off) / 1000;
-        if ((!k && dt > 1.2) || dOff > 3 || (dt > 30 && !this.amp.has(id)) || (this.amp.has(id) && dt > 6 * (this.tau.get(id) || 0.6) + 0.5)) { this.t0.delete(id); this.tOff.delete(id); this.amp.delete(id); this.tau.delete(id); continue; } if (!k) { this.schedule(false); continue; } /* tap-light grace v1 */
-        const a = this.amp.has(id) ? this.amp.get(id) : 0, strum = this.amp.has(id), tau = this.tau.get(id) || 0.6;
-        // a plucked string: a bright attack that settles within ~0.1 s, then the note's own decay
-        const held = strum ? (t) => (t <= 0 ? 0 : Math.min(1, t / 0.012) * a * (Math.exp(-t / tau) + 0.6 * Math.exp(-t / 0.08))) : (t) => (t <= 0 ? 0 : Math.min(1, t / 0.012) * (0.78 + 0.22 * Math.exp(-t / 0.35) + 0.6 * Math.exp(-t / 0.08)));
-        const liftAt = strum ? (t) => (t <= 0 ? 0 : 8 * a * (1 - Math.exp(-t / 0.04)) * Math.exp(-t / (tau * 1.2))) : (t) => (t <= 0 ? 0 : 16 * (1 - Math.exp(-t / 0.06)) * (0.55 + 0.45 * Math.exp(-t / 1.0)));
-        let I, lift;
-        if (off === undefined) { I = held(dt); lift = liftAt(dt); } else { const t1 = Math.max((off - t0) / 1000, 0.025); /* even light v1: a released light finishes its attack first */ I = held(t1) * Math.exp(-dOff / (k.rel || 0.7)); lift = liftAt(t1) * Math.exp(-dOff / (k.rel ? k.rel * 0.6 : 0.45)); }
-        if (I < 0.004 && lift < 0.05) continue;
+        const drive=this.drives?.get(id);
+        const expired=drive ? now>Math.min(off??Infinity,t0+this.durations.get(id))+Math.max(180,drive.cooling)
+          : dOff>3 || (dt>30 && !this.amp.has(id)) || (this.amp.has(id) && dt>6*(this.tau.get(id)||.6)+.5);
+        if ((!k && dt > 1.2) || expired) {
+          // A suspended tab may miss the entire key-up and cooling tail.
+          const pose=this.depths?.get(id);
+          if (pose?.to<0 && off!==undefined && this.hand?.el!==k?.el)
+            pose.until=Math.min(pose.until,off);
+          this.t0.delete(id); this.tOff.delete(id); this.amp.delete(id); this.tau.delete(id);
+          this.durations?.delete(id); this.tapIds?.delete(id); this.repeats?.delete(id);
+          this.drives?.delete(id);
+          continue;
+        }
+        if (!k) { this.schedule(false); continue; } /* tap-light grace v1 */
+        const prev=this.repeats?.get(id);
+        let I;
+        if (this.pcTrace || drive) {
+          const duration=this.durations?.get(id)??1200;
+          const rise=drive?.rise??riseMs;
+          I=porcelainLight(now,k,t0,off,this.amp.get(id),this.tau.get(id),duration,prev,drive);
+          if (prev && now>=t0+rise && (off??Infinity)>=t0+rise && duration>=rise)
+            this.repeats.delete(id);
+        } else {
+          I=noteLight(now,k,t0,off,this.amp.get(id),this.tau.get(id));
+          if (prev) {
+            if (dt>=.012) this.repeats.delete(id);
+            else I+=noteLight(now,k,prev.start,prev.off,prev.amp,prev.tau)*(1-Math.max(0,dt)/.012);
+          }
+        }
+        if (I < 0.004) continue;
+        if(k.printed){
+          if(!this.printHits)this.printHits=[];
+          if(this.printHits.length<8)this.printHits.push({k,I,phase:inkPhase(this,id,now,stillInk(this))});
+          this.printChanged=true;
+          continue;
+        }
         const isDim = !!(k.el && (k.el.classList.contains('is-dim') || k.el.classList.contains('k-ghost')));
-        out.push({ k, I: isDim ? I * 0.36 : I, lift: k.type > 2 || RMQ.matches ? 0 : (isDim ? lift * 0.25 : lift) });
+        out.push({ k, I: isDim ? I * 0.36 : I, lift: 0 });
       }
       // a fingertip on bare paper: no card to lift, just a pool of light where it touched
       for (const [id, b] of this.bare) {
@@ -2348,17 +2650,39 @@ void main(){
         if (I > 0.004) out.push({ k: b.k, I, lift: 0 });
       }
       for (const s of (this.steady ? this.steady(now) : [])) out.push(s);
+      for (const k of this.marks || []) {
+        const p = k.el?.__pose;
+        if (p && (p.glow > 0.004 || p.lift)) out.push({ k, I: p.glow || 0, lift: p.lift || 0 });
+      }
       out.sort((x, y) => y.I - x.I);
       const top = out.slice(0, NL);
-      this.faces = out.filter((a) => a.k.glass && a.k.type < 3 && a.I > 0.002).slice(0, 16);
-      for (const a of this.faces) if (a.k.shapeEl) { let sc = 1; try { sc = parseFloat(getComputedStyle(a.k.shapeEl).scale) || 1; } catch (e) {} a.swell = sc / (a.k.sc0 || 1); }
+      this.faces = out.filter((a) => (a.k.glass || a.k.splitInk) && a.k.type < 3 && a.I > 0.002).slice(0, 16);
+      // The traced neck uses physical heights and fixed radii. Only the
+      // other drawing path consumes a CSS scale in its light uniforms.
+      if (!this.pcTrace) for (const a of this.faces) if (a.k.shapeEl) { let sc = 1; try { sc = parseFloat(getComputedStyle(a.k.shapeEl).scale) || 1; } catch (e) {} a.swell = sc / (a.k.sc0 || 1); }
       return top;
     }
     tick() {}
-    strike(ids, { amp = 0.85, tau = 0.7, gap = 14, tap = false } = {}) {
+    remember(id,t) {
+      const start=this.t0.get(id);
+      if (this.repeats && start<t)
+        this.repeats.set(id,{start,off:this.tOff.get(id),amp:this.amp.get(id),
+          tau:this.tau.get(id),duration:this.durations?.get(id)??1200,
+          drive:this.drives?.get(id),previous:this.pcTrace || this.drives?.has(id) ? this.repeats.get(id) : undefined});
+    }
+    strike(ids, { amp = 0.85, tau = 0.7, gap = 14, tap = false, starts, dur = 1.2, drive } = {}) {
       const now = performance.now();
       if (!this.tapIds) this.tapIds = new Set(); // even light v1
-      ids.forEach((id, i) => { this.t0.set(id, now + i * gap); this.tOff.delete(id); this.amp.set(id, amp); this.tau.set(id, tau); if (tap) this.tapIds.add(id); else this.tapIds.delete(id); });
+      this.durations ||= new Map();
+      ids.forEach((id,i)=>{
+        const t=starts?.[i] ?? now+i*gap;
+        this.remember(id,t);
+        if(drive)(this.drives ||= new Map()).set(id,drive);
+        else this.drives?.delete(id);
+        this.t0.set(id,t); this.durations.set(id,dur*1000);
+        this.tOff.delete(id); this.amp.set(id,amp); this.tau.set(id,tau);
+        if (tap) this.tapIds.add(id); else this.tapIds.delete(id);
+      });
       this.schedule(false);
     }
     touchAt(x, y, a) {
@@ -2369,71 +2693,1132 @@ void main(){
   }
 
   // ---------------------------------------------------------------- fretboards (every UDF board in the app)
+// Included inside 19-fw-script, next to Board. Only this surface uses the new
+// records. The SVG remains the geometry used for picking, the page and export.
+// A strike on a printed position stays on the sheet. A replacement
+// piece or travelling marker still has a physical face and shadow.
+const onPaper = '.udf-n:not(.m-was):is(.is-small,.is-available,.is-dim,.k-ghost,.t-pn,.fb-ghost-under-triad,.fb-live-twin,.fb-custom-off)';
+const guideInk = [
+  INK_SEL,
+  ':is(.fb-fb2-layer,.fb-calliper-layer,.udf-l-links,.udf-l-barres,.udf-l-hulls,.udf-l-lanes,.udf-l-steps,.udf-l-cursor,.udf-l-annos,.udf-l-badges,.udf-l-marks) :is(line,rect,circle,ellipse,path,polygon,polyline,text)',
+  '.udf-ribbon-bar,.udf-ribbon-label',
+  onPaper + ':not(.is-air,.m-in) > :is(.udf-n-shape,.udf-n-label,.udf-n-sub)',
+  '.udf-n:not(.m-was) > .udf-n-ring > :is(circle,path)',
+  '.udf-n:is(.fb-unison-twin,.fb-live-twin,.fb-live-chord-tone):not(.is-sounding,.m-was) > .udf-n-pulse',
+  '.fb-bend-lock', '.fw-bend-ink :is(path,text)'
+].join(',');
+
+function sheetGeometry(el,cs) {
+  const n = attr => +el.getAttribute(attr) || 0;
+  switch(el.localName) {
+    case 'text':
+      if (el.childElementCount || !el.textContent || el.hasAttribute('dy') || el.hasAttribute('dx')) return;
+      return [n('x'),n('y'),el.textContent];
+    case 'path': {
+      const d = el.getAttribute('d');
+      if (d?.trim()) return [d];
+      break;
+    }
+    case 'polygon': case 'polyline':
+      if (el.points.numberOfItems >= 2) return Array.from(el.points,p=>[p.x,p.y]);
+      break;
+    case 'line': return ['x1','y1','x2','y2'].map(n);
+    case 'circle': case 'ellipse': {
+      const r = parseFloat(cs.r) || n('r');
+      const rx = el.localName === 'circle' ? r : n('rx'), ry = el.localName === 'circle' ? r : n('ry');
+      if(rx>0 && ry>0) return [n('cx'),n('cy'),rx,ry];
+      break;
+    }
+    case 'rect': {
+      const w=n('width'), h=n('height');
+      if(w<=0 || h<=0) break;
+      const x=parseFloat(cs.rx), y=parseFloat(cs.ry);
+      const rx=el.classList.contains('udf-nutp') ? Math.min(w,h)*.44 : Number.isFinite(x)?x:n('rx')||y||0;
+      return [n('x'),n('y'),w,h,Math.min(rx,w/2),Math.min(Number.isFinite(y)?y:rx,h/2)];
+    }
+  }
+}
+
+function sheetRecords(s) {
+  const entries = [], nodes = [], parents = new Map();
+  const strings=[...s.svg.querySelectorAll(s.grip ? '.fw-c-str' : '.udf-l-strings line.udf-string')];
+  // Skip unsupported masks and complex paints. They keep their vector source
+  // until they have a faithful printer. Never infer visibility from a CTM.
+  function opacity(el) {
+    if(parents.has(el)) return parents.get(el);
+    const cs = getComputedStyle(el);
+    const value = cs.display==='none' || cs.visibility!=='visible' || cs.clipPath!=='none' || cs.maskImage!=='none'
+      ? 0 : Number(cs.opacity) * (el===s.svg ? 1 : opacity(el.parentElement));
+    parents.set(el,value);
+    return value;
+  }
+  const area=s.area.getBoundingClientRect();
+  for (const el of s.svg.querySelectorAll(s.inkSel || guideInk)) {
+    const alpha=opacity(el);
+    if(!alpha || el.closest('defs')) continue;
+    const c=getComputedStyle(el);
+    const kind=el.localName;
+    const fill=kind==='line' ? 'none' : c.fill;
+    if([fill,c.stroke].some(p=>p.startsWith('url(')) ||
+       [c.markerStart,c.markerMid,c.markerEnd].some(p=>p && p!=='none')) continue;
+    const fa=fill==='none'?0:alpha*Number(c.fillOpacity);
+    const width=parseFloat(c.strokeWidth);
+    const sa=c.stroke==='none'||!width?0:alpha*Number(c.strokeOpacity);
+    if(!fa && !sa) continue;
+    let shape=sheetGeometry(el,c), glyphs;
+    if (!shape && s.pcTrace && kind==='text') {
+      glyphs=pc.engraving(el,c,alpha,opacity);
+      if(glyphs) shape=[0,0,glyphs.map(g=>g[0]).join('')];
+    }
+    if(!shape) continue;
+    // Relationship ink stays on the printed cell while the piece lifts and bends.
+    const card=(el.parentNode.classList.contains('udf-n-ring') || el.classList.contains('udf-n-pulse')) && el.closest('.udf-n');
+    const m=card?.__xy ? card.parentNode.getScreenCTM()?.translate(card.__xy.x,card.__xy.y) : el.getScreenCTM();
+    if(!m || !(m.a*m.d-m.b*m.c)) continue;
+    const xf=[m.a,m.b,m.c,m.d,m.e-area.left,m.f-area.top];
+    const string=el.classList.contains('udf-string');
+    const item={kind,shape,xf,fill,fa,rule:c.fillRule,string};
+    if(string)item.lane=strings.indexOf(el);
+    if(s.pcTrace)pc.record(el,item,glyphs);
+    if(card || el.matches('.udf-region,.udf-lane,.udf-hull-a,.udf-link-a,.udf-link-b,.fb-fb2-layer *,.fb-calliper-layer *,.udf-ribbon-bar,.fw-c-link *')) item.withdraw=true;
+    // Knock out the underlying grid to bare stock inside an open face.
+    if (el.matches('.udf-n-shape:not(.fw-c-dot)') && !el.parentNode.matches('.is-small,.k-ghost:not(.r-next)[data-label=""]')) item.reserve=true;
+    if(sa) Object.assign(item,{sa,stroke:c.stroke,width,
+      dash:c.strokeDasharray==='none'?[]:c.strokeDasharray.split(/[ ,]+/).map(parseFloat),
+      offset:parseFloat(c.strokeDashoffset)||0,cap:string || s.inkSel && kind==='line'?'round':c.strokeLinecap,
+      join:c.strokeLinejoin,limit:Number(c.strokeMiterlimit),first:c.paintOrder.startsWith('stroke')});
+    // Canvas strokes follow the viewBox. Respect the chart's physical
+    // pen width here too. Studio applies its own gauge correction.
+    if(s.grip && (!s.pcTrace || !string && !el.matches('.fw-c-fret')) && sa && c.vectorEffect==='non-scaling-stroke') item.width/=Math.hypot(m.a,m.b);
+    if(kind==='text') for(const k of ['fontStyle','fontWeight','fontSize','fontFamily','textAnchor','letterSpacing','dominantBaseline']) item[k]=c[k];
+    nodes.push(el);
+    entries.push(item);
+  }
+  const keys=entries.map(r=>JSON.stringify(r)), signature=keys.join('|');
+  const frame=[s.svg.getAttribute('viewBox'),s.host.dataset.lh,s.host.dataset.orient,
+    s.svg.closest('[data-theme]')?.dataset.theme,Math.round(area.width),Math.round(area.height)].join();
+  const last=s.sheetInk;
+  s.sheetInk={entries,nodes,keys,signature,frame};
+  s.printMarks=null;
+  if(strings.length && !s.flat && !s.grip) {
+    // Conservative bounds in sheet pixels, cached with this geometry.
+    // Include text relief and mitered crossings at either edge of a strip.
+    s.sheetInk.bounds=entries.map((r,i)=>{
+      const [a,b,c,d,e,f]=r.xf;
+      const {x,y,width:w,height:h}=nodes[i].getBBox();
+      const X=a*(x+w/2)+c*(y+h/2)+e,Y=b*(x+w/2)+d*(y+h/2)+f;
+      if(nodes[i].classList.contains('udf-n-shape') && w>0 && h>0){
+        const el=nodes[i].parentNode,id=el.dataset.id;
+        if(id && el.matches(onPaper)){
+          const type=el.matches('.s-dia')?2:el.matches('.s-sq,.k-tonic')?0:el.matches('.s-hex')?1.25:1;
+          // Use the apothem of the printed stroke. Rounded corners
+          // shorten a diamond's bounding box and extend a hexagon's.
+          const radius=+nodes[i].dataset.radius;
+          const M=(radius ? radius*(type===2 ? .89 : type===0 ? .90 : type===1.25 ? 10.304/13+.16 : 1)
+            : Math.max(w,h)*.5)*Math.hypot(a,b);
+          const nib=.5*(r.width||0)*Math.hypot(a,b);
+          (s.printMarks ||= new Map()).set(id,{el,id,x:X,y:Y,M,nib,type,printed:true,
+            dot:el.matches('.is-small'),sounding:el.matches('.is-sounding')});
+        }
+      }
+      // Include the widest possible bend of the printed string. A strip
+      // crossing another lane must restore its edge, even on a hard pick.
+      const margin=r.string ? (s.host.__udf?.geometry?.ss ?? Infinity)*.26+6
+        : Math.max(6,(r.width||0)*(r.limit||1));
+      if(!Number.isFinite(margin))return null;
+      const dx=Math.abs(a)*(w/2+margin)+Math.abs(c)*(h/2+margin);
+      const dy=Math.abs(b)*(w/2+margin)+Math.abs(d)*(h/2+margin);
+      return [X-dx,Y-dy,X+dx,Y+dy];
+    });
+  }
+  if(!last || frame!==last.frame || stillInk(s) || s.host.hasAttribute('data-question')) {
+    if(s.inkMotion) { resetInk(s,false); s.inkKey=null; }
+  } else if(last.signature!==signature) {
+    reviseInk(s,last);
+  }
+  return signature;
+}
+
+// Each sheet records its own changing strokes, but all exposures begin on the
+// document timeline. A sounding lamp, a finger or a sliding stone has no part
+// in this clock. No timers or extra measurements run while the ink is dry.
+const wetSheets=new Set();
+let pressRAF=0;
+// Fine nib. The transport keeps its sample clock. The press chooses one
+// drawing per document exposure. Neither pitch lamps nor hover can start it.
+const inkHz=12, INK_IN_MS=220, INK_OUT_MS=190, INK_DRY_MS=100;
+function inkNow() { return document.timeline.currentTime ?? performance.now(); }
+function inkFrame() { return Math.floor(inkNow()*inkHz/1000); }
+function printable(s) {
+  const h=s.host;
+  // Reduced motion keeps the confirmed Jam stops for the lamps. The
+  // string drawings and the physical travel have separate motion gates.
+  return s.visible && (s.ready || s.flat) && h.isConnected && !document.hidden &&
+    (s.jam && s.ready && !s.flat || !stillInk(s)) &&
+    !h.__udf?.scene?.question && !window.__fwTouch?.hiddenByGame(h) &&
+    !h.closest('[data-question],.iv-ln-fig-predict') &&
+    !h.closest('.iv-place-fretboard')?.querySelector('.iv-ln-predict');
+}
+function instrumentKey(b) {
+  const i=b.instrument;
+  return [i.midi,i.starts,i.capo,b.geometry.n].join('/');
+}
+function contactBoard(node) { return surfaces.get(node?.closest?.('.udf-board')); }
+function positionOn(s,pos) {
+  const b=s?.host.__udf, g=b?.geometry, i=b?.instrument;
+  if(!g || !i || !pos)return false;
+  const {s:k,f}=pos;
+  return Number.isInteger(k) && k>=0 && k<g.n && Number.isInteger(f) &&
+    f>=Math.max(i.starts?.[k]||0,i.capo||0) && f<=g.to;
+}
+const jamCueSeconds=.25;
+// Jam sends only the next slice of a performance. A held string can
+// outlive both that slice and its last ink drawing. Read the next stop
+// on that string in this pass without scheduling a future attack.
+function jamGate(t,e) {
+  const events=t.arr?.events, first=Math.round(e.t*t.sr);
+  if(!events || e.f!==t.startFrame+first)return;
+  let lo=0,hi=events.length;
+  while(lo<hi){
+    const m=(lo+hi)>>>1;
+    if(events[m].t<=e.t)lo=m+1;else hi=m;
+  }
+  for(let i=lo;i<events.length;i++){
+    const next=events[i];
+    if(next.inst!=='gtr')continue;
+    if(next.k==='chunk' || next.k==='damp' && (next.s===-1 || next.s===e.s) ||
+       next.k==='pluck' && next.s===e.s)
+      return (Math.round(next.t*t.sr)-first)/t.sr;
+  }
+}
+function jamContact(s,t,e) {
+  const i=s.host.__udf.instrument, part=t.song?.band?.gtr;
+  if(!t.playing || t.opts?.plan || !part?.on || part.vol===0 ||
+      t.pendingConfig?.mix?.gtr?.vol===0 || !Number.isFinite(e.t) || !i)return;
+  const uke=part.voice==='uke'||part.voice==='baritone';
+  if(i.family!==(uke?'ukulele':'guitar') || (uke && (part.voice==='baritone')!==(i.tuning?.id==='ukuleleBaritone')))return;
+  // Power/chug supply the stop before their pitch shifts. For ordinary
+  // grips the arranger has already identified the physical string.
+  return {s:e.s,f:e.fr ?? e.n-i.midi[e.s],gate:jamGate(t,e)};
+}
+function startNib(s,clock) {
+  const key=instrumentKey(s.host.__udf);
+  if(s.nib?.clock!==clock || s.nib.gen!==clock.gen || s.nib.key!==key){
+    if(s.nib)endNib(s);
+    s.nib={clock,gen:clock.gen,key,queue:[],voices:new Map()};
+  }
+  if(s.flat)wet(s);
+  else s.schedule(false);
+  return s.nib;
+}
+function endNib(s) {
+  if(s.nib)for(const a of s.nib.voices.values())releaseStop(s,a,performance.now());
+  s.nib=null;
+  if(s.nibPoses?.size) {
+    if(s.flat)wet(s);
+    else s.schedule(false);
+  }
+}
+function performanceInk(t,list,contact) {
+  const board=contactBoard(contact?.board);
+  for(const s of surfaces.values()){
+    if(!s || (s!==board && !s.jam && s.nib?.clock!==t))continue;
+    if(!printable(s)) { if(s.nib)endNib(s); continue; }
+    let track=s.nib?.clock===t?s.nib:null, changed=false;
+    for(const e of list){
+      if(!Number.isFinite(e.f))continue;
+      const bass=e.inst==='bass';
+      // A pitch bend alone cannot move the stop. A slide carries the
+      // physical destination beside the accepted bend on the same clock.
+      if(e.inst==='gtr' && e.k==='bend' && s===board && track && positionOn(s,contact)){
+        track.queue.push({at:e.f/t.sr,slot:e.s,s:contact.s,f:contact.f,slide:e.glide||16,owner:e.scoreAttack});
+        changed=true;
+        continue;
+      }
+      if(!(bass?e.k==='on'||e.k==='off':e.inst==='gtr'&&['pluck','damp','chunk'].includes(e.k)))continue;
+      const attack=e.k==='pluck'||e.k==='on';
+      const pos=attack && e.v>0 && (s===board
+        ? contact.positions ? contact.positions.find(p=>p.s===e.s) : contact
+        : s.jam && !bass && jamContact(s,t,e));
+      const valid=positionOn(s,pos);
+      if(valid)track=startNib(s,t);
+      if(!track)continue;
+      // An unnamed attack can replace a slot, but never excites a guessed string.
+      const all=e.k==='chunk'||e.s===-1||bass&&e.n===-1;
+      const slot=bass?'bass':e.s;
+      // Exact score releases can extend beyond the notated duration.
+      // They arrive paired with their attack and own the actual gate.
+      const damp=valid && e.scoreAttack!=null && list.find(v=>v.k==='damp' &&
+        v.s===e.s && v.scoreAttack===e.scoreAttack && v.f>e.f);
+      const gate=damp ? (damp.f-e.f)/t.sr : valid && s===board && contact.dur>0 ? contact.dur : pos?.gate;
+      track.queue.push({at:e.f/t.sr,slot,all,bass,pitch:e.n,off:e.k==='off',gate,
+        owner:e.scoreAttack,release:!attack,s:valid?pos.s:null,f:pos?.f,
+        hammer:(pos?.art??e.art)==='hammer-on',dir:(s===board ? contact.dir===-1 : e[Symbol.for('interval.ink.upstroke')])?-1:1,
+        v:e.v,mute:e.mute||0});
+      changed=true;
+    }
+    if(changed)track.queue.sort((a,b)=>a.at-b.at);
+  }
+}
+const localInkClock={now:()=>performance.now()/1000};
+window.IntervalNib={
+  contactLight:true,
+  events:performanceInk,
+  local(ctx,time,dur,v,contact){
+    const s=contactBoard(contact?.board);
+    if(!positionOn(s,contact)||!printable(s)||!(v>0))return;
+    const at=(window.IntervalFeel?.clock?.heardAt(ctx,time) ?? performance.now()+1000*(time-ctx.currentTime))/1000;
+    const q=startNib(s,localInkClock).queue;
+    q.push({at,s:contact.s,f:contact.f,slot:contact.s,v,mute:contact.mute||0,hammer:contact.art==='hammer-on',
+      dir:contact.dir||1,end:at+dur,gate:dur});
+    q.sort((a,b)=>a.at-b.at);
+  },
+  stop(t){
+    for(const s of surfaces.values())if(s?.nib && (!t || s.nib.clock===t || s.nib.clock===localInkClock))endNib(s);
+  },
+  frame:inkFrame,
+  now:inkNow,
+  // Smooth calligraphic motion for companion SVGs without a paper surface.
+  animate(el,frames,count){
+    if(RMQ.matches || el.closest('.udf-reduced,[data-motion="reduce"]'))return;
+    const a=el.animate(frames,{duration:Math.max(140,Math.round(count*55)),easing:'cubic-bezier(0.22, 1, 0.36, 1)'});
+    a.startTime=inkNow();
+    return a;
+  }
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)window.IntervalNib.stop()});
+addEventListener('pagehide',()=>window.IntervalNib.stop());
+
+// Optical Shimmer + Capillary Flow: continuous standing-wave spindle envelope,
+// rapid pluck kick, fine shimmer interference, and capillary surge on the audio clock.
+function nibModes(a,sec) {
+  const {bass,energy,dir,mute}=a;
+  const bite=Math.min(1,a.v/.84);
+  const d0=(9.2-2.2*bass)+12*mute;
+  const a0=(.050+.024*bass)*energy*Math.exp(-d0*sec);
+  const a2=.26*a0*(.55+.45*bite)*Math.exp(-(8.5-2*bass)*sec);
+  const a3=.07*a0*bite*Math.exp(-2.2*d0*sec);
+  const kick=dir*(.024+.012*bass)*energy*(.6+.4*bite)*Math.exp(-(34+18*mute)*sec);
+  const modes=[a0,a2,kick,a3];
+  // A second pick catches the existing bow and transfers smoothly within 35 ms.
+  if(a.catch && sec<.035){
+    const k=1-sec/.035;
+    for(let j=0;j<4;j++)modes[j]+=(a.catch[j]-modes[j])*k;
+  }
+  const tau=Math.PI*2;
+  const fShim=15.5+3.5*bass;
+  const shimmer=.5+.5*Math.cos(tau*fShim*sec);
+  const front=Math.min(1,sec/.16);
+  const surge=front*Math.exp(-Math.max(0,sec-.14)*(3.2-.7*bass+8*mute));
+  const fade=Math.min(1,Math.max(0,(2.58-sec)/.8));
+  const w=energy*Math.exp(-sec*(1.85-.35*bass+10*mute))*fade*fade*(3-2*fade);
+  const wave=Math.min(1,Math.hypot(modes[0],modes[2])/Math.max(1e-4,.068+.028*bass));
+  const load=(.84+.22*bass)*(.34+.66*wave)*(.76+.24*bite)*(dir<0?.88:1)*w;
+  const skew=.62*(.55+.45*bite)*(Math.abs(kick)/Math.max(1e-4,a0+.02));
+  const swing=Math.max(Math.abs(modes[0]),Math.abs(modes[1]),Math.abs(modes[2]),Math.abs(modes[3]));
+  return {modes,w,load,skew,swing,dir,front,surge,shimmer};
+}
+// The accepted contact owns one stop, even if the engine rotates slots
+// or another string is playing the same pitch. Keep it through the gate
+// after the drawing has gone dry. A stale release cannot cool a new voice.
+function releaseStop(s,a,at,transfer) {
+  const d=a.drive;
+  if(!d || s.drives?.get(d.id)!==d)return;
+  if(transfer){d.cooling=transfer;d.transfer=true}
+  s.tOff.set(d.id,Math.min(at,s.tOff.get(d.id)??Infinity));
+}
+function lightStop(s,a,at,slide=0) {
+  if(!s?.ready || s.flat)return;
+  // Visitors have a transient id and may arrive with the next geometry.
+  const id=a.s+':'+a.f;
+  const matches=k=>+k.el.dataset.s===a.s && +k.el.dataset.f===a.f && !k.el.classList.contains('m-was');
+  const k=s.marks.findLast(matches)||s.printMarks?.get(id)||
+    (s.printMarks && Array.from(s.printMarks.values()).find(matches));
+  if(!k)return;
+  const v=Math.min(1,a.v),mute=Math.min(1,a.mute);
+  const elapsed=at-a.start, gate=Math.max(0,a.gate*1000-elapsed);
+  if(!gate)return;
+  // A normal stroke reaches the mechanical stop. A brush can remain
+  // partially raised. Extra pick force changes the speed and the light.
+  const drive=a.drive={id:k.id,elapsed,rise:slide || (a.hammer?22:44-20*v),
+    depth:a.hammer ? .58 : Math.min(.6,.27+.51*v),cooling:Math.round(1100-910*mute)};
+  const amp=(.28+.83*v)*(1-.31*mute);
+  s.strike([k.id],{tap:true,amp,tau:(.76+.19*v)/(1+8*mute),dur:gate/1000,starts:[at],drive});
+  // A delayed chord cue may arrive after this exact pick has already
+  // been replaced or damped. Remember only the sample and pitch that
+  // actually lit, for as long as that cue can still be delivered.
+  if(s.jam && s.nib && s.nib.clock===window.IntervalBand?.transport && !slide){
+    const {gen,clock}=s.nib, f=Math.round(a.at*clock.sr);
+    if(s.jamPicks?.gen!==gen)s.jamPicks={gen,notes:[]};
+    const notes=s.jamPicks.notes;
+    while(notes.length && notes[0].f<=f-clock.sr*jamCueSeconds)notes.shift();
+    notes.push({f,pitch:a.pitch});
+  }
+  if(s.pending?.id===id || s.pending?.id===k.id)s.pending.lit=true;
+}
+function strikeString(track,e,b,s,at,nowMs) {
+  let old=track.voices.get(e.s);
+  if(e.slide){
+    if(!old || old.slot!==e.slot || old.f===e.f || e.owner!=null && old.owner!==e.owner)return;
+    const glide=Math.min(180,Math.max(32,e.slide));
+    releaseStop(s,old,at,glide);
+    old.f=e.f;old.drive=null;old.slide=glide;old.stopAt=at;
+    lightStop(s,old,at,glide);
+    return;
+  }
+  for(const [k,a] of track.voices){
+    if(!!a.bassVoice!==!!e.bass || (!e.all && e.slot!==a.slot && k!==e.s))continue;
+    if(e.release && e.owner!=null && a.owner!==e.owner)continue;
+    if(e.off && !e.all && a.pitch!==e.pitch)continue;
+    releaseStop(s,a,at);
+    if(e.release && !e.all)(track.released ||= new Map()).set(k,{at:e.at,a});
+    track.voices.delete(k);
+  }
+  if(e.s==null)return;
+  const prior=track.released?.get(e.s);
+  if(!old && prior?.at===e.at)old=prior.a;
+  track.released?.delete(e.s);
+  // A replacement on the same string arrests the previous note. Keep
+  // only the short contact transfer, even for a paired damp at this frame.
+  if(old && old.f!==e.f)releaseStop(s,old,at,e.hammer?36:68);
+  const velocity=Math.sqrt(Math.min(1,e.v)/.8), mute=Math.min(1,e.mute);
+  // A high G or a short fifth string can sit on the bass side of the
+  // board. Follow its printed gauge instead of making it swing like a bass.
+  const widths=b.instrument?.reentrant && b.instrument.widths;
+  const bass=widths ? (widths[e.s]-Math.min(...widths))/(Math.max(...widths)-Math.min(...widths)||1)
+    : 1-e.s/Math.max(1,b.geometry.n-1);
+  const a={...e,bassVoice:e.bass,bass,
+    start:at,stopAt:at,gate:Math.min(e.gate??1.6,mute>.5 ? .15/mute : Infinity),
+    energy:velocity*(1-.68*mute)*(e.hammer ? .14 : 1),seed:Math.round(e.at*1000)+e.s*19};
+  if(old && old.f===a.f && a.at-old.at<2.58 && !a.hammer) {
+    // Catch the wave on the paper from the latest rendered pose or exact elapsed time.
+    const shown=s?.nibPoses?.get(e.s);
+    const recent=shown?.a===old && shown.f===a.f && nowMs!=null && nowMs>=shown.t && nowMs-shown.t<=50;
+    const held=recent ? shown.modes : nibModes(old,a.at-old.at).modes;
+    // The light may still be ringing after the string has straightened.
+    if(held.some(v=>Math.abs(v)>=.0006))a.catch=held;
+  }
+  track.voices.set(a.s,a);
+  lightStop(s,a,at);
+}
+function stepStrings(s,nowMs) {
+  const b=s.host.__udf, track=s.nib, last=s.nibPoses;
+  if(!track && !last?.size)return;
+  const next=new Map();
+  if(track && printable(s) && b?.geometry && track.key===instrumentKey(b) && track.gen===track.clock.gen){
+    const {clock,queue,voices}=track;
+    const quiet=s.jam && stillInk(s);
+    const now=clock===localInkClock?clock.now():clock.nowFrame()/clock.sr;
+    // Map the transport to the display clock once per batch. Late frames
+    // sample the elapsed attack instead of starting another at redraw time.
+    const stamp=performance.now();
+    while(queue.length && queue[0].at<=now){
+      const e=queue.shift();
+      strikeString(track,e,b,s,stamp+1000*(e.at-now),nowMs);
+    }
+    for(const [k,a] of voices){
+      const age=Math.max(0,now-a.at);
+      if(!a.drive && stamp-a.stopAt<250)lightStop(s,a,a.stopAt,a.slide);
+      if(now>=a.end || age>=Math.max(2.58,a.gate)){voices.delete(k);continue}
+      if(quiet || age>=2.58 || a.dry)continue;
+      const prev=last?.get(k);
+      const sample=nibModes(a,age);
+      if(sample.w<.008 && sample.swing<.0006){a.dry=true;continue}
+      if(prev?.a===a && prev.g===b.geometry && prev.f===a.f && sample.swing<.0006 && prev.swing<.0006 && Math.abs(sample.load-prev.load)<.015){
+        next.set(k,prev);
+        continue;
+      }
+      next.set(k,{...sample,a,t:nowMs,f:a.f,g:b.geometry,grain:a.seed});
+    }
+    if(!queue.length && !voices.size)s.nib=null;
+  } else if(track)endNib(s);
+  if(next.size===(last?.size||0) && [...next].every(([k,p])=>last.get(k)===p))return;
+  s.nibPoses=next;
+  const lanes=new Set([...next.keys(),...(last?.keys()||[])].filter(k=>last?.get(k)!==next.get(k)));
+  if(!s.flat && s.sheetInk) {
+    s.nibRects=[];
+    for(const r of s.sheetInk.entries)if(r.string && lanes.has(r.lane)){
+      const [x,y,u,v]=r.shape,[a,b,c,d,e,f]=r.xf, scale=s.dpr;
+      const across=(next.get(r.lane)||last.get(r.lane)).g.ss*.24+6;
+      const dx=(x===u?across:3),dy=(y===v?across:3);
+      const padX=(Math.abs(a)*dx+Math.abs(c)*dy)*scale+2, padY=(Math.abs(b)*dx+Math.abs(d)*dy)*scale+2;
+      const X=(a*x+c*y+e)*scale,Y=(b*x+d*y+f)*scale,U=(a*u+c*v+e)*scale,V=(b*u+d*v+f)*scale;
+      const l=Math.max(0,Math.floor(Math.min(X,U)-padX)),top=Math.max(0,Math.floor(Math.min(Y,V)-padY));
+      const w=Math.min(s.cw,Math.ceil(Math.max(X,U)+padX))-l,h=Math.min(s.ch,Math.ceil(Math.max(Y,V)+padY))-top;
+      if(w>0 && h>0)s.nibRects.push([l,top,w,h]);
+    }
+    // One rectangular clip per contiguous run. Combining overlapping
+    // subpaths into a single winding mask changes edge coverage in Skia.
+    const axis=b?.geometry?.vert?0:1, runs=[];
+    for(const rect of s.nibRects.sort((a,b)=>a[axis]-b[axis])){
+      const prior=runs.at(-1);
+      if(prior && rect[axis]<=prior[axis]+prior[axis+2]){
+        for(const j of [0,1]){
+          const end=Math.max(rect[j]+rect[j+2],prior[j]+prior[j+2]);
+          prior[j]=Math.min(prior[j],rect[j]);
+          prior[j+2]=end-prior[j];
+        }
+      }else runs.push(rect);
+    }
+    s.nibRects=runs;
+    s.nibDirty=!!s.nibRects.length;
+  }
+  return true;
+}
+// Share the standing-wave basis across all gauges. The highest tooth
+// component has just under thirty periods. Eight samples per period
+// retain the paper edge without allocating point arrays on every pass.
+let nibBasis;
+const returnEdge=new Float64Array(2*242);
+// Cache only within one held drawing. A slide, refit or change of printed
+// gauge needs a new silhouette even if the pick has not moved again.
+const ribbons=new WeakMap();
+function stringRibbon(r,pose,vector=false) {
+  const held=!vector && ribbons.get(pose);
+  if(held && held.rule===r)return held.sp;
+  const [x,y,u,v]=r.shape, {g,f,modes,load,skew,grain}=pose;
+  const vert=x===u, end=vert?v:u, start=vert?y:x, sign=Math.sign(end-start);
+  const at=g.P(g.wire(f),g.lane(r.lane));
+  const stop=f?start+sign*Math.max(0,sign*((vert?at.y:at.x)-start)):start;
+  const length=(end-stop)*sign;
+  if(length<4)return;
+  const gap=g.ss, gauge=r.width/2, pressure=Math.min(1,gap/43,length/65);
+  const travel=Math.min(gap,54,length*.55);
+  // A small turn near the wire catches the emitted light. On a compact
+  // neck the main crest can be several screens away, so keep more of it.
+  const near=f ? modes[0]*(g.m?.compact ? .39 : .16)*Math.min(1,Math.max(0,length/(10*gap)-1)) : 0;
+  const reach=length/(3.5*gap);
+  const flip=g.lane(1)<g.lane(0)?1:-1, centre=vert?x:y;
+  const n=240;
+  nibBasis??=Array.from({length:n+1},(_,j)=>{
+    const z=j/n,p=Math.PI*z;
+    return [z,Math.sin(p),Math.cos(p),Math.sin(2*p),Math.sin(3*p),Math.sin(4*p),
+      Math.sin(29*z),Math.cos(29*z),Math.cos(95*z),Math.sin(95*z),Math.sin(47*z),Math.cos(47*z),
+      Math.sin(186*z),Math.cos(186*z),Math.sin(17*z),Math.cos(17*z)];
+  });
+  // The fine tooth stays registered for the life of a pick. Only the
+  // broader pressure variations change when the next drawing is exposed.
+  const seed=pose.a?.seed??grain, sin=Math.sin,cos=Math.cos;
+  const sc=sin(grain),cc=cos(grain),sf=sin(seed),cf=cos(seed);
+  const sr=sin(3.2*grain),cr=cos(3.2*grain),st=sin(1.5*seed),ct=cos(1.5*seed);
+  const band=vector?[]:null;
+  const veil=vector?null:new Path2D();
+  const upper=vector?null:new Path2D();
+  const lower=vector?null:new Path2D();
+  let nut=null;
+  if(!vector && stop!==start){
+    nut=new Path2D();
+    nut.moveTo(vert?x:start,vert?start:y);
+    nut.lineTo(vert?x:stop,vert?stop:y);
+  }
+  let count=0, spreadMax=0;
+  function point(a,b) {
+    if(vector)band.push(a+','+b);
+    else if(count)veil.lineTo(a,b);
+    else veil.moveTo(a,b);
+  }
+  function pair(along,d,h) {
+    const c=centre+d;
+    point(vert?c-h:along,vert?along:c-h);
+    returnEdge[count++]=vert?c+h:along;
+    returnEdge[count++]=vert?along:c+h;
+  }
+  if(vector && stop!==start)pair(start,0,gauge);
+  for(let j=0;j<=n;j++){
+    const row=nibBasis[j],z=row[0],edge=row[1];
+    const envTurn=Math.abs(modes[0])*edge+Math.abs(modes[1])*Math.abs(row[3])*.42+Math.abs(modes[3])*edge*.25;
+    const t=z*reach, local=near && t<1 ? Math.abs(near)*6.75*t*(1-t)*(1-t) : 0;
+    const fibre=.64*(row[8]*cf+row[9]*sf)+.36*(row[12]*ct+row[13]*st);
+    const tooth=.42*(row[6]*cc+row[7]*sc)+.40*(row[10]*cr-row[11]*sr)+.46*fibre;
+    const swell=Math.min(1,(envTurn+Math.abs(modes[2])*edge)*10);
+    const weight=edge*(1-skew*row[2])*(.35+.62*swell)+local*6;
+    const halfW=gauge+pressure*load*.38*weight*(1+.09*(row[14]*cc+row[15]*sc)+.09*tooth);
+    const limit=Math.max(0,Math.min(.13*gap,.425*gap-halfW));
+    const shiftRaw=flip*(modes[2]*edge*travel+edge*(envTurn+Math.abs(modes[2])*edge)*pressure*.55*fibre);
+    const shift=Math.max(-limit,Math.min(limit,shiftRaw));
+    const spread=Math.max(0,Math.min((envTurn+local)*travel,limit-Math.abs(shift)-(halfW-gauge)));
+    if(spread>spreadMax)spreadMax=spread;
+    const along=stop+(end-stop)*z;
+    pair(along,shift,halfW+spread);
+    if(!vector){
+      const c=centre+shift, uSide=c-spread, lSide=c+spread;
+      if(j){
+        upper.lineTo(vert?uSide:along,vert?along:uSide);
+        lower.lineTo(vert?lSide:along,vert?along:lSide);
+      }else{
+        upper.moveTo(vert?uSide:along,vert?along:uSide);
+        lower.moveTo(vert?lSide:along,vert?along:lSide);
+      }
+    }
+  }
+  for(let j=count-2;j>=0;j-=2)point(returnEdge[j],returnEdge[j+1]);
+  if(vector)return 'M'+band.join('L')+'Z';
+  veil.closePath();
+  const sp={nut,veil,upper,lower,spreadMax,stopX:vert?x:stop,stopY:vert?stop:y,endX:vert?x:end,endY:vert?end:y};
+  ribbons.set(pose,{rule:r,sp});
+  return sp;
+}
+function vectorString(s,el,r,pose,effects) {
+  const points=stringRibbon(r,pose,true);
+  if(!points)return;
+  const path=document.createElementNS(s.svg.namespaceURI,'path');
+  path.dataset.blot='string';
+  path.setAttribute('aria-hidden','true');
+  path.setAttribute('d',points);
+  const dil=Math.max(.34,Math.min(.88,1/(1+5*Math.abs(pose.modes[0]))));
+  Object.assign(path.style,{pointerEvents:'none',fill:r.stroke,stroke:'none',opacity:r.sa*dil});
+  // Non-persistent presentation only. Both export paths clone the dry line.
+  const hide=el.animate([{strokeOpacity:0},{strokeOpacity:0}],{duration:1,fill:'both'});
+  hide.pause();
+  effects.push(hide);
+  el.parentNode.after(path);
+}
+function stillInk(s) { return RMQ.matches || s.host.closest('.udf-reduced,[data-motion="reduce"]') || document.hidden; }
+function inkPhase(s,id,now,still) {
+  if(still)return 1;
+  let start=s.t0.get(id), prior=s.repeats?.get(id);
+  while(start>now && prior){start=prior.start;prior=prior.previous}
+  return start<=now ? Math.min(1,(now-start+(s.drives?.get(id)?.elapsed||0))/315) : 1;
+}
+function resetInk(s,drop=true) {
+  if(drop || !s.nib)wetSheets.delete(s);
+  s.inkMotion=null;
+  if(drop) {
+    s.sheetInk=s.wetPlate=s.nib=s.nibPoses=s.nibRects=null;
+    s.pendingInk=undefined;
+    s.inkDirty=s.nibDirty=false;
+  }
+  clearProof(s);
+}
+function reviseInk(s,last) {
+  const {entries,keys,nodes}=s.sheetInk;
+  const old=new Map(last.keys.map((k,i)=>[k,i])), t=inkNow();
+  const fresh=new Map(), blot=s.inkMotion?.blot || new Map();
+  for(let i=0;i<entries.length;i++) {
+    const key=keys[i], el=nodes[i], r=entries[i];
+    // Keep the nib's position and the density of the impression separate.
+    // A half-written arc can fade and return without jumping to its end.
+    const fading=blot.get(key);
+    if(fading){
+      blot.delete(key);
+      if(t-fading.t<INK_OUT_MS) {
+        const at=fading.at, start=impressionAt(t,at,fading);
+        fresh.set(key,{...at,t,start,opacity:at?.opacity??(s.flat?Number(getComputedStyle(el).opacity):1)});
+        continue;
+      }
+    }
+    if(old.delete(key)){
+      const active=s.inkMotion?.fresh.get(key);
+      if(active) fresh.set(key,active);
+      continue;
+    }
+    // Set type and its backing together. A partial inscription can change
+    // the pitch, especially where the accidental is the last glyph.
+    if(r.string || r.kind==='text' || r.reserve || el.closest('.udf-l-bg,.udf-l-frets,.udf-l-inlays,.udf-l-cursor,.fw-bend-ink,.fb-bend-lock,.udf-n.is-sounding,.udf-badge,.udf-ribbon.is-chip')) continue;
+    // Follow the authored path from its musical source, also on a mirror.
+    // A dash offset or a split contour would restart a reveal at each gap.
+    const trace=r.sa && !r.offset && !(r.kind==='path' && /m.*m/i.test(r.shape[0]));
+    const length=trace && (r.span || el.getTotalLength?.()) || 0;
+    const style=s.flat && getComputedStyle(el);
+    fresh.set(key,{t,length,tip:el.classList.contains('udf-link-head'),
+      opacity:style?Number(style.opacity):1,fill:style?Number(style.fillOpacity):1});
+  }
+  // Never leave an inscription or a revealed answer behind. The last
+  // geometry comes from the ink plate, not a detached or repurposed node.
+  if(s.host.closest('[data-question],.iv-place-practice,.iv-ln-fig') || s.host.closest('.iv-place-fretboard')?.querySelector('.iv-ln-predict')) blot.clear();
+  else for(const [k,i] of old){
+    const r=last.entries[i];
+    if(!r.withdraw || r.kind==='text')continue;
+    const at=s.inkMotion?.fresh.get(k);
+    blot.set(k,{t,r,at});
+  }
+  if(!fresh.size && !blot.size){resetInk(s,false);return}
+  s.inkMotion={fresh,blot,t};
+  if(s.flat)wet(s);
+}
+function wet(s) {
+  wetSheets.add(s);
+  if(!pressRAF)pressRAF=requestAnimationFrame(advanceInk);
+}
+function advanceSheet(s,t) {
+  const p=s.inkMotion;
+  if(!p)return false;
+  const still=stillInk(s) || s.host.hasAttribute('data-question');
+  if(p.t===t && !still)return false;
+  p.t=t;
+  for(const [k,a] of p.fresh)if(still || t-a.t>=INK_IN_MS+INK_DRY_MS)p.fresh.delete(k);
+  for(const [k,a] of p.blot)if(still || t-a.t>=INK_OUT_MS)p.blot.delete(k);
+  if(!p.fresh.size && !p.blot.size)resetInk(s,false);
+  return true;
+}
+function advanceInk() {
+  pressRAF=0;
+  const t=inkNow();
+  for(const s of wetSheets){
+    if(!s.svg.isConnected){resetInk(s);continue}
+    const redraw=advanceSheet(s,t);
+    if((stepStrings(s,t)||redraw) && s.flat)proofSVG(s);
+    if(!s.nib && !s.inkMotion)wetSheets.delete(s);
+  }
+  if(wetSheets.size)pressRAF=requestAnimationFrame(advanceInk);
+}
+// Preserve the identity of dashed octaves and inversion lines as they grow.
+function nib(r,a,reach) {
+  const length=a.length, end=length*reach, d=r.dash;
+  if(!d.length || !d.some(n=>n>0))return [end,length+1];
+  const parts=[];
+  let n=0;
+  while(n<end && parts.length<1024) {
+    const step=Math.min(d[parts.length%d.length],end-n);
+    parts.push(step); n+=step;
+  }
+  if(parts.length%2)parts.push(length+1);
+  else parts[parts.length-1]+=length+1;
+  return parts;
+}
+function impressionAt(t,a,out) {
+  const u=a ? Math.min(1,Math.max(0,((out?out.t:t)-a.t)/INK_IN_MS)) : 1;
+  const rem=(1-u)**3;
+  // Make contact immediately, trace continuously, then dry the nib tip.
+  const reach=1-(1-(a?.start?.reach??.04))*rem;
+  const recovery=1-(1-(a?.start?.density??1))*rem;
+  const outU=out ? Math.min(1,Math.max(0,(t-out.t)/INK_OUT_MS)) : 0;
+  const density=recovery*(out?(1-outU)**2:1);
+  const dryU=a && !out ? Math.min(1,Math.max(0,(t-a.t-INK_IN_MS)/INK_DRY_MS)) : 1;
+  const wet=a && !out ? (u<1 ? 1 : (1-dryU)**2) : 0;
+  return {reach,density,wet};
+}
+function exposure(r,p,a,out) {
+  const {reach,density,wet}=impressionAt(p.t,a,out);
+  const pen=a?.length && reach>0 && reach<1;
+  // A small load on the downstroke, easing to the exact dry weight,
+  // with a subtle wet-nib leading head that dries cleanly into the paper.
+  const load=pen?4*reach*(1-reach)*Math.min(.18,r.width*.10):0;
+  const wash=a?.tip?Math.max(0,4*reach-3):reach;
+  let wetTip=null;
+  if(a?.length && !out && wet>.01 && r.sa && !r.dash?.length){
+    const end=a.length*reach;
+    const len=Math.min(16,a.length*.14,end);
+    if(len>.5)wetTip={len,start:Math.max(0,end-len),total:a.length+1,wet};
+  }
+  return {fa:r.fa*density*wash,sa:(r.sa||0)*density*(pen?1:wash),
+    dash:pen?nib(r,a,reach):r.dash,width:load?r.width+load:r.width,wetTip};
+}
+
+// Without a graphics context the vector leaves stay in charge. Presentation
+// animations never enter a clone or change the geometry read for hit testing.
+function clearProof(s) {
+  for(const effect of s.proof||[])effect.cancel();
+  s.proof=null;
+  if(s.flat)for(const n of s.svg.querySelectorAll('[data-blot]')) n.remove();
+}
+function proofSVG(s) {
+  clearProof(s);
+  const p=s.inkMotion;
+  if(!s.sheetInk || (!p && !s.nibPoses?.size))return;
+  const {nodes,entries,keys}=s.sheetInk;
+  const effects=s.proof=[];
+  if(s.nibPoses?.size)for(let i=0;i<nodes.length;i++){
+    const r=entries[i],pose=r.string && s.nibPoses.get(r.lane);
+    if(pose)vectorString(s,nodes[i],r,pose,effects);
+  }
+  if(!p)return;
+  for(let i=0;i<nodes.length;i++){
+    const a=p.fresh.get(keys[i]);
+    if(!a)continue;
+    const el=nodes[i], r=entries[i], v=exposure(r,p,a);
+    const style={opacity:(v.sa/r.sa || v.fa/r.fa || .00001)*a.opacity};
+    if(a.length && v.sa) {
+      style.strokeDasharray=v.dash.join(' ');
+      style.strokeWidth=v.width+'px';
+      if(r.fa)style.fillOpacity=a.fill*(v.fa/r.fa)/(v.sa/r.sa);
+    }
+    const effect=el.animate([style,style],{duration:1,fill:'both'});
+    effect.pause();
+    effects.push(effect);
+  }
+  if(!p.blot.size)return;
+  const m=s.svg.getScreenCTM(), b=s.area.getBoundingClientRect();
+  if(!m)return;
+  const local=DOMMatrix.fromMatrix(m).inverse().translate(b.left,b.top);
+  const fragment=document.createDocumentFragment();
+  for(const out of p.blot.values()){
+    const {r}=out, v=exposure(r,p,out.at,out), sh=r.shape;
+    const el=document.createElementNS(s.svg.namespaceURI,r.kind);
+    const attrs={path:['d'],line:['x1','y1','x2','y2'],rect:['x','y','width','height','rx','ry'],circle:['cx','cy','r'],ellipse:['cx','cy','rx','ry']}[r.kind];
+    if(attrs)attrs.forEach((name,i)=>el.setAttribute(name,sh[i]));
+    else el.setAttribute('points',sh.join(' '));
+    el.setAttribute('transform',local.multiply(new DOMMatrix(r.xf)).toString());
+    el.setAttribute('aria-hidden','true');
+    el.dataset.blot='';
+    Object.assign(el.style,{pointerEvents:'none',fill:r.fill,fillOpacity:v.fa,stroke:r.stroke||'none',strokeOpacity:v.sa,strokeWidth:v.width,strokeLinecap:r.cap,strokeLinejoin:r.join,strokeDasharray:v.dash?.join(' '),strokeDashoffset:r.offset});
+    fragment.append(el);
+  }
+  s.svg.insertBefore(fragment,s.svg.querySelector(':scope > .udf-l-notes'));
+}
+function inkOutline({kind,shape}) {
+  if(kind==='path') return new Path2D(shape[0]);
+  const p=new Path2D();
+  switch(kind) {
+    case 'line': p.moveTo(shape[0],shape[1]); p.lineTo(shape[2],shape[3]); break;
+    case 'circle': case 'ellipse': p.ellipse(...shape,0,0,Math.PI*2); break;
+    case 'rect': {
+      const [x,y,w,h,rx,ry]=shape;
+      p.roundRect(x,y,w,h,{x:rx,y:ry});
+      break;
+    }
+    case 'polyline': case 'polygon':
+      p.moveTo(...shape[0]);
+      for(let i=1;i<shape.length;i++) p.lineTo(...shape[i]);
+      if(kind==='polygon') p.closePath();
+  }
+  return p;
+}
+function layInk(x,dpr,r,vary,pose) {
+  const [a,b,c,d,e,f]=r.xf;
+  x.setTransform(a*dpr,b*dpr,c*dpr,d*dpr,e*dpr,f*dpr);
+  if(vary)r={...r,...vary};
+  const text=r.kind==='text', p=text?null:inkOutline(r);
+  const [u,v,w,h]=r.shape;
+  if(text){
+    typeOf(x,r);
+    if(['central','middle'].includes(r.dominantBaseline)) x.textBaseline='middle';
+  }
+  function letters(outline) {
+    const op=outline?'strokeText':'fillText';
+    if (!r.glyphs) { x[op](w,u,v); return; }
+    x.textAlign='left';
+    for (const [ch,px,py,font] of r.glyphs) {
+      x.font=font;
+      x[op](ch,px,py);
+    }
+  }
+  if (text && r.relief && r.fa) {
+    x.globalCompositeOperation='destination-out';
+    x.strokeStyle='#000';
+    x.globalAlpha=.74*r.fa;
+    x.lineWidth=r.relief;
+    x.lineJoin='round';
+    letters(true);
+    x.globalCompositeOperation='source-over';
+  }
+  if (r.overprint) x.globalCompositeOperation=r.overprint;
+  function stroke(){
+    if(!r.sa) return;
+    x.globalAlpha=r.sa;
+    x.strokeStyle=r.stroke;
+    x.lineWidth=r.width;
+    x.lineJoin=r.join; x.lineCap=r.cap; x.miterLimit=r.limit;
+    x.setLineDash(r.dash); x.lineDashOffset=r.offset;
+    if(r.string) {
+      const length=Math.hypot(w-u,h-v), rgb=length>28 && parseColor(r.stroke);
+      if(rgb) {
+        const g=x.createLinearGradient(u,v,w,h), t=Math.min(.055,6.5/length);
+        const color=alpha=>'rgba('+rgb.slice(0,3).join(',')+','+alpha+')';
+        const end=color(.10);
+        g.addColorStop(0,end); g.addColorStop(t,r.stroke);
+        if(pose){
+          // Modulate pigment along the speaking length with a capillary surge
+          // from the wire while keeping fixed sheet tooth stationary.
+          const {g:neck,f,skew,load,grain,w:energy,front=1,surge=0,shimmer=0}=pose;
+          const at=neck.P(neck.wire(f),neck.lane(r.lane));
+          const begin=f?Math.max(t,u===w?(at.y-v)/(h-v):(at.x-u)/(w-u)):t;
+          if(begin<1-t){
+            g.addColorStop(begin,r.stroke);
+            for(let i=1;i<32;i++){
+              const z=i/32;
+              const pressure=Math.min(1,load*(1-skew*Math.cos(Math.PI*z)));
+              const skip=.075+.047*Math.sin(29*z+grain)+.024*Math.cos(47*z-3.2*grain);
+              const flow=surge*Math.exp(-Math.pow((z-front*1.05)/.26,2));
+              const shimmerMod=.88+.12*shimmer;
+              const loss=energy*Math.sin(Math.PI*z)*skip*(1-.76*pressure)*shimmerMod*(1-.35*flow);
+              g.addColorStop(begin+(1-t-begin)*z,color(Math.max(.55,1-Math.min(.22,loss))));
+            }
+          }
+        }
+        g.addColorStop(1-t,r.stroke); g.addColorStop(1,end);
+        x.strokeStyle=g;
+      }
+      const sp=pose && stringRibbon(r,pose);
+      if(sp){
+        const baseAlpha=r.sa;
+        const spreadRatio=sp.spreadMax/Math.max(.5,r.width);
+        const veilAlpha=Math.max(.18,Math.min(.72,1/(1+.58*spreadRatio)));
+        const shimmerMod=.86+.14*(pose.shimmer??0);
+        const rimAlpha=Math.max(.18,Math.min(.68,(.34+.24*pose.load)*shimmerMod*Math.min(1,spreadRatio*.85)));
+        const coreAlpha=Math.max(.24,Math.min(1,1-.72*Math.min(1,spreadRatio*.48)));
+        x.save();
+        if(sp.nut){
+          x.globalAlpha=baseAlpha;
+          x.stroke(sp.nut);
+        }
+        x.globalAlpha=baseAlpha*veilAlpha;
+        x.fillStyle=x.strokeStyle;
+        x.fill(sp.veil);
+        if(sp.spreadMax>.12){
+          x.globalAlpha=baseAlpha*rimAlpha;
+          x.lineWidth=Math.max(.65,r.width*.72);
+          x.stroke(sp.upper);
+          x.stroke(sp.lower);
+        }
+        x.globalAlpha=baseAlpha*coreAlpha;
+        x.lineWidth=r.width;
+        x.beginPath();
+        x.moveTo(sp.stopX,sp.stopY);
+        x.lineTo(sp.endX,sp.endY);
+        x.stroke();
+        x.restore();
+        return;
+      }
+    }
+    if(text) letters(true); else {
+      x.stroke(p);
+      if(r.wetTip && !r.string) {
+        x.setLineDash([r.wetTip.len, r.wetTip.total]);
+        x.lineDashOffset=-r.wetTip.start;
+        x.lineWidth=r.width*(1+.12*r.wetTip.wet);
+        x.globalAlpha=Math.min(1,r.sa*.28*r.wetTip.wet);
+        x.lineCap='round';
+        x.stroke(p);
+      }
+    }
+  }
+  if(r.first) stroke();
+  if(r.fa) {
+    x.globalAlpha=r.fa;
+    x.fillStyle=r.fill;
+    if(r.reserve) x.globalCompositeOperation='destination-out';
+    if(text) letters(false); else x.fill(p,r.rule);
+    if(r.reserve) x.globalCompositeOperation='source-over';
+  }
+  if(!r.first) stroke();
+}
+
+function printSheet(s,x,dpr) {
+  const start=performance.now();
+  const {entries,keys,bounds}=s.sheetInk, p=s.inkMotion;
+  // A clipped antialiased crossing can quantize a little differently.
+  // Re-establish the exact dry raster once at the end of the gesture.
+  const strips=s.nibPoses?.size && s.nibRects, drawn=strips?s.printedIndices:[];
+  if(s.nibRects && !strips)x.clearRect(0,0,x.canvas.width,x.canvas.height);
+  if(strips?.length>1){
+    for(const rect of strips)printSheet({...s,nibRects:[rect]},x,dpr);
+    s.inkMs=performance.now()-start;
+    return drawn.length;
+  }
+  if(strips){
+    x.save();
+    x.beginPath();
+    for(const box of strips)x.rect(...box);
+    x.clip();
+    x.clearRect(0,0,x.canvas.width,x.canvas.height);
+  }
+  if(p)for(const out of p.blot.values()){
+    x.save();
+    try{layInk(x,dpr,out.r,exposure(out.r,p,out.at,out))}
+    finally{x.restore()}
+  }
+  for(let i=0;i<entries.length;i++){
+    const r=entries[i],box=bounds?.[i];
+    if(strips && box && !strips.some(([x,y,w,h])=>
+      box[0]*dpr<x+w && box[2]*dpr>x && box[1]*dpr<y+h && box[3]*dpr>y))continue;
+    x.save();
+    const a=p?.fresh.get(keys[i]);
+    try {
+      layInk(x,dpr,r,a&&exposure(r,p,a),r.string && s.nibPoses?.get(r.lane));
+      if(!strips)drawn.push(i);
+    }
+    catch(err){console.warn('[interval lit] ink:',entries[i].kind,err.message)}
+    finally{x.restore()}
+  }
+  if(strips)x.restore();
+  s.printedIndices=drawn;
+  s.inkMs=performance.now()-start;
+  return drawn.length;
+}
+
+// Only transfer ownership after upload. A fresh SVG with identical paint
+// reuses the same texture but must still acquire the current set of leaves.
+function commitSheet(s) {
+  const current=new Set(s.printedIndices.map(i=>s.sheetInk.nodes[i]));
+  if (FL && !s.inkSel) FL.frameStudy(s,current);
+  for(const el of s.svg.querySelectorAll('[data-sheet-ink]')) if(!current.has(el)) el.removeAttribute('data-sheet-ink');
+  for(const el of current) if(!el.hasAttribute('data-sheet-ink')) el.setAttribute('data-sheet-ink','');
+}
+
+  // Sample the previous leg at the event, even if no frame landed there.
+  function heightAt(p,t) {
+    const u=Math.max(0,1-Math.max(0,t-p.t)/p.ms);
+    // Ease the load onto the support and off again. Preserve the measured
+    // half-time travel and final contact, with zero speed at both ends.
+    if (p.ease) return p.to+(p.from-p.to)*u*u*u*(2+u-2*u*u);
+    return p.to+(p.from-p.to)*u*u;
+  }
+  function moveTo(p,t,to,ms,ease) {
+    return {t,to,ms,ease,from:p ? heightAt(p,t) : 0};
+  }
+
   class Board extends Surface {
+
     constructor(board) {
       const scroller = board.querySelector('.udf-scroller');
       const svg = scroller && scroller.querySelector('svg.udf-neck');
       if (!svg) throw new Error('no neck');
       super(board, svg, svg);
+      this.ro.observe(scroller);
+      this.repeats=new Map();
       this.baseVar = '--udf-board';
       this.glassPass = true;
       this.printsLines = true;
       this.jam = board.closest('.iv-jam');
+      this.intervalTool = board.closest('[data-tool="intervals"]');
       if (this.jam) { this.jo = new MutationObserver(() => this.schedule(true)); this.jo.observe(this.jam, { attributes: true, attributeFilter: ['class'] }); }
+      this.ribbonHover = ev => { if (ev.target.closest?.('.udf-ribbon')) this.schedule(true); };
+      for (const type of ['pointerover','pointerout']) svg.addEventListener(type,this.ribbonHover);
       this.onPress = (ev) => this.pressed(ev); svg.addEventListener('fw-press', this.onPress); // press v1
       this.liveWant = !!FL; this.sheetWant = !!FL; // folio live light v1; one surface v1: on once the engine says it can (activate)
     }
-    destroy() { super.destroy(); if (this.jo) this.jo.disconnect(); this.svg.removeEventListener('fw-press', this.onPress); }
-    // press v1: gesture.js says which card a finger presses (down), carries along a string (carry) and lets go of (up).
-    // A pressed card dips into the paper until its note is heard; a carried card rides a little above a sounding one.
+    destroy() { for (const type of ['pointerover','pointerout']) this.svg.removeEventListener(type,this.ribbonHover); super.destroy(); if (this.jo) this.jo.disconnect(); this.svg.removeEventListener('fw-press', this.onPress); }
+    // DOM sounding changes and grouped chart pulses are fallback cues.
+    // A scheduled contact can arrive a frame before its marker is measured.
+    contactOwns(k) {
+      if(!this.nib || !k?.el)return false;
+      const {voices,queue,clock}=this.nib;
+      const s=+k.el.dataset.s,f=+k.el.dataset.f;
+      const a=voices.get(s);
+      if(a?.f===f && (!a.drive || this.drives?.get(k.id)===a.drive))return true;
+      if(!queue.length)return false;
+      const now=clock===localInkClock?clock.now():clock.nowFrame()/clock.sr;
+      return queue.some(e=>e.s===s && e.f===f && e.at<=now+.1);
+    }
     pressed(ev) {
-      const st = ev.detail && ev.detail.state, el = (ev.detail && ev.detail.mark) || ev.target, now = performance.now();
-      if (!st || !el) return;
-      if (st === 'hover') { this.hov = el; this.schedule(false); return; }
-      if (st === 'unhover') { if (this.hov === el) { this.hov = null; this.schedule(false); } return; }
-      const h = this.hand;
-      if (st === 'up') { if (h && h.el === el && h.rel == null) { h.d0 = this.handDepth(now); h.rel = now; } }
-      else this.hand = { el, kind: st === 'carry' ? 'carry' : st === 'armed' ? 'armed' : 'down', t: now, rel: null, d0: 0 };
+      const st=ev.detail?.state, el=ev.detail?.mark || ev.target, t=performance.now();
+      if (!st || st==='key') return;
+      if (st==='strike') {
+        if(!this.contactOwns({el,id:el.dataset.id}))this.strike([el.dataset.id],{tap:true,amp:1,tau:.9});
+        return;
+      }
+      if (st==='hover' || st==='unhover') {
+        this.hov=st==='hover' ? el : null;
+        this.hoverAt=t;
+      } else if (st==='up') {
+        if (this.hand?.el===el) this.hand.end=t;
+      } else this.hand={el,t,kind:st,end:Infinity};
       this.schedule(false);
     }
-    handDepth(now) {
-      const h = this.hand; if (!h) return 0;
-      if (h.rel != null) return h.d0 * Math.exp(-(now - h.rel) / (h.kind === 'carry' ? 110 : 70));
-      return h.kind === 'carry' || h.kind === 'armed' ? 1 - Math.exp(-(now - h.t) / 45) : 1;
+    // Project six lights. Hold close calls to prevent flicker as two voices
+    // decay. Each slot dims at its old stop before rising at its new one.
+    // Keep all face powers and caster heights on the original voices.
+    project(top,now) {
+      const faces=this.faces, fade=48;
+      if (top.length<NL || !top.every(a=>faces.includes(a))) {
+        this.lamps=null;
+        return top;
+      }
+      const dt=now-this.lampTime;
+      this.lampTime=now;
+      if (!this.lamps || dt<0 || faces.length===NL && !this.lamps.some(s=>s.leave || s.q<fade)) {
+        this.lamps=top.map(a=>({id:a.k.id,q:fade}));
+        return top;
+      }
+      const byId=new Map(faces.map(a=>[a.k.id,a]));
+      const slots=this.lamps=this.lamps.filter(s=>byId.has(s.id));
+      const held=new Set(slots.map(s=>s.id));
+      // An explicitly damped bass can still be a tone of the new chord.
+      // Retire its projection before a later release, leaving both faces
+      // to cool normally. Keep the hold bonus for sounding notes.
+      const released=id=>this.jam && this.drives?.has(id) && this.tOff.get(id)<=now;
+      const rank=({k,I})=>released(k.id) ? -1-(now-this.tOff.get(k.id)) : I*(held.has(k.id)?1.1:1);
+      const chosen=faces.slice().sort((a,b)=>rank(b)-rank(a)).slice(0,NL);
+      const queue=chosen.filter(a=>!held.has(a.k.id));
+      while (slots.length<NL) slots.push({id:queue.shift().k.id,q:fade});
+      // Stagger wholesale changes so a new chord cannot black out the sheet.
+      slots.sort((a,b)=>Number(!!b.leave)-Number(!!a.leave) || byId.get(a.id).I-byId.get(b.id).I);
+      let leaving=0;
+      return slots.map(s=>{
+        let q=s.q+(s.leave?-dt:dt);
+        s.leave=!chosen.includes(byId.get(s.id)) && leaving<NL/2;
+        if(s.leave && released(s.id))q=Math.min(q,fade-(now-this.tOff.get(s.id)));
+        if (s.leave && q<=0) {
+          s.id=queue.shift().k.id;
+          s.leave=false;
+        }
+        if (s.leave) leaving++;
+        s.q=Math.min(fade,Math.abs(q));
+        const a=byId.get(s.id), u=s.q/fade;
+        return u===1 ? a : {...a,I:a.I*u*u*(3-2*u)};
+      }).sort((a,b)=>b.I-a.I);
     }
     lights(now) {
-      const top = super.lights(now);
-      this.dipU = null; this.handLive = false;
-      if (this.hov && this.hov.isConnected && !RMQ.matches) {
-        const hk = (this.marks || []).find((m) => m.el === this.hov);
-        if (hk && hk.type <= 2 && !top.some((x) => x.k === hk)) {
-          const e = { k: hk, I: 0, lift: 1.1 };
-          if (top.length < NL) top.push(e);
+      const top=super.lights(now);
+      this.dipU=null;
+      this.handLive=false;
+      const old=this.depths, next=this.depths=new Map();
+      if (stillInk(this)) return this.project(top,now);
+      const h=this.hand;
+      if (h && !h.el.isConnected) this.hand=null;
+      // The six-lamp cap limits light transport only. Every played stone
+      // travels down and releases, even under a held chord or on retrigger.
+      for (const k of this.marks || []) {
+        const id=k.id, hand=this.hand?.el===k.el ? this.hand : null;
+        let start=this.t0.get(id), amp=this.amp.get(id), duration=this.durations?.get(id), off=this.tOff.get(id);
+        if (start>now) {
+          let prev=this.repeats.get(id);
+          while (prev?.previous && prev.start>now) prev=prev.previous;
+          if (prev) ({start,off,amp,duration}=prev);
         }
+        const end=Math.min(off??Infinity,amp===undefined ? Infinity : start+(duration??1200));
+        const hover=k.el===this.hov, target=hover ? 1.5 : 0;
+        let p=old?.get(id);
+        if (p && now<p.t) p=null;
+        if (!p && !hover && !hand && !(start<=now && now<end+180)) continue;
+
+        // Resolve overlapping hand and voice holds as one press. If the
+        // whole release fell between frames, visit it before the next leg.
+        const press=(at,until)=>{
+          if (at>now || until<=at || p && (until<=p.t || at<p.t && p.to>=0)) return;
+          if (p?.to<0 && p.until<at) p=moveTo(p,p.until,target,180,this.pcTrace);
+          const d=this.drives?.get(id);
+          const depth=hand?-.6:-(d?.depth??.6);
+          if (!(p?.to<0) || p.to!==depth && at>=p.t)
+            p=moveTo(p,at,depth,d?.rise??36,this.pcTrace);
+          p.until=until;
+        };
+        const active=amp!==0 && start<=now && start<end;
+        if (hand && active && start<=hand.end && hand.t<=end)
+          press(Math.min(start,hand.t),Math.max(end,hand.end));
+        else {
+          if (hand && !(start<hand.t)) press(hand.t,hand.end);
+          if (active) press(start,end);
+          if (hand && start<hand.t) press(hand.t,hand.end);
+        }
+        if (p?.to<0 && (!active && !hand || p.until<=now))
+          // A pointer arriving later cannot redirect an earlier release.
+          p=moveTo(p,Math.min(now,p.until),hover && this.hoverAt>p.until ? 0 : target,180,this.pcTrace);
+        if (!(p?.to<0) && target!==(p?.to||0))
+          p=moveTo(p,Math.max(p?.t??-Infinity,this.hoverAt??now),target,hover?120:160);
+        if (!p) continue;
+        p.z=heightAt(p,now);
+        if (hand && window.IntervalLit) window.IntervalLit.press={kind:hand.kind,depth:Math.max(0,-p.z/.6),at:now};
+        if (!p.z && !p.to) continue;
+        if (p.z!==p.to) this.handLive=true;
+        next.set(id,p);
+        const lamp=this.faces.find(a=>a.k===k) || top.find(a=>a.k===k);
+        if (lamp) lamp.lift=p.z;
+        else this.silentPoses.push({k,I:0,lift:p.z});
+        // A static shadow field can accommodate one depressed key.
+        if (!this.liveOn && !this.dipU && p.z<0)
+          this.dipU=[k.x*this.unit,(this.H-k.y)*this.unit,k.type,k.M/this.mMed,-p.z/.6];
       }
-      const h = this.hand; if (!h) return top;
-      if (!h.el.isConnected) { this.hand = null; return top; }
-      const k = (this.marks || []).find((m) => m.el === h.el);
-      if (!k) { this.handLive = h.rel == null; return top; } // not measured yet: the next frame finds it
-      // the dip ends when the note is heard: from there the lamp lifts the card
-      if (h.kind === 'down' && h.rel == null && top.some((a) => a.k === k && a.I > 0.02)) { h.d0 = this.handDepth(now); h.rel = now; }
-      const d = this.handDepth(now);
-      if (h.rel != null && d < 0.01) { this.hand = null; return top; }
-      this.handLive = true;
-      try { if (window.IntervalLit) window.IntervalLit.press = { kind: h.kind, depth: d, at: now }; } catch (e) {} // for Feel diagnostics and tests
-      if (k.type > 2) return top;
-      if (h.kind === 'down') this.dipU = [k.x * this.unit, (this.H - k.y) * this.unit, k.type, k.M / (this.mMed || k.M || 1), d];
-      else if (!RMQ.matches) {
-        const lift = (h.kind === 'armed' ? 2.4 : CARRY_LIFT) * d, a = top.find((x) => x.k === k);
-        if (a) a.lift = Math.max(a.lift, lift);
-        else { const e = { k, I: 0, lift }; if (top.length < NL) top.push(e); else top[NL - 1] = e; }
-      }
-      return top;
+      if (h && now>=h.end+180) this.hand=null;
+      return this.project(top,now);
     }
     measure() {
       const svg = this.svg, marks = [], lines = [];
-      let anims = null; const fade = (el, p) => fadeTo(el, p, anims === null ? (anims = animIndex()) : anims); // main-lean v1
+      const anims=animIndex(), fade=(el,p)=>fadeTo(el,p,anims);
       for (const g of svg.querySelectorAll('g.udf-n')) {
+        if (!this.grip && g.matches(onPaper) && (!g.matches('.is-sounding') ||
+            (this.sheetWant && !g.matches('.is-air,.m-in')))) continue;
         // folio live light v1: a travelling card keeps its shadow. A card in a morph (travelling, arriving, leaving) is
         // measured where it will rest; any other card is measured as painted, as Fieldwork does, so a card a finger has
         // bent or is pressing, or one swollen with sound, has its lit face where and as large as it is (v1 measured
@@ -2442,7 +3827,7 @@ void main(){
         // (a morph is a script animation on the card; its class can come off a beat before the animation ends, and a
         // card measured then would lose its lift. A bend's spring back is a CSS transition and is not counted.)
         const rest = (live || this.glassPass) && (cl.contains('is-air') || cl.contains('m-in') || cl.contains('udf-enter') || cl.contains('m-was')
-          || (g.getAnimations ? g.getAnimations().some((a) => !(window.CSSTransition && a instanceof CSSTransition) && !(window.CSSAnimation && a instanceof CSSAnimation)) : false));
+          || animationsOf(g,anims).some((a) => !(window.CSSTransition && a instanceof CSSTransition) && !(window.CSSAnimation && a instanceof CSSAnimation)));
         if (!live && g.classList.contains('is-air')) continue; // morph v1: a travelling card casts no shadow until it lands
         const sh = g.querySelector('.udf-n-shape'); if (!sh) continue;
         let bb; try { bb = sh.getBBox(); } catch (e) { continue; }
@@ -2457,9 +3842,8 @@ void main(){
         const x = m.a * lx + m.c * ly + m.e, y = m.b * lx + m.d * ly + m.f;
         const r = Math.max(bb.width, bb.height) / 2 * Math.hypot(m.a, m.b);
         const cls = g.classList;
-        if (cls.contains('k-ghost') && !g.dataset.label && !cls.contains('is-sounding')) continue;
         const type = cls.contains('s-dia') ? 2 : (cls.contains('s-sq') || cls.contains('k-tonic')) ? 0 : cls.contains('s-hex') ? 1.25 : 1; // edge aa v1
-        const M = type === 0 ? r / 0.9 : type === 2 ? r / 1.1485 : cls.contains('s-hex') ? r / 1.1 : r;
+        const M = +sh.dataset.radius * Math.hypot(m.a, m.b) || r;
         const chord = !cls.contains('k-ghost') && !cls.contains('k-target') && !cls.contains('is-dim') && !cls.contains('k-chromatic');
         let path = null; try { path = new Path2D(sh.getAttribute('d') || ''); } catch (e) {}
         // rings drawn round the marker are part of its outline
@@ -2469,30 +3853,32 @@ void main(){
           const ccs = getComputedStyle(c); if (ccs.display === 'none' || ccs.visibility === 'hidden' || ccs.stroke === 'none' || parseFloat(ccs.strokeOpacity || '1') < 0.05) continue;
           const cm = this.xf(c); if (!cm) continue;
           const k2 = Math.hypot(cm.a, cm.b), sw = (parseFloat(ccs.strokeWidth) || 1.5) * k2;
-          pad = Math.max(pad, cr * k2 + sw / 2 - r);
+          pad = Math.max(pad, cr * k2 + sw / 2 - M);
         }
         const fillTo = fade(sh, 'fill'); // lit fade colours v1
         const fill = fillTo && fillTo !== 'none' ? parseColor(fillTo) : null;
-        // marker glass v1: a solid single-colour card can be repainted lit; its label is cut out of the light
+        // Keep the label, foot and shadow on one blank even when two boxes share it.
         const scs = getComputedStyle(sh), sp = g.querySelector('.udf-n-split');
         const solidFill = fill && !/rgba\([^)]*,\s*0(\.0*)?\s*\)/.test(fillTo) && parseFloat(fade(sh, 'fill-opacity') || '1') > 0.9;
         const split = !!(sp && (sp.getAttribute('d') || '').trim() && getComputedStyle(sp).display !== 'none');
+        const splitInk = split && solidFill && FL ? parseColor(fade(sp,'fill')) : null;
+        const splitAxis = !splitInk ? 0 : this.host.dataset.orient === 'v' ? 2 : this.host.dataset.lh === '1' ? -1 : 1;
         const lab = g.querySelector('.udf-n-label');
         const ink = (() => { if (!lab || !lab.textContent) return null; const f = fade(lab, 'fill'); return f && f !== 'none' ? parseColor(f) : null; })();
         const swPx = scs.stroke && scs.stroke !== 'none' && parseFloat(scs.strokeOpacity || '1') > 0.05 ? (parseFloat(scs.strokeWidth) || 0) * Math.hypot(m.a, m.b) : 0;
-        marks.push({ id: g.dataset.id || (Math.round(x) + ',' + Math.round(y)), el: g, x, y, M, type, tone: toneOf(cls), fill, sounding: cls.contains('is-sounding'), chord, path, m, pad,
+        marks.push({ id: g.dataset.id || (Math.round(x) + ',' + Math.round(y)), el: g, x, y, M, type, tone: toneOf(cls), fill, sounding: cls.contains('is-sounding'), rel: this.intervalTool ? .035 : undefined, chord, path, m, pad,
           a0: parseFloat(cs.opacity || '1') * parseFloat(scs.opacity || '1'), w0: bb.width * Math.hypot(m.a, m.b),
-          glass: solidFill && !split, lab, sub: g.querySelector('.udf-n-sub'), ink, shapeEl: sh, sc0: rest ? 1 : parseFloat(scs.scale) || 1, sw: swPx, skc: (() => { const f = fade(sh, 'stroke'); return f && f !== 'none' ? parseColor(f) : null; })(), po: /^stroke/.test(scs.paintOrder || '') });
+          glass: solidFill && (!split || !!splitInk), splitInk, splitAxis, lab, sub: g.querySelector('.udf-n-sub'), ink, shapeEl: sh, sc0: rest ? 1 : parseFloat(scs.scale) || 1, sw: swPx, skc: (() => { const f = fade(sh, 'stroke'); return f && f !== 'none' ? parseColor(f) : null; })(), po: /^stroke/.test(scs.paintOrder || '') });
       }
       for (const g of svg.querySelectorAll('g.fw-visit')) {
         const c = g.querySelector('.fw-visit-disc'); if (!c) continue;
-        const m = this.xf(c); const r0 = +c.getAttribute('r') || 0; if (!m || !(r0 > 0)) continue;
+        const m = this.xf(g); const r0 = +c.getAttribute('r') || 0; if (!m || !(r0 > 0)) continue;
         const x = m.e, y = m.f, path = new Path2D(); path.arc(0, 0, r0, 0, Math.PI * 2);
         const vLab = g.querySelector('.fw-visit-t');
         const vFill = parseColor(getComputedStyle(c).fill);
         const vInk = vLab ? parseColor(getComputedStyle(vLab).fill) : null;
         const vSk = parseColor(getComputedStyle(c).stroke);
-        marks.push({ id: 'visit:' + Math.round(x) + ',' + Math.round(y), el: g, x, y, M: r0 * Math.hypot(m.a, m.b), type: 1, tone: 'note', fill: vFill, sounding: g.dataset.lit !== '0' && !g.classList.contains('is-leaving'), chord: false, path, m, pad: 0, rel: 0.16, glass: !!vFill, lab: vLab, ink: vInk, shapeEl: c, sw: (parseFloat(getComputedStyle(c).strokeWidth) || 1.2) * Math.hypot(m.a, m.b), skc: vSk, po: false });
+        marks.push({ id: g.dataset.id, el: g, x, y, M: r0 * Math.hypot(m.a, m.b), type: 1, tone: 'note', fill: vFill, sounding: g.dataset.lit !== '0' && !g.classList.contains('is-leaving'), chord: false, path, m, pad: 0, rel: 0.16, glass: !!vFill, lab: vLab, ink: vInk, shapeEl: c.parentNode, w0: 2*r0*Math.hypot(m.a,m.b), a0:1, sw: (parseFloat(getComputedStyle(c).strokeWidth) || 1.2) * Math.hypot(m.a, m.b), skc: vSk, po: false });
       }
       // Folio v2: cache string & fret wire coordinates for speaking-length acoustic string vibration
       const vibStrings = [];
@@ -2511,51 +3897,73 @@ void main(){
         vibFrets.set(Math.max(0, fStart + idx), p1.x);
       });
       this.vibMeta = { strings: vibStrings, frets: vibFrets, vert: this.host.dataset.orient === 'v', lh: this.host.dataset.lh === '1' };
-      for (const el of (this.printsLines ? [] : svg.querySelectorAll('line.udf-string, line.udf-fret, line.udf-nut'))) {
-        const m = this.xf(el); if (!m) continue;
-        const p1 = m.transformPoint(new DOMPoint(el.x1.baseVal.value, el.y1.baseVal.value)), p2 = m.transformPoint(new DOMPoint(el.x2.baseVal.value, el.y2.baseVal.value));
-        lines.push({ x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, w: parseFloat(getComputedStyle(el).strokeWidth) || 1, a: el.classList.contains('udf-string') ? 0.85 : 0.7 });
-      }
-      const regions = [];
-      for (const el of svg.querySelectorAll('rect.udf-region')) {
-        const m = this.xf(el); if (!m) continue;
-        const x = +el.getAttribute('x'), y = +el.getAttribute('y'), w = +el.getAttribute('width'), h = +el.getAttribute('height');
-        if (!(w > 0 && h > 0)) continue;
-        const a = m.transformPoint(new DOMPoint(x, y)), b = m.transformPoint(new DOMPoint(x + w, y + h));
-        regions.push({ x0: Math.min(a.x, b.x), y0: Math.min(a.y, b.y), x1: Math.max(a.x, b.x), y1: Math.max(a.y, b.y), r: (+el.getAttribute('rx') || 0) * Math.hypot(m.a, m.b), fill: parseColor(getComputedStyle(el).fill) });
-      }
       let inkSig = (document.fonts ? document.fonts.status : '');
       // lit-rebuild v1 / A04: labels, fonts, and stable marker draw scale shape the glass mask
       let maskSig = inkSig + '@' + (marks[0] && marks[0].m ? Math.round(Math.hypot(marks[0].m.a, marks[0].m.b) * 100) : 0) + '|';
       for (const k of marks) if (k.lab) maskSig += k.lab.textContent + (k.lab.getAttribute('font-size') || '') + (k.lab.childElementCount ? '~' + k.lab.childElementCount : '') + (k.sub ? '/' + k.sub.textContent : '') + ','; // glass accidentals v1: set in pieces cuts anew
-      { const f0 = svg.querySelector('.udf-l-numbers text'), r0 = svg.querySelector('rect.udf-region');
-        if (f0) inkSig += getComputedStyle(f0).fill; if (r0) inkSig += getComputedStyle(r0).stroke; }
-      for (const el of svg.querySelectorAll(INK_SEL)) inkSig += ';' + (el.getAttribute('class') || '') + (el.getAttribute('x') || el.getAttribute('cx') || el.getAttribute('x1') || '') + ',' + (el.getAttribute('y') || el.getAttribute('cy') || el.getAttribute('y1') || '') + ',' + (el.getAttribute('width') || el.getAttribute('r') || el.getAttribute('x2') || '') + ',' + (el.getAttribute('height') || el.getAttribute('y2') || '') + (el.getAttribute('stroke-width') || '') + el.textContent;
-      const inlays = [];
-      for (const el of svg.querySelectorAll('.udf-l-inlays circle.udf-inlay:not(.is-side):not(.udf-peg)')) {
-        const m = this.xf(el); if (!m) continue;
-        const p0 = m.transformPoint(new DOMPoint(+el.getAttribute('cx') || 0, +el.getAttribute('cy') || 0));
-        const r0 = (parseFloat(getComputedStyle(el).r) || +el.getAttribute('r') || 5.8) * Math.hypot(m.a, m.b);
-        if (r0 > 0.5) inlays.push({ x: p0.x, y: p0.y, r: r0 });
-      }
-      return { marks, lines, cards: [], regions, inlays, sig: inkSig, sigMask: maskSig };
+      if (svg.querySelector('.fw-bend-ink')) maskSig += 'bend|';
+      // A guide can change a face without moving it. Refresh the painted
+      // faces independently of the geometry and the stationary sheet.
+      const paint = marks.map(k => [k.fill,k.splitInk,k.splitAxis,k.ink,k.skc,k.sw,k.glass].join('/')).join('|');
+      if (paint !== this.facePaint) { this.facePaint = paint; this.cvSig = ''; }
+      inkSig += sheetRecords(this);
+      return { marks, lines, cards: [], sig: inkSig, sigMask: maskSig };
     }
     tick(now) {
+      // Geometry has just been measured. Strike here so a changing chord can
+      // catch its attack in this pass, without waiting for another animation frame.
+      if (this.strokes?.length) {
+        const t = window.IntervalBand.transport, frame = t.nowFrame();
+        this.strokes = this.strokes.filter(p => p.d.gen === t.gen && frame - p.d.f < t.sr*jamCueSeconds &&
+          this.pluck(p.d.midis, p.d.vel || 0.6, p.d.dur || 1, p.tries++, p, frame, now));
+        if (this.strokes.length) this.schedule(false);
+      }
       if (this.jam && !this.jam.classList.contains('is-playing')) for (const id of this.t0.keys()) if (!this.tOff.has(id) && this.amp.has(id) && !(this.tapIds && this.tapIds.has(id))) this.tOff.set(id, now); // even light v1: a tap's light is not the band's
     }
-    pitchOf(id) { const m = /^(\d+):(\d+)$/.exec(id || ''); const T = tuning(); return m && T[+m[1]] !== undefined ? T[+m[1]] + (+m[2]) : null; }
-    pluck(midis, vel, dur, n = 0) {
+    pitchOf(id) { const m = /^(\d+):(\d+)$/.exec(id || ''); const T = tuning(this.svg); return m && T[+m[1]] !== undefined ? T[+m[1]] + (+m[2]) : null; }
+    pluck(midis, vel, dur, n = 0, pending, frame, now) {
       if (!this.marks) return;
       const P = (id) => (this.pitchOf(id) ?? NaN) % 12, tones = this.marks.filter((k) => k.chord), pcs = midis.map((m) => m % 12), on = new Set(tones.map((k) => P(k.id)));
       // jam light v2: at a change the neck can show the new chord a frame after its first stroke sounds: wait for it
-      if (n < 4 && pcs.some((c) => !on.has(c))) return requestAnimationFrame(() => this.pluck(midis, vel, dur, n + 1));
+      if (n < 4 && pcs.some((c) => !on.has(c))) {
+        if (pending) return true;
+        requestAnimationFrame(() => this.pluck(midis, vel, dur, n + 1));
+        return;
+      }
       let hit = tones.filter((k) => midis.includes(this.pitchOf(k.id)));
       if (!hit.length) hit = tones.filter((k) => pcs.includes(P(k.id)));
-      hit.sort((a, b) => (this.pitchOf(a.id) || 0) - (this.pitchOf(b.id) || 0));
+      let starts, more = false;
+      if (pending) {
+        // Repeated diagram positions share the first matching attack. Wait
+        // for future samples so Stop cannot release a still silent string.
+        const frames = pending.d.frames, sr = window.IntervalBand.transport.sr;
+        starts = [];
+        hit = hit.filter(k => {
+          const midi = this.pitchOf(k.id);
+          let i = midis.indexOf(midi);
+          if (i < 0) i = pcs.indexOf(midi % 12);
+          const f = frames[i];
+          if (f > frame) { more = true; return false; }
+          if (f <= pending.through) return false;
+          if(this.jamPicks && this.jamPicks.gen===pending.d.gen &&
+            this.jamPicks.notes.some(a=>a.f===f && a.pitch===midis[i]))return false;
+          // The clock may cross a pick between the string step and this
+          // grouped cue. A queued physical pick already owns its sample.
+          if(this.nib){
+            const match=a=>a.pitch===midis[i] && Math.round(a.at*sr)===f;
+            for(const a of this.nib.voices.values())if(a.drive && match(a))return false;
+            if(this.nib.queue.some(a=>a.s!=null && match(a)))return false;
+          }
+          starts.push(now + (f - frame) * 1000 / sr);
+          return true;
+        });
+        pending.through = frame;
+      } else hit.sort((a, b) => (this.pitchOf(a.id) || 0) - (this.pitchOf(b.id) || 0));
       const r = this.rung || (this.rung = new Set()); // the last chord's light stops with it
-      for (const id of r) if (!on.has(P(id))) { this.amp.set(id, 0); r.delete(id); }
+      for (const id of r) if (!on.has(P(id))) { if(!this.drives?.has(id))this.amp.set(id, 0); r.delete(id); }
       for (const k of hit) r.add(k.id);
-      this.strike(hit.map((k) => k.id), { amp: Math.max(0.35, Math.min(1, vel / 0.7)), tau: Math.max(0.35, Math.min(1.1, dur * 0.6)), tap: !!(this.jam && !this.jam.classList.contains('is-playing')) }); // even light v1
+      if (hit.length) this.strike(hit.map((k) => k.id), { starts, dur, amp: Math.max(0.35, Math.min(1, vel / 0.7)), tau: Math.max(0.35, Math.min(1.1, dur * 0.6)), tap: !!(this.jam && !this.jam.classList.contains('is-playing')) }); // even light v1
+      return more;
     }
     // a finger on the neck: if the app sounds it, its own lamp comes on; if not, we light it and pluck it
     down(ev) {
@@ -2567,14 +3975,15 @@ void main(){
       const g = note && note.closest('g.udf-n');
       let s, f;
       if (cell) { s = +cell.dataset.s; f = +cell.dataset.f; }
-      else if (g && /^(\d+):(\d+)$/.test(g.dataset.id || '')) { [s, f] = g.dataset.id.split(':').map(Number); }
+      else if (g && g.hasAttribute('data-s')) { s = +g.dataset.s; f = +g.dataset.f; }
       if (s === undefined || isNaN(s)) return;
       const id = s + ':' + f;
       const r = this.area.getBoundingClientRect();
       let x = ev.clientX - r.left, y = ev.clientY - r.top;
       if (cell) { const m = this.xf(cell), bb = cell.getBBox(); if (m) { const c = m.transformPoint(new DOMPoint(bb.x + bb.width / 2, bb.y + bb.height / 2)); x = c.x; y = c.y; } }
       // light only ever means sound: remember where the finger was, and light it when the note sounds
-      this.pending = { id, x, y, t, midi: this.pitchOf(id), lit: false };
+      const tok = this.svg.querySelector(`g.udf-n:not(.m-was)[data-s="${s}"][data-f="${f}"]`);
+      this.pending = { id: tok?.dataset.id || id, x, y, t, midi: this.pitchOf(id), lit: false };
       if (lastAud && lastAud.src === 'audition' && t - lastAud.t < 150) { const lat = window.IntervalFeel ? window.IntervalFeel.lastLatency || 0 : 0, mids = lastAud.midis, at = lastAud.t; setTimeout(() => this.lightPending(t, mids), Math.max(0, lat * 1000 - (performance.now() - at))); }
       // whether this touch is a note or the start of a swipe is the touch layer's call (fw-touch);
       // it sounds the note, and the light follows the sound as always
@@ -2596,11 +4005,11 @@ void main(){
       if (!p || p.lit || (t !== undefined && p.t !== t) || performance.now() - p.t > 1500) return false;
       if (midis && p.midi !== null && !midis.some((m) => ((m - p.midi) % 12 + 12) % 12 === 0)) return false;
       p.lit = true;
+      const mark=this.marks?.find(k=>k.id===p.id)||this.printMarks?.get(p.id);
+      if(this.nib && this.contactOwns(mark))return true;
       // a visiting marker carries its own light, which ends when it does
-      if (this.svg.querySelector('g.fw-visit')) return true;
-      const tok = this.svg.querySelector('g.udf-n[data-id="' + p.id + '"]');
-      if (tok && this.marks && this.marks.find((k) => k.id === p.id)) this.strike([p.id], { amp: 1, tau: 0.9, tap: true });
-      else this.touchAt(p.x, p.y, 1);
+      if (mark) this.strike([p.id], { amp: 1, tau: 0.9, tap: true });
+      else if (!this.svg.querySelector('g.fw-visit')) this.touchAt(p.x, p.y, 1);
       return true;
     }
   }
@@ -2632,73 +4041,235 @@ void main(){
   }
 
   // ---------------------------------------------------------------- chord charts
+  function chartMidis(fig) {
+    return (fig.dataset.midis || '').split(',').map((x) => (x === '' ? null : +x));
+  }
+  function clearChartTimers(fig) {
+    if (!fig.__chT) return;
+    for (const id of fig.__chT) clearTimeout(id);
+    fig.__chT.length = 0;
+  }
+  function setChartHover(fig, s) {
+    const prev = fig.__hovS == null ? null : fig.__hovS;
+    if (prev === s) return;
+    fig.__hovS = s;
+    for (const el of fig.querySelectorAll('[data-hov]')) el.removeAttribute('data-hov');
+    if (s != null) {
+      for (const el of fig.querySelectorAll('[data-s="' + s + '"], .udf-n[data-id="s' + s + '"]')) el.setAttribute('data-hov', '1');
+    }
+    const ms = chartMidis(fig);
+    fig.dispatchEvent(new CustomEvent('fw-chart-inspect', { bubbles: true, detail: { fig, string: s, midi: s != null ? ms[s] : null, plucked: false } }));
+  }
+  function pulseChart(fig, sIds, gapMs, durMs, delayMs = 0) {
+    clearChartTimers(fig);
+    fig.__chT = fig.__chT || [];
+    for (const el of fig.querySelectorAll('[data-live]')) el.removeAttribute('data-live');
+    if (!sIds || !sIds.length) { fig.classList.remove('is-sounding'); return; }
+    const hold = Math.max(420, durMs || 900);
+    const startT = setTimeout(() => { fig.classList.add('is-sounding'); }, Math.max(0, delayMs));
+    fig.__chT.push(startT);
+    sIds.forEach((s, i) => {
+      const onT = setTimeout(() => {
+        for (const el of fig.querySelectorAll('[data-s="' + s + '"], .udf-n[data-id="s' + s + '"]')) el.setAttribute('data-live', '1');
+      }, Math.max(0, delayMs + i * gapMs));
+      const offT = setTimeout(() => {
+        for (const el of fig.querySelectorAll('[data-live][data-s="' + s + '"], .udf-n[data-live][data-id="s' + s + '"]')) el.removeAttribute('data-live');
+      }, Math.max(0, delayMs + i * gapMs + hold));
+      fig.__chT.push(onT, offT);
+    });
+    fig.__chT.push(setTimeout(() => { fig.classList.remove('is-sounding'); }, Math.max(0, delayMs + Math.max(0, sIds.length - 1) * gapMs + hold)));
+  }
   class Chart extends Surface {
     constructor(fig) {
       const svg = fig.querySelector('svg.fw-chart-svg'); if (!svg) throw new Error('no chart');
       super(fig, svg, fig);
-      this.baseVar = '--iv-surface'; this.defaultM = 6; this.gainDay = 2.2; this.gainNight = 1.8; this.ownT = true;
-      this.inkSel = '.fw-c-fret, .fw-c-str, .fw-c-nut'; this.printHost = fig; this.printsLines = true; // ink on lit paper v1
-      this.midis = (fig.dataset.midis || '').split(',').map((x) => (x === '' ? null : +x));
+      this.grip = true;
+      this.inset = !!fig.closest('.ivj-grip,.iv-cmp-grip');
+      this.repeats = new Map();
+      // The desktop negative and the standard paper pass both take a single
+      // ink impression. There is no raised geometry or vibrating string.
+      this.sheetWant = !!FL;
+      this.overPass = false;
+      this.baseVar = '--udf-board'; this.defaultM = 6; this.ownT = true;
+      this.inkSel = 'line,rect,path,text';
+      this.printHost = fig; this.printsLines = true;
+      this.midis = chartMidis(fig);
+      this.hovId = null; this.keyStr = -1;
+      const nested = !!(fig.closest && fig.closest('button, a[href], .ivj-grip, .iv-cmp-grip')) || fig.dataset.interactive === '0';
+      if (nested) {
+        fig.setAttribute('role', 'img');
+        fig.removeAttribute('tabindex');
+      } else {
+        if (fig.getAttribute('role') !== 'button') fig.setAttribute('role', 'button');
+        if (!fig.hasAttribute('tabindex')) fig.tabIndex = 0;
+        this.onMove = (ev) => this.hoverMove(ev);
+        this.onLeave = () => this.clearHover();
+        this.onKey = (ev) => this.keyDown(ev);
+        this.onBlur = () => { this.clearHover(); this.host.classList.remove('is-pressed'); this.keyStr = -1; };
+        this.area.addEventListener('pointermove', this.onMove, { passive: true });
+        this.area.addEventListener('pointerleave', this.onLeave, { passive: true });
+        this.host.addEventListener('keydown', this.onKey);
+        this.host.addEventListener('blur', this.onBlur);
+      }
     }
+    destroy() {
+      super.destroy();
+      if (this.tap) this.tap.end();
+      clearChartTimers(this.host);
+      if (this.onMove) this.area.removeEventListener('pointermove', this.onMove);
+      if (this.onLeave) this.area.removeEventListener('pointerleave', this.onLeave);
+      if (this.onKey) this.host.removeEventListener('keydown', this.onKey);
+      if (this.onBlur) this.host.removeEventListener('blur', this.onBlur);
+    }
+    // Retain string identity and geometry for hit testing and lighting.
     measure() {
-      const marks = [], lines = [], cards = [];
-      for (const el of this.svg.querySelectorAll('.fw-c-dot, .fw-c-open')) {
-        const m = this.xf(el); if (!m) continue;
-        let bb; try { bb = el.getBBox(); } catch (e) { continue; }
-        const c = m.transformPoint(new DOMPoint(bb.x + bb.width / 2, bb.y + bb.height / 2));
-        const k = Math.hypot(m.a, m.b), r = Math.max(bb.width, bb.height) / 2 * k;
-        const dia = el.tagName === 'path', open = el.classList.contains('fw-c-open');
-        // barre lamps v1 (29 Nov 2026): a string held by the barre is a lamp under the barre's card (type 3: its own card
-        // is whatever card covers it), not a card of its own; a round card wider than the barre showed its rim and
-        // shadow above and below the bar
-        const under = el.classList.contains('is-under');
-        const type = open ? 4 : under ? 3 : dia ? 2 : 1;
-        const M = dia ? r / 1.1485 : r;
-        let path = null;
-        if (!open && !under) path = dia ? new Path2D(el.getAttribute('d')) : (() => { const p = new Path2D(); p.arc(+el.getAttribute('cx'), +el.getAttribute('cy'), +el.getAttribute('r'), 0, Math.PI * 2); return p; })();
-        marks.push({ id: 's' + el.dataset.s, x: c.x, y: c.y, M, type, tone: el.classList.contains('is-root') ? 'tonic' : 'note', sounding: false, chord: true, path, m });
+      const metrics = Board.prototype.measure.call(this);
+      metrics.sigMask=metrics.sig;
+      metrics.lines=[];
+      for (const mark of metrics.marks) {
+        mark.glass = false;
+        mark.pad = mark.sw;
       }
-      for (const el of this.svg.querySelectorAll('.fw-c-barre')) {
-        const m = this.xf(el); if (!m) continue;
-        const p = new Path2D(); const x = +el.getAttribute('x'), y = +el.getAttribute('y'), w = +el.getAttribute('width'), h = +el.getAttribute('height'), rr = +el.getAttribute('rx');
-        if (p.roundRect) p.roundRect(x, y, w, h, rr); else p.rect(x, y, w, h);
-        cards.push({ path: p, m });
-      }
-      let sig = '';
-      for (const el of this.svg.querySelectorAll(this.inkSel)) { const cs = getComputedStyle(el); sig += (el.getAttribute('class') || '') + (el.getAttribute('x1') || el.getAttribute('x') || '') + ',' + (el.getAttribute('y1') || el.getAttribute('y') || '') + cs.stroke + cs.fill + cs.opacity + ';'; }
-      for (const el of (this.printsLines ? [] : this.svg.querySelectorAll('.fw-c-str, .fw-c-fret, .fw-c-nut'))) {
-        const m = this.xf(el); if (!m) continue;
-        if (el.tagName === 'rect') { const x = +el.getAttribute('x'), y = +el.getAttribute('y') + +el.getAttribute('height') / 2, w = +el.getAttribute('width'); const a = m.transformPoint(new DOMPoint(x, y)), b = m.transformPoint(new DOMPoint(x + w, y)); lines.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, w: 3, a: 0.7 }); continue; }
-        const a = m.transformPoint(new DOMPoint(+el.getAttribute('x1'), +el.getAttribute('y1'))), b = m.transformPoint(new DOMPoint(+el.getAttribute('x2'), +el.getAttribute('y2')));
-        lines.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, w: el.classList.contains('fw-c-str') ? 1.4 : 1, a: el.classList.contains('fw-c-str') ? 0.85 : 0.6 });
-      }
-      return { marks, lines, cards, sig };
+      // The light reads the ink direction. The strings stay still.
+      this.vibMeta.vert = true;
+      return metrics;
     }
-    // the SVG copies rest while printed; the print reads their own styles, so it reads them unhidden
-    printInk(x, dpr) { const h = this.host, was = h.classList.contains('fw-printed'); if (was) h.classList.remove('fw-printed'); try { return super.printInk(x, dpr); } finally { if (was) h.classList.add('fw-printed'); } }
-    strum(vel, dur, sound) {
-      if (this.host.dataset.midis) this.midis = this.host.dataset.midis.split(',').map((x) => (x === '' ? null : +x));
-      const ids = this.midis.map((m, s) => (m === null ? null : 's' + s)).filter(Boolean);
-      const lamp = () => this.strike(ids, { amp: Math.max(0.4, Math.min(1, (vel || 0.7) / 0.7)), tau: Math.max(0.4, Math.min(1.1, (dur || 1.2) * 0.6)), gap: 16 });
+    strike(ids,opts) {
+      super.strike(ids,{...opts,drive:{ink:true,rise:28,cooling:310}});
+    }
+    lights(now) {
+      const active=super.lights(now), still=active.length && stillInk(this);
+      for(const a of active)a.phase=inkPhase(this,a.k.id,now,still);
+      return active;
+    }
+    hitMark(clientX, clientY) {
+      const ar = this.area.getBoundingClientRect();
+      const lx = clientX - ar.left, ly = clientY - ar.top;
+      let best = null, bd = 1e9;
+      if (this.marks && this.marks.length) {
+        for (const k of this.marks) {
+          const d = Math.hypot(k.x - lx, k.y - ly);
+          if (d <= Math.max((k.M || 7) * 1.5, 11) && d < bd) { bd = d; best = k; }
+        }
+        return best;
+      }
+      for (const el of this.svg.querySelectorAll('.fw-c-dot, .fw-c-open')) {
+        const b = el.getBoundingClientRect();
+        const d = Math.hypot(b.left + b.width / 2 - clientX, b.top + b.height / 2 - clientY);
+        const rad = Math.max(b.width, b.height) / 2;
+        if (d <= Math.max(rad * 1.5, 11) && d < bd) { bd = d; best = { id: 's' + el.dataset.s }; }
+      }
+      return best;
+    }
+    stringAt(clientX) {
+      let best = null, bd = 1e9;
+      const strs = this.svg.querySelectorAll('.fw-c-str[data-s]');
+      if (strs.length) {
+        const xs = [...strs].map((el) => { const r = el.getBoundingClientRect(); return { s: +el.dataset.s, x: r.left + r.width / 2 }; });
+        const reach = xs.length > 1 ? Math.abs(xs[1].x - xs[0].x) * 0.65 : 12;
+        for (const it of xs) {
+          const d = Math.abs(it.x - clientX);
+          if (d < bd) { bd = d; best = it.s; }
+        }
+        return best != null && bd <= reach ? best : null;
+      }
+      const ar = this.area.getBoundingClientRect();
+      const lx = clientX - ar.left;
+      for (const k of this.marks || []) {
+        const d = Math.abs(k.x - lx);
+        if (d < bd) { bd = d; best = +k.id.slice(1); }
+      }
+      return best != null && bd <= 12 ? best : null;
+    }
+    hoverMove(ev) {
+      if (ev.pointerType === 'touch') return;
+      const k = this.hitMark(ev.clientX, ev.clientY);
+      const nextId = k ? k.id : null;
+      if (nextId !== this.hovId) {
+        this.hovId = nextId;
+        setChartHover(this.host, k ? +k.id.slice(1) : null);
+      }
+    }
+    clearHover() {
+      if (this.hovId !== null || this.host.__hovS != null) {
+        this.hovId = null;
+        setChartHover(this.host, null);
+      }
+    }
+    pluckString(s, vel = 0.72) {
+      if (this.host.dataset.midis) this.midis = chartMidis(this.host);
+      if (s == null || this.midis[s] == null) return;
+      Pluck.play(this.midis[s], { vel });
+      const id = 's' + s;
+      setTimeout(() => {
+        this.strike([id], { amp: vel, dur: 1.6, tau: .9 });
+        pulseChart(this.host, [s], 0, 900);
+      }, Pluck.lat() * 1000);
+      this.host.dispatchEvent(new CustomEvent('fw-chart-inspect', { bubbles: true, detail: { fig: this.host, string: s, midi: this.midis[s], plucked: true } }));
+    }
+    strum(vel, dur, sound, gap, delay=0, roll=0) {
+      if (this.host.dataset.midis) this.midis = chartMidis(this.host);
+      const active = this.midis.map((m, s) => (m === null ? -1 : s)).filter((s) => s >= 0);
+      const ids = active.map((s) => 's' + s);
+      const stepMs = gap ?? (roll >= 0.07 ? Math.round(roll * 1000) : (sound ? 18 : 16));
+      const holdMs = Math.max(420, Math.round((dur || 1.2) * 700));
+      const lamp = () => {
+        const start=performance.now()+delay;
+        this.strike(ids,{amp:Math.max(0,Math.min(1,vel)),dur,tau:Math.max(.30,Math.min(1.1,dur*.58)),
+          starts:ids.map((_,i)=>start+i*stepMs)});
+        pulseChart(this.host, active, stepMs, holdMs, delay);
+      };
       if (!sound) { lamp(); return; }
-      Pluck.play(this.midis.filter((m) => m !== null), { strum: 0.018 });
+      if (roll >= 0.07) {
+        active.forEach((s, i) => {
+          setTimeout(() => {
+            if (!this.host.isConnected) return;
+            Pluck.play(this.midis[s], { vel: vel || 0.72 });
+            setTimeout(() => {
+              this.strike(['s' + s], { amp: Math.max(0, Math.min(1, vel || 0.72)), dur: dur || 1.6, tau: .9 });
+              pulseChart(this.host, [s], 0, holdMs);
+              this.host.dispatchEvent(new CustomEvent('fw-chart-inspect', { bubbles: true, detail: { fig: this.host, string: s, midi: this.midis[s], plucked: true } }));
+            }, Pluck.lat() * 1000);
+          }, delay + i * stepMs);
+        });
+        return;
+      }
+      Pluck.play(this.midis.filter((m) => m !== null), { strum: roll || 0.018 });
       setTimeout(lamp, Pluck.lat() * 1000);
+    }
+    keyDown(ev) {
+      if (ev.target !== this.host) return;
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        if (this.host.classList.contains('ivc-chart')) return; // chords.js handles Enter/Space via hear()
+        ev.preventDefault();
+        this.host.classList.add('is-pressed');
+        setTimeout(() => this.host.classList.remove('is-pressed'), 110);
+        this.strum(.7, 1.6, true);
+        return;
+      }
+      if (ev.key === 'Escape') {
+        this.clearHover();
+        this.keyStr = -1;
+        return;
+      }
+      if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        if (this.host.dataset.midis) this.midis = chartMidis(this.host);
+        let active = this.midis.map((m, s) => (m === null ? -1 : s)).filter((s) => s >= 0);
+        if (!active.length) return;
+        const lh = (() => { try { return !!(window.interval && window.interval.api && window.interval.api.context.get().hand === 'left'); } catch (e) { return false; } })();
+        if (lh) active = active.reverse();
+        const dir = ev.key === 'ArrowRight' ? 1 : -1;
+        let idx = active.indexOf(this.keyStr);
+        idx = idx < 0 ? (dir > 0 ? 0 : active.length - 1) : (idx + dir + active.length) % active.length;
+        this.keyStr = active[idx];
+        setChartHover(this.host, this.keyStr);
+        this.pluckString(this.keyStr);
+      }
     }
     down(ev) {
       if (ev.button > 0) return;
-      if (!ev.pointerType || ev.pointerType === 'mouse') { this.fire(ev); return; }
-      if (this.tap) this.tap.end();
-      const x0 = ev.clientX, y0 = ev.clientY, t0 = performance.now(), id = ev.pointerId, SLOP = 10;
-      const opt = { capture: true, passive: true };
-      const far = (e) => Math.hypot(e.clientX - x0, e.clientY - y0) > SLOP;
-      const mv = (e) => { if (e.pointerId === id && far(e)) end(); };
-      const up = (e) => { if (e.pointerId !== id) return; end(); if (!far(e) && performance.now() - t0 < 650) this.fire(e); };
-      const end = () => { removeEventListener('pointermove', mv, opt); removeEventListener('pointerup', up, opt); removeEventListener('pointercancel', end, opt); removeEventListener('scroll', end, opt); if (this.tap && this.tap.end === end) this.tap = null; };
-      this.tap = { end };
-      addEventListener('pointermove', mv, opt); addEventListener('pointerup', up, opt); addEventListener('pointercancel', end, opt); addEventListener('scroll', end, opt);
-    }
-    fire(ev) {
-      if (this.host.closest && this.host.closest('.ivj-grip')) return; // jam v2: the card it sits in takes the tap
+      if (this.host.closest && this.host.closest('.ivj-grip,.iv-cmp-grip')) return;
       const jam = this.host.closest && this.host.closest('.fw-chartstrip.is-jam');
       if (jam) {
         const i = [...jam.querySelectorAll(':scope > figure.fw-chart')].indexOf(this.host);
@@ -2706,93 +4277,76 @@ void main(){
         if (b) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, pointerType: ev.pointerType || 'mouse' }));
         return;
       }
-      const r = this.svg.getBoundingClientRect();
-      const inside = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top + r.height * 0.12 && ev.clientY <= r.bottom;
-      if (!inside) { this.strum(0.8, 1.3, true); return; }
-      // the nearest string under the finger
-      let best = null, bd = 1e9;
-      for (const k of this.marks || []) { const d = Math.abs(k.x - (ev.clientX - this.area.getBoundingClientRect().left)); if (d < bd) { bd = d; best = k; } }
-      if (best && bd < 10) { const s = +best.id.slice(1); if (this.midis[s] !== null && this.midis[s] !== undefined) { Pluck.play(this.midis[s]); setTimeout(() => this.strike([best.id], { amp: 1, tau: 0.9 }), Pluck.lat() * 1000); } }
-      else this.strum(0.8, 1.3, true);
+      if (this.tap) this.tap.end();
+      const x0 = ev.clientX, y0 = ev.clientY, t0 = performance.now(), id = ev.pointerId;
+      const isTouch = ev.pointerType === 'touch';
+      const SLOP = isTouch ? 10 : 6;
+      const hm = this.hitMark(x0, y0);
+      this.host.classList.add('is-pressed');
+      let armed = !isTouch, scrubbing = false, lastS = null, moved = false;
+      const holdT = isTouch ? setTimeout(() => { armed = true; }, 180) : 0;
+      const far = (e) => Math.hypot(e.clientX - x0, e.clientY - y0) > SLOP;
+      const scrubAt = (e) => {
+        const s = this.stringAt(e.clientX);
+        if (s != null && s !== lastS) {
+          lastS = s;
+          setChartHover(this.host, s);
+          this.pluckString(s);
+        }
+      };
+      const mv = (e) => {
+        if (e.pointerId !== id) return;
+        if (!scrubbing) {
+          if (!far(e)) return;
+          moved = true;
+          if (!armed) { end(); return; }
+          if (Math.abs(e.clientX - x0) >= Math.abs(e.clientY - y0)) {
+            scrubbing = true;
+            scrubAt(e);
+          } else {
+            end();
+            return;
+          }
+        } else {
+          if (e.cancelable) e.preventDefault();
+          scrubAt(e);
+        }
+      };
+      const up = (e) => {
+        if (e.pointerId !== id) return;
+        const wasScrub = scrubbing, wasMoved = moved;
+        end();
+        if (wasScrub || wasMoved) return;
+        if (isTouch && performance.now() - t0 >= 650) return;
+        if (hm) { const s = +hm.id.slice(1); if (this.midis[s] != null) this.pluckString(s); else this.strum(.7, 1.6, true); }
+        else this.strum(.7, 1.6, true);
+      };
+      const end = () => {
+        if (holdT) clearTimeout(holdT);
+        this.host.classList.remove('is-pressed');
+        removeEventListener('pointermove', mv, { capture: true });
+        removeEventListener('pointerup', up, { capture: true });
+        removeEventListener('pointercancel', end, { capture: true });
+        removeEventListener('scroll', end, { capture: true });
+        if (this.tap && this.tap.end === end) this.tap = null;
+      };
+      this.tap = { end };
+      addEventListener('pointermove', mv, { capture: true, passive: !isTouch });
+      addEventListener('pointerup', up, { capture: true, passive: true });
+      addEventListener('pointercancel', end, { capture: true, passive: true });
+      addEventListener('scroll', end, { capture: true, passive: true });
     }
-  }
-
-  // ---------------------------------------------------------------- circle of fifths: the key's family lit from beneath
-  const ROLE = { 'I': 0.62, 'i': 0.62, 'V': 0.42, 'v': 0.42, 'IV': 0.42, 'iv': 0.42, 'vi': 0.34, 'VI': 0.3, 'III': 0.34, 'ii': 0.26, 'iii': 0.22, 'VII': 0.22, 'ii°': 0.0, 'vii°': 0.0 };
-  const TRIADS = [[0, 4, 7, 'M'], [0, 3, 7, 'm']];
-  function chordOf(midis) {
-    const pcs = [...new Set(midis.map((m) => ((m % 12) + 12) % 12))];
-    if (pcs.length < 3) return null;
-    const bass = ((Math.min(...midis) % 12) + 12) % 12;
-    let best = null;
-    for (const r of pcs) for (const [a, b, c, q] of TRIADS) {
-      const want = [a, b, c].map((x) => (r + x) % 12);
-      const hit = want.filter((x) => pcs.includes(x)).length;
-      if (hit < 3) continue;
-      const score = hit * 10 + (r === bass ? 3 : 0) - (pcs.length - hit);
-      if (!best || score > best.score) best = { root: r, q, score };
-    }
-    return best;
-  }
-  let circleEcho = null; // a touched plate keeps its light when the app redraws the circle
-  class Circle extends Surface {
-    constructor(svg) { super(svg, svg, svg); this.baseVar = '--iv-paper'; this.overMode = 1; this.occl = 0; this.gainDay = 11; this.gainNight = 5; this.defaultM = 12; this.tooth = 0.8; }
-    measure() {
-      const marks = [], cards = [];
-      for (const c of this.svg.querySelectorAll('.iv-coc-cell')) {
-        const p = c.querySelector('path'), t = c.querySelector('text'); if (!p || !t) continue;
-        const m = this.xf(p); if (!m) continue;
-        cards.push({ path: new Path2D(p.getAttribute('d')), m, trans: true });
-        const tx = +t.getAttribute('x'), ty = +t.getAttribute('y') - 6;
-        const at = m.transformPoint(new DOMPoint(160 + (tx - 160) * 1.02, 160 + (ty - 160) * 1.02));
-        const role = (/, ([ivIV°]+) of /.exec(c.getAttribute('aria-label') || '') || [])[1] || '';
-        marks.push({ id: c.dataset.k, x: at.x, y: at.y, M: 30, type: 3, tone: c.classList.contains('is-on') ? 'tonic' : 'note', sounding: false, chord: true,
-          near: c.classList.contains('is-near'), on: c.classList.contains('is-on'), role });
-      }
-      const hub = this.svg.querySelector('.iv-coc-hub');
-      if (hub) { const m = this.xf(hub); if (m) { const p = new Path2D(); p.arc(+hub.getAttribute('cx'), +hub.getAttribute('cy'), +hub.getAttribute('r'), 0, Math.PI * 2); cards.push({ path: p, m }); } }
-      return { marks, lines: [], cards, sig: marks.filter((k) => k.near).map((k) => k.id + k.role).join(',') };
-    }
-    tick(now) {
-      const e = circleEcho;
-      if (e && now - e.t < 1500 && this.marks && !this.t0.has(e.k) && this.echoT !== e.t && this.marks.find((k) => k.id === e.k)) {
-        this.echoT = e.t; this.t0.set(e.k, e.t); this.amp.set(e.k, 2.6); this.tau.set(e.k, 1.1);
-      }
-    }
-    // a chord that sounds lights its own plate, so a progression is seen travelling round the circle
-    hear(midis, vel, dur) {
-      const lat = window.IntervalFeel ? window.IntervalFeel.lastLatency || 0 : 0;
-      if (lat > 0.005) { setTimeout(() => this.hear0(midis, vel, dur), lat * 1000); return; }
-      this.hear0(midis, vel, dur);
-    }
-    hear0(midis, vel, dur) {
-      const c = chordOf(midis); if (!c || !this.marks) return;
-      const i = c.q === 'M' ? (c.root * 7) % 12 : (((c.root + 3) % 12) * 7) % 12;
-      const id = 'coc-' + i + (c.q === 'm' ? 'm' : '');
-      if (!this.marks.find((k) => k.id === id)) return;
-      this.strike([id], { amp: Math.max(1.6, Math.min(3, 2.6 * vel / 0.8)), tau: Math.max(0.5, Math.min(1.4, dur * 0.7)), gap: 0 });
-      circleEcho = { k: id, t: performance.now() };
-    }
-    down(ev) {
-      const cell = ev.target.closest && ev.target.closest('.iv-coc-cell');
-      if (!cell) return;
-      const t = performance.now(), k = cell.dataset.k || '';
-      const m = /^coc-(\d+)(m?)$/.exec(k); if (!m) return;
-      // the major ring runs in fifths from C; a minor plate is its relative major's sixth
-      const majorPc = (+m[1] * 7) % 12, root = m[2] ? (majorPc + 9) % 12 : majorPc;
-      const triad = [0, m[2] ? 3 : 4, 7].map((x) => 48 + ((root + x) % 12) + (root + x >= 12 ? 0 : 0));
-      const voiced = triad.map((x, j) => (j && x < triad[0] ? x + 12 : x));
-      setTimeout(() => {
-        if (lastAppSound >= t - 5) return; // the app sounded it; hear() has lit the plate
-        Pluck.play(voiced, { strum: 0.03 });
-        setTimeout(() => { this.strike([k], { amp: 2.6, tau: 1.1, gap: 0 }); circleEcho = { k, t: performance.now() }; }, Pluck.lat() * 1000);
-      }, 110);
+    fire(ev) {
+      if (this.host.closest && this.host.closest('.ivj-grip,.iv-cmp-grip')) return;
+      const hm = this.hitMark(ev.clientX, ev.clientY);
+      if (hm) { const s = +hm.id.slice(1); if (this.midis[s] != null) { this.pluckString(s); return; } }
+      this.strum(.7, 1.6, true);
     }
   }
 
   // ------------------------------------------------------------------ discovery
   // neck-pan v1: a touch that turned into a pan puts out the light it struck (its sound is choked with it)
-  window.addEventListener('ivl-choke', (ev) => {
+  if (!off) window.addEventListener('ivl-choke', (ev) => {
     const b = ev.detail && ev.detail.board, now = performance.now();
     if (lastAud && now - lastAud.t < 400 && lastAud.src === 'audition') lastAud = null;
     for (const s of surfaces.values()) {
@@ -2805,17 +4359,21 @@ void main(){
       if (s.ready && s.schedule) s.schedule(false);
     }
   });
-  window.addEventListener('ivl-notes', (ev) => {
+  if (!off) window.addEventListener('ivl-notes', (ev) => {
     const d = ev.detail || {}; if (!d.midis || !d.midis.length) return;
     lastAud = { t: performance.now(), midis: d.midis, src: d.src };
     for (const s of surfaces.values()) {
       if (!s || !s.ready) continue;
-      if (s instanceof Board && s.jam && d.src !== 'audition') s.pluck(d.midis, d.vel || 0.6, d.dur || 1);
+      if (s instanceof Board && s.jam && d.src !== 'audition') {
+        if (d.src === 'band' && d.frames) {
+          (s.strokes ||= []).push({ d, tries: 0, through: -Infinity });
+          s.schedule(false);
+        } else if(!s.nib || !['slide','strum'].includes(d.src))s.pluck(d.midis, d.vel || 0.6, d.dur || 1);
+      }
       if (s instanceof Board && d.src === 'audition' && s.pending && !s.pending.lit) { const lat = window.IntervalFeel ? window.IntervalFeel.lastLatency || 0 : 0; setTimeout(() => s.lightPending(undefined, d.midis), lat * 1000); }
-      if (s instanceof Chart && (!d.src || d.src == 'band') && s.host.classList.contains('is-now')) s.strum(d.vel || 0.6, d.dur || 1, false); // jam light v2: the band's strokes
     }
   });
-  document.addEventListener('pointerdown', (ev) => {
+  if (!off) document.addEventListener('pointerdown', (ev) => {
     const cell = ev.target && ev.target.closest && ev.target.closest('svg.iv-coc .iv-coc-cell');
     if (!cell || ev.button > 0) return;
     const m = /^coc-(\d+)(m?)$/.exec(cell.dataset.k || ''); if (!m) return;
@@ -2824,17 +4382,62 @@ void main(){
     const triad = [0, m[2] ? 3 : 4, 7].map((x) => 48 + root + x);
     setTimeout(() => { if (lastAppSound < t - 5) Pluck.play(triad, { strum: 0.03 }); }, 260);
   }, { capture: true, passive: true });
-  window.IntervalLight = {
+  if (!off) window.IntervalLight = {
+    // The first confirmed pluck can reserve a frame before the transport
+    // starts its visual clock. Let that clock publish the new grip first.
+    afterJamTick(el) {
+      const s = surfaces.get(el);
+      if (!s?.jam || !s.ready || s.flat || !s.raf) return;
+      cancelAnimationFrame(s.raf);
+      s.raf = 0;
+      s.schedule(false);
+    },
     /** The drum machine's hits: [{ id: 'lane:step', amp, tau }]. False when the staff is not on lit paper. */
     drums(el, hits) { const s = surfaces.get(el); if (!s || !s.ready || !(s instanceof Staff)) return false; for (const h of hits) s.strike([h.id], { amp: h.amp, tau: h.tau, gap: 0 }); return true; },
-    strumChart(fig, sound) { const s = surfaces.get(fig); if (s && s.ready) s.strum(0.8, 1.3, sound); else if (sound && fig.dataset.midis) Pluck.play(fig.dataset.midis.split(',').filter((x) => x !== '').map(Number), { strum: 0.018 }); },
+    pose(el, id, pose) {
+      const s = surfaces.get(el);
+      if (!s || !s.ready || s.flat || !s.liveOn) return false;
+      const k = s.marks?.find(m => m.id === id);
+      if (!k || !k.el) return false;
+      k.el.__pose = pose || null;
+      s.schedule(false);
+      return true;
+    },
+    strumChart(fig, sound, velOrOpts=.7, dur, gap, delay=0) {
+      let vel = .7, roll = 0;
+      if (velOrOpts && typeof velOrOpts === 'object') {
+        vel = velOrOpts.vel ?? .7;
+        dur = velOrOpts.dur ?? (sound ? 1.6 : 1.2);
+        gap = velOrOpts.gap;
+        delay = velOrOpts.delay ?? 0;
+        roll = velOrOpts.roll || 0;
+      } else {
+        vel = velOrOpts ?? .7;
+        dur = dur ?? (sound ? 1.6 : 1.2);
+      }
+      // The Now figure can be mounted on this very downbeat, before scan.
+      if (!surfaces.has(fig) && fig.isConnected && fig.querySelector('svg.fw-chart-svg')) surfaces.set(fig,new Chart(fig));
+      const s = surfaces.get(fig);
+      if (s) { s.strum(vel, dur, sound, gap, delay, roll); return; }
+      const ms = chartMidis(fig);
+      const active = ms.map((m, i) => (m === null ? -1 : i)).filter((i) => i >= 0);
+      if (!active.length) return;
+      const stepMs = gap ?? (roll >= 0.07 ? Math.round(roll * 1000) : 18);
+      pulseChart(fig, active, stepMs, Math.max(420, Math.round((dur || 1.2) * 700)), delay);
+      if (!sound) return;
+      if (roll >= 0.07) active.forEach((si, idx) => { setTimeout(() => { if (fig.isConnected) Pluck.play(ms[si], { vel }); }, delay + idx * stepMs); });
+      else Pluck.play(active.map((si) => ms[si]), { strum: roll || 0.018 });
+    },
   };
-  let scanQueued = false;
+  // The first scan is already queued on Folio below. An earlier DOM
+  // mutation must not construct boards with liveWant permanently false
+  // while the lighting script is still in flight.
+  let scanQueued = true;
   function scan() {
     scanQueued = false;
     const want = [];
     for (const b of document.querySelectorAll('.udf-board')) want.push([b, () => new Board(b)]);
-    for (const f of document.querySelectorAll('figure.fw-chart')) want.push([f, () => new Chart(f)]);
+    for (const f of document.querySelectorAll('figure.fw-chart,span.fw-chart[data-midis]')) want.push([f, () => new Chart(f)]);
     for (const s of document.querySelectorAll('.ivdr-staff')) want.push([s, () => new Staff(s)]);
     for (const [el, make] of want) if (!surfaces.has(el)) { try { surfaces.set(el, make()); } catch (e) { surfaces.set(el, null); } }
     // app audit v2: a board that leaves the page and comes back keeps its surface. The Fretboard swaps its tools in and
@@ -2856,12 +4459,23 @@ void main(){
     for (const r of recs) { if (r.type === 'attributes') theme = true; else tree = true; }
     if (tree) queueScan();
     if (theme) for (const s of surfaces.values()) if (s && s.ready) { s.readTheme(); s.inkKey = null; s.cvSig = ''; s.valid = null; s.schedule(true); }
-  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-theme'] });
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-theme','data-motion','data-study-light'] });
+  RMQ.addEventListener?.('change',()=>{for(const s of surfaces.values()) if(s instanceof Board)s.schedule(false);});
+  contrast.addEventListener('change', () => {
+    for (const s of surfaces.values()) {
+      if (s?.grip) {
+        s.drop();
+        if (s.visible && s.host.isConnected) s.activate();
+      } else if (s?.ready) {
+        s.inkKey=null; s.cvSig=''; s.valid=null; s.schedule(true);
+      }
+    }
+  });
   window.addEventListener('resize', () => { for (const s of surfaces.values()) if (s) s.schedule(true, true); });
   // lit-perf v1: scrolling can uncover paper drawn under older light; the frame draws it only if it is stale
-  addEventListener('scroll', () => { for (const s of surfaces.values()) if (s && s.ready && s.visible) s.schedule(false); }, { capture: true, passive: true });
+  addEventListener('scroll', () => { for (const s of surfaces.values()) if (s && s.ready && s.visible) { if (s.study) FL?.syncStudyGutter?.(s); s.schedule(false); } }, { capture: true, passive: true });
   // folio-lit v1: with the look on, start once its lighting has arrived (or failed to)
-  if (window.IntervalFolio && window.IntervalFolio.lit) window.IntervalFolio.lit.then(() => { FL = window.IntervalFolioLit || null; scan(); });
+  if (window.IntervalFolio && window.IntervalFolio.lit) window.IntervalFolio.lit.then(() => { FL = window.IntervalFolioLit || null; scan(); }, scan);
   else scan();
 })();
 

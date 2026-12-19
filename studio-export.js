@@ -22,7 +22,7 @@ export async function render({ engineSource, config, zones, events, frames, sr, 
   const caps = [];
   try {
     await octx.audioWorklet.addModule(url);
-    const node = new AudioWorkletNode(octx, 'band-engine', { numberOfInputs: 2, numberOfOutputs: 3, outputChannelCount: [2, 2, 2] });
+    const node = new AudioWorkletNode(octx, 'band-engine', { numberOfInputs: 3, numberOfOutputs: 3, outputChannelCount: [2, 2, 2] });
     let effNamIn = amp ? amp.namIn : undefined;
     if (amp) {
       const resolved = amp.rigPromise ? await amp.rigPromise : { rig: amp.rigPreset || null, namIn: amp.namIn };
@@ -32,12 +32,14 @@ export async function render({ engineSource, config, zones, events, frames, sr, 
       const E = await NamEngine.attach(octx, { assetBaseUrl: amp.rig });
       const a = await E.createNode(), b = await E.createNode();
       caps.push(a, b);
-      const text = resolved && resolved.model && window.fetch
-        ? await fetch(amp.rig + resolved.model).then((r) => (r.ok ? r.text() : amp.text)).catch(() => amp.text)
-        : await amp.text;
-      await Promise.all([a.loadModel(text, { slimSize: amp.slim }), b.loadModel(text, { slimSize: amp.slim })]);
-      const split = octx.createChannelSplitter(2), merge = octx.createChannelMerger(2), delay = octx.createDelay(0.05);
-      delay.delayTime.value = 128 / sr; // a cycle in the graph needs one block of delay, as live
+      // Reuse live model resolution, including the second guitar of a
+      // paired rig. Older single-model callers still provide only text.
+      const [left, right] = amp.models && resolved?.model
+        ? await amp.models(resolved)
+        : await Promise.all([amp.text, amp.text]);
+      await Promise.all([a.loadModel(left, { slimSize: amp.slim }), b.loadModel(right, { slimSize: amp.slim })]);
+      const split = octx.createChannelSplitter(2), delayA = octx.createDelay(0.05), delayB = octx.createDelay(0.05);
+      delayA.delayTime.value = delayB.delayTime.value = 128 / sr; // a cycle in the graph needs one block of delay, as live
       node.connect(split, 1);
       let wiredFx = false;
       if (preset) {
@@ -46,18 +48,18 @@ export async function render({ engineSource, config, zones, events, frames, sr, 
           const bpm = amp.bpm || 120;
           const preA = new AudioWorkletNode(octx, 'interval-rig-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { mode: 'pre', rig: preset, bpm } });
           const preB = new AudioWorkletNode(octx, 'interval-rig-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { mode: 'pre', rig: preset, bpm } });
-          const postA = new AudioWorkletNode(octx, 'interval-rig-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { mode: 'post', rig: preset, bpm } });
-          const postB = new AudioWorkletNode(octx, 'interval-rig-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { mode: 'post', rig: preset, bpm } });
-          split.connect(preA, 0); preA.connect(a); a.connect(postA); postA.connect(merge, 0, 0);
-          split.connect(preB, 1); preB.connect(b); b.connect(postB); postB.connect(merge, 0, 1);
+          const postA = new AudioWorkletNode(octx, 'interval-rig-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { mode: 'post', rig: preset, bpm } });
+          const postB = new AudioWorkletNode(octx, 'interval-rig-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { mode: 'post', rig: preset, bpm } });
+          split.connect(preA, 0); preA.connect(a); a.connect(postA); postA.connect(delayA);
+          split.connect(preB, 1); preB.connect(b); b.connect(postB); postB.connect(delayB);
           wiredFx = true;
         } catch (_) { wiredFx = false; }
       }
       if (!wiredFx) {
         split.connect(a, 0); split.connect(b, 1);
-        a.connect(merge, 0, 0); b.connect(merge, 0, 1);
+        a.connect(delayA); b.connect(delayB);
       }
-      merge.connect(delay); delay.connect(node, 0, 0);
+      delayA.connect(node, 0, 0); delayB.connect(node, 0, 2);
     }
     // quality v5: the recorded room (studio-room.js wires it; [] where it cannot, and the engine's room is saved)
     const extRev = room ? await room.mod.offline(octx, node, room.type, room.amount) : [];

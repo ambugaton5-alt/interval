@@ -1,5 +1,5 @@
 // The plan is a pure function of the score, seed, pass and clock. The event
-// fields are understood by the existing BandProcessor and Transport.plan.
+// fields fit Transport.plan. Only the study renderer supports phrase events.
 const tuning=[40,45,50,55,59,64];
 function random(seed) {
   let state=seed>>>0;
@@ -46,13 +46,18 @@ export function performance(score,{tempo=score.tempo,seed=21,cycle=0,sr=48000}={
         // Keep common tones on the same string. Move the fretting hand early.
         if (!heavy) for(const s of ringing.keys()) {
           const old=ringing.get(s).fret;
-          if (grip[s]==='x' && old==='0' && a.letRing?.includes(s) && !ringing.get(s).until) ringing.delete(s);
+          if (grip[s]==='x' && old==='0' && a.letRing?.includes(s) && !ringing.get(s).until) continue;
           else if (grip[s]!==old || a.lift?.includes(s)) lift(s,t-.012,46);
         }
         continue;
       }
       if (a.rest || heavy) for(const s of ringing.keys()) lift(s,t-.004,heavy?14:52);
       if (a.rest) continue;
+      if (a.phrase) {
+        if (tempo!==score.tempo) throw Error('Recorded phrase requires its native tempo');
+        events.push({inst,k:'phrase',name:a.phrase,t});
+        continue;
+      }
       if (!grip || !/^[1-6]+$/.test(a.strings) || new Set(a.strings).size!==a.strings.length ||
           !(a.strength>0 && a.strength<=1 && a.spread>=0 && a.spread<=60 && a.mute>=0 && a.mute<=1))
         throw Error('Invalid stroke');
@@ -70,11 +75,15 @@ export function performance(score,{tempo=score.tempo,seed=21,cycle=0,sr=48000}={
         const x=i/Math.max(1,a.strings.length-1);
         const arc=4*x*(1-x);
         const phase=a.brush ? x+arc*((up ? .075 : -.02)+.04*(rng()-.5)) : x;
-        const attack=at+phase*a.spread/1000;
+        // A faster beat leaves less room for the pick to cross the strings.
+        const travel=a.travel ? a.travel[i]*Math.min(1,98/tempo) : phase*a.spread;
+        const attack=at+travel/1000;
         if ((!score.ending && attack>=time(beats)) || (ringing.has(s) && ringing.get(s).at>=attack)) throw Error('Overlapping stroke');
         // Brief pick contact before rearticulation, without silencing neighbours.
         if (!heavy && ringing.has(s)) lift(s,attack,a.contactMs ?? (a.brush ? 34 : 24));
-        const v=a.brush
+        const v=a.travel
+          ? strength*(.88+.14*arc)*(s<=2 && a.strings.length>2 ? .83 : 1)
+          : a.brush
           ? strength*(.86+.16*arc)*(.90+.2*rng())*(s<=2 ? .83 : 1)
           : strength*(.92+.07*rng())*(i===0?1:.94);
         events.push({inst,k:'pluck',s,n:tuning[s]+Number(fret),v,t:attack,mute:a.mute,
@@ -84,8 +93,11 @@ export function performance(score,{tempo=score.tempo,seed=21,cycle=0,sr=48000}={
     }
     // Release only changing strings. Carry the open G across the return and
     // stop it at the first contact of the next pass.
-    if (!score.ending) for(const [s,note] of ringing)
+    if (!score.ending) for(const [s,note] of ringing) {
       if(score.returnGrip?.[s]!==note.fret) lift(s,time(beats)-.012,heavy?18:46);
+      else if(score.carry?.includes(s) && events.some(e=>e.k==='pluck' && e.s===s && e.t<=.024))
+        lift(s,time(beats),24);
+    }
     if (cycle) for (const s of score.carry || []) {
       const next=events.find(e=>e.inst===inst && e.k==='pluck' && e.s===s);
       if(next && next.t>.024) events.push({inst,k:'damp',s,t:next.t-.024,relMs:24});
@@ -102,6 +114,7 @@ export function performance(score,{tempo=score.tempo,seed=21,cycle=0,sr=48000}={
 export function coverage(plan,banks) {
   const notes=[],missing=[],last=new Map();
   for (const e of plan.events) {
+    if (e.k==='phrase' && !banks.phrases?.includes(e.name)) missing.push(e);
     if (e.k!=='pluck') continue;
     const bank=banks[e.inst];
     const zones=bank?.zones || [];

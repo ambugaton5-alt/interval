@@ -4,7 +4,7 @@
                     sound bed (drone or chord), stable A/B comparison, voice-movement arrows,
                     held notes, tap-to-hear, play-through and synchronised highlighting.
      kind "pulse" — rhythm grids on the shared transport: groupings, accents, layers.
-   Also renders "check" blocks (answer hidden until the reader asks).
+   Legacy reading blocks show their explanation immediately.
    Uses only the app's own systems: UDF renderer (tt), theory engine (fe, pt, F, hs),
    audio engine (api.audio.playScore / startTransport / audition), context carry (api.carry).
    Loaded as a classic script before the app module; the module hands in its helpers on first use. */
@@ -28,11 +28,7 @@ window.IVLAB = function (h) {
 .iv-lab-tabs .iv-seg{flex-wrap:nowrap}
 .iv-lab-tabs .iv-seg button{white-space:nowrap}
 .iv-lab-spacer{flex:1 1 auto}
-.iv-lab-predict{margin:10px 0;padding:12px 14px;border:1px solid var(--c-line,var(--iv-rule));border-left:3px solid var(--fw-live,var(--iv-a));border-radius:10px;background:var(--c-surface,var(--iv-surface))}
-.iv-lab-predict p{margin:0;font-family:var(--iv-read,var(--iv-sans));font-size:var(--iv-t-k,15px);line-height:1.5;color:var(--c-ink,var(--iv-ink))}
-.iv-lab-predict summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin-top:4px;font-family:var(--iv-sans);font-size:var(--iv-t-s,13.5px);font-weight:600;color:var(--iv-b);cursor:pointer}
-.iv-lab-predict details[open] summary{color:var(--c-ink-3,var(--iv-ink-3))}
-.iv-lab-predict .iv-lab-reveal{margin-top:2px;font-family:var(--iv-read,var(--iv-sans));font-size:var(--iv-t-k,14.5px);line-height:1.5;color:var(--c-ink-2,var(--iv-ink-2))}
+.iv-lab-reference{margin:10px 0;padding:12px 14px;border:1px solid var(--c-line,var(--iv-rule));border-left:3px solid var(--fw-live,var(--iv-a));border-radius:10px;background:var(--c-surface,var(--iv-surface))}
 .iv-lab-listen{margin:10px 0 0;font-family:var(--iv-read,var(--iv-sans));font-size:var(--iv-t-k,14.5px);line-height:1.5;color:var(--c-ink-2,var(--iv-ink-2))}
 .iv-lab-listen b{font-family:var(--iv-sans);font-size:var(--iv-t-xs,11px);font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--c-ink-3,var(--iv-ink-3));margin-right:8px}
 .iv-lab-metric{display:inline-flex;align-items:baseline;gap:6px;font-family:var(--iv-sans);font-size:var(--iv-t-s,13px);color:var(--c-ink-3,var(--iv-ink-3));font-variant-numeric:tabular-nums}
@@ -65,10 +61,6 @@ window.IVLAB = function (h) {
 .iv-pulse.is-dense .iv-pulse-count{font-size:var(--iv-t-xs,11px)}
 .iv-lab-tempo{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--iv-ink-3);min-width:220px;flex:0 1 300px}
 .iv-lab-tempo input{flex:1}
-.iv-check{margin:10px 0 18px;padding:0 14px;border:1px solid var(--iv-rule);border-radius:10px;background:var(--iv-surface)}
-.iv-check summary{display:flex;align-items:center;gap:8px;min-height:46px;font-family:var(--iv-sans);font-size:14px;font-weight:600;color:var(--iv-b);cursor:pointer}
-.iv-check[open] summary{color:var(--iv-ink-3)}
-.iv-check>div{padding:0 0 12px}
 .iv-lab-refs{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 0 4px}
 .iv-lab-ref{display:inline-flex;align-items:baseline;gap:6px;padding:4px 10px;border-radius:999px;background:var(--iv-sunken);border:1px solid var(--iv-rule);font-family:var(--iv-sans);font-size:var(--iv-t-s,.82rem);color:var(--iv-ink-2)}
 .iv-lab-ref span{font-size:var(--iv-t-xs,.72rem);font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--iv-ink-3)}
@@ -104,7 +96,8 @@ window.IVLAB = function (h) {
   function frameOf(cfg, st) {
     const root = st.root || st.tonic || cfg.tonic || "C";
     const scale = st.frameScale || (st.root ? "major" : st.scale || cfg.scale || "major");
-    return { key: fe(sp(root), scale), chord: !!st.root, rootPc: pc(midiOf(sp2name(root) + "4")) };
+    // "degrees": "plain" keeps 2 and 4 as written, for sus chords, where 9 and 11 would name a different thing.
+    return { key: fe(sp(root), scale), chord: !!st.root, plain: (st.degrees || cfg.degrees) === "plain", rootPc: pc(midiOf(sp2name(root) + "4")) };
   }
   function sp2name(n) {
     return String(n).replace(/-?\d+$/, "");
@@ -112,7 +105,7 @@ window.IVLAB = function (h) {
   function describeNote(fr, midi) {
     const s = fr.key.spell(midi);
     let d = pretty(s.degree);
-    if (fr.chord && CHORDISH[d]) d = CHORDISH[d];
+    if (fr.chord && !fr.plain && CHORDISH[d]) d = CHORDISH[d];
     return { name: F(s.sp), degree: d, octave: oct(midi) };
   }
 
@@ -550,7 +543,37 @@ window.IVLAB = function (h) {
   }
 
   /* ---------- the neck lab ---------- */
+  // Existing lab records keep the explanation under predict.a. Some replies
+  // assume a question or direct a sequence of taps. Keep those self-contained.
+  const references = {
+    "ml10-dia-vs-chrom": "One step up in G major moves G–A–B–D to A–B–C–E. Moving each pitch up two semitones gives A–B–C♯–E. Only the C♯ leaves the key.",
+    "one-note-many-jobs": "The same open E is the root of Em, the third of C, the fifth of Am and the major seventh of Fmaj7. Against B♭ it’s a tritone.",
+    "odd-seven": "Seven even pulses can lean different ways. In 2+2+3 the long group ends the bar. In 3+2+2 it opens the bar. In 2+3+2 it sits in the middle.",
+    "home-pulls": "In D major, C♯ is the seventh degree. It sits a semitone below D, which gives it a strong pull toward home.",
+    "hv-third-out": "E5 leaves out the third. E, B and another E make an open sound that works in both major and minor.",
+    "hv-gallop": "Both patterns use three strokes. The gallop opens with the longer note. The reverse gallop puts the two quick strokes first.",
+    "hv-dark-notes": "A perfect fifth above E is B. One semitone lower, B♭ splits the octave in half. That’s the tritone.",
+    "hv-halftime": "The tempo stays the same. Moving the snare from beats 2 and 4 to beat 3 gives the second version its half-time feel.",
+    "hx-drums-five": "The tempo stays the same in all five grooves. The snare goes from eight hits a bar in the blast beat to one in half-time.",
+    "hx-poly-squared": "The kick moves against the bar. The cymbal and snare keep the same 4/4 underneath it.",
+    "hx-scales-one-string": "Phrygian lowers just one note of natural minor. Its second degree sits a semitone above home.",
+    "hv-tremolo": "The melody moves at the same speed in both versions. Eight strokes on each note turn four separate notes into a continuous line.",
+    "hx-twin-thirds": "A major third spans four semitones. A minor third spans three. A harmony in thirds often needs both to stay in the key.",
+  };
+  function reference(cfg) {
+    const html = cfg.explanation || (cfg.predict?.a && (references[cfg.id] || cfg.predict.a));
+    return html ? [l("div", { class: "iv-lab-reference", html })] : [];
+  }
+
   function neckLab(cfg, api, reading) {
+    if (cfg.id === "home-pulls" && cfg.predict && cfg.states) {
+      cfg = { ...cfg, title: "How notes pull toward home", states: cfg.states.map(s => s.id === "tap"
+        ? { ...s, label: "D major", listen: "the different amounts of tension each note creates over D." } : s) };
+    }
+    if (cfg.id === "creep-ch6-job" && cfg.versions) {
+      cfg = { ...cfg, versions: cfg.versions.map(v => ({ ...v, states: v.states.map(s => s.id === "d-lean-ds"
+        ? { ...s, label: "D rising to D♯", listen: "D rubbing against the B chord. It rises a semitone to D♯, the major third." } : s) })) };
+    }
     const saved = memo.get(cfg.id) || {};
     const versions = cfg.versions || [{ id: "only", label: "", states: cfg.states, compare: cfg.compare, shared: cfg.shared }];
     let v = Math.min(saved.v || 0, versions.length - 1);
@@ -563,12 +586,11 @@ window.IVLAB = function (h) {
     const dualUke = isDualUkuleleLab(cfg, reading);
     const root = l("figure", { class: "iv-fig iv-lab", "data-lab": cfg.id, role: "group", "aria-label": cfg.title });
     const head = l("figcaption", { class: "iv-fig-head" });
-    const predict = cfg.predict ? l("div", { class: "iv-lab-predict" }) : null;
     const bar = l("div", { class: "iv-lab-bar" });
     const stage = l("div", { class: "iv-fig-stage" });
     const text = l("div", { class: "iv-fig-text" });
     const sr = l("p", { class: "iv-sr", "aria-live": "polite" });
-    root.append(head, ...(predict ? [predict] : []), bar, stage, text, sr, l("p", { class: "iv-sr" }, cfg.alt || ""));
+    root.append(head, ...reference(cfg), bar, stage, text, sr, l("p", { class: "iv-sr" }, cfg.alt || ""));
     const ver = () => versions[v];
     const labOpts = () => {
       const ctx = api.context.get();
@@ -692,20 +714,10 @@ window.IVLAB = function (h) {
         l("div", { class: "iv-fig-title" }, l("span", { class: "iv-kicker" }, kicker), l("strong", null, cfg.title)),
         l("div", { class: "iv-fig-actions" },
           adaptBtn,
-          Ne({ k: `lab-lab-${cfg.id}`, label: "Labels", size: "is-small", value: labels === "both" ? "both" : labels === "degrees" ? "degrees" : "notes",
-            options: [{ value: "notes", label: "Notes" }, { value: "degrees", label: cfg.degreeWord || "Degrees" }, { value: "both", label: "Both" }],
+          // A lab that opens with its labels hidden says so, and can be put back that way.
+          Ne({ k: `lab-lab-${cfg.id}`, label: "Labels", size: "is-small", value: labels === "blank" && cfg.labels === "blank" ? "blank" : labels === "both" ? "both" : labels === "degrees" ? "degrees" : "notes",
+            options: [...(cfg.labels === "blank" ? [{ value: "blank", label: "Hidden" }] : []), { value: "notes", label: "Notes" }, { value: "degrees", label: cfg.degreeWord || "Degrees" }, { value: "both", label: "Both" }],
             onChange: (x) => { labels = x; save(); draw(); } })));
-    }
-    function renderPredict() {
-      if (!predict) return;
-      const d = l("details", null, l("summary", null, cfg.predict.cta || "I’ve guessed. Show me."), l("div", { class: "iv-lab-reveal", html: cfg.predict.a || "" }));
-      be(predict, l("p", null, l("b", { class: "iv-kicker", style: "display:block;margin-bottom:2px" }, "Predict first"), l("span", { html: cfg.predict.q })), d);
-      d.addEventListener("toggle", () => {
-        if (d.open && cfg.predict.state) {
-          const k = ver().states.findIndex((s) => s.id === cfg.predict.state);
-          if (k >= 0) go(k);
-        }
-      });
     }
     function renderBar() {
       const states = ver().states;
@@ -833,7 +845,7 @@ window.IVLAB = function (h) {
         const isKept = () => !!(typeof window !== "undefined" && window.IVStand && ((window.IVStand.isPinned && window.IVStand.isPinned(pinHref)) || (window.IVStand.find && window.IVStand.find(pinHref))));
         carry.push(W({
           k: `lab-keep-${cfg.id}`,
-          label: isKept() ? "Kept for my study ✓" : (keepSpec.label || "Keep this for my study"),
+          label: isKept() ? "Pinned to Home" : (keepSpec.label || "Pin to Home"),
           icon: "pin",
           kind: "is-quiet is-small",
           pressed: isKept(),
@@ -845,11 +857,11 @@ window.IVLAB = function (h) {
               if (pinCue && ST.setCue) ST.setCue(pinHref, pinCue, pinTitle);
               if (btnEl) {
                 const lblEl = btnEl.querySelector(".iv-btn-t") || btnEl.querySelector("span:last-child");
-                if (lblEl && lblEl !== btnEl) lblEl.textContent = "Kept for my study ✓";
-                else btnEl.textContent = "Kept for my study ✓";
+                if (lblEl && lblEl !== btnEl) lblEl.textContent = "Pinned to Home";
+                else btnEl.textContent = "Pinned to Home";
                 btnEl.setAttribute("aria-pressed", "true");
               }
-              if (api && api.receipt) api.receipt({ text: "Kept on your Stand for your study", detail: pinTitle });
+              if (api && api.receipt) api.receipt({ text: "Pinned to Home", detail: pinTitle });
             };
             if (window.IVStand) applyPin(window.IVStand);
             else if (window.ivStandLoad) window.ivStandLoad().then(applyPin, () => {});
@@ -871,9 +883,36 @@ window.IVLAB = function (h) {
       be(text,
         refsEl,
         legend,
-        s.listen ? l("p", { class: "iv-lab-listen" }, l("b", null, cfg.listenWord || "Listen for"), l("span", { html: s.listen })) : null,
+        s.listen ? l("p", { class: "iv-lab-listen" }, l("b", null, cfg.listenWord || "Listen for"), " ", l("span", { html: s.listen })) : null,
         s.changed || s.stayed ? l("dl", { class: "iv-fig-diff" }, s.changed ? [l("dt", null, "Changed"), l("dd", { html: s.changed })] : null, s.stayed ? [l("dt", null, "Stayed"), l("dd", { html: s.stayed })] : null) : null,
         carry.length ? l("div", { class: "iv-fig-carry" }, carry) : null);
+    }
+    function neckFitRange(m) {
+      let rng = { from: m.neck.from, to: m.neck.to };
+      const w = stage && stage.clientWidth;
+      if (w > 0 && w < 560 && rng.to - rng.from > 6 && Array.isArray(m.notes)) {
+        const fg = m.notes.filter((n) => n.kind !== "ghost" && !n.bg && !n.dim && Number.isFinite(n.f));
+        if (fg.length) {
+          const loF = Math.min(...fg.map((n) => n.f));
+          const hiF = Math.max(...fg.map((n) => n.f));
+          if (hiF > 5) {
+            // A phone shows about six frets. Asking the board for more than it can draw sends it back to the nut and
+            // the note that moved falls off the edge (E01's ruler from 5 frets apart). So try the whole span, with a
+            // fret of air and then edge to edge; when even that is too wide, follow the higher note and keep as much
+            // of the way back to the lower one as fits.
+            const fits = (r) => !board || !board.fitsRange || board.fitsRange(r);
+            const lo = Math.max(rng.from, loF - 1), hi = Math.min(rng.to, hiF + 1);
+            const whole = [{ from: lo, to: hi }, { from: Math.max(rng.from, loF), to: hi }, { from: Math.max(rng.from, loF), to: hiF }].find(fits);
+            if (whole) rng = { from: whole.from, to: Math.min(rng.to, Math.max(whole.from + 5, whole.to)) };
+            else {
+              let from = Math.max(rng.from, hiF - 1);
+              while (from - 1 >= rng.from && fits({ from: from - 1, to: hi })) from--;
+              rng = { from, to: hi };
+            }
+          }
+        }
+      }
+      return rng;
     }
     function draw() {
       renderHead();
@@ -882,7 +921,7 @@ window.IVLAB = function (h) {
       if (!board) return;
       const m = built().model;
       board.update(m);
-      requestAnimationFrame(() => board.fitRange({ from: m.neck.from, to: m.neck.to }));
+      requestAnimationFrame(() => board.fitRange(neckFitRange(m)));
     }
     const inst = { reset: () => { setPlaying(null); } };
     const offT = api.audio.onTransport((t) => {
@@ -893,7 +932,6 @@ window.IVLAB = function (h) {
       if (!root.isConnected && root.__seen) { offC && offC(); return; }
       if (e && (e.kind === "prefs" || String(e.kind).startsWith("context"))) board && draw();
     });
-    renderPredict();
     draw();
     const io = new IntersectionObserver((es) => {
       if (!es.some((e) => e.isIntersecting) || board) return;
@@ -923,11 +961,10 @@ window.IVLAB = function (h) {
     let playing = false, now = -1;
     const root = l("figure", { class: "iv-fig iv-lab", "data-lab": cfg.id, role: "group", "aria-label": cfg.title });
     const head = l("figcaption", { class: "iv-fig-head" });
-    const predict = cfg.predict ? l("div", { class: "iv-lab-predict" }) : null;
     const bar = l("div", { class: "iv-lab-bar" });
     const grid = l("div", { class: "iv-pulse", role: "img" });
     const text = l("div", { class: "iv-fig-text" });
-    root.append(head, ...(predict ? [predict] : []), bar, grid, text, l("p", { class: "iv-sr" }, cfg.alt || ""));
+    root.append(head, ...reference(cfg), bar, grid, text, l("p", { class: "iv-sr" }, cfg.alt || ""));
     const st = () => cfg.states[i];
     const save = () => memo.set(cfg.id, { i, bpm });
     const inst = { reset: () => { playing = false; now = -1; renderBar(); renderGrid(); } };
@@ -973,11 +1010,6 @@ window.IVLAB = function (h) {
     function renderHead() {
       be(head, l("div", { class: "iv-fig-title" }, l("span", { class: "iv-kicker" }, cfg.kicker || "Try it"), l("strong", null, cfg.title)));
     }
-    function renderPredict() {
-      if (!predict) return;
-      be(predict, l("p", null, l("b", { class: "iv-kicker", style: "display:block;margin-bottom:2px" }, "Predict first"), l("span", { html: cfg.predict.q })),
-        l("details", null, l("summary", null, cfg.predict.cta || "I’ve guessed. Show me."), l("div", { class: "iv-lab-reveal", html: cfg.predict.a || "" })));
-    }
     function renderBar() {
       be(bar,
         cfg.states.length > 1 ? l("div", { class: "iv-lab-tabs" }, Ne({ k: `lab-s-${cfg.id}`, label: cfg.stateLabel || "Grouping", size: "is-small", value: st().id,
@@ -1020,7 +1052,7 @@ window.IVLAB = function (h) {
           ? W({ k: `lab-go-${cfg.id}-${k}`, label: c.label, icon: c.icon || "jam", kind: "is-quiet is-small", onClick: () => { stop(); api.carry({ to: c.href, label: c.receipt || c.label, contextPatch: c.patch, why: `from “${cfg.title}”` }); } })
           : W({ k: `lab-go-${cfg.id}-${k}`, label: c.label, icon: c.icon || "jam", kind: "is-quiet is-small", href: c.href, onClick: () => stop() }));
       be(text,
-        s.listen ? l("p", { class: "iv-lab-listen" }, l("b", null, cfg.listenWord || "Listen for"), l("span", { html: s.listen })) : null,
+        s.listen ? l("p", { class: "iv-lab-listen" }, l("b", null, cfg.listenWord || "Listen for"), " ", l("span", { html: s.listen })) : null,
         carry.length ? l("div", { class: "iv-fig-carry" }, carry) : null);
     }
     const offT = api.audio.onTransport((t) => {
@@ -1028,19 +1060,19 @@ window.IVLAB = function (h) {
       root.__seen = root.__seen || root.isConnected;
       if (!t.playing && active === inst) { active = null; inst.reset(); }
     });
-    renderHead(); renderPredict(); renderBar(); renderGrid(); renderText();
+    renderHead(); renderBar(); renderGrid(); renderText();
     return root;
   }
 
   /* ---------- Continuous Scale ("fold") pure math + 6-state interactive lab ---------- */
   const MAJOR_STEPS = [2, 2, 1, 2, 2, 2, 1];
   const FOLD_STATES = [
-    { id: "strip", num: 1, label: "1 · The strip", concept: "A scale is a step pattern (W W H W W W H), not a box shape." },
-    { id: "three", num: 2, label: "2 · Take three", concept: "Grouped in threes, only three 3nps hand shapes exist: W+W (X), W+H (Y), and H+W (Z)." },
-    { id: "fold", num: 3, label: "3 · Fold", concept: "Folding onto fourths cycles 1→4→7→3→6→2→5 — all seven starts appear before repeating because gcd(3, 7) = 1." },
-    { id: "drift", num: 4, label: "4 · The drift", concept: "Seven 3nps rows span 36 semitones (3 octaves), while seven fourths span 35 — so row 8 lands at row 1 +1 fret." },
-    { id: "warp", num: 5, label: "5 · The real neck", concept: "Standard tuning’s G–B major third shifts the top two strings +1 fret — a separate wrinkle that adds to drift." },
-    { id: "play", num: 6, label: "6 · Play it", concept: "STUDY:02 on two routes (in-box vs. outward through 3/7, 2/7, 2/8): identical pitches, two drawings." },
+    { id: "strip", num: 1, label: "The strip", concept: "A scale is a step pattern (W W H W W W H), not a box shape." },
+    { id: "three", num: 2, label: "Groups of three", concept: "Grouped in threes, only three 3nps hand shapes exist: W+W (X), W+H (Y), and H+W (Z)." },
+    { id: "fold", num: 3, label: "Fold", concept: "Folding onto fourths cycles 1→4→7→3→6→2→5 — all seven starts appear before repeating because gcd(3, 7) = 1." },
+    { id: "drift", num: 4, label: "The drift", concept: "Seven 3nps rows span 36 semitones (3 octaves), while seven fourths span 35 — so row 8 lands at row 1 +1 fret." },
+    { id: "warp", num: 5, label: "The real neck", concept: "In standard tuning, G to B spans four semitones instead of five. The same notes on the B and high E strings sit one fret closer to the bridge than in all fourths." },
+    { id: "play", num: 6, label: "Two routes", concept: "Both fingerings follow the same pitches. One stays in the box. The other travels up the neck." },
   ];
   const FOLD_KEYS = [
     { name: "G", pc: 7, rootFret: 3 },
@@ -1142,13 +1174,12 @@ window.IVLAB = function (h) {
 
     const root = l("figure", { class: "iv-fig iv-lab iv-fold", "data-lab": cfg.id || "fold", "data-lab-kind": "fold", role: "group", "aria-label": cfg.title || "Continuous Scale" });
     const head = l("figcaption", { class: "iv-fig-head" });
-    const predict = l("div", { class: "iv-lab-predict" });
     const bar = l("div", { class: "iv-lab-bar" });
     const subBar = l("div", { class: "iv-lab-bar is-sub" });
     const stage = l("div", { class: "iv-fig-stage" });
     const text = l("div", { class: "iv-fig-text" });
     const sr = l("p", { class: "iv-sr", "aria-live": "polite" });
-    root.append(head, predict, bar, subBar, stage, text, sr);
+    root.append(head, bar, subBar, stage, text, sr);
 
     const save = () => memo.set(cfg.id || "fold", { i: stateIdx, foldRows: foldRowsShown, key: keyName, region, warpOn, route: routeMode, labels });
     const keyInfo = () => FOLD_KEYS.find((k) => k.name === keyName) || FOLD_KEYS[0];
@@ -1165,7 +1196,6 @@ window.IVLAB = function (h) {
       stop();
       stateIdx = Math.max(0, Math.min(FOLD_STATES.length - 1, idx));
       if (stateIdx === 2) foldRowsShown = Math.max(2, foldRowsShown);
-      if (stateIdx === 4) warpOn = false; // let learner predict before toggling warp
       save();
       draw();
       sr.textContent = `${FOLD_STATES[stateIdx].label}: ${FOLD_STATES[stateIdx].concept}`;
@@ -1411,23 +1441,11 @@ window.IVLAB = function (h) {
           })));
     }
 
-    function renderPredict() {
-      if (stateIdx !== 4) { predict.hidden = true; be(predict); return; }
-      predict.hidden = false;
-      be(predict,
-        l("p", null,
-          l("b", { class: "iv-kicker", style: "display:block;margin-bottom:2px" }, "Predict first"),
-          l("span", null, "On a real guitar, the B string is tuned a major third (4 semitones) above G instead of a fourth (5). Before switching to Standard tuning, predict: which strings move, and in which direction?")),
-        l("details", null,
-          l("summary", null, "I’ve guessed. Show me."),
-          l("div", { class: "iv-lab-reveal", html: "Strings 2 (B) and 1 (high E) both shift <strong>+1 fret toward the bridge</strong> to make up the missing semitone. That warp is separate from the 7-row octave drift and adds directly on top of it." })));
-    }
-
     function renderBar() {
       be(bar,
         l("div", { class: "iv-lab-tabs" },
           Ne({
-            k: `lab-s-${cfg.id || "fold"}`, label: "Step", size: "is-small", value: FOLD_STATES[stateIdx].id,
+            k: `lab-s-${cfg.id || "fold"}`, label: "View", size: "is-small", value: FOLD_STATES[stateIdx].id,
             options: FOLD_STATES.map((s) => ({ value: s.id, label: s.label })),
             onChange: (val) => setState(FOLD_STATES.findIndex((s) => s.id === val)),
           })),
@@ -1479,7 +1497,7 @@ window.IVLAB = function (h) {
           l("span", { class: "iv-lab-ctrl-l" }, "Route"),
           Ne({
             k: "fold-route", label: "Route", size: "is-small", value: routeMode,
-            options: [{ value: "inBox", label: "In-box (2–5)" }, { value: "outward", label: "Outward (3/7 · 2/7 · 2/8)" }],
+            options: [{ value: "inBox", label: "In-box" }, { value: "outward", label: "Outward" }],
             onChange: (val) => { routeMode = val; save(); draw(); },
           })));
       }
@@ -1517,14 +1535,13 @@ window.IVLAB = function (h) {
       });
       be(text,
         legend,
-        l("p", { class: "iv-lab-listen" }, l("b", null, "Core click"), l("span", null, s.concept)),
+        l("p", { class: "iv-lab-listen" }, l("b", null, "Scale pattern"), " ", l("span", null, s.concept)),
         l("div", { class: "iv-fig-carry" }, openNeck),
         credit);
     }
 
     function draw() {
       renderHead();
-      renderPredict();
       renderBar();
       renderSubBar();
       renderText();
@@ -1561,17 +1578,13 @@ window.IVLAB = function (h) {
     return root;
   }
 
-  function checkBlock(b) {
-    return l("details", { class: "iv-check" }, l("summary", null, b.label || "Check your answer"), l("div", { html: b.html }));
-  }
-
   const out = {
     foldMath,
     resolveInstrument,
     render(block, api, reading) {
       injectCss();
       try {
-        if (block.t === "check") return checkBlock(block);
+        if (block.t === "check") return l("div", { class: "iv-lab-reference", html: block.html || "" });
         if (block.kind === "pulse") return pulseLab(block, api);
         if (block.kind === "fold") return foldLab(block, api);
         return neckLab(block, api, reading);

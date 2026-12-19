@@ -1,5 +1,17 @@
 # Interval · the Stand, its fact cards, and index tabs (canon, stand v1 and index tabs v1, 1 Dec 2026)
 
+> **16 December 2026 · [Interview decisions](../project/direction/README.md) · [Design guide](GUIDE.md) · [Current roadmap](../project/ROADMAP.md).** Home keeps pins, recent music and saved setups first. Keep Practice one tap away and offer a named return to active music. A routine is always chosen, never assigned. Preserve Stand links and old setups. See the current design guide before using historical layouts.
+
+## Home · 13 Dec 2026
+
+The page is now **Home**. Keep the existing route, storage key, pin IDs, cues and saved setups. The name Stand survives internally for compatibility. The [navigation update](NAVIGATION.md) supersedes older placement and playback rules.
+
+The first action names the task it opens. Offer the chosen beginner path, the next round of today’s set, or a return to the last lesson, exercise, course, neck view or Jam. Browsing a section index leaves the previous task available. Keep the daily plan in one place. A live Jam has its own return control. A recent Jam opens the current draft. Opening a saved pin can restore the setup it captured.
+
+Show saved pins, other recent work, weekly activity when available and the daily discovery. The discovery keeps its own audio. Skip generic sound previews on the main action. Put a readable backup reminder on Home after two weeks, with a direct link to Your data and a one-week postponement.
+
+## Historical guidance
+
 Source: Chris, 1 Dec 2026, after the Practice UI audit ("Interval Practice: UI audit and architecture plan",
 https://claude.ai/artifact/RW5WuAcqaRRz9tZDkgBLcU): "make sure practice and library have analagous appearances and
 designs. They should feel like two sides of the same coin"; "I'd also like it if the user could pin their own… an

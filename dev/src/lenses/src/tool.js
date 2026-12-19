@@ -24,19 +24,25 @@ function tool(api) {
     if (f && (o.kind !== f.kind || (f.kind === 'nps' ? o.start !== f.start : o.from !== f.from))) d.pos = { kind: f.kind, from: f.from, start: f.start, t: Date.now(), by: 'lenses' };
     Store.save();
   };
-  S.changed = () => { render({ refit: false }); persist(); };
+  S.changed = (kind) => {
+    const focus = document.activeElement;
+    render({ refit: kind === 'string' });
+    if (kind === 'string' && focus?.isConnected && focus.matches('.udf-sname')) focus.focus({ preventScroll: true });
+    persist();
+  };
 
   function header(m) {
     const L0 = S.st.lens && LN.byId[S.st.lens.id];
     const read = (ui.hosted ? [LENS_READ[L0 && L0.id]] : ['LX-LENSES', LENS_READ[L0 && L0.id]]).filter((x, i, a) => x && a.indexOf(x) === i).map((id) => api.content.readings.find((r) => r.id === id)).filter(Boolean).slice(0, 2);
     if (ui.hosted) {
+      const along = L0?.id === 'string';
       const lv = L0 && LENS_VIEW[L0.id], views = lv && lv[0] === 'chords' ? CHORD_VIEWS : NECK_VIEWS, hrefs = lv && lv[0] === 'chords' ? CHORD_VIEW_HREF : NECK_VIEW_HREF;
-      const head = TH({ k: 'ln-th', kicker: `${ui.hostGroup || 'Fretboard'} · ${keyText(m)} · ${fgText(m)}`, title: ui.hostQ || (L0 ? L0.title : 'Your hand position'), help: L0 && L0.blurb ? L0.blurb : null, read });
+      const head = TH({ k: 'ln-th', kicker: `${ui.hostGroup || 'Fretboard'} · ${keyText(m)} · ${S.res?.parallel ? 'E shape' : fgText(m)}`, title: ui.hostQ || (L0 ? L0.title : 'Your hand position'), help: S.res?.parallel ? S.res.caption : L0?.blurb, read });
       const bar = NB({ k: 'ln-nb',
         view: lv ? { value: lv[1], options: views, onChange: (v) => { stop(api); location.hash = hrefs[v]; } } : null,
         extra: L0 && (L0.id === 'common' || L0.id === 'voice') && h.voicesFocus ? [h.voicesFocus(L0.id === 'common' ? 'common' : 'guide')] : null,
-        labels: m.fg ? { value: S.st.fingers ? 'fingers' : (api.context.prefs && api.context.prefs().labels) || 'notes', options: [{ value: 'notes', label: 'Notes', hint: 'Letter names' }, { value: 'degrees', label: 'Degrees', hint: 'Numbers from the home note' }, { value: 'both', label: 'Both', hint: 'Name with its degree' }, { value: 'fingers', label: 'Fingers', hint: 'Which finger plays it' }, { value: 'blank', label: 'Blank (Recall)', hint: 'Plain dots: tap any fret to reveal' }], onChange: (v) => { if (v === 'fingers') S.set({ fingers: true }); else { S.set({ fingers: false }); api.context.setPrefs && api.context.setPrefs({ labels: v }); } render({ refit: false }); persist(); } } : null,
-        more: [m.fg ? { id: 'fgkind', label: 'Box system', value: S.st.fg && S.st.fg.kind === 'nps' ? 'nps' : 'compact', options: [{ value: 'compact', label: '4-fret box', hint: 'One finger per fret, a stretch where the scale needs it' }, { value: 'nps', label: '3 per string', hint: 'Three notes on every string' }], onChange: (v) => { S.set({ fg: v === 'nps' ? { kind: 'nps', start: 0 } : { kind: 'compact', from: m.fg ? m.fg.frame.from : null }, anchor: null }); render(); persist(); } } : null] });
+        labels: m.fg || along ? { value: !along && S.st.fingers ? 'fingers' : (api.context.prefs && api.context.prefs().labels) || 'notes', options: [{ value: 'notes', label: 'Notes', hint: 'Letter names' }, { value: 'degrees', label: 'Degrees', hint: 'Numbers from the home note' }, { value: 'both', label: 'Both', hint: 'Name with its degree' }, { value: 'fingers', label: 'Fingers', hint: 'Which finger plays it' }, { value: 'blank', label: 'No labels', hint: 'Plain dots without note names' }].filter(o => !along || o.value !== 'fingers'), onChange: (v) => { if (v === 'fingers') S.set({ fingers: true }); else { S.set({ fingers: false }); api.context.setPrefs && api.context.setPrefs({ labels: v }); } render({ refit: false }); persist(); } } : null,
+        more: [!S.res?.parallel && m.fg && (!along || S.st.lens.opts?.fold) ? { id: 'fgkind', label: 'Box system', value: S.st.fg && S.st.fg.kind === 'nps' ? 'nps' : 'compact', options: [{ value: 'compact', label: '4-fret box', hint: 'One finger per fret, a stretch where the scale needs it' }, { value: 'nps', label: '3 per string', hint: 'Three notes on every string' }], onChange: (v) => { S.set({ fg: v === 'nps' ? { kind: 'nps', start: 0 } : { kind: 'compact', from: m.fg ? m.fg.frame.from : null }, anchor: null }); render(); persist(); } } : null] });
       return l('div', { class: 'iv-ln-headwrap' }, head, bar);
     }
     return l('header', { class: 'iv-tool-head' },
@@ -47,6 +53,9 @@ function tool(api) {
       l('div', { class: 'iv-row iv-tool-links' }, read.map((r, i) => l('a', { class: 'iv-textlink', href: `#/library/${r.id}`, 'data-k': `ln-read-${i}`, title: r.summary || null }, `Read: ${r.title}`))));
   }
   function ladder(m) {
+    if (S.res?.parallel) return null;
+    const along = S.st.lens?.id === 'string';
+    if (along && !(m.fg && S.st.lens.opts?.fold)) return null;
     const at = m.atlas, list = at && at.supported ? (S.st.fg && S.st.fg.kind === 'nps' ? at.nps : at.positions) : [];
     const cur = m.fg ? list.findIndex((x) => x.id === m.fg.id || (x.frame && m.fg.frame && x.frame.from === m.fg.frame.from && x.kind === m.fg.kind)) : -1;
     const stepFg = (d) => {
@@ -58,7 +67,7 @@ function tool(api) {
     };
     const nbUp = m.fg && FG.neighbour(m, m.fg, 1), nbDown = m.fg && FG.neighbour(m, m.fg, -1);
     return l('div', { class: 'iv-ln-ladder' },
-      l('div', { class: 'iv-ln-field' }, l('span', { class: 'iv-label' }, 'Range'),
+      !along && l('div', { class: 'iv-ln-field' }, l('span', { class: 'iv-label' }, 'Range'),
         Ne({ k: 'ln-scope', label: 'How much of the neck', size: 'is-small', value: S.st.scope, options: SCOPES.map((x) => Object.assign({}, x, { disabled: !m.fg && x.value !== 'neck' })), onChange: (v) => { S.set({ scope: v }); render(); persist(); } })),
       m.fg ? l('div', { class: 'iv-ln-field' }, l('span', { class: 'iv-label' }, 'Hand position'),
         l('div', { class: 'iv-stepper iv-ln-stepper', role: 'group', 'aria-label': 'Hand position' },
@@ -66,8 +75,8 @@ function tool(api) {
           l('span', { class: 'iv-ln-stepper-v', 'aria-live': 'polite' }, fgText(m)),
           W({ k: 'ln-fg-next', title: 'Position nearer the body', icon: 'next', kind: 'is-quiet', disabled: cur >= list.length - 1, onClick: () => stepFg(1) })),
         ui.hosted ? null : Ne({ k: 'ln-fgkind', label: 'Fingering style', size: 'is-small', value: S.st.fg && S.st.fg.kind === 'nps' ? 'nps' : 'compact', options: [{ value: 'compact', label: '4-fret box', title: 'Four frets, one finger per fret, with a stretch where the scale needs it' }, { value: 'nps', label: '3 per string', title: 'Three notes on every string', disabled: !(at && at.nps && at.nps.length) }], onChange: (v) => { S.set({ fg: v === 'nps' ? { kind: 'nps', start: 0 } : { kind: 'compact', from: m.fg ? m.fg.frame.from : null }, anchor: null }); render(); persist(); } }),
-        ui.hosted ? null : toggle('ln-fingers', 'Fingers', S.st.fingers, () => { S.set({ fingers: !S.st.fingers }); render({ refit: false }); persist(); }, 'Label each note with the finger that plays it')) : null,
-      m.fg && (S.st.scope === 'neighbour' || S.st.scope === 'bridge') ? l('div', { class: 'iv-ln-field' }, l('span', { class: 'iv-label' }, 'Neighbour'),
+        ui.hosted || along ? null : toggle('ln-fingers', 'Fingers', S.st.fingers, () => { S.set({ fingers: !S.st.fingers }); render({ refit: false }); persist(); }, 'Label each note with the finger that plays it')) : null,
+      !along && m.fg && (S.st.scope === 'neighbour' || S.st.scope === 'bridge') ? l('div', { class: 'iv-ln-field' }, l('span', { class: 'iv-label' }, 'Neighbour'),
         Ne({ k: 'ln-dir', label: 'Which neighbour', size: 'is-small', value: S.st.dir === -1 ? -1 : 1, options: [{ value: -1, label: 'Toward the nut', disabled: !nbDown }, { value: 1, label: 'Toward the body', disabled: !nbUp }], onChange: (v) => { S.set({ dir: v }); render(); persist(); } }),
         S.st.scope === 'bridge' ? Ne({ k: 'ln-bridge', label: 'Bridge', size: 'is-small', value: S.st.bridgeKind, options: [{ value: 'horizontal', label: 'Along a string', disabled: !(m.br && m.br.horizontal) }, { value: 'cross', label: 'Across strings', disabled: !(m.br && m.br.cross) }], onChange: (v) => { S.set({ bridgeKind: v }); render(); persist(); } }) : null) : null);
   }
@@ -87,12 +96,19 @@ function tool(api) {
     const hearRow = (res.hear || []).slice(0, 3).map((x, i) => W({ k: `ln-hear-${x.id}`, label: x.label, icon: i === 0 ? 'play' : null, kind: i ? 'is-quiet' : '', onClick: () => S.hear(x, { bpm: Math.max(60, (api.context.get().tempo || 92) - 6), label: x.label }) }));
     const links = [];
     if (L && L.demo && C.demo(L.demo)) links.push(W({ k: 'ln-demo', label: 'Show me how it works', icon: 'play', kind: 'is-quiet', title: C.demo(L.demo).question, onClick: () => startDemo(L.demo) }));
-    for (const exId of (L ? L.exercises : ['E05']).slice(0, 2)) { const ex = EX.byId[exId]; if (ex) links.push(W({ k: `ln-ex-${exId}`, label: `Practice: ${ex.title}`, icon: 'practice', kind: 'is-quiet', href: `#/practice/lens.${exId}?fresh=1&from=fretboard`, title: ex.objective })); }
     if (L && (L.id === 'common' || L.id === 'follow' || L.id === 'voice')) links.push(W({ k: 'ln-grips', label: 'These chords inside the scale', icon: 'fretboard', kind: 'is-quiet', href: '#/fretboard/shapes?grips=1', onClick: () => stop(api) }));
     if (L && L.id === 'follow') links.push(W({ k: 'ln-jam', label: 'Jam with these changes', icon: 'jam', kind: 'is-quiet', onClick: () => toJam(m) }));
     else links.push(W({ k: 'ln-jam', label: 'Jam in this key', icon: 'jam', kind: 'is-quiet', onClick: () => toJam(m) }));
     const opts = (S.st.lens && S.st.lens.opts) || {};
-    const controls = L ? lensControls(m, L, opts, (p) => { S.set({ lens: { id: L.id, opts: Object.assign({}, opts, p) } }); render({ refit: false }); persist(); }) : [];
+    const controls = L ? lensControls(m, L, opts, (p) => {
+      if (L.id === 'string' && p.string != null) return S.chooseString(p.string);
+      S.set({ lens: { id: L.id, opts: Object.assign({}, opts, p) } });
+      render({ refit: L.id === 'string' || L.id === 'common' }); persist();
+      if (S.res.parallel) {
+        S.nk.host.scrollIntoView({block:'start'});
+        el.querySelector('[data-k="ln-hear-tie"]')?.focus({ preventScroll: true });
+      }
+    }) : [];
     if (L && L.id === 'follow' && m.progression.length) {
       controls.unshift(Ne({ k: 'ln-prog', label: 'Progression', size: 'is-small', value: S.st.prog || 'I-IV', options: Object.entries(PROGS).map(([v, p]) => ({ value: v, label: p.name })), onChange: (v) => { S.set({ prog: v, chordI: 0 }); render({ refit: false }); persist(); } }),
         chipRow('ln-chord', 'Chord', Math.min(S.st.chordI || 0, m.progression.length - 1), m.progression.map((c, i) => ({ value: i, label: c.symbol })), (v) => {
@@ -100,25 +116,26 @@ function tool(api) {
           render({ refit: false }); persist();
         }));
     }
-    return l('section', { class: 'iv-ln-card', 'aria-label': L ? `Lens: ${L.title}` : 'Your hand position' },
+    const caption = l('p', { class: 'iv-ln-caption', 'aria-live': 'polite' }, plain(res.caption));
+    const hear = hearRow.length ? l('div', { class: 'iv-row iv-ln-hear' }, hearRow) : null;
+    return [res.parallel ? l('div', { class:'iv-row iv-ln-hear', style:{order:1} }, hear, caption) : null,
+      l('section', { class: 'iv-ln-card', 'aria-label': L ? `Lens: ${L.title}` : 'Your hand position' },
       l('div', { class: 'iv-ln-card-head' },
         l('h3', { class: 'iv-h iv-ln-card-title' }, L ? L.title : 'Your hand position'),
-        L && L.blurb ? l('p', { class: 'iv-ln-blurb' }, L.blurb) : null),
-      l('p', { class: 'iv-ln-caption', 'aria-live': 'polite' }, plain(res.caption)),
+        L && L.blurb && !res.parallel ? l('p', { class: 'iv-ln-blurb' }, L.blurb) : null),
+      !res.parallel && caption,
       res.blocked ? null : legendRow(res.legend),
       controls.length ? l('div', { class: 'iv-row iv-ln-controls' }, controls) : null,
-      hearRow.length ? l('div', { class: 'iv-row iv-ln-hear' }, hearRow) : null,
+      !res.parallel && hear,
       L && L.anchor ? l('p', { class: 'iv-note iv-ln-hint' }, 'Tap any note on the neck to move the reference.') : !L && !ui.hosted ? l('p', { class: 'iv-note iv-ln-hint' }, 'Pick a lens above. Tap the same lens again to put it away.') : null,
-      ui.hosted ? lensHandoff(m, L) : l('div', { class: 'iv-row iv-ln-links' }, links));
+      ui.hosted ? lensHandoff(m, L) : l('div', { class: 'iv-row iv-ln-links' }, links))].filter(Boolean);
   }
   function lensHandoff(m, L) {
-    const ex = EX.byId[(L ? L.exercises : ['E05'])[0]];
-    const chordish = L && (L.id === 'common' || L.id === 'follow' || L.id === 'voice');
+    const chordish = L && !S.res.parallel && (L.id === 'common' || L.id === 'follow' || L.id === 'voice');
     const rd = api.content.readings.find((r) => r.id === LENS_READ[L && L.id]);
     return HO({ k: 'ln-ho',
       see: chordish ? { label: 'These chords inside the scale', href: '#/fretboard/shapes?grips=1', onClick: () => stop(api) } : { label: 'The whole scale', href: '#/fretboard/shapes', onClick: () => stop(api) },
       read: rd ? { label: rd.title, href: `#/library/${rd.id}` } : null,
-      practice: ex ? { label: ex.title, href: `#/practice/lens.${ex.id}?fresh=1&from=fretboard`, title: ex.objective } : null,
       jam: { label: L && L.id === 'follow' ? 'Jam with these changes' : 'Jam in this key', onClick: () => toJam(m) } });
   }
   function toJam(m) {
@@ -131,7 +148,7 @@ function tool(api) {
     const d = C.demo(id);
     if (!d) return;
     stop(api);
-    ui.demo = { d, i: Math.max(0, Math.min(d.steps.length - 1, at)), answered: null, snap: JSON.parse(JSON.stringify({ st: S.st, setup: S.setup })) };
+    ui.demo = { d, i: Math.max(0, Math.min(d.steps.length - 1, at)), snap: JSON.parse(JSON.stringify({ st: S.st, setup: S.setup })) };
     render();
   }
   function exitDemo() {
@@ -141,6 +158,7 @@ function tool(api) {
     render();
   }
   function render({ refit = true } = {}) {
+    if (playing?.nk === S.nk && S.st.lens?.id === 'common') stop(api);
     let body;
     if (ui.demo) {
       applyDemoStep(S, ui.demo.d, ui.demo.i);
@@ -156,7 +174,7 @@ function tool(api) {
       body = [header(m), ladder(m), ui.hosted ? null : chooser(m), S.nk.host, card(m, res)];
     }
     be(el, ...body);
-    S.draw({ refit });
+    S.draw({ refit, selectString: !ui.demo });
     // the lens rail keeps the lens in use in sight (phones)
     requestAnimationFrame(() => { const rail = el.querySelector('.iv-ln-lenses'), on = rail && rail.querySelector('.iv-ln-chip.is-on'); if (on && rail.scrollWidth > rail.clientWidth + 2) { const r = on.getBoundingClientRect(), n = rail.getBoundingClientRect(); if (r.right > n.right - 28 || r.left < n.left + 8) rail.scrollLeft += r.left - n.left - 16; } });
     // keep the current view's tab in sight when the local nav scrolls (phones)
@@ -182,6 +200,10 @@ function tool(api) {
       if (q.scope && SCOPES.some((x) => x.value === q.scope)) patch.scope = q.scope;
       if (q.at != null && /^\d+$/.test(q.at)) patch.fg = { kind: 'compact', from: +q.at };
       if (q.s != null && q.f != null) patch.anchor = { s: +q.s, f: +q.f };
+      if (q.lens === 'string') {
+        if (q.s != null) patch.lens = { id: 'string', opts: { ...(patch.lens || S.st.lens)?.opts, string: +q.s } };
+        else if (S.st.lens?.id !== 'string') patch.anchor = null;
+      }
       if (Object.keys(patch).length) { S.set(patch); persist(); }
       if (q.demo && C.demo(q.demo)) startDemo(q.demo, +(q.step || 0)); else if (ui.demo && !q.demo) exitDemo();
     },

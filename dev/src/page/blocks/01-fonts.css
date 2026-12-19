@@ -32,6 +32,7 @@
   /* app audit v2: one type scale. Every UI size in the page's CSS is one of these (raw px only inside diagrams and
      for display numerals), and Large text scales all of them. xs overlines and tags; s captions and notes; k keys
      and labels; m body; l emphasis; h3 section titles; xl big titles and chord names. */
+  --iv-t-diagram-caption: 9.5px;
   --iv-t-xs: 11px;
   --iv-t-s: 13px;
   --iv-t-k: 14px;
@@ -1079,52 +1080,6 @@
   user-select: none;
   -webkit-user-select: none;
 }
-.udf-fade {
-  position: absolute;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s;
-  z-index: var(--z-base);
-}
-.udf-board[data-orient="h"] .udf-fade {
-  top: 0;
-  bottom: 0;
-  width: 30px;
-}
-.udf-board[data-orient="h"][data-lh="0"] .udf-fade-start,
-.udf-board[data-orient="h"][data-lh="1"] .udf-fade-end {
-  left: var(--udf-gutter);
-  background: linear-gradient(to right, var(--udf-paper), transparent);
-}
-.udf-board[data-orient="h"][data-lh="0"] .udf-fade-end,
-.udf-board[data-orient="h"][data-lh="1"] .udf-fade-start {
-  right: 0;
-  left: auto;
-  background: linear-gradient(to left, var(--udf-paper), transparent);
-}
-.udf-board[data-orient="h"][data-lh="1"] .udf-fade-start {
-  right: var(--udf-gutter);
-}
-.udf-board[data-orient="h"][data-lh="1"] .udf-fade-end {
-  left: 0;
-}
-.udf-board[data-orient="v"] .udf-fade {
-  left: 0;
-  right: 0;
-  height: 30px;
-}
-.udf-board[data-orient="v"] .udf-fade-start {
-  top: var(--udf-gutter);
-  background: linear-gradient(to bottom, var(--udf-paper), transparent);
-}
-.udf-board[data-orient="v"] .udf-fade-end {
-  bottom: 0;
-  background: linear-gradient(to top, var(--udf-paper), transparent);
-}
-.udf-board.can-back .udf-fade-start,
-.udf-board.can-fwd .udf-fade-end {
-  opacity: 1;
-}
 .udf-boardbg {
   fill: var(--udf-board);
 }
@@ -1139,7 +1094,6 @@
 }
 .udf-string {
   stroke: var(--udf-string);
-  transition: opacity 0.2s;
 }
 .udf-string.is-iso {
   stroke: var(--udf-ink);
@@ -1528,16 +1482,6 @@
   stroke-width: 3.2;
   stroke-linecap: round;
   fill: none;
-  animation: udf-fadeout 0.9s ease-in forwards;
-}
-@keyframes udf-fadeout {
-  0%,
-  45% {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
 }
 .udf-anno {
   font-family: var(--udf-font);
@@ -1654,11 +1598,6 @@
   fill: var(--udf-surface);
   stroke: var(--udf-line);
   stroke-width: 1.2;
-}
-.udf-cell-rail {
-  transition:
-    transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1),
-    opacity 0.3s;
 }
 .udf-rail-letter {
   font-family: var(--udf-font);
@@ -2141,12 +2080,6 @@
   opacity: 1;
 }
 .udf-rule-step {
-  position: absolute;
-  left: -9px;
-  top: 2px;
-  font-size: 9.5px;
-  font-weight: 700;
-  color: var(--udf-ink3);
   display: none;
 }
 .udf-chordchips .udf-chip {
@@ -2176,9 +2109,6 @@
 .udf-inset .udf-scroller {
   overflow: hidden;
   max-height: none;
-}
-.udf-inset .udf-fade {
-  display: none;
 }
 .udf-moves {
   margin-top: 4px;
@@ -4039,7 +3969,6 @@ body {
 .iv-jam-sym {
   font-family: var(--iv-serif);
   font-weight: 600;
-  font-size: 30px;
   line-height: 1;
 }
 .iv-jam-num {
@@ -5021,7 +4950,7 @@ body {
 }
 .iv-coc-sub {
   text-anchor: middle;
-  font-size: 9.5px;
+  font-size: var(--iv-t-diagram-caption);
   font-family: var(--iv-serif);
   font-style: italic;
   fill: var(--iv-ink-2);

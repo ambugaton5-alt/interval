@@ -30,6 +30,15 @@ jobs:
         run: sha256sum -c tools/kits.sha256
       - name: Pinned esbuild (0.25.12 reproduces the published page byte for byte)
         run: npm install --prefix "$RUNNER_TEMP/tools" esbuild@0.25.12
+      # Keep the push budget. Run the fast Node mechanical gate on every push.
+      - name: Node assembly, allowlist, release manifest, live library and regression suites
+        run: |
+          export ESBUILD="$RUNNER_TEMP/tools/node_modules/.bin/esbuild"
+          node dev/tools/build_node.mjs check
+          node dev/tools/publish_manifest.mjs --check
+          node tools/release.mjs check
+          node dev/corpus/cli.mjs lint --live
+          node dev/tests/run.mjs
       - name: The shipped page matches its sources
         run: |
           export ESBUILD="$RUNNER_TEMP/tools/node_modules/.bin/esbuild"

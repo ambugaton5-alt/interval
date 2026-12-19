@@ -76,15 +76,16 @@
     const el = document.createElement('button');
     el.type = 'button'; el.className = 'ivd'; el.dataset.k = 'dock-meter'; el.title = onTempo ? 'Change tempo' : 'The beat';
     el.addEventListener('click', () => onTempo && onTempo());
+    if (!onTempo) el.setAttribute('aria-disabled', 'true');
     const b = bar(g);
     const bpm = document.createElement('span'); bpm.className = 'ivd-bpm'; bpm.innerHTML = '<b></b> bpm';
     el.append(b.el, bpm);
-    return { el, bar: b, bpm: bpm.querySelector('b'), tempo: 0 };
+    return { el, bar: b, bpm: bpm.querySelector('b'), tempo: 0, canSet: !!onTempo };
   }
   function update(m, g) {
     if (!m || !g) return;
     const tempo = Math.round(g.tempo || 0);
-    if (tempo && tempo !== m.tempo) { m.tempo = tempo; m.bpm.textContent = tempo; m.el.setAttribute('aria-label', `${tempo} beats per minute. Change tempo`); }
+    if (tempo && tempo !== m.tempo) { m.tempo = tempo; m.bpm.textContent = tempo; m.el.setAttribute('aria-label', m.canSet ? `${tempo} beats per minute. Change tempo` : `${tempo} beats per minute`); }
     m.bar.set(Number.isInteger(g.beat) && g.beat >= 0 && g.beat < m.bar.n ? g.beat : -1);
   }
   window.IVBeat = { groups, ctxGroups, bar };

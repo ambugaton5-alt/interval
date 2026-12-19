@@ -355,7 +355,7 @@
       const iface = devs.find((d) => looksLikeInterface(d.label));
       if (iface && (!cur || iface.deviceId !== cur.deviceId) && iface.groupId !== (cur && cur.groupId)) {
         prefs.deviceId = iface.deviceId; prefs.deviceLabel = cleanLabel(iface.label); save();
-        S.note = `Using ${prefs.deviceLabel}. Plug your guitar into an instrument input.`;
+        S.note = `Using ${prefs.deviceLabel}. Plug your instrument into an instrument input.`;
         return start(iface.deviceId);
       }
     }
@@ -417,7 +417,7 @@
     const m = S.strings[i];
     if (m == null) return;
     S.ringIdx = i;
-    try { app().audio && app().audio.audition([m], { src: 'tuner' }); } catch (e) {}
+    try { app().audio && app().audio.audition([m], { src: 'tuner', a4: prefs.a4 }); } catch (e) {}
     const k = S.ui.keys && S.ui.keys[i];
     if (k) { k.classList.add('is-ringing'); clearTimeout(k._t); k._t = setTimeout(() => k.classList.remove('is-ringing'), 1500); }
     if (!quiet) render();
@@ -429,23 +429,55 @@
   }
   const soundOff = () => { try { return app().context && app().context.prefs && app().context.prefs().sound === false; } catch (e) { return false; } };
 
-  // ------------------------------------------------------------------ the meter
+  // ------------------------------------------------------------------ the meter (Folio cents vernier & seated stone)
   // position = pitch: flat left, sharp right; the scale opens out near the centre, where precision matters
   const pos = (c) => { const a = Math.min(Math.abs(c), 50) / 50; return 0.5 + 0.5 * Math.sign(c) * Math.pow(a, 0.7); };
-  function buildScale() {
-    const box = el('div', { class: 'ivtn-scale', 'aria-hidden': 'true' });
-    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 1000 24'); svg.setAttribute('preserveAspectRatio', 'none');
-    for (let c = -50; c <= 50; c += 5) {
-      const x = pos(c) * 1000, major = c === 0 || Math.abs(c) === 10 || Math.abs(c) === 25 || Math.abs(c) === 50;
-      const ln = document.createElementNS(NS, 'line');
-      ln.setAttribute('x1', x); ln.setAttribute('x2', x); ln.setAttribute('y1', c === 0 ? 0 : major ? 8 : 15); ln.setAttribute('y2', 24);
-      ln.setAttribute('class', c === 0 ? 'z' : major ? 'M' : 'm');
-      svg.append(ln);
+  function markPath(shape, M) {
+    if (window.IntervalMarks?.path) return window.IntervalMarks.path(shape, M);
+    const f = (n) => n.toFixed(2);
+    if (shape === 'diamond') { const r = M * 0.95; return `M0,${f(-r)}L${f(r)},0L0,${f(r)}L${f(-r)},0Z`; }
+    if (shape === 'square') { const a = M * 0.85; return `M${f(-a)},${f(-a)}H${f(a)}V${f(a)}H${f(-a)}Z`; }
+    if (shape === 'hex') {
+      let d = '';
+      for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3; d += (i ? 'L' : 'M') + f(M * 0.95 * Math.cos(a)) + ',' + f(M * 0.95 * Math.sin(a)); }
+      return d + 'Z';
     }
-    box.append(svg);
-    for (const c of [-50, -25, -10, 10, 25, 50]) box.append(el('span', { class: 'ivtn-lab', style: `left:${(pos(c) * 100).toFixed(2)}%` }, c > 0 ? '+' + c : '−' + -c));
-    return box;
+    return `M${f(-M)},0 A${f(M)},${f(M)} 0 1,0 ${f(M)},0 A${f(M)},${f(M)} 0 1,0 ${f(-M)},0 Z`;
+  }
+  function buildScale() {
+    const NS = 'http://www.w3.org/2000/svg', sv = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v); return n; };
+    const xOf = (p) => 24 + p * 312;
+    const links = sv('g', { class: 'udf-l-links' });
+    const annos = sv('g', { class: 'udf-l-annos' });
+    const notes = sv('g', { class: 'udf-l-notes' });
+    links.append(sv('line', { x1: 24, y1: 50, x2: 336, y2: 50 }));
+    const cl = xOf(pos(-5)), cr = xOf(pos(5));
+    links.append(sv('path', { class: 'is-cradle', d: `M${cl.toFixed(1)},32 H${cr.toFixed(1)} M${cl.toFixed(1)},68 H${cr.toFixed(1)}` }));
+    for (let c = -50; c <= 50; c += 5) {
+      const x = xOf(pos(c)), major = c === 0 || Math.abs(c) === 10 || Math.abs(c) === 25 || Math.abs(c) === 50;
+      links.append(sv('line', { class: c === 0 ? 'is-heavy' : major ? '' : 'is-sub', x1: x.toFixed(1), x2: x.toFixed(1), y1: c === 0 ? 28 : major ? 34 : 42, y2: c === 0 ? 72 : major ? 66 : 58 }));
+    }
+    const sweep = sv('line', { class: 'is-ink-sweep', x1: 180, y1: 50, x2: 180, y2: 50 });
+    links.append(sweep);
+    for (const c of [-50, -25, -10, 0, 10, 25, 50]) {
+      const t = sv('text', { x: xOf(pos(c)).toFixed(1), y: 82, 'font-size': 10, 'text-anchor': 'middle' });
+      t.textContent = c === 0 ? '0' : (c > 0 ? '+' + c : '−' + -c);
+      annos.append(t);
+    }
+    const fl = sv('text', { x: 10, y: 54, 'font-size': 15, 'text-anchor': 'middle' }); fl.textContent = '♭';
+    const sh = sv('text', { x: 350, y: 54, 'font-size': 15, 'text-anchor': 'middle' }); sh.textContent = '♯';
+    annos.append(fl, sh);
+    const stone = sv('g', { class: 'udf-n k-note', 'data-id': 'visit:tuner-stone', transform: 'translate(180,50)' });
+    stone.__n = { kind: 'note', shape: 'circle' };
+    const stoneShape = sv('path', { class: 'udf-n-shape', d: markPath('circle', 13), 'data-radius': 13 });
+    const stoneLab = sv('text', { class: 'udf-n-label', 'font-size': 10, y: 3.5, 'text-anchor': 'middle' });
+    stone.append(stoneShape, stoneLab);
+    notes.append(stone);
+    const svg = sv('svg', { class: 'udf-neck', viewBox: '0 0 360 88', 'aria-hidden': 'true' });
+    svg.append(links, annos, notes);
+    const board = el('div', { class: 'udf-board iv-diagram-sheet ivtn-folio-board', 'data-diagram': 'tuner' },
+      el('div', { class: 'udf-scroller' }, svg));
+    return { board, sweep, stone, stoneShape, stoneLab, xOf };
   }
 
   // ------------------------------------------------------------------ build
@@ -464,9 +496,14 @@
     u.oct = el('span', { class: 'ivtn-oct' });
     u.big = el('div', { class: 'ivtn-big', 'aria-hidden': 'true' }, u.name, u.oct);
     u.cap = el('p', { class: 'ivtn-cap' });
-    u.ptr = el('div', { class: 'ivtn-ptr' });
-    u.slot = el('div', { class: 'ivtn-slot' }, el('span', { class: 'ivtn-end is-flat', 'aria-hidden': 'true' }, '♭'), el('span', { class: 'ivtn-end is-sharp', 'aria-hidden': 'true' }, '♯'), el('div', { class: 'ivtn-notch' }), u.ptr);
-    u.meter = el('div', { class: 'ivtn-meter', role: 'meter', 'aria-label': 'Tuning, in cents', 'aria-valuemin': '-50', 'aria-valuemax': '50', 'aria-valuenow': '0' }, buildScale(), u.slot);
+    const meterRig = buildScale();
+    u.meterBoard = meterRig.board;
+    u.ptr = meterRig.stone;
+    u.ptrShape = meterRig.stoneShape;
+    u.ptrLab = meterRig.stoneLab;
+    u.ptrSweep = meterRig.sweep;
+    u.xOf = meterRig.xOf;
+    u.meter = el('div', { class: 'ivtn-meter', role: 'meter', 'aria-label': 'Tuning, in cents', 'aria-valuemin': '-50', 'aria-valuemax': '50', 'aria-valuenow': '0' }, meterRig.board);
     u.play = key('Play', { kind: 'ivtn-play', onclick: () => ring(S.ringIdx) }, 'play');
     u.prev = key(null, { title: 'Previous string', 'aria-label': 'Previous string', 'data-k': 'tuner-str-prev', onclick: () => ring((S.ringIdx + S.strings.length - 1) % S.strings.length) }, 'prev');
     u.next = key(null, { title: 'Next string', 'aria-label': 'Next string', 'data-k': 'tuner-str-next', onclick: () => ring((S.ringIdx + 1) % S.strings.length) }, 'next');
@@ -527,7 +564,7 @@
       if (S.mic === 'live' && !prefs.deviceId && devs.some((d) => looksLikeInterface(d.label))) {
         const iface = devs.find((d) => looksLikeInterface(d.label));
         prefs.deviceId = iface.deviceId; prefs.deviceLabel = cleanLabel(iface.label); save();
-        S.note = `${prefs.deviceLabel} connected. Plug your guitar into an instrument input.`;
+        S.note = `${prefs.deviceLabel} connected. Plug your instrument into an instrument input.`;
         return start(iface.deviceId);
       }
       renderInput();
@@ -585,7 +622,7 @@
   function renderOptions() {
     const u = S.ui;
     u.a4v.textContent = prefs.a4 + ' Hz';
-    u.a4note.textContent = prefs.a4 === 440 ? 'Concert pitch. Change it only to match a piano or a recording tuned elsewhere.' : 'Listen mode reads against A4 = ' + prefs.a4 + ' Hz. Reference notes in By ear still sound at 440.';
+    u.a4note.textContent = prefs.a4 === 440 ? 'Concert pitch. Change it only to match a piano or a recording tuned elsewhere.' : 'Listen and By ear both tune to A4 = ' + prefs.a4 + ' Hz.';
     u.target.set(prefs.target);
   }
   function renderStrings() {
@@ -631,7 +668,7 @@
       u.chans.append(seg('Which input', String(prefs.channel), opts, (v) => { prefs.channel = v; save(); pickChannel(true); }));
     }
     for (let c = 0; c < n; c++) u.lvl.append(el('div', { class: 'ivtn-lvl' + (A && A.ch === c ? ' is-on' : '') }, n > 1 ? el('span', { class: 'ivtn-lvl-n' }, String(c + 1)) : null, el('div', { class: 'ivtn-lvl-w' }, el('i', {}))));
-    u.inNote.textContent = S.note || (A && n > 1 && prefs.channel === 'auto' ? `Listening to input ${A.ch + 1}, the one with your guitar.` : '');
+    u.inNote.textContent = S.note || (A && n > 1 && prefs.channel === 'auto' ? `Listening to input ${A.ch + 1}, the one with your instrument.` : '');
   }
 
   const say = (big, small) => {
@@ -650,7 +687,7 @@
     u.body.dataset.mode = M();
     // the notice: why Listen is not listening
     const why = {
-      blocked: 'The microphone isn’t available here. Interval is running inside Claude, which doesn’t pass the microphone (or an audio interface) to pages. Tune by ear for now; Listen works when Interval runs as its own web app.',
+      blocked: 'The microphone isn’t available here: Interval is running inside another page, which doesn’t pass the microphone (or an audio interface) through. Tune by ear for now; Listen works when Interval runs as its own web app.',
       denied: 'Microphone access was declined. To use Listen, allow the microphone for this site in your browser’s settings, then tap Start listening.',
       nomic: 'No microphone or audio interface was found. Connect one, then tap Start listening.',
       busy: 'Another app is using the microphone or interface. Close it, then tap Start listening.',
@@ -677,10 +714,11 @@
     u.big.classList.toggle('is-quiet', target == null || (listen && !(r && r.live)));
     if (shown != null) { const n = SUP(shown); u.name.textContent = n.name; u.oct.textContent = n.oct; }
     else { u.name.textContent = '–'; u.oct.textContent = ''; }
-    u.over.textContent = chrom ? 'Any note' : idx != null ? `String ${strNum(idx)}${r && r.harmonic ? ' · 12th-fret harmonic' : ''}` : S.lock == null ? 'Auto · any string' : '';
+    const targetName = chrom ? 'Any note' : idx != null ? `String ${strNum(idx)}${r && r.harmonic ? ' · 12th-fret harmonic' : ''}` : 'Auto · any string';
+    u.over.textContent = `${targetName} · A4 = ${prefs.a4} Hz`;
     // the readout
     if (!listen) {
-      u.cap.textContent = `${Core.hz(S.strings[S.ringIdx] || 69, 440).toFixed(1)} Hz`;
+      u.cap.textContent = `${Core.hz(S.strings[S.ringIdx] || 69, prefs.a4).toFixed(1)} Hz`;
       u.play.querySelector('.iv-btn-t').textContent = 'Play ' + (S.names[S.ringIdx] || '');
       say('Play your string with it', soundOff() ? 'Sound is off in Settings, so the reference note is silent.' : 'Turn the peg slowly. The wobble between the two notes slows as they meet; when it stops, move on.');
       return;
@@ -719,11 +757,38 @@
   }
   function setPtr(c, live, seated) {
     const p = S.ptr;
-    if (c == null) { p.live = false; p.seated = false; p.target = p.target ?? 0.5; S.ui.ptr.classList.add('is-idle'); S.ui.ptr.classList.remove('is-seated'); return; }
-    p.target = pos(c); p.live = !!live;
-    S.ui.ptr.classList.toggle('is-idle', !live);
-    S.ui.ptr.classList.toggle('is-seated', !!seated);
-    S.ui.ptr.classList.toggle('is-far', Math.abs(c) > 50);
+    const setStone = (shape, cls, meta, txt, lift, glow) => {
+      S.ptrPose = { lift, glow };
+      if (!S.ui.ptr || !S.ui.ptrShape) return;
+      S.ui.ptr.__n = { kind: 'note', shape, ...meta };
+      if (S.ui.ptr.dataset.toneKey !== cls) {
+        S.ui.ptr.dataset.toneKey = cls;
+        const lit = S.ui.ptr.classList.contains('fo-lit');
+        S.ui.ptr.setAttribute('class', lit ? cls + ' fo-lit' : cls);
+      }
+      const nextD = markPath(shape, 13);
+      if (S.ui.ptrShape.getAttribute('d') !== nextD) S.ui.ptrShape.setAttribute('d', nextD);
+      if (S.ui.ptrLab && S.ui.ptrLab.textContent !== txt) S.ui.ptrLab.textContent = txt;
+      const x = S.ui.xOf ? S.ui.xOf(p.x ?? 0.5) : 180;
+      if (!window.IntervalLight?.pose?.(S.ui.meterBoard, 'visit:tuner-stone', { x, y: 50, lift, glow })) {
+        S.ui.ptr.setAttribute('transform', `translate(${x.toFixed(2)},50)`);
+      }
+    };
+    if (c == null) {
+      p.live = false; p.seated = false; p.target = p.target ?? 0.5;
+      setStone('circle', 'udf-n k-note', {}, '', 0, 0);
+      return;
+    }
+    p.target = pos(c); p.live = !!live; p.seated = !!seated;
+    if (!live) {
+      setStone('circle', 'udf-n k-note', {}, '', 0.4, 0);
+    } else if (seated) {
+      setStone('hex', 'udf-n k-note s-hex p-a', { tone: 'b' }, '0', -0.35, 0.78);
+    } else if (c < 0) {
+      setStone('square', 'udf-n k-tonic s-sq', { kind: 'tonic' }, '♭', 1.1, 0.18);
+    } else {
+      setStone('diamond', 'udf-n k-note s-dia', {}, '♯', 1.1, 0.18);
+    }
   }
 
   // ------------------------------------------------------------------ the loop: analyse at 25 Hz, draw every frame
@@ -769,7 +834,15 @@
     if (reduced()) { p.x = target; p.v = 0; }
     else { const w = 2 * Math.PI / 0.22, dt = Math.min(0.05, (t - (S._ft || t)) / 1000); const a = -w * w * (p.x - target) - 2 * w * p.v; p.v += a * dt; p.x += p.v * dt; }
     S._ft = t;
-    if (Math.abs((S._px ?? -1) - p.x) > 0.0005) { S._px = p.x; S.ui.ptr.style.left = (p.x * 100).toFixed(2) + '%'; }
+    const x = S.ui.xOf ? S.ui.xOf(p.x) : 180;
+    const moved = Math.abs((S._px ?? -999) - x) > 0.25;
+    if (moved && S.ui.ptr) {
+      S._px = x;
+      const pz = S.ptrPose || { lift: 0, glow: 0 };
+      if (!window.IntervalLight?.pose?.(S.ui.meterBoard, 'visit:tuner-stone', { x, y: 50, lift: pz.lift, glow: pz.glow, moving: Math.abs(p.target - p.x) > 0.002 })) {
+        S.ui.ptr.setAttribute('transform', `translate(${x.toFixed(2)},50)`);
+      }
+    }
   }
 
   // ------------------------------------------------------------------ open and close
@@ -805,7 +878,9 @@
     cancelAnimationFrame(S.raf); S.raf = 0;
     // reading tools v1: back to the lesson it came from, if the lesson is still open
     if (E.host && E.host.isConnected) { E.host.append(S.ui.body); renderAll(); if (E.vis) inline(true); return; }
-    try { const b = document.querySelector('[data-k="tuner"]'); b && b.focus(); } catch (e) {}
+    // Native dialog close restores the opener. Only fall back to the fork
+    // if that control vanished and nothing else took focus in the meantime.
+    if (document.activeElement === document.body) document.querySelector('[data-k="tuner"]')?.focus();
   }
 
   // ------------------------------------------------------------------ in a lesson (reading tools v1, dev/design/READING_TOOLS.md)
@@ -861,9 +936,27 @@
   // ------------------------------------------------------------------ styles (Cut paper; tokens from dev/design/CUT_PAPER.md)
   function injectCss() {
     if (document.getElementById('ivtn-css')) return;
-    const css = `@layer theme.chrome{.iv .ivtn [hidden]{display:none}.iv .ivtn .ivtn-body{padding-top:2px}.iv .ivtn-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px;margin:14px 0 2px}.iv .ivtn-top .iv-seg{flex:0 0 auto}.iv .ivtn .ivtn-tuning{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 14px;font-weight:600}.iv .ivtn .ivtn-tuning .iv-ico{width:18px;height:18px;opacity:.7}.iv .ivtn-tunings{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0 4px}.iv .ivtn .ivtn-tun{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:8px 12px;text-align:left}.iv .ivtn-tun-n{font-weight:600;font-size:var(--iv-t-m, 15px)}.iv .ivtn-tun-l{font-size:var(--iv-t-s, 13px);color:var(--c-ink-2);letter-spacing:.04em;font-variant-numeric:tabular-nums}.iv .ivtn .ivtn-tun.is-on{outline:2px solid var(--c-ink);outline-offset:2px}.iv .ivtn .ivtn-other{justify-self:start;align-self:center;min-height:44px}.iv .ivtn-notice{margin:16px 0 0;padding:2px 0 2px 14px;border-left:2px solid var(--c-line,var(--iv-line));color:var(--c-ink-2);font-size:var(--iv-t-k, 14px);line-height:1.5}.iv .ivtn-read{text-align:center;margin:18px 0 0}.iv .ivtn-over{margin:0;min-height:18px;font-size:var(--iv-t-xs, 11px);font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--c-ink-3)}.iv .ivtn-big{display:inline-flex;align-items:baseline;justify-content:center;margin:2px 0 0;font-size:clamp(84px,calc(25*var(--iv-vw,1vw)),112px);line-height:1;font-weight:600;letter-spacing:-.025em;color:var(--c-ink);transition:color var(--cp-dur-out,180ms)}.iv .ivtn-big.is-quiet{color:var(--c-ink-3)}.iv .ivtn-oct{font-size:.32em;font-weight:550;letter-spacing:0;margin-left:.06em;color:var(--c-ink-2);font-variant-numeric:tabular-nums}.iv .ivtn-big.is-quiet .ivtn-oct{color:var(--c-ink-3)}.iv .ivtn-cap{margin:6px 0 0;min-height:22px;font-size:var(--iv-t-m, 15px);color:var(--c-ink-2);font-variant-numeric:tabular-nums}.iv .ivtn-meter{margin:18px 0 0;padding:0 2px}.iv .ivtn-scale{position:relative;height:42px}.iv .ivtn-scale svg{position:absolute;left:0;top:0;width:100%;height:24px;overflow:visible}.iv .ivtn-scale line{stroke:var(--c-ink);vector-effect:non-scaling-stroke}.iv .ivtn-scale line.m{stroke-width:1;opacity:.38}.iv .ivtn-scale line.M{stroke-width:1.5;opacity:.72}.iv .ivtn-scale line.z{stroke-width:2.2}.iv .ivtn-lab{position:absolute;top:26px;transform:translateX(-50%);font-size:var(--iv-t-xs, 11px);color:var(--c-ink-3);font-variant-numeric:tabular-nums}.iv .ivtn-end{position:absolute;top:50%;transform:translateY(-52%);font-size:var(--iv-t-m, 15px);line-height:1;color:var(--c-ink-3)}.iv .ivtn-end.is-flat{left:9px}.iv .ivtn-end.is-sharp{right:9px}.iv .ivtn .ivtn-slot{position:relative;height:28px;margin:2px 0 0;border-radius:10px;background:var(--c-sunken);border-style:solid;border-width:0;border-color:transparent;box-shadow:var(--cp-well);border-image-source:var(--cp-bi-well);border-image-slice:22;border-image-width:11px;border-image-outset:0px;border-image-repeat:stretch}.iv .ivtn-notch{position:absolute;top:4px;bottom:4px;left:43.03%;width:13.93%;border-left:1.5px solid var(--c-ink-2);border-right:1.5px solid var(--c-ink-2);box-sizing:border-box}.iv .ivtn-notch::after{content:"";position:absolute;left:50%;top:5px;bottom:5px;width:0;border-left:1px solid var(--c-ink-3)}.iv .ivtn-ptr{position:absolute;top:3px;bottom:3px;left:50%;width:10px;margin-left:-5px;border-radius:3px;background:var(--c-ink);box-shadow:var(--cp-edge-ink,none),var(--cp-lift,0 1px 2px rgb(0 0 0/.25));transition:box-shadow var(--cp-dur-out,180ms) var(--fw-settle,ease),transform var(--cp-dur-out,180ms) var(--fw-settle,ease),background-color 120ms}.iv .ivtn-ptr.is-seated{box-shadow:var(--cp-edge-ink,none),var(--cp-press);transform:translate(.35px,.45px);transition-duration:var(--cp-dur-in,70ms)}.iv .ivtn-ptr.is-idle{background:transparent;box-shadow:inset 0 0 0 1.5px var(--c-ink-3)}.iv .ivtn-read:not(.has-reading) .ivtn-ptr{opacity:.7}.iv .ivtn-say{margin:16px 0 0;min-height:32px;font-size:26px;line-height:1.2;font-weight:600;letter-spacing:-.012em}.iv .ivtn-det{margin:4px auto 0;max-width:34ch;min-height:22px;font-size:var(--iv-t-m, 15px);line-height:1.45;color:var(--c-ink-2)}.iv .ivtn .ivtn-start{margin:20px auto 2px;min-height:48px;padding:0 20px;display:inline-flex;gap:8px;align-items:center}.iv .ivtn-ref{display:grid;justify-items:center;gap:12px;margin:18px 0 0}.iv .ivtn-ref-row{display:flex;gap:10px;align-items:center}.iv .ivtn .ivtn-ref-row .iv-btn{min-width:48px;min-height:52px}.iv .ivtn .ivtn-play{min-width:160px;display:inline-flex;gap:8px;justify-content:center;align-items:center;font-weight:600;font-size:var(--iv-t-m, 15px)}.iv .ivtn .ivtn-keep{min-height:44px;display:inline-flex;gap:6px;align-items:center}.iv .ivtn .ivtn-keep[aria-pressed=true]{border-image:none;box-shadow:var(--cp-edge),var(--cp-press);transform:translate(.35px,.45px);background-color:var(--c-sunken)}.iv .ivtn-strings{display:flex;justify-content:center;gap:6px;margin:24px 0 6px}.iv .ivtn-s{display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 1 54px;min-width:0}.iv .ivtn-s-auto{flex:0 0 auto;margin-left:6px}.iv .ivtn-snum{font-size:var(--iv-t-xs, 11px);line-height:1;color:var(--c-ink-3);font-variant-numeric:tabular-nums;min-height:12px}.iv .ivtn .ivtn-key{position:relative;width:100%;min-width:40px;height:54px;padding:0;display:flex;align-items:baseline;justify-content:center;gap:1px;padding-top:15px;font-size:var(--iv-t-h3, 20px);font-weight:600}.iv .ivtn-key-o{font-size:var(--iv-t-xs, 11px);font-weight:550;color:var(--c-ink-2);font-variant-numeric:tabular-nums}.iv .ivtn .ivtn-auto{height:54px;padding:0 12px;font-size:var(--iv-t-k, 14px);font-weight:600}.iv .ivtn :is(.ivtn-key,.ivtn-auto).is-target{outline:2px solid var(--c-ink);outline-offset:2px}.iv .ivtn :is(.ivtn-key.is-tuned,.ivtn-key.is-ringing){border-image:none;box-shadow:var(--cp-edge),var(--cp-press);transform:translate(.35px,.45px);background-color:var(--c-sunken);transition-duration:var(--cp-dur-in,70ms)}.iv .ivtn-tick{position:absolute;top:4px;right:4px;width:14px;height:14px;line-height:0}.iv .ivtn-tick .iv-ico,.iv .ivtn-tick svg{width:14px;height:14px}.iv .ivtn-tick svg{stroke-width:2.4}.iv .ivtn-input{margin:22px 0 0;padding:6px 0 4px;border-top:1px solid var(--iv-rule)}.iv .ivtn-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:10px 0}.iv .ivtn-label{min-width:58px;font-size:var(--iv-t-xs, 11px);font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--c-ink-3)}.iv .ivtn .ivtn-dev{flex:1 1 200px;max-width:340px;min-height:44px;display:inline-flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px 0 14px;font-weight:600}.iv .ivtn .ivtn-dev .iv-btn-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.iv .ivtn .ivtn-dev .iv-ico{width:18px;height:18px;opacity:.7;flex:none}.iv .ivtn-devs{display:grid;gap:8px;margin:4px 0 10px}.iv .ivtn .ivtn-devopt{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;justify-content:flex-start;text-align:left}.iv .ivtn .ivtn-devopt.is-on{outline:2px solid var(--c-ink);outline-offset:2px}.iv .ivtn-chans{flex:0 0 auto}.iv .ivtn-lvls{flex:1 1 140px;display:grid;gap:7px;min-width:120px}.iv .ivtn-lvl{display:flex;align-items:center;gap:7px}.iv .ivtn-lvl-n{width:9px;font-size:var(--iv-t-xs, 11px);color:var(--c-ink-3);font-variant-numeric:tabular-nums}.iv .ivtn-lvl-w{flex:1;height:8px;border-radius:4px;background:var(--c-sunken);box-shadow:var(--cp-well);overflow:hidden}.iv .ivtn-lvl-w i{display:block;height:100%;background:var(--c-ink-3);transform-origin:left center;transform:scaleX(0)}.iv .ivtn-lvl.is-on .ivtn-lvl-w i{background:var(--c-ink)}.iv .ivtn-innote{margin:2px 0 6px;font-size:var(--iv-t-s, 13px);line-height:1.45;color:var(--c-ink-2)}.iv .ivtn-innote:empty{display:none}.iv .ivtn-more{border-top:1px solid var(--iv-rule)}.iv .ivtn-more:first-of-type{margin-top:18px}.iv .ivtn-more>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:50px;font-weight:600;font-size:var(--iv-t-m, 15px);cursor:pointer}.iv .ivtn-more>summary::-webkit-details-marker{display:none}.iv .ivtn-more>summary .iv-ico{width:18px;height:18px;opacity:.7;transition:transform var(--cp-dur-out,180ms)}.iv .ivtn-more[open]>summary .iv-ico{transform:rotate(180deg)}.iv .ivtn-a4{display:flex;align-items:center;gap:8px}.iv .ivtn .ivtn-a4 .iv-btn{min-width:44px;min-height:44px}.iv .ivtn-a4v{min-width:86px;padding:11px 10px;text-align:center;border-radius:10px;background:var(--c-sunken);box-shadow:var(--cp-well);font-weight:600;font-variant-numeric:tabular-nums}.iv .ivtn-small{margin:2px 0 8px;font-size:var(--iv-t-s, 13px);line-height:1.45;color:var(--c-ink-2)}.iv .ivtn-tips{margin:0 0 14px;padding-left:20px;font-size:var(--iv-t-m, 15px);line-height:1.5;color:var(--c-ink-2)}.iv .ivtn-tips li{margin:0 0 10px}.iv .ivtn-tips strong{color:var(--c-ink);font-weight:600}@media(orientation:landscape)and (max-height:520px){.iv .ivtn .ivtn-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:22px;align-items:start}.iv .ivtn .ivtn-body>*{grid-column:2}.iv .ivtn .ivtn-body>.ivtn-read{grid-column:1;grid-row:1 / span 8;margin-top:8px}.iv .ivtn-big{font-size:76px}.iv .ivtn-say{font-size:var(--iv-t-xl, 23px);margin-top:10px}.iv .ivtn-strings{margin-top:14px}}@media(min-width:900px){.iv .ivtn-big{font-size:112px}}.iv .ivtn-inline{display:block;margin:0;padding:0 0 6px}.iv .ivtn-inline .ivtn-top{margin-top:10px}.iv .ivtn-inline .ivtn-read{margin-top:10px}.iv .ivtn-inline .ivtn-big{font-size:clamp(var(--iv-t-xl, 23px),calc(17*var(--iv-vw,1vw)),calc(var(--iv-t-xl, 23px) * 3.4))}.iv .ivtn-inline .ivtn-meter{margin-top:12px}.iv .ivtn-inline .ivtn-strings{margin-top:14px}.iv .ivtn-inline .ivtn-more{margin-top:10px}}`;
+    const css = `@layer theme.chrome{.iv .ivtn [hidden]{display:none}.iv .ivtn .ivtn-body{padding-top:2px}.iv .ivtn-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px;margin:14px 0 2px}.iv .ivtn-top .iv-seg{flex:0 0 auto}.iv .ivtn .ivtn-tuning{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 14px;font-weight:600}.iv .ivtn .ivtn-tuning .iv-ico{width:18px;height:18px;opacity:.7}.iv .ivtn-tunings{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0 4px}.iv .ivtn .ivtn-tun{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:8px 12px;text-align:left}.iv .ivtn-tun-n{font-weight:600;font-size:var(--iv-t-m, 15px)}.iv .ivtn-tun-l{font-size:var(--iv-t-s, 13px);color:var(--c-ink-2);letter-spacing:.04em;font-variant-numeric:tabular-nums}.iv .ivtn .ivtn-tun.is-on{outline:2px solid var(--c-ink);outline-offset:2px}.iv .ivtn .ivtn-other{justify-self:start;align-self:center;min-height:44px}.iv .ivtn-notice{margin:16px 0 0;padding:2px 0 2px 14px;border-left:2px solid var(--c-line,var(--iv-line));color:var(--c-ink-2);font-size:var(--iv-t-k, 14px);line-height:1.5}.iv .ivtn-read{text-align:center;margin:18px 0 0}.iv .ivtn-over{margin:0;min-height:18px;font-size:var(--iv-t-xs, 11px);font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--c-ink-3)}.iv .ivtn-big{display:inline-flex;align-items:baseline;justify-content:center;margin:2px 0 0;font-size:clamp(84px,calc(25*var(--iv-vw,1vw)),112px);line-height:1;font-weight:600;letter-spacing:-.025em;color:var(--c-ink);transition:color var(--cp-dur-out,180ms)}.iv .ivtn-big.is-quiet{color:var(--c-ink-3)}.iv .ivtn-oct{font-size:.32em;font-weight:550;letter-spacing:0;margin-left:.06em;color:var(--c-ink-2);font-variant-numeric:tabular-nums}.iv .ivtn-big.is-quiet .ivtn-oct{color:var(--c-ink-3)}.iv .ivtn-cap{margin:6px 0 0;min-height:22px;font-size:var(--iv-t-m, 15px);color:var(--c-ink-2);font-variant-numeric:tabular-nums}.iv .ivtn-meter{margin:14px auto 0;padding:0;max-width:440px}.iv .ivtn-folio-board{--iv-diag-h:88px;width:100%}.iv .ivtn-say{margin:16px 0 0;min-height:32px;font-size:26px;line-height:1.2;font-weight:600;letter-spacing:-.012em}.iv .ivtn-det{margin:4px auto 0;max-width:34ch;min-height:22px;font-size:var(--iv-t-m, 15px);line-height:1.45;color:var(--c-ink-2)}.iv .ivtn .ivtn-start{margin:20px auto 2px;min-height:48px;padding:0 20px;display:inline-flex;gap:8px;align-items:center}.iv .ivtn-ref{display:grid;justify-items:center;gap:12px;margin:18px 0 0}.iv .ivtn-ref-row{display:flex;gap:10px;align-items:center}.iv .ivtn .ivtn-ref-row .iv-btn{min-width:48px;min-height:52px}.iv .ivtn .ivtn-play{min-width:160px;display:inline-flex;gap:8px;justify-content:center;align-items:center;font-weight:600;font-size:var(--iv-t-m, 15px)}.iv .ivtn .ivtn-keep{min-height:44px;display:inline-flex;gap:6px;align-items:center}.iv .ivtn .ivtn-keep[aria-pressed=true]{border-image:none;box-shadow:var(--cp-edge),var(--cp-press);transform:translate(.35px,.45px);background-color:var(--c-sunken)}.iv .ivtn-strings{display:flex;justify-content:center;gap:6px;margin:24px 0 6px}.iv .ivtn-s{display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 1 54px;min-width:0}.iv .ivtn-s-auto{flex:0 0 auto;margin-left:6px}.iv .ivtn-snum{font-size:var(--iv-t-xs, 11px);line-height:1;color:var(--c-ink-3);font-variant-numeric:tabular-nums;min-height:12px}.iv .ivtn .ivtn-key{position:relative;width:100%;min-width:40px;height:54px;padding:0;display:flex;align-items:baseline;justify-content:center;gap:1px;padding-top:15px;font-size:var(--iv-t-h3, 20px);font-weight:600}.iv .ivtn-key-o{font-size:var(--iv-t-xs, 11px);font-weight:550;color:var(--c-ink-2);font-variant-numeric:tabular-nums}.iv .ivtn .ivtn-auto{height:54px;padding:0 12px;font-size:var(--iv-t-k, 14px);font-weight:600}.iv .ivtn :is(.ivtn-key,.ivtn-auto).is-target{outline:2px solid var(--c-ink);outline-offset:2px}.iv .ivtn :is(.ivtn-key.is-tuned,.ivtn-key.is-ringing){border-image:none;box-shadow:var(--cp-edge),var(--cp-press);transform:translate(.35px,.45px);background-color:var(--c-sunken);transition-duration:var(--cp-dur-in,70ms)}.iv .ivtn-tick{position:absolute;top:4px;right:4px;width:14px;height:14px;line-height:0}.iv .ivtn-tick .iv-ico,.iv .ivtn-tick svg{width:14px;height:14px}.iv .ivtn-tick svg{stroke-width:2.4}.iv .ivtn-input{margin:22px 0 0;padding:6px 0 4px;border-top:1px solid var(--iv-rule)}.iv .ivtn-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:10px 0}.iv .ivtn-label{min-width:58px;font-size:var(--iv-t-xs, 11px);font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--c-ink-3)}.iv .ivtn .ivtn-dev{flex:1 1 200px;max-width:340px;min-height:44px;display:inline-flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px 0 14px;font-weight:600}.iv .ivtn .ivtn-dev .iv-btn-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.iv .ivtn .ivtn-dev .iv-ico{width:18px;height:18px;opacity:.7;flex:none}.iv .ivtn-devs{display:grid;gap:8px;margin:4px 0 10px}.iv .ivtn .ivtn-devopt{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;justify-content:flex-start;text-align:left}.iv .ivtn .ivtn-devopt.is-on{outline:2px solid var(--c-ink);outline-offset:2px}.iv .ivtn-chans{flex:0 0 auto}.iv .ivtn-lvls{flex:1 1 140px;display:grid;gap:7px;min-width:120px}.iv .ivtn-lvl{display:flex;align-items:center;gap:7px}.iv .ivtn-lvl-n{width:9px;font-size:var(--iv-t-xs, 11px);color:var(--c-ink-3);font-variant-numeric:tabular-nums}.iv .ivtn-lvl-w{flex:1;height:8px;border-radius:4px;background:var(--c-sunken);box-shadow:var(--cp-well);overflow:hidden}.iv .ivtn-lvl-w i{display:block;height:100%;background:var(--c-ink-3);transform-origin:left center;transform:scaleX(0)}.iv .ivtn-lvl.is-on .ivtn-lvl-w i{background:var(--c-ink)}.iv .ivtn-innote{margin:2px 0 6px;font-size:var(--iv-t-s, 13px);line-height:1.45;color:var(--c-ink-2)}.iv .ivtn-innote:empty{display:none}.iv .ivtn-more{border-top:1px solid var(--iv-rule)}.iv .ivtn-more:first-of-type{margin-top:18px}.iv .ivtn-more>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:50px;font-weight:600;font-size:var(--iv-t-m, 15px);cursor:pointer}.iv .ivtn-more>summary::-webkit-details-marker{display:none}.iv .ivtn-more>summary .iv-ico{width:18px;height:18px;opacity:.7;transition:transform var(--cp-dur-out,180ms)}.iv .ivtn-more[open]>summary .iv-ico{transform:rotate(180deg)}.iv .ivtn-a4{display:flex;align-items:center;gap:8px}.iv .ivtn .ivtn-a4 .iv-btn{min-width:44px;min-height:44px}.iv .ivtn-a4v{min-width:86px;padding:11px 10px;text-align:center;border-radius:10px;background:var(--c-sunken);box-shadow:var(--cp-well);font-weight:600;font-variant-numeric:tabular-nums}.iv .ivtn-small{margin:2px 0 8px;font-size:var(--iv-t-s, 13px);line-height:1.45;color:var(--c-ink-2)}.iv .ivtn-tips{margin:0 0 14px;padding-left:20px;font-size:var(--iv-t-m, 15px);line-height:1.5;color:var(--c-ink-2)}.iv .ivtn-tips li{margin:0 0 10px}.iv .ivtn-tips strong{color:var(--c-ink);font-weight:600}@media(orientation:landscape)and (max-height:520px){.iv .ivtn .ivtn-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:22px;align-items:start}.iv .ivtn .ivtn-body>*{grid-column:2}.iv .ivtn .ivtn-body>.ivtn-read{grid-column:1;grid-row:1 / span 8;margin-top:8px}.iv .ivtn-big{font-size:76px}.iv .ivtn-say{font-size:var(--iv-t-xl, 23px);margin-top:10px}.iv .ivtn-strings{margin-top:14px}}@media(min-width:900px){.iv .ivtn-big{font-size:112px}}:root[data-short] .iv .ivtn-top{margin:6px 0 0}:root[data-short] .iv .ivtn-read{margin:10px 0 0}:root[data-short] .iv .ivtn-big{font-size:88px}:root[data-short] .iv .ivtn-meter{margin:8px auto 0}:root[data-short] .iv .ivtn-say{margin:10px 0 0;min-height:28px;font-size:23px}:root[data-short] .iv .ivtn .ivtn-start{margin:12px auto 0;min-height:44px}:root[data-short] .iv .ivtn-strings{margin:14px 0 4px}.iv .ivtn-inline{display:block;margin:0;padding:0 0 6px}.iv .ivtn-inline .ivtn-top{margin-top:10px}.iv .ivtn-inline .ivtn-read{margin-top:10px}.iv .ivtn-inline .ivtn-big{font-size:clamp(var(--iv-t-xl, 23px),calc(17*var(--iv-vw,1vw)),calc(var(--iv-t-xl, 23px) * 3.4))}.iv .ivtn-inline .ivtn-meter{margin-top:12px}.iv .ivtn-inline .ivtn-strings{margin-top:14px}.iv .ivtn-inline .ivtn-more{margin-top:10px}}`;
     document.head.append(el('style', { id: 'ivtn-css' }, css));
   }
 
-  root.IntervalTuner = { open, embed, close: () => S.dlg && S.dlg.close(), state: () => ({ mic: S.mic, mode: prefs.mode, inline: !!S.inline, home: S.dlg && S.dlg.open ? 'sheet' : E.host && E.host.isConnected ? 'lesson' : 'sheet', reading: S.reading, lock: S.lock, tuned: [...S.tuned], input: S.audio && { label: S.audio.label, nch: S.audio.nch, ch: S.audio.ch }, strings: S.strings.slice() }), prefs };
+  function previewCents(cents, seated = false) {
+    if (!S.built) return false;
+    S.ptr.target = cents == null ? 0.5 : pos(cents);
+    S.ptr.x = S.ptr.target;
+    S.ptr.v = 0;
+    S._px = -999;
+    if (S.ui.meter) {
+      S.ui.meter.setAttribute('aria-valuenow', String(Math.round(Math.max(-50, Math.min(50, cents || 0)))));
+    }
+    if (S.ui.read) S.ui.read.classList.toggle('has-reading', cents != null);
+    setPtr(cents, cents != null, seated);
+    if (cents != null && S.ui.cap && S.ui.say) {
+      S.ui.cap.textContent = seated ? 'on the note' : centsWord(cents);
+      S.ui.say.textContent = seated ? 'In tune' : cents < 0 ? 'Tune up' : 'Tune down';
+    }
+    return true;
+  }
+
+  root.IntervalTuner = { open, embed, previewCents, close: () => S.dlg && S.dlg.close(), state: () => ({ mic: S.mic, mode: prefs.mode, inline: !!S.inline, home: S.dlg && S.dlg.open ? 'sheet' : E.host && E.host.isConnected ? 'lesson' : 'sheet', reading: S.reading, lock: S.lock, tuned: [...S.tuned], input: S.audio && { label: S.audio.label, nch: S.audio.nch, ch: S.audio.ch }, strings: S.strings.slice() }), prefs };
 })(typeof window !== 'undefined' ? window : globalThis);

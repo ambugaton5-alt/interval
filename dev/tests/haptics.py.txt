@@ -10,6 +10,9 @@ the switch alone; script requests outside a tap are dropped; no overlay inside t
 boots without errors."""
 import sys, json, importlib.util
 spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+# This harness intercepts page requests from disk. Use Interval's loopback
+# behavior so Chrome never tries to install a worker from a fictitious host.
+H.BASE = "https://interval.localhost/"
 from playwright.sync_api import sync_playwright
 app = sys.argv[2]; fails = []
 def check(ok, msg):
@@ -136,13 +139,14 @@ with sync_playwright() as p:
     out = page.evaluate("()=>new Promise(r=>setTimeout(()=>{IntervalFeel.haptic('snap'); r(IntervalHaptics.log().slice(-1)[0].outcome)}, 600))")
     check(out == "no hand" and nvib(page) == v0, f"a request with no hand on the glass is dropped ({out})")
     # 6. a press on a choice that turns into a scroll is silent
-    page.evaluate("location.hash='#/library'"); page.wait_for_timeout(2000)
-    chip = page.evaluate("()=>{const e=[...document.querySelectorAll('.iv-chip, .iv-seg [role=radio]')].find(e=>{const r=e.getBoundingClientRect(); return r.width>0&&r.top>200&&r.bottom<innerHeight-200}); if(!e) return null; const r=e.getBoundingClientRect(); return [r.x+r.width/2, r.y+r.height/2]}")
-    if chip:
-        v0 = nvib(page); drag(page, cdp, tuple(chip), 0, -160, steps=8, dt=16)
-        check(vib(page)[v0:] == [], f"a press that becomes a scroll is silent (pulses {vib(page)[v0:]})")
-    else:
-        print("  (no chip on screen to test press-then-scroll)")
+    page.set_viewport_size({"width":390,"height":650})
+    page.evaluate("location.hash='#/practice/find-note?level=1'")
+    page.wait_for_selector('[data-k="x3-lv-2"]')
+    page.wait_for_timeout(900)
+    chip = center(page, '[data-k="x3-lv-2"]')
+    v0 = nvib(page); drag(page, cdp, tuple(chip), 0, -90, steps=8, dt=16)
+    check(page.evaluate("document.querySelector('#iv-main').scrollTop > 0 && location.hash.includes('level=1')"), "the drag scrolls without choosing a level")
+    check(vib(page)[v0:] == [], f"a press that becomes a scroll is silent (pulses {vib(page)[v0:]})")
     check(not errs, f"no page errors {errs[:3]}")
     ctx.close()
 

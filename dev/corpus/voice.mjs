@@ -142,6 +142,9 @@ const HARD_BANNED = [
   { id: 'real-trick', re: /\bthe real trick\b/i, hint: 'Avoid "the real trick".' },
   { id: 'turns-out', re: /\bit turns out\b/i, hint: 'Avoid "it turns out".' },
   { id: 'practise-uk', re: /\bpractis(e|es|ed|ing)\b/i, hint: 'House spelling: always "practice/practicing/practiced" (noun and verb).' },
+  { id: 'not-just-x', re: /\b(isn['’]t|aren['’]t|not)\s+just\b[^.?!]{1,65}\b(it['’]s|they['’]re|but)\b/i, hint: 'Avoid the Claude antithesis cliché ("It’s not just X — it’s Y"). State the concrete musical fact directly.' },
+  { id: 'meta-click', re: /\b(where everything clicks|changes how you see|you['’]ll immediately (understand|see)|what makes this so effective|that['’]s the (beauty|power) of)\b/i, hint: 'Show the musical contrast directly instead of announcing that it is insightful.' },
+  { id: 'slop-vocab', re: /\b(effortless(ly)?|transformative|paradigm|tapestry|demystify|demystifying|powerhouse|arsenal|blueprint|elevate|holistic|nuanced)\b/i, hint: 'Cut generic AI filler vocabulary; use plain musician language.' },
 ];
 
 // Advisory style checks from dev/content/tools/lint.py.txt & TESS_VOICE.md
@@ -154,8 +157,9 @@ const ADVISORY_PATTERNS = [
   { id: 'rhetorical-did-you-notice', re: /\bdid you notice\b/gi, maxPerReading: 0, hint: 'Avoid rhetorical "Did you notice?".' },
   { id: 'recap-label', re: /^(Previously|Last time|Last lesson|Quick recap)\s*:/gim, maxPerReading: 0, hint: 'Never start a recap with a label like "Last time:" or "Quick recap:".' },
   { id: 'hype-words', re: /\b(delve|seamless|crucial|supercharge|awesome)\b/gi, maxPerReading: 0, hint: 'Avoid generic AI/marketing adjectives ("delve", "seamless", "crucial", "awesome").' },
-  { id: 'exclaim', re: /!/g, maxPerReading: 2, hint: 'Exclamation marks are for real moments: one at a time, and rarely more than two in a reading (VOICE_CANON.md, section 5).' },
   { id: 'exclaim-double', re: /![!?]|\?!/g, maxPerReading: 0, hint: 'One exclamation mark at a time.' },
+  { id: 'stop-start-formula', re: /\bstop\s+[a-z]+ing\b[^.?!]{1,40}\bstart\s+[a-z]+ing\b/gi, maxPerReading: 0, hint: 'Avoid formulaic "Stop X-ing, start Y-ing" framing.' },
+  { id: 'emdash-density', re: /—/g, maxPerReading: 6, hint: 'Too many em-dashes in one reading; break into spoken sentences.' },
 ];
 
 /**
@@ -175,7 +179,7 @@ function stripCodeAndTags(s) {
  * @param {{ domain?: string, kind?: string, strictExclaim?: boolean, checkAccidentals?: boolean }} opts
  */
 export function lintTessVoice(prose, opts = {}) {
-  const { domain = 'reading', kind = 'lesson', strictExclaim = false, checkAccidentals = false } = opts;
+  const { domain = 'reading', kind = 'lesson', checkAccidentals = false } = opts;
   const clean = stripCodeAndTags(prose);
   const errors = [];
   const warnings = [];
@@ -215,15 +219,7 @@ export function lintTessVoice(prose, opts = {}) {
   }
 
   const words = clean.trim() ? clean.trim().split(/\s+/).length : 0;
-  if (domain === 'reading' && kind === 'lesson') {
-    if (words > 0 && (words < 280 || words > 850)) {
-      warnings.push({
-        rule: 'lesson-length',
-        count: words,
-        message: `Lesson prose is ${words} words (Tess path lessons aim for 400–650 words; songs/reference can be longer).`,
-      });
-    }
-  }
+  // ADR-094 (14 Dec 2026) withdrew the 400-650 word lesson-length limit.
 
   return {
     ok: errors.length === 0,

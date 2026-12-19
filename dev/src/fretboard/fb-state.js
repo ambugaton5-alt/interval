@@ -51,7 +51,11 @@
     try {
       if (typeof window !== 'undefined' && window.IntervalStore && window.IntervalStore.getJSON) {
         const saved = window.IntervalStore.getJSON(STORE_KEY, null);
-        if (saved && typeof saved === 'object') mem = Object.assign({}, DEFAULTS, saved, { v: 1 });
+        if (saved && typeof saved === 'object') mem = Object.assign({}, DEFAULTS, saved, {
+          // A study guide belongs to this visit. Explicit pin/URL restores
+          // still set it through save(), even if an older install saved it.
+          v: 1, triadsInBox: mem.triadsInBox, octaves: mem.octaves
+        });
       }
     } catch (e) {}
     return Object.assign({}, mem);
@@ -61,7 +65,10 @@
     mem = Object.assign({}, load(), patch || {}, { v: 1 });
     try {
       if (typeof window !== 'undefined' && window.IntervalStore && window.IntervalStore.setJSON) {
-        window.IntervalStore.setJSON(STORE_KEY, mem);
+        const saved = { ...mem };
+        delete saved.triadsInBox;
+        delete saved.octaves;
+        window.IntervalStore.setJSON(STORE_KEY, saved);
       }
     } catch (e) {}
     try {
@@ -117,7 +124,7 @@
         btn.type = 'button';
         btn.className = 'iv-fb-zen-exit';
         btn.dataset.k = 'fb-zen-exit';
-        btn.title = 'Exit Stand Focus (Esc)';
+        btn.title = 'Exit focus (Esc)';
         btn.textContent = 'Exit Focus · Esc';
         btn.onclick = () => save({ zen: false });
         const host = document.querySelector('.iv') || document.body;

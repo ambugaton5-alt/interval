@@ -1,0 +1,218 @@
+[
+ {
+  "id": "E01",
+  "old": "An <strong>interval</strong> is the distance between two pitches. Its name has two parts: a number, counted in letter names, and a quality, measured in semitones. C up to E is a <strong>major third</strong>: three letters (C, D, E), four semitones.",
+  "new": "An <strong>interval</strong> is the distance between two notes, and theory measures it twice: a number, counted in letter names, and a quality, counted in semitones. C up to E is a <strong>major third</strong>: three letters (C, D, E), four semitones. Two rulers for one gap is a very music-theory way to do things, and both of them earn their keep.",
+  "why": "opener: picture and odd thing"
+ },
+ {
+  "id": "E02",
+  "old": "A <strong>scale</strong> is a set of notes in pitch order. A <strong>key</strong> organises music around one central note, the <strong>tonic</strong>, which the music treats as home. Same notes, different home, different music.",
+  "new": "A <strong>scale</strong> is a ladder of notes in pitch order. A <strong>key</strong> marks one rung as home, the <strong>tonic</strong>, and the music keeps landing on it. Same notes, different home, different music.",
+  "why": "opener: concrete picture"
+ },
+ {
+  "id": "E03",
+  "old": "A <strong>chord</strong> is a group of notes heard as one harmony. A <strong>chord symbol</strong> names it: C means C major, Cm C minor, C7 C dominant seventh. The symbol tells you which notes matter. Where you put them on the guitar is mostly up to you.",
+  "new": "A <strong>chord</strong> is a few notes heard as one sound, and a <strong>chord symbol</strong> is its name tag: C means C major, Cm C minor, C7 C dominant seventh. The symbol tells you which notes matter. Where you put them on the guitar is mostly up to you, which is why one chord can wear many shapes and stay the same chord.",
+  "why": "opener: picture and odd thing"
+ },
+ {
+  "id": "E03",
+  "old": "That second sentence explains a small mystery. The open C shape sounds five strings, yet C major contains only three notes: C, E and G. From the A string up, the shape plays C3–E3–G3–C4–E4. C and E simply appear twice, in different octaves. Five sounds, three <strong>pitch classes</strong>. More strings made the chord fuller without making it a different chord.",
+  "new": "That freedom explains a small mystery. The open C shape sounds five strings, yet C major contains only three notes: C, E and G. From the A string up, the shape plays C3–E3–G3–C4–E4. C and E simply appear twice, in different octaves. Five sounds, three <strong>pitch classes</strong>. More strings made the chord fuller without making it a different chord.",
+  "why": "keeps the link to the opener"
+ },
+ {
+  "id": "E04",
+  "old": "<strong>Rhythm</strong> is when sounds begin, how long they last and where the silences fall. <strong>Metre</strong> is the repeating pattern of strong and weak beats those sounds are organised against. <strong>Tempo</strong> is how fast the beat goes.",
+  "new": "Tap your foot and strum on every other tap, and three things are already going on. <strong>Tempo</strong> is how fast the foot goes. <strong>Metre</strong> is the repeating pattern of strong and weak taps it falls into. <strong>Rhythm</strong> is what the strumming hand does against it: when sounds begin, how long they last and where the silences fall.",
+  "why": "opener: hands before terms"
+ },
+ {
+  "id": "E06",
+  "old": "<strong>Articulation</strong> is how notes start, connect and end. <strong>Muting</strong> is stopping a string’s vibration on purpose. The same four notes can be one smooth line or four clipped remarks, with identical pitches and identical timing. Everything that differs happens between the attacks.",
+  "new": "The same four notes can be one smooth line or four clipped remarks, with identical pitches and identical timing. Everything that differs happens between the attacks. That is <strong>articulation</strong>, how notes start, connect and end, with its quieter partner <strong>muting</strong>: stopping a string’s vibration on purpose.",
+  "why": "opener: odd thing first"
+ },
+ {
+  "id": "E08",
+  "old": "A <strong>chord progression</strong> is a sequence of chords. <strong>Harmonic function</strong> is what a chord is doing in it: being home, leaving home, or pointing back towards home.",
+  "new": "A <strong>chord progression</strong> is chords in a row, and each chord in it has a job: being home, leaving home, or pointing the way back. That job is its <strong>harmonic function</strong>, and it is why a song that stops on the wrong chord sounds unfinished.",
+  "why": "opener: picture and because"
+ },
+ {
+  "id": "E09",
+  "old": "<strong>Voice leading</strong> is how the individual notes in one chord move to the notes of the next. Chord symbols name the harmony at each moment. Voice leading is the story of how you get from one moment to the next.",
+  "new": "Chord symbols are snapshots: C, then Am, then F. <strong>Voice leading</strong> is the film between them, how each note in one chord travels to a note in the next. Done well, most notes barely move, and the hand barely moves either.",
+  "why": "opener: concrete picture"
+ },
+ {
+  "id": "E08",
+  "old": "In a great deal of tonal music, chords fall into three broad roles. A guess before the table: in C, F, G, C, which chord sounds most like it is about to go home?",
+  "new": "In tonal music, chords tend to fall into three broad roles. A guess before the table: in C, F, G, C, which chord sounds most like it is about to go home?",
+  "why": "hedge"
+ },
+ {
+  "id": "E12",
+  "old": "Notice the pattern: the long notes, on beat 3 of the first three bars, are all chord tones. The short notes in between can wander. That’s one of the most reliable habits in melody writing: land on chord tones when it counts, and travel freely between them.",
+  "new": "Notice the pattern: the long notes, on beat 3 of the first three bars, are all chord tones. The short notes in between can wander. That habit holds up in tune after tune: land on chord tones when it counts, and travel freely between them.",
+  "why": "hedge"
+ },
+ {
+  "id": "E16",
+  "old": "Group a bar’s eight eighth notes as <strong>3 + 3 + 2</strong> and you get attacks on 1, 2 &amp; and 4. It’s one of the most widespread rhythms in popular music.",
+  "new": "Group a bar’s eight eighth notes as <strong>3 + 3 + 2</strong> and you get attacks on 1, 2 &amp; and 4. It sits under pop, Latin and rock alike, so it may already sound familiar.",
+  "why": "hedge"
+ },
+ {
+  "id": "E20",
+  "old": "Hear <strong>Thirds in C major</strong>. Two lines moving together in parallel: the sound of a harmonised melody, and of countless country, soul and pop guitar parts.",
+  "new": "Hear <strong>Thirds in C major</strong>. Two lines moving together in parallel: the sound of a harmonised melody, and a staple of country, soul and pop guitar parts.",
+  "why": "hedge"
+ },
+ {
+  "id": "B05",
+  "old": "Count the half-beats between the strums: three, then three, then two. That’s why it’s called the <strong>3-3-2</strong>. Same three strums as before, moved, and the stiffness has gone. This pattern sits under rock and roll, Latin music, reggaeton and a great deal of pop. Once you know it, it’s everywhere, and a little hard to stop hearing.",
+  "new": "Count the half-beats between the strums: three, then three, then two. That’s why it’s called the <strong>3-3-2</strong>. Same three strums as before, moved, and the stiffness has gone. This pattern sits under rock and roll, Latin music, reggaeton and plenty of pop. Once you know it, it’s everywhere, and a little hard to stop hearing.",
+  "why": "stock phrase"
+ },
+ {
+  "id": "u05",
+  "old": "Three, then three, then two. That’s why it’s called the <strong>3-3-2</strong>: for once, theory named a thing after exactly what it is. It’s the same three strums as before, moved, and the stiffness has gone. This pattern sits under rock and roll, Latin music, reggaeton and a great deal of pop. Once you know it, it’s everywhere.",
+  "new": "Three, then three, then two. That’s why it’s called the <strong>3-3-2</strong>: for once, theory named a thing after exactly what it is. It’s the same three strums as before, moved, and the stiffness has gone. This pattern sits under rock and roll, Latin music, reggaeton and a lot of pop. Once you know it, it’s everywhere.",
+  "why": "stock phrase"
+ },
+ {
+  "id": "bs04",
+  "old": "Now play only three notes: on <strong>1</strong>, on the <strong>and of 2</strong>, and on <strong>4</strong>. Hear <strong>The 3-3-2 · E</strong>. Three notes where there were four: does it groove less, or more? Count the half-beats between the notes: three, three, then two. That’s why it’s called the <strong>3-3-2</strong>, and it’s under rock and roll, Latin music, reggaeton and a great deal of pop. Kick drums play it constantly, which is exactly why a bass line that plays it locks in.",
+  "new": "Now play only three notes: on <strong>1</strong>, on the <strong>and of 2</strong>, and on <strong>4</strong>. Hear <strong>The 3-3-2 · E</strong>. Three notes where there were four: does it groove less, or more? Count the half-beats between the notes: three, three, then two. That’s why it’s called the <strong>3-3-2</strong>, and it’s under rock and roll, Latin music, reggaeton and a lot of pop. Kick drums play it constantly, which is exactly why a bass line that plays it locks in.",
+  "why": "stock phrase"
+ },
+ {
+  "id": "LX-ODDMETER",
+  "old": "This is the part that makes odd metres stop sounding exotic. Split a bar of eight eighth notes as 3+3+2 and you get one of the most common rhythms in pop, rock, Latin and dance music. Now shave a pulse off one of the threes.",
+  "new": "This is the part that makes odd metres stop sounding exotic. Split a bar of eight eighth notes as 3+3+2 and you get the rhythm under a lot of pop, rock, Latin and dance music. Now shave a pulse off one of the threes.",
+  "why": "hedge"
+ },
+ {
+  "id": "LX-POLY",
+  "old": "Three against two is everywhere once you listen for it: in classical hemiolas, in a great deal of West and Central African and Afro-Cuban music (where cross-rhythm is the foundation, not a decoration), and whenever a triplet figure rides over straight eighth notes. Polymetre is the engine behind many prog and metal riffs: a guitar figure of odd length looping over a drummer’s steady 4/4, cycling in and out of phase until it lands. Meshuggah are the band most often cited for it.",
+  "new": "Three against two is everywhere once you listen for it: in classical hemiolas, across much of West and Central African and Afro-Cuban music (where cross-rhythm is the foundation, not a decoration), and whenever a triplet figure rides over straight eighth notes. Polymetre is the engine behind many prog and metal riffs: a guitar figure of odd length looping over a drummer’s steady 4/4, cycling in and out of phase until it lands. Meshuggah are the band most often cited for it.",
+  "why": "stock phrase"
+ },
+ {
+  "id": "B14",
+  "old": "The same five notes sit just as well over <a href=\"#/jam/lib:blues12?key=A&amp;mode=major&amp;tempo=96&amp;groove=IL-RH-EIGHTH-SHUFFLE-01&amp;from=library\">last time’s twelve bars in A</a>, and a great deal of blues and rock soloing comes from exactly that pairing.",
+  "new": "The same five notes sit just as well over <a href=\"#/jam/lib:blues12?key=A&amp;mode=major&amp;tempo=96&amp;groove=IL-RH-EIGHTH-SHUFFLE-01&amp;from=library\">last time’s twelve bars in A</a>, and plenty of blues and rock soloing comes from exactly that pairing.",
+  "why": "stock phrase"
+ },
+ {
+  "id": "E26",
+  "old": "Now the bottom three strings, D2 A2 D3, are a power chord on their own. Lay one finger across them at any fret and you have another: fret 3 is F5, fret 5 is G5. Hear <strong>Drop D · one-finger power chords</strong>. A great deal of heavy rock lives here, because riffs get both lower and easier.",
+  "new": "Now the bottom three strings, D2 A2 D3, are a power chord on their own. Lay one finger across them at any fret and you have another: fret 3 is F5, fret 5 is G5. Hear <strong>Drop D · one-finger power chords</strong>. Heavy rock moved in here for a reason: riffs get both lower and easier.",
+  "why": "stock phrase"
+ },
+ {
+  "id": "bj05",
+  "old": "This shape, or something very like it, ends a phrase in countless bluegrass tunes. It’s a <strong>lick</strong>: a short, reusable phrase you can drop in wherever a G chord lasts a bar.",
+  "new": "This shape, or something very like it, ends phrases all over the bluegrass repertoire. It’s a <strong>lick</strong>: a short, reusable phrase you can drop in wherever a G chord lasts a bar.",
+  "why": "hedge"
+ },
+ {
+  "id": "bs02",
+  "old": "Play <strong>Root–fifth · the loop</strong>: root on beat 1, fifth on beat 3, through C, G, Am and F. Country players call this a <strong>two-beat</strong>, and it’s under a great deal of folk music as well. Each note lasts two beats.",
+  "new": "Play <strong>Root–fifth · the loop</strong>: root on beat 1, fifth on beat 3, through C, G, Am and F. Country players call this a <strong>two-beat</strong>, and folk music leans on it just as hard. Each note lasts two beats.",
+  "why": "stock phrase"
+ },
+ {
+  "id": "E31",
+  "old": "Dorian is brighter than natural minor without being major. It turns up in funk vamps, Celtic tunes and a great deal of Santana. <a href=\"#/library/LX-MODES\">Modes are a colour, not a starting fret</a> covers the rest of the family, and Jam has <a href=\"#/jam/lib:dorianvamp?key=A&amp;scale=dorian&amp;from=library\">a Dorian vamp</a> to play over.",
+  "new": "Dorian is brighter than natural minor without being major. It turns up in funk vamps, Celtic tunes and plenty of Santana. <a href=\"#/library/LX-MODES\">Modes are a colour, not a starting fret</a> covers the rest of the family, and Jam has <a href=\"#/jam/lib:dorianvamp?key=A&amp;scale=dorian&amp;from=library\">a Dorian vamp</a> to play over.",
+  "why": "stock phrase"
+ },
+ {
+  "id": "N13",
+  "old": "Hear <strong>The gallop · an eighth and two sixteenths</strong>. Each beat goes long, short, short: down, then down-up. On a power chord with the palm resting near the bridge, it is the engine of a great deal of rock and metal.",
+  "new": "Hear <strong>The gallop · an eighth and two sixteenths</strong>. Each beat goes long, short, short: down, then down-up. On a power chord with the palm resting near the bridge, it is the engine under a lot of rock and metal.",
+  "why": "stock phrase"
+ },
+ {
+  "id": "HV03",
+  "old": "You can chug, and you can accent. Today’s question is which way the pick travels. For most of punk and a great deal of metal it travels down, every time.",
+  "new": "You can chug, and you can accent. Today’s question is which way the pick travels. For most of punk and much of metal it travels down, every time.",
+  "why": "stock phrase"
+ },
+ {
+  "id": "HV04",
+  "old": "Eighth-note downstrokes took you through last time. Split the second eighth of every beat in two and you get the most recognisable rhythm in heavy metal. It is named after what a horse does, and the name is fair.",
+  "new": "Eighth-note downstrokes took you through last time. Split the second eighth of every beat in two and you get a rhythm heavy metal returns to again and again. It is named after what a horse does, and the name is fair.",
+  "why": "hype"
+ },
+ {
+  "id": "E11",
+  "old": "<strong>Learning by ear</strong> means starting from sound instead of from a page. You hear a riff, a melody or a chord change, and work out how to play it.",
+  "new": "<strong>Learning by ear</strong> is working out how to play something from its sound alone: a riff on the radio, a melody stuck in your head, a chord change you heard once. No page, no tab, only the instrument, your ears and a lot of rewinding.",
+  "why": "opener: picture and smile"
+ },
+ {
+  "id": "E12",
+  "old": "A <strong>melody</strong> is a line of pitches in rhythm, heard as one connected thing. A <strong>phrase</strong> is a chunk of it that makes sense on its own, like a sentence. C, D and E can be a scale fragment, the start of a tune, or a throwaway fill. The notes don’t decide; the rhythm, the shape and where the line goes do.",
+  "new": "C, D and E can be a scale fragment, the start of a tune or a throwaway fill. The notes don’t decide; the rhythm, the shape and where the line goes do. That is what turns pitches into a <strong>melody</strong>, a line heard as one connected thing, and splits it into phrases. A <strong>phrase</strong> is a chunk that makes sense on its own, like a sentence.",
+  "why": "opener: odd thing first"
+ },
+ {
+  "id": "E13",
+  "old": "<strong>Form</strong> is how a piece is organised over time: which ideas come back, which are new, and in what order. You can know every chord in a song and still get lost in it, because the chords don’t tell you which verse you’re in or whether this chorus has the extra bar.",
+  "new": "You can know every chord in a song and still get lost in it, because the chords don’t tell you which verse you’re in or whether this chorus has the extra bar. <strong>Form</strong> does: how a piece is organised over time, which ideas come back, which are new, and in what order.",
+  "why": "opener: snag first"
+ },
+ {
+  "id": "E16",
+  "old": "<strong>Groove</strong> is the repeating rhythmic relationship between parts, and how it’s played. Two guitarists can hit exactly the same chords on exactly the same beats and still sound like they’re in different bands. The difference lives in details the chart doesn’t show.",
+  "new": "Two guitarists can hit exactly the same chords on exactly the same beats and still sound like they’re in different bands. The difference is <strong>groove</strong>: the repeating rhythmic relationship between parts, and how it’s played. It lives in details the chart doesn’t show.",
+  "why": "opener: odd thing first"
+ },
+ {
+  "id": "E17",
+  "old": "<strong>Ensemble playing</strong> means coordinating your part with other musicians so the result sounds like one piece of music. Put two guitarists on the same progression: one plays wide, ringing chords, the other short muted stabs. Both are “playing the chords”. Whether they sound like a band depends on what they agree, and what they listen for.",
+  "new": "Put two guitarists on the same progression: one plays wide, ringing chords, the other short muted stabs. Both are “playing the chords”. Whether they sound like a band depends on what they agree and what they listen for, and that is <strong>ensemble playing</strong>: fitting your part to the others so the result sounds like one piece of music.",
+  "why": "opener: picture first"
+ },
+ {
+  "id": "E19",
+  "old": "A <strong>triad voicing</strong> is one arrangement of a chord’s root, third and fifth. On three neighbouring strings, every major or minor triad comes in three versions, each with a different note on top. That top note is the useful part: it can be a melody.",
+  "new": "Say a chart gives you C for three bars and you’d like the guitar to sing <strong>G, then C, then E</strong> above it. You don’t need to change chord. You need a different <strong>triad voicing</strong>: another arrangement of the same root, third and fifth.",
+  "why": "opener: the problem before the term"
+ },
+ {
+  "id": "E19",
+  "old": "Say a chart gives you C for three bars and you’d like the guitar to sing <strong>G, then C, then E</strong> above it. You don’t need to change chord. You need to change voicing.",
+  "new": "On three neighbouring strings, every major or minor triad comes in three versions, each with a different note on top. That top note is the useful part: it can be a melody.",
+  "why": "definition moves under the problem"
+ },
+ {
+  "id": "NC1",
+  "old": "A checkpoint, and nothing new. This stage was about where things are, and the answer kept being “everywhere”: the same chords and the same five notes turned up all over the neck. Today you find out how much of it has stuck.",
+  "new": "One dare before the list: play F, then find another F higher up the neck without looking anything up. This stage kept answering “where is it?” with “everywhere”: the same chords and the same five notes all over the neck. Nothing new today. This page finds out how much of everywhere has stuck.",
+  "why": "checkpoint opener: dare"
+ },
+ {
+  "id": "NC2",
+  "old": "Another checkpoint, and nothing new. This stage was about what chords do: how they’re numbered, how they shrink, how they lead into each other, and what happens when one arrives from outside.",
+  "new": "A quick test before the list: name the one, five, six and four chords in G, out loud, without counting up the scale. If they come straight away, this stage has stuck. It was about what chords do: how they’re numbered, how they shrink, how they lead into each other, and what happens when one arrives from outside.",
+  "why": "checkpoint opener: dare"
+ },
+ {
+  "id": "NC3",
+  "old": "The last checkpoint, and nothing new. This stage was about what the picking hand does and which notes it’s given: rhythm in sixteenths, two notes at a time, chords spelled out, lines that follow the harmony, and a tune with its own accompaniment.",
+  "new": "Last checkpoint of the stage, and the picking hand is on trial: rhythm in sixteenths, two notes at a time, chords spelled out, lines that follow the harmony, and a tune with its own accompaniment. Nothing below is new. The question is whether each one holds up at a steady tempo.",
+  "why": "checkpoint opener: framing without the stock line"
+ },
+ {
+  "id": "BC2",
+  "old": "Another checkpoint, and again nothing new. The last stage was about what the notes are doing: how far apart they sit, which ones make a scale, which three make a chord, where else on the neck they live. Most of that is checked with your ears, so today you answer more than you play. Start now: hum the first two notes of When the Saints. Major third or minor?",
+  "new": "Hum the first two notes of When the Saints. Major third or minor? Decide before you look at the figure below, because its first button gives the answer away. The last stage was about what the notes are doing: how far apart they sit, which ones make a scale, which three make a chord, where else on the neck they live. Most of that is checked with your ears, so today you answer more than you play.",
+  "why": "checkpoint opener: the dare moves to the front"
+ }
+]

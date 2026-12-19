@@ -36,7 +36,7 @@ function model(api, st = {}, setup = null) {
   if (setup && (tuning !== c.tuning || capo !== (c.capo || 0))) { try { inst = gn({ tuningId: tuning, frets: inst0.frets, capo }); } catch (e) { inst = inst0; } }
   const key = T.keyFromApp(appKey), tun = T.tuningFromApp(inst);
   const labelPref = prefs.labels === 'degrees' ? 'degrees' : prefs.labels === 'both' ? 'both' : prefs.labels === 'blank' ? 'none' : 'notes';
-  const labels = st.fingers ? 'fingers' : st.labels || labelPref;
+  const labels = st.fingers && st.lens?.id !== 'string' ? 'fingers' : st.labels || labelPref;
   const m = {
     key, tun, appKey, inst, labels, fingers: labels === 'fingers', around: !!st.around, routeDir: st.routeDir || 'up',
     scope: st.scope || 'fingering', dir: st.dir === -1 ? -1 : 1, bridgeKind: st.bridgeKind || 'horizontal',
@@ -89,7 +89,7 @@ const fgText = (m) => (!m.fg ? 'whole neck' : m.fg.kind === 'nps' ? `3 per strin
 const RING = { unison: 'unison', octave: 'octave', anchor: 'selected', selected: 'selected', shared: 'shared', lane: 'lane', held: 'held', next: 'next', picked: 'picked', wrong: 'wrong', added: 'added' };
 const REGION = { sel: 'win-cur', nb: 'win-b', a: 'win-a', b: 'win-b', cur: 'cur', same: 'cur', bend: 'win-a' };
 const HULL = { sel: 'sel', same: 'same', bend: 'bend', nb: 'nb', home: 'home', chord: 'chord', form: 'form' }; // iv-lens-legible v1: outlines keep their kind
-function toUdf(m, sc, { label = '', view = null, sounding = null, frets = null } = {}) {
+function toUdf(m, sc, { label = '', view = null, sounding = null, frets = null, question = false } = {}) {
   const inst = m.inst, notes = [], seen = new Map();
   const capFrets = frets || inst.frets;
   for (const n of sc.notes || []) {
@@ -98,8 +98,11 @@ function toUdf(m, sc, { label = '', view = null, sounding = null, frets = null }
     const midi = inst.midiAt(n.s, n.f);
     const shape = n.shape === 'diamond' ? 'diamond' : n.shape === 'square' || n.kind === 'tonic' ? 'square' : undefined;
     const tone = n.shape === 'hex' ? 'b' : n.tone === 'root' ? undefined : n.tone;
-    const o = { id, s: n.s, f: n.f, midi, kind: n.kind || 'note', label: n.label == null ? '' : String(n.label), sub: n.sub || '', title: n.title || '', shape, tone, ring: n.ring ? RING[n.ring] || n.ring : undefined, dim: !!n.dim, emph: !!n.emph, small: !!n.small, cls: n.cls || undefined };
-    if (o.kind === 'ghost') { o.label = n.label || ''; }
+    const o = { id, s: n.s, f: n.f, midi, kind: n.kind || 'note', label: n.label == null ? '' : String(n.label), sub: n.sub || '', title: n.title || '', shape, tone, available:!!n.available, home:!!n.home, ring: n.ring ? RING[n.ring] || n.ring : undefined, dim: !!n.dim, emph: !!n.emph, small: !!n.small, cls: n.cls || undefined };
+    if (question && (!o.label || o.label === '?')) {
+      o.title = EX.questionPlace(m.tun, n.s, n.f);
+      o.sub = '';
+    } else if (o.kind === 'ghost') { o.label = n.label || ''; }
     else if (m.labels === 'both' && o.label && !o.sub) {
       const pc = mod(midi, 12), deg = m.key && m.key.byPc && m.key.byPc.get(pc);
       if (deg && deg.label) {
@@ -119,20 +122,22 @@ function toUdf(m, sc, { label = '', view = null, sounding = null, frets = null }
   const ribbons = ax.map((a, i) => ({ id: 'ax' + i, from: a.f, to: a.f, chip: true, label: a.text, title: `${a.text}: fret ${a.f}`, tone: 'route', active: true, row: 0 }));
   if (ax.length > 1) ribbons.push({ id: 'axbar', from: Math.min(...ax.map((a) => a.f)), to: Math.max(...ax.map((a) => a.f)), label: '', tone: 'route', active: true, row: 1 });
   return {
-    label,
+    label, labelMode: m.labels, labelTonic: m.key.tonic, selectString: false, question,
     inst: { strings: inst.strings, tuning: inst.tuning, frets: capFrets, capo: inst.capo || 0 },
     neck: { from: 0, to: capFrets },
     orientation: 'h',
     leftHanded: !!(m.hand === 'left' || (window.interval && window.interval.context && window.interval.context.get().hand === 'left')),
     fretNumbers: 'physical',
-    stringNames: inst.openSpellings.map((sp) => T.spName(sp)),
+    stringNumbers: !sc.numberStrings,
+    stringNames: inst.openSpellings.map((sp, s) => sc.numberStrings ? String(inst.strings - s) : T.spName(sp)),
     notes,
     regions: (sc.regions || []).map((r) => ({ id: r.id, from: r.from, to: r.to, s: r.s != null ? r.s : 0, s2: r.s2 != null ? r.s2 : inst.strings - 1, tone: REGION[r.tone] || r.tone || 'cur' })),
     hulls: (sc.hulls || []).map((u) => ({ id: u.id, points: u.points.map(P), tone: HULL[u.tone] || 'home', label: u.label || '' })),
     links, steps: (sc.steps || []).map((s) => ({ s: s.s, f1: s.f1, f2: s.f2, text: s.text, tone: s.tone })),
     ribbons, badges, marks: sc.marks || [], annotations, rail: null,
     isolate: sc.isolate && sc.isolate.size ? sc.isolate : null, activeString: null,
-    describe: (s, f) => `${T.stringLabel(m.tun, s)}, ${f ? `fret ${f}` : 'open'}: ${T.midiName(inst.midiAt(s, f), T.spellPc(m.key, inst.midiAt(s, f)))}`,
+    describe: question ? (s, f) => EX.questionPlace(m.tun, s, f)
+      : (s, f) => `${T.stringLabel(m.tun, s)}, ${f ? `fret ${f}` : 'open'}: ${T.midiName(inst.midiAt(s, f), sc.notes?.find(n => n.s === s && n.f === f)?.sp || T.spellPc(m.key, inst.midiAt(s, f)))}`,
     stringSpacing: innerHeight < 480 && innerWidth > innerHeight ? 26 : undefined,
   };
 }
@@ -141,7 +146,7 @@ function toUdf(m, sc, { label = '', view = null, sounding = null, frets = null }
 // The lighting layer (fw-script) finds every .udf-board by itself; is-sounding drives the glow, so the
 // light follows the sound's own envelope. Presses go through audition: sound, then light after the
 // device's output latency (IntervalFeel), the same press as every other neck in the app.
-function neck(onCell, { cls = '' } = {}) {
+function neck(onCell, { cls = '', onString } = {}) {
   const host = l('div', { class: `iv-ln-neck ${cls}` });
   let board = null, last = null, lastFit = null, sounding = new Set(), timers = [], edgeQ = 0;
   // ink tabs at the neck's edges count the lens marks beyond each side (iv-lens-legible v1)
@@ -176,37 +181,57 @@ function neck(onCell, { cls = '' } = {}) {
       b._to = left ? Math.max(...xs) : Math.min(...xs);
       b.firstChild.textContent = left ? `‹ ${xs.length}` : `${xs.length} ›`;
       b.setAttribute('aria-label', `${xs.length} more ${xs.length === 1 ? 'mark' : 'marks'} ${left ? 'to the left' : 'to the right'}; show the nearest`);
-      b.style.top = `${Math.round(r.bottom - hr.top - 16)}px`;
       if (left) { b.style.left = `${Math.round(r.left - hr.left)}px`; b.style.right = ''; } else { b.style.right = `${Math.round(hr.right - r.right)}px`; b.style.left = ''; }
     });
   }
   const edgesSoon = () => { if (!edgeQ) edgeQ = requestAnimationFrame(edgesNow); };
+  // Start a long run at its first note. Counting columns from a nominal
+  // fret width clips the first few notes on a tapered neck.
+  function frame(fit) {
+    if (!board.scene?.selectString || board.scene.study !== 'lane') return fit;
+    if (!fit.from) return { ...fit, center: 0 };
+    const g = board.geometry, sc = board.scroller;
+    const k = board.fitFw(fit) / g.fw;
+    const span = (g.vert ? sc.clientHeight : sc.clientWidth) / k;
+    const left = g.wire(fit.from - 1), right = g.wire(fit.to);
+    const mid = left + Math.min(right - left, span) / 2;
+    let f = fit.from;
+    while (f < fit.to && g.wire(f) < mid) f++;
+    return { ...fit, center: f - .5 + (mid - g.wire(f - 1)) / g.fwAt(f) };
+  }
+  // 12 Dec 2026 (Opus): inside a Practice drill on an upright phone under 800 px tall the neck gives height back, so
+  // the answer under it stays above the tab bar (the same rule as practice.js). Other lens necks keep the board's own.
+  const drill = (sc) => {
+    if (!sc.stringSpacing && innerWidth <= 640 && innerHeight > innerWidth && innerHeight < 800 && host.closest('.iv-x3-stage')) sc.stringSpacing = innerHeight < 700 ? 26 : innerHeight < 760 ? 32 : 34;
+    return sc;
+  };
   const api = {
     host,
     show(build, fit, { refit = true } = {}) {
       last = build;
       const first = !board;
       if (!board) {
-        board = tt(host, { onCell: (s, f, info) => onCell && onCell(s, f, info) });
+        board = tt(host, { onString, onCell: (s, f, info) => onCell && onCell(s, f, info) });
         const sc = host.querySelector('.udf-scroller');
         if (sc) sc.addEventListener('scroll', edgesSoon, { passive: true });
         addEventListener('resize', edgesSoon);
         edges.forEach((b) => host.appendChild(b));
       }
-      board.update(build(sounding));
+      board.update(drill(build(sounding)));
       if (fit && (refit || !lastFit || fit.from !== lastFit.from || fit.to !== lastFit.to || fit.center !== lastFit.center)) {
         lastFit = fit;
         // arrive fitted v1: the first drawing is put at its fit, not flown there (see atlas.js)
-        requestAnimationFrame(() => { try { board.fitRange(fit, first ? { animate: false } : undefined); } catch (e) {} });
+        requestAnimationFrame(() => { try { board.fitRange(frame(fit), first ? { animate: false } : undefined); } catch (e) {} });
       }
       edgesSoon(); setTimeout(edgesSoon, 450); setTimeout(edgesSoon, 900);
     },
-    redraw() { if (board && last) board.update(last(sounding)); },
-    refit() { if (board && lastFit) requestAnimationFrame(() => { try { board.fitRange(lastFit); } catch (e) {} }); edgesSoon(); setTimeout(edgesSoon, 450); },
+    redraw() { if (board && last) board.update(drill(last(sounding))); },
+    refit() { if (board && lastFit) requestAnimationFrame(() => { try { board.fitRange(frame(lastFit)); } catch (e) {} }); edgesSoon(); setTimeout(edgesSoon, 450); },
     lit(id, ms) {
       sounding.add(id); api.redraw();
       timers.push(setTimeout(() => { sounding.delete(id); api.redraw(); }, Math.max(220, ms)));
     },
+    voices(ids) { sounding = new Set(ids); api.redraw(); },
     dark() { timers.forEach(clearTimeout); timers = []; sounding = new Set(); api.redraw(); },
     get board() { return board; },
   };
@@ -220,7 +245,15 @@ let playing = null;
 function hear(api, item, nk, { bpm = 84, countIn = 0, onDone, owner = 'Fretboard', label = '' } = {}) {
   if (!item || !item.events || !item.events.length) return;
   stop(api);
-  const evs = item.events.map((e, i) => ({ midi: e.chord ? undefined : e.midi, midis: e.chord || undefined, at: e.beat, len: e.dur || 1, vel: e.vel || (e.kind === 'bass' ? 0.5 : 0.8), pos: e.pos, i }));
+  const along = item.id === 'string', exact = !!item.exact;
+  const evs = item.events.map((e, i) => ({ midi: e.chord ? undefined : e.midi, midis: e.chord || undefined, at: e.beat, len: e.dur || 1, vel: e.vel || (e.kind === 'bass' ? 0.5 : 0.8), pos: e.pos, str: along || exact ? e.pos?.s : undefined, i }));
+  // Group releases at the same score boundary. Schedule a silent step only
+  // where no attack already marks that boundary, including the last release.
+  if (exact) {
+    const ends = new Set(evs.map(e => e.end = +(e.at + e.len).toFixed(6)));
+    for (const at of ends) if (!evs.some(e => e.at === at)) evs.push({ at, len: 0 });
+    evs.sort((a, b) => a.at - b.at);
+  }
   if (item.drone != null) {
     let d = 36 + mod(item.drone - 36, 12);
     const end = Math.max(...item.events.map((e) => e.beat + (e.dur || 1)));
@@ -228,9 +261,19 @@ function hear(api, item, nk, { bpm = 84, countIn = 0, onDone, owner = 'Fretboard
   }
   const me = { nk, api };
   playing = me;
+  if (along && nk?.board?.scene?.selectString) nk.board.nudge(item.events[0].pos.f);
   api.audio.playScore(evs, {
-    tempo: bpm, countIn, owner, label: label || item.label || '', place: 'fretboard', href: location.hash,
-    onStep: (e) => { if (playing === me && e.pos && nk) nk.lit(pid(e.pos), Math.min(1200, (e.len || 1) * (60 / bpm) * 1000 * 0.92)); },
+    tempo: bpm, countIn, owner, exact, label: label || item.label || '', place: 'fretboard', href: location.hash,
+    inkBoard: nk?.host?.querySelector?.('.udf-scroller'),
+    onStep: (e) => {
+      if (playing !== me || !nk) return;
+      if (exact) return nk.voices(evs.filter(n => n.pos && n.at <= e.at && n.end > e.at).map(n => pid(n.pos)));
+      if (!e.pos) return;
+      nk.lit(pid(e.pos), Math.min(1200, (e.len || 1) * (60 / bpm) * 1000 * 0.92));
+      // Give the next note room before it sounds. A hand on the neck
+      // parks the camera, so a deliberate pan still takes precedence.
+      if (along && nk.board?.scene?.selectString) nk.board.nudge(item.events[e.i + 1]?.pos?.f ?? e.pos.f);
+    },
     onDone: () => { if (playing === me) { playing = null; nk && nk.dark(); } onDone && onDone(); },
   });
 }
@@ -257,10 +300,10 @@ function audition(api, m, s, f) {
 // ---------------------------------------------------------------- small UI pieces in Interval's own controls
 // marker table v1 (29 Nov 2026): a key entry for a mark on the neck draws the mark itself (window.IntervalMarks); the
 // swatches below stay for things that aren't marks (outlines, routes, seams, grips)
-const MK_ROLE = { sq: 'home', dia: 'root', dot: 'tone', hex: 'colour', pn: 'scale', dim: 'rest', octave: 'next', held: 'next', ring: 'next', shared: 'next', unison: 'same' };
-const lnSw = (k) => {
+const MK_ROLE = { sq: 'home', dia: 'root', dot: 'tone', hex: 'colour', openHex:'other', pn: 'scale', dim: 'scale', next:'next', octave: 'octave', held: 'next', ring: 'next', shared: 'next', unison: 'same' };
+const lnSw = (k, home = false) => {
   const r = MK_ROLE[k], M = window.IntervalMarks;
-  if (r && M) { const x = l('span', { class: 'iv-ln-mk', 'aria-hidden': 'true' }); x.innerHTML = M.symbol(r); return x; }
+  if (r && M) { const x = l('span', { class: 'iv-ln-mk', 'aria-hidden': 'true' }); x.innerHTML = M.symbol(r, home); return x; }
   return l('span', { class: `iv-ln-sw is-${k}`, 'aria-hidden': 'true' });
 };
 const legendRow = (items) => (items && items.length ? l('ul', { class: 'iv-ln-legend', 'aria-label': 'Key to the neck' }, items.map((x) => l('li', null, lnSw(x.k), x.text))) : null);
@@ -272,6 +315,7 @@ function chipRow(k, label, value, options, onChange) {
 function lensControls(m, L, opts, set) {
   const out = [];
   for (const c of L.controls || []) {
+    if (L.id === 'string' && c.id === 'fold' && !m.fg) continue;
     if (c.type === 'toggle') out.push(toggle(`lc-${c.id}`, c.label, opts[c.id], () => set({ [c.id]: !opts[c.id] })));
     else if (c.type === 'seg') out.push(Ne({ k: `lc-${c.id}`, label: c.label || c.id, size: 'is-small', value: opts[c.id] || c.options[0][0], options: c.options.map(([v, t]) => ({ value: v, label: t })), onChange: (v) => set({ [c.id]: v }) }));
     else if (c.type === 'interval') {
@@ -280,10 +324,13 @@ function lensControls(m, L, opts, set) {
     } else if (c.type === 'chord') {
       if (m.key.degrees.length !== 7) continue;
       const hk = harmonyKey(m.key), def = c.id === 'to' ? 5 : 0;
-      const cur = opts[c.id] != null ? +opts[c.id] : def;
-      out.push(chipRow(`lc-${c.id}`, c.label || 'Chord', cur, [0, 1, 2, 3, 4, 5].filter((d) => c.id !== 'to' || d !== 0).map((d) => { const ch = T.diatonicChord(hk, d); return { value: d, label: ch.symbol, title: ch.roman }; }), (v) => set({ [c.id]: v })));
+      const parallel = L.parallelGrip?.(m);
+      const cur = opts[c.id] === 'minor' ? (parallel ? 'minor' : def) : +(opts[c.id] ?? def);
+      const options = [0, 1, 2, 3, 4, 5].filter((d) => c.id !== 'to' || d !== 0).map((d) => { const ch = T.diatonicChord(hk, d); return { value: d, label: ch.symbol, title: ch.roman }; });
+      if (parallel) options.unshift({ value: 'minor', label: T.spName(hk.tonic) + 'm', title: 'Parallel minor · six strings' });
+      out.push(chipRow(`lc-${c.id}`, c.label || 'Chord', cur, options, (v) => set({ [c.id]: v })));
     } else if (c.type === 'string') {
-      out.push(Ne({ k: 'lc-string', label: 'String', size: 'is-small', value: opts.string != null ? opts.string : null, options: m.tun.openSp.map((sp, s) => ({ value: s, label: T.stringName(m.tun, s, 'glyph') })).reverse(), onChange: (v) => set({ string: v }) }));
+      out.push(Ne({ k: 'lc-string', label: 'String', size: 'is-small', value: LN.stringIndex(m, opts), options: m.tun.openSp.map((sp, s) => ({ value: s, label: T.stringName(m.tun, s, 'glyph'), title: T.stringLabel(m.tun, s) })).reverse(), onChange: (v) => set({ string: v }) }));
     }
   }
   return out;

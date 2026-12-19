@@ -1,5 +1,23 @@
 Interval — recorded guitars (audio pass v1, 28 Nov 2026)
 
+strokes-0.mp3 / strokes.json (Jam low rhythm guitar, 16 Dec 2026)
+  EG-IPT Dataset (Electric Guitar Instrumental Playing Techniques), version 1,
+  Marco Fiorini, Nicolas Brochec, Joakim Borg and Riccardo Pasini, 2025.
+  https://doi.org/10.5281/zenodo.15205644 — Creative Commons Attribution 4.0 International
+  https://creativecommons.org/licenses/by/4.0/ . No warranty is given.
+  Direct Gibson SG bridge and neck takes, muted, staccato and tremolo. Includes
+  isolated pick transients and measured multiband palm envelopes applied to the
+  Fender and eight-string samples. Excerpted, resampled, filtered, levelled,
+  faded, encoded to MP3. Pitch corrections and playback rates vary.
+  FreePats FSBS Electric Guitar Direct (Fender bridge, hard and soft attacks)
+  https://github.com/freepats/electric-guitar-FSBS-direct/tree/4c1d54601836c3e1a262b0bb0f3dea0c0a881ad3
+  F# string of an 8-string guitar by cabled_mess https://freesound.org/people/cabled_mess/packs/29585/
+  8-string guitar E1 by minus_28_and_falling https://freesound.org/people/minus_28_and_falling/sounds/557299/
+  These three sources are CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+  Trimmed, pitch and level calibrated, filtered, faded and encoded by
+  dev/sound-lab/independent/bank.py.txt. Direction of pick travel is scored by Interval.
+
+
 acoustic-*.mp3 / acoustic.json: Meta Open Sound steel-string guitar (Meta Platforms, Inc.), CC0-1.0.
   https://github.com/facebookincubator/Meta-open-sound/tree/251c0be57d5d1b3242b91f53e0cde62ab1cb42d9
 nylon-*.mp3 / nylon.json: Meta Open Sound nylon-string guitar (Meta Platforms, Inc.), CC0-1.0.

@@ -149,7 +149,7 @@
       const iface = devs.find((d) => looksLikeInterface(d.label));
       if (iface && (!cur || iface.deviceId !== cur.deviceId) && iface.groupId !== (cur && cur.groupId)) {
         prefs.deviceId = iface.deviceId; prefs.deviceLabel = cleanLabel(iface.label); save();
-        S.note = `Using ${prefs.deviceLabel}. Plug your guitar into an instrument input.`;
+        S.note = `Using ${prefs.deviceLabel}. Plug your instrument into an instrument input.`;
         return start(iface.deviceId);
       }
     }
@@ -211,7 +211,7 @@
     const m = S.strings[i];
     if (m == null) return;
     S.ringIdx = i;
-    try { app().audio && app().audio.audition([m], { src: 'tuner' }); } catch (e) {}
+    try { app().audio && app().audio.audition([m], { src: 'tuner', a4: prefs.a4 }); } catch (e) {}
     const k = S.ui.keys && S.ui.keys[i];
     if (k) { k.classList.add('is-ringing'); clearTimeout(k._t); k._t = setTimeout(() => k.classList.remove('is-ringing'), 1500); }
     if (!quiet) render();
@@ -223,23 +223,55 @@
   }
   const soundOff = () => { try { return app().context && app().context.prefs && app().context.prefs().sound === false; } catch (e) { return false; } };
 
-  // ------------------------------------------------------------------ the meter
+  // ------------------------------------------------------------------ the meter (Folio cents vernier & seated stone)
   // position = pitch: flat left, sharp right; the scale opens out near the centre, where precision matters
   const pos = (c) => { const a = Math.min(Math.abs(c), 50) / 50; return 0.5 + 0.5 * Math.sign(c) * Math.pow(a, 0.7); };
-  function buildScale() {
-    const box = el('div', { class: 'ivtn-scale', 'aria-hidden': 'true' });
-    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 1000 24'); svg.setAttribute('preserveAspectRatio', 'none');
-    for (let c = -50; c <= 50; c += 5) {
-      const x = pos(c) * 1000, major = c === 0 || Math.abs(c) === 10 || Math.abs(c) === 25 || Math.abs(c) === 50;
-      const ln = document.createElementNS(NS, 'line');
-      ln.setAttribute('x1', x); ln.setAttribute('x2', x); ln.setAttribute('y1', c === 0 ? 0 : major ? 8 : 15); ln.setAttribute('y2', 24);
-      ln.setAttribute('class', c === 0 ? 'z' : major ? 'M' : 'm');
-      svg.append(ln);
+  function markPath(shape, M) {
+    if (window.IntervalMarks?.path) return window.IntervalMarks.path(shape, M);
+    const f = (n) => n.toFixed(2);
+    if (shape === 'diamond') { const r = M * 0.95; return `M0,${f(-r)}L${f(r)},0L0,${f(r)}L${f(-r)},0Z`; }
+    if (shape === 'square') { const a = M * 0.85; return `M${f(-a)},${f(-a)}H${f(a)}V${f(a)}H${f(-a)}Z`; }
+    if (shape === 'hex') {
+      let d = '';
+      for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3; d += (i ? 'L' : 'M') + f(M * 0.95 * Math.cos(a)) + ',' + f(M * 0.95 * Math.sin(a)); }
+      return d + 'Z';
     }
-    box.append(svg);
-    for (const c of [-50, -25, -10, 10, 25, 50]) box.append(el('span', { class: 'ivtn-lab', style: `left:${(pos(c) * 100).toFixed(2)}%` }, c > 0 ? '+' + c : '−' + -c));
-    return box;
+    return `M${f(-M)},0 A${f(M)},${f(M)} 0 1,0 ${f(M)},0 A${f(M)},${f(M)} 0 1,0 ${f(-M)},0 Z`;
+  }
+  function buildScale() {
+    const NS = 'http://www.w3.org/2000/svg', sv = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v); return n; };
+    const xOf = (p) => 24 + p * 312;
+    const links = sv('g', { class: 'udf-l-links' });
+    const annos = sv('g', { class: 'udf-l-annos' });
+    const notes = sv('g', { class: 'udf-l-notes' });
+    links.append(sv('line', { x1: 24, y1: 50, x2: 336, y2: 50 }));
+    const cl = xOf(pos(-5)), cr = xOf(pos(5));
+    links.append(sv('path', { class: 'is-cradle', d: `M${cl.toFixed(1)},32 H${cr.toFixed(1)} M${cl.toFixed(1)},68 H${cr.toFixed(1)}` }));
+    for (let c = -50; c <= 50; c += 5) {
+      const x = xOf(pos(c)), major = c === 0 || Math.abs(c) === 10 || Math.abs(c) === 25 || Math.abs(c) === 50;
+      links.append(sv('line', { class: c === 0 ? 'is-heavy' : major ? '' : 'is-sub', x1: x.toFixed(1), x2: x.toFixed(1), y1: c === 0 ? 28 : major ? 34 : 42, y2: c === 0 ? 72 : major ? 66 : 58 }));
+    }
+    const sweep = sv('line', { class: 'is-ink-sweep', x1: 180, y1: 50, x2: 180, y2: 50 });
+    links.append(sweep);
+    for (const c of [-50, -25, -10, 0, 10, 25, 50]) {
+      const t = sv('text', { x: xOf(pos(c)).toFixed(1), y: 82, 'font-size': 10, 'text-anchor': 'middle' });
+      t.textContent = c === 0 ? '0' : (c > 0 ? '+' + c : '−' + -c);
+      annos.append(t);
+    }
+    const fl = sv('text', { x: 10, y: 54, 'font-size': 15, 'text-anchor': 'middle' }); fl.textContent = '♭';
+    const sh = sv('text', { x: 350, y: 54, 'font-size': 15, 'text-anchor': 'middle' }); sh.textContent = '♯';
+    annos.append(fl, sh);
+    const stone = sv('g', { class: 'udf-n k-note', 'data-id': 'visit:tuner-stone', transform: 'translate(180,50)' });
+    stone.__n = { kind: 'note', shape: 'circle' };
+    const stoneShape = sv('path', { class: 'udf-n-shape', d: markPath('circle', 13), 'data-radius': 13 });
+    const stoneLab = sv('text', { class: 'udf-n-label', 'font-size': 10, y: 3.5, 'text-anchor': 'middle' });
+    stone.append(stoneShape, stoneLab);
+    notes.append(stone);
+    const svg = sv('svg', { class: 'udf-neck', viewBox: '0 0 360 88', 'aria-hidden': 'true' });
+    svg.append(links, annos, notes);
+    const board = el('div', { class: 'udf-board iv-diagram-sheet ivtn-folio-board', 'data-diagram': 'tuner' },
+      el('div', { class: 'udf-scroller' }, svg));
+    return { board, sweep, stone, stoneShape, stoneLab, xOf };
   }
 
   // ------------------------------------------------------------------ build
@@ -258,9 +290,14 @@
     u.oct = el('span', { class: 'ivtn-oct' });
     u.big = el('div', { class: 'ivtn-big', 'aria-hidden': 'true' }, u.name, u.oct);
     u.cap = el('p', { class: 'ivtn-cap' });
-    u.ptr = el('div', { class: 'ivtn-ptr' });
-    u.slot = el('div', { class: 'ivtn-slot' }, el('span', { class: 'ivtn-end is-flat', 'aria-hidden': 'true' }, '♭'), el('span', { class: 'ivtn-end is-sharp', 'aria-hidden': 'true' }, '♯'), el('div', { class: 'ivtn-notch' }), u.ptr);
-    u.meter = el('div', { class: 'ivtn-meter', role: 'meter', 'aria-label': 'Tuning, in cents', 'aria-valuemin': '-50', 'aria-valuemax': '50', 'aria-valuenow': '0' }, buildScale(), u.slot);
+    const meterRig = buildScale();
+    u.meterBoard = meterRig.board;
+    u.ptr = meterRig.stone;
+    u.ptrShape = meterRig.stoneShape;
+    u.ptrLab = meterRig.stoneLab;
+    u.ptrSweep = meterRig.sweep;
+    u.xOf = meterRig.xOf;
+    u.meter = el('div', { class: 'ivtn-meter', role: 'meter', 'aria-label': 'Tuning, in cents', 'aria-valuemin': '-50', 'aria-valuemax': '50', 'aria-valuenow': '0' }, meterRig.board);
     u.play = key('Play', { kind: 'ivtn-play', onclick: () => ring(S.ringIdx) }, 'play');
     u.prev = key(null, { title: 'Previous string', 'aria-label': 'Previous string', 'data-k': 'tuner-str-prev', onclick: () => ring((S.ringIdx + S.strings.length - 1) % S.strings.length) }, 'prev');
     u.next = key(null, { title: 'Next string', 'aria-label': 'Next string', 'data-k': 'tuner-str-next', onclick: () => ring((S.ringIdx + 1) % S.strings.length) }, 'next');
@@ -321,7 +358,7 @@
       if (S.mic === 'live' && !prefs.deviceId && devs.some((d) => looksLikeInterface(d.label))) {
         const iface = devs.find((d) => looksLikeInterface(d.label));
         prefs.deviceId = iface.deviceId; prefs.deviceLabel = cleanLabel(iface.label); save();
-        S.note = `${prefs.deviceLabel} connected. Plug your guitar into an instrument input.`;
+        S.note = `${prefs.deviceLabel} connected. Plug your instrument into an instrument input.`;
         return start(iface.deviceId);
       }
       renderInput();
@@ -379,7 +416,7 @@
   function renderOptions() {
     const u = S.ui;
     u.a4v.textContent = prefs.a4 + ' Hz';
-    u.a4note.textContent = prefs.a4 === 440 ? 'Concert pitch. Change it only to match a piano or a recording tuned elsewhere.' : 'Listen mode reads against A4 = ' + prefs.a4 + ' Hz. Reference notes in By ear still sound at 440.';
+    u.a4note.textContent = prefs.a4 === 440 ? 'Concert pitch. Change it only to match a piano or a recording tuned elsewhere.' : 'Listen and By ear both tune to A4 = ' + prefs.a4 + ' Hz.';
     u.target.set(prefs.target);
   }
   function renderStrings() {
@@ -425,7 +462,7 @@
       u.chans.append(seg('Which input', String(prefs.channel), opts, (v) => { prefs.channel = v; save(); pickChannel(true); }));
     }
     for (let c = 0; c < n; c++) u.lvl.append(el('div', { class: 'ivtn-lvl' + (A && A.ch === c ? ' is-on' : '') }, n > 1 ? el('span', { class: 'ivtn-lvl-n' }, String(c + 1)) : null, el('div', { class: 'ivtn-lvl-w' }, el('i', {}))));
-    u.inNote.textContent = S.note || (A && n > 1 && prefs.channel === 'auto' ? `Listening to input ${A.ch + 1}, the one with your guitar.` : '');
+    u.inNote.textContent = S.note || (A && n > 1 && prefs.channel === 'auto' ? `Listening to input ${A.ch + 1}, the one with your instrument.` : '');
   }
 
   const say = (big, small) => {
@@ -444,7 +481,7 @@
     u.body.dataset.mode = M();
     // the notice: why Listen is not listening
     const why = {
-      blocked: 'The microphone isn’t available here. Interval is running inside Claude, which doesn’t pass the microphone (or an audio interface) to pages. Tune by ear for now; Listen works when Interval runs as its own web app.',
+      blocked: 'The microphone isn’t available here: Interval is running inside another page, which doesn’t pass the microphone (or an audio interface) through. Tune by ear for now; Listen works when Interval runs as its own web app.',
       denied: 'Microphone access was declined. To use Listen, allow the microphone for this site in your browser’s settings, then tap Start listening.',
       nomic: 'No microphone or audio interface was found. Connect one, then tap Start listening.',
       busy: 'Another app is using the microphone or interface. Close it, then tap Start listening.',
@@ -471,10 +508,11 @@
     u.big.classList.toggle('is-quiet', target == null || (listen && !(r && r.live)));
     if (shown != null) { const n = SUP(shown); u.name.textContent = n.name; u.oct.textContent = n.oct; }
     else { u.name.textContent = '–'; u.oct.textContent = ''; }
-    u.over.textContent = chrom ? 'Any note' : idx != null ? `String ${strNum(idx)}${r && r.harmonic ? ' · 12th-fret harmonic' : ''}` : S.lock == null ? 'Auto · any string' : '';
+    const targetName = chrom ? 'Any note' : idx != null ? `String ${strNum(idx)}${r && r.harmonic ? ' · 12th-fret harmonic' : ''}` : 'Auto · any string';
+    u.over.textContent = `${targetName} · A4 = ${prefs.a4} Hz`;
     // the readout
     if (!listen) {
-      u.cap.textContent = `${Core.hz(S.strings[S.ringIdx] || 69, 440).toFixed(1)} Hz`;
+      u.cap.textContent = `${Core.hz(S.strings[S.ringIdx] || 69, prefs.a4).toFixed(1)} Hz`;
       u.play.querySelector('.iv-btn-t').textContent = 'Play ' + (S.names[S.ringIdx] || '');
       say('Play your string with it', soundOff() ? 'Sound is off in Settings, so the reference note is silent.' : 'Turn the peg slowly. The wobble between the two notes slows as they meet; when it stops, move on.');
       return;
@@ -513,11 +551,38 @@
   }
   function setPtr(c, live, seated) {
     const p = S.ptr;
-    if (c == null) { p.live = false; p.seated = false; p.target = p.target ?? 0.5; S.ui.ptr.classList.add('is-idle'); S.ui.ptr.classList.remove('is-seated'); return; }
-    p.target = pos(c); p.live = !!live;
-    S.ui.ptr.classList.toggle('is-idle', !live);
-    S.ui.ptr.classList.toggle('is-seated', !!seated);
-    S.ui.ptr.classList.toggle('is-far', Math.abs(c) > 50);
+    const setStone = (shape, cls, meta, txt, lift, glow) => {
+      S.ptrPose = { lift, glow };
+      if (!S.ui.ptr || !S.ui.ptrShape) return;
+      S.ui.ptr.__n = { kind: 'note', shape, ...meta };
+      if (S.ui.ptr.dataset.toneKey !== cls) {
+        S.ui.ptr.dataset.toneKey = cls;
+        const lit = S.ui.ptr.classList.contains('fo-lit');
+        S.ui.ptr.setAttribute('class', lit ? cls + ' fo-lit' : cls);
+      }
+      const nextD = markPath(shape, 13);
+      if (S.ui.ptrShape.getAttribute('d') !== nextD) S.ui.ptrShape.setAttribute('d', nextD);
+      if (S.ui.ptrLab && S.ui.ptrLab.textContent !== txt) S.ui.ptrLab.textContent = txt;
+      const x = S.ui.xOf ? S.ui.xOf(p.x ?? 0.5) : 180;
+      if (!window.IntervalLight?.pose?.(S.ui.meterBoard, 'visit:tuner-stone', { x, y: 50, lift, glow })) {
+        S.ui.ptr.setAttribute('transform', `translate(${x.toFixed(2)},50)`);
+      }
+    };
+    if (c == null) {
+      p.live = false; p.seated = false; p.target = p.target ?? 0.5;
+      setStone('circle', 'udf-n k-note', {}, '', 0, 0);
+      return;
+    }
+    p.target = pos(c); p.live = !!live; p.seated = !!seated;
+    if (!live) {
+      setStone('circle', 'udf-n k-note', {}, '', 0.4, 0);
+    } else if (seated) {
+      setStone('hex', 'udf-n k-note s-hex p-a', { tone: 'b' }, '0', -0.35, 0.78);
+    } else if (c < 0) {
+      setStone('square', 'udf-n k-tonic s-sq', { kind: 'tonic' }, '♭', 1.1, 0.18);
+    } else {
+      setStone('diamond', 'udf-n k-note s-dia', {}, '♯', 1.1, 0.18);
+    }
   }
 
   // ------------------------------------------------------------------ the loop: analyse at 25 Hz, draw every frame
@@ -563,7 +628,15 @@
     if (reduced()) { p.x = target; p.v = 0; }
     else { const w = 2 * Math.PI / 0.22, dt = Math.min(0.05, (t - (S._ft || t)) / 1000); const a = -w * w * (p.x - target) - 2 * w * p.v; p.v += a * dt; p.x += p.v * dt; }
     S._ft = t;
-    if (Math.abs((S._px ?? -1) - p.x) > 0.0005) { S._px = p.x; S.ui.ptr.style.left = (p.x * 100).toFixed(2) + '%'; }
+    const x = S.ui.xOf ? S.ui.xOf(p.x) : 180;
+    const moved = Math.abs((S._px ?? -999) - x) > 0.25;
+    if (moved && S.ui.ptr) {
+      S._px = x;
+      const pz = S.ptrPose || { lift: 0, glow: 0 };
+      if (!window.IntervalLight?.pose?.(S.ui.meterBoard, 'visit:tuner-stone', { x, y: 50, lift: pz.lift, glow: pz.glow, moving: Math.abs(p.target - p.x) > 0.002 })) {
+        S.ui.ptr.setAttribute('transform', `translate(${x.toFixed(2)},50)`);
+      }
+    }
   }
 
   // ------------------------------------------------------------------ open and close
@@ -599,7 +672,9 @@
     cancelAnimationFrame(S.raf); S.raf = 0;
     // reading tools v1: back to the lesson it came from, if the lesson is still open
     if (E.host && E.host.isConnected) { E.host.append(S.ui.body); renderAll(); if (E.vis) inline(true); return; }
-    try { const b = document.querySelector('[data-k="tuner"]'); b && b.focus(); } catch (e) {}
+    // Native dialog close restores the opener. Only fall back to the fork
+    // if that control vanished and nothing else took focus in the meantime.
+    if (document.activeElement === document.body) document.querySelector('[data-k="tuner"]')?.focus();
   }
 
   // ------------------------------------------------------------------ in a lesson (reading tools v1, dev/design/READING_TOOLS.md)
@@ -659,4 +734,22 @@
     document.head.append(el('style', { id: 'ivtn-css' }, css));
   }
 
-  root.IntervalTuner = { open, embed, close: () => S.dlg && S.dlg.close(), state: () => ({ mic: S.mic, mode: prefs.mode, inline: !!S.inline, home: S.dlg && S.dlg.open ? 'sheet' : E.host && E.host.isConnected ? 'lesson' : 'sheet', reading: S.reading, lock: S.lock, tuned: [...S.tuned], input: S.audio && { label: S.audio.label, nch: S.audio.nch, ch: S.audio.ch }, strings: S.strings.slice() }), prefs };
+  function previewCents(cents, seated = false) {
+    if (!S.built) return false;
+    S.ptr.target = cents == null ? 0.5 : pos(cents);
+    S.ptr.x = S.ptr.target;
+    S.ptr.v = 0;
+    S._px = -999;
+    if (S.ui.meter) {
+      S.ui.meter.setAttribute('aria-valuenow', String(Math.round(Math.max(-50, Math.min(50, cents || 0)))));
+    }
+    if (S.ui.read) S.ui.read.classList.toggle('has-reading', cents != null);
+    setPtr(cents, cents != null, seated);
+    if (cents != null && S.ui.cap && S.ui.say) {
+      S.ui.cap.textContent = seated ? 'on the note' : centsWord(cents);
+      S.ui.say.textContent = seated ? 'In tune' : cents < 0 ? 'Tune up' : 'Tune down';
+    }
+    return true;
+  }
+
+  root.IntervalTuner = { open, embed, previewCents, close: () => S.dlg && S.dlg.close(), state: () => ({ mic: S.mic, mode: prefs.mode, inline: !!S.inline, home: S.dlg && S.dlg.open ? 'sheet' : E.host && E.host.isConnected ? 'lesson' : 'sheet', reading: S.reading, lock: S.lock, tuned: [...S.tuned], input: S.audio && { label: S.audio.label, nch: S.audio.nch, ch: S.audio.ch }, strings: S.strings.slice() }), prefs };

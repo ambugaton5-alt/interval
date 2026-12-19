@@ -127,7 +127,7 @@ with sync_playwright() as p:
     ok("the test player moved to G through the app", chipG != chip0 and "G" in chipG, [chip0, chipG])
     data_section(pg)
     ok("Your data offers Back up, Copy and Restore", all(pg.locator(f'[data-k="{k}"]').count() == 1 for k in ("data-backup", "data-copy", "data-restore", "data-status")))
-    ok("it says there is no backup yet", "No backup yet" in pg.inner_text('[data-k="data-status"]'))
+    ok("it says there is no backup yet", "No verified backup yet" in pg.inner_text('[data-k="data-status"]'))
     box = pg.evaluate("()=>[...document.querySelectorAll('[data-k=\"data-backup\"],[data-k=\"data-copy\"]')].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]})")
     ok("its buttons are at least 40 px tall", all(h >= 40 for w, h in box), box)
     with pg.expect_download(timeout=8000) as dl:
@@ -139,7 +139,10 @@ with sync_playwright() as p:
     ok("Back up saves a dated .json file", re.fullmatch(r"interval-backup-\d{4}-\d\d-\d\d\.json", name) is not None, name)
     ok("the file is a backup the store reads", pg.evaluate("(t)=>IntervalStore.read(t).ok", saved))
     pg.wait_for_timeout(300)
-    ok("the status now names the day of the last backup", "Last backup:" in pg.inner_text('[data-k="data-status"]') and "saved" in pg.inner_text('[data-k="data-said"]').lower())
+    ok("download alone is unverified", "Download started" in pg.inner_text('[data-k="data-said"]') and not pg.evaluate("()=>IntervalStore.lastBackup()"))
+    pg.set_input_files('[data-k="data-verify-in"]', path)
+    pg.wait_for_function("()=>!!IntervalStore.lastBackup()")
+    ok("the reopened file is verified", "Last verified backup:" in pg.inner_text('[data-k="data-status"]'))
     ctx.close()
     # a fresh browser: another device, or the same app at another address
     ctx = H.phone(b, app); pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:160]))

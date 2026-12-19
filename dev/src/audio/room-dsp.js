@@ -36,6 +36,36 @@ class DrumRoom {
   }
 }
 
+/** Shared wooden studio live-room early reflections (6 cross-ear taps, 9..37 ms, 180-5200 Hz). */
+class LiveRoomER {
+  constructor() {
+    this.size = Math.round(0.044 * SR);
+    this.bL = new Float32Array(this.size); this.bR = new Float32Array(this.size); this.w = 0;
+    this.tl = [9.1, 13.4, 18.2, 23.7, 29.3, 35.1].map((m) => Math.round((m / 1000) * SR));
+    this.tr = [10.3, 14.8, 19.6, 25.1, 31.0, 36.8].map((m) => Math.round((m / 1000) * SR));
+    this.g = [0.22, -0.17, 0.14, -0.11, 0.085, -0.065];
+    this.hpL = bq('hp', 180, 0.7); this.hpR = bq('hp', 180, 0.7);
+    this.lpL = bq('lp', 5200, 0.65); this.lpR = bq('lp', 5200, 0.65);
+  }
+  process(L, R, n, amt, sL, sR) {
+    if (amt <= 0.001) return;
+    const bL = this.bL, bR = this.bR, sz = this.size, tl = this.tl, tr = this.tr, g = this.g;
+    for (let i = 0; i < n; i++) {
+      bL[this.w] = this.hpL.run(sL[i]); bR[this.w] = this.hpR.run(sR[i]);
+      let l = 0, r = 0;
+      for (let j = 0; j < 6; j++) {
+        let a = this.w - tl[j]; if (a < 0) a += sz;
+        let b = this.w - tr[j]; if (b < 0) b += sz;
+        // Alternate ipsilateral and cross-ear taps for realistic wooden room width
+        const xl = (j & 1) ? bR[a] : bL[a], xr = (j & 1) ? bL[b] : bR[b];
+        l += xl * g[j]; r += xr * g[j];
+      }
+      L[i] += this.lpL.run(l) * amt; R[i] += this.lpR.run(r) * amt;
+      if (++this.w >= sz) this.w = 0;
+    }
+  }
+}
+
 /** 8-line feedback delay network with stereo injection, early reflections and slowly modulated
  *  delay lengths (live AudioWorklet adapter) or still delay lengths (static convolution IR adapter). */
 class Fdn {

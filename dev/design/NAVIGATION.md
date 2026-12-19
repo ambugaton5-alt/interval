@@ -1,5 +1,34 @@
 # Interval · navigation, layers and controls (canon, 30 Nov 2026)
 
+> **16 December 2026 · [Interview decisions](../project/direction/README.md) · [Design guide](GUIDE.md) · [Current roadmap](../project/ROADMAP.md).** Use [Names and feel](../project/direction/NAMES.md) for concise controls and the separate teaching voice. Retain five places. Propose Library › Reference and Practice, direct Practice access from Home and explicit practice links from diagrams and marked bars. Jam owns Play, Write and Studio. Tools keeps existing Practice links. Keep reading independent. Use the new guide where earlier rules differ.
+
+## Home and the four sections · 13 Dec 2026
+
+This update takes precedence over the earlier placement and playback notes below.
+
+- Keep **Fretboard · Library · Home · Practice · Jam** in the same order on the phone bar and desktop rail. Home opens at the top in one tap. The other sections remember the last page. Tapping the selected section opens its index or scrolls it to the top. Browser Back follows history, with an open sheet dismissed first.
+- The app opens on Home without a route. Keep `#/stand` for existing bookmarks and accept `#/home`. Unknown sections and malformed links go to Home with a message. Keep Settings reachable in the header on phones and once on the rail on desktop. Find recognizes Home, the former name, pins, courses and course names.
+- The Library puts the player's current learning path first. Song studies expand below it. Reference goes straight to topics. A lesson that launches an exercise can pass `from=library/B03` to show a direct Lesson return. Save the reading position on departure.
+- Practice opens to **Exercises**. Keep all six skills visible and show only the selected skill’s two to five exercises. Each one goes directly to its suggested level. A new session starts on the last scored exercise’s skill, with Fretboard as the fallback. Changing the selection never changes progress.
+- **Courses** at `#/practice?tab=courses` lists all six courses as whole-row links with progress. Open a course to pick a numbered step, then start it. Put optional explanations, related exercises and lessons below the start control. A selected step survives the trip into an exercise and back.
+- Search both lists from either tab. Rank names ahead of incidental words. Clearing the search restores the skill. Show a compact resume link for unfinished daily work. The plan, swaps and completion live on [Home](STAND.md).
+- On the neck, keep Show, Labels and Listen visible. Distinguish the Boxes section from the Box display and Box system controls. *Superseded for the ⋯ by "Neck tools" below.*
+
+## Neck tools · 13 Dec 2026
+
+Research, inventory and before / after captures: [claude-dec13-neckmenu](../project/audit/claude-dec13-neckmenu/README.md). This takes precedence over rule 3's ⋯ and rule 5's "Layer 3, in ⋯".
+
+- The bar reads **View · Show · Labels · Box display · Listen · Tools**, then the Explore keys. **Tools** is a named menu with an icon; there is no unlabelled ⋯ on any neck. Jam's equivalent holds the band's settings and is named **Options**.
+- **One home per control.** Overlays (formula ribbon, matching notes, triads, octaves, the B-string seam, campanella, the scale behind a chord) live in **Show**. Box systems and their study outlines (rectangles and stacks, colour notes, three-chunk outlines, the fold lab) live in **Box display**. Mic or MIDI stays in Settings; the Listen key stays on the bar. Nothing appears in two menus.
+- **Tools holds four groups that never mix kinds:** Explore (Measure two notes, Compare with the parallel scale: ticks), This view (the page's own options, zoom, Describe, Focus mode, Upright neck on a phone), Take this view (Practice it, Jam over it, Read about it: links), Share (Copy a link, Save as a picture, Print a study sheet: actions). A neck shows only the groups it can use: Intervals and the hosted lenses carry their own options and Focus only.
+- **Explore is on the bar where there is room.** At 900 px and wider, Measure and Compare are keys after Tools. Narrower, they are the first group in Tools, and a key appears on the bar while either is on, so a mode that changes what a tap does is never on out of sight. Keys come after Tools so Tools never moves.
+- **On/off items carry a tick** (`checked`, `menuitemcheckbox`), never a "✓ " typed into the words. Item words are sentence case and say what happens ("Compare with C minor"), never the feature's internal name.
+- A running Jam band can continue while the player browses or taps a note. Keep **Stop**, the live musical cue and **Back to Jam** together until playback ends. A pending load or preview stays local. A competing audio example, tuner or exercise can take over. Returning to a section never starts the band automatically.
+
+See `dev/tests/navigation.cjs`, `today.cjs` and `tempo.cjs` for the browser checks. The [audit](../project/audit/home-dec13/index.html) shows the earlier interface and alternatives.
+
+## Historical guidance
+
 Source: the full app audit of 30 Nov 2026 ("Interval — Full App Audit" doc), Chris's go-ahead for all ten work sets,
 and the research below. This file supersedes any older note about tabs, sub-tabs or where a setting lives.
 

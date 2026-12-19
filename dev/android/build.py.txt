@@ -15,31 +15,108 @@ from xml.etree import ElementTree
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 EXE = ".exe" if os.name == "nt" else ""
+OPAL_VERSION = "11"
 
 
 def run(*args):
     subprocess.run(args, cwd=ROOT, check=True)
 
 
-def files():
+def opal_site(web):
+    """Build the private phone variant from the live sources, leaving web defaults alone."""
+    for folder in ("dev/src", "dev/content", "fonts", "paper", "inst", "kits", "rooms", "rig", "optics"):
+        shutil.copytree(ROOT / folder, web / folder)
+    for src in [ROOT / "dev/tools/build_node.mjs", *(ROOT / "dev/corpus").glob("*.mjs"),
+                *(p for p in ROOT.iterdir() if re.fullmatch(r"[\w-]+\.(js|json|css|svg|webmanifest)", p.name))]:
+        dst = web / src.relative_to(ROOT)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst)
+
+    # The live tracer and its HDR room are exclusive to desktop High.
+    scene = web / "dev/src/folio/opal/scene.js"
+    source, count = re.subn(r"/\*desktop-begin\*/.*?/\*desktop-end\*/", "", scene.read_text(encoding="utf8"), flags=re.S)
+    if count != 1 or "optics/crown.bin" in source:
+        raise ValueError("Review desktop optics boundary")
+    scene.write_text(source, encoding="utf8", newline="\n")
+    blocks = web / "dev/src/page/blocks"
+    def replace_once(name, before, after):
+        path = blocks / name
+        code = path.read_text(encoding="utf8")
+        if code.count(before) != 1:
+            raise ValueError(f"Review phone variant in {name}: {before}")
+        path.write_text(code.replace(before, after), encoding="utf8", newline="\n")
+
+    capable = "(typeof DecompressionStream==='function' && typeof WebGL2RenderingContext==='function')"
+    quality = "07-iv-quality.js"
+    replace_once(quality, "if (!P.strong) return t[0];",
+                 f"if (kind === 'visual') return {capable} ? t[1] : t[0];\n    if (!P.strong) return t[0];")
+    replace_once(quality, "Math.min(3, Math.max(2, d * 1.5))", "Math.min(2.5, Math.max(2, d))")
+    replace_once(quality, "16e6 : 6e6", "8e6 : 6e6")
+    replace_once("19-fw-script.js", "window.IntervalQuality?.probe().desk", capable)
+    for mode in ("build", "check"):
+        subprocess.run(["node", "dev/tools/build_node.mjs", mode], cwd=web, check=True)
+
+
+def shell_paths(web):
+    worker = (web / "sw.js").read_text(encoding="utf8")
+    return json.loads(re.search(r"SHELL_URLS=(\[.*?\])", worker)[1])
+
+
+def files(web=ROOT, opal=False):
     # Use the same runtime allowlist as the web build. Release metadata describes
     # a different, published snapshot. Android loads directly from its signed APK.
-    worker = (ROOT / "sw.js").read_text(encoding="utf8")
-    paths = json.loads(re.search(r"SHELL_URLS=(\[.*?\])", worker)[1])
+    paths = shell_paths(web)
+    if web != ROOT and not opal:
+        # The trial's on-demand texture is outside the worker's root extensions.
+        script = (web / "folio-lit.js").read_text(encoding="utf8")
+        [glaze] = re.findall(r"glaze-[a-f0-9]{12}\.webp", script)
+        digest = hashlib.sha256((web / glaze).read_bytes()).hexdigest()
+        if glaze != f"glaze-{digest[:12]}.webp":
+            raise ValueError("Studio texture mismatch")
+        paths.append("./" + glaze)
     assets = {"assets/export.js": HERE / "export.js"}
+    if opal:
+        # recording.html is the desktop loopback iframe. Android opens the
+        # remote player directly. Every other shell dependency must carry over.
+        if set(paths) != set(shell_paths(ROOT)) - {"./recording.html"}:
+            raise ValueError("Review Android shell differences against the checked app")
+        script = (web / "optics/folio.js").read_text(encoding="utf8")
+        page = (web / "index.html").read_text(encoding="utf8")
+        fields = ["fibre", "lens", "field-stop"] + [
+            f"{theme}-{layer}" for theme in ("day", "night") for layer in ("light", "shadow", "face", "aux")]
+        for name in ["folio.js", *(field + ".bin" for field in fields)]:
+            rel = "optics/" + name
+            digest = hashlib.sha256((web / rel).read_bytes()).hexdigest()[:10]
+            if f"{rel}?v={digest}" not in (page if name == "folio.js" else script):
+                raise ValueError(f"Unmatched optical asset: {rel}")
+            assets["assets/www/" + rel] = web / rel
     for rel in paths:
         if rel == "./release.json":
             continue
         if not re.fullmatch(r"\./(?:(?:paper/(?:folio/)?|fonts/|rig/|rooms/))?[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.(?:html|js|css|json|svg|webmanifest|txt|woff2?|webp|png|wav|wasm)", rel):
             raise ValueError(rel)
-        assets["assets/www/" + rel[2:]] = ROOT / rel
+        assets["assets/www/" + rel[2:]] = web / rel
     for directory in ("inst", "kits"):
-        for p in (ROOT / directory).iterdir():
+        for p in (web / directory).iterdir():
             if re.fullmatch(r"[a-zA-Z0-9_-]+\.(?:json|mp3)|CREDITS-guitars\.txt", p.name):
                 assets[f"assets/www/{directory}/{p.name}"] = p
-    for path in assets.values():
-        if not path.resolve().is_relative_to(ROOT) or not path.stat().st_size:
+    # The lesson voice is loaded on demand and lives below the instrument
+    # directory. Ship only the takes referenced by the app's manifest.
+    if "./tess.js" in paths:
+        manifest = web / "inst/tess/v1.json"
+        assets["assets/www/inst/tess/v1.json"] = manifest
+        for row in json.loads(manifest.read_text(encoding="utf8")).values():
+            for take in ("A", "B"):
+                clip = row[take]
+                if not re.fullmatch(r"[AB]-[a-z0-9-]+\.mp3", clip) or not clip.startswith(take + "-"):
+                    raise ValueError(f"Invalid lesson take: {clip}")
+                assets["assets/www/inst/tess/" + clip] = manifest.parent / clip
+    for name, path in assets.items():
+        if not path.resolve().is_relative_to(HERE if name == "assets/export.js" else web) or not path.stat().st_size:
             raise ValueError(path)
+        if opal and name not in {"assets/export.js", "assets/www/index.html", "assets/www/optics/folio.js"}:
+            if path.read_bytes() != (ROOT / path.relative_to(web)).read_bytes():
+                raise ValueError(f"Android asset differs from the checked app: {name}")
     return assets
 
 
@@ -75,7 +152,20 @@ def main():
     cli.add_argument("--keys", type=Path, required=True)
     cli.add_argument("--init-key", action="store_true")
     cli.add_argument("--full", action="store_true")
+    porcelain = cli.add_mutually_exclusive_group()
+    porcelain.add_argument("--porcelain", dest="porcelain", action="store_const", const="2",
+                           help="Build Interval Porcelain Preview 2 (Studio 03)")
+    porcelain.add_argument("--porcelain3", dest="porcelain", action="store_const", const="3",
+                           help="Build Interval Porcelain Preview 3 (Studio 04)")
+    porcelain.add_argument("--opal", dest="porcelain", action="store_const", const=OPAL_VERSION,
+                           help="Build Interval Porcelain with all recordings")
+    porcelain.add_argument("--opal-standard", action="store_true",
+                           help="Build Porcelain with Standard sounds and separate optional packs")
+    porcelain.add_argument("--opal-both", action="store_true",
+                           help="Build both Porcelain installers from the same checked snapshot")
     args = cli.parse_args()
+    if args.opal_standard or args.opal_both:
+        args.porcelain = OPAL_VERSION
     tools = args.tools.resolve()
     java = args.jdk.resolve() / "bin"
     platform = args.platform.resolve() / "android.jar"
@@ -97,12 +187,50 @@ def main():
     if not key.exists() or not password.exists():
         raise FileNotFoundError("Missing signing key. Use --init-key only for a new app.")
     run("node", "dev/tools/build_node.mjs", "check")
-    assets = files()
+    if args.porcelain == OPAL_VERSION:
+        page = (ROOT / "index.html").read_bytes()
+        with tempfile.TemporaryDirectory(prefix="interval-opal-") as tmp:
+            web = Path(tmp)
+            opal_site(web)
+            assets = files(web, True)
+            run("node", "dev/tools/build_node.mjs", "check")
+            if page != (ROOT / "index.html").read_bytes():
+                raise ValueError("App changed while preparing the phone build")
+            print("Desktop page SHA256", hashlib.sha256(page).hexdigest())
+            print("Android page SHA256", hashlib.sha256((web / "index.html").read_bytes()).hexdigest())
+            for full in ([False, True] if args.opal_both else [not args.opal_standard]):
+                args.full = full
+                package(args, tools, java, platform, key, password, web, assets.copy())
+    elif args.porcelain:
+        # Use the checked disposable marker family build without changing the website.
+        studio = {"2": "v3", "3": "v4"}[args.porcelain]
+        script = f"process.stdout.write(require('./dev/render/truth/set-1121/jam/build.cjs').build('{studio}').dir)"
+        web = Path(subprocess.check_output(["node", "-e", script], cwd=ROOT, text=True).splitlines()[-1]).resolve()
+        if web.parent != Path(tempfile.gettempdir()).resolve() or not re.fullmatch(r"interval-porcelain-[A-Za-z0-9_-]+", web.name):
+            raise ValueError("Unexpected trial directory")
+        try:
+            package(args, tools, java, platform, key, password, web)
+        finally:
+            shutil.rmtree(web)
+    else:
+        package(args, tools, java, platform, key, password, ROOT)
+
+
+def package(args, tools, java, platform, key, password, web, assets=None):
+    opal = args.porcelain == OPAL_VERSION
+    no_shortcuts = opal and args.full
+    if assets is None:
+        assets = files(web, opal)
     manifest = HERE / "AndroidManifest.xml"
     version = ElementTree.parse(manifest).getroot().attrib["{http://schemas.android.com/apk/res/android}versionCode"]
     out = HERE / "out"
-    out.mkdir(exist_ok=True)
+    if args.porcelain:
+        out = out / "porcelain"
+        version = args.porcelain
+    out.mkdir(parents=True, exist_ok=True)
     variant = "Full" if args.full else "Preview"
+    if args.porcelain:
+        variant = "Porcelain-Full" if args.full else "Porcelain"
     name = f"Interval-Android-{variant}-{version}.apk"
     hashes = [] if args.full else sound_packs(assets, out, version)
     aapt = tools / ("aapt2" + EXE)
@@ -116,9 +244,34 @@ def main():
         dex.mkdir()
         generated = work / "PackHashes.java"
         generated.write_text("package app.interval.mobile.preview; final class PackHashes { "
+                             f"static final boolean OPAL = {str(opal).lower()}; "
                              "static final String[] VALUES = {" + ", ".join(map(json.dumps, hashes)) + "}; }")
         unsigned, aligned, signed = work / "unsigned.apk", work / "aligned.apk", work / name
-        run(aapt, "compile", "--dir", HERE / "res", "-o", work / "resources.zip")
+        resources = HERE / "res"
+        if args.porcelain:
+            # Separate application data, but keep the compiled Java namespace.
+            tree = ElementTree.parse(manifest)
+            ns = "{http://schemas.android.com/apk/res/android}"
+            tree.getroot().set("package", "app.interval.mobile.porcelain")
+            tree.getroot().set(ns + "versionCode", version)
+            tree.getroot().set(ns + "versionName", "1.0-preview." + version)
+            tree.find("application").set(ns + "label", "Interval Porcelain")
+            tree.find("application/activity").set(ns + "name", "app.interval.mobile.preview.IntervalActivity")
+            if no_shortcuts:
+                activity = tree.find("application/activity")
+                activity.remove(activity.find("meta-data"))
+            manifest = work / "AndroidManifest.xml"
+            tree.write(manifest, encoding="utf-8")
+            resources = work / "res"
+            shutil.copytree(HERE / "res", resources, ignore=shutil.ignore_patterns("shortcuts.xml") if no_shortcuts else None)
+            if opal and not args.full:
+                shortcut = resources / "xml/shortcuts.xml"
+                xml = ElementTree.parse(shortcut)
+                xml.find("shortcut/intent").set(ns + "targetPackage", "app.interval.mobile.porcelain")
+                xml.write(shortcut, encoding="utf-8")
+            if not opal:
+                shutil.copyfile(HERE / "porcelain-shortcuts.xml", resources / "xml/shortcuts.xml")
+        run(aapt, "compile", "--dir", resources, "-o", work / "resources.zip")
         run(aapt, "link", "-I", platform, "--manifest", manifest, "-o", unsigned, work / "resources.zip")
         run(java / ("javac" + EXE), "-encoding", "UTF-8", "-source", "8", "-target", "8",
             "-bootclasspath", str(platform) + os.pathsep + str(tools / "core-lambda-stubs.jar"),
@@ -140,6 +293,8 @@ def main():
         run(*signer, "verify", "--verbose", "--print-certs", signed)
         run(align, "-c", "4", signed)
         run(aapt, "dump", "badging", signed)
+        if args.porcelain and not no_shortcuts:
+            run(aapt, "dump", "xmltree", signed, "--file", "res/xml/shortcuts.xml")
         with zipfile.ZipFile(signed) as apk:
             entries = apk.namelist()
             if len(entries) != len(set(entries)) or {s for s in entries if s.startswith("assets/")} != set(assets) - {"classes.dex"}:

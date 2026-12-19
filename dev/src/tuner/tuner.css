@@ -23,25 +23,9 @@
 .iv .ivtn-big.is-quiet .ivtn-oct{color:var(--c-ink-3)}
 .iv .ivtn-cap{margin:6px 0 0;min-height:22px;font-size:var(--iv-t-m, 15px);color:var(--c-ink-2);font-variant-numeric:tabular-nums}
 
-/* the meter: a printed scale, a slot cut into the sheet, an ink card riding in it */
-.iv .ivtn-meter{margin:18px 0 0;padding:0 2px}
-.iv .ivtn-scale{position:relative;height:42px}
-.iv .ivtn-scale svg{position:absolute;left:0;top:0;width:100%;height:24px;overflow:visible}
-.iv .ivtn-scale line{stroke:var(--c-ink);vector-effect:non-scaling-stroke}
-.iv .ivtn-scale line.m{stroke-width:1;opacity:.38}
-.iv .ivtn-scale line.M{stroke-width:1.5;opacity:.72}
-.iv .ivtn-scale line.z{stroke-width:2.2}
-.iv .ivtn-lab{position:absolute;top:26px;transform:translateX(-50%);font-size:var(--iv-t-xs, 11px);color:var(--c-ink-3);font-variant-numeric:tabular-nums}
-.iv .ivtn-end{position:absolute;top:50%;transform:translateY(-52%);font-size:var(--iv-t-m, 15px);line-height:1;color:var(--c-ink-3)}
-.iv .ivtn-end.is-flat{left:9px}
-.iv .ivtn-end.is-sharp{right:9px}
-.iv .ivtn .ivtn-slot{position:relative;height:28px;margin:2px 0 0;border-radius:10px;background:var(--c-sunken);border-style:solid;border-width:0;border-color:transparent;box-shadow:var(--cp-well);border-image-source:var(--cp-bi-well);border-image-slice:22;border-image-width:11px;border-image-outset:0px;border-image-repeat:stretch}
-.iv .ivtn-notch{position:absolute;top:4px;bottom:4px;left:43.03%;width:13.93%;border-left:1.5px solid var(--c-ink-2);border-right:1.5px solid var(--c-ink-2);box-sizing:border-box}
-.iv .ivtn-notch::after{content:"";position:absolute;left:50%;top:5px;bottom:5px;width:0;border-left:1px solid var(--c-ink-3)}
-.iv .ivtn-ptr{position:absolute;top:3px;bottom:3px;left:50%;width:10px;margin-left:-5px;border-radius:3px;background:var(--c-ink);box-shadow:var(--cp-edge-ink,none),var(--cp-lift,0 1px 2px rgb(0 0 0/.25));transition:box-shadow var(--cp-dur-out,180ms) var(--fw-settle,ease),transform var(--cp-dur-out,180ms) var(--fw-settle,ease),background-color 120ms}
-.iv .ivtn-ptr.is-seated{box-shadow:var(--cp-edge-ink,none),var(--cp-press);transform:translate(.35px,.45px);transition-duration:var(--cp-dur-in,70ms)}
-.iv .ivtn-ptr.is-idle{background:transparent;box-shadow:inset 0 0 0 1.5px var(--c-ink-3)}
-.iv .ivtn-read:not(.has-reading) .ivtn-ptr{opacity:.7}
+/* the meter: Folio cents vernier plate and seated porcelain stone */
+.iv .ivtn-meter{margin:14px auto 0;padding:0;max-width:440px}
+.iv .ivtn-folio-board{--iv-diag-h:88px;width:100%}
 .iv .ivtn-say{margin:16px 0 0;min-height:32px;font-size:26px;line-height:1.2;font-weight:600;letter-spacing:-.012em}
 .iv .ivtn-det{margin:4px auto 0;max-width:34ch;min-height:22px;font-size:var(--iv-t-m, 15px);line-height:1.45;color:var(--c-ink-2)}
 .iv .ivtn .ivtn-start{margin:20px auto 2px;min-height:48px;padding:0 20px;display:inline-flex;gap:8px;align-items:center}
@@ -113,6 +97,13 @@
   .iv .ivtn-strings{margin-top:14px}
 }
 @media (min-width: 900px) { .iv .ivtn-big{font-size:112px} }
+:root[data-short] .iv .ivtn-top{margin:6px 0 0}
+:root[data-short] .iv .ivtn-read{margin:10px 0 0}
+:root[data-short] .iv .ivtn-big{font-size:88px}
+:root[data-short] .iv .ivtn-meter{margin:8px auto 0}
+:root[data-short] .iv .ivtn-say{margin:10px 0 0;min-height:28px;font-size:23px}
+:root[data-short] .iv .ivtn .ivtn-start{margin:12px auto 0;min-height:44px}
+:root[data-short] .iv .ivtn-strings{margin:14px 0 4px}
 
 /* reading tools v1: the same tuner, on a lesson's page (dev/design/READING_TOOLS.md). The card around it is the reading's
    figure; the tuner keeps its own print and keys, a size down, so the meter and the strings sit inside one screen. */

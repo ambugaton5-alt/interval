@@ -9,7 +9,7 @@
   window.__ivTermsData = 'terms.json?v=@@HASH:terms.json@@';
   function load() {
     return p || (p = new Promise(function (ok, no) {
-      if (window.IVTerms) return window.IVTerms.ready.then(ok, no);
+      if (window.IVTerms) return window.IVTerms.ready.then(ok, function (e) { p = null; no(e); });
       var s = document.createElement('script');
       s.src = SRC;
       s.onload = function () { window.IVTerms ? window.IVTerms.ready.then(ok, function (e) { p = null; no(e); }) : no(new Error('terms.js did not define IVTerms')); };
@@ -53,6 +53,8 @@
   document.addEventListener('input', function (ev) {
     var i = ev.target;
     if (!i || !i.closest || !i.closest('.iv-lx-search')) return;
-    load().then(function (T) { setTimeout(function () { T.libSearch(i); }, 170); }, warn);
+    clearTimeout(searchTimer);
+    load().then(function (T) { clearTimeout(searchTimer); searchTimer = setTimeout(function () { T.libSearch(i); }, 170); }, warn);
   }, true);
+  var searchTimer = 0;
 })();

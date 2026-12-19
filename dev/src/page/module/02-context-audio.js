@@ -5,9 +5,10 @@ function So({ storage: t = ba() } = {}) {
   let o = new Set(),
     s = [],
     i = (r, keys = null) => o.forEach((c) => c({ kind: r, keys, context: e, prefs: n })),
-    a = () => {
+    a = (includePrefs = false) => {
       try {
-        (t?.setItem(vs.context, JSON.stringify(e)), t?.setItem(vs.prefs, JSON.stringify(n)));
+        t?.setItem(vs.context, JSON.stringify(e));
+        if (includePrefs) t?.setItem(vs.prefs, JSON.stringify(n));
       } catch {}
     };
   return {
@@ -24,20 +25,32 @@ function So({ storage: t = ba() } = {}) {
       let r = s.pop();
       return r ? ((e = r.before), a(), i("context"), r) : null;
     },
-    setPrefs(r) {
-      let keys = Object.keys(r || {});
-      ((n = { ...n, ...r }), a(), i("prefs", keys));
+    setPrefs(r, { requireSave = false } = {}) {
+      // A display change must not write this tab's instrument or overwrite a
+      // newer mute in another tab. Keep the usual in-memory fallback for edits.
+      let saved = false;
+      try {
+        if (t) {
+          const current = JSON.parse(t.getItem(vs.prefs) || "{}");
+          t.setItem(vs.prefs, JSON.stringify({ ...current, ...r }));
+          saved = true;
+        }
+      } catch {}
+      if (requireSave && !saved) return false;
+      n = { ...n, ...r };
+      i("prefs", Object.keys(r || {}));
+      return saved;
     },
     reset() {
       let r = { ctx: e, prefs: n };
       return (
         (e = structuredClone(Rn)),
         (n = structuredClone(xo)),
-        a(),
+        a(true),
         i("context"),
         i("prefs"),
         () => {
-          (({ ctx: e, prefs: n } = r), a(), i("context"), i("prefs"));
+          (({ ctx: e, prefs: n } = r), a(true), i("context"), i("prefs"));
         }
       );
     },
@@ -141,8 +154,8 @@ function ks({ volume: t = 0.55 } = {}) {
     },
   };
 }
-function $s(t, e, { seed: n = 1 } = {}) {
-  let o = 440 * Math.pow(2, (e - 69) / 12),
+function $s(t, e, { seed: n = 1, a4: A = 440 } = {}) {
+  let o = A * Math.pow(2, (e - 69) / 12),
     s = t / o,
     i = Math.min(2.6, 1.2 + 80 / o),
     a = Math.floor(t * i),
@@ -177,7 +190,20 @@ function $s(t, e, { seed: n = 1 } = {}) {
 }
 var ya = 0.12,
   ka = 25;
+// Set only during a board's onCell callback. A different pitch, an
+// ambiguous score or an unrelated audition has no physical contact.
+let keyContact;
+function inkContact(board, midi, s, f) {
+  const inst = board?.parentElement?.__udf?.instrument, open = inst?.midi?.[s];
+  if (!Number.isInteger(s) || !Number.isFinite(open)) return;
+  f ??= midi - open;
+  if (Number.isInteger(f) && open + f === midi && f >= Math.max(inst.capo || 0, inst.starts?.[s] || 0))
+    return { board, s, f };
+}
 function To(t) {
+  // Restore the band before the first unlock, including a saved mute.
+  const initial = t.prefs();
+  window.IntervalBand?.setVolume?.(initial.sound === false ? 0 : initial.volume ?? 0.8);
   let e = null,
     n = null,
     o = new Map(),
@@ -190,7 +216,7 @@ function To(t) {
     if (!k) return null;
     e = (() => {
       try {
-        window.IntervalBand?.unlock();
+        window.IntervalBand?.unlock(false);
         let b = window.IntervalBand?.transport?.ctx;
         if (b) return b;
       } catch {}
@@ -210,28 +236,33 @@ function To(t) {
     let k = r();
     k && k.state !== "running" && k.resume();
     try {
-      window.IntervalBand?.unlock();
+      window.IntervalBand?.unlock(false);
     } catch {}
   };
   (globalThis.addEventListener?.("pointerdown", c, { capture: !0 }),
     globalThis.addEventListener?.("keydown", c, { capture: !0 }));
   let d = () => t.prefs().sound && r();
-  function f(k) {
-    if (!o.has(k)) {
-      let T = $s(e.sampleRate, k, { seed: k * 7 + 3 }),
+  function f(k, a4 = 440) {
+    let key = a4 === 440 ? k : `${k}:${a4}`;
+    if (!o.has(key)) {
+      let T = $s(e.sampleRate, k, { seed: k * 7 + 3, a4 }),
         C = e.createBuffer(1, T.length, e.sampleRate);
-      (C.copyToChannel(T, 0), o.set(k, C));
+      (C.copyToChannel(T, 0), o.set(key, C));
     }
-    return o.get(k);
+    return o.get(key);
   }
   function p() {
     let k = e.createGain();
     return (k.connect(n), k);
   }
-  function u(k, T, C, { dur: L = 1.6, vel: _ = 0.8, str: Sx = null, exact: ex = !1 } = {}) {
-    if (window.IntervalBand?.note(T, C - e.currentTime, { vel: _, dur: L, str: Sx, exact: ex })) return;
+  function u(k, T, C, { dur: L = 1.6, vel: _ = 0.8, str: Sx = null, exact: ex = !1, releaseAt, contact, a4 = 440 } = {}) {
+    // Written string ends and their marker steps share this context. The
+    // local synth below also observes exact durations if the clocks differ.
+    const timed = releaseAt != null;
+    if (!(a4 && Math.abs(a4 - 440) > 0.05) && (!timed || window.IntervalBand?.transport?.ctx === e) &&
+        window.IntervalBand?.note(T, C - e.currentTime, { vel: _, dur: L, str: Sx, exact: ex, at: timed ? C : null, releaseAt, contact })) return;
     let q = e.createBufferSource();
-    q.buffer = f(T);
+    q.buffer = f(T, a4);
     let ee = e.createGain();
     if (ex) {
       const floor = Math.max(0.015, L),
@@ -243,20 +274,26 @@ function To(t) {
         q.connect(ee).connect(k),
         q.start(C),
         q.stop(C + floor + 0.015));
-      return;
-    }
-    (ee.gain.setValueAtTime(_ * 0.55, C),
+    } else (ee.gain.setValueAtTime(_ * 0.55, C),
       ee.gain.setTargetAtTime(0, C + L, 0.08),
       q.connect(ee).connect(k),
       q.start(C),
       q.stop(C + L + 0.6));
+    if (contact) {
+      if (i?.bus === k) i.localInk = true;
+      try { window.IntervalNib?.local?.(e, C, L, _, contact); } catch {}
+    }
   }
-  function m(k, T, C, { strum: L = 0.014, dur: _ = 1.6, vel: q = 0.7, down: ee = !0, strings: ss = null, exact: ex = !1 } = {}) {
+  function m(k, T, C, { strum: L = 0.014, dur: _ = 1.6, vel: q = 0.7, down: ee = !0, strings: ss = null, exact: ex = !1, contact } = {}) {
     // the hand v1: a chord is strummed by the band's guitarist's hand when the recorded guitar is ready
-    if (T.length > 1 && window.IntervalBand?.strum?.(T, C - e.currentTime, { vel: q, down: ee, dur: _, roll: L, strings: ss, exact: ex })) return;
-    (ee ? [...T].sort((D, V) => D - V) : [...T].sort((D, V) => V - D)).forEach((D, V) =>
-      u(k, D, C + V * L, { dur: _, vel: q * (1 - V * 0.04), exact: ex }),
+    if (T.length > 1 && window.IntervalBand?.strum?.(T, C - e.currentTime, { vel: q, down: ee, dur: _, roll: L, strings: ss, exact: ex, contact })) return;
+    // Sort indices so a unison keeps both fingering positions.
+    T.map((_, j) => j).sort((a, b) => ee ? T[a] - T[b] : T[b] - T[a]).forEach((j, V) =>
+      u(k, T[j], C + V * L, { dur: _, vel: q * (1 - V * 0.04), exact: ex, contact: singleContact(contact, j) }),
     );
+  }
+  function singleContact(contact, j) {
+    return contact && { board: contact.board, ...contact.positions[j], dir: contact.dir };
   }
   let h = null;
   function w() {
@@ -268,8 +305,8 @@ function To(t) {
     }
     return h;
   }
-  function y(k, T, C, L = 0.8) {
-    if (window.IntervalBand?.drum(T, C - e.currentTime, L)) return;
+  function y(k, T, C, L = 0.8, timed = false) {
+    if (window.IntervalBand?.drum(T, C - e.currentTime, L, timed && window.IntervalBand.transport?.ctx === e ? C : null)) return;
     let _ = e.createGain();
     if ((_.connect(k), T === "kick")) {
       let D = e.createOscillator();
@@ -330,8 +367,11 @@ function To(t) {
     try {
       window.IntervalBand?.stopNotes();
     } catch {}
+    // A local score can stop before a band node exists to send a retire.
+    if (T.localInk) try { window.IntervalNib?.stop?.(e); } catch {}
     if (((i = null), T.timers.forEach(clearTimeout), clearInterval(T.tick), e)) {
       let C = e.currentTime;
+      T.speech?.forEach(source => source.stop(C + k / 1e3));
       (T.bus.gain.cancelScheduledValues(C),
         T.bus.gain.setValueAtTime(T.bus.gain.value, C),
         T.bus.gain.linearRampToValueAtTime(0, C + k / 1e3),
@@ -360,6 +400,7 @@ function To(t) {
     },
     isExternal: () => i?.kind === "external",
     unlock: c,
+    decodeSpeech: bytes => r().decodeAudioData(bytes),
     isPlaying: () => !!i,
     current: () => a,
     setVolume: (k) => {
@@ -371,13 +412,14 @@ function To(t) {
     onTransport(k) {
       return (s.add(k), () => s.delete(k));
     },
-    audition(k, { strum: T = 0.012, src: S = "audition" } = {}) {
+    audition(k, { strum: T = 0.012, src: S = "audition", contact = keyContact, a4 = 440 } = {}) {
       let _ = [].concat(k);
       if (window.IntervalFeel?.pressed?.(_)) return;
       if (!d()) return;
       let C = n,
         L = e.currentTime + 0.002;
-      _.length > 1 ? m(C, _, L, { strum: T }) : u(C, _[0], L);
+      if (contact && !inkContact(contact.board, _[0], contact.s, contact.f)) contact = undefined;
+      _.length > 1 ? m(C, _, L, { strum: T }) : u(C, _[0], L, { contact, a4 });
       let ev = () =>
         globalThis.dispatchEvent?.(new CustomEvent("ivl-notes", { detail: { midis: _, vel: 0.7, dur: 1.2, src: S } }));
       S === "audition" ? ev() : setTimeout(ev, (window.IntervalFeel?.audioLatency(e) || 0) * 1e3);
@@ -389,11 +431,13 @@ function To(t) {
         owner: C = "Example",
         label: L = "",
         countIn: _ = 0,
+        onStart,
         onStep: q,
         onDone: ee,
         place: Q,
         href: D,
         exact: ex = !1,
+        inkBoard,
       } = {},
     ) {
       if ((v(40), !d())) return ee?.();
@@ -404,6 +448,20 @@ function To(t) {
       for (let J = 0; J < _; J++) y(V, J === 0 ? "accent" : "click", Ee + J * ce, 0.7);
       let U = Ee + _ * ce,
         re = U;
+      function position(J) {
+        if (!inkBoard) return;
+        const id = typeof J.id === "string" && /^(\d+):(\d+)$/.exec(J.id);
+        const s = J.pos?.s ?? (id ? +id[1] : J.str);
+        const contact = inkContact(inkBoard, J.midi, s, J.pos?.f ?? (id ? +id[2] : undefined));
+        if (contact && J.art === 'hammer-on') contact.art = J.art;
+        return contact;
+      }
+      function strokeContact(notes, down) {
+        if (!inkBoard) return;
+        const positions = notes.map(position);
+        if (positions.every((p, j) => p && p.s === notes[j].str))
+          return { board: inkBoard, positions: positions.map(({ s, f, art }) => ({ s, f, art })), dir: down ? 1 : -1 };
+      }
       // the hand v1: a strum a score writes out note by note (three or more notes on neighbouring strings, a few
       // hundredths of a beat apart, or notes at one instant) is one stroke of the band's guitarist's hand. Its lights
       // and steps stay where the score put them; only the sound is the hand's. A note that names its string plays there.
@@ -428,7 +486,7 @@ function To(t) {
         }
         shut();
       }
-      let Hin = new Set(), Hall = new Set();
+      let Hin = new Set(), Hall = new Set(), stroke = new Map();
       for (let H of Hs.values()) for (let J of H.all) Hall.add(J);
       // a tune written over the chords: a string the tune has just taken (up to 0.6 of a beat before the stroke, or
       // with it) is left to the tune, as one guitar would; the stroke plays the chord's other strings
@@ -436,22 +494,42 @@ function To(t) {
       for (let [J0, H] of Hs) {
         const P0 = U + J0.at * ce, dur = Math.max(...H.all.map((J) => Math.max(0.25, (J.len ?? 1) * ce * 1.1)));
         const play = H.all.filter((J) => !lone.some((N) => N.str === J.str && J0.at - N.at <= 0.6 && J0.at - N.at >= -0.06));
-        if (play.length >= 2 && window.IntervalBand?.strum?.(play.map((J) => J.midi), P0 - e.currentTime, { vel: 0.7, down: H.down, dur, strings: play.map((J) => J.str) }))
-          for (let J of H.all) Hin.add(J);
+        if (play.length >= 2 && window.IntervalBand?.strum?.(play.map((J) => J.midi), P0 - e.currentTime, { vel: 0.7, down: H.down, dur, strings: play.map((J) => J.str), contact: strokeContact(play, H.down) }))
+          for (let J of H.all) {
+            Hin.add(J);
+            if (play.includes(J)) stroke.set(J, dur);
+          }
       }
       for (let J of k) {
+        // An occupied melody string keeps ringing. It has no new contact.
+        if (Hin.has(J) && !stroke.has(J)) continue;
         let Pe = U + J.at * ce,
-          Ie = ex ? Math.max(0.015, (J.len ?? 1) * ce) : Math.max(0.25, (J.len ?? 1) * ce * 1.1),
+          Ie = stroke.get(J) ?? (ex ? Math.max(0.015, (J.len ?? 1) * ce) : Math.max(0.25, (J.len ?? 1) * ce * 1.1)),
           Vv = J.vel ?? 0.8;
-        (Hin.has(J)
+        const contact = J.midis
+          ? J.strings && strokeContact(J.midis.map((midi, j) => ({ midi, str: J.strings[j] })), J.down !== !1)
+          : position(J);
+        // A recorded voice replaces the instrument but retains its MIDI
+        // cues. A separate contact or spoken cue can sound alongside it.
+        const recorded = J.recording && J.recording instanceof AudioBuffer;
+        if (recorded || J.speech) for (const buffer of [J.recording, J.speech]) {
+          if (!(buffer instanceof AudioBuffer)) continue;
+          const source = e.createBufferSource();
+          source.buffer = buffer;
+          source.connect(V);
+          source.start(Pe);
+          (i.speech ||= []).push(source);
+        }
+        (recorded || Hin.has(J)
           ? 0
           : J.chunk
           ? (window.IntervalBand?.chunk?.(J.midis || (J.midi != null ? [J.midi] : [64]), Math.max(0, Pe - e.currentTime), { vel: Vv }) || y(V, "rim", Pe, Vv * 0.65))
           : J.midis
           ? ex
-            ? (window.IntervalBand?.strum?.(J.midis, Pe - e.currentTime, { vel: Vv, down: J.down !== !1, dur: Ie, roll: J.roll ?? 0.018, strings: J.strings || null, exact: !0 }) || J.midis.forEach((mm) => u(V, mm, Pe, { dur: Ie, vel: Vv, exact: !0 })))
-            : m(V, J.midis, Pe, { dur: Ie, vel: J.vel ?? 0.7, strings: J.strings || null, down: J.down !== !1, strum: J.roll ?? 0.014 })
-          : J.midi !== void 0 && u(V, J.midi, Pe, { dur: Ie, vel: Vv, str: J.str, exact: ex }),
+            ? (window.IntervalBand?.strum?.(J.midis, Pe - e.currentTime, { vel: Vv, down: J.down !== !1, dur: Ie, roll: J.roll ?? 0.018, strings: J.strings || null, exact: !0, contact }) || J.midis.forEach((mm, j) => u(V, mm, Pe, { dur: Ie, vel: Vv, exact: !0, contact: singleContact(contact, j) })))
+            : m(V, J.midis, Pe, { dur: Ie, vel: J.vel ?? 0.7, strings: J.strings || null, down: J.down !== !1, strum: J.roll ?? 0.014, contact })
+          : J.midi !== void 0 && u(V, J.midi, Pe, { dur: Ie, vel: Vv, str: J.str, exact: ex, contact,
+              releaseAt: ex && Number.isInteger(J.str) && Number.isFinite(J.end) && J.end > J.at ? U + J.end * ce : undefined }),
           (J.midis || J.midi !== void 0) &&
             x(Pe, () =>
               globalThis.dispatchEvent?.(
@@ -460,12 +538,14 @@ function To(t) {
                 }),
               ),
             ),
-          J.drum && y(V, J.drum, Pe, Vv),
-          x(Pe, () => q?.(J)),
+          J.drum && y(V, J.drum, Pe, Vv, ex && !!onStart),
+          x(Pe, () => q?.(J, Ie)),
           (re = Math.max(re, Pe + Ie)));
       }
       ($({ playing: !0, owner: C, label: L, beats: 0, beat: -1, tempo: T, place: Q, href: D }),
         x(re + 0.1, () => v(60)));
+      // A player can tap ahead of a scheduled beat, before its visual cue.
+      onStart?.({ context: e, start: U, secondsPerBeat: ce });
     },
     startTransport(k) {
       if ((v(40), !d())) return !1;
@@ -486,6 +566,7 @@ function To(t) {
           // the shared tempo drives it (so the dock may change it), or it keeps a tempo of its own
           follows: !k.tempo || !!k.followsTempo,
           place: k.place,
+          carryJam: !!k.carryJam,
           href: k.href,
         }));
       let Q = () => {
@@ -520,6 +601,7 @@ function To(t) {
                   tempo: D,
                   follows: !k.tempo || !!k.followsTempo,
                   place: k.place,
+                  carryJam: !!k.carryJam,
                   href: k.href,
                 }));
           }),
@@ -575,9 +657,9 @@ function $a(t) {
 }
 function wa(t) {
   let n = [
-    ["Stand", "Your lead sheet, today\u2019s set, pins and daily card", "#/stand", "fretboard", "stand home resume pins cue today daily card"],
+    ["Home", "Pinned music and recent discoveries", "#/stand", "home", "stand home resume pins pinned recent"],
     ["Fretboard", "Every note of the key on the neck", "#/fretboard", "fretboard", "neck explore"],
-    ["Library", "Lessons, reference and studies", "#/library", "library", "read lessons articles"],
+    ["Library", "Reference, guides and studies", "#/library", "library", "read lessons articles"],
     [
       "Library \xB7 Chord book",
       "Every grip for every chord, on the instrument in your hands",
@@ -595,11 +677,11 @@ function wa(t) {
       !0,
     ],
     [
-      "Practice",
-      "Short sessions that test what you know",
+      "Tools",
+      "Compare chords, find notes and explore sounds",
       "#/practice",
       "practice",
-      "exercise drill quiz ear training",
+      "tools toolbox compare chord changes notes",
     ],
     [
       "Jam",
@@ -612,7 +694,7 @@ function wa(t) {
        under the tab that took its job; the old words stay in the keywords, so "shapes" or "seams" still find them */
     [
       "Fretboard \xB7 Neck",
-      "The scale on the whole neck, roots in red; step from box to box",
+      "Follow the blue home squares from box to box across the neck",
       "#/fretboard",
       "fretboard",
       "neck whole neck scale shapes scale shapes positions step walk caged pentatonic 3 per string three notes per string 3nps map notes where",
@@ -644,8 +726,8 @@ function wa(t) {
     ],
     [
       "Fretboard \xB7 Neck: Same note elsewhere",
-      "Tap a note on the whole neck: rings mark everywhere it sounds again",
-      "#/fretboard/shapes?box=all",
+      "Tap a note to find the same pitch and its octaves",
+      "#/fretboard/shapes?box=all&matches=1",
       "fretboard",
       "same note elsewhere map notes octaves octave unison where repeats",
       !0,
@@ -691,16 +773,16 @@ function wa(t) {
       !0,
     ],
     [
-      "Fretboard \xB7 Harmony: Mode Rule",
-      "Modal slide rule: compare modes from the same root or the same notes",
+      "Fretboard \xB7 Harmony · Modes",
+      "Compare modes with the same root or the same notes",
       "#/fretboard/modes",
       "fretboard",
       "harmony modes mode rule mode atlas slide rule dorian lydian mixolydian phrygian aeolian locrian parallel relative chords stacked thirds exotic scales scale names melodic minor harmonic minor harmonic major altered lydian dominant phrygian dominant spanish gypsy hungarian byzantine hirajoshi neapolitan",
       !0,
     ],
     [
-      "Fretboard \xB7 Harmony: Fifths Compass",
-      "Circle of fifths: keyhole, modes, neighbours and chords by function",
+      "Fretboard \xB7 Harmony · Circle of fifths",
+      "Find nearby keys and the chords they share",
       "#/fretboard/keys",
       "fretboard",
       "harmony fifths compass circle of fifths keys key signature relative minor sharps flats",
@@ -731,10 +813,7 @@ function wa(t) {
       !0,
     ],
   ].map(([o, s, i, a, r, c]) => ({ group: "Go to", title: o, sub: s, href: i, icon: a, kw: r, deep: c }));
-  // practice v3: every exercise, and each level by name ("Name the changes", "Against the clock")
-  for (let x of PX3)
-    n.push({ group: "Go to", title: `Practice \xB7 ${x.title}`, sub: x.purpose, href: `#/practice/${x.id}`, icon: "practice", kw: `${x.kw} ${x.lv.join(" ").toLowerCase()}`, deep: !0 });
-  n.push({ group: "Go to", title: "Practice \xB7 Today", sub: "Three short rounds, mixed: what\u2019s due, what\u2019s weakest, then music", href: "#/practice/today", icon: "practice", kw: "today daily routine session warm up mixed", deep: !0 });
+  n.push(...ivTools.entries());
   return (
     n.push(
       {
@@ -778,6 +857,7 @@ function wa(t) {
         ["off", "off", "Back to full colour"],
       ].map(([v, name, sub]) => ({
         group: "Actions",
+        searchOnly: !0,
         title: `Colour check: ${name}`,
         sub,
         run: () => {
@@ -797,6 +877,7 @@ function wa(t) {
       },
       {
         group: "Actions",
+        searchOnly: !0,
         title: "Feel diagnostics",
         sub: "Tap-to-sound delay, light and sound sync, timing",
         run: () => window.IntervalFeel?.diagnostics?.open(),
@@ -806,26 +887,6 @@ function wa(t) {
     ),
     n
   );
-}
-/* app audit v1: Find's "Up next": the lesson your path is on (the one the Library's path card points at) and today's
-   practice. Reads the same records the Library and Practice keep; nothing new is stored. */
-function ivUpNext(t) {
-  let out = [];
-  try {
-    let lib = JSON.parse(IntervalStore.get("interval.library.v1") || "{}"),
-      seen = (lib && lib.visited) || {},
-      rd = new Map((t?.content?.readings ?? []).map((r) => [r.id, r])),
-      ps = ivMyPaths(window.__ivPathsAll),
-      p = ps.find((c) => c.items.some((id) => seen[id]) && c.items.some((id) => !seen[id])) || ps[0];
-    if (p) {
-      let k = p.items.findIndex((id) => !seen[id]),
-        id = p.items[k < 0 ? 0 : k],
-        r = rd.get(id);
-      r && out.push({ group: "Up next", title: r.title, sub: `${p.title} \u00B7 ${k <= 0 ? "start here" : `lesson ${k + 1} of ${p.items.length}`}`, href: `#/library/${id}`, icon: "library" });
-    }
-  } catch (err) {}
-  out.push({ group: "Up next", title: "Practice \u00B7 Today", sub: "Three short rounds, mixed: what\u2019s due, what\u2019s weakest, then music", href: "#/practice/today", icon: "practice" });
-  return out;
 }
 function xa(t) {
   let e = {};
@@ -840,20 +901,20 @@ function xa(t) {
     .filter(Boolean)
     .map((o) => ({ group: "Recent", title: o.title, sub: o.summary, href: `#/library/${o.id}`, icon: "library" }));
 }
-var Ma = ["Go to", "Chords", "Terms", "Readings", "Sections", "Actions"],
-  Sa = { "Go to": 4, Chords: 8, Terms: 5, Readings: 8, Sections: 5, Actions: 3 };
+var Ma = ["Go to", "Chords", "Tools", "Terms", "Readings", "Sections", "Actions"],
+  Sa = { "Go to": 4, Chords: 8, Tools: 3, Terms: 5, Readings: 8, Sections: 5, Actions: 3 };
 function Ao(t, e) {
   let scope = "all",
     scopes = window.ivFindScopes || [
       { id: "all", label: "All" },
-      { id: "practice", label: "Practice" },
+      { id: "practice", label: "Tools" },
       { id: "library", label: "Library" },
       { id: "terms", label: "Terms" },
       { id: "chords", label: "Chords" },
     ],
     n = l("input", {
       type: "search",
-      placeholder: "Find a lesson, exercise, term, chord, or key",
+      placeholder: "Find a tool, guide, term, chord or key",
       "aria-label": "Find",
       "aria-controls": "iv-find-list",
       "aria-autocomplete": "list",
@@ -893,6 +954,8 @@ function Ao(t, e) {
     );
   (s.addEventListener("click", (u) => u.target === s && s.close()), t.appendChild(s));
   let i = null,
+    loadingTerms = false,
+    indexedTerms = false,
     a = [],
     r = 0,
     paintScopes = () => {
@@ -910,9 +973,6 @@ function Ao(t, e) {
               onclick: () => {
                 scope = sc.id;
                 paintScopes();
-                if (scope === "terms" && window.ivTermsLoad && !window.ivTermsReady?.()) {
-                  window.ivTermsLoad().then(() => { i = null; a = d(n.value); r = 0; f(); }, () => {});
-                }
                 a = d(n.value);
                 r = 0;
                 f();
@@ -926,18 +986,22 @@ function Ao(t, e) {
     },
     c = () => {
       let u = wa(e).concat(window.ivExtraFind ? window.ivExtraFind() : [], window.ivTermsFind ? window.ivTermsFind() : []);
+      // titles v1 (14 Dec, Chris K4): one lesson keeps one title on every instrument, so a path lesson names its path
+      const inPath = new Map();
+      for (const p of e.content?.collections ?? []) if (p.kind === "path") for (const id of p.items || []) inPath.has(id) || inPath.set(id, p.title);
       for (let m of e.content?.readings ?? []) {
         let h = {
           lesson: "Lesson",
           reference: "Reference",
           song: "Learning songs",
+          howto: "How-to",
           study: "Study",
           question: "Question",
         }[m.kind];
         u.push({
           group: "Readings",
           title: m.title,
-          sub: `${h}${m.instrument === "ukulele" ? " \xB7 ukulele" : ""} \xB7 ${m.summary}`,
+          sub: `${inPath.get(m.id) || h + (m.instrument === "ukulele" ? " \xB7 ukulele" : "")} \xB7 ${m.summary}`,
           href: `#/library/${m.id}`,
           icon: "library",
           kw: `${(m.keywords || []).join(" ")} ${m.topic ?? ""} ${m.id}`,
@@ -963,8 +1027,24 @@ function Ao(t, e) {
         () => (i = null),
         () => {},
       );
-    !i && window.ivTermsLoad && !window.ivTermsReady?.() && (u.trim() || scope === "terms") && window.ivTermsLoad().then(() => (i = null, (a = d(n.value)), (r = 0), f()), () => {});
-    i ??= c();
+    // Terms and reading bodies load independently. The initial empty query
+    // already cached a list, so a populated index cannot stand in for readiness.
+    const ready = !!window.ivTermsReady?.();
+    if (!ready && !loadingTerms && window.ivTermsLoad && (u.trim() || scope === "terms")) {
+      loadingTerms = true;
+      window.ivTermsLoad().then(() => {
+        loadingTerms = false;
+        if (!s.open) return;
+        const selected = r > 0 && a[r];
+        a = d(n.value);
+        r = selected ? Math.max(0, a.findIndex(x => x.title === selected.title && x.href === selected.href)) : 0;
+        f();
+      }, () => { loadingTerms = false; });
+    }
+    if (!i || indexedTerms !== ready) {
+      i = c();
+      indexedTerms = ready;
+    }
     let m = u.trim().toLowerCase(),
       inScope = (x) => (window.ivFindMatchScope ? window.ivFindMatchScope(x, scope) : !0);
     if (!m) {
@@ -972,15 +1052,22 @@ function Ao(t, e) {
       if (scope === "terms") return i.filter((x) => inScope(x)).slice(0, 12);
       if (scope === "practice") return i.filter((x) => inScope(x)).slice(0, 14);
       if (scope === "library") return [...xa(e), ...i.filter((x) => x.group === "Readings").slice(0, 10)];
-      return [...ivUpNext(e), ...xa(e), ...i.filter((x) => x.group === "Go to" && !x.deep && !/^#\/(fretboard|library|practice|jam)$/.test(x.href || "")), ...i.filter((x) => x.group === "Actions")];
+      return [...xa(e), ...i.filter((x) => x.group === "Go to" && !x.deep && !/^#\/(fretboard|library|practice|jam)$/.test(x.href || "")), ...i.filter((x) => x.group === "Actions" && !x.searchOnly)];
     }
     let h = window.ivSearchTokens ? window.ivSearchTokens(m) : m.split(/[\s/]+/).filter(Boolean),
-      w = [];
+      w = [], music = window.ivMusicMatcher?.(u);
     if ((scope === "all" || scope === "chords") && window.ivFindChords) {
-      for (let ch of window.ivFindChords(u)) w.push(ch);
+      w.push(...window.ivFindChords(u));
     }
+    const task = window.ivSearchTask?.(m)?.task;
     for (let x of i) {
       if (!inScope(x)) continue;
+      if (task && x.task === task) { w.push({...x, score:650}); continue; }
+      if (music) {
+        const score = music(x.title) ? 40 : music(x.hay) ? 22 : music(x.sum) ? 8 : 0;
+        if (score) w.push({ ...x, score });
+        continue;
+      }
       let k = 0,
         T = x.title.toLowerCase();
       T === m ? (k += 200) : T.startsWith(m) && (k += 120);
@@ -1001,6 +1088,14 @@ function Ao(t, e) {
       }
       k && w.push({ ...x, score: k - (x.weak ? 15 : 0) });
     }
+    const direct = {home:"#/stand", stand:"#/stand", pins:"#/stand", pinned:"#/stand", tools:"#/practice", circle:"#/fretboard/keys", chords:"#/fretboard/chords"};
+    for (const hit of w) {
+      if (hit.group === "Go to" && (hit.title.toLowerCase() === m || hit.href === direct[m])) hit.score += 500;
+    }
+    if (m === "pins" || m === "pinned") {
+      const pins = w.find(hit => hit.href === "#/stand");
+      if (pins) Object.assign(pins, {title:"Pinned on Home", href:"#/stand?show=pins", sub:"Open your pinned music"});
+    }
     w.sort((x, k) => k.score - x.score);
     let y = [],
       v = scope === "all" ? $a(u) : null;
@@ -1011,19 +1106,39 @@ function Ao(t, e) {
         title: `Make ${x.name()} the key`,
         sub: "Every place follows; Undo is one tap away",
         icon: "key",
-        run: () =>
-          e.context.set(v) &&
-          e.receipt({
-            text: `${x.name()} is now the key`,
-            detail: "The fretboard, readings, practice and Jam all follow.",
-            undo: () => e.context.undo(),
-          }),
+        run: () => {
+          // Undo restores this key only: the shared history also holds tempo writes from the metronome and pulse.
+          let was = e.context.get();
+          return (
+            e.context.set(v) &&
+            e.receipt({
+              text: `${x.name()} is now the key`,
+              detail: "The fretboard, readings and Jam follow this key.",
+              undo: () => e.context.set({ tonic: was.tonic, scale: was.scale }),
+            })
+          );
+        },
       });
     }
     let $ = w[0];
-    $ && y.push({ ...$, group: scope === "all" ? "Best match" : $.group });
+    // Enter on a chord opens its grips. Changing every place's key is an
+    // explicit second choice, still first for a key with no matching chord.
+    if ($) {
+      const best = { ...$, group: scope === "all" ? "Best match" : $.group };
+      if ($.group === "Chords" && $.exact) y.unshift(best);
+      else y.push(best);
+    }
     for (let x of Ma) y.push(...w.filter((k) => k.group === x && k !== $).slice(0, scope === "all" ? Sa[x] : 14));
     return y;
+  }
+  function sel(w, scroll = false) {
+    if (w === r || w < 0 || w >= a.length) return;
+    o.querySelector(`#iv-find-${r}`)?.setAttribute("aria-selected", "false");
+    r = w;
+    let el = o.querySelector(`#iv-find-${r}`);
+    el?.setAttribute("aria-selected", "true");
+    n.setAttribute("aria-activedescendant", a.length ? `iv-find-${r}` : "");
+    scroll && el?.scrollIntoView({ block: "nearest" });
   }
   function f() {
     let u = null,
@@ -1039,9 +1154,7 @@ function Ao(t, e) {
               id: `iv-find-${w}`,
               "aria-selected": String(w === r),
               onclick: () => p(w),
-              onmousemove: () => {
-                r !== w && ((r = w), f());
-              },
+              onmousemove: () => sel(w),
             },
             Be(h.icon || "arrow"),
             l("div", { class: "iv-find-item-t" }, l("strong", null, h.title), h.sub ? l("span", null, h.sub) : null),
@@ -1059,6 +1172,16 @@ function Ao(t, e) {
                 scope === "all"
                   ? "Nothing matches that. Try a topic (\u201Ctriads\u201D), a chord (\u201CAm7\u201D), or a key (\u201Ca minor\u201D)."
                   : `Nothing in ${scopes.find((x) => x.id === scope)?.label || scope} matches that. Switch scope to All to search everywhere.`,
+                W({k:"find-reset", label:scope === "all" ? "Browse topics" : "Search all",
+                  onClick:()=>{
+                    if (scope === "all") n.value = "";
+                    scope = "all";
+                    paintScopes();
+                    a = d(n.value);
+                    r = 0;
+                    f();
+                    n.focus();
+                  }}),
               ),
             ],
       ),
@@ -1068,7 +1191,16 @@ function Ao(t, e) {
   }
   function p(u) {
     let m = a[u];
-    m && (s.close(), m.href && (location.hash = m.href.replace(/^#/, "")), m.run?.());
+    if (!m) return;
+    s.close();
+    if (m.href) {
+      if (location.hash === m.href && m.href === "#/stand") document.getElementById("iv-main").scrollTop = 0;
+      // Consume the temporary Find dialog entry. Back should reach the
+      // original screen once, without an extra stop on a closed dialog.
+      if (history.state?.ivSheet && location.hash !== m.href) location.replace(m.href);
+      else location.hash = m.href.replace(/^#/, "");
+    }
+    m.run?.();
   }
   return (
     paintScopes(),
@@ -1077,14 +1209,15 @@ function Ao(t, e) {
     }),
     n.addEventListener("keydown", (u) => {
       u.key === "ArrowDown"
-        ? (u.preventDefault(), (r = Math.min(a.length - 1, r + 1)), f())
+        ? (u.preventDefault(), sel(Math.min(a.length - 1, r + 1), true))
         : u.key === "ArrowUp"
-          ? (u.preventDefault(), (r = Math.max(0, r - 1)), f())
+          ? (u.preventDefault(), sel(Math.max(0, r - 1), true))
           : u.key === "Enter" && (u.preventDefault(), p(r));
     }),
     {
-      open(u = "", sc = "all") {
+      open(u = n.value, sc = scope) {
         ((scope = sc || "all"), paintScopes(), (n.value = u), (a = d(u)), (r = 0), f(), s.open || s.showModal(), n.focus());
+        n.select();
       },
       search: d,
       setScope(sc) {
@@ -1093,16 +1226,7 @@ function Ao(t, e) {
     }
   );
 }
-var Io = {
-    find: "#/practice/find-note?level=3",
-    "one-string": "#/practice/find-note?level=2",
-    ear: "#/practice/hear-interval",
-    degree: "#/library/E02",
-    "ps.root-bass": "#/library/E03",
-    "ps.mode-compare": "#/fretboard/modes",
-    "ps.transpose": "#/library/ML10",
-  },
-  Lt = {
+var Lt = {
     modes: "#/fretboard/modes",
     circle: "#/fretboard/keys",
     chords: "#/fretboard/chords",
@@ -1112,6 +1236,13 @@ var Io = {
     connections: "#/fretboard/shapes?box=all",
     rhythm: "#/jam",
   };
+// The old scene links are resolved at startup, before figure data arrives.
+// Alias only u10's known scenes and let the figure choose the active tuning.
+function ivU10Scene(example, id) {
+  if (example !== "uke-u10") return;
+  const scene = /^(explore|compare|transfer|why|try|recall|use)(?:-(?:high|low|baritone))?$/.exec(id)?.[1];
+  if (scene) return ({ why: "compare", try: "compare", recall: "compare", use: "explore" })[scene] || scene;
+}
 function jo(t, e) {
   let n = String(t || "/");
   try {
@@ -1132,15 +1263,17 @@ function jo(t, e) {
       let p = s && f.sections?.find((m) => m.id === s);
       if (p) return { to: `#/library/${f.id}?s=${p.id}`, exact: !0 };
       let u = /^example-(.+?)--(.+)$/.exec(s || "");
-      return u && Ca(e, f, u[1], u[2])
-        ? { to: `#/library/${f.id}?fig=${u[1]}&v=${u[2]}`, exact: !0 }
+      let scene = u && f.id === "u10" && ivU10Scene(u[1], u[2]);
+      return u && (scene || Ca(e, f, u[1], u[2]))
+        ? { to: `#/library/${f.id}?fig=${u[1]}&v=${scene || u[2]}`, exact: !0 }
         : { to: `#/library/${f.id}`, exact: !s };
     }
     if (r === "ukulele" && c && d(c)) {
       let f = d(c).id,
-        p = `uke-${f}`;
-      return i[3] === "neck" && i[4] && e.examples?.[p]?.variants.some((u) => u.id.startsWith(`${i[4]}-`))
-        ? { to: `#/library/${f}?fig=${p}&v=${i[4]}`, exact: !0 }
+        p = `uke-${f}`,
+        scene = ivU10Scene(p, i[4]);
+      return i[3] === "neck" && i[4] && (scene || e.examples?.[p]?.variants.some((u) => u.id.startsWith(`${i[4]}-`)))
+        ? { to: `#/library/${f}?fig=${p}&v=${scene || i[4]}`, exact: !0 }
         : { to: `#/library/${f}`, exact: i.length === 3 };
     }
     return r === "tools" && Lt[c]
@@ -1159,15 +1292,9 @@ function jo(t, e) {
             ? { to: "#/library/E03", exact: !1 }
             : { to: "#/fretboard", exact: !1 }
       : { to: "#/fretboard", exact: !0 };
-  if (a === "practice") {
-    let f = r === "exercises" ? c : r;
-    return f
-      ? PX3_BY[f] || PX3_OLD[f]
-        ? { to: `#/practice/${f}`, exact: !0 }
-        : Io[f]
-          ? { to: Io[f], exact: !1 }
-          : { to: "#/practice", exact: !1 }
-      : { to: "#/practice", exact: !0 };
+  if (a === "practice" || a === "tools") {
+    const {href} = ivTools.destination("#/practice/" + i.slice(1).join("/"));
+    return {to:href, exact:!r || r === "compare"};
   }
   return a === "jam"
     ? { to: r === "charts" && Lt[c] ? Lt[c] : "#/jam", exact: i.length === 1 }

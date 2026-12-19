@@ -7,6 +7,8 @@ import re, sys, os
 app = sys.argv[1] if len(sys.argv) > 1 else "."
 s = open(os.path.join(app, "index.html"), encoding="utf-8").read()
 css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", s, re.S))
+for sheet in re.findall(r'data-sheet="([\w-]+\.css)\?v=', s):
+    css += "\n" + open(os.path.join(app, sheet), encoding="utf-8").read()
 css = re.sub(r"url\(data:[^)]*\)", "url()", css)
 hexes = {h.lower() for h in re.findall(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b", css)}
 pxfont = re.findall(r"font-size\s*:\s*[0-9.]+px", css)

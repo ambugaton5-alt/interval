@@ -19,6 +19,11 @@
   const picked = (st, p) => has(st.picked, p);
 
   // shared scene pieces --------------------------------------------------------
+  // The string name gives away the pitch of an open string.
+  function questionPlace(tun, s, f) {
+    const open = f === (tun.starts?.[s] || 0);
+    return `String ${tun.n - s}, ${open ? 'open' : 'fret ' + f}`;
+  }
   function labelledRegion(m, sc, range, strings, support, opts = {}) {
     for (const s of strings) for (let f = range[0]; f <= range[1]; f++) {
       const n = note(m, { s, f });
@@ -68,7 +73,8 @@
         const asked = pick(r, cands);
         const pc = mod(T.midiAt(m.tun, asked.s, asked.f), 12);
         const answers = cands.filter((p) => mod(T.midiAt(m.tun, p.s, p.f), 12) === pc);
-        const anchor = cands.find((p) => mod(T.midiAt(m.tun, p.s, p.f), 12) === m.key.tpc) || cands[0];
+        const landmarks = cands.filter((p) => !has(answers, p));
+        const anchor = landmarks.find((p) => mod(T.midiAt(m.tun, p.s, p.f), 12) === m.key.tpc) || landmarks[0];
         return {
           prompt: `Find every ${pcName(m, pc)} on the ${strings.map((s) => T.stringName(m.tun, s)).join(', ')} strings, ${range[0] === 0 ? 'open' : 'fret ' + range[0]} to ${range[1]}.`,
           response: 'tap', conditions: { pc, strings, range, mode },
@@ -88,17 +94,23 @@
         };
       }
       const target = pick(r, cands);
+      const place = questionPlace(m.tun, target.s, target.f);
       const tn = note(m, target);
       const letters = m.key.degrees.map((d) => T.spName(d.sp));
       return {
-        prompt: `Name the marked note: ${T.placeText(m.tun, target)}.`, response: 'choose', conditions: { target, mode },
+        prompt: `Name the marked note. ${place}.`, response: 'choose', conditions: { target, mode },
         view: { from: range[0], to: range[1] },
         choices: letters.map((l) => ({ id: l, label: l })), answer: T.spName(tn.sp),
         scene(mm, st) {
           const sc = empty();
           if (support <= 1) labelledRegion(m, sc, range, strings, support);
-          if (support === 0) sc.notes = sc.notes.filter((n) => !(n.s === target.s && n.f === target.f));
-          sc.notes.push(tok(m, tn, { kind: 'target', label: st.checked ? LN.label({ ...m, labels: 'notes' }, tn) : '?' }));
+          // A landmark can be the note being asked for. Keep both its ink
+          // and its accessible name out of the scene until Check.
+          sc.numberStrings = !st.checked;
+          sc.notes = sc.notes.filter((n) => !(n.s === target.s && n.f === target.f));
+          sc.notes.push(st.checked
+            ? tok(m, tn, { kind: 'target', label: LN.label({ ...m, labels: 'notes' }, tn) })
+            : { ...target, kind: 'target', label: '?', title: place });
           return sc;
         },
         check(st) { const ok = st.choice === T.spName(tn.sp); return { got: ok ? 1 : 0, of: 1, ok, text: ok ? `Yes! ${nm(m, tn.midi)}.` : st.choice ? `Not ${st.choice}. This one is ${nm(m, tn.midi)}.` : `This one is ${nm(m, tn.midi)}.` }; },
@@ -301,14 +313,19 @@
             m.fg.notes.forEach((n) => { if (strs.includes(n.s)) sc.notes.push(tok(m, n)); });
             m.nb.notes.forEach((n) => { if (strs.includes(n.s) && !has(sc.notes, n)) sc.notes.push(tok(m, n, { tone: 'b' })); });
           } else if (support === 1) fwdEvents.forEach((e) => { if (!has(sc.notes, e)) sc.notes.push(tok(m, e)); });
-          else if (support === 2) sc.notes.push(tok(m, note(m, T.parsePos(br.entry))));
+        else if (support === 2 && !has(answers,T.parsePos(br.entry))) sc.notes.push(tok(m, note(m, T.parsePos(br.entry))));
           sc.isolate = new Set(strs);
           showPicked(m, sc, st, (p) => has(answers, p));
           if (st.checked) sc.links.push({ id: 'b', kind: 'route', points: fwdEvents.map((e) => ({ s: e.s, f: e.f })), arrow: true });
           if (st.revealed) revealAll(m, sc, answers, st);
           return sc;
         },
-        check(st) { const sc = scoreSet(st, answers); return { ...sc, ok: sc.got > 0 && !sc.wrong, text: sc.got ? `That's the doorway: ${answers.map((p) => T.placeText(m.tun, p)).join(' and ')} belongs to both. Now play the bridge through it.` : `The shared note is ${answers.map((p) => T.placeText(m.tun, p)).join(' or ')}.` }; },
+        check(st) {
+          const sc = scoreSet(st,answers), ok = sc.got > 0 && !sc.wrong;
+          return { got:Number(ok), of:1, wrong:sc.wrong, ok, text:ok
+            ? `That's the doorway: ${answers.map((p) => T.placeText(m.tun, p)).join(' and ')} belongs to both. Now play the bridge through it.`
+            : `The shared note is ${answers.map((p) => T.placeText(m.tun, p)).join(' or ')}.` };
+        },
         then: 'play', answers,
       };
     },
@@ -320,7 +337,8 @@
     response: 'tapseq', evidence: 'measured', lens: null, needsNeighbour: true,
     make(m, { support, seed, vary }) {
       const r = rnd(seed);
-      const degs = m.key.degrees.filter((d) => d.i !== 0);
+      const degs = m.key.degrees.filter((d) => d.i !== 0 && m.nb.notes.some(n=>n.pc === d.pc && !has(m.fg.notes,n)));
+      if (!degs.length) return null;
       const target = pick(r, degs);
       const startDeg = vary % 2 ? m.key.degrees[Math.min(2, m.key.degrees.length - 1)] : m.key.degrees[0];
       const inB = m.nb.notes.filter((n) => n.pc === target.pc && !m.fg.notes.some((a) => a.s === n.s && a.f === n.f));
@@ -581,6 +599,7 @@
       return {
         prompt: `Eight bars of ${prog.map((c) => c.symbol).join(' – ')}. In each bar, tap a note that belongs to the chord shown${vary % 2 ? ' (aim for its third)' : ''}. Your score counts the bars where you found one.`,
         response: 'jam', conditions: { prog: prog.map((c) => c.symbol), thirds: !!(vary % 2) }, bars: 8, prog, thirds: !!(vary % 2),
+        scene: () => empty(),
         view: m.fg ? LN.viewOf(m.fg.notes, 1, m) : { from: 0, to: 7 }, supportLens: support <= 1 ? { id: 'follow', opts: { next: support === 0, thirds: !!(vary % 2) } } : null,
         judge(pos, chord) {
           const pc = mod(T.midiAt(m.tun, pos.s, pos.f), 12);
@@ -668,6 +687,6 @@
     if (ex.id === 'E16' && m.tun.family !== 'guitar') return 'Guitar tunings only';
     return true;
   }
-  IL.Ex = { list: X, byId, SUPPORT, available };
+  IL.Ex = { list: X, byId, SUPPORT, available, questionPlace };
 })(IL);
 

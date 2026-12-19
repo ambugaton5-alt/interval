@@ -20,7 +20,12 @@
     heavy: { model: 'riffsmith-distorted.json', namIn: 1.35, makeupDb: 0.6 },
   };
   const slimWanted = () => { try { return window.IntervalQuality ? window.IntervalQuality.ampSlim() : 0; } catch (e) { return 0; } };
-  let slim = null;
+  let slim = null, modelB = null;
+  // Both guitar takes already have a NAM node. A rig can voice the second
+  // performance with a complementary capture at no extra processing cost.
+  const second = spec => spec.rig?.namModelB || spec.model;
+  const matches = spec => model === spec.model && modelB === second(spec);
+  const models = spec => Promise.all([modelText(spec.model), modelText(second(spec))]);
   let tr = null, node = null, ctx = null, eng = null, graph = null, model = null, want = null;
   let rigsData = null, rigSchema = null, rigBanks = null, rigsPromise = null, activeRigId = null, liveRig = null, currentBpm = 120, fxReady = false;
   const USER_RIGS_KEY = 'iv.userRigs.v1';
@@ -40,6 +45,14 @@
     activeRigId = id || null;
     if (liveRig && liveRig._baseId !== activeRigId) liveRig = null;
   }
+  // The rack can open before the first voice or graph is attached. Read
+  // and edit the same preset without activating audio just to inspect it.
+  function editRigId(all) {
+    const saved = !activeRigId && window.IntervalBand?.prefs?.rig;
+    if (saved && all[saved]) return saved;
+    const id = activeRigId || DEFAULT_RIG_FOR_VOICE[want] || 'clean_studio_funk';
+    return all[id] ? id : Object.keys(all)[0];
+  }
   let state = 'idle', why = '', busy = null, idleT = 0, dead = false;
   const json = new Map();
   const forced = () => { try { return IntervalStore.get('interval.amp') === 'modelled'; } catch (e) { return false; } };
@@ -51,7 +64,9 @@
       rigsPromise = fetch(url('rigs.json'))
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => { if (d && d.rigs) { rigsData = d.rigs; rigSchema = d.schema || null; rigBanks = d.banks || null; } return rigsData; })
-        .catch(() => null);
+        .catch(() => null)
+        // a failed load is forgotten, so the next ask fetches again instead of reusing the empty answer
+        .then((v) => { if (!v) rigsPromise = null; return v; });
     }
     return rigsPromise;
   }
@@ -66,16 +81,17 @@
     const fbRig = fbId && all[fbId] ? all[fbId] : null;
     return fb ? { model: fb.model, namIn: fb.namIn, rig: fbRig, rigId: fbRig ? fbId : v } : null;
   }
-  function engine() {
-    if (!eng) {
-      eng = (async () => {
+  function engine(context = ctx) {
+    if (!eng || eng.context !== context) {
+      const task = (async () => {
         if (typeof WebAssembly === 'undefined') throw new Error('no WebAssembly');
         const m = await import(url('index.js'));
-        return m.NamEngine.attach(ctx, { assetBaseUrl: url('') });
+        return m.NamEngine.attach(context, { assetBaseUrl: url('') });
       })();
-      eng.catch(() => { eng = null; });
+      eng = { context, task };
+      task.catch(() => { if (eng?.task === task) eng = null; });
     }
-    return eng;
+    return eng.task;
   }
   function modelText(file) {
     if (!json.has(file)) {
@@ -106,8 +122,8 @@
   async function build() {
     const [E, hasFx] = await Promise.all([engine(), attachFxWorklet()]);
     const a = await E.createNode(), b = await E.createNode();
-    const split = ctx.createChannelSplitter(2), merge = ctx.createChannelMerger(2), delay = ctx.createDelay(0.05);
-    delay.delayTime.value = 128 / ctx.sampleRate;
+    const split = ctx.createChannelSplitter(2), delayA = ctx.createDelay(0.05), delayB = ctx.createDelay(0.05);
+    delayA.delayTime.value = delayB.delayTime.value = 128 / ctx.sampleRate;
     node.connect(split, 1);
 
     let preA = null, preB = null, postA = null, postB = null;
@@ -115,21 +131,21 @@
       try {
         preA = new AudioWorkletNode(ctx, 'interval-rig-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { mode: 'pre' } });
         preB = new AudioWorkletNode(ctx, 'interval-rig-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { mode: 'pre' } });
-        postA = new AudioWorkletNode(ctx, 'interval-rig-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { mode: 'post' } });
-        postB = new AudioWorkletNode(ctx, 'interval-rig-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { mode: 'post' } });
-        preA.connect(a); a.connect(postA); postA.connect(merge, 0, 0);
-        preB.connect(b); b.connect(postB); postB.connect(merge, 0, 1);
+        postA = new AudioWorkletNode(ctx, 'interval-rig-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { mode: 'post' } });
+        postB = new AudioWorkletNode(ctx, 'interval-rig-fx', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { mode: 'post' } });
+        preA.connect(a); a.connect(postA); postA.connect(delayA);
+        preB.connect(b); b.connect(postB); postB.connect(delayB);
       } catch (e) {
         preA = preB = postA = postB = null;
-        a.connect(merge, 0, 0); b.connect(merge, 0, 1);
+        a.connect(delayA); b.connect(delayB);
       }
     } else {
-      a.connect(merge, 0, 0); b.connect(merge, 0, 1);
+      a.connect(delayA); b.connect(delayB);
     }
 
-    merge.connect(delay); delay.connect(node);
+    delayA.connect(node, 0, 0); delayB.connect(node, 0, 2);
     for (const x of [a, b]) x.onprocessorerror = () => fail('the captured amp stopped on this device');
-    return { a, b, preA, preB, postA, postB, split, merge, delay, owner: node, fed: [false, false], until: [0, 0] };
+    return { a, b, preA, preB, postA, postB, split, delayA, delayB, owner: node, fed: [false, false], until: [0, 0] };
   }
   let feedT = 0;
   function feed(i, on) {
@@ -158,9 +174,9 @@
   }
   function teardown() {
     clearTimeout(idleT); clearTimeout(feedT); feedT = 0;
-    const g = graph; graph = null; model = null; slim = null;
+    const g = graph; graph = null; model = modelB = null; slim = null;
     if (!g) return;
-    for (const x of [g.delay, g.merge, g.split, g.preA, g.preB, g.postA, g.postB]) { try { if (x) x.disconnect(); } catch (e) {} }
+    for (const x of [g.delayA, g.delayB, g.delay, g.merge, g.split, g.preA, g.preB, g.postA, g.postB]) { try { if (x) x.disconnect(); } catch (e) {} }
     try { g.owner.disconnect(g.split); } catch (e) {}
     for (const x of [g.a, g.b]) { try { x.dispose(); } catch (e) {} }
   }
@@ -184,14 +200,16 @@
       }
       clearTimeout(idleT);
       const size = slimWanted();
-      if (model !== spec.model || slim !== size || !graph) {
+      if (!matches(spec) || slim !== size || !graph) {
         send(false); state = 'loading';
         if (!graph) graph = await build();
-        const text = await modelText(spec.model);
-        await Promise.all([graph.a.loadModel(text, { slimSize: size }), graph.b.loadModel(text, { slimSize: size })]);
-        model = spec.model; slim = size;
+        const g = graph, [left, right] = await models(spec);
+        if (graph !== g) continue;
+        await Promise.all([g.a.loadModel(left, { slimSize: size }), g.b.loadModel(right, { slimSize: size })]);
+        if (graph !== g) continue;
+        model = spec.model; modelB = second(spec); slim = size;
       }
-      if (want !== v) continue;
+      if (want !== v || resolveSpec(v)?.rigId !== spec.rigId) continue;
       if (spec.rig) pushRigToGraph(spec.rig);
       send(true, spec.namIn); state = 'on'; why = '';
       if (graph && ctx) { graph.until[0] = ctx.currentTime + 10; feed(0, true); if (!feedT) feedT = setTimeout(feedCheck, 2000); }
@@ -218,7 +236,7 @@
           const r = d && rid && d[rid] ? d[rid] : null;
           return r ? { rig: r, namIn: r.namIn || spec.namIn, model: r.namModel || spec.model } : { rig: null, namIn: spec.namIn, model: spec.model };
         });
-    return { namIn: spec.namIn, slim: slimWanted(), text: modelText(spec.model), rig: url(''), rigPreset: spec.rig || null, rigPromise, bpm };
+    return { namIn: spec.namIn, slim: slimWanted(), text: modelText(spec.model), models, rig: url(''), rigPreset: spec.rig || null, rigPromise, bpm };
   };
   const api = window.IntervalAmp = {
     offlineSpec,
@@ -233,7 +251,7 @@
     voice(v) {
       if (v === want) return;
       const spec = resolveSpec(v);
-      if (!spec || spec.model !== model || state !== 'on') send(false); else { if (spec.rig) pushRigToGraph(spec.rig); send(true, spec.namIn); }
+      if (!spec || !matches(spec) || state !== 'on') send(false); else { if (spec.rig) pushRigToGraph(spec.rig); send(true, spec.namIn); }
       want = v; if (node) apply();
     },
     setRig(rigId) {
@@ -243,8 +261,8 @@
       if (node && want) apply();
     },
     tweakRig(pathStr, value) {
-      const rid = activeRigId || DEFAULT_RIG_FOR_VOICE[want] || 'british_crunch';
       const all = _allRigs();
+      const rid = editRigId(all);
       if (!liveRig || liveRig._baseId !== rid) {
         if (!all[rid]) return null;
         liveRig = _clone(all[rid]);
@@ -259,24 +277,29 @@
       }
       const leaf = parts[parts.length - 1];
       cur[Array.isArray(cur) ? Number(leaf) : leaf] = value;
-      if (graph) pushRigToGraph(liveRig);
-      if (pathStr === 'namIn' && state === 'on') send(true, Number(value));
+      if (liveRig.voice !== 'bass') {
+        if (graph) pushRigToGraph(liveRig);
+        if (pathStr === 'namIn' && state === 'on') send(true, Number(value));
+      }
       return liveRig;
     },
     resetRig() {
       liveRig = null;
+      const rig = api.getRigState();
+      if (rig?.voice === 'bass') return rig;
       const spec = resolveSpec(want);
       if (spec && spec.rig && graph) pushRigToGraph(spec.rig);
       if (spec && state === 'on') send(true, spec.namIn);
-      return spec ? spec.rig : null;
+      return rig;
+    },
+    getRigDefaults() {
+      const all = _allRigs();
+      return _clone(all[editRigId(all)] || null);
     },
     getRigState() {
-      const spec = resolveSpec(want);
-      if (liveRig) return liveRig;
-      if (spec && spec.rig) return spec.rig;
       const all = _allRigs();
-      const rid = activeRigId || DEFAULT_RIG_FOR_VOICE[want] || 'clean_studio_funk';
-      return all[rid] || Object.values(all)[0] || null;
+      const rid = editRigId(all);
+      return liveRig && liveRig._baseId === rid ? liveRig : all[rid] || null;
     },
     getRigSchema() { return { banks: rigBanks || [], schema: rigSchema || [] }; },
     saveUserRig(name) {
@@ -312,19 +335,32 @@
     },
     getRigs() { const all = _allRigs(); return Object.keys(all).map((id) => ({ id, name: all[id].name, family: all[id].family, bank: all[id].bank || 'Other', era: all[id].era || '', tags: all[id].tags || [], voice: all[id].voice, userPreset: !!all[id].userPreset })); },
     ensureRigs() { return loadRigs(); },
+    // A Play gesture has opened this context, but the band node may
+    // still be loading. Share the module and model downloads with build()
+    // without selecting a rig, connecting nodes or touching another voice.
+    async prefetch(context, voice, rigId) {
+      if (!context?.audioWorklet || typeof AudioWorkletNode === 'undefined' || typeof WebAssembly === 'undefined' ||
+          dead || forced() || !DEFAULT_RIG_FOR_VOICE[voice]) return;
+      try {
+        await Promise.all([engine(context), loadRigs().then(() => {
+          const spec = resolveSpec(voice, rigId);
+          if (spec) return models(spec);
+        })]);
+      } catch {} // The normal preparation can retry or use its existing fallback.
+    },
     needsLoad(v, rigId) {
       if (!node || dead || forced()) return false;
       const spec = resolveSpec(v, rigId);
       if (!spec) return false;
       const size = slimWanted();
-      return !graph || model !== spec.model || slim !== size || state !== 'on';
+      return !graph || !matches(spec) || slim !== size || state !== 'on';
     },
     prepare(v, rigId) {
       if (rigId) selectRig(rigId);
       api.voice(v);
       return node && resolveSpec(v, rigId) ? Promise.race([settle(), new Promise((r) => setTimeout(r, 6000))]).catch(() => {}) : Promise.resolve();
     },
-    status() { return { state, why, model, voice: want, rig: activeRigId || DEFAULT_RIG_FOR_VOICE[want] || null, fxChain: !!(graph && graph.preA && graph.postA), slim, full: slim != null && slim < 0 }; },
+    status() { return { state, why, model, modelB, voice: want, rig: activeRigId || DEFAULT_RIG_FOR_VOICE[want] || null, fxChain: !!(graph && graph.preA && graph.postA), slim, full: slim != null && slim < 0 }; },
     useModelled(on) { try { on ? IntervalStore.set('interval.amp', 'modelled') : IntervalStore.remove('interval.amp'); } catch (e) {} dead = false; if (on) { send(false); teardown(); state = 'modelled'; } else if (node) apply(); },
   };
 

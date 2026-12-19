@@ -1,0 +1,599 @@
+{
+  "errors": [],
+  "measurements": [
+    {
+      "mode": "glide",
+      "theme": "light",
+      "place": "stand",
+      "w": 412,
+      "h": 749,
+      "active": "nav-stand",
+      "current": 1,
+      "rail": [
+        412,
+        78
+      ],
+      "main": [
+        412,
+        615
+      ],
+      "minW": 75.2,
+      "minH": 54,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "light",
+      "place": "library",
+      "w": 412,
+      "h": 749,
+      "active": "nav-library",
+      "current": 1,
+      "rail": [
+        412,
+        78
+      ],
+      "main": [
+        412,
+        574
+      ],
+      "minW": 75.2,
+      "minH": 54,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "light",
+      "place": "fretboard",
+      "w": 412,
+      "h": 749,
+      "active": "nav-fretboard",
+      "current": 1,
+      "rail": [
+        412,
+        78
+      ],
+      "main": [
+        412,
+        574
+      ],
+      "minW": 75.2,
+      "minH": 54,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "light",
+      "place": "practice",
+      "w": 412,
+      "h": 749,
+      "active": "nav-practice",
+      "current": 1,
+      "rail": [
+        412,
+        78
+      ],
+      "main": [
+        412,
+        615
+      ],
+      "minW": 75.2,
+      "minH": 54,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "light",
+      "place": "jam",
+      "w": 412,
+      "h": 749,
+      "active": "nav-jam",
+      "current": 1,
+      "rail": [
+        412,
+        78
+      ],
+      "main": [
+        412,
+        535.1
+      ],
+      "minW": 75.2,
+      "minH": 54,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "light",
+      "place": "stand",
+      "w": 412,
+      "h": 749,
+      "active": "nav-stand",
+      "current": 1,
+      "rail": [
+        412,
+        78
+      ],
+      "main": [
+        412,
+        615
+      ],
+      "minW": 75.2,
+      "minH": 54,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "light",
+      "place": "stand",
+      "w": 412,
+      "h": 749,
+      "active": "nav-stand",
+      "current": 1,
+      "rail": [
+        412,
+        78
+      ],
+      "main": [
+        412,
+        615
+      ],
+      "minW": 75.2,
+      "minH": 54,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "dark",
+      "place": "jam",
+      "w": 1366,
+      "h": 768,
+      "active": "nav-jam",
+      "current": 1,
+      "rail": [
+        94,
+        768
+      ],
+      "main": [
+        1272,
+        647
+      ],
+      "minW": 70,
+      "minH": 72.9,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "dark",
+      "place": "library",
+      "w": 1366,
+      "h": 768,
+      "active": "nav-library",
+      "current": 1,
+      "rail": [
+        94,
+        768
+      ],
+      "main": [
+        1272,
+        712
+      ],
+      "minW": 70,
+      "minH": 72.9,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "dark",
+      "place": "fretboard",
+      "w": 1366,
+      "h": 768,
+      "active": "nav-fretboard",
+      "current": 1,
+      "rail": [
+        94,
+        768
+      ],
+      "main": [
+        1272,
+        712
+      ],
+      "minW": 70,
+      "minH": 72.9,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "dark",
+      "place": "practice",
+      "w": 1366,
+      "h": 768,
+      "active": "nav-practice",
+      "current": 1,
+      "rail": [
+        94,
+        768
+      ],
+      "main": [
+        1272,
+        712
+      ],
+      "minW": 70,
+      "minH": 72.9,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "dark",
+      "place": "jam",
+      "w": 1366,
+      "h": 768,
+      "active": "nav-jam",
+      "current": 1,
+      "rail": [
+        94,
+        768
+      ],
+      "main": [
+        1272,
+        647
+      ],
+      "minW": 70,
+      "minH": 72.9,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "dark",
+      "place": "stand",
+      "w": 1366,
+      "h": 768,
+      "active": "nav-stand",
+      "current": 1,
+      "rail": [
+        94,
+        768
+      ],
+      "main": [
+        1272,
+        712
+      ],
+      "minW": 70,
+      "minH": 72.9,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "dark",
+      "place": "stand",
+      "w": 1366,
+      "h": 768,
+      "active": "nav-stand",
+      "current": 1,
+      "rail": [
+        94,
+        768
+      ],
+      "main": [
+        1272,
+        712
+      ],
+      "minW": 70,
+      "minH": 72.9,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "dark",
+      "place": "jam",
+      "w": 412,
+      "h": 749,
+      "active": "nav-jam",
+      "current": 1,
+      "rail": [
+        412,
+        78
+      ],
+      "main": [
+        412,
+        535.1
+      ],
+      "minW": 75.2,
+      "minH": 54,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "light",
+      "place": "stand",
+      "w": 1366,
+      "h": 768,
+      "active": "nav-stand",
+      "current": 1,
+      "rail": [
+        94,
+        768
+      ],
+      "main": [
+        1272,
+        712
+      ],
+      "minW": 70,
+      "minH": 72.9,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "light",
+      "place": "jam",
+      "w": 808,
+      "h": 325,
+      "active": "nav-jam",
+      "current": 1,
+      "rail": [
+        60,
+        325
+      ],
+      "main": [
+        748,
+        223
+      ],
+      "minW": 44,
+      "minH": 51,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "light",
+      "place": "library",
+      "w": 808,
+      "h": 325,
+      "active": "nav-library",
+      "current": 1,
+      "rail": [
+        60,
+        325
+      ],
+      "main": [
+        748,
+        277
+      ],
+      "minW": 44,
+      "minH": 51,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "light",
+      "place": "fretboard",
+      "w": 808,
+      "h": 325,
+      "active": "nav-fretboard",
+      "current": 1,
+      "rail": [
+        60,
+        325
+      ],
+      "main": [
+        748,
+        277
+      ],
+      "minW": 44,
+      "minH": 51,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "light",
+      "place": "practice",
+      "w": 808,
+      "h": 325,
+      "active": "nav-practice",
+      "current": 1,
+      "rail": [
+        60,
+        325
+      ],
+      "main": [
+        748,
+        276
+      ],
+      "minW": 44,
+      "minH": 51,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "light",
+      "place": "jam",
+      "w": 808,
+      "h": 325,
+      "active": "nav-jam",
+      "current": 1,
+      "rail": [
+        60,
+        325
+      ],
+      "main": [
+        748,
+        223
+      ],
+      "minW": 44,
+      "minH": 51,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "light",
+      "place": "stand",
+      "w": 808,
+      "h": 325,
+      "active": "nav-stand",
+      "current": 1,
+      "rail": [
+        60,
+        325
+      ],
+      "main": [
+        748,
+        276
+      ],
+      "minW": 44,
+      "minH": 51,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "light",
+      "place": "stand",
+      "w": 808,
+      "h": 325,
+      "active": "nav-stand",
+      "current": 1,
+      "rail": [
+        60,
+        325
+      ],
+      "main": [
+        748,
+        276
+      ],
+      "minW": 44,
+      "minH": 51,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "light",
+      "place": "library",
+      "w": 320,
+      "h": 568,
+      "active": "nav-library",
+      "current": 1,
+      "rail": [
+        320,
+        78
+      ],
+      "main": [
+        320,
+        362
+      ],
+      "minW": 60.4,
+      "minH": 54,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "dark",
+      "place": "practice",
+      "w": 375,
+      "h": 667,
+      "active": "nav-practice",
+      "current": 1,
+      "rail": [
+        375,
+        78
+      ],
+      "main": [
+        375,
+        503
+      ],
+      "minW": 67.8,
+      "minH": 54,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "light",
+      "place": "practice",
+      "w": 360,
+      "h": 640,
+      "active": "nav-practice",
+      "current": 1,
+      "rail": [
+        360,
+        78
+      ],
+      "main": [
+        360,
+        476
+      ],
+      "minW": 68.4,
+      "minH": 54,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    },
+    {
+      "mode": "glide",
+      "theme": "dark",
+      "place": "stand",
+      "w": 1720,
+      "h": 720,
+      "active": "nav-stand",
+      "current": 1,
+      "rail": [
+        94,
+        720
+      ],
+      "main": [
+        1626,
+        664
+      ],
+      "minW": 70,
+      "minH": 80.8,
+      "failures": [],
+      "count": 5,
+      "overlap": false
+    }
+  ]
+}

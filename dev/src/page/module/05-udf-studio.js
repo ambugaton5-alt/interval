@@ -964,7 +964,7 @@ function St(t, { exclude: e = new Set(), kind: n = "ghost", showLabels: o = !1 }
   let s = [],
     { inst: i, key: a } = t;
   for (let r = 0; r < i.strings; r++)
-    for (let c = i.minFret; c <= i.frets; c++) {
+    for (let c = i.lowFret(r); c <= i.frets; c++) {
       let d = `${r}:${c}`;
       if (e.has(d)) continue;
       let f = i.midiAt(r, c);
@@ -1170,8 +1170,9 @@ var Bs = {
       u = d ? n.spell(f).sp : null,
       m = new Set(i.iso || []);
     a.isolate = m.size ? m : null;
+    a.question = !!c?.guessing;
     for (let h = 0; h < o.strings; h++)
-      for (let w = o.minFret; w <= o.frets; w++) {
+      for (let w = o.lowFret(h); w <= o.frets; w++) {
         let y = o.midiAt(h, w),
           v = `${h}:${w}`,
           $ = d && d.s === h && d.f === w;
@@ -1206,7 +1207,7 @@ var Bs = {
     if (m.size === 1) {
       let h = [...m][0],
         w = null;
-      for (let y = o.minFret; y <= o.frets; y++)
+      for (let y = o.lowFret(h); y <= o.frets; y++)
         n.has(o.midiAt(h, y)) &&
           (w !== null && a.steps.push({ s: h, f1: w, f2: y, text: mt(y - w), tone: y - w === 1 ? "half" : "" }),
           (w = y));
@@ -1665,6 +1666,7 @@ var Hs = {
     if (!n) return o;
     let { p: s, stage: i, step: a } = n,
       r = t.state.build;
+    o.question = n.predict && !n.done;
     o.label = i ? `${Ue(t, s, { cap: !0 })}: ${Qn[i.id]}` : `The five CAGED windows of ${t.key.name()}`;
     let c = t.state.labels === "notes" ? "both" : t.state.labels,
       d = (p) => {
@@ -2174,7 +2176,9 @@ var hr = {
           v = y.notes[y.notes.length - 1];
         s.badges.push({ id: "frag", at: v, after: !0, text: y.fragment || y.steps, tone: "frag" });
       }
-      (f && c >= 0 && !i.done && (s.activeString = c), (s.marks = e.marks.filter((y) => y.lens === "build")));
+      s.question = f && c >= 0 && !i.done;
+      if (s.question) s.activeString = c;
+      s.marks = e.marks.filter((y) => y.lens === "build");
       let m = Hn(n, t.k),
         h = m.offsetFor(a.startDegree, e.railOffset ?? 0);
       e.railOffset = h;
@@ -3580,6 +3584,17 @@ var bi = {
       p = Math.max(f + 4, s.maxF),
       u = He(t, `${i.symbol}, ${s.name} shape, as a chord box`),
       h = globalThis.matchMedia?.("(pointer: coarse)").matches || globalThis.innerWidth < 560 ? 44 : 32;
+    // The gutter prints × and ○. Include those strings in the spoken grip
+    // even when no stop on the board can carry their role.
+    const byString = new Map(s.notes.map(note => [note.s, note]));
+    u.label += ". " + r.marks.map((mark, index) => {
+      const string = `String ${a.strings - index}`, note = byString.get(index);
+      if (!note) return string + " muted";
+      const pc = B(note.midi, 12), tone = i.byPc.get(pc);
+      const where = mark === "open" ? "open" : `fret ${note.f}`;
+      const finger = n.boxLabel === "finger" && r.fingers.get(index);
+      return `${string} ${where}, ${F(tone.sp)}, ${tone.fn === "R" ? "chord root" : tone.label}${pc === t.key.tonicPc ? ", home" : ""}${finger ? ", finger " + finger : ""}`;
+    }).join(". ");
     Object.assign(u, {
       orientation: "v",
       leftHanded: t.state.leftHanded,
@@ -3591,8 +3606,8 @@ var bi = {
       ribbons: [],
     });
     for (let w of c) {
-      let y = i.byPc.get(B(w.midi, 12)),
-        v = _e(t, w.s, w.f, { kind: "note", shape: y.fn === "R" ? "diamond" : void 0 });
+      let pc = B(w.midi, 12), y = i.byPc.get(pc), home = pc === t.key.tonicPc,
+        v = _e(t, w.s, w.f, { kind: home ? "tonic" : "note", shape: y.fn === "R" ? "diamond" : home ? "square" : void 0 });
       ((v.label = n.boxLabel === "fn" ? y.label : String(r.fingers.get(w.s) ?? "")),
         (v.sub = ""),
         e.sounding.has(v.id) && (v.sounding = !0),
@@ -3724,7 +3739,7 @@ var bi = {
       (i.push(
         b(
           "div",
-          { class: "udf-readout" },
+          { class: "udf-readout", "data-home-pc": o.tonicPc },
           b(
             "div",
             { class: "udf-readout-main" },
@@ -3747,7 +3762,7 @@ var bi = {
         b(
           "p",
           { class: "udf-note" },
-          `Stacking thirds from ${F(c.root)} picks every other note of the scale. Diamonds mark the chord root${c.rootPc === o.tonicPc ? "; red means it is also home" : ""}.`,
+          `Stacking thirds from ${F(c.root)} picks every other note of the scale. Diamonds mark the chord root${c.rootPc === o.tonicPc ? ", which is also home in this key" : ""}.`,
         ),
       ),
       d.length)
@@ -4380,12 +4395,13 @@ function Ws(t, e = {}) {
       const nm = I.key?.name?.() || "",
         ton = nm.split(" ")[0],
         LW = {
-          map: { home: ton ? `${ton}, home` : "home", tone: nm ? `in ${nm}` : "in the scale", rest: nm ? `rest of ${nm}` : "rest of the scale" },
+          map: { terms: { tone: "scale" }, home: ton ? `${ton}, home` : "home", tone: nm ? `in ${nm}` : "in the scale", rest: nm ? `rest of ${nm}` : "rest of the scale" },
           chords: {
             root: "chord root",
             home: ton ? `${ton}, home` : "home",
             tone: "chord tone",
             scale: "same chord, outside this shape",
+            terms: { scale: "chord-tone" },
             rest: nm ? `rest of ${nm}` : "rest of the scale",
             passing: nm ? `rest of ${nm}` : "rest of the scale",
           },
@@ -4400,6 +4416,10 @@ function Ws(t, e = {}) {
     (Ee(S.length),
       (y.dataset.orient = I.state.orientation),
       S.forEach((j, H) => {
+        if (!j.question && S.length===1 && ["map","chords","build"].includes(R.id)) {
+          if (j.activeString!=null || j.isolate?.size===1) j.study="lane";
+          else if (R.id!=="build" && !j.isolate?.size) j.study="hand";
+        }
         V[H].update(j);
         let X = V[H].__cap;
         j.caption
@@ -4542,7 +4562,7 @@ function Ws(t, e = {}) {
             { value: "notes", label: "Notes" },
             { value: "degrees", label: "Degrees" },
             { value: "both", label: "Both" },
-            { value: "blank", label: "Hide", title: "Hide labels for recall practice" },
+            { value: "blank", label: "Hide", title: "Show the neck without labels" },
           ],
         }),
       ),
@@ -5314,7 +5334,7 @@ function wi(t, e) {
 function Xr(t) {
   return t.tones.map((e) => ({
     ...e,
-    sp: sn(t.root, { R: 0, 2: 1, 3: 2, 4: 3, 5: 4, "\u266F5": 4, 7: 6 }[e.fn] ?? 0, e.semis),
+    sp: sn(t.root, { R: 0, 2: 1, 3: 2, 4: 3, 5: 4, "\u266F5": 4, 6: 5, 7: 6, 9: 1, 11: 3, 13: 5 }[e.fn] ?? 0, e.semis),
   }));
 }
 function Qr(t, e, n = null) {
@@ -5437,8 +5457,63 @@ var eo = [
   { id: "caged", label: "Five positions", short: "Positions" },
   { id: "nps", label: "Three per string", short: "3 per string" },
   { id: "pent", label: "Pentatonic boxes", short: "Pentatonic" },
+  { id: "win5", label: "5-fret window", short: "5-fret" },
   { id: "neck", label: "Whole neck", short: "Whole neck" },
 ];
+window.IntervalJamGear = (() => {
+  const PARENT_OFF = {
+    major: 0, majorPentatonic: 0,
+    minor: 3, minorPentatonic: 3, harmonicMinor: 3, melodicMinor: 3,
+    dorian: 10, phrygian: 8, lydian: 7, mixolydian: 5, locrian: 1,
+  };
+  function classify(chordRootPc, keyTonicPc, scaleId, inst) {
+    const cPc = ((Number(chordRootPc) % 12) + 12) % 12;
+    const kPc = ((Number(keyTonicPc) % 12) + 12) % 12;
+    const off = Object.prototype.hasOwnProperty.call(PARENT_OFF, scaleId) ? PARENT_OFF[scaleId] : (/minor|dorian|phrygian|locrian/i.test(String(scaleId || "")) ? 3 : 0);
+    const parentPc = (kPc + off) % 12;
+    const d = (cPc - parentPc + 12) % 12;
+    const fam = inst && inst.family;
+    const canShiftStrings = (!inst || fam === "guitar" || fam === "bass") && !(inst && inst.reentrant);
+    if (d === 0 || d === 9) {
+      return {
+        lane: "home",
+        shift: 0,
+        arrow: "•",
+        short: canShiftStrings ? "• I/vi · home" : "I/vi · home",
+        detail: "Home pentatonic anchor (0 string shift)",
+      };
+    }
+    if (d === 5 || d === 2) {
+      return {
+        lane: "up",
+        shift: 1,
+        arrow: "↑",
+        short: canShiftStrings ? "↑ IV/ii · +1 str" : "IV/ii · subdominant",
+        detail: canShiftStrings ? "Shift pentatonic anchor +1 string (watch M3 warp seam on guitar)" : "Subdominant pentatonic lane (IV / ii)",
+      };
+    }
+    if (d === 7 || d === 4) {
+      return {
+        lane: "down",
+        shift: -1,
+        arrow: "↓",
+        short: canShiftStrings ? "↓ V/iii · −1 str" : "V/iii · dominant",
+        detail: canShiftStrings ? "Shift pentatonic anchor −1 string" : "Dominant pentatonic lane (V / iii)",
+      };
+    }
+    const df = ((cPc - kPc + 18) % 12) - 6;
+    const sign = df > 0 ? "+" : "";
+    return {
+      lane: "borrowed",
+      shift: 0,
+      fretDelta: df,
+      arrow: "↔",
+      short: `↔ ${sign}${df} fr · borrowed`,
+      detail: `Outside the home pentatonic — shift ${Math.abs(df)} fret${Math.abs(df) === 1 ? "" : "s"} ${df < 0 ? "down" : "up"} from tonic`,
+    };
+  }
+  return { classify, win5: (key, inst) => os(key, inst, "win5") };
+})();
 function tl(t) {
   let e = t.filter((r) => r.f > 0),
     n = (e.length ? e : t).map((r) => r.f),
@@ -5475,6 +5550,40 @@ function nl(t) {
 }
 function os(t, e, n) {
   let o = [];
+  if (n === "win5") {
+    let maxF = Math.max(4, e.frets || 12),
+      starts = [0, 3, 5, 7, 9, 12].filter((lo) => lo === 0 || lo <= Math.max(0, maxF - 3)),
+      out = [];
+    for (let lo of starts) {
+      let hi = Math.min(maxF, lo + 4),
+        notes = [];
+      for (let a = 0; a < e.strings; a++) {
+        let minS = (e.starts && e.starts[a]) || 0;
+        if (minS > 0) {
+          if (lo === 0 && t.has(e.midiAt(a, 0))) notes.push({ s: a, f: 0, midi: e.midiAt(a, 0), id: `${a}:0` });
+          for (let r = Math.max(minS, lo); r <= hi; r++)
+            t.has(e.midiAt(a, r)) && notes.push({ s: a, f: r, midi: e.midiAt(a, r), id: `${a}:${r}` });
+        } else {
+          for (let r = Math.max(e.minFret || 0, lo); r <= hi; r++)
+            t.has(e.midiAt(a, r)) && notes.push({ s: a, f: r, midi: e.midiAt(a, r), id: `${a}:${r}` });
+        }
+      }
+      if (!notes.length) continue;
+      let fgr = tl(notes);
+      out.push({
+        id: `win5-${lo}`,
+        system: "win5",
+        lo,
+        hi,
+        notes,
+        ids: new Set(notes.map((a) => a.id)),
+        fingers: fgr.fingers,
+        name: lo === 0 ? "Open" : "5-fret window",
+        span: `${lo}\u2013${hi}`,
+      });
+    }
+    return out;
+  }
   if (n === "neck") {
     let i = [];
     for (let a = 0; a < e.strings; a++)
@@ -5663,7 +5772,7 @@ function Ri(t) {
       iv: $,
       tSp: x,
       tMidi: k,
-      places: Pt(w, k, { from: w.minFret, to: Math.min(w.frets, 15) }),
+      places: Pt(w, k).sort((a,b) => Math.abs(a.f-e.ref.f) - Math.abs(b.f-e.ref.f)),
     };
   }
   function i(m, h) {
@@ -5673,6 +5782,51 @@ function Ri(t) {
     return { s: w, f: m.minFret };
   }
   let a = (m) => F(m);
+  let playing = false;
+  // Follow the score clock, including Stop and replay. Match the actual
+  // pitch across alternate fingerings, never the same name an octave away.
+  function hear(m, pitches, label, together = false) {
+    if (playing) t.audio.stopAll();
+    // Inverting C3–E3 plays E3–C4. Put that C4 on its own string
+    // for the audition, then restore the normal diagram on Stop.
+    const scene = c(m);
+    const extra = [];
+    if (!e.guess || e.tried) for (const pitch of pitches) {
+      if (scene.notes.some(p => m.inst.midiAt(p.s, p.f) === pitch)) continue;
+      const pos = Pt(m.inst,pitch).sort((a,b) => Math.abs(a.f-e.ref.f) - Math.abs(b.f-e.ref.f))[0];
+      if (pos) extra.push({id:"aud"+pitch,s:pos.s,f:pos.f,kind:"tonic",label:a(m.key.spell(pitch).sp)});
+    }
+    if (extra.length) {
+      scene.notes.push(...extra);
+      show(m,scene);
+    }
+    const steps = together ? [{midis:pitches, at:0, len:1.8}] :
+      pitches.map((midi,at) => ({midi, at, len:.9}));
+    const light = (notes = []) => {
+      for (const el of o.host.querySelectorAll(".udf-n[data-s]:not(.m-was)")) {
+        const pitch = m.inst.midiAt(+el.dataset.s, +el.dataset.f);
+        el.classList.toggle("is-sounding", notes.includes(pitch));
+      }
+    };
+    let release;
+    t.audio.playScore(steps, {
+      tempo:90, owner:"Intervals", label, place:"fretboard", href:location.hash,
+      onStep: step => {
+        clearTimeout(release);
+        light(step.midis || [step.midi]);
+        release = setTimeout(() => light(), step.len * 60000 / 90);
+      },
+      onDone: () => {
+        clearTimeout(release);
+        light();
+        playing = false;
+        if (extra.length && n.isConnected) show(m);
+      },
+    });
+    playing = t.audio.isPlaying();
+    if (playing && o.host.getBoundingClientRect().top < 96)
+      o.host.scrollIntoView({block:"center",behavior:"instant"});
+  }
   function r(m, h) {
     let w = s(),
       y = w.inst.midiAt(m, h);
@@ -5682,7 +5836,6 @@ function Ri(t) {
   function c(m) {
     let h = [],
       w = [],
-      y = [],
       v = { s: e.ref.s, f: e.ref.f };
     if (
       (h.push({
@@ -5706,26 +5859,18 @@ function Ri(t) {
             label: a(m.tSp),
             title: `${Kt(m.key, m.tMidi)}: ${m.iv.name} ${e.dir > 0 ? "above" : "below"}`,
           }),
-            Math.abs(k.s - v.s) <= 3 &&
-              Math.abs(k.f - v.f) <= 5 &&
-              (w.push({ id: `l${k.s}:${k.f}`, kind: "voice", a: v, b: { s: k.s, f: k.f } }),
-              y.push({
-                id: `b${k.s}:${k.f}`,
-                between: [v, { s: k.s, f: k.f }],
-                // app audit v2: the tag says what it counts (frets from the reference), so "+4" no longer has to be guessed
-                text: k.f === v.f ? "same fret" : `${k.f - v.f > 0 ? "+" : "\u2212"}${Math.abs(k.f - v.f)} fr`,
-                tone: "voice",
-              })));
+            k === m.places[0] && !e.second &&
+              w.push({ id: "nearest", kind: "voice", a: v, b: { s: k.s, f: k.f } }));
       else {
         let k = B(m.refMidi, 12);
         for (let T = 0; T < m.inst.strings; T++)
-          for (let C = m.inst.minFret; C <= Math.min(12, m.inst.frets); C++) {
+          for (let C = m.inst.minFret; C <= m.inst.frets; C++) {
             let L = m.inst.midiAt(T, C);
             if (B(L, 12) !== k) continue;
             let _ = { s: T, f: C };
             (T === v.s && C === v.f) || h.push({ id: `r${T}:${C}`, s: T, f: C, kind: "tonic", label: a(m.refSp) });
             let ee = L + e.dir * m.iv.semis,
-              Q = Pt(m.inst, ee, { from: m.inst.minFret, to: Math.min(15, m.inst.frets) })
+              Q = Pt(m.inst, ee)
                 .filter((V) => (Math.abs(V.s - T) <= 2 && V.s !== T) || (V.s === T && Math.abs(V.f - C) <= 5))
                 .sort((V, ce) => Math.abs(V.f - C) - Math.abs(ce.f - C))[0];
             if (!Q) continue;
@@ -5739,18 +5884,18 @@ function Ri(t) {
       let k = m.inst.midiAt(e.second.s, e.second.f),
         T = `t${e.second.s}:${e.second.f}`,
         C = h.find((L) => L.id === T || (L.s === e.second.s && L.f === e.second.f));
+      const ring = k === m.refMidi ? "unison" : (k - m.refMidi) % 12 === 0 ? "octave" : "selected";
       (C
-        ? (C.ring = "octave")
-        : h.push({ id: "second", ...e.second, kind: "note", ring: "octave", label: a(m.key.spell(k).sp) }),
+        ? (C.ring = ring)
+        : h.push({ id: "second", ...e.second, kind: "note", ring, label: a(m.key.spell(k).sp) }),
         w.push({ id: "sec", kind: "route", points: [v, e.second] }));
     }
     return rn(t, {
       label: `${m.iv.name} from ${Kt(m.key, m.refMidi)}`,
       notes: h,
       links: w,
-      badges: y,
       marks: x,
-      to: 15,
+      to: m.inst.frets,
     });
   }
   function d(m) {
@@ -5872,7 +6017,7 @@ function Ri(t) {
               label: "Hear it",
               icon: "play",
               kind: "is-small",
-              onClick: () => dn(t, { melody: [m.refMidi, v], owner: "Intervals", label: $.names[0].short, tempo: 90 }),
+              onClick: () => hear(m, [m.refMidi, v], $.names[0].short),
             }),
             W({
               k: "ig-use",
@@ -5898,13 +6043,14 @@ function Ri(t) {
   }
   function u() {
     let m = s();
+    if (playing) t.audio.stopAll();
     (be(
       n,
       cn(t, {
         kicker: `Intervals \xB7 from ${Kt(m.key, m.refMidi)}`,
         title: "How far apart?",
-        lead: "Pick a distance. Tap the neck to move the reference or name any second note.",
-        hint: ["intervals", "Pick a distance, then tap the neck to move where it starts."],
+        lead: "Pick a distance. Tap a second note to measure it, then choose Use as the reference to start there.",
+        hint: ["intervals", "Tap a second note to measure the distance from the square."],
         read: "E01",
       }),
       l(
@@ -5921,7 +6067,7 @@ function Ri(t) {
               "data-k": `ig-${h.id}`,
               title: h.name,
               onclick: () => {
-                ((e.iv = h.id), (e.tried = null), u());
+                ((e.iv = h.id), (e.second = null), (e.tried = null), u());
               },
             },
             l("strong", null, h.id),
@@ -5948,8 +6094,9 @@ function Ri(t) {
             },
           },
           more: [
-            { id: "oct", label: "Compound (add an octave)", hint: "A 3rd becomes a 10th", pressed: e.octave, onClick: () => ((e.octave = !e.octave), u()) },
-            { id: "inv", label: "Hear the inversion", hint: "The same two notes, the other way up", onClick: () => dn(t, { melody: [m.tMidi, m.refMidi + 12 * e.dir * (m.iv.semis >= 12 ? 2 : 1)], owner: "Intervals", label: "Inversion", tempo: 90 }) },
+            { sep: "This interval" },
+            { id: "oct", label: "Compound (add an octave)", hint: "A 3rd becomes a 10th", pressed: e.octave, onClick: () => ((e.octave = !e.octave), (e.second = null), u()) },
+            { id: "inv", label: "Hear the inversion", hint: "The same two notes, the other way up", onClick: () => hear(m, [m.tMidi, m.refMidi + 12 * e.dir * (m.iv.semis >= 12 ? 2 : 1)], "Inversion") },
           ],
         }),
       ),
@@ -5961,13 +6108,13 @@ function Ri(t) {
           k: "ig-hear",
           label: "Hear it",
           icon: "play",
-          onClick: () => dn(t, { melody: [m.refMidi, m.tMidi], owner: "Intervals", label: m.iv.name, tempo: 90 }),
+          onClick: () => hear(m, [m.refMidi, m.tMidi], m.iv.name),
         }),
         W({
           k: "ig-together",
           label: "Together",
           kind: "is-quiet",
-          onClick: () => t.audio.audition([m.refMidi, m.tMidi]),
+          onClick: () => hear(m, [m.refMidi, m.tMidi], m.iv.name, true),
         }),
         Ne({
           k: "ig-dir",
@@ -5978,12 +6125,16 @@ function Ri(t) {
             { value: -1, label: "Down" },
           ],
           onChange: (h) => {
-            ((e.dir = h), (e.tried = null), u());
+            ((e.dir = h), (e.second = null), (e.tried = null), u());
           },
         }),
       ),
-      e.view === "from"
-        ? l("p", { class: "iv-note iv-ig-tagnote" }, `The small tags count frets from ${Kt(m.key, m.refMidi)}: +4 fr is four frets up the neck, \u22121 fr one fret down.`)
+      e.view === "from" && !(e.guess && !e.tried)
+        ? l("p", { class: "iv-note iv-ig-tagnote", role: "status" },
+            l("strong", null, `${Kt(m.key, m.refMidi)} → ${Ge(m.tMidi, m.tSp)}`),
+            m.places.length ? ` · ${m.iv.name} ${e.dir > 0 ? "up" : "down"}. ` +
+              `Try string ${m.inst.strings - m.places[0].s}, ${m.places[0].f ? "fret " + m.places[0].f : "open"}.`
+              : " is outside this tuning’s range. Try the other direction or move the starting note.")
         : null,
       l("div", { class: "iv-tool-cols" }, p(m), d(m)),
       ivHandoff({
@@ -5993,10 +6144,14 @@ function Ri(t) {
           let r = t.content.readings.find((x) => x.id === "LX-BSTRING");
           return r ? { label: r.title, href: "#/library/LX-BSTRING" } : null;
         })(),
-        practice: { label: "Hear an interval", href: "#/practice/hear-interval" },
+        practice: { label: "Intervals on the neck", href: "#/fretboard/intervals" },
       }),
     ),
-      o.show(c(m), { from: 0, to: Math.min(12, m.inst.frets) }));
+      show(m));
+  }
+  function show(m,scene=c(m)) {
+    o.show(scene, { from: 0, to: m.inst.frets, center:
+      (e.ref.f + ((e.second || m.places[0])?.f ?? e.ref.f)) / 2 });
   }
   return {
     el: n,

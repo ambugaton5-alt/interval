@@ -8,24 +8,6 @@
 
 /* ---------------------------------------------------------------- tokens · day */
 .iv, .iv .udf, .iv .udf[data-theme] {
-  --iv-paper: #F2F1EC;
-  --iv-surface: #FAF9F6;
-  --iv-sunken: #E5E3DC;
-  --iv-raised: #FDFDFB;
-  --iv-ink: #1F2A3A;
-  --iv-ink-2: #44494F;
-  --iv-ink-3: #5A5955;
-  --iv-rule: #DEDBD3;
-  --iv-line: #CDC9BF;
-  --iv-accent: #B8432A;
-  --iv-accent-ink: #FFFFFF;
-  --iv-accent-soft: rgba(184, 67, 42, .10);
-  --iv-a: #C49A3A;
-  --iv-a-edge: #7A5719;
-  --iv-b: #44709E;
-  --iv-ok: #3C7A52;
-  --iv-warn: #A35B12;
-  --iv-focus: #3B6EA8;
   --iv-scrim: rgba(31, 42, 58, .30);
   --iv-shadow: 0 1px 0 rgba(31, 42, 58, .05), 0 10px 22px -14px rgba(40, 38, 32, .32);
   --iv-shadow-lg: 0 1px 0 rgba(31, 42, 58, .06), 0 28px 60px -26px rgba(40, 38, 32, .42);
@@ -75,24 +57,6 @@
 
 /* ---------------------------------------------------------------- tokens · Lamplight (night) */
 .iv[data-theme=dark], .iv[data-theme=dark] .udf, .iv[data-theme=dark] .udf[data-theme] {
-  --iv-paper: #1A1917;
-  --iv-surface: #232220;
-  --iv-sunken: #151413;
-  --iv-raised: #2C2B28;
-  --iv-ink: #ECE8E0;
-  --iv-ink-2: #CBC6BC;
-  --iv-ink-3: #A39E94;
-  --iv-rule: #2C2B28;
-  --iv-line: #3A3834;
-  --iv-accent: #E2725B;
-  --iv-accent-ink: #1B1916;
-  --iv-accent-soft: rgba(226, 114, 91, .14);
-  --iv-a: #D9A84E;
-  --iv-a-edge: #D9A84E;
-  --iv-b: #8FB0CF;
-  --iv-ok: #7CC49A;
-  --iv-warn: #E3A24A;
-  --iv-focus: #8FB0CF;
   --iv-scrim: rgba(0, 0, 0, .55);
   --iv-shadow: 0 1px 0 rgba(0, 0, 0, .35), 0 12px 28px -14px rgba(0, 0, 0, .75);
   --iv-shadow-lg: 0 1px 0 rgba(0, 0, 0, .35), 0 28px 70px -20px rgba(0, 0, 0, .85);
@@ -483,7 +447,7 @@
    Shape says what a note is; colour says which family; material says it is
    a printed card lying on the same paper, under the same window light.
      square ........ the key's root          red
-     diamond ....... the chord's root        red
+     diamond ....... the chord's root        vermilion
      circle ........ a note of the set       ink
      hexagon, blue . a colour / changed note pencil (shape carries it too)
      circle, ochre . set A in a comparison   ochre (edge-ruled for contrast)
@@ -876,7 +840,7 @@
 /* =====================================================================
    CHORD CHARTS
    Same paper, same ink, same shapes as the neck. Dots are ink circles with
-   the finger inside; the chord root is the red diamond; × and ○ sit above
+   the finger inside; the chord root is the vermilion diamond; × and ○ sit above
    the nut; the tone each string sounds sits below. When the chord sounds,
    the lamp comes on beneath it.
    ===================================================================== */
@@ -897,21 +861,35 @@
 .fw-chart figcaption i { font-family: var(--iv-serif); font-style: italic; font-size: var(--iv-t-s); color: var(--iv-ink-3); }
 .fw-chart-svg { display: block; width: 100%; max-width: 104px; height: auto; overflow: visible; }
 .fw-c-fret { stroke: var(--udf-fret); stroke-width: 1.1; opacity: .75; }
-/* ink on lit paper v1: a lit chart prints its strings, frets and nut into the paper; the SVG copies rest */
-.fw-chart.ivl-lit.fw-printed :is(.fw-c-str, .fw-c-fret, .fw-c-nut) { visibility: hidden; }
 .fw-c-str { stroke: var(--udf-string); }
 .fw-c-nut { fill: var(--iv-ink); }
-.fw-c-pos { font-family: var(--fw-glyph); font-size: 9.5px; font-weight: 700; fill: var(--iv-ink-2); }
-.fw-c-mute { stroke: var(--iv-ink-3); stroke-width: 1.6; stroke-linecap: round; fill: none; }
+.fw-c-pos { font-family: var(--fw-glyph); font-size: 11.5px; font-weight: 750; fill: var(--iv-ink); }
+.fw-c-mute { stroke: var(--iv-ink); stroke-width: 2; stroke-linecap: round; fill: none; }
 .fw-c-open { fill: var(--iv-surface); stroke: var(--iv-ink); stroke-width: 1.5; }
-.fw-c-open.is-root { stroke: var(--iv-accent); stroke-width: 1.8; }
+.fw-c-open.is-root { stroke: var(--press-chord, #C43B21); stroke-width: 1.8; }
 .fw-c-dot { fill: var(--iv-ink); }
-.fw-c-dot.is-root { fill: var(--iv-accent); }
+.fw-c-dot.is-root { fill: var(--press-chord, #C43B21); }
 .fw-c-barre { fill: var(--iv-ink); }
-.fw-c-fg { font-family: var(--fw-glyph); font-size: 8.6px; font-weight: 700; fill: var(--iv-paper); }
+.fw-c-fg { font-family: var(--fw-glyph); font-size: 12px; font-weight: 760; fill: var(--iv-paper); }
 .fw-c-fg.is-root { fill: var(--iv-accent-ink); }
-.fw-c-tone { font-family: var(--fw-glyph); font-size: 8.4px; font-weight: 600; fill: var(--iv-ink-3); }
-.fw-c-tone.is-root { fill: var(--iv-accent); font-weight: 800; }
+.fw-c-tone { font-family: var(--fw-glyph); font-size: 12px; font-weight: 680; fill: var(--iv-ink); }
+.fw-c-tone.is-home { fill: var(--press-red,var(--udf-tonic)); font-weight: 800; }
+.fw-chart[role=button]:focus-visible { outline: 2px solid var(--iv-accent); outline-offset: 2px; }
+.fw-chart[role=button] { cursor: pointer; }
+@media (hover: hover) and (pointer: fine) {
+  .fw-chart[role=button]:not(.ivl-area):hover:not(.is-pressed):not(.is-now):not(.is-sel) { transform: translateY(-1.5px); background: var(--iv-raised); }
+}
+.fw-chart.is-pressed:not(.ivl-area) { transform: translateY(1px); box-shadow: 0 0 0 1.5px var(--iv-ink), inset 0 1px 2px rgba(0, 0, 0, .14); }
+.fw-chart.is-sounding:not(.is-now) { box-shadow: inset 0 2.5px 0 var(--c-ink, var(--iv-ink)), 0 0 0 1px var(--iv-rule); }
+.fw-chart.fw-printed .fw-c-str[data-hov="1"] { visibility: visible; stroke: var(--iv-ink); }
+.fw-chart:not(.ivl-lit) .fw-c-str[data-hov="1"] { stroke: var(--iv-ink); }
+.fw-chart:not(.ivl-lit) .fw-c-str[data-live="1"] { stroke: var(--press-chord, #C43B21); }
+.fw-chart .fw-c-tone[data-hov="1"] { fill: var(--press-chord, #C43B21); font-weight: 800; }
+.fw-chart .fw-c-tone[data-live="1"] { font-weight: 800; }
+.fw-chart:not(.ivl-lit) .udf-n[data-live="1"] > .udf-n-shape { stroke: var(--press-chord, #C43B21); stroke-width: 2.2; }
+.fw-chart .fw-c-anchor { fill: none; stroke: var(--iv-b); stroke-width: 1.8; stroke-opacity: .88; }
+.fw-chart .fw-c-slide { fill: none; stroke: var(--iv-ink); stroke-width: 1.5; stroke-dasharray: 2.6 2; stroke-opacity: .78; }
+.fw-c-tone.is-root { fill: var(--press-chord, #C43B21); font-weight: 800; }
 /* pc-uke-1: a tie under two strings that sound the same note (double line) or an octave apart (single) */
 .fw-c-link path { fill: none; stroke: var(--iv-ink-3); stroke-width: .8; stroke-linecap: round; }
 .fw-c-link text { font-family: var(--fw-glyph); font-weight: 700; fill: var(--iv-ink-2); letter-spacing: .02em; }
@@ -983,8 +961,6 @@
 .iv[data-theme=dark] .udf-region.t-b { fill-opacity: .11; }
 .iv .udf-region.t-win-cur, .iv .udf-region.t-win-a { fill-opacity: .07; stroke-width: 1.4; }
 .iv .udf-lane.is-active { opacity: .14; }
-.fw-c-fg { font-size: 9.2px; }
-.fw-c-tone { font-size: 9.6px; }
 /* split tokens (in both sets) keep a dark label with a paper halo, whatever else they are */
 .iv .udf .udf-n.t-ab .udf-n-label { fill: #1E2737; paint-order: stroke; stroke: #FBFAF7; stroke-width: 2.8px; stroke-linejoin: round; }
 .iv[data-theme=dark] .udf .udf-n.t-ab .udf-n-label,

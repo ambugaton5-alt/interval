@@ -275,8 +275,48 @@ function blankSong() {
   return TEMPLATES[0].make();
 }
 
+function normalizeRiff(r) {
+  if (!r || typeof r !== 'object' || !Array.isArray(r.steps) || !r.steps.length) return null;
+  const len = Math.max(2, Math.min(16, (r.len | 0) || r.steps.length));
+  const steps = r.steps.slice(0, 16).map((st) => {
+    const f = st && Number.isFinite(Number(st.f)) ? Math.max(-1, Math.min(18, Number(st.f) | 0)) : -1;
+    const out = { f, m: st && st.m ? 1 : 0, power: !!(st && st.power) };
+    if (st && Number.isFinite(Number(st.v))) out.v = Math.max(0.2, Math.min(1, Number(st.v)));
+    return out;
+  });
+  return { ...(r.name ? { name: String(r.name).slice(0, 40) } : {}), len, steps };
+}
+
+function normalizeNeural(n) {
+  if (!n || typeof n !== 'object' || !Array.isArray(n.notes) || !n.notes.length) return null;
+  const validParts = ['drums', 'bass', 'gtr', 'keys', 'synth'];
+  const parts = Array.isArray(n.parts) ? n.parts.filter((p) => validParts.includes(p)) : ['keys'];
+  const notes = [];
+  for (const x of n.notes.slice(0, 900)) {
+    if (!x || !Number.isFinite(Number(x.start_beat)) || !Number.isFinite(Number(x.midi))) continue;
+    const tr = x.is_drum ? 'drums' : (validParts.includes(x.track) ? x.track : 'keys');
+    notes.push({
+      track: tr,
+      is_drum: !!(x.is_drum || tr === 'drums'),
+      midi: Math.max(0, Math.min(127, Number(x.midi) | 0)),
+      start_beat: Math.max(0, Number(x.start_beat)),
+      dur_beats: Math.max(0.06, Math.min(32, Number(x.dur_beats) || 0.25)),
+      vel: Math.max(0.2, Math.min(1, Number(x.vel) || 0.78)),
+    });
+  }
+  if (!notes.length) return null;
+  return {
+    mode: ['accompany', 'infill', 'continue'].includes(n.mode) ? n.mode : 'accompany',
+    seed: Number.isFinite(Number(n.seed)) ? (Number(n.seed) | 0) : 11,
+    guard: Number.isFinite(Number(n.guard)) ? Math.max(0, Math.min(1, Number(n.guard))) : 0.9,
+    parts: parts.length ? parts : ['keys'],
+    notes,
+  };
+}
+
 /** Validate/repair a loaded song (old or hand-edited files). Never throws. */
 function normalizeSong(s) {
+  checkBars(s);
   const base = blankSong();
   if (!s || typeof s !== 'object') return base;
   const out = { ...base, ...s };
@@ -286,7 +326,24 @@ function normalizeSong(s) {
   if (KIT_ALIAS[out.band.drums.kit]) out.band.drums.kit = KIT_ALIAS[out.band.drums.kit]; // retired kits: the studio kit's recorded twin, the electronic kit's 808
   // the old synthesized voices: organ, pad and synth bass are synth presets now
   for (const k of ['bass', 'keys', 'synth']) if (VOICE_ALIAS[out.band[k].voice]) out.band[k].voice = VOICE_ALIAS[out.band[k].voice];
-  out.sections = Array.isArray(s.sections) && s.sections.length ? s.sections.map((x) => ({ id: x.id || newId(), name: x.name || 'Section', bars: Math.max(1, Math.min(32, x.bars | 0 || 4)), energy: Math.max(1, Math.min(5, x.energy | 0 || 3)), chords: Array.isArray(x.chords) ? x.chords : [], mute: x.mute || {}, fill: x.fill, ...(x.parts ? { parts: x.parts } : {}), ...(x.beat ? { beat: x.beat } : {}), ...(x.prog ? { prog: x.prog } : {}) })) : base.sections;
+  const validTrans = { fill: 1, push: 1, break: 1, none: 1 };
+  out.sections = Array.isArray(s.sections) && s.sections.length ? s.sections.map((x) => {
+    const riff = normalizeRiff(x.riff);
+    const neural = normalizeNeural(x.neural);
+    return {
+      id: x.id || newId(), name: x.name || 'Section', bars: Math.max(1, Math.min(32, x.bars | 0 || 4)), energy: Math.max(1, Math.min(5, x.energy | 0 || 3)), chords: Array.isArray(x.chords) ? x.chords : [], mute: x.mute || {}, fill: x.fill,
+      ...(x.parts ? { parts: x.parts } : {}),
+      ...(x.beat ? { beat: x.beat } : {}),
+      ...(x.prog ? { prog: x.prog } : {}),
+      ...(Number.isFinite(x.tempo) ? { tempo: Math.max(40, Math.min(240, x.tempo)) } : {}),
+      ...(x.meter && METERS[x.meter] ? { meter: x.meter } : {}),
+      ...(x.key && x.key.tonic != null ? { key: x.key } : {}),
+      ...(x.transition && validTrans[x.transition] ? { transition: x.transition } : {}),
+      ...(riff ? { riff } : {}),
+      ...(neural ? { neural } : {}),
+    };
+  }) : base.sections;
+  if (out.endingStyle != null && !['hold', 'tag', 'button'].includes(out.endingStyle)) delete out.endingStyle;
   if (!STYLES[out.style]) out.style = 'pop';
   if (!MODES[out.key.mode]) out.key.mode = 'major';
   if (!out.patterns || typeof out.patterns !== 'object') out.patterns = {};
@@ -692,7 +749,7 @@ __mods["progressions"] = (() => {
 //   mode    the key it lives in (sets the song's key mode when you use it)
 //   scale   optional: the scale players reach for over the whole thing (the jam view's "Key" lens)
 //   style   the band style that suits it; tempo in bpm
-//   name    optional: a readable name for long forms (otherwise the numerals are the name)
+//   name    catalogue title. The compact startup list falls back to numerals until hydration.
 //   aka     optional: other names and well-known places it is heard, for search
 // Edition 2 (library commission, 28 Nov 2026): duplicates merged (old ids still resolve through ALIASES),
 // styles matched to the band's newer genre styles, forms corrected, and the historic grounds, marabi
@@ -770,8 +827,11 @@ function hydrateCatalogue(cat) {
     if (!entry) {
       entry = toEntry(raw);
       byId.set(entry.id, entry);
-    } else if (!entry.why && raw.why) {
-      entry.why = raw.why;
+    } else {
+      // The initial rows are already referenced by Jam before the full catalogue arrives.
+      entry.name = raw.name || entry.name;
+      entry.countVariant = raw.countVariant;
+      if (!entry.why && raw.why) entry.why = raw.why;
     }
     ordered.push(entry);
   }
@@ -782,9 +842,9 @@ function hydrateCatalogue(cat) {
 
 /** Search and filter the library. */
 function searchProgressions({ q = '', genre = null, rarity = null } = {}) {
-  const t = q.trim().toLowerCase();
+  const t = q.trim().toLowerCase().replace(/♭/g, 'b').replace(/♯/g, '#').replace(/\s+[–—-]\s+/g, ' ');
   return PROGRESSIONS_LIB.filter((p) => (!genre || p.genres.includes(genre)) && (!rarity || p.rarity === rarity)
-    && (!t || [p.name, p.roman, p.mood, p.why, p.genres.join(' '), p.mode, (p.aka || []).join(' ')].join(' ').toLowerCase().includes(t)));
+    && (!t || [p.name, p.roman, p.mood, p.why, p.genres.join(' '), p.mode, (p.aka || []).join(' ')].join(' ').toLowerCase().replace(/♭/g, 'b').replace(/♯/g, '#').includes(t)));
 }
 
 return { GENRES, RARITY, PROGRESSIONS_LIB, progById, searchProgressions, ALIASES, hydrateCatalogue };
@@ -836,6 +896,10 @@ function guitarRigFor(msg) {
 }
 function configMessage(song) {
   const b = song.band;
+  // Printed at authoring time. Mutes, user faders and rests cannot
+  // trigger automatic gain changes. The click bypasses this master.
+  const offset = song.mixChain?.performanceDb;
+  const level = Number.isFinite(offset) ? Math.max(-2, Math.min(3.5, offset)) : 0;
   // a style can play its clean guitar into the amp more gently (soul: Chris, 6 Dec, "too much guitar distortion")
   const cd = b.gtr && b.gtr.voice === 'clean' && STYLES[song.style] && STYLES[song.style].cleanDrive;
   const pg = (k) => Math.pow(10, (((PART_GAIN_DB[k] || {})[(b[k] || {}).part] || 0)) / 20);
@@ -851,7 +915,7 @@ function configMessage(song) {
     bleed: typeof prefs !== 'undefined' && prefs && typeof prefs.bleed === 'number' ? prefs.bleed : 0.075,
     mix: {
       drums: ch('drums'), bass: ch('bass'), gtr: ch('gtr'), gtr2: ch('gtr'), keys: ch('keys'), synth: ch('synth'), click: { vol: song.clickVol ?? 0.6 },
-      master: (song.master ?? 1.6) * Math.pow(10, (STYLE_TRIM_DB[song.style] || 0) / 20), room: song.room, phoneBass: !!song.phoneBass, glue: song.glue ?? 1, tone: song.tone ?? 0,
+      master: (song.master ?? 1.6) * Math.pow(10, ((STYLE_TRIM_DB[song.style] || 0) + level) / 20), room: song.room, phoneBass: !!song.phoneBass, glue: song.glue ?? 1, tone: song.tone ?? 0,
     },
   };
 }
@@ -939,7 +1003,7 @@ class Transport {
     let node = null, why = '';
     try {
       await Promise.race([this.loadWorklet(), wait(3500).then(() => { throw new Error('worklet load timed out'); })]);
-      node = new AudioWorkletNode(this.ctx, 'band-engine', { numberOfInputs: 2, numberOfOutputs: 3, outputChannelCount: [2, 2, 2] });
+      node = new AudioWorkletNode(this.ctx, 'band-engine', { numberOfInputs: 3, numberOfOutputs: 3, outputChannelCount: [2, 2, 2] });
       node.onprocessorerror = () => this.toFallback('engine error in audio thread');
     } catch (err) {
       why = String(err.message || err).replace(/(blob|data):\S+/g, '$1 URL').slice(0, 140);
@@ -957,7 +1021,15 @@ class Transport {
     if (this.node && this.node.disconnect) try { this.node.disconnect(); } catch {}
     this.node = node;
     this.fallback = !!node._sp;
-    node.connect(this.ctx.destination);
+    node.port.postMessage({ type: 'monitor', volume: this.volume ?? 0.8, initial: true });
+    // A silent master still has a smoothing tail. Gate the final live output,
+    // including a replacement engine after compatibility fallback.
+    if (!this.outputGate || this.outputGate.context !== this.ctx) {
+      this.outputGate = this.ctx.createGain();
+      this.outputGate.gain.value = this.muted ? 0 : 1;
+      this.outputGate.connect(this.ctx.destination);
+    }
+    node.connect(this.outputGate);
     // the captured amp (fw-amp) wires itself between the engine's second output and its input
     try { if (window.IntervalAmp) { if (node._sp) window.IntervalAmp.detach(); else window.IntervalAmp.attach(this, node); } } catch (e) {}
     this.roomHook();
@@ -972,7 +1044,7 @@ class Transport {
     // hears (postInst); this copy must not surface as an unhandled error
     for (const it of this.instLog || []) this.sendInst(it, node).catch(() => {});
     const q = this.queue || []; this.queue = [];
-    for (const m of q) node.port.postMessage(m.msg, m.transfer || []);
+    for (const m of q) this.send(m.msg, m.transfer, m.contact);
     this.refreshStatus();
   }
 
@@ -1105,7 +1177,7 @@ class Transport {
 
   get sr() { return this.ctx ? this.ctx.sampleRate : 48000; }
 
-  post(msg, transfer) {
+  post(msg, transfer, contact) {
     if (msg.type === 'config' && msg.voices && msg.voices.gtr && window.IntervalAmp) {
       try {
         const gtrActive = msg.gtrOn !== false && (!msg.mix || !msg.mix.gtr || msg.mix.gtr.vol > 0);
@@ -1126,10 +1198,20 @@ class Transport {
     if (msg.type === 'zones') { this.zoneLog = (this.zoneLog || []).filter((z) => z.msg.inst !== msg.inst); this.zoneLog.push({ msg }); transfer = []; }
     if (msg.type === 'kit') { this.zoneLog = (this.zoneLog || []).filter((z) => !(z.msg.type === 'kit' && z.msg.id === msg.id)); this.zoneLog.push({ msg }); transfer = []; }
     if (!this.node) {
-      if (msg.type !== 'config' && msg.type !== 'zones' && msg.type !== 'kit') (this.queue = this.queue || []).push({ msg, transfer });
+      if (msg.type !== 'config' && msg.type !== 'zones' && msg.type !== 'kit') (this.queue = this.queue || []).push({ msg, transfer, contact });
       return;
     }
+    this.send(msg, transfer, contact);
+  }
+
+  // Board references stay on the main thread, including during cold starts.
+  // Observe the actual frames and velocities, independent of grouped chord lamps.
+  send(msg, transfer, contact) {
     this.node.port.postMessage(msg, transfer || []);
+    try {
+      if (msg.type === 'events' && msg.gen === this.gen) window.IntervalNib?.events?.(this, msg.list, contact);
+      else if (msg.type === 'retire' || msg.type === 'drop') window.IntervalNib?.stop?.(this);
+    } catch {} // An unavailable renderer must never interrupt the audio queue.
   }
 
   /** A recorded instrument: `make` decodes a fresh engine message (its PCM is transferred, not copied,
@@ -1179,6 +1261,7 @@ class Transport {
    * Looping plays only `from`; otherwise plays from `from` to the end with an ending.
    */
   async play(song, opts = {}) {
+    checkBars(song);
     this.iosMediaChannel(true); // still inside the gesture here
     this.tempoBoost = 0;
     await this.ensure();
@@ -1194,6 +1277,7 @@ class Transport {
     this.playing = true;
     this.cycle = 0;
     this.prevArr = null;
+    try { window.IntervalBandV2?.onTransportStart?.(song); } catch (_) {}
     this.build(song);
     const startSec = this.offsetSec - (this.countIn && this.countIn.length ? (this.opts.countIn || 0) * this.arr.barSec : 0);
     this.startFrame = this.scheduleFrame() + Math.round(LEAD * this.sr) - Math.round(startSec * this.sr);
@@ -1214,6 +1298,23 @@ class Transport {
       this.arr = a; this.offsetSec = 0; this.countIn = []; this.events = a.events; this.ei = 0;
       return;
     }
+    // Lookahead can build the next pass before it is heard. Latch at
+    // scheduling time, including rebuilds for live tempo/mix changes.
+    const state = song[__mods.arranger.rehearsal]?.jam;
+    if (state && o.response?.cycle !== this.cycle) {
+      // Entering Trade always begins with the call, even if the previous
+      // mode ran for an odd number of passes. A mix edit keeps the turn.
+      const prior = o.response?.jam.choice, choice = state.choice;
+      const resume = prior && prior.mode === choice?.mode && (prior.turn || 2) === (choice.turn || 2);
+      o.response = {jam:{choice},cycle:this.cycle,pass:resume ? o.response.pass+1 : 0};
+    }
+    const ensemble = state ? o.response : undefined;
+    // The selected response owns its whole scheduled pass. An optional
+    // Jam moment must not take the player's turn. Written directs still run.
+    const directed = typeof song.direct === 'function' &&
+      !(song.direct.autoJam && ensemble?.jam?.choice);
+    const entry = this.cycle === 0 && (o.jump || (!o.loop && o.from))
+      ? { si: o.from || 0, bi: o.jump?.bar ?? 0, seg: o.jump?.half ?? 0 } : null;
     if (o.loop) {
       // practice: gaps where the band drops out, and a tempo that climbs every few loops
       const pr = song.practice || {};
@@ -1221,29 +1322,48 @@ class Transport {
       const tempo = Math.min(240, song.tempo + (this.tempoBoost || 0));
       // band director v1: a loop can be directed pass by pass (Call and answer); the plan for this pass is asked for here
       let direct = null;
-      if (typeof song.direct === 'function') { try { direct = song.direct(this.cycle, { only: o.from || 0 }); } catch (e) { direct = null; } }
-      this.arr = arrange(tempo === song.tempo ? song : { ...song, tempo }, { only: o.from || 0, countIn: this.cycle === 0 ? o.countIn || 0 : 0, gap: pr.gaps ? pr.gapSpec : null, barOffset: this.cycle * (sec ? sec.bars : 0), direct });
+      if (directed) { try { direct = song.direct(this.cycle, { only: o.from || 0 }); } catch (e) { direct = null; } }
+      this.arr = arrange(tempo === song.tempo ? song : { ...song, tempo }, { ensemble, chorus: this.cycle, only: o.from || 0, countIn: this.cycle === 0 ? o.countIn || 0 : 0, gap: o.gap || (pr.gaps ? pr.gapSpec : null), barOffset: this.cycle * (sec ? sec.bars : 0), direct, entry });
       this.offsetSec = 0;
       this.countIn = [];
     } else {
       // band moments v1: a looping song may be directed pass by pass too (Jam's director; the first pass is as written)
       let direct = null;
-      if (o.loopSong && typeof song.direct === 'function') { try { direct = song.direct(this.cycle, {}); } catch (e) { direct = null; } }
-      this.arr = arrange(song, { countIn: 0, ending: !o.loopSong, direct });
+      if (o.loopSong && directed) { try { direct = song.direct(this.cycle, {}); } catch (e) { direct = null; } }
+      this.arr = arrange(song, { ensemble, chorus: o.loopSong ? this.cycle : 0, countIn: 0, ending: !o.loopSong, direct, entry });
       const first = this.arr.marks.find((m) => m.si === (o.from || 0));
       this.offsetSec = first ? first.t : 0;
-      if (o.countIn) {
-        // count-in clicks before the first played bar
-        this.countIn = [];
-        for (let b = 0; b < o.countIn; b++) for (let i = 0; i < this.arr.beatsPerBar; i++) this.countIn.push({ t: this.offsetSec - (o.countIn - b) * this.arr.barSec + i * this.arr.secPerBeat, inst: 'click', k: 'tick', accent: i === 0, v: 0.9 });
-      } else this.countIn = [];
+      this.countIn = [];
     }
-    this.events = this.arr.events;
+    if (this.cycle === 0 && o.jump) {
+      const target = this.arr.marks.find((mark) => mark.si === (o.from || 0) &&
+        mark.bi === o.jump.bar && mark.seg === o.jump.half);
+      if (target) this.offsetSec = target.t;
+    }
+    // Place the count after resolving the actual start, even when that
+    // start is the second harmony of a bar. Ordinary section loops
+    // already carry their clicks and any written drum pickup in the score.
+    if (this.cycle === 0 && o.countIn) {
+      if (!o.loop) {
+        for (let b = 0; b < o.countIn; b++) for (let i = 0; i < this.arr.beatsPerBar; i++) {
+          this.countIn.push({ t: this.offsetSec - (o.countIn - b) * this.arr.barSec + i * this.arr.secPerBeat,
+            inst: 'click', k: 'tick', accent: i === 0, v: .9 });
+        }
+      } else if (this.offsetSec > this.arr.countIn) {
+        this.countIn = this.arr.events.filter(e => e.inst === 'click' && e.t < this.arr.countIn)
+          .map(e => ({ ...e, t: e.t + this.offsetSec - this.arr.countIn }));
+      } else if (this.offsetSec === this.arr.countIn) this.offsetSec = 0;
+    }
+    // The scheduler looks back one count-in from the requested mark.
+    // Previous sections are not part of that count-in.
+    this.events = this.countIn.length && this.offsetSec > 0
+      ? this.arr.events.filter(e => e.t >= this.offsetSec) : this.arr.events;
     this.ei = 0;
   }
 
   /** Re-arrange after an edit while playing; tempo changes keep the same bar position. */
   update(song) {
+    checkBars(song);
     this.configure(song);
     if (!this.playing) { this.song = song; return; }
     const oldBar = this.arr.barSec;
@@ -1278,6 +1398,30 @@ class Transport {
     if (!this.playing || !this.ctx) return;
     const nowSec = (this.scheduleFrame() - this.startFrame) / this.sr;
     const until = nowSec + HORIZON;
+    // Glitch-free forward horizon splice when live mic/MIDI notes arrive during an active pass:
+    // keep already-scheduled attacks <= this.sentUntil untouched (no `drop`, no rewind),
+    // preserve every pending release across keys/bass/gtr/gtr2, and stream future bars from `refreshed`.
+    const v2 = typeof window !== 'undefined' ? window.IntervalBandV2 : null;
+    let spliced = false;
+    if (v2 && typeof v2.maybeRefreshLiveTurn === 'function' && this.arr && this.song) {
+      const refreshed = v2.maybeRefreshLiveTurn(this.song, { arr: this.arr, nowSec, cycle: this.cycle });
+      if (refreshed && Array.isArray(refreshed.events)) {
+        const releases = [];
+        for (let j = this.ei; j < this.events.length; j++) {
+          const e = this.events[j];
+          if ((e.k === 'off' || e.k === 'damp') && (e.inst === 'keys' || e.inst === 'bass' || e.inst === 'gtr' || e.inst === 'gtr2' || e.inst === 'synth')
+            && e.t0 != null && e.t0 <= this.sentUntil && e.t > this.sentUntil) {
+            releases.push({ ...e, f: this.startFrame + Math.round(e.t * this.sr) });
+          }
+        }
+        if (releases.length) this.post({ type: 'events', gen: this.gen, list: releases });
+        this.arr = refreshed;
+        this.events = this.countIn.length && this.offsetSec > 0
+          ? refreshed.events.filter((e) => e.t >= this.offsetSec) : refreshed.events;
+        this.ei = 0;
+        spliced = true;
+      }
+    }
     const list = [];
     const sr = this.sr;
     const pushAll = (evs) => {
@@ -1292,6 +1436,8 @@ class Transport {
     let i = this.ei;
     while (i < this.events.length && this.events[i].t <= until) {
       const e = this.events[i++];
+      // After a live splice, never emit orphaned off/damp events whose attack came from the skipped window
+      if (spliced && (e.k === 'off' || e.k === 'damp') && e.t0 != null && e.t0 <= this.sentUntil) continue;
       list.push({ ...e, f: this.startFrame + Math.round(e.t * sr) });
     }
     this.ei = i;
@@ -1352,6 +1498,9 @@ class Transport {
     let arr = this.arr;
     // the scheduler runs ahead: at a loop seam the audio is still in the previous cycle
     if (sec < 0 && this.prevArr && (this.opts.loop || this.opts.loopSong)) { arr = this.prevArr; sec = (this.nowFrame() - this.prevStart) / this.sr; }
+    if (arr === this.arr && this.cycle === 0 && this.countIn?.length && sec < this.offsetSec - 1e-6) {
+      return { sec, mark: null, arr, inCountIn: true, countInElapsed: sec - this.countIn[0].t, frac: 0 };
+    }
     const marks = arr.marks;
     let m = null;
     for (let i = 0; i < marks.length; i++) { if (marks[i].t <= sec + 1e-6) m = marks[i]; else break; }
@@ -1433,6 +1582,7 @@ const pcmTurn = (() => { let tail = Promise.resolve(); return (fn) => { const ru
 
 const RECORDED_KITS = {
   drs: { file: 'kits/drs', name: 'Studio kit', note: 'DRSKit by the DrumGizmo team and DRSDrums, CC-BY-4.0' },
+  punch: { file: 'kits/punch', name: 'Punch kit', note: 'DRSKit by the DrumGizmo team and DRSDrums, CC-BY-4.0 (Interval mix)' },
   rock: { file: 'kits/rock', name: 'Rock room kit', note: 'DRSKit by the DrumGizmo team and DRSDrums, CC-BY-4.0 (room mix)' },
   tight: { file: 'kits/tight', name: 'Tight kit', note: 'DRSKit by the DrumGizmo team and DRSDrums, CC-BY-4.0 (close-mic mix)' },
   // heavy library v1: MuldjordKit (a Tama Superstar with two kick drums), from dev/tools/make_kit_muldjord.py.txt

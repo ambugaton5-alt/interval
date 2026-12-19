@@ -242,7 +242,7 @@ with sync_playwright() as p:
     hr = page.evaluate("(JSON.parse(localStorage.getItem('interval.practice.v3')||'{}').x||{})['hear-rhythm']")
     check3(len(lanes) == 3 and all(lanes) and hr and hr["L"]["2"]["last"] == [8, 8], f"Hear the rhythm offers three lanes and records a perfect eight ({lanes}, {hr and hr['L']})")
     # 7. the Library hands off to the exercise
-    go("#/library/E28", 1000)
+    go("#/library/HV06", 1000)
     ho = []
     for _ in range(20):
         ho = page.evaluate("[...document.querySelectorAll('a.iv-ho-i')].map(a=>a.getAttribute('href')).filter(h=>h&&h.startsWith('#/practice'))")

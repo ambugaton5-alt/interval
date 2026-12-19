@@ -2,25 +2,22 @@
 // Each is a JSON zone map plus a few MP3 parts. The compressed bytes stay cached here; the
 // decoded PCM is handed (transferred) to the engine, and rebuilt from the bytes if it needs it again.
 
-const RECORDED_INSTS = {
-  piano: { name: 'Grand piano (recorded)', credit: 'Salamander Grand Piano by Alexander Holm, CC-BY-3.0' },
-  ep: { name: 'Electric piano (recorded)', credit: 'jRhodes3c, and jRhodes3d in Studio sound, by Jeff Learman (samples CC BY 4.0)' },
-  strings: { name: 'String section (recorded)', credit: 'VSCO-2 Community Edition by Versilian Studios, CC0' },
-  acoustic: { name: 'Steel-string acoustic (recorded)', credit: 'Meta Open Sound steel-string guitar, string by string, CC0' },
-  nylon: { name: 'Nylon-string guitar (recorded)', credit: 'Meta Open Sound nylon-string guitar, string by string, CC0' },
-  uke: { name: 'Ukulele voice (recorded)', credit: 'Meta Open Sound nylon-string guitar at the ukulele\'s pitches, string by string, CC0' },
-  electric: { name: 'Electric guitar DI (recorded)', credit: 'FreePats FSBS Electric Guitar Direct, CC0; power chords and palm mutes: Guitar-TECHS, player 1, by Pedroza, Abreu, Corey and Roman, CC BY 4.0; amp and cabinet: RiffSmith neural captures by Matt Hartman (MIT) on Neural Amp Modeler (MIT)' },
-  bass: { name: 'Finger bass (recorded)', credit: 'Killer Bass, and Black And Blue Basses in Studio sound, by Karoryfer Samples, CC0; Studio\'s upright: D. Smolken\'s double bass, CC0; Studio\'s pick bass: Growlybass by Karoryfer Samples, CC0' },
-};
 /** Which recorded instrument (if any) plays a band part's chosen voice. */
-const REC_FOR = { synth: { strings: 'strings' }, keys: { piano: 'piano', ep: 'ep', strings: 'strings' }, gtr: { acoustic: 'acoustic', nylon: 'nylon', uke: 'uke', baritone: 'nylon', clean: 'electric', crunch: 'electric', heavy: 'electric' }, bass: { finger: 'bass', pick: 'bass', upright: 'bass' } }; // audio-rule v1 + Conv 10 U2: baritone uke uses nylon set through mahogany baritone body EQ
+const REC_FOR = { synth: { strings: 'strings' }, keys: { piano: 'piano', moonlight: 'moonlight', meta: 'meta', ep: 'ep', strings: 'strings' }, gtr: { acoustic: 'acoustic', nylon: 'nylon', uke: 'uke', baritone: 'nylon', clean: 'electric', crunch: 'electric', heavy: 'electric' }, bass: { finger: 'bass', pick: 'bass', upright: 'bass' } }; // audio-rule v1 + Conv 10 U2: baritone uke uses nylon set through mahogany baritone body EQ
+// Decode and audit the same IDs the band can request. Settings lists all
+// credits without loading audio. Individual maps credit the precise takes.
+const RECORDED_INSTS = Object.fromEntries(Object.values(REC_FOR).flatMap(voices =>
+  Object.values(voices).map(name => [name, {name}])));
 
 const instBytes = new Map();
 function fetchInst(id) {
   if (instBytes.has(id)) return instBytes.get(id);
   const p = (async () => {
-    const meta = await fetch(`inst/${id}.json`, id.endsWith('-hd') ? { priority: 'low' } : undefined).then((r) => { if (!r.ok) throw new Error('inst map ' + r.status); return r.json(); });
-    const parts = await Promise.all(meta.parts.map((pt) => fetch('inst/' + pt.file).then((r) => { if (!r.ok) throw new Error('inst audio ' + r.status); return r.arrayBuffer(); })));
+    // Maps and PCM offsets must advance together in the persistent audio cache.
+    const version = id === 'strokes' ? '?v=2' : '';
+    const meta = await fetch(`inst/${id}.json` + version, id.endsWith('-hd') ? { priority: 'low' } : undefined).then((r) => { if (!r.ok) throw new Error('inst map ' + r.status); return r.json(); });
+    if (RECORDED_INSTS[id]) RECORDED_INSTS[id].credit = meta.attribution;
+    const parts = await Promise.all(meta.parts.map((pt) => fetch('inst/' + pt.file + version).then((r) => { if (!r.ok) throw new Error('inst audio ' + r.status); return r.arrayBuffer(); })));
     return { meta, parts };
   })();
   instBytes.set(id, p);
@@ -97,22 +94,22 @@ function wavBlob(L, R, sr) {
  *  an electric guitar came out through the engine's modelled amp whatever the band was playing through. studio-export.js
  *  (fetched only for this) builds the live graph on an offline context instead: engine, a capture per guitar, the
  *  one-block return. Resolves to null wherever that cannot be done; the caller then renders as before. */
-async function renderWavAmped(song, engineSource, config, zones, onProgress, withAmp = true) {
+async function renderWavAmped(song, engineSource, config, zones, onProgress, withAmp = true, plan) {
   const A = window.IntervalAmp;
   if (withAmp) await A?.ensureRigs?.();
   const amp = withAmp && A?.offlineSpec
-    ? A.offlineSpec(song.band.gtr.voice, __mods.transport.guitarRigFor(config), song.tempo) : null;
+    ? A.offlineSpec(song.band.gtr.voice, plan ? config.rigId : __mods.transport.guitarRigFor(config), song.tempo) : null;
   // quality v5: the recorded room or hall, as heard (studio-room.js); the plate is the engine's own
   const type = song.reverb || 'room', room = config.studio && (type === 'room' || type === 'hall') && typeof ConvolverNode !== 'undefined'
     ? { type, amount: song.room ?? 0.35, mod: await import(new URL('studio-room.js', document.baseURI).href) } : null;
   if (!amp && !room) return null;
-  const sr = 48000, arr = arrange(song, { ending: true, direct: song.directOnce });
+  const sr = 48000, arr = plan || arrange(song, { ending: true, direct: song.directOnce });
   const m = await import(new URL('studio-export.js', document.baseURI).href);
   return m.render({ engineSource, config, zones, sr, amp, room, onProgress, wavBlob, events: arr.events.map((e) => ({ ...e, f: Math.round(e.t * sr) + 256 })), frames: Math.ceil(((arr.length + 0.5) * sr) / 128) * 128 });
 }
-function renderWav(song, engineSource, config, zones, onProgress) {
+function renderWav(song, engineSource, config, zones, onProgress, plan) {
   const sr = 48000;
-  const arr = arrange(song, { ending: true, direct: song.directOnce });
+  const arr = plan || arrange(song, { ending: true, direct: song.directOnce });
   const events = arr.events.map((e) => ({ ...e, f: Math.round(e.t * sr) + 256 }));
   const seconds = arr.length + 0.5;
   const workerSrc = `
@@ -183,24 +180,33 @@ function track(name, evs) {
 const GM_ROLE = { bass: 38, organ: 16, pad: 89, keys: 90, brass: 62, arp: 81, lead: 81, chip: 80 };
 const GM_SYNTH = { b_acid: 39, b_fm: 37, b_808: 38, o_rock: 18, o_gospel: 16, o_combo: 17, p_strings: 50, p_choir: 91, p_glass: 94, p_air: 88, p_dark: 95,
   k_fmep: 5, k_bell: 14, k_mallet: 11, k_dusty: 4, k_stab: 16, k_pluck: 81, l_square: 80, l_sine: 80, l_chip: 80, l_chip12: 80, c_square: 80 };
-function midiBlob(song) {
-  const arr = arrange(song, { ending: true, direct: song.directOnce });
+function midiBlob(song, plan) {
+  const arr = plan || arrange(song, { ending: true, direct: song.directOnce });
   const PPQ = 480;
   const meterBeats = /^\d+\/\d+$/.test(song.meter || '') ? song.meter.split('/').map(Number) : [4, 4];
   // in 6/8 the song tempo counts dotted quarters
   const qpm = song.tempo * ((METERS[song.meter] || {}).qpm || (song.meter === '6/8' ? 1.5 : 1));
-  const tick = (sec) => Math.round((sec * qpm * PPQ) / 60);
-  const usPerQ = Math.round(60000000 / qpm);
+  const clock = arr.loopExport?.clock;
+  const tick = (sec) => {
+    const c = clock?.findLast(point => point.at <= sec);
+    return Math.round((c ? c.elapsed + (sec-c.at)*c.ratio : sec) * qpm * PPQ / 60);
+  };
+  const tempo = (t,ratio) => {
+    const us = Math.round(60000000 / (qpm*ratio));
+    return {tick:tick(t),bytes:[0xff,0x51,3,us>>16 & 255,us>>8 & 255,us & 255]};
+  };
   const conductor = [
-    { tick: 0, bytes: [0xff, 0x51, 0x03, (usPerQ >> 16) & 255, (usPerQ >> 8) & 255, usPerQ & 255] },
+    tempo(0,clock?.[0].ratio ?? 1),
     { tick: 0, bytes: [0xff, 0x58, 0x04, meterBeats[0], Math.log2(meterBeats[1]), 24, 8] },
   ];
-  let lastSi = -1;
+  for (const c of clock?.slice(1) || []) conductor.push(tempo(c.at,c.ratio));
+  let lastSi = -1, lastPass;
   for (const m of arr.marks) {
-    if (m.si !== lastSi) {
+    if (m.si !== lastSi || m.pass !== lastPass) {
       const txt = Array.from(new TextEncoder().encode(song.sections[m.si].name));
       conductor.push({ tick: tick(m.t), bytes: [0xff, 0x06, ...vlq(txt.length), ...txt] });
       lastSi = m.si;
+      lastPass = m.pass;
     }
   }
   const tracks = { drums: [], bass: [], gtr: [], keys: [], synth: [] };
@@ -242,13 +248,15 @@ function midiBlob(song) {
     }
   }
   const endT = tick(arr.length);
+  // A last bar of silence still belongs to the exported loop.
+  if (arr.loopExport) conductor.push({tick:endT, bytes:[0xff,0x06,3,69,110,100]}); // End
   for (let s = 0; s < 6; s++) if (ringing.gtr[s] != null) tracks.gtr.push({ tick: endT, bytes: [0x81, ringing.gtr[s], 0] });
   // General MIDI programs: the recorded sounds by name, a synth preset by its role
   const gm = (id, own) => own[id] ?? GM_SYNTH[id] ?? GM_ROLE[(SYNTHS[id] || [])[1]] ?? 0;
   const programs = {
     bass: [0xc0, gm(song.band.bass.voice, { finger: 33, pick: 34, upright: 32, synth: 38 }) || 33],
     gtr: [0xc1, { acoustic: 25, nylon: 24, uke: 24, baritone: 24, clean: 27, crunch: 29, heavy: 30 }[song.band.gtr.voice] ?? 25],
-    keys: [0xc2, gm(song.band.keys.voice, { piano: 0, ep: 4, organ: 16, pad: 89, strings: 48 })],
+    keys: [0xc2, gm(song.band.keys.voice, { piano: 0, moonlight: 0, meta: 0, ep: 4, organ: 16, pad: 89, strings: 48 })],
     synth: [0xc3, gm((song.band.synth || {}).voice, {}) || 80],
   };
   for (const k of ['bass', 'gtr', 'keys', 'synth']) tracks[k].push({ tick: 0, bytes: programs[k], order: -1 });
@@ -314,13 +322,17 @@ async function saveFiles(files, zipName) {
     const single = files.length === 1 && HOST_OK.includes(files[0].name.split('.').pop());
     const name = single ? files[0].name : zipName;
     const blob = single ? files[0].blob : zipBlob(await Promise.all(files.map(async (f) => ({ name: f.name, data: new Uint8Array(await f.blob.arrayBuffer()) }))));
-    const r = await d.save({ filename: name, data: blob });
-    return r.status;
+    return IntervalStore.saveBlob(blob, name, d);
   }
   // inside Claude without the downloads capability, a plain download goes nowhere: say so instead
   if (window.claude && window.claude.use && window.top !== window) throw { code: 'unavailable', message: 'Saving files isn’t switched on for this page yet (it needs the artifact’s “downloads” capability).' };
-  for (const f of files) download(f.blob, f.name);
-  return 'saved';
+  let result = 'confirmed';
+  for (const f of files) {
+    const state = await IntervalStore.saveBlob(f.blob, f.name);
+    if (state === 'requested') result = state;
+    else if (state !== 'confirmed') return state;
+  }
+  return result;
 }
 
 return { wavBlob, renderWav, renderWavAmped, midiBlob, download, zipBlob, saveFiles };
@@ -631,10 +643,10 @@ __mods["rhythm"] = (() => {
 // app audit v2: the drum machine itself (mountRhythm) is rhythm.js, loaded when Jam's Drums tab opens
 // (IntervalBand.loadRhythm); what the Band sheet draws without it (kit names, notes and icons) stays here.
 // the kit chooser (Jam › Build › Band): each kit drawn on one 48 x 40 grid in a 1.6 stroke, and described by its sound
-const KIT_ABOUT = { metal: 'Close and hard, two kick drums: built for speed', drs: 'Balanced, close and clear', rock: 'Big, with the room ringing', tight: 'Dry and punchy', vintage: 'Warm and woolly, seventies', jazz: 'Brushes: soft and swishy',
+const KIT_ABOUT = { punch: 'Deep kick, warm snare, short decay', metal: 'Close and hard, two kick drums: built for speed', drs: 'Balanced, close and clear', rock: 'Big, with the room ringing', tight: 'Dry and punchy', vintage: 'Warm and woolly, seventies', jazz: 'Brushes: soft and swishy',
   virtuosity: 'Natural and detailed, every stroke its own', lofi: 'One old mic over the kit: dusty and boxy',
   e808: 'Booming kick, snappy snare, cowbell', e909: 'Punchy kick and clap, bright hats', e80s: 'Gated snare and falling toms', rbox: 'Small and woody, the first boxes', chip: 'A game console’s noise channel' };
-const KIT_NAME = { metal: 'Metal', drs: 'Studio', rock: 'Rock room', tight: 'Tight', vintage: 'Vintage', jazz: 'Brush', virtuosity: 'Virtuosity', lofi: 'Lo-fi', e808: '808', e909: '909', e80s: '80s machine', rbox: 'Rhythm box', chip: '8-bit' };
+const KIT_NAME = { punch: 'Punch', metal: 'Metal', drs: 'Studio', rock: 'Rock room', tight: 'Tight', vintage: 'Vintage', jazz: 'Brush', virtuosity: 'Virtuosity', lofi: 'Lo-fi', e808: '808', e909: '909', e80s: '80s machine', rbox: 'Rhythm box', chip: '8-bit' };
 function kitIcon(id) {
   // one front view on a 56 x 40 grid: hi-hat left, snare, kick, rack tom, cymbal right; each kit changes what tells
   const hat = '<path d="M1 8.5h11M2 6.8h9M6.5 8.5V38"/>';
@@ -644,6 +656,7 @@ function kitIcon(id) {
   const cym = (w = 12, y = 6, x = 49) => `<path d="M${x - w / 2} ${y + 2}q${w / 2}-4.4 ${w} 0M${x} ${y - .2}V38"/>`;
   const art = {
     drs: hat + snare() + kick() + tom() + cym(),
+    punch: hat + snare(21) + kick(11) + tom(26, 11, 9) + cym(11),
     rock: hat + snare() + kick(10.5) + tom(22, 8.5, 9) + tom(32, 8.5, 9) + cym(15, 4),
     tight: hat + snare(24) + kick(7, 31) + '<circle class="t" cx="31" cy="31.5" r="2.6"/>' + cym(9, 9),
     // two kick drums side by side
@@ -690,7 +703,7 @@ __mods["interval-bridge"] = (() => {
 const { Transport, configMessage, studioConfig, clickVoice } = __mods["transport"];
 const { beatFromStyle } = __mods["arranger"];
 const { kitIcon, KIT_ABOUT, KIT_NAME, loadRhythm } = __mods["rhythm"];
-const { STYLES, GTR_VOICES, BASS_VOICES, KEYS_VOICES, KITS, KIT_ALIAS, GTR_PARTS, KEYS_PARTS, SYNTH_VOICES, SYNTH_PARTS, SYNTHS, MACHINES, VOICE_GROUPS, VOICE_HIDDEN, VOICE_ALIAS, synthRole, VEL, METERS } = __mods["styles"];
+const { STYLES, GTR_VOICES, BASS_VOICES, KEYS_VOICES, KITS, KIT_ALIAS, GTR_PARTS, STRUM_PRESETS, KEYS_PARTS, SYNTH_VOICES, SYNTH_PARTS, SYNTHS, MACHINES, VOICE_GROUPS, VOICE_HIDDEN, VOICE_ALIAS, synthRole, VEL, METERS } = __mods["styles"];
 const kitId = (k) => (KITS[k] ? k : KIT_ALIAS[k] || 'drs');
 const { STYLE_GENRE } = __mods["genres"];
 const { RHYTHMS, RHYTHM_GENRES } = __mods["rhythms"];
@@ -727,11 +740,21 @@ const DEFAULTS = {
   beats: {}, beatId: null, // the Rhythm Station's own beats; null = the style's groove
   bleed: 0.075, // Brain v2.8 Studio Bleed Matrix (2 ms HPF drum/amp room cross-bleed, persisted via IntervalStore)
   arc: 'flat', // Brain v2.8 EnergyConductor arc ('flat' | 'live' | 'swell' | 'verse-chorus')
+  engine: 'v2', // Default unified band engine ('v2' VocabEngine v2 + Partner v2; reversible 'classic' fallback)
 };
+let pendingWrite = null, withinLock = false;
+let writeConflict = null, lastWriteOK = true;
+const originals = new WeakMap();
 function loadPrefs() {
+  if (pendingWrite && !withinLock) return structuredClone(pendingWrite.next);
+  const disk = readBand();
+  if (globalThis.navigator?.locks || globalThis.IntervalStore?.setJSON) originals.set(disk,JSON.parse(JSON.stringify(disk)));
+  return disk;
+}
+function readBand() {
   try {
     const s = JSON.parse((typeof IntervalStore !== 'undefined' ? IntervalStore.get(STORE) : null) || '{}');
-    const out = { ...DEFAULTS, ...s, players: Object.fromEntries(Object.entries(DEFAULTS.players).map(([k, v]) => [k, { ...v, ...((s.players || {})[k] || {}) }])) };
+    const out = { ...DEFAULTS, ...s, songs:{...s.songs}, beats:{...s.beats}, players: Object.fromEntries(Object.entries(DEFAULTS.players).map(([k, v]) => [k, { ...v, ...((s.players || {})[k] || {}) }])) };
     // the old synth voices are synth presets now
     for (const k of ['bass', 'keys', 'synth']) if (VOICE_ALIAS[out.players[k].voice]) out.players[k].voice = VOICE_ALIAS[out.players[k].voice];
     if (KIT_ALIAS[out.players.drums.kit]) out.players.drums.kit = KIT_ALIAS[out.players.drums.kit];
@@ -739,30 +762,208 @@ function loadPrefs() {
   } catch { return structuredClone(DEFAULTS); }
 }
 let prefs = loadPrefs();
-// QC:K1: re-read from storage and merge only the changed fields so a stale tab cannot erase another tab's songs/beats
-function updatePrefs(mutator) {
-  let base;
-  try { base = loadPrefs(); } catch { base = structuredClone(prefs); }
+// The selected editor belongs to this tab. A different tab can change the
+// next startup selection but must never change the destination of an edit.
+const drafts = new Map();
+const journal = new Map();
+const recovered = new Map();
+for (const key of globalThis.IntervalStore?.recoveryKeys?.() || []) {
+  const entry = IntervalStore.getJSON(key);
+  if (entry?.version === 1 && typeof entry.id === 'string' && Array.isArray(entry.song?.sections)
+      && !barIssue(entry.song)) recovered.set(key, { ...entry, key, recovered:true, conflict:true });
+}
+function journalEdit(id, song, base) {
+  const key = journal.get(id) || 'iv.songDraft.v1.' + newSongId();
+  const record = { version:1, id, song, base, at:Date.now(), revision:newSongId() };
+  if (!globalThis.IntervalStore?.setJSON?.(key,record)) return false;
+  journal.set(id,key);
+  return true;
+}
+function clearEdit(id) {
+  if (journal.has(id)) IntervalStore.remove(journal.get(id));
+  journal.delete(id);
+}
+let activeBase = JSON.stringify(prefs.songs[prefs.songId]);
+let activeRevision = prefs._songRev?.[prefs.songId];
+function warnDraft(ev) { ev.preventDefault(); ev.returnValue = ''; }
+function setDraft(id, draft) {
+  const hadDrafts = drafts.size > 0;
+  if (draft) {
+    draft.recoverable = journalEdit(id, draft.song, draft.base);
+    drafts.set(id, draft);
+  }
+  else drafts.delete(id);
+  if (!hadDrafts && drafts.size) globalThis.addEventListener?.('beforeunload', warnDraft);
+  if (hadDrafts && !drafts.size) globalThis.removeEventListener?.('beforeunload', warnDraft);
+}
+function adoptLibrary(next, selected = prefs.songId, refresh = false) {
+  const songs = { ...next.songs };
+  if (!refresh && selected && prefs.songs[selected]) songs[selected] = prefs.songs[selected];
+  else {
+    activeBase = JSON.stringify(songs[selected]);
+    activeRevision = next._songRev?.[selected];
+  }
+  for (const [id, draft] of drafts) songs[id] = draft.song;
+  prefs = { ...next, songId: selected, songs };
+}
+function persistBand(next) {
+  next._rev = (typeof next._rev === 'number' ? next._rev : 0) + 1;
+  try { return IntervalStore.setJSON(STORE, next); } catch { return false; }
+}
+// Keep synchronous editor reads, but serialize the read/compare/write itself.
+// Only the properties changed by this task may replace the latest disk version.
+// Song changes compare both content and revision (including delete/recreate).
+const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+function changedKeys(a,b) {
+  return [...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>!same(a[k],b[k]));
+}
+// The editor builds these maps before requesting the lock. Apply only the
+// changed beat IDs and mixer controls to the version read inside the lock.
+// A changed beat has its own identity. Never combine its steps with another
+// edit or let an old deletion remove the new performance.
+function mergeSettings(before, next, latest, merged) {
+  const issues = [];
+  const beatIds = changedKeys(before.beats, next.beats);
+  if (beatIds.length) {
+    merged.beats = { ...latest.beats };
+    for (const id of beatIds) {
+      const beat = next.beats[id], live = latest.beats[id];
+      if (same(live, beat)) continue;
+      if (same(live, before.beats[id])) {
+        if (beat) merged.beats[id] = beat;
+        else delete merged.beats[id];
+      } else if (beat) {
+        const key = 'beat-' + newSongId();
+        const name = (beat.name || 'Beat') + ' copy';
+        merged.beats[key] = { ...beat, name };
+        if (next.beatId === id) merged.beatId = key;
+        issues.push('This beat changed in another tab. Your edit is saved as “' + name + '”.');
+      } else {
+        if (latest.beatId === id) merged.beatId = id;
+        issues.push('Another tab edited this beat. The newer beat was kept.');
+      }
+    }
+  }
+  const players = changedKeys(before.players, next.players);
+  if (players.length) {
+    merged.players = { ...latest.players };
+    for (const part of players) {
+      const prev = before.players[part] || {}, patch = next.players[part] || {};
+      const player = merged.players[part] = { ...latest.players[part] };
+      const conflicts = [];
+      for (const field of changedKeys(prev, patch)) {
+        if (same(player[field], patch[field])) continue;
+        if (!same(player[field], prev[field])) conflicts.push(field);
+        else if (Object.hasOwn(patch, field)) player[field] = patch[field];
+        else delete player[field];
+      }
+      if (conflicts.length) {
+        const label = ({ gtr:'guitar', keys:'keyboard' })[part] || part;
+        issues.push('Another tab changed the ' + label + ' mix. Check its settings and try again.');
+      }
+    }
+  }
+  return issues.join(' ');
+}
+function writeResult(ok, issue) {
+  lastWriteOK = ok && !issue;
+  if (issue) {
+    writeConflict = ok ? issue : 'Couldn’t save the beat or mix. Keep this tab open and try again.';
+    emit();
+  }
+  return lastWriteOK;
+}
+const locks = globalThis.navigator?.locks;
+function exclusive(action) {
+  const run = () => {
+    withinLock = true;
+    try { return action(); } finally { withinLock = false; }
+  };
+  return locks ? locks.request(STORE,run) : Promise.resolve(run());
+}
+function finishWrite(batch, refused = false) {
+  const { before, next } = batch;
+  pendingWrite = null;
+  const latest = readBand();
+  const ids = changedKeys(before.songs,next.songs);
+  const conflicts = ids.filter(id=>!same(latest.songs[id],before.songs[id]) ||
+    latest._songRev?.[id] !== before._songRev?.[id]);
+  const merged = { ...latest, songs:{...latest.songs}, _songRev:{...latest._songRev} };
+  for (const k of changedKeys(before,next)) {
+    if (!['songs','beats','players','_rev','_songRev'].includes(k)) merged[k] = next[k];
+  }
+  const issue = mergeSettings(before, next, latest, merged);
+  for (const id of ids) {
+    if (next.songs[id]) merged.songs[id] = next.songs[id];
+    else delete merged.songs[id];
+    merged._songRev[id] = newSongId();
+  }
+  const ok = !refused && !conflicts.length && persistBand(merged);
+  for (const id of batch.touched) {
+    if (!ok && ids.includes(id) && next.songs[id]) {
+      setDraft(id,{id,song:next.songs[id],base:JSON.stringify(before.songs[id]),revision:before._songRev?.[id],conflict:conflicts.includes(id)});
+    } else if (!drafts.has(id)) clearEdit(id);
+  }
+  if (ok) {
+    prefs._songRev = merged._songRev;
+    if (ids.includes(prefs.songId)) activeRevision = merged._songRev[prefs.songId];
+    if (!same(before.players, next.players)) prefs.players = merged.players;
+    if (!same(before.beats, next.beats)) {
+      prefs.beats = merged.beats;
+      if (merged.beatId !== next.beatId) prefs.beatId = merged.beatId;
+    }
+  }
+  else if (batch.touched.size) emit();
+  return writeResult(ok, issue);
+}
+function writeBand(next) {
+  if (!locks || withinLock) {
+    const before = originals.get(next);
+    if (before) for (const id of changedKeys(before.songs,next.songs))
+      next._songRev = {...next._songRev,[id]:newSongId()};
+    // Without Web Locks keep the same comparisons for a stale editor. The
+    // synchronous fallback cannot make separate processes transactional.
+    const issue = before && (!same(before.beats, next.beats) || !same(before.players, next.players))
+      ? mergeSettings(before, { ...next }, readBand(), next) : '';
+    const ok = persistBand(next);
+    writeResult(ok, issue);
+    return ok;
+  }
+  if (!pendingWrite) {
+    const before = originals.get(next);
+    if (!before) return false;
+    const batch = pendingWrite = {before,touched:new Set()};
+    batch.done = Promise.resolve().then(()=>exclusive(()=>finishWrite(batch))).catch(()=>pendingWrite === batch && finishWrite(batch,true));
+  }
+  const batch = pendingWrite;
+  for (const id of changedKeys(batch.next?.songs || batch.before.songs,next.songs)) {
+    batch.touched.add(id);
+    if (next.songs[id]) journalEdit(id,next.songs[id],JSON.stringify(batch.before.songs[id]));
+  }
+  batch.next = structuredClone(next);
+  return true;
+}
+function settled() {
+  if (beatSaveT) { clearTimeout(beatSaveT); flushBeat(); }
+  return pendingWrite?.done || Promise.resolve(lastWriteOK);
+}
+function updatePrefs(mutator, capture) {
+  const base = loadPrefs();
+  // A delayed beat edit was made against the copy the player saw, which
+  // may already predate this read. An existing batch keeps its own base.
+  const before = originals.get(base);
+  if (before && capture) capture(before);
   const next = mutator(base) || base;
-  next._rev = (typeof base._rev === 'number' ? base._rev : 0) + 1;
-  prefs = next;
-  try { if (typeof IntervalStore !== 'undefined') IntervalStore.set(STORE, JSON.stringify(prefs)); } catch {}
+  writeBand(next);
+  adoptLibrary(next);
   return prefs;
 }
-const savePrefs = (keys) => {
-  if (!keys || !keys.length) {
-    try { if (typeof IntervalStore !== 'undefined') IntervalStore.set(STORE, JSON.stringify(prefs)); } catch {}
-    return;
-  }
-  const snap = prefs;
-  updatePrefs((base) => {
-    for (const k of keys) base[k] = structuredClone(snap[k]);
-    return base;
-  });
-};
 try {
   addEventListener('storage', (ev) => {
-    if (ev && ev.key === STORE) { prefs = loadPrefs(); try { emit(); } catch {} }
+    if (ev?.key !== STORE) return;
+    const disk = loadPrefs();
+    adoptLibrary({ ...prefs, songs: disk.songs, beats: disk.beats });
+    emit();
   });
 } catch {}
 
@@ -794,6 +995,7 @@ function usePlayers(band) {
 }
 /** A chosen preset or player starts loading its recordings at once, so Play rarely has to wait. */
 function prefetchPlayers() {
+  if (samplePolicy !== 'preload' && !transport.playing) return;
   const p = prefs.players;
   setTimeout(() => { try { ensureInsts(p); ensureKits({ drums: { on: p.drums.on, kit: kitId(p.drums.kit) } }); } catch {} }, 0);
 }
@@ -807,7 +1009,7 @@ function applyStyle(id) {
   updatePrefs((b) => { b.style = id; if (b.followStyle) b.players = lineup(id, b.players); return b; });
 }
 
-let masterVol = 0.8;
+
 
 /** A one-section song that loops `bars` (Roman numerals, one token per bar). spec.style/players override the saved band. */
 function loopSong(spec) {
@@ -820,15 +1022,18 @@ function loopSong(spec) {
   const n = bars.length;
   const sec = section('Jam', { bars: rn(bars.join(' ')) }, n >= 4 ? n : n * Math.ceil(4 / n), prefs.energy);
   const s = normalizeSong(makeSong(title, tonicName(tonic), MODE_FROM_SCALE[scale] || 'major', sid, m, [sec], { tempo }));
+  if (spec.spice != null) s.spice = spec.spice;
   for (const k of ['drums', 'bass', 'gtr', 'keys', 'synth']) {
     const p = pl[k], b = s.band[k];
     if (!p) continue;
     b.on = !!p.on; b.vol = p.vol;
     if (k === 'drums') b.kit = kitId(p.kit);
-    else { b.voice = p.voice; if (p.part) b.part = p.part; }
+    else { b.voice = p.voice; if (p.part) b.part = p.part; if (p.strum) b.strum = p.strum; }
   }
+  if (spec.strum && s.band.gtr) s.band.gtr.strum = spec.strum;
+  if (spec.gtrPart && s.band.gtr) s.band.gtr.part = spec.gtrPart;
   s.room = prefs.room;
-  s.master = 1.6 * (masterVol / 0.8);
+  s.master = 1.6;
   // band director v1: who shapes each pass of the loop (a function of the pass number; see arrange's `direct`)
   if (typeof spec.director === 'function') s.direct = spec.director;
   // the Rhythm Station's beat, fitted to the style's grid (a triplet style reads a 16th beat in triplets)
@@ -898,7 +1103,30 @@ function fitBeat(beat, steps) {
 }
 
 // recorded instruments and kits load when first needed; playback waits for them (no stand-in synth)
-const instState = {}, instWait = {};
+const instState = {}, instWait = {}, instOrder = [];
+const INST_KEEP = 6; // decoded melodic/rhythm instrument sets held at once before LRU eviction
+function touchInst(id) {
+  const idx = instOrder.indexOf(id);
+  if (idx >= 0) instOrder.splice(idx, 1);
+  instOrder.push(id);
+}
+function dropInstEntry(id) {
+  const idx = instOrder.indexOf(id);
+  if (idx >= 0) instOrder.splice(idx, 1);
+  delete instState[id];
+  delete instWait[id];
+  delete instHd[id];
+  delete hdWait[id];
+  transport.dropInst(id);
+  transport.post({ type: 'dropInst', id });
+}
+function evictInsts(protectedIds) {
+  while (instOrder.length > INST_KEEP) {
+    const idx = instOrder.findIndex((id) => !protectedIds.has(id));
+    if (idx < 0) break;
+    dropInstEntry(instOrder[idx]);
+  }
+}
 // quality v2 (studio sound): instruments with a studio set, in which every fret of every string has its own recording
 // (the standard set stretches one recording over about four frets). The standard set loads first and plays at once;
 // the studio set (about 25 MB, 160 MB once decoded) is fetched and decoded behind it and takes its place in the engine.
@@ -910,13 +1138,13 @@ const instState = {}, instWait = {};
 // standard set has three). Electric piano: jRhodes3d at full length, five dynamics (the standard set has one, looped).
 // Each is level-matched to its standard set by key and velocity (dev/tools/make_hd_set.py.txt).
 const HD_INSTS = { acoustic: 'acoustic-hd', nylon: 'nylon-hd', electric: 'electric-hd', bass: 'bass-hd', piano: 'piano-hd', ep: 'ep-hd' };
-const instHd = {};
+const instHd = {}, hdWait = {};
 const wantHd = (id) => !!(HD_INSTS[id] && window.IntervalQuality && window.IntervalQuality.is('audio', 'studio'));
 function upgradeInst(id) {
   if (!wantHd(id) || instHd[id]) return;
   instHd[id] = 'loading';
   // fetched and decoded before the engine's own copy is touched: a failure leaves the standard set playing
-  instMessage(id, HD_INSTS[id]).then((m) => transport.postInst(id, () => Promise.resolve(m), () => instMessage(id, HD_INSTS[id])))
+  hdWait[id] = instMessage(id, HD_INSTS[id]).then((m) => transport.postInst(id, () => Promise.resolve(m), () => instMessage(id, HD_INSTS[id])))
     .then(() => { instHd[id] = 'ready'; emit(); }, (e) => { instHd[id] = 'missing'; try { console.warn('[interval] studio ' + id + ' not loaded; the standard set plays:', e && e.message); } catch {} });
 }
 // quality v5 (studio sound): the upright voice gets a real double bass (D. Smolken's, CC0; inst/upright-hd, built by
@@ -927,10 +1155,11 @@ let wantUpright = false; // a song has asked for the upright voice in this sessi
 function upgradeUpright() {
   if (!wantHd('bass') || instHd.upright || instState.bass !== 'ready') return;
   instHd.upright = 'loading';
+  touchInst('upright');
   transport.postInst('upright', () => instMessage('upright', 'upright-hd'))
     .then(() => { instHd.upright = 'ready'; emit(); }, (e) => { instHd.upright = 'missing'; try { console.warn('[interval] studio upright bass not loaded; the standard upright plays:', e && e.message); } catch {} });
 }
-try { window.addEventListener('iv-quality', (e) => { if (e.detail && e.detail.kind === 'audio' && e.detail.tier !== 'studio' && instHd.upright) { delete instHd.upright; transport.dropInst('upright'); transport.post({ type: 'dropInst', id: 'upright' }); } }); } catch (e) {}
+try { window.addEventListener('iv-quality', (e) => { if (e.detail && e.detail.kind === 'audio' && e.detail.tier !== 'studio' && instHd.upright) { dropInstEntry('upright'); } }); } catch (e) {}
 // band glue v1 (studio sound): the pick voice gets a bass of its own too (Growlybass by Karoryfer Samples, CC0: a Jazz
 // Bass with roundwounds, recorded direct; inst/pick-hd, built by dev/tools/make_hd_set.py.txt pick). In Standard the pick
 // voice plays the fingered recordings through the engine's pick stage, as before; in Studio this loads behind them
@@ -939,40 +1168,68 @@ let wantPick = false; // a song has asked for the pick voice in this session
 function upgradePick() {
   if (!wantHd('bass') || instHd.pick || instState.bass !== 'ready') return;
   instHd.pick = 'loading';
+  touchInst('pick');
   transport.postInst('pick', () => instMessage('pick', 'pick-hd'))
     .then(() => { instHd.pick = 'ready'; emit(); }, (e) => { instHd.pick = 'missing'; try { console.warn('[interval] studio pick bass not loaded; the standard pick bass plays:', e && e.message); } catch {} });
 }
-try { window.addEventListener('iv-quality', (e) => { if (e.detail && e.detail.kind === 'audio' && e.detail.tier !== 'studio' && instHd.pick) { delete instHd.pick; transport.dropInst('pick'); transport.post({ type: 'dropInst', id: 'pick' }); } }); } catch (e) {}
-// heavy guitar v1: the crunch and high-gain voices get the rhythm positions as well (inst/chug: Guitar-TECHS player 1,
-// CC BY 4.0, the four low strings to fret 15, each as a ringing note and as a recorded palm mute; built by
-// dev/tools/make_chug.py.txt). It loads behind the electric, in both tiers, and the engine knows it as `chug`: a power
-// chord or a chug plays its own string and fret from it, and everything else the guitar plays stays on the electric.
-// If it cannot be fetched the electric plays those strokes as before.
-let chugState = '', chugWait = null;
-const wantsChug = (band) => !!(band && band.gtr && band.gtr.on && (band.gtr.voice === 'crunch' || band.gtr.voice === 'heavy'));
-function ensureChug() {
-  if (!chugWait) {
-    chugState = 'loading';
-    chugWait = transport.postInst('chug', () => instMessage('chug')).then(() => { chugState = 'ready'; emit(); }, (e) => { chugState = 'missing'; try { console.warn('[interval] rhythm guitar positions not loaded; the electric plays them:', e && e.message); } catch {} });
-  }
-  return chugWait;
+try { window.addEventListener('iv-quality', (e) => { if (e.detail && e.detail.kind === 'audio' && e.detail.tier !== 'studio' && instHd.pick) { dropInstEntry('pick'); } }); } catch (e) {}
+// Extra rhythm recordings follow the same loading, retry and fallback
+// rules as the base instruments. Offline export uses this list too.
+function rhythmSets({gtr, bass}) {
+  const ids = [], heavy = gtr?.voice === 'heavy';
+  if (gtr?.on && (heavy || gtr.voice === 'crunch')) ids.push('chug');
+  if (heavy && gtr.on) ids.push('lowgtr', 'strokes');
+  if (heavy && bass?.on && bass.voice === 'pick') ids.push('lowpick');
+  return ids;
 }
-function ensureInsts(band) {
+const samplePolicy = globalThis.IntervalStore?.get?.('interval.quality.samples') || 'demand';
+function ensureInsts(band, waitForHd = false) {
+  if (samplePolicy === 'model') return [];
   const out = [];
+  const protectedIds = new Set();
+  for (const k of ['keys', 'gtr', 'bass', 'synth']) {
+    const id = band[k] && REC_FOR[k][band[k].voice];
+    if (id && band[k].on) protectedIds.add(id);
+  }
+  if (band.bass?.on && band.bass.voice === 'upright') protectedIds.add('upright');
+  if (band.bass?.on && band.bass.voice === 'pick') protectedIds.add('pick');
+  for (const id of rhythmSets(band)) protectedIds.add(id);
+
+  const load = id => {
+    touchInst(id);
+    // trust 2 A2 (F-062): a recording that failed is tried again by a later start (it stayed missing for the session)
+    if (!instState[id] || (instState[id] === 'missing' && (failAt[id] || 0) < startN)) {
+      // Only one of the two optional piano banks stays decoded. Retain its
+      // compressed bytes so switching back does not make another request.
+      const other = id === 'moonlight' ? 'meta' : id === 'meta' ? 'moonlight' : null;
+      if (other && instWait[other]) {
+        dropInstEntry(other);
+      }
+      instState[id] = 'loading';
+      const job = instWait[id] = transport.postInst(id, () => instMessage(id)).then(() => {
+        if (instWait[id] !== job) return; // discarded or reselected during decode
+        instState[id] = 'ready'; emit(); upgradeInst(id); if (wantUpright) upgradeUpright(); if (wantPick) upgradePick();
+      }, () => {
+        if (instWait[id] !== job) return;
+        instState[id] = 'missing'; failAt[id] = startN; emit();
+      });
+    }
+    return instWait[id];
+  };
   for (const k of ['keys', 'gtr', 'bass', 'synth']) {
     const id = band[k] && REC_FOR[k][band[k].voice];
     if (!id || !band[k].on) continue;
-    const up = k === 'bass' && band.bass.voice === 'upright';
-    // trust 2 A2 (F-062): a recording that failed is tried again by a later start (it stayed missing for the session)
-    if (!instState[id] || (instState[id] === 'missing' && (failAt[id] || 0) < startN)) {
-      instState[id] = 'loading';
-      instWait[id] = transport.postInst(id, () => instMessage(id)).then(() => { instState[id] = 'ready'; emit(); upgradeInst(id); if (wantUpright) upgradeUpright(); if (wantPick) upgradePick(); }, () => { instState[id] = 'missing'; failAt[id] = startN; emit(); });
-    }
-    if (up) { wantUpright = true; upgradeUpright(); }
+    load(id);
+    if (k === 'bass' && band.bass.voice === 'upright') { wantUpright = true; upgradeUpright(); }
     if (k === 'bass' && band.bass.voice === 'pick') { wantPick = true; upgradePick(); }
-    out.push(instWait[id]);
-    if (k === 'gtr' && wantsChug(band)) out.push(instWait[id].then(ensureChug));
+    // Studio export and the matching rehearsal use the same bank from
+    // the first attack. The normal start deadline and fallback still apply.
+    out.push(waitForHd && wantHd(id) ? instWait[id].then(() => {
+      if (instState[id] === 'ready') { upgradeInst(id); return hdWait[id]; }
+    }) : instWait[id]);
   }
+  for (const id of rhythmSets(band)) out.push(load(id));
+  evictInsts(protectedIds);
   return out;
 }
 const kitState = {}, kitWait = {}, kitOrder = [];
@@ -982,6 +1239,7 @@ const failAt = {};
 let startN = 1;
 const KIT_KEEP = 2; // recorded kits held decoded at once (plus the percussion pack)
 function ensureKit(id) {
+  if (samplePolicy === 'model') return Promise.resolve();
   if (!RECORDED_KITS[id]) return Promise.resolve();
   const retry = kitState[id] === 'missing' && (failAt['kit:' + id] || 0) < startN;
   if (kitWait[id] && !retry) { kitOrder.splice(kitOrder.indexOf(id), 1); kitOrder.push(id); return kitWait[id]; }
@@ -1011,10 +1269,10 @@ function ensureKits(band) {
 const SYNTH_URL = 'synth.js?v=@@HASH:synth.js@@';
 let synthText = null, synthFetch = null, synthJob = null, synthCtx = null;
 const isMachine = (k) => !!MACHINES[k] || k === 'electronic';
-function needsSynth(band) {
+function needsSynth(band, strings = true) {
   if (!band) return false;
   const sy = (k) => band[k] && band[k].on && !band[k].pack && !!(SYNTHS[band[k].voice] || VOICE_ALIAS[band[k].voice]);
-  return sy('keys') || sy('bass') || sy('synth') || !!(band.drums && band.drums.on && !band.drums.pack && isMachine(band.drums.kit))
+  return (strings && window.IntervalBrain?.physicalStrings && band.gtr?.on && band.gtr.voice === 'heavy' && !band.gtr.pack) || sy('keys') || sy('bass') || sy('synth') || !!(band.drums && band.drums.on && !band.drums.pack && isMachine(band.drums.kit))
     || !!(band.keys && band.keys.on && (band.keys.voice === 'ep' || band.keys.voice === 'strings') && instState[band.keys.voice] === 'missing');
 }
 /** synth.js as text (for the audio thread and the WAV-export worker); fetched once. */
@@ -1040,26 +1298,23 @@ function ensureSynth() {
   })().finally(() => { synthJob = null; });
   return synthJob;
 }
-function ensureSounds(band, ms = 9000, rigId = null, { offline = false } = {}) {
+function ensureSounds(band, ms = 9000, rigId = null, { offline = false, studioStart = false } = {}) {
   const amp = !offline && window.IntervalAmp && band.gtr && band.gtr.on ? [window.IntervalAmp.prepare(band.gtr.voice, rigId)] : [];
-  const all = [...ensureInsts(band), ...ensureKits(band), ...amp, ...(needsSynth(band) ? [ensureSynth().catch(() => {})] : []), __mods["styles"].ensureTurns()];
+  const all = [...ensureInsts(band, offline || studioStart), ...ensureKits(band), ...amp, ...(needsSynth(band) ? [(offline ? fetchSynth() : ensureSynth()).catch(() => {})] : []), __mods["styles"].ensureTurns()];
   return Promise.race([Promise.all(all), new Promise((r) => setTimeout(r, ms))]);
 }
 function soundsReady(band, rigId = null) {
   ensureInsts(band); ensureKits(band); __mods["styles"].ensureTurns(); // band polish v1: the fourth-bar turns come with the first play
   const ids = ['keys', 'gtr', 'bass', 'synth'].map((k) => band[k] && band[k].on && REC_FOR[k][band[k].voice]).filter(Boolean).map((id) => instState[id]);
-  if (wantsChug(band)) ids.push(chugState);
+  for (const id of rhythmSets(band)) ids.push(instState[id]);
   if (band.drums.on && RECORDED_KITS[band.drums.kit]) ids.push(kitState[band.drums.kit], kitState.perc);
   if (needsSynth(band) && !(transport.node && synthLoaded())) { fetchSynth().catch(() => {}); return false; }
   if (band.gtr && band.gtr.on && window.IntervalAmp && window.IntervalAmp.needsLoad && window.IntervalAmp.needsLoad(band.gtr.voice, rigId)) return false;
-  return __mods["styles"].turnsReady() && ids.every((x) => x === 'ready' || x === 'missing');
+  return __mods["styles"].turnsReady() && (samplePolicy === 'model' || ids.every((x) => x === 'ready' || x === 'missing'));
 }
 /** Inside the tap: wake audio now, because awaiting the sounds first would lose the user gesture. */
 function wake() { try { transport.unlock(); transport.iosMediaChannel(true); transport.ensure().catch(() => {}); } catch {} }
-// loading v1: recordings load when they can be needed, not at boot
-// - the guitar Interval auditions with: as soon as a neck can be played (a neck on screen, or any first touch or key)
-// - the bass, the band's kit and the percussion pack: when Jam opens (Play still waits for whatever is missing)
-// - synth.js: at the first touch or key on Jam, when the band's sounds need it
+// Ordinary navigation and reading stay silent and fetch no recordings.
 let warmedGtr = false, warmedBand = false;
 // pc-uke-5: the guitar warmed is the one the instrument in the player's hands sounds (the nylon guitar, the uke), not
 // always the steel acoustic: a uke's notes played the modelled string until a voice change happened to load its set
@@ -1077,12 +1332,10 @@ function warmBand() {
 }
 const neckRoute = () => { const h = location.hash; return h === '' || h === '#' || h === '#/' || /^#\/(fretboard|jam|library\/(?!chords\b|terms\b))/.test(h); };
 const routeWarm = () => { if (/^#\/jam/.test(location.hash)) warmBand(); else if (neckRoute()) warmGuitar(); };
-addEventListener('hashchange', routeWarm);
-setTimeout(routeWarm, 600);
-const wakeGuitar = () => { wake(); warmGuitar(); primeVoice(); };
-addEventListener('pointerdown', wakeGuitar, { capture: true, once: true, passive: true });
-addEventListener('keydown', wakeGuitar, { capture: true, once: true, passive: true });
-
+if (samplePolicy === 'preload') {
+  addEventListener('hashchange', routeWarm);
+  setTimeout(routeWarm, 600);
+}
 const listeners = new Set();
 const emit = () => listeners.forEach((f) => { try { f(); } catch {} });
 // band text v1: the page's copy of this block carries no prose. The build (dev/tools/page.py.txt, band_text) blanks each
@@ -1129,12 +1382,12 @@ try { for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, (
 let bandUse = null;
 const useGenre = (style) => bandUse.styles[style] || bandUse.groups[STYLE_GENRE[style] || (STYLES[style] || {}).genre] || 'all';
 function useOf(p, style) {
-  if (!bandUse || !p || !bandUse.clear.has(p.id) || !bandUse.use[p.id]) return -1;
+  if (!bandUse || !p || p.meter || p.countVariant || !bandUse.clear.has(p.id) || !bandUse.use[p.id]) return -1;
   return bandUse.use[p.id][Math.max(0, bandUse.genres.indexOf(useGenre(style)))];
 }
 function useText(p, style) {
   const u = useOf(p, style), g = u >= 5 && bandUse.genres.indexOf(useGenre(style));
-  return u >= 5 ? `1 in ${Math.round(1000 / u)} ${g > 0 ? bandUse.genres[g] + ' ' : ''}songs` : '';
+  return u >= 5 ? `Similar changes in about 1 in ${Math.round(1000 / u)} ${g > 0 ? bandUse.genres[g] + ' ' : ''}songs` : '';
 }
 transport.on(() => emit());
 
@@ -1145,4 +1398,269 @@ function changesOf(bars) {
   bars.forEach((tok, b) => { const n = String(tok).split(',').length; for (let h = 0; h < n; h++) out.push({ bar: b, half: h, of: n }); });
   return out;
 }
+
+// ── Browser Take Recorder (band mix + optional MiniFuse/mic into 16-bit 48 kHz WAV for REAPER) ──
+function encodeTakeWav(chunksL, chunksR, sampleRate = 48000) {
+  const totalFrames = chunksL.reduce((s, c) => s + (c ? c.length : 0), 0);
+  const dataBytes = totalFrames * 4;
+  const buf = new ArrayBuffer(44 + dataBytes);
+  const view = new DataView(buf);
+  const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + dataBytes, true);
+  writeStr(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 2, true);
+  view.setUint32(24, Math.round(sampleRate), true);
+  view.setUint32(28, Math.round(sampleRate) * 4, true);
+  view.setUint16(32, 4, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, dataBytes, true);
+  let pos = 44;
+  for (let ci = 0; ci < chunksL.length; ci++) {
+    const l = chunksL[ci], r = chunksR[ci] || l;
+    if (!l) continue;
+    for (let i = 0; i < l.length; i++) {
+      const vl = Math.max(-1, Math.min(1, l[i]));
+      const vr = Math.max(-1, Math.min(1, r[i] ?? vl));
+      view.setInt16(pos, vl < 0 ? Math.round(vl * 32768) : Math.round(vl * 32767), true);
+      view.setInt16(pos + 2, vr < 0 ? Math.round(vr * 32768) : Math.round(vr * 32767), true);
+      pos += 4;
+    }
+  }
+  return new Uint8Array(buf);
+}
+
+const RECORDER_WORKLET_SRC = `
+class IvTakeRecProcessor extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.cap = 4096;
+    this.pos = 0;
+    this.bufL = new Float32Array(this.cap);
+    this.bufR = new Float32Array(this.cap);
+    this.stopped = false;
+    this.port.onmessage = (e) => {
+      if (e.data && e.data.flush) {
+        this.flush();
+        this.stopped = true;
+        this.port.postMessage({ flushed: true });
+      }
+    };
+  }
+  flush() {
+    if (!this.pos) return;
+    const l = this.bufL.slice(0, this.pos);
+    const r = this.bufR.slice(0, this.pos);
+    this.pos = 0;
+    this.port.postMessage({ l, r }, [l.buffer, r.buffer]);
+  }
+  process(inputs) {
+    if (this.stopped) return false;
+    const inp = inputs[0];
+    if (!inp || !inp.length) return true;
+    const inL = inp[0];
+    const inR = inp[1] || inp[0];
+    if (!inL) return true;
+    for (let i = 0; i < inL.length; i++) {
+      this.bufL[this.pos] = inL[i];
+      this.bufR[this.pos] = inR[i];
+      this.pos++;
+      if (this.pos >= this.cap) this.flush();
+    }
+    return true;
+  }
+}
+registerProcessor('iv-take-rec', IvTakeRecProcessor);
+`;
+
+const recorder = (() => {
+  const subs = new Set();
+  const loadedCtxs = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
+  let recording = false, startedAt = 0, sampleRate = 48000, peak = 0;
+  let chunksL = [], chunksR = [];
+  let mixNode = null, recNode = null, bandTap = null, micStream = null, micSource = null, tickTimer = 0;
+  let latest = null, lastError = '';
+
+  const notify = () => {
+    const st = getState();
+    subs.forEach((f) => { try { f(st); } catch {} });
+    try { window.dispatchEvent(new CustomEvent('iv-take', { detail: st })); } catch {}
+  };
+
+  function getState() {
+    const sec = recording ? Math.max(0, (performance.now() - startedAt) / 1000) : (latest ? latest.seconds : 0);
+    return {
+      recording,
+      seconds: +sec.toFixed(1),
+      peak: +peak.toFixed(3),
+      hasTake: !!latest,
+      error: lastError,
+      withMic: !!micStream,
+    };
+  }
+
+  function clear() {
+    if (latest?.url) { try { URL.revokeObjectURL(latest.url); } catch {} }
+    latest = null;
+    chunksL = [];
+    chunksR = [];
+    peak = 0;
+    lastError = '';
+    notify();
+  }
+
+  async function ensureWorklet(ctx) {
+    if (loadedCtxs && loadedCtxs.has(ctx)) return;
+    const blobUrl = URL.createObjectURL(new Blob([RECORDER_WORKLET_SRC], { type: 'application/javascript' }));
+    try {
+      await ctx.audioWorklet.addModule(blobUrl);
+      if (loadedCtxs) loadedCtxs.add(ctx);
+    } finally {
+      URL.revokeObjectURL(blobUrl);
+    }
+  }
+
+  async function start({ includeMic = true } = {}) {
+    if (recording) return getState();
+    lastError = '';
+    try {
+      transport.unlock();
+      await transport.ensure();
+      const ctx = transport.ctx;
+      if (!ctx || !ctx.audioWorklet) throw new Error('AudioWorklet recorder is unavailable in this browser');
+      sampleRate = ctx.sampleRate || 48000;
+      await ensureWorklet(ctx);
+
+      chunksL = [];
+      chunksR = [];
+      peak = 0;
+
+      mixNode = ctx.createGain();
+      mixNode.gain.value = 1;
+      recNode = new AudioWorkletNode(ctx, 'iv-take-rec', {
+        numberOfInputs: 1,
+        numberOfOutputs: 0,
+        channelCount: 2,
+        channelCountMode: 'explicit',
+      });
+      recNode.port.onmessage = (e) => {
+        const d = e.data || {};
+        if (d.l && d.r) {
+          chunksL.push(d.l);
+          chunksR.push(d.r);
+          for (let i = 0; i < d.l.length; i += 8) {
+            const p = Math.max(Math.abs(d.l[i]), Math.abs(d.r[i]));
+            if (p > peak) peak = p;
+          }
+        }
+      };
+
+      bandTap = transport.outputGate || transport.node;
+      if (bandTap) bandTap.connect(mixNode);
+
+      if (includeMic && navigator.mediaDevices?.getUserMedia) {
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+          });
+          micSource = ctx.createMediaStreamSource(micStream);
+          // Connect live input strictly into the capture mixer (never ctx.destination, avoiding feedback)
+          micSource.connect(mixNode);
+        } catch {
+          micStream = null;
+          micSource = null;
+        }
+      }
+
+      mixNode.connect(recNode);
+      recording = true;
+      startedAt = performance.now();
+      tickTimer = setInterval(() => { if (recording) notify(); }, 500);
+      notify();
+      return getState();
+    } catch (err) {
+      lastError = (err && err.message) || String(err || 'Recorder failed');
+      await stop();
+      return getState();
+    }
+  }
+
+  async function stop() {
+    if (tickTimer) { clearInterval(tickTimer); tickTimer = 0; }
+    if (recNode) {
+      await new Promise((resolve) => {
+        const prev = recNode.port.onmessage;
+        const t = setTimeout(resolve, 180);
+        recNode.port.onmessage = (e) => {
+          prev && prev(e);
+          if (e.data && e.data.flushed) { clearTimeout(t); resolve(); }
+        };
+        try { recNode.port.postMessage({ flush: true }); } catch { clearTimeout(t); resolve(); }
+      });
+    }
+    try { if (bandTap && mixNode) bandTap.disconnect(mixNode); } catch {}
+    try { if (micSource) micSource.disconnect(); } catch {}
+    try { if (mixNode) mixNode.disconnect(); } catch {}
+    try { if (recNode) recNode.disconnect(); } catch {}
+    try { if (micStream) micStream.getTracks().forEach((tr) => tr.stop()); } catch {}
+    bandTap = null; micSource = null; mixNode = null; recNode = null; micStream = null;
+
+    const wasRecording = recording;
+    recording = false;
+    if (wasRecording && chunksL.length) {
+      if (latest?.url) { try { URL.revokeObjectURL(latest.url); } catch {} }
+      const bytes = encodeTakeWav(chunksL, chunksR, sampleRate);
+      const frames = Math.max(0, (bytes.byteLength - 44) / 4);
+      const blob = typeof Blob !== 'undefined' ? new Blob([bytes], { type: 'audio/wav' }) : null;
+      latest = {
+        bytes,
+        blob,
+        url: blob && typeof URL !== 'undefined' && URL.createObjectURL ? URL.createObjectURL(blob) : '',
+        sampleRate,
+        seconds: +(frames / sampleRate).toFixed(2),
+        peak: +peak.toFixed(3),
+        createdAt: new Date().toISOString(),
+      };
+    }
+    chunksL = [];
+    chunksR = [];
+    notify();
+    return latest;
+  }
+
+  function download(name) {
+    if (!latest?.blob) return false;
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+    const fname = name || `interval-take-${stamp}.wav`;
+    if (globalThis.IntervalStore?.saveBlob) {
+      globalThis.IntervalStore.saveBlob(latest.blob, fname);
+      return true;
+    }
+    if (typeof document !== 'undefined' && latest.url) {
+      const a = document.createElement('a');
+      a.href = latest.url;
+      a.download = fname;
+      document.body.appendChild(a);
+      try { a.click(); } finally { setTimeout(() => a.remove(), 500); }
+      return true;
+    }
+    return false;
+  }
+
+  return {
+    start,
+    stop,
+    clear,
+    download,
+    state: getState,
+    lastTake: () => latest,
+    subscribe: (fn) => { if (typeof fn !== 'function') return () => {}; subs.add(fn); return () => subs.delete(fn); },
+    _encodeWav: encodeTakeWav,
+  };
+})();
 

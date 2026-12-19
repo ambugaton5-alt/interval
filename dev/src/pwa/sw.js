@@ -7,7 +7,9 @@ const AUDIO_CACHE = 'interval-audio-v1';
 const AUDIO_META_URL = '/__iv_audio_lru_v1__';
 const MAX_AUDIO_ENTRIES = 120;
 const MAX_AUDIO_BYTES = 80 * 1024 * 1024;
-const SHELL_URLS = /*@@SHELL_URLS@@*/;
+// The three render plates are optional. The precision controls also work offline.
+const ampArt = /\/rig\/amp-(?:alder|regent|strata|picker)\.webp$/;
+const SHELL_URLS = /*@@SHELL_URLS@@*/.filter(path => !ampArt.test(path));
 const CRITICAL_SHELL = new Set(['./index.html', './folio.css', './manifest.webmanifest']);
 
 let metaQueue = Promise.resolve();
@@ -116,6 +118,23 @@ async function notifyOfflineSample(url) {
   } catch (e) {}
 }
 
+// Is a cached shell file the version the page asked for? Checked once per file and version while this worker lives.
+const versionSeen = new Map();
+async function sameVersion(res, path, v) {
+  const k = path + '?' + v;
+  if (!versionSeen.has(k)) {
+    versionSeen.set(k, (async () => {
+      try {
+        const d = new Uint8Array(await crypto.subtle.digest('SHA-256', await res.clone().arrayBuffer()));
+        let hex = '';
+        for (let i = 0; i < 5; i++) hex += d[i].toString(16).padStart(2, '0');
+        return hex === v;
+      } catch (e) { return true; } // cannot check: keep the old behaviour
+    })());
+  }
+  return versionSeen.get(k);
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL_CACHE).then(async (cache) => {
@@ -127,7 +146,16 @@ self.addEventListener('install', (event) => {
           if (CRITICAL_SHELL.has(u)) throw e;
         }
       }
-      await self.skipWaiting();
+      // Let old tabs finish with the previous complete shell before activation.
+      // An update may not lose a file the existing installation can serve.
+      const previous = (await caches.keys()).filter(k=>k.startsWith('interval-shell-') && k!==SHELL_CACHE);
+      if (previous.length) {
+        const present = new Set((await cache.keys()).map(r=>r.url));
+        for (const path of SHELL_URLS) {
+          const url = new URL(path,self.location.href).href;
+          if (!present.has(url) && await caches.match(url)) throw Error('Incomplete update: '+path);
+        }
+      }
     })
   );
 });
@@ -155,7 +183,14 @@ self.addEventListener('message', (event) => {
       const meta = await enqueueMeta(() => reconcileAudioMetaUnlocked(cache));
       const keys = Object.keys(meta);
       const bytes = keys.reduce((s, k) => s + (meta[k].bytes || 0), 0);
-      event.ports[0].postMessage({ shellCache: SHELL_CACHE, audioCount: keys.length, audioBytes: bytes });
+      const status = { shellCache: SHELL_CACHE, audioCount: keys.length, audioBytes: bytes };
+      if (d.inventory) {
+        const shell = await caches.open(SHELL_CACHE);
+        const present = new Set((await shell.keys()).map(req=>req.url));
+        status.missing = SHELL_URLS.filter(path=>!present.has(new URL(path,self.location.href).href));
+        status.recordings = keys;
+      }
+      event.ports[0].postMessage(status);
     }));
   }
 });
@@ -165,6 +200,24 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  // Keep only the requested, verified optics and amp images with this shell.
+  if ((ampArt.test(url.pathname) || /\/optics\/(folio\.js|[a-z-]+\.bin)$/.test(url.pathname)) && /^\?v=[0-9a-f]{10}$/.test(url.search)) {
+    event.respondWith((async()=>{
+      const cache=await caches.open(SHELL_CACHE).catch(()=>null);
+      const hit=await cache?.match(req);
+      if(hit)return hit;
+      const response=await fetch(req);
+      if(cache && response.status===200 && !response.redirected) {
+        const copy=response.clone();
+        event.waitUntil((async()=>{
+          if(await sameVersion(copy,url.pathname,url.searchParams.get('v')))await cache.put(req,copy);
+        })().catch(()=>{}));
+      }
+      return response;
+    })());
+    return;
+  }
 
   // 1. On-demand LRU cache for inst/ and kits/ audio samples (never precached)
   if (isAudioSamplePath(url.pathname)) {
@@ -204,20 +257,26 @@ self.addEventListener('fetch', (event) => {
   // 2. Navigation requests: serve precached index.html offline
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req).catch(() => caches.open(SHELL_CACHE).then((c) => c.match('./index.html', { ignoreSearch: true }) || c.match('index.html', { ignoreSearch: true })))
+      fetch(req).catch(() => caches.open(SHELL_CACHE).then(async (c) =>
+        (await c.match('./index.html', { ignoreSearch: true })) || (await c.match('index.html', { ignoreSearch: true })) ||
+        new Response('Interval is offline and its page is not saved on this device yet.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })))
     );
     return;
   }
 
-  // 3. App shell assets: cache-first from versioned shell cache, falling back to network
+  // 3. App shell assets: cache-first from versioned shell cache, falling back to network.
+  // The page names each file by version (?v= the first 10 hex of its SHA-256). Right after a deploy the old worker
+  // still answers the new page: a cached copy that is not the version asked for goes to the network instead, so the
+  // new page never runs against old modules or data (12 Dec audit). Offline, the old copy is still better than nothing.
   event.respondWith(
     caches.open(SHELL_CACHE).then(async (cache) => {
       const hit = await cache.match(req, { ignoreSearch: true });
-      if (hit) return hit;
+      const v = url.searchParams.get('v');
+      if (hit && (!v || !/^[0-9a-f]{10}$/.test(v) || (await sameVersion(hit, url.pathname, v)))) return hit;
       try {
         return await fetch(req);
       } catch (err) {
-        return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
+        return hit || new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
       }
     })
   );
