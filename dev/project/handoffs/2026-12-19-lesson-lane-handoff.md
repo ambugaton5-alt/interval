@@ -2,6 +2,18 @@
 
 Written for the next AI to take the lesson and corpus lane, and for Chris. It replaces nothing: `dev/project/ROADMAP.md` is still the adopted roadmap and `AGENTS.md` still governs how lanes share the checkout. This file says where the lesson lane stands, what was learned the hard way, and what to do next, in that order.
 
+## Links
+
+The repository is public, so no sign-in is needed to read it.
+
+- Repository: https://github.com/ambugaton5-alt/interval
+- This branch: https://github.com/ambugaton5-alt/interval/tree/integration/dec18
+- This file: https://github.com/ambugaton5-alt/interval/blob/integration/dec18/dev/project/handoffs/2026-12-19-lesson-lane-handoff.md
+- This file as plain text: https://raw.githubusercontent.com/ambugaton5-alt/interval/integration/dec18/dev/project/handoffs/2026-12-19-lesson-lane-handoff.md
+- To get the code: `git clone --branch integration/dec18 https://github.com/ambugaton5-alt/interval.git`
+
+Read next, in the same branch: `AGENTS.md`, `CLAUDE.md`, `dev/project/ROADMAP.md`, `dev/project/STATE.md`, `dev/project/HANDOFF.md`. `main` is the public site and is older than this branch; do not push to it.
+
 ## 1. Where things stand
 
 | | |
