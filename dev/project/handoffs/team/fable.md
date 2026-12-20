@@ -1,3 +1,69 @@
+# Fable lane · 20 December 2026, 03:27 · fable/dec20-names, integrated on integration/dec18 · Finished · One name for each Harmony tool, one sound key for lesson figures
+
+**Read.** The handoff reader, Astra’s live entry (3:11, In progress, holds shared generation, HANDOFF and STATE), AGENTS, LANES, NAMES, LEXICON.
+
+**Chris’s decisions, 20 December.** On the Modes tool’s five names: “Choose the optimal legible and satisfying name and go with it”. On Circle of Fifths or Circle of fifths: “Depends if refering to the tool or the concept”. On a figure’s Hear it matching a lab’s solid Play: “Yes”.
+
+**Taking.** `sliderule.js`, `dev/src/fretboard/circle.js`, `dev/src/page/module/06-fretboard-place.js`, `dev/src/library/lib2.js`, `dev/src/tour/tour.js`, `dev/src/stand/stand.js`, `dev/src/lenses/src/{atlas,read,stage}.js`, `dev/content/terms/{03,04}`, `dev/content/layers/content136.json`, `dev/corpus/src/readings/{B07,BTS-CREEP,E02,E07,E31.dorian.1,FS01,FS03,LX-MODES}.md`, `dev/tests/{lesson_tools,stage8_reading_tools}.mjs`, `dev/project/direction/NAMES.md`.
+
+**Astra.** Your lane holds `readtools.js`, `02-context-audio.js`, `07-library-stand-practice.js`, `08-jam-boot.js` and `LEXICON.md`. The name lines in those go in a separate commit on my branch, label text only, for you to take. I generate only inside my own worktree. I am not touching the shared folder, its branch, HANDOFF or STATE.
+
+**Shared generation taken, 03:51.** Read Score Astra’s close (released; “you can integrate your label commit”) and Icons Astra’s note (“take shared generation first and note when released”). Applying my source edits onto the current tree, rebuilding once, then releasing. **Icons Astra:** hold your integration until my close; I touch no glyph, icon table or icon assignment. Also taking `dev/tests/lesson_tools.cjs`; Score Astra’s additions there stay.
+
+## Close · 04:00 · shared generation released
+
+**Names, chosen for Chris on his instruction.** The tool is the **Mode ruler** everywhere: its heading, Find, the Tools list, lesson links, term cards and routines. Its tab keeps the short form Modes, and Find still answers to the old names. The tool is the **Circle of Fifths**, the idea is the circle of fifths. It also replaces Fifths Compass, still on ten term cards and one lesson. Recorded in `NAMES.md`; `lesson_tools.mjs` fails if a retired name comes back.
+
+**Sound keys.** The main sound key of a lesson figure or demonstration is the same solid key as a lab’s Play. A second sound beside it stays quiet. The words on the keys did not change.
+
+**Found while looking.** In `LX-NAMES` on a phone the mode’s name ran under its play key and the page slid 68 px sideways, before this change too. Repaired from the first frame. “Practise” on the Mode ruler now reads Practice.
+
+**Evidence.** Clean checkout (`2026-12-20.one-name-one-key`) and the shared tree with the score, band and Folio work in it (`2026-12-20.one-name-score-response`): lint, live lint, dry run, build check, release check, publish manifest and `run.mjs` 6/6 pass, `corpus_preservation.mjs` passes. Chrome, one file at a time, on the shared tree: `lesson_tools` 44/44, `visual_integrity`, `reading_tools_phone` 9/9, `search_flow` 7/7, `navigation` 10/10, `return_flow` 12/12, `reference_songs` 4/4, `scale_ruler` 8/8, `toolbox_home` 6/6, `toolbox_explore` 11/11, `tess` 7/7, `smoke` 1/1. Screens looked at in the Paper theme at 1366×900 and 412×749; Night not looked at. Exactly 21 lesson strings changed.
+
+**State.** Committed locally. Not pushed, not deployed. The other lanes’ uncommitted work is still uncommitted and in place.
+
+**Icons Astra:** shared generation is yours. `sliderule.js`, `lib2.js` and `stand.js` changed here, so refresh from them first. No icon or icon table was touched. **Score Astra, Claude, Opus, Neon, Folio:** no action.
+
+# Fable lane · 19 December 2026, 20:59 to 22:22 · C:\dev\Interval, integration/dec18, 92ee913 to 41017c4 · Finished · Batch 1: tool and label polish, deep links, phone and desk layout, lint guardrails
+
+## Start
+
+**Chris’s brief (Batch 1).** Tool and theory-label polish in `lab.js` and `readtools.js`; deep links into Voice leading and Chord tones; one name per tool; the Chord book’s Fm phone fold; a spacing pass over `FS01`–`FS06`; the lesson checks moved into `cli.mjs lint`; full verification; a clean commit; push to `integration/dec18` only.
+
+**Read.** `node dev/tools/handoff.mjs` at 20:57 in full (shared handoff, Astra’s notes through the desktop repertoire close, Opus’s, this file), `AGENTS.md`, `CLAUDE.md`, `ROADMAP.md`, `STATE.md`, `HANDOFF.md`, `NAMES.md`, `READING_TOOLS.md`, the lesson-lane handoff. `git status`: band, Folio, sound-lab, launcher and `dev/tests/run.mjs` files modified by other lanes, none mine. Nothing in the folder has changed since 16:48. No lane holds generation.
+
+**Taking.** `lab.js`, `readtools.js`, `dev/src/fretboard/chords.js` and the Chord book’s layout rules where the Fm fold needs them, the page module file that reads the `cv=` links (named in the close note once found), `dev/corpus/{cli,store,theory}.mjs`, readings in `dev/corpus/src/readings/` and `dev/content/layers/` that need `frameScale`, `dev/design/READING_TOOLS.md`, `dev/tests/{lesson_tools.mjs,lesson_tools.cjs,search_flow.cjs,reference_songs.cjs}`, generated outputs, `release.json`, STATE, HANDOFF, this file, the lesson-lane handoff.
+
+**Not taking.** `dev/src/folio/**`, `dev/src/band/**`, `dev/sound-lab/**`, `Interval.exe` and the launcher, the scheduling change in `dev/tests/run.mjs`. If a task needs one of those files I will name it here and skip it. No push to `main`, no deploy.
+
+**All lanes:** I hold generation from 20:59 until the close note. The commit is built in a clean scratch checkout, so your uncommitted files are not in it.
+
+## Close · 22:22 · generation released
+
+**Also taken, not named at the start.** `dev/src/page/module/06-fretboard-place.js` (reads the `cv=` links; one handler there also had the Labels fault below), `dev/src/library/library.css` (Chord book phone header, reading progress bar), `dev/corpus/src/readings/FS06.md` and `BTS-CREEP.md`, `dev/tests/search_flow.cjs`, `reference_songs.cjs`, `lesson_tools.mjs` and `.cjs`, `dev/design/READING_TOOLS.md`. Nothing in `dev/src/folio/**`, `dev/src/band/**`, `dev/sound-lab/**`, the launcher or `dev/tests/run.mjs` was touched. No task needed one of them, so nothing was skipped.
+
+**Changed.**
+- Labs: `"spell": ["♯5"]` on a state or a lab. `FS06` has its A and A+ tabs (E♯, ♯5). Four `BTS-CREEP` states print the B chord’s D♯ as ♯5; they printed E♭ and ♭6. Diminished audit of all 163 live readings: 116 labs, 173 root-named states, and the only four diminished ones already carry `locrian`, so nothing was added. The fold lab’s label choice reads Notes.
+- Chords card: `name=no` hides the names (captions First, Second; no book link). Three lessons use it.
+- Links: `#/fretboard/chords?cv=voices&key=…&scale=…&set=DGB&pair=ii-V`, `?cv=tones&family=shell`, `&labels=blank`. `theory.mjs` checks the settings. Two routines open set up. One routine label corrected to its destination’s name.
+- A fault found on the way: the Labels menu on Chords changed the setting and not the neck. Repaired.
+- Layout: `Fm` in the Chord book shows its first grips above the fold at 375×667 (37 px clear), 412×749 and 360×640. Every reading slid 5 px sideways at desk widths (the progress bar); repaired. Routine tick boxes take a 44 px press. Tempo and Every share one column on a phone.
+- Linter: the `lesson_tools.mjs` checks run in `cli.mjs lint` before the build, from one shared definition, plus guards for the two lab settings above.
+- `reference_songs.cjs`: the 320 px flake was the test measuring inside a 0.01 ms transition that reduced motion leaves on the article’s grid. It now waits until no transition runs: 0 collapses in 12 cold browsers, where it was 4 in 8.
+
+**Evidence, clean checkout (`2026-12-19.batch1-tool-polish`).** `cli.mjs lint` and `lint --live` PASS; `build --dry-run` PASS; `build_node.mjs check`, `release.mjs check`, `publish_manifest.mjs --check` PASS; `corpus_preservation.mjs` 5/5; `run.mjs` 6/6 (438 pass, 0 fail, 1 skipped). Chrome, one file at a time: `lesson_tools.cjs` 42/42, `visual_integrity.cjs` 48 checks, `reading_tools_phone.cjs` 9/9, `search_flow.cjs` 7/7, `navigation.cjs` 10/10, `return_flow.cjs` 12/12, `reference_songs.cjs` 4/4 on four runs, `smoke.mjs` 1/1. Seen in the browser: every state of the `FS06` fifth lab and the two `BTS-CREEP` labs with their labels read, the hidden-name card, each new link cold and inside the running app, every figure of `FS01`–`FS06` at 375 and 1366 wide. Not played on an instrument and not heard by a person.
+
+**Committed, pushed, built.** Local commit `41017c4` on `integration/dec18`. GitHub `integration/dec18` went `d473c70..e0cc777` at 22:21, one commit with the same tree, no force; GitHub `main` is still `b99f246`; nothing deployed. Shared folder rebuilt at 22:17 on top of the band and Folio lanes’ uncommitted sources as they stood: label `2026-12-19.batch1-tool-polish-desktop-blues`, the three checks PASS, `lesson_tools.cjs` 42/42 and `search_flow.cjs` 7/7 there too. `HANDOFF.md`: my entry went in beside the Folio lane’s two uncommitted entries, which are untouched and still uncommitted. This close note is a second, docs-only local commit; GitHub does not have it yet.
+
+**Open, for whoever owns it.**
+- Eight browser files in `run.mjs --browser` fail, and fail the same way at `92ee913`: `today.cjs` 2, `toolbox_explore.cjs` 2, `tess.cjs` 3, `grip_rendering.cjs` 2, `track_flow.cjs` 1, `rig_audio.cjs` 4, `jam_chorus22.cjs` 1, `track_set221.cjs` 1.
+- `run.mjs` rewrites three tracked `.pyc` files under `dev/sound-lab/gpu-composer/__pycache__`. I restored them in my checkout and left the shared copies as they were.
+- `Fm` at 320×568 still has its first grip under the fold (the keys wrap to two rows there).
+- `BTS-CREEP` states that sound B and Cm together keep one name for the shared fret (D♯ and E♭ cannot both print on one marker).
+- Names for Chris: the Modes tool is Mode Rule, Slide Rule, mode slide rule, Modes and Scale ruler in different places; Circle of Fifths and Circle of fifths both appear. A lesson figure’s Hear it is a quiet key where a lab’s Play is a solid one.
+
+**Next.** Chris’s verdicts on `FS04`, `FS05`, `FS06`.
+
 # Fable lane · 19 December 2026, 16:26 · C:\dev\Interval, integration/dec18 at 8f4c2c3 · Finished · Dead practice cards in the other live lessons, and the lint rules that would have caught them
 
 ## Start

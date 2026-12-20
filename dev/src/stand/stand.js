@@ -746,7 +746,7 @@
       ['library/chords', 'chord-xray', 'Chord book'],
       ['practice/compare', 'changes', 'Compare chords'],
       ['fretboard/shapes?box=all', 'fretboard', 'Scale map'],
-      ['fretboard/keys', 'fifths-compass', 'Circle of fifths'],
+      ['fretboard/keys', 'fifths-compass', 'Circle of Fifths'],
       ['library/terms', 'read', 'Musical terms'],
       ['jam', 'jam', 'Jam']
     ];

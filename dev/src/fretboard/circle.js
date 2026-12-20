@@ -1571,7 +1571,7 @@
       const hidePrompt = !!(embedOpts && embedOpts.hidePrompt);
       const compassSvg = (typeof window !== 'undefined' && window.IntervalIcons && window.IntervalIcons.all && window.IntervalIcons.all['fifths-compass']) || '';
       const compassIco = compassSvg ? `<span class="iv-cf-ico" aria-hidden="true">${compassSvg}</span>` : '';
-      const sceneTitle = embedOpts && embedOpts.title ? embedOpts.title : `Circle of fifths · ${info.tonicName} ${info.modeName === 'Ionian' ? 'major' : info.modeName}`;
+      const sceneTitle = embedOpts && embedOpts.title ? embedOpts.title : `Circle of Fifths · ${info.tonicName} ${info.modeName === 'Ionian' ? 'major' : info.modeName}`;
       const sceneSub = embedOpts && embedOpts.prompt ? embedOpts.prompt : 'Each step around the circle changes one note in the key.';
       const hearLabel = (embedOpts && embedOpts.hearLabel) || 'Hear';
 
@@ -1632,7 +1632,7 @@
           ${!hasJamChart ? `
               <button type="button" class="iv-btn is-small is-quiet" aria-pressed="${state.capoRing}" data-cf-capo="1">Capo ring</button>
               <button type="button" class="iv-btn is-small is-quiet" aria-pressed="${state.guideAxis}" data-cf-guide="1">Guide-tone axis (3↔7)</button>
-              <button type="button" class="iv-btn is-small is-quiet" data-cf-tour="1">Circle of fifths guide</button>
+              <button type="button" class="iv-btn is-small is-quiet" data-cf-tour="1">Circle of Fifths guide</button>
             </div>
           </details>` : `
           <button type="button" class="iv-btn is-small is-quiet" aria-pressed="${state.guideAxis}" data-cf-guide="1">Guide tones</button>
@@ -1640,7 +1640,7 @@
         </div>` : ''}
         <div class="iv-cf-stage">
           <div class="udf-board iv-cf-paper" data-diagram="fifths"><div class="udf-scroller">
-          <svg class="udf-neck iv-cf-wheel" viewBox="0 0 360 360" role="img" aria-label="Circle of fifths in ${spoken(info.tonicName)} ${info.modeId}. Home on ${allChords[state.pinSlot].symbol}.${diff ? ' '+spoken(diff.enteringName)+' replaces '+spoken(diff.departingName)+'.' : ''}">
+          <svg class="udf-neck iv-cf-wheel" viewBox="0 0 360 360" role="img" aria-label="Circle of Fifths in ${spoken(info.tonicName)} ${info.modeId}. Home on ${allChords[state.pinSlot].symbol}.${diff ? ' '+spoken(diff.enteringName)+' replaces '+spoken(diff.departingName)+'.' : ''}">
             <defs>
               <marker id="iv-cf-arr-ink" viewBox="0 0 8 8" refX="6.2" refY="4" markerWidth="5.2" markerHeight="5.2" orient="auto"><path d="M0.6 1.3 L7.1 4 L0.6 6.7 L2.3 4 z" fill="currentColor" /></marker>
               <marker id="iv-cf-arr-red" viewBox="0 0 8 8" refX="6.2" refY="4" markerWidth="5.4" markerHeight="5.4" orient="auto"><path d="M0.6 1.3 L7.1 4 L0.6 6.7 L2.3 4 z" fill="var(--cf-red, var(--udf-tonic, #C8402A))" /></marker>

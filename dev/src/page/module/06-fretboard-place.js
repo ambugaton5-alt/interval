@@ -864,7 +864,7 @@ function _i(t) {
         viewBox: "0 0 320 320",
         class: "iv-coc",
         role: "radiogroup",
-        "aria-label": "Circle of fifths: 12 major keys outside, their relative minors inside",
+        "aria-label": "Circle of Fifths: 12 major keys outside, their relative minors inside",
       }),
       $ = new Set([-1, 0, 1].map((C) => B(e.i + C, 12))),
       x = (Math.PI * 2) / 12,
@@ -1097,7 +1097,7 @@ function _i(t) {
     (be(
       n,
       cn(t, {
-        kicker: "Keys \xB7 circle of fifths",
+        kicker: "Circle of Fifths",
         title: "How do keys relate?",
         lead: "Tap any key to look inside it: the hatched wedge holds its chords. Your own key only changes when you choose Use.",
         hint: ["keys", "Tap any key to look inside it. Yours only changes when you choose Use."],
@@ -1202,7 +1202,7 @@ function ivChordPair(v) {
     { value: "boxes", label: "Boxes", title: "How do the boxes fit together?" },
     { value: "chords", label: "Chords", title: "What\u2019s in the chord?" },
     { value: "intervals", label: "Intervals", title: "How far apart? Every interval on the neck" },
-    { value: "keys", label: "Harmony", title: "Modes slide rule and Circle of Fifths" },
+    { value: "keys", label: "Harmony", title: "Mode ruler and Circle of Fifths" },
   ],
   ao = { build: { label: "How 3-per-string is built" }, compare: { label: "Compare neighbouring positions" } },
   ro = new Set(["chords", "build"]),
@@ -1221,8 +1221,8 @@ function ivChordPair(v) {
     jam: ["Jam", "#/jam"],
     library: ["Library", null],
     practice: ["Tools", "#/practice"],
-    modes: ["Modes", "#/fretboard/modes"],
-    keys: ["Keys", "#/fretboard/keys"],
+    modes: ["Mode ruler", "#/fretboard/modes"],
+    keys: ["Circle of Fifths", "#/fretboard/keys"],
     intervals: ["Intervals", "#/fretboard/intervals"],
   },
   ivFbSub = {
@@ -1246,8 +1246,8 @@ function ivChordPair(v) {
       { key: "guide", label: "Guide tones", lens: "voice", q: "Which notes lead from one chord to the next?" },
     ],
     keys: [
-      { key: "modes", label: "Modes", title: "The modal slide rule: same root or same notes" },
-      { key: "keys", label: "Circle", title: "Circle of fifths: keyhole, modes and neighbours" },
+      { key: "modes", label: "Modes", title: "Mode ruler: same root or same notes" },
+      { key: "keys", label: "Circle", title: "Circle of Fifths: keyhole, modes and neighbours" },
     ],
   },
   ivFindGroup = (k) => {

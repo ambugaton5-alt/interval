@@ -35,7 +35,7 @@ asks:
   - how to solo over Creep chord changes
 tools:
   - "Inspect in Chord X-Ray | #/fretboard/chords?key=G&scale=major&from=library | chord-xray"
-  - "Compare parallel G minor on Mode Rule | #/fretboard/modes?tonic=G&view=parallel&from=library | mode-rule"
+  - "Compare parallel G minor on the Mode ruler | #/fretboard/modes?tonic=G&view=parallel&from=library | mode-rule"
   - "Keep the loop going in Fade & Carry | #/practice/fade-carry?level=1&from=library | fade-carry"
   - "Jam I – III – IV – iv | #/jam?key=G&mode=major&bars=I%20III%20IV%20iv&tempo=92&meter=4/4&style=rock&ret=BTS-CREEP%23creep-jam&from=library | jam"
 sources:

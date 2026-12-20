@@ -111,3 +111,19 @@ test('the linter stops a lesson before the build, not after it', () => {
   assert.match(errorsFor({ t: 'tool', tool: 'chords', chords: 'Am', name: 'no' }), /needs a title/);
   assert.equal(errorsFor({ t: 'tool', tool: 'chords', chords: 'Am', name: 'no', title: 'Read this box' }), '');
 });
+
+// Chris, 20 December 2026: one name for each tool (dev/project/direction/NAMES.md). The Mode ruler had five.
+test('the Mode ruler and the Circle of Fifths go by one name', () => {
+  const retired = /mode rule(?!r)|slide[- ]rule|scale ruler|mode slide|fifths compass/i;
+  const found = [];
+  const walk = (o, at) => {
+    // Scotty West’s card really is a slide rule, and keywords keep the old names so Find still answers to them.
+    if (typeof o === 'string') { if (retired.test(o) && !/Scotty West|^https?:/.test(o)) found.push(`${at}: ${o.slice(0, 90)}`); }
+    else if (o && typeof o === 'object') for (const k of Object.keys(o)) if (!['keywords', 'aka', 'asks'].includes(k)) walk(o[k], `${at}.${k}`);
+  };
+  for (const id of readings) walk(bodies[id], id);
+  for (const r of JSON.parse(read('content.json')).readings) walk(r, r.id);
+  walk(JSON.parse(read('terms.json')), 'terms');
+  walk([...tools.matchAll(/(?:kicker|label|title|tool): (['`])(.*?)\1/g)].map((m) => m[2]), 'readtools.js');
+  assert.deepEqual(found, []);
+});

@@ -562,7 +562,7 @@ const CSS = `
 .ivsr.w-s .ivsr-snd{order:5}
 .ivsr.is-page.w-s .ivsr-snd{order:2}
 .ivsr.is-page.w-s .ivsr-pick{flex-basis:calc(100% - 222px)}
-.ivsr.is-embed.w-s .ivsr-name{flex:1 1 0}
+.ivsr.is-embed .ivsr-name,.ivsr.is-embed.w-s .ivsr-name{flex:1 1 auto;min-width:0;max-width:100%}
 .ivsr.is-embed.w-s .ivsr-hear{order:3}
 .ivsr.is-embed.w-s .ivsr-views{flex:1 1 100%}
 .ivsr.w-s .ivsr-views button,.ivsr.w-s .ivsr-stack button,.ivsr.w-m .ivsr-views button,.ivsr.w-m .ivsr-stack button{flex:1;justify-content:center;padding:0 6px}
@@ -1288,7 +1288,7 @@ function make(kind, api, h, cfg) {
   const root = document.createElement(EMB ? 'figure' : 'section');
   root.className = EMB ? 'iv-fig iv-lab ivsr is-embed' : 'iv-tool ivsr is-tool' + (PAGE ? ' is-page' : '');
   if (!EMB) root.dataset.tool = 'modes';
-  if (EMB) { root.setAttribute('role', 'group'); root.setAttribute('aria-label', cfg.title || 'Slide rule'); }
+  if (EMB) { root.setAttribute('role', 'group'); root.setAttribute('aria-label', cfg.title || 'Mode ruler'); }
   const allowViews = EMB ? (cfg.views || []) : VIEWS.map(v => v[0]);
   const viewSeg = allowViews.length > 1 ? `<div class="iv-seg ivsr-views" role="radiogroup" aria-label="View" data-r="views">${VIEWS.filter(v => allowViews.includes(v[0])).map(v => `<button type="button" role="radio" data-view="${v[0]}" title="${esc(v[2])}">${v[1]}</button>`).join('')}</div>` : '';
   // Older figures stored their musical point as an answer to a prompt.
@@ -1302,11 +1302,11 @@ function make(kind, api, h, cfg) {
     'rule-names-read': 'C Lydian dominant differs from C major at F♯ and B♭. F♯ is the raised fourth, or ♯11 over C7. B♭ is the flat seventh.',
   }[cfg.id] || cfg.predict.a)));
   const head = EMB
-    ? `<figcaption class="iv-fig-head"><div class="iv-fig-title"><span class="iv-kicker">${esc(cfg.kicker || 'Modes')}</span><strong>${esc(cfg.title || 'Slide rule')}</strong></div><div class="iv-fig-actions" data-r="figact"></div></figcaption>`
+    ? `<figcaption class="iv-fig-head"><div class="iv-fig-title"><span class="iv-kicker">${esc(cfg.kicker || 'Mode ruler')}</span><strong>${esc(cfg.title || 'How do modes relate?')}</strong></div><div class="iv-fig-actions" data-r="figact"></div></figcaption>`
       + (reference ? `<div class="iv-lab-reference">${reference}</div>` : '')
     /* app audit v1 (NAVIGATION.md rule 8): one line, the question and a "?", like every other tool. The kicker is for
        screen readers only; the paragraph and the reading link sit behind the "?" */
-    : `<header class="iv-th iv-tool-head ivsr-head"><div class="iv-th-row">${PAGE ? '<h1 class="iv-h iv-th-title iv-tool-title">How do modes relate?</h1>' : '<h2 class="iv-h iv-th-title iv-tool-title">How do modes relate?</h2>'}<button type="button" class="iv-th-q" aria-expanded="false" aria-controls="ivsr-help" title="What is this?" data-k="ivsr-q" data-act="help">?</button></div><span class="iv-sr" data-r="kick">Modes</span><div class="iv-th-help" id="ivsr-help" data-r="help" hidden><p class="iv-tool-lead" data-r="lead"></p><div class="iv-row iv-tool-links" data-r="links"></div></div>${tipSeen() ? '' : '<p class="iv-hint" data-k="hint-modes" data-r="tip"><span>Each row is a mode. <b>Same root</b> keeps the home and changes the notes; <b>Same notes</b> keeps the notes and moves the home.</span><button type="button" class="iv-hint-x" aria-label="Got it: hide this tip" title="Got it" data-act="tip-x">×</button></p>'}</header>`;
+    : `<header class="iv-th iv-tool-head ivsr-head"><div class="iv-th-row">${PAGE ? '<h1 class="iv-h iv-th-title iv-tool-title">How do modes relate?</h1>' : '<h2 class="iv-h iv-th-title iv-tool-title">How do modes relate?</h2>'}<button type="button" class="iv-th-q" aria-expanded="false" aria-controls="ivsr-help" title="What is this?" data-k="ivsr-q" data-act="help">?</button></div><span class="iv-sr" data-r="kick">Mode ruler</span><div class="iv-th-help" id="ivsr-help" data-r="help" hidden><p class="iv-tool-lead" data-r="lead"></p><div class="iv-row iv-tool-links" data-r="links"></div></div>${tipSeen() ? '' : '<p class="iv-hint" data-k="hint-modes" data-r="tip"><span>Each row is a mode. <b>Same root</b> keeps the home and changes the notes; <b>Same notes</b> keeps the notes and moves the home.</span><button type="button" class="iv-hint-x" aria-label="Got it: hide this tip" title="Got it" data-act="tip-x">×</button></p>'}</header>`;
   const bar = `<div class="ivsr-bar" data-r="bar">`
     + (EMB && cfg.lockKey ? '' : `<div class="ivsr-key" role="group" aria-label="Key"><button type="button" class="iv-btn is-quiet" data-act="kdn" aria-label="Key down a semitone">${ic('minus')}</button><output data-r="keyv" aria-live="polite"></output><button type="button" class="iv-btn is-quiet" data-act="kup" aria-label="Key up a semitone">${ic('plus')}</button></div>`)
     + (TOOL ? `<button type="button" class="ivsr-pick" data-act="pick" aria-haspopup="dialog" data-r="pick"><span><b data-r="pickT"></b><small data-r="pickS"></small></span>${ic('chev')}</button>` : `<div class="ivsr-name"><b data-r="pickT"></b><small data-r="pickS"></small></div>`)
@@ -1323,7 +1323,7 @@ function make(kind, api, h, cfg) {
       + `<div class="ivsr-degbar" data-r="degbar" aria-label="Degree chord stack and borrowed chords"></div>`
       + `<div class="ivsr-borrow" data-r="borrow" hidden aria-label="Parallel borrowed chords"></div>`
     : '';
-  const band = `<div class="ivsr-left">${sr2Strips}<div class="ivsr-band"><div class="ivsr-rule" data-r="rule"><div class="ivsr-gut" data-r="gut"></div><div class="ivsr-sc"><div class="ivsr-scr" data-r="scr"><div class="ivsr-rbox"><svg class="ivsr-svg" data-r="svg" role="img" aria-label="Mode Rule"></svg><div class="ivsr-grab" data-r="grab" tabindex="0" role="slider" aria-label="Note tape: slide to change key" aria-valuemin="0" aria-valuemax="11"></div><div class="ivsr-runh" data-r="runh" tabindex="0" role="slider" aria-label="Runner: slide to read one column"></div></div></div><div class="ivsr-fade l" data-r="fl"></div><div class="ivsr-fade r" data-r="fr"></div></div></div><div class="ivsr-mini" data-r="mini" hidden aria-hidden="true"><svg data-r="ms"></svg></div></div>`
+  const band = `<div class="ivsr-left">${sr2Strips}<div class="ivsr-band"><div class="ivsr-rule" data-r="rule"><div class="ivsr-gut" data-r="gut"></div><div class="ivsr-sc"><div class="ivsr-scr" data-r="scr"><div class="ivsr-rbox"><svg class="ivsr-svg" data-r="svg" role="img" aria-label="Mode ruler"></svg><div class="ivsr-grab" data-r="grab" tabindex="0" role="slider" aria-label="Note tape: slide to change key" aria-valuemin="0" aria-valuemax="11"></div><div class="ivsr-runh" data-r="runh" tabindex="0" role="slider" aria-label="Runner: slide to read one column"></div></div></div><div class="ivsr-fade l" data-r="fl"></div><div class="ivsr-fade r" data-r="fr"></div></div></div><div class="ivsr-mini" data-r="mini" hidden aria-hidden="true"><svg data-r="ms"></svg></div></div>`
     + `<div class="ivsr-read" data-r="read" hidden aria-live="polite"><p data-r="readT"></p><button type="button" class="iv-btn is-quiet is-small" data-act="runoff">${ic('x')}<span class="iv-btn-t">Clear</span></button></div><div class="ivsr-under"><div class="ivsr-legend" data-r="legend"></div>${EMB ? '' : `<div class="ivsr-hint" data-r="hint" hidden><span>Turn sideways to see the whole rule.</span><button type="button" class="iv-btn is-small" data-act="fs" data-r="fs" hidden>Full screen</button></div>`}</div></div>`;
   const tail = EMB
     ? `<p class="ivsr-say" data-r="say" aria-live="polite"></p><div class="iv-fig-text">${cfg.listen ? `<p class="iv-lab-listen"><b>${esc(cfg.listenWord || 'Listen for')}</b> <span>${cfg.listen}</span></p>` : ''}</div>${cfg.alt ? `<p class="iv-sr">${esc(cfg.alt)}</p>` : ''}`
@@ -1344,7 +1344,7 @@ function make(kind, api, h, cfg) {
     scr.classList.add('udf-scroller');
     svg.classList.add('udf-neck');
     const header = root.querySelector('.ivsr-head');
-    header.querySelector('h2').textContent = 'Scale ruler';
+    header.querySelector('h2').textContent = 'Mode ruler';
     if (R.tip) R.help.append(R.tip);
     R.rail = document.createElement('div');
     R.rail.className = 'sr-rail';
@@ -1453,7 +1453,7 @@ function make(kind, api, h, cfg) {
 
   // Local listening choices. Never change a saved setup or start music on entry.
   let string = null, lesson = null, direction = 0, omit = [], takeJob = null, priorScale = '';
-  const lessonLink = first => `<a class="iv-btn is-quiet" data-k="sr-parallel" href="#/library/practice?step=modes&amp;home=${encodeURIComponent(M.sel.nm[0])}&amp;pair=${first}&amp;from=modes" aria-label="Practise parallel modes">Practise ${ic('chev')}</a>`;
+  const lessonLink = first => `<a class="iv-btn is-quiet" data-k="sr-parallel" href="#/library/practice?step=modes&amp;home=${encodeURIComponent(M.sel.nm[0])}&amp;pair=${first}&amp;from=modes" aria-label="Practice parallel modes">Practice ${ic('chev')}</a>`;
   function teach() {
     if (!SHEET) return;
     R.rail.hidden = lesson?.kind !== 'step';
@@ -1903,7 +1903,7 @@ function make(kind, api, h, cfg) {
     runh.setAttribute('aria-valuenow', st.run); runh.setAttribute('aria-valuetext', 'Reading ' + runh.textContent);
     grab.setAttribute('aria-valuenow', st.tonic); grab.setAttribute('aria-valuetext', 'Key ' + M.sel.name);
     if (SHEET) svg.setAttribute('role','group');
-    svg.setAttribute('aria-label', `Slide rule: ${M.sel.name}, ${VIEWS.find(v => v[0] === st.view)[1].toLowerCase()} view`);
+    svg.setAttribute('aria-label', `Mode ruler: ${M.sel.name}, ${VIEWS.find(v => v[0] === st.view)[1].toLowerCase()} view`);
     drawGutter(); applyOff(); drawMini();
     if (SHEET) {
       if (st.view === 'parallel') gut.lastElementChild.innerHTML = RON() ? 'Reading' :
@@ -2350,7 +2350,7 @@ function make(kind, api, h, cfg) {
     }
     if (R.figact && APP) {
       const sc = M.sel, q = `tonic=${encodeURIComponent(sc.nm[0])}&fam=${st.fam}&m=${st.mode + 1}&view=${st.view}${st.view === 'chords' ? `&stack=${st.stack}&deg=${st.chord + 1}` : ''}&from=library`;
-      if (!R.figact.firstChild) R.figact.innerHTML = `<a class="iv-textlink" data-k="lab-open-rule">Open in Modes</a>`;
+      if (!R.figact.firstChild) R.figact.innerHTML = `<a class="iv-textlink" data-k="lab-open-rule">Open the Mode ruler</a>`;
       R.figact.firstChild.setAttribute('href', `#/fretboard/modes?${q}`);
     }
   }

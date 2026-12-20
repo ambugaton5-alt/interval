@@ -2513,7 +2513,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
         label: "Circle",
         icon: "fifths-compass",
         kind: "is-quiet is-small ivj-circlebtn",
-        title: "Show this song on the circle of fifths",
+        title: "Show this song on the Circle of Fifths",
         onClick: () => this.openCirclePopover(),
       });
     },
@@ -2555,7 +2555,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
       let sh = this.sheets.circle;
       if (!sh) {
         sh = this.sheets.circle = vo({
-          title: "Circle of fifths",
+          title: "Circle of Fifths",
           id: "ivj-circle",
           onClose: () => {
             requestAnimationFrame(() => this.view.querySelector("[data-k=jam-circle]")?.focus({ preventScroll: !0 }));

@@ -50,7 +50,7 @@ That gives you a choice when you improvise. You can follow the falling line and 
 
 ## On the instrument
 
-**Fretboard views.** Neck shows the whole note map. Boxes shows playable positions. Chords shows a shape in context. Intervals shows the distance between notes. Harmony collects Inversions, Common tones, Guide tones, Modes and Circle of fifths.
+**Fretboard views.** Neck shows the whole note map. Boxes shows playable positions. Chords shows a shape in context. Intervals shows the distance between notes. Harmony collects Inversions, Common tones, Guide tones, the Mode ruler and the Circle of Fifths.
 
 **Neck controls.** Keep View, Show, Labels, Box display, Listen and Neck tools. Show Chord when it changes the diagram. Whole neck, One string, Follow shapes and Stay in position describe exactly what moves. Call the short readout Hand position.
 
@@ -84,7 +84,7 @@ That gives you a choice when you improvise. You can follow the falling line and 
 
 **Compare.** Compare chords owns matched grips. Its controls say Swap chords, Hear change and Isolate third. Label the alternative by its actual pitches. Common tones highlights shared pitches.
 
-**Shortcuts.** Note map opens Fretboard › Neck. Chord book opens Library › Reference. Intervals, Modes, Circle of fifths and Common tones open their named fretboard views. Jam returns to the current session. A search for a close synonym lands at that same address.
+**Shortcuts.** Note map opens Fretboard › Neck. Chord book opens Library › Reference. Intervals, Mode ruler, Circle of Fifths and Common tones open their named fretboard views. Jam returns to the current session. A search for a close synonym lands at that same address.
 
 **Settings.** Appearance contains Paper, Night, Auto, type size and motion. Sound holds volume and Sound quality. Playing and input holds instrument, handedness and connections. Your data contains Backup, Restore and Export. About and credits includes help, keyboard shortcuts and licences.
 
@@ -107,6 +107,12 @@ That gives you a choice when you improvise. You can follow the falling line and 
 **System messages.** Give the consequence and the available action. Use “Save failed. Draft retained.” Offer Retry and Export draft only when they work.
 
 **A consistent finish.** Sentence case for actions. Proper names for people, equipment and pieces. Use note spelling from the score. Spell out a term at first use and retain familiar symbols in the chart. Use one label for the same action across places.
+
+**Mode ruler.** Chosen 20 December 2026, when Chris asked for the most legible and satisfying single name. It replaces Mode Rule, Slide Rule, mode slide rule and Scale ruler. Its tab keeps the short form Modes. Find still answers to the old names. “Slide rule” stays only for Scotty West’s own card.
+
+**Circle of Fifths.** Chris, 20 December 2026: it depends whether the tool or the concept is meant. The tool in Fretboard › Harmony is the Circle of Fifths, with Circle as its tab. The idea a lesson or term explains is the circle of fifths. It replaces Fifths Compass.
+
+**The sound key in a lesson.** Chris, 20 December 2026: figures match labs. Every lesson figure has one solid key for its main sound. A second sound beside it is quiet.
 
 ## A name has to survive the trip
 

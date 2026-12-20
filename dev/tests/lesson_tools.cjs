@@ -199,3 +199,31 @@ test("a raised fifth is spelled as one, and a hidden chord name stays hidden", a
   assert(seen.spoken.every((s, i) => new RegExp("^" + ["First", "Second"][i] + " chord chart, low to high strings: ").test(s)), seen.spoken.join(" | "));
   assert.equal(seen.links, 0, "a hidden chord must not link to its page in the Chord book");
 });
+
+// Chris, 20 December 2026: a figure’s sound key matches a lab’s Play; and a long mode name never hides under its key.
+test('lesson figures and labs share one solid sound key, and a mode name clears its play key on a phone', async (t) => {
+  const page = await fresh(t, 412, 749);
+  const keys = async (id, sel) => {
+    await page.goto(`${base}index.html#/library/${id}`);
+    await page.locator('#iv-main h1').first().waitFor();
+    // Figures draw as they come near, so read down the page until this one is there.
+    await page.waitForFunction((s) => { if (document.querySelector(s)) return true; document.querySelector('#iv-main').scrollTop += 300; window.scrollBy(0, 300); return false; }, sel, { polling: 100 });
+    await page.locator(sel).first().scrollIntoViewIfNeeded();
+    return page.locator(sel).first().evaluate((e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.color, Math.round(e.getBoundingClientRect().height)].join(' '); });
+  };
+  const lab = await keys('FS03', '[data-k^="lab-play"]');
+  assert.equal(await keys('FS03', '[data-k^="lf-hear"]'), lab, 'a fretboard figure');
+  assert.equal(await keys('LX-LENSES', '[data-k="demo-hear"]'), lab, 'a demonstration');
+  assert.equal(await keys('LX-SHAPES', '[data-k="atf-hear"]'), lab, 'a neck figure');
+  await page.goto(`${base}index.html#/library/LX-NAMES`);
+  const bar = page.locator('.ivsr.is-embed .ivsr-bar').first();
+  await bar.waitFor();
+  const seen = await page.evaluate(() => {
+    const m = document.querySelector('#iv-main');
+    return { slide: m.scrollWidth - m.clientWidth, under: [...document.querySelectorAll('.ivsr.is-embed .ivsr-bar')].filter((b) => {
+      const n = b.querySelector('.ivsr-name b').getBoundingClientRect(), k = b.querySelector('.ivsr-hear').getBoundingClientRect();
+      return n.right > k.left && n.bottom > k.top && n.top < k.bottom && n.left < k.right;
+    }).length };
+  });
+  assert.deepEqual(seen, { slide: 0, under: 0 });
+});

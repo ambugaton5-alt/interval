@@ -2202,7 +2202,7 @@ function atlasBlock(b, api) {
       l('div', { class: 'iv-fig-title' }, l('span', { class: 'iv-kicker' }, `Neck · ${keyText(A.m)}`), l('strong', null, b.title || (A.cur ? A.cur.name : 'The whole neck'))),
       l('div', { class: 'iv-fig-actions' },
         Ne({ k: 'atf-layer', label: 'Show', size: 'is-small', value: A.layer, options: [{ value: 'root', label: 'Roots' }, { value: 'chord', label: 'Chord' }].concat(atTwoColours(A.m) ? [{ value: 'penta', label: 'Penta' }] : []).concat([{ value: 'scale', label: 'Scale' }]), onChange: (x) => { st.layer = x; stop(api); draw({ refit: false }); } }),
-        hearIt ? W({ k: 'atf-hear', label: hearIt.id === 'shape' ? 'Hear it' : hearIt.label, icon: 'play', kind: 'is-quiet is-small', onClick: () => hear(api, hearIt, nk, { bpm: hearIt.id === 'shape' || hearIt.id === 'walk' ? 150 : 84, owner: 'Shapes' }) }) : null));
+        hearIt ? W({ k: 'atf-hear', label: hearIt.id === 'shape' ? 'Hear it' : hearIt.label, icon: 'play', kind: 'is-ink is-small', onClick: () => hear(api, hearIt, nk, { bpm: hearIt.id === 'shape' || hearIt.id === 'walk' ? 150 : 84, owner: 'Shapes' }) }) : null));
     be(cap, b.lead ? l('p', { class: 'iv-ln-fig-lead' }, b.lead) : null, atLegend(res.legend), l('p', null, b.caption || plain(res.caption)),
       l('div', { class: 'iv-row iv-ln-fig-foot' }, l('a', { class: 'iv-textlink', href: href(), 'data-k': 'atf-open' }, 'Open on the Neck')));
     atDraw(nk, A, res, { refit, zoom, study:v==='shape' });

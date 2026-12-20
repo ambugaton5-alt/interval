@@ -30,7 +30,7 @@ window.IVLX = function (h) {
       { id: "s2", title: "2 · Intervals & Chords", sub: "Hear distances, build triads, invert bass notes, and move one fret", items: ["E01", "E03", "E03.first-inversion.1", "E03.shell.1"], tool: { label: "Compare 1-fret moves", href: "#/practice/compare?root=C&from=maj&to=min" } },
       { id: "s3", title: "3 · Pentatonics & Connected Shapes", sub: "Two shapes (Rectangle & Stack) and how boxes tile the neck", items: ["LX-PENTA", "LX-SHAPES", "LX-CAGED", "LX-CAGED.use.1"], tool: { label: "Reveal layers on Fretboard", href: "#/fretboard/shapes?key=A&scale=minor" } },
       { id: "s4", title: "4 · Harmony & Chord Changes", sub: "Track one moving note across progressions before memorizing new scales", items: ["E08.one-note-change.1", "E07", "E08", "E08.two-five-one.1", "E09"], tool: { label: "Play C–Am–F–G in Jam", href: "#/jam?key=C&scale=major&bars=I+vi+IV+V&tempo=84&name=One+note+moves" } },
-      { id: "s5", title: "5 · Modes & Colour Notes", sub: "Same home note, one or two jade notes changing the room", items: ["E31.dorian.1", "LX-MODES", "E31", "E27.blue-third.1"], tool: { label: "Compare modes in Slide Rule", href: "#/fretboard/modes?key=A&scale=dorian&hint=view:parallel" } },
+      { id: "s5", title: "5 · Modes & Colour Notes", sub: "Same home note, one or two jade notes changing the room", items: ["E31.dorian.1", "LX-MODES", "E31", "E27.blue-third.1"], tool: { label: "Compare modes on the Mode ruler", href: "#/fretboard/modes?key=A&scale=dorian&hint=view:parallel" } },
       { id: "s6", title: "6 · Songs & Improvisation", sub: "Real recordings, common tones, and playing live with the band", items: ["LX-ONENOTE", "LX-LENSES", "BTS-CREEP", "BTS-MIAB"], tool: { label: "Jam in your key", href: "#/jam?fit=1" } },
     ],
     SEG_IDS = SEGS.map((s) => s.id),
@@ -236,7 +236,7 @@ window.IVLX = function (h) {
     return S.inPath.has(r.id) || r.kind === "lesson" ? "#/library?tab=lessons" : `#/library?topic=${this.lxSlug(S.tp(r))}`;
   }, lxHandoff(t) {
     if (!HO) return null;
-    let own = (this.lxIsQ(t) ? this.byId.get(this.parentId(t)) : t)?.tools || [], see = null, jam = null, extra = [], T = { E01: [["Intervals", "#/fretboard/intervals"]], E02: [["Scale ruler", "#/fretboard/modes"]], E03: [["Chords", "#/fretboard/chords"]], E05: [["the whole neck", "#/fretboard/shapes?box=all"]], E07: [["Harmony", "#/fretboard/keys"], null], E08: [["Harmony", "#/fretboard/keys"], null], E19: [["Chords", "#/fretboard/chords"], null] }[this.lxIsQ(t) ? this.parentId(t) : t.id];
+    let own = (this.lxIsQ(t) ? this.byId.get(this.parentId(t)) : t)?.tools || [], see = null, jam = null, extra = [], T = { E01: [["Intervals", "#/fretboard/intervals"]], E02: [["Mode ruler", "#/fretboard/modes"]], E03: [["Chords", "#/fretboard/chords"]], E05: [["the whole neck", "#/fretboard/shapes?box=all"]], E07: [["Harmony", "#/fretboard/keys"], null], E08: [["Harmony", "#/fretboard/keys"], null], E19: [["Chords", "#/fretboard/chords"], null] }[this.lxIsQ(t) ? this.parentId(t) : t.id];
     for (let x of own) {
       let h2 = String(x.href || "");
       if (/^#\/jam/.test(h2)) jam = jam || { href: h2, label: x.label.replace(/^Jam\s*:?\s*/i, "") || "this" };

@@ -399,7 +399,7 @@ rel: roman-numerals; chord-function; cadence; harmonic-rhythm
 hear: C3+E3+G3 F3+A3+C4 G2+B2+D3 C3+E3+G3
 read: E08
 read[guitar]: N08
-see: Harmony: Fifths Compass | #/fretboard/keys
+see: Harmony: Circle of Fifths | #/fretboard/keys
 practice: Name the changes | #/practice/hear-chords?level=5
 jam: Jam | #/jam
 s: A series of chords in order: the harmony a song moves through. Written in Roman numerals, a progression works in any key.

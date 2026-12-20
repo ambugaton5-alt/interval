@@ -36,7 +36,7 @@ asks:
   - why does lydian sound dreamy
   - relative vs parallel modes
 tools:
-  - "Open the mode slide rule | #/fretboard/modes?tonic=D&mode=dorian&vs=minor&view=parallel&from=library | fretboard"
+  - "Open the Mode ruler | #/fretboard/modes?tonic=D&mode=dorian&vs=minor&view=parallel&from=library | fretboard"
   - "Jam: Dorian vamp | #/jam/vamp-dorian?key=D&scale=dorian&from=library | jam"
 ---
 
@@ -302,7 +302,7 @@ Start from D natural minor, also called **Aeolian**. Raise one note, B♭ to B, 
   ],
   "carry": [
     {
-      "label": "Open the mode slide rule",
+      "label": "Open the Mode ruler",
       "href": "#/fretboard/modes?tonic=D&mode=dorian&vs=minor&view=parallel&from=library",
       "icon": "fretboard"
     },
@@ -343,7 +343,7 @@ Locrian is the awkward relative. Its 5th is flattened, so the chord on its home 
   "kind": "rule",
   "id": "rule-ladder",
   "kicker": "Try it",
-  "title": "The ladder on the slide rule",
+  "title": "The ladder on the Mode ruler",
   "tonic": "D",
   "fam": "diatonic",
   "m": 2,

@@ -773,15 +773,15 @@ function wa(t) {
       !0,
     ],
     [
-      "Fretboard \xB7 Harmony · Modes",
+      "Fretboard \xB7 Harmony · Mode ruler",
       "Compare modes with the same root or the same notes",
       "#/fretboard/modes",
       "fretboard",
-      "harmony modes mode rule mode atlas slide rule dorian lydian mixolydian phrygian aeolian locrian parallel relative chords stacked thirds exotic scales scale names melodic minor harmonic minor harmonic major altered lydian dominant phrygian dominant spanish gypsy hungarian byzantine hirajoshi neapolitan",
+      "harmony modes mode ruler mode rule scale ruler mode atlas slide rule dorian lydian mixolydian phrygian aeolian locrian parallel relative chords stacked thirds exotic scales scale names melodic minor harmonic minor harmonic major altered lydian dominant phrygian dominant spanish gypsy hungarian byzantine hirajoshi neapolitan",
       !0,
     ],
     [
-      "Fretboard \xB7 Harmony · Circle of fifths",
+      "Fretboard \xB7 Harmony · Circle of Fifths",
       "Find nearby keys and the chords they share",
       "#/fretboard/keys",
       "fretboard",

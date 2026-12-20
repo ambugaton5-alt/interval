@@ -613,8 +613,8 @@ const ivTools = (() => {
     neck: ["Note map", "Notes across the neck", "#/fretboard/shapes", "fretboard", "find note scale shapes"],
     book: ["Chord book", "Fingerings and voicings", "#/library/chords", "library", "triads frets grip"],
     intervals: ["Intervals", "Distances between notes", "#/fretboard/intervals", "interval", "ear semitone"],
-    keys: ["Circle of fifths", "Keys and their neighbours", "#/fretboard/keys", "fifths-compass", "related key signatures"],
-    modes: ["Modes", "Seven colours of a scale", "#/fretboard/modes", "shape", "dorian lydian"],
+    keys: ["Circle of Fifths", "Keys and their neighbours", "#/fretboard/keys", "fifths-compass", "related key signatures"],
+    modes: ["Mode ruler", "Seven colours of a scale", "#/fretboard/modes", "shape", "modes dorian lydian"],
     changes: ["Common tones", "Shared notes on the neck", "#/fretboard/common", "chords", "chord tones changes"],
     pulse: ["Pulse", "Tempo and subdivisions", () => window.IntervalRhythm.open(), "hold", "metronome rhythm click"],
     tune: ["Tune by ear", "Open string reference tones", () => window.IntervalTunerOpen({mode:"ear"}), "tuner", "tuning tuner pitch"],
@@ -1536,7 +1536,7 @@ function ivLazyModes(e) {
     route(q) {
       want = q;
       if (real) return real.route(q);
-      host.childElementCount || host.append(l("p", { class: "iv-missing" }, "Opening the slide rule\u2026"));
+      host.childElementCount || host.append(l("p", { class: "iv-missing" }, "Opening the Mode ruler\u2026"));
       load();
     },
     render() {

@@ -4507,7 +4507,7 @@
         },
         {
           "t": "p",
-          "html": "On the slide rule the two words are two switch positions. <strong>Same notes</strong> keeps the letters and moves the home down a staircase; <strong>Same root</strong> keeps the home and changes the letters."
+          "html": "On the Mode ruler the two words are two switch positions. <strong>Same notes</strong> keeps the letters and moves the home down a staircase; <strong>Same root</strong> keeps the home and changes the letters."
         },
         {
           "t": "lab",
@@ -4525,7 +4525,7 @@
           ],
           "listenWord": "Notice",
           "listen": "in Same notes the letters never change from row to row; in Same root the red 1 never moves.",
-          "alt": "G Ionian on the slide rule, switchable between the relative view (same notes, seven homes) and the parallel view (same home, seven modes)."
+          "alt": "G Ionian on the Mode ruler, switchable between the relative view (same notes, seven homes) and the parallel view (same home, seven modes)."
         },
         {
           "t": "h2",
@@ -4659,7 +4659,7 @@
             "a": "ii, iii and vi: Dm, Em and Am. Their first gap is 3 spaces, a minor 3rd, then 4. vii is the odd one out: 3 then 3, so B° is diminished."
           },
           "listen": "the gaps printed between the windows. 4 then 3 is major, 3 then 4 is minor. Switch to 7th and the fourth note tells you which kind of seventh.",
-          "alt": "C major on the slide rule in the chords view: seven rows, each stacking every other note of the scale from one degree, Dm selected."
+          "alt": "C major on the Mode ruler in the chords view: seven rows, each stacking every other note of the scale from one degree, Dm selected."
         },
         {
           "t": "quote",
@@ -16655,7 +16655,7 @@
       ],
       "tools": [
         {
-          "label": "Open the mode slide rule",
+          "label": "Open the Mode ruler",
           "href": "#/fretboard/modes?tonic=D&mode=dorian&vs=minor&view=parallel&from=library",
           "icon": "fretboard"
         },
@@ -16945,7 +16945,7 @@
           ],
           "carry": [
             {
-              "label": "Open the mode slide rule",
+              "label": "Open the Mode ruler",
               "href": "#/fretboard/modes?tonic=D&mode=dorian&vs=minor&view=parallel&from=library",
               "icon": "fretboard"
             },
@@ -17031,7 +17031,7 @@
           "kind": "rule",
           "id": "rule-ladder",
           "kicker": "Try it",
-          "title": "The ladder on the slide rule",
+          "title": "The ladder on the Mode ruler",
           "tonic": "D",
           "fam": "diatonic",
           "m": 2,
@@ -17190,7 +17190,7 @@
       ],
       "tools": [
         {
-          "label": "Open the slide rule",
+          "label": "Open the Mode ruler",
           "href": "#/fretboard/modes?tonic=E&fam=harmonicMinor&m=5&view=relative&from=library",
           "icon": "fretboard"
         }
@@ -17217,7 +17217,7 @@
         },
         {
           "t": "p",
-          "html": "Put each name’s notes on the slide rule and most of them collapse into rows you’ve met. Spanish, Jewish and Major Phrygian are one scale: the fifth mode of harmonic minor, now usually called Phrygian dominant. Byzantine, Gypsy and Double Harmonic Major are another. Hawaiian is melodic minor. Mohammedan is plain harmonic minor."
+          "html": "Put each name’s notes on the Mode ruler and most of them collapse into rows you’ve met. Spanish, Jewish and Major Phrygian are one scale: the fifth mode of harmonic minor, now usually called Phrygian dominant. Byzantine, Gypsy and Double Harmonic Major are another. Hawaiian is melodic minor. Mohammedan is plain harmonic minor."
         },
         {
           "t": "lab",
@@ -17238,7 +17238,7 @@
             "a": "E7: E, G♯, B and D. The major 3rd, G♯, sitting right above Phrygian’s ♭2, F, is the whole sound of the scale. It’s also why the row is now called Phrygian <em>dominant</em>."
           },
           "listen": "the jump from F up to G♯, a step and a half, right where plain Phrygian would take a whole step.",
-          "alt": "The harmonic minor family on the slide rule, with E Phrygian dominant selected: E F G♯ A B C D, the same notes as A harmonic minor heard from E."
+          "alt": "The harmonic minor family on the Mode ruler, with E Phrygian dominant selected: E F G♯ A B C D, the same notes as A harmonic minor heard from E."
         },
         {
           "t": "table",
@@ -17527,7 +17527,7 @@
             "a": "♯4 and ♭7. The ♯4 is the Lydian part and the ♭7 the dominant part; every other note is plain C major. Its home chord is C7, and the F♯ above it is the ♯11 jazz players reach for over that chord."
           },
           "listen": "how many of these names are a familiar mode plus one or two changes. The blue marks are the changes.",
-          "alt": "The melodic minor family on the slide rule, with C Lydian dominant selected: C D E F♯ G A B♭, the same notes as G melodic minor."
+          "alt": "The melodic minor family on the Mode ruler, with C Lydian dominant selected: C D E F♯ G A B♭, the same notes as G melodic minor."
         },
         {
           "t": "quote",
@@ -18269,7 +18269,7 @@
             "a": "Four. It’s the 3 of Cmaj7, the 1 of Em7, the 7 of Fmaj7 and the 5 of Am7. Stack one more note and it joins Dm9 as the 9: colour, not a chord tone."
           },
           "listen": "how the number above the E changes from row to row while the note itself never moves. Tap any other window to read that note instead.",
-          "alt": "C major’s seven seventh chords on the slide rule with E marked in every row, showing which chords contain E and what number it is in each."
+          "alt": "C major’s seven seventh chords on the Mode ruler with E marked in every row, showing which chords contain E and what number it is in each."
         },
         {
           "t": "h2",
@@ -35792,7 +35792,7 @@
       "objective": "Play Dorian and Mixolydian in one position and choose between them from the chords.",
       "tools": [
         {
-          "label": "Open the mode slide rule",
+          "label": "Open the Mode ruler",
           "href": "#/fretboard/modes?tonic=A&mode=dorian&vs=minor&view=parallel&from=library",
           "icon": "fretboard"
         },

@@ -42,7 +42,7 @@ function block(b, api, reading) {
     const res = S.compute();
     if (d) be(panel, demoPanel(api, S, d, D, { embedded: true, rerender: (o) => render(o) }));
     else {
-      const hearRow = (res.hear || []).slice(0, 2).map((x, i) => W({ k: `lf-hear-${x.id}`, label: x.label, icon: i === 0 ? 'play' : null, kind: i ? 'is-quiet is-small' : 'is-small', onClick: () => S.hear(x, { label: x.label }) }));
+      const hearRow = (res.hear || []).slice(0, 2).map((x, i) => W({ k: `lf-hear-${x.id}`, label: x.label, icon: i === 0 ? 'play' : null, kind: i ? 'is-quiet is-small' : 'is-ink is-small', onClick: () => S.hear(x, { label: x.label }) }));
       be(panel,
         l('p', { class: 'iv-ln-caption', 'aria-live': 'polite' }, plain(res.caption)),
         legendRow(res.legend),

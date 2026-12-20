@@ -209,7 +209,7 @@ needs: natural-minor
 rel: natural-minor; melodic-minor; phrygian-dominant; leading-tone
 hear: A3 B3 C4 D4 E4 F4 G#4 A4
 read: E31
-see: Harmony: Mode Rule | #/fretboard/modes
+see: Harmony: Mode ruler | #/fretboard/modes
 jam: La Folia | #/jam/lib:folia?key=A&mode=minor
 s: Natural minor with its 7th raised a semitone, so the V chord turns major and pulls hard back home. The wide gap from ♭6 up to 7 is the sound to listen for.
 x[guitar]: On string 5 from open A: frets 0, 2, 3, 5, 7, 8, 11, 12. Listen for the wide gap from fret 8 to fret 11.
@@ -222,7 +222,7 @@ needs: natural-minor
 rel: harmonic-minor; altered-scale; lydian-dominant
 hear: A3 B3 C4 D4 E4 F#4 G#4 A4
 read: E02
-see: Harmony: Mode Rule | #/fretboard/modes
+see: Harmony: Mode ruler | #/fretboard/modes
 s: Natural minor with its 6th and 7th raised: minor at the bottom, major at the top. Jazz plays it the same both ways; classical melodies lower the two again on the way down.
 x[guitar]: On string 5 from open A: frets 0, 2, 3, 5, 7, 9, 11, 12. Fret 3 makes it minor; frets 9 and 11 are A major's top half.
 x[bass]: On string 3 from open A: frets 0, 2, 3, 5, 7, 9, 11, 12. Fret 3 makes it minor; frets 9 and 11 are A major's top half.
@@ -319,7 +319,7 @@ needs: major-scale
 rel: parent-scale; colour-note; dorian; mixolydian; lydian
 hear: C4 D4 E4 F4 G4 A4 B4 C5 | D4 E4 F4 G4 A4 B4 C5 D5
 read: LX-MODES
-see: Harmony: Mode Rule | #/fretboard/modes
+see: Harmony: Mode ruler | #/fretboard/modes
 s: A scale heard from one of its own notes as home. The modes of the major scale share their notes but not their sound, because moving home changes what every other note means.
 
 @ parent-scale | Parent scale
@@ -328,7 +328,7 @@ needs: mode
 rel: mode; relative-key; dorian
 hear: C3+C4 D4 E4 F4 G4 A4 B4 C5 | D3+D4 E4 F4 G4 A4 B4 C5 D5
 read: LX-MODES
-see: Harmony: Mode Rule | #/fretboard/modes
+see: Harmony: Mode ruler | #/fretboard/modes
 s: The scale a mode takes its notes from. D Dorian's parent is C major: the same seven notes, with D heard as home.
 
 @ dorian | Dorian
@@ -392,7 +392,7 @@ needs: mode
 rel: half-diminished; mode; diminished-chord
 hear: B3 C4 D4 E4 F4 G4 A4 B4
 read: LX-MODES
-see: Harmony: Mode Rule | #/fretboard/modes
+see: Harmony: Mode ruler | #/fretboard/modes
 jam: Locrian loop | #/jam/lib:locrian?key=B&scale=locrian
 s: The mode built on the 7th degree: B C D E F G A from B. Its home chord is diminished and barely sounds like home, so it turns up more in theory books than in songs.
 x[guitar]: On string 2 from open B: frets 0, 1, 3, 5, 6, 8, 10, 12, which is B Locrian. Stop on the open B: does it sound like home?
@@ -437,7 +437,7 @@ rel: mode; chord-tone; extension; dorian
 hear: D3+F3+A3:2 B3:2 | D3+F3+A3:2 Bb3:2
 read: LX-MODES
 read[guitar]: LX-ONENOTE
-see: Harmony: Mode Rule | #/fretboard/modes
+see: Harmony: Mode ruler | #/fretboard/modes
 s: The note that gives a mode or chord its particular flavour beyond plain major or minor: Dorian's 6, Lydian's ♯4, the 9 on a chord. On Interval's neck it's drawn as a blue hexagon.
 
 @ scale-degree | Scale degree
@@ -467,7 +467,7 @@ needs: scale-degree
 rel: tonic; perfect-cadence; dominant-seventh; secondary-dominant
 hear: G3+B3+D4 C4+E4+G4
 read: E08
-see: Harmony: Fifths Compass | #/fretboard/keys
+see: Harmony: Circle of Fifths | #/fretboard/keys
 jam: Three chords in G | #/jam/lib:threechord?key=G&mode=major
 s: The fifth degree of a key and the chord built on it, V. It pulls hardest back home, which is why V to I closes so many phrases.
 x: Strum G, then C, and stop. Then strum C, then G, and stop. In the key of C, which ending sounds finished?
@@ -478,7 +478,7 @@ needs: scale-degree
 rel: plagal-cadence; dominant; chord-function
 hear: F3+A3+C4 C4+E4+G4
 read: E08
-see: Harmony: Fifths Compass | #/fretboard/keys
+see: Harmony: Circle of Fifths | #/fretboard/keys
 jam: Three chords in G | #/jam/lib:threechord?key=G&mode=major
 s: The fourth degree and its chord, IV. It moves away from home without V's tension, which is why IV going to I sounds like an "amen".
 x: Strum F, then C, and stop: IV to I in C. Then G to C, V to I. Which ending sounds calmer?
@@ -515,7 +515,7 @@ needs: scale; tonic
 rel: key-signature; tonic; scale; relative-key; modulation
 hear: G3 A3 B3 C4 D4 E4 F#4 G4 | G2+B2+D3+G3:2
 read: E02
-see: Harmony: Fifths Compass | #/fretboard/keys
+see: Harmony: Circle of Fifths | #/fretboard/keys
 s: A scale plus the note it treats as home. "In G" means G major's notes with G as the resting place. Change the key chip and every place in Interval follows.
 
 @ key-signature | Key signature
@@ -523,9 +523,9 @@ aka: key signature; key signatures
 needs: key; sharp; flat
 rel: circle-of-fifths; accidental; relative-key
 read: E07
-see: Harmony: Fifths Compass | #/fretboard/keys
+see: Harmony: Circle of Fifths | #/fretboard/keys
 s: The sharps or flats at the start of every line of music, telling you which notes are altered throughout. One sharp, F♯, is G major or E minor.
-x: Open the Fifths Compass and step clockwise from C. Each step adds one sharp to the signature: G has one, D two, A three.
+x: Open the Circle of Fifths and step clockwise from C. Each step adds one sharp to the signature: G has one, D two, A three.
 
 @ relative-key | Relative major and minor
 aka: relative minor; relative minors; relative major; relative majors; relative key; relative keys
@@ -533,7 +533,7 @@ needs: key; natural-minor
 rel: parallel-key; natural-minor; major-pentatonic; circle-of-fifths
 hear: C4+E4+G4 A3+C4+E4
 read: E07
-see: Harmony: Fifths Compass | #/fretboard/keys
+see: Harmony: Circle of Fifths | #/fretboard/keys
 s: A major key and a minor key that share every note, like C major and A minor. The relative minor's home is the major scale's 6th degree; which key you're in depends on which note sounds like home.
 x: Play the C major scale from C to C, then the same notes from A to A. Which note sounds like home each time?
 
@@ -543,7 +543,7 @@ needs: key
 rel: relative-key; borrowed-chord; mode
 hear: C4+E4+G4 C4+Eb4+G4
 read: E07
-see: Harmony: Mode Rule | #/fretboard/modes
+see: Harmony: Mode ruler | #/fretboard/modes
 jam: IV–iv–I | #/jam/lib:minoriv?key=C&mode=major
 s: A major and a minor key on the same home note, like C major and C minor. Same tonic, three different notes: the 3rd, 6th and 7th.
 
@@ -553,7 +553,7 @@ needs: key-signature; perfect-fifth
 rel: key-signature; relative-key; circle-progression; secondary-dominant
 hear: E3+G#3+B3 A2+C#3+E3 D3+F#3+A3 G2+B2+D3 C3+E3+G3:2
 read: E07
-see: Harmony: Fifths Compass | #/fretboard/keys
+see: Harmony: Circle of Fifths | #/fretboard/keys
 jam: Circle progression | #/jam/lib:circle?key=C&mode=major
 s: The twelve keys arranged so neighbours are a fifth apart and differ by one sharp or flat. It shows which keys are close, how signatures grow, and where chord progressions tend to go.
 
@@ -564,7 +564,7 @@ rel: chromatic; roman-numerals; borrowed-chord
 hear: C3+E3+G3 D3+F3+A3 E3+G3+B3 F3+A3+C4 G3+B3+D4 A3+C4+E4 B3+D4+F4 C4+E4+G4
 read: E02
 read[guitar]: N08
-see: Harmony: Fifths Compass | #/fretboard/keys
+see: Harmony: Circle of Fifths | #/fretboard/keys
 s: Belonging to the key: only the notes of its scale. The seven chords built from those notes are the key's diatonic chords; on Interval's neck, notes "also in the key" are the quiet circles.
 
 @ modulation | Modulation (key change)
@@ -573,7 +573,7 @@ needs: key
 rel: tonicisation; key; secondary-dominant
 hear: G3+B3+D4 C4+E4+G4 | A3+C#4+E4 D4+F#4+A4
 read: E02
-see: Harmony: Fifths Compass | #/fretboard/keys
+see: Harmony: Circle of Fifths | #/fretboard/keys
 s: Moving to a new key partway through a piece, so a different note becomes home. A last chorus a semitone or a tone higher is the most familiar one.
 
 @ transposition | Transposition

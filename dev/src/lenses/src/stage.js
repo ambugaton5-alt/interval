@@ -136,6 +136,6 @@ function demoPanel(api, S, d, D, { onExit, embedded = false, rerender }) {
     l('p', { class: 'iv-ln-say', 'aria-live': 'polite' }, step.say),
     !embedded ? legendRow(S.res.legend) : null,
     step.play ? l('div', { class: 'iv-row iv-ln-demo-bar' },
-      W({ k: 'demo-hear', label: 'Hear it', icon: 'play', onClick: play })) : null);
+      W({ k: 'demo-hear', label: 'Hear it', icon: 'play', kind: 'is-ink is-small', onClick: play })) : null);
 }
 

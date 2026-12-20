@@ -6,11 +6,11 @@
     jam: ['Jam', 'Play with the band', '#/jam'],
     neck: ['Fretboard', 'Follow a scale up the neck', '#/fretboard/shapes'],
     compare: ['Compare chords', 'Turn major into minor', '#/practice/compare?root=F&from=maj&to=min'],
-    circle: ['Circle of fifths', 'Hear a phrase change key', '#/fretboard/keys']
+    circle: ['Circle of Fifths', 'Hear a phrase change key', '#/fretboard/keys']
   };
   const places = [
     ['Home', 'stand', 'stand', 'Tap an open string to tune by ear. Pins bring you back to a favourite song or page.'],
-    ['Fretboard', 'fretboard', 'fretboard', 'Tap a note to hear it. Try the Circle of fifths to hear how a new key changes a phrase.'],
+    ['Fretboard', 'fretboard', 'fretboard', 'Tap a note to hear it. Try the Circle of Fifths to hear how a new key changes a phrase.'],
     ['Library', 'library', 'library', 'Look up a fingering in Chord book, explore a song or take a phrase into Practice.'],
     ['Tools', 'practice', 'practice', 'Compare chords, measure the distance between notes or set a beat with Pulse.'],
     ['Jam', 'jam', 'jam', 'Start a backing track in Play. Change the chords in Write and shape the sound in Studio.']

@@ -33,7 +33,7 @@ Text about picking.
   assert.equal(r2.reading.instrument, 'guitar');
 });
 
-test('Stage 8.2 (Opus #5): parallel mode caption pluralizes differing notes & E02 links to Scale ruler', () => {
+test('Stage 8.2 (Opus #5): parallel mode caption pluralizes differing notes & E02 links to the Mode ruler', () => {
   const sb = { window: {}, globalThis: {}, IL: {} };
   sb.window = sb; sb.globalThis = sb;
   vm.runInNewContext(
@@ -61,7 +61,7 @@ test('Stage 8.2 (Opus #5): parallel mode caption pluralizes differing notes & E0
 
   // lib2.js E02 strip label
   const libSrc = read('dev/src/library/lib2.js');
-  assert.ok(libSrc.includes('E02: [["Scale ruler", "#/fretboard/modes"]]'), 'E02 handoff should read Scale ruler');
+  assert.ok(libSrc.includes('E02: [["Mode ruler", "#/fretboard/modes"]]'), 'E02 handoff should read Mode ruler');
 });
 
 test('Stage 8.3 (Opus #6 & #7): embedded Circle drawer & mobile Neck lab smart fret framing', () => {

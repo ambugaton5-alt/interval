@@ -2,6 +2,10 @@
 
 Older multi-megabyte logs (`astra.md` 2.23 MB, `neon.md` 217 KB) remain untouched in the OneDrive cold archive (`C:\Users\chris\OneDrive\Desktop\Interval\dev\project\handoffs\team\`) and are intentionally excluded from this repo.
 
+## 20 Dec 2026 · One name for each Harmony tool, one solid sound key in lessons (`2026-12-20.one-name-score-response` in the shared folder, local only)
+
+Chris’s three answers. The Modes tool is the **Mode ruler** everywhere, with Modes as its tab. **Circle of Fifths** is the tool, circle of fifths is the idea. A lesson figure’s main sound key matches a lab’s solid Play. Also repaired: long mode names under the play key on a phone. Rules in `direction/NAMES.md`, evidence in `handoffs/team/fable.md`.
+
 ## 19 Dec 2026 · Batch 1: tool and layout polish, lesson links, linter guard (`2026-12-19.batch1-tool-polish`, committed locally; push to GitHub `integration/dec18` recorded in `team/fable.md`)
 - **Labs:** `"spell": ["♯5"]` on a state or a lab names a note the frame would spell another way. `FS06` has its A and A+ tabs back (E♯, ♯5); four `BTS-CREEP` states print the B chord’s D♯ as ♯5, where they printed E♭ and ♭6. The diminished audit found nothing to add: the only four root-named diminished states already carry `locrian`.
 - **Chords card:** `name=no` now hides the names (captions First, Second; no book link; a title is required).

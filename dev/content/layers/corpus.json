@@ -238,7 +238,7 @@
       ],
       "tools": [
         {
-          "label": "Open Circle of fifths",
+          "label": "Open the Circle of Fifths",
           "href": "#/fretboard/keys?from=library",
           "icon": "fretboard"
         },
@@ -1798,7 +1798,7 @@
           "icon": "chord-xray"
         },
         {
-          "label": "Compare parallel G minor on Mode Rule",
+          "label": "Compare parallel G minor on the Mode ruler",
           "href": "#/fretboard/modes?tonic=G&view=parallel&from=library",
           "icon": "mode-rule"
         },
@@ -10463,7 +10463,7 @@
         },
         {
           "t": "p",
-          "html": "The scale ruler below shows the same thing without a neck. The windows are the pattern, and they never move. Press <strong>+</strong> beside the key seven times, from C up to G, or drag the tape, and watch the seventh window."
+          "html": "The Mode ruler below shows the same thing without a neck. The windows are the pattern, and they never move. Press <strong>+</strong> beside the key seven times, from C up to G, or drag the tape, and watch the seventh window."
         },
         {
           "t": "lab",
@@ -19010,7 +19010,7 @@
         },
         {
           "t": "p",
-          "html": "The scale ruler below lays out G major in rows. <strong>Ion</strong> is major, <strong>Aeo</strong> is natural minor, and the other five rows are the modes, further down this page. <strong>Same notes</strong> gives each of the seven letters a turn as home. <strong>Same root</strong> keeps G as home and changes the letters, so the Ion and Aeo rows show G major against G minor: B, E and F♯ each drop a semitone, the same three degrees as A major to A minor."
+          "html": "The Mode ruler below lays out G major in rows. <strong>Ion</strong> is major, <strong>Aeo</strong> is natural minor, and the other five rows are the modes, further down this page. <strong>Same notes</strong> gives each of the seven letters a turn as home. <strong>Same root</strong> keeps G as home and changes the letters, so the Ion and Aeo rows show G major against G minor: B, E and F♯ each drop a semitone, the same three degrees as A major to A minor."
         },
         {
           "t": "lab",
@@ -19028,7 +19028,7 @@
           ],
           "listenWord": "Notice",
           "listen": " in Same notes, the letters stay in the same columns from row to row and only the 1 steps along. In Same root, the 1 stays in the first column and the letters change.",
-          "alt": "G Ionian on the scale ruler, switchable between the relative view (same notes, seven homes) and the parallel view (same home, seven modes)."
+          "alt": "G Ionian on the Mode ruler, switchable between the relative view (same notes, seven homes) and the parallel view (same home, seven modes)."
         },
         {
           "t": "h2",
@@ -19132,7 +19132,7 @@
           "explanation": "C major has three minor triads, Dm, Em and Am. Each stacks three semitones and then four. B° stacks three and three.",
           "listenWord": "Notice",
           "listen": " the numbers printed between the windows. 4 then 3 is major, 3 then 4 is minor. Switch to 7th and the fourth note shows which kind of seventh.",
-          "alt": "C major on the scale ruler in the chords view: seven rows, each stacking every other note of the scale from one degree, Dm selected."
+          "alt": "C major on the Mode ruler in the chords view: seven rows, each stacking every other note of the scale from one degree, Dm selected."
         },
         {
           "t": "p",
@@ -45330,7 +45330,7 @@
       ],
       "tools": [
         {
-          "label": "Open the mode slide rule",
+          "label": "Open the Mode ruler",
           "href": "#/fretboard/modes?tonic=D&mode=dorian&vs=minor&view=parallel&from=library",
           "icon": "fretboard"
         },
@@ -45621,7 +45621,7 @@
           ],
           "carry": [
             {
-              "label": "Open the mode slide rule",
+              "label": "Open the Mode ruler",
               "href": "#/fretboard/modes?tonic=D&mode=dorian&vs=minor&view=parallel&from=library",
               "icon": "fretboard"
             },
@@ -45706,7 +45706,7 @@
           "kind": "rule",
           "id": "rule-ladder",
           "kicker": "Try it",
-          "title": "The ladder on the slide rule",
+          "title": "The ladder on the Mode ruler",
           "tonic": "D",
           "fam": "diatonic",
           "m": 2,
@@ -46597,8 +46597,8 @@
       "kicker": "Modes · 3 min",
       "minutes": 3,
       "edited": true,
-      "summary": "Keep A as home and flip one note — F♯ instead of F — to hear Am–D (Dorian) against Am–Dm (natural minor) straight in Slide Rule and Jam.",
-      "objective": "Hear and locate the raised 6th that separates Dorian from natural minor, then jump straight into Slide Rule or Jam.",
+      "summary": "Keep A as home and flip one note — F♯ instead of F — to hear Am–D (Dorian) against Am–Dm (natural minor) straight on the Mode ruler and in Jam.",
+      "objective": "Hear and locate the raised 6th that separates Dorian from natural minor, then open the Mode ruler or Jam.",
       "keywords": [
         "dorian",
         "natural minor",
@@ -46622,7 +46622,7 @@
       ],
       "tools": [
         {
-          "label": "Compare A Dorian in Slide Rule",
+          "label": "Compare A Dorian on the Mode ruler",
           "href": "#/fretboard/modes?key=A&scale=dorian&hint=view:parallel",
           "icon": "fretboard"
         },
@@ -46649,7 +46649,7 @@
           "sliderule": "1",
           "name": "A Dorian: Am–D",
           "title": "Hear the raised 6th (F♯) over Am–D",
-          "lead": "Listen for F♯ leaning brightly against A minor. Open Slide Rule to compare A Dorian and A natural minor side by side with the same root."
+          "lead": "Listen for F♯ leaning brightly against A minor. Open the Mode ruler to compare A Dorian and A natural minor side by side with the same root."
         },
         {
           "t": "h2",
@@ -46988,7 +46988,7 @@
         },
         {
           "t": "p",
-          "html": "Most self-taught players spend five years inside A minor and E minor, then stall the moment a singer calls B♭ or F♯. Advance one notch clockwise around the Circle of Fifths each day and your hands stay calm in every key!"
+          "html": "Most self-taught players spend five years inside A minor and E minor, then stall the moment a singer calls B♭ or F♯. Advance one notch clockwise around the circle of fifths each day and your hands stay calm in every key!"
         },
         {
           "t": "tool",
@@ -47392,7 +47392,7 @@
           "key": "C",
           "mode": "dorian",
           "drone": false,
-          "title": "Mode brightness slide rule (C drone)",
+          "title": "Modes by brightness, over a C drone",
           "lead": "Tap <strong>Aeolian</strong>, then <strong>Dorian</strong>, then <strong>Mixolydian</strong>. Listen to the single note that lifts brighter each click!"
         },
         {
@@ -47566,7 +47566,7 @@
         {
           "t": "ol",
           "items": [
-            "<strong>Audiation check:</strong> Tap <strong>Hear drone + scale</strong> on the slide rule above, pause after the chord rings, and hear <code>1</code>, <code>5</code>, <code>8</code> and the flipped note (<code>A♭</code> vs. <code>A♮</code>) in your head before touching a fret (humming quietly is optional, never required).",
+            "<strong>Audiation check:</strong> Tap <strong>Hear drone + scale</strong> on the Mode ruler above, pause after the chord rings, and hear <code>1</code>, <code>5</code>, <code>8</code> and the flipped note (<code>A♭</code> vs. <code>A♮</code>) in your head before touching a fret (humming quietly is optional, never required).",
             "Press <strong>Play</strong> on <strong>Home</strong> below, then on <strong>2 leans home</strong>. The second tab stops on <code>2</code> for two beats before it lets go. Does that note feel finished? Sing or play where it wants to go before the lab does."
           ]
         },
@@ -51915,7 +51915,7 @@
           "scene": 4,
           "key": "C",
           "mode": "major",
-          "title": "Interactive key lookup · Fifths Compass",
+          "title": "Interactive key lookup · Circle of Fifths",
           "prompt": "Tap any spoke on the wheel to see its seven diatonic chords, relative minor, and key signature at once."
         }
       ]

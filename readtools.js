@@ -148,7 +148,7 @@
     scene: { kicker: 'Interactive scene · Hear & play', icon: 'jam' },
     whatchord: { kicker: 'What chord is this?', icon: 'chords' },
     routine: { kicker: 'Practice routine', icon: 'practice' },
-    sliderule: { kicker: 'Mode Rule · Brightness', icon: 'mode-rule' },
+    sliderule: { kicker: 'Mode ruler · Brightness', icon: 'mode-rule' },
   };
   function card(b, title, { actions, body, carry, lead } = {}) {
     const K = KIND[b.tool] || { kicker: 'Tool', icon: 'fretboard' };
@@ -1217,7 +1217,7 @@
     const carry = [
       SC ? btn({ k: `sc-jam-${b.id || key}`, label: 'Play with band in Jam', icon: 'jam', kind: 'is-small is-ink', href: SC.href('jam', { ...scene, hint: { from: 'library' } }) }) : null,
       SC ? btn({ k: `sc-fb-${b.id || key}`, label: 'Open on Fretboard', icon: 'fretboard', kind: 'is-small is-quiet', href: SC.href('fretboard/shapes', { key, scale, region, targets, hint: { from: 'library' } }) }) : null,
-      (SC && b.sliderule) ? btn({ k: `sc-sr-${b.id || key}`, label: 'Compare in Slide Rule', icon: 'shape', kind: 'is-small is-quiet', href: SC.href('fretboard/modes', { key, scale, hint: { view: 'parallel', from: 'library' } }) }) : null,
+      (SC && b.sliderule) ? btn({ k: `sc-sr-${b.id || key}`, label: 'Compare on the Mode ruler', icon: 'shape', kind: 'is-small is-quiet', href: SC.href('fretboard/modes', { key, scale, hint: { view: 'parallel', from: 'library' } }) }) : null,
     ].filter(Boolean);
     return card(b, b.title || b.name || `${pretty(key)} ${scale}`, {
       lead: b.lead || null,
@@ -1381,22 +1381,22 @@
     'cappelletto-12day': {
       id: 'cappelletto-12day', title: '12-Day Cycle-of-Fifths Spiral Routine', minutes: 15,
       source: 'Robb Cappelletto spiral method · Fret Science',
-      why: 'Advance one key clockwise around the Circle of Fifths each day. Twelve days covers every key without getting stuck in A minor forever.',
+      why: 'Advance one key clockwise around the circle of fifths each day. Twelve days covers every key without getting stuck in A minor forever.',
       cycleKeys: RT_FIFTHS,
       steps: [
-        { min: 3, title: 'Anchor today’s key', tool: 'Fretboard · Circle of fifths', cue: 'On the Circle, find its relative minor and the IV and V either side before you touch a scale.', href: '#/fretboard/keys?key={KEY}' },
+        { min: 3, title: 'Anchor today’s key', tool: 'Fretboard · Circle of Fifths', cue: 'On the Circle, find its relative minor and the IV and V either side before you touch a scale.', href: '#/fretboard/keys?key={KEY}' },
         { min: 4, title: 'Map Rectangle, Stack and seam', tool: 'Fretboard · Boxes', cue: 'Trace the home box and its neighbour across the G–B seam.', href: '#/fretboard/boxes?key={KEY}' },
         { min: 4, title: 'Rebuild the shape from its roots', tool: 'Fretboard · Neck', cue: 'Look once, set Show to Roots, and play the whole box around them. Switch back to Scale to check.', href: '#/fretboard/shapes?key={KEY}' },
         { min: 4, title: 'Outline the chords inside it', tool: 'Fretboard · Chord tones', cue: 'Tap I, IV and V in turn and play each chord’s three notes without leaving the box.', href: '#/fretboard/chords?cv=tones&key={KEY}' },
       ],
     },
     'aug-ear-modes': {
-      id: 'aug-ear-modes', title: 'AUG Slide-Rule Modes & Functional Ear Lab', minutes: 15,
+      id: 'aug-ear-modes', title: 'AUG Modes & Functional Ear Lab', minutes: 15,
       source: 'Scotty West 4 Ways & 7-Step Ear Ladder · Max Benbassat Tonal Gravity',
       why: 'Think, hear, and speak every mode over one fixed home note instead of counting relative starting frets. One flipped note flips the whole mood!',
       steps: [
-        { min: 4, title: 'Find home: 1, 5, 8', tool: 'Fretboard · Modes', cue: 'Hear the mode once, stop, and play 1, 5 and 8 on one string before you look at the neck.', href: '#/fretboard/modes' },
-        { min: 4, title: 'One note brighter, one darker', tool: 'Fretboard · Modes', cue: 'Stay on Same root. Step one row darker, name the note that moved, and play it against 1.', href: '#/fretboard/modes' },
+        { min: 4, title: 'Find home: 1, 5, 8', tool: 'Fretboard · Mode ruler', cue: 'Hear the mode once, stop, and play 1, 5 and 8 on one string before you look at the neck.', href: '#/fretboard/modes' },
+        { min: 4, title: 'One note brighter, one darker', tool: 'Fretboard · Mode ruler', cue: 'Stay on Same root. Step one row darker, name the note that moved, and play it against 1.', href: '#/fretboard/modes' },
         { min: 3, title: 'Major or minor, by the third', tool: 'Compare chords', cue: 'Eyes shut, press Hear change. Say which note fell before you read the row that names it.', href: '#/practice/compare?root=C&from=maj&to=min' },
         { min: 4, title: 'Say it on the neck', tool: 'Fretboard · Neck', cue: 'Labels on Degrees. Find the mode’s colour note in three places, and play 1 after each.', href: '#/fretboard/shapes' },
       ],
@@ -1572,11 +1572,11 @@
           el('p', { class: 'iv-yt-note' }, cur.flip)),
         el('div', { class: 'iv-row' },
           btn({ k: `sr-hear-${b.id || 'm'}`, label: 'Hear drone + scale', icon: 'play', kind: 'is-small is-ink', onClick: () => srPlayMode(keyStr, cur) }),
-          btn({ k: `sr-open-${b.id || 'm'}`, label: 'Open Mode Rule →', kind: 'is-small', href })));
+          btn({ k: `sr-open-${b.id || 'm'}`, label: 'Open the Mode ruler →', kind: 'is-small', href })));
       body.replaceChildren(strip, info);
     };
     paint();
-    return card(b, b.title || `Brightness slide rule in ${pretty(keyStr)}`, {
+    return card(b, b.title || `Modes by brightness in ${pretty(keyStr)}`, {
       lead: b.lead || 'Tap any mode brightest → darkest to hear the same tonic drone with one note flipped at a time.',
       body,
     });
