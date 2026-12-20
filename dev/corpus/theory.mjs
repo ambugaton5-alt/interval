@@ -261,6 +261,87 @@ export function analyzeVoicing({ contacts, grip, tuning = 'standard', capo = 0, 
  */
 let _routeRegistryCache = null;
 
+// What a reading can put on the page, read from the app's own sources so the linter cannot fall behind them.
+// readtools.js decides which tools draw; the lens engine holds the figures; lab.js plays these five modes and is silent on any other.
+export const LAB_PLAY_MODES = new Set(['updown', 'up', 'chord', 'held', 'seq']);
+const drawableByRoot = new Map();
+export function loadDrawable(root = ROOT) {
+  if (drawableByRoot.has(root)) return drawableByRoot.get(root);
+  const read = (...p) => fs.readFileSync(path.join(root, ...p), 'utf8');
+  const rt = read('readtools.js');
+  const tools = new Set([...rt.slice(rt.indexOf('window.ivReadingTool')).matchAll(/case '([\w-]+)':\s*return ([^;]+);/g)]
+    .filter((m) => m[2].trim() !== 'null').map((m) => m[1]));
+  const lenses = new Set([...read('dev', 'src', 'lenses', 'engine', 'lenses.js').matchAll(/^\s*id: '([a-z]+)', plan: /gm)].map((m) => m[1]));
+  if (tools.size < 8 || lenses.size < 10) throw new Error('Could not read the reading tools or figures from source');
+  const out = { tools, lenses: new Set([...lenses, 'atlas', 'none']) };
+  drawableByRoot.set(root, out);
+  return out;
+}
+
+// The names lab.js can spell a state from ("frameScale"): the scales the theory engine holds.
+const scalesByRoot = new Map();
+export function loadScaleIds(root = ROOT) {
+  if (scalesByRoot.has(root)) return scalesByRoot.get(root);
+  const src = fs.readFileSync(path.join(root, 'dev', 'src', 'page', 'module', '01-core-dom-theory.js'), 'utf8');
+  const from = src.indexOf('var Nn = [');
+  const ids = new Set([...src.slice(from, src.indexOf('ve = Object.fromEntries', from)).matchAll(/\bid: "([A-Za-z]+)",\s*name: /g)].map((m) => m[1]));
+  if (from < 0 || ids.size < 8 || !ids.has('locrian')) throw new Error('Could not read the scale list from the theory engine source');
+  scalesByRoot.set(root, ids);
+  return ids;
+}
+// "spell": ["♯5"] on a lab or a state: a major-scale degree with its accidentals (lab.js, spellOverrides).
+export const LAB_SPELL = /^[♯♭#b]{0,2}[1-7]$/;
+export const normSpell = (s) => String(s).trim().replace(/#/g, '♯').replace(/b/g, '♭');
+
+// The routines a lesson can call, and every link their steps open, read from readtools.js.
+const routinesByRoot = new Map();
+export function loadRoutines(root = ROOT) {
+  if (routinesByRoot.has(root)) return routinesByRoot.get(root);
+  const rt = fs.readFileSync(path.join(root, 'readtools.js'), 'utf8');
+  const src = rt.slice(rt.indexOf('const RT_FALLBACK'), rt.indexOf('const RT_KEY'));
+  const heads = [...src.matchAll(/^\s{4}'([\w-]+)': \{/gm)];
+  const routines = new Map();
+  heads.forEach((m, i) => {
+    const seg = src.slice(m.index, i + 1 < heads.length ? heads[i + 1].index : src.length);
+    routines.set(m[1], [...seg.matchAll(/href: '([^']+)'/g)].map((x) => x[1]));
+  });
+  if (routines.size < 6) throw new Error('Could not read the routines from readtools.js');
+  routinesByRoot.set(root, routines);
+  return routines;
+}
+// Every place a routine step may open. Anything else is either retired or was never a route.
+export const ROUTINE_PLACES = [
+  /^#\/fretboard\/(shapes|boxes|keys|modes|common)(\?[\w=&{}%+-]*)?$/,
+  /^#\/fretboard\/chords\?cv=(voices|tones)(&[\w=&{}%+-]*)?$/,
+  /^#\/pulse(\?[\w=&/]*)?$/,
+  /^#\/practice\/compare(\?[\w=&#]*)?$/,
+  /^#\/library(\/[\w-]+)?$/,
+  /^#\/jam(\?[\w=&-]*)?$/,
+];
+// Why a routine step's link would open nothing, or null. {KEY} is the routine's key of the day.
+export function routineLinkError(href, registry) {
+  if (!ROUTINE_PLACES.some((re) => re.test(href))) return `routine link ${href} is not a place in this build`;
+  const checked = validateHref(href.replaceAll('{KEY}', 'C'), registry);
+  return checked.ok ? null : checked.error;
+}
+// Exercises removed with the graded Practice room. A lesson that names one in bold is sending the reader nowhere.
+export const REMOVED_EXERCISES = ['Note Finder', 'Triad Chains', 'Tonal Gravity', 'Formula Builder', 'Fade &amp; Carry', 'Fade & Carry', 'Chord Ear', 'Gap Click', 'Target the Chord', 'Scale Shapes', 'Scale shapes', 'Arpeggio Outlines', 'Arpeggios', 'Name the changes', 'Chord changes', 'Call &amp; Answer', 'Wait'];
+
+// A Chords link opens set up (06-fretboard-place.js). pair is two steps of the key, as ii-V or 2-5.
+export const CHORD_FAMILIES = ['triads', 'shell', 'drop2', 'power'];
+export const CHORD_LABELS = ['notes', 'degrees', 'both', 'blank'];
+export function chordPair(v) {
+  const R = { i: 0, ii: 1, iii: 2, iv: 3, v: 4, vi: 5, vii: 6 };
+  const one = (x) => {
+    x = String(x || '').toLowerCase().replace(/°$/, '');
+    return /^[1-7]$/.test(x) ? +x - 1 : Object.hasOwn(R, x) ? R[x] : null;
+  };
+  const parts = String(v || '').split('-');
+  if (parts.length !== 2) return null;
+  const a = one(parts[0]), b = one(parts[1]);
+  return a == null || b == null || a === b ? null : [a, b];
+}
+
 export function loadRouteRegistry(root = ROOT, extraReadings = [], extraTerms = []) {
   const contentIdx = fs.existsSync(path.join(root, 'content.json'))
     ? JSON.parse(fs.readFileSync(path.join(root, 'content.json'), 'utf8'))
@@ -344,6 +425,21 @@ export function validateHref(href, registry) {
   if (top === 'fretboard') {
     if (segs[1] && !registry.fretboardViews.has(segs[1])) {
       return { ok: false, error: `Unknown fretboard view "${segs[1]}" in "${href}"` };
+    }
+    if (segs[1] === 'chords') {
+      // Chords opens set up from its link (06-fretboard-place.js, route): cv picks Chord tones or Voice leading,
+      // set and pair belong to Voice leading, family to Chord tones, labels to either.
+      const q = new URLSearchParams((queryPart || '').replaceAll('&amp;', '&'));
+      const cv = q.get('cv');
+      const bad = (why) => ({ ok: false, error: `Invalid Chords link "${href}": ${why}` });
+      if (q.has('cv') && !['tones', 'voices'].includes(cv)) return bad('cv is tones or voices');
+      for (const k of ['set', 'pair']) if (q.has(k) && cv !== 'voices') return bad(`${k} needs cv=voices`);
+      if (q.has('family') && cv !== 'tones') return bad('family needs cv=tones');
+      if (q.has('labels') && !cv) return bad('labels needs cv=tones or cv=voices');
+      if (q.has('pair') && !chordPair(q.get('pair'))) return bad('pair is two different steps of the key, as ii-V or 2-5');
+      if (q.has('set') && !/^(?:[A-G][#b♯♭]?){3}$/.test(q.get('set'))) return bad('set names three neighbouring strings, low to high, as GBE');
+      if (q.has('family') && !CHORD_FAMILIES.includes(q.get('family'))) return bad(`family is one of ${CHORD_FAMILIES.join(', ')}`);
+      if (q.has('labels') && !CHORD_LABELS.includes(q.get('labels'))) return bad(`labels is one of ${CHORD_LABELS.join(', ')}`);
     }
     return { ok: true };
   }

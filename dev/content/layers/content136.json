@@ -745,12 +745,6 @@
           "html": "Two exercises train exactly this. <a href=\"#/practice/strum\">Strumming</a> gives you a pattern to play with a band, then leaves you to carry it over the drums. <strong>Keep the time</strong> goes a step further: it plays a click, drops it for a bar while you keep strumming, and when it comes back you hear straight away whether you held the gap."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "keep-time",
-          "level": 3
-        },
-        {
           "t": "p",
           "html": "Before any chord, three kinds of picture that tell you where to put your fingers, and which way up each one is. They don’t all face the same way."
         }
@@ -1265,13 +1259,6 @@
           "html": "<strong>Chord changes</strong> counts the clean changes you make in a minute, which is the number that actually goes up with practice."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "changes",
-          "level": 3,
-          "set": "Em,Am"
-        },
-        {
           "t": "p",
           "html": "What happens when your strums move off the beat, into the gaps between the numbers? Em starts to sound like it’s going somewhere."
         }
@@ -1431,12 +1418,6 @@
         {
           "t": "p",
           "html": "<strong>Strum Lab</strong>, on its second level, has this rhythm among its patterns, with a band behind it: four bars with Interval strumming, then four where you carry it over the drums."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "strum",
-          "level": 2
         },
         {
           "t": "p",
@@ -1847,12 +1828,6 @@
         {
           "t": "p",
           "html": "<strong>Hear an interval</strong> plays two notes and asks you to name the distance. Its first level is today’s two thirds, with the fifth and the octave as landmarks. A few minutes a day does more for your ear than any amount of reading."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "hear-interval",
-          "level": 1
         },
         {
           "t": "p",
@@ -2325,12 +2300,6 @@
           "html": "<strong>Hear the chords</strong> plays a chord and asks whether it’s major or minor. Listen to the middle note, the one you moved today. <a href=\"#/practice/build?level=1&amp;target=triad\">Build it</a> asks you to pick a triad’s three notes."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "hear-chords",
-          "level": 1
-        },
-        {
           "t": "p",
           "html": "A song from the 1500s makes this exact move, Em to E, inside its tune, and you get to play it."
         }
@@ -2529,12 +2498,6 @@
         {
           "t": "p",
           "html": "<strong>Find the note</strong> has a level for exactly this: it marks a note and asks for the same pitch on another string."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "find-note",
-          "level": 4
         },
         {
           "t": "p",
@@ -3273,13 +3236,6 @@
           "html": "<strong>Chord changes</strong> counts your clean Am-to-F changes in a minute. It’s the join that takes longest, so it’s the one worth timing."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "changes",
-          "level": 3,
-          "set": "Am,F"
-        },
-        {
           "t": "p",
           "html": "Give the barre a rest: take one finger off a chord you know, and the chord starts to lean."
         }
@@ -3587,12 +3543,6 @@
         {
           "t": "p",
           "html": "<strong>Call and answer</strong> plays a short phrase and then leaves you a gap the same length to reply in. Start it in A minor and answer every call with its own rhythm, ending on A: that’s its third level, Copy the rhythm. When that feels easy, start changing the notes too. When <em>that</em> feels easy, try ending somewhere other than A now and then, and hear the conversation keep going."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "call-answer",
-          "level": 3
         },
         {
           "t": "h2",
@@ -3922,12 +3872,6 @@
         {
           "t": "p",
           "html": "<strong>Hear an interval</strong> drills them by ear, starting with the landmarks: minor third, major third, fifth and octave."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "hear-interval",
-          "level": 1
         },
         {
           "t": "h2",
@@ -5102,12 +5046,6 @@
           "html": "<strong>Hear the chords</strong> trains the difference by ear, two qualities first, then all four. <a href=\"#/practice/build?level=1&amp;target=triad\">Build it</a> asks you to spell the chord before you hear it."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "hear-chords",
-          "level": 1
-        },
-        {
           "t": "h2",
           "id": "a-power-chord-leaves-the-third-out",
           "text": "A power chord leaves the third out"
@@ -5611,12 +5549,6 @@
           "html": "<strong>Keep the time</strong> starts here: play on every beat with the click, then see how steady you were. Its later levels take the click away for longer and longer."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "keep-time",
-          "level": 1
-        },
-        {
           "t": "h2",
           "id": "metre-how-beats-are-grouped",
           "text": "Metre: how beats are grouped"
@@ -5752,12 +5684,6 @@
         {
           "t": "p",
           "html": "<strong>Hear the rhythm</strong> turns this round: it strums a bar and asks which of three written rhythms you heard. It starts with quarters and eighths, and adds rests and ties as you go."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "hear-rhythm",
-          "level": 1
         },
         {
           "t": "h2",
@@ -6204,12 +6130,6 @@
         {
           "t": "p",
           "html": "<strong>Find the note</strong> turns it into a drill: it marks a note and asks for exactly the same pitch on another string."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "find-note",
-          "level": 4
         },
         {
           "t": "h2",
@@ -7650,12 +7570,6 @@
           "html": "Jam prints the numeral under every chord, so any progression there can be read both ways. Change the key and watch the letters move while the numerals stay where they are. <strong>Name the changes</strong> turns it round: it plays four chords and you say the numbers."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "hear-chords",
-          "level": 5
-        },
-        {
           "t": "h2",
           "id": "numbers-describe-relationships-not-the-whole-song",
           "text": "Numbers describe relationships, not the whole song"
@@ -8858,12 +8772,6 @@
           "html": "Before you replay them, try to hear B’s last note in your head. Then check. That small prediction is most of what ear training is. <strong>Play it back</strong> is a short drill built the same way: a few notes go by, and you find them on the neck straight away. <a href=\"#/practice/hear-interval\">Hear an interval</a> and <a href=\"#/practice/hear-rhythm\">Hear the rhythm</a> do the same for distances and rhythm."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "play-back",
-          "level": 1
-        },
-        {
           "t": "h2",
           "id": "three-layers-of-a-phrase",
           "text": "Three layers of a phrase"
@@ -9350,12 +9258,6 @@
         {
           "t": "p",
           "html": "You can improvise on this phrase right now. Keep its rhythm and its final C. Change what bar 2 reaches for, or let bar 3 start somewhere else. One change at a time, then play the whole phrase each time to hear what that change did. <strong>Call and answer</strong> is the same exercise with a partner: it plays a phrase, you keep its rhythm and change the notes. Once the chords under a phrase start to move, <a href=\"#/library/E29\">Playing over changes</a> shows how to choose notes that move with them."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "call-answer",
-          "level": 3
         },
         {
           "t": "h2",
@@ -10486,13 +10388,6 @@
           "html": "Hear <strong>C arrives on 1</strong>, then <strong>C anticipated on 4 &amp;</strong>. In the second, the new chord arrives half a beat before the bar line and rings across it. That <strong>anticipation</strong> is everywhere in pop and rock; it makes a change feel pushed forward. It’s a different part, not a sloppy version of the first, so choose it on purpose."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "strum",
-          "level": 3,
-          "lead": "Strumming’s <strong>Pushes</strong> level is anticipation as a strumming pattern: with the band first, then over the drums alone."
-        },
-        {
           "t": "p",
           "html": "Shortening the old chord to make time to move is fine, and often necessary. Just know you’ve changed the part: a gap before every change is a sound too, and it might not be the one you want."
         },
@@ -11620,13 +11515,7 @@
         },
         {
           "t": "p",
-          "html": "<strong>Scale shapes</strong> trains the same thing on the neck: a position you’ve played, rebuilt with only its first note shown. Retrieval, not rereading. <strong>Arpeggios</strong> does it with a chord, one note at a time."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "shapes",
-          "level": 3
+          "html": "The neck works the same way. Open <a href=\"#/fretboard/boxes\">Boxes</a>, play one you know, then look away and rebuild it from its first note. Retrieval, not rereading. Do the same with a chord, one note at a time."
         },
         {
           "t": "h2",
@@ -20062,12 +19951,6 @@
           "html": "<strong>Keep the time</strong> gives you a click to roll against, then takes it away for a bar. The banjo lives or dies on even timing, so a few rounds a day pay off fast."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "keep-time",
-          "level": 1
-        },
-        {
           "t": "p",
           "html": "Then all three fingers take turns, and the banjo starts to sound like a banjo."
         }
@@ -20700,12 +20583,6 @@
           "grips": "no"
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "call-answer",
-          "level": 1
-        },
-        {
           "t": "h2",
           "id": "if-it-isnt-working",
           "text": "If it isn’t working"
@@ -21262,12 +21139,6 @@
           "html": "<strong>Hear an interval</strong> quizzes you on distances like this by ear. The fifth is one of the easiest to recognise: open, steady, nothing leaning anywhere."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "hear-interval",
-          "level": 1
-        },
-        {
           "t": "p",
           "html": "Take the same note an octave up and you have a bass line built for dancing."
         }
@@ -21574,12 +21445,6 @@
         {
           "t": "p",
           "html": "<strong>Hear the rhythm</strong> plays a bar and asks which of three written rhythms it was: the counting that locking with a kick drum depends on."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "hear-rhythm",
-          "level": 2
         },
         {
           "t": "p",
@@ -22136,12 +22001,6 @@
           "html": "<strong>Call and answer</strong> plays a short phrase and leaves you a gap to reply. Answer it on bass in the same rhythm, ending on the home note."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "call-answer",
-          "level": 3
-        },
-        {
           "t": "quote",
           "html": "Five notes, a rhythm, and an ending you choose: end on D and it hangs, end on E and it lands."
         },
@@ -22683,12 +22542,6 @@
           "html": "<strong>Keep the time</strong> drops the click out for a bar while you keep strumming. When it comes back, you hear straight away whether you held the gap."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "keep-time",
-          "level": 3
-        },
-        {
           "t": "p",
           "html": "Coming up, all four strings sound at once with a single finger on the neck, and the chord they make holds fewer notes than your ukulele has strings."
         }
@@ -22996,13 +22849,6 @@
           "html": "<strong>Chord changes</strong> drills this pair: its second level shows which fingers stay, and its third counts how many clean changes you make in a minute."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "changes",
-          "level": 2,
-          "set": "Am,F"
-        },
-        {
           "t": "p",
           "html": "Can a strum land between the beats as well as on them? A three-strum rhythm does, and it turns up in everything from rock and roll to reggaeton."
         }
@@ -23143,12 +22989,6 @@
         {
           "t": "p",
           "html": "<strong>Strum Lab</strong>, on its second level, has this rhythm among its patterns, with a band behind it: four bars with Interval strumming, then four where you carry it over the drums."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "strum",
-          "level": 2
         },
         {
           "t": "p",
@@ -23308,12 +23148,6 @@
         {
           "t": "p",
           "html": "<strong>Hear an interval</strong> plays two notes and asks you to name the distance. A few minutes a day with it does more for your ear than any amount of reading."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "hear-interval",
-          "level": 1
         },
         {
           "t": "p",
@@ -23613,12 +23447,6 @@
         {
           "t": "p",
           "html": "<strong>Hear the chords</strong> plays a chord and asks whether it’s major or minor. Listen to the middle note. <a href=\"#/practice/build?level=1&amp;target=triad\">Build it</a> asks you to pick a triad’s three notes."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "hear-chords",
-          "level": 1
         },
         {
           "t": "p",
@@ -24043,13 +23871,6 @@
           "html": "<strong>Chord changes</strong> drills F to G. A little of it every day beats a lot of it once a week, because hands learn a change by repeating it, not by trying harder."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "changes",
-          "level": 3,
-          "set": "F,G"
-        },
-        {
           "t": "h2",
           "id": "the-island-strum",
           "text": "The island strum"
@@ -24256,12 +24077,6 @@
         {
           "t": "p",
           "html": "When you want someone to trade with, <strong>Call and answer</strong> plays a short phrase and leaves you a gap the same length to reply in."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "call-answer",
-          "level": 1
         },
         {
           "t": "h2",
@@ -24605,12 +24420,6 @@
         {
           "t": "p",
           "html": "<strong>Keep the time</strong> holds a click under you while you play, so you can hear whether your long notes are really long."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "keep-time",
-          "level": 1
         },
         {
           "t": "p",
@@ -25099,14 +24908,17 @@
         },
         {
           "t": "p",
-          "html": "<strong>Chord changes</strong> counts your clean changes in a minute. G to D is the one that usually needs it."
+          "html": "Put the hardest change on a click by itself. G to D is the one that usually needs it."
         },
         {
           "t": "tool",
-          "tool": "practice",
-          "ex": "changes",
-          "level": 3,
-          "set": "G,D"
+          "tool": "changes",
+          "set": "G:0003/0003,D:0232/0132",
+          "every": 4,
+          "tempo": 60,
+          "tuning": "ukuleleBaritone",
+          "title": "G to D on a click",
+          "lead": "One strum as each chord lands. When every change is clean, bring <strong>Every</strong> down to 2."
         },
         {
           "t": "p",
@@ -25233,17 +25045,7 @@
         },
         {
           "t": "p",
-          "html": "<strong>Call and answer</strong> plays a short phrase and leaves you a gap the same length. Set it to E minor and answer each call in its own rhythm, ending on E. When that’s comfortable, end somewhere else now and then, and hear the conversation keep going."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "call-answer",
-          "level": 3
-        },
-        {
-          "t": "p",
-          "html": "For a band, start this loop and leave space between phrases. Rests are as much a part of a solo as notes."
+          "html": "Start this loop and take turns with it: play for two bars, then leave two empty. Rests are as much a part of a solo as notes."
         },
         {
           "t": "tool",
@@ -25255,6 +25057,10 @@
           "name": "Em and D",
           "style": "folk",
           "grips": "no"
+        },
+        {
+          "t": "p",
+          "html": "For a partner who plays back, choose <strong>Open in Jam</strong>, then <strong>Keep as new</strong>. Press <strong>Improvise</strong> and pick <strong>Trade twos</strong>: the band plays a phrase for two bars and leaves you the next two. Answer in its rhythm, ending on E. When that’s comfortable, end somewhere else now and then, and hear the conversation keep going."
         },
         {
           "t": "h2",
@@ -25888,13 +25694,6 @@
         },
         {
           "t": "tool",
-          "tool": "practice",
-          "ex": "changes",
-          "level": 4,
-          "set": "G,D,Em,C"
-        },
-        {
-          "t": "tool",
           "tool": "play",
           "key": "G",
           "mode": "major",
@@ -26488,12 +26287,6 @@
           "html": "<strong>Find the note</strong> marks a fret on the two low strings and asks what it is. Two minutes of it at the start of a session does more than studying a chart."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "find-note",
-          "level": 1
-        },
-        {
           "t": "quote",
           "html": "E to F and B to C are one fret apart. Every other pair of letters is two. Fret 5 is the next open string, and fret 12 is the open string again."
         },
@@ -26629,12 +26422,6 @@
         {
           "t": "p",
           "html": "In this riff the beat stays steady. The second stroke falls halfway through a straight beat and two thirds of the way through a shuffled one. The <a href=\"#/library/E04?fig=e04-swing\">straight and swung examples</a> put both timings over the same pulse."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "strum",
-          "level": 5
         },
         {
           "t": "h2",
@@ -27281,12 +27068,6 @@
           "html": "In <strong>Call and answer</strong>, give yourself a rule for a few minutes: every answer has to contain one hammer-on or one slide."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "call-answer",
-          "level": 1
-        },
-        {
           "t": "quote",
           "html": "A hammer-on lands, a pull-off plucks, a slide carries. Each lets the fretting hand start a note so the pick doesn’t have to."
         },
@@ -27401,19 +27182,6 @@
             "<strong>Hold a rest.</strong> Four returns in a row on <a href=\"#/practice/keep-time?level=3\">Keep the time</a>, a bar of silence each, without rushing the gap.",
             "<strong>Read the pictures.</strong> Take any chord you haven’t played from the Chord book and work it out from its chord box alone."
           ]
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "changes",
-          "level": 3,
-          "set": "G,C"
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "keep-time",
-          "level": 3
         },
         {
           "t": "tool",
@@ -27621,12 +27389,6 @@
           ]
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "hear-chords",
-          "level": 1
-        },
-        {
           "t": "h2",
           "id": "play-something-of-your-own",
           "text": "Play something of your own"
@@ -27793,19 +27555,6 @@
           ]
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "find-note",
-          "level": 1
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "changes",
-          "level": 3,
-          "set": "Am,F"
-        },
-        {
           "t": "h2",
           "id": "three-times-round",
           "text": "Three times round with the band"
@@ -27839,12 +27588,6 @@
         {
           "t": "p",
           "html": "Then try a chorus of <a href=\"#/practice/call-answer\">Call and answer</a>. It plays over the same twelve bars, and by now you know where you are in them."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "call-answer",
-          "level": 1
         },
         {
           "t": "h2",
@@ -28789,12 +28532,6 @@
         {
           "t": "p",
           "html": "Each sung line fills about two of its four bars. The gap is where the guitar replies. A blues solo works the same way, as a conversation with rests in it: play a short phrase, leave room, then repeat it or answer it. <strong>Call and answer</strong> drills exactly this, and <a href=\"#/library/E12?s=space-and-breath\">Melody and phrasing</a> is about the rests."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "call-answer",
-          "level": 1
         },
         {
           "t": "h2",
@@ -33089,12 +32826,6 @@
           "html": "Play each one up and back, then cross into its neighbour and return. <a href=\"#/fretboard/boxes?from=library\">Boxes</a> draws all five, one under the next. <strong>Shape memory</strong> asks you to rebuild them a few at a time and brings back the ones you missed. A few minutes most days does more than an hour on Sunday."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "shapes",
-          "level": 2
-        },
-        {
           "t": "p",
           "html": "<a href=\"#/library/LX-SHAPES\">Scale shapes: the rooms, and the doors between them</a> is the reference for all of this."
         },
@@ -33786,12 +33517,6 @@
           "html": "<a href=\"#/fretboard/keys\">Keys</a> draws any major scale on the neck, and <a href=\"#/library/E02\">Scales and keys</a> has the reasons. <strong>Build it</strong> drills the numbers: it names a degree and asks for every place it lives."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "build",
-          "level": 5
-        },
-        {
           "t": "quote",
           "html": "A position is a scale you can play without moving your hand. Inside this one are the G chord and, with 4 and 7 left out, the pentatonic."
         },
@@ -33910,12 +33635,6 @@
           "chords": "F@1,Fm@1",
           "title": "F and Fm at fret 1",
           "lead": "Press each to hear it. Then change between them, four beats each, with every string ringing."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "shapes",
-          "level": 2
         },
         {
           "t": "h2",
@@ -34372,13 +34091,6 @@
         {
           "t": "p",
           "html": "Hear <strong>Root on string 5 · Cmaj7, C7, Cm7</strong>. Six shapes in all, and they cover every major seventh, dominant seventh and minor seventh chord there is. To learn the three sounds apart from the shapes, <a href=\"#/practice/hear-chords?only=maj7,dom7,m7\">Hear the chords</a> will play one and ask which it was."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "hear-chords",
-          "level": 3,
-          "only": "maj7,dom7,m7"
         },
         {
           "t": "h2",
@@ -35403,12 +35115,6 @@
           "html": "<strong>Strumming</strong> has a sixteenths level with patterns like these over a band, so you hear whether you stay with it."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "strum",
-          "level": 4
-        },
-        {
           "t": "p",
           "html": "For the funk pattern, stay on a one-chord vamp on E for a long time, because with no change to think about, all the attention can go to the hand. <a href=\"#/library/E16\">Groove and rhythmic feel</a> is the reference."
         },
@@ -36011,12 +35717,6 @@
           "html": "<a href=\"#/library/E29\">Playing over changes</a> is the reference. <strong>Call and answer</strong> is a good place to practice finishing a phrase on purpose: its last level asks you to land every answer on the root of the chord under it."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "call-answer",
-          "level": 4
-        },
-        {
           "t": "quote",
           "html": "Land on the chord’s third as the chord arrives. Everything between landings can come from the box."
         },
@@ -36518,12 +36218,6 @@
           ]
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "strum",
-          "level": 4
-        },
-        {
           "t": "h2",
           "id": "play-it",
           "text": "Play it"
@@ -36889,12 +36583,6 @@
         {
           "t": "p",
           "html": "In <a href=\"#/library/N10?fig=n10-251&amp;v=guide\">the two inner parts of Dm7–G7–Cmaj7</a>, C falls to B while F holds. Then F falls to E while B holds. The roots move by fifths, but each inner part moves only a semitone."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "hear-chords",
-          "level": 5
         }
       ],
       "sections": [],
@@ -37918,11 +37606,8 @@
           "lead": "The band’s guitar is chugging with open accents on beats 1 and 3. Join it on E5 first, and follow the other chords when your hand has settled."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "keep-time",
-          "level": 1,
-          "lead": "Now without the band. Chug E5 on every beat with the click. Stay on it and the click fades out, which leaves you holding the time."
+          "t": "p",
+          "html": "Now without the band. Open <a href=\"#/pulse?bpm=132&amp;meter=4/4\">Pulse at 132</a>, choose <strong>Fade out</strong> under <strong>Thin the click</strong>, and chug E5 on every beat. The click leaves, and you’re the one holding the time."
         },
         {
           "t": "quote",
@@ -38061,14 +37746,6 @@
           "key": "A",
           "tempo": 152,
           "lead": "Eighth notes, all down. If the tempo wins, play quarter notes for a round and come back in."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "changes",
-          "level": 3,
-          "set": "A5,D5,E5",
-          "lead": "One minute, these three chords. Count the clean changes; the number to beat is your own."
         },
         {
           "t": "quote",
@@ -38335,13 +38012,6 @@
           "key": "E",
           "tempo": 132,
           "lead": "The bass and guitar are both galloping. Lock to the bass first. Open E for the first two bars, then C5 at fret 3 of string 5 and D5 at fret 5."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "hear-rhythm",
-          "level": 3,
-          "lead": "A bar is played and you pick it from three. At this level the bars are built from sixteenth-note shapes, the gallop and the reverse gallop among them."
         },
         {
           "t": "quote",
@@ -38958,11 +38628,8 @@
           "lead": "Three bars on E5, then F5 and B♭5 as a sting. The drums are in half-time. Chug only where you hear the kick."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "keep-time",
-          "level": 3,
-          "lead": "Three bars of click, then one bar of silence. Chug through the gap and see whether you are still with the click when it comes back. Half-time lives or dies on this."
+          "t": "p",
+          "html": "Then take the band away. Open <a href=\"#/pulse?bpm=104&amp;meter=4/4\">Pulse at 104</a>, choose <strong>Silent bars</strong> under <strong>Thin the click</strong>, and chug through the gap. Are you still with the click when it comes back? Half-time lives or dies on this."
         },
         {
           "t": "quote",

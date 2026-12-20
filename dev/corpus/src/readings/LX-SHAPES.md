@@ -106,7 +106,7 @@ Neighbouring shapes overlap. The notes they share sit on exactly the same frets 
 }
 ```
 
-This is why Scale Shapes opens new shapes two at a time, next to ones you know. Learning a shape on its own teaches you a room. Learning it beside its neighbour teaches you the way out. On [the Neck](#/fretboard/shapes?box=all&seams=links&from=library), set Boxes to **Links** to see where each pair of neighbours overlaps, or **Map** to colour every note by its box. With a box in front, the drawings under it show the way into each neighbour, and [Boxes › Joins](#/fretboard/boxes?mode=join&from=library) puts every join on one page.
+So learn new shapes two at a time, next to ones you know. Learning a shape on its own teaches you a room. Learning it beside its neighbour teaches you the way out. On [the Neck](#/fretboard/shapes?box=all&seams=links&from=library), set Boxes to **Links** to see where each pair of neighbours overlaps, or **Map** to colour every note by its box. With a box in front, the drawings under it show the way into each neighbour, and [Boxes › Joins](#/fretboard/boxes?mode=join&from=library) puts every join on one page.
 
 ## One grip per string {#one-grip}
 
@@ -147,7 +147,6 @@ Both systems come from the same place: **one line of steps, folded onto strings 
 
 On the [note map](#/fretboard/shapes?box=all&seams=links&from=library), a dot shared by two boxes marks one note on one string. Changing boxes there changes which notes are within reach of the hand.
 
-[[tool practice ex=shapes level=2]]
 
 ## Try it {#try-it}
 

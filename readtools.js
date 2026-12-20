@@ -42,6 +42,9 @@
 .iv .iv-tool-chord.is-next .fw-chart{box-shadow:inset 0 0 0 1px var(--c-ink-2,var(--iv-ink-2))}
 .iv .iv-tool-stays{margin:10px 0 0;font-size:var(--iv-t-s);line-height:1.45;color:var(--c-ink-2,var(--iv-ink-2))}
 .iv .iv-tool-every{display:inline-flex;align-items:center;gap:6px}
+/* Tempo and Every stack on a phone: one width for the two words and the two units keeps their keys in one column */
+.iv .iv-tool-changes .iv-tool-tempo-l{min-width:3.2em}
+.iv .iv-tool-changes .iv-tool-tempo-u{min-width:2.7em}
 .iv .iv-tool-book{font-size:var(--iv-t-xs);color:var(--c-ink-2,var(--iv-ink-2))}
 /* a box taught as a box (under=strings, size=l): drawn at reading size, as large as the picture it replaces */
 .iv .iv-tool.is-big .iv-tool-charts{gap:18px 16px}
@@ -79,7 +82,9 @@
 .iv .iv-tool-rt-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .iv .iv-tool-rt-step{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 10px;padding:8px 10px;border-radius:10px;background:var(--c-surface,var(--iv-surface));box-shadow:0 0 0 1px var(--c-line,var(--iv-line))}
 .iv .iv-tool-rt-step.is-done{opacity:0.7}
-.iv .iv-tool-rt-chk{width:24px;height:24px;border-radius:6px;border:1px solid var(--c-line,var(--iv-line));background:var(--c-paper,var(--iv-paper));color:var(--c-ink,var(--iv-ink));font-weight:700;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.iv .iv-tool-rt-chk{position:relative;width:24px;height:24px;border-radius:6px;border:1px solid var(--c-line,var(--iv-line));background:var(--c-paper,var(--iv-paper));color:var(--c-ink,var(--iv-ink));font-weight:700;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}
+/* the box stays 24 px to the eye; a thumb gets 44, out to the edge of its row and the start of the words */
+.iv .iv-tool-rt-chk::after{content:"";position:absolute;inset:-10px}
 .iv .iv-tool-rt-chk.is-done{background:var(--c-ink,var(--iv-ink));color:var(--c-paper,var(--iv-paper))}
 .iv .iv-tool-rt-body{min-width:0;display:grid;gap:1px}
 .iv .iv-tool-rt-body strong{font-size:var(--iv-t-s);color:var(--c-ink,var(--iv-ink))}
@@ -223,15 +228,19 @@
   function chartFor(sym, opt = {}) {
     let f = null;
     // drawn here when it needs the book's exact grip (@N), the string names, or no name; else FWChart.element as-is
-    if (opt.at != null || opt.under || opt.grip) try { f = bookChart(sym, opt); } catch (e) { f = null; }
-    if (!f) try { f = window.FWChart && window.FWChart.element(sym, Object.assign({ size: 's', voice: opt.voice || null, anchors: opt.anchors || null, slides: opt.slides || null, interactive: true }, opt.at != null ? { near: [opt.at, opt.at + 3] } : {})); } catch (e) {}
+    if (opt.at != null || opt.under || opt.grip || opt.hide) try { f = bookChart(sym, opt); } catch (e) { f = null; }
+    // FWChart.element prints the chord's name, so a chart that hides it is drawn here or not at all
+    if (!f && !opt.hide) try { f = window.FWChart && window.FWChart.element(sym, Object.assign({ size: 's', voice: opt.voice || null, anchors: opt.anchors || null, slides: opt.slides || null, interactive: true }, opt.at != null ? { near: [opt.at, opt.at + 3] } : {})); } catch (e) {}
     return f;
   }
   // The voice FWChart would draw (the Chord book's first grip, once chords.js is in), or with "Bm@7" the book's grip whose
   // barre (or lowest fretted note) is at fret 7. Drawn in FWChart.element's own markup with FWChart.svg, so the lit paper
   // prints, lights and plays it exactly as every other chart.
   //   under: 'strings'  string names under the strings in place of the degrees (the classic chord box, for teaching it)
-  function bookChart(sym, { at = null, under = null, grip = null, fingers = null, voice = null, anchors = null, slides = null } = {}) {
+  //   hide: { label }   name=no: the chord's name is left off the caption and out of the spoken label. A card of two or
+  //                     more charts captions them First, Second…, so the lesson can still point at one; a lone chart
+  //                     has no caption.
+  function bookChart(sym, { at = null, under = null, grip = null, fingers = null, voice = null, anchors = null, slides = null, hide = null } = {}) {
     const B = window.IntervalChords, C = window.FWChart;
     if (!C || !C.svg) return null;
     let vv = voice || null;
@@ -273,8 +282,11 @@
     fig.dataset.pcs = vv.midis.filter((m) => m !== null).map((m) => ((m % 12) + 12) % 12).join(',');
     fig.setAttribute('role', 'button');
     fig.tabIndex = 0;
-    fig.setAttribute('aria-label', `${sym} chord chart, low to high strings: ${vv.frets.map((f) => (f === null ? 'x' : f)).join(' ')}${vv.base > 1 ? ', from fret ' + vv.base : ''}`);
-    fig.innerHTML = `<figcaption><b>${esc(sym).replace(/([\u266d\u266f])/g, '<span class="fw-c-acc">$1</span>')}</b></figcaption>` + C.svg(vv, { underLabels, anchors, slides });
+    const shape = `low to high strings: ${vv.frets.map((f) => (f === null ? 'x' : f)).join(' ')}${vv.base > 1 ? ', from fret ' + vv.base : ''}`;
+    fig.setAttribute('aria-label', hide ? `${hide.label ? hide.label + ' chord' : 'Chord'} chart, ${shape}` : `${sym} chord chart, ${shape}`);
+    const cap = hide ? (hide.label ? `<figcaption><i>${esc(hide.label)}</i></figcaption>` : '') : `<figcaption><b>${esc(sym).replace(/([\u266d\u266f])/g, '<span class="fw-c-acc">$1</span>')}</b></figcaption>`;
+    fig.innerHTML = cap + C.svg(vv, { underLabels, anchors, slides });
+    if (hide) fig.classList.add('is-unnamed');
     return fig;
   }
   const bookHref = (sym) => `#/library/chords/${encodeURIComponent(ascii(sym))}`;
@@ -312,6 +324,8 @@
     return { chord: fc || {}, frets, fingers: fg, barre: null, base, rows: Math.max(4, hi - base + 1), midis,
       tones: midis.map((m) => (m === null || rootPc == null ? '' : DEG[(((m - rootPc) % 12) + 12) % 12])), own: true };
   }
+  const ORDINAL = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth'];
+  const COUNT = ['', 'A', 'Two', 'Three', 'Four', 'Five', 'Six'];
   function chordStrip(tokens, k, look = {}) {
     const row = el('div', { class: 'iv-tool-charts', role: 'list', 'aria-label': 'Chord charts' });
     const parsed = tokens.map(tok), syms = parsed.map((t) => t.sym);
@@ -329,11 +343,13 @@
         const ov = optList ? optList[i] : null;
         const anchors = ov && ov.opt ? [...new Set([...ov.opt.anchorsPrev, ...ov.opt.anchorsNext])] : null;
         const slides = ov && ov.opt ? [...new Set([...ov.opt.slidesPrev, ...ov.opt.slidesNext])] : null;
-        const f = chartFor(s, { at, grip, fingers, under: look.under, voice: ov, anchors, slides });
+        const hide = look.hide ? { label: parsed.length > 1 ? (ORDINAL[i] || `Chord ${i + 1}`) : '' } : null;
+        const f = chartFor(s, { at, grip, fingers, under: look.under, voice: ov, anchors, slides, hide });
         return el('div', { class: 'iv-tool-chord', role: 'listitem' },
-          f || el('p', { class: 'iv-note' }, pretty(s)),
-          // one book link per chord: five Cs in a row get one "Every C grip", under the first
-          syms.indexOf(s) !== i ? null : el('a', { class: 'iv-textlink iv-tool-book', href: bookHref(s), 'data-k': `${k}-book-${i}` }, `Every ${pretty(s)} grip`));
+          f || el('p', { class: 'iv-note' }, hide ? 'This chart didn’t draw.' : pretty(s)),
+          // one book link per chord: five Cs in a row get one "Every C grip", under the first. The link names the
+          // chord, so a card that hides the name has none.
+          hide || syms.indexOf(s) !== i ? null : el('a', { class: 'iv-textlink iv-tool-book', href: bookHref(s), 'data-k': `${k}-book-${i}` }, `Every ${pretty(s)} grip`));
       }));
     };
     draw();
@@ -345,10 +361,15 @@
     const toks = list(b.chords), syms = toks.map((t) => tok(t).sym);
     if (!syms.length) return null;
     const k = `tool-ch-${(reading && reading.id) || 'r'}-${syms.join('-')}`.replace(/[^\w-]/g, '');
-    const look = { under: b.under || null, optimize: toks.length >= 2, loop: false };
-    // Older articles asked readers to guess an unnamed chord before hearing it.
-    const lead = (b.name !== 'no' && b.lead) || (look.under ? 'The letters below the chart name the open strings. Press a chart to hear it.' : 'Press a chart to hear it. The diamond marks the root and the numbers show the fingering.');
-    return card(b, (b.name !== 'no' && b.title) || (syms.length === 1 ? `${pretty(syms[0])} on your ${noun()}` : `${syms.map(pretty).join(', ').replace(/, ([^,]*)$/, ' and $1')} on your ${noun()}`), {
+    // name=no asks the reader to look or listen before the chord is named: the title and lead are the lesson's own,
+    // the captions read First, Second…, and there is no Chord book link, which would name it. The lesson names the
+    // chord in the paragraph that follows.
+    const hide = b.name === 'no';
+    const look = { under: b.under || null, optimize: toks.length >= 2, loop: false, hide };
+    const lead = b.lead || (look.under ? 'The letters below the chart name the open strings. Press a chart to hear it.' : 'Press a chart to hear it. The diamond marks the root and the numbers show the fingering.');
+    const named = syms.length === 1 ? `${pretty(syms[0])} on your ${noun()}` : `${syms.map(pretty).join(', ').replace(/, ([^,]*)$/, ' and $1')} on your ${noun()}`;
+    const unnamed = `${COUNT[syms.length] || syms.length} chord${syms.length === 1 ? '' : 's'} on your ${noun()}`;
+    return card(b, b.title || (hide ? unnamed : named), {
       lead,
       body: el('div', null, instLine(b, reading, 'the Chord book'), chordStrip(toks, k, look)),
       carry: [
@@ -376,8 +397,21 @@
   };
   const numText = (t) => String(t).replace(/^b/, '♭').replace(/^#/, '♯');
   let playing = null; // the play-along card that owns the band, if any
+  // The page ships a few Jam tracks; the rest of the catalogue comes on request, and until 19 December 2026 no lesson
+  // asked, so a card naming one of the others said the band was missing. Ask, then put the real card in its place.
+  function playLater(b, reading, B) {
+    const note = el('p', { class: 'iv-note', role: 'status' }, 'Loading the band…');
+    const fig = card(b, b.name || 'Play along', { lead: b.lead || null, body: note });
+    B.ensureCatalogue().then(() => {
+      if (!fig.parentNode) return;
+      if (B.progById(b.lib)) fig.replaceWith(play(b, reading));
+      else note.textContent = 'This track didn’t load. Check your connection, then open the article again.';
+    });
+    return fig;
+  }
   function play(b, reading) {
     const B = window.IntervalBand;
+    if (b.lib && B && B.progById && B.ensureCatalogue && !B.progById(b.lib)) return playLater(b, reading, B);
     const P = H().parseNote;
     const libP = b.lib && B && B.progById ? B.progById(b.lib) : null;
     const scale = b.scale || (libP && libP.scale) || (libP ? ({ major: 'major', minor: 'minor', dorian: 'dorian', mixolydian: 'mixolydian', lydian: 'lydian', phrygian: 'phrygian', harmonicMinor: 'harmonicMinor' }[libP.mode] || 'major') : b.mode === 'minor' ? 'minor' : 'major');
@@ -1350,7 +1384,7 @@
       why: 'Advance one key clockwise around the Circle of Fifths each day. Twelve days covers every key without getting stuck in A minor forever.',
       cycleKeys: RT_FIFTHS,
       steps: [
-        { min: 3, title: 'Anchor today’s key', tool: 'Fretboard · Harmony', cue: 'On the Circle, find its relative minor and the IV and V either side before you touch a scale.', href: '#/fretboard/keys?key={KEY}' },
+        { min: 3, title: 'Anchor today’s key', tool: 'Fretboard · Circle of fifths', cue: 'On the Circle, find its relative minor and the IV and V either side before you touch a scale.', href: '#/fretboard/keys?key={KEY}' },
         { min: 4, title: 'Map Rectangle, Stack and seam', tool: 'Fretboard · Boxes', cue: 'Trace the home box and its neighbour across the G–B seam.', href: '#/fretboard/boxes?key={KEY}' },
         { min: 4, title: 'Rebuild the shape from its roots', tool: 'Fretboard · Neck', cue: 'Look once, set Show to Roots, and play the whole box around them. Switch back to Scale to check.', href: '#/fretboard/shapes?key={KEY}' },
         { min: 4, title: 'Outline the chords inside it', tool: 'Fretboard · Chord tones', cue: 'Tap I, IV and V in turn and play each chord’s three notes without leaving the box.', href: '#/fretboard/chords?cv=tones&key={KEY}' },
@@ -1372,10 +1406,10 @@
       source: 'Fret Science 5-fret triads · Pickup Music',
       why: 'Move between chords by one or two frets on three adjacent strings, then keep the changes going with the neck out of sight.',
       steps: [
-        { min: 4, title: 'Seven chords, one position', tool: 'Fretboard · Voice leading', cue: 'On G·B·E, walk From and To through the key. Before each change, say how many notes move.', href: '#/fretboard/chords?cv=voices' },
+        { min: 4, title: 'Seven chords, one position', tool: 'Fretboard · Voice leading', cue: 'It opens on G·B·E, from I to ii. Walk From and To through the key. Before each change, say how many notes move.', href: '#/fretboard/chords?cv=voices&set=GBE&pair=1-2' },
         { min: 4, title: 'Four chords on a click', tool: 'Pulse', cue: 'Four beats a chord at 60. Change on beat 1 and never lift a finger that stays.', href: '#/pulse?bpm=60&meter=4/4' },
         { min: 3, title: 'Major to minor, one finger', tool: 'Compare chords', cue: 'Press Hear change, then find the 3rd in your three-string shape and lower it one fret.', href: '#/practice/compare?root=A&from=maj&to=min' },
-        { min: 4, title: 'Neck out of sight', tool: 'Fretboard · Chord tones', cue: 'Set Labels to Blank (Recall). Play each chord of your loop, then tap its frets to check.', href: '#/fretboard/chords?cv=tones' },
+        { min: 4, title: 'Neck out of sight', tool: 'Fretboard · Chord tones', cue: 'Labels open on Blank (Recall). Play each chord of your loop, then tap its frets to check.', href: '#/fretboard/chords?cv=tones&labels=blank' },
       ],
     },
     'spaced-review-15': {
@@ -1384,7 +1418,7 @@
       why: 'Trade visual crutches for real recall. Every pass with the picture hidden moves a concept from slow rule-lookup toward playing by ear.',
       steps: [
         { min: 4, title: 'Oldest lesson first', tool: 'Library', cue: 'Open the lesson you finished longest ago and play its transfer check cold, before you reread a word.', href: '#/library' },
-        { min: 4, title: 'Chords from memory', tool: 'Fretboard · Chord tones', cue: 'Set Labels to Blank (Recall). Play I, IV, V and vi on three strings, tapping to check each.', href: '#/fretboard/chords?cv=tones' },
+        { min: 4, title: 'Chords from memory', tool: 'Fretboard · Chord tones', cue: 'Labels open on Blank (Recall). Play I, IV, V and vi on three strings, tapping to check each.', href: '#/fretboard/chords?cv=tones&labels=blank' },
         { min: 3, title: 'Shape from its roots', tool: 'Fretboard · Neck', cue: 'Set Show to Roots and play the whole box around them. Switch back to Scale to check.', href: '#/fretboard/shapes?layer=root' },
         { min: 4, title: 'Ear only', tool: 'Compare chords', cue: 'Eyes shut, press Hear change and say what moved. Change the root and go again.', href: '#/practice/compare' },
       ],

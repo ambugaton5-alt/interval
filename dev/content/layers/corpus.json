@@ -129,15 +129,6 @@
           "practise": "E06"
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "id": "lxl-doorway-prac",
-          "ex": "shapes",
-          "level": 4,
-          "title": "Find the doorway between two neighbouring shapes",
-          "lead": "Locate the shared note on a single string or string pair, then hear and play the bridge phrase straight through it."
-        },
-        {
           "t": "h2",
           "id": "layer-three-chords",
           "text": "The chord inside the scale"
@@ -157,13 +148,8 @@
           "html": "When the harmony changes from C to Am, you still don’t have to jump up or down the neck: two of the three chord tones stay on exactly the same frets while one voice moves a whole step."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "id": "lxl-land-prac",
-          "ex": "land",
-          "level": 4,
-          "title": "Hold what stays when the chord changes",
-          "lead": "Spot the notes two chords share, and land cleanly on each new chord without leaving one patch of the neck."
+          "t": "p",
+          "html": "<a href=\"#/fretboard/common\">Common tones</a> does this with any chord in the key: choose the next one, hold what stays, and play only the note that moves."
         },
         {
           "t": "quote",
@@ -806,15 +792,6 @@
           "html": "Prepare enough of them to enter the piece at several points, not just the top. Then when something goes wrong in performance, you have somewhere to land."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "id": "e18-fade-carry",
-          "ex": "fade-carry",
-          "level": 2,
-          "title": "Fade & Carry: the chart disappears as you play",
-          "lead": "Play a four-bar progression twice while the chord symbols disappear after bar 1, so you recall the chords instead of reading them."
-        },
-        {
           "t": "h2",
           "id": "recall-is-harder-than-recognition-and-thats-useful",
           "text": "Recall is harder than recognition, and that’s useful"
@@ -842,25 +819,7 @@
         },
         {
           "t": "p",
-          "html": "<strong>Scale shapes</strong> trains the same thing on the neck: a position you’ve played, rebuilt with only its first note shown. Retrieval, not rereading. <strong>Arpeggios</strong> does it with a chord, one note at a time."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "id": "e18-shapes-recall",
-          "ex": "shapes",
-          "level": 2,
-          "title": "Spaced retrieval on the neck: Scale Shapes",
-          "lead": "Rebuild each scale box with the dots hidden; shapes you know well return less often while shaky ones come back sooner."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "id": "e18-join-prac",
-          "ex": "shapes",
-          "level": 5,
-          "title": "Practice the join between positions: Cross and return",
-          "lead": "Cross from your home fingering to a target degree in the neighbouring position, then come back by a different route."
+          "html": "The neck works the same way. Open <a href=\"#/fretboard/boxes\">Boxes</a>, play one you know, then look away and rebuild it from its first note. Retrieval, not rereading. Do the same with a chord, one note at a time."
         },
         {
           "t": "h2",
@@ -2129,6 +2088,9 @@
             {
               "id": "B_C",
               "label": "G – B – C – C",
+              "spell": [
+                "♯5"
+              ],
               "contacts": [
                 [
                   4,
@@ -3495,6 +3457,9 @@
             {
               "id": "b-to-em",
               "label": "1 · What the key expects: B to Em",
+              "spell": [
+                "♯5"
+              ],
               "contacts": [
                 [
                   4,
@@ -3574,6 +3539,9 @@
             {
               "id": "b-to-c",
               "label": "2 · What Creep does: B to C",
+              "spell": [
+                "♯5"
+              ],
               "contacts": [
                 [
                   4,
@@ -3657,6 +3625,9 @@
             {
               "id": "chrom-mediant",
               "label": "3 · The jump before it: G to B",
+              "spell": [
+                "♯5"
+              ],
               "contacts": [
                 [
                   4,
@@ -4314,15 +4285,6 @@
         {
           "t": "p",
           "html": "<strong>Try it on another song.</strong> Take any song in a major key that goes from IV back to I. Just before it gets home, make the IV minor for a bar by lowering its third one fret. If the change sounds like a sigh, you’ve borrowed Creep’s second half."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "id": "creep-ch8-fc-prac",
-          "ex": "fade-carry",
-          "level": 1,
-          "title": "Keep the loop going when the band fades",
-          "lead": "Pick the Creep loop (I–III–IV–iv) in Fade &amp; Carry and keep playing while the band drops out, one stage at a time."
         },
         {
           "t": "checkpoint",
@@ -43375,12 +43337,6 @@
           "html": "The <a href=\"#/library/N16?fig=n16-follow&amp;v=thirds\">thirds of Am, Dm and E</a> are C, F and G♯. Only F and G♯ sit outside A minor pentatonic. Those two extra notes are enough to outline all three changes, even without the B in the E chord."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "land",
-          "level": 1
-        },
-        {
           "t": "h2",
           "id": "how-closely-to-follow",
           "text": "How closely to follow"
@@ -44313,15 +44269,6 @@
         {
           "t": "quote",
           "html": "A formula counts from the root against the major scale. Flats and sharps move a note one fret from where major would put it."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "id": "e32-build",
-          "ex": "build",
-          "level": 1,
-          "title": "Put any formula to work in Formula Builder",
-          "lead": "Spell scales, triads, and seventh chords directly from their interval formulas in your active key."
         }
       ]
     },
@@ -46006,7 +45953,7 @@
         },
         {
           "t": "p",
-          "html": "This is why Scale Shapes opens new shapes two at a time, next to ones you know. Learning a shape on its own teaches you a room. Learning it beside its neighbour teaches you the way out. On <a href=\"#/fretboard/shapes?box=all&amp;seams=links&amp;from=library\">the Neck</a>, set Boxes to <strong>Links</strong> to see where each pair of neighbours overlaps, or <strong>Map</strong> to colour every note by its box. With a box in front, the drawings under it show the way into each neighbour, and <a href=\"#/fretboard/boxes?mode=join&amp;from=library\">Boxes › Joins</a> puts every join on one page."
+          "html": "So learn new shapes two at a time, next to ones you know. Learning a shape on its own teaches you a room. Learning it beside its neighbour teaches you the way out. On <a href=\"#/fretboard/shapes?box=all&amp;seams=links&amp;from=library\">the Neck</a>, set Boxes to <strong>Links</strong> to see where each pair of neighbours overlaps, or <strong>Map</strong> to colour every note by its box. With a box in front, the drawings under it show the way into each neighbour, and <a href=\"#/fretboard/boxes?mode=join&amp;from=library\">Boxes › Joins</a> puts every join on one page."
         },
         {
           "t": "h2",
@@ -46094,12 +46041,6 @@
         {
           "t": "p",
           "html": "On the <a href=\"#/fretboard/shapes?box=all&amp;seams=links&amp;from=library\">note map</a>, a dot shared by two boxes marks one note on one string. Changing boxes there changes which notes are within reach of the hand."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "shapes",
-          "level": 2
         },
         {
           "t": "h2",
@@ -46198,7 +46139,7 @@
           "t": "ol",
           "items": [
             "<strong>Move a song.</strong> One, five, six, four in G, then in A, then in C, without stopping between keys.",
-            "<strong>Say a key by number.</strong> The six chords of D, then of A, out loud. Check them against <a href=\"#/library/E33\">Every key at a glance</a>. Then a round of <a href=\"#/practice/hear-chords?level=5\">Name the changes</a>, to hear the numbers as well as say them.",
+            "<strong>Say a key by number.</strong> The six chords of D, then of A, out loud. Check them against <a href=\"#/library/E33\">Every key at a glance</a>. Then start the loop below and say each number as its chord lands, so you hear them as well as say them.",
             "<strong>Name a shell and play it.</strong> Major seventh, dominant and minor seventh on any root, from string 6 and from string 5.",
             "<strong>Play two, five, one</strong> in C, in G and in F, with the push on the “and” of 2.",
             "<strong>Find the outside note.</strong> Over C, E7, Am, F, play the note that is new in bar 2, in two places on the neck.",
@@ -46214,15 +46155,6 @@
           "name": "One, five, six, four",
           "style": "folk",
           "lead": "Switch the key while it plays and keep your hand going. The numbers stay put; the grips move."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "id": "nc2-chords",
-          "ex": "hear-chords",
-          "level": 5,
-          "title": "Checkpoint test: Chord Ear · Name the changes",
-          "lead": "Four bars in the key you have set. Name each chord by its number, by ear alone."
         },
         {
           "t": "h2",
@@ -49458,7 +49390,7 @@
         },
         {
           "t": "p",
-          "html": "Hear the 5th drop. It lives on string 2 in this shape."
+          "html": "Hear the 5th move, down and then up. It lives on string 2 in this shape."
         },
         {
           "t": "lab",
@@ -49466,7 +49398,7 @@
           "id": "fs06-fifth",
           "kicker": "Fret Science · Chord chemistry",
           "title": "The fifth moves too",
-          "alt": "Guitar in standard tuning, frets 3 to 8, strings 3, 2 and 1 with the root A on string 1 at fret 5. A minor, then A diminished with string 2 lowered to fret 4.",
+          "alt": "Guitar in standard tuning, frets 3 to 8, strings 3, 2 and 1 with the root A on string 1 at fret 5. A minor, then A diminished with string 2 lowered to fret 4. Then A major, and A augmented with string 2 raised to fret 6.",
           "tonic": "A",
           "scale": "major",
           "tuning": "standard",
@@ -49524,12 +49456,58 @@
               "listen": " the 5 dropping a fret. Tight, and in a hurry to leave.",
               "changed": "String 2, down one fret: 5 to ♭5.",
               "stayed": "C and A."
+            },
+            {
+              "id": "maj",
+              "label": "A",
+              "root": "A",
+              "contacts": [
+                [
+                  3,
+                  6
+                ],
+                [
+                  2,
+                  5
+                ],
+                [
+                  1,
+                  5
+                ]
+              ],
+              "listen": " the plain major chord, for comparison."
+            },
+            {
+              "id": "aug",
+              "label": "A+",
+              "root": "A",
+              "spell": [
+                "♯5"
+              ],
+              "voiceFromPrev": true,
+              "contacts": [
+                [
+                  3,
+                  6
+                ],
+                [
+                  2,
+                  6
+                ],
+                [
+                  1,
+                  5
+                ]
+              ],
+              "listen": " the 5 rising a fret. Bright and floating, with nowhere it has to go.",
+              "changed": "String 2, up one fret: 5 to ♯5.",
+              "stayed": "C♯ and A."
             }
           ]
         },
         {
           "t": "p",
-          "html": "The augmented chord is the same move in the other direction: from A major, string 2 goes up to fret 6. Play it once. Bright and floating, and it belongs to no key you’ve met yet."
+          "html": "The last two tabs are the same move in the other direction: from A major, string 2 goes up to fret 6. That chord is <strong>A augmented</strong>, written A+, and it belongs to no key you’ve met yet. Did you spot the E♯ on string 2? It is the fret you would call F anywhere else. A fifth above A has to be some kind of E, so a raised fifth is E♯."
         },
         {
           "t": "h2",
@@ -50119,12 +50097,6 @@
           "html": "Both lines have the same rhythm and rise in the same direction. The difference is in the distance from the first note to the last. C to E spans a <a href=\"#/library/E01?fig=interval-thirds&amp;v=major\">major third</a> and C to E♭ a <a href=\"#/library/E01?fig=interval-thirds&amp;v=minor\">minor third</a>."
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "play-back",
-          "level": 1
-        },
-        {
           "t": "h2",
           "id": "three-layers-of-a-phrase",
           "text": "Three layers of a phrase"
@@ -50516,13 +50488,7 @@
         },
         {
           "t": "p",
-          "html": "You can improvise on this phrase right now. Keep its rhythm and its final C. Change what bar 2 reaches for, or let bar 3 start somewhere else. One change at a time, then play the whole phrase each time to hear what that change did. <strong>Call &amp; Answer</strong> is the same exercise with a partner: it plays a phrase, you keep its rhythm and change the notes. Once the chords under a phrase start to move, <a href=\"#/library/E29\">Playing over changes</a> shows how to choose notes that move with them."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "call-answer",
-          "level": 3
+          "html": "You can improvise on this phrase right now. Keep its rhythm and its final C. Change what bar 2 reaches for, or let bar 3 start somewhere else. One change at a time, then play the whole phrase each time to hear what that change did. For a partner, open <a href=\"#/jam\">Jam</a>, press <strong>Improvise</strong> and choose <strong>Trade twos</strong>: the band plays a phrase for two bars, then you keep its rhythm and change the notes. Once the chords under a phrase start to move, <a href=\"#/library/E29\">Playing over changes</a> shows how to choose notes that move with them."
         },
         {
           "t": "h2",
@@ -50581,28 +50547,8 @@
       "section": "take-the-shape-to-other-chords",
       "blocks": [
         {
-          "t": "tool",
-          "tool": "practice",
-          "id": "e19-triads",
-          "ex": "triads",
-          "level": 1,
-          "title": "Predict which voices move in Triad Chains",
-          "lead": "Before each chord change, identify which strings stay anchored and which fingers step."
-        }
-      ]
-    },
-    {
-      "reading": "E21",
-      "section": "follow-a-chord-change-with-one-note",
-      "blocks": [
-        {
-          "t": "tool",
-          "tool": "practice",
-          "id": "e21-arp",
-          "ex": "arpeggios",
-          "level": 2,
-          "title": "Outline chords in time: Arpeggio Outlines",
-          "lead": "Trace root, third, fifth, and seventh cleanly inside one four-fret hand position."
+          "t": "p",
+          "html": "Open <a href=\"#/fretboard/chords?cv=voices\">Voice leading</a> and pick two chords. Before you read the line under the neck, say which notes stay and which ones move."
         }
       ]
     },
@@ -50883,36 +50829,6 @@
       ]
     },
     {
-      "reading": "LX-HOME",
-      "section": "hear-the-pull",
-      "blocks": [
-        {
-          "t": "tool",
-          "tool": "practice",
-          "id": "lxh-gravity",
-          "ex": "hear-degree",
-          "level": 1,
-          "title": "Feel scale-degree pull in Tonal Gravity",
-          "lead": "Hear a short cadence establish the key, then feel whether the next note is home or still leaning toward it."
-        }
-      ]
-    },
-    {
-      "reading": "LX-CAGED",
-      "section": "the-triad-inside",
-      "blocks": [
-        {
-          "t": "tool",
-          "tool": "practice",
-          "id": "lxc-caged",
-          "ex": "caged",
-          "level": 4,
-          "title": "Find the join between two shapes",
-          "lead": "Two neighbouring shapes meet on the notes they share. Find where, then cross from one shape into the next."
-        }
-      ]
-    },
-    {
       "reading": "LX-POLY",
       "instrument": null
     },
@@ -50987,7 +50903,7 @@
         },
         {
           "t": "p",
-          "html": "Start the band again. Roll through C and D, and play the lick in the G bars. <strong>Call &amp; Answer</strong> is good for this too: answer each phrase with the lick, ending on G."
+          "html": "Start the band again. Roll through C and D, and play the lick in the G bars. For a partner, choose <strong>Open in Jam</strong>, then <strong>Keep as new</strong>. Press <strong>Improvise</strong> and pick <strong>Trade twos</strong>: the band takes two bars, and you answer with the lick, ending on G."
         },
         {
           "t": "tool",
@@ -50999,12 +50915,6 @@
           "name": "G, C and D",
           "style": "country",
           "grips": "no"
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "call-answer",
-          "level": 1
         },
         {
           "t": "h2",
@@ -51147,13 +51057,7 @@
         },
         {
           "t": "p",
-          "html": "<strong>Gap Click</strong> holds a click under you while you play, so you can hear whether your long notes are really long."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "keep-time",
-          "level": 1
+          "html": "<a href=\"#/pulse?bpm=72&amp;meter=4/4\">Pulse</a> holds a click under you while you play, so you can hear whether your long notes are really long."
         },
         {
           "t": "p",
@@ -51233,17 +51137,7 @@
         },
         {
           "t": "p",
-          "html": "<strong>Call &amp; Answer</strong> plays a short phrase and leaves you a gap the same length. Set it to E minor and answer each call in its own rhythm, ending on E. When that’s comfortable, end somewhere else now and then, and hear the conversation keep going."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "call-answer",
-          "level": 3
-        },
-        {
-          "t": "p",
-          "html": "For a band, start this loop and leave space between phrases. Rests are as much a part of a solo as notes."
+          "html": "Start this loop and take turns with it: play for two bars, then leave two empty. Rests are as much a part of a solo as notes."
         },
         {
           "t": "tool",
@@ -51255,6 +51149,10 @@
           "name": "Em and D",
           "style": "folk",
           "grips": "no"
+        },
+        {
+          "t": "p",
+          "html": "For a partner who plays back, choose <strong>Open in Jam</strong>, then <strong>Keep as new</strong>. Press <strong>Improvise</strong> and pick <strong>Trade twos</strong>: the band plays a phrase for two bars and leaves you the next two. Answer in its rhythm, ending on E. When that’s comfortable, end somewhere else now and then, and hear the conversation keep going."
         },
         {
           "t": "h2",
@@ -51659,13 +51557,7 @@
         },
         {
           "t": "p",
-          "html": "Each sung line fills about two of its four bars. The gap is where the guitar replies. A blues solo works the same way, as a conversation with rests in it: play a short phrase, leave room, then repeat it or answer it. <strong>Call &amp; Answer</strong> drills exactly this, and <a href=\"#/library/E12?s=space-and-breath\">Melody and phrasing</a> is about the rests."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "call-answer",
-          "level": 1
+          "html": "Each sung line fills about two of its four bars. The gap is where the guitar replies. A blues solo works the same way, as a conversation with rests in it: play a short phrase, leave room, then repeat it or answer it. Try it over any blues loop: two bars of playing, two bars of listening. <a href=\"#/library/E12?s=space-and-breath\">Melody and phrasing</a> is about the rests."
         },
         {
           "t": "h2",
@@ -52025,21 +51917,6 @@
           "mode": "major",
           "title": "Interactive key lookup · Fifths Compass",
           "prompt": "Tap any spoke on the wheel to see its seven diatonic chords, relative minor, and key signature at once."
-        }
-      ]
-    },
-    {
-      "reading": "E33",
-      "section": "with-a-capo",
-      "blocks": [
-        {
-          "t": "tool",
-          "tool": "practice",
-          "id": "e33-fc",
-          "ex": "fade-carry",
-          "level": 1,
-          "title": "Play common progressions in any key: Fade & Carry",
-          "lead": "Change the top Key Chip to any of the twelve keys and play I–V–vi–IV or ii–V–I with names and numerals."
         }
       ]
     },
@@ -52512,22 +52389,6 @@
           "key": "E",
           "tempo": 132,
           "lead": "The bass and guitar are both galloping. Lock to the bass first. Open E for the first two bars, then C5 at fret 3 of string 5 and D5 at fret 5."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "id": "hv04-pick-gallop",
-          "ex": "picking",
-          "level": 3,
-          "title": "Gallop, then reverse gallop",
-          "lead": "The gallop (1 · & a), then the reverse gallop (1 e & ·). Each one plays for two bars for you to copy, then gives you two bars on your own against the click."
-        },
-        {
-          "t": "tool",
-          "tool": "practice",
-          "ex": "hear-rhythm",
-          "level": 3,
-          "lead": "A bar is played and you pick it from three. At this level the bars are built from sixteenth-note shapes, the gallop and the reverse gallop among them."
         },
         {
           "t": "quote",

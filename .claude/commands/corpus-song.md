@@ -8,5 +8,5 @@ Follow these steps strictly:
    - Opening sound-first `[[tool play ...]]` study arrangement
    - `iv-video` official YouTube privacy-enhanced reference block with timestamped `checkpoints` (when an official upload ID is verified)
    - The `> **Teaching reduction notice:** ...` quote block (analytical harmonic reduction & original Interval study arrangements only — never full tab, score, or lyrics)
-   - Progressive chapters (`## 1. ... {#ch1-...}`) combining `iv-lab` (`exact: true`), `[[tool chords ...]]`, `[[tool practice ...]]`, and `[[checkpoint ...]]` listening prompts, ending with transposition / multi-instrument transfer.
+   - Progressive chapters (`## 1. ... {#ch1-...}`) combining `iv-lab` (`exact: true`), `[[tool chords ...]]`, `[[tool changes ...]]`, and `[[checkpoint ...]]` listening prompts, ending with transposition / multi-instrument transfer.
 5. Validate with `interval_corpus_validate` (zero voice, fret/pitch, or route errors), stage with `interval_corpus_upsert`, and compile with `interval_corpus_build`.

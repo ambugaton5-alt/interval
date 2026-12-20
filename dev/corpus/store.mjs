@@ -14,7 +14,15 @@ import {
   parseNoteMidi,
   parsePitchClass,
   loadRouteRegistry,
+  loadDrawable,
+  LAB_PLAY_MODES,
   validateHref,
+  loadScaleIds,
+  loadRoutines,
+  routineLinkError,
+  REMOVED_EXERCISES,
+  LAB_SPELL,
+  normSpell,
 } from './theory.mjs';
 import { lintTessVoice } from './voice.mjs';
 import {
@@ -393,6 +401,7 @@ export function validateParsedItem(parsed, { root = ROOT, extraReadings = [], ex
   const knownExamples = new Set([...c.examples.keys(), ...extraExamples]);
 
   if (parsed.domain === 'reading') {
+    const drawable = loadDrawable(root);
     const r = parsed.reading;
     for (const ex of parsed.inlineExamples || []) knownExamples.add(ex.id);
 
@@ -427,6 +436,19 @@ export function validateParsedItem(parsed, { root = ROOT, extraReadings = [], ex
         const hr = validateHref(m[1], registry);
         if (!hr.ok) errors.push(`Reading ${r.id} ${loc}: ${hr.error}`);
       }
+      // The graded Practice room is gone. These three checks ran only after a build (dev/tests/lesson_tools.mjs)
+      // until 19 December 2026; here they stop the reading before it is built.
+      const blockJson = JSON.stringify(b);
+      for (const m of blockJson.matchAll(/href=\\?"(#\/practice\/[^"\\]*)/g)) {
+        if (!/^#\/practice\/compare\b/.test(m[1])) errors.push(`Reading ${r.id} ${loc}: links to ${m[1]} in its text; only Compare is left of those routes`);
+      }
+      for (const name of REMOVED_EXERCISES) {
+        if (blockJson.includes(`<strong>${name}</strong>`)) errors.push(`Reading ${r.id} ${loc}: tells the reader to use “${name}”, which was removed`);
+      }
+      // Older labs show their note as a reference on purpose. A lesson on the FS path asks first, so it may not use it.
+      if (/^FS\d+$/.test(r.id) && /"predict"\s*:/.test(blockJson)) {
+        errors.push(`Reading ${r.id} ${loc}: "predict" prints the answer straight away, so ask in the prose and answer behind ??`);
+      }
 
       if (b.t === 'figure') {
         if (!knownExamples.has(b.example)) {
@@ -437,8 +459,8 @@ export function validateParsedItem(parsed, { root = ROOT, extraReadings = [], ex
       const defaultTuning = b.tuning || b.inst || r.instrument || 'standard';
       if (b.t === 'table') validateFretTable(b, defaultTuning, root, errors, loc);
       if (b.t === 'tool') {
-        if (b.tool === 'practice' && b.ex && !registry.drills.has(b.ex)) {
-          errors.push(`Reading ${r.id} ${loc}: unknown practice exercise "${b.ex}"`);
+        if (!drawable.tools.has(b.tool)) {
+          errors.push(`Reading ${r.id} ${loc}: [[tool ${b.tool}]] draws nothing in this build (use one of: ${[...drawable.tools].join(', ')})`);
         }
         if (b.tool === 'play') {
           if (b.lib && !registry.progressions.has(b.lib)) {
@@ -471,17 +493,22 @@ export function validateParsedItem(parsed, { root = ROOT, extraReadings = [], ex
           }
         }
         if (b.tool === 'routine') {
-          const validRoutines = new Set([
-            'interleaved-20',
-            'fretscience-4drills',
-            'cappelletto-12day',
-            'aug-ear-modes',
-            'triad-changes-15',
-            'spaced-review-15',
-          ]);
-          if (!b.id || !validRoutines.has(b.id)) {
-            errors.push(`Reading ${r.id} ${loc}: unknown routine id "${b.id || ''}" (expected one of: ${[...validRoutines].join(', ')})`);
+          // The routines and their links are read from readtools.js, so a routine added or re-pointed there is checked here.
+          const routines = loadRoutines(root);
+          if (!b.id || !routines.has(b.id)) {
+            errors.push(`Reading ${r.id} ${loc}: unknown routine id "${b.id || ''}" (expected one of: ${[...routines.keys()].join(', ')})`);
+          } else {
+            for (const href of routines.get(b.id)) {
+              const why = routineLinkError(href, registry);
+              if (why) errors.push(`Reading ${r.id} ${loc}: routine "${b.id}" has a step that opens nothing: ${why}`);
+            }
           }
+        }
+        if (b.tool === 'chords' && b.name != null && b.name !== 'no') {
+          errors.push(`Reading ${r.id} ${loc}: [[tool chords name=${b.name}]] is not a setting (leave name out, or write name=no to hide the chord’s name)`);
+        }
+        if (b.tool === 'chords' && b.name === 'no' && !b.title) {
+          errors.push(`Reading ${r.id} ${loc}: [[tool chords name=no]] needs a title that does not name the chord, since the card no longer prints one for it`);
         }
         if (b.tool === 'sliderule') {
           const validModes = new Set(['lydian', 'major', 'ionian', 'mixolydian', 'dorian', 'minor', 'aeolian', 'phrygian', 'locrian']);
@@ -494,13 +521,46 @@ export function validateParsedItem(parsed, { root = ROOT, extraReadings = [], ex
         }
       }
 
-      if (b.t === 'lab' && b.kind === 'neck') {
+      if (b.t === 'lens' && b.lens && !drawable.lenses.has(b.lens)) {
+        errors.push(`Reading ${r.id} ${loc}: unknown figure "${b.lens}" (use one of: ${[...drawable.lenses].join(', ')})`);
+      }
+
+      if (b.t === 'lab' && (!b.kind || b.kind === 'neck')) {
+        const checkPlay = (mode, where) => {
+          if (mode && !LAB_PLAY_MODES.has(mode)) errors.push(`Reading ${r.id} ${loc}${where}: play "${mode}" is silent (use one of: ${[...LAB_PLAY_MODES].join(', ')})`);
+        };
+        checkPlay(b.play, '');
+        for (const st of [...(b.states || []), ...(b.versions || []).flatMap((v) => v.states || [])]) checkPlay(st.play, ` state "${st.id || st.label}"`);
+        const scaleIds = loadScaleIds(root);
+        const checkSpell = (list, where) => {
+          for (const s of [].concat(list || [])) {
+            if (!LAB_SPELL.test(String(s).trim())) errors.push(`Reading ${r.id} ${loc}${where}: spell "${s}" is not a scale degree (write "♯5", "♭5" or "♯4")`);
+          }
+        };
+        checkSpell(b.spell, '');
         const checkState = (st, labelPrefix) => {
           const stTuning = st.tuning || defaultTuning;
+          checkSpell(st.spell, ` ${labelPrefix}`);
+          if (st.frameScale && !scaleIds.has(st.frameScale)) {
+            errors.push(`Reading ${r.id} ${loc} ${labelPrefix}: frameScale "${st.frameScale}" is not a scale the lab can spell from, so the lab would not draw (use one of: ${[...scaleIds].join(', ')})`);
+          }
           if (Array.isArray(st.contacts)) {
             const v = analyzeVoicing({ contacts: st.contacts, tuning: stTuning, root: st.root || b.tonic || null }, root);
             for (const ge of v.errors) errors.push(`Reading ${r.id} ${loc} ${labelPrefix}: ${ge}`);
             for (const gw of v.warnings) warnings.push(`Reading ${r.id} ${loc} ${labelPrefix}: ${gw}`);
+            // A root on a state spells every note from that root's major scale. The lowered fifth of a diminished chord
+            // then prints as ♯11 and the raised fifth of an augmented chord as ♭6, each on the wrong letter.
+            const rootPc = st.root ? parsePitchClass(String(st.root)) : null;
+            if (rootPc != null && v.notes.length) {
+              const iv = new Set(v.notes.map((n) => (((n.pc - rootPc) % 12) + 12) % 12));
+              const spelled = new Set([].concat(st.spell || b.spell || []).map(normSpell));
+              if (iv.has(3) && iv.has(6) && !iv.has(7) && st.frameScale !== 'locrian' && !spelled.has('♭5')) {
+                errors.push(`Reading ${r.id} ${loc} ${labelPrefix}: a diminished chord on a root needs "frameScale": "locrian" on the state, or its ♭5 is drawn as ♯11 with the wrong letter`);
+              }
+              if (iv.has(4) && iv.has(8) && !iv.has(7) && !spelled.has('♯5')) {
+                errors.push(`Reading ${r.id} ${loc} ${labelPrefix}: an augmented chord on a root needs "spell": ["♯5"] on the state, or its ♯5 is drawn as ♭6 with the wrong letter`);
+              }
+            }
           }
         };
         for (const st of b.states || []) checkState(st, `state "${st.id || st.label}"`);

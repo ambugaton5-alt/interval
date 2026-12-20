@@ -93,17 +93,36 @@ window.IVLAB = function (h) {
   const oct = (m) => Math.floor(m / 12) - 1;
   const CHORDISH = { "2": "9", "♭2": "♭9", "♯2": "♯9", "4": "11", "♯4": "♯11" };
 
+  const NATURAL = [0, 2, 4, 5, 7, 9, 11];
+  /* "spell": ["♯5"] on a state (or on the lab, for every state) names a note the frame would spell another way.
+     Out of the scale, the engine reads eight semitones above the root as ♭6 on the sixth's letter. An augmented
+     chord's raised fifth is ♯5 on the fifth's letter (A+ is A C♯ E♯), and so is the D♯ of a B chord in G.
+     Each entry is a major-scale degree with its accidentals: "♯5", "♭5", "♯4". It wins over the frame for that pitch. */
+  function spellOverrides(cfg, st, tonic) {
+    const list = [].concat(st.spell || cfg.spell || []);
+    if (!list.length) return null;
+    const out = new Map(), home = NATURAL[tonic.letter] + tonic.acc;
+    for (const raw of list) {
+      const m = /^([♯♭]{0,2})([1-7])$/.exec(pretty(String(raw).trim()));
+      if (!m) continue;
+      const idx = +m[2] - 1, shift = [...m[1]].reduce((a, c) => a + (c === "♯" ? 1 : -1), 0);
+      const letter = (tonic.letter + idx) % 7, p = pc(home + NATURAL[idx] + shift);
+      const acc = pc(p - NATURAL[letter] + 6) - 6;
+      if (Math.abs(acc) <= 2) out.set(p, { sp: { letter, acc }, degree: m[1] + m[2] });
+    }
+    return out.size ? out : null;
+  }
   function frameOf(cfg, st) {
     const root = st.root || st.tonic || cfg.tonic || "C";
     const scale = st.frameScale || (st.root ? "major" : st.scale || cfg.scale || "major");
     // "degrees": "plain" keeps 2 and 4 as written, for sus chords, where 9 and 11 would name a different thing.
-    return { key: fe(sp(root), scale), chord: !!st.root, plain: (st.degrees || cfg.degrees) === "plain", rootPc: pc(midiOf(sp2name(root) + "4")) };
+    return { key: fe(sp(root), scale), chord: !!st.root, plain: (st.degrees || cfg.degrees) === "plain", rootPc: pc(midiOf(sp2name(root) + "4")), spell: spellOverrides(cfg, st, sp(root)) };
   }
   function sp2name(n) {
     return String(n).replace(/-?\d+$/, "");
   }
   function describeNote(fr, midi) {
-    const s = fr.key.spell(midi);
+    const s = (fr.spell && fr.spell.get(pc(midi))) || fr.key.spell(midi);
     let d = pretty(s.degree);
     if (fr.chord && !fr.plain && CHORDISH[d]) d = CHORDISH[d];
     return { name: F(s.sp), degree: d, octave: oct(midi) };
@@ -1436,7 +1455,7 @@ window.IVLAB = function (h) {
         l("div", { class: "iv-fig-actions" },
           Ne({
             k: `lab-lab-${cfg.id || "fold"}`, label: "Labels", size: "is-small", value: labels === "degrees" ? "degrees" : "notes",
-            options: [{ value: "notes", label: "Names" }, { value: "degrees", label: "Degrees" }],
+            options: [{ value: "notes", label: "Notes" }, { value: "degrees", label: "Degrees" }],
             onChange: (x) => { labels = x; save(); draw(); },
           })));
     }

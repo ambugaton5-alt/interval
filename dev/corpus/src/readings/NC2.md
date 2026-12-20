@@ -34,7 +34,7 @@ A quick test before the list: name the one, five, six and four chords in G, out 
 ## Can you do these? {#can-you-do-these}
 
 1. **Move a song.** One, five, six, four in G, then in A, then in C, without stopping between keys.
-2. **Say a key by number.** The six chords of D, then of A, out loud. Check them against [Every key at a glance](#/library/E33). Then a round of [Name the changes](#/practice/hear-chords?level=5), to hear the numbers as well as say them.
+2. **Say a key by number.** The six chords of D, then of A, out loud. Check them against [Every key at a glance](#/library/E33). Then start the loop below and say each number as its chord lands, so you hear them as well as say them.
 3. **Name a shell and play it.** Major seventh, dominant and minor seventh on any root, from string 6 and from string 5.
 4. **Play two, five, one** in C, in G and in F, with the push on the “and” of 2.
 5. **Find the outside note.** Over C, E7, Am, F, play the note that is new in bar 2, in two places on the neck.
@@ -42,7 +42,6 @@ A quick test before the list: name the one, five, six and four chords in G, out 
 
 [[tool play bars="I V vi IV" keys=G,A,C tempo=84 name="One, five, six, four" style=folk lead="Switch the key while it plays and keep your hand going. The numbers stay put; the grips move."]]
 
-[[tool practice id=nc2-chords ex=hear-chords level=5 title="Checkpoint test: Chord Ear · Name the changes" lead="Four bars in the key you have set. Name each chord by its number, by ear alone."]]
 
 ## Play it {#play-it}
 

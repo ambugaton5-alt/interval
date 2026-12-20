@@ -1183,6 +1183,19 @@ function _i(t) {
     },
   };
 }
+/* pair=ii-V or pair=2-5 on a Voice leading link: the From and To chords as steps of the key, counted from 0 here.
+   dev/corpus/theory.mjs reads the same two forms when it checks a link. */
+function ivChordPair(v) {
+  const R = { i: 0, ii: 1, iii: 2, iv: 3, v: 4, vi: 5, vii: 6 };
+  const one = (x) => {
+    x = String(x || "").toLowerCase().replace(/\u00B0$/, "");
+    return /^[1-7]$/.test(x) ? +x - 1 : Object.prototype.hasOwnProperty.call(R, x) ? R[x] : null;
+  };
+  const parts = String(v || "").split("-");
+  if (parts.length !== 2) return null;
+  const a = one(parts[0]), b = one(parts[1]);
+  return a == null || b == null || a === b ? null : [a, b];
+}
 /* iv-nav v1 (30 Nov 2026, audit set 2): four tabs, one row. Map and Shapes are one Neck; the old sub-tabs are views
    reached from the neck toolbar's View menu (dev/design/NAVIGATION.md). Group ids stay ("shapes") so old links land. */  var io = [
     { value: "shapes", label: "Neck", title: "Where does the scale live?" },
@@ -1381,7 +1394,12 @@ function _i(t) {
         ((mn) => mn && mn.append(this.bar, this.strip, this.xrayHost))(this.udfWrap.querySelector(".udf-main")),
         (this.mode = null) /* iv-nav v1: the front door is the Neck, not the UDF's last mode */,
         e.context.subscribe((ev) => {
-          if (ev?.kind === "prefs" && ev.keys && !ev.keys.some((k) => k === "spacing" || k === "theme" || k === "text")) return;
+          if (ev?.kind === "prefs" && ev.keys && !ev.keys.some((k) => k === "spacing" || k === "theme" || k === "text")) {
+            /* Labels is a preference too. Chords and Build draw from the module's own state, so hand the choice on;
+               until 19 Dec 2026 it stopped here, and the Labels menu on Chords changed the setting but not the neck. */
+            if (ev.keys.includes("labels")) ((o = !0), this.udf.setState({ labels: ev.prefs.labels }), (o = !1), ro.has(this.mode) && this.renderBar());
+            return;
+          }
           for (const k in this.tools) this.tools[k]?.resetFromContext?.();
           ((o = !0),
             this.udf.setState(this.moduleState()),
@@ -1701,7 +1719,33 @@ function _i(t) {
       if (n === "compare") return location.replace(e.kind === "modes" ? "#/fretboard/modes" : `#/fretboard/boxes${keep({ mode: "join" }, ["key", "scale", "from"])}`);
       if (n === "shapes" && e.sheet === "1") return location.replace(`#/fretboard/boxes${keep({}, ["mode", "join", "sys", "key", "scale", "from"])}`);
       if (n === "boxes") e = Object.assign({}, e, { sheet: "1" });
-      if (n === "chords" && (e.cv === "tones" || e.cv === "voices")) this.udf.setState({ chords: { view: e.cv } });
+      if (n === "chords" && (e.cv === "tones" || e.cv === "voices")) {
+        /* A link can open the view already set up (19 Dec 2026). Voice leading takes a string set and a chord pair:
+           ?cv=voices&set=GBE&pair=ii-V. Chord tones takes a voicing family: ?cv=tones&family=shell. Either takes
+           labels=blank, the same setting as the Labels menu. key and scale are read below, as on every neck link.
+           "from" is already the place the reader came from, so the first chord of the pair cannot use that word. */
+        const ch = { view: e.cv };
+        if (e.cv === "voices") {
+          const pr = ivChordPair(e.pair);
+          if (pr) ((ch.deg = pr[0]), (ch.next = pr[1]), (ch.voicing = null));
+          if (e.set && /^(?:[A-G][#b\u266F\u266D]?){3}$/.test(e.set)) ((ch.set = e.set.replace(/#/g, "\u266F").replace(/b/g, "\u266D")), (ch.voicing = null));
+        }
+        this.udf.setState({ chords: ch });
+        if (e.labels && e.labels !== "fingers" && IV_LABELS[e.labels]) try { this.api.context.setPrefs({ labels: e.labels }); } catch {}
+        if (e.cv === "tones" && ["triads", "shell", "drop2", "power"].includes(e.family)) {
+          ivEnsureFb();
+          let fam = e.family, tries = 0;
+          let setFam = () => {
+            let S = window.IntervalFretboardState;
+            if (!S) return void (++tries < 25 && setTimeout(setFam, 60));
+            if (S.get().voicingFamily === fam) return;
+            S.set({ voicingFamily: fam });
+            /* fb.js arrived after the page drew: draw it again with the family the link asked for */
+            if (tries) try { this.udf && this.udf.setState({}); } catch {}
+          };
+          setFam();
+        }
+      }
       if (!e.fb && window.IntervalScene && (e.key || e.scale || e.tonic)) {
         try { window.IntervalScene.applyContext(this.api, e); } catch {}
       }

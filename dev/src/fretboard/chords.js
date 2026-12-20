@@ -1328,7 +1328,6 @@
           onclick: () => { mem.fam = f.id; save(); this.chWant = Object.assign({}, this.chWant, { v: f.id }); history.replaceState(history.state, '', `${c.href}?v=${f.id}`); this.chRender(); const b = this.view.querySelector(`[data-k="ch-fam-${f.id}"]`); b && b.focus({ preventScroll: true }); },
         }, f.title, l('small', null, String(f.count))))) : null;
         const body = cur ? l('section', { class: 'ivc-fam', role: 'tabpanel', 'aria-label': cur.title },
-          flowBar,
           cur.rows.map((r) => {
             const rowBase = Math.max(...r.grips.map(g => g.base));
             return l('div', { class: 'ivc-rowwrap' },
@@ -1347,6 +1346,9 @@
               })));
           })) : l('p', { class: 'ivc-none' }, `No playable grip for ${c.sym} turned up on this tuning. Try another tuning, or the chord without its extension.`);
         if (cur) body.querySelector('.ivc-rowwrap')?.after(l('p', { class:'ivc-blurb' }, cur.blurb));
+        // The grips come first, next to their tabs. The From and To chips re-finger them for a change, so they follow the
+        // first row and its note; above it they pushed every grip below the fold on a phone (375 × 667, 19 Dec 2026).
+        if (flowBar) { const at = body.querySelector('.ivc-blurb') || body.querySelector('.ivc-rowwrap'); if (at) at.after(flowBar); else body.prepend(flowBar); }
         if (flowBar && (prevGrip || nextGrip)) {
           const seqLab = [prevCh ? prevCh.sym : null, c.sym, nextCh ? nextCh.sym : null].filter(Boolean).join(' → ');
           flowBar.append(l('p', { class: 'ivc-note ivc-flow-note' }, `${seqLab}${flowSummary ? ': ' + flowSummary : ': standard fingering holds cleanly'}`));
@@ -1550,6 +1552,8 @@
   .iv .ivc-card{min-width:96px;min-height:140px}
   .iv .ivc-types{grid-template-columns:1fr}
   .iv .ivc-row{margin:0 calc(-1 * clamp(14px,calc(3*var(--iv-vw,1vw)),32px));padding-left:clamp(14px,calc(3*var(--iv-vw,1vw)),32px);padding-right:clamp(14px,calc(3*var(--iv-vw,1vw)),32px);scroll-padding-left:clamp(14px,calc(3*var(--iv-vw,1vw)),32px)}
+  .iv .ivc-flow{padding-inline:10px}
+  .iv .ivc-flow-chips{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto}
 }
 `;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -47,7 +47,6 @@ A reading block `{ t: "tool", tool, ... }`, written in `dev/content/readings.md`
 [[tool play key=C mode=major tempo=80 style=ballad vars="Authentic: I IV V7 I | Half: I IV I V | Deceptive: I IV V7 vi | Plagal: I V IV I"]]
 [[tool play bars="ii V7 I I" keys=C,G tempo=84 style=ballad]]
 [[tool chords chords="Em:xx200x,C:xx201x,G:xx000x,D:xx023x" title="The compact grips"]]
-[[tool practice ex=changes level=3 set=Em,Am]]
 [[tool changes set=Em,Am mode=prep]]
 [[tool changes set=Em,Am every=4 tempo=60]]
 ```
@@ -59,9 +58,8 @@ the first reading that has a tool, through `ivLate`, and holds a quiet "Opening 
 | Kind | Draws | Parameters |
 | --- | --- | --- |
 | `tuner` | The tuner itself (`IntervalTuner.embed`) | `tuning=` (the lesson's tuning, for the instrument line) |
-| `chords` | The Chord book's charts, press to hear, "Every X grip" under each | `chords=` symbols, or `Sym@N` for the book's grip whose barre (or lowest fret) is at fret N, or `Sym:frets` (`C:xx201x`, `C:x.x.10.9.8.x` past fret 9, `G5:355xxx/134xxx` with fingers) for a grip the lesson names exactly, such as E14's compact three-string kit, drawn and played by the same chart; one "Every X grip" link per chord, under its first chart; `practice=N` adds Chord changes at level N with these chords; `under=strings` prints the string names under the box instead of the tones (a lesson about reading boxes), and draws it large; `name=no` hides the name and the book link (a box to read before you know what it is); `size=l` draws it large |
+| `chords` | The Chord book's charts, press to hear, "Every X grip" under each | `chords=` symbols, or `Sym@N` for the book's grip whose barre (or lowest fret) is at fret N, or `Sym:frets` (`C:xx201x`, `C:x.x.10.9.8.x` past fret 9, `G5:355xxx/134xxx` with fingers) for a grip the lesson names exactly, such as E14's compact three-string kit, drawn and played by the same chart; one "Every X grip" link per chord, under its first chart; `practice=N` adds Chord changes at level N with these chords; `under=strings` prints the string names under the box instead of the tones (a lesson about reading boxes), and draws it large; `name=no` hides the name wherever it would print (a box to read, or two to compare by ear, before you know what they are): each caption reads First, Second and so on (a lone chart has none), the spoken label gives the frets and no name, and the book link is left out. Give the card a `title=` that does not name the chord; the linter asks for one, and refuses any other value of `name=`; `size=l` draws it large |
 | `play` | Bars on function paper, the Chord book's grips, Play along, tempo, Open in Jam | `key=`, `mode=` or `scale=`, `bars=` (Roman, as Jam links take them) or `lib=` (a band library id), `tempo=`, `meter=`, `groove=` (an `IL-RH-…` id: picks the band style and metre), `style=` (a band style id), `name=`, `grips=no` or `grips=Am@5,G@3` (or exact `Sym:frets` grips), `practice=N` with `set=`; `vars="Authentic: I IV V7 I \| Half: I IV I V"` (other bars, same key) or `keys=C,G` (the same bars in other keys) puts a choice above the bars, as a figure has, and the band follows it mid-loop |
-| `practice` | The exercise's row as Practice draws it, its level, the player's last result | `ex=`, `level=`, and `set=`, `only=`, `target=` as the exercise takes them |
 | `changes` | Chord changes' own stage on the lesson's chords: What stays (`mode=prep`) or Strum along (the default), and Keep going in Practice at that level | `set=` two to four chords, `mode=prep`, `every=` 4, 2 or 1 beats a chord, `tempo=`, `strum=` a Strum along preset (`change`, the default: one strum as each chord lands) |
 
 ## What each one does
@@ -92,10 +90,11 @@ drill's own settings go back the moment Practice routes to it. Strum along count
 "Lesson · title" (Stop leads back to the lesson), and stops when the lesson closes. A second card that comes into view
 while one is sounding waits until it stops.
 
-**Practice.** The row Practice draws (`iv-pr-drill`): the exercise's icon and title, "Level n of m: name", and the
-player's record for that level from `interval.practice.v3` ("Last time 7 of 8", or "Not tried yet"), refreshed by
-`iv-practice-result`. It opens the exercise at that level with the set, and `from=library/<id>`; Back returns to the
-lesson. The exercise registry is `IVHost.exercises` (`PX3`).
+**Practice (removed).** The graded exercises went on 18 December 2026 (ADR-105), and `[[tool practice …]]` draws nothing.
+The last cards were taken out of the lessons on 19 December 2026 and the linter now rejects the tool, along with any
+unknown figure or lab play mode (`loadDrawable` in `dev/corpus/theory.mjs`, which reads the lists from the app’s source).
+Use `changes` for a chord change, Pulse (`#/pulse?bpm=72&meter=4/4`) for time, `#/practice/compare` for chord sounds,
+and Jam’s **Improvise › Trade twos** for call and answer. Nothing keeps score, so do not promise a record or a review.
 
 ## Demonstrations
 

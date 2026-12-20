@@ -15,8 +15,7 @@ test('live CLI reports the shipped reading and example counts separately from st
 test('a broken live item fails without any staged input', () => {
   const corpus = store.loadLiveCorpus();
   const e18 = corpus.readings.get('E18');
-  e18.blocks.find(b=>b.t==='tool').title='Practise a change';
-  e18.blocks.push({t:'table',head:['One'],rows:[['Great job']]},
+  e18.blocks.push({t:'tool',tool:'changes',set:'G,D',title:'Practise a change'},{t:'table',head:['One'],rows:[['Great job']]},
     {t:'lab',kind:'neck',states:[{listen:'Magic',tuning:[40,45,50,55,60,66],contacts:[[1,0]]}]},
     {t:'lab',kind:'fold',q:'The most famous chord?'});
   const ex = corpus.examples.get('bj00-strings');

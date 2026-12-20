@@ -196,10 +196,15 @@ test('the first Fm grip and its interval labels clear phone navigation',async t=
   const chart=p.locator('.ivc-fam .ivc-chart').first();
   await chart.waitFor();
   await p.evaluate(()=>document.fonts.ready);
-  for(const [width,height] of [[412,749],[360,640]]){
+  for(const [width,height] of [[375,667],[412,749],[360,640]]){
     await p.setViewportSize({width,height});
     const main=await p.locator('#iv-main').boundingBox(), box=await chart.boundingBox();
     assert.ok(box.y>=main.y && box.y+box.height<=main.y+main.height+1,'Complete grip at '+width);
+    // Hear it, Roll and the label choice stay on one line: a second line is what pushed the grip under the navigation.
+    const keys=await p.locator('[data-k=ch-hear],[data-k=ch-roll],.ivc-labseg').evaluateAll(xs=>xs.map(x=>Math.round(x.getBoundingClientRect().top)));
+    assert.equal(new Set(keys).size,1,'One line of keys at '+width);
+    const labels=await chart.locator('svg text').evaluateAll((xs,b)=>xs.every(x=>{const r=x.getBoundingClientRect();return r.bottom<=b}),main.y+main.height+1);
+    assert.ok(labels,'Interval labels above the navigation at '+width);
   }
 });
 test('Terms filters aliases and letter groups, even on a direct filtered visit', async t => {

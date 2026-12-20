@@ -495,15 +495,6 @@
           ]
         },
         {
-          "t": "tool",
-          "tool": "practice",
-          "id": "everlong-pick-prac",
-          "ex": "picking",
-          "level": 3,
-          "title": "Lock your right-hand 16th motor in Clean Picking",
-          "lead": "Train a relaxed sixteenth-note wrist pendulum while selectively accenting and skipping subdivisions."
-        },
-        {
           "t": "h2",
           "id": "everlong-octaves",
           "text": "5. Chorus lift: sliding octaves over the same bones"

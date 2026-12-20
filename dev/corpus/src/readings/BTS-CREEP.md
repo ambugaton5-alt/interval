@@ -268,6 +268,9 @@ Switch each one back below. The loop keeps time while you swap, so you can hear 
     {
       "id": "B_C",
       "label": "G – B – C – C",
+      "spell": [
+        "♯5"
+      ],
       "contacts": [
         [
           4,
@@ -1616,6 +1619,9 @@ So the B chord is there to make D♯ sound right. And D♯ has a direction: one 
     {
       "id": "b-to-em",
       "label": "1 · What the key expects: B to Em",
+      "spell": [
+        "♯5"
+      ],
       "contacts": [
         [
           4,
@@ -1695,6 +1701,9 @@ So the B chord is there to make D♯ sound right. And D♯ has a direction: one 
     {
       "id": "b-to-c",
       "label": "2 · What Creep does: B to C",
+      "spell": [
+        "♯5"
+      ],
       "contacts": [
         [
           4,
@@ -1778,6 +1787,9 @@ So the B chord is there to make D♯ sound right. And D♯ has a direction: one 
     {
       "id": "chrom-mediant",
       "label": "3 · The jump before it: G to B",
+      "spell": [
+        "♯5"
+      ],
       "contacts": [
         [
           4,
@@ -2407,7 +2419,6 @@ Now play them with a band. The three bands below keep the same chords and change
 
 **Try it on another song.** Take any song in a major key that goes from IV back to I. Just before it gets home, make the IV minor for a bar by lowering its third one fret. If the change sounds like a sigh, you’ve borrowed Creep’s second half.
 
-[[tool practice id=creep-ch8-fc-prac ex=fade-carry level=1 title="Keep the loop going when the band fades" lead="Pick the Creep loop (I–III–IV–iv) in Fade & Carry and keep playing while the band drops out, one stage at a time."]]
 
 [[checkpoint id=creep-cp-ch8 youtube=XFkzRNyygfk at=0:00 title="Back to the start (0:00)" listen="Listen from the top and follow one note through all four chords. Does the song sound different now that you know where it creeps?"]]
 

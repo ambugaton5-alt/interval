@@ -64,7 +64,7 @@ These are facts about this line of code, checked in headless Chrome on 19 Dec. T
 **Reading tools that draw** (`[[tool …]]`): `chords`, `changes`, `play`, `circle`, `scene`, `whatchord`, `routine`, `sliderule`, `tuner`. `practice` draws nothing. Notes:
 
 - `changes set="Am:xxx555/xxx111,…" every=4 tempo=60` gives charts, a click, Tempo and Every steppers and a What stays line. Grips are written low string to high. No chord audio on the click.
-- `chords … name=no` does **not** hide the names. Use a blank-label lab for a naming drill.
+- `chords … name=no` hides the names (Batch 1, 19 Dec): the captions read First, Second and so on, the spoken label names no chord and the book link is left out. It needs a `title=` that does not name the chord; the linter asks for one.
 - `routine id=…` reads only the id. The six routines live in `RT_FALLBACK` in `readtools.js`.
 - `play` starts a band loop. Stage 2C lessons must not add one; Stage 3 gives each lesson a `lib=` card on a proven tune.
 
@@ -74,13 +74,13 @@ These are facts about this line of code, checked in headless Chrome on 19 Dec. T
 - A contact is `[string, fret]` with string 1 the thinnest. A third element is a voice id, never a label.
 - `play` is `chord`, `updown`, `up`, `held` or `seq`. Anything else is silent.
 - `seq` is `[[string, fret, beat, length], …]`. A `seq` note that is not in `contacts` sounds but is never drawn or lit. That is how the blind ear labs work.
-- `predict` prints its answer at once. Ask in the prose and answer behind `??`.
-- `root` on a state gives chord-relative numbers and a diamond on the root. Notes are then spelled from the root's major scale, so a diminished chord needs `"frameScale": "locrian"` on that state or its ♭5 is drawn as ♯11 with the wrong letter. No scale gives a ♯5, so an augmented chord cannot be labelled correctly yet: describe it in prose.
+- `predict` is for older labs: `lab.js` shows its answer as a reference note on purpose. A lesson that asks the reader to guess first must ask in the prose and answer behind `??`.
+- `root` on a state gives chord-relative numbers and a diamond on the root. Notes are then spelled from the root's major scale, so a diminished chord needs `"frameScale": "locrian"` on that state or its ♭5 is drawn as ♯11 with the wrong letter. No scale gives a ♯5, so an augmented chord needs `"spell": ["♯5"]` on the state, or on the lab for every state (Batch 1, 19 Dec). It names a note the frame would spell another way: A+ then prints E♯ and ♯5, and B in the key of G prints D♯. The linter refuses a root-named diminished state without `locrian` and an augmented one without `spell`.
 - The house pattern for a chord-to-chord lab is `n06-loop` in `N06.md` and `fs05-stairs` in `FS05.md`: `voiceFromPrev`, `changed`, `stayed`, `listen`, `through`.
 
 **Figures** (`[[json {"t":"lens", …}]]`): `atlas` (layers `root`, `chord`, `penta`, `scale`; buttons on the figure switch them), `roots` (`all`), `seam`, `home`, `grow`, `common`, `caged`, `voice`, `same`, `string`, `interval`, `fragment`, `routes`, `follow`. No figure can pick a string set or start from a chord other than I.
 
-**Places a lesson or routine can link to:** `#/fretboard/shapes`, `/boxes`, `/keys`, `/modes`, `/common`, `#/fretboard/chords?cv=voices` (Voice leading, the best triad tool in the app), `#/fretboard/chords?cv=tones`, `#/pulse?bpm=72&meter=4/4`, `#/practice/compare?root=A&from=maj&to=min`, `#/library/<id>`, `#/jam`. `#/fretboard/circle` is not a place.
+**Places a lesson or routine can link to:** `#/fretboard/shapes`, `/boxes`, `/keys`, `/modes`, `/common`, `#/fretboard/chords?cv=voices` (Voice leading, the best triad tool in the app; add `&key=G&scale=major&set=DGB&pair=ii-V` to open it on a key, a string set and a pair of chords, `pair` as Roman numerals or `2-5`), `#/fretboard/chords?cv=tones` (add `&family=shell` for Shell 1-3-7, also `triads`, `drop2`, `power`; `&labels=blank` opens either view on Blank (Recall), also `notes`, `degrees`, `both`; it changes the saved Labels setting, exactly as the menu does, so say so in the cue), `#/pulse?bpm=72&meter=4/4`, `#/practice/compare?root=A&from=maj&to=min`, `#/library/<id>`, `#/jam`. `#/fretboard/circle` is not a place.
 
 **Charter claims that are false as written.** “All 24 major and minor triads in any five-fret window” is not true (22 of 24 at best on strings 3-2-1, 18 on the lower sets). What is true and was used: all seven chords of a key fit one five-fret window on strings 3-2-1 in 84 of 144 key-and-window cases, including C major at frets 5–9. Check any such claim by computing it before writing it.
 
@@ -120,12 +120,13 @@ Browser tests need `NODE_PATH=C:/Users/chris/.cache/codex-runtimes/codex-primary
 | `navigation.cjs`, `return_flow.cjs`, `reading_tools_phone.cjs`, `smoke.mjs` | 10/10, 12/12, 9/9, 1/1 |
 | `library_redirects.mjs` | PASS |
 
+**Batch 1, 19 Dec, 22:15 (`2026-12-19.batch1-tool-polish`, clean checkout):** build, release, manifest, lint, live lint and dry run PASS; `run.mjs` 6/6 (438 pass, 0 fail, 1 skipped); `corpus_preservation.mjs` 5/5; `lesson_tools.mjs` 7/7; `lesson_tools.cjs` 42/42; `visual_integrity.cjs` 48 checks; `reading_tools_phone.cjs` 9/9; `search_flow.cjs` 7/7; `navigation.cjs` 10/10; `return_flow.cjs` 12/12; `reference_songs.cjs` 4/4 on four runs.
+
 The two new tests are the guard for what went wrong: the static one fails if a lesson calls a tool that draws nothing, names a removed exercise, uses `predict`, or a routine links anywhere that is not a real place. The browser one fails if any lab, figure or tool card is missing from the page or the reader logs “did not draw”. I removed `fromOf` to prove both fail, then restored it.
 
 **Known failures that are not from this lane**
 
-- `reference_songs.cjs` fails about one run in two at 320 px with a different song each time, and did so before these changes. It is a timing flake in the test.
-- `search_flow.cjs` fails its Fm phone test (first grip above the fold at 375×667). Chord book layout, older than 19 Dec.
+- Both were repaired in Batch 1, 19 Dec. `reference_songs.cjs`: reduced motion shortens every transition to 0.01 ms, so a resize across the 1100 px breakpoint kept the article’s desk grid for one frame and the test sometimes measured in it; the test now waits until no transition runs. `search_flow.cjs`: the From and To chips stood above the first row of grips on a phone and pushed every grip under the fold; they now follow the first row.
 
 **Committing in a shared folder.** Other lanes leave uncommitted work in `C:\dev\Interval`, and `index.html`, `sw.js` and `release.json` carry fingerprints of their files. To commit only your own work: `git worktree add --detach <scratch> HEAD`, copy the ignored `inst/circle-nylon-v1.wav` across, copy in only your sources, build, check and commit there, then in `C:\dev\Interval` copy the same sources in and `git reset --mixed <new commit>`. Never `git add -A` in the shared folder.
 
@@ -138,12 +139,13 @@ The two new tests are the guard for what went wrong: the static one fails if a l
 3. **`FS01` deserves a real rewrite.** It was patched, not rethought. It is a playbook about practice habits, written when the app kept score. Its tools now work, but it still reads like the old app.
 4. **`FS11`, the last band-free unit** (the ear ladder). The charter builds it on Wait mode, which does not exist here. Build it on blind ear labs like `fs04-ear` and `fs06-ear`, the Mode Rule card and Compare chords, or ask Chris whether Wait mode should come back (`ADR-105` says no).
 5. **Stage 2B lesson plumbing, now better defined.** The requests that would help most, each to the owner of that tool:
-   - the linter should reject an unknown lens id, lab play mode, `predict`, and any `[[tool]]` that draws nothing (the new test does this after a build; the linter should do it before);
-   - a figure or link that can open Voice leading on a chosen key, string set and pair of chords;
-   - a way to label a ♯5 in a lab;
-   - `name=no` on the chords card, or its removal from the docs;
-   - a link that opens Chord tones with Shell 1-3-7 or Blank (Recall) already chosen.
-6. **Other live lessons may have the same label bug.** Any lab with `root` on a diminished chord draws ♯11. Search the corpus for labs with a `°` or `dim` state and add `frameScale`.
+   - **done 19 Dec, 16:50:** the linter rejects an unknown figure, an unknown lab play mode and any `[[tool]]` that draws nothing;
+   - **done 19 Dec, Batch 1:** a link that opens Voice leading on a chosen key, string set and pair of chords;
+   - **done 19 Dec, Batch 1:** `"spell": ["♯5"]` labels a ♯5 in a lab;
+   - **done 19 Dec, Batch 1:** `name=no` on the chords card hides the names;
+   - **done 19 Dec, Batch 1:** links that open Chord tones with Shell 1-3-7 or Blank (Recall) already chosen;
+   - **done 19 Dec, Batch 1:** the linter runs the lesson-tool checks before the build: removed exercises, `predict` in an `FS` lesson, routine links, lab scales, Chords link settings.
+6. **Done 19 Dec, 16:50: the rest of the library.** No other lab has the ♯11 label fault (checked by pitch on every standard-tuning lab; `N11`’s two ♯11 notes are correct). The same pass removed 30 dead practice cards and found that cards naming a Jam track (`lib=`) showed “The band isn’t in this build”; `readtools.js` now loads the track list first. Item 7 depends on that repair.
 7. **Stage 3, when the band lane has tunes.** Replace the `style=rock` loops in `FS02`–`FS04` with `lib=` cards, give `FS05`, `FS06` and `FS11` theirs, then write `FS07`–`FS10` and `FS12` one at a time as each tune passes Chris's ear.
 
 ## 6. Roadmap, with status

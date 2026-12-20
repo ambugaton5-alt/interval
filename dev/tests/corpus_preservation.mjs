@@ -15,7 +15,7 @@ function fixture(t) {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const copy = (from, to = from) =>
     fs.cpSync(path.join(ROOT, from), path.join(root, to), { recursive: true });
-  for (const file of ['dev/content', 'dev/src', 'dev/tools/build_node.mjs', 'partner.js', 'content.json', 'content-text.json']) copy(file);
+  for (const file of ['dev/content', 'dev/src', 'dev/tools/build_node.mjs', 'partner.js', 'readtools.js', 'content.json', 'content-text.json']) copy(file);
   for (const file of fs.readdirSync(path.join(ROOT, 'dev/corpus')))
     if (file.endsWith('.mjs')) copy('dev/corpus/' + file);
   const file = path.join(root, layer);

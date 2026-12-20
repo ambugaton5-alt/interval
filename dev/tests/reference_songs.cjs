@@ -9,6 +9,18 @@ const songs = require("../src/library/songs.json").filter(s => s.reference);
 const shots = process.env.IV_SHOTS;
 let base, browser, server;
 const settled = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+// Reduced motion shortens every transition to 0.01 ms; it does not remove them. A resize across the 1100 px
+// breakpoint starts one on the article's grid, and Chrome reports the old columns (200px 0px 140px at 320 wide)
+// until the next frame. When the measurement was the first thing to ask for style, it read a note 0 px wide:
+// the 320 px flake, 4 cold browsers in 8 on 19 Dec 2026. So ask for style, then wait until no transition runs.
+const resized = async (page, width, height) => {
+  await page.setViewportSize({width,height});
+  await page.waitForFunction(() => {
+    document.body.getBoundingClientRect();
+    return !document.getAnimations().some(a => a instanceof CSSTransition);
+  });
+  await settled(page);
+};
 before(async () => {
   server = spawn(process.execPath, ["dev/tools/serve.mjs","0"], {windowsHide:true});
   base = (await once(server.stdout,"data"))[0].toString().match(/http:\/\/127\.0\.0\.1:\d+\//)[0];
@@ -75,8 +87,7 @@ test("each suggestion sits at the intended reference passage, without contacting
       await page.screenshot({path:path.join(shots,song.id+"-desktop.png")});
     }
     for(const width of [320,390,1366]){
-      await page.setViewportSize({width,height:875});
-      await settled(page);
+      await resized(page,width,875);
       const issues=await note.evaluate(el=>[el,...el.querySelectorAll("button,strong,p")].flatMap(node=>{
         const r=node.getBoundingClientRect();
         return r.left>=-1 && r.right<=innerWidth+1 && node.scrollWidth<=node.clientWidth+1 ? [] :

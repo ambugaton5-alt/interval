@@ -1,3 +1,29 @@
+# Fable lane · 19 December 2026, 16:26 · C:\dev\Interval, integration/dec18 at 8f4c2c3 · Finished · Dead practice cards in the other live lessons, and the lint rules that would have caught them
+
+## Start
+
+**Chris:** “Let’s continue with your work”. No verdict on FS04–FS06 is recorded, so I am taking only what does not wait for one. No new FS lesson.
+
+**Read.** `node dev/tools/handoff.mjs`; `git status` (band and Folio files modified, none mine); no file touched in the last hour; build and release checks pass.
+
+**Found.** The fault repaired in FS01–FS04 is in the rest of the library too: 30 `[[tool practice]]` cards in 26 other live readings draw nothing, some with prose that sends the reader to the removed exercise, and about 22 stored links to removed exercises. Labs with `predict` are not a fault: `lab.js` shows older ones as a reference note on purpose.
+
+**Taking.** Those readings in `dev/content/layers/` and `dev/corpus/src/readings/`; `dev/corpus/store.mjs` (lint rules); `dev/tests/lesson_tools.*`; `lab.js` (♯5 label); generated outputs, `release.json`; STATE, HANDOFF, this file, the lesson-lane handoff.
+
+**Not taking.** `dev/sound-lab/`, `dev/src/band/`, `dev/src/audio/`, `dev/src/folio/`. No push to `main`, no deploy.
+
+**All lanes:** I hold generation from 16:26 until the close note.
+
+## Close · 16:50 · generation released
+
+**Corrections to the start note.** The stored links to removed exercises are already redirected or dropped when a page draws, so they were not a visible fault. The ♯5 label was not done.
+
+**Changed.** 30 dead practice cards out of 26 readings, nine passages rewritten, working drills where the dead card was the drill. Three lint rules. `readtools.js`: a play-along that names a Jam track now loads the track list before it draws; before this, any track outside the 33 that ship with the page showed “The band isn’t in this build”, 18 cards in 17 readings, most of them the Heavy set. No file in `dev/src/band/`, `dev/src/audio/`, `dev/src/folio/` or `dev/sound-lab/` touched.
+
+**Evidence.** Clean checkout: build, release, manifest, lint, dry run PASS; `run.mjs` 6/6 (436 pass, 1 skip); `lesson_tools.cjs` 39/39, and its Jam track test fails on the old `readtools.js`; navigation 10/10, return_flow 12/12, reading_tools_phone 9/9, smoke 1/1, visual_integrity PASS. Each rewritten passage’s links were followed in Chrome. Nobody has played or listened to any of it.
+
+**Next.** Chris’s verdicts on FS04, FS05, FS06. Not pushed, not deployed. The public site has the missing-band fault until `main` is updated.
+
 # Fable · 19 December 2026, 11:00 to 14:14 · C:\dev\Interval, integration/dec18 · Finished · Stage 2C: FS05 and FS06 live, FS01–FS04 repaired · waiting for Chris’s verdicts
 
 ## Start · FS05 (band-free), after repairing what FS04 stands on
